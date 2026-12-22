@@ -34,7 +34,7 @@ def join.go(-a: Fl.Atom, -as: List<&2, Fl.Atom>, +f: Dr.Fr, +fs: List<&2, Dr.Fr>
       (%M.tab.eval(t, True{}, R.Cx.defs(x), us, ys, p, k) : L.FramesAre(D.Frs.den(R.Cx.defs(x), _, Con{f, fs}, gs), hs); d)) : L.FramesAre(D.Frs.den(R.Cx.defs(x), D.Tab.eval(R.Cx.defs(x), t, D.Rho.of(Cd.Val.con{v, ys})), Con{f, fs}, gs), hs)}
   +j = {St.first.is(t, R.Cx.defs(x), us, ys, v, g) : R.Is(D.Rho.at(D.Tab.eval(R.Cx.defs(x), t, D.Rho.of(Cd.Val.con{v, ys})), 0n), v)}
   (Fl.Val.con{u, us}, (n1,
-    (Kn.pos.mk(False{}, Fl.Way.run{}, Dr.Body.frs{Con{f, fs}}, t, sl, R.Cx.env(x), Fl.Val.con{u, us}, Cd.Val.con{v, ys}, gs, Cd.Step.ret(v, hs), n2, St.fit.con(False{}, v, ys, c, ht), Kn.fits.fill(t, u, us, g),
+    (Kn.pos.mk(D.Fit.terms{}, Fl.Way.run{}, Dr.Body.frs{Con{f, fs}}, t, sl, R.Cx.env(x), Fl.Val.con{u, us}, Cd.Val.con{v, ys}, gs, Cd.Step.ret(v, hs), n2, St.fit.con(v, ys, c, ht), Kn.fits.fill(t, u, us, g),
         St.ret.at(Con{f, fs}, R.Cx.defs(x), D.Tab.eval(R.Cx.defs(x), t, D.Rho.of(Cd.Val.con{v, ys})), gs, hs, v, i, j)),
       Kn.fits.mk(Fl.Way.run{}, Dr.Body.frs{Con{f, fs}}, t, sl, R.Cx.env(x), Fl.Val.con{u, us}, Cd.Val.con{v, ys}, gs, R.Hands(v, hs), n2,
         St.ret.words(Con{f, fs}, R.Cx.defs(x), D.Tab.eval(R.Cx.defs(x), t, D.Rho.of(Cd.Val.con{v, ys})), gs, hs, v, i, j), St.ret.gives(v, ys, Sp.Frames.words(gs), Sp.Frames.words(hs), m)))))

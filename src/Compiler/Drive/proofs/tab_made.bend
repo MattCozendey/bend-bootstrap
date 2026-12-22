@@ -64,15 +64,15 @@ def tab.eval(t: Dr.Tab, -hole: Bool, -kd: List<&2, Cd.Def>, -us: Fl.Val, -ys: Cd
 # the function v: its block has the body b, whose names stand for p
 def fun.den(+d: Bool, +b: Dr.Body, +t: Dr.Tab, -sl: Bool, -kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, -p: D.Rho(), -v: Cd.Val, c: R.True(Ks.Val.are_terms(ys)), k: R.True(D.Body.takes(b, d)), +h: P.TabIs(t, True{}, kd, us, ys, p),
   g: R.Is(D.Fun.den.body(b, kd, p, d), v), l: W.Le(Sp.Cell.words(D.Held.size(ys)), W.own(v))) -> R.Is(R.Clo.den(Dr.Tpl{Fl.Way.fun{d}, b, t, sl}, kd, us, ys), v):
-  when.mk(Bool.and(D.Vals.fit(False{}, ys), Bool.and(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us}))), u => D.Holds.den(D.Fun.den.body(b, kd, D.Tab.eval(kd, t, Con{None{}, D.Rho.of(ys)}), d), ys), v,
-    K.and.i(D.Vals.fit(False{}, ys), Bool.and(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us})), c,
+  when.mk(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), Bool.and(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us}))), u => D.Holds.den(D.Fun.den.body(b, kd, D.Tab.eval(kd, t, Con{None{}, D.Rho.of(ys)}), d), ys), v,
+    K.and.i(D.Vals.fit(D.Fit.terms{}, ys), Bool.and(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us})), c,
       K.and.i(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us}), k, tab.fits(t, True{}, kd, us, ys, p, h))),
     (%tab.eval(t, True{}, kd, us, ys, p, h) : R.Is(D.Holds.den(D.Fun.den.body(b, kd, _, d), ys), v); holds.mk(D.Fun.den.body(b, kd, p, d), ys, v, g, l)))
 
 def exp.den(+b: Dr.Body, +t: Dr.Tab, -sl: Bool, -kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, -p: D.Rho(), -v: Cd.Val, c: R.True(Ks.Val.are_terms(ys)), +h: P.TabIs(t, False{}, kd, us, ys, p), g: R.Is(D.Exp.den.body(b, kd, p), v),
   l: W.Le(Sp.Cell.words(D.Held.size(ys)), W.own(v))) -> R.Is(R.Clo.den(Dr.Tpl{Fl.Way.exp{}, b, t, sl}, kd, us, ys), v):
-  when.mk(Bool.and(D.Vals.fit(False{}, ys), D.Tab.fits(False{}, t, us)), u => D.Holds.den(D.Exp.den.body(b, kd, D.Tab.eval(kd, t, D.Rho.of(ys))), ys), v,
-    K.and.i(D.Vals.fit(False{}, ys), D.Tab.fits(False{}, t, us), c, tab.fits(t, False{}, kd, us, ys, p, h)),
+  when.mk(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, t, us)), u => D.Holds.den(D.Exp.den.body(b, kd, D.Tab.eval(kd, t, D.Rho.of(ys))), ys), v,
+    K.and.i(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, t, us), c, tab.fits(t, False{}, kd, us, ys, p, h)),
     (%tab.eval(t, False{}, kd, us, ys, p, h) : R.Is(D.Holds.den(D.Exp.den.body(b, kd, _), ys), v); holds.mk(D.Exp.den.body(b, kd, p), ys, v, g, l)))
 
 # the words of the captured values, when the visit started with none
@@ -171,9 +171,9 @@ def holds.frames(-m: Maybe<&2, List<&2, Cd.Frame>>, -ys: Cd.Val, -kf: List<&2, C
 # the frames hs: their block has the frames fs, whose names stand for p
 def frs.den(+fs: List<&2, Dr.Fr>, +t: Dr.Tab, -sl: Bool, -kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, -p: D.Rho(), -kf: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>, c: R.True(Ks.Val.are_terms(ys)), +h: P.TabIs(t, True{}, kd, us, ys, p),
   g: L.FramesAre(D.Frs.den(kd, p, fs, kf), hs), l: W.Le(2n+Nat.add(D.Held.size(ys), Sp.Frames.words(kf)), Sp.Frames.words(hs))) ->
-  L.FramesAre(D.Frame.den(Some{Dr.Tpl{Fl.Way.frame{}, Dr.Body.frs{fs}, t, sl}}, kd, False{}, us, Some{ys}, Some{kf}), hs):
-  frame.mk(Bool.and(D.Vals.fit(False{}, ys), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us})), u => D.Holds.frames(D.Frame.den.body(Dr.Body.frs{fs}, kd, D.Tab.eval(kd, t, Con{None{}, D.Rho.of(ys)}), kf), ys, kf), hs,
-    K.and.i(D.Vals.fit(False{}, ys), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us}), c, tab.fits(t, True{}, kd, us, ys, p, h)),
+  L.FramesAre(D.Frame.den(Some{Dr.Tpl{Fl.Way.frame{}, Dr.Body.frs{fs}, t, sl}}, kd, D.Fit.terms{}, us, Some{ys}, Some{kf}), hs):
+  frame.mk(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us})), u => D.Holds.frames(D.Frame.den.body(Dr.Body.frs{fs}, kd, D.Tab.eval(kd, t, Con{None{}, D.Rho.of(ys)}), kf), ys, kf), hs,
+    K.and.i(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us}), c, tab.fits(t, True{}, kd, us, ys, p, h)),
     (%tab.eval(t, True{}, kd, us, ys, p, h) : L.FramesAre(D.Holds.frames(D.Frame.den.body(Dr.Body.frs{fs}, kd, _, kf), ys, kf), hs); holds.frames(D.Frs.den(kd, p, fs, kf), ys, kf, hs, g, l)))
 
 def split.con(+f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +top: List<&2, Dr.Fr>, +old: List<&2, Dr.Fr>, +kd: List<&2, Cd.Def>, +r: D.Rho(), -kf: List<&2, Cd.Frame>, -xs: Cd.Val, -zs: List<&2, Cd.Frame>, a: R.Is(D.Syms.den(kd, r, vs), xs),

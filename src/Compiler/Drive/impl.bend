@@ -3948,6 +3948,9 @@ def Levels.of(n: Nat, +i: Nat) -> List<&2, Fl.Atom>:
 # the plain version of a template
 def Tpl.plain(t: Tpl) -> Tpl:
   match t:
+    # Tab.first counts the values of a frame from 1, those of a jump from 0
+    case Tpl{Fl.Way.frame{}, Body.go{c, e, fs, _}, t2, _}:
+      Tpl{Fl.Way.run{}, Body.go{c, e, fs, 0n}, t2, True{}}
     case Tpl{_, b, t2, _}:
       Tpl{Fl.Way.run{}, b, t2, True{}}
 

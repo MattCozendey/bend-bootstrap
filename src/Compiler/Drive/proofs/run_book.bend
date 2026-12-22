@@ -12,6 +12,7 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/impl.bend as Nv
+import ../../Naive/spec.bend as Sp
 import ../../Naive/turns.bend as Nu
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -36,7 +37,7 @@ def Todos.specs(td: List<&2, Dr.Todo>, +cx: Dr.Ctx) -> List<&2, D.Spec>:
     case Nil{}:
       Nil{}
     case Con{Dr.Todo{u, t}, rest}:
-      Con{D.Spec{Dr.Ctx.fn(cx, u), t, False{}, False{}, False{}}, Todos.specs(rest, cx)}
+      Con{D.Spec{Dr.Ctx.fn(cx, u), t, D.Fit.terms{}, False{}}, Todos.specs(rest, cx)}
 
 def Blocks.specs.if(fit: Bool, w: Dr.World, cx: Dr.Ctx, plain: Unit -> List<&2, D.Spec>) -> List<&2, D.Spec>:
   match fit:
@@ -109,7 +110,7 @@ def Entries.specs(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>) -> List<&2, D.Spe
       Nil{}
     case Con{+d, rest}:
       +k = Cd.Def.name(d)
-      Con{D.Spec{Nt.Fn.call(k), R.Call.tpl(d, D.Env{ds, Nil{}}, k), False{}, False{}, False{}}, Entries.specs(rest, ds)}
+      Con{D.Spec{Nt.Fn.call(k), R.Call.tpl(d, D.Env{ds, Nil{}}, k), D.Fit.terms{}, False{}}, Entries.specs(rest, ds)}
 
 # the blocks that start the program
 def Start.specs(+ds: List<&2, Bk.Def>) -> List<&2, D.Spec>:
@@ -148,6 +149,14 @@ law book.block:
   for e: {D.Spec.at(Book.env(n, ds, hs), f) == Some{t} : Maybe<&2, Dr.Tpl>}
   N.Block.right(Bp.Book.prog(n, ds, hs), Book.env(n, ds, hs), f, t, c)
 
+# LAW: where a value runs by itself, the program holds at most 8 words more than K did
+law evals.words:
+  for +x: R.Cx
+  for +s: Fl.State
+  for +m: Nat
+  for r: S.Evals.at(s, x, m)
+  R.Ever(x, Fs.State.words(s))
+
 # Turns
 # -----
 
@@ -156,7 +165,7 @@ law book.block:
 def Waiting(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, -E: D.Env, -p: Fs.Prog) -> Data:
   match k u:
     case Some{f} Some{g}:
-      R.P3(R.Is(D.Val.den(E, f), g), R.True(Ks.Val.is_term(g)), R.True(Bp.Homes.within(Bp.Val.homes(f, Nil{}), S.Prog.parts(p))))
+      R.P3(R.Is(D.Val.den(E, f), g), R.True(Ks.Val.is_term(g)), R.True(Bp.Homes.within(Bp.Val.homes(f, Nil{}), S.Env.names(E), S.Prog.parts(p))))
     case None{} None{}:
       Unit
     case _ _:
@@ -173,6 +182,43 @@ def Turn.same(a: Fs.Turn, b: Nu.Turn, -E: D.Env, -p: Fs.Prog) -> Data:
       Unit
     case _ _:
       Empty
+
+# LAW: the last values of two turns say the same when one stands for the other
+law last.same:
+  for +E: D.Env
+  for +p: Fs.Prog
+  for +v: Fl.Val
+  for +u: Cd.Val
+  for den: R.Is(D.Val.den(E, v), u)
+  for term: R.True(Ks.Val.is_term(u))
+  for homes: R.True(Bp.Homes.within(Bp.Val.homes(v, Nil{}), S.Env.names(E), S.Prog.parts(p)))
+  Turn.same(Fs.Val.turn(v), Nu.Val.turn(u), E, p)
+
+# LAW: the input of a turn stands for the one of the plain code
+law input.same:
+  for +E: D.Env
+  for +i: List<&2, Word(8n)>
+  R.Is(D.Val.den(E, Fs.Bytes.val(i)), Sp.Val.of(Pg.Program.bytes(i)))
+
+# the run of the plain code in a turn
+def Turn.cx(E: D.Env, u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>) -> R.Cx:
+  match E u:
+    case D.Env{+ds, ts} +u0:
+      R.Cx{D.Env{ds, ts}, Nu.Turn.start(u0, ds, i), Nu.Start.words(u0, i), 0n, Nil{}, False{}}
+
+# LAW: the first step of a turn is right. Each rank is less than 8
+law turn.begins:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Bp.Homes.are_ok(n, ds, hs)
+  for +js: List<&2, List<&2, Word(8n)>>
+  for +k: Maybe<&2, Fl.Val>
+  for +u: Maybe<&2, Cd.Val>
+  for w: Nu.Waits(js, u, ds)
+  for h: Waiting(k, u, Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))
+  for +i: List<&2, Word(8n)>
+  S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), Fs.Turn.start(k, i)), Bp.Book.prog(n, ds, hs), Turn.cx(Book.env(n, ds, hs), u, i), 0n, 8n)
 
 def Turn.is_over(t: Fs.Turn) -> Bool:
   match t:

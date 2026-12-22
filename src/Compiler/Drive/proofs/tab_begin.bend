@@ -357,10 +357,10 @@ def start.fit(+w: Fl.Way, +b: Dr.Body, +es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, 
 
 def start.when(+w: Fl.Way, +b: Dr.Body, +es: List<&2, Dr.Ent>, +m: Nat, +n: Nat, +sl: Bool, +x: R.Cx, +env: Fl.Val, +cx: Dr.Ctx, +s: Dr.St, +ys: Cd.Val, p: {R.Cx.plain(x) == Dr.Plain.fits(sl, n) : Bool}, hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Body.start(b, w, cx, Dr.Tab{es, m, n}, sl, Dr.Plain.fits(sl, n)) == Some{s} : Maybe<&2, Dr.St>},
   d: R.Is(D.Val.den(R.Cx.env(x), env), ys), l: R.Held(x, R.Cx.start(x), 5n, R.Gives(ys, R.Cx.frames(x))),
-  a: R.P2(R.True(Bool.and(D.Vals.fit(False{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env))), Place(b, x, D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.start(x))), g: Words(b, w, Dr.Tab{es, m, n}, x, D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.start(x))) -> R.Right(s, x, env):
+  a: R.P2(R.True(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env))), Place(b, x, D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.start(x))), g: Words(b, w, Dr.Tab{es, m, n}, x, D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.start(x))) -> R.Right(s, x, env):
   (+f, h) = a
-  start.fit(w, b, es, m, n, sl, x, env, cx, s, ys, p, hc, e, d, l, K.and.l(D.Vals.fit(False{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env), f),
-    Kn.fit.parts(False{}, es, m, n, env, K.and.r(D.Vals.fit(False{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env), f)), h, g)
+  start.fit(w, b, es, m, n, sl, x, env, cx, s, ys, p, hc, e, d, l, K.and.l(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env), f),
+    Kn.fit.parts(False{}, es, m, n, env, K.and.r(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env), f)), h, g)
 
 def start.tpl(t: Dr.Tpl, +x: R.Cx, +env: Fl.Val, -fs: List<&2, Fl.Frame>, +cx: Dr.Ctx, +s: Dr.St, p: {R.Cx.plain(x) == T.Tpl.has_plain(t) : Bool}, h: R.Starts(t, x, env, fs), hc: R.Ctx.fits(cx, R.Cx.env(x)), e: {Dr.Tpl.start(t, cx) == Some{s} : Maybe<&2, Dr.St>}) -> R.Right(s, x, env):
   match t:
@@ -368,8 +368,8 @@ def start.tpl(t: Dr.Tpl, +x: R.Cx, +env: Fl.Val, -fs: List<&2, Fl.Frame>, +cx: D
       (_, (a, (g, (+ys, (d0, l))))) = h
       +d = {d0 : R.Is(D.Val.den(R.Cx.env(x), env), ys)}
       start.when(w, b, es, m, n, sl, x, env, cx, s, ys, p, hc, e, d, l,
-        when.use(Bool.and(D.Vals.fit(False{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env)), u => D.Body.pos(b, R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.frames(x)), R.Cx.at(x, R.Cx.start(x)),
-          (%d : L.StepIs(D.Tpl.pos.of(_, False{}, b, Dr.Tab{es, m, n}, R.Cx.defs(x), env, R.Cx.frames(x)), R.Cx.at(x, R.Cx.start(x))); a)),
+        when.use(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env)), u => D.Body.pos(b, R.Cx.defs(x), D.Ents.eval(R.Cx.defs(x), es, D.Rho.of(ys)), R.Cx.frames(x)), R.Cx.at(x, R.Cx.start(x)),
+          (%d : L.StepIs(D.Tpl.pos.of(_, D.Fit.terms{}, b, Dr.Tab{es, m, n}, R.Cx.defs(x), env, R.Cx.frames(x)), R.Cx.at(x, R.Cx.start(x))); a)),
         (%d : R.Held(x, R.Cx.start(x), 4n, D.Tpl.words.of(_, w, b, Dr.Tab{es, m, n}, R.Cx.defs(x), R.Cx.frames(x))); g))
 
 def T.start.ok(t, x, p, env, fs, h, cx, hc, s, e):

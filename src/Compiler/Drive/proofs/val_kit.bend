@@ -294,7 +294,7 @@ def fun.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -d: Bool, -G: Cd.Va
 
 # a function of Flow with the template t and the values vs, which are m in K, is a
 # function of K that has room for these values
-def fun.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: Bool, +vs: Fl.Val, m: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(D.Fun.den(t, kd, l, vs, m), x),
+def fun.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Val, m: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(D.Fun.den(t, kd, l, vs, m), x),
   f: @+ys: Cd.Val -> @+a: R.Is(m, ys) -> @+d: Bool -> @+c: Cd.Code -> @+xs: Cd.Val -> @+z: Room(ys, Cd.Val.fun{d, c, xs}) -> G(Cd.Val.fun{d, c, xs}),
   g: @+ys: Cd.Val -> @+a: R.Is(m, ys) -> @+k: List<&2, Word(8n)> -> @+e: Bool -> @+xs: Cd.Val -> @+z: Room(ys, Cd.Val.pap{k, e, xs}) -> G(Cd.Val.pap{k, e, xs})) -> G(x):
   match t m:
@@ -329,7 +329,7 @@ def exp.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -G: Cd.Val -> Type,
       no.use(G(x), x, h)
 
 # the same for a thunk
-def exp.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: Bool, +vs: Fl.Val, m: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(D.Exp.den(t, kd, l, vs, m), x),
+def exp.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Val, m: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(D.Exp.den(t, kd, l, vs, m), x),
   f: @+ys: Cd.Val -> @+a: R.Is(m, ys) -> @+c: Cd.Code -> @+xs: Cd.Val -> @+z: Room(ys, Cd.Val.exp{c, xs}) -> G(Cd.Val.exp{c, xs})) -> G(x):
   match t m:
     case Some{Dr.Tpl{Fl.Way.exp{}, +b, +t2, _}} Some{+ys}:

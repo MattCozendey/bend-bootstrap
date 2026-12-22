@@ -232,10 +232,10 @@ def when.step(-ok: Bool, -v: Unit -> Maybe<&2, Cd.Step>, -s: Cd.Step, h: R.True(
   g
 
 # the place s where a block starts with the values env, which are ys in K
-def pos.mk(+l: Bool, -w: Fl.Way, -b: Dr.Body, +t: Dr.Tab, -sl: Bool, -E: D.Env, +env: Fl.Val, +ys: Cd.Val, -kf: List<&2, Cd.Frame>, -s: Cd.Step, d: R.Is(D.Val.den(E, env), ys), c: R.True(D.Vals.fit(l, ys)), f: R.True(D.Tab.fits(False{}, t, env)),
+def pos.mk(+l: D.Fit, +w: Fl.Way, -b: Dr.Body, +t: Dr.Tab, -sl: Bool, -E: D.Env, +env: Fl.Val, +ys: Cd.Val, -kf: List<&2, Cd.Frame>, -s: Cd.Step, d: R.Is(D.Val.den(E, env), ys), c: R.True(D.Vals.fit(D.Fit.start(l, w), ys)), f: R.True(D.Tab.fits(False{}, t, env)),
   g: L.StepIs(D.Body.pos(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), kf), s)) -> L.StepIs(D.Tpl.pos.if(l, Dr.Tpl{w, b, t, sl}, E, env, kf), s):
-  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, env), Some{ys}, d) : L.StepIs(D.Tpl.pos.of(_, l, b, t, D.Env.defs(E), env, kf), s)
-  when.step(Bool.and(D.Vals.fit(l, ys), D.Tab.fits(False{}, t, env)), u => D.Body.pos(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), kf), s, K.and.i(D.Vals.fit(l, ys), D.Tab.fits(False{}, t, env), c, f), g)
+  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, env), Some{ys}, d) : L.StepIs(D.Tpl.pos.of(_, D.Fit.start(l, w), b, t, D.Env.defs(E), env, kf), s)
+  when.step(Bool.and(D.Vals.fit(D.Fit.start(l, w), ys), D.Tab.fits(False{}, t, env)), u => D.Body.pos(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), kf), s, K.and.i(D.Vals.fit(D.Fit.start(l, w), ys), D.Tab.fits(False{}, t, env), c, f), g)
 
 # what is known of its words
 def fits.mk(-w: Fl.Way, -b: Dr.Body, -t: Dr.Tab, -sl: Bool, -E: D.Env, -env: Fl.Val, +ys: Cd.Val, -kf: List<&2, Cd.Frame>, -n: Nat, +d: R.Is(D.Val.den(E, env), ys), g: W.Le(D.Body.words(b, w, t, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), kf), n),

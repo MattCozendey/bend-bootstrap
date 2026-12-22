@@ -303,10 +303,10 @@ def pos.ok(+ds: List<&2, Bool>, +c: Cd.Code, +E: D.Env, +us: Fl.Val, +vs: Cd.Val
   +n = F.len(ds)
   +kd = D.Env.defs(E)
   +z = {Some{Cd.Step.next{Cd.State{c, Sy.one(Ta.zip(ds, vs)), gs}}} : Maybe<&2, Cd.Step>}
-  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, us), Some{vs}, du) : {D.Tpl.pos.of(_, False{}, body(ds, c), Dr.Tab.args(n), kd, us, gs) == z : Maybe<&2, Cd.Step>}
-  %Equal.sym(Dr.Tab, Dr.Tab.args(n), table(ds), args.tab(n)) : {D.Tpl.pos.of(Some{vs}, False{}, body(ds, c), _, kd, us, gs) == z : Maybe<&2, Cd.Step>}
-  %Equal.sym(Bool, Bool.and(D.Vals.fit(False{}, vs), D.Tab.fits(False{}, table(ds), us)), True{},
-    K.and.i(D.Vals.fit(False{}, vs), D.Tab.fits(False{}, table(ds), us), w, seq.fits(n, us, flow.length(ds, us, E, vs, du, s)))) :
+  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, us), Some{vs}, du) : {D.Tpl.pos.of(_, D.Fit.terms{}, body(ds, c), Dr.Tab.args(n), kd, us, gs) == z : Maybe<&2, Cd.Step>}
+  %Equal.sym(Dr.Tab, Dr.Tab.args(n), table(ds), args.tab(n)) : {D.Tpl.pos.of(Some{vs}, D.Fit.terms{}, body(ds, c), _, kd, us, gs) == z : Maybe<&2, Cd.Step>}
+  %Equal.sym(Bool, Bool.and(D.Vals.fit(D.Fit.terms{}, vs), D.Tab.fits(False{}, table(ds), us)), True{},
+    K.and.i(D.Vals.fit(D.Fit.terms{}, vs), D.Tab.fits(False{}, table(ds), us), w, seq.fits(n, us, flow.length(ds, us, E, vs, du, s)))) :
       {D.Step.when(_, u => D.Body.pos(body(ds, c), kd, D.Tab.eval(kd, table(ds), D.Rho.of(vs)), gs)) == z : Maybe<&2, Cd.Step>}
   %Equal.sym(D.Rho(), D.Tab.eval(kd, table(ds), D.Rho.of(vs)), D.Rho.of(vs), table.eval(ds, vs, s, kd)) : {D.Body.pos(body(ds, c), kd, _, gs) == z : Maybe<&2, Cd.Step>}
   %Equal.sym(Maybe<&2, Cd.Val>, D.Syms.den(kd, D.Rho.of(vs), [Dr.Args.zip(ds, Dr.Sym.nams(n, 0n))]), Some{Sy.one(Ta.zip(ds, vs))},

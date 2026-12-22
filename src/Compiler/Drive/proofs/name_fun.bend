@@ -162,13 +162,6 @@ def seq.hole(u: Nat) -> R.True(D.Ents.hole(Go.seq(1n+u))):
     case 1n+(+p):
       seq.hole(p)
 
-def or.true(a: Bool, -b: Bool, h: R.True(b)) -> R.True(Bool.or(a, b)):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 # the table of a function of u values
 def table(+u: Nat) -> Dr.Tab:
   Dr.Tab{Go.seq(1n+u), 1n+u, 1n+u}
@@ -218,13 +211,13 @@ def size.one(+ds: List<&2, Bool>, u: Nat, +ys: Cd.Val, +lo: Long(u, ys), -d: Boo
       W.le.trans(D.Held.size(ys), W.own(Ta.zip(ds, ys)), W.one(Ta.zip(ds, ys)), zip.size(ds, 1n+p, ys, lo, d, g), one.own(Ta.zip(ds, ys)))
 
 # the function that the block of the first u arguments is on the values ys
-def part.den(+lists: Bool, +u: Nat, +ds: List<&2, Bool>, +ys: Cd.Val, +k: List<&2, Word(8n)>, +d: Bool, +kd: List<&2, Cd.Def>, +vs: Fl.Val, +lo: Long(u, ys), +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, t: R.True(Ks.Val.are_terms(ys)), l: {Fl.Val.length(vs) == u : Nat}) ->
-  R.Is(D.Fun.den(Some{Dr.Def.part(k, d, u, ds)}, kd, lists, vs, Some{ys}), Cd.Val.pap{k, d, Ta.zip(ds, ys)}):
+def part.den(+u: Nat, +ds: List<&2, Bool>, +ys: Cd.Val, +k: List<&2, Word(8n)>, +d: Bool, +kd: List<&2, Cd.Def>, +vs: Fl.Val, +lo: Long(u, ys), +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, t: R.True(Ks.Val.are_terms(ys)), l: {Fl.Val.length(vs) == u : Nat}) ->
+  R.Is(D.Fun.den(Some{Dr.Def.part(k, d, u, ds)}, kd, D.Fit.terms{}, vs, Some{ys}), Cd.Val.pap{k, d, Ta.zip(ds, ys)}):
   +gs = {Con{None{}, D.Rho.of(ys)} : D.Rho()}
   +v = {Cd.Val.pap{k, d, Ta.zip(ds, ys)} : Cd.Val}
-  %Equal.sym(Dr.Tab, Dr.Tab.args(1n+u), table(u), Go.args.tab(1n+u)) : R.Is(D.Fun.den(Some{Dr.Tpl{Fl.Way.fun{d}, body(k, d, u, ds), _, False{}}}, kd, lists, vs, Some{ys}), v)
-  Md.when.mk(Bool.and(D.Vals.fit(lists, ys), Bool.and(D.Body.takes(body(k, d, u, ds), d), D.Tab.fits(True{}, table(u), Fl.Val.con{Fl.Val.nil{}, vs}))), z => D.Holds.den(D.Fun.den.body(body(k, d, u, ds), kd, D.Tab.eval(kd, table(u), gs), d), ys), v,
-    K.and.i(D.Vals.fit(lists, ys), Bool.and(D.Body.takes(body(k, d, u, ds), d), D.Tab.fits(True{}, table(u), Fl.Val.con{Fl.Val.nil{}, vs})), or.true(lists, Ks.Val.are_terms(ys), t),
+  %Equal.sym(Dr.Tab, Dr.Tab.args(1n+u), table(u), Go.args.tab(1n+u)) : R.Is(D.Fun.den(Some{Dr.Tpl{Fl.Way.fun{d}, body(k, d, u, ds), _, False{}}}, kd, D.Fit.terms{}, vs, Some{ys}), v)
+  Md.when.mk(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), Bool.and(D.Body.takes(body(k, d, u, ds), d), D.Tab.fits(True{}, table(u), Fl.Val.con{Fl.Val.nil{}, vs}))), z => D.Holds.den(D.Fun.den.body(body(k, d, u, ds), kd, D.Tab.eval(kd, table(u), gs), d), ys), v,
+    K.and.i(D.Vals.fit(D.Fit.terms{}, ys), Bool.and(D.Body.takes(body(k, d, u, ds), d), D.Tab.fits(True{}, table(u), Fl.Val.con{Fl.Val.nil{}, vs})), t,
       K.and.i(D.Body.takes(body(k, d, u, ds), d), D.Tab.fits(True{}, table(u), Fl.Val.con{Fl.Val.nil{}, vs}), Md.bool.same(d), table.fits(u, vs, l))),
     (%Equal.sym(D.Rho(), D.Tab.eval(kd, table(u), gs), gs, names.are(kd, u, ys, lo)) : R.Is(D.Holds.den(D.Fun.den.body(body(k, d, u, ds), kd, _, d), ys), v);
       Md.holds.mk(D.Fun.den.body(body(k, d, u, ds), kd, gs, d), ys, v, Sm.map.mk(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(u, 1n))), z => Cd.Val.pap{k, d, z}, Ta.zip(ds, ys), zip.den(ds, u, ys, lo, kd, gs, 1n, Go.past.zero(D.Rho.of(ys)))),
@@ -238,10 +231,10 @@ def value.den(E: D.Env, +k: List<&2, Word(8n)>, +u: Nat, +ds: List<&2, Bool>, +y
       +E0 = {D.Env{bk, ts} : D.Env}
       +f = {Nt.Fn.def{Nt.Side.value{}, k, u} : Nt.Fn}
       +v = {Cd.Val.pap{k, d, Ta.zip(ds, ys)} : Cd.Val}
-      %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E0, vs), Some{ys}, dv) : R.Is(D.Fun.den(D.Spec.at(E0, f), D.Env.defs(E0), D.Fn.gets_lists(E0, f), vs, _), v)
-      %Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(bk, k)), ds, eds) : R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, u), z => D.Spec.find(ts, f)), D.Env.defs(E0), D.Fn.gets_lists(E0, f), vs, Some{ys}), v)
-      %Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, ds, u), Some{d}, g) : R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl.of(_, k, u, ds), z => D.Spec.find(ts, f)), D.Env.defs(E0), D.Fn.gets_lists(E0, f), vs, Some{ys}), v)
-      part.den(D.Fn.gets_lists(E0, f), u, ds, ys, k, d, D.Env.defs(E0), vs, lo, g, t, Equal.trans(Nat, Fl.Val.length(vs), Vf.Val.length(ys), u, Equal.sym(Nat, Vf.Val.length(ys), Fl.Val.length(vs), Vm.length.same(vs, E0, ys, dv)), long.k(u, ys, lo)))
+      %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E0, vs), Some{ys}, dv) : R.Is(D.Fun.den(D.Spec.at(E0, f), D.Env.defs(E0), D.Fn.gets(E0, f), vs, _), v)
+      %Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(bk, k)), ds, eds) : R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, u), z => D.Spec.find(ts, f)), D.Env.defs(E0), D.Fn.gets(E0, f), vs, Some{ys}), v)
+      %Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, ds, u), Some{d}, g) : R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl.of(_, k, u, ds), z => D.Spec.find(ts, f)), D.Env.defs(E0), D.Fn.gets(E0, f), vs, Some{ys}), v)
+      part.den(u, ds, ys, k, d, D.Env.defs(E0), vs, lo, g, t, Equal.trans(Nat, Fl.Val.length(vs), Vf.Val.length(ys), u, Equal.sym(Nat, Vf.Val.length(ys), Fl.Val.length(vs), Vm.length.same(vs, E0, ys, dv)), long.k(u, ys, lo)))
 
 # What Dr.Args.prefix finds
 # -------------------------

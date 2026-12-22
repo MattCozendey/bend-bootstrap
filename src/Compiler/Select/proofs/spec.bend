@@ -65,9 +65,9 @@ def Pages.fit(max: Nat) -> Data:
 
 # the words of memory for a run that holds at most w words where a block ends, and whose
 # blocks ask for at most m words. The collector needs three times what it finds, and two
-# times what a block asks for (gc_spec.bend); the rest is the same for all programs
-def Need.words(w: Nat, m: Nat) -> Nat:
-  Nat.add(Nat.mul(3n, w), Nat.add(Nat.mul(2n, m), U32.to_nat(1051000)))
+# times what a block asks for (gc_spec.bend); the rest, k, is the same for all programs
+def Need.words(w: Nat, m: Nat, k: Nat) -> Nat:
+  Nat.add(Nat.mul(3n, w), Nat.add(Nat.mul(2n, m), k))
 
 # Laws
 # ----
@@ -115,7 +115,7 @@ law a_run_has_enough_memory:
   for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
   for +max: Nat
   for few: Pages.fit(max)
-  for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Fs.Prog.room(p, i, rs)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Fs.Prog.room(p, i, rs), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
   for +n: Nat
   {Nt.Program.run(n, Ls.Source.program(Prog.source(p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
 

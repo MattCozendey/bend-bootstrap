@@ -320,3 +320,29 @@ def eval.go(rs: List<&2, Bytes()>, qs: List<&2, Bytes()>, st: Maybe<&2, Sn.Sessi
       reqs.head(q, Sn.Session.gives.turn(ds, rest, Next(ds, n, k, r), ns2), tr, h, e, Kept(ds, Nil{}, Some{Sn.Session.Step.do{q, k}}, Con{n, ns2}, tr, Sn.Session.largest.turn(ds, Con{r, rest}, Some{Sn.Session.Step.do{q, k}}, Con{n, ns2})))
     case Con{+r, +rest} Con{+q0, +qs2} Some{Sn.Session.Step.do{+q, +k}} Con{+n, +ns2}:
       eval.con(ds, q, k, r, rest, n, ns2, tr, q0, qs2, e, Se.cons.inv(q, Sn.Session.gives.turn(ds, rest, Next(ds, n, k, r), ns2), tr, h), p => g => a => eval.go(rest, qs2, Next(ds, n, k, r), ns2, ds, p, g, a))
+
+# The run of Eval
+# ---------------
+
+# with the answers us, Eval says tr too; its terms are as large as with all answers rs, and
+# have room for the inputs
+def Used(+ds: List<&2, Bk.Def>, +ns: List<&2, Nat>, +i: Bytes(), +rs: List<&2, Bytes()>, +us: List<&2, Bytes()>, +tr: Sn.Session.Trace) -> Data:
+  K.P2({Sn.Session.gives.of(Some{ds}, ns, i, us) == Some{tr} : Maybe<&2, Sn.Session.Trace>}, K.P2({Sn.Session.largest.of(Some{ds}, ns, i, us) == Sn.Session.largest.of(Some{ds}, ns, i, rs) : Nat},
+    Few(Con{i, us}, Sn.Session.largest.of(Some{ds}, ns, i, rs))))
+
+def First(+ds: List<&2, Bk.Def>, +n: Nat, +i: Bytes()) -> Maybe<&2, Sn.Session.Step>:
+  Sn.Session.step_of(ds, El.Eval.steps(n, ds, Pg.Program.start(i)))
+
+def eval.first(+ds: List<&2, Bk.Def>, +n: Nat, +ns: List<&2, Nat>, +i: Bytes(), +rs: List<&2, Bytes()>, +us: List<&2, Bytes()>, +tr: Sn.Session.Trace,
+  h: Kept(ds, us, First(ds, n, i), ns, tr, Sn.Session.largest.turn(ds, rs, First(ds, n, i), ns))) -> Used(ds, Con{n, ns}, i, rs, us, tr):
+  (a, (b, f)) = h
+  +G = Pg.Program.largest.go(n, ds, Pg.Program.start(i))
+  +H = Sn.Session.largest.turn(ds, rs, First(ds, n, i), ns)
+  (a, (Equal.cong(Nat, Nat, x => Nat.max(G, x), Sn.Session.largest.turn(ds, us, First(ds, n, i), ns), H, b), few.max(Fs.Input.room(i), Fs.Inputs.room(us), G, H, turn.few(n, ds, Bk.Term.Ref{Pg.Program.name.main()}, i), f)))
+
+def eval.used(+ds: List<&2, Bk.Def>, ns: List<&2, Nat>, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, h: {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Used(ds, ns, i, rs, used(rs, reqs(tr)), tr):
+  match ns:
+    case Nil{}:
+      Se.tr.no(Used(ds, Nil{}, i, rs, used(rs, reqs(tr)), tr), tr, h)
+    case Con{+n, +ns2}:
+      eval.first(ds, n, ns2, i, rs, used(rs, reqs(tr)), tr, eval.go(rs, reqs(tr), First(ds, n, i), ns2, ds, tr, {==}, h))

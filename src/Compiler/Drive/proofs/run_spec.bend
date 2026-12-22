@@ -73,7 +73,7 @@ law ctx.made:
 # the block f is one of the optimizer's, and has the template t: it gets values of terms,
 # and gives one
 def Own(-E: D.Env, -f: Nt.Fn, -t: Dr.Tpl) -> Data:
-  R.P4({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {D.Fn.gets_lists(E, f) == False{} : Bool}, {N.Fn.waits(E, f) == False{} : Bool},
+  R.P4({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {D.Fn.gets(E, f) == D.Fit.terms{} : D.Fit}, {N.Fn.waits(E, f) == False{} : Bool},
     {N.Fn.gives(E, f) == False{} : Bool})
 
 # E has the blocks td, which the optimizer made with cx
@@ -84,10 +84,11 @@ def Todos.own(td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -E: D.Env) -> Data:
     case Con{Dr.Todo{u, t}, rest}:
       R.P2(Own(E, Dr.Ctx.fn(cx, u), t), Todos.own(rest, cx, E))
 
-# E has the block where the calls of each def go, the optimizer's or the plain one
+# E has the block where the calls of each def go, the optimizer's or the plain one. It gets
+# values of terms
 def Entries(-E: D.Env) -> Type:
   @+k: List<&2, Word(8n)> -> @+d: Cd.Def -> @e: {Cd.Def.find(D.Env.defs(E), k) == Some{d} : Maybe<&2, Cd.Def>} ->
-    R.P2({D.Spec.at(E, Nt.Fn.call(k)) == Some{R.Call.tpl(d, E, k)} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool})
+    R.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{R.Call.tpl(d, E, k)} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit})
 
 def Todos.find.if(hit: Bool, t: Dr.Tpl, rest: Unit -> Maybe<&2, Dr.Tpl>) -> Maybe<&2, Dr.Tpl>:
   match hit:
@@ -257,6 +258,15 @@ law rounds.made:
   exs new: List<&2, Fl.Block>
   R.P3({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, World.grows(w0, w), Blocks.made(new, World.todos(w), cx, lo, w))
 
+# lo: how many blocks came first. The block 0 of the calls of a def is one of them: it
+# starts only where K has the arguments in one list too (N.Called)
+def Ctx.after(cx: Dr.Ctx, lo: Nat) -> Bool:
+  match cx:
+    case Dr.Ctx{Nt.Home.def{Nt.Side.call{}, _}, _, _}:
+      Nat.is_lt(0n, lo)
+    case _:
+      True{}
+
 # LAW: in the block f of the template t, which started with the values env0, the code of an
 # act that is right does what K does
 law run.ok:
@@ -267,6 +277,7 @@ law run.ok:
   for +w: Dr.World
   for +h: Dr.Chooser
   for +lo: Nat
+  for after: R.True(Ctx.after(cx, lo))
   for f: World.fits(w, t, lo)
   for +c: Fl.Code
   for +w2: Dr.World
@@ -299,6 +310,7 @@ law tpl.ok:
   for +w: Dr.World
   for +h: Dr.Chooser
   for +lo: Nat
+  for after: R.True(Ctx.after(cx, lo))
   for f: World.fits(Dr.World.plain(w, None{}), t, lo)
   for +c: Fl.Code
   for +w2: Dr.World
@@ -397,28 +409,33 @@ def Prog.parts(p: Fs.Prog) -> List<&2, Fs.Part>:
     case Fs.Prog{_, ps}:
       ps
 
-# the program p has each home that s names
-def Within(-s: Fl.State, -p: Fs.Prog) -> Data:
-  R.True(Bp.Homes.within(State.homes(s), Prog.parts(p)))
+# the program p has each home that s names and that has a def in bk
+def Within(-s: Fl.State, -bk: Nm.Trie<Bk.Def>, -p: Fs.Prog) -> Data:
+  R.True(Bp.Homes.within(State.homes(s), bk, Prog.parts(p)))
 
-def Step.within(s: Fl.Step, -p: Fs.Prog) -> Data:
+def Step.within(s: Fl.Step, -bk: Nm.Trie<Bk.Def>, -p: Fs.Prog) -> Data:
   match s:
     case Fl.Step.next{t}:
-      Within(t, p)
+      Within(t, bk, p)
     case _:
       Unit
 
 # LAW: a run of a closed program only names what the program has
 law step.within:
   for +p: Fs.Prog
-  for closed: R.True(Bp.Prog.is_closed(p))
+  for +bk: Nm.Trie<Bk.Def>
+  for closed: R.True(Bp.Prog.is_closed(p, bk))
   for +s: Fl.State
-  for h: Within(s, p)
-  Step.within(Fl.State.step(Fs.Prog.blocks(p), s), p)
+  for h: Within(s, bk, p)
+  Step.within(Fl.State.step(Fs.Prog.blocks(p), s), bk, p)
+
+# the defs of the book of E, by their names
+def Env.names(E: D.Env) -> Nm.Trie<Bk.Def>:
+  Bd.Defs.of(D.Env.book(E))
 
 # the program has the block of each template of E, when it has its home
 def Has(-p: Fs.Prog, -E: D.Env) -> Type:
-  @+f: Nt.Fn -> @+t: Dr.Tpl -> @h: R.True(Bp.Homes.within([Bp.Fn.home(f)], Prog.parts(p))) -> @e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>} ->
+  @+f: Nt.Fn -> @+t: Dr.Tpl -> @h: R.True(Bp.Homes.within([Bp.Fn.home(f)], Env.names(E), Prog.parts(p))) -> @e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>} ->
     Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(Fs.Prog.blocks(p), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}>
 
 # s is the start of a block of the rank q, and K is there after m steps
@@ -454,7 +471,7 @@ law end.step:
   for has: Has(p, R.Cx.env(x))
   for real: N.Real(x)
   for +e: Fl.State
-  for h: Within(e, p)
+  for h: Within(e, Env.names(R.Cx.env(x)), p)
   for +n: Nat
   for +q: Nat
   for r: N.End.right(e, x, n, q)
@@ -476,7 +493,7 @@ law eval.step:
   for has: Has(p, R.Cx.env(x))
   for real: N.Real(x)
   for +s: Fl.State
-  for h: Within(s, p)
+  for h: Within(s, Env.names(R.Cx.env(x)), p)
   for +m: Nat
   for r: Evals.at(s, x, m)
   Step.right(Fl.State.step(Fs.Prog.blocks(p), s), p, x, m, 0n)
@@ -492,8 +509,8 @@ def Reaches(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -s: Fl.State) -> Data:
 # LAW: from the start of a block that is right, the program goes on to the next one
 law block.next:
   for +p: Fs.Prog
-  for closed: R.True(Bp.Prog.is_closed(p))
   for +x: R.Cx
+  for closed: R.True(Bp.Prog.is_closed(p, Env.names(R.Cx.env(x))))
   for has: Has(p, R.Cx.env(x))
   for +real: N.Real(x)
   for +f: Nt.Fn
@@ -505,7 +522,7 @@ law block.next:
   for +fs: List<&2, Fl.Frame>
   for +kf: List<&2, Cd.Frame>
   for start: N.Begins(f, t, x, n, env, fs, kf)
-  for h: Within(Fl.State{c, env, fs}, p)
+  for h: Within(Fl.State{c, env, fs}, Env.names(R.Cx.env(x)), p)
   Reaches(p, x, n, N.Rank.of(f, t), Fl.State{c, env, fs})
 
 # The runtime's own frames

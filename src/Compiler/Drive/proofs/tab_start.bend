@@ -82,18 +82,29 @@ def den.length(vs: Fl.Val, +E: D.Env, +ys: Cd.Val, d: R.Is(D.Val.den(E, vs), ys)
 # What a block gets
 # -----------------
 
-def fit.con(l: Bool, +v: Cd.Val, +ys: Cd.Val, h: R.True(D.Vals.fit(l, ys)), w: R.True(Bool.or(l, Ks.Val.is_term(v)))) -> R.True(D.Vals.fit(l, Cd.Val.con{v, ys})):
-  match l:
-    case True{}:
-      {==}
-    case False{}:
-      K.and.i(Ks.Val.is_term(v), Ks.Val.are_terms(ys), w, h)
+def fit.con(+v: Cd.Val, +ys: Cd.Val, h: R.True(Ks.Val.are_terms(ys)), w: R.True(Ks.Val.is_term(v))) -> R.True(Ks.Val.are_terms(Cd.Val.con{v, ys})):
+  K.and.i(Ks.Val.is_term(v), Ks.Val.are_terms(ys), w, h)
 
-def or.r(l: Bool, -b: Bool, h: R.True(b)) -> R.True(Bool.or(l, b)):
+# all values of a function, a frame and a thunk, from those that they captured
+def fit.fun(l: D.Fit, -d: Bool, +v: Cd.Val, +ys: Cd.Val, h: R.True(D.Vals.fit(l, ys)), w: R.True(Ks.Val.is_term(v))) -> R.True(D.Vals.fit(D.Fit.start(l, Fl.Way.fun{d}), Cd.Val.con{v, ys})):
   match l:
-    case True{}:
-      {==}
-    case False{}:
+    case D.Fit.terms{}:
+      fit.con(v, ys, h, w)
+    case D.Fit.of{_, +ns}:
+      K.and.i(Ks.Val.is_term(v), D.Vals.fit.of(ns, ys), w, h)
+
+def fit.frame(l: D.Fit, +v: Cd.Val, +ys: Cd.Val, h: R.True(D.Vals.fit(l, ys)), w: R.True(D.Val.fits(D.Fit.sort(D.Fit.waits(l)), v))) -> R.True(D.Vals.fit(D.Fit.start(l, Fl.Way.frame{}), Cd.Val.con{v, ys})):
+  match l:
+    case D.Fit.terms{}:
+      fit.con(v, ys, h, w)
+    case D.Fit.of{+q, +ns}:
+      K.and.i(D.Val.fits(D.Fit.sort(q), v), D.Vals.fit.of(ns, ys), w, h)
+
+def fit.exp(l: D.Fit, -ys: Cd.Val, h: R.True(D.Vals.fit(l, ys))) -> R.True(D.Vals.fit(D.Fit.start(l, Fl.Way.exp{}), ys)):
+  match l:
+    case D.Fit.terms{}:
+      h
+    case D.Fit.of{_, _}:
       h
 
 def den.con(-E: D.Env, -a: Fl.Val, -vs: Fl.Val, -v: Cd.Val, -ys: Cd.Val, h: R.Is(D.Val.den(E, a), v), g: R.Is(D.Val.den(E, vs), ys)) -> R.Is(D.Val.den(E, Fl.Val.con{a, vs}), Cd.Val.con{v, ys}):
@@ -109,7 +120,7 @@ def gives.le(+v: Cd.Val, +ys: Cd.Val, +c: Nat, +n: Nat, h: W.Le(D.Held.size(ys),
 # Thunks
 # ------
 
-def Eval(-o: Maybe<&2, Dr.Tpl>, -l: Bool, -E: D.Env, -vs: Fl.Val, -u: Cd.Val, -kf: List<&2, Cd.Frame>) -> Type:
+def Eval(-o: Maybe<&2, Dr.Tpl>, -l: D.Fit, -E: D.Env, -vs: Fl.Val, -u: Cd.Val, -kf: List<&2, Cd.Frame>) -> Type:
   &t: Dr.Tpl -> R.P5({o == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.exp{} : Fl.Way}, {Fl.Val.length(vs) == Dr.Tpl.count(t) : Nat},
     {D.Tpl.pos.if(l, t, E, vs, kf) == Some{Cd.Step.eval(u, kf)} : Maybe<&2, Cd.Step>}, T.Fits(t, E, vs, kf, R.Hands(u, kf)))
 
@@ -142,18 +153,18 @@ def first.exp(t: Dr.Tab, +k: Nat, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, d: R.Is(D
 def cost.cell(+ys: Cd.Val, +n: Nat, h: W.Le(Sp.Cell.words(D.Held.size(ys)), n)) -> W.Le(W.cost(ys), n):
   W.le.trans(W.cost(ys), D.Held.size(ys), n, Kn.cost.size(ys), W.le.trans(D.Held.size(ys), Sp.Cell.words(D.Held.size(ys)), n, W.cell.le(D.Held.size(ys)), h))
 
-def eval.go(+c: Cd.Code, +e: List<&2, Dr.Sym>, +k: Nat, +t: Dr.Tab, +sl: Bool, +l: Bool, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +kf: List<&2, Cd.Frame>, +xs: Cd.Val, +d: R.Is(D.Val.den(E, vs), ys), v: R.True(D.Vals.fit(l, ys)), +g: R.True(D.Tab.fits(False{}, t, vs)),
+def eval.go(+c: Cd.Code, +e: List<&2, Dr.Sym>, +k: Nat, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +kf: List<&2, Cd.Frame>, +xs: Cd.Val, +d: R.Is(D.Val.den(E, vs), ys), v: R.True(D.Vals.fit(l, ys)), +g: R.True(D.Tab.fits(False{}, t, vs)),
   i: R.Is(D.Syms.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), e), xs), +m: W.Le(Sp.Cell.words(D.Held.size(ys)), W.own(Cd.Val.exp{c, xs}))) ->
   Eval(Some{Dr.Tpl{Fl.Way.exp{}, Dr.Body.go{c, e, Nil{}, k}, t, sl}}, l, E, vs, Cd.Val.exp{c, xs}, kf):
   (Dr.Tpl{Fl.Way.exp{}, Dr.Body.go{c, e, Nil{}, k}, t, sl}, ({==}, ({==}, (count.of(t, False{}, vs, g),
-    (Kn.pos.mk(l, Fl.Way.exp{}, Dr.Body.go{c, e, Nil{}, k}, t, sl, E, vs, ys, kf, Cd.Step.next{Cd.State{c, xs, kf}}, d, v, g,
+    (Kn.pos.mk(l, Fl.Way.exp{}, Dr.Body.go{c, e, Nil{}, k}, t, sl, E, vs, ys, kf, Cd.Step.next{Cd.State{c, xs, kf}}, d, fit.exp(l, ys, v), g,
         (%Equal.sym(Maybe<&2, Cd.Val>, D.Syms.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), e), Some{xs}, i) : L.StepIs(D.Step.map(_, z => Cd.Step.next{Cd.State{c, z, kf}}), Cd.Step.next{Cd.State{c, xs, kf}}); {==})),
       Kn.fits.mk(Fl.Way.exp{}, Dr.Body.go{c, e, Nil{}, k}, t, sl, E, vs, ys, kf, R.Hands(Cd.Val.exp{c, xs}, kf), d,
         W.le.add(D.Maybe.words(D.Syms.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), Dr.Tab.first(t, Fl.Way.exp{}, k)), True{}), W.own(Cd.Val.exp{c, xs}), Sp.Frames.words(kf), Sp.Frames.words(kf),
           few.words(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), Dr.Tab.first(t, Fl.Way.exp{}, k), W.cost(ys), W.own(Cd.Val.exp{c, xs}), first.exp(t, k, E, vs, ys, d, g), cost.cell(ys, W.own(Cd.Val.exp{c, xs}), m)), W.le.refl(Sp.Frames.words(kf))),
         W.le.s(Nat.add(W.cost(ys), Sp.Frames.words(kf)), R.Hands(Cd.Val.exp{c, xs}, kf), W.le.add(W.cost(ys), W.own(Cd.Val.exp{c, xs}), Sp.Frames.words(kf), Sp.Frames.words(kf), cost.cell(ys, W.own(Cd.Val.exp{c, xs}), m), W.le.refl(Sp.Frames.words(kf))))))))))
 
-def eval.body(b: Dr.Body, +t: Dr.Tab, +sl: Bool, +l: Bool, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +kf: List<&2, Cd.Frame>, -u: Cd.Val, +d: R.Is(D.Val.den(E, vs), ys), v: R.True(D.Vals.fit(l, ys)), +g: R.True(D.Tab.fits(False{}, t, vs)),
+def eval.body(b: Dr.Body, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +kf: List<&2, Cd.Frame>, -u: Cd.Val, +d: R.Is(D.Val.den(E, vs), ys), v: R.True(D.Vals.fit(l, ys)), +g: R.True(D.Tab.fits(False{}, t, vs)),
   h: R.Is(D.Exp.den.body(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys))), u), m: Vk.Room(ys, u)) -> Eval(Some{Dr.Tpl{Fl.Way.exp{}, b, t, sl}}, l, E, vs, u, kf):
   match b:
     case Dr.Body.go{+c, +e, Nil{}, +k}:
@@ -168,7 +179,7 @@ def eval.body(b: Dr.Body, +t: Dr.Tab, +sl: Bool, +l: Bool, +E: D.Env, +vs: Fl.Va
     case Dr.Body.frs{fs}:
       K.no(Eval(Some{Dr.Tpl{Fl.Way.exp{}, Dr.Body.frs{fs}, t, sl}}, l, E, vs, u, kf), u, h)
 
-def eval.of(o: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, +l: Bool, +E: D.Env, +vs: Fl.Val, +kf: List<&2, Cd.Frame>, -u: Cd.Val, d: {D.Val.den(E, vs) == m : Maybe<&2, Cd.Val>}, h: R.Is(D.Exp.den(o, D.Env.defs(E), l, vs, m), u)) -> Eval(o, l, E, vs, u, kf):
+def eval.of(o: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +kf: List<&2, Cd.Frame>, -u: Cd.Val, d: {D.Val.den(E, vs) == m : Maybe<&2, Cd.Val>}, h: R.Is(D.Exp.den(o, D.Env.defs(E), l, vs, m), u)) -> Eval(o, l, E, vs, u, kf):
   match o m:
     case Some{Dr.Tpl{Fl.Way.exp{}, +b, +t, +sl}} Some{+ys}:
       Vk.when.use(Bool.and(D.Vals.fit(l, ys), D.Tab.fits(False{}, t, vs)), z => D.Holds.den(D.Exp.den.body(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys))), ys), Eval(Some{Dr.Tpl{Fl.Way.exp{}, b, t, sl}}, l, E, vs, u, kf), u, h,
@@ -186,12 +197,12 @@ def eval.of(o: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, +l: Bool, +E: D.Env, +vs
       K.no(Eval(None{}, l, E, vs, u, kf), u, h)
 
 def T.eval.starts(E, f, vs, u, h, kf):
-  eval.of(D.Spec.at(E, f), D.Val.den(E, vs), D.Fn.gets_lists(E, f), E, vs, kf, u, {==}, h)
+  eval.of(D.Spec.at(E, f), D.Val.den(E, vs), D.Fn.gets(E, f), E, vs, kf, u, {==}, h)
 
 # Frames
 # ------
 
-def Ret(-o: Maybe<&2, Dr.Tpl>, -l: Bool, -E: D.Env, -vs: Fl.Val, -a: Fl.Val, -v: Cd.Val, -m: Maybe<&2, List<&2, Cd.Frame>>, -hs: List<&2, Cd.Frame>) -> Type:
+def Ret(-o: Maybe<&2, Dr.Tpl>, -l: D.Fit, -E: D.Env, -vs: Fl.Val, -a: Fl.Val, -v: Cd.Val, -m: Maybe<&2, List<&2, Cd.Frame>>, -hs: List<&2, Cd.Frame>) -> Type:
   &t: Dr.Tpl -> &kf: List<&2, Cd.Frame> -> R.P3({o == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.frame{} : Fl.Way},
     R.P4({Fl.Val.length(Fl.Val.con{a, vs}) == Dr.Tpl.count(t) : Nat}, {m == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>},
       {D.Tpl.pos.if(l, t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.ret(v, hs)} : Maybe<&2, Cd.Step>}, T.Fits(t, E, Fl.Val.con{a, vs}, kf, R.Hands(v, hs))))
@@ -219,7 +230,7 @@ def ret.words(-fs: List<&2, Dr.Fr>, -kd: List<&2, Cd.Def>, -p: D.Rho(), -kf: Lis
 def first.is(+t: Dr.Tab, +kd: List<&2, Cd.Def>, +vs: Fl.Val, +ys: Cd.Val, +v: Cd.Val, g: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs}))) -> R.Is(D.Rho.at(D.Tab.eval(kd, t, D.Rho.of(Cd.Val.con{v, ys})), 0n), v):
   Kn.first.at(t, kd, Con{Some{v}, D.Rho.of(ys)}, Fl.Val.con{Fl.Val.nil{}, vs}, g)
 
-def ret.go(+f: Dr.Fr, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +l: Bool, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +a: Fl.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, vs), ys), k: R.Is(D.Val.den(E, a), v), w: R.True(Bool.or(l, Ks.Val.is_term(v))),
+def ret.go(+f: Dr.Fr, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +a: Fl.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, vs), ys), k: R.Is(D.Val.den(E, a), v), w: R.True(D.Val.fits(D.Fit.sort(D.Fit.waits(l)), v)),
   c: R.True(D.Vals.fit(l, ys)), +g: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), +h: L.FramesAre(D.Frs.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), Con{f, fs}, kf), hs),
   m: W.Le(2n+Nat.add(D.Held.size(ys), Sp.Frames.words(kf)), Sp.Frames.words(hs))) -> Ret(Some{Dr.Tpl{Fl.Way.frame{}, Dr.Body.frs{Con{f, fs}}, t, sl}}, l, E, vs, a, v, Some{kf}, hs):
   +e = {den.con(E, a, vs, v, ys, k, d) : R.Is(D.Val.den(E, Fl.Val.con{a, vs}), Cd.Val.con{v, ys})}
@@ -227,7 +238,7 @@ def ret.go(+f: Dr.Fr, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +l: Bool, +E:
     : L.FramesAre(D.Frs.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), Con{f, fs}, kf), hs)}
   +j = {first.is(t, D.Env.defs(E), vs, ys, v, g) : R.Is(D.Rho.at(D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), 0n), v)}
   (Dr.Tpl{Fl.Way.frame{}, Dr.Body.frs{Con{f, fs}}, t, sl}, (kf, ({==}, ({==}, (count.of(t, True{}, Fl.Val.con{Fl.Val.nil{}, vs}, g), ({==},
-    (Kn.pos.mk(l, Fl.Way.frame{}, Dr.Body.frs{Con{f, fs}}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, Cd.Step.ret(v, hs), e, fit.con(l, v, ys, c, w), Kn.fits.fill(t, a, vs, g),
+    (Kn.pos.mk(l, Fl.Way.frame{}, Dr.Body.frs{Con{f, fs}}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, Cd.Step.ret(v, hs), e, fit.frame(l, v, ys, c, w), Kn.fits.fill(t, a, vs, g),
         ret.at(Con{f, fs}, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), kf, hs, v, i, j)),
       Kn.fits.mk(Fl.Way.frame{}, Dr.Body.frs{Con{f, fs}}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, R.Hands(v, hs), e,
         ret.words(Con{f, fs}, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), kf, hs, v, i, j), ret.gives(v, ys, Sp.Frames.words(kf), Sp.Frames.words(hs), m)))))))))
@@ -261,7 +272,7 @@ def ret.none(+a: Nat, +kf: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>, -G: Type
     W.le.s(Sp.Frames.words(kf), Nat.add(a, Sp.Frames.words(kf)), W.le.more(a, Sp.Frames.words(kf))),
     (%Equal.sym(List<&2, Cd.Frame>, kf, hs, K.some.inj(List<&2, Cd.Frame>, kf, hs, h)) : W.Le(2n+Nat.add(a, Sp.Frames.words(kf)), Sp.Frames.words(_)); m)))
 
-def ret.body(b: Dr.Body, +t: Dr.Tab, +sl: Bool, +l: Bool, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +a: Fl.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, vs), ys), k: R.Is(D.Val.den(E, a), v), w: R.True(Bool.or(l, Ks.Val.is_term(v))),
+def ret.body(b: Dr.Body, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +a: Fl.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, vs), ys), k: R.Is(D.Val.den(E, a), v), w: R.True(D.Val.fits(D.Fit.sort(D.Fit.waits(l)), v)),
   c: R.True(D.Vals.fit(l, ys)), g: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), h: L.FramesAre(D.Frame.den.body(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), kf), hs),
   m: W.Le(2n+Nat.add(D.Held.size(ys), Sp.Frames.words(kf)), Sp.Frames.words(hs))) -> Ret(Some{Dr.Tpl{Fl.Way.frame{}, b, t, sl}}, l, E, vs, a, v, Some{kf}, hs):
   match b:
@@ -276,7 +287,7 @@ def ret.body(b: Dr.Body, +t: Dr.Tab, +sl: Bool, +l: Bool, +E: D.Env, +vs: Fl.Val
     case Dr.Body.pap{k0, e, p}:
       K.none.some(List<&2, Cd.Frame>, Ret(Some{Dr.Tpl{Fl.Way.frame{}, Dr.Body.pap{k0, e, p}, t, sl}}, l, E, vs, a, v, Some{kf}, hs), hs, h)
 
-def ret.of(o: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, n: Maybe<&2, List<&2, Cd.Frame>>, +l: Bool, +E: D.Env, +vs: Fl.Val, +a: Fl.Val, +v: Cd.Val, +hs: List<&2, Cd.Frame>, d: {D.Val.den(E, vs) == m : Maybe<&2, Cd.Val>}, k: R.Is(D.Val.den(E, a), v), w: R.True(Bool.or(l, Ks.Val.is_term(v))),
+def ret.of(o: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, n: Maybe<&2, List<&2, Cd.Frame>>, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +a: Fl.Val, +v: Cd.Val, +hs: List<&2, Cd.Frame>, d: {D.Val.den(E, vs) == m : Maybe<&2, Cd.Val>}, k: R.Is(D.Val.den(E, a), v), w: R.True(D.Val.fits(D.Fit.sort(D.Fit.waits(l)), v)),
   h: L.FramesAre(D.Frame.den(o, D.Env.defs(E), l, vs, m, n), hs)) -> Ret(o, l, E, vs, a, v, n, hs):
   match o m n:
     case Some{Dr.Tpl{Fl.Way.frame{}, +b, +t, +sl}} Some{+ys} Some{+kf}:
@@ -298,4 +309,4 @@ def ret.of(o: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, n: Maybe<&2, List<&2, Cd.
       K.none.some(List<&2, Cd.Frame>, Ret(None{}, l, E, vs, a, v, n0, hs), hs, h)
 
 def T.ret.starts(E, f, vs, fs, hs, h, a, v, k, w):
-  ret.of(D.Spec.at(E, f), D.Val.den(E, vs), D.Stack.den(E, fs), D.Fn.gets_lists(E, f), E, vs, a, v, hs, {==}, k, w, h)
+  ret.of(D.Spec.at(E, f), D.Val.den(E, vs), D.Stack.den(E, fs), D.Fn.gets(E, f), E, vs, a, v, hs, {==}, k, w, h)

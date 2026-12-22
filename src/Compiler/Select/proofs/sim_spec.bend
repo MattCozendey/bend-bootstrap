@@ -160,13 +160,25 @@ def Call.step(+bs: List<&2, Fl.Block>, c: Call) -> Fl.Step:
     case Call.call{t, q, f, x, fs}:
       Fl.Step.apply.if(Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, bs, f, x, fs)
 
+# a function comes with its argument, and a frame with the value that it waited for
+def Way.suits(w: Fl.Way, vs: Fl.Val) -> Bool:
+  match w vs:
+    case Fl.Way.run{} _:
+      True{}
+    case Fl.Way.exp{} _:
+      True{}
+    case _ Fl.Val.con{_, _}:
+      True{}
+    case _ _:
+      False{}
+
 # its values are what the checked steps of Flow make
 def Call.is_good(c: Call) -> Bool:
   match c:
     case Call.done{+v}:
       Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})
-    case Call.block{_, _, vs, fs}:
-      Re.Val.is_good(vs, Re.Place.held{}) && Re.Frames.are_good(fs)
+    case Call.block{_, w, +vs, fs}:
+      Way.suits(w, vs) && Re.Val.is_good(vs, Re.Place.held{}) && Re.Frames.are_good(fs)
     case Call.eval{+v, fs}:
       Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}) && Re.Frames.are_good(fs)
     case Call.apply{_, +f, p, fs}:
@@ -237,6 +249,14 @@ def Go.fn(o: Go) -> Maybe<&2, Nt.Fn>:
     case Go.goto{w}:
       Nt.Wd.fn(w)
 
+# a function is called by a word: its name alone does not say whether its argument is dead
+def Go.suits(o: Go, c: Call) -> Bool:
+  match o c:
+    case Go.jump{_} Call.block{_, Fl.Way.fun{_}, _, _}:
+      False{}
+    case _ _:
+      True{}
+
 def Go.run(+n: Nat, o: Go, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   match o:
     case Go.jump{f}:
@@ -275,7 +295,7 @@ def Ends.memory(x: Fix, t: Fl.Step, r: Nt.Res) -> Data:
 # the low language makes the call c with the words ws in the heap h: it has p steps left
 def Is.call(+x: Fix, +c: Call, +p: Nat, r: Nt.Res) -> Data:
   Hp.Ex(Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Here, h => Gc.And({r == Go.run(p, o, ws, Here.state(h), Fix.fs(x)) : Nt.Res},
-    Gc.And({Go.fn(o) == Some{Call.fn(c)} : Maybe<&2, Nt.Fn>}, Gc.And(Here.live(x, h), Gc.And(Here.all(h, Call.trees(c), ws), T(Call.is_good(c)))))))))
+    Gc.And(Gc.And({Go.fn(o) == Some{Call.fn(c)} : Maybe<&2, Nt.Fn>}, T(Go.suits(o, c))), Gc.And(Here.live(x, h), Gc.And(Here.all(h, Call.trees(c), ws), T(Call.is_good(c)))))))))
 
 # Flow gets to the end of a block, where s calls c, and the low language makes this call, after
 # at least one step and at most k
@@ -517,5 +537,6 @@ law block:
   for +asks: Call.asks(x, Call.block{f, w, vs, fs})
   for +o: Go
   for +names: {Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}
+  for +suits: T(Go.suits(o, Call.block{f, w, vs, fs}))
   for +n: Nat
   Ends(x, Nat.add(3n, Gc.Steps(Fix.max(x))), 3n, n, Call.step(Fix.bs(x), Call.block{f, w, vs, fs}), Go.run(n, o, ws, Here.state(h), Fix.fs(x)))

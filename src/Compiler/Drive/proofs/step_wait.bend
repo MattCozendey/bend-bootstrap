@@ -8,7 +8,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
-import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -65,12 +64,12 @@ def when.mk(-ok: Bool, -v: Unit -> Maybe<&2, List<&2, Cd.Frame>>, -y: List<&2, C
   g
 
 # o: y is no empty list, so K counts a word for it too
-def frame.den(+f: Nt.Fn, +c: Cd.Code, +E: D.Env, +a: Fl.Val, +y: Cd.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, s: {D.Spec.at(E, f) == D.Rt.frame(c) : Maybe<&2, Dr.Tpl>}, da: R.Is(D.Val.den(E, a), y), l: R.True(D.Vals.fit(D.Fn.gets_lists(E, f), Cd.Val.con{y, Cd.Val.nil{}})),
+def frame.den(+f: Nt.Fn, +c: Cd.Code, +E: D.Env, +a: Fl.Val, +y: Cd.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, s: {D.Spec.at(E, f) == D.Rt.frame(c) : Maybe<&2, Dr.Tpl>}, da: R.Is(D.Val.den(E, a), y), l: R.True(D.Vals.fit(D.Fn.gets(E, f), Cd.Val.con{y, Cd.Val.nil{}})),
   o: {W.one(y) == 1n+W.own(y) : Nat}, d: {D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>}) -> {D.Stack.den(E, Con{Fl.Frame{f, Fl.Val.con{a, Fl.Val.nil{}}}, fs}) == Some{Con{Cd.Frame{c, Cd.Val.con{y, Cd.Val.nil{}}}, kf}} : Maybe<&2, List<&2, Cd.Frame>>}:
   +ys = {Cd.Val.con{y, Cd.Val.nil{}} : Cd.Val}
   +vs = {Fl.Val.con{a, Fl.Val.nil{}} : Fl.Val}
   +kd = D.Env.defs(E)
-  +b = D.Fn.gets_lists(E, f)
+  +b = D.Fn.gets(E, f)
   +r = {Some{Con{Cd.Frame{c, Cd.Val.con{y, Cd.Val.nil{}}}, kf}} : Maybe<&2, List<&2, Cd.Frame>>}
   %Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(E, f), D.Rt.frame(c), s) : {D.Frame.den(_, kd, b, vs, D.Val.den(E, vs), D.Stack.den(E, fs)) == r : Maybe<&2, List<&2, Cd.Frame>>}
   %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, vs), Some{ys}, Vk.con.mk(D.Val.den(E, a), Some{Cd.Val.nil{}}, y, Cd.Val.nil{}, da, {==})) : {D.Frame.den(D.Rt.frame(c), kd, b, vs, _, D.Stack.den(E, fs)) == r : Maybe<&2, List<&2, Cd.Frame>>}
@@ -82,7 +81,7 @@ def frame.den(+f: Nt.Fn, +c: Cd.Code, +E: D.Env, +a: Fl.Val, +y: Cd.Val, +fs: Li
       (%Equal.sym(Nat, W.one(y), 1n+W.own(y), o) : W.Le(2n+Nat.add(1n+Nat.add(W.own(y), 0n), Sp.Frames.words(kf)), 2n+Nat.add(_, Sp.Frames.words(kf))); held.le(W.own(y), Sp.Frames.words(kf))), {==}))
 
 # the frame f with the value a, on the frames fs
-def frame.below(+f: Nt.Fn, +c: Cd.Code, +E: D.Env, +a: Fl.Val, +y: Cd.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, h: Waits(E, f, c), da: R.Is(D.Val.den(E, a), y), l: R.True(D.Vals.fit(D.Fn.gets_lists(E, f), Cd.Val.con{y, Cd.Val.nil{}})),
+def frame.below(+f: Nt.Fn, +c: Cd.Code, +E: D.Env, +a: Fl.Val, +y: Cd.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, h: Waits(E, f, c), da: R.Is(D.Val.den(E, a), y), l: R.True(D.Vals.fit(D.Fn.gets(E, f), Cd.Val.con{y, Cd.Val.nil{}})),
   o: {W.one(y) == 1n+W.own(y) : Nat}, b: N.Below(E, False{}, fs, kf)) -> N.Below(E, False{}, Con{Fl.Frame{f, Fl.Val.con{a, Fl.Val.nil{}}}, fs}, Con{Cd.Frame{c, Cd.Val.con{y, Cd.Val.nil{}}}, kf}):
   (s, (w, g)) = h
   (d, t) = b

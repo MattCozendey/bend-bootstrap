@@ -380,7 +380,7 @@ def frames.holds(v: Maybe<&2, Frames()>, +ys: Cd.Val, +fs: Frames(), -gs: Frames
 
 # a frame of Flow with the template t and the values vs, which are m in K, on the
 # frames n
-def frame.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: Bool, +vs: Fl.Val, m: Maybe<&2, Cd.Val>, n: Maybe<&2, Frames()>, -G: Type, -gs: Frames(), h: {D.Frame.den(t, kd, l, vs, m, n) == Some{gs} : Maybe<&2, Frames()>},
+def frame.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Val, m: Maybe<&2, Cd.Val>, n: Maybe<&2, Frames()>, -G: Type, -gs: Frames(), h: {D.Frame.den(t, kd, l, vs, m, n) == Some{gs} : Maybe<&2, Frames()>},
   f: @+ys: Cd.Val -> @+a: R.Is(m, ys) -> @+fs: Frames() -> @+b: {n == Some{fs} : Maybe<&2, Frames()>} -> @+c: FrameRoom(ys, fs, gs) -> G) -> G:
   match t m n:
     case Some{Dr.Tpl{Fl.Way.frame{}, +b, +t2, _}} Some{+ys} Some{+fs}:
@@ -405,7 +405,7 @@ def stack.le(fs: List<&2, Fl.Frame>, +E: D.Env, +kf: Frames(), h: {D.Stack.den(E
     case Nil{}:
       Q.le.of_zero(Sp.Frames.words(kf))
     case Con{Fl.Frame{+f, +vs}, +rest}:
-      frame.use(D.Spec.at(E, f), D.Env.defs(E), D.Fn.gets_lists(E, f), vs, D.Val.den(E, vs), D.Stack.den(E, rest), Le(Fs.Frames.words(Con{Fl.Frame{f, vs}, rest}), Sp.Frames.words(kf)), kf, h, +ys => i => +gs => j => c =>
+      frame.use(D.Spec.at(E, f), D.Env.defs(E), D.Fn.gets(E, f), vs, D.Val.den(E, vs), D.Stack.den(E, rest), Le(Fs.Frames.words(Con{Fl.Frame{f, vs}, rest}), Sp.Frames.words(kf)), kf, h, +ys => i => +gs => j => c =>
         Q.le.trans(Fs.Frames.words(Con{Fl.Frame{f, vs}, rest}), 2n+Nat.add(D.Held.size(ys), Sp.Frames.words(gs)), Sp.Frames.words(kf),
           le.sum(Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{})), Fs.Frames.words(rest), D.Held.size(ys), Sp.Frames.words(gs), small.cell(vs, ys, small(vs, E, ys, i)), stack.le(rest, E, gs, j)), c))
 

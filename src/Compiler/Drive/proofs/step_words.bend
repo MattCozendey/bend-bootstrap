@@ -23,6 +23,8 @@ import ./run_spec.bend as S
 import ./tab_names.bend as N2
 import ./tab_call.bend as Ca
 import ./step_place.bend as Pl
+# the laws of other packages that the proofs use are filled in these files
+import ./val_words.bend as Vw
 
 # Words
 # -----
@@ -63,9 +65,9 @@ def both.ever(+x: R.Cx, +a: Nat, +b: Nat, -g: Bool, +fs: List<&2, Fl.Frame>, +u:
       W.le.add(a, Sp.Val.words(u, False{}), Nat.add(b, Fs.Frames.words(fs)), R.Hands(v, kf), l, hands.words(R.Cx.env(x), b, g, fs, v, kf, k, h))), r)
 
 def rets.ever(+x: R.Cx, -n: Nat, +v: Fl.Val, +fs: List<&2, Fl.Frame>, h: N.Rets(x, n, v, fs)) -> R.Ever(x, Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(fs))):
-  (+u, (+kf, (d, (b, r)))) = h
+  (+u, (+kf, (+g, (d, (_, (b, r)))))) = h
   gets.ever(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf), Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(fs)), {==},
-    hands.words(R.Cx.env(x), Fs.Val.words(v, False{}), Bool.not(Ks.Val.is_term(u)), fs, u, kf, V.val.words(R.Cx.env(x), v, u, d), b), r)
+    hands.words(R.Cx.env(x), Fs.Val.words(v, False{}), g, fs, u, kf, V.val.words(R.Cx.env(x), v, u, d), b), r)
 
 # K held w words before a jump, or before a frame that goes on
 def place.ever(+x: R.Cx, +m: Nat, +w: Nat, +v: Nat, l: W.Le(v, 3n+w), h: R.Held(x, m, 5n, w)) -> R.Ever(x, v):
@@ -133,14 +135,14 @@ def frame.words(+E: D.Env, -g: Nt.Fn, +v: Fl.Val, +vs: Fl.Val, +rest: List<&2, F
     : R.True(Ks.Val.are_terms(ys)) -> W.Le(Fs.Frames.words(rest), Sp.Frames.words(kf)) -> W.Le(Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest})), 3n+R.Gives(ys, kf))}(t, j)
 
 # the block of the first frame starts, and it gets terms only
-def frame.ever(+x: R.Cx, +g: Nt.Fn, -n: Nat, -q: Nat, +v: Fl.Val, +vs: Fl.Val, +rest: List<&2, Fl.Frame>, e: {D.Fn.gets_lists(R.Cx.env(x), g) == False{} : Bool}, h: N.Enters(g, Fl.Way.frame{}, x, n, q, Fl.Val.con{v, vs}, rest)) ->
+def frame.ever(+x: R.Cx, +g: Nt.Fn, -n: Nat, -q: Nat, +v: Fl.Val, +vs: Fl.Val, +rest: List<&2, Fl.Frame>, e: {D.Fn.gets(R.Cx.env(x), g) == D.Fit.terms{} : D.Fit}, h: N.Enters(g, Fl.Way.frame{}, x, n, q, Fl.Val.con{v, vs}, rest)) ->
   R.Ever(x, Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest}))):
   (+t, (+m, (+kf, (_, (_, (_, (b, ((p, (_, (+ys, (d0, a)))), _)))))))) = h
   +d = {d0 : R.Is(D.Val.den(R.Cx.env(x), Fl.Val.con{v, vs}), ys)}
   place.ever(x, m, R.Gives(ys, kf), Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Con{Fl.Frame{g, vs}, rest})),
     frame.words(R.Cx.env(x), g, v, vs, rest, ys, kf, d,
-      (%e : R.True(D.Vals.fit(_, ys)); K.fst(R.True(D.Vals.fit(D.Fn.gets_lists(R.Cx.env(x), g), ys)), {Fl.Val.length(Fl.Val.con{v, vs}) == Dr.Tpl.count(t) : Nat},
-        Pl.fits(t, D.Fn.gets_lists(R.Cx.env(x), g), R.Cx.env(x), Fl.Val.con{v, vs}, kf, ys, R.Cx.at(x, m), d, p))),
+      (%e : R.True(D.Vals.fit(D.Fit.start(_, R.Tpl.way(t)), ys)); K.fst(R.True(D.Vals.fit(D.Fit.start(D.Fn.gets(R.Cx.env(x), g), R.Tpl.way(t)), ys)), {Fl.Val.length(Fl.Val.con{v, vs}) == Dr.Tpl.count(t) : Nat},
+        Pl.fits(t, D.Fn.gets(R.Cx.env(x), g), R.Cx.env(x), Fl.Val.con{v, vs}, kf, ys, R.Cx.at(x, m), d, p))),
       stack.words(R.Cx.env(x), N.Fn.gives(R.Cx.env(x), g), rest, kf, b)), a)
 
 # The law

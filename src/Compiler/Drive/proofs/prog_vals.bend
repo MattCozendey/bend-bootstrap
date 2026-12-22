@@ -2,6 +2,7 @@
 # ======================================================
 
 import Base
+import ../../Names/impl.bend as Nm
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
@@ -12,28 +13,28 @@ import ./rel.bend as R
 import ./val_kit.bend as K
 import ./prog_homes.bend as H
 
-def Ok(-v: Fl.Val, -ps: List<&2, Fs.Part>) -> Data:
-  R.True(H.Val.in(v, ps))
+def Ok(-v: Fl.Val, -bk: Nm.Trie<Bk.Def>, -ps: List<&2, Fs.Part>) -> Data:
+  R.True(H.Val.in(v, bk, ps))
 
 # a value that may not be there
-def May.in(m: Maybe<&2, Fl.Val>, +ps: List<&2, Fs.Part>) -> Bool:
+def May.in(m: Maybe<&2, Fl.Val>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
   match m:
     case Some{v}:
-      H.Val.in(v, ps)
+      H.Val.in(v, bk, ps)
     case None{}:
       True{}
 
-def View.in(m: Maybe<&2, Fl.View>, +ps: List<&2, Fs.Part>) -> Bool:
+def View.in(m: Maybe<&2, Fl.View>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
   match m:
     case Some{Fl.View{_, vs}}:
-      H.Val.in(vs, ps)
+      H.Val.in(vs, bk, ps)
     case None{}:
       True{}
 
-def Two.in(m: Maybe<&2, Fl.Two>, +ps: List<&2, Fs.Part>) -> Bool:
+def Two.in(m: Maybe<&2, Fl.Two>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
   match m:
     case Some{Fl.Two{_, a, b}}:
-      Bool.and(H.Val.in(a, ps), H.Val.in(b, ps))
+      Bool.and(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps))
     case None{}:
       True{}
 
@@ -48,12 +49,12 @@ def and.in(a: Bool, -b: Bool, -c: Bool, +h: R.True(Bool.and(a, b)), f: R.True(b)
 # Lists
 # -----
 
-def at.in(e: Fl.Val, i: Nat, +ps: List<&2, Fs.Part>, h: Ok(e, ps)) -> R.True(May.in(Fl.Val.at(e, i), ps)):
+def at.in(e: Fl.Val, i: Nat, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(e, bk, ps)) -> R.True(May.in(Fl.Val.at(e, i), bk, ps)):
   match e i:
     case Fl.Val.con{+a, +b} 0n:
-      K.and.l(H.Val.in(a, ps), H.Val.in(b, ps), h)
+      K.and.l(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), h)
     case Fl.Val.con{+a, +b} 1n+p:
-      at.in(b, p, ps, K.and.r(H.Val.in(a, ps), H.Val.in(b, ps), h))
+      at.in(b, p, bk, ps, K.and.r(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), h))
     case Fl.Val.lab{_} _:
       {==}
     case Fl.Val.rfl{} _:
@@ -79,39 +80,39 @@ def at.in(e: Fl.Val, i: Nat, +ps: List<&2, Fs.Part>, h: Ok(e, ps)) -> R.True(May
     case Fl.Val.nil{} _:
       {==}
 
-def snoc.in(e: Fl.Val, +x: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(e, ps), +g: Ok(x, ps)) -> Ok(Fl.Val.snoc(e, x), ps):
+def snoc.in(e: Fl.Val, +x: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(e, bk, ps), +g: Ok(x, bk, ps)) -> Ok(Fl.Val.snoc(e, x), bk, ps):
   match e:
     case Fl.Val.con{+a, +b}:
-      and.in(H.Val.in(a, ps), H.Val.in(b, ps), H.Val.in(Fl.Val.snoc(b, x), ps), h, k => snoc.in(b, x, ps, k, g))
+      and.in(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), H.Val.in(Fl.Val.snoc(b, x), bk, ps), h, k => snoc.in(b, x, bk, ps, k, g))
     case Fl.Val.lab{_}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.rfl{}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.opq{}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.tup{_, _, _}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.ctor{_, _}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.nat{_}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.u32{_}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.word{_, _}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.odd{_}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.fun{_, _}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.exp{_, _}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
     case Fl.Val.nil{}:
-      K.and.i(H.Val.in(x, ps), True{}, g, {==})
+      K.and.i(H.Val.in(x, bk, ps), True{}, g, {==})
 
-def append.in(e: Fl.Val, +vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(e, ps), +g: Ok(vs, ps)) -> Ok(Fl.Val.append(e, vs), ps):
+def append.in(e: Fl.Val, +vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(e, bk, ps), +g: Ok(vs, bk, ps)) -> Ok(Fl.Val.append(e, vs), bk, ps):
   match e:
     case Fl.Val.con{+a, +b}:
-      and.in(H.Val.in(a, ps), H.Val.in(b, ps), H.Val.in(Fl.Val.append(b, vs), ps), h, k => append.in(b, vs, ps, k, g))
+      and.in(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), H.Val.in(Fl.Val.append(b, vs), bk, ps), h, k => append.in(b, vs, bk, ps, k, g))
     case Fl.Val.lab{_}:
       g
     case Fl.Val.rfl{}:
@@ -140,7 +141,7 @@ def append.in(e: Fl.Val, +vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(e, ps), +g: 
 # Constructors
 # ------------
 
-def view.in(v: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(v, ps)) -> R.True(View.in(Fl.Val.view(v), ps)):
+def view.in(v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(v, bk, ps)) -> R.True(View.in(Fl.Val.view(v), bk, ps)):
   match v:
     case Fl.Val.ctor{_, vs}:
       h
@@ -175,10 +176,10 @@ def view.in(v: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(v, ps)) -> R.True(View.in(F
     case Fl.Val.con{_, _}:
       {==}
 
-def chain.in(vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(vs, ps)) -> Ok(Fl.Val.chain(vs), ps):
+def chain.in(vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(vs, bk, ps)) -> Ok(Fl.Val.chain(vs), bk, ps):
   match vs:
     case Fl.Val.con{+a, +b}:
-      and.in(H.Val.in(a, ps), H.Val.in(b, ps), H.Val.in(Fl.Val.chain(b), ps), h, k => chain.in(b, ps, k))
+      and.in(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), H.Val.in(Fl.Val.chain(b), bk, ps), h, k => chain.in(b, bk, ps, k))
     case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
@@ -204,79 +205,79 @@ def chain.in(vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(vs, ps)) -> Ok(Fl.Val.cha
     case Fl.Val.nil{}:
       {==}
 
-def two.of(m: Maybe<&2, Fl.View>, +ps: List<&2, Fs.Part>, h: R.True(View.in(m, ps))) -> R.True(Two.in(Fl.View.two(m), ps)):
+def two.of(m: Maybe<&2, Fl.View>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(View.in(m, bk, ps))) -> R.True(Two.in(Fl.View.two(m), bk, ps)):
   match m:
     case Some{Fl.View{_, vs}}:
-      chain.in(vs, ps, h)
+      chain.in(vs, bk, ps, h)
     case None{}:
       {==}
 
-def two.in(+v: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(v, ps)) -> R.True(Two.in(Fl.Val.two(v), ps)):
+def two.in(+v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(v, bk, ps)) -> R.True(Two.in(Fl.Val.two(v), bk, ps)):
   match v:
     case Fl.Val.tup{_, _, _}:
       h
     case Fl.Val.lab{_}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.rfl{}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.opq{}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.ctor{_, _}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.nat{_}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.u32{_}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.word{_, _}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.odd{_}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.fun{_, _}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.exp{_, _}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.nil{}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.con{_, _}:
-      two.of(Fl.Val.view(v), ps, view.in(v, ps, h))
+      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
 
 # Fields
 # ------
 
-def end.in(ok: Bool, +ps: List<&2, Fs.Part>) -> R.True(May.in(Fl.Fields.end(ok), ps)):
+def end.in(ok: Bool, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> R.True(May.in(Fl.Fields.end(ok), bk, ps)):
   match ok:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def ctor.in(ok: Bool, +vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(vs, ps)) -> R.True(May.in(Fl.Fields.ctor(ok, vs), ps)):
+def ctor.in(ok: Bool, +vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(vs, bk, ps)) -> R.True(May.in(Fl.Fields.ctor(ok, vs), bk, ps)):
   match ok:
     case True{}:
       h
     case False{}:
       {==}
 
-def fields.view(m: Maybe<&2, Fl.View>, +n: Nat, +ps: List<&2, Fs.Part>, h: R.True(View.in(m, ps))) -> R.True(May.in(Fl.Fields.view(m, n), ps)):
+def fields.view(m: Maybe<&2, Fl.View>, +n: Nat, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(View.in(m, bk, ps))) -> R.True(May.in(Fl.Fields.view(m, n), bk, ps)):
   match m:
     case Some{Fl.View{+k, +vs}}:
-      ctor.in(Nat.is_lt(Fl.Val.length(vs), n), Fl.Val.con{Fl.Val.lab{k}, vs}, ps, h)
+      ctor.in(Nat.is_lt(Fl.Val.length(vs), n), Fl.Val.con{Fl.Val.lab{k}, vs}, bk, ps, h)
     case None{}:
       {==}
 
-def map.con(m: Maybe<&2, Fl.Val>, +a: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(a, ps), g: R.True(May.in(m, ps))) -> R.True(May.in(Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{a, vs}, m), ps)):
+def map.con(m: Maybe<&2, Fl.Val>, +a: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(a, bk, ps), g: R.True(May.in(m, bk, ps))) -> R.True(May.in(Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{a, vs}, m), bk, ps)):
   match m:
     case Some{+vs}:
-      K.and.i(H.Val.in(a, ps), H.Val.in(vs, ps), h, g)
+      K.and.i(H.Val.in(a, bk, ps), H.Val.in(vs, bk, ps), h, g)
     case None{}:
       {==}
 
-def fields.in(n: Nat, +v: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(v, ps)) -> R.True(May.in(Fl.Val.fields(n, v), ps)):
+def fields.in(n: Nat, +v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps)) -> R.True(May.in(Fl.Val.fields(n, v), bk, ps)):
   match n v:
     case 0n Fl.Val.lab{+k}:
-      end.in(Sd.Name.is_eq(k, Pg.Program.name.unit()), ps)
+      end.in(Sd.Name.is_eq(k, Pg.Program.name.unit()), bk, ps)
     case 1n+_ Fl.Val.lab{+k}:
-      end.in(Sd.Name.is_eq(k, Pg.Program.name.unit()), ps)
+      end.in(Sd.Name.is_eq(k, Pg.Program.name.unit()), bk, ps)
     case 0n Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
     case 0n Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
@@ -286,62 +287,62 @@ def fields.in(n: Nat, +v: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(v, ps)) -> R.Tr
     case 1n+_ Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
     case 1n+p Fl.Val.tup{Bk.Quan.Q1{}, +a, +b}:
-      map.con(Fl.Val.fields(p, b), a, ps, K.and.l(H.Val.in(a, ps), H.Val.in(b, ps), h), fields.in(p, b, ps, K.and.r(H.Val.in(a, ps), H.Val.in(b, ps), h)))
+      map.con(Fl.Val.fields(p, b), a, bk, ps, K.and.l(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), h), fields.in(p, b, bk, ps, K.and.r(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), h)))
     case 1n+p Fl.Val.tup{Bk.Quan.Q2{}, +a, +b}:
-      map.con(Fl.Val.fields(p, b), a, ps, K.and.l(H.Val.in(a, ps), H.Val.in(b, ps), h), fields.in(p, b, ps, K.and.r(H.Val.in(a, ps), H.Val.in(b, ps), h)))
+      map.con(Fl.Val.fields(p, b), a, bk, ps, K.and.l(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), h), fields.in(p, b, bk, ps, K.and.r(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), h)))
     case 0n Fl.Val.rfl{}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.opq{}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.ctor{_, _}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.nat{_}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.u32{_}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.word{_, _}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.odd{_}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.fun{_, _}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.exp{_, _}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.nil{}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.con{_, _}:
-      fields.view(Fl.Val.view(v), 0n, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.rfl{}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.opq{}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.ctor{_, _}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.nat{_}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.u32{_}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.word{_, _}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.odd{_}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.fun{_, _}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.exp{_, _}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.nil{}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.con{_, _}:
-      fields.view(Fl.Val.view(v), 1n+p, ps, view.in(v, ps, h))
+      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
 
-def norm.of(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, ps))) -> Ok(Fl.Norm.of(k, m), ps):
+def norm.of(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, bk, ps))) -> Ok(Fl.Norm.of(k, m), bk, ps):
   match m:
     case Some{vs}:
       h
     case None{}:
       {==}
 
-def norm.in(+v: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(v, ps)) -> R.True(May.in(Fl.Val.norm(v), ps)):
+def norm.in(+v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps)) -> R.True(May.in(Fl.Val.norm(v), bk, ps)):
   match v:
     case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.lab{_}, _}:
       {==}
@@ -370,9 +371,9 @@ def norm.in(+v: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(v, ps)) -> R.True(May.in(
     case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.con{_, _}, _}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{+k}, +b}:
-      norm.of(Fl.Val.fields(15n, b), k, ps, fields.in(15n, b, ps, h))
+      norm.of(Fl.Val.fields(15n, b), k, bk, ps, fields.in(15n, b, bk, ps, h))
     case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.lab{+k}, +b}:
-      norm.of(Fl.Val.fields(15n, b), k, ps, fields.in(15n, b, ps, h))
+      norm.of(Fl.Val.fields(15n, b), k, bk, ps, fields.in(15n, b, bk, ps, h))
     case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.rfl{}, _}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.opq{}, _}:
@@ -449,28 +450,28 @@ def norm.in(+v: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(v, ps)) -> R.True(May.in(
 # Constructors that become numbers
 # --------------------------------
 
-def pack.nat(top: Bool, +n: Nat, +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(vs, ps)) -> Ok(Fl.Pack.nat(top, n, k, vs), ps):
+def pack.nat(top: Bool, +n: Nat, +k: List<&2, Word(8n)>, +vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(vs, bk, ps)) -> Ok(Fl.Pack.nat(top, n, k, vs), bk, ps):
   match top:
     case True{}:
       h
     case False{}:
       {==}
 
-def pack.if(b: Maybe<&2, Bool>, +n: Nat, +w: Word(n), +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(vs, ps)) -> Ok(Fl.Pack.con.if(b, n, w, k, vs), ps):
+def pack.if(b: Maybe<&2, Bool>, +n: Nat, +w: Word(n), +k: List<&2, Word(8n)>, +vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(vs, bk, ps)) -> Ok(Fl.Pack.con.if(b, n, w, k, vs), bk, ps):
   match b:
     case Some{_}:
       {==}
     case None{}:
       h
 
-def pack.con(small: Bool, +j: List<&2, Word(8n)>, +n: Nat, +w: Word(n), +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(vs, ps)) -> Ok(Fl.Pack.con(small, j, n, w, k, vs), ps):
+def pack.con(small: Bool, +j: List<&2, Word(8n)>, +n: Nat, +w: Word(n), +k: List<&2, Word(8n)>, +vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(vs, bk, ps)) -> Ok(Fl.Pack.con(small, j, n, w, k, vs), bk, ps):
   match small:
     case True{}:
-      pack.if(Pg.Program.unbit(j), n, w, k, vs, ps, h)
+      pack.if(Pg.Program.unbit(j), n, w, k, vs, bk, ps, h)
     case False{}:
       h
 
-def pack.u32(n: Nat, +w: Word(n), +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(vs, ps)) -> Ok(Fl.Pack.u32(n, w, k, vs), ps):
+def pack.u32(n: Nat, +w: Word(n), +k: List<&2, Word(8n)>, +vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(vs, bk, ps)) -> Ok(Fl.Pack.u32(n, w, k, vs), bk, ps):
   match n:
     case 0n:
       h
@@ -541,7 +542,7 @@ def pack.u32(n: Nat, +w: Word(n), +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List
     case 33n+_:
       h
 
-def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(vs, ps)) -> Ok(Fl.Val.pack.of(s, k, vs), ps):
+def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(vs, bk, ps)) -> Ok(Fl.Val.pack.of(s, k, vs), bk, ps):
   match s vs:
     case Nt.Special.zero{} Fl.Val.nil{}:
       {==}
@@ -570,7 +571,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs
     case Nt.Special.zero{} Fl.Val.con{_, _}:
       h
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{+n}, Fl.Val.nil{}}:
-      pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, ps, h)
+      pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, bk, ps, h)
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.lab{_}}:
       h
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.rfl{}}:
@@ -670,7 +671,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs
     case Nt.Special.wnil{} Fl.Val.con{_, _}:
       h
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{+j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}}:
-      pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, ps, h)
+      pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, bk, ps, h)
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.lab{_}}}:
       h
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.rfl{}}}:
@@ -816,7 +817,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs
     case Nt.Special.wcon{} Fl.Val.nil{}:
       h
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}:
-      pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}, ps, h)
+      pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}, bk, ps, h)
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.lab{_}}:
       h
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.rfl{}}:
@@ -892,36 +893,36 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs
     case Nt.Special.none{} _:
       h
 
-def pack.in(+k: List<&2, Word(8n)>, +vs: Fl.Val, +ps: List<&2, Fs.Part>, h: Ok(vs, ps)) -> Ok(Fl.Val.pack(k, vs), ps):
-  pack.of(Nt.Special.of(k), k, vs, ps, h)
+def pack.in(+k: List<&2, Word(8n)>, +vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(vs, bk, ps)) -> Ok(Fl.Val.pack(k, vs), bk, ps):
+  pack.of(Nt.Special.of(k), k, vs, bk, ps, h)
 
 # Operations
 # ----------
 
-def atom.in(+e: Fl.Val, a: Fl.Atom, +ps: List<&2, Fs.Part>, h: Ok(e, ps), g: R.True(H.Atom.in(a, ps))) -> R.True(May.in(Fl.Atom.val(e, a), ps)):
+def atom.in(+e: Fl.Val, a: Fl.Atom, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(e, bk, ps), g: R.True(H.Atom.in(a, bk, ps))) -> R.True(May.in(Fl.Atom.val(e, a), bk, ps)):
   match a:
     case Fl.Atom.loc{+i}:
-      at.in(e, i, ps, h)
+      at.in(e, i, bk, ps, h)
     case Fl.Atom.imm{+v}:
       g
 
-def con.in(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, ps)), g: R.True(May.in(n, ps))) -> R.True(May.in(Fl.Atom.vals.con(m, n), ps)):
+def con.in(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, bk, ps)), g: R.True(May.in(n, bk, ps))) -> R.True(May.in(Fl.Atom.vals.con(m, n), bk, ps)):
   match m n:
     case Some{+x} Some{+xs}:
-      K.and.i(H.Val.in(x, ps), H.Val.in(xs, ps), h, g)
+      K.and.i(H.Val.in(x, bk, ps), H.Val.in(xs, bk, ps), h, g)
     case Some{_} None{}:
       {==}
     case None{} _:
       {==}
 
-def atoms.in(as: List<&2, Fl.Atom>, +e: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(e, ps), +g: R.True(H.Atoms.in(as, ps))) -> R.True(May.in(Fl.Atom.vals(e, as), ps)):
+def atoms.in(as: List<&2, Fl.Atom>, +e: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(e, bk, ps), +g: R.True(H.Atoms.in(as, bk, ps))) -> R.True(May.in(Fl.Atom.vals(e, as), bk, ps)):
   match as:
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      con.in(Fl.Atom.val(e, a), Fl.Atom.vals(e, rest), ps, atom.in(e, a, ps, h, K.and.l(H.Atom.in(a, ps), H.Atoms.in(rest, ps), g)), atoms.in(rest, e, ps, h, K.and.r(H.Atom.in(a, ps), H.Atoms.in(rest, ps), g)))
+      con.in(Fl.Atom.val(e, a), Fl.Atom.vals(e, rest), bk, ps, atom.in(e, a, bk, ps, h, K.and.l(H.Atom.in(a, bk, ps), H.Atoms.in(rest, bk, ps), g)), atoms.in(rest, e, bk, ps, h, K.and.r(H.Atom.in(a, bk, ps), H.Atoms.in(rest, bk, ps), g)))
 
-def num.in(z: Nt.Number, +ps: List<&2, Fs.Part>) -> Ok(Fl.Number.val(z), ps):
+def num.in(z: Nt.Number, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Ok(Fl.Number.val(z), bk, ps):
   match z:
     case Nt.Number.nat{_}:
       {==}
@@ -930,26 +931,26 @@ def num.in(z: Nt.Number, +ps: List<&2, Fs.Part>) -> Ok(Fl.Number.val(z), ps):
     case Nt.Number.word{_, _}:
       {==}
 
-def prim.num(m: Maybe<&2, Nt.Number>, +ps: List<&2, Fs.Part>) -> R.True(May.in(Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), m), ps)):
+def prim.num(m: Maybe<&2, Nt.Number>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> R.True(May.in(Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), m), bk, ps)):
   match m:
     case Some{z}:
-      num.in(z, ps)
+      num.in(z, bk, ps)
     case None{}:
       {==}
 
-def prim.of(m: Maybe<&2, Nt.Number>, +p: Nt.Prim, +y: Nt.Number, +ps: List<&2, Fs.Part>) -> R.True(May.in(Maybe.bind(&2, Nt.Number, Fl.Val, m, x => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, x, y))), ps)):
+def prim.of(m: Maybe<&2, Nt.Number>, +p: Nt.Prim, +y: Nt.Number, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> R.True(May.in(Maybe.bind(&2, Nt.Number, Fl.Val, m, x => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, x, y))), bk, ps)):
   match m:
     case Some{x}:
-      prim.num(Nt.Prim.run(p, x, y), ps)
+      prim.num(Nt.Prim.run(p, x, y), bk, ps)
     case None{}:
       {==}
 
-def prim.in(+p: Nt.Prim, +a: Fl.Val, +b: Fl.Val, +ps: List<&2, Fs.Part>) -> R.True(May.in(Fl.Prim.run(p, a, b), ps)):
-  prim.of(Fl.Val.number(a), p, Fl.Number.or(Fl.Val.number(b)), ps)
+def prim.in(+p: Nt.Prim, +a: Fl.Val, +b: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> R.True(May.in(Fl.Prim.run(p, a, b), bk, ps)):
+  prim.of(Fl.Val.number(a), p, Fl.Number.or(Fl.Val.number(b)), bk, ps)
 
 # two values, and what f makes of them
-def val2.in(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val -> Maybe<&2, Fl.Val>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, ps)), g: R.True(May.in(n, ps)), k: @+x: Fl.Val -> @+y: Fl.Val -> Ok(x, ps) -> Ok(y, ps) -> R.True(May.in(f(x, y), ps))) ->
-  R.True(May.in(Maybe.bind(&2, Fl.Val, Fl.Val, m, x => Maybe.bind(&2, Fl.Val, Fl.Val, n, y => f(x, y))), ps)):
+def val2.in(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val -> Maybe<&2, Fl.Val>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, bk, ps)), g: R.True(May.in(n, bk, ps)), k: @+x: Fl.Val -> @+y: Fl.Val -> Ok(x, bk, ps) -> Ok(y, bk, ps) -> R.True(May.in(f(x, y), bk, ps))) ->
+  R.True(May.in(Maybe.bind(&2, Fl.Val, Fl.Val, m, x => Maybe.bind(&2, Fl.Val, Fl.Val, n, y => f(x, y))), bk, ps)):
   match m n:
     case Some{+x} Some{+y}:
       k(x, y, h, g)
@@ -958,15 +959,15 @@ def val2.in(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val -> 
     case None{} _:
       {==}
 
-def map.in(m: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, ps)), k: @+x: Fl.Val -> Ok(x, ps) -> Ok(f(x), ps)) -> R.True(May.in(Maybe.map(&2, Fl.Val, Fl.Val, f, m), ps)):
+def map.in(m: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, bk, ps)), k: @+x: Fl.Val -> Ok(x, bk, ps) -> Ok(f(x), bk, ps)) -> R.True(May.in(Maybe.map(&2, Fl.Val, Fl.Val, f, m), bk, ps)):
   match m:
     case Some{+x}:
       k(x, h)
     case None{}:
       {==}
 
-def pick.in(c: Maybe<&2, Bool>, +e: Fl.Val, +x: Fl.Atom, +y: Fl.Atom, +ps: List<&2, Fs.Part>, h: R.True(May.in(Fl.Atom.val(e, x), ps)), g: R.True(May.in(Fl.Atom.val(e, y), ps))) ->
-  R.True(May.in(Maybe.bind(&2, Bool, Fl.Val, c, b => Fl.Atom.val(e, Fl.Pick.atom(b, x, y))), ps)):
+def pick.in(c: Maybe<&2, Bool>, +e: Fl.Val, +x: Fl.Atom, +y: Fl.Atom, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(Fl.Atom.val(e, x), bk, ps)), g: R.True(May.in(Fl.Atom.val(e, y), bk, ps))) ->
+  R.True(May.in(Maybe.bind(&2, Bool, Fl.Val, c, b => Fl.Atom.val(e, Fl.Pick.atom(b, x, y))), bk, ps)):
   match c:
     case Some{True{}}:
       h
@@ -975,24 +976,24 @@ def pick.in(c: Maybe<&2, Bool>, +e: Fl.Val, +x: Fl.Atom, +y: Fl.Atom, +ps: List<
     case None{}:
       {==}
 
-def op.in(o: Fl.Op, +e: Fl.Val, +ps: List<&2, Fs.Part>, +h: Ok(e, ps), +g: R.True(H.Op.in(o, ps))) -> R.True(May.in(Fl.Op.run(o, e), ps)):
+def op.in(o: Fl.Op, +e: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(e, bk, ps), +g: R.True(H.Op.in(o, bk, ps))) -> R.True(May.in(Fl.Op.run(o, e), bk, ps)):
   match o:
     case Fl.Op.tup{+q, +a, +b}:
-      val2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Some{Fl.Val.tup{q, x, y}}, ps, atom.in(e, a, ps, h, K.and.l(H.Atom.in(a, ps), H.Atom.in(b, ps), g)), atom.in(e, b, ps, h, K.and.r(H.Atom.in(a, ps), H.Atom.in(b, ps), g)),
-        x => y => i => j => K.and.i(H.Val.in(x, ps), H.Val.in(y, ps), i, j))
+      val2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Some{Fl.Val.tup{q, x, y}}, bk, ps, atom.in(e, a, bk, ps, h, K.and.l(H.Atom.in(a, bk, ps), H.Atom.in(b, bk, ps), g)), atom.in(e, b, bk, ps, h, K.and.r(H.Atom.in(a, bk, ps), H.Atom.in(b, bk, ps), g)),
+        x => y => i => j => K.and.i(H.Val.in(x, bk, ps), H.Val.in(y, bk, ps), i, j))
     case Fl.Op.con{+a, +b}:
-      val2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Some{Fl.Val.con{x, y}}, ps, atom.in(e, a, ps, h, K.and.l(H.Atom.in(a, ps), H.Atom.in(b, ps), g)), atom.in(e, b, ps, h, K.and.r(H.Atom.in(a, ps), H.Atom.in(b, ps), g)),
-        x => y => i => j => K.and.i(H.Val.in(x, ps), H.Val.in(y, ps), i, j))
+      val2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Some{Fl.Val.con{x, y}}, bk, ps, atom.in(e, a, bk, ps, h, K.and.l(H.Atom.in(a, bk, ps), H.Atom.in(b, bk, ps), g)), atom.in(e, b, bk, ps, h, K.and.r(H.Atom.in(a, bk, ps), H.Atom.in(b, bk, ps), g)),
+        x => y => i => j => K.and.i(H.Val.in(x, bk, ps), H.Val.in(y, bk, ps), i, j))
     case Fl.Op.ctor{+k, +as}:
-      map.in(Fl.Atom.vals(e, as), vs => Fl.Val.pack(k, vs), ps, atoms.in(as, e, ps, h, g), vs => i => pack.in(k, vs, ps, i))
+      map.in(Fl.Atom.vals(e, as), vs => Fl.Val.pack(k, vs), bk, ps, atoms.in(as, e, bk, ps, h, g), vs => i => pack.in(k, vs, bk, ps, i))
     case Fl.Op.fun{+f, +as}:
-      map.in(Fl.Atom.vals(e, as), vs => Fl.Val.fun{f, vs}, ps, atoms.in(as, e, ps, h, K.and.r(H.Fn.in(f, ps), H.Atoms.in(as, ps), g)), vs => i => K.and.i(H.Fn.in(f, ps), H.Val.in(vs, ps), K.and.l(H.Fn.in(f, ps), H.Atoms.in(as, ps), g), i))
+      map.in(Fl.Atom.vals(e, as), vs => Fl.Val.fun{f, vs}, bk, ps, atoms.in(as, e, bk, ps, h, K.and.r(H.Fn.in(f, bk, ps), H.Atoms.in(as, bk, ps), g)), vs => i => K.and.i(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps), K.and.l(H.Fn.in(f, bk, ps), H.Atoms.in(as, bk, ps), g), i))
     case Fl.Op.exp{+f, +as}:
-      map.in(Fl.Atom.vals(e, as), vs => Fl.Val.exp{f, vs}, ps, atoms.in(as, e, ps, h, K.and.r(H.Fn.in(f, ps), H.Atoms.in(as, ps), g)), vs => i => K.and.i(H.Fn.in(f, ps), H.Val.in(vs, ps), K.and.l(H.Fn.in(f, ps), H.Atoms.in(as, ps), g), i))
+      map.in(Fl.Atom.vals(e, as), vs => Fl.Val.exp{f, vs}, bk, ps, atoms.in(as, e, bk, ps, h, K.and.r(H.Fn.in(f, bk, ps), H.Atoms.in(as, bk, ps), g)), vs => i => K.and.i(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps), K.and.l(H.Fn.in(f, bk, ps), H.Atoms.in(as, bk, ps), g), i))
     case Fl.Op.prim{+p, +a, +b}:
-      val2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Fl.Prim.run(p, x, y), ps, atom.in(e, a, ps, h, K.and.l(H.Atom.in(a, ps), H.Atom.in(b, ps), g)), atom.in(e, b, ps, h, K.and.r(H.Atom.in(a, ps), H.Atom.in(b, ps), g)),
-        x => y => i => j => prim.in(p, x, y, ps))
+      val2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Fl.Prim.run(p, x, y), bk, ps, atom.in(e, a, bk, ps, h, K.and.l(H.Atom.in(a, bk, ps), H.Atom.in(b, bk, ps), g)), atom.in(e, b, bk, ps, h, K.and.r(H.Atom.in(a, bk, ps), H.Atom.in(b, bk, ps), g)),
+        x => y => i => j => prim.in(p, x, y, bk, ps))
     case Fl.Op.pick{+l, +a, +b, +x, +y}:
-      pick.in(Fl.Rel.maybe(l, Fl.Atom.val(e, a), Fl.Atom.val(e, b)), e, x, y, ps,
-        atom.in(e, x, ps, h, K.and.l(H.Atom.in(x, ps), H.Atom.in(y, ps), K.and.r(H.Atom.in(b, ps), Bool.and(H.Atom.in(x, ps), H.Atom.in(y, ps)), K.and.r(H.Atom.in(a, ps), Bool.and(H.Atom.in(b, ps), Bool.and(H.Atom.in(x, ps), H.Atom.in(y, ps))), g)))),
-        atom.in(e, y, ps, h, K.and.r(H.Atom.in(x, ps), H.Atom.in(y, ps), K.and.r(H.Atom.in(b, ps), Bool.and(H.Atom.in(x, ps), H.Atom.in(y, ps)), K.and.r(H.Atom.in(a, ps), Bool.and(H.Atom.in(b, ps), Bool.and(H.Atom.in(x, ps), H.Atom.in(y, ps))), g)))))
+      pick.in(Fl.Rel.maybe(l, Fl.Atom.val(e, a), Fl.Atom.val(e, b)), e, x, y, bk, ps,
+        atom.in(e, x, bk, ps, h, K.and.l(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps), K.and.r(H.Atom.in(b, bk, ps), Bool.and(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps)), K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Atom.in(b, bk, ps), Bool.and(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps))), g)))),
+        atom.in(e, y, bk, ps, h, K.and.r(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps), K.and.r(H.Atom.in(b, bk, ps), Bool.and(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps)), K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Atom.in(b, bk, ps), Bool.and(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps))), g)))))

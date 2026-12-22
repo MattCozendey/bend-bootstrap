@@ -1,0 +1,31 @@
+PACKAGE "step": from block to block. end.step, end.words, eval.step, block.next of run_spec.bend; evals.words of
+run_book.bend
+================================================================================================================
+
+DONE   all five laws. Each file checks alone with chk.sh (fail=0) and uses no open law.
+LEFT   nothing.
+
+FILES (each one imports only those above it)
+- step_place.bend   fits: a block that starts (D.Tpl.pos.if gives a place) gets values that fit, as many as it takes.
+- step_words.bend   THE LAW end.words. hands.words: a value and the frames have at most the words of those of K.
+                    frame.words: the same for a frame that holds terms (N.Pops). alt.use: one of two (N.Alt).
+- step_kind.bend    kind: a value of Flow and its value of K have the same Form (a constructor and a number are pairs).
+                    no.app, no.eval: where K has no rule for a value.
+- step_wait.bend    the runtime's own frames, 32 to 39. Waits: the code of K that each one is. frame.below: one more of
+                    them on the frames fs.
+- step_enter.bend   enter.right: a block that has its template, its values and its place starts right (S.Step.right).
+                    found: the program has it (S.Has). place.mk: N.Place from T.Fits.
+- step_ret.bend     ret.right: a value goes to the first frame, or the turn is over.
+- step_app.bend     app.right: a call. With the wrong flag, or of a value that is no function, both are stuck.
+- step_eval.bend    eval.right: a value that is not evaluated. data.gets: K gets to the value of Data after some steps.
+                    wait.right: one value runs, and a frame of the runtime keeps another one.
+- step_apply.bend   apply.right: a list of arguments. A list of another shape would be wrong in K (S.run.sane).
+- step_min.bend     min.right.
+- step_end.bend     THE LAWS end.step, eval.step, evals.words: one lemma for each last instruction.
+- step_next.bend    THE LAW block.next.
+
+NOTES
+- A new last instruction: a case in N.End.right, in Wo.ends (step_words.bend) and in ends (step_end.bend). Any other new
+  instruction needs only a line with stuck.end there, and one with ever.zero in step_words.bend.
+- A new frame of the runtime: a lemma like Wa.app.waits, and one that says what it holds (Ev.first.gets).
+- A new kind of value: a case in Kd.kind, and in the tables of cases of app.right, eval.if, apply.right and min.right.

@@ -1,37 +1,128 @@
 # compiler: the constant of the law
 # =================================
 #
-# Program.need has 16777216 bytes for what every program needs. Bend can only count to such
-# a number, one unit after the other, which takes half a minute: so one def does it (literal).
-# `bend -o` writes the number as 4096 * 4096 + 0, and there the kernel has nothing to count.
-# All else speaks of U32 numbers.
+# Program.need has 16777216 bytes for what every program needs. Bend and the kernel can only
+# count to such a number, one unit after the other, and the kernel takes at most 400,000,000
+# steps for one def. So two defs count, once each, as far as the proof needs (first, second).
+# All else speaks of U32 numbers, which nothing counts.
 
 import Base
+import ../Naive/proofs/kit.bend as K
 import ../Naive/proofs/lin.bend as Li
+import ../Naive/proofs/size.bend as Si
 import ../shared/wasm/half.bend as H
 import ../Runtime/proofs/gc_num.bend as Nm
 
-def literal() -> {Nat.add(Nat.mul(4096n, 4096n), 0n) == 16777216n : Nat}:
+# Counting
+# --------
+
+# x without k times 32 units; 0 when it has fewer
+def Drop(k: Nat, x: Nat) -> Nat:
+  match k x:
+    case 0n x0:
+      x0
+    case 1n+j 32n+y:
+      Drop(j, y)
+    case 1n+_ _:
+      0n
+
+def first() -> {Drop(196864n, 16777216n) == 10477568n : Nat}:
   {==}
 
-def zero(n: Nat) -> {n == Nat.add(n, 0n) : Nat}:
+def second() -> {Drop(196992n, 10477568n) == 4173824n : Nat}:
+  {==}
+
+def is_more(n: Nat) -> Bool:
   match n:
     case 0n:
-      {==}
-    case 1n+(+p):
-      Equal.cong(Nat, Nat, m => 1n+m, p, Nat.add(p, 0n), zero(p))
+      False{}
+    case 1n+_:
+      True{}
 
-# 4096 * 4096 is 4096 doubled twelve times. n, x: 4096 as it is in the two numbers
-def square.of(+n: Nat, +x: Nat, +y: Nat, e: {Nm.Nat.twice(12n, 1n) == x : Nat}, f: {y == Nm.Nat.twice(12n, n) : Nat}) -> {y == Nat.mul(n, x) : Nat}:
-  %e : {y == Nat.mul(n, _) : Nat}
-  Equal.trans(Nat, y, Nm.Nat.twice(12n, n), Nat.mul(n, Nm.Nat.twice(12n, 1n)), f,
-    Equal.trans(Nat, Nm.Nat.twice(12n, n), Nm.Nat.twice(12n, Nat.mul(n, 1n)), Nat.mul(n, Nm.Nat.twice(12n, 1n)),
-      Equal.cong(Nat, Nat, m => Nm.Nat.twice(12n, m), n, Nat.mul(n, 1n), Equal.sym(Nat, Nat.mul(n, 1n), n, Nm.mul.one(n))), Nm.mul.twice(12n, n, 1n)))
+# k times 32 units and the rest are in x
+def drop.le(k: Nat, x: Nat, h: {is_more(Drop(k, x)) == True{} : Bool}) -> Li.Le(Nat.add(Nat.mul(32n, k), Drop(k, x)), x):
+  match k x:
+    case 0n +x0:
+      Si.le.refl(x0)
+    case 1n+(+j) 32n+(+y):
+      Li.lin([j, Drop(j, y), y], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{32n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.v{2n}}, {==}, (drop.le(j, y, h), {==}))
+    case 1n+(+j) 0n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 0n), h)
+    case 1n+(+j) 1n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 1n), h)
+    case 1n+(+j) 2n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 2n), h)
+    case 1n+(+j) 3n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 3n), h)
+    case 1n+(+j) 4n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 4n), h)
+    case 1n+(+j) 5n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 5n), h)
+    case 1n+(+j) 6n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 6n), h)
+    case 1n+(+j) 7n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 7n), h)
+    case 1n+(+j) 8n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 8n), h)
+    case 1n+(+j) 9n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 9n), h)
+    case 1n+(+j) 10n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 10n), h)
+    case 1n+(+j) 11n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 11n), h)
+    case 1n+(+j) 12n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 12n), h)
+    case 1n+(+j) 13n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 13n), h)
+    case 1n+(+j) 14n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 14n), h)
+    case 1n+(+j) 15n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 15n), h)
+    case 1n+(+j) 16n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 16n), h)
+    case 1n+(+j) 17n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 17n), h)
+    case 1n+(+j) 18n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 18n), h)
+    case 1n+(+j) 19n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 19n), h)
+    case 1n+(+j) 20n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 20n), h)
+    case 1n+(+j) 21n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 21n), h)
+    case 1n+(+j) 22n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 22n), h)
+    case 1n+(+j) 23n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 23n), h)
+    case 1n+(+j) 24n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 24n), h)
+    case 1n+(+j) 25n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 25n), h)
+    case 1n+(+j) 26n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 26n), h)
+    case 1n+(+j) 27n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 27n), h)
+    case 1n+(+j) 28n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 28n), h)
+    case 1n+(+j) 29n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 29n), h)
+    case 1n+(+j) 30n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 30n), h)
+    case 1n+(+j) 31n:
+      K.ff(Li.Le(Nat.add(Nat.mul(32n, 1n+j), 0n), 31n), h)
 
-# m: 4096 * 4096, as a U32
-def square.lit(+m: U32, +a: U32, +n: Nat, +x: Nat, fits: {Nm.Twice.fits(12n, a) == True{} : Bool}, e: {Nm.Twice(12n, a) == m : U32}, f: {U32.to_nat(a) == n : Nat}, g: {Nm.Nat.twice(12n, 1n) == x : Nat}) -> {U32.to_nat(m) == Nat.mul(n, x) : Nat}:
-  %e : {U32.to_nat(_) == Nat.mul(n, x) : Nat}
-  square.of(n, x, U32.to_nat(Nm.Twice(12n, a)), g, (%f : {U32.to_nat(Nm.Twice(12n, a)) == Nm.Nat.twice(12n, _) : Nat}; Nm.lit.twice(12n, a, fits) : {U32.to_nat(Nm.Twice(12n, a)) == Nm.Nat.twice(12n, n) : Nat}))
+def drop.at(+k: Nat, +x: Nat, +d: Nat, +e: {Drop(k, x) == d : Nat}, m: {is_more(d) == True{} : Bool}) -> Li.Le(Nat.add(Nat.mul(32n, k), d), x):
+  %e : Li.Le(Nat.add(Nat.mul(32n, k), _), x)
+  drop.le(k, x, (%Equal.sym(Nat, Drop(k, x), d, e) : {is_more(_) == True{} : Bool}; m : {is_more(Drop(k, x)) == True{} : Bool}))
+
+# c has n times 32 units, when k times 32 leave d of it, l times 32 leave e of d, and k + l is n
+def both(+k: Nat, +l: Nat, +c: Nat, +d: Nat, +e: Nat, +n: Nat, h: {Drop(k, c) == d : Nat}, g: {Drop(l, d) == e : Nat}, p: {is_more(d) == True{} : Bool}, q: {is_more(e) == True{} : Bool}, s: {Nat.add(k, l) == n : Nat}) -> Li.Le(Nat.mul(32n, n), c):
+  %s : Li.Le(Nat.mul(32n, _), c)
+  Li.lin([k, l, c, d, e], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.v{3n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{1n}}, Li.Ex.v{4n}}, Li.Ex.v{3n}}],
+    Li.Ex.mul{32n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (drop.at(k, c, d, h, p), (drop.at(l, d, e, g, q), {==})))
+
+# U32 numbers
+# -----------
 
 # eight times the sum of a, 2 r and k is at most m. n: a, as a Nat
 def sum.le(+a: U32, +r: U32, +k: U32, +m: U32, +n: Nat, e: {U32.to_nat(a) == n : Nat}, +f1: {Nm.Times.fits(2n, r) == True{} : Bool}, +f2: {H.carry(Nm.Times(2n, r), k) == False{} : Bool}, +f3: {H.carry(a, U32.add(Nm.Times(2n, r), k)) == False{} : Bool},
@@ -47,15 +138,16 @@ def sum.le(+a: U32, +r: U32, +k: U32, +m: U32, +n: Nat, e: {U32.to_nat(a) == n :
   %Equal.sym(Nat, Nat.mul(8n, U32.to_nat(t)), U32.to_nat(Nm.Times(8n, t)), Nm.lit.mul(8n, t, f4)) : Li.Le(_, U32.to_nat(m))
   Nm.lit.le(Nm.Times(8n, t), m, le)
 
-# the same, below a number c that is n4 * n4 + 0
-def sum.under(+a: U32, +r: U32, +k: U32, +m: U32, +n: Nat, +x: Nat, +y: Nat, +c: Nat, e: {Nat.add(Nat.mul(x, y), 0n) == c : Nat}, q: {U32.to_nat(m) == Nat.mul(x, y) : Nat},
-  h: Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), U32.to_nat(m))) -> Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), c):
-  %e : Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), _)
-  %zero(Nat.mul(x, y)) : Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), _)
-  %q : Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), _)
-  h
+# the same with 32 times u for m, below c
+def under(+a: U32, +r: U32, +k: U32, +u: U32, +n: Nat, +c: Nat, fits: {Nm.Times.fits(32n, u) == True{} : Bool}, le: Li.Le(Nat.mul(32n, U32.to_nat(u)), c),
+  h: Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), U32.to_nat(Nm.Times(32n, u)))) -> Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), c):
+  +x = Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k))))
+  Si.le.trans(x, Nat.mul(32n, U32.to_nat(u)), c, (%Equal.sym(Nat, Nat.mul(32n, U32.to_nat(u)), U32.to_nat(Nm.Times(32n, u)), Nm.lit.mul(32n, u, fits)) : Li.Le(x, _); h : Li.Le(x, Nat.mul(32n, U32.to_nat(u)))), le)
+
+def counted() -> Li.Le(Nat.mul(32n, U32.to_nat(393856)), 16777216n):
+  both(196864n, 196992n, 16777216n, 10477568n, 4173824n, U32.to_nat(393856), first(), second(), {==}, {==}, {==})
 
 # what every run needs is in what every program gets. 262144: the room that the optimizer
 # allows for a block (Build/program.bend: prog.room); 1051000: Select/proofs/spec.bend, Need.words
 def enough() -> Li.Le(Nat.mul(8n, Nat.add(24n, Nat.add(Nat.mul(2n, U32.to_nat(262144)), U32.to_nat(1051000)))), 16777216n):
-  sum.under(24, 262144, 1051000, 16777216, 24n, 4096n, 4096n, 16777216n, literal(), square.lit(16777216, 4096, 4096n, 4096n, {==}, {==}, {==}, {==}), sum.le(24, 262144, 1051000, 16777216, 24n, {==}, {==}, {==}, {==}, {==}, {==}))
+  under(24, 262144, 1051000, 393856, 24n, 16777216n, {==}, counted(), sum.le(24, 262144, 1051000, Nm.Times(32n, 393856), 24n, {==}, {==}, {==}, {==}, {==}, {==}))

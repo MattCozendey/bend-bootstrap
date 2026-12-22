@@ -30,16 +30,12 @@ def glo.use(m: Maybe<&2, Cd.Def>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(Cd.Val
       K.no.use(G(x), x, h)
 
 # the function that the def k is on no arguments
-def part.den(lists: Bool, d: Bool, +k: List<&2, Word(8n)>, +rest: List<&2, Bool>, +kd: List<&2, Cd.Def>) ->
-  R.Is(D.Fun.den(Some{Dr.Def.part(k, d, 0n, Con{d, rest})}, kd, lists, Fl.Val.nil{}, Some{Cd.Val.nil{}}), Cd.Val.pap{k, d, Cd.Val.nil{}}):
-  match lists d:
-    case True{} True{}:
+def part.den(d: Bool, +k: List<&2, Word(8n)>, +rest: List<&2, Bool>, +kd: List<&2, Cd.Def>) ->
+  R.Is(D.Fun.den(Some{Dr.Def.part(k, d, 0n, Con{d, rest})}, kd, D.Fit.terms{}, Fl.Val.nil{}, Some{Cd.Val.nil{}}), Cd.Val.pap{k, d, Cd.Val.nil{}}):
+  match d:
+    case True{}:
       {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
+    case False{}:
       {==}
 
 # what K finds for the name k is the function j, whose first argument is dead (d) or not
@@ -48,9 +44,9 @@ def glo.den(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>
   (e, +rest, g) = h
   %Equal.sym(List<&2, Word(8n)>, j, k, e) : S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, Cd.Val.pap{_, d, Cd.Val.nil{}})
   %Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(ds, k)), Con{d, rest}, g) :
-    R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, 0n), z => D.Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, 0n})), D.Env.defs(D.Env{ds, ts}), D.Fn.gets_lists(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.value{}, k, 0n}),
+    R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, 0n), z => D.Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, 0n})), D.Env.defs(D.Env{ds, ts}), D.Fn.gets(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.value{}, k, 0n}),
       Fl.Val.nil{}, Some{Cd.Val.nil{}}), Cd.Val.pap{k, d, Cd.Val.nil{}})
-  part.den(D.Fn.gets_lists(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.value{}, k, 0n}), d, k, rest, D.Env.defs(D.Env{ds, ts}))
+  part.den(d, k, rest, D.Env.defs(D.Env{ds, ts}))
 
 # Thunks
 # ------

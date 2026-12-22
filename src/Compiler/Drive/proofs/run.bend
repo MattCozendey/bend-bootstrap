@@ -36,19 +36,19 @@ def Real(+x: R.Cx) -> Data:
 # In the plain code a frame can wait for a list, the arguments of a call so far, and a
 # block can end with one. Each frame waits for what the one above it gives.
 
-def Specs.waits(ts: List<&2, D.Spec>, +f: Nt.Fn) -> Bool:
-  match ts:
-    case Nil{}:
-      False{}
-    case Con{D.Spec{g, _, _, w, _}, rest}:
-      D.Specs.lists.if(Nt.Fn.is_eq(g, f), w, u => Specs.waits(rest, f))
+def Specs.gives.if(hit: Bool, g: Bool, rest: Unit -> Bool) -> Bool:
+  match hit:
+    case True{}:
+      g
+    case False{}:
+      rest(Unit{})
 
 def Specs.gives(ts: List<&2, D.Spec>, +f: Nt.Fn) -> Bool:
   match ts:
     case Nil{}:
       False{}
-    case Con{D.Spec{h, _, _, _, g}, rest}:
-      D.Specs.lists.if(Nt.Fn.is_eq(h, f), g, u => Specs.gives(rest, f))
+    case Con{D.Spec{h, _, _, g}, rest}:
+      Specs.gives.if(Nt.Fn.is_eq(h, f), g, u => Specs.gives(rest, f))
 
 def Env.specs(E: D.Env) -> List<&2, D.Spec>:
   match E:
@@ -62,7 +62,7 @@ def Rt.or(t: Maybe<&2, Dr.Tpl>, said: Unit -> Bool) -> Bool:
     case None{}:
       said(Unit{})
 
-# what E says of the block f. The runtime's own blocks wait for a term and give one
+# what E says of the block f. The runtime's own blocks give a term
 def Fn.said(f: Nt.Fn, said: Unit -> Bool) -> Bool:
   match f:
     case Nt.Fn.rt{u}:
@@ -71,8 +71,8 @@ def Fn.said(f: Nt.Fn, said: Unit -> Bool) -> Bool:
       said(Unit{})
 
 # the frame f waits for a list
-def Fn.waits(+E: D.Env, +f: Nt.Fn) -> Bool:
-  Bool.and(D.Fn.gets_lists(E, f), Fn.said(f, z => Specs.waits(Env.specs(E), f)))
+def Fn.waits(E: D.Env, f: Nt.Fn) -> Bool:
+  D.Fit.waits(D.Fn.gets(E, f))
 
 # a function and a thunk give a term
 def Tpl.gives(t: Maybe<&2, Dr.Tpl>, said: Unit -> Bool) -> Bool:
@@ -104,10 +104,9 @@ def Below(-E: D.Env, -g: Bool, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>)
 # ------
 
 # after n steps, K is where a block of the template t starts with the values env on the
-# frames kf; and K held what the block needs, and what it gets (R.Place). lists: some of
-# the values can be lists
-def Place(-lists: Bool, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -kf: List<&2, Cd.Frame>) -> Data:
-  R.P3(R.At(x, n, D.Tpl.pos.if(lists, t, R.Cx.env(x), env, kf)), R.Held(x, n, 4n, D.Tpl.words(t, R.Cx.env(x), env, kf)),
+# frames kf; and K held what the block needs, and what it gets (R.Place). l: what it gets
+def Place(-l: D.Fit, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -kf: List<&2, Cd.Frame>) -> Data:
+  R.P3(R.At(x, n, D.Tpl.pos.if(l, t, R.Cx.env(x), env, kf)), R.Held(x, n, 4n, D.Tpl.words(t, R.Cx.env(x), env, kf)),
     Sigma<&2, &2, Cd.Val, ys => R.P2(R.Is(D.Val.den(R.Cx.env(x), env), ys), R.Held(x, n, 5n, R.Gives(ys, kf)))>)
 
 # K has the arguments of a call in one list, and held it: the plain code makes this list
@@ -123,7 +122,7 @@ def Called(w: Fl.Way, f: Nt.Fn, -x: R.Cx, -n: Nat) -> Data:
 # there after n steps
 def Begins(-f: Nt.Fn, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>) -> Data:
   R.P4({D.Spec.at(R.Cx.env(x), f) == Some{t} : Maybe<&2, Dr.Tpl>}, Below(R.Cx.env(x), Fn.gives(R.Cx.env(x), f), fs, kf),
-    Place(D.Fn.gets_lists(R.Cx.env(x), f), t, x, n, env, kf), Called(R.Tpl.way(t), f, x, n))
+    Place(D.Fn.gets(R.Cx.env(x), f), t, x, n, env, kf), Called(R.Tpl.way(t), f, x, n))
 
 # Ranks
 # -----
@@ -185,16 +184,17 @@ def Enters(-g: Nt.Fn, -w: Fl.Way, -x: R.Cx, -n: Nat, -q: Nat, -env: Fl.Val, -fs:
   Sigma<&2, &2, Dr.Tpl, t => Sigma<&2, &2, Nat, m => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
     R.P3({R.Tpl.way(t) == w : Fl.Way}, R.True(Later(n, m, q, Rank.of(g, t))), Begins(g, t, x, m, env, fs, kf))>>>
 
-# K gives the value v to the frames fs too. Only a frame that waits for a list gets one
+# K gives the value v to the frames fs too: a list with a value (g), or a term
 def Rets(-x: R.Cx, -n: Nat, -v: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
-  Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-    R.P3(R.Is(D.Val.den(R.Cx.env(x), v), u), Below(R.Cx.env(x), Bool.not(Ks.Val.is_term(u)), fs, kf), Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)))>>
+  Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, List<&2, Cd.Frame>, kf => Sigma<&2, &2, Bool, g =>
+    R.P4(R.Is(D.Val.den(R.Cx.env(x), v), u), R.True(D.Val.fits(D.Fit.sort(g), u)), Below(R.Cx.env(x), g, fs, kf), Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)))>>>
 
-# K does something else, but the block of the first frame starts right with v
+# K does something else, but the block of the first frame, one of the optimizer's own,
+# starts right with v
 def Pops(fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, -v: Fl.Val) -> Data:
   match fs:
-    case Con{Fl.Frame{g, vs}, rest}:
-      Enters(g, Fl.Way.frame{}, x, n, q, Fl.Val.con{v, vs}, rest)
+    case Con{Fl.Frame{+g, vs}, rest}:
+      R.P2({D.Fn.gets(R.Cx.env(x), g) == D.Fit.terms{} : D.Fit}, Enters(g, Fl.Way.frame{}, x, n, q, Fl.Val.con{v, vs}, rest))
     case Nil{}:
       Empty
 

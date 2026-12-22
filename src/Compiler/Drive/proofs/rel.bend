@@ -665,7 +665,7 @@ def Shape.is(v: Maybe<&2, Fl.Val>, -x: Cx, -env: Fl.Val, -a: Fl.Atom, +k: List<&
 def Push.den(vs: Maybe<&2, Fl.Val>, h: Dr.Tpl, +E: D.Env, kf: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match vs:
     case Some{+v}:
-      D.Frame.den(Some{h}, D.Env.defs(E), False{}, v, D.Val.den(E, v), kf)
+      D.Frame.den(Some{h}, D.Env.defs(E), D.Fit.terms{}, v, D.Val.den(E, v), kf)
     case None{}:
       None{}
 
@@ -728,6 +728,11 @@ def Step.size(p: Cd.Step) -> Nat:
 def Calls(-t: Dr.Tpl, -x: Cx, -vs: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
   Sigma<&2, &2, Nat, n => P3(True(Nat.is_lt(Cx.start(x), n)), Place(t, x, n, vs, gs), Held(x, n, 4n, Step.size(Cx.at(x, n))))>
 
+def Tpl.way(t: Dr.Tpl) -> Fl.Way:
+  match t:
+    case Dr.Tpl{w, _, _, _}:
+      w
+
 # the end e is right on the frames gs
 def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
   match e:
@@ -747,7 +752,7 @@ def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
     case Dr.End.goto{h, as}:
       Sigma<&2, &2, Fl.Val, vs => P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(h, x, vs, gs))>
     case Dr.End.box{h, as}:
-      Sigma<&2, &2, Fl.Val, vs => P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(h, x, Fl.Val.con{Fl.Val.rfl{}, vs}, gs))>
+      Sigma<&2, &2, Fl.Val, vs => P3({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, {Tpl.way(h) == Fl.Way.frame{} : Fl.Way}, Enters(h, x, Fl.Val.con{Fl.Val.rfl{}, vs}, gs))>
     case Dr.End.stuck{}:
       Stuck(x)
     case Dr.End.none{}:
@@ -760,9 +765,9 @@ def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
 def Clo.den(h: Dr.Tpl, kd: List<&2, Cd.Def>, vs: Fl.Val, xs: Cd.Val) -> Maybe<&2, Cd.Val>:
   match h:
     case Dr.Tpl{Fl.Way.fun{d}, b, t, sl}:
-      D.Fun.den(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, kd, False{}, vs, Some{xs})
+      D.Fun.den(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, kd, D.Fit.terms{}, vs, Some{xs})
     case h0:
-      D.Exp.den(Some{h0}, kd, False{}, vs, Some{xs})
+      D.Exp.den(Some{h0}, kd, D.Fit.terms{}, vs, Some{xs})
 
 # the name i of the state s stands for the closure of h with the values as
 def Hold.is(-h: Dr.Tpl, -as: List<&2, Fl.Atom>, -i: Nat, -nd: Dr.Node, -s: Dr.St, -x: Cx, -env: Fl.Val) -> Data:
@@ -802,11 +807,6 @@ def Act.is(a: Dr.Act, -x: Cx, +env: Fl.Val) -> Data:
 # the run of K is there
 def Starts(-t: Dr.Tpl, -x: Cx, -env: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
   P2({D.Stack.den(Cx.env(x), fs) == Some{Cx.frames(x)} : Maybe<&2, List<&2, Cd.Frame>>}, Place(t, x, Cx.start(x), env, Cx.frames(x)))
-
-def Tpl.way(t: Dr.Tpl) -> Fl.Way:
-  match t:
-    case Dr.Tpl{w, _, _, _}:
-      w
 
 # What is known of the defs
 # -------------------------

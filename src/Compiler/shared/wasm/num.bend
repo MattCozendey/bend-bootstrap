@@ -251,6 +251,28 @@ def add.sub(w: Nat, a: Word(w), b: Word(w), c: Bool) -> {Word.adc(w, Word.adc(w,
     case 1n++p WCon{True{}, +t} WCon{True{}, +u} True{}:
       W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, False{}, True{}), u, True{}, False{}), t, add.sub(p, t, u, True{}))
 
+# a - b with the borrow c, and b and c again
+def sub.add(w: Nat, a: Word(w), b: Word(w), c: Bool) -> {Word.adc(w, Word.adc(w, a, b, True{}, c), b, False{}, Bool.not(c)) == a : Word(w)}:
+  match w a b c:
+    case 0n WNil{} WNil{} _:
+      {==}
+    case 1n++p WCon{False{}, +t} WCon{False{}, +u} False{}:
+      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, True{}, False{}), u, False{}, True{}), t, sub.add(p, t, u, False{}))
+    case 1n++p WCon{False{}, +t} WCon{False{}, +u} True{}:
+      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, True{}, True{}), u, False{}, False{}), t, sub.add(p, t, u, True{}))
+    case 1n++p WCon{False{}, +t} WCon{True{}, +u} False{}:
+      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, True{}, False{}), u, False{}, True{}), t, sub.add(p, t, u, False{}))
+    case 1n++p WCon{False{}, +t} WCon{True{}, +u} True{}:
+      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, True{}, False{}), u, False{}, True{}), t, sub.add(p, t, u, False{}))
+    case 1n++p WCon{True{}, +t} WCon{False{}, +u} False{}:
+      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, True{}, True{}), u, False{}, False{}), t, sub.add(p, t, u, True{}))
+    case 1n++p WCon{True{}, +t} WCon{False{}, +u} True{}:
+      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, True{}, True{}), u, False{}, False{}), t, sub.add(p, t, u, True{}))
+    case 1n++p WCon{True{}, +t} WCon{True{}, +u} False{}:
+      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, True{}, False{}), u, False{}, True{}), t, sub.add(p, t, u, False{}))
+    case 1n++p WCon{True{}, +t} WCon{True{}, +u} True{}:
+      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, True{}, True{}), u, False{}, False{}), t, sub.add(p, t, u, True{}))
+
 # the number a + b less b
 def sub(+a: Nat, +b: Nat, +w: Nat) -> {Word.sub(w, from(w, Nat.add(a, b)), from(w, b)) == from(w, a) : Word(w)}:
   %add(a, b, w) : {Word.sub(w, _, from(w, b)) == from(w, a) : Word(w)}

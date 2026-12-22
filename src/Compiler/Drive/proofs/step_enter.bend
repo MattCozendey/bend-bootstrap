@@ -15,7 +15,6 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./tab_kit.bend as K
-import ./tab_nat.bend as W
 import ./tab_tpl.bend as P
 import ./run.bend as N
 import ./run_kit.bend as Rk
@@ -28,14 +27,14 @@ import ./prog_homes.bend as H
 def Found(-p: Fs.Prog, -f: Nt.Fn, -t: Dr.Tpl) -> Data:
   Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(Fs.Prog.blocks(p), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}>
 
-def found(+p: Fs.Prog, -E: D.Env, has: S.Has(p, E), +f: Nt.Fn, +t: Dr.Tpl, h: R.True(H.Fn.in(f, S.Prog.parts(p))), e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}) -> Found(p, f, t):
-  has(f, t, K.and.i(H.Fn.in(f, S.Prog.parts(p)), True{}, h, {==}), e)
+def found(+p: Fs.Prog, +E: D.Env, has: S.Has(p, E), +f: Nt.Fn, +t: Dr.Tpl, h: R.True(H.Fn.in(f, S.Env.names(E), S.Prog.parts(p))), e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}) -> Found(p, f, t):
+  has(f, t, K.and.i(H.Fn.in(f, S.Env.names(E), S.Prog.parts(p)), True{}, h, {==}), e)
 
 def held.one(-x: R.Cx, -m: Nat, -w: Nat, h: R.Held(x, m, 4n, w)) -> R.Held(x, m, 5n, 1n+w):
   h
 
 # K is at the place p, where a block of the template t starts; it held w words but for 4
-def place.mk(-l: Bool, +t: Dr.Tpl, +x: R.Cx, -m: Nat, +env: Fl.Val, +kf: List<&2, Cd.Frame>, +w: Nat, -p: Cd.Step, at: {R.Cx.at(x, m) == p : Cd.Step}, pos: {D.Tpl.pos.if(l, t, R.Cx.env(x), env, kf) == Some{p} : Maybe<&2, Cd.Step>}, fit: T.Fits(t, R.Cx.env(x), env, kf, w),
+def place.mk(-l: D.Fit, +t: Dr.Tpl, +x: R.Cx, -m: Nat, +env: Fl.Val, +kf: List<&2, Cd.Frame>, +w: Nat, -p: Cd.Step, at: {R.Cx.at(x, m) == p : Cd.Step}, pos: {D.Tpl.pos.if(l, t, R.Cx.env(x), env, kf) == Some{p} : Maybe<&2, Cd.Step>}, fit: T.Fits(t, R.Cx.env(x), env, kf, w),
   +h: R.Held(x, m, 4n, w)) -> N.Place(l, t, x, m, env, kf):
   (a, (+ys, (d, b))) = fit
   ((%Equal.sym(Cd.Step, R.Cx.at(x, m), p, at) : {D.Tpl.pos.if(l, t, R.Cx.env(x), env, kf) == Some{_} : Maybe<&2, Cd.Step>}; pos),

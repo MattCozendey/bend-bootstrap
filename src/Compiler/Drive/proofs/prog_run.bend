@@ -320,19 +320,36 @@ def levels.length(n: Nat, +i: Nat) -> {List.length(&2, Fl.Atom, Dr.Levels.of(n, 
     case 1n+(+p):
       Equal.cong(Nat, Nat, m => 1n+m, List.length(&2, Fl.Atom, Dr.Levels.of(p, 1n+i)), p, levels.length(p, 1n+i))
 
+def plain.takes.of(w: Fl.Way, b: Dr.Body, +t2: Dr.Tab, -sl: Bool, +as: List<&2, Fl.Atom>, h: R.True(Nat.is_eq(List.length(&2, Fl.Atom, as), Dr.Tab.vals(t2)))) -> R.True(Dr.Tpl.takes(Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl}), as)):
+  match w b:
+    case Fl.Way.frame{} Dr.Body.go{_, _, _, _}:
+      h
+    case Fl.Way.frame{} Dr.Body.fun{_, _}:
+      h
+    case Fl.Way.frame{} Dr.Body.pap{_, _, _}:
+      h
+    case Fl.Way.frame{} Dr.Body.frs{_}:
+      h
+    case Fl.Way.run{} _:
+      h
+    case Fl.Way.fun{_} _:
+      h
+    case Fl.Way.exp{} _:
+      h
+
 def plain.takes(t: Dr.Tpl) -> R.True(Dr.Tpl.takes(Dr.Tpl.plain(t), Dr.Levels.of(Dr.Tpl.count(t), 0n))):
   match t:
-    case Dr.Tpl{_, _, +t2, _}:
-      %Equal.sym(Nat, List.length(&2, Fl.Atom, Dr.Levels.of(Dr.Tab.vals(t2), 0n)), Dr.Tab.vals(t2), levels.length(Dr.Tab.vals(t2), 0n)) : R.True(Nat.is_eq(_, Dr.Tab.vals(t2)))
-      Nu.nat.same(Dr.Tab.vals(t2))
+    case Dr.Tpl{+w, +b, +t2, +sl}:
+      plain.takes.of(w, b, t2, sl, Dr.Levels.of(Dr.Tab.vals(t2), 0n),
+        (%Equal.sym(Nat, List.length(&2, Fl.Atom, Dr.Levels.of(Dr.Tab.vals(t2), 0n)), Dr.Tab.vals(t2), levels.length(Dr.Tab.vals(t2), 0n)) : R.True(Nat.is_eq(_, Dr.Tab.vals(t2))); Nu.nat.same(Dr.Tab.vals(t2))))
 
 # the jump to the plain version of t, which is the block u
 def plain.to(-cx: Dr.Ctx, +u: Nat, +t: Dr.Tpl, -td: List<&2, Dr.Todo>, e: {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}) -> Code.to(Dr.Plain.code(cx, u, t), cx, td):
   (True{}, (u, (Dr.Tpl.plain(t), ({==}, (e, plain.takes(t))))))
 
 # go on at the world with the plain version of t, which is the block u
-def plain.at(+cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -> Dr.Driven, -lo: Nat, -w0: Dr.World, +v: Nat, +ms: List<&2, Dr.Memo>, +td: List<&2, Dr.Todo>, +z: List<&2, Dr.Tpl>, +u: Nat,
-  f: R.True(W.Todos.go_down(td, v, lo)), m: W.Memos.fit(ms, td, t), +e: {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}, g: W.World.grows(w0, Dr.World{v, ms, td, z, Some{u}}),
+def plain.at(+cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -> Dr.Driven, -lo: Nat, -w0: Dr.World, +v: Nat, +ms: Dr.Memos, +td: List<&2, Dr.Todo>, +z: Nat, +u: Nat,
+  f: R.True(W.Todos.go_down(td, v, lo)), m: W.Memos.fit(ms, td), +e: {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}, g: W.World.grows(w0, Dr.World{v, ms, td, z, Some{u}}),
   k: @+c: Fl.Code -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @j: Code.to(c, cx, W.World.todos(w)) -> Driven.good(next(c, w), cx, t, lo, w)) -> Driven.good(next(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}), cx, t, lo, w0):
   driven.from(next(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}), cx, t, lo, w0, Dr.World{v, ms, td, z, Some{u}}, g, k(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}, (f, (m, e)), plain.to(cx, u, t, td, e)))
 

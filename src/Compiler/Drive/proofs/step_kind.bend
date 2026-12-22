@@ -5,9 +5,7 @@
 # for a value, K has none for its value.
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
-import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -115,7 +113,7 @@ def exp.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -u: Cd.Val, h: R.Is
     case Dr.Body.frs{fs}:
       K.no(Of(u, Form.exp{}), u, h)
 
-def fun.kind(t: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, +kd: List<&2, Cd.Def>, +l: Bool, +vs: Fl.Val, -u: Cd.Val, h: R.Is(D.Fun.den(t, kd, l, vs, m), u)) -> Of(u, Form.fun{}):
+def fun.kind(t: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Val, -u: Cd.Val, h: R.Is(D.Fun.den(t, kd, l, vs, m), u)) -> Of(u, Form.fun{}):
   match t m:
     case Some{Dr.Tpl{Fl.Way.fun{+d}, +b, +t2, _}} Some{+ys}:
       Vk.when.use(Bool.and(D.Vals.fit(l, ys), Bool.and(D.Body.takes(b, d), D.Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs}))), z => D.Holds.den(D.Fun.den.body(b, kd, D.Tab.eval(kd, t2, Con{None{}, D.Rho.of(ys)}), d), ys), Of(u, Form.fun{}), u, h,
@@ -131,7 +129,7 @@ def fun.kind(t: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, +kd: List<&2, Cd.Def>, 
     case None{} _:
       K.no(Of(u, Form.fun{}), u, h)
 
-def exp.kind(t: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, +kd: List<&2, Cd.Def>, +l: Bool, +vs: Fl.Val, -u: Cd.Val, h: R.Is(D.Exp.den(t, kd, l, vs, m), u)) -> Of(u, Form.exp{}):
+def exp.kind(t: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Val, -u: Cd.Val, h: R.Is(D.Exp.den(t, kd, l, vs, m), u)) -> Of(u, Form.exp{}):
   match t m:
     case Some{Dr.Tpl{Fl.Way.exp{}, +b, +t2, _}} Some{+ys}:
       Vk.when.use(Bool.and(D.Vals.fit(l, ys), D.Tab.fits(False{}, t2, vs)), z => D.Holds.den(D.Exp.den.body(b, kd, D.Tab.eval(kd, t2, D.Rho.of(ys))), ys), Of(u, Form.exp{}), u, h,
@@ -169,9 +167,9 @@ def kind(v: Fl.Val, +E: D.Env, +u: Cd.Val, d: R.Is(D.Val.den(E, v), u)) -> Of(u,
     case Fl.Val.odd{_}:
       K.no(Of(u, Form.pair{}), u, d)
     case Fl.Val.fun{+f, +vs}:
-      fun.kind(D.Spec.at(E, f), D.Val.den(E, vs), D.Env.defs(E), D.Fn.gets_lists(E, f), vs, u, d)
+      fun.kind(D.Spec.at(E, f), D.Val.den(E, vs), D.Env.defs(E), D.Fn.gets(E, f), vs, u, d)
     case Fl.Val.exp{+f, +vs}:
-      exp.kind(D.Spec.at(E, f), D.Val.den(E, vs), D.Env.defs(E), D.Fn.gets_lists(E, f), vs, u, d)
+      exp.kind(D.Spec.at(E, f), D.Val.den(E, vs), D.Env.defs(E), D.Fn.gets(E, f), vs, u, d)
     case Fl.Val.nil{}:
       Vk.is.use(Cd.Val.nil{}, z => Of(z, Form.nil{}), u, d, {==})
     case Fl.Val.con{+a, +b}:

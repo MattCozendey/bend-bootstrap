@@ -5,14 +5,19 @@
 # of this last state count too, and the step is right by the laws on ends.
 
 import Base
+import ../../../Book/impl.bend as Bk
+import ../../Names/impl.bend as Nm
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Build/program.bend as Bp
 import ./rel.bend as R
-import ./tab_kit.bend as K
 import ./run.bend as N
 import ./run_kit.bend as Rk
 import ./run_spec.bend as S
+# the laws of other packages that the proofs use are filled in these files
+import ./prog_within.bend as Pw
+import ./step_words.bend as Sw
+import ./step_end.bend as Se
 
 # One step more
 # -------------
@@ -58,31 +63,31 @@ def words.last(j: Nat, r: Fl.Step, +x: R.Cx, +bs: List<&2, Fl.Block>, +e: Fl.Sta
       Rk.ever.zero(x)
 
 # the states of a run of a closed program name only what it has
-def within.last(j: Nat, r: Fl.Step, +p: Fs.Prog, +closed: R.True(Bp.Prog.is_closed(p)), h: S.Step.within(r, p), +e: Fl.State, d: Leads(j, Fs.Prog.blocks(p), r, e)) -> S.Within(e, p):
+def within.last(j: Nat, r: Fl.Step, +p: Fs.Prog, +bk: Nm.Trie<Bk.Def>, +closed: R.True(Bp.Prog.is_closed(p, bk)), h: S.Step.within(r, bk, p), +e: Fl.State, d: Leads(j, Fs.Prog.blocks(p), r, e)) -> S.Within(e, bk, p):
   match j r:
     case 0n Fl.Step.next{+s}:
-      %Rk.next.inj(s, e, d) : S.Within(_, p)
+      %Rk.next.inj(s, e, d) : S.Within(_, bk, p)
       h
     case 1n+(+i) Fl.Step.next{+s}:
-      within.last(i, Fl.State.step(Fs.Prog.blocks(p), s), p, closed, S.step.within(p, closed, s, h), e, d)
+      within.last(i, Fl.State.step(Fs.Prog.blocks(p), s), p, bk, closed, S.step.within(p, bk, closed, s, h), e, d)
     case +j0 Fl.Step.done{+v}:
-      no.lead(S.Within(e, p), j0, Fs.Prog.blocks(p), Fl.Step.done{v}, {==}, e, d)
+      no.lead(S.Within(e, bk, p), j0, Fs.Prog.blocks(p), Fl.Step.done{v}, {==}, e, d)
     case +j0 Fl.Step.stuck{}:
-      no.lead(S.Within(e, p), j0, Fs.Prog.blocks(p), Fl.Step.stuck{}, {==}, e, d)
+      no.lead(S.Within(e, bk, p), j0, Fs.Prog.blocks(p), Fl.Step.stuck{}, {==}, e, d)
     case +j0 Fl.Step.wrong{}:
-      no.lead(S.Within(e, p), j0, Fs.Prog.blocks(p), Fl.Step.wrong{}, {==}, e, d)
+      no.lead(S.Within(e, bk, p), j0, Fs.Prog.blocks(p), Fl.Step.wrong{}, {==}, e, d)
 
 # The law
 # -------
 
-def runs.next(+p: Fs.Prog, +closed: R.True(Bp.Prog.is_closed(p)), +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +real: N.Real(x), +n: Nat, +q: Nat, +s: Fl.State, h: S.Within(s, p), r: N.Runs(p, x, n, q, s)) -> S.Reaches(p, x, n, q, s):
+def runs.next(+p: Fs.Prog, +x: R.Cx, +closed: R.True(Bp.Prog.is_closed(p, S.Env.names(R.Cx.env(x)))), has: S.Has(p, R.Cx.env(x)), +real: N.Real(x), +n: Nat, +q: Nat, +s: Fl.State, h: S.Within(s, S.Env.names(R.Cx.env(x)), p), r: N.Runs(p, x, n, q, s)) -> S.Reaches(p, x, n, q, s):
   (+j, (+e, (d0, (w, g0)))) = r
   +bs = Fs.Prog.blocks(p)
   +d = {d0 : Leads(j, Fs.Prog.blocks(p), Fl.Step.next{s}, e)}
   +g = {g0 : N.End.right(e, x, n, q)}
   (j, (Fl.State.step(bs, e), (run.last(j, Fl.Step.next{s}, bs, e, d), (words.last(j, Fl.Step.next{s}, x, bs, e, d, w, S.end.words(x, e, n, q, g)),
-    S.end.step(p, x, has, real, e, within.last(j, Fl.Step.next{s}, p, closed, h, e, d), n, q, g)))))
+    S.end.step(p, x, has, real, e, within.last(j, Fl.Step.next{s}, p, S.Env.names(R.Cx.env(x)), closed, h, e, d), n, q, g)))))
 
-def S.block.next(p, closed, x, has, real, f, t, c, b, n, env, fs, kf, start, h):
+def S.block.next(p, x, closed, has, real, f, t, c, b, n, env, fs, kf, start, h):
   +r = {real : N.Real(x)}
-  runs.next(p, closed, x, has, r, n, N.Rank.of(f, t), Fl.State{c, env, fs}, h, b(x, n, env, fs, kf, {==}, start, r))
+  runs.next(p, x, closed, has, r, n, N.Rank.of(f, t), Fl.State{c, env, fs}, h, b(x, n, env, fs, kf, {==}, start, r))

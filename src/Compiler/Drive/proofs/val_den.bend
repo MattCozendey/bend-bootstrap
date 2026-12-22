@@ -37,11 +37,11 @@ def word.term(n: Nat, w: Word(n)) -> R.True(Ks.Val.is_term(D.K.word(n, w))):
 def fun.parts(+E: D.Env, +f: Nt.Fn, +vs: Fl.Val, -G: Cd.Val -> Type, -x: Cd.Val, h: S.Is(E, Fl.Val.fun{f, vs}, x),
   g: @+ys: Cd.Val -> @+a: S.Is(E, vs, ys) -> @+d: Bool -> @+c: Cd.Code -> @+xs: Cd.Val -> @+z: K.Room(ys, Cd.Val.fun{d, c, xs}) -> G(Cd.Val.fun{d, c, xs}),
   p: @+ys: Cd.Val -> @+a: S.Is(E, vs, ys) -> @+k: List<&2, Word(8n)> -> @+e: Bool -> @+xs: Cd.Val -> @+z: K.Room(ys, Cd.Val.pap{k, e, xs}) -> G(Cd.Val.pap{k, e, xs})) -> G(x):
-  K.fun.use(D.Spec.at(E, f), D.Env.defs(E), D.Fn.gets_lists(E, f), vs, D.Val.den(E, vs), G, x, h, g, p)
+  K.fun.use(D.Spec.at(E, f), D.Env.defs(E), D.Fn.gets(E, f), vs, D.Val.den(E, vs), G, x, h, g, p)
 
 def exp.parts(+E: D.Env, +f: Nt.Fn, +vs: Fl.Val, -G: Cd.Val -> Type, -x: Cd.Val, h: S.Is(E, Fl.Val.exp{f, vs}, x),
   g: @+ys: Cd.Val -> @+a: S.Is(E, vs, ys) -> @+c: Cd.Code -> @+xs: Cd.Val -> @+z: K.Room(ys, Cd.Val.exp{c, xs}) -> G(Cd.Val.exp{c, xs})) -> G(x):
-  K.exp.use(D.Spec.at(E, f), D.Env.defs(E), D.Fn.gets_lists(E, f), vs, D.Val.den(E, vs), G, x, h, g)
+  K.exp.use(D.Spec.at(E, f), D.Env.defs(E), D.Fn.gets(E, f), vs, D.Val.den(E, vs), G, x, h, g)
 
 def term.of(v: Fl.Val, +E: D.Env, -x: Cd.Val, h: S.Is(E, v, x)) -> {Fl.Val.is_term(v) == Ks.Val.is_term(x) : Bool}:
   match v:

@@ -2,8 +2,8 @@
 # =======================================
 #
 # Each block of the plain code stands for a code of K with the values that the block
-# captured (../../Drive/proofs/den.bend). Here is which one, for the blocks of a def, and
-# for those that start a program.
+# captured (../../Drive/proofs/den.bend). Here is which one, and what its values are, for
+# the blocks of a def, and for those that start a program.
 
 import Base
 import ../../../Shared/shared.bend as Sd
@@ -20,21 +20,37 @@ import ../../Drive/proofs/den.bend as D
 
 # what a level of K's environment is in a block
 type Lv is Data:
-  Lv.atom{a: Fl.Atom}
+  # the value of a term, at the atom a
+  Lv.term{a: Fl.Atom}
+  # a list of n values or more, at the atom a
+  Lv.list{a: Fl.Atom, n: Nat}
   # a list that the block made at its level i, from the head a and the tail b
-  Lv.list{i: Nat, a: Lv, b: Lv}
+  Lv.con{i: Nat, a: Lv, b: Lv}
 
-def Lv.flat(l: Lv) -> Fl.Atom:
+# where the block has it
+def Lv.at(l: Lv) -> Fl.Atom:
   match l:
-    case Lv.atom{a}:
+    case Lv.term{a}:
       a
-    case Lv.list{i, _, _}:
+    case Lv.list{a, _}:
+      a
+    case Lv.con{i, _, _}:
       Fl.Atom.loc{i}
+
+# as Fit.of of den.bend says it
+def Lv.size(l: Lv) -> Nat:
+  match l:
+    case Lv.term{_}:
+      0n
+    case Lv.list{_, n}:
+      n
+    case Lv.con{_, _, b}:
+      1n+Lv.size(b)
 
 def Lvs.at(ls: List<&2, Lv>, i: Nat) -> Lv:
   match ls i:
     case Nil{} _:
-      Lv.atom{Fl.Atom.imm{Fl.Val.nil{}}}
+      Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}
     case Con{l, _} 0n:
       l
     case Con{_, rest} 1n+p:
@@ -47,30 +63,54 @@ def Lvs.append(ls: List<&2, Lv>, ms: List<&2, Lv>) -> List<&2, Lv>:
     case Con{l, rest}:
       Con{l, Lvs.append(rest, ms)}
 
-# n values of the block, from its level i on
-def Lvs.new(n: Nat, +i: Nat) -> List<&2, Lv>:
+# the values of n terms, from the level i of the block on
+def Lvs.terms(n: Nat, +i: Nat) -> List<&2, Lv>:
   match n:
     case 0n:
       Nil{}
     case 1n+p:
-      Con{Lv.atom{Fl.Atom.loc{i}}, Lvs.new(p, 1n+i)}
+      Con{Lv.term{Fl.Atom.loc{i}}, Lvs.terms(p, 1n+i)}
+
+# the same level, of which a test said that it is a list with a value
+def Lv.fill(l: Lv) -> Lv:
+  match l:
+    case Lv.list{a, 0n}:
+      Lv.list{a, 1n}
+    case l0:
+      l0
+
+def Lvs.fill(ls: List<&2, Lv>, i: Nat) -> List<&2, Lv>:
+  match ls i:
+    case Nil{} _:
+      Nil{}
+    case Con{l, rest} 0n:
+      Con{Lv.fill(l), rest}
+    case Con{l, rest} 1n+p:
+      Con{l, Lvs.fill(rest, p)}
+
+def Atom.fill(ls: List<&2, Lv>, a: Cd.Atom) -> List<&2, Lv>:
+  match a:
+    case Cd.Atom.loc{i}:
+      Lvs.fill(ls, i)
+    case _:
+      ls
 
 def Atom.lv(ls: List<&2, Lv>, a: Cd.Atom) -> Lv:
   match a:
     case Cd.Atom.loc{i}:
       Lvs.at(ls, i)
     case Cd.Atom.lab{k}:
-      Lv.atom{Fl.Atom.imm{Fl.Val.lab{k}}}
+      Lv.term{Fl.Atom.imm{Fl.Val.lab{k}}}
     case Cd.Atom.rfl{}:
-      Lv.atom{Fl.Atom.imm{Fl.Val.rfl{}}}
+      Lv.term{Fl.Atom.imm{Fl.Val.rfl{}}}
     case Cd.Atom.opq{}:
-      Lv.atom{Fl.Atom.imm{Fl.Val.opq{}}}
+      Lv.term{Fl.Atom.imm{Fl.Val.opq{}}}
     case Cd.Atom.nil{}:
-      Lv.atom{Fl.Atom.imm{Fl.Val.nil{}}}
+      Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}
     case Cd.Atom.glo{k}:
-      Lv.atom{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}
+      Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}
     case Cd.Atom.bad{}:
-      Lv.atom{Fl.Atom.imm{Fl.Val.exp{Fl.Rt.stuck(), Fl.Val.nil{}}}}
+      Lv.term{Fl.Atom.imm{Fl.Val.exp{Fl.Rt.stuck(), Fl.Val.nil{}}}}
 
 def Atoms.lvs(+ls: List<&2, Lv>, as: List<&2, Cd.Atom>) -> List<&2, Lv>:
   match as:
@@ -79,47 +119,61 @@ def Atoms.lvs(+ls: List<&2, Lv>, as: List<&2, Cd.Atom>) -> List<&2, Lv>:
     case Con{a, rest}:
       Con{Atom.lv(ls, a), Atoms.lvs(ls, rest)}
 
-# Sites
-# -----
+# Captured values
+# ---------------
+#
+# A block captures the levels that are no constants, in their order.
 
-# what a block captures of the levels as: the values that are no constants, in their order.
-# It finds them from its level i on
-def Held.levels(as: List<&2, Fl.Atom>, +i: Nat) -> List<&2, Fl.Atom>:
-  match as:
-    case Nil{}:
-      Nil{}
-    case Con{Fl.Atom.imm{v}, rest}:
-      Con{Fl.Atom.imm{v}, Held.levels(rest, i)}
-    case Con{Fl.Atom.loc{_}, rest}:
-      Con{Fl.Atom.loc{i}, Held.levels(rest, 1n+i)}
+# the level l in a block that has it as its value i
+def Lv.move(l: Lv, i: Nat) -> Lv:
+  match l:
+    case Lv.term{_}:
+      Lv.term{Fl.Atom.loc{i}}
+    case Lv.list{_, n}:
+      Lv.list{Fl.Atom.loc{i}, n}
+    case Lv.con{_, _, b}:
+      Lv.list{Fl.Atom.loc{i}, 1n+Lv.size(b)}
 
-def Held.count(as: List<&2, Fl.Atom>) -> Nat:
-  match as:
-    case Nil{}:
-      0n
-    case Con{Fl.Atom.imm{_}, rest}:
-      Held.count(rest)
-    case Con{Fl.Atom.loc{_}, rest}:
-      1n+Held.count(rest)
+def Held.con(a: Fl.Atom, l: Lv, +i: Nat, rest: Nat -> List<&2, Lv>) -> List<&2, Lv>:
+  match a:
+    case Fl.Atom.imm{_}:
+      Con{l, rest(i)}
+    case Fl.Atom.loc{_}:
+      Con{Lv.move(l, i), rest(1n+i)}
 
-def Lvs.flat(ls: List<&2, Lv>) -> List<&2, Fl.Atom>:
+# the levels ls in a block that captured them, and has them from its value i on
+def Held.levels(ls: List<&2, Lv>, i: Nat) -> List<&2, Lv>:
   match ls:
     case Nil{}:
       Nil{}
-    case Con{l, rest}:
-      Con{Lv.flat(l), Lvs.flat(rest)}
+    case Con{+l, rest}:
+      Held.con(Lv.at(l), l, i, j => Held.levels(rest, j))
 
-def Lvs.of(as: List<&2, Fl.Atom>) -> List<&2, Lv>:
-  match as:
+def Held.sizes.con(a: Fl.Atom, n: Nat, ns: List<&2, Nat>) -> List<&2, Nat>:
+  match a:
+    case Fl.Atom.imm{_}:
+      ns
+    case Fl.Atom.loc{_}:
+      Con{n, ns}
+
+# what each value is that it captured
+def Held.sizes(ls: List<&2, Lv>) -> List<&2, Nat>:
+  match ls:
     case Nil{}:
       Nil{}
-    case Con{a, rest}:
-      Con{Lv.atom{a}, Lvs.of(rest)}
+    case Con{+l, rest}:
+      Held.sizes.con(Lv.at(l), Lv.size(l), Held.sizes(rest))
 
-# a code f of K that has a block of its own, which gets its values in the way w. as: the
-# atoms that it captured, as the code around it names them; l: it waits for a list
+def Held.count(ls: List<&2, Lv>) -> Nat:
+  List.length(&2, Nat, Held.sizes(ls))
+
+# Sites
+# -----
+
+# a code f of K that has a block of its own, which gets its values in the way w. ls: the
+# levels that it captured, as this block has them; l: it waits for a list
 type Site is Data:
-  Site{w: Fl.Way, f: Cd.Code, as: List<&2, Fl.Atom>, l: Bool}
+  Site{w: Fl.Way, f: Cd.Code, ls: List<&2, Lv>, l: Bool}
 
 # the code c ends with a list. Only the arguments of a call so far are one, and the code of
 # these has no branches
@@ -138,13 +192,28 @@ def Code.gives(c: Cd.Code) -> Bool:
     case _:
       False{}
 
+# the value that a block waited for, a list (l) or a term
+def Lv.first(l: Bool) -> Lv:
+  match l:
+    case True{}:
+      Lv.list{Fl.Atom.loc{0n}, 1n}
+    case False{}:
+      Lv.term{Fl.Atom.loc{0n}}
+
+def Nat.less(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      p
+
 # go on with the head and the tail of the list l, after n values
 def Open.sites(l: Lv, +n: Nat, body: List<&2, Lv> -> Nat -> List<&2, Site>) -> List<&2, Site>:
   match l:
-    case Lv.list{_, a, b}:
+    case Lv.con{_, a, b}:
       body([a, b], n)
-    case Lv.atom{_}:
-      body(Lvs.new(2n, n), 2n+n)
+    case l0:
+      body([Lv.term{Fl.Atom.loc{n}}, Lv.list{Fl.Atom.loc{1n+n}, Nat.less(Lv.size(l0))}], 2n+n)
 
 def Mat.sites.if(hit: Bool, h: Unit -> List<&2, Site>, m: Unit -> List<&2, Site>) -> List<&2, Site>:
   match hit:
@@ -166,36 +235,36 @@ def Mat.sites(a: Fl.Atom, k: List<&2, Word(8n)>, h: Unit -> List<&2, Site>, m: U
 def Code.sites(c: Cd.Code, +ls: List<&2, Lv>, +n: Nat) -> List<&2, Site>:
   match c:
     case Cd.Code.push{+f, as, +c2}:
-      +xs = Lvs.flat(Atoms.lvs(ls, as))
-      List.append(&2, Site, Code.sites(f, Lvs.append(Lvs.of(Held.levels(xs, 1n)), Lvs.new(1n, 0n)), 1n+Held.count(xs)),
-        Con{Site{Fl.Way.frame{}, f, xs, Code.gives(c2)}, Code.sites(c2, ls, n)})
+      +xs = Held.levels(Atoms.lvs(ls, as), 1n)
+      +l = Code.gives(c2)
+      List.append(&2, Site, Code.sites(f, Lvs.append(xs, [Lv.first(l)]), 1n+Held.count(xs)), Con{Site{Fl.Way.frame{}, f, xs, l}, Code.sites(c2, ls, n)})
     # only Code.ret comes after a function or a thunk
     case Cd.Code.clo{d, +f, as, _}:
-      +xs = Lvs.flat(Atoms.lvs(ls, as))
-      List.append(&2, Site, Code.sites(f, Lvs.append(Lvs.of(Held.levels(xs, 1n)), Lvs.new(1n, 0n)), 1n+Held.count(xs)), [Site{Fl.Way.fun{d}, f, xs, False{}}])
+      +xs = Held.levels(Atoms.lvs(ls, as), 1n)
+      List.append(&2, Site, Code.sites(f, Lvs.append(xs, [Lv.first(False{})]), 1n+Held.count(xs)), [Site{Fl.Way.fun{d}, f, xs, False{}}])
     case Cd.Code.exp{+f, as, _}:
-      +xs = Lvs.flat(Atoms.lvs(ls, as))
-      List.append(&2, Site, Code.sites(f, Lvs.of(Held.levels(xs, 0n)), Held.count(xs)), [Site{Fl.Way.exp{}, f, xs, False{}}])
+      +xs = Held.levels(Atoms.lvs(ls, as), 0n)
+      List.append(&2, Site, Code.sites(f, xs, Held.count(xs)), [Site{Fl.Way.exp{}, f, xs, False{}}])
     case Cd.Code.tup{_, _, _, d}:
-      Code.sites(d, Lvs.append(ls, Lvs.new(1n, n)), 1n+n)
+      Code.sites(d, Lvs.append(ls, Lvs.terms(1n, n)), 1n+n)
     case Cd.Code.con{a, b, d}:
-      Code.sites(d, Lvs.append(ls, [Lv.list{n, Atom.lv(ls, a), Atom.lv(ls, b)}]), 1n+n)
+      Code.sites(d, Lvs.append(ls, [Lv.con{n, Atom.lv(ls, a), Atom.lv(ls, b)}]), 1n+n)
     case Cd.Code.pap{_, _, _, d}:
-      Code.sites(d, Lvs.append(ls, Lvs.new(1n, n)), 1n+n)
-    case Cd.Code.more{_, h, m}:
-      List.append(&2, Site, Code.sites(h, ls, n), Code.sites(m, ls, n))
+      Code.sites(d, Lvs.append(ls, Lvs.terms(1n, n)), 1n+n)
+    case Cd.Code.more{a, h, m}:
+      List.append(&2, Site, Code.sites(h, Atom.fill(ls, a), n), Code.sites(m, ls, n))
     case Cd.Code.open{a, d}:
       Open.sites(Atom.lv(ls, a), n, es => n2 => Code.sites(d, Lvs.append(ls, es), n2))
     case Cd.Code.split{_, _, d}:
-      Code.sites(d, Lvs.append(ls, Lvs.new(2n, n)), 2n+n)
+      Code.sites(d, Lvs.append(ls, Lvs.terms(2n, n)), 2n+n)
     case Cd.Code.unpair{_, d}:
-      Code.sites(d, Lvs.append(ls, Lvs.new(3n, n)), 3n+n)
+      Code.sites(d, Lvs.append(ls, Lvs.terms(3n, n)), 3n+n)
     case Cd.Code.data{_, d}:
       Code.sites(d, ls, n)
     case Cd.Code.mat{a, k, h, m}:
-      Mat.sites(Lv.flat(Atom.lv(ls, a)), k, u => Code.sites(h, ls, n), u => Code.sites(m, ls, n))
+      Mat.sites(Lv.at(Atom.lv(ls, a)), k, u => Code.sites(h, ls, n), u => Code.sites(m, ls, n))
     case Cd.Code.case{_, _, +r, h, m}:
-      List.append(&2, Site, Code.sites(h, Lvs.append(ls, Lvs.new(r, 1n+n)), Nat.add(r, 1n+n)), Code.sites(m, ls, 1n+n))
+      List.append(&2, Site, Code.sites(h, Lvs.append(ls, Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), Code.sites(m, ls, 1n+n))
     case Cd.Code.rfl{_, d}:
       Code.sites(d, ls, n)
     case Cd.Code.cut{as, d}:
@@ -213,55 +282,66 @@ def Sym.of(a: Fl.Atom) -> Dr.Sym:
     case Fl.Atom.imm{v}:
       Dr.Sym.imm{v}
 
-def Syms.of(as: List<&2, Fl.Atom>) -> List<&2, Dr.Sym>:
-  match as:
+def Syms.of(ls: List<&2, Lv>) -> List<&2, Dr.Sym>:
+  match ls:
     case Nil{}:
       Nil{}
-    case Con{a, rest}:
-      Con{Sym.of(a), Syms.of(rest)}
+    case Con{l, rest}:
+      Con{Sym.of(Lv.at(l)), Syms.of(rest)}
 
-# a block for the code f, which captured the atoms as, or got them from a jump
-def Way.tpl(w: Fl.Way, f: Cd.Code, +as: List<&2, Fl.Atom>) -> Dr.Tpl:
+# a block for the code f with the levels ls, then the value that it waits for
+def Way.tpl(w: Fl.Way, f: Cd.Code, +ls: List<&2, Lv>) -> Dr.Tpl:
   match w:
     case Fl.Way.fun{d}:
-      Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{f, Syms.of(Held.levels(as, 1n))}, Dr.Tab.args(1n+Held.count(as)), False{}}
+      Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{f, Syms.of(ls)}, Dr.Tab.args(1n+Held.count(ls)), False{}}
     case Fl.Way.frame{}:
-      Dr.Tpl{Fl.Way.frame{}, Dr.Body.frs{[Dr.Fr{f, Syms.of(Held.levels(as, 1n)), Dr.Mark.one{}}]}, Dr.Tab.args(1n+Held.count(as)), False{}}
+      Dr.Tpl{Fl.Way.frame{}, Dr.Body.frs{[Dr.Fr{f, Syms.of(ls), Dr.Mark.one{}}]}, Dr.Tab.args(1n+Held.count(ls)), False{}}
     case Fl.Way.exp{}:
-      Dr.Tpl{Fl.Way.exp{}, Dr.Body.go{f, Syms.of(Held.levels(as, 0n)), Nil{}, Held.count(as)}, Dr.Tab.args(Held.count(as)), False{}}
+      Dr.Tpl{Fl.Way.exp{}, Dr.Body.go{f, Syms.of(ls), Nil{}, Held.count(ls)}, Dr.Tab.args(Held.count(ls)), False{}}
     # it has a smaller rank than the blocks that go to it
     case Fl.Way.run{}:
-      Dr.Tpl{Fl.Way.run{}, Dr.Body.go{f, Syms.of(Held.levels(as, 0n)), Nil{}, Held.count(as)}, Dr.Tab.args(Held.count(as)), True{}}
+      Dr.Tpl{Fl.Way.run{}, Dr.Body.go{f, Syms.of(ls), Nil{}, Held.count(ls)}, Dr.Tab.args(Held.count(ls)), True{}}
 
-# the block g for the code c of a def or of the start, which gets the environment as its one
-# value
-def Root.spec(g: Nt.Fn, c: Cd.Code) -> D.Spec:
-  D.Spec{g, Way.tpl(Fl.Way.run{}, c, [Fl.Atom.loc{0n}]), True{}, False{}, False{}}
+# the block g of the site s
+def Site.spec(s: Site, g: Nt.Fn) -> D.Spec:
+  match s:
+    case Site{w, +f, +ls, l}:
+      D.Spec{g, Way.tpl(w, f, ls), D.Fit.of{l, Held.sizes(ls)}, Code.gives(f)}
 
 # those of the sites ss, whose blocks have the numbers from u on in the home h
 def Sites.specs(ss: List<&2, Site>, +h: Nt.Home, +u: Nat) -> List<&2, D.Spec>:
   match ss:
     case Nil{}:
       Nil{}
-    case Con{Site{w, +f, as, l}, rest}:
-      Con{D.Spec{Nt.Home.fn(h, u), Way.tpl(w, f, as), True{}, l, Code.gives(f)}, Sites.specs(rest, h, 1n+u)}
+    case Con{s, rest}:
+      Con{Site.spec(s, Nt.Home.fn(h, u)), Sites.specs(rest, h, 1n+u)}
+
+# the function that the def k is with the list of its first arguments; d: the next one is
+# dead
+def Pap.spec(+k: List<&2, Word(8n)>, u: Nat, d: Bool) -> D.Spec:
+  D.Spec{Nt.Fn.def{Nt.Side.tree{}, k, u}, D.Tree.fun(k, d), D.Fit.of{False{}, [1n]}, False{}}
+
+# the list of the arguments, which are one at least
+def Lv.args() -> Lv:
+  Lv.list{Fl.Atom.loc{0n}, 1n}
 
 # the templates of the blocks of Pl.Side.blocks(s, ns, ds, d) (./plain.bend), but not for
 # the first block of the calls and for the values, which each program has in the same way
 def Side.specs(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -ds: List<&2, Bool>, d: Cd.Def) -> List<&2, D.Spec>:
   match s d:
     case Nt.Side.call{} Cd.Def.run{k, c}:
-      Sites.specs(Code.sites(c, [Lv.atom{Fl.Atom.imm{Fl.Val.nil{}}}], 0n), Nt.Home.def{Nt.Side.call{}, k}, 1n)
+      Sites.specs(Code.sites(c, [Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{Nt.Side.call{}, k}, 1n)
     case Nt.Side.tree{} Cd.Def.fun{+k, _, +c}:
-      Con{Root.spec(Nt.Fn.tree(k), c),
-        Con{D.Spec{Nt.Fn.def{Nt.Side.tree{}, k, 1n}, D.Tree.fun(k, False{}), True{}, False{}, False{}},
-        Con{D.Spec{Nt.Fn.def{Nt.Side.tree{}, k, 2n}, D.Tree.fun(k, True{}), True{}, False{}, False{}},
+      Con{Site.spec(Site{Fl.Way.run{}, c, [Lv.args()], False{}}, Nt.Fn.tree(k)),
+        Con{Pap.spec(k, 1n, False{}),
+        Con{Pap.spec(k, 2n, True{}),
         # it waits for the list of the arguments
-        Con{D.Spec{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Way.tpl(Fl.Way.frame{}, c, Nil{}), True{}, True{}, False{}},
-          Sites.specs(Code.sites(c, Lvs.new(1n, 0n), 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)}}}}
+        Con{Site.spec(Site{Fl.Way.frame{}, c, Nil{}, True{}}, Nt.Fn.def{Nt.Side.tree{}, k, 3n}),
+          Sites.specs(Code.sites(c, [Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)}}}}
     case _ _:
       Nil{}
 
-# those of the blocks of Fa.Start.flat(u, ns, c)
+# those of the blocks of Fa.Start.flat(u, ns, c): the first one gets the input
 def Start.specs(+u: Nat, -ns: Nm.Trie<Fc.Info>, +c: Cd.Code) -> List<&2, D.Spec>:
-  Con{Root.spec(Nt.Fn.rt{u}, c), Sites.specs(Code.sites(c, Lvs.new(1n, 0n), 1n), Nt.Home.rt{}, 1n+u)}
+  +ls = Lvs.terms(1n, 0n)
+  Con{Site.spec(Site{Fl.Way.run{}, c, ls, False{}}, Nt.Fn.rt{u}), Sites.specs(Code.sites(c, ls, 1n), Nt.Home.rt{}, 1n+u)}

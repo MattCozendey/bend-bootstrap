@@ -127,6 +127,14 @@ def Info.takes(i: Maybe<&2, Fc.Info>, n: Nat) -> Bool:
     case None{}:
       False{}
 
+# only the blocks for the value of a def give it all its n arguments. i: what is known of it
+def Own.takes(s: Nt.Side, i: Maybe<&2, Fc.Info>, n: Nat) -> Bool:
+  match s:
+    case Nt.Side.value{}:
+      Info.takes(i, n)
+    case _:
+      True{}
+
 # a jump of plain code is to one of its own blocks (cs), to the calls or the code of a def
 # of the book, or to the block of the runtime that joins two lists; and it gives as many
 # values as this block takes

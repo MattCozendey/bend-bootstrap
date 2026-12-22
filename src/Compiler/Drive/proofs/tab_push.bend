@@ -16,11 +16,11 @@ import ./tab_made.bend as M
 
 # a frame of Flow for the block h, on the frames of the pushes ps
 def push.den(-h: Dr.Tpl, -as: List<&2, Fl.Atom>, -ps: List<&2, Dr.Push>, -E: D.Env, -env: Fl.Val, -us: Fl.Val, -ys: Cd.Val, -gs: List<&2, Cd.Frame>, -js: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>, e: R.Atoms.are(E, env, as, us, ys),
-  g: L.FramesAre(R.Pushes.den(ps, E, env, gs), js), d: L.FramesAre(D.Frame.den(Some{h}, D.Env.defs(E), False{}, us, Some{ys}, Some{js}), hs)) -> L.FramesAre(R.Pushes.den(Con{Dr.Push{h, as}, ps}, E, env, gs), hs):
+  g: L.FramesAre(R.Pushes.den(ps, E, env, gs), js), d: L.FramesAre(D.Frame.den(Some{h}, D.Env.defs(E), D.Fit.terms{}, us, Some{ys}, Some{js}), hs)) -> L.FramesAre(R.Pushes.den(Con{Dr.Push{h, as}, ps}, E, env, gs), hs):
   (e1, e2) = e
   %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.vals(env, as), Some{us}, e1) : L.FramesAre(R.Push.den(_, h, E, R.Pushes.den(ps, E, env, gs)), hs)
   %Equal.sym(Maybe<&2, List<&2, Cd.Frame>>, R.Pushes.den(ps, E, env, gs), Some{js}, g) : L.FramesAre(R.Push.den(Some{us}, h, E, _), hs)
-  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, us), Some{ys}, e2) : L.FramesAre(D.Frame.den(Some{h}, D.Env.defs(E), False{}, us, _, Some{js}), hs)
+  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, us), Some{ys}, e2) : L.FramesAre(D.Frame.den(Some{h}, D.Env.defs(E), D.Fit.terms{}, us, _, Some{js}), hs)
   d
 
 # the words of the captured values, when the visit started with none

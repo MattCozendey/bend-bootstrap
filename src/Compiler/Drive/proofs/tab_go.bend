@@ -229,7 +229,7 @@ def go.at(+w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +
   +d = {start.den(hole, R.Cx.env(x), us, ys, e2) : R.Is(D.Val.den(R.Cx.env(x), T.First.of(T.Way.is_first(w), us)), Start(T.Way.is_first(w), ys))}
   +j = {L.frs(kd, p, q, l, fs, gs, hs, df) : L.FramesAre(D.Frs.den(R.Cx.defs(x), D.Tab.eval(R.Cx.defs(x), t, D.Rho.of(Start(T.Way.is_first(w), ys))), fs, gs), hs)}
   (us, (e1,
-    (Kn.pos.mk(False{}, w, Dr.Body.go{c, e, fs, k}, t, sl, R.Cx.env(x), T.First.of(hole, us), Start(hole, ys), gs, Cd.Step.next{Cd.State{c, xs, hs}}, d, start.terms(hole, ys, ht), start.fits(hole, t, kd, us, ys, p, h),
+    (Kn.pos.mk(D.Fit.terms{}, w, Dr.Body.go{c, e, fs, k}, t, sl, R.Cx.env(x), T.First.of(hole, us), Start(hole, ys), gs, Cd.Step.next{Cd.State{c, xs, hs}}, d, start.terms(hole, ys, ht), start.fits(hole, t, kd, us, ys, p, h),
         go.pos(c, e, fs, kd, q, gs, hs, xs, j, L.syms(kd, p, q, l, e, xs, de))),
       Kn.fits.mk(w, Dr.Body.go{c, e, fs, k}, t, sl, R.Cx.env(x), T.First.of(hole, us), Start(hole, ys), gs, R.Gives(y0, hs), d,
         go.words(Dr.Tab.first(t, w, k), fs, kd, q, gs, hs, s, y0, j,

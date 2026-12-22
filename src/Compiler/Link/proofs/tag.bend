@@ -10,6 +10,8 @@ import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/word.bend as W
 import ../../shared/wasm/half.bend as H
+import ../../shared/wasm/sums.bend as U
+import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/leb.bend as L
 import ../../shared/wasm/fixed.bend as Fx
 import ../../shared/wasm/frag.bend as Fg
@@ -689,3 +691,162 @@ def flags.more(d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32
       {==}
     case +d0 16n++q:
       K.lt.zero({U32.or(Em.Wd.ptr.flags(d0, 16n+q), 16) == Em.Wd.ptr.flags(True{}, 16n+q) : U32}, q, h)
+
+# The mask without the bit of Data
+# --------------------------------
+
+def tag.clear(+a: Word(26n), +f: Word(6n)) -> {U32.and(Tag(a, f), 4294967279) == Tag(a, Word.and(6n, f, Sd.Word.low(6n, 26n, H.bits(47)))) : U32}:
+  %Equal.sym(Word(32n), Word.and(32n, W.cat(6n, 26n, f, a), W.cat(6n, 26n, Sd.Word.low(6n, 26n, H.bits(47)), W.ones(26n))), W.cat(6n, 26n, Word.and(6n, f, Sd.Word.low(6n, 26n, H.bits(47))), Word.and(26n, a, W.ones(26n))), W.and.cat(6n, 26n, f, Sd.Word.low(6n, 26n, H.bits(47)), a, W.ones(26n))) :
+    {U32{_} == Tag(a, Word.and(6n, f, Sd.Word.low(6n, 26n, H.bits(47)))) : U32}
+  Equal.cong(Word(26n), U32, x => U32{W.cat(6n, 26n, Word.and(6n, f, Sd.Word.low(6n, 26n, H.bits(47))), x)}, Word.and(26n, a, W.ones(26n)), a, W.and.ones(26n, a))
+
+def fl.six(f: Word(6n)) -> Six(Fl(f)):
+  match f:
+    case WCon{+f0, WCon{+f1, WCon{+f2, WCon{+f3, WCon{+f4, WCon{+f5, WNil{}}}}}}}:
+      {==}
+
+def fl.clear(+f: Word(6n)) -> {U32.and(Fl(f), 47) == Fl(Word.and(6n, f, Sd.Word.low(6n, 26n, H.bits(47)))) : U32}:
+  %Equal.sym(Word(32n), Word.and(32n, W.cat(6n, 26n, f, Word.zero(26n)), W.cat(6n, 26n, Sd.Word.low(6n, 26n, H.bits(47)), Word.zero(26n))), W.cat(6n, 26n, Word.and(6n, f, Sd.Word.low(6n, 26n, H.bits(47))), Word.and(26n, Word.zero(26n), Word.zero(26n))), W.and.cat(6n, 26n, f, Sd.Word.low(6n, 26n, H.bits(47)), Word.zero(26n), Word.zero(26n))) :
+    {U32{_} == Fl(Word.and(6n, f, Sd.Word.low(6n, 26n, H.bits(47)))) : U32}
+  {==}
+
+def and.six.of(+f: U32, p: Sigma<&2, &2, Word(6n), g => {f == Fl(g) : U32}>) -> Six(U32.and(f, 47)):
+  (+g, e) = p
+  %Equal.sym(U32, f, Fl(g), e) : Six(U32.and(_, 47))
+  %Equal.sym(U32, U32.and(Fl(g), 47), Fl(Word.and(6n, g, Sd.Word.low(6n, 26n, H.bits(47)))), fl.clear(g)) : Six(_)
+  fl.six(Word.and(6n, g, Sd.Word.low(6n, 26n, H.bits(47))))
+
+def and.six(+f: U32, h: Six(f)) -> Six(U32.and(f, 47)):
+  and.six.of(f, fl.of(f, h))
+
+def clear(+k: U32, +f: U32, hk: Few(k), hf: Six(f)) -> {U32.and(Em.Hi(k, f), 4294967279) == Em.Hi(k, U32.and(f, 47)) : U32}:
+  both(k, f, x => y => {U32.and(Em.Hi(x, y), 4294967279) == Em.Hi(x, U32.and(y, 47)) : U32}, hk, hf, a => g =>
+    (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.and(_, 4294967279) == Em.Hi(Kd(a), U32.and(Fl(g), 47)) : U32};
+     %Equal.sym(U32, U32.and(Fl(g), 47), Fl(Word.and(6n, g, Sd.Word.low(6n, 26n, H.bits(47)))), fl.clear(g)) : {U32.and(Tag(a, g), 4294967279) == Em.Hi(Kd(a), _) : U32};
+     %Equal.sym(U32, Em.Hi(Kd(a), Fl(Word.and(6n, g, Sd.Word.low(6n, 26n, H.bits(47))))), Tag(a, Word.and(6n, g, Sd.Word.low(6n, 26n, H.bits(47)))), hi.tag(a, Word.and(6n, g, Sd.Word.low(6n, 26n, H.bits(47))))) : {U32.and(Tag(a, g), 4294967279) == _ : U32};
+     tag.clear(a, g)
+     : {U32.and(Em.Hi(Kd(a), Fl(g)), 4294967279) == Em.Hi(Kd(a), U32.and(Fl(g), 47)) : U32}))
+
+# Counts
+# ------
+
+# the flags of a cell of m words, less that of Data
+def Count(m: Nat) -> U32:
+  U32.or(Em.Flag.ptr(), U32.from_nat(m))
+
+def count.six(m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> Six(Count(m)):
+  match m:
+    case 0n:
+      {==}
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n:
+      {==}
+    case 8n:
+      {==}
+    case 9n:
+      {==}
+    case 10n:
+      {==}
+    case 11n:
+      {==}
+    case 12n:
+      {==}
+    case 13n:
+      {==}
+    case 14n:
+      {==}
+    case 15n:
+      {==}
+    case 16n++q:
+      K.lt.zero(Six(Count(16n+q)), q, h)
+
+def count.some(m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.is_eq(0, Count(m)) == False{} : Bool}:
+  match m:
+    case 0n:
+      {==}
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n:
+      {==}
+    case 8n:
+      {==}
+    case 9n:
+      {==}
+    case 10n:
+      {==}
+    case 11n:
+      {==}
+    case 12n:
+      {==}
+    case 13n:
+      {==}
+    case 14n:
+      {==}
+    case 15n:
+      {==}
+    case 16n++q:
+      K.lt.zero({U32.is_eq(0, Count(16n+q)) == False{} : Bool}, q, h)
+
+def count.sum(m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {Count(m) == U.U(32n+m) : U32}:
+  match m:
+    case 0n:
+      {==}
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n:
+      {==}
+    case 8n:
+      {==}
+    case 9n:
+      {==}
+    case 10n:
+      {==}
+    case 11n:
+      {==}
+    case 12n:
+      {==}
+    case 13n:
+      {==}
+    case 14n:
+      {==}
+    case 15n:
+      {==}
+    case 16n++q:
+      K.lt.zero({Count(16n+q) == U.U(48n+q) : U32}, q, h)
+
+def count.eq(+m: Nat, +n: Nat, +h: {Nat.is_lt(m, 16n) == True{} : Bool}, +g: {Nat.is_lt(n, 16n) == True{} : Bool}) -> {U32.is_eq(Count(m), Count(n)) == Nat.is_eq(m, n) : Bool}:
+  %Equal.sym(U32, Count(m), U.U(32n+m), count.sum(m, h)) : {U32.is_eq(_, Count(n)) == Nat.is_eq(m, n) : Bool}
+  %Equal.sym(U32, Count(n), U.U(32n+n), count.sum(n, g)) : {U32.is_eq(U.U(32n+m), _) == Nat.is_eq(m, n) : Bool}
+  %Equal.sym(Cmp, U32.cmp(U.U(32n+m), U.U(32n+n)), Nat.cmp(32n+m, 32n+n), U.cmp(32n+m, 32n+n, N.fits.le(32n, 32n+m, 48n, K.lt.weak(m, 16n, h), {==}), N.fits.le(32n, 32n+n, 48n, K.lt.weak(n, 16n, g), {==}))) : {Cmp.is_eq(_) == Nat.is_eq(m, n) : Bool}
+  {==}

@@ -600,7 +600,7 @@ def Turned.code(e: Turned, p: Nat, c: Nt.Ins, fs: List<&2, Nt.Fun>) -> Nt.Res:
       Nt.Res.ret{Nt.Status.memory(), s}
 
 # LAW: a function that takes 1 + a words for cells runs its code c with room for them,
-# at once (k is 0) or after a collection
+# at once or after a collection, which takes k <= 2 steps for the calls
 law enter:
   for +y: Rt.Layout
   for +fine: Sp.Layout.fine(y)
@@ -628,7 +628,7 @@ law enter:
   for +asks: Sp.Lim.asks(q, xs, 1n+a)
   exs e: Turned
   exs k: Nat
-  Turned.is(y, q, max, xs, n, 1n+a, e) &
+  Turned.is(y, q, max, xs, n, 1n+a, e) & Sp.Le(k, 2n) &
     (@+p: Nat -> Sp.Runs(p, max, Sp.Fn.run(Nat.add(k, p), f, ws, State.of(m, r, g), fs), Turned.code(e, p, c, fs))) &
     (@+p: Nat -> Sp.Lt(p, k) -> {Sp.Fn.run(p, f, ws, State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res})
 

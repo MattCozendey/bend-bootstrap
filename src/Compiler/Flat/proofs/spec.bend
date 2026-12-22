@@ -56,7 +56,7 @@ law jumps:
   for +ns: Nm.Trie<Fc.Info>
   for +d: Bk.Def
   for own: {Nm.Trie.get(Nv.Sig, Def.name(d), sg) == Nm.Trie.get(Nv.Sig, Def.name(d), Nv.Sigs.of([d])) : Maybe<&2, Nv.Sig>}
-  for args: {Pl.Info.takes(Nm.Trie.get(Fc.Info, Def.name(d), ns), List.length(&2, Bool, Pl.Def.args(d))) == True{} : Bool}
+  for args: {Pl.Own.takes(s, Nm.Trie.get(Fc.Info, Def.name(d), ns), List.length(&2, Bool, Pl.Def.args(d))) == True{} : Bool}
   {Pl.Jumps.are_known(Pl.Blocks.jumps(Pl.Plain.blocks(s, sg, ns, d)), Pl.Plain.blocks(s, sg, ns, d), sg, ns) == True{} : Bool}
 
 # LAW: the three objects of a def have at most one function, one label and 64 bytes for

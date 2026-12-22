@@ -334,11 +334,17 @@ def Rho.of(v: Cd.Val) -> Rho():
 # Blocks
 # ------
 
-# the block f has the template t. l: it can get lists as values; w: a frame that waits
-# for a list; g: it ends with a list. Blocks of the plain code can do so (a call's
-# arguments so far are a list); the optimizer's own have values of terms
+# what a block gets. The blocks of the plain code can get lists (a call's arguments so far
+# are one); the optimizer's own get values of terms
+type Fit is Data:
+  Fit.terms{}
+  # w: a frame that waits for a list. ns: what each value is that the block captured, or
+  # got from a jump: 0n, the value of a term; 1n+n, a list of more than n values
+  Fit.of{w: Bool, ns: List<&2, Nat>}
+
+# the block f has the template t. l: what it gets; g: it ends with a list
 type Spec is Data:
-  Spec{f: Nt.Fn, t: Dr.Tpl, l: Bool, w: Bool, g: Bool}
+  Spec{f: Nt.Fn, t: Dr.Tpl, l: Fit, g: Bool}
 
 # the book, and the templates of the blocks of the program
 type Env is Data:
@@ -376,7 +382,7 @@ def Spec.find(ts: List<&2, Spec>, +f: Nt.Fn) -> Maybe<&2, Dr.Tpl>:
   match ts:
     case Nil{}:
       None{}
-    case Con{Spec{g, t, _, _, _}, rest}:
+    case Con{Spec{g, t, _, _}, rest}:
       Spec.find.if(Nt.Fn.is_eq(g, f), t, u => Spec.find(rest, f))
 
 def Value.tpl.of(d: Maybe<&2, Bool>, k: List<&2, Word(8n)>, u: Nat, ds: List<&2, Bool>) -> Maybe<&2, Dr.Tpl>:
@@ -472,33 +478,113 @@ def Holds.den(v: Maybe<&2, Cd.Val>, ys: Cd.Val) -> Maybe<&2, Cd.Val>:
     case None{}:
       None{}
 
-def Specs.lists.if(hit: Bool, l: Bool, rest: Unit -> Bool) -> Bool:
+def Specs.gets.if(hit: Bool, l: Fit, rest: Unit -> Fit) -> Fit:
   match hit:
     case True{}:
       l
     case False{}:
       rest(Unit{})
 
-def Specs.lists(ts: List<&2, Spec>, +f: Nt.Fn) -> Bool:
+def Specs.gets(ts: List<&2, Spec>, +f: Nt.Fn) -> Fit:
   match ts:
     case Nil{}:
-      False{}
-    case Con{Spec{g, _, l, _, _}, rest}:
-      Specs.lists.if(Nt.Fn.is_eq(g, f), l, u => Specs.lists(rest, f))
+      Fit.terms{}
+    case Con{Spec{g, _, l, _}, rest}:
+      Specs.gets.if(Nt.Fn.is_eq(g, f), l, u => Specs.gets(rest, f))
 
-# the block f can get a list as one value: a block of the runtime, one that has the
-# arguments of a def as a tree, or one of the plain code
-def Fn.gets_lists(E: Env, f: Nt.Fn) -> Bool:
+# what the runtime's block u gets (Rt.tpl): the frames that call a function hold the list
+# of the arguments that are left
+def Rt.gets(u: Nat) -> Fit:
+  match u:
+    case 37n:
+      Fit.of{False{}, [1n]}
+    case 38n:
+      Fit.of{False{}, [1n]}
+    case _:
+      Fit.terms{}
+
+def Rt.gets.or(t: Maybe<&2, Dr.Tpl>, u: Nat, other: Unit -> Fit) -> Fit:
+  match t:
+    case Some{_}:
+      Rt.gets(u)
+    case None{}:
+      other(Unit{})
+
+# what the block f gets
+def Fn.gets(E: Env, f: Nt.Fn) -> Fit:
   match E f:
-    case _ Nt.Fn.rt{_}:
-      True{}
-    case _ Nt.Fn.def{Nt.Side.tree{}, _, _}:
-      True{}
-    case Env{_, ts} Nt.Fn.def{s, k, u}:
-      Specs.lists(ts, Nt.Fn.def{s, k, u})
+    case Env{_, ts} Nt.Fn.rt{+u}:
+      Rt.gets.or(Rt.tpl(u), u, z => Specs.gets(ts, Nt.Fn.rt{u}))
+    # the first arguments of a def, each one alone
+    case _ Nt.Fn.def{Nt.Side.value{}, _, _}:
+      Fit.terms{}
+    case Env{_, ts} Nt.Fn.def{Nt.Side.call{}, k, u}:
+      Specs.gets(ts, Nt.Fn.def{Nt.Side.call{}, k, u})
+    case Env{_, ts} Nt.Fn.def{Nt.Side.tree{}, k, u}:
+      Specs.gets(ts, Nt.Fn.def{Nt.Side.tree{}, k, u})
 
-def Vals.fit(lists: Bool, ys: Cd.Val) -> Bool:
-  Bool.or(lists, Ks.Val.are_terms(ys))
+# the list v has n values or more, all of terms
+def Val.is_long(n: Nat, v: Cd.Val) -> Bool:
+  match n v:
+    case 0n v0:
+      Ks.Val.are_terms(v0)
+    case 1n+p Cd.Val.con{a, b}:
+      Bool.and(Ks.Val.is_term(a), Val.is_long(p, b))
+    case 1n+_ _:
+      False{}
+
+# the value v is what n says of it (Fit.of)
+def Val.fits(n: Nat, v: Cd.Val) -> Bool:
+  match n:
+    case 0n:
+      Ks.Val.is_term(v)
+    case 1n+p:
+      Val.is_long(1n+p, v)
+
+def Vals.fit.of(ns: List<&2, Nat>, ys: Cd.Val) -> Bool:
+  match ns ys:
+    case Nil{} Cd.Val.nil{}:
+      True{}
+    case Con{n, rest} Cd.Val.con{a, b}:
+      Bool.and(Val.fits(n, a), Vals.fit.of(rest, b))
+    case _ _:
+      False{}
+
+def Vals.fit(l: Fit, ys: Cd.Val) -> Bool:
+  match l:
+    case Fit.terms{}:
+      Ks.Val.are_terms(ys)
+    case Fit.of{_, ns}:
+      Vals.fit.of(ns, ys)
+
+# what a value is that a frame gives or waits for: a list with a value (w), or a term
+def Fit.sort(w: Bool) -> Nat:
+  match w:
+    case True{}:
+      1n
+    case False{}:
+      0n
+
+# the frame waits for a list
+def Fit.waits(l: Fit) -> Bool:
+  match l:
+    case Fit.terms{}:
+      False{}
+    case Fit.of{w, _}:
+      w
+
+# all values that a block of the way w starts with: the argument of a function, or what a
+# frame waited for, comes before those that it captured
+def Fit.start(l: Fit, w: Fl.Way) -> Fit:
+  match l w:
+    case Fit.terms{} _:
+      Fit.terms{}
+    case Fit.of{_, ns} Fl.Way.fun{_}:
+      Fit.of{False{}, Con{0n, ns}}
+    case Fit.of{w0, ns} Fl.Way.frame{}:
+      Fit.of{False{}, Con{Fit.sort(w0), ns}}
+    case Fit.of{w0, ns} _:
+      Fit.of{w0, ns}
 
 def Fun.den.body(b: Dr.Body, +kd: List<&2, Cd.Def>, r: Rho(), d: Bool) -> Maybe<&2, Cd.Val>:
   match b:
@@ -525,19 +611,19 @@ def Body.takes(b: Dr.Body, d: Bool) -> Bool:
       True{}
 
 # the function whose block has the template t, with the values vs, which are the
-# list xs in K; lists: some can be lists
-def Fun.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, lists: Bool, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+# list xs in K; l: what the block gets
+def Fun.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, l: Fit, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
   match t xs:
     case Some{Dr.Tpl{Fl.Way.fun{+d}, +b, +t2, _}} Some{+ys}:
-      Maybe.when(Bool.and(Vals.fit(lists, ys), Bool.and(Body.takes(b, d), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs}))), u => Holds.den(Fun.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), d), ys))
+      Maybe.when(Bool.and(Vals.fit(l, ys), Bool.and(Body.takes(b, d), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs}))), u => Holds.den(Fun.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), d), ys))
     case _ _:
       None{}
 
 # the thunk
-def Exp.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, lists: Bool, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+def Exp.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, l: Fit, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
   match t xs:
     case Some{Dr.Tpl{Fl.Way.exp{}, b, +t2, _}} Some{+ys}:
-      Maybe.when(Bool.and(Vals.fit(lists, ys), Tab.fits(False{}, t2, vs)), u => Holds.den(Exp.den.body(b, kd, Tab.eval(kd, t2, Rho.of(ys))), ys))
+      Maybe.when(Bool.and(Vals.fit(l, ys), Tab.fits(False{}, t2, vs)), u => Holds.den(Exp.den.body(b, kd, Tab.eval(kd, t2, Rho.of(ys))), ys))
     case _ _:
       None{}
 
@@ -563,9 +649,9 @@ def Val.den(+E: Env, v: Fl.Val) -> Maybe<&2, Cd.Val>:
     case Fl.Val.odd{_}:
       None{}
     case Fl.Val.fun{+f, +vs}:
-      Fun.den(Spec.at(E, f), Env.defs(E), Fn.gets_lists(E, f), vs, Val.den(E, vs))
+      Fun.den(Spec.at(E, f), Env.defs(E), Fn.gets(E, f), vs, Val.den(E, vs))
     case Fl.Val.exp{+f, +vs}:
-      Exp.den(Spec.at(E, f), Env.defs(E), Fn.gets_lists(E, f), vs, Val.den(E, vs))
+      Exp.den(Spec.at(E, f), Env.defs(E), Fn.gets(E, f), vs, Val.den(E, vs))
     case Fl.Val.nil{}:
       Some{Cd.Val.nil{}}
     case Fl.Val.con{a, b}:
@@ -604,10 +690,10 @@ def Holds.frames(fs: Maybe<&2, List<&2, Cd.Frame>>, ys: Cd.Val, kf: List<&2, Cd.
       None{}
 
 # the frames of the block t with the values vs, then the frames kf
-def Frame.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, lists: Bool, vs: Fl.Val, xs: Maybe<&2, Cd.Val>, kf: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
+def Frame.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, l: Fit, vs: Fl.Val, xs: Maybe<&2, Cd.Val>, kf: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match t xs kf:
     case Some{Dr.Tpl{Fl.Way.frame{}, b, +t2, _}} Some{+ys} Some{+gs}:
-      Frame.when(Bool.and(Vals.fit(lists, ys), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs})), u => Holds.frames(Frame.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), gs), ys, gs))
+      Frame.when(Bool.and(Vals.fit(l, ys), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs})), u => Holds.frames(Frame.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), gs), ys, gs))
     case _ _ _:
       None{}
 
@@ -616,7 +702,7 @@ def Stack.den(+E: Env, fs: List<&2, Fl.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
     case Nil{}:
       Some{Nil{}}
     case Con{Fl.Frame{+f, +vs}, rest}:
-      Frame.den(Spec.at(E, f), Env.defs(E), Fn.gets_lists(E, f), vs, Val.den(E, vs), Stack.den(E, rest))
+      Frame.den(Spec.at(E, f), Env.defs(E), Fn.gets(E, f), vs, Val.den(E, vs), Stack.den(E, rest))
 
 # Places of a run of K
 # --------------------
@@ -684,23 +770,22 @@ def Step.when(ok: Bool, v: Unit -> Maybe<&2, Cd.Step>) -> Maybe<&2, Cd.Step>:
     case False{}:
       None{}
 
-def Tpl.pos.of(ys: Maybe<&2, Cd.Val>, lists: Bool, b: Dr.Body, +t: Dr.Tab, +kd: List<&2, Cd.Def>, env: Fl.Val, +kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
+def Tpl.pos.of(ys: Maybe<&2, Cd.Val>, l: Fit, b: Dr.Body, +t: Dr.Tab, +kd: List<&2, Cd.Def>, env: Fl.Val, +kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
   match ys:
     case Some{+xs}:
-      Step.when(Bool.and(Vals.fit(lists, xs), Tab.fits(False{}, t, env)), u => Body.pos(b, kd, Tab.eval(kd, t, Rho.of(xs)), kf))
+      Step.when(Bool.and(Vals.fit(l, xs), Tab.fits(False{}, t, env)), u => Body.pos(b, kd, Tab.eval(kd, t, Rho.of(xs)), kf))
     case None{}:
       None{}
 
-# the place where a block of the template t starts, with the values env; lists: some
-# can be lists
-def Tpl.pos.if(lists: Bool, t: Dr.Tpl, +E: Env, +env: Fl.Val, kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
+# the place where a block of the template t starts, with the values env; l: what it gets
+def Tpl.pos.if(l: Fit, t: Dr.Tpl, +E: Env, +env: Fl.Val, kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
   match t:
-    case Dr.Tpl{_, b, t2, _}:
-      Tpl.pos.of(Val.den(E, env), lists, b, t2, Env.defs(E), env, kf)
+    case Dr.Tpl{w, b, t2, _}:
+      Tpl.pos.of(Val.den(E, env), Fit.start(l, w), b, t2, Env.defs(E), env, kf)
 
 # the same for a block of the optimizer
 def Tpl.pos(t: Dr.Tpl, +E: Env, +env: Fl.Val, kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
-  Tpl.pos.if(False{}, t, E, env, kf)
+  Tpl.pos.if(Fit.terms{}, t, E, env, kf)
 
 # Memory
 # ------

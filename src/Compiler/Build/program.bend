@@ -178,13 +178,22 @@ def Blocks.homes(bs: List<&2, Fl.Block>) -> List<&2, Nt.Home>:
     case Con{Fl.Block{_, _, _, c}, rest}:
       Code.homes(c, Blocks.homes(rest))
 
-# each home of hs is the runtime, or one of ps
-def Homes.within(hs: List<&2, Nt.Home>, +ps: List<&2, Fs.Part>) -> Bool:
+# whether the home h has a def in t
+def Home.is_known(h: Nt.Home, t: Nm.Trie<Bk.Def>) -> Bool:
+  match h:
+    case Nt.Home.def{_, k}:
+      Maybe.is_some(&2, Bk.Def, Nm.Trie.get(Bk.Def, k, t))
+    case Nt.Home.rt{}:
+      False{}
+
+# each home of hs that has a def in t is one of ps. A name without a def can only stand in
+# a code that no run reaches (prog.safe)
+def Homes.within(hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
   match hs:
     case Nil{}:
       True{}
     case Con{+h, rest}:
-      Bool.or(Nt.Home.is_eq(h, Nt.Home.rt{}), Fs.Parts.has(ps, h)) && Homes.within(rest, ps)
+      Bool.or(Bool.not(Home.is_known(h, t)), Fs.Parts.has(ps, h)) && Homes.within(rest, t, ps)
 
 def Homes.has(hs: List<&2, Nt.Home>, +h: Nt.Home) -> Bool:
   match hs:
@@ -200,15 +209,15 @@ def Homes.are_once(hs: List<&2, Nt.Home>) -> Bool:
     case Con{h, +rest}:
       Bool.not(Homes.has(rest, h)) && Homes.are_once(rest)
 
-# the program p has each home that its blocks name
-def Prog.is_closed(p: Fs.Prog) -> Bool:
+# the program p has each home that its blocks name and that has a def in t
+def Prog.is_closed(p: Fs.Prog, +t: Nm.Trie<Bk.Def>) -> Bool:
   match p:
     case Fs.Prog{st, +ps}:
-      Homes.within(Blocks.homes(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps))), ps)
+      Homes.within(Blocks.homes(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps))), t, ps)
 
 # the homes hs are a program of the book ds
 def Homes.are_ok(n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Data:
-  {Homes.are_once(hs) && Prog.is_closed(Book.prog(n, ds, hs)) == True{} : Bool}
+  {Homes.are_once(hs) && Prog.is_closed(Book.prog(n, ds, hs), Bd.Defs.of(ds)) == True{} : Bool}
 
 # Sizes
 # -----
