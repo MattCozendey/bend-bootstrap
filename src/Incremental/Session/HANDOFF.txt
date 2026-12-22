@@ -45,3 +45,13 @@ THE SWITCH (src/main.bend belongs to the main session)
 3. src/Incremental/impl.bend keeps DefDelta and Book.apply_deltas (with what they need); the rest and proof.bend are
    used by src/Supercompiler and src/Backend/Router only, and go with them;
 4. src/main.bend: EngineProof is the new proof file; TrieProof and SessionServerProof go; Build's proof file comes in.
+
+THE TIME OF A BATCH COMPILE (open; after the proofs)
+self.book took 80 to 100 ms more with the new linker than with the old one, of about 2600 ms (measured 14:20 to 15:00
+on a loaded machine; measure again on a quiet one before a change). Where it goes:
+- about 40 ms are the step from nothing: Changes.sets asks for the page of each function, and each number goes into the
+  tries of the members one by one (Members.numbers). For a program from nothing neither needs the general way.
+- the rest is that the code is written in the order of the hashes, so it is cold in the cache.
+What costs more in each batch compile, with both linkers: the module as one list of bytes, 2.2 million cells. Written
+alone it takes about 300 ms, two thirds of it in the collector. When the batch compiler gives the module in pieces, as
+the server does, most of this goes away. That is a change of src/main.bend.

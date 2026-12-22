@@ -56,10 +56,17 @@ def get.of(x: Bd.Book, h: Nt.Home, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>
     case Bd.Book{_, _} Nt.Home.rt{}:
       ({==}, {==})
 
-# Book.get gives the object of a home, and leaves the book as it is
-def get.right(+x: Bd.Book, +st: Bd.Book, +h: Nt.Home, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>, i: {st == x : Bd.Book}) -> G.Right(Bd.Book, Bd.Book.get(st, h), h, p, qs, g => Obj(x, g), y => q => {y == x : Bd.Book}):
-  %Equal.sym(Bd.Book, st, x, i) : G.Right(Bd.Book, Bd.Book.get(_, h), h, p, qs, g => Obj(x, g), y => q => {y == x : Bd.Book})
-  get.of(x, h, p, qs)
+# Book.get gives the object of a home, and leaves the book as it is. This is an argument of a
+# template, and such a term goes to the kernel in its normal form. There a rewrite has lost the
+# type of its evidence. So the home is taken apart first: then this stays a call
+def get.right(+x: Bd.Book, +st: Bd.Book, h: Nt.Home, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>, i: {st == x : Bd.Book}) -> G.Right(Bd.Book, Bd.Book.get(st, h), h, p, qs, g => Obj(x, g), y => q => {y == x : Bd.Book}):
+  match h:
+    case Nt.Home.def{+s, +k}:
+      %Equal.sym(Bd.Book, st, x, i) : G.Right(Bd.Book, Bd.Book.get(_, Nt.Home.def{s, k}), Nt.Home.def{s, k}, p, qs, g => Obj(x, g), y => q => {y == x : Bd.Book})
+      get.of(x, Nt.Home.def{s, k}, p, qs)
+    case Nt.Home.rt{}:
+      %Equal.sym(Bd.Book, st, x, i) : G.Right(Bd.Book, Bd.Book.get(_, Nt.Home.rt{}), Nt.Home.rt{}, p, qs, g => Obj(x, g), y => q => {y == x : Bd.Book})
+      get.of(x, Nt.Home.rt{}, p, qs)
 
 def known.if(m: Maybe<&2, Bk.Def>, -kn: Bd.Known, -s: Nt.Side, -o: Ob.Obj, e: {Sp.Def.obj(kn, s, m) == Some{o} : Maybe<&2, Ob.Obj>}) -> H.True(Maybe.is_some(&2, Bk.Def, m)):
   match m:
@@ -81,7 +88,7 @@ def known.of(x: Bd.Book, h: Nt.Home, -o: Ob.Obj, e: {Obj(x, h) == Some{o} : Mayb
 
 # FACT: what the walk of the book b from the homes ss gives (walk_ok.bend)
 def book.walk(+b: Bd.Book, +ss: List<&2, Nt.Home>) -> O.Walked(Bd.Book, Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Book.defs(b), ss, b), ss, g => Obj(b, g), y => q => {y == b : Bd.Book}):
-  O.walk.ok(~Bd.Book, ~Bd.Book, ~Bd.Book.get, ~(x => st => q => {st == x : Bd.Book}), ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)), ~(+x => +st => +h => +p => +qs => i => get.right(x, st, h, p, qs, i)), ~(+x => +h => +o => e => known.of(x, h, o, e)), b, ss, b, {==})
+  O.walk.ok(~Bd.Book, ~Bd.Book, ~Bd.Book.get, ~(x => st => q => {st == x : Bd.Book}), ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)), ~(+x => +st => +h => +p => +qs => i => get.right(x, st, h, p, qs, i)), ~(+x => +h => S.known.or(Obj(x, h), Bp.Home.is_known(h, Bd.Book.defs(x)), +o => e => known.of(x, h, o, e))), b, ss, b, {==})
 
 # Parts
 # -----

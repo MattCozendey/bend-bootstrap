@@ -66,7 +66,7 @@ def between.items(-T: Data, w: Bd.Walk<T>, -ss: List<&2, Nt.Home>, -obj: Nt.Home
       io
 
 # after more rounds than homes can come, the walk is at its end
-def end.if(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> @+o: Ob.Obj -> @e: {obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, dom(x))),
+def end.if(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> H.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, obj(x, h))), Bp.Home.is_known(h, dom(x)))),
   c: Bool, -T: Data, +w: Bd.Walk<T>, +x: X, +ss: List<&2, Nt.Home>, -I: T -> List<&2, H.Item> -> Data, +qs: List<&2, H.Item>, +b: G.Between(T, w, ss, g => obj(x, g), I, qs),
   l: H.Pick(c, H.True(G.Walk.is_done(T, w)), H.True(Nat.is_le(Nat.add(1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), 0n), List.length(&2, H.Item, qs))))) -> Walked(T, w, ss, g => obj(x, g), I):
   match c:
@@ -77,7 +77,7 @@ def end.if(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie
         G.le.trans(1n+Nat.add(Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), 0n), List.length(&2, H.Item, qs), Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), l,
           E.ok.few(~X, ~obj, ~dom, ~kn, qs, x, ss, between.items(T, w, ss, g => obj(x, g), I, qs, b)))))
 
-def end.ok(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> @+o: Ob.Obj -> @e: {obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, dom(x))),
+def end.ok(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> H.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, obj(x, h))), Bp.Home.is_known(h, dom(x)))),
   -T: Data, +w: Bd.Walk<T>, +x: X, +ss: List<&2, Nt.Home>, -I: T -> List<&2, H.Item> -> Data, h: G.Went(T, w, Nat.add(1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), 0n), ss, g => obj(x, g), I)) -> Walked(T, w, ss, g => obj(x, g), I):
   (+qs, (b, (c, l))) = h
   end.if(~X, ~obj, ~dom, ~kn, c, T, w, x, ss, I, qs, b, l)
@@ -86,7 +86,7 @@ def end.ok(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie
 #   ok: get(st, h) gives the object obj(x, h) of h, if it has one, while I(x, state, items) holds
 #   kn: a home with an object is a side of a def of dom(x)
 def walk.ok(~X: Data, ~T: Data, ~get: T -> Nt.Home -> Bd.Got<T>, ~I: X -> T -> List<&2, H.Item> -> Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~ok: @+x: X -> @+st: T -> @+h: Nt.Home -> @+p: Maybe<&2, Nt.Home> -> @+qs: List<&2, H.Item> -> @i: I(x, st, qs) -> G.Right(T, get(st, h), h, p, qs, g => obj(x, g), s => q => I(x, s, q)),
-  ~kn: @+x: X -> @+h: Nt.Home -> @+o: Ob.Obj -> @e: {obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, dom(x))),
+  ~kn: @+x: X -> @+h: Nt.Home -> H.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, obj(x, h))), Bp.Home.is_known(h, dom(x)))),
   +x: X, +ss: List<&2, Nt.Home>, +st: T, i: I(x, st, Nil{})) -> Walked(T, Bd.Program.walk(~T, ~get, dom(x), ss, st), ss, g => obj(x, g), s => q => I(x, s, q)):
   end.ok(~X, ~obj, ~dom, ~kn, T, Bd.Program.walk(~T, ~get, dom(x), ss, st), x, ss, s => q => I(x, s, q),
     G.go.ok(~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, 1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), Bd.Walk{Bd.Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Bd.Seen), 0n, Nil{}, st}, x, ss, Nil{}, start.ok(T, ss, st, g => obj(x, g), s => q => I(x, s, q), i), 0n, {==}))

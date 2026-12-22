@@ -204,7 +204,8 @@ def walked.of(+w: Bd.Walk<En.Engine>, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, B
 def walk.of(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, h), +ss: List<&2, Nt.Home>) -> O.Walked(En.Engine, La.Engine.walk(n, h, ss), ss, g => La.Object(Op.Seed.fuel(n), ds, g), y => q => Asked(n, h, y, q)):
   O.walk.ok(~Case(), ~En.Engine, ~En.Engine.get, ~(x => st => q => Asked(Case.seed(x), Case.ops(x), st, q)), ~(x => g => La.Object(Op.Seed.fuel(Case.seed(x)), Case.book(x), g)), ~(x => En.Engine.defs(Op.run(Case.ops(x), Case.seed(x)))),
     ~(+x => +st => +g => +p => +qs => i => get.right(Case.seed(x), Case.ops(x), Case.book(x), Case.same(x), st, g, p, qs, i)),
-    ~(+x => +g => +o => e => engine.known(Case.seed(x), Case.ops(x), Case.book(x), Case.same(x), g, known.of(Op.Seed.fuel(Case.seed(x)), Case.book(x), g, o, e))),
+    ~(+x => +g => S.known.or(La.Object(Op.Seed.fuel(Case.seed(x)), Case.book(x), g), Bp.Home.is_known(g, En.Engine.defs(Op.run(Case.ops(x), Case.seed(x)))),
+      +o => e => engine.known(Case.seed(x), Case.ops(x), Case.book(x), Case.same(x), g, known.of(Op.Seed.fuel(Case.seed(x)), Case.book(x), g, o, e)))),
     (n, (h, (ds, same))), ss, Op.run(h, n), (Nil{}, ({==}, Unit{})))
 
 def La.the_walked_program(n, h, ds, same, ss):

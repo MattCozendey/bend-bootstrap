@@ -306,3 +306,21 @@ def moved.if(b: Bool, -n0: List<&2, Bd.Want>, +m: Nat, -ns: List<&2, Bd.Want>, +
 def moved.more(-n0: List<&2, Bd.Want>, +m: Nat, -ns: List<&2, Bd.Want>, -n2: List<&2, Bd.Want>, +i: H.Item, +qs: List<&2, H.Item>, h: Moved(n0, m, ns, qs)) -> Moved(n0, m, n2, Con{i, qs}):
   (b, a) = h
   (False{}, moved.if(b, n0, m, ns, qs, a))
+
+# Homes with an object
+# --------------------
+#
+# That a home with an object is known is stated as one Bool. So a template can take it as an
+# argument: Bend must find an example of each argument by itself when it writes a template for
+# the kernel, and it finds one for a Bool that it can evaluate.
+
+def known.by(-m: Maybe<&2, Ob.Obj>, -o: Ob.Obj, -b: Bool, e: {m == Some{o} : Maybe<&2, Ob.Obj>}, k: H.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, m)), b))) -> H.True(b):
+  %e : H.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, _)), b))
+  k
+
+def known.or(m: Maybe<&2, Ob.Obj>, -b: Bool, f: @+o: Ob.Obj -> @e: {m == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(b)) -> H.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, m)), b)):
+  match m:
+    case Some{+o}:
+      f(o, {==})
+    case None{}:
+      {==}

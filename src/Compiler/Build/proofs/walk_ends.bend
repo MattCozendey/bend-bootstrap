@@ -278,17 +278,17 @@ def ok.once(qs: List<&2, H.Item>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe
       (n, ok.once(rest, ss, obj, o))
 
 # each one is a side of a def of dom(x)
-def ok.each(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> @+o: Ob.Obj -> @e: {obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, dom(x))),
+def ok.each(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> H.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, obj(x, h))), Bp.Home.is_known(h, dom(x)))),
   qs: List<&2, H.Item>, +x: X, -ss: List<&2, Nt.Home>, h: S.Items.ok(qs, ss, g => obj(x, g))) -> Each(qs, All(Trie.names(Bk.Def, dom(x), Nil{}))):
   match qs:
     case Nil{}:
       Unit{}
     case Con{H.Item{+s, +k, +v}, +rest}:
       (e, (_, (_, (_, o)))) = h
-      (all.in(s, Trie.names(Bk.Def, dom(x), Nil{}), k, names.get(Bk.Def, dom(x), k, kn(x, Nt.Home.def{s, k}, S.Seen.obj(v), e))), ok.each(~X, ~obj, ~dom, ~kn, rest, x, ss, o))
+      (all.in(s, Trie.names(Bk.Def, dom(x), Nil{}), k, names.get(Bk.Def, dom(x), k, S.known.by(obj(x, Nt.Home.def{s, k}), S.Seen.obj(v), Bp.Home.is_known(Nt.Home.def{s, k}, dom(x)), e, kn(x, Nt.Home.def{s, k})))), ok.each(~X, ~obj, ~dom, ~kn, rest, x, ss, o))
 
 # FACT: at most three homes for each def came
-def ok.few(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> @+o: Ob.Obj -> @e: {obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>} -> H.True(Bp.Home.is_known(h, dom(x))),
+def ok.few(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> H.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, obj(x, h))), Bp.Home.is_known(h, dom(x)))),
   +qs: List<&2, H.Item>, +x: X, +ss: List<&2, Nt.Home>, +h: S.Items.ok(qs, ss, g => obj(x, g))) -> H.True(Nat.is_le(List.length(&2, H.Item, qs), Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)))):
   +ks = Trie.names(Bk.Def, dom(x), Nil{})
   %names.len(Bk.Def, dom(x), Nil{}) : H.True(Nat.is_le(List.length(&2, H.Item, qs), Nat.mul(3n, _)))
