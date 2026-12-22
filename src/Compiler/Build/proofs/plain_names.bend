@@ -74,13 +74,25 @@ def Named(f: Lk.Func) -> Nat:
 def full.le(+i: U32, +m: Nat) -> Le(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)), 10n+m):
   Li.lin([Lk.Uleb.room(i), Lk.Uleb.room(U32.from_nat(m)), m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{5n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{10n}, Li.Ex.v{2n}}, {==}, (Sm.room.le(5n, i), (Sm.room.le(5n, U32.from_nat(m)), {==})))
 
+# over variables: with the digits in the sum the lowering (bend -o) and the Lean kernel compute them
+def short.sum(+a: Nat, +m: Nat, h: Le(a, 10n+m), g: Le(m, 33n)) -> Le(a, 48n):
+  Li.lin([a, m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{10n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{33n}}], Li.Ex.v{0n}, Li.Ex.k{48n}, {==}, (h, (g, {==})))
+
 def short.le(+i: U32, +x: U32) -> Le(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Digits(Lk.Bits.digits(32n, x)))), 48n):
-  +m = Digits(Lk.Bits.digits(32n, x))
-  Li.lin([Lk.Uleb.room(i), Lk.Uleb.room(U32.from_nat(m)), m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{5n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{5n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{33n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.k{48n}, {==}, (Sm.room.le(5n, i), (Sm.room.le(5n, U32.from_nat(m)), (bits.len(32n, x), {==}))))
+  short.sum(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Digits(Lk.Bits.digits(32n, x)))), Digits(Lk.Bits.digits(32n, x)), full.le(i, Digits(Lk.Bits.digits(32n, x))), bits.len(32n, x))
+
+# the digits of a short name, written out: the Lean kernel compares them only when they are the same text
+def digits.some(+s: Nt.Side, +k: List<&2, Word(8n)>, -v: Nat, +a: U32, +ms: Lk.Homes<Lk.Member>) -> {Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), a, a, k)), 0n))} == Lk.Short.digits(Nt.Home.def{s, k}, 1n+v, a, ms) : Maybe<&2, List<&2, U32>>}:
+  {==}
+
+def size.some(+es: List<&2, U32>, -m: Nat) -> {Lk.Sized.room(Digits(es)) == Lk.Short.size(Some{es}, m) : Nat}:
+  {==}
 
 def one(h: Nt.Home, u: Nat, +i: U32, +a: U32, +m: Nat, +ms: Lk.Homes<Lk.Member>) -> Le(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, ms), m)), Name.room(h, u, m)):
   match h u:
-    case Nt.Home.def{+s, +k} 1n+_:
+    case Nt.Home.def{+s, +k} 1n+v:
+      %digits.some(s, k, v, a, ms) : Le(Nat.add(Lk.Uleb.room(i), Lk.Short.size(_, m)), 48n)
+      %size.some(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), a, a, k)), 0n)), m) : Le(Nat.add(Lk.Uleb.room(i), _), 48n)
       short.le(i, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), a, a, k)), 0n))
     case Nt.Home.def{_, _} 0n:
       full.le(i, m)
