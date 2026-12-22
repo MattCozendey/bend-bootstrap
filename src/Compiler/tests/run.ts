@@ -28,6 +28,7 @@ import {
 } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { getArgs, getBend, getCompile, getLake, REPO, run } from "../../Shared/shared.ts";
+import { writeBooks } from "../bench/books.ts";
 
 // types
 
@@ -186,15 +187,10 @@ const progs = readdirSync(join(HERE, "progs"))
   .filter((file) => file.endsWith(".bend"))
   .toSorted()
   .map((file) => basename(file, ".bend"));
-progs.forEach((n) => run(getBend(join(HERE, "progs", `${n}.bend`), at(`${n}.bendtt`))));
-writeFileSync(
-  at("write.jobs"),
-  progs.map((n) => `${at(`${n}.bendtt`)}\t${at(`${n}.book`)}\n`).join(""),
+writeBooks(
+  progs.map((n) => join(HERE, "progs", `${n}.bend`)),
+  work,
 );
-run({
-  ...getLake(["lean", "src/Book/scripts/Write.lean"], { JOBS: at("write.jobs") }),
-  stdout: "ignore",
-});
 progs.forEach((n) => run(getCompile(at("compile.mjs"), at(`${n}.book`), at(`${n}.wasm`))));
 
 const cases = progs.flatMap((n) =>
