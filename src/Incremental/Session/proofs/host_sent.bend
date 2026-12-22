@@ -3,7 +3,7 @@
 #
 # A part of the new program is among the patches, or it was there with the same numbers
 # (from.res). A number that is free now gets a function that does nothing, or it was free
-# (from.free). The patches say nothing else of the parts (walk.only, walk.fill, walk.gives).
+# (from.fill). The patches say nothing else of the parts (walk.only, walk.fills, walk.gives).
 
 import Base
 import ../../../Compiler/Object/impl.bend as Ob

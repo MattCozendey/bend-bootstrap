@@ -59,13 +59,6 @@ def When(b: Bool, p: Data) -> Data:
     case False{}:
       Unit
 
-def when.true(b: Bool, -p: Data, e: {b == True{} : Bool}, h: When(b, p)) -> p:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      K.ff(p, e)
-
 # a piece with the bytes bs, when b; all such pieces give w
 def one(b: Bool, -k: U32, -i: U32, +bs: Bs(), +d: Bs(), +w: Bs(), h: When(b, {bs == w : Bs()})) -> {Sp.Host.at.if(b, Lk.Piece{k, i, bs}, u => d) == Bool.pick(Bs(), b, w, d) : Bs()}:
   match b:

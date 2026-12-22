@@ -2,8 +2,8 @@
 # ==================================
 #
 # The parts of a program follow each other from 0 on, so each number has one slot. A free
-# number has no function (free.not), and the slot of a function is at the number that the
-# linker finds for it (where.is).
+# number has no function (not.free), and the slot of a function is at the number that the
+# linker finds for it (parts.where).
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
@@ -198,15 +198,6 @@ def twice.not(-G: Type, b: Bool, +n: Nat, h: {Nat.is_le(C.Hit(b, n), 1n) == True
       K.ff(G, h)
     case False{} _:
       K.ff(G, e)
-
-def le.hit(b: Bool, +n: Nat, h: {Nat.is_le(C.Hit(b, n), 1n) == True{} : Bool}) -> {Nat.is_le(n, 1n) == True{} : Bool}:
-  match b n:
-    case True{} 0n:
-      {==}
-    case True{} 1n++q:
-      K.ff({Nat.is_le(1n+q, 1n) == True{} : Bool}, h)
-    case False{} _:
-      h
 
 def where.if(b: Bool, +n: Nat, +j: Nat, +t: Nat, m: Maybe<&2, U32>, h: {Nat.is_le(C.Hit(b, t), 1n) == True{} : Bool}, g: {Nat.is_le(1n, t) == True{} : Bool}, ih: {Nat.is_le(t, 1n) == True{} : Bool} -> {m == Some{N.U(Nat.add(1n+n, j))} : Maybe<&2, U32>}) ->
   {St.Where.if(b, N.U(n), m) == Some{N.U(Nat.add(n, 1n+j))} : Maybe<&2, U32>}:

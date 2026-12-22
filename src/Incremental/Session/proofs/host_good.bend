@@ -2,8 +2,7 @@
 # ====================================
 #
 # After turns that are right, each function of the program is in the slot at its number
-# (fn.at), and what is in a slot is a function of the program at this number (slot.fn), or
-# nothing. All of it follows from the laws on the turns (laws.bend, F).
+# (fn.at). This follows from the laws on the turns (laws.bend, F).
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
@@ -25,7 +24,6 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as Nu
 import ./turns.bend as Tn
 import ./laws.bend as Lw
-import ./host_looks.bend as L
 import ./host_fns.bend as Fn
 import ./host_nums.bend as M
 import ./host_turn.bend as T
@@ -155,7 +153,7 @@ def comes(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts})) -> Lw.Comes(t,
 def few(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts})) -> Lw.Few(Tn.Turns.linked(Con{t, ts})):
   Fi.fits.count(Tn.Turns.linked(Con{t, ts}), right.fits(t, ts, r))
 
-# LAW-like facts for the depth deep
+# the number of a function by the parts, with pages of the depth deep
 def where.deep(+deep: Nat, +ed: T.Is(deep), +l: Lk.Linked, +z: Lk.Func) -> {Sa.Where(l, z) == Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, l), z), 0) : U32}:
   %ed : {Sa.Where(l, z) == Maybe.default(&2, U32, Sa.Parts.where(W.All(_, l), z), 0) : U32}
   Equal.sym(U32, Maybe.default(&2, U32, Sa.Parts.where(W.All(Lk.Pages.depth(), l), z), 0), Sa.Where(l, z), Fl.where.is(l, z))

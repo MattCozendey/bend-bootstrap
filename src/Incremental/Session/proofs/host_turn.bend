@@ -6,7 +6,6 @@
 # pages of the new program are the old ones after some changes (changed.of).
 
 import Base
-import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/proofs/num_made.bend as Mk
@@ -57,9 +56,6 @@ def on.patches(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, +
 
 def Is(+deep: Nat) -> Data:
   {Lk.Pages.depth() == deep : Nat}
-
-def turn.step(+t: Tn.Turn, +ts: Tn.Turns()) -> {Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)) == Tn.Turn.step(t, ts) : Lk.Step}:
-  {==}
 
 # the step of the turn t starts from o
 def Goes(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> Data:

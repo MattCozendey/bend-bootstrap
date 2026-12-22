@@ -3,11 +3,10 @@
 #
 # The patches Sent of a step (host_step) at one place: a part and a function that are among
 # them, or that were there (row.sent, row.kept, fn.sent, fn.kept), and the heads, which come
-# with each step (heads).
+# with each step (at.later, at.count), but for the start, which can stay (at.start).
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/proofs/num_whole.bend as W
 import ../../../Compiler/shared/wasm/kit.bend as K

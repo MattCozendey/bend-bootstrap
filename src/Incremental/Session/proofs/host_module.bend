@@ -21,15 +21,12 @@ import ../../../Compiler/Link/proofs/num_known.bend as Kn
 import ../../../Compiler/Link/proofs/num_rows.bend as Nr
 import ../../../Compiler/Link/proofs/num_whole.bend as W
 import ../../../Compiler/Link/proofs/fn_laws.bend as Fl
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as Nu
 import ../../../Compiler/shared/wasm/index.bend as Ix
 import ../spec.bend as Sp
 import ./turns.bend as Tn
 import ./laws.bend as Lw
 import ./host_at.bend as A
 import ./host_looks.bend as L
-import ./host_sent.bend as S
 import ./host_fns.bend as Fn
 import ./host_nums.bend as M
 import ./host_join.bend as J

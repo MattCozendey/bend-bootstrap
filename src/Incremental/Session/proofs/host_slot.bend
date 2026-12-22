@@ -28,7 +28,6 @@ import ../../../Compiler/Link/proofs/num_whole.bend as W
 import ../../../Compiler/Link/proofs/num_at.bend as Pl
 import ../../../Compiler/Link/proofs/fn_laws.bend as Fl
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as Nu
 import ./turns.bend as Tn
 import ./laws.bend as Lw
 import ./host_at.bend as A

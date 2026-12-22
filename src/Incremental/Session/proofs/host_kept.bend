@@ -6,7 +6,6 @@
 # are the same: both programs have full names, or the part is one of the runtime (names).
 
 import Base
-import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/proofs/num_tree.bend as R

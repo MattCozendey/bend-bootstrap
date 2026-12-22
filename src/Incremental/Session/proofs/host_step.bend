@@ -2,20 +2,17 @@
 # ===========================
 #
 # The patches of a step are the heads, the start, the looks at the parts, and the functions
-# of some homes (patches.is). Each part of the new program has a look or is an old part: for
-# a step from the program o these are its parts (on.fair, on.from), and for a program that is
-# made again there is none (new.fair, new.from).
+# of some homes (patches.is). Each part of the new program has a look, or it is one of the
+# old parts that the step can find (fair, from). A step from nothing finds none (none.olds).
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/proofs/num_parts.bend as P
 import ../../../Compiler/Link/proofs/num_whole.bend as W
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ./host_at.bend as A
 import ./host_looks.bend as L
-import ./host_sent.bend as S
 import ./host_fns.bend as Fn
 
 # The patches

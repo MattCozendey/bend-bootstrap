@@ -1,8 +1,8 @@
 # The host: a step from nothing
 # =============================
 #
-# In a step from nothing each home that has a function goes out (goes), and no old part and
-# no old function counts (part, free, fn).
+# In a step from nothing the edits are all homes of the program. So each home that has an
+# object goes out (step.goes).
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
@@ -19,13 +19,8 @@ import ../../../Compiler/Link/proofs/num_again.bend as Ag
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../impl.bend as En
 import ./turns.bend as Tn
-import ./host_looks.bend as L
-import ./host_sent.bend as S
 import ./host_fns.bend as Fn
-import ./host_step.bend as St
 import ./host_turn.bend as T
-import ./host_good.bend as Gd
-import ./host_any.bend as An
 
 # the step of the turn t starts from nothing, with edits of no program
 def Fresh(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns()) -> Data:

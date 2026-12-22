@@ -3,7 +3,7 @@
 #
 # A step compares some parts of the new program with what they were, and sends those that
 # are not the same. So its patches are a list of looks (Walk). Each part of the new program
-# is one of them, or it is a part of the old one (origin).
+# is one of them, or it is a part of the old one (tree.from).
 
 import Base
 import ../../../Compiler/Link/impl.bend as Lk
