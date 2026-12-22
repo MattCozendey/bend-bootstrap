@@ -168,6 +168,16 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
   - [ ] `Engine.sync_units` caches units from `Lower.def_to_unit`, and nothing links them. `ServerCmd.compile` returns Wasm only when `main` is the identity. Make the engine cache and link the units of the new backend.
   - [ ] The script behind the 9-program benchmark (`108/108 MATCH=OK`) is not in the repo. Commit it.
 
+### After PR #12: loops with known arguments, then the JIT question
+
+- [ ] **Specialize recursive defs for known arguments.** The optimizer of PR #12 replaces a call by the code of the called def only when that def is small and does not call itself. So a loop never gets a version of its own for an argument that is known when the program is compiled, such as a constant list or a function.
+  - **Experiment (2026-12-22, with the compiler of PR #12 at commit `8bdf990`):** the program is a small interpreter (`src/Compiler/bench/interp/`). It runs a script of 14 instructions once for each byte of a 1 MB input. One version reads the script from its input; the other has the same script as a constant in its source. Both took 162 ms (median of 7 runs in Node.js, optimization fuel 1000). So there is no measurable gain from the constant script.
+  - **Idea:** when an argument of such a call is known, let the optimizer go into the called def too. Arguments that are the same in each round of the loop become part of the new code, and the others stay ordinary arguments. After one round the optimizer meets a state that it has seen before; it already jumps back to such a state, so the new loop closes by itself. This changes only which calls the optimizer goes into, and the proofs of PR #12 are written to hold for every such choice.
+- [ ] **Then repeat the experiment, and decide how much of "Tiered JIT Supercompilation" (decision 4) to build.** The time that the constant script saves is the most that a JIT can save on this program, because a JIT learns the script only when the program runs.
+  - The Wasm engine already recompiles hot functions to better machine code. A JIT of our own can add only code for values that are known at run time. `std://eval` (Step 8a) can give this on request.
+  - A JIT that swaps functions while the program runs needs counters in the runtime and new laws about the swap. The laws of PR #12 don't change.
+  - Tier 0 (compile an edited def with fuel 0 first, and with more fuel later) saves little at present: optimizing a def takes 2 to 3 ms on average. The code for fuel 0 is also larger, 25 times as large in one test.
+
 ### Later (Steps 8–9)
 
 - **Step 8a (Core — Checker, Refuter–Synthesizer & `std://` Stdlib):**
