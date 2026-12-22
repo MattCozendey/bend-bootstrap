@@ -449,18 +449,6 @@ def add_assoc(a: Nat, +b: Nat, +c: Nat) -> {Nat.add(Nat.add(a, b), c) == Nat.add
     case 1n++p:
       Equal.cong(Nat, Nat, n => 1n+n, Nat.add(Nat.add(p, b), c), Nat.add(p, Nat.add(b, c)), add_assoc(p, b, c))
 
-def pg.eq(-ds: List<&2, Bk.Def>, -t: Bk.Term, -w: Nat, -u: Bk.Term, -x: Nat, -v: Bk.Term, e: {u == v : Bk.Term}, p: Pg<ds, t, w, u, x>) -> Pg<ds, t, w, v, x>:
-  %e : Pg<ds, t, w, _, x>
-  p
-
-def pg.w(-ds: List<&2, Bk.Def>, -t: Bk.Term, -w: Nat, -u: Bk.Term, -x: Nat, -y: Nat, e: {x == y : Nat}, p: Pg<ds, t, w, u, x>) -> Pg<ds, t, w, u, y>:
-  %e : Pg<ds, t, w, u, _>
-  p
-
-# the measure at the start may be any larger one
-def pg.steps.w(-ds: List<&2, Bk.Def>, -t: Bk.Term, -w: Nat, -u: Bk.Term, -x: Nat, -z: Nat, j: Nat, e: {El.Eval.run(1n+j, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}) -> Pg<ds, t, z, u, x>:
-  Pg.steps{j, e}
-
 def pg.trans.s(+ds: List<&2, Bk.Def>, +t: Bk.Term, -w: Nat, -u: Bk.Term, -x: Nat, -v: Bk.Term, -y: Nat, +j: Nat,
   +e: {El.Eval.run(1n+j, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}, q: Pg<ds, u, x, v, y>) -> Pg<ds, t, w, v, y>:
   match q:

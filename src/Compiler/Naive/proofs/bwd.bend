@@ -49,11 +49,11 @@ def split(j: Nat, m: Nat, +ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>, +t2: Bk.Term
 # -----------------------------------------------
 
 def Co(-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step, -u: Bk.Term) -> Data:
-  Sigma<&2, &2, Gh.G, g => K.P2({Gh.full(g) == True{} : Bool}, K.P2(Gh.wf(g, ds), K.P2({Gh.tm(g) == u : Bk.Term}, K.KR(Nv.Book.code(ds), s, Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), kf)))))>
+  Sigma<&2, &2, Gh.G, g => K.P2({Gh.full(g) == True{} : Bool}, K.P2(Gh.wf(g, ds), K.P2({Gh.tm(g) == u : Bk.Term}, K.KY(Nv.Book.code(ds), s, Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), kf)))))>
 
-def co.back(+ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, +s: Cd.Step, -s2: Cd.Step, -u: Bk.Term, k: K.KR1(Nv.Book.code(ds), s, s2), h: Co(ds, kf, s2, u)) -> Co(ds, kf, s, u):
+def co.back(+ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, +s: Cd.Step, -s2: Cd.Step, -u: Bk.Term, +w: Nat, k: K.KE(Nv.Book.code(ds), s, s2, w), h: Co(ds, kf, s2, u)) -> Co(ds, kf, s, u):
   (+g, h0, h1, h2, k2) = h
-  (g, h0, h1, h2, K.kr.trans(Nv.Book.code(ds), s, s2, Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), kf), K.kr.of1(Nv.Book.code(ds), s, s2, k), k2))
+  (g, h0, h1, h2, K.ke.ky(Nv.Book.code(ds), s, s2, Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), kf), w, k, k2))
 
 # t gets to u in F steps or fewer
 def MB(-F: Nat, -ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term) -> Data:
@@ -70,17 +70,17 @@ def le.go(-F: Nat, +e: Nat, +j: Nat, +n: Nat, -m: Nat, h: {F == Nat.add(e, m) : 
   h
 
 def IH1(-F: Nat, -ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -u: Bk.Term) -> Type:
-  @+s2: S.Cf -> @ok: S.Ok(s2, ds) -> @a: {S.als(s2) == True{} : Bool} -> @+F2: Nat -> @eF: {F == 1n+F2 : Nat} -> @mb: MB(F2, ds, S.tms(s2), u) -> Co(ds, kf, S.kst(Nv.Sigs.of(ds), s2, kf), u)
+  @+s2: S.Cf -> @ok: S.Ok(s2, ds) -> @a: {S.als(s2) == True{} : Bool} -> @+F2: Nat -> @eF: {F == 1n+F2 : Nat} -> @mb: MB(F2, ds, S.tms(s2), u) -> Co(ds, kf, S.kst(ds, s2, kf), u)
 
 def IH2(-F: Nat, -D: Nat, -ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -u: Bk.Term) -> Type:
-  @+s2: S.Cf -> @ok: S.Ok(s2, ds) -> @a: {S.als(s2) == True{} : Bool} -> @+D2: Nat -> @eD: {D == 1n+D2 : Nat} -> @mb: MB(F, ds, S.tms(s2), u) -> @db: DB1(D2, S.mw(s2)) -> Co(ds, kf, S.kst(Nv.Sigs.of(ds), s2, kf), u)
+  @+s2: S.Cf -> @ok: S.Ok(s2, ds) -> @a: {S.als(s2) == True{} : Bool} -> @+D2: Nat -> @eD: {D == 1n+D2 : Nat} -> @mb: MB(F, ds, S.tms(s2), u) -> @db: DB1(D2, S.mw(s2)) -> Co(ds, kf, S.kst(ds, s2, kf), u)
 
-def co.steps(-F: Nat, -ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -u: Bk.Term, +s2: S.Cf, ok: S.Ok(s2, ds), a: {S.als(s2) == True{} : Bool}, +e: Nat, -m: Nat, h: {F == Nat.add(e, m) : Nat}, +j: Nat, p: SP(1n+j, m, ds, S.tms(s2), u), ih1: IH1(F, ds, kf, u)) -> Co(ds, kf, S.kst(Nv.Sigs.of(ds), s2, kf), u):
+def co.steps(-F: Nat, -ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -u: Bk.Term, +s2: S.Cf, ok: S.Ok(s2, ds), a: {S.als(s2) == True{} : Bool}, +e: Nat, -m: Nat, h: {F == Nat.add(e, m) : Nat}, +j: Nat, p: SP(1n+j, m, ds, S.tms(s2), u), ih1: IH1(F, ds, kf, u)) -> Co(ds, kf, S.kst(ds, s2, kf), u):
   (+n, g, r) = p
   ih1(s2, ok, a, Nat.add(Nat.add(e, j), n), le.go(F, e, j, n, m, h, g), (n, Nat.add(e, j), {==}, r))
 
 def co.pg(-F: Nat, -D: Nat, +ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, +t: Bk.Term, -w: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), +s2: S.Cf, p: Cx.Pg<ds, t, w, S.tms(s2), S.mw(s2)>, ok: S.Ok(s2, ds), a: {S.als(s2) == True{} : Bool},
-  mb: MB(F, ds, t, u), db: DB1(D, w), ih1: IH1(F, ds, kf, u), ih2: IH2(F, D, ds, kf, u)) -> Co(ds, kf, S.kst(Nv.Sigs.of(ds), s2, kf), u):
+  mb: MB(F, ds, t, u), db: DB1(D, w), ih1: IH1(F, ds, kf, u), ih2: IH2(F, D, ds, kf, u)) -> Co(ds, kf, S.kst(ds, s2, kf), u):
   match p:
     case Cx.Pg.steps{+j, e}:
       (+m, +e0, h, r) = mb
@@ -94,26 +94,26 @@ def co.stk(-X: Type, -F: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, +
   Fw.stk.no(X, ds, t, u, m, h, r, hv)
 
 def co.go(b: Bool, -F: Nat, -D: Nat, +ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, +t: Bk.Term, -w: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), +s2: S.Cf, r: S.Rv(True{}, b, ds, t, w, S.tms(s2), S.mw(s2)), ok: S.Ok(s2, ds), a: {S.als(s2) == b : Bool},
-  mb: MB(F, ds, t, u), db: DB1(D, w), ih1: IH1(F, ds, kf, u), ih2: IH2(F, D, ds, kf, u)) -> Co(ds, kf, S.kst(Nv.Sigs.of(ds), s2, kf), u):
+  mb: MB(F, ds, t, u), db: DB1(D, w), ih1: IH1(F, ds, kf, u), ih2: IH2(F, D, ds, kf, u)) -> Co(ds, kf, S.kst(ds, s2, kf), u):
   match b:
     case True{}:
       co.pg(F, D, ds, kf, t, w, u, hv, s2, r, ok, a, mb, db, ih1, ih2)
     case False{}:
-      co.stk(Co(ds, kf, S.kst(Nv.Sigs.of(ds), s2, kf), u), F, ds, t, u, hv, r, mb)
+      co.stk(Co(ds, kf, S.kst(ds, s2, kf), u), F, ds, t, u, hv, r, mb)
 
 def co.fin(-F: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +u: Bk.Term, +hv: E.Vl(ds, u), mb: MB(F, ds, Gh.tm(g), u)) -> Co(ds, kf, Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), kf), u):
   (+m, _, _, r) = mb
-  (g, hg, hw, Fw.run.det(0n, m, ds, Some{Gh.tm(g)}, Gh.tm(g), u, E.vl.none(ds, Gh.tm(g), G2.vl.full(g, ds, hw, hg)), E.vl.none(ds, u, hv), {==}, r), K.kr.refl(Nv.Book.code(ds), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), kf)))
+  (g, hg, hw, Fw.run.det(0n, m, ds, Some{Gh.tm(g)}, Gh.tm(g), u, E.vl.none(ds, Gh.tm(g), G2.vl.full(g, ds, hw, hg)), E.vl.none(ds, u, hv), {==}, r), (0n, K.kr.refl(Nv.Book.code(ds), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), kf))))
 
 def co.res(-F: Nat, -D: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +u: Bk.Term, +hv: E.Vl(ds, u), +a: {S.als(s) == True{} : Bool}, r: S.Res<ds, kf, s>, mb: MB(F, ds, S.tms(s), u), db: DB1(D, S.mw(s)), ih1: IH1(F, ds, kf, u), ih2: IH2(F, D, ds, kf, u)) ->
-  Co(ds, kf, S.kst(Nv.Sigs.of(ds), s, kf), u):
+  Co(ds, kf, S.kst(ds, s, kf), u):
   match r:
-    case S.Res.go{+s2, _, ok, k, r1}:
-      co.back(ds, kf, S.kst(Nv.Sigs.of(ds), s, kf), S.kst(Nv.Sigs.of(ds), s2, kf), u, k, co.go(S.als(s2), F, D, ds, kf, S.tms(s), S.mw(s), u, hv, s2, (%a : S.Rv(_, S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2)); r1 : S.Rv(True{}, S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2))), ok, {==}, mb, db, ih1, ih2))
-    case S.Res.stuck{_, r1}:
-      co.stk(Co(ds, kf, S.kst(Nv.Sigs.of(ds), s, kf), u), F, ds, S.tms(s), u, hv, (%a : Gh.Imp(_, Ev.Stk(ds, S.tms(s))); r1 : Gh.Imp(True{}, Ev.Stk(ds, S.tms(s)))), mb)
+    case S.Res.go{+s2, _, ok, +w, k, r1}:
+      co.back(ds, kf, S.kst(ds, s, kf), S.kst(ds, s2, kf), u, w, k, co.go(S.als(s2), F, D, ds, kf, S.tms(s), S.mw(s), u, hv, s2, (%a : S.Rv(_, S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2)); r1 : S.Rv(True{}, S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2))), ok, {==}, mb, db, ih1, ih2))
+    case S.Res.stuck{_, _, r1}:
+      co.stk(Co(ds, kf, S.kst(ds, s, kf), u), F, ds, S.tms(s), u, hv, (%a : Gh.Imp(_, Ev.Stk(ds, S.tms(s))); r1 : Gh.Imp(True{}, Ev.Stk(ds, S.tms(s)))), mb)
     case S.Res.fin{+g, hg, hw, +es}:
-      %Equal.sym(S.Cf, s, S.Cf.ret{g, Nil{}}, es) : Co(ds, kf, S.kst(Nv.Sigs.of(ds), _, kf), u)
+      %Equal.sym(S.Cf, s, S.Cf.ret{g, Nil{}}, es) : Co(ds, kf, S.kst(ds, _, kf), u)
       co.fin(F, ds, kf, g, hg, hw, u, hv, (%es : MB(F, ds, S.tms(_), u); mb : MB(F, ds, S.tms(S.Cf.ret{g, Nil{}}), u)))
 
 def zero.no(-X: Type, -n: Nat, e: {0n == 1n+n : Nat}) -> X:
@@ -123,20 +123,20 @@ def succ.inj(-m: Nat, -n: Nat, e: {1n+m == 1n+n : Nat}) -> {m == n : Nat}:
   Equal.cong(Nat, Nat, z => Fw.prd(z), 1n+m, 1n+n, e)
 
 # Eval gets from the state s to the value u: so does the machine
-def complete(F: Nat, D: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +ok: S.Ok(s, ds), +a: {S.als(s) == True{} : Bool}, +u: Bk.Term, +hv: E.Vl(ds, u), mb: MB(F, ds, S.tms(s), u), db: DB1(D, S.mw(s))) -> Co(ds, kf, S.kst(Nv.Sigs.of(ds), s, kf), u):
+def complete(F: Nat, D: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +ok: S.Ok(s, ds), +a: {S.als(s) == True{} : Bool}, +u: Bk.Term, +hv: E.Vl(ds, u), mb: MB(F, ds, S.tms(s), u), db: DB1(D, S.mw(s))) -> Co(ds, kf, S.kst(ds, s, kf), u):
   match F D:
     case 0n 0n:
       co.res(0n, 0n, ds, kf, s, u, hv, a, St.step(s, ds, kf, ok), mb, db,
-        s2 => ok2 => a2 => F2 => eF => mb2 => zero.no(Co(ds, kf, S.kst(Nv.Sigs.of(ds), s2, kf), u), F2, eF),
-        s2 => ok2 => a2 => D2 => eD => mb2 => db2 => zero.no(Co(ds, kf, S.kst(Nv.Sigs.of(ds), s2, kf), u), D2, eD))
+        s2 => ok2 => a2 => F2 => eF => mb2 => zero.no(Co(ds, kf, S.kst(ds, s2, kf), u), F2, eF),
+        s2 => ok2 => a2 => D2 => eD => mb2 => db2 => zero.no(Co(ds, kf, S.kst(ds, s2, kf), u), D2, eD))
     case 0n 1n++D1:
       co.res(0n, 1n+D1, ds, kf, s, u, hv, a, St.step(s, ds, kf, ok), mb, db,
-        s2 => ok2 => a2 => F2 => eF => mb2 => zero.no(Co(ds, kf, S.kst(Nv.Sigs.of(ds), s2, kf), u), F2, eF),
+        s2 => ok2 => a2 => F2 => eF => mb2 => zero.no(Co(ds, kf, S.kst(ds, s2, kf), u), F2, eF),
         s2 => ok2 => a2 => D2 => eD => mb2 => db2 => complete(0n, D1, ds, kf, s2, ok2, a2, u, hv, mb2, (%Equal.sym(Nat, D1, D2, succ.inj(D1, D2, eD)) : DB1(_, S.mw(s2)); db2 : DB1(D1, S.mw(s2)))))
     case 1n++F1 0n:
       co.res(1n+F1, 0n, ds, kf, s, u, hv, a, St.step(s, ds, kf, ok), mb, db,
         s2 => ok2 => a2 => F2 => eF => mb2 => complete(F1, S.mw(s2), ds, kf, s2, ok2, a2, u, hv, (%Equal.sym(Nat, F1, F2, succ.inj(F1, F2, eF)) : MB(_, ds, S.tms(s2), u); mb2 : MB(F1, ds, S.tms(s2), u)), (0n, {==})),
-        s2 => ok2 => a2 => D2 => eD => mb2 => db2 => zero.no(Co(ds, kf, S.kst(Nv.Sigs.of(ds), s2, kf), u), D2, eD))
+        s2 => ok2 => a2 => D2 => eD => mb2 => db2 => zero.no(Co(ds, kf, S.kst(ds, s2, kf), u), D2, eD))
     case 1n++F1 1n++D1:
       co.res(1n+F1, 1n+D1, ds, kf, s, u, hv, a, St.step(s, ds, kf, ok), mb, db,
         s2 => ok2 => a2 => F2 => eF => mb2 => complete(F1, S.mw(s2), ds, kf, s2, ok2, a2, u, hv, (%Equal.sym(Nat, F1, F2, succ.inj(F1, F2, eF)) : MB(_, ds, S.tms(s2), u); mb2 : MB(F1, ds, S.tms(s2), u)), (0n, {==})),

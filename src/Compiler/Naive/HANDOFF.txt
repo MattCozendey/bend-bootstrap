@@ -1,20 +1,22 @@
-NAIVE: STATE OF THE PROOF OF THE THREE LAWS
-===========================================
+NAIVE: STATE OF THE PROOFS
+==========================
 
 STATE
-  naive.sound, naive.complete and naive.never_wrong of spec.bend are filled, in proofs/final.bend.
-  Each file of proofs/ checks with 0 failures (tools/bend-synth/chk.sh FILE). proofs/calls.bend
-  imports all the others: chk.sh src/Compiler/Naive/proofs/calls.bend --all checks everything.
-  Nothing is left for these laws. The bound on memory is a second work package (see its section).
+  naive.sound, naive.complete and naive.never_wrong of spec.bend are filled, in proofs/final.bend,
+  for the K of ../Code/impl.bend with Def.fun and Def.run, Val.pap, Code.call, Code.jump and
+  Code.lit (a constant pair is built from its components). Each file of proofs/ checks with 0
+  failures. proofs/calls.bend imports all the others: chk.sh src/Compiler/Naive/proofs/calls.bend
+  --all checks everything. The bound on memory is the next step (see its section).
 
 ROUTE
-  A direct simulation of Eval.step (src/Eval/impl.bend) by the K machine (Code/impl.bend). The old
-  abstract machine (Machine/am, canon) is not used. Old files that are imported:
-  Codegen/sem_subst.bend (only ssb.inst_subst, in evn, simf, simr2; it imports Machine/shared.bend)
-  and Wasm/proofs/run_names.bend (only name.eq and name.refl, in sigs, flds2, kwm2).
+  A direct simulation of Eval.step (src/Eval/impl.bend) by the K machine (Code/impl.bend). No old
+  machine is used, and no file outside of Naive/ and Names/ is imported but the implementations.
 
 FILES (proofs/, each imports only files above it)
-  kit     pairs, Bool, runs of K: KR (some steps), KR1 (one step or more), their composition
+  kit     pairs, Bool, numbers; paths of K: path(n, kd, s) = where the run is, and the most words
+          at a block end so far (Sp.State.words). KP(s, t, w): some steps with the peak w; KE: one
+          step or more; KR, KR1: the same with the peak 0 (no block ends); KV: ends the block with a
+          value; KX, KY: KE, KP for some w; run.of: a path is a run of State.run
   vals    lists of values: Val.at, snoc, Ext (an environment that grew)
   ops     the instructions that take and build lists: Ex, Tr (the atom that Ops gives)
   pick    pick(mask, values): the environment list of a code; trim, wait, enter, entry
@@ -23,30 +25,38 @@ FILES (proofs/, each imports only files above it)
   bogus   a child that waits for a pair and gets no pair is stuck
   walk    WP: Eval.walk with the position where it ends; wp.eval, wp.app
   arity   no_leaf: fewer arguments than Term.arity never reach a leaf
+  kind    a def is a function (Term.is_fun) when the walk of its body waits
+  dead    the node where the walk of a body with no argument waits, and that Term.dead_at finds it
   eval    a value has no step (vl.none); the parts of a value are values
   ctx     contexts C of Eval: a step of a part is a step of the whole, a stuck part makes the whole
           stuck; Pg: progress of Eval (steps, or the same term with a smaller measure)
-  ghost   the values with their meaning: G, tm, te, xa, val, wf, full, ng (a variable)
+  subst   a dead or a live Let steps to the substitution (inst_subst)
+  ghost   the values with their meaning: G, tm, te, xa, val, vl, wf, full, ng (a variable)
   ghost2  a full ghost is a value of Eval (vl.full); Data and pairs agree (data.eq, tv, lv)
-  sigs    the signatures and the defs of a book: sig.get, find.code, glo.val, find.run
+  sigs    the signatures and the defs of a book: sig.get, find.code, glo.val, find.fun, find.run
   weight  uw, gw: the measure of a term and of a raw value
   mask    cv: how App runs; ms.le: a code needs only variables that have binders
-  pend    the arguments that wait (Pn), their K list (pl), Eval's list (ag), what holds (POk)
+  pend    the arguments that wait (Pn), those that the code does not know of yet (Y: FI), their K
+          list (pl), Eval's list (ag), what holds (POk); stP, stE: the states of a walk
   raw     RAW: the raw value of a term; clo.run: a node runs to its closure
+  const   Code.lit: which raw codes are constants (ct.raw), and that K builds the constant (lit.k)
   evn     one step of Eval (or of its walk) at each node: lam.ok, lam.no, prj.ok, ...
-  kwt     KW: the result of the walk of a case tree (leaf, wait, none); kw.map
+  kwt     KW: the result of the walk of a case tree (leaf, wait, none); kw.map; HL: at a leaf no
+          argument is unknown to the code
   kwl kwp Lam;  kwj Prj;  flds flds2 the fields of a constructor;  kwm kwm2 Mat
   kwa     leaves, Efq;  kwb: App, and kw: the walk of any term with any arguments, in both modes
   rawk    raw.k: the raw code of a term gives RAW
   state   the relation: Cf, Fr (states, frames), kst (the machine's state), tms (Eval's term),
           als (Eval is not stuck at an earlier argument), mw (the measure), Ok (the invariant),
-          Res (what a state does next)
+          Res (what a state does next, and the peak w of its words on the way)
   state2  a call with fewer arguments than the arity is a value or stuck
   state3  kst.nx: only a value with no frame ends the run; rv.lift, st.lift: a move under frames
   simr simr2   a value goes to a frame (r.fun, r.arg, ..., r.let, r.rwt, r.mina)
   simk    the end of a walk is a move of the state: kw.f (a function), kw.t (a def)
-  simc    cal: a call;  sima: r.app, the rest of the arguments of a call
-  sims simq    the arguments of a call of a def: sp, r.sl;  tp, bd: raw pairs, free variables
+  enter   call: a def starts on the list of all its arguments, and its walk ends
+  simc    cal: a call of a value;  sima: r.app, the rest of the arguments of a call
+  sims simq    the arguments of a call of a def: sp, r.sl; dc: the call of a def; tp, bd: raw pairs,
+          free variables
   spine simsa  sv, spg: the terms that are a spine of a def's call;  sa: the spine runs
   sime simf simh   ev: a term runs (variables and names; its parts; App)
   step    step: every state that is Ok has a next move (S.Res)
@@ -54,54 +64,44 @@ FILES (proofs/, each imports only files above it)
   bwd     complete: what Eval gives, the machine gives, from any state that is Ok
   bytes   val.bytes: a value and its term hold the same bytes; val.data: a value whose term is made
           of pairs, labels and Rfl is Val.of of that term; gd: the ghost of such a term
-  final   the start state (s0), and the three laws
-  calls   fwd and bwd for the call of a value; facts of Eval on data; the parts of a value
+  turn    THE MAIN LEMMA: from related starts (Same) to related ends (Of); see below
+  final   the three laws, as the case of the first turn
+  calls   def.start, def.data: the call of a def; pair.k, pair.e, lab.k, lab.e: parts of a value
 
 THE RELATION
   A ghost G is a value of K with its meaning: val(sg, g) is the K value, tm(g) is the term. An
   environment list is a ghost too: con{t, a, b}, t: the variable is tainted. wf(g, ds): the
   invariant (a variable that is not tainted holds a full value: a value of Eval).
   fun{u, es}   a closure of the node u, made outside of a def's tree
-  par{k, v, xs, u, es}   the def k (body v) on the arguments xs (last first): its walk waits at u
+  ref{k, v}    the def k (body v) with no argument;  par{k, v, xs, u, e}: on the arguments xs (last
+               first): its walk waits at u. Both are Val.pap
   thk{u, es}   the thunk of u
   A state is a Cf on a list of frames Fr (state.bend), on any base stack kf of the machine.
   Each move (S.Res): one K step or more, and Eval's steps, or no Eval step and a smaller mw.
   A spine of a def's call evaluates all arguments first, also when Eval is stuck at an earlier one.
   als(s) says whether this did not happen; a state that is not alive never ends with a value.
 
-RUNS THAT START IN THE MIDDLE
-  s: any Cf with S.Ok(s, ds); kf: any frames of the machine. The machine's state is
-  S.kst(Sigs.of(ds), s, kf), and Eval's term is S.tms(s).
-  Fw.sound     if n steps end at e (done{v} or wrong{}), then Eval gets from S.tms(s) to the term of
-               a full ghost g, and the machine gets from Step.ret(val g, kf) to e.
-  Bw.complete  if S.als(s), and Eval gets from S.tms(s) to a value u, then the machine gets to
-               Step.ret(val g, kf), for a full ghost g with the term u.
-  calls.bend   call.sound, call.complete: s is the call of a full ghost with a list of values.
-               def.data: if Eval gets from a def on data to the data u, the machine gets to
-               Step.ret(Val.of(u), kf). pair.of: the parts of a pair are ghosts too (a session
-               goes on with the k of its Do{req, k}).
+RUNS THAT START IN THE MIDDLE (turn.bend, calls.bend)
+  Of(ds, v, t)         the K value v is Eval's value t
+  Same(ds, kf, s, t)   K's step s, on the frames kf, and Eval's term t are at the same place
+  Starts  first: main on the input; call: Step.app of a value on a value (Of, Of);
+          calls.def.start: Step.call of a def on related arguments (Args)
+  Ends    sound, complete, never_wrong: a turn (kf = Nil{}); mid: under any frames kf, K gets to
+          Step.ret(v, kf) with Of(ds, v, u) for Eval's value u; so: what K's end e says
+  Values  input, data: Val.of(t) is t; out: the same bytes; vl: t is a value of Eval;
+          calls.pair.k, pair.e: the components of a pair, from K's side and from Eval's side; Part:
+          a component or an argument, raw when it is dead (part.of: a live one is Of)
+  calls.def.data: what Eval gives for a call of a def on data, K gives, under any frames.
 
-A BOUND ON MEMORY (measured; nothing is proven; it waits for a decision)
-  Wanted: words(s) <= A x (the largest term of Eval's run) + C, for the states s at the end of a
-  block: what the last instruction hands on, and the frames. (Only the start of a block can collect.
-  In the middle of a block the environment names a list and its parts at the same time.)
-  Now no A is true. The value of a partial application is a closure of the place where the walk
-  waits, with all variables of that place, but Eval's term is only the def and its arguments:
-    \x. (\b1. (\b2. .. \y. (b1, (b2, ..))) x) x   holds its argument once for each b
-    \p. (\{a x}. \y. (p, (a, x))) p               holds a pair and its parts: as trees, that doubles
-                                                    at each level
-  Without partial applications A is 4: \y. x is 1 node, and a closure, a pointer to a list, and a
-  list of one value.
-  Proposed, both needed, then A = 2.5 and C = 0:
-   1. K and Naive: a def's case tree takes the list of all its arguments at once, and tests whether
-      one is left where the walk may wait; a partial application is the def and the list of its
-      arguments. Two instructions more: more (has the list a value), again (run the def on its
-      earlier arguments and one more).
-   2. Below K: a list of one value is this value, with no cell. (An entry is never a list itself.)
-  The worst case is then a leaf of a case tree that runs while one argument waits: 5 words, 2 nodes.
-  All other forms of values and frames need at most 2.
-  Prototype of 1, the loops and the searches: scratchpad/mem (prototype.patch, lib.ts, fam*.ts,
-  real*.ts, search.ts, slack.ts). It changes the proofs of the walk of a case tree and of calls
-  (kw*, flds*, sigs, ghost, state*, sim*); the three laws keep their text.
-  For the proof: a move (S.Res.go) says only that K gets from one Cf to the next in some steps
-  (KR1). It must also say that each end of a block on the way is small enough.
+A BOUND ON MEMORY (the measure is in spec.bend; the law is not proven yet)
+  Wanted: for each state of K at the end of a block on the way of a turn,
+      2 x words(s) <= 5 x (the largest term of Eval's turn, Program.largest.go).
+  Each move carries the peak w of its words (S.Res.go). To do: the bound of w by the sizes of
+  Eval's terms before and after the move, and the induction of bwd with it. The parts:
+   1. a captured environment is not larger than the term it comes from: each variable that a code
+      needs (N.ms) occurs in the term
+   2. 2 x words(val g) + 5 <= 5 x size(tm g), for each ghost that is a value or a thunk
+   3. 2 x words(kfr f) <= 5 x (the nodes of the context cxf f), for each frame
+   4. the raw runs (rawk) and the constants (const.lit.k), which end many blocks
+  The worst case is a leaf of a case tree that runs while one argument waits: 5 words, 2 nodes.
+  The search for it: scratchpad/mem (lib.ts, fam*.ts, real*.ts, search.ts, slack.ts).

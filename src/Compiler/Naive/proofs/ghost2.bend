@@ -11,6 +11,7 @@ import ./kit.bend as K
 import ./nodes.bend as N
 import ./nodes2.bend as M
 import ./walk.bend as W
+import ./kind.bend as Kd
 import ./eval.bend as E
 import ./ghost.bend as Gh
 
@@ -798,6 +799,10 @@ def lv.or(q: Bk.Quan, fa: Bool, -ds: List<&2, Bk.Def>, -a: Bk.Term, h: {Bool.or(
 def VF(g: Gh.G, -ds: List<&2, Bk.Def>) -> Data:
   K.P2(Gh.Imp(Gh.full(g), E.Vl(ds, Gh.tm(g))), {vargs(ds, Gh.xa(g)) == True{} : Bool})
 
+def ref.vl(+k: List<&2, Word(8n)>, +v: Bk.Term, +ds: List<&2, Bk.Def>, hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, h: Sigma<&2, &2, Bk.Term, u => Sigma<&2, &2, List<&2, Bk.Term>, e => {W.WP(v, Nil{}, Nil{}) == W.WR.waits{u, e} : W.WR}>>) -> E.Vl(ds, Bk.Term.Ref{k}):
+  (+u, +e, hw) = h
+  rt.vl(Nil{}, k, v, ds, u, e, hb, hw, {==})
+
 def vf(g: Gh.G, +ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)) -> VF(g, ds):
   match g:
     case Gh.G.opq{t}:
@@ -809,7 +814,7 @@ def vf(g: Gh.G, +ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)) -> VF(g, ds):
         K.p2.fst(Gh.Imp(Gh.full(b), E.Vl(ds, Gh.tm(b))), {vargs(ds, Gh.xa(b)) == True{} : Bool}, vf(b, ds, hb))), {==})
     case Gh.G.ref{+k, +v}:
       (hb, hu) = h
-      (rt.vl(Nil{}, k, v, ds, v, Nil{}, hb, node.waits(v, Nil{}, hu), {==}), {==})
+      (ref.vl(k, v, ds, hb, Kd.wr.wait(W.WP(v, Nil{}, Nil{}), Kd.fun.waits(v, hu))), {==})
     case Gh.G.fun{u, es}:
       (hu, _) = h
       (node.vl(u, ds, Gh.te(es), hu), {==})

@@ -278,10 +278,18 @@ def le.rwt(a: Nv.Out, b: Nv.Out, tn: List<&2, Bool>, ha: {le(N.ms(a), tn) == Tru
     case Nv.Out{+sa, _, _, _, _} Nv.Out{+sb, _, _, _, _}:
       le.or(sa, sb, tn, ha, hb)
 
-def le.tup(-q: Bk.Quan, a: Nv.Out, b: Nv.Out, tn: List<&2, Bool>, ha: {le(N.ms(a), tn) == True{} : Bool}, hb: {le(N.ms(b), tn) == True{} : Bool}) -> {le(N.ms(Nv.Tup.out(q, a, b)), tn) == True{} : Bool}:
-  match a b:
-    case Nv.Out{+sa, _, _, _, _} Nv.Out{+sb, _, _, _, _}:
+def le.tup.of(c: Maybe<&2, Cd.Val>, -q: Bk.Quan, +sa: List<&2, Bool>, -ca: Cd.Code, -ra: Cd.Code, +sb: List<&2, Bool>, -cb: Cd.Code, -rb: Cd.Code, tn: List<&2, Bool>, ha: {le(sa, tn) == True{} : Bool}, hb: {le(sb, tn) == True{} : Bool}) ->
+  {le(N.ms(Nv.Tup.out.of(c, q, sa, ca, ra, sb, cb, rb)), tn) == True{} : Bool}:
+  match c:
+    case Some{_}:
+      {==}
+    case None{}:
       le.or(sa, sb, tn, ha, hb)
+
+def le.tup(+q: Bk.Quan, a: Nv.Out, b: Nv.Out, tn: List<&2, Bool>, ha: {le(N.ms(a), tn) == True{} : Bool}, hb: {le(N.ms(b), tn) == True{} : Bool}) -> {le(N.ms(Nv.Tup.out(q, a, b)), tn) == True{} : Bool}:
+  match a b:
+    case Nv.Out{+sa, +ca, +ra, _, _} Nv.Out{+sb, +cb, +rb, _, _}:
+      le.tup.of(Nv.Tup.const(q, Nv.Code.const(ra), Nv.Code.const(rb)), q, sa, ca, ra, sb, cb, rb, tn, ha, hb)
 
 def le.lam(+me: Maybe<&2, List<&2, Word(8n)>>, ds: List<&2, Nv.Pend>, -q: Bk.Quan, b: Nv.Out, -t: Bool, tn: List<&2, Bool>, h: {le(N.ms(b), Con{t, tn}) == True{} : Bool}) -> {le(N.ms(Nv.Lam.out(me, ds, q, b)), tn) == True{} : Bool}:
   match b:

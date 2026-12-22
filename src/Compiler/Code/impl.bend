@@ -299,6 +299,14 @@ def Step.ret(v: Val, fs: List<&2, Frame>) -> Step:
     case Con{Frame{f, vs}, rest}:
       Step.next{State{f, Val.snoc(vs, v), rest}}
 
+# end with the constant v: a pair is built from its components
+def Step.lit(v: Val, fs: List<&2, Frame>) -> Step:
+  match v:
+    case Val.tup{q, a, b}:
+      Step.next{State{Code.lit{a}, Val.nil{}, Con{Frame{Code.push{Code.pair_b(q), [Atom.loc{0n}], Code.lit{b}}, Val.nil{}}, fs}}}
+    case v0:
+      Step.ret(v0, fs)
+
 # end with the value of the unevaluated v, a pair of the quantity q when
 # dead: only its second component runs
 def Step.eval.tup(dead: Bool, q: Bk.Quan, a: Val, b: Val, fs: List<&2, Frame>) -> Step:
@@ -506,7 +514,7 @@ def State.step(+ds: List<&2, Def>, s: State) -> Step:
         case Code.ret{a}:
           Step.with(Atom.val(ds, e, a), v => Step.ret(v, fs))
         case Code.lit{v}:
-          Step.ret(v, fs)
+          Step.lit(v, fs)
         case Code.eval{a}:
           Step.with(Atom.val(ds, e, a), v => Step.eval(v, fs))
         case Code.app{d, f, x}:

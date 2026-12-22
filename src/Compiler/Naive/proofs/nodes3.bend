@@ -122,9 +122,6 @@ def len.snocs(L: List<&2, Cd.Val>, +X: Cd.Val, +i: Nat, hn: {V.len(X) == i : Nat
 def case.env(Z: Cd.Val, E: Cd.Val, +pr: Cd.Val, +r: Cd.Val) -> Cd.Val:
   Cd.Val.con{E, Cd.Val.con{Cd.Val.con{pr, r}, Cd.Val.con{Z, Cd.Val.con{pr, Cd.Val.con{r, Cd.Val.nil{}}}}}}
 
-def case.if(hit: Bool, +vs: Maybe<&2, Cd.Val>, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>) -> Cd.Step:
-  Cd.Step.case.if(hit, vs, h, m, X, fs)
-
 def case.lab(rq: Bk.Quan, +j: List<&2, Word(8n)>, +b: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>, hd: {Cd.Quan.is_dead(rq) == False{} : Bool}) ->
   {Cd.Step.case(Cd.Val.tup{rq, Cd.Val.lab{j}, b}, k, n, h, m, X, fs) == Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, b), h, m, X, fs) : Cd.Step}:
   match rq:

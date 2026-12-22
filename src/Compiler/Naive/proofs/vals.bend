@@ -24,16 +24,6 @@ def some.is(m: Maybe<&2, Cd.Val>) -> Type:
 def some.no(-G: Type, -v: Cd.Val, e: {None{} == Some{v} : Maybe<&2, Cd.Val>}) -> G:
   Empty.absurd(G, (%Equal.sym(Maybe<&2, Cd.Val>, None{}, Some{v}, e) : some.is(_); Unit{} : Empty))
 
-def some.get(+d: Cd.Val, m: Maybe<&2, Cd.Val>) -> Cd.Val:
-  match m:
-    case Some{x}:
-      x
-    case None{}:
-      d
-
-def some.eq(+a: Cd.Val, -b: Cd.Val, e: {Some{a} == Some{b} : Maybe<&2, Cd.Val>}) -> {a == b : Cd.Val}:
-  Equal.cong(Maybe<&2, Cd.Val>, Cd.Val, m => some.get(a, m), Some{a}, Some{b}, e)
-
 def at.old(X: Cd.Val, i: Nat, +w: Cd.Val, -v: Cd.Val, h: {Cd.Val.at(X, i) == Some{v} : Maybe<&2, Cd.Val>}) ->
   {Cd.Val.at(Cd.Val.snoc(X, w), i) == Some{v} : Maybe<&2, Cd.Val>}:
   match X:
@@ -168,17 +158,3 @@ def ext.con(-X: Cd.Val, +w: Cd.Val, -Y: Cd.Val, x: Ext(Cd.Val.snoc(X, w), Y)) ->
 
 def ext.con2(-X: Cd.Val, +v: Cd.Val, +w: Cd.Val, -Y: Cd.Val, x: Ext(Cd.Val.snoc(Cd.Val.snoc(X, v), w), Y)) -> Ext(X, Y):
   ext.con(X, v, Y, ext.con(Cd.Val.snoc(X, v), w, Y, x))
-
-def snocs_app(W: List<&2, Cd.Val>, +Z: List<&2, Cd.Val>, +X: Cd.Val) ->
-  {snocs(List.append(&2, Cd.Val, W, Z), X) == snocs(Z, snocs(W, X)) : Cd.Val}:
-  match W:
-    case Nil{}:
-      {==}
-    case Con{+w, rest}:
-      snocs_app(rest, Z, Cd.Val.snoc(X, w))
-
-def ext.trans(+X: Cd.Val, -Y: Cd.Val, -Z: Cd.Val, x: Ext(X, Y), y: Ext(Y, Z)) -> Ext(X, Z):
-  (+W, e) = x
-  (+U, g) = y
-  (List.append(&2, Cd.Val, W, U), Equal.trans(Cd.Val, snocs(List.append(&2, Cd.Val, W, U), X), snocs(U, snocs(W, X)), Z,
-    snocs_app(W, U, X), (%Equal.sym(Cd.Val, snocs(W, X), Y, e) : {snocs(U, _) == Z : Cd.Val}; g : {snocs(U, snocs(W, X)) == Z : Cd.Val})))

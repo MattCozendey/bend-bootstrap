@@ -9,10 +9,8 @@ import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ./kit.bend as K
 import ./pick.bend as P
-import ./nodes.bend as N
 import ./ghost.bend as Gh
 import ./weight.bend as Wt
-import ./arity.bend as Ar
 import ./ctx.bend as Cx
 import ./pend.bend as Pd
 import ./raw.bend as Rw
@@ -29,8 +27,8 @@ def add2(+e: Nat, +c: Nat) -> {Nat.add(e, 2n+c) == 2n+Nat.add(e, c) : Nat}:
 def add4(+e: Nat, +c: Nat) -> {Nat.add(e, 4n+c) == 4n+Nat.add(e, c) : Nat}:
   Equal.trans(Nat, Nat.add(e, 4n+c), 2n+Nat.add(e, 2n+c), 4n+Nat.add(e, c), add2(e, 2n+c), Equal.cong(Nat, Nat, n => 2n+n, Nat.add(e, 2n+c), 2n+Nat.add(e, c), add2(e, c)))
 
-def cnt.s(+R: Gh.G, +r: List<&2, S.SI>, +v: Bk.Term, h: {Ar.few(Nv.Term.arity(v), Nat.add(S.rln(R), 1n+S.sln(r))) == True{} : Bool}) -> {Ar.few(Nv.Term.arity(v), 1n+Nat.add(S.rln(R), S.sln(r))) == True{} : Bool}:
-  %K.add_succ(S.rln(R), S.sln(r)) : {Ar.few(Nv.Term.arity(v), _) == True{} : Bool}
+def cnt.s(+R: Gh.G, +r: List<&2, S.SI>, +v: Bk.Term, h: S.Few(Nat.add(S.rln(R), 1n+S.sln(r)), v)) -> S.Few(1n+Nat.add(S.rln(R), S.sln(r)), v):
+  %K.add_succ(S.rln(R), S.sln(r)) : S.Few(_, v)
   h
 
 # The next argument

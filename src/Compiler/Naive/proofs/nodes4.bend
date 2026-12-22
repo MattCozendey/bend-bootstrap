@@ -293,14 +293,3 @@ def call.bad(-kd: List<&2, Cd.Def>, d: Bool, dead: Bool, -f: Cd.Code, -vs: Cd.Va
 
 # Partial applications
 # --------------------
-
-# a node of the case tree of k that finds no argument ends with the def k on the
-# arguments Z
-def wait.run(+k: List<&2, Word(8n)>, +dead: Bool, +s: List<&2, Bool>, +c: Cd.Code, -kd: List<&2, Cd.Def>, +E: Cd.Val, +Z: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  K.KV(kd, N.St(Nv.Out.code(Nv.Fun.out(Nil{}, Some{k}, dead, s, c)), N.en2(Z, E, Cd.Val.nil{}), fs), Cd.Val.pap{k, dead, Z}, fs):
-  (2n, {==})
-
-# and it goes on when there is one
-def more.run(+k: List<&2, Word(8n)>, +dead: Bool, +s: List<&2, Bool>, +c: Cd.Code, -kd: List<&2, Cd.Def>, +E: Cd.Val, +a: Cd.Val, +b: Cd.Val, +Z: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  K.KR1(kd, N.St(Nv.Out.code(Nv.Fun.out(Nil{}, Some{k}, dead, s, c)), N.en2(Z, E, Cd.Val.con{a, b}), fs), N.St(c, N.en2(Z, E, Cd.Val.con{a, b}), fs)):
-  (0n, {==})

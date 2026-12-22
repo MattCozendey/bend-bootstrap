@@ -14,11 +14,9 @@ import ./ctx.bend as Cx
 import ./pend.bend as Pd
 import ./raw.bend as Rw
 import ./rawk.bend as Rk
-import ./sigs.bend as Sg
 import ./state.bend as S
 import ./state3.bend as S3
 import ./state2.bend as S2
-import ./ghost2.bend as G2
 import ./enter.bend as En
 import ./simc.bend as Sc
 
@@ -34,7 +32,7 @@ def r.fun0(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&
   +A = {Gh.G.arg{q, g, Gh.G.nil{}} : Gh.G}
   +kf2 = S.kfs(Nv.Sigs.of(ds), fs, kf)
   +hr = {(Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), hw, {==}) : Gh.wf(A, ds)}
-  Sc.cal.k(ds, kf, S.Cf.ret{g, Con{S.Fr.fun0{q, k, v}, fs}}, k, v, A, fs, En.call(ds, k, v, q, g, Gh.G.nil{}, kf2, S.fw(fs), hd, hr, Sc.wt.nl(S2.rwp(v, Gh.G.nil{}), v, Nil{}, G2.node.waits(v, Nil{}, ht))), {==}, hf, hd, hr, S3.ref.vl(k, v, ds, hd),
+  Sc.cal.k(ds, kf, S.Cf.ret{g, Con{S.Fr.fun0{q, k, v}, fs}}, k, v, A, fs, En.call(ds, k, v, q, g, Gh.G.nil{}, kf2, S.fw(fs), hd, hr, S2.nl(Gh.G.nil{}, v, ht, {==})), {==}, hf, hd, hr, S3.ref.vl(k, v, ds, hd),
     K.rw(Gh.vl(Nv.Sigs.of(ds), A), kf2), (1n, {==}), {==}, {==}, 1n, {==})
 
 def r.start(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +x: Gh.G, hxf: {Gh.full(x) == True{} : Bool}, hxw: Gh.wf(x, ds)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.start{x}, fs}}>:

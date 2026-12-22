@@ -248,11 +248,11 @@ def wf(g: G, -ds: List<&2, Bk.Def>) -> Data:
     case G.tup{_, a, b}:
       K.P2(wf(a, ds), wf(b, ds))
     case G.ref{+k, +v}:
-      K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {El.Term.takes(v) == True{} : Bool})
+      K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {Nv.Term.is_fun(v) == True{} : Bool})
     case G.fun{u, es}:
       K.P2({El.Term.takes(u) == True{} : Bool}, wf(es, ds))
     case G.par{+k, +v, +xs, +u, +e}:
-      K.P2(K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {El.Term.takes(v) == True{} : Bool}), K.P2({El.Term.takes(u) == True{} : Bool},
+      K.P2(K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {Nv.Term.is_fun(v) == True{} : Bool}), K.P2({El.Term.takes(u) == True{} : Bool},
         K.P2({W.WP(v, Nil{}, rapp(xa(xs), Nil{})) == W.WR.waits{u, e} : W.WR}, wf(xs, ds))))
     case G.thk{u, es}:
       K.P2({runs(u) == True{} : Bool}, wf(es, ds))

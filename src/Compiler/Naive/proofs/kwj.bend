@@ -13,7 +13,6 @@ import ./nodes.bend as N
 import ./nodes2.bend as M
 import ./ghost.bend as Gh
 import ./ghost2.bend as G2
-import ./walk.bend as W
 import ./eval.bend as E
 import ./evn.bend as Ev
 import ./pend.bend as Pd

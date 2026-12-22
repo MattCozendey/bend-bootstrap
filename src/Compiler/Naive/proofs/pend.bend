@@ -260,13 +260,6 @@ def live.of(q: Bk.Quan, h: {Cd.Quan.is_dead(q) == False{} : Bool}) -> {El.Quan.l
     case Bk.Quan.Q2{}:
       {==}
 
-def or3.t(b: Bool, -c: Bool, h: {b == True{} : Bool}) -> {Bool.or(b, c) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      K.ff({c == True{} : Bool}, h)
-
 def two.fst(r: Bk.Quan, q: Bk.Quan, b1: Bool, fa: Bool, -fb: Bool, h: {Bool.or(b1, Bool.or(False{}, Bool.or(Cd.Quan.is_dead(r), fa) && fb)) == True{} : Bool}) ->
   {Bool.or(b1, Bool.or(Cd.Quan.is_dead(El.Quan.fld(r, q)), fa)) == True{} : Bool}:
   match r q b1 fa:

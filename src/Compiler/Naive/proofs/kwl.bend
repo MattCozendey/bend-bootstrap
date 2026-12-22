@@ -12,7 +12,6 @@ import ./pick.bend as P
 import ./nodes.bend as N
 import ./nodes4.bend as L
 import ./ghost.bend as Gh
-import ./walk.bend as W
 import ./evn.bend as Ev
 import ./pend.bend as Pd
 import ./kwt.bend as Kt

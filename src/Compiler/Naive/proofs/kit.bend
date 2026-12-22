@@ -292,6 +292,13 @@ def ke.pre(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat
 def KX(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
   Sigma<&2, &2, Nat, w => KE(kd, s, t, w)>
 
+def KY(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step) -> Data:
+  Sigma<&2, &2, Nat, w => KP(kd, s, t, w)>
+
+def ke.ky(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat, p: KE(kd, a, b, w), q: KY(kd, b, c)) -> KY(kd, a, c):
+  (+v, k) = q
+  (Nat.max(v, w), kp.trans(kd, a, b, c, w, v, ke.kp(kd, a, b, w, p), k))
+
 def kx.pre(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: KR(kd, a, b), q: KX(kd, b, c)) -> KX(kd, a, c):
   (+w, k) = q
   (w, ke.pre(kd, a, b, c, w, p, k))
@@ -305,16 +312,8 @@ def kx.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: KX
 def kr.trans2(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, p: KR(kd, a, b), q: KR1(kd, b, c)) -> KR1(kd, a, c):
   ke.pre(kd, a, b, c, 0n, p, q)
 
-def kr.eq(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -c: Cd.Step, e: {b == c : Cd.Step}, p: KR(kd, a, b)) -> KR(kd, a, c):
-  %e : KR(kd, a, _)
-  p
-
 def ke.eq(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -c: Cd.Step, -w: Nat, e: {b == c : Cd.Step}, p: KE(kd, a, b, w)) -> KE(kd, a, c, w):
   %e : KE(kd, a, _, w)
-  p
-
-def kr1.eq(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -c: Cd.Step, e: {b == c : Cd.Step}, p: KR1(kd, a, b)) -> KR1(kd, a, c):
-  %e : KR1(kd, a, _)
   p
 
 # The machine's own run

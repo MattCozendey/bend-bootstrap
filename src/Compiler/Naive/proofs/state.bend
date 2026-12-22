@@ -64,6 +64,9 @@ type Cf is Data:
   Cf.bd{i: Nat, fs: List<&2, Fr>}
   # the call of f with x
   Cf.cal{f: Gh.G, q: Bk.Quan, x: Gh.G, fs: List<&2, Fr>}
+  # the call of the def k, of the body v, with the arguments R and then a. A run
+  # that starts in the middle can start here
+  Cf.dc{k: List<&2, Word(8n)>, v: Bk.Term, q: Bk.Quan, a: Gh.G, R: Gh.G, fs: List<&2, Fr>}
 
 # the state that runs the raw value g
 def mkraw(g: Gh.G, fs: List<&2, Fr>) -> Cf:
@@ -204,6 +207,8 @@ def kst(+ds: List<&2, Bk.Def>, s: Cf, kf: List<&2, Cd.Frame>) -> Cd.Step:
       N.St(Cd.Code.stuck{}, Cd.Val.nil{}, kfs(Nv.Sigs.of(ds), fs, kf))
     case Cf.cal{f, q, x, fs}:
       Cd.Step.app(Nv.Book.code(ds), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), f), Gh.val(Nv.Sigs.of(ds), x), kfs(Nv.Sigs.of(ds), fs, kf))
+    case Cf.dc{+k, _, q, a, R, fs}:
+      Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{q, a, R}), kfs(Nv.Sigs.of(ds), fs, kf))
 
 # Eval
 # ----
@@ -267,6 +272,8 @@ def tms(s: Cf) -> Bk.Term:
       Cx.plugs(cx(fs), Bk.Term.Var{i})
     case Cf.cal{f, q, x, fs}:
       Cx.plugs(cx(fs), Bk.Term.App{q, Gh.tm(f), Gh.tm(x)})
+    case Cf.dc{k, _, q, a, R, fs}:
+      Cx.plugs(cx(fs), Gh.rt(Gh.xa(Gh.G.arg{q, a, R}), k))
 
 # Calls that Eval does not get to
 # -------------------------------
@@ -307,6 +314,8 @@ def als(s: Cf) -> Bool:
     case Cf.bd{_, fs}:
       al(fs)
     case Cf.cal{_, _, _, fs}:
+      al(fs)
+    case Cf.dc{_, _, _, _, _, fs}:
       al(fs)
 
 # The measure
@@ -394,13 +403,15 @@ def mw(s: Cf) -> Nat:
       fw(fs)
     case Cf.cal{_, _, _, fs}:
       1n+fw(fs)
+    case Cf.dc{_, _, _, _, _, fs}:
+      1n+fw(fs)
 
 # Invariants
 # ----------
 
 # v is the body of the def k, a function
 def DefOk(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -v: Bk.Term) -> Data:
-  K.P2({Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {El.Term.takes(v) == True{} : Bool})
+  K.P2({Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {Nv.Term.is_fun(v) == True{} : Bool})
 
 def rln(R: Gh.G) -> Nat:
   match R:
@@ -416,10 +427,18 @@ def sln(rest: List<&2, SI>) -> Nat:
     case Con{_, r}:
       1n+sln(r)
 
+# the walk of v, the body of a function, ends at no leaf after n arguments
+def Few(n: Nat, -v: Bk.Term) -> Data:
+  match n:
+    case 0n:
+      Gh.Tt()
+    case 1n+m:
+      {Ar.few(Nv.Term.arity(v), 1n+m) == True{} : Bool}
+
 # i arguments, one more, and rest are the arguments of a call of a def of the
-# body v: the walk of v needs them all
-def CntOk(-i: Nat, -rest: List<&2, SI>, -v: Bk.Term) -> Data:
-  {Ar.few(Nv.Term.arity(v), Nat.add(i, sln(rest))) == True{} : Bool}
+# body v: its walk needs them all
+def CntOk(+i: Nat, rest: List<&2, SI>, -v: Bk.Term) -> Data:
+  Few(Nat.add(i, sln(rest)), v)
 
 def AOk(xs: List<&2, Pd.AI>, +t: Bool, -ds: List<&2, Bk.Def>) -> Data:
   match xs:
@@ -492,6 +511,8 @@ def Ok(s: Cf, -ds: List<&2, Bk.Def>) -> Data:
       FsOk(fs, ds)
     case Cf.cal{+f, q, +x, fs}:
       K.P2({Gh.full(f) == True{} : Bool}, K.P2(Gh.wf(f, ds), K.P2({Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, K.P2(Gh.wf(x, ds), FsOk(fs, ds)))))
+    case Cf.dc{+k, +v, q, +a, +R, fs}:
+      K.P2(DefOk(ds, k, v), K.P2(Gh.wf(Gh.G.arg{q, a, R}, ds), K.P2(Few(rln(R), v), FsOk(fs, ds))))
 
 # Moves
 # -----

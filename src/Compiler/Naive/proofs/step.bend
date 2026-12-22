@@ -19,6 +19,7 @@ import ./simh.bend as Sh
 import ./simsa.bend as Sz
 import ./simr.bend as Sr
 import ./simc.bend as Sc
+import ./sims.bend as Ss
 import ./simq.bend as Sq
 
 # the term u runs
@@ -81,9 +82,9 @@ def ret(f: S.Fr, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: 
       Sr.r.fun0(ds, kf, g, fs, hg, hw, hf, q, k, v, h1)
     case S.Fr.app{+t, +q, +x, +xs}:
       Sa.r.app(ds, kf, g, fs, hg, hw, hf, t, q, x, xs, h)
-    case S.Fr.sl{+k, +v, +R, +q, +rest, +es, +n}:
+    case S.Fr.sl{+k, +v, +R, +q, +rest, +es}:
       (h0, h1, h2, h3, h4) = h
-      Sq.r.sl(ds, kf, g, fs, hg, hw, hf, k, v, R, q, rest, es, n, h1, h2, h3, h4)
+      Sq.r.sl(ds, kf, g, fs, hg, hw, hf, k, v, R, q, rest, es, h1, h2, h3, h4)
     case S.Fr.let{+q, +f0, +es}:
       (h0, h1) = h
       Sr2.r.let(ds, kf, g, fs, hg, hw, hf, q, f0, es, h0, h1)
@@ -121,12 +122,12 @@ def step(s: S.Cf, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, h: S.Ok(s, ds)
     case S.Cf.ev{+u, +es, +fs}:
       (h0, h1) = h
       ev(u, ds, kf, es, fs, h0, h1)
-    case S.Cf.sa{+u, +es, +k, +v, +rest, +n, +fs}:
-      (h0, h1, h2, +i, h3, h4) = h
-      Sz.sa(ds, kf, u, es, k, v, rest, n, fs, h0, h1, h2, i, h3, h4)
-    case S.Cf.sp{+k, +v, +q, +a, +R, +rest, +es, +n, +fs}:
+    case S.Cf.sa{+u, +es, +k, +v, +rest, +fs}:
+      (h0, h1, h2, h3) = h
+      Sz.sa(ds, kf, u, es, k, v, rest, fs, h0, h1, h2, h3)
+    case S.Cf.sp{+k, +v, +q, +a, +R, +rest, +es, +fs}:
       (h0, h1, h2, h3, h4) = h
-      Sq.sp(ds, kf, k, v, q, a, R, rest, es, n, fs, h0, h1, h2, h3, h4)
+      Sq.sp(ds, kf, k, v, q, a, R, rest, es, fs, h0, h1, h2, h3, h4)
     case S.Cf.ret{+g, +fs}:
       (h0, h1, h2) = h
       rets(fs, ds, kf, g, h0, h1, h2)
@@ -138,3 +139,6 @@ def step(s: S.Cf, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, h: S.Ok(s, ds)
     case S.Cf.cal{+f, +q, +x, +fs}:
       (h0, h1, h2, h3, h4) = h
       Sc.cal(ds, kf, q, x, fs, h2, h3, h4, f, h0, h1)
+    case S.Cf.dc{+k, +v, +q, +a, +R, +fs}:
+      (h0, h1, h2, h3) = h
+      Ss.dc(ds, kf, k, v, q, a, R, fs, h0, h1, h2, h3)

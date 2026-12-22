@@ -16,7 +16,6 @@ import ./walk.bend as W
 import ./ctx.bend as Cx
 import ./evn.bend as Ev
 import ./pend.bend as Pd
-import ./mask.bend as Mk
 import ./kwt.bend as Kt
 import ./kwb.bend as Kb
 import ./state.bend as S
@@ -25,6 +24,8 @@ import ./state3.bend as S3
 import ./simk.bend as Sk
 import ./enter.bend as En
 import ./arity.bend as Ar
+import ./kind.bend as Kd
+import ./dead.bend as Dd
 
 # Calls that are stuck
 # --------------------
@@ -123,8 +124,8 @@ def cal.k(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +k: List<&2,
   +w: Nat, k0: K.KP(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), S.kfs(Nv.Sigs.of(ds), fs, kf)), w),
   +ea: {S.al(fs) == S.als(s) : Bool}, +et: {Cx.plugs(S.cx(fs), Gh.rt(Gh.xa(A), k)) == S.tms(s) : Bk.Term}, +dw: Nat, ew: {S.mw(s) == 1n+Nat.add(dw, S.fw(fs)) : Nat}) -> S.Res<ds, kf, s>:
   match c:
-    case En.CK{s0, t0, k1, r}:
-      Sk.kw.t(s0, t0, ds, kf, s, k, v, A, fs, nf, hf, hd, hr, hv, w,
+    case En.CK{s0, t0, w0, k1, r}:
+      Sk.kw.t(s0, t0, w0, ds, kf, s, k, v, A, fs, nf, hf, hd, hr, hv, w,
         K.kp.ke(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), S.kfs(Nv.Sigs.of(ds), fs, kf)), s0, w, 0n, k0, k1), ea, et, dw, ew, r)
 
 # the machine puts the argument after the others
@@ -169,22 +170,30 @@ def cal.par(b: Bool, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan
 # Defs
 # ----
 
-def cal.ref(b: Bool, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, S.Fr>, +hx: {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, +hxw: Gh.wf(x, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +eb: {Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v)) == b : Bool}) -> S.Res<ds, kf, S.Cf.cal{Gh.G.ref{k, v}, q, x, fs}>:
+def cal.ref.of(b: Bool, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, S.Fr>, +hx: {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, +hxw: Gh.wf(x, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +u: Bk.Term, +e: List<&2, Bk.Term>, +hw: {W.WP(v, Nil{}, Nil{}) == W.WR.waits{u, e} : W.WR}, +ht: {El.Term.takes(u) == True{} : Bool}, +hu: {Nv.Term.is_dead_fun(v) == Nv.Term.is_dead_fun(u) : Bool},
+  +eb: {Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v)) == b : Bool}) -> S.Res<ds, kf, S.Cf.cal{Gh.G.ref{k, v}, q, x, fs}>:
   match b:
     case True{}:
-      (_, +ht) = hd
       +kf2 = S.kfs(Nv.Sigs.of(ds), fs, kf)
       +A = {Gh.G.arg{q, x, Gh.G.nil{}} : Gh.G}
       +s = {S.Cf.cal{Gh.G.ref{k, v}, q, x, fs} : S.Cf}
-      cal.k(ds, kf, s, k, v, A, fs, En.call(ds, k, v, q, x, Gh.G.nil{}, kf2, S.fw(fs), hd, (hx, hxw, {==}), wt.nl(S2.rwp(v, Gh.G.nil{}), v, Nil{}, G2.node.waits(v, Nil{}, ht))), {==}, hf, hd, (hx, hxw, {==}), S3.ref.vl(k, v, ds, hd),
+      cal.k(ds, kf, s, k, v, A, fs, En.call(ds, k, v, q, x, Gh.G.nil{}, kf2, S.fw(fs), hd, (hx, hxw, {==}), wt.nl(S2.rwp(v, Gh.G.nil{}), u, e, hw)), {==}, hf, hd, (hx, hxw, {==}), S3.ref.vl(k, v, ds, hd),
         0n, K.kr.at(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), kf2),
           pap.ok(Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v)), Nv.Book.code(ds), k, Cd.Val.nil{}, Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), kf2, eb)), {==}, {==}, 0n, {==})
     case False{}:
-      (+hb, +ht) = hd
       +s = {S.Cf.cal{Gh.G.ref{k, v}, q, x, fs} : S.Cf}
-      t.stuck(ds, kf, s, 0n, k, v, Gh.G.arg{q, x, Gh.G.nil{}}, fs, hf, hb, (hx, hxw, {==}), S3.ref.vl(k, v, ds, (hb, ht)),
+      t.stuck(ds, kf, s, 0n, k, v, Gh.G.arg{q, x, Gh.G.nil{}}, fs, hf, S2.df.b(ds, k, v, hd), (hx, hxw, {==}), S3.ref.vl(k, v, ds, hd),
         K.kr.at(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.stuck{}, pap.no(Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v)), Nv.Book.code(ds), k, Cd.Val.nil{}, Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs, kf), eb)), {==}, {==},
-        dead.no(v, True{}, ds, Nil{}, q, Gh.tm(x), ht, eb, Kt.vx.of(True{}, False{}, q, x, ds, (hx, hxw))))
+        Equal.trans(W.WR, S2.rwp(v, Gh.G.arg{q, x, Gh.G.nil{}}), W.WP(u, e, [El.Arg{q, Gh.tm(x)}]), W.WR.none{}, Equal.sym(W.WR, W.WP(u, e, [El.Arg{q, Gh.tm(x)}]), S2.rwp(v, Gh.G.arg{q, x, Gh.G.nil{}}), par.wp(v, Gh.G.nil{}, u, e, q, x, hw)),
+          dead.no(u, True{}, ds, e, q, Gh.tm(x), ht, (%hu : {Cd.Bool.is_eq(Cd.Quan.is_dead(q), _) == False{} : Bool}; eb), Kt.vx.of(True{}, False{}, q, x, ds, (hx, hxw)))))
+
+def cal.ref.at(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, S.Fr>, +hx: {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, +hxw: Gh.wf(x, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +u: Bk.Term, +e: List<&2, Bk.Term>, +hw: {W.WP(v, Nil{}, Nil{}) == W.WR.waits{u, e} : W.WR}, h: K.P2({El.Term.takes(u) == True{} : Bool}, {Nv.Term.is_dead_fun(v) == Nv.Term.is_dead_fun(u) : Bool})) -> S.Res<ds, kf, S.Cf.cal{Gh.G.ref{k, v}, q, x, fs}>:
+  (ht, hu) = h
+  cal.ref.of(Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v)), ds, kf, q, x, fs, hx, hxw, hf, k, v, hd, u, e, hw, ht, hu, {==})
+
+def cal.ref(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +fs: List<&2, S.Fr>, +hx: {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}, +hxw: Gh.wf(x, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), w: Sigma<&2, &2, Bk.Term, u => Sigma<&2, &2, List<&2, Bk.Term>, e => {W.WP(v, Nil{}, Nil{}) == W.WR.waits{u, e} : W.WR}>>) -> S.Res<ds, kf, S.Cf.cal{Gh.G.ref{k, v}, q, x, fs}>:
+  (+u, +e, +hw) = w
+  cal.ref.at(ds, kf, q, x, fs, hx, hxw, hf, k, v, hd, u, e, hw, Dd.at(v, u, e, hw))
 
 # Values that are no function
 # ---------------------------
@@ -255,7 +264,7 @@ def cal(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q: Bk.Quan, +x: Gh.G, +
     case Gh.G.par{+k, +v, +xs, +u, +es}:
       cal.par(Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(u)), ds, kf, q, x, fs, hx, hxw, hf, k, v, xs, u, es, hw, {==})
     case Gh.G.ref{+k, +v}:
-      cal.ref(Cd.Bool.is_eq(Cd.Quan.is_dead(q), Nv.Term.is_dead_fun(v)), ds, kf, q, x, fs, hx, hxw, hf, k, v, hw, {==})
+      cal.ref(ds, kf, q, x, fs, hx, hxw, hf, k, v, hw, Kd.wr.wait(W.WP(v, Nil{}, Nil{}), Kd.fun.waits(v, S2.df.f(ds, k, v, hw))))
     case Gh.G.opq{+t}:
       cal.opq(ds, kf, q, x, fs, hx, hxw, hf, t, hw, ty.redex(t, ds, q, Gh.tm(x), hw))
     case Gh.G.bad{+i}:
