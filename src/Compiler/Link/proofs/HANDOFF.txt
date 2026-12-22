@@ -68,7 +68,8 @@ SESSIONS (files of "turn")
  world_of.bend, arity.bend: World from Sl.Good and Labs (the program uses the labels of its code)
  turn*.bend, start.bend, session.bend, session_of.bend: turns, the start, and the laws of sessions
 
-THE NUMBERS OF THE LINKER (files of "runs"): num_*.bend, label_laws.bend, lab_nums.bend: the laws of ../numbers.bend
+THE NUMBERS OF THE LINKER (files of "runs" and "codes"): num_*.bend, lab_nums.bend, and the fills of ../numbers.bend in
+fn_laws.bend, label_laws.bend, module_laws.bend
 
 THE LINKER: from Source.module(c) == Some{w} to Of(c, w)
  homes.bend       a home as a list of slots, and its object (Obj); at, has: what is at a number of the object
@@ -85,5 +86,6 @@ variable with an equation (el), the types have the words of the laws (List<&2, W
 programs are compared field by field (same.eq).
 
 LEFT
- Four laws of ../numbers.bend have no fill yet: a_function_is_at_its_number and two_functions_have_two_numbers ("codes"),
- the_module_is_its_functions and a_module_that_fits_is_small ("runs"). linked.bend uses all but the second one.
+ Nothing: the three laws of ../spec.bend have their fills in laws.bend, and those of ../numbers.bend theirs in
+ fn_laws.bend, label_laws.bend and module_laws.bend. laid.bend, nums.bend and linked.bend import these files, since a law
+ has no proof before its fill.

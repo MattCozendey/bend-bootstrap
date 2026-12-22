@@ -977,10 +977,11 @@ def Reach.lose(r: Bd.Walk<Engine>, ls: List<&2, Nt.Home>, ss: List<&2, Nt.Home>)
     case Bd.Walk{_, +hs, k, ts, st}:
       Reach.doubt(Doubt.go(32n, hs, Doubt{ls, Lk.Homes.none(Unit), Nil{}}), ss, hs, k, ts, st)
 
-def Loss.reach(r: Loss, ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
+# f: how many rounds the walk may take. As a Nat, a proof would count up to it
+def Loss.reach(f: U32, r: Loss, ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
   match r:
     case Loss{r0, ls}:
-      Reach.lose(Bd.Walk.go(~Engine, ~Engine.get, U32.to_nat(4294967295), r0), ls, ss)
+      Reach.lose(Bd.Walk.go(~Engine, ~Engine.get, U32.to_nat(f), r0), ls, ss)
 
 def Homes.list(hs: List<&2, Nt.Home>, r: Lk.Homes<Unit>) -> Lk.Homes<Unit>:
   match hs:
@@ -999,10 +1000,10 @@ def Homes.minus(hs: List<&2, Nt.Home>, +s: Lk.Homes<Unit>, r: List<&2, Nt.Home>)
 
 # the homes of the program from those before the edits. ss: the homes that the start
 # names now
-def Reach.next(la: Last, +st: Engine, +ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
+def Reach.next(f: U32, la: Last, +st: Engine, +ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
   match la:
     case Last{_, +hs, k, ps, _, ch}:
-      Loss.reach(Loss.all(Picked.names(ch), Loss{Bd.Walk{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, Nil{}, st}, Homes.below(Homes.minus(ps, Homes.list(ss, Lk.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})}), ss)
+      Loss.reach(f, Loss.all(Picked.names(ch), Loss{Bd.Walk{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, Nil{}, st}, Homes.below(Homes.minus(ps, Homes.list(ss, Lk.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})}), ss)
 
 def Last.homes(la: Last) -> Lk.Homes<Bd.Seen>:
   match la:
@@ -1010,7 +1011,7 @@ def Last.homes(la: Last) -> Lk.Homes<Bd.Seen>:
       hs
 
 def Engine.reach(+st: Engine, ss: List<&2, Nt.Home>) -> Bd.Walk<Engine>:
-  Reach.next(Engine.last(st), st, ss)
+  Reach.next(4294967295, Engine.last(st), st, ss)
 
 # The test of a program
 # ---------------------

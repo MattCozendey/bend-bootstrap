@@ -48,12 +48,12 @@ MEMORY
  eight.bend    numbers in two halves (Num) and their order; an address is 8 times a number of 32 bits
  memw.bend     Mem.at(j, m), Mem.put: words of 64 bits at the index j (29 bits); bytes in a word (nth)
  access.bend   Mem.word(j, m), Mem.set with a natural j; load.word, store.word, load.byte, store.byte;
-               word.set, word.other, word.zero, word.byte, word.byte.other; Has(p, j), Few(p)
+               word.set, word.other, word.byte, word.byte.other; Has(p, j), Few(p)
  host.bend     what the host does: read.bytes, write.bytes, read32 of a word's halves, fits
 THE INSTANCE
  table.bend    the table of functions: entry (the function i is at i)
  inst.bend     started: Wm.Wasm.instantiate of the bytes of m; Mod.fine(m) says all that m must fulfil
- funs.bend     func, sig, fun, canon, entry: what calls.bend asks for, for the instance of m; invoked: a call
+ funs.bend     func, sig, fun, entry: what calls.bend asks for, for the instance of m; invoked: a call
                of an export by the host
 
 PHASE 2 (the code: src/Compiler/{Native,Emit,Object,Module,Link}/impl.bend; the laws: src/Compiler/Link/spec.bend)
