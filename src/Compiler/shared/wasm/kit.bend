@@ -351,6 +351,15 @@ def lt.le.lt(a: Nat, b: Nat, c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}, g: {
     case 1n+p 1n+q 1n+r:
       lt.le.lt(p, q, r, h, g)
 
+def lt.weak(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_le(a, b) == True{} : Bool}:
+  match a b:
+    case 0n +b0:
+      le.of_zero(b0)
+    case 1n++p 0n:
+      ff({Nat.is_le(1n+p, 0n) == True{} : Bool}, h)
+    case 1n+p 1n+q:
+      lt.weak(p, q, h)
+
 def lt.ne(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_eq(a, b) == False{} : Bool}:
   match a b:
     case 0n 0n:

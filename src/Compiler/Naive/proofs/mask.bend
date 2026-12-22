@@ -205,22 +205,26 @@ def le.pick(s: List<&2, Bool>, h: {le(s, Nil{}) == True{} : Bool}) -> {P.pick(s,
     case Con{+b, +r}:
       K.ff({P.pick(Con{b, r}, Cd.Val.nil{}) == Cd.Val.nil{} : Cd.Val}, h)
 
-def ms.leaf(ds: List<&2, Nv.Pend>, o: Nv.Out) -> {N.ms(o) == N.ms(Nv.Out.leaf(ds, o)) : List<&2, Bool>}:
-  match ds o:
-    case Nil{} _:
+def ms.leaf(ds: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Out) -> {N.ms(o) == N.ms(Nv.Out.leaf(ds, me, o)) : List<&2, Bool>}:
+  match ds me o:
+    case Nil{} None{} _:
       {==}
-    case Con{_, _} Nv.Out{_, _, _, _, _}:
+    case Nil{} Some{_} Nv.Out{_, _, _, _, _}:
+      {==}
+    case Con{_, _} _ Nv.Out{_, _, _, _, _}:
       {==}
 
-def le.leaf(+ds: List<&2, Nv.Pend>, +o: Nv.Out, -tn: List<&2, Bool>, h: {le(N.ms(o), tn) == True{} : Bool}) -> {le(N.ms(Nv.Out.leaf(ds, o)), tn) == True{} : Bool}:
-  %ms.leaf(ds, o) : {le(_, tn) == True{} : Bool}
+def le.leaf(+ds: List<&2, Nv.Pend>, +me: Maybe<&2, List<&2, Word(8n)>>, +o: Nv.Out, -tn: List<&2, Bool>, h: {le(N.ms(o), tn) == True{} : Bool}) -> {le(N.ms(Nv.Out.leaf(ds, me, o)), tn) == True{} : Bool}:
+  %ms.leaf(ds, me, o) : {le(_, tn) == True{} : Bool}
   h
 
-def le.fun(ds: List<&2, Nv.Pend>, -dead: Bool, -s: List<&2, Bool>, -c: Cd.Code, -tn: List<&2, Bool>, h: {le(s, tn) == True{} : Bool}) -> {le(N.ms(Nv.Fun.out(ds, dead, s, c)), tn) == True{} : Bool}:
-  match ds:
-    case Nil{}:
+def le.fun(ds: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -dead: Bool, -s: List<&2, Bool>, -c: Cd.Code, -tn: List<&2, Bool>, h: {le(s, tn) == True{} : Bool}) -> {le(N.ms(Nv.Fun.out(ds, me, dead, s, c)), tn) == True{} : Bool}:
+  match ds me:
+    case Nil{} None{}:
       h
-    case Con{_, _}:
+    case Nil{} Some{_}:
+      h
+    case Con{_, _} _:
       h
 
 def le.var(i: Nat, tn: List<&2, Bool>, t: Maybe<&2, Bool>, e: {List.get(&2, Bool, tn, i) == t : Maybe<&2, Bool>}) -> {le(N.ms(Nv.Var.out(i, t)), tn) == True{} : Bool}:
@@ -279,15 +283,15 @@ def le.tup(-q: Bk.Quan, a: Nv.Out, b: Nv.Out, tn: List<&2, Bool>, ha: {le(N.ms(a
     case Nv.Out{+sa, _, _, _, _} Nv.Out{+sb, _, _, _, _}:
       le.or(sa, sb, tn, ha, hb)
 
-def le.lam(ds: List<&2, Nv.Pend>, -q: Bk.Quan, b: Nv.Out, -t: Bool, tn: List<&2, Bool>, h: {le(N.ms(b), Con{t, tn}) == True{} : Bool}) -> {le(N.ms(Nv.Lam.out(ds, q, b)), tn) == True{} : Bool}:
+def le.lam(+me: Maybe<&2, List<&2, Word(8n)>>, ds: List<&2, Nv.Pend>, -q: Bk.Quan, b: Nv.Out, -t: Bool, tn: List<&2, Bool>, h: {le(N.ms(b), Con{t, tn}) == True{} : Bool}) -> {le(N.ms(Nv.Lam.out(me, ds, q, b)), tn) == True{} : Bool}:
   match b:
     case Nv.Out{+s, +c, _, _, _}:
-      le.fun(ds, Cd.Quan.is_dead(q), Nv.Mask.tail(s), Nv.Lam.code(q, Nv.Pend.some(ds), s, c), tn, le.tail(s, t, tn, h))
+      le.fun(ds, me, Cd.Quan.is_dead(q), Nv.Mask.tail(s), Nv.Lam.code(me, q, Nv.Pend.some(ds), s, c), tn, le.tail(s, t, tn, h))
 
-def le.prj(ds: List<&2, Nv.Pend>, b: Nv.Out, tn: List<&2, Bool>, h: {le(N.ms(b), tn) == True{} : Bool}) -> {le(N.ms(Nv.Prj.out(ds, b)), tn) == True{} : Bool}:
+def le.prj(+me: Maybe<&2, List<&2, Word(8n)>>, ds: List<&2, Nv.Pend>, b: Nv.Out, tn: List<&2, Bool>, h: {le(N.ms(b), tn) == True{} : Bool}) -> {le(N.ms(Nv.Prj.out(me, ds, b)), tn) == True{} : Bool}:
   match b:
     case Nv.Out{+s, +c, _, _, _}:
-      le.fun(ds, False{}, s, Nv.Prj.code(Nv.Pend.some(ds), c), tn, h)
+      le.fun(ds, me, False{}, s, Nv.Prj.code(Nv.Pend.some(ds), c), tn, h)
 
 def le.needs(o: Nv.Mode, +sh: List<&2, Bool>, +sm: List<&2, Bool>, tn: List<&2, Bool>, ha: {le(sh, tn) == True{} : Bool}, hb: {le(sm, tn) == True{} : Bool}) -> {le(Nv.Mat.needs(o, sh, sm), tn) == True{} : Bool}:
   match o:
@@ -302,10 +306,10 @@ def le.needs(o: Nv.Mode, +sh: List<&2, Bool>, +sm: List<&2, Bool>, tn: List<&2, 
     case Nv.Mode.none{}:
       {==}
 
-def le.mat(ds: List<&2, Nv.Pend>, +o: Nv.Mode, -k: List<&2, Word(8n)>, a: Nv.Out, b: Nv.Out, tn: List<&2, Bool>, ha: {le(N.ms(a), tn) == True{} : Bool}, hb: {le(N.ms(b), tn) == True{} : Bool}) -> {le(N.ms(Nv.Mat.out(ds, o, k, a, b)), tn) == True{} : Bool}:
+def le.mat(+me: Maybe<&2, List<&2, Word(8n)>>, ds: List<&2, Nv.Pend>, +o: Nv.Mode, -k: List<&2, Word(8n)>, a: Nv.Out, b: Nv.Out, tn: List<&2, Bool>, ha: {le(N.ms(a), tn) == True{} : Bool}, hb: {le(N.ms(b), tn) == True{} : Bool}) -> {le(N.ms(Nv.Mat.out(me, ds, o, k, a, b)), tn) == True{} : Bool}:
   match a b:
     case Nv.Out{+sa, +ca, _, _, _} Nv.Out{+sb, +cb, _, _, _}:
-      le.fun(ds, False{}, Nv.Mat.needs(o, sa, sb), Nv.Mat.code(o, k, Nv.Pend.some(ds), sa, ca, sb, cb), tn, le.needs(o, sa, sb, tn, ha, hb))
+      le.fun(ds, me, False{}, Nv.Mat.needs(o, sa, sb), Nv.Mat.code(me, o, k, Nv.Pend.some(ds), sa, ca, sb, cb), tn, le.needs(o, sa, sb, tn, ha, hb))
 
 def le.run.p(p: Nv.Spine, -dead: Bool, +sf: List<&2, Bool>, -cf: Cd.Code, -af: Cd.Code, +sx: List<&2, Bool>, -x: Cd.Code, tn: List<&2, Bool>, hf: {le(sf, tn) == True{} : Bool}, hx: {le(sx, tn) == True{} : Bool}) ->
   {le(N.ms(Nv.Call.run.out(dead, p, sf, cf, af, sx, x)), tn) == True{} : Bool}:
@@ -317,96 +321,98 @@ def le.run.p(p: Nv.Spine, -dead: Bool, +sf: List<&2, Bool>, -cf: Cd.Code, -af: C
     case Nv.Spine.none{}:
       le.or(sf, sx, tn, hf, hx)
 
-def le.run(+ds: List<&2, Nv.Pend>, +dead: Bool, f: Nv.Out, x: Nv.Out, tn: List<&2, Bool>, hf: {le(N.ms(f), tn) == True{} : Bool}, hx: {le(N.ms(x), tn) == True{} : Bool}) ->
-  {le(N.ms(Nv.App.out(Nv.Call.run{}, dead, ds, f, x)), tn) == True{} : Bool}:
+def le.run(+me: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Nv.Pend>, +dead: Bool, f: Nv.Out, x: Nv.Out, tn: List<&2, Bool>, hf: {le(N.ms(f), tn) == True{} : Bool}, hx: {le(N.ms(x), tn) == True{} : Bool}) ->
+  {le(N.ms(Nv.App.out(me, Nv.Call.run{}, dead, ds, f, x)), tn) == True{} : Bool}:
   match f x:
     case Nv.Out{+sf, +cf, _, +af, +p} Nv.Out{+sx, +cx, +rx, _, _}:
-      le.leaf(ds, Nv.Call.run.out(dead, p, sf, cf, af, sx, Nv.Code.pick(dead, cx, rx)), tn, le.run.p(p, dead, sf, cf, af, sx, Nv.Code.pick(dead, cx, rx), tn, hf, hx))
+      le.leaf(ds, me, Nv.Call.run.out(dead, p, sf, cf, af, sx, Nv.Code.pick(dead, cx, rx)), tn, le.run.p(p, dead, sf, cf, af, sx, Nv.Code.pick(dead, cx, rx), tn, hf, hx))
 
-def ms.arg(ds: List<&2, Nv.Pend>, -s: List<&2, Bool>, -c: Cd.Code) -> {s == N.ms(Nv.Call.arg.out(ds, s, c)) : List<&2, Bool>}:
-  match ds:
-    case Nil{}:
+def ms.arg(ds: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -s: List<&2, Bool>, -c: Cd.Code) -> {s == N.ms(Nv.Call.arg.out(ds, me, s, c)) : List<&2, Bool>}:
+  match ds me:
+    case Nil{} None{}:
       {==}
-    case Con{_, _}:
+    case Nil{} Some{_}:
+      {==}
+    case Con{_, _} _:
       {==}
 
-def le.arg(t: Maybe<&2, Bool>, +v: Nat, +ds: List<&2, Nv.Pend>, +dead: Bool, f: Nv.Out, x: Nv.Out, +tn: List<&2, Bool>, hf: {le(N.ms(f), tn) == True{} : Bool}, eg: {List.get(&2, Bool, tn, v) == t : Maybe<&2, Bool>}) ->
-  {le(N.ms(Nv.App.out(cva(v, t), dead, ds, f, x)), tn) == True{} : Bool}:
+def le.arg(+me: Maybe<&2, List<&2, Word(8n)>>, t: Maybe<&2, Bool>, +v: Nat, +ds: List<&2, Nv.Pend>, +dead: Bool, f: Nv.Out, x: Nv.Out, +tn: List<&2, Bool>, hf: {le(N.ms(f), tn) == True{} : Bool}, eg: {List.get(&2, Bool, tn, v) == t : Maybe<&2, Bool>}) ->
+  {le(N.ms(Nv.App.out(me, cva(v, t), dead, ds, f, x)), tn) == True{} : Bool}:
   match t f:
     case Some{+b} Nv.Out{+s, +c, _, _, _}:
-      %ms.arg(ds, Nv.Mask.or(s, Nv.Mask.one(v)), Nv.Call.arg.code(Some{v}, dead, s, b, ds, c)) : {le(_, tn) == True{} : Bool}
+      %ms.arg(ds, me, Nv.Mask.or(s, Nv.Mask.one(v)), Nv.Call.arg.code(me, Some{v}, dead, s, b, ds, c)) : {le(_, tn) == True{} : Bool}
       le.or(s, Nv.Mask.one(v), tn, hf, le.one(v, tn, b, eg))
     case None{} Nv.Out{+s, +c, _, _, _}:
-      %ms.arg(ds, s, Nv.Call.arg.code(None{}, dead, s, True{}, ds, c)) : {le(_, tn) == True{} : Bool}
+      %ms.arg(ds, me, s, Nv.Call.arg.code(me, None{}, dead, s, True{}, ds, c)) : {le(_, tn) == True{} : Bool}
       hf
 
-def le.app(+ds: List<&2, Nv.Pend>, +dead: Bool, +f: Nv.Out, +x: Nv.Out, +tn: List<&2, Bool>, -tk: Bool, -raw: Bool, -y: Bk.Term, c: CV<tk, raw, y, tn>, hf: {le(N.ms(f), tn) == True{} : Bool}, hx: {le(N.ms(x), tn) == True{} : Bool}) ->
-  {le(N.ms(Nv.App.out(Nv.Call.mode(tk, raw, y, tn), dead, ds, f, x)), tn) == True{} : Bool}:
+def le.app(+me: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Nv.Pend>, +dead: Bool, +f: Nv.Out, +x: Nv.Out, +tn: List<&2, Bool>, -tk: Bool, -raw: Bool, -y: Bk.Term, c: CV<tk, raw, y, tn>, hf: {le(N.ms(f), tn) == True{} : Bool}, hx: {le(N.ms(x), tn) == True{} : Bool}) ->
+  {le(N.ms(Nv.App.out(me, Nv.Call.mode(tk, raw, y, tn), dead, ds, f, x)), tn) == True{} : Bool}:
   match c:
     case CV.run{e, _}:
-      %Equal.sym(Nv.Call, Nv.Call.mode(tk, raw, y, tn), Nv.Call.run{}, e) : {le(N.ms(Nv.App.out(_, dead, ds, f, x)), tn) == True{} : Bool}
-      le.run(ds, dead, f, x, tn, hf, hx)
+      %Equal.sym(Nv.Call, Nv.Call.mode(tk, raw, y, tn), Nv.Call.run{}, e) : {le(N.ms(Nv.App.out(me, _, dead, ds, f, x)), tn) == True{} : Bool}
+      le.run(me, ds, dead, f, x, tn, hf, hx)
     case CV.arg{+v, +t, _, _, eg, _, e}:
-      %Equal.sym(Nv.Call, Nv.Call.mode(tk, raw, y, tn), cva(v, t), e) : {le(N.ms(Nv.App.out(_, dead, ds, f, x)), tn) == True{} : Bool}
-      le.arg(t, v, ds, dead, f, x, tn, hf, eg)
+      %Equal.sym(Nv.Call, Nv.Call.mode(tk, raw, y, tn), cva(v, t), e) : {le(N.ms(Nv.App.out(me, _, dead, ds, f, x)), tn) == True{} : Bool}
+      le.arg(me, t, v, ds, dead, f, x, tn, hf, eg)
 
 # a code needs only variables that have a binder
-def ms.le(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +tree: Bool, +hd: Maybe<&2, Bool>, +ds: List<&2, Nv.Pend>) -> {le(N.ms(Nv.Term.out(sg, u, tn, tree, hd, ds)), tn) == True{} : Bool}:
+def ms.le(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +me: Maybe<&2, List<&2, Word(8n)>>, +hd: Maybe<&2, Bool>, +ds: List<&2, Nv.Pend>) -> {le(N.ms(Nv.Term.out(sg, u, tn, me, hd, ds)), tn) == True{} : Bool}:
   match u:
     case Bk.Term.Var{+i}:
-      le.leaf(ds, Nv.Var.out(i, List.get(&2, Bool, tn, i)), tn, le.var(i, tn, List.get(&2, Bool, tn, i), {==}))
+      le.leaf(ds, me, Nv.Var.out(i, List.get(&2, Bool, tn, i)), tn, le.var(i, tn, List.get(&2, Bool, tn, i), {==}))
     case Bk.Term.Ref{+k}:
-      le.leaf(ds, Nv.Ref.out(k, Nm.Trie.get(Nv.Sig, k, sg)), tn, le.ref(k, Nm.Trie.get(Nv.Sig, k, sg), tn))
+      le.leaf(ds, me, Nv.Ref.out(k, Nm.Trie.get(Nv.Sig, k, sg)), tn, le.ref(k, Nm.Trie.get(Nv.Sig, k, sg), tn))
     case Bk.Term.Ann{+x, _}:
-      +o = Nv.Term.out(sg, x, tn, False{}, None{}, Nil{})
-      le.leaf(ds, Nv.Ann.out(o), tn, le.ann(o, tn, ms.le(x, sg, tn, False{}, None{}, Nil{})))
+      +o = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
+      le.leaf(ds, me, Nv.Ann.out(o), tn, le.ann(o, tn, ms.le(x, sg, tn, None{}, None{}, Nil{})))
     case Bk.Term.Let{+q, +v, +f}:
-      +ov = Nv.Term.out(sg, v, tn, False{}, None{}, Nil{})
-      +of = Nv.Term.out(sg, f, Con{Cd.Quan.is_dead(q), tn}, False{}, None{}, Nil{})
-      le.leaf(ds, Nv.Let.out(q, ov, of), tn, le.let(q, ov, of, Cd.Quan.is_dead(q), tn, ms.le(v, sg, tn, False{}, None{}, Nil{}), ms.le(f, sg, Con{Cd.Quan.is_dead(q), tn}, False{}, None{}, Nil{})))
+      +ov = Nv.Term.out(sg, v, tn, None{}, None{}, Nil{})
+      +of = Nv.Term.out(sg, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{})
+      le.leaf(ds, me, Nv.Let.out(q, ov, of), tn, le.let(q, ov, of, Cd.Quan.is_dead(q), tn, ms.le(v, sg, tn, None{}, None{}, Nil{}), ms.le(f, sg, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{})))
     case Bk.Term.Min{+a, +b}:
-      +oa = Nv.Term.out(sg, a, tn, False{}, None{}, Nil{})
-      +ob = Nv.Term.out(sg, b, tn, False{}, None{}, Nil{})
-      le.leaf(ds, Nv.Min.out(oa, ob), tn, le.min(oa, ob, tn, ms.le(a, sg, tn, False{}, None{}, Nil{}), ms.le(b, sg, tn, False{}, None{}, Nil{})))
+      +oa = Nv.Term.out(sg, a, tn, None{}, None{}, Nil{})
+      +ob = Nv.Term.out(sg, b, tn, None{}, None{}, Nil{})
+      le.leaf(ds, me, Nv.Min.out(oa, ob), tn, le.min(oa, ob, tn, ms.le(a, sg, tn, None{}, None{}, Nil{}), ms.le(b, sg, tn, None{}, None{}, Nil{})))
     case Bk.Term.Rwt{+a, _, +b}:
-      +oa = Nv.Term.out(sg, a, tn, False{}, None{}, Nil{})
-      +ob = Nv.Term.out(sg, b, tn, False{}, None{}, Nil{})
-      le.leaf(ds, Nv.Rwt.out(oa, ob), tn, le.rwt(oa, ob, tn, ms.le(a, sg, tn, False{}, None{}, Nil{}), ms.le(b, sg, tn, False{}, None{}, Nil{})))
+      +oa = Nv.Term.out(sg, a, tn, None{}, None{}, Nil{})
+      +ob = Nv.Term.out(sg, b, tn, None{}, None{}, Nil{})
+      le.leaf(ds, me, Nv.Rwt.out(oa, ob), tn, le.rwt(oa, ob, tn, ms.le(a, sg, tn, None{}, None{}, Nil{}), ms.le(b, sg, tn, None{}, None{}, Nil{})))
     case Bk.Term.Tup{+q, +a, +b}:
-      +oa = Nv.Term.out(sg, a, tn, False{}, None{}, Nil{})
-      +ob = Nv.Term.out(sg, b, tn, False{}, None{}, Nil{})
-      le.leaf(ds, Nv.Tup.out(q, oa, ob), tn, le.tup(q, oa, ob, tn, ms.le(a, sg, tn, False{}, None{}, Nil{}), ms.le(b, sg, tn, False{}, None{}, Nil{})))
+      +oa = Nv.Term.out(sg, a, tn, None{}, None{}, Nil{})
+      +ob = Nv.Term.out(sg, b, tn, None{}, None{}, Nil{})
+      le.leaf(ds, me, Nv.Tup.out(q, oa, ob), tn, le.tup(q, oa, ob, tn, ms.le(a, sg, tn, None{}, None{}, Nil{}), ms.le(b, sg, tn, None{}, None{}, Nil{})))
     case Bk.Term.Lam{+q, +b}:
       +d1 = Nv.Pend.some(ds)
       +t = Nv.Lam.is_raw(Cd.Quan.is_dead(q), d1)
-      le.lam(ds, q, Nv.Term.out(sg, b, Con{t, tn}, tree, None{}, Nv.Lam.rest(d1)), t, tn, ms.le(b, sg, Con{t, tn}, tree, None{}, Nv.Lam.rest(d1)))
+      le.lam(me, ds, q, Nv.Term.out(sg, b, Con{t, tn}, me, None{}, Nv.Lam.rest(d1)), t, tn, ms.le(b, sg, Con{t, tn}, me, None{}, Nv.Lam.rest(d1)))
     case Bk.Term.Prj{+h}:
       +d1 = Nv.Prj.rest(Nv.Pend.some(ds))
-      le.prj(ds, Nv.Term.out(sg, h, tn, tree, None{}, d1), tn, ms.le(h, sg, tn, tree, None{}, d1))
+      le.prj(me, ds, Nv.Term.out(sg, h, tn, me, None{}, d1), tn, ms.le(h, sg, tn, me, None{}, d1))
     case Bk.Term.Mat{+k, +h, +m}:
       +d1 = Nv.Pend.some(ds)
       +o = Nv.Mat.mode(d1, Nv.Mat.fields(h))
-      le.mat(ds, o, k, Nv.Term.out(sg, h, tn, tree, None{}, Nv.Mat.hit(o, d1)), Nv.Term.out(sg, m, tn, tree, None{}, Nv.Mat.miss(o, d1)), tn,
-        ms.le(h, sg, tn, tree, None{}, Nv.Mat.hit(o, d1)), ms.le(m, sg, tn, tree, None{}, Nv.Mat.miss(o, d1)))
+      le.mat(me, ds, o, k, Nv.Term.out(sg, h, tn, me, None{}, Nv.Mat.hit(o, d1)), Nv.Term.out(sg, m, tn, me, None{}, Nv.Mat.miss(o, d1)), tn,
+        ms.le(h, sg, tn, me, None{}, Nv.Mat.hit(o, d1)), ms.le(m, sg, tn, me, None{}, Nv.Mat.miss(o, d1)))
     case Bk.Term.App{+q, +f, +x}:
       +tk = Nv.Head.takes(hd, f)
       +dead = Cd.Quan.is_dead(q)
-      +o = Nv.Call.mode(tk, Bool.or(tree, dead), x, tn)
-      le.app(ds, dead, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, tree), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sg, x, tn, False{}, None{}, Nil{}), tn, tk, Bool.or(tree, dead), x,
-        cv(tk, Bool.or(tree, dead), x, tn), ms.le(f, sg, tn, Nv.Call.in_tree(o, tree), Some{tk}, Nv.Call.args(o, ds)), ms.le(x, sg, tn, False{}, None{}, Nil{}))
+      +o = Nv.Call.mode(tk, Bool.or(Nv.Me.tree(me), dead), x, tn)
+      le.app(me, ds, dead, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}), tn, tk, Bool.or(Nv.Me.tree(me), dead), x,
+        cv(tk, Bool.or(Nv.Me.tree(me), dead), x, tn), ms.le(f, sg, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), ms.le(x, sg, tn, None{}, None{}, Nil{}))
     case Bk.Term.Efq{}:
-      le.fun(ds, False{}, Nil{}, Cd.Code.stuck{}, tn, {==})
+      le.fun(ds, me, False{}, Nil{}, Cd.Code.stuck{}, tn, {==})
     case Bk.Term.Lab{+k}:
-      le.leaf(ds, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}), tn, {==})
+      le.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}), tn, {==})
     case Bk.Term.Rfl{}:
-      le.leaf(ds, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), tn, {==})
+      le.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), tn, {==})
     case Bk.Term.Typ{_}:
-      le.leaf(ds, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), tn, {==})
+      le.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), tn, {==})
     case Bk.Term.All{_, _, _}:
-      le.leaf(ds, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), tn, {==})
+      le.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), tn, {==})
     case Bk.Term.Sig{_, _, _}:
-      le.leaf(ds, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), tn, {==})
+      le.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), tn, {==})
     case Bk.Term.Enu{_}:
-      le.leaf(ds, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), tn, {==})
+      le.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), tn, {==})
     case Bk.Term.Eql{_, _, _}:
-      le.leaf(ds, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), tn, {==})
+      le.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), tn, {==})

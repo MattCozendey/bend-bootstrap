@@ -1,19 +1,66 @@
 import Base
+import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
+import ../../Program/impl.bend as Pg
 import ../Code/impl.bend as Cd
+import ../Naive/impl.bend as Nv
+import ../Native/impl.bend as Nt
+import ../Flow/impl.bend as Fl
+import ../Prims/impl.bend as Pm
 
 # Faces
 # =====
 #
-# What the callers of a def know of it before they look into its body.
+# What the callers of a def know of it: how they call it, what they can put in
+# place of a call, and what it does with numbers.
 
-type Face is Data:
-  # a function, whose calls give it as many arguments as ds has; True{}: a dead
-  # one. No path of its case tree needs fewer
-  Face.fun{ds: List<&2, Bool>}
-  # a code to run
-  Face.run{}
+# Types
+# -----
+
+# a def that can go in place of its calls
+type Body is Data:
+  # its code, and how much that is
+  Body{z: Nat, d: Cd.Def}
+  # a constant that has no cell
+  Body.val{v: Fl.Val}
+
+# what a def of Base does with numbers
+type Does is Data:
+  Does.prim{p: Nt.Prim}
+  # the Bool that says whether the numbers x and y are so. flip: y and x; neg:
+  # whether they are not
+  Does.rel{r: Nt.Rel, flip: Bool, neg: Bool}
+  # LT{}, EQ{} or GT{}
+  Does.cmp{}
+  # whether x, a U32, is 0
+  Does.zero{}
+  # the larger of x and y; the smaller one
+  Does.max{}
+  Does.min{}
+
+# such a def, whose arguments are numbers of the kinds ts; or a constant Nat n,
+# then two Words of n bits, or the Word whose Nat it gives
+type Arith is Data:
+  Arith{ts: List<&2, Nt.Num>, d: Does}
+  Arith.word{d: Does}
+  Arith.nat{}
+
+# what is known of a def
+type Info is Data:
+  Info{
+    # the arguments that its calls give at once, dead (True{}) or not: no path of
+    # its case tree needs fewer. None when it is no function
+    ds: List<&2, Bool>,
+    # so many arguments does the def take before it looks into one
+    w: Nat,
+    # what can go in place of a call
+    b: Maybe<&2, Body>,
+    # what it does with numbers
+    a: Maybe<&2, Arith>}
+
+# Arguments
+# ---------
 
 # the arguments that a path takes: None{} when no path ends
 def Flags.lam(d: Bool, r: Maybe<&2, List<&2, Bool>>) -> Maybe<&2, List<&2, Bool>>:
@@ -80,10 +127,6 @@ def Term.flags(t: Bk.Term) -> Maybe<&2, List<&2, Bool>>:
     case _:
       Some{Nil{}}
 
-# the most arguments that a call gives at once
-def Face.limit() -> Nat:
-  16n
-
 def Flags.take(n: Nat, ds: List<&2, Bool>) -> List<&2, Bool>:
   match n ds:
     case 1n+p Con{d, rest}:
@@ -91,22 +134,314 @@ def Flags.take(n: Nat, ds: List<&2, Bool>) -> List<&2, Bool>:
     case _ _:
       Nil{}
 
-def Face.if(takes: Bool, ds: Maybe<&2, List<&2, Bool>>) -> Face:
-  match takes ds:
-    case True{} Some{Con{d, rest}}:
-      Face.fun{Flags.take(Face.limit(), Con{d, rest})}
-    case True{} _:
-      Face.fun{[False{}]}
-    case False{} _:
-      Face.run{}
+def Flags.first(d: Bool, r: Maybe<&2, List<&2, Bool>>) -> List<&2, Bool>:
+  match r:
+    case Some{Con{_, rest}}:
+      Con{d, Flags.take(Nat.sub(Nv.Sig.limit(), 1n), rest)}
+    case _:
+      [d]
 
-# the face of a def whose body is v
-def Face.of(+v: Bk.Term) -> Face:
-  Face.if(El.Term.takes(v), Term.flags(v))
+# the arguments that the calls of a def whose body is v give at once
+def Def.args(takes: Bool, +v: Bk.Term) -> List<&2, Bool>:
+  match takes:
+    case True{}:
+      Flags.first(Nv.Term.is_dead_fun(v), Term.flags(v))
+    case False{}:
+      Nil{}
 
-def Face.args(f: Face) -> List<&2, Bool>:
-  match f:
-    case Face.fun{ds}:
+# how many λs v starts with that take any value
+def Term.lams(v: Bk.Term) -> Nat:
+  match v:
+    case Bk.Term.Lam{Bk.Quan.Q2{}, _}:
+      0n
+    case Bk.Term.Lam{_, b}:
+      1n+Term.lams(b)
+    case _:
+      0n
+
+# Arithmetic
+# ----------
+
+def Arith.one(t: Nt.Num, p: Nt.Prim) -> Maybe<&2, Arith>:
+  Some{Arith{[t], Does.prim{p}}}
+
+def Arith.two(+t: Nt.Num, p: Nt.Prim) -> Maybe<&2, Arith>:
+  Some{Arith{[t, t], Does.prim{p}}}
+
+def Arith.rel(+t: Nt.Num, r: Nt.Rel, flip: Bool, neg: Bool) -> Maybe<&2, Arith>:
+  Some{Arith{[t, t], Does.rel{r, flip, neg}}}
+
+def Arith.pair(+t: Nt.Num, d: Does) -> Maybe<&2, Arith>:
+  Some{Arith{[t, t], d}}
+
+# what a primitive does with numbers
+def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
+  match p:
+    case Pm.Prim.nat_add{}:
+      Arith.two(Nt.Num.nat{}, Nt.Prim.nat_add{})
+    case Pm.Prim.nat_sub{}:
+      Arith.two(Nt.Num.nat{}, Nt.Prim.nat_sub{})
+    case Pm.Prim.nat_mul{}:
+      Arith.two(Nt.Num.nat{}, Nt.Prim.nat_mul{})
+    case Pm.Prim.nat_double{}:
+      Arith.one(Nt.Num.nat{}, Nt.Prim.nat_double{})
+    case Pm.Prim.nat_cmp{}:
+      Arith.pair(Nt.Num.nat{}, Does.cmp{})
+    case Pm.Prim.nat_is_eq{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.eq{}, False{}, False{})
+    case Pm.Prim.nat_is_ne{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.eq{}, False{}, True{})
+    case Pm.Prim.nat_is_lt{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, False{}, False{})
+    case Pm.Prim.nat_is_le{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, True{}, True{})
+    case Pm.Prim.nat_is_gt{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, True{}, False{})
+    case Pm.Prim.nat_is_ge{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, False{}, True{})
+    case Pm.Prim.nat_min{}:
+      Arith.pair(Nt.Num.nat{}, Does.min{})
+    case Pm.Prim.nat_max{}:
+      Arith.pair(Nt.Num.nat{}, Does.max{})
+    case Pm.Prim.word_cmp{}:
+      Some{Arith.word{Does.cmp{}}}
+    case Pm.Prim.word_to_nat{}:
+      Some{Arith.nat{}}
+    case Pm.Prim.u32_add{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_add{})
+    case Pm.Prim.u32_sub{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_sub{})
+    case Pm.Prim.u32_mul{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_mul{})
+    case Pm.Prim.u32_and{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_and{})
+    case Pm.Prim.u32_or{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_or{})
+    case Pm.Prim.u32_xor{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_xor{})
+    case Pm.Prim.u32_not{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_not{})
+    case Pm.Prim.u32_inc{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_inc{})
+    case Pm.Prim.u32_shl{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_shl{})
+    case Pm.Prim.u32_shr{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_shr{})
+    case Pm.Prim.u32_shln{}:
+      Some{Arith{[Nt.Num.u32{}, Nt.Num.nat{}], Does.prim{Nt.Prim.u32_shln{}}}}
+    case Pm.Prim.u32_shrn{}:
+      Some{Arith{[Nt.Num.u32{}, Nt.Num.nat{}], Does.prim{Nt.Prim.u32_shrn{}}}}
+    case Pm.Prim.u32_cmp{}:
+      Arith.pair(Nt.Num.u32{}, Does.cmp{})
+    case Pm.Prim.u32_is_eq{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.eq{}, False{}, False{})
+    case Pm.Prim.u32_is_ne{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.eq{}, False{}, True{})
+    case Pm.Prim.u32_is_lt{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, False{}, False{})
+    case Pm.Prim.u32_is_le{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, True{}, True{})
+    case Pm.Prim.u32_is_gt{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, True{}, False{})
+    case Pm.Prim.u32_is_ge{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, False{}, True{})
+    case Pm.Prim.u32_is_zero{}:
+      Some{Arith{[Nt.Num.u32{}], Does.zero{}}}
+    case Pm.Prim.u32_min{}:
+      Arith.pair(Nt.Num.u32{}, Does.min{})
+    case Pm.Prim.u32_max{}:
+      Arith.pair(Nt.Num.u32{}, Does.max{})
+    case Pm.Prim.u32_to_nat{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_to_nat{})
+    case Pm.Prim.u32_from_nat{}:
+      Arith.one(Nt.Num.nat{}, Nt.Prim.u32_from_nat{})
+    case Pm.Prim.byte_is_eq{}:
+      Arith.rel(Nt.Num.word{8n}, Nt.Rel.eq{}, False{}, False{})
+    case Pm.Prim.byte_from_u32{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_byte{})
+    case Pm.Prim.byte_to_u32{}:
+      Arith.one(Nt.Num.word{8n}, Nt.Prim.byte_u32{})
+    case _:
+      None{}
+
+# how many instructions c has
+def Code.size(c: Cd.Code) -> Nat:
+  match c:
+    case Cd.Code.push{f, _, d}:
+      Nat.add(1n, Nat.add(Code.size(f), Code.size(d)))
+    case Cd.Code.tup{_, _, _, d}:
+      1n+Code.size(d)
+    case Cd.Code.con{_, _, d}:
+      Code.size(d)
+    case Cd.Code.clo{_, f, _, d}:
+      Nat.add(1n, Nat.add(Code.size(f), Code.size(d)))
+    case Cd.Code.pap{_, _, _, d}:
+      1n+Code.size(d)
+    case Cd.Code.exp{_, _, d}:
+      1n+Code.size(d)
+    case Cd.Code.open{_, d}:
+      Code.size(d)
+    case Cd.Code.split{_, _, d}:
+      1n+Code.size(d)
+    case Cd.Code.unpair{_, d}:
+      1n+Code.size(d)
+    case Cd.Code.data{_, d}:
+      1n+Code.size(d)
+    case Cd.Code.mat{_, _, h, m}:
+      Nat.add(1n, Nat.add(Code.size(h), Code.size(m)))
+    case Cd.Code.case{_, _, _, h, m}:
+      Nat.add(1n, Nat.add(Code.size(h), Code.size(m)))
+    case Cd.Code.rfl{_, d}:
+      1n+Code.size(d)
+    case Cd.Code.cut{_, d}:
+      Code.size(d)
+    # the arguments that come next are known in most cases
+    case Cd.Code.more{_, h, _}:
+      Code.size(h)
+    case Cd.Code.stuck{}:
+      0n
+    case _:
+      1n
+
+def Def.size(d: Cd.Def) -> Nat:
+  match d:
+    case Cd.Def.fun{_, _, c}:
+      Code.size(c)
+    case Cd.Def.run{_, c}:
+      Code.size(c)
+
+
+# v, when it has no cell
+def Val.flat(v: Fl.Val) -> Maybe<&2, Fl.Val>:
+  match v:
+    case Fl.Val.nat{n}:
+      Some{Fl.Val.nat{n}}
+    case Fl.Val.u32{x}:
+      Some{Fl.Val.u32{x}}
+    case Fl.Val.word{n, w}:
+      Some{Fl.Val.word{n, w}}
+    case Fl.Val.ctor{k, Fl.Val.nil{}}:
+      Some{Fl.Val.ctor{k, Fl.Val.nil{}}}
+    case _:
+      None{}
+
+# Small bodies
+# ------------
+
+# at most how much code goes in place of a call
+def Body.limit() -> Nat:
+  U32.to_nat(40)
+
+def Left.if(hit: Bool, n: Nat) -> Nat:
+  match hit:
+    case True{}:
+      0n
+    case False{}:
+      n
+
+# n less the size of the term t, which must not name the def k; 0 when it does
+def Term.left(t: Bk.Term, +k: List<&2, Word(8n)>, n: Nat) -> Nat:
+  match t n:
+    case _ 0n:
+      0n
+    case Bk.Term.Ref{j} 1n+p:
+      Left.if(Sd.Name.is_eq(j, k), p)
+    case Bk.Term.Ann{x, _} n0:
+      Term.left(x, k, n0)
+    case Bk.Term.Let{_, v, f} 1n+p:
+      Term.left(v, k, Term.left(f, k, p))
+    case Bk.Term.Min{a, b} 1n+p:
+      Term.left(a, k, Term.left(b, k, p))
+    case Bk.Term.Lam{_, f} 1n+p:
+      Term.left(f, k, p)
+    case Bk.Term.App{_, f, x} 1n+p:
+      Term.left(f, k, Term.left(x, k, p))
+    case Bk.Term.Tup{_, a, b} 1n+p:
+      Term.left(a, k, Term.left(b, k, p))
+    case Bk.Term.Prj{h} 1n+p:
+      Term.left(h, k, p)
+    case Bk.Term.Mat{_, h, m} 1n+p:
+      Term.left(h, k, Term.left(m, k, p))
+    case Bk.Term.Rwt{e, _, f} 1n+p:
+      Term.left(e, k, Term.left(f, k, p))
+    case _ 1n+p:
+      p
+
+def Body.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
+  match ok:
+    case True{}:
+      Some{Body{z, d}}
+    case False{}:
+      None{}
+
+def Body.of(+d: Cd.Def) -> Maybe<&2, Body>:
+  +z = Def.size(d)
+  Body.fit(Nat.is_le(z, Body.limit()), z, d)
+
+def Fields.con(v: Maybe<&2, Fl.Val>, rest: Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
+  match v rest:
+    case Some{x} Some{xs}:
+      Some{Fl.Val.con{x, xs}}
+    case _ _:
+      None{}
+
+def Fields.end(ok: Bool) -> Maybe<&2, Fl.Val>:
+  match ok:
+    case True{}:
+      Some{Fl.Val.nil{}}
+    case False{}:
+      None{}
+
+# the value of the term t, when it is Data without a cell. in: t is the rest of
+# a constructor, whose fields this gives as a list
+def Term.const(t: Bk.Term, in: Bool) -> Maybe<&2, Fl.Val>:
+  match t in:
+    case Bk.Term.Lab{k} True{}:
+      Fields.end(Sd.Name.is_eq(k, Pg.Program.name.unit()))
+    case Bk.Term.Lab{k} False{}:
+      Some{Fl.Val.lab{k}}
+    case Bk.Term.Tup{Bk.Quan.Q1{}, a, b} True{}:
+      Fields.con(Term.const(a, False{}), Term.const(b, True{}))
+    case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, b} False{}:
+      Maybe.bind(&2, Fl.Val, Fl.Val, Term.const(b, True{}), vs => Val.flat(Fl.Val.pack(k, vs)))
+    case _ _:
+      None{}
+
+def Body.const(v: Maybe<&2, Fl.Val>, rest: Unit -> Maybe<&2, Body>) -> Maybe<&2, Body>:
+  match v:
+    case Some{x}:
+      Some{Body.val{x}}
+    case None{}:
+      rest(Unit{})
+
+def Body.if(ok: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
+  match ok:
+    case True{}:
+      Body.of(d(Unit{}))
+    case False{}:
+      None{}
+
+# what goes in place of a call of the def d, when something can
+def Def.body(+d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&2, Body>:
+  match d:
+    case Bk.Def{+k, t, +v, o}:
+      Body.const(Term.const(v, False{}), u => Body.if(Nat.is_lt(0n, Term.left(v, k, U32.to_nat(80))), z => code(Bk.Def{k, t, v, o})))
+
+# Results
+# -------
+
+def Info.of(+ds: List<&2, Bool>, w: Nat, b: Maybe<&2, Body>, a: Maybe<&2, Arith>) -> Info:
+  Info{ds, Nat.min(w, List.length(&2, Bool, ds)), b, a}
+
+# what is known of the def d. code: its naive code; p: the primitive that it is
+def Def.info(+d: Bk.Def, code: Bk.Def -> Cd.Def, p: Maybe<&2, Pm.Prim>) -> Info:
+  match d:
+    case Bk.Def{+k, +t, +v, +o}:
+      Info.of(Def.args(El.Term.takes(v), v), Term.lams(v), Def.body(Bk.Def{k, t, v, o}, code), Maybe.bind(&2, Pm.Prim, Arith, p, q => Arith.of(q)))
+
+def Info.args(i: Maybe<&2, Info>) -> List<&2, Bool>:
+  match i:
+    case Some{Info{ds, _, _, _}}:
       ds
-    case Face.run{}:
+    case None{}:
       Nil{}

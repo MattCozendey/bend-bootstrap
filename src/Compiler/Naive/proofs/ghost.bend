@@ -29,8 +29,9 @@ type G is Data:
   G.ref{k: List<&2, Word(8n)>, v: Bk.Term}
   # the node u with the environment es
   G.fun{u: Bk.Term, es: G}
-  # the def k on the arguments xs, the last one first: its walk waits at u
-  G.par{k: List<&2, Word(8n)>, v: Bk.Term, xs: G, u: Bk.Term, es: G}
+  # the def k on the arguments xs, the last one first: its walk waits at u, with
+  # the variables e
+  G.par{k: List<&2, Word(8n)>, v: Bk.Term, xs: G, u: Bk.Term, e: List<&2, Bk.Term>}
   # the term u, which has to run
   G.thk{u: Bk.Term, es: G}
   G.nil{}
@@ -123,17 +124,18 @@ def tns(g: G) -> List<&2, Bool>:
     case _:
       Nil{}
 
-def rest.of(g: Nv.Sig) -> Nat:
-  match g:
-    case Nv.Sig.fun{n}:
-      Nat.sub(n, 1n)
-    case Nv.Sig.run{}:
-      0n
+# the code of the function that the def k of the body v is
+def dcode(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, v: Bk.Term) -> Cd.Code:
+  Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], Nv.Out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, L.arg0()))}
 
-# the code of a function: the node v at the start of a def's walk
-def dcode(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Cd.Code:
-  Cd.Code.mark{k, rest.of(Nv.Sig.of(True{}, Nv.Term.arity(v))),
-    Nv.Fun.code(Nv.Term.is_dead_fun(v), Nv.Out.code(Nv.Term.out(sg, v, Nil{}, True{}, None{}, L.arg0())))}
+# The value of a list of arguments is this list, the first one first, in a
+# thunk: it is no environment.
+def un(v: Cd.Val) -> Cd.Val:
+  match v:
+    case Cd.Val.exp{_, l}:
+      l
+    case _:
+      Cd.Val.nil{}
 
 def val(+sg: Nm.Trie<Nv.Sig>, g: G) -> Cd.Val:
   match g:
@@ -148,20 +150,24 @@ def val(+sg: Nm.Trie<Nv.Sig>, g: G) -> Cd.Val:
     case G.bad{_}:
       Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}
     case G.ref{+k, +v}:
-      Cd.Val.fun{Nv.Term.is_dead_fun(v), dcode(sg, k, v), P.en1(Cd.Val.nil{})}
+      Cd.Val.pap{k, Nv.Term.is_dead_fun(v), Cd.Val.nil{}}
     case G.fun{+u, +es}:
-      L.clov(Nv.Term.is_dead_fun(u), Nv.Term.out(sg, u, tns(es), False{}, None{}, L.arg0()), val(sg, es))
-    case G.par{_, _, _, +u, +es}:
-      L.clov(Nv.Term.is_dead_fun(u), Nv.Term.out(sg, u, tns(es), True{}, None{}, L.arg0()), val(sg, es))
+      L.clov(Nv.Term.is_dead_fun(u), Nv.Term.out(sg, u, tns(es), None{}, None{}, L.arg0()), val(sg, es))
+    case G.par{k, _, xs, u, _}:
+      Cd.Val.pap{k, Nv.Term.is_dead_fun(u), un(val(sg, xs))}
     case G.thk{+u, +es}:
-      +o = Nv.Term.out(sg, u, tns(es), False{}, None{}, Nil{})
+      +o = Nv.Term.out(sg, u, tns(es), None{}, None{}, Nil{})
       Cd.Val.exp{Nv.Out.code(o), P.en1(P.pick(N.ms(o), val(sg, es)))}
     case G.nil{}:
       Cd.Val.nil{}
     case G.con{_, a, b}:
       Cd.Val.con{val(sg, a), val(sg, b)}
-    case G.arg{_, _, _}:
-      Cd.Val.nil{}
+    case G.arg{q, a, b}:
+      Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.append(un(val(sg, b)), N.ar(Cd.Quan.is_dead(q), val(sg, a), Cd.Val.nil{}))}
+
+# the list of the arguments xs, the last one first, in their order
+def vl(+sg: Nm.Trie<Nv.Sig>, xs: G) -> Cd.Val:
+  un(val(sg, xs))
 
 # Invariants
 # ----------
@@ -246,9 +252,9 @@ def wf(g: G, -ds: List<&2, Bk.Def>) -> Data:
       K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {El.Term.takes(v) == True{} : Bool})
     case G.fun{u, es}:
       K.P2({El.Term.takes(u) == True{} : Bool}, wf(es, ds))
-    case G.par{+k, +v, +xs, +u, +es}:
+    case G.par{+k, +v, +xs, +u, +e}:
       K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, K.P2({El.Term.takes(u) == True{} : Bool},
-        K.P2({W.WP(v, Nil{}, rapp(xa(xs), Nil{})) == W.WR.waits{u, te(es)} : W.WR}, K.P2(wf(xs, ds), wf(es, ds)))))
+        K.P2({W.WP(v, Nil{}, rapp(xa(xs), Nil{})) == W.WR.waits{u, e} : W.WR}, wf(xs, ds))))
     case G.thk{u, es}:
       K.P2({runs(u) == True{} : Bool}, wf(es, ds))
     case G.con{t, +a, b}:
@@ -463,8 +469,8 @@ def ng.full(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: wf(es, ds), e: {List.get(&2
       mb.no({full(ng(G.ref{k, v}, i)) == True{} : Bool}, False{}, e)
     case G.fun{+u, +es}:
       mb.no({full(ng(G.fun{u, es}, i)) == True{} : Bool}, False{}, e)
-    case G.par{+k, +v, +xs, +u, +es}:
-      mb.no({full(ng(G.par{k, v, xs, u, es}, i)) == True{} : Bool}, False{}, e)
+    case G.par{+k, +v, +xs, +u, +e2}:
+      mb.no({full(ng(G.par{k, v, xs, u, e2}, i)) == True{} : Bool}, False{}, e)
     case G.thk{+u, +es}:
       mb.no({full(ng(G.thk{u, es}, i)) == True{} : Bool}, False{}, e)
     case G.nil{}:

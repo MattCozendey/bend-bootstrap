@@ -25,7 +25,7 @@ type Atom is Data:
   Atom.opq{}
   # the list of no values
   Atom.nil{}
-  # the function that the def k is
+  # the def k, a function
   Atom.glo{k: List<&2, Word(8n)>}
   # the thunk of a variable that has no binder: it is stuck when it runs
   Atom.bad{}
@@ -40,8 +40,11 @@ type Code is Data:
   # call the function f with the list p of its arguments: each comes after a
   # label, Q0 when it is dead. t: a live argument is unevaluated, and runs first
   Code.apply{t: Bool, f: Atom, p: Atom}
-  # go on with the block j of the def k
-  Code.jump{k: List<&2, Word(8n)>, j: Nat, as: List<&2, Atom>}
+  # call the def k, a function, with arguments: as has a label and a value for
+  # each (Code.apply)
+  Code.call{k: List<&2, Word(8n)>, as: List<&2, Atom>}
+  # go on with the def k, which is no function
+  Code.jump{k: List<&2, Word(8n)>}
   # run c with a frame of the code f
   Code.push{f: Code, as: List<&2, Atom>, c: Code}
   # bind a pair, a list of values, a function (d: of a dead argument), a thunk
@@ -49,6 +52,8 @@ type Code is Data:
   Code.con{a: Atom, b: Atom, c: Code}
   Code.clo{d: Bool, f: Code, as: List<&2, Atom>, c: Code}
   Code.exp{f: Code, as: List<&2, Atom>, c: Code}
+  # bind the def k on the list a of its first arguments; d: the next one is dead
+  Code.pap{k: List<&2, Word(8n)>, d: Bool, a: Atom, c: Code}
   # bind the head and the tail of the list a
   Code.open{a: Atom, c: Code}
   # bind the components of a, a pair whose first component is dead (d) or not
@@ -68,8 +73,8 @@ type Code is Data:
   Code.min{a: Atom, b: Atom}
   # go on with only the values as
   Code.cut{as: List<&2, Atom>, c: Code}
-  # the start of the def k, which takes r arguments more on each path
-  Code.mark{k: List<&2, Word(8n)>, r: Nat, c: Code}
+  # h when the list a has a value, else m
+  Code.more{a: Atom, h: Code, m: Code}
   Code.stuck{}
 
 type Val is Data:
@@ -79,6 +84,9 @@ type Val is Data:
   Val.tup{q: Bk.Quan, a: Val, b: Val}
   Val.fun{d: Bool, f: Code, vs: Val}
   Val.exp{f: Code, vs: Val}
+  # the function that the def k is once it has the list vs of its first arguments,
+  # each after its label (Code.apply). The next one is dead (d) or not
+  Val.pap{k: List<&2, Word(8n)>, d: Bool, vs: Val}
   # a list of values: what an environment is, and what a code captures
   Val.nil{}
   Val.con{a: Val, b: Val}
@@ -98,11 +106,13 @@ type Step is Data:
   # no code of the compiler does this
   Step.wrong{}
 
-# a def of a program: a function, or a code to run; each starts with the list
-# of no values
+# a def of a program
 type Def is Data:
-  Def.fun{k: List<&2, Word(8n)>, j: Nat, d: Bool, f: Code}
-  Def.run{k: List<&2, Word(8n)>, j: Nat, f: Code}
+  # a function, whose first argument is dead (d) or not: its code starts with the
+  # list of its arguments. With too few of them it ends with Val.pap
+  Def.fun{k: List<&2, Word(8n)>, d: Bool, c: Code}
+  # a code to run, which starts with the list of no values
+  Def.run{k: List<&2, Word(8n)>, c: Code}
 
 # Names
 # -----
@@ -211,25 +221,25 @@ def Def.find.if(hit: Bool, d: Def, rest: Unit -> Maybe<&2, Def>) -> Maybe<&2, De
     case False{}:
       rest(Unit{})
 
-def Def.is_at(d: Def, k: List<&2, Word(8n)>, j: Nat) -> Bool:
+def Def.name(d: Def) -> List<&2, Word(8n)>:
   match d:
-    case Def.fun{h, i, _, _}:
-      Sd.Name.is_eq(h, k) && Nat.is_eq(i, j)
-    case Def.run{h, i, _}:
-      Sd.Name.is_eq(h, k) && Nat.is_eq(i, j)
+    case Def.fun{k, _, _}:
+      k
+    case Def.run{k, _}:
+      k
 
-# the first def of the name k and the number j
-def Def.find(ds: List<&2, Def>, +k: List<&2, Word(8n)>, +j: Nat) -> Maybe<&2, Def>:
+# the first def of the name k
+def Def.find(ds: List<&2, Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Def>:
   match ds:
     case Nil{}:
       None{}
     case Con{+d, rest}:
-      Def.find.if(Def.is_at(d, k, j), d, u => Def.find(rest, k, j))
+      Def.find.if(Sd.Name.is_eq(Def.name(d), k), d, u => Def.find(rest, k))
 
 def Val.glo(d: Maybe<&2, Def>) -> Maybe<&2, Val>:
   match d:
-    case Some{Def.fun{_, _, dead, f}}:
-      Some{Val.fun{dead, f, Val.con{Val.nil{}, Val.nil{}}}}
+    case Some{Def.fun{k, dead, _}}:
+      Some{Val.pap{k, dead, Val.nil{}}}
     case _:
       None{}
 
@@ -247,7 +257,7 @@ def Atom.val(+ds: List<&2, Def>, e: Val, a: Atom) -> Maybe<&2, Val>:
     case Atom.nil{}:
       Some{Val.nil{}}
     case Atom.glo{k}:
-      Val.glo(Def.find(ds, k, 0n))
+      Val.glo(Def.find(ds, k))
     case Atom.bad{}:
       Some{Val.exp{Code.stuck{}, Val.nil{}}}
 
@@ -321,11 +331,38 @@ def Step.if(ok: Bool, s: State) -> Step:
     case False{}:
       Step.stuck{}
 
+# go on with the code of a def that is no function
+def Step.jump(d: Maybe<&2, Def>, fs: List<&2, Frame>) -> Step:
+  match d:
+    case Some{Def.run{_, c}}:
+      Step.next{State{c, Val.con{Val.nil{}, Val.nil{}}, fs}}
+    case _:
+      Step.wrong{}
+
+# call a def with the list vs of its arguments
+def Step.call(d: Maybe<&2, Def>, vs: Val, fs: List<&2, Frame>) -> Step:
+  match d:
+    case Some{Def.fun{_, _, c}}:
+      Step.next{State{c, Val.con{vs, Val.nil{}}, fs}}
+    case _:
+      Step.wrong{}
+
+# call the def k, which has the list vs of its first arguments, with x; ok: x is
+# dead when it must be, and only then
+def Step.app.pap(ok: Bool, +ds: List<&2, Def>, k: List<&2, Word(8n)>, vs: Val, d: Bool, x: Val, fs: List<&2, Frame>) -> Step:
+  match ok:
+    case True{}:
+      Step.call(Def.find(ds, k), Val.append(vs, Val.con{Val.lab{Name.quan(d)}, Val.con{x, Val.nil{}}}), fs)
+    case False{}:
+      Step.stuck{}
+
 # call f with x; d: x is dead
-def Step.app(d: Bool, f: Val, x: Val, fs: List<&2, Frame>) -> Step:
+def Step.app(+ds: List<&2, Def>, +d: Bool, f: Val, x: Val, fs: List<&2, Frame>) -> Step:
   match f:
     case Val.fun{d2, g, vs}:
       Step.if(Bool.is_eq(d, d2), State{g, Val.snoc(vs, x), fs})
+    case Val.pap{k, d2, vs}:
+      Step.app.pap(Bool.is_eq(d, d2), ds, k, vs, d, x, fs)
     case _:
       Step.stuck{}
 
@@ -337,30 +374,32 @@ def Step.apply.rest(t: Bool, xs: Val, fs: List<&2, Frame>) -> List<&2, Frame>:
     case _:
       fs
 
-def Step.apply.if(dead: Bool, t: Bool, f: Val, x: Val, fs: List<&2, Frame>) -> Step:
+def Step.apply.if(+ds: List<&2, Def>, dead: Bool, t: Bool, f: Val, x: Val, fs: List<&2, Frame>) -> Step:
   match dead t:
     case True{} _:
-      Step.app(True{}, f, x, fs)
+      Step.app(ds, True{}, f, x, fs)
     case False{} False{}:
-      Step.app(False{}, f, x, fs)
+      Step.app(ds, False{}, f, x, fs)
     case False{} True{}:
       Step.next{State{Code.eval{Atom.loc{0n}}, Val.con{x, Val.nil{}},
         Con{Frame{Code.app{False{}, Atom.loc{0n}, Atom.loc{1n}}, Val.con{f, Val.nil{}}}, fs}}}
 
 # call f with the list xs of its arguments
-def Step.apply(+t: Bool, f: Val, xs: Val, fs: List<&2, Frame>) -> Step:
+def Step.apply(+ds: List<&2, Def>, +t: Bool, f: Val, xs: Val, fs: List<&2, Frame>) -> Step:
   match xs:
     case Val.nil{}:
       Step.ret(f, fs)
     case Val.con{Val.lab{q}, Val.con{x, rest}}:
-      Step.apply.if(Sd.Name.is_eq(q, Name.quan(True{})), t, f, x, Step.apply.rest(t, rest, fs))
+      Step.apply.if(ds, Sd.Name.is_eq(q, Name.quan(True{})), t, f, x, Step.apply.rest(t, rest, fs))
     case _:
       Step.wrong{}
 
-def Step.jump(d: Maybe<&2, Def>, vs: Val, fs: List<&2, Frame>) -> Step:
-  match d:
-    case Some{Def.run{_, _, f}}:
-      Step.next{State{f, vs, fs}}
+def Step.more(v: Val, h: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
+  match v:
+    case Val.con{_, _}:
+      Step.next{State{h, e, fs}}
+    case Val.nil{}:
+      Step.next{State{m, e, fs}}
     case _:
       Step.wrong{}
 
@@ -467,11 +506,13 @@ def State.step(+ds: List<&2, Def>, s: State) -> Step:
         case Code.eval{a}:
           Step.with(Atom.val(ds, e, a), v => Step.eval(v, fs))
         case Code.app{d, f, x}:
-          Step.with2(Atom.val(ds, e, f), Atom.val(ds, e, x), g => y => Step.app(d, g, y, fs))
+          Step.with2(Atom.val(ds, e, f), Atom.val(ds, e, x), g => y => Step.app(ds, d, g, y, fs))
         case Code.apply{t, f, p}:
-          Step.with2(Atom.val(ds, e, f), Atom.val(ds, e, p), g => xs => Step.apply(t, g, xs, fs))
-        case Code.jump{k, j, as}:
-          Step.with(Atom.vals(ds, e, as), vs => Step.jump(Def.find(ds, k, j), vs, fs))
+          Step.with2(Atom.val(ds, e, f), Atom.val(ds, e, p), g => xs => Step.apply(ds, t, g, xs, fs))
+        case Code.call{k, as}:
+          Step.with(Atom.vals(ds, e, as), vs => Step.call(Def.find(ds, k), vs, fs))
+        case Code.jump{k}:
+          Step.jump(Def.find(ds, k), fs)
         case Code.push{f, as, c2}:
           Step.with(Atom.vals(ds, e, as), vs => Step.next{State{c2, e, Con{Frame{f, vs}, fs}}})
         case Code.tup{q, a, b, c2}:
@@ -482,6 +523,8 @@ def State.step(+ds: List<&2, Def>, s: State) -> Step:
           Step.with(Atom.vals(ds, e, as), vs => Step.next{State{c2, Val.snoc(e, Val.fun{d, f, vs}), fs}})
         case Code.exp{f, as, c2}:
           Step.with(Atom.vals(ds, e, as), vs => Step.next{State{c2, Val.snoc(e, Val.exp{f, vs}), fs}})
+        case Code.pap{k, d, a, c2}:
+          Step.with(Atom.val(ds, e, a), xs => Step.next{State{c2, Val.snoc(e, Val.pap{k, d, xs}), fs}})
         case Code.open{a, c2}:
           Step.with(Atom.val(ds, e, a), v => Step.open(v, c2, e, fs))
         case Code.split{d, a, c2}:
@@ -500,8 +543,8 @@ def State.step(+ds: List<&2, Def>, s: State) -> Step:
           Step.with2(Atom.val(ds, e, a), Atom.val(ds, e, b), x => y => Step.min(x, y, fs))
         case Code.cut{as, c2}:
           Step.with(Atom.vals(ds, e, as), vs => Step.next{State{c2, vs, fs}})
-        case Code.mark{_, _, c2}:
-          Step.next{State{c2, e, fs}}
+        case Code.more{a, h, m}:
+          Step.with(Atom.val(ds, e, a), v => Step.more(v, h, m, e, fs))
         case Code.stuck{}:
           Step.stuck{}
 

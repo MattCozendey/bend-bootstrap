@@ -71,6 +71,8 @@ type Code is Data:
   # a comes from Code.norm: h, which binds the n fields, when a is the
   # constructor k with n fields; o when it is k with others; else m
   Code.arm{a: Atom, k: List<&2, Word(8n)>, n: Nat, h: Code, o: Code, m: Code}
+  # h when the list a has a value, else m
+  Code.more{a: Atom, h: Code, m: Code}
   # h when a is a number of the kind t, else m
   Code.num{t: Nt.Num, a: Atom, h: Code, m: Code}
   # h when the numbers a and b are so, else m
@@ -150,6 +152,19 @@ def Rt.apply(t: Bool) -> Nt.Fn:
 def Rt.app() -> Nt.Fn:
   Nt.Fn.rt{39n}
 
+# from here on, the numbers of the functions of a program that starts
+def Rt.end() -> Nat:
+  69n
+
+# the list of the values of the list a, then those of the list t; r: the values
+# of a so far, the last one first
+def Rt.spill() -> Nt.Fn:
+  Nt.Fn.rt{67n}
+
+# the same from r on
+def Rt.unspill() -> Nt.Fn:
+  Nt.Fn.rt{68n}
+
 def Block.pair_a(+q: Bk.Quan) -> Block:
   Block{Rt.pair_a(q), Way.frame{}, 2n, Code.push{Rt.pair_b(q), [Atom.loc{0n}], Code.eval{Atom.loc{1n}}}}
 
@@ -164,6 +179,14 @@ def Rt.blocks() -> List<&2, Block>:
   [Block.pair_a(Bk.Quan.Q1{}), Block.pair_b(Bk.Quan.Q1{}), Block.pair_a(Bk.Quan.Q2{}), Block.pair_b(Bk.Quan.Q2{}),
     Block.pair_b(Bk.Quan.Q0{}), Block.apply(False{}), Block.apply(True{}),
     Block{Rt.app(), Way.frame{}, 2n, Code.app{False{}, Atom.loc{1n}, Atom.loc{0n}}}]
+
+def Rt.lists() -> List<&2, Block>:
+  [Block{Rt.spill(), Way.run{}, 3n, Code.more{Atom.loc{0n},
+      Code.open{Atom.loc{0n}, Code.op{Op.con{Atom.loc{3n}, Atom.loc{1n}}, Code.jump{Rt.spill(), [Atom.loc{4n}, Atom.loc{5n}, Atom.loc{2n}]}}},
+      Code.jump{Rt.unspill(), [Atom.loc{1n}, Atom.loc{2n}]}}},
+    Block{Rt.unspill(), Way.run{}, 2n, Code.more{Atom.loc{0n},
+      Code.open{Atom.loc{0n}, Code.op{Op.con{Atom.loc{2n}, Atom.loc{1n}}, Code.jump{Rt.unspill(), [Atom.loc{3n}, Atom.loc{4n}]}}},
+      Code.ret{Atom.loc{1n}}}}]
 
 # Values
 # ------
@@ -626,6 +649,15 @@ def Step.apply(+bs: List<&2, Block>, +t: Bool, f: Val, xs: Val, fs: List<&2, Fra
     case _:
       Step.wrong{}
 
+def Step.more(v: Val, h: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
+  match v:
+    case Val.con{_, _}:
+      Step.next{State{h, e, fs}}
+    case Val.nil{}:
+      Step.next{State{m, e, fs}}
+    case _:
+      Step.wrong{}
+
 def Step.open(v: Val, c: Code, e: Val, fs: List<&2, Frame>) -> Step:
   match v:
     case Val.con{a, b}:
@@ -761,6 +793,8 @@ def State.step(+bs: List<&2, Block>, s: State) -> Step:
           Step.with(Atom.val(e, a), v => Step.mat(v, k, h, m, e, fs))
         case Code.norm{a, c2}:
           Step.with(Atom.val(e, a), v => Step.bind(Val.norm(v), c2, e, fs))
+        case Code.more{a, h, m}:
+          Step.with(Atom.val(e, a), v => Step.more(v, h, m, e, fs))
         case Code.arm{a, k, n, h, o, m}:
           Step.with(Atom.val(e, a), v => Step.arm(v, k, n, h, o, m, e, fs))
         case Code.num{t, a, h, m}:

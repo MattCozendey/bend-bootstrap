@@ -8,7 +8,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
-import ../../Codegen/sem_subst.bend as Ssb
+import ./subst.bend as Ssb
 import ./kit.bend as K
 import ./walk.bend as W
 import ./eval.bend as E
@@ -90,7 +90,7 @@ def lam.ok(tree: Bool, +ds: List<&2, Bk.Def>, +p: Bk.Quan, +b: Bk.Term, +e: List
     case False{}:
       +b1 = El.Term.subst(b, e, 1n)
       +f = {Bk.Term.Lam{p, b1} : Bk.Term}
-      %Ssb.ssb.inst_subst(b, x, e) : {El.Eval.step(ds, El.Term.spine(ys, Bk.Term.App{q, f, x})) == Some{El.Term.spine(ys, _)} : Maybe<Bk.Term>}
+      %Ssb.inst_subst(b, x, e) : {El.Eval.step(ds, El.Term.spine(ys, Bk.Term.App{q, f, x})) == Some{El.Term.spine(ys, _)} : Maybe<Bk.Term>}
       Cx.args.step(ys, ds, Bk.Term.App{q, f, x}, El.Term.inst(b1, x),
         Equal.trans(Maybe<Bk.Term>, El.Eval.step(ds, Bk.Term.App{q, f, x}), El.Eval.redex(ds, q, f, x), Some{El.Term.inst(b1, x)},
           ap.step(q, ds, f, x, None{}, True{}, El.Eval.redex(ds, q, f, x), {==}, {==}, hv),

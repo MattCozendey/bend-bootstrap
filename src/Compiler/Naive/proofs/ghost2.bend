@@ -813,9 +813,9 @@ def vf(g: Gh.G, +ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)) -> VF(g, ds):
     case Gh.G.fun{u, es}:
       (hu, _) = h
       (node.vl(u, ds, Gh.te(es), hu), {==})
-    case Gh.G.par{+k, +v, +xs, +u, +es}:
-      (hb, hu, hw, hx, he) = h
-      (rt.vl(Gh.xa(xs), k, v, ds, u, Gh.te(es), hb, hw,
+    case Gh.G.par{+k, +v, +xs, +u, +e}:
+      (hb, hu, hw, hx) = h
+      (rt.vl(Gh.xa(xs), k, v, ds, u, e, hb, hw,
         K.p2.snd(Gh.Imp(Gh.full(xs), E.Vl(ds, Gh.tm(xs))), {vargs(ds, Gh.xa(xs)) == True{} : Bool}, vf(xs, ds, hx))), {==})
     case Gh.G.arg{+q, +a, +b}:
       (hf, ha, hb) = h

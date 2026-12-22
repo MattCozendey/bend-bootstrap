@@ -20,7 +20,7 @@ import ./state.bend as S
 import ./state3.bend as S3
 import ./sima.bend as Sa
 import ./simr2.bend as Sr2
-import ../../Codegen/sem_subst.bend as Ssb
+import ./subst.bend as Ssb
 import ./sime.bend as Se
 
 def ST(+o: Nv.Out, +vs: Cd.Val, fs: List<&2, Cd.Frame>) -> Cd.Step:
@@ -86,7 +86,7 @@ def let0.rv(+v: Bk.Term, +f: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Fr
   +t = {Bk.Term.Let{Bk.Quan.Q0{}, v0, El.Term.subst(f, Gh.te(es), 1n)} : Bk.Term}
   S3.rv.lift(ds, fs, hf, t, S.mw(S.Cf.ev{Bk.Term.Let{Bk.Quan.Q0{}, v, f}, es, fs}), El.Term.subst(f, Con{Gh.tm(g), Gh.te(es)}, 0n), S.mw(S.Cf.ev{f, Gh.G.con{True{}, g, es}, fs}),
     Cx.Pg.steps{0n, (%Equal.sym(Bk.Term, Gh.tm(g), v0, Rw.raw.tm(v, ds, es)) : {El.Eval.step(ds, t) == Some{El.Term.subst(f, Con{_, Gh.te(es)}, 0n)} : Maybe<Bk.Term>};
-      (%Ssb.ssb.inst_subst(f, v0, Gh.te(es)) : {El.Eval.step(ds, t) == Some{_} : Maybe<Bk.Term>}; {==} : {El.Eval.step(ds, t) == Some{El.Term.subst(f, Con{v0, Gh.te(es)}, 0n)} : Maybe<Bk.Term>})
+      (%Ssb.inst_subst(f, v0, Gh.te(es)) : {El.Eval.step(ds, t) == Some{_} : Maybe<Bk.Term>}; {==} : {El.Eval.step(ds, t) == Some{El.Term.subst(f, Con{v0, Gh.te(es)}, 0n)} : Maybe<Bk.Term>})
       : {El.Eval.step(ds, t) == Some{El.Term.subst(f, Con{Gh.tm(g), Gh.te(es)}, 0n)} : Maybe<Bk.Term>})})
 
 def ev.let0(b: Bool, +v: Bk.Term, +f: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.wf(es, ds), +hf: S.FsOk(fs, ds), +h: {Nv.Mask.head(N.ms(S.xo(Nv.Sigs.of(ds), f, Gh.G.con{True{}, Rw.RAW(ds, v, es), es}))) == b : Bool}, r: S.Res<ds, kf, S.Cf.ev{f, Gh.G.con{True{}, Rw.RAW(ds, v, es), es}, fs}>) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.Let{Bk.Quan.Q0{}, v, f}, es, fs}>:

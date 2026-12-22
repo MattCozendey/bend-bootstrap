@@ -4,6 +4,9 @@
 # In a book whose def k is recognized as a primitive, Eval takes a call of k on
 # numbers to the number that the function of Base gives (or the one of
 # src/Shared/shared.bend, for bytes), at every live quantity of each argument.
+#
+# And what a def is recognized as comes from its body and from what the defs that
+# it names are recognized as: this is at_same, for a book that changes.
 
 import Base
 import ../../Shared/shared.bend as Sd
@@ -70,13 +73,22 @@ def Defs.first(d: Maybe<&2, Bk.Def>) -> Maybe<Bk.Def>:
     case None{}:
       None{}
 
-# the trie t has the first def of each name in the book ds
+# for each name of ks, the trie t has the first def of this name in the book ds
+def Holds.at(-t: Nm.Trie<Bk.Def>, -ds: List<&2, Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> Data:
+  match ks:
+    case Nil{}:
+      Unit
+    case Con{k, rest}:
+      Sigma<&2, &2, {Defs.first(Nm.Trie.get(Bk.Def, k, t)) == El.Book.get(ds, k) : Maybe<Bk.Def>}, _ => Holds.at(t, ds, rest)>
+
+# the trie t has the first def of each name in the book ds. A list of names is
+# asked for at once, because a proof can use a function only once
 def Holds(-t: Nm.Trie<Bk.Def>, -ds: List<&2, Bk.Def>) -> Type:
-  @+k: List<&2, Word(8n)> -> {Defs.first(Nm.Trie.get(Bk.Def, k, t)) == El.Book.get(ds, k) : Maybe<Bk.Def>}
+  @+ks: List<&2, List<&2, Word(8n)>> -> Holds.at(t, ds, ks)
 
 # the def k of the defs t is recognized as p
 def Is(-t: Nm.Trie<Bk.Def>, -k: List<&2, Word(8n)>, -p: Pm.Prim) -> Data:
-  {Nm.Trie.get(Pm.Prim, k, Pm.Prims.of(t)) == Some{p} : Maybe<&2, Pm.Prim>}
+  {Pm.Prims.at(t, k) == Some{p} : Maybe<&2, Pm.Prim>}
 
 def Live(-q: Bk.Quan) -> Data:
   {El.Quan.live(q) == True{} : Bool}
@@ -246,3 +258,29 @@ law byte_from_u32:
 
 law byte_to_u32:
   One(Pm.Prim.byte_to_u32{}, Word(8n), T.byte, a => T.u32(Sd.Byte.to_u32(a)))
+
+# A book that changes
+# -------------------
+
+# the names in the parts of the body of d that run
+def Def.names(d: Maybe<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+  match d:
+    case Some{Bk.Def{_, _, b, _}}:
+      Pm.Term.names(b, Nil{})
+    case None{}:
+      Nil{}
+
+# for each name of ks: the defs t and u say the same of what it is; or they have
+# the same def for it, and all this holds for the names in this def. n: how deep
+def Same(n: Nat, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> Data:
+  match n ks:
+    case 1n++m Con{k, rest}:
+      Sigma<&2, &2,
+        Either<&2, &2, {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>},
+          Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, t) == Nm.Trie.get(Bk.Def, k, u) : Maybe<&2, Bk.Def>}, _ => Same(m, t, u, Def.names(Nm.Trie.get(Bk.Def, k, t)))>>,
+        _ => Same(1n+m, t, u, rest)>
+    case _ _:
+      Unit
+
+law at_same:
+  @+t: Nm.Trie<Bk.Def> -> @+u: Nm.Trie<Bk.Def> -> @+k: List<&2, Word(8n)> -> @+h: Same(9n, t, u, [k]) -> {Pm.Prims.at(t, k) == Pm.Prims.at(u, k) : Maybe<&2, Pm.Prim>}

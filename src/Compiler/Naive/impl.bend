@@ -45,10 +45,11 @@ type Pend is Data:
   # n fields and the label ()
   Pend.fields{n: Nat, t: Bool}
 
-# a call of the def k with n arguments, which takes r more on each path
+# a call of the def k with the arguments ds, dead or not, the last one first; it
+# takes r more on each path
 type Spine is Data:
   Spine.none{}
-  Spine.of{k: List<&2, Word(8n)>, n: Nat, r: Nat}
+  Spine.of{k: List<&2, Word(8n)>, ds: List<&2, Bool>, r: Nat}
 
 # the code of a term, in the environment of its environment list
 type Out is Data:
@@ -196,8 +197,11 @@ def Ops.bind(has: Bool, x: Cd.Atom, e: Cd.Atom, +n: Nat, ops: List<&2, Op>) -> O
 # Environments
 # ------------
 #
-# The code of a term has its environment list as the value 0, and, when
-# arguments wait, the pending list as the value 1.
+# The code of a term has its environment list as the value 0. When arguments
+# wait, it has two values more: the pending list, and a list that is only used in
+# the case tree of a def (me: which one), where it is the list of all arguments
+# that the def got. There the pending list goes on after the arguments that the
+# code knows of, so a code has the three values also when it knows of none.
 
 def Atom.e() -> Cd.Atom:
   Cd.Atom.loc{0n}
@@ -205,29 +209,32 @@ def Atom.e() -> Cd.Atom:
 def Atom.p() -> Cd.Atom:
   Cd.Atom.loc{1n}
 
-# c with the lists a and p
-def Code.enter(ds: List<&2, Pend>, a: Cd.Atom, p: Cd.Atom, c: Cd.Code) -> Cd.Code:
-  match ds:
-    case Nil{}:
+def Atom.all() -> Cd.Atom:
+  Cd.Atom.loc{2n}
+
+# c with the lists a and p, from three values
+def Code.enter(ds: List<&2, Pend>, me: Maybe<&2, List<&2, Word(8n)>>, a: Cd.Atom, p: Cd.Atom, c: Cd.Code) -> Cd.Code:
+  match ds me:
+    case Nil{} None{}:
       Cd.Code.cut{[a], c}
-    case Con{_, _}:
-      Cd.Code.cut{[a, p], c}
+    case _ _:
+      Cd.Code.cut{[a, p, Atom.all()], c}
 
 # the instructions of o, then c with the list that they give and with p
-def Ops.enter(o: Ops, ds: List<&2, Pend>, p: Cd.Atom, c: Cd.Code) -> Cd.Code:
+def Ops.enter(me: Maybe<&2, List<&2, Word(8n)>>, o: Ops, ds: List<&2, Pend>, p: Cd.Atom, c: Cd.Code) -> Cd.Code:
   match o:
     case Ops{ops, a, _}:
-      Ops.code(ops, Code.enter(ds, a, p, c))
+      Ops.code(ops, Code.enter(ds, me, a, p, c))
 
 # c with the part a of the list e, which has the variables of a and of b, and
 # with p; the environment has n values
-def Code.trim(+a: List<&2, Bool>, +b: List<&2, Bool>, e: Cd.Atom, n: Nat, ds: List<&2, Pend>, p: Cd.Atom, c: Cd.Code) -> Cd.Code:
-  Ops.enter(Ops.trim(a, b, e, n, Nil{}), ds, p, c)
+def Code.trim(me: Maybe<&2, List<&2, Word(8n)>>, +a: List<&2, Bool>, +b: List<&2, Bool>, e: Cd.Atom, n: Nat, ds: List<&2, Pend>, p: Cd.Atom, c: Cd.Code) -> Cd.Code:
+  Ops.enter(me, Ops.trim(a, b, e, n, Nil{}), ds, p, c)
 
 def Code.wait.of(o: Ops, a: List<&2, Bool>, b: List<&2, Bool>, f: Cd.Code, c: Cd.Code) -> Cd.Code:
   match o:
     case Ops{ops, x, n}:
-      Ops.code(ops, Cd.Code.push{f, [x], Code.trim(b, a, Atom.e(), n, Nil{}, Atom.p(), c)})
+      Ops.code(ops, Cd.Code.push{f, [x], Code.trim(None{}, b, a, Atom.e(), n, Nil{}, Atom.p(), c)})
 
 # c with a frame of the code f: of the environment list, f has the part a, and
 # c the part b
@@ -270,8 +277,6 @@ def Pend.args(ds: List<&2, Pend>) -> List<&2, Pend>:
 # the pending list of these arguments, from the one of ds
 def Pend.args.ops(ds: List<&2, Pend>, p: Cd.Atom, +n: Nat, ops: List<&2, Op>) -> Ops:
   match ds:
-    case Nil{}:
-      Ops{ops, Cd.Atom.nil{}, n}
     case Con{Pend.two{_}, _}:
       Ops{Con{Op.con{Cd.Atom.loc{2n+n}, Cd.Atom.loc{7n+n}},
           Con{Op.con{Cd.Atom.loc{3n+n}, Cd.Atom.loc{6n+n}},
@@ -279,7 +284,7 @@ def Pend.args.ops(ds: List<&2, Pend>, p: Cd.Atom, +n: Nat, ops: List<&2, Op>) ->
           Con{Op.con{Cd.Atom.loc{4n+n}, Cd.Atom.loc{1n+n}},
           Con{Op.unpair{Cd.Atom.loc{n}},
           Con{Op.open{p}, ops}}}}}}, Cd.Atom.loc{8n+n}, 9n+n}
-    case Con{_, _}:
+    case _:
       Ops{ops, p, n}
 
 def Pend.leaf.of(o: Ops, t: Bool, c: Cd.Code) -> Cd.Code:
@@ -289,12 +294,14 @@ def Pend.leaf.of(o: Ops, t: Bool, c: Cd.Code) -> Cd.Code:
 
 # the code of a term that takes no argument apart, from its code c with no
 # pending argument
-def Pend.leaf(+ds: List<&2, Pend>, c: Cd.Code) -> Cd.Code:
-  match ds:
-    case Nil{}:
+def Pend.leaf(+ds: List<&2, Pend>, me: Maybe<&2, List<&2, Word(8n)>>, c: Cd.Code) -> Cd.Code:
+  match ds me:
+    case Nil{} None{}:
       c
-    case Con{d, rest}:
-      Pend.leaf.of(Pend.args.ops(Con{d, rest}, Atom.p(), 2n, Nil{}), Pend.is_raw(Con{d, rest}), c)
+    case Nil{} Some{_}:
+      Cd.Code.cut{[Atom.e()], c}
+    case Con{d, rest} _:
+      Pend.leaf.of(Pend.args.ops(Con{d, rest}, Atom.p(), 3n, Nil{}), Pend.is_raw(Con{d, rest}), c)
 
 # the arguments of a term that takes one: when none waits, the function's own
 def Pend.some(ds: List<&2, Pend>) -> List<&2, Pend>:
@@ -314,7 +321,7 @@ def Pend.some(ds: List<&2, Pend>) -> List<&2, Pend>:
 def Fun.code(dead: Bool, c: Cd.Code) -> Cd.Code:
   Cd.Code.con{Cd.Atom.loc{1n}, Cd.Atom.nil{},
     Cd.Code.con{Atom.flag(dead), Cd.Atom.loc{2n},
-      Cd.Code.cut{[Atom.e(), Cd.Atom.loc{3n}], c}}}
+      Cd.Code.cut{[Atom.e(), Cd.Atom.loc{3n}, Cd.Atom.nil{}], c}}}
 
 # the code of a term that is a value
 def Out.value(s: List<&2, Bool>, +c: Cd.Code) -> Out:
@@ -328,26 +335,28 @@ def Out.run(s: List<&2, Bool>, +c: Cd.Code) -> Out:
 def Out.call(s: List<&2, Bool>, +c: Cd.Code, a: Cd.Code, p: Spine) -> Out:
   Out{s, c, Cd.Code.exp{c, [Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, a, p}
 
-def Out.leaf.with(+ds: List<&2, Pend>, o: Out) -> Out:
+def Out.leaf.with(ds: List<&2, Pend>, me: Maybe<&2, List<&2, Word(8n)>>, o: Out) -> Out:
   match o:
     case Out{s, c, _, _, _}:
-      Out.value(s, Pend.leaf(ds, c))
+      Out.value(s, Pend.leaf(ds, me, c))
 
 # the code of a term that takes no argument apart, with the arguments ds
-def Out.leaf(+ds: List<&2, Pend>, o: Out) -> Out:
-  match ds:
-    case Nil{}:
+def Out.leaf(ds: List<&2, Pend>, me: Maybe<&2, List<&2, Word(8n)>>, o: Out) -> Out:
+  match ds me:
+    case Nil{} None{}:
       o
-    case Con{d, rest}:
-      Out.leaf.with(Con{d, rest}, o)
+    case ds0 me0:
+      Out.leaf.with(ds0, me0, o)
 
 # a term that takes an argument, from its code c with its next arguments:
 # with none, it is a value
-def Fun.out(ds: List<&2, Pend>, +dead: Bool, s: List<&2, Bool>, c: Cd.Code) -> Out:
-  match ds:
-    case Nil{}:
+def Fun.out(ds: List<&2, Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +dead: Bool, s: List<&2, Bool>, c: Cd.Code) -> Out:
+  match ds me:
+    case Nil{} None{}:
       Out.value(s, Cd.Code.clo{dead, Fun.code(dead, c), [Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}})
-    case Con{_, _}:
+    case Nil{} Some{k}:
+      Out.value(s, Cd.Code.more{Atom.p(), c, Cd.Code.pap{k, dead, Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}})
+    case Con{_, _} _:
       Out.value(s, c)
 
 # c, once x is Data when its binder says so
@@ -359,8 +368,8 @@ def Lam.data(q: Bk.Quan, x: Cd.Atom, c: Cd.Code) -> Cd.Code:
       c
 
 # c, the code of a body that needs the variables s, with x as its variable 0
-def Lam.bind(q: Bk.Quan, s: List<&2, Bool>, +x: Cd.Atom, n: Nat, ds: List<&2, Pend>, p: Cd.Atom, c: Cd.Code) -> Cd.Code:
-  Lam.data(q, x, Ops.enter(Ops.bind(Mask.head(s), x, Atom.e(), n, Nil{}), ds, p, c))
+def Lam.bind(me: Maybe<&2, List<&2, Word(8n)>>, q: Bk.Quan, s: List<&2, Bool>, +x: Cd.Atom, n: Nat, ds: List<&2, Pend>, p: Cd.Atom, c: Cd.Code) -> Cd.Code:
+  Lam.data(q, x, Ops.enter(me, Ops.bind(Mask.head(s), x, Atom.e(), n, Nil{}), ds, p, c))
 
 # the arguments that a Lam leaves
 def Lam.rest(ds: List<&2, Pend>) -> List<&2, Pend>:
@@ -394,17 +403,17 @@ def Code.expect(dead: Bool, a: Cd.Atom, c: Cd.Code) -> Cd.Code:
     case False{}:
       Cd.Code.mat{a, Cd.Name.quan(True{}), Cd.Code.stuck{}, c}
 
-def Lam.code(+q: Bk.Quan, +ds: List<&2, Pend>, s: List<&2, Bool>, c: Cd.Code) -> Cd.Code:
+def Lam.code(+me: Maybe<&2, List<&2, Word(8n)>>, +q: Bk.Quan, +ds: List<&2, Pend>, s: List<&2, Bool>, c: Cd.Code) -> Cd.Code:
   match ds:
     case Con{Pend.arg{_}, rest}:
-      Cd.Code.open{Atom.p(), Code.expect(Cd.Quan.is_dead(q), Cd.Atom.loc{2n},
-        Cd.Code.open{Cd.Atom.loc{3n}, Lam.bind(q, s, Cd.Atom.loc{4n}, 6n, rest, Cd.Atom.loc{5n}, c)})}
+      Cd.Code.open{Atom.p(), Code.expect(Cd.Quan.is_dead(q), Cd.Atom.loc{3n},
+        Cd.Code.open{Cd.Atom.loc{4n}, Lam.bind(me, q, s, Cd.Atom.loc{5n}, 7n, rest, Cd.Atom.loc{6n}, c)})}
     case Con{Pend.two{t}, rest}:
-      Cd.Code.open{Atom.p(), Cd.Code.split{Cd.Quan.is_dead(q), Cd.Atom.loc{2n},
-        Cd.Code.con{Cd.Atom.loc{5n}, Cd.Atom.loc{3n}, Cd.Code.con{Atom.flag(False{}), Cd.Atom.loc{6n},
-          Lam.bind(q, s, Cd.Atom.loc{4n}, 8n, Con{Pend.arg{t}, rest}, Cd.Atom.loc{7n}, c)}}}}
+      Cd.Code.open{Atom.p(), Cd.Code.split{Cd.Quan.is_dead(q), Cd.Atom.loc{3n},
+        Cd.Code.con{Cd.Atom.loc{6n}, Cd.Atom.loc{4n}, Cd.Code.con{Atom.flag(False{}), Cd.Atom.loc{7n},
+          Lam.bind(me, q, s, Cd.Atom.loc{5n}, 9n, Con{Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c)}}}}
     case Con{Pend.field{_}, rest}:
-      Cd.Code.open{Atom.p(), Lam.bind(q, s, Cd.Atom.loc{2n}, 4n, rest, Cd.Atom.loc{3n}, c)}
+      Cd.Code.open{Atom.p(), Lam.bind(me, q, s, Cd.Atom.loc{3n}, 5n, rest, Cd.Atom.loc{4n}, c)}
     case _:
       Cd.Code.stuck{}
 
@@ -423,11 +432,11 @@ def Prj.rest(ds: List<&2, Pend>) -> List<&2, Pend>:
 def Prj.code(ds: List<&2, Pend>, c: Cd.Code) -> Cd.Code:
   match ds:
     case Con{Pend.arg{_}, _}:
-      Cd.Code.open{Atom.p(), Code.expect(False{}, Cd.Atom.loc{2n}, Cd.Code.cut{[Atom.e(), Cd.Atom.loc{3n}], c})}
+      Cd.Code.open{Atom.p(), Code.expect(False{}, Cd.Atom.loc{3n}, Cd.Code.cut{[Atom.e(), Cd.Atom.loc{4n}, Atom.all()], c})}
     case Con{Pend.two{_}, _}:
-      Cd.Code.open{Atom.p(), Cd.Code.split{False{}, Cd.Atom.loc{2n},
-        Cd.Code.con{Cd.Atom.loc{5n}, Cd.Atom.loc{3n}, Cd.Code.con{Atom.flag(False{}), Cd.Atom.loc{6n},
-          Cd.Code.con{Cd.Atom.loc{4n}, Cd.Atom.loc{7n}, Cd.Code.cut{[Atom.e(), Cd.Atom.loc{8n}], c}}}}}}
+      Cd.Code.open{Atom.p(), Cd.Code.split{False{}, Cd.Atom.loc{3n},
+        Cd.Code.con{Cd.Atom.loc{6n}, Cd.Atom.loc{4n}, Cd.Code.con{Atom.flag(False{}), Cd.Atom.loc{7n},
+          Cd.Code.con{Cd.Atom.loc{5n}, Cd.Atom.loc{8n}, Cd.Code.cut{[Atom.e(), Cd.Atom.loc{9n}, Atom.all()], c}}}}}}
     case Con{Pend.fields{1n+_, _}, _}:
       c
     case _:
@@ -525,33 +534,33 @@ def Atoms.from(n: Nat, +i: Nat, xs: List<&2, Cd.Atom>) -> List<&2, Cd.Atom>:
 
 # the case of a constructor of n fields: its pending list is the fields, then
 # the arguments that waited
-def Mat.case.code(o: Ops, s: List<&2, Bool>, s2: List<&2, Bool>, ds: List<&2, Pend>, c: Cd.Code) -> Cd.Code:
+def Mat.case.code(me: Maybe<&2, List<&2, Word(8n)>>, o: Ops, s: List<&2, Bool>, s2: List<&2, Bool>, ds: List<&2, Pend>, c: Cd.Code) -> Cd.Code:
   match o:
     case Ops{ops, p, n}:
-      Ops.code(ops, Code.trim(s, s2, Atom.e(), n, ds, p, c))
+      Ops.code(ops, Code.trim(me, s, s2, Atom.e(), n, ds, p, c))
 
 # the code of Mat k h m, from the codes ch and cm of h and m, which need the
 # variables sh and sm
-def Mat.code(+o: Mode, k: List<&2, Word(8n)>, +ds: List<&2, Pend>, +sh: List<&2, Bool>, ch: Cd.Code, +sm: List<&2, Bool>, cm: Cd.Code) -> Cd.Code:
+def Mat.code(+me: Maybe<&2, List<&2, Word(8n)>>, +o: Mode, k: List<&2, Word(8n)>, +ds: List<&2, Pend>, +sh: List<&2, Bool>, ch: Cd.Code, +sm: List<&2, Bool>, cm: Cd.Code) -> Cd.Code:
   match o:
     case Mode.one{}:
-      Cd.Code.open{Atom.p(), Code.expect(False{}, Cd.Atom.loc{2n}, Cd.Code.open{Cd.Atom.loc{3n},
-        Cd.Code.mat{Cd.Atom.loc{4n}, k,
-          Code.trim(sh, sm, Atom.e(), 6n, Mat.hit(o, ds), Cd.Atom.loc{5n}, ch),
-          Code.trim(sm, sh, Atom.e(), 6n, Mat.miss(o, ds), Atom.p(), cm)}})}
+      Cd.Code.open{Atom.p(), Code.expect(False{}, Cd.Atom.loc{3n}, Cd.Code.open{Cd.Atom.loc{4n},
+        Cd.Code.mat{Cd.Atom.loc{5n}, k,
+          Code.trim(me, sh, sm, Atom.e(), 7n, Mat.hit(o, ds), Cd.Atom.loc{6n}, ch),
+          Code.trim(me, sm, sh, Atom.e(), 7n, Mat.miss(o, ds), Atom.p(), cm)}})}
     case Mode.two{}:
-      Cd.Code.open{Atom.p(), Cd.Code.split{False{}, Cd.Atom.loc{2n},
-        Cd.Code.con{Cd.Atom.loc{5n}, Cd.Atom.loc{3n}, Cd.Code.con{Atom.flag(False{}), Cd.Atom.loc{6n},
-          Cd.Code.mat{Cd.Atom.loc{4n}, k,
-            Code.trim(sh, sm, Atom.e(), 8n, Mat.hit(o, ds), Cd.Atom.loc{7n}, ch),
-            Cd.Code.con{Cd.Atom.loc{4n}, Cd.Atom.loc{7n}, Cd.Code.con{Atom.flag(False{}), Cd.Atom.loc{8n},
-              Code.trim(sm, sh, Atom.e(), 10n, Mat.miss(o, ds), Cd.Atom.loc{9n}, cm)}}}}}}}
+      Cd.Code.open{Atom.p(), Cd.Code.split{False{}, Cd.Atom.loc{3n},
+        Cd.Code.con{Cd.Atom.loc{6n}, Cd.Atom.loc{4n}, Cd.Code.con{Atom.flag(False{}), Cd.Atom.loc{7n},
+          Cd.Code.mat{Cd.Atom.loc{5n}, k,
+            Code.trim(me, sh, sm, Atom.e(), 9n, Mat.hit(o, ds), Cd.Atom.loc{8n}, ch),
+            Cd.Code.con{Cd.Atom.loc{5n}, Cd.Atom.loc{8n}, Cd.Code.con{Atom.flag(False{}), Cd.Atom.loc{9n},
+              Code.trim(me, sm, sh, Atom.e(), 11n, Mat.miss(o, ds), Cd.Atom.loc{10n}, cm)}}}}}}}
     case Mode.case{+n}:
-      Cd.Code.open{Atom.p(), Cd.Code.case{Cd.Atom.loc{2n}, k, n,
-        Mat.case.code(Ops.rebuild(Atoms.from(n, 4n, Nil{}), Cd.Atom.loc{3n}, Nat.add(4n, n), Nil{}), sh, sm, Mat.hit(o, ds), ch),
-        Code.trim(sm, sh, Atom.e(), 4n, Mat.miss(o, ds), Atom.p(), cm)}}
+      Cd.Code.open{Atom.p(), Cd.Code.case{Cd.Atom.loc{3n}, k, n,
+        Mat.case.code(me, Ops.rebuild(Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), sh, sm, Mat.hit(o, ds), ch),
+        Code.trim(me, sm, sh, Atom.e(), 5n, Mat.miss(o, ds), Atom.p(), cm)}}
     case Mode.unit{}:
-      Code.enter(Mat.hit(o, ds), Atom.e(), Atom.p(), ch)
+      Code.enter(Mat.hit(o, ds), me, Atom.e(), Atom.p(), ch)
     case Mode.none{}:
       Cd.Code.stuck{}
 
@@ -565,20 +574,20 @@ def Mat.needs(o: Mode, sh: List<&2, Bool>, sm: List<&2, Bool>) -> List<&2, Bool>
     case _:
       Mask.or(sh, sm)
 
-def Mat.out(+ds: List<&2, Pend>, +o: Mode, k: List<&2, Word(8n)>, h: Out, m: Out) -> Out:
+def Mat.out(+me: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Pend>, +o: Mode, k: List<&2, Word(8n)>, h: Out, m: Out) -> Out:
   match h m:
     case Out{+sh, ch, _, _, _} Out{+sm, cm, _, _, _}:
-      Fun.out(ds, False{}, Mat.needs(o, sh, sm), Mat.code(o, k, Pend.some(ds), sh, ch, sm, cm))
+      Fun.out(ds, me, False{}, Mat.needs(o, sh, sm), Mat.code(me, o, k, Pend.some(ds), sh, ch, sm, cm))
 
-def Lam.out(+ds: List<&2, Pend>, +q: Bk.Quan, b: Out) -> Out:
+def Lam.out(+me: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Pend>, +q: Bk.Quan, b: Out) -> Out:
   match b:
     case Out{+s, c, _, _, _}:
-      Fun.out(ds, Cd.Quan.is_dead(q), Mask.tail(s), Lam.code(q, Pend.some(ds), s, c))
+      Fun.out(ds, me, Cd.Quan.is_dead(q), Mask.tail(s), Lam.code(me, q, Pend.some(ds), s, c))
 
-def Prj.out(+ds: List<&2, Pend>, h: Out) -> Out:
+def Prj.out(+me: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Pend>, h: Out) -> Out:
   match h:
     case Out{s, c, _, _, _}:
-      Fun.out(ds, False{}, s, Prj.code(Pend.some(ds), c))
+      Fun.out(ds, me, False{}, s, Prj.code(Pend.some(ds), c))
 
 # Applications
 # ------------
@@ -623,39 +632,39 @@ def Call.args(o: Call, ds: List<&2, Pend>) -> List<&2, Pend>:
     case Call.run{}:
       Nil{}
 
-def Call.in_tree(o: Call, tree: Bool) -> Bool:
+def Call.in_tree(o: Call, me: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
   match o:
     case Call.arg{_, _}:
-      tree
+      me
     case Call.run{}:
+      None{}
+
+def Me.tree(me: Maybe<&2, List<&2, Word(8n)>>) -> Bool:
+  match me:
+    case Some{_}:
+      True{}
+    case None{}:
       False{}
 
-def Pend.size(ds: List<&2, Pend>) -> Nat:
-  match ds:
-    case Nil{}:
-      1n
-    case Con{_, _}:
-      2n
-
-def Call.arg.enter(o: Ops, dead: Bool, s: List<&2, Bool>, v: List<&2, Bool>, x: Cd.Atom, ds: List<&2, Pend>, c: Cd.Code) -> Cd.Code:
+def Call.arg.enter(me: Maybe<&2, List<&2, Word(8n)>>, o: Ops, dead: Bool, s: List<&2, Bool>, v: List<&2, Bool>, x: Cd.Atom, ds: List<&2, Pend>, c: Cd.Code) -> Cd.Code:
   match o:
     case Ops{ops, p, +n}:
       Ops.code(ops, Cd.Code.con{x, p, Cd.Code.con{Atom.flag(dead), Cd.Atom.loc{n},
-        Code.trim(s, v, Atom.e(), 2n+n, ds, Cd.Atom.loc{1n+n}, c)}})
+        Code.trim(me, s, v, Atom.e(), 2n+n, ds, Cd.Atom.loc{1n+n}, c)}})
 
-def Call.arg.found(o: Ops, dead: Bool, s: List<&2, Bool>, v: List<&2, Bool>, +t: Bool, +ds: List<&2, Pend>, c: Cd.Code) -> Cd.Code:
+def Call.arg.found(+me: Maybe<&2, List<&2, Word(8n)>>, o: Ops, dead: Bool, s: List<&2, Bool>, v: List<&2, Bool>, +t: Bool, +ds: List<&2, Pend>, c: Cd.Code) -> Cd.Code:
   match o:
     case Ops{ops, x, n}:
-      Call.arg.enter(Pend.args.ops(ds, Atom.p(), n, ops), dead, s, v, x, Con{Pend.arg{t}, Pend.args(ds)}, c)
+      Call.arg.enter(me, Pend.args.ops(ds, Atom.p(), n, ops), dead, s, v, x, Con{Pend.arg{t}, Pend.args(ds)}, c)
 
 # the code of App q f x from the code c of f, which needs the variables s
-def Call.arg.code(v: Maybe<&2, Nat>, dead: Bool, +s: List<&2, Bool>, t: Bool, +ds: List<&2, Pend>, c: Cd.Code) -> Cd.Code:
+def Call.arg.code(+me: Maybe<&2, List<&2, Word(8n)>>, v: Maybe<&2, Nat>, dead: Bool, +s: List<&2, Bool>, t: Bool, +ds: List<&2, Pend>, c: Cd.Code) -> Cd.Code:
   match v:
     case Some{+i}:
       +one = Mask.one(i)
-      Call.arg.found(Ops.entry(Mask.rank(s, i), Atom.e(), Pend.size(ds), Nil{}), dead, s, one, t, ds, c)
+      Call.arg.found(me, Ops.entry(Mask.rank(s, i), Atom.e(), 3n, Nil{}), dead, s, one, t, ds, c)
     case None{}:
-      Call.arg.found(Ops{Nil{}, Cd.Atom.bad{}, Pend.size(ds)}, dead, s, Nil{}, t, ds, c)
+      Call.arg.found(me, Ops{Nil{}, Cd.Atom.bad{}, 3n}, dead, s, Nil{}, t, ds, c)
 
 def Call.arg.needs(v: Maybe<&2, Nat>, s: List<&2, Bool>) -> List<&2, Bool>:
   match v:
@@ -664,67 +673,58 @@ def Call.arg.needs(v: Maybe<&2, Nat>, s: List<&2, Bool>) -> List<&2, Bool>:
     case None{}:
       s
 
-def Call.arg.out(ds: List<&2, Pend>, s: List<&2, Bool>, c: Cd.Code) -> Out:
-  match ds:
-    case Nil{}:
-      Out.run(s, c)
-    case Con{_, _}:
+# the code c has the variable in front of the arguments that wait
+def Call.arg.out(ds: List<&2, Pend>, me: Maybe<&2, List<&2, Word(8n)>>, s: List<&2, Bool>, c: Cd.Code) -> Out:
+  match ds me:
+    case Nil{} None{}:
+      Out.run(s, Cd.Code.cut{[Atom.e(), Cd.Atom.nil{}, Cd.Atom.nil{}], c})
+    case _ _:
       Out.value(s, c)
 
-# the pending list of a call, from the list l of its m arguments, the last one
-# first
-def Spine.ops(m: Nat, l: Cd.Atom, p: Cd.Atom, +n: Nat, ops: List<&2, Op>) -> Ops:
-  match m:
-    case 0n:
-      Ops{ops, p, n}
-    case 1n+q:
-      Spine.ops(q, Cd.Atom.loc{3n+n}, Cd.Atom.loc{5n+n}, 6n+n,
-        Con{Op.con{Cd.Atom.loc{n}, Cd.Atom.loc{4n+n}}, Con{Op.con{Cd.Atom.loc{2n+n}, p}, Con{Op.open{Cd.Atom.loc{1n+n}}, Con{Op.open{l}, ops}}}})
-
-def Spine.call.of(o: Ops, k: List<&2, Word(8n)>) -> Cd.Code:
-  match o:
-    case Ops{ops, p, _}:
-      Ops.code(ops, Cd.Code.apply{False{}, Cd.Atom.glo{k}, p})
-
-# the code of a frame that waits for the list of the m arguments of a call
-def Spine.call(m: Nat, k: List<&2, Word(8n)>) -> Cd.Code:
-  Spine.call.of(Spine.ops(m, Atom.e(), Cd.Atom.nil{}, 1n, Nil{}), k)
+# the code of a call of k with the arguments ds, from the list l of their values,
+# the last one first; as: the arguments after them
+def Spine.call(ds: List<&2, Bool>, l: Cd.Atom, +n: Nat, k: List<&2, Word(8n)>, as: List<&2, Cd.Atom>) -> Cd.Code:
+  match ds:
+    case Nil{}:
+      Cd.Code.call{k, as}
+    case Con{d, rest}:
+      Cd.Code.open{l, Spine.call(rest, Cd.Atom.loc{1n+n}, 2n+n, k, Con{Atom.flag(d), Con{Cd.Atom.loc{n}, as}})}
 
 # the code of a frame that waits for the first argument of a call
-def Spine.first(dead: Bool) -> Cd.Code:
-  Cd.Code.con{Cd.Atom.loc{0n}, Cd.Atom.nil{}, Cd.Code.con{Atom.flag(dead), Cd.Atom.loc{1n}, Cd.Code.ret{Cd.Atom.loc{2n}}}}
+def Spine.first() -> Cd.Code:
+  Cd.Code.con{Cd.Atom.loc{0n}, Cd.Atom.nil{}, Cd.Code.ret{Cd.Atom.loc{1n}}}
 
 # the code of a frame that has the list of the arguments before, and waits
 # for the next one
-def Spine.next(dead: Bool) -> Cd.Code:
-  Cd.Code.con{Cd.Atom.loc{1n}, Cd.Atom.loc{0n}, Cd.Code.con{Atom.flag(dead), Cd.Atom.loc{2n}, Cd.Code.ret{Cd.Atom.loc{3n}}}}
+def Spine.next() -> Cd.Code:
+  Cd.Code.con{Cd.Atom.loc{1n}, Cd.Atom.loc{0n}, Cd.Code.ret{Cd.Atom.loc{2n}}}
 
-# the code of the arguments of a call: a, the code of the n arguments before,
-# and x, the code of the next one; a needs the variables sf, and x needs sx
-def Spine.args(n: Nat, dead: Bool, +sf: List<&2, Bool>, a: Cd.Code, +sx: List<&2, Bool>, x: Cd.Code) -> Cd.Code:
-  match n:
-    case 0n:
-      Cd.Code.push{Spine.first(dead), Nil{}, x}
-    case 1n+_:
-      Code.wait(sx, sf, Code.then(Spine.next(dead), x), a)
+# the code of the arguments of a call: a, the code of the arguments ds, and x,
+# the code of the next one; a needs the variables sf, and x needs sx
+def Spine.args(ds: List<&2, Bool>, +sf: List<&2, Bool>, a: Cd.Code, +sx: List<&2, Bool>, x: Cd.Code) -> Cd.Code:
+  match ds:
+    case Nil{}:
+      Cd.Code.push{Spine.first(), Nil{}, x}
+    case Con{_, _}:
+      Code.wait(sx, sf, Code.then(Spine.next(), x), a)
 
-# the code of the call: x is the code of its argument when it has one, and a
-# that of its 1+n arguments
-def Spine.run(n: Nat, k: List<&2, Word(8n)>, dead: Bool, a: Cd.Code, x: Cd.Code) -> Cd.Code:
-  match n:
-    case 0n:
-      Cd.Code.push{Cd.Code.app{dead, Cd.Atom.glo{k}, Cd.Atom.loc{0n}}, Nil{}, x}
-    case 1n+p:
-      Cd.Code.push{Spine.call(2n+p, k), Nil{}, a}
+# the code of the call: x is the code of its last argument, and a that of all of
+# them, which are dead or not as d and ds say
+def Spine.run(ds: List<&2, Bool>, k: List<&2, Word(8n)>, d: Bool, a: Cd.Code, x: Cd.Code) -> Cd.Code:
+  match ds:
+    case Nil{}:
+      Cd.Code.push{Cd.Code.call{k, [Atom.flag(d), Cd.Atom.loc{0n}]}, Nil{}, x}
+    case Con{e, rest}:
+      Cd.Code.push{Spine.call(Con{d, Con{e, rest}}, Atom.e(), 1n, k, Nil{}), Nil{}, a}
 
-def Spine.out(+n: Nat, +k: List<&2, Word(8n)>, r: Nat, +dead: Bool, s: List<&2, Bool>, +a: Cd.Code, x: Cd.Code) -> Out:
-  Out.call(s, Spine.run(n, k, dead, a, x), a, Spine.of{k, 1n+n, r})
+def Spine.out(+ds: List<&2, Bool>, +k: List<&2, Word(8n)>, r: Nat, +d: Bool, s: List<&2, Bool>, +a: Cd.Code, x: Cd.Code) -> Out:
+  Out.call(s, Spine.run(ds, k, d, a, x), a, Spine.of{k, Con{d, ds}, r})
 
 # App q f x when f and x run first; x: the code of the argument
 def Call.run.out(+dead: Bool, p: Spine, +sf: List<&2, Bool>, cf: Cd.Code, af: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code) -> Out:
   match p:
-    case Spine.of{k, +n, 1n+r}:
-      Spine.out(n, k, r, dead, Mask.or(sf, sx), Spine.args(n, dead, sf, af, sx, x), x)
+    case Spine.of{k, +ds, 1n+r}:
+      Spine.out(ds, k, r, dead, Mask.or(sf, sx), Spine.args(ds, sf, af, sx, x), x)
     case _:
       Out.run(Mask.or(sf, sx), Code.wait(sx, sf, Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x), cf))
 
@@ -735,12 +735,12 @@ def Code.pick(raw: Bool, c: Cd.Code, r: Cd.Code) -> Cd.Code:
     case False{}:
       c
 
-def App.out(o: Call, +dead: Bool, +ds: List<&2, Pend>, f: Out, x: Out) -> Out:
+def App.out(+me: Maybe<&2, List<&2, Word(8n)>>, o: Call, +dead: Bool, +ds: List<&2, Pend>, f: Out, x: Out) -> Out:
   match o f x:
     case Call.arg{+v, t} Out{+s, c, _, _, _} _:
-      Call.arg.out(ds, Call.arg.needs(v, s), Call.arg.code(v, dead, s, t, ds, c))
+      Call.arg.out(ds, me, Call.arg.needs(v, s), Call.arg.code(me, v, dead, s, t, ds, c))
     case Call.run{} Out{sf, cf, _, af, p} Out{sx, cx, rx, _, _}:
-      Out.leaf(ds, Call.run.out(dead, p, sf, cf, af, sx, Code.pick(dead, cx, rx)))
+      Out.leaf(ds, me, Call.run.out(dead, p, sf, cf, af, sx, Code.pick(dead, cx, rx)))
 
 # Other terms
 # -----------
@@ -759,9 +759,9 @@ def Var.out(i: Nat, t: Maybe<&2, Bool>) -> Out:
 def Ref.out(+k: List<&2, Word(8n)>, g: Maybe<&2, Sig>) -> Out:
   match g:
     case Some{Sig.fun{n}}:
-      Out{Nil{}, Cd.Code.ret{Cd.Atom.glo{k}}, Cd.Code.ret{Cd.Atom.glo{k}}, Cd.Code.ret{Cd.Atom.nil{}}, Spine.of{k, 0n, n}}
+      Out{Nil{}, Cd.Code.ret{Cd.Atom.glo{k}}, Cd.Code.ret{Cd.Atom.glo{k}}, Cd.Code.ret{Cd.Atom.nil{}}, Spine.of{k, Nil{}, n}}
     case Some{Sig.run{}}:
-      Out.run(Nil{}, Cd.Code.jump{k, 0n, [Cd.Atom.nil{}]})
+      Out.run(Nil{}, Cd.Code.jump{k})
     case None{}:
       Out.run(Nil{}, Cd.Code.stuck{})
 
@@ -774,13 +774,13 @@ def Let.dead(has: Bool, +sf: List<&2, Bool>, cf: Cd.Code, +sv: List<&2, Bool>, r
   match has:
     case True{}:
       +s = Mask.tail(sf)
-      Out.run(Mask.or(s, sv), Code.wait(s, sv, Lam.bind(Bk.Quan.Q0{}, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Atom.p(), cf), rv))
+      Out.run(Mask.or(s, sv), Code.wait(s, sv, Lam.bind(None{}, Bk.Quan.Q0{}, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Atom.p(), cf), rv))
     case False{}:
       Out.run(Mask.tail(sf), cf)
 
 def Let.live(+q: Bk.Quan, +sf: List<&2, Bool>, cf: Cd.Code, +sv: List<&2, Bool>, cv: Cd.Code) -> Out:
   +s = Mask.tail(sf)
-  Out.run(Mask.or(s, sv), Code.wait(s, sv, Lam.bind(q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Atom.p(), cf), cv))
+  Out.run(Mask.or(s, sv), Code.wait(s, sv, Lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Atom.p(), cf), cv))
 
 def Let.out(+q: Bk.Quan, v: Out, f: Out) -> Out:
   match q v f:
@@ -820,44 +820,44 @@ def Head.takes(h: Maybe<&2, Bool>, f: Bk.Term) -> Bool:
 # the code of the term t with the arguments ds. sg: the defs. tn: which
 # variables are tainted. tree: the tree mode. hd: whether the head of the
 # spine t takes an argument, when the caller knows it
-def Term.out(+sg: Nm.Trie<Sig>, t: Bk.Term, +tn: List<&2, Bool>, +tree: Bool, hd: Maybe<&2, Bool>, +ds: List<&2, Pend>) -> Out:
+def Term.out(+sg: Nm.Trie<Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Maybe<&2, List<&2, Word(8n)>>, hd: Maybe<&2, Bool>, +ds: List<&2, Pend>) -> Out:
   match t:
     case Bk.Term.Var{+i}:
-      Out.leaf(ds, Var.out(i, List.get(&2, Bool, tn, i)))
+      Out.leaf(ds, me, Var.out(i, List.get(&2, Bool, tn, i)))
     case Bk.Term.Ref{+k}:
-      Out.leaf(ds, Ref.out(k, Nm.Trie.get(Sig, k, sg)))
+      Out.leaf(ds, me, Ref.out(k, Nm.Trie.get(Sig, k, sg)))
     case Bk.Term.Ann{x, _}:
-      Out.leaf(ds, Ann.out(Term.out(sg, x, tn, False{}, None{}, Nil{})))
+      Out.leaf(ds, me, Ann.out(Term.out(sg, x, tn, None{}, None{}, Nil{})))
     case Bk.Term.Let{+q, v, f}:
-      Out.leaf(ds, Let.out(q, Term.out(sg, v, tn, False{}, None{}, Nil{}), Term.out(sg, f, Con{Cd.Quan.is_dead(q), tn}, False{}, None{}, Nil{})))
+      Out.leaf(ds, me, Let.out(q, Term.out(sg, v, tn, None{}, None{}, Nil{}), Term.out(sg, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{})))
     case Bk.Term.Min{a, b}:
-      Out.leaf(ds, Min.out(Term.out(sg, a, tn, False{}, None{}, Nil{}), Term.out(sg, b, tn, False{}, None{}, Nil{})))
+      Out.leaf(ds, me, Min.out(Term.out(sg, a, tn, None{}, None{}, Nil{}), Term.out(sg, b, tn, None{}, None{}, Nil{})))
     case Bk.Term.Lam{+q, b}:
       +ds1 = Pend.some(ds)
-      Lam.out(ds, q, Term.out(sg, b, Con{Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn}, tree, None{}, Lam.rest(ds1)))
+      Lam.out(me, ds, q, Term.out(sg, b, Con{Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn}, me, None{}, Lam.rest(ds1)))
     case Bk.Term.App{+q, +f, +x}:
       +tk = Head.takes(hd, f)
       +dead = Cd.Quan.is_dead(q)
-      +o = Call.mode(tk, Bool.or(tree, dead), x, tn)
-      App.out(o, dead, ds, Term.out(sg, f, tn, Call.in_tree(o, tree), Some{tk}, Call.args(o, ds)), Term.out(sg, x, tn, False{}, None{}, Nil{}))
+      +o = Call.mode(tk, Bool.or(Me.tree(me), dead), x, tn)
+      App.out(me, o, dead, ds, Term.out(sg, f, tn, Call.in_tree(o, me), Some{tk}, Call.args(o, ds)), Term.out(sg, x, tn, None{}, None{}, Nil{}))
     case Bk.Term.Tup{+q, a, b}:
-      Out.leaf(ds, Tup.out(q, Term.out(sg, a, tn, False{}, None{}, Nil{}), Term.out(sg, b, tn, False{}, None{}, Nil{})))
+      Out.leaf(ds, me, Tup.out(q, Term.out(sg, a, tn, None{}, None{}, Nil{}), Term.out(sg, b, tn, None{}, None{}, Nil{})))
     case Bk.Term.Prj{h}:
-      Prj.out(ds, Term.out(sg, h, tn, tree, None{}, Prj.rest(Pend.some(ds))))
+      Prj.out(me, ds, Term.out(sg, h, tn, me, None{}, Prj.rest(Pend.some(ds))))
     case Bk.Term.Mat{k, +h, m}:
       +ds1 = Pend.some(ds)
       +o = Mat.mode(ds1, Mat.fields(h))
-      Mat.out(ds, o, k, Term.out(sg, h, tn, tree, None{}, Mat.hit(o, ds1)), Term.out(sg, m, tn, tree, None{}, Mat.miss(o, ds1)))
+      Mat.out(me, ds, o, k, Term.out(sg, h, tn, me, None{}, Mat.hit(o, ds1)), Term.out(sg, m, tn, me, None{}, Mat.miss(o, ds1)))
     case Bk.Term.Efq{}:
-      Fun.out(ds, False{}, Nil{}, Cd.Code.stuck{})
+      Fun.out(ds, me, False{}, Nil{}, Cd.Code.stuck{})
     case Bk.Term.Lab{k}:
-      Out.leaf(ds, Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}))
+      Out.leaf(ds, me, Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}))
     case Bk.Term.Rfl{}:
-      Out.leaf(ds, Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}))
+      Out.leaf(ds, me, Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}))
     case Bk.Term.Rwt{e, _, f}:
-      Out.leaf(ds, Rwt.out(Term.out(sg, e, tn, False{}, None{}, Nil{}), Term.out(sg, f, tn, False{}, None{}, Nil{})))
+      Out.leaf(ds, me, Rwt.out(Term.out(sg, e, tn, None{}, None{}, Nil{}), Term.out(sg, f, tn, None{}, None{}, Nil{})))
     case _:
-      Out.leaf(ds, Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}))
+      Out.leaf(ds, me, Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}))
 
 # Programs
 # --------
@@ -917,10 +917,14 @@ def Term.arity(t: Bk.Term) -> Maybe<&2, Nat>:
     case _:
       Some{0n}
 
+# the most arguments that a call gives at once
+def Sig.limit() -> Nat:
+  16n
+
 def Sig.of(takes: Bool, n: Maybe<&2, Nat>) -> Sig:
   match takes n:
     case True{} Some{1n+m}:
-      Sig.fun{1n+m}
+      Sig.fun{Nat.min(1n+m, Sig.limit())}
     case True{} _:
       Sig.fun{1n}
     case False{} _:
@@ -948,11 +952,10 @@ def Out.code(o: Out) -> Cd.Code:
 
 def Def.code.of(g: Sig, +sg: Nm.Trie<Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Cd.Def:
   match g:
-    case Sig.fun{n}:
-      +dead = Term.is_dead_fun(v)
-      Cd.Def.fun{k, 0n, dead, Cd.Code.mark{k, Nat.sub(n, 1n), Fun.code(dead, Out.code(Term.out(sg, v, Nil{}, True{}, None{}, [Pend.arg{False{}}])))}}
+    case Sig.fun{_}:
+      Cd.Def.fun{k, Term.is_dead_fun(v), Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], Out.code(Term.out(sg, v, Nil{}, Some{k}, None{}, [Pend.arg{False{}}]))}}
     case Sig.run{}:
-      Cd.Def.run{k, 0n, Cd.Code.mark{k, 0n, Out.code(Term.out(sg, v, Nil{}, True{}, None{}, Nil{}))}}
+      Cd.Def.run{k, Out.code(Term.out(sg, v, Nil{}, None{}, None{}, Nil{}))}
 
 # the code of a def
 def Def.code(+sg: Nm.Trie<Sig>, d: Bk.Def) -> Cd.Def:

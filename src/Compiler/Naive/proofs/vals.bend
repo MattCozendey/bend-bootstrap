@@ -55,6 +55,8 @@ def at.old(X: Cd.Val, i: Nat, +w: Cd.Val, -v: Cd.Val, h: {Cd.Val.at(X, i) == Som
       some.no({Cd.Val.at(Cd.Val.con{w, Cd.Val.nil{}}, i) == Some{v} : Maybe<&2, Cd.Val>}, v, h)
     case Cd.Val.exp{_, _}:
       some.no({Cd.Val.at(Cd.Val.con{w, Cd.Val.nil{}}, i) == Some{v} : Maybe<&2, Cd.Val>}, v, h)
+    case Cd.Val.pap{_, _, _}:
+      some.no({Cd.Val.at(Cd.Val.con{w, Cd.Val.nil{}}, i) == Some{v} : Maybe<&2, Cd.Val>}, v, h)
     case Cd.Val.nil{}:
       some.no({Cd.Val.at(Cd.Val.con{w, Cd.Val.nil{}}, i) == Some{v} : Maybe<&2, Cd.Val>}, v, h)
 
@@ -74,6 +76,8 @@ def at.new(X: Cd.Val, +w: Cd.Val) -> {Cd.Val.at(Cd.Val.snoc(X, w), len(X)) == So
       {==}
     case Cd.Val.exp{_, _}:
       {==}
+    case Cd.Val.pap{_, _, _}:
+      {==}
     case Cd.Val.nil{}:
       {==}
 
@@ -92,6 +96,8 @@ def len.snoc(X: Cd.Val, +w: Cd.Val) -> {len(Cd.Val.snoc(X, w)) == 1n+len(X) : Na
     case Cd.Val.fun{_, _, _}:
       {==}
     case Cd.Val.exp{_, _}:
+      {==}
+    case Cd.Val.pap{_, _, _}:
       {==}
     case Cd.Val.nil{}:
       {==}

@@ -81,7 +81,27 @@ RUNS THAT START IN THE MIDDLE
                Step.ret(Val.of(u), kf). pair.of: the parts of a pair are ghosts too (a session
                goes on with the k of its Do{req, k}).
 
-A BOUND ON MEMORY (not started)
-  kst gives the machine's state, with all its values and frames, at each Cf. A move (S.Res.go) says
-  only that K gets from one Cf to the next in some steps (KR1): it says nothing of the size of the
-  states between them. A bound needs that too, for each move.
+A BOUND ON MEMORY (measured; nothing is proven; it waits for a decision)
+  Wanted: words(s) <= A x (the largest term of Eval's run) + C, for the states s at the end of a
+  block: what the last instruction hands on, and the frames. (Only the start of a block can collect.
+  In the middle of a block the environment names a list and its parts at the same time.)
+  Now no A is true. The value of a partial application is a closure of the place where the walk
+  waits, with all variables of that place, but Eval's term is only the def and its arguments:
+    \x. (\b1. (\b2. .. \y. (b1, (b2, ..))) x) x   holds its argument once for each b
+    \p. (\{a x}. \y. (p, (a, x))) p               holds a pair and its parts: as trees, that doubles
+                                                    at each level
+  Without partial applications A is 4: \y. x is 1 node, and a closure, a pointer to a list, and a
+  list of one value.
+  Proposed, both needed, then A = 2.5 and C = 0:
+   1. K and Naive: a def's case tree takes the list of all its arguments at once, and tests whether
+      one is left where the walk may wait; a partial application is the def and the list of its
+      arguments. Two instructions more: more (has the list a value), again (run the def on its
+      earlier arguments and one more).
+   2. Below K: a list of one value is this value, with no cell. (An entry is never a list itself.)
+  The worst case is then a leaf of a case tree that runs while one argument waits: 5 words, 2 nodes.
+  All other forms of values and frames need at most 2.
+  Prototype of 1, the loops and the searches: scratchpad/mem (prototype.patch, lib.ts, fam*.ts,
+  real*.ts, search.ts, slack.ts). It changes the proofs of the walk of a case tree and of calls
+  (kw*, flds*, sigs, ghost, state*, sim*); the three laws keep their text.
+  For the proof: a move (S.Res.go) says only that K gets from one Cf to the next in some steps
+  (KR1). It must also say that each end of a block on the way is small enough.

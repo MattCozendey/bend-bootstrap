@@ -54,6 +54,8 @@ def app_nil(X: Cd.Val, +w: Cd.Val) -> {Cd.Val.append(Cd.Val.snoc(X, w), Cd.Val.n
       {==}
     case Cd.Val.exp{_, _}:
       {==}
+    case Cd.Val.pap{_, _, _}:
+      {==}
     case Cd.Val.nil{}:
       {==}
 
@@ -72,6 +74,8 @@ def app_snoc(X: Cd.Val, +w: Cd.Val, +r: Cd.Val) -> {Cd.Val.append(Cd.Val.snoc(X,
     case Cd.Val.fun{_, _, _}:
       {==}
     case Cd.Val.exp{_, _}:
+      {==}
+    case Cd.Val.pap{_, _, _}:
       {==}
     case Cd.Val.nil{}:
       {==}
@@ -115,8 +119,8 @@ def len.snocs(L: List<&2, Cd.Val>, +X: Cd.Val, +i: Nat, hn: {V.len(X) == i : Nat
 # The case of a constructor
 # -------------------------
 
-def case.env(E: Cd.Val, +pr: Cd.Val, +r: Cd.Val) -> Cd.Val:
-  Cd.Val.con{E, Cd.Val.con{Cd.Val.con{pr, r}, Cd.Val.con{pr, Cd.Val.con{r, Cd.Val.nil{}}}}}
+def case.env(Z: Cd.Val, E: Cd.Val, +pr: Cd.Val, +r: Cd.Val) -> Cd.Val:
+  Cd.Val.con{E, Cd.Val.con{Cd.Val.con{pr, r}, Cd.Val.con{Z, Cd.Val.con{pr, Cd.Val.con{r, Cd.Val.nil{}}}}}}
 
 def case.if(hit: Bool, +vs: Maybe<&2, Cd.Val>, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>) -> Cd.Step:
   Cd.Step.case.if(hit, vs, h, m, X, fs)
@@ -132,96 +136,96 @@ def case.lab(rq: Bk.Quan, +j: List<&2, Word(8n)>, +b: Cd.Val, +k: List<&2, Word(
       {==}
 
 # the codes of the two branches
-def case.c1(+n: Nat, +t: Bool, +rest: List<&2, Nv.Pend>, sh: List<&2, Bool>, ch: Cd.Code, sm: List<&2, Bool>) -> Cd.Code:
-  Nv.Mat.case.code(Nv.Ops.rebuild(Nv.Atoms.from(n, 4n, Nil{}), Cd.Atom.loc{3n}, Nat.add(4n, n), Nil{}), sh, sm, Con{Nv.Pend.fields{n, t}, rest}, ch)
+def case.c1(me: Maybe<&2, List<&2, Word(8n)>>, +n: Nat, +t: Bool, +rest: List<&2, Nv.Pend>, sh: List<&2, Bool>, ch: Cd.Code, sm: List<&2, Bool>) -> Cd.Code:
+  Nv.Mat.case.code(me, Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), sh, sm, Con{Nv.Pend.fields{n, t}, rest}, ch)
 
-def case.c2(+t: Bool, +rest: List<&2, Nv.Pend>, +sh: List<&2, Bool>, +sm: List<&2, Bool>, cm: Cd.Code) -> Cd.Code:
-  Nv.Code.trim(sm, sh, Nv.Atom.e(), 4n, Con{Nv.Pend.two{t}, rest}, Nv.Atom.p(), cm)
+def case.c2(me: Maybe<&2, List<&2, Word(8n)>>, +t: Bool, +rest: List<&2, Nv.Pend>, +sh: List<&2, Bool>, +sm: List<&2, Bool>, cm: Cd.Code) -> Cd.Code:
+  Nv.Code.trim(me, sm, sh, Nv.Atom.e(), 5n, Con{Nv.Pend.two{t}, rest}, Nv.Atom.p(), cm)
 
-def case.tr(o: Nv.Ops, +t: Bool, +rest: List<&2, Nv.Pend>, +n: Nat, +sh: List<&2, Bool>, +ch: Cd.Code, +sm: List<&2, Bool>,
+def case.tr(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, o: Nv.Ops, +t: Bool, +rest: List<&2, Nv.Pend>, +n: Nat, +sh: List<&2, Bool>, +ch: Cd.Code, +sm: List<&2, Bool>,
   +kd: List<&2, Cd.Def>, +X: Cd.Val, +R: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>, h: O.Tr(kd, X, X, o, R),
-  he: {Cd.Atom.val(kd, X, Nv.Atom.e()) == Some{P.pick(Nv.Mask.or(sh, sm), vs)} : Maybe<&2, Cd.Val>}) ->
-  K.KR(kd, N.St(Nv.Mat.case.code(o, sh, sm, Con{Nv.Pend.fields{n, t}, rest}, ch), X, fs), N.St(ch, N.en2(P.pick(sh, vs), R), fs)):
+  he: {Cd.Atom.val(kd, X, Nv.Atom.e()) == Some{P.pick(Nv.Mask.or(sh, sm), vs)} : Maybe<&2, Cd.Val>}, hz: {Cd.Atom.val(kd, X, Nv.Atom.all()) == Some{Z} : Maybe<&2, Cd.Val>}) ->
+  K.KR(kd, N.St(Nv.Mat.case.code(me, o, sh, sm, Con{Nv.Pend.fields{n, t}, rest}, ch), X, fs), N.St(ch, N.en2(Z, P.pick(sh, vs), R), fs)):
   match o:
     case Nv.Ops{+ops, +p, +n2}:
       (+Y, hx, +hy, hp, hn) = h
       +ds = {Con{Nv.Pend.fields{n, t}, rest} : List<&2, Nv.Pend>}
-      +c = Nv.Code.trim(sh, sm, Nv.Atom.e(), n2, ds, p, ch)
-      K.kr.trans(kd, N.St(Nv.Ops.code(ops, c), X, fs), N.St(c, Y, fs), N.St(ch, N.en2(P.pick(sh, vs), R), fs),
+      +c = Nv.Code.trim(me, sh, sm, Nv.Atom.e(), n2, ds, p, ch)
+      K.kr.trans(kd, N.St(Nv.Ops.code(ops, c), X, fs), N.St(c, Y, fs), N.St(ch, N.en2(Z, P.pick(sh, vs), R), fs),
         O.ex.run(ops, kd, X, Y, c, fs, hx),
-        P.trim.run(sh, sm, Nv.Atom.e(), n2, ds, p, ch, kd, Y, vs, R, fs, hn, V.atom.ext(kd, X, Y, Nv.Atom.e(), P.pick(Nv.Mask.or(sh, sm), vs), hy, he), hp))
+        P.trim.run(me, Z, sh, sm, Nv.Atom.e(), n2, ds, p, ch, kd, Y, vs, R, fs, hn, V.atom.ext(kd, X, Y, Nv.Atom.e(), P.pick(Nv.Mask.or(sh, sm), vs), hy, he), (hp, V.atom.ext(kd, X, Y, Nv.Atom.all(), Z, hy, hz))))
 
-def case.step(+rq: Bk.Quan, +j: List<&2, Word(8n)>, +b: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +c1: Cd.Code, +c2: Cd.Code, +E: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>,
+def case.step(+Z: Cd.Val, +rq: Bk.Quan, +j: List<&2, Word(8n)>, +b: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +c1: Cd.Code, +c2: Cd.Code, +E: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>,
   -kd: List<&2, Cd.Def>, hit: Bool, -f: Maybe<&2, Cd.Val>, -t: Cd.Step, hd: {Cd.Quan.is_dead(rq) == False{} : Bool}, e: {Sd.Name.is_eq(j, k) == hit : Bool}, ef: {Cd.Val.fields(n, b) == f : Maybe<&2, Cd.Val>},
-  g: {Cd.Step.case.if(hit, f, c1, c2, case.env(E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r), fs) == t : Cd.Step}) ->
-  {Cd.State.run(1n, kd, N.St(Cd.Code.case{Cd.Atom.loc{2n}, k, n, c1, c2}, case.env(E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r), fs)) == t : Cd.Step}:
-  +X = case.env(E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r)
+  g: {Cd.Step.case.if(hit, f, c1, c2, case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r), fs) == t : Cd.Step}) ->
+  {Cd.State.run(1n, kd, N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r), fs)) == t : Cd.Step}:
+  +X = case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r)
   %Equal.sym(Cd.Step, Cd.Step.case(Cd.Val.tup{rq, Cd.Val.lab{j}, b}, k, n, c1, c2, X, fs), Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, b), c1, c2, X, fs),
     case.lab(rq, j, b, k, n, c1, c2, X, fs, hd)) : {_ == t : Cd.Step}
   %Equal.sym(Bool, Sd.Name.is_eq(j, k), hit, e) : {Cd.Step.case.if(_, Cd.Val.fields(n, b), c1, c2, X, fs) == t : Cd.Step}
   %Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(n, b), f, ef) : {Cd.Step.case.if(hit, _, c1, c2, X, fs) == t : Cd.Step}
   g
 
-def mat.case.hit(+rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +L: List<&2, Cd.Val>, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +j: List<&2, Word(8n)>, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
+def mat.case.hit(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +L: List<&2, Cd.Val>, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +j: List<&2, Word(8n)>, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hd: {Cd.Quan.is_dead(rq) == False{} : Bool}, e: {Sd.Name.is_eq(j, k) == True{} : Bool}, ef: {Cd.Val.fields(llen(L), b) == Some{fds(L, Cd.Val.nil{})} : Maybe<&2, Cd.Val>}) ->
-  N.KN(kd, Nv.Mat.out(Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{llen(L)}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r}, fs,
-    N.St(Nv.Out.code(h), N.en2(P.pick(N.ms(h), vs), fds(L, r)), fs)):
+  N.KN(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{llen(L)}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r}, fs,
+    N.St(Nv.Out.code(h), N.en2(Z, P.pick(N.ms(h), vs), fds(L, r)), fs)):
   match h m:
     case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
       +n = llen(L)
       +ds = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}
       +E = P.pick(Nv.Mask.or(sh, sm), vs)
       +pr = {Cd.Val.tup{rq, Cd.Val.lab{j}, b} : Cd.Val}
-      +X = case.env(E, pr, r)
+      +X = case.env(Z, E, pr, r)
       +Y = V.snocs(L, X)
-      +c1 = case.c1(n, t, rest, sh, ch, sm)
-      +c2 = case.c2(t, rest, sh, sm, cm)
-      +t2 = N.St(ch, N.en2(P.pick(sh, vs), fds(L, r)), fs)
-      K.kr.trans1(kd, N.St(Nv.Mat.code(Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{2n}, k, n, c1, c2}, X, fs), t2,
+      +c1 = case.c1(me, n, t, rest, sh, ch, sm)
+      +c2 = case.c2(me, t, rest, sh, sm, cm)
+      +t2 = N.St(ch, N.en2(Z, P.pick(sh, vs), fds(L, r)), fs)
+      K.kr.trans1(kd, N.St(Nv.Mat.code(me, Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), t2,
         (0n, {==}),
-        K.kr.trans(kd, N.St(Cd.Code.case{Cd.Atom.loc{2n}, k, n, c1, c2}, X, fs), N.St(c1, Y, fs), t2,
-          (1n, case.step(rq, j, b, k, n, c1, c2, E, r, fs, kd, True{}, Some{fds(L, Cd.Val.nil{})}, N.St(c1, Y, fs), hd, e, ef,
+        K.kr.trans(kd, N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), N.St(c1, Y, fs), t2,
+          (1n, case.step(Z, rq, j, b, k, n, c1, c2, E, r, fs, kd, True{}, Some{fds(L, Cd.Val.nil{})}, N.St(c1, Y, fs), hd, e, ef,
             Equal.cong(Cd.Val, Cd.Step, z => N.St(c1, z, fs), Cd.Val.append(X, fds(L, Cd.Val.nil{})), Y, app_snocs(L, X, {==})))),
-          case.tr(Nv.Ops.rebuild(Nv.Atoms.from(n, 4n, Nil{}), Cd.Atom.loc{3n}, Nat.add(4n, n), Nil{}), t, rest, n, sh, ch, sm, kd, Y, fds(L, r), vs, fs,
-            O.tr.val(kd, Y, Y, Nv.Ops.rebuild(Nv.Atoms.from(n, 4n, Nil{}), Cd.Atom.loc{3n}, Nat.add(4n, n), Nil{}), O.rb(ra(L, Nil{}), r), fds(L, r), rb_ra(L, Nil{}, r),
-              O.tr.rebuild(Nv.Atoms.from(n, 4n, Nil{}), kd, Y, Y, ra(L, Nil{}), Cd.Atom.loc{3n}, r, Nat.add(4n, n), Nil{}, {==},
-                len.snocs(L, X, 4n, {==}), V.atom.snocs(L, kd, X, Cd.Atom.loc{3n}, r, {==}), ats.from(L, kd, X, 4n, Nil{}, Nil{}, {==}, {==}))),
-            V.atom.snocs(L, kd, X, Nv.Atom.e(), E, {==}))))
+          case.tr(me, Z, Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), t, rest, n, sh, ch, sm, kd, Y, fds(L, r), vs, fs,
+            O.tr.val(kd, Y, Y, Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), O.rb(ra(L, Nil{}), r), fds(L, r), rb_ra(L, Nil{}, r),
+              O.tr.rebuild(Nv.Atoms.from(n, 5n, Nil{}), kd, Y, Y, ra(L, Nil{}), Cd.Atom.loc{4n}, r, Nat.add(5n, n), Nil{}, {==},
+                len.snocs(L, X, 5n, {==}), V.atom.snocs(L, kd, X, Cd.Atom.loc{4n}, r, {==}), ats.from(L, kd, X, 5n, Nil{}, Nil{}, {==}, {==}))),
+            V.atom.snocs(L, kd, X, Nv.Atom.e(), E, {==}), V.atom.snocs(L, kd, X, Nv.Atom.all(), Z, {==}))))
 
-def mat.case.miss(+rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +n: Nat, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +j: List<&2, Word(8n)>, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
+def mat.case.miss(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +n: Nat, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +j: List<&2, Word(8n)>, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hd: {Cd.Quan.is_dead(rq) == False{} : Bool}, e: {Sd.Name.is_eq(j, k) == False{} : Bool}) ->
-  N.KN(kd, Nv.Mat.out(Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{n}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r}, fs,
-    N.St(Nv.Out.code(m), N.en2(P.pick(N.ms(m), vs), Cd.Val.con{Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r}), fs)):
+  N.KN(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{n}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r}, fs,
+    N.St(Nv.Out.code(m), N.en2(Z, P.pick(N.ms(m), vs), Cd.Val.con{Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r}), fs)):
   match h m:
     case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
       +ds = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}
       +E = P.pick(Nv.Mask.or(sh, sm), vs)
       +pr = {Cd.Val.tup{rq, Cd.Val.lab{j}, b} : Cd.Val}
-      +X = case.env(E, pr, r)
-      +c1 = case.c1(n, t, rest, sh, ch, sm)
-      +c2 = case.c2(t, rest, sh, sm, cm)
-      +t2 = N.St(cm, N.en2(P.pick(sm, vs), Cd.Val.con{pr, r}), fs)
-      K.kr.trans1(kd, N.St(Nv.Mat.code(Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{2n}, k, n, c1, c2}, X, fs), t2,
+      +X = case.env(Z, E, pr, r)
+      +c1 = case.c1(me, n, t, rest, sh, ch, sm)
+      +c2 = case.c2(me, t, rest, sh, sm, cm)
+      +t2 = N.St(cm, N.en2(Z, P.pick(sm, vs), Cd.Val.con{pr, r}), fs)
+      K.kr.trans1(kd, N.St(Nv.Mat.code(me, Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), t2,
         (0n, {==}),
-        K.kr.trans(kd, N.St(Cd.Code.case{Cd.Atom.loc{2n}, k, n, c1, c2}, X, fs), N.St(c2, X, fs), t2,
-          (1n, case.step(rq, j, b, k, n, c1, c2, E, r, fs, kd, False{}, Cd.Val.fields(n, b), N.St(c2, X, fs), hd, e, {==}, {==})),
-          P.trim.run(sm, sh, Nv.Atom.e(), 4n, ds, Nv.Atom.p(), cm, kd, X, vs, Cd.Val.con{pr, r}, fs, {==}, P.or_some(sh, sm, vs), {==})))
+        K.kr.trans(kd, N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), N.St(c2, X, fs), t2,
+          (1n, case.step(Z, rq, j, b, k, n, c1, c2, E, r, fs, kd, False{}, Cd.Val.fields(n, b), N.St(c2, X, fs), hd, e, {==}, {==})),
+          P.trim.run(me, Z, sm, sh, Nv.Atom.e(), 5n, ds, Nv.Atom.p(), cm, kd, X, vs, Cd.Val.con{pr, r}, fs, {==}, P.or_some(sh, sm, vs), ({==}, {==}))))
 
 # the rest of the pair is no list of n fields
-def mat.case.none(+rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +n: Nat, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +j: List<&2, Word(8n)>, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
+def mat.case.none(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +n: Nat, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +j: List<&2, Word(8n)>, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hd: {Cd.Quan.is_dead(rq) == False{} : Bool}, e: {Sd.Name.is_eq(j, k) == True{} : Bool}, ef: {Cd.Val.fields(n, b) == None{} : Maybe<&2, Cd.Val>}) ->
-  N.KN(kd, Nv.Mat.out(Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{n}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r}, fs, Cd.Step.stuck{}):
+  N.KN(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{n}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r}, fs, Cd.Step.stuck{}):
   match h m:
     case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
       +ds = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}
       +E = P.pick(Nv.Mask.or(sh, sm), vs)
       +pr = {Cd.Val.tup{rq, Cd.Val.lab{j}, b} : Cd.Val}
-      +X = case.env(E, pr, r)
-      +c1 = case.c1(n, t, rest, sh, ch, sm)
-      +c2 = case.c2(t, rest, sh, sm, cm)
-      K.kr.trans1(kd, N.St(Nv.Mat.code(Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{2n}, k, n, c1, c2}, X, fs), Cd.Step.stuck{},
+      +X = case.env(Z, E, pr, r)
+      +c1 = case.c1(me, n, t, rest, sh, ch, sm)
+      +c2 = case.c2(me, t, rest, sh, sm, cm)
+      K.kr.trans1(kd, N.St(Nv.Mat.code(me, Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), Cd.Step.stuck{},
         (0n, {==}),
-        (1n, case.step(rq, j, b, k, n, c1, c2, E, r, fs, kd, True{}, None{}, Cd.Step.stuck{}, hd, e, ef, {==})))
+        (1n, case.step(Z, rq, j, b, k, n, c1, c2, E, r, fs, kd, True{}, None{}, Cd.Step.stuck{}, hd, e, ef, {==})))
 
 def case.bad(rq: Bk.Quan, l: Bool, +a: Cd.Val, +b: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +c1: Cd.Code, +c2: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>,
   el: {M.is_lab(a) == l : Bool}, g: {Bool.or(Cd.Quan.is_dead(rq), Bool.not(l)) == True{} : Bool}) ->
@@ -239,26 +243,26 @@ def case.bad(rq: Bk.Quan, l: Bool, +a: Cd.Val, +b: Cd.Val, +k: List<&2, Word(8n)
       K.ff({Cd.Step.case(Cd.Val.tup{Bk.Quan.Q2{}, a, b}, k, n, c1, c2, X, fs) == Cd.Step.stuck{} : Cd.Step}, g)
 
 # the first component is dead, or no label
-def mat.case.stuck(+rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +n: Nat, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +a: Cd.Val, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
+def mat.case.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +n: Nat, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +a: Cd.Val, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   g: {Bool.or(Cd.Quan.is_dead(rq), Bool.not(M.is_lab(a))) == True{} : Bool}) ->
-  N.KN(kd, Nv.Mat.out(Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{n}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs, Cd.Step.stuck{}):
+  N.KN(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.case{n}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs, Cd.Step.stuck{}):
   match h m:
     case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
       +ds = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}
       +E = P.pick(Nv.Mask.or(sh, sm), vs)
       +pr = {Cd.Val.tup{rq, a, b} : Cd.Val}
-      +X = case.env(E, pr, r)
-      +c1 = case.c1(n, t, rest, sh, ch, sm)
-      +c2 = case.c2(t, rest, sh, sm, cm)
-      K.kr.trans1(kd, N.St(Nv.Mat.code(Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{2n}, k, n, c1, c2}, X, fs), Cd.Step.stuck{},
+      +X = case.env(Z, E, pr, r)
+      +c1 = case.c1(me, n, t, rest, sh, ch, sm)
+      +c2 = case.c2(me, t, rest, sh, sm, cm)
+      K.kr.trans1(kd, N.St(Nv.Mat.code(me, Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), Cd.Step.stuck{},
         (0n, {==}),
         (1n, case.bad(rq, M.is_lab(a), a, b, k, n, c1, c2, X, fs, {==}, g)))
 
 # the label () that ends the fields is no entry of the list
-def mat.unit(+t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  N.KN(kd, Nv.Mat.out(Con{Nv.Pend.fields{0n, t}, rest}, Nv.Mode.unit{}, k, h, m), vs, r, fs,
-    N.St(Nv.Out.code(h), P.env2(rest, P.pick(N.ms(h), vs), r), fs)):
+def mat.unit(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
+  N.KN(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.fields{0n, t}, rest}, Nv.Mode.unit{}, k, h, m), vs, r, fs,
+    N.St(Nv.Out.code(h), P.env2(rest, me, Z, P.pick(N.ms(h), vs), r), fs)):
   match h m:
     case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
       +E = P.pick(sh, vs)
-      (0n, P.enter.run(rest, kd, N.en2(E, r), Nv.Atom.e(), Nv.Atom.p(), ch, E, r, fs, {==}, N.pv.mk(rest, kd, N.en2(E, r), Nv.Atom.p(), r, {==})))
+      (0n, P.enter.run(rest, me, Z, kd, N.en2(Z, E, r), Nv.Atom.e(), Nv.Atom.p(), ch, E, r, fs, {==}, N.pv.mk(rest, me, Z, kd, N.en2(Z, E, r), Nv.Atom.p(), r, ({==}, {==}))))

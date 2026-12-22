@@ -8,7 +8,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
-import ../../../Wasm/proofs/run_names.bend as Rn
+import ../../Names/proof.bend as Rn
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv

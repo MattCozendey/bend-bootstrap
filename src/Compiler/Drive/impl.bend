@@ -9,7 +9,6 @@ import ../Native/impl.bend as Nt
 import ../Flow/impl.bend as Fl
 import ../Face/impl.bend as Fc
 import ../Flat/impl.bend as Fa
-import ../Prims/impl.bend as Pm
 
 # Driver
 # ======
@@ -50,6 +49,8 @@ type Node is Data:
   # a pair: the name of its first component's quantity, and its components
   Node.two{l: Sym, a: Sym, b: Sym}
   Node.fun{d: Bool, f: Cd.Code, vs: List<&2, Sym>}
+  # the def k on the arguments of the one list in vs; d: the next one is dead
+  Node.pap{k: List<&2, Word(8n)>, d: Bool, vs: List<&2, Sym>}
   Node.exp{f: Cd.Code, vs: List<&2, Sym>}
   # the first component (fst) or the second one of x, a pair with a live first
   # component; j: the name of the other one
@@ -95,18 +96,11 @@ type Mark is Data:
 type Fr is Data:
   Fr{f: Cd.Code, vs: List<&2, Sym>, mk: Mark}
 
-# what a block does with its last value
-type End is Data:
-  End.ret{}
-  # the block i of a def, which gives the closure of the next one: a function
-  # whose argument is dead or not (d), with the arguments as so far
-  End.pap{i: Nat, d: Bool, as: List<&2, Fl.Atom>}
-
-# tk: the names to build first; sh: another path can come to this state too;
-# wk: the def does not have all its arguments yet; no: the call at hand stays;
-# sl: the plain version of a block, which has no arithmetic of its own
+# tk: the names to build first; sh: another path can come to this state too; no:
+# the call at hand stays; sl: the plain version of a block, which has no
+# arithmetic of its own and leaves all calls
 type Mode is Data:
-  Mode{tk: List<&2, Nat>, sh: Bool, wk: Bool, no: Bool, sl: Bool, en: End}
+  Mode{tk: List<&2, Nat>, sh: Bool, no: Bool, sl: Bool}
 
 type St is Data:
   St{c: Cd.Code, e: List<&2, Sym>, fs: List<&2, Fr>, t: Tab, o: Mode}
@@ -124,10 +118,16 @@ type Choice is Data:
   Choice{k: List<&2, Word(8n)>, u: Bool}
 
 # where the decisions come from: how many defs it may still put in place, and
-# how much code; or the choices of an earlier run
+# how much code; or the decisions of an earlier run, in their order
 type Oracle is Data:
   Oracle.fuel{n: Nat, g: Nat}
   Oracle.log{cs: List<&2, Choice>}
+  # they were not the ones of this run
+  Oracle.bad{}
+
+# lg: the decisions so far, the last one first
+type Chooser is Data:
+  Chooser{or: Oracle, lg: List<&2, Choice>}
 
 # a state that has code
 type Memo is Data:
@@ -155,46 +155,14 @@ type Plain is Data:
   Plain.at{u: Nat, n: Nat}
 
 # u: the next number of a block; td: the blocks to write, the last one first;
-# lg: the choices, the last one first; z: how many acts it may still do
+# z: how many acts it may still do
 type World is Data:
-  World{u: Nat, ms: Memos, td: List<&2, Todo>, or: Oracle, lg: List<&2, Choice>, z: Nat, pl: Plain}
+  World{u: Nat, ms: Memos, td: List<&2, Todo>, z: Nat, pl: Plain}
 
-# a def that can go in place of its calls
-type Body is Data:
-  # its code, and how much that is
-  Body{z: Nat, d: Cd.Def}
-  # a constant that has no cell
-  Body.val{v: Fl.Val}
-
-# what a def of Base does with numbers
-type Does is Data:
-  Does.prim{p: Nt.Prim}
-  # the Bool that says whether the numbers x and y are so. flip: y and x; neg:
-  # whether they are not
-  Does.rel{r: Nt.Rel, flip: Bool, neg: Bool}
-  # LT{}, EQ{} or GT{}
-  Does.cmp{}
-  # whether x, a U32, is 0
-  Does.zero{}
-  # the larger of x and y; the smaller one
-  Does.max{}
-  Does.min{}
-
-# such a def, whose arguments are numbers of the kinds ts; or a constant Nat n,
-# then two Words of n bits, or the Word whose Nat it gives
-type Arith is Data:
-  Arith{ts: List<&2, Nt.Num>, d: Does}
-  Arith.word{d: Does}
-  Arith.nat{}
-
-# what is known of the defs: what their calls look like, the small ones, and
-# the ones that are arithmetic
+# what is known of the defs, by their names: a call of another def stays as it is
 type Ctx is Data:
-  # o: what the blocks are named after
-  Ctx{o: Fa.Home, fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Body>, ps: Nm.Trie<Pm.Prim>}
-
-def Ctx.of(fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Body>, ps: Nm.Trie<Pm.Prim>) -> Ctx:
-  Ctx{Fa.Home.rt{0n}, fs, bs, ps}
+  # o: what the blocks are named after; d: the def that they are made of
+  Ctx{o: Nt.Home, d: Cd.Def, ns: Nm.Trie<Fc.Info>}
 
 # Acts
 # ----
@@ -223,6 +191,8 @@ type Act is Data:
   Act.fork{f: Fork, h: St, m: St}
   # go on with s when a is a number of the kind t; else end with the code c
   Act.guard{t: Nt.Num, a: Fl.Atom, c: Fl.Code, s: St}
+  # yes when the code of the def k, of the size z, goes in place of its call
+  Act.ask{z: Nat, k: List<&2, Word(8n)>, yes: St, no: St}
   # end with the code c
   Act.tail{c: Fl.Code}
   # is the value at a, which the code has as a constructor, the constructor k?
@@ -468,6 +438,8 @@ def Ent.dig(i: Nat, e: Ent) -> Dig:
       Dig.more{as}
     case Ent{_, Node.tail{_, _, as}, _, _}:
       Dig.more{as}
+    case Ent{_, Node.pap{_, _, _}, _, _}:
+      Dig.no{}
     case Ent{_, Node.fun{_, _, _}, _, _}:
       Dig.no{}
     case Ent{_, Node.exp{_, _}, _, _}:
@@ -598,8 +570,14 @@ def Code.is_eq(a: Cd.Code, b: Cd.Code) -> Bool:
       Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Atom.is_eq(f, g), u => Atom.is_eq(x, y)))
     case Cd.Code.apply{d, f, x} Cd.Code.apply{e, g, y}:
       Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Atom.is_eq(f, g), u => Atom.is_eq(x, y)))
-    case Cd.Code.jump{k, i, as} Cd.Code.jump{l, j, bs}:
-      Bool.all(Sd.Name.is_eq(k, l), u => Bool.all(Nat.is_eq(i, j), u => Atoms.is_eq(as, bs)))
+    case Cd.Code.call{k, as} Cd.Code.call{l, bs}:
+      Bool.all(Sd.Name.is_eq(k, l), u => Atoms.is_eq(as, bs))
+    case Cd.Code.jump{k} Cd.Code.jump{l}:
+      Sd.Name.is_eq(k, l)
+    case Cd.Code.pap{k, d, x, c} Cd.Code.pap{l, e, y, f}:
+      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Atom.is_eq(x, y), u => Bool.all(Sd.Name.is_eq(k, l), u => Code.is_eq(c, f))))
+    case Cd.Code.more{x, h, m} Cd.Code.more{y, i, n}:
+      Bool.all(Atom.is_eq(x, y), u => Bool.all(Code.is_eq(h, i), u => Code.is_eq(m, n)))
     case Cd.Code.push{f, as, c} Cd.Code.push{g, bs, d}:
       Bool.all(Atoms.is_eq(as, bs), u => Bool.all(Code.is_eq(f, g), u => Code.is_eq(c, d)))
     case Cd.Code.tup{q, x, y, c} Cd.Code.tup{r, z, w, d}:
@@ -628,8 +606,6 @@ def Code.is_eq(a: Cd.Code, b: Cd.Code) -> Bool:
       Bool.all(Atom.is_eq(x, z), u => Atom.is_eq(y, w))
     case Cd.Code.cut{as, c} Cd.Code.cut{bs, d}:
       Bool.all(Atoms.is_eq(as, bs), u => Code.is_eq(c, d))
-    case Cd.Code.mark{k, r, c} Cd.Code.mark{l, s, d}:
-      Bool.all(Sd.Name.is_eq(k, l), u => Bool.all(Nat.is_eq(r, s), u => Code.is_eq(c, d)))
     case Cd.Code.stuck{} Cd.Code.stuck{}:
       True{}
     case _ _:
@@ -695,6 +671,8 @@ def Node.is_eq(a: Node, b: Node) -> Bool:
       Syms.is_eq(as, bs)
     case Node.ctor{k, as} Node.ctor{l, bs}:
       Bool.all(Sd.Name.is_eq(k, l), u => Syms.is_eq(as, bs))
+    case Node.pap{k, d, vs} Node.pap{l, e, ws}:
+      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Sd.Name.is_eq(k, l), u => Syms.is_eq(vs, ws)))
     case Node.fun{d, f, vs} Node.fun{e, g, ws}:
       Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Syms.is_eq(vs, ws), u => Code.is_eq(f, g)))
     case Node.exp{f, vs} Node.exp{g, ws}:
@@ -793,13 +771,11 @@ def Frs.is_eq(as: List<&2, Fr>, bs: List<&2, Fr>) -> Bool:
     case _ _:
       False{}
 
-# what a template says of the mode: it has no tasks, and ends with a value
+# what a template says of the mode
 def Mode.is_eq(a: Mode, b: Mode) -> Bool:
   match a b:
-    case Mode{_, _, v, _, s, End.ret{}} Mode{_, _, w, _, r, End.ret{}}:
-      Bool.and(Nt.Bool.is_eq(v, w), Nt.Bool.is_eq(s, r))
-    case _ _:
-      False{}
+    case Mode{_, _, _, x} Mode{_, _, _, y}:
+      Nt.Bool.is_eq(x, y)
 
 def Tpl.is_eq(a: Tpl, b: Tpl) -> Bool:
   match a b:
@@ -846,8 +822,14 @@ def Hash.code(n: Nat, c: Cd.Code, h: U32) -> U32:
       Hash.atom(f, Hash.atom(x, Hash.mix(h, 3)))
     case 1n+_ Cd.Code.apply{_, f, x}:
       Hash.atom(f, Hash.atom(x, Hash.mix(h, 4)))
-    case 1n+_ Cd.Code.jump{k, _, _}:
+    case 1n+_ Cd.Code.jump{k}:
       Hash.name(k, Hash.mix(h, 5))
+    case 1n+_ Cd.Code.call{k, _}:
+      Hash.name(k, Hash.mix(h, 20))
+    case 1n+p Cd.Code.pap{k, _, _, d}:
+      Hash.code(p, d, Hash.name(k, Hash.mix(h, 21)))
+    case 1n+p Cd.Code.more{_, d, _}:
+      Hash.code(p, d, Hash.mix(h, 22))
     case 1n+(+p) Cd.Code.push{f, _, d}:
       Hash.code(p, f, Hash.code(p, d, Hash.mix(h, 6)))
     case 1n+p Cd.Code.tup{_, a, b, d}:
@@ -876,8 +858,6 @@ def Hash.code(n: Nat, c: Cd.Code, h: U32) -> U32:
       Hash.mix(h, 18)
     case 1n+p Cd.Code.cut{as, d}:
       Hash.code(p, d, Hash.nat(Hash.mix(h, 19), List.length(&2, Cd.Atom, as)))
-    case 1n+p Cd.Code.mark{k, _, d}:
-      Hash.code(p, d, Hash.name(k, Hash.mix(h, 20)))
     case 1n+_ Cd.Code.stuck{}:
       Hash.mix(h, 21)
 
@@ -989,6 +969,8 @@ def Abs.ent(e: Ent, bd: Bool, b: Abs, i: Nat) -> Visit:
   match e:
     case Ent{Some{Fl.Atom.imm{v}}, Node.fun{d, f, vs}, so, _}:
       Visit.node{i, Some{Fl.Atom.imm{v}}, Node.fun{d, f, vs}, so}
+    case Ent{Some{Fl.Atom.imm{v}}, Node.pap{k, d, vs}, so, _}:
+      Visit.node{i, Some{Fl.Atom.imm{v}}, Node.pap{k, d, vs}, so}
     case Ent{Some{Fl.Atom.imm{v}}, Node.exp{f, vs}, so, _}:
       Visit.node{i, Some{Fl.Atom.imm{v}}, Node.exp{f, vs}, so}
     case Ent{Some{Fl.Atom.imm{v}}, _, _, _}:
@@ -997,6 +979,8 @@ def Abs.ent(e: Ent, bd: Bool, b: Abs, i: Nat) -> Visit:
       Abs.capture(b, i, a, so)
     case Ent{None{}, Node.fun{d, f, vs}, so, _}:
       Visit.node{i, None{}, Node.fun{d, f, vs}, so}
+    case Ent{None{}, Node.pap{k, d, vs}, so, _}:
+      Visit.node{i, None{}, Node.pap{k, d, vs}, so}
     case Ent{None{}, Node.exp{f, vs}, so, _}:
       Visit.node{i, None{}, Node.exp{f, vs}, so}
     case Ent{None{}, Node.tup{q, x, y}, so, _}:
@@ -1043,6 +1027,8 @@ def Node.kids(nd: Node) -> List<&2, Sym>:
       as
     case Node.fun{_, _, vs}:
       vs
+    case Node.pap{_, _, vs}:
+      vs
     case Node.exp{_, vs}:
       vs
     case Node.part{x, _, _}:
@@ -1067,6 +1053,8 @@ def Node.with(nd: Node, ss: List<&2, Sym>) -> Node:
       Node.ctor{k, ss0}
     case Node.fun{d, f, _} ss0:
       Node.fun{d, f, ss0}
+    case Node.pap{k, d, _} ss0:
+      Node.pap{k, d, ss0}
     case Node.exp{f, _} ss0:
       Node.exp{f, ss0}
     case _ _:
@@ -1146,16 +1134,14 @@ def Abs.start() -> Abs:
 def Abs.hole() -> Abs:
   Abs{Nil{}, Nil{}, Tab.new(Tab{Nil{}, 0n, 0n}, Node.any{}, Sort.any{}, None{}), None{}, True{}}
 
-def Mode.new(wk: Bool, sl: Bool, en: End) -> Mode:
-  Mode{Nil{}, False{}, wk, False{}, sl, en}
+# sl: in the plain version of a block
+def Mode.new(sl: Bool) -> Mode:
+  Mode{Nil{}, False{}, False{}, sl}
 
 def Mode.is_slow(o: Mode) -> Bool:
   match o:
-    case Mode{_, _, _, _, sl, _}:
+    case Mode{_, _, _, sl}:
       sl
-
-def Mode.plain(sl: Bool) -> Mode:
-  Mode.new(False{}, sl, End.ret{})
 
 # a template, and what its block captures
 type Made is Data:
@@ -1176,16 +1162,39 @@ def Abs.made(b: Abs, tpl: Tab -> Tpl) -> Made:
 def Fun.made(r: AbsSyms, d: Bool, f: Cd.Code) -> Made:
   match r:
     case AbsSyms{vs, b}:
-      Abs.made(b, t => Tpl{Fl.Way.fun{d}, St{f, Syms.snoc(vs, Sym.nam{0n}), Nil{}, t, Mode.plain(False{})}})
+      Abs.made(b, t => Tpl{Fl.Way.fun{d}, St{f, Syms.snoc(vs, Sym.nam{0n}), Nil{}, t, Mode.new(False{})}})
 
 # the block of a function that has the code f and the values vs
 def Fun.tpl(t: Tab, d: Bool, f: Cd.Code, vs: List<&2, Sym>) -> Made:
   Fun.made(Abs.syms(Abs.fuel(), t, True{}, vs, Abs.hole()), d, f)
 
+# the list p of arguments, then x, which is dead (d) or not
+def Args.snoc(p: Sym, d: Bool, x: Sym) -> Sym:
+  match p:
+    case Sym.con{a, rest}:
+      Sym.con{a, Args.snoc(rest, d, x)}
+    case _:
+      Sym.con{Sym.quan(d), Sym.con{x, Sym.nil()}}
+
+def Pap.made(r: AbsSyms, +d: Bool, c: Cd.Code) -> Made:
+  match r:
+    case AbsSyms{Con{p, _}, b}:
+      Abs.made(b, t => Tpl{Fl.Way.fun{d}, St{c, [Args.snoc(p, d, Sym.nam{0n})], Nil{}, t, Mode.new(False{})}})
+    case _:
+      Made.no{}
+
+# the block of the function that a def of the code c is on the arguments vs
+def Pap.tpl(c: Maybe<&2, Cd.Code>, t: Tab, d: Bool, vs: List<&2, Sym>) -> Made:
+  match c:
+    case Some{c0}:
+      Pap.made(Abs.syms(Abs.fuel(), t, True{}, vs, Abs.hole()), d, c0)
+    case None{}:
+      Made.no{}
+
 def Exp.made(r: AbsSyms, f: Cd.Code) -> Made:
   match r:
     case AbsSyms{vs, b}:
-      Abs.made(b, t => Tpl{Fl.Way.exp{}, St{f, vs, Nil{}, t, Mode.plain(False{})}})
+      Abs.made(b, t => Tpl{Fl.Way.exp{}, St{f, vs, Nil{}, t, Mode.new(False{})}})
 
 def Exp.tpl(t: Tab, f: Cd.Code, vs: List<&2, Sym>) -> Made:
   Exp.made(Abs.syms(Abs.fuel(), t, True{}, vs, Abs.start()), f)
@@ -1193,7 +1202,7 @@ def Exp.tpl(t: Tab, f: Cd.Code, vs: List<&2, Sym>) -> Made:
 def Frs.made(r: AbsFrs, w: Fl.Way, sl: Bool) -> Made:
   match r:
     case AbsFrs{fs, b}:
-      Abs.made(b, t => Tpl{w, St{Cd.Code.ret{Cd.Atom.loc{0n}}, [Sym.nam{0n}], fs, t, Mode.plain(sl)}})
+      Abs.made(b, t => Tpl{w, St{Cd.Code.ret{Cd.Atom.loc{0n}}, [Sym.nam{0n}], fs, t, Mode.new(sl)}})
 
 # the block that gives a value to the frames fs
 def Frs.tpl(t: Tab, w: Fl.Way, fs: List<&2, Fr>, sl: Bool) -> Made:
@@ -1202,7 +1211,7 @@ def Frs.tpl(t: Tab, w: Fl.Way, fs: List<&2, Fr>, sl: Bool) -> Made:
 def St.made.frs(r: AbsFrs, c: Cd.Code, e: List<&2, Sym>, sl: Bool) -> Made:
   match r:
     case AbsFrs{fs, b}:
-      Abs.made(b, t => Tpl{Fl.Way.run{}, St{c, e, fs, t, Mode.plain(sl)}})
+      Abs.made(b, t => Tpl{Fl.Way.run{}, St{c, e, fs, t, Mode.new(sl)}})
 
 def St.made.env(r: AbsSyms, t: Tab, c: Cd.Code, fs: List<&2, Fr>, sl: Bool) -> Made:
   match r:
@@ -1300,20 +1309,20 @@ def Memos.add(ms: Memos, +b: U32, +h: U32, +m: Memo) -> Memos:
 
 def World.find(w: World, +t: Tpl) -> Hit:
   match w:
-    case World{_, ms, _, _, _, _, _}:
+    case World{_, ms, _, _, _}:
       +h = Tpl.hash(t)
       Memos.find(ms, h, h, t)
 
 def World.has(w: World, +h: U32) -> Bool:
   match w:
-    case World{_, ms, _, _, _, _, _}:
+    case World{_, ms, _, _, _}:
       Memos.has(ms, h, h)
 
 # w with a memo of the hash h
 def World.memo(w: World, +h: U32, m: Memo) -> World:
   match w:
-    case World{u, ms, td, or, lg, z, pl}:
-      World{u, Memos.add(ms, h, h, m), td, or, lg, z, pl}
+    case World{u, ms, td, z, pl}:
+      World{u, Memos.add(ms, h, h, m), td, z, pl}
 
 # the number of the block of a template
 type Placed is Data:
@@ -1321,9 +1330,9 @@ type Placed is Data:
 
 def World.new(w: World, +t: Tpl) -> Placed:
   match w:
-    case World{+u, ms, td, or, lg, z, pl}:
+    case World{+u, ms, td, z, pl}:
       +h = Tpl.hash(t)
-      Placed{u, World{1n+u, Memos.add(ms, h, h, Memo.tpl{t, Some{u}}), Con{Todo{u, t}, td}, or, lg, z, pl}}
+      Placed{u, World{1n+u, Memos.add(ms, h, h, Memo.tpl{t, Some{u}}), Con{Todo{u, t}, td}, z, pl}}
 
 def World.place.of(h: Hit, w: World, t: Tpl) -> Placed:
   match h:
@@ -1334,36 +1343,6 @@ def World.place.of(h: Hit, w: World, t: Tpl) -> Placed:
 
 def World.place(+w: World, +t: Tpl) -> Placed:
   World.place.of(World.find(w, t), w, t)
-
-type Asked is Data:
-  Asked{yes: Bool, w: World}
-
-def World.told(w: World, or: Oracle, k: List<&2, Word(8n)>, +yes: Bool) -> Asked:
-  match w:
-    case World{u, ms, td, _, lg, z, pl}:
-      Asked{yes, World{u, ms, td, or, Con{Choice{k, yes}, lg}, z, pl}}
-
-def World.ask.if(ok: Bool, w: World, n: Nat, g: Nat, z: Nat, k: List<&2, Word(8n)>) -> Asked:
-  match ok:
-    case True{}:
-      World.told(w, Oracle.fuel{Nat.sub(n, 1n), Nat.sub(g, z)}, k, True{})
-    case False{}:
-      World.told(w, Oracle.fuel{n, g}, k, False{})
-
-def World.ask.of(or: Oracle, w: World, +z: Nat, k: List<&2, Word(8n)>) -> Asked:
-  match or:
-    case Oracle.fuel{+n, +g}:
-      World.ask.if(Bool.and(Nat.is_lt(0n, n), Nat.is_le(z, g)), w, n, g, z, k)
-    case Oracle.log{Con{Choice{_, u}, rest}}:
-      World.told(w, Oracle.log{rest}, k, u)
-    case Oracle.log{Nil{}}:
-      World.told(w, Oracle.log{Nil{}}, k, False{})
-
-# whether to put the code of the def k, of the size z, in place of a call
-def World.ask(+w: World, z: Nat, k: List<&2, Word(8n)>) -> Asked:
-  match w:
-    case World{_, _, _, or, _, _, _}:
-      World.ask.of(or, w, z, k)
 
 # Sizes
 # -----
@@ -1399,50 +1378,16 @@ def Code.left(c: Cd.Code, n: Nat) -> Nat:
       Code.left(d, p)
     case Cd.Code.cut{_, d} n0:
       Code.left(d, n0)
-    case Cd.Code.mark{_, _, d} n0:
-      Code.left(d, n0)
+    case Cd.Code.pap{_, _, _, d} 1n+p:
+      Code.left(d, p)
+    case Cd.Code.more{_, _, _} _:
+      0n
     case _ 1n+p:
       1n+p
 
 # a copy of c costs no more than a jump to it
 def Code.is_small(c: Cd.Code) -> Bool:
   Nat.is_lt(0n, Code.left(c, 8n))
-
-# how many instructions c has
-def Code.size(c: Cd.Code) -> Nat:
-  match c:
-    case Cd.Code.push{f, _, d}:
-      Nat.add(1n, Nat.add(Code.size(f), Code.size(d)))
-    case Cd.Code.tup{_, _, _, d}:
-      1n+Code.size(d)
-    case Cd.Code.con{_, _, d}:
-      Code.size(d)
-    case Cd.Code.clo{_, f, _, d}:
-      Nat.add(1n, Nat.add(Code.size(f), Code.size(d)))
-    case Cd.Code.exp{_, _, d}:
-      1n+Code.size(d)
-    case Cd.Code.open{_, d}:
-      Code.size(d)
-    case Cd.Code.split{_, _, d}:
-      1n+Code.size(d)
-    case Cd.Code.unpair{_, d}:
-      1n+Code.size(d)
-    case Cd.Code.data{_, d}:
-      1n+Code.size(d)
-    case Cd.Code.mat{_, _, h, m}:
-      Nat.add(1n, Nat.add(Code.size(h), Code.size(m)))
-    case Cd.Code.case{_, _, _, h, m}:
-      Nat.add(1n, Nat.add(Code.size(h), Code.size(m)))
-    case Cd.Code.rfl{_, d}:
-      1n+Code.size(d)
-    case Cd.Code.cut{_, d}:
-      Code.size(d)
-    case Cd.Code.mark{_, _, d}:
-      Code.size(d)
-    case Cd.Code.stuck{}:
-      0n
-    case _:
-      1n
 
 def Atom.is_loc(a: Cd.Atom, l: Nat) -> Bool:
   match a:
@@ -1509,8 +1454,8 @@ def Hole.is_used(c: Cd.Code, +l: Nat) -> Bool:
       Atom.is_loc(a, l)
     case Cd.Code.cut{as, d}:
       Hole.cut(Atoms.find(as, l), i => Hole.is_used(d, i))
-    case Cd.Code.mark{_, _, d}:
-      Hole.is_used(d, l)
+    case Cd.Code.more{_, h, _}:
+      Hole.is_used(h, l)
     case _:
       False{}
 
@@ -1553,39 +1498,26 @@ def St.names(s: St, t: Tab) -> St:
 # s, once the name i is built
 def St.task(s: St, i: Nat) -> St:
   match s:
-    case St{c, e, fs, t, Mode{tk, sh, wk, no, sl, en}}:
-      St{c, e, fs, t, Mode{Con{i, tk}, sh, wk, no, sl, en}}
+    case St{c, e, fs, t, Mode{tk, sh, no, sl}}:
+      St{c, e, fs, t, Mode{Con{i, tk}, sh, no, sl}}
 
 # s with the names t, in which the first task is done
 def St.done(s: St, t: Tab) -> St:
   match s:
-    case St{c, e, fs, _, Mode{Con{_, tk}, sh, wk, no, sl, en}}:
-      St{c, e, fs, t, Mode{tk, sh, wk, no, sl, en}}
+    case St{c, e, fs, _, Mode{Con{_, tk}, sh, no, sl}}:
+      St{c, e, fs, t, Mode{tk, sh, no, sl}}
     case s0:
       s0
 
 def Mode.shared(o: Mode, b: Bool) -> Mode:
   match o:
-    case Mode{tk, _, wk, no, sl, en}:
-      Mode{tk, b, wk, no, sl, en}
+    case Mode{tk, _, no, sl}:
+      Mode{tk, b, no, sl}
 
 def Mode.is_shared(o: Mode) -> Bool:
   match o:
-    case Mode{_, sh, _, _, _, _}:
+    case Mode{_, sh, _, _}:
       sh
-
-def Mode.is_walk(o: Mode) -> Bool:
-  match o:
-    case Mode{_, _, wk, _, _, _}:
-      wk
-
-# a jump cannot end the block: it still has to do what only it can
-def Mode.is_held(o: Mode) -> Bool:
-  match o:
-    case Mode{_, _, _, _, _, End.pap{_, _, _}}:
-      True{}
-    case Mode{_, _, wk, _, _, _}:
-      wk
 
 def St.mode(s: St) -> Mode:
   match s:
@@ -1646,8 +1578,8 @@ def Pushed.act(r: Pushed, s: St) -> Acted:
 
 def Ctx.fn(cx: Ctx, u: Nat) -> Nt.Fn:
   match cx:
-    case Ctx{o, _, _, _}:
-      Fa.Home.fn(o, u)
+    case Ctx{o, _, _}:
+      Nt.Home.fn(o, u)
 
 def Placed.push(r: Placed, cx: Ctx, next: Nt.Fn -> World -> Pushed) -> Pushed:
   match r:
@@ -1714,8 +1646,10 @@ def List.waits(c: Cd.Code, +l: Nat) -> Bool:
       List.waits(d, l)
     case Cd.Code.rfl{_, d}:
       List.waits(d, l)
-    case Cd.Code.mark{_, _, d}:
-      List.waits(d, l)
+    case Cd.Code.pap{_, _, a, d}:
+      Bool.any(Atom.is_loc(a, l), u => List.waits(d, l))
+    case Cd.Code.more{a, h, _}:
+      Bool.any(Atom.is_loc(a, l), u => List.waits(h, l))
     case _:
       False{}
 
@@ -1781,12 +1715,31 @@ def St.memo.hit(h: Hit, +cx: Ctx, +s: St, w: World, +t: Tpl, +as: List<&2, Fl.At
       Pushed.act(Placed.push(World.place(w, t), cx,
         f => w2 => Frs.push(Abs.fuel(), cx, St.tab(s), St.is_slow(s), Frs.older(St.frames(s)), w2, Fl.Code.jump{f, as})), s)
 
+# the first n levels
+def Levels.atoms(n: Nat, +i: Nat) -> List<&2, Cd.Atom>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Con{Cd.Atom.loc{i}, Levels.atoms(p, 1n+i)}
+
+# s as a frame that gets a value and does not use it
+def St.boxed(s: St) -> St:
+  match s:
+    case St{c, +e, fs, t, o}:
+      St{Cd.Code.ret{Cd.Atom.loc{0n}}, [Sym.nil()], Con{Fr{Cd.Code.cut{Levels.atoms(List.length(&2, Sym, e), 0n), c}, e, Mark.two{}}, fs}, t, Mode.shared(o, False{})}
+
+# end s with a call of the frame that it is
+def St.box(cx: Ctx, +s: St, w: World) -> Acted:
+  St.push(cx, s, St.frames(s), w, Fl.Code.ret{Fl.Atom.imm{Fl.Val.nil{}}})
+
+# few: a jump can give all the values
 def St.memo.if(few: Bool, cx: Ctx, +s: St, +w: World, +t: Tpl, as: List<&2, Fl.Atom>) -> Acted:
   match few:
     case True{}:
       St.memo.hit(World.find(w, t), cx, s, w, t, as)
     case False{}:
-      Acted.step(St.shared(s, False{}), w)
+      St.box(cx, St.boxed(s), w)
 
 def St.memo.made(m: Made, cx: Ctx, +s: St, w: World) -> Acted:
   match m:
@@ -1815,8 +1768,8 @@ def St.memo.try(skip: Bool, cx: Ctx, +s: St, +w: World) -> Acted:
 
 def St.is_alone(s: St) -> Bool:
   match s:
-    case St{c, _, _, _, o}:
-      Bool.or(Mode.is_held(o), Code.is_small(c))
+    case St{c, _, _, _, _}:
+      Code.is_small(c)
 
 # go on with the shared state s
 def St.memo(cx: Ctx, +s: St, w: World) -> Acted:
@@ -1845,17 +1798,10 @@ def St.tail.got(g: Got, cx: Ctx, +s: St, fs: List<&2, Fr>, w: World, mk: List<&2
     case Got.no{}:
       Acted.fail(w)
 
-def St.tail.if(walk: Bool, cx: Ctx, +s: St, fs: List<&2, Fr>, w: World, ss: List<&2, Sym>, mk: List<&2, Fl.Atom> -> Fl.Code) -> Acted:
-  match walk:
-    case True{}:
-      Acted.fail(w)
-    case False{}:
-      St.tail.got(Tab.atoms(St.tab(s), ss), cx, s, fs, w, mk)
-
 # end the state s with the code that mk makes of the values ss; the frames of r
 # wait
 def St.tail(+cx: Ctx, +s: St, +r: St, +w: World, ss: List<&2, Sym>, mk: List<&2, Fl.Atom> -> Fl.Code) -> Acted:
-  St.emit(cx, s, w, u => St.tail.if(Mode.is_walk(St.mode(r)), cx, s, St.frames(r), w, ss, mk))
+  St.emit(cx, s, w, u => St.tail.got(Tab.atoms(St.tab(s), ss), cx, s, St.frames(r), w, mk))
 
 def Ret.code(as: List<&2, Fl.Atom>) -> Fl.Code:
   match as:
@@ -1977,8 +1923,84 @@ def St.build.part(g: Got, +s: St, i: Nat, x: Sym, fst: Bool, j: Nat, w: World) -
     case _:
       Acted.fail(w)
 
+def Args.prefix.con(x: Sym, r: Maybe<&2, List<&2, Sym>>) -> Maybe<&2, List<&2, Sym>>:
+  match r:
+    case Some{xs}:
+      Some{Con{x, xs}}
+    case None{}:
+      None{}
+
+def Args.prefix.if(ok: Bool, x: Sym, rest: Unit -> Maybe<&2, List<&2, Sym>>) -> Maybe<&2, List<&2, Sym>>:
+  match ok:
+    case True{}:
+      Args.prefix.con(x, rest(Unit{}))
+    case False{}:
+      None{}
+
+def Args.prefix.end(ok: Bool) -> Maybe<&2, List<&2, Sym>>:
+  match ok:
+    case True{}:
+      Some{Nil{}}
+    case False{}:
+      None{}
+
+# the values of the list p of arguments, when these are the first ones that a def
+# of the arguments ds takes, and the next one is dead (d) or not
+def Args.prefix(ds: List<&2, Bool>, +d: Bool, p: Sym) -> Maybe<&2, List<&2, Sym>>:
+  match ds p:
+    case Con{+e, rest} Sym.con{Sym.imm{Fl.Val.lab{q}}, Sym.con{x, p2}}:
+      Args.prefix.if(Sd.Name.is_eq(q, Cd.Name.quan(e)), x, u => Args.prefix(rest, d, p2))
+    case Con{e, _} Sym.imm{_}:
+      Args.prefix.end(Nt.Bool.is_eq(e, d))
+    case _ _:
+      None{}
+
+# build a def with some of its arguments, xs or vs: a function that the def's own
+# blocks have, or a new one
+def St.build.pap(xs: Maybe<&2, List<&2, Sym>>, c: Maybe<&2, Cd.Code>, cx: Ctx, +s: St, +i: Nat, +k: List<&2, Word(8n)>, +d: Bool, +vs: List<&2, Sym>, w: World) -> Acted:
+  match xs:
+    case Some{+xs0}:
+      St.build.got(Tab.atoms(St.tab(s), xs0), s, i, Node.pap{k, d, vs}, w, as => Fl.Op.fun{Nt.Fn.val{k, List.length(&2, Sym, xs0)}, as})
+    case None{}:
+      Made.act(Pap.tpl(c, St.tab(s), d, vs), cx, s, w,
+        +g => as => w2 => Hold.of(as, s, i, Node.pap{k, d, vs}, Fl.Val.fun{g, Fl.Val.nil{}}, bs => Fl.Op.fun{g, bs}, w2))
+
+def Ctx.info(cx: Ctx, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
+  match cx:
+    case Ctx{_, _, ns}:
+      Nm.Trie.get(Fc.Info, k, ns)
+
+def Fun.code(d: Cd.Def) -> Maybe<&2, Cd.Code>:
+  match d:
+    case Cd.Def.fun{_, _, c}:
+      Some{c}
+    case Cd.Def.run{_, _}:
+      None{}
+
+def Ctx.code.if(own: Bool, d: Cd.Def, i: Maybe<&2, Fc.Info>) -> Maybe<&2, Cd.Code>:
+  match own i:
+    case True{} _:
+      Fun.code(d)
+    case False{} Some{Fc.Info{_, _, Some{Fc.Body{_, e}}, _}}:
+      Fun.code(e)
+    case False{} _:
+      None{}
+
+# the code of the function k, when it is at hand
+def Ctx.code(cx: Ctx, i: Maybe<&2, Fc.Info>, k: List<&2, Word(8n)>) -> Maybe<&2, Cd.Code>:
+  match cx:
+    case Ctx{_, +d, _}:
+      Ctx.code.if(Sd.Name.is_eq(Cd.Def.name(d), k), d, i)
+
+def Syms.first(vs: List<&2, Sym>) -> Sym:
+  match vs:
+    case Con{p, _}:
+      p
+    case Nil{}:
+      Sym.nil()
+
 # build the name i, whose entry is e
-def St.build(e: Ent, cx: Ctx, +s: St, +i: Nat, w: World) -> Acted:
+def St.build(e: Ent, +cx: Ctx, +s: St, +i: Nat, w: World) -> Acted:
   match e:
     case Ent{Some{_}, _, _, _}:
       Acted.step(St.done(s, St.tab(s)), w)
@@ -2004,6 +2026,9 @@ def St.build(e: Ent, cx: Ctx, +s: St, +i: Nat, w: World) -> Acted:
     case Ent{None{}, Node.fun{+d, +f, +vs}, _, _}:
       Made.act(Fun.tpl(St.tab(s), d, f, vs), cx, s, w,
         +g => as => w2 => Hold.of(as, s, i, Node.fun{d, f, vs}, Fl.Val.fun{g, Fl.Val.nil{}}, bs => Fl.Op.fun{g, bs}, w2))
+    case Ent{None{}, Node.pap{+k, +d, +vs}, _, _}:
+      +j = Ctx.info(cx, k)
+      St.build.pap(Args.prefix(Fc.Info.args(j), d, Syms.first(vs)), Ctx.code(cx, j, k), cx, s, i, k, d, vs, w)
     case Ent{None{}, Node.exp{+f, +vs}, _, _}:
       Made.act(Exp.tpl(St.tab(s), f, vs), cx, s, w,
         +g => as => w2 => Hold.of(as, s, i, Node.exp{f, vs}, Fl.Val.exp{g, Fl.Val.nil{}}, bs => Fl.Op.exp{g, bs}, w2))
@@ -2059,8 +2084,8 @@ def Look.is_plain(l: Look) -> Bool:
       False{}
 
 # whether each path goes on with a copy of the frame f
-def Fr.copies(+l: Look, +f: Cd.Code, vs: List<&2, Sym>, o: Mode) -> Bool:
-  Bool.or(Bool.or(Look.is_list(l), Mode.is_held(o)),
+def Fr.copies(+l: Look, +f: Cd.Code, vs: List<&2, Sym>) -> Bool:
+  Bool.or(Look.is_list(l),
     Bool.or(Code.is_small(f), Bool.and(Bool.not(Look.is_plain(l)), Hole.is_used(f, List.length(&2, Sym, vs)))))
 
 def St.join.if(few: Bool, +cx: Ctx, +s: St, +x: Sym, w: World, t: Tpl, as: List<&2, Fl.Atom>) -> Acted:
@@ -2069,7 +2094,7 @@ def St.join.if(few: Bool, +cx: Ctx, +s: St, +x: Sym, w: World, t: Tpl, as: List<
       Pushed.act(Placed.push(World.place(w, t), cx,
         f => w2 => Frs.push(Abs.fuel(), cx, St.tab(s), St.is_slow(s), Frs.older(St.frames(s)), w2, Fl.Code.jump{f, as})), s)
     case False{}:
-      Acted.step(St.pop(s, x), w)
+      St.tail(cx, s, s, w, [x], Ret.code)
 
 def St.join.made(m: Made, cx: Ctx, +s: St, x: Sym, w: World, as: List<&2, Fl.Atom>) -> Acted:
   match m:
@@ -2099,40 +2124,14 @@ def St.give(copy: Bool, cx: Ctx, +s: St, +x: Sym, w: World) -> Acted:
     case False{}:
       St.join.got(Tab.atoms(St.tab(s), [x]), cx, s, x, w)
 
-def Pap.act(ok: Bool, i: Nat, d: Bool, as: List<&2, Fl.Atom>, cx: Ctx, +s: St, x: Sym, w: World) -> Acted:
-  match ok:
-    case True{}:
-      Acted.end(Fl.Code.op{Fl.Op.fun{Ctx.fn(cx, i), as}, Fl.Code.ret{Fl.Atom.loc{Tab.vals(St.tab(s))}}}, w)
-    case False{}:
-      St.tail(cx, s, s, w, [x], Ret.code)
-
-def Look.is_fun(l: Look, d: Bool) -> Bool:
-  match l:
-    case Look.nam{_, Ent{_, Node.fun{e, _, _}, _, _}}:
-      Nt.Bool.is_eq(e, d)
-    case _:
-      False{}
-
-# end the block with the value x
-def St.end(en: End, cx: Ctx, +s: St, +x: Sym, w: World) -> Acted:
-  match en:
-    case End.ret{}:
-      St.tail(cx, s, s, w, [x], Ret.code)
-    case End.pap{i, +d, as}:
-      Pap.act(Bool.and(Bool.not(Mode.is_walk(St.mode(s))), Look.is_fun(Tab.look(St.tab(s), x), d)), i, d, as, cx, s, x, w)
-
-def Mode.end(o: Mode) -> End:
-  match o:
-    case Mode{_, _, _, _, _, en}:
-      en
-
 # end with the value x
 def St.ret(cx: Ctx, +s: St, +x: Sym, w: World) -> Acted:
   match s:
     case St{+c, +e, Nil{}, +t, +o}:
-      St.end(Mode.end(o), cx, St{c, e, Nil{}, t, o}, x, w)
+      +s0 = {St{c, e, Nil{}, t, o} : St}
+      St.tail(cx, s0, s0, w, [x], Ret.code)
     case St{+c, +e, Con{Fr{+f, +vs, +mk}, +fs}, +t, +o}:
-      St.give(Bool.or(Bool.not(Mark.is_two(mk)), Fr.copies(Tab.look(t, x), f, vs, o)), cx, St{c, e, Con{Fr{f, vs, mk}, fs}, t, o}, x, w)
+      St.give(Bool.or(Bool.not(Mark.is_two(mk)), Fr.copies(Tab.look(t, x), f, vs)), cx, St{c, e, Con{Fr{f, vs, mk}, fs}, t, o}, x, w)
 
 # Pairs
 # -----
@@ -2176,20 +2175,6 @@ def Syms.vals(ss: List<&2, Sym>) -> Maybe<&2, Fl.Val>:
       Some{Fl.Val.nil{}}
     case Con{Sym.imm{v}, rest}:
       Syms.vals.con(v, Syms.vals(rest))
-    case _:
-      None{}
-
-# v, when it has no cell
-def Val.flat(v: Fl.Val) -> Maybe<&2, Fl.Val>:
-  match v:
-    case Fl.Val.nat{n}:
-      Some{Fl.Val.nat{n}}
-    case Fl.Val.u32{x}:
-      Some{Fl.Val.u32{x}}
-    case Fl.Val.word{n, w}:
-      Some{Fl.Val.word{n, w}}
-    case Fl.Val.ctor{k, Fl.Val.nil{}}:
-      Some{Fl.Val.ctor{k, Fl.Val.nil{}}}
     case _:
       None{}
 
@@ -2306,7 +2291,7 @@ def Ctor.named.if(v: Maybe<&2, Fl.Val>, +t: Tab, +k: List<&2, Word(8n)>, +as: Li
 
 # the constructor k with the fields as
 def Ctor.named(t: Tab, +k: List<&2, Word(8n)>, +as: List<&2, Sym>) -> Named:
-  Ctor.named.if(Maybe.bind(&2, Fl.Val, Fl.Val, Syms.vals(as), vs => Val.flat(Fl.Val.pack(k, vs))), t, k, as)
+  Ctor.named.if(Maybe.bind(&2, Fl.Val, Fl.Val, Syms.vals(as), vs => Fc.Val.flat(Fl.Val.pack(k, vs))), t, k, as)
 
 def Look.label(l: Look) -> Maybe<&2, List<&2, Word(8n)>>:
   match l:
@@ -2406,6 +2391,8 @@ def Look.parts(l: Look, t: Tab) -> Parts:
       Parts.ok{q, a, b, t}
     case Look.nam{_, Ent{_, Node.fun{_, _, _}, _, _}}:
       Parts.no{}
+    case Look.nam{_, Ent{_, Node.pap{_, _, _}, _, _}}:
+      Parts.no{}
     case Look.nam{_, Ent{_, Node.exp{_, _}, _, _}}:
       Parts.no{}
     # a constructor, whatever the quantities of its pairs are
@@ -2452,6 +2439,8 @@ def Look.fit(l: Look, t: Nt.Num) -> Fit:
     case Look.nam{_, Ent{_, _, Sort.num{u}, _}}:
       Fit.if(Nt.Num.is_eq(t, u))
     case Look.nam{_, Ent{_, Node.fun{_, _, _}, _, _}}:
+      Fit.no{}
+    case Look.nam{_, Ent{_, Node.pap{_, _, _}, _, _}}:
       Fit.no{}
     case Look.nam{_, Ent{_, Node.exp{_, _}, _, _}}:
       Fit.no{}
@@ -2554,22 +2543,22 @@ def Cmp.named(+t: Tab, +x: Sym, +y: Sym) -> Named:
 
 # what the operation d gives for the numbers x and y, which are of the kind u;
 # x and x for one number
-def Does.named(d: Does, t: Tab, u: Nt.Num, +x: Sym, +y: Sym) -> Named:
+def Does.named(d: Fc.Does, t: Tab, u: Nt.Num, +x: Sym, +y: Sym) -> Named:
   match d:
-    case Does.prim{p}:
+    case Fc.Does.prim{p}:
       Prim.named(t, p, x, y)
-    case Does.rel{r, flip, neg}:
+    case Fc.Does.rel{r, flip, neg}:
       Rel.named(t, r, flip, neg, x, y)
-    case Does.cmp{}:
+    case Fc.Does.cmp{}:
       Cmp.named(t, x, y)
-    case Does.zero{}:
+    case Fc.Does.zero{}:
       Rel.named(t, Nt.Rel.eq{}, False{}, False{}, x, Sym.imm{Fl.Val.u32{0}})
-    case Does.max{}:
+    case Fc.Does.max{}:
       Pick.named(t, Nt.Rel.lt{}, x, y, y, x, Sort.num{u})
-    case Does.min{}:
+    case Fc.Does.min{}:
       Pick.named(t, Nt.Rel.lt{}, x, y, x, y, Sort.num{u})
 
-def Args.named(d: Does, t: Tab, ts: List<&2, Nt.Num>, xs: List<&2, Sym>) -> Maybe<&2, Named>:
+def Args.named(d: Fc.Does, t: Tab, ts: List<&2, Nt.Num>, xs: List<&2, Sym>) -> Maybe<&2, Named>:
   match ts xs:
     case Con{u, _} Con{+x, Nil{}}:
       Some{Does.named(d, t, u, x, x)}
@@ -2578,11 +2567,11 @@ def Args.named(d: Does, t: Tab, ts: List<&2, Nt.Num>, xs: List<&2, Sym>) -> Mayb
     case _ _:
       None{}
 
-# end with the value that the call gives
-def Named.ret(r: Maybe<&2, Named>, s: St, w: World) -> Acted:
-  match r:
+# end the state r with the value that the call gives
+def Named.ret(n: Maybe<&2, Named>, r: St, w: World) -> Acted:
+  match n:
     case Some{Named{x, t}}:
-      Acted.step(St.go(s, Cd.Code.ret{Cd.Atom.loc{0n}}, [x], t), w)
+      Acted.step(St.go(r, Cd.Code.ret{Cd.Atom.loc{0n}}, [x], t), w)
     case None{}:
       Acted.fail(w)
 
@@ -2596,8 +2585,8 @@ def Levels.of(n: Nat, +i: Nat) -> List<&2, Fl.Atom>:
 # the plain version of a template
 def Tpl.plain(t: Tpl) -> Tpl:
   match t:
-    case Tpl{_, St{c, e, fs, t2, Mode{_, _, wk, _, _, en}}}:
-      Tpl{Fl.Way.run{}, St{c, e, fs, t2, Mode.new(wk, True{}, en)}}
+    case Tpl{_, St{c, e, fs, t2, _}}:
+      Tpl{Fl.Way.run{}, St{c, e, fs, t2, Mode.new(True{})}}
 
 def Tpl.count(t: Tpl) -> Nat:
   match t:
@@ -2606,12 +2595,12 @@ def Tpl.count(t: Tpl) -> Nat:
 
 def World.with_plain(w: World, pl: Plain) -> World:
   match w:
-    case World{u, ms, td, or, lg, z, _}:
-      World{u, ms, td, or, lg, z, pl}
+    case World{u, ms, td, z, _}:
+      World{u, ms, td, z, pl}
 
 def World.plain(w: World) -> Plain:
   match w:
-    case World{_, _, _, _, _, _, pl}:
+    case World{_, _, _, _, pl}:
       pl
 
 def Plain.jump(cx: Ctx, u: Nat, n: Nat) -> Fl.Code:
@@ -2645,8 +2634,8 @@ def Ent.num(e: Ent, t: Nt.Num) -> Ent:
       Ent{at, nd, Sort.num{t}, up}
 
 # the block at hand has no plain version to go back to
-def St.is_plain(s: St, w: World) -> Bool:
-  Bool.or(Mode.is_held(St.mode(s)), Plain.is_none(World.plain(w)))
+def World.is_plain(w: World) -> Bool:
+  Plain.is_none(World.plain(w))
 
 def St.arith.ask(plain: Bool, other: World -> Acted, w: World, ask: Unit -> Acted) -> Acted:
   match plain:
@@ -2655,182 +2644,162 @@ def St.arith.ask(plain: Bool, other: World -> Acted, w: World, ask: Unit -> Acte
     case False{}:
       ask(Unit{})
 
-# the call of a def that is the arithmetic d on the arguments xs of the kinds
-# ts; other: leave it as it is
-def St.arith.of(f: Fit, d: Does, ts: List<&2, Nt.Num>, xs: List<&2, Sym>, +cx: Ctx, +s: St, +w: World, other: World -> Acted) -> Acted:
+# the call s of a def that is the arithmetic d on the arguments xs of the kinds
+# ts, for the frames of r; other: leave it as it is
+def St.arith.of(f: Fit, d: Fc.Does, ts: List<&2, Nt.Num>, xs: List<&2, Sym>, +cx: Ctx, +s: St, r: St, +w: World, other: World -> Acted) -> Acted:
   match f:
     case Fit.ok{}:
-      Named.ret(Args.named(d, St.tab(s), ts, xs), s, w)
+      Named.ret(Args.named(d, St.tab(s), ts, xs), r, w)
     case Fit.no{}:
       other(w)
     case Fit.miss{+i}:
       St.emit(cx, s, w, z => Acted.step(St.task(s, i), w))
     case Fit.ask{+i, +t, +a}:
-      St.arith.ask(St.is_plain(s, w), other, w, z => St.emit(cx, s, w, y => Plain.act(World.plain(w), cx, w,
+      St.arith.ask(World.is_plain(w), other, w, z => St.emit(cx, s, w, y => Plain.act(World.plain(w), cx, w,
         c => w2 => Acted{Act.guard{t, a, c, St.names(s, Tab.set(St.tab(s), i, Ent.num(Tab.at(St.tab(s), i), t)))}, w2})))
 
-def St.arith.word(small: Bool, +ts: List<&2, Nt.Num>, d: Does, +xs: List<&2, Sym>, cx: Ctx, +s: St, w: World, other: World -> Acted) -> Acted:
+def St.arith.word(small: Bool, +ts: List<&2, Nt.Num>, d: Fc.Does, +xs: List<&2, Sym>, cx: Ctx, +s: St, r: St, w: World, other: World -> Acted) -> Acted:
   match small:
     case True{}:
-      St.arith.of(Args.fit(ts, xs, St.tab(s)), d, ts, xs, cx, s, w, other)
+      St.arith.of(Args.fit(ts, xs, St.tab(s)), d, ts, xs, cx, s, r, w, other)
     case False{}:
       other(w)
 
-def St.arith(g: Maybe<&2, Arith>, rest: Sym, +xs: List<&2, Sym>, cx: Ctx, +s: St, +w: World, other: World -> Acted) -> Acted:
-  match g rest xs:
-    case Some{Arith{+ts, d}} Sym.imm{_} +ys:
-      St.arith.of(Args.fit(ts, ys, St.tab(s)), d, ts, ys, cx, s, w, other)
-    case Some{Arith.word{d}} Sym.imm{_} Con{Sym.imm{Fl.Val.nat{+n}}, +ys}:
-      St.arith.word(Nat.is_le(n, 32n), Nums.two(Nt.Num.word{n}), d, ys, cx, s, w, other)
-    case Some{Arith.nat{}} Sym.imm{_} Con{Sym.imm{Fl.Val.nat{+n}}, +ys}:
-      St.arith.word(Nat.is_le(n, 32n), [Nt.Num.word{n}], Does.prim{Nt.Prim.word_nat{n}}, ys, cx, s, w, other)
-    case _ _ _:
+def St.arith(g: Maybe<&2, Fc.Arith>, xs: List<&2, Sym>, cx: Ctx, +s: St, r: St, +w: World, other: World -> Acted) -> Acted:
+  match g xs:
+    case Some{Fc.Arith{+ts, d}} +ys:
+      St.arith.of(Args.fit(ts, ys, St.tab(s)), d, ts, ys, cx, s, r, w, other)
+    case Some{Fc.Arith.word{d}} Con{Sym.imm{Fl.Val.nat{+n}}, +ys}:
+      St.arith.word(Nat.is_le(n, 32n), Nums.two(Nt.Num.word{n}), d, ys, cx, s, r, w, other)
+    case Some{Fc.Arith.nat{}} Con{Sym.imm{Fl.Val.nat{+n}}, +ys}:
+      St.arith.word(Nat.is_le(n, 32n), [Nt.Num.word{n}], Fc.Does.prim{Nt.Prim.word_nat{n}}, ys, cx, s, r, w, other)
+    case _ _:
       other(w)
-
-def Arith.one(t: Nt.Num, p: Nt.Prim) -> Maybe<&2, Arith>:
-  Some{Arith{[t], Does.prim{p}}}
-
-def Arith.two(+t: Nt.Num, p: Nt.Prim) -> Maybe<&2, Arith>:
-  Some{Arith{[t, t], Does.prim{p}}}
-
-def Arith.rel(+t: Nt.Num, r: Nt.Rel, flip: Bool, neg: Bool) -> Maybe<&2, Arith>:
-  Some{Arith{[t, t], Does.rel{r, flip, neg}}}
-
-def Arith.pair(+t: Nt.Num, d: Does) -> Maybe<&2, Arith>:
-  Some{Arith{[t, t], d}}
-
-# what a primitive does with numbers
-def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
-  match p:
-    case Pm.Prim.nat_add{}:
-      Arith.two(Nt.Num.nat{}, Nt.Prim.nat_add{})
-    case Pm.Prim.nat_sub{}:
-      Arith.two(Nt.Num.nat{}, Nt.Prim.nat_sub{})
-    case Pm.Prim.nat_mul{}:
-      Arith.two(Nt.Num.nat{}, Nt.Prim.nat_mul{})
-    case Pm.Prim.nat_double{}:
-      Arith.one(Nt.Num.nat{}, Nt.Prim.nat_double{})
-    case Pm.Prim.nat_cmp{}:
-      Arith.pair(Nt.Num.nat{}, Does.cmp{})
-    case Pm.Prim.nat_is_eq{}:
-      Arith.rel(Nt.Num.nat{}, Nt.Rel.eq{}, False{}, False{})
-    case Pm.Prim.nat_is_ne{}:
-      Arith.rel(Nt.Num.nat{}, Nt.Rel.eq{}, False{}, True{})
-    case Pm.Prim.nat_is_lt{}:
-      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, False{}, False{})
-    case Pm.Prim.nat_is_le{}:
-      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, True{}, True{})
-    case Pm.Prim.nat_is_gt{}:
-      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, True{}, False{})
-    case Pm.Prim.nat_is_ge{}:
-      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, False{}, True{})
-    case Pm.Prim.nat_min{}:
-      Arith.pair(Nt.Num.nat{}, Does.min{})
-    case Pm.Prim.nat_max{}:
-      Arith.pair(Nt.Num.nat{}, Does.max{})
-    case Pm.Prim.word_cmp{}:
-      Some{Arith.word{Does.cmp{}}}
-    case Pm.Prim.word_to_nat{}:
-      Some{Arith.nat{}}
-    case Pm.Prim.u32_add{}:
-      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_add{})
-    case Pm.Prim.u32_sub{}:
-      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_sub{})
-    case Pm.Prim.u32_mul{}:
-      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_mul{})
-    case Pm.Prim.u32_and{}:
-      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_and{})
-    case Pm.Prim.u32_or{}:
-      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_or{})
-    case Pm.Prim.u32_xor{}:
-      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_xor{})
-    case Pm.Prim.u32_not{}:
-      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_not{})
-    case Pm.Prim.u32_inc{}:
-      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_inc{})
-    case Pm.Prim.u32_shl{}:
-      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_shl{})
-    case Pm.Prim.u32_shr{}:
-      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_shr{})
-    case Pm.Prim.u32_shln{}:
-      Some{Arith{[Nt.Num.u32{}, Nt.Num.nat{}], Does.prim{Nt.Prim.u32_shln{}}}}
-    case Pm.Prim.u32_shrn{}:
-      Some{Arith{[Nt.Num.u32{}, Nt.Num.nat{}], Does.prim{Nt.Prim.u32_shrn{}}}}
-    case Pm.Prim.u32_cmp{}:
-      Arith.pair(Nt.Num.u32{}, Does.cmp{})
-    case Pm.Prim.u32_is_eq{}:
-      Arith.rel(Nt.Num.u32{}, Nt.Rel.eq{}, False{}, False{})
-    case Pm.Prim.u32_is_ne{}:
-      Arith.rel(Nt.Num.u32{}, Nt.Rel.eq{}, False{}, True{})
-    case Pm.Prim.u32_is_lt{}:
-      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, False{}, False{})
-    case Pm.Prim.u32_is_le{}:
-      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, True{}, True{})
-    case Pm.Prim.u32_is_gt{}:
-      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, True{}, False{})
-    case Pm.Prim.u32_is_ge{}:
-      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, False{}, True{})
-    case Pm.Prim.u32_is_zero{}:
-      Some{Arith{[Nt.Num.u32{}], Does.zero{}}}
-    case Pm.Prim.u32_min{}:
-      Arith.pair(Nt.Num.u32{}, Does.min{})
-    case Pm.Prim.u32_max{}:
-      Arith.pair(Nt.Num.u32{}, Does.max{})
-    case Pm.Prim.u32_to_nat{}:
-      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_to_nat{})
-    case Pm.Prim.u32_from_nat{}:
-      Arith.one(Nt.Num.nat{}, Nt.Prim.u32_from_nat{})
-    case Pm.Prim.byte_is_eq{}:
-      Arith.rel(Nt.Num.word{8n}, Nt.Rel.eq{}, False{}, False{})
-    case Pm.Prim.byte_from_u32{}:
-      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_byte{})
-    case Pm.Prim.byte_to_u32{}:
-      Arith.one(Nt.Num.word{8n}, Nt.Prim.byte_u32{})
-    case _:
-      None{}
-
-# what the def k does with numbers
-def Ctx.arith(cx: Ctx, k: List<&2, Word(8n)>) -> Maybe<&2, Arith>:
-  match cx:
-    case Ctx{_, _, _, ps}:
-      Maybe.bind(&2, Pm.Prim, Arith, Nm.Trie.get(Pm.Prim, k, ps), p => Arith.of(p))
 
 # Calls
 # -----
-
-# the frame that gives the rest p of a list of arguments, when there is one
-def Rest.frames(p: Sym, t: Bool, fs: List<&2, Fr>) -> List<&2, Fr>:
-  match p:
-    case Sym.con{a, b}:
-      Con{Fr{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Sym.con{a, b}], Mark.one{}}, fs}
-    case _:
-      fs
-
-def Sym.is_con(p: Sym) -> Bool:
-  match p:
-    case Sym.con{_, _}:
-      True{}
-    case _:
-      False{}
-
-def Mode.give(o: Mode, more: Bool) -> Mode:
-  match o:
-    case Mode{tk, sh, wk, no, sl, en}:
-      Mode{tk, sh, Bool.and(wk, more), no, sl, en}
-
-# a call that leaves the arguments p to a frame
-def St.rest(s: St, +p: Sym, t: Bool) -> St:
-  match s:
-    case St{c, e, Nil{}, n, o}:
-      St{c, e, Rest.frames(p, t, Nil{}), n, Mode.give(o, Sym.is_con(p))}
-    case St{c, e, Con{f, fs}, n, o}:
-      St{c, e, Rest.frames(p, t, Con{f, fs}), n, o}
 
 # go on with the code c of a function, and the environment e
 def St.enter(s: St, +c: Cd.Code, e: List<&2, Sym>) -> St:
   match s:
     case St{_, _, fs, t, +o}:
       St{c, e, fs, t, Mode.shared(o, Bool.or(Mode.is_shared(o), Bool.not(Code.is_small(c))))}
+
+def St.stay(s: St) -> St:
+  match s:
+    case St{c, e, fs, t, Mode{tk, sh, _, sl}}:
+      St{c, e, fs, t, Mode{tk, sh, True{}, sl}}
+
+def Mode.stays(o: Mode) -> Bool:
+  match o:
+    case Mode{_, _, no, sl}:
+      Bool.or(no, sl)
+
+# how the arguments of a call fit those that the def takes at once
+type Take is Data:
+  # they are all of them
+  Take.all{xs: List<&2, Sym>}
+  # they are the first ones: xs, then x, which is dead (d) or not
+  Take.some{xs: List<&2, Sym>, d: Bool, x: Sym}
+  # there are no more
+  Take.end{}
+  Take.no{}
+
+def Take.con(d: Bool, x: Sym, r: Take) -> Take:
+  match r:
+    case Take.all{xs}:
+      Take.all{Con{x, xs}}
+    case Take.some{xs, e, y}:
+      Take.some{Con{x, xs}, e, y}
+    case Take.end{}:
+      Take.some{Nil{}, d, x}
+    case Take.no{}:
+      Take.no{}
+
+def Take.if(ok: Bool, d: Bool, x: Sym, rest: Unit -> Take) -> Take:
+  match ok:
+    case True{}:
+      Take.con(d, x, rest(Unit{}))
+    case False{}:
+      Take.no{}
+
+# ds: the arguments that the def takes; p: the list of the arguments
+def Args.take(ds: List<&2, Bool>, p: Sym) -> Take:
+  match ds p:
+    case Nil{} Sym.imm{_}:
+      Take.all{Nil{}}
+    case Con{+d, rest} Sym.con{Sym.imm{Fl.Val.lab{q}}, Sym.con{x, p2}}:
+      Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Args.take(rest, p2))
+    case Con{_, _} Sym.imm{_}:
+      Take.end{}
+    case _ _:
+      Take.no{}
+
+# the code of a call of k with the first arguments as, the last one of which is
+# dead (d) or not; n: the next value
+def Last.of(as: List<&2, Fl.Atom>) -> Fl.Atom:
+  match as:
+    case Con{a, _}:
+      a
+    case Nil{}:
+      Fl.Atom.imm{Fl.Val.nil{}}
+
+def Part.code(as: List<&2, Fl.Atom>, k: List<&2, Word(8n)>, d: Bool, n: Nat) -> Fl.Code:
+  match as:
+    case Con{x, Nil{}}:
+      Fl.Code.app{d, Fl.Atom.imm{Fa.Val.glo(k)}, x}
+    case Con{a, +rest}:
+      +m = Nat.sub(List.length(&2, Fl.Atom, rest), 1n)
+      Fl.Code.op{Fl.Op.fun{Nt.Fn.val{k, 1n+m}, Con{a, List.take(&2, Fl.Atom, rest, m)}}, Fl.Code.app{d, Fl.Atom.loc{n}, Last.of(List.drop(&2, Fl.Atom, rest, m))}}
+    case Nil{}:
+      Fl.Code.stuck{}
+
+# go on with the code c of the def, whatever the oracle says: nothing else can do
+# the call
+def St.inline(c: Maybe<&2, Cd.Code>, r: St, p: Sym, w: World) -> Acted:
+  match c:
+    case Some{c0}:
+      Acted.step(St.enter(r, c0, [p]), w)
+    case None{}:
+      Acted.fail(w)
+
+# put a small def in place of its call s with the list p; or leave the call
+def St.small(b: Maybe<&2, Fc.Body>, stays: Bool, k: List<&2, Word(8n)>, p: Sym, s: St, r: St, w: World, leave: World -> Acted) -> Acted:
+  match b stays:
+    case Some{Fc.Body{z, Cd.Def.fun{_, _, c}}} False{}:
+      Acted{Act.ask{z, k, St.enter(r, c, [p]), St.stay(s)}, w}
+    case _ _:
+      leave(w)
+
+# end r with the def k on its first arguments, which it does not look into; d: the
+# next one is dead
+def St.part(k: List<&2, Word(8n)>, d: Bool, p: Sym, s: St, r: St, w: World) -> Acted:
+  Named.ret(Some{Tab.node(St.tab(s), Node.pap{k, d, [p]}, Sort.any{})}, r, w)
+
+def St.args.some(plain: Bool, +ds: List<&2, Bool>, +m: Nat, xs: List<&2, Sym>, +d: Bool, b: Maybe<&2, Fc.Body>, +cx: Ctx, +s: St, +r: St, +k: List<&2, Word(8n)>, +p: Sym, w: World) -> Acted:
+  match plain:
+    case True{}:
+      St.part(k, Maybe.default(&2, Bool, List.get(&2, Bool, ds, m), False{}), p, s, r, w)
+    case False{}:
+      St.small(b, Mode.stays(St.mode(s)), k, p, s, r, w, w2 => St.tail(cx, s, r, w2, xs, as => Part.code(as, k, d, Tab.vals(St.tab(s)))))
+
+def St.args.of(f: Take, i: Maybe<&2, Fc.Info>, +cx: Ctx, +s: St, +r: St, +k: List<&2, Word(8n)>, +p: Sym, w: World) -> Acted:
+  match f i:
+    case Take.all{+xs} Some{Fc.Info{_, _, +b, a}}:
+      St.arith(a, xs, cx, s, r, w, w1 => St.small(b, Mode.stays(St.mode(s)), k, p, s, r, w1, w2 => St.tail(cx, s, r, w2, xs, as => Fl.Code.jump{Nt.Fn.def{k, 0n}, as})))
+    case Take.some{+xs, d, x} Some{Fc.Info{ds, n, b, _}}:
+      +m = Nat.add(1n, List.length(&2, Sym, xs))
+      St.args.some(Nat.is_le(m, n), ds, m, Syms.snoc(xs, x), d, b, cx, s, r, k, p, w)
+    case _ i0:
+      St.inline(Ctx.code(cx, i0, k), r, p, w)
+
+# call the def k with the list p of arguments, for the frames of r; s: the state to
+# look at again
+def St.args(cx: Ctx, s: St, r: St, k: List<&2, Word(8n)>, +p: Sym, w: World) -> Acted:
+  +cx0 = cx
+  +k0 = k
+  +i = Ctx.info(cx0, k0)
+  St.args.of(Args.take(Fc.Info.args(i), p), i, cx0, s, r, k0, p, w)
 
 def Call.if(ok: Bool, w: World, next: World -> Acted) -> Acted:
   match ok:
@@ -2839,13 +2808,25 @@ def Call.if(ok: Bool, w: World, next: World -> Acted) -> Acted:
     case False{}:
       Acted.stuck(w)
 
-# call f, which is l, with x, in the state r; s is the state to look at again
-def St.call.of(l: Look, cx: Ctx, s: St, +r: St, +d: Bool, +f: Sym, +x: Sym, w: World) -> Acted:
+# call the def k, whose first argument is x; d: x is dead
+def St.call.glo(ds: List<&2, Bool>, cx: Ctx, +s: St, r: St, +d: Bool, f: Sym, k: List<&2, Word(8n)>, x: Sym, w: World) -> Acted:
+  match ds:
+    case Con{e, _}:
+      Call.if(Nt.Bool.is_eq(d, e), w, w2 => St.args(cx, s, r, k, Sym.con{Sym.quan(d), Sym.con{x, Sym.nil()}}, w2))
+    case Nil{}:
+      St.tail(cx, s, r, w, [f, x], as => App.code(d, as))
+
+# call f, which is l, with x, for the frames of r
+def St.call.of(l: Look, +cx: Ctx, +s: St, r: St, +d: Bool, f: Sym, x: Sym, w: World) -> Acted:
   match l:
+    case Look.imm{Fl.Val.fun{Nt.Fn.val{+k, 0n}, Fl.Val.nil{}}}:
+      St.call.glo(Fc.Info.args(Ctx.info(cx, k)), cx, s, r, d, f, k, x, w)
     case Look.imm{Fl.Val.fun{_, _}}:
       St.tail(cx, s, r, w, [f, x], as => App.code(d, as))
     case Look.nam{_, Ent{_, Node.fun{e, c, vs}, _, _}}:
       Call.if(Nt.Bool.is_eq(d, e), w, w2 => Acted.step(St.enter(r, c, Syms.snoc(vs, x)), w2))
+    case Look.nam{_, Ent{_, Node.pap{k, e, vs}, _, _}}:
+      Call.if(Nt.Bool.is_eq(d, e), w, w2 => St.args(cx, s, r, k, Args.snoc(Syms.first(vs), d, x), w2))
     case Look.nam{_, Ent{_, Node.any{}, Sort.any{}, _}}:
       St.tail(cx, s, r, w, [f, x], as => App.code(d, as))
     case Look.nam{i, Ent{_, Node.part{_, _, _}, Sort.any{}, _}}:
@@ -2853,121 +2834,9 @@ def St.call.of(l: Look, cx: Ctx, s: St, +r: St, +d: Bool, +f: Sym, +x: Sym, w: W
     case _:
       Acted.stuck(w)
 
+# s: the state to look at again
 def St.call(cx: Ctx, +s: St, r: St, d: Bool, +f: Sym, x: Sym, w: World) -> Acted:
   St.call.of(Tab.look(St.tab(s), f), cx, s, r, d, f, x, w)
-
-# a call of the def k that gives it all the arguments of its face: x and xs;
-# p: the list after x; rest: the list after xs
-type Known is Data:
-  Known{k: List<&2, Word(8n)>, xs: List<&2, Sym>, rest: Sym}
-
-type Taken is Data:
-  Taken{xs: List<&2, Sym>, rest: Sym}
-
-def Taken.con(x: Sym, r: Maybe<&2, Taken>) -> Maybe<&2, Taken>:
-  match r:
-    case Some{Taken{xs, rest}}:
-      Some{Taken{Con{x, xs}, rest}}
-    case None{}:
-      None{}
-
-def Taken.if(ok: Bool, x: Sym, rest: Unit -> Maybe<&2, Taken>) -> Maybe<&2, Taken>:
-  match ok:
-    case True{}:
-      Taken.con(x, rest(Unit{}))
-    case False{}:
-      None{}
-
-# the arguments ds of the list p
-def Args.take(ds: List<&2, Bool>, p: Sym) -> Maybe<&2, Taken>:
-  match ds p:
-    case Nil{} p0:
-      Some{Taken{Nil{}, p0}}
-    case Con{+d, rest} Sym.con{Sym.imm{Fl.Val.lab{q}}, Sym.con{x, p2}}:
-      Taken.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), x, u => Args.take(rest, p2))
-    case _ _:
-      None{}
-
-def Taken.known(r: Taken, k: List<&2, Word(8n)>) -> Maybe<&2, Known>:
-  match r:
-    case Taken{xs, rest}:
-      Some{Known{k, xs, rest}}
-
-def Known.of(ds: List<&2, Bool>, k: List<&2, Word(8n)>, p: Sym) -> Maybe<&2, Known>:
-  match ds:
-    case Nil{}:
-      None{}
-    case Con{d, rest}:
-      Maybe.bind(&2, Taken, Known, Args.take(Con{d, rest}, p), r => Taken.known(r, k))
-
-def Ctx.args(cx: Ctx, k: List<&2, Word(8n)>) -> List<&2, Bool>:
-  match cx:
-    case Ctx{_, fs, _, _}:
-      Fc.Face.args(Maybe.default(&2, Fc.Face, Nm.Trie.get(Fc.Face, k, fs), Fc.Face.run{}))
-
-def Ctx.body(cx: Ctx, k: List<&2, Word(8n)>) -> Maybe<&2, Body>:
-  match cx:
-    case Ctx{_, _, bs, _}:
-      Nm.Trie.get(Body, k, bs)
-
-# t: the live arguments are unevaluated
-def Call.known(cx: Ctx, t: Bool, f: Sym, p: Sym) -> Maybe<&2, Known>:
-  match t f:
-    case False{} Sym.imm{Fl.Val.fun{Nt.Fn.val{+k, 0n}, _}}:
-      Known.of(Ctx.args(cx, k), k, p)
-    case _ _:
-      None{}
-
-def St.stay(s: St) -> St:
-  match s:
-    case St{c, e, fs, t, Mode{tk, sh, wk, _, sl, en}}:
-      St{c, e, fs, t, Mode{tk, sh, wk, True{}, sl, en}}
-
-# the plain version keeps all calls
-def Mode.stays(o: Mode) -> Bool:
-  match o:
-    case Mode{_, _, _, no, sl, _}:
-      Bool.or(no, sl)
-
-# leave the call of the def k
-def St.leave(cx: Ctx, +s: St, +t: Bool, k: List<&2, Word(8n)>, xs: List<&2, Sym>, rest: Sym, w: World) -> Acted:
-  St.tail(cx, s, St.rest(s, rest, t), w, xs, as => Fl.Code.jump{Nt.Fn.def{k, 0n}, as})
-
-def Def.is_fun(d: Cd.Def) -> Maybe<&2, Cd.Code>:
-  match d:
-    case Cd.Def.fun{_, _, _, c}:
-      Some{c}
-    case _:
-      None{}
-
-def Def.is_run(d: Cd.Def) -> Maybe<&2, Cd.Code>:
-  match d:
-    case Cd.Def.run{_, _, c}:
-      Some{c}
-    case _:
-      None{}
-
-# what to do with a call: next(c) puts the code c in its place
-def Asked.act(r: Asked, c: Cd.Code, s: St, next: Cd.Code -> World -> Acted) -> Acted:
-  match r:
-    case Asked{True{}, w}:
-      next(c, w)
-    case Asked{False{}, w}:
-      Acted.step(St.stay(s), w)
-
-def Body.act.of(c: Maybe<&2, Cd.Code>, z: Nat, k: List<&2, Word(8n)>, s: St, w: World, next: Cd.Code -> World -> Acted, stay: World -> Acted) -> Acted:
-  match c:
-    case Some{c0}:
-      Asked.act(World.ask(w, z, k), c0, s, next)
-    case None{}:
-      stay(w)
-
-def Body.act(b: Maybe<&2, Body>, stays: Bool, get: Cd.Def -> Maybe<&2, Cd.Code>, k: List<&2, Word(8n)>, s: St, w: World, next: Cd.Code -> World -> Acted, stay: World -> Acted) -> Acted:
-  match b stays:
-    case Some{Body{z, d}} False{}:
-      Body.act.of(get(d), z, k, s, w, next, stay)
-    case _ _:
-      stay(w)
 
 # the first argument of a list: whether it is dead, and the rest
 type First is Data:
@@ -2981,13 +2850,19 @@ def Args.first(p: Sym) -> First:
     case _:
       First.none{}
 
-# put the code c of the function in place of its call with a list
-def St.apply.body(f: First, s: St, t: Bool, c: Cd.Code, w: World) -> Acted:
-  match f:
-    case First.of{_, x, rest}:
-      Acted.step(St.enter(St.rest(s, rest, t), c, [Sym.nil(), x]), w)
-    case First.none{}:
-      Acted.fail(w)
+# the frame that gives the rest p of a list of arguments, when there is one
+def Rest.frames(p: Sym, t: Bool, fs: List<&2, Fr>) -> List<&2, Fr>:
+  match p:
+    case Sym.con{a, b}:
+      Con{Fr{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Sym.con{a, b}], Mark.one{}}, fs}
+    case _:
+      fs
+
+# s, whose frames give the arguments p first
+def St.rest(s: St, p: Sym, t: Bool) -> St:
+  match s:
+    case St{c, e, fs, n, o}:
+      St{c, e, Rest.frames(p, t, fs), n, o}
 
 def St.frame(s: St, f: Fr) -> St:
   match s:
@@ -3012,76 +2887,41 @@ def St.apply.first(a: First, cx: Ctx, +s: St, +t: Bool, f: Sym, w: World) -> Act
     case First.none{}:
       Acted.fail(w)
 
-def St.apply.known(g: Maybe<&2, Known>, +cx: Ctx, +s: St, +t: Bool, f: Sym, +p: Sym, w: World) -> Acted:
-  match g:
-    case Some{Known{+k, +xs, +rest}}:
-      +w0 = w
-      St.arith(Ctx.arith(cx, k), rest, xs, cx, s, w0,
-        w1 => Body.act(Ctx.body(cx, k), Mode.stays(St.mode(s)), Def.is_fun, k, s, w1,
-          c => w2 => St.apply.body(Args.first(p), s, t, c, w2),
-          w2 => St.leave(cx, s, t, k, xs, rest, w2)))
-    case None{}:
-      St.apply.first(Args.first(p), cx, s, t, f, w)
-
 # call f with the list p of its arguments
-def St.apply(+cx: Ctx, +s: St, +t: Bool, +f: Sym, +p: Sym, w: World) -> Acted:
+def St.apply(cx: Ctx, +s: St, +t: Bool, f: Sym, p: Sym, w: World) -> Acted:
   match p:
     case Sym.imm{Fl.Val.nil{}}:
       St.ret(cx, s, f, w)
-    case _:
-      St.apply.known(Call.known(cx, t, f, p), cx, s, t, f, p, w)
+    case p0:
+      St.apply.first(Args.first(p0), cx, s, t, f, w)
 
-def Call.one.if(ok: Bool, k: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
-  match ok:
-    case True{}:
-      Some{k}
-    case False{}:
-      None{}
-
-def Call.one.of(ds: List<&2, Bool>, d: Bool, k: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
-  match ds:
-    case Con{e, Nil{}}:
-      Call.one.if(Nt.Bool.is_eq(d, e), k)
-    case _:
-      None{}
-
-# the def that f is, when it takes just one argument, dead or not (d)
-def Call.one(cx: Ctx, d: Bool, f: Sym) -> Maybe<&2, List<&2, Word(8n)>>:
-  match f:
-    case Sym.imm{Fl.Val.fun{Nt.Fn.val{+k, 0n}, _}}:
-      Call.one.of(Ctx.args(cx, k), d, k)
-    case _:
-      None{}
-
-def St.app.known(g: Maybe<&2, List<&2, Word(8n)>>, +cx: Ctx, +s: St, d: Bool, f: Sym, +x: Sym, w: World) -> Acted:
-  match g:
-    case Some{+k}:
-      +w0 = w
-      St.arith(Ctx.arith(cx, k), Sym.nil(), [x], cx, s, w0,
-        w1 => Body.act(Ctx.body(cx, k), Mode.stays(St.mode(s)), Def.is_fun, k, s, w1,
-          c => w2 => Acted.step(St.enter(s, c, [Sym.nil(), x]), w2),
-          w2 => St.leave(cx, s, False{}, k, [x], Sym.nil(), w2)))
-    case None{}:
-      St.call(cx, s, s, d, f, x, w)
-
-def St.app(+cx: Ctx, s: St, +d: Bool, +f: Sym, x: Sym, w: World) -> Acted:
-  St.app.known(Call.one(cx, d, f), cx, s, d, f, x, w)
-
-def St.jump.code(b: Maybe<&2, Body>, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, w: World) -> Acted:
-  Body.act(b, Mode.stays(St.mode(s)), Def.is_run, k, s, w,
-    c => w2 => Acted.step(St.enter(s, c, [Sym.nil()]), w2),
-    w2 => St.tail(cx, s, s, w2, Nil{}, as => Fl.Code.jump{Nt.Fn.def{k, 0n}, as}))
-
-def St.jump.of(b: Maybe<&2, Body>, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, w: World) -> Acted:
-  match b:
-    case Some{Body.val{v}}:
+def St.jump.of(b: Maybe<&2, Fc.Body>, stays: Bool, cx: Ctx, +s: St, +k: List<&2, Word(8n)>, w: World) -> Acted:
+  match b stays:
+    case Some{Fc.Body.val{v}} _:
       Named.ret(Some{Named{Sym.imm{v}, St.tab(s)}}, s, w)
-    case b0:
-      St.jump.code(b0, cx, s, k, w)
+    case Some{Fc.Body{z, Cd.Def.run{_, c}}} False{}:
+      Acted{Act.ask{z, k, St.enter(s, c, [Sym.nil()]), St.stay(s)}, w}
+    case _ _:
+      St.tail(cx, s, s, w, Nil{}, as => Fl.Code.jump{Nt.Fn.def{k, 0n}, as})
+
+def Info.body(i: Maybe<&2, Fc.Info>) -> Maybe<&2, Fc.Body>:
+  match i:
+    case Some{Fc.Info{_, _, b, _}}:
+      b
+    case None{}:
+      None{}
 
 # go on with the def k, which is no function
-def St.jump(+cx: Ctx, s: St, +k: List<&2, Word(8n)>, w: World) -> Acted:
-  St.jump.of(Ctx.body(cx, k), cx, s, k, w)
+def St.jump(+cx: Ctx, +s: St, +k: List<&2, Word(8n)>, w: World) -> Acted:
+  St.jump.of(Info.body(Ctx.info(cx, k)), Mode.stays(St.mode(s)), cx, s, k, w)
+
+# the list of the values ss
+def Syms.list(ss: List<&2, Sym>) -> Sym:
+  match ss:
+    case Nil{}:
+      Sym.nil()
+    case Con{s, rest}:
+      Sym.con{s, Syms.list(rest)}
 
 # Tests
 # -----
@@ -3220,6 +3060,12 @@ def St.case.pick.got(g: Got, r: Nt.Rel, x: Sym, y: Sym, +cx: Ctx, +s: St, +i: Na
     case _:
       Acted.fail(w)
 
+# bind the value i, whose entry is x, as a constructor
+def St.norm(x: Ent, cx: Ctx, +s: St, +i: Nat, +w: World) -> Acted:
+  +t = St.tab(s)
+  +x0 = x
+  St.use(x0, cx, s, i, w, a => Acted.bind(Bind.norm{a}, St.names(s, Tab.bind(Tab.set(t, i, Ent.with(x0, Node.norm{Fl.Atom.loc{Tab.vals(t)}})))), w))
+
 def St.case.of(l: Look, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +r: Nat, +h: Cd.Code, +m: Cd.Code, +e: List<&2, Sym>, +t: Tab, +w: World) -> Acted:
   match l:
     case Look.imm{v}:
@@ -3238,12 +3084,12 @@ def St.case.of(l: Look, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +r: Nat, +h: C
       St.emit(cx, s, w, u => Acted.fork(Fork.arm{a, k, r, Fl.Code.stuck{}}, St.hit(s, h, e, a, i, Ent{at, Node.norm{a}, so, up}, k, r), St.go(s, m, e, t), m, w))
     case Look.nam{_, Ent{_, Node.fun{_, _, _}, _, _}}:
       Acted.stuck(w)
+    case Look.nam{_, Ent{_, Node.pap{_, _, _}, _, _}}:
+      Acted.stuck(w)
     case Look.nam{_, Ent{_, Node.exp{_, _}, _, _}}:
       Acted.stuck(w)
     case Look.nam{+i, Ent{+at, +nd, +so, +up}}:
-      St.case.row(Node.label(nd, t), Node.rest(nd), s, k, r, h, m, e, t, w,
-        u => St.use(Ent{at, nd, so, up}, cx, s, i, w,
-          a => Acted.bind(Bind.norm{a}, St.names(s, Tab.bind(Tab.set(t, i, Ent{at, Node.norm{Fl.Atom.loc{Tab.vals(t)}}, so, up}))), w)))
+      St.case.row(Node.label(nd, t), Node.rest(nd), s, k, r, h, m, e, t, w, u => St.norm(Ent{at, nd, so, up}, cx, s, i, w))
 
 def St.case(cx: Ctx, +s: St, x: Sym, k: List<&2, Word(8n)>, r: Nat, h: Cd.Code, m: Cd.Code, e: List<&2, Sym>, w: World) -> Acted:
   St.case.of(Tab.look(St.tab(s), x), cx, s, k, r, h, m, e, St.tab(s), w)
@@ -3274,14 +3120,33 @@ def St.split.label(l: Maybe<&2, List<&2, Word(8n)>>, cx: Ctx, s: St, +d: Bool, c
     case None{}:
       Acted.fail(w)
 
-def St.split(p: Parts, cx: Ctx, +s: St, d: Bool, c: Cd.Code, e: List<&2, Sym>, w: World) -> Acted:
+# whether c first looks for a label at the level l
+def Code.is_mat(c: Cd.Code, +l: Nat) -> Bool:
+  match c:
+    case Cd.Code.con{_, _, c2}:
+      Code.is_mat(c2, l)
+    case Cd.Code.mat{Cd.Atom.loc{i}, _, _, _}:
+      Nat.is_eq(i, l)
+    case _:
+      False{}
+
+# take the pair i apart, whose entry is x. A pair whose first component must be a
+# label is a constructor, or the program is stuck: then the code of a case does it
+def St.split.ask(d: Bool, asks: Bool, cx: Ctx, +s: St, +c: Cd.Code, +e: List<&2, Sym>, +i: Nat, +x: Ent, +w: World) -> Acted:
+  match d asks:
+    case False{} True{}:
+      St.norm(x, cx, s, i, w)
+    case d0 _:
+      St.split.new(cx, s, d0, c, e, i, x, St.tab(s), w)
+
+def St.split(p: Parts, cx: Ctx, +s: St, +d: Bool, +c: Cd.Code, +e: List<&2, Sym>, w: World) -> Acted:
   match p:
     case Parts.ok{l, a, b, +t}:
       St.split.label(Look.label(Tab.look(t, l)), cx, s, d, c, e, a, b, t, w)
     case Parts.no{}:
       Acted.stuck(w)
     case Parts.ask{i, x}:
-      St.split.new(cx, s, d, c, e, i, x, St.tab(s), w)
+      St.split.ask(d, Code.is_mat(c, List.length(&2, Sym, e)), cx, s, c, e, i, x, w)
 
 def St.unpair.new(cx: Ctx, +s: St, +c: Cd.Code, +e: List<&2, Sym>, +i: Nat, +x: Ent, +t: Tab, +w: World) -> Acted:
   +m = Tab.names(t)
@@ -3349,7 +3214,7 @@ def Open.fields(end: Bool, i: Nat, w: World) -> Acted:
 def St.mat(l: Look, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +e: List<&2, Sym>, +w: World) -> Acted:
   match l:
     case Look.nam{+i, Ent{None{}, Node.part{Sym.nam{+x}, True{}, +j}, _, _}}:
-      St.shape(Tab.at(St.tab(s), x), St.is_plain(s, w), cx, s, x, i, j, k, h, m, e, w)
+      St.shape(Tab.at(St.tab(s), x), World.is_plain(w), cx, s, x, i, j, k, h, m, e, w)
     case Look.nam{_, Ent{_, Node.open{i}, _, _}}:
       Open.fields(Sd.Name.is_eq(k, Pg.Program.name.unit()), i, w)
     case Look.imm{Fl.Val.lab{j}}:
@@ -3470,6 +3335,8 @@ def St.eval.of(l: Look, +cx: Ctx, +s: St, +x: Sym, w: World) -> Acted:
       Acted.step(St.enter(s, f, vs), w)
     case Look.nam{_, Ent{_, Node.fun{_, _, _}, _, _}}:
       St.ret(cx, s, x, w)
+    case Look.nam{_, Ent{_, Node.pap{_, _, _}, _, _}}:
+      St.ret(cx, s, x, w)
     case l0:
       Eval.data(Tab.data(Data.limit(), St.tab(s), [x]), l0, cx, s, x, w)
 
@@ -3498,6 +3365,8 @@ def Tab.left(n: Nat, +t: Tab, ss: List<&2, Sym>) -> Nat:
 def Node.room(nd: Node) -> Nat:
   match nd:
     case Node.fun{_, _, _}:
+      U32.to_nat(96)
+    case Node.pap{_, _, _}:
       U32.to_nat(96)
     case Node.exp{_, _}:
       U32.to_nat(96)
@@ -3539,6 +3408,14 @@ def St.cut(sh: Bool, cx: Ctx, s: St, w: World) -> Acted:
     case False{}:
       Acted.step(s, w)
 
+# h when the list p has a value, else m
+def St.more(p: Sym, s: St, h: Cd.Code, m: Cd.Code, e: List<&2, Sym>, t: Tab, w: World) -> Acted:
+  match p:
+    case Sym.con{_, _}:
+      Acted.step(St.go(s, h, e, t), w)
+    case _:
+      Acted.step(St.go(s, m, e, t), w)
+
 # what to do in the state s, whose code is c and whose environment is e
 def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>, w: World) -> Acted:
   match c:
@@ -3547,11 +3424,17 @@ def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>, w: World) -> Acted:
     case Cd.Code.eval{a}:
       St.eval(cx, s, Atom.sym(e, a), w)
     case Cd.Code.app{d, f, x}:
-      St.app(cx, s, d, Atom.sym(e, f), Atom.sym(e, x), w)
+      St.call(cx, s, s, d, Atom.sym(e, f), Atom.sym(e, x), w)
     case Cd.Code.apply{t, f, p}:
       St.apply(cx, s, t, Atom.sym(e, f), Atom.sym(e, p), w)
-    case Cd.Code.jump{k, _, _}:
+    case Cd.Code.call{k, as}:
+      St.args(cx, s, s, k, Syms.list(Atom.syms(e, as)), w)
+    case Cd.Code.jump{k}:
       St.jump(cx, s, k, w)
+    case Cd.Code.pap{k, d, a, c2}:
+      Acted.step(St.named(s, c2, e, Tab.node(St.tab(s), Node.pap{k, d, [Atom.sym(e, a)]}, Sort.any{})), w)
+    case Cd.Code.more{a, h, m}:
+      St.more(Atom.sym(e, a), s, h, m, e, St.tab(s), w)
     case Cd.Code.push{f, as, c2}:
       Acted.step(St.go(St.frame(s, Fr{f, Atom.syms(e, as), Mark.one{}}), c2, e, St.tab(s)), w)
     case Cd.Code.tup{q, a, b, c2}:
@@ -3583,16 +3466,14 @@ def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>, w: World) -> Acted:
       St.min(Tab.look(St.tab(s), x), Tab.look(St.tab(s), y), cx, s, x, y, w)
     case Cd.Code.cut{as, c2}:
       St.cut(Mode.is_shared(St.mode(s)), cx, St.go(s, c2, Atom.syms(e, as), St.tab(s)), w)
-    case Cd.Code.mark{_, _, c2}:
-      Acted.step(St.go(s, c2, e, St.tab(s)), w)
     case Cd.Code.stuck{}:
       Acted.stuck(w)
 
 # what to do in the state s
 def St.act(cx: Ctx, s: St, w: World) -> Acted:
   match s:
-    case St{+c, +e, +fs, +t, Mode{Con{+i, +tk}, +sh, +wk, +no, +sl, +en}}:
-      St.build(Tab.at(t, i), cx, St{c, e, fs, t, Mode{Con{i, tk}, sh, wk, no, sl, en}}, i, w)
+    case St{+c, +e, +fs, +t, Mode{Con{+i, +tk}, +sh, +no, +sl}}:
+      St.build(Tab.at(t, i), cx, St{c, e, fs, t, Mode{Con{i, tk}, sh, no, sl}}, i, w)
     case St{+c, +e, +fs, +t, +o}:
       St.code(c, cx, St{c, e, fs, t, o}, e, w)
 
@@ -3600,41 +3481,88 @@ def St.act(cx: Ctx, s: St, w: World) -> Acted:
 # ------
 
 type Driven is Data:
-  Driven{c: Maybe<&2, Fl.Code>, w: World}
+  Driven{c: Maybe<&2, Fl.Code>, w: World, h: Chooser}
 
 def Driven.bind(b: Bind, r: Driven) -> Driven:
   match r:
-    case Driven{Some{c}, w}:
-      Driven{Some{Bind.code(b, c)}, w}
+    case Driven{Some{c}, w, h}:
+      Driven{Some{Bind.code(b, c)}, w, h}
     case r0:
       r0
 
-def Driven.guard(t: Nt.Num, a: Fl.Atom, c: Fl.Code, r: Driven) -> Driven:
+def Driven.guard(t: Nt.Num, a: Fl.Atom, no: Fl.Code, r: Driven) -> Driven:
   match r:
-    case Driven{Some{h}, w}:
-      Driven{Some{Fl.Code.num{t, a, h, c}}, w}
+    case Driven{Some{c}, w, h}:
+      Driven{Some{Fl.Code.num{t, a, c, no}}, w, h}
     case r0:
       r0
 
-def Driven.fork.of(f: Fork, h: Fl.Code, r: Driven) -> Driven:
+def Driven.fork.of(f: Fork, c: Fl.Code, r: Driven) -> Driven:
   match r:
-    case Driven{Some{m}, w}:
-      Driven{Some{Fork.code(f, h, m)}, w}
+    case Driven{Some{d}, w, h}:
+      Driven{Some{Fork.code(f, c, d)}, w, h}
     case r0:
       r0
 
-def Driven.fork(f: Fork, r: Driven, next: World -> Driven) -> Driven:
+def Driven.fork(f: Fork, r: Driven, next: World -> Chooser -> Driven) -> Driven:
   match r:
-    case Driven{Some{h}, w}:
-      Driven.fork.of(f, h, next(w))
+    case Driven{Some{c}, w, h}:
+      Driven.fork.of(f, c, next(w, h))
     case r0:
       r0
+
+# Decisions
+# ---------
+
+type Chosen is Data:
+  Chosen{yes: Bool, h: Chooser}
+
+def Chosen.of(+yes: Bool, or: Oracle, k: List<&2, Word(8n)>, lg: List<&2, Choice>) -> Chosen:
+  Chosen{yes, Chooser{or, Con{Choice{k, yes}, lg}}}
+
+def Oracle.next(ok: Bool, n: Nat, g: Nat, z: Nat) -> Oracle:
+  match ok:
+    case True{}:
+      Oracle.fuel{Nat.sub(n, 1n), Nat.sub(g, z)}
+    case False{}:
+      Oracle.fuel{n, g}
+
+def Chooser.fuel(+ok: Bool, n: Nat, g: Nat, z: Nat, k: List<&2, Word(8n)>, lg: List<&2, Choice>) -> Chosen:
+  Chosen.of(ok, Oracle.next(ok, n, g, z), k, lg)
+
+# the next decision of an earlier run, which was about the same def
+def Chooser.log(same: Bool, u: Bool, cs: List<&2, Choice>, k: List<&2, Word(8n)>, lg: List<&2, Choice>) -> Chosen:
+  match same:
+    case True{}:
+      Chosen.of(u, Oracle.log{cs}, k, lg)
+    case False{}:
+      Chosen.of(False{}, Oracle.bad{}, k, lg)
+
+# whether the code of the def k, of the size z, goes in place of a call
+def Chooser.ask(h: Chooser, +z: Nat, +k: List<&2, Word(8n)>) -> Chosen:
+  match h:
+    case Chooser{Oracle.fuel{+n, +g}, lg}:
+      Chooser.fuel(Bool.and(Nat.is_lt(0n, n), Nat.is_le(z, g)), n, g, z, k, lg)
+    case Chooser{Oracle.log{Con{Choice{j, u}, cs}}, lg}:
+      Chooser.log(Sd.Name.is_eq(j, k), u, cs, k, lg)
+    case Chooser{_, lg}:
+      Chosen.of(False{}, Oracle.bad{}, k, lg)
+
+def Chosen.go(r: Chosen, yes: St, no: St, next: St -> Chooser -> Driven) -> Driven:
+  match r:
+    case Chosen{True{}, h}:
+      next(yes, h)
+    case Chosen{False{}, h}:
+      next(no, h)
+
+# Runs
+# ----
 
 # w, after one act more, when it may still do one
 def World.tick(w: World) -> Maybe<&2, World>:
   match w:
-    case World{u, ms, td, or, lg, 1n+z, pl}:
-      Some{World{u, ms, td, or, lg, z, pl}}
+    case World{u, ms, td, 1n+z, pl}:
+      Some{World{u, ms, td, z, pl}}
     case _:
       None{}
 
@@ -3674,6 +3602,8 @@ def Drive.guess(n: Nat, +cx: Ctx, r: Acted) -> Maybe<&2, Nat>:
       Drive.guess(p, cx, World.next(cx, h, w))
     case 1n+p Acted{Act.shape{_, _, _, _, _, _, _, _, g}, w}:
       Drive.guess(p, cx, World.next(cx, g, w))
+    case 1n+p Acted{Act.ask{_, _, s, _}, w}:
+      Drive.guess(p, cx, World.next(cx, s, w))
     case _ _:
       None{}
 
@@ -3707,24 +3637,26 @@ def Shape.then(r: Maybe<&2, Nat>, yes: Nat -> Driven, no: Unit -> Driven) -> Dri
       no(Unit{})
 
 # the code that does r and what follows; n: at most how many acts on a path
-def Drive.run(n: Nat, +cx: Ctx, r: Acted) -> Driven:
+def Drive.run(n: Nat, +cx: Ctx, r: Acted, +h: Chooser) -> Driven:
   match n r:
     case _ Acted{Act.tail{c}, w}:
-      Driven{Some{c}, w}
+      Driven{Some{c}, w, h}
     case 1n+p Acted{Act.step{s}, w}:
-      Drive.run(p, cx, World.next(cx, s, w))
+      Drive.run(p, cx, World.next(cx, s, w), h)
     case 1n+p Acted{Act.bind{b, s}, w}:
-      Driven.bind(b, Drive.run(p, cx, World.next(cx, s, w)))
+      Driven.bind(b, Drive.run(p, cx, World.next(cx, s, w), h))
     case 1n+p Acted{Act.guard{t, a, c, s}, w}:
-      Driven.guard(t, a, c, Drive.run(p, cx, World.next(cx, s, w)))
+      Driven.guard(t, a, c, Drive.run(p, cx, World.next(cx, s, w), h))
+    case 1n+p Acted{Act.ask{z, k, yes, no}, w}:
+      Chosen.go(Chooser.ask(h, z, k), yes, no, s => h2 => Drive.run(p, cx, World.next(cx, s, w), h2))
     case 1n+(+p) Acted{Act.shape{+a, +k, +x, +y, +z, +o, +s, +m, +g}, +w}:
       Shape.then(Drive.guess(U32.to_nat(400), cx, World.next(cx, St.opened(s, y, z, k), w)),
-        +r => Driven.fork(Fork.arm{a, k, r, o}, Drive.run(p, cx, World.next(cx, St.shaped(s, a, k, x, y, z, r), w)), w2 => Drive.run(p, cx, World.next(cx, m, w2))),
-        u => Drive.run(p, cx, World.next(cx, g, w)))
-    case 1n+(+p) Acted{Act.fork{+f, h, +m}, w}:
-      Driven.fork(f, Drive.run(p, cx, World.next(cx, h, w)), w2 => Drive.run(p, cx, World.next(cx, m, w2)))
+        +r => Driven.fork(Fork.arm{a, k, r, o}, Drive.run(p, cx, World.next(cx, St.shaped(s, a, k, x, y, z, r), w), h), w2 => h2 => Drive.run(p, cx, World.next(cx, m, w2), h2)),
+        u => Drive.run(p, cx, World.next(cx, g, w), h))
+    case 1n+(+p) Acted{Act.fork{+f, s, +m}, w}:
+      Driven.fork(f, Drive.run(p, cx, World.next(cx, s, w), h), w2 => h2 => Drive.run(p, cx, World.next(cx, m, w2), h2))
     case _ Acted{_, w}:
-      Driven{None{}, w}
+      Driven{None{}, w, h}
 
 # Rounds
 # ------
@@ -3734,7 +3666,7 @@ def Drive.run(n: Nat, +cx: Ctx, r: Acted) -> Driven:
 
 # the blocks so far, the last one first; None{}: one of them failed
 type Blocks is Data:
-  Blocks{bs: Maybe<&2, List<&2, Fl.Block>>, w: World}
+  Blocks{bs: Maybe<&2, List<&2, Fl.Block>>, w: World, h: Chooser}
 
 def Tpl.state(t: Tpl) -> St:
   match t:
@@ -3746,12 +3678,12 @@ def Tpl.block(t: Tpl, f: Nt.Fn, c: Fl.Code) -> Fl.Block:
     case Tpl{w, St{_, _, _, t2, _}}:
       Fl.Block{f, w, Tab.vals(t2), c}
 
-def Driven.block(r: Driven, b: Fl.Code -> Fl.Block, bs: List<&2, Fl.Block>, next: List<&2, Fl.Block> -> World -> Blocks) -> Blocks:
+def Driven.block(r: Driven, b: Fl.Code -> Fl.Block, bs: List<&2, Fl.Block>, next: List<&2, Fl.Block> -> World -> Chooser -> Blocks) -> Blocks:
   match r:
-    case Driven{Some{c}, w}:
-      next(Con{b(c), bs}, w)
-    case Driven{None{}, w}:
-      Blocks{None{}, w}
+    case Driven{Some{c}, w, h}:
+      next(Con{b(c), bs}, w, h)
+    case Driven{None{}, w, h}:
+      Blocks{None{}, w, h}
 
 # at most how many acts there are on a path
 def Drive.depth() -> Nat:
@@ -3767,22 +3699,21 @@ def Plain.if(ok: Bool, t: Tpl) -> Plain:
 # a block has a plain version when a jump can give that one its values
 def Plain.of(+t: Tpl) -> Plain:
   match t:
-    case Tpl{_, St{_, _, _, _, Mode{_, _, _, _, False{}, End.ret{}}}}:
+    case Tpl{_, St{_, _, _, _, Mode{_, _, _, False{}}}}:
       Plain.if(Nat.is_le(Tpl.count(t), Jump.limit()), t)
     case _:
       Plain.none{}
 
 # the block f of the template t
-def Tpl.run(+t: Tpl, cx: Ctx, f: Nt.Fn, bs: List<&2, Fl.Block>, w: World, next: List<&2, Fl.Block> -> World -> Blocks) -> Blocks:
-  +cx2 = cx
-  Driven.block(Drive.run(Drive.depth(), cx2, World.next(cx2, Tpl.state(t), World.with_plain(w, Plain.of(t)))), c => Tpl.block(t, f, c), bs, next)
+def Tpl.run(+t: Tpl, +cx: Ctx, f: Nt.Fn, bs: List<&2, Fl.Block>, w: World, h: Chooser, next: List<&2, Fl.Block> -> World -> Chooser -> Blocks) -> Blocks:
+  Driven.block(Drive.run(Drive.depth(), cx, World.next(cx, Tpl.state(t), World.with_plain(w, Plain.of(t))), h), c => Tpl.block(t, f, c), bs, next)
 
-def Todos.run(td: List<&2, Todo>, +cx: Ctx, bs: List<&2, Fl.Block>, w: World) -> Blocks:
+def Todos.run(td: List<&2, Todo>, +cx: Ctx, bs: List<&2, Fl.Block>, w: World, h: Chooser) -> Blocks:
   match td:
     case Nil{}:
-      Blocks{Some{bs}, w}
+      Blocks{Some{bs}, w, h}
     case Con{Todo{u, t}, +rest}:
-      Tpl.run(t, cx, Ctx.fn(cx, u), bs, w, bs2 => w2 => Todos.run(rest, cx, bs2, w2))
+      Tpl.run(t, cx, Ctx.fn(cx, u), bs, w, h, bs2 => w2 => h2 => Todos.run(rest, cx, bs2, w2, h2))
 
 def Todos.rev(td: List<&2, Todo>, r: List<&2, Todo>) -> List<&2, Todo>:
   match td:
@@ -3794,17 +3725,17 @@ def Todos.rev(td: List<&2, Todo>, r: List<&2, Todo>) -> List<&2, Todo>:
 # n: at most how many rounds
 def Rounds.run(n: Nat, +cx: Ctx, b: Blocks) -> Blocks:
   match n b:
-    case 1n+p Blocks{Some{bs}, World{u, ms, Con{x, td}, or, lg, z, pl}}:
-      Rounds.run(p, cx, Todos.run(Todos.rev(Con{x, td}, Nil{}), cx, bs, World{u, ms, Nil{}, or, lg, z, pl}))
-    case 0n Blocks{Some{_}, World{u, ms, Con{x, td}, or, lg, z, pl}}:
-      Blocks{None{}, World{u, ms, Con{x, td}, or, lg, z, pl}}
+    case 1n+p Blocks{Some{bs}, World{u, ms, Con{x, td}, z, pl}, h}:
+      Rounds.run(p, cx, Todos.run(Todos.rev(Con{x, td}, Nil{}), cx, bs, World{u, ms, Nil{}, z, pl}, h))
+    case 0n Blocks{Some{_}, World{u, ms, Con{x, td}, z, pl}, h}:
+      Blocks{None{}, World{u, ms, Con{x, td}, z, pl}, h}
     case _ b0:
       b0
 
 # Calls of a def
 # --------------
 #
-# The first block takes all the arguments that a call gives.
+# The first block takes all the arguments that a call gives (Flat).
 
 # the arguments ss, dead or not (ds), as the list that a call gives
 def Args.zip(ds: List<&2, Bool>, ss: List<&2, Sym>) -> Sym:
@@ -3813,15 +3744,6 @@ def Args.zip(ds: List<&2, Bool>, ss: List<&2, Sym>) -> Sym:
       Sym.con{Sym.quan(d), Sym.con{x, Args.zip(ds2, ss2)}}
     case _ _:
       Sym.nil()
-
-# the code c of a function of the arguments ds, once it has the i values ss
-def Walk.state(c: Cd.Code, ds: List<&2, Bool>, ss: List<&2, Sym>, i: Nat, en: End) -> St:
-  match ds ss:
-    case Con{_, ds2} Con{x, ss2}:
-      +p = Args.zip(ds2, ss2)
-      St{c, [Sym.nil(), x], Rest.frames(p, False{}, Nil{}), Tab.news(i, Tab{Nil{}, 0n, 0n}, Sort.any{}, None{}), Mode.new(Sym.is_con(p), False{}, en)}
-    case _ _:
-      St{Cd.Code.stuck{}, Nil{}, Nil{}, Tab{Nil{}, 0n, 0n}, Mode.new(False{}, False{}, en)}
 
 # the codes that test whether the values from i on are of the kinds ts: c when
 # they are, else no
@@ -3839,20 +3761,20 @@ def Rel.code(r: Nt.Rel, flip: Bool, +neg: Bool, x: Fl.Atom, y: Fl.Atom) -> Fl.Op
     case True{}:
       Fl.Op.pick{r, y, x, Fl.Atom.imm{Fl.Val.bool(Bool.not(neg))}, Fl.Atom.imm{Fl.Val.bool(neg)}}
 
-def Does.op(d: Does, +x: Fl.Atom, +y: Fl.Atom) -> Fl.Op:
+def Does.op(d: Fc.Does, +x: Fl.Atom, +y: Fl.Atom) -> Fl.Op:
   match d:
-    case Does.prim{p}:
+    case Fc.Does.prim{p}:
       Fl.Op.prim{p, x, y}
-    case Does.rel{r, flip, neg}:
+    case Fc.Does.rel{r, flip, neg}:
       Rel.code(r, flip, neg, x, y)
-    # Arith.block makes the two operations of this one
-    case Does.cmp{}:
+    # Does.code makes the two operations of this one
+    case Fc.Does.cmp{}:
       Fl.Op.pick{Nt.Rel.eq{}, x, y, Fl.Atom.imm{Fl.Val.nullary(Nt.Name.eq())}, Fl.Atom.imm{Fl.Val.nullary(Nt.Name.gt())}}
-    case Does.zero{}:
+    case Fc.Does.zero{}:
       Rel.code(Nt.Rel.eq{}, False{}, False{}, x, Fl.Atom.imm{Fl.Val.u32{0}})
-    case Does.max{}:
+    case Fc.Does.max{}:
       Fl.Op.pick{Nt.Rel.lt{}, x, y, y, x}
-    case Does.min{}:
+    case Fc.Does.min{}:
       Fl.Op.pick{Nt.Rel.lt{}, x, y, x, y}
 
 # the last one of n values
@@ -3860,86 +3782,86 @@ def Last.atom(n: Nat) -> Fl.Atom:
   Fl.Atom.loc{Nat.sub(n, 1n)}
 
 # end with what d gives for the first of n values and the last one
-def Does.code(d: Does, +n: Nat) -> Fl.Code:
+def Does.code(d: Fc.Does, +n: Nat) -> Fl.Code:
   match d:
-    case Does.cmp{}:
-      Fl.Code.op{Does.op(Does.cmp{}, Fl.Atom.loc{0n}, Last.atom(n)),
+    case Fc.Does.cmp{}:
+      Fl.Code.op{Does.op(Fc.Does.cmp{}, Fl.Atom.loc{0n}, Last.atom(n)),
         Fl.Code.op{Fl.Op.pick{Nt.Rel.lt{}, Fl.Atom.loc{0n}, Last.atom(n), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.lt())}, Fl.Atom.loc{n}}, Fl.Code.ret{Fl.Atom.loc{1n+n}}}}
     case d0:
       Fl.Code.op{Does.op(d0, Fl.Atom.loc{0n}, Last.atom(n)), Fl.Code.ret{Fl.Atom.loc{n}}}
 
 # the first block of a def that is the arithmetic d on numbers of the kinds ts;
 # r: the block of its own code
-def Arith.worker(r: Placed, ts: List<&2, Nt.Num>, d: Does, +cx: Ctx, +n: Nat) -> Blocks:
+def Arith.worker(r: Placed, ts: List<&2, Nt.Num>, d: Fc.Does, +cx: Ctx, +n: Nat, h: Chooser) -> Blocks:
   match r:
     case Placed{u, w}:
-      Blocks{Some{[Fl.Block{Ctx.fn(cx, 0n), Fl.Way.run{}, n, Guards.code(ts, 0n, Plain.jump(cx, u, n), Does.code(d, n))}]}, w}
+      Blocks{Some{[Fl.Block{Ctx.fn(cx, 0n), Fl.Way.run{}, n, Guards.code(ts, 0n, Plain.jump(cx, u, n), Does.code(d, n))}]}, w, h}
 
 # the first block of a def, whose template is t
-def Tpl.first(t: Tpl, +cx: Ctx, w: World) -> Blocks:
-  Tpl.run(t, cx, Ctx.fn(cx, 0n), Nil{}, w, bs => w2 => Blocks{Some{bs}, w2})
+def Tpl.first(t: Tpl, +cx: Ctx, w: World, h: Chooser) -> Blocks:
+  Tpl.run(t, cx, Ctx.fn(cx, 0n), Nil{}, w, h, bs => w2 => h2 => Blocks{Some{bs}, w2, h2})
 
-def Worker.run(a: Maybe<&2, Arith>, +t: Tpl, +cx: Ctx, w: World) -> Blocks:
-  match a:
-    case Some{Arith{ts, d}}:
-      Arith.worker(World.place(w, t), ts, d, cx, Tpl.count(t))
+# i: what is known of the def
+def Worker.run(i: Fc.Info, +t: Tpl, +cx: Ctx, w: World, h: Chooser) -> Blocks:
+  match i:
+    case Fc.Info{_, _, _, Some{Fc.Arith{ts, d}}}:
+      Arith.worker(World.place(w, t), ts, d, cx, Tpl.count(t), h)
     # how many bits a Word has, only a call can say
     case _:
-      Tpl.first(t, cx, w)
+      Tpl.first(t, cx, w, h)
 
-def Def.world(u: Nat, or: Oracle, z: Nat) -> World:
-  World{u, Memos.none{}, Nil{}, or, Nil{}, z, Plain.none{}}
+def Def.world(u: Nat, z: Nat) -> World:
+  World{u, Memos.none{}, Nil{}, z, Plain.none{}}
 
-# the blocks for the calls of the def d, which give it the arguments ds. z: how
-# many acts they may take
-def Def.calls(d: Cd.Def, +cx: Ctx, +ds: List<&2, Bool>, or: Oracle, z: Nat) -> Blocks:
+# a state that starts with n values
+def St.start(c: Cd.Code, e: Sym, n: Nat) -> St:
+  St{c, [e], Nil{}, Tab.news(n, Tab{Nil{}, 0n, 0n}, Sort.any{}, None{}), Mode.new(False{})}
+
+def Info.ds(i: Fc.Info) -> List<&2, Bool>:
+  match i:
+    case Fc.Info{ds, _, _, _}:
+      ds
+
+# the blocks for the calls of the def d, of which i is known. z: how many acts
+# they may take
+def Def.calls(d: Cd.Def, +i: Fc.Info, +cx: Ctx, or: Oracle, z: Nat) -> Blocks:
   match d:
-    case Cd.Def.fun{k, _, _, c}:
+    case Cd.Def.fun{_, _, c}:
+      +ds = Info.ds(i)
       +n = List.length(&2, Bool, ds)
-      Rounds.run(Drive.depth(), cx, Worker.run(Ctx.arith(cx, k), Tpl{Fl.Way.run{}, Walk.state(c, ds, Sym.nams(n, 0n), n, End.ret{})}, cx, Def.world(1n, or, z)))
-    case Cd.Def.run{_, _, c}:
-      Rounds.run(Drive.depth(), cx, Tpl.first(Tpl{Fl.Way.run{}, St{c, [Sym.nil()], Nil{}, Tab{Nil{}, 0n, 0n}, Mode.plain(False{})}}, cx, Def.world(1n, or, z)))
+      Rounds.run(Drive.depth(), cx, Worker.run(i, Tpl{Fl.Way.run{}, St.start(c, Args.zip(ds, Sym.nams(n, 0n)), n)}, cx, Def.world(1n, z), Chooser{or, Nil{}}))
+    case Cd.Def.run{_, c}:
+      Rounds.run(Drive.depth(), cx, Tpl.first(Tpl{Fl.Way.run{}, St.start(c, Sym.nil(), 0n)}, cx, Def.world(1n, z), Chooser{or, Nil{}}))
 
 # The value of a def
 # ------------------
 #
-# A function of n arguments is a chain of n functions: the block i - 1 takes the
-# argument i, and gives the closure of the next one; the last one makes the call.
+# The first blocks are the functions that it is with some of its arguments (Flat).
 
-# the first i arguments in the block that takes the last one of them
-def Pap.syms(i: Nat) -> List<&2, Sym>:
-  match i:
-    case 0n:
-      Nil{}
-    case 1n+p:
-      Syms.snoc(Sym.nams(p, 1n), Sym.nam{0n})
-
-def Pap.atoms(i: Nat) -> List<&2, Fl.Atom>:
-  match i:
-    case 0n:
-      Nil{}
-    case 1n+p:
-      List.append(&2, Fl.Atom, Levels.of(p, 1n), [Fl.Atom.loc{0n}])
+# the first 1 + i arguments in the block that takes the last one of them
+def Vals.syms(+i: Nat) -> List<&2, Sym>:
+  Syms.snoc(Sym.nams(i, 1n), Sym.nam{0n})
 
 # the blocks for the arguments ds of the def k, after the first i ones; all: all
 # arguments
-def Paps.run(ds: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2, Bool>, +c: Cd.Code, +cx: Ctx, bs: List<&2, Fl.Block>, w: World) -> Blocks:
+def Vals.run(ds: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2, Bool>, +c: Cd.Code, +cx: Ctx, bs: List<&2, Fl.Block>, w: World, h: Chooser) -> Blocks:
   match ds:
     case Con{d, Con{+e, +rest}}:
-      Tpl.run(Tpl{Fl.Way.fun{d}, Walk.state(c, all, Pap.syms(1n+i), 1n+i, End.pap{1n+i, e, Pap.atoms(1n+i)})}, cx, Ctx.fn(cx, i), bs, w,
-        bs2 => w2 => Paps.run(Con{e, rest}, 1n+i, k, all, c, cx, bs2, w2))
+      Tpl.run(Tpl{Fl.Way.fun{d}, St.start(c, Args.zip(all, Vals.syms(i)), 1n+i)}, cx, Ctx.fn(cx, i), bs, w, h,
+        bs2 => w2 => h2 => Vals.run(Con{e, rest}, 1n+i, k, all, c, cx, bs2, w2, h2))
     case Con{d, Nil{}}:
-      Blocks{Some{Con{Fl.Block{Ctx.fn(cx, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.def{k, 0n}, Pap.atoms(1n+i)}}, bs}}, w}
+      Blocks{Some{Con{Fa.Block.val(True{}, k, i, d, Nil{}, 0n), bs}}, w, h}
     case Nil{}:
-      Blocks{None{}, w}
+      Blocks{None{}, w, h}
 
-# the blocks for the value of the def d, a function of the arguments ds
-def Def.values(d: Cd.Def, +cx: Ctx, +ds: List<&2, Bool>, or: Oracle, z: Nat) -> Blocks:
+# the blocks for the value of the def d, a function
+def Def.values(d: Cd.Def, i: Fc.Info, +cx: Ctx, or: Oracle, z: Nat) -> Blocks:
   match d:
-    case Cd.Def.fun{k, _, _, c}:
-      Rounds.run(Drive.depth(), cx, Paps.run(ds, 0n, k, ds, c, cx, Nil{}, Def.world(List.length(&2, Bool, ds), or, z)))
-    case Cd.Def.run{_, _, _}:
-      Blocks{None{}, Def.world(0n, or, z)}
+    case Cd.Def.fun{k, _, c}:
+      +ds = Info.ds(i)
+      Rounds.run(Drive.depth(), cx, Vals.run(ds, 0n, k, ds, c, cx, Nil{}, Def.world(List.length(&2, Bool, ds), z), Chooser{or, Nil{}}))
+    case Cd.Def.run{_, _}:
+      Blocks{None{}, Def.world(0n, z), Chooser{or, Nil{}}}
 
 # Results
 # -------
@@ -3959,17 +3881,19 @@ def Choices.rev(cs: List<&2, Choice>, r: List<&2, Choice>) -> List<&2, Choice>:
 
 def Blocks.opt(b: Blocks, flat: Unit -> List<&2, Fl.Block>) -> Opt:
   match b:
-    case Blocks{Some{bs}, World{_, _, _, _, lg, _, _}}:
+    case Blocks{Some{bs}, _, Chooser{_, lg}}:
       Opt{Fa.Blocks.rev(bs, Nil{}), Some{Choices.rev(lg, Nil{})}}
-    case Blocks{None{}, _}:
+    case Blocks{None{}, _, _}:
       Opt{flat(Unit{}), None{}}
 
-def Def.size(d: Cd.Def) -> Nat:
-  match d:
-    case Cd.Def.fun{_, _, _, c}:
-      Code.size(c)
-    case Cd.Def.run{_, _, c}:
-      Code.size(c)
+# the blocks of a run that took all its decisions from an earlier one, when these
+# were the right ones
+def Blocks.replayed(b: Blocks) -> Maybe<&2, List<&2, Fl.Block>>:
+  match b:
+    case Blocks{Some{bs}, _, Chooser{Oracle.log{Nil{}}, _}}:
+      Some{Fa.Blocks.rev(bs, Nil{})}
+    case _:
+      None{}
 
 # how much code of other defs a def of the size z may take
 def Growth.of(+z: Nat) -> Nat:
@@ -3979,139 +3903,41 @@ def Growth.of(+z: Nat) -> Nat:
 def Acts.of(+z: Nat) -> Nat:
   Nat.add(U32.to_nat(20000), Nat.mul(U32.to_nat(200), z))
 
-def Ctx.home(cx: Ctx, o: Fa.Home) -> Ctx:
-  match cx:
-    case Ctx{_, fs, bs, ps}:
-      Ctx{o, fs, bs, ps}
-
-def Def.name(d: Cd.Def) -> List<&2, Word(8n)>:
-  match d:
-    case Cd.Def.fun{k, _, _, _}:
-      k
-    case Cd.Def.run{k, _, _}:
-      k
-
 # the oracle of a def of the size z, for n defs in place of their calls
 def Oracle.of(n: Nat, z: Nat) -> Oracle:
   Oracle.fuel{n, Growth.of(z)}
 
-# the best blocks for the calls of the def d, which give it the arguments ds,
-# that n defs in place of calls allow
-def Def.call(n: Nat, cx: Ctx, +ds: List<&2, Bool>, +d: Cd.Def) -> Opt:
+# the blocks of the def d know what i says of d itself
+def Info.own(ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) -> Nm.Trie<Fc.Info>:
+  Nm.Trie.set(Fc.Info, Cd.Def.name(d), Some{i}, ns)
+
+def Def.home(d: Cd.Def) -> Nt.Home:
+  Nt.Home.def{Cd.Def.name(d)}
+
+def Val.home(d: Cd.Def) -> Nt.Home:
+  Nt.Home.val{Cd.Def.name(d)}
+
+def Call.opt(n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Opt:
   match n:
     case 0n:
-      Opt{Fa.Def.call(ds, d), None{}}
+      Opt{Fa.Def.call(ns, Info.ds(i), d), None{}}
     case 1n+p:
-      +z = Def.size(d)
-      Blocks.opt(Def.calls(d, Ctx.home(cx, Fa.Home.def{Def.name(d)}), ds, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.call(ds, d))
+      +z = Fc.Def.size(d)
+      Blocks.opt(Def.calls(d, i, Ctx{Def.home(d), d, ns}, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.call(ns, Info.ds(i), d))
+
+def Value.opt(n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Opt:
+  match n:
+    case 0n:
+      Opt{Fa.Def.value(ns, Info.ds(i), d), None{}}
+    case 1n+p:
+      +z = Fc.Def.size(d)
+      Blocks.opt(Def.values(d, i, Ctx{Val.home(d), d, ns}, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.value(ns, Info.ds(i), d))
+
+# the best blocks for the calls of the def d that n defs in place of calls allow.
+# i: what is known of d; ns: what is known of the defs that it calls
+def Def.call(n: Nat, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Opt:
+  Call.opt(n, Info.own(ns, i, d), i, d)
 
 # the same for the value of the def d, a function
-def Def.value(n: Nat, cx: Ctx, +ds: List<&2, Bool>, +d: Cd.Def) -> Opt:
-  match n:
-    case 0n:
-      Opt{Fa.Def.value(d), None{}}
-    case 1n+p:
-      +z = Def.size(d)
-      Blocks.opt(Def.values(d, Ctx.home(cx, Fa.Home.val{Def.name(d)}), ds, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.value(d))
-
-# Small bodies
-# ------------
-
-# at most how much code goes in place of a call
-def Body.limit() -> Nat:
-  U32.to_nat(40)
-
-def Left.if(hit: Bool, n: Nat) -> Nat:
-  match hit:
-    case True{}:
-      0n
-    case False{}:
-      n
-
-# n less the size of the term t, which must not name the def k; 0 when it does
-def Term.left(t: Bk.Term, +k: List<&2, Word(8n)>, n: Nat) -> Nat:
-  match t n:
-    case _ 0n:
-      0n
-    case Bk.Term.Ref{j} 1n+p:
-      Left.if(Sd.Name.is_eq(j, k), p)
-    case Bk.Term.Ann{x, _} n0:
-      Term.left(x, k, n0)
-    case Bk.Term.Let{_, v, f} 1n+p:
-      Term.left(v, k, Term.left(f, k, p))
-    case Bk.Term.Min{a, b} 1n+p:
-      Term.left(a, k, Term.left(b, k, p))
-    case Bk.Term.Lam{_, f} 1n+p:
-      Term.left(f, k, p)
-    case Bk.Term.App{_, f, x} 1n+p:
-      Term.left(f, k, Term.left(x, k, p))
-    case Bk.Term.Tup{_, a, b} 1n+p:
-      Term.left(a, k, Term.left(b, k, p))
-    case Bk.Term.Prj{h} 1n+p:
-      Term.left(h, k, p)
-    case Bk.Term.Mat{_, h, m} 1n+p:
-      Term.left(h, k, Term.left(m, k, p))
-    case Bk.Term.Rwt{e, _, f} 1n+p:
-      Term.left(e, k, Term.left(f, k, p))
-    case _ 1n+p:
-      p
-
-def Body.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
-  match ok:
-    case True{}:
-      Some{Body{z, d}}
-    case False{}:
-      None{}
-
-def Body.of(+d: Cd.Def) -> Maybe<&2, Body>:
-  +z = Def.size(d)
-  Body.fit(Nat.is_le(z, Body.limit()), z, d)
-
-def Fields.con(v: Maybe<&2, Fl.Val>, rest: Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
-  match v rest:
-    case Some{x} Some{xs}:
-      Some{Fl.Val.con{x, xs}}
-    case _ _:
-      None{}
-
-def Fields.end(ok: Bool) -> Maybe<&2, Fl.Val>:
-  match ok:
-    case True{}:
-      Some{Fl.Val.nil{}}
-    case False{}:
-      None{}
-
-# the value of the term t, when it is Data without a cell. in: t is the rest of
-# a constructor, whose fields this gives as a list
-def Term.const(t: Bk.Term, in: Bool) -> Maybe<&2, Fl.Val>:
-  match t in:
-    case Bk.Term.Lab{k} True{}:
-      Fields.end(Sd.Name.is_eq(k, Pg.Program.name.unit()))
-    case Bk.Term.Lab{k} False{}:
-      Some{Fl.Val.lab{k}}
-    case Bk.Term.Tup{Bk.Quan.Q1{}, a, b} True{}:
-      Fields.con(Term.const(a, False{}), Term.const(b, True{}))
-    case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, b} False{}:
-      Maybe.bind(&2, Fl.Val, Fl.Val, Term.const(b, True{}), vs => Val.flat(Fl.Val.pack(k, vs)))
-    case _ _:
-      None{}
-
-def Body.const(v: Maybe<&2, Fl.Val>, rest: Unit -> Maybe<&2, Body>) -> Maybe<&2, Body>:
-  match v:
-    case Some{x}:
-      Some{Body.val{x}}
-    case None{}:
-      rest(Unit{})
-
-def Body.if(ok: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
-  match ok:
-    case True{}:
-      Body.of(d(Unit{}))
-    case False{}:
-      None{}
-
-# what goes in place of a call of the def d, when something can
-def Def.body(+d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&2, Body>:
-  match d:
-    case Bk.Def{+k, t, +v, o}:
-      Body.const(Term.const(v, False{}), u => Body.if(Nat.is_lt(0n, Term.left(v, k, U32.to_nat(80))), z => code(Bk.Def{k, t, v, o})))
+def Def.value(n: Nat, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Opt:
+  Value.opt(n, Info.own(ns, i, d), i, d)

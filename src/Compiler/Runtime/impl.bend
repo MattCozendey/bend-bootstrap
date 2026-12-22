@@ -195,13 +195,9 @@ def Rt.bit() -> Nat:
 def Rt.strict() -> Nat:
   31n
 
-# the last function of Rt.collect
-def Rt.last() -> Nat:
-  Sl.Rt.collect(24n)
-
 # the function that starts the program: the first one after those of the runtime
 def Rt.start() -> Nat:
-  1n+Rt.last()
+  Fl.Rt.end()
 
 # The collector
 # -------------
@@ -445,7 +441,7 @@ def Fun.eval() -> Nt.Fun:
 # f, p, k: call f with the list p of its arguments, for the frame k
 def Fun.apply(+t: Bool) -> Nt.Fun:
   Main(Sl.Rt.apply(t), 3n, 3n, If1(Nt.Test.nil{}, L(1n), Sl.Ins.give(L(0n), L(2n)),
-    Nt.Ins.let{Nt.Exp.load{L(1n), 0n}, Nt.Ins.let{Nt.Exp.load{L(1n), 1n}, Nt.Ins.let{Nt.Exp.load{L(4n), 0n}, Nt.Ins.let{Nt.Exp.load{L(4n), 1n},
+    Nt.Ins.let{Sl.Con.head(L(1n)), Nt.Ins.let{Sl.Con.tail(L(1n)), Nt.Ins.let{Sl.Con.head(L(4n)), Nt.Ins.let{Sl.Con.tail(L(4n)),
       If1(Nt.Test.nil{}, L(6n), Go(Rt.call(t), [L(3n), L(0n), L(5n), L(2n)]),
         Frame(Fl.Rt.apply(t), L(2n), L(6n), Go(Rt.call(t), [L(3n), L(0n), L(5n), L(7n)])))}}}}))
 
@@ -575,4 +571,5 @@ def Runtime.funs() -> List<&2, Nt.Fun>:
     Fun.run(), Fun.input(), Fun.turn(), Fun.output(), Fun.byte(), Fun.bits(), Fun.bit(),
     Norm.of(Rt.strict(), 1n, A(Strict.fields()), 0n, Nt.Wd.odd{Pg.Program.name.unit()})],
     List.append(&2, Nt.Fun, Sl.Blocks.funs(Fl.Rt.blocks()),
-      Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n), Funs.collect(25n, 0n)}}))
+      Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n),
+        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), Sl.Blocks.funs(Fl.Rt.lists()))}}))

@@ -17,7 +17,7 @@ import ./ctx.bend as Cx
 import ./evn.bend as Ev
 import ./state.bend as S
 import ./state3.bend as S3
-import ../../Codegen/sem_subst.bend as Ssb
+import ./subst.bend as Ssb
 import ./vals.bend as V
 import ./ops.bend as O
 import ./nodes2.bend as M
@@ -86,7 +86,7 @@ def r.let.b(b: Bool, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +
   match b:
     case True{}:
       S.Res.go{S.Cf.ev{f, Gh.G.con{False{}, g, es}, fs}, {==}, ((hg, hw, hs), hf), let.k(ds, kf, g, fs, hg, hw, hf, q, f, es, hq, hb),
-        S3.rv.lift(ds, fs, hf, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)}, S.fw(fs), El.Term.subst(f, Con{Gh.tm(g), Gh.te(es)}, 0n), Wt.uw(f, Con{Wt.gw(g), Wt.gws(es)}, S.fw(fs)), Cx.Pg.steps{0n, (%Ssb.ssb.inst_subst(f, Gh.tm(g), Gh.te(es)) : {El.Eval.step(ds, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)}) == Some{_} : Maybe<Bk.Term>};
+        S3.rv.lift(ds, fs, hf, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)}, S.fw(fs), El.Term.subst(f, Con{Gh.tm(g), Gh.te(es)}, 0n), Wt.uw(f, Con{Wt.gw(g), Wt.gws(es)}, S.fw(fs)), Cx.Pg.steps{0n, (%Ssb.inst_subst(f, Gh.tm(g), Gh.te(es)) : {El.Eval.step(ds, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)}) == Some{_} : Maybe<Bk.Term>};
           let.step(q, ds, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n), True{}, hq, G2.vl.full(g, ds, hw, hg), Equal.trans(Bool, El.Quan.fits(q, Gh.tm(g)), N.fits(q, Gh.val(Nv.Sigs.of(ds), g)), True{}, Equal.sym(Bool, N.fits(q, Gh.val(Nv.Sigs.of(ds), g)), El.Quan.fits(q, Gh.tm(g)), G2.fits.eq(q, g, Nv.Sigs.of(ds), ds, hw)), hb))
           : {El.Eval.step(ds, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)}) == Some{El.Term.subst(f, Con{Gh.tm(g), Gh.te(es)}, 0n)} : Maybe<Bk.Term>})})}
     case False{}:
@@ -389,6 +389,8 @@ def smin.no.r(-i: List<&2, Word(8n)>, b: Cd.Val, -k: List<&2, Cd.Frame>, h: {M.i
       {==}
     case Cd.Val.exp{_, _}:
       {==}
+    case Cd.Val.pap{_, _, _}:
+      {==}
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.con{_, _}:
@@ -407,6 +409,8 @@ def smin.no.l(a: Cd.Val, -b: Cd.Val, -k: List<&2, Cd.Frame>, h: {M.is_lab(a) == 
     case Cd.Val.fun{_, _, _}:
       {==}
     case Cd.Val.exp{_, _}:
+      {==}
+    case Cd.Val.pap{_, _, _}:
       {==}
     case Cd.Val.nil{}:
       {==}

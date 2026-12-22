@@ -321,8 +321,9 @@ def Op.ins(o: Fl.Op, +env: List<&2, Nt.Exp>, +l: Nat, c: Nt.Ins) -> Nt.Ins:
   match o:
     case Fl.Op.tup{q, a, b}:
       Nt.Ins.cell{Nt.Cell.pair{q}, [Atom.exp(env, a), Atom.exp(env, b)], c}
-    case Fl.Op.con{a, b}:
-      Nt.Ins.cell{Nt.Cell.con{}, [Atom.exp(env, a), Atom.exp(env, b)], c}
+    # Code.gen binds it
+    case Fl.Op.con{_, _}:
+      c
     case Fl.Op.ctor{+k, as}:
       Ctor.special(Nt.Special.of(k), k, Atom.exps(env, as), c)
     case Fl.Op.fun{+f, as}:
@@ -396,17 +397,48 @@ def Atom.local(a: Fl.Atom, +env: List<&2, Nt.Exp>, +n: Nat, go: Nt.Exp -> List<&
     case Fl.Atom.imm{v}:
       go(Nt.Exp.imm{Wd.of(v)}, env, n)
 
+# go on with the word e in a local
+def Exp.bound(e: Nt.Exp, +n: Nat, go: Nt.Exp -> Nat -> Gen) -> Gen:
+  match e:
+    case Nt.Exp.loc{i}:
+      go(Nt.Exp.loc{i}, n)
+    case Nt.Exp.imm{w}:
+      go(Nt.Exp.imm{w}, n)
+    case e0:
+      Gen.with(go(Nt.Exp.loc{n}, 1n+n), 0n, c => Nt.Ins.let{e0, c})
+
+# go on with the list of the value a and the list b
+def Con.gen(b: Nt.Exp, +a: Nt.Exp, +n: Nat, go: Nt.Exp -> Nat -> Gen) -> Gen:
+  match b:
+    case Nt.Exp.imm{Nt.Wd.nil{}}:
+      Exp.bound(a, n, go)
+    case +b0:
+      Gen.with(go(Nt.Exp.loc{1n+n}, 2n+n), 2n,
+        c => Nt.Ins.cell{Nt.Cell.con{}, [a, b0], Nt.Ins.let{Nt.Exp.if{Nt.Test.nil{}, b0, Exp.any(), a, Nt.Exp.loc{n}}, c}})
+
+# the head and the tail of the list e
+def Con.head(+e: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.con{}, e, Exp.any(), Nt.Exp.load{e, 0n}, e}
+
+def Con.tail(+e: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.con{}, e, Exp.any(), Nt.Exp.load{e, 1n}, Nt.Exp.imm{Nt.Wd.nil{}}}
+
 # the instructions of c, with the environment env, the frame k and n locals
 def Code.gen(c: Fl.Code, +env: List<&2, Nt.Exp>, +k: Nt.Exp, +n: Nat) -> Gen:
   match c:
+    case Fl.Code.op{Fl.Op.con{a, b}, +c2}:
+      Con.gen(Atom.exp(env, b), Atom.exp(env, a), n, e => n2 => Code.gen(c2, Env.snoc(env, e), k, n2))
     case Fl.Code.op{+o, c2}:
       Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Op.room(o), d => Op.ins(o, env, n, d))
     case Fl.Code.push{f, +as, c2}:
       +m = Nat.add(2n, List.length(&2, Fl.Atom, as))
       Gen.with(Code.gen(c2, env, Nt.Exp.loc{n}, 1n+n), m,
         d => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{m, f}}, Con{k, Atom.exps(env, as)}}, d})
-    case Fl.Code.open{a, c2}:
-      Gen.with(Code.gen(c2, Env.append(env, Exp.loads(2n, n, 0n)), k, 1n+n), 0n, d => Nt.Ins.let{Atom.exp(env, a), d})
+    case Fl.Code.open{a, +c2}:
+      Exp.bound(Atom.exp(env, a), n, +e => +m => Gen.with(Code.gen(c2, Env.append(env, Exp.locs(2n, m, Nil{})), k, 2n+m), 0n,
+        d => Nt.Ins.let{Con.head(e), Nt.Ins.let{Con.tail(e), d}}))
+    case Fl.Code.more{a, h, m}:
+      Gen.or(Code.gen(h, env, k, n), Code.gen(m, env, k, n), ch => cm => Nt.Ins.if{Nt.Test.nil{}, Atom.exp(env, a), Exp.any(), cm, ch})
     case Fl.Code.split{d, a, c2}:
       Gen.with(Code.gen(c2, Env.append(env, Exp.loads(2n, n, 0n)), k, 1n+n), Split.room(),
         c3 => Ins.pair(Atom.exp(env, a), Nt.Ins.if{Test.first(d), Nt.Exp.loc{n}, Exp.any(), c3, Ins.stuck()}))

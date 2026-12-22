@@ -23,4 +23,33 @@ DONE
  sections.bend sections (Sec, secs); the content of each section
  module.bend   Mod, Mod.bytes, Mod.module; read: the decoder reads Mod.bytes(m) as Mod.module(m)
 
-TO DO: running (run, step, calls), validity (valid), memory (mem), start of an instance
+ RUNNING
+ run.bend      Cfg (a run between two steps), step; Goes (some steps), Goes1 (one or more), Long (n steps
+               and still running), Ends; done, not_done: what they say about Wm.Wasm.call.go
+ step.bend     At(env, code, stack, locals, store); one lemma for each instruction
+ calls.bend    called (a call and the engine's answer), tail, goto (return_call_indirect of table 0)
+ sums.bend     sums and products of numbers of 32 bits, in 32 bits and in 64; carry = "does not fit"
+ memstep.bend  St (the store of our module); load, store, load8, store8
+ grow.bend     grow: memory.grow by n pages, Grown; Limit
+ amount.bend   the amount of a shift (its high half does not matter), low halves of shifts, >=_s 0
+ frag.bend     Fr: code without loads, with one local t; Fr.exec: an interpreter on words in halves that
+               computes; run: the model does what Fr.exec says
+ MEMORY
+ mem.bend      Tree.get / Tree.set: the model's tree of bytes at a word of bits
+ memw.bend     Mem.at(j, m), Mem.put: words of 64 bits at the index j (29 bits); bytes in a word (nth)
+ access.bend   Mem.word(j, m), Mem.set with a natural j; load.word, store.word, load.byte, store.byte;
+               word.set, word.other, word.zero, word.byte, word.byte.other; Has(p, j), Few(p)
+
+ VALIDITY
+ valid.bend    Cn (what the validator knows of our module), Cx (its context in a function); one rule for each
+               instruction, as an equation of V.go; if, when, call, tail, goto
+ typed.bend    As.typed, As.seen: a check of As code that computes; sound: what passes it is valid
+ modvalid.bend Mod.valid(m) (a Bool), valid: then Vd.Wasm.valid.module(Mod.module(m)) == True{}
+
+ THE INSTANCE
+ table.bend    the table of functions: entry (the function i is at i)
+ inst.bend     started: Wm.Wasm.instantiate of the bytes of m; Mod.fine(m) says all that m must fulfil
+ funs.bend     func, sig, fun, canon, entry: what calls.bend asks for, for the instance of m; invoked: a call
+               of an export by the host
+
+TO DO in phase 2: the bridge to Emit and Link (their bytes are Mod.bytes of an m with Mod.fine(m))

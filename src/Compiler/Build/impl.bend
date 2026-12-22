@@ -3,14 +3,16 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
 import ../Names/impl.bend as Nm
-import ../Face/impl.bend as Fc
 import ../Code/impl.bend as Cd
 import ../Naive/impl.bend as Nv
+import ../Prims/impl.bend as Pm
 import ../Native/impl.bend as Nt
+import ../Face/impl.bend as Fc
 import ../Flat/impl.bend as Fa
 import ../Drive/impl.bend as Dr
 import ../Select/impl.bend as Sl
 import ../Runtime/impl.bend as Rt
+import ../Object/impl.bend as Ob
 import ../Link/impl.bend as Lk
 
 # Build
@@ -20,52 +22,13 @@ import ../Link/impl.bend as Lk
 # the def itself and from what the layers before say of a few other names:
 #
 #   signature   from the def alone
-#   Iface       from the signatures of the names in its term
-#   Out         from the same, and from the Iface of the names in its Scope
+#   Iface       from the signatures of the names in its term, and from the defs
+#               that Prims looks at
+#   Out         from the same signatures, and the Iface of the names in its Scope
 #
 # The optimizer gets nothing else than this. So what a layer says of a def stays
 # true for as long as the layers before say the same of those names, whatever the
-# optimizer does: a session (src/Incremental) keeps it until then.
-
-# Tries
-# -----
-
-# the node of v, lo and hi, unless it is empty
-def Trie.join(-V: Data, v: Maybe<&2, V>, lo: Nm.Trie<V>, hi: Nm.Trie<V>) -> Nm.Trie<V>:
-  match v lo hi:
-    case None{} Nm.Trie.empty{} Nm.Trie.empty{}:
-      Nm.Trie.empty{}
-    case v0 lo0 hi0:
-      Nm.Trie.node{v0, lo0, hi0}
-
-# t with the trie s in place of the one that the n bits w lead to
-def Trie.plant(-V: Data, n: Nat, w: Word(n), +t: Nm.Trie<V>, s: Nm.Trie<V>) -> Nm.Trie<V>:
-  match n w:
-    case 0n _:
-      s
-    case 1n+p WCon{False{}, u}:
-      Trie.join(V, Nm.Trie.value(V, t), Trie.plant(V, p, u, Nm.Trie.lo(V, t), s), Nm.Trie.hi(V, t))
-    case 1n+p WCon{True{}, u}:
-      Trie.join(V, Nm.Trie.value(V, t), Nm.Trie.lo(V, t), Trie.plant(V, p, u, Nm.Trie.hi(V, t), s))
-
-# t with the value v of k, or without k. It leaves no empty node, so two tries
-# that say the same of each name are one trie
-def Trie.put(-V: Data, k: List<&2, Word(8n)>, v: Maybe<&2, V>, +t: Nm.Trie<V>) -> Nm.Trie<V>:
-  match k:
-    case Nil{}:
-      Trie.join(V, v, Nm.Trie.lo(V, t), Nm.Trie.hi(V, t))
-    case Con{+b, rest}:
-      Trie.plant(V, 8n, b, t, Trie.put(V, rest, v, Nm.Trie.down(V, 8n, b, t)))
-
-# the trie of f(e, v) for each value v of t
-def Trie.map(~E: Data, ~A: Data, ~B: Data, ~f: E -> A -> B, t: Nm.Trie<A>, +e: E) -> Nm.Trie<B>:
-  match t:
-    case Nm.Trie.empty{}:
-      Nm.Trie.empty{}
-    case Nm.Trie.node{Some{v}, lo, hi}:
-      Nm.Trie.node{Some{f(e, v)}, Trie.map(~E, ~A, ~B, ~f, lo, e), Trie.map(~E, ~A, ~B, ~f, hi, e)}
-    case Nm.Trie.node{None{}, lo, hi}:
-      Nm.Trie.node{None{}, Trie.map(~E, ~A, ~B, ~f, lo, e), Trie.map(~E, ~A, ~B, ~f, hi, e)}
+# optimizer does: an engine (src/Incremental) keeps it until then.
 
 # Defs
 # ----
@@ -75,13 +38,19 @@ def Def.name(d: Bk.Def) -> List<&2, Word(8n)>:
     case Bk.Def{k, _, _, _}:
       k
 
-# the defs of the book by name; the first def of a name counts
+# the def d without what only the kernel needs
+def Def.core(d: Bk.Def) -> Bk.Def:
+  match d:
+    case Bk.Def{k, _, v, _}:
+      Bk.Def{k, Bk.Term.Efq{}, v, False{}}
+
+# the cores of the defs ds by name; the first def of a name counts
 def Defs.of(ds: List<&2, Bk.Def>) -> Nm.Trie<Bk.Def>:
   match ds:
     case Nil{}:
       Nm.Trie.empty{}
     case Con{+d, rest}:
-      Trie.put(Bk.Def, Def.name(d), Some{d}, Defs.of(rest))
+      Nm.Trie.set(Bk.Def, Def.name(d), Some{Def.core(d)}, Defs.of(rest))
 
 # the names in the parts of the term t that run, then ks
 def Term.names(t: Bk.Term, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
@@ -117,42 +86,39 @@ def Def.names(d: Bk.Def) -> List<&2, List<&2, Word(8n)>>:
 # Signatures
 # ----------
 
+# as Nv.Sigs.of has it
 def Def.sig(d: Bk.Def) -> Nv.Sig:
   match d:
     case Bk.Def{_, _, +v, _}:
       Nv.Sig.of(El.Term.takes(v), Nv.Term.arity(v))
 
-def Defs.sigs(t: Nm.Trie<Bk.Def>) -> Nm.Trie<Nv.Sig>:
-  Trie.map(~Unit, ~Bk.Def, ~Nv.Sig, ~(u => d => Def.sig(d)), t, Unit{})
-
 # Interfaces
 # ----------
 
-# what goes in place of the calls of a small def, and the names in its term
-type Small is Data:
-  Small{b: Dr.Body, ks: List<&2, List<&2, Word(8n)>>}
-
-# what a def is to the ones that call it
+# what a def is to the ones that name it. js: the names in its term, when it can
+# go in place of its calls
 type Iface is Data:
-  Iface{f: Fc.Face, b: Maybe<&2, Small>}
+  Iface{i: Fc.Info, js: List<&2, List<&2, Word(8n)>>}
 
-def Def.face(d: Bk.Def) -> Fc.Face:
-  match d:
-    case Bk.Def{_, _, v, _}:
-      Fc.Face.of(v)
+def Iface.of(i: Fc.Info, d: Bk.Def) -> Iface:
+  match i:
+    case Fc.Info{ds, w, Some{b}, a}:
+      Iface{Fc.Info{ds, w, Some{b}, a}, Def.names(d)}
+    case Fc.Info{ds, w, None{}, a}:
+      Iface{Fc.Info{ds, w, None{}, a}, Nil{}}
 
-def Small.of(b: Maybe<&2, Dr.Body>, d: Bk.Def) -> Maybe<&2, Small>:
-  match b:
-    case Some{b0}:
-      Some{Small{b0, Def.names(d)}}
-    case None{}:
-      None{}
+# that of the def d of the book t, whose signatures are sg
+def Def.iface(+sg: Nm.Trie<Nv.Sig>, t: Nm.Trie<Bk.Def>, +d: Bk.Def) -> Iface:
+  Iface.of(Fc.Def.info(d, u => Nv.Def.code(sg, d), Pm.Prims.at(t, Def.name(d))), d)
 
-def Def.iface(+sg: Nm.Trie<Nv.Sig>, +d: Bk.Def) -> Iface:
-  Iface{Def.face(d), Small.of(Dr.Def.body(d, d2 => Nv.Def.code(sg, d2)), d)}
-
-def Defs.ifaces(t: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>) -> Nm.Trie<Iface>:
-  Trie.map(~Nm.Trie<Nv.Sig>, ~Bk.Def, ~Iface, ~(s => d => Def.iface(s, d)), t, sg)
+# those of the defs ds
+def Defs.ifaces(ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>) -> Nm.Trie<Iface>:
+  match ds:
+    case Nil{}:
+      Nm.Trie.empty{}
+    case Con{d, rest}:
+      +c = Def.core(d)
+      Nm.Trie.set(Iface, Def.name(c), Some{Def.iface(sg, t, c)}, Defs.ifaces(rest, sg, t))
 
 # Scopes
 # ------
@@ -164,33 +130,41 @@ def Defs.ifaces(t: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>) -> Nm.Trie<Iface>:
 
 type Scope is Data:
   Scope{
-    fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Dr.Body>,
+    ns: Nm.Trie<Fc.Info>,
     # the names that it comes from, the last one first
     ks: List<&2, List<&2, Word(8n)>>,
     # the names in the small defs that came since the last round
     more: List<&2, List<&2, List<&2, Word(8n)>>>}
 
 def Scope.empty() -> Scope:
-  Scope{Nm.Trie.empty{}, Nm.Trie.empty{}, Nil{}, Nil{}}
+  Scope{Nm.Trie.empty{}, Nil{}, Nil{}}
+
+def Scope.names(r: Scope) -> List<&2, List<&2, Word(8n)>>:
+  match r:
+    case Scope{_, ks, _}:
+      ks
+
+def Scope.infos(r: Scope) -> Nm.Trie<Fc.Info>:
+  match r:
+    case Scope{ns, _, _}:
+      ns
 
 # at most how many names a scope looks at, past those in the term of its def
 def Scope.room() -> Nat:
   U32.to_nat(1024)
 
-def Scope.has(r: Scope, k: List<&2, Word(8n)>) -> Bool:
+def Scope.has(r: Scope, +k: List<&2, Word(8n)>) -> Bool:
   match r:
-    case Scope{fs, _, _, _}:
-      Maybe.is_some(&2, Fc.Face, Nm.Trie.get(Fc.Face, k, fs))
+    case Scope{ns, _, _}:
+      Maybe.is_some(&2, Fc.Info, Nm.Trie.get(Fc.Info, k, ns))
 
-# r with the name k, which is i to the defs that call it
+# r with the name k, which is i to the defs that name it
 def Scope.add(+k: List<&2, Word(8n)>, i: Maybe<&2, Iface>, r: Scope) -> Scope:
   match i r:
-    case Some{Iface{f, Some{Small{b, js}}}} Scope{fs, bs, ks, more}:
-      Scope{Nm.Trie.set(Fc.Face, k, Some{f}, fs), Nm.Trie.set(Dr.Body, k, Some{b}, bs), Con{k, ks}, Con{js, more}}
-    case Some{Iface{f, None{}}} Scope{fs, bs, ks, more}:
-      Scope{Nm.Trie.set(Fc.Face, k, Some{f}, fs), bs, Con{k, ks}, more}
-    case None{} Scope{fs, bs, ks, more}:
-      Scope{fs, bs, Con{k, ks}, more}
+    case Some{Iface{i0, js}} Scope{ns, ks, more}:
+      Scope{Nm.Trie.set(Fc.Info, k, Some{i0}, ns), Con{k, ks}, Con{js, more}}
+    case None{} Scope{ns, ks, more}:
+      Scope{ns, Con{k, ks}, more}
 
 def Scope.look(has: Bool, +k: List<&2, Word(8n)>, ifs: Nm.Trie<Iface>, r: Scope) -> Scope:
   match has:
@@ -213,8 +187,8 @@ def Scope.go(n: Nat, js: List<&2, List<&2, Word(8n)>>, +ifs: Nm.Trie<Iface>, +r:
   match n js r:
     case 1n+p Con{+k, rest} _:
       Scope.go(p, rest, ifs, Scope.look(Scope.has(r, k), k, ifs, r))
-    case 1n+p Nil{} Scope{fs, bs, ks, Con{l, ls}}:
-      Scope.go(p, Names.queue(Con{l, ls}, Nil{}), ifs, Scope{fs, bs, ks, Nil{}})
+    case 1n+p Nil{} Scope{ns, ks, Con{l, ls}}:
+      Scope.go(p, Names.queue(Con{l, ls}, Nil{}), ifs, Scope{ns, ks, Nil{}})
     case _ _ r0:
       r0
 
@@ -224,119 +198,226 @@ def Scope.of(+js: List<&2, List<&2, Word(8n)>>, ifs: Nm.Trie<Iface>) -> Scope:
 
 # Objects
 # -------
+#
+# A def has two objects: the functions that run its calls, and, when it is a
+# function, those that it is as a value. A program holds those that it needs.
 
-# what the objects of all defs come from. n: how many defs the optimizer may put
-# in place of calls, in each def
+# what the objects of a book come from. n: how many defs the optimizer may put in
+# place of calls, in each object
 type Known is Data:
   Known{n: Nat, sg: Nm.Trie<Nv.Sig>, ifs: Nm.Trie<Iface>}
 
-def Known.at(n: Nat, +t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Known:
-  Known{n, sg, Defs.ifaces(t, sg)}
-
-# what is known of the defs t
-def Known.of(n: Nat, +t: Nm.Trie<Bk.Def>) -> Known:
-  Known.at(n, t, Defs.sigs(t))
-
-def Scope.ctx(r: Scope, d: Bk.Def) -> Dr.Ctx:
-  match r:
-    case Scope{fs, bs, _, _}:
-      Dr.Ctx{Def.name(d), fs, bs, Nm.Trie.empty{}}
-
-# the optimized blocks of the def d, whose scope is r
-def Def.opt(n: Nat, sg: Nm.Trie<Nv.Sig>, r: Scope, +d: Bk.Def) -> Dr.Opt:
-  Dr.Def.opt(n, Scope.ctx(r, d), Fc.Face.args(Def.face(d)), Nv.Def.code(sg, d))
-
-# what the compiler makes of a def
-type Out is Data:
-  Out{
-    ob: Lk.Obj,
-    # the choices of the optimizer, or None{} when it left the plain code
-    lg: Maybe<&2, List<&2, Dr.Choice>>,
-    # the names that this comes from: those in the def's own term, and more
-    ks: List<&2, List<&2, Word(8n)>>}
-
-def Out.of(o: Dr.Opt, r: Scope, d: Bk.Def) -> Out:
-  match o r:
-    case Dr.Opt{bs, lg} Scope{_, _, ks, _}:
-      Out{Lk.Obj.of(Sl.Blocks.funs(bs), Lk.Home.def{Def.name(d)}), lg, ks}
-
-def Def.out(n: Nat, sg: Nm.Trie<Nv.Sig>, +r: Scope, +d: Bk.Def) -> Out:
-  Out.of(Def.opt(n, sg, r, d), r, d)
-
-# the optimized blocks of the def d
-def Known.opt(kn: Known, +d: Bk.Def) -> Dr.Opt:
-  match kn:
-    case Known{n, sg, ifs}:
-      Def.opt(n, sg, Scope.of(Def.names(d), ifs), d)
-
-def Known.out(kn: Known, +d: Bk.Def) -> Out:
-  match kn:
-    case Known{n, sg, ifs}:
-      Def.out(n, sg, Scope.of(Def.names(d), ifs), d)
-
-def Out.obj(o: Out) -> Lk.Obj:
-  match o:
-    case Out{ob, _, _}:
-      ob
-
-def Defs.objs(t: Nm.Trie<Bk.Def>, kn: Known) -> Nm.Trie<Lk.Obj>:
-  Trie.map(~Known, ~Bk.Def, ~Lk.Obj, ~(k => d => Out.obj(Known.out(k, d))), t, kn)
-
-# Programs
-# --------
-
-# the functions that start the program
-def Start.funs(sg: Nm.Trie<Nv.Sig>) -> List<&2, Nt.Fun>:
-  Sl.Blocks.funs(Fa.Start.flat(Rt.Rt.start(), Nv.Book.start(sg, Pg.Program.name.main())))
-
-# the module of the objects os
-def Program.link(os: Nm.Trie<Lk.Obj>, sg: Nm.Trie<Nv.Sig>) -> List<&2, Word(8n)>:
-  Lk.Module.link(os, Start.funs(sg))
+# what is known of the book ds
+def Known.of(n: Nat, +ds: List<&2, Bk.Def>) -> Known:
+  +sg = Nv.Sigs.of(ds)
+  Known{n, sg, Defs.ifaces(ds, sg, Defs.of(ds))}
 
 def Known.sigs(kn: Known) -> Nm.Trie<Nv.Sig>:
   match kn:
     case Known{_, sg, _}:
       sg
 
-def Program.of(t: Nm.Trie<Bk.Def>, +kn: Known) -> List<&2, Word(8n)>:
-  Program.link(Defs.objs(t, kn), Known.sigs(kn))
+def Known.ifaces(kn: Known) -> Nm.Trie<Iface>:
+  match kn:
+    case Known{_, _, ifs}:
+      ifs
 
-def Defs.build(n: Nat, +t: Nm.Trie<Bk.Def>) -> List<&2, Word(8n)>:
-  Program.of(t, Known.of(n, t))
+def Known.fuel(kn: Known) -> Nat:
+  match kn:
+    case Known{n, _, _}:
+      n
 
-# the module of the book ds
-def Book.build(n: Nat, ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
-  Defs.build(n, Defs.of(ds))
-
-def Book.build.maybe(n: Nat, ds: Maybe<&1, List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
-  match ds:
-    case Some{ds0}:
-      Book.build(n, ds0)
+def Iface.info(i: Maybe<&2, Iface>) -> Fc.Info:
+  match i:
+    case Some{Iface{i0, _}}:
+      i0
     case None{}:
-      Nil{}
+      Fc.Info{Nil{}, 0n, None{}, None{}}
 
-# the module of the book whose bytes are p; no bytes when they are none
-def Bytes.build(n: Nat, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Book.build.maybe(n, Bk.Book.read(p))
+# the blocks of the object h of the def with the code d. i: what is known of it;
+# ns: what is known of the defs in its scope
+def Home.opt(h: Nt.Home, n: Nat, ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) -> Dr.Opt:
+  match h:
+    case Nt.Home.def{_}:
+      Dr.Def.call(n, ns, i, d)
+    case Nt.Home.val{_}:
+      Dr.Def.value(n, ns, i, d)
+    case Nt.Home.rt{}:
+      Dr.Opt{Nil{}, None{}}
 
-# Logs
-# ----
+# what the compiler makes of a def
+type Out is Data:
+  Out{
+    ob: Ob.Obj,
+    # the choices of the optimizer, or None{} when it left the plain code
+    lg: Maybe<&2, List<&2, Dr.Choice>>,
+    # the names that this comes from: those in the def's own term, and more
+    ks: List<&2, List<&2, Word(8n)>>}
 
 def Out.log(o: Out) -> Maybe<&2, List<&2, Dr.Choice>>:
   match o:
     case Out{_, lg, _}:
       lg
 
-def Replay.of(lg: Maybe<&2, List<&2, Dr.Choice>>, cx: Dr.Ctx, +as: List<&2, Bool>, +c: Cd.Def) -> Dr.Opt:
-  match lg:
-    case None{}:
-      Dr.Opt{Fa.Def.flat(as, c), None{}}
-    case Some{cs}:
-      Dr.Blocks.opt(Dr.Def.blocks(c, cx, as, Dr.Oracle.log{cs}, Dr.Acts.of(Dr.Def.size(c))), u => Fa.Def.flat(as, c))
+def Out.names(o: Out) -> List<&2, List<&2, Word(8n)>>:
+  match o:
+    case Out{_, _, ks}:
+      ks
 
-# the blocks of the def d, when the optimizer takes the choices of the log lg in
-# place of its own: it has no fuel to go by
-def Known.replay(lg: Maybe<&2, List<&2, Dr.Choice>>, kn: Known, +d: Bk.Def) -> Dr.Opt:
+def Out.of(o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out:
+  match o:
+    case Dr.Opt{bs, lg}:
+      Out{Ob.Obj.of(Sl.Blocks.funs(bs)), lg, ks}
+
+def Def.out(h: Nt.Home, n: Nat, sg: Nm.Trie<Nv.Sig>, +r: Scope, i: Fc.Info, d: Bk.Def) -> Out:
+  Out.of(Home.opt(h, n, Scope.infos(r), i, Nv.Def.code(sg, d)), Scope.names(r))
+
+# the object h, which is one of the def d
+def Known.out(kn: Known, h: Nt.Home, +d: Bk.Def) -> Out:
   match kn:
-    case Known{_, +sg, ifs}:
-      Replay.of(lg, Scope.ctx(Scope.of(Def.names(d), ifs), d), Fc.Face.args(Def.face(d)), Nv.Def.code(sg, d))
+    case Known{n, sg, +ifs}:
+      Def.out(h, n, sg, Scope.of(Def.names(d), ifs), Iface.info(Nm.Trie.get(Iface, Def.name(d), ifs)), d)
+
+def Known.made(d: Maybe<&2, Bk.Def>, kn: Known, h: Nt.Home) -> Maybe<&2, Out>:
+  match d:
+    case Some{d0}:
+      Some{Known.out(kn, h, d0)}
+    case None{}:
+      None{}
+
+# Programs
+# --------
+#
+# The objects of a program are those that its start needs, those that these need,
+# and so on. get gives an object, from the state st.
+
+type Got<-S: Data> is Data:
+  Got{o: Maybe<&2, Out>, st: S}
+
+# None{}: there are too many objects
+type Walked<-S: Data> is Data:
+  Walked{l: Maybe<&2, Lk.Linker>, st: S}
+
+def Walk.limit() -> Nat:
+  U32.to_nat(4294967295)
+
+def Walk.if(~S: Data, done: Bool, skip: Unit -> Walked<S>, more: Unit -> Walked<S>) -> Walked<S>:
+  match done:
+    case True{}:
+      skip(Unit{})
+    case False{}:
+      more(Unit{})
+
+def Walk.got(~S: Data, g: Got<S>, h: Nt.Home, hs: List<&2, Nt.Home>, l: Lk.Linker, next: List<&2, Nt.Home> -> Lk.Linker -> S -> Walked<S>) -> Walked<S>:
+  match g:
+    case Got{Some{Out{+ob, _, _}}, st}:
+      next(Ob.Obj.homes(ob, hs), Lk.Linker.add(l, h, ob), st)
+    case Got{None{}, st}:
+      next(hs, l, st)
+
+# l with the objects hs, and all that they need. n: at most how many steps
+def Walk.go(~S: Data, ~get: S -> Nt.Home -> Got<S>, n: Nat, hs: List<&2, Nt.Home>, +l: Lk.Linker, +st: S) -> Walked<S>:
+  match n hs:
+    case _ Nil{}:
+      Walked{Some{l}, st}
+    case 0n _:
+      Walked{None{}, st}
+    case 1n++p Con{+h, +rest}:
+      Walk.if(~S, Lk.Linker.has(l, h), u => Walk.go(~S, ~get, p, rest, l, st), u =>
+        Walk.got(~S, get(st, h), h, rest, l, hs2 => l2 => st2 => Walk.go(~S, ~get, p, hs2, l2, st2)))
+
+# the functions that start the program
+def Start.funs(kn: Known) -> List<&2, Nt.Fun>:
+  match kn:
+    case Known{_, sg, ifs}:
+      Sl.Blocks.funs(Fa.Start.flat(Rt.Rt.start(), Scope.infos(Scope.of([Pg.Program.name.main()], ifs)), Nv.Book.start(sg, Pg.Program.name.main())))
+
+def Program.walk.of(~S: Data, ~get: S -> Nt.Home -> Got<S>, rt: Ob.Obj, +fs: List<&2, Nt.Fun>, st: S) -> Walked<S>:
+  Walk.go(~S, ~get, Walk.limit(), Ob.Obj.homes(Ob.Obj.of(fs), Nil{}), Lk.Linker.start(rt, fs), st)
+
+# the objects of the program of a book of which kn is known. rt: the object of
+# the runtime
+def Program.walk(~S: Data, ~get: S -> Nt.Home -> Got<S>, rt: Ob.Obj, kn: Known, st: S) -> Walked<S>:
+  Program.walk.of(~S, ~get, rt, Start.funs(kn), st)
+
+def Walked.linker(~S: Data, w: Walked<S>) -> Maybe<&2, Lk.Linker>:
+  match w:
+    case Walked{l, _}:
+      l
+
+def Linker.module(l: Maybe<&2, Lk.Linker>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match l:
+    case Some{l0}:
+      Lk.Linker.module(l0)
+    case None{}:
+      None{}
+
+# Books
+# -----
+
+type Book is Data:
+  Book{ds: Nm.Trie<Bk.Def>, kn: Known}
+
+# the object h, which is one of the def k
+def Book.made(+b: Book, h: Nt.Home, +k: List<&2, Word(8n)>) -> Got<Book>:
+  match b:
+    case Book{ds, kn}:
+      Got{Known.made(Nm.Trie.get(Bk.Def, k, ds), kn, h), b}
+
+def Book.get(b: Book, h: Nt.Home) -> Got<Book>:
+  match h:
+    case Nt.Home.def{+k}:
+      Book.made(b, Nt.Home.def{k}, k)
+    case Nt.Home.val{+k}:
+      Book.made(b, Nt.Home.val{k}, k)
+    case Nt.Home.rt{}:
+      Got{None{}, b}
+
+# the module of the defs ds, of which kn is known; None{} when it is too large
+def Book.module(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, +kn: Known) -> Maybe<&2, List<&2, Word(8n)>>:
+  Linker.module(Walked.linker(~Book, Program.walk(~Book, ~Book.get, rt, kn, Book{ds, kn})))
+
+def Known.plain(kn: Known) -> Known:
+  match kn:
+    case Known{_, sg, ifs}:
+      Known{0n, sg, ifs}
+
+# the module m, or, when it is too large, the one of the plain code
+def Module.first(m: Maybe<&2, List<&2, Word(8n)>>, rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, kn: Known) -> List<&2, Word(8n)>:
+  match m:
+    case Some{p}:
+      p
+    case None{}:
+      Maybe.default(&2, List<&2, Word(8n)>, Book.module(rt, ds, Known.plain(kn)), Nil{})
+
+def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Known) -> List<&2, Word(8n)>:
+  Module.first(Book.module(rt, ds, kn), rt, ds, kn)
+
+# the object of the runtime
+def Runtime.obj() -> Ob.Obj:
+  Ob.Obj.of(Rt.Runtime.funs())
+
+# the module of the book ds
+def Book.build(n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  Book.build.of(Runtime.obj(), Defs.of(ds), Known.of(n, ds))
+
+# Refusals
+# --------
+
+# the module of a program that ends at once with the status s
+def Status.module(s: Nt.Wd) -> List<&2, Word(8n)>:
+  Maybe.default(&2, List<&2, Word(8n)>, Lk.Linker.module(Lk.Linker.start(Runtime.obj(), [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}])), Nil{})
+
+def Bytes.build.of(small: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  match small ds:
+    case False{} _:
+      Status.module(Nt.Status.memory())
+    case True{} None{}:
+      Status.module(Nt.Status.none())
+    case True{} Some{ds0}:
+      Book.build(n, ds0)
+
+# the module of the book whose bytes are p. A book of 2^26 bytes or more needs
+# more memory than a module can have; bytes that are no book give no result
+def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Bytes.build.of(Nat.is_lt(List.length(&2, Word(8n), p), U32.to_nat(67108864)), n, Bk.Book.read(p))

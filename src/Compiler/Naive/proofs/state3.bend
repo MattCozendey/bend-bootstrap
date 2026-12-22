@@ -347,6 +347,8 @@ def nx.app(d: Bool, f: Cd.Val, -x: Cd.Val, -kf: List<&2, Cd.Frame>) -> {nx(Cd.St
       {==}
     case Cd.Val.exp{_, _}:
       {==}
+    case Cd.Val.pap{_, _, _}:
+      {==}
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.con{_, _}:

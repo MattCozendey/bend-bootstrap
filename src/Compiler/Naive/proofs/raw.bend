@@ -187,47 +187,47 @@ def raw.wf(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +h: Gh.wf(es, ds)) -> G
 # --------
 
 # a node with no argument gives its closure
-def clo.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +tree: Bool, -kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>, h: {El.Term.takes(u) == True{} : Bool}) ->
-  K.KR1(kd, Pd.stE(sg, u, es, tree, kf), Cd.Step.ret(Pd.clo(sg, u, es, tree), kf)):
+def clo.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, -kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>, h: {El.Term.takes(u) == True{} : Bool}) ->
+  K.KR1(kd, Pd.stE(sg, u, es, kf), Cd.Step.ret(Pd.clo(sg, u, es), kf)):
   match u:
     case Bk.Term.Lam{+q, +b}:
       +a0 = L.arg0()
-      L.clo.lam(q, Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), a0), Gh.tns(es)}, tree, None{}, Nv.Lam.rest(a0)), kd, Gh.val(sg, es), kf)
+      L.clo.lam(q, Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), a0), Gh.tns(es)}, None{}, None{}, Nv.Lam.rest(a0)), kd, Gh.val(sg, es), kf)
     case Bk.Term.Prj{+f}:
-      L.clo.prj(Nv.Term.out(sg, f, Gh.tns(es), tree, None{}, Nv.Prj.rest(L.arg0())), kd, Gh.val(sg, es), kf)
+      L.clo.prj(Nv.Term.out(sg, f, Gh.tns(es), None{}, None{}, Nv.Prj.rest(L.arg0())), kd, Gh.val(sg, es), kf)
     case Bk.Term.Mat{+k, +a, +m}:
       +o = Nv.Mat.mode(L.arg0(), Nv.Mat.fields(a))
-      L.clo.mat(o, k, Nv.Term.out(sg, a, Gh.tns(es), tree, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(sg, m, Gh.tns(es), tree, None{}, Nv.Mat.miss(o, L.arg0())), kd, Gh.val(sg, es), kf)
+      L.clo.mat(o, k, Nv.Term.out(sg, a, Gh.tns(es), None{}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(sg, m, Gh.tns(es), None{}, None{}, Nv.Mat.miss(o, L.arg0())), kd, Gh.val(sg, es), kf)
     case Bk.Term.Efq{}:
       (1n, {==})
     case Bk.Term.Var{+z0}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Var{z0}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Var{z0}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Var{z0}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Var{z0}, es), kf)), h)
     case Bk.Term.Ref{+z0}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Ref{z0}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Ref{z0}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Ref{z0}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Ref{z0}, es), kf)), h)
     case Bk.Term.Ann{+z0, +z1}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Ann{z0, z1}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Ann{z0, z1}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Ann{z0, z1}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Ann{z0, z1}, es), kf)), h)
     case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Let{z0, z1, z2}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Let{z0, z1, z2}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Let{z0, z1, z2}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Let{z0, z1, z2}, es), kf)), h)
     case Bk.Term.Typ{+z0}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Typ{z0}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Typ{z0}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Typ{z0}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Typ{z0}, es), kf)), h)
     case Bk.Term.Min{+z0, +z1}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Min{z0, z1}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Min{z0, z1}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Min{z0, z1}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Min{z0, z1}, es), kf)), h)
     case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.All{z0, z1, z2}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.All{z0, z1, z2}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.All{z0, z1, z2}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.All{z0, z1, z2}, es), kf)), h)
     case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.App{z0, z1, z2}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.App{z0, z1, z2}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.App{z0, z1, z2}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.App{z0, z1, z2}, es), kf)), h)
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Sig{z0, z1, z2}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Sig{z0, z1, z2}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Sig{z0, z1, z2}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Sig{z0, z1, z2}, es), kf)), h)
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Tup{z0, z1, z2}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Tup{z0, z1, z2}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Tup{z0, z1, z2}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Tup{z0, z1, z2}, es), kf)), h)
     case Bk.Term.Enu{+z0}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Enu{z0}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Enu{z0}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Enu{z0}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Enu{z0}, es), kf)), h)
     case Bk.Term.Lab{+z0}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Lab{z0}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Lab{z0}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Lab{z0}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Lab{z0}, es), kf)), h)
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Eql{z0, z1, z2}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Eql{z0, z1, z2}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Eql{z0, z1, z2}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Eql{z0, z1, z2}, es), kf)), h)
     case Bk.Term.Rfl{}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Rfl{}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Rfl{}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Rfl{}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Rfl{}, es), kf)), h)
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Rwt{z0, z1, z2}, es, tree, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Rwt{z0, z1, z2}, es, tree), kf)), h)
+      K.ff(K.KR1(kd, Pd.stE(sg, Bk.Term.Rwt{z0, z1, z2}, es, kf), Cd.Step.ret(Pd.clo(sg, Bk.Term.Rwt{z0, z1, z2}, es), kf)), h)
 

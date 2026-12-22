@@ -1,30 +1,46 @@
 PRIMS: STATE OF THE WORK
 ========================
-impl.bend  Prims.of(t): from the defs of a book by name (first def of a name) to the primitives by name.
-spec.bend  42 laws, one for each primitive that the optimizer uses. None is filled yet.
-proofs/    not started.
+impl.bend  Prims.at(t, k): which primitive the def k of the defs t is. Def.prim(d, k, t): the same for a caller that
+           has the def d of the name k in hand (Prims.at(t, k) is Def.prim(get(k, t), k, t)).
+spec.bend  42 laws, one for each primitive that the optimizer uses, and at_same (a book that changes). All filled.
+proofs/    complete, no holes.
 
 HOW THE RECOGNITION WORKS
-- A table row: Row{k, p, us, v}: the name (without the start that its table has), the primitive, the defs that it
-  calls, and its body as a pattern (Pat: a term in fewer cells; Pat.def{0n} is the def itself, Pat.def{i} the i-th
-  of us). Rows are in order: a def comes after those that it calls. Table.parts has all tables of Base with the
-  starts of their names; Table.shared is the one of src/Shared/shared.bend.
-- Table.known goes over the rows with a list ks of what is known so far (Known{i, p, k}: the def k of the book is p,
-  i = Prim.id(p)). A def is added when all of us are in ks and its body is exactly Pat.term(v, [its name, their
-  names]). Each body is compared once.
-- The byte functions: their names start with the path from the main file of the book. Prims.of looks at
-  Shared/shared: at the root (src/main.bend) and, by a walk over the parts of paths (Files.known; it stops at the ":"
-  of each file, so it does not see their defs), at all files .../Shared/shared.bend below ../ .
-- Only the search is by names. What counts is the body, so a wrong candidate can only cost speed.
+- Prim.guess says which primitive a def may be: by its name for Base (Prim.named: the first letter, then the names of
+  one type), else by the first nodes of its body (Prim.shaped: the functions on bytes and their loops Word.low and
+  Word.pad, which can have any name). A wrong guess can only cost speed.
+- Prim.row(p) = Row{us, v}: the defs that p calls and its body as a pattern (Pat: a term in fewer cells; Pat.def{0n}
+  is the def itself, Pat.def{i} the i-th of us). us is in the order in which the calls come in the body.
+- Def.fit: ns = the name of the def, then the names in the parts of its body that run (Term.names), each once. The body
+  must be exactly Pat.term(v, ns). Then Prims.are checks that these names are the primitives us, in the same way, to a
+  depth of 8.
+- t is only used through Nm.Trie.get.
 
-PLAN OF THE PROOFS
-- Good<ds, p, n>: the def n of ds has the body Pat.term(v, n :: ns) for the row (us, v) of p, and Good for each of
-  us with its name in ns. Invariant of ks: i = Prim.id(p) and Good<ds, p, k> for each entry. Needs: Term.is_eq is
-  sound; the trie lemmas of src/Compiler/Naive/proofs/sigs.bend (get.same, ld, get.diff); every def that a part of
-  the trie gives is the first of its name in ds (from Holds).
-- Then one lemma of Eval for each p, from Good<ds, p, n> only, names general: copy them from the old
-  src/Compiler/Machine/prims/impl.bend (sections 3 to 5), whose names are fixed.
+SPEC
+- Holds(t, ds) takes a list of names and gives a fact for each of them, because a function can be used only once in a
+  proof. A def that proves the fact for every name gives this with a loop over the list.
+- at_same: Same(9n, t, u, [k]) -> at(t, k) == at(u, k). Same(n, t, u, ks) says of each name of ks: the answers of t and
+  u are the same, or the defs are and Same(n - 1) holds for the names in this def (Def.names). A recursion on n builds
+  it, so defs that name each other are no problem.
+
+PROOFS (in the order in which they build on each other)
+- kit, ctx, walk, call: Eval on calls whose arguments are values.
+- expr: Cl<ds, k, xs, r>: the call of the def k with the arguments xs gives r. E.cl proves it from the body of k and
+  from a tree X of what the body does with these arguments.
+- good: Good<ds, p, n>: the def n of ds has the body of p, and so do the defs that it calls. I0 .. I4 take it apart.
+- plain, bool, nat, word, sum, u32, byte: one lemma for each primitive, from Good to Cl.
+- same: bodies that compare equal are equal. fit: what Def.fit says. ids: Prim.id says which primitive it is; depth.
+- sound: at.ok: Holds and Is(t, k, p) give Good<ds, p, k>.
+- laws: the 42 laws.
+- takes: at.fun: a recognized def is a function: its body takes arguments (all but U32.lit0).
+- depth, change: at_same.
+
+A NEW PRIMITIVE
+1. impl.bend: a constructor of Prim, its number in Prim.id, its Row in Prim.row, its name in one of Names.*.
+2. proofs/ids.bend: all, id.nth, depth; proofs/depth.bend: us.depth, depth.top; proofs/takes.bend: tm.takes. These are
+   lists of all primitives with {==} for each.
+3. a law in spec.bend, its lemma (see proofs/nat.bend for the shape) and its line in proofs/laws.bend.
 
 LEFT
-1. the proofs of the 42 laws;
-2. U32.div, U32.mod, Nat.divmod, Nat.div, Nat.mod: rows and laws.
+- U32.div, U32.mod, Nat.divmod, Nat.div, Nat.mod: rows and laws. Their bodies have a let, which Pat, Term.is_eq and the
+  tree X do not have yet.

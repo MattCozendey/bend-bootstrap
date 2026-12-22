@@ -24,16 +24,17 @@ import ../Native/impl.bend as Nt
 
 type Piece is Data:
   Piece.byte{b: U32}
-  # the number of the function f, in 4 bytes
-  Piece.fn{f: Nt.Fn}
+  # the number of the function u of the def k, in 4 bytes: of its calls, or of its
+  # value when v is True{}
+  Piece.fn{v: Bool, k: List<&2, Word(8n)>, u: Nat}
   # the number of the label k, in 4 bytes
   Piece.kind{k: List<&2, Word(8n)>}
   # 64-bit constants: a word of the constructor k, whose flags and low half are
-  # given, in 10 bytes; the label k; a word of the high half hi for the
-  # function f
+  # given, in 10 bytes; the label k; a word of the high half hi for such a
+  # function
   Piece.ctor{k: List<&2, Word(8n)>, flags: U32, lo: U32}
   Piece.lab{k: List<&2, Word(8n)>}
-  Piece.ref{hi: U32, f: Nt.Fn}
+  Piece.ref{hi: U32, v: Bool, k: List<&2, Word(8n)>, u: Nat}
 
 def B(b: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   Con{Piece.byte{b}, ps}
@@ -55,6 +56,31 @@ def Uleb(x: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
 # push a constant that is not negative
 def I64(hi: U32, lo: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
   B(66, Lb.Leb.signed(~Piece, ~B, hi, lo, ps))
+
+# Functions
+# ---------
+#
+# The functions of the runtime have the first numbers in each program.
+
+# the number of the function f
+def Fn.put(f: Nt.Fn, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match f:
+    case Nt.Fn.def{k, u}:
+      Con{Piece.fn{False{}, k, u}, ps}
+    case Nt.Fn.val{k, u}:
+      Con{Piece.fn{True{}, k, u}, ps}
+    case Nt.Fn.rt{u}:
+      Uleb(U32.from_nat(u), ps)
+
+# push the word of the high half hi for the function f
+def Ref.put(hi: U32, f: Nt.Fn, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match f:
+    case Nt.Fn.def{k, u}:
+      B(66, Con{Piece.ref{hi, False{}, k, u}, ps})
+    case Nt.Fn.val{k, u}:
+      B(66, Con{Piece.ref{hi, True{}, k, u}, ps})
+    case Nt.Fn.rt{u}:
+      I64(hi, U32.from_nat(u), ps)
 
 # Kinds
 # -----
@@ -188,13 +214,13 @@ def Wd.put(w: Nt.Wd, ps: List<&2, Piece>) -> List<&2, Piece>:
     case Nt.Wd.u32{w0}:
       I64(Hi(Kind.u32(), Flag.data()), U32{w0}, ps)
     case Nt.Wd.fun{f}:
-      B(66, Con{Piece.ref{Hi(Kind.fun(), 0), f}, ps})
+      Ref.put(Hi(Kind.fun(), 0), f, ps)
     case Nt.Wd.exp{f}:
-      B(66, Con{Piece.ref{Hi(Kind.exp(), 0), f}, ps})
+      Ref.put(Hi(Kind.exp(), 0), f, ps)
     case Nt.Wd.none{}:
       B(66, B(127, ps))
     case Nt.Wd.hdr{n, f}:
-      B(66, Con{Piece.ref{Hi(Kind.hdr(n), 0), f}, ps})
+      Ref.put(Hi(Kind.hdr(n), 0), f, ps)
     case Nt.Wd.fwd{a}:
       I64(Hi(Kind.fwd(), 0), Eight(a), ps)
     case Nt.Wd.adr{a}:
@@ -494,6 +520,8 @@ def Test.fin(o: Nt.Test, t: U32, ps: List<&2, Piece>) -> List<&2, Piece>:
       Is.word(Nt.Wd.rfl{}, ps)
     case Nt.Test.nil{}:
       Is.word(Nt.Wd.nil{}, ps)
+    case Nt.Test.con{}:
+      Is.kind(Kind.con(), ps)
     case Nt.Test.none{}:
       Is.word(Nt.Wd.none{}, ps)
     case Nt.Test.small{}:
@@ -989,7 +1017,7 @@ def Hp.load(hp: Hp, ps: List<&2, Piece>) -> List<&2, Piece>:
 # call the function u of the runtime with the words es; push what it gives
 def Call.put(u: Nat, es: List<&2, Nt.Exp>, +at: At, ps: List<&2, Piece>) -> List<&2, Piece>:
   +hp = At.hp(at)
-  Hp.save(hp, Exp.puts(es, at, B(16, Con{Piece.fn{Nt.Fn.rt{u}}, Hp.load(hp, ps)})))
+  Hp.save(hp, Exp.puts(es, at, B(16, Fn.put(Nt.Fn.rt{u}, Hp.load(hp, ps)))))
 
 # the type of the functions of n words, after those of the two exports
 def Type.words(n: Nat) -> U32:
@@ -1023,7 +1051,7 @@ def Ins.put(c: Nt.Ins, +n: U32, +at: At, ps: List<&2, Piece>) -> List<&2, Piece>
     case Nt.Ins.grow{e, c2}:
       Exp.put(e, at, Bytes([167, 64, 0, 172], Put.set(n, Ins.put(c2, U32.inc(n), at, ps))))
     case Nt.Ins.jump{f, es}:
-      Hp.save(At.hp(at), Exp.puts(es, at, B(18, Con{Piece.fn{f}, ps})))
+      Hp.save(At.hp(at), Exp.puts(es, at, B(18, Fn.put(f, ps))))
     case Nt.Ins.goto{e, +es}:
       Hp.save(At.hp(at), Exp.puts(es, at, Exp.put(e, at, Bytes([167, 19], Uleb(Type.words(List.length(&2, Nt.Exp, es)), B(0, ps))))))
     case Nt.Ins.ret{e}:
@@ -1078,55 +1106,13 @@ def Fun.put.of(r: Seen, +n: U32, c: Nt.Ins) -> List<&2, Piece>:
       +h = U32.inc(m)
       B(1, Uleb(U32.add(2, U32.sub(m, n)), Bytes([126, 35, 0], Put.set(h, Ins.put(c, n, At{m, Hp.local{h, 0}}, B(11, Nil{}))))))
 
-# a function: how many words it takes, the bytes of its locals and code, and
-# how many they are
+# the code of a function: the number of its type, then its locals and its
+# instructions
 type Body is Data:
-  Body{n: Nat, size: U32, ps: List<&2, Piece>}
-
-def Hi.size.if(last: Bool, +n: U32, more: U32 -> U32) -> U32:
-  match last:
-    case True{}:
-      n
-    case False{}:
-      more(U32.inc(n))
-
-def Hi.size.go(i: Nat, +hi: U32, n: U32) -> U32:
-  match i:
-    case 0n:
-      n
-    case 1n+p:
-      Hi.size.if(U32.is_lt(hi, 4), n, m => Hi.size.go(p, U32.shrn(hi, 7n), m))
-
-# how many bytes the signed LEB128 of a number has whose high half is hi, which
-# is neither 0 nor negative: 5 when that has 2 bits, and 1 more for each 7 bits
-def Hi.size(hi: U32) -> U32:
-  Hi.size.go(5n, hi, 5)
-
-def Piece.size(p: Piece) -> U32:
-  match p:
-    case Piece.byte{_}:
-      1
-    case Piece.fn{_}:
-      4
-    case Piece.kind{_}:
-      4
-    case Piece.ctor{_, _, _}:
-      10
-    case Piece.lab{_}:
-      Hi.size(Hi(Kind.lab(), Flag.data()))
-    case Piece.ref{hi, _}:
-      Hi.size(hi)
-
-def Pieces.size(ps: List<&2, Piece>, n: U32) -> U32:
-  match ps:
-    case Nil{}:
-      n
-    case Con{p, rest}:
-      Pieces.size(rest, U32.add(n, Piece.size(p)))
+  Body{t: U32, ps: List<&2, Piece>}
 
 def Fun.put(f: Nt.Fun) -> Body:
   match f:
     case Nt.Fun{_, +n, +c}:
       +w = U32.from_nat(n)
-      +ps = Fun.put.of(Ins.seen(c, w, Seen{0, False{}}), w, c)
-      Body{n, Pieces.size(ps, 0), ps}
+      Body{Type.words(n), Fun.put.of(Ins.seen(c, w, Seen{0, False{}}), w, c)}

@@ -82,12 +82,39 @@ type Fn is Data:
   # the runtime
   Fn.rt{u: Nat}
 
+# where functions come from
+type Home is Data:
+  # the calls of the def k; its value
+  Home.def{k: List<&2, Word(8n)>}
+  Home.val{k: List<&2, Word(8n)>}
+  # the runtime
+  Home.rt{}
+
+# v: the value of the def k, else its calls
+def Home.of(v: Bool, k: List<&2, Word(8n)>) -> Home:
+  match v:
+    case False{}:
+      Home.def{k}
+    case True{}:
+      Home.val{k}
+
+# the function u of o
+def Home.fn(o: Home, u: Nat) -> Fn:
+  match o:
+    case Home.def{k}:
+      Fn.def{k, u}
+    case Home.val{k}:
+      Fn.val{k, u}
+    case Home.rt{}:
+      Fn.rt{u}
+
 # a kind of cell
 type Cell is Data:
   # the constructor k with its n fields
   Cell.ctor{k: List<&2, Word(8n)>, n: Nat}
   Cell.pair{q: Bk.Quan}
-  # a list of values: head and tail
+  # a list of two values or more: its head and its tail. A list of one value is
+  # this value
   Cell.con{}
   # a header, then the values that the code captured
   Cell.fun{}
@@ -199,6 +226,8 @@ type Test is Data:
   Test.same{}
   Test.rfl{}
   Test.nil{}
+  # x is a list of two values or more, which has a cell
+  Test.con{}
   Test.none{}
   # x is a Nat and not the largest one; x is a Bool and y a Word that has room
   # for it
@@ -819,6 +848,8 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
     case Test.rfl{} Wd.rfl{} _:
       Some{True{}}
     case Test.nil{} Wd.nil{} _:
+      Some{True{}}
+    case Test.con{} Wd.ptr{Cell.con{}, _, _} _:
       Some{True{}}
     case Test.none{} Wd.none{} _:
       Some{True{}}

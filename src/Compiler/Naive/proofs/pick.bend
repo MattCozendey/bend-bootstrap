@@ -148,58 +148,93 @@ def tg(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.Def>, +vs:
     case Con{False{}, +a2} Con{False{}, +b2} 1n+r2:
       tg(a2, b2, 1n+r2, kd, tlv(vs), W, e, n, ops, xs, X0, X, hg, he, hn, hb, hw)
 
-# the list p of the arguments, after the list a of the environment
-def env2(ds: List<&2, Nv.Pend>, a: Cd.Val, p: Cd.Val) -> Cd.Val:
+# the environment of a code: the list a; when arguments wait, also their list p,
+# and Z
+def env2(ds: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, Z: Cd.Val, a: Cd.Val, p: Cd.Val) -> Cd.Val:
   match ds:
     case Nil{}:
-      Cd.Val.con{a, Cd.Val.nil{}}
+      match me:
+        case None{}:
+          Cd.Val.con{a, Cd.Val.nil{}}
+        case Some{_}:
+          Cd.Val.con{a, Cd.Val.con{p, Cd.Val.con{Z, Cd.Val.nil{}}}}
     case Con{_, _}:
-      Cd.Val.con{a, Cd.Val.con{p, Cd.Val.nil{}}}
+      Cd.Val.con{a, Cd.Val.con{p, Cd.Val.con{Z, Cd.Val.nil{}}}}
 
-# the atom p has the value r, when arguments wait
-def PV(ds: List<&2, Nv.Pend>, -kd: List<&2, Cd.Def>, -X: Cd.Val, -p: Cd.Atom, -r: Cd.Val) -> Data:
-  match ds:
-    case Nil{}:
-      {True{} == True{} : Bool}
-    case Con{_, _}:
-      {Cd.Atom.val(kd, X, p) == Some{r} : Maybe<&2, Cd.Val>}
+def PV2(-kd: List<&2, Cd.Def>, -X: Cd.Val, -p: Cd.Atom, -r: Cd.Val, -Z: Cd.Val) -> Data:
+  K.P2({Cd.Atom.val(kd, X, p) == Some{r} : Maybe<&2, Cd.Val>}, {Cd.Atom.val(kd, X, Nv.Atom.all()) == Some{Z} : Maybe<&2, Cd.Val>})
 
-def pv.ext(ds: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +X: Cd.Val, -Y: Cd.Val, +p: Cd.Atom, -r: Cd.Val, x: V.Ext(X, Y), h: PV(ds, kd, X, p, r)) ->
-  PV(ds, kd, Y, p, r):
+# the atom p has the value r, and the value 2 is Z, when arguments wait
+def PV(ds: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -Z: Cd.Val, -kd: List<&2, Cd.Def>, -X: Cd.Val, -p: Cd.Atom, -r: Cd.Val) -> Data:
   match ds:
     case Nil{}:
-      {==}
+      match me:
+        case None{}:
+          {True{} == True{} : Bool}
+        case Some{_}:
+          PV2(kd, X, p, r, Z)
     case Con{_, _}:
-      V.atom.ext(kd, X, Y, p, r, x, h)
+      PV2(kd, X, p, r, Z)
 
-def enter.run(ds: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +X: Cd.Val, +a: Cd.Atom, +p: Cd.Atom, +c: Cd.Code, +v: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>,
-  ha: {Cd.Atom.val(kd, X, a) == Some{v} : Maybe<&2, Cd.Val>}, hp: PV(ds, kd, X, p, r)) ->
-  {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Nv.Code.enter(ds, a, p, c), X, fs}}) == Cd.Step.next{Cd.State{c, env2(ds, v, r), fs}} : Cd.Step}:
+def pv2.ext(+kd: List<&2, Cd.Def>, +X: Cd.Val, -Y: Cd.Val, +p: Cd.Atom, -r: Cd.Val, -Z: Cd.Val, +x: V.Ext(X, Y), h: PV2(kd, X, p, r, Z)) -> PV2(kd, Y, p, r, Z):
+  (hp, hz) = h
+  (V.atom.ext(kd, X, Y, p, r, x, hp), V.atom.ext(kd, X, Y, Nv.Atom.all(), Z, x, hz))
+
+def pv.ext(ds: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -Z: Cd.Val, +kd: List<&2, Cd.Def>, +X: Cd.Val, -Y: Cd.Val, +p: Cd.Atom, -r: Cd.Val, x: V.Ext(X, Y), h: PV(ds, me, Z, kd, X, p, r)) ->
+  PV(ds, me, Z, kd, Y, p, r):
   match ds:
     case Nil{}:
-      %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{v}, ha) :
-        {Cd.Step.with(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), vs => Cd.Step.next{Cd.State{c, vs, fs}}) == Cd.Step.next{Cd.State{c, Cd.Val.con{v, Cd.Val.nil{}}, fs}} : Cd.Step}
-      {==}
+      match me:
+        case None{}:
+          {==}
+        case Some{_}:
+          pv2.ext(kd, X, Y, p, r, Z, x, h)
     case Con{_, _}:
-      %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{v}, ha) :
-        {Cd.Step.with(Cd.Atom.vals.con(_, Cd.Atom.vals.con(Cd.Atom.val(kd, X, p), Some{Cd.Val.nil{}})), vs => Cd.Step.next{Cd.State{c, vs, fs}}) ==
-          Cd.Step.next{Cd.State{c, Cd.Val.con{v, Cd.Val.con{r, Cd.Val.nil{}}}, fs}} : Cd.Step}
-      %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, p), Some{r}, hp) :
-        {Cd.Step.with(Cd.Atom.vals.con(Some{v}, Cd.Atom.vals.con(_, Some{Cd.Val.nil{}})), vs => Cd.Step.next{Cd.State{c, vs, fs}}) ==
-          Cd.Step.next{Cd.State{c, Cd.Val.con{v, Cd.Val.con{r, Cd.Val.nil{}}}, fs}} : Cd.Step}
-      {==}
+      pv2.ext(kd, X, Y, p, r, Z, x, h)
+
+# a cut to three values
+def cut3.run(+kd: List<&2, Cd.Def>, +X: Cd.Val, +a: Cd.Atom, +p: Cd.Atom, +c: Cd.Code, +v: Cd.Val, +r: Cd.Val, +Z: Cd.Val, +fs: List<&2, Cd.Frame>,
+  ha: {Cd.Atom.val(kd, X, a) == Some{v} : Maybe<&2, Cd.Val>}, h: PV2(kd, X, p, r, Z)) ->
+  {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.cut{[a, p, Nv.Atom.all()], c}, X, fs}}) ==
+    Cd.Step.next{Cd.State{c, Cd.Val.con{v, Cd.Val.con{r, Cd.Val.con{Z, Cd.Val.nil{}}}}, fs}} : Cd.Step}:
+  (hp, hz) = h
+  %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{v}, ha) :
+    {Cd.Step.with(Cd.Atom.vals.con(_, Cd.Atom.vals.con(Cd.Atom.val(kd, X, p), Cd.Atom.vals.con(Cd.Atom.val(kd, X, Nv.Atom.all()), Some{Cd.Val.nil{}}))), vs => Cd.Step.next{Cd.State{c, vs, fs}}) ==
+      Cd.Step.next{Cd.State{c, Cd.Val.con{v, Cd.Val.con{r, Cd.Val.con{Z, Cd.Val.nil{}}}}, fs}} : Cd.Step}
+  %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, p), Some{r}, hp) :
+    {Cd.Step.with(Cd.Atom.vals.con(Some{v}, Cd.Atom.vals.con(_, Cd.Atom.vals.con(Cd.Atom.val(kd, X, Nv.Atom.all()), Some{Cd.Val.nil{}}))), vs => Cd.Step.next{Cd.State{c, vs, fs}}) ==
+      Cd.Step.next{Cd.State{c, Cd.Val.con{v, Cd.Val.con{r, Cd.Val.con{Z, Cd.Val.nil{}}}}, fs}} : Cd.Step}
+  %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, Nv.Atom.all()), Some{Z}, hz) :
+    {Cd.Step.with(Cd.Atom.vals.con(Some{v}, Cd.Atom.vals.con(Some{r}, Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}))), vs => Cd.Step.next{Cd.State{c, vs, fs}}) ==
+      Cd.Step.next{Cd.State{c, Cd.Val.con{v, Cd.Val.con{r, Cd.Val.con{Z, Cd.Val.nil{}}}}, fs}} : Cd.Step}
+  {==}
+
+def enter.run(ds: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +kd: List<&2, Cd.Def>, +X: Cd.Val, +a: Cd.Atom, +p: Cd.Atom, +c: Cd.Code, +v: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>,
+  ha: {Cd.Atom.val(kd, X, a) == Some{v} : Maybe<&2, Cd.Val>}, hp: PV(ds, me, Z, kd, X, p, r)) ->
+  {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Nv.Code.enter(ds, me, a, p, c), X, fs}}) == Cd.Step.next{Cd.State{c, env2(ds, me, Z, v, r), fs}} : Cd.Step}:
+  match ds:
+    case Nil{}:
+      match me:
+        case None{}:
+          %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{v}, ha) :
+            {Cd.Step.with(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), vs => Cd.Step.next{Cd.State{c, vs, fs}}) == Cd.Step.next{Cd.State{c, Cd.Val.con{v, Cd.Val.nil{}}, fs}} : Cd.Step}
+          {==}
+        case Some{_}:
+          cut3.run(kd, X, a, p, c, v, r, Z, fs, ha, hp)
+    case Con{_, _}:
+      cut3.run(kd, X, a, p, c, v, r, Z, fs, ha, hp)
 
 # the instructions of o, then a cut to its list and p
-def enter.tr(o: Nv.Ops, +ds: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +X: Cd.Val, +p: Cd.Atom, +c: Cd.Code, +v: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>,
-  h: O.Tr(kd, X, X, o, v), hp: PV(ds, kd, X, p, r)) ->
-  K.KR(kd, Cd.Step.next{Cd.State{Nv.Ops.enter(o, ds, p, c), X, fs}}, Cd.Step.next{Cd.State{c, env2(ds, v, r), fs}}):
+def enter.tr(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, o: Nv.Ops, +ds: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +X: Cd.Val, +p: Cd.Atom, +c: Cd.Code, +v: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>,
+  h: O.Tr(kd, X, X, o, v), hp: PV(ds, me, Z, kd, X, p, r)) ->
+  K.KR(kd, Cd.Step.next{Cd.State{Nv.Ops.enter(me, o, ds, p, c), X, fs}}, Cd.Step.next{Cd.State{c, env2(ds, me, Z, v, r), fs}}):
   match o:
     case Nv.Ops{+ops, +a, +n}:
       (+Y, he, hx, ha, hn) = h
-      K.kr.trans(kd, Cd.Step.next{Cd.State{Nv.Ops.code(ops, Nv.Code.enter(ds, a, p, c)), X, fs}}, Cd.Step.next{Cd.State{Nv.Code.enter(ds, a, p, c), Y, fs}},
-        Cd.Step.next{Cd.State{c, env2(ds, v, r), fs}},
-        O.ex.run(ops, kd, X, Y, Nv.Code.enter(ds, a, p, c), fs, he),
-        (1n, enter.run(ds, kd, Y, a, p, c, v, r, fs, ha, pv.ext(ds, kd, X, Y, p, r, hx, hp))))
+      K.kr.trans(kd, Cd.Step.next{Cd.State{Nv.Ops.code(ops, Nv.Code.enter(ds, me, a, p, c)), X, fs}}, Cd.Step.next{Cd.State{Nv.Code.enter(ds, me, a, p, c), Y, fs}},
+        Cd.Step.next{Cd.State{c, env2(ds, me, Z, v, r), fs}},
+        O.ex.run(ops, kd, X, Y, Nv.Code.enter(ds, me, a, p, c), fs, he),
+        (1n, enter.run(ds, me, Z, kd, Y, a, p, c, v, r, fs, ha, pv.ext(ds, me, Z, kd, X, Y, p, r, hx, hp))))
 
 # Ops.trim takes the part a of the list e
 def tr.trim(+a: List<&2, Bool>, +b: List<&2, Bool>, +kd: List<&2, Cd.Def>, +vs: Cd.Val, +e: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: Cd.Val, +X: Cd.Val,
@@ -208,11 +243,11 @@ def tr.trim(+a: List<&2, Bool>, +b: List<&2, Bool>, +kd: List<&2, Cd.Def>, +vs: 
   tg(a, b, Nv.Mask.gone(a, b), kd, vs, Nil{}, e, n, ops, Nil{}, X0, X, {==}, he, hn, hb, {==})
 
 # Code.trim: c with the part a of the list e, and with p
-def trim.run(+a: List<&2, Bool>, +b: List<&2, Bool>, +e: Cd.Atom, +n: Nat, +ds: List<&2, Nv.Pend>, +p: Cd.Atom, +c: Cd.Code,
+def trim.run(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +a: List<&2, Bool>, +b: List<&2, Bool>, +e: Cd.Atom, +n: Nat, +ds: List<&2, Nv.Pend>, +p: Cd.Atom, +c: Cd.Code,
   +kd: List<&2, Cd.Def>, +X: Cd.Val, +vs: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>,
-  hn: {V.len(X) == n : Nat}, hb: {Cd.Atom.val(kd, X, e) == Some{pick(Nv.Mask.or(a, b), vs)} : Maybe<&2, Cd.Val>}, hp: PV(ds, kd, X, p, r)) ->
-  K.KR(kd, Cd.Step.next{Cd.State{Nv.Code.trim(a, b, e, n, ds, p, c), X, fs}}, Cd.Step.next{Cd.State{c, env2(ds, pick(a, vs), r), fs}}):
-  enter.tr(Nv.Ops.trim(a, b, e, n, Nil{}), ds, kd, X, p, c, pick(a, vs), r, fs, tr.trim(a, b, kd, vs, e, n, Nil{}, X, X, {==}, hn, hb), hp)
+  hn: {V.len(X) == n : Nat}, hb: {Cd.Atom.val(kd, X, e) == Some{pick(Nv.Mask.or(a, b), vs)} : Maybe<&2, Cd.Val>}, hp: PV(ds, me, Z, kd, X, p, r)) ->
+  K.KR(kd, Cd.Step.next{Cd.State{Nv.Code.trim(me, a, b, e, n, ds, p, c), X, fs}}, Cd.Step.next{Cd.State{c, env2(ds, me, Z, pick(a, vs), r), fs}}):
+  enter.tr(me, Z, Nv.Ops.trim(a, b, e, n, Nil{}), ds, kd, X, p, c, pick(a, vs), r, fs, tr.trim(a, b, kd, vs, e, n, Nil{}, X, X, {==}, hn, hb), hp)
 
 # an environment of one list
 def en1(a: Cd.Val) -> Cd.Val:
@@ -233,14 +268,14 @@ def wait.tr(o: Nv.Ops, +a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: 
     case Nv.Ops{+ops, +x, +n}:
       (+Y, he, +hx, ha, hn) = h
       +E = en1(pick(Nv.Mask.or(a, b), vs))
-      +c2 = Nv.Code.trim(b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)
+      +c2 = Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)
       +fs2 = {Con{Cd.Frame{f, en1(pick(a, vs))}, fs} : List<&2, Cd.Frame>}
       K.kr.trans2(kd, Cd.Step.next{Cd.State{Nv.Ops.code(ops, Cd.Code.push{f, [x], c2}), E, fs}}, Cd.Step.next{Cd.State{Cd.Code.push{f, [x], c2}, Y, fs}},
         Cd.Step.next{Cd.State{c, en1(pick(b, vs)), fs2}},
         O.ex.run(ops, kd, E, Y, Cd.Code.push{f, [x], c2}, fs, he),
         K.kr.trans1(kd, Cd.Step.next{Cd.State{Cd.Code.push{f, [x], c2}, Y, fs}}, Cd.Step.next{Cd.State{c2, Y, fs2}}, Cd.Step.next{Cd.State{c, en1(pick(b, vs)), fs2}},
           (0n, push.run(f, x, c2, kd, Y, pick(a, vs), fs, ha)),
-          trim.run(b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c, kd, Y, vs, Cd.Val.nil{}, fs2, hn,
+          trim.run(None{}, Cd.Val.nil{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c, kd, Y, vs, Cd.Val.nil{}, fs2, hn,
             (%or_comm(a, b) : {Cd.Atom.val(kd, Y, Nv.Atom.e()) == Some{pick(_, vs)} : Maybe<&2, Cd.Val>};
              V.atom.ext(kd, E, Y, Nv.Atom.e(), pick(Nv.Mask.or(a, b), vs), hx, {==}) : {Cd.Atom.val(kd, Y, Nv.Atom.e()) == Some{pick(Nv.Mask.or(b, a), vs)} : Maybe<&2, Cd.Val>}),
             {==})))

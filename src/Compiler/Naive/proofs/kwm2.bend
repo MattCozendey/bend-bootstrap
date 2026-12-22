@@ -18,7 +18,7 @@ import ./walk.bend as W
 import ./evn.bend as Ev
 import ./pend.bend as Pd
 import ./kwt.bend as Kt
-import ../../../Wasm/proofs/run_names.bend as Rn
+import ../../Names/proof.bend as Rn
 import ./kwj.bend as Kj
 import ./flds.bend as Fl
 import ./flds2.bend as F2

@@ -89,6 +89,20 @@ def mul.times2(k: Nat, +p: Nat) -> {Nat.mul(p, Q.times2(k, 1n)) == Q.times2(k, p
 def Pages.words(p: Nat) -> Nat:
   Nat.mul(p, U32.to_nat(8192))
 
+# the memory of p pages has the word j
+def Has(p: Nat, j: Nat) -> Data:
+  {Nat.is_lt(j, Pages.words(p)) == True{} : Bool}
+
+def has.lt(-p: Nat, -j: Nat, h: Has(p, j)) -> {Nat.is_lt(j, Pages.words(p)) == True{} : Bool}:
+  h
+
+# p is no more than the most pages that a memory may have
+def Few(p: Nat) -> Data:
+  {Nat.is_le(p, U32.to_nat(65536)) == True{} : Bool}
+
+def few.le(-p: Nat, h: Few(p)) -> {Nat.is_le(p, U32.to_nat(65536)) == True{} : Bool}:
+  h
+
 def pages.words(+p: Nat) -> {Pages.words(p) == Q.times2(13n, p) : Nat}:
   mul.times2(13n, p)
 
@@ -102,8 +116,8 @@ def fits.u32(u: U32) -> {N.fits(32n, U32.to_nat(u)) == True{} : Bool}:
       fits.to(32n, w)
 
 # as many pages as a memory may have
-def pages.fit(+p: Nat, +h: {Nat.is_le(p, U32.to_nat(65536)) == True{} : Bool}) -> {N.fits(32n, p) == True{} : Bool}:
-  N.fits.le(32n, p, U32.to_nat(65536), h, fits.u32(65536))
+def pages.fit(+p: Nat, +h: Few(p)) -> {N.fits(32n, p) == True{} : Bool}:
+  N.fits.le(32n, p, U32.to_nat(65536), few.le(p, h), fits.u32(65536))
 
 # In bounds
 # ---------
@@ -167,11 +181,11 @@ def sum(+x: Nat, +i: Nat) -> {Word.add(64n, N.from(64n, Q.times2(3n, x)), N.from
   N.add(Q.times2(3n, x), Q.times2(3n, i), 64n)
 
 # the words of p pages end before their last byte
-def bound.up(+j: Nat, +p: Nat, h: {Nat.is_lt(j, Pages.words(p)) == True{} : Bool}) -> {Nat.is_le(Q.times2(3n, 1n+j), Q.times2(16n, p)) == True{} : Bool}:
+def bound.up(+j: Nat, +p: Nat, h: Has(p, j)) -> {Nat.is_le(Q.times2(3n, 1n+j), Q.times2(16n, p)) == True{} : Bool}:
   %Equal.sym(Nat, Q.times2(16n, p), Q.times2(3n, Q.times2(13n, p)), times2.twice(13n, 3n, p)) : {Nat.is_le(Q.times2(3n, 1n+j), _) == True{} : Bool}
-  times2.le(3n, 1n+j, Q.times2(13n, p), (%pages.words(p) : {Nat.is_le(1n+j, _) == True{} : Bool}; K.lt.le(j, Pages.words(p), h) : {Nat.is_le(1n+j, Q.times2(13n, p)) == True{} : Bool}))
+  times2.le(3n, 1n+j, Q.times2(13n, p), (%pages.words(p) : {Nat.is_le(1n+j, _) == True{} : Bool}; K.lt.le(j, Pages.words(p), has.lt(p, j, h)) : {Nat.is_le(1n+j, Q.times2(13n, p)) == True{} : Bool}))
 
-def bound.word(+x: Nat, +i: Nat, +p: Nat, h: {Nat.is_lt(Nat.add(x, i), Pages.words(p)) == True{} : Bool}) ->
+def bound.word(+x: Nat, +i: Nat, +p: Nat, h: Has(p, Nat.add(x, i))) ->
   {Nat.is_le(Nat.add(Nat.add(Q.times2(3n, x), Q.times2(3n, i)), 8n), Q.times2(16n, p)) == True{} : Bool}:
   %times2.add(3n, x, i) : {Nat.is_le(Nat.add(_, 8n), Q.times2(16n, p)) == True{} : Bool}
   %times2.add(3n, Nat.add(x, i), 1n) : {Nat.is_le(_, Q.times2(16n, p)) == True{} : Bool}
@@ -183,7 +197,7 @@ def Pages(p: Nat, m: Mm.Wasm.Bytes) -> Mm.Wasm.Mem:
   Mm.Wasm.Mem{False{}, N.from(64n, p), None{}, m}
 
 def load.word(+x: Nat, +i: Nat, +p: Nat, +m: Mm.Wasm.Bytes, +hp: {N.fits(64n, p) == True{} : Bool}, +hx: {N.fits(64n, Q.times2(3n, x)) == True{} : Bool}, +hi: {N.fits(64n, Q.times2(3n, i)) == True{} : Bool},
-  +h: {Nat.is_lt(Nat.add(x, i), Pages.words(p)) == True{} : Bool}) ->
+  +h: Has(p, Nat.add(x, i))) ->
   {Mm.Wasm.Mem.load(8n, Pages(p, m), N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i))) == Some{Mem.word(Nat.add(x, i), m)} : Maybe<&2, Word(64n)>}:
   +j = Nat.add(x, i)
   +a = N.from(64n, Q.times2(3n, j))
@@ -195,7 +209,7 @@ def load.word(+x: Nat, +i: Nat, +p: Nat, +m: Mm.Wasm.Bytes, +hp: {N.fits(64n, p)
   Equal.cong(Word(32n), Maybe<&2, Word(64n)>, w => Some{M.Tree.read(8n, w, m)}, Sd.Word.low(32n, 32n, a), Mw.addr(False{}, False{}, False{}, N.from(29n, j)), addr.bits(False{}, False{}, False{}, j))
 
 def store.word(+x: Nat, +i: Nat, +p: Nat, +m: Mm.Wasm.Bytes, +v: Word(64n), +hp: {N.fits(64n, p) == True{} : Bool}, +hx: {N.fits(64n, Q.times2(3n, x)) == True{} : Bool}, +hi: {N.fits(64n, Q.times2(3n, i)) == True{} : Bool},
-  +h: {Nat.is_lt(Nat.add(x, i), Pages.words(p)) == True{} : Bool}) ->
+  +h: Has(p, Nat.add(x, i))) ->
   {Mm.Wasm.Mem.store(8n, Pages(p, m), N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i)), v) == Some{Pages(p, Mem.set(Nat.add(x, i), m, v))} : Maybe<&2, Mm.Wasm.Mem>}:
   +j = Nat.add(x, i)
   +a = N.from(64n, Q.times2(3n, j))
@@ -223,7 +237,7 @@ def bit.up(b: Bool, +n: Nat, +k: Nat, +h: {Nat.is_le(1n+n, k) == True{} : Bool})
     case True{}:
       times2.le(1n, 1n+n, k, h)
 
-def bound.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +p: Nat, h: {Nat.is_lt(j, Pages.words(p)) == True{} : Bool}) ->
+def bound.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +p: Nat, h: Has(p, j)) ->
   {Nat.is_le(Nat.add(Nat.add(Addr(b0, b1, b2, j), 0n), 1n), Q.times2(16n, p)) == True{} : Bool}:
   %Equal.sym(Nat, Nat.add(Addr(b0, b1, b2, j), 0n), Addr(b0, b1, b2, j), K.add.zero(Addr(b0, b1, b2, j))) : {Nat.is_le(Nat.add(_, 1n), Q.times2(16n, p)) == True{} : Bool}
   %K.add.comm(1n, Addr(b0, b1, b2, j)) : {Nat.is_le(_, Q.times2(16n, p)) == True{} : Bool}
@@ -244,7 +258,7 @@ def sum.zero(+n: Nat) -> {Word.add(64n, N.from(64n, n), N.from(64n, 0n)) == N.fr
   W.adc.zero(64n, N.from(64n, n))
 
 def load.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +p: Nat, +m: Mm.Wasm.Bytes, +hp: {N.fits(64n, p) == True{} : Bool}, +hx: {N.fits(64n, Addr(b0, b1, b2, j)) == True{} : Bool},
-  +h: {Nat.is_lt(j, Pages.words(p)) == True{} : Bool}) ->
+  +h: Has(p, j)) ->
   {Mm.Wasm.Mem.load(1n, Pages(p, m), N.from(64n, Addr(b0, b1, b2, j)), N.from(64n, 0n)) == Some{Mem.byte(b0, b1, b2, j, m)} : Maybe<&2, Word(8n)>}:
   +a = N.from(64n, Addr(b0, b1, b2, j))
   %Equal.sym(Bool, Mm.Wasm.Mem.fits(N.from(64n, p), Word.add(80n, Mm.Wasm.Mem.wide(a), Mm.Wasm.Mem.wide(N.from(64n, 0n))), N.from(64n, 1n)), True{},
@@ -257,7 +271,7 @@ def load.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +p: Nat, +m: Mm.Wasm.Byt
   Equal.cong(Word(8n), Maybe<&2, Word(8n)>, w => Some{w}, Sd.Word.cat(8n, 0n, Mm.Wasm.Bytes.get.go(32n, 32n, a, m), WNil{}), Mm.Wasm.Bytes.get.go(32n, 32n, a, m), alone(Mm.Wasm.Bytes.get.go(32n, 32n, a, m)))
 
 def store.byte(+b0: Bool, +b1: Bool, +b2: Bool, +j: Nat, +p: Nat, +m: Mm.Wasm.Bytes, +v: Word(8n), +hp: {N.fits(64n, p) == True{} : Bool}, +hx: {N.fits(64n, Addr(b0, b1, b2, j)) == True{} : Bool},
-  +h: {Nat.is_lt(j, Pages.words(p)) == True{} : Bool}) ->
+  +h: Has(p, j)) ->
   {Mm.Wasm.Mem.store(1n, Pages(p, m), N.from(64n, Addr(b0, b1, b2, j)), N.from(64n, 0n), v) == Some{Pages(p, Mem.byte.set(b0, b1, b2, j, m, v))} : Maybe<&2, Mm.Wasm.Mem>}:
   +a = N.from(64n, Addr(b0, b1, b2, j))
   %Equal.sym(Bool, Mm.Wasm.Mem.fits(N.from(64n, p), Word.add(80n, Mm.Wasm.Mem.wide(a), Mm.Wasm.Mem.wide(N.from(64n, 0n))), N.from(64n, 1n)), True{},
@@ -314,8 +328,8 @@ def fits.lt(w: Nat, +n: Nat, +h: {Nat.is_lt(n, Q.times2(w, 1n)) == True{} : Bool
          h
          : {Nat.is_lt(Q.bit(Q.odd(n), Q.half(n)), Nat.double(Q.times2(p, 1n))) == True{} : Bool}))))
 
-def index.of(+k: Nat, +j: Nat, +p: Nat, +h: {Nat.is_lt(j, Pages.words(p)) == True{} : Bool}, +l: {Nat.is_le(p, Q.times2(k, 1n)) == True{} : Bool}) -> {N.fits(Nat.add(k, 13n), j) == True{} : Bool}:
-  fits.lt(Nat.add(k, 13n), j, K.lt.le.lt(j, Pages.words(p), Q.times2(Nat.add(k, 13n), 1n), h,
+def index.of(+k: Nat, +j: Nat, +p: Nat, +h: Has(p, j), +l: {Nat.is_le(p, Q.times2(k, 1n)) == True{} : Bool}) -> {N.fits(Nat.add(k, 13n), j) == True{} : Bool}:
+  fits.lt(Nat.add(k, 13n), j, K.lt.le.lt(j, Pages.words(p), Q.times2(Nat.add(k, 13n), 1n), has.lt(p, j, h),
     (%Equal.sym(Nat, Pages.words(p), Q.times2(13n, p), pages.words(p)) : {Nat.is_le(_, Q.times2(Nat.add(k, 13n), 1n)) == True{} : Bool};
      %Equal.sym(Nat, Q.times2(Nat.add(k, 13n), 1n), Q.times2(13n, Q.times2(k, 1n)), times2.twice(k, 13n, 1n)) : {Nat.is_le(Q.times2(13n, p), _) == True{} : Bool};
      times2.le(13n, p, Q.times2(k, 1n), l)
@@ -341,8 +355,8 @@ def most() -> {U32.to_nat(65536) == Q.times2(16n, 1n) : Nat}:
     u32.number(Q.times2(16n, 1n), shifted.fits(1n, {==})))
 
 # the index of a word of a memory has 29 bits
-def index.fits(+j: Nat, +p: Nat, +h: {Nat.is_lt(j, Pages.words(p)) == True{} : Bool}, +l: {Nat.is_le(p, U32.to_nat(65536)) == True{} : Bool}) -> {N.fits(29n, j) == True{} : Bool}:
-  index.of(16n, j, p, h, (%most() : {Nat.is_le(p, _) == True{} : Bool}; l : {Nat.is_le(p, Q.times2(16n, 1n)) == True{} : Bool}))
+def index.fits(+j: Nat, +p: Nat, +h: Has(p, j), +l: Few(p)) -> {N.fits(29n, j) == True{} : Bool}:
+  index.of(16n, j, p, h, (%most() : {Nat.is_le(p, _) == True{} : Bool}; few.le(p, l) : {Nat.is_le(p, Q.times2(16n, 1n)) == True{} : Bool}))
 
 # two indices, two words
 def other(+i: Nat, +j: Nat, +hi: {N.fits(29n, i) == True{} : Bool}, +hj: {N.fits(29n, j) == True{} : Bool}, h: {Nat.is_eq(j, i) == False{} : Bool}) -> M.Other(29n, N.from(29n, j), N.from(29n, i)):
