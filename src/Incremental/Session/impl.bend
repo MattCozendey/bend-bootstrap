@@ -271,10 +271,10 @@ type Engine is Data:
     # whether the last program was too large, so that it has only plain code
     pl: Bool}
 
-# an engine with no defs. n: how many defs the optimizer may put in place of
-# calls, in each object
-def Engine.open(n: Nat) -> Engine:
-  Engine{Bd.Runtime.obj(), Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, False{}}
+# an engine with no defs. rt: the object of the runtime; n: how many defs the
+# optimizer may put in place of calls, in each object
+def Engine.open(rt: Ob.Obj, n: Nat) -> Engine:
+  Engine{rt, Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, False{}}
 
 def Engine.runtime(st: Engine) -> Ob.Obj:
   match st:
@@ -517,7 +517,7 @@ def Prims.under(n: Nat, +t: Nm.Trie<Bk.Def>, cs: List<&2, List<&2, Word(8n)>>, j
 
 # the names that Prims.at(t, k) depends on
 def Prims.names(t: Nm.Trie<Bk.Def>, k: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
-  Prims.under(9n, t, [k], Nil{})
+  Prims.under(1n+Pm.Prims.depth(), t, [k], Nil{})
 
 def Names.has(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
   match ks:
@@ -693,10 +693,8 @@ def Compiled.engine(c: Compiled) -> Engine:
     case Compiled{_, st}:
       st
 
-def Engine.linked(st: Engine, pl: Bool) -> Engine:
-  match st:
-    case Engine{rt, ds, kn, es, us, ws, _}:
-      Engine{rt, ds, kn, es, us, ws, pl}
+def Engine.linked(+st: Engine, pl: Bool) -> Engine:
+  Engine{Engine.runtime(st), Engine.defs(st), Engine.known(st), Engine.entries(st), Engine.users(st), Engine.lookers(st), pl}
 
 def Compiled.end(m: Maybe<&2, List<&2, Word(8n)>>, +st: Engine) -> Compiled:
   match m:
@@ -705,10 +703,8 @@ def Compiled.end(m: Maybe<&2, List<&2, Word(8n)>>, +st: Engine) -> Compiled:
     case None{}:
       Compiled{Bd.Book.plain(Engine.runtime(st), Engine.defs(st), Engine.known(st)), Engine.linked(st, True{})}
 
-def Compiled.of(w: Bd.Walked<Engine>) -> Compiled:
-  match w:
-    case Bd.Walked{l, st}:
-      Compiled.end(Bd.Linker.module(l), st)
+def Compiled.of(+w: Bd.Walk<Engine>) -> Compiled:
+  Compiled.end(Bd.Walk.module(~Engine, w), Bd.Walk.state(~Engine, w))
 
 # the module of the defs, and the engine with all its objects
 def Engine.compile(+st: Engine) -> Compiled:

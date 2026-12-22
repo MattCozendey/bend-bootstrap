@@ -3,6 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Drive/impl.bend as Dr
+import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
 import ../../Incremental/Session/impl.bend as En
 
@@ -54,7 +55,7 @@ type Turn is Data:
 # a server without a book. n: how many defs the optimizer may put in place of
 # calls, in each object
 def Server.open(n: Nat) -> Server:
-  Server{En.Engine.open(n), 0}
+  Server{En.Engine.open(Bd.Runtime.obj(), n), 0}
 
 # Turns
 # -----

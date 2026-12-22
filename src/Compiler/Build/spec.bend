@@ -255,8 +255,8 @@ def Homes.functions(hs: List<&2, Nt.Home>, +b: Bd.Book, +t: Numbering) -> List<&
 law every_function_has_the_right_origin:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
-  for has: {Bd.Book.build(n, ds) != Nil{} : List<&2, Word(8n)>}
+  for has: {Bd.Book.build(Bd.Runtime.obj(), n, ds) != Nil{} : List<&2, Word(8n)>}
   exs m: Nat
   exs hs: List<&2, Nt.Home>
   exs t: Numbering
-  {Module.functions(Bd.Book.build(n, ds)) == Some{Homes.functions(Con{Nt.Home.rt{}, hs}, Bd.Book{Bd.Defs.of(ds), Bd.Known.of(m, ds)}, t)} : Maybe<&2, List<&2, Function>>}
+  {Module.functions(Bd.Book.build(Bd.Runtime.obj(), n, ds)) == Some{Homes.functions(Con{Nt.Home.rt{}, hs}, Bd.Book{Bd.Defs.of(ds), Bd.Known.of(m, ds)}, t)} : Maybe<&2, List<&2, Function>>}

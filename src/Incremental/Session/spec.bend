@@ -8,6 +8,7 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
+import ../../Compiler/Object/impl.bend as Ob
 import ../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as Inc
 import ./impl.bend as En
@@ -70,10 +71,12 @@ def Books.same(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>) -> Data:
 
 # LAW, incremental equals fresh: after any steps xs, an engine of the fuel n gives
 # exactly the bytes that a fresh compile with the fuel n gives of the final book;
-# or of any book ds that has the same defs as the final one, in whatever order
+# or of any book ds that has the same defs as the final one, in whatever order. rt:
+# the object of the runtime, which both put into the module
 law incremental_equals_fresh:
+  for +rt: Ob.Obj
   for +n: Nat
   for +xs: List<&2, Step>
   for +ds: List<&2, Bk.Def>
   for +same: Books.same(ds, Book.steps(xs, Nil{}))
-  {En.Compiled.module(En.Engine.compile(Engine.steps(xs, En.Engine.open(n)))) == Bd.Book.build(n, ds) : List<&2, Word(8n)>}
+  {En.Compiled.module(En.Engine.compile(Engine.steps(xs, En.Engine.open(rt, n)))) == Bd.Book.build(rt, n, ds) : List<&2, Word(8n)>}
