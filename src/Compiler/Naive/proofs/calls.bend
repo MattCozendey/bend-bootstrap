@@ -4,6 +4,8 @@
 # The theorems of fwd.bend and bwd.bend hold from any state that is Ok, on any
 # frames kf. Here they are for the call of a value g: one that an earlier run
 # gave, or a def (Gh.G.ref).
+#
+# final.bend is imported only for the fills of the laws of ../spec.bend.
 
 import Base
 import ../../../Book/impl.bend as Bk
@@ -27,6 +29,7 @@ import ./bytes.bend as By
 import ./sima.bend as Sa
 import ./sims.bend as Ss
 import ./sigs.bend as Sg
+import ./final.bend as Fi
 
 # Lists of values
 # ---------------
