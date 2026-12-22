@@ -8,7 +8,6 @@ import Base
 import ../../Naive/proofs/kit.bend as K
 import ../../Flow/impl.bend as Fl
 import ../../Flat/impl.bend as Fa
-import ../impl.bend as Dr
 import ./rel.bend as R
 import ./run.bend as N
 import ./run_spec.bend as W

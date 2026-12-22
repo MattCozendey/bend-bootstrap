@@ -11,17 +11,20 @@ import ./gc_lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_ensure.bend as En
 import ./gc_need.bend as Nd
+import ./gc_sim.bend as Se
 
 # What is known of the memory
 # ---------------------------
 
-# the engine g has the memory for the address e, and for one grow more
+# the memory reaches the address e; or the engine g has the memory for it, and for one
+# grow more
 def Roomy(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +e: Nat) -> Data:
   match lq:
     case Sp.Lim.none{}:
       Unit
     case Sp.Lim.most{_, _}:
-      Sp.And({Hp.Eng.oks(g) == Nil{} : List<&2, Bool>}, Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(Hp.Eng.max(g), Nt.Page.words())))
+      Sp.Alt(Sp.Le(e, Nat.mul(Hp.Eng.pages(g), Nt.Page.words())),
+        Sp.And({Hp.Eng.oks(g) == Nil{} : List<&2, Bool>}, Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(Hp.Eng.max(g), Nt.Page.words()))))
 
 # the bounds of a run, when Reg.full is at full
 def Bound(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +full: Nat) -> Data:
@@ -95,12 +98,20 @@ def stop.no(-G: Type, +y: Rt.Layout, +g: Hp.Eng, +h: Hp.Eng, +e: Nat, +end: Nat,
     case Inr{l}:
       K.ff(G, limit.no(Nt.Page.words(), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), e, end, limit.sum(y, Hp.Eng.pages(h), Hp.Eng.max(g), end, pg, l), lt, room))
 
+# the memory does not shrink
+def grown.end(+g: Hp.Eng, +h: Hp.Eng, -end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, gr: En.Grown(g, h)) -> Sp.Le(Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), end):
+  (_, (le, _)) = gr
+  %Equal.sym(Nat, end, Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), pg) : Sp.Le(Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), _)
+  L.le.mul(Hp.Eng.pages(g), Hp.Eng.pages(h), Nt.Page.words(), le)
+
 def reach.no(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +h: Hp.Eng, +end: Nat, run: {En.Ensure(k, e, m, r, g, fs) == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, Hp.Regs.ended(r, end), h)} : Nt.Res},
   pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, gr: En.Grown(g, h), lt: Sp.Le(1n+end, e), why: En.Stopped(y, g, h), room: Roomy(y, lq, g, e)) -> Reach(y, lq, k, e, m, r, g, fs):
   match lq room:
     case Sp.Lim.none{} _:
       Inr{(h, (end, (run, (gr, ({==}, why)))))}
-    case Sp.Lim.most{+l, +a0} Tuple{nil, rm}:
+    case Sp.Lim.most{+l, +a0} Inl{there}:
+      Se.no.both(Reach(y, Sp.Lim.most{l, a0}, k, e, m, r, g, fs), end, e, lt, K.le.trans(e, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), end, there, grown.end(g, h, end, pg, gr)))
+    case Sp.Lim.most{+l, +a0} Inr{Tuple{nil, rm}}:
       stop.no(Reach(y, Sp.Lim.most{l, a0}, k, e, m, r, g, fs), y, g, h, e, end, pg, lt, nil, rm, why)
 
 def reach.of(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, s: En.Ensured(y, k, e, m, r, g, fs), room: Roomy(y, lq, g, e)) -> Reach(y, lq, k, e, m, r, g, fs):
@@ -123,12 +134,15 @@ def engine.later(g: Hp.Eng, h: Hp.Eng, gr: En.Grown(g, h), ok: En.Engine(g)) -> 
     case Hp.Eng{_, +max, _} Hp.Eng{_, +max2, _} Tuple{e, Tuple{_, Tuple{le, _}}} Tuple{_, most}:
       (le, (%Equal.sym(Nat, max2, max, e) : Sp.Le(_, U32.to_nat(Sp.Pages.most())); most : Sp.Le(max2, U32.to_nat(Sp.Pages.most()))))
 
-def reach.eng(+k: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +some: Sp.Le(1n, Rt.Layout.grow(y)), +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, g: Hp.Eng,
-  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +fuel: Sp.Le(2n+Hp.Eng.max(g), k), room: Roomy(y, lq, g, e)) -> Reach(y, lq, k, e, m, r, g, fs):
+def ensured.eng(+k: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +some: Sp.Le(1n, Rt.Layout.grow(y)), +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, g: Hp.Eng,
+  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +fuel: Sp.Le(2n+Hp.Eng.max(g), k)) -> En.Ensured(y, k, e, m, r, g, fs):
   match g ok:
     case Hp.Eng{+pages, +max, +oks} Tuple{le, most}:
-      reach.of(y, lq, k, e, m, r, Hp.Eng{pages, max, oks}, fs, En.ensure.run(k, y, fs, found, some, e, m, r, pages, max, M.le.or(e, Sp.Regs.end(r)), M.le.or(Nat.add(Rt.Layout.grow(y), pages), max), oks, pg, le, most,
-        K.le.trans(2n+max, k, Nat.add(k, pages), fuel, K.le.add(k, pages))), room)
+      En.ensure.run(k, y, fs, found, some, e, m, r, pages, max, M.le.or(e, Sp.Regs.end(r)), M.le.or(Nat.add(Rt.Layout.grow(y), pages), max), oks, pg, le, most, K.le.trans(2n+max, k, Nat.add(k, pages), fuel, K.le.add(k, pages)))
+
+def reach.eng(+k: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +some: Sp.Le(1n, Rt.Layout.grow(y)), +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng,
+  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +fuel: Sp.Le(2n+Hp.Eng.max(g), k), room: Roomy(y, lq, g, e)) -> Reach(y, lq, k, e, m, r, g, fs):
+  reach.of(y, lq, k, e, m, r, g, fs, ensured.eng(k, y, fs, found, some, e, m, r, g, pg, ok, fuel), room)
 
 # Two parts of a run
 # ------------------

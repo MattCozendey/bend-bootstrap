@@ -161,14 +161,15 @@ def from.reserved(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2
   +bd: Re.Bound(y, lq, g, Rs.Regs.full(r)), +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), p: Rs.Pre, +pre: Rs.Pre.is(y, lq, new, old, Rs.Regs.full(r), Sp.Regs.end(r), p),
   +kept: Rs.Kept(y, lq, p, 1n, m, r, g, Rs.Reserve(2n+k, 1n, m, r, g, fs))) -> Ended(y, lq, fs, m, r, g, x, b):
   match r good p pre kept:
-    case Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{fine, Tuple{linked, rest}} Rs.Pre{+hp, +top} Tuple{fn, Tuple{ho, Tuple{fo, Tuple{te, rt}}}} Inl{Tuple{h, Tuple{end1, Tuple{run, Tuple{pg1, Tuple{gr, ge}}}}}}:
+    case Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{fine, Tuple{linked, rest}} Rs.Pre{+hp, +top} Tuple{fn, Tuple{ho, Tuple{fo, Tuple{te, rt}}}} Inl{Tuple{h, Tuple{end1, Tuple{run, Tuple{pg1, Tuple{gr, Tuple{up, ge}}}}}}}:
       +a = Sp.Alloc.words(b)
       +r0 = {Sp.Regs{hp0, lim0, from, to, top0, full, end, next} : Sp.Regs}
       +r1 = {Sp.Regs{hp, Rt.Layout.lim(y), from, to, 1n+top, full, end1, next} : Sp.Regs}
       +nt = K.le.trans(1n+top, Ga.Gather.arg(y, hp, 1n, top), end1, L.le.up(Nat.sub(hp, Rt.Layout.start(y)), 1n+top), ge)
       +ok1 = Re.engine.later(g, h, gr, ok)
       from.gathered(y, fine, lq, fs, m, r0, g, x, b, small, end, ok, k, top, r1, h, end1, (linked, (le, (pg, (pg1, (nt, (run, steps)))))), En.cap.of(h, end1, ok1, pg1), grants, gr,
-        Ga.gather.run(k, y, lq, fs, One(x), a, (fine, (linked, rest)), top, Nt.Mem.put([next], m, top), hp, from, to, full, end1, next, h, new, old, pg1, ok1, Mj.enough.later(g, h, k, gr, enough), fn, fo, ho, ge, Re.bound.later(y, lq, g, h, full, gr, bd), rt,
+        Ga.gather.run(k, y, lq, fs, One(x), a, (fine, (linked, rest)), top, Nt.Mem.put([next], m, top), hp, from, to, full, end1, next, h, new, old, pg1, ok1, Mj.enough.later(g, h, k, gr, enough), fn, fo, ho, ge, Re.bound.later(y, lq, g, h, full, gr, bd),
+          Ga.rooted.later(y, lq, Nat.sub(hp, Rt.Layout.start(y)), top, full, end, end1, rt, up),
           Cl.roots.at(y, fine, m, new, old, [next], One(x), (holds, Unit{}), hp, top, fn, ho, fo)))
     case +r0 Tuple{_, Tuple{linked, _}} _ _ Inr{Tuple{h, Tuple{t, Tuple{run, Tuple{e, Tuple{gr, Tuple{no, why}}}}}}}:
       +s = Hp.State.of(m, r0, g)

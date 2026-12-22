@@ -42,6 +42,21 @@ gc_code, gc_locals, gc_bytes   the codes of Rt.collect and Rt.alloc in parts
 gc_size, gc_head   Native's test of a new cell. gc_head counts up to Cell.limit() three
            times (about 20 s), so it is a file of its own
 
+Rt.gather waits when it can
+---------------------------
+An old space that ends past Reg.full may get twice that size, if Rt.ensure gives the
+memory to collect it then. If not, the old space is collected at once. For the proof:
+- Lim.bounds (gc_spec) has two cases: the old space ends at m + Reg.full at most, or
+  Regs.ready holds (the memory is there to collect it).
+- Roomy (gc_reach), Asks (gc_room) and Rooted (gc_gather) have the same second case:
+  then Rt.ensure finds the memory there, and grows nothing.
+- Layout.fine has two facts more. A grow has at most twice the words of the nursery:
+  for free.le, after a longer old space. Layout.again is small: for the sums of Rt.gather.
+- The proof does not use what the second test of Rt.gather says: both ways are safe. So
+  another test (say, three times the size) changes only Code.late, Test.is and the
+  lemmas test.* of gc_gather.
+- ../../Select/proofs/valid_rt.bend lists each number that the code of Rt.gather holds.
+
 Ways of working
 ---------------
 - chk.sh FILE checks the proofs, but not the statements of laws. `bun run bendcheck FILE`

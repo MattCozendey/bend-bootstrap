@@ -1,0 +1,39 @@
+PACKAGE "drive" (laws of run_spec.bend: recall.ok, run.ok, tpl.ok): from acts to blocks
+=======================================================================================
+DONE. Each file checks alone with tools/bend-synth/chk.sh (fail=0). The three laws reach no open law, also through the
+files of the other packages.
+
+HOW run.ok GOES
+The law speaks of the code of a run only when the run gives one, and of the world after it. So the induction (run.go) does
+not carry the equation: it shows Do.Does(r, cx, x, q, p, env, fs) for the result r of Drive.run, which is a function: from
+the blocks of the last world (Todos.own) and the entries (Entries, a function, so it can be used once) to N.Runs. In a fork
+only the branch that K takes gets the entries.
+What the run needs of an earlier world comes from the last one: Do.early gives Todos.own of a world w0 before the run, since
+the worlds only grow (world_run.bend).
+
+FILES (each imports only files above it)
+- drive_recall.bend  LAW recall.ok. Hit.acted is Dr.Recall.hit with the act of the jump as a parameter: else each comparison
+                     unfolds the fuel of St.goto (2 s each).
+- drive_ops.bend     the step of one instruction in a program, from what it does alone: bind.then (R.Bind.ran), fork.then
+                     (R.Fork.way), num.then, push.then. bind.words, fork.words: the words it needs.
+- drive_long.bend    each instruction adds its values at the end: bind.longer, fork.going, longer.snoc, longer.append.
+- drive_plain.bend   the jump back to the plain version (plain.end). first.vals: the first levels name the values that the
+                     block got; plain.pos, plain.words, plain.rank: the same place, at most as many words, a smaller rank.
+                     Later.on(cx, u): the block u is not the first one of the calls of a def; fn.rank, called.not.
+- drive_does.bend    Does, early; one lemma for each kind of step: bind.does, guard.does, fork.does (Ways, Paths),
+                     chosen.does, shape.does.
+- drive_back.bend    steps that write a jump back: plain.does (the world has the number of the plain version from then on),
+                     guard.back, arm.paths (Act.shape), way.paths (Act.fork).
+- drive_end.bend     Dr.End.code: push.does (the frames), then the last instruction (ret.right .. box.runs); act.does.
+- drive_hold.bend    a closure that the code builds: clo.den (it stands for what R.Clo.den says), hold.imm (no values: a
+                     constant), hold.loc (the code binds it), held.of.
+- drive_run.bend     LAW run.ok: run.go. Here: what stays the same in a block.
+- drive_move.bend    what K does and held does not depend on where a block starts: runs.move, from one R.Cx to another one
+                     with the same E, s0 and w0.
+- drive_tpl.bend     LAW tpl.ok: block.does starts the relation where the block starts (begun.of), then run.go.
+
+WHAT CHANGED FOR THESE LAWS (scratchpad/design/brief-t3.txt)
+38: Dr.Tpl.plain says 0n for the values that the environment of a block of the way frame needs.
+39: the premise S.Ctx.after(cx, lo) of run.ok and tpl.ok.
+Both holes were in what the law says of acts that Drive does not make, or makes seldom; tests with real blocks did not
+find them.

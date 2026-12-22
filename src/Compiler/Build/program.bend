@@ -321,14 +321,17 @@ law prog.words:
 # Laws of the module (Build and Link)
 # -----------------------------------
 
+# w is the module of the program of the book ds with the homes hs, for some hs
+def Module.of(+n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>) -> Data:
+  Sigma<&2, &2, List<&2, Nt.Home>, hs => Sigma<&2, &2, Homes.are_ok(n, ds, hs), _ => {Ls.Source.module(Ss.Prog.source(Book.prog(n, ds, hs))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>>
+
 # LAW: a module of the book ds is the module of its program with some homes
 law module.prog:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for +w: List<&2, Word(8n)>
   for e: {Bd.Book.module(Bd.Runtime.obj(), Bd.Defs.of(ds), Bd.Known.of(n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
-  exs hs: List<&2, Nt.Home>
-  Homes.are_ok(n, ds, hs) & {Ls.Source.module(Ss.Prog.source(Book.prog(n, ds, hs))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  Module.of(n, ds, w)
 
 # LAW: a book has a module of its plain code when its program may use less than 2^32 bytes
 # (Program.need): so when it has at most 2^26 - 2^18 nodes in its data form

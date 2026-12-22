@@ -20,7 +20,6 @@ import ./run.bend as N
 import ./run_spec.bend as W
 import ./code_kit.bend as Ki
 import ./world_grows.bend as G
-import ./world_fits.bend as F
 import ./world_run.bend as Ru
 import ./world_rounds.bend as Wr
 import ./call_arith.bend as Ar

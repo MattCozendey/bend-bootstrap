@@ -82,7 +82,7 @@ def fixed.some(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(1n, Sp.Need.fixe
   K.le.trans(1n, old, Nat.add(old, rest), K.le.trans(1n, Rt.Layout.start(y), old, K.le.trans(1n, 4n, Rt.Layout.start(y), {==}, Mj.fine.start(y, fine)), K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y))), K.le.add(old, rest))
 
 def fine.input(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(Nat.mul(U32.to_nat(Sp.Pages.most()), Nt.Page.words()), Nat.mul(4n, 1n+Rt.Layout.input(y))):
-  (_, (_, (_, (_, (_, (_, (_, h))))))) = fine
+  (_, (_, (_, (_, (_, (_, (_, (h, _)))))))) = fine
   h
 
 def large.none(+y: Rt.Layout, +fine: Sp.Layout.fine(y), q: Sp.Lim, +g: Hp.Eng, +x: Sp.Tree, +b: Nat, +lt: Sp.Le(1n+Rt.Layout.input(y), b), +most: Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most())), grants: Sp.Lim.grants(y, q, Hp.Eng.max(g), Hp.Eng.oks(g)),

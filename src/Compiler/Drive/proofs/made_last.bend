@@ -5,7 +5,6 @@
 # def's calls. That one starts at the same place of K. The plain code has this block too.
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -22,11 +21,9 @@ import ./rel.bend as R
 import ./run.bend as N
 import ./run_kit.bend as Rk
 import ./run_spec.bend as W
-import ./tab_nat.bend as Tn
 import ./code_kit.bend as Ki
 import ./code_sym.bend as Sy
 import ./name_fun.bend as Nf
-import ./call_few.bend as F
 import ./call_take.bend as Ta
 import ./call_words.bend as Wo
 import ./call_goes.bend as Go

@@ -210,12 +210,63 @@ def most.le(+y: Rt.Layout, +k: U32, +h: {Most.test(y, k) == True{} : Bool}) -> S
   %M.lit.twice(13n, k, K.and.l(t, u, r)) : {Nat.is_le(_, U32.to_nat(Bytes.u32(y))) == True{} : Bool}
   M.lit.le(M.Twice(13n, k), Bytes.u32(y), K.and.r(t, u, r))
 
+# The nursery
+# -----------
+
+def Double.eq(+b: U32, +n: Nat, +h: {Sum.fits(b, b) == True{} : Bool}, +e: {U32.to_nat(b) == n : Nat}) -> {U32.to_nat(U32.add(b, b)) == Nat.mul(2n, n) : Nat}:
+  sum(b, b, n, Nat.add(n, 0n), h, e, Equal.trans(Nat, U32.to_nat(b), n, Nat.add(n, 0n), e, Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n))))
+
+def Turn.test(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{_, +b, _, _, _, +f, _}:
+      M.Twice.fits(13n, f) && (Sum.fits(b, b) && U32.is_le(M.Twice(13n, f), U32.add(b, b)))
+
+# a grow has at most twice the words of the nursery
+def turn.le(y: Rt.Layout, +h: {Turn.test(y) == True{} : Bool}) -> Sp.Le(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.mul(2n, Rt.Layout.nursery(y))):
+  match y:
+    case Rt.Layout{_, +b, _, _, _, +f, _}:
+      +t = M.Twice.fits(13n, f)
+      +u = Sum.fits(b, b)
+      +v = U32.is_le(M.Twice(13n, f), U32.add(b, b))
+      +r = K.and.r(t, u && v, h)
+      %Double.eq(b, U32.to_nat(b), K.and.l(u, v, r), {==}) : {Nat.is_le(Nat.mul(U32.to_nat(f), Nt.Page.words()), _) == True{} : Bool}
+      %M.pages.twice(U32.to_nat(f)) : {Nat.is_le(_, U32.to_nat(U32.add(b, b))) == True{} : Bool}
+      %M.lit.twice(13n, f, K.and.l(t, u && v, h)) : {Nat.is_le(_, U32.to_nat(U32.add(b, b))) == True{} : Bool}
+      M.lit.le(M.Twice(13n, f), U32.add(b, b), K.and.r(u, v, r))
+
+def Again.u32(+b: U32, +c: U32) -> U32:
+  +s = U32.add(b, c)
+  U32.add(U32.add(s, s), 72)
+
+def Again.test(y: Rt.Layout, +k: U32) -> Bool:
+  match y:
+    case Rt.Layout{_, +b, +c, _, _, _, _}:
+      +s = U32.add(b, c)
+      Sum.fits(b, c) && (Sum.fits(s, s) && (Sum.fits(U32.add(s, s), 72) && U32.is_le(Again.u32(b, c), k)))
+
+def again.le(y: Rt.Layout, +k: U32, +h: {Again.test(y, k) == True{} : Bool}) -> Sp.Le(Rt.Layout.again(y), U32.to_nat(k)):
+  match y:
+    case Rt.Layout{_, +b, +c, _, _, _, _}:
+      +s = U32.add(b, c)
+      +n = Nat.add(U32.to_nat(b), U32.to_nat(c))
+      +t1 = Sum.fits(b, c)
+      +t2 = Sum.fits(s, s)
+      +t3 = Sum.fits(U32.add(s, s), 72)
+      +t4 = U32.is_le(Again.u32(b, c), k)
+      +r1 = K.and.r(t1, t2 && (t3 && t4), h)
+      +r2 = K.and.r(t2, t3 && t4, r1)
+      +e = sum(b, c, U32.to_nat(b), U32.to_nat(c), K.and.l(t1, t2 && (t3 && t4), h), {==}, {==})
+      %sum(U32.add(s, s), 72, Nat.mul(2n, n), 72n, K.and.l(t3, t4, r2), Double.eq(s, n, K.and.l(t2, t3 && t4, r1), e), {==}) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool}
+      M.lit.le(Again.u32(b, c), k, K.and.r(t3, t4, r2))
+
 def fine(+y: Rt.Layout, h1: {Start.test(y) == True{} : Bool}, h2: {Spare.test(y) == True{} : Bool}, h3: {Nursery.test(y) == True{} : Bool}, h4: {Old.test(y) == True{} : Bool},
-  h5: {Grow.test(y) == True{} : Bool}, h6: {Slack.test(y, Sp.Ask.most()) == True{} : Bool}, h7: {Input.test(y, Sp.Ask.most()) == True{} : Bool}, h8: {Most.test(y, Sp.Pages.most()) == True{} : Bool}) -> Sp.Layout.fine(y):
-  (start.le(y, h1), (spare.lt(y, h2), (nursery.le(y, h3), (old.le(y, h4), (grow.lt(y, h5), (slack.le(y, Sp.Ask.most(), h6), (input.le(y, Sp.Ask.most(), h7), most.le(y, Sp.Pages.most(), h8))))))))
+  h5: {Grow.test(y) == True{} : Bool}, h6: {Slack.test(y, Sp.Ask.most()) == True{} : Bool}, h7: {Input.test(y, Sp.Ask.most()) == True{} : Bool}, h8: {Most.test(y, Sp.Pages.most()) == True{} : Bool},
+  h9: {Turn.test(y) == True{} : Bool}, h10: {Again.test(y, Sp.Again.most()) == True{} : Bool}) -> Sp.Layout.fine(y):
+  (start.le(y, h1), (spare.lt(y, h2), (nursery.le(y, h3), (old.le(y, h4), (grow.lt(y, h5), (slack.le(y, Sp.Ask.most(), h6), (input.le(y, Sp.Ask.most(), h7), (most.le(y, Sp.Pages.most(), h8),
+    (turn.le(y, h9), again.le(y, Sp.Again.most(), h10))))))))))
 
 def fine.main() -> Sp.Layout.fine(Rt.Layout.main()):
-  fine(Rt.Layout.main(), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
+  fine(Rt.Layout.main(), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
 # The words that every run needs
 # ------------------------------

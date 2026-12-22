@@ -6,7 +6,6 @@
 
 import Base
 import ../../Naive/proofs/kit.bend as K
-import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../impl.bend as Dr
@@ -18,6 +17,8 @@ import ./code_kit.bend as Ki
 import ./world_grows.bend as G
 import ./world_rounds.bend as Wr
 import ./made_list.bend as L
+# the law tpl.ok is filled in this file
+import ./drive_tpl.bend as Tp
 
 # The template of a block
 # -----------------------

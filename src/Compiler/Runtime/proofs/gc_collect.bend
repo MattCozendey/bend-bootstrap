@@ -187,13 +187,14 @@ def from.reserved(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2
   +holds: Sp.Holds.all(xs, m, new, old, ws), +k: Nat, +ok: En.Engine(g), +enough: Rm.Enough(g, k), +steps: Sp.Le(3n+k, Sp.Steps(Hp.Eng.max(g))), +b: Re.Bound(y, lq, g, Rs.Regs.full(r)), +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)),
   p: Rs.Pre, +pre: Rs.Pre.is(y, lq, new, old, Rs.Regs.full(r), Sp.Regs.end(r), p), +kept: Rs.Kept(y, lq, p, Sp.Tree.count(xs), m, r, g, Rs.Reserve(2n+k, Sp.Tree.count(xs), m, r, g, fs))) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f):
   match r good p pre kept:
-    case Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{fine, Tuple{linked, Tuple{few, rest}}} Rs.Pre{+hp, +top} Tuple{fn, Tuple{ho, Tuple{fo, Tuple{te, rt}}}} Inl{Tuple{h, Tuple{end1, Tuple{run, Tuple{pg1, Tuple{gr, le}}}}}}:
+    case Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{fine, Tuple{linked, Tuple{few, rest}}} Rs.Pre{+hp, +top} Tuple{fn, Tuple{ho, Tuple{fo, Tuple{te, rt}}}} Inl{Tuple{h, Tuple{end1, Tuple{run, Tuple{pg1, Tuple{gr, Tuple{up, le}}}}}}}:
       +n = Sp.Tree.count(xs)
       +r0 = {Sp.Regs{hp0, lim0, from, to, top0, full, end, next} : Sp.Regs}
       +r1 = {Sp.Regs{hp, Rt.Layout.lim(y), from, to, Nat.add(n, top), full, end1, next} : Sp.Regs}
       +nt = K.le.trans(Nat.add(n, top), Ga.Gather.arg(y, hp, n, top), end1, L.le.up(Nat.sub(hp, Rt.Layout.start(y)), Nat.add(n, top)), le)
       from.gathered(y, lq, fs, m, r0, g, ws, xs, a, f, k, top, r1, h, end1, (linked, (few, (Hp.holds.count(xs, m, new, old, ws, holds), (pg1, (nt, (run, steps)))))), grants, gr,
-        Ga.gather.run(k, y, lq, fs, xs, a, (fine, (linked, (few, rest))), top, Nt.Mem.put(ws, m, top), hp, from, to, full, end1, next, h, new, old, pg1, Re.engine.later(g, h, gr, ok), Mj.enough.later(g, h, k, gr, enough), fn, fo, ho, le, Re.bound.later(y, lq, g, h, full, gr, b), rt,
+        Ga.gather.run(k, y, lq, fs, xs, a, (fine, (linked, (few, rest))), top, Nt.Mem.put(ws, m, top), hp, from, to, full, end1, next, h, new, old, pg1, Re.engine.later(g, h, gr, ok), Mj.enough.later(g, h, k, gr, enough), fn, fo, ho, le, Re.bound.later(y, lq, g, h, full, gr, b),
+          Ga.rooted.later(y, lq, Nat.sub(hp, Rt.Layout.start(y)), top, full, end, end1, rt, up),
           roots.at(y, fine, m, new, old, ws, xs, holds, hp, top, fn, ho, fo)))
     case +r0 Tuple{_, Tuple{linked, Tuple{few, _}}} _ _ Inr{Tuple{h, Tuple{t, Tuple{run, Tuple{e, Tuple{gr, Tuple{no, why}}}}}}}:
       +n = Sp.Tree.count(xs)

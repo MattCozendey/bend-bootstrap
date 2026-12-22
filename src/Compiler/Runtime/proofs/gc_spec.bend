@@ -274,13 +274,19 @@ def Lim.grants(+y: Rt.Layout, q: Lim, max: Nat, oks: List<&2, Bool>) -> Data:
     case Lim.most{l, m}:
       And({oks == Nil{} : List<&2, Bool>}, Le(Need.words(y, l, m), Nat.mul(max, Nt.Page.words())))
 
-# the old space of r is as large as q allows
+# the memory is there to collect an old space that ends at a: Rt.reserve and Rt.major
+# need no grow then
+def Regs.ready(+y: Rt.Layout, +a: Nat, +end: Nat) -> Data:
+  Le(Nat.add(Nat.add(a, a), Rt.Layout.again(y)), Nat.add(Rt.Layout.old(y), end))
+
+# the old space of r is as large as q allows: it ends at m + Reg.full at most, or the
+# memory is there to collect it
 def Lim.bounds(+y: Rt.Layout, q: Lim, r: Regs) -> Data:
   match q r:
     case Lim.none{} _:
       Unit
-    case Lim.most{l, +m} Regs{_, lim, _, _, top, +full, _, _}:
-      And(Le(full, Full.most(y, l)), And(Le(top, Nat.add(m, full)), Le(lim, Nat.add(m, full))))
+    case Lim.most{l, +m} Regs{_, +lim, _, _, +top, +full, +end, _}:
+      And(Le(full, Full.most(y, l)), Alt(And(Le(top, Nat.add(m, full)), Le(lim, Nat.add(m, full))), And(Regs.ready(y, top, end), Regs.ready(y, lim, end))))
 
 def Lim.fits(+y: Rt.Layout, +q: Lim, s: Nt.State, r: Regs) -> Data:
   match s:
@@ -397,13 +403,20 @@ def End.next(e: End) -> Data:
 def Alloc.words(+b: Nat) -> Nat:
   Nat.add(Nt.Byte.words(b), Nat.add(b, b))
 
-# what the laws ask of a layout. The last fact: no memory has room for an input
-# that is larger than the most that the host may give
+# the most words that Layout.again may count: with them the sums of Rt.gather have 32
+# bits
+def Again.most() -> U32:
+  536870912
+
+# what the laws ask of a layout. The last facts: no memory has room for an input
+# that is larger than the most that the host may give; and the nursery is not small
+# compared to a grow, and not too large
 def Layout.fine(+y: Rt.Layout) -> Data:
   And(Le(Nat.add(2n, Rt.Bottom.frame()), Rt.Layout.start(y)), And(Lt(0n, Rt.Layout.spare(y)), And(Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)),
     And(Le(Rt.Layout.old(y), Nat.mul(Rt.Layout.pages(y), Nt.Page.words())), And(Lt(0n, Rt.Layout.grow(y)),
       And(Le(Rt.Layout.slack(y), U32.to_nat(Ask.most())), And(Le(Alloc.words(Rt.Layout.input(y)), U32.to_nat(Ask.most())),
-        Le(Nat.mul(U32.to_nat(Pages.most()), Nt.Page.words()), Nat.mul(4n, 1n+Rt.Layout.input(y))))))))))
+        And(Le(Nat.mul(U32.to_nat(Pages.most()), Nt.Page.words()), Nat.mul(4n, 1n+Rt.Layout.input(y))),
+          And(Le(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.mul(2n, Rt.Layout.nursery(y))), Le(Rt.Layout.again(y), U32.to_nat(Again.most())))))))))))
 
 # Laws
 # ----

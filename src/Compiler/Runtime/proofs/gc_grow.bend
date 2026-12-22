@@ -9,6 +9,7 @@ import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
 import ./gc_mem.bend as M
+import ./gc_sim.bend as Se
 import ./gc_ensure.bend as En
 import ./gc_reach.bend as Re
 import ./gc_room.bend as Rm
@@ -27,22 +28,24 @@ def fit.ended(+y: Rt.Layout, r: Sp.Regs, -new: List<&2, Sp.Spot>, -old: List<&2,
     case Sp.Regs{_, +lim, _, _, _, _, +en, _} u Inr{Tuple{a, Tuple{b, Tuple{c, Tuple{d, e}}}}}:
       Inr{(a, (b, (c, (d, K.le.trans(Nat.add(Rt.Layout.spare(y), lim), en, end, e, u)))))}
 
-def bounds.ended(+y: Rt.Layout, lq: Sp.Lim, r: Sp.Regs, -end: Nat, h: Sp.Lim.bounds(y, lq, r)) -> Sp.Lim.bounds(y, lq, Hp.Regs.ended(r, end)):
-  match lq r h:
-    case Sp.Lim.none{} Sp.Regs{_, _, _, _, _, _, _, _} _:
+def bounds.ended(+y: Rt.Layout, lq: Sp.Lim, r: Sp.Regs, +end: Nat, +up: Sp.Le(Sp.Regs.end(r), end), h: Sp.Lim.bounds(y, lq, r)) -> Sp.Lim.bounds(y, lq, Hp.Regs.ended(r, end)):
+  match lq r up h:
+    case Sp.Lim.none{} Sp.Regs{_, _, _, _, _, _, _, _} _ _:
       Unit{}
-    case Sp.Lim.most{_, _} Sp.Regs{_, _, _, _, _, _, _, _} g:
-      g
+    case Sp.Lim.most{_, _} Sp.Regs{_, _, _, _, _, _, _, _} _ Tuple{f, Inl{b}}:
+      (f, Inl{b})
+    case Sp.Lim.most{_, _} Sp.Regs{_, +lim, _, _, +top, _, +en, _} +u Tuple{f, Inr{Tuple{a, b}}}:
+      (f, Inr{(Rm.ready.le(y, top, top, en, end, a, K.le.refl(top), u), Rm.ready.le(y, lim, lim, en, end, b, K.le.refl(lim), u))})
 
 def pages.later(+g: Hp.Eng, +h: Hp.Eng, gr: En.Grown(g, h), most: Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most()))) -> Sp.And(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most()))):
   (e, (_, (le, _))) = gr
   (le, (%Equal.sym(Nat, Hp.Eng.max(h), Hp.Eng.max(g), e) : Sp.Le(_, U32.to_nat(Sp.Pages.most())); most : Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most()))))
 
 def live.ended(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, lq, max, r, g, new, old), +h: Hp.Eng, +end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +gr: En.Grown(g, h),
-  up: Sp.Le(Sp.Regs.end(r), end)) -> Hp.Live(y, lq, max, Hp.Regs.ended(r, end), h, new, old):
+  +up: Sp.Le(Sp.Regs.end(r), end)) -> Hp.Live(y, lq, max, Hp.Regs.ended(r, end), h, new, old):
   ((_, (fit, (_, (le, most)))), ((gs, bs), em)) = live
   (({==}, (fit.ended(y, r, new, old, end, up, fit), (Equal.trans(Nat, Sp.Regs.end(Hp.Regs.ended(r, end)), end, Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), En.ended.end(r, end), pg), pages.later(g, h, gr, most)))),
-    ((Cl.grants.later(y, lq, g, h, gr, gs), bounds.ended(y, lq, r, end, bs)), Equal.trans(Nat, Hp.Eng.max(h), Hp.Eng.max(g), max, Re.max.later(g, h, gr), em)))
+    ((Cl.grants.later(y, lq, g, h, gr, gs), bounds.ended(y, lq, r, end, up, bs)), Equal.trans(Nat, Hp.Eng.max(h), Hp.Eng.max(g), max, Re.max.later(g, h, gr), em)))
 
 # What the law asks
 # -----------------
@@ -76,17 +79,19 @@ def roomy.of(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +max: Nat, +e: Nat, grants: 
     case Sp.Lim.most{+l, +a0} _ _ Inl{no}:
       K.ff(Re.Roomy(y, Sp.Lim.most{l, a0}, g, e), no)
     case Sp.Lim.most{_, _} Tuple{nil, _} em0 Inr{le}:
-      (nil, (%Equal.sym(Nat, Hp.Eng.max(g), max, em0) : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(_, Nt.Page.words())); le : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(Hp.Eng.max(g), Nt.Page.words()))))
+      Inr{(nil, (%Equal.sym(Nat, Hp.Eng.max(g), max, em0) : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(_, Nt.Page.words())); le : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(Hp.Eng.max(g), Nt.Page.words()))))}
 
 # only a run whose memory is not known can end for want of it
-def reached(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +h: Hp.Eng, +e: Nat, +end: Nat, +ok: Bool, pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, room: Re.Roomy(y, lq, g, e), a: En.Reached(y, e, end, ok, g, h)) ->
-  Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {Hp.Lim.is_none(lq) == True{} : Bool})):
+def reached(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +h: Hp.Eng, +e: Nat, +end: Nat, +ok: Bool, pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, gr: En.Grown(g, h), room: Re.Roomy(y, lq, g, e),
+  a: En.Reached(y, e, end, ok, g, h)) -> Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {Hp.Lim.is_none(lq) == True{} : Bool})):
   match lq room a:
     case _ _ Inl{b}:
       Inl{b}
     case Sp.Lim.none{} _ Inr{Tuple{b, _}}:
       Inr{(b, {==})}
-    case Sp.Lim.most{+l, +a0} Tuple{nil, rm} Inr{Tuple{_, Tuple{lt, why}}}:
+    case Sp.Lim.most{_, _} Inl{there} Inr{Tuple{_, Tuple{lt, _}}}:
+      Se.no.both(Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {False{} == True{} : Bool})), end, e, lt, K.le.trans(e, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), end, there, Re.grown.end(g, h, end, pg, gr)))
+    case Sp.Lim.most{+l, +a0} Inr{Tuple{nil, rm}} Inr{Tuple{_, Tuple{lt, why}}}:
       Re.stop.no(Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {False{} == True{} : Bool})), y, g, h, e, end, pg, lt, nil, rm, why)
 
 # The law
@@ -114,7 +119,7 @@ def Grows(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Reg
 def grows.of(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, lq, max, r, g, new, old), +e: Nat, +fs: List<&2, Nt.Fun>, +room: Re.Roomy(y, lq, g, e),
   s: En.Ensured(y, 2n+max, e, m, r, g, fs)) -> Grows(y, lq, max, m, r, g, new, old, e, fs):
   (+h, (+end, (+ok, (+run, (+pg, (+gr, (up, alt))))))) = s
-  (h, (ok, (end, ((live.ended(y, lq, max, r, g, new, old, live, h, end, pg, gr, up), reached(y, lq, g, h, e, end, ok, pg, room, alt)),
+  (h, (ok, (end, ((live.ended(y, lq, max, r, g, new, old, live, h, end, pg, gr, up), reached(y, lq, g, h, e, end, ok, pg, gr, room, alt)),
     +p => runs.succ(p, 2n+max, max, En.Ensure(1n+p, e, m, r, g, fs), Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, Hp.Regs.ended(r, end), h)}, steps.max(max),
       St.later(1n+p, 2n+max, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], Hp.State.of(m, r, g), fs, Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, Hp.Regs.ended(r, end), h), run))))))
 

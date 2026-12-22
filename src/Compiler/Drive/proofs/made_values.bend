@@ -18,7 +18,6 @@ import ../../Flat/impl.bend as Fa
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
-import ./run.bend as N
 import ./run_spec.bend as W
 import ./code_kit.bend as Ki
 import ./val_num.bend as Vn
@@ -29,7 +28,6 @@ import ./world_rounds.bend as Wr
 import ./made_list.bend as L
 import ./made_names.bend as Na
 import ./made_rounds.bend as Mr
-import ./made_vals.bend as Mv
 import ./made_arith.bend as Ma
 import ./made_calls.bend as Mc
 import ./made_last.bend as Ml

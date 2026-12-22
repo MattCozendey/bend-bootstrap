@@ -93,6 +93,11 @@ def Layout.old(+y: Layout) -> Nat:
 def Layout.lim(+y: Layout) -> Nat:
   Nat.sub(Layout.old(y), Layout.spare(y))
 
+# what a full collection takes besides two copies of the old space: twice the nursery
+# and the spare words, and three times the most words of a function
+def Layout.again(+y: Layout) -> Nat:
+  Nat.add(Nat.mul(2n, Nat.add(Layout.nursery(y), Layout.spare(y))), 72n)
+
 # where Rt.strict puts the fields of a constructor
 def Strict.fields() -> Nat:
   8n
@@ -318,11 +323,19 @@ def Fun.reserve.from(+y: Layout) -> Nt.Fun:
       If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.set{Nt.Reg.top(), L(2n), Nt.Ins.ret{L(1n)}})}}})
 
 # r, n, m: collect, with the n words from r on; then there is room for m words.
-# Gives where the n words are
+# Gives where the n words are. An old space that ends past Reg.full waits until it
+# has twice that size, if the memory to collect it then can be had now
 def Fun.gather(+y: Layout) -> Nt.Fun:
+  +top = Reg(Nt.Reg.top())
+  +full = Reg(Nt.Reg.full())
+  +room = Go(Rt.room(), [L(0n), L(2n)])
+  +major = Go(Rt.major(), [L(0n), L(1n), L(2n)])
   Def(Rt.gather(), 3n, Nt.Ins.set{Nt.Reg.from(), A(Layout.start(y)), Nt.Ins.set{Nt.Reg.to(), Reg(Nt.Reg.hp()),
-    Nt.Ins.call{Rt.scan(), [L(0n)], Nt.Ins.set{Nt.Reg.hp(), A(Layout.start(y)),
-      Lt(Reg(Nt.Reg.top()), Reg(Nt.Reg.full()), Go(Rt.room(), [L(0n), L(2n)]), Go(Rt.major(), [L(0n), L(1n), L(2n)]))}}}})
+    Nt.Ins.call{Rt.scan(), [L(0n)], Nt.Ins.set{Nt.Reg.hp(), A(Layout.start(y)), Lt(top, full, room,
+      Lt(Plus(top, N(Layout.old(y))), Plus(full, Span(A(0n), full)),
+        Nt.Ins.call{Rt.ensure(), [Plus(Plus(top, Span(A(Layout.old(y)), top)), Nt.Exp.op{Nt.Op.add{}, Nt.Exp.op{Nt.Op.add{}, L(2n), L(2n)}, N(Layout.again(y))})],
+          If1(Nt.Test.none{}, L(4n), major, room)},
+        major))}}}})
 
 # r, m: make room for m words; gives r
 def Fun.room(+y: Layout) -> Nt.Fun:

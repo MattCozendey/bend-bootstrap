@@ -18,7 +18,7 @@ def Me() -> Data:
   Maybe<&2, List<&2, Word(8n)>>
 
 def Sigs() -> Data:
-  Nm.Trie<Nv.Sig>
+  G.Sigs
 
 # a call that waits for more arguments is one of a function
 def Spine.calm(p: Nv.Spine, +sg: Sigs()) -> Data:
@@ -26,7 +26,7 @@ def Spine.calm(p: Nv.Spine, +sg: Sigs()) -> Data:
     case Nv.Spine.none{}:
       G.Ok(True{})
     case Nv.Spine.of{k, _, _}:
-      G.Ok(Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)))
+      G.Fun(k, sg)
 
 def Out.calm(o: Nv.Out, +sg: Sigs()) -> Data:
   match o:
@@ -251,7 +251,7 @@ def some(a: Nat, -b: Nat) -> G.Ok(Nat.is_lt(0n, Nat.add(a, 2n+b))):
       {==}
 
 # a call has the arguments ds and as, of which there is one
-def spine.call(ds: List<&2, Bool>, -l: Cd.Atom, +n: Nat, -k: List<&2, Word(8n)>, +as: List<&2, Cd.Atom>, -sg: Sigs(), x: G.Ok(Nat.is_lt(0n, Nat.add(List.length(&2, Bool, ds), List.length(&2, Cd.Atom, as)))), h: G.Ok(Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)))) ->
+def spine.call(ds: List<&2, Bool>, -l: Cd.Atom, +n: Nat, -k: List<&2, Word(8n)>, +as: List<&2, Cd.Atom>, -sg: Sigs(), x: G.Ok(Nat.is_lt(0n, Nat.add(List.length(&2, Bool, ds), List.length(&2, Cd.Atom, as)))), h: G.Fun(k, sg)) ->
   G.Calm(Nv.Spine.call(ds, l, n, k, as), sg):
   match ds:
     case Nil{}:
@@ -266,14 +266,14 @@ def spine.args(ds: List<&2, Bool>, +sf: List<&2, Bool>, -a: Cd.Code, +sx: List<&
     case Con{_, _}:
       wait(sx, sf, Nv.Code.then(Nv.Spine.next(), x), a, sg, then(Nv.Spine.next(), x, sg, {==}, g), h)
 
-def spine.run(ds: List<&2, Bool>, -k: List<&2, Word(8n)>, +d: Bool, -a: Cd.Code, -x: Cd.Code, -sg: Sigs(), +f: G.Ok(Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))), h: G.Calm(a, sg), g: G.Calm(x, sg)) -> G.Calm(Nv.Spine.run(ds, k, d, a, x), sg):
+def spine.run(ds: List<&2, Bool>, -k: List<&2, Word(8n)>, +d: Bool, -a: Cd.Code, -x: Cd.Code, -sg: Sigs(), +f: G.Fun(k, sg), h: G.Calm(a, sg), g: G.Calm(x, sg)) -> G.Calm(Nv.Spine.run(ds, k, d, a, x), sg):
   match ds:
     case Nil{}:
       ({==}, (({==}, f), g))
     case Con{+e, +rest}:
       ({==}, (spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}, sg, {==}, f), h))
 
-def spine.out(+ds: List<&2, Bool>, -k: List<&2, Word(8n)>, -r: Nat, +d: Bool, -s: List<&2, Bool>, -a: Cd.Code, -x: Cd.Code, -sg: Sigs(), +f: G.Ok(Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))), +h: G.Calm(a, sg), g: G.Calm(x, sg)) ->
+def spine.out(+ds: List<&2, Bool>, -k: List<&2, Word(8n)>, -r: Nat, +d: Bool, -s: List<&2, Bool>, -a: Cd.Code, -x: Cd.Code, -sg: Sigs(), +f: G.Fun(k, sg), +h: G.Calm(a, sg), g: G.Calm(x, sg)) ->
   Out.calm(Nv.Spine.out(ds, k, r, d, s, a, x), sg):
   +y = spine.run(ds, k, d, a, x, sg, f, h, g)
   (y, (({==}, (y, {==})), (h, f)))
@@ -326,14 +326,14 @@ def var.out(-i: Nat, t: Maybe<&2, Bool>, -sg: Sigs()) -> Out.calm(Nv.Var.out(i, 
     case None{}:
       ({==}, ({==}, ({==}, {==})))
 
-def ref.out(+k: List<&2, Word(8n)>, g: Maybe<&2, Nv.Sig>, -sg: Sigs(), +e: {Nm.Trie.get(Nv.Sig, k, sg) == g : Maybe<&2, Nv.Sig>}) -> Out.calm(Nv.Ref.out(k, g), sg):
+def ref.out(+any: Bool, +k: List<&2, Word(8n)>, g: Maybe<&2, Nv.Sig>, +sg: Nm.Trie<Nv.Sig>, +e: {Nm.Trie.get(Nv.Sig, k, sg) == g : Maybe<&2, Nv.Sig>}) -> Out.calm(Nv.Ref.out(k, g), G.Sigs{any, sg}):
   match g:
     case Some{Nv.Sig.fun{+n}}:
-      ({==}, ({==}, ({==}, %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Some{Nv.Sig.fun{n}}, e) : G.Ok(Pl.Sig.is_fun(_)); {==})))
+      ({==}, ({==}, ({==}, %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Some{Nv.Sig.fun{n}}, e) : G.Ok(Bool.or(any, Pl.Sig.is_fun(_))); G.or.r(any, True{}, {==}))))
     case Some{Nv.Sig.run{}}:
-      run(Nil{}, Cd.Code.jump{k}, sg, %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Some{Nv.Sig.run{}}, e) : G.Ok(Pl.Sig.is_run(_)); {==})
+      run(Nil{}, Cd.Code.jump{k}, G.Sigs{any, sg}, %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Some{Nv.Sig.run{}}, e) : G.Ok(Bool.or(any, Pl.Sig.is_run(_))); G.or.r(any, True{}, {==}))
     case None{}:
-      run(Nil{}, Cd.Code.stuck{}, sg, {==})
+      run(Nil{}, Cd.Code.stuck{}, G.Sigs{any, sg}, {==})
 
 def ann.out(x: Nv.Out, -sg: Sigs(), h: Out.calm(x, sg)) -> Out.calm(Nv.Ann.out(x), sg):
   match x:
@@ -408,67 +408,67 @@ def min.out(a: Nv.Out, b: Nv.Out, -sg: Sigs(), h: Out.calm(a, sg), g: Out.calm(b
 # Terms
 # -----
 
-def term.out(+sg: Sigs(), t: Bk.Term, +tn: List<&2, Bool>, +me: Me(), +hd: Maybe<&2, Bool>, +ds: List<&2, Nv.Pend>) -> Out.calm(Nv.Term.out(sg, t, tn, me, hd, ds), sg):
+def term.out(+any: Bool, +sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Me(), +hd: Maybe<&2, Bool>, +ds: List<&2, Nv.Pend>) -> Out.calm(Nv.Term.out(sg, t, tn, me, hd, ds), G.Sigs{any, sg}):
   match t:
     case Bk.Term.Var{+i}:
       +g = List.get(&2, Bool, tn, i)
-      out.leaf(ds, me, Nv.Var.out(i, g), sg, var.out(i, g, sg))
+      out.leaf(ds, me, Nv.Var.out(i, g), G.Sigs{any, sg}, var.out(i, g, G.Sigs{any, sg}))
     case Bk.Term.Ref{+k}:
       +g = Nm.Trie.get(Nv.Sig, k, sg)
-      out.leaf(ds, me, Nv.Ref.out(k, g), sg, ref.out(k, g, sg, {==}))
+      out.leaf(ds, me, Nv.Ref.out(k, g), G.Sigs{any, sg}, ref.out(any, k, g, sg, {==}))
     case Bk.Term.Ann{+x, _}:
       +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
-      out.leaf(ds, me, Nv.Ann.out(a), sg, ann.out(a, sg, term.out(sg, x, tn, None{}, None{}, Nil{})))
+      out.leaf(ds, me, Nv.Ann.out(a), G.Sigs{any, sg}, ann.out(a, G.Sigs{any, sg}, term.out(any, sg, x, tn, None{}, None{}, Nil{})))
     case Bk.Term.Let{+q, +v, +f}:
       +a = Nv.Term.out(sg, v, tn, None{}, None{}, Nil{})
       +b = Nv.Term.out(sg, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{})
-      out.leaf(ds, me, Nv.Let.out(q, a, b), sg, let.out(q, a, b, sg, term.out(sg, v, tn, None{}, None{}, Nil{}), term.out(sg, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{})))
+      out.leaf(ds, me, Nv.Let.out(q, a, b), G.Sigs{any, sg}, let.out(q, a, b, G.Sigs{any, sg}, term.out(any, sg, v, tn, None{}, None{}, Nil{}), term.out(any, sg, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{})))
     case Bk.Term.Min{+x, +y}:
       +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
       +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
-      out.leaf(ds, me, Nv.Min.out(a, b), sg, min.out(a, b, sg, term.out(sg, x, tn, None{}, None{}, Nil{}), term.out(sg, y, tn, None{}, None{}, Nil{})))
+      out.leaf(ds, me, Nv.Min.out(a, b), G.Sigs{any, sg}, min.out(a, b, G.Sigs{any, sg}, term.out(any, sg, x, tn, None{}, None{}, Nil{}), term.out(any, sg, y, tn, None{}, None{}, Nil{})))
     case Bk.Term.Lam{+q, +b}:
       +ds1 = Nv.Pend.some(ds)
       +tn2 = {Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn} : List<&2, Bool>}
-      lam.out(me, ds, q, Nv.Term.out(sg, b, tn2, me, None{}, Nv.Lam.rest(ds1)), sg, term.out(sg, b, tn2, me, None{}, Nv.Lam.rest(ds1)))
+      lam.out(me, ds, q, Nv.Term.out(sg, b, tn2, me, None{}, Nv.Lam.rest(ds1)), G.Sigs{any, sg}, term.out(any, sg, b, tn2, me, None{}, Nv.Lam.rest(ds1)))
     case Bk.Term.App{+q, +f, +x}:
       +tk = Nv.Head.takes(hd, f)
       +dead = Cd.Quan.is_dead(q)
       +o = Nv.Call.mode(tk, Bool.or(Nv.Me.tree(me), dead), x, tn)
-      app.out(me, o, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}), sg,
-        term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), term.out(sg, x, tn, None{}, None{}, Nil{}))
+      app.out(me, o, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}), G.Sigs{any, sg},
+        term.out(any, sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), term.out(any, sg, x, tn, None{}, None{}, Nil{}))
     case Bk.Term.Tup{+q, +x, +y}:
       +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
       +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
-      out.leaf(ds, me, Nv.Tup.out(q, a, b), sg, tup.out(q, a, b, sg, term.out(sg, x, tn, None{}, None{}, Nil{}), term.out(sg, y, tn, None{}, None{}, Nil{})))
+      out.leaf(ds, me, Nv.Tup.out(q, a, b), G.Sigs{any, sg}, tup.out(q, a, b, G.Sigs{any, sg}, term.out(any, sg, x, tn, None{}, None{}, Nil{}), term.out(any, sg, y, tn, None{}, None{}, Nil{})))
     case Bk.Term.Prj{+h}:
       +ds2 = Nv.Prj.rest(Nv.Pend.some(ds))
-      prj.out(me, ds, Nv.Term.out(sg, h, tn, me, None{}, ds2), sg, term.out(sg, h, tn, me, None{}, ds2))
+      prj.out(me, ds, Nv.Term.out(sg, h, tn, me, None{}, ds2), G.Sigs{any, sg}, term.out(any, sg, h, tn, me, None{}, ds2))
     case Bk.Term.Mat{+k, +h, +m}:
       +ds1 = Nv.Pend.some(ds)
       +o = Nv.Mat.mode(ds1, Nv.Mat.fields(h))
-      mat.out(me, ds, o, k, Nv.Term.out(sg, h, tn, me, None{}, Nv.Mat.hit(o, ds1)), Nv.Term.out(sg, m, tn, me, None{}, Nv.Mat.miss(o, ds1)), sg,
-        term.out(sg, h, tn, me, None{}, Nv.Mat.hit(o, ds1)), term.out(sg, m, tn, me, None{}, Nv.Mat.miss(o, ds1)))
+      mat.out(me, ds, o, k, Nv.Term.out(sg, h, tn, me, None{}, Nv.Mat.hit(o, ds1)), Nv.Term.out(sg, m, tn, me, None{}, Nv.Mat.miss(o, ds1)), G.Sigs{any, sg},
+        term.out(any, sg, h, tn, me, None{}, Nv.Mat.hit(o, ds1)), term.out(any, sg, m, tn, me, None{}, Nv.Mat.miss(o, ds1)))
     case Bk.Term.Efq{}:
-      fun.out(ds, me, False{}, Nil{}, Cd.Code.stuck{}, sg, {==})
+      fun.out(ds, me, False{}, Nil{}, Cd.Code.stuck{}, G.Sigs{any, sg}, {==})
     case Bk.Term.Lab{+k}:
-      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}), sg, value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}, sg, {==}))
+      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}), G.Sigs{any, sg}, value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}, G.Sigs{any, sg}, {==}))
     case Bk.Term.Rfl{}:
-      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), sg, value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}, sg, {==}))
+      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), G.Sigs{any, sg}, value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}, G.Sigs{any, sg}, {==}))
     case Bk.Term.Rwt{+x, _, +y}:
       +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
       +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
-      out.leaf(ds, me, Nv.Rwt.out(a, b), sg, rwt.out(a, b, sg, term.out(sg, x, tn, None{}, None{}, Nil{}), term.out(sg, y, tn, None{}, None{}, Nil{})))
+      out.leaf(ds, me, Nv.Rwt.out(a, b), G.Sigs{any, sg}, rwt.out(a, b, G.Sigs{any, sg}, term.out(any, sg, x, tn, None{}, None{}, Nil{}), term.out(any, sg, y, tn, None{}, None{}, Nil{})))
     case Bk.Term.Typ{_}:
-      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), sg, value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, sg, {==}))
+      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), G.Sigs{any, sg}, value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, G.Sigs{any, sg}, {==}))
     case Bk.Term.All{_, _, _}:
-      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), sg, value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, sg, {==}))
+      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), G.Sigs{any, sg}, value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, G.Sigs{any, sg}, {==}))
     case Bk.Term.Sig{_, _, _}:
-      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), sg, value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, sg, {==}))
+      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), G.Sigs{any, sg}, value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, G.Sigs{any, sg}, {==}))
     case Bk.Term.Enu{_}:
-      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), sg, value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, sg, {==}))
+      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), G.Sigs{any, sg}, value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, G.Sigs{any, sg}, {==}))
     case Bk.Term.Eql{_, _, _}:
-      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), sg, value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, sg, {==}))
+      out.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), G.Sigs{any, sg}, value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, G.Sigs{any, sg}, {==}))
 
 # Defs
 # ----
@@ -486,9 +486,9 @@ def Def.calm(d: Cd.Def, +sg: Sigs()) -> Data:
     case Cd.Def.run{_, c}:
       G.Calm(c, sg)
 
-def def.of(g: Nv.Sig, +sg: Sigs(), +k: List<&2, Word(8n)>, +v: Bk.Term) -> Def.calm(Nv.Def.code.of(g, sg, k, v), sg):
+def def.of(+any: Bool, g: Nv.Sig, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Def.calm(Nv.Def.code.of(g, sg, k, v), G.Sigs{any, sg}):
   match g:
     case Nv.Sig.fun{_}:
-      out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), sg, term.out(sg, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]))
+      out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), G.Sigs{any, sg}, term.out(any, sg, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]))
     case Nv.Sig.run{}:
-      out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Nil{}), sg, term.out(sg, v, Nil{}, Some{k}, None{}, Nil{}))
+      out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Nil{}), G.Sigs{any, sg}, term.out(any, sg, v, Nil{}, Some{k}, None{}, Nil{}))

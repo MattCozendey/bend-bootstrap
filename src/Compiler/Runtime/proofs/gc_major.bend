@@ -97,13 +97,13 @@ def kept.sum(+u: Nat, +t: Nat, +top: Nat, +w: Nat, +n: Nat, +l: Nat, +e: Sp.Le(N
 
 # the bounds of a run hold for the new Reg.full
 def bound.low(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +full: Nat, +xs: Sp.Tree, +a: Nat, +t: Nat, +top: Nat, +u: Nat, b: Re.Bound(y, lq, g, full), k: Sp.Lim.asks(lq, xs, a), +e: Sp.Le(Nat.add(t, u), top),
-  +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +few: Sp.Le(Sp.Tree.count(xs), 24n)) -> Sp.And(Re.Bound(y, lq, g, Full.of(y, u)), Rm.Asks(lq, a, Nat.add(u, Rt.Layout.old(y)), Full.of(y, u))):
+  +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +few: Sp.Le(Sp.Tree.count(xs), 24n), +end: Nat) -> Sp.And(Re.Bound(y, lq, g, Full.of(y, u)), Rm.Asks(y, lq, a, Nat.add(u, Rt.Layout.old(y)), Full.of(y, u), end)):
   match lq b k:
     case Sp.Lim.none{} _ _:
       (Unit{}, Unit{})
     case Sp.Lim.most{+l, +a0} Tuple{o, Tuple{_, r}} Tuple{hw, ha}:
       ((o, (Nd.need.full(l, Rt.Layout.old(y), Rt.Layout.slack(y), u, kept.sum(u, t, top, Sp.Tree.words(xs), Sp.Tree.count(xs), l, e, le, hw, few)), r)),
-        (ha, K.le.trans(Nat.add(u, Rt.Layout.old(y)), Nat.add(Nt.Nat.half(u), Nat.add(u, Rt.Layout.old(y))), Full.of(y, u), L.le.up(Nt.Nat.half(u), Nat.add(u, Rt.Layout.old(y))), L.le.up(Rt.Layout.slack(y), Nat.add(Nt.Nat.half(u), Nat.add(u, Rt.Layout.old(y)))))))
+        Inl{(ha, K.le.trans(Nat.add(u, Rt.Layout.old(y)), Nat.add(Nt.Nat.half(u), Nat.add(u, Rt.Layout.old(y))), Full.of(y, u), L.le.up(Nt.Nat.half(u), Nat.add(u, Rt.Layout.old(y))), L.le.up(Rt.Layout.slack(y), Nat.add(Nt.Nat.half(u), Nat.add(u, Rt.Layout.old(y))))))})
 
 def down.eq(+x: Nat, +n: Nat, +old: Nat, +t: Nat, e: {Nat.add(x, old) == t : Nat}) -> {Nat.sub(Nat.add(n, t), x) == Nat.add(n, old) : Nat}:
   Lw.sub.of(x, Nat.add(n, old), Nat.add(n, t), Equal.trans(Nat, Nat.add(x, Nat.add(n, old)), Nat.add(n, Nat.add(x, old)), Nat.add(n, t), K.add.swap(n, x, old), Equal.cong(Nat, Nat, b => Nat.add(n, b), Nat.add(x, old), t, e)))
@@ -130,11 +130,11 @@ def rest.low(+y: Rt.Layout, +lq: Sp.Lim, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +t: 
   +eu = Equal.trans(Nat, Nat.add(u, t), Nat.add(t, u), top, K.add.comm(u, t), tu)
   +ex = Equal.trans(Nat, Nat.add(x, old), Nat.add(old, x), t, K.add.comm(x, old), K.le.sub(old, t, ot))
   +f3 = cells.low(ns, x, n, old, t, top, u, ex, eu, fit)
-  +bk = bound.low(y, lq, g, full, xs, a, t, top, u, b, k, L.le.eq(Nat.add(t, u), top, tu), le, few)
+  +bk = bound.low(y, lq, g, full, xs, a, t, top, u, b, k, L.le.eq(Nat.add(t, u), top, tu), le, few, end)
   (pg, (c, (ok, (Lw.fit.down(Lw.Shift.spots(x, ns), old, Nat.add(n, old), Nat.add(u, old), L.le.up(n, old), f3),
     (K.le.trans(Nat.add(u, old), top, end, (%eu : Sp.Le(Nat.add(u, old), _); K.le.mono(u, old, t, ot) : Sp.Le(Nat.add(u, old), top)), te),
       (Wr.fit.le(Lw.Shift.spots(x, ns), Nat.add(n, old), Nat.add(u, old), f3),
-        (L.fst(Re.Bound(y, lq, g, Full.of(y, u)), Rm.Asks(lq, a, Nat.add(u, old), Full.of(y, u)), bk), L.snd(Re.Bound(y, lq, g, Full.of(y, u)), Rm.Asks(lq, a, Nat.add(u, old), Full.of(y, u)), bk))))))))
+        (L.fst(Re.Bound(y, lq, g, Full.of(y, u)), Rm.Asks(y, lq, a, Nat.add(u, old), Full.of(y, u), end), bk), L.snd(Re.Bound(y, lq, g, Full.of(y, u)), Rm.Asks(y, lq, a, Nat.add(u, old), Full.of(y, u), end), bk))))))))
 
 # The scan and the slide
 # ----------------------

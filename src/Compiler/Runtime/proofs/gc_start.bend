@@ -42,7 +42,7 @@ def bounds(+y: Rt.Layout, q: Sp.Lim) -> Sp.Lim.bounds(y, q, Sp.Start.regs(y)):
       +x = Nat.add(Sp.Roots.most(), l)
       +top = K.le.trans(old, Nat.add(slack, old), Nat.add(m, Nat.add(slack, old)), Y.le.up(slack, old), Y.le.up(m, Nat.add(slack, old)))
       (full.le(old, slack, x, Nt.Nat.half(x)),
-        (top, K.le.trans(Rt.Layout.lim(y), old, Nat.add(m, Nat.add(slack, old)), sub.le(old, Rt.Layout.spare(y)), top)))
+        Inl{(top, K.le.trans(Rt.Layout.lim(y), old, Nat.add(m, Nat.add(slack, old)), sub.le(old, Rt.Layout.spare(y)), top))})
 
 def Sp.start(y, fine, max, oks, few, most, q, grants):
   (_, (_, (_, (+big, _)))) = fine

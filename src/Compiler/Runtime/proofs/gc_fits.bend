@@ -104,3 +104,27 @@ def asked.sum(+n: Nat, +cap: Nat, +ask: Nat, +h: Sp.Le(n, ask)) -> Sp.Le(n, Nat.
 
 def asked(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), h: Sp.Le(n, U32.to_nat(Sp.Ask.most()))) -> {Nt.Nat.fits(n) == True{} : Bool}:
   near(n, cap, c, asked.sum(n, cap, U32.to_nat(Sp.Ask.most()), h))
+
+# x and twice m, below literals p and q
+def twice.sum(+x: Nat, +m: Nat, +p: Nat, +q: Nat, +hx: Sp.Le(x, p), +hm: Sp.Le(m, q)) -> Sp.Le(Nat.add(x, Nat.add(m, m)), Nat.add(p, Nat.add(q, q))):
+  L.lin([x, m, p, q], L.P{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}, L.F{L.V{1n}, L.V{3n}}], (hx, (hm, (hm, Unit{}))), {==})
+
+def twice.le(+x: Nat, +m: Nat, +p: U32, +q: U32, +t1: {H.carry(q, q) == False{} : Bool}, +t2: {H.carry(p, U32.add(q, q)) == False{} : Bool}, +hx: Sp.Le(x, U32.to_nat(p)), +hm: Sp.Le(m, U32.to_nat(q))) ->
+  Sp.Le(Nat.add(x, Nat.add(m, m)), U32.to_nat(U32.add(p, U32.add(q, q)))):
+  %M.lit.add(p, U32.add(q, q), t2) : Sp.Le(Nat.add(x, Nat.add(m, m)), _)
+  %M.lit.add(q, q, t1) : Sp.Le(Nat.add(x, Nat.add(m, m)), Nat.add(U32.to_nat(p), _))
+  twice.sum(x, m, U32.to_nat(p), U32.to_nat(q), hx, hm)
+
+# the most that Rt.gather adds to two addresses
+def Wide.most() -> U32:
+  U32.add(Sp.Again.most(), U32.add(Sp.Ask.most(), Sp.Ask.most()))
+
+def wide.eq() -> {U32.add(Sp.Again.most(), U32.add(Sp.Ask.most(), Sp.Ask.most())) == Wide.most() : U32}:
+  {==}
+
+def wide.twice(+x: Nat, +m: Nat, +hx: Sp.Le(x, U32.to_nat(Sp.Again.most())), +hm: Sp.Le(m, U32.to_nat(Sp.Ask.most()))) -> Sp.Le(Nat.add(x, Nat.add(m, m)), U32.to_nat(Wide.most())):
+  %wide.eq() : Sp.Le(Nat.add(x, Nat.add(m, m)), U32.to_nat(_))
+  twice.le(x, m, Sp.Again.most(), Sp.Ask.most(), {==}, {==}, hx, hm)
+
+def wide(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Wide.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  near.of(Sp.Pages.most(), Wide.most(), n, cap, {==}, c, h)

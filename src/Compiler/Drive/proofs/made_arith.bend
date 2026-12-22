@@ -6,11 +6,8 @@
 # code, which starts at the same place of K.
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Naive/impl.bend as Nv
-import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Face/impl.bend as Fc
@@ -28,7 +25,6 @@ import ./code_sym.bend as Sy
 import ./val_num.bend as Vn
 import ./call_defs.bend as Df
 import ./call_num.bend as Nu
-import ./call_prim.bend as Pr
 import ./call_take.bend as Ta
 import ./call_held.bend as Ch
 import ./call_goes.bend as Cg

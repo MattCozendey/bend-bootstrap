@@ -15,6 +15,7 @@ import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./gc_pass.bend as Ps
 import ./gc_slide.bend as Sl
+import ./gc_free.bend as Fe
 import ./gc_ensure.bend as En
 import ./gc_need.bend as Nd
 import ./gc_reach.bend as Re
@@ -33,7 +34,7 @@ type Pre is Data:
 def Pre.is(+y: Rt.Layout, +lq: Sp.Lim, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +full: Nat, +end: Nat, p: Pre) -> Data:
   match p:
     case Pre{+hp, +top}:
-      Sp.And(Sp.Spots.fit(new, Rt.Layout.start(y), hp), Sp.And(Sp.Le(hp, Rt.Layout.old(y)), Sp.And(Sp.Spots.fit(old, Rt.Layout.old(y), top), Sp.And(Sp.Le(top, end), Ga.Rooted(y, lq, top, full)))))
+      Sp.And(Sp.Spots.fit(new, Rt.Layout.start(y), hp), Sp.And(Sp.Le(hp, Rt.Layout.old(y)), Sp.And(Sp.Spots.fit(old, Rt.Layout.old(y), top), Sp.And(Sp.Le(top, end), Ga.Rooted(y, lq, Nat.sub(hp, Rt.Layout.start(y)), top, full, end)))))
 
 def Pre.regs(+y: Rt.Layout, p: Pre, r: Sp.Regs) -> Sp.Regs:
   match p r:
@@ -51,19 +52,34 @@ def From(+k: Nat, +n: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +fs: L
 def Reserve(+k: Nat, +n: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.reserve()}, [Nt.Wd.num{n}], Hp.State.of(m, rg, g), fs)
 
-def rooted.nursery(+y: Rt.Layout, lq: Sp.Lim, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, b: Sp.Lim.bounds(y, lq, Sp.Regs{hp, lim, from, to, top, full, end, next})) -> Ga.Rooted(y, lq, top, full):
-  match lq b:
-    case Sp.Lim.none{} _:
-      Unit{}
-    case Sp.Lim.most{_, +a0} Tuple{_, Tuple{h, _}}:
-      K.le.trans(top, Nat.add(a0, full), Nat.add(Rt.Layout.spare(y), Nat.add(a0, full)), h, L.le.up(Rt.Layout.spare(y), Nat.add(a0, full)))
+# the memory for a full collection, when the old space ends at x: it is enough for roots
+# at r, past x and the spare words, and for the used words of the nursery
+def both.of(+used: Nat, +r: Nat, +x: Nat, +nur: Nat, +spare: Nat, +old: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(x, x), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 72n)), Nat.add(old, end)), +fu: Sp.Le(used, nur), +fr: Sp.Le(r, Nat.add(spare, x))) ->
+  Ga.Both(used, r, old, end):
+  +t = {L.P{L.V{0n}, L.P{L.C{24n}, L.V{1n}}} : L.E}
+  +u = {L.F{L.V{0n}, L.V{3n}} : L.F}
+  +v = {L.F{L.V{1n}, L.P{L.V{4n}, L.V{2n}}} : L.F}
+  L.lin([used, r, x, nur, spare, old, end], L.P{L.P{t, t}, L.C{24n}}, L.P{L.V{5n}, L.V{6n}}, [L.F{L.P{L.P{L.V{2n}, L.V{2n}}, Fe.Again.sum(3n, 4n)}, L.P{L.V{5n}, L.V{6n}}}, u, u, v, v], (h, (fu, (fu, (fr, (fr, Unit{}))))), {==})
 
-def rooted.room(+y: Rt.Layout, lq: Sp.Lim, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, b: Sp.Lim.bounds(y, lq, Sp.Regs{hp, lim, from, to, top, full, end, next}), le: Sp.Le(hp, Nat.add(Rt.Layout.spare(y), lim))) -> Ga.Rooted(y, lq, hp, full):
+def rooted.nursery(+y: Rt.Layout, lq: Sp.Lim, +used: Nat, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, b: Sp.Lim.bounds(y, lq, Sp.Regs{hp, lim, from, to, top, full, end, next}), +fu: Sp.Le(used, Rt.Layout.nursery(y))) ->
+  Ga.Rooted(y, lq, used, top, full, end):
   match lq b:
     case Sp.Lim.none{} _:
       Unit{}
-    case Sp.Lim.most{_, +a0} Tuple{_, Tuple{_, h}}:
-      K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), Nat.add(Rt.Layout.spare(y), Nat.add(a0, full)), le, K.le.mono(Rt.Layout.spare(y), lim, Nat.add(a0, full), h))
+    case Sp.Lim.most{_, +a0} Tuple{_, Inl{Tuple{h, _}}}:
+      Inl{K.le.trans(top, Nat.add(a0, full), Nat.add(Rt.Layout.spare(y), Nat.add(a0, full)), h, L.le.up(Rt.Layout.spare(y), Nat.add(a0, full)))}
+    case Sp.Lim.most{_, _} Tuple{_, Inr{Tuple{h, _}}}:
+      Inr{both.of(used, top, top, Rt.Layout.nursery(y), Rt.Layout.spare(y), Rt.Layout.old(y), end, h, fu, L.le.up(Rt.Layout.spare(y), top))}
+
+def rooted.room(+y: Rt.Layout, lq: Sp.Lim, +used: Nat, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, b: Sp.Lim.bounds(y, lq, Sp.Regs{hp, lim, from, to, top, full, end, next}), +fu: Sp.Le(used, Rt.Layout.nursery(y)), +le: Sp.Le(hp, Nat.add(Rt.Layout.spare(y), lim))) ->
+  Ga.Rooted(y, lq, used, hp, full, end):
+  match lq b:
+    case Sp.Lim.none{} _:
+      Unit{}
+    case Sp.Lim.most{_, +a0} Tuple{_, Inl{Tuple{_, h}}}:
+      Inl{K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), Nat.add(Rt.Layout.spare(y), Nat.add(a0, full)), le, K.le.mono(Rt.Layout.spare(y), lim, Nat.add(a0, full), h))}
+    case Sp.Lim.most{_, _} Tuple{_, Inr{Tuple{_, h}}}:
+      Inr{both.of(used, hp, lim, Rt.Layout.nursery(y), Rt.Layout.spare(y), Rt.Layout.old(y), end, h, fu, le)}
 
 def pre.of(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.reserve()}) == Some{Rt.Fun.reserve(y)} : Maybe<&2, Nt.Fun>}, +n: Nat, +m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng,
   +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +b: Sp.Lim.bounds(y, lq, r)) ->
@@ -72,14 +88,14 @@ def pre.of(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: L
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{Tuple{e, Tuple{fn, Tuple{ho, Tuple{fo, te}}}}}:
       +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
       +res = From(q, n, m, Sp.Regs{hp, lim, from, to, top, full, end, next}, g, fs)
-      (Pre{hp, top}, ((fn, (ho, (fo, (te, rooted.nursery(y, lq, hp, lim, from, to, top, full, end, next, b))))), (%e : {Reserve(1n+q, n, m, rg, g, fs) == From(q, n, m, Sp.Regs{hp, _, from, to, top, full, end, next}, g, fs) : Nt.Res};
+      (Pre{hp, top}, ((fn, (ho, (fo, (te, rooted.nursery(y, lq, Nat.sub(hp, Rt.Layout.start(y)), hp, lim, from, to, top, full, end, next, b, Ga.used.le(y, hp, ho, Wr.fit.le(new, Rt.Layout.start(y), hp, fn))))))), (%e : {Reserve(1n+q, n, m, rg, g, fs) == From(q, n, m, Sp.Regs{hp, _, from, to, top, full, end, next}, g, fs) : Nt.Res};
         D.fun.run(Rt.Fun.reserve(y), q, [Nt.Wd.num{n}], Hp.State.of(m, rg, g), fs, res, found, {==}, Inl{(O.some(Bool, Nat.is_eq(lim, Rt.Layout.lim(y)), True{}, Wr.small.yes(y, rg, new, old, (e, (fn, (ho, (fo, te)))))), ([Nt.Wd.num{n}], ({==}, {==})))})
           : {Reserve(1n+q, n, m, rg, g, fs) == From(q, n, m, Sp.Regs{hp, Rt.Layout.lim(y), from, to, top, full, end, next}, g, fs) : Nt.Res})))
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{Tuple{ol, Tuple{e, Tuple{fo, Tuple{x, te}}}}}:
       +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
       +st = Rt.Layout.start(y)
       (Pre{st, hp}, (((%Equal.sym(List<&2, Sp.Spot>, new, Nil{}, e) : Sp.Spots.fit(_, st, st); K.le.refl(st) : Sp.Spots.fit(new, st, st)), (K.le.add(st, Rt.Layout.nursery(y)), (fo, (K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), end, x, te),
-          rooted.room(y, lq, hp, lim, from, to, top, full, end, next, b, x))))),
+          rooted.room(y, lq, Nat.sub(st, st), hp, lim, from, to, top, full, end, next, b, Ga.used.le(y, st, K.le.add(st, Rt.Layout.nursery(y)), K.le.refl(st)), x))))),
         D.fun.run(Rt.Fun.reserve(y), q, [Nt.Wd.num{n}], Hp.State.of(m, rg, g), fs, From(q, n, m, Sp.Regs{st, Rt.Layout.lim(y), from, to, hp, full, end, next}, g, fs), found, {==},
           Inr{(O.some(Bool, Nat.is_eq(lim, Rt.Layout.lim(y)), False{}, Wr.small.no(y, fine, rg, new, old, (ol, (e, (fo, (x, te)))))),
             (Nt.Wd.adr{hp}, ({==}, (Nt.Wd.adr{st}, ({==}, (Nt.Wd.adr{Rt.Layout.lim(y)}, ({==}, ([Nt.Wd.num{n}], ({==}, {==})))))))))})))
@@ -117,17 +133,24 @@ def eng.of(+m: List<&2, Nt.Wd>, +r: Sp.Regs, h: Hp.Eng) -> {State.eng(Hp.State.o
 def Kept(+y: Rt.Layout, +lq: Sp.Lim, +p: Pre, +n: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +res: Nt.Res) -> Data:
   Sp.Alt(
     Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Sp.And({res == Nt.Res.ret{Nt.Wd.adr{Pre.top(p)}, Hp.State.of(m, Regs.kept(y, p, n, r, end), h)} : Nt.Res},
-      Sp.And({end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, Sp.And(En.Grown(g, h), Sp.Le(Ga.Gather.arg(y, Pre.hp(p), n, Pre.top(p)), end)))))),
+      Sp.And({end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, Sp.And(En.Grown(g, h), Sp.And(Sp.Le(Sp.Regs.end(r), end), Sp.Le(Ga.Gather.arg(y, Pre.hp(p), n, Pre.top(p)), end))))))),
     Hp.Ex(Hp.Eng, h => Hp.Ex(Nt.State, t => Sp.And({res == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, Sp.And({State.eng(t) == h : Hp.Eng}, Sp.And(En.Grown(g, h), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g, h))))))))
 
-def roomy.reserve(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +n: Nat, +r: Nat, +hp: Nat, +full: Nat, b: Re.Bound(y, lq, g, full), k: Ga.Rooted(y, lq, r, full), +few: Sp.Le(n, 24n), +fu: Sp.Le(Nat.sub(hp, Rt.Layout.start(y)), Rt.Layout.nursery(y))) ->
-  Re.Roomy(y, lq, g, Ga.Gather.arg(y, hp, n, r)):
-  match lq b k:
-    case Sp.Lim.none{} _ _:
+def both.reserve(+used: Nat, +r: Nat, +old: Nat, +end: Nat, +n: Nat, +h: Ga.Both(used, r, old, end), +few: Sp.Le(n, 24n), +or: Sp.Le(old, r)) -> Sp.Le(Nat.add(used, Nat.add(n, r)), end):
+  +t = {L.P{L.V{0n}, L.P{L.C{24n}, L.V{1n}}} : L.E}
+  L.lin([used, r, old, end, n], L.P{L.V{0n}, L.P{L.V{4n}, L.V{1n}}}, L.V{3n}, [L.F{L.P{L.P{t, t}, L.C{24n}}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.V{4n}, L.C{24n}}, L.F{L.V{2n}, L.V{1n}}], (h, (few, (or, Unit{}))), {==})
+
+def roomy.reserve(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +n: Nat, +r: Nat, +hp: Nat, +full: Nat, +end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, b: Re.Bound(y, lq, g, full), k: Ga.Rooted(y, lq, Nat.sub(hp, Rt.Layout.start(y)), r, full, end), +few: Sp.Le(n, 24n),
+  +fu: Sp.Le(Nat.sub(hp, Rt.Layout.start(y)), Rt.Layout.nursery(y)), +or: Sp.Le(Rt.Layout.old(y), r)) -> Re.Roomy(y, lq, g, Ga.Gather.arg(y, hp, n, r)):
+  match lq pg b k:
+    case Sp.Lim.none{} _ _ _:
       Unit{}
-    case Sp.Lim.most{+l, +a0} Tuple{e, f} fr:
-      (e, Nd.need.reserve(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(24n, l)), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), full, f, r,
-        Nat.sub(hp, Rt.Layout.start(y)), n, fr, fu, few))
+    case Sp.Lim.most{+l, +a0} _ Tuple{e, f} Inl{fr}:
+      Inr{(e, Nd.need.reserve(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(24n, l)), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), full, f, r,
+        Nat.sub(hp, Rt.Layout.start(y)), n, fr, fu, few))}
+    case Sp.Lim.most{_, _} p _ Inr{h}:
+      +used = Nat.sub(hp, Rt.Layout.start(y))
+      Inl{(%p : Sp.Le(Nat.add(used, Nat.add(n, r)), _); both.reserve(used, r, Rt.Layout.old(y), end, n, h, few, or) : Sp.Le(Nat.add(used, Nat.add(n, r)), Nat.mul(Hp.Eng.pages(g), Nt.Page.words())))}
 
 def from.exp(+y: Rt.Layout, +hp: Nat, +n: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, 24n), +te: Sp.Le(top, end), +st: Sp.Le(Rt.Layout.start(y), hp), +he: Sp.Le(hp, end)) ->
   {Nt.Wds.cons(Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{Nat.add(n, top)}}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{hp}, Nt.Wd.adr{Rt.Layout.start(y)})), Some{Nil{}}) == Some{[Nt.Wd.adr{Ga.Gather.arg(y, hp, n, top)}]} : Maybe<&2, List<&2, Nt.Wd>>}:
@@ -143,14 +166,14 @@ def from.of(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +found: 
   +re: Re.Reach(y, lq, q, Ga.Gather.arg(y, hp, n, top), m, Sp.Regs{hp, Rt.Layout.lim(y), from, to, top, full, end, next}, g, fs)) ->
   Kept(y, lq, Pre{hp, top}, n, m, Sp.Regs{hp0, lim0, from, to, top0, full, end, next}, g, From(1n+q, n, m, Sp.Regs{hp, Rt.Layout.lim(y), from, to, top, full, end, next}, g, fs)):
   match re:
-    case Inl{(h, (end1, (run, (pg1, (gr, (_, le))))))}:
+    case Inl{(h, (end1, (run, (pg1, (gr, (up, le))))))}:
       +lim = Rt.Layout.lim(y)
       +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
       +rg1 = {Sp.Regs{hp, lim, from, to, top, full, end1, next} : Sp.Regs}
       +rg2 = {Sp.Regs{hp, lim, from, to, Nat.add(n, top), full, end1, next} : Sp.Regs}
       Inl{(h, (end1, (D.fun.run(Rt.Fun.reserve.from(y), q, [Nt.Wd.num{n}], Hp.State.of(m, rg, g), fs, Nt.Res.ret{Nt.Wd.adr{top}, Hp.State.of(m, rg2, h)}, found, {==},
           (Nt.Wd.adr{top}, ({==}, (Nt.Wd.adr{Nat.add(n, top)}, (O.plus(top, n, Mj.roots.fit(n, top, end, c, few, te)), ([Nt.Wd.adr{Ga.Gather.arg(y, hp, n, top)}], (Nt.Wd.num{0n}, (Hp.State.of(m, rg1, h), (from.exp(y, hp, n, top, end, c, few, te, st, he), (run,
-            Inr{({==}, (Nt.Wd.adr{Nat.add(n, top)}, ({==}, (Nt.Wd.adr{top}, ({==}, {==})))))})))))))))), (pg1, (gr, le)))))}
+            Inr{({==}, (Nt.Wd.adr{Nat.add(n, top)}, ({==}, (Nt.Wd.adr{top}, ({==}, {==})))))})))))))))), (pg1, (gr, (up, le))))))}
     case Inr{(h, (end1, (run, (gr, (no, why)))))}:
       +lim = Rt.Layout.lim(y)
       +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
@@ -169,7 +192,7 @@ def from.run(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs:
       +he = K.le.trans(hp, Rt.Layout.old(y), end, ho, K.le.trans(Rt.Layout.old(y), top, end, Wr.fit.le(old, Rt.Layout.old(y), top, fo), te))
       from.of(q, y, lq, fs, Fu.reserve.from(y, fs, linked), n, m, hp, hp0, lim0, from, to, top, top0, full, end, next, g, c, few, te, st, he,
         Re.reach.eng(q, y, lq, fs, Fu.ensure(y, fs, linked), Mj.fine.grow(y, fine), Ga.Gather.arg(y, hp, n, top), m, Sp.Regs{hp, Rt.Layout.lim(y), from, to, top, full, end, next}, g, pg, ok, Mj.steps.max(g, q, enough),
-          roomy.reserve(y, lq, g, n, top, hp, full, b, rt, few, Ga.used.le(y, hp, ho, st))))
+          roomy.reserve(y, lq, g, n, top, hp, full, end, pg, b, rt, few, Ga.used.le(y, hp, ho, st), Wr.fit.le(old, Rt.Layout.old(y), top, fo))))
 
 # Rt.reserve from a state between two functions
 def Reserved(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +n: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fs: List<&2, Nt.Fun>) -> Data:

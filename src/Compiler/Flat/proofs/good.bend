@@ -25,14 +25,31 @@ def Ok(b: Bool) -> Data:
 # What is right
 # -------------
 
+# what the jumps are checked against: the signatures of the book, or nothing (any)
+type Sigs is Data:
+  Sigs{any: Bool, sg: Nm.Trie<Nv.Sig>}
+
+# the def k is a function; it is none
+def Fun(k: List<&2, Word(8n)>, x: Sigs) -> Data:
+  match x:
+    case Sigs{any, sg}:
+      Ok(Bool.or(any, Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))))
+
+def Run(k: List<&2, Word(8n)>, x: Sigs) -> Data:
+  match x:
+    case Sigs{any, sg}:
+      Ok(Bool.or(any, Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg))))
+
 # a jump to f with n values goes to the calls or the code of a def of the book, or to the
 # block of the runtime that joins two lists
-def Known(+f: Nt.Fn, +n: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>) -> Data:
-  Ok(Pl.Jump.is_known(Pl.Jump{f, n}, Nil{}, sg, ns))
+def Known(+f: Nt.Fn, +n: Nat, x: Sigs, ns: Nm.Trie<Fc.Info>) -> Data:
+  match x:
+    case Sigs{any, sg}:
+      Ok(Bool.or(any, Pl.Jump.is_known(Pl.Jump{f, n}, Nil{}, sg, ns)))
 
 # Select can write the instructions of c, but for the words that they ask for (Code.fits),
 # and its jumps are known
-def Good(c: Fl.Code, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>) -> Data:
+def Good(c: Fl.Code, +sg: Sigs, +ns: Nm.Trie<Fc.Info>) -> Data:
   match c:
     case Fl.Code.op{o, d}:
       K.P2(Ok(Fl.Op.fits(o)), Good(d, sg, ns))
@@ -78,14 +95,14 @@ def Good(c: Fl.Code, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>) -> Data:
     case Fl.Code.stuck{}:
       Ok(True{})
 
-def Goods(bs: List<&2, Fl.Block>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>) -> Data:
+def Goods(bs: List<&2, Fl.Block>, +sg: Sigs, +ns: Nm.Trie<Fc.Info>) -> Data:
   match bs:
     case Nil{}:
       Ok(True{})
     case Con{Fl.Block{_, w, n, c}, rest}:
       K.P2(K.P2(Ok(Fl.Way.fits(w, n)), Good(c, sg, ns)), Goods(rest, sg, ns))
 
-def Nice(r: Fa.Flat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>) -> Data:
+def Nice(r: Fa.Flat, +sg: Sigs, +ns: Nm.Trie<Fc.Info>) -> Data:
   match r:
     case Fa.Flat{c, bs, _}:
       K.P2(Good(c, sg, ns), Goods(bs, sg, ns))
@@ -107,12 +124,12 @@ def Few(as: List<&2, Cd.Atom>) -> Data:
 
 # what the naive code c is: each call has an argument and is of a function, each jump is to
 # a def that is none, and no code captures many values
-def Calm(c: Cd.Code, +sg: Nm.Trie<Nv.Sig>) -> Data:
+def Calm(c: Cd.Code, +sg: Sigs) -> Data:
   match c:
     case Cd.Code.call{k, as}:
-      K.P2(Ok(Nat.is_lt(0n, List.length(&2, Cd.Atom, as))), Ok(Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))))
+      K.P2(Ok(Nat.is_lt(0n, List.length(&2, Cd.Atom, as))), Fun(k, sg))
     case Cd.Code.jump{k}:
-      Ok(Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg)))
+      Run(k, sg)
     case Cd.Code.push{f, as, d}:
       K.P2(Few(as), K.P2(Calm(f, sg), Calm(d, sg)))
     case Cd.Code.clo{_, f, as, d}:
@@ -365,7 +382,7 @@ def held.way(n: Nat, h: Ok(Nat.is_le(n, 4n))) -> Ok(Fl.Held.fits(n)):
 # Constants and calls
 # -------------------
 
-def lit.or(x: Maybe<&2, Fl.Val>, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -rest: (Fl.Atom -> Nat -> Fl.Code) -> Fl.Code, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, h: Co.Fit(x, False{}),
+def lit.or(x: Maybe<&2, Fl.Val>, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -rest: (Fl.Atom -> Nat -> Fl.Code) -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, h: Co.Fit(x, False{}),
   g: @+a: Fl.Atom -> @+m: Nat -> Ok(Fl.Atom.fits(a)) -> Good(go(a, m), sg, ns),
   k: @w: (@+a: Fl.Atom -> @+m: Nat -> Ok(Fl.Atom.fits(a)) -> Good(go(a, m), sg, ns)) -> Good(rest(go), sg, ns)) -> Good(Fa.Lit.or(x, n, go, rest), sg, ns):
   match x:
@@ -375,7 +392,7 @@ def lit.or(x: Maybe<&2, Fl.Val>, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -rest:
       k(g)
 
 # the code of a constant, when the code that gets it is good
-def lit.good(v: Cd.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>,
+def lit.good(v: Cd.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>,
   g: @+a: Fl.Atom -> @+m: Nat -> Ok(Fl.Atom.fits(a)) -> Good(go(a, m), sg, ns)) -> Good(Fa.Lit.code(v, n, go), sg, ns):
   match v:
     case Cd.Val.lab{+k}:
@@ -402,7 +419,7 @@ def lit.good(v: Cd.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -sg: Nm.Trie<Nv
       g(Fl.Atom.imm{Fl.Val.rfl{}}, n, {==})
 
 # the code that makes the list of the values as
-def list.good(as: List<&2, Fl.Atom>, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, h: Ok(Fl.Atoms.fit(as)),
+def list.good(as: List<&2, Fl.Atom>, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, h: Ok(Fl.Atoms.fit(as)),
   g: @+a: Fl.Atom -> @+m: Nat -> Ok(Fl.Atom.fits(a)) -> Good(go(a, m), sg, ns)) -> Good(Fa.Atoms.list(as, n, go), sg, ns):
   match as:
     case Nil{}:
@@ -484,19 +501,34 @@ def or.r(a: Bool, -b: Bool, h: Ok(b)) -> Ok(Bool.or(a, b)):
     case False{}:
       h
 
-def known.call(+k: List<&2, Word(8n)>, +n: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, h: Ok(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n)), g: Ok(Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)))) -> Known(Nt.Fn.call(k), n, sg, ns):
-  or.l(Bool.and(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))), Bool.and(Nat.is_eq(n, 0n), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg))),
-    K.and.i(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)), h, g))
+def known.call(+k: List<&2, Word(8n)>, +n: Nat, x: Sigs, +ns: Nm.Trie<Fc.Info>, h: Ok(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n)), g: Fun(k, x)) -> Known(Nt.Fn.call(k), n, x, ns):
+  match x:
+    case Sigs{True{}, _}:
+      {==}
+    case Sigs{False{}, +sg}:
+      or.l(Bool.and(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))), Bool.and(Nat.is_eq(n, 0n), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg))),
+        K.and.i(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)), h, g))
 
-def known.run(+k: List<&2, Word(8n)>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, g: Ok(Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg)))) -> Known(Nt.Fn.call(k), 0n, sg, ns):
-  or.r(Bool.and(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), 0n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg)), g)
+def known.run(+k: List<&2, Word(8n)>, x: Sigs, +ns: Nm.Trie<Fc.Info>, g: Run(k, x)) -> Known(Nt.Fn.call(k), 0n, x, ns):
+  match x:
+    case Sigs{True{}, _}:
+      {==}
+    case Sigs{False{}, +sg}:
+      or.r(Bool.and(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), 0n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg)), g)
 
-def tree.good(+k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, h: Ok(Fl.Atoms.fit(as)), +g: Ok(Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)))) ->
+def known.tree(-k: List<&2, Word(8n)>, x: Sigs, -ns: Nm.Trie<Fc.Info>, g: Fun(k, x)) -> Known(Nt.Fn.tree(k), 1n, x, ns):
+  match x:
+    case Sigs{True{}, _}:
+      {==}
+    case Sigs{False{}, _}:
+      g
+
+def tree.good(+k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat, +sg: Sigs, +ns: Nm.Trie<Fc.Info>, h: Ok(Fl.Atoms.fit(as)), +g: Fun(k, sg)) ->
   Good(Fa.Atoms.list(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}), sg, ns):
-  list.good(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, sg, ns, h, +p => +m => x => (K.and.i(Fl.Atom.fits(p), True{}, x, {==}), g))
+  list.good(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, sg, ns, h, +p => +m => x => (K.and.i(Fl.Atom.fits(p), True{}, x, {==}), known.tree(k, sg, ns, g)))
 
-def call.of(xs: Maybe<&2, List<&2, Fl.Atom>>, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, x: Args.fit(xs, ds),
-  i: @+m: Nat -> @+e: {List.length(&2, Bool, ds) == m : Nat} -> Ok(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), m)), h: Ok(Fl.Atoms.fit(as)), +g: Ok(Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)))) -> Good(Fa.Call.code(xs, k, as, n), sg, ns):
+def call.of(xs: Maybe<&2, List<&2, Fl.Atom>>, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat, +sg: Sigs, +ns: Nm.Trie<Fc.Info>, x: Args.fit(xs, ds),
+  i: @+m: Nat -> @+e: {List.length(&2, Bool, ds) == m : Nat} -> Ok(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), m)), h: Ok(Fl.Atoms.fit(as)), +g: Fun(k, sg)) -> Good(Fa.Call.code(xs, k, as, n), sg, ns):
   match xs:
     case Some{+xs0}:
       (y, e) = x
@@ -504,8 +536,8 @@ def call.of(xs: Maybe<&2, List<&2, Fl.Atom>>, +ds: List<&2, Bool>, +k: List<&2, 
     case None{}:
       tree.good(k, as, n, sg, ns, h, g)
 
-def call.info(i: Maybe<&2, Fc.Info>, +k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +e: {Nm.Trie.get(Fc.Info, k, ns) == i : Maybe<&2, Fc.Info>},
-  l: Ok(Nat.is_lt(0n, List.length(&2, Fl.Atom, as))), +h: Ok(Fl.Atoms.fit(as)), +g: Ok(Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)))) -> Good(Fa.Call.code(Fa.Atoms.fit(Fc.Info.args(i), as), k, as, n), sg, ns):
+def call.info(i: Maybe<&2, Fc.Info>, +k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat, +sg: Sigs, +ns: Nm.Trie<Fc.Info>, +e: {Nm.Trie.get(Fc.Info, k, ns) == i : Maybe<&2, Fc.Info>},
+  l: Ok(Nat.is_lt(0n, List.length(&2, Fl.Atom, as))), +h: Ok(Fl.Atoms.fit(as)), +g: Fun(k, sg)) -> Good(Fa.Call.code(Fa.Atoms.fit(Fc.Info.args(i), as), k, as, n), sg, ns):
   match i as:
     case Some{Fc.Info{+ds, +p, +q, +r}} +as0:
       call.of(Fa.Atoms.fit(ds, as0), ds, k, as0, n, sg, ns, args.fit(ds, as0, h),
@@ -521,20 +553,20 @@ def call.info(i: Maybe<&2, Fc.Info>, +k: List<&2, Word(8n)>, +as: List<&2, Fl.At
 # The parts of Code.flat
 # ----------------------
 
-def with.nice(r: Fa.Flat, -f: Fl.Code -> Fl.Code, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns), g: @+c: Fl.Code -> Good(c, sg, ns) -> Good(f(c), sg, ns)) -> Nice(Fa.Flat.with(r, f), sg, ns):
+def with.nice(r: Fa.Flat, -f: Fl.Code -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns), g: @+c: Fl.Code -> Good(c, sg, ns) -> Good(f(c), sg, ns)) -> Nice(Fa.Flat.with(r, f), sg, ns):
   match r:
     case Fa.Flat{+c, _, _}:
       (h, i) = x
       (Fk.with.any(z => Good(z, sg, ns), c, f, {==}, g(c, h)), i)
 
-def or.of.nice(r: Fa.Flat, +c: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns), h: Good(c, sg, ns), g: @+c: Fl.Code -> @+d: Fl.Code -> Good(c, sg, ns) -> Good(d, sg, ns) -> Good(f(c, d), sg, ns)) ->
+def or.of.nice(r: Fa.Flat, +c: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns), h: Good(c, sg, ns), g: @+c: Fl.Code -> @+d: Fl.Code -> Good(c, sg, ns) -> Good(d, sg, ns) -> Good(f(c, d), sg, ns)) ->
   Nice(Fa.Flat.or.of(r, c, f), sg, ns):
   match r:
     case Fa.Flat{+d, _, _}:
       (i, j) = x
       (Fk.or.any(z => Good(z, sg, ns), c, d, f, {==}, g(c, d, h, i)), j)
 
-def or.nice(r: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, -f: Fl.Code -> Fl.Code -> Fl.Code, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns),
+def or.nice(r: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, -f: Fl.Code -> Fl.Code -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns),
   k: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Goods(bs, sg, ns) -> Nice(next(bs, u), sg, ns), g: @+c: Fl.Code -> @+d: Fl.Code -> Good(c, sg, ns) -> Good(d, sg, ns) -> Good(f(c, d), sg, ns)) -> Nice(Fa.Flat.or(r, next, f), sg, ns):
   match r:
     case Fa.Flat{+c, +bs, +u}:
@@ -552,14 +584,14 @@ def way.fits(w: Fl.Way, +n: Nat, h: Ok(Nat.is_le(n, 4n))) -> Ok(Fl.Way.fits(w, n
     case Fl.Way.frame{}:
       held.way(n, h)
 
-def block.nice(r: Fa.Flat, +o: Fa.Place, +w: Fl.Way, +n: Nat, -next: Nt.Fn -> List<&2, Fl.Block> -> Nat -> Fa.Flat, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns), y: Ok(Nat.is_le(n, 4n)),
+def block.nice(r: Fa.Flat, +o: Fa.Place, +w: Fl.Way, +n: Nat, -next: Nt.Fn -> List<&2, Fl.Block> -> Nat -> Fa.Flat, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns), y: Ok(Nat.is_le(n, 4n)),
   g: @+f: Nt.Fn -> @+bs: List<&2, Fl.Block> -> @+u: Nat -> Goods(bs, sg, ns) -> Nice(next(f, bs, u), sg, ns)) -> Nice(Fa.Flat.block(r, o, w, n, next), sg, ns):
   match r:
     case Fa.Flat{+c, +bs, +u}:
       (h, i) = x
       g(Fa.Place.fn(o, u), Con{Fl.Block{Fa.Place.fn(o, u), w, n, c}, bs}, 1n+u, ((way.fits(w, n, y), h), i))
 
-def push.nice(r: Fa.Caps, +o: Fa.Place, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fa.Flat, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, h: Caps.fit(r, 3n),
+def push.nice(r: Fa.Caps, +o: Fa.Place, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fa.Flat, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, h: Caps.fit(r, 3n),
   x: @+as: List<&2, Fl.Atom> -> @+n: Nat -> Ok(Fl.Atoms.fit(as)) -> Nice(body(as, n), sg, ns), g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Goods(bs, sg, ns) -> Nice(rest(bs, u), sg, ns)) -> Nice(Fa.Flat.push(r, o, body, rest), sg, ns):
   match r:
     case Fa.Caps{+as, +env}:
@@ -569,7 +601,7 @@ def push.nice(r: Fa.Caps, +o: Fa.Place, body: List<&2, Fl.Atom> -> Nat -> Fa.Fla
       block.nice(body(env, n), o, Fl.Way.frame{}, n, f => bs => u => Fa.Flat.with(rest(bs, u), c => Fl.Code.push{f, as, c}), sg, ns, x(env, n, j), held.few(as, 3n, i),
         +f => +bs => +u => y => with.nice(rest(bs, u), c => Fl.Code.push{f, as, c}, sg, ns, g(bs, u, y), +c => z => (hold.frame(as, i), z)))
 
-def hold.nice(as: List<&2, Fl.Atom>, w: Fl.Val, -o: Fl.Op, +n: Nat, rest: Fl.Atom -> Nat -> Fa.Flat, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, x: Ok(Fl.Val.is_flat(w)), y: Ok(Fl.Op.fits(o)),
+def hold.nice(as: List<&2, Fl.Atom>, w: Fl.Val, -o: Fl.Op, +n: Nat, rest: Fl.Atom -> Nat -> Fa.Flat, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, x: Ok(Fl.Val.is_flat(w)), y: Ok(Fl.Op.fits(o)),
   g: @+a: Fl.Atom -> @+k: Nat -> Ok(Fl.Atom.fits(a)) -> Nice(rest(a, k), sg, ns)) -> Nice(Fa.Flat.hold(as, w, o, n, rest), sg, ns):
   match as:
     case Nil{}:
@@ -577,7 +609,7 @@ def hold.nice(as: List<&2, Fl.Atom>, w: Fl.Val, -o: Fl.Op, +n: Nat, rest: Fl.Ato
     case Con{_, _}:
       with.nice(rest(Fl.Atom.loc{n}, 1n+n), c => Fl.Code.op{o, c}, sg, ns, g(Fl.Atom.loc{n}, 1n+n, {==}), +c => z => (y, z))
 
-def clo.nice(r: Fa.Caps, +o: Fa.Place, +d: Bool, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, h: Caps.fit(r, 3n),
+def clo.nice(r: Fa.Caps, +o: Fa.Place, +d: Bool, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, h: Caps.fit(r, 3n),
   x: @+as: List<&2, Fl.Atom> -> @+k: Nat -> Ok(Fl.Atoms.fit(as)) -> Nice(body(as, k), sg, ns),
   g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Goods(bs, sg, ns) -> @+a: Fl.Atom -> @+k: Nat -> Ok(Fl.Atom.fits(a)) -> Nice(rest(bs, u, a, k), sg, ns)) -> Nice(Fa.Flat.clo(r, o, d, n, body, rest), sg, ns):
   match r:
@@ -588,7 +620,7 @@ def clo.nice(r: Fa.Caps, +o: Fa.Place, +d: Bool, +n: Nat, body: List<&2, Fl.Atom
       block.nice(body(env, k), o, Fl.Way.fun{d}, k, +f => bs => u => Fa.Flat.hold(as, Fl.Val.fun{f, Fl.Val.nil{}}, Fl.Op.fun{f, as}, n, rest(bs, u)), sg, ns, x(env, k, j), held.few(as, 3n, i),
         +f => +bs => +u => y => hold.nice(as, Fl.Val.fun{f, Fl.Val.nil{}}, Fl.Op.fun{f, as}, n, rest(bs, u), sg, ns, {==}, hold.fun(as, i), g(bs, u, y)))
 
-def exp.nice(r: Fa.Caps, +o: Fa.Place, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, h: Caps.fit(r, 3n),
+def exp.nice(r: Fa.Caps, +o: Fa.Place, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, h: Caps.fit(r, 3n),
   x: @+as: List<&2, Fl.Atom> -> @+k: Nat -> Ok(Fl.Atoms.fit(as)) -> Nice(body(as, k), sg, ns),
   g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Goods(bs, sg, ns) -> @+a: Fl.Atom -> @+k: Nat -> Ok(Fl.Atom.fits(a)) -> Nice(rest(bs, u, a, k), sg, ns)) -> Nice(Fa.Flat.exp(r, o, n, body, rest), sg, ns):
   match r:
@@ -599,7 +631,7 @@ def exp.nice(r: Fa.Caps, +o: Fa.Place, +n: Nat, body: List<&2, Fl.Atom> -> Nat -
       block.nice(body(env, k), o, Fl.Way.exp{}, k, +f => bs => u => Fa.Flat.hold(as, Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Op.exp{f, as}, n, rest(bs, u)), sg, ns, x(env, k, j), K.le.trans(k, 3n, 4n, held.few(as, 3n, i), {==}),
         +f => +bs => +u => y => hold.nice(as, Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Op.exp{f, as}, n, rest(bs, u), sg, ns, {==}, hold.fun(as, i), g(bs, u, y)))
 
-def open.nice(s: Fa.Sym, +n: Nat, body: Fa.Sym -> Fa.Sym -> Nat -> Fa.Flat, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, h: Sym.fits(s),
+def open.nice(s: Fa.Sym, +n: Nat, body: Fa.Sym -> Fa.Sym -> Nat -> Fa.Flat, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, h: Sym.fits(s),
   g: @+a: Fa.Sym -> @+b: Fa.Sym -> @+k: Nat -> Sym.fits(a) -> Sym.fits(b) -> Nice(body(a, b, k), sg, ns)) -> Nice(Fa.Flat.open(s, n, body), sg, ns):
   match s:
     case Fa.Sym.list{_, +a, +b}:
@@ -609,7 +641,7 @@ def open.nice(s: Fa.Sym, +n: Nat, body: Fa.Sym -> Fa.Sym -> Nat -> Fa.Flat, -sg:
       +h2 = h
       with.nice(body(Fa.Sym.atom{Fl.Atom.loc{n}}, Fa.Sym.atom{Fl.Atom.loc{1n+n}}, 2n+n), d => Fl.Code.open{a, d}, sg, ns, g(Fa.Sym.atom{Fl.Atom.loc{n}}, Fa.Sym.atom{Fl.Atom.loc{1n+n}}, 2n+n, {==}, {==}), +c => z => (h2, z))
 
-def split.if(b: Bool, -q: Bool, -a: Fl.Atom, -d: Fl.Code, -sg: Nm.Trie<Nv.Sig>, -ns: Nm.Trie<Fc.Info>, h: Ok(Fl.Atom.fits(a)), g: Good(d, sg, ns)) -> Good(Fa.Split.code.if(b, q, a, d), sg, ns):
+def split.if(b: Bool, -q: Bool, -a: Fl.Atom, -d: Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, h: Ok(Fl.Atom.fits(a)), g: Good(d, sg, ns)) -> Good(Fa.Split.code.if(b, q, a, d), sg, ns):
   match b:
     case True{}:
       (h, g)
@@ -626,7 +658,7 @@ def caps.of(+env: Fa.Env(), +as: List<&2, Cd.Atom>, +i: Nat, +last: List<&2, Fl.
     %Equal.sym(Nat, List.length(&2, Fl.Atom, xs), List.length(&2, Cd.Atom, as), atoms.length(env, as)) : Ok(Nat.is_le(_, 3n))
     f), g)
 
-def flat.nice(c: Cd.Code, +h: Nt.Home, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, k: Calm(c, sg), +e: Env.fits(env), +b: Goods(bs, sg, ns)) ->
+def flat.nice(c: Cd.Code, +h: Nt.Home, +sg: Sigs, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, k: Calm(c, sg), +e: Env.fits(env), +b: Goods(bs, sg, ns)) ->
   Nice(Fa.Code.flat(c, Fa.Place{h, ns}, env, n, bs, u), sg, ns):
   match c:
     case Cd.Code.ret{+a}:
