@@ -1,7 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ../../Program/impl.bend as Pg
 import ../Native/impl.bend as Nt
 
 # Emission
