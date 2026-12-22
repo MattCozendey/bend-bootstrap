@@ -146,9 +146,20 @@ Measured via `src/Backend/bench.ts` on **Bun 1.5.0 (JSC)** and **Node v24.20.0 (
 - [x] `src/Session/{impl,spec,proof}.bend` + `src/Session/Server/impl.bend`: **ALL PROOFS CHECK** for `SPr.run_to_session` and `SPr.batch_result_is_halt` (proving `Wasm.run_session` `status = 3` is a 100% backwards-compatible conservative extension of `Wasm.run`); pure multi-agent `Server.step` with flamegraph `ProfileSpan` recording; 886-byte emitted Wasm 3.0 multi-turn session binary verified end-to-end in both `src/Wasm/impl.bend` (`Wasm.run_session`) and Bun 1.5 (**13.1 ns/turn** across 100k live turns).
 - [ ] Full `Session.NoWrongTrace` / `Session.NoOtherFailure` / `Session.EnoughMemory` proofs for general compiled session books (tied to full native-backend simulation proof + `README.md` 1.3/1.6/2.5/3.1 update approval).
 - [ ] **Formal Gating TODOs (reviewer question on PR #11 — tackle before Step 8?):**
-  - [ ] **Traceability proof:** formally prove that every `RewriteEvent` and emitted `CompiledUnit` maps back to a valid source `OriginId` (and that span-only edits preserve hashes / early cutoff).
-  - [ ] **End-to-end incremental equivalence (`incremental == scratch`):** prove that incremental multi-delta session recompilation emits the exact same Wasm bytes as a fresh from-scratch compile.
+  - [ ] **Traceability proof:** prove that replaying the rewrite log of the real compile on a source def gives exactly the optimized def, and that each emitted function names the source def it came from. (A valid `OriginId` alone is not enough: a log that gives every event the same wrong def would pass.) Needed first:
+    - The log must come from the optimizer that compiles. Today `Opt.trace_def` logs `Opt.def_one`, but the Router runs `Opt.book_tier1`.
+    - An event must say which rule fired and where. Today `RewriteEvent` holds a def's size before and after, its `rule_tag` is always `1`, and `Origin.parent` is always `None`.
+    - Source spans must exist before "a span-only edit preserves hashes and early cutoff" can be stated. Today neither `Origin` nor `Def` holds one.
+  - [ ] **End-to-end incremental equivalence (`incremental == scratch`):** prove that after any list of deltas, the emitted Wasm bytes equal those of a fresh compile of the final book, in one fixed def order and with the same fuel per def. (`EPr.apply_deltas_sync_eq_from_scratch` is weaker: it re-lowers the same engine state and compares units, not linked bytes.) Needed first:
+    - Def order and ids must not depend on the edit history. Today a def that is removed and added again gets a new id and moves to the front.
+    - Fix `Engine.diff_books`: it compares only the hashes of a def's name, type and body, so it misses an edit that changes only the def's `o` flag, and would miss a hash collision. `Engine.upsert.check` already compares the whole def.
   - [ ] **Scoped gating discipline:** keep incrementality & traceability guarantees as Lean-checked `def` theorems (or module-scoped laws) enforced by `verdict.ts` without bloating `README.md`'s 8 core compiler laws (`Statements.lean`).
+- [ ] **Other known gaps (found in the review of PR #11 at `8d221a4`):**
+  - [ ] `hsound_opt`, `hcomplete_nof` and `hcomplete_em` are assumptions of theorems about `Rc.compile_slice1`. `Router.compile_native` runs `FBump.compile_slice2`, so the laws have to be proven for that function.
+  - [ ] `FBP.compile_slice2_valid` and `FBP.compile_slice2_in_subset` do not mention `FBump.compile_slice2`. They hold for any linked functions that meet their assumptions (well-formed functions, typed closures, a valid entry). Prove that the output of `FBump.compile_slice2` meets them.
+  - [ ] No compile path calls `Opt.drive` or `Opt.book_scc`. `Opt.book_tier1`, which the Router calls, does not go inside `Lam`, `Prj` or `Mat`. Connect driving and folding to the compile path.
+  - [ ] `Engine.sync_units` caches units from `Lower.def_to_unit`, not from `FBump`, and nothing links them. `ServerCmd.compile` returns Wasm only when `main` is the identity. Make the engine cache and link `FBump` units before the incremental proof, so that it is not done twice.
+  - [ ] The script behind the 9-program benchmark (`108/108 MATCH=OK`) is not in the repo. Commit it.
 
 ### Later (Steps 8–9)
 
