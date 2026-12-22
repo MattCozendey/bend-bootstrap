@@ -9,6 +9,7 @@ import ../Native/impl.bend as Nt
 import ../Flow/impl.bend as Fl
 import ../Face/impl.bend as Fc
 import ../Flat/impl.bend as Fa
+import ../Prims/impl.bend as Pm
 
 # Driver
 # ======
@@ -180,15 +181,16 @@ type Does is Data:
   Does.min{}
 
 # such a def, whose arguments are numbers of the kinds ts; or a constant Nat n,
-# then two Words of n bits
+# then two Words of n bits, or the Word whose Nat it gives
 type Arith is Data:
   Arith{ts: List<&2, Nt.Num>, d: Does}
   Arith.word{d: Does}
+  Arith.nat{}
 
 # k: the def that the blocks belong to; what is known of the other defs: what
 # their calls look like, the small ones, and the ones that are arithmetic
 type Ctx is Data:
-  Ctx{k: List<&2, Word(8n)>, fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Body>, ar: Nm.Trie<Arith>}
+  Ctx{k: List<&2, Word(8n)>, fs: Nm.Trie<Fc.Face>, bs: Nm.Trie<Body>, ps: Nm.Trie<Pm.Prim>}
 
 # Acts
 # ----
@@ -2663,10 +2665,9 @@ def St.arith.of(f: Fit, d: Does, ts: List<&2, Nt.Num>, xs: List<&2, Sym>, +cx: C
       St.arith.ask(St.is_plain(s, w), other, w, z => St.emit(cx, s, w, y => Plain.act(World.plain(w), cx, w,
         c => w2 => Acted{Act.guard{t, a, c, St.names(s, Tab.set(St.tab(s), i, Ent.num(Tab.at(St.tab(s), i), t)))}, w2})))
 
-def St.arith.word(small: Bool, +n: Nat, d: Does, +xs: List<&2, Sym>, cx: Ctx, +s: St, w: World, other: World -> Acted) -> Acted:
+def St.arith.word(small: Bool, +ts: List<&2, Nt.Num>, d: Does, +xs: List<&2, Sym>, cx: Ctx, +s: St, w: World, other: World -> Acted) -> Acted:
   match small:
     case True{}:
-      +ts = Nums.two(Nt.Num.word{n})
       St.arith.of(Args.fit(ts, xs, St.tab(s)), d, ts, xs, cx, s, w, other)
     case False{}:
       other(w)
@@ -2676,15 +2677,119 @@ def St.arith(g: Maybe<&2, Arith>, rest: Sym, +xs: List<&2, Sym>, cx: Ctx, +s: St
     case Some{Arith{+ts, d}} Sym.imm{_} +ys:
       St.arith.of(Args.fit(ts, ys, St.tab(s)), d, ts, ys, cx, s, w, other)
     case Some{Arith.word{d}} Sym.imm{_} Con{Sym.imm{Fl.Val.nat{+n}}, +ys}:
-      St.arith.word(Nat.is_le(n, 32n), n, d, ys, cx, s, w, other)
+      St.arith.word(Nat.is_le(n, 32n), Nums.two(Nt.Num.word{n}), d, ys, cx, s, w, other)
+    case Some{Arith.nat{}} Sym.imm{_} Con{Sym.imm{Fl.Val.nat{+n}}, +ys}:
+      St.arith.word(Nat.is_le(n, 32n), [Nt.Num.word{n}], Does.prim{Nt.Prim.word_nat{n}}, ys, cx, s, w, other)
     case _ _ _:
       other(w)
+
+def Arith.one(t: Nt.Num, p: Nt.Prim) -> Maybe<&2, Arith>:
+  Some{Arith{[t], Does.prim{p}}}
+
+def Arith.two(+t: Nt.Num, p: Nt.Prim) -> Maybe<&2, Arith>:
+  Some{Arith{[t, t], Does.prim{p}}}
+
+def Arith.rel(+t: Nt.Num, r: Nt.Rel, flip: Bool, neg: Bool) -> Maybe<&2, Arith>:
+  Some{Arith{[t, t], Does.rel{r, flip, neg}}}
+
+def Arith.pair(+t: Nt.Num, d: Does) -> Maybe<&2, Arith>:
+  Some{Arith{[t, t], d}}
+
+# what a primitive does with numbers
+def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
+  match p:
+    case Pm.Prim.nat_add{}:
+      Arith.two(Nt.Num.nat{}, Nt.Prim.nat_add{})
+    case Pm.Prim.nat_sub{}:
+      Arith.two(Nt.Num.nat{}, Nt.Prim.nat_sub{})
+    case Pm.Prim.nat_mul{}:
+      Arith.two(Nt.Num.nat{}, Nt.Prim.nat_mul{})
+    case Pm.Prim.nat_double{}:
+      Arith.one(Nt.Num.nat{}, Nt.Prim.nat_double{})
+    case Pm.Prim.nat_cmp{}:
+      Arith.pair(Nt.Num.nat{}, Does.cmp{})
+    case Pm.Prim.nat_is_eq{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.eq{}, False{}, False{})
+    case Pm.Prim.nat_is_ne{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.eq{}, False{}, True{})
+    case Pm.Prim.nat_is_lt{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, False{}, False{})
+    case Pm.Prim.nat_is_le{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, True{}, True{})
+    case Pm.Prim.nat_is_gt{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, True{}, False{})
+    case Pm.Prim.nat_is_ge{}:
+      Arith.rel(Nt.Num.nat{}, Nt.Rel.lt{}, False{}, True{})
+    case Pm.Prim.nat_min{}:
+      Arith.pair(Nt.Num.nat{}, Does.min{})
+    case Pm.Prim.nat_max{}:
+      Arith.pair(Nt.Num.nat{}, Does.max{})
+    case Pm.Prim.word_cmp{}:
+      Some{Arith.word{Does.cmp{}}}
+    case Pm.Prim.word_to_nat{}:
+      Some{Arith.nat{}}
+    case Pm.Prim.u32_add{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_add{})
+    case Pm.Prim.u32_sub{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_sub{})
+    case Pm.Prim.u32_mul{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_mul{})
+    case Pm.Prim.u32_and{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_and{})
+    case Pm.Prim.u32_or{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_or{})
+    case Pm.Prim.u32_xor{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_xor{})
+    case Pm.Prim.u32_not{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_not{})
+    case Pm.Prim.u32_inc{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_inc{})
+    case Pm.Prim.u32_shl{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_shl{})
+    case Pm.Prim.u32_shr{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_shr{})
+    case Pm.Prim.u32_shln{}:
+      Some{Arith{[Nt.Num.u32{}, Nt.Num.nat{}], Does.prim{Nt.Prim.u32_shln{}}}}
+    case Pm.Prim.u32_shrn{}:
+      Some{Arith{[Nt.Num.u32{}, Nt.Num.nat{}], Does.prim{Nt.Prim.u32_shrn{}}}}
+    case Pm.Prim.u32_cmp{}:
+      Arith.pair(Nt.Num.u32{}, Does.cmp{})
+    case Pm.Prim.u32_is_eq{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.eq{}, False{}, False{})
+    case Pm.Prim.u32_is_ne{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.eq{}, False{}, True{})
+    case Pm.Prim.u32_is_lt{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, False{}, False{})
+    case Pm.Prim.u32_is_le{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, True{}, True{})
+    case Pm.Prim.u32_is_gt{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, True{}, False{})
+    case Pm.Prim.u32_is_ge{}:
+      Arith.rel(Nt.Num.u32{}, Nt.Rel.lt{}, False{}, True{})
+    case Pm.Prim.u32_is_zero{}:
+      Some{Arith{[Nt.Num.u32{}], Does.zero{}}}
+    case Pm.Prim.u32_min{}:
+      Arith.pair(Nt.Num.u32{}, Does.min{})
+    case Pm.Prim.u32_max{}:
+      Arith.pair(Nt.Num.u32{}, Does.max{})
+    case Pm.Prim.u32_to_nat{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_to_nat{})
+    case Pm.Prim.u32_from_nat{}:
+      Arith.one(Nt.Num.nat{}, Nt.Prim.u32_from_nat{})
+    case Pm.Prim.byte_is_eq{}:
+      Arith.rel(Nt.Num.word{8n}, Nt.Rel.eq{}, False{}, False{})
+    case Pm.Prim.byte_from_u32{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_byte{})
+    case Pm.Prim.byte_to_u32{}:
+      Arith.one(Nt.Num.word{8n}, Nt.Prim.byte_u32{})
+    case _:
+      None{}
 
 # what the def k does with numbers
 def Ctx.arith(cx: Ctx, k: List<&2, Word(8n)>) -> Maybe<&2, Arith>:
   match cx:
-    case Ctx{_, _, _, ar}:
-      Nm.Trie.get(Arith, k, ar)
+    case Ctx{_, _, _, ps}:
+      Maybe.bind(&2, Pm.Prim, Arith, Nm.Trie.get(Pm.Prim, k, ps), p => Arith.of(p))
 
 # Calls
 # -----
