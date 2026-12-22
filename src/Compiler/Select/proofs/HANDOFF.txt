@@ -1,0 +1,78 @@
+SELECTION: STATE OF THE WORK
+============================
+Brief: scratchpad/design/brief-select.txt. "scratchpad" is /tmp/claude-0/s/983920848563/scratchpad.
+
+STATE
+  Phase 1 (statements, tests) is done; the main session agreed with the five laws. None is proven yet.
+  What both the optimizer and the selection need is in Flow (src/Compiler/Flow): impl.bend has the step of a state that
+  is not fine (wrong), Block.fits and Code.room; spec.bend has programs, turns, the measure of the memory, Prog.is_ok
+  and Safe, and two laws, which proof.bend proves.
+
+FILES
+  ../../Flow/impl.bend   State.is_fine; State.step (wrong for a state that is not fine); Op.room, Frame.room, Norm.room,
+              Split.room, Code.room; Atom.fits, Atoms.fit, Atoms.hold, Op.fits, Code.fits, Way.fits, Block.fits(b, most).
+  ../../Flow/spec.bend   Prog, Part, Prog.blocks, Prog.start; Val.term, Val.bytes, Bytes.val; Turn, Flow.turn, Flow.run,
+              Safe; Val.words, State.words, Flow.words; Block.room, Prog.room; Room.most, Block.is_ok, Prog.is_ok.
+  spec.bend   Prog.source (what Select and Runtime make of a program, as the linker takes it: Link/spec.bend) and the
+              laws, with Nt.Program.run (Native) on the other side:
+                a_run_says_what_flow_says    N ends with a result, a request, status 2 or a trap: Flow says the same
+                flow_says_what_a_run_says    Flow ends: N ends so too, after one n for all engines, or with memory
+                a_run_has_enough_memory      no end with memory, when each grow is granted and max pages have
+                                             3 Flow.words + 2 Prog.room + 1051000 words
+                a_run_is_never_wrong
+                a_program_is_valid           Nt.Program.is_valid
+  rel.bend    Val.tree, Frames.tree: the one tree (Runtime/proofs/gc_spec.bend) of a value and of a stack of frames.
+              Block.trees: the trees of the words that the function of a block is called with. Val.is_good: what holds
+              for all values of a run.
+  ../../Runtime/proofs/gc_heap.bend   the heap lemmas of the helper "collector": new cells, loads, enter, input, next.
+
+WHY A STATE HAS TO BE FINE
+  A list of one value is this value in N, and Test.is_ctor takes what Code.norm gives for a pair that is no
+  constructor. So N does not see that such a value is no value of a term, where Flow is stuck. scratchpad/select/
+  why_strict.ts runs these programs (one block, well formed, the input at the level 0; the input has the byte 0a):
+                                                                       without the test    N
+    op con %0 nil; norm %1; arm %2 Con 2 (ret %0) stuck stuck          stuck              halt 0a
+    op con %0 nil; data %1; ret %0                                     stuck              halt 0a
+    op con %0 nil; ret %1                                              a value, no bytes  halt 0a
+    test eq 0n 'Foo (ret %0) stuck                                     halt 0a            wrong
+    op tup1 'Foo 'Foo; norm %1; split %2; ret %0                       stuck              wrong
+    op con nil nil; more %1 (ret %0) stuck                             halt 0a            status 2
+  No code of Flat or Drive does this: on the small books and on some thousand random ones, with the fuels 0 and 1000,
+  a run with the test and one without it gave the same (rbooks.ts).
+
+TESTS (scratchpad/select; run.sh SCRIPT.ts args gives bun a deep stack)
+  sync.sh, patch.py   a copy of the sources: open laws are cut off, and the term of a Nat (it can have 2^34 nodes)
+  build.sh t          t.bend -> t.mjs: the defs of this folder for JS
+  books.ts            the 11 small books, Flow.run against Nt.Program.run, both as they are here
+  n.ts, fast.ts       the same with N on arrays: only the control and the memory are written anew; tests, operations
+                      and cells are those of Native
+  gen.ts, fuzz.ts     random programs of blocks (all codes, lists, sessions of up to 3 turns), with collections at any
+                      block, engines that refuse, few pages. many.sh FROM N: many processes. SHALLOW=1: more results
+                      and requests. Also: live words at the start of a block <= Flow.words + 2 (seen)
+  lock.ts             at the start of each block, the words of N hold Block.trees of Flow's state; Val.is_good
+  rbooks.ts           random books of scratchpad/dfuzz: the run with the test for fine states, the one without, and N agree
+  ok.ts               Prog.is_ok and Nt.Program.is_valid on the small books
+  mem.ts              the memory of a long run, against the bound
+
+WHAT COSTS THE CHECKER TIME
+  Two terms that are not written alike are compared after evaluation, and a Nat literal in them is compared by counting:
+  Old.start 4 s; two lists of the start registers more than 7 GB; Room.most never ends. So:
+   - the same def on both sides (Ls.Start.regs), and any Rt.Layout y in the proofs;
+   - limits stay U32 (they compare as 32 bits), and U32.to_nat(limit) shows only once the case is known: Block.fits(b, m)
+     is stuck at b, Atoms.hold(as, i) at as. With this the proofs of Flow/proof.bend take no time; before, 11 s.
+
+PLAN OF THE PROOF
+  Meeting points: the start of a block; Rt.eval, Rt.apply, Rt.call (Flow is about to do Step.eval, Step.apply, the call
+  of an argument); Rt.done. Between two of them N takes one jump or goto at least, and Flow at least one step, but for a
+  bounded number of jumps in Rt.eval (a constructor is split first) and Rt.apply (then Rt.call).
+  A. Lemmas for N: more steps give the same end (Ins.run by its fuel); one lemma for each instruction (as Does of
+     scratchpad/gc/proto/does.bend, with cell, call, fix, put, goto); a new cell, a load from a held cell, a write past
+     hp: Heap and Holds.
+  B. The helper functions as they return: head, tail, cons, box, min, split with chain, norm with fields.
+  C. Code.gen by structure: from an environment whose expressions hold the values, the code runs to the tail that the
+     Flow code gets to. Fun.of: with the room, at once or after a collection (law collect).
+  D. The tails, one lemma for each Flow end; then both directions by induction, on the fuel of N and on Flow's steps.
+     Safe is a function, so a proof can use it once: first "Flow says the same, or it is wrong", then Safe.
+  E. The turn: law alloc, Rt.input, Rt.turn; Rt.done, output, byte, bits, bit, strict; the session.
+  F. Flow.words bounds the trees of each collection (Lim.asks), and Rt.output's grow.
+  G. a_program_is_valid: Code.gen by structure; Runtime's functions by evaluation.

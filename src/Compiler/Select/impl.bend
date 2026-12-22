@@ -75,13 +75,6 @@ def Rt.tail() -> Nat:
 def Rt.cons() -> Nat:
   71n
 
-# the words that Rt.norm and Rt.split may take
-def Norm.room() -> Nat:
-  16n
-
-def Split.room() -> Nat:
-  32n
-
 # Words
 # -----
 
@@ -355,22 +348,6 @@ def Op.ins(o: Fl.Op, +env: Env, +l: Nat, c: Nt.Ins) -> Nt.Ins:
     case Fl.Op.pick{r, a, b, x, y}:
       Nt.Ins.let{Nt.Exp.if{Nt.Test.rel{r}, Atom.exp(env, a), Atom.exp(env, b), Atom.exp(env, x), Atom.exp(env, y)}, c}
 
-# the words that the cell of o takes
-def Op.room(o: Fl.Op) -> Nat:
-  match o:
-    case Fl.Op.tup{_, _, _}:
-      2n
-    case Fl.Op.con{_, _}:
-      2n
-    case Fl.Op.ctor{_, as}:
-      List.length(&2, Fl.Atom, as)
-    case Fl.Op.fun{_, as}:
-      1n+List.length(&2, Fl.Atom, as)
-    case Fl.Op.exp{_, as}:
-      1n+List.length(&2, Fl.Atom, as)
-    case _:
-      0n
-
 # the fields of the constructor k at the local l: loads, or locals when k can
 # be a number
 type Fields is Data:
@@ -421,7 +398,7 @@ def Atom.local(a: Fl.Atom, +env: Env, +n: Nat, go: Nt.Exp -> Env -> Nat -> Gen) 
 def Code.gen(c: Fl.Code, +env: Env, +k: Nt.Exp, +n: Nat) -> Gen:
   match c:
     case Fl.Code.op{+o, c2}:
-      Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Op.room(o), d => Op.ins(o, env, n, d))
+      Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(o), d => Op.ins(o, env, n, d))
     case Fl.Code.push{f, +as, c2}:
       +m = Nat.add(2n, List.length(&2, Fl.Atom, as))
       Gen.with(Code.gen(c2, env, Nt.Exp.loc{n}, 1n+n), m,
@@ -432,10 +409,10 @@ def Code.gen(c: Fl.Code, +env: Env, +k: Nt.Exp, +n: Nat) -> Gen:
     case Fl.Code.more{a, h, m}:
       Gen.or(Code.gen(h, env, k, n), Code.gen(m, env, k, n), ch => cm => Nt.Ins.if{Nt.Test.nil{}, Atom.exp(env, a), Exp.any(), cm, ch})
     case Fl.Code.split{d, a, c2}:
-      Gen.with(Code.gen(c2, Env.with(Exp.loads(2n, n, 0n), env), k, 1n+n), Split.room(),
+      Gen.with(Code.gen(c2, Env.with(Exp.loads(2n, n, 0n), env), k, 1n+n), Fl.Split.room(),
         c3 => Ins.pair(Atom.exp(env, a), Nt.Ins.if{Test.first(d), Nt.Exp.loc{n}, Exp.any(), c3, Ins.stuck()}))
     case Fl.Code.unpair{a, c2}:
-      Gen.with(Code.gen(c2, Env.with(Con{Nt.Exp.loc{1n+n}, Exp.loads(2n, n, 0n)}, env), k, 2n+n), Split.room(),
+      Gen.with(Code.gen(c2, Env.with(Con{Nt.Exp.loc{1n+n}, Exp.loads(2n, n, 0n)}, env), k, 2n+n), Fl.Split.room(),
         c3 => Ins.pair(Atom.exp(env, a), Nt.Ins.let{Exp.flag(Nt.Exp.loc{n}), c3}))
     case Fl.Code.data{a, c2}:
       Gen.with(Code.gen(c2, env, k, n), 0n, d => Nt.Ins.if{Nt.Test.data{}, Atom.exp(env, a), Exp.any(), d, Ins.stuck()})
@@ -446,7 +423,7 @@ def Code.gen(c: Fl.Code, +env: Env, +k: Nt.Exp, +n: Nat) -> Gen:
       Gen.or(Code.gen(h, env, k, n), Code.gen(m, env, k, n),
         ch => cm => Nt.Ins.if{Nt.Test.lab{j}, e, Exp.any(), ch, Nt.Ins.if{Nt.Test.is_lab{}, e, Exp.any(), cm, Ins.stuck()}})
     case Fl.Code.norm{a, c2}:
-      Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Norm.room(), d => Ins.norm(Atom.exp(env, a), d))
+      Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Norm.room(), d => Ins.norm(Atom.exp(env, a), d))
     case Fl.Code.arm{a, +j, +r, h, +o, +m}:
       +e = Atom.exp(env, a)
       Gen.or3(Arm.gen(Fields.of(Nt.Special.of(j)), r, j, e, n, env, env2 => n2 => Code.gen(h, env2, k, n2)), Code.gen(o, env, k, n), Code.gen(m, env, k, n),

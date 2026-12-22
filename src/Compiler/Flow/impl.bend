@@ -535,6 +535,108 @@ def Op.run(o: Op, +e: Val) -> Maybe<&2, Val>:
     case Op.pick{r, a, b, x, y}:
       Maybe.bind(&2, Bool, Val, Rel.maybe(r, Atom.val(e, a), Atom.val(e, b)), c => Atom.val(e, Pick.atom(c, x, y)))
 
+# Values as what they are
+# -----------------------
+#
+# In the memory a list of one value is this value, and what Code.norm gives for a pair
+# that is no constructor looks like a constructor. So a code must know which of its
+# values are lists and which come from Code.norm: a state whose next step takes one of
+# these for the value of a term is not fine, and its step is wrong.
+
+# the value of a term: no list, and not what Code.norm gives for a pair that is no
+# constructor
+def Val.is_term(v: Val) -> Bool:
+  match v:
+    case Val.nil{}:
+      False{}
+    case Val.con{_, _}:
+      False{}
+    case Val.odd{_}:
+      False{}
+    case _:
+      True{}
+
+# the same for an atom of the environment e. One that has no value is wrong in any case
+def Atom.is_term(+e: Val, a: Atom) -> Bool:
+  Val.is_term(Maybe.default(&2, Val, Atom.val(e, a), Val.nil{}))
+
+def Atom.is_number(+e: Val, a: Atom) -> Bool:
+  Maybe.is_some(&2, Nt.Number, Val.number(Maybe.default(&2, Val, Atom.val(e, a), Val.nil{})))
+
+def Atoms.are_terms(+e: Val, as: List<&2, Atom>) -> Bool:
+  match as:
+    case Nil{}:
+      True{}
+    case Con{a, rest}:
+      Atom.is_term(e, a) && Atoms.are_terms(e, rest)
+
+# the second operand b is a number, when the operation looks at two
+def Second.is_fine(two: Bool, +e: Val, b: Atom) -> Bool:
+  match two:
+    case True{}:
+      Atom.is_number(e, b)
+    case False{}:
+      True{}
+
+def Op.is_fine(o: Op, +e: Val) -> Bool:
+  match o:
+    case Op.tup{_, a, b}:
+      Atom.is_term(e, a) && Atom.is_term(e, b)
+    case Op.con{a, _}:
+      Atom.is_term(e, a)
+    case Op.ctor{_, as}:
+      Atoms.are_terms(e, as)
+    case Op.prim{p, _, b}:
+      Second.is_fine(Nt.Prim.is_two(p), e, b)
+    case Op.pick{r, _, b, _, _}:
+      Second.is_fine(Nt.Rel.is_two(r), e, b)
+    case _:
+      True{}
+
+# the last value of a run is no list
+def Ret.is_fine(+e: Val, a: Atom, fs: List<&2, Frame>) -> Bool:
+  match fs:
+    case Nil{}:
+      Atom.is_term(e, a)
+    case Con{_, _}:
+      True{}
+
+# the next step of s takes its values as what they are
+def State.is_fine(s: State) -> Bool:
+  match s:
+    case State{c, +e, fs}:
+      match c:
+        case Code.op{o, _}:
+          Op.is_fine(o, e)
+        case Code.split{_, a, _}:
+          Atom.is_term(e, a)
+        case Code.unpair{a, _}:
+          Atom.is_term(e, a)
+        case Code.data{a, _}:
+          Atom.is_term(e, a)
+        case Code.rfl{a, _}:
+          Atom.is_term(e, a)
+        case Code.mat{a, _, _, _}:
+          Atom.is_term(e, a)
+        case Code.norm{a, _}:
+          Atom.is_term(e, a)
+        case Code.num{_, a, _, _}:
+          Atom.is_term(e, a)
+        case Code.test{r, _, b, _, _}:
+          Second.is_fine(Nt.Rel.is_two(r), e, b)
+        case Code.ret{a}:
+          Ret.is_fine(e, a, fs)
+        case Code.eval{a}:
+          Atom.is_term(e, a)
+        case Code.app{_, f, _}:
+          Atom.is_term(e, f)
+        case Code.apply{_, f, _}:
+          Atom.is_term(e, f)
+        case Code.min{a, b}:
+          Atom.is_term(e, a) && Atom.is_term(e, b)
+        case _:
+          True{}
+
 # Steps
 # -----
 
@@ -766,8 +868,8 @@ def Step.with2(v: Maybe<&2, Val>, w: Maybe<&2, Val>, f: Val -> Val -> Step) -> S
     case _ _:
       Step.wrong{}
 
-# one step of the program bs
-def State.step(+bs: List<&2, Block>, s: State) -> Step:
+# what the next instruction of s does
+def State.step.of(+bs: List<&2, Block>, s: State) -> Step:
   match s:
     case State{c, +e, fs}:
       match c:
@@ -812,6 +914,17 @@ def State.step(+bs: List<&2, Block>, s: State) -> Step:
         case Code.stuck{}:
           Step.stuck{}
 
+def State.step.if(fine: Bool, bs: List<&2, Block>, s: State) -> Step:
+  match fine:
+    case True{}:
+      State.step.of(bs, s)
+    case False{}:
+      Step.wrong{}
+
+# one step of the program bs
+def State.step(bs: List<&2, Block>, +s: State) -> Step:
+  State.step.if(State.is_fine(s), bs, s)
+
 # what the step s gives after at most n more steps
 def State.run(n: Nat, +bs: List<&2, Block>, s: Step) -> Step:
   match n s:
@@ -819,3 +932,213 @@ def State.run(n: Nat, +bs: List<&2, Block>, s: Step) -> Step:
       State.run(m, bs, State.step(bs, t))
     case _ s2:
       s2
+
+# Room
+# ----
+#
+# Select asks at the start of a block for the words of all cells that it makes.
+
+# the words that the cell of o takes
+def Op.room(o: Op) -> Nat:
+  match o:
+    case Op.tup{_, _, _}:
+      2n
+    case Op.con{_, _}:
+      2n
+    case Op.ctor{_, as}:
+      List.length(&2, Atom, as)
+    case Op.fun{_, as}:
+      1n+List.length(&2, Atom, as)
+    case Op.exp{_, as}:
+      1n+List.length(&2, Atom, as)
+    case _:
+      0n
+
+# the words of a frame that holds the values as
+def Frame.room(as: List<&2, Atom>) -> Nat:
+  2n+List.length(&2, Atom, as)
+
+# the words that the runtime may take for Code.norm; and for Code.split and Code.unpair
+def Norm.room() -> Nat:
+  16n
+
+def Split.room() -> Nat:
+  32n
+
+# the words of the cells of c, on the path that takes the most
+def Code.room(c: Code) -> Nat:
+  match c:
+    case Code.op{o, d}:
+      Nat.add(Op.room(o), Code.room(d))
+    case Code.push{_, as, d}:
+      Nat.add(Frame.room(as), Code.room(d))
+    case Code.open{_, d}:
+      Code.room(d)
+    case Code.split{_, _, d}:
+      Nat.add(Split.room(), Code.room(d))
+    case Code.unpair{_, d}:
+      Nat.add(Split.room(), Code.room(d))
+    case Code.data{_, d}:
+      Code.room(d)
+    case Code.rfl{_, d}:
+      Code.room(d)
+    case Code.mat{_, _, h, m}:
+      Nat.max(Code.room(h), Code.room(m))
+    case Code.norm{_, d}:
+      Nat.add(Norm.room(), Code.room(d))
+    case Code.arm{_, _, _, h, o, m}:
+      Nat.max(Code.room(h), Nat.max(Code.room(o), Code.room(m)))
+    case Code.more{_, h, m}:
+      Nat.max(Code.room(h), Code.room(m))
+    case Code.num{_, _, h, m}:
+      Nat.max(Code.room(h), Code.room(m))
+    case Code.test{_, _, _, h, m}:
+      Nat.max(Code.room(h), Code.room(m))
+    case _:
+      0n
+
+# Blocks that fit
+# ---------------
+#
+# What a block must be so that Select can write it: a word holds each constant, and a cell
+# the values of each constructor, function, thunk and frame. The rest depends on other
+# blocks (spec.bend: Block.is_ok).
+
+def Val.is_nil(vs: Val) -> Bool:
+  match vs:
+    case Val.nil{}:
+      True{}
+    case _:
+      False{}
+
+# a word holds v: it has no cell, and its number fits
+def Val.is_flat(v: Val) -> Bool:
+  match v:
+    case Val.tup{_, _, _}:
+      False{}
+    case Val.con{_, _}:
+      False{}
+    case Val.ctor{_, vs}:
+      Val.is_nil(vs)
+    case Val.fun{_, vs}:
+      Val.is_nil(vs)
+    case Val.exp{_, vs}:
+      Val.is_nil(vs)
+    case Val.nat{n}:
+      Nt.Nat.fits(n)
+    case Val.word{n, _}:
+      Nat.is_le(n, 32n)
+    case _:
+      True{}
+
+def Atom.fits(a: Atom) -> Bool:
+  match a:
+    case Atom.loc{_}:
+      True{}
+    case Atom.imm{v}:
+      Val.is_flat(v)
+
+def Atoms.fit(as: List<&2, Atom>) -> Bool:
+  match as:
+    case Nil{}:
+      True{}
+    case Con{a, rest}:
+      Atom.fits(a) && Atoms.fit(rest)
+
+# the same for the values of a cell with i words more, which its first word can count
+def Atoms.hold(as: List<&2, Atom>, i: Nat) -> Bool:
+  match as:
+    case Nil{}:
+      True{}
+    case Con{a, +rest}:
+      Atom.fits(a) && Atoms.fit(rest) && Nat.is_le(Nat.add(i, 1n+List.length(&2, Atom, rest)), Nt.Cell.limit())
+
+# a constructor with a cell has 1 to 15 fields
+def Fields.fit(+n: Nat) -> Bool:
+  Nat.is_lt(0n, n) && Nat.is_lt(n, 16n)
+
+def Op.fits(o: Op) -> Bool:
+  match o:
+    case Op.tup{_, a, b}:
+      Atom.fits(a) && Atom.fits(b)
+    case Op.con{a, b}:
+      Atom.fits(a) && Atom.fits(b)
+    case Op.ctor{_, +as}:
+      Atoms.fit(as) && Fields.fit(List.length(&2, Atom, as))
+    case Op.fun{_, as}:
+      Atoms.hold(as, 1n)
+    case Op.exp{_, as}:
+      Atoms.hold(as, 1n)
+    case Op.prim{p, a, b}:
+      Nt.Op.is_valid(Nt.Op.prim{p}) && Atom.fits(a) && Atom.fits(b)
+    case Op.pick{_, a, b, x, y}:
+      Atom.fits(a) && Atom.fits(b) && Atom.fits(x) && Atom.fits(y)
+
+# the code c, whose cells take at most left words
+def Code.fits(c: Code, +left: Nat) -> Bool:
+  match c:
+    case Code.op{+o, d}:
+      +n = Op.room(o)
+      Op.fits(o) && Nat.is_le(n, left) && Code.fits(d, Nat.sub(left, n))
+    case Code.push{_, +as, d}:
+      +n = Frame.room(as)
+      Atoms.hold(as, 2n) && Nat.is_le(n, left) && Code.fits(d, Nat.sub(left, n))
+    case Code.open{a, d}:
+      Atom.fits(a) && Code.fits(d, left)
+    case Code.split{_, a, d}:
+      Atom.fits(a) && Nat.is_le(Split.room(), left) && Code.fits(d, Nat.sub(left, Split.room()))
+    case Code.unpair{a, d}:
+      Atom.fits(a) && Nat.is_le(Split.room(), left) && Code.fits(d, Nat.sub(left, Split.room()))
+    case Code.data{a, d}:
+      Atom.fits(a) && Code.fits(d, left)
+    case Code.rfl{a, d}:
+      Atom.fits(a) && Code.fits(d, left)
+    case Code.mat{a, _, h, m}:
+      Atom.fits(a) && Code.fits(h, left) && Code.fits(m, left)
+    case Code.norm{a, d}:
+      Atom.fits(a) && Nat.is_le(Norm.room(), left) && Code.fits(d, Nat.sub(left, Norm.room()))
+    case Code.arm{a, _, _, h, o, m}:
+      Atom.fits(a) && Code.fits(h, left) && Code.fits(o, left) && Code.fits(m, left)
+    case Code.more{a, h, m}:
+      Atom.fits(a) && Code.fits(h, left) && Code.fits(m, left)
+    case Code.num{t, a, h, m}:
+      Nt.Num.is_valid(t) && Atom.fits(a) && Code.fits(h, left) && Code.fits(m, left)
+    case Code.test{_, a, b, h, m}:
+      Atom.fits(a) && Atom.fits(b) && Code.fits(h, left) && Code.fits(m, left)
+    case Code.ret{a}:
+      Atom.fits(a)
+    case Code.eval{a}:
+      Atom.fits(a)
+    case Code.app{_, f, x}:
+      Atom.fits(f) && Atom.fits(x)
+    case Code.apply{_, f, p}:
+      Atom.fits(f) && Atom.fits(p)
+    case Code.jump{_, as}:
+      Atoms.fit(as)
+    case Code.min{a, b}:
+      Atom.fits(a) && Atom.fits(b)
+    case Code.stuck{}:
+      True{}
+
+# a cell can hold n captured values, and the first word that counts them
+def Held.fits(n: Nat) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n+p:
+      Nat.is_le(2n+p, Nt.Cell.limit())
+
+# how many values a block may get in the way w. From a jump: with the frame, these are
+# the most words that a collection keeps. Else: as many as a cell holds
+def Way.fits(w: Way, n: Nat) -> Bool:
+  match w:
+    case Way.run{}:
+      Nat.is_le(n, 23n)
+    case _:
+      Held.fits(n)
+
+# the block b fits, and its cells take at most most words
+def Block.fits(b: Block, most: U32) -> Bool:
+  match b:
+    case Block{_, w, n, c}:
+      Way.fits(w, n) && Code.fits(c, U32.to_nat(most))

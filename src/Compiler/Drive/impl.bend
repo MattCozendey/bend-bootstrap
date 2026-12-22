@@ -144,8 +144,9 @@ type Body is Data:
   Body.pap{k: List<&2, Word(8n)>, d: Bool, p: Sym}
   # the frames fs get that value
   Body.frs{fs: List<&2, Fr>}
-  # the code c with the environment e, for the frames fs
-  Body.go{c: Cd.Code, e: List<&2, Sym>, fs: List<&2, Fr>}
+  # the code c with the environment e, for the frames fs; the first n values that
+  # the block captures are those that e needs
+  Body.go{c: Cd.Code, e: List<&2, Sym>, fs: List<&2, Fr>, n: Nat}
 
 # a block that gets its values in the way w and starts with the names t; sl: in
 # the plain version of a block
@@ -850,8 +851,8 @@ def Body.is_eq(a: Body, b: Body) -> Bool:
       Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Sym.is_eq(p, q), u => Sd.Name.is_eq(k, l)))
     case Body.frs{fs} Body.frs{gs}:
       Frs.is_eq(fs, gs)
-    case Body.go{c, e, fs} Body.go{d, g, gs}:
-      Bool.all(Syms.is_eq(e, g), u => Bool.all(Code.is_eq(c, d), u => Frs.is_eq(fs, gs)))
+    case Body.go{c, e, fs, m} Body.go{d, g, gs, n}:
+      Bool.all(Nat.is_eq(m, n), u => Bool.all(Syms.is_eq(e, g), u => Bool.all(Code.is_eq(c, d), u => Frs.is_eq(fs, gs))))
     case _ _:
       False{}
 
@@ -970,7 +971,7 @@ def Body.hash(b: Body) -> U32:
       Hash.name(k, 7)
     case Body.frs{fs}:
       Hash.frs(fs, 8)
-    case Body.go{c, e, fs}:
+    case Body.go{c, e, fs, _}:
       Go.hash(c, e, fs)
 
 def Tpl.hash(t: Tpl) -> U32:
@@ -1271,10 +1272,16 @@ def Pap.made(r: AbsSyms, k: List<&2, Word(8n)>, +d: Bool) -> Made:
 def Pap.tpl(t: Tab, k: List<&2, Word(8n)>, d: Bool, p: Sym) -> Made:
   Pap.made(Abs.syms(Abs.fuel(), t, True{}, [p], Abs.hole()), k, d)
 
+# how many values the block captures so far
+def Abs.count(b: Abs) -> Nat:
+  match b:
+    case Abs{_, as, _, _, _}:
+      List.length(&2, Fl.Atom, as)
+
 def Exp.made(r: AbsSyms, f: Cd.Code) -> Made:
   match r:
-    case AbsSyms{vs, b}:
-      Abs.made(b, Fl.Way.exp{}, Body.go{f, vs, Nil{}}, False{})
+    case AbsSyms{vs, +b}:
+      Abs.made(b, Fl.Way.exp{}, Body.go{f, vs, Nil{}, Abs.count(b)}, False{})
 
 def Exp.tpl(t: Tab, f: Cd.Code, vs: List<&2, Sym>) -> Made:
   Exp.made(Abs.syms(Abs.fuel(), t, True{}, vs, Abs.start()), f)
@@ -1288,15 +1295,15 @@ def Frs.made(r: AbsFrs, w: Fl.Way, sl: Bool) -> Made:
 def Frs.tpl(t: Tab, w: Fl.Way, fs: List<&2, Fr>, sl: Bool) -> Made:
   Frs.made(Abs.frs(t, fs, Mark.one{}, Abs.hole()), w, sl)
 
-def Go.made(r: AbsFrs, w: Fl.Way, c: Cd.Code, e: List<&2, Sym>, sl: Bool) -> Made:
+def Go.made(r: AbsFrs, w: Fl.Way, c: Cd.Code, e: List<&2, Sym>, n: Nat, sl: Bool) -> Made:
   match r:
     case AbsFrs{fs, b}:
-      Abs.made(b, w, Body.go{c, e, fs}, sl)
+      Abs.made(b, w, Body.go{c, e, fs, n}, sl)
 
 def Go.made.env(r: AbsSyms, t: Tab, w: Fl.Way, c: Cd.Code, fs: List<&2, Fr>, sl: Bool) -> Made:
   match r:
-    case AbsSyms{e, b}:
-      Go.made(Abs.frs(t, fs, Mark.some{}, b), w, c, e, sl)
+    case AbsSyms{e, +b}:
+      Go.made(Abs.frs(t, fs, Mark.some{}, b), w, c, e, Abs.count(b), sl)
 
 # the block that goes on with the code c and the environment e, for the frames
 # fs. b: what the block gets first
@@ -1954,31 +1961,33 @@ def Atoms.within(as: List<&2, Fl.Atom>, bs: List<&2, Fl.Atom>) -> Bool:
     case Con{a, rest}:
       Atoms.within.if(Atoms.less(bs, a), cs => Atoms.within(rest, cs))
 
-def AbsFrs.atoms(r: AbsFrs) -> List<&2, Fl.Atom>:
+def AbsSyms.atoms(r: AbsSyms) -> List<&2, Fl.Atom>:
   match r:
-    case AbsFrs{_, Abs{_, as, _, _, _}}:
+    case AbsSyms{_, Abs{_, as, _, _, _}}:
       as
 
-def Env.atoms.frs(r: AbsSyms, t: Tab, fs: List<&2, Fr>) -> List<&2, Fl.Atom>:
-  match r:
-    case AbsSyms{_, b}:
-      AbsFrs.atoms(Abs.frs(t, fs, Mark.some{}, b))
+# the values that the environment e holds
+def Env.atoms(+t: Tab, e: List<&2, Sym>) -> List<&2, Fl.Atom>:
+  AbsSyms.atoms(Abs.syms(Abs.fuel(), t, False{}, e, Abs.start()))
 
-# the values that the environment e and the frames fs hold
-def Env.atoms(+t: Tab, e: List<&2, Sym>, fs: List<&2, Fr>) -> List<&2, Fl.Atom>:
-  Env.atoms.frs(Abs.syms(Abs.fuel(), t, False{}, e, Abs.start()), t, fs)
+def Tpl.env(h: Tpl, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
+  match h:
+    case Tpl{_, Body.go{_, _, _, n}, _, _}:
+      List.take(&2, Fl.Atom, as, n)
+    case _:
+      as
 
-def St.keeps.of(e: Maybe<&2, List<&2, Sym>>, t: Tab, fs: List<&2, Fr>, as: List<&2, Fl.Atom>) -> Bool:
+def St.keeps.of(e: Maybe<&2, List<&2, Sym>>, t: Tab, as: List<&2, Fl.Atom>) -> Bool:
   match e:
     case Some{e0}:
-      Atoms.within(as, Env.atoms(t, e0, fs))
+      Atoms.within(as, Env.atoms(t, e0))
     case None{}:
       False{}
 
-# whether the naive code of s started with the values as, which a block gets that
-# goes on with s and its first frames fs
-def St.keeps(+s: St, fs: List<&2, Fr>, as: List<&2, Fl.Atom>) -> Bool:
-  St.keeps.of(Mode.start(St.mode(s)), St.tab(s), fs, as)
+# whether the naive code of s started with the values that the environment of the
+# template h needs: as has what its block gets. The frames are the same
+def St.keeps(+s: St, h: Tpl, as: List<&2, Fl.Atom>) -> Bool:
+  St.keeps.of(Mode.start(St.mode(s)), St.tab(s), Tpl.env(h, as))
 
 def Act.if(ok: Bool, act: Unit -> Act) -> Maybe<&2, Act>:
   match ok:
@@ -1995,13 +2004,13 @@ def Act.or(a: Maybe<&2, Act>, other: Unit -> Act) -> Act:
       other(Unit{})
 
 # end s with a jump to the block of the template h, which has its first frames
-def St.goto(+s: St, h: Tpl, +as: List<&2, Fl.Atom>) -> Maybe<&2, Act>:
-  Act.if(St.keeps(s, Frs.top(St.frames(s)), as), u => St.push(s, St.goes(s), Frs.older(St.frames(s)), End.goto{h, as}))
+def St.goto(+s: St, +h: Tpl, +as: List<&2, Fl.Atom>) -> Maybe<&2, Act>:
+  Act.if(St.keeps(s, h, as), u => St.push(s, St.goes(s), Frs.older(St.frames(s)), End.goto{h, as}))
 
 def St.box.made(m: Made, +s: St, +n: Nat) -> Maybe<&2, Act>:
   match m:
-    case Made.ok{h, +as}:
-      Act.if(St.keeps(s, List.take(&2, Fr, St.frames(s), n), as),
+    case Made.ok{+h, +as}:
+      Act.if(St.keeps(s, h, as),
         u => St.push(s, St.goes(s), List.drop(&2, Fr, St.frames(s), n), End.box{h, as}))
     case Made.miss{i, _}:
       Some{Act.step{St.task(s, i)}}
@@ -2294,9 +2303,14 @@ def St.build.if(ok: Bool, act: Unit -> Act) -> Act:
     case False{}:
       Act.fail{}
 
+# twice the names of t still fit in a word. A sum of constants grows with the names,
+# so a Nat that fits in no word is one that the naive code has held
+def Tab.is_short(t: Tab) -> Bool:
+  Nt.Nat.fits(Nat.double(Tab.names(t)))
+
 # build a value with an operation on the numbers ss
-def St.build.num(ss: List<&2, Sym>, s: St, act: Unit -> Act) -> Act:
-  St.build.if(Syms.are_nums(ss, St.tab(s)), act)
+def St.build.num(ss: List<&2, Sym>, +s: St, act: Unit -> Act) -> Act:
+  St.build.if(Bool.and(Syms.are_nums(ss, St.tab(s)), Tab.is_short(St.tab(s))), act)
 
 # build the name i, whose entry is e
 def St.build(e: Ent, cx: Ctx, +s: St, +i: Nat) -> Act:
@@ -4188,34 +4202,73 @@ type Blocks is Data:
 def Plain.fits(sl: Bool, n: Nat) -> Bool:
   Bool.and(Bool.not(sl), Nat.is_le(n, Jump.limit()))
 
-# the state that starts the code c with the environment e, for the frames fs; sl
-# and pl as in Mode.new
-def Go.start(c: Cd.Code, +e: List<&2, Sym>, fs: List<&2, Fr>, t: Tab, sl: Bool, pl: Bool) -> St:
-  St{Run.code{c, e}, fs, t, Mode.new(sl, pl, Some{e})}
+def First.if(ok: Bool, i: Nat, rest: List<&2, Sym>) -> List<&2, Sym>:
+  match ok:
+    case True{}:
+      Con{Sym.nam{i}, rest}
+    case False{}:
+      rest
+
+def First.con(at: Maybe<&2, Fl.Atom>, i: Nat, n: Nat, rest: List<&2, Sym>) -> List<&2, Sym>:
+  match at:
+    case Some{Fl.Atom.loc{j}}:
+      First.if(Nat.is_lt(j, n), i, rest)
+    case _:
+      rest
+
+# the names of the entries es that are one of the first n values; m: how many
+# entries there are
+def Ents.first(es: List<&2, Ent>, m: Nat, +n: Nat) -> List<&2, Sym>:
+  match es m:
+    case Con{Ent{at, _, _, _}, rest} 1n+(+i):
+      First.con(at, i, n, Ents.first(rest, i, n))
+    case _ _:
+      Nil{}
+
+def Tab.first(t: Tab, n: Nat) -> List<&2, Sym>:
+  match t:
+    case Tab{es, m, _}:
+      Ents.first(es, m, n)
+
+# the state that starts the code c with the environment e, for the frames fs. ev:
+# the values that K holds for it; sl and pl as in Mode.new
+def Go.start(c: Cd.Code, e: List<&2, Sym>, ev: List<&2, Sym>, fs: List<&2, Fr>, t: Tab, sl: Bool, pl: Bool) -> St:
+  St{Run.code{c, e}, fs, t, Mode.new(sl, pl, Some{ev})}
+
+def Fun.start(c: Cd.Code, +e: List<&2, Sym>, t: Tab, sl: Bool, pl: Bool) -> St:
+  Go.start(c, e, e, Nil{}, t, sl, pl)
 
 def Pap.start(c: Maybe<&2, Cd.Code>, p: Sym, t: Tab, sl: Bool, pl: Bool) -> Maybe<&2, St>:
   match c:
     case Some{c0}:
-      Some{Go.start(c0, [p], Nil{}, t, sl, pl)}
+      Some{Fun.start(c0, [p], t, sl, pl)}
     case None{}:
       None{}
 
+# one value more, for a block that gets a value first
+def Way.count(w: Fl.Way, n: Nat) -> Nat:
+  match w:
+    case Fl.Way.frame{}:
+      1n+n
+    case _:
+      n
+
 # the state that a block starts with
-def Body.start(b: Body, +cx: Ctx, t: Tab, sl: Bool, pl: Bool) -> Maybe<&2, St>:
+def Body.start(b: Body, w: Fl.Way, +cx: Ctx, +t: Tab, sl: Bool, pl: Bool) -> Maybe<&2, St>:
   match b:
     case Body.fun{f, vs}:
-      Some{Go.start(f, Syms.snoc(vs, Sym.nam{0n}), Nil{}, t, sl, pl)}
+      Some{Fun.start(f, Syms.snoc(vs, Sym.nam{0n}), t, sl, pl)}
     case Body.pap{+k, d, p}:
       Pap.start(Ctx.code(cx, Ctx.info(cx, k), k), Args.snoc(p, d, Sym.nam{0n}), t, sl, pl)
     case Body.frs{fs}:
       Some{St{Run.val{Sym.nam{0n}}, fs, t, Mode.new(sl, pl, None{})}}
-    case Body.go{c, e, fs}:
-      Some{Go.start(c, e, fs, t, sl, pl)}
+    case Body.go{c, e, fs, n}:
+      Some{Go.start(c, e, Tab.first(t, Way.count(w, n)), fs, t, sl, pl)}
 
 def Tpl.start(t: Tpl, cx: Ctx) -> Maybe<&2, St>:
   match t:
-    case Tpl{_, b, +t2, +sl}:
-      Body.start(b, cx, t2, sl, Plain.fits(sl, Tab.vals(t2)))
+    case Tpl{w, b, +t2, +sl}:
+      Body.start(b, w, cx, t2, sl, Plain.fits(sl, Tab.vals(t2)))
 
 def Tpl.block(t: Tpl, f: Nt.Fn, c: Fl.Code) -> Fl.Block:
   match t:
@@ -4385,7 +4438,7 @@ def Tab.args(n: Nat) -> Tab:
 # the block that starts the def d. ds: the arguments that its calls give
 def Def.entry(+ds: List<&2, Bool>, c: Cd.Code) -> Tpl:
   +n = List.length(&2, Bool, ds)
-  Tpl{Fl.Way.run{}, Body.go{c, [Args.zip(ds, Sym.nams(n, 0n))], Nil{}}, Tab.args(n), False{}}
+  Tpl{Fl.Way.run{}, Body.go{c, [Args.zip(ds, Sym.nams(n, 0n))], Nil{}, n}, Tab.args(n), False{}}
 
 def Info.ds(i: Fc.Info) -> List<&2, Bool>:
   match i:
@@ -4447,10 +4500,28 @@ def Choices.rev(cs: List<&2, Choice>, r: List<&2, Choice>) -> List<&2, Choice>:
     case Con{c, rest}:
       Choices.rev(rest, Con{c, r})
 
+# the most words that a block may ask for
+def Room.limit() -> U32:
+  262144
+
+def Blocks.fit(bs: List<&2, Fl.Block>) -> Bool:
+  match bs:
+    case Nil{}:
+      True{}
+    case Con{b, rest}:
+      Bool.and(Fl.Block.fits(b, Room.limit()), Blocks.fit(rest))
+
+def Opt.if(fit: Bool, bs: List<&2, Fl.Block>, lg: List<&2, Choice>, flat: Unit -> List<&2, Fl.Block>) -> Opt:
+  match fit:
+    case True{}:
+      Opt{Fa.Blocks.rev(bs, Nil{}), Some{Choices.rev(lg, Nil{})}}
+    case False{}:
+      Opt{flat(Unit{}), None{}}
+
 def Blocks.opt(b: Blocks, flat: Unit -> List<&2, Fl.Block>) -> Opt:
   match b:
-    case Blocks{Some{bs}, _, Chooser{_, lg}}:
-      Opt{Fa.Blocks.rev(bs, Nil{}), Some{Choices.rev(lg, Nil{})}}
+    case Blocks{Some{+bs}, _, Chooser{_, lg}}:
+      Opt.if(Blocks.fit(bs), bs, lg, flat)
     case Blocks{None{}, _, _}:
       Opt{flat(Unit{}), None{}}
 

@@ -11,6 +11,9 @@ import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
+import ../../Code/spec.bend as Ks
+import ../../Naive/impl.bend as Nv
+import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
@@ -99,24 +102,6 @@ def Rho.length(r: Rho()) -> Nat:
 # Constants
 # ---------
 
-def Ds.first(ds: List<&2, Bool>) -> Maybe<&2, Bool>:
-  match ds:
-    case Con{d, _}:
-      Some{d}
-    case Nil{}:
-      None{}
-
-def Glo.den.of(d: Maybe<&2, Bool>, k: List<&2, Word(8n)>) -> Maybe<&2, Cd.Val>:
-  match d:
-    case Some{e}:
-      Some{Cd.Val.pap{k, e, Cd.Val.nil{}}}
-    case None{}:
-      None{}
-
-# the def k with no argument
-def Glo.den(ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>) -> Maybe<&2, Cd.Val>:
-  Glo.den.of(Ds.first(Fc.Info.args(Nm.Trie.get(Fc.Info, k, ns))), k)
-
 def Thunk.den(u: Nat) -> Maybe<&2, Cd.Val>:
   match u:
     case 7n:
@@ -125,7 +110,7 @@ def Thunk.den(u: Nat) -> Maybe<&2, Cd.Val>:
       None{}
 
 # a value that has no cell, and is no function of the optimizer's own
-def Imm.den(ns: Nm.Trie<Fc.Info>, v: Fl.Val) -> Maybe<&2, Cd.Val>:
+def Imm.den(kd: List<&2, Cd.Def>, v: Fl.Val) -> Maybe<&2, Cd.Val>:
   match v:
     case Fl.Val.lab{k}:
       Some{Cd.Val.lab{k}}
@@ -142,7 +127,7 @@ def Imm.den(ns: Nm.Trie<Fc.Info>, v: Fl.Val) -> Maybe<&2, Cd.Val>:
     case Fl.Val.word{n, w}:
       Some{K.word(n, w)}
     case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}:
-      Glo.den(ns, k)
+      Cd.Val.glo(Cd.Def.find(kd, k))
     case Fl.Val.exp{Nt.Fn.rt{u}, Fl.Val.nil{}}:
       Thunk.den(u)
     case Fl.Val.nil{}:
@@ -153,22 +138,53 @@ def Imm.den(ns: Nm.Trie<Fc.Info>, v: Fl.Val) -> Maybe<&2, Cd.Val>:
 # Symbols
 # -------
 
-def Sym.den(+ns: Nm.Trie<Fc.Info>, +r: Rho(), s: Dr.Sym) -> Maybe<&2, Cd.Val>:
+def Sym.den(+kd: List<&2, Cd.Def>, +r: Rho(), s: Dr.Sym) -> Maybe<&2, Cd.Val>:
   match s:
     case Dr.Sym.nam{i}:
       Rho.at(r, i)
     case Dr.Sym.imm{v}:
-      Imm.den(ns, v)
+      Imm.den(kd, v)
     case Dr.Sym.con{a, b}:
-      Cd.Atom.vals.con(Sym.den(ns, r, a), Sym.den(ns, r, b))
+      Cd.Atom.vals.con(Sym.den(kd, r, a), Sym.den(kd, r, b))
 
 # the list of the values of the symbols ss
-def Syms.den(+ns: Nm.Trie<Fc.Info>, +r: Rho(), ss: List<&2, Dr.Sym>) -> Maybe<&2, Cd.Val>:
+def Syms.den(+kd: List<&2, Cd.Def>, +r: Rho(), ss: List<&2, Dr.Sym>) -> Maybe<&2, Cd.Val>:
   match ss:
     case Nil{}:
       Some{Cd.Val.nil{}}
     case Con{s, rest}:
-      Cd.Atom.vals.con(Sym.den(ns, r, s), Syms.den(ns, r, rest))
+      Cd.Atom.vals.con(Sym.den(kd, r, s), Syms.den(kd, r, rest))
+
+def Maybe.when(ok: Bool, v: Unit -> Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+  match ok:
+    case True{}:
+      v(Unit{})
+    case False{}:
+      None{}
+
+# the pair of x and y, which are no lists
+def Pair.den(q: Bk.Quan, x: Maybe<&2, Cd.Val>, y: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+  match x y:
+    case Some{+a} Some{+b}:
+      Maybe.when(Bool.and(Ks.Val.is_term(a), Ks.Val.is_term(b)), u => Some{Cd.Val.tup{q, a, b}})
+    case _ _:
+      None{}
+
+# the pairs of the list xs, which has no lists
+def Row.den(xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+  match xs:
+    case Some{+ys}:
+      Maybe.when(Ks.Val.are_terms(ys), u => Some{K.row(ys)})
+    case None{}:
+      None{}
+
+# the constructor k with the fields xs
+def Ctor.den(k: List<&2, Word(8n)>, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+  match xs:
+    case Some{+ys}:
+      Maybe.when(Ks.Val.are_terms(ys), u => Some{K.ctor(k, ys)})
+    case None{}:
+      None{}
 
 def Val.map(v: Maybe<&2, Cd.Val>, f: Cd.Val -> Cd.Val) -> Maybe<&2, Cd.Val>:
   match v:
@@ -177,29 +193,22 @@ def Val.map(v: Maybe<&2, Cd.Val>, f: Cd.Val -> Cd.Val) -> Maybe<&2, Cd.Val>:
     case None{}:
       None{}
 
-def Val.map2(v: Maybe<&2, Cd.Val>, w: Maybe<&2, Cd.Val>, f: Cd.Val -> Cd.Val -> Cd.Val) -> Maybe<&2, Cd.Val>:
-  match v w:
-    case Some{x} Some{y}:
-      Some{f(x, y)}
-    case _ _:
-      None{}
-
 # the value that a node says how to make; None{} for a node that only says
 # something of a value
-def Node.den(+ns: Nm.Trie<Fc.Info>, +r: Rho(), nd: Dr.Node) -> Maybe<&2, Cd.Val>:
+def Node.den(+kd: List<&2, Cd.Def>, +r: Rho(), nd: Dr.Node) -> Maybe<&2, Cd.Val>:
   match nd:
     case Dr.Node.tup{q, a, b}:
-      Val.map2(Sym.den(ns, r, a), Sym.den(ns, r, b), x => y => Cd.Val.tup{q, x, y})
+      Pair.den(q, Sym.den(kd, r, a), Sym.den(kd, r, b))
     case Dr.Node.row{as}:
-      Val.map(Syms.den(ns, r, as), xs => K.row(xs))
+      Row.den(Syms.den(kd, r, as))
     case Dr.Node.ctor{k, as}:
-      Val.map(Syms.den(ns, r, as), xs => K.ctor(k, xs))
+      Ctor.den(k, Syms.den(kd, r, as))
     case Dr.Node.fun{d, f, vs}:
-      Val.map(Syms.den(ns, r, vs), xs => Cd.Val.fun{d, f, xs})
+      Val.map(Syms.den(kd, r, vs), xs => Cd.Val.fun{d, f, xs})
     case Dr.Node.pap{k, d, p}:
-      Val.map(Sym.den(ns, r, p), xs => Cd.Val.pap{k, d, xs})
+      Val.map(Sym.den(kd, r, p), xs => Cd.Val.pap{k, d, xs})
     case Dr.Node.exp{f, vs}:
-      Val.map(Syms.den(ns, r, vs), xs => Cd.Val.exp{f, xs})
+      Val.map(Syms.den(kd, r, vs), xs => Cd.Val.exp{f, xs})
     case _:
       None{}
 
@@ -214,12 +223,12 @@ def Frame.cons(f: Cd.Code, vs: Maybe<&2, Cd.Val>, fs: Maybe<&2, List<&2, Cd.Fram
       None{}
 
 # the frames fs, then the frames kf
-def Frs.den(+ns: Nm.Trie<Fc.Info>, +r: Rho(), fs: List<&2, Dr.Fr>, kf: List<&2, Cd.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
+def Frs.den(+kd: List<&2, Cd.Def>, +r: Rho(), fs: List<&2, Dr.Fr>, kf: List<&2, Cd.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match fs:
     case Nil{}:
       Some{kf}
     case Con{Dr.Fr{f, vs, _}, rest}:
-      Frame.cons(f, Syms.den(ns, r, vs), Frs.den(ns, r, rest, kf))
+      Frame.cons(f, Syms.den(kd, r, vs), Frs.den(kd, r, rest, kf))
 
 # Templates
 # ---------
@@ -228,25 +237,25 @@ def Frs.den(+ns: Nm.Trie<Fc.Info>, +r: Rho(), fs: List<&2, Dr.Fr>, kf: List<&2, 
 # name is one of these values, or its node says how to make it from the names
 # before it. gs: what the block gets, the first value first.
 
-def Ent.eval(ns: Nm.Trie<Fc.Info>, e: Dr.Ent, gs: Rho(), r: Rho()) -> Maybe<&2, Cd.Val>:
+def Ent.eval(kd: List<&2, Cd.Def>, e: Dr.Ent, gs: Rho(), r: Rho()) -> Maybe<&2, Cd.Val>:
   match e:
     case Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, _, _}:
       Rho.at(gs, j)
     case Dr.Ent{None{}, nd, _, _}:
-      Node.den(ns, r, nd)
+      Node.den(kd, r, nd)
     case _:
       None{}
 
-def Eval.snoc(+ns: Nm.Trie<Fc.Info>, e: Dr.Ent, +gs: Rho(), +r: Rho()) -> Rho():
-  Rho.snoc(r, Ent.eval(ns, e, gs, r))
+def Eval.snoc(+kd: List<&2, Cd.Def>, e: Dr.Ent, +gs: Rho(), +r: Rho()) -> Rho():
+  Rho.snoc(r, Ent.eval(kd, e, gs, r))
 
 # es: the entries, the last one first
-def Ents.eval(+ns: Nm.Trie<Fc.Info>, es: List<&2, Dr.Ent>, +gs: Rho()) -> Rho():
+def Ents.eval(+kd: List<&2, Cd.Def>, es: List<&2, Dr.Ent>, +gs: Rho()) -> Rho():
   match es:
     case Nil{}:
       Nil{}
     case Con{e, rest}:
-      Eval.snoc(ns, e, gs, Ents.eval(ns, rest, gs))
+      Eval.snoc(kd, e, gs, Ents.eval(kd, rest, gs))
 
 # whether the value v is stored as its sort says
 def Sort.has(so: Dr.Sort, v: Maybe<&2, Fl.Val>) -> Bool:
@@ -294,10 +303,10 @@ def Tab.fits(hole: Bool, t: Dr.Tab, +env: Fl.Val) -> Bool:
     case Dr.Tab{+es, m, n}:
       Bool.and(Bool.or(Bool.not(hole), Ents.hole(es)), Bool.and(Nat.is_eq(m, List.length(&2, Dr.Ent, es)), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), Ents.fit(es, env))))
 
-def Tab.eval(ns: Nm.Trie<Fc.Info>, t: Dr.Tab, gs: Rho()) -> Rho():
+def Tab.eval(kd: List<&2, Cd.Def>, t: Dr.Tab, gs: Rho()) -> Rho():
   match t:
     case Dr.Tab{es, _, _}:
-      Ents.eval(ns, es, gs)
+      Ents.eval(kd, es, gs)
 
 # the values of the list v
 def Rho.of(v: Cd.Val) -> Rho():
@@ -314,19 +323,23 @@ def Rho.of(v: Cd.Val) -> Rho():
 type Spec is Data:
   Spec{f: Nt.Fn, t: Dr.Tpl}
 
-# what is known of the defs, and the templates that the optimizer made
+# the book, what is known of its defs, and the templates that the optimizer made
 type Env is Data:
-  Env{ns: Nm.Trie<Fc.Info>, ts: List<&2, Spec>}
+  Env{bk: List<&2, Bk.Def>, ns: Nm.Trie<Fc.Info>, ts: List<&2, Spec>}
+
+def Env.book(E: Env) -> List<&2, Bk.Def>:
+  match E:
+    case Env{bk, _, _}:
+      bk
+
+# the program of K
+def Env.defs(E: Env) -> List<&2, Cd.Def>:
+  Nv.Book.code(Env.book(E))
 
 def Env.infos(E: Env) -> Nm.Trie<Fc.Info>:
   match E:
-    case Env{ns, _}:
+    case Env{_, ns, _}:
       ns
-
-def Env.specs(E: Env) -> List<&2, Spec>:
-  match E:
-    case Env{_, ts}:
-      ts
 
 def Spec.find.if(hit: Bool, t: Dr.Tpl, rest: Unit -> Maybe<&2, Dr.Tpl>) -> Maybe<&2, Dr.Tpl>:
   match hit:
@@ -405,39 +418,42 @@ def Tpl.or(t: Maybe<&2, Dr.Tpl>, other: Unit -> Maybe<&2, Dr.Tpl>) -> Maybe<&2, 
 # the template of the block f
 def Spec.at(E: Env, f: Nt.Fn) -> Maybe<&2, Dr.Tpl>:
   match E f:
-    case Env{_, _} Nt.Fn.rt{u}:
-      Rt.tpl(u)
-    case Env{ns, ts} Nt.Fn.def{Nt.Side.value{}, +k, +u}:
+    # after the runtime's blocks come those that start the program
+    case Env{_, _, ts} Nt.Fn.rt{+u}:
+      Tpl.or(Rt.tpl(u), z => Spec.find(ts, Nt.Fn.rt{u}))
+    case Env{_, ns, ts} Nt.Fn.def{Nt.Side.value{}, +k, +u}:
       Tpl.or(Value.tpl(Fc.Info.args(Nm.Trie.get(Fc.Info, k, ns)), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, u}))
-    case Env{_, ts} Nt.Fn.def{Nt.Side.tree{}, +k, +u}:
+    case Env{_, _, ts} Nt.Fn.def{Nt.Side.tree{}, +k, +u}:
       Tpl.or(Tree.tpl(k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}))
-    case Env{_, ts} Nt.Fn.def{Nt.Side.call{}, k, u}:
+    case Env{_, _, ts} Nt.Fn.def{Nt.Side.call{}, k, u}:
       Spec.find(ts, Nt.Fn.def{Nt.Side.call{}, k, u})
 
 # Values of Flow
 # --------------
 
-def Fun.den.body(b: Dr.Body, +ns: Nm.Trie<Fc.Info>, r: Rho(), d: Bool) -> Maybe<&2, Cd.Val>:
+# the value v, which holds the values ys that a block captured: so it has as many
+# words as they have
+def Holds.den(v: Maybe<&2, Cd.Val>, ys: Cd.Val) -> Maybe<&2, Cd.Val>:
+  match v:
+    case Some{+x}:
+      Maybe.when(Nat.is_le(Sp.Val.words(ys, True{}), Sp.Val.words(x, False{})), u => Some{x})
+    case None{}:
+      None{}
+
+def Fun.den.body(b: Dr.Body, +kd: List<&2, Cd.Def>, r: Rho(), d: Bool) -> Maybe<&2, Cd.Val>:
   match b:
     case Dr.Body.fun{f, vs}:
-      Val.map(Syms.den(ns, r, vs), xs => Cd.Val.fun{d, f, xs})
+      Val.map(Syms.den(kd, r, vs), xs => Cd.Val.fun{d, f, xs})
     case Dr.Body.pap{k, e, p}:
-      Val.map(Sym.den(ns, r, p), xs => Cd.Val.pap{k, e, xs})
+      Val.map(Sym.den(kd, r, p), xs => Cd.Val.pap{k, e, xs})
     case _:
       None{}
 
-def Exp.den.body(b: Dr.Body, +ns: Nm.Trie<Fc.Info>, r: Rho()) -> Maybe<&2, Cd.Val>:
+def Exp.den.body(b: Dr.Body, +kd: List<&2, Cd.Def>, r: Rho()) -> Maybe<&2, Cd.Val>:
   match b:
     case Dr.Body.go{f, vs, Nil{}}:
-      Val.map(Syms.den(ns, r, vs), xs => Cd.Val.exp{f, xs})
+      Val.map(Syms.den(kd, r, vs), xs => Cd.Val.exp{f, xs})
     case _:
-      None{}
-
-def Maybe.when(ok: Bool, v: Unit -> Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
-  match ok:
-    case True{}:
-      v(Unit{})
-    case False{}:
       None{}
 
 # the dead flag of a body that says it
@@ -450,18 +466,18 @@ def Body.takes(b: Dr.Body, d: Bool) -> Bool:
 
 # the function whose block has the template t, with the values vs, which are the
 # list xs in K
-def Fun.den(t: Maybe<&2, Dr.Tpl>, +ns: Nm.Trie<Fc.Info>, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+def Fun.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
   match t xs:
-    case Some{Dr.Tpl{Fl.Way.fun{+d}, +b, +t2, _}} Some{ys}:
-      Maybe.when(Bool.and(Body.takes(b, d), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs})), u => Fun.den.body(b, ns, Tab.eval(ns, t2, Con{None{}, Rho.of(ys)}), d))
+    case Some{Dr.Tpl{Fl.Way.fun{+d}, +b, +t2, _}} Some{+ys}:
+      Maybe.when(Bool.and(Body.takes(b, d), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs})), u => Holds.den(Fun.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), d), ys))
     case _ _:
       None{}
 
 # the thunk
-def Exp.den(t: Maybe<&2, Dr.Tpl>, +ns: Nm.Trie<Fc.Info>, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+def Exp.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
   match t xs:
-    case Some{Dr.Tpl{Fl.Way.exp{}, b, +t2, _}} Some{ys}:
-      Maybe.when(Tab.fits(False{}, t2, vs), u => Exp.den.body(b, ns, Tab.eval(ns, t2, Rho.of(ys))))
+    case Some{Dr.Tpl{Fl.Way.exp{}, b, +t2, _}} Some{+ys}:
+      Maybe.when(Tab.fits(False{}, t2, vs), u => Holds.den(Exp.den.body(b, kd, Tab.eval(kd, t2, Rho.of(ys))), ys))
     case _ _:
       None{}
 
@@ -475,9 +491,9 @@ def Val.den(+E: Env, v: Fl.Val) -> Maybe<&2, Cd.Val>:
     case Fl.Val.opq{}:
       Some{Cd.Val.opq{}}
     case Fl.Val.tup{q, a, b}:
-      Val.map2(Val.den(E, a), Val.den(E, b), x => y => Cd.Val.tup{q, x, y})
+      Pair.den(q, Val.den(E, a), Val.den(E, b))
     case Fl.Val.ctor{k, vs}:
-      Val.map(Val.den(E, vs), xs => K.ctor(k, xs))
+      Ctor.den(k, Val.den(E, vs))
     case Fl.Val.nat{n}:
       Some{K.nat(n)}
     case Fl.Val.u32{x}:
@@ -487,9 +503,9 @@ def Val.den(+E: Env, v: Fl.Val) -> Maybe<&2, Cd.Val>:
     case Fl.Val.odd{_}:
       None{}
     case Fl.Val.fun{f, +vs}:
-      Fun.den(Spec.at(E, f), Env.infos(E), vs, Val.den(E, vs))
+      Fun.den(Spec.at(E, f), Env.defs(E), vs, Val.den(E, vs))
     case Fl.Val.exp{f, +vs}:
-      Exp.den(Spec.at(E, f), Env.infos(E), vs, Val.den(E, vs))
+      Exp.den(Spec.at(E, f), Env.defs(E), vs, Val.den(E, vs))
     case Fl.Val.nil{}:
       Some{Cd.Val.nil{}}
     case Fl.Val.con{a, b}:
@@ -513,10 +529,10 @@ def Vals.rho(+E: Env, env: Fl.Val) -> Rho():
 # Frames of Flow
 # --------------
 
-def Frame.den.body(b: Dr.Body, ns: Nm.Trie<Fc.Info>, r: Rho(), kf: List<&2, Cd.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
+def Frame.den.body(b: Dr.Body, kd: List<&2, Cd.Def>, r: Rho(), kf: List<&2, Cd.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match b:
     case Dr.Body.frs{fs}:
-      Frs.den(ns, r, fs, kf)
+      Frs.den(kd, r, fs, kf)
     case _:
       None{}
 
@@ -527,11 +543,19 @@ def Frame.when(ok: Bool, v: Unit -> Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, 
     case False{}:
       None{}
 
+# the same: the frames fs that come before kf hold as many words as the values ys
+def Holds.frames(fs: Maybe<&2, List<&2, Cd.Frame>>, ys: Cd.Val, kf: List<&2, Cd.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
+  match fs:
+    case Some{+gs}:
+      Frame.when(Nat.is_le(2n+Nat.add(Sp.Val.words(ys, True{}), Sp.Frames.words(kf)), Sp.Frames.words(gs)), u => Some{gs})
+    case None{}:
+      None{}
+
 # the frames of the block t with the values vs, then the frames kf
-def Frame.den(t: Maybe<&2, Dr.Tpl>, +ns: Nm.Trie<Fc.Info>, vs: Fl.Val, xs: Maybe<&2, Cd.Val>, kf: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
+def Frame.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, vs: Fl.Val, xs: Maybe<&2, Cd.Val>, kf: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match t xs kf:
-    case Some{Dr.Tpl{Fl.Way.frame{}, b, +t2, _}} Some{ys} Some{gs}:
-      Frame.when(Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs}), u => Frame.den.body(b, ns, Tab.eval(ns, t2, Con{None{}, Rho.of(ys)}), gs))
+    case Some{Dr.Tpl{Fl.Way.frame{}, b, +t2, _}} Some{+ys} Some{+gs}:
+      Frame.when(Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs}), u => Holds.frames(Frame.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), gs), ys, gs))
     case _ _ _:
       None{}
 
@@ -540,7 +564,7 @@ def Stack.den(+E: Env, fs: List<&2, Fl.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
     case Nil{}:
       Some{Nil{}}
     case Con{Fl.Frame{f, +vs}, rest}:
-      Frame.den(Spec.at(E, f), Env.infos(E), vs, Val.den(E, vs), Stack.den(E, rest))
+      Frame.den(Spec.at(E, f), Env.defs(E), vs, Val.den(E, vs), Stack.den(E, rest))
 
 # Places of a run of K
 # --------------------
@@ -569,35 +593,35 @@ def Frames.then(fs: Maybe<&2, List<&2, Cd.Frame>>, f: List<&2, Cd.Frame> -> Mayb
       None{}
 
 # r, on the frames kf
-def Run.pos(r: Dr.Run, +ns: Nm.Trie<Fc.Info>, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
+def Run.pos(r: Dr.Run, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
   match r:
     case Dr.Run.code{c, e}:
-      Step.map(Syms.den(ns, p, e), xs => Cd.Step.next{Cd.State{c, xs, kf}})
+      Step.map(Syms.den(kd, p, e), xs => Cd.Step.next{Cd.State{c, xs, kf}})
     case Dr.Run.val{x}:
-      Step.map(Sym.den(ns, p, x), v => Cd.Step.ret(v, kf))
+      Step.map(Sym.den(kd, p, x), v => Cd.Step.ret(v, kf))
     case Dr.Run.app{d, f, x}:
-      Step.map2(Sym.den(ns, p, f), Sym.den(ns, p, x), g => y => Cd.Step.app(kd, d, g, y, kf))
+      Step.map2(Sym.den(kd, p, f), Sym.den(kd, p, x), g => y => Cd.Step.app(kd, d, g, y, kf))
     case Dr.Run.args{+k, l}:
-      Step.map(Sym.den(ns, p, l), xs => Cd.Step.call(Cd.Def.find(kd, k), xs, kf))
+      Step.map(Sym.den(kd, p, l), xs => Cd.Step.call(Cd.Def.find(kd, k), xs, kf))
 
 # the state s, whose names stand for p, on the frames kf
-def St.pos(s: Dr.St, +ns: Nm.Trie<Fc.Info>, +kd: List<&2, Cd.Def>, +p: Rho(), kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
+def St.pos(s: Dr.St, +kd: List<&2, Cd.Def>, +p: Rho(), kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
   match s:
     case Dr.St{r, fs, _, _}:
-      Frames.then(Frs.den(ns, p, fs, kf), +gs => Run.pos(r, ns, kd, p, gs))
+      Frames.then(Frs.den(kd, p, fs, kf), +gs => Run.pos(r, kd, p, gs))
 
 # a block of the body b, whose names stand for p: the first name is the value that
 # the block gets
-def Body.pos(b: Dr.Body, +ns: Nm.Trie<Fc.Info>, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
+def Body.pos(b: Dr.Body, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
   match b:
     case Dr.Body.fun{f, vs}:
-      Step.map2(Syms.den(ns, p, vs), Rho.at(p, 0n), xs => x => Cd.Step.next{Cd.State{f, Cd.Val.snoc(xs, x), kf}})
+      Step.map2(Syms.den(kd, p, vs), Rho.at(p, 0n), xs => x => Cd.Step.next{Cd.State{f, Cd.Val.snoc(xs, x), kf}})
     case Dr.Body.pap{+k, d, l}:
-      Step.map2(Sym.den(ns, p, l), Rho.at(p, 0n), xs => x => Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), kf))
+      Step.map2(Sym.den(kd, p, l), Rho.at(p, 0n), xs => x => Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), kf))
     case Dr.Body.frs{fs}:
-      Frames.then(Frs.den(ns, p, fs, kf), gs => Step.map(Rho.at(p, 0n), x => Cd.Step.ret(x, gs)))
+      Frames.then(Frs.den(kd, p, fs, kf), gs => Step.map(Rho.at(p, 0n), x => Cd.Step.ret(x, gs)))
     case Dr.Body.go{c, e, fs}:
-      Frames.then(Frs.den(ns, p, fs, kf), gs => Step.map(Syms.den(ns, p, e), xs => Cd.Step.next{Cd.State{c, xs, gs}}))
+      Frames.then(Frs.den(kd, p, fs, kf), gs => Step.map(Syms.den(kd, p, e), xs => Cd.Step.next{Cd.State{c, xs, gs}}))
 
 def Step.when(ok: Bool, v: Unit -> Maybe<&2, Cd.Step>) -> Maybe<&2, Cd.Step>:
   match ok:
@@ -607,7 +631,7 @@ def Step.when(ok: Bool, v: Unit -> Maybe<&2, Cd.Step>) -> Maybe<&2, Cd.Step>:
       None{}
 
 # the place where a block of the template t starts, with the values env
-def Tpl.pos(t: Dr.Tpl, +E: Env, kd: List<&2, Cd.Def>, +env: Fl.Val, kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
+def Tpl.pos(t: Dr.Tpl, +E: Env, +env: Fl.Val, kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
   match t:
     case Dr.Tpl{_, b, +t2, _}:
-      Step.when(Tab.fits(False{}, t2, env), u => Body.pos(b, Env.infos(E), kd, Tab.eval(Env.infos(E), t2, Vals.rho(E, env)), kf))
+      Step.when(Tab.fits(False{}, t2, env), u => Body.pos(b, Env.defs(E), Tab.eval(Env.defs(E), t2, Vals.rho(E, env)), kf))

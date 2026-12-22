@@ -116,27 +116,39 @@ def Holds.leaves(xs: Tree, +m: List<&2, Nt.Wd>, +a: Nat) -> Data:
     case _:
       Empty
 
-# the word w holds the tree x in the memory m, whose nursery has the cells new
-# and whose old space has the cells old. A cell of the old space points to no
-# cell of the nursery, and the bottom frame, which is in neither, to none at
-# all. An address w holds the list x when the words from w on do
-def Holds(x: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, Spot>, w: Nt.Wd) -> Data:
-  match x w:
-    case Tree.leaf{v} +u:
+# where a tree is: in one word, or, for a list, in the words from an address on
+type At is Data:
+  At.word{w: Nt.Wd}
+  At.list{a: Nat}
+
+# the tree x is at p in the memory m, whose nursery has the cells new and whose old
+# space has the cells old. A cell of the old space points to no cell of the nursery,
+# and the bottom frame, a cell of two words that is in neither, to none at all
+def Holds.at(x: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, Spot>, p: At) -> Data:
+  match x p:
+    case Tree.leaf{v} At.word{+u}:
       And({v == u : Nt.Wd}, {Wd.is_plain(u) == True{} : Bool})
-    case Tree.cell{t, d, +xs} Nt.Wd.ptr{+u, e, +a}:
+    case Tree.cell{t, d, +xs} At.word{Nt.Wd.ptr{+u, e, +a}}:
       +n = Tree.count(xs)
       And({t == u : Nt.Cell}, And({d == e : Bool},
-        And({Nt.Op.size.of(u, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>},
-          Alt(And(Spots.has(new, a, n), Holds(xs, m, new, old, Nt.Wd.adr{a})),
-            Alt(And(Spots.has(old, a, n), Holds(xs, m, Nil{}, old, Nt.Wd.adr{a})),
-              And({a == Rt.Bottom.frame() : Nat}, Holds.leaves(xs, m, a)))))))
-    case Tree.nil{} Nt.Wd.adr{_}:
+        And({Nt.Op.size.of(u, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>}, And(Le(1n, n),
+          Alt(And(Spots.has(new, a, n), Holds.at(xs, m, new, old, At.list{a})),
+            Alt(And(Spots.has(old, a, n), Holds.at(xs, m, Nil{}, old, At.list{a})),
+              And({u == Nt.Cell.frame{} : Nt.Cell}, And({a == Rt.Bottom.frame() : Nat}, And({n == 2n : Nat}, Holds.leaves(xs, m, a))))))))))
+    case Tree.nil{} At.list{_}:
       Unit
-    case Tree.con{z, xs} Nt.Wd.adr{+a}:
-      And(Holds(z, m, new, old, Nt.Mem.get(m, a)), Holds(xs, m, new, old, Nt.Wd.adr{1n+a}))
+    case Tree.con{z, xs} At.list{+a}:
+      And(Holds.at(z, m, new, old, At.word{Nt.Mem.get(m, a)}), Holds.at(xs, m, new, old, At.list{1n+a}))
     case _ _:
       Empty
+
+# the word w holds the tree x, which is no list
+def Holds(x: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, Spot>, w: Nt.Wd) -> Data:
+  Holds.at(x, m, new, old, At.word{w})
+
+# the words from the address a on hold the trees of the list xs
+def Holds.list(xs: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, Spot>, a: Nat) -> Data:
+  Holds.at(xs, m, new, old, At.list{a})
 
 # the words ws hold the trees of the list xs
 def Holds.all(xs: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, Spot>, ws: List<&2, Nt.Wd>) -> Data:
@@ -191,6 +203,9 @@ def Regs.in_room(+y: Rt.Layout, r: Regs, new: List<&2, Spot>, +old: List<&2, Spo
       And(Le(Rt.Layout.old(y), lim), And({new == Nil{} : List<&2, Spot>}, And(Spots.fit(old, Rt.Layout.old(y), hp),
         And(Le(hp, Nat.add(Rt.Layout.spare(y), lim)), Le(Nat.add(Rt.Layout.spare(y), lim), end)))))
 
+def Regs.fit(+y: Rt.Layout, +r: Regs, +new: List<&2, Spot>, +old: List<&2, Spot>) -> Data:
+  Alt(Regs.in_nursery(y, r, new, old), Regs.in_room(y, r, new, old))
+
 # the most pages of a memory: its addresses have 32 bits
 def Pages.most() -> U32:
   65536
@@ -200,7 +215,7 @@ def Pages.most() -> U32:
 def Heap(+y: Rt.Layout, s: Nt.State, +r: Regs, +new: List<&2, Spot>, +old: List<&2, Spot>) -> Data:
   match s:
     case Nt.State{_, gs, +pages, +max, _}:
-      And({gs == Regs.words(r) : List<&2, Nt.Wd>}, And(Alt(Regs.in_nursery(y, r, new, old), Regs.in_room(y, r, new, old)),
+      And({gs == Regs.words(r) : List<&2, Nt.Wd>}, And(Regs.fit(y, r, new, old),
         And({Regs.end(r) == Nat.mul(pages, Nt.Page.words()) : Nat}, And(Le(pages, max), Le(max, U32.to_nat(Pages.most()))))))
 
 def State.mem(s: Nt.State) -> List<&2, Nt.Wd>:
@@ -382,11 +397,13 @@ def End.next(e: End) -> Data:
 def Alloc.words(+b: Nat) -> Nat:
   Nat.add(Nt.Byte.words(b), Nat.add(b, b))
 
-# what the laws ask of a layout
+# what the laws ask of a layout. The last fact: no memory has room for an input
+# that is larger than the most that the host may give
 def Layout.fine(+y: Rt.Layout) -> Data:
-  And(Lt(Rt.Bottom.frame(), Rt.Layout.start(y)), And(Lt(0n, Rt.Layout.spare(y)), And(Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)),
+  And(Le(Nat.add(2n, Rt.Bottom.frame()), Rt.Layout.start(y)), And(Lt(0n, Rt.Layout.spare(y)), And(Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)),
     And(Le(Rt.Layout.old(y), Nat.mul(Rt.Layout.pages(y), Nt.Page.words())), And(Lt(0n, Rt.Layout.grow(y)),
-      And(Le(Rt.Layout.slack(y), U32.to_nat(Ask.most())), Le(Alloc.words(Rt.Layout.input(y)), U32.to_nat(Ask.most()))))))))
+      And(Le(Rt.Layout.slack(y), U32.to_nat(Ask.most())), And(Le(Alloc.words(Rt.Layout.input(y)), U32.to_nat(Ask.most())),
+        Le(Nat.mul(U32.to_nat(Pages.most()), Nt.Page.words()), Nat.mul(4n, 1n+Rt.Layout.input(y))))))))))
 
 # Laws
 # ----

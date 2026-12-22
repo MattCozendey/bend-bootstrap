@@ -45,12 +45,12 @@ def pages(+n: Nat, h: {M.Times.fits(n, 8192) == True{} : Bool}) -> {U32.to_nat(P
 def Start.test(y: Rt.Layout) -> Bool:
   match y:
     case Rt.Layout{a, _, _, _, _, _, _}:
-      U32.is_lt(2, a)
+      U32.is_le(4, a)
 
-def start.lt(y: Rt.Layout, h: {Start.test(y) == True{} : Bool}) -> Sp.Lt(Rt.Bottom.frame(), Rt.Layout.start(y)):
+def start.le(y: Rt.Layout, h: {Start.test(y) == True{} : Bool}) -> Sp.Le(Nat.add(2n, Rt.Bottom.frame()), Rt.Layout.start(y)):
   match y:
     case Rt.Layout{+a, _, _, _, _, _, _}:
-      M.lit.lt(2, a, h)
+      M.lit.le(4, a, h)
 
 def Spare.test(y: Rt.Layout) -> Bool:
   match y:
@@ -165,12 +165,57 @@ def input.le(y: Rt.Layout, +k: U32, +h: {Input.test(y, k) == True{} : Bool}) -> 
         (%sum(g, two, b, Nat.add(b, b), K.and.l(t, u, r), {==}, sum(g, g, b, b, K.and.l(Sum.fits(g, g), t && u, h), {==}, {==})) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool};
          M.lit.le(U32.add(g, two), k, K.and.r(t, u, r)) : Sp.Le(Nat.add(b, Nat.add(b, b)), U32.to_nat(k))))
 
+# Pages
+# -----
+
+# 4 (1 + the most bytes of the host), and whether its sums have 32 bits
+def Bytes.u32(y: Rt.Layout) -> U32:
+  match y:
+    case Rt.Layout{_, _, _, _, _, _, g}:
+      +u = U32.add(1, g)
+      U32.add(u, U32.add(u, U32.add(u, u)))
+
+def Bytes.fits(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{_, _, _, _, _, _, +g}:
+      +u = U32.add(1, g)
+      Sum.fits(1, g) && (Sum.fits(u, u) && (Sum.fits(u, U32.add(u, u)) && Sum.fits(u, U32.add(u, U32.add(u, u)))))
+
+def bytes.eq(y: Rt.Layout, +h: {Bytes.fits(y) == True{} : Bool}) -> {U32.to_nat(Bytes.u32(y)) == Nat.mul(4n, 1n+Rt.Layout.input(y)) : Nat}:
+  match y:
+    case Rt.Layout{_, _, _, _, _, _, +g}:
+      +u = U32.add(1, g)
+      +x = {1n+U32.to_nat(g) : Nat}
+      +t1 = Sum.fits(1, g)
+      +t2 = Sum.fits(u, u)
+      +t3 = Sum.fits(u, U32.add(u, u))
+      +t4 = Sum.fits(u, U32.add(u, U32.add(u, u)))
+      +r1 = K.and.r(t1, t2 && (t3 && t4), h)
+      +r2 = K.and.r(t2, t3 && t4, r1)
+      +e = sum(1, g, 1n, U32.to_nat(g), K.and.l(t1, t2 && (t3 && t4), h), {==}, {==})
+      sum(u, U32.add(u, U32.add(u, u)), x, Nat.add(x, Nat.add(x, Nat.add(x, 0n))), K.and.r(t3, t4, r2), e,
+        sum(u, U32.add(u, u), x, Nat.add(x, Nat.add(x, 0n)), K.and.l(t3, t4, r2), e,
+          sum(u, u, x, Nat.add(x, 0n), K.and.l(t2, t3 && t4, r1), e, Equal.trans(Nat, U32.to_nat(u), x, Nat.add(x, 0n), e, Equal.sym(Nat, Nat.add(x, 0n), x, K.add.zero(x))))))
+
+def Most.test(+y: Rt.Layout, +k: U32) -> Bool:
+  Bytes.fits(y) && (M.Twice.fits(13n, k) && U32.is_le(M.Twice(13n, k), Bytes.u32(y)))
+
+# k pages have no more words than 4 (1 + the most bytes of the host)
+def most.le(+y: Rt.Layout, +k: U32, +h: {Most.test(y, k) == True{} : Bool}) -> Sp.Le(Nat.mul(U32.to_nat(k), Nt.Page.words()), Nat.mul(4n, 1n+Rt.Layout.input(y))):
+  +t = M.Twice.fits(13n, k)
+  +u = U32.is_le(M.Twice(13n, k), Bytes.u32(y))
+  +r = K.and.r(Bytes.fits(y), t && u, h)
+  %bytes.eq(y, K.and.l(Bytes.fits(y), t && u, h)) : {Nat.is_le(Nat.mul(U32.to_nat(k), Nt.Page.words()), _) == True{} : Bool}
+  %M.pages.twice(U32.to_nat(k)) : {Nat.is_le(_, U32.to_nat(Bytes.u32(y))) == True{} : Bool}
+  %M.lit.twice(13n, k, K.and.l(t, u, r)) : {Nat.is_le(_, U32.to_nat(Bytes.u32(y))) == True{} : Bool}
+  M.lit.le(M.Twice(13n, k), Bytes.u32(y), K.and.r(t, u, r))
+
 def fine(+y: Rt.Layout, h1: {Start.test(y) == True{} : Bool}, h2: {Spare.test(y) == True{} : Bool}, h3: {Nursery.test(y) == True{} : Bool}, h4: {Old.test(y) == True{} : Bool},
-  h5: {Grow.test(y) == True{} : Bool}, h6: {Slack.test(y, Sp.Ask.most()) == True{} : Bool}, h7: {Input.test(y, Sp.Ask.most()) == True{} : Bool}) -> Sp.Layout.fine(y):
-  (start.lt(y, h1), (spare.lt(y, h2), (nursery.le(y, h3), (old.le(y, h4), (grow.lt(y, h5), (slack.le(y, Sp.Ask.most(), h6), input.le(y, Sp.Ask.most(), h7)))))))
+  h5: {Grow.test(y) == True{} : Bool}, h6: {Slack.test(y, Sp.Ask.most()) == True{} : Bool}, h7: {Input.test(y, Sp.Ask.most()) == True{} : Bool}, h8: {Most.test(y, Sp.Pages.most()) == True{} : Bool}) -> Sp.Layout.fine(y):
+  (start.le(y, h1), (spare.lt(y, h2), (nursery.le(y, h3), (old.le(y, h4), (grow.lt(y, h5), (slack.le(y, Sp.Ask.most(), h6), (input.le(y, Sp.Ask.most(), h7), most.le(y, Sp.Pages.most(), h8))))))))
 
 def fine.main() -> Sp.Layout.fine(Rt.Layout.main()):
-  fine(Rt.Layout.main(), {==}, {==}, {==}, {==}, {==}, {==}, {==})
+  fine(Rt.Layout.main(), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
 # The words that every run needs
 # ------------------------------

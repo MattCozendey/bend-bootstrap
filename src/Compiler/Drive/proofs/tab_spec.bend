@@ -1,0 +1,394 @@
+# Drive: tables of names, templates, and starts of blocks
+# =======================================================
+
+import Base
+import ../../Code/impl.bend as Cd
+import ../../Naive/spec.bend as Sp
+import ../../Native/impl.bend as Nt
+import ../../Flow/impl.bend as Fl
+import ../impl.bend as Dr
+import ./den.bend as D
+import ./rel.bend as R
+
+# Symbols
+# -------
+
+# the code has bound more values
+def Longer(-env: Fl.Val, -env2: Fl.Val) -> Data:
+  Sigma<&2, &2, Fl.Val, vs => {env2 == Fl.Val.append(env, vs) : Fl.Val}>
+
+law sym.grow:
+  for +kd: List<&2, Cd.Def>
+  for +r: D.Rho()
+  for +p: D.Rho()
+  for g: R.Grown(r, p)
+  for +s: Dr.Sym
+  for +v: Cd.Val
+  for h: R.Is(D.Sym.den(kd, r, s), v)
+  R.Is(D.Sym.den(kd, p, s), v)
+
+law syms.grow:
+  for +kd: List<&2, Cd.Def>
+  for +r: D.Rho()
+  for +p: D.Rho()
+  for +g: R.Grown(r, p)
+  for +ss: List<&2, Dr.Sym>
+  for +xs: Cd.Val
+  for h: R.Is(D.Syms.den(kd, r, ss), xs)
+  R.Is(D.Syms.den(kd, p, ss), xs)
+
+law frs.grow:
+  for +kd: List<&2, Cd.Def>
+  for +r: D.Rho()
+  for +p: D.Rho()
+  for +g: R.Grown(r, p)
+  for +fs: List<&2, Dr.Fr>
+  for +kf: List<&2, Cd.Frame>
+  for +gs: List<&2, Cd.Frame>
+  for h: {D.Frs.den(kd, r, fs, kf) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}
+  {D.Frs.den(kd, p, fs, kf) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}
+
+# an entry stays right when there are more names and more values
+law ent.grow:
+  for +e: Dr.Ent
+  for +x: R.Cx
+  for +i: Nat
+  for +env: Fl.Val
+  for +env2: Fl.Val
+  for l: Longer(env, env2)
+  for +r: D.Rho()
+  for +p: D.Rho()
+  for g: R.Grown(r, p)
+  for +v: Cd.Val
+  for h: R.EntOk(e, x, i, env, r, v)
+  R.EntOk(e, x, i, env2, p, v)
+
+# Tables
+# ------
+
+law tab.at:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +i: Nat
+  for +v: Cd.Val
+  for e: R.Is(D.Rho.at(r, i), v)
+  R.EntOk(Dr.Tab.at(t, i), x, i, env, r, v)
+
+# what the optimizer sees of a symbol
+def Look.is(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val) -> Data:
+  match l:
+    case Dr.Look.imm{u}:
+      R.Is(D.Imm.den(R.Cx.defs(x), u), v)
+    case Dr.Look.nam{i, e}:
+      R.P3({s == Dr.Sym.nam{i} : Dr.Sym}, R.Is(D.Rho.at(r, i), v), R.EntOk(e, x, i, env, r, v))
+    case Dr.Look.con{a, b}:
+      Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z =>
+        R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.Is(D.Sym.den(R.Cx.defs(x), r, a), y), R.Is(D.Sym.den(R.Cx.defs(x), r, b), z))>>
+
+law look.ok:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +s: Dr.Sym
+  for +v: Cd.Val
+  for e: R.Is(D.Sym.den(R.Cx.defs(x), r, s), v)
+  Look.is(Dr.Tab.look(t, s), s, x, env, r, v)
+
+# a new name for the value v
+law tab.add:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +e: Dr.Ent
+  for +v: Cd.Val
+  for k: R.EntOk(e, x, D.Rho.length(r), env, D.Rho.snoc(r, Some{v}), v)
+  R.TabOk(Dr.Tab.add(t, e), x, env, D.Rho.snoc(r, Some{v}))
+
+# another entry for the name i
+law tab.set:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +i: Nat
+  for +e: Dr.Ent
+  for +v: Cd.Val
+  for g: R.Is(D.Rho.at(r, i), v)
+  for k: R.EntOk(e, x, i, env, r, v)
+  R.TabOk(Dr.Tab.set(t, i, e), x, env, r)
+
+# the code binds one value more
+law tab.bind:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +u: Fl.Val
+  R.TabOk(Dr.Tab.bind(t), x, Fl.Val.snoc(env, u), r)
+
+# States
+# ------
+
+# another table for the same place of the run
+law st.names:
+  for +s: Dr.St
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(s, x, env, r, n)
+  for +t: Dr.Tab
+  for +env2: Fl.Val
+  for +p: D.Rho()
+  for g: R.Grown(r, p)
+  for k: R.TabOk(t, x, env2, p)
+  R.StOk(Dr.St.names(s, t), x, env2, p, n)
+
+law st.task:
+  for +s: Dr.St
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(s, x, env, r, n)
+  for +i: Nat
+  R.StOk(Dr.St.task(s, i), x, env, r, n)
+
+# Atoms
+# -----
+
+# the values of the symbols ss are at the atoms
+def Got.is(g: Dr.Got, -x: R.Cx, -env: Fl.Val, -xs: Cd.Val) -> Data:
+  match g:
+    case Dr.Got.ok{as}:
+      Sigma<&2, &2, Fl.Val, vs => R.Atoms.are(R.Cx.env(x), env, as, vs, xs)>
+    case _:
+      Unit
+
+law atoms.ok:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +ss: List<&2, Dr.Sym>
+  for +xs: Cd.Val
+  for e: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), xs)
+  Got.is(Dr.Tab.atoms(t, ss), x, env, xs)
+
+# Templates
+# ---------
+
+# the template h with the values as is the function or the thunk v
+def Closes(-h: Dr.Tpl, -as: List<&2, Fl.Atom>, -x: R.Cx, -env: Fl.Val, -v: Cd.Val) -> Data:
+  Sigma<&2, &2, Fl.Val, us => Sigma<&2, &2, Cd.Val, ys =>
+    R.P2(R.Atoms.are(R.Cx.env(x), env, as, us, ys), R.Is(R.Clo.den(h, R.Cx.defs(x), us, ys), v))>>
+
+law fun.tpl:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +d: Bool
+  for +f: Cd.Code
+  for +vs: List<&2, Dr.Sym>
+  for +xs: Cd.Val
+  for e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)
+  for +g: Dr.Tpl
+  for +as: List<&2, Fl.Atom>
+  for m: {Dr.Fun.tpl(t, d, f, vs) == Dr.Made.ok{g, as} : Dr.Made}
+  Closes(g, as, x, env, Cd.Val.fun{d, f, xs})
+
+law pap.tpl:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +k: List<&2, Word(8n)>
+  for +d: Bool
+  for +p: Dr.Sym
+  for +xs: Cd.Val
+  for e: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs)
+  for +g: Dr.Tpl
+  for +as: List<&2, Fl.Atom>
+  for m: {Dr.Pap.tpl(t, k, d, p) == Dr.Made.ok{g, as} : Dr.Made}
+  Closes(g, as, x, env, Cd.Val.pap{k, d, xs})
+
+law exp.tpl:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +f: Cd.Code
+  for +vs: List<&2, Dr.Sym>
+  for +xs: Cd.Val
+  for e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)
+  for +g: Dr.Tpl
+  for +as: List<&2, Fl.Atom>
+  for m: {Dr.Exp.tpl(t, f, vs) == Dr.Made.ok{g, as} : Dr.Made}
+  Closes(g, as, x, env, Cd.Val.exp{f, xs})
+
+# the frames fs, as blocks on the frames gs
+law pushes.ok:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +n: Nat
+  for +sl: Bool
+  for +fs: List<&2, Dr.Fr>
+  for +gs: List<&2, Cd.Frame>
+  for +hs: List<&2, Cd.Frame>
+  for e: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+  for +ps: List<&2, Dr.Push>
+  for m: {Dr.Frs.pushes(n, t, sl, fs) == Dr.Pushes.ok{ps} : Dr.Pushes}
+  {R.Pushes.den(ps, R.Cx.env(x), env, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+
+# Jumps
+# -----
+
+# a jump that gives the value at a, and then what the template h of the frames fs
+# captures, gives the value v to these frames
+law join.ok:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +sl: Bool
+  for +fs: List<&2, Dr.Fr>
+  for +gs: List<&2, Cd.Frame>
+  for +hs: List<&2, Cd.Frame>
+  for e: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+  for +g: Dr.Tpl
+  for +as: List<&2, Fl.Atom>
+  for m: {Dr.Frs.tpl(t, Fl.Way.run{}, fs, sl) == Dr.Made.ok{g, as} : Dr.Made}
+  for +a: Fl.Atom
+  for +v: Cd.Val
+  for k: R.Atom.is(R.Cx.env(x), env, a, v)
+  exs us: Fl.Val
+  exs ys: Cd.Val
+  R.P3(R.Atoms.are(R.Cx.env(x), env, Con{a, as}, us, ys), {D.Tpl.pos(g, R.Cx.env(x), us, gs) == Some{Cd.Step.ret(v, hs)} : Maybe<&2, Cd.Step>},
+    R.True(Nat.is_le(R.Gives(ys, gs), 2n+R.Hands(v, hs))))
+
+# what a block of the way w gets before the values that it captures
+def Way.first(w: Fl.Way, vs: Fl.Val) -> Fl.Val:
+  match w:
+    case Fl.Way.frame{}:
+      Fl.Val.con{Fl.Val.nil{}, vs}
+    case _:
+      vs
+
+def Way.abs(w: Fl.Way) -> Dr.Abs:
+  match w:
+    case Fl.Way.frame{}:
+      Dr.Abs.hole()
+    case _:
+      Dr.Abs.start()
+
+# a jump to the block of the code c with the environment e, for the frames fs. e0:
+# an environment that has the values of the jump (Dr.St.keeps)
+law go.ok:
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +w: Fl.Way
+  for +c: Cd.Code
+  for +e: List<&2, Dr.Sym>
+  for +xs: Cd.Val
+  for he: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs)
+  for +sl: Bool
+  for +fs: List<&2, Dr.Fr>
+  for +gs: List<&2, Cd.Frame>
+  for +hs: List<&2, Cd.Frame>
+  for hf: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+  for +g: Dr.Tpl
+  for +as: List<&2, Fl.Atom>
+  for m: {Dr.Go.tpl(t, w, Way.abs(w), c, e, fs, sl) == Dr.Made.ok{g, as} : Dr.Made}
+  for +e0: List<&2, Dr.Sym>
+  for +ys0: Cd.Val
+  for h0: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys0)
+  for k: R.True(Dr.Atoms.within(as, Dr.Env.atoms(t, e0, fs)))
+  exs us: Fl.Val
+  exs ys: Cd.Val
+  R.P3(R.Atoms.are(R.Cx.env(x), env, as, us, ys),
+    {D.Tpl.pos(g, R.Cx.env(x), Way.first(w, us), gs) == Some{Cd.Step.next{Cd.State{c, xs, hs}}} : Maybe<&2, Cd.Step>},
+    R.True(Nat.is_le(R.Gives(ys, gs), R.Gives(ys0, hs))))
+
+# Starts
+# ------
+
+# where a call of the function u goes, whose block f has the template t
+law app.starts:
+  for +E: D.Env
+  for +f: Nt.Fn
+  for +vs: Fl.Val
+  for +u: Cd.Val
+  for h: R.Is(D.Val.den(E, Fl.Val.fun{f, vs}), u)
+  for +a: Fl.Val
+  for +v: Cd.Val
+  for k: R.Is(D.Val.den(E, a), v)
+  for +kf: List<&2, Cd.Frame>
+  exs t: Dr.Tpl
+  exs d: Bool
+  R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.fun{d} : Fl.Way},
+    R.P3({Fl.Val.length(Fl.Val.con{a, vs}) == Dr.Tpl.count(t) : Nat},
+      {D.Tpl.pos(t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.app(D.Env.defs(E), d, u, v, kf)} : Maybe<&2, Cd.Step>},
+      {Cd.Step.app(D.Env.defs(E), Bool.not(d), u, v, kf) == Cd.Step.stuck{} : Cd.Step}))
+
+# where the thunk u goes
+law eval.starts:
+  for +E: D.Env
+  for +f: Nt.Fn
+  for +vs: Fl.Val
+  for +u: Cd.Val
+  for h: R.Is(D.Val.den(E, Fl.Val.exp{f, vs}), u)
+  for +kf: List<&2, Cd.Frame>
+  exs t: Dr.Tpl
+  R.P4({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.exp{} : Fl.Way},
+    {Fl.Val.length(vs) == Dr.Tpl.count(t) : Nat}, {D.Tpl.pos(t, E, vs, kf) == Some{Cd.Step.eval(u, kf)} : Maybe<&2, Cd.Step>})
+
+# where the first frame of Flow goes, which gets the value a
+law ret.starts:
+  for +E: D.Env
+  for +f: Nt.Fn
+  for +vs: Fl.Val
+  for +fs: List<&2, Fl.Frame>
+  for +hs: List<&2, Cd.Frame>
+  for h: {D.Stack.den(E, Con{Fl.Frame{f, vs}, fs}) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+  for +a: Fl.Val
+  for +v: Cd.Val
+  for k: R.Is(D.Val.den(E, a), v)
+  exs t: Dr.Tpl
+  exs kf: List<&2, Cd.Frame>
+  R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.frame{} : Fl.Way},
+    R.P3({Fl.Val.length(Fl.Val.con{a, vs}) == Dr.Tpl.count(t) : Nat}, {D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>},
+      {D.Tpl.pos(t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.ret(v, hs)} : Maybe<&2, Cd.Step>}))
+
+# the state that a block starts with is right
+law start.ok:
+  for +t: Dr.Tpl
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +fs: List<&2, Fl.Frame>
+  for h: R.Starts(t, x, env, fs)
+  for +cx: Dr.Ctx
+  for hc: R.Ctx.fits(cx, R.Cx.env(x))
+  for +s: Dr.St
+  for e: {Dr.Tpl.start(t, cx) == Some{s} : Maybe<&2, Dr.St>}
+  R.Right(s, x, env)

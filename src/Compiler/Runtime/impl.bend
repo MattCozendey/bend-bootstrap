@@ -490,7 +490,7 @@ def Frame(f: Nt.Fn, k: Nt.Exp, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
 def Fun.eval() -> Nt.Fun:
   +w = L(0n)
   +k = L(1n)
-  Main(Sl.Rt.eval(), 2n, Nat.add(3n, Sl.Split.room()), If1(Nt.Test.data{}, w, Sl.Ins.give(w, k),
+  Main(Sl.Rt.eval(), 2n, Nat.add(3n, Fl.Split.room()), If1(Nt.Test.data{}, w, Sl.Ins.give(w, k),
     If1(Nt.Test.exp{}, w, Nt.Ins.goto{Sl.Exp.code(w), [w, k]},
       If1(Nt.Test.is_ctor{}, w, Nt.Ins.call{Sl.Rt.split(), [w], Go(Sl.Rt.eval(), [L(2n), k])},
         If1(Nt.Test.pair{Bk.Quan.Q0{}}, w, Frame(Fl.Rt.pair_b(Bk.Quan.Q0{}), k, Nt.Exp.load{w, 0n}, Go(Sl.Rt.eval(), [Nt.Exp.load{w, 1n}, L(2n)])),
@@ -639,7 +639,7 @@ def Fun.bit() -> Nt.Fun:
 
 def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
   List.append(&2, Nt.Fun, [
-    Fun.done(y), Norm.of(Sl.Rt.norm(), 0n, L(2n), Sl.Norm.room(), Nt.Wd.none{}), Fun.split(), Fun.min(), Fun.eval(), Fun.apply(False{}), Fun.apply(True{}), Fun.stuck(),
+    Fun.done(y), Norm.of(Sl.Rt.norm(), 0n, L(2n), Fl.Norm.room(), Nt.Wd.none{}), Fun.split(), Fun.min(), Fun.eval(), Fun.apply(False{}), Fun.apply(True{}), Fun.stuck(),
     Fun.ensure(y), Fun.copy(), Fun.move(), Fun.scan(), Fun.slide(), Fun.reserve(y), Fun.reserve.from(y), Fun.gather(y),
     Fun.room(y), Fun.major(y), Fun.box(Nt.Special.succ{}, Nt.Name.succ(), 1n), Fun.fields(), Fun.chain(), Fun.call(False{}), Fun.call(True{}), Fun.alloc(y),
     Fun.run(), Fun.input(), Fun.turn(), Fun.output(), Fun.byte(), Fun.bits(), Fun.bit(),
