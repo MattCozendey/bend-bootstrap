@@ -50,6 +50,9 @@ type Node is Data:
   Node.two{l: Sym, a: Sym, b: Sym}
   Node.fun{d: Bool, f: Cd.Code, vs: List<&2, Sym>}
   Node.exp{f: Cd.Code, vs: List<&2, Sym>}
+  # the first component (fst) or the second one of x, a pair with a live first
+  # component; j: the name of the other one
+  Node.part{x: Sym, fst: Bool, j: Nat}
   # the number that p gives
   Node.prim{p: Nt.Prim, a: Sym, b: Sym}
   # x when the numbers a and b are so, else y
@@ -981,6 +984,8 @@ def Abs.ent(e: Ent, bd: Bool, b: Abs, i: Nat) -> Visit:
       Abs.data(bd, b, i, Node.row{as}, so)
     case Ent{None{}, Node.ctor{k, as}, so, _}:
       Abs.data(bd, b, i, Node.ctor{k, as}, so)
+    case Ent{None{}, Node.part{_, _, _}, so, _}:
+      Abs.miss(b, i, so)
     case Ent{None{}, Node.prim{_, _, _}, so, _}:
       Abs.miss(b, i, so)
     case Ent{None{}, Node.pick{_, _, _, _, _}, so, _}:
@@ -1017,6 +1022,8 @@ def Node.kids(nd: Node) -> List<&2, Sym>:
       vs
     case Node.exp{_, vs}:
       vs
+    case Node.part{x, _, _}:
+      [x]
     case Node.prim{_, a, b}:
       [a, b]
     case Node.pick{_, a, b, x, y}:
@@ -1927,6 +1934,24 @@ def Row.split(as: List<&2, Sym>, +t: Tab, i: Nat, a: Sym) -> Tab:
     case Con{b, rest}:
       Tab.set(Tab.add(t, Ent{None{}, Node.row{Con{b, rest}}, Sort.any{}, None{}}), i, Ent{None{}, Node.tup{Bk.Quan.Q1{}, a, Tab.next(t)}, Sort.any{}, None{}})
 
+def Tab.halves(t: Tab, x: Sym, fst: Bool, +i: Nat, +j: Nat, +n: Nat) -> Tab:
+  match fst:
+    case True{}:
+      Tab.put(Tab.put(t, i, Fl.Atom.loc{n}, Node.any{}), j, Fl.Atom.loc{1n+n}, Node.any{})
+    case False{}:
+      Tab.put(Tab.put(t, j, Fl.Atom.loc{n}, Node.any{}), i, Fl.Atom.loc{1n+n}, Node.any{})
+
+# take the pair x apart: its components are the names i and j
+def St.build.part(g: Got, +s: St, i: Nat, x: Sym, fst: Bool, j: Nat, w: World) -> Acted:
+  match g:
+    case Got.ok{Con{a, _}}:
+      +t = St.tab(s)
+      Acted{Act.bind{Bind.split{False{}, a}, St.done(s, Tab.bind(Tab.bind(Tab.halves(t, x, fst, i, j, Tab.vals(t)))))}, w}
+    case Got.miss{h}:
+      Acted.step(St.task(s, h), w)
+    case _:
+      Acted.fail(w)
+
 # build the name i, whose entry is e
 def St.build(e: Ent, cx: Ctx, +s: St, +i: Nat, w: World) -> Acted:
   match e:
@@ -1936,6 +1961,8 @@ def St.build(e: Ent, cx: Ctx, +s: St, +i: Nat, w: World) -> Acted:
       St.build.got(Tab.atoms(St.tab(s), [a, b]), s, i, Node.tup{q, a, b}, w, as => Tup.op(q, as))
     case Ent{None{}, Node.ctor{+k, Con{+p, Nil{}}}, Sort.num{Nt.Num.nat{}}, _}:
       St.build.got(Tab.atoms(St.tab(s), [p]), s, i, Node.ctor{k, [p]}, w, bs => Prim.op(Nt.Prim.nat_add{}, Con{Fl.Atom.imm{Fl.Val.nat{1n}}, bs}))
+    case Ent{None{}, Node.part{+x, +fst, +j}, _, _}:
+      St.build.part(Tab.atoms(St.tab(s), [x]), s, i, x, fst, j, w)
     case Ent{None{}, Node.prim{+p, +a, +b}, _, _}:
       St.build.got(Tab.atoms(St.tab(s), [a, b]), s, i, Node.prim{p, a, b}, w, bs => Prim.op(p, bs))
     case Ent{None{}, Node.pick{+r, +a, +b, +x, +y}, _, _}:
@@ -1993,6 +2020,8 @@ def Look.is_plain(l: Look) -> Bool:
     case Look.nam{_, Ent{_, Node.norm{_}, _, _}}:
       True{}
     case Look.nam{_, Ent{_, Node.prim{_, _, _}, _, _}}:
+      True{}
+    case Look.nam{_, Ent{_, Node.part{_, _, _}, _, _}}:
       True{}
     case _:
       False{}
@@ -2304,6 +2333,13 @@ def View.parts(v: Maybe<&2, Fl.View>, t: Tab) -> Parts:
     case None{}:
       Parts.no{}
 
+# the components of the pair i, whose first one is live: the code takes i apart
+# when it needs one of them
+def Tab.parts(+t: Tab, +i: Nat, so: Sort) -> Parts:
+  +m = Tab.names(t)
+  Parts.ok{Sym.quan(False{}), Sym.nam{m}, Sym.nam{1n+m},
+    Tab.add(Tab.add(t, Ent{None{}, Node.part{Sym.nam{i}, True{}, 1n+m}, Sort.data{}, None{}}), Ent{None{}, Node.part{Sym.nam{i}, False{}, m}, Sort.part(so), None{}})}
+
 def Look.parts(l: Look, t: Tab) -> Parts:
   match l:
     case Look.imm{v}:
@@ -2314,7 +2350,7 @@ def Look.parts(l: Look, t: Tab) -> Parts:
       Parts.ok{Sym.quan(Cd.Quan.is_dead(q)), a, b, t}
     case Look.nam{_, Ent{_, Node.row{Con{a, as}}, _, _}}:
       Parts.live(a, Rest.named(as, t))
-    case Look.nam{_, Ent{None{}, Node.ctor{k, as}, _, _}}:
+    case Look.nam{_, Ent{_, Node.ctor{k, as}, _, _}}:
       Parts.live(Sym.lab(k), Rest.named(as, t))
     case Look.nam{_, Ent{_, Node.two{q, a, b}, _, _}}:
       Parts.ok{q, a, b, t}
@@ -2322,6 +2358,15 @@ def Look.parts(l: Look, t: Tab) -> Parts:
       Parts.no{}
     case Look.nam{_, Ent{_, Node.exp{_, _}, _, _}}:
       Parts.no{}
+    # a constructor, whatever the quantities of its pairs are
+    case Look.nam{i, Ent{_, Node.norm{_}, so, _}}:
+      Tab.parts(t, i, so)
+    case Look.nam{i, Ent{_, Node.view{_, _}, so, _}}:
+      Tab.parts(t, i, so)
+    case Look.nam{i, Ent{_, Node.pick{_, _, _, _, _}, so, _}}:
+      Tab.parts(t, i, so)
+    case Look.nam{i, Ent{_, _, Sort.num{u}, _}}:
+      Tab.parts(t, i, Sort.num{u})
     case Look.nam{i, e}:
       Parts.ask{i, e}
 
@@ -2650,6 +2695,8 @@ def St.call.of(l: Look, cx: Ctx, s: St, +r: St, +d: Bool, +f: Sym, +x: Sym, w: W
       Call.if(Nt.Bool.is_eq(d, e), w, w2 => Acted.step(St.enter(r, c, Syms.snoc(vs, x)), w2))
     case Look.nam{_, Ent{_, Node.any{}, Sort.any{}, _}}:
       St.tail(cx, s, r, w, [f, x], as => App.code(d, as))
+    case Look.nam{i, Ent{_, Node.part{_, _, _}, Sort.any{}, _}}:
+      Acted.step(St.task(s, i), w)
     case _:
       Acted.stuck(w)
 
@@ -3133,6 +3180,8 @@ def St.mat(l: Look, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: C
     case Look.nam{+i, Ent{Some{+a}, Node.any{}, +so, +up}}:
       +t = St.tab(s)
       St.emit(cx, s, w, u => Acted.fork(Fork.mat{a, k}, St.go(s, h, e, Tab.set(t, i, Ent.known(Ent{Some{a}, Node.any{}, so, up}, Fl.Val.lab{k}))), St.go(s, m, e, t), m, w))
+    case Look.nam{i, Ent{_, Node.part{_, _, _}, _, _}}:
+      Acted.step(St.task(s, i), w)
     case Look.con{_, _}:
       Acted.fail(w)
     case _:
@@ -3144,6 +3193,8 @@ def St.rfl(l: Look, +cx: Ctx, +s: St, +c: Cd.Code, +e: List<&2, Sym>, +w: World)
       Acted.step(St.go(s, c, e, St.tab(s)), w)
     case Look.nam{+i, Ent{Some{+a}, Node.any{}, +so, +up}}:
       St.emit(cx, s, w, u => Acted.bind(Bind.rfl{a}, St.go(s, c, e, Tab.set(St.tab(s), i, Ent.known(Ent{Some{a}, Node.any{}, so, up}, Fl.Val.rfl{}))), w))
+    case Look.nam{i, Ent{_, Node.part{_, _, _}, _, _}}:
+      Acted.step(St.task(s, i), w)
     case Look.con{_, _}:
       Acted.fail(w)
     case _:
