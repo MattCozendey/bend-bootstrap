@@ -322,8 +322,9 @@ def Known(nd: Dr.Node, -E: D.Env, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val) -> Data
           {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>}, {v == D.K.num(z) : Cd.Val})>>>
     case Dr.Node.pick{o, a, b, s, t}:
       Sigma<&2, &2, Nt.Number, x => Sigma<&2, &2, Nt.Number, y => Sigma<&2, &2, Bool, c =>
-        P5(Is(D.Sym.den(D.Env.defs(E), r, a), D.K.num(x)), Is(D.Sym.den(D.Env.defs(E), r, b), D.K.num(y)),
-          {Nt.Rel.run(o, x, y) == Some{c} : Maybe<&2, Bool>}, Is(D.Sym.den(D.Env.defs(E), r, K.pick(c, s, t)), v), True(K.is_ctor(v)))>>>
+        P6(Is(D.Sym.den(D.Env.defs(E), r, a), D.K.num(x)), Is(D.Sym.den(D.Env.defs(E), r, b), D.K.num(y)),
+          {Nt.Rel.run(o, x, y) == Some{c} : Maybe<&2, Bool>}, Is(D.Sym.den(D.Env.defs(E), r, K.pick(c, s, t)), v), True(K.is_ctor(v)),
+          Sigma<&2, &2, Cd.Val, w => Is(D.Sym.den(D.Env.defs(E), r, K.pick(Bool.not(c), s, t)), w)>)>>>
     case nd0:
       Is(D.Node.den(D.Env.defs(E), r, nd0), v)
 
