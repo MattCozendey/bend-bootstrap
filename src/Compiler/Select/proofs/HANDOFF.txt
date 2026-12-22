@@ -3,7 +3,8 @@ SELECTION: STATE OF THE WORK
 Brief: scratchpad/design/brief-select.txt. "scratchpad" is /tmp/claude-0/s/983920848563/scratchpad.
 
 STATE
-  Phase 1 (statements, tests) is done; the main session agreed with the five laws. None is proven yet.
+  Phase 1 (statements, tests) is done; the main session agreed with the five laws. a_program_is_valid is proven (proof.bend);
+  the other four are open.
   What both the optimizer and the selection need is in Flow (src/Compiler/Flow): impl.bend has the step of a state that
   is not fine (wrong), Block.fits and Code.room; spec.bend has programs, turns, the measure of the memory, Prog.is_ok
   and Safe, and two laws, which proof.bend proves.
@@ -24,6 +25,14 @@ FILES
   rel.bend    Val.tree, Frames.tree: the one tree (Runtime/proofs/gc_spec.bend) of a value and of a stack of frames.
               Block.trees: the trees of the words that the function of a block is called with. Val.is_good: what holds
               for all values of a run.
+  proof.bend  the laws that are proven
+  find.bend   the function of each block is in the program under the block's name (found, jump.in); Prog.funs(y, st, ps): the
+              functions of a program, for any layout y of the memory
+  source.bend Prog.source is Source.of(y, st, ps) for y = Rt.Layout.main() (source.eq): all other proofs are for any y
+  valid*.bend a program is valid: valid (the tests of Native as types, a proof is a tuple), valid_env (environments, atoms),
+              valid_head (the first word of a cell), valid_code (small codes, cells, operations), valid_gen (Code.gen by
+              structure), valid_fun (Code.room, Fun.of, the function of a block), valid_lax (the test without the numbers,
+              Ins.lax, which Bend evaluates for any layout, and the list of the numbers), valid_rt (the runtime), valid_all
   ../../Runtime/proofs/gc_heap.bend   the heap lemmas of the helper "collector": new cells, loads, enter, input, next.
 
 WHY A STATE HAS TO BE FINE
@@ -55,11 +64,15 @@ TESTS (scratchpad/select; run.sh SCRIPT.ts args gives bun a deep stack)
   mem.ts              the memory of a long run, against the bound
 
 WHAT COSTS THE CHECKER TIME
-  Two terms that are not written alike are compared after evaluation, and a Nat literal in them is compared by counting:
-  Old.start 4 s; two lists of the start registers more than 7 GB; Room.most never ends. So:
-   - the same def on both sides (Ls.Start.regs), and any Rt.Layout y in the proofs;
-   - limits stay U32 (they compare as 32 bits), and U32.to_nat(limit) shows only once the case is known: Block.fits(b, m)
-     is stuck at b, Atoms.hold(as, i) at as. With this the proofs of Flow/proof.bend take no time; before, 11 s.
+  Bend compares two terms once as they are written, with no def unfolded; if they are not alike, a second time with all defs
+  unfolded, to the end. There, U32.to_nat(262143) against itself is compared by counting (3 s), and 2^27 or 2^30 never ends. So:
+   - the types of a fact and of its use have to be written alike: the same def on both sides, no T(..) against {.. == True{}};
+     a lemma for a variable, and the large number is given as its argument;
+   - limits stay U32 (they compare as 32 bits), and U32.to_nat(limit) shows only once the case is known: Block.fits(b, m) is stuck
+     at b, Atoms.hold(as, i) at as;
+   - a def that holds a large number is unfolded with a type that is computed (source.bend, Same and Source.same): the type is a
+     match on it, so Bend unfolds it that far only, and compares its parts as they are written.
+  valid_head.bend is the only file here that counts (7 s).
 
 PLAN OF THE PROOF
   Meeting points: the start of a block; Rt.eval, Rt.apply, Rt.call (Flow is about to do Step.eval, Step.apply, the call
@@ -75,4 +88,4 @@ PLAN OF THE PROOF
      Safe is a function, so a proof can use it once: first "Flow says the same, or it is wrong", then Safe.
   E. The turn: law alloc, Rt.input, Rt.turn; Rt.done, output, byte, bits, bit, strict; the session.
   F. Flow.words bounds the trees of each collection (Lim.asks), and Rt.output's grow.
-  G. a_program_is_valid: Code.gen by structure; Runtime's functions by evaluation.
+  G. a_program_is_valid: done.

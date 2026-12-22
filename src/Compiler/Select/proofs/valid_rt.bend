@@ -166,9 +166,9 @@ def funs.valid(ds: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, h: Funs.ok(ds, fs)) 
   match ds:
     case Nil{}:
       {==}
-    case Con{Nt.Fun{+f, +n, +c}, +rest}:
+    case Con{+d, +rest}:
       (a, b) = h
-      V.both(Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths())), Nt.Fun.all_valid(rest, fs, V.Depths()), a, funs.valid(rest, fs, b))
+      U.all.con(d, rest, fs, a, funs.valid(rest, fs, b))
 
 # in the order of their numbers
 def rt.ok(+y: Rt.Layout, +h: V.T(Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, named: F.Named(st, ps), start: Start(st, ps)) ->

@@ -234,6 +234,27 @@ def Fun.is_valid(d: Nt.Fun, +fs: List<&2, Nt.Fun>) -> Bool:
     case Nt.Fun{f, +n, c}:
       Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))
 
+def all.eq(d: Nt.Fun, +rest: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>) ->
+  {Nt.Fun.all_valid(Con{d, rest}, fs, V.Depths()) == Bool.and(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths())) : Bool}:
+  match d:
+    case Nt.Fun{_, _, _}:
+      {==}
+
+def all.con(+d: Nt.Fun, +rest: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, h: V.T(Fun.is_valid(d, fs)), g: V.T(Nt.Fun.all_valid(rest, fs, V.Depths()))) ->
+  V.T(Nt.Fun.all_valid(Con{d, rest}, fs, V.Depths())):
+  %Equal.sym(Bool, Nt.Fun.all_valid(Con{d, rest}, fs, V.Depths()), Bool.and(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths())), all.eq(d, rest, fs)) : V.T(_)
+  V.both(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths()), h, g)
+
+def all.app(as: List<&2, Nt.Fun>, +bs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +h: V.T(Nt.Fun.all_valid(as, fs, V.Depths())), g: V.T(Nt.Fun.all_valid(bs, fs, V.Depths()))) ->
+  V.T(Nt.Fun.all_valid(List.append(&2, Nt.Fun, as, bs), fs, V.Depths())):
+  match as:
+    case Nil{}:
+      g
+    case Con{+d, +rest}:
+      +e = {(%all.eq(d, rest, fs) : V.T(_); h) : V.T(Bool.and(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths())))}
+      all.con(d, List.append(&2, Nt.Fun, rest, bs), fs, K.and.l(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths()), e),
+        all.app(rest, bs, fs, K.and.r(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths()), e), g))
+
 def limit.lt(+n: Nat, few: V.Le(n, 24n)) -> V.T(Nat.is_lt(n, Nt.Fun.limit())):
   K.lt.le.lt(n, 25n, Nt.Fun.limit(), K.le.lt(n, 25n, few), {==})
 

@@ -147,3 +147,182 @@ def tr.after(req: List<&2, Word(8n)>, e: Nt.End) -> {tr.of(Nt.End.after(req, e))
       {==}
     case Nt.End.more{}:
       {==}
+
+# a trace that starts with the request q
+def tr.is_some(m: Maybe<&2, Sn.Session.Trace>) -> Bool:
+  match m:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+def tr.no(-X: Type, -tr: Sn.Session.Trace, e: {None{} == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> X:
+  K.ff(X, Equal.cong(Maybe<&2, Sn.Session.Trace>, Bool, z => tr.is_some(z), None{}, Some{tr}, e))
+
+def Cons(-q: List<&2, Word(8n)>, -m: Maybe<&2, Sn.Session.Trace>, -tr: Sn.Session.Trace) -> Data:
+  Sigma<&2, &2, Sn.Session.Trace, p => K.P2({m == Some{p} : Maybe<&2, Sn.Session.Trace>}, {Sn.Session.trace.cons(q, Some{p}) == Some{tr} : Maybe<&2, Sn.Session.Trace>})>
+
+def cons.inv(-q: List<&2, Word(8n)>, m: Maybe<&2, Sn.Session.Trace>, -tr: Sn.Session.Trace, h: {Sn.Session.trace.cons(q, m) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Cons(q, m, tr):
+  match m:
+    case None{}:
+      tr.no(Cons(q, None{}, tr), tr, h)
+    case Some{+p}:
+      (p, {==}, h)
+
+# Eval gives the trace tr from t on, for the answers rs
+def Ok(+ds: List<&2, Bk.Def>, +rs: List<&2, List<&2, Word(8n)>>, +t: Bk.Term, -tr: Sn.Session.Trace) -> Data:
+  Sigma<&2, &2, Nat, m => Sigma<&2, &2, List<&2, Nat>, ns => {Sn.Session.gives.turn(ds, rs, At(ds, m, t), ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}>>
+
+# the turns after the answer r
+def sound.con(+ds: List<&2, Bk.Def>, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +t: Bk.Term, +m: Nat, +q: List<&2, Word(8n)>, +tk: Bk.Term, -tr: Sn.Session.Trace, -p: Sn.Session.Trace,
+  e: {At(ds, m, t) == Some{Sn.Session.Step.do{q, tk}} : Maybe<&2, Sn.Session.Step>}, c: {Sn.Session.trace.cons(q, Some{p}) == Some{tr} : Maybe<&2, Sn.Session.Trace>}, h: Ok(ds, rest, Sn.Session.resume(tk, r), p)) -> Ok(ds, Con{r, rest}, t, tr):
+  (+m2, +ns, g) = h
+  (m, Con{m2, ns}, (%Equal.sym(Maybe<&2, Sn.Session.Step>, At(ds, m, t), Some{Sn.Session.Step.do{q, tk}}, e) : {Sn.Session.gives.turn(ds, Con{r, rest}, _, Con{m2, ns}) == Some{tr} : Maybe<&2, Sn.Session.Trace>};
+    (%Equal.sym(Maybe<&2, Sn.Session.Trace>, Sn.Session.gives.turn(ds, rest, At(ds, m2, Sn.Session.resume(tk, r)), ns), Some{p}, g) : {Sn.Session.trace.cons(q, _) == Some{tr} : Maybe<&2, Sn.Session.Trace>}; c
+      : {Sn.Session.gives.turn(ds, Con{r, rest}, Some{Sn.Session.Step.do{q, tk}}, Con{m2, ns}) == Some{tr} : Maybe<&2, Sn.Session.Trace>})
+    : {Sn.Session.gives.turn(ds, Con{r, rest}, At(ds, m, t), Con{m2, ns}) == Some{tr} : Maybe<&2, Sn.Session.Trace>}))
+
+# K: the turns after the answer r, when the turn before asked for q
+def Next(+ds: List<&2, Bk.Def>, +n: Nat, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, k: Cd.Val) -> Maybe<&2, Sn.Session.Trace>:
+  tr.of(Nu.Book.turns(rest, Nu.Book.turn(n, ds, Some{k}, r), n, ds))
+
+def sound.ask(+ds: List<&2, Bk.Def>, +n: Nat, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +t: Bk.Term, +q: List<&2, Word(8n)>, +k: Cd.Val, -tr: Sn.Session.Trace, hT: Snd(ds, t, Nu.Turn.ask{q, k}), hc: Cons(q, Next(ds, n, r, rest, k), tr),
+  ih: @+tk: Bk.Term -> @+ho: Tn.Of(ds, k, tk) -> @-p: Sn.Session.Trace -> @h: {Next(ds, n, r, rest, k) == Some{p} : Maybe<&2, Sn.Session.Trace>} -> Ok(ds, rest, Sn.Session.resume(tk, r), p)) -> Ok(ds, Con{r, rest}, t, tr):
+  (+m, +tk, e, +ho) = hT
+  (p, g, c) = hc
+  sound.con(ds, r, rest, t, m, q, tk, tr, p, e, c, ih(tk, ho, p, g))
+
+# the start of the turn that calls k with the answer r
+def next.same(+ds: List<&2, Bk.Def>, -k: Cd.Val, -tk: Bk.Term, +r: List<&2, Word(8n)>, +ho: Tn.Of(ds, k, tk)) -> Tn.Same(ds, Nil{}, Nu.Turn.start(Some{k}, ds, r), Sn.Session.resume(tk, r)):
+  Tn.call(ds, k, tk, Sp.Val.of(Pg.Program.bytes(r)), Pg.Program.bytes(r), ho, Tn.input(ds, r))
+
+def sound.go(rs: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +n: Nat, T: Nu.Turn, +t: Bk.Term, hT: Snd(ds, t, T), -tr: Sn.Session.Trace, h: {tr.of(Nu.Book.turns(rs, T, n, ds)) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Ok(ds, rs, t, tr):
+  match rs T:
+    case Nil{} Nu.Turn.halt{o}:
+      (+m, e) = hT
+      (m, Nil{}, (%Equal.sym(Maybe<&2, Sn.Session.Step>, At(ds, m, t), Some{Sn.Session.Step.halt{o}}, e) : {Sn.Session.gives.turn(ds, Nil{}, _, Nil{}) == Some{tr} : Maybe<&2, Sn.Session.Trace>}; h
+        : {Sn.Session.gives.turn(ds, Nil{}, At(ds, m, t), Nil{}) == Some{tr} : Maybe<&2, Sn.Session.Trace>}))
+    case Con{+r, +rest} Nu.Turn.halt{o}:
+      (+m, e) = hT
+      (m, Nil{}, (%Equal.sym(Maybe<&2, Sn.Session.Step>, At(ds, m, t), Some{Sn.Session.Step.halt{o}}, e) : {Sn.Session.gives.turn(ds, Con{r, rest}, _, Nil{}) == Some{tr} : Maybe<&2, Sn.Session.Trace>}; h
+        : {Sn.Session.gives.turn(ds, Con{r, rest}, At(ds, m, t), Nil{}) == Some{tr} : Maybe<&2, Sn.Session.Trace>}))
+    case Nil{} Nu.Turn.ask{q, k}:
+      (+m, +tk, e, _) = hT
+      (m, Nil{}, (%Equal.sym(Maybe<&2, Sn.Session.Step>, At(ds, m, t), Some{Sn.Session.Step.do{q, tk}}, e) : {Sn.Session.gives.turn(ds, Nil{}, _, Nil{}) == Some{tr} : Maybe<&2, Sn.Session.Trace>}; h
+        : {Sn.Session.gives.turn(ds, Nil{}, At(ds, m, t), Nil{}) == Some{tr} : Maybe<&2, Sn.Session.Trace>}))
+    case Con{+r, +rest} Nu.Turn.ask{+q, +k}:
+      +X = Nu.Book.turns(rest, Nu.Book.turn(n, ds, Some{k}, r), n, ds)
+      sound.ask(ds, n, r, rest, t, q, k, tr, hT, cons.inv(q, Next(ds, n, r, rest, k), tr, (%tr.after(q, X) : {_ == Some{tr} : Maybe<&2, Sn.Session.Trace>}; h : {Sn.Session.trace.cons(q, tr.of(X)) == Some{tr} : Maybe<&2, Sn.Session.Trace>})),
+        tk => ho => p => g => sound.go(rest, ds, n, Nu.Book.turn(n, ds, Some{k}, r), Sn.Session.resume(tk, r), snd(ds, Nu.Turn.start(Some{k}, ds, r), Sn.Session.resume(tk, r), next.same(ds, k, tk, r, ho), n), p, g))
+    case Nil{} Nu.Turn.none{}:
+      tr.no(Ok(ds, Nil{}, t, tr), tr, h)
+    case Con{_, _} Nu.Turn.none{}:
+      tr.no(Ok(ds, rs, t, tr), tr, h)
+    case Nil{} Nu.Turn.wrong{}:
+      tr.no(Ok(ds, Nil{}, t, tr), tr, h)
+    case Con{_, _} Nu.Turn.wrong{}:
+      tr.no(Ok(ds, rs, t, tr), tr, h)
+    case Nil{} Nu.Turn.more{}:
+      tr.no(Ok(ds, Nil{}, t, tr), tr, h)
+    case Con{_, _} Nu.Turn.more{}:
+      tr.no(Ok(ds, rs, t, tr), tr, h)
+
+# the first turn
+def snd0(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, r: Cd.Step, e: {Sp.Book.run(n, ds, i) == r : Cd.Step}) -> Snd(ds, Pg.Program.start(i), Nu.Step.turn(r)):
+  match r:
+    case Cd.Step.next{_}:
+      {==}
+    case Cd.Step.done{+v}:
+      snd.val(ds, Pg.Program.start(i), v, Tn.sound(ds, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), Pg.Program.start(i), Tn.first(ds, i), n, v, Fi.run0(i, ds, n, Cd.Step.done{v}, {==}, e)))
+    case Cd.Step.stuck{}:
+      {==}
+    case Cd.Step.wrong{}:
+      {==}
+
+def sound.end(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, -tr: Sn.Session.Trace, h: Ok(ds, rs, Pg.Program.start(i), tr)) -> &ns: List<&2, Nat> -> {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}:
+  (+m, +ns, g) = h
+  (Con{m, ns}, g)
+
+def Nu.session.sound(ds, i, rs, n, tr, h):
+  sound.end(ds, i, rs, tr, sound.go(rs, ds, n, Nu.Book.turn(n, ds, None{}, i), Pg.Program.start(i), snd0(ds, i, n, Sp.Book.run(n, ds, i), {==}), tr,
+    (%Equal.sym(Nt.End, Nu.Book.session(n, ds, i, rs), Nu.Trace.end(tr), h) : {tr.of(_) == Some{tr} : Maybe<&2, Sn.Session.Trace>}; tr.end(tr) : {tr.of(Nu.Book.session(n, ds, i, rs)) == Some{tr} : Maybe<&2, Sn.Session.Trace>})))
+
+# No turn goes wrong
+# ------------------
+
+def Fnd(+ds: List<&2, Bk.Def>, k: Maybe<&2, Cd.Val>) -> Data:
+  match k:
+    case None{}:
+      Rq.Tt()
+    case Some{f}:
+      Sigma<&2, &2, Bk.Term, tf => Tn.Of(ds, f, tf)>
+
+# the function that a request came with
+def fnd.of(+ds: List<&2, Bk.Def>, -t: Bk.Term, -q: List<&2, Word(8n)>, -f: Cd.Val, h: Snd(ds, t, Nu.Turn.ask{q, f})) -> Fnd(ds, Some{f}):
+  (_, tk, _, ho) = h
+  (tk, ho)
+
+def fnd.ask(+ds: List<&2, Bk.Def>, -T: Nu.Turn, -q: List<&2, Word(8n)>, -f: Cd.Val, e: {T == Nu.Turn.ask{q, f} : Nu.Turn}, h: Sigma<&2, &2, Bk.Term, t => Snd(ds, t, T)>) -> Fnd(ds, Some{f}):
+  (t, g) = h
+  fnd.of(ds, t, q, f, (%e : Snd(ds, t, _); g : Snd(ds, t, Nu.Turn.ask{q, f})))
+
+# the turn of the function k with the input i
+def fnd.turn(+ds: List<&2, Bk.Def>, k: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +n: Nat, h: Fnd(ds, k)) -> Sigma<&2, &2, Bk.Term, t => Snd(ds, t, Nu.Book.turn(n, ds, k, i))>:
+  match k:
+    case None{}:
+      (Pg.Program.start(i), snd0(ds, i, n, Sp.Book.run(n, ds, i), {==}))
+    case Some{+f}:
+      (+tf, +ho) = h
+      (Sn.Session.resume(tf, i), snd(ds, Nu.Turn.start(Some{f}, ds, i), Sn.Session.resume(tf, i), next.same(ds, f, tf, i, ho), n))
+
+def waits.fnd(js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, -k: Maybe<&2, Cd.Val>, w: Nu.Waits(js, k, ds)) -> Fnd(ds, k):
+  match js:
+    case Nil{}:
+      %Equal.sym(Maybe<&2, Cd.Val>, k, None{}, w) : Fnd(ds, _)
+      {==}
+    case Con{+i, rest}:
+      (+k0, +n, q, f, w0, e, ek) = w
+      %Equal.sym(Maybe<&2, Cd.Val>, k, Some{f}, ek) : Fnd(ds, _)
+      fnd.ask(ds, Nu.Book.turn(n, ds, k0, i), q, f, e, fnd.turn(ds, k0, i, n, waits.fnd(rest, ds, k0, w0)))
+
+def never.of(+ds: List<&2, Bk.Def>, k: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +n: Nat, h: Fnd(ds, k), g: {Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i)) == Cd.Step.wrong{} : Cd.Step}) -> Empty:
+  match k:
+    case None{}:
+      Sp.naive.never_wrong(ds, i, n, g)
+    case Some{+f}:
+      (+tf, +ho) = h
+      Tn.never_wrong(ds, Nu.Turn.start(Some{f}, ds, i), Sn.Session.resume(tf, i), next.same(ds, f, tf, i, ho), n, g)
+
+def Nu.turn.never_wrong(ds, js, k, w, i, n, h):
+  never.of(ds, k, i, n, waits.fnd(js, ds, k, w), h)
+
+# What Eval says, K says
+# ----------------------
+
+# the run r of Eval as a step of a session: a value, or none
+type AI<-ds: List<&2, Bk.Def>, -r: Maybe<Bk.Term>> is Data:
+  AI.val{u: Bk.Term, e: {r == Some{u} : Maybe<Bk.Term>}, hv: E.Vl(ds, u)}
+  AI.no{e: {Sn.Session.step_of(ds, r) == None{} : Maybe<&2, Sn.Session.Step>}}
+
+def ai.if(b: Bool, -ds: List<&2, Bk.Def>, +u: Bk.Term, e: {El.Eval.vals(ds, u, False{}) == b : Bool}) -> AI<ds, Some{u}>:
+  match b:
+    case True{}:
+      AI.val{u, {==}, e}
+    case False{}:
+      AI.no{(%Equal.sym(Bool, El.Eval.vals(ds, u, False{}), False{}, e) : {Sn.Session.step_of.if(_, u) == None{} : Maybe<&2, Sn.Session.Step>}; {==} : {Sn.Session.step_of(ds, Some{u}) == None{} : Maybe<&2, Sn.Session.Step>})}
+
+def ai(r: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>) -> AI<ds, r>:
+  match r:
+    case None{}:
+      AI.no{{==}}
+    case Some{+u}:
+      ai.if(El.Eval.vals(ds, u, False{}), ds, u, {==})
+
+# no trace comes after a step that is none
+def gives.no(rs: List<&2, List<&2, Word(8n)>>, -X: Type, -ds: List<&2, Bk.Def>, -s: Maybe<&2, Sn.Session.Step>, -ns: List<&2, Nat>, -tr: Sn.Session.Trace, e: {s == None{} : Maybe<&2, Sn.Session.Step>},
+  h: {Sn.Session.gives.turn(ds, rs, s, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> X:
+  match rs:
+    case Nil{}:
+      tr.no(X, tr, (%e : {Sn.Session.gives.turn(ds, Nil{}, _, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}; h : {None{} == Some{tr} : Maybe<&2, Sn.Session.Trace>}))
+    case Con{r, rest}:
+      tr.no(X, tr, (%e : {Sn.Session.gives.turn(ds, Con{r, rest}, _, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}; h : {None{} == Some{tr} : Maybe<&2, Sn.Session.Trace>}))

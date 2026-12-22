@@ -12,6 +12,7 @@ import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../../Session/impl.bend as Sn
 import ../Code/impl.bend as Cd
+import ../Code/spec.bend as Ks
 import ../Native/impl.bend as Nt
 import ./impl.bend as Nv
 import ./spec.bend as Sp
@@ -185,3 +186,36 @@ law session.memory:
   for h: {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}
   for +n: Nat
   {Nat.is_le(Nat.mul(2n, Book.words(n, ds, i, rs)), Nat.mul(5n, Sn.Session.largest.of(Some{ds}, ns, i, rs))) == True{} : Bool}
+
+# after the turns with the inputs js, the last one first, the function k waits for the
+# next one; None{}: no turn was yet
+def Waits(js: List<&2, List<&2, Word(8n)>>, -k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>) -> Data:
+  match js:
+    case Nil{}:
+      {k == None{} : Maybe<&2, Cd.Val>}
+    case Con{i, rest}:
+      Sigma<&2, &2, Maybe<&2, Cd.Val>, k0 => Sigma<&2, &2, Nat, n => Sigma<&2, &2, List<&2, Word(8n)>, req => Sigma<&2, &2, Cd.Val, f =>
+        Sigma<&2, &2, Waits(rest, k0, ds), _ => Sigma<&2, &2, {Book.turn(n, ds, k0, i) == Turn.ask{req, f} : Turn}, _ => {k == Some{f} : Maybe<&2, Cd.Val>}>>>>>>
+
+# LAW: no turn gets to a state that has no rule
+law turn.never_wrong:
+  for +ds: List<&2, Bk.Def>
+  for +js: List<&2, List<&2, Word(8n)>>
+  for +k: Maybe<&2, Cd.Val>
+  for w: Waits(js, k, ds)
+  for +i: List<&2, Word(8n)>
+  for +n: Nat
+  for h: {Cd.State.run(n, Nv.Book.code(ds), Turn.start(k, ds, i)) == Cd.Step.wrong{} : Cd.Step}
+  Empty
+
+# LAW: each state of a turn takes each value for what it is
+law turn.fine:
+  for +ds: List<&2, Bk.Def>
+  for +js: List<&2, List<&2, Word(8n)>>
+  for +k: Maybe<&2, Cd.Val>
+  for w: Waits(js, k, ds)
+  for +i: List<&2, Word(8n)>
+  for +n: Nat
+  for +s: Cd.State
+  for h: {Cd.State.run(n, Nv.Book.code(ds), Turn.start(k, ds, i)) == Cd.Step.next{s} : Cd.Step}
+  {Ks.State.is_fine(Nv.Book.code(ds), s) == True{} : Bool}

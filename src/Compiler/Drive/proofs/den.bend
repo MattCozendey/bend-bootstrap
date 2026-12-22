@@ -334,10 +334,11 @@ def Rho.of(v: Cd.Val) -> Rho():
 # Blocks
 # ------
 
-# the block f has the template t. l: it can get lists as values, as blocks of the plain
-# code do; the optimizer's own get values of terms
+# the block f has the template t. l: it can get lists as values; w: a frame that waits
+# for a list; g: it ends with a list. Blocks of the plain code can do so (a call's
+# arguments so far are a list); the optimizer's own have values of terms
 type Spec is Data:
-  Spec{f: Nt.Fn, t: Dr.Tpl, l: Bool}
+  Spec{f: Nt.Fn, t: Dr.Tpl, l: Bool, w: Bool, g: Bool}
 
 # the book, and the templates of the blocks of the program
 type Env is Data:
@@ -375,7 +376,7 @@ def Spec.find(ts: List<&2, Spec>, +f: Nt.Fn) -> Maybe<&2, Dr.Tpl>:
   match ts:
     case Nil{}:
       None{}
-    case Con{Spec{g, t, _}, rest}:
+    case Con{Spec{g, t, _, _, _}, rest}:
       Spec.find.if(Nt.Fn.is_eq(g, f), t, u => Spec.find(rest, f))
 
 def Value.tpl.of(d: Maybe<&2, Bool>, k: List<&2, Word(8n)>, u: Nat, ds: List<&2, Bool>) -> Maybe<&2, Dr.Tpl>:
@@ -481,7 +482,7 @@ def Specs.lists(ts: List<&2, Spec>, +f: Nt.Fn) -> Bool:
   match ts:
     case Nil{}:
       False{}
-    case Con{Spec{g, _, l}, rest}:
+    case Con{Spec{g, _, l, _, _}, rest}:
       Specs.lists.if(Nt.Fn.is_eq(g, f), l, u => Specs.lists(rest, f))
 
 # the block f can get a list as one value: a block of the runtime, one that has the

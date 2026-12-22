@@ -393,7 +393,6 @@ law app.starts:
   for +vs: Fl.Val
   for +u: Cd.Val
   for h: R.Is(D.Val.den(E, Fl.Val.fun{f, vs}), u)
-  for l: {D.Fn.gets_lists(E, f) == False{} : Bool}
   for +a: Fl.Val
   for +v: Cd.Val
   for k: R.Is(D.Val.den(E, a), v)
@@ -403,7 +402,7 @@ law app.starts:
   exs d: Bool
   R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.fun{d} : Fl.Way},
     R.P4({Fl.Val.length(Fl.Val.con{a, vs}) == Dr.Tpl.count(t) : Nat},
-      {D.Tpl.pos(t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.app(D.Env.defs(E), d, u, v, kf)} : Maybe<&2, Cd.Step>},
+      {D.Tpl.pos.if(D.Fn.gets_lists(E, f), t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.app(D.Env.defs(E), d, u, v, kf)} : Maybe<&2, Cd.Step>},
       {Cd.Step.app(D.Env.defs(E), Bool.not(d), u, v, kf) == Cd.Step.stuck{} : Cd.Step},
       Fits(t, E, Fl.Val.con{a, vs}, kf, 4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))))
 
@@ -414,11 +413,10 @@ law eval.starts:
   for +vs: Fl.Val
   for +u: Cd.Val
   for h: R.Is(D.Val.den(E, Fl.Val.exp{f, vs}), u)
-  for l: {D.Fn.gets_lists(E, f) == False{} : Bool}
   for +kf: List<&2, Cd.Frame>
   exs t: Dr.Tpl
   R.P5({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.exp{} : Fl.Way},
-    {Fl.Val.length(vs) == Dr.Tpl.count(t) : Nat}, {D.Tpl.pos(t, E, vs, kf) == Some{Cd.Step.eval(u, kf)} : Maybe<&2, Cd.Step>}, Fits(t, E, vs, kf, R.Hands(u, kf)))
+    {Fl.Val.length(vs) == Dr.Tpl.count(t) : Nat}, {D.Tpl.pos.if(D.Fn.gets_lists(E, f), t, E, vs, kf) == Some{Cd.Step.eval(u, kf)} : Maybe<&2, Cd.Step>}, Fits(t, E, vs, kf, R.Hands(u, kf)))
 
 # where the first frame of Flow goes, which gets the value a
 law ret.starts:
@@ -428,16 +426,15 @@ law ret.starts:
   for +fs: List<&2, Fl.Frame>
   for +hs: List<&2, Cd.Frame>
   for h: {D.Stack.den(E, Con{Fl.Frame{f, vs}, fs}) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
-  for l: {D.Fn.gets_lists(E, f) == False{} : Bool}
   for +a: Fl.Val
   for +v: Cd.Val
   for k: R.Is(D.Val.den(E, a), v)
-  for w: R.True(Ks.Val.is_term(v))
+  for w: R.True(Bool.or(D.Fn.gets_lists(E, f), Ks.Val.is_term(v)))
   exs t: Dr.Tpl
   exs kf: List<&2, Cd.Frame>
   R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.frame{} : Fl.Way},
     R.P4({Fl.Val.length(Fl.Val.con{a, vs}) == Dr.Tpl.count(t) : Nat}, {D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>},
-      {D.Tpl.pos(t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.ret(v, hs)} : Maybe<&2, Cd.Step>}, Fits(t, E, Fl.Val.con{a, vs}, kf, R.Hands(v, hs))))
+      {D.Tpl.pos.if(D.Fn.gets_lists(E, f), t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.ret(v, hs)} : Maybe<&2, Cd.Step>}, Fits(t, E, Fl.Val.con{a, vs}, kf, R.Hands(v, hs))))
 
 # whether the block of the template t has a plain version (Dr.Tpl.start)
 def Tpl.has_plain(t: Dr.Tpl) -> Bool:

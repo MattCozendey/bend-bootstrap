@@ -186,10 +186,6 @@ def push.ok(as: List<&2, Fl.Atom>, +env: Sl.Env, +k: Nt.Exp, +f: Nt.Fn, +c: Nt.I
 # Constructors
 # ------------
 
-def ctor.cell(+k: List<&2, Word(8n)>, +es: List<&2, Nt.Exp>, +c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, h: V.Exps.ok(es, n), hc: V.Ins.ok(c, 1n+n, fs)) ->
-  V.Ins.ok(Nt.Ins.cell{Nt.Cell.ctor{k, List.length(&2, Nt.Exp, es)}, es, c}, n, fs):
-  (h, hc)
-
 def ctor.ok(s: Nt.Special, es: List<&2, Nt.Exp>, +k: List<&2, Word(8n)>, +c: Nt.Ins, +n: Nat, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>,
   h: V.Exps.ok(es, n), hc: V.Ins.ok(c, 1n+n, F.Prog.funs(y, st, ps))) -> V.Ins.ok(Sl.Ctor.special(s, k, es, c), n, F.Prog.funs(y, st, ps)):
   match s es:
