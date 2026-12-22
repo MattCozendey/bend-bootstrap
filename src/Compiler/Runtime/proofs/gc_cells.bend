@@ -20,22 +20,25 @@ import ./gc_write.bend as Wr
 def Below(+y: Rt.Layout, +r: Sp.Regs) -> Data:
   Sp.And(Sp.Le(4n, Sp.Regs.hp(r)), Sp.And(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r))))
 
+def start.four(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(4n, Rt.Layout.start(y)):
+  (a, _) = fine
+  K.le.trans(4n, 24n, Rt.Layout.start(y), {==}, a)
+
 def below(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +h: Sp.Regs.fit(y, r, new, old)) -> Below(y, r):
-  (+a, (_, _)) = fine
   match r h:
     case Sp.Regs{+hp, +lim, _, _, +top, _, +end, _} Inl{Tuple{e, Tuple{fn, Tuple{_, Tuple{fo, te}}}}}:
       +start = Rt.Layout.start(y)
       +old1 = Rt.Layout.old(y)
       +o = Wr.fit.le(old, old1, top, fo)
-      (K.le.trans(4n, start, hp, a, Wr.fit.le(new, start, hp, fn)),
-        (K.le.trans(4n, start, end, a, K.le.trans(start, old1, end, K.le.add(start, Rt.Layout.nursery(y)), K.le.trans(old1, top, end, o, te))),
+      (K.le.trans(4n, start, hp, start.four(y, fine), Wr.fit.le(new, start, hp, fn)),
+        (K.le.trans(4n, start, end, start.four(y, fine), K.le.trans(start, old1, end, K.le.add(start, Rt.Layout.nursery(y)), K.le.trans(old1, top, end, o, te))),
           (%Equal.sym(Nat, lim, Rt.Layout.lim(y), e) : Sp.Le(Nat.add(Rt.Layout.spare(y), _), end); %Equal.sym(Nat, Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), old1, Wr.lim.eq(y, fine)) : Sp.Le(_, end);
             K.le.trans(old1, top, end, o, te) : Sp.Le(Nat.add(Rt.Layout.spare(y), lim), end))))
     case Sp.Regs{+hp, +lim, _, _, _, _, +end, _} Inr{Tuple{_, Tuple{_, Tuple{fo, Tuple{x, te}}}}}:
       +start = Rt.Layout.start(y)
       +old1 = Rt.Layout.old(y)
       +o = Wr.fit.le(old, old1, hp, fo)
-      +b = K.le.trans(4n, start, hp, a, K.le.trans(start, old1, hp, K.le.add(start, Rt.Layout.nursery(y)), o))
+      +b = K.le.trans(4n, start, hp, start.four(y, fine), K.le.trans(start, old1, hp, K.le.add(start, Rt.Layout.nursery(y)), o))
       (b, (K.le.trans(4n, hp, end, b, K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), end, x, te)), te))
 
 def ended(+y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) ->

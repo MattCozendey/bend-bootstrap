@@ -11,9 +11,12 @@ import ../../Program/impl.bend as Pg
 import ../Naive/proofs/kit.bend as K
 import ../Naive/proofs/lin.bend as Li
 import ../Naive/proofs/size.bend as Si
+import ../shared/wasm/half.bend as H
 import ../Runtime/proofs/gc_num.bend as Nm
 import ./arith.bend as Ar
 import ./big.bend as Bg
+import ./core.bend as Co
+import ./memory.bend as Me
 import ./modules.bend as Mo
 
 def cancel.of(+a: Nat, +b: Nat, +h: Li.Le(Nat.mul(32n, a), Nat.mul(32n, b)), t: Li.Le(a, b) | Li.Le(1n+b, a)) -> Li.Le(a, b):
@@ -32,7 +35,7 @@ def fewer(+s: Nat, +l: Nat, +b: Nat, +t: Nat, +v: Nat, +h: Li.Le(Nat.add(Nat.mul
     Li.Ex.mul{32n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}}}, Li.Ex.mul{32n, Li.Ex.v{4n}}, {==}, (h, (g, {==}))), Ar.total(x, v))
 
 # w: 2^18; y: the pages
-def over(+s: Nat, +l: Nat, +b: Nat, +w: Nat, +t: Nat, +y: Nat, +h: Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(Nat.mul(32n, 2048n), y)), +pages: Li.Le(Nat.mul(4n, y), w), +size: Li.Le(1n+Nat.mul(255n, w), s), +g: Li.Le(Nat.mul(32n, t), b), +few: Li.Le(Nat.mul(2n, w), 1n+t)) -> Empty:
+def over(+s: Nat, +l: Nat, +b: Nat, +w: Nat, +t: Nat, +y: Nat, +h: Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(Nat.mul(32n, 2048n), y)), +pages: Li.Le(Nat.mul(4n, y), w), +size: Li.Le(1n+Nat.mul(Nat.mul(17n, 15n), w), s), +g: Li.Le(Nat.mul(32n, t), b), +few: Li.Le(Nat.mul(2n, w), 1n+t)) -> Empty:
   +v = Nat.mul(2048n, y)
   +f = {fewer(s, l, b, t, v, (%Equal.sym(Nat, Nat.mul(32n, Nat.mul(2048n, y)), Nat.mul(Nat.mul(32n, 2048n), y), Li.mul.mul(32n, 2048n, y)) : Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), _); h : Li.Le(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(32n, Nat.mul(2048n, y)))), g) : Li.Le(Nat.add(Nat.mul(2n, Nat.add(s, l)), t), Nat.mul(2048n, y))}
   Ar.no.less(Nat.mul(512n, w), Empty, Li.lin([s, l, w, t, y],
@@ -59,15 +62,20 @@ def counted() -> Li.Le(Nat.mul(32n, U32.to_nat(524287)), 16777216n):
 
 # U32 numbers
 # -----------
+#
+# The lemmas are for all numbers: Bend would count to compare two forms of a large one.
 
 def after.one(+n: Nat) -> {Nat.add(U32.to_nat(1), n) == 1n+n : Nat}:
   {==}
 
+def few.of(+a: U32, +c: U32, f: {Nm.Times.fits(2n, a) == True{} : Bool}, g: {H.carry(1, c) == False{} : Bool}, le: {U32.is_le(Nm.Times(2n, a), U32.add(1, c)) == True{} : Bool}) -> Li.Le(Nat.mul(2n, U32.to_nat(a)), 1n+U32.to_nat(c)):
+  %Equal.sym(Nat, Nat.mul(2n, U32.to_nat(a)), U32.to_nat(Nm.Times(2n, a)), Nm.lit.mul(2n, a, f)) : Li.Le(_, 1n+U32.to_nat(c))
+  %after.one(U32.to_nat(c)) : Li.Le(U32.to_nat(Nm.Times(2n, a)), _)
+  %Equal.sym(Nat, Nat.add(U32.to_nat(1), U32.to_nat(c)), U32.to_nat(U32.add(1, c)), Nm.lit.add(1, c, g)) : Li.Le(U32.to_nat(Nm.Times(2n, a)), _)
+  Nm.lit.le(Nm.Times(2n, a), U32.add(1, c), le)
+
 def few() -> Li.Le(Nat.mul(2n, U32.to_nat(262144)), 1n+U32.to_nat(524287)):
-  %Equal.sym(Nat, Nat.mul(2n, U32.to_nat(262144)), U32.to_nat(Nm.Times(2n, 262144)), Nm.lit.mul(2n, 262144, {==})) : Li.Le(_, 1n+U32.to_nat(524287))
-  %after.one(U32.to_nat(524287)) : Li.Le(U32.to_nat(Nm.Times(2n, 262144)), _)
-  %Equal.sym(Nat, Nat.add(U32.to_nat(1), U32.to_nat(524287)), U32.to_nat(U32.add(1, 524287)), Nm.lit.add(1, 524287, {==})) : Li.Le(U32.to_nat(Nm.Times(2n, 262144)), _)
-  Nm.lit.le(Nm.Times(2n, 262144), U32.add(1, 524287), {==})
+  few.of(262144, 524287, {==}, {==}, {==})
 
 # 17 times 15 times a
 def times(+a: U32, +b: U32, +c: U32, f: {Nm.Times.fits(15n, a) == True{} : Bool}, g: {Nm.Times.fits(17n, b) == True{} : Bool}, e: {Nm.Times(15n, a) == b : U32}, h: {Nm.Times(17n, b) == c : U32}) -> {Nat.mul(Nat.mul(17n, 15n), U32.to_nat(a)) == U32.to_nat(c) : Nat}:
@@ -77,11 +85,26 @@ def times(+a: U32, +b: U32, +c: U32, f: {Nm.Times.fits(15n, a) == True{} : Bool}
   %h : {Nat.mul(17n, U32.to_nat(b)) == U32.to_nat(_) : Nat}
   Nm.lit.mul(17n, b, g)
 
-def many() -> {Nat.mul(255n, U32.to_nat(262144)) == U32.to_nat(66846720) : Nat}:
+def many() -> {Nat.mul(Nat.mul(17n, 15n), U32.to_nat(262144)) == U32.to_nat(66846720) : Nat}:
   times(262144, 3932160, 66846720, {==}, {==}, {==}, {==})
 
 # Books
 # -----
 
-def Big(+ds: List<&2, Bk.Def>, +l: Nat, +m: Word(64n)) -> Data:
-  {Nat.is_le(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Some{ds}), l)), 16777216n), Pg.Program.memory(m)) == True{} : Bool}
+def four() -> Li.Le(Nat.mul(4n, 65536n), U32.to_nat(262144)):
+  Si.le.refl(262144n)
+
+def pages.of(+x: Nat, +u: Nat, +w: Nat, +h: Li.Le(Nat.min(x, u), u), +g: Li.Le(Nat.mul(4n, u), w)) -> Li.Le(Nat.mul(4n, Nat.min(x, u)), w):
+  Li.lin([Nat.min(x, u), u, w], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (h, (g, {==})))
+
+# s: the size of a program. a: the largest one that every module can have
+def size.of(+a: Nat, +w: Nat, +s: Nat, +e: {Nat.mul(Nat.mul(17n, 15n), w) == a : Nat}, h: Li.Le(1n+a, s)) -> Li.Le(1n+Nat.mul(Nat.mul(17n, 15n), w), s):
+  %Equal.sym(Nat, Nat.mul(Nat.mul(17n, 15n), w), a, e) : Li.Le(1n+_, s)
+  h
+
+# no memory is enough for a program of more than 2^26 - 2^18 nodes
+def none.fits(+ds: List<&2, Bk.Def>, +l: Nat, +m: Word(64n), +size: Li.Le(1n+U32.to_nat(66846720), Pg.Form.size.defs(ds)),
+  +big: {Nat.is_le(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Some{ds}), l)), 16777216n), Pg.Program.memory(m)) == True{} : Bool}) -> Empty:
+  over(Pg.Form.size.defs(ds), l, 16777216n, U32.to_nat(262144), U32.to_nat(524287), Nat.min(Word.to_nat(64n, m), 65536n), Mo.big.to(ds, l, m, big),
+    pages.of(Word.to_nat(64n, m), 65536n, U32.to_nat(262144), Me.le.of(Nat.min(Word.to_nat(64n, m), 65536n), 65536n, Co.min.le(Word.to_nat(64n, m), 65536n)), four()),
+    size.of(U32.to_nat(66846720), U32.to_nat(262144), Pg.Form.size.defs(ds), many(), size), counted(), few())

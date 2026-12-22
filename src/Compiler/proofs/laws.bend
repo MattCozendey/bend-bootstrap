@@ -30,6 +30,7 @@ import ./arith.bend as Ar
 import ./core.bend as Co
 import ./modules.bend as Mo
 import ./build.bend as Bu
+import ./huge.bend as Hu
 
 # Books of a compile
 # ------------------
@@ -93,3 +94,54 @@ def right.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: 
       +s = small(p, ds, g, e)
       Bu.case.book(w => Mo.Right(w, Some{ds}), n, ds, m => hs => h => w => made => Mo.right.prog(m, ds, hs, h, ok(m, ds, hs, h, s), w, made),
         no => Mo.status.right(False{}, Bd.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Pr.module.status(False{}), Some{ds}))
+
+# A book of 2^26 bytes, or without a module
+# -----------------------------------------
+
+def none.some(-A: Data, -X: Type, -a: A, h: {None{} == Some{a} : Maybe<&2, A>}) -> X:
+  match h:
+
+# bytes that are no book give nothing
+def gives.none(-X: Type, ns: List<&2, Nat>, +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +tr: Sn.Session.Trace, h: {Sn.Session.gives.of(None{}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> X:
+  match ns:
+    case Nil{}:
+      none.some(Sn.Session.Trace, X, tr, h)
+    case Con{_, _}:
+      none.some(Sn.Session.Trace, X, tr, h)
+
+# its size is larger than that of each book that has a module for sure. a and c: 2^26 - 2^18
+# and 2^26; l: the bytes; s: the size
+def size.over(+a: U32, +c: U32, +l: Nat, +s: Nat, lt: {U32.is_lt(a, c) == True{} : Bool}, many: {Nat.is_le(U32.to_nat(c), l) == True{} : Bool}, size: {Nat.is_le(l, s) == True{} : Bool}) -> Li.Le(1n+U32.to_nat(a), s):
+  Si.le.trans(1n+U32.to_nat(a), U32.to_nat(c), s, lt.to(U32.to_nat(a), U32.to_nat(c), Nm.lit.lt(a, c, lt)), Si.le.trans(U32.to_nat(c), l, s, many, size))
+
+def big.size(+p: Mo.Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, many: {Bd.Bytes.are_few(p, 0) == False{} : Bool}) -> Li.Le(1n+U32.to_nat(66846720), Pg.Form.size.defs(ds)):
+  size.over(66846720, 67108864, List.length(&2, Word(8n), p), Pg.Form.size.defs(ds), {==}, Rd.few.no(p, many), Rd.book.size(p, ds, read))
+
+# there is a module, so there is not none
+def some.none(-w: Mo.Bytes(), +m: Maybe<&2, List<&2, Word(8n)>>, a: {m == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, b: {m == None{} : Maybe<&2, List<&2, Word(8n)>>}, -X: Type) -> X:
+  none.some(List<&2, Word(8n)>, X, w, (%b : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; a : {None{} == Some{w} : Maybe<&2, List<&2, Word(8n)>>}))
+
+# the memory for the largest book is not enough for these: so nothing is asked of w
+def holds.none(-w: Mo.Bytes()) -> Mo.Holds(w, None{}):
+  +i => +rs => +ns => +tr => +m => h => big => gives.none(Sigma<Nat, f => @+cs: List<&2, Nat> -> @deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x: List<&2, Bool> ->
+    {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, Nil{}, True{}, cs, x}) == Sp.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome}>, ns, i, rs, tr, h)
+
+def holds.large(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, +size: Li.Le(1n+U32.to_nat(66846720), Pg.Form.size.defs(ds))) -> Mo.Holds(w, Some{ds}):
+  +i => +rs => +ns => +tr => +m => h => big => Empty.absurd(Sigma<Nat, f => @+cs: List<&2, Nat> -> @deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x: List<&2, Bool> ->
+    {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, Nil{}, True{}, cs, x}) == Sp.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome}>, Hu.none.fits(ds, Sn.Session.largest.of(Some{ds}, ns, i, rs), m, size, big))
+
+def holds.many(-w: Mo.Bytes(), +p: Mo.Bytes(), r: Maybe<List<&2, Bk.Def>>, many: {Bd.Bytes.are_few(p, 0) == False{} : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) -> Mo.Holds(w, r):
+  match r:
+    case None{}:
+      holds.none(w)
+    case Some{+ds}:
+      holds.large(w, ds, big.size(p, ds, g, many))
+
+# without a module of its plain code a book is too large
+def holds.quick(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, no: {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>}, t: Li.Le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) | Li.Le(1n+U32.to_nat(66846720), Pg.Form.size.defs(ds))) -> Mo.Holds(w, Some{ds}):
+  match t:
+    case Inl{few}:
+      (u, e) = Pr.module.plain(ds, few)
+      some.none(u, Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), e, no, Mo.Holds(w, Some{ds}))
+    case Inr{+size}:
+      holds.large(w, ds, size)

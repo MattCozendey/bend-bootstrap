@@ -39,35 +39,36 @@ def Fun(g: G.Reg(), +h: Nt.Home, +u: Nat) -> E.One():
 # Pages
 # -----
 
-def Page.of(+deep: Nat, +l: Lk.Linked, f: Lk.Func) -> Nat:
-  U32.to_nat(Lk.Page.find(deep, Lk.Func.x(f), Lk.Linked.width(l)))
+# the page of f, when there are b
+def Page.of(+deep: Nat, +b: U32, f: Lk.Func) -> Nat:
+  U32.to_nat(Lk.Page.find(deep, Lk.Func.x(f), b))
 
 # f is a function of g, and the page p is the one for it
-def Its(+deep: Nat, -g: G.Reg(), +l: Lk.Linked, -p: Nat, +f: Lk.Func) -> Data:
-  K.P2(F.Own(f), K.P2({Page.of(deep, l, f) == p : Nat}, {Fun(g, F.H(f), F.U(f)) == Some{f} : E.One()}))
+def Its(+deep: Nat, -g: G.Reg(), +b: U32, -p: Nat, +f: Lk.Func) -> Data:
+  K.P2(F.Own(f), K.P2({Page.of(deep, b, f) == p : Nat}, {Fun(g, F.H(f), F.U(f)) == Some{f} : E.One()}))
 
 # the pages of the tree t, whose depth is d and whose first one is a, have only functions
 # of g, each page its own ones, in their order
-def Sound(d: Nat, +deep: Nat, -g: G.Reg(), +l: Lk.Linked, +a: Nat, +t: Lk.Pages) -> Data:
+def Sound(d: Nat, +deep: Nat, -g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages) -> Data:
   match d:
     case 0n:
-      K.P2(S.Is(~Lk.Func, ~Lk.Func.cmp, Lk.Pages.funcs(t)), S.All(Lk.Func, Lk.Pages.funcs(t), f => Its(deep, g, l, a, f)))
+      K.P2(S.Is(~Lk.Func, ~Lk.Func.cmp, Lk.Pages.funcs(t)), S.All(Lk.Func, Lk.Pages.funcs(t), f => Its(deep, g, b, a, f)))
     case 1n++e:
-      K.P2(Sound(e, deep, g, l, a, Lk.Pages.lo(t)), Sound(e, deep, g, l, Nat.add(a, R.Two(e)), Lk.Pages.hi(t)))
+      K.P2(Sound(e, deep, g, b, a, Lk.Pages.lo(t)), Sound(e, deep, g, b, Nat.add(a, R.Two(e)), Lk.Pages.hi(t)))
 
 # the functions of the homes gs are in their pages
-def Whole(gs: G.Reg(), +deep: Nat, +l: Lk.Linked) -> Data:
+def Whole(gs: G.Reg(), +deep: Nat, +b: U32, +t: Lk.Pages) -> Data:
   match gs:
     case Nil{}:
       Unit
     case Con{Nb.Part{+h, o}, +rest}:
-      K.P2(S.All(Lk.Func, Lk.Maybe.funcs(h, Some{o}, Nil{}), f => S.Has(~Lk.Func, ~Lk.Func.cmp, R.Fs(deep, Lk.Linked.pages(l), Page.of(deep, l, f)), f)), Whole(rest, deep, l))
+      K.P2(S.All(Lk.Func, Lk.Maybe.funcs(h, Some{o}, Nil{}), f => S.Has(~Lk.Func, ~Lk.Func.cmp, R.Fs(deep, t, Page.of(deep, b, f)), f)), Whole(rest, deep, b, t))
 
 # the pages of the program l are those of the homes g
 def Paged(+deep: Nat, +g: G.Reg(), +l: Lk.Linked) -> Data:
   K.P2({Lk.Linked.count(l) == Count(g) : Nat},
     K.P2(R.Good(deep, U32.to_nat(Lk.Linked.width(l)), 0n, Lk.Linked.layout(l), deep, Lk.Linked.pages(l)),
-      K.P2(Sound(deep, deep, g, l, 0n, Lk.Linked.pages(l)), Whole(g, deep, l))))
+      K.P2(Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), Whole(g, deep, Lk.Linked.width(l), Lk.Linked.pages(l)))))
 
 # Numbers
 # -------

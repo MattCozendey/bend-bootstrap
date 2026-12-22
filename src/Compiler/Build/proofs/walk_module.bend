@@ -102,7 +102,7 @@ def secs.codes(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +c: Bs()) -> {Rd.Find(Slots.
   mid.codes(Md.Types.content(U32.to_nat(Nu.Slots.top(ss, 0))), Sc.List.of(n, Nu.Slots.types(ss)), n, a, 1n+a, Sc.List.of(n, c), F.Sized(M.Name.names(), Mp.Names(Rd.Names.content(ss))))
 
 # FACT: the module of the slots ss, read back, is the functions of ss
-def slots.read(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +h: Cd.All.sized(ss), +s: Small(ss)) -> {Sp.Module.functions(Nu.Slots.module(ss, rt, ps, l)) == Some{Sp.Slots.functions(ss, rt, ps, l)} : Fs()}:
+def slots.read(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +h: Cd.All.sized(ss), +s: Small(ss)) -> {Sp.Module.functions(Nu.Slots.module(ss, rt, ps, l)) == Some{Sp.Slots.functions(ss, rt, ps, l)} : Maybe<&2, List<&2, Sp.Function>>}:
   (+hn, (+hc, (+hs, +ht))) = s
   +n = List.length(&2, Nu.Slot, ss)
   +c = Nu.Slots.code(ss, rt, ps, l, Nil{})

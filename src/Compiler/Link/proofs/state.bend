@@ -130,13 +130,14 @@ def set.len(ws: Wds(), i: Nat, +w: Nt.Wd, l: {Nat.is_lt(i, Len(ws)) == True{} : 
 # The register hp
 # ---------------
 
-# the local h has the register hp, whose word is g, less j words of new cells
+# the local h has the register hp, whose word is g, less j words of new cells. No cell is at
+# the address 0
 def Hold.of(j: Nat, +g: Nt.Wd, +i: Nat, +ls: Pc.Values(), +n: Nu.Nums) -> Data:
   match j:
     case 0n:
       Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(ls, i, Ps.Value(hi, lo)), Re.Is(n, g, hi, lo))>>
     case 1n+(+q):
-      Sigma<&2, &2, Nat, a => K.P2(K.P2({g == Nt.Wd.adr{Nat.add(1n+q, a)} : Nt.Wd}, {N.fits(32n, Nat.add(1n+q, a)) == True{} : Bool}), Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(ls, i, Ps.Value(hi, lo)), Re.Is(n, Nt.Wd.adr{a}, hi, lo))>>)>
+      Sigma<&2, &2, Nat, a => K.P2(K.P2({g == Nt.Wd.adr{Nat.add(1n+q, a)} : Nt.Wd}, K.P2({N.fits(32n, Nat.add(1n+q, a)) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool})), Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(ls, i, Ps.Value(hi, lo)), Re.Is(n, Nt.Wd.adr{a}, hi, lo))>>)>
 
 # k: these words, in bytes
 def Hold(hp: Em.Hp, +g: Nt.Wd, -v: Sx.Wasm.Value, +ls: Pc.Values(), +n: Nu.Nums) -> Data:

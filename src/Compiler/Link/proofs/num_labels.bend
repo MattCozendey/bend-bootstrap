@@ -560,3 +560,351 @@ def cuts.find(js: Names(), +ks: Names(), +k: Name(), +h: Ord(ks)) -> {Find(Lk.Na
         S.cut.find(~Name(), ~Lk.Name.cmp, ~name.flip, ~name.trans, ~name.same, Lk.Names.cuts(rest, ks), j, k, cuts.is(rest, ks, h)),
         (%Equal.sym(Maybe<&2, Name()>, Find(Lk.Names.cuts(rest, ks), k), But(Mem(rest, k), Find(ks, k)), cuts.find(rest, ks, k, h)) : {S.At(Name(), Lk.Name.cmp(k, j), None{}, _) == But(Mem(Con{j, rest}, k), Find(ks, k)) : Maybe<&2, Name()>};
          cuts.at(Lk.Name.cmp(k, j), Mem(rest, k), Find(ks, k))))
+
+def cmp.cell(c: Cmp, +k: Name(), +j: Name(), +d: U32, ec: {Lk.Name.cmp(k, j) == c : Cmp}, hj: {Cell(j) == d : U32}, e: {U32.is_eq(d, Cell(k)) == False{} : Bool}) -> {Cmp.is_eq(c) == False{} : Bool}:
+  match c:
+    case EQ{}:
+      K.ft({True{} == False{} : Bool}, (%Np.u32.refl(Cell(k)) : {_ == False{} : Bool};
+        (%Equal.trans(U32, d, Cell(j), Cell(k), Equal.sym(U32, Cell(j), d, hj), Equal.cong(Name(), U32, i => Cell(i), j, k, Equal.sym(Name(), k, j, O.name.eq(k, j, ec)))) : {U32.is_eq(_, Cell(k)) == False{} : Bool}; e) : {True{} == False{} : Bool}))
+    case LT{}:
+      {==}
+    case GT{}:
+      {==}
+
+# a name with other bits is not there
+def mem.cell(us: Uses(), +k: Name(), +d: U32, h: Fit(d, us), +e: {U32.is_eq(d, Cell(k)) == False{} : Bool}) -> {Mem(Lk.Uses.names(us), k) == False{} : Bool}:
+  match us:
+    case Nil{}:
+      {==}
+    case Con{Lk.Use{+j, _}, +rest}:
+      (hj, hr) = h
+      %Equal.sym(Bool, Cmp.is_eq(Lk.Name.cmp(k, j)), False{}, cmp.cell(Lk.Name.cmp(k, j), k, j, d, {==}, hj, e)) : {Bool.or(_, Mem(Lk.Uses.names(rest), k)) == False{} : Bool}
+      mem.cell(rest, k, d, hr, e)
+
+def rest.cell(us: Uses(), +k: Name(), +d: U32, h: Fit(d, us), +e: {U32.is_eq(d, Cell(k)) == False{} : Bool}) -> {Mem(Lk.Uses.rest(us), k) == False{} : Bool}:
+  match us:
+    case Nil{}:
+      {==}
+    case Con{_, +rest}:
+      (_, hr) = h
+      mem.cell(rest, k, d, hr, e)
+
+def others.put(ls: Lk.Labels, -c: U32, -us: Uses(), -vs: Uses()) -> {Lk.Labels.others(Lk.Labels.put(c, us, vs, ls)) == Lk.Names.sets(Lk.Uses.rest(vs), Lk.Names.cuts(Lk.Uses.rest(us), Lk.Labels.others(ls))) : Names()}:
+  match ls:
+    case Lk.Labels{_, _}:
+      {==}
+
+# the others after the operation o
+def Rest(+o: Op, +ls: Lk.Labels) -> Names():
+  +us = Lk.Labels.at(ls, Cell(Op.name(o)))
+  Lk.Names.sets(Lk.Uses.rest(New(o, us)), Lk.Names.cuts(Lk.Uses.rest(us), Lk.Labels.others(ls)))
+
+def others.do(+o: Op, +ls: Lk.Labels) -> {Lk.Labels.others(Do(o, ls)) == Rest(o, ls) : Names()}:
+  %Equal.sym(Lk.Labels, Do(o, ls), Lk.Labels.put(Cell(Op.name(o)), Lk.Labels.at(ls, Cell(Op.name(o))), New(o, Lk.Labels.at(ls, Cell(Op.name(o)))), ls), do.is(o, ls)) : {Lk.Labels.others(_) == Rest(o, ls) : Names()}
+  others.put(ls, Cell(Op.name(o)), Lk.Labels.at(ls, Cell(Op.name(o))), New(o, Lk.Labels.at(ls, Cell(Op.name(o)))))
+
+# FACT: the others are in their order
+def others.is(os: Ops()) -> Ord(Lk.Labels.others(Run(os))):
+  match os:
+    case Nil{}:
+      Unit{}
+    case Con{+o, +rest}:
+      %Equal.sym(Names(), Lk.Labels.others(Do(o, Run(rest))), Rest(o, Run(rest)), others.do(o, Run(rest))) : Ord(_)
+      sets.is(Lk.Uses.rest(New(o, Lk.Labels.at(Run(rest), Cell(Op.name(o))))), Lk.Names.cuts(Lk.Uses.rest(Lk.Labels.at(Run(rest), Cell(Op.name(o)))), Lk.Labels.others(Run(rest))),
+        cuts.is(Lk.Uses.rest(Lk.Labels.at(Run(rest), Cell(Op.name(o)))), Lk.Labels.others(Run(rest)), others.is(rest)))
+
+# whether k is in use and not the first one with its bits
+def Late(+ls: Lk.Labels, +k: Name()) -> Bool:
+  Mem(Lk.Uses.rest(Lk.Labels.at(ls, Cell(k))), k)
+
+def but.also(b: Bool, -k: Name()) -> {But(b, Also(b, k, None{})) == None{} : Maybe<&2, Name()>}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def late.if(b: Bool, +o: Op, +r: Ops(), +k: Name(), +eb: {Near(o, Cell(k)) == b : Bool}, ih: {Find(Lk.Labels.others(Run(r)), k) == Also(Late(Run(r), k), k, None{}) : Maybe<&2, Name()>}) ->
+  {Also(Mem(Lk.Uses.rest(New(o, Lk.Labels.at(Run(r), Cell(Op.name(o))))), k), k, But(Mem(Lk.Uses.rest(Lk.Labels.at(Run(r), Cell(Op.name(o)))), k), Find(Lk.Labels.others(Run(r)), k))) ==
+    Also(Mem(Lk.Uses.rest(At(b, o, Lk.Labels.at(Run(r), Cell(k)))), k), k, None{}) : Maybe<&2, Name()>}:
+  match b:
+    case True{}:
+      %Equal.sym(Maybe<&2, Name()>, Find(Lk.Labels.others(Run(r)), k), Also(Late(Run(r), k), k, None{}), ih) :
+        {Also(Mem(Lk.Uses.rest(New(o, Lk.Labels.at(Run(r), Cell(Op.name(o))))), k), k, But(Mem(Lk.Uses.rest(Lk.Labels.at(Run(r), Cell(Op.name(o)))), k), _)) == Also(Mem(Lk.Uses.rest(New(o, Lk.Labels.at(Run(r), Cell(k)))), k), k, None{}) : Maybe<&2, Name()>}
+      %Equal.sym(U32, Cell(Op.name(o)), Cell(k), u32.is(Cell(Op.name(o)), Cell(k), eb)) :
+        {Also(Mem(Lk.Uses.rest(New(o, Lk.Labels.at(Run(r), _))), k), k, But(Mem(Lk.Uses.rest(Lk.Labels.at(Run(r), _)), k), Also(Late(Run(r), k), k, None{}))) == Also(Mem(Lk.Uses.rest(New(o, Lk.Labels.at(Run(r), Cell(k)))), k), k, None{}) : Maybe<&2, Name()>}
+      Equal.cong(Maybe<&2, Name()>, Maybe<&2, Name()>, m => Also(Mem(Lk.Uses.rest(New(o, Lk.Labels.at(Run(r), Cell(k)))), k), k, m), But(Late(Run(r), k), Also(Late(Run(r), k), k, None{})), None{}, but.also(Late(Run(r), k), k))
+    case False{}:
+      +us = Lk.Labels.at(Run(r), Cell(Op.name(o)))
+      %Equal.sym(Bool, Mem(Lk.Uses.rest(New(o, us)), k), False{}, rest.cell(New(o, us), k, Cell(Op.name(o)), new.fit(o, us, Cell(Op.name(o)), {==}, at.fit(r, Cell(Op.name(o)))), eb)) :
+        {Also(_, k, But(Mem(Lk.Uses.rest(us), k), Find(Lk.Labels.others(Run(r)), k))) == Also(Late(Run(r), k), k, None{}) : Maybe<&2, Name()>}
+      %Equal.sym(Bool, Mem(Lk.Uses.rest(us), k), False{}, rest.cell(us, k, Cell(Op.name(o)), at.fit(r, Cell(Op.name(o))), eb)) :
+        {But(_, Find(Lk.Labels.others(Run(r)), k)) == Also(Late(Run(r), k), k, None{}) : Maybe<&2, Name()>}
+      ih
+
+# FACT: the others are the names in use that are not the first ones with their bits
+def others.find(os: Ops(), +k: Name()) -> {Find(Lk.Labels.others(Run(os)), k) == Also(Late(Run(os), k), k, None{}) : Maybe<&2, Name()>}:
+  match os:
+    case Nil{}:
+      {==}
+    case Con{+o, +rest}:
+      +us = Lk.Labels.at(Run(rest), Cell(Op.name(o)))
+      +ks = Lk.Labels.others(Run(rest))
+      %Equal.sym(Names(), Lk.Labels.others(Do(o, Run(rest))), Rest(o, Run(rest)), others.do(o, Run(rest))) : {Find(_, k) == Also(Late(Run(Con{o, rest}), k), k, None{}) : Maybe<&2, Name()>}
+      %Equal.sym(Uses(), Lk.Labels.at(Do(o, Run(rest)), Cell(k)), At(Near(o, Cell(k)), o, Lk.Labels.at(Run(rest), Cell(k))), at.do(o, Run(rest), Cell(k))) : {Find(Rest(o, Run(rest)), k) == Also(Mem(Lk.Uses.rest(_), k), k, None{}) : Maybe<&2, Name()>}
+      %Equal.sym(Maybe<&2, Name()>, Find(Rest(o, Run(rest)), k), Also(Mem(Lk.Uses.rest(New(o, us)), k), k, Find(Lk.Names.cuts(Lk.Uses.rest(us), ks), k)), sets.find(Lk.Uses.rest(New(o, us)), Lk.Names.cuts(Lk.Uses.rest(us), ks), k)) :
+        {_ == Also(Mem(Lk.Uses.rest(At(Near(o, Cell(k)), o, Lk.Labels.at(Run(rest), Cell(k)))), k), k, None{}) : Maybe<&2, Name()>}
+      %Equal.sym(Maybe<&2, Name()>, Find(Lk.Names.cuts(Lk.Uses.rest(us), ks), k), But(Mem(Lk.Uses.rest(us), k), Find(ks, k)), cuts.find(Lk.Uses.rest(us), ks, k, others.is(rest))) :
+        {Also(Mem(Lk.Uses.rest(New(o, us)), k), k, _) == Also(Mem(Lk.Uses.rest(At(Near(o, Cell(k)), o, Lk.Labels.at(Run(rest), Cell(k)))), k), k, None{}) : Maybe<&2, Name()>}
+      late.if(Near(o, Cell(k)), o, rest, k, {==}, others.find(rest, k))
+
+# The same uses
+# -------------
+
+# one finds each thing of a list in order in it
+def lift(~A: Data, ~cmp: A -> A -> Cmp,
+  ~flip: @+a: A -> @+b: A -> {cmp(b, a) == O.flip(cmp(a, b)) : Cmp},
+  zs: List<&2, A>, +x: A, +rest: List<&2, A>, l: S.All(A, zs, z => {cmp(x, z) == LT{} : Cmp}), h: S.All(A, zs, z => S.Has(~A, ~cmp, rest, z))) -> S.All(A, zs, z => S.Has(~A, ~cmp, Con{x, rest}, z)):
+  match zs:
+    case Nil{}:
+      Unit{}
+    case Con{+z, +more}:
+      (lz, lr) = l
+      (hz, hr) = h
+      ((%Equal.sym(Maybe<&2, A>, Lk.Sorted.find(~A, ~cmp, Con{x, rest}, z), Lk.Sorted.find(~A, ~cmp, rest, z), S.after(~A, ~cmp, ~flip, x, rest, z, lz)) : {_ == Some{z} : Maybe<&2, A>}; hz), lift(~A, ~cmp, ~flip, more, x, rest, lr, hr))
+
+def own(~A: Data, ~cmp: A -> A -> Cmp,
+  ~flip: @+a: A -> @+b: A -> {cmp(b, a) == O.flip(cmp(a, b)) : Cmp},
+  ~trans: @+a: A -> @+b: A -> @+c: A -> {cmp(a, b) == LT{} : Cmp} -> {cmp(b, c) == LT{} : Cmp} -> {cmp(a, c) == LT{} : Cmp},
+  ~refl: @+a: A -> {cmp(a, a) == EQ{} : Cmp},
+  xs: List<&2, A>, h: S.Is(~A, ~cmp, xs)) -> S.All(A, xs, x => S.Has(~A, ~cmp, xs, x)):
+  match xs:
+    case Nil{}:
+      Unit{}
+    case Con{+y, +rest}:
+      (+lo, +ir) = h
+      ((%Equal.sym(Cmp, cmp(y, y), EQ{}, refl(y)) : {Lk.Sorted.find.if(A, _, y, u => Lk.Sorted.find(~A, ~cmp, rest, y)) == Some{y} : Maybe<&2, A>}; {==}),
+        lift(~A, ~cmp, ~flip, rest, y, rest, S.lows(~A, ~cmp, ~trans, rest, y, lo, ir), own(~A, ~cmp, ~flip, ~trans, ~refl, rest, ir)))
+
+def use.refl(+a: Lk.Use) -> {Lk.Use.cmp(a, a) == EQ{} : Cmp}:
+  match a:
+    case Lk.Use{+k, _}:
+      O.name.refl(k)
+
+def name.refl(+a: Name()) -> {Lk.Name.cmp(a, a) == EQ{} : Cmp}:
+  O.name.refl(a)
+
+# the names of the operations os
+def Of(os: Ops()) -> Names():
+  match os:
+    case Nil{}:
+      Nil{}
+    case Con{o, rest}:
+      Con{Op.name(o), Of(rest)}
+
+# for the names of a, a and b count the same uses
+def Half(+a: Ops(), +b: Ops()) -> Data:
+  S.All(Name(), Of(a), k => {Count(a, k) == Count(b, k) : Nat})
+
+# a and b count the same uses
+def Agree(+a: Ops(), +b: Ops()) -> Data:
+  K.P2(Half(a, b), Half(b, a))
+
+def all.at.if(c: Cmp, +o: Op, +k: Name(), +m: Nat, -n: Nat, -p: Name() -> Data, ec: {Lk.Name.cmp(k, Op.name(o)) == c : Cmp}, e: {Pick(c, After(o, m), m) == 1n+n : Nat}, h: p(Op.name(o)), ih: {m == 1n+n : Nat} -> p(k)) -> p(k):
+  match c:
+    case EQ{}:
+      %Equal.sym(Name(), k, Op.name(o), O.name.eq(k, Op.name(o), ec)) : p(_)
+      h
+    case LT{}:
+      ih(e)
+    case GT{}:
+      ih(e)
+
+# a name that is in use is the name of an operation
+def all.at(os: Ops(), +k: Name(), +n: Nat, -p: Name() -> Data, h: S.All(Name(), Of(os), p), e: {Count(os, k) == 1n+n : Nat}) -> p(k):
+  match os:
+    case Nil{}:
+      K.ft(p(k), Equal.cong(Nat, Bool, m => Nat.is_eq(m, 0n), 0n, 1n+n, e))
+    case Con{+o, +rest}:
+      (ho, hr) = h
+      all.at.if(Lk.Name.cmp(k, Op.name(o)), o, k, Count(rest, k), n, p, {==}, e, ho, q => all.at(rest, k, n, p, hr, q))
+
+def seen.if(n: Nat, +a: Ops(), +b: Ops(), +k: Name(), +x: Lk.Use, g: Half(a, b), +e: {Count(a, k) == n : Nat}, h: {Seen(k, n) == Some{x} : Maybe<&2, Lk.Use>}) -> {Seen(k, Count(b, k)) == Some{x} : Maybe<&2, Lk.Use>}:
+  match n:
+    case 0n:
+      K.none.some(Lk.Use, {Seen(k, Count(b, k)) == Some{x} : Maybe<&2, Lk.Use>}, x, h)
+    case 1n++m:
+      %Equal.trans(Nat, 1n+m, Count(a, k), Count(b, k), Equal.sym(Nat, Count(a, k), 1n+m, e), all.at(a, k, m, i => {Count(a, i) == Count(b, i) : Nat}, g, e)) : {Seen(k, _) == Some{x} : Maybe<&2, Lk.Use>}
+      h
+
+# the count of a use says nothing about where it is
+def look.any(us: Uses(), +k: Name(), +n: Nat) -> {Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, n}) == Look(us, k) : Maybe<&2, Lk.Use>}:
+  match us:
+    case Nil{}:
+      {==}
+    case Con{Lk.Use{+j, +m}, +rest}:
+      Equal.cong(Maybe<&2, Lk.Use>, Maybe<&2, Lk.Use>, r => Lk.Sorted.find.if(Lk.Use, Lk.Name.cmp(k, j), Lk.Use{j, m}, u => r), Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, rest, Lk.Use{k, n}), Look(rest, k), look.any(rest, k, n))
+
+def same.use(+k: Name(), +n: Nat, +a: Ops(), +b: Ops(), +c: U32, g: Half(a, b), +e: {Cell(k) == c : U32}, h: S.Has(~Lk.Use, ~Lk.Use.cmp, Lk.Labels.at(Run(a), c), Lk.Use{k, n})) -> S.Has(~Lk.Use, ~Lk.Use.cmp, Lk.Labels.at(Run(b), c), Lk.Use{k, n}):
+  %Equal.sym(Maybe<&2, Lk.Use>, Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, Lk.Labels.at(Run(b), c), Lk.Use{k, n}), Look(Lk.Labels.at(Run(b), c), k), look.any(Lk.Labels.at(Run(b), c), k, n)) : {_ == Some{Lk.Use{k, n}} : Maybe<&2, Lk.Use>}
+  %e : {Look(Lk.Labels.at(Run(b), _), k) == Some{Lk.Use{k, n}} : Maybe<&2, Lk.Use>}
+  %Equal.sym(Maybe<&2, Lk.Use>, Look(Lk.Labels.at(Run(b), Cell(k)), k), Seen(k, Count(b, k)), at.find(b, k)) : {_ == Some{Lk.Use{k, n}} : Maybe<&2, Lk.Use>}
+  seen.if(Count(a, k), a, b, k, Lk.Use{k, n}, g, {==},
+    (%at.find(a, k) : {_ == Some{Lk.Use{k, n}} : Maybe<&2, Lk.Use>};
+     (%look.any(Lk.Labels.at(Run(a), Cell(k)), k, n) : {_ == Some{Lk.Use{k, n}} : Maybe<&2, Lk.Use>};
+      (%Equal.sym(U32, Cell(k), c, e) : {Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, Lk.Labels.at(Run(a), _), Lk.Use{k, n}) == Some{Lk.Use{k, n}} : Maybe<&2, Lk.Use>}; h))))
+
+def same.at(us: Uses(), +a: Ops(), +b: Ops(), +c: U32, +g: Half(a, b), f: Fit(c, us), h: S.All(Lk.Use, us, x => S.Has(~Lk.Use, ~Lk.Use.cmp, Lk.Labels.at(Run(a), c), x))) -> S.All(Lk.Use, us, x => S.Has(~Lk.Use, ~Lk.Use.cmp, Lk.Labels.at(Run(b), c), x)):
+  match us:
+    case Nil{}:
+      Unit{}
+    case Con{Lk.Use{+k, +n}, +rest}:
+      (fk, fr) = f
+      (hk, hr) = h
+      (same.use(k, n, a, b, c, g, fk, hk), same.at(rest, a, b, c, g, fr, hr))
+
+# FACT: when a and b count the same uses, the labels with some bits are the same
+def at.same(+a: Ops(), +b: Ops(), +c: U32, g: Agree(a, b)) -> {Lk.Labels.at(Run(a), c) == Lk.Labels.at(Run(b), c) : Uses()}:
+  (+g1, +g2) = g
+  +x = Lk.Labels.at(Run(a), c)
+  +y = Lk.Labels.at(Run(b), c)
+  S.ext(~Lk.Use, ~Lk.Use.cmp, ~use.flip, ~use.trans, x, y, at.is(a, c), at.is(b, c),
+    same.at(x, a, b, c, g1, at.fit(a, c), own(~Lk.Use, ~Lk.Use.cmp, ~use.flip, ~use.trans, ~use.refl, x, at.is(a, c))),
+    same.at(y, b, a, c, g2, at.fit(b, c), own(~Lk.Use, ~Lk.Use.cmp, ~use.flip, ~use.trans, ~use.refl, y, at.is(b, c))))
+
+def same.others(js: Names(), +a: Ops(), +b: Ops(), +g: Agree(a, b), h: S.All(Name(), js, k => S.Has(~Name(), ~Lk.Name.cmp, Lk.Labels.others(Run(a)), k))) -> S.All(Name(), js, k => S.Has(~Name(), ~Lk.Name.cmp, Lk.Labels.others(Run(b)), k)):
+  match js:
+    case Nil{}:
+      Unit{}
+    case Con{+k, +rest}:
+      (hk, hr) = h
+      ((%Equal.sym(Maybe<&2, Name()>, Find(Lk.Labels.others(Run(b)), k), Also(Late(Run(b), k), k, None{}), others.find(b, k)) : {_ == Some{k} : Maybe<&2, Name()>};
+        (%at.same(a, b, Cell(k), g) : {Also(Mem(Lk.Uses.rest(_), k), k, None{}) == Some{k} : Maybe<&2, Name()>};
+         (%others.find(a, k) : {_ == Some{k} : Maybe<&2, Name()>}; hk))),
+       same.others(rest, a, b, g, hr))
+
+# FACT: and the others are the same
+def others.same(+a: Ops(), +b: Ops(), +g: Agree(a, b)) -> {Lk.Labels.others(Run(a)) == Lk.Labels.others(Run(b)) : Names()}:
+  (+g1, +g2) = g
+  +x = Lk.Labels.others(Run(a))
+  +y = Lk.Labels.others(Run(b))
+  S.ext(~Name(), ~Lk.Name.cmp, ~name.flip, ~name.trans, x, y, others.is(a), others.is(b),
+    same.others(x, a, b, (g1, g2), own(~Name(), ~Lk.Name.cmp, ~name.flip, ~name.trans, ~name.refl, x, others.is(a))),
+    same.others(y, b, a, (g2, g1), own(~Name(), ~Lk.Name.cmp, ~name.flip, ~name.trans, ~name.refl, y, others.is(b))))
+
+# Tables as operations
+# --------------------
+
+# one object more has the names of t, then r
+def More(t: Nm.Trie<Ob.Place>, r: Ops()) -> Ops():
+  match t:
+    case Nm.Trie.empty{}:
+      r
+    case Nm.Trie.node{_, k, _, lo, hi}:
+      More(hi, More(lo, Con{Op.more{k}, r}))
+
+# one object less has them
+def Fewer(t: Nm.Trie<Ob.Place>, r: Ops()) -> Ops():
+  match t:
+    case Nm.Trie.empty{}:
+      r
+    case Nm.Trie.node{_, k, _, lo, hi}:
+      Fewer(hi, Fewer(lo, Con{Op.less{k}, r}))
+
+def run.more(t: Nm.Trie<Ob.Place>, +r: Ops()) -> {Run(More(t, r)) == Lk.Labels.more(t, Run(r)) : Lk.Labels}:
+  match t:
+    case Nm.Trie.empty{}:
+      {==}
+    case Nm.Trie.node{_, +k, _, +lo, +hi}:
+      Equal.trans(Lk.Labels, Run(More(hi, More(lo, Con{Op.more{k}, r}))), Lk.Labels.more(hi, Run(More(lo, Con{Op.more{k}, r}))), Lk.Labels.more(hi, Lk.Labels.more(lo, Run(Con{Op.more{k}, r}))),
+        run.more(hi, More(lo, Con{Op.more{k}, r})), Equal.cong(Lk.Labels, Lk.Labels, l => Lk.Labels.more(hi, l), Run(More(lo, Con{Op.more{k}, r})), Lk.Labels.more(lo, Run(Con{Op.more{k}, r})), run.more(lo, Con{Op.more{k}, r})))
+
+def run.less(t: Nm.Trie<Ob.Place>, +r: Ops()) -> {Run(Fewer(t, r)) == Lk.Labels.less(t, Run(r)) : Lk.Labels}:
+  match t:
+    case Nm.Trie.empty{}:
+      {==}
+    case Nm.Trie.node{_, +k, _, +lo, +hi}:
+      Equal.trans(Lk.Labels, Run(Fewer(hi, Fewer(lo, Con{Op.less{k}, r}))), Lk.Labels.less(hi, Run(Fewer(lo, Con{Op.less{k}, r}))), Lk.Labels.less(hi, Lk.Labels.less(lo, Run(Con{Op.less{k}, r}))),
+        run.less(hi, Fewer(lo, Con{Op.less{k}, r})), Equal.cong(Lk.Labels, Lk.Labels, l => Lk.Labels.less(hi, l), Run(Fewer(lo, Con{Op.less{k}, r})), Lk.Labels.less(lo, Run(Con{Op.less{k}, r})), run.less(lo, Con{Op.less{k}, r})))
+
+# how many nodes of t have the name k
+def Nodes(t: Nm.Trie<Ob.Place>, +k: Name()) -> Nat:
+  match t:
+    case Nm.Trie.empty{}:
+      0n
+    case Nm.Trie.node{_, j, _, lo, hi}:
+      Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), Pick(Lk.Name.cmp(k, j), 1n, 0n)))
+
+def pick.more(c: Cmp, -n: Nat) -> {Pick(c, 1n+n, n) == Nat.add(Pick(c, 1n, 0n), n) : Nat}:
+  match c:
+    case EQ{}:
+      {==}
+    case LT{}:
+      {==}
+    case GT{}:
+      {==}
+
+# FACT: how many objects use k after one more has the names of t
+def count.more(t: Nm.Trie<Ob.Place>, +r: Ops(), +k: Name()) -> {Count(More(t, r), k) == Nat.add(Nodes(t, k), Count(r, k)) : Nat}:
+  match t:
+    case Nm.Trie.empty{}:
+      {==}
+    case Nm.Trie.node{_, +j, _, +lo, +hi}:
+      +p = Pick(Lk.Name.cmp(k, j), 1n, 0n)
+      +n = Count(r, k)
+      %Equal.sym(Nat, Count(More(hi, More(lo, Con{Op.more{j}, r})), k), Nat.add(Nodes(hi, k), Count(More(lo, Con{Op.more{j}, r}), k)), count.more(hi, More(lo, Con{Op.more{j}, r}), k)) :
+        {_ == Nat.add(Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), p)), n) : Nat}
+      %Equal.sym(Nat, Count(More(lo, Con{Op.more{j}, r}), k), Nat.add(Nodes(lo, k), Count(Con{Op.more{j}, r}, k)), count.more(lo, Con{Op.more{j}, r}, k)) :
+        {Nat.add(Nodes(hi, k), _) == Nat.add(Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), p)), n) : Nat}
+      %Equal.sym(Nat, Pick(Lk.Name.cmp(k, j), 1n+n, n), Nat.add(p, n), pick.more(Lk.Name.cmp(k, j), n)) : {Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), _)) == Nat.add(Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), p)), n) : Nat}
+      %Equal.sym(Nat, Nat.add(Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), p)), n), Nat.add(Nodes(hi, k), Nat.add(Nat.add(Nodes(lo, k), p), n)), K.add.assoc(Nodes(hi, k), Nat.add(Nodes(lo, k), p), n)) :
+        {Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), Nat.add(p, n))) == _ : Nat}
+      Equal.cong(Nat, Nat, m => Nat.add(Nodes(hi, k), m), Nat.add(Nodes(lo, k), Nat.add(p, n)), Nat.add(Nat.add(Nodes(lo, k), p), n), Equal.sym(Nat, Nat.add(Nat.add(Nodes(lo, k), p), n), Nat.add(Nodes(lo, k), Nat.add(p, n)), K.add.assoc(Nodes(lo, k), p, n)))
+
+def zero.sub(c: Nat) -> {Nat.sub(0n, c) == 0n : Nat}:
+  match c:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def sub.two(a: Nat, b: Nat, +c: Nat) -> {Nat.sub(Nat.sub(a, b), c) == Nat.sub(a, Nat.add(b, c)) : Nat}:
+  match a b:
+    case +n 0n:
+      %Equal.sym(Nat, Nat.sub(n, 0n), n, K.sub.zero(n)) : {Nat.sub(_, c) == Nat.sub(n, c) : Nat}
+      {==}
+    case 0n 1n+_:
+      zero.sub(c)
+    case 1n+p 1n+q:
+      sub.two(p, q, c)
+
+def pick.less(c: Cmp, n: Nat) -> {Pick(c, Less(n), n) == Nat.sub(n, Pick(c, 1n, 0n)) : Nat}:
+  match c n:
+    case EQ{} 0n:
+      {==}
+    case EQ{} 1n++m:
+      Equal.sym(Nat, Nat.sub(m, 0n), m, K.sub.zero(m))
+    case LT{} +m:
+      Equal.sym(Nat, Nat.sub(m, 0n), m, K.sub.zero(m))
+    case GT{} +m:
+      Equal.sym(Nat, Nat.sub(m, 0n), m, K.sub.zero(m))
+
+# FACT: and after one less has them
+def count.less(t: Nm.Trie<Ob.Place>, +r: Ops(), +k: Name()) -> {Count(Fewer(t, r), k) == Nat.sub(Count(r, k), Nodes(t, k)) : Nat}:
+  match t:
+    case Nm.Trie.empty{}:
+      Equal.sym(Nat, Nat.sub(Count(r, k), 0n), Count(r, k), K.sub.zero(Count(r, k)))
+    case Nm.Trie.node{_, +j, _, +lo, +hi}:
+      +p = Pick(Lk.Name.cmp(k, j), 1n, 0n)
+      +n = Count(r, k)
+      %Equal.sym(Nat, Count(Fewer(hi, Fewer(lo, Con{Op.less{j}, r})), k), Nat.sub(Count(Fewer(lo, Con{Op.less{j}, r}), k), Nodes(hi, k)), count.less(hi, Fewer(lo, Con{Op.less{j}, r}), k)) :
+        {_ == Nat.sub(n, Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), p))) : Nat}
+      %Equal.sym(Nat, Count(Fewer(lo, Con{Op.less{j}, r}), k), Nat.sub(Count(Con{Op.less{j}, r}, k), Nodes(lo, k)), count.less(lo, Con{Op.less{j}, r}, k)) :
+        {Nat.sub(_, Nodes(hi, k)) == Nat.sub(n, Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), p))) : Nat}
+      %Equal.sym(Nat, Pick(Lk.Name.cmp(k, j), Less(n), n), Nat.sub(n, p), pick.less(Lk.Name.cmp(k, j), n)) : {Nat.sub(Nat.sub(_, Nodes(lo, k)), Nodes(hi, k)) == Nat.sub(n, Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), p))) : Nat}
+      %Equal.sym(Nat, Nat.sub(Nat.sub(n, p), Nodes(lo, k)), Nat.sub(n, Nat.add(p, Nodes(lo, k))), sub.two(n, p, Nodes(lo, k))) : {Nat.sub(_, Nodes(hi, k)) == Nat.sub(n, Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), p))) : Nat}
+      %Equal.sym(Nat, Nat.sub(Nat.sub(n, Nat.add(p, Nodes(lo, k))), Nodes(hi, k)), Nat.sub(n, Nat.add(Nat.add(p, Nodes(lo, k)), Nodes(hi, k))), sub.two(n, Nat.add(p, Nodes(lo, k)), Nodes(hi, k))) :
+        {_ == Nat.sub(n, Nat.add(Nodes(hi, k), Nat.add(Nodes(lo, k), p))) : Nat}
+      %K.add.comm(p, Nodes(lo, k)) : {Nat.sub(n, Nat.add(Nat.add(p, Nodes(lo, k)), Nodes(hi, k))) == Nat.sub(n, Nat.add(Nodes(hi, k), _)) : Nat}
+      %K.add.comm(Nat.add(p, Nodes(lo, k)), Nodes(hi, k)) : {Nat.sub(n, Nat.add(Nat.add(p, Nodes(lo, k)), Nodes(hi, k))) == Nat.sub(n, _) : Nat}
+      {==}

@@ -46,12 +46,12 @@ def pages(+n: Nat, h: {M.Times.fits(n, 8192) == True{} : Bool}) -> {U32.to_nat(P
 def Start.test(y: Rt.Layout) -> Bool:
   match y:
     case Rt.Layout{a, _, _, _, _, _, _}:
-      U32.is_le(4, a)
+      U32.is_le(24, a)
 
-def start.le(y: Rt.Layout, h: {Start.test(y) == True{} : Bool}) -> Sp.Le(Nat.add(2n, Rt.Bottom.frame()), Rt.Layout.start(y)):
+def start.le(y: Rt.Layout, h: {Start.test(y) == True{} : Bool}) -> Sp.Le(Nat.add(Fl.Norm.room(), Rt.Strict.fields()), Rt.Layout.start(y)):
   match y:
     case Rt.Layout{+a, _, _, _, _, _, _}:
-      M.lit.le(4, a, h)
+      M.lit.le(24, a, h)
 
 def Spare.test(y: Rt.Layout) -> Bool:
   match y:

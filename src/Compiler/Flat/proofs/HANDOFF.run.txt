@@ -2,39 +2,45 @@ PLAINRUN: STATE OF THE PROOFS
 =============================
 
 STATE
-  Phase 1 (definitions and statements) is written and tested. Nothing of phase 2 is proven yet.
+  Each plain block does what K does. The laws of run_spec.bend are proven, and no law below them is open:
+    side.right   each plain block of a side of a def is right                      run_right.bend
+    start.right  so is each block that starts a program                            run_right.bend
+    side.has     when a side has the template of a block, Flat makes this block    run_side_has.bend
+    start.has    the same for the blocks that start a program                      run_side_has.bend
+  They rest on these laws, all proven:
+    def.kinds, start.kinds (run_kind.bend)     each code of K fits the plain code          run_defs.bend
+    code.right (run_code.bend)                 the plain code of a code does what K does   run_step.bend
+    pap.right (run_special.bend)               tree(k,1), tree(k,2)                        special_pap.bend
+    joined.right                               tree(k,3)                                   special_tree.bend
+    entry.right, part.right                    call(k,0); value(k,i) but for the last one  special_args.bend
+    last.right (Drive/proofs/made_last.bend)   the last value(k,i)
+  A file that uses one of these laws imports the file on its right.
 
-FILES (each imports only files above it)
-  specs     the template of each plain block (Side.specs, Start.specs), with what it gets (D.Fit) and gives. A site
-            is a code of K that has a block of its own: Code.sites lists those in a code, in the order of their blocks.
-            Lv says what a level of K's environment is in a block: a value, a constant, or a list that it made itself.
-            The file does not import Flat/impl.bend; that Flat makes these blocks is a part of the laws below.
-  run_kind  when a code of K fits the plain code (Kd): it uses each value for what it is, it captures no list that
-            may be empty, and it does not go on after a test of a constant that fails. Sh: what a code knows of a value.
-            Laws: def.kinds (each def that its name stands for), start.kinds.
-  run_env   what the levels of a block stand for: Lvs.are(ls, E, env, xs) says that the block's values env and the
-            constants are K's environment xs. Lv.sh: the shape (Sh) of a level.
-  run_spec  the laws of the package: side.right (each plain block of a def) and start.right. Their premises:
-            - Has(specs, E): E has the templates of the def's own side
-            - S.Entries(E): the blocks for the calls of each def
-            - Trees(p, E): the templates of the tree side of each function whose tree the program p has
-            - Infos.are_true(ns, E): what Flat was told of the defs is true, or nothing
-            - Block.in(b, E, p): p has each home that the block names (from Prog.is_closed: prog_within, blocks.in)
+THE WAY OF THE PROOF
+  1. Codes of K. run_kind: Kd says when a code fits the plain code: it uses each value for what it is, it captures no
+     list that may be empty, a test of a constant that fails has nothing after it, a def with some arguments is the
+     last value of its code, and a case has at most 15 fields (Flow's norm reads no more). K's compiler makes only such
+     codes: run_less, run_mono (more knowledge), run_mask, run_ops, run_codes, run_outs, run_nodes, run_mat, run_apps,
+     run_terms, run_term (defs that are functions), run_known, run_walk (the other defs), run_defs.
+  2. The plain code as a function of the levels. run_code: Code.plain; run_sites: Code.blocks; run_levels, run_shapes.
+     run_flat: Flat's code is this function. run_places: each block of a list of sites with what E says of it
+     (Site.is, Each, each.is), and the blocks of a side in their order (call.all, tree.all, start.all).
+  3. Where a block starts. run_env: Lvs.are says that the values of a block and its constants are K's environment.
+     run_begin, run_here: from a right start (Begins) K is at the code of the block with these levels (Here).
+  4. The instructions, one lemma for each: run_step_*. run_step_parts: what the premises say for each code after an
+     instruction. run_step_held: what a site stands for with the values that it captured. run_step: code.right.
+  5. The blocks. run_done: the block of a code of K is right. run_right: all blocks of a side.
+  specs: the templates. run_flags: they are plain templates.
 
-PLAN OF PHASE 2
-  1. The two laws of run_kind, by induction over Nv.Term.out, as ../../Code/proofs/{ops,codes,outs,nodes,mat,apps,
-     terms,book}.bend do it for the plain kinds. New are the lengths: the environment list has as many values as the
-     mask has variables, and it is the constant nil only for the empty mask; a mask never ends with False{}.
-  2. The plain code as a function of the levels (code, number of values, next block), and: Flat's blocks are those.
-  3. One lemma for each instruction of K: from Lvs.are, Kd and the place of K the next step of both. At the end of a
-     block K holds the same words, so R.Held is immediate there.
-  4. The special blocks: tree(k,1) and tree(k,2), which join two lists (Rt.spill, Rt.unspill, run_kit: after),
-     tree(k,3), call(k,0) of a function, value(k,i) before the last one. The last one is proven by "codes"
-     (made_last.bend).
+GOOD TO KNOW
+  - specs.bend does not import Flat/impl.bend: that Flat makes these blocks is a part of the laws.
+  - Trees gives also the block tree(k,3) of the program (Joined.in): K has no state where this frame starts, so a
+    block that pushes it goes on through it.
+  - S.Entries, Trees and Infos.are_true are functions, which can be used once. So side.right has one fact of S.Entries
+    more: Entry, what E says of the first block for the calls of the def itself.
+  - The files are edited directly. The generators of an earlier time are not needed.
 
-TESTS (scratchpad/plainrun; run.sh, OUT=now3)
-  kd.ts      Kd for all codes of random books: about 60,000 codes, none wrong but for defs that a def of the same name
-             hides (the law excludes them).
-  plain2.ts  the plain program and K in lockstep: each start of a block fulfils Begins, and each block of Flat has the
-             name, the way and the number of values of its template.
-  level.ts   Lvs.are after each step of K inside a block: about 69,000 steps, with every instruction of K.
+TESTS (scratchpad/plainrun)
+  code.ts    Flat's blocks against Code.plain and Code.blocks: 11 example books and generated books, no difference.
+  case16.bend  why Kd bounds the fields of a case: with 16 fields K goes on, and the plain code is stuck.
+  reach.ts   which open laws a law reaches: bun reach.ts FILE NAME...

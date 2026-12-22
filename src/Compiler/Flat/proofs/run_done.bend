@@ -25,6 +25,8 @@ import ./run_spec.bend as Pr
 import ./run_code.bend as C
 import ./run_shapes.bend as Sh
 import ./run_here.bend as He
+# the law code.right is filled in this file
+import ./run_step.bend as Rs
 
 # what is known of a code c with its levels ls, for the program p: it fits them, E has the
 # templates of its sites, from the number u on, and p has the homes that the plain code names

@@ -92,10 +92,11 @@ def hp.more(+p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Rea
 def adr.ok(-n: Nu.Nums, +a: Nat, h: {N.fits(32n, a) == True{} : Bool}) -> Re.Is(n, Nt.Wd.adr{a}, Op.Ah(a), Op.Al(a)):
   (((%Equal.sym(Bool, Nt.Nat.fits(a), True{}, Lm.fits.back(a, h)) : {Nt.Op.fit(_, Nt.Wd.adr{a}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}; {==} : {Nt.Wd.fit(Nt.Wd.adr{a}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}), Unit{}), ({==}, {==}))
 
-def hp.sum(+p: Pc.Pl, +q: Nat, +hr: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +g: Nt.Wd, +a: Nat, +fi: {N.fits(32n, Q.times2(3n, 1n+q)) == True{} : Bool}, eg: K.P2({g == Nt.Wd.adr{Nat.add(1n+q, a)} : Nt.Wd}, {N.fits(32n, Nat.add(1n+q, a)) == True{} : Bool}),
+def hp.sum(+p: Pc.Pl, +q: Nat, +hr: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +g: Nt.Wd, +a: Nat, +fi: {N.fits(32n, Q.times2(3n, 1n+q)) == True{} : Bool}, eg: K.P2({g == Nt.Wd.adr{Nat.add(1n+q, a)} : Nt.Wd}, K.P2({N.fits(32n, Nat.add(1n+q, a)) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool})),
   k: Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Sa.At(Pc.Pl.ls(p), U32.to_nat(hr), Ps.Value(hi, lo)), Re.Is(Pc.Pl.n(p), Nt.Wd.adr{a}, hi, lo))>>, +ap: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), U32.to_nat(hr)) == False{} : Bool}) ->
   Gets(p, Em.Put.get(hr, Em.Put.more.if(False{}, U32.from_nat(Q.times2(3n, 1n+q)), ps)), st, h, l, ps, st, g):
-  (e1, +f) = eg
+  (e1, f0) = eg
+  (+f, _) = f0
   (+hi, k1) = k
   (+lo, k2) = k1
   (e, k3) = k2

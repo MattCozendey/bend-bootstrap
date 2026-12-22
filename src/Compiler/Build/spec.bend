@@ -185,14 +185,14 @@ type Made is Data:
   # of no book: it runs out of memory at once
   Made.none{}
 
-# the compiler's own functions: the runtime, those that start the program, and the
-# exports
-def Made.own(m: Made) -> Ob.Obj:
+# the compiler's own functions: the runtime, whose object is rt, those that start the
+# program, and the exports
+def Made.own(m: Made, rt: Ob.Obj) -> Ob.Obj:
   match m:
     case Made.book{kn}:
-      Lk.Runtime.with(Ob.Obj.of(Rt.Runtime.funs()), Bd.Start.funs(kn))
+      Lk.Runtime.with(rt, Bd.Start.funs(kn))
     case Made.none{}:
-      Bd.Status.runtime(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory())
+      Bd.Status.runtime(rt, Nt.Status.memory())
 
 def Def.obj(kn: Bd.Known, s: Nt.Side, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Ob.Obj>:
   match d:
@@ -238,10 +238,21 @@ def Slots.functions(ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, 
     case Con{+s, rest}:
       Con{Slot.function(s, Nu.Slot.rows(s, rt, ps, l)), Slots.functions(rest, rt, ps, l)}
 
-# the functions of the program of the homes ps with the compiler's own functions rt
-def Parts.functions(+rt: Ob.Obj, +ps: List<&2, Nu.Part>) -> List<&2, Function>:
-  +l = Nu.Parts.linked(rt, ps)
+# the functions of l, the program of the homes ps with the compiler's own functions rt
+def Linked.functions(+l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nu.Part>) -> List<&2, Function>:
   Slots.functions(Nu.Linked.slots(l), rt, ps, l)
+
+# each function of ss is the function u of the object that ps has for its home h: none is
+# an old one that was left at its number, and none has the wrong home
+def Slots.are_of(ss: List<&2, Nu.Slot>, -ps: List<&2, Nu.Part>) -> Data:
+  match ss:
+    case Nil{}:
+      Unit
+    case Con{Nu.Slot.empty{}, rest}:
+      Slots.are_of(rest, ps)
+    case Con{Nu.Slot.fn{h, u, b}, rest}:
+      Sigma<&2, &2, Ob.Obj, o => Sigma<&2, &2, {Nu.Parts.find(ps, h) == Some{o} : Maybe<&2, Ob.Obj>}, _ =>
+        Sigma<&2, &2, {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}, _ => Slots.are_of(rest, ps)>>>
 
 # what a compile links: the book; the book without the optimizer, when that is too large;
 # or no book, when this is still too large
@@ -259,16 +270,17 @@ def Tried.made(c: Tried, n: Nat, ds: List<&2, Bk.Def>) -> Made:
     case Tried.none{}:
       Made.none{}
 
-# LAW, every function has the right origin: read back from the bytes of a program with
-# their names, its functions are the compiler's own ones, which are marked as such, and,
-# for each of some homes ps, those that the compiler makes of the def that their names
-# say; each function is there at its number, and nothing else is there but functions that
-# do nothing
+# LAW, every function has the right origin: read back from the bytes of a program with its
+# name, each function is one that the compiler makes of the def that this name says, or one
+# of the compiler's own, which are marked as such. A number that no function has is that of
+# one that does nothing, which counts as the compiler's own. ps: the homes in the program
 law every_function_has_the_right_origin:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   exs c: Tried
   exs ps: List<&2, Nu.Part>
   Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
-    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds))}]) == True{} : Bool} &
-    {Module.functions(Bd.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) == Some{Parts.functions(Made.own(Tried.made(c, n, ds)), ps)} : Maybe<&2, List<&2, Function>>}
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
+    {Module.functions(Bd.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)} : Maybe<&2, List<&2, Function>>}

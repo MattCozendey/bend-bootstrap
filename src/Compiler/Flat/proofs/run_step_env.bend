@@ -159,13 +159,6 @@ def atoms.known(as: List<&2, Cd.Atom>, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.
 # -----------
 
 # the levels ls, then the levels ms
-def append.shs(ls: List<&2, Ps.Lv>, +ms: List<&2, Ps.Lv>) -> {Re.Lvs.shs(Ps.Lvs.append(ls, ms)) == K.Shs.append(Re.Lvs.shs(ls), Re.Lvs.shs(ms)) : List<&2, K.Sh>}:
-  match ls:
-    case Nil{}:
-      {==}
-    case Con{+l, +rest}:
-      Equal.cong(List<&2, K.Sh>, List<&2, K.Sh>, z => Con{Re.Lv.sh(l), z}, Re.Lvs.shs(Ps.Lvs.append(rest, ms)), K.Shs.append(Re.Lvs.shs(rest), Re.Lvs.shs(ms)), append.shs(rest, ms))
-
 def append.are(ls: List<&2, Ps.Lv>, +ms: List<&2, Ps.Lv>, xs: Cd.Val, +ys: Cd.Val, -E: D.Env, -env: Fl.Val, h: Re.Lvs.are(ls, E, env, xs), g: Re.Lvs.are(ms, E, env, ys)) -> Re.Lvs.are(Ps.Lvs.append(ls, ms), E, env, Cd.Val.append(xs, ys)):
   match ls:
     case Nil{}:
@@ -362,44 +355,6 @@ def level.gives(+l: Ps.Lv, -E: D.Env, -env: Fl.Val, +x: Cd.Val, -s: K.Sh, q: {Re
       level.full(l, E, env, x, s, q, e, h)
     case False{}:
       level.term(l, E, env, x, s, q, e, h)
-
-# The shape of an atom
-# --------------------
-
-def shape.at(ls: List<&2, Ps.Lv>, i: Nat, -s: K.Sh, e: {K.Shs.at(Re.Lvs.shs(ls), i) == Some{s} : Maybe<&2, K.Sh>}) -> {Re.Lv.sh(Ps.Lvs.at(ls, i)) == s : K.Sh}:
-  match ls:
-    case Nil{}:
-      Empty.absurd({Re.Lv.sh(Ps.Lvs.at([], i)) == s : K.Sh}, {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<&2, K.Sh> -> Type}(_); Unit{}) : Empty})
-    case Con{head, tail}:
-      match i:
-        case 0n:
-          {(%Equal.sym(Maybe<&2, K.Sh>, Some{Re.Lv.sh(head)}, Some{s}, e) : {\{None: Unit; \{Some: f0 => {f0 == s : K.Sh}; \{}}} : Maybe<&2, K.Sh> -> Type}(_); {==}) : {Re.Lv.sh(head) == s : K.Sh}}
-        case 1n+ip:
-          shape.at(tail, ip, s, e)
-
-def shape.glo(ok: Bool, -s: K.Sh, e: {K.Sh.when(ok) == Some{s} : Maybe<&2, K.Sh>}) -> {K.Sh.term{} == s : K.Sh}:
-  match ok:
-    case True{}:
-      Tk.some.inj(K.Sh, K.Sh.term{}, s, e)
-    case False{}:
-      Tk.none.some(K.Sh, {K.Sh.term{} == s : K.Sh}, s, e)
-
-def shape.of(a: Cd.Atom, +ls: List<&2, Ps.Lv>, +kd: List<&2, Cd.Def>, -s: K.Sh, e: {K.Atom.sh(a, kd, Re.Lvs.shs(ls)) == Some{s} : Maybe<&2, K.Sh>}) -> {Re.Lv.sh(Ps.Atom.lv(ls, a)) == s : K.Sh}:
-  match a:
-    case Cd.Atom.loc{+i}:
-      shape.at(ls, i, s, e)
-    case Cd.Atom.lab{+k}:
-      Tk.some.inj(K.Sh, K.Sh.lab{k}, s, e)
-    case Cd.Atom.rfl{}:
-      Tk.some.inj(K.Sh, K.Sh.term{}, s, e)
-    case Cd.Atom.opq{}:
-      Tk.some.inj(K.Sh, K.Sh.term{}, s, e)
-    case Cd.Atom.nil{}:
-      Tk.some.inj(K.Sh, K.Sh.nil{}, s, e)
-    case Cd.Atom.bad{}:
-      Tk.some.inj(K.Sh, K.Sh.bad{}, s, e)
-    case Cd.Atom.glo{+k}:
-      shape.glo(K.Def.is_fun(Cd.Def.find(kd, k)), s, e)
 
 # the length that a level says is one that its list has
 def level.size(l: Ps.Lv, -E: D.Env, -env: Fl.Val, +x: Cd.Val, -s: K.Sh, q: {Re.Lv.sh(l) == s : K.Sh}, e: R.True(K.Sh.is_list(Some{s})), h: Re.Lv.is(l, E, env, x)) -> R.True(D.Val.is_long(Ps.Lv.size(l), x)):

@@ -39,6 +39,8 @@ import ./run_first.bend as Fi
 import ./run_prog_has.bend as Ph
 import ./prog_find.bend as P
 import ../../Flat/proofs/run_flags.bend as Pf
+# the laws side.right and start.right are filled in this file
+import ../../Flat/proofs/run_right.bend as Rr
 import ./prog_ctx.bend as X
 import ./prog_opt.bend as O
 import ./prog_whole.bend as W

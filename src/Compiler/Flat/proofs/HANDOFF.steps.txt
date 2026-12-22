@@ -1,0 +1,40 @@
+THE INSTRUCTIONS OF THE PLAIN CODE (law code.right of run_code.bend)
+====================================================================
+DONE. def C.code.right in run_step.bend. Each file checks in less than a second (chk.sh fail=0, preflight 0 issues), and
+the law reaches no open law.
+
+HOW THE PROOF GOES
+- run_step.bend is the induction on the code of K. For each instruction it calls one lemma X.right, and gives it the run
+  of the code after the instruction as a function k: from a right place of K (C.Here) to N.Runs. So no lemma knows
+  C.Code.plain of the rest, only a variable c2 for it, and the types stay small.
+- k has a premise lo when there is code only in some cases: the atom is a value of the block (Ap.Loc), a constant that
+  passes the test (Te.Passes), or the way that a match on a constant goes (Wy.Way, Ls.Way, Ls.Opens). In the other cases
+  Flat wrote `stuck`, and the lemma shows that K is stuck.
+- facts (infos, calls, trees) are functions, so a run can use them once. An instruction with two ways gives them to the
+  way that K takes.
+- run_step_parts.bend has the other half, what is known before the run: Part (fits the levels, sites, homes) of the
+  instruction gives Part of each code after it. It uses run_shapes.bend and run_places.bend.
+
+FILES (each one imports only those above it)
+- run_step_env.bend     atoms and levels: atom.known, level.more, level.gives, level.term, level.list
+- run_step_kit.bend     quiet (an instruction that counts no word), with.runs and or.first/or.second (Flat leaves out an
+                        instruction before a code that is stuck), stuck.back, gets.now, step.fine, stuck.now
+- run_step_ends.bend    ret, eval, app, apply, min, stuck; here.use
+- run_step_op.bend      operations: op.runs, last.is, more.trans, term.val
+- run_step_call.bend    call (the arguments fit, or their list goes to tree(k,0)), jump
+- run_step_bind.bend    tup, con, pap; here.next: the next place of K
+- run_step_needs.bend   a code that wants a stored pair is stuck on a label (for Flow's instruction pair)
+- run_step_apart.bend   split, unpair
+- run_step_tests.bend   data, rfl
+- run_step_ways.bend    mat
+- run_step_lists.bend   open, more, cut
+- run_step_lit.bend     lit
+- run_step_held.bend, run_step_sites.bend, run_step_case.bend   push, clo, exp and case (by "plainrun")
+- run_step_parts.bend, run_step.bend
+
+WHAT WAS WRONG IN STATEMENTS, AND WHY THEY ARE AS THEY ARE
+- Re.At.is of a constant says that it is none of the numbers and constructors: Flat takes no constant apart, but K would.
+- Re.Lv.is of a list that the block made says that its values are those of terms.
+- K.Kd of pap says that only ret of the new level follows. If a code that is stuck could follow, Flat would leave out the
+  operation, the program would not need the home of k, and E would say nothing of the value.
+- K.Kd of case says that there are less than 16 fields: Flow's norm reads 15 at most.
