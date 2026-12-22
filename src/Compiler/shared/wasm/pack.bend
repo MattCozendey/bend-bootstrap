@@ -7,7 +7,6 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
-import ./kit.bend as K
 import ./word.bend as W
 import ./half.bend as H
 import ./leb.bend as L

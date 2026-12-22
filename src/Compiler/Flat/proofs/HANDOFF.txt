@@ -1,0 +1,30 @@
+FLAT: PHASE 1 (what the plain blocks take)
+==========================================
+plain.bend   definitions: Plain.blocks(side, sg, ns, d) = the plain blocks of a def; jumps, weights.
+spec.bend    6 laws, none proven yet: room, fits, names, jumps, weight, start.
+run_*.bend   phase 2 (each plain block does what K does) belongs to another helper.
+
+The laws need two things of Flat/impl.bend that came with this package: a block ends at a cut after 256 levels
+(Flat.cut), and Code.flat knows the lists that a block made itself (Known), so that the code is small. All 6 laws were
+evaluated on random books (dfuzz) and on the worst patterns: no violation. The tests are in the scratchpad, folder flat
+(test.ts, testp.ts, search2.ts).
+
+HOW FLAT NUMBERS ITS BLOCKS
+- Code.flat(c, o, env, ks, n, bs, u): the code c with the atoms env after n values gives Flat{c2, bs2, u2}. bs2 is bs with
+  the new blocks in front, the last one first; u is the next number, so u2 - u blocks are new, and the block of the
+  number u + i is at the place i from the end of the new ones. A block has the name Nt.Home.fn(h, number).
+- Flat.block(r, o, w, n, next): r is the code of a block; its own inner blocks come before it, so it has a larger
+  number than they have.
+- Flat.blocks(r, f, n, then): the first block f with the code of r, then the blocks `then`, then those of r in the order
+  of their numbers. So for the tree: 0 the code, 1 and 2 Block.pap, 3 the frame after a list was joined, from 4 on the
+  blocks of the code. For the calls of a def that is no function: 0, then from 1 on. Value: i for the first i arguments.
+- Caps.of(as, i, last): the block captures the atoms of `as` that are no constants, in their order; it finds them at the
+  levels i, i + 1, ..; a constant stays a constant. last: [loc 0] for a function and a frame (the value that they get
+  comes first, at the level 0, and is the last one of the naive environment), [] for a thunk and a jump.
+
+SIZE OF THE CODE (weight)
+- The worst patterns have 47.7 bytes for each node, and 57.6 when each index of a local and each
+  offset is counted with 2 bytes. A proof can use such simple costs. The worst ones: Prj(Min(_, Efq)) repeated, and a
+  def of 16 lambdas.
+- The code of a trim is linear in the index of a variable. At a node with two terms both trims together walk over at
+  most 2 (m + 1) entries, m the smaller one of the largest variables of the two. An index has 4 nodes for each unit.

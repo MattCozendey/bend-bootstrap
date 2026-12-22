@@ -10,7 +10,6 @@ import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
-import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K

@@ -21,7 +21,6 @@ import ./tab_frs.bend as F
 import ./tab_made.bend as M
 import ./tab_known.bend as Kn
 import ./tab_first.bend as Fi
-import ./tab_start.bend as St
 import ./tab_grew.bend as G
 import ./tab_within.bend as Wi
 

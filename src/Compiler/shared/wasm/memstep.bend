@@ -11,8 +11,6 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../Wasm/shared/exec.bend as Ex
-import ./kit.bend as K
-import ./word.bend as W
 import ./half.bend as H
 import ./num.bend as N
 import ./numop.bend as Q

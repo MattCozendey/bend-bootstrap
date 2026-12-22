@@ -13,13 +13,10 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
-import ./tab_spec.bend as T
-import ./val_spec.bend as V
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
 import ./tab_names.bend as N

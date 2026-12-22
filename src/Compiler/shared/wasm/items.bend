@@ -11,7 +11,6 @@ import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/decode.bend as Dc
 import ../leb.bend as Lb
 import ./kit.bend as K
-import ./half.bend as H
 import ./num.bend as N
 import ./leb.bend as L
 import ./code.bend as C

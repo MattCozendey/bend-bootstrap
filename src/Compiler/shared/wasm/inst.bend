@@ -5,7 +5,6 @@
 # the memory at 0; and what a call of an export does (exported).
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../Wasm/shared/decode.bend as Dc
@@ -24,10 +23,8 @@ import ./sections.bend as Sc
 import ./module.bend as M
 import ./valid.bend as V
 import ./modvalid.bend as Mv
-import ./run.bend as R
 import ./step.bend as S
 import ./memstep.bend as Ms
-import ./calls.bend as Ca
 import ./table.bend as Tb
 
 # Globals

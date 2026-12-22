@@ -9,7 +9,6 @@ import ../../../Wasm/shared/decode.bend as Dc
 import ../../../Wasm/shared/exec.bend as Ex
 import ../../../Wasm/shared/valid.bend as Vd
 import ./kit.bend as K
-import ./word.bend as W
 import ./num.bend as N
 import ./numop.bend as Q
 

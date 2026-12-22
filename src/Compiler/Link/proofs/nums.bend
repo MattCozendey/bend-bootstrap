@@ -6,7 +6,6 @@
 # name has its number there (fn, kind), and that a label has at most 27 bits (small).
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob

@@ -12,10 +12,11 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./val_spec.bend as V
-import ./val_den.bend as Vd
-import ./val_imm.bend as Vi
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
+# the laws of other packages that the proofs use are filled in these files
+import ./val_den.bend as Vd
+import ./val_imm.bend as Vi
 
 # Symbols
 # -------

@@ -15,7 +15,6 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./info_spec.bend as Is
-import ./call_defs.bend as Cf
 import ./tab_spec.bend as T
 import ./val_spec.bend as V
 import ./val_kit.bend as Vk
@@ -28,6 +27,8 @@ import ./tab_first.bend as Fi
 import ./tab_start.bend as St
 import ./tab_call.bend as C
 import ./tab_right.bend as Ri
+# the laws of other packages that the proofs use are filled in these files
+import ./call_defs.bend as Cf
 
 # Places
 # ------

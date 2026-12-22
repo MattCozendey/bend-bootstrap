@@ -15,7 +15,6 @@ import ./tab_less.bend as L
 import ./tab_names.bend as N
 import ./tab_nat.bend as W
 import ./tab_tpl.bend as P
-import ./tab_abs.bend as A
 import ./tab_frs.bend as F
 import ./tab_made.bend as M
 import ./tab_push.bend as Pu

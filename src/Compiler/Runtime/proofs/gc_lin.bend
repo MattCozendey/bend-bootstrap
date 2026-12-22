@@ -124,6 +124,10 @@ def le.up(b: Nat, +c: Nat) -> Sp.Le(c, Nat.add(b, c)):
     case 1n+(+p):
       K.le.succ(c, Nat.add(p, c), le.up(p, c))
 
+# stated with Sp.Le, so that Bend compares no large number by counting
+def tr(+a: Nat, +b: Nat, +c: Nat, h: Sp.Le(a, b), g: Sp.Le(b, c)) -> Sp.Le(a, c):
+  K.le.trans(a, b, c, h, g)
+
 def le.right(a: Nat, b: Nat, +c: Nat, h: Sp.Le(a, b)) -> Sp.Le(Nat.add(a, c), Nat.add(b, c)):
   match a b:
     case 0n +b0:

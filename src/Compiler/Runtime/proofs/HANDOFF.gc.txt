@@ -1,97 +1,47 @@
-COLLECTOR: STATE OF THE WORK
+collector: state of the work
 ============================
-Brief: scratchpad/design/brief-gc.txt. "scratchpad" is /tmp/claude-0/s/983920848563/scratchpad.
 
-STATE
-  Phase 1 (statements, tests) is done. gc_spec.bend loads here: 4 open laws (fixed, start, collect, alloc).
-  Two changes outside of this folder are asked for (below). The proof waits for the answer.
-  With change 1, layout and start are proven already (in scratchpad/gc/layout, see FILES); collect and alloc are open.
+Laws: gc_spec.bend (layout, start, collect, alloc) and gc_heap.bend (32 laws for the
+proofs on the code of a program). Filled: layout, start, and 29 of gc_heap.
+Open: collect, alloc (gc_spec); enter, ensure, input (gc_heap).
 
-FILES
-  src/Compiler/Runtime/proofs/gc_spec.bend    the statements for the runtime of today
-  scratchpad/gc/layout/                       the same with change 1; src/Compiler/Runtime/ there has
-    impl.bend                the runtime with change 1 (runtime.patch is the difference; mkpatch.py makes both)
-    proofs/gc_spec.bend      the statements for any memory layout y: the wanted version
-                             (gc/plain_spec.py makes the version of today from it)
-    proofs/gc_num.bend       literals as U32: lit.le, lit.lt, lit.add, lit.mul
-    proofs/gc_layout.bend    law layout: Layout.main() is fine, and Need.fixed of it is at most 1050000
-    proofs/gc_start.bend     law start
+Files, in the order of their imports
+------------------------------------
+gc_lin     sums and their order: lin (a <= b from facts), ring, tr
+gc_mem     words of a memory after writes
+gc_keep    what a word holds, when cells stay (laws keep, load.at, ...)
+gc_write   writes and registers (laws put, up, up.cell, ...)
+gc_num, gc_fits   U32 constants; when a sum or an address fits in a word
+gc_cells, gc_size, gc_head, gc_new, gc_free   the other laws of gc_heap
+gc_more    more steps do not change how a run ends (law more)
+gc_does    Does(code, ...): what must hold so that a code gives a result
+gc_ops     what each operation of the machine gives
+gc_funs    the collector's functions in a linked program
+gc_held    words that hold trees carry no mark
+gc_sim     THE theorem on trees: cells that have moved hold the same trees. Used for
+           the nursery, the old space and the slide
+gc_copy, gc_move   the runs of Rt.copy and Rt.move
+gc_words, gc_marks, gc_list   ranges of words, marks, lists of trees
+gc_inv, gc_fresh   the invariant of a scan and its steps: skip, set, fresh
+gc_pass, gc_scan   the run of Rt.scan, by induction on its steps
+gc_done, gc_all    the heap after a scan; a whole scan (scan.all)
+gc_slide, gc_down, gc_low   the run of Rt.slide, and the heap after it (slid.list)
+gc_ensure  the run of Rt.ensure (ensure.run)
 
-CHANGES ASKED FOR
-  1. Runtime/impl.bend: the functions take the numbers of the memory as a parameter (Layout).
-     scratchpad/gc/layout/runtime.patch. The 72 functions that come out are the same, and Build, Link and
-     Select/proofs still check.
-     Why: to compare two terms that hold a Nat, Bend's checker counts up to it, unless both terms are
-     written alike. That takes about 10 s for a million: about 1 s for each Old.start, and some 20 minutes for
-     Input.limit (2^27). This check was stopped after a minute:
-         Fun.find(Runtime.funs() ++ gs, rt 23) == Some{Fun.alloc()}
-     With an abstract layout this and the other 71 take 0.8 s together.
-     After it, a statement for a real program names Rt.Runtime.funs.of(Rt.Layout.main()), not Rt.Runtime.funs().
-  2. Select/impl.bend, Call.words: nil in place of none for the extra word of a call with a dead argument.
-     Why: a collection in such a function has none among its roots, and Rt.scan asks Test.ptr of it, which has
-     no meaning for none: Ins.run gives Res.wrong. Example: scratchpad/gc/t2now.ts.
+Plan for the rest
+-----------------
+1. Rt.reserve, Rt.gather, Rt.room, Rt.major: their runs with Does, from scan.all,
+   slide.run, slid.list, ensure.run.
+2. Rt.collect (saves n words, loads them again) and Rt.alloc: the laws. A run is
+   first shown for one number of steps that is large enough; law more gives the others.
+3. Bounds of Lim.most: Rt.reserve asks for top + n + used words, Rt.major for
+   2 top + n - old, Rt.room for top + m + spare.
+4. enter from collect, ensure from ensure.run, input from alloc.
 
-RULE FOR LARGE NUMBERS
-  Never let the checker compare U32.to_nat(big) with itself after unfolding. Prove a fact for a variable, then
-  give the constant as an argument, written exactly as the statement writes it. Bounds are U32 (Ask.most,
-  Pages.most), and facts on them are tests on U32 that {==} evaluates.
-
-DEFINITIONS (gc_spec.bend)
-  Tree      what a word holds: leaf{w} (no pointer), cell{t, d, xs}; lists nil, con. count, words (the measure L)
-  Spot      a cell: n words at a. Spots.fit(ps, lo, hi): the last one first, no overlap; Spots.has
-  Holds     Holds(x, m, new, old, w): the word w holds the tree x; the cells of the nursery are in new, those of
-            the old space in old; cells of old point into old only; the bottom frame has leaves only.
-            A list tree is held by the address of its first word. Holds.all: a list of words (locals)
-  Heap      Heap(y, s, r, new, old): the invariant of a state between two functions
-            Regs.in_nursery | Regs.in_room: the two modes (lim is the nursery's, or a room past the old space)
-  Lim       none: nothing is known of the memory; most{l, m}: every collection has at most l words of cells and
-            asks for at most m, the engine grants every grow, and max pages have Need.words = 3 l + 2 m + fixed
-            Lim.grants (the engine), Lim.bounds (the registers), Lim.fits (both), Lim.asks (one collection)
-  End       how a collection ends: goes{ws, s, r, new, old} or full{s}; End.is says what holds then
-  Fn.run    the function f with the words ws, as Ins.jump, Ins.call and Nt.Turn.call run it; Wd.run: Ins.goto
-  Runs      the run is as said, or it is Res.more and p < Steps(max)
-
-FINDINGS
-  - Need.words has 3 l, not 5/2 l: Rt.major asks for old + n words more (all of the old space, up to 3/2 l + slack)
-    before it knows what is garbage. scratchpad/gc/worst.ts 1000 (small numbers): l = 1056, m = 2, 3360 words of
-    memory: it ends with the status memory, and 5/2 l + m + fixed = 3154.
-    With values of at most 5/2 words for each node, 3 l is 7.5 words for each node; the law gives 8.
-  - fixed = old + 2 (slack + nursery + spare) + 6 * 24 + grow pages = 1049872 words for the real layout.
-  - No root is lost. Reg.next is read by Rt.turn before any collection of the turn, and set by Rt.done after the
-    last one.
-
-TESTS (scratchpad/gc)
-  mk4.sh        builds h4s.mjs (small numbers: nursery 64 words, page 16 words) and h4m.mjs (Layout.main())
-  gcfuzz.ts     random programs: cells of all kinds, shared or not, drops, Rt.collect with 0 to 24 words, turns with
-                Rt.alloc and bytes of the host, engines that refuse, few or many pages. It checks each clause of the
-                statements, the least number of steps, and Res.more for fewer steps
-  batch.sh, big.sh   many short processes (one long process keeps too much memory); sum.py adds up a log
-                Last: 37 batches of 30 programs with small numbers, 0 bad; most steps needed: 22% of Steps
-  mutants.sh    5 broken collectors; the test finds all of them
-
-PLAN OF THE PROOF
-  A. Running N code. Does(c, q, ls, s, fs, r): what must hold so that the code c gives r, by recursion on c; the type
-     computes, and a proof is a tuple of words and equations. Prototype that checks: scratchpad/gc/proto/does.bend.
-     One lemma for each operation (plus, sub, span, move, adr, fwd, size), for load, store, set, grow.
-  B. A model: copy, move, scan, slide as functions on the memory (Mem.get, Wds.set). A: the code does what they do,
-     when the numbers fit and the addresses are in the memory.
-  C. Moving cells. Relation Held(x, m, fs, ns, ks, w): as Holds, but a cell of the region that moves (fs) may have
-     a mark, and then its words are at the new place (ns); ks: cells that stay. Each step of move and scan keeps it
-     for ALL trees and words. Invariant of scan at i:
-       - Held for the roots at r, and for the list q of the words from i to top (the queue)
-       - no word before i points into the region
-       - top + words(q) <= start + n + words(roots)   (the bound l)
-       - top + (words of the cells of fs with no mark) <= the address that ensure made room for
-     At the end the queue is empty, no word points into the region, and Held becomes Holds with the cells ns ++ ks.
-  D. slide: every word of the region moves down by the same distance; Holds again, for the shifted cells.
-  E. reserve, gather, room, major, collect, alloc; then the bounds of Lim.
-  F. Fewer steps: a run that is not Res.more stays the same with more steps (one lemma on Ins.run); so with p steps it
-     is Res.more, or what it is with Steps(max).
-  Facts on numbers: Nat.fits from src/Compiler/shared/wasm/num.bend (fits.le); literals through words (numop.cmp.to),
-  never by counting.
-
-FOR THE HELPER "selection", IF WANTED (they follow from the definitions; not written)
-  - a new cell: State.cell keeps Heap and all Holds, and its pointer holds the cell of the trees
-  - a load from a held cell gives a word that holds the kid, and is in the memory
-  - Select's Fun.of: the code of the block runs with room, on the same words or after a collection
-  - writes past hp (the host's bytes) keep Heap and Holds
+Ways of working
+---------------
+- chk.sh FILE checks the proofs; scratchpad/gc/mirror.sh checks statements of laws too.
+- Bend must not unfold two terms with a large number: state a fact for variables,
+  and give constants exactly as in the goal.
+- match only parameters, in the order of their declaration, before any let.
+- To use a part of a pair twice, mark the whole parameter with +, not the part.

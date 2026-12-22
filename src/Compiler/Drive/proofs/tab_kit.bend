@@ -4,8 +4,6 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
-import ../impl.bend as Dr
-import ./den.bend as D
 import ./rel.bend as R
 
 # Pairs

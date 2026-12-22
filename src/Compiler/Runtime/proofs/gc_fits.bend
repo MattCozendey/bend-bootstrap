@@ -97,3 +97,10 @@ def below.sum(+n: Nat, +cap: Nat, +ask: Nat, +h: Sp.Le(n, cap)) -> Sp.Le(n, Nat.
 # what is below the end of a memory
 def below(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), h: Sp.Le(n, cap)) -> {Nt.Nat.fits(n) == True{} : Bool}:
   near(n, cap, c, below.sum(n, cap, U32.to_nat(Sp.Ask.most()), h))
+
+# what a function may ask for
+def asked.sum(+n: Nat, +cap: Nat, +ask: Nat, +h: Sp.Le(n, ask)) -> Sp.Le(n, Nat.add(ask, Nat.add(cap, cap))):
+  L.lin([n, cap, ask], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, [L.F{L.V{0n}, L.V{2n}}], (h, Unit{}), {==})
+
+def asked(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), h: Sp.Le(n, U32.to_nat(Sp.Ask.most()))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  near(n, cap, c, asked.sum(n, cap, U32.to_nat(Sp.Ask.most()), h))

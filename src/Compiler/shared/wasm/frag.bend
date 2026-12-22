@@ -15,8 +15,6 @@ import ./kit.bend as K
 import ./word.bend as W
 import ./half.bend as H
 import ./shift.bend as Sh
-import ./num.bend as N
-import ./numop.bend as Q
 import ./index.bend as I
 import ./access.bend as A
 import ./code.bend as C

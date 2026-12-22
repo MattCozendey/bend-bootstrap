@@ -102,3 +102,10 @@ def not.lt(a: Nat, b: Nat, h: Sp.Le(b, a)) -> {Nat.is_lt(a, b) == False{} : Bool
 
 def lt.no(+a: Nat, +b: Nat, h: Sp.Le(b, a)) -> {Nt.Test.run(Nt.Test.lt{}, Nt.Wd.adr{a}, Nt.Wd.adr{b}) == Some{False{}} : Maybe<&2, Bool>}:
   some(Bool, Nat.is_lt(a, b), False{}, not.lt(a, b, h))
+
+# the same for numbers
+def less.yes(+a: Nat, +b: Nat, h: Sp.Le(1n+a, b)) -> {Nt.Test.run(Nt.Test.lt{}, Nt.Wd.num{a}, Nt.Wd.num{b}) == Some{True{}} : Maybe<&2, Bool>}:
+  some(Bool, Nat.is_lt(a, b), True{}, K.le.lt(a, b, h))
+
+def less.no(+a: Nat, +b: Nat, h: Sp.Le(b, a)) -> {Nt.Test.run(Nt.Test.lt{}, Nt.Wd.num{a}, Nt.Wd.num{b}) == Some{False{}} : Maybe<&2, Bool>}:
+  some(Bool, Nat.is_lt(a, b), False{}, not.lt(a, b, h))

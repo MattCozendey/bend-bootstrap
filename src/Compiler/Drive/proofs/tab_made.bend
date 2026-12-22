@@ -17,7 +17,6 @@ import ./tab_spec.bend as T
 import ./val_kit.bend as Vk
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
-import ./tab_names.bend as N
 import ./tab_nat.bend as W
 import ./tab_tpl.bend as P
 import ./tab_abs.bend as A

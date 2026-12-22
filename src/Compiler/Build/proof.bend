@@ -38,15 +38,30 @@ def Again(lg: Log(), run: List<&2, Dr.Choice> -> Maybe<&2, List<&2, Fl.Block>>, 
 # The end of a run
 # ----------------
 
+# whether the blocks of the run are taken or not
+def fit.at(fit: Bool, +bs: List<&2, Fl.Block>, +lg: Re.Choices(), +plain: List<&2, Fl.Block>, -run: List<&2, Dr.Choice> -> Maybe<&2, List<&2, Fl.Block>>, e: {run(Dr.Choices.rev(lg, Nil{})) == Some{Fa.Blocks.rev(bs, Nil{})} : Maybe<&2, List<&2, Fl.Block>>}) ->
+  {Again(Opt.log(Dr.Opt.if(fit, bs, lg, u => plain)), run, plain) == Some{Sp.Opt.blocks(Dr.Opt.if(fit, bs, lg, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}:
+  match fit:
+    case True{}:
+      e
+    case False{}:
+      {==}
+
+# the run that follows the choices of another one ends with its blocks
+def end.run(+bs: List<&2, Fl.Block>, +w: Dr.World, +cs: Re.Choices(), -g: Dr.Chooser -> Dr.Blocks,
+  t: @+rest: Re.Choices() -> {g(Re.Told(Re.then(cs, rest), Nil{})) == Dr.Blocks{Some{bs}, w, Re.Told(rest, Dr.Choices.rev(cs, Nil{}))} : Dr.Blocks}) ->
+  {Dr.Blocks.replayed(g(Re.Told(Dr.Choices.rev(Dr.Choices.rev(cs, Nil{}), Nil{}), Nil{}))) == Some{Fa.Blocks.rev(bs, Nil{})} : Maybe<&2, List<&2, Fl.Block>>}:
+  %Equal.sym(Re.Choices(), Dr.Choices.rev(Dr.Choices.rev(cs, Nil{}), Nil{}), Re.then(cs, Nil{}), Re.rev.rev(cs, Nil{}, Nil{})) : {Dr.Blocks.replayed(g(Re.Told(_, Nil{}))) == Some{Fa.Blocks.rev(bs, Nil{})} : Maybe<&2, List<&2, Fl.Block>>}
+  %Equal.sym(Dr.Blocks, g(Re.Told(Re.then(cs, Nil{}), Nil{})), Dr.Blocks{Some{bs}, w, Re.Told(Nil{}, Dr.Choices.rev(cs, Nil{}))}, t(Nil{})) : {Dr.Blocks.replayed(_) == Some{Fa.Blocks.rev(bs, Nil{})} : Maybe<&2, List<&2, Fl.Block>>}
+  {==}
+
 def end.at(b: Maybe<&2, List<&2, Fl.Block>>, -r: Dr.Blocks, +w: Dr.World, +n: Nat, +z: Nat, +cs: Re.Choices(), +plain: List<&2, Fl.Block>, -g: Dr.Chooser -> Dr.Blocks, e: {r == Dr.Blocks{b, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))} : Dr.Blocks},
   t: @+rest: Re.Choices() -> {g(Re.Told(Re.then(cs, rest), Nil{})) == Dr.Blocks{b, w, Re.Told(rest, Dr.Choices.rev(cs, Nil{}))} : Dr.Blocks}) ->
   {Again(Opt.log(Dr.Blocks.opt(r, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(r, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}:
   match b:
     case Some{+bs}:
       %Equal.sym(Dr.Blocks, r, Dr.Blocks{Some{bs}, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))}, e) : {Again(Opt.log(Dr.Blocks.opt(_, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(_, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}
-      %Equal.sym(Re.Choices(), Dr.Choices.rev(Dr.Choices.rev(cs, Nil{}), Nil{}), Re.then(cs, Nil{}), Re.rev.rev(cs, Nil{}, Nil{})) : {Dr.Blocks.replayed(g(Re.Told(_, Nil{}))) == Some{Fa.Blocks.rev(bs, Nil{})} : Maybe<&2, List<&2, Fl.Block>>}
-      %Equal.sym(Dr.Blocks, g(Re.Told(Re.then(cs, Nil{}), Nil{})), Dr.Blocks{Some{bs}, w, Re.Told(Nil{}, Dr.Choices.rev(cs, Nil{}))}, t(Nil{})) : {Dr.Blocks.replayed(_) == Some{Fa.Blocks.rev(bs, Nil{})} : Maybe<&2, List<&2, Fl.Block>>}
-      {==}
+      fit.at(Dr.Blocks.fit(bs), bs, Dr.Choices.rev(cs, Nil{}), plain, c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), end.run(bs, w, cs, g, t))
     case None{}:
       %Equal.sym(Dr.Blocks, r, Dr.Blocks{None{}, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))}, e) : {Again(Opt.log(Dr.Blocks.opt(_, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(_, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}
       {==}

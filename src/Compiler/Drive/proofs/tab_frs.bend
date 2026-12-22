@@ -3,7 +3,6 @@
 
 import Base
 import ../../Code/impl.bend as Cd
-import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -11,9 +10,7 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
-import ./tab_names.bend as N
 import ./tab_nat.bend as W
-import ./tab_tpl.bend as P
 import ./tab_abs.bend as A
 import ./tab_syms.bend as S
 

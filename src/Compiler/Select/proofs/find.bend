@@ -271,11 +271,10 @@ def own.found(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, named: Named(st, 
 
 # those that every program has
 def Prog.rt() -> List<&2, Fl.Block>:
-  List.append(&2, Fl.Block, Fl.Rt.blocks(), Fl.Rt.lists())
+  List.append(&2, Fl.Block, Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), [Fl.Rt.thunk()]))
 
 def prog.blocks(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Fs.Prog.blocks(Fs.Prog{st, ps}) == List.append(&2, Fl.Block, Prog.rt(), Prog.own(st, ps)) : List<&2, Fl.Block>}:
-  Equal.sym(List<&2, Fl.Block>, List.append(&2, Fl.Block, Prog.rt(), Prog.own(st, ps)), Fs.Prog.blocks(Fs.Prog{st, ps}),
-    K.app.assoc(Fl.Block, Fl.Rt.blocks(), Fl.Rt.lists(), Prog.own(st, ps)))
+  {==}
 
 # fs has the function of each block of bs
 def All.in(bs: List<&2, Fl.Block>, +fs: List<&2, Nt.Fun>) -> Data:
@@ -306,7 +305,7 @@ def in.find(bs: List<&2, Fl.Block>, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +x: Fl.Blo
       in.if(Fl.Block.is_at(b, f), b, Fl.Block.find(rest, f), f, x, fs, {==}, a, g, e => in.find(rest, fs, f, x, c, e))
 
 def rt.in(+y: Rt.Layout) -> All.in(Prog.rt(), Rt.Runtime.funs.of(y)):
-  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))
 
 def rt.none.of(+j: Nat, +y: Rt.Layout) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{Nat.add(72n, j)}) == None{} : Maybe<&2, Nt.Fun>}:
   {==}

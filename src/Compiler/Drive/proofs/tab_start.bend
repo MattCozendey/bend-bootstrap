@@ -5,7 +5,6 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
-import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -17,9 +16,7 @@ import ./tab_kit.bend as K
 import ./tab_less.bend as L
 import ./tab_names.bend as N
 import ./tab_nat.bend as W
-import ./tab_tpl.bend as P
 import ./tab_syms.bend as S
-import ./tab_frs.bend as F
 import ./tab_known.bend as Kn
 import ./tab_first.bend as Fi
 

@@ -6,21 +6,14 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../shared/leb.bend as Lb
-import ../../Names/impl.bend as Nm
-import ../../Native/impl.bend as Nt
-import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/word.bend as W
-import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/leb.bend as L
 import ../../shared/wasm/sleb.bend as S
-import ../../shared/wasm/fixed.bend as Fx
 import ../../shared/wasm/pack.bend as Pk
 import ../../shared/wasm/func.bend as F
-import ./table.bend as Tb
 import ./nums.bend as Nu
-import ./toks.bend as Tk
 
 def Bs() -> Data:
   List<&2, Word(8n)>

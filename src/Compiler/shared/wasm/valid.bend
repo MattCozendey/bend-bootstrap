@@ -7,7 +7,6 @@
 # each other (w): 64 bits, but 32 in the two functions that the host calls.
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/valid.bend as Vd
 import ./kit.bend as K

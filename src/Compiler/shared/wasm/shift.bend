@@ -5,9 +5,6 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Wasm/shared/shared/num/int.bend as In
-import ./kit.bend as K
-import ./word.bend as W
 import ./half.bend as H
 
 # By 32 bits: the words are taken apart into their bits

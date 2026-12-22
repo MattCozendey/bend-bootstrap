@@ -9,7 +9,6 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
-import ../../../Wasm/shared/shared/num/int.bend as In
 import ../../../Wasm/shared/exec.bend as Ex
 import ./kit.bend as K
 import ./half.bend as H

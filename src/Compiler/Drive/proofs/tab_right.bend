@@ -7,18 +7,14 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
-import ./tab_spec.bend as T
 import ./val_spec.bend as V
 import ./val_kit.bend as Vk
 import ./val_pack.bend as Vp
-import ./val_num.bend as Vn
-import ./val_words.bend as Vw
 import ./name_sort.bend as Ns
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
@@ -27,6 +23,9 @@ import ./tab_nat.bend as W
 import ./tab_tpl.bend as P
 import ./tab_syms.bend as S
 import ./tab_first.bend as Fi
+# the laws of other packages that the proofs use are filled in these files
+import ./val_num.bend as Vn
+import ./val_words.bend as Vw
 
 # Values of a block
 # -----------------

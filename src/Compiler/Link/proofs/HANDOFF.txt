@@ -1,0 +1,38 @@
+THE PROOF THAT A MODULE DOES WHAT ITS PROGRAM DOES (../spec.bend)
+=================================================================
+Check a file: tools/bend-synth/chk.sh FILE. The facts about Wasm are in src/Compiler/shared/wasm (its HANDOFF.txt).
+No file here knows Flat, Drive or how the linker chooses the numbers; nums.bend and slots.bend say what it must
+give (Sl.Good), and source.bend what the laws need of it (Of).
+
+BYTES: what Emit, Object and Module write is M.Mod.bytes of a module that the proofs can talk about
+ table.bend    places in the tables of an object
+ nums.bend     the numbers of functions and labels (Nums), and their rows for an object. A stand-in: to be
+               replaced by the numbers of the linker (laws of the engine helper: numbers.bend)
+ low.bend      Low.code: the code of Emit with the numbers of a module, as code of shared/wasm (As)
+ toks.bend     the pieces that Object makes of a code; out.bend: its state; named.bend: the names of a code are at
+               their places, and with the numbers there the parts have the bytes of the code
+ object.bend   all: each function of an object has its type, the size and the bytes of its code; Filler
+VALID: the engine accepts the code of each function
+ adds.bend     Adds: what a piece of code does to the checks (types, locals, numbers) of what comes after it
+ limit.bend    the largest header of a cell; in its own file, because a check takes 10 s
+ words.bend, tests.bend, ops.bend, exprs.bend: constants, tests, operations, expressions
+ fits.bend     the functions that a code names have their types
+ cells.bend, codes.bend: cells, calls; instructions
+ size.bend, locals.bend: a function has all the locals that it uses (Ins.seen)
+ bodies.bend   fun: the code of a function of a valid program is fine
+THE MODULE
+ slots.bend    Linked: the functions in the order of their numbers, with fillers; Good: what the linker guarantees
+ valid.bend    each function of the module is fine, also the exports and the fillers
+ sizes.bend    each section fits in 32 bits
+ fine.bend     fine: In.Mod.fine of the module, which is all that the facts about Wasm ask of it
+IN THE SUBSET
+ host.bend     what the host finds (Host), and what its two calls run
+ batch.bend    run: Wasm.run is Wasm.run_session with no answers (Out)
+ subset.bend   linked: a session of the module is never unsupported, on any engine
+ source.bend   valid: what Nt.Program.is_valid gives; session, run: the two laws "in the subset", from Of(c, w)
+
+LEFT
+ 1. The simulation: Ins.run by its fuel; a relation of words, locals, registers and memory; a bound for the steps
+    that depends only on the program and the fuel.
+ 2. The host and the turns, and the other laws.
+ 3. Of(c, w) from Source.module(c) == Some{w}, with the laws of the numbers.

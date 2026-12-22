@@ -11,12 +11,10 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/decode.bend as Dc
 import ./kit.bend as K
-import ./half.bend as H
 import ./num.bend as N
 import ./leb.bend as L
 import ./code.bend as C
 import ./read.bend as R
-import ./parts.bend as P
 import ./func.bend as F
 import ./items.bend as It
 import ./sections.bend as Sc

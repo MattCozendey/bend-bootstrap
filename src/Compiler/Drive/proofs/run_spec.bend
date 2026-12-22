@@ -217,6 +217,46 @@ law run.fits:
   for e: Driven.is(Dr.Drive.run(n, cx, t, Dr.Acted{a, w}, h), c, w2, h2)
   R.P2(World.fits(w2, t, lo), World.grows(w, w2))
 
+# Rounds
+# ------
+#
+# The code of a block can ask for more templates. The rounds end when each one has its
+# block, so the blocks after the first ones are those of World.todos, in their order.
+
+# b is the block u of the template t: the optimizer wrote its code on the way to the
+# world w. lo: how many blocks came first
+def Block.made(-b: Fl.Block, -u: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World) -> Data:
+  Sigma<&2, &2, Fl.Code, c => Sigma<&2, &2, Dr.World, w1 => Sigma<&2, &2, Dr.Chooser, h1 => Sigma<&2, &2, Dr.World, w2 => Sigma<&2, &2, Dr.Chooser, h2 =>
+    R.P4({b == Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c) : Fl.Block}, World.fits(Dr.World.plain(w1, None{}), t, lo), Driven.is(Dr.Tpl.drive(t, cx, w1, h1), c, w2, h2),
+      World.grows(w2, w))>>>>>
+
+# the blocks bs are those of the templates td
+def Blocks.made(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World) -> Data:
+  match bs td:
+    case Nil{} Nil{}:
+      Unit
+    case Con{b, bs2} Con{Dr.Todo{u, t}, td2}:
+      R.P2(Block.made(b, u, t, cx, lo, w), Blocks.made(bs2, td2, cx, lo, w))
+    case _ _:
+      Empty
+
+# LAW: at the end of the rounds, each template has its block after the first blocks bs0
+law rounds.made:
+  for +n: Nat
+  for +cx: Dr.Ctx
+  for +lo: Nat
+  for +bs0: List<&2, Fl.Block>
+  for +w0: Dr.World
+  for +h0: Dr.Chooser
+  for +t: Dr.Tpl
+  for f: World.fits(Dr.World.plain(w0, None{}), t, lo)
+  for +bs: List<&2, Fl.Block>
+  for +w: Dr.World
+  for +h: Dr.Chooser
+  for e: {Dr.Rounds.run(n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
+  exs new: List<&2, Fl.Block>
+  R.P3({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, World.grows(w0, w), Blocks.made(new, World.todos(w), cx, lo, w))
+
 # LAW: in the block f of the template t, which started with the values env0, the code of an
 # act that is right does what K does
 law run.ok:

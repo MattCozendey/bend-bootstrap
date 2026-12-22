@@ -7,13 +7,11 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../shared/bytes.bend as By
-import ../Native/impl.bend as Nt
 import ../Emit/impl.bend as Em
 import ../Runtime/impl.bend as Rt
 import ../Object/impl.bend as Ob
 import ../shared/leb.bend as Lb
 import ../shared/wasm/kit.bend as K
-import ../shared/wasm/num.bend as N
 import ../shared/wasm/leb.bend as L
 import ../shared/wasm/code.bend as C
 import ../shared/wasm/parts.bend as P

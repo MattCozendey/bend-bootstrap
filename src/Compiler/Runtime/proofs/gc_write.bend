@@ -47,6 +47,10 @@ def has.end(+ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.
 def has.start(+ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.Spots.fit(ps, lo, hi), g: Sp.Spots.has(ps, a, k)) -> Sp.Le(lo, a):
   L.fst(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), L.snd(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g)))
 
+# its first word is below hi
+def has.below(+ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, +h: Sp.Spots.fit(ps, lo, hi), +g: Sp.Spots.has(ps, a, k)) -> Sp.Le(1n+a, hi):
+  K.le.trans(1n+a, Nat.add(k, a), hi, L.le.right(1n, k, a, L.fst(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g))), has.end(ps, lo, hi, a, k, h, g))
+
 def Hp.apart.below(ps, lo, hi, fit, a, n, le):
   match ps fit:
     case Nil{} _:

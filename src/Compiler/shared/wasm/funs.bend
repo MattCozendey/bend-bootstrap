@@ -6,14 +6,12 @@
 # same as itself (canon). invoked: a call of an export by the host.
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../Wasm/shared/valid.bend as Vd
 import ../../../Wasm/shared/exec.bend as Ex
 import ../../../Wasm/impl.bend as Wm
 import ./kit.bend as K
-import ./word.bend as W
 import ./num.bend as N
 import ./index.bend as I
 import ./access.bend as A
@@ -24,7 +22,6 @@ import ./module.bend as M
 import ./valid.bend as V
 import ./modvalid.bend as Mv
 import ./run.bend as R
-import ./step.bend as S
 import ./memstep.bend as Ms
 import ./calls.bend as Ca
 import ./table.bend as Tb

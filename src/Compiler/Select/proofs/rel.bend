@@ -2,8 +2,8 @@
 # ============================================
 #
 # A word holds a tree (gc_spec.bend: Holds), and each value and each stack of frames of
-# Flow has one tree. The runs meet where a block starts: there, the words that its function
-# is called with hold the trees of the block's values and frames.
+# Flow has one tree. The runs meet where a function is called: there, the words that it gets
+# hold the trees of Flow's values and frames.
 
 import Base
 import ../../Native/impl.bend as Nt
@@ -67,6 +67,10 @@ def Val.tree(v: Fl.Val, in: Bool) -> Gc.Tree:
     case v0 _:
       Gc.Tree.leaf{Sl.Wd.of(v0)}
 
+# the tree of the value v
+def Tree.of(v: Fl.Val) -> Gc.Tree:
+  Val.tree(v, False{})
+
 # the frames fs, the first one on top. At the bottom is the one that ends the turn
 def Frames.tree(fs: List<&2, Fl.Frame>) -> Gc.Tree:
   match fs:
@@ -100,38 +104,60 @@ def Block.trees(w: Fl.Way, +f: Nt.Fn, vs: Fl.Val, +fs: List<&2, Fl.Frame>) -> Gc
     case Fl.Way.run{} vs0:
       Trees.append(Val.tree(vs0, True{}), Gc.Tree.con{Frames.tree(fs), Gc.Tree.nil{}})
     case Fl.Way.fun{d} Fl.Val.con{x, cs}:
-      Gc.Tree.con{Val.tree(Fl.Val.fun{f, cs}, False{}), Gc.Tree.con{Val.tree(x, False{}), Flag.trees(d, Frames.tree(fs))}}
+      Gc.Tree.con{Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Tree.of(x), Flag.trees(d, Frames.tree(fs))}}
     case Fl.Way.exp{} vs0:
-      Pair.trees(Val.tree(Fl.Val.exp{f, vs0}, False{}), Frames.tree(fs))
+      Pair.trees(Tree.of(Fl.Val.exp{f, vs0}), Frames.tree(fs))
     case Fl.Way.frame{} Fl.Val.con{v, hs}:
-      Pair.trees(Val.tree(v, False{}), Frames.tree(Con{Fl.Frame{f, hs}, fs}))
+      Pair.trees(Tree.of(v), Frames.tree(Con{Fl.Frame{f, hs}, fs}))
     case _ _:
       Gc.Tree.nil{}
 
 # Values
 # ------
 
+# where a value stands
+type Place is Data:
+  Place.value{}
+  # the list of the values that a code captured, or of an environment: any values
+  Place.held{}
+  # the list of the fields of a constructor: values of terms
+  Place.fields{}
+
 # v is what the checked steps of Flow make: the entries of a list, the components of a pair
 # and the fields of a constructor are values of terms, the numbers fit, and a constructor
-# has less than 16 fields. in: v is a list of values that a code captured, which can be
-# any values
-def Val.is_good(v: Fl.Val, in: Bool) -> Bool:
-  match v in:
-    case Fl.Val.con{+a, b} False{}:
-      Fl.Val.is_term(a) && Val.is_good(a, False{}) && Val.is_good(b, False{})
-    case Fl.Val.con{a, b} True{}:
-      Val.is_good(a, False{}) && Val.is_good(b, True{})
+# has less than 16 fields
+def Val.is_good(v: Fl.Val, p: Place) -> Bool:
+  match v p:
+    case Fl.Val.con{+a, b} Place.value{}:
+      Fl.Val.is_term(a) && Val.is_good(a, Place.value{}) && Val.is_good(b, Place.value{})
+    case Fl.Val.con{a, b} Place.held{}:
+      Val.is_good(a, Place.value{}) && Val.is_good(b, Place.held{})
+    case Fl.Val.con{+a, b} Place.fields{}:
+      Fl.Val.is_term(a) && Val.is_good(a, Place.value{}) && Val.is_good(b, Place.fields{})
+    case Fl.Val.nil{} _:
+      True{}
+    case _ Place.held{}:
+      False{}
+    case _ Place.fields{}:
+      False{}
     case Fl.Val.tup{_, +a, +b} _:
-      Fl.Val.is_term(a) && Fl.Val.is_term(b) && Val.is_good(a, False{}) && Val.is_good(b, False{})
+      Fl.Val.is_term(a) && Fl.Val.is_term(b) && Val.is_good(a, Place.value{}) && Val.is_good(b, Place.value{})
     case Fl.Val.ctor{_, +vs} _:
-      Nat.is_lt(Fl.Val.length(vs), 16n) && Val.is_good(vs, False{})
+      Nat.is_lt(Fl.Val.length(vs), 16n) && Val.is_good(vs, Place.fields{})
     case Fl.Val.nat{n} _:
       Nt.Nat.fits(n)
     case Fl.Val.word{n, _} _:
       Nat.is_le(n, 32n)
     case Fl.Val.fun{_, vs} _:
-      Val.is_good(vs, True{})
+      Val.is_good(vs, Place.held{})
     case Fl.Val.exp{_, vs} _:
-      Val.is_good(vs, True{})
+      Val.is_good(vs, Place.held{})
     case _ _:
       True{}
+
+def Frames.are_good(fs: List<&2, Fl.Frame>) -> Bool:
+  match fs:
+    case Nil{}:
+      True{}
+    case Con{Fl.Frame{_, vs}, rest}:
+      Val.is_good(vs, Place.held{}) && Frames.are_good(rest)

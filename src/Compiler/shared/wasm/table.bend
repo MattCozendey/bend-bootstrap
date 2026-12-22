@@ -11,13 +11,9 @@ import ../../../Wasm/shared/shared/num/int.bend as In
 import ../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../Wasm/shared/exec.bend as Ex
 import ./kit.bend as K
-import ./word.bend as W
 import ./half.bend as H
 import ./num.bend as N
 import ./numop.bend as Q
-import ./sums.bend as U
-import ./module.bend as M
-import ./step.bend as S
 import ./memstep.bend as Ms
 
 # The tree of references

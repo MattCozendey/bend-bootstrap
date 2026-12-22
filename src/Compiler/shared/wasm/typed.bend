@@ -6,7 +6,6 @@
 # globals. As.seen does. The code that passes both is valid (sound, body).
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/valid.bend as Vd
 import ./kit.bend as K

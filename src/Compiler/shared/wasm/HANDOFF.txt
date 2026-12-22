@@ -1,6 +1,7 @@
 WORK PACKAGE "wasm", PHASE 1: facts about the Wasm model for the proof of Emit and Link
 =======================================================================================
-Check a file: tools/bend-synth/chk.sh FILE. All files check; no file imports Native, Emit, Object or Link.
+Check a file: tools/bend-synth/chk.sh FILE. All files check; only limits.bend imports Native, and
+no file Emit, Object or Link.
 
 NUMBERS
  kit.bend      pairs (P2), Bool, Maybe, Nat, List
@@ -11,19 +12,21 @@ NUMBERS
  numop.bend    their order, shl, shr, wide (32 bits in 64), the amount of a shift
  sums.bend     sums and products of numbers of 32 bits, in 32 bits and in 64; carry = "does not fit"
  amount.bend   the amount of a shift (its high half does not matter), low halves of shifts, >=_s 0
+ limits.bend   Native's Nat.fits and Nat.fits8 are fits of num.bend in 32 bits
  index.bend    Wasm.at / Wasm.put of exec.bend and valid.bend = List.get / List.set at U32.from_nat(i)
 READING
  leb.bend      unsigned LEB: u32, u64 of L.Uleb(x, r)
  sleb.bend     signed LEB: sleb of L.Sleb(hi, lo, r), when hi's sign bit is 0
  fixed.bend    Four (< 2^27; as u32, as i64; Link's Leb4), Ten (any 64 bits; Link's Leb10)
  pack.bend     four: four bytes packed in one number (Object's Four.of, Link's Four) are the four bytes
- code.bend     As: emitted code; As.bytes (what the linker writes), As.code (instructions), As.ok
+ code.bend     As: emitted code; As.bytes (what the linker writes), As.code (instructions), As.ok. As.low: a word whose
+               low half is a number of at most 28 bits that the linker fills in
  read.bend     Skips (lengths), Rd (what the decoder does with fuel = length + f), one-byte operations
  reads.bend    reads, expr: the bytes of any As code read as its instructions
  parts.bend    As.bytes(xs, app(s, r)) = app(As.bytes(xs, s), r), and the same for numbers
  func.bend     Fn: functions with type, locals, code; Fns.bytes = the code section; codes
  items.bend    lists of function types (Ty), numbers, globals (Gl), exports (Xp)
- sections.bend sections (Sec, secs); the content of each section
+ sections.bend sections (Sec, secs); the content of each section; Secs.fit: each one fits in 32 bits
  module.bend   Mod, Mod.bytes, Mod.module; read: the decoder reads Mod.bytes(m) as Mod.module(m)
 VALIDITY
  valid.bend    Cn (what the validator knows of our module), Cx (its context in a function); one rule for each
@@ -51,21 +54,5 @@ THE INSTANCE
  funs.bend     func, sig, fun, canon, entry: what calls.bend asks for, for the instance of m; invoked: a call
                of an export by the host
 
-PHASE 2 (the code: src/Compiler/{Native,Emit,Object,Link}/impl.bend; the laws: src/Compiler/Link/spec.bend)
- DONE
-  Native: the repairs (fwd < 2^29; two numbers for an operation on two; Words of the size that the operation
-   names; cells whose Data flags are known, not at the address 0; Ins.fix: the word that comes back takes the test
-   none; Cell.limit 2^18 - 1); Program.run (what the host does, also for a session); Program.is_valid (the check;
-   ds: how many calls each function of the runtime may be in).
-  Emit: tests for 16 fields or more; constants of 8 times 2^29 and more; after a call the local of hp has all of
-   hp (before, a call that puts hp below the bytes of the cells made so far gave wrong addresses).
-  Link: Linker.module gives None{} also when the names do not fit in a section.
-  spec.bend: the six laws (three for sessions, three for runs).
- LEFT: all proofs. The order:
- 1. For each part of Emit, the As code (or the fragment Fr) that it writes; its bytes by evaluation. The
-    linked bytes are M.Mod.bytes(m), and In.Mod.fine(m) == True{}.
- 2. Validity: T.As.typed and T.As.seen compute on that code; only calls need the types of the functions.
- 3. The word of each Wd in two halves; Fr.exec on each fragment, then a fact of sums, amount or half for the
-    low half. Loads, stores, grows and calls: memstep, grow, calls.
- 4. Ins.run by its fuel: Goes to the same state, or Long. The number of steps needs a bound that depends only on
-    the fuel and on the code (the fuel f of the second law is the same for all engines): R.Goes must say it.
+PHASE 2 (the code: src/Compiler/{Native,Emit,Object,Module,Link}/impl.bend; the laws: src/Compiler/Link/spec.bend)
+ The proof is in src/Compiler/Link/proofs; its HANDOFF.txt says what is done and what is left.

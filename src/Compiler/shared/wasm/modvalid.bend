@@ -6,7 +6,6 @@
 # most 2^16 pages, and what the exports name exists.
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
 import ../../../Wasm/shared/decode.bend as Dc
 import ../../../Wasm/shared/valid.bend as Vd
@@ -14,7 +13,6 @@ import ./kit.bend as K
 import ./word.bend as W
 import ./half.bend as H
 import ./num.bend as N
-import ./numop.bend as Q
 import ./index.bend as I
 import ./access.bend as A
 import ./code.bend as C

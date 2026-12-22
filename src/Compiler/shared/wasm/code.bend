@@ -7,14 +7,9 @@
 # expr), whatever bytes follow.
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
-import ../../../Wasm/shared/decode.bend as Dc
-import ./kit.bend as K
-import ./word.bend as W
 import ./half.bend as H
 import ./leb.bend as L
-import ./sleb.bend as S
 import ./fixed.bend as Fx
 
 # Operations of one byte

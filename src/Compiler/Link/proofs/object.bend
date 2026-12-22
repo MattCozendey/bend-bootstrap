@@ -6,7 +6,6 @@
 
 import Base
 import ../../shared/leb.bend as Lb
-import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
@@ -16,7 +15,6 @@ import ../../shared/wasm/code.bend as C
 import ../../shared/wasm/parts.bend as P
 import ../../shared/wasm/func.bend as F
 import ../../Module/proof.bend as Mp
-import ./table.bend as Tb
 import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./toks.bend as Tk

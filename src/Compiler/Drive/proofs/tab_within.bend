@@ -6,7 +6,6 @@
 
 import Base
 import ../../Code/impl.bend as Cd
-import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D

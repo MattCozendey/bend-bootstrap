@@ -9,7 +9,6 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/memory.bend as Mm
 import ./kit.bend as K
 import ./word.bend as W
-import ./num.bend as N
 import ./numop.bend as Q
 import ./mem.bend as M
 

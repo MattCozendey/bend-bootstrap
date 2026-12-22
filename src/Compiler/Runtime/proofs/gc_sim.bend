@@ -18,21 +18,14 @@ import ./gc_lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
+import ./gc_held.bend as Hd
 
 # Words
 # -----
 
-# the word w does not point to a word between lo and hi
-def Still(+lo: Nat, +hi: Nat, w: Nt.Wd) -> Data:
-  match w:
-    case Nt.Wd.ptr{_, _, +a}:
-      Sp.Alt(Sp.Le(1n+a, lo), Sp.Le(hi, a))
-    case _:
-      Unit
-
 # the word w has become v
 def Moved(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd) -> Data:
-  Sp.Alt(Sp.And({v == w : Nt.Wd}, Still(lo, hi, w)),
+  Sp.Alt(Sp.And({v == w : Nt.Wd}, Hd.Still(lo, hi, w)),
     Hp.Ex(Nt.Cell, t => Hp.Ex(Bool, d => Hp.Ex(Nat, a => Hp.Ex(Nat, b =>
       Sp.And({w == Nt.Wd.ptr{t, d, a} : Nt.Wd}, Sp.And({v == Nt.Wd.ptr{t, d, b} : Nt.Wd}, Sp.And({Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd},
         Sp.And(Sp.Le(lo, a), Sp.Le(1n+a, hi))))))))))
@@ -45,16 +38,10 @@ def Moves(n: Nat, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, 
     case 1n+p:
       Sp.And(Moved(lo, hi, f, Nt.Mem.get(h, a), Nt.Mem.get(m, b)), Moves(p, lo, hi, f, h, 1n+a, m, 1n+b))
 
-def Wd.is_fwd(w: Nt.Wd) -> Bool:
-  match w:
-    case Nt.Wd.fwd{_}:
-      True{}
-    case _:
-      False{}
-
-# the cell of k words at a in h, when it has a mark, is one of the cells cs of m now
+# the cell of k words at a in h is one of the cells cs of m now; or it has no mark: then
+# its first word is still there. A cell that nothing points to can have any words
 def Place(+a: Nat, +k: Nat, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>) -> Data:
-  Sp.Alt({Wd.is_fwd(Nt.Mem.get(f, a)) == False{} : Bool},
+  Sp.Alt({Nt.Mem.get(f, a) == Nt.Mem.get(h, a) : Nt.Wd},
     Hp.Ex(Nat, b => Sp.And({Nt.Mem.get(f, a) == Nt.Wd.fwd{b} : Nt.Wd}, Sp.And(Sp.Spots.has(cs, b, k), Moves(k, lo, hi, f, h, a, m, b)))))
 
 def Places(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>) -> Data:
@@ -191,7 +178,9 @@ def cell.marked(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat, +f: Lis
   Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}):
   match pl:
     case Inl{e}:
-      K.ft(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}), (%mark : {Wd.is_fwd(_) == False{} : Bool}; e : {True{} == False{} : Bool}))
+      +g = Equal.trans(Nt.Wd, Nt.Mem.get(h, a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, Equal.sym(Nt.Wd, Nt.Mem.get(f, a), Nt.Mem.get(h, a), e), mark)
+      K.ft(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b}), (%g : {Hd.Wd.is_fwd(_) == False{} : Bool};
+        L.fst({Hd.Wd.is_fwd(Nt.Mem.get(h, a)) == False{} : Bool}, {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(h, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, Hd.first.quiet(xs, h, new, old, a, some, kids)) : {True{} == False{} : Bool}))
     case Inr{(+c, (mark2, (has, mv)))}:
       +k = Sp.Tree.count(xs)
       %same.fwd(c, b, Equal.trans(Nt.Wd, Nt.Wd.fwd{c}, Nt.Mem.get(f, a), Nt.Wd.fwd{b}, Equal.sym(Nt.Wd, Nt.Mem.get(f, a), Nt.Wd.fwd{c}, mark2), mark)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, _})
@@ -229,7 +218,7 @@ def cell.sim(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat, +top: Nat,
   match link c:
     case Inl{Tuple{e, s}} Tuple{+a, Tuple{+g, c0}}:
       %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, d, a}, Equal.trans(Nt.Wd, v, w, Nt.Wd.ptr{t, d, a}, e, g)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, _)
-      cell.still(t, d, xs, lo, hi, top, f, h, m, new, old, cs, sim, a, (%g : Still(lo, hi, _); s : Still(lo, hi, Nt.Wd.ptr{t, d, a})), c0)
+      cell.still(t, d, xs, lo, hi, top, f, h, m, new, old, cs, sim, a, (%g : Hd.Still(lo, hi, _); s : Hd.Still(lo, hi, Nt.Wd.ptr{t, d, a})), c0)
     case Inr{Tuple{+u, Tuple{+e, Tuple{+a, Tuple{+b, Tuple{+i, Tuple{j, Tuple{mark, Tuple{from, to}}}}}}}}} Tuple{+a2, Tuple{+g, c0}}:
       +same = Equal.trans(Nt.Wd, Nt.Wd.ptr{u, e, a}, w, Nt.Wd.ptr{t, d, a2}, Equal.sym(Nt.Wd, w, Nt.Wd.ptr{u, e, a}, i), g)
       %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{u, e, b}, j) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, _)

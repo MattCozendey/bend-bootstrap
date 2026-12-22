@@ -7,13 +7,11 @@
 
 import Base
 import ../../Code/impl.bend as Cd
-import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./val_kit.bend as Vk
-import ./tab_spec.bend as T
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
 import ./tab_names.bend as N
