@@ -154,39 +154,51 @@ def Pieces.link(ps: List<&2, Em.Piece>, +t: Table, r: List<&2, Word(8n)>) -> Lis
 # Objects
 # -------
 
-# the functions of a def, or of the runtime: how many, how many bytes they take
+# where functions come from
+type Home is Data:
+  # the def k
+  Home.def{k: List<&2, Word(8n)>}
+  # the compiler itself
+  Home.rt{}
+
+# the functions that come from one place: how many, how many bytes they take
 # with their sizes, and what they are
 type Obj is Data:
-  Obj{n: U32, size: U32, bs: List<&2, Em.Body>}
+  Obj{h: Home, n: U32, size: U32, bs: List<&2, Em.Body>}
 
 def Uleb.size(x: U32) -> U32:
   U32.from_nat(List.length(&2, Word(8n), Uleb(x, Nil{})))
 
 def Obj.with(b: Em.Body, r: Obj) -> Obj:
   match b r:
-    case Em.Body{n, +size, ps} Obj{m, all, bs}:
-      Obj{U32.inc(m), U32.add(U32.add(size, Uleb.size(size)), all), Con{Em.Body{n, size, ps}, bs}}
+    case Em.Body{n, +size, ps} Obj{h, m, all, bs}:
+      Obj{h, U32.inc(m), U32.add(U32.add(size, Uleb.size(size)), all), Con{Em.Body{n, size, ps}, bs}}
 
-def Obj.of(fs: List<&2, Nt.Fun>) -> Obj:
+def Obj.of(fs: List<&2, Nt.Fun>, h: Home) -> Obj:
   match fs:
     case Nil{}:
-      Obj{0, 0, Nil{}}
+      Obj{h, 0, 0, Nil{}}
     case Con{f, rest}:
-      Obj.with(Em.Fun.put(f), Obj.of(rest))
+      Obj.with(Em.Fun.put(f), Obj.of(rest, h))
+
+def Obj.home(u: Obj) -> Home:
+  match u:
+    case Obj{h, _, _, _}:
+      h
 
 def Obj.count(u: Obj) -> U32:
   match u:
-    case Obj{n, _, _}:
+    case Obj{_, n, _, _}:
       n
 
 def Obj.bodies(u: Obj) -> List<&2, Em.Body>:
   match u:
-    case Obj{_, _, bs}:
+    case Obj{_, _, _, bs}:
       bs
 
 def Obj.size(u: Obj) -> U32:
   match u:
-    case Obj{_, size, _}:
+    case Obj{_, _, size, _}:
       size
 
 def Objs.size(us: List<&2, Obj>, r: U32) -> U32:

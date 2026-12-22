@@ -1,0 +1,26 @@
+WORK PACKAGE "wasm", PHASE 1: facts about the Wasm model for the proof of Emit and Link
+=======================================================================================
+(brief: scratchpad design/brief-wasm.txt)  Check a file: tools/bend-synth/chk.sh FILE
+
+DONE
+ kit.bend      pairs (P2), Bool, Maybe, Nat, List
+ word.bend     words of any width: cat (two parts), masks, sums with carry (out), order (seq)
+ half.bend     W64(hi, lo): and/or/xor/add/sub/compare/extend in two U32 halves
+ shift.bend    shifts of W64 by 32 + k bits, and of a word with one half by k bits
+ num.bend      from(w, n): the number n in w bits; fits (= Native's Nat.fits); add, sub, pad, low
+ numop.bend    their order, shl, shr, wide (32 bits in 64), the amount of a shift
+ index.bend    Wasm.at / Wasm.put of exec.bend and valid.bend = List.get / List.set at U32.from_nat(i)
+ READING
+ leb.bend      unsigned LEB: u32, u64 of L.Uleb(x, r)
+ sleb.bend     signed LEB: sleb of L.Sleb(hi, lo, r), when hi's sign bit is 0
+ fixed.bend    Four (< 2^27; as u32, as i64), Ten (any 64 bits)
+ code.bend     As: emitted code; As.bytes (what the linker writes), As.code (instructions), As.ok
+ read.bend     Skips (lengths), Rd (what the decoder does with fuel = length + f), one-byte operations
+ reads.bend    reads, expr: the bytes of any As code read as its instructions
+ parts.bend    As.bytes(xs, app(s, r)) = app(As.bytes(xs, s), r), and the same for numbers
+ func.bend     Fn: functions with type, locals, code; Fns.bytes = the code section; codes
+ items.bend    lists of function types (Ty), numbers, globals (Gl), exports (Xp)
+ sections.bend sections (Sec, secs); the content of each section
+ module.bend   Mod, Mod.bytes, Mod.module; read: the decoder reads Mod.bytes(m) as Mod.module(m)
+
+TO DO: running (run, step, calls), validity (valid), memory (mem), start of an instance

@@ -22,28 +22,31 @@ import ../Names/impl.bend as Nm
 
 # named after its def: word_shl_put is Word.shl.put
 type Prim is Data:
-  Prim.bool_not{}
-  Prim.bool_and{}
-  Prim.bool_or{}
-  Prim.nat_double{}
   Prim.nat_add{}
   Prim.nat_sub{}
-  Prim.nat_max{}
+  Prim.nat_mul{}
+  Prim.nat_double{}
+  Prim.nat_cmp{}
   Prim.nat_is_eq{}
+  Prim.nat_is_ne{}
   Prim.nat_is_lt{}
+  Prim.nat_is_le{}
+  Prim.nat_is_gt{}
   Prim.nat_is_ge{}
+  Prim.nat_min{}
+  Prim.nat_max{}
+  Prim.word_cmp{}
   Prim.word_to_nat{}
+  Prim.u32_add{}
+  Prim.u32_sub{}
+  Prim.u32_mul{}
+  Prim.u32_and{}
+  Prim.u32_or{}
+  Prim.u32_xor{}
+  Prim.u32_not{}
   Prim.u32_inc{}
   Prim.u32_shl{}
   Prim.u32_shr{}
-  Prim.u32_not{}
-  Prim.u32_from_nat{}
-  Prim.u32_to_nat{}
-  Prim.u32_add{}
-  Prim.u32_sub{}
-  Prim.u32_and{}
-  Prim.u32_or{}
-  Prim.u32_max{}
   Prim.u32_shln{}
   Prim.u32_shrn{}
   Prim.u32_cmp{}
@@ -54,11 +57,17 @@ type Prim is Data:
   Prim.u32_is_gt{}
   Prim.u32_is_ge{}
   Prim.u32_is_zero{}
+  Prim.u32_min{}
+  Prim.u32_max{}
+  Prim.u32_to_nat{}
+  Prim.u32_from_nat{}
+  Prim.byte_is_eq{}
   Prim.byte_from_u32{}
   Prim.byte_to_u32{}
-  Prim.byte_is_eq{}
-  Prim.name_is_eq{}
-  # what the ones above call; no law of spec.bend is about these
+  # what the ones above call; spec.bend has no law about these
+  Prim.bool_not{}
+  Prim.bool_and{}
+  Prim.bool_or{}
   Prim.bool_xor{}
   Prim.bool_cmp{}
   Prim.bool_full_add{}
@@ -68,21 +77,22 @@ type Prim is Data:
   Prim.cmp_is_le{}
   Prim.cmp_is_gt{}
   Prim.cmp_is_ge{}
-  Prim.nat_cmp{}
   Prim.word_zero{}
   Prim.word_not{}
   Prim.word_and{}
   Prim.word_or{}
+  Prim.word_xor{}
   Prim.word_shl_put{}
   Prim.word_shl{}
   Prim.word_shr_pad{}
   Prim.word_shr{}
   Prim.word_cmp_fin{}
-  Prim.word_cmp{}
   Prim.word_inc{}
   Prim.word_adc{}
   Prim.word_add{}
   Prim.word_sub{}
+  Prim.word_mul_go{}
+  Prim.word_mul{}
   Prim.word_low{}
   Prim.word_pad{}
   Prim.u32_lit0{}
@@ -293,24 +303,36 @@ def Table.nat() -> List<&2, Row>:
   +zero = Pat.con0(Name.zero())
   +succ = Name.succ()
   +rec = {Pat.on{Pat.on{me, 1n}, 0n} : Pat}
+  +zero1 = {Pat.lam{q2, 1n, zero} : Pat}
   +succ_x0 = {Pat.con1{succ, x0} : Pat}
+  +succ_rec = {Pat.con1{succ, Pat.app{q2, Pat.app{q2, me, Pat.var(1n)}, x0}} : Pat}
   [Row{[100, 111, 117, 98, 108, 101], Prim.nat_double{}, [], Pat.nat{q1, zero, Pat.con1{succ, Pat.con1{succ, Pat.on{me, 0n}}}}},
     Row{[97, 100, 100], Prim.nat_add{}, [], Pat.nat{q1, Pat.lam{q1, 1n, x0}, Pat.lam{q1, 1n, Pat.con1{succ, rec}}}},
     Row{[115, 117, 98], Prim.nat_sub{}, [], Pat.nat{q2, Pat.lam{q1, 1n, zero}, Pat.nat{q1, succ_x0, rec}}},
+    Row{[109, 117, 108], Prim.nat_mul{}, [Prim.nat_add{}],
+      Pat.nat{q1, zero1, Pat.lam{q2, 1n, Pat.app{q1, Pat.on{Pat.def{1n}, 0n}, Pat.app{q2, Pat.on{me, 1n}, x0}}}}},
     Row{[99, 109, 112], Prim.nat_cmp{}, [],
       Pat.nat{q1, Pat.nat{q1, Pat.con0(Name.eq()), Pat.con0(Name.lt())}, Pat.nat{q1, Pat.con0(Name.gt()), rec}}},
-    Row{[109, 97, 120], Prim.nat_max{}, [],
-      Pat.nat{q2, Pat.lam{q2, 1n, x0}, Pat.nat{q2, succ_x0, Pat.con1{succ, Pat.app{q2, Pat.app{q2, me, Pat.var(1n)}, x0}}}}}]
+    Row{[109, 105, 110], Prim.nat_min{}, [], Pat.nat{q2, zero1, Pat.nat{q2, zero, succ_rec}}},
+    Row{[109, 97, 120], Prim.nat_max{}, [], Pat.nat{q2, Pat.lam{q2, 1n, x0}, Pat.nat{q2, succ_x0, succ_rec}}}]
 
 # x => y => f1(f2(x, y))
 def Pat.after() -> Pat:
   +q1 = {Bk.Quan.Q1{} : Bk.Quan}
   Pat.lam{q1, 2n, Pat.app{q1, Pat.def{1n}, Pat.on{Pat.on{Pat.def{2n}, 1n}, 0n}}}
 
+# x => y => f1(f2(f3(x, y)))
+def Pat.after2() -> Pat:
+  +q1 = {Bk.Quan.Q1{} : Bk.Quan}
+  Pat.lam{q1, 2n, Pat.app{q1, Pat.def{1n}, Pat.app{q1, Pat.def{2n}, Pat.on{Pat.on{Pat.def{3n}, 1n}, 0n}}}}
+
 def Table.nat_is() -> List<&2, Row>:
   +after = Pat.after()
   [Row{[101, 113], Prim.nat_is_eq{}, [Prim.cmp_is_eq{}, Prim.nat_cmp{}], after},
+    Row{[110, 101], Prim.nat_is_ne{}, [Prim.bool_not{}, Prim.cmp_is_eq{}, Prim.nat_cmp{}], Pat.after2()},
     Row{[108, 116], Prim.nat_is_lt{}, [Prim.cmp_is_lt{}, Prim.nat_cmp{}], after},
+    Row{[108, 101], Prim.nat_is_le{}, [Prim.cmp_is_le{}, Prim.nat_cmp{}], after},
+    Row{[103, 116], Prim.nat_is_gt{}, [Prim.cmp_is_gt{}, Prim.nat_cmp{}], after},
     Row{[103, 101], Prim.nat_is_ge{}, [Prim.cmp_is_ge{}, Prim.nat_cmp{}], after}]
 
 # Word.adc and Word.adc.con are one def, whose fifth argument says which one:
@@ -361,6 +383,14 @@ def Pat.head(wcon: List<&2, Word(8n)>, f: Pat, t: Pat) -> Pat:
   +efq = {Pat.is{Bk.Term.Efq{}} : Pat}
   Pat.prj{Pat.mat{wcon, Pat.prj{Pat.bool{Pat.prj{Pat.lam{q1, 1n, Pat.mat{unit, f, efq}}}, Pat.prj{Pat.lam{q1, 1n, Pat.mat{unit, t, efq}}}}}, efq}}
 
+def Pat.mul_go(wcon: List<&2, Word(8n)>) -> Pat:
+  +q1 = {Bk.Quan.Q1{} : Bk.Quan}
+  +q2 = {Bk.Quan.Q2{} : Bk.Quan}
+  +rec = {Pat.app{q2, Pat.on{Pat.on{Pat.app{q2, Pat.def{0n}, Pat.var(4n)}, 3n}, 2n}, Pat.on{Pat.on{Pat.def{1n}, 4n}, 1n}} : Pat}
+  add = {Pat.on{Pat.on{Pat.on{Pat.def{2n}, 4n}, 0n}, 1n} : Pat}
+  Pat.lam{q2, 1n, Pat.nat{q2, Pat.lam{q1, 1n, Pat.lam{q2, 1n, Pat.lam{q1, 1n, Pat.var(0n)}}},
+    Pat.head(wcon, Pat.lam{q2, 1n, Pat.lam{q1, 1n, Pat.on{rec, 0n}}}, Pat.lam{q2, 1n, Pat.lam{q1, 1n, Pat.app{q1, rec, add}}})}}
+
 def Table.word() -> List<&2, Row>:
   +q1 = {Bk.Quan.Q1{} : Bk.Quan}
   +q2 = {Bk.Quan.Q2{} : Bk.Quan}
@@ -386,6 +416,7 @@ def Table.word() -> List<&2, Row>:
     Row{[110, 111, 116], Prim.word_not{}, [Prim.bool_not{}], Pat.nat{q1, nil1, Pat.one{wcon, 2n, q1, Pat.con2{wcon, Pat.on{f1, 1n}, rec2}}}},
     Row{[97, 110, 100], Prim.word_and{}, [Prim.bool_and{}], both},
     Row{[111, 114], Prim.word_or{}, [Prim.bool_or{}], both},
+    Row{[120, 111, 114], Prim.word_xor{}, [Prim.bool_xor{}], both},
     Row{[115, 104, 108, 46, 112, 117, 116], Prim.word_shl_put{}, [],
       Pat.nat{q1, nil2, Pat.lam{q1, 1n, Pat.one{wcon, 2n, q1, Pat.con2{wcon, Pat.var(2n), Pat.on{Pat.on{Pat.on{me, 3n}, 1n}, 0n}}}}}},
     Row{[115, 104, 108], Prim.word_shl{}, [Prim.word_shl_put{}],
@@ -402,11 +433,15 @@ def Table.word() -> List<&2, Row>:
     Row{[97, 100, 99, 46, 103, 114, 111, 117, 112], Prim.word_adc{}, [Prim.bool_full_add{}, Prim.bool_not{}], Pat.adc(wcon, wnil, true, false)},
     Row{[97, 100, 100], Prim.word_add{}, [Prim.word_adc{}], Pat.sum(false)},
     Row{[115, 117, 98], Prim.word_sub{}, [Prim.word_adc{}], Pat.sum(true)},
+    Row{[109, 117, 108, 46, 103, 111], Prim.word_mul_go{}, [Prim.word_shl{}, Prim.word_add{}], Pat.mul_go(wcon)},
+    Row{[109, 117, 108], Prim.word_mul{}, [Prim.word_mul_go{}, Prim.word_zero{}],
+      Pat.lam{q2, 1n, Pat.lam{q1, 2n, Pat.app{q1, Pat.app{q2, Pat.on{Pat.on{Pat.app{q2, f1, Pat.var(2n)}, 2n}, 1n}, x0}, Pat.on{Pat.def{2n}, 2n}}}}},
     Row{[116, 111, 95, 95, 110, 97, 116], Prim.word_to_nat{}, [Prim.nat_double{}],
       Pat.nat{q2, Pat.lam{q1, 1n, Pat.con0(Name.zero())}, Pat.head(wcon, double, Pat.con1{Name.succ(), double})}}]
 
 def Table.u32() -> List<&2, Row>:
   +q1 = {Bk.Quan.Q1{} : Bk.Quan}
+  +q2 = {Bk.Quan.Q2{} : Bk.Quan}
   +me = {Pat.def{0n} : Pat}
   +f1 = {Pat.def{1n} : Pat}
   +u32 = Name.u32()
@@ -416,7 +451,7 @@ def Table.u32() -> List<&2, Row>:
   +word2 = {Pat.on{Pat.on{word, 1n}, 0n} : Pat}
   +one = {Pat.one{u32, 1n, q1, Pat.con1{u32, word1}} : Pat}
   +two = {Pat.one{u32, 1n, q1, Pat.one{u32, 1n, q1, Pat.con1{u32, word2}}} : Pat}
-  +times = {Pat.lam{Bk.Quan.Q2{}, 1n, Pat.nat{q1, Pat.var(0n), Pat.app{q1, f1, Pat.on{Pat.on{me, 1n}, 0n}}}} : Pat}
+  +times = {Pat.lam{q2, 1n, Pat.nat{q1, Pat.var(0n), Pat.app{q1, f1, Pat.on{Pat.on{me, 1n}, 0n}}}} : Pat}
   [Row{[108, 105, 116, 48], Prim.u32_lit0{}, [], Pat.con1{u32, Pat.is{Pg.Program.word(32n, Word.zero(32n))}}},
     Row{[105, 110, 99], Prim.u32_inc{}, [Prim.word_inc{}], one},
     Row{[115, 104, 108], Prim.u32_shl{}, [Prim.word_shl{}], one},
@@ -429,22 +464,24 @@ def Table.u32() -> List<&2, Row>:
     Row{[115, 117, 98], Prim.u32_sub{}, [Prim.word_sub{}], two},
     Row{[97, 110, 100], Prim.u32_and{}, [Prim.word_and{}], two},
     Row{[111, 114], Prim.u32_or{}, [Prim.word_or{}], two},
+    Row{[120, 111, 114], Prim.u32_xor{}, [Prim.word_xor{}], two},
+    Row{[109, 117, 108], Prim.u32_mul{}, [Prim.word_mul{}],
+      Pat.one{u32, 1n, q1, Pat.one{u32, 1n, q1, Pat.con1{u32, Pat.on{Pat.on{Pat.app{q2, f1, n32}, 1n}, 0n}}}}},
     Row{[115, 104, 108, 110], Prim.u32_shln{}, [Prim.u32_shl{}], times},
     Row{[115, 104, 114, 110], Prim.u32_shrn{}, [Prim.u32_shr{}], times},
     Row{[99, 109, 112], Prim.u32_cmp{}, [Prim.word_cmp{}], Pat.one{u32, 1n, q1, Pat.one{u32, 1n, q1, word2}}}]
 
 def Table.u32_is() -> List<&2, Row>:
   +q1 = {Bk.Quan.Q1{} : Bk.Quan}
-  +f1 = {Pat.def{1n} : Pat}
   +after = Pat.after()
   [Row{[101, 113], Prim.u32_is_eq{}, [Prim.cmp_is_eq{}, Prim.u32_cmp{}], after},
-    Row{[110, 101], Prim.u32_is_ne{}, [Prim.bool_not{}, Prim.cmp_is_eq{}, Prim.u32_cmp{}],
-      Pat.lam{q1, 2n, Pat.app{q1, f1, Pat.app{q1, Pat.def{2n}, Pat.on{Pat.on{Pat.def{3n}, 1n}, 0n}}}}},
+    Row{[110, 101], Prim.u32_is_ne{}, [Prim.bool_not{}, Prim.cmp_is_eq{}, Prim.u32_cmp{}], Pat.after2()},
     Row{[108, 116], Prim.u32_is_lt{}, [Prim.cmp_is_lt{}, Prim.u32_cmp{}], after},
     Row{[108, 101], Prim.u32_is_le{}, [Prim.cmp_is_le{}, Prim.u32_cmp{}], after},
     Row{[103, 116], Prim.u32_is_gt{}, [Prim.cmp_is_gt{}, Prim.u32_cmp{}], after},
     Row{[103, 101], Prim.u32_is_ge{}, [Prim.cmp_is_ge{}, Prim.u32_cmp{}], after},
-    Row{[122, 101, 114, 111], Prim.u32_is_zero{}, [Prim.u32_is_eq{}, Prim.u32_lit0{}], Pat.lam{q1, 1n, Pat.app{q1, Pat.on{f1, 0n}, Pat.def{2n}}}}]
+    Row{[122, 101, 114, 111], Prim.u32_is_zero{}, [Prim.u32_is_eq{}, Prim.u32_lit0{}],
+      Pat.lam{q1, 1n, Pat.app{q1, Pat.on{Pat.def{1n}, 0n}, Pat.def{2n}}}}]
 
 # the functions of U32 that call one of U32.is_*
 def Table.u32_pick() -> List<&2, Row>:
@@ -454,37 +491,29 @@ def Table.u32_pick() -> List<&2, Row>:
   +a = {Pat.con1{u32, Pat.var(1n)} : Pat}
   +b = {Pat.con1{u32, Pat.var(0n)} : Pat}
   +pick = {Pat.app{q1, Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.is{Bk.Term.Ref{u32}}}, Pat.app{q1, Pat.app{q1, Pat.def{2n}, a}, b}} : Pat}
-  [Row{[109, 97, 120], Prim.u32_max{}, [Prim.bool_pick{}, Prim.u32_is_lt{}],
-    Pat.one{u32, 1n, q2, Pat.one{u32, 1n, q2, Pat.app{q1, Pat.app{q1, pick, b}, a}}}}]
+  [Row{[109, 105, 110], Prim.u32_min{}, [Prim.bool_pick{}, Prim.u32_is_lt{}],
+      Pat.one{u32, 1n, q2, Pat.one{u32, 1n, q2, Pat.app{q1, Pat.app{q1, pick, a}, b}}}},
+    Row{[109, 97, 120], Prim.u32_max{}, [Prim.bool_pick{}, Prim.u32_is_lt{}],
+      Pat.one{u32, 1n, q2, Pat.one{u32, 1n, q2, Pat.app{q1, Pat.app{q1, pick, b}, a}}}}]
 
 # the functions of src/Shared/shared.bend
 def Table.shared() -> List<&2, Row>:
   +q1 = {Bk.Quan.Q1{} : Bk.Quan}
   +me = {Pat.def{0n} : Pat}
   +f1 = {Pat.def{1n} : Pat}
-  +f2 = {Pat.def{2n} : Pat}
   +succ = {Bk.Term.Lab{Name.succ()} : Bk.Term}
   +unit = {Bk.Term.Lab{Pg.Program.name.unit()} : Bk.Term}
   +n8 = {Pat.is{Term.nat(8n, succ, unit)} : Pat}
   +u32 = Name.u32()
   +wcon = Pg.Program.name.wcon()
-  +nil = Pg.Program.name.nil()
-  +con = Pg.Program.name.con()
-  +false = Pat.bit(False{})
   +copy = {Pat.lam{q1, 1n, Pat.one{wcon, 2n, q1, Pat.con2{wcon, Pat.var(1n), Pat.on{Pat.on{Pat.on{me, 3n}, 2n}, 0n}}}} : Pat}
   +byte = {Pat.on{Pat.app{q1, Pat.app{q1, f1, n8}, Pat.is{Term.nat(24n, succ, unit)}}, 0n} : Pat}
-  +else_false = {Pat.lam{q1, 2n, false} : Pat}
   [Row{[87, 111, 114, 100, 46, 108, 111, 119], Prim.word_low{}, [], Pat.nat{q1, Pat.lam{q1, 2n, Pat.con0(Pg.Program.name.wnil())}, copy}},
     Row{[87, 111, 114, 100, 46, 112, 97, 100], Prim.word_pad{}, [Prim.word_zero{}], Pat.nat{q1, Pat.lam{q1, 2n, Pat.on{f1, 1n}}, copy}},
     Row{[66, 121, 116, 101, 46, 102, 114, 111, 109, 95, 95, 117, 51, 50], Prim.byte_from_u32{}, [Prim.word_low{}], Pat.one{u32, 1n, q1, byte}},
     Row{[66, 121, 116, 101, 46, 116, 111, 95, 95, 117, 51, 50], Prim.byte_to_u32{}, [Prim.word_pad{}], Pat.lam{q1, 1n, Pat.con1{u32, byte}}},
     Row{[66, 121, 116, 101, 46, 105, 115, 95, 95, 101, 113], Prim.byte_is_eq{}, [Prim.cmp_is_eq{}, Prim.word_cmp{}],
-      Pat.lam{q1, 2n, Pat.app{q1, f1, Pat.on{Pat.on{Pat.app{q1, f2, n8}, 1n}, 0n}}}},
-    Row{[78, 97, 109, 101, 46, 105, 115, 95, 95, 101, 113], Prim.name_is_eq{}, [Prim.bool_and{}, Prim.byte_is_eq{}],
-      Pat.prj{Pat.case{nil, 0n, q1, Pat.if(nil, Pat.bit(True{}), false),
-        Pat.case{con, 2n, q1, Pat.prj{Pat.case{con, 2n, q1,
-          Pat.app{q1, Pat.app{q1, f1, Pat.on{Pat.on{f2, 3n}, 1n}}, Pat.on{Pat.on{me, 2n}, 0n}},
-          else_false}}, Pat.is{Bk.Term.Efq{}}}}}}]
+      Pat.lam{q1, 2n, Pat.app{q1, f1, Pat.on{Pat.on{Pat.app{q1, Pat.def{2n}, n8}, 1n}, 0n}}}}]
 
 def Table.parts() -> List<&2, Part>:
   [Part{[66, 111, 111, 108, 46], Table.bool()},
@@ -501,132 +530,152 @@ def Table.parts() -> List<&2, Part>:
 
 def Prim.id(p: Prim) -> Nat:
   match p:
-    case Prim.bool_not{}:
+    case Prim.nat_add{}:
       0n
-    case Prim.bool_and{}:
+    case Prim.nat_sub{}:
       1n
-    case Prim.bool_or{}:
+    case Prim.nat_mul{}:
       2n
     case Prim.nat_double{}:
       3n
-    case Prim.nat_add{}:
-      4n
-    case Prim.nat_sub{}:
-      5n
-    case Prim.nat_max{}:
-      6n
-    case Prim.nat_is_eq{}:
-      7n
-    case Prim.nat_is_lt{}:
-      8n
-    case Prim.nat_is_ge{}:
-      9n
-    case Prim.word_to_nat{}:
-      10n
-    case Prim.u32_inc{}:
-      11n
-    case Prim.u32_shl{}:
-      12n
-    case Prim.u32_shr{}:
-      13n
-    case Prim.u32_not{}:
-      14n
-    case Prim.u32_from_nat{}:
-      15n
-    case Prim.u32_to_nat{}:
-      16n
-    case Prim.u32_add{}:
-      17n
-    case Prim.u32_sub{}:
-      18n
-    case Prim.u32_and{}:
-      19n
-    case Prim.u32_or{}:
-      20n
-    case Prim.u32_max{}:
-      21n
-    case Prim.u32_shln{}:
-      22n
-    case Prim.u32_shrn{}:
-      23n
-    case Prim.u32_cmp{}:
-      24n
-    case Prim.u32_is_eq{}:
-      25n
-    case Prim.u32_is_ne{}:
-      26n
-    case Prim.u32_is_lt{}:
-      27n
-    case Prim.u32_is_le{}:
-      28n
-    case Prim.u32_is_gt{}:
-      29n
-    case Prim.u32_is_ge{}:
-      30n
-    case Prim.u32_is_zero{}:
-      31n
-    case Prim.byte_from_u32{}:
-      32n
-    case Prim.byte_to_u32{}:
-      33n
-    case Prim.byte_is_eq{}:
-      34n
-    case Prim.name_is_eq{}:
-      35n
-    case Prim.bool_xor{}:
-      36n
-    case Prim.bool_cmp{}:
-      37n
-    case Prim.bool_full_add{}:
-      38n
-    case Prim.bool_pick{}:
-      39n
-    case Prim.cmp_is_eq{}:
-      40n
-    case Prim.cmp_is_lt{}:
-      41n
-    case Prim.cmp_is_le{}:
-      42n
-    case Prim.cmp_is_gt{}:
-      43n
-    case Prim.cmp_is_ge{}:
-      44n
     case Prim.nat_cmp{}:
-      45n
-    case Prim.word_zero{}:
-      46n
-    case Prim.word_not{}:
-      47n
-    case Prim.word_and{}:
-      48n
-    case Prim.word_or{}:
-      49n
-    case Prim.word_shl_put{}:
-      50n
-    case Prim.word_shl{}:
-      51n
-    case Prim.word_shr_pad{}:
-      52n
-    case Prim.word_shr{}:
-      53n
-    case Prim.word_cmp_fin{}:
-      54n
+      4n
+    case Prim.nat_is_eq{}:
+      5n
+    case Prim.nat_is_ne{}:
+      6n
+    case Prim.nat_is_lt{}:
+      7n
+    case Prim.nat_is_le{}:
+      8n
+    case Prim.nat_is_gt{}:
+      9n
+    case Prim.nat_is_ge{}:
+      10n
+    case Prim.nat_min{}:
+      11n
+    case Prim.nat_max{}:
+      12n
     case Prim.word_cmp{}:
+      13n
+    case Prim.word_to_nat{}:
+      14n
+    case Prim.u32_add{}:
+      15n
+    case Prim.u32_sub{}:
+      16n
+    case Prim.u32_mul{}:
+      17n
+    case Prim.u32_and{}:
+      18n
+    case Prim.u32_or{}:
+      19n
+    case Prim.u32_xor{}:
+      20n
+    case Prim.u32_not{}:
+      21n
+    case Prim.u32_inc{}:
+      22n
+    case Prim.u32_shl{}:
+      23n
+    case Prim.u32_shr{}:
+      24n
+    case Prim.u32_shln{}:
+      25n
+    case Prim.u32_shrn{}:
+      26n
+    case Prim.u32_cmp{}:
+      27n
+    case Prim.u32_is_eq{}:
+      28n
+    case Prim.u32_is_ne{}:
+      29n
+    case Prim.u32_is_lt{}:
+      30n
+    case Prim.u32_is_le{}:
+      31n
+    case Prim.u32_is_gt{}:
+      32n
+    case Prim.u32_is_ge{}:
+      33n
+    case Prim.u32_is_zero{}:
+      34n
+    case Prim.u32_min{}:
+      35n
+    case Prim.u32_max{}:
+      36n
+    case Prim.u32_to_nat{}:
+      37n
+    case Prim.u32_from_nat{}:
+      38n
+    case Prim.byte_is_eq{}:
+      39n
+    case Prim.byte_from_u32{}:
+      40n
+    case Prim.byte_to_u32{}:
+      41n
+    case Prim.bool_not{}:
+      42n
+    case Prim.bool_and{}:
+      43n
+    case Prim.bool_or{}:
+      44n
+    case Prim.bool_xor{}:
+      45n
+    case Prim.bool_cmp{}:
+      46n
+    case Prim.bool_full_add{}:
+      47n
+    case Prim.bool_pick{}:
+      48n
+    case Prim.cmp_is_eq{}:
+      49n
+    case Prim.cmp_is_lt{}:
+      50n
+    case Prim.cmp_is_le{}:
+      51n
+    case Prim.cmp_is_gt{}:
+      52n
+    case Prim.cmp_is_ge{}:
+      53n
+    case Prim.word_zero{}:
+      54n
+    case Prim.word_not{}:
       55n
-    case Prim.word_inc{}:
+    case Prim.word_and{}:
       56n
-    case Prim.word_adc{}:
+    case Prim.word_or{}:
       57n
-    case Prim.word_add{}:
+    case Prim.word_xor{}:
       58n
-    case Prim.word_sub{}:
+    case Prim.word_shl_put{}:
       59n
-    case Prim.word_low{}:
+    case Prim.word_shl{}:
       60n
-    case Prim.word_pad{}:
+    case Prim.word_shr_pad{}:
       61n
-    case Prim.u32_lit0{}:
+    case Prim.word_shr{}:
       62n
+    case Prim.word_cmp_fin{}:
+      63n
+    case Prim.word_inc{}:
+      64n
+    case Prim.word_adc{}:
+      65n
+    case Prim.word_add{}:
+      66n
+    case Prim.word_sub{}:
+      67n
+    case Prim.word_mul_go{}:
+      68n
+    case Prim.word_mul{}:
+      69n
+    case Prim.word_low{}:
+      70n
+    case Prim.word_pad{}:
+      71n
+    case Prim.u32_lit0{}:
+      72n
 
 def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
   match p q:
