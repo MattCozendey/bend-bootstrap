@@ -68,17 +68,14 @@ def room.next(+ws: Sa.Wds(), +w: Nt.Wd, +c: Nt.Ins, +t: U32, +b: Bool, +b2: Bool
 # The depth of a call
 # -------------------
 
-def min.go(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), b) == True{} : Bool}:
+def min.r(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), b) == True{} : Bool}:
   match a b:
     case 0n +b0:
       K.le.of_zero(b0)
     case 1n+_ 0n:
       {==}
     case 1n+p 1n+q:
-      min.go(p, q)
-
-def min.r(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.min(a, b), b) == True{} : Bool}:
-  min.go(a, b)
+      min.r(p, q)
 
 def depth.limit(g: Nt.Fn, +ds: List<&2, Nat>) -> {Nat.is_le(Nt.Fn.depth(g, ds), Nt.Call.limit()) == True{} : Bool}:
   match g:

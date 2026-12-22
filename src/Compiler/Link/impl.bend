@@ -814,6 +814,11 @@ def Sum.next(s: Sum) -> U32:
     case Sum{_, _, _, _, _, x, _}:
       x
 
+def Sum.names(s: Sum) -> Nat:
+  match s:
+    case Sum{_, _, _, m, _, _, _}:
+      m
+
 def Sum.over(s: Sum) -> Nat:
   match s:
     case Sum{_, _, _, _, _, _, o}:
@@ -878,6 +883,12 @@ def Part.sum(p: Part) -> Sum:
   match p:
     case Part{_, i, ss}:
       Slots.sum(ss, i)
+
+# how many bytes the full names of its functions are
+def Part.names(p: Part) -> Nat:
+  match p:
+    case Part{_, i, ss}:
+      Slots.names.size(ss, i)
 
 def Part.size(p: Part) -> Nat:
   match p:
@@ -1450,6 +1461,25 @@ def Linked.over(+l: Linked) -> Part:
   +b = Linked.width(l)
   Part{U32.inc(b), Layout.at(Linked.layout(l), b), Funcs.slots(Pages.over(Linked.pages(l), Nil{}), Nil{})}
 
+# Long names
+# ----------
+#
+# The name of a function has the whole name of its def in it. So the names of a program can
+# take far more bytes than its book: 2^32 for one def with a name of 40,000 bytes and
+# 100,000 functions. When the names of the functions of the defs take 2^26 bytes or more,
+# they are short (Naming).
+
+# n doubled k times
+def Nat.twice(k: Nat, n: Nat) -> Nat:
+  match k:
+    case 0n:
+      n
+    case 1n+j:
+      Nat.twice(j, Nat.double(n))
+
+def Linked.is_full(+l: Linked) -> Bool:
+  Nt.Nat.fits(Nat.twice(6n, Nat.add(Sum.names(Pages.sum(Linked.pages(l))), Part.names(Linked.over(l)))))
+
 # Steps
 # -----
 
@@ -1616,18 +1646,37 @@ def Homes.edits(hs: List<&2, Nt.Home>, +ms: Homes<Member>) -> List<&2, Edit>:
 def Step.whole(+m: Linked, +es: List<&2, Edit>, deep: Nat) -> Step:
   Step.on(Linked.empty(), Linked.edited(Linked.empty(), Linked.runtime(m), es), es, deep)
 
+# the program m, which is made again
+def Step.anew(+m: Linked, deep: Nat) -> Step:
+  Step.whole(m, Homes.edits(Homes.once(Homes.all(Linked.members(m)), Homes.none(Unit)), Linked.members(m)), deep)
+
 def Step.if(same: Bool, l: Linked, +m: Linked, es: List<&2, Edit>, deep: Nat) -> Step:
   match same:
     case True{}:
       Step.on(l, m, es, deep)
     case False{}:
-      Step.whole(m, Homes.edits(Homes.once(Homes.all(Linked.members(m)), Homes.none(Unit)), Linked.members(m)), deep)
+      Step.anew(m, deep)
 
-# the program l with the runtime rt after the edits es. When the first number of the
-# pages or their size is another one, it is made again
+# whether the names of the other functions stay as they are. A short name is a number of
+# another page, so with short names before or after the step all of them can change
+def Step.keeps(s: Step) -> Bool:
+  match s:
+    case Step{+o, l, _, _, _}:
+      Bool.or(Nat.is_eq(Linked.count(o), 0n), Bool.and(Linked.is_full(o), Linked.is_full(l)))
+
+def Step.again(keeps: Bool, s: Step, deep: Nat) -> Step:
+  match keeps:
+    case True{}:
+      s
+    case False{}:
+      Step.anew(Step.linked(s), deep)
+
+# the program l with the runtime rt after the edits es. It is made again when the first
+# number of the pages or their size is another one, and when the names are short
 def Linked.step(+l: Linked, rt: Ob.Obj, +es: List<&2, Edit>) -> Step:
   +m = Linked.edited(l, rt, es)
-  Step.if(Bool.or(Nat.is_eq(Linked.count(l), 0n), Layout.is_eq(Linked.layout(l), Linked.layout(m))), l, m, es, Pages.depth())
+  +s = Step.if(Bool.or(Nat.is_eq(Linked.count(l), 0n), Layout.is_eq(Linked.layout(l), Linked.layout(m))), l, m, es, Pages.depth())
+  Step.again(Step.keeps(s), s, Pages.depth())
 
 # Names
 # -----
@@ -1674,6 +1723,101 @@ def Slots.names(ss: List<&2, Slot>, +i: U32, r: List<&2, Word(8n)>) -> List<&2, 
     case Con{Slot.free{}, rest}:
       Slots.names(rest, U32.inc(i), r)
 
+# how a program names its functions
+type Naming is Data:
+  Naming.full{}
+  # only the function 0 of a def's home has a full name. Each other one has the number of
+  # that one in the module, in decimal digits: a full name of a def's function has a sign
+  # in it, so it is not a number. The runtime's functions keep their names, which are
+  # short. ms: the homes with their numbers
+  Naming.short{ms: Homes<Member>}
+
+def Naming.if(full: Bool, ms: Homes<Member>) -> Naming:
+  match full:
+    case True{}:
+      Naming.full{}
+    case False{}:
+      Naming.short{ms}
+
+def Linked.naming(+l: Linked) -> Naming:
+  Naming.if(Linked.is_full(l), Linked.members(l))
+
+def Digits.one(one: Bool) -> List<&2, U32>:
+  match one:
+    case True{}:
+      [49]
+    case False{}:
+      Nil{}
+
+# the digits of 2 * n, or of 2 * n + 1. ds: those of n
+def Digits.twice(ds: List<&2, U32>, one: Bool) -> List<&2, U32>:
+  match ds:
+    case Nil{}:
+      Digits.one(one)
+    case Con{+d, rest}:
+      +x = U32.add(U32.add(d, U32.sub(d, 48)), Bool.to_u32(one))
+      +more = U32.is_lt(57, x)
+      Con{Bool.pick(U32, more, U32.sub(x, 10), x), Digits.twice(rest, more)}
+
+# the digits of the number that the n lowest bits of x are
+def Bits.digits(n: Nat, +x: U32) -> List<&2, U32>:
+  match n:
+    case 0n:
+      [48]
+    case 1n+p:
+      Digits.twice(Bits.digits(p, U32.shr(x)), Bool.not(Nm.Bit.is_zero(x)))
+
+# the function u of the home h, which has a short name: the digits of its number; None{}: it
+# has its full name. a: Home.hash(h)
+def Short.digits(h: Nt.Home, u: Nat, +a: U32, ms: Homes<Member>) -> Maybe<&2, List<&2, U32>>:
+  match h u:
+    case Nt.Home.def{s, k} 1n+_:
+      Some{Bits.digits(32n, Ob.Fns.at(Member.fns(Nm.Trie.find(Member, Homes.side(Member, s, ms), a, a, k)), 0n))}
+    case _ _:
+      None{}
+
+# a name with its size, then r. ds, m: the digits of the function's own number and how many
+# bytes the full name has
+def Short.name(q: Maybe<&2, List<&2, U32>>, h: Nt.Home, ds: List<&2, U32>, m: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match q:
+    case Some{+es}:
+      By.Uleb.nat(List.length(&2, U32, es), Digits.put(es, r))
+    case None{}:
+      By.Uleb.nat(m, Home.name(h, ds, r))
+
+def Short.size(q: Maybe<&2, List<&2, U32>>, m: Nat) -> Nat:
+  match q:
+    case Some{es}:
+      Sized.room(List.length(&2, U32, es))
+    case None{}:
+      Sized.room(m)
+
+# as Slots.names, with short names
+def Slots.short(ss: List<&2, Slot>, +i: U32, +ms: Homes<Member>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match ss:
+    case Nil{}:
+      r
+    case Con{Slot.fn{Func{_, +h, u, a, ds, m, _, _}}, rest}:
+      By.Uleb(i, Short.name(Short.digits(h, u, a, ms), h, ds, m, Slots.short(rest, U32.inc(i), ms, r)))
+    case Con{Slot.free{}, rest}:
+      Slots.short(rest, U32.inc(i), ms, r)
+
+def Slots.short.size(ss: List<&2, Slot>, +i: U32, +ms: Homes<Member>) -> Nat:
+  match ss:
+    case Nil{}:
+      0n
+    case Con{Slot.fn{Func{_, h, u, a, _, m, _, _}}, rest}:
+      Nat.add(Nat.add(Uleb.room(i), Short.size(Short.digits(h, u, a, ms), m)), Slots.short.size(rest, U32.inc(i), ms))
+    case Con{Slot.free{}, rest}:
+      Slots.short.size(rest, U32.inc(i), ms)
+
+def Slots.named(ss: List<&2, Slot>, i: U32, n: Naming, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match n:
+    case Naming.full{}:
+      Slots.names(ss, i, r)
+    case Naming.short{ms}:
+      Slots.short(ss, i, ms, r)
+
 def Slots.types(ss: List<&2, Slot>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match ss:
     case Nil{}:
@@ -1707,7 +1851,7 @@ type Patch is Data:
   Patch.table{n: Nat, a: Nat, z: Nat}
   Patch.code{n: Nat, size: Nat}
   Patch.names{k: Nat, z: Nat}
-  Patch.part{p: Part}
+  Patch.part{p: Part, n: Naming}
   Patch.fn{i: U32, b: Ob.Body, t: Ob.Rows}
 
 def Put.number(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
@@ -1751,8 +1895,8 @@ def Patch.pieces(p: Patch) -> List<&2, Piece>:
       [Piece{67, 0, Head.code(n, size)}]
     case Patch.names{k, z}:
       [Piece{72, 0, Head.names(k, z)}]
-    case Patch.part{Part{+j, +i, +ss}}:
-      [Piece{84, j, Slots.types(ss, Nil{})}, Piece{88, j, Slots.entries(ss, i, Nil{})}, Piece{77, j, Slots.names(ss, i, Nil{})}]
+    case Patch.part{Part{+j, +i, +ss}, n}:
+      [Piece{84, j, Slots.types(ss, Nil{})}, Piece{88, j, Slots.entries(ss, i, Nil{})}, Piece{77, j, Slots.named(ss, i, n, Nil{})}]
     case Patch.fn{i, b, t}:
       [Piece{70, i, Ob.Body.bytes(b, t, Nil{})}]
 
@@ -1777,7 +1921,7 @@ def Patch.room(p: Patch) -> Nat:
   match p:
     case Patch.fn{_, b, _}:
       Nat.add(9n, Body.room(b))
-    case Patch.part{_}:
+    case Patch.part{_, _}:
       U32.to_nat(4000)
     case _:
       U32.to_nat(400)
@@ -1814,41 +1958,41 @@ def Slots.are_same(ss: List<&2, Slot>, ts: List<&2, Slot>) -> Bool:
     case _ _:
       False{}
 
-def Part.patch.if(same: Bool, ss: List<&2, Slot>, q: Part, r: List<&2, Patch>) -> List<&2, Patch>:
+def Part.patch.if(same: Bool, ss: List<&2, Slot>, q: Part, n: Naming, r: List<&2, Patch>) -> List<&2, Patch>:
   match same q:
     case True{} _:
       r
     case False{} Part{j, +i, +ts}:
-      Con{Patch.part{Part{j, i, ts}}, Slots.frees(ss, ts, i, r)}
+      Con{Patch.part{Part{j, i, ts}, n}, Slots.frees(ss, ts, i, r)}
 
 # what changes at the part q, whose numbers were ss, but for the functions; then r. None{}:
-# the part is new
-def Part.patch(ss: Maybe<&2, List<&2, Slot>>, +q: Part, r: List<&2, Patch>) -> List<&2, Patch>:
+# the part is new. n: how the functions are named
+def Part.patch(ss: Maybe<&2, List<&2, Slot>>, +q: Part, n: Naming, r: List<&2, Patch>) -> List<&2, Patch>:
   match ss:
     case Some{+ss0}:
-      Part.patch.if(Slots.are_same(ss0, Part.slots(q)), ss0, q, r)
+      Part.patch.if(Slots.are_same(ss0, Part.slots(q)), ss0, q, n, r)
     case None{}:
-      Part.patch.if(False{}, Nil{}, q, r)
+      Part.patch.if(False{}, Nil{}, q, n, r)
 
 # the same for a page, when it is there
-def Page.patch(ts: Maybe<&2, List<&2, Slot>>, ss: Maybe<&2, List<&2, Slot>>, j: U32, i: U32, r: List<&2, Patch>) -> List<&2, Patch>:
+def Page.patch(ts: Maybe<&2, List<&2, Slot>>, ss: Maybe<&2, List<&2, Slot>>, j: U32, i: U32, n: Naming, r: List<&2, Patch>) -> List<&2, Patch>:
   match ts:
     case Some{ts0}:
-      Part.patch(ss, Part{j, i, ts0}, r)
+      Part.patch(ss, Part{j, i, ts0}, n, r)
     case None{}:
       r
 
 # the same for the pages u, which were t before the changes cs
-def Pages.patches(d: Nat, t: Pages, u: Pages, cs: Changes, +a: U32, +y: Layout, r: List<&2, Patch>) -> List<&2, Patch>:
+def Pages.patches(d: Nat, t: Pages, u: Pages, cs: Changes, +a: U32, +y: Layout, +n: Naming, r: List<&2, Patch>) -> List<&2, Patch>:
   match d cs:
     case _ Changes.none{}:
       r
     case 0n _:
-      Page.patch(Pages.slots(u), Pages.slots(t), U32.inc(a), Layout.at(y, a), r)
+      Page.patch(Pages.slots(u), Pages.slots(t), U32.inc(a), Layout.at(y, a), n, r)
     case 1n++e +c0:
       +t0 = t
       +u0 = u
-      Pages.patches(e, Pages.lo(t0), Pages.lo(u0), Changes.lo(c0), a, y, Pages.patches(e, Pages.hi(t0), Pages.hi(u0), Changes.hi(c0), U32.add(a, U32.shln(1, e)), y, r))
+      Pages.patches(e, Pages.lo(t0), Pages.lo(u0), Changes.lo(c0), a, y, n, Pages.patches(e, Pages.hi(t0), Pages.hi(u0), Changes.hi(c0), U32.add(a, U32.shln(1, e)), y, n, r))
 
 # Functions that are not what they were
 # -------------------------------------
@@ -1960,9 +2104,30 @@ def Homes.patches(hs: List<&2, Nt.Home>, +o: Linked, +l: Linked, r: List<&2, Pat
 # Programs as bytes
 # -----------------
 
-# all but the part of the functions that found no place
+# the part of the runtime
+def Linked.first(l: Linked) -> Part:
+  Part{0, 0, Runtime.slots(Linked.runtime(l))}
+
+def Linked.parts(+l: Linked) -> List<&2, Part>:
+  Con{Linked.first(l), Pages.parts(Pages.depth(), Linked.pages(l), 0, Linked.layout(l), [Linked.over(l)])}
+
+def Parts.short.size(ps: List<&2, Part>, +ms: Homes<Member>) -> Nat:
+  match ps:
+    case Nil{}:
+      0n
+    case Con{Part{_, i, ss}, rest}:
+      Nat.add(Slots.short.size(ss, i, ms), Parts.short.size(rest, ms))
+
+# the sum s of the program l, when its functions are named so
+def Sum.named(n: Naming, s: Sum, l: Linked) -> Sum:
+  match n s:
+    case Naming.full{} s0:
+      s0
+    case Naming.short{ms} Sum{size, tz, es, _, top, x, o}:
+      Sum{size, tz, es, Parts.short.size(Linked.parts(l), ms), top, x, o}
+
 def Linked.sum(+l: Linked) -> Sum:
-  Sum.add(Slots.sum(Runtime.slots(Linked.runtime(l)), 0), Sum.add(Pages.sum(Linked.pages(l)), Part.sum(Linked.over(l))))
+  Sum.named(Linked.naming(l), Sum.add(Slots.sum(Runtime.slots(Linked.runtime(l)), 0), Sum.add(Pages.sum(Linked.pages(l)), Part.sum(Linked.over(l)))), l)
 
 # how many numbers there are
 def Linked.size(+l: Linked) -> Nat:
@@ -1997,10 +2162,6 @@ def Heads.patches(s: Sum, +n: Nat, p: U32, k: Nat, a: Nat, r: List<&2, Patch>) -
     case Sum{size, _, es, z, _, _, _}:
       Con{Patch.count{U32.from_nat(n), p}, Con{Patch.table{n, a, es}, Con{Patch.code{n, size}, Con{Patch.names{k, z}, r}}}}
 
-# the part of the runtime
-def Linked.first(l: Linked) -> Part:
-  Part{0, 0, Runtime.slots(Linked.runtime(l))}
-
 def Slots.some(ss: List<&2, Slot>) -> Maybe<&2, List<&2, Slot>>:
   match ss:
     case Nil{}:
@@ -2021,25 +2182,18 @@ def Step.patches(s: Step, hs: List<&2, Nt.Home>) -> List<&2, Patch>:
       +z = Linked.sum(l)
       +n = Linked.size(l)
       +q = Linked.over(l)
+      +names = Linked.naming(l)
       Heads.patches(z, n, U32.inc(U32.inc(Linked.width(l))), Linked.funcs(l), Linked.alloc(l),
         Start.patch(Start.is_same(Linked.sum(o), z, Linked.size(o), n), z, n,
-          Part.patch(Linked.starts(o), Linked.first(l),
-            Pages.patches(Pages.depth(), Linked.pages(o), Linked.pages(l), cs, 0, Linked.layout(l),
-              Part.patch(Part.old(Linked.over(o), q), q, Homes.patches(Con{Nt.Home.rt{}, hs}, o, l, Nil{}))))))
+          Part.patch(Linked.starts(o), Linked.first(l), names,
+            Pages.patches(Pages.depth(), Linked.pages(o), Linked.pages(l), cs, 0, Linked.layout(l), names,
+              Part.patch(Part.old(Linked.over(o), q), q, names, Homes.patches(Con{Nt.Home.rt{}, hs}, o, l, Nil{}))))))
 
 # the section of the types has about n^2 / 2 bytes for functions that take up to n words
 def Sum.fits(s: Sum) -> Bool:
   match s:
     case Sum{size, _, _, z, top, _, _}:
       Bool.and(U32.is_lt(top, 32768), Bool.and(Nt.Nat.fits(Nat.add(5n, size)), Nt.Nat.fits(Nat.add(32n, z))))
-
-# n doubled k times
-def Nat.twice(k: Nat, n: Nat) -> Nat:
-  match k:
-    case 0n:
-      n
-    case 1n+j:
-      Nat.twice(j, Nat.double(n))
 
 # whether the numbers of l fit into the format: fewer than 2^27 functions and numbers, 2^21
 # pages and 2^24 labels that are not the first with their bits, and sections of fewer than
@@ -2105,27 +2259,24 @@ def Parts.code(ps: List<&2, Part>, +ts: Homes<Ob.Rows>, +t0: Ob.Rows, r: List<&2
     case Con{Part{_, _, ss}, rest}:
       Slots.code(ss, ts, t0, Parts.code(rest, ts, t0, r))
 
-def Parts.names(ps: List<&2, Part>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+def Parts.names(ps: List<&2, Part>, +n: Naming, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match ps:
     case Nil{}:
       r
     case Con{Part{_, i, ss}, rest}:
-      Slots.names(ss, i, Parts.names(rest, r))
+      Slots.named(ss, i, n, Parts.names(rest, n, r))
 
-def Linked.parts(+l: Linked) -> List<&2, Part>:
-  Con{Linked.first(l), Pages.parts(Pages.depth(), Linked.pages(l), 0, Linked.layout(l), [Linked.over(l)])}
-
-def Module.of(s: Sum, +n: Nat, a: Nat, k: Nat, +ps: List<&2, Part>, ts: Homes<Ob.Rows>, t0: Ob.Rows) -> List<&2, Word(8n)>:
+def Module.of(s: Sum, +n: Nat, a: Nat, k: Nat, +ps: List<&2, Part>, names: Naming, ts: Homes<Ob.Rows>, t0: Ob.Rows) -> List<&2, Word(8n)>:
   match s:
     case Sum{size, tz, es, z, top, _, _}:
       List.append(&2, Word(8n), Head.start(top, n, tz), Parts.types(ps,
         List.append(&2, Word(8n), Head.table(n, a, es), Parts.entries(ps,
           List.append(&2, Word(8n), Head.code(n, size), Parts.code(ps, ts, t0,
-            List.append(&2, Word(8n), Head.names(k, z), Parts.names(ps, Nil{}))))))))
+            List.append(&2, Word(8n), Head.names(k, z), Parts.names(ps, names, Nil{}))))))))
 
 # the module of the program l
 def Linked.bytes(+l: Linked) -> List<&2, Word(8n)>:
-  Module.of(Linked.sum(l), Linked.size(l), Linked.alloc(l), Linked.funcs(l), Linked.parts(l), Homes.rows(Linked.members(l), l), Linked.rows(Linked.runtime(l), l))
+  Module.of(Linked.sum(l), Linked.size(l), Linked.alloc(l), Linked.funcs(l), Linked.parts(l), Linked.naming(l), Homes.rows(Linked.members(l), l), Linked.rows(Linked.runtime(l), l))
 
 def Linked.module.if(fits: Bool, l: Linked) -> Maybe<&2, List<&2, Word(8n)>>:
   match fits:

@@ -19,7 +19,7 @@ import ./place.bend as Pc
 import ./state.bend as Sa
 import ./world.bend as Wl
 import ./does.bend as Do
-import ./ins_call.bend as Ic
+import ./calls.bend as Cs
 import ./host.bend as Ho
 import ./turn.bend as Tu
 
@@ -153,14 +153,6 @@ def Total(rs: List<&2, Bs()>, +b: Nat) -> Nat:
     case Con{_, rest}:
       Nat.add(b, Total(rest, b))
 
-# what the functions do, for each turn of a session with j answers
-def Many(j: Nat, -k: Nat, -fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -fs: List<&2, Nt.Fun>, -bs: List<&2, Nat>) -> Kind(&1):
-  match j:
-    case 0n:
-      Unit
-    case 1n+i:
-      Sigma<&1, &1, Ic.Calls(k, fx, o, n, fs, bs), x => Sigma<&1, &1, Ic.Calls(k, fx, o, n, fs, bs), y => Many(i, k, fx, o, n, fs, bs)>>
-
 def total.le(rs: List<&2, Bs()>, +b: Nat) -> {Nat.is_le(b, Total(rs, b)) == True{} : Bool}:
   match rs:
     case Nil{}:
@@ -215,7 +207,7 @@ def asked(+req: Bs(), +s: Nt.State, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, -o: Ms
 
 # a request with the answer i. ih: the turns after it
 def next(+i: Bs(), +rest: List<&2, Bs()>, +req: Bs(), +s: Nt.State, +k: Nat, +g: Nat, +ps: List<&2, Nt.Part>, +r0: Sa.Wds(), +pages: Nat, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +bs: List<&2, Nat>, +w: Wl.World(Nt.Parts.funs(ps), fx, o, n, Nt.Parts.funs(ps), bs), +cs: Do.Asks(), -u: Wm.Wasm.Turn,
-  ca: Ic.Calls(k, fx, o, n, Nt.Parts.funs(ps), bs), cr: Ic.Calls(k, fx, o, n, Nt.Parts.funs(ps), bs), z: Tu.Asks(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u),
+  +md: Nu.Made(n), z: Tu.Asks(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u),
   ih: @+l: Nat -> @+ds: Do.Asks() -> @-v: Wm.Wasm.Turn -> Tu.Turned(Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, l, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, ds, v) ->
     Ended(Nt.Program.turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}), k, l, Total(rest, Tu.Cost(k, Nt.Parts.funs(ps), n)), ds, Wm.Wasm.run_session.turn(rest, v))) ->
   Ended(Nt.End.after(req, Nt.Program.turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages})), k, g, Total(Con{i, rest}, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(Con{i, rest}, u)):
@@ -233,10 +225,10 @@ def next(+i: Bs(), +rest: List<&2, Bs()>, +req: Bs(), +s: Nt.State, +k: Nat, +g:
   +inst = {Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), ds} : Wm.Wasm.Instance}
   %Equal.sym(Wm.Wasm.Turn, u, Wm.Wasm.Turn.effect{req, inst, l}, e) : Ended(Nt.End.after(req, Nt.Program.turns(rest, t, k, q)), k, g, Total(Con{i, rest}, b), cs, Wm.Wasm.run_session.turn(Con{i, rest}, _))
   after(Nt.Program.turns(rest, t, k, q), req, k, g, l, b, Total(rest, b), cs, ds, Wm.Wasm.run_session.turn(rest, Wm.Wasm.turn(l, inst, i)), hk, l1, l2,
-    ih(l, ds, Wm.Wasm.turn(l, inst, i), Tu.turn(k, l, i, ps, r0, pages, s, fx, a, r, h, o, n, bs, w, gl, mem, ds, hg, ca, cr)))
+    ih(l, ds, Wm.Wasm.turn(l, inst, i), Tu.turn(k, l, i, ps, r0, pages, s, fx, a, r, h, o, n, bs, w, gl, mem, ds, hg, Cs.calls(k, fx, o, n, Nt.Parts.funs(ps), bs, w, md), Cs.calls(k, fx, o, n, Nt.Parts.funs(ps), bs, w, md))))
 
 def turns(rs: List<&2, Bs()>, t: Nt.Turn, +k: Nat, +g: Nat, +ps: List<&2, Nt.Part>, +r0: Sa.Wds(), +pages: Nat, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +bs: List<&2, Nat>, +w: Wl.World(Nt.Parts.funs(ps), fx, o, n, Nt.Parts.funs(ps), bs), +cs: Do.Asks(), -u: Wm.Wasm.Turn,
-  cal: Many(List.length(&2, Bs(), rs), k, fx, o, n, Nt.Parts.funs(ps), bs), x: Tu.Turned(t, k, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u)) -> Ended(Nt.Program.turns(rs, t, k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}), k, g, Total(rs, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(rs, u)):
+  +md: Nu.Made(n), x: Tu.Turned(t, k, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u)) -> Ended(Nt.Program.turns(rs, t, k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}), k, g, Total(rs, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(rs, u)):
   match rs t:
     case Nil{} Nt.Turn.halt{+out}:
       over(Nt.End.halt{Nil{}, out}, Wm.Wasm.Turn.halt{out}, Nil{}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
@@ -266,21 +258,17 @@ def turns(rs: List<&2, Bs()>, t: Nt.Turn, +k: Nat, +g: Nat, +ps: List<&2, Nt.Par
       Tu.later.of(Tu.Early(g, Tu.Cost(k, Nt.Parts.funs(ps), n), u), Tu.Refused(cs, u), Tu.Asks(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u), Early(g, Tu.Cost(k, Nt.Parts.funs(ps), n), Wm.Wasm.run_session.turn(Nil{}, u)), Refused(cs, Wm.Wasm.run_session.turn(Nil{}, u)), {Wm.Wasm.run_session.turn(Nil{}, u) == Wm.Wasm.SessionOutcome.yield{[req]} : Out()},
         v => early.last(Nil{}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), u, v), v => refused.last(Nil{}, cs, u, v), v => asked(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u, v), x)
     case Con{+i, +rest} Nt.Turn.ask{+req, +s}:
-      (ca, c2) = cal
-      (cr, c3) = c2
       match x:
         case Inl{z}:
           early(Nt.End.after(req, Nt.Program.turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages})), k, g, Total(Con{i, rest}, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(Con{i, rest}, u), early.last(Con{i, rest}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), u, z))
         case Inr{Inl{z}}:
           refused(Nt.End.after(req, Nt.Program.turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages})), k, g, Total(Con{i, rest}, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(Con{i, rest}, u), refused.last(Con{i, rest}, cs, u, z))
         case Inr{Inr{z}}:
-          next(i, rest, req, s, k, g, ps, r0, pages, fx, a, r, h, o, n, bs, w, cs, u, ca, cr, z, l => ds => v => y => turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, l, ps, r0, pages, fx, a, r, h, o, n, bs, w, ds, v, c3, y))
+          next(i, rest, req, s, k, g, ps, r0, pages, fx, a, r, h, o, n, bs, w, cs, u, md, z, l => ds => v => y => turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, l, ps, r0, pages, fx, a, r, h, o, n, bs, w, ds, v, md, y))
 
 # a session of an instance in the state s, with the first input i
 def session(+k: Nat, +g: Nat, +i: Bs(), +rs: List<&2, Bs()>, +ps: List<&2, Nt.Part>, +r0: Sa.Wds(), +pages: Nat, +s: Nt.State, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +bs: List<&2, Nat>, +w: Wl.World(Nt.Parts.funs(ps), fx, o, n, Nt.Parts.funs(ps), bs),
-  +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +cs: Do.Asks(), +hg: Do.Glob(fx, n, gl, mem, s), cal: Many(1n+List.length(&2, Bs(), rs), k, fx, o, n, Nt.Parts.funs(ps), bs)) ->
+  +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +cs: Do.Asks(), +hg: Do.Glob(fx, n, gl, mem, s), +md: Nu.Made(n)) ->
   Ended(Nt.Program.turns(rs, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}), k, g, Total(rs, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(rs, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, i))):
-  (ca, c2) = cal
-  (cr, c3) = c2
-  turns(rs, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, g, ps, r0, pages, fx, a, r, h, o, n, bs, w, cs, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, i), c3,
-    Tu.turn(k, g, i, ps, r0, pages, s, fx, a, r, h, o, n, bs, w, gl, mem, cs, hg, ca, cr))
+  turns(rs, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, g, ps, r0, pages, fx, a, r, h, o, n, bs, w, cs, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, i), md,
+    Tu.turn(k, g, i, ps, r0, pages, s, fx, a, r, h, o, n, bs, w, gl, mem, cs, hg, Cs.calls(k, fx, o, n, Nt.Parts.funs(ps), bs, w, md), Cs.calls(k, fx, o, n, Nt.Parts.funs(ps), bs, w, md)))

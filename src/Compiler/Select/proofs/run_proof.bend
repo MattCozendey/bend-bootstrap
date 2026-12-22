@@ -84,3 +84,108 @@ def Sp.a_run_says_what_flow_says(p, ok, i, rs, safe, n, max, few, oks, said):
   match p:
     case Fs.Prog{+st, +ps}:
       says.law(max, st, ps, i, rs, Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), safe, said, says.run(st, ps, ok, n, i, rs, max, oks, few))
+
+# It is never wrong
+# -----------------
+
+def is_wrong(e: Nt.End) -> Bool:
+  match e:
+    case Nt.End.wrong{}:
+      True{}
+    case _:
+      False{}
+
+def is_memory(e: Nt.End) -> Bool:
+  match e:
+    case Nt.End.memory{}:
+      True{}
+    case _:
+      False{}
+
+def said.not(e: Nt.End, h: {Sp.End.is_said(e) == True{} : Bool}) -> {is_wrong(e) == False{} : Bool}:
+  match e:
+    case Nt.End.wrong{}:
+      K.ff({is_wrong(Nt.End.wrong{}) == False{} : Bool}, h)
+    case Nt.End.halt{_, _}:
+      {==}
+    case Nt.End.yield{_}:
+      {==}
+    case Nt.End.memory{}:
+      {==}
+    case Nt.End.none{}:
+      {==}
+    case Nt.End.trap{}:
+      {==}
+    case Nt.End.more{}:
+      {==}
+
+def wrong.no(-e: Nt.End, h: {is_wrong(e) == False{} : Bool}, g: {e == Nt.End.wrong{} : Nt.End}) -> Empty:
+  K.ft(Empty, (%g : {is_wrong(_) == False{} : Bool}; h))
+
+def never.law(+max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +e: Nt.End, safe: Fs.Safe(Fs.Prog{st, ps}, i, rs), h: An.Says(Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, max, st, ps}), rs, None{}, i, e)) -> {is_wrong(e) == False{} : Bool}:
+  match h:
+    case Inl{Tuple{+m, w}}:
+      Empty.absurd({is_wrong(e) == False{} : Bool}, safe(m)(w))
+    case Inr{Inl{g}}:
+      %Equal.sym(Nt.End, e, Nt.End.more{}, g) : {is_wrong(_) == False{} : Bool}
+      {==}
+    case Inr{Inr{Inl{g}}}:
+      %Equal.sym(Nt.End, e, Nt.End.memory{}, g) : {is_wrong(_) == False{} : Bool}
+      {==}
+    case Inr{Inr{Inr{Tuple{_, Tuple{_, said}}}}}:
+      said.not(e, said)
+
+def Sp.a_run_is_never_wrong(p, ok, i, rs, safe, n, max, few, oks):
+  match p:
+    case Fs.Prog{+st, +ps}:
+      +h = {never.law(max, st, ps, i, rs, Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), safe, says.run(st, ps, ok, n, i, rs, max, oks, few)) : {is_wrong(Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks)) == False{} : Bool}}
+      g => wrong.no(Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), h, g)
+
+# What Flow says
+# --------------
+
+def goes.from(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +w: Nat, +lim: Rg.Lim.room(Ss.Fix{y, q, max, st, ps}, w), +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +known: An.Known(q, w, Con{i, rs}), +ww: Gc.Le(Fs.Turn.words(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), None{}, i), w), +wr: Gc.Le(Fs.Flow.turns.words(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps})), w),
+  +said: {Sp.End.is_said(Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}))) == True{} : Bool}, +s: Nt.State, h: Rq.Start(Ss.Fix{y, q, max, st, ps}, s)) -> An.Goes(q, Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps})), Nt.Program.turns(rs, Nt.Program.turn(n, Ls.Source.program(So.Source.of(y, st, ps)), i, s), n, Ls.Source.program(So.Source.of(y, st, ps))), n, Nat.add(An.Turn.bound(Ss.Fix{y, q, max, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), None{}, i), Ss.Fix{y, q, max, st, ps}, 1n+j))):
+  match h:
+    case Tuple{+h0, Tuple{e, +ready}}:
+      %Equal.sym(Nt.State, s, Ss.Here.state(h0), e) : An.Goes(q, Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps})), Nt.Program.turns(rs, Nt.Program.turn(n, Ls.Source.program(So.Source.of(y, st, ps)), i, _), n, Ls.Source.program(So.Source.of(y, st, ps))), n, Nat.add(An.Turn.bound(Ss.Fix{y, q, max, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), None{}, i), Ss.Fix{y, q, max, st, ps}, 1n+j)))
+      Se.goes(rs, y, q, max, st, ps, fine, w, lim, n, None{}, i, j, h0, ready, known, ww, wr, said)
+
+# there are pages enough, or nothing is known of the memory
+def Has(+q: Gc.Lim, +max: Nat) -> Data:
+  Gc.Alt({Hp.Lim.is_none(q) == True{} : Bool}, Gc.Le(Rt.Start.pages(), max))
+
+def full.goes(+q: Gc.Lim, +z: Nt.End, +n: Nat, +b: Nat, +max: Nat, h: Has(q, max), eb: {Nat.is_le(Rt.Start.pages(), max) == False{} : Bool}) -> An.Goes(q, z, Nt.End.memory{}, n, b):
+  match h:
+    case Inl{none}:
+      Inr{Inl{({==}, none)}}
+    case Inr{le}:
+      K.ft(An.Goes(q, z, Nt.End.memory{}, n, b), (%le : {_ == False{} : Bool}; eb))
+
+def goes.if(b: Bool, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), +w: Nat, +lim: Rg.Lim.room(Ss.Fix{Rt.Layout.main(), q, max, st, ps}, w), +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +known: An.Known(q, w, Con{i, rs}), +ww: Gc.Le(Fs.Turn.words(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), w), +wr: Gc.Le(Fs.Flow.turns.words(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps})), w), +said: {Sp.End.is_said(Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}))) == True{} : Bool}, +oks: List<&2, Bool>, +has: Has(q, max), most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), grants: Gc.Lim.grants(Rt.Layout.main(), q, max, oks), eb: {Nat.is_le(Rt.Start.pages(), max) == b : Bool}) -> An.Goes(q, Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps})), Rq.Run.if(b, Nt.Program.turns(rs, Nt.Program.turn(n, Ls.Source.program(So.Source.of(Rt.Layout.main(), st, ps)), i, Gc.Start.state(Rt.Layout.main(), max, oks)), n, Ls.Source.program(So.Source.of(Rt.Layout.main(), st, ps)))), n, Nat.add(An.Turn.bound(Ss.Fix{Rt.Layout.main(), q, max, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), Ss.Fix{Rt.Layout.main(), q, max, st, ps}, 1n+j))):
+  match b:
+    case True{}:
+      %if.true(Nt.Program.turns(rs, Nt.Program.turn(n, Ls.Source.program(So.Source.of(Rt.Layout.main(), st, ps)), i, Gc.Start.state(Rt.Layout.main(), max, oks)), n, Ls.Source.program(So.Source.of(Rt.Layout.main(), st, ps)))) : An.Goes(q, Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps})), _, n, Nat.add(An.Turn.bound(Ss.Fix{Rt.Layout.main(), q, max, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), Ss.Fix{Rt.Layout.main(), q, max, st, ps}, 1n+j)))
+      goes.from(Rt.Layout.main(), q, max, st, ps, fine, w, lim, n, i, rs, j, known, ww, wr, said, Gc.Start.state(Rt.Layout.main(), max, oks), Rq.start(Rt.Layout.main(), q, max, st, ps, Gl.fine.main(), oks, start.le(max, eb), most, grants))
+    case False{}:
+      %if.false(Nt.Program.turns(rs, Nt.Program.turn(n, Ls.Source.program(So.Source.of(Rt.Layout.main(), st, ps)), i, Gc.Start.state(Rt.Layout.main(), max, oks)), n, Ls.Source.program(So.Source.of(Rt.Layout.main(), st, ps)))) : An.Goes(q, Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps})), _, n, Nat.add(An.Turn.bound(Ss.Fix{Rt.Layout.main(), q, max, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), Ss.Fix{Rt.Layout.main(), q, max, st, ps}, 1n+j)))
+      full.goes(q, Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps})), n, Nat.add(An.Turn.bound(Ss.Fix{Rt.Layout.main(), q, max, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), Ss.Fix{Rt.Layout.main(), q, max, st, ps}, 1n+j)), max, has, eb)
+
+# LAW: when Flow says something within 1 + j steps for each turn, the run says the same
+def goes.run(+q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), +w: Nat, +lim: Rg.Lim.room(Ss.Fix{Rt.Layout.main(), q, max, st, ps}, w), +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +known: An.Known(q, w, Con{i, rs}), +ww: Gc.Le(Fs.Turn.words(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), w), +wr: Gc.Le(Fs.Flow.turns.words(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps})), w), +said: {Sp.End.is_said(Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}))) == True{} : Bool}, +oks: List<&2, Bool>, +has: Has(q, max), most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), grants: Gc.Lim.grants(Rt.Layout.main(), q, max, oks)) -> An.Goes(q, Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps})), Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), n, Nat.add(An.Turn.bound(Ss.Fix{Rt.Layout.main(), q, max, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), Ss.Fix{Rt.Layout.main(), q, max, st, ps}, 1n+j))):
+  %Equal.sym(Nt.End, Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), Rq.Run.if(Nat.is_le(Rt.Start.pages(), max), Nt.Program.turns(rs, Nt.Program.turn(n, Ls.Source.program(So.Source.of(Rt.Layout.main(), st, ps)), i, Gc.Start.state(Rt.Layout.main(), max, oks)), n, Ls.Source.program(So.Source.of(Rt.Layout.main(), st, ps)))), Rq.main.run(st, ps, n, i, rs, max, oks)) : An.Goes(q, Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps})), _, n, Nat.add(An.Turn.bound(Ss.Fix{Rt.Layout.main(), q, max, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), q, max, st, ps}), None{}, i), Ss.Fix{Rt.Layout.main(), q, max, st, ps}, 1n+j)))
+  goes.if(Nat.is_le(Rt.Start.pages(), max), q, max, st, ps, fine, w, lim, n, i, rs, j, known, ww, wr, said, oks, has, most, grants, {==})
+
+# with no step nothing is said
+def zero.said(-g: Type, rs: List<&2, List<&2, Word(8n)>>, -bs: List<&2, Fl.Block>, h: {Sp.End.is_said(Fs.Flow.turns(rs, Fs.Turn.more{}, 0n, bs)) == True{} : Bool}) -> g:
+  match rs:
+    case Nil{}:
+      K.ff(g, h)
+    case Con{_, _}:
+      K.ff(g, h)
+
+# all engines
+# -----------
+
+def Top(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> Ss.Fix:
+  Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, 65536n, st, ps}

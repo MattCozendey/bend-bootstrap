@@ -611,7 +611,8 @@ def Output.put() -> Nt.Ins:
   Nt.Ins.put{L(1n), L(2n), L(7n), Go(Rt.output(), [L(6n), L(1n), Nt.Exp.op{Nt.Op.add{}, L(2n), N(1n)}, L(3n)])}
 
 # v, a, x, st: put the bytes of the list v at a, from the byte x on; then end
-# with the status st
+# with the status st. An empty output is at the address 0, since a can be the end
+# of the largest memory, which does not fit in a slot
 def Fun.output() -> Nt.Fun:
   +con = Pg.Program.name.con()
   Def(Rt.output(), 4n, Ctor(L(0n), If.ctor(con, 2n, L(4n),
@@ -620,7 +621,7 @@ def Fun.output() -> Nt.Fun:
         Nt.Ins.let{Nt.Exp.op{Nt.Op.at{}, L(1n), L(2n)}, Lt(L(8n), Reg(Nt.Reg.end()), Output.put(),
           Nt.Ins.call{Rt.ensure(), [Plus(L(8n), N(1n))], If1(Nt.Test.none{}, L(9n), Ret(Nt.Status.memory()), Output.put())})}}}},
     If.ctor(Pg.Program.name.nil(), 0n, L(4n),
-      Nt.Ins.store{A(0n), 0n, Nt.Exp.op{Nt.Op.slot{}, L(1n), L(2n)}, Nt.Ins.ret{L(3n)}},
+      Nt.Ins.store{A(0n), 0n, Nt.Exp.op{Nt.Op.slot{}, Nt.Exp.if{Nt.Test.eq{}, L(2n), N(0n), A(0n), L(1n)}, L(2n)}, Nt.Ins.ret{L(3n)}},
       Sl.Ins.stuck()))))
 
 # w: the Word of 8 bits that w is, or none

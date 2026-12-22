@@ -49,8 +49,29 @@ THE SIMULATION: the code of Emit does in Wasm what Native says
  sim_code.bend, sim_op_exp.bend: how the codes of parts go one after another
  sim_exp.bend  exp: the code of any valid expression pushes its word
 
+
+THE INSTRUCTIONS: calls.bend is the end of this part
+ does.bend     Does(r, k, fx, c, a, ...): from the configuration c the run does what the result r of Native says, in at
+               most a steps, or the engine refuses a call; nothing for wrong{} and for no fuel. Glob, Fixed: what holds of
+               the globals and of the engine between functions
+ world.bend    Here: what the module has for one function of the program; World: for all of them. most, cost: a bound for
+               the steps that depends only on the program and the fuel
+ live.bend     Live: the locals, registers and memory are those of Native; make, and one accessor for each part
+ moves.bend    one step that changes a local, a register or the memory; ends.bend: Code (a code whose end is the end of
+               its function), Blocks; called.bend: a call and what comes after it; writes.bend: a write in the memory
+ ins_*.bend    one file for each instruction (let and if, ret and trap, set, store, put, grow, cell, call, fix, jump, goto)
+               and for its parts. ih is what the code after it does
+ new_*.bend    the parts of cell: args and stores (the words), flags and known (is it Data), ptr, word (made)
+ ins_call.bend Calls(p, ...): what the functions of the program do with the fuel p. ins_start.bend: how a call starts one
+ calls.bend    ins: all instructions, by the recursion of Nt.Ins.run; calls: Calls for each fuel
+
+SESSIONS (files of "turn")
+ world_of.bend, arity.bend: World from Sl.Good and Labs (the program uses the labels of its code)
+ turn*.bend, start.bend, session.bend, session_of.bend: turns, the start, and the laws of sessions
+
+THE NUMBERS OF THE LINKER (files of "runs"): num_*.bend, label_laws.bend, lab_nums.bend: the laws of ../numbers.bend
+
 LEFT
- 1. The simulation of instructions: Ins.run by its fuel; a bound for the steps that depends only on the program and
-    the fuel.
- 2. The host and the turns, and the other laws.
- 3. Of(c, w) from Source.module(c) == Some{w}, with the laws of the numbers.
+ nums.bend is a stand-in. To do: Nums is the linked program (Lk.Linked), and Made, Used and the lookups are those of
+ ../numbers.bend; the labels of the code of a function are in the table of its object, so the program uses them (Labs);
+ Sl.Good and Of(c, w) (source.bend) from Source.module(c) == Some{w}.

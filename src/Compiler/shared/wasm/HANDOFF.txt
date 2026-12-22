@@ -34,16 +34,18 @@ VALIDITY
  typed.bend    As.typed, As.seen: a check of As code that computes; sound: what passes it is valid
  modvalid.bend Mod.valid(m) (a Bool), valid: then Vd.Wasm.valid.module(Mod.module(m)) == True{}
 RUNNING
- run.bend      Cfg (a run between two steps), step; Goes (some steps), Goes1 (one or more), Long (n steps
+ run.bend      Cfg (a run between two steps), step; Goes (some steps, with a bound), Goes1 (one or more), Long (n steps
                and still running), Ends; done, not_done: what they say about Wm.Wasm.call.go
+ cost.bend     Cost(xs, z): a bound for the steps of a code, when each call takes at most z
  step.bend     At(env, code, stack, locals, store); one lemma for each instruction
- calls.bend    called (a call and the engine's answer), tail, goto (return_call_indirect of table 0)
+ calls.bend    called (a call and the engine's answer), tail, goto (return_call_indirect of table 0; goto.other: of another type)
  memstep.bend  St (the store of our module); load, store, load8, store8
  grow.bend     grow: memory.grow by n pages, Grown; Limit
  frag.bend     Fr: code without loads, with one local t; Fr.exec: an interpreter on words in halves that
                computes; run: the model does what Fr.exec says
 MEMORY
  mem.bend      Tree.get / Tree.set: the model's tree of bytes at a word of bits
+ eight.bend    numbers in two halves (Num) and their order; an address is 8 times a number of 32 bits
  memw.bend     Mem.at(j, m), Mem.put: words of 64 bits at the index j (29 bits); bytes in a word (nth)
  access.bend   Mem.word(j, m), Mem.set with a natural j; load.word, store.word, load.byte, store.byte;
                word.set, word.other, word.zero, word.byte, word.byte.other; Has(p, j), Few(p)

@@ -26,6 +26,9 @@ import ./world.bend as Wl
 import ./does.bend as Do
 import ./host.bend as Ho
 import ./subset.bend as Su
+import ./fine.bend as Fn
+import ./source.bend as So
+import ./world_of.bend as Wo
 import ./turn.bend as Tu
 import ./session.bend as Se
 import ./start.bend as St
@@ -36,10 +39,17 @@ def Bs() -> Data:
 # The first turn
 # --------------
 
-# the run of the program of the functions of ps. l: whether the engine gives as many pages
-# as the memory starts with
-def Run(l: Bool, +k: Nat, +ps: List<&2, Nt.Part>, i: Bs(), as: List<&2, Bs()>, max: Nat, oks: List<&2, Bool>) -> Nt.End:
-  Nt.Program.run.if(l, u => Nt.Program.turns(as, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}, i, St.State(max, oks)), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}))
+# the turns of the program q from the state s, when l says that the engine gives as many pages
+# as the memory starts with. Bend would count the numbers of q and s to compare two of these
+# with other names for them; so each fact here is for any q and s
+def Run(l: Bool, +k: Nat, +q: Nt.Program, i: Bs(), as: List<&2, Bs()>, s: Nt.State) -> Nt.End:
+  Nt.Program.run.if(l, u => Nt.Program.turns(as, Nt.Program.turn(k, q, i, s), k, q))
+
+def run.on(+k: Nat, +q: Nt.Program, +i: Bs(), +as: List<&2, Bs()>, +s: Nt.State) -> {Run(True{}, k, q, i, as, s) == Nt.Program.turns(as, Nt.Program.turn(k, q, i, s), k, q) : Nt.End}:
+  {==}
+
+def run.off(+k: Nat, +q: Nt.Program, +i: Bs(), +as: List<&2, Bs()>, +s: Nt.State) -> {Run(False{}, k, q, i, as, s) == Nt.End.memory{} : Nt.End}:
+  {==}
 
 # the session of the instance that the module m makes
 def opened(+g: Nat, +m: M.Mod, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>, +a: U32, +r: U32, h: Ho.Host(In.Fx(m, lim, bits), a, r), +hf: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool}, +e: {In.Allows(lim, m) == True{} : Bool}) ->
@@ -65,24 +75,36 @@ def refused(+g: Nat, +m: M.Mod, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), 
   %Equal.sym(Wm.Wasm.Made, Wm.Wasm.instantiate(g, M.Mod.bytes(m), en), Wm.Wasm.instantiate.valid(True{}, g, M.Mod.module(m), en), Su.looked(g, m, en, hf, hn)) : {Wm.Wasm.run_session.made(g, _, i, as) == Wm.Wasm.SessionOutcome.refused{} : Se.Out()}
   {==}
 
+# the store at the start is that of the program's state
+def store(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +bits: List<&2, Bool>, +oks: List<&2, Bool>, +max: Nat) ->
+  {In.Start(Mp.Mod(w, gs, a, r, ns), oks, bits) == Do.Store(In.Out(Mp.Mod(w, gs, a, r, ns), bits), In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), Mm.Wasm.Bytes.zero{}, St.State(max, oks)) : Ex.Wasm.Store}:
+  {==}
+
 # an engine that accepts the module. l: whether it gives the pages
-def accepted(l: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>, +w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums,
+def accepted(l: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>, +w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +max: Nat, +em: {max == Gw.Limit(lim) : Nat},
   +h: Ho.Host(In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), U32.from_nat(a), U32.from_nat(r)), +hf: {In.Mod.fine(Mp.Mod(w, gs, a, r, ns)) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(Mp.Mod(w, gs, a, r, ns))) == True{} : Bool},
-  +wo: Wl.World(Nt.Parts.funs(ps), In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), In.Out(Mp.Mod(w, gs, a, r, ns), bits), n, Nt.Parts.funs(ps), ds), +el: {Nat.is_le(Rt.Start.pages(), Nat.min(Word.to_nat(64n, lim), 65536n)) == l : Bool},
-  cal: Se.Many(1n+List.length(&2, Bs(), as), k, In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), In.Out(Mp.Mod(w, gs, a, r, ns), bits), n, Nt.Parts.funs(ps), ds)) ->
-  Se.Ended(Run(l, k, ps, i, as, Nat.min(Word.to_nat(64n, lim), 65536n), oks), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(Mp.Mod(w, gs, a, r, ns)), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits})):
+  +wo: Wl.World(Nt.Parts.funs(ps), In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), In.Out(Mp.Mod(w, gs, a, r, ns), bits), n, Nt.Parts.funs(ps), ds), +ea: {In.Allows(lim, Mp.Mod(w, gs, a, r, ns)) == l : Bool}, +el: {Nat.is_le(Rt.Start.pages(), max) == l : Bool},
+  +md: Nu.Made(n)) ->
+  Se.Ended(Run(l, k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}, i, as, St.State(max, oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(Mp.Mod(w, gs, a, r, ns)), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits})):
   match l:
     case False{}:
       +m = Mp.Mod(w, gs, a, r, ns)
-      Inr{Inr{closed(g, m, i, as, lim, oks, cs, bits, hf, hn, Equal.trans(Bool, In.Allows(lim, m), Nat.is_le(Rt.Start.pages(), Nat.min(Word.to_nat(64n, lim), 65536n)), False{}, St.allows(w, gs, a, r, ns, lim), el))}}
+      +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()} : Nt.Program}
+      %Equal.sym(Nt.End, Run(False{}, k, q, i, as, St.State(max, oks)), Nt.End.memory{}, run.off(k, q, i, as, St.State(max, oks))) :
+        Se.Ended(_, k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}))
+      Inr{Inr{closed(g, m, i, as, lim, oks, cs, bits, hf, hn, ea)}}
     case True{}:
       +m = Mp.Mod(w, gs, a, r, ns)
-      +max = Nat.min(Word.to_nat(64n, lim), 65536n)
       +fx = In.Fx(m, lim, bits)
+      +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()} : Nt.Program}
+      %Equal.sym(Nt.End, Run(True{}, k, q, i, as, St.State(max, oks)), Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), run.on(k, q, i, as, St.State(max, oks))) :
+        Se.Ended(_, k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}))
       %Equal.sym(Se.Out(), Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}), Wm.Wasm.run_session.turn(as, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, In.Start(m, oks, bits), cs}, i)),
-        opened(g, m, i, as, lim, oks, cs, bits, U32.from_nat(a), U32.from_nat(r), h, hf, hn, Equal.trans(Bool, In.Allows(lim, m), Nat.is_le(Rt.Start.pages(), max), True{}, St.allows(w, gs, a, r, ns, lim), el))) :
-        Se.Ended(Run(True{}, k, ps, i, as, max, oks), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, _)
-      Se.session(k, g, i, as, ps, Ls.Start.regs(), Rt.Start.pages(), St.State(max, oks), fx, U32.from_nat(a), U32.from_nat(r), h, In.Out(m, bits), n, ds, wo, In.Gls.values(In.Mod.gs(m)), Mm.Wasm.Bytes.zero{}, cs, St.glob(w, gs, a, r, ns, lim, bits, n, max, oks, St.limit(lim), el), cal)
+        opened(g, m, i, as, lim, oks, cs, bits, U32.from_nat(a), U32.from_nat(r), h, hf, hn, ea)) :
+        Se.Ended(Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, _)
+      %Equal.sym(Ex.Wasm.Store, In.Start(m, oks, bits), Do.Store(In.Out(m, bits), In.Gls.values(In.Mod.gs(m)), Mm.Wasm.Bytes.zero{}, St.State(max, oks)), store(w, gs, a, r, ns, bits, oks, max)) :
+        Se.Ended(Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(as, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, _, cs}, i)))
+      Se.session(k, g, i, as, ps, Ls.Start.regs(), Rt.Start.pages(), St.State(max, oks), fx, U32.from_nat(a), U32.from_nat(r), h, In.Out(m, bits), n, ds, wo, In.Gls.values(In.Mod.gs(m)), Mm.Wasm.Bytes.zero{}, cs, St.glob(w, gs, a, r, ns, lim, bits, n, max, oks, em, el), md)
 
 # The laws
 # --------
@@ -182,5 +204,93 @@ def when(+e: Nt.End, -k: Nat, +b: Nat, -acc: Bool, -cs: Do.Asks(), -x: Se.Out(),
     case Inr{z}:
       when.ended(e, k, b, acc, cs, x, kn, z)
 
-def t2(+k: Nat, +ps: List<&2, Nt.Part>, +i: Bs(), +as: List<&2, Bs()>, +max: Nat, +oks: List<&2, Bool>) -> {Run(True{}, k, ps, i, as, max, oks) == Nt.Program.turns(as, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}, i, St.State(max, oks)), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}) : Nt.End}:
+# The module of a linked program
+# ------------------------------
+
+# the most pages that the engine gives a memory with the page limit lim
+def Most(lim: Word(64n)) -> Nat:
+  Nat.min(Word.to_nat(64n, lim), 65536n)
+
+# the two names of the module and of its numbers. Bend compares only these here
+def nums(+ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs()) -> {n == Wo.Nums(Sl.Linked{ss, n, w, a, r, ns}) : Nu.Nums}:
   {==}
+
+def mod(+ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs()) -> {Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns) == Sl.Linked.mod(Sl.Linked{ss, n, w, a, r, ns}) : M.Mod}:
+  {==}
+
+# acc: whether the engine accepts the module
+def module.of(acc: Bool, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>,
+  +h: Sl.Good(Sl.Linked{ss, n, w, a, r, ns}, Nt.Parts.funs(ps)), +v: Fn.Valid(Nt.Parts.funs(ps), ds), lb: Wo.Labs(Nt.Parts.funs(ps), n)) ->
+  Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), acc, cs,
+    Wm.Wasm.run_session(g, M.Mod.bytes(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits})):
+  match acc:
+    case True{}:
+      (+h1, k2) = h
+      (_, k3) = k2
+      (_, k4) = k3
+      (+h4, k5) = k4
+      (+h5, k6) = k5
+      (+h6, _) = k6
+      +fs = Nt.Parts.funs(ps)
+      +t = {Sl.Linked{ss, n, w, a, r, ns} : Sl.Linked}
+      Inr{accepted(Nat.is_le(Rt.Start.pages(), Most(lim)), k, g, i, as, ps, ds, lim, oks, cs, bits, w, Sl.Slots.fns(ss, n), a, r, ns, n, Most(lim), St.limit(lim),
+        Ho.host(w, ss, n, a, r, ns, lim, bits, Su.number.fits(ss, a, Sl.Slot.alloc{}, h6, h4), Su.number.fits(ss, r, Sl.Slot.run{}, h6, h5), h4, h5), Fn.fine(t, fs, ds, h, v), Su.count(w, ss, n, a, r, ns, h6),
+        Wo.linked(t, fs, ds, lim, bits, h, v, lb), St.allows(w, Sl.Slots.fns(ss, n), a, r, ns, lim), {==}, h1)}
+    case False{}:
+      (_, k2) = h
+      (_, k3) = k2
+      (_, k4) = k3
+      (_, k5) = k4
+      (_, k6) = k5
+      (+h6, _) = k6
+      Inl{({==}, refused(g, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), i, as, lim, oks, cs, bits, Fn.fine(Sl.Linked{ss, n, w, a, r, ns}, Nt.Parts.funs(ps), ds, h, v), Su.count(w, ss, n, a, r, ns, h6)))}
+
+def module(l: Sl.Linked, +acc: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>, +h: Sl.Good(l, Nt.Parts.funs(ps)), +v: Fn.Valid(Nt.Parts.funs(ps), ds), lb: Wo.Labs(Nt.Parts.funs(ps), Wo.Nums(l))) ->
+  Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), Wo.Nums(l))), acc, cs,
+    Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits})):
+  match l:
+    case Sl.Linked{+ss, +n, +w, +a, +r, +ns}:
+      +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()} : Nt.Program}
+      %nums(ss, n, w, a, r, ns) : Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, q, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), _)), acc, cs,
+        Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(Sl.Linked{ss, n, w, a, r, ns})), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits}))
+      %mod(ss, n, w, a, r, ns) : Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, q, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), acc, cs,
+        Wm.Wasm.run_session(g, M.Mod.bytes(_), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits}))
+      module.of(acc, ss, n, w, a, r, ns, k, g, i, as, ps, ds, lim, oks, cs, bits, h, v, lb)
+
+# The program of a source
+# -----------------------
+
+def Parts(c: Ls.Source) -> List<&2, Nt.Part>:
+  match c:
+    case Ls.Source{rs, ss, ps}:
+      Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps}
+
+def funs(c: Ls.Source) -> {So.Funs(c) == Nt.Parts.funs(Parts(c)) : List<&2, Nt.Fun>}:
+  match c:
+    case Ls.Source{_, _, _}:
+      {==}
+
+def program(c: Ls.Source) -> {Ls.Source.program(c) == Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()} : Nt.Program}:
+  match c:
+    case Ls.Source{_, _, _}:
+      {==}
+
+def run.of(+k: Nat, +c: Ls.Source, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>) -> {Ls.Source.run(k, c, i, as, lim, oks) == Nt.Program.run(k, Ls.Source.program(c), i, as, Most(lim), oks) : Nt.End}:
+  {==}
+
+def run.start(+k: Nat, +ps: List<&2, Nt.Part>, +al: Nat, +ru: Nat, +r0: List<&2, Nt.Wd>, +pages: Nat, +i: Bs(), +as: List<&2, Bs()>, +max: Nat, +oks: List<&2, Bool>) ->
+  {Nt.Program.run(k, Nt.Program{ps, al, ru, r0, pages}, i, as, max, oks) == Run(Nat.is_le(pages, max), k, Nt.Program{ps, al, ru, r0, pages}, i, as, Nt.State{Nil{}, r0, pages, max, oks}) : Nt.End}:
+  {==}
+
+def state(+max: Nat, +oks: List<&2, Bool>) -> {Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks} == St.State(max, oks) : Nt.State}:
+  {==}
+
+def source.run(+k: Nat, +c: Ls.Source, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>) ->
+  {Ls.Source.run(k, c, i, as, lim, oks) == Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}, i, as, St.State(Most(lim), oks)) : Nt.End}:
+  +max = Most(lim)
+  +q = {Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()} : Nt.Program}
+  %state(max, oks) : {Ls.Source.run(k, c, i, as, lim, oks) == Run(Nat.is_le(Rt.Start.pages(), max), k, q, i, as, _) : Nt.End}
+  Equal.trans(Nt.End, Ls.Source.run(k, c, i, as, lim, oks), Nt.Program.run(k, Ls.Source.program(c), i, as, max, oks), Run(Nat.is_le(Rt.Start.pages(), max), k, q, i, as, Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}), run.of(k, c, i, as, lim, oks),
+    (%Equal.sym(Nt.Program, Ls.Source.program(c), q, program(c)) : {Nt.Program.run(k, _, i, as, max, oks) == Run(Nat.is_le(Rt.Start.pages(), max), k, q, i, as, Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}) : Nt.End};
+     run.start(k, Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages(), i, as, max, oks)
+     : {Nt.Program.run(k, Ls.Source.program(c), i, as, max, oks) == Run(Nat.is_le(Rt.Start.pages(), max), k, q, i, as, Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}) : Nt.End}))

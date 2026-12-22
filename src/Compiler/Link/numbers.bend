@@ -183,6 +183,37 @@ def Slots.names(ss: List<&2, Slot>, +i: U32) -> List<&2, Word(8n)>:
     case Con{Slot.empty{}, rest}:
       Slots.names(rest, U32.inc(i))
 
+# the short name of the function u of h with its size, then r: the number of the function 0
+# of h in the program l. This one has its full name, and so have the runtime's functions
+def Name.short(h: Nt.Home, u: Nat, l: Lk.Linked, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match h u:
+    case Nt.Home.def{s, k} 1n+_:
+      +ds = Digits.of(U32.to_nat(Num.fn(l, Nt.Home.def{s, k}, 0n)))
+      By.Uleb.nat(List.length(&2, U32, ds), Lk.Digits.put(ds, r))
+    case i v:
+      Name.bytes(i, Digits.of(v), r)
+
+# as Slots.names, with short names
+def Slots.short(ss: List<&2, Slot>, +i: U32, +l: Lk.Linked) -> List<&2, Word(8n)>:
+  match ss:
+    case Nil{}:
+      Nil{}
+    case Con{Slot.fn{h, u, _}, rest}:
+      By.Uleb(i, Name.short(h, u, l, Slots.short(rest, U32.inc(i), l)))
+    case Con{Slot.empty{}, rest}:
+      Slots.short(rest, U32.inc(i), l)
+
+def Slots.named.if(full: Bool, ss: List<&2, Slot>, l: Lk.Linked) -> List<&2, Word(8n)>:
+  match full:
+    case True{}:
+      Slots.names(ss, 0)
+    case False{}:
+      Slots.short(ss, 0, l)
+
+# the names of all functions of the program l
+def Slots.named(ss: List<&2, Slot>, +l: Lk.Linked) -> List<&2, Word(8n)>:
+  Slots.named.if(Lk.Linked.is_full(l), ss, l)
+
 def Slots.count(ss: List<&2, Slot>) -> Nat:
   match ss:
     case Nil{}:
@@ -193,10 +224,10 @@ def Slots.count(ss: List<&2, Slot>) -> Nat:
       Slots.count(rest)
 
 # the module of the functions ss. The last two of the runtime's object are the exports
-def Slots.module(+ss: List<&2, Slot>, +rt: Ob.Obj, ps: List<&2, Part>, l: Lk.Linked) -> List<&2, Word(8n)>:
+def Slots.module(+ss: List<&2, Slot>, +rt: Ob.Obj, ps: List<&2, Part>, +l: Lk.Linked) -> List<&2, Word(8n)>:
   +a = Nat.sub(Lk.Obj.count(rt), 2n)
   Md.Module.bytes(U32.to_nat(Slots.top(ss, 0)), List.length(&2, Slot, ss), Slots.types(ss), a, 1n+a, Slots.size(ss),
-    Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Slots.count(ss), Slots.names(ss, 0)))))
+    Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Slots.count(ss), Slots.named(ss, l)))))
 
 # Laws
 # ----
@@ -303,5 +334,5 @@ law a_module_that_fits_is_small:
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   {N.fits(27n, List.length(&2, Slot, Linked.slots(Parts.linked(rt, ps)))) == True{} : Bool} &
     {N.fits(32n, Nat.add(5n, Slots.size(Linked.slots(Parts.linked(rt, ps))))) == True{} : Bool} &
-    {N.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Slots.count(Linked.slots(Parts.linked(rt, ps))), Slots.names(Linked.slots(Parts.linked(rt, ps)), 0))))) == True{} : Bool} &
+    {N.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Slots.count(Linked.slots(Parts.linked(rt, ps))), Slots.named(Linked.slots(Parts.linked(rt, ps)), Parts.linked(rt, ps)))))) == True{} : Bool} &
     {U32.is_lt(Slots.top(Linked.slots(Parts.linked(rt, ps)), 0), 32768) == True{} : Bool}
