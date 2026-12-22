@@ -1642,3 +1642,443 @@ def near.cost(q: Bk.Quan, z: Pc.Size, +s: List<&2, Bool>, +c: Cd.Code, +t: Bool,
       +ih = {bind.arg(Bk.Quan.Q2{}, s, Pc.Size.large{}, None{}, Nil{}, c, e, Fu.Near(), By.Know.nil{}, By.Know.lab{}, By.Know.list{By.Know.at{2n}, By.Know.nil{}}, By.Know.at{2n}, By.Know.nil{}, 2n, g, m, he, {==}, {==}, he7, go) : Le(Nat.add(g, b), Nat.add(Nat.add(36n, 4n), m))}
       Kt.with.max(g, 2n, b, Nat.add(42n, m), Li.lin([g, b, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{36n}, Li.Ex.k{4n}}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.v{2n}}, {==}, (ih, {==})), Li.lin([g, b, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{36n}, Li.Ex.k{4n}}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.v{2n}}, {==}, (ih, {==})))
 
+# From the claim of the body
+# --------------------------
+
+def charge.tail(s: List<&2, Bool>) -> Le(Pc.Charge(Nv.Mask.tail(s)), Pc.Charge(s)):
+  match s:
+    case Nil{}:
+      {==}
+    case Con{_, Nil{}}:
+      {==}
+    case Con{_, Con{_, +r}}:
+      +l = Pc.Len(r)
+      Li.lin([l], Nil{}, Li.Ex.mul{256n, Li.Ex.v{0n}}, Li.Ex.mul{256n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+
+def pay.more(path: Bool, +n: Nat, z: Pc.Size) -> {Pc.Path.pay(path, 1n+n, z) == Nat.add(Pc.Path.pay(path, 1n, z), Pc.Path.pay(path, n, z)) : Nat}:
+  match path z:
+    case False{} _:
+      {==}
+    case True{} Pc.Size.small{}:
+      Li.mul.add.r(273n, 1n, n)
+    case True{} Pc.Size.mid{}:
+      Li.mul.add.r(273n, 1n, n)
+    case True{} Pc.Size.large{}:
+      {==}
+
+def place.of(rest: List<&2, Nv.Pend>, me: Pc.Me(), +s: List<&2, Bool>, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +z: Pc.Size, he: Pc.Is.env(s, e, z), hp: Pc.Is.list(p, z), ha: Le(By.Price(a, Pc.Size.r(z)), 7n), hk: Le(k, 6n)) ->
+  Pc.Place(rest, me, s, e, p, a, k, False{}, z):
+  match rest me:
+    case Nil{} None{}:
+      (he, hk)
+    case Nil{} Some{_}:
+      ((he, hp), ((ha, hk), {==}))
+    case Con{_, _} None{}:
+      ((he, hp), ((ha, hk), {==}))
+    case Con{_, _} Some{_}:
+      ((he, hp), ((ha, hk), {==}))
+
+# what stands beside the code of the body, and what both may cost
+def Beside(+rest: List<&2, Nv.Pend>, path: Bool, +n: Nat, +s: List<&2, Bool>, +z: Pc.Size) -> Nat:
+  Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), Pc.Fields.pay(rest)), Pc.Charge(s)))
+
+def go.of(+rest: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, +a: By.Know, +k: Nat, +ha: Le(By.Price(a, Pc.Size.r(z)), 7n), +hk: Le(k, 6n), kid: Pc.Claim(rest, me, path, n, s, c, w, z)) ->
+  Go(rest, me, s, c, a, k, Beside(rest, path, n, s, z), Nat.add(w, Pc.Pot(rest, me, path, s, z)), z):
+  +e2 => +p2 => he2 => hp2 =>
+    +x = Pc.Path.pay(path, n, z)
+    +y = Pc.Fields.pay(rest)
+    +u = Pc.Charge(s)
+    +v = Pc.Cost(c, z, Pc.Env.of(rest, me, e2, p2, a), k, False{})
+    +m = Pc.Pot(rest, me, path, s, z)
+    Li.lin([x, y, v, u, w, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, {==}, (kid(e2, p2, a, k, False{}, place.of(rest, me, s, e2, p2, a, k, z, he2, hp2, ha, hk)), {==}))
+
+def claim.at(z: Pc.Size, -ds: List<&2, Nv.Pend>, -me: Pc.Me(), -path: Bool, -n: Nat, -s: List<&2, Bool>, -c: Cd.Code, -w: Nat, h: Pc.Claims(ds, me, path, n, s, c, w)) -> Pc.Claim(ds, me, path, n, s, c, w, z):
+  match z:
+    case Pc.Size.small{}:
+      (x, _) = h
+      x
+    case Pc.Size.mid{}:
+      (_, y) = h
+      (x, _) = y
+      x
+    case Pc.Size.large{}:
+      (_, y) = h
+      (_, x) = y
+      x
+
+def or.left(a: Bool, h: Pc.Ok(Bool.or(a, False{}))) -> Pc.Ok(a):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def sum.arg(rest: List<&2, Nv.Pend>, me: Pc.Me(), path: Bool, s: List<&2, Bool>, z: Pc.Size, +t: Bool, ok: Pc.Ok(Pc.Args.ok(rest)), tree: Pc.Ok(Ws.Path.ok(path, me))) ->
+  Le(Nat.add(Pc.Size.pick(z, 112n, 128n, 176n), Nat.add(Pc.Pot(rest, me, path, s, z), Pc.Path.pay(path, 1n, z))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, rest}, me, path, Nv.Mask.tail(s), z))):
+  match rest me path s z:
+    case Nil{} None{} False{} Nil{} Pc.Size.small{}:
+      {==}
+    case Nil{} None{} False{} Nil{} Pc.Size.mid{}:
+      {==}
+    case Nil{} None{} False{} Nil{} Pc.Size.large{}:
+      {==}
+    case Nil{} None{} False{} Con{_, Nil{}} Pc.Size.small{}:
+      {==}
+    case Nil{} None{} False{} Con{_, Nil{}} Pc.Size.mid{}:
+      {==}
+    case Nil{} None{} False{} Con{_, Nil{}} Pc.Size.large{}:
+      {==}
+    case Nil{} None{} False{} Con{_, Con{_, _}} Pc.Size.small{}:
+      {==}
+    case Nil{} None{} False{} Con{_, Con{_, _}} Pc.Size.mid{}:
+      {==}
+    case Nil{} None{} False{} Con{_, Con{_, _}} Pc.Size.large{}:
+      {==}
+    case Nil{} None{} True{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Nil{}, None{}, True{}, s0, z0), Pc.Path.pay(True{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Nil{}}, None{}, True{}, Nv.Mask.tail(s0), z0))), tree)
+    case Nil{} Some{_} False{} Nil{} Pc.Size.small{}:
+      {==}
+    case Nil{} Some{_} False{} Nil{} Pc.Size.mid{}:
+      {==}
+    case Nil{} Some{_} False{} Nil{} Pc.Size.large{}:
+      {==}
+    case Nil{} Some{_} False{} Con{_, Nil{}} Pc.Size.small{}:
+      {==}
+    case Nil{} Some{_} False{} Con{_, Nil{}} Pc.Size.mid{}:
+      {==}
+    case Nil{} Some{_} False{} Con{_, Nil{}} Pc.Size.large{}:
+      {==}
+    case Nil{} Some{_} False{} Con{_, Con{_, _}} Pc.Size.small{}:
+      {==}
+    case Nil{} Some{_} False{} Con{_, Con{_, _}} Pc.Size.mid{}:
+      {==}
+    case Nil{} Some{_} False{} Con{_, Con{_, _}} Pc.Size.large{}:
+      {==}
+    case Nil{} Some{_} True{} Nil{} Pc.Size.small{}:
+      {==}
+    case Nil{} Some{_} True{} Nil{} Pc.Size.mid{}:
+      {==}
+    case Nil{} Some{_} True{} Nil{} Pc.Size.large{}:
+      {==}
+    case Nil{} Some{_} True{} Con{_, Nil{}} Pc.Size.small{}:
+      {==}
+    case Nil{} Some{_} True{} Con{_, Nil{}} Pc.Size.mid{}:
+      {==}
+    case Nil{} Some{_} True{} Con{_, Nil{}} Pc.Size.large{}:
+      {==}
+    case Nil{} Some{_} True{} Con{_, Con{_, _}} Pc.Size.small{}:
+      {==}
+    case Nil{} Some{_} True{} Con{_, Con{_, _}} Pc.Size.mid{}:
+      {==}
+    case Nil{} Some{_} True{} Con{_, Con{_, _}} Pc.Size.large{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} None{} False{} Nil{} Pc.Size.small{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} None{} False{} Nil{} Pc.Size.mid{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} None{} False{} Nil{} Pc.Size.large{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} None{} False{} Con{_, Nil{}} Pc.Size.small{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} None{} False{} Con{_, Nil{}} Pc.Size.mid{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} None{} False{} Con{_, Nil{}} Pc.Size.large{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} None{} False{} Con{_, Con{_, _}} Pc.Size.small{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} None{} False{} Con{_, Con{_, _}} Pc.Size.mid{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} None{} False{} Con{_, Con{_, _}} Pc.Size.large{}:
+      {==}
+    case Con{Nv.Pend.arg{+x}, +r} None{} True{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.arg{x}, r}, None{}, True{}, s0, z0), Pc.Path.pay(True{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{x}, r}}, None{}, True{}, Nv.Mask.tail(s0), z0))), tree)
+    case Con{Nv.Pend.arg{_}, _} Some{_} False{} Nil{} Pc.Size.small{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} False{} Nil{} Pc.Size.mid{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} False{} Nil{} Pc.Size.large{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} False{} Con{_, Nil{}} Pc.Size.small{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} False{} Con{_, Nil{}} Pc.Size.mid{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} False{} Con{_, Nil{}} Pc.Size.large{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} False{} Con{_, Con{_, _}} Pc.Size.small{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} False{} Con{_, Con{_, _}} Pc.Size.mid{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} False{} Con{_, Con{_, _}} Pc.Size.large{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} True{} Nil{} Pc.Size.small{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} True{} Nil{} Pc.Size.mid{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} True{} Nil{} Pc.Size.large{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} True{} Con{_, Nil{}} Pc.Size.small{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} True{} Con{_, Nil{}} Pc.Size.mid{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} True{} Con{_, Nil{}} Pc.Size.large{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} True{} Con{_, Con{_, _}} Pc.Size.small{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} True{} Con{_, Con{_, _}} Pc.Size.mid{}:
+      {==}
+    case Con{Nv.Pend.arg{_}, _} Some{_} True{} Con{_, Con{_, _}} Pc.Size.large{}:
+      {==}
+    case Con{Nv.Pend.two{+x}, +r} None{} False{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.two{x}, r}, None{}, False{}, s0, z0), Pc.Path.pay(False{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.two{x}, r}}, None{}, False{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.two{+x}, +r} None{} True{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.two{x}, r}, None{}, True{}, s0, z0), Pc.Path.pay(True{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.two{x}, r}}, None{}, True{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.two{+x}, +r} Some{+k0} False{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.two{x}, r}, Some{k0}, False{}, s0, z0), Pc.Path.pay(False{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.two{x}, r}}, Some{k0}, False{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.two{+x}, +r} Some{+k0} True{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.two{x}, r}, Some{k0}, True{}, s0, z0), Pc.Path.pay(True{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.two{x}, r}}, Some{k0}, True{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.field{+x}, +r} None{} False{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.field{x}, r}, None{}, False{}, s0, z0), Pc.Path.pay(False{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.field{x}, r}}, None{}, False{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.field{+x}, +r} None{} True{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.field{x}, r}, None{}, True{}, s0, z0), Pc.Path.pay(True{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.field{x}, r}}, None{}, True{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.field{+x}, +r} Some{+k0} False{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.field{x}, r}, Some{k0}, False{}, s0, z0), Pc.Path.pay(False{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.field{x}, r}}, Some{k0}, False{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.field{+x}, +r} Some{+k0} True{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.field{x}, r}, Some{k0}, True{}, s0, z0), Pc.Path.pay(True{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.field{x}, r}}, Some{k0}, True{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.fields{+n, +x}, +r} None{} False{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.fields{n, x}, r}, None{}, False{}, s0, z0), Pc.Path.pay(False{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.fields{n, x}, r}}, None{}, False{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.fields{+n, +x}, +r} None{} True{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.fields{n, x}, r}, None{}, True{}, s0, z0), Pc.Path.pay(True{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.fields{n, x}, r}}, None{}, True{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.fields{+n, +x}, +r} Some{+k0} False{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.fields{n, x}, r}, Some{k0}, False{}, s0, z0), Pc.Path.pay(False{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.fields{n, x}, r}}, Some{k0}, False{}, Nv.Mask.tail(s0), z0))), ok)
+    case Con{Nv.Pend.fields{+n, +x}, +r} Some{+k0} True{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 112n, 128n, 176n), Nat.add(Pc.Pot(Con{Nv.Pend.fields{n, x}, r}, Some{k0}, True{}, s0, z0), Pc.Path.pay(True{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.arg{t}, Con{Nv.Pend.fields{n, x}, r}}, Some{k0}, True{}, Nv.Mask.tail(s0), z0))), ok)
+
+def sum.two(me: Pc.Me(), path: Bool, s: List<&2, Bool>, z: Pc.Size, +t: Bool, +rest: List<&2, Nv.Pend>, tree: Pc.Ok(Ws.Path.ok(path, me))) ->
+  Le(Nat.add(Pc.Size.pick(z, 160n, 183n, 252n), Nat.add(Pc.Pot(Con{Nv.Pend.arg{t}, rest}, me, path, s, z), Pc.Path.pay(path, 1n, z))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.two{t}, rest}, me, path, Nv.Mask.tail(s), z))):
+  match me path s z:
+    case None{} False{} Nil{} Pc.Size.small{}:
+      {==}
+    case None{} False{} Nil{} Pc.Size.mid{}:
+      {==}
+    case None{} False{} Nil{} Pc.Size.large{}:
+      {==}
+    case None{} False{} Con{_, Nil{}} Pc.Size.small{}:
+      {==}
+    case None{} False{} Con{_, Nil{}} Pc.Size.mid{}:
+      {==}
+    case None{} False{} Con{_, Nil{}} Pc.Size.large{}:
+      {==}
+    case None{} False{} Con{_, Con{_, _}} Pc.Size.small{}:
+      {==}
+    case None{} False{} Con{_, Con{_, _}} Pc.Size.mid{}:
+      {==}
+    case None{} False{} Con{_, Con{_, _}} Pc.Size.large{}:
+      {==}
+    case None{} True{} +s0 +z0:
+      K.ff(Le(Nat.add(Pc.Size.pick(z0, 160n, 183n, 252n), Nat.add(Pc.Pot(Con{Nv.Pend.arg{t}, rest}, None{}, True{}, s0, z0), Pc.Path.pay(True{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.two{t}, rest}, None{}, True{}, Nv.Mask.tail(s0), z0))), tree)
+    case Some{_} False{} Nil{} Pc.Size.small{}:
+      {==}
+    case Some{_} False{} Nil{} Pc.Size.mid{}:
+      {==}
+    case Some{_} False{} Nil{} Pc.Size.large{}:
+      {==}
+    case Some{_} False{} Con{_, Nil{}} Pc.Size.small{}:
+      {==}
+    case Some{_} False{} Con{_, Nil{}} Pc.Size.mid{}:
+      {==}
+    case Some{_} False{} Con{_, Nil{}} Pc.Size.large{}:
+      {==}
+    case Some{_} False{} Con{_, Con{_, _}} Pc.Size.small{}:
+      {==}
+    case Some{_} False{} Con{_, Con{_, _}} Pc.Size.mid{}:
+      {==}
+    case Some{_} False{} Con{_, Con{_, _}} Pc.Size.large{}:
+      {==}
+    case Some{_} True{} Nil{} Pc.Size.small{}:
+      {==}
+    case Some{_} True{} Nil{} Pc.Size.mid{}:
+      {==}
+    case Some{_} True{} Nil{} Pc.Size.large{}:
+      {==}
+    case Some{_} True{} Con{_, Nil{}} Pc.Size.small{}:
+      {==}
+    case Some{_} True{} Con{_, Nil{}} Pc.Size.mid{}:
+      {==}
+    case Some{_} True{} Con{_, Nil{}} Pc.Size.large{}:
+      {==}
+    case Some{_} True{} Con{_, Con{_, _}} Pc.Size.small{}:
+      {==}
+    case Some{_} True{} Con{_, Con{_, _}} Pc.Size.mid{}:
+      {==}
+    case Some{_} True{} Con{_, Con{_, _}} Pc.Size.large{}:
+      {==}
+
+def sum.field(path: Bool, z: Pc.Size, -s: List<&2, Bool>, +me: Pc.Me(), +t: Bool, +u: Bool, +f: Nat, +rest: List<&2, Nv.Pend>) ->
+  Le(Nat.add(Pc.Size.pick(z, 62n, 70n, 94n), Nat.add(Pc.Pot(Con{Nv.Pend.fields{f, u}, rest}, me, path, s, z), Pc.Path.pay(path, 1n, z))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, u}, rest}}, me, path, Nv.Mask.tail(s), z))):
+  match path z:
+    case False{} Pc.Size.small{}:
+      {==}
+    case False{} Pc.Size.mid{}:
+      {==}
+    case False{} Pc.Size.large{}:
+      {==}
+    case True{} Pc.Size.small{}:
+      {==}
+    case True{} Pc.Size.mid{}:
+      {==}
+    case True{} Pc.Size.large{}:
+      {==}
+
+def sum.near(s: List<&2, Bool>, z: Pc.Size) -> Le(Nat.add(Pc.Size.pick(z, 34n, 36n, 42n), Pc.Pot(Nil{}, None{}, False{}, s, z)), Nat.add(512n, Fu.Near.pot(Nv.Mask.tail(s), z))):
+  match s z:
+    case Nil{} Pc.Size.small{}:
+      {==}
+    case Nil{} Pc.Size.mid{}:
+      {==}
+    case Nil{} Pc.Size.large{}:
+      {==}
+    case Con{_, Nil{}} Pc.Size.small{}:
+      {==}
+    case Con{_, Nil{}} Pc.Size.mid{}:
+      {==}
+    case Con{_, Nil{}} Pc.Size.large{}:
+      {==}
+    case Con{_, Con{_, _}} Pc.Size.small{}:
+      {==}
+    case Con{_, Con{_, _}} Pc.Size.mid{}:
+      {==}
+    case Con{_, Con{_, _}} Pc.Size.large{}:
+      {==}
+
+# the claim for the code of a λ: an argument
+def arg.of(+me: Pc.Me(), +path: Bool, +n: Nat, +q: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, late: Bool, +ok: Pc.Ok(Pc.Args.ok(rest)), tree: Pc.Ok(Ws.Path.ok(path, me)), h: K.P2(K.P2(Pc.Is.env(Nv.Mask.tail(s), e, z), Pc.Is.list(p, z)), K.P2(K.P2(Le(By.Price(a, Pc.Size.r(z)), 7n), Le(k, 6n)), {late == False{} : Bool})), kid: Pc.Claim(rest, me, path, n, s, c, w, z)) ->
+  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), 0n), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.arg{t}, rest}, s, c), z, [e, p, a], k, late), Pc.Charge(Nv.Mask.tail(s))))), Nat.add(Nat.add(512n, w), Pc.Pot(Con{Nv.Pend.arg{t}, rest}, me, path, Nv.Mask.tail(s), z))):
+  (h1, h2) = h
+  (he0, hp) = h1
+  (h3, hl) = h2
+  (ha, hk) = h3
+  +he = he0
+  +v = Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.arg{t}, rest}, s, c), z, [e, p, a], k, False{})
+  +g = Beside(rest, path, n, s, z)
+  +m = Nat.add(w, Pc.Pot(rest, me, path, s, z))
+  +one = Pc.Path.pay(path, 1n, z)
+  +x = Pc.Path.pay(path, n, z)
+  +u = Pc.Charge(s)
+  +t0 = Pc.Charge(Nv.Mask.tail(s))
+  +d = Pc.Size.pick(z, 112n, 128n, 176n)
+  +r0 = Pc.Pot(rest, me, path, s, z)
+  +r1 = Pc.Pot(Con{Nv.Pend.arg{t}, rest}, me, path, Nv.Mask.tail(s), z)
+  +cost = {arg.cost(p, q, z, me, rest, s, c, t, e, a, k, g, m, he, list.seven(e, z, env.list(Nv.Mask.tail(s), e, z, he)), hp, go.of(rest, me, path, n, s, c, w, z, a, k, ha, hk, kid)) : Le(Nat.add(g, v), Nat.add(d, m))}
+  %Equal.sym(Bool, late, False{}, hl) : Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), 0n), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.arg{t}, rest}, s, c), z, [e, p, a], k, _), t0))), Nat.add(Nat.add(512n, w), r1))
+  %Equal.sym(Nat, Pc.Path.pay(path, 1n+n, z), Nat.add(one, x), pay.more(path, n, z)) : Le(Nat.add(320n, Nat.add(Nat.add(_, 0n), Nat.add(v, t0))), Nat.add(Nat.add(512n, w), r1))
+  +f = Pc.Fields.pay(rest)
+  Li.lin([x, f, u, v, d, w, r0, one, r1, t0], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{8n}}}, Li.Hy{1n, Li.Ex.v{9n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{9n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{5n}}, Li.Ex.v{8n}}, {==}, (cost, (sum.arg(rest, me, path, s, z, t, ok, tree), (charge.tail(s), {==}))))
+
+# the claim for the code of a λ: a pair
+def two.of(+me: Pc.Me(), +path: Bool, +n: Nat, +q: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, late: Bool, tree: Pc.Ok(Ws.Path.ok(path, me)), h: K.P2(K.P2(Pc.Is.env(Nv.Mask.tail(s), e, z), Pc.Is.list(p, z)), K.P2(K.P2(Le(By.Price(a, Pc.Size.r(z)), 7n), Le(k, 6n)), {late == False{} : Bool})), kid: Pc.Claim(Con{Nv.Pend.arg{t}, rest}, me, path, n, s, c, w, z)) ->
+  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), 0n), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.two{t}, rest}, s, c), z, [e, p, a], k, late), Pc.Charge(Nv.Mask.tail(s))))), Nat.add(Nat.add(512n, w), Pc.Pot(Con{Nv.Pend.two{t}, rest}, me, path, Nv.Mask.tail(s), z))):
+  (h1, h2) = h
+  (he0, hp) = h1
+  (h3, hl) = h2
+  (ha, hk) = h3
+  +he = he0
+  +v = Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.two{t}, rest}, s, c), z, [e, p, a], k, False{})
+  +g = Beside(Con{Nv.Pend.arg{t}, rest}, path, n, s, z)
+  +m = Nat.add(w, Pc.Pot(Con{Nv.Pend.arg{t}, rest}, me, path, s, z))
+  +one = Pc.Path.pay(path, 1n, z)
+  +x = Pc.Path.pay(path, n, z)
+  +u = Pc.Charge(s)
+  +t0 = Pc.Charge(Nv.Mask.tail(s))
+  +d = Pc.Size.pick(z, 160n, 183n, 252n)
+  +r0 = Pc.Pot(Con{Nv.Pend.arg{t}, rest}, me, path, s, z)
+  +r1 = Pc.Pot(Con{Nv.Pend.two{t}, rest}, me, path, Nv.Mask.tail(s), z)
+  +cost = {two.cost(p, q, z, me, rest, s, c, t, e, a, k, g, m, he, list.seven(e, z, env.list(Nv.Mask.tail(s), e, z, he)), hp, go.of(Con{Nv.Pend.arg{t}, rest}, me, path, n, s, c, w, z, a, k, ha, hk, kid)) : Le(Nat.add(g, v), Nat.add(d, m))}
+  %Equal.sym(Bool, late, False{}, hl) : Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), 0n), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.two{t}, rest}, s, c), z, [e, p, a], k, _), t0))), Nat.add(Nat.add(512n, w), r1))
+  %Equal.sym(Nat, Pc.Path.pay(path, 1n+n, z), Nat.add(one, x), pay.more(path, n, z)) : Le(Nat.add(320n, Nat.add(Nat.add(_, 0n), Nat.add(v, t0))), Nat.add(Nat.add(512n, w), r1))
+  Li.lin([x, u, v, d, w, r0, one, r1, t0], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{7n}}}, Li.Hy{1n, Li.Ex.v{8n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{8n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{4n}}, Li.Ex.v{7n}}, {==}, (cost, (sum.two(me, path, s, z, t, rest, tree), (charge.tail(s), {==}))))
+
+# the claim for the code of a λ: a field
+def field.of(+me: Pc.Me(), +path: Bool, +n: Nat, +q: Bk.Quan, +t: Bool, +f: Nat, +j: Bool, +rest: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, late: Bool, tree: Pc.Ok(Ws.Path.ok(path, me)), h: K.P2(K.P2(Pc.Is.env(Nv.Mask.tail(s), e, z), Pc.Is.list(p, z)), K.P2(K.P2(Le(By.Price(a, Pc.Size.r(z)), 7n), Le(k, 6n)), {late == False{} : Bool})), kid: Pc.Claim(Con{Nv.Pend.fields{f, j}, rest}, me, path, n, s, c, w, z)) ->
+  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), Nat.mul(80n, f)), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, late), Pc.Charge(Nv.Mask.tail(s))))), Nat.add(Nat.add(512n, w), Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, me, path, Nv.Mask.tail(s), z))):
+  (h1, h2) = h
+  (he0, hp) = h1
+  (h3, hl) = h2
+  (ha, hk) = h3
+  +he = he0
+  +v = Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, False{})
+  +g = Beside(Con{Nv.Pend.fields{f, j}, rest}, path, n, s, z)
+  +m = Nat.add(w, Pc.Pot(Con{Nv.Pend.fields{f, j}, rest}, me, path, s, z))
+  +one = Pc.Path.pay(path, 1n, z)
+  +x = Pc.Path.pay(path, n, z)
+  +u = Pc.Charge(s)
+  +t0 = Pc.Charge(Nv.Mask.tail(s))
+  +d = Pc.Size.pick(z, 62n, 70n, 94n)
+  +r0 = Pc.Pot(Con{Nv.Pend.fields{f, j}, rest}, me, path, s, z)
+  +r1 = Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, me, path, Nv.Mask.tail(s), z)
+  +cost = {field.cost(p, q, z, me, Con{Nv.Pend.fields{f, j}, rest}, s, c, t, e, a, k, g, m, he, list.seven(e, z, env.list(Nv.Mask.tail(s), e, z, he)), hp, go.of(Con{Nv.Pend.fields{f, j}, rest}, me, path, n, s, c, w, z, a, k, ha, hk, kid)) : Le(Nat.add(g, v), Nat.add(d, m))}
+  %Equal.sym(Bool, late, False{}, hl) : Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), Nat.mul(80n, f)), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, _), t0))), Nat.add(Nat.add(512n, w), r1))
+  %Equal.sym(Nat, Pc.Path.pay(path, 1n+n, z), Nat.add(one, x), pay.more(path, n, z)) : Le(Nat.add(320n, Nat.add(Nat.add(_, Nat.mul(80n, f)), Nat.add(v, t0))), Nat.add(Nat.add(512n, w), r1))
+  +y = Nat.mul(80n, f)
+  Li.lin([x, y, u, v, d, w, r0, one, r1, t0], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{8n}}}, Li.Hy{1n, Li.Ex.v{9n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{9n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{5n}}, Li.Ex.v{8n}}, {==}, (cost, (sum.field(path, z, s, me, t, j, f, rest), (charge.tail(s), {==}))))
+
+def nil.seven(z: Pc.Size) -> Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n):
+  match z:
+    case Pc.Size.small{}:
+      {==}
+    case Pc.Size.mid{}:
+      {==}
+    case Pc.Size.large{}:
+      {==}
+
+def near.of(+n: Nat, +q: Bk.Quan, +t: Bool, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, kid: Pc.Claim(Nil{}, None{}, False{}, n, s, c, w, z)) -> Fu.Body(Nv.Mask.tail(s), Nv.Lam.code(None{}, q, [Nv.Pend.arg{t}], s, c), Nat.add(512n, w), z):
+  +y => +hy =>
+    +v = Fu.Near.cost(Nv.Lam.code(None{}, q, [Nv.Pend.arg{t}], s, c), y, z)
+    +u = Pc.Charge(s)
+    +t0 = Pc.Charge(Nv.Mask.tail(s))
+    +d = Pc.Size.pick(z, 34n, 36n, 42n)
+    +r0 = Pc.Pot(Nil{}, None{}, False{}, s, z)
+    +r1 = Fu.Near.pot(Nv.Mask.tail(s), z)
+    Li.lin([u, v, d, w, r0, r1, t0], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{5n}}}, Li.Hy{1n, Li.Ex.v{6n}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{512n}, Li.Ex.v{3n}}, Li.Ex.v{5n}}, {==}, (near.cost(q, z, s, c, t, y, Beside(Nil{}, False{}, n, s, z), Nat.add(w, r0), hy, list.seven(y, z, env.list(Nv.Mask.tail(s), y, z, hy)), go.of(Nil{}, None{}, False{}, n, s, c, w, z, By.Know.nil{}, 2n, nil.seven(z), {==}, kid)), (sum.near(s, z), (charge.tail(s), {==}))))
+
+# The law
+# -------
+
+def lam.of(ds: List<&2, Nv.Pend>, me: Pc.Me(), path: Bool, +z: Pc.Size, +n: Nat, +q: Bk.Quan, +raw: Bool, +s: List<&2, Bool>, +c: Cd.Code, +r0: Cd.Code, +a0: Cd.Code, +sp: Nv.Spine, +w: Nat, +m: Nat, pends: Pc.Ok(Bool.or(Pc.Pends.ok(ds), Pc.Field.ok(m, ds))), +tree: Pc.Ok(Ws.Path.ok(path, me)),
+  body: Pc.Claims(Nv.Lam.rest(Nv.Pend.some(ds)), me, path, n, s, c, w)) ->
+  Pc.Claim(ds, me, path, 1n+n, Pc.Out.needs(Nv.Lam.out(me, ds, q, Nv.Out{s, c, r0, a0, sp})), Pc.Out.of(raw, Nv.Lam.out(me, ds, q, Nv.Out{s, c, r0, a0, sp})), Nat.add(512n, w), z):
+  match ds me path:
+    case Nil{} None{} False{}:
+      (k1, k0) = body
+      (k2, k3) = k0
+      Fu.value(raw, z, 1n+n, Cd.Quan.is_dead(q), Nv.Mask.tail(s), Nv.Lam.code(None{}, q, [Nv.Pend.arg{False{}}], s, c), Nat.add(512n, w),
+        (near.of(n, q, False{}, s, c, w, Pc.Size.small{}, k1), (near.of(n, q, False{}, s, c, w, Pc.Size.mid{}, k2), near.of(n, q, False{}, s, c, w, Pc.Size.large{}, k3))))
+    case Nil{} None{} True{}:
+      Empty.absurd(Pc.Claim(Nil{}, None{}, True{}, 1n+n, Pc.Out.needs(Nv.Lam.out(None{}, Nil{}, q, Nv.Out{s, c, r0, a0, sp})), Pc.Out.of(raw, Nv.Lam.out(None{}, Nil{}, q, Nv.Out{s, c, r0, a0, sp})), Nat.add(512n, w), z), K.ff(Empty, tree))
+    case Nil{} Some{+k0} +path0:
+      Fu.tree(raw, z, path0, k0, 1n+n, Cd.Quan.is_dead(q), Nv.Mask.tail(s), Nv.Lam.code(Some{k0}, q, [Nv.Pend.arg{False{}}], s, c), Nat.add(512n, w),
+        +e => +p => +a => +k => +late => h => arg.of(Some{k0}, path0, n, q, False{}, Nil{}, s, c, w, z, e, p, a, k, late, {==}, tree, h, claim.at(z, Nil{}, Some{k0}, path0, n, s, c, w, body)))
+    case Con{Nv.Pend.arg{+t}, +rest} +me0 +path0:
+      +ok = {or.left(Pc.Args.ok(rest), pends) : Pc.Ok(Pc.Args.ok(rest))}
+      Fu.wait(raw, z, path0, Nv.Pend.arg{t}, rest, me0, 1n+n, Cd.Quan.is_dead(q), Nv.Mask.tail(s), Nv.Lam.code(me0, q, Con{Nv.Pend.arg{t}, rest}, s, c), Nat.add(512n, w),
+        +e => +p => +a => +k => +late => h => arg.of(me0, path0, n, q, t, rest, s, c, w, z, e, p, a, k, late, ok, tree, h, claim.at(z, rest, me0, path0, n, s, c, w, body)))
+    case Con{Nv.Pend.two{+t}, +rest} +me0 +path0:
+      Fu.wait(raw, z, path0, Nv.Pend.two{t}, rest, me0, 1n+n, Cd.Quan.is_dead(q), Nv.Mask.tail(s), Nv.Lam.code(me0, q, Con{Nv.Pend.two{t}, rest}, s, c), Nat.add(512n, w),
+        +e => +p => +a => +k => +late => h => two.of(me0, path0, n, q, t, rest, s, c, w, z, e, p, a, k, late, tree, h, claim.at(z, Con{Nv.Pend.arg{t}, rest}, me0, path0, n, s, c, w, body)))
+    case Con{Nv.Pend.field{+t}, Con{Nv.Pend.fields{+f, +j}, +rest}} +me0 +path0:
+      Fu.wait(raw, z, path0, Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}, me0, 1n+n, Cd.Quan.is_dead(q), Nv.Mask.tail(s), Nv.Lam.code(me0, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), Nat.add(512n, w),
+        +e => +p => +a => +k => +late => h => field.of(me0, path0, n, q, t, f, j, rest, s, c, w, z, e, p, a, k, late, tree, h, claim.at(z, Con{Nv.Pend.fields{f, j}, rest}, me0, path0, n, s, c, w, body)))
+    case Con{Nv.Pend.fields{+f, +j}, +rest} +me0 +path0:
+      Empty.absurd(Pc.Claim(Con{Nv.Pend.fields{f, j}, rest}, me0, path0, 1n+n, Pc.Out.needs(Nv.Lam.out(me0, Con{Nv.Pend.fields{f, j}, rest}, q, Nv.Out{s, c, r0, a0, sp})), Pc.Out.of(raw, Nv.Lam.out(me0, Con{Nv.Pend.fields{f, j}, rest}, q, Nv.Out{s, c, r0, a0, sp})), Nat.add(512n, w), z), K.ff(Empty, pends))
+    case Con{Nv.Pend.field{+t}, Nil{}} +me0 +path0:
+      Empty.absurd(Pc.Claim(Con{Nv.Pend.field{t}, Nil{}}, me0, path0, 1n+n, Pc.Out.needs(Nv.Lam.out(me0, Con{Nv.Pend.field{t}, Nil{}}, q, Nv.Out{s, c, r0, a0, sp})), Pc.Out.of(raw, Nv.Lam.out(me0, Con{Nv.Pend.field{t}, Nil{}}, q, Nv.Out{s, c, r0, a0, sp})), Nat.add(512n, w), z), K.ff(Empty, pends))
+    case Con{Nv.Pend.field{+t}, Con{Nv.Pend.arg{+u}, +rest}} +me0 +path0:
+      Empty.absurd(Pc.Claim(Con{Nv.Pend.field{t}, Con{Nv.Pend.arg{u}, rest}}, me0, path0, 1n+n, Pc.Out.needs(Nv.Lam.out(me0, Con{Nv.Pend.field{t}, Con{Nv.Pend.arg{u}, rest}}, q, Nv.Out{s, c, r0, a0, sp})), Pc.Out.of(raw, Nv.Lam.out(me0, Con{Nv.Pend.field{t}, Con{Nv.Pend.arg{u}, rest}}, q, Nv.Out{s, c, r0, a0, sp})), Nat.add(512n, w), z), K.ff(Empty, pends))
+    case Con{Nv.Pend.field{+t}, Con{Nv.Pend.two{+u}, +rest}} +me0 +path0:
+      Empty.absurd(Pc.Claim(Con{Nv.Pend.field{t}, Con{Nv.Pend.two{u}, rest}}, me0, path0, 1n+n, Pc.Out.needs(Nv.Lam.out(me0, Con{Nv.Pend.field{t}, Con{Nv.Pend.two{u}, rest}}, q, Nv.Out{s, c, r0, a0, sp})), Pc.Out.of(raw, Nv.Lam.out(me0, Con{Nv.Pend.field{t}, Con{Nv.Pend.two{u}, rest}}, q, Nv.Out{s, c, r0, a0, sp})), Nat.add(512n, w), z), K.ff(Empty, pends))
+    case Con{Nv.Pend.field{+t}, Con{Nv.Pend.field{+u}, +rest}} +me0 +path0:
+      Empty.absurd(Pc.Claim(Con{Nv.Pend.field{t}, Con{Nv.Pend.field{u}, rest}}, me0, path0, 1n+n, Pc.Out.needs(Nv.Lam.out(me0, Con{Nv.Pend.field{t}, Con{Nv.Pend.field{u}, rest}}, q, Nv.Out{s, c, r0, a0, sp})), Pc.Out.of(raw, Nv.Lam.out(me0, Con{Nv.Pend.field{t}, Con{Nv.Pend.field{u}, rest}}, q, Nv.Out{s, c, r0, a0, sp})), Nat.add(512n, w), z), K.ff(Empty, pends))
+
+def Ws.lam(z, ds, me, path, n, q, raw, b, w, m, pends, tree, least, body):
+  match b:
+    case Nv.Out{+s, +c, +r0, +a0, +sp}:
+      lam.of(ds, me, path, z, n, q, raw, s, c, r0, a0, sp, w, m, pends, tree, body)
