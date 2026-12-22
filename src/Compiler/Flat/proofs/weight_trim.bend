@@ -470,23 +470,32 @@ def enter.cost(ds: List<&2, Nv.Pend>, me: Pc.Me(), +a: Cd.Atom, +p: Cd.Atom, +c:
     case Con{_, _} Some{_}:
       enter.three(a, p, c, r, o, env, more, k, l, old)
 
-# the code c behind the steps of a cut: y is the list that it gets
-def finish(+z: Pc.Size, +me: Pc.Me(), +ds: List<&2, Nv.Pend>, +p: Cd.Atom, +c: Cd.Code, +env0: Os.Env(), +k: Nat, +late: Bool, +most: Nat, +top: Nat, +ops: Steps(), +y: Cd.Atom, +n: Nat, +x: Nat, +env: Os.Env(), +l: Bool, +more: Os.Env(), +h: At(z, env0, late, ops, n, x, env, l, more),
-  +old: Pc.Ok(Ws.Olds(ds, me, p, Os.size(env0))), +t: Le(x, top), +g: Le(Pc.Cost(c, z, Pc.Env.of(ds, me, By.Atom.know(y, env), By.Atom.know(p, env0), By.Atom.know(Cd.Atom.loc{2n}, env0)), k, l), most)) ->
-  Le(Pc.Cost(Nv.Ops.enter(me, Nv.Ops{ops, y, n}, ds, p, c), z, env0, k, late), Nat.add(top, most)):
-  +d = Nv.Code.enter(ds, me, y, p, c)
+# FACT: a code d behind the steps ops
+def at.cost(+z: Pc.Size, +env0: Os.Env(), +late: Bool, +ops: Steps(), +n: Nat, +x: Nat, +env: Os.Env(), +l: Bool, +more: Os.Env(), h: At(z, env0, late, ops, n, x, env, l, more), +d: Cd.Code, +k: Nat) -> {Pc.Cost(Nv.Ops.code(ops, d), z, env0, k, late) == Nat.add(x, Pc.Cost(d, z, env, k, l)) : Nat}:
   +s0 = {Os.St{0n, env0, late} : Os.St}
+  %at.st(z, env0, late, ops, n, x, env, l, more, h) : {Pc.Cost(Nv.Ops.code(ops, d), z, env0, k, late) == Os.St.cost(_, d, R(z), Pc.Size.o(z), k) : Nat}
+  Os.ops.cost(ops, d, R(z), Pc.Size.o(z), k, s0)
+
+# the code c behind the steps of a cut: y is the list that it gets
+def finish(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +ds: List<&2, Nv.Pend>, +p: Cd.Atom, +c: Cd.Code, +env0: Os.Env(), +k: Nat, +late: Bool, +most: Nat, +top: Nat, +ops: Steps(), +y: Cd.Atom, +n: Nat, +x: Nat, +env: Os.Env(), +l: Bool, +more: Os.Env(), +h: At(z, env0, late, ops, n, x, env, l, more),
+  +old: Pc.Ok(Ws.Olds(ds, me, p, Os.size(env0))), +t: Le(x, top), +g: Le(Nat.add(q, Pc.Cost(c, z, Pc.Env.of(ds, me, By.Atom.know(y, env), By.Atom.know(p, env0), By.Atom.know(Cd.Atom.loc{2n}, env0)), k, l)), most)) ->
+  Le(Nat.add(q, Pc.Cost(Nv.Ops.enter(me, Nv.Ops{ops, y, n}, ds, p, c), z, env0, k, late)), Nat.add(top, most)):
+  +d = Nv.Code.enter(ds, me, y, p, c)
   +w = Pc.Cost(c, z, Pc.Env.of(ds, me, By.Atom.know(y, env), By.Atom.know(p, env0), By.Atom.know(Cd.Atom.loc{2n}, env0)), k, l)
   +ew = {(%Equal.sym(Os.Env(), env, Os.with(env0, more), at.env(z, env0, late, ops, n, x, env, l, more, h)) : {By.Code.cost(d, R(z), Pc.Size.o(z), _, k, l) == Pc.Cost(c, z, Pc.Env.of(ds, me, By.Atom.know(y, _), By.Atom.know(p, env0), By.Atom.know(Cd.Atom.loc{2n}, env0)), k, l) : Nat};
       enter.cost(ds, me, y, p, c, R(z), Pc.Size.o(z), env0, more, k, l, old)) : {By.Code.cost(d, R(z), Pc.Size.o(z), env, k, l) == w : Nat}}
-  %Equal.sym(Nat, Os.St.cost(s0, Nv.Ops.code(ops, d), R(z), Pc.Size.o(z), k), Os.St.cost(Os.Ops.st(ops, R(z), Pc.Size.o(z), s0), d, R(z), Pc.Size.o(z), k), Os.ops.cost(ops, d, R(z), Pc.Size.o(z), k, s0)) : Le(_, Nat.add(top, most))
-  %Equal.sym(Os.St, Os.Ops.st(ops, R(z), Pc.Size.o(z), s0), Os.St{x, env, l}, at.st(z, env0, late, ops, n, x, env, l, more, h)) : Le(Os.St.cost(_, d, R(z), Pc.Size.o(z), k), Nat.add(top, most))
-  %Equal.sym(Nat, By.Code.cost(d, R(z), Pc.Size.o(z), env, k, l), w, ew) : Le(Nat.add(x, _), Nat.add(top, most))
-  Li.lin([x, top, w, most], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (t, (g, {==})))
+  %Equal.sym(Nat, Pc.Cost(Nv.Ops.code(ops, d), z, env0, k, late), Nat.add(x, Pc.Cost(d, z, env, k, l)), at.cost(z, env0, late, ops, n, x, env, l, more, h, d, k)) : Le(Nat.add(q, _), Nat.add(top, most))
+  %Equal.sym(Nat, By.Code.cost(d, R(z), Pc.Size.o(z), env, k, l), w, ew) : Le(Nat.add(q, Nat.add(x, _)), Nat.add(top, most))
+  Li.lin([x, top, q, w, most], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{4n}}, {==}, (t, (g, {==})))
+
+# FACT: the law with q more on both sides
+def trim.sum(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +a: Pc.Mask(), +b: Pc.Mask(), +e: Cd.Atom, +n: Nat, +ds: List<&2, Nv.Pend>, +p: Cd.Atom, +c: Cd.Code, +env: Os.Env(), +k: Nat, +late: Bool, +most: Nat, +size: {Os.size(env) == n : Nat}, olds: Pc.Ok(Ws.Olds(ds, me, p, n)), +list: Pc.Is.env(Nv.Mask.or(a, b), By.Atom.know(e, env), z),
+  go: @+x: By.Know -> @+l: Bool -> Pc.Is.env(a, x, z) -> Pc.Ok(Bool.or(Bool.not(l), late)) -> Le(Nat.add(q, Pc.Cost(c, z, Pc.Env.of(ds, me, x, By.Atom.know(p, env), By.Atom.know(Cd.Atom.loc{2n}, env)), k, l)), most)) ->
+  Le(Nat.add(q, Pc.Cost(Nv.Code.trim(me, a, b, e, n, ds, p, c), z, env, k, late)), Nat.add(Pc.Cut(z, a, b), most)):
+  +od = {(%Equal.sym(Nat, Os.size(env), n, size) : Pc.Ok(Ws.Olds(ds, me, p, _)); olds) : Pc.Ok(Ws.Olds(ds, me, p, Os.size(env)))}
+  cut(o => Le(Nat.add(q, Pc.Cost(Nv.Ops.enter(me, o, ds, p, c), z, env, k, late)), Nat.add(Pc.Cut(z, a, b), most)), a, b, z, env, late, e, n, size, list,
+    +ops => +y => +m => +x => +env2 => +l => +more => +h => +iy => +t => finish(q, z, me, ds, p, c, env, k, late, most, Pc.Cut(z, a, b), ops, y, m, x, env2, l, more, h, od, t, go(By.Atom.know(y, env2), l, iy, at.late(z, env, late, ops, m, x, env2, l, more, h))))
 
 # LAW
 def Ws.trim(z, me, a, b, e, n, ds, p, c, env, k, late, most, size, old, olds, list, go):
-  +sz = {size : {Os.size(env) == n : Nat}}
-  +od = {(%Equal.sym(Nat, Os.size(env), n, sz) : Pc.Ok(Ws.Olds(ds, me, p, _)); olds) : Pc.Ok(Ws.Olds(ds, me, p, Os.size(env)))}
-  cut(o => Le(Pc.Cost(Nv.Ops.enter(me, o, ds, p, c), z, env, k, late), Nat.add(Pc.Cut(z, a, b), most)), a, b, z, env, late, e, n, sz, list,
-    +ops => +y => +m => +x => +env2 => +l => +more => +h => +iy => +t => finish(z, me, ds, p, c, env, k, late, most, Pc.Cut(z, a, b), ops, y, m, x, env2, l, more, h, od, t, go(By.Atom.know(y, env2), l, iy, at.late(z, env, late, ops, m, x, env2, l, more, h))))
+  trim.sum(0n, z, me, a, b, e, n, ds, p, c, env, k, late, most, size, olds, list, go)

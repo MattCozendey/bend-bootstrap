@@ -23,6 +23,7 @@ import ./turn_compile.bend as Co
 # the proofs of the laws that are used here
 import ./tab_laws.bend as Ta
 import ./prog_search.bend as Se
+import ./prog_test.bend as Te
 
 # the users of the homes that a program names, when the engine has its objects
 def used(g: G.Reg(), +n: Op.Seed, +h: Op.Ops(), +l: Lk.Linked, +hs: Lk.Homes<Bd.Seen>, +k: Nat, +ss: List<&2, Nt.Home>, +os: List<&2, Nt.Home>, s: La.Stay(g, En.Last{l, hs, k, ss, os, En.Picked.empty()}, Op.run(h, n))) -> Tn.Used(g, En.Engine.users(Op.run(h, n))):

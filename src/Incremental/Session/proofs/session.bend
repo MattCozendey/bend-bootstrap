@@ -24,6 +24,9 @@ import ./moves.bend as Mv
 import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La
+# the proofs of the laws that are used here
+import ./one_module.bend as One
+import ./turn_plain.bend as Pl
 
 def Bytes() -> Data:
   List<&2, Word(8n)>

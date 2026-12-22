@@ -18,6 +18,8 @@ import ./turns.bend as Tn
 import ./laws.bend as La
 import ./session.bend as Se
 import ./law_compile.bend as Lc
+# the proofs of the laws that are used here
+import ./turn_move.bend as Mo
 
 def Steps() -> Data:
   List<&2, Sp.Step>

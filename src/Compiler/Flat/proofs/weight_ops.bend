@@ -194,3 +194,17 @@ def know.here(+env: Env(), +u: By.Know, +more: Env(), +n: Nat, e: {size(env) == 
 def know.next(+env: Env(), +u: By.Know, +v: By.Know, +more: Env(), +n: Nat, e: {size(env) == n : Nat}) -> {By.Atom.know(Cd.Atom.loc{1n+n}, with(env, Con{u, Con{v, more}})) == v : By.Know}:
   %e : {By.Atom.know(Cd.Atom.loc{1n+_}, with(env, Con{u, Con{v, more}})) == v : By.Know}
   Equal.cong(Maybe<&2, By.Know>, By.Know, m => By.Know.or(m), List.get(&2, By.Know, with(env, Con{u, Con{v, more}}), 1n+size(env)), Some{v}, get.next(env, u, v, more))
+
+# the value j places after env
+def get.at(env: Env(), +xs: Env(), +j: Nat) -> {List.get(&2, By.Know, with(env, xs), Nat.add(j, size(env))) == List.get(&2, By.Know, xs, j) : Maybe<&2, By.Know>}:
+  match env:
+    case Nil{}:
+      %Equal.sym(Nat, Nat.add(j, 0n), j, K.add.zero(j)) : {List.get(&2, By.Know, xs, _) == List.get(&2, By.Know, xs, j) : Maybe<&2, By.Know>}
+      {==}
+    case Con{+x, +rest}:
+      %Equal.sym(Nat, Nat.add(j, 1n+size(rest)), 1n+Nat.add(j, size(rest)), K.add.succ(j, size(rest))) : {List.get(&2, By.Know, Con{x, with(rest, xs)}, _) == List.get(&2, By.Know, xs, j) : Maybe<&2, By.Know>}
+      get.at(rest, xs, j)
+
+def know.at(+env: Env(), +xs: Env(), +j: Nat, +n: Nat, e: {size(env) == n : Nat}) -> {By.Atom.know(Cd.Atom.loc{Nat.add(j, n)}, with(env, xs)) == By.Know.or(List.get(&2, By.Know, xs, j)) : By.Know}:
+  %e : {By.Atom.know(Cd.Atom.loc{Nat.add(j, _)}, with(env, xs)) == By.Know.or(List.get(&2, By.Know, xs, j)) : By.Know}
+  Equal.cong(Maybe<&2, By.Know>, By.Know, m => By.Know.or(m), List.get(&2, By.Know, with(env, xs), Nat.add(j, size(env))), List.get(&2, By.Know, xs, j), get.at(env, xs, j))

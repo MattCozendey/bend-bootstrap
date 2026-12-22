@@ -22,6 +22,8 @@ import ./turns.bend as Tn
 import ./laws.bend as La
 import ./session.bend as Se
 import ./tab_fresh.bend as Fr
+# the proofs of the laws that are used here
+import ./turn_next.bend as Ne
 
 # Pieces
 # ------
