@@ -117,8 +117,8 @@ def Final(+e: Nt.End, +k: Nat, +g: Nat, +b: Nat, +acc: Bool, +cs: Do.Asks(), -x:
   Either<&2, &2, Not(acc, x), Se.Ended(e, k, g, b, cs, x)>
 
 # the first law, with the same fuel for both
-def Only(-e: Nt.End, -x: Se.Out()) -> Data:
-  Either<&2, &2, {e == Nt.End.wrong{} : Nt.End}, Either<&2, &2, {x == Ls.End.session(e) : Se.Out()}, Either<&2, &2, {x == Wm.Wasm.SessionOutcome.not_done{} : Se.Out()}, Either<&2, &2, {x == Wm.Wasm.SessionOutcome.out_of_stack{} : Se.Out()}, {x == Wm.Wasm.SessionOutcome.refused{} : Se.Out()}>>>>
+def Only(-e: Nt.End, -x: Se.Out()) -> Type:
+  {e == Nt.End.wrong{} : Nt.End} | {x == Ls.End.session(e) : Se.Out()} | {x == Wm.Wasm.SessionOutcome.not_done{} : Se.Out()} | {x == Wm.Wasm.SessionOutcome.out_of_stack{} : Se.Out()} | {x == Wm.Wasm.SessionOutcome.refused{} : Se.Out()}
 
 def only.known(-e: Nt.End, -g: Nat, -b: Nat, -cs: Do.Asks(), -x: Se.Out(), h: Se.Known(e, g, b, cs, x)) -> Only(e, x):
   match h:
@@ -164,10 +164,10 @@ def only(+e: Nt.End, +k: Nat, -b: Nat, -acc: Bool, -cs: Do.Asks(), -x: Se.Out(),
       only.ended(e, k, b, cs, x, z)
 
 # the second law, with enough fuel for the module
-def When(-e: Nt.End, -acc: Bool, -cs: Do.Asks(), -x: Se.Out()) -> Data:
-  Either<&2, &2, {x == Ls.End.session(e) : Se.Out()}, Either<&2, &2, Not(acc, x), Se.Refused(cs, x)>>
+def When(-e: Nt.End, -acc: Bool, -cs: Do.Asks(), -x: Se.Out()) -> Type:
+  {x == Ls.End.session(e) : Se.Out()} | ({acc == False{} : Bool} & {x == Wm.Wasm.SessionOutcome.refused{} : Se.Out()}) | ({Wm.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} & {x == Wm.Wasm.SessionOutcome.out_of_stack{} : Se.Out()})
 
-def not.less(-X: Data, +b: Nat, h: {Nat.is_lt(b, b) == True{} : Bool}) -> X:
+def not.less(-X: Type, +b: Nat, h: {Nat.is_lt(b, b) == True{} : Bool}) -> X:
   K.ff(X, Equal.trans(Bool, False{}, Nat.is_eq(b, b), True{}, Equal.sym(Bool, Nat.is_eq(b, b), False{}, K.lt.ne(b, b, h)), K.eq.refl(b)))
 
 def when.known(-e: Nt.End, +b: Nat, -acc: Bool, -cs: Do.Asks(), -x: Se.Out(), h: Se.Known(e, b, b, cs, x)) -> When(e, acc, cs, x):
@@ -176,7 +176,8 @@ def when.known(-e: Nt.End, +b: Nat, -acc: Bool, -cs: Do.Asks(), -x: Se.Out(), h:
       (_, l) = z
       not.less(When(e, acc, cs, x), b, l)
     case Inr{Inl{z}}:
-      Inr{Inr{z}}
+      (d, u) = z
+      Inr{Inr{(d, u)}}
     case Inr{Inr{z}}:
       Inl{z}
 
@@ -200,7 +201,8 @@ def when.ended(e: Nt.End, -k: Nat, +b: Nat, -acc: Bool, -cs: Do.Asks(), -x: Se.O
 def when(+e: Nt.End, -k: Nat, +b: Nat, -acc: Bool, -cs: Do.Asks(), -x: Se.Out(), kn: {Ls.End.is_known(e) == True{} : Bool}, h: Final(e, k, b, b, acc, cs, x)) -> When(e, acc, cs, x):
   match h:
     case Inl{z}:
-      Inr{Inl{z}}
+      (d, u) = z
+      Inr{Inl{(d, u)}}
     case Inr{z}:
       when.ended(e, k, b, acc, cs, x, kn, z)
 
@@ -294,3 +296,49 @@ def source.run(+k: Nat, +c: Ls.Source, +i: Bs(), +as: List<&2, Bs()>, +lim: Word
     (%Equal.sym(Nt.Program, Ls.Source.program(c), q, program(c)) : {Nt.Program.run(k, _, i, as, max, oks) == Run(Nat.is_le(Rt.Start.pages(), max), k, q, i, as, Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}) : Nt.End};
      run.start(k, Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages(), i, as, max, oks)
      : {Nt.Program.run(k, Ls.Source.program(c), i, as, max, oks) == Run(Nat.is_le(Rt.Start.pages(), max), k, q, i, as, Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}) : Nt.End}))
+
+# What the laws say
+# -----------------
+
+# w is the module of a linked program with the functions of c, and with the labels of their
+# code: what the linker guarantees of the module of c
+def Of(-c: Ls.Source, -w: Bs()) -> Data:
+  Sigma<&2, &2, Sl.Linked, l => K.P2(Sl.Good(l, So.Funs(c)), K.P2(Wo.Labs(So.Funs(c), Wo.Nums(l)), {w == M.Mod.bytes(Sl.Linked.mod(l)) : Bs()}))>
+
+# a session of the module of c, with the fuel k for c and g for the module
+def source(+l: Sl.Linked, +c: Ls.Source, +ds: List<&2, Nat>, +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, h: Sl.Good(l, So.Funs(c)), lb: Wo.Labs(So.Funs(c), Wo.Nums(l)), +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>, +acc: Bool, +cs: Do.Asks(), +bits: List<&2, Bool>) ->
+  Final(Ls.Source.run(k, c, i, as, lim, oks), k, g, Se.Total(as, Tu.Cost(k, So.Funs(c), Wo.Nums(l))), acc, cs, Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits})):
+  +x = Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits})
+  +e = {Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, Nt.Program{Parts(c), Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}, i, as, St.State(Most(lim), oks)) : Nt.End}
+  %Equal.sym(Nt.End, Ls.Source.run(k, c, i, as, lim, oks), e, source.run(k, c, i, as, lim, oks)) : Final(_, k, g, Se.Total(as, Tu.Cost(k, So.Funs(c), Wo.Nums(l))), acc, cs, x)
+  %Equal.sym(List<&2, Nt.Fun>, So.Funs(c), Nt.Parts.funs(Parts(c)), funs(c)) : Final(e, k, g, Se.Total(as, Tu.Cost(k, _, Wo.Nums(l))), acc, cs, x)
+  module(l, acc, k, g, i, as, Parts(c), ds, lim, oks, cs, bits, (%funs(c) : Sl.Good(l, _); h : Sl.Good(l, Nt.Parts.funs(Parts(c)))), (%funs(c) : Fn.Valid(_, ds); So.valid(c, ds, valid) : Fn.Valid(Nt.Parts.funs(Parts(c)), ds)),
+    (%funs(c) : Wo.Labs(_, Wo.Nums(l)); lb : Wo.Labs(Nt.Parts.funs(Parts(c)), Wo.Nums(l))))
+
+# a_session_ends_only_as_its_program_does
+def ends_only(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, o: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +m: Word(64n), +gs: List<&2, Bool>, +a: Bool, +cs: List<&2, Nat>, +x: List<&2, Bool>) ->
+  {Ls.Source.run(f, c, i, as, m, gs) == Nt.End.wrong{} : Nt.End} |
+    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Ls.Source.run(f, c, i, as, m, gs)) : Wm.Wasm.SessionOutcome} |
+    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.not_done{} : Wm.Wasm.SessionOutcome} |
+    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.out_of_stack{} : Wm.Wasm.SessionOutcome} |
+    {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.refused{} : Wm.Wasm.SessionOutcome}:
+  (+l, p) = o
+  (h, q) = p
+  (lb, e) = q
+  %Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(l)), e) : Only(Ls.Source.run(f, c, i, as, m, gs), Wm.Wasm.run_session(f, _, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}))
+  only(Ls.Source.run(f, c, i, as, m, gs), f, Se.Total(as, Tu.Cost(f, So.Funs(c), Wo.Nums(l))), a, cs, Wm.Wasm.run_session(f, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{m, gs, a, cs, x}), source(l, c, ds, valid, h, lb, f, f, i, as, m, gs, a, cs, x))
+
+# a_session_ends_when_its_program_does
+def ends_when(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, o: Of(c, w), +n: Nat, +as: List<&2, Bs()>) ->
+  &f: Nat -> @+i: Bs() -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> @known: {Ls.End.is_known(Ls.Source.run(n, c, i, as, m, gs)) == True{} : Bool} ->
+  {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Ls.End.session(Ls.Source.run(n, c, i, as, m, gs)) : Wm.Wasm.SessionOutcome} |
+    ({a == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.refused{} : Wm.Wasm.SessionOutcome}) |
+    ({Wm.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.out_of_stack{} : Wm.Wasm.SessionOutcome}):
+  (+l, p) = o
+  (+h, q) = p
+  (+lb, +e) = q
+  +b = Se.Total(as, Tu.Cost(n, So.Funs(c), Wo.Nums(l)))
+  (b, i => m => gs => a => cs => x => known =>
+    (%Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(l)), e) : When(Ls.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, _, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}));
+     when(Ls.Source.run(n, c, i, as, m, gs), n, b, a, cs, Wm.Wasm.run_session(b, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{m, gs, a, cs, x}), known, source(l, c, ds, valid, h, lb, n, b, i, as, m, gs, a, cs, x))
+     : When(Ls.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}))))

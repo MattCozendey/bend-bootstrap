@@ -33,6 +33,7 @@ import ./modules.bend as Mo
 import ./build.bend as Bu
 import ./batch.bend as Ba
 import ./huge.bend as Hu
+import ../shared/wasm/kit.bend as Wk
 
 # Books of a compile
 # ------------------
@@ -100,16 +101,13 @@ def right.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: 
 # A book of 2^26 bytes, or without a module
 # -----------------------------------------
 
-def none.some(-A: Data, -X: Type, -a: A, h: {None{} == Some{a} : Maybe<&2, A>}) -> X:
-  match h:
-
 # bytes that are no book give nothing
 def gives.none(-X: Type, ns: List<&2, Nat>, +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +tr: Sn.Session.Trace, h: {Sn.Session.gives.of(None{}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> X:
   match ns:
     case Nil{}:
-      none.some(Sn.Session.Trace, X, tr, h)
+      Wk.none.some(Sn.Session.Trace, X, tr, h)
     case Con{_, _}:
-      none.some(Sn.Session.Trace, X, tr, h)
+      Wk.none.some(Sn.Session.Trace, X, tr, h)
 
 # its size is larger than that of each book that has a module for sure. a and c: 2^26 - 2^18
 # and 2^26; l: the bytes; s: the size
@@ -121,7 +119,7 @@ def big.size(+p: Mo.Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == So
 
 # there is a module, so there is not none
 def some.none(-w: Mo.Bytes(), +m: Maybe<&2, List<&2, Word(8n)>>, a: {m == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, b: {m == None{} : Maybe<&2, List<&2, Word(8n)>>}, -X: Type) -> X:
-  none.some(List<&2, Word(8n)>, X, w, (%b : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; a : {None{} == Some{w} : Maybe<&2, List<&2, Word(8n)>>}))
+  Wk.none.some(List<&2, Word(8n)>, X, w, (%b : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; a : {None{} == Some{w} : Maybe<&2, List<&2, Word(8n)>>}))
 
 # the memory for the largest book is not enough for these: so nothing is asked of w
 def holds.none(-w: Mo.Bytes()) -> Mo.Holds(w, None{}):
