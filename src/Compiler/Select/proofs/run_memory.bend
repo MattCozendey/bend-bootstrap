@@ -76,12 +76,19 @@ def lt.no(a: Nat, h: Gc.Lt(a, a)) -> Empty:
 def few.no(+k: Nat, +max: Nat, +w: Nat, +a: Nat, +b: Nat, e: {a == Nat.mul(k, w) : Nat}, lt: Gc.Lt(a, b), le: Gc.Le(b, Nat.mul(max, w)), few: Gc.Le(max, k)) -> Empty:
   lt.no(a, K.lt.le.lt(a, b, a, lt, K.le.trans(b, Nat.mul(max, w), a, le, (%Equal.sym(Nat, a, Nat.mul(k, w), e) : Gc.Le(Nat.mul(max, w), _); L.le.mul(max, k, w, few)))))
 
+# two tests of numbers, without parameters: there the Lean kernel shares what it computes
+def pages.fit() -> {Nm.Twice.fits(13n, 16) == True{} : Bool}:
+  {==}
+
+def pages.less() -> {U32.is_lt(Nm.Twice(13n, 16), 1051000) == True{} : Bool}:
+  {==}
+
 def pages.or(+max: Nat, le: Gc.Le(U32.to_nat(1051000), Nat.mul(max, Nt.Page.words())), o: Gc.Alt(Gc.Le(1n+U32.to_nat(16), max), Gc.Le(1n+max, 1n+U32.to_nat(16)))) -> Gc.Le(1n+U32.to_nat(16), max):
   match o:
     case Inl{g}:
       g
     case Inr{few}:
-      Empty.absurd(Gc.Le(1n+U32.to_nat(16), max), few.no(U32.to_nat(16), max, Nt.Page.words(), U32.to_nat(Nm.Twice(13n, 16)), U32.to_nat(1051000), Ft.words.eq(16, {==}), Nm.lit.lt(Nm.Twice(13n, 16), 1051000, {==}), le, few))
+      Empty.absurd(Gc.Le(1n+U32.to_nat(16), max), few.no(U32.to_nat(16), max, Nt.Page.words(), U32.to_nat(Nm.Twice(13n, 16)), U32.to_nat(1051000), Ft.words.eq(16, pages.fit()), Nm.lit.lt(Nm.Twice(13n, 16), 1051000, pages.less()), le, few))
 
 # LAW: a module starts with 17 pages
 def pages(+w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Le(1n+U32.to_nat(16), max):

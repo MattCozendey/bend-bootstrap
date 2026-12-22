@@ -25,6 +25,9 @@ import ./weight_place.bend as Pc
 import ./weight_spec.bend as Ws
 import ./weight_kit.bend as Kt
 import ./weight_term.bend as Te
+# the proofs of the laws that are used here
+import ./weight_sides.bend as Q1
+import ./bytes_real.bend as Q2
 
 def Le(a: Nat, b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}
