@@ -328,6 +328,15 @@ def ends_only(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.i
   %Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(l)), e) : Only(Ls.Source.run(f, c, i, as, m, gs), Wm.Wasm.run_session(f, _, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}))
   only(Ls.Source.run(f, c, i, as, m, gs), f, Se.Total(as, Tu.Cost(f, So.Funs(c), Wo.Nums(l))), a, cs, Wm.Wasm.run_session(f, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{m, gs, a, cs, x}), source(l, c, ds, valid, h, lb, f, f, i, as, m, gs, a, cs, x))
 
+def when.source(+l: Sl.Linked, +c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, +h: Sl.Good(l, So.Funs(c)), +lb: Wo.Labs(So.Funs(c), Wo.Nums(l)), +e: {w == M.Mod.bytes(Sl.Linked.mod(l)) : Bs()}, +n: Nat, +as: List<&2, Bs()>) ->
+  &f: Nat -> @+i: Bs() -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> @known: {Ls.End.is_known(Ls.Source.run(n, c, i, as, m, gs)) == True{} : Bool} ->
+  When(Ls.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x})):
+  +b = Se.Total(as, Tu.Cost(n, So.Funs(c), Wo.Nums(l)))
+  (b, i => m => gs => a => cs => x => known =>
+    (%Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(l)), e) : When(Ls.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, _, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}));
+     when(Ls.Source.run(n, c, i, as, m, gs), n, b, a, cs, Wm.Wasm.run_session(b, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{m, gs, a, cs, x}), known, source(l, c, ds, valid, h, lb, n, b, i, as, m, gs, a, cs, x))
+     : When(Ls.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}))))
+
 # a_session_ends_when_its_program_does
 def ends_when(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, o: Of(c, w), +n: Nat, +as: List<&2, Bs()>) ->
   &f: Nat -> @+i: Bs() -> @+m: Word(64n) -> @+gs: List<&2, Bool> -> @+a: Bool -> @+cs: List<&2, Nat> -> @+x: List<&2, Bool> -> @known: {Ls.End.is_known(Ls.Source.run(n, c, i, as, m, gs)) == True{} : Bool} ->
@@ -335,10 +344,6 @@ def ends_when(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), +valid: {Nt.Program.i
     ({a == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.refused{} : Wm.Wasm.SessionOutcome}) |
     ({Wm.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} & {Wm.Wasm.run_session(f, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}) == Wm.Wasm.SessionOutcome.out_of_stack{} : Wm.Wasm.SessionOutcome}):
   (+l, p) = o
-  (+h, q) = p
-  (+lb, +e) = q
-  +b = Se.Total(as, Tu.Cost(n, So.Funs(c), Wo.Nums(l)))
-  (b, i => m => gs => a => cs => x => known =>
-    (%Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(l)), e) : When(Ls.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, _, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}));
-     when(Ls.Source.run(n, c, i, as, m, gs), n, b, a, cs, Wm.Wasm.run_session(b, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{m, gs, a, cs, x}), known, source(l, c, ds, valid, h, lb, n, b, i, as, m, gs, a, cs, x))
-     : When(Ls.Source.run(n, c, i, as, m, gs), a, cs, Wm.Wasm.run_session(b, w, i, as, Wm.Wasm.Engine{m, gs, a, cs, x}))))
+  (h, q) = p
+  (lb, e) = q
+  when.source(l, c, ds, w, valid, h, lb, e, n, as)

@@ -814,11 +814,6 @@ def Sum.next(s: Sum) -> U32:
     case Sum{_, _, _, _, _, x, _}:
       x
 
-def Sum.names(s: Sum) -> Nat:
-  match s:
-    case Sum{_, _, _, m, _, _, _}:
-      m
-
 def Sum.over(s: Sum) -> Nat:
   match s:
     case Sum{_, _, _, _, _, _, o}:
@@ -883,12 +878,6 @@ def Part.sum(p: Part) -> Sum:
   match p:
     case Part{_, i, ss}:
       Slots.sum(ss, i)
-
-# how many bytes the full names of its functions are
-def Part.names(p: Part) -> Nat:
-  match p:
-    case Part{_, i, ss}:
-      Slots.names.size(ss, i)
 
 def Part.size(p: Part) -> Nat:
   match p:
@@ -1466,8 +1455,8 @@ def Linked.over(+l: Linked) -> Part:
 #
 # The name of a function has the whole name of its def in it. So the names of a program can
 # take far more bytes than its book: 2^32 for one def with a name of 40,000 bytes and
-# 100,000 functions. When the names of the functions of the defs take 2^26 bytes or more,
-# they are short (Naming).
+# 100,000 functions. When the names of the defs' functions are too long, they are short
+# (Naming).
 
 # n doubled k times
 def Nat.twice(k: Nat, n: Nat) -> Nat:
@@ -1477,8 +1466,19 @@ def Nat.twice(k: Nat, n: Nat) -> Nat:
     case 1n+j:
       Nat.twice(j, Nat.double(n))
 
+# whether the names of these functions can be full: they take fewer than 2^26 bytes, and
+# fewer than 2^20 more than 8 times their code
+def Sum.is_full(s: Sum) -> Bool:
+  match s:
+    case Sum{size, _, _, +names, _, _, _}:
+      Bool.and(Nt.Nat.fits(Nat.twice(6n, names)), Nt.Nat.fits(Nat.twice(12n, Nat.sub(names, Nat.twice(3n, size)))))
+
+# of all functions but the runtime's, with full names
+def Linked.defs(+l: Linked) -> Sum:
+  Sum.add(Pages.sum(Linked.pages(l)), Part.sum(Linked.over(l)))
+
 def Linked.is_full(+l: Linked) -> Bool:
-  Nt.Nat.fits(Nat.twice(6n, Nat.add(Sum.names(Pages.sum(Linked.pages(l))), Part.names(Linked.over(l)))))
+  Sum.is_full(Linked.defs(l))
 
 # Steps
 # -----
@@ -2127,7 +2127,7 @@ def Sum.named(n: Naming, s: Sum, l: Linked) -> Sum:
       Sum{size, tz, es, Parts.short.size(Linked.parts(l), ms), top, x, o}
 
 def Linked.sum(+l: Linked) -> Sum:
-  Sum.named(Linked.naming(l), Sum.add(Slots.sum(Runtime.slots(Linked.runtime(l)), 0), Sum.add(Pages.sum(Linked.pages(l)), Part.sum(Linked.over(l)))), l)
+  Sum.named(Linked.naming(l), Sum.add(Slots.sum(Runtime.slots(Linked.runtime(l)), 0), Linked.defs(l)), l)
 
 # how many numbers there are
 def Linked.size(+l: Linked) -> Nat:

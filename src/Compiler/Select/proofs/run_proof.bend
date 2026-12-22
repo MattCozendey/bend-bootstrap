@@ -80,10 +80,13 @@ def says.law(+max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +i: Lis
     case Inr{Inr{Inr{Tuple{+m, Tuple{g, _}}}}}:
       (m, g)
 
+def says.main(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, ok: {Fs.Prog.is_ok(Fs.Prog{st, ps}) == True{} : Bool}, +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, safe: Fs.Safe(Fs.Prog{st, ps}, i, rs), +max: Nat, few: Sp.Pages.fit(max), +oks: List<&2, Bool>, said: {Sp.End.is_said(Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks)) == True{} : Bool}) -> Sigma<&1, &1, Nat, m => {Fs.Flow.run(m, Fs.Prog{st, ps}, i, rs) == Sp.End.said(Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks)) : Nt.End}>:
+  says.law(max, st, ps, i, rs, Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), safe, said, says.run(st, ps, ok, n, i, rs, max, oks, few))
+
 def Sp.a_run_says_what_flow_says(p, ok, i, rs, safe, n, max, few, oks, said):
   match p:
     case Fs.Prog{+st, +ps}:
-      says.law(max, st, ps, i, rs, Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), safe, said, says.run(st, ps, ok, n, i, rs, max, oks, few))
+      says.main(st, ps, ok, n, i, rs, safe, max, few, oks, said)
 
 # It is never wrong
 # -----------------
@@ -135,11 +138,13 @@ def never.law(+max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +i: Li
     case Inr{Inr{Inr{Tuple{_, Tuple{_, said}}}}}:
       said.not(e, said)
 
+def never.main(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, ok: {Fs.Prog.is_ok(Fs.Prog{st, ps}) == True{} : Bool}, +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, safe: Fs.Safe(Fs.Prog{st, ps}, i, rs), +max: Nat, few: Sp.Pages.fit(max), +oks: List<&2, Bool>) -> {is_wrong(Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks)) == False{} : Bool}:
+  never.law(max, st, ps, i, rs, Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), safe, says.run(st, ps, ok, n, i, rs, max, oks, few))
+
 def Sp.a_run_is_never_wrong(p, ok, i, rs, safe, n, max, few, oks):
   match p:
     case Fs.Prog{+st, +ps}:
-      +h = {never.law(max, st, ps, i, rs, Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), safe, says.run(st, ps, ok, n, i, rs, max, oks, few)) : {is_wrong(Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks)) == False{} : Bool}}
-      g => wrong.no(Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), h, g)
+      wrong.no(Nt.Program.run(n, Ls.Source.program(Sp.Prog.source(Fs.Prog{st, ps})), i, rs, max, oks), never.main(st, ps, ok, n, i, rs, safe, max, few, oks))
 
 # What Flow says
 # --------------
