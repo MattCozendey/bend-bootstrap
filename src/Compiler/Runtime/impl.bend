@@ -17,11 +17,13 @@ import ../Select/impl.bend as Sl
 # each one names its words, the local 0 first.
 #
 # The memory, in words: the result of a turn (the word 0), the bottom frame
-# (2, 3), the fields that Rt.strict gives (from 8 on); the nursery, where new
-# cells go; the old space, which ends at top. A collection moves the cells of the
-# nursery that the program still needs to the end of the old space. When the
-# old space is full, it then moves the cells of the old space above it, and
-# slides them down. A function that needs more room than the nursery has gets
+# (2, 3), the fields that Rt.strict gives (from 8 on, at most 15), and the last 8
+# words before the nursery (1016 to 1023, the bytes 8128 to 8191), which no function
+# here reads or writes: a host can save the registers there (Export.save in Module);
+# the nursery, where new cells go; the old space, which ends at top. A collection
+# moves the cells of the nursery that the program still needs to the end of the old
+# space. When the old space is full, it then moves the cells of the old space above
+# it, and slides them down. A function that needs more room than the nursery has gets
 # it at the end of the old space, which the room is a part of from then on.
 #
 # Past the room there are always Layout.spare words, for the pairs that

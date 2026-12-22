@@ -21,6 +21,31 @@ def Export.alloc() -> Em.Body:
 def Export.run() -> Em.Body:
   Em.Body{1, None{}, Em.Put.get(0, Em.Put.extend(Em.Put.get(1, Em.Put.extend(Con{Em.Instr.call{U32.from_nat(Rt.Rt.run())}, Em.Put.wrap(Nil{})}))))}
 
+# The registers are not in the memory, and a host cannot see them. So these two put the n
+# registers from the register i on into the words from the address in the local 0 on, and
+# take them back from there. A host that keeps the memory of an instance after a save can
+# go on in a new instance of the same module: it gives it this memory and calls load
+def Regs.save(n: Nat, +i: Nat, ps: List<&2, Em.Instr>) -> List<&2, Em.Instr>:
+  match n:
+    case 0n:
+      ps
+    case 1n+p:
+      Em.Put.get(0, Con{Em.Instr.reg{U32.from_nat(i)}, Con{Em.Instr.store{Em.Eight(i)}, Regs.save(p, 1n+i, ps)}})
+
+def Regs.load(n: Nat, +i: Nat, ps: List<&2, Em.Instr>) -> List<&2, Em.Instr>:
+  match n:
+    case 0n:
+      ps
+    case 1n+p:
+      Em.Put.get(0, Con{Em.Instr.load{Em.Eight(i)}, Con{Em.Instr.reg_set{U32.from_nat(i)}, Regs.load(p, 1n+i, ps)}})
+
+# both give the address
+def Export.save() -> Em.Body:
+  Em.Body{0, None{}, Regs.save(8n, 0n, Em.Put.get(0, Nil{}))}
+
+def Export.load() -> Em.Body:
+  Em.Body{0, None{}, Regs.load(8n, 0n, Em.Put.get(0, Nil{}))}
+
 # Sections
 # --------
 
@@ -71,9 +96,12 @@ def Regs.start(y: Rt.Layout) -> List<&2, U32>:
 def Globals.content(+as: List<&2, U32>) -> List<&2, Word(8n)>:
   By.Uleb.nat(1n+List.length(&2, U32, as), Globals(as, By.Puts([126, 1, 66], By.Sleb(Em.Hi(Em.Kind.nil(), 0), 0, By.Put(11, Nil{})))))
 
-# the memory, and the functions alloc and run
-def Exports.content(alloc: Nat, run: Nat) -> List<&2, Word(8n)>:
-  By.Puts([3, 6, 109, 101, 109, 111, 114, 121, 2, 0, 5, 97, 108, 108, 111, 99, 0], By.Uleb.nat(alloc, By.Puts([3, 114, 117, 110, 0], By.Uleb.nat(run, Nil{}))))
+# the memory, and the functions alloc, run, save and load, the last two right after run
+def Exports.content(alloc: Nat, +run: Nat) -> List<&2, Word(8n)>:
+  By.Puts([5, 6, 109, 101, 109, 111, 114, 121, 2, 0, 5, 97, 108, 108, 111, 99, 0], By.Uleb.nat(alloc,
+    By.Puts([3, 114, 117, 110, 0], By.Uleb.nat(run,
+      By.Puts([4, 115, 97, 118, 101, 0], By.Uleb.nat(1n+run,
+        By.Puts([4, 108, 111, 97, 100, 0], By.Uleb.nat(2n+run, Nil{}))))))))
 
 # the numbers below n, then r
 def Counts(n: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:

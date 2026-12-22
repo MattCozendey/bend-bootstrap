@@ -82,7 +82,7 @@ def of.sized(+ds: List<&2, Nt.Fun>) -> Bodies.sized(Oj.Obj.bs(Ob.Obj.of(ds))):
   made.sized(Oj.Funs.put(ds))
 
 def Ends() -> List<&2, Em.Body>:
-  [Md.Export.alloc(), Md.Export.run()]
+  [Md.Export.alloc(), Md.Export.run(), Md.Export.save(), Md.Export.load()]
 
 def with.ends(+o: Ob.Obj, +fs: List<&2, Nt.Fun>) -> {Oj.adds(Ends(), Ob.Obj.funs(fs, o)) == Lk.Runtime.with(o, fs) : Ob.Obj}:
   {==}

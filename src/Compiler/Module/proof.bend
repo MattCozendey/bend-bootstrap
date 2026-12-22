@@ -60,17 +60,23 @@ def Name.alloc() -> Bs():
 def Name.run() -> Bs():
   [Sd.Byte.from_u32(114), Sd.Byte.from_u32(117), Sd.Byte.from_u32(110)]
 
+def Name.save() -> Bs():
+  [Sd.Byte.from_u32(115), Sd.Byte.from_u32(97), Sd.Byte.from_u32(118), Sd.Byte.from_u32(101)]
+
+def Name.load() -> Bs():
+  [Sd.Byte.from_u32(108), Sd.Byte.from_u32(111), Sd.Byte.from_u32(97), Sd.Byte.from_u32(100)]
+
 # the part of the section of names that names functions. ns: how many functions have a
 # name, then the names
 def Names(+ns: Bs()) -> Bs():
   L.Put(1, F.Sized(ns, Nil{}))
 
-# a, r: the numbers of alloc and run
-def Exports(a: Nat, r: Nat) -> List<&2, It.Xp>:
-  [It.Xp{Name.memory(), True{}, 0}, It.Xp{Name.alloc(), False{}, U32.from_nat(a)}, It.Xp{Name.run(), False{}, U32.from_nat(r)}]
+# a, r: the numbers of alloc and run, before those of save and load
+def Exports(a: Nat, +r: Nat) -> List<&2, It.Xp>:
+  [It.Xp{Name.memory(), True{}, 0}, It.Xp{Name.alloc(), False{}, U32.from_nat(a)}, It.Xp{Name.run(), False{}, U32.from_nat(r)}, It.Xp{Name.save(), False{}, U32.from_nat(1n+r)}, It.Xp{Name.load(), False{}, U32.from_nat(2n+r)}]
 
 # the module of the functions fs, each of fewer than k words
-def Mod(k: Nat, fs: List<&2, F.Fn>, a: Nat, r: Nat, ns: Bs()) -> M.Mod:
+def Mod(k: Nat, fs: List<&2, F.Fn>, a: Nat, +r: Nat, ns: Bs()) -> M.Mod:
   M.Mod{Types(k), fs, U32.from_nat(Rt.Start.pages()), Regs(Md.Regs.start(Rt.Layout.main())), Exports(a, r), Some{Names(ns)}}
 
 # Sizes in LEB128
@@ -219,7 +225,7 @@ def code(+n: Nat, +m: Nat, +fs: List<&2, F.Fn>, +r: Bs(), +e: {n == List.length(
 # -------
 
 # the sections between the types of the functions and the code
-def Tables(+n: Nat, a: Nat, r: Nat, s: Bs()) -> Bs():
+def Tables(+n: Nat, a: Nat, +r: Nat, s: Bs()) -> Bs():
   +xs = Exports(a, r)
   +rg = Regs(Md.Regs.start(Rt.Layout.main()))
   L.Put(4, F.Sized(Sc.Table.bytes(U32.from_nat(n)), L.Put(5, F.Sized(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), L.Put(6, F.Sized(Sc.List.of(List.length(&2, List<&2, C.As>, rg), It.Gls.bytes(rg, Nil{})),

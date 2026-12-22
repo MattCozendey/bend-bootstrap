@@ -405,7 +405,7 @@ def adds.app(xs: List<&2, Em.Body>, +ys: List<&2, Em.Body>, +o: Ob.Obj) -> {Oj.a
 
 # what Lk.Runtime.with puts after the functions that start the program
 def Exports() -> List<&2, Em.Body>:
-  [Md.Export.alloc(), Md.Export.run()]
+  [Md.Export.alloc(), Md.Export.run(), Md.Export.save(), Md.Export.load()]
 
 # FACT: the object of the runtime has the labels of the functions that start the program
 def starts(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>) -> Codes(Oj.Funs.put(ss), Lk.Obj.labels(Lk.Runtime.with(Ob.Obj.of(rs), ss))):

@@ -2172,9 +2172,9 @@ def Linked.size(+l: Linked) -> Nat:
 def Linked.funcs(+l: Linked) -> Nat:
   Nat.add(Obj.count(Linked.runtime(l)), Linked.count(l))
 
-# the number of the export alloc, the last function of the runtime but one
+# the number of the export alloc, the last function of the runtime but three
 def Linked.alloc(l: Linked) -> Nat:
-  Nat.sub(Obj.count(Linked.runtime(l)), 2n)
+  Nat.sub(Obj.count(Linked.runtime(l)), 4n)
 
 # m: how many numbers there were; 0 for no program
 def Start.is_same(s: Sum, t: Sum, +m: Nat, +n: Nat) -> Bool:
@@ -2335,4 +2335,4 @@ def Linked.module(+l: Linked) -> Maybe<&2, List<&2, Word(8n)>>:
 # the object of the runtime with the functions fs, which start the program, and the
 # exports
 def Runtime.with(rt: Ob.Obj, fs: List<&2, Nt.Fun>) -> Ob.Obj:
-  Ob.Obj.add(Md.Export.run(), Ob.Obj.add(Md.Export.alloc(), Ob.Obj.funs(fs, rt)))
+  Ob.Obj.add(Md.Export.load(), Ob.Obj.add(Md.Export.save(), Ob.Obj.add(Md.Export.run(), Ob.Obj.add(Md.Export.alloc(), Ob.Obj.funs(fs, rt)))))

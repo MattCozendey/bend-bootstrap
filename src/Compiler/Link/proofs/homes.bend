@@ -58,7 +58,7 @@ def obj.of(+ds: List<&2, Nt.Fun>) -> {Ob.Obj.of(ds) == Obj(Funs(ds, Nil{})) : Ob
   Equal.sym(Ob.Obj, Obj(Funs(ds, Nil{})), Ob.Obj.of(ds), adds.funs(ds, Nil{}, Ob.Obj.empty()))
 
 def Exports() -> Ss():
-  [Sl.Slot.alloc{}, Sl.Slot.run{}]
+  [Sl.Slot.alloc{}, Sl.Slot.run{}, Sl.Slot.save{}, Sl.Slot.load{}]
 
 # the runtime rs with the functions ss that start the program
 def obj.rt(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>) -> {Lk.Runtime.with(Ob.Obj.of(rs), ss) == Obj(Funs(List.append(&2, Nt.Fun, rs, ss), Exports())) : Ob.Obj}:

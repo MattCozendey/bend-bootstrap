@@ -138,7 +138,11 @@ def none.exports(v: Nat) -> {Slot.is_fun(List.get(&2, Sl.Slot, Hm.Exports(), v))
       {==}
     case 1n:
       {==}
-    case 2n+_:
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n+_:
       {==}
 
 def in.funs(ds: List<&2, Nt.Fun>, -r: Hm.Ss(), u: Nat, +d: Nt.Fun, no: None(r), e: {List.get(&2, Sl.Slot, Hm.Funs(ds, r), u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>}) -> Sl.In(d, ds):
@@ -192,6 +196,10 @@ def want.at(m: Maybe<&2, Sl.Slot>, +gs: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>
       Unit{}
     case Some{Sl.Slot.run{}}:
       Unit{}
+    case Some{Sl.Slot.save{}}:
+      Unit{}
+    case Some{Sl.Slot.load{}}:
+      Unit{}
     case Some{Sl.Slot.empty{}}:
       Unit{}
     case None{}:
@@ -211,6 +219,10 @@ def from.con(s: Sl.Slot, -rest: Hm.Ss(), -fs: List<&2, Nt.Fun>, w: Want(s, fs), 
     case Sl.Slot.alloc{}:
       r
     case Sl.Slot.run{}:
+      r
+    case Sl.Slot.save{}:
+      r
+    case Sl.Slot.load{}:
       r
     case Sl.Slot.empty{}:
       r

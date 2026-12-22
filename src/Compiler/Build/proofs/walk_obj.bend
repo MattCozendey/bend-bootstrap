@@ -453,10 +453,16 @@ def funs.has(fs: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.T
     case Con{+f, +rest}:
       funs.has(rest, Ob.Obj.add(Em.Fun.put(f), o), s, k, funs.step(f, rest, o, s, k, h))
 
+# what an object names stays when a function comes to it
+def add.keeps(+b: Em.Body, +o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Obj.has(o, s, k))) -> H.True(Obj.has(Ob.Obj.add(b, o), s, k)):
+  add.has(b, o, s, k, H.or.r(N.Code.has(I.Body.xs(b), s, k), Obj.has(o, s, k), h))
+
 def with.start(+rt: Ob.Obj, +fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: N.Name(), h: H.True(N.Funs.has(fs, s, k))) -> H.True(Obj.has(Lk.Runtime.with(rt, fs), s, k)):
   +o0 = Ob.Obj.funs(fs, rt)
   +o1 = Ob.Obj.add(Md.Export.alloc(), o0)
-  add.has(Md.Export.run(), o1, s, k, H.or.r(N.Code.has(I.Body.xs(Md.Export.run()), s, k), Obj.has(o1, s, k), add.has(Md.Export.alloc(), o0, s, k, H.or.r(N.Code.has(I.Body.xs(Md.Export.alloc()), s, k), Obj.has(o0, s, k), funs.has(fs, rt, s, k, H.or.l(N.Funs.has(fs, s, k), Obj.has(rt, s, k), h))))))
+  +o2 = Ob.Obj.add(Md.Export.run(), o1)
+  +o3 = Ob.Obj.add(Md.Export.save(), o2)
+  add.keeps(Md.Export.load(), o3, s, k, add.keeps(Md.Export.save(), o2, s, k, add.keeps(Md.Export.run(), o1, s, k, add.keeps(Md.Export.alloc(), o0, s, k, funs.has(fs, rt, s, k, H.or.l(N.Funs.has(fs, s, k), Obj.has(rt, s, k), h))))))
 
 # Homes
 # -----

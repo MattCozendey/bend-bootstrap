@@ -183,6 +183,13 @@ def run.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.N
   ((%Equal.sym(Maybe<&2, It.Ty>, V.Cn.sig(Cn(w, fs, a, r, ns), U32.from_nat(Rt.Rt.run())), Some{It.Ty{2n, True{}}}, h) :
       {Bool.and(T.Ends.one(T.Call.typed(_, [True{}, True{}], us => T.As.typed([C.As.op{C.Op.wrap{}}], Cn(w, fs, a, r, ns), False{}, us)), False{}), True{}) == True{} : Bool}; {==} : {Mv.Fn.valid(Lo.Low.fn(Md.Export.run(), n), Cn(w, fs, a, r, ns)) == True{} : Bool}), {==})
 
+# the code of save and load names no function
+def save.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums) -> Bo.Fine(Lo.Low.fn(Md.Export.save(), n), Cn(w, fs, a, r, ns)):
+  ({==}, {==})
+
+def load.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums) -> Bo.Fine(Lo.Low.fn(Md.Export.load(), n), Cn(w, fs, a, r, ns)):
+  ({==}, {==})
+
 def empty.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums) -> Bo.Fine(Lo.Low.fn(Oj.Filler(), n), Cn(w, fs, a, r, ns)):
   ({==}, {==})
 
@@ -215,7 +222,7 @@ def one.fun(+d: Nt.Fun, +fs: List<&2, Nt.Fun>, +cn: V.Cn, +n: Nu.Nums, +ds: List
   one.at(d, fs, cn, n, ds, w, hh, all.at(fs, i, d, fs, ds, w, e, hv, hb), s)
 
 def slots(ss: Ss(), +fs: List<&2, Nt.Fun>, +cn: V.Cn, +n: Nu.Nums, +ds: List<&2, Nat>, +w: Nat, hf: Sl.From(ss, fs), +hh: Bo.Here(cn, n, fs, w), +hv: {Nt.Fun.all_valid(fs, fs, ds) == True{} : Bool}, +hb: {Fi.Below(fs, w) == True{} : Bool},
-  +ha: Bo.Fine(Lo.Low.fn(Md.Export.alloc(), n), cn), +hr: Bo.Fine(Lo.Low.fn(Md.Export.run(), n), cn), +he: Bo.Fine(Lo.Low.fn(Oj.Filler(), n), cn),
+  +ha: Bo.Fine(Lo.Low.fn(Md.Export.alloc(), n), cn), +hr: Bo.Fine(Lo.Low.fn(Md.Export.run(), n), cn), +hs: Bo.Fine(Lo.Low.fn(Md.Export.save(), n), cn), +hl: Bo.Fine(Lo.Low.fn(Md.Export.load(), n), cn), +he: Bo.Fine(Lo.Low.fn(Oj.Filler(), n), cn),
   +s: {N.fits(32n, F.len(F.Fns.bytes(Sl.Slots.fns(ss, n), Nil{}))) == True{} : Bool}) -> Fine(Sl.Slots.fns(ss, n), cn):
   match ss:
     case Nil{}:
@@ -226,16 +233,24 @@ def slots(ss: Ss(), +fs: List<&2, Nt.Fun>, +cn: V.Cn, +n: Nu.Nums, +ds: List<&2,
       +fs2 = Sl.Slots.fns(rest, n)
       +z = size.one(f, fs2, s)
       fine.con(f, fs2, cn, one.fun(d, fs, cn, n, ds, w, h1, hh, hv, hb, K.p2.fst({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, z)),
-        slots(rest, fs, cn, n, ds, w, h2, hh, hv, hb, ha, hr, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, z)))
+        slots(rest, fs, cn, n, ds, w, h2, hh, hv, hb, ha, hr, hs, hl, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, z)))
     case Con{Sl.Slot.alloc{}, +rest}:
       +f = Lo.Low.fn(Md.Export.alloc(), n)
       +fs2 = Sl.Slots.fns(rest, n)
-      fine.con(f, fs2, cn, ha, slots(rest, fs, cn, n, ds, w, hf, hh, hv, hb, ha, hr, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, size.one(f, fs2, s))))
+      fine.con(f, fs2, cn, ha, slots(rest, fs, cn, n, ds, w, hf, hh, hv, hb, ha, hr, hs, hl, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, size.one(f, fs2, s))))
     case Con{Sl.Slot.run{}, +rest}:
       +f = Lo.Low.fn(Md.Export.run(), n)
       +fs2 = Sl.Slots.fns(rest, n)
-      fine.con(f, fs2, cn, hr, slots(rest, fs, cn, n, ds, w, hf, hh, hv, hb, ha, hr, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, size.one(f, fs2, s))))
+      fine.con(f, fs2, cn, hr, slots(rest, fs, cn, n, ds, w, hf, hh, hv, hb, ha, hr, hs, hl, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, size.one(f, fs2, s))))
+    case Con{Sl.Slot.save{}, +rest}:
+      +f = Lo.Low.fn(Md.Export.save(), n)
+      +fs2 = Sl.Slots.fns(rest, n)
+      fine.con(f, fs2, cn, hs, slots(rest, fs, cn, n, ds, w, hf, hh, hv, hb, ha, hr, hs, hl, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, size.one(f, fs2, s))))
+    case Con{Sl.Slot.load{}, +rest}:
+      +f = Lo.Low.fn(Md.Export.load(), n)
+      +fs2 = Sl.Slots.fns(rest, n)
+      fine.con(f, fs2, cn, hl, slots(rest, fs, cn, n, ds, w, hf, hh, hv, hb, ha, hr, hs, hl, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, size.one(f, fs2, s))))
     case Con{Sl.Slot.empty{}, +rest}:
       +f = Lo.Low.fn(Oj.Filler(), n)
       +fs2 = Sl.Slots.fns(rest, n)
-      fine.con(f, fs2, cn, he, slots(rest, fs, cn, n, ds, w, hf, hh, hv, hb, ha, hr, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, size.one(f, fs2, s))))
+      fine.con(f, fs2, cn, he, slots(rest, fs, cn, n, ds, w, hf, hh, hv, hb, ha, hr, hs, hl, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, size.one(f, fs2, s))))

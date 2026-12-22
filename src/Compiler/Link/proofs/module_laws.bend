@@ -75,11 +75,11 @@ def mod.ns(+deep: Nat, +l: Lk.Linked) -> {M.Slots(W.All(deep, l)) == W.Ns(deep, 
   {==}
 
 def module.is(+ns: L.Ns(), +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked) ->
-  {Md.Module.bytes(U32.to_nat(Nb.Slots.top(ns, 0)), List.length(&2, Nb.Slot, ns), Nb.Slots.types(ns), Nat.sub(Lk.Obj.count(rt), 2n), 1n+Nat.sub(Lk.Obj.count(rt), 2n), Nb.Slots.size(ns), Nb.Slots.code(ns, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(ns), Nb.Slots.named(ns, l))))) == Nb.Slots.module(ns, rt, qs, l) : B.Bs()}:
+  {Md.Module.bytes(U32.to_nat(Nb.Slots.top(ns, 0)), List.length(&2, Nb.Slot, ns), Nb.Slots.types(ns), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nb.Slots.size(ns), Nb.Slots.code(ns, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(ns), Nb.Slots.named(ns, l))))) == Nb.Slots.module(ns, rt, qs, l) : B.Bs()}:
   {==}
 
-def alloc.is(+l: Lk.Linked, +rt: Ob.Obj, run: {Lk.Linked.runtime(l) == rt : Ob.Obj}) -> {Lk.Linked.alloc(l) == Nat.sub(Lk.Obj.count(rt), 2n) : Nat}:
-  Equal.cong(Ob.Obj, Nat, u => Nat.sub(Lk.Obj.count(u), 2n), Lk.Linked.runtime(l), rt, run)
+def alloc.is(+l: Lk.Linked, +rt: Ob.Obj, run: {Lk.Linked.runtime(l) == rt : Ob.Obj}) -> {Lk.Linked.alloc(l) == Nat.sub(Lk.Obj.count(rt), 4n) : Nat}:
+  Equal.cong(Ob.Obj, Nat, u => Nat.sub(Lk.Obj.count(u), 4n), Lk.Linked.runtime(l), rt, run)
 
 def bytes(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +e: {Nb.Parts.linked(rt, qs) == l : Lk.Linked}, +new: {Nb.Parts.are_new(qs, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, qs)) == True{} : Bool},
   +run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, +pa: {Lk.Linked.parts(l) == W.All(deep, l) : P.Ps()}, +c: P.Chain(W.All(deep, l), 0n), oo: K.P2(P.Owned(W.All(deep, l)), K.P2(P.Owned(W.All(deep, l)), P.Owned(W.All(deep, l)))),
@@ -94,7 +94,7 @@ def bytes(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +e: {N
   +x = Nb.Slots.named(ns, l)
   +a = Lk.Linked.alloc(l)
   +m = Lk.Module.of(Lk.Linked.total(l), Lk.Linked.size(l), a, Lk.Linked.funcs(l), ps, Lk.Linked.naming(l), ts, t0)
-  +b = Nat.sub(Lk.Obj.count(rt), 2n)
+  +b = Nat.sub(Lk.Obj.count(rt), 4n)
   %bytes.is(l) : {_ == Nb.Slots.module(Nb.Linked.slots(l), rt, qs, l) : B.Bs()}
   %slots.is(l) : {Lk.Module.of(Lk.Linked.total(l), Lk.Linked.size(l), Lk.Linked.alloc(l), Lk.Linked.funcs(l), Lk.Linked.parts(l), Lk.Linked.naming(l), Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l)) == Nb.Slots.module(_, rt, qs, l) : B.Bs()}
   %Equal.sym(P.Ps(), Lk.Linked.parts(l), ps, pa) : {Lk.Module.of(Lk.Linked.total(l), Lk.Linked.size(l), a, Lk.Linked.funcs(l), _, Lk.Linked.naming(l), ts, t0) == Nb.Slots.module(Nb.Parts.slots(_), rt, qs, l) : B.Bs()}

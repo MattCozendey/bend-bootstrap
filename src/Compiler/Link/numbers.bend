@@ -223,9 +223,9 @@ def Slots.count(ss: List<&2, Slot>) -> Nat:
     case Con{Slot.empty{}, rest}:
       Slots.count(rest)
 
-# the module of the functions ss. The last two of the runtime's object are the exports
+# the module of the functions ss. The last four of the runtime's object are the exports
 def Slots.module(+ss: List<&2, Slot>, +rt: Ob.Obj, ps: List<&2, Part>, +l: Lk.Linked) -> List<&2, Word(8n)>:
-  +a = Nat.sub(Lk.Obj.count(rt), 2n)
+  +a = Nat.sub(Lk.Obj.count(rt), 4n)
   Md.Module.bytes(U32.to_nat(Slots.top(ss, 0)), List.length(&2, Slot, ss), Slots.types(ss), a, 1n+a, Slots.size(ss),
     Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Slots.count(ss), Slots.named(ss, l)))))
 

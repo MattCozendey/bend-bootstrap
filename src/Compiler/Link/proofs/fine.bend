@@ -51,14 +51,19 @@ def limit.fits() -> {N.fits(32n, Nt.Fun.limit()) == True{} : Bool}:
 def types.ok(+w: Nat, +h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> {It.Tys.ok(Mp.Types(w)) == True{} : Bool}:
   words.ok(w, 0n, Nt.Fun.limit(), (%Equal.sym(Nat, Nat.add(w, 0n), w, K.add.zero(w)) : {Nat.is_le(_, Nt.Fun.limit()) == True{} : Bool}; h : {Nat.is_le(Nat.add(w, 0n), Nt.Fun.limit()) == True{} : Bool}), limit.fits())
 
-# the exports a and r are among the m functions
-def exports.valid(+a: Nat, +r: Nat, +m: Nat, +ha: {Nat.is_lt(a, m) == True{} : Bool}, +hr: {Nat.is_lt(r, m) == True{} : Bool}, +f: {N.fits(27n, m) == True{} : Bool}) -> {Mv.Xps.valid(Mp.Exports(a, r), m) == True{} : Bool}:
-  +fm = N.fits.more(27n, 5n, m, f)
-  +la = {(%Equal.sym(Nat, U32.to_nat(U32.from_nat(a)), a, I.to.from(a, N.fits.le(32n, a, m, K.lt.weak(a, m, ha), fm))) : {Nat.is_lt(_, m) == True{} : Bool}; ha : {Nat.is_lt(U32.to_nat(U32.from_nat(a)), m) == True{} : Bool}) : {Nat.is_lt(U32.to_nat(U32.from_nat(a)), m) == True{} : Bool}}
-  +lr = {(%Equal.sym(Nat, U32.to_nat(U32.from_nat(r)), r, I.to.from(r, N.fits.le(32n, r, m, K.lt.weak(r, m, hr), fm))) : {Nat.is_lt(_, m) == True{} : Bool}; hr : {Nat.is_lt(U32.to_nat(U32.from_nat(r)), m) == True{} : Bool}) : {Nat.is_lt(U32.to_nat(U32.from_nat(r)), m) == True{} : Bool}}
-  %Equal.sym(Bool, Nat.is_lt(U32.to_nat(U32.from_nat(a)), m), True{}, la) : {Bool.and(_, Bool.and(Nat.is_lt(U32.to_nat(U32.from_nat(r)), m), True{})) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(U32.to_nat(U32.from_nat(r)), m), True{}, lr) : {Bool.and(_, True{}) == True{} : Bool}
-  {==}
+def export.lt(+x: Nat, +m: Nat, +h: {Nat.is_lt(x, m) == True{} : Bool}, +f: {N.fits(27n, m) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(U32.from_nat(x)), m) == True{} : Bool}:
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(x)), x, I.to.from(x, N.fits.le(32n, x, m, K.lt.weak(x, m, h), N.fits.more(27n, 5n, m, f)))) : {Nat.is_lt(_, m) == True{} : Bool}
+  h
+
+# the exports a, r and the two after r are among the m functions
+def exports.valid(+a: Nat, +r: Nat, +m: Nat, +ha: {Nat.is_lt(a, m) == True{} : Bool}, +hl: {Nat.is_lt(2n+r, m) == True{} : Bool}, +f: {N.fits(27n, m) == True{} : Bool}) -> {Mv.Xps.valid(Mp.Exports(a, r), m) == True{} : Bool}:
+  +hs = K.lt.pred(1n+r, m, hl)
+  +hr = K.lt.pred(r, m, hs)
+  +xa = Nat.is_lt(U32.to_nat(U32.from_nat(a)), m)
+  +xr = Nat.is_lt(U32.to_nat(U32.from_nat(r)), m)
+  +xs = Nat.is_lt(U32.to_nat(U32.from_nat(1n+r)), m)
+  +xl = Nat.is_lt(U32.to_nat(U32.from_nat(2n+r)), m)
+  K.and.i(xa, xr && (xs && (xl && True{})), export.lt(a, m, ha, f), K.and.i(xr, xs && (xl && True{}), export.lt(r, m, hr, f), K.and.i(xs, xl && True{}, export.lt(1n+r, m, hs, f), K.and.i(xl, True{}, export.lt(2n+r, m, hl, f), {==}))))
 
 # the numbers of a module that has the functions of the program fs, all of them fine
 def join(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), h: Va.Fine(fs, Va.Cn(w, fs, a, r, ns)), +hw: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +hn: {N.fits(27n, List.length(&2, F.Fn, fs)) == True{} : Bool},
@@ -80,7 +85,7 @@ def Valid(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Data:
 
 def made(+ss: List<&2, Sl.Slot>, +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h1: Nu.Made(n), h2: Sl.Placed(fs, ss, n), h3: Sl.From(ss, fs),
   h4: {Sl.At(ss, a) == Some{Sl.Slot.alloc{}} : Maybe<&2, Sl.Slot>}, h5: {Sl.At(ss, r) == Some{Sl.Slot.run{}} : Maybe<&2, Sl.Slot>}, +h6: {N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool},
-  +h7: {Fi.Below(fs, w) == True{} : Bool}, +h8: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +h9: {N.fits(32n, 5n+F.len(F.Fns.bytes(Sl.Slots.fns(ss, n), Nil{}))) == True{} : Bool}, +h10: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool},
+  +h7: {Fi.Below(fs, w) == True{} : Bool}, +h8: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +h9: {N.fits(32n, 5n+F.len(F.Fns.bytes(Sl.Slots.fns(ss, n), Nil{}))) == True{} : Bool}, +h10: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}, +h11: {Sl.At(ss, 2n+r) == Some{Sl.Slot.load{}} : Maybe<&2, Sl.Slot>},
   v: Valid(fs, ds)) -> {In.Mod.fine(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)) == True{} : Bool}:
   (v1, v2) = v
   (v3, v4) = v2
@@ -93,9 +98,9 @@ def made(+ss: List<&2, Sl.Slot>, +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs
   +e = fns.len(ss, n)
   +hc = N.fits.part(5n, 32n, F.len(F.Fns.bytes(gs, Nil{})), h9)
   join(w, gs, a, r, ns, Va.slots(ss, fs, cn, n, ds, w, h3, (h1, (Va.cn.regs(w, gs, a, r, ns), (fu, (ht, h7)))), v1, h7,
-      Va.alloc.fine(w, gs, a, r, ns, n, Fi.funs(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n, cx, fu, v3)), Va.run.fine(w, gs, a, r, ns, n, Fi.funs(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n, cx, fu, v4)), Va.empty.fine(w, gs, a, r, ns, n), hc), h8,
+      Va.alloc.fine(w, gs, a, r, ns, n, Fi.funs(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n, cx, fu, v3)), Va.run.fine(w, gs, a, r, ns, n, Fi.funs(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n, cx, fu, v4)), Va.save.fine(w, gs, a, r, ns, n), Va.load.fine(w, gs, a, r, ns, n), Va.empty.fine(w, gs, a, r, ns, n), hc), h8,
     (%Equal.sym(Nat, List.length(&2, F.Fn, gs), j, e) : {N.fits(27n, _) == True{} : Bool}; h6 : {N.fits(27n, List.length(&2, F.Fn, gs)) == True{} : Bool}),
-    (%Equal.sym(Nat, List.length(&2, F.Fn, gs), j, e) : {Mv.Xps.valid(Mp.Exports(a, r), _) == True{} : Bool}; exports.valid(a, r, j, Va.at.lt(ss, a, Sl.Slot.alloc{}, h4), Va.at.lt(ss, r, Sl.Slot.run{}, h5), h6) : {Mv.Xps.valid(Mp.Exports(a, r), List.length(&2, F.Fn, gs)) == True{} : Bool}),
+    (%Equal.sym(Nat, List.length(&2, F.Fn, gs), j, e) : {Mv.Xps.valid(Mp.Exports(a, r), _) == True{} : Bool}; exports.valid(a, r, j, Va.at.lt(ss, a, Sl.Slot.alloc{}, h4), Va.at.lt(ss, 2n+r, Sl.Slot.load{}, h11), h6) : {Mv.Xps.valid(Mp.Exports(a, r), List.length(&2, F.Fn, gs)) == True{} : Bool}),
     h9, h10)
 
 # a linked module of a valid program is fine
@@ -110,5 +115,6 @@ def fine(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h: Sl.Good(l, 
       (h6, k7) = k6
       (h7, k8) = k7
       (h8, k9) = k8
-      (h9, h10) = k9
-      made(ss, n, w, a, r, ns, fs, ds, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, v)
+      (h9, k10) = k9
+      (h10, h11) = k10
+      made(ss, n, w, a, r, ns, fs, ds, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, v)
