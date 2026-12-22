@@ -10,8 +10,7 @@ import ./shared/num/simd.bend as Sm
 # =========
 #
 # Execution of a module's functions (spec 4.4): one step per instruction,
-# and one more at the end of each block, as the model before it took them
-# (Wasm/i32/impl.bend), so that a run of that model's modules takes the same steps.
+# and one more at the end of each block.
 # The state is the store (Wasm.Store), what instructions change; the
 # module, what they read; and the call stack's frames.
 
@@ -335,9 +334,8 @@ def Wasm.op.shr(s: Bool, +a: U32, +b: U32) -> Maybe<&2, U32>:
         case U32{x} U32{y}:
           Some{U32{In.Int.shr_s(32n, x, y)}}
 
-# a binary operator on i32 (spec 4.3.2): add, sub, and, or, shl and shr_u as
-# the model before this one computes them (Wasm/i32/impl.bend: Wasm.op), on U32s, which
-# the Lean interpreter computes fast; the others as Wasm.ibinop
+# a binary operator on i32 (spec 4.3.2): add, sub, and, or, shl and shr_u on
+# U32s, which the Lean interpreter computes fast; the others as Wasm.ibinop
 def Wasm.op(op: Sx.Wasm.Binop, +a: U32, +b: U32) -> Maybe<&2, U32>:
   match op:
     case Sx.Wasm.Binop.add{}:
@@ -427,8 +425,7 @@ def Wasm.frelop(+m: Nat, +e: Nat, op: Sx.Wasm.Relop, +a: Word(Fl.Float.width(m, 
     case _:
       False{}
 
-# a comparison of i32 (spec 4.3.2): eq, ne and the unsigned ones as the
-# model before this one computes them (Wasm/i32/impl.bend: Wasm.op), on U32s; the
+# a comparison of i32 (spec 4.3.2): eq, ne and the unsigned ones on U32s; the
 # signed ones as Wasm.irelop
 def Wasm.rel(op: Sx.Wasm.Relop, +a: U32, +b: U32) -> Bool:
   match op:
@@ -2959,9 +2956,8 @@ def Wasm.exec.elem_drop(e: U32, stack: List<&2, Sx.Wasm.Value>, +s: Wasm.Store) 
 # ---------------
 #
 # On a memory of 32-bit addresses, i32.load, i32.load8_u, i32.store,
-# i32.store8 and memory.grow run the model before this one's functions
-# (Wasm/i32/impl.bend), on U32 addresses, which the Lean interpreter computes fast; the
-# bytes are memory.bend's, of the same shape.
+# i32.store8 and memory.grow work on U32 addresses, which the Lean interpreter
+# computes fast; the bytes are memory.bend's.
 
 # the memory of index x
 def Wasm.Store.mem(s: Wasm.Store, x: U32) -> Maybe<&2, Mm.Wasm.Mem>:

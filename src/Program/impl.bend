@@ -2,7 +2,6 @@ import Base
 import ../Shared/shared.bend as Sd
 import ../Book/impl.bend as Bk
 import ../Eval/impl.bend as El
-import ../Wasm/i32/impl.bend as Old
 
 # Program
 # =======
@@ -350,8 +349,3 @@ def Program.frames() -> Nat:
 # 32-bit addresses can have
 def Program.memory(m: Word(64n)) -> Nat:
   Nat.mul(65536n, Nat.min(Word.to_nat(64n, m), 65536n))
-
-# Program.memory on the old model's engine (Wasm/i32/impl.bend), whose pages are a
-# U32, which the compiler's proofs take (Wasm/spec.bend: Sim.pages)
-def Program.memory32(m: U32) -> Nat:
-  Nat.mul(65536n, U32.to_nat(Old.Wasm.min(m, 65536)))
