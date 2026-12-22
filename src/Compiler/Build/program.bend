@@ -239,13 +239,13 @@ law prog.is_ok:
   {Fs.Prog.is_ok(Book.prog(n, ds, hs)) == True{} : Bool}
 
 # LAW: a block asks for few words: at most as many as the optimizer allows, and four for
-# each node of the book
+# each node of the book in its data form
 law prog.room:
   for +n: Nat
   for +ds: List<&2, Bk.Def>
   for +hs: List<&2, Nt.Home>
   for ok: Homes.are_ok(n, ds, hs)
-  {Nat.is_le(Fs.Blocks.room(Fs.Prog.blocks(Book.prog(n, ds, hs))), Nat.add(U32.to_nat(262144), Nat.mul(4n, Book.nodes(ds)))) == True{} : Bool}
+  {Nat.is_le(Fs.Blocks.room(Fs.Prog.blocks(Book.prog(n, ds, hs))), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))) == True{} : Bool}
 
 # e is a result, or a request with no answer
 def End.is_answer(e: Nt.End) -> Bool:
@@ -317,9 +317,10 @@ law module.prog:
   exs hs: List<&2, Nt.Home>
   Homes.are_ok(n, ds, hs) & {Ls.Source.module(Ss.Prog.source(Book.prog(n, ds, hs))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
 
-# LAW: a small book has a module of its plain code
+# LAW: a book has a module of its plain code when its program may use less than 2^32 bytes
+# (Program.need): so when it has at most 2^26 - 2^18 nodes in its data form
 law module.plain:
   for +ds: List<&2, Bk.Def>
-  for small: Book.is_small(ds)
+  for few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) == True{} : Bool}
   exs w: List<&2, Word(8n)>
   {Bd.Book.module(Bd.Runtime.obj(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
