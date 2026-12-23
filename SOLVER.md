@@ -36,7 +36,7 @@ The plan of the proof of `Law.Meets`, by its parts:
 | Part | File | State on 2026-12-23 |
 | --- | --- | --- |
 | `Law.Meets` from one hypothesis on `Compiled.prove` (the four operations, pages, sessions) | `src/Solver/proofs/meets.bend` | the compile, start and end laws and one tag of a question are proven; the page law is open, and `Law.Meets` is false as stated: see below |
-| The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` | proven (`live_back`), for names and a book that agree; see below |
+| The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` | proven (`live_back`), for names and a book that agree |
 | The evaluator's steps are reductions of the theory | `src/Solver/Terms/values.bend`, `src/Solver/Terms/proofs/machine.bend` | 12 step lemmas proven; `run_pars` is open, its statement is a comment at the end of the proofs file; see below |
 | Conversion and fitting are sound | after the evaluator's | not started |
 | The typing rules are sound | after their rewrite on values | not started |
@@ -81,34 +81,13 @@ check of a def must ask it, as the kernel's `Def.Typed` does); different labels 
 different names (`Names.Apart`); two lemmas on the kernel's substitution (`e0`, `e1` in the
 file); the cases of the walk of a case tree, of the meet, and of the dead let.
 
-`live_back` has three hypotheses. `Labels.Distinct`: two labels have one name only when they
+`live_back` has two hypotheses. `Labels.Distinct`: two labels have one name only when they
 have one number. `Tm.Agrees`: the name of each def index that the body names is the name of
 the def at that index of the book, and a name of no def is no def of the book up to the def
-itself. `Tm.Applied`: each name of no def is the function of a call. The third one is there
-because the two checks differ without it: for a body that is a name of no def alone, the
-fast check says live and the meaning says not (`out_differs` proves it). The fix is a case
-for `Tm.Out` in `Term.live` of `src/Solver/Terms/live.bend` that gives `Bool.not(top)`; then
-`Tm.Applied` and `out_differs` go away. It is not made yet. That the tables of `Compiled.of`
-give the first two hypotheses is not proven: it needs the laws of the trie of names.
-
-An open point on the fourth law, for the owner: it may be false as stated. `Counter` types
-its arguments in the kept book only, and a typing that holds in a book does not always hold
-in a larger one (the kernel's `Fits.typ` has a conversion on the left of an implication). No
-counterexample is built. The same law for the kept book itself, and not for each larger
-book, does not have this risk.
-
-`Represents` in `laws.bend` has two halves. `Sound`: what the compiled instance has as proven
-is proven in the instance's book. `Tracked`: after any edit, what it has as proven, and what
-the edit does not give to ask again, is proven in the edited book.
-
-The domain is `src/Solver/spec.bend`. `Proven<ds, k>` asks for a set of defs that holds `k` and
-in which each def is good: so a def is proven only with each def that it rests on. `found`
-means that some world matches the question; the world of the book's own bodies is the one that
-the supersolver uses.
-
-A suggestion (`Solver.fill`) has no law. It is no operation of the solver in the contract's
-sense, and a caller takes no verdict from it. Its body becomes a fact only when the caller
-sends it as an edit and asks. No suggestion changes the kept book.
+itself. The proof found that the fast check had no case for a name of no def: it said live
+where the meaning says not. `Term.live` has the case now, and the theorem holds with no
+third hypothesis. That the tables of `Compiled.of` give the two hypotheses is not proven: it
+needs the laws of the trie of names.
 
 `Laws.lean` is a script and not in the build: the guard of `src/Bootstrap.lean` refuses a
 library file that is not imported. It takes the book of the solver's version as a parameter;

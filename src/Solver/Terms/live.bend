@@ -539,6 +539,9 @@ def Term.live(t: T.Tm, +g: Guard, top: Bool) -> Bool:
       && Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Term.live(x, g, True{}))
     case T.Tm.Ref{k}:
       Bool.or_else(Bool.not(top), u => Term.called(g, T.Tm.Ref{k}))
+    # a name of no def is no live call
+    case T.Tm.Out{_}:
+      Bool.not(top)
     case T.Tm.Ann{x, _}:
       Term.live(x, g, True{})
     case T.Tm.Let{+q, v, +f}:

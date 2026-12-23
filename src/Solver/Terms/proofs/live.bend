@@ -95,34 +95,6 @@ def Tm.Agrees(+ns: Sh.Names, +ds: List<&2, Bk.Def>, +ks: List<&2, T.Label>, +i: 
     case _:
       Unit
 
-# no Out{k} of t is read by the live check as a whole term: each one is the function of an
-# App (top is False there). On an Out{k} that is not, L.Term.live gives True, and the
-# theory's live check gives False (out_differs)
-def Tm.Applied(t: T.Tm, top: Bool) -> Data:
-  match t:
-    case T.Tm.Out{_}:
-      {top == False{} : Bool}
-    case T.Tm.Ann{x, _}:
-      Tm.Applied(x, True{})
-    case T.Tm.Let{_, v, f}:
-      K.P2(Tm.Applied(v, True{}), Tm.Applied(f, True{}))
-    case T.Tm.Min{a, b}:
-      K.P2(Tm.Applied(a, True{}), Tm.Applied(b, True{}))
-    case T.Tm.Lam{_, f}:
-      Tm.Applied(f, True{})
-    case T.Tm.App{_, f, x}:
-      K.P2(Tm.Applied(f, False{}), Tm.Applied(x, True{}))
-    case T.Tm.Tup{_, a, b}:
-      K.P2(Tm.Applied(a, True{}), Tm.Applied(b, True{}))
-    case T.Tm.Prj{h}:
-      Tm.Applied(h, True{})
-    case T.Tm.Mat{_, h, m}:
-      K.P2(Tm.Applied(h, True{}), Tm.Applied(m, True{}))
-    case T.Tm.Rwt{e, _, f}:
-      K.P2(Tm.Applied(e, True{}), Tm.Applied(f, True{}))
-    case _:
-      Unit
-
 # The theory's form of what the solver's live check holds
 # -------------------------------------------------------
 
@@ -1214,7 +1186,15 @@ def uses_back(+ns: Sh.Names, t: T.Tm, +n: Nat) -> {L.Term.uses(t, n) == Lv.Term.
 # The live check
 # --------------
 
-def term_live_back(+ns: Sh.Names, +ds: List<&2, Bk.Def>, +ks: List<&2, T.Label>, +i: Nat, t: T.Tm, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, L.Piece>>, +hits: List<&2, L.Hit>, +top: Bool, +hd: Labels.Distinct(ns, ks), +hh: Hits.In(hits, ks), +ht: Tm.Agrees(ns, ds, ks, i, t), +ha: Tm.Applied(t, top)) -> {L.Term.live(t, L.Guard{i, cols, tags, hits}, top) == Lv.Term.live(Mn.Tm.back(ns, t), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, top) : Bool}:
+# a name of no def is live only where no call is asked
+def not_or_false(top: Bool) -> {Bool.not(top) == Lv.Bool.or_else(Bool.not(top), u => False{}) : Bool}:
+  match top:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def term_live_back(+ns: Sh.Names, +ds: List<&2, Bk.Def>, +ks: List<&2, T.Label>, +i: Nat, t: T.Tm, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, L.Piece>>, +hits: List<&2, L.Hit>, +top: Bool, +hd: Labels.Distinct(ns, ks), +hh: Hits.In(hits, ks), +ht: Tm.Agrees(ns, ds, ks, i, t)) -> {L.Term.live(t, L.Guard{i, cols, tags, hits}, top) == Lv.Term.live(Mn.Tm.back(ns, t), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, top) : Bool}:
   match t:
     case T.Tm.Var{+vi}:
       {==}
@@ -1222,63 +1202,58 @@ def term_live_back(+ns: Sh.Names, +ds: List<&2, Bk.Def>, +ks: List<&2, T.Label>,
       %called_back(ns, ds, ks, i, T.Tm.Ref{d}, cols, tags, hits, hd, hh, ht) : {L.Term.live(T.Tm.Ref{d}, L.Guard{i, cols, tags, hits}, top) == Lv.Bool.or_else(Bool.not(top), u => _) : Bool}
       or_else_back(Bool.not(top), L.Term.called(L.Guard{i, cols, tags, hits}, T.Tm.Ref{d}))
     case T.Tm.Out{+k}:
-      %Equal.sym(Bool, top, False{}, ha) : {L.Term.live(T.Tm.Out{k}, L.Guard{i, cols, tags, hits}, top) == Lv.Bool.or_else(Bool.not(_), u => Lv.Term.called(Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Bk.Term.Ref{k})) : Bool}
-      {==}
+      %out_called(Lv.Book.index(ds, k), i, Lv.Arg.descend(Nil{}, Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, 0n), ht) : {L.Term.live(T.Tm.Out{k}, L.Guard{i, cols, tags, hits}, top) == Lv.Bool.or_else(Bool.not(top), u => _) : Bool}
+      not_or_false(top)
     case T.Tm.Ann{+x, +A}:
-      term_live_back(ns, ds, ks, i, x, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, x, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Let{+q, +v, +f}:
       (t1, t2) = ht
-      (p1, p2) = ha
       %uses_back(ns, f, 0n) : {L.Term.live(T.Tm.Let{q, v, f}, L.Guard{i, cols, tags, hits}, top) == Lv.Quan.allows(q, _) && Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Lv.Term.live(Mn.Tm.back(ns, v), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{})) && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(Con{None{}, tags}), Hits.back(ns, hits)}, True{}) : Bool}
       %allows_back(q, L.Term.uses(f, 0n)) : {L.Term.live(T.Tm.Let{q, v, f}, L.Guard{i, cols, tags, hits}, top) == _ && Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Lv.Term.live(Mn.Tm.back(ns, v), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{})) && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(Con{None{}, tags}), Hits.back(ns, hits)}, True{}) : Bool}
-      %term_live_back(ns, ds, ks, i, v, cols, tags, hits, True{}, hd, hh, t1, p1) : {L.Term.live(T.Tm.Let{q, v, f}, L.Guard{i, cols, tags, hits}, top) == L.Quan.allows(q, L.Term.uses(f, 0n)) && Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => _) && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(Con{None{}, tags}), Hits.back(ns, hits)}, True{}) : Bool}
+      %term_live_back(ns, ds, ks, i, v, cols, tags, hits, True{}, hd, hh, t1) : {L.Term.live(T.Tm.Let{q, v, f}, L.Guard{i, cols, tags, hits}, top) == L.Quan.allows(q, L.Term.uses(f, 0n)) && Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => _) && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(Con{None{}, tags}), Hits.back(ns, hits)}, True{}) : Bool}
       %or_else_back(Bool.not(Ev.Quan.live(q)), L.Term.live(v, L.Guard{i, cols, tags, hits}, True{})) : {L.Term.live(T.Tm.Let{q, v, f}, L.Guard{i, cols, tags, hits}, top) == L.Quan.allows(q, L.Term.uses(f, 0n)) && _ && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(Con{None{}, tags}), Hits.back(ns, hits)}, True{}) : Bool}
-      %term_live_back(ns, ds, ks, i, f, cols, Con{None{}, tags}, hits, True{}, hd, hh, t2, p2) : {L.Term.live(T.Tm.Let{q, v, f}, L.Guard{i, cols, tags, hits}, top) == L.Quan.allows(q, L.Term.uses(f, 0n)) && L.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => L.Term.live(v, L.Guard{i, cols, tags, hits}, True{})) && _ : Bool}
+      %term_live_back(ns, ds, ks, i, f, cols, Con{None{}, tags}, hits, True{}, hd, hh, t2) : {L.Term.live(T.Tm.Let{q, v, f}, L.Guard{i, cols, tags, hits}, top) == L.Quan.allows(q, L.Term.uses(f, 0n)) && L.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => L.Term.live(v, L.Guard{i, cols, tags, hits}, True{})) && _ : Bool}
       {==}
     case T.Tm.Typ{+q}:
       {==}
     case T.Tm.Min{+a, +b}:
       (t1, t2) = ht
-      (p1, p2) = ha
-      %term_live_back(ns, ds, ks, i, a, cols, tags, hits, True{}, hd, hh, t1, p1) : {L.Term.live(T.Tm.Min{a, b}, L.Guard{i, cols, tags, hits}, top) == _ && Lv.Term.live(Mn.Tm.back(ns, b), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}) : Bool}
-      %term_live_back(ns, ds, ks, i, b, cols, tags, hits, True{}, hd, hh, t2, p2) : {L.Term.live(T.Tm.Min{a, b}, L.Guard{i, cols, tags, hits}, top) == L.Term.live(a, L.Guard{i, cols, tags, hits}, True{}) && _ : Bool}
+      %term_live_back(ns, ds, ks, i, a, cols, tags, hits, True{}, hd, hh, t1) : {L.Term.live(T.Tm.Min{a, b}, L.Guard{i, cols, tags, hits}, top) == _ && Lv.Term.live(Mn.Tm.back(ns, b), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}) : Bool}
+      %term_live_back(ns, ds, ks, i, b, cols, tags, hits, True{}, hd, hh, t2) : {L.Term.live(T.Tm.Min{a, b}, L.Guard{i, cols, tags, hits}, top) == L.Term.live(a, L.Guard{i, cols, tags, hits}, True{}) && _ : Bool}
       {==}
     case T.Tm.All{+q, +A, +B}:
       {==}
     case T.Tm.Lam{+q, +f}:
       %uses_back(ns, f, 0n) : {L.Term.live(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, top) == Lv.Quan.allows(q, _) && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(Con{None{}, tags}), Hits.back(ns, hits)}, True{}) : Bool}
       %allows_back(q, L.Term.uses(f, 0n)) : {L.Term.live(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, top) == _ && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(Con{None{}, tags}), Hits.back(ns, hits)}, True{}) : Bool}
-      %term_live_back(ns, ds, ks, i, f, cols, Con{None{}, tags}, hits, True{}, hd, hh, ht, ha) : {L.Term.live(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, top) == L.Quan.allows(q, L.Term.uses(f, 0n)) && _ : Bool}
+      %term_live_back(ns, ds, ks, i, f, cols, Con{None{}, tags}, hits, True{}, hd, hh, ht) : {L.Term.live(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, top) == L.Quan.allows(q, L.Term.uses(f, 0n)) && _ : Bool}
       {==}
     case T.Tm.App{+q, +f, +x}:
       (t1, t2) = ht
-      (p1, p2) = ha
       %called_back(ns, ds, ks, i, T.Tm.App{q, f, x}, cols, tags, hits, hd, hh, ht) : {L.Term.live(T.Tm.App{q, f, x}, L.Guard{i, cols, tags, hits}, top) == Lv.Bool.or_else(Bool.not(top), u => _) && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, False{}) && Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Lv.Term.live(Mn.Tm.back(ns, x), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{})) : Bool}
       %or_else_back(Bool.not(top), L.Term.called(L.Guard{i, cols, tags, hits}, T.Tm.App{q, f, x})) : {L.Term.live(T.Tm.App{q, f, x}, L.Guard{i, cols, tags, hits}, top) == _ && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, False{}) && Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Lv.Term.live(Mn.Tm.back(ns, x), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{})) : Bool}
-      %term_live_back(ns, ds, ks, i, f, cols, tags, hits, False{}, hd, hh, t1, p1) : {L.Term.live(T.Tm.App{q, f, x}, L.Guard{i, cols, tags, hits}, top) == L.Bool.or_else(Bool.not(top), u => L.Term.called(L.Guard{i, cols, tags, hits}, T.Tm.App{q, f, x})) && _ && Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Lv.Term.live(Mn.Tm.back(ns, x), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{})) : Bool}
-      %term_live_back(ns, ds, ks, i, x, cols, tags, hits, True{}, hd, hh, t2, p2) : {L.Term.live(T.Tm.App{q, f, x}, L.Guard{i, cols, tags, hits}, top) == L.Bool.or_else(Bool.not(top), u => L.Term.called(L.Guard{i, cols, tags, hits}, T.Tm.App{q, f, x})) && L.Term.live(f, L.Guard{i, cols, tags, hits}, False{}) && Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => _) : Bool}
+      %term_live_back(ns, ds, ks, i, f, cols, tags, hits, False{}, hd, hh, t1) : {L.Term.live(T.Tm.App{q, f, x}, L.Guard{i, cols, tags, hits}, top) == L.Bool.or_else(Bool.not(top), u => L.Term.called(L.Guard{i, cols, tags, hits}, T.Tm.App{q, f, x})) && _ && Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Lv.Term.live(Mn.Tm.back(ns, x), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{})) : Bool}
+      %term_live_back(ns, ds, ks, i, x, cols, tags, hits, True{}, hd, hh, t2) : {L.Term.live(T.Tm.App{q, f, x}, L.Guard{i, cols, tags, hits}, top) == L.Bool.or_else(Bool.not(top), u => L.Term.called(L.Guard{i, cols, tags, hits}, T.Tm.App{q, f, x})) && L.Term.live(f, L.Guard{i, cols, tags, hits}, False{}) && Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => _) : Bool}
       %or_else_back(Bool.not(Ev.Quan.live(q)), L.Term.live(x, L.Guard{i, cols, tags, hits}, True{})) : {L.Term.live(T.Tm.App{q, f, x}, L.Guard{i, cols, tags, hits}, top) == L.Bool.or_else(Bool.not(top), u => L.Term.called(L.Guard{i, cols, tags, hits}, T.Tm.App{q, f, x})) && L.Term.live(f, L.Guard{i, cols, tags, hits}, False{}) && _ : Bool}
       {==}
     case T.Tm.Sig{+q, +A, +B}:
       {==}
     case T.Tm.Tup{+q, +a, +b}:
       (t1, t2) = ht
-      (p1, p2) = ha
-      %term_live_back(ns, ds, ks, i, a, cols, tags, hits, True{}, hd, hh, t1, p1) : {L.Term.live(T.Tm.Tup{q, a, b}, L.Guard{i, cols, tags, hits}, top) == Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => _) && Lv.Term.live(Mn.Tm.back(ns, b), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}) : Bool}
+      %term_live_back(ns, ds, ks, i, a, cols, tags, hits, True{}, hd, hh, t1) : {L.Term.live(T.Tm.Tup{q, a, b}, L.Guard{i, cols, tags, hits}, top) == Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => _) && Lv.Term.live(Mn.Tm.back(ns, b), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}) : Bool}
       %or_else_back(Bool.not(Ev.Quan.live(q)), L.Term.live(a, L.Guard{i, cols, tags, hits}, True{})) : {L.Term.live(T.Tm.Tup{q, a, b}, L.Guard{i, cols, tags, hits}, top) == _ && Lv.Term.live(Mn.Tm.back(ns, b), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}) : Bool}
-      %term_live_back(ns, ds, ks, i, b, cols, tags, hits, True{}, hd, hh, t2, p2) : {L.Term.live(T.Tm.Tup{q, a, b}, L.Guard{i, cols, tags, hits}, top) == L.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => L.Term.live(a, L.Guard{i, cols, tags, hits}, True{})) && _ : Bool}
+      %term_live_back(ns, ds, ks, i, b, cols, tags, hits, True{}, hd, hh, t2) : {L.Term.live(T.Tm.Tup{q, a, b}, L.Guard{i, cols, tags, hits}, top) == L.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => L.Term.live(a, L.Guard{i, cols, tags, hits}, True{})) && _ : Bool}
       {==}
     case T.Tm.Prj{+h}:
-      term_live_back(ns, ds, ks, i, h, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, h, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Enu{+es}:
       {==}
     case T.Tm.Lab{+k}:
       {==}
     case T.Tm.Mat{+k, +h, +m}:
       (hk, (t1, t2)) = ht
-      (p1, p2) = ha
-      %term_live_back(ns, ds, ks, i, h, cols, tags, hits, True{}, hd, hh, t1, p1) : {L.Term.live(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, top) == _ && Lv.Term.live(Mn.Tm.back(ns, m), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}) : Bool}
-      %term_live_back(ns, ds, ks, i, m, cols, tags, hits, True{}, hd, hh, t2, p2) : {L.Term.live(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, top) == L.Term.live(h, L.Guard{i, cols, tags, hits}, True{}) && _ : Bool}
+      %term_live_back(ns, ds, ks, i, h, cols, tags, hits, True{}, hd, hh, t1) : {L.Term.live(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, top) == _ && Lv.Term.live(Mn.Tm.back(ns, m), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}) : Bool}
+      %term_live_back(ns, ds, ks, i, m, cols, tags, hits, True{}, hd, hh, t2) : {L.Term.live(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, top) == L.Term.live(h, L.Guard{i, cols, tags, hits}, True{}) && _ : Bool}
       {==}
     case T.Tm.Efq{}:
       {==}
@@ -1288,197 +1263,142 @@ def term_live_back(+ns: Sh.Names, +ds: List<&2, Bk.Def>, +ks: List<&2, T.Label>,
       {==}
     case T.Tm.Rwt{+e, +P, +f}:
       (t1, t2) = ht
-      (p1, p2) = ha
-      %term_live_back(ns, ds, ks, i, e, cols, tags, hits, True{}, hd, hh, t1, p1) : {L.Term.live(T.Tm.Rwt{e, P, f}, L.Guard{i, cols, tags, hits}, top) == _ && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}) : Bool}
-      %term_live_back(ns, ds, ks, i, f, cols, tags, hits, True{}, hd, hh, t2, p2) : {L.Term.live(T.Tm.Rwt{e, P, f}, L.Guard{i, cols, tags, hits}, top) == L.Term.live(e, L.Guard{i, cols, tags, hits}, True{}) && _ : Bool}
+      %term_live_back(ns, ds, ks, i, e, cols, tags, hits, True{}, hd, hh, t1) : {L.Term.live(T.Tm.Rwt{e, P, f}, L.Guard{i, cols, tags, hits}, top) == _ && Lv.Term.live(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}) : Bool}
+      %term_live_back(ns, ds, ks, i, f, cols, tags, hits, True{}, hd, hh, t2) : {L.Term.live(T.Tm.Rwt{e, P, f}, L.Guard{i, cols, tags, hits}, top) == L.Term.live(e, L.Guard{i, cols, tags, hits}, True{}) && _ : Bool}
       {==}
 
-def applied_top(t: T.Tm, hp: Tm.Applied(t, False{}), e: {L.Term.takes(L.Term.head(t)) == True{} : Bool}) -> Tm.Applied(t, True{}):
-  match t:
-    case T.Tm.Var{+vi}:
-      hp
-    case T.Tm.Ref{+d}:
-      hp
-    case T.Tm.Out{+k}:
-      K.ff(Tm.Applied(T.Tm.Out{k}, True{}), e)
-    case T.Tm.Ann{+x, +A}:
-      hp
-    case T.Tm.Let{+q, +v, +f}:
-      hp
-    case T.Tm.Typ{+q}:
-      hp
-    case T.Tm.Min{+a, +b}:
-      hp
-    case T.Tm.All{+q, +A, +B}:
-      hp
-    case T.Tm.Lam{+q, +f}:
-      hp
-    case T.Tm.App{+q, +f, +x}:
-      hp
-    case T.Tm.Sig{+q, +A, +B}:
-      hp
-    case T.Tm.Tup{+q, +a, +b}:
-      hp
-    case T.Tm.Prj{+h}:
-      hp
-    case T.Tm.Enu{+es}:
-      hp
-    case T.Tm.Lab{+k}:
-      hp
-    case T.Tm.Mat{+k, +h, +m}:
-      hp
-    case T.Tm.Efq{}:
-      hp
-    case T.Tm.Eql{+a, +b, +A}:
-      hp
-    case T.Tm.Rfl{}:
-      hp
-    case T.Tm.Rwt{+e, +P, +f}:
-      hp
-
-def tree_app_cong(n: Bool, -a: Bool, -a2: Bool, -b: Bool, -b2: Bool, ea: {n == True{} : Bool} -> {a == a2 : Bool}, eb: {b == b2 : Bool}) -> {L.Term.tree.app(n, u => a, u => b) == Lv.Term.tree.app(n, u => a2, u => b2) : Bool}:
+def tree_app_cong(n: Bool, -a: Bool, -a2: Bool, -b: Bool, -b2: Bool, ea: {a == a2 : Bool}, eb: {b == b2 : Bool}) -> {L.Term.tree.app(n, u => a, u => b) == Lv.Term.tree.app(n, u => a2, u => b2) : Bool}:
   match n:
     case True{}:
-      ea({==})
+      ea
     case False{}:
       eb
 
-def tree_back(+ns: Sh.Names, +ds: List<&2, Bk.Def>, +ks: List<&2, T.Label>, +i: Nat, t: T.Tm, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, L.Piece>>, +hits: List<&2, L.Hit>, +ps: List<&2, Maybe<&2, L.Piece>>, +hd: Labels.Distinct(ns, ks), +hh: Hits.In(hits, ks), +ht: Tm.Agrees(ns, ds, ks, i, t), +ha: Tm.Applied(t, True{})) -> {L.Term.tree(t, L.Guard{i, cols, tags, hits}, ps) == Lv.Term.tree(Mn.Tm.back(ns, t), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(ps)) : Bool}:
+def tree_back(+ns: Sh.Names, +ds: List<&2, Bk.Def>, +ks: List<&2, T.Label>, +i: Nat, t: T.Tm, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, L.Piece>>, +hits: List<&2, L.Hit>, +ps: List<&2, Maybe<&2, L.Piece>>, +hd: Labels.Distinct(ns, ks), +hh: Hits.In(hits, ks), +ht: Tm.Agrees(ns, ds, ks, i, t)) -> {L.Term.tree(t, L.Guard{i, cols, tags, hits}, ps) == Lv.Term.tree(Mn.Tm.back(ns, t), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(ps)) : Bool}:
   match t:
     case T.Tm.Var{+vi}:
-      term_live_back(ns, ds, ks, i, T.Tm.Var{vi}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Var{vi}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Ref{+d}:
-      term_live_back(ns, ds, ks, i, T.Tm.Ref{d}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Ref{d}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Out{+k}:
-      term_live_back(ns, ds, ks, i, T.Tm.Out{k}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Out{k}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Ann{+x, +A}:
-      term_live_back(ns, ds, ks, i, T.Tm.Ann{x, A}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Ann{x, A}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Let{+q, +v, +f}:
-      term_live_back(ns, ds, ks, i, T.Tm.Let{q, v, f}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Let{q, v, f}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Typ{+q}:
-      term_live_back(ns, ds, ks, i, T.Tm.Typ{q}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Typ{q}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Min{+a, +b}:
-      term_live_back(ns, ds, ks, i, T.Tm.Min{a, b}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Min{a, b}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.All{+q, +A, +B}:
-      term_live_back(ns, ds, ks, i, T.Tm.All{q, A, B}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.All{q, A, B}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Lam{+q, +f}:
       match ps:
         case Nil{}:
           %uses_back(ns, f, 0n) : {L.Term.tree(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, Nil{}) == Lv.Quan.allows(q, _) && Lv.Term.tree(Mn.Tm.back(ns, f), Lv.Guard{ds, i, Lv.Cols.add(cols, Ev.Quan.live(q)), Tags.back(Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, tags}), Hits.back(ns, hits)}, Tags.back(Nil{})) : Bool}
           %allows_back(q, L.Term.uses(f, 0n)) : {L.Term.tree(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, Nil{}) == _ && Lv.Term.tree(Mn.Tm.back(ns, f), Lv.Guard{ds, i, Lv.Cols.add(cols, Ev.Quan.live(q)), Tags.back(Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, tags}), Hits.back(ns, hits)}, Tags.back(Nil{})) : Bool}
           %cols_add_back(cols, Ev.Quan.live(q)) : {L.Term.tree(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, Nil{}) == L.Quan.allows(q, L.Term.uses(f, 0n)) && Lv.Term.tree(Mn.Tm.back(ns, f), Lv.Guard{ds, i, _, Tags.back(Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, tags}), Hits.back(ns, hits)}, Tags.back(Nil{})) : Bool}
-          %tree_back(ns, ds, ks, i, f, L.Cols.add(cols, Ev.Quan.live(q)), Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, tags}, hits, Nil{}, hd, hh, ht, ha) : {L.Term.tree(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, Nil{}) == L.Quan.allows(q, L.Term.uses(f, 0n)) && _ : Bool}
+          %tree_back(ns, ds, ks, i, f, L.Cols.add(cols, Ev.Quan.live(q)), Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, tags}, hits, Nil{}, hd, hh, ht) : {L.Term.tree(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, Nil{}) == L.Quan.allows(q, L.Term.uses(f, 0n)) && _ : Bool}
           {==}
         case Con{+p, +rest}:
           %uses_back(ns, f, 0n) : {L.Term.tree(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, Con{p, rest}) == Lv.Quan.allows(q, _) && Lv.Term.tree(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(Con{p, tags}), Hits.back(ns, hits)}, Tags.back(rest)) : Bool}
           %allows_back(q, L.Term.uses(f, 0n)) : {L.Term.tree(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, Con{p, rest}) == _ && Lv.Term.tree(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(Con{p, tags}), Hits.back(ns, hits)}, Tags.back(rest)) : Bool}
-          %tree_back(ns, ds, ks, i, f, cols, Con{p, tags}, hits, rest, hd, hh, ht, ha) : {L.Term.tree(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, Con{p, rest}) == L.Quan.allows(q, L.Term.uses(f, 0n)) && _ : Bool}
+          %tree_back(ns, ds, ks, i, f, cols, Con{p, tags}, hits, rest, hd, hh, ht) : {L.Term.tree(T.Tm.Lam{q, f}, L.Guard{i, cols, tags, hits}, Con{p, rest}) == L.Quan.allows(q, L.Term.uses(f, 0n)) && _ : Bool}
           {==}
     case T.Tm.App{+q, +f, T.Tm.Var{+v}}:
       (t1, t2) = ht
-      (p1, p2) = ha
       %head_back(ns, f) : {L.Term.tree(T.Tm.App{q, f, T.Tm.Var{v}}, L.Guard{i, cols, tags, hits}, ps) == Lv.Term.tree.app(Ev.Term.takes(_), u => Lv.Term.tree(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Con{Lv.Tags.at(Tags.back(tags), v), Tags.back(ps)}), u => Lv.Term.live(Mn.Tm.back(ns, T.Tm.App{q, f, T.Tm.Var{v}}), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{})) : Bool}
       %takes_back(ns, L.Term.head(f)) : {L.Term.tree(T.Tm.App{q, f, T.Tm.Var{v}}, L.Guard{i, cols, tags, hits}, ps) == Lv.Term.tree.app(_, u => Lv.Term.tree(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Con{Lv.Tags.at(Tags.back(tags), v), Tags.back(ps)}), u => Lv.Term.live(Mn.Tm.back(ns, T.Tm.App{q, f, T.Tm.Var{v}}), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{})) : Bool}
       %tags_at_back(tags, v) : {L.Term.tree(T.Tm.App{q, f, T.Tm.Var{v}}, L.Guard{i, cols, tags, hits}, ps) == Lv.Term.tree.app(L.Term.takes(L.Term.head(f)), u => Lv.Term.tree(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Con{_, Tags.back(ps)}), u => Lv.Term.live(Mn.Tm.back(ns, T.Tm.App{q, f, T.Tm.Var{v}}), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{})) : Bool}
-      tree_app_cong(L.Term.takes(L.Term.head(f)), L.Term.tree(f, L.Guard{i, cols, tags, hits}, Con{L.Tags.at(tags, v), ps}), Lv.Term.tree(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{L.Tags.at(tags, v), ps})), L.Term.live(T.Tm.App{q, f, T.Tm.Var{v}}, L.Guard{i, cols, tags, hits}, True{}), Lv.Term.live(Mn.Tm.back(ns, T.Tm.App{q, f, T.Tm.Var{v}}), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}), w => tree_back(ns, ds, ks, i, f, cols, tags, hits, Con{L.Tags.at(tags, v), ps}, hd, hh, t1, applied_top(f, p1, w)), term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Var{v}}, cols, tags, hits, True{}, hd, hh, ht, ha))
+      tree_app_cong(L.Term.takes(L.Term.head(f)), L.Term.tree(f, L.Guard{i, cols, tags, hits}, Con{L.Tags.at(tags, v), ps}), Lv.Term.tree(Mn.Tm.back(ns, f), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{L.Tags.at(tags, v), ps})), L.Term.live(T.Tm.App{q, f, T.Tm.Var{v}}, L.Guard{i, cols, tags, hits}, True{}), Lv.Term.live(Mn.Tm.back(ns, T.Tm.App{q, f, T.Tm.Var{v}}), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, True{}), tree_back(ns, ds, ks, i, f, cols, tags, hits, Con{L.Tags.at(tags, v), ps}, hd, hh, t1), term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Var{v}}, cols, tags, hits, True{}, hd, hh, ht))
     case T.Tm.App{+q, +f, T.Tm.Ref{+d2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Ref{d2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Ref{d2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Out{+k2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Out{k2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Out{k2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Ann{+x2, +A2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Ann{x2, A2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Ann{x2, A2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Let{+q2, +v2, +f2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Let{q2, v2, f2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Let{q2, v2, f2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Typ{+q2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Typ{q2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Typ{q2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Min{+a2, +b2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Min{a2, b2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Min{a2, b2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.All{+q2, +A2, +B2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.All{q2, A2, B2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.All{q2, A2, B2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Lam{+q2, +f2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Lam{q2, f2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Lam{q2, f2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.App{+q2, +f2, +x2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.App{q2, f2, x2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.App{q2, f2, x2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Sig{+q2, +A2, +B2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Sig{q2, A2, B2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Sig{q2, A2, B2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Tup{+q2, +a2, +b2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Tup{q2, a2, b2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Tup{q2, a2, b2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Prj{+h2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Prj{h2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Prj{h2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Enu{+es2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Enu{es2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Enu{es2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Lab{+k2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Lab{k2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Lab{k2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Mat{+k2, +h2, +m2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Mat{k2, h2, m2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Mat{k2, h2, m2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Efq{}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Efq{}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Efq{}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Eql{+a2, +b2, +A2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Eql{a2, b2, A2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Eql{a2, b2, A2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Rfl{}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Rfl{}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Rfl{}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.App{+q, +f, T.Tm.Rwt{+e2, +P2, +f2}}:
-      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Rwt{e2, P2, f2}}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.App{q, f, T.Tm.Rwt{e2, P2, f2}}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Sig{+q, +A, +B}:
-      term_live_back(ns, ds, ks, i, T.Tm.Sig{q, A, B}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Sig{q, A, B}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Tup{+q, +a, +b}:
-      term_live_back(ns, ds, ks, i, T.Tm.Tup{q, a, b}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Tup{q, a, b}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Prj{+h}:
       match ps:
         case Nil{}:
           %cols_add_back(cols, True{}) : {L.Term.tree(T.Tm.Prj{h}, L.Guard{i, cols, tags, hits}, Nil{}) == Lv.Term.tree(Mn.Tm.back(ns, h), Lv.Guard{ds, i, _, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{Some{L.Piece{List.length(&2, Bool, cols), Con{False{}, Nil{}}}}, Con{Some{L.Piece{List.length(&2, Bool, cols), Con{True{}, Nil{}}}}, Nil{}}})) : Bool}
-          tree_back(ns, ds, ks, i, h, L.Cols.add(cols, True{}), tags, hits, Con{Some{L.Piece{List.length(&2, Bool, cols), Con{False{}, Nil{}}}}, Con{Some{L.Piece{List.length(&2, Bool, cols), Con{True{}, Nil{}}}}, Nil{}}}, hd, hh, ht, ha)
+          tree_back(ns, ds, ks, i, h, L.Cols.add(cols, True{}), tags, hits, Con{Some{L.Piece{List.length(&2, Bool, cols), Con{False{}, Nil{}}}}, Con{Some{L.Piece{List.length(&2, Bool, cols), Con{True{}, Nil{}}}}, Nil{}}}, hd, hh, ht)
         case Con{None{}, +rest}:
-          tree_back(ns, ds, ks, i, h, cols, tags, hits, Con{None{}, Con{None{}, rest}}, hd, hh, ht, ha)
+          tree_back(ns, ds, ks, i, h, cols, tags, hits, Con{None{}, Con{None{}, rest}}, hd, hh, ht)
         case Con{Some{L.Piece{+c, +at}}, +rest}:
-          tree_back(ns, ds, ks, i, h, cols, tags, hits, Con{Some{L.Piece{c, Con{False{}, at}}}, Con{Some{L.Piece{c, Con{True{}, at}}}, rest}}, hd, hh, ht, ha)
+          tree_back(ns, ds, ks, i, h, cols, tags, hits, Con{Some{L.Piece{c, Con{False{}, at}}}, Con{Some{L.Piece{c, Con{True{}, at}}}, rest}}, hd, hh, ht)
     case T.Tm.Enu{+es}:
-      term_live_back(ns, ds, ks, i, T.Tm.Enu{es}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Enu{es}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Lab{+k}:
-      term_live_back(ns, ds, ks, i, T.Tm.Lab{k}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Lab{k}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Mat{+k, +h, +m}:
       match ps:
         case Nil{}:
           (hk, (t1, t2)) = ht
-          (p1, p2) = ha
-          %cols_add_back(cols, True{}) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Nil{}) == Lv.Term.tree(Mn.Tm.back(ns, h), Lv.Guard{ds, i, _, Tags.back(tags), Hits.back(ns, Con{L.Hit{List.length(&2, Bool, cols), Nil{}, k}, hits})}, Tags.back(Nil{})) && Lv.Term.tree(Mn.Tm.back(ns, m), Lv.Guard{ds, i, _, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, Nil{}})) : Bool}
-          %tree_back(ns, ds, ks, i, h, L.Cols.add(cols, True{}), tags, Con{L.Hit{List.length(&2, Bool, cols), Nil{}, k}, hits}, Nil{}, hd, (hk, hh), t1, p1) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Nil{}) == _ && Lv.Term.tree(Mn.Tm.back(ns, m), Lv.Guard{ds, i, L.Cols.add(cols, True{}), Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, Nil{}})) : Bool}
-          %tree_back(ns, ds, ks, i, m, L.Cols.add(cols, True{}), tags, hits, Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, Nil{}}, hd, hh, t2, p2) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Nil{}) == L.Term.tree(h, L.Guard{i, L.Cols.add(cols, True{}), tags, Con{L.Hit{List.length(&2, Bool, cols), Nil{}, k}, hits}}, Nil{}) && _ : Bool}
+              %cols_add_back(cols, True{}) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Nil{}) == Lv.Term.tree(Mn.Tm.back(ns, h), Lv.Guard{ds, i, _, Tags.back(tags), Hits.back(ns, Con{L.Hit{List.length(&2, Bool, cols), Nil{}, k}, hits})}, Tags.back(Nil{})) && Lv.Term.tree(Mn.Tm.back(ns, m), Lv.Guard{ds, i, _, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, Nil{}})) : Bool}
+          %tree_back(ns, ds, ks, i, h, L.Cols.add(cols, True{}), tags, Con{L.Hit{List.length(&2, Bool, cols), Nil{}, k}, hits}, Nil{}, hd, (hk, hh), t1) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Nil{}) == _ && Lv.Term.tree(Mn.Tm.back(ns, m), Lv.Guard{ds, i, L.Cols.add(cols, True{}), Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, Nil{}})) : Bool}
+          %tree_back(ns, ds, ks, i, m, L.Cols.add(cols, True{}), tags, hits, Con{Some{L.Piece{List.length(&2, Bool, cols), Nil{}}}, Nil{}}, hd, hh, t2) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Nil{}) == L.Term.tree(h, L.Guard{i, L.Cols.add(cols, True{}), tags, Con{L.Hit{List.length(&2, Bool, cols), Nil{}, k}, hits}}, Nil{}) && _ : Bool}
           {==}
         case Con{None{}, +rest}:
           (hk, (t1, t2)) = ht
-          (p1, p2) = ha
-          %tree_back(ns, ds, ks, i, h, cols, tags, hits, rest, hd, hh, t1, p1) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Con{None{}, rest}) == _ && Lv.Term.tree(Mn.Tm.back(ns, m), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{None{}, rest})) : Bool}
-          %tree_back(ns, ds, ks, i, m, cols, tags, hits, Con{None{}, rest}, hd, hh, t2, p2) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Con{None{}, rest}) == L.Term.tree(h, L.Guard{i, cols, tags, hits}, rest) && _ : Bool}
+              %tree_back(ns, ds, ks, i, h, cols, tags, hits, rest, hd, hh, t1) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Con{None{}, rest}) == _ && Lv.Term.tree(Mn.Tm.back(ns, m), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{None{}, rest})) : Bool}
+          %tree_back(ns, ds, ks, i, m, cols, tags, hits, Con{None{}, rest}, hd, hh, t2) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Con{None{}, rest}) == L.Term.tree(h, L.Guard{i, cols, tags, hits}, rest) && _ : Bool}
           {==}
         case Con{Some{L.Piece{+c, +at}}, +rest}:
           (hk, (t1, t2)) = ht
-          (p1, p2) = ha
-          %tree_back(ns, ds, ks, i, h, cols, tags, Con{L.Hit{c, at, k}, hits}, rest, hd, (hk, hh), t1, p1) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Con{Some{L.Piece{c, at}}, rest}) == _ && Lv.Term.tree(Mn.Tm.back(ns, m), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{Some{L.Piece{c, at}}, rest})) : Bool}
-          %tree_back(ns, ds, ks, i, m, cols, tags, hits, Con{Some{L.Piece{c, at}}, rest}, hd, hh, t2, p2) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Con{Some{L.Piece{c, at}}, rest}) == L.Term.tree(h, L.Guard{i, cols, tags, Con{L.Hit{c, at, k}, hits}}, rest) && _ : Bool}
+              %tree_back(ns, ds, ks, i, h, cols, tags, Con{L.Hit{c, at, k}, hits}, rest, hd, (hk, hh), t1) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Con{Some{L.Piece{c, at}}, rest}) == _ && Lv.Term.tree(Mn.Tm.back(ns, m), Lv.Guard{ds, i, cols, Tags.back(tags), Hits.back(ns, hits)}, Tags.back(Con{Some{L.Piece{c, at}}, rest})) : Bool}
+          %tree_back(ns, ds, ks, i, m, cols, tags, hits, Con{Some{L.Piece{c, at}}, rest}, hd, hh, t2) : {L.Term.tree(T.Tm.Mat{k, h, m}, L.Guard{i, cols, tags, hits}, Con{Some{L.Piece{c, at}}, rest}) == L.Term.tree(h, L.Guard{i, cols, tags, Con{L.Hit{c, at, k}, hits}}, rest) && _ : Bool}
           {==}
     case T.Tm.Efq{}:
       {==}
     case T.Tm.Eql{+a, +b, +A}:
-      term_live_back(ns, ds, ks, i, T.Tm.Eql{a, b, A}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Eql{a, b, A}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Rfl{}:
-      term_live_back(ns, ds, ks, i, T.Tm.Rfl{}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Rfl{}, cols, tags, hits, True{}, hd, hh, ht)
     case T.Tm.Rwt{+e, +P, +f}:
-      term_live_back(ns, ds, ks, i, T.Tm.Rwt{e, P, f}, cols, tags, hits, True{}, hd, hh, ht, ha)
+      term_live_back(ns, ds, ks, i, T.Tm.Rwt{e, P, f}, cols, tags, hits, True{}, hd, hh, ht)
 
 # The theorem
 # -----------
 
-# where the two checks differ: on a body that is Out{k} alone, for a name k of no def of the
-# book up to the def itself, the solver's check gives True and the theory's gives False
-def out_differs(ns: Sh.Names, +ds: List<&2, Bk.Def>, +i: Nat, +k: List<&2, Word(8n)>, h: Index.After(Lv.Book.index(ds, k), i)) -> K.P2({L.Def.is_live(i, T.Tm.Out{k}) == True{} : Bool}, {Lv.Def.is_live(ds, i, Mn.Tm.back(ns, T.Tm.Out{k})) == False{} : Bool}):
-  ({==}, Equal.sym(Bool, False{}, Lv.Def.is_live(ds, i, Bk.Term.Ref{k}), out_called(Lv.Book.index(ds, k), i, Lv.Arg.descend(Nil{}, Lv.Guard{ds, i, Nil{}, Nil{}, Nil{}}, 0n), h)))
-
 # The solver's live check of the body v of the def at the index i gives what the theory's
 # live check gives on the meaning of v in the book ds, when:
 # - hd: the names of the labels ks are distinct (Labels.Distinct);
-# - hv: v agrees with the names ns and the book ds (Tm.Agrees);
-# - ha: no Out{k} of v is read as a whole term (Tm.Applied). Without ha the two checks
-#   differ (out_differs)
-def live_back(+ns: Sh.Names, +ds: List<&2, Bk.Def>, +ks: List<&2, T.Label>, +i: Nat, v: T.Tm, +hd: Labels.Distinct(ns, ks), +hv: Tm.Agrees(ns, ds, ks, i, v), +ha: Tm.Applied(v, True{})) -> {L.Def.is_live(i, v) == Lv.Def.is_live(ds, i, Mn.Tm.back(ns, v)) : Bool}:
-  tree_back(ns, ds, ks, i, v, Nil{}, Nil{}, Nil{}, Nil{}, hd, Unit{}, hv, ha)
+# - hv: v agrees with the names ns and the book ds (Tm.Agrees).
+def live_back(+ns: Sh.Names, +ds: List<&2, Bk.Def>, +ks: List<&2, T.Label>, +i: Nat, v: T.Tm, +hd: Labels.Distinct(ns, ks), +hv: Tm.Agrees(ns, ds, ks, i, v)) -> {L.Def.is_live(i, v) == Lv.Def.is_live(ds, i, Mn.Tm.back(ns, v)) : Bool}:
+  tree_back(ns, ds, ks, i, v, Nil{}, Nil{}, Nil{}, Nil{}, hd, Unit{}, hv)
