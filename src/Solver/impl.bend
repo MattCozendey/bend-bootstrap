@@ -3,6 +3,7 @@ import ../Book/impl.bend as Bk
 import ../solver_contract/spec.bend as Contract
 import ../Compiler/Names/impl.bend as Nm
 import ./Terms/impl.bend as T
+import ./Terms/subst.bend as Sb
 import ./Terms/machine.bend as M
 import ./Terms/check.bend as K
 import ./Terms/live.bend as L
@@ -52,37 +53,69 @@ type Hint is Data:
   # the question asks something of every position that it does not name
   Hint.rest{tag: Contract.Tag}
 
-# the answer to the question at a position of the batch
+# the answer to the question at a position of the batch. reads: each def whose type (an even
+# number, twice its index) or whose body (an odd one) the answer read
 type Row is Data:
-  Row{at: Nat, verdict: Contract.Verdict, hints: List<&2, Hint>}
+  Row{at: Nat, verdict: Contract.Verdict, hints: List<&2, Hint>, reads: List<&2, Nat>}
 
 type Page is Data:
   Page{rows: List<&2, Row>}
 
 # what the solver keeps of an instance: how many defs, the index of each name, and by index
-# the types, the bodies that unfold, and all bodies
+# the names, the types, the bodies that unfold, and all bodies; and by read, the defs whose
+# last check made it
 type Compiled is Data:
-  Compiled{instance: Instance, count: Nat, names: Nm.Trie<Nat>, tt: M.Table, tb: M.Table, all: M.Table}
+  Compiled{
+    instance: Instance,
+    count: Nat,
+    names: Nm.Trie<Nat>,
+    keys: M.Table<List<&2, Word(8n)>>,
+    tt: M.Table<T.Tm>,
+    tb: M.Table<T.Tm>,
+    all: M.Table<T.Tm>,
+    users: M.Table<List<&2, Nat>>
+  }
 
 # a compiled instance, a batch, an implied verdict, and the questions that are left, the
 # first of them at the position next
 type Session is Data:
   Session{compiled: Compiled, batch: List<&2, Question>, implied: Contract.ImpliedVerdict, left: List<&2, Question>, next: Nat}
 
+# the tables of an instance
+type Tables is Data:
+  Tables{keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, all: M.Table<T.Tm>}
+
+# rows, and the compiled instance after them
+type Answered is Data:
+  Answered{rows: List<&2, Row>, compiled: Compiled}
+
+# a compiled instance after an edit, and the defs to ask again: the def itself, and each def
+# whose last check read what the edit changed
+type Edited is Data:
+  Edited{compiled: Compiled, again: List<&2, Nat>}
+
 # Compile
 # -------
 
-def Tables.go(dfs: List<&2, T.Df>, +i: Nat, tt: M.Table, all: M.Table) -> M.Table & M.Table:
-  match dfs:
-    case Nil{}:
-      (tt, all)
-    case Con{T.Df{_, A, v, _}, rest}:
-      Tables.go(rest, 1n+i, M.Table.set(i, tt, Some{A}), M.Table.set(i, all, Some{v}))
+def Tables.go(dfs: List<&2, T.Df>, +i: Nat, ts: Tables) -> Tables:
+  match dfs ts:
+    case Nil{} t:
+      t
+    case Con{T.Df{k, A, v, _}, rest} Tables{keys, tt, all}:
+      Tables.go(
+        rest,
+        1n+i,
+        Tables{
+          M.Table.set(List<&2, Word(8n)>, i, keys, Some{k}),
+          M.Table.set(T.Tm, i, tt, Some{A}),
+          M.Table.set(T.Tm, i, all, Some{v})
+        }
+      )
 
-def Compiled.of.tables(instance: Instance, count: Nat, names: Nm.Trie<Nat>, tb: M.Table, p: M.Table & M.Table) -> Compiled:
-  match p:
-    case (tt, all):
-      Compiled{instance, count, names, tt, tb, all}
+def Compiled.of.tables(instance: Instance, count: Nat, names: Nm.Trie<Nat>, tb: M.Table<T.Tm>, ts: Tables) -> Compiled:
+  match ts:
+    case Tables{keys, tt, all}:
+      Compiled{instance, count, names, keys, tt, tb, all, M.Table.none{}}
 
 def Compiled.of.defs(instance: Instance, names: Nm.Trie<Nat>, +dfs: List<&2, T.Df>) -> Compiled:
   Compiled.of.tables(
@@ -90,7 +123,7 @@ def Compiled.of.defs(instance: Instance, names: Nm.Trie<Nat>, +dfs: List<&2, T.D
     List.length(&2, T.Df, dfs),
     names,
     M.Table.of(dfs),
-    Tables.go(dfs, 0n, M.Table.none{}, M.Table.none{})
+    Tables.go(dfs, 0n, Tables{M.Table.none{}, M.Table.none{}, M.Table.none{}})
   )
 
 def Compiled.of.names(instance: Instance, +ds: List<&2, Bk.Def>, +names: Nm.Trie<Nat>) -> Compiled:
@@ -109,7 +142,7 @@ def Solver.compile(instance: Instance, fuel: U32) -> Compiled & U32:
 # Check
 # -----
 
-def Table.for(open: Maybe<&2, T.Tm>, tb: M.Table, all: M.Table) -> M.Table:
+def Table.for(open: Maybe<&2, T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>) -> M.Table<T.Tm>:
   match open:
     case Some{_}:
       tb
@@ -117,15 +150,15 @@ def Table.for(open: Maybe<&2, T.Tm>, tb: M.Table, all: M.Table) -> M.Table:
       all
 
 # the def at the index i: its type is a type, and its body has it and is live. An opaque def
-# is checked with every def unfolding
-def Def.check(+tt: M.Table, +tb: M.Table, +i: Nat, A: Maybe<&2, T.Tm>, v: Maybe<&2, T.Tm>) -> K.Res:
+# is checked with every def unfolding. The result has the log of what the check read
+def Def.check(+tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +i: Nat, A: Maybe<&2, T.Tm>, v: Maybe<&2, T.Tm>) -> K.Res:
   match A v:
     case Some{+D} Some{+w}:
       K.Res.then(
-        K.Check.go(4000000000n, tt, tb, K.Job.check{K.Ctx.nil(), D, K.Tm.t1()}),
-        u => K.Res.then(
-          K.Check.go(4000000000n, tt, tb, K.Job.check{K.Ctx.nil(), w, D}),
-          x => K.Res.bool(L.Def.is_live(i, w))
+        K.Check.go(4000000000n, tt, tb, K.Job.check{K.Ctx.nil(), D, K.Tm.t1()}, Nil{}),
+        l1 => K.Res.then(
+          K.Check.go(4000000000n, tt, tb, K.Job.check{K.Ctx.nil(), w, D}, l1),
+          l2 => K.Res.bool(L.Def.is_live(i, w), l2)
         )
       )
     case _ _:
@@ -133,73 +166,158 @@ def Def.check(+tt: M.Table, +tb: M.Table, +i: Nat, A: Maybe<&2, T.Tm>, v: Maybe<
 
 def Compiled.check(c: Compiled, +i: Nat) -> K.Res:
   match c:
-    case Compiled{_, _, _, +tt, +tb, +all}:
-      Def.check(tt, Table.for(M.Table.get(tb, i), tb, all), i, M.Table.get(tt, i), M.Table.get(all, i))
+    case Compiled{_, _, _, _, +tt, +tb, +all, _}:
+      Def.check(
+        tt,
+        Table.for(M.Table.get(T.Tm, tb, i), tb, all),
+        i,
+        M.Table.get(T.Tm, tt, i),
+        M.Table.get(T.Tm, all, i)
+      )
 
 def Compiled.index(c: Compiled, k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
   match c:
-    case Compiled{_, _, names, _, _, _}:
+    case Compiled{_, _, names, _, _, _, _, _}:
       Nm.Trie.get(Nat, k, names)
+
+# Users
+# -----
+
+def Users.list(us: Maybe<&2, List<&2, Nat>>) -> List<&2, Nat>:
+  match us:
+    case Some{xs}:
+      xs
+    case None{}:
+      Nil{}
+
+def Users.add.if(same: Bool, i: Nat, us: List<&2, Nat>) -> List<&2, Nat>:
+  match same:
+    case True{}:
+      us
+    case False{}:
+      Con{i, us}
+
+# the users with the def i in front, when it is not in front already
+def Users.add(us: List<&2, Nat>, +i: Nat) -> List<&2, Nat>:
+  match us:
+    case Nil{}:
+      Con{i, Nil{}}
+    case Con{+j, rest}:
+      Users.add.if(Nat.is_eq(j, i), i, Con{j, rest})
+
+# the table of users, with the def i as a user of each read of the log
+def Users.put(log: List<&2, Nat>, +i: Nat, +users: M.Table<List<&2, Nat>>) -> M.Table<List<&2, Nat>>:
+  match log:
+    case Nil{}:
+      users
+    case Con{+r, rest}:
+      Users.put(
+        rest,
+        i,
+        M.Table.set(List<&2, Nat>, r, users, Some{Users.add(Users.list(M.Table.get(List<&2, Nat>, users, r)), i)})
+      )
+
+# the compiled instance, with the def i as a user of each read of the log
+def Compiled.used(c: Compiled, log: List<&2, Nat>, i: Nat) -> Compiled:
+  match c:
+    case Compiled{instance, count, names, keys, tt, tb, all, users}:
+      Compiled{instance, count, names, keys, tt, tb, all, Users.put(log, i, users)}
 
 # Answers
 # -------
 
-def Hints.of(r: K.Res, at: Position, hints: List<&2, Hint>) -> List<&2, Hint>:
-  match r:
-    case K.Res.ok{}:
-      hints
-    case K.Res.ty{_}:
-      hints
-    case K.Res.no{}:
-      Con{Hint.refused{at}, hints}
-    case K.Res.stop{}:
-      Con{Hint.fuel{at}, hints}
+# what is left open and what was read, and the compiled instance after it
+type Open is Data:
+  Open{hints: List<&2, Hint>, reads: List<&2, Nat>, compiled: Compiled}
+
+def Reads.join(log: List<&2, Nat>, reads: List<&2, Nat>) -> List<&2, Nat>:
+  match log:
+    case Nil{}:
+      reads
+    case Con{r, rest}:
+      Con{r, Reads.join(rest, reads)}
+
+# what a check of the def i leaves open
+def Open.of(r: K.Res, +i: Nat, at: Position, o: Open) -> Open:
+  match r o:
+    case K.Res.ok{+log} Open{hints, reads, c}:
+      Open{hints, Reads.join(log, reads), Compiled.used(c, log, i)}
+    case K.Res.ty{_, +log} Open{hints, reads, c}:
+      Open{hints, Reads.join(log, reads), Compiled.used(c, log, i)}
+    case K.Res.no{} Open{hints, reads, c}:
+      Open{Con{Hint.refused{at}, hints}, reads, c}
+    case K.Res.stop{} Open{hints, reads, c}:
+      Open{Con{Hint.fuel{at}, hints}, reads, c}
+
+def Open.hint(h: Hint, o: Open) -> Open:
+  match o:
+    case Open{hints, reads, c}:
+      Open{Con{h, hints}, reads, c}
+
+def Open.compiled(o: Open) -> Compiled:
+  match o:
+    case Open{_, _, c}:
+      c
 
 # what one tag of a question leaves open: nothing when it asks nothing, when no def has the
 # name, or when the def is asked to be proven and it checks
-def Asked.hints(claim: Claim, tag: Contract.Tag, +k: List<&2, Word(8n)>, i: Maybe<&2, Nat>, c: Compiled, hints: List<&2, Hint>) -> List<&2, Hint>:
+def Asked.open(claim: Claim, tag: Contract.Tag, +k: List<&2, Word(8n)>, i: Maybe<&2, Nat>, +o: Open) -> Open:
   match claim tag i:
     case _ Contract.Ignore{} _:
-      hints
+      o
     case _ _ None{}:
-      hints
-    case Claim.Proven{} Contract.Obey{} Some{j}:
-      Hints.of(Compiled.check(c, j), Position{k, Claim.Proven{}}, hints)
+      o
+    case Claim.Proven{} Contract.Obey{} Some{+j}:
+      Open.of(Compiled.check(Open.compiled(o), j), j, Position{k, Claim.Proven{}}, o)
     case cl t Some{_}:
-      Con{Hint.open{Position{k, cl}, t}, hints}
+      Open.hint(Hint.open{Position{k, cl}, t}, o)
 
 # what the tags of a question leave open
-def Question.hints(asked: List<&2, Asked>, +c: Compiled, hints: List<&2, Hint>) -> List<&2, Hint>:
+def Question.open(asked: List<&2, Asked>, +o: Open) -> Open:
   match asked:
     case Nil{}:
-      hints
+      o
     case Con{Asked{Position{+k, claim}, tag}, rest}:
-      Question.hints(rest, c, Asked.hints(claim, tag, k, Compiled.index(c, k), c, hints))
+      Question.open(rest, Asked.open(claim, tag, k, Compiled.index(Open.compiled(o), k), o))
 
-def Rest.hints(rest: Contract.Tag, hints: List<&2, Hint>) -> List<&2, Hint>:
+def Rest.open(rest: Contract.Tag, o: Open) -> Open:
   match rest:
     case Contract.Ignore{}:
-      hints
+      o
     case t:
-      Con{Hint.rest{t}, hints}
+      Open.hint(Hint.rest{t}, o)
 
 # found when nothing is left open: the one world of an instance with no open def matches
-def Row.of(at: Nat, hints: List<&2, Hint>) -> Row:
+def Row.of(at: Nat, hints: List<&2, Hint>, reads: List<&2, Nat>) -> Row:
   match hints:
     case Nil{}:
-      Row{at, Contract.Verdict.Found{}, Nil{}}
+      Row{at, Contract.Verdict.Found{}, Nil{}, reads}
     case Con{h, t}:
-      Row{at, Contract.Verdict.Unknown{}, Con{h, t}}
+      Row{at, Contract.Verdict.Unknown{}, Con{h, t}, reads}
+
+def Answered.put(row: Row, a: Answered) -> Answered:
+  match a:
+    case Answered{rows, c}:
+      Answered{Con{row, rows}, c}
+
+def Answered.cons(at: Nat, o: Open, rest: Compiled -> Answered) -> Answered:
+  match o:
+    case Open{hints, reads, c}:
+      Answered.put(Row.of(at, hints, reads), rest(c))
 
 # the answers to at most n questions, the first one at the position at
-def Rows.of(n: Nat, qs: List<&2, Question>, +at: Nat, +c: Compiled) -> List<&2, Row>:
+def Rows.of(n: Nat, qs: List<&2, Question>, +at: Nat, +c: Compiled) -> Answered:
   match n qs:
     case 0n _:
-      Nil{}
+      Answered{Nil{}, c}
     case _ Nil{}:
-      Nil{}
+      Answered{Nil{}, c}
     case 1n+m Con{Question{asked, rest}, more}:
-      Con{Row.of(at, Rest.hints(rest, Question.hints(asked, c, Nil{}))), Rows.of(m, more, 1n+at, c)}
+      Answered.cons(
+        at,
+        Rest.open(rest, Question.open(asked, Open{Nil{}, Nil{}, c})),
+        d => Rows.of(m, more, 1n+at, d)
+      )
 
 def Questions.drop(n: Nat, qs: List<&2, Question>) -> List<&2, Question>:
   match n qs:
@@ -224,18 +342,18 @@ def Questions.is_empty(qs: List<&2, Question>) -> Bool:
 def Solver.start(compiled: Compiled, +batch: List<&2, Question>, implied: Contract.ImpliedVerdict) -> Session:
   Session{compiled, batch, implied, batch, 0n}
 
+def Solver.page.done(fuel: U32, batch: List<&2, Question>, implied: Contract.ImpliedVerdict, +after: List<&2, Question>, next: Nat, a: Answered) -> Contract.Solved<Page, Session>:
+  match a:
+    case Answered{rows, compiled}:
+      Contract.Solved{Page{rows}, Session{compiled, batch, implied, after, next}, fuel, Questions.is_empty(after)}
+
 def Solver.page.of(+n: Nat, fuel: U32, s: Session) -> Contract.Solved<Page, Session>:
   match s:
-    case Session{+compiled, batch, implied, +left, +next}:
-      +after = Questions.drop(n, left)
-      Contract.Solved{
-        Page{Rows.of(n, left, next, compiled)},
-        Session{compiled, batch, implied, after, Nat.add(next, n)},
-        fuel,
-        Questions.is_empty(after)
-      }
+    case Session{compiled, batch, implied, +left, +next}:
+      Solver.page.done(fuel, batch, implied, Questions.drop(n, left), Nat.add(next, n), Rows.of(n, left, next, compiled))
 
-# operation 3 of the contract: at most as many answers as the fuel and the limits allow
+# operation 3 of the contract: at most as many answers as the fuel and the limits allow. The
+# session that it gives back knows what each answer read
 def Solver.page(session: Session, +fuel: U32, limits: Contract.Limits) -> Contract.Solved<Page, Session>:
   Solver.page.of(
     Nat.min(U32.to_nat(fuel), U32.to_nat(Contract.Limits.max_answers_per_page(limits))),
@@ -266,34 +384,79 @@ def Edit.count(old: Maybe<&2, Nat>, count: Nat) -> Nat:
     case None{}:
       1n+count
 
-def Edit.put(instance: Instance, count: Nat, +names: Nm.Trie<Nat>, tt: M.Table, tb: M.Table, all: M.Table, +i: Nat, A: Bk.Term, v: Bk.Term, o: Bool) -> Compiled:
+# the type A is the type that the table has at i
+def Edit.same(old: Maybe<&2, T.Tm>, A: T.Tm) -> Bool:
+  match old:
+    case Some{B}:
+      Sb.Tm.is_eq(B, A)
+    case None{}:
+      False{}
+
+# the users of the body of the def i, and of its type too when the type changed
+def Edit.again(same: Bool, +i: Nat, +users: M.Table<List<&2, Nat>>) -> List<&2, Nat>:
+  match same:
+    case True{}:
+      Users.list(M.Table.get(List<&2, Nat>, users, M.Log.body(i)))
+    case False{}:
+      Reads.join(
+        Users.list(M.Table.get(List<&2, Nat>, users, M.Log.type(i))),
+        Users.list(M.Table.get(List<&2, Nat>, users, M.Log.body(i)))
+      )
+
+def Edit.put(instance: Instance, count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, +tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, +users: M.Table<List<&2, Nat>>, +i: Nat, +k: List<&2, Word(8n)>, A: Bk.Term, v: Bk.Term, o: Bool) -> Edited:
+  +B = T.Tm.of(A, names)
   +w = T.Tm.of(v, names)
-  Compiled{
-    instance,
-    count,
-    names,
-    M.Table.set(i, tt, Some{T.Tm.of(A, names)}),
-    M.Table.set(i, tb, M.Df.body(o, w)),
-    M.Table.set(i, all, Some{w})
+  Edited{
+    Compiled{
+      instance,
+      count,
+      names,
+      M.Table.set(List<&2, Word(8n)>, i, keys, Some{k}),
+      M.Table.set(T.Tm, i, tt, Some{B}),
+      M.Table.set(T.Tm, i, tb, M.Df.body(o, w)),
+      M.Table.set(T.Tm, i, all, Some{w}),
+      users
+    },
+    Con{i, Edit.again(Edit.same(M.Table.get(T.Tm, tt, i), B), i, users)}
   }
 
-def Edit.go(instance: Instance, +count: Nat, +names: Nm.Trie<Nat>, tt: M.Table, tb: M.Table, all: M.Table, +old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, A: Bk.Term, v: Bk.Term, o: Bool) -> Compiled:
+def Edit.go(instance: Instance, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, users: M.Table<List<&2, Nat>>, +old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, A: Bk.Term, v: Bk.Term, o: Bool) -> Edited:
   Edit.put(
     instance,
     Edit.count(old, count),
     Nm.Trie.set(Nat, k, Some{Edit.at(old, count)}, names),
+    keys,
     tt,
     tb,
     all,
+    users,
     Edit.at(old, count),
+    k,
     A,
     v,
     o
   )
 
 # an added operation: the compiled instance with the def d in the place of the def of its
-# name, or as a new last def. It keeps the book of the instance as it was
-def Solver.edit(c: Compiled, d: Bk.Def) -> Compiled:
+# name, or as a new last def, and the defs to ask again. It keeps the book of the instance as
+# it was
+def Solver.edit(c: Compiled, d: Bk.Def) -> Edited:
   match c d:
-    case Compiled{instance, count, +names, tt, tb, all} Bk.Def{+k, A, v, o}:
-      Edit.go(instance, count, names, tt, tb, all, Nm.Trie.get(Nat, k, names), k, A, v, o)
+    case Compiled{instance, count, +names, keys, tt, tb, all, users} Bk.Def{+k, A, v, o}:
+      Edit.go(instance, count, names, keys, tt, tb, all, users, Nm.Trie.get(Nat, k, names), k, A, v, o)
+
+# the question that asks of the def at the index i that it is proven, when the def has a name
+def Question.proven(k: Maybe<&2, List<&2, Word(8n)>>) -> Question:
+  match k:
+    case Some{n}:
+      Question{Con{Asked{Position{n, Claim.Proven{}}, Contract.Obey{}}, Nil{}}, Contract.Ignore{}}
+    case None{}:
+      Question{Nil{}, Contract.Ignore{}}
+
+# of each def of the indexes, that it is proven
+def Batch.again(again: List<&2, Nat>, +keys: M.Table<List<&2, Word(8n)>>) -> List<&2, Question>:
+  match again:
+    case Nil{}:
+      Nil{}
+    case Con{i, rest}:
+      Con{Question.proven(M.Table.get(List<&2, Word(8n)>, keys, i)), Batch.again(rest, keys)}

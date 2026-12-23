@@ -30,6 +30,10 @@ type Ans is Data:
   Ans.no{}
   Ans.stop{}
 
+# an answer, and the log of the defs that were read for it
+type Got is Data:
+  Got{ans: Ans, log: List<&2, Nat>}
+
 # Parts
 # -----
 
@@ -172,67 +176,68 @@ def Conv.next(l: Nat, +a: M.Val, +b: M.Val, rest: List<&2, Todo>) -> List<&2, To
 # --------
 
 # whether each pair of todo converts, in at most n pairs, each weak head in at most m steps
-def Conv.all(n: Nat, +m: Nat, +tb: M.Table, todo: List<&2, Todo>) -> Ans:
+def Conv.all(n: Nat, +m: Nat, +tb: M.Table<T.Tm>, todo: List<&2, Todo>, log: List<&2, Nat>) -> Got:
   match n todo:
     case _ Nil{}:
-      Ans.yes{}
+      Got{Ans.yes{}, log}
     case _ Con{Todo.fail{}, _}:
-      Ans.no{}
+      Got{Ans.no{}, log}
     case _ Con{Todo.stop{}, _}:
-      Ans.stop{}
+      Got{Ans.stop{}, log}
     case 0n _:
-      Ans.stop{}
+      Got{Ans.stop{}, log}
     case 1n+p Con{Todo.pair{+l, a, b}, +rest}:
-      Conv.all(p, m, tb, Conv.next(l, M.Val.force(m, tb, a), M.Val.force(m, tb, b), rest))
-
-# whether the values a and b convert
-def Val.conv(n: Nat, m: Nat, tb: M.Table, a: M.Val, b: M.Val) -> Ans:
-  Conv.all(n, m, tb, Con{Todo.pair{0n, a, b}, Nil{}})
+      +x = M.Val.force(m, tb, a, log)
+      +y = M.Val.force(m, tb, b, M.Ran.log(x))
+      Conv.all(p, m, tb, Conv.next(l, M.Ran.val(x), M.Ran.val(y), rest), M.Ran.log(y))
 
 # Fitting
 # -------
 
-def Ans.and(a: Ans, b: Unit -> Ans) -> Ans:
-  match a:
-    case Ans.yes{}:
-      b(Unit{})
+def Got.and(g: Got, next: List<&2, Nat> -> Got) -> Got:
+  match g:
+    case Got{Ans.yes{}, log}:
+      next(log)
     case r:
       r
 
-def Ans.or(a: Ans, b: Unit -> Ans) -> Ans:
-  match a:
-    case Ans.yes{}:
-      Ans.yes{}
-    case _:
-      b(Unit{})
+def Got.or(g: Got, next: List<&2, Nat> -> Got) -> Got:
+  match g:
+    case Got{Ans.yes{}, log}:
+      Got{Ans.yes{}, log}
+    case Got{_, log}:
+      next(log)
 
-def Val.qge.leaf(top: Bool, conv: Unit -> Ans) -> Ans:
+def Val.qge.leaf(top: Bool, log: List<&2, Nat>, conv: List<&2, Nat> -> Got) -> Got:
   match top:
     case True{}:
-      Ans.yes{}
+      Got{Ans.yes{}, log}
     case False{}:
-      conv(Unit{})
+      conv(log)
 
 # the quantity g is at least h, in the quantity order: Q2 is the top, Q0 and Q1 the bottom, a
 # meet on the left needs both sides, on the right either. g and h are weak heads
-def Val.qge(n: Nat, +m: Nat, +tb: M.Table, +l: Nat, g: M.Val, h: M.Val) -> Ans:
+def Val.qge(n: Nat, +m: Nat, +tb: M.Table<T.Tm>, +l: Nat, g: M.Val, h: M.Val, log: List<&2, Nat>) -> Got:
   match n g h:
     case 0n _ _:
-      Ans.stop{}
+      Got{Ans.stop{}, log}
     case 1n++p M.Val.Min{a, b} +k:
-      Ans.and(
-        Val.qge(p, m, tb, l, M.Val.force(m, tb, a), k),
-        u => Val.qge(p, m, tb, l, M.Val.force(m, tb, b), k)
+      +x = M.Val.force(m, tb, a, log)
+      Got.and(
+        Val.qge(p, m, tb, l, M.Ran.val(x), k, M.Ran.log(x)),
+        lg => (+y = M.Val.force(m, tb, b, lg); Val.qge(p, m, tb, l, M.Ran.val(y), k, M.Ran.log(y)))
       )
     case 1n++p +k M.Val.Min{a, b}:
-      Ans.or(
-        Val.qge(p, m, tb, l, k, M.Val.force(m, tb, a)),
-        u => Val.qge(p, m, tb, l, k, M.Val.force(m, tb, b))
+      +x = M.Val.force(m, tb, a, log)
+      Got.or(
+        Val.qge(p, m, tb, l, k, M.Ran.val(x), M.Ran.log(x)),
+        lg => (+y = M.Val.force(m, tb, b, lg); Val.qge(p, m, tb, l, k, M.Ran.val(y), M.Ran.log(y)))
       )
     case 1n+_ +j +k:
       Val.qge.leaf(
         M.Val.is_quan(j, Bk.Quan.Q2{}) || M.Val.is_quan(k, Bk.Quan.Q0{}) || M.Val.is_quan(k, Bk.Quan.Q1{}),
-        u => Conv.all(4000000000n, m, tb, Con{Todo.pair{l, j, k}, Nil{}})
+        log,
+        lg => Conv.all(4000000000n, m, tb, Con{Todo.pair{l, j, k}, Nil{}}, lg)
       )
 
 def Labels.has(ks: List<&2, T.Label>, +k: T.Label) -> Bool:
@@ -293,30 +298,34 @@ def Fit.parts(+l: Nat, a: M.Val, b: M.Val, +rest: List<&2, Fit>) -> List<&2, Fit
       Con{Fit.eq{Todo.parts(l, x, y, Nil{})}, rest}
 
 # whether each item of todo holds, in at most n items
-def Fits.all(n: Nat, +m: Nat, +tb: M.Table, todo: List<&2, Fit>) -> Ans:
+def Fits.all(n: Nat, +m: Nat, +tb: M.Table<T.Tm>, todo: List<&2, Fit>, log: List<&2, Nat>) -> Got:
   match n todo:
     case _ Nil{}:
-      Ans.yes{}
+      Got{Ans.yes{}, log}
     case _ Con{Fit.fail{}, _}:
-      Ans.no{}
+      Got{Ans.no{}, log}
     case _ Con{Fit.stop{}, _}:
-      Ans.stop{}
+      Got{Ans.stop{}, log}
     case 0n _:
-      Ans.stop{}
+      Got{Ans.stop{}, log}
     case 1n+p Con{Fit.le{+l, a, b}, +rest}:
-      Fits.all(p, m, tb, Fit.parts(l, M.Val.force(m, tb, a), M.Val.force(m, tb, b), rest))
+      +x = M.Val.force(m, tb, a, log)
+      +y = M.Val.force(m, tb, b, M.Ran.log(x))
+      Fits.all(p, m, tb, Fit.parts(l, M.Ran.val(x), M.Ran.val(y), rest), M.Ran.log(y))
     case 1n+p Con{Fit.eq{todo}, rest}:
-      Ans.and(Conv.all(4000000000n, m, tb, todo), u => Fits.all(p, m, tb, rest))
+      Got.and(Conv.all(4000000000n, m, tb, todo, log), lg => Fits.all(p, m, tb, rest, lg))
     case 1n+p Con{Fit.qge{l, g, h}, rest}:
-      Ans.and(
-        Val.qge(4000000000n, m, tb, l, M.Val.force(m, tb, g), M.Val.force(m, tb, h)),
-        u => Fits.all(p, m, tb, rest)
+      +x = M.Val.force(m, tb, g, log)
+      +y = M.Val.force(m, tb, h, M.Ran.log(x))
+      Got.and(
+        Val.qge(4000000000n, m, tb, l, M.Ran.val(x), M.Ran.val(y), M.Ran.log(y)),
+        lg => Fits.all(p, m, tb, rest, lg)
       )
 
 # whether the value a fits the value b, under l binders
-def Val.fits(m: Nat, tb: M.Table, l: Nat, a: M.Val, b: M.Val) -> Ans:
-  Fits.all(4000000000n, m, tb, Con{Fit.le{l, a, b}, Nil{}})
+def Val.fits(m: Nat, tb: M.Table<T.Tm>, l: Nat, a: M.Val, b: M.Val, log: List<&2, Nat>) -> Got:
+  Fits.all(4000000000n, m, tb, Con{Fit.le{l, a, b}, Nil{}}, log)
 
 # whether the values a and b convert, under l binders
-def Val.same(m: Nat, tb: M.Table, l: Nat, a: M.Val, b: M.Val) -> Ans:
-  Conv.all(4000000000n, m, tb, Con{Todo.pair{l, a, b}, Nil{}})
+def Val.same(m: Nat, tb: M.Table<T.Tm>, l: Nat, a: M.Val, b: M.Val, log: List<&2, Nat>) -> Got:
+  Conv.all(4000000000n, m, tb, Con{Todo.pair{l, a, b}, Nil{}}, log)

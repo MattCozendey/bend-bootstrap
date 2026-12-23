@@ -80,11 +80,15 @@ type Mode is Data:
   # the frame, and then the mode
   Mode.push{frame: Frame, then: Mode}
 
-# the bodies of the defs that unfold, by their indexes: the def 0 is at the root, and the def
-# i + 1 is in the first or the second part, by whether i is even, at i / 2
-type Table is Data:
+# values by the indexes of defs: the def 0 is at the root, and the def i + 1 is in the first
+# or the second part, by whether i is even, at i / 2
+type Table<-V: Data> is Data:
   Table.none{}
-  Table.node{v: Maybe<&2, T.Tm>, lo: Table, hi: Table}
+  Table.node{v: Maybe<&2, V>, lo: Table<V>, hi: Table<V>}
+
+# what a run gives: the value, and the log of the defs that it read
+type Ran is Data:
+  Ran{v: Val, log: List<&2, Nat>}
 
 # The table
 # ---------
@@ -96,7 +100,7 @@ def Table.pick(-A: Data, even: Bool, lo: Unit -> A, hi: Unit -> A) -> A:
     case False{}:
       hi(Unit{})
 
-def Table.get(t: Table, i: Nat) -> Maybe<&2, T.Tm>:
+def Table.get(-V: Data, t: Table<V>, i: Nat) -> Maybe<&2, V>:
   match t i:
     case Table.none{} _:
       None{}
@@ -104,51 +108,51 @@ def Table.get(t: Table, i: Nat) -> Maybe<&2, T.Tm>:
       v
     case Table.node{_, lo, hi} 1n++j:
       Table.pick(
-        Maybe<&2, T.Tm>,
+        Maybe<&2, V>,
         Nat.is_eq(Nat.mod(j, 2n), 0n),
-        u => Table.get(lo, Nat.div(j, 2n)),
-        u => Table.get(hi, Nat.div(j, 2n))
+        u => Table.get(V, lo, Nat.div(j, 2n)),
+        u => Table.get(V, hi, Nat.div(j, 2n))
       )
 
-def Table.lo(t: Table) -> Table:
+def Table.lo(-V: Data, t: Table<V>) -> Table<V>:
   match t:
     case Table.none{}:
       Table.none{}
     case Table.node{_, lo, _}:
       lo
 
-def Table.hi(t: Table) -> Table:
+def Table.hi(-V: Data, t: Table<V>) -> Table<V>:
   match t:
     case Table.none{}:
       Table.none{}
     case Table.node{_, _, hi}:
       hi
 
-def Table.here(t: Table) -> Maybe<&2, T.Tm>:
+def Table.here(-V: Data, t: Table<V>) -> Maybe<&2, V>:
   match t:
     case Table.none{}:
       None{}
     case Table.node{v, _, _}:
       v
 
-# the table with the body v at the index i. n: at most how many steps down, which is more
+# the table with the value v at the index i. n: at most how many steps down, which is more
 # than an index has bits
-def Table.put(n: Nat, i: Nat, +t: Table, +v: Maybe<&2, T.Tm>) -> Table:
+def Table.put(-V: Data, n: Nat, i: Nat, +t: Table<V>, +v: Maybe<&2, V>) -> Table<V>:
   match n i:
     case 0n _:
       t
     case 1n++_ 0n:
-      Table.node{v, Table.lo(t), Table.hi(t)}
+      Table.node{v, Table.lo(V, t), Table.hi(V, t)}
     case 1n++m 1n++j:
       Table.pick(
-        Table,
+        Table<V>,
         Nat.is_eq(Nat.mod(j, 2n), 0n),
-        u => Table.node{Table.here(t), Table.put(m, Nat.div(j, 2n), Table.lo(t), v), Table.hi(t)},
-        u => Table.node{Table.here(t), Table.lo(t), Table.put(m, Nat.div(j, 2n), Table.hi(t), v)}
+        u => Table.node{Table.here(V, t), Table.put(V, m, Nat.div(j, 2n), Table.lo(V, t), v), Table.hi(V, t)},
+        u => Table.node{Table.here(V, t), Table.lo(V, t), Table.put(V, m, Nat.div(j, 2n), Table.hi(V, t), v)}
       )
 
-def Table.set(i: Nat, t: Table, v: Maybe<&2, T.Tm>) -> Table:
-  Table.put(64n, i, t, v)
+def Table.set(-V: Data, i: Nat, t: Table<V>, v: Maybe<&2, V>) -> Table<V>:
+  Table.put(V, 64n, i, t, v)
 
 # the body of a def that unfolds: an opaque def has none
 def Df.body(o: Bool, v: T.Tm) -> Maybe<&2, T.Tm>:
@@ -158,14 +162,14 @@ def Df.body(o: Bool, v: T.Tm) -> Maybe<&2, T.Tm>:
     case False{}:
       Some{v}
 
-def Table.go(dfs: List<&2, T.Df>, +i: Nat, t: Table) -> Table:
+def Table.go(dfs: List<&2, T.Df>, +i: Nat, t: Table<T.Tm>) -> Table<T.Tm>:
   match dfs:
     case Nil{}:
       t
     case Con{T.Df{_, _, v, o}, rest}:
-      Table.go(rest, 1n+i, Table.set(i, t, Df.body(o, v)))
+      Table.go(rest, 1n+i, Table.set(T.Tm, i, t, Df.body(o, v)))
 
-def Table.of(dfs: List<&2, T.Df>) -> Table:
+def Table.of(dfs: List<&2, T.Df>) -> Table<T.Tm>:
   Table.go(dfs, 0n, Table.none{})
 
 # Values
@@ -223,6 +227,32 @@ def Args.of(sp: List<&2, Arg>, acc: List<&2, Arg>) -> List<&2, Arg>:
       acc
     case Con{a, rest}:
       Args.of(rest, Con{a, acc})
+
+# The log
+# -------
+
+# a read of the type of the def d, in the log: an even number
+def Log.type(d: Nat) -> Nat:
+  Nat.mul(2n, d)
+
+# a read of the body of the def d, in the log: an odd number
+def Log.body(d: Nat) -> Nat:
+  1n+Nat.mul(2n, d)
+
+def Log.put.if(same: Bool, r: Nat, log: List<&2, Nat>) -> List<&2, Nat>:
+  match same:
+    case True{}:
+      log
+    case False{}:
+      Con{r, log}
+
+# the log with the read r in front, when r is not in front already
+def Log.put(log: List<&2, Nat>, +r: Nat) -> List<&2, Nat>:
+  match log:
+    case Nil{}:
+      Con{r, Nil{}}
+    case Con{+s, rest}:
+      Log.put.if(Nat.is_eq(s, r), r, Con{s, rest})
 
 # Steps
 # -----
@@ -297,40 +327,42 @@ def Mode.walk_app(
 # The machine
 # -----------
 
-# the value that the mode gives, with the frames k, in at most n steps
-def Machine.run(n: Nat, +tb: Table, mode: Mode, k: List<&2, Frame>) -> Val:
+# the value that the mode gives, with the frames k, in at most n steps, and the log with each
+# def whose body the run read
+def Machine.run(n: Nat, +tb: Table<T.Tm>, mode: Mode, k: List<&2, Frame>, log: List<&2, Nat>) -> Ran:
   match n mode k:
     case 0n _ _:
-      Val.Stop{}
+      Ran{Val.Stop{}, log}
     case 1n+p Mode.push{frame, then} k:
-      Machine.run(p, tb, then, Con{frame, k})
+      Machine.run(p, tb, then, Con{frame, k}, log)
     case 1n+p Mode.eval{T.Tm.Var{i}, env} k:
-      Machine.run(p, tb, Mode.ret{Env.at(env, i)}, k)
+      Machine.run(p, tb, Mode.ret{Env.at(env, i)}, k, log)
     case 1n+p Mode.eval{T.Tm.Ref{+d}, _} k:
-      Machine.run(p, tb, Mode.of_def(Table.get(tb, d), d, Nil{}), k)
+      Machine.run(p, tb, Mode.of_def(Table.get(T.Tm, tb, d), d, Nil{}), k, Log.put(log, Log.body(d)))
     case 1n+p Mode.eval{T.Tm.Out{j}, _} k:
-      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Out{j}, Nil{}}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Out{j}, Nil{}}}, k, log)
     case 1n+p Mode.eval{T.Tm.Ann{x, _}, env} k:
-      Machine.run(p, tb, Mode.eval{x, env}, k)
+      Machine.run(p, tb, Mode.eval{x, env}, k, log)
     case 1n+p Mode.eval{T.Tm.Let{q, +v, +f}, +env} k:
       Machine.run(
         p,
         tb,
         Mode.bind(Ev.Quan.live(q), v, env, Frame.let{f, env}, Mode.eval{f, Con{Val.Lazy{v, env}, env}}),
-        k
+        k,
+        log
       )
     case 1n+p Mode.eval{T.Tm.Typ{q}, env} k:
-      Machine.run(p, tb, Mode.ret{Val.Typ{Val.Lazy{q, env}}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Typ{Val.Lazy{q, env}}}, k, log)
     case 1n+p Mode.eval{T.Tm.Min{a, b}, +env} k:
-      Machine.run(p, tb, Mode.eval{a, env}, Con{Frame.min_a{b, env}, k})
+      Machine.run(p, tb, Mode.eval{a, env}, Con{Frame.min_a{b, env}, k}, log)
     case 1n+p Mode.eval{T.Tm.All{q, A, B}, +env} k:
-      Machine.run(p, tb, Mode.ret{Val.All{q, Val.Lazy{A, env}, B, env}}, k)
+      Machine.run(p, tb, Mode.ret{Val.All{q, Val.Lazy{A, env}, B, env}}, k, log)
     case 1n+p Mode.eval{T.Tm.Lam{q, f}, env} k:
-      Machine.run(p, tb, Mode.ret{Val.Lam{q, f, env}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Lam{q, f, env}}, k, log)
     case 1n+p Mode.eval{T.Tm.App{q, f, x}, +env} k:
-      Machine.run(p, tb, Mode.eval{f, env}, Con{Frame.arg{q, x, env}, k})
+      Machine.run(p, tb, Mode.eval{f, env}, Con{Frame.arg{q, x, env}, k}, log)
     case 1n+p Mode.eval{T.Tm.Sig{q, A, B}, +env} k:
-      Machine.run(p, tb, Mode.ret{Val.Sig{q, Val.Lazy{A, env}, B, env}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Sig{q, Val.Lazy{A, env}, B, env}}, k, log)
     case 1n+p Mode.eval{T.Tm.Tup{+q, +a, +b}, +env} k:
       Machine.run(
         p,
@@ -342,105 +374,117 @@ def Machine.run(n: Nat, +tb: Table, mode: Mode, k: List<&2, Frame>) -> Val:
           Frame.tup_a{q, b, env},
           Mode.push{Frame.tup_b{q, Val.Lazy{a, env}}, Mode.eval{b, env}}
         ),
-        k
+        k,
+        log
       )
     case 1n+p Mode.eval{T.Tm.Prj{h}, env} k:
-      Machine.run(p, tb, Mode.ret{Val.Prj{h, env}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Prj{h, env}}, k, log)
     case 1n+p Mode.eval{T.Tm.Enu{ks}, _} k:
-      Machine.run(p, tb, Mode.ret{Val.Enu{ks}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Enu{ks}}, k, log)
     case 1n+p Mode.eval{T.Tm.Lab{j}, _} k:
-      Machine.run(p, tb, Mode.ret{Val.Lab{j}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Lab{j}}, k, log)
     case 1n+p Mode.eval{T.Tm.Mat{j, h, m}, env} k:
-      Machine.run(p, tb, Mode.ret{Val.Mat{j, h, m, env}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Mat{j, h, m, env}}, k, log)
     case 1n+p Mode.eval{T.Tm.Efq{}, _} k:
-      Machine.run(p, tb, Mode.ret{Val.Efq{}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Efq{}}, k, log)
     case 1n+p Mode.eval{T.Tm.Eql{a, b, A}, +env} k:
-      Machine.run(p, tb, Mode.ret{Val.Eql{Val.Lazy{a, env}, Val.Lazy{b, env}, Val.Lazy{A, env}}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Eql{Val.Lazy{a, env}, Val.Lazy{b, env}, Val.Lazy{A, env}}}, k, log)
     case 1n+p Mode.eval{T.Tm.Rfl{}, _} k:
-      Machine.run(p, tb, Mode.ret{Val.Rfl{}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Rfl{}}, k, log)
     case 1n+p Mode.eval{T.Tm.Rwt{e, P, f}, +env} k:
-      Machine.run(p, tb, Mode.eval{e, env}, Con{Frame.rwt{P, f, env}, k})
+      Machine.run(p, tb, Mode.eval{e, env}, Con{Frame.rwt{P, f, env}, k}, log)
     # a value comes back
     case 1n+_ Mode.ret{Val.Stop{}} _:
-      Val.Stop{}
+      Ran{Val.Stop{}, log}
     case 1n+p Mode.ret{Val.Lazy{t, env}} k:
-      Machine.run(p, tb, Mode.eval{t, env}, k)
+      Machine.run(p, tb, Mode.eval{t, env}, k, log)
     case 1n+_ Mode.ret{v} Nil{}:
-      v
+      Ran{v, log}
     case 1n+p Mode.ret{+v} Con{Frame.arg{+q, +x, +env}, k}:
       Machine.run(
         p,
         tb,
         Mode.bind(Ev.Quan.live(q), x, env, Frame.fun{q, v}, Mode.call{v, q, Val.Lazy{x, env}}),
-        k
+        k,
+        log
       )
     case 1n+p Mode.ret{v} Con{Frame.app{q, x}, k}:
-      Machine.run(p, tb, Mode.call{v, q, x}, k)
+      Machine.run(p, tb, Mode.call{v, q, x}, k, log)
     case 1n+p Mode.ret{v} Con{Frame.fun{q, f}, k}:
-      Machine.run(p, tb, Mode.call{f, q, v}, k)
+      Machine.run(p, tb, Mode.call{f, q, v}, k, log)
     case 1n+p Mode.ret{v} Con{Frame.let{f, env}, k}:
-      Machine.run(p, tb, Mode.eval{f, Con{v, env}}, k)
+      Machine.run(p, tb, Mode.eval{f, Con{v, env}}, k, log)
     case 1n+p Mode.ret{Val.Rfl{}} Con{Frame.rwt{_, f, env}, k}:
-      Machine.run(p, tb, Mode.eval{f, env}, k)
+      Machine.run(p, tb, Mode.eval{f, env}, k, log)
     case 1n+p Mode.ret{v} Con{Frame.rwt{P, f, env}, k}:
-      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Rwt{v, P, f, env}, Nil{}}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Rwt{v, P, f, env}, Nil{}}}, k, log)
     case 1n+p Mode.ret{v} Con{Frame.min_a{b, env}, k}:
-      Machine.run(p, tb, Mode.eval{b, env}, Con{Frame.min_b{v}, k})
+      Machine.run(p, tb, Mode.eval{b, env}, Con{Frame.min_b{v}, k}, log)
     case 1n+p Mode.ret{v} Con{Frame.min_b{a}, k}:
-      Machine.run(p, tb, Mode.ret{Val.qmin(a, v)}, k)
+      Machine.run(p, tb, Mode.ret{Val.qmin(a, v)}, k, log)
     case 1n+p Mode.ret{v} Con{Frame.tup_a{q, b, env}, k}:
-      Machine.run(p, tb, Mode.eval{b, env}, Con{Frame.tup_b{q, v}, k})
+      Machine.run(p, tb, Mode.eval{b, env}, Con{Frame.tup_b{q, v}, k}, log)
     case 1n+p Mode.ret{v} Con{Frame.tup_b{q, a}, k}:
-      Machine.run(p, tb, Mode.ret{Val.Tup{q, a, v}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Tup{q, a, v}}, k, log)
     case 1n+p Mode.ret{v} Con{Frame.walk{d, sp, tree, env, q, args}, k}:
-      Machine.run(p, tb, Mode.walk{d, sp, tree, env, Con{Arg{q, v}, args}}, k)
+      Machine.run(p, tb, Mode.walk{d, sp, tree, env, Con{Arg{q, v}, args}}, k, log)
     # a function takes an argument
     case 1n+_ Mode.call{Val.Stop{}, _, _} _:
-      Val.Stop{}
+      Ran{Val.Stop{}, log}
     case 1n+p Mode.call{Val.Lazy{t, env}, q, x} k:
-      Machine.run(p, tb, Mode.eval{t, env}, Con{Frame.app{q, x}, k})
+      Machine.run(p, tb, Mode.eval{t, env}, Con{Frame.app{q, x}, k}, log)
     case 1n+p Mode.call{Val.Lam{_, f, env}, _, x} k:
-      Machine.run(p, tb, Mode.eval{f, Con{x, env}}, k)
+      Machine.run(p, tb, Mode.eval{f, Con{x, env}}, k, log)
     case 1n+p Mode.call{Val.Prj{h, env}, q, Val.Lazy{t, e}} k:
-      Machine.run(p, tb, Mode.eval{t, e}, Con{Frame.fun{q, Val.Prj{h, env}}, k})
+      Machine.run(p, tb, Mode.eval{t, e}, Con{Frame.fun{q, Val.Prj{h, env}}, k}, log)
     case 1n+p Mode.call{Val.Prj{h, env}, +q, Val.Tup{r, a, b}} k:
-      Machine.run(p, tb, Mode.eval{h, env}, Con{Frame.app{Ev.Quan.fld(r, q), a}, Con{Frame.app{q, b}, k}})
+      Machine.run(p, tb, Mode.eval{h, env}, Con{Frame.app{Ev.Quan.fld(r, q), a}, Con{Frame.app{q, b}, k}}, log)
     case 1n+p Mode.call{Val.Mat{j, h, m, env}, q, Val.Lazy{t, e}} k:
-      Machine.run(p, tb, Mode.eval{t, e}, Con{Frame.fun{q, Val.Mat{j, h, m, env}}, k})
+      Machine.run(p, tb, Mode.eval{t, e}, Con{Frame.fun{q, Val.Mat{j, h, m, env}}, k}, log)
     case 1n+p Mode.call{Val.Mat{+j, h, m, env}, q, Val.Lab{+i}} k:
-      Machine.run(p, tb, Mode.mat(T.Label.is_eq(i, j), q, i, h, m, env), k)
+      Machine.run(p, tb, Mode.mat(T.Label.is_eq(i, j), q, i, h, m, env), k, log)
     case 1n+p Mode.call{Val.Rigid{Head.Def{+d}, sp}, q, x} k:
-      Machine.run(p, tb, Mode.of_def(Table.get(tb, d), d, Con{Arg{q, x}, sp}), k)
+      Machine.run(p, tb, Mode.of_def(Table.get(T.Tm, tb, d), d, Con{Arg{q, x}, sp}), k, Log.put(log, Log.body(d)))
     case 1n+p Mode.call{Val.Rigid{h, sp}, q, x} k:
-      Machine.run(p, tb, Mode.ret{Val.Rigid{h, Con{Arg{q, x}, sp}}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Rigid{h, Con{Arg{q, x}, sp}}}, k, log)
     case 1n+p Mode.call{f, q, x} k:
-      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Cut{f}, Con{Arg{q, x}, Nil{}}}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Cut{f}, Con{Arg{q, x}, Nil{}}}}, k, log)
     # the case tree of a def
     case 1n+p Mode.walk{d, sp, T.Tm.Lam{_, f}, env, Con{Arg{_, x}, args}} k:
-      Machine.run(p, tb, Mode.walk{d, sp, f, Con{x, env}, args}, k)
+      Machine.run(p, tb, Mode.walk{d, sp, f, Con{x, env}, args}, k, log)
     case 1n+p Mode.walk{d, sp, T.Tm.Prj{h}, env, Con{Arg{q, Val.Lazy{t, e}}, args}} k:
-      Machine.run(p, tb, Mode.eval{t, e}, Con{Frame.walk{d, sp, T.Tm.Prj{h}, env, q, args}, k})
+      Machine.run(p, tb, Mode.eval{t, e}, Con{Frame.walk{d, sp, T.Tm.Prj{h}, env, q, args}, k}, log)
     case 1n+p Mode.walk{d, sp, T.Tm.Prj{h}, env, Con{Arg{+q, Val.Tup{r, a, b}}, args}} k:
-      Machine.run(p, tb, Mode.walk{d, sp, h, env, Con{Arg{Ev.Quan.fld(r, q), a}, Con{Arg{q, b}, args}}}, k)
+      Machine.run(p, tb, Mode.walk{d, sp, h, env, Con{Arg{Ev.Quan.fld(r, q), a}, Con{Arg{q, b}, args}}}, k, log)
     case 1n+p Mode.walk{d, sp, T.Tm.Mat{j, h, m}, env, Con{Arg{q, Val.Lazy{t, e}}, args}} k:
-      Machine.run(p, tb, Mode.eval{t, e}, Con{Frame.walk{d, sp, T.Tm.Mat{j, h, m}, env, q, args}, k})
+      Machine.run(p, tb, Mode.eval{t, e}, Con{Frame.walk{d, sp, T.Tm.Mat{j, h, m}, env, q, args}, k}, log)
     case 1n+p Mode.walk{d, sp, T.Tm.Mat{+j, h, m}, env, Con{Arg{q, Val.Lab{+i}}, args}} k:
-      Machine.run(p, tb, Mode.walk_mat(T.Label.is_eq(i, j), d, sp, q, i, h, m, env, args), k)
+      Machine.run(p, tb, Mode.walk_mat(T.Label.is_eq(i, j), d, sp, q, i, h, m, env, args), k, log)
     case 1n+p Mode.walk{d, sp, T.Tm.App{q, +f, T.Tm.Var{v}}, env, args} k:
-      Machine.run(p, tb, Mode.walk_app(L.Term.takes(L.Term.head(f)), d, sp, q, f, v, env, args), k)
+      Machine.run(p, tb, Mode.walk_app(L.Term.takes(L.Term.head(f)), d, sp, q, f, v, env, args), k, log)
     # a node of the tree that cannot take its argument, or has none: the call stays
     case 1n+p Mode.walk{d, sp, T.Tm.Lam{_, _}, _, _} k:
-      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Def{d}, sp}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Def{d}, sp}}, k, log)
     case 1n+p Mode.walk{d, sp, T.Tm.Prj{_}, _, _} k:
-      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Def{d}, sp}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Def{d}, sp}}, k, log)
     case 1n+p Mode.walk{d, sp, T.Tm.Mat{_, _, _}, _, _} k:
-      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Def{d}, sp}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Def{d}, sp}}, k, log)
     case 1n+p Mode.walk{d, sp, T.Tm.Efq{}, _, _} k:
-      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Def{d}, sp}}, k)
+      Machine.run(p, tb, Mode.ret{Val.Rigid{Head.Def{d}, sp}}, k, log)
     # a leaf of the tree, on the arguments that are left
     case 1n+p Mode.walk{_, _, leaf, env, args} k:
-      Machine.run(p, tb, Mode.on(args, Mode.eval{leaf, env}), k)
+      Machine.run(p, tb, Mode.on(args, Mode.eval{leaf, env}), k, log)
 
 # the weak head of a value, in at most n steps
-def Val.force(n: Nat, tb: Table, v: Val) -> Val:
-  Machine.run(n, tb, Mode.ret{v}, Nil{})
+def Val.force(n: Nat, tb: Table<T.Tm>, v: Val, log: List<&2, Nat>) -> Ran:
+  Machine.run(n, tb, Mode.ret{v}, Nil{}, log)
+
+def Ran.val(r: Ran) -> Val:
+  match r:
+    case Ran{v, _}:
+      v
+
+def Ran.log(r: Ran) -> List<&2, Nat>:
+  match r:
+    case Ran{_, log}:
+      log

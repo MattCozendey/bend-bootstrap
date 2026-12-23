@@ -10,7 +10,9 @@
 #   C        ask of each def that it is proven: operations 2, 3 and 4. The reply has a byte for
 #            each def: 1 for found, 0 for none, ? for unknown
 #   E book   put the first def of the book in the place of the def of its name, or as a new
-#            last def, and ask that it is proven. The reply is one byte, as for C
+#            last def, and ask that it is proven, and so of each def whose last check read
+#            what the edit changed. The reply has a byte for each of them, as for C, the
+#            edited def first
 #
 # No proof of the supersolver is written yet, so no reply is certain.
 
@@ -53,7 +55,7 @@ def Rows.bytes(rows: List<&2, S.Row>) -> List<&2, Word(8n)>:
   match rows:
     case Nil{}:
       Nil{}
-    case Con{S.Row{_, verdict, _}, rest}:
+    case Con{S.Row{_, verdict, _, _}, rest}:
       Con{Verdict.byte(verdict), Rows.bytes(rest)}
 
 # of each def, that it is proven
@@ -83,11 +85,11 @@ def Step.of(solved: Contract.Solved<S.Page, S.Session>) -> Step:
 
 def Ask.all(c: S.Compiled) -> Step:
   match c:
-    case S.Compiled{S.Instance{+ds, open}, count, names, tt, tb, all}:
+    case S.Compiled{S.Instance{+ds, open}, count, names, keys, tt, tb, all, users}:
       Step.of(
         S.Solver.page(
           S.Solver.start(
-            S.Compiled{S.Instance{ds, open}, count, names, tt, tb, all},
+            S.Compiled{S.Instance{ds, open}, count, names, keys, tt, tb, all, users},
             Batch.proven(ds),
             Contract.ImpliedVerdict.Nothing{}
           ),
@@ -96,18 +98,22 @@ def Ask.all(c: S.Compiled) -> Step:
         )
       )
 
-def Ask.one(c: S.Compiled, k: List<&2, Word(8n)>) -> Step:
-  Step.of(
-    S.Solver.page(
-      S.Solver.start(
-        c,
-        Con{S.Question{Con{S.Asked{S.Position{k, S.Claim.Proven{}}, Contract.Obey{}}, Nil{}}, Contract.Ignore{}}, Nil{}},
-        Contract.ImpliedVerdict.Nothing{}
-      ),
-      4294967295,
-      Limits.most()
-    )
-  )
+# after an edit: of the def, and of each def whose last check read what changed, that it is
+# proven
+def Ask.again(e: S.Edited) -> Step:
+  match e:
+    case S.Edited{S.Compiled{instance, count, names, +keys, tt, tb, all, users}, again}:
+      Step.of(
+        S.Solver.page(
+          S.Solver.start(
+            S.Compiled{instance, count, names, keys, tt, tb, all, users},
+            S.Batch.again(again, keys),
+            Contract.ImpliedVerdict.Nothing{}
+          ),
+          4294967295,
+          Limits.most()
+        )
+      )
 
 def Step.unknown(state: Maybe<&2, S.Compiled>) -> Step:
   Step{Con{Sd.Byte.from_u32(63), Nil{}}, state}
@@ -121,8 +127,8 @@ def Keep.of(book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compiled>) -> Step
 
 def Edit.of(book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compiled>) -> Step:
   match book state:
-    case Some{Con{Bk.Def{+k, A, v, o}, _}} Some{c}:
-      Ask.one(S.Solver.edit(c, Bk.Def{k, A, v, o}), k)
+    case Some{Con{Bk.Def{k, A, v, o}, _}} Some{c}:
+      Ask.again(S.Solver.edit(c, Bk.Def{k, A, v, o}))
     case _ s:
       Step.unknown(s)
 
