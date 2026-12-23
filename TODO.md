@@ -236,18 +236,28 @@ The work, in the order that its parts need each other. Packages 2 and 3 and the 
 
 The JS checker to beat, on this project's cloud machine, one run each, with the parse: Bend's five checker benchmarks (`bend/bench/checker/`) take 0.8 to 2.2 s, for sources of 0.06 to 5.67 MB (`defs_12800`: 2.47 MB in 0.8 s). The backend takes 0.5 to 0.6 s for each MB of book today, so a cold check on one core is the hard case. Edits, all cores, a store by content and refutation are where the JS checker has nothing.
 
-The measurements of the solver's own code, compiled by the backend, on one core, three runs each, with the start of the process:
+The state of the supersolver on 2026-12-23. Its code is in `src/Solver/` (`impl.bend`: the contract's four operations, a page whose rows have a verdict, hints and reads, and the edit as an added operation; `Terms/`: its own terms with a def as its index and a label with its hash, the live check, an evaluator in one loop, conversion and fitting, quote, and the typing rules) and `src/supersolver.bend` (the session program). It answers `found` for a question that asks defs to be proven when they check, and `unknown` with a hint for all else. No proof of this code is written, so no answer is certain yet. Not written yet: the search for a counterexample, open defs, suggestions, the call of compiled defs, and the proofs.
 
-| | `defs_12800` (21,350 defs) | `proofs_3200` (25,614 defs) |
-| --- | --- | --- |
-| The reader alone | 0.12 to 0.14 s | 0.31 to 0.33 s |
-| The reader and the solver's terms (`src/Solver/Terms/impl.bend`) | 0.21 to 0.22 s | 0.51 to 0.54 s |
-| Those and the live check (`src/Solver/Terms/live.bend`) | 0.24 to 0.26 s | 0.56 to 0.58 s |
-| The JS check alone, typing and live check, without its load (four runs in one process) | 0.34 to 0.47 s | 1.03 to 1.35 s |
+The measurements, on this project's cloud machine, on one core. The supersolver accepts each of the 113,064 defs of Bend's five checker benchmarks (`bend/bench/checker/`).
 
-The JS check alone on the three other benchmarks: `generics_3200` 0.46 to 0.53 s, `compute_1600` 1.01 to 1.14 s, `trees_400` 1.62 to 1.70 s. The last two are proofs by computation, which the JS checker interprets.
+| Cold run | `defs_12800` | `generics_3200` | `proofs_3200` | `compute_1600` | `trees_400` |
+| --- | --- | --- | --- | --- | --- |
+| Defs of the Core book | 21,350 | 32,017 | 25,614 | 3,249 | 834 |
+| The supersolver: read the book, make its terms, check each def (three runs, before the log of reads) | 0.49 to 0.52 s | 0.76 to 0.90 s | 1.82 to 2.32 s | 1.90 to 1.98 s | 2.73 to 3.03 s |
+| The JS checker, load and check (four runs in one process) | 0.63 to 0.94 s | 0.78 to 0.90 s | 1.62 to 2.23 s | 1.06 to 1.21 s | 1.63 to 1.71 s |
+| The JS check alone | 0.34 to 0.47 s | 0.46 to 0.53 s | 1.03 to 1.35 s | 1.01 to 1.14 s | 1.62 to 1.70 s |
 
-The live check on the book as a list (`src/Theory/live.bend`, the meaning) took 183 to 214 s on `defs_12800`: one lookup of a name in the list takes 4.4 ms. So the solver works on its own terms, with a def as its index and a label with its hash. Each solver function on these terms must be proven to give what the meaning gives; for the live check this proof is not written yet. The solver has no typing yet. To tie with the JS check alone, the typing may take about 0.3 s on `defs_12800` and about 0.75 s on `proofs_3200`.
+In the session, with the log of reads (one run): keep the book 261 ms and ask all 656 ms on `defs_12800`, 830 ms and 2,487 ms on `proofs_3200`. The log of reads costs 14 to 23% of "ask all".
+
+An edit, in the session: a def is sent again under its name, and the supersolver asks again the def and each def whose last check read what changed. 40 edits on each book: on `defs_12800` one def is asked again, and the median is 0.12 ms; on `proofs_3200` about 6 defs are asked again, and the median is 0.86 ms. The slowest edits take 11 to 14 ms; the cause is not measured, and a collection is the guess. The JS checker does its whole check again after an edit, so the factor at the median is about 2,800 and about 1,200. An edit that changes the type of a def with 6 users asks 7 defs again, and the edit that puts the type back makes all 7 found again.
+
+Proofs by computation (`compute_1600`, `trees_400`): the supersolver's own evaluator is 2 to 3 times behind the JS check. A prototype outside the tree compiled a benchmark's defs once with the backend and passed the comparisons in as data: compile 0.12 to 0.19 s, run 0.04 to 0.07 s, every answer right, against 1.0 to 1.7 s. So the supersolver is to hand a call of a def on plain data to the compiled def. A module cannot run code that it made, so the host loads it; the owner agreed that the solver's law may rest on README 1.6 there, in the form "for a response that is what the module gives". This is the one change that the backend's side needs for the supersolver.
+
+On a cold run on one core, the reader alone takes 0.13 s on `defs_12800`, where the JS check alone takes 0.34 s, so a cold run that reads the book cannot be more than about 3 times ahead of it. Edits, compiled defs, all cores and a store of results have no such limit.
+
+The meaning's live check on the book as a list (`src/Theory/live.bend`) took 183 to 214 s on `defs_12800`, because one lookup of a name in the list takes 4.4 ms: this is why the supersolver has its own terms. Each function on these terms must be proven to give what the meaning gives.
+
+What a survey of Bend's own repository found for the checker (the numbers are the authors' claims): compare the arguments of two calls of one def before the unfold, with a limit; remember the pairs already compared in one conversion, with a fast lookup; a cache for each def by what its check read, which Bend merged, and which is the supersolver's log of reads; do not reduce a bound value that is used once. Not to copy: the JS checker accepts eta and the kernel does not (the supersolver gives eta as a hint with a suggested fix, by the owner's decision); a conversion that keeps state changed a later verdict; two spines of different length compared as equal in a draft.
 
 `bend -o` runs the JS check itself. So from source text to an answer, the solver is ahead of the JS checker only with a parser of our own; without it, it can be ahead on the same book, on edits, on all cores and on refutation.
 
