@@ -602,8 +602,16 @@ def Fill.check(found: Y.Found, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat, A: 
     case Y.Found{w, Con{h, hs}, _}:
       Fill.part{w, Con{h, hs}}
 
-def Fill.of(tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, i: Nat, +A: T.Tm) -> Fill:
-  Fill.check(Y.Synth.of(tb, A), tt, tb, i, A)
+# a fill of the def i of the type A. The body may call the def itself, so the def has its
+# type in the table of the check
+def Fill.of(tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +i: Nat, +A: T.Tm) -> Fill:
+  Fill.check(
+    Y.Synth.of(tb, Some{Y.Me{T.Tm.Ref{i}, A}}, A),
+    M.Table.set(T.Tm, i, tt, Some{A}),
+    tb,
+    i,
+    A
+  )
 
 def Fill.at(A: Maybe<&2, T.Tm>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat) -> Fill:
   match A:
@@ -660,8 +668,11 @@ def Fill.names(keys: M.Table<List<&2, Word(8n)>>, labels: T.Labels) -> Sh.Names:
     case T.Labels{_, names, count}:
       Sh.Names{keys, names, count}
 
-def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat, A: Bk.Term) -> List<&2, Word(8n)>:
-  Fill.text(Fill.of(tt, tb, i, T.Tm.of(A, names, T.Labels.numbers(labels))), Fill.names(keys, labels))
+def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, +i: Nat, k: List<&2, Word(8n)>, A: Bk.Term) -> List<&2, Word(8n)>:
+  Fill.text(
+    Fill.of(tt, tb, i, T.Tm.of(A, names, T.Labels.numbers(labels))),
+    Fill.names(M.Table.set(List<&2, Word(8n)>, i, keys, Some{k}), labels)
+  )
 
 # an added operation: a suggestion for a hole. The def d gives the name and the type, and its
 # body is not read. The result is a text. 1, then a body that the check accepts. Or P, then a
@@ -670,7 +681,7 @@ def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Wor
 # does not change
 def Solver.fill(c: Compiled, d: Bk.Def) -> List<&2, Word(8n)>:
   match c d:
-    case Compiled{labels, count, +names, keys, tt, tb, all, _, _} Bk.Def{k, +A, _, o}:
+    case Compiled{labels, count, +names, keys, tt, tb, all, _, _} Bk.Def{+k, +A, _, o}:
       Fill.hole(
         T.Labels.term(A, labels),
         names,
@@ -678,5 +689,6 @@ def Solver.fill(c: Compiled, d: Bk.Def) -> List<&2, Word(8n)>:
         tt,
         Table.pick(o, tb, all),
         Edit.at(Nm.Trie.get(Nat, k, names), count),
+        k,
         A
       )
