@@ -212,20 +212,28 @@ Keep scratch files out of the repository: a hook refuses an untracked file.
 
 ## 7. Where the time of a cold check goes
 
-One profile of "keep the book, ask all" on `proofs_3200`, on a machine with other work, so
-only the shares count. No function has more than about a tenth: the table by index (8%, after
-it got four parts at a node and no closures; 13% before), the collector (about 12%), the
-hashing of names (7%: each name of a def and of a label once when the book is kept, and the
-name of each question again when it is asked), `Check.go`, `Machine.run`, and substitution,
-shift and quote together (about 10%).
+The owner's order of 2026-12-23: speed and scale before the proofs. `TODO.md` has each number.
 
-So a cold check gets faster by parts, not by one fix. The JS check alone is about two times
-ahead on `proofs_3200` and about level on `defs_12800`. What can change that by more than
-parts: compiled defs for computation; all cores; and the check of a def of a shape that is
-checked already. For the last one, the names of labels are the hard point: two defs have one
-shape only under ONE renaming of the defs and labels of all that they rest on, so a label
-cannot get a number by its first place in the def alone. A def `(.A, ...) : T` and the same
-def with a label of another copy of `T` would get one key, and only one of them is typed.
+The typing rules work on values since 2026-12-23 (types as terms cost about a third of the
+ask of all defs). After it, one profile of "keep the book, ask all" on `proofs_3200`: the
+collector 9.5%, the table by index 9.4%, `Check.go` 8.6%, the hash of names 7.4%, the
+runtime's calls `rt(75)` 6.6%, `Val.peel` 4.5%. So no single fix is left on one core. Keeping
+the book is about a third of a cold check now, and its time goes to the lookups of names
+(29%), the collector (17%) and the read of the input (12%).
+
+What can still change a cold check by more than parts: compiled defs for computation (in
+work); all cores (`scripts/shards.ts`: several sessions, each asks a part); and the check of a
+def of a shape that is checked already. For the last one, the names of labels are the hard
+point: two defs have one shape only under ONE renaming of the defs and labels of all that
+they rest on, so neither a class for each def nor a number for a label by its first place in
+the def is enough. A def `(.A, ...) : T` and the same def with a label of another copy of `T`
+would get one key, and only one of them is typed.
+
+Open from the rewrite on values: a let whose value shows in the type (the new checker
+accepts a def that the kernel's function refuses; show that the theory types it, or keep a
+let's variable rigid as the kernel does); the read logs can be smaller than before, since
+less is forced; the new defs of `conv.bend` (`Val.peel`, `Val.alike`, `Val.suits`) and
+`Val.head` need their own soundness lemmas.
 
 ## 8. What is next
 
