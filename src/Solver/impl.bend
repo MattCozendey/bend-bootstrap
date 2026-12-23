@@ -204,9 +204,9 @@ def Def.check(+tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +i: Nat, A: Maybe<&2, T.Tm
   match A v:
     case Some{+D} Some{+w}:
       K.Res.then(
-        K.Check.go(4000000000n, tt, tb, K.Job.check{K.Ctx.nil(), D, K.Tm.t1()}, Nil{}),
+        K.Check.go(4000000000n, tt, tb, K.Job.check{K.Scope.nil(), D, K.Val.t1()}, Nil{}),
         l1 => K.Res.then(
-          K.Check.go(4000000000n, tt, tb, K.Job.check{K.Ctx.nil(), w, D}, l1),
+          K.Check.go(4000000000n, tt, tb, K.Job.check{K.Scope.nil(), w, M.Val.Lazy{D, Nil{}}}, l1),
           l2 => K.Res.bool(L.Def.is_live(i, w), l2)
         )
       )

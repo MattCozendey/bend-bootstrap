@@ -329,3 +329,122 @@ def Val.fits(m: Nat, tb: M.Table<T.Tm>, l: Nat, a: M.Val, b: M.Val, log: List<&2
 # whether the values a and b convert, under l binders
 def Val.same(m: Nat, tb: M.Table<T.Tm>, l: Nat, a: M.Val, b: M.Val, log: List<&2, Nat>) -> Got:
   Conv.all(4000000000n, m, tb, Con{Todo.pair{l, a, b}, Nil{}}, log)
+
+# Alike
+# -----
+
+# the head of a value on the arguments sp, as it stands: a term that nothing has read gives
+# its former, a variable its value, a λ takes its argument, and a call stays a call. No def
+# unfolds and no λ-match takes a step, so the head converts with the value, but it is not
+# always the weak head. n: at most how many steps
+def Val.peel(n: Nat, v: M.Val, sp: List<&2, M.Arg>) -> M.Val:
+  match n v sp:
+    case 0n _ _:
+      M.Val.Stop{}
+    case 1n+_ M.Val.Stop{} _:
+      M.Val.Stop{}
+    case 1n+p M.Val.Lazy{T.Tm.Var{i}, env} sp:
+      Val.peel(p, M.Env.at(env, i), sp)
+    case 1n+p M.Val.Lazy{T.Tm.Ann{x, _}, env} sp:
+      Val.peel(p, M.Val.Lazy{x, env}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Let{_, v, f}, +env} sp:
+      Val.peel(p, M.Val.Lazy{f, Con{M.Val.Lazy{v, env}, env}}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.App{q, f, x}, +env} sp:
+      Val.peel(p, M.Val.Lazy{f, env}, Con{M.Arg{q, M.Val.Lazy{x, env}}, sp})
+    case 1n+p M.Val.Lazy{T.Tm.Lam{_, f}, env} Con{M.Arg{_, x}, sp}:
+      Val.peel(p, M.Val.Lazy{f, Con{x, env}}, sp)
+    case 1n+p M.Val.Lam{_, f, env} Con{M.Arg{_, x}, sp}:
+      Val.peel(p, M.Val.Lazy{f, Con{x, env}}, sp)
+    case 1n+p M.Val.Rigid{h, xs} Con{a, sp}:
+      Val.peel(p, M.Val.Rigid{h, Con{a, xs}}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Ref{d}, _} sp:
+      Val.peel(p, M.Val.Rigid{M.Head.Def{d}, Nil{}}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Out{k}, _} sp:
+      Val.peel(p, M.Val.Rigid{M.Head.Out{k}, Nil{}}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Rwt{e, P, f}, +env} sp:
+      Val.peel(p, M.Val.Rigid{M.Head.Rwt{M.Val.Lazy{e, env}, P, f, env}, Nil{}}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Typ{q}, env} sp:
+      Val.peel(p, M.Val.Typ{M.Val.Lazy{q, env}}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Min{a, b}, +env} sp:
+      Val.peel(p, M.Val.Min{M.Val.Lazy{a, env}, M.Val.Lazy{b, env}}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.All{q, A, B}, +env} sp:
+      Val.peel(p, M.Val.All{q, M.Val.Lazy{A, env}, B, env}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Lam{q, f}, env} sp:
+      Val.peel(p, M.Val.Lam{q, f, env}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Sig{q, A, B}, +env} sp:
+      Val.peel(p, M.Val.Sig{q, M.Val.Lazy{A, env}, B, env}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Tup{q, a, b}, +env} sp:
+      Val.peel(p, M.Val.Tup{q, M.Val.Lazy{a, env}, M.Val.Lazy{b, env}}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Prj{h}, env} sp:
+      Val.peel(p, M.Val.Prj{h, env}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Enu{ks}, _} sp:
+      Val.peel(p, M.Val.Enu{ks}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Lab{k}, _} sp:
+      Val.peel(p, M.Val.Lab{k}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Mat{k, h, m}, env} sp:
+      Val.peel(p, M.Val.Mat{k, h, m, env}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Efq{}, _} sp:
+      Val.peel(p, M.Val.Efq{}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Eql{a, b, A}, +env} sp:
+      Val.peel(p, M.Val.Eql{M.Val.Lazy{a, env}, M.Val.Lazy{b, env}, M.Val.Lazy{A, env}}, sp)
+    case 1n+p M.Val.Lazy{T.Tm.Rfl{}, _} sp:
+      Val.peel(p, M.Val.Rfl{}, sp)
+    case 1n+_ w Nil{}:
+      w
+    # a value that is no λ, on an argument
+    case 1n+p w Con{a, sp}:
+      Val.peel(p, M.Val.Rigid{M.Head.Cut{w}, Con{a, Nil{}}}, sp)
+
+# whether each pair of todo is one value as it stands, in at most n pairs: False says nothing
+def Alike.all(n: Nat, todo: List<&2, Todo>) -> Bool:
+  match n todo:
+    case _ Nil{}:
+      True{}
+    case 0n _:
+      False{}
+    case 1n+p Con{Todo.pair{l, a, b}, rest}:
+      Alike.all(p, Conv.next(l, Val.peel(1000n, a, Nil{}), Val.peel(1000n, b, Nil{}), rest))
+    case 1n+_ _:
+      False{}
+
+# whether the values a and b are alike under l binders: then they convert, with no read of a
+# def. False says nothing
+def Val.alike(l: Nat, a: M.Val, b: M.Val) -> Bool:
+  Alike.all(256n, Con{Todo.pair{l, a, b}, Nil{}})
+
+def Val.tops.if(top: Bool, l: Nat, g: M.Val, h: M.Val) -> Bool:
+  match top:
+    case True{}:
+      True{}
+    case False{}:
+      Val.alike(l, g, h)
+
+# the quantity g is at least h, as the two heads stand: by the leaf of Val.qge
+def Val.tops(l: Nat, +g: M.Val, +h: M.Val) -> Bool:
+  Val.tops.if(
+    M.Val.is_quan(g, Bk.Quan.Q2{}) || M.Val.is_quan(h, Bk.Quan.Q0{}) || M.Val.is_quan(h, Bk.Quan.Q1{}),
+    l,
+    g,
+    h
+  )
+
+# whether each item of todo holds as the values stand, in at most n items: False says nothing
+def Fits.alike(n: Nat, todo: List<&2, Fit>) -> Bool:
+  match n todo:
+    case _ Nil{}:
+      True{}
+    case 0n _:
+      False{}
+    case 1n+p Con{Fit.le{+l, a, b}, +rest}:
+      Fits.alike(p, Fit.parts(l, Val.peel(1000n, a, Nil{}), Val.peel(1000n, b, Nil{}), rest))
+    case 1n+p Con{Fit.eq{todo}, +rest}:
+      Fits.alike(p, Fit.if(Alike.all(256n, todo), rest, rest))
+    case 1n+p Con{Fit.qge{l, g, h}, +rest}:
+      Fits.alike(p, Fit.if(Val.tops(l, Val.peel(1000n, g, Nil{}), Val.peel(1000n, h, Nil{})), rest, rest))
+    case 1n+_ _:
+      False{}
+
+# whether the value a fits the value b under l binders, as the two stand, with no read of a
+# def. False says nothing
+def Val.suits(l: Nat, a: M.Val, b: M.Val) -> Bool:
+  Fits.alike(64n, Con{Fit.le{l, a, b}, Nil{}})
