@@ -188,3 +188,135 @@ def Conv.all(n: Nat, +m: Nat, +tb: M.Table, todo: List<&2, Todo>) -> Ans:
 # whether the values a and b convert
 def Val.conv(n: Nat, m: Nat, tb: M.Table, a: M.Val, b: M.Val) -> Ans:
   Conv.all(n, m, tb, Con{Todo.pair{0n, a, b}, Nil{}})
+
+# Fitting
+# -------
+
+def Ans.and(a: Ans, b: Unit -> Ans) -> Ans:
+  match a:
+    case Ans.yes{}:
+      b(Unit{})
+    case r:
+      r
+
+def Ans.or(a: Ans, b: Unit -> Ans) -> Ans:
+  match a:
+    case Ans.yes{}:
+      Ans.yes{}
+    case _:
+      b(Unit{})
+
+def Val.qge.leaf(top: Bool, conv: Unit -> Ans) -> Ans:
+  match top:
+    case True{}:
+      Ans.yes{}
+    case False{}:
+      conv(Unit{})
+
+# the quantity g is at least h, in the quantity order: Q2 is the top, Q0 and Q1 the bottom, a
+# meet on the left needs both sides, on the right either. g and h are weak heads
+def Val.qge(n: Nat, +m: Nat, +tb: M.Table, +l: Nat, g: M.Val, h: M.Val) -> Ans:
+  match n g h:
+    case 0n _ _:
+      Ans.stop{}
+    case 1n++p M.Val.Min{a, b} +k:
+      Ans.and(
+        Val.qge(p, m, tb, l, M.Val.force(m, tb, a), k),
+        u => Val.qge(p, m, tb, l, M.Val.force(m, tb, b), k)
+      )
+    case 1n++p +k M.Val.Min{a, b}:
+      Ans.or(
+        Val.qge(p, m, tb, l, k, M.Val.force(m, tb, a)),
+        u => Val.qge(p, m, tb, l, k, M.Val.force(m, tb, b))
+      )
+    case 1n+_ +j +k:
+      Val.qge.leaf(
+        M.Val.is_quan(j, Bk.Quan.Q2{}) || M.Val.is_quan(k, Bk.Quan.Q0{}) || M.Val.is_quan(k, Bk.Quan.Q1{}),
+        u => Conv.all(4000000000n, m, tb, Con{Todo.pair{l, j, k}, Nil{}})
+      )
+
+def Labels.has(ks: List<&2, T.Label>, +k: T.Label) -> Bool:
+  match ks:
+    case Nil{}:
+      False{}
+    case Con{j, rest}:
+      T.Label.is_eq(j, k) || Labels.has(rest, k)
+
+# each label of ks is in js
+def Labels.within(ks: List<&2, T.Label>, +js: List<&2, T.Label>) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{k, rest}:
+      Labels.has(js, k) && Labels.within(rest, js)
+
+# what is left for a to fit b
+type Fit is Data:
+  # the value a fits b, under l binders
+  Fit.le{l: Nat, a: M.Val, b: M.Val}
+  # the values convert
+  Fit.eq{todo: List<&2, Todo>}
+  # the quantity g is at least h
+  Fit.qge{l: Nat, g: M.Val, h: M.Val}
+  Fit.fail{}
+  Fit.stop{}
+
+def Fit.if(same: Bool, items: List<&2, Fit>, rest: List<&2, Fit>) -> List<&2, Fit>:
+  match same:
+    case True{}:
+      items
+    case False{}:
+      Con{Fit.fail{}, rest}
+
+# what is left after the weak heads a and b, for a to fit b: kinds by their quantities, enums
+# by their labels, ∀s by their parts, the domain reversed; else the two convert
+def Fit.parts(+l: Nat, a: M.Val, b: M.Val, +rest: List<&2, Fit>) -> List<&2, Fit>:
+  match a b:
+    case M.Val.Stop{} _:
+      Con{Fit.stop{}, rest}
+    case _ M.Val.Stop{}:
+      Con{Fit.stop{}, rest}
+    case M.Val.Typ{g} M.Val.Typ{h}:
+      Con{Fit.qge{l, g, h}, rest}
+    case M.Val.Enu{ks} M.Val.Enu{js}:
+      Fit.if(Labels.within(ks, js), rest, rest)
+    case M.Val.All{q, A, B, env} M.Val.All{p, C, D, enw}:
+      Fit.if(
+        Th.Quan.is_eq(q, p),
+        Con{
+          Fit.le{l, C, A},
+          Con{Fit.le{1n+l, M.Val.Lazy{B, Con{Val.var(l), env}}, M.Val.Lazy{D, Con{Val.var(l), enw}}}, rest}
+        },
+        rest
+      )
+    case x y:
+      Con{Fit.eq{Todo.parts(l, x, y, Nil{})}, rest}
+
+# whether each item of todo holds, in at most n items
+def Fits.all(n: Nat, +m: Nat, +tb: M.Table, todo: List<&2, Fit>) -> Ans:
+  match n todo:
+    case _ Nil{}:
+      Ans.yes{}
+    case _ Con{Fit.fail{}, _}:
+      Ans.no{}
+    case _ Con{Fit.stop{}, _}:
+      Ans.stop{}
+    case 0n _:
+      Ans.stop{}
+    case 1n+p Con{Fit.le{+l, a, b}, +rest}:
+      Fits.all(p, m, tb, Fit.parts(l, M.Val.force(m, tb, a), M.Val.force(m, tb, b), rest))
+    case 1n+p Con{Fit.eq{todo}, rest}:
+      Ans.and(Conv.all(4000000000n, m, tb, todo), u => Fits.all(p, m, tb, rest))
+    case 1n+p Con{Fit.qge{l, g, h}, rest}:
+      Ans.and(
+        Val.qge(4000000000n, m, tb, l, M.Val.force(m, tb, g), M.Val.force(m, tb, h)),
+        u => Fits.all(p, m, tb, rest)
+      )
+
+# whether the value a fits the value b, under l binders
+def Val.fits(m: Nat, tb: M.Table, l: Nat, a: M.Val, b: M.Val) -> Ans:
+  Fits.all(4000000000n, m, tb, Con{Fit.le{l, a, b}, Nil{}})
+
+# whether the values a and b convert, under l binders
+def Val.same(m: Nat, tb: M.Table, l: Nat, a: M.Val, b: M.Val) -> Ans:
+  Conv.all(4000000000n, m, tb, Con{Todo.pair{l, a, b}, Nil{}})
