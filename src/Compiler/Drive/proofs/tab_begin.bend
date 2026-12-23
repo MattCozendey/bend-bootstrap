@@ -290,6 +290,18 @@ def pap.stands(+c: Cd.Code, +k: List<&2, Word(8n)>, +d: Bool, +l: Dr.Sym, -w: Fl
     xs => v => i => j => e => a => b => m => pap.at(c, k, d, l, w, t, x, env, r, n, xs, v, e, args.den(l, d, t, x, env, r, a, xs, v, i, j), b, m))
     : R.TabOk(t, x, env, r) -> Found(R.Cx.defs(x), k, c) -> Words(Dr.Body.pap{k, d, l}, w, t, x, r, n) -> Stands(Dr.Run.code{c, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, Nil{}, Some{[Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]}, x, r, n)}(tk, q, g)
 
+def args.at(+c: Cd.Code, -k: List<&2, Word(8n)>, +l: Dr.Sym, -w: Fl.Way, -t: Dr.Tab, +x: R.Cx, +r: D.Rho(), -n: Nat, +xs: Cd.Val, e: {Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, R.Cx.frames(x)) == R.Cx.at(x, n) : Cd.Step}, a: R.Is(D.Sym.den(R.Cx.defs(x), r, l), xs),
+  q: Found(R.Cx.defs(x), k, c), g: Words(Dr.Body.args{k, l}, w, t, x, r, n)) -> Stands(Dr.Run.code{c, [l]}, Nil{}, Some{[l]}, x, r, n):
+  +b = {Vk.con.mk(D.Sym.den(R.Cx.defs(x), r, l), Some{Cd.Val.nil{}}, xs, Cd.Val.nil{}, a, {==}) : R.Is(D.Syms.den(R.Cx.defs(x), r, [l]), Cd.Val.con{xs, Cd.Val.nil{}})}
+  code.stands(c, [l], Nil{}, [l], x, r, n, Cd.Val.con{xs, Cd.Val.nil{}}, R.Cx.frames(x), Cd.Val.con{xs, Cd.Val.nil{}}, {==}, b, b,
+    Equal.trans(Cd.Step, Cd.Step.next{Cd.State{c, Cd.Val.con{xs, Cd.Val.nil{}}, R.Cx.frames(x)}}, Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, R.Cx.frames(x)), R.Cx.at(x, n),
+      Equal.sym(Cd.Step, Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, R.Cx.frames(x)), Cd.Step.next{Cd.State{c, Cd.Val.con{xs, Cd.Val.nil{}}, R.Cx.frames(x)}}, call.found(R.Cx.defs(x), k, c, xs, R.Cx.frames(x), q)), e),
+    (%b : R.Held(x, n, 4n, Nat.add(D.Maybe.words(_, True{}), Sp.Frames.words(R.Cx.frames(x)))); g))
+
+def args.stands(+c: Cd.Code, +k: List<&2, Word(8n)>, +l: Dr.Sym, -w: Fl.Way, -t: Dr.Tab, +x: R.Cx, +r: D.Rho(), -n: Nat, q: Found(R.Cx.defs(x), k, c), h: Place(Dr.Body.args{k, l}, x, r, n), g: Words(Dr.Body.args{k, l}, w, t, x, r, n)) -> Stands(Dr.Run.code{c, [l]}, Nil{}, Some{[l]}, x, r, n):
+  {one.use(D.Sym.den(R.Cx.defs(x), r, l), xs => Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, R.Cx.frames(x)), Found(R.Cx.defs(x), k, c) -> Words(Dr.Body.args{k, l}, w, t, x, r, n) -> Stands(Dr.Run.code{c, [l]}, Nil{}, Some{[l]}, x, r, n), R.Cx.at(x, n), h,
+    xs => i => e => a => b => args.at(c, k, l, w, t, x, r, n, xs, e, i, a, b)) : Found(R.Cx.defs(x), k, c) -> Words(Dr.Body.args{k, l}, w, t, x, r, n) -> Stands(Dr.Run.code{c, [l]}, Nil{}, Some{[l]}, x, r, n)}(q, g)
+
 # States
 # ------
 
@@ -307,6 +319,15 @@ def pap.start(m: Maybe<&2, Cd.Code>, +k: List<&2, Word(8n)>, +d: Bool, +l: Dr.Sy
     case None{}:
       K.none.some(Dr.St, R.Right(s, x, env), s, e)
 
+def args.start(m: Maybe<&2, Cd.Code>, +k: List<&2, Word(8n)>, +l: Dr.Sym, -w: Fl.Way, +t: Dr.Tab, +sl: Bool, +pl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +tk: R.TabOk(t, x, env, r), p: {R.Cx.plain(x) == pl : Bool},
+  h: Place(Dr.Body.args{k, l}, x, r, R.Cx.start(x)), g: Words(Dr.Body.args{k, l}, w, t, x, r, R.Cx.start(x)), +s: Dr.St, q: {Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k) == m : Maybe<&2, Cd.Code>}, e: {Dr.Pap.start(m, l, t, sl, pl) == Some{s} : Maybe<&2, Dr.St>}) -> R.Right(s, x, env):
+  match m:
+    case Some{+c}:
+      %K.some.inj(Dr.St, Dr.Fun.start(c, [l], t, sl, pl), s, e) : R.Right(_, x, env)
+      right.of(Dr.Run.code{c, [l]}, Nil{}, t, sl, pl, Some{[l]}, x, env, r, tk, p, args.stands(c, k, l, w, t, x, r, R.Cx.start(x), found(cx, R.Cx.env(x), k, c, hc, q), h, g))
+    case None{}:
+      K.none.some(Dr.St, R.Right(s, x, env), s, e)
+
 # f: the first values of the template stand for something
 def body.start(b: Dr.Body, +w: Fl.Way, +t: Dr.Tab, +sl: Bool, +pl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +tk: R.TabOk(t, x, env, r), p: {R.Cx.plain(x) == pl : Bool}, f: @+k: Nat -> Firsts(Dr.Tab.first(t, w, k), x, r),
   h: Place(b, x, r, R.Cx.start(x)), g: Words(b, w, t, x, r, R.Cx.start(x)), +s: Dr.St, e: {Dr.Body.start(b, w, cx, t, sl, pl) == Some{s} : Maybe<&2, Dr.St>}) -> R.Right(s, x, env):
@@ -316,6 +337,8 @@ def body.start(b: Dr.Body, +w: Fl.Way, +t: Dr.Tab, +sl: Bool, +pl: Bool, +x: R.C
       right.of(Dr.Run.code{c, Dr.Syms.snoc(vs, Dr.Sym.nam{0n})}, Nil{}, t, sl, pl, Some{Dr.Syms.snoc(vs, Dr.Sym.nam{0n})}, x, env, r, tk, p, fun.stands(c, vs, w, t, x, r, R.Cx.start(x), h, g))
     case Dr.Body.pap{+k, +d, +l}:
       pap.start(Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k), k, d, l, w, t, sl, pl, x, env, r, cx, hc, tk, p, h, g, s, {==}, e)
+    case Dr.Body.args{+k, +l}:
+      args.start(Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k), k, l, w, t, sl, pl, x, env, r, cx, hc, tk, p, h, g, s, {==}, e)
     case Dr.Body.frs{+fs}:
       %K.some.inj(Dr.St, Dr.St{Dr.Run.val{Dr.Sym.nam{0n}}, fs, t, Dr.Mode.new(sl, pl, None{})}, s, e) : R.Right(_, x, env)
       right.of(Dr.Run.val{Dr.Sym.nam{0n}}, fs, t, sl, pl, None{}, x, env, r, tk, p, frs.stands(fs, w, t, x, r, R.Cx.start(x), h, g))

@@ -145,7 +145,7 @@ def todos.if(hit: Bool, -b: Bool, -t0: Dr.Tpl, -t: Dr.Tpl, -r: Maybe<&2, Dr.Tpl>
       ih((%q : {D.Spec.find.if(_, t0, u => r) == Some{t} : Maybe<&2, Dr.Tpl>}; e))
 
 # the template of the number v, in the list by names and in the world
-def todos.find(td: List<&2, Dr.Todo>, +o: Nt.Home, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +v: Nat, +t: Dr.Tpl, e: Lo.Found(B.Todos.specs(td, Dr.Ctx{o, d, ns}), Nt.Home.fn(o, v), t)) -> {S.Todos.find(td, v) == Some{t} : Maybe<&2, Dr.Tpl>}:
+def todos.find(td: List<&2, Dr.Todo>, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +v: Nat, +t: Dr.Tpl, e: Lo.Found(B.Todos.specs(td, Dr.Ctx{o, d, ns}), Nt.Home.fn(o, v), t)) -> {S.Todos.find(td, v) == Some{t} : Maybe<&2, Dr.Tpl>}:
   match td:
     case Nil{}:
       e

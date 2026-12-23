@@ -31,7 +31,7 @@ import ./made_calls.bend as Mc
 # The templates of the last world
 # -------------------------------
 
-def owns.call(td: List<&2, Dr.Todo>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +c: Cd.Def, +ns: Nm.Trie<Fc.Info>, a: Li.All(B.Todos.specs(td, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, c, ns}), ts)) ->
+def owns.call(td: List<&2, Dr.Todo>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +c: Cd.Def, +ns: Dr.Infos, a: Li.All(B.Todos.specs(td, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, c, ns}), ts)) ->
   S.Todos.own(td, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, c, ns}, D.Env{ds, ts}):
   match td:
     case Nil{}:
@@ -55,7 +55,7 @@ def value.past(+xs: List<&2, Bool>, +k: List<&2, Word(8n)>, +u: Nat, l: T.Le(Lis
   {==}
 
 # lo: how many arguments the def k has
-def owns.value(td: List<&2, Dr.Todo>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +c: Cd.Def, +ns: Nm.Trie<Fc.Info>, +u: Nat, +lo: Nat, +l: {List.length(&2, Bool, Fc.Info.args(D.Info.of(ds, k))) == lo : Nat}, +g: R.True(S.Todos.go_down(td, u, lo)),
+def owns.value(td: List<&2, Dr.Todo>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +c: Cd.Def, +ns: Dr.Infos, +u: Nat, +lo: Nat, +l: {List.length(&2, Bool, Fc.Info.args(D.Info.of(ds, k))) == lo : Nat}, +g: R.True(S.Todos.go_down(td, u, lo)),
   a: Li.All(B.Todos.specs(td, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, c, ns}), ts)) -> S.Todos.own(td, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, c, ns}, D.Env{ds, ts}):
   match td:
     case Nil{}:
@@ -107,7 +107,7 @@ def Name(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> List<&2, Word(8n)>:
 def calls.done(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Name(ds, d), d), +or: Dr.Oracle, +z: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
   +q: {Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.call{}, d), or, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}, a: Li.All(B.Todos.specs(S.World.todos(w), S.Def.ctx(ds, Nt.Side.call{}, d)), H.Tpls(n, ds, hs)),
   +p: Fs.Prog, +u: Nat, +b: Fl.Block, has: S.Block.at(bs, u, b)) -> S.Block.done(p, B.Book.env(n, ds, hs), Nt.Fn.def{Nt.Side.call{}, Name(ds, d), u}, b):
-  S.calls.ok(ds, Name(ds, d), d, at, or, z, bs, w, h, q, B.Book.env(n, ds, hs), {==}, owns.call(S.World.todos(w), ds, H.Tpls(n, ds, hs), Name(ds, d), S.Def.code(ds, d), B.Def.own(ds, d), a),
+  S.calls.ok(ds, Name(ds, d), d, at, or, z, bs, w, h, q, B.Book.env(n, ds, hs), {==}, owns.call(S.World.todos(w), ds, H.Tpls(n, ds, hs), Name(ds, d), S.Def.code(ds, d), B.Def.infos(ds, d), a),
     first.call(ds, H.Tpls(n, ds, hs), Name(ds, d), d, at, B.book.entries(n, ds, hs)), B.book.entries(n, ds, hs), p, u, b, has)
 
 def values.done(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Name(ds, d), d), +or: Dr.Oracle, +z: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
@@ -115,6 +115,6 @@ def values.done(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.D
   a: Li.All(B.Todos.specs(S.World.todos(w), S.Def.ctx(ds, Nt.Side.value{}, d)), H.Tpls(n, ds, hs)),
   +p: Fs.Prog, +u: Nat, +b: Fl.Block, has: S.Block.at(bs, u, b)) -> S.Block.done(p, B.Book.env(n, ds, hs), Nt.Fn.def{Nt.Side.value{}, Name(ds, d), u}, b):
   S.values.ok(ds, Name(ds, d), d, at, or, z, bs, w, h, q, B.Book.env(n, ds, hs), {==},
-    owns.value(S.World.todos(w), ds, H.Tpls(n, ds, hs), Name(ds, d), S.Def.code(ds, d), B.Def.own(ds, d), Dr.World.count(w), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))),
+    owns.value(S.World.todos(w), ds, H.Tpls(n, ds, hs), Name(ds, d), S.Def.code(ds, d), B.Def.infos(ds, d), Dr.World.count(w), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))),
       Equal.cong(List<&2, Bool>, Nat, xs => List.length(&2, Bool, xs), Fc.Info.args(D.Info.of(ds, Name(ds, d))), Dr.Info.ds(S.Def.info(ds, d)), Kn.args(ds, Name(ds, d), d, at)), g, a),
     first.values(ds, H.Tpls(n, ds, hs), Name(ds, d), d, at), B.book.entries(n, ds, hs), p, u, b, has)

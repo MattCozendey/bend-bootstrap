@@ -756,6 +756,8 @@ def Body.pos(b: Dr.Body, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Fram
       Step.map2(Syms.den(kd, p, vs), Rho.at(p, 0n), xs => x => Cd.Step.next{Cd.State{f, Cd.Val.snoc(xs, x), kf}})
     case Dr.Body.pap{+k, d, l}:
       Step.map2(Sym.den(kd, p, l), Rho.at(p, 0n), xs => x => Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), kf))
+    case Dr.Body.args{+k, l}:
+      Step.map(Sym.den(kd, p, l), xs => Cd.Step.call(Cd.Def.find(kd, k), xs, kf))
     case Dr.Body.frs{Con{f, fs}}:
       Frames.then(Frs.den(kd, p, Con{f, fs}, kf), gs => Step.map(Rho.at(p, 0n), x => Cd.Step.ret(x, gs)))
     case Dr.Body.frs{Nil{}}:
@@ -813,6 +815,8 @@ def Body.words(b: Dr.Body, w: Fl.Way, t: Dr.Tab, +kd: List<&2, Cd.Def>, +p: Rho(
       Nat.add(Maybe.words(Syms.den(kd, p, Dr.Syms.snoc(vs, Dr.Sym.nam{0n})), True{}), Sp.Frames.words(kf))
     case Dr.Body.pap{_, d, l}:
       Nat.add(Maybe.words(Syms.den(kd, p, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]), True{}), Sp.Frames.words(kf))
+    case Dr.Body.args{_, l}:
+      Nat.add(Maybe.words(Syms.den(kd, p, [l]), True{}), Sp.Frames.words(kf))
     case Dr.Body.frs{fs}:
       Nat.add(Maybe.words(Rho.at(p, 0n), False{}), Frames.words(Frs.den(kd, p, fs, kf)))
     case Dr.Body.go{_, _, fs, n}:

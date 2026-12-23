@@ -176,6 +176,8 @@ def eval.body(b: Dr.Body, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.V
       K.no(Eval(Some{Dr.Tpl{Fl.Way.exp{}, Dr.Body.fun{f, e}, t, sl}}, l, E, vs, u, kf), u, h)
     case Dr.Body.pap{k, e, p}:
       K.no(Eval(Some{Dr.Tpl{Fl.Way.exp{}, Dr.Body.pap{k, e, p}, t, sl}}, l, E, vs, u, kf), u, h)
+    case Dr.Body.args{k, p}:
+      K.no(Eval(Some{Dr.Tpl{Fl.Way.exp{}, Dr.Body.args{k, p}, t, sl}}, l, E, vs, u, kf), u, h)
     case Dr.Body.frs{fs}:
       K.no(Eval(Some{Dr.Tpl{Fl.Way.exp{}, Dr.Body.frs{fs}, t, sl}}, l, E, vs, u, kf), u, h)
 
@@ -286,6 +288,8 @@ def ret.body(b: Dr.Body, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.Va
       K.none.some(List<&2, Cd.Frame>, Ret(Some{Dr.Tpl{Fl.Way.frame{}, Dr.Body.fun{f, e}, t, sl}}, l, E, vs, a, v, Some{kf}, hs), hs, h)
     case Dr.Body.pap{k0, e, p}:
       K.none.some(List<&2, Cd.Frame>, Ret(Some{Dr.Tpl{Fl.Way.frame{}, Dr.Body.pap{k0, e, p}, t, sl}}, l, E, vs, a, v, Some{kf}, hs), hs, h)
+    case Dr.Body.args{k0, p}:
+      K.none.some(List<&2, Cd.Frame>, Ret(Some{Dr.Tpl{Fl.Way.frame{}, Dr.Body.args{k0, p}, t, sl}}, l, E, vs, a, v, Some{kf}, hs), hs, h)
 
 def ret.of(o: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, n: Maybe<&2, List<&2, Cd.Frame>>, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +a: Fl.Val, +v: Cd.Val, +hs: List<&2, Cd.Frame>, d: {D.Val.den(E, vs) == m : Maybe<&2, Cd.Val>}, k: R.Is(D.Val.den(E, a), v), w: R.True(D.Val.fits(D.Fit.sort(D.Fit.waits(l)), v)),
   h: L.FramesAre(D.Frame.den(o, D.Env.defs(E), l, vs, m, n), hs)) -> Ret(o, l, E, vs, a, v, n, hs):

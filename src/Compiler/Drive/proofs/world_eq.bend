@@ -2137,6 +2137,8 @@ def body.eq(a: Dr.Body, b: Dr.Body, +h: R.True(Dr.Body.is_eq(a, b))) -> {a == b 
           {==}
         case Dr.Body.pap{+yk, +yd, +ya}:
           K.ff({Dr.Body.fun{xf, xw} == Dr.Body.pap{yk, yd, ya} : Dr.Body}, h)
+        case Dr.Body.args{+yk, +ya}:
+          K.ff({Dr.Body.fun{xf, xw} == Dr.Body.args{yk, ya} : Dr.Body}, h)
         case Dr.Body.frs{+yr}:
           K.ff({Dr.Body.fun{xf, xw} == Dr.Body.frs{yr} : Dr.Body}, h)
         case Dr.Body.go{+yc, +yw, +yr, +yn}:
@@ -2152,16 +2154,34 @@ def body.eq(a: Dr.Body, b: Dr.Body, +h: R.True(Dr.Body.is_eq(a, b))) -> {a == b 
           %Q.sym.eq(xa, ya, Q.all.l(Dr.Sym.is_eq(xa, ya), u => Nm.Name.same(xk, yk), h1)) : {Dr.Body.pap{xk, xd, xa} == Dr.Body.pap{yk, xd, _} : Dr.Body}
           %K.same.eq(xk, yk, h2) : {Dr.Body.pap{xk, xd, xa} == Dr.Body.pap{_, xd, xa} : Dr.Body}
           {==}
+        case Dr.Body.args{+yk, +ya}:
+          K.ff({Dr.Body.pap{xk, xd, xa} == Dr.Body.args{yk, ya} : Dr.Body}, h)
         case Dr.Body.frs{+yr}:
           K.ff({Dr.Body.pap{xk, xd, xa} == Dr.Body.frs{yr} : Dr.Body}, h)
         case Dr.Body.go{+yc, +yw, +yr, +yn}:
           K.ff({Dr.Body.pap{xk, xd, xa} == Dr.Body.go{yc, yw, yr, yn} : Dr.Body}, h)
+    case Dr.Body.args{+xk, +xa}:
+      match b:
+        case Dr.Body.fun{+yf, +yw}:
+          K.ff({Dr.Body.args{xk, xa} == Dr.Body.fun{yf, yw} : Dr.Body}, h)
+        case Dr.Body.pap{+yk, +yd, +ya}:
+          K.ff({Dr.Body.args{xk, xa} == Dr.Body.pap{yk, yd, ya} : Dr.Body}, h)
+        case Dr.Body.args{+yk, +ya}:
+          %Q.sym.eq(xa, ya, Q.all.l(Dr.Sym.is_eq(xa, ya), u => Nm.Name.same(xk, yk), h)) : {Dr.Body.args{xk, xa} == Dr.Body.args{yk, _} : Dr.Body}
+          %K.same.eq(xk, yk, Q.all.r(Dr.Sym.is_eq(xa, ya), u => Nm.Name.same(xk, yk), h)) : {Dr.Body.args{xk, xa} == Dr.Body.args{_, xa} : Dr.Body}
+          {==}
+        case Dr.Body.frs{+yr}:
+          K.ff({Dr.Body.args{xk, xa} == Dr.Body.frs{yr} : Dr.Body}, h)
+        case Dr.Body.go{+yc, +yw, +yr, +yn}:
+          K.ff({Dr.Body.args{xk, xa} == Dr.Body.go{yc, yw, yr, yn} : Dr.Body}, h)
     case Dr.Body.frs{+xr}:
       match b:
         case Dr.Body.fun{+yf, +yw}:
           K.ff({Dr.Body.frs{xr} == Dr.Body.fun{yf, yw} : Dr.Body}, h)
         case Dr.Body.pap{+yk, +yd, +ya}:
           K.ff({Dr.Body.frs{xr} == Dr.Body.pap{yk, yd, ya} : Dr.Body}, h)
+        case Dr.Body.args{+yk, +ya}:
+          K.ff({Dr.Body.frs{xr} == Dr.Body.args{yk, ya} : Dr.Body}, h)
         case Dr.Body.frs{+yr}:
           %frs.eq(xr, yr, h) : {Dr.Body.frs{xr} == Dr.Body.frs{_} : Dr.Body}
           {==}
@@ -2173,6 +2193,8 @@ def body.eq(a: Dr.Body, b: Dr.Body, +h: R.True(Dr.Body.is_eq(a, b))) -> {a == b 
           K.ff({Dr.Body.go{xc, xw, xr, xn} == Dr.Body.fun{yf, yw} : Dr.Body}, h)
         case Dr.Body.pap{+yk, +yd, +ya}:
           K.ff({Dr.Body.go{xc, xw, xr, xn} == Dr.Body.pap{yk, yd, ya} : Dr.Body}, h)
+        case Dr.Body.args{+yk, +ya}:
+          K.ff({Dr.Body.go{xc, xw, xr, xn} == Dr.Body.args{yk, ya} : Dr.Body}, h)
         case Dr.Body.frs{+yr}:
           K.ff({Dr.Body.go{xc, xw, xr, xn} == Dr.Body.frs{yr} : Dr.Body}, h)
         case Dr.Body.go{+yc, +yw, +yr, +yn}:

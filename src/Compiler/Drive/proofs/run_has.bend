@@ -38,21 +38,21 @@ import ./prog_whole.bend as W
 # ------
 
 # r: what the optimizer made; it keeps the blocks if they fit
-def kept.if(fit: Bool, +bs: List<&2, Fl.Block>, -lg: List<&2, Dr.Choice>, -flat: Unit -> List<&2, Fl.Block>, +w: Dr.World, +o: Nt.Home, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +lo: Nat, +bs0: List<&2, Fl.Block>, -plain: Unit -> List<&2, D.Spec>, +u: Nat, +t: Dr.Tpl,
-  k: O.Known.blocks(bs, S.World.todos(w), o, d, ns, lo, w, bs0, Dr.World.count(w)), e: Lo.Found(B.Blocks.specs.if(fit, w, Dr.Ctx{o, d, ns}, plain), Nt.Home.fn(o, u), t), q: Lo.Found(plain(Unit{}), Nt.Home.fn(o, u), t) -> O.Tpl.there(flat(Unit{}), o, u, t)) ->
+def kept.if(fit: Bool, +bs: List<&2, Fl.Block>, -lg: List<&2, Dr.Choice>, -flat: Unit -> List<&2, Fl.Block>, +w: Dr.World, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +ns2: Dr.Infos, +lo: Nat, +bs0: List<&2, Fl.Block>, -plain: Unit -> List<&2, D.Spec>, +u: Nat, +t: Dr.Tpl,
+  k: O.Known.blocks(bs, S.World.todos(w), o, d, ns2, lo, w, bs0, Dr.World.count(w)), e: Lo.Found(B.Blocks.specs.if(fit, w, Dr.Ctx{o, d, ns}, plain), Nt.Home.fn(o, u), t), q: Lo.Found(plain(Unit{}), Nt.Home.fn(o, u), t) -> O.Tpl.there(flat(Unit{}), o, u, t)) ->
   O.Tpl.there(Bp.Opt.blocks(Dr.Opt.if(fit, bs, lg, flat)), o, u, t):
   match fit:
     case True{}:
-      O.there.rev(bs, S.World.todos(w), o, d, ns, lo, w, bs0, Dr.World.count(w), k, u, t, Bs.todos.find(S.World.todos(w), o, d, ns, u, t, e))
+      O.there.rev(bs, S.World.todos(w), o, d, ns2, lo, w, bs0, Dr.World.count(w), k, u, t, Bs.todos.find(S.World.todos(w), o, d, ns, u, t, e))
     case False{}:
       q(e)
 
-def blocks.has(r: Dr.Blocks, -flat: Unit -> List<&2, Fl.Block>, +o: Nt.Home, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +lo: Nat, -plain: Unit -> List<&2, D.Spec>, +u: Nat, +t: Dr.Tpl,
-  k: Sx.Kept(r, o, d, ns, lo), e: Lo.Found(B.Blocks.specs(r, Dr.Ctx{o, d, ns}, plain), Nt.Home.fn(o, u), t), q: Lo.Found(plain(Unit{}), Nt.Home.fn(o, u), t) -> O.Tpl.there(flat(Unit{}), o, u, t)) -> O.Tpl.there(Bp.Opt.blocks(Dr.Blocks.opt(r, flat)), o, u, t):
+def blocks.has(r: Dr.Blocks, -flat: Unit -> List<&2, Fl.Block>, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +lo: Nat, -plain: Unit -> List<&2, D.Spec>, +u: Nat, +t: Dr.Tpl,
+  k: Sx.Kept(r, o, d, Dr.Infos.defs(ns), lo), e: Lo.Found(B.Blocks.specs(r, Dr.Ctx{o, d, ns}, plain), Nt.Home.fn(o, u), t), q: Lo.Found(plain(Unit{}), Nt.Home.fn(o, u), t) -> O.Tpl.there(flat(Unit{}), o, u, t)) -> O.Tpl.there(Bp.Opt.blocks(Dr.Blocks.opt(r, flat)), o, u, t):
   match r:
     case Dr.Blocks{Some{+bs}, +w, Dr.Chooser{_, lg}}:
-      (_, (+bs0, kn)) = k
-      kept.if(Dr.Blocks.fit(bs), bs, lg, flat, w, o, d, ns, lo, bs0, plain, u, t, kn, e, q)
+      (_, (+l, (+bs0, kn))) = k
+      kept.if(Dr.Blocks.fit(bs), bs, lg, flat, w, o, d, ns, Dr.Infos{Dr.Infos.defs(ns), l}, lo, bs0, plain, u, t, kn, e, q)
     case Dr.Blocks{None{}, _, _}:
       q(e)
 
@@ -67,26 +67,28 @@ def plain.has(+s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, +ds: List
 
 # the calls and the values of a def, by what the optimizer made
 def call.has(+p: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, +at: S.Def.at(ds, k, d), +u: Nat, +t: Dr.Tpl, e: Lo.Found(B.Def.specs(Nt.Side.call{}, 1n+p, ds, d), Nt.Home.fn(H.Def.home(Nt.Side.call{}, ds, d), u), t)) ->
-  O.Tpl.there(Bp.Opt.blocks(Dr.Call.opt(1n+p, B.Def.own(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), H.Def.home(Nt.Side.call{}, ds, d), u, t):
+  O.Tpl.there(Bp.Opt.blocks(Dr.Call.opt(1n+p, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), H.Def.home(Nt.Side.call{}, ds, d), u, t):
   +c = S.Def.code(ds, d)
   +z = Fc.Def.size(c)
   +i = S.Def.info(ds, d)
   +ns = B.Def.own(ds, d)
+  +ow = B.Def.infos(ds, d)
   +o = H.Def.home(Nt.Side.call{}, ds, d)
-  %Equal.sym(Dr.Opt, Dr.Call.opt(1n+p, ns, i, c), Dr.Blocks.opt(Dr.Def.calls(c, i, Dr.Ctx{Dr.Def.home(c), c, ns}, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.call(ns, Dr.Info.ds(i), c)), O.call.eq(p, ns, i, c)) : O.Tpl.there(Bp.Opt.blocks(_), o, u, t)
-  blocks.has(Dr.Def.calls(c, i, S.Def.ctx(ds, Nt.Side.call{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.call(ns, Dr.Info.ds(i), c), o, c, ns, 1n, x => Ps.Side.specs(Nt.Side.call{}, ns, Dr.Info.ds(i), c), u, t,
-    Sx.calls.kept(i, c, ns, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), e, e2 => plain.has(Nt.Side.call{}, ns, Dr.Info.ds(i), ds, k, d, at, o, u, t, e2))
+  %Equal.sym(Dr.Opt, Dr.Call.opt(1n+p, ow, i, c), Dr.Blocks.opt(Dr.Def.calls(c, i, Dr.Ctx{Dr.Def.home(c), c, ow}, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.call(ns, Dr.Info.ds(i), c)), O.call.eq(p, ow, i, c)) : O.Tpl.there(Bp.Opt.blocks(_), o, u, t)
+  blocks.has(Dr.Def.calls(c, i, S.Def.ctx(ds, Nt.Side.call{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.call(ns, Dr.Info.ds(i), c), o, c, ow, 1n, x => Ps.Side.specs(Nt.Side.call{}, ns, Dr.Info.ds(i), c), u, t,
+    Sx.calls.kept(i, c, ns, B.Def.loop(ds, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), e, e2 => plain.has(Nt.Side.call{}, ns, Dr.Info.ds(i), ds, k, d, at, o, u, t, e2))
 
 def value.has(+p: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, +at: S.Def.at(ds, k, d), +u: Nat, +t: Dr.Tpl, e: Lo.Found(B.Def.specs(Nt.Side.value{}, 1n+p, ds, d), Nt.Home.fn(H.Def.home(Nt.Side.value{}, ds, d), u), t)) ->
-  O.Tpl.there(Bp.Opt.blocks(Dr.Value.opt(1n+p, B.Def.own(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), H.Def.home(Nt.Side.value{}, ds, d), u, t):
+  O.Tpl.there(Bp.Opt.blocks(Dr.Value.opt(1n+p, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), H.Def.home(Nt.Side.value{}, ds, d), u, t):
   +c = S.Def.code(ds, d)
   +z = Fc.Def.size(c)
   +i = S.Def.info(ds, d)
   +ns = B.Def.own(ds, d)
+  +ow = B.Def.infos(ds, d)
   +o = H.Def.home(Nt.Side.value{}, ds, d)
-  %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, ns, i, c), Dr.Blocks.opt(Dr.Def.values(c, i, Dr.Ctx{Dr.Val.home(c), c, ns}, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.value(Dr.Info.ds(i), c)), O.value.eq(p, ns, i, c)) : O.Tpl.there(Bp.Opt.blocks(_), o, u, t)
-  blocks.has(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.value(Dr.Info.ds(i), c), o, c, ns, List.length(&2, Bool, Dr.Info.ds(i)), x => Ps.Side.specs(Nt.Side.value{}, ns, Dr.Info.ds(i), c), u, t,
-    Sx.values.kept(i, c, ns, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), H.own.info(ds, d)), e, e2 => plain.has(Nt.Side.value{}, ns, Dr.Info.ds(i), ds, k, d, at, o, u, t, e2))
+  %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, ow, i, c), Dr.Blocks.opt(Dr.Def.values(c, i, Dr.Ctx{Dr.Val.home(c), c, ow}, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.value(Dr.Info.ds(i), c)), O.value.eq(p, ow, i, c)) : O.Tpl.there(Bp.Opt.blocks(_), o, u, t)
+  blocks.has(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.value(Dr.Info.ds(i), c), o, c, ow, List.length(&2, Bool, Dr.Info.ds(i)), x => Ps.Side.specs(Nt.Side.value{}, ns, Dr.Info.ds(i), c), u, t,
+    Sx.values.kept(i, c, ns, B.Def.loop(ds, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), H.own.info(ds, d)), e, e2 => plain.has(Nt.Side.value{}, ns, Dr.Info.ds(i), ds, k, d, at, o, u, t, e2))
 
 def def.has(s: Nt.Side, n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, +at: S.Def.at(ds, k, d), +u: Nat, +t: Dr.Tpl, e: Lo.Found(B.Def.specs(s, n, ds, d), Nt.Home.fn(H.Def.home(s, ds, d), u), t)) ->
   O.Tpl.there(Bp.Def.blocks(Bd.Known.of(n, ds), s, d), H.Def.home(s, ds, d), u, t):

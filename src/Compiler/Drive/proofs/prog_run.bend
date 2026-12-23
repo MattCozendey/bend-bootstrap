@@ -324,13 +324,20 @@ def levels.length(n: Nat, +i: Nat) -> {List.length(&2, Fl.Atom, Dr.Levels.of(n, 
     case 1n+(+p):
       Equal.cong(Nat, Nat, m => 1n+m, List.length(&2, Fl.Atom, Dr.Levels.of(p, 1n+i)), p, levels.length(p, 1n+i))
 
-def plain.takes.of(w: Fl.Way, b: Dr.Body, +t2: Dr.Tab, -sl: Bool, +as: List<&2, Fl.Atom>, h: R.True(Nat.is_eq(List.length(&2, Fl.Atom, as), Dr.Tab.vals(t2)))) -> R.True(Dr.Tpl.takes(Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl}), as)):
+def plain.vals(t: Dr.Tab) -> {Dr.Tab.vals(t) == Dr.Tab.vals(Dr.Tab.plain(t)) : Nat}:
+  match t:
+    case Dr.Tab{_, _, _}:
+      {==}
+
+def plain.takes.of(w: Fl.Way, b: Dr.Body, +t2: Dr.Tab, -sl: Bool, +as: List<&2, Fl.Atom>, h: R.True(Nat.is_eq(List.length(&2, Fl.Atom, as), Dr.Tab.vals(Dr.Tab.plain(t2))))) -> R.True(Dr.Tpl.takes(Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl}), as)):
   match w b:
     case Fl.Way.frame{} Dr.Body.go{_, _, _, _}:
       h
     case Fl.Way.frame{} Dr.Body.fun{_, _}:
       h
     case Fl.Way.frame{} Dr.Body.pap{_, _, _}:
+      h
+    case Fl.Way.frame{} Dr.Body.args{_, _}:
       h
     case Fl.Way.frame{} Dr.Body.frs{_}:
       h
@@ -345,7 +352,8 @@ def plain.takes(t: Dr.Tpl) -> R.True(Dr.Tpl.takes(Dr.Tpl.plain(t), Dr.Levels.of(
   match t:
     case Dr.Tpl{+w, +b, +t2, +sl}:
       plain.takes.of(w, b, t2, sl, Dr.Levels.of(Dr.Tab.vals(t2), 0n),
-        (%Equal.sym(Nat, List.length(&2, Fl.Atom, Dr.Levels.of(Dr.Tab.vals(t2), 0n)), Dr.Tab.vals(t2), levels.length(Dr.Tab.vals(t2), 0n)) : R.True(Nat.is_eq(_, Dr.Tab.vals(t2))); Nu.nat.same(Dr.Tab.vals(t2))))
+        (%plain.vals(t2) : R.True(Nat.is_eq(List.length(&2, Fl.Atom, Dr.Levels.of(Dr.Tab.vals(t2), 0n)), _));
+          %Equal.sym(Nat, List.length(&2, Fl.Atom, Dr.Levels.of(Dr.Tab.vals(t2), 0n)), Dr.Tab.vals(t2), levels.length(Dr.Tab.vals(t2), 0n)) : R.True(Nat.is_eq(_, Dr.Tab.vals(t2))); Nu.nat.same(Dr.Tab.vals(t2))))
 
 # the jump to the plain version of t, which is the block u
 def plain.to(-cx: Dr.Ctx, +u: Nat, +t: Dr.Tpl, -td: List<&2, Dr.Todo>, e: {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}) -> Code.to(Dr.Plain.code(cx, u, t), cx, td):

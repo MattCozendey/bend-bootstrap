@@ -58,8 +58,16 @@ def Blocks.specs(b: Dr.Blocks, cx: Dr.Ctx, plain: Unit -> List<&2, D.Spec>) -> L
 def Def.scope(+ds: List<&2, Bk.Def>, d: Bk.Def) -> Nm.Trie<Fc.Info>:
   Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), S.Defs.ifaces(ds)))
 
-def Def.own(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> Nm.Trie<Fc.Info>:
+# and that of d itself; for the optimizer, and for the plain code
+def Def.infos(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> Dr.Infos:
   Dr.Info.own(Def.scope(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))
+
+def Def.own(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> Nm.Trie<Fc.Info>:
+  Dr.Infos.defs(Def.infos(ds, d))
+
+# what the optimizer knows of d as a loop, before it looks at its code
+def Def.loop(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> Dr.Loop:
+  Dr.Loop.of(Nm.Trie.get(Fc.Info, Cd.Def.name(S.Def.code(ds, d)), Def.scope(ds, d)))
 
 # the templates of the side s of the def d, but for the blocks call(k,0) and value(k,i),
 # where the optimizer may put n defs in place of calls

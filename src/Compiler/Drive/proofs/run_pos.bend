@@ -76,6 +76,8 @@ def body.nx(b: Dr.Body, +kd: List<&2, Cd.Def>, +p: D.Rho(), +kf: List<&2, Cd.Fra
     case Dr.Body.pap{+k, +d, +l}:
       map2.nx(D.Sym.den(kd, p, l), D.Rho.at(p, 0n), xs => x => Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), kf),
         xs => x => call.nx(Cd.Def.find(kd, k), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), kf))
+    case Dr.Body.args{+k, +l}:
+      map.nx(D.Sym.den(kd, p, l), xs => Cd.Step.call(Cd.Def.find(kd, k), xs, kf), xs => call.nx(Cd.Def.find(kd, k), xs, kf))
     case Dr.Body.frs{Con{Dr.Fr{+f, +vs, _}, +fs}}:
       cons.nx(f, D.Syms.den(kd, p, vs), D.Frs.den(kd, p, fs, kf), D.Rho.at(p, 0n))
     case Dr.Body.frs{Nil{}}:

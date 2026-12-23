@@ -36,6 +36,7 @@ import ./call_state.bend as Cs
 import ./call_ret.bend as Re
 import ./call_calc.bend as Ca
 import ./call_goes.bend as Go
+import ./loop_self.bend as Ls
 
 # The def that K calls
 # --------------------
@@ -286,19 +287,26 @@ def some.ok(few: Bool, +e: Bool, +bd: Maybe<&2, Fc.Body>, +k: List<&2, Word(8n)>
 # All arguments
 # -------------
 
-def all.ok(+ss: List<&2, Dr.Sym>, +i: Fc.Info, +bd: Maybe<&2, Fc.Body>, +ar: Maybe<&2, Fc.Arith>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+# the call stays, or it is a round of a loop
+def self.ok(+cx: Dr.Ctx, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +ds: List<&2, Bool>, +vs: Cd.Val, +gs: List<&2, Cd.Frame>,
+  +a: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Ta.zip(ds, vs), gs) : Cd.Step}, +m: R.Held(x, n, 2n, R.Hands(Ta.zip(ds, vs), gs)), w: R.Fine(x, n), +ss: List<&2, Dr.Sym>, +dv: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), vs),
+  +s: Ta.Same(ds, vs), +hd: {Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k)) == ds : List<&2, Bool>}) -> R.Act.is(Dr.St.self(Dr.Ctx.loop(cx, k, ds, ss, t), Dr.St{Dr.Run.args{k, p}, fs, t, o}, ss, k), x, env):
+  Ls.loop.use(cx, k, ds, ss, t, l => R.Act.is(Dr.St.self(l, Dr.St{Dr.Run.args{k, p}, fs, t, o}, ss, k), x, env), tail.ok(k, p, fs, t, o, x, env, r, n, h, ds, vs, gs, a, k0, m, w, ss, dv, s, hd),
+    ks => b => Ls.round.ok(ks, ds, k, p, fs, t, o, x, env, r, n, h, vs, gs, a, k0, m, ss, dv, s, b))
+
+def all.ok(+cx: Dr.Ctx, +ss: List<&2, Dr.Sym>, +i: Fc.Info, +bd: Maybe<&2, Fc.Body>, +ar: Maybe<&2, Fc.Arith>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +b: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs), +k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs) : Cd.Step},
   +m: R.Held(x, n, 2n, R.Hands(xs, gs)), w: R.Fine(x, n), +hi: {D.Info.of(D.Env.book(R.Cx.env(x)), k) == Some{i} : Maybe<&2, Fc.Info>}, +hb: {Is.Info.body(i) == bd : Maybe<&2, Fc.Body>}, +ha: {Ar.Info.arith(i) == ar : Maybe<&2, Fc.Arith>},
   +vs: Cd.Val, +dv: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), vs), +e: {xs == Ta.zip(Fc.Info.args(Some{i}), vs) : Cd.Val}, +s: Ta.Same(Fc.Info.args(Some{i}), vs)) ->
-  R.Act.is(Dr.Act.or(Dr.St.arith(ar, ss, Dr.St{Dr.Run.args{k, p}, fs, t, o}), u => Dr.Act.or(Dr.St.small(bd, Dr.Mode.stays(o), k, p, Dr.St{Dr.Run.args{k, p}, fs, t, o}), u => Dr.St.tail(Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), ss, Dr.Fin.call{k}))), x, env):
+  R.Act.is(Dr.Act.or(Dr.St.arith(ar, ss, Dr.St{Dr.Run.args{k, p}, fs, t, o}), u => Dr.Act.or(Dr.St.small(bd, Dr.Mode.stays(o), k, p, Dr.St{Dr.Run.args{k, p}, fs, t, o}), u => Dr.St.self(Dr.Ctx.loop(cx, k, Fc.Info.args(Some{i}), ss, t), Dr.St{Dr.Run.args{k, p}, fs, t, o}, ss, k))), x, env):
   +st = {Dr.St{Dr.Run.args{k, p}, fs, t, o} : Dr.St}
   +ds = Fc.Info.args(Some{i})
   +f = Sp.Frames.words(gs)
-  or.ok(Dr.St.arith(ar, ss, st), u => Dr.Act.or(Dr.St.small(bd, Dr.Mode.stays(o), k, p, st), u => Dr.St.tail(st, Dr.Mode.goes(o), ss, Dr.Fin.call{k})), x, env,
+  or.ok(Dr.St.arith(ar, ss, st), u => Dr.Act.or(Dr.St.small(bd, Dr.Mode.stays(o), k, p, st), u => Dr.St.self(Dr.Ctx.loop(cx, k, ds, ss, t), st, ss, k)), x, env,
     Ca.arith.ok(ar, ss, Dr.Run.args{k, p}, fs, t, o, x, env, r, n, h, k, i, hi, ha, gs, a, vs, dv, xs, k0, e, s, R.Hands(xs, gs), (n, Ru.held.more(x, n, 2n, 6n, R.Hands(xs, gs), m)),
       Ki.le.trans(Wo.all(vs), Wo.one(xs), R.Hands(xs, gs), (%Equal.sym(Cd.Val, xs, Ta.zip(ds, vs), e) : Ki.Le(Wo.all(vs), Wo.one(_)); Wo.all.zip(ds, vs, s)), Li.le.add(Wo.one(xs), f))),
-    or.ok(Dr.St.small(bd, Dr.Mode.stays(o), k, p, st), u => Dr.St.tail(st, Dr.Mode.goes(o), ss, Dr.Fin.call{k}), x, env, small.ok(bd, Dr.Mode.stays(o), k, p, fs, t, o, x, env, r, n, h, xs, gs, a, b, k0, m, i, hi, hb),
-      tail.ok(k, p, fs, t, o, x, env, r, n, h, ds, vs, gs, a, (%e : {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), _, gs) : Cd.Step}; k0), (%e : R.Held(x, n, 2n, R.Hands(_, gs)); m), w, ss, dv, s,
+    or.ok(Dr.St.small(bd, Dr.Mode.stays(o), k, p, st), u => Dr.St.self(Dr.Ctx.loop(cx, k, ds, ss, t), st, ss, k), x, env, small.ok(bd, Dr.Mode.stays(o), k, p, fs, t, o, x, env, r, n, h, xs, gs, a, b, k0, m, i, hi, hb),
+      self.ok(cx, k, p, fs, t, o, x, env, r, n, h, ds, vs, gs, a, (%e : {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), _, gs) : Cd.Step}; k0), (%e : R.Held(x, n, 2n, R.Hands(_, gs)); m), w, ss, dv, s,
         Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(D.Env.book(R.Cx.env(x)), k), Some{i}, hi))))
 
 def of.ok(f: Dr.Take, i: Maybe<&2, Fc.Info>, +cx: Dr.Ctx, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), own: R.Ctx.own(cx, R.Cx.env(x)),
@@ -308,7 +316,7 @@ def of.ok(f: Dr.Take, i: Maybe<&2, Fc.Info>, +cx: Dr.Ctx, +k: List<&2, Word(8n)>
     case Dr.Take.all{+ss} Some{Fc.Info{+ds, +n0, +bd, +ar}}:
       (+vs, q1) = tk
       Ki.p3.use(R.Is(D.Syms.den(R.Cx.defs(x), r, ss), vs), {xs == Ta.zip(ds, vs) : Cd.Val}, Ta.Same(ds, vs), R.Act.is(Dr.St.args.of(Dr.Take.all{ss}, Some{Fc.Info{ds, n0, bd, ar}}, cx, Dr.St{Dr.Run.args{k, p}, fs, t, o}, k, p), x, env), q1,
-        dv => e => s => all.ok(ss, Fc.Info{ds, n0, bd, ar}, bd, ar, k, p, fs, t, o, x, env, r, n, h, xs, gs, a, b, k0, m, w, kn, {==}, {==}, vs, dv, e, s))
+        dv => e => s => all.ok(cx, ss, Fc.Info{ds, n0, bd, ar}, bd, ar, k, p, fs, t, o, x, env, r, n, h, xs, gs, a, b, k0, m, w, kn, {==}, {==}, vs, dv, e, s))
     case Dr.Take.some{+m0, +p2, +d, +y} Some{Fc.Info{+ds, +n0, +bd, +ar}}:
       (+ys, q1) = tk
       (+v, q2) = q1

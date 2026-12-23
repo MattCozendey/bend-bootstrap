@@ -142,6 +142,8 @@ type Body is Data:
   # the def k with the list p of its first arguments, then that value, which is
   # dead (d) or not
   Body.pap{k: List<&2, Word(8n)>, d: Bool, p: Sym}
+  # the def k with the list p of its arguments: this block gets no other value
+  Body.args{k: List<&2, Word(8n)>, p: Sym}
   # the frames fs get that value
   Body.frs{fs: List<&2, Fr>}
   # the code c with the environment e, for the frames fs; the first n values that
@@ -198,10 +200,27 @@ type Todo is Data:
 type World is Data:
   World{u: Nat, ms: Memos, td: List<&2, Todo>, z: Nat, pl: Maybe<&2, Nat>}
 
-# what is known of the defs, by their names: a call of another def stays as it is
+# what kind of number each one of some values is, when that is known
+def Kinds() -> Data:
+  List<&2, Maybe<&2, Nt.Num>>
+
+# what is known of the def at hand as a loop (Loops)
+type Loop is Data:
+  # it is none
+  Loop.no{}
+  # it can call itself
+  Loop.may{}
+  # a call of it by itself goes to the block that knows that its arguments are of the kinds ks
+  Loop.at{ks: Kinds()}
+
+# what is known of the defs, by their names (t), and of the def at hand
+type Infos is Data:
+  Infos{t: Nm.Trie<Fc.Info>, l: Loop}
+
+# a call of another def stays as it is
 type Ctx is Data:
   # o: what the blocks are named after; d: the def that they are made of
-  Ctx{o: Nt.Home, d: Cd.Def, ns: Nm.Trie<Fc.Info>}
+  Ctx{o: Nt.Home, d: Cd.Def, ns: Infos}
 
 # Acts
 # ----
@@ -857,6 +876,8 @@ def Body.is_eq(a: Body, b: Body) -> Bool:
       Bool.all(Syms.is_eq(vs, ws), u => Code.is_eq(f, g))
     case Body.pap{k, d, p} Body.pap{l, e, q}:
       Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Sym.is_eq(p, q), u => Nm.Name.same(k, l)))
+    case Body.args{k, p} Body.args{l, q}:
+      Bool.all(Sym.is_eq(p, q), u => Nm.Name.same(k, l))
     case Body.frs{fs} Body.frs{gs}:
       Frs.is_eq(fs, gs)
     case Body.go{c, e, fs, m} Body.go{d, g, gs, n}:
@@ -977,6 +998,8 @@ def Body.hash(b: Body) -> U32:
       Hash.code(6n, f, Hash.nat(6, List.length(&2, Sym, vs)))
     case Body.pap{k, _, _}:
       Hash.name(k, 7)
+    case Body.args{k, _}:
+      Hash.name(k, 9)
     case Body.frs{fs}:
       Hash.frs(fs, 8)
     case Body.go{c, e, fs, _}:
@@ -1103,6 +1126,8 @@ def Body.read(b: Body, n: Nat) -> Read:
       Hash.read(n, f, Nil{}, Hash.syms(vs, 6))
     case Body.pap{_, _, p}:
       Read{Hash.sym(p, 7), True{}}
+    case Body.args{_, p}:
+      Read{Hash.sym(p, 9), True{}}
     case Body.frs{+fs}:
       Hash.read(n, Cd.Code.stuck{}, Frs.codes(fs), Hash.values(fs, 8))
     case Body.go{c, e, +fs, _}:
@@ -2204,6 +2229,8 @@ type Fin is Data:
   Fin.app{d: Bool}
   Fin.min{}
   Fin.call{k: List<&2, Word(8n)>}
+  # with a jump to the block of the template h
+  Fin.goto{h: Tpl}
 
 def Fin.end(f: Fin, as: List<&2, Fl.Atom>) -> End:
   match f as:
@@ -2217,6 +2244,8 @@ def Fin.end(f: Fin, as: List<&2, Fl.Atom>) -> End:
       End.min{a, b}
     case Fin.call{k} as0:
       End.call{k, as0}
+    case Fin.goto{h} as0:
+      End.goto{h, as0}
     case _ _:
       End.none{}
 
@@ -2533,8 +2562,8 @@ def St.build.pap(xs: Maybe<&2, List<&2, Sym>>, +s: St, i: Nat, +k: List<&2, Word
 
 def Ctx.info(cx: Ctx, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
   match cx:
-    case Ctx{_, _, ns}:
-      Nm.Trie.get(Fc.Info, k, ns)
+    case Ctx{_, _, Infos{t, _}}:
+      Nm.Trie.get(Fc.Info, k, t)
 
 # l is a number, and so is stored as one
 def Look.is_num(l: Look) -> Bool:
@@ -3269,6 +3298,93 @@ def St.arith(g: Maybe<&2, Fc.Arith>, xs: List<&2, Sym>, +s: St) -> Maybe<&2, Act
     case _ _:
       None{}
 
+# Loops
+# -----
+#
+# A def that calls itself with numbers has a block of its own code that knows them, and that
+# each round goes to. The first block of the def only tests its arguments (Loop.first), so a
+# loop tests them once.
+
+# the arguments ss, dead or not (ds), as the list that a call gives
+def Args.zip(ds: List<&2, Bool>, ss: List<&2, Sym>) -> Sym:
+  match ds ss:
+    case Con{d, ds2} Con{x, ss2}:
+      Sym.con{Sym.quan(d), Sym.con{x, Args.zip(ds2, ss2)}}
+    case _ _:
+      Sym.nil()
+
+def Tab.args(n: Nat) -> Tab:
+  Tab.news(n, Tab{Nil{}, 0n, 0n}, Sort.any{}, None{})
+
+def Kind.sort(k: Maybe<&2, Nt.Num>) -> Sort:
+  match k:
+    case Some{t}:
+      Sort.num{t}
+    case None{}:
+      Sort.any{}
+
+def Sort.is_num(so: Sort, u: Nt.Num) -> Bool:
+  match so:
+    case Sort.num{t}:
+      Nt.Num.is_eq(t, u)
+    case _:
+      False{}
+
+# whether the values xs are of the kinds ks
+def Syms.are(ks: Kinds(), xs: List<&2, Sym>, +t: Tab) -> Bool:
+  match ks xs:
+    case Nil{} Nil{}:
+      True{}
+    case Con{None{}, ks2} Con{_, rest}:
+      Syms.are(ks2, rest, t)
+    case Con{Some{u}, +ks2} Con{x, +rest}:
+      Bool.all(Sort.is_num(Look.sort(Tab.look(t, x)), u), z => Syms.are(ks2, rest, t))
+    case _ _:
+      False{}
+
+# t, and names for the next values, which are of the kinds ks
+def Tab.kinds(ks: Kinds(), t: Tab) -> Tab:
+  match ks:
+    case Nil{}:
+      t
+    case Con{k, rest}:
+      Tab.kinds(rest, Tab.new(t, Node.any{}, Kind.sort(k), None{}))
+
+# the def k on the values of the table t. ds: whether each one is dead
+def Loop.body(k: List<&2, Word(8n)>, +ds: List<&2, Bool>, t: Tab, sl: Bool) -> Tpl:
+  Tpl{Fl.Way.run{}, Body.args{k, Args.zip(ds, Sym.nams(List.length(&2, Bool, ds), 0n))}, t, sl}
+
+# the block that knows that the values are of the kinds ks
+def Loop.tpl(k: List<&2, Word(8n)>, ds: List<&2, Bool>, ks: Kinds()) -> Tpl:
+  Loop.body(k, ds, Tab.kinds(ks, Tab{Nil{}, 0n, 0n}), False{})
+
+# its plain version, which is one for all kinds
+def Loop.plain(k: List<&2, Word(8n)>, +ds: List<&2, Bool>) -> Tpl:
+  Loop.body(k, ds, Tab.args(List.length(&2, Bool, ds)), True{})
+
+def Loop.if(ok: Bool, h: Unit -> Tpl) -> Maybe<&2, Tpl>:
+  match ok:
+    case True{}:
+      Some{h(Unit{})}
+    case False{}:
+      None{}
+
+# the block where a call of the def k with the arguments xs goes, when it is a round of a loop
+def Ctx.loop(cx: Ctx, +k: List<&2, Word(8n)>, ds: List<&2, Bool>, xs: List<&2, Sym>, t: Tab) -> Maybe<&2, Tpl>:
+  match cx:
+    case Ctx{_, d, Infos{_, Loop.at{+ks}}}:
+      Loop.if(Bool.all(Nm.Name.same(Cd.Def.name(d), k), u => Syms.are(ks, xs, t)), u => Loop.tpl(k, ds, ks))
+    case _:
+      None{}
+
+# end the state s with a call of the def k with the arguments xs. h: the block of the loop
+def St.self(h: Maybe<&2, Tpl>, +s: St, xs: List<&2, Sym>, k: List<&2, Word(8n)>) -> Act:
+  match h:
+    case Some{t}:
+      St.tail(s, St.goes(s), xs, Fin.goto{t})
+    case None{}:
+      St.tail(s, St.goes(s), xs, Fin.call{k})
+
 # Calls
 # -----
 
@@ -3388,8 +3504,8 @@ def St.args.some(few: Bool, e: Bool, b: Maybe<&2, Fc.Body>, +s: St, +k: List<&2,
 
 def St.args.of(f: Take, i: Maybe<&2, Fc.Info>, cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +p: Sym) -> Act:
   match f i:
-    case Take.all{+xs} Some{Fc.Info{_, _, b, a}}:
-      Act.or(St.arith(a, xs, s), u => Act.or(St.small(b, Mode.stays(St.mode(s)), k, p, s), u => St.tail(s, St.goes(s), xs, Fin.call{k})))
+    case Take.all{+xs} Some{Fc.Info{ds, _, b, a}}:
+      Act.or(St.arith(a, xs, s), u => Act.or(St.small(b, Mode.stays(St.mode(s)), k, p, s), u => St.self(Ctx.loop(cx, k, ds, xs, St.tab(s)), s, xs, k)))
     case Take.some{+m, p2, d, x} Some{Fc.Info{ds, n, b, _}}:
       St.args.some(Nat.is_lt(m, n), Maybe.default(&2, Bool, List.get(&2, Bool, ds, 1n+m), False{}), b, s, k, p, d, p2, x)
     case _ i0:
@@ -4334,14 +4450,39 @@ def Levels.of(n: Nat, +i: Nat) -> List<&2, Fl.Atom>:
     case 1n+p:
       Con{Fl.Atom.loc{i}, Levels.of(p, 1n+i)}
 
+def Sort.plain(so: Sort) -> Sort:
+  match so:
+    case Sort.num{_}:
+      Sort.any{}
+    case s:
+      s
+
+# es: m names for n values
+def Ents.plain(es: List<&2, Ent>, m: Nat, +n: Nat) -> List<&2, Ent>:
+  match es m:
+    case Con{Ent{Some{Fl.Atom.loc{+j}}, Node.any{}, so, up}, rest} 1n+p:
+      Con{Ent{Some{Fl.Atom.loc{j}}, Node.any{}, Sort.plain(so), up}, Ents.plain(rest, p, j)}
+    case Con{Ent{None{}, +nd, so, up}, rest} 1n+(+p):
+      +r = Ents.plain(rest, p, n)
+      Con{Ent{None{}, nd, Node.sort(nd, so, Tab{r, p, n}), up}, r}
+    case es0 _:
+      es0
+
+# the same names, but not which of the values that the block gets are numbers: so the blocks
+# that differ only in this have one plain version
+def Tab.plain(t: Tab) -> Tab:
+  match t:
+    case Tab{es, +m, +n}:
+      Tab{Ents.plain(es, m, n), m, n}
+
 # the plain version of a template
 def Tpl.plain(t: Tpl) -> Tpl:
   match t:
     # Tab.first counts the values of a frame from 1, those of a jump from 0
     case Tpl{Fl.Way.frame{}, Body.go{c, e, fs, _}, t2, _}:
-      Tpl{Fl.Way.run{}, Body.go{c, e, fs, 0n}, t2, True{}}
+      Tpl{Fl.Way.run{}, Body.go{c, e, fs, 0n}, Tab.plain(t2), True{}}
     case Tpl{_, b, t2, _}:
-      Tpl{Fl.Way.run{}, b, t2, True{}}
+      Tpl{Fl.Way.run{}, b, Tab.plain(t2), True{}}
 
 def Tpl.count(t: Tpl) -> Nat:
   match t:
@@ -5034,6 +5175,8 @@ def Body.start(b: Body, w: Fl.Way, +cx: Ctx, +t: Tab, sl: Bool, pl: Bool) -> May
       Some{Fun.start(f, Syms.snoc(vs, Sym.nam{0n}), t, sl, pl)}
     case Body.pap{+k, d, p}:
       Pap.start(Ctx.code(cx, Ctx.info(cx, k), k), Args.snoc(p, d, Sym.nam{0n}), t, sl, pl)
+    case Body.args{+k, p}:
+      Pap.start(Ctx.code(cx, Ctx.info(cx, k), k), p, t, sl, pl)
     case Body.frs{fs}:
       Some{St{Run.val{Sym.nam{0n}}, fs, t, Mode.new(sl, pl, None{})}}
     case Body.go{c, e, fs, n}:
@@ -5126,14 +5269,6 @@ def Rounds.run(n: Nat, +cx: Ctx, +u: Nat, b: Blocks) -> Blocks:
 #
 # The first block takes all the arguments that a call gives (Flat).
 
-# the arguments ss, dead or not (ds), as the list that a call gives
-def Args.zip(ds: List<&2, Bool>, ss: List<&2, Sym>) -> Sym:
-  match ds ss:
-    case Con{d, ds2} Con{x, ss2}:
-      Sym.con{Sym.quan(d), Sym.con{x, Args.zip(ds2, ss2)}}
-    case _ _:
-      Sym.nil()
-
 # the codes that test whether the values from i on are of the kinds ts: c when
 # they are, else no
 def Guards.code(ts: List<&2, Nt.Num>, +i: Nat, +no: Fl.Code, c: Fl.Code) -> Fl.Code:
@@ -5208,9 +5343,6 @@ def Worker.run(i: Fc.Info, +t: Tpl, +cx: Ctx, w: World, h: Chooser) -> Blocks:
 def Def.world(u: Nat, z: Nat) -> World:
   World{u, Memos.none{}, Nil{}, z, None{}}
 
-def Tab.args(n: Nat) -> Tab:
-  Tab.news(n, Tab{Nil{}, 0n, 0n}, Sort.any{}, None{})
-
 # the block that starts the def d. ds: the arguments that its calls give
 def Def.entry(+ds: List<&2, Bool>, c: Cd.Code) -> Tpl:
   +n = List.length(&2, Bool, ds)
@@ -5228,10 +5360,420 @@ def Def.code(d: Cd.Def) -> Cd.Code:
     case Cd.Def.run{_, c}:
       c
 
-# the blocks for the calls of the def d, of which i is known. z: how many acts
-# they may take
-def Def.calls(d: Cd.Def, +i: Fc.Info, +cx: Ctx, or: Oracle, +z: Nat) -> Blocks:
-  Rounds.run(Drive.depth(z), cx, 1n, Worker.run(i, Def.entry(Info.ds(i), Def.code(d)), cx, Def.world(1n, z), Chooser{or, Nil{}}))
+# the code that tests whether the values from i on are of the kinds ks: c when they are, else no
+def Kinds.code(ks: Kinds(), +i: Nat, +no: Fl.Code, c: Fl.Code) -> Fl.Code:
+  match ks:
+    case Nil{}:
+      c
+    case Con{Some{t}, rest}:
+      Fl.Code.num{t, Fl.Atom.loc{i}, Kinds.code(rest, 1n+i, no, c), no}
+    case Con{None{}, rest}:
+      Kinds.code(rest, 1n+i, no, c)
+
+# u: the block that knows the n arguments; r: its plain version, for all others
+def Loop.block(r: Placed, u: Nat, ks: Kinds(), +cx: Ctx, +n: Nat, h: Chooser) -> Blocks:
+  match r:
+    case Placed{v, w}:
+      +as = Levels.of(n, 0n)
+      Blocks{Some{[Fl.Block{Ctx.fn(cx, 0n), Fl.Way.run{}, n, Kinds.code(ks, 0n, Fl.Code.jump{Ctx.fn(cx, v), as}, Fl.Code.jump{Ctx.fn(cx, u), as})}]}, w, h}
+
+def Loop.placed(r: Placed, t: Tpl, ks: Kinds(), cx: Ctx, n: Nat, h: Chooser) -> Blocks:
+  match r:
+    case Placed{u, w}:
+      Loop.block(World.place(w, t), u, ks, cx, n, h)
+
+# the first block of the def k, whose loop knows that its arguments are of the kinds ks
+def Loop.first(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ks: Kinds(), cx: Ctx, w: World, h: Chooser) -> Blocks:
+  Loop.placed(World.place(w, Loop.tpl(k, ds, ks)), Loop.plain(k, ds), ks, cx, List.length(&2, Bool, ds), h)
+
+# Which loop
+#
+# A look at the code of a def, which finds its arguments that have to be numbers. It follows the
+# lists of arguments, and the defs that can go in place of calls. An argument that also gets a list,
+# or another argument that has to be no number, is none. When each round gets a number from a call,
+# there is no loop: the block that calls does not know its kind, so each round would only test more.
+# What the look finds is a choice: no proof looks at it.
+
+# a value of the code: it is the argument i of the def, a list, or what a call gives that has a
+# block of its own; of this one no kind is known
+type Arg is Data:
+  Arg.nam{i: Nat}
+  Arg.con{a: Arg, b: Arg}
+  Arg.call{}
+  Arg.any{}
+
+# ks: the kinds of numbers that the arguments have to be; n: at how many cases the look may still
+# go; cs: the arguments of the calls of the def by itself
+type Wish is Data:
+  Wish{ks: Kinds(), n: Nat, cs: List<&2, Arg>}
+
+# what a code ends with: the value that it gives, if it gives one
+type Wished is Data:
+  Wished{w: Wish, r: Maybe<&2, Arg>}
+
+def Arg.at(es: List<&2, Arg>, i: Nat) -> Arg:
+  match es i:
+    case Con{x, _} 0n:
+      x
+    case Con{_, rest} 1n+p:
+      Arg.at(rest, p)
+    case Nil{} _:
+      Arg.any{}
+
+# es: the n values of the code, the last one first
+def Arg.of(a: Cd.Atom, es: List<&2, Arg>, n: Nat) -> Arg:
+  match a:
+    case Cd.Atom.loc{i}:
+      Arg.at(es, Nat.sub(n, 1n+i))
+    case _:
+      Arg.any{}
+
+# the values of a frame or a closure, before those of r
+def Args.of(as: List<&2, Cd.Atom>, +es: List<&2, Arg>, +n: Nat, r: List<&2, Arg>) -> List<&2, Arg>:
+  match as:
+    case Nil{}:
+      r
+    case Con{a, rest}:
+      Args.of(rest, es, n, Con{Arg.of(a, es, n), r})
+
+# the list of the arguments of a call
+def Args.list(as: List<&2, Cd.Atom>, +es: List<&2, Arg>, +n: Nat) -> Arg:
+  match as:
+    case Nil{}:
+      Arg.any{}
+    case Con{a, rest}:
+      Arg.con{Arg.of(a, es, n), Args.list(rest, es, n)}
+
+def Args.any(n: Nat, es: List<&2, Arg>) -> List<&2, Arg>:
+  match n:
+    case 0n:
+      es
+    case 1n+p:
+      Args.any(p, Con{Arg.any{}, es})
+
+def Args.open(x: Arg, es: List<&2, Arg>) -> List<&2, Arg>:
+  match x:
+    case Arg.con{a, b}:
+      Con{b, Con{a, es}}
+    case _:
+      Con{Arg.any{}, Con{Arg.any{}, es}}
+
+# the argument i is a number of the kind t, if nothing else is known
+def Kinds.set(ks: Kinds(), i: Nat, t: Nt.Num) -> Kinds():
+  match ks i:
+    case Con{None{}, rest} 0n:
+      Con{Some{t}, rest}
+    case Con{k, rest} 1n+p:
+      Con{k, Kinds.set(rest, p, t)}
+    case ks0 _:
+      ks0
+
+def Wish.set(x: Arg, w: Wish, t: Nt.Num) -> Wish:
+  match x w:
+    case Arg.nam{i} Wish{ks, n, cs}:
+      Wish{Kinds.set(ks, i, t), n, cs}
+    case _ w0:
+      w0
+
+# the arguments in the list x are numbers of the kinds ts
+def Wish.sets(ts: List<&2, Nt.Num>, x: Arg, w: Wish) -> Wish:
+  match ts x:
+    case Con{t, rest} Arg.con{_, Arg.con{y, more}}:
+      Wish.sets(rest, more, Wish.set(y, w, t))
+    case _ _:
+      w
+
+# the def calls itself with the list x of arguments
+def Wish.call(x: Arg, w: Wish) -> Wish:
+  match w:
+    case Wish{ks, n, cs}:
+      Wish{ks, n, Con{x, cs}}
+
+# x is matched with a constructor
+def Wish.label(s: Nt.Special, x: Arg, w: Wish) -> Wish:
+  match s:
+    case Nt.Special.zero{}:
+      Wish.set(x, w, Nt.Num.nat{})
+    case Nt.Special.succ{}:
+      Wish.set(x, w, Nt.Num.nat{})
+    case Nt.Special.u32{}:
+      Wish.set(x, w, Nt.Num.u32{})
+    case _:
+      w
+
+def Wished.any(w: Wish) -> Wished:
+  Wished{w, Some{Arg.any{}}}
+
+# a call with the list x of a def of which i is known; own: of the def by itself
+def Wished.call(own: Bool, i: Maybe<&2, Fc.Info>, x: Arg, w: Wish, go: Cd.Code -> Arg -> Wish -> Wished) -> Wished:
+  match own i:
+    case True{} _:
+      Wished{Wish.call(x, w), Some{Arg.call{}}}
+    case False{} Some{Fc.Info{_, _, _, Some{Fc.Arith{ts, _}}}}:
+      Wished.any(Wish.sets(ts, x, w))
+    case False{} Some{Fc.Info{_, _, Some{Fc.Body{_, d}}, _}}:
+      go(Def.code(d), x, w)
+    case False{} _:
+      Wished{w, Some{Arg.call{}}}
+
+def Wished.join(a: Maybe<&2, Arg>, b: Wished) -> Wished:
+  match a b:
+    case None{} b0:
+      b0
+    case Some{x} Wished{w, None{}}:
+      Wished{w, Some{x}}
+    case Some{Arg.call{}} Wished{w, Some{Arg.call{}}}:
+      Wished{w, Some{Arg.call{}}}
+    case Some{_} Wished{w, Some{_}}:
+      Wished.any(w)
+
+# one of two ways
+def Wished.or(a: Wished, next: Wish -> Wished) -> Wished:
+  match a:
+    case Wished{w, r}:
+      Wished.join(r, next(w))
+
+# a frame gets the value
+def Wished.then(a: Wished, next: Arg -> Wish -> Wished) -> Wished:
+  match a:
+    case Wished{w, Some{x}}:
+      next(x)(w)
+    case Wished{w, None{}}:
+      Wished{w, None{}}
+
+# the code of a closure gives its value to others
+def Wished.clo(a: Wished) -> Wished:
+  match a:
+    case Wished{w, _}:
+      Wished{w, None{}}
+
+# one more case, if there may be one
+def Wish.case(w: Wish, next: Wish -> Wished) -> Wished:
+  match w:
+    case Wish{ks, 1n+p, cs}:
+      next(Wish{ks, p, cs})
+    case Wish{ks, 0n, cs}:
+      Wished{Wish{ks, 0n, cs}, None{}}
+
+def Ctx.is_own(cx: Ctx, k: List<&2, Word(8n)>) -> Bool:
+  match cx:
+    case Ctx{_, d, _}:
+      Nm.Name.same(Cd.Def.name(d), k)
+
+# c: a code of the def, or of one in place of a call; es: its n values, the last one first; q: how
+# deep to look into other defs
+def Code.wish(q: Nat, c: Cd.Code, +es: List<&2, Arg>, +n: Nat, +cx: Ctx, w: Wish) -> Wished:
+  match q c:
+    case 0n Cd.Code.call{+j, as}:
+      Wished.call(Ctx.is_own(cx, j), Ctx.info(cx, j), Args.list(as, es, n), w, d => x => v => Wished{v, Some{Arg.call{}}})
+    case 1n+p Cd.Code.call{+j, as}:
+      Wished.call(Ctx.is_own(cx, j), Ctx.info(cx, j), Args.list(as, es, n), w, d => x => v => Code.wish(p, d, [x], 1n, cx, v))
+    case _ Cd.Code.ret{a}:
+      Wished{w, Some{Arg.of(a, es, n)}}
+    case +p Cd.Code.push{f, +as, d}:
+      Wished.then(Code.wish(p, d, es, n, cx, w), r => v => Code.wish(p, f, Con{r, Args.of(as, es, n, Nil{})}, 1n+List.length(&2, Cd.Atom, as), cx, v))
+    case p Cd.Code.tup{_, _, _, d}:
+      Code.wish(p, d, Con{Arg.any{}, es}, 1n+n, cx, w)
+    case p Cd.Code.con{a, b, d}:
+      Code.wish(p, d, Con{Arg.con{Arg.of(a, es, n), Arg.of(b, es, n)}, es}, 1n+n, cx, w)
+    case +p Cd.Code.clo{_, f, +as, d}:
+      Wished.or(Wished.clo(Code.wish(p, f, Con{Arg.any{}, Args.of(as, es, n, Nil{})}, 1n+List.length(&2, Cd.Atom, as), cx, w)), v => Code.wish(p, d, Con{Arg.any{}, es}, 1n+n, cx, v))
+    case p Cd.Code.exp{_, _, d}:
+      Code.wish(p, d, Con{Arg.any{}, es}, 1n+n, cx, w)
+    case p Cd.Code.pap{_, _, _, d}:
+      Code.wish(p, d, Con{Arg.any{}, es}, 1n+n, cx, w)
+    case p Cd.Code.open{a, d}:
+      Code.wish(p, d, Args.open(Arg.of(a, es, n), es), 2n+n, cx, w)
+    case p Cd.Code.split{_, _, d}:
+      Code.wish(p, d, Args.any(2n, es), 2n+n, cx, w)
+    case p Cd.Code.unpair{_, d}:
+      Code.wish(p, d, Args.any(3n, es), 3n+n, cx, w)
+    case p Cd.Code.data{_, d}:
+      Code.wish(p, d, es, n, cx, w)
+    case +p Cd.Code.mat{_, _, h, m}:
+      Wished.or(Code.wish(p, h, es, n, cx, w), v => Code.wish(p, m, es, n, cx, v))
+    case +p Cd.Code.case{a, +j, +r, h, m}:
+      Wished.or(Wish.case(Wish.label(Nt.Special.of(j), Arg.of(a, es, n), w), v => Code.wish(p, h, Args.any(r, es), Nat.add(r, n), cx, v)), v => Code.wish(p, m, es, n, cx, v))
+    case p Cd.Code.rfl{_, d}:
+      Code.wish(p, d, es, n, cx, w)
+    case p Cd.Code.cut{+as, d}:
+      Code.wish(p, d, Args.of(as, es, n, Nil{}), List.length(&2, Cd.Atom, as), cx, w)
+    case +p Cd.Code.more{_, h, m}:
+      Wished.or(Code.wish(p, h, es, n, cx, w), v => Code.wish(p, m, es, n, cx, v))
+    case _ Cd.Code.stuck{}:
+      Wished{w, None{}}
+    case _ _:
+      Wished.any(w)
+
+# the list of the arguments of the def, from the one i on
+def Args.own(ds: List<&2, Bool>, +i: Nat) -> Arg:
+  match ds:
+    case Nil{}:
+      Arg.any{}
+    case Con{True{}, rest}:
+      Arg.con{Arg.any{}, Arg.con{Arg.any{}, Args.own(rest, 1n+i)}}
+    case Con{False{}, rest}:
+      Arg.con{Arg.any{}, Arg.con{Arg.nam{i}, Args.own(rest, 1n+i)}}
+
+def Kinds.none(ds: List<&2, Bool>) -> Kinds():
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{_, rest}:
+      Con{None{}, Kinds.none(rest)}
+
+# whether one of them is known
+def Kinds.some(ks: Kinds()) -> Bool:
+  match ks:
+    case Nil{}:
+      False{}
+    case Con{Some{_}, _}:
+      True{}
+    case Con{None{}, rest}:
+      Kinds.some(rest)
+
+def Kinds.at(ks: Kinds(), i: Nat) -> Maybe<&2, Nt.Num>:
+  match ks i:
+    case Con{k, _} 0n:
+      k
+    case Con{_, rest} 1n+p:
+      Kinds.at(rest, p)
+    case Nil{} _:
+      None{}
+
+def Kind.is_eq(a: Maybe<&2, Nt.Num>, b: Maybe<&2, Nt.Num>) -> Bool:
+  match a b:
+    case Some{t} Some{u}:
+      Nt.Num.is_eq(t, u)
+    case _ _:
+      False{}
+
+def Kinds.drop(ks: Kinds(), i: Nat) -> Kinds():
+  match ks i:
+    case Con{_, rest} 0n:
+      Con{None{}, rest}
+    case Con{k, rest} 1n+p:
+      Con{k, Kinds.drop(rest, p)}
+    case Nil{} _:
+      Nil{}
+
+def Kinds.keep(b: Bool, ks: Kinds(), i: Nat) -> Kinds():
+  match b:
+    case True{}:
+      ks
+    case False{}:
+      Kinds.drop(ks, i)
+
+# whether an argument of the kind k can get the value y
+def Arg.fits(y: Arg, k: Maybe<&2, Nt.Num>, ks: Kinds()) -> Bool:
+  match y:
+    case Arg.nam{j}:
+      Kind.is_eq(k, Kinds.at(ks, j))
+    case Arg.con{_, _}:
+      False{}
+    case _:
+      True{}
+
+# ks without the kinds that the arguments x do not have; i: the place of the first one of x
+def Kinds.call(x: Arg, +i: Nat, +ks: Kinds()) -> Kinds():
+  match x:
+    case Arg.con{_, Arg.con{y, rest}}:
+      Kinds.call(rest, 1n+i, Kinds.keep(Arg.fits(y, Kinds.at(ks, i), ks), ks, i))
+    case _:
+      ks
+
+def Kinds.calls(cs: List<&2, Arg>, ks: Kinds()) -> Kinds():
+  match cs:
+    case Nil{}:
+      ks
+    case Con{x, rest}:
+      Kinds.calls(rest, Kinds.call(x, 0n, ks))
+
+# whether the arguments x can have the kinds ks for the block that calls
+def Kinds.stay(ks: Kinds(), x: Arg) -> Bool:
+  match ks x:
+    case Con{Some{_}, _} Arg.con{_, Arg.con{Arg.call{}, _}}:
+      False{}
+    case Con{_, rest} Arg.con{_, Arg.con{_, more}}:
+      Kinds.stay(rest, more)
+    case _ _:
+      True{}
+
+# whether one of the calls can stay in the loop
+def Kinds.loop(cs: List<&2, Arg>, +ks: Kinds()) -> Bool:
+  match cs:
+    case Nil{}:
+      True{}
+    case Con{x, Nil{}}:
+      Kinds.stay(ks, x)
+    case Con{x, Con{+y, +rest}}:
+      Bool.any(Kinds.stay(ks, x), u => Kinds.loop(Con{y, rest}, ks))
+
+def Kinds.if(b: Bool, ks: Kinds()) -> Maybe<&2, Kinds()>:
+  match b:
+    case True{}:
+      Some{ks}
+    case False{}:
+      None{}
+
+def Wished.kinds(w: Wished) -> Maybe<&2, Kinds()>:
+  match w:
+    case Wished{Wish{ks, _, +cs}, _}:
+      +js = Kinds.calls(cs, Kinds.calls(cs, ks))
+      Kinds.if(Bool.all(Kinds.some(js), u => Kinds.loop(cs, js)), js)
+
+# at how many cases to look
+def Wish.cases() -> Nat:
+  8n
+
+def Loop.find.if(may: Bool, i: Fc.Info, cx: Ctx, d: Cd.Def) -> Maybe<&2, Kinds()>:
+  match may i:
+    # its first block has tests of its own (Arith.worker)
+    case True{} Fc.Info{_, _, _, Some{Fc.Arith{_, _}}}:
+      None{}
+    case True{} Fc.Info{+ds, _, _, _}:
+      Wished.kinds(Code.wish(1n, Def.code(d), [Args.own(ds, 0n)], 1n, cx, Wish{Kinds.none(ds), Wish.cases(), Nil{}}))
+    case False{} _:
+      None{}
+
+def Ctx.may(cx: Ctx) -> Bool:
+  match cx:
+    case Ctx{_, _, Infos{_, Loop.may{}}}:
+      True{}
+    case _:
+      False{}
+
+# the kinds that the arguments of the def d have to be, when it can call itself
+def Loop.find(d: Cd.Def, i: Fc.Info, +cx: Ctx) -> Maybe<&2, Kinds()>:
+  Loop.find.if(Ctx.may(cx), i, cx, d)
+
+# one kind for each of the arguments ds, of which there is one
+def Loop.fits(ks: Maybe<&2, Kinds()>, ds: List<&2, Bool>) -> Bool:
+  match ks ds:
+    case Some{js} Con{_, rest}:
+      Nat.is_eq(List.length(&2, Maybe<&2, Nt.Num>, js), 1n+List.length(&2, Bool, rest))
+    case _ _:
+      False{}
+
+# cx, when l is what is known of its def as a loop
+def Ctx.with(cx: Ctx, l: Loop) -> Ctx:
+  match cx:
+    case Ctx{o, d, Infos{t, _}}:
+      Ctx{o, d, Infos{t, l}}
+
+# the blocks for the calls of the def d, of which i is known; ks: what its loop knows
+def Loop.calls(fits: Bool, ks: Maybe<&2, Kinds()>, +d: Cd.Def, +i: Fc.Info, +cx: Ctx, or: Oracle, +z: Nat) -> Blocks:
+  match fits ks:
+    case True{} Some{+js}:
+      +cy = Ctx.with(cx, Loop.at{js})
+      Rounds.run(Drive.depth(z), cy, 1n, Loop.first(Cd.Def.name(d), Info.ds(i), js, cy, Def.world(1n, z), Chooser{or, Nil{}}))
+    case _ _:
+      Rounds.run(Drive.depth(z), cx, 1n, Worker.run(i, Def.entry(Info.ds(i), Def.code(d)), cx, Def.world(1n, z), Chooser{or, Nil{}}))
+
+# z: how many acts they may take
+def Def.calls(+d: Cd.Def, +i: Fc.Info, +cx: Ctx, or: Oracle, +z: Nat) -> Blocks:
+  +ks = Loop.find(d, i, cx)
+  Loop.calls(Loop.fits(ks, Info.ds(i)), ks, d, i, cx, or, z)
 
 # The value of a def
 # ------------------
@@ -5322,9 +5864,23 @@ def Acts.of(+z: Nat) -> Nat:
 def Oracle.of(n: Nat, z: Nat) -> Oracle:
   Oracle.fuel{n, Growth.of(z)}
 
+# own: what the scope of a def says of its own name. It has this name when the def can call itself
+def Loop.of(own: Maybe<&2, Fc.Info>) -> Loop:
+  match own:
+    case Some{_}:
+      Loop.may{}
+    case None{}:
+      Loop.no{}
+
 # the blocks of the def d know what i says of d itself
-def Info.own(ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) -> Nm.Trie<Fc.Info>:
-  Nm.Trie.set(Fc.Info, Cd.Def.name(d), Some{i}, ns)
+def Info.own(+ns: Nm.Trie<Fc.Info>, i: Fc.Info, d: Cd.Def) -> Infos:
+  +k = Cd.Def.name(d)
+  Infos{Nm.Trie.set(Fc.Info, k, Some{i}, ns), Loop.of(Nm.Trie.get(Fc.Info, k, ns))}
+
+def Infos.defs(ns: Infos) -> Nm.Trie<Fc.Info>:
+  match ns:
+    case Infos{t, _}:
+      t
 
 def Def.home(d: Cd.Def) -> Nt.Home:
   Nt.Home.def{Nt.Side.call{}, Cd.Def.name(d)}
@@ -5332,15 +5888,15 @@ def Def.home(d: Cd.Def) -> Nt.Home:
 def Val.home(d: Cd.Def) -> Nt.Home:
   Nt.Home.def{Nt.Side.value{}, Cd.Def.name(d)}
 
-def Call.opt(n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Opt:
+def Call.opt(n: Nat, +ns: Infos, +i: Fc.Info, +d: Cd.Def) -> Opt:
   match n:
     case 0n:
-      Opt{Fa.Def.call(ns, Info.ds(i), d), None{}}
+      Opt{Fa.Def.call(Infos.defs(ns), Info.ds(i), d), None{}}
     case 1n+p:
       +z = Fc.Def.size(d)
-      Blocks.opt(Def.calls(d, i, Ctx{Def.home(d), d, ns}, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.call(ns, Info.ds(i), d))
+      Blocks.opt(Def.calls(d, i, Ctx{Def.home(d), d, ns}, Oracle.of(1n+p, z), Acts.of(z)), u => Fa.Def.call(Infos.defs(ns), Info.ds(i), d))
 
-def Value.opt(n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Opt:
+def Value.opt(n: Nat, +ns: Infos, +i: Fc.Info, +d: Cd.Def) -> Opt:
   match n:
     case 0n:
       Opt{Fa.Def.value(Info.ds(i), d), None{}}

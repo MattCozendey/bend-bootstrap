@@ -286,6 +286,8 @@ def app.body(b: Dr.Body, +d: Bool, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, 
         xs => j => n => app.fun(d, c, e, t, sl, l, E, vs, ys, a, v, kf, xs, i, k, w, f, g, j, n)) : Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl}}, l, E, vs, u, a, v, kf)}(m)
     case Dr.Body.pap{+c, +d2, +e}:
       app.def(d2, d, bool.eq(d2, d, o), c, e, t, sl, l, E, vs, ys, a, v, kf, u, i, k, w, f, g, h, m)
+    case Dr.Body.args{c, e}:
+      K.no(Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.args{c, e}, t, sl}}, l, E, vs, u, a, v, kf), u, h)
     case Dr.Body.frs{fs}:
       K.no(Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.frs{fs}, t, sl}}, l, E, vs, u, a, v, kf), u, h)
     case Dr.Body.go{c, e, fs, n}:

@@ -274,7 +274,7 @@ def values.known(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d0: Bk.Def, kn:
   %Equal.sym(List<&2, Word(8n)>, k, Mc.name(ds, d0), n) : W.Block.done(p, E, Nt.Fn.def{Nt.Side.value{}, _, u}, b)
   values.of(Dr.Vals.run(all(ds, d0), 0n, Mc.name(ds, d0), all(ds, d0), ctx(ds, d0), Nil{}, Dr.Def.world(List.length(&2, Bool, all(ds, d0)), z), Dr.Chooser{o, Nil{}}), ds, d0, z, Dr.Def.part(Mc.name(ds, d0), False{}, 0n, all(ds, d0)),
     vals.run(all(ds, d0), 0n, Mc.name(ds, d0), all(ds, d0), ctx(ds, d0), Nil{}, Dr.Def.world(List.length(&2, Bool, all(ds, d0)), z), Dr.Chooser{o, Nil{}}, List.length(&2, Bool, all(ds, d0)), Dr.Def.part(Mc.name(ds, d0), False{}, 0n, all(ds, d0)), drop.none(all(ds, d0)), (Vn.nat.same(List.length(&2, Bool, all(ds, d0))), (Unit{}, Unit{})), Unit{}), bs, w, h, e, E,
-    (k, (d0, (Nt.Side.value{}, ((%sb : W.Def.at(_, k, d0); at), Equal.cong(List<&2, Bk.Def>, Dr.Ctx, y => W.Def.ctx(y, Nt.Side.value{}, d0), ds, D.Env.book(E), sb))))), own,
+    (k, (d0, (Nt.Side.value{}, (Mc.own.loop(D.Env.book(E), d0), ((%sb : W.Def.at(_, k, d0); at), Equal.cong(List<&2, Bk.Def>, Dr.Ctx, y => W.Def.ctx(y, Nt.Side.value{}, d0), ds, D.Env.book(E), sb)))))), own,
     (%n : {D.Info.of(D.Env.book(E), _) == Some{W.Def.info(ds, d0)} : Maybe<&2, Fc.Info>}; (%sb : {D.Info.of(_, k) == Some{W.Def.info(ds, d0)} : Maybe<&2, Fc.Info>}; hi)),
     (%n : {Cd.Def.find(D.Env.defs(E), _) == Some{W.Def.code(ds, d0)} : Maybe<&2, Cd.Def>}; (%sb : {Cd.Def.find(Nv.Book.code(_), k) == Some{W.Def.code(ds, d0)} : Maybe<&2, Cd.Def>}; hd)),
     (%n : W.Values.own(ds, _, d0, E); first), calls, p, u, b, has)

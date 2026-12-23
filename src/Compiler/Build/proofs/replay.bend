@@ -389,6 +389,20 @@ def worker.ok(i: Fc.Info, +t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Na
     case Fc.Info{_, _, _, None{}}:
       first.ok(t, cx, w, m, z, lg)
 
+# the first block of a loop
+def loop.block.ok(r: Dr.Placed, +u: Nat, +ks: Dr.Kinds(), +cx: Dr.Ctx, +n: Nat, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Loop.block(r, u, ks, cx, n, With(m, z, lg)), lg, h => Dr.Loop.block(r, u, ks, cx, n, h)):
+  match r:
+    case Dr.Placed{+v, +w}:
+      halt(Some{[Fl.Block{Dr.Ctx.fn(cx, 0n), Fl.Way.run{}, n, Dr.Kinds.code(ks, 0n, Fl.Code.jump{Dr.Ctx.fn(cx, v), Dr.Levels.of(n, 0n)}, Fl.Code.jump{Dr.Ctx.fn(cx, u), Dr.Levels.of(n, 0n)})}]}, w, m, z, lg)
+
+def loop.placed.ok(r: Dr.Placed, +t: Dr.Tpl, +ks: Dr.Kinds(), +cx: Dr.Ctx, +n: Nat, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Loop.placed(r, t, ks, cx, n, With(m, z, lg)), lg, h => Dr.Loop.placed(r, t, ks, cx, n, h)):
+  match r:
+    case Dr.Placed{+u, +w}:
+      loop.block.ok(Dr.World.place(w, t), u, ks, cx, n, m, z, lg)
+
+def loop.ok(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ks: Dr.Kinds(), +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Loop.first(k, ds, ks, cx, w, With(m, z, lg)), lg, h => Dr.Loop.first(k, ds, ks, cx, w, h)):
+  loop.placed.ok(Dr.World.place(w, Dr.Loop.tpl(k, ds, ks)), Dr.Loop.plain(k, ds), ks, cx, List.length(&2, Bool, ds), m, z, lg)
+
 def vals.ok(ds: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2, Bool>, +cx: Dr.Ctx, +bs: List<&2, Fl.Block>, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) ->
   Builds(Dr.Vals.run(ds, i, k, all, cx, bs, w, With(m, z, lg)), lg, h => Dr.Vals.run(ds, i, k, all, cx, bs, w, h)):
   match ds:

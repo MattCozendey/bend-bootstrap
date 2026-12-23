@@ -292,6 +292,8 @@ def fun.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -d: Bool, -G: Cd.Va
       map.use(D.Syms.den(kd, r, vs), xs => Cd.Val.fun{d, c, xs}, G, x, h, xs => a => f(c, xs))
     case Dr.Body.pap{+k, +e, p}:
       map.use(D.Sym.den(kd, r, p), xs => Cd.Val.pap{k, e, xs}, G, x, h, xs => a => g(k, e, xs))
+    case Dr.Body.args{_, _}:
+      no.use(G(x), x, h)
     case Dr.Body.frs{_}:
       no.use(G(x), x, h)
     case Dr.Body.go{_, _, _, _}:
@@ -329,6 +331,8 @@ def exp.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -G: Cd.Val -> Type,
     case Dr.Body.fun{_, _}:
       no.use(G(x), x, h)
     case Dr.Body.pap{_, _, _}:
+      no.use(G(x), x, h)
+    case Dr.Body.args{_, _}:
       no.use(G(x), x, h)
     case Dr.Body.frs{_}:
       no.use(G(x), x, h)

@@ -55,10 +55,10 @@ def Def.ctx(+ds: List<&2, Bk.Def>, s: Nt.Side, +d: Bk.Def) -> Dr.Ctx:
 def Def.at(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def) -> Data:
   {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}
 
-# cx is what Build gives the optimizer for a def of the book of E
+# cx is what Build gives the optimizer for a def of the book of E, or the same for a loop
 def Ctx.made(-cx: Dr.Ctx, +E: D.Env) -> Data:
-  Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, Nt.Side, s =>
-    R.P2(Def.at(D.Env.book(E), k, d), {cx == Def.ctx(D.Env.book(E), s, d) : Dr.Ctx})>>>
+  Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, Nt.Side, s => Sigma<&2, &2, Dr.Loop, l =>
+    R.P2(Def.at(D.Env.book(E), k, d), {cx == Dr.Ctx.with(Def.ctx(D.Env.book(E), s, d), l) : Dr.Ctx})>>>>
 
 # LAW: what Build gives is true
 law ctx.made:

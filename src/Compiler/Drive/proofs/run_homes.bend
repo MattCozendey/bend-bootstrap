@@ -51,7 +51,7 @@ def named.less(ss: List<&2, D.Spec>, -h: Nt.Home, +lo: Nat, +lo2: Nat, +l: T.Le(
       ((+u, (e, a)), r) = n
       ((u, (e, T.le.trans(lo2, lo, u, l, a))), named.less(rest, h, lo, lo2, l, r))
 
-def kept.fine(fit: Bool, +w: Dr.World, +o: Nt.Home, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +lo: Nat, +lo2: Nat, l: T.Le(lo2, lo), -plain: Unit -> List<&2, D.Spec>, u: R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), lo)), p: Fine(plain(Unit{}), o, lo2)) ->
+def kept.fine(fit: Bool, +w: Dr.World, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +lo: Nat, +lo2: Nat, l: T.Le(lo2, lo), -plain: Unit -> List<&2, D.Spec>, u: R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), lo)), p: Fine(plain(Unit{}), o, lo2)) ->
   Fine(B.Blocks.specs.if(fit, w, Dr.Ctx{o, d, ns}, plain), o, lo2):
   match fit:
     case True{}:
@@ -63,7 +63,7 @@ def kept.fine(fit: Bool, +w: Dr.World, +o: Nt.Home, +d: Cd.Def, +ns: Nm.Trie<Fc.
       p
 
 # the templates of the optimizer, or the plain ones where it gives up
-def blocks.fine(r: Dr.Blocks, +o: Nt.Home, +d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +lo: Nat, +lo2: Nat, l: T.Le(lo2, lo), -plain: Unit -> List<&2, D.Spec>, k: Sx.Kept(r, o, d, ns, lo), p: Fine(plain(Unit{}), o, lo2)) -> Fine(B.Blocks.specs(r, Dr.Ctx{o, d, ns}, plain), o, lo2):
+def blocks.fine(r: Dr.Blocks, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +lo: Nat, +lo2: Nat, l: T.Le(lo2, lo), -plain: Unit -> List<&2, D.Spec>, k: Sx.Kept(r, o, d, Dr.Infos.defs(ns), lo), p: Fine(plain(Unit{}), o, lo2)) -> Fine(B.Blocks.specs(r, Dr.Ctx{o, d, ns}, plain), o, lo2):
   match r:
     case Dr.Blocks{Some{+bs}, +w, _}:
       (u, _) = k
@@ -90,8 +90,8 @@ def def.fine(s: Nt.Side, n: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> Fine(B.De
       +z = Fc.Def.size(c)
       +i = S.Def.info(ds, d)
       +ns = B.Def.own(ds, d)
-      blocks.fine(Dr.Def.calls(c, i, S.Def.ctx(ds, Nt.Side.call{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), Def.home(Nt.Side.call{}, ds, d), c, ns, 1n, 1n, {==}, u => Ps.Side.specs(Nt.Side.call{}, ns, Dr.Info.ds(i), c),
-        Sx.calls.kept(i, c, ns, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), plain.fine(Nt.Side.call{}, ns, Dr.Info.ds(i), ds, d))
+      blocks.fine(Dr.Def.calls(c, i, S.Def.ctx(ds, Nt.Side.call{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), Def.home(Nt.Side.call{}, ds, d), c, B.Def.infos(ds, d), 1n, 1n, {==}, u => Ps.Side.specs(Nt.Side.call{}, ns, Dr.Info.ds(i), c),
+        Sx.calls.kept(i, c, ns, B.Def.loop(ds, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), plain.fine(Nt.Side.call{}, ns, Dr.Info.ds(i), ds, d))
     case Nt.Side.value{} 0n:
       plain.fine(Nt.Side.value{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, d)
     case Nt.Side.value{} 1n+(+p):
@@ -100,8 +100,8 @@ def def.fine(s: Nt.Side, n: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> Fine(B.De
       +i = S.Def.info(ds, d)
       +ns = B.Def.own(ds, d)
       +lo = List.length(&2, Bool, Dr.Info.ds(i))
-      blocks.fine(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), Def.home(Nt.Side.value{}, ds, d), c, ns, lo, 0n, T.le.zero(lo), u => Ps.Side.specs(Nt.Side.value{}, ns, Dr.Info.ds(i), c),
-        Sx.values.kept(i, c, ns, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), own.info(ds, d)), plain.fine(Nt.Side.value{}, ns, Dr.Info.ds(i), ds, d))
+      blocks.fine(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), Def.home(Nt.Side.value{}, ds, d), c, B.Def.infos(ds, d), lo, 0n, T.le.zero(lo), u => Ps.Side.specs(Nt.Side.value{}, ns, Dr.Info.ds(i), c),
+        Sx.values.kept(i, c, ns, B.Def.loop(ds, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), own.info(ds, d)), plain.fine(Nt.Side.value{}, ns, Dr.Info.ds(i), ds, d))
     case Nt.Side.tree{} 0n:
       plain.fine(Nt.Side.tree{}, B.Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, d)
     case Nt.Side.tree{} 1n+_:

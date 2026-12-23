@@ -182,7 +182,7 @@ def value.made(r: Dr.Blocks, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Ho
   There(Bp.Opt.blocks(Dr.Blocks.opt(r, x => Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))), Nt.Fn.value(Ow.Name(ds, d), u), t):
   match r:
     case Dr.Blocks{Some{+bs}, +w, Dr.Chooser{+or2, +lg}}:
-      (g, (_, (_, dn))) = kn
+      (g, (_, (_, (_, dn)))) = kn
       value.kept(Dr.Blocks.fit(bs), n, ds, hs, d, at, or, z, bs, w, Dr.Chooser{or2, lg}, lg, plain, q, g, a, dn, u, t, l, e, k)
     case Dr.Blocks{None{}, _, _}:
       k
@@ -190,7 +190,7 @@ def value.made(r: Dr.Blocks, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Ho
 # each argument of a def has its function
 def value.part(m: Nat, +n: Nat, +en: {m == n : Nat}, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), +u: Nat, +t: Dr.Tpl, a: Li.All(B.Def.specs(Nt.Side.value{}, m, ds, d), H.Tpls(n, ds, hs)),
   +e: {D.Value.tpl(Dr.Info.ds(S.Def.info(ds, d)), Ow.Name(ds, d), u) == Some{t} : Maybe<&2, Dr.Tpl>}, s: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u)) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
-  There(Bp.Opt.blocks(Dr.Value.opt(m, B.Def.own(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), Nt.Fn.value(Ow.Name(ds, d), u), t):
+  There(Bp.Opt.blocks(Dr.Value.opt(m, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), Nt.Fn.value(Ow.Name(ds, d), u), t):
   match m:
     case 0n:
       +xs = Dr.Info.ds(S.Def.info(ds, d))
@@ -200,10 +200,11 @@ def value.part(m: Nat, +n: Nat, +en: {m == n : Nat}, +ds: List<&2, Bk.Def>, +hs:
       +z = Fc.Def.size(c)
       +i = S.Def.info(ds, d)
       +ns = B.Def.own(ds, d)
+      +ow = B.Def.infos(ds, d)
       +xs = Dr.Info.ds(i)
-      %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, ns, i, c), Dr.Blocks.opt(Dr.Def.values(c, i, Dr.Ctx{Dr.Val.home(c), c, ns}, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.value(xs, c)), O.value.eq(p, ns, i, c)) : There(Bp.Opt.blocks(_), Nt.Fn.value(Ow.Name(ds, d), u), t)
+      %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, ow, i, c), Dr.Blocks.opt(Dr.Def.values(c, i, Dr.Ctx{Dr.Val.home(c), c, ow}, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.value(xs, c)), O.value.eq(p, ow, i, c)) : There(Bp.Opt.blocks(_), Nt.Fn.value(Ow.Name(ds, d), u), t)
       value.made(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), n, ds, hs, d, at, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), x => Ps.Side.specs(Nt.Side.value{}, ns, xs, c), {==},
-        Sx.values.kept(i, c, ns, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), H.own.info(ds, d)), a, u, t, get.less(xs, u, past.if(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, e)), s, part.at(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, {==}, e))
+        Sx.values.kept(i, c, ns, B.Def.loop(ds, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), H.own.info(ds, d)), a, u, t, get.less(xs, u, past.if(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, e)), s, part.at(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, {==}, e))
 
 # The two functions of a def that takes a list
 # --------------------------------------------

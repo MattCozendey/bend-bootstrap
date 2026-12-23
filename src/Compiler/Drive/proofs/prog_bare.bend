@@ -52,15 +52,15 @@ def opt.bare(r: Dr.Blocks, -flat: Unit -> List<&2, Fl.Block>, k: Bare(flat(Unit{
     case Dr.Blocks{None{}, _, _}:
       k
 
-def call.bare(n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def, k: Bare(Fa.Def.call(ns, Dr.Info.ds(i), d))) -> Bare(Bp.Opt.blocks(Dr.Call.opt(n, ns, i, d))):
+def call.bare(n: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def, k: Bare(Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d))) -> Bare(Bp.Opt.blocks(Dr.Call.opt(n, ns, i, d))):
   match n:
     case 0n:
       k
     case 1n+(+p):
-      %Equal.sym(Dr.Opt, Dr.Call.opt(1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(ns, Dr.Info.ds(i), d)), O.call.eq(p, ns, i, d)) : Bare(Bp.Opt.blocks(_))
-      opt.bare(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(ns, Dr.Info.ds(i), d), k)
+      %Equal.sym(Dr.Opt, Dr.Call.opt(1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)), O.call.eq(p, ns, i, d)) : Bare(Bp.Opt.blocks(_))
+      opt.bare(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d), k)
 
-def value.bare(n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def, k: Bare(Fa.Def.value(Dr.Info.ds(i), d))) -> Bare(Bp.Opt.blocks(Dr.Value.opt(n, ns, i, d))):
+def value.bare(n: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def, k: Bare(Fa.Def.value(Dr.Info.ds(i), d))) -> Bare(Bp.Opt.blocks(Dr.Value.opt(n, ns, i, d))):
   match n:
     case 0n:
       k
@@ -74,11 +74,11 @@ def plain.bare(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.
 def side.bare(s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +g: T.Body.at(ds, k, v)) -> Bare(Bp.Def.blocks(Bd.Known.of(n, ds), s, Cf.core(k, v))):
   match s:
     case Nt.Side.call{}:
-      call.bare(n, A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), T.Info.at(ds, k, v), Cf.code(ds, k, v),
+      call.bare(n, T.Infos.at(ds, k, v), T.Info.at(ds, k, v), Cf.code(ds, k, v),
         (%Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : Bare(Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), _, Cf.code(ds, k, v)));
           plain.bare(Nt.Side.call{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v))))
     case Nt.Side.value{}:
-      value.bare(n, A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), T.Info.at(ds, k, v), Cf.code(ds, k, v),
+      value.bare(n, T.Infos.at(ds, k, v), T.Info.at(ds, k, v), Cf.code(ds, k, v),
         (%Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : Bare(Fa.Def.value(_, Cf.code(ds, k, v)));
           plain.bare(Nt.Side.value{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v))))
     case Nt.Side.tree{}:

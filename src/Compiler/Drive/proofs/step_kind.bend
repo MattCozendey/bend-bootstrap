@@ -95,6 +95,8 @@ def fun.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -d: Bool, -u: Cd.Va
       S.map.use(D.Syms.den(kd, r, vs), z => Cd.Val.fun{d, f, z}, z => Of(z, Form.fun{}), u, h, xs => i => {==})
     case Dr.Body.pap{k, e, p}:
       S.map.use(D.Sym.den(kd, r, p), z => Cd.Val.pap{k, e, z}, z => Of(z, Form.fun{}), u, h, xs => i => {==})
+    case Dr.Body.args{k, p}:
+      K.no(Of(u, Form.fun{}), u, h)
     case Dr.Body.frs{fs}:
       K.no(Of(u, Form.fun{}), u, h)
     case Dr.Body.go{c, e, fs, n}:
@@ -109,6 +111,8 @@ def exp.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -u: Cd.Val, h: R.Is
     case Dr.Body.fun{f, vs}:
       K.no(Of(u, Form.exp{}), u, h)
     case Dr.Body.pap{k, e, p}:
+      K.no(Of(u, Form.exp{}), u, h)
+    case Dr.Body.args{k, p}:
       K.no(Of(u, Form.exp{}), u, h)
     case Dr.Body.frs{fs}:
       K.no(Of(u, Form.exp{}), u, h)

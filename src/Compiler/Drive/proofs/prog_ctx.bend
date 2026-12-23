@@ -143,24 +143,24 @@ def info.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, g: {Nm.T
 def name.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> {k == Cd.Def.name(Cf.code(ds, k, v)) : List<&2, Word(8n)>}:
   Sg.name.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v)
 
-def core.ok(+E: D.Env, +s: Nt.Side, +k: List<&2, Word(8n)>, +v: Bk.Term, +e: {Gh.bod(El.Book.get(D.Env.book(E), k)) == Some{v} : Maybe<Bk.Term>}, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))) == Some{Cf.core(k, v)} : Maybe<&2, Bk.Def>}) ->
-  R.Ctx.fits(S.Def.ctx(D.Env.book(E), s, Cf.core(k, v)), E):
+def core.ok(+E: D.Env, +l: Dr.Loop, +s: Nt.Side, +k: List<&2, Word(8n)>, +v: Bk.Term, +e: {Gh.bod(El.Book.get(D.Env.book(E), k)) == Some{v} : Maybe<Bk.Term>}, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))) == Some{Cf.core(k, v)} : Maybe<&2, Bk.Def>}) ->
+  R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, Cf.core(k, v)), l), E):
   ((%name.ok(D.Env.book(E), k, v) : {Cd.Def.find(D.Env.defs(E), _) == Some{Cf.code(D.Env.book(E), k, v)} : Maybe<&2, Cd.Def>}; own.ok(D.Env.book(E), k, v, e)),
     set.ok(Cd.Def.name(Cf.code(D.Env.book(E), k, v)), S.Def.info(D.Env.book(E), Cf.core(k, v)), Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(Cf.core(k, v)), S.Defs.ifaces(D.Env.book(E)))), D.Env.book(E),
       (%name.ok(D.Env.book(E), k, v) : {D.Info.of(D.Env.book(E), _) == Some{S.Def.info(D.Env.book(E), Cf.core(k, v))} : Maybe<&2, Fc.Info>}; info.ok(D.Env.book(E), k, v, g)), scope.ok(Bd.Def.names(Cf.core(k, v)), D.Env.book(E))))
 
-def def.ok(m: Maybe<Bk.Term>, +E: D.Env, +s: Nt.Side, +k: List<&2, Word(8n)>, -d: Bk.Def, +e: {Gh.bod(El.Book.get(D.Env.book(E), k)) == m : Maybe<Bk.Term>}, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>},
-  h: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))) == Some{d} : Maybe<&2, Bk.Def>}) -> R.Ctx.fits(S.Def.ctx(D.Env.book(E), s, d), E):
+def def.ok(m: Maybe<Bk.Term>, +E: D.Env, +l: Dr.Loop, +s: Nt.Side, +k: List<&2, Word(8n)>, -d: Bk.Def, +e: {Gh.bod(El.Book.get(D.Env.book(E), k)) == m : Maybe<Bk.Term>}, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>},
+  h: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))) == Some{d} : Maybe<&2, Bk.Def>}) -> R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, d), l), E):
   match m:
     case Some{+v}:
       %K.some.inj(Bk.Def, Cf.core(k, v), d, Equal.trans(Maybe<&2, Bk.Def>, Some{Cf.core(k, v)}, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), Some{Cf.core(k, v)}, g), h)) :
-        R.Ctx.fits(S.Def.ctx(D.Env.book(E), s, _), E)
-      core.ok(E, s, k, v, e, g)
+        R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, _), l), E)
+      core.ok(E, l, s, k, v, e, g)
     case None{}:
-      K.none.some(Bk.Def, R.Ctx.fits(S.Def.ctx(D.Env.book(E), s, d), E), d, Equal.trans(Maybe<&2, Bk.Def>, None{}, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), None{}, g), h))
+      K.none.some(Bk.Def, R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, d), l), E), d, Equal.trans(Maybe<&2, Bk.Def>, None{}, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), None{}, g), h))
 
 def S.ctx.made(cx, E, h):
   match h:
-    case (+k, (d, (+s, (at, e)))):
-      %Equal.sym(Dr.Ctx, cx, S.Def.ctx(D.Env.book(E), s, d), e) : R.Ctx.fits(_, E)
-      def.ok(Gh.bod(El.Book.get(D.Env.book(E), k)), E, s, k, d, {==}, Cf.get(D.Env.book(E), k), at)
+    case (+k, (d, (+s, (+l, (at, e))))):
+      %Equal.sym(Dr.Ctx, cx, Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, d), l), e) : R.Ctx.fits(_, E)
+      def.ok(Gh.bod(El.Book.get(D.Env.book(E), k)), E, l, s, k, d, {==}, Cf.get(D.Env.book(E), k), at)

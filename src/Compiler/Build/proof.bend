@@ -73,13 +73,33 @@ def end.ok(-r: Dr.Blocks, -g: Dr.Chooser -> Dr.Blocks, +plain: List<&2, Fl.Block
 # The calls and the value of a def
 # --------------------------------
 
-def calls.ok(+d: Cd.Def, +i: Fc.Info, +ns: Nm.Trie<Fc.Info>, +m: Nat, +a: Nat, +z: Nat) ->
-  {Again(Opt.log(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.fuel{m, a}, z), u => Fa.Def.call(ns, Dr.Info.ds(i), d))), c => Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.log{c}, z)), Fa.Def.call(ns, Dr.Info.ds(i), d)) == Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.fuel{m, a}, z), u => Fa.Def.call(ns, Dr.Info.ds(i), d)))} : Maybe<&2, List<&2, Fl.Block>>}:
-  end.ok(Dr.Rounds.run(Dr.Drive.depth(z), Dr.Ctx{Dr.Def.home(d), d, ns}, 1n, Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Def.world(1n, z), Re.With(m, a, Nil{}))), h => Dr.Rounds.run(Dr.Drive.depth(z), Dr.Ctx{Dr.Def.home(d), d, ns}, 1n, Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Def.world(1n, z), h)), Fa.Def.call(ns, Dr.Info.ds(i), d),
-    Re.rounds.ok(Dr.Drive.depth(z), Dr.Ctx{Dr.Def.home(d), d, ns}, 1n, Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Def.world(1n, z), Re.With(m, a, Nil{})), h => Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Def.world(1n, z), h), Nil{},
-      Re.worker.ok(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Def.world(1n, z), m, a, Nil{})))
+# plain: the plain code for the calls
+def calls.plain(+d: Cd.Def, +i: Fc.Info, +cx: Dr.Ctx, +m: Nat, +a: Nat, +z: Nat, +plain: List<&2, Fl.Block>) ->
+  {Again(Opt.log(Dr.Blocks.opt(Dr.Loop.calls(False{}, None{}, d, i, cx, Dr.Oracle.fuel{m, a}, z), u => plain)), c => Dr.Blocks.replayed(Dr.Loop.calls(False{}, None{}, d, i, cx, Dr.Oracle.log{c}, z)), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Loop.calls(False{}, None{}, d, i, cx, Dr.Oracle.fuel{m, a}, z), u => plain))} : Maybe<&2, List<&2, Fl.Block>>}:
+  end.ok(Dr.Rounds.run(Dr.Drive.depth(z), cx, 1n, Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), cx, Dr.Def.world(1n, z), Re.With(m, a, Nil{}))), h => Dr.Rounds.run(Dr.Drive.depth(z), cx, 1n, Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), cx, Dr.Def.world(1n, z), h)), plain,
+    Re.rounds.ok(Dr.Drive.depth(z), cx, 1n, Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), cx, Dr.Def.world(1n, z), Re.With(m, a, Nil{})), h => Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), cx, Dr.Def.world(1n, z), h), Nil{},
+      Re.worker.ok(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), cx, Dr.Def.world(1n, z), m, a, Nil{})))
 
-def values.ok(+d: Cd.Def, +i: Fc.Info, +ns: Nm.Trie<Fc.Info>, +m: Nat, +a: Nat, +z: Nat) ->
+# ks: the kinds of the loop. The log does not have them: the look at the code of d finds them again
+def calls.split(fits: Bool, ks: Maybe<&2, Dr.Kinds()>, +d: Cd.Def, +i: Fc.Info, +cx: Dr.Ctx, +m: Nat, +a: Nat, +z: Nat, +plain: List<&2, Fl.Block>) ->
+  {Again(Opt.log(Dr.Blocks.opt(Dr.Loop.calls(fits, ks, d, i, cx, Dr.Oracle.fuel{m, a}, z), u => plain)), c => Dr.Blocks.replayed(Dr.Loop.calls(fits, ks, d, i, cx, Dr.Oracle.log{c}, z)), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Loop.calls(fits, ks, d, i, cx, Dr.Oracle.fuel{m, a}, z), u => plain))} : Maybe<&2, List<&2, Fl.Block>>}:
+  match fits ks:
+    case True{} Some{+js}:
+      +cy = Dr.Ctx.with(cx, Dr.Loop.at{js})
+      end.ok(Dr.Rounds.run(Dr.Drive.depth(z), cy, 1n, Dr.Loop.first(Cd.Def.name(d), Dr.Info.ds(i), js, cy, Dr.Def.world(1n, z), Re.With(m, a, Nil{}))), h => Dr.Rounds.run(Dr.Drive.depth(z), cy, 1n, Dr.Loop.first(Cd.Def.name(d), Dr.Info.ds(i), js, cy, Dr.Def.world(1n, z), h)), plain,
+        Re.rounds.ok(Dr.Drive.depth(z), cy, 1n, Dr.Loop.first(Cd.Def.name(d), Dr.Info.ds(i), js, cy, Dr.Def.world(1n, z), Re.With(m, a, Nil{})), h => Dr.Loop.first(Cd.Def.name(d), Dr.Info.ds(i), js, cy, Dr.Def.world(1n, z), h), Nil{},
+          Re.loop.ok(Cd.Def.name(d), Dr.Info.ds(i), js, cy, Dr.Def.world(1n, z), m, a, Nil{})))
+    case True{} None{}:
+      calls.plain(d, i, cx, m, a, z, plain)
+    case False{} _:
+      calls.plain(d, i, cx, m, a, z, plain)
+
+def calls.ok(+d: Cd.Def, +i: Fc.Info, +ns: Dr.Infos, +m: Nat, +a: Nat, +z: Nat) ->
+  {Again(Opt.log(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.fuel{m, a}, z), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d))), c => Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.log{c}, z)), Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)) == Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, Dr.Oracle.fuel{m, a}, z), u => Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d)))} : Maybe<&2, List<&2, Fl.Block>>}:
+  +ks = Dr.Loop.find(d, i, Dr.Ctx{Dr.Def.home(d), d, ns})
+  calls.split(Dr.Loop.fits(ks, Dr.Info.ds(i)), ks, d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, m, a, z, Fa.Def.call(Dr.Infos.defs(ns), Dr.Info.ds(i), d))
+
+def values.ok(+d: Cd.Def, +i: Fc.Info, +ns: Dr.Infos, +m: Nat, +a: Nat, +z: Nat) ->
   {Again(Opt.log(Dr.Blocks.opt(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.fuel{m, a}, z), u => Fa.Def.value(Dr.Info.ds(i), d))), c => Dr.Blocks.replayed(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.log{c}, z)), Fa.Def.value(Dr.Info.ds(i), d)) == Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.fuel{m, a}, z), u => Fa.Def.value(Dr.Info.ds(i), d)))} : Maybe<&2, List<&2, Fl.Block>>}:
   end.ok(Dr.Rounds.run(Dr.Drive.depth(z), Dr.Ctx{Dr.Val.home(d), d, ns}, List.length(&2, Bool, Dr.Info.ds(i)), Dr.Vals.run(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), Dr.Ctx{Dr.Val.home(d), d, ns}, Nil{}, Dr.Def.world(List.length(&2, Bool, Dr.Info.ds(i)), z), Re.With(m, a, Nil{}))), h => Dr.Rounds.run(Dr.Drive.depth(z), Dr.Ctx{Dr.Val.home(d), d, ns}, List.length(&2, Bool, Dr.Info.ds(i)), Dr.Vals.run(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), Dr.Ctx{Dr.Val.home(d), d, ns}, Nil{}, Dr.Def.world(List.length(&2, Bool, Dr.Info.ds(i)), z), h)), Fa.Def.value(Dr.Info.ds(i), d),
     Re.rounds.ok(Dr.Drive.depth(z), Dr.Ctx{Dr.Val.home(d), d, ns}, List.length(&2, Bool, Dr.Info.ds(i)), Dr.Vals.run(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), Dr.Ctx{Dr.Val.home(d), d, ns}, Nil{}, Dr.Def.world(List.length(&2, Bool, Dr.Info.ds(i)), z), Re.With(m, a, Nil{})), h => Dr.Vals.run(Dr.Info.ds(i), 0n, Cd.Def.name(d), Dr.Info.ds(i), Dr.Ctx{Dr.Val.home(d), d, ns}, Nil{}, Dr.Def.world(List.length(&2, Bool, Dr.Info.ds(i)), z), h), Nil{},
@@ -88,7 +108,7 @@ def values.ok(+d: Cd.Def, +i: Fc.Info, +ns: Nm.Trie<Fc.Info>, +m: Nat, +a: Nat, 
 # The sides of a def
 # ------------------
 
-def call.again(lg: Log(), +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {Sp.Side.replay(Nt.Side.call{}, lg, ns, i, d) == Again(lg, c => Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(Fc.Def.size(d)))), Fa.Def.call(Dr.Info.own(ns, i, d), Dr.Info.ds(i), d)) : Maybe<&2, List<&2, Fl.Block>>}:
+def call.again(lg: Log(), +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {Sp.Side.replay(Nt.Side.call{}, lg, ns, i, d) == Again(lg, c => Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(Fc.Def.size(d)))), Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)) : Maybe<&2, List<&2, Fl.Block>>}:
   match lg:
     case Some{cs}:
       {==}
@@ -106,10 +126,10 @@ def value.again(lg: Log(), +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {S
 def Told.right(s: Nt.Side, -o: Dr.Opt, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Data:
   {Sp.Side.replay(s, Opt.log(o), ns, i, d) == Some{Sp.Opt.blocks(o)} : Maybe<&2, List<&2, Fl.Block>>}
 
-def call.ok(+m: Nat, +a: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Told.right(Nt.Side.call{}, Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Info.own(ns, i, d), Dr.Info.ds(i), d)), ns, i, d):
-  Equal.trans(Maybe<&2, List<&2, Fl.Block>>, Sp.Side.replay(Nt.Side.call{}, Opt.log(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Info.own(ns, i, d), Dr.Info.ds(i), d))), ns, i, d),
-    Again(Opt.log(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Info.own(ns, i, d), Dr.Info.ds(i), d))), c => Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(Fc.Def.size(d)))), Fa.Def.call(Dr.Info.own(ns, i, d), Dr.Info.ds(i), d)), Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Info.own(ns, i, d), Dr.Info.ds(i), d)))},
-    call.again(Opt.log(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Info.own(ns, i, d), Dr.Info.ds(i), d))), ns, i, d), calls.ok(d, i, Dr.Info.own(ns, i, d), m, a, Dr.Acts.of(Fc.Def.size(d))))
+def call.ok(+m: Nat, +a: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Told.right(Nt.Side.call{}, Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), ns, i, d):
+  Equal.trans(Maybe<&2, List<&2, Fl.Block>>, Sp.Side.replay(Nt.Side.call{}, Opt.log(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d))), ns, i, d),
+    Again(Opt.log(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d))), c => Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(Fc.Def.size(d)))), Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), Some{Sp.Opt.blocks(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)))},
+    call.again(Opt.log(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d))), ns, i, d), calls.ok(d, i, Dr.Info.own(ns, i, d), m, a, Dr.Acts.of(Fc.Def.size(d))))
 
 def value.ok(+m: Nat, +a: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Told.right(Nt.Side.value{}, Dr.Blocks.opt(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), ns, i, d):
   Equal.trans(Maybe<&2, List<&2, Fl.Block>>, Sp.Side.replay(Nt.Side.value{}, Opt.log(Dr.Blocks.opt(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.fuel{m, a}, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d))), ns, i, d),

@@ -218,23 +218,23 @@ def value.made(r: Dr.Blocks, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Ho
 # --------------------
 
 def call.right(+p: Nat, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), a: Li.All(B.Def.specs(Nt.Side.call{}, 1n+p, ds, d), H.Tpls(n, ds, hs)), +u: Nat, +b: Fl.Block,
-  has: Get(Bp.Opt.blocks(Dr.Call.opt(1n+p, B.Def.own(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), u, b), +w: Pr.Block.in(b, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))) -> Right(n, ds, hs, Nt.Fn.def{Nt.Side.call{}, Ow.Name(ds, d), u}, b):
+  has: Get(Bp.Opt.blocks(Dr.Call.opt(1n+p, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), u, b), +w: Pr.Block.in(b, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))) -> Right(n, ds, hs, Nt.Fn.def{Nt.Side.call{}, Ow.Name(ds, d), u}, b):
   +c = S.Def.code(ds, d)
   +z = Fc.Def.size(c)
   +i = S.Def.info(ds, d)
   +ns = B.Def.own(ds, d)
   call.made(Dr.Def.calls(c, i, S.Def.ctx(ds, Nt.Side.call{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), n, ds, hs, d, at, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), x => Fa.Def.call(ns, Dr.Info.ds(i), c), x => Ps.Side.specs(Nt.Side.call{}, ns, Dr.Info.ds(i), c), {==}, a, u, b,
-    (%O.call.eq(p, ns, i, c) : Get(Bp.Opt.blocks(_), u, b); has), a2 => has2 => plain.right(n, ds, hs, ok, Nt.Side.call{}, ns, d, at, infos.own(n, ds, hs, d, at), a2, u, b, has2, w))
+    (%O.call.eq(p, B.Def.infos(ds, d), i, c) : Get(Bp.Opt.blocks(_), u, b); has), a2 => has2 => plain.right(n, ds, hs, ok, Nt.Side.call{}, ns, d, at, infos.own(n, ds, hs, d, at), a2, u, b, has2, w))
 
 def value.right(+p: Nat, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), a: Li.All(B.Def.specs(Nt.Side.value{}, 1n+p, ds, d), H.Tpls(n, ds, hs)), +u: Nat, +b: Fl.Block,
-  has: Get(Bp.Opt.blocks(Dr.Value.opt(1n+p, B.Def.own(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), u, b), +w: Pr.Block.in(b, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))) -> Right(n, ds, hs, Nt.Fn.def{Nt.Side.value{}, Ow.Name(ds, d), u}, b):
+  has: Get(Bp.Opt.blocks(Dr.Value.opt(1n+p, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), u, b), +w: Pr.Block.in(b, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))) -> Right(n, ds, hs, Nt.Fn.def{Nt.Side.value{}, Ow.Name(ds, d), u}, b):
   +c = S.Def.code(ds, d)
   +z = Fc.Def.size(c)
   +i = S.Def.info(ds, d)
   +ns = B.Def.own(ds, d)
   value.made(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), n, ds, hs, d, at, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), x => Fa.Def.value(Dr.Info.ds(i), c), x => Ps.Side.specs(Nt.Side.value{}, ns, Dr.Info.ds(i), c), {==},
-    Sx.values.kept(i, c, ns, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), H.own.info(ds, d)), a, u, b,
-    (%O.value.eq(p, ns, i, c) : Get(Bp.Opt.blocks(_), u, b); has), a2 => has2 => plain.right(n, ds, hs, ok, Nt.Side.value{}, ns, d, at, infos.own(n, ds, hs, d, at), a2, u, b, has2, w))
+    Sx.values.kept(i, c, ns, B.Def.loop(ds, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), H.own.info(ds, d)), a, u, b,
+    (%O.value.eq(p, B.Def.infos(ds, d), i, c) : Get(Bp.Opt.blocks(_), u, b); has), a2 => has2 => plain.right(n, ds, hs, ok, Nt.Side.value{}, ns, d, at, infos.own(n, ds, hs, d, at), a2, u, b, has2, w))
 
 def def.right(s: Nt.Side, m: Nat, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), a: Li.All(B.Def.specs(s, m, ds, d), H.Tpls(n, ds, hs)), +u: Nat, +b: Fl.Block,
   has: Get(Bp.Def.blocks(Bd.Known.of(m, ds), s, d), u, b), +w: Pr.Block.in(b, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))) -> Right(n, ds, hs, Nt.Fn.def{s, Ow.Name(ds, d), u}, b):
