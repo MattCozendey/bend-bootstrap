@@ -117,8 +117,15 @@ How it was measured: each benchmark got a `main` of README 1.3 that does not rea
 - [ ] **Arrays.** In the book, an array is a binary tree (`ALeaf`, `ANode`), and each read or write walks it from the root. The untrusted compiler writes an array in place. This is the 540 times of `editdist`. It needs the update in place.
 - [ ] **The longest pause** is one full collection. Each module has the collector that the backend has. The only number is from the backend in a session: one collection moves 5.5 million words, in the most expensive edit of a book of 11,690 defs. No time is known for a module. No design yet.
 - [ ] **Floats and SIMD.** Not measured: no program with `F32` went through the backend.
-- Threads and the GPU are Step 9 (see "Later"). Whether Step 9 comes sooner has no decision.
 - More ideas for the speed of a module are under "Tentative": a self-call as a loop, and loops that build a list in order.
+
+### Native code, threads and the GPU (Step 9)
+
+The owner moved this step up from the end of the plan. It belongs to the speed of compiled programs: a module has one thread and no GPU. No order is decided between this step and the tasks of the section above. The text of the step is from before PR #12 and keeps the words of its time.
+
+- **Step 9 (100% Proven Composite Native + GPU Backend — Zero Unproven Targets):**
+  - **Formalized GPU (`src/Spirv/` + `src/Ptx/`):** formalize pure data-parallel subsets of **SPIR-V** (universal GPU target across Vulkan / Metal / DX12 / WebGPU — NVIDIA, AMD, Intel, Apple Silicon) and **PTX** (NVIDIA's CUDA ISA, backed by NVIDIA Research's formal PTX memory model, for direct CUDA execution with zero Vulkan translation) in Bend2 (disjoint buffers indexed by invocation/thread ID, zero locks/races — much smaller than `src/Wasm/`) and prove the same 4 `README.md` 2.5 laws for `on simt(gpu):` kernels. Large buffers stay GPU-resident behind opaque `GpuBuf` handles across `Do` turns to avoid copy overhead.
+  - **Formalized Native CPU (`src/X86/`):** adapt an **x86-64** formal subset from `anthropics/rattle`'s Apache-2.0 `x86-model/` (avoiding any unproven C compiler in the trust chain), delivering real OS threads (`fork_join(cpu)`), native SIMD, and direct zero-copy DMA submission into Vulkan/SPIR-V alongside the already-proven Wasm 3.0 host target.
 
 ### The first compile
 
@@ -298,12 +305,6 @@ const sort = (items: List<Nat>): {
   sameItems: Erased<IsPermutation<items, result>>,
 } => ...
 ```
-
-### Later (Step 9)
-
-- **Step 9 (100% Proven Composite Native + GPU Backend — Zero Unproven Targets):**
-  - **Formalized GPU (`src/Spirv/` + `src/Ptx/`):** formalize pure data-parallel subsets of **SPIR-V** (universal GPU target across Vulkan / Metal / DX12 / WebGPU — NVIDIA, AMD, Intel, Apple Silicon) and **PTX** (NVIDIA's CUDA ISA, backed by NVIDIA Research's formal PTX memory model, for direct CUDA execution with zero Vulkan translation) in Bend2 (disjoint buffers indexed by invocation/thread ID, zero locks/races — much smaller than `src/Wasm/`) and prove the same 4 `README.md` 2.5 laws for `on simt(gpu):` kernels. Large buffers stay GPU-resident behind opaque `GpuBuf` handles across `Do` turns to avoid copy overhead.
-  - **Formalized Native CPU (`src/X86/`):** adapt an **x86-64** formal subset from `anthropics/rattle`'s Apache-2.0 `x86-model/` (avoiding any unproven C compiler in the trust chain), delivering real OS threads (`fork_join(cpu)`), native SIMD, and direct zero-copy DMA submission into Vulkan/SPIR-V alongside the already-proven Wasm 3.0 host target.
 
 ---
 
