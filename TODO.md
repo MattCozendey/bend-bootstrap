@@ -217,6 +217,24 @@ The owner's decisions of 2026-12-23 on the solver:
 - The solver gives three kinds of output. A fact is a `found` or a `none`, and it is proven. A hint comes with `unknown`, and it is not proven. A suggestion is a change to source with its evidence: an agent takes it or not, and a change to a law needs the owner. Only facts go to the backend.
 - A certain answer implies the theory of `bendtt.lean` (`Book.WellTyped` and `Book.Live`), not its function `Book.check`. That function refuses for fuel what a faster algorithm can accept.
 - The Lean verdict accepts the book of the first solver once. From then on each solver checks the book of the next one, and the Lean verdict is an option. This needs a new step in `README.md`, which only the owner writes.
+- The solver is one part under the Solver Contract (`src/solver_contract/`, the files of `parable`): one domain, the four operations, and one `Meets(domain, solver)`. A position of the domain is a def's name and a claim, Proven or True (`src/Solver/spec.bend`). A world gives the bodies of the open defs, which are the holes.
+- Proven: some defs of the filled book, the def among them, are a book of their own in which each def is typed and live. The typing rules are Bend types, rule for rule from `bendtt.lean` (`src/Theory/impl.bend`), not a copy of the kernel's algorithm, so that any algorithm that can show a typing gives a certain answer. The live check is the kernel's function (`src/Theory/live.bend`).
+- True: the def's type has no counterexample. A counterexample is typed arguments at which the type is an equation, and two different plain values that `Eval` gives for its sides.
+- The three laws, whose statements are all that the owner reviews of this work: `Meets(domain, solver)` in Bend2; in Lean `proven_is_well_typed` (a proof of Proven gives a part of the book, with the def in it, that is `WellTyped` and `Live`) and `counter_has_no_proof` (a counterexample says that no well-typed, live book that holds its defs has a proof of the type). A too wide rule of the theory makes the first Lean law unprovable; a too narrow one only gives more `unknown`.
+- Each `none` on a True claim comes with a counterexample, which the page lists. The contract's `none` is a function, and Lean reads no fact out of a function.
+- Nothing is written in an easy form first, and the work of a proof is no reason for a weaker design. Where the meaning is a function, as the live check, that function is also the solver's code. Another algorithm for the same job comes only with a measured gain and a proof that it is equal.
+
+The work, in the order that its parts need each other. Packages 2 and 3 and the search of 5 can run at the same time.
+
+- [x] **1. The theory, True and the domain** (`src/Theory/`, `src/Solver/`). `Meets` holds for the domain with the solver that says nothing.
+- [ ] **2. The two Lean laws.** Their statements are approved. They come before the large Bend2 proofs, so that an error in the theory shows early.
+- [ ] **3. The lemma library in Bend2:** substitution, reduction, conversion, and the substitution lemma for typing. `src/Theory/proofs/par.bend` has the first facts. Next: reduction under each term form, and that each step of `Eval` is a reduction, which lets the solver convert by running compiled code.
+- [ ] **4. The checker,** written for speed from the start: an environment machine, hashed terms, compiled evaluation of closed terms. It is proven once, and checks no certificate at run time.
+- [ ] **5. The refuter:** an untrusted search, and a proven replay of the one counterexample that it finds.
+- [ ] **6. The session:** exact read sets for each def, a store by content, and the laws "incremental equals fresh" and "an untouched read set is not checked again".
+- [ ] **7. `Meets(domain, solver)`** over all of it.
+
+The JS checker to beat, on this project's cloud machine, one run each, with the parse: Bend's five checker benchmarks (`bend/bench/checker/`) take 0.8 to 2.2 s, for sources of 0.06 to 5.67 MB (`defs_12800`: 2.47 MB in 0.8 s). The backend takes 0.5 to 0.6 s for each MB of book today, so a cold check on one core is the hard case. Edits, all cores, a store by content and refutation are where the JS checker has nothing.
 
 - **Step 8a (Core — Checker, Refuter–Synthesizer & `std://` Stdlib):**
   - Proven Bend2 type-checker (`bendtt.lean` rules) + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server and feeding typed facts to the optimizer — operating purely on Core `Book` / `DefDelta` with zero surface-syntax coupling.
