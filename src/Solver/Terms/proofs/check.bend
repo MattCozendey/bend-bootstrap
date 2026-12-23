@@ -2,7 +2,9 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
+import ../../../Theory/proofs/par.bend as P
 import ../../../Theory/proofs/meta_subst.bend as MS
+import ../../../Theory/proofs/meta_conv.bend as MC
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../impl.bend as T
 import ../show.bend as Sh
@@ -12,8 +14,13 @@ import ../values.bend as V
 import ../conv.bend as C
 import ../check.bend as Ck
 import ../scopes.bend as S
+import ./subst.bend as Sp
+import ./machine.bend as Mp
+import ./scoped.bend as Ss
 import ./conv.bend as Cv
 import ./sound.bend as Sd
+import ./fits.bend as Ft
+import ./labels.bend as La
 
 # The typing rules are sound for the theory
 # =========================================
@@ -72,7 +79,8 @@ def shift_up(+X: Bk.Term, +k: Nat) -> {Th.Term.up(Ev.Term.shift(X, k, 0n)) == Ev
   MS.shift_merge(X, 0n, k, 0n, 1n)
 
 # a term of a scope, with the variables of the scope as its values, is the term. An equation
-# of the kernel's substitution, as Sd.Bind1: taken, and true of one term below (ident_at)
+# of the kernel's substitution, as Sd.Bind1: a template parameter of the lemmas here, proven in
+# ./ident.bend (ident), and true of one term below (ident_at)
 def Ident(ns: Sh.Names) -> Type:
   @l: Nat -> @t: T.Tm -> @env: List<&2, M.Val> -> V.Tm.Closed(ns, t, l) -> S.Env.Vars(l, env) -> {V.Val.back(ns, l, M.Val.Lazy{t, env}) == Mn.Tm.back(ns, t) : Bk.Term}
 
@@ -637,6 +645,340 @@ def job_prj(-ds: List<&2, Bk.Def>, +ns: Sh.Names, +tt: M.Table<T.Tm>, +tb: M.Tab
     case (ok, (cl, (((sD, (clB, senv)), _), scod))):
       prj_if(ds, ns, tt, tb, p, c, h, q, r, D, B, env, cod, log, (ok, (cl, (sD, (clB, (senv, scod))))), ih, Ev.Quan.live(q), {==})
 
+# Binders, calls and pairs
+# -------------------------
+# written by scratchpad/checkproof2/gen5.py
+
+def bind_ok(-ns: Sh.Names, c: Ck.Scope, -A: M.Val, ok: S.Scope.Ok(ns, c), sA: S.Val.In(ns, c, A)) -> S.Scope.Ok(ns, Ck.Scope.bind(c, A)):
+  match c:
+    case Ck.Scope{l, types, env}:
+      match ok:
+        case (tk, vs):
+          ((sA, tk), ({==}, vs))
+
+def bind_in(-ns: Sh.Names, c: Ck.Scope, -A: M.Val, -t: T.Tm, cl: V.Tm.Closed(ns, t, 1n+Ck.Scope.size(c))) -> S.Tm.In(ns, Ck.Scope.bind(c, A), 0n, t):
+  match c:
+    case Ck.Scope{l, types, env}:
+      cl
+
+def bind_val(-ns: Sh.Names, c: Ck.Scope, -A: M.Val, -W: M.Val, s: V.Val.Scoped(ns, 1n+Ck.Scope.size(c), W)) -> S.Val.In(ns, Ck.Scope.bind(c, A), W):
+  match c:
+    case Ck.Scope{l, types, env}:
+      s
+
+# a typing in the scope with one more variable: the context has the term of its type first
+def bind_has(-ds: List<&2, Bk.Def>, -ns: Sh.Names, c: Ck.Scope, -A: M.Val, -t: Bk.Term, -W: M.Val, p: S.Val.Has(ds, ns, Ck.Scope.bind(c, A), t, W)) -> Th.Typed<ds, Con{V.Val.back(ns, Ck.Scope.size(c), A), S.Scope.ctx(ns, c)}, t, V.Val.back(ns, 1n+Ck.Scope.size(c), W)>:
+  match c:
+    case Ck.Scope{l, types, env}:
+      p
+
+# a typing under a type that is the same term
+def Typed.in(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -X: Bk.Term, -Y: Bk.Term, -t: Bk.Term, -A: Bk.Term, e: {X == Y : Bk.Term}, p: Th.Typed<ds, Con{X, G}, t, A>) -> Th.Typed<ds, Con{Y, G}, t, A>:
+  %e : Th.Typed<ds, Con{_, G}, t, A>
+  p
+
+def kind_back(-ns: Sh.Names, -l: Nat, q: Bk.Quan, -g: M.Val) -> {V.Val.back(ns, l, Ck.Val.kindof(q, M.Val.Typ{g})) == Th.Term.kindof(q, Bk.Term.Typ{V.Val.back(ns, l, g)}) : Bk.Term}:
+  match q:
+    case Bk.Quan.Q0{}:
+      {==}
+    case Bk.Quan.Q1{}:
+      {==}
+    case Bk.Quan.Q2{}:
+      {==}
+
+def kind_in(-ns: Sh.Names, -l: Nat, q: Bk.Quan, -K0: M.Val, sK: V.Val.Scoped(ns, l, K0)) -> V.Val.Scoped(ns, l, Ck.Val.kindof(q, K0)):
+  match q:
+    case Bk.Quan.Q0{}:
+      t1_in(ns, l)
+    case Bk.Quan.Q1{}:
+      sK
+    case Bk.Quan.Q2{}:
+      t2_in(ns, l)
+
+def gives_map(-P: Type, -Q: Type, r: Ck.Res, post: S.Res.Gives(r, P), f: P -> Q) -> S.Res.Gives(r, Q):
+  match r:
+    case Ck.Res.ok{lg}:
+      f(post)
+    case Ck.Res.ty{B, lg}:
+      f(post)
+    case Ck.Res.no{}:
+      Unit{}
+    case Ck.Res.stop{}:
+      Unit{}
+
+# the value of a variable of the scope is that variable
+def of_var(~ns: Sh.Names, ~id: Ident(ns), c: Ck.Scope, +i: Nat, ok: S.Scope.Ok(ns, c), +cl: S.Tm.In(ns, c, 0n, T.Tm.Var{i})) -> {V.Val.back(ns, Ck.Scope.size(c), M.Env.at(Ck.Scope.env(c), i)) == Bk.Term.Var{i} : Bk.Term}:
+  match c:
+    case Ck.Scope{+l, types, +env}:
+      match ok:
+        case (_, +vs):
+          %Mp.at_back(ns, l, env, i, (%Equal.sym(Nat, V.Env.len(env), l, vars_len(l, env, vs)) : {Nat.is_lt(i, _) == True{} : Bool}; cl)) : {_ == Bk.Term.Var{i} : Bk.Term}
+          id(l, T.Tm.Var{i}, env, cl, vs)
+
+def of_var_scoped(-ns: Sh.Names, c: Ck.Scope, i: Nat, ok: S.Scope.Ok(ns, c)) -> S.Val.In(ns, c, M.Env.at(Ck.Scope.env(c), i)):
+  match c:
+    case Ck.Scope{l, types, +env}:
+      match ok:
+        case (_, vs):
+          Ss.at_scoped(ns, l, env, i, vars_scoped(ns, l, env, vs))
+
+# what Ck.Val.of gives for a term of the scope means that term
+def of_back(~ns: Sh.Names, ~id: Ident(ns), +c: Ck.Scope, x: T.Tm, ok: S.Scope.Ok(ns, c), cl: S.Tm.In(ns, c, 0n, x)) -> {V.Val.back(ns, Ck.Scope.size(c), Ck.Val.of(x, Ck.Scope.env(c))) == Mn.Tm.back(ns, x) : Bk.Term}:
+  match x:
+    case T.Tm.Var{i}:
+      of_var(ns, id, c, i, ok, cl)
+    case T.Tm.Ref{d}:
+      lazy_back(ns, id, c, T.Tm.Ref{d}, ok, cl)
+    case T.Tm.Out{n0}:
+      lazy_back(ns, id, c, T.Tm.Out{n0}, ok, cl)
+    case T.Tm.Ann{x0, A0}:
+      lazy_back(ns, id, c, T.Tm.Ann{x0, A0}, ok, cl)
+    case T.Tm.Let{q0, v0, f0}:
+      lazy_back(ns, id, c, T.Tm.Let{q0, v0, f0}, ok, cl)
+    case T.Tm.Typ{x0}:
+      lazy_back(ns, id, c, T.Tm.Typ{x0}, ok, cl)
+    case T.Tm.Min{a0, b0}:
+      lazy_back(ns, id, c, T.Tm.Min{a0, b0}, ok, cl)
+    case T.Tm.All{q0, A0, B0}:
+      lazy_back(ns, id, c, T.Tm.All{q0, A0, B0}, ok, cl)
+    case T.Tm.Lam{q0, f0}:
+      lazy_back(ns, id, c, T.Tm.Lam{q0, f0}, ok, cl)
+    case T.Tm.App{q0, f0, x0}:
+      lazy_back(ns, id, c, T.Tm.App{q0, f0, x0}, ok, cl)
+    case T.Tm.Sig{q0, A0, B0}:
+      lazy_back(ns, id, c, T.Tm.Sig{q0, A0, B0}, ok, cl)
+    case T.Tm.Tup{q0, a0, b0}:
+      lazy_back(ns, id, c, T.Tm.Tup{q0, a0, b0}, ok, cl)
+    case T.Tm.Prj{h0}:
+      lazy_back(ns, id, c, T.Tm.Prj{h0}, ok, cl)
+    case T.Tm.Enu{ks0}:
+      lazy_back(ns, id, c, T.Tm.Enu{ks0}, ok, cl)
+    case T.Tm.Lab{k0}:
+      {==}
+    case T.Tm.Mat{k0, h0, m0}:
+      lazy_back(ns, id, c, T.Tm.Mat{k0, h0, m0}, ok, cl)
+    case T.Tm.Efq{}:
+      lazy_back(ns, id, c, T.Tm.Efq{}, ok, cl)
+    case T.Tm.Eql{a0, b0, A0}:
+      lazy_back(ns, id, c, T.Tm.Eql{a0, b0, A0}, ok, cl)
+    case T.Tm.Rfl{}:
+      lazy_back(ns, id, c, T.Tm.Rfl{}, ok, cl)
+    case T.Tm.Rwt{e0, P0, f0}:
+      lazy_back(ns, id, c, T.Tm.Rwt{e0, P0, f0}, ok, cl)
+
+def of_scoped(-ns: Sh.Names, +c: Ck.Scope, x: T.Tm, ok: S.Scope.Ok(ns, c), cl: S.Tm.In(ns, c, 0n, x)) -> S.Val.In(ns, c, Ck.Val.of(x, Ck.Scope.env(c))):
+  match x:
+    case T.Tm.Var{i}:
+      of_var_scoped(ns, c, i, ok)
+    case T.Tm.Ref{d}:
+      lazy_scoped(ns, c, T.Tm.Ref{d}, ok, cl)
+    case T.Tm.Out{n0}:
+      lazy_scoped(ns, c, T.Tm.Out{n0}, ok, cl)
+    case T.Tm.Ann{x0, A0}:
+      lazy_scoped(ns, c, T.Tm.Ann{x0, A0}, ok, cl)
+    case T.Tm.Let{q0, v0, f0}:
+      lazy_scoped(ns, c, T.Tm.Let{q0, v0, f0}, ok, cl)
+    case T.Tm.Typ{x0}:
+      lazy_scoped(ns, c, T.Tm.Typ{x0}, ok, cl)
+    case T.Tm.Min{a0, b0}:
+      lazy_scoped(ns, c, T.Tm.Min{a0, b0}, ok, cl)
+    case T.Tm.All{q0, A0, B0}:
+      lazy_scoped(ns, c, T.Tm.All{q0, A0, B0}, ok, cl)
+    case T.Tm.Lam{q0, f0}:
+      lazy_scoped(ns, c, T.Tm.Lam{q0, f0}, ok, cl)
+    case T.Tm.App{q0, f0, x0}:
+      lazy_scoped(ns, c, T.Tm.App{q0, f0, x0}, ok, cl)
+    case T.Tm.Sig{q0, A0, B0}:
+      lazy_scoped(ns, c, T.Tm.Sig{q0, A0, B0}, ok, cl)
+    case T.Tm.Tup{q0, a0, b0}:
+      lazy_scoped(ns, c, T.Tm.Tup{q0, a0, b0}, ok, cl)
+    case T.Tm.Prj{h0}:
+      lazy_scoped(ns, c, T.Tm.Prj{h0}, ok, cl)
+    case T.Tm.Enu{ks0}:
+      lazy_scoped(ns, c, T.Tm.Enu{ks0}, ok, cl)
+    case T.Tm.Lab{k0}:
+      (Unit{}, Unit{})
+    case T.Tm.Mat{k0, h0, m0}:
+      lazy_scoped(ns, c, T.Tm.Mat{k0, h0, m0}, ok, cl)
+    case T.Tm.Efq{}:
+      lazy_scoped(ns, c, T.Tm.Efq{}, ok, cl)
+    case T.Tm.Eql{a0, b0, A0}:
+      lazy_scoped(ns, c, T.Tm.Eql{a0, b0, A0}, ok, cl)
+    case T.Tm.Rfl{}:
+      lazy_scoped(ns, c, T.Tm.Rfl{}, ok, cl)
+    case T.Tm.Rwt{e0, P0, f0}:
+      lazy_scoped(ns, c, T.Tm.Rwt{e0, P0, f0}, ok, cl)
+
+# the body of a ∀ or of a Σ at the value of a term: the instance of its term at that term
+def at_eq(~ns: Sh.Names, ~id: Ident(ns), +c: Ck.Scope, +x: T.Tm, +B: T.Tm, +env: List<&2, M.Val>, ok: S.Scope.Ok(ns, c), cl: S.Tm.In(ns, c, 0n, x)) -> {Ev.Term.inst(V.Tm.close(ns, Ck.Scope.size(c), B, env, 1n), Mn.Tm.back(ns, x)) == V.Val.back(ns, Ck.Scope.size(c), M.Val.Lazy{B, Con{Ck.Val.of(x, Ck.Scope.env(c)), env}}) : Bk.Term}:
+  %of_back(ns, id, c, x, ok, cl) : {Ev.Term.inst(V.Tm.close(ns, Ck.Scope.size(c), B, env, 1n), _) == V.Val.back(ns, Ck.Scope.size(c), M.Val.Lazy{B, Con{Ck.Val.of(x, Ck.Scope.env(c)), env}}) : Bk.Term}
+  Mp.close_con(ns, Ck.Scope.size(c), B, env, Ck.Val.of(x, Ck.Scope.env(c)))
+
+def at_scoped(-ns: Sh.Names, +c: Ck.Scope, +x: T.Tm, -B: T.Tm, +env: List<&2, M.Val>, ok: S.Scope.Ok(ns, c), cl: S.Tm.In(ns, c, 0n, x), clB: V.Tm.Closed(ns, B, 1n+V.Env.len(env)), senv: V.Env.Scoped(ns, Ck.Scope.size(c), env)) -> S.Val.In(ns, c, M.Val.Lazy{B, Con{Ck.Val.of(x, Ck.Scope.env(c)), env}}):
+  ((clB, Ss.con_scoped(ns, Ck.Scope.size(c), Ck.Val.of(x, Ck.Scope.env(c)), env, of_scoped(ns, c, x, ok, cl), senv)), Unit{})
+
+# Th.Typed.all
+def infer_all(~ns: Sh.Names, ~id: Ident(ns), -ds: List<&2, Bk.Def>, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +q: Bk.Quan, +A: T.Tm, +B: T.Tm, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.infer{c, T.Tm.All{q, A, B}}), ih1: IH(ds, ns, tt, tb, p, Ck.Job.check{c, A, Ck.Val.kindof(q, Ck.Val.t1())}), ih2: IH(ds, ns, tt, tb, p, Ck.Job.check{Ck.Scope.bind(c, M.Val.Lazy{A, Ck.Scope.env(c)}), B, Ck.Val.t1()})) -> S.Job.Post(ds, ns, Ck.Job.infer{c, T.Tm.All{q, A, B}}, Ck.Check.go(1n+p, tt, tb, Ck.Job.infer{c, T.Tm.All{q, A, B}}, log)):
+  match pre:
+    case (+ok, +cl):
+      Then(r => S.Job.Post(ds, ns, Ck.Job.infer{c, T.Tm.All{q, A, B}}, r), S.Val.Has(ds, ns, c, Mn.Tm.back(ns, A), Ck.Val.kindof(q, Ck.Val.t1())), Ck.Check.go(p, tt, tb, Ck.Job.check{c, A, Ck.Val.kindof(q, Ck.Val.t1())}, log), ih1(log, (ok, (K.and.l(Th.Term.is_closed(Mn.Tm.back(ns, A), Ck.Scope.size(c)), Th.Term.is_closed(Mn.Tm.back(ns, B), 1n+Ck.Scope.size(c)), cl), kind_in(ns, Ck.Scope.size(c), q, Ck.Val.t1(), t1_in(ns, Ck.Scope.size(c)))))), l1 => Ck.Res.then(Ck.Check.go(p, tt, tb, Ck.Job.check{Ck.Scope.bind(c, M.Val.Lazy{A, Ck.Scope.env(c)}), B, Ck.Val.t1()}, l1), l2 => Ck.Res.ty{Ck.Val.t1(), l2}), Unit{}, Unit{}, lg10 => pA => (+lg1 = lg10; Then(r => S.Job.Post(ds, ns, Ck.Job.infer{c, T.Tm.All{q, A, B}}, r), S.Val.Has(ds, ns, Ck.Scope.bind(c, M.Val.Lazy{A, Ck.Scope.env(c)}), Mn.Tm.back(ns, B), Ck.Val.t1()), Ck.Check.go(p, tt, tb, Ck.Job.check{Ck.Scope.bind(c, M.Val.Lazy{A, Ck.Scope.env(c)}), B, Ck.Val.t1()}, lg1), ih2(lg1, (bind_ok(ns, c, M.Val.Lazy{A, Ck.Scope.env(c)}, ok, lazy_scoped(ns, c, A, ok, K.and.l(Th.Term.is_closed(Mn.Tm.back(ns, A), Ck.Scope.size(c)), Th.Term.is_closed(Mn.Tm.back(ns, B), 1n+Ck.Scope.size(c)), cl))), (bind_in(ns, c, M.Val.Lazy{A, Ck.Scope.env(c)}, B, K.and.r(Th.Term.is_closed(Mn.Tm.back(ns, A), Ck.Scope.size(c)), Th.Term.is_closed(Mn.Tm.back(ns, B), 1n+Ck.Scope.size(c)), cl)), bind_val(ns, c, M.Val.Lazy{A, Ck.Scope.env(c)}, Ck.Val.t1(), t1_in(ns, 1n+Ck.Scope.size(c)))))), l2 => Ck.Res.ty{Ck.Val.t1(), l2}, Unit{}, Unit{}, lg20 => pB => (+lg2 = lg20; (t1_in(ns, Ck.Scope.size(c)), Th.Typed.all{q, Mn.Tm.back(ns, A), Mn.Tm.back(ns, B), Typed.to(ds, S.Scope.ctx(ns, c), Mn.Tm.back(ns, A), V.Val.back(ns, Ck.Scope.size(c), Ck.Val.kindof(q, Ck.Val.t1())), Th.Term.kindof(q, Th.Term.T1()), kind_back(ns, Ck.Scope.size(c), q, Ck.Val.quan(Bk.Quan.Q1{})), pA), Typed.in(ds, S.Scope.ctx(ns, c), V.Val.back(ns, Ck.Scope.size(c), M.Val.Lazy{A, Ck.Scope.env(c)}), Mn.Tm.back(ns, A), Mn.Tm.back(ns, B), Th.Term.T1(), lazy_back(ns, id, c, A, ok, K.and.l(Th.Term.is_closed(Mn.Tm.back(ns, A), Ck.Scope.size(c)), Th.Term.is_closed(Mn.Tm.back(ns, B), 1n+Ck.Scope.size(c)), cl)), bind_has(ds, ns, c, M.Val.Lazy{A, Ck.Scope.env(c)}, Mn.Tm.back(ns, B), Ck.Val.t1(), pB)), {==}, {==}})))))
+
+def app_then(~ns: Sh.Names, ~id: Ident(ns), -ds: List<&2, Bk.Def>, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +q: Bk.Quan, +x: T.Tm, +A: M.Val, +B: T.Tm, +env: List<&2, M.Val>, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.app{c, q, x, M.Val.All{q, A, B, env}}), ih: IH(ds, ns, tt, tb, p, Ck.Job.check{c, x, A})) -> S.Job.Post(ds, ns, Ck.Job.app{c, q, x, M.Val.All{q, A, B, env}}, Ck.Res.then(Ck.Check.go(p, tt, tb, Ck.Job.check{c, x, A}, log), l1 => Ck.Res.ty{M.Val.Lazy{B, Con{Ck.Val.of(x, Ck.Scope.env(c)), env}}, l1})):
+  match pre:
+    case (+ok, (+clx, ((sA, (clB, senv)), _))):
+      Then(r => S.Job.Post(ds, ns, Ck.Job.app{c, q, x, M.Val.All{q, A, B, env}}, r), S.Val.Has(ds, ns, c, Mn.Tm.back(ns, x), A), Ck.Check.go(p, tt, tb, Ck.Job.check{c, x, A}, log), ih(log, (ok, (clx, sA))), l1 => Ck.Res.ty{M.Val.Lazy{B, Con{Ck.Val.of(x, Ck.Scope.env(c)), env}}, l1}, Unit{}, Unit{}, lg10 => px => (+lg1 = lg10; ({==}, (at_scoped(ns, c, x, B, env, ok, clx, clB, senv), g => pg => Typed.to(ds, S.Scope.ctx(ns, c), Bk.Term.App{q, g, Mn.Tm.back(ns, x)}, Ev.Term.inst(V.Tm.close(ns, Ck.Scope.size(c), B, env, 1n), Mn.Tm.back(ns, x)), V.Val.back(ns, Ck.Scope.size(c), M.Val.Lazy{B, Con{Ck.Val.of(x, Ck.Scope.env(c)), env}}), at_eq(ns, id, c, x, B, env, ok, clx), Th.Typed.app{q, g, Mn.Tm.back(ns, x), V.Val.back(ns, Ck.Scope.size(c), A), V.Tm.close(ns, Ck.Scope.size(c), B, env, 1n), pg, px, {==}, {==}})))))
+
+def app_if(~ns: Sh.Names, ~id: Ident(ns), -ds: List<&2, Bk.Def>, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +q: Bk.Quan, +x: T.Tm, +r: Bk.Quan, +A: M.Val, +B: T.Tm, +env: List<&2, M.Val>, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.app{c, q, x, M.Val.All{r, A, B, env}}), ih: IH(ds, ns, tt, tb, p, Ck.Job.check{c, x, A}), same: Bool, hs: {same == Th.Quan.is_eq(r, q) : Bool}) -> S.Job.Post(ds, ns, Ck.Job.app{c, q, x, M.Val.All{r, A, B, env}}, Ck.Res.if(same, u => Ck.Res.then(Ck.Check.go(p, tt, tb, Ck.Job.check{c, x, A}, log), l1 => Ck.Res.ty{M.Val.Lazy{B, Con{Ck.Val.of(x, Ck.Scope.env(c)), env}}, l1}))):
+  match same:
+    case True{}:
+      %Equal.sym(Bk.Quan, r, q, Sp.quan_same(r, q, (%hs : {_ == True{} : Bool}; {==}))) : S.Job.Post(ds, ns, Ck.Job.app{c, q, x, M.Val.All{_, A, B, env}}, Ck.Res.then(Ck.Check.go(p, tt, tb, Ck.Job.check{c, x, A}, log), l1 => Ck.Res.ty{M.Val.Lazy{B, Con{Ck.Val.of(x, Ck.Scope.env(c)), env}}, l1}))
+      app_then(ns, id, ds, tt, tb, p, c, q, x, A, B, env, log, pre, ih)
+    case False{}:
+      Unit{}
+
+# Th.Typed.app: the type is the body of the ∀ at the value of the argument
+def job_app(~ns: Sh.Names, ~id: Ident(ns), -ds: List<&2, Bk.Def>, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +q: Bk.Quan, +x: T.Tm, +r: Bk.Quan, +A: M.Val, +B: T.Tm, +env: List<&2, M.Val>, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.app{c, q, x, M.Val.All{r, A, B, env}}), ih: IH(ds, ns, tt, tb, p, Ck.Job.check{c, x, A})) -> S.Job.Post(ds, ns, Ck.Job.app{c, q, x, M.Val.All{r, A, B, env}}, Ck.Check.go(1n+p, tt, tb, Ck.Job.app{c, q, x, M.Val.All{r, A, B, env}}, log)):
+  app_if(ns, id, ds, tt, tb, p, c, q, x, r, A, B, env, log, pre, ih, Th.Quan.is_eq(r, q), {==})
+
+def app_types(-ds: List<&2, Bk.Def>, +ns: Sh.Names, +c: Ck.Scope, -q: Bk.Quan, f: Bk.Term, -x: Bk.Term, +F: M.Val, +W: M.Val, r: Ck.Res, pf: S.Val.Has(ds, ns, c, f, F), pr: Reach.if(C.Val.is_stop(W), ds, V.Val.back(ns, Ck.Scope.size(c), F), V.Val.back(ns, Ck.Scope.size(c), W)), post: S.Res.Types(r, B => Sigma<S.Val.Went(W), _ => Sigma<S.Val.In(ns, c, B), _ => @g: Bk.Term -> S.Val.Has(ds, ns, c, g, W) -> S.Val.Has(ds, ns, c, Bk.Term.App{q, g, x}, B)>>)) -> S.Res.Types(r, B => Sigma<S.Val.In(ns, c, B), _ => S.Val.Has(ds, ns, c, Bk.Term.App{q, f, x}, B)>):
+  match r:
+    case Ck.Res.ty{B, lg}:
+      match post:
+        case (went, (sB, k)):
+          (sB, k(f, head_down(ds, S.Scope.ctx(ns, c), f, V.Val.back(ns, Ck.Scope.size(c), F), V.Val.back(ns, Ck.Scope.size(c), W), Went.pars(C.Val.is_stop(W), ds, V.Val.back(ns, Ck.Scope.size(c), F), V.Val.back(ns, Ck.Scope.size(c), W), went, pr), pf)))
+    case Ck.Res.ok{lg}:
+      Unit{}
+    case Ck.Res.no{}:
+      Unit{}
+    case Ck.Res.stop{}:
+      Unit{}
+
+def app_head(-ds: List<&2, Bk.Def>, +ns: Sh.Names, +c: Ck.Scope, -q: Bk.Quan, f: Bk.Term, -x: Bk.Term, +F: M.Val, +W: M.Val, r: Ck.Res, pf: S.Val.Has(ds, ns, c, f, F), h: Head.Ok(ds, ns, Ck.Scope.size(c), F, W), post: V.Val.Scoped(ns, Ck.Scope.size(c), W) -> S.Res.Types(r, B => Sigma<S.Val.Went(W), _ => Sigma<S.Val.In(ns, c, B), _ => @g: Bk.Term -> S.Val.Has(ds, ns, c, g, W) -> S.Val.Has(ds, ns, c, Bk.Term.App{q, g, x}, B)>>)) -> S.Res.Types(r, B => Sigma<S.Val.In(ns, c, B), _ => S.Val.Has(ds, ns, c, Bk.Term.App{q, f, x}, B)>):
+  match h:
+    case (sW, pr):
+      app_types(ds, ns, c, q, f, x, F, W, r, pf, pr, post(sW))
+
+# a call: the function at the weak head of its type
+def app_end(-ds: List<&2, Bk.Def>, +ns: Sh.Names, +c: Ck.Scope, -q: Bk.Quan, f: Bk.Term, -x: Bk.Term, +F: M.Val, +W: M.Val, r: Ck.Res, su: Sigma<S.Val.In(ns, c, F), _ => S.Val.Has(ds, ns, c, f, F)>, hd: V.Val.Scoped(ns, Ck.Scope.size(c), F) -> Head.Ok(ds, ns, Ck.Scope.size(c), F, W), post: V.Val.Scoped(ns, Ck.Scope.size(c), W) -> S.Res.Types(r, B => Sigma<S.Val.Went(W), _ => Sigma<S.Val.In(ns, c, B), _ => @g: Bk.Term -> S.Val.Has(ds, ns, c, g, W) -> S.Val.Has(ds, ns, c, Bk.Term.App{q, g, x}, B)>>)) -> S.Res.Types(r, B => Sigma<S.Val.In(ns, c, B), _ => S.Val.Has(ds, ns, c, Bk.Term.App{q, f, x}, B)>):
+  match su:
+    case (sF, pf):
+      app_head(ds, ns, c, q, f, x, F, W, r, pf, hd(sF), post)
+
+# infer of a call: Job.app at the weak head of the function's type
+def infer_app(~ds: List<&2, Bk.Def>, ~ns: Sh.Names, ~tb: M.Table<T.Tm>, ~hd: Heads(ds, ns, tb), +tt: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +q: Bk.Quan, +f: T.Tm, +x: T.Tm, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.infer{c, T.Tm.App{q, f, x}}), ih1: IH(ds, ns, tt, tb, p, Ck.Job.infer{c, f}), ih2: @W: M.Val -> IH(ds, ns, tt, tb, p, Ck.Job.app{c, q, x, W})) -> S.Job.Post(ds, ns, Ck.Job.infer{c, T.Tm.App{q, f, x}}, Ck.Check.go(1n+p, tt, tb, Ck.Job.infer{c, T.Tm.App{q, f, x}}, log)):
+  match pre:
+    case (+ok, +cl):
+      With(r => S.Job.Post(ds, ns, Ck.Job.infer{c, T.Tm.App{q, f, x}}, r), F => Sigma<S.Val.In(ns, c, F), _ => S.Val.Has(ds, ns, c, Mn.Tm.back(ns, f), F)>, Ck.Check.go(p, tt, tb, Ck.Job.infer{c, f}, log), ih1(log, (ok, K.and.l(Th.Term.is_closed(Mn.Tm.back(ns, f), Ck.Scope.size(c)), Th.Term.is_closed(Mn.Tm.back(ns, x), Ck.Scope.size(c)), cl))), F => l1 => Ck.Check.go(p, tt, tb, Ck.Job.app{c, q, x, M.Ran.val(Ck.Val.head(tb, F, l1))}, M.Ran.log(Ck.Val.head(tb, F, l1))), Unit{}, Unit{}, F0 => lg0 => su => (+F = F0; +lg = lg0; app_end(ds, ns, c, q, Mn.Tm.back(ns, f), Mn.Tm.back(ns, x), F, M.Ran.val(Ck.Val.head(tb, F, lg)), Ck.Check.go(p, tt, tb, Ck.Job.app{c, q, x, M.Ran.val(Ck.Val.head(tb, F, lg))}, M.Ran.log(Ck.Val.head(tb, F, lg))), su, sF => hd(Ck.Scope.size(c), F, lg, sF), sW => ih2(M.Ran.val(Ck.Val.head(tb, F, lg)), M.Ran.log(Ck.Val.head(tb, F, lg)), (ok, (K.and.r(Th.Term.is_closed(Mn.Tm.back(ns, f), Ck.Scope.size(c)), Th.Term.is_closed(Mn.Tm.back(ns, x), Ck.Scope.size(c)), cl), sW))))))
+
+def tup_then(~ns: Sh.Names, ~id: Ident(ns), -ds: List<&2, Bk.Def>, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +q: Bk.Quan, +a: T.Tm, +b: T.Tm, +A: M.Val, +B: T.Tm, +env: List<&2, M.Val>, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.tup{c, q, a, b, M.Val.Sig{q, A, B, env}}), ih1: IH(ds, ns, tt, tb, p, Ck.Job.check{c, a, A}), ih2: IH(ds, ns, tt, tb, p, Ck.Job.check{c, b, M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}})) -> S.Job.Post(ds, ns, Ck.Job.tup{c, q, a, b, M.Val.Sig{q, A, B, env}}, Ck.Res.then(Ck.Check.go(p, tt, tb, Ck.Job.check{c, a, A}, log), l1 => Ck.Check.go(p, tt, tb, Ck.Job.check{c, b, M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}}, l1))):
+  match pre:
+    case (+ok, (+cla, (clb, ((sA, (clB, senv)), _)))):
+      Then(r => S.Job.Post(ds, ns, Ck.Job.tup{c, q, a, b, M.Val.Sig{q, A, B, env}}, r), S.Val.Has(ds, ns, c, Mn.Tm.back(ns, a), A), Ck.Check.go(p, tt, tb, Ck.Job.check{c, a, A}, log), ih1(log, (ok, (cla, sA))), l1 => Ck.Check.go(p, tt, tb, Ck.Job.check{c, b, M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}}, l1), Unit{}, Unit{}, lg10 => pa => (+lg1 = lg10; gives_map(S.Val.Has(ds, ns, c, Mn.Tm.back(ns, b), M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}), Sigma<S.Val.Went(M.Val.Sig{q, A, B, env}), _ => S.Val.Has(ds, ns, c, Bk.Term.Tup{q, Mn.Tm.back(ns, a), Mn.Tm.back(ns, b)}, M.Val.Sig{q, A, B, env})>, Ck.Check.go(p, tt, tb, Ck.Job.check{c, b, M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}}, lg1), ih2(lg1, (ok, (clb, at_scoped(ns, c, a, B, env, ok, cla, clB, senv)))), pb => ({==}, Th.Typed.tup{q, Mn.Tm.back(ns, a), Mn.Tm.back(ns, b), V.Val.back(ns, Ck.Scope.size(c), A), V.Tm.close(ns, Ck.Scope.size(c), B, env, 1n), pa, Typed.to(ds, S.Scope.ctx(ns, c), Mn.Tm.back(ns, b), V.Val.back(ns, Ck.Scope.size(c), M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}), Ev.Term.inst(V.Tm.close(ns, Ck.Scope.size(c), B, env, 1n), Mn.Tm.back(ns, a)), Equal.sym(Bk.Term, Ev.Term.inst(V.Tm.close(ns, Ck.Scope.size(c), B, env, 1n), Mn.Tm.back(ns, a)), V.Val.back(ns, Ck.Scope.size(c), M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}), at_eq(ns, id, c, a, B, env, ok, cla)), pb), {==}, {==}}))))
+
+def tup_if(~ns: Sh.Names, ~id: Ident(ns), -ds: List<&2, Bk.Def>, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +q: Bk.Quan, +a: T.Tm, +b: T.Tm, +r: Bk.Quan, +A: M.Val, +B: T.Tm, +env: List<&2, M.Val>, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.tup{c, q, a, b, M.Val.Sig{r, A, B, env}}), ih1: IH(ds, ns, tt, tb, p, Ck.Job.check{c, a, A}), ih2: IH(ds, ns, tt, tb, p, Ck.Job.check{c, b, M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}}), same: Bool, hs: {same == Th.Quan.is_eq(r, q) : Bool}) -> S.Job.Post(ds, ns, Ck.Job.tup{c, q, a, b, M.Val.Sig{r, A, B, env}}, Ck.Res.if(same, u => Ck.Res.then(Ck.Check.go(p, tt, tb, Ck.Job.check{c, a, A}, log), l1 => Ck.Check.go(p, tt, tb, Ck.Job.check{c, b, M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}}, l1)))):
+  match same:
+    case True{}:
+      %Equal.sym(Bk.Quan, r, q, Sp.quan_same(r, q, (%hs : {_ == True{} : Bool}; {==}))) : S.Job.Post(ds, ns, Ck.Job.tup{c, q, a, b, M.Val.Sig{_, A, B, env}}, Ck.Res.then(Ck.Check.go(p, tt, tb, Ck.Job.check{c, a, A}, log), l1 => Ck.Check.go(p, tt, tb, Ck.Job.check{c, b, M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}}, l1)))
+      tup_then(ns, id, ds, tt, tb, p, c, q, a, b, A, B, env, log, pre, ih1, ih2)
+    case False{}:
+      Unit{}
+
+# Th.Typed.tup: the second part at the body of the Σ at the value of the first
+def job_tup(~ns: Sh.Names, ~id: Ident(ns), -ds: List<&2, Bk.Def>, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +q: Bk.Quan, +a: T.Tm, +b: T.Tm, +r: Bk.Quan, +A: M.Val, +B: T.Tm, +env: List<&2, M.Val>, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.tup{c, q, a, b, M.Val.Sig{r, A, B, env}}), ih1: IH(ds, ns, tt, tb, p, Ck.Job.check{c, a, A}), ih2: IH(ds, ns, tt, tb, p, Ck.Job.check{c, b, M.Val.Lazy{B, Con{Ck.Val.of(a, Ck.Scope.env(c)), env}}})) -> S.Job.Post(ds, ns, Ck.Job.tup{c, q, a, b, M.Val.Sig{r, A, B, env}}, Ck.Check.go(1n+p, tt, tb, Ck.Job.tup{c, q, a, b, M.Val.Sig{r, A, B, env}}, log)):
+  tup_if(ns, id, ds, tt, tb, p, c, q, a, b, r, A, B, env, log, pre, ih1, ih2, Th.Quan.is_eq(r, q), {==})
+
+# Th.Typed.sig: the kind under the binder is the kind, moved up
+def job_sig(~ns: Sh.Names, ~id: Ident(ns), ~b1: Sd.Bind1(ns), -ds: List<&2, Bk.Def>, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +q: Bk.Quan, +D: T.Tm, +B: T.Tm, +g: M.Val, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.sig{c, q, D, B, M.Val.Typ{g}}), ih1: IH(ds, ns, tt, tb, p, Ck.Job.check{c, D, Ck.Val.kindof(q, M.Val.Typ{g})}), ih2: IH(ds, ns, tt, tb, p, Ck.Job.check{Ck.Scope.bind(c, M.Val.Lazy{D, Ck.Scope.env(c)}), B, M.Val.Typ{g}})) -> S.Job.Post(ds, ns, Ck.Job.sig{c, q, D, B, M.Val.Typ{g}}, Ck.Check.go(1n+p, tt, tb, Ck.Job.sig{c, q, D, B, M.Val.Typ{g}}, log)):
+  match pre:
+    case (+ok, (+clD, (clB, (+sg, _)))):
+      Then(r => S.Job.Post(ds, ns, Ck.Job.sig{c, q, D, B, M.Val.Typ{g}}, r), S.Val.Has(ds, ns, c, Mn.Tm.back(ns, D), Ck.Val.kindof(q, M.Val.Typ{g})), Ck.Check.go(p, tt, tb, Ck.Job.check{c, D, Ck.Val.kindof(q, M.Val.Typ{g})}, log), ih1(log, (ok, (clD, kind_in(ns, Ck.Scope.size(c), q, M.Val.Typ{g}, (sg, Unit{}))))), l1 => Ck.Check.go(p, tt, tb, Ck.Job.check{Ck.Scope.bind(c, M.Val.Lazy{D, Ck.Scope.env(c)}), B, M.Val.Typ{g}}, l1), Unit{}, Unit{}, lg10 => pD => (+lg1 = lg10; gives_map(S.Val.Has(ds, ns, Ck.Scope.bind(c, M.Val.Lazy{D, Ck.Scope.env(c)}), Mn.Tm.back(ns, B), M.Val.Typ{g}), Sigma<S.Val.Went(M.Val.Typ{g}), _ => S.Val.Has(ds, ns, c, Bk.Term.Sig{q, Mn.Tm.back(ns, D), Mn.Tm.back(ns, B)}, M.Val.Typ{g})>, Ck.Check.go(p, tt, tb, Ck.Job.check{Ck.Scope.bind(c, M.Val.Lazy{D, Ck.Scope.env(c)}), B, M.Val.Typ{g}}, lg1), ih2(lg1, (bind_ok(ns, c, M.Val.Lazy{D, Ck.Scope.env(c)}, ok, lazy_scoped(ns, c, D, ok, clD)), (bind_in(ns, c, M.Val.Lazy{D, Ck.Scope.env(c)}, B, clB), bind_val(ns, c, M.Val.Lazy{D, Ck.Scope.env(c)}, M.Val.Typ{g}, Sd.up_env(ns, Ck.Scope.size(c), Con{M.Val.Typ{g}, Nil{}}, (sg, Unit{})))))), pB => ({==}, Th.Typed.sig{q, Mn.Tm.back(ns, D), Mn.Tm.back(ns, B), V.Val.back(ns, Ck.Scope.size(c), g), Typed.to(ds, S.Scope.ctx(ns, c), Mn.Tm.back(ns, D), V.Val.back(ns, Ck.Scope.size(c), Ck.Val.kindof(q, M.Val.Typ{g})), Th.Term.kindof(q, Bk.Term.Typ{V.Val.back(ns, Ck.Scope.size(c), g)}), kind_back(ns, Ck.Scope.size(c), q, g), pD), Typed.to(ds, Con{Mn.Tm.back(ns, D), S.Scope.ctx(ns, c)}, Mn.Tm.back(ns, B), V.Val.back(ns, 1n+Ck.Scope.size(c), M.Val.Typ{g}), Bk.Term.Typ{Th.Term.up(V.Val.back(ns, Ck.Scope.size(c), g))}, up1(ns, b1, Ck.Scope.size(c), M.Val.Typ{g}, (sg, Unit{})), Typed.in(ds, S.Scope.ctx(ns, c), V.Val.back(ns, Ck.Scope.size(c), M.Val.Lazy{D, Ck.Scope.env(c)}), Mn.Tm.back(ns, D), Mn.Tm.back(ns, B), V.Val.back(ns, 1n+Ck.Scope.size(c), M.Val.Typ{g}), lazy_back(ns, id, c, D, ok, clD), bind_has(ds, ns, c, M.Val.Lazy{D, Ck.Scope.env(c)}, Mn.Tm.back(ns, B), M.Val.Typ{g}, pB))), {==}, {==}}))))
+
+# Labels, and matches at the weak head of the domain
+# --------------------------------------------------
+# written by scratchpad/checkproof2/gen6.py
+
+def lab_res(-ds: List<&2, Bk.Def>, +ns: Sh.Names, +k: T.Label, +ks: List<&2, T.Label>, -log: List<&2, Nat>, has: Bool, hh: {has == C.Labels.has(ks, k) : Bool}) -> S.Res.Gives(Ck.Res.bool(has, log), Sigma<S.Val.Went(M.Val.Enu{ks}), _ => @c: Ck.Scope -> S.Val.Has(ds, ns, c, Bk.Term.Lab{Mn.Label.back(ns, k)}, M.Val.Enu{ks})>):
+  match has:
+    case True{}:
+      ({==}, c => Th.Typed.lab{Mn.Label.back(ns, k), Mn.Labels.back(ns, ks), Ft.has_back(ns, ks, k, (%hh : {_ == True{} : Bool}; {==})), {==}, {==}})
+    case False{}:
+      Unit{}
+
+# Th.Typed.lab
+def job_lab(-ds: List<&2, Bk.Def>, +ns: Sh.Names, -tt: M.Table<T.Tm>, -tb: M.Table<T.Tm>, -p: Nat, +k: T.Label, +ks: List<&2, T.Label>, -log: List<&2, Nat>) -> S.Job.Post(ds, ns, Ck.Job.lab{k, M.Val.Enu{ks}}, Ck.Check.go(1n+p, tt, tb, Ck.Job.lab{k, M.Val.Enu{ks}}, log)):
+  lab_res(ds, ns, k, ks, log, C.Labels.has(ks, k), {==})
+
+def lab_at(-ds: List<&2, Bk.Def>, -ns: Sh.Names, c: Ck.Scope, -k: T.Label, -W: M.Val, pw: Sigma<S.Val.Went(W), _ => @c: Ck.Scope -> S.Val.Has(ds, ns, c, Bk.Term.Lab{Mn.Label.back(ns, k)}, W)>) -> Sigma<S.Val.Went(W), _ => S.Val.Has(ds, ns, c, Bk.Term.Lab{Mn.Label.back(ns, k)}, W)>:
+  match pw:
+    case (w, f):
+      (w, f(c))
+
+# a check of a label: at the weak head of the type
+def check_lab(~ds: List<&2, Bk.Def>, ~ns: Sh.Names, ~tb: M.Table<T.Tm>, ~hd: Heads(ds, ns, tb), +tt: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +k: T.Label, +A: M.Val, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.check{c, T.Tm.Lab{k}, A}), ih: @W: M.Val -> IH(ds, ns, tt, tb, p, Ck.Job.lab{k, W})) -> S.Job.Post(ds, ns, Ck.Job.check{c, T.Tm.Lab{k}, A}, Ck.Check.go(1n+p, tt, tb, Ck.Job.check{c, T.Tm.Lab{k}, A}, log)):
+  match pre:
+    case (ok, (cl, sA)):
+      head_end(ds, ns, c, Bk.Term.Lab{Mn.Label.back(ns, k)}, A, M.Ran.val(Ck.Val.head(tb, A, log)), Ck.Check.go(p, tt, tb, Ck.Job.lab{k, M.Ran.val(Ck.Val.head(tb, A, log))}, M.Ran.log(Ck.Val.head(tb, A, log))), hd(Ck.Scope.size(c), A, log, sA), sW => gives_map(Sigma<S.Val.Went(M.Ran.val(Ck.Val.head(tb, A, log))), _ => @c: Ck.Scope -> S.Val.Has(ds, ns, c, Bk.Term.Lab{Mn.Label.back(ns, k)}, M.Ran.val(Ck.Val.head(tb, A, log)))>, Sigma<S.Val.Went(M.Ran.val(Ck.Val.head(tb, A, log))), _ => S.Val.Has(ds, ns, c, Bk.Term.Lab{Mn.Label.back(ns, k)}, M.Ran.val(Ck.Val.head(tb, A, log)))>, Ck.Check.go(p, tt, tb, Ck.Job.lab{k, M.Ran.val(Ck.Val.head(tb, A, log))}, M.Ran.log(Ck.Val.head(tb, A, log))), ih(M.Ran.val(Ck.Val.head(tb, A, log)), M.Ran.log(Ck.Val.head(tb, A, log)), Unit{}), pw => lab_at(ds, ns, c, k, M.Ran.val(Ck.Val.head(tb, A, log)), pw)))
+
+# Th.Typed.conv: the ∀ of the weak head of a domain converts with the ∀ of the domain
+def all_conv(-ds: List<&2, Bk.Def>, +ns: Sh.Names, +c: Ck.Scope, -t: Bk.Term, +q: Bk.Quan, +D: M.Val, +W: M.Val, +cod: Ck.Cod, pr: Reach.if(C.Val.is_stop(W), ds, V.Val.back(ns, Ck.Scope.size(c), D), V.Val.back(ns, Ck.Scope.size(c), W)), pw: Sigma<S.Val.Went(W), _ => Th.Typed<ds, S.Scope.ctx(ns, c), t, S.Cod.type(ns, Ck.Scope.size(c), q, W, cod)>>) -> Th.Typed<ds, S.Scope.ctx(ns, c), t, S.Cod.type(ns, Ck.Scope.size(c), q, D, cod)>:
+  match pw:
+    case (went, p):
+      Th.Typed.conv{S.Cod.type(ns, Ck.Scope.size(c), q, W, cod), p, Th.Fits.conv{MC.conv_all(ds, q, V.Val.back(ns, Ck.Scope.size(c), W), S.Cod.body(ns, Ck.Scope.size(c), cod), V.Val.back(ns, Ck.Scope.size(c), D), S.Cod.body(ns, Ck.Scope.size(c), cod), Th.Conv{V.Val.back(ns, Ck.Scope.size(c), W), Th.Pars.refl{{==}}, Went.pars(C.Val.is_stop(W), ds, V.Val.back(ns, Ck.Scope.size(c), D), V.Val.back(ns, Ck.Scope.size(c), W), went, pr)}, P.conv_refl(ds, S.Cod.body(ns, Ck.Scope.size(c), cod)))}}
+
+# a λ-match at a ∀: what its job gives at the weak head W of the domain D, it gives at D
+def all_head(-ds: List<&2, Bk.Def>, +ns: Sh.Names, +c: Ck.Scope, -t: Bk.Term, +q: Bk.Quan, +D: M.Val, +W: M.Val, +cod: Ck.Cod, r: Ck.Res, h: Head.Ok(ds, ns, Ck.Scope.size(c), D, W), post: V.Val.Scoped(ns, Ck.Scope.size(c), W) -> S.Res.Gives(r, Sigma<S.Val.Went(W), _ => Th.Typed<ds, S.Scope.ctx(ns, c), t, S.Cod.type(ns, Ck.Scope.size(c), q, W, cod)>>)) -> S.Res.Gives(r, Th.Typed<ds, S.Scope.ctx(ns, c), t, S.Cod.type(ns, Ck.Scope.size(c), q, D, cod)>):
+  match h:
+    case (sW, pr):
+      gives_map(Sigma<S.Val.Went(W), _ => Th.Typed<ds, S.Scope.ctx(ns, c), t, S.Cod.type(ns, Ck.Scope.size(c), q, W, cod)>>, Th.Typed<ds, S.Scope.ctx(ns, c), t, S.Cod.type(ns, Ck.Scope.size(c), q, D, cod)>, r, post(sW), pw => all_conv(ds, ns, c, t, q, D, W, cod, pr, pw))
+
+# a pair match at a ∀: at the weak head of the domain
+def all_prj(~ds: List<&2, Bk.Def>, ~ns: Sh.Names, ~tb: M.Table<T.Tm>, ~hd: Heads(ds, ns, tb), +tt: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +h: T.Tm, +q: Bk.Quan, +D: M.Val, +cod: Ck.Cod, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.all{c, T.Tm.Prj{h}, q, D, cod}), ih: @W: M.Val -> IH(ds, ns, tt, tb, p, Ck.Job.prj{c, h, q, W, cod})) -> S.Job.Post(ds, ns, Ck.Job.all{c, T.Tm.Prj{h}, q, D, cod}, Ck.Check.go(1n+p, tt, tb, Ck.Job.all{c, T.Tm.Prj{h}, q, D, cod}, log)):
+  match pre:
+    case (ok, (cl, (sD, scod))):
+      all_head(ds, ns, c, Bk.Term.Prj{Mn.Tm.back(ns, h)}, q, D, M.Ran.val(Ck.Val.head(tb, D, log)), cod, Ck.Check.go(p, tt, tb, Ck.Job.prj{c, h, q, M.Ran.val(Ck.Val.head(tb, D, log)), cod}, M.Ran.log(Ck.Val.head(tb, D, log))), hd(Ck.Scope.size(c), D, log, sD), sW => ih(M.Ran.val(Ck.Val.head(tb, D, log)), M.Ran.log(Ck.Val.head(tb, D, log)), (ok, (cl, (sW, scod)))))
+
+# a label match at a ∀: at the weak head of the domain
+def all_mat(~ds: List<&2, Bk.Def>, ~ns: Sh.Names, ~tb: M.Table<T.Tm>, ~hd: Heads(ds, ns, tb), +tt: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, +k: T.Label, +h: T.Tm, +m: T.Tm, +q: Bk.Quan, +D: M.Val, +cod: Ck.Cod, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.all{c, T.Tm.Mat{k, h, m}, q, D, cod}), ih: @W: M.Val -> IH(ds, ns, tt, tb, p, Ck.Job.mat{c, k, h, m, q, W, cod})) -> S.Job.Post(ds, ns, Ck.Job.all{c, T.Tm.Mat{k, h, m}, q, D, cod}, Ck.Check.go(1n+p, tt, tb, Ck.Job.all{c, T.Tm.Mat{k, h, m}, q, D, cod}, log)):
+  match pre:
+    case (ok, (+cl, (sD, scod))):
+      all_head(ds, ns, c, Bk.Term.Mat{Mn.Label.back(ns, k), Mn.Tm.back(ns, h), Mn.Tm.back(ns, m)}, q, D, M.Ran.val(Ck.Val.head(tb, D, log)), cod, Ck.Check.go(p, tt, tb, Ck.Job.mat{c, k, h, m, q, M.Ran.val(Ck.Val.head(tb, D, log)), cod}, M.Ran.log(Ck.Val.head(tb, D, log))), hd(Ck.Scope.size(c), D, log, sD), sW => ih(M.Ran.val(Ck.Val.head(tb, D, log)), M.Ran.log(Ck.Val.head(tb, D, log)), (ok, (K.and.l(Th.Term.is_closed(Mn.Tm.back(ns, h), Ck.Scope.size(c)), Th.Term.is_closed(Mn.Tm.back(ns, m), Ck.Scope.size(c)), cl), (K.and.r(Th.Term.is_closed(Mn.Tm.back(ns, h), Ck.Scope.size(c)), Th.Term.is_closed(Mn.Tm.back(ns, m), Ck.Scope.size(c)), cl), (sW, scod))))))
+
+def efq_at(-ds: List<&2, Bk.Def>, +ns: Sh.Names, +c: Ck.Scope, -q: Bk.Quan, -W: M.Val, +cod: Ck.Cod, pw: Sigma<S.Val.Went(W), _ => @c: Ck.Scope -> @P: Bk.Term -> Th.Typed<ds, S.Scope.ctx(ns, c), Bk.Term.Efq{}, Bk.Term.All{q, V.Val.back(ns, Ck.Scope.size(c), W), P}>>) -> Sigma<S.Val.Went(W), _ => Th.Typed<ds, S.Scope.ctx(ns, c), Bk.Term.Efq{}, S.Cod.type(ns, Ck.Scope.size(c), q, W, cod)>>:
+  match pw:
+    case (w, f):
+      (w, f(c, S.Cod.body(ns, Ck.Scope.size(c), cod)))
+
+# the empty match at a ∀: at the weak head of the domain
+def all_efq(~ds: List<&2, Bk.Def>, ~ns: Sh.Names, ~tb: M.Table<T.Tm>, ~hd: Heads(ds, ns, tb), +tt: M.Table<T.Tm>, +p: Nat, +c: Ck.Scope, -u: Unit, +q: Bk.Quan, +D: M.Val, +cod: Ck.Cod, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.all{c, T.Tm.Efq{}, q, D, cod}), ih: @W: M.Val -> IH(ds, ns, tt, tb, p, Ck.Job.efq{q, W})) -> S.Job.Post(ds, ns, Ck.Job.all{c, T.Tm.Efq{}, q, D, cod}, Ck.Check.go(1n+p, tt, tb, Ck.Job.all{c, T.Tm.Efq{}, q, D, cod}, log)):
+  match pre:
+    case (ok, (cl, (sD, scod))):
+      all_head(ds, ns, c, Bk.Term.Efq{}, q, D, M.Ran.val(Ck.Val.head(tb, D, log)), cod, Ck.Check.go(p, tt, tb, Ck.Job.efq{q, M.Ran.val(Ck.Val.head(tb, D, log))}, M.Ran.log(Ck.Val.head(tb, D, log))), hd(Ck.Scope.size(c), D, log, sD), sW => gives_map(Sigma<S.Val.Went(M.Ran.val(Ck.Val.head(tb, D, log))), _ => @c: Ck.Scope -> @P: Bk.Term -> Th.Typed<ds, S.Scope.ctx(ns, c), Bk.Term.Efq{}, Bk.Term.All{q, V.Val.back(ns, Ck.Scope.size(c), M.Ran.val(Ck.Val.head(tb, D, log))), P}>>, Sigma<S.Val.Went(M.Ran.val(Ck.Val.head(tb, D, log))), _ => Th.Typed<ds, S.Scope.ctx(ns, c), Bk.Term.Efq{}, S.Cod.type(ns, Ck.Scope.size(c), q, M.Ran.val(Ck.Val.head(tb, D, log)), cod)>>, Ck.Check.go(p, tt, tb, Ck.Job.efq{q, M.Ran.val(Ck.Val.head(tb, D, log))}, M.Ran.log(Ck.Val.head(tb, D, log))), ih(M.Ran.val(Ck.Val.head(tb, D, log)), M.Ran.log(Ck.Val.head(tb, D, log)), Unit{}), pw => efq_at(ds, ns, c, q, M.Ran.val(Ck.Val.head(tb, D, log)), cod, pw)))
+
+# The label match
+# ---------------
+# written by scratchpad/checkproof2/gen7.py
+
+# what the job of t against a codomain at the value v gives: t has the instance of the
+# codomain's body at the term of v. A hypothesis: see Open, Job.mat
+def Cod.At(ds: List<&2, Bk.Def>, ns: Sh.Names, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>) -> Type:
+  @p: Nat -> @c: Ck.Scope -> @cod: Ck.Cod -> @v: M.Val -> @t: T.Tm -> @lg: List<&2, Nat> -> S.Scope.Ok(ns, c) -> S.Tm.In(ns, c, 0n, t) -> S.Val.In(ns, c, v) -> S.Cod.Scoped(ns, Ck.Scope.size(c), cod) -> IH(ds, ns, tt, tb, p, Ck.Cod.job(cod, v, c, t)) -> S.Res.Gives(Ck.Check.go(p, tt, tb, Ck.Cod.job(cod, v, c, t), lg), Th.Typed<ds, S.Scope.ctx(ns, c), Mn.Tm.back(ns, t), Ev.Term.inst(S.Cod.body(ns, Ck.Scope.size(c), cod), V.Val.back(ns, Ck.Scope.size(c), v))>)
+
+def mat_then(~ds: List<&2, Bk.Def>, ~ns: Sh.Names, ~tt: M.Table<T.Tm>, ~tb: M.Table<T.Tm>, ~ap: V.Names.Apart(ns), ~ca: Cod.At(ds, ns, tt, tb), +p: Nat, +c: Ck.Scope, +k: T.Label, +h: T.Tm, +m: T.Tm, +q: Bk.Quan, +ks: List<&2, T.Label>, +cod: Ck.Cod, +log: List<&2, Nat>, +e: {Bool.and(Ev.Quan.live(q), C.Labels.has(ks, k)) == True{} : Bool}, +ok: S.Scope.Ok(ns, c), clh: S.Tm.In(ns, c, 0n, h), clm: S.Tm.In(ns, c, 0n, m), +scod: S.Cod.Scoped(ns, Ck.Scope.size(c), cod), ih1: IH(ds, ns, tt, tb, p, Ck.Cod.job(cod, M.Val.Lab{k}, c, h)), ih2: IH(ds, ns, tt, tb, p, Ck.Job.all{c, m, q, M.Val.Enu{Ck.Labels.erase(ks, k)}, cod})) -> S.Job.Post(ds, ns, Ck.Job.mat{c, k, h, m, q, M.Val.Enu{ks}, cod}, Ck.Res.then(Ck.Check.go(p, tt, tb, Ck.Cod.job(cod, M.Val.Lab{k}, c, h), log), l1 => Ck.Check.go(p, tt, tb, Ck.Job.all{c, m, q, M.Val.Enu{Ck.Labels.erase(ks, k)}, cod}, l1))):
+  Then(r => S.Job.Post(ds, ns, Ck.Job.mat{c, k, h, m, q, M.Val.Enu{ks}, cod}, r), Th.Typed<ds, S.Scope.ctx(ns, c), Mn.Tm.back(ns, h), Ev.Term.inst(S.Cod.body(ns, Ck.Scope.size(c), cod), V.Val.back(ns, Ck.Scope.size(c), M.Val.Lab{k}))>, Ck.Check.go(p, tt, tb, Ck.Cod.job(cod, M.Val.Lab{k}, c, h), log), ca(p, c, cod, M.Val.Lab{k}, h, log, ok, clh, (Unit{}, Unit{}), scod, ih1), l1 => Ck.Check.go(p, tt, tb, Ck.Job.all{c, m, q, M.Val.Enu{Ck.Labels.erase(ks, k)}, cod}, l1), Unit{}, Unit{}, lg10 => ph => (+lg1 = lg10; gives_map(Th.Typed<ds, S.Scope.ctx(ns, c), Mn.Tm.back(ns, m), S.Cod.type(ns, Ck.Scope.size(c), q, M.Val.Enu{Ck.Labels.erase(ks, k)}, cod)>, Sigma<S.Val.Went(M.Val.Enu{ks}), _ => Th.Typed<ds, S.Scope.ctx(ns, c), Bk.Term.Mat{Mn.Label.back(ns, k), Mn.Tm.back(ns, h), Mn.Tm.back(ns, m)}, S.Cod.type(ns, Ck.Scope.size(c), q, M.Val.Enu{ks}, cod)>>, Ck.Check.go(p, tt, tb, Ck.Job.all{c, m, q, M.Val.Enu{Ck.Labels.erase(ks, k)}, cod}, lg1), ih2(lg1, (ok, (clm, ((Unit{}, Unit{}), scod)))), pm => ({==}, Th.Typed.mat{q, Mn.Label.back(ns, k), Mn.Labels.back(ns, ks), Mn.Tm.back(ns, h), Mn.Tm.back(ns, m), S.Cod.body(ns, Ck.Scope.size(c), cod), K.and.l(Ev.Quan.live(q), C.Labels.has(ks, k), e), Ft.has_back(ns, ks, k, K.and.r(Ev.Quan.live(q), C.Labels.has(ks, k), e)), ph, Typed.to(ds, S.Scope.ctx(ns, c), Mn.Tm.back(ns, m), Bk.Term.All{q, Bk.Term.Enu{Mn.Labels.back(ns, Ck.Labels.erase(ks, k))}, S.Cod.body(ns, Ck.Scope.size(c), cod)}, Bk.Term.All{q, Bk.Term.Enu{Th.Names.erase(Mn.Labels.back(ns, ks), Mn.Label.back(ns, k))}, S.Cod.body(ns, Ck.Scope.size(c), cod)}, Equal.cong(List<&2, List<&2, Word(8n)>>, Bk.Term, x => Bk.Term.All{q, Bk.Term.Enu{x}, S.Cod.body(ns, Ck.Scope.size(c), cod)}, Mn.Labels.back(ns, Ck.Labels.erase(ks, k)), Th.Names.erase(Mn.Labels.back(ns, ks), Mn.Label.back(ns, k)), La.erase_back(ns, ap, ks, k)), pm), {==}, {==}}))))
+
+def mat_if(~ds: List<&2, Bk.Def>, ~ns: Sh.Names, ~tt: M.Table<T.Tm>, ~tb: M.Table<T.Tm>, ~ap: V.Names.Apart(ns), ~ca: Cod.At(ds, ns, tt, tb), +p: Nat, +c: Ck.Scope, +k: T.Label, +h: T.Tm, +m: T.Tm, +q: Bk.Quan, +ks: List<&2, T.Label>, +cod: Ck.Cod, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.mat{c, k, h, m, q, M.Val.Enu{ks}, cod}), ih1: IH(ds, ns, tt, tb, p, Ck.Cod.job(cod, M.Val.Lab{k}, c, h)), ih2: IH(ds, ns, tt, tb, p, Ck.Job.all{c, m, q, M.Val.Enu{Ck.Labels.erase(ks, k)}, cod}), both: Bool, hb: {both == Bool.and(Ev.Quan.live(q), C.Labels.has(ks, k)) : Bool}) -> S.Job.Post(ds, ns, Ck.Job.mat{c, k, h, m, q, M.Val.Enu{ks}, cod}, Ck.Res.if(both, u => Ck.Res.then(Ck.Check.go(p, tt, tb, Ck.Cod.job(cod, M.Val.Lab{k}, c, h), log), l1 => Ck.Check.go(p, tt, tb, Ck.Job.all{c, m, q, M.Val.Enu{Ck.Labels.erase(ks, k)}, cod}, l1)))):
+  match pre:
+    case (ok, (clh, (clm, (sW, scod)))):
+      match both:
+        case True{}:
+          mat_then(ds, ns, tt, tb, ap, ca, p, c, k, h, m, q, ks, cod, log, (%hb : {_ == True{} : Bool}; {==}), ok, clh, clm, scod, ih1, ih2)
+        case False{}:
+          Unit{}
+
+# Th.Typed.mat: the arm at the codomain's instance at its label, the rest at the enum without it
+def job_mat(~ds: List<&2, Bk.Def>, ~ns: Sh.Names, ~tt: M.Table<T.Tm>, ~tb: M.Table<T.Tm>, ~ap: V.Names.Apart(ns), ~ca: Cod.At(ds, ns, tt, tb), +p: Nat, +c: Ck.Scope, +k: T.Label, +h: T.Tm, +m: T.Tm, +q: Bk.Quan, +ks: List<&2, T.Label>, +cod: Ck.Cod, +log: List<&2, Nat>, pre: S.Job.Pre(ns, Ck.Job.mat{c, k, h, m, q, M.Val.Enu{ks}, cod}), ih1: IH(ds, ns, tt, tb, p, Ck.Cod.job(cod, M.Val.Lab{k}, c, h)), ih2: IH(ds, ns, tt, tb, p, Ck.Job.all{c, m, q, M.Val.Enu{Ck.Labels.erase(ks, k)}, cod})) -> S.Job.Post(ds, ns, Ck.Job.mat{c, k, h, m, q, M.Val.Enu{ks}, cod}, Ck.Check.go(1n+p, tt, tb, Ck.Job.mat{c, k, h, m, q, M.Val.Enu{ks}, cod}, log)):
+  mat_if(ds, ns, tt, tb, ap, ca, p, c, k, h, m, q, ks, cod, log, pre, ih1, ih2, Bool.and(Ev.Quan.live(q), C.Labels.has(ks, k)), {==})
+
 # Statements
 # ----------
 #
@@ -671,46 +1013,46 @@ def Infer.Sound(ds: List<&2, Bk.Def>, ns: Sh.Names, tt: M.Table<T.Tm>, tb: M.Tab
 # of its term and of its weak head, from the lemmas of the cases. Check.Sound and Infer.Sound
 # are Sound at Job.check and at Job.infer. Its hypotheses, each used by the lemmas above:
 # Types.Agree (tt), V.Table.Agrees (tb), V.Names.Apart, Sd.Bind1, Sd.Bind2, Ident, Fits.Sound,
-# Suits.Sound and Heads.
+# Suits.Sound, Heads and Cod.At. Proven in other files: Ident (./ident.bend), Sd.Bind1 and Sd.Bind2
+# (./bind.bend). Fitting is in work (./fits.bend).
 #
-# Hypotheses that are to prove, and are not facts of another part:
+# The hypotheses that are to prove, and are not facts of another part:
 # - Heads. Ck.Val.head is C.Val.peel, then a short way (Ck.Head.at: the body of a def that is
 #   its own weak head, by Th.Par.delta, or its arm at a label, by Th.Par.hit and Th.Par.miss
-#   with V.Names.Apart), or the machine's walk of the def (Mp.run_pars from Mode.of_def), or
-#   M.Val.force (Mp.force_pars, Ss.force_scoped). Sd.peels is for 1000 steps of fuel only: the
-#   short way's peel of 2 steps needs it for any fuel.
-# - Ident. By induction on the term, under d binders.
+#   with V.Names.Apart; none of the three rules asks anything of the quantity of the call,
+#   which the short way does not read), or the machine's walk of the def (Mp.run_pars from
+#   Mode.of_def), or M.Val.force (Mp.force_pars, Ss.force_scoped). Sd.peels is for 1000 steps
+#   of fuel only: the short way's peel of 2 steps needs it for any fuel.
 #
 # Cases with no lemma yet, and the rule of each:
-# - infer All: Th.Typed.all. The scope with one more variable (S.Scope.Ok is kept, and the
-#   context gets the term of the new type by Ident).
-# - infer App, Job.app: Th.Typed.app, with head_down. Needs that the term of Ck.Val.of(x, env)
-#   is the term of x (Ident, Mp.at_back), and Mp.close_con for the type.
-# - Job.all at a λ: Th.Typed.lam, with Sd.Bind1 for the body's type. At the quantity 2 the
-#   checker checks the weak head of the domain as a term, so the rule is used at that weak
-#   head, and the body is typed in a context that has the domain itself: this needs that a
-#   typing is kept when a type of the context is replaced by one that it converts with (not
-#   proven for Th.Typed), and that the term that Q.Val.quote gives means the term of the value
-#   (not proven for Q.Quote.go).
-# - Job.all at a pair match, a label match or the empty match: the weak head of the domain,
-#   by conversion of the ∀ (conv_all of ../../../Theory/proofs/meta_conv.bend), then Job.prj (proven), Job.mat or Job.efq (proven).
-# - Job.mat: Th.Typed.mat. Needs that Ck.Labels.erase on numbers is Th.Names.erase on names
-#   (V.Names.Apart), and the codomain at a label (S.Cod.body at Ck.Cod.pair needs the equation
-#   of Th.Term.at_pair).
-# - Job.all at another term: the ∀ as a value (Ck.Cod.all) converts with S.Cod.type by β steps.
-# - Job.sig: Th.Typed.sig, with up1 for the kind under the binder. Job.tup: Th.Typed.tup, as
-#   Job.app. Job.lab: Th.Typed.lab, needs that C.Labels.has on numbers gives Th.Names.has on
-#   names (label_same of ./subst.bend).
+# - Cod.At, the hypothesis of job_mat: what Ck.Cod.job gives at a value v is the instance of
+#   S.Cod.body at the term of v. To prove by induction on the codomain. At Ck.Cod.at it is
+#   Mp.close_con (as at_eq). At Ck.Cod.pair it needs
+#   inst(inst(shift(B, 1, 1), Tup{r, up(X), Var{0}}), Y) == inst(B, Tup{r, X, Y}), and at
+#   Ck.Cod.snd the same for Th.Term.at_pair under one binder: two equations of the kernel's
+#   substitution that ../../../Theory/proofs/meta_subst.bend does not have.
+# - Job.all at a λ: Th.Typed.lam, with Cod.At at the new variable, one binder up (Sd.Bind1 at
+#   Ck.Cod.at). At the quantity 2 the checker checks the weak head of the domain as a term, so
+#   the rule is used at that weak head, and the body is typed in a context that has the domain
+#   itself: this needs that a typing is kept when a type of the context is replaced by one
+#   that it converts with (not proven for Th.Typed), and that the term that Q.Val.quote gives
+#   means the term of the value (not proven for Q.Quote.go).
+# - Job.all at another term (16 forms): the ∀ as a value (Ck.Cod.all) converts with S.Cod.type
+#   by β steps (Th.Par.beta), with the equations of Cod.At.
 # - check Rwt, Job.rwt: Th.Typed.rwt, with Sd.Bind2 for the motive and Fits.Sound.
 # - check of a call on a variable (Ck.Check.pick), Job.pick: Th.Typed.app at the motive that
 #   S.Tm.pick makes; needs the meaning of Q.Val.quote, and MS.pick_inst.
 # - check Let, Job.let, Job.data: Th.Typed.lett. NOT COVERED BY THE STATEMENT: S.Scope.Ok asks
 #   that each value of the scope is the variable of its level, and Ck.Scope.let breaks both
-#   halves (a value that is a term, and a level that no variable has). A scope with a let
-#   would mean: the context has a type at that level too, the let's value has the let's type
-#   in the context, and no value names that level. Two things block it. (1) A derivation of
-#   the value's typing is needed once for each use of the variable, and a derivation is not
-#   copied: the statement must give as many as the fuel allows. (2) Th.Typed.lett types the
-#   instance of the body, so the level that no variable has must be taken out of a typing:
-#   this needs that Th.Typed is stable under shift and under substitution (not proven).
+#   halves (a value that is a term, and a level that no variable has). A scope with a let is
+#   to mean a context with no type at the let's level, and a substitution: the term of t in
+#   the scope is the term of t with the let's value for its variable (so that Th.Typed.lett,
+#   which types the instance of the body, is met with no substitution lemma for typing, and
+#   a conversion that unfolds the variable stays a conversion). Two things block it. (1) A
+#   derivation of the value's typing is needed once for each use of the variable, and a
+#   derivation is not copied: the statement must give as many as the fuel allows. (2) The
+#   value is typed outside the binders that come after the let, so its typing must be moved
+#   under them: this needs that Th.Typed is stable under shift (not proven).
+# - the theory's side of the three items above (../../../Theory/proofs/typed_*.bend: Th.Typed
+#   under shift, under substitution, and under a context whose types convert) is not written.
 # - the cases that refuse or stop: S.Job.Post asks nothing of them.
