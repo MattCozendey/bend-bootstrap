@@ -1,4 +1,5 @@
 import Base
+import ../Shared/shared.bend as Sd
 import ../Book/impl.bend as Bk
 import ../solver_contract/spec.bend as Contract
 import ../Compiler/Names/impl.bend as Nm
@@ -62,8 +63,8 @@ type Page is Data:
   Page{rows: List<&2, Row>}
 
 # what the solver keeps of an instance: how many defs, the index of each name, and by index
-# the names, the types, the bodies that unfold, and all bodies; and by read, the defs whose
-# last check made it
+# the names, the types, the bodies that unfold, all bodies, and what the last check of each
+# def read; and by read, the defs whose last check made it, from the first edit on
 type Compiled is Data:
   Compiled{
     instance: Instance,
@@ -73,7 +74,8 @@ type Compiled is Data:
     tt: M.Table<T.Tm>,
     tb: M.Table<T.Tm>,
     all: M.Table<T.Tm>,
-    users: M.Table<List<&2, Nat>>
+    reads: M.Table<List<&2, Nat>>,
+    users: Maybe<&2, M.Table<List<&2, Nat>>>
   }
 
 # a compiled instance, a batch, an implied verdict, and the questions that are left, the
@@ -115,7 +117,7 @@ def Tables.go(dfs: List<&2, T.Df>, +i: Nat, ts: Tables) -> Tables:
 def Compiled.of.tables(instance: Instance, count: Nat, names: Nm.Trie<Nat>, tb: M.Table<T.Tm>, ts: Tables) -> Compiled:
   match ts:
     case Tables{keys, tt, all}:
-      Compiled{instance, count, names, keys, tt, tb, all, M.Table.none{}}
+      Compiled{instance, count, names, keys, tt, tb, all, M.Table.none{}, None{}}
 
 def Compiled.of.defs(instance: Instance, names: Nm.Trie<Nat>, +dfs: List<&2, T.Df>) -> Compiled:
   Compiled.of.tables(
@@ -166,7 +168,7 @@ def Def.check(+tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +i: Nat, A: Maybe<&2, T.Tm
 
 def Compiled.check(c: Compiled, +i: Nat) -> K.Res:
   match c:
-    case Compiled{_, _, _, _, +tt, +tb, +all, _}:
+    case Compiled{_, _, _, _, +tt, +tb, +all, _, _}:
       Def.check(
         tt,
         Table.for(M.Table.get(T.Tm, tb, i), tb, all),
@@ -177,7 +179,7 @@ def Compiled.check(c: Compiled, +i: Nat) -> K.Res:
 
 def Compiled.index(c: Compiled, k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
   match c:
-    case Compiled{_, _, names, _, _, _, _, _}:
+    case Compiled{_, _, names, _, _, _, _, _, _}:
       Nm.Trie.get(Nat, k, names)
 
 # Users
@@ -217,11 +219,59 @@ def Users.put(log: List<&2, Nat>, +i: Nat, +users: M.Table<List<&2, Nat>>) -> M.
         M.Table.set(List<&2, Nat>, r, users, Some{Users.add(Users.list(M.Table.get(List<&2, Nat>, users, r)), i)})
       )
 
-# the compiled instance, with the def i as a user of each read of the log
-def Compiled.used(c: Compiled, log: List<&2, Nat>, i: Nat) -> Compiled:
+def Users.used(users: Maybe<&2, M.Table<List<&2, Nat>>>, log: List<&2, Nat>, i: Nat) -> Maybe<&2, M.Table<List<&2, Nat>>>:
+  match users:
+    case Some{t}:
+      Some{Users.put(log, i, t)}
+    case None{}:
+      None{}
+
+# the compiled instance after a check of the def i that read the log
+def Compiled.used(c: Compiled, +log: List<&2, Nat>, +i: Nat) -> Compiled:
   match c:
-    case Compiled{instance, count, names, keys, tt, tb, all, users}:
-      Compiled{instance, count, names, keys, tt, tb, all, Users.put(log, i, users)}
+    case Compiled{instance, count, names, keys, tt, tb, all, reads, users}:
+      Compiled{
+        instance,
+        count,
+        names,
+        keys,
+        tt,
+        tb,
+        all,
+        M.Table.set(List<&2, Nat>, i, reads, Some{log}),
+        Users.used(users, log, i)
+      }
+
+# the table of users of the reads of the defs below n
+def Users.all(n: Nat, +reads: M.Table<List<&2, Nat>>, users: M.Table<List<&2, Nat>>) -> M.Table<List<&2, Nat>>:
+  match n:
+    case 0n:
+      users
+    case 1n++i:
+      Users.all(i, reads, Users.put(Users.list(M.Table.get(List<&2, Nat>, reads, i)), i, users))
+
+# the table of users: the one that the compiled instance has, or the one that its reads give
+def Users.of(users: Maybe<&2, M.Table<List<&2, Nat>>>, count: Nat, reads: M.Table<List<&2, Nat>>) -> M.Table<List<&2, Nat>>:
+  match users:
+    case Some{t}:
+      t
+    case None{}:
+      Users.all(count, reads, M.Table.none{})
+
+def Compiled.book(c: Compiled) -> List<&2, Bk.Def>:
+  match c:
+    case Compiled{Instance{ds, _}, _, _, _, _, _, _, _, _}:
+      ds
+
+def Compiled.keys(c: Compiled) -> M.Table<List<&2, Word(8n)>>:
+  match c:
+    case Compiled{_, _, _, keys, _, _, _, _, _}:
+      keys
+
+def Compiled.reads(c: Compiled, i: Nat) -> List<&2, Nat>:
+  match c:
+    case Compiled{_, _, _, _, _, _, _, reads, _}:
+      Users.list(M.Table.get(List<&2, Nat>, reads, i))
 
 # Answers
 # -------
@@ -403,7 +453,7 @@ def Edit.again(same: Bool, +i: Nat, +users: M.Table<List<&2, Nat>>) -> List<&2, 
         Users.list(M.Table.get(List<&2, Nat>, users, M.Log.body(i)))
       )
 
-def Edit.put(instance: Instance, count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, +tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, +users: M.Table<List<&2, Nat>>, +i: Nat, +k: List<&2, Word(8n)>, A: Bk.Term, v: Bk.Term, o: Bool) -> Edited:
+def Edit.put(instance: Instance, count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, +tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, reads: M.Table<List<&2, Nat>>, +users: M.Table<List<&2, Nat>>, +i: Nat, +k: List<&2, Word(8n)>, A: Bk.Term, v: Bk.Term, o: Bool) -> Edited:
   +B = T.Tm.of(A, names)
   +w = T.Tm.of(v, names)
   Edited{
@@ -415,12 +465,13 @@ def Edit.put(instance: Instance, count: Nat, +names: Nm.Trie<Nat>, keys: M.Table
       M.Table.set(T.Tm, i, tt, Some{B}),
       M.Table.set(T.Tm, i, tb, M.Df.body(o, w)),
       M.Table.set(T.Tm, i, all, Some{w}),
-      users
+      reads,
+      Some{users}
     },
     Con{i, Edit.again(Edit.same(M.Table.get(T.Tm, tt, i), B), i, users)}
   }
 
-def Edit.go(instance: Instance, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, users: M.Table<List<&2, Nat>>, +old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, A: Bk.Term, v: Bk.Term, o: Bool) -> Edited:
+def Edit.go(instance: Instance, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, +reads: M.Table<List<&2, Nat>>, users: Maybe<&2, M.Table<List<&2, Nat>>>, +old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, A: Bk.Term, v: Bk.Term, o: Bool) -> Edited:
   Edit.put(
     instance,
     Edit.count(old, count),
@@ -429,7 +480,8 @@ def Edit.go(instance: Instance, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table
     tt,
     tb,
     all,
-    users,
+    reads,
+    Users.of(users, count, reads),
     Edit.at(old, count),
     k,
     A,
@@ -439,11 +491,11 @@ def Edit.go(instance: Instance, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table
 
 # an added operation: the compiled instance with the def d in the place of the def of its
 # name, or as a new last def, and the defs to ask again. It keeps the book of the instance as
-# it was
+# it was. The first edit makes the table of users from what each check read
 def Solver.edit(c: Compiled, d: Bk.Def) -> Edited:
   match c d:
-    case Compiled{instance, count, +names, keys, tt, tb, all, users} Bk.Def{+k, A, v, o}:
-      Edit.go(instance, count, names, keys, tt, tb, all, users, Nm.Trie.get(Nat, k, names), k, A, v, o)
+    case Compiled{instance, count, +names, keys, tt, tb, all, reads, users} Bk.Def{+k, A, v, o}:
+      Edit.go(instance, count, names, keys, tt, tb, all, reads, users, Nm.Trie.get(Nat, k, names), k, A, v, o)
 
 # the question that asks of the def at the index i that it is proven, when the def has a name
 def Question.proven(k: Maybe<&2, List<&2, Word(8n)>>) -> Question:
@@ -460,3 +512,53 @@ def Batch.again(again: List<&2, Nat>, +keys: M.Table<List<&2, Word(8n)>>) -> Lis
       Nil{}
     case Con{i, rest}:
       Con{Question.proven(M.Table.get(List<&2, Word(8n)>, keys, i)), Batch.again(rest, keys)}
+
+# A trace
+# -------
+
+def Trace.kind(body: Bool) -> Word(8n):
+  match body:
+    case True{}:
+      Sd.Byte.from_u32(66)
+    case False{}:
+      Sd.Byte.from_u32(84)
+
+def Trace.join(k: List<&2, Word(8n)>, rest: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match k:
+    case Nil{}:
+      rest
+    case Con{b, more}:
+      Con{b, Trace.join(more, rest)}
+
+def Trace.name(k: Maybe<&2, List<&2, Word(8n)>>, rest: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match k:
+    case Some{n}:
+      Trace.join(n, Con{Sd.Byte.from_u32(10), rest})
+    case None{}:
+      Con{Sd.Byte.from_u32(63), Con{Sd.Byte.from_u32(10), rest}}
+
+# a line for each read: T and the name of a def whose type was read, or B and the name of a
+# def whose body was read
+def Trace.lines(reads: List<&2, Nat>, +keys: M.Table<List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
+  match reads:
+    case Nil{}:
+      Nil{}
+    case Con{+r, rest}:
+      Con{
+        Trace.kind(Nat.is_eq(Nat.mod(r, 2n), 1n)),
+        Con{
+          Sd.Byte.from_u32(32),
+          Trace.name(M.Table.get(List<&2, Word(8n)>, keys, Nat.div(r, 2n)), Trace.lines(rest, keys))
+        }
+      }
+
+def Trace.at(i: Maybe<&2, Nat>, +c: Compiled) -> List<&2, Word(8n)>:
+  match i:
+    case Some{j}:
+      Trace.lines(Compiled.reads(c, j), Compiled.keys(c))
+    case None{}:
+      Nil{}
+
+# what the last check of the def of the name k read
+def Solver.trace(+c: Compiled, k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Trace.at(Compiled.index(c, k), c)

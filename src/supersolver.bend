@@ -13,6 +13,8 @@
 #            last def, and ask that it is proven, and so of each def whose last check read
 #            what the edit changed. The reply has a byte for each of them, as for C, the
 #            edited def first
+#   R name   the trace of the def of the name: a line for each def that its last check read,
+#            T and the def's name for its type, B and the name for its body
 #
 # No proof of the supersolver is written yet, so no reply is certain.
 
@@ -83,33 +85,23 @@ def Step.of(solved: Contract.Solved<S.Page, S.Session>) -> Step:
     case Contract.Solved{S.Page{rows}, session, _, _}:
       Step.back(Rows.bytes(rows), S.Solver.end(session))
 
-def Ask.all(c: S.Compiled) -> Step:
-  match c:
-    case S.Compiled{S.Instance{+ds, open}, count, names, keys, tt, tb, all, users}:
-      Step.of(
-        S.Solver.page(
-          S.Solver.start(
-            S.Compiled{S.Instance{ds, open}, count, names, keys, tt, tb, all, users},
-            Batch.proven(ds),
-            Contract.ImpliedVerdict.Nothing{}
-          ),
-          4294967295,
-          Limits.most()
-        )
-      )
+def Ask.all(+c: S.Compiled) -> Step:
+  Step.of(
+    S.Solver.page(
+      S.Solver.start(c, Batch.proven(S.Compiled.book(c)), Contract.ImpliedVerdict.Nothing{}),
+      4294967295,
+      Limits.most()
+    )
+  )
 
 # after an edit: of the def, and of each def whose last check read what changed, that it is
 # proven
 def Ask.again(e: S.Edited) -> Step:
   match e:
-    case S.Edited{S.Compiled{instance, count, names, +keys, tt, tb, all, users}, again}:
+    case S.Edited{+c, again}:
       Step.of(
         S.Solver.page(
-          S.Solver.start(
-            S.Compiled{instance, count, names, keys, tt, tb, all, users},
-            S.Batch.again(again, keys),
-            Contract.ImpliedVerdict.Nothing{}
-          ),
+          S.Solver.start(c, S.Batch.again(again, S.Compiled.keys(c)), Contract.ImpliedVerdict.Nothing{}),
           4294967295,
           Limits.most()
         )
@@ -139,15 +131,24 @@ def All.of(state: Maybe<&2, S.Compiled>) -> Step:
     case None{}:
       Step.unknown(None{})
 
-def Step.cmd(is_b: Bool, is_c: Bool, is_e: Bool, rest: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
-  match is_b is_c is_e:
-    case True{} _ _:
+def Trace.of(k: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
+  match state:
+    case Some{+c}:
+      Step{S.Solver.trace(c, k), Some{c}}
+    case None{}:
+      Step.unknown(None{})
+
+def Step.cmd(is_b: Bool, is_c: Bool, is_e: Bool, is_r: Bool, rest: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
+  match is_b is_c is_e is_r:
+    case True{} _ _ _:
       Keep.of(Bk.Book.read(rest), state)
-    case False{} True{} _:
+    case False{} True{} _ _:
       All.of(state)
-    case False{} False{} True{}:
+    case False{} False{} True{} _:
       Edit.of(Bk.Book.read(rest), state)
-    case False{} False{} False{}:
+    case False{} False{} False{} True{}:
+      Trace.of(rest, state)
+    case False{} False{} False{} False{}:
       Step.unknown(state)
 
 # the reply to a command, and the compiled instance after it
@@ -160,6 +161,7 @@ def Step.on(i: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
         U32.is_eq(Sd.Byte.to_u32(b), 66),
         U32.is_eq(Sd.Byte.to_u32(b), 67),
         U32.is_eq(Sd.Byte.to_u32(b), 69),
+        U32.is_eq(Sd.Byte.to_u32(b), 82),
         rest,
         state
       )
