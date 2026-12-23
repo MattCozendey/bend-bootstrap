@@ -32,7 +32,7 @@ every component—never let any of them slip.**
 
 PR #12 built the backend. It put the new backend in the place of the proven compiler that was in `src/Compiler/`, and deleted that one. There is no fallback.
 
-The owner's order for the next work:
+The owner's order for the backend's next work:
 
 > The first time to compile thing is unacceptable. The next PR must smash this.
 
@@ -50,7 +50,7 @@ The lists of tasks in this file are not complete. A reader may think of ideas of
 
 Later, the owner put the speed of compiled programs before the first compile in the order of the work. The first compile keeps its aim and comes second. The reason is in "The speed of compiled programs".
 
-After the dictionary come three regions: what comes immediately next, what has no decision yet, and what comes for sure after that. Two parts for reference follow: what exists, and the decisions from before PR #12. The notes, prototype patches and measuring scripts behind the tasks are on the branch `claude/determined-brown-ayy6zi-group4`, in the folder `handover/`; where a task has a note, it names it.
+After the dictionary come three regions: the backend, what has no decision yet, and the parser and the solver. The solver comes first: on 2026-12-23 the owner put the checker before the backend's tasks. Two parts for reference follow: what exists, and the decisions from before PR #12. The notes, prototype patches and measuring scripts behind the tasks are on the branch `claude/determined-brown-ayy6zi-group4`, in the folder `handover/`; where a task has a note, it names it.
 
 ---
 
@@ -75,9 +75,9 @@ Each term has one sense in this file. An entry says what the thing is, and no mo
 
 ---
 
-## Immediately Next: the Backend
+## The Backend
 
-The backend and its changes come next, before the parser and the solver. In this region, the speed of compiled programs comes first, and the first compile second. Each task below is an idea with what is known about it. Numbers were measured while PR #12 was made, unless a line says "estimate" or a section says when it measured. Measure a number again before a decision rests on it.
+In this region, the speed of compiled programs comes first, and the first compile second. Each task below is an idea with what is known about it. Numbers were measured while PR #12 was made, unless a line says "estimate" or a section says when it measured. Measure a number again before a decision rests on it.
 
 ### The speed of compiled programs
 
@@ -193,9 +193,19 @@ Ideas without a decision. Each needs a measurement, or a second one, before any 
 
 ---
 
-## For Sure Next: the Parser and the Solver (parable's Solver Contract)
+## The Parser and the Solver (parable's Solver Contract)
 
-This region has the second priority, after the first one. The solver is also the checker: one part, asked for a candidate or for a counterexample. The text of the steps below is from before PR #12 and keeps the words of its time.
+The solver is also the checker: one part, asked for a candidate or for a counterexample. The text of the steps below is from before PR #12 and keeps the words of its time.
+
+The owner's words on the solver:
+
+> Swarms can be composed of dumb bots who cant reason well hence "more than one failure at a time" and "alien algorithms" and very important a synth/refute as part of the feedback loop which can suggest changes to anything: laws, defs, etc.
+
+> I cant stress this enough: the feedback loop for swarms must be pristine.
+
+> And the solver likely needs to be the fastest most scalable of all components.
+
+> Left alone, the supercompiler should be able to itself fill defs and possibly even complete programs from the laws alone; agents step in when the solver fails at it.
 
 - **Step 8a (Core — Checker, Refuter–Synthesizer & `std://` Stdlib):**
   - Proven Bend2 type-checker (`bendtt.lean` rules) + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server and feeding typed facts to the optimizer — operating purely on Core `Book` / `DefDelta` with zero surface-syntax coupling.
@@ -213,7 +223,7 @@ What PR #12 found for these two parts:
 - [ ] **When Std replaces Base, move what the backend knows of Base.** The backend finds 87 functions of Base by name, compares their bodies exactly, and gives machine instructions for them. It keeps numbers in a machine word when their constructors have the names of Base's number types. A def that does not match is compiled as ordinary code: right, but slow (one U32 division takes 267,492 instructions in place of 17), with no failure that shows it. So point the table at Std's functions, and prove again the lemmas of those whose body is different in Std. The text of Step 8a above asks for no names of the library in the backend; what was built uses the name only to find a def, and the exact body to accept it. (`handover/prims.md`)
 - [ ] **Facts on types for the backend.** The backend reads a def's term and drops its type. With the solver's facts it could drop tests that never decide anything: an upper limit of 19.7% of the cycles of a compile.
 - [ ] **Literal patterns.** A match on a literal such as `32n` becomes one test for each unit, and the cost grows with the square of the literal. A parser should write a comparison.
-- The parser and the solver must meet two things of the backend: the book's byte format (README 1.4) and the session's requests. The frozen statements pin both. So work on the parser and the solver need not wait for the first region; the first region only has the higher priority.
+- The parser and the solver must meet two things of the backend: the book's byte format (README 1.4) and the session's requests. The frozen statements pin both. So work on the parser and the solver need not wait for the backend's tasks.
 
 ### Desired Custom Syntax (Step 8b)
 
