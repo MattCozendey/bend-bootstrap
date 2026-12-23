@@ -42,6 +42,8 @@ The owner's order for the next work:
 
 The aim is a first compile that is 10 to 100 times faster. "The frozen statements" are the texts of the 15 laws and of the Lean theorems whose fingerprints are in `src/statements.txt`.
 
+A later order of the owner puts the speed of compiled programs before the first compile. Its words are in "The speed of compiled programs".
+
 > This thing is supposed to be honed to perfection and delusion by itself (the whole system must)
 
 Whoever reads this file, a person or an agent, is expected to hone the supercompiler without being told each step: to measure, to think of ideas of their own, to build, and to prove.
@@ -69,12 +71,54 @@ Each term has one sense in this file. An entry says what the thing is, and no mo
 - **Fuel:** how many defs the optimizer may put in place of calls.
 - **Law:** one of the 15 statements that the owner approved. All other statements are lemmas, also where the source writes `law`.
 - **Frozen statements:** the texts of the 15 laws and of the Lean theorems whose fingerprints are in `src/statements.txt`.
+- **Untrusted compiler:** the TypeScript compiler of the `bend` submodule, with its JS and C targets.
 
 ---
 
 ## Immediately Next: the Backend
 
-The backend and its changes come next, before the parser and the solver. Each task below is an idea with what is known about it. Numbers were measured while PR #12 was made, unless a line says "estimate". Measure a number again before a decision rests on it.
+The backend and its changes come next, before the parser and the solver. In this region, the speed of compiled programs comes first, and the first compile second. Each task below is an idea with what is known about it. Numbers were measured while PR #12 was made, unless a line says "estimate" or a section says when it measured. Measure a number again before a decision rests on it.
+
+### The speed of compiled programs
+
+The owner's words:
+
+> The idea is this becomes a general purpose language for heavy games
+
+> Obviously a game writer will write bend and benefit from the incremental compiler but a final compiled game is just runtime
+
+A compiled game is its module alone, with the runtime that the module holds. What counts for it is the speed of the module's code, its pauses and its memory. How the game was compiled does not count for it.
+
+The measure is the untrusted compiler, which the supercompiler is to supersede. Its own benchmarks are in `bend/bench/runtime/`, in its style: `U32`, `Nat`, trees, strings and arrays. The numbers of this section were measured after PR #12, on 4 cores of a Xeon at 2.1 GHz: the module that `src/main.wasm` makes, in bun 1.4.5; the untrusted JS in the same bun; and the untrusted C, which `bend -o` builds with clang 18 and `-O3`. Times are medians in ms, of 3 runs for the C and of 3 to 5 for the others. Nobody has measured them a second time. The file of each benchmark gives a small size and a big size, with the checksum of each. The table shows the call of each line, whose size is between the two. All three gave the same checksum on each line, and at the small size the module gave the checksum that the file gives.
+
+| Benchmark | Call | Module | Untrusted JS | Untrusted C, 1 thread | Untrusted C, 4 threads |
+| --- | --- | --- | --- | --- | --- |
+| `tree-radix` | `gen(18n, 0)` | 607 | 1,187 | 1,071 | 291 |
+| `queens` | `run(17n, 17, 733)` | 256 | 565 | 157 | 56 |
+| `symreg` | `run(15n, 42, 32n, 110n)` | 1,539 | 1,401 | 820 | 246 |
+| `tree-bitonic` | `bsort(19n, False{}, 0)` | 1,982 | 8,230 | 987 | 559 |
+| `lexer` | `batch(20n, 0)` | 4,056 | 16,142 | 811 | 213 |
+| `merkle` | `build(18n, 0)` and `pgen(18n, 1337, 0)` | 3,864 | 1,231 | 612 | 151 |
+| `mandelbrot` | `rend(14n, 51n)` | 4,257 | 1,754 | 446 | 132 |
+| `gameoflife` | `batch(14n, 0, 32n)` | 59,629 | 11,617 | 1,157 | 208 |
+| `kmeans` | `rbatch(6n, 0, 15n)` | 41,355 | 3,432 | 493 | 180 |
+| `editdist` | `batch(8n, 0)` | 28,689 | 2,602 | 53 | 18 |
+
+Against the untrusted C on one thread, the module is 1.8 times faster on `tree-radix`. It is 1.6 to 2 times slower on `queens`, `symreg` and `tree-bitonic`, 5 to 10 times slower on `lexer`, `merkle` and `mandelbrot`, 52 and 84 times slower on `gameoflife` and `kmeans`, and 540 times slower on `editdist`. On 4 threads the untrusted C is 1.8 to 5.6 times faster than on one. Against the untrusted JS, the module is faster on 4 benchmarks, about equal on `symreg`, and slower on 5. Seven benchmarks were not tried, to keep the measurement short: `nbody` and `raytrace`, which use `F32`; `bfs`, `hashmap`, `histogram` and `terrain`, which use arrays, as `editdist` does; and `tree-matmul`.
+
+On the programs of `src/Compiler/bench/progs/`, which work on bytes and were measured at the same time, the module is ahead of the untrusted C on 6 of 8: 86 times on `word`, 11 on `sort`, 10 on `text`, 6.8 on `tree`, 1.7 on `deep` and 1.3 on `inc`. `rev` is equal, and on `count` the C is 2.7 times faster. The untrusted compiler does not keep a `Word(8n)` in a machine word, and the backend does.
+
+How it was measured: each benchmark got a `main` of README 1.3 that does not read its input and gives the 4 bytes of the checksum, and the module and the JS were timed as `src/Compiler/bench/bench.ts` times them. For the C, an IO `main` took the time of the call with `IO.now`, in the binary of `bend -o`, run with `+RTS --threads 1 -RTS` and without. The scripts are not in the tree: write them again from this paragraph.
+
+- [ ] **Profile `gameoflife`, `kmeans` and `mandelbrot`** in the module. Why they are so far behind is not known. Single `U32` operations are not the cause: 2,000,000 rounds of a loop with one add, mul, xor, shift, div or mod take 5 to 9 ms in the module. A guess, not measured: clang puts the small defs with constant arguments in place of their calls, such as `step_cell(b, 0)` to `step_cell(b, 15)` in `gameoflife`, and the backend keeps them as calls.
+- [ ] **Calls on the machine's stack.** The owner said yes to the full version. Written by hand: 2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore; an estimate of 8 to 13% of a compile; modules 10 to 15% larger (estimate). Find out first why JavaScriptCore gains less. The law `layout` has only 128 words of room. (`handover/stack.md`)
+- [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
+- [ ] **Update in place what has one owner.** One test gave about 4 to 5 times for updates of a table. How the backend learns that a value has one owner is open. It changes the runtime's inner proofs.
+- [ ] **Arrays.** In the book, an array is a binary tree (`ALeaf`, `ANode`), and each read or write walks it from the root. The untrusted compiler writes an array in place. This is the 540 times of `editdist`. It needs the update in place.
+- [ ] **The longest pause** is one full collection. The only number is from a session of the backend, whose collector each module has too: its most expensive edit of a book of 11,690 defs moves 5.5 million words. No time is known for a module. No design yet.
+- [ ] **Floats and SIMD.** Not measured.
+- Threads and the GPU are Step 9 (see "Later"). Whether Step 9 comes sooner has no decision.
+- More ideas for the speed of a module are under "Tentative": a self-call as a loop, and loops that build a list in order.
 
 ### The first compile
 
@@ -85,7 +129,7 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 - [ ] **A store of what the optimizer made, by content,** that can ship with the standard library. A first compile of known defs is then a lookup.
 - [ ] **One book on several cores.** Most of a first compile is work on one def at a time; two measurements put that share at 81% and at about half. Estimate: 2 to 3.4 times.
 - [ ] **Names as numbers.** Give each name a number once and compare numbers. Large, because proofs use names as keys. Short names inside the backend gave an upper bound of 11 to 22%. The table of names as trees gave 1.4 to 3.2%, and 2.7 times for a def with 500 rows. (`handover/prims.md`, `handover/optimizer.md`)
-- [ ] **Update in place what has one owner.** One test gave about 4 to 5 times for updates of a table. How the backend learns that a value has one owner is open. It changes the runtime's inner proofs.
+- [ ] **Update in place** the backend's own tables (see "Update in place what has one owner").
 - [ ] **The backend's own tables as flat memory,** and **a reader that makes no cell for each byte of input** (a twin that is proven equal to the pinned reader). SIMD has nothing to work on until text is flat.
 - [ ] **Specialize the backend's own loops** for their known arguments (see "Loops with known arguments").
 - [ ] **Cheap code first, optimized code later.** This needs a new law, which the owner must approve. Fuel 0 is not that cheap code: it costs more than twice what fuel 1 costs.
@@ -95,11 +139,8 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 
 - [ ] **Scale: the memory of a session after an edit that makes nearly all sides again.** A session of 11,690 defs holds 673 MiB after its first compile, and 1,009 MiB after two such edits. A WASM memory never gets smaller, and it ends at 4 GiB: by a straight line that is about 70,000 small defs after a first compile, and about 47,000 after such edits. The second collector patch (`b42a1d4`: the old space may grow by half before its next large collection) gives 152 MiB of the rise. It saves about 7% of the time of each of those edits, which is 0.6 s of the 15.3 s that the 200 edits take, and nothing that shows elsewhere (one run each). The other 184 MiB come without it; where they come from is not known. Take the rule out or put a limit on it, and find the rest. A saved session has 558 MiB with the rule and 481 without. The owner kept the patch in PR #12 and put this task next.
 - [ ] **Lists of bytes as cells of 7 bytes and a link.** Prototype: a compile takes 23% less time, a load 44% less, the memory is half, and the hash of the input is 8 to 16 times faster. An address and a count over shared blocks is ruled out by a counterexample: either the memory law becomes false, or a collection writes more than it reserved. Two losses are open: programs that make short texts and drop them, and 4 KB more runtime in each module. (`handover/bytes.md`)
-- [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
-- [ ] **Calls on the machine's stack.** The owner said yes to the full version. Written by hand: 2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore; an estimate of 8 to 13% of a compile; modules 10 to 15% larger (estimate). Find out first why JavaScriptCore gains less. The law `layout` has only 128 words of room. (`handover/stack.md`)
 - [ ] **The binary's book in the order of the names.** The owner said yes. Then `src/main.wasm` depends on the backend's code alone, and a change of proofs never changes it. That holds as long as `src/main.bend` imports `Compiler/impl.bend` first, because Bend numbers the copies of a def as it meets them. The fingerprint of `prune_gives` changes. (`handover/prune.md`)
 - [ ] **Scale: an edit of a def that nearly all others use** makes them all again: 7,688 sides and 5.4 to 8.7 s in a book of 11,690 defs, which is as long as its first compile. No law covers it, because the group is touched.
-- [ ] **Scale: the longest pause** is one full collection. The most expensive edit of that book moves 5.5 million words.
 - [ ] **Edits.** A median edit takes 2 to 11 ms, and 95 of 100 edits take at most 0.11 s. The optimizer on the one edited def is about half of a median edit, and names 13 to 15%. To measure edits: `bun src/Compiler/bench/edits.ts COMPILER.wasm`, where `COMPILER.wasm` is a binary of the backend (`src/main.wasm` when it is left out); compile each server with the backend of its own tree; give the sum of the edits beside the median; use more than 20 different defs. (`handover/edits.md`, `handover/engine.md`)
 
 ### Many sessions at once
@@ -131,7 +172,7 @@ Ideas without a decision. Each needs a measurement, or a second one, before any 
 - In the optimizer: a pair of the two parts of one name as that name (-3.1%, the prototype is not exact); the hash of a template computed once (-0.4%); a smaller look for loops (it costs 80 KB of the module); `Body.limit` 20 or 24 (a faster compile, slower code); the hash of the code after a call, which is quadratic only for many equal calls in a row. (`handover/drive.md`, `handover/optimizer.md`)
 - Loops that build a list in order, such as map: a loop that fills the tail later could give 3 to 4 times (estimate).
 - A search for better choices of the optimizer outside the compile. The laws hold for every log.
-- Arithmetic: `U32.log2`, `ctz` and `popcount` as one instruction each; words of 33 to 64 bits; arrays; shifts by constants as one shift. (`handover/prims.md`)
+- Arithmetic: `U32.log2`, `ctz` and `popcount` as one instruction each; words of 33 to 64 bits; shifts by constants as one shift. (`handover/prims.md`)
 - One copy of functions that are equal: 75 KB in one module that was measured.
 - Edits: an undo that keeps the tables from before the last edit; a small module with only the changed functions, which needs a new law. (`handover/engine.md`, `handover/small-module.md`)
 - Tools for the trace: a tool over the replay of a log that says in which block a choice was made, where a constant was put in place, and which defs were taken as machine arithmetic. The trace has no times and no memory.
