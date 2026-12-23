@@ -14,7 +14,6 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./act_spec.bend as A
-import ./val_kit.bend as K
 import ./val_pack.bend as P
 import ./test_ent.bend as En
 import ./name_pair.bend as N

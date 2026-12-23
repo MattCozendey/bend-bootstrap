@@ -30,7 +30,6 @@ import ./run.bend as N
 import ./run_spec.bend as W
 import ./val_kit.bend as K
 import ./val_num.bend as Nu
-import ./name_eq.bend as E
 import ./code_kit.bend as Ki
 import ./call_defs.bend as Cf
 import ./prog_homes.bend as H

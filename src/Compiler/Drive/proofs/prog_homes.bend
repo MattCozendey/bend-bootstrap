@@ -265,13 +265,6 @@ def code.in(c: Fl.Code, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&
     case Fl.Code.stuck{}:
       {==}
 
-def and.true(b: Bool) -> {Bool.and(b, True{}) == b : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def frames.in(fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> {Bp.Homes.within(Rs.Frames.homes(fs), bk, ps) == Frames.in(fs, bk, ps) : Bool}:
   match fs:
     case Nil{}:

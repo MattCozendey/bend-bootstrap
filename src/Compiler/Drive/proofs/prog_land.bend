@@ -27,11 +27,9 @@ import ./rel.bend as R
 import ./run.bend as N
 import ./run_spec.bend as W
 import ./val_kit.bend as K
-import ./name_eq.bend as E
 import ./call_defs.bend as Cf
 import ./code_kit.bend as Ki
 import ./prog_ctx.bend as X
-import ./prog_run.bend as J
 
 # The calls of the def k of the book ds give n values
 # ---------------------------------------------------

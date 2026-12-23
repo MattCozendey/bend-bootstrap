@@ -5,7 +5,6 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Naive/proofs/kit.bend as K
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D

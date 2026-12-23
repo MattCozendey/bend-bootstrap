@@ -21,7 +21,6 @@ import ./name_pair.bend as Np
 import ./test_ent.bend as En
 import ./test_fields.bend as Fd
 import ./test_hit.bend as Hi
-import ./code_kit.bend as Ki
 import ./code_name.bend as Na
 import ./code_act.bend as Ac
 

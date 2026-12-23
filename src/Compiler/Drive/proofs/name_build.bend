@@ -202,10 +202,6 @@ def prim.ok(+p: Nt.Prim, +a: Dr.Sym, +b: Dr.Sym, +t0: Nt.Num, +up: Maybe<&2, Nat
 # Picks
 # -----
 
-# the atom a has the value w, which is y
-def Pick.val(-a: Fl.Atom, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -y: Cd.Val) -> Data:
-  Sigma<&2, &2, Fl.Val, w => R.P2({Fl.Atom.val(env, a) == Some{w} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), w), y))>
-
 def imm.val(+p: Fl.Val, -u: Fl.Atom, -env: Fl.Val, -v: Fl.Val, l: {Dr.Look.atom(Dr.Look.imm{p}) == Dr.Got.ok{[u]} : Dr.Got}, e: {Fl.Atom.val(env, u) == Some{v} : Maybe<&2, Fl.Val>}) -> {v == p : Fl.Val}:
   Equal.sym(Fl.Val, p, v, K.some.inj(Fl.Val, p, v, (%Equal.sym(Fl.Atom, Fl.Atom.imm{p}, u, Nu.imm.atom(p, u, l)) : {Fl.Atom.val(env, _) == Some{v} : Maybe<&2, Fl.Val>}; e)))
 

@@ -14,13 +14,11 @@ import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./act_spec.bend as A
 import ./val_kit.bend as Vk
-import ./test_ent.bend as En
 import ./code_kit.bend as Ki
 import ./code_run.bend as Ru
 import ./code_sym.bend as Sy
 import ./code_st.bend as St
 import ./code_step.bend as Se
-import ./code_act.bend as Ac
 import ./code_tail.bend as Ta
 import ./code_pop.bend as Po
 import ./code_end.bend as Ed

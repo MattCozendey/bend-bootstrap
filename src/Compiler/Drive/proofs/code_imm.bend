@@ -11,7 +11,6 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./val_spec.bend as V
-import ./code_kit.bend as Ki
 import ./code_run.bend as Ru
 import ./code_sym.bend as Sy
 # the laws of other packages that the proofs use are filled in these files

@@ -15,7 +15,6 @@ import ../../Code/proofs/turns.bend as Kt
 import ./den.bend as D
 import ./rel.bend as R
 import ./act_spec.bend as A
-import ./run.bend as N
 import ./run_spec.bend as S
 
 def fine.of(r: Cd.Step, no: @e: {r == Cd.Step.wrong{} : Cd.Step} -> Empty) -> {R.Step.is_wrong(r) == False{} : Bool}:

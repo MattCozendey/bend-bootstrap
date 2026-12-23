@@ -22,7 +22,6 @@ import ./code_kit.bend as Ki
 import ./name_op.bend as O
 import ./name_pair.bend as Np
 import ./name_hold.bend as Ho
-import ./drive_ops.bend as Op
 import ./drive_does.bend as Do
 import ./drive_long.bend as Lo
 

@@ -9,7 +9,6 @@ import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
 import ./den.bend as D
 import ./rel.bend as R
 import ./code_kit.bend as Ki

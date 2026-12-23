@@ -357,30 +357,3 @@ def atoms.con(as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val, +y: Cd.Val, +ys: C
       match h:
         case (+vs, (e, d)):
           con.at(Fl.Atom.val(env, a), Fl.Atom.vals(env, bs), a, bs, E, env, y, ys, vs, {==}, {==}, e, d)
-
-def con.nil(m: Maybe<&2, Cd.Val>, k: Maybe<&2, Cd.Val>, -G: Type, h: R.Is(Cd.Atom.vals.con(m, k), Cd.Val.nil{})) -> G:
-  match m k:
-    case Some{+z} Some{+zs}:
-      K.ff(G, Equal.cong(Cd.Val, Bool, v => is_nil(v), Cd.Val.con{z, zs}, Cd.Val.nil{}, K.some.inj(Cd.Val, Cd.Val.con{z, zs}, Cd.Val.nil{}, h)))
-    case Some{+z} None{}:
-      K.no.use(G, Cd.Val.nil{}, h)
-    case None{} +k0:
-      K.no.use(G, Cd.Val.nil{}, h)
-
-def nil.at(m: Maybe<&2, Fl.Val>, k: Maybe<&2, Fl.Val>, -a: Fl.Atom, -bs: List<&2, Fl.Atom>, +E: D.Env, +vs: Fl.Val, e: {Fl.Atom.vals.con(m, k) == Some{vs} : Maybe<&2, Fl.Val>}, h: R.Is(D.Val.den(E, vs), Cd.Val.nil{})) -> {Con{a, bs} == Nil{} : List<&2, Fl.Atom>}:
-  match m k:
-    case Some{+w} Some{+us}:
-      con.nil(D.Val.den(E, w), D.Val.den(E, us), {Con{a, bs} == Nil{} : List<&2, Fl.Atom>}, (%Equal.sym(Fl.Val, Fl.Val.con{w, us}, vs, K.some.inj(Fl.Val, Fl.Val.con{w, us}, vs, e)) : R.Is(D.Val.den(E, _), Cd.Val.nil{}); h))
-    case Some{+w} None{}:
-      K.none.some(Fl.Val, {Con{a, bs} == Nil{} : List<&2, Fl.Atom>}, vs, e)
-    case None{} +k0:
-      K.none.some(Fl.Val, {Con{a, bs} == Nil{} : List<&2, Fl.Atom>}, vs, e)
-
-def atoms.nil(as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val, h: Spread(as, E, env, Cd.Val.nil{})) -> {as == Nil{} : List<&2, Fl.Atom>}:
-  match as:
-    case Nil{}:
-      {==}
-    case Con{+a, +bs}:
-      match h:
-        case (+vs, (e, d)):
-          nil.at(Fl.Atom.val(env, a), Fl.Atom.vals(env, bs), a, bs, E, vs, e, d)

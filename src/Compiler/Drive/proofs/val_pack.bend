@@ -9,7 +9,6 @@ import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/special.bend as Sn
 import ../../Flow/impl.bend as Fl
-import ./den.bend as D
 import ./rel.bend as R
 import ./val_spec.bend as S
 import ./val_kit.bend as K

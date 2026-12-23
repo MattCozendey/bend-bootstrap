@@ -17,7 +17,6 @@ import ./val_spec.bend as V
 import ./val_kit.bend as K
 import ./val_num.bend as Vn
 import ./val_pack.bend as P
-import ./name_sort.bend as S
 import ./name_pair.bend as N
 import ./name_op.bend as O
 

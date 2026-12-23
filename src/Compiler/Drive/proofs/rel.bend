@@ -506,13 +506,6 @@ type Ran is Data:
   Ran.stuck{}
   Ran.wrong{}
 
-def Ran.op(v: Maybe<&2, Fl.Val>, env: Fl.Val) -> Ran:
-  match v:
-    case Some{x}:
-      Ran.ok{Fl.Val.snoc(env, x)}
-    case None{}:
-      Ran.wrong{}
-
 def Ran.step(s: Fl.Step) -> Ran:
   match s:
     case Fl.Step.next{Fl.State{_, env, _}}:

@@ -12,7 +12,6 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Flow/proof.bend as Fp
 import ../../Flat/impl.bend as Fa
-import ../../Flat/proofs/plain.bend as Pl
 import ../impl.bend as Dr
 import ./rel.bend as R
 import ./val_kit.bend as K

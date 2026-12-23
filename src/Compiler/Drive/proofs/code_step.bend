@@ -14,7 +14,6 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./act_spec.bend as A
-import ./code_kit.bend as Ki
 import ./code_run.bend as Ru
 import ./code_sym.bend as Sy
 import ./code_st.bend as St

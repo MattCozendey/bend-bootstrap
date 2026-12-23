@@ -28,7 +28,6 @@ import ../../Naive/proofs/sigs.bend as Sg
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
 import ./den.bend as D
-import ./rel.bend as R
 import ./val_spec.bend as Vs
 import ./val_pack.bend as Vp
 import ./info_spec.bend as Is

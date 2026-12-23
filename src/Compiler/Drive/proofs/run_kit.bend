@@ -97,19 +97,6 @@ def held.more(-x: R.Cx, -n: Nat, +c: Nat, +d: Nat, +w: Nat, l: T.Le(c, d), h: R.
   (first, (+u, (a, b))) = h
   (first, (u, (a, T.le.trans(w, Nat.add(c, u), Nat.add(d, u), b, T.le.add(c, d, u, u, l, T.le.refl(u))))))
 
-def held.at.later(first: Bool, -x: R.Cx, +n: Nat, +m: Nat, -u: Nat, l: T.Le(n, m), h: R.Held.at(first, x, n, u)) -> R.Held.at(first, x, m, u):
-  match first:
-    case True{}:
-      h
-    case False{}:
-      (+j, (t, (a, r))) = h
-      (j, (t, (lt.le(j, n, m, a, l), r)))
-
-# what was held before a step was held before a later one
-def held.later(-x: R.Cx, +n: Nat, +m: Nat, -c: Nat, -w: Nat, l: T.Le(n, m), h: R.Held(x, n, c, w)) -> R.Held(x, m, c, w):
-  (+first, (u, (a, b))) = h
-  (first, (u, (held.at.later(first, x, n, m, u, l, a), b)))
-
 def held.ever(-x: R.Cx, +n: Nat, +c: Nat, +w: Nat, l: T.Le(c, 8n), h: R.Held(x, n, c, w)) -> R.Ever(x, w):
   (n, held.more(x, n, c, 8n, w, l, h))
 
@@ -171,47 +158,3 @@ def run.stays(j: Nat, -bs: List<&2, Fl.Block>, r: Fl.Step, +h: {is_next(r) == Fa
 
 def no.next(-G: Type, +j: Nat, +bs: List<&2, Fl.Block>, +r: Fl.Step, +h: {is_next(r) == False{} : Bool}, -s: Fl.State, +e: {Fl.State.run(j, bs, r) == Fl.Step.next{s} : Fl.Step}) -> G:
   K.ft(G, (%e : {is_next(_) == False{} : Bool}; run.stays(j, bs, r, h)))
-
-# the run goes on from the step r, if that is no end
-def Goes(r: Fl.Step, -p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat) -> Data:
-  match r:
-    case Fl.Step.next{s}:
-      N.Runs(p, x, n, q, s)
-    case _:
-      Unit
-
-def after.step(r: Fl.Step, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +s: Fl.State, -s2: Fl.State, +i: Nat, +e0: {Fl.State.step(Fs.Prog.blocks(p), s) == r : Fl.Step},
-  +e: {Fl.State.run(i, Fs.Prog.blocks(p), r) == Fl.Step.next{s2} : Fl.Step}, w: R.Ever(x, Fs.State.words(s)), g: Goes(r, p, x, n, q)) -> N.Runs(p, x, n, q, s):
-  match r:
-    case Fl.Step.next{+s1}:
-      step(p, x, n, q, s, s1, e0, w, g)
-    case Fl.Step.done{+v}:
-      no.next(N.Runs(p, x, n, q, s), i, Fs.Prog.blocks(p), Fl.Step.done{v}, {==}, s2, e)
-    case Fl.Step.stuck{}:
-      no.next(N.Runs(p, x, n, q, s), i, Fs.Prog.blocks(p), Fl.Step.stuck{}, {==}, s2, e)
-    case Fl.Step.wrong{}:
-      no.next(N.Runs(p, x, n, q, s), i, Fs.Prog.blocks(p), Fl.Step.wrong{}, {==}, s2, e)
-
-def after.go(j: Nat, r: Fl.Step, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +s2: Fl.State, +e: {Fl.State.run(j, Fs.Prog.blocks(p), r) == Fl.Step.next{s2} : Fl.Step},
-  +w: R.Ever(x, Fs.Run.words(j, Fs.Prog.blocks(p), r)), h: N.Runs(p, x, n, q, s2)) -> Goes(r, p, x, n, q):
-  match j r:
-    case 0n Fl.Step.next{+s}:
-      %Equal.sym(Fl.State, s, s2, next.inj(s, s2, e)) : N.Runs(p, x, n, q, _)
-      h
-    case 1n+(+i) Fl.Step.next{+s}:
-      +bs = Fs.Prog.blocks(p)
-      +a = Fs.State.words(s)
-      +b = Fs.Run.words(i, bs, Fl.State.step(bs, s))
-      after.step(Fl.State.step(bs, s), p, x, n, q, s, s2, i, {==}, e, ever.le(x, a, Nat.max(a, b), max.l(a, b), w),
-        after.go(i, Fl.State.step(bs, s), p, x, n, q, s2, e, ever.le(x, b, Nat.max(a, b), max.r(a, b), w), h))
-    case _ Fl.Step.done{_}:
-      Unit{}
-    case _ Fl.Step.stuck{}:
-      Unit{}
-    case _ Fl.Step.wrong{}:
-      Unit{}
-
-# the program does j instructions, from the state s to the state s2
-def after(+j: Nat, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +s: Fl.State, +s2: Fl.State, +e: {Fl.State.run(j, Fs.Prog.blocks(p), Fl.Step.next{s}) == Fl.Step.next{s2} : Fl.Step},
-  +w: R.Ever(x, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.Step.next{s})), h: N.Runs(p, x, n, q, s2)) -> N.Runs(p, x, n, q, s):
-  after.go(j, Fl.Step.next{s}, p, x, n, q, s2, e, w, h)

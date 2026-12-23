@@ -44,13 +44,6 @@ def append.at(r: D.Rho(), -u: Maybe<&2, Cd.Val>, -q: D.Rho()) -> {D.Rho.at(List.
     case Con{_, rest}:
       append.at(rest, u, q)
 
-def append.length(r: D.Rho(), -q: D.Rho()) -> {D.Rho.length(List.append(&2, Maybe<&2, Cd.Val>, r, q)) == Nat.add(D.Rho.length(r), D.Rho.length(q)) : Nat}:
-  match r:
-    case Nil{}:
-      {==}
-    case Con{_, +rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, D.Rho.length(List.append(&2, Maybe<&2, Cd.Val>, rest, q)), Nat.add(D.Rho.length(rest), D.Rho.length(q)), append.length(rest, q))
-
 # the values env of a block, one more, and the others
 def vals.snoc(env: Fl.Val, +u: Fl.Val, +vs: Fl.Val) -> {Fl.Val.append(env, Fl.Val.con{u, vs}) == Fl.Val.append(Fl.Val.snoc(env, u), vs) : Fl.Val}:
   match env:

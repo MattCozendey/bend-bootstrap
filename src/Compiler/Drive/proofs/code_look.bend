@@ -7,7 +7,6 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Naive/proofs/kit.bend as K
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -15,7 +14,6 @@ import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./val_spec.bend as V
 import ./code_kit.bend as Ki
-import ./code_run.bend as Ru
 import ./code_sym.bend as Sy
 import ./code_act.bend as Ac
 import ./test_ent.bend as En

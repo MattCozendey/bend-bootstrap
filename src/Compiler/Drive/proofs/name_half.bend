@@ -20,7 +20,6 @@ import ./val_kit.bend as K
 import ./code_look.bend as Lo
 import ./name_pair.bend as N
 import ./name_op.bend as O
-import ./name_ops.bend as Os
 import ./name_num.bend as Nu
 
 # The values that the code binds

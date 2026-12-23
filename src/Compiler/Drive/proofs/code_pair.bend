@@ -16,13 +16,11 @@ import ./tab_spec.bend as T
 import ./act_spec.bend as A
 import ./val_spec.bend as V
 import ./val_kit.bend as Vk
-import ./tab_kit.bend as Tk
 import ./code_kit.bend as Ki
 import ./code_run.bend as Ru
 import ./code_sym.bend as Sy
 import ./code_st.bend as St
 import ./code_step.bend as Se
-import ./code_name.bend as Na
 import ./code_act.bend as Ac
 import ./code_look.bend as Lo
 import ./code_two.bend as Tw

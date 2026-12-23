@@ -19,9 +19,6 @@ import ./run_kit.bend as Rk
 # Flow
 # ----
 
-def ends(s: Fl.Step) -> Bool:
-  Bool.not(Rk.is_next(s))
-
 def run.end(j: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step, h: {Rk.is_next(r) == False{} : Bool}) -> {Fl.State.run(j, bs, r) == r : Fl.Step}:
   match j r:
     case 0n _:
@@ -139,24 +136,6 @@ def lt.to(n: Nat, m: Nat, h: R.True(Nat.is_lt(n, m))) -> T.Le(1n+n, m):
       K.ff(T.Le(2n+n0, 0n), h)
     case 1n+n0 1n+m0:
       lt.to(n0, m0, h)
-
-def lt.of(n: Nat, m: Nat, h: T.Le(1n+n, m)) -> R.True(Nat.is_lt(n, m)):
-  match n m:
-    case 0n 0n:
-      K.ff(R.True(Nat.is_lt(0n, 0n)), h)
-    case 0n 1n+m0:
-      {==}
-    case 1n+n0 0n:
-      K.ff(R.True(Nat.is_lt(1n+n0, 0n)), h)
-    case 1n+n0 1n+m0:
-      lt.of(n0, m0, h)
-
-def lt.not(-G: Type, n: Nat, h: T.Le(1n+n, n)) -> G:
-  match n:
-    case 0n:
-      K.ff(G, h)
-    case 1n+n0:
-      lt.not(G, n0, h)
 
 # one of two numbers is at most the other
 def le.total(n: Nat, m: Nat) -> N.Alt(T.Le(n, m), T.Le(m, n)):

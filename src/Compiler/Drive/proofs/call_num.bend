@@ -13,7 +13,6 @@ import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/kit.bend as K
 import ../../Naive/proofs/bytes.bend as By
 import ../../Native/impl.bend as Nt
 import ../../Prims/spec.bend as Ps

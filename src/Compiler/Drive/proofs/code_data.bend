@@ -8,7 +8,6 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -17,7 +16,6 @@ import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./val_spec.bend as V
 import ./val_kit.bend as Vk
-import ./code_kit.bend as Ki
 import ./code_sym.bend as Sy
 # the laws of other packages that the proofs use are filled in these files
 import ./tab_names.bend as Tn

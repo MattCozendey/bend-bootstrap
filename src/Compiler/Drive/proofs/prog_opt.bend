@@ -24,11 +24,9 @@ import ../../Build/program.bend as Bp
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
-import ./run.bend as N
 import ./run_spec.bend as W
 import ./val_kit.bend as K
 import ./val_num.bend as Nu
-import ./name_eq.bend as E
 import ./code_kit.bend as Ki
 import ./world_grows.bend as G
 import ./world_fits.bend as F
