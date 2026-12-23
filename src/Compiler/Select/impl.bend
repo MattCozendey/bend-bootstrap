@@ -1,6 +1,7 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
+import ../Names/impl.bend as Nm
 import ../Code/impl.bend as Cd
 import ../Native/impl.bend as Nt
 import ../Flow/impl.bend as Fl
@@ -370,8 +371,49 @@ def Arm.gen(s: Fields, +r: Nat, +k: List<&2, Word(8n)>, +e: Nt.Exp, +n: Nat, env
     case _ e0:
       Gen.with(go(Env.with(Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Ins.fields(r, k, e0, 0n, c))
 
+def Atom.is_same(a: Fl.Atom, b: Fl.Atom) -> Bool:
+  match a b:
+    case Fl.Atom.loc{i} Fl.Atom.loc{j}:
+      Nat.is_eq(i, j)
+    case _ _:
+      False{}
+
+# whether the case of i gives nothing for the constructor j, whose number of fields is not r;
+# same: this case is for r fields, so j can only get into o
+def Arm.is_apart(same: Bool, o: Fl.Code, i: List<&2, Word(8n)>, j: List<&2, Word(8n)>) -> Bool:
+  match same:
+    case True{}:
+      Code.is_stuck(o)
+    case False{}:
+      Bool.not(Nm.Name.same(i, j))
+
+# whether c has no result when a is a constructor of the name j whose number of fields is not r;
+# n: how many cases it looks at
+def Code.is_without(n: Nat, c: Fl.Code, +a: Fl.Atom, +j: List<&2, Word(8n)>, +r: Nat) -> Bool:
+  match n c:
+    case _ Fl.Code.stuck{}:
+      True{}
+    case 1n+p Fl.Code.arm{b, i, q, _, o, m}:
+      Atom.is_same(a, b) && (Arm.is_apart(Nat.is_eq(q, r), o, i, j) && Code.is_without(p, m, a, j, r))
+    case _ _:
+      False{}
+
+# how many cases Arm.is_exact looks at: 8 give most of the gain, and a match with many cases stays
+# cheap to compile. None for a constructor that can be a number, whose exact test is long
+def Arm.reach(s: Fields) -> Nat:
+  match s:
+    case Fields.load{}:
+      8n
+    case Fields.let{}:
+      0n
+
+# whether the constructor j with another number of fields than r has no result: then one test
+# is enough for the name and the number
+def Arm.is_exact(s: Fields, o: Fl.Code, m: Fl.Code, +a: Fl.Atom, +j: List<&2, Word(8n)>, +r: Nat) -> Bool:
+  Code.is_stuck(o) && Code.is_without(Arm.reach(s), m, a, j, r)
+
 # h when e is the constructor k with n fields; o when it is k with others; else
-# m. only: o and m are stuck
+# m. only: k with others has no result in o, nor in m
 def Arm.ins(only: Bool, +k: List<&2, Word(8n)>, n: Nat, +e: Nt.Exp, h: Nt.Ins, o: Nt.Ins, m: Nt.Ins) -> Nt.Ins:
   match only:
     case True{}:
@@ -427,10 +469,11 @@ def Code.gen(c: Fl.Code, +env: Env, +k: Nt.Exp, +n: Nat) -> Gen:
         ch => cm => Nt.Ins.if{Nt.Test.lab{j}, e, Exp.any(), ch, Nt.Ins.if{Nt.Test.is_lab{}, e, Exp.any(), cm, Ins.stuck()}})
     case Fl.Code.norm{a, c2}:
       Gen.with(Code.gen(c2, Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Norm.room(), d => Ins.norm(Atom.exp(env, a), d))
-    case Fl.Code.arm{a, +j, +r, h, +o, +m}:
+    case Fl.Code.arm{+a, +j, +r, h, +o, +m}:
       +e = Atom.exp(env, a)
-      Gen.or3(Arm.gen(Fields.of(Nt.Special.of(j)), r, j, e, n, env, env2 => n2 => Code.gen(h, env2, k, n2)), Code.gen(o, env, k, n), Code.gen(m, env, k, n),
-        ch => co => cm => Arm.ins(Code.is_stuck(o) && Code.is_stuck(m), j, r, e, ch, co, cm))
+      +s = Fields.of(Nt.Special.of(j))
+      Gen.or3(Arm.gen(s, r, j, e, n, env, env2 => n2 => Code.gen(h, env2, k, n2)), Code.gen(o, env, k, n), Code.gen(m, env, k, n),
+        ch => co => cm => Arm.ins(Arm.is_exact(s, o, m, a, j, r), j, r, e, ch, co, cm))
     case Fl.Code.num{+t, a, h, m}:
       Atom.local(a, env, n, +e => +env2 => +n2 => Gen.or(Code.gen(h, env2, k, n2), Code.gen(m, env2, k, n2),
         ch => cm => Nt.Ins.if{Nt.Test.num{t}, e, Exp.any(), ch, cm}))

@@ -525,7 +525,7 @@ def code(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat, -xs: N.Keys(), +h: Env.o
       (b2, b3) = b4
       +e = Sl.Atom.exp(env, a)
       +he = atom(env, a, xs, h, a1)
-      +only = Bool.and(Sl.Code.is_stuck(c2), Sl.Code.is_stuck(c3))
+      +only = Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(l)), c2, c3, a, l, r)
       gen.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(l)), r, l, e, n, env, v => m => Sl.Code.gen(c1, v, k, m)), Sl.Code.gen(c2, env, k, n), Sl.Code.gen(c3, env, k, n), i => j => m => Sl.Arm.ins(only, l, r, e, i, j, m), xs,
         arm(Sl.Fields.of(Nt.Special.of(l)), r, l, e, n, env, v => m => Sl.Code.gen(c1, v, k, m), xs, h, he, hf, +v => +m => hv => code(c1, v, k, m, xs, hv, hk, b1)), code(c2, env, k, n, xs, h, hk, b2), code(c3, env, k, n, xs, h, hk, b3),
         +i => +j => +m => p => q => s => arm.ins(only, l, r, e, i, j, m, xs, hl, he, p, q, s))

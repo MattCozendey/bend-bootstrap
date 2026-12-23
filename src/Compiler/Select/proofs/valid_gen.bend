@@ -282,13 +282,13 @@ def code.gen(c: Fl.Code, +left: Nat, +env: Sl.Env, +k: Nt.Exp, +n: Nat, +y: Rt.L
       +i1 = fst(j1, Fs.Code.jumps(v, bs), jumps)
       +ha = E.atom.ok(a, env, n, fst(Fl.Atom.fits(a), Fl.Code.fits(u, left), g1), he)
       gen.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), r, j, e, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2)), Sl.Code.gen(o, env, k, n), Sl.Code.gen(v, env, k, n),
-        ch => co => cm => Sl.Arm.ins(Sl.Code.is_stuck(o) && Sl.Code.is_stuck(v), j, r, e, ch, co, cm), n, y, st, ps,
+        ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, v, a, j, r), j, r, e, ch, co, cm), n, y, st, ps,
         arm.gen(Sl.Fields.of(Nt.Special.of(j)), e, r, j, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2), y, st, ps, ha, he,
           +env2 => +n2 => h => l => code.gen(u, left, env2, k, n2, y, st, ps, named, snd(Fl.Atom.fits(a), Fl.Code.fits(u, left), g1), fst(Fs.Code.jumps(u, bs), Fs.Code.jumps(o, bs), i1),
             h, E.exp.more(k, n, n2, l, hk))),
         code.gen(o, left, env, k, n, y, st, ps, named, snd(t1, Fl.Code.fits(o, left), g2), snd(Fs.Code.jumps(u, bs), Fs.Code.jumps(o, bs), i1), he, hk),
         code.gen(v, left, env, k, n, y, st, ps, named, snd(t2, Fl.Code.fits(v, left), fits), snd(j1, Fs.Code.jumps(v, bs), jumps), he, hk),
-        ch => co => cm => h1 => h2 => h3 => arm.ins(Sl.Code.is_stuck(o) && Sl.Code.is_stuck(v), j, r, e, ch, co, cm, n, F.Prog.funs(y, st, ps), ha, h1, h2, h3))
+        ch => co => cm => h1 => h2 => h3 => arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, v, a, j, r), j, r, e, ch, co, cm, n, F.Prog.funs(y, st, ps), ha, h1, h2, h3))
     case Fl.Code.more{+a, +u, +v}:
       +e = Sl.Atom.exp(env, a)
       +bs = Fs.Prog.blocks(Fs.Prog{st, ps})

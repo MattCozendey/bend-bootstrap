@@ -134,7 +134,7 @@ def code.room(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat) -> {Gen.room(Sl.Cod
     case Fl.Code.arm{+a, +j, +r, +u, +o, +v}:
       +e = Sl.Atom.exp(env, a)
       room.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), r, j, e, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2)), Sl.Code.gen(o, env, k, n), Sl.Code.gen(v, env, k, n),
-        ch => co => cm => Sl.Arm.ins(Sl.Code.is_stuck(o) && Sl.Code.is_stuck(v), j, r, e, ch, co, cm), Fl.Code.room(u), Fl.Code.room(o), Fl.Code.room(v),
+        ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, v, a, j, r), j, r, e, ch, co, cm), Fl.Code.room(u), Fl.Code.room(o), Fl.Code.room(v),
         room.arm(Sl.Fields.of(Nt.Special.of(j)), e, r, j, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2), Fl.Code.room(u), +env2 => +n2 => code.room(u, env2, k, n2)),
         code.room(o, env, k, n), code.room(v, env, k, n))
     case Fl.Code.more{+a, +u, +v}:
