@@ -225,6 +225,141 @@ def funcs.out(p: G.Obj(), +i: Nt.Home, +z: Lk.Func, +r: F.Fns(), e: {Cmp.is_eq(L
     case None{}:
       {==}
 
+# The changed functions of a home
+# -------------------------------
+
+# the bodies bs that cs does not have at the same number, as functions from the number n on; then r
+def News.of(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, r: F.Fns()) -> F.Fns():
+  match bs cs:
+    case Nil{} _:
+      r
+    case Con{+b, rest} Nil{}:
+      Con{F.Fn(h, n, b), News.of(rest, Nil{}, h, 1n+n, r)}
+    case Con{+b, rest} Con{+c, more}:
+      Lk.Bodies.news.if(Lk.Body.is_eq(b, c), x => F.Fn(h, n, b), News.of(rest, more, h, 1n+n, r))
+
+def news.of(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +r: F.Fns()) -> {Lk.Bodies.news(bs, cs, h, Lk.Home.hash(h), Lk.Home.length(h), u, Nb.Digits.of(u), r) == News.of(bs, cs, h, u, r) : F.Fns()}:
+  match bs cs:
+    case Nil{} _:
+      {==}
+    case Con{+b, +rest} Nil{}:
+      Equal.cong(F.Fns(), F.Fns(), l => Con{F.Fn(h, u, b), l}, Lk.Bodies.news(rest, Nil{}, h, Lk.Home.hash(h), Lk.Home.length(h), 1n+u, Nb.Digits.of(1n+u), r), News.of(rest, Nil{}, h, 1n+u, r), news.of(rest, Nil{}, h, 1n+u, r))
+    case Con{+b, +rest} Con{+c, +more}:
+      Equal.cong(F.Fns(), F.Fns(), l => Lk.Bodies.news.if(Lk.Body.is_eq(b, c), x => F.Fn(h, u, b), l), Lk.Bodies.news(rest, more, h, Lk.Home.hash(h), Lk.Home.length(h), 1n+u, Nb.Digits.of(1n+u), r), News.of(rest, more, h, 1n+u, r), news.of(rest, more, h, 1n+u, r))
+
+def news.skip(t: Bool, +f: Lk.Func, +l: F.Fns(), +z: Lk.Func, h: {Cmp.is_eq(Lk.Func.cmp(z, f)) == False{} : Bool}) -> {In(Lk.Bodies.news.if(t, x => f, l), z) == In(l, z) : One()}:
+  match t:
+    case True{}:
+      {==}
+    case False{}:
+      in.skip(f, l, z, h)
+
+# those of another home
+def news.home(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, +r: F.Fns(), +z: Lk.Func, +e: {Cmp.is_eq(Lk.Home.cmp(F.H(z), h)) == False{} : Bool}) -> {In(News.of(bs, cs, h, n, r), z) == In(r, z) : One()}:
+  match bs cs:
+    case Nil{} _:
+      {==}
+    case Con{+b, +rest} Nil{}:
+      Equal.trans(One(), In(Con{F.Fn(h, n, b), News.of(rest, Nil{}, h, 1n+n, r)}, z), In(News.of(rest, Nil{}, h, 1n+n, r), z), In(r, z),
+        in.skip(F.Fn(h, n, b), News.of(rest, Nil{}, h, 1n+n, r), z, ne.h(z, F.Fn(h, n, b), e)), news.home(rest, Nil{}, h, 1n+n, r, z, e))
+    case Con{+b, +rest} Con{+c, +more}:
+      Equal.trans(One(), In(Lk.Bodies.news.if(Lk.Body.is_eq(b, c), x => F.Fn(h, n, b), News.of(rest, more, h, 1n+n, r)), z), In(News.of(rest, more, h, 1n+n, r), z), In(r, z),
+        news.skip(Lk.Body.is_eq(b, c), F.Fn(h, n, b), News.of(rest, more, h, 1n+n, r), z, ne.h(z, F.Fn(h, n, b), e)), news.home(rest, more, h, 1n+n, r, z, e))
+
+# those with larger numbers
+def news.late(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, +r: F.Fns(), +z: Lk.Func, +e: {Nat.is_lt(F.U(z), n) == True{} : Bool}) -> {In(News.of(bs, cs, h, n, r), z) == In(r, z) : One()}:
+  match bs cs:
+    case Nil{} _:
+      {==}
+    case Con{+b, +rest} Nil{}:
+      Equal.trans(One(), In(Con{F.Fn(h, n, b), News.of(rest, Nil{}, h, 1n+n, r)}, z), In(News.of(rest, Nil{}, h, 1n+n, r), z), In(r, z),
+        in.skip(F.Fn(h, n, b), News.of(rest, Nil{}, h, 1n+n, r), z, ne.u(z, F.Fn(h, n, b), lt.ne(F.U(z), n, e))), news.late(rest, Nil{}, h, 1n+n, r, z, K.lt.succ(F.U(z), n, e)))
+    case Con{+b, +rest} Con{+c, +more}:
+      Equal.trans(One(), In(Lk.Bodies.news.if(Lk.Body.is_eq(b, c), x => F.Fn(h, n, b), News.of(rest, more, h, 1n+n, r)), z), In(News.of(rest, more, h, 1n+n, r), z), In(r, z),
+        news.skip(Lk.Body.is_eq(b, c), F.Fn(h, n, b), News.of(rest, more, h, 1n+n, r), z, ne.u(z, F.Fn(h, n, b), lt.ne(F.U(z), n, e))), news.late(rest, more, h, 1n+n, r, z, K.lt.succ(F.U(z), n, e)))
+
+def Newer.if(same: Bool, +b: Ob.Body) -> Maybe<&2, Ob.Body>:
+  match same:
+    case True{}:
+      None{}
+    case False{}:
+      Some{b}
+
+# the body b of a function that had the body c, when it is another one
+def Newer(b: Maybe<&2, Ob.Body>, c: Maybe<&2, Ob.Body>) -> Maybe<&2, Ob.Body>:
+  match b c:
+    case None{} _:
+      None{}
+    case Some{+x} None{}:
+      Some{x}
+    case Some{+x} Some{+y}:
+      Newer.if(Lk.Body.is_eq(x, y), x)
+
+def news.first(t: Bool, +b: Ob.Body, +h: Nt.Home, +n: Nat, +c: Ob.Body, +l: F.Fns(), +r: F.Fns(), hl: {In(l, F.Fn(h, n, c)) == In(r, F.Fn(h, n, c)) : One()}) ->
+  {In(Lk.Bodies.news.if(t, x => F.Fn(h, n, b), l), F.Fn(h, n, c)) == First(Lk.Func, In(r, F.Fn(h, n, c)), Its(h, n, Newer.if(t, b))) : One()}:
+  match t:
+    case True{}:
+      Equal.trans(One(), In(l, F.Fn(h, n, c)), In(r, F.Fn(h, n, c)), First(Lk.Func, In(r, F.Fn(h, n, c)), None{}), hl, Equal.sym(One(), First(Lk.Func, In(r, F.Fn(h, n, c)), None{}), In(r, F.Fn(h, n, c)), or.none(Lk.Func, In(r, F.Fn(h, n, c)))))
+    case False{}:
+      %Equal.sym(Cmp, Lk.Func.cmp(F.Fn(h, n, c), F.Fn(h, n, b)), EQ{}, F.fn.refl(h, n, c, b)) :
+        {First(Lk.Func, In(l, F.Fn(h, n, c)), S.At(Lk.Func, _, Some{F.Fn(h, n, b)}, None{})) == First(Lk.Func, In(r, F.Fn(h, n, c)), Some{F.Fn(h, n, b)}) : One()}
+      Equal.cong(One(), One(), m => First(Lk.Func, m, Some{F.Fn(h, n, b)}), In(l, F.Fn(h, n, c)), In(r, F.Fn(h, n, c)), hl)
+
+def news.nth(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, k: Nat, +h: Nt.Home, +n: Nat, +r: F.Fns(), +c: Ob.Body) ->
+  {In(News.of(bs, cs, h, n, r), F.Fn(h, Nat.add(n, k), c)) == First(Lk.Func, In(r, F.Fn(h, Nat.add(n, k), c)), Its(h, Nat.add(n, k), Newer(List.get(&2, Ob.Body, bs, k), List.get(&2, Ob.Body, cs, k)))) : One()}:
+  match bs cs k:
+    case Nil{} _ +j:
+      Equal.sym(One(), First(Lk.Func, In(r, F.Fn(h, Nat.add(n, j), c)), None{}), In(r, F.Fn(h, Nat.add(n, j), c)), or.none(Lk.Func, In(r, F.Fn(h, Nat.add(n, j), c))))
+    case Con{+b, +rest} Nil{} 0n:
+      %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {In(News.of(Con{b, rest}, Nil{}, h, n, r), F.Fn(h, _, c)) == First(Lk.Func, In(r, F.Fn(h, _, c)), Some{F.Fn(h, _, b)}) : One()}
+      news.first(False{}, b, h, n, c, News.of(rest, Nil{}, h, 1n+n, r), r, news.late(rest, Nil{}, h, 1n+n, r, F.Fn(h, n, c), lt.self(n)))
+    case Con{+b, +rest} Con{+d, +more} 0n:
+      %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {In(News.of(Con{b, rest}, Con{d, more}, h, n, r), F.Fn(h, _, c)) == First(Lk.Func, In(r, F.Fn(h, _, c)), Its(h, _, Newer.if(Lk.Body.is_eq(b, d), b))) : One()}
+      news.first(Lk.Body.is_eq(b, d), b, h, n, c, News.of(rest, more, h, 1n+n, r), r, news.late(rest, more, h, 1n+n, r, F.Fn(h, n, c), lt.self(n)))
+    case Con{+b, +rest} Nil{} 1n++j:
+      +u = Nat.add(n, 1n+j)
+      Equal.trans(One(), In(Con{F.Fn(h, n, b), News.of(rest, Nil{}, h, 1n+n, r)}, F.Fn(h, u, c)), In(News.of(rest, Nil{}, h, 1n+n, r), F.Fn(h, u, c)), First(Lk.Func, In(r, F.Fn(h, u, c)), Its(h, u, Newer(List.get(&2, Ob.Body, rest, j), List.get(&2, Ob.Body, Nil{}, j)))),
+        in.skip(F.Fn(h, n, b), News.of(rest, Nil{}, h, 1n+n, r), F.Fn(h, u, c), ne.u(F.Fn(h, u, c), F.Fn(h, n, b), add.ne(n, j))),
+        (%Equal.sym(Nat, Nat.add(n, 1n+j), Nat.add(1n+n, j), K.add.succ(n, j)) : {In(News.of(rest, Nil{}, h, 1n+n, r), F.Fn(h, _, c)) == First(Lk.Func, In(r, F.Fn(h, _, c)), Its(h, _, Newer(List.get(&2, Ob.Body, rest, j), List.get(&2, Ob.Body, Nil{}, j)))) : One()};
+         news.nth(rest, Nil{}, j, h, 1n+n, r, c)))
+    case Con{+b, +rest} Con{+d, +more} 1n++j:
+      +u = Nat.add(n, 1n+j)
+      Equal.trans(One(), In(Lk.Bodies.news.if(Lk.Body.is_eq(b, d), x => F.Fn(h, n, b), News.of(rest, more, h, 1n+n, r)), F.Fn(h, u, c)), In(News.of(rest, more, h, 1n+n, r), F.Fn(h, u, c)), First(Lk.Func, In(r, F.Fn(h, u, c)), Its(h, u, Newer(List.get(&2, Ob.Body, rest, j), List.get(&2, Ob.Body, more, j)))),
+        news.skip(Lk.Body.is_eq(b, d), F.Fn(h, n, b), News.of(rest, more, h, 1n+n, r), F.Fn(h, u, c), ne.u(F.Fn(h, u, c), F.Fn(h, n, b), add.ne(n, j))),
+        (%Equal.sym(Nat, Nat.add(n, 1n+j), Nat.add(1n+n, j), K.add.succ(n, j)) : {In(News.of(rest, more, h, 1n+n, r), F.Fn(h, _, c)) == First(Lk.Func, In(r, F.Fn(h, _, c)), Its(h, _, Newer(List.get(&2, Ob.Body, rest, j), List.get(&2, Ob.Body, more, j)))) : One()};
+         news.nth(rest, more, j, h, 1n+n, r, c)))
+
+# the function u of the home h, when the object p has another body there than o
+def Fresh(o: G.Obj(), p: G.Obj(), +h: Nt.Home, +u: Nat) -> One():
+  match o p:
+    case _ None{}:
+      None{}
+    case Some{e} Some{q}:
+      Its(h, u, Newer(List.get(&2, Ob.Body, Lk.Obj.bodies(q), u), List.get(&2, Ob.Body, Lk.Obj.bodies(e), u)))
+    case None{} Some{q}:
+      Nth(Lk.Obj.bodies(q), h, u, u)
+
+def news.in(o: G.Obj(), p: G.Obj(), +h: Nt.Home, +u: Nat, +c: Ob.Body, +r: F.Fns()) -> {In(Lk.Maybe.news(h, o, p, r), F.Fn(h, u, c)) == First(Lk.Func, In(r, F.Fn(h, u, c)), Fresh(o, p, h, u)) : One()}:
+  match o p:
+    case _ None{}:
+      Equal.sym(One(), First(Lk.Func, In(r, F.Fn(h, u, c)), None{}), In(r, F.Fn(h, u, c)), or.none(Lk.Func, In(r, F.Fn(h, u, c))))
+    case Some{+e} Some{+q}:
+      %Equal.sym(F.Fns(), Lk.Maybe.news(h, Some{e}, Some{q}, r), News.of(Lk.Obj.bodies(q), Lk.Obj.bodies(e), h, 0n, r), news.of(Lk.Obj.bodies(q), Lk.Obj.bodies(e), h, 0n, r)) :
+        {In(_, F.Fn(h, u, c)) == First(Lk.Func, In(r, F.Fn(h, u, c)), Fresh(Some{e}, Some{q}, h, u)) : One()}
+      news.nth(Lk.Obj.bodies(q), Lk.Obj.bodies(e), u, h, 0n, r, c)
+    case None{} Some{+q}:
+      funcs.in(Some{q}, h, u, c, r)
+
+def news.out(o: G.Obj(), p: G.Obj(), +i: Nt.Home, +z: Lk.Func, +r: F.Fns(), e: {Cmp.is_eq(Lk.Home.cmp(F.H(z), i)) == False{} : Bool}) -> {In(Lk.Maybe.news(i, o, p, r), z) == In(r, z) : One()}:
+  match o p:
+    case _ None{}:
+      {==}
+    case Some{+a} Some{+q}:
+      %Equal.sym(F.Fns(), Lk.Maybe.news(i, Some{a}, Some{q}, r), News.of(Lk.Obj.bodies(q), Lk.Obj.bodies(a), i, 0n, r), news.of(Lk.Obj.bodies(q), Lk.Obj.bodies(a), i, 0n, r)) : {In(_, z) == In(r, z) : One()}
+      news.home(Lk.Obj.bodies(q), Lk.Obj.bodies(a), i, 0n, r, z, e)
+    case None{} Some{+q}:
+      funcs.out(Some{q}, i, z, r, e)
+
 # Functions from a number on
 # --------------------------
 
@@ -378,7 +513,7 @@ def Says(-es: List<&2, Lk.Edit>, -g: G.Reg(), +h: Nt.Home, +u: Nat, +c: Ob.Body,
     case None{}:
       K.P2({In(Lk.Edits.sets(es), F.Fn(h, u, c)) == None{} : One()}, K.P2({In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : One()}, {G.After(es, h, G.Get(g, h)) == G.Get(g, h) : G.Obj()}))
     case Some{Lk.Edit{_, +o, +p}}:
-      K.P2({In(Lk.Edits.sets(es), F.Fn(h, u, c)) == Of(p, h, u) : One()}, K.P2({In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == Late(Nat.is_lt(u, Lk.Maybe.count(p)), Of(o, h, u)) : One()},
+      K.P2({In(Lk.Edits.sets(es), F.Fn(h, u, c)) == Fresh(o, p, h, u) : One()}, K.P2({In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == Late(Nat.is_lt(u, Lk.Maybe.count(p)), Of(o, h, u)) : One()},
         K.P2({G.After(es, h, G.Get(g, h)) == p : G.Obj()}, {G.Get(g, h) == o : G.Obj()})))
 
 # a home without an edit
@@ -387,8 +522,8 @@ def quiet.sets(es: List<&2, Lk.Edit>, +h: Nt.Home, +u: Nat, +c: Ob.Body, +e: {Ed
     case Nil{}:
       {==}
     case Con{Lk.Edit{+i, +o, +p}, +rest}:
-      Equal.trans(One(), In(Lk.Maybe.funcs(i, p, Lk.Edits.sets(rest)), F.Fn(h, u, c)), In(Lk.Edits.sets(rest), F.Fn(h, u, c)), None{},
-        funcs.out(p, i, F.Fn(h, u, c), Lk.Edits.sets(rest), none.l(Cmp.is_eq(Lk.Home.cmp(h, i)), Lk.Edit{i, o, p}, Edited(rest, h), e)),
+      Equal.trans(One(), In(Lk.Maybe.news(i, o, p, Lk.Edits.sets(rest)), F.Fn(h, u, c)), In(Lk.Edits.sets(rest), F.Fn(h, u, c)), None{},
+        news.out(o, p, i, F.Fn(h, u, c), Lk.Edits.sets(rest), none.l(Cmp.is_eq(Lk.Home.cmp(h, i)), Lk.Edit{i, o, p}, Edited(rest, h), e)),
         quiet.sets(rest, h, u, c, none.r(Cmp.is_eq(Lk.Home.cmp(h, i)), Lk.Edit{i, o, p}, Edited(rest, h), e)))
 
 def quiet.cuts(es: List<&2, Lk.Edit>, +h: Nt.Home, +u: Nat, +c: Ob.Body, +e: {Edited(es, h) == None{} : Edit()}) -> {In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : One()}:
@@ -415,7 +550,7 @@ def says.same(m: Edit(), -es: List<&2, Lk.Edit>, -fs: List<&2, Lk.Edit>, -g: G.R
       (x, yz) = s
       (y, zw) = yz
       (z, w) = zw
-      (Equal.trans(One(), In(Lk.Edits.sets(es), F.Fn(h, u, c)), In(Lk.Edits.sets(fs), F.Fn(h, u, c)), Of(p, h, u), a, x),
+      (Equal.trans(One(), In(Lk.Edits.sets(es), F.Fn(h, u, c)), In(Lk.Edits.sets(fs), F.Fn(h, u, c)), Fresh(o, p, h, u), a, x),
         (Equal.trans(One(), In(Lk.Edits.cuts(es), F.Fn(h, u, c)), In(Lk.Edits.cuts(fs), F.Fn(h, u, c)), Late(Nat.is_lt(u, Lk.Maybe.count(p)), Of(o, h, u)), b, y),
          (Equal.trans(G.Obj(), G.After(es, h, G.Get(g, h)), G.After(fs, h, G.Get(g, h)), p, d, z), w)))
 
@@ -442,15 +577,15 @@ def says.if(t: Bool, +h: Nt.Home, +i: Nt.Home, +o: G.Obj(), +p: G.Obj(), +rest: 
       +qh = {(%Equal.sym(Nt.Home, h, i, hi) : {Edited(rest, _) == None{} : Edit()}; q) : {Edited(rest, h) == None{} : Edit()}}
       +s = quiet.sets(rest, h, u, c, qh)
       +k = quiet.cuts(rest, h, u, c, qh)
-      (Equal.trans(One(), In(Lk.Maybe.funcs(h, p, Lk.Edits.sets(rest)), F.Fn(h, u, c)), First(Lk.Func, In(Lk.Edits.sets(rest), F.Fn(h, u, c)), Of(p, h, u)), Of(p, h, u),
-         funcs.in(p, h, u, c, Lk.Edits.sets(rest)), (%Equal.sym(One(), In(Lk.Edits.sets(rest), F.Fn(h, u, c)), None{}, s) : {First(Lk.Func, _, Of(p, h, u)) == Of(p, h, u) : One()}; {==})),
+      (Equal.trans(One(), In(Lk.Maybe.news(h, o, p, Lk.Edits.sets(rest)), F.Fn(h, u, c)), First(Lk.Func, In(Lk.Edits.sets(rest), F.Fn(h, u, c)), Fresh(o, p, h, u)), Fresh(o, p, h, u),
+         news.in(o, p, h, u, c, Lk.Edits.sets(rest)), (%Equal.sym(One(), In(Lk.Edits.sets(rest), F.Fn(h, u, c)), None{}, s) : {First(Lk.Func, _, Fresh(o, p, h, u)) == Fresh(o, p, h, u) : One()}; {==})),
         (Equal.trans(One(), In(Lk.Edits.cuts.if(Nat.is_le(Lk.Maybe.count(o), Lk.Maybe.count(p)), h, o, Lk.Maybe.count(p), Lk.Edits.cuts(rest)), F.Fn(h, u, c)),
            First(Lk.Func, In(Lk.Edits.cuts(rest), F.Fn(h, u, c)), Late(Nat.is_lt(u, Lk.Maybe.count(p)), Of(o, h, u))), Late(Nat.is_lt(u, Lk.Maybe.count(p)), Of(o, h, u)),
            cuts.in(Nat.is_le(Lk.Maybe.count(o), Lk.Maybe.count(p)), h, o, Lk.Maybe.count(p), Lk.Edits.cuts(rest), u, c, {==}),
            (%Equal.sym(One(), In(Lk.Edits.cuts(rest), F.Fn(h, u, c)), None{}, k) : {First(Lk.Func, _, Late(Nat.is_lt(u, Lk.Maybe.count(p)), Of(o, h, u))) == Late(Nat.is_lt(u, Lk.Maybe.count(p)), Of(o, h, u)) : One()}; {==})),
          (after.here(rest, g, h, p, qh), (%Equal.sym(Nt.Home, h, i, hi) : {G.Get(g, _) == o : G.Obj()}; old))))
     case False{}:
-      says.same(Edited(rest, h), Con{Lk.Edit{i, o, p}, rest}, rest, g, h, u, c, funcs.out(p, i, F.Fn(h, u, c), Lk.Edits.sets(rest), et),
+      says.same(Edited(rest, h), Con{Lk.Edit{i, o, p}, rest}, rest, g, h, u, c, news.out(o, p, i, F.Fn(h, u, c), Lk.Edits.sets(rest), et),
         cuts.out(Nat.is_le(Lk.Maybe.count(o), Lk.Maybe.count(p)), i, o, Lk.Maybe.count(p), Lk.Edits.cuts(rest), F.Fn(h, u, c), et),
         (%Equal.sym(G.Obj(), S.At(Ob.Obj, Lk.Home.cmp(h, i), p, G.Get(g, h)), G.Get(g, h), at.no(Ob.Obj, Lk.Home.cmp(h, i), p, G.Get(g, h), et)) : {G.After(rest, h, _) == G.After(rest, h, G.Get(g, h)) : G.Obj()}; {==}), ih)
 

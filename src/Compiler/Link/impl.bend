@@ -1404,13 +1404,75 @@ def Maybe.funcs(h: Nt.Home, o: Maybe<&2, Ob.Obj>, r: List<&2, Func>) -> List<&2,
     case None{}:
       r
 
-# the functions that the homes of the edits have now
+# whether two parts are the same, the places of their names too
+def Part.is_eq(p: Ob.Part, q: Ob.Part) -> Bool:
+  match p q:
+    case Ob.Part.four{a} Ob.Part.four{b}:
+      U32.is_eq(a, b)
+    case Ob.Part.byte{a} Ob.Part.byte{b}:
+      U32.is_eq(a, b)
+    case Ob.Part.fn{s, a, u} Ob.Part.fn{t, b, v}:
+      Same.if(Place.is_eq(a, b), x => Same.if(Nt.Side.is_eq(s, t), y => Nat.is_eq(u, v)))
+    case Ob.Part.fn_low{s, a, u} Ob.Part.fn_low{t, b, v}:
+      Same.if(Place.is_eq(a, b), x => Same.if(Nt.Side.is_eq(s, t), y => Nat.is_eq(u, v)))
+    case Ob.Part.kind{a} Ob.Part.kind{b}:
+      Place.is_eq(a, b)
+    case Ob.Part.kind_low{a} Ob.Part.kind_low{b}:
+      Place.is_eq(a, b)
+    case Ob.Part.ctor{a, f, l} Ob.Part.ctor{b, g, m}:
+      Same.if(Place.is_eq(a, b), x => Same.if(U32.is_eq(f, g), y => U32.is_eq(l, m)))
+    case _ _:
+      False{}
+
+def Parts.are_eq(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>) -> Bool:
+  match ps qs:
+    case Con{Ob.Part.four{a}, r} Con{Ob.Part.four{b}, s}:
+      Same.if(U32.is_eq(a, b), x => Parts.are_eq(r, s))
+    case Con{p, r} Con{q, s}:
+      Same.if(Part.is_eq(p, q), x => Parts.are_eq(r, s))
+    case Nil{} Nil{}:
+      True{}
+    case _ _:
+      False{}
+
+def Body.is_eq(b: Ob.Body, c: Ob.Body) -> Bool:
+  match b c:
+    case Ob.Body{t, m, ps} Ob.Body{s, n, qs}:
+      Same.if(Nat.is_eq(m, n), x => Same.if(U32.is_eq(t, s), y => Parts.are_eq(ps, qs)))
+
+def Bodies.news.if(same: Bool, f: Unit -> Func, r: List<&2, Func>) -> List<&2, Func>:
+  match same:
+    case True{}:
+      r
+    case False{}:
+      Con{f(Unit{}), r}
+
+# the functions bs of the home h, from the number u on, but for those that cs has at the same number; then r
+def Bodies.news(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +a: U32, +m: Nat, +u: Nat, +ds: List<&2, U32>, r: List<&2, Func>) -> List<&2, Func>:
+  match bs cs:
+    case Nil{} _:
+      r
+    case Con{+b, rest} Nil{}:
+      Con{Func{Func.hash(h, a, u), h, u, a, ds, Nat.add(List.length(&2, U32, ds), m), Body.room(b), b}, Bodies.news(rest, Nil{}, h, a, m, 1n+u, Digits.next(ds), r)}
+    case Con{+b, rest} Con{c, more}:
+      Bodies.news.if(Body.is_eq(b, c), x => Func{Func.hash(h, a, u), h, u, a, ds, Nat.add(List.length(&2, U32, ds), m), Body.room(b), b}, Bodies.news(rest, more, h, a, m, 1n+u, Digits.next(ds), r))
+
+def Maybe.news(+h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>, r: List<&2, Func>) -> List<&2, Func>:
+  match o p:
+    case _ None{}:
+      r
+    case Some{e} Some{q}:
+      Bodies.news(Obj.bodies(q), Obj.bodies(e), h, Home.hash(h), Home.length(h), 0n, [48], r)
+    case None{} Some{q}:
+      Home.funcs(h, q, r)
+
+# the functions of the homes of the edits that are not what they were: the pages have the others
 def Edits.sets(es: List<&2, Edit>) -> List<&2, Func>:
   match es:
     case Nil{}:
       Nil{}
-    case Con{Edit{h, _, p}, rest}:
-      Maybe.funcs(h, p, Edits.sets(rest))
+    case Con{Edit{h, o, p}, rest}:
+      Maybe.news(h, o, p, Edits.sets(rest))
 
 def Funcs.from.if(before: Bool, f: Func, r: List<&2, Func>) -> List<&2, Func>:
   match before:
