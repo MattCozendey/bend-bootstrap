@@ -27,7 +27,22 @@ Write a law's statement first, then fill its proof. The owner reads statements, 
 | A counterexample means that no proof exists, in Lean's theory | `counter_has_no_proof_statement` in `src/Solver/scripts/Laws.lean` | not written |
 
 Lemmas that are proven: the laws of the table (`get_none`, `get_set_same`, `get_set_other` in
-`src/Solver/Terms/proofs/table.bend`).
+`src/Solver/Terms/proofs/table.bend`); the meaning of a solver term
+(`src/Solver/Terms/meaning.bend`) and that shift, substitution, instantiation, `up` and
+`at_pair` commute with it, and that `Tm.is_eq` is sound (`src/Solver/Terms/proofs/subst.bend`).
+
+The plan of the proof of `Law.Meets`, by its parts:
+
+| Part | File | State on 2026-12-23 |
+| --- | --- | --- |
+| `Law.Meets` from one hypothesis on `Compiled.prove` (the four operations, pages, sessions) | `src/Solver/proofs/meets.bend` | in work |
+| The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` | in work |
+| The evaluator's steps are reductions of the theory | `src/Solver/Terms/values.bend`, `src/Solver/Terms/proofs/machine.bend` | in work |
+| Conversion and fitting are sound | after the evaluator's | not started |
+| The typing rules are sound | after their rewrite on values | not started |
+| The hypothesis on `Compiled.prove`, from the three parts above and the walk of `Prove.go` | | not started |
+| `Law.Edit` | | not started |
+| The two Lean laws | | not started |
 
 An open point on the fourth law, for the owner: it may be false as stated. `Counter` types
 its arguments in the kept book only, and a typing that holds in a book does not always hold
