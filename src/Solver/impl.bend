@@ -64,7 +64,7 @@ type Page is Data:
 
 # what the solver keeps of an instance: how many defs, the index of each name, and by index
 # the names, the types, the bodies that unfold, all bodies, and what the last check of each
-# def read; and by read, the defs whose last check made it, from the first edit on
+# def read; and by read, the defs whose last check made it
 type Compiled is Data:
   Compiled{
     instance: Instance,
@@ -117,7 +117,7 @@ def Tables.go(dfs: List<&2, T.Df>, +i: Nat, ts: Tables) -> Tables:
 def Compiled.of.tables(instance: Instance, count: Nat, names: Nm.Trie<Nat>, tb: M.Table<T.Tm>, ts: Tables) -> Compiled:
   match ts:
     case Tables{keys, tt, all}:
-      Compiled{instance, count, names, keys, tt, tb, all, M.Table.none{}, None{}}
+      Compiled{instance, count, names, keys, tt, tb, all, M.Table.none{}, Some{M.Table.none{}}}
 
 def Compiled.of.defs(instance: Instance, names: Nm.Trie<Nat>, +dfs: List<&2, T.Df>) -> Compiled:
   Compiled.of.tables(
@@ -491,7 +491,7 @@ def Edit.go(instance: Instance, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table
 
 # an added operation: the compiled instance with the def d in the place of the def of its
 # name, or as a new last def, and the defs to ask again. It keeps the book of the instance as
-# it was. The first edit makes the table of users from what each check read
+# it was
 def Solver.edit(c: Compiled, d: Bk.Def) -> Edited:
   match c d:
     case Compiled{instance, count, +names, keys, tt, tb, all, reads, users} Bk.Def{+k, A, v, o}:
