@@ -1,0 +1,45 @@
+// Drives the supersolver's session program (src/supersolver.bend) and times each reply.
+//
+//   bun src/Solver/scripts/drive.ts MODULE STEP...
+//
+// MODULE is the compiled session program. A step is a command letter of src/supersolver.bend,
+// then ":" and what it takes: a file for B, E and F, a name for R, nothing for C and S.
+//
+//   bun src/Solver/scripts/drive.ts supersolver.wasm B:prog.book C E:edit.book F:hole.book R:name
+
+// Imports
+import { readFileSync } from "node:fs";
+import { getSession, getTurn } from "../../Session/host.ts";
+
+// Constants
+const [MODULE_PATH = "", ...STEPS] = process.argv.slice(2);
+// a reply longer than this is shown as the number of each of its bytes
+const LONGEST_SHOWN = 4000;
+
+// Functions
+const getCommand = (letter: string, bytes: Uint8Array): Uint8Array =>
+  Uint8Array.from([letter.charCodeAt(0), ...bytes]);
+
+const getArgument = (letter: string, rest: string): Uint8Array =>
+  rest === "" ? new Uint8Array() : letter === "R" ? Buffer.from(rest, "utf8") : readFileSync(rest);
+
+const getCounts = (reply: string): string =>
+  [...new Set(reply)]
+    .sort()
+    .map((byte) => `${byte}: ${reply.split(byte).length - 1}`)
+    .join(", ");
+
+const getShown = (reply: string): string =>
+  reply.length > LONGEST_SHOWN ? `${reply.length} bytes (${getCounts(reply)})` : reply;
+
+// Side effects
+const session = getSession(new WebAssembly.Module(readFileSync(MODULE_PATH)));
+for (const step of STEPS) {
+  const letter = step.slice(0, 1);
+  const rest = step.slice(2);
+  const command = getCommand(letter, getArgument(letter, rest));
+  const start = performance.now();
+  const reply = Buffer.from(getTurn(session, command)).toString("utf8");
+  const ms = (performance.now() - start).toFixed(3);
+  console.log(`${ms} ms\t${letter} ${rest}\t${getShown(reply)}`);
+}
