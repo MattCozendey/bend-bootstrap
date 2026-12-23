@@ -5,8 +5,6 @@
 //
 //   bun src/Solver/scripts/book.ts prog.bendtt prog.book
 //
-// The host of a session writes its compute books with getBook (computehost.ts).
-//
 // The grammar is the one of the kernel's parser (Term.parse of bend/bend2/bendtt.lean).
 
 // Imports

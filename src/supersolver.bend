@@ -35,21 +35,25 @@
 #            equation. The reply has a byte for each def: 1, 0, X, P, W for a P of a search that
 #            stopped because its work ended, or ?
 #
-# For C, A and E, a request of the host can come before the reply: the byte "!", then the
-# comparisons that the asked defs owe (Solver.owing and Solver.owed of Solver/impl.bend),
-# which the host is to run as compiled code. Its response is a byte for each comparison
-# (Solver.settle), and the reply, or one more such request, comes after it. A host with no compiled code responds
-# with no byte, and the reply is then the one of a session that owes nothing.
+# For C, A and E, a request of the host can come before the reply, for the comparisons that
+# the asked defs owe (Solver.owing of Solver/impl.bend): the byte "!", then what Compute.plan
+# of Solver/Terms/compute.bend says: the number of a compute book, the bytes of that book when
+# the host does not have it yet, and the bytes of an input. The host is to compile the book
+# with the compiler, to run the module on the input, and to respond with the byte 1 and the
+# output; or with the byte 0 when it has no output (it has no book of that number, or the run
+# gave no result or did not end in the host's time); or with no byte when it runs no compiled
+# code at all, and then the session asks no more. The reply, or one more such request, comes
+# after the response. A comparison with no answer runs in the session.
 #
 # No proof of the supersolver is written yet, so no reply is certain. A found that rests on
-# a response of the host rests also on what the host runs: today scripts/computebook.ts, a
-# TypeScript script with no proof, makes the compiled code from the text of the book.
+# a response of the host rests also on the compiler and on the host (README 1.6).
 
 import Base
 import ./Shared/shared.bend as Sd
 import ./Book/impl.bend as Bk
 import ./solver_contract/spec.bend as Contract
 import ./Solver/impl.bend as S
+import ./Solver/Terms/compute.bend as Cm
 
 # A session asks its host with a constructor whose name is Do (Session/impl.bend). In the book of
 # this program only the names of this file have no path before them. So its type is here
@@ -57,18 +61,20 @@ type Live is Type:
   Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
   End{}
 
-# a reply, and the compiled instance after it; or what the defs owing of a compiled instance
-# owe, as a request of the host, and the batch that is asked
+# a reply, and the compiled instance after it; or the defs of a compiled instance that owe
+# comparisons, and the batch that is asked
 type Step is Data:
   Step{reply: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>}
-  Step.owed{request: List<&2, Word(8n)>, owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, S.Question>}
+  Step.owed{owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, S.Question>}
 
-# what the session does next: it takes a command, or the answers to what the defs owing owe,
-# or it gives a step to the host
+# what the session does next, each one with what it keeps of its last compute book: it
+# takes a command, or it does a step, or it follows the plan for what the defs owing owe, or
+# it takes the answers to that
 type Turn is Data:
-  Turn.cmd{i: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>}
-  Turn.settle{answers: List<&2, Word(8n)>, owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, S.Question>}
-  Turn.step{s: Step}
+  Turn.cmd{i: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>, kept: Cm.Kept}
+  Turn.step{s: Step, kept: Cm.Kept}
+  Turn.plan{plan: Cm.Plan, owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, S.Question>}
+  Turn.settle{answers: List<&2, Word(8n)>, owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, S.Question>, kept: Cm.Kept}
 
 def Verdict.byte(v: Contract.Verdict) -> Word(8n):
   match v:
@@ -104,13 +110,13 @@ def Rows.bytes(rows: List<&2, S.Row>) -> List<&2, Word(8n)>:
 def Limits.most() -> Contract.Limits:
   Contract.Limits{4294967295, 0, 0, 0}
 
-# the reply of the rows when no def owes, else the request
-def Step.ask(none: Bool, +owing: List<&2, Nat>, rows: List<&2, S.Row>, +compiled: S.Compiled, batch: List<&2, S.Question>) -> Step:
+# the reply of the rows when no def owes
+def Step.ask(none: Bool, owing: List<&2, Nat>, rows: List<&2, S.Row>, compiled: S.Compiled, batch: List<&2, S.Question>) -> Step:
   match none:
     case True{}:
       Step{Rows.bytes(rows), Some{compiled}}
     case False{}:
-      Step.owed{S.Solver.owed(compiled, owing), owing, compiled, batch}
+      Step.owed{owing, compiled, batch}
 
 def Nats.is_empty(xs: List<&2, Nat>) -> Bool:
   match xs:
@@ -165,12 +171,13 @@ def Keep.of(book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compiled>) -> Step
     case None{}:
       Step.unknown(state)
 
-def Edit.of(book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compiled>) -> Step:
+# the command E. A compute book that was made from the def of the edit's name is live no more
+def Edit.of(book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compiled>, kept: Cm.Kept) -> Turn:
   match book state:
-    case Some{Con{Bk.Def{k, A, v, o}, _}} Some{c}:
-      Ask.again(S.Solver.edit(c, Bk.Def{k, A, v, o}))
+    case Some{Con{Bk.Def{+k, A, v, o}, _}} Some{+c}:
+      Turn.step{Ask.again(S.Solver.edit(c, Bk.Def{k, A, v, o})), Cm.Kept.edit(kept, S.Compiled.index(c, k))}
     case _ s:
-      Step.unknown(s)
+      Turn.step{Step.unknown(s), kept}
 
 def All.of(state: Maybe<&2, S.Compiled>) -> Step:
   match state:
@@ -254,12 +261,8 @@ def Cmd.of(+b: U32) -> Nat:
 
 def Step.cmd(cmd: Nat, rest: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
   match cmd:
-    case 1n:
-      Keep.of(Bk.Book.read(rest), state)
     case 2n:
       All.of(state)
-    case 3n:
-      Edit.of(Bk.Book.read(rest), state)
     case 4n:
       Trace.of(rest, state)
     case 5n:
@@ -273,27 +276,45 @@ def Step.cmd(cmd: Nat, rest: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -
     case _:
       Step.unknown(state)
 
-# the reply to a command, and the compiled instance after it
-def Step.on(i: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
+# the step of the command of a number, and what is kept after it: a new book has no compute
+# book
+def Turn.of(cmd: Nat, rest: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>, kept: Cm.Kept) -> Turn:
+  match cmd:
+    case 1n:
+      Turn.step{Keep.of(Bk.Book.read(rest), state), Cm.Kept.clear(kept)}
+    case 3n:
+      Edit.of(Bk.Book.read(rest), state, kept)
+    case other:
+      Turn.step{Step.cmd(other, rest, state), kept}
+
+# the step of a command
+def Turn.on(i: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>, kept: Cm.Kept) -> Turn:
   match i:
     case Nil{}:
-      Step.unknown(state)
+      Turn.step{Step.unknown(state), kept}
     case Con{b, rest}:
-      Step.cmd(Cmd.of(Sd.Byte.to_u32(b)), rest, state)
+      Turn.of(Cmd.of(Sd.Byte.to_u32(b)), rest, state, kept)
 
 # the session: at most n turns
 def serve(n: Nat, t: Turn) -> Live:
   match n t:
     case 0n _:
       End{}
-    case 1n+p Turn.cmd{i, state}:
-      serve(p, Turn.step{Step.on(i, state)})
-    case 1n+p Turn.settle{answers, owing, compiled, batch}:
-      serve(p, Turn.step{Ask.batch(S.Solver.settle(owing, compiled, answers), batch)})
-    case 1n+p Turn.step{Step{reply, state}}:
-      Do{Con{Sd.Byte.from_u32(61), reply}, r => serve(p, Turn.cmd{r, state})}
-    case 1n+p Turn.step{Step.owed{request, owing, compiled, batch}}:
-      Do{Con{Sd.Byte.from_u32(33), request}, r => serve(p, Turn.settle{r, owing, compiled, batch})}
+    case 1n+p Turn.cmd{i, state, kept}:
+      serve(p, Turn.on(i, state, kept))
+    case 1n+p Turn.step{Step{reply, state}, kept}:
+      Do{Con{Sd.Byte.from_u32(61), reply}, r => serve(p, Turn.cmd{r, state, kept})}
+    case 1n+p Turn.step{Step.owed{+owing, +compiled, batch}, kept}:
+      serve(p, Turn.plan{S.Solver.compute(compiled, owing, kept), owing, compiled, batch})
+    case 1n+p Turn.plan{Cm.Plan.none{kept}, owing, compiled, batch}:
+      serve(p, Turn.settle{Nil{}, owing, compiled, batch, kept})
+    case 1n+p Turn.plan{Cm.Plan.ask{request, kept}, +owing, compiled, batch}:
+      Do{
+        Con{Sd.Byte.from_u32(33), request},
+        r => (+x = r; serve(p, Turn.settle{Cm.Compute.answers(x, List.length(&2, Nat, owing)), owing, compiled, batch, Cm.Kept.heard(kept, x)}))
+      }
+    case 1n+p Turn.settle{answers, owing, compiled, batch, kept}:
+      serve(p, Turn.step{Ask.batch(S.Solver.settle(owing, compiled, answers), batch), kept})
 
 def main(i: List<&2, Word(8n)>) -> Live:
-  serve(U32.to_nat(4294967295), Turn.cmd{i, None{}})
+  serve(U32.to_nat(4294967295), Turn.cmd{i, None{}, Cm.Kept.new()})

@@ -14,7 +14,7 @@
 // Imports
 import { readFileSync } from "node:fs";
 import { getSession } from "../../Session/host.ts";
-import { getHost, getKept, getReplied } from "./computehost.ts";
+import { getHost, getReplied } from "./computehost.ts";
 
 // Constants
 const [MODULE_PATH = "", ...STEPS] = process.argv.slice(2);
@@ -54,7 +54,7 @@ STEPS.reduce((host, step) => {
   const rest = step.slice(2);
   const command = getCommand(letter, getArgument(letter, rest));
   const start = performance.now();
-  const replied = getReplied(getKept(host, letter, rest), session, command);
+  const replied = getReplied(host, session, command);
   const ms = (performance.now() - start).toFixed(3);
   console.log(`${ms} ms\t${letter} ${rest}\t${getShown(Buffer.from(replied.reply).toString("utf8"))}`);
   return replied.host;

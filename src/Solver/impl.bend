@@ -11,6 +11,7 @@ import ./Terms/live.bend as L
 import ./Terms/synth.bend as Y
 import ./Terms/show.bend as Sh
 import ./Terms/refute.bend as R
+import ./Terms/compute.bend as Cm
 
 # Solver
 # ======
@@ -501,7 +502,7 @@ def Compiled.failed(c: Compiled, +j: Nat) -> Compiled:
 #
 # A def `k : {a == b : T} = {==}` whose sides are closed calls on data does not run the
 # evaluator: its check stops before the comparison, and the def owes it. The session program
-# sends what is owed to its host, which runs compiled code (Solver.owing, Solver.owed,
+# sends what is owed to its host, which runs compiled code (Solver.owing, Solver.compute,
 # Solver.settle).
 
 # the term is made of defs, labels, calls with a live argument, and pairs
@@ -546,12 +547,28 @@ def Reach.go(n: Nat, +tb: M.Table<T.Tm>, job: Reach) -> List<&2, Nat>:
         Reach.next{Refs.of(M.Table.get(T.Tm, tb, Nat.div(r, 2n)), rest), Con{r, acc}, M.Table.set(Bool, r, vis, Some{True{}})}
       )
 
+# a read of the type of each def whose body the reads name, then acc
+def Rests.of(reads: List<&2, Nat>, acc: List<&2, Nat>) -> List<&2, Nat>:
+  match reads:
+    case Nil{}:
+      acc
+    case Con{r, rest}:
+      Rests.of(rest, Con{M.Log.type(Nat.div(r, 2n)), acc})
+
 # the log of a def that owes the comparison of a and b at D, when the check of its type r
-# passed: what that check read, and each body that the comparison can run
-def Owes.log(r: K.Res, tb: M.Table<T.Tm>, a: T.Tm, b: T.Tm, D: T.Tm) -> Maybe<&2, List<&2, Nat>>:
+# passed: what that check read; a read of each body that the two sides can run; and a read
+# of the type of each def that D reaches, so that the def rests on it. The body of such a def
+# is no read: the answer to a comparison says whether the two sides convert, and D chooses
+# only the comparer that finds it (Terms/compute.bend)
+def Owes.log(r: K.Res, +tb: M.Table<T.Tm>, a: T.Tm, b: T.Tm, D: T.Tm) -> Maybe<&2, List<&2, Nat>>:
   match r:
     case K.Res.ok{log}:
-      Some{Reach.go(4000000000n, tb, Reach.next{Tm.refs(a, Tm.refs(b, Tm.refs(D, Nil{}))), log, M.Table.none{}})}
+      Some{
+        Rests.of(
+          Reach.go(4000000000n, tb, Reach.next{Tm.refs(D, Nil{}), Nil{}, M.Table.none{}}),
+          Reach.go(4000000000n, tb, Reach.next{Tm.refs(a, Tm.refs(b, Nil{})), log, M.Table.none{}})
+        )
+      }
     case _:
       None{}
 
@@ -1316,31 +1333,13 @@ def Solver.owing(+c: Compiled, rows: List<&2, Row>) -> List<&2, Nat>:
     case Con{Row{_, _, hints, _}, rest}:
       Owing.hints(hints, c, Solver.owing(c, rest))
 
-def Owed.line(t: T.Tm, +ns: Sh.Names, rest: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Sh.Tm.show(t, 0n, ns, Con{Sd.Byte.from_u32(10), rest})
-
-# the three lines of a def of the type A, then rest
-def Owed.put(A: Maybe<&2, T.Tm>, +ns: Sh.Names, rest: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match A:
-    case Some{T.Tm.Eql{a, b, D}}:
-      Owed.line(a, ns, Owed.line(b, ns, Owed.line(D, ns, rest)))
-    case _:
-      Con{Sd.Byte.from_u32(10), Con{Sd.Byte.from_u32(10), Con{Sd.Byte.from_u32(10), rest}}}
-
-def Owed.go(owing: List<&2, Nat>, +tt: M.Table<T.Tm>, +ns: Sh.Names) -> List<&2, Word(8n)>:
-  match owing:
-    case Nil{}:
-      Nil{}
-    case Con{i, rest}:
-      Owed.put(M.Table.get(T.Tm, tt, i), ns, Owed.go(rest, tt, ns))
-
-# an added operation: the comparisons that the defs owing owe, in their order. Each one is
-# three lines, in the form of the kernel's printer: the two sides and the type. A side is a
-# closed term of defs, labels, calls and pairs
-def Solver.owed(c: Compiled, owing: List<&2, Nat>) -> List<&2, Word(8n)>:
+# an added operation: what the session asks of its host for the comparisons that the defs
+# owing owe, so that compiled code runs them, with what the session keeps of the last
+# compute book (Compute.plan of Terms/compute.bend)
+def Solver.compute(c: Compiled, owing: List<&2, Nat>, kept: Cm.Kept) -> Cm.Plan:
   match c:
-    case Compiled{labels, _, _, keys, tt, _, _, _, _, _, _}:
-      Owed.go(owing, tt, Fill.names(keys, labels))
+    case Compiled{labels, _, _, keys, tt, tb, _, _, _, _, _}:
+      Cm.Compute.plan(owing, labels, keys, tt, tb, kept)
 
 def Answers.first(answers: List<&2, Word(8n)>) -> U32:
   match answers:
@@ -1384,7 +1383,7 @@ def Settle.at(owes: Bool, +answer: U32, c: Compiled, i: Nat) -> Compiled:
       c
 
 # an added operation: the compiled instance after the answers to what the defs owing owe
-# (Solver.owed), a byte for each comparison in their order: 1 when the two sides have one
+# (Solver.compute), a byte for each comparison in their order: 1 when the two sides have one
 # value, 0 when they have two, any other byte or none for no answer. After it none of these
 # defs owes. A def with the answer 1 is as after its own check passed, with the reads that it
 # has; one with the answer 0 is as after a check that did not pass; one with no answer is as

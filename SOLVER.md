@@ -178,7 +178,6 @@ What the proofs taught about statements in Bend2:
 | A `let` whose value shows in the type: the checker on values accepts a def that the kernel's function refuses, and the reverse can happen | the rewrite's differential test | show that the theory types it, or keep a let's variable rigid as the kernel does |
 | The log of reads can be smaller than before the rewrite on values, since less is forced | the rewrite | show which reads a verdict needs; `Tracked` rests on it |
 | A def whose check did not pass is a user of the defs that its type and body name, but not of a def whose body the check unfolded on the way | reasoning | a failed check keeps its reads too |
-| An edit of a type's own definition asks each law at that type again and is slow (868 ms where it took 7 ms) | measurement | in work with the compute book |
 
 Fixed on 2026-12-23, each found by a law or a proof: what "proven" means (a def with all that
 it rests on); the table's set past the index 2^64; the evaluator's order of the arguments that
@@ -193,12 +192,20 @@ a dead argument, or a type with no comparer goes to the interpreter, and so does
 with no response. A def is proven only with each def that its sides and its type can reach,
 since the backend promises nothing for a def that is not good.
 
-**As committed, the host makes the compute book with TypeScript
-(`src/Solver/scripts/computebook.ts`), so a `found` that used a comparison rests on code that
-no law can cover. A job is moving all of it into the session, in Bend
-(`src/Solver/Terms/compute.bend`), with a time limit for a run in the host.** `COMPUTE=0`
-switches the path off. Each `Do` of the session program starts with `=` for a reply or `!`
-for a request to the host.
+The session writes the compute book and each request itself, in Bend
+(`src/Solver/Terms/compute.bend`: the book's tokens, a solver term back with names, the
+generated `main` with its tries and comparers, the postfix input; `Solver.compute` in
+`impl.bend`). The host only compiles the bytes of a book that it gets, runs the module on the
+input that it gets, and gives the output back; it knows no term and no type
+(`src/Solver/scripts/computehost.ts`, `computeworker.ts`). A run has a time limit
+(`COMPUTE_MS`, 10 seconds by default): the code runs in a worker, and a run that does not end
+gives no answer. `COMPUTE=0` switches the path off. Each `Do` of the session program starts
+with `=` for a reply or `!` for a request to the host: a key, the size and bytes of a book (no
+bytes when the host has that key), and the input. The session keeps what the last compute
+book holds, and writes a new one only when a held def changed or a comparison has no code.
+
+No law covers `compute.bend` yet: the statement "an answer of compiled code is what the
+interpreter would give" is not written (section 4).
 
 ## 8. Speed and scale: where it stands
 
@@ -246,7 +253,8 @@ machine.
 | `src/Solver/Terms/meaning.bend`, `values.bend` | what a solver term, a value and a state of the evaluator mean |
 | `src/Solver/Terms/proofs/` | `table.bend`, `subst.bend`, `live.bend`, `machine.bend`, `conv.bend` |
 | `src/supersolver.bend` | the session program; its header lists the commands |
-| `src/Solver/scripts/` | `drive.ts` drives a session; `shards.ts` several at once; `computehost.ts`, `computebook.ts`, `compute.ts` the host's part of compiled code; `book.ts` and `WriteAll.lean` write a whole book; `Laws.lean` the Lean laws |
+| `src/Solver/Terms/compute.bend` | the compute book and its requests, for compiled code in the check |
+| `src/Solver/scripts/` | `drive.ts` drives a session; `shards.ts` several at once; `computehost.ts` and `computeworker.ts` compile and run a compute book; `book.ts` and `WriteAll.lean` write a whole book; `Laws.lean` the Lean laws |
 
 ## 10. How to build, check and measure
 
@@ -304,9 +312,6 @@ five benchmark books, on edits with right and wrong defs, and on the fills of a 
 
 In work (jobs that were running; their files may be changed in the tree):
 
-- The compute book written by the session, the host's time limit, the slow edit of a type:
-  `src/Solver/impl.bend`, `src/supersolver.bend`, `src/Solver/scripts/`,
-  `src/Solver/Terms/compute.bend`.
 - Confluence and substitution of the theory: `src/Theory/proofs/meta_*.bend`.
 - Closing conversion's hypotheses: `src/Solver/Terms/proofs/conv.bend`, `proofs/machine.bend`,
   `values.bend`.
