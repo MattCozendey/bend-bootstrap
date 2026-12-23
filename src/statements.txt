@@ -10,3 +10,16 @@ in_subset b4774c0e666c1600
 steps_det e46693b233739ccb
 prune_gives 05d52d31f4f1f678
 trusted_binary aa60ee02e9202674
+no_wrong_trace
+no_other_failure_in_sessions
+enough_memory_in_sessions
+in_subset_in_sessions
+the_log_is_the_truth
+every_function_has_the_right_origin
+incremental_equals_fresh
+compiles_build
+next_binary
+a_client_has_the_fresh_module
+a_module_has_a_last_part
+the_server_tells_the_log
+trusted_server

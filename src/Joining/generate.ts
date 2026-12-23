@@ -64,7 +64,7 @@ const VERSIONS: readonly Version[] = [
     file: "Build",
     name: "buildVersion",
     files: ["Compiler/Link/numbers", "Compiler/Build/spec"],
-    defs: { [BASE]: ["Pair"] },
+    defs: {},
     types: {
       "Compiler/Build/spec": ["the_log_is_the_truth", "every_function_has_the_right_origin"],
     },
@@ -81,6 +81,32 @@ const VERSIONS: readonly Version[] = [
     name: "compileVersion",
     defs: { "Compiler/impl": ["Compiler.compile"] },
     types: { "Compiler/impl": ["Compiler.fuel"] },
+  },
+  {
+    // with how the server reads a request and writes a reply, and what trusted_server asks
+    // (src/Joining/Server.lean)
+    file: "Server",
+    name: "serverVersion",
+    files: ["Session/Server/spec"],
+    defs: {
+      [BASE]: ["U32.lit4294967295"],
+      "Shared/shared": ["Byte.to_u32", "Word.pad"],
+      "Compiler/Native/impl": ["Nat.fits"],
+      "Session/Server/impl": [
+        "Cmd.arms", "Cmd", "Cmd.log.read", "Cmd.if", "Cmd.of", "Cmd.read", "Side.read",
+        "Reply.arms", "Reply", "Reply.put", "Put", "Put.number", "Bool.byte", "Choices.put",
+        "Live.arms", "Live", "Live.run",
+      ],
+      "Session/Server/proofs/after": ["List.of"],
+    },
+    types: {
+      "Session/Server/spec": [
+        "a_client_has_the_fresh_module",
+        "a_module_has_a_last_part",
+        "the_server_tells_the_log",
+      ],
+      "Session/Server/proof": ["serves.same"],
+    },
   },
 ];
 // the files whose names Trusted.lean has without their prefix, as the Lean versions of our code have them
@@ -133,6 +159,22 @@ const getUsed = (book: string, uses: readonly string[]): readonly string[] => {
     .sort();
 };
 
+// seen, and the defs of Base that these texts need
+const getBase = (
+  uses: readonly string[],
+  texts: ReadonlyMap<string, string>,
+  seen: ReadonlySet<string> = new Set(),
+): ReadonlySet<string> => {
+  const next = new Set(
+    uses
+      .flatMap((text) => text.match(NAME) ?? [])
+      .filter((name) => texts.has(name) && !name.includes("_3a_") && !seen.has(name)),
+  );
+  return next.size === 0
+    ? seen
+    : getBase([...next].map((name) => texts.get(name) ?? ""), texts, new Set([...seen, ...next]));
+};
+
 // side effects
 
 const [bookArg] = getArgs("BOOK");
@@ -143,24 +185,35 @@ const texts = new Map(
   [...book.matchAll(/^(?:opaque )?(\S+) : .*\n.*$/gm)].map(([text, name = ""]) => [name, text]),
 );
 const chosen = VERSIONS.map((version) => ({ version, ...getChosen(version, texts) }));
+const base = getBase(
+  chosen.filter(({ version }) => !version.main).flatMap(({ uses }) => uses),
+  texts,
+);
 const missing = chosen.flatMap(({ only, typed }) => [...only, ...typed]).filter((name) => !texts.has(name));
 if (missing.length > 0) {
   console.error(`${file} has no ${missing.join(", ")}`);
   process.exit(1);
 }
 
-chosen.forEach(({ version, only, typed, uses }) =>
+[
+  ...chosen.map(({ version, only, typed, uses }) => ({
+    output: version.file,
+    NAME: version.name,
+    ONLY: only.join(","),
+    TYPES: typed.join(","),
+    ...(version.main
+      ? { NAMES: getUsed(book, uses).join(","), STRIP: STRIPPED.map(getPrefix).join(",") }
+      : {}),
+  })),
+  // what the defs of the others need of Base, all of it: what they say depends on it
+  { output: "Base", NAME: "baseVersion", ONLY: [...base].join(",") },
+].forEach(({ output, ...env }) =>
   run(
     getLake(["lean", "src/Shared/scripts/Defs.lean", "--", "--tstack=4194304"], {
       BOOK: file,
-      NAME: version.name,
       SOURCE: "src/main.bend (src/Joining/generate.ts)",
-      OUTPUT: join(REPO, "src/Joining/Generated", `${version.file}.lean`),
-      ONLY: only.join(","),
-      TYPES: typed.join(","),
-      ...(version.main
-        ? { NAMES: getUsed(book, uses).join(","), STRIP: STRIPPED.map(getPrefix).join(",") }
-        : {}),
+      OUTPUT: join(REPO, "src/Joining/Generated", `${output}.lean`),
+      ...env,
     }),
   ),
 );

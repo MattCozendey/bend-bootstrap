@@ -159,6 +159,48 @@ theorem canon_nats (wt : Book.WellTyped B) (hT : Contains B baseTypes) (cl : Boo
     obtain ⟨ns, e⟩ := ih fun y hy => hx y (by simp [hy])
     exact ⟨n :: ns, by simp only [Form.nats, List.map_cons, list] at *; rw [e]⟩
 
+-- Maybe<&2, A>
+def maybeOf (A : Term) : Term := App Q0 (App Q0 (Ref "Maybe") (Lab "Q2")) A
+
+-- a closed value of the type Maybe<&2, A> that converts to Some{y} is Some{x}, for a closed
+-- value x of A
+theorem canon_some (wt : Book.WellTyped B) (hT : Contains B baseTypes) (cl : Book.Closed B) (hA : Term.Closed A)
+    (v : Value B m) (h : Typed B [] m (maybeOf A)) (c : Conv B m (Form.some y)) :
+    ∃ x, m = Form.some x ∧ Value B x ∧ Typed B [] x A ∧ Conv B x y := by
+  have hr r : ren r A = A := closed_ren hA
+  have mp : Pars B (maybeOf A) (Sig Q1 (Enu ["None", "Some"]) (App Q1 (App Q0 (App Q0 (Ref "Maybe.arms") (Lab "Q2")) A) (Var 0))) := by
+    refine .step (.app (.app (bt hT cl «evalVersion.Maybe») par_refl) par_refl) ?_
+    refine .step (.app (.beta par_refl par_refl) par_refl) ?_
+    simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, hr, hA _]
+    refine .step (.beta par_refl par_refl) ?_
+    simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, hr, hA _]
+    exact .refl
+  obtain ⟨a, b, rfl, ha, hb⟩ := canon_sig wt v h ⟨_, mp, .refl⟩
+  have ⟨va, vb⟩ := value_tup v
+  -- its label is that of Some{y}
+  obtain ⟨u, p1, p2⟩ := c
+  obtain ⟨a1, b1, rfl, pa, pb⟩ := pars_pair p1
+  obtain ⟨a2, b2, e, qa, qb⟩ := pars_pair p2
+  cases e
+  cases pars_fix qa
+  obtain ⟨k, hk, rfl⟩ := canon_enu wt (va rfl) ha
+  cases pars_fix pa
+  simp only [Term.inst, Term.sub, Subst.one, hA _] at hb
+  have ap : Pars B (App Q1 (App Q0 (App Q0 (Ref "Maybe.arms") (Lab "Q2")) A) (Lab "Some")) (Sig Q1 A (Enu ["()"])) := by
+    refine .step (.app (.app (.app (bt hT cl «evalVersion.Maybe.arms») par_refl) par_refl) par_refl) ?_
+    refine .step (.app (.app (.beta par_refl par_refl) par_refl) par_refl) ?_
+    refine .step (.app (.beta par_refl par_refl) par_refl) ?_
+    simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, hr, hA _]
+    exact .step (.miss (by decide) par_refl) (.step (.hit par_refl) .refl)
+  obtain ⟨x, t, rfl, hx, ht⟩ := canon_sig wt vb hb ⟨_, ap, .refl⟩
+  have ⟨vx, vt⟩ := value_tup vb
+  simp only [Term.inst, Term.sub] at ht
+  rw [canon_unit wt vt ht crefl] at pb ⊢
+  obtain ⟨x1, t1, rfl, px, -⟩ := pars_pair pb
+  obtain ⟨y1, t2, e, py, -⟩ := pars_pair qb
+  cases e
+  exact ⟨x, rfl, vx rfl, hx, x1, px, py⟩
+
 -- Bytes
 -- -----
 

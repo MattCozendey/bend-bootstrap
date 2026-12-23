@@ -1,5 +1,5 @@
 import Joining.OrLaw
-import Joining.Generated.Build
+import Joining.Generated.Base
 
 -- Proved
 -- ======
@@ -34,10 +34,13 @@ theorem Has.ref (hk : Book.get B k = some d) : Has B (Ref k) d.T := by
   have h := Typed.ref (Γ := []) (σ := Env.sub []) hk
   rwa [env_nil] at h
 
+-- a term of a type is one of each type that converts to it
+theorem Has.at (h : Has B t T) (c : Conv B T T') : Has B t T' := ⟨h.closed, h.live, .conv h.typed (.conv c)⟩
+
 theorem Plain.has (h : Plain t) (ht : Typed B [] t T) : Has B t T := ⟨h.closed, h.live, ht⟩
 
 -- a pair reduces only to a pair at its quantity, field by field (as Join.lean's)
-private theorem pars_tup : Pars B (Tup q x y) c →
+theorem pars_pair : Pars B (Tup q x y) c →
     ∃ x' y', c = Tup q x' y' ∧ Pars B x x' ∧ Pars B y y' := by
   intro h
   generalize e : Tup q x y = t at h
@@ -50,13 +53,13 @@ private theorem pars_tup : Pars B (Tup q x y) c →
       exact ⟨x', y', rfl, .step s1 p1, .step s2 p2⟩
 
 -- a plain term reduces only to itself (as Join.lean's)
-private theorem plain_fix (hb : Plain b) : Pars B b c → c = b := by
+theorem Plain.fix (hb : Plain b) : Pars B b c → c = b := by
   induction hb generalizing c with
   | lab => exact fun h => pars_fix h
   | rfl => exact fun h => pars_fix h
   | tup _ _ _ iha ihb =>
     intro h
-    obtain ⟨x', y', rfl, p1, p2⟩ := pars_tup h
+    obtain ⟨x', y', rfl, p1, p2⟩ := pars_pair h
     rw [iha p1, ihb p2]
 
 theorem Plain.former (h : Plain b) : b.former ∈ [10, 11, 12] := by
@@ -69,7 +72,7 @@ private theorem call_no (cl : Book.Closed B) (hb : Plain b) (hk : Book.get B k =
   · cases hu
   rw [env_nil] at p
   obtain ⟨c, p1, p2⟩ := confluent B _ u b (.step (par_spine (.delta hk (cl _ _ hk))) p) h
-  cases plain_fix hb p2
+  cases hb.fix p2
   have hf := pars_former p1 (by cases u <;> simp_all [takes, Term.former])
   have hm := hb.former
   rw [hf] at hm
@@ -97,7 +100,7 @@ theorem value_plain (cl : Book.Closed B) (hb : Plain b) : Value B v → Pars B v
     have hf (n : v.former ≠ 0) := pars_former h n
     cases vv with
     | tup va vb =>
-      obtain ⟨_, _, e, p1, p2⟩ := pars_tup h
+      obtain ⟨_, _, e, p1, p2⟩ := pars_pair h
       cases e
       rw [iha (va hq) p1, ihb vb p2]
     | call hk _ w => exact (call_no cl (.tup hq ha hb) hk w h).elim
@@ -135,9 +138,9 @@ theorem Has.runs (hc : Book.check B = .ok ()) (h : Has B t T) (hb : Plain b) (c 
   have ⟨_, lv⟩ := book_check B hc
   obtain ⟨v, vv, _, r, pv⟩ := h.value hc
   obtain ⟨c, pa, pb⟩ := c
-  cases plain_fix hb pb
+  cases hb.fix pb
   obtain ⟨d, p1, p2⟩ := confluent B t v _ pv pa
-  cases plain_fix hb p2
+  cases hb.fix p2
   exact value_plain lv.1 hb vv p1 ▸ r
 
 theorem Has.conv (hc : Book.check B = .ok ()) (h : Has B t T) (r : Runs B t v) : Conv B t v := by
@@ -276,12 +279,21 @@ theorem pars_betas (t : Term) : Pars B t t.betas := by
   | Eql a b T iha ihb ihT => exact pars3 Eql .eql iha ihb ihT
   | _ => exact .refl
 
--- a type that is a call of a def with one argument unfolds: the def's body at the argument,
--- and the calls of the argument in it
-theorem Proved.unfold (hc : Book.check B = .ok ()) (hk : Book.get B k = some d) (h : Proved B e (App q (Ref k) F)) :
-    Proved B e (App q d.v F).betas.betas := by
+private theorem spine_unspine : ∀ t xs, spine (unspine t xs).1 (unspine t xs).2 = spine t xs
+  | App q f x, xs => spine_unspine f ((q, x) :: xs)
+  | Var _, _ | Ref _, _ | Ann _ _, _ | Let _ _ _, _ | Typ _, _ | Term.Min _ _, _ | All _ _ _, _ | Lam _ _, _
+  | Sig _ _ _, _ | Tup _ _ _, _ | Prj _, _ | Enu _, _ | Lab _, _ | Mat _ _ _, _ | Efq, _ | Eql _ _ _, _ | Rfl, _
+  | Rwt _ _ _, _ => rfl
+
+-- a type that is a call of a def unfolds: the def's body at the arguments, and the calls of
+-- the arguments in it
+theorem Proved.unfold (hc : Book.check B = .ok ()) (hk : Book.get B k = some d) (h : Proved B e T)
+    (hT : unspine T [] = (Ref k, xs) := by rfl) : Proved B e (spine d.v xs).betas.betas := by
   have cl := (book_check B hc).2.1
-  exact h.red hc (.step (.app (.delta hk (cl _ _ hk)) par_refl) (pars_trans (pars_betas _) (pars_betas _)))
+  have e1 := spine_unspine T []
+  rw [hT] at e1
+  rw [← show spine (Ref k) xs = T from e1] at h
+  exact h.red hc (.step (par_spine (.delta hk (cl _ _ hk))) (pars_trans (pars_betas _) (pars_betas _)))
 
 theorem Runs.pars (cl : Book.Closed B) (h : Runs B t v) : Pars B t v := by
   obtain ⟨n, s, hv⟩ := h
@@ -303,16 +315,21 @@ theorem Proved.first (h : Proved B e (Eql x z T)) (hX : sub (Env.sub e) x = X :=
   obtain ⟨he, -, K, hT⟩ := h
   exact first_has he hx (eql_inv hT).1
 
+theorem Proved.conv (hc : Book.check B = .ok ()) (h : Proved B e (Eql x z T)) :
+    Conv B (sub (Env.sub e) x) (sub (Env.sub e) z) :=
+  have ⟨_, ⟨p, hp⟩, _⟩ := h
+  adequate B p _ _ _ _ hc hp.closed hp.live hp.typed crefl
+
 -- the sides of an equation, X and Z at the values e, run to the same plain terms
 theorem Proved.eq (hc : Book.check B = .ok ()) (h : Proved B e (Eql x z T)) (hw : Plain w)
     (hX : sub (Env.sub e) x = X := by rfl) (hZ : sub (Env.sub e) z = Z := by rfl)
     (hx : x.first = true := by rfl) (hz : z.first = true := by rfl) : Runs B X w ↔ Runs B Z w := by
   subst hX hZ
-  obtain ⟨he, ⟨p, hp⟩, K, hT⟩ := h
+  have c := h.conv hc
+  obtain ⟨he, -, K, hT⟩ := h
   have ⟨tx, tz⟩ := eql_inv hT
   have X := first_has he hx tx
   have Z := first_has he hz tz
-  have c : Conv B (sub (Env.sub e) x) (sub (Env.sub e) z) := adequate B p _ _ _ _ hc hp.closed hp.live hp.typed crefl
   exact ⟨fun r => Z.runs hc hw (conv_trans (csym c) (X.conv hc r)), fun r => X.runs hc hw (conv_trans c (Z.conv hc r))⟩
 
 -- the first side of an equation whose other side is plain runs to it
@@ -373,15 +390,24 @@ private theorem arms_pars (cl : Book.Closed B) (hA : Book.get B "Sigma.arms" = s
   refine .step (.hit par_refl) ?_
   exact .refl
 
-private theorem tup_inv (h : Has B (Tup Q1 a b) T) : (Term.Closed a ∧ Term.Live B a) ∧ Term.Closed b ∧ Term.Live B b := by
-  have hs s := h.closed s
+theorem tup_inv (h : Term.Closed (Tup Q1 a b) ∧ Term.Live B (Tup Q1 a b)) :
+    (Term.Closed a ∧ Term.Live B a) ∧ Term.Closed b ∧ Term.Live B b := by
+  have hs s := h.1 s
   simp only [Term.sub, Tup.injEq] at hs
-  have hl := live_tup.1 h.live
+  have hl := live_tup.1 h.2
   exact ⟨⟨fun s => (hs s).2.1, hl.1 rfl⟩, fun s => (hs s).2.2, hl.2⟩
 
--- a proof of a Σ gives its first part, a value w, and a proof of the second one at w
-theorem Proved.sigma (hc : Book.check B = .ok ()) (hS : Contains B existsVersion) (h : Proved B e (sigmaOf g0 g1 A (Lam Q0 P))) :
-    (∃ K, Typed B [] (sub (Env.sub e) A) K) ∧ ∃ w, Value B w ∧ Has B w (sub (Env.sub e) A) ∧ Proved B (w :: e) P := by
+private theorem conv_inst (c : Conv B v w) : Conv B (inst P v) (inst P w) := by
+  obtain ⟨u, p1, p2⟩ := c
+  have go {a} (p : Pars B a u) : Pars B (inst P a) (inst P u) :=
+    pars_map (inst P) (fun h => par_sub par_refl fun i => by cases i; exact h; exact par_refl) p
+  exact ⟨_, go p1, go p2⟩
+
+-- a proof of a Σ gives its first part, a value w, and a proof of the second one at w, and at
+-- each term w' of its type that converts to it
+theorem Proved.sigma_at (hc : Book.check B = .ok ()) (hS : Contains B existsVersion) (h : Proved B e (sigmaOf g0 g1 A (Lam Q0 P))) :
+    (∃ K, Typed B [] (sub (Env.sub e) A) K) ∧ ∃ w, Value B w ∧ Has B w (sub (Env.sub e) A) ∧
+      ∀ w', Has B w' (sub (Env.sub e) A) → Conv B w w' → Proved B (w' :: e) P := by
   obtain ⟨he, ⟨p, hp⟩, K, hT⟩ := h
   have ⟨wt, lv⟩ := book_check B hc
   have h1 := hS «existsVersion.Sigma» (by simp [existsVersion])
@@ -396,23 +422,32 @@ theorem Proved.sigma (hc : Book.check B = .ok ()) (hS : Contains B existsVersion
   obtain ⟨v, vv, hv, -⟩ := hp.value hc
   obtain ⟨a, b, rfl, ha, hb⟩ := canon_sig wt vv hv.typed ⟨_, sigma_pars lv.1 h1, .refl⟩
   have ⟨va, vb⟩ := value_tup vv
-  have ⟨_, cb, lb⟩ := tup_inv hv
+  have ⟨_, cb, lb⟩ := tup_inv ⟨hv.closed, hv.live⟩
   obtain ⟨k, hk, rfl⟩ := canon_enu wt (va rfl) ha
   simp only [List.mem_singleton] at hk; subst hk
   simp only [Term.inst, Term.sub, Subst.one, one_ren] at hb
   -- the pair of the first part and the rest
   obtain ⟨w, b', rfl, hw, hb'⟩ := canon_sig wt vb hb ⟨_, arms_pars lv.1 h2, .refl⟩
   have ⟨vw, vb'⟩ := value_tup vb
-  have ⟨⟨cw, lw⟩, cb', lb'⟩ := tup_inv ⟨cb, lb, hb⟩
+  have ⟨⟨cw, lw⟩, cb', lb'⟩ := tup_inv ⟨cb, lb⟩
   simp only [Term.inst, Term.sub, Subst.one, one_ren] at hb'
   -- the pair of the proof and the unit
   obtain ⟨q, u, rfl, hq, -⟩ := canon_sig wt vb' hb' crefl
-  obtain ⟨⟨cq, lq⟩, -⟩ := tup_inv ⟨cb', lb', hb'⟩
-  have r : Pars B (App Q0 (Lam Q0 (sub (Subst.up (Env.sub e)) P)) w) (sub (Env.sub (w :: e)) P) := by
+  obtain ⟨⟨cq, lq⟩, -⟩ := tup_inv ⟨cb', lb'⟩
+  have r (w) : Pars B (App Q0 (Lam Q0 (sub (Subst.up (Env.sub e)) P)) w) (sub (Env.sub (w :: e)) P) := by
     rw [env_inst]; exact .step (.beta par_refl par_refl) .refl
-  have tw := typed_inst tP hw
+  refine ⟨tA, w, vw rfl, ⟨cw, lw, hw⟩, fun w' hw' c => ?_⟩
+  have tw := typed_inst tP hw'.typed
   simp only [Term.inst, Term.sub, Subst.one, one_ren] at tw
-  exact ⟨tA, w, vw rfl, ⟨cw, lw, hw⟩, List.forall_mem_cons.2 ⟨⟨cw, lw⟩, he⟩, ⟨q, cq, lq, .conv hq (.conv ⟨_, r, .refl⟩)⟩, _, pars_sr wt tw r⟩
+  have c' : Conv B (sub (Env.sub (w :: e)) P) (sub (Env.sub (w' :: e)) P) := by
+    rw [env_inst, env_inst]; exact conv_inst c
+  exact ⟨List.forall_mem_cons.2 ⟨⟨hw'.closed, hw'.live⟩, he⟩,
+    ⟨q, cq, lq, .conv hq (.conv (conv_trans ⟨_, r w, .refl⟩ c'))⟩, _, pars_sr wt tw (r w')⟩
+
+theorem Proved.sigma (hc : Book.check B = .ok ()) (hS : Contains B existsVersion) (h : Proved B e (sigmaOf g0 g1 A (Lam Q0 P))) :
+    (∃ K, Typed B [] (sub (Env.sub e) A) K) ∧ ∃ w, Value B w ∧ Has B w (sub (Env.sub e) A) ∧ Proved B (w :: e) P :=
+  have ⟨tA, w, vw, hw, q⟩ := Proved.sigma_at hc hS h
+  ⟨tA, w, vw, hw, q w hw crefl⟩
 
 theorem Proved.exists (hc : Book.check B = .ok ()) (hS : Contains B existsVersion)
     (h : Proved B e (App Q0 (App Q0 (Ref "Exists") A) (Lam Q0 P))) :
@@ -431,12 +466,12 @@ theorem Proved.exists (hc : Book.check B = .ok ()) (hS : Contains B existsVersio
   exact .refl
 
 -- a proof of a pair gives a proof of both of its parts
-theorem Proved.pair (hc : Book.check B = .ok ()) (hS : Contains B existsVersion) (hP : Book.get B "Pair" = some «buildVersion.Pair»)
+theorem Proved.pair (hc : Book.check B = .ok ()) (hS : Contains B existsVersion) (hP : Book.get B "Pair" = some «baseVersion.Pair»)
     (h : Proved B e (App Q0 (App Q0 (Ref "Pair") X) Y)) : Proved B e X ∧ Proved B e Y := by
   have cl := (book_check B hc).2.1
   have r : Pars B (App Q0 (App Q0 (Ref "Pair") X) Y) (sigmaOf (Lab "Q1") (Lab "Q1") X (Lam Q0 (ren Nat.succ Y))) := by
     refine .step (.app (.app (.delta hP (cl _ _ hP)) par_refl) par_refl) ?_
-    dsimp only [«buildVersion.Pair»]
+    dsimp only [«baseVersion.Pair»]
     refine .step (.app (.beta par_refl par_refl) par_refl) ?_
     simp only [Term.inst, Term.sub, Subst.one, Subst.up, sigmaOf]
     refine .step (.beta par_refl par_refl) ?_
@@ -501,16 +536,16 @@ theorem Proved.either (hc : Book.check B = .ok ()) (ho : Contains B orVersion) (
   obtain ⟨v, vv, hv, -⟩ := hp.value hc
   obtain ⟨a, b, rfl, ha, hb⟩ := canon_sig wt vv hv.typed ⟨_, either_pars lv.1 h1, .refl⟩
   have ⟨va, vb⟩ := value_tup vv
-  obtain ⟨-, cb, lb⟩ := tup_inv hv
+  obtain ⟨-, cb, lb⟩ := tup_inv ⟨hv.closed, hv.live⟩
   obtain ⟨k, hk, rfl⟩ := canon_enu wt (va rfl) ha
   simp only [Term.inst, Term.sub, Subst.one, one_ren] at hb
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
   rcases hk with rfl | rfl
   · obtain ⟨q, u, rfl, hq, -⟩ := canon_sig wt vb hb ⟨_, (side_pars lv.1 h2).1, .refl⟩
-    obtain ⟨⟨cq, lq⟩, -⟩ := tup_inv ⟨cb, lb, hb⟩
+    obtain ⟨⟨cq, lq⟩, -⟩ := tup_inv ⟨cb, lb⟩
     exact .inl ⟨he, ⟨q, cq, lq, hq⟩, tX⟩
   · obtain ⟨q, u, rfl, hq, -⟩ := canon_sig wt vb hb ⟨_, (side_pars lv.1 h2).2, .refl⟩
-    obtain ⟨⟨cq, lq⟩, -⟩ := tup_inv ⟨cb, lb, hb⟩
+    obtain ⟨⟨cq, lq⟩, -⟩ := tup_inv ⟨cb, lb⟩
     exact .inr ⟨he, ⟨q, cq, lq, hq⟩, tY⟩
 
 -- Empty has no proof

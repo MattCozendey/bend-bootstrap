@@ -1,18 +1,21 @@
 import Joining.Compiler
 import Joining.Traces
+import Joining.Generated.Base
 import Joining.Generated.Build
 import Joining.Generated.Compile
 import Joining.Generated.Incremental
+import Joining.Generated.Server
 
 -- Promises
 -- ========
 --
 -- What the laws of main.bend's book besides those of Compiler.lean say about runs, in each
 -- book B that --verdict accepts (Book.check B = .ok ()) and that holds the law with this type,
--- and the defs that say what it means (Law.missing): incremental equals fresh
--- (Incremental/Engine/spec.bend), the log is the truth and every function has the right origin
--- (Compiler/Build/spec.bend), and the four laws of sessions (Compiler/spec.bend). An argument
--- of a law is a closed, live term of its type (Has), or the Bend value of a Lean one.
+-- and the defs that say what it means, with all that these need of Base (Law.missing):
+-- incremental equals fresh (Incremental/Engine/spec.bend), the log is the truth and every function
+-- has the right origin (Compiler/Build/spec.bend), the laws of the compile server
+-- (Session/Server/spec.bend), and the four laws of sessions (Compiler/spec.bend). An argument of a
+-- law is a closed, live term of its type (Has), or the Bend value of a Lean one.
 -- src/Joining/scripts/Trusted.lean checks that main.bend's book holds each law (promises).
 
 open Quan Term
@@ -35,18 +38,32 @@ def Law.missing (l : Law) (B : Book) : List String :=
     | some e => if e.T == l.law.2 then [] else [l.law.1]
     | none => [l.law.1])
 
-def freshLaw : Law := ⟨baseTypes ++ incrementalVersion, «incrementalVersion.Incremental_2f_Engine_2f_spec_3a_incremental__equals__fresh»⟩
-def logLaw : Law := ⟨baseTypes ++ buildVersion, «buildVersion.Compiler_2f_Build_2f_spec_3a_the__log__is__the__truth»⟩
+def freshLaw : Law :=
+  ⟨baseTypes ++ baseVersion ++ incrementalVersion, «incrementalVersion.Incremental_2f_Engine_2f_spec_3a_incremental__equals__fresh»⟩
+def logLaw : Law := ⟨baseTypes ++ baseVersion ++ buildVersion, «buildVersion.Compiler_2f_Build_2f_spec_3a_the__log__is__the__truth»⟩
 def originLaw : Law :=
-  ⟨baseTypes ++ existsVersion ++ buildVersion, «buildVersion.Compiler_2f_Build_2f_spec_3a_every__function__has__the__right__origin»⟩
-def traceLaw : Law := ⟨sessionVersion, «sessionVersion.Compiler_2f_spec_3a_no__wrong__trace»⟩
-def failureLaw : Law := ⟨sessionVersion, «sessionVersion.Compiler_2f_spec_3a_no__other__failure__in__sessions»⟩
-def memoryLaw : Law := ⟨sessionVersion, «sessionVersion.Compiler_2f_spec_3a_enough__memory__in__sessions»⟩
-def subsetLaw : Law := ⟨sessionVersion, «sessionVersion.Compiler_2f_spec_3a_in__subset__in__sessions»⟩
+  ⟨baseTypes ++ baseVersion ++ existsVersion ++ buildVersion, «buildVersion.Compiler_2f_Build_2f_spec_3a_every__function__has__the__right__origin»⟩
+def traceLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_spec_3a_no__wrong__trace»⟩
+def failureLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_spec_3a_no__other__failure__in__sessions»⟩
+def memoryLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_spec_3a_enough__memory__in__sessions»⟩
+def subsetLaw : Law := ⟨baseVersion ++ sessionVersion, «sessionVersion.Compiler_2f_spec_3a_in__subset__in__sessions»⟩
+def clientLaw : Law :=
+  ⟨baseTypes ++ baseVersion ++ incrementalVersion ++ serverVersion, «serverVersion.Session_2f_Server_2f_spec_3a_a__client__has__the__fresh__module»⟩
+def partLaw : Law :=
+  ⟨baseTypes ++ baseVersion ++ existsVersion ++ incrementalVersion ++ serverVersion,
+    «serverVersion.Session_2f_Server_2f_spec_3a_a__module__has__a__last__part»⟩
+def tellsLaw : Law :=
+  ⟨baseTypes ++ baseVersion ++ existsVersion ++ orVersion ++ incrementalVersion ++ serverVersion,
+    «serverVersion.Session_2f_Server_2f_spec_3a_the__server__tells__the__log»⟩
+-- no law of a spec, but what trusted_server asks (Server.lean): a server that takes more requests answers the first ones
+-- the same
+def sameLaw : Law :=
+  ⟨baseTypes ++ baseVersion ++ incrementalVersion ++ serverVersion, «serverVersion.Session_2f_Server_2f_proof_3a_serves.same»⟩
 -- no law, but what compiles_build asks: the def of Compiler.compile, and that Compiler.fuel is a Nat
 def compileLaw : Law := ⟨compileVersion, «compileVersion.Compiler_2f_impl_3a_Compiler.fuel»⟩
 
-def promises : List Law := [freshLaw, logLaw, originLaw, traceLaw, failureLaw, memoryLaw, subsetLaw, compileLaw]
+def promises : List Law :=
+  [freshLaw, logLaw, originLaw, traceLaw, failureLaw, memoryLaw, subsetLaw, compileLaw, clientLaw, partLaw, tellsLaw, sameLaw]
 
 theorem Law.holds {l : Law} (h : l.missing B = []) : Contains B l.defs := by
   have h1 := (List.append_eq_nil_iff.1 h).1
@@ -85,13 +102,13 @@ section
 variable {B : Book} (hT : Contains B baseTypes) (cl : Book.Closed B)
 include hT cl
 
-private theorem has_nat : Has B (Form.nat n) (Ref "Nat") := plain_nat.has (typed_nat hT cl)
-private theorem has_bytes : Has B (bytes p) listBytes := plain_bytes.has (typed_bytes hT cl)
-private theorem has_texts : Has B (Form.texts rs) (listOf listBytes) := plain_texts.has (typed_texts hT cl)
+theorem has_nat : Has B (Form.nat n) (Ref "Nat") := plain_nat.has (typed_nat hT cl)
+theorem has_bytes : Has B (bytes p) listBytes := plain_bytes.has (typed_bytes hT cl)
+theorem has_texts : Has B (Form.texts rs) (listOf listBytes) := plain_texts.has (typed_texts hT cl)
 private theorem has_nats : Has B (Form.nats ns) listNats := plain_nats.has (typed_nats hT cl)
 private theorem has_bools : Has B (Form.bools gs) listBools := plain_bools.has (typed_bools hT cl)
 private theorem has_bits : Has B (bits 64 v) (App Q1 (Ref "Word") (Form.nat 64)) := plain_bits.has (typed_bits hT cl)
-private theorem has_bool : Has B (Form.bool a) (Ref "Bool") := by
+theorem has_bool : Has B (Form.bool a) (Ref "Bool") := by
   have := typed_bool hT cl (a = true)
   exact plain_bool.has (by cases ha : a <;> simpa [Form.bool, ha] using this)
 
@@ -123,9 +140,9 @@ def incrementalOf (n : Nat) (xs : Term) : Term :=
       (ctor "Incremental_2f_Engine_2f_spec_3a_Session"
         [App Q1 (App Q1 (Ref "Incremental_2f_Engine_2f_impl_3a_Engine.open") runtimeOf) (Form.nat n), list []]))
 
--- Book.build(rt, n, ds): the module of the book ds, compiled from nothing
-def freshOf (n : Nat) (ds : Term) : Term :=
-  App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Book.build") runtimeOf) (Form.nat n)) ds
+-- Book.build(rt, n, ds): the module of the book ds, compiled from nothing with the fuel n
+def freshOf (n ds : Term) : Term :=
+  App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Book.build") runtimeOf) n) ds
 
 section
 variable {B : Book}
@@ -145,7 +162,7 @@ theorem incremental_equals_fresh (hc : Book.check B = .ok ())
     (h : freshLaw.missing B = [])
     (hx : Has B xs (listOf (Ref "Incremental_2f_Engine_2f_spec_3a_Step"))) (hd : Has B ds bookOf)
     (hs : Has B s (sameOf xs ds)) :
-    ∃ w : List UInt8, Runs B (incrementalOf n xs) (bytes w) ∧ Runs B (freshOf n ds) (bytes w) := by
+    ∃ w : List UInt8, Runs B (incrementalOf n xs) (bytes w) ∧ Runs B (freshOf (Form.nat n) ds) (bytes w) := by
   have hT : Contains B baseTypes := fun d m => Law.holds h d (by simp [freshLaw, m])
   have hI : Contains B incrementalVersion := fun d m => Law.holds h d (by simp [freshLaw, m])
   have ⟨wt, lv⟩ := book_check B hc
@@ -275,7 +292,7 @@ theorem no_wrong_trace (hc : Book.check B = .ok ()) (hB : Trusted B)
     (hw : Runs B (buildOf n p) (bytes w)) (hr : Runs B (sessionRun f w i rs e) (outcomeOf tr)) :
     ∃ ns, Runs B (tracesOf p i rs ns) (Form.some (traceOf tr)) := by
   have hT := hB.types
-  have hS : Contains B sessionVersion := Law.holds h
+  have hS : Contains B sessionVersion := fun d m => Law.holds h d (by simp [traceLaw, m])
   have ⟨wt, lv⟩ := book_check B hc
   have cl := lv.1
   have p0 := session_law (n := n) (d := «sessionVersion.Session_2f_spec_3a_Session.NoWrongTrace») hc hT h rfl (by simp [traceLaw, sessionVersion])
@@ -295,7 +312,7 @@ theorem no_other_failure_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted 
     ∃ f, ∀ gs a cs x, ∃ r ∈ [outcomeOf tr, sessionOutOfMemory, sessionOutOfStack, sessionRefused],
       Runs B (sessionRun f w i rs ⟨m, gs, a, cs, x⟩) r := by
   have hT := hB.types
-  have hS : Contains B sessionVersion := Law.holds h
+  have hS : Contains B sessionVersion := fun d m => Law.holds h d (by simp [failureLaw, m])
   have ⟨wt, lv⟩ := book_check B hc
   have cl := lv.1
   have p0 := session_law (n := n) (d := «sessionVersion.Session_2f_spec_3a_Session.NoOtherFailure») hc hT h rfl (by simp [failureLaw, sessionVersion])
@@ -325,7 +342,7 @@ theorem enough_memory_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
     ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x,
       Runs B (sessionRun f w i rs ⟨m, [], true, cs, x⟩) (outcomeOf tr) := by
   have hT := hB.types
-  have hS : Contains B sessionVersion := Law.holds h
+  have hS : Contains B sessionVersion := fun d m => Law.holds h d (by simp [memoryLaw, m])
   have ⟨wt, lv⟩ := book_check B hc
   have cl := lv.1
   have p0 := session_law (n := n) (d := «sessionVersion.Session_2f_spec_3a_Session.EnoughMemory») hc hT h rfl (by simp [memoryLaw, sessionVersion])
@@ -454,7 +471,7 @@ theorem every_function_has_the_right_origin (hc : Book.check B = .ok ())
       ∀ w, Plain w → (Runs B (functionsOf n ds) w ↔ Runs B (Form.some (originsOf ps (madeOf c n ds))) w) := by
   have hT : Contains B baseTypes := fun d m => Law.holds h d (by simp [originLaw, m])
   have hS : Contains B existsVersion := fun d m => Law.holds h d (by simp [originLaw, m])
-  have hP := Law.holds h «buildVersion.Pair» (by simp [originLaw, buildVersion])
+  have hP := Law.holds h «baseVersion.Pair» (by simp [originLaw, baseVersion])
   have p := ((Law.proved hc h).app (has_nat hT (book_check B hc).2.1 (n := n))).app hds
   obtain ⟨c, vc, hc', p⟩ := p.exists hc hS
   obtain ⟨ps, vps, hps, p⟩ := p.exists hc hS
@@ -462,5 +479,210 @@ theorem every_function_has_the_right_origin (hc : Book.check B = .ok ())
   have ⟨new, p⟩ := p.pair hc hS hP
   have ⟨of, p⟩ := p.pair hc hS hP
   exact ⟨c, ps, ⟨vc, hc'⟩, ⟨vps, hps⟩, made.2.1, new.gives hc plain_bool, of.2.1, fun w hw => p.eq hc hw⟩
+
+end
+
+-- The compile server
+-- ------------------
+--
+-- A host sends requests to a new server, one after the other, and gets a reply for each: all of
+-- them are lists of bytes. n is the fuel of the server's optimizer.
+
+-- List.append(&2, Bytes(), before, Con{Compile(), after}): the requests before, then the letter C, which
+-- asks for a compile, then the requests after
+def compileThen (before after : List (List UInt8)) : Term :=
+  App Q1 (App Q1 (App Q0 (App Q0 (Ref "List.append") (Lab "Q2")) (Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Form.texts before))
+    (ctor "Con" [Ref "Session_2f_Server_2f_spec_3a_Compile", Form.texts after])
+
+-- Server.replies(t, o, n, qs): the replies to the requests qs, of which the server takes at most t
+def repliesOf (t n qs : Term) : Term :=
+  App Q1 (App Q1 (App Q1 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Server.replies") t) own) n) qs
+
+-- Server.serves(t, o, n, qs): the replies to all of the requests qs, of a server that takes t more
+def servesOf (t n qs : Term) : Term :=
+  App Q2 (App Q1 (App Q1 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Server.serves") t) own) n) qs
+
+-- Requests.book(qs, Nil{}): the book that the requests qs make
+def bookAfter (qs : List (List UInt8)) : Term :=
+  App Q1 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.book") (Form.texts qs)) (list [])
+
+-- Requests.whole(before, m): the requests before, then C, then N, which asks for the next part, m times
+def wholeOf (before : List (List UInt8)) (m : Nat) : Term :=
+  App Q1 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.whole") (Form.texts before)) (Form.nat m)
+
+-- Requests.log(before, quiet, value, k): the requests before, then C, then quiet, then the one that asks for the log
+-- of the def k, for its value or for its calls
+def logAfter (before quiet : List (List UInt8)) (value : Bool) (k : List UInt8) : Term :=
+  App Q1 (App Q1 (App Q1 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.log") (Form.texts before)) (Form.texts quiet))
+    (Form.bool value)) (bytes k)
+
+-- Replies.last(rs)
+def lastOf (rs : Term) : Term := App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.last") rs
+
+-- Side.of(value): the value of a def, or its calls
+def sideOf (value : Bool) : Term := App Q1 (Ref "Session_2f_Server_2f_spec_3a_Side.of") (Form.bool value)
+
+-- Used(rt, n, ds): what a compile of the book ds knows: with the fuel n, or 0 when its program would be too large
+def usedOf (n ds : Term) : Term :=
+  App Q2 (App Q2 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Used") runtimeOf) n) ds
+
+-- Trie.get(Def, k, Defs.of(ds)): the def with the name k in the book ds
+def defOf (k : List UInt8) (ds : Term) : Term :=
+  App Q1 (App Q2 (App Q0 (Ref "Compiler_2f_Names_2f_impl_3a_Trie.get") (Ref "Book_2f_impl_3a_Def")) (bytes k))
+    (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Defs.of") ds)
+
+-- Reply.put(Reply.log{Out.log(Known.out(kn, s, d))}): the bytes of the log of the side s of the def d
+def tellOf (kn s d : Term) : Term :=
+  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_impl_3a_Reply.log"
+    [App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Out.log")
+      (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Known.out") kn) s) d)])
+
+-- Reply.put(Reply.unknown{}): the bytes of the reply that nothing is known
+def unknownOf : Term :=
+  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_impl_3a_Reply.unknown" [])
+
+-- Program.has(Home.def{s, k}, rt, kn, ds): whether the program of the book ds has functions of the side s of the def k
+def hasOf (s : Term) (k : List UInt8) (kn ds : Term) : Term :=
+  App Q2 (App Q2 (App Q1 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Program.has")
+    (ctor "Compiler_2f_Native_2f_impl_3a_Home.def" [s, bytes k])) runtimeOf) kn) ds
+
+section
+variable {B : Book}
+
+-- requests, with the type that Session/Server/spec.bend gives them
+theorem has_requests (hT : Contains B baseTypes) (cl : Book.Closed B) (hS : Contains B serverVersion) :
+    Has B (Form.texts qs) (listOf (Ref "Session_2f_Server_2f_spec_3a_Bytes")) := by
+  have hb := hS «serverVersion.Session_2f_Server_2f_spec_3a_Bytes» (by simp [serverVersion])
+  exact (has_texts hT cl).at ⟨_, .refl, .step (.app par_refl (.delta hb (cl _ _ hb))) .refl⟩
+
+private theorem bytes_conv (cl : Book.Closed B) (hS : Contains B serverVersion) :
+    Conv B (Ref "Session_2f_Server_2f_spec_3a_Bytes") listBytes := by
+  have hb := hS «serverVersion.Session_2f_Server_2f_spec_3a_Bytes» (by simp [serverVersion])
+  exact ⟨_, .step (.delta hb (cl _ _ hb)) .refl, .refl⟩
+
+-- the sides of an equation of bytes run to the same bytes
+private theorem same_bytes (hc : Book.check B = .ok ()) (hT : Contains B baseTypes) (hS : Contains B serverVersion)
+    (h : Proved B e (Eql x z (Ref "Session_2f_Server_2f_spec_3a_Bytes")))
+    (hX : sub (Env.sub e) x = X := by rfl) (hZ : sub (Env.sub e) z = Z := by rfl)
+    (hx : x.first = true := by rfl) (hz : z.first = true := by rfl) :
+    Has B X (Ref "Session_2f_Server_2f_spec_3a_Bytes") ∧ ∃ w : List UInt8, Runs B X (bytes w) ∧ Runs B Z (bytes w) := by
+  have ⟨wt, lv⟩ := book_check B hc
+  have hX' := h.first hX hx
+  obtain ⟨v, vv, hv, r, -⟩ := hX'.value hc
+  obtain ⟨w, rfl⟩ := canon_bytes wt hT lv.1 vv (hv.at (bytes_conv lv.1 hS)).typed
+  exact ⟨hX', w, r, (h.eq hc plain_bytes hX hZ hx hz).1 r⟩
+
+-- the law, for any terms t and n that are Nats
+theorem client_law {t n : Term} (hc : Book.check B = .ok ()) (h : clientLaw.missing B = []) (ht : Has B t (Ref "Nat")) (hn : Has B n (Ref "Nat"))
+    (once : Pars B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__compile") (Form.texts after)) (Form.bool false))
+    (done : Pars B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (repliesOf t n (compileThen before after))) (Form.bool true))
+    (small : Pars B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__small") (repliesOf t n (compileThen before after))) (Form.bool true)) :
+    let X := App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (repliesOf t n (compileThen before after))
+    Has B X (Ref "Session_2f_Server_2f_spec_3a_Bytes") ∧ ∃ w : List UInt8, Runs B X (bytes w) ∧ Runs B (freshOf n (bookAfter before)) (bytes w) := by
+  have hT : Contains B baseTypes := fun d m => Law.holds h d (by simp [clientLaw, m])
+  have hI : Contains B incrementalVersion := fun d m => Law.holds h d (by simp [clientLaw, m])
+  have hS : Contains B serverVersion := fun d m => Law.holds h d (by simp [clientLaw, m])
+  have cl := (book_check B hc).2.1
+  have p := ((((Law.proved hc h).app (own_has cl hI)).app hn).app ht).app (has_requests hT cl hS (qs := before)) |>.app
+    (has_requests hT cl hS (qs := after))
+  exact same_bytes hc hT hS (((p.app (pars_eq once .refl)).app (pars_eq done .refl)).app (pars_eq small .refl))
+
+-- a client has the fresh module: a host that has sent the requests before, then C, and then any requests after of which
+-- none is a C, puts the bytes w together from the replies, once the last one of these is the last part of a module and
+-- each one has fewer than 2^32 bytes. A compile from nothing of the book that before makes gives the same w
+theorem a_client_has_the_fresh_module {t n : Nat} (hc : Book.check B = .ok ()) (h : clientLaw.missing B = [])
+    (once : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__compile") (Form.texts after)) (Form.bool false))
+    (done : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (small : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__small") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true)) :
+    ∃ w : List UInt8, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (bytes w) ∧
+      Runs B (freshOf (Form.nat n) (bookAfter before)) (bytes w) :=
+  have hT : Contains B baseTypes := fun d m => Law.holds h d (by simp [clientLaw, m])
+  have cl := (book_check B hc).2.1
+  (client_law hc h (has_nat hT cl) (has_nat hT cl) (once.pars cl) (done.pars cl) (small.pars cl)).2
+
+-- the law, for any terms t and n that are Nats
+theorem part_law {t n : Term} (hc : Book.check B = .ok ()) (h : partLaw.missing B = []) (ht : Has B t (Ref "Nat")) (hn : Has B n (Ref "Nat"))
+    (on : Pars B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false)) :
+    ∃ m, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (servesOf t n (wholeOf before m))) (Form.bool true) := by
+  have hT : Contains B baseTypes := fun d m => Law.holds h d (by simp [partLaw, m])
+  have hE : Contains B existsVersion := fun d m => Law.holds h d (by simp [partLaw, m])
+  have hI : Contains B incrementalVersion := fun d m => Law.holds h d (by simp [partLaw, m])
+  have hS : Contains B serverVersion := fun d m => Law.holds h d (by simp [partLaw, m])
+  have ⟨wt, lv⟩ := book_check B hc
+  have cl := lv.1
+  have p := ((((Law.proved hc h).app (own_has cl hI)).app hn).app ht).app
+    (has_requests hT cl hS (qs := before)) |>.app (pars_eq on .refl)
+  obtain ⟨w, vw, hw, q⟩ := p.exists hc hE
+  obtain ⟨m, rfl⟩ := canon_nat wt hT cl vw hw.typed
+  exact ⟨m, q.gives hc plain_bool⟩
+
+-- a module has a last part: a host that has sent the requests before, of which none is a halt, and then C, gets the last
+-- part of a module as the last reply when it asks for the next part m times, for some m
+theorem a_module_has_a_last_part {t n : Nat} (hc : Book.check B = .ok ()) (h : partLaw.missing B = [])
+    (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false)) :
+    ∃ m, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (servesOf (Form.nat t) (Form.nat n) (wholeOf before m))) (Form.bool true) :=
+  have hT : Contains B baseTypes := fun d m => Law.holds h d (by simp [partLaw, m])
+  have cl := (book_check B hc).2.1
+  part_law hc h (has_nat hT cl) (has_nat hT cl) (on.pars cl)
+
+-- the law, for any terms t and n that are Nats
+theorem tells_law {t n : Term} {value : Bool} (hc : Book.check B = .ok ()) (h : tellsLaw.missing B = []) (ht : Has B t (Ref "Nat")) (hn : Has B n (Ref "Nat"))
+    (on : Pars B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false))
+    (only : Pars B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.are__quiet") (Form.texts quiet)) (Form.bool true)) :
+    let X := lastOf (servesOf t n (logAfter before quiet value k))
+    Has B X (Ref "Session_2f_Server_2f_spec_3a_Bytes") ∧
+    ((∃ (d : Term) (w : List UInt8), Runs B (defOf k (bookAfter before)) (Form.some d) ∧ Runs B X (bytes w) ∧
+      Runs B (tellOf (usedOf n (bookAfter before)) (sideOf value) d) (bytes w)) ∨
+    ∃ w : List UInt8, Runs B X (bytes w) ∧ Runs B unknownOf (bytes w) ∧
+      Runs B (hasOf (sideOf value) k (usedOf n (bookAfter before)) (bookAfter before)) (Form.bool false)) := by
+  have hT : Contains B baseTypes := fun d m => Law.holds h d (by simp [tellsLaw, m])
+  have hE : Contains B existsVersion := fun d m => Law.holds h d (by simp [tellsLaw, m])
+  have hO : Contains B orVersion := fun d m => Law.holds h d (by simp [tellsLaw, m])
+  have hI : Contains B incrementalVersion := fun d m => Law.holds h d (by simp [tellsLaw, m])
+  have hS : Contains B serverVersion := fun d m => Law.holds h d (by simp [tellsLaw, m])
+  have ⟨wt, lv⟩ := book_check B hc
+  have cl := lv.1
+  have p := ((((Law.proved hc h).app (own_has cl hI)).app hn).app ht).app
+    (has_requests hT cl hS (qs := before)) |>.app (pars_eq on .refl)
+  have p := (((p.app (has_requests hT cl hS (qs := quiet))).app (pars_eq only .refl)).app
+    (has_bool hT cl (a := value))).app (has_bytes hT cl (p := k))
+  have p := p.unfold hc (hS «serverVersion.Session_2f_Server_2f_spec_3a_Tells» (by simp [serverVersion]))
+  simp [«serverVersion.Session_2f_Server_2f_spec_3a_Tells», Term.spine, Term.betas, Term.inst, Term.sub, Subst.one, Subst.up,
+    Term.ren, Ren.up, betas_nat] at p
+  rcases p.either hc hO with p | p
+  · obtain ⟨-, d0, -, hd0, f⟩ := p.sigma_at hc hE
+    -- the def that the book gives converts to the one of the proof
+    have q0 := f d0 hd0 crefl
+    obtain ⟨tE, e0, -, he0, -⟩ := q0.sigma hc hE
+    have e1 : Proved B _ (Eql _ _ _) := ⟨q0.1, ⟨e0, he0⟩, tE⟩
+    obtain ⟨v, vv, hv, r, pv⟩ := (e1.first (X := defOf k (bookAfter before))).value hc
+    obtain ⟨d, rfl, -, td, c⟩ := canon_some wt hT cl (fun _ => rfl) vv hv.typed (conv_trans (csym ⟨_, pv, .refl⟩) (e1.conv hc))
+    have ⟨⟨cd, ld⟩, _⟩ := tup_inv (tup_inv ⟨hv.closed, hv.live⟩).2
+    have hd : Has B d (Ref "Book_2f_impl_3a_Def") := ⟨cd, ld, td⟩
+    obtain ⟨-, _, -, -, q⟩ := (f d hd (csym c)).sigma hc hE
+    obtain ⟨hX, w, r1, r2⟩ := same_bytes hc hT hS q (X := lastOf (servesOf t n (logAfter before quiet value k)))
+      (Z := tellOf (usedOf n (bookAfter before)) (sideOf value) d)
+    exact ⟨hX, .inl ⟨d, w, r, r1, r2⟩⟩
+  · have p1 := p.1
+    obtain ⟨tE, e0, -, he0, q⟩ := p.sigma hc hE
+    have e1 : Proved B _ (Eql _ _ _) := ⟨p1, ⟨e0, he0⟩, tE⟩
+    obtain ⟨hX, w, r1, r2⟩ := same_bytes hc hT hS e1 (X := lastOf (servesOf t n (logAfter before quiet value k))) (Z := unknownOf)
+    exact ⟨hX, .inr ⟨w, r1, r2, q.gives hc plain_bool⟩⟩
+
+-- the server tells the log: a host that has sent the requests before, of which none is a halt, then C, then requests quiet
+-- that only ask for parts and logs, and then asks for the log of a side of the def k, gets bytes w as the last reply. Either
+-- the book that before makes has a def d with the name k, and w is the log of that side of d in a compile of this book; or
+-- w says that nothing is known, and the program of the book has no functions of that side of k
+theorem the_server_tells_the_log {t n : Nat} {value : Bool} (hc : Book.check B = .ok ()) (h : tellsLaw.missing B = [])
+    (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false))
+    (only : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.are__quiet") (Form.texts quiet)) (Form.bool true)) :
+    (∃ (d : Term) (w : List UInt8), Runs B (defOf k (bookAfter before)) (Form.some d) ∧
+      Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧
+      Runs B (tellOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d) (bytes w)) ∨
+    ∃ w : List UInt8, Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧ Runs B unknownOf (bytes w) ∧
+      Runs B (hasOf (sideOf value) k (usedOf (Form.nat n) (bookAfter before)) (bookAfter before)) (Form.bool false) :=
+  have hT : Contains B baseTypes := fun d m => Law.holds h d (by simp [tellsLaw, m])
+  have cl := (book_check B hc).2.1
+  (tells_law hc h (has_nat hT cl) (has_nat hT cl) (on.pars cl) (only.pars cl)).2
 
 end

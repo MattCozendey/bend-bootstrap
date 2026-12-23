@@ -4,8 +4,9 @@
 //
 //   1. `lake build`: each theorem of the Lean library checks, with no axiom but Lean's own
 //      (src/Bootstrap.lean's guard). README 2.1 to 2.3 and 2.5.
-//   2. src/Joining/scripts/Trusted.lean on the book of src/main.bend: the
-//      book holds the Bend versions that the theorems are about, exactly. README 2.2, 2.3 and 2.5.
+//   2. src/Joining/scripts/Trusted.lean on the books of src/main.bend and src/server.bend: the
+//      first holds the Bend versions that the theorems are about, exactly, and the program of the
+//      second is made of its defs. README 2.2, 2.3 and 2.5.
 //      A book that an earlier run, or src/verdict.ts, left in WORK is kept when what it was lowered
 //      from is the same.
 //   3. src/Wasm/scripts/WasmTests.lean on src/Wasm/tests/bin: no assertion fails or runs out of
@@ -66,8 +67,9 @@ if (!isKept(book, inputs)) {
   run(getBend(join(REPO, "src/main.bend"), book));
   writeFileSync(getStamp(book), inputs);
 }
-run(getLake(["lean", "src/Joining/scripts/Trusted.lean"], { BOOK: book }));
-console.log("2. ok: main.bend's book holds the proven Bend versions exactly");
+run(getBend(join(REPO, "src/server.bend"), at("server.bendtt")));
+run(getLake(["lean", "src/Joining/scripts/Trusted.lean"], { BOOK: book, SERVER: at("server.bendtt") }));
+console.log("2. ok: main.bend's book holds the proven Bend versions exactly, and server.bend is made of them");
 
 run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
 writeBooks([join(REPO, "src/Compiler/tests/forms.bend")], work);

@@ -1,6 +1,6 @@
 import Shared.DataForm
 
--- Made by src/Shared/scripts/Defs.lean from the `bend -o` output of src/main.bend.
+-- Made by src/Shared/scripts/Defs.lean from the `bend -o` output of src/main.bend (src/Joining/generate.ts).
 -- Do not edit it.
 
 open Quan Term
