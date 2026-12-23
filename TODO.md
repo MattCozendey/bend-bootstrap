@@ -50,7 +50,7 @@ The lists of tasks in this file are not complete. A reader may think of ideas of
 
 Later, the owner put the speed of compiled programs before the first compile in the order of the work. The first compile keeps its aim and comes second. The reason is in "The speed of compiled programs".
 
-After the dictionary come three regions: the backend, what has no decision yet, and the parser and the solver. The solver comes first: on 2026-12-23 the owner put the checker before the backend's tasks. Two parts for reference follow: what exists, and the decisions from before PR #12. The notes, prototype patches and measuring scripts behind the tasks are on the branch `claude/determined-brown-ayy6zi-group4`, in the folder `handover/`; where a task has a note, it names it.
+After the dictionary come three regions: the backend, what has no decision yet, and the parser and the solver. The order of the work, by the owner's decision of 2026-12-23: the solver for the questions that need no search, which is the checker; then the tasks "Forks", "Run a def inside the server" and "Many tried changes in one request" of the session server; then the solver's search for candidates, which uses them; then the backend's other tasks. Two parts for reference follow: what exists, and the decisions from before PR #12. The notes, prototype patches and measuring scripts behind the tasks are on the branch `claude/determined-brown-ayy6zi-group4`, in the folder `handover/`; where a task has a note, it names it.
 
 ---
 
@@ -195,7 +195,7 @@ Ideas without a decision. Each needs a measurement, or a second one, before any 
 
 ## The Parser and the Solver (parable's Solver Contract)
 
-The solver is also the checker: one part, asked for a candidate or for a counterexample. The text of the steps below is from before PR #12 and keeps the words of its time.
+The solver is also the checker: one part, asked for a candidate or for a counterexample. A check is a call of the solver with the parameters that need no search. The text of the steps below is from before PR #12 and keeps the words of its time.
 
 The owner's words on the solver:
 
@@ -210,6 +210,13 @@ The owner's words on the solver:
 > Whats interesting is linters could provide proven-equal safe changes.
 
 > I would like my own checker to reason about floats; which is the first difference from normal bend i suppose.
+
+The owner's decisions of 2026-12-23 on the solver:
+
+- `unknown` is allowed, and no law speaks of progress. Measure the share of the questions that get an answer.
+- The solver gives three kinds of output. A fact is a `found` or a `none`, and it is proven. A hint comes with `unknown`, and it is not proven. A suggestion is a change to source with its evidence: an agent takes it or not, and a change to a law needs the owner. Only facts go to the backend.
+- A certain answer implies the theory of `bendtt.lean` (`Book.WellTyped` and `Book.Live`), not its function `Book.check`. That function refuses for fuel what a faster algorithm can accept.
+- The Lean verdict accepts the book of the first solver once. From then on each solver checks the book of the next one, and the Lean verdict is an option. This needs a new step in `README.md`, which only the owner writes.
 
 - **Step 8a (Core — Checker, Refuter–Synthesizer & `std://` Stdlib):**
   - Proven Bend2 type-checker (`bendtt.lean` rules) + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server and feeding typed facts to the optimizer — operating purely on Core `Book` / `DefDelta` with zero surface-syntax coupling.
