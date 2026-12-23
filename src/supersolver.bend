@@ -17,14 +17,16 @@
 #            T and the def's name for its type, B and the name for its body
 #   F book   a suggestion for a hole: the first def of the book gives a name and a type, and
 #            its body is not read. The reply is 1 and the text of a body that the check
-#            accepts, found from the type alone, with at most 2,000 tries at an equation. Or X
+#            accepts, found from the type alone, with at most 2,000 tries at an equation. Or 0
+#            and a line for each variable of the law with a value at which the law is
+#            false: a hint. Or X
 #            and a body with no hole that the check refuses: a hint. Or P,
 #            a body in which ? stands for each part that was not found, a line for each ? with
 #            its goal as the statement of a lemma, and the line "! work" when the search
 #            stopped because its work ended: a hint, which no check has seen. Or ? alone. The
 #            kept book does not change
 #   S        for each def, look for a body from its type alone, with at most 200 tries at an
-#            equation. The reply has a byte for each def: 1, X, P, W for a P of a search that
+#            equation. The reply has a byte for each def: 1, 0, X, P, W for a P of a search that
 #            stopped because its work ended, or ?
 #
 # No proof of the supersolver is written yet, so no reply is certain.

@@ -10,6 +10,7 @@ import ./Terms/check.bend as K
 import ./Terms/live.bend as L
 import ./Terms/synth.bend as Y
 import ./Terms/show.bend as Sh
+import ./Terms/refute.bend as R
 
 # Solver
 # ======
@@ -923,11 +924,13 @@ def Solver.trace(+c: Compiled, k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 # A fill
 # ------
 
-# what a search for a body gave: a body that the check accepts; a body with no hole that the
-# check refuses; a body with holes, and whether the search stopped because its work ended; or
+# what a search for a body gave: a body that the check accepts; a counterexample of the law;
+# a body with no hole that the check refuses; a body with holes, and whether the search stopped because its work ended; or
 # nothing
 type Fill is Data:
   Fill.whole{w: T.Tm}
+  # values of the variables of the law, the last one first, at which its sides differ
+  Fill.refuted{args: List<&2, T.Tm>}
   Fill.refused{w: T.Tm}
   Fill.part{w: T.Tm, holes: List<&2, Y.Hole>, stopped: Bool}
   Fill.none{}
@@ -950,20 +953,30 @@ def Fill.check(found: Y.Found, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat, A: 
 
 # a fill of the def i of the type A, with at most work tries at an equation. The body may
 # call the def itself, so the def has its type in the table of the check, and it may use each
-# law above the def
-def Fill.of(work: Nat, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, laws: M.Table<List<&2, Nat>>, +i: Nat, +A: T.Tm) -> Fill:
-  Fill.check(
-    Y.Synth.of(work, Y.Cfg{tb, M.Table.set(T.Tm, i, tt, Some{A}), laws, Some{Y.Me{T.Tm.Ref{i}, A}}, i}, A),
-    M.Table.set(T.Tm, i, tt, Some{A}),
-    tb,
-    i,
-    A
+# law above the def. First comes a search for a counterexample, with every def unfolding
+def Fill.first(counter: Maybe<&2, List<&2, T.Tm>>, search: Unit -> Fill) -> Fill:
+  match counter:
+    case Some{args}:
+      Fill.refuted{args}
+    case None{}:
+      search(Unit{})
+
+def Fill.of(work: Nat, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, all: M.Table<T.Tm>, laws: M.Table<List<&2, Nat>>, +i: Nat, +A: T.Tm) -> Fill:
+  Fill.first(
+    R.Refute.of(all, A),
+    u => Fill.check(
+      Y.Synth.of(work, Y.Cfg{tb, M.Table.set(T.Tm, i, tt, Some{A}), laws, Some{Y.Me{T.Tm.Ref{i}, A}}, i}, A),
+      M.Table.set(T.Tm, i, tt, Some{A}),
+      tb,
+      i,
+      A
+    )
   )
 
-def Fill.at(A: Maybe<&2, T.Tm>, work: Nat, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, laws: M.Table<List<&2, Nat>>, i: Nat) -> Fill:
+def Fill.at(A: Maybe<&2, T.Tm>, work: Nat, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, laws: M.Table<List<&2, Nat>>, i: Nat) -> Fill:
   match A:
     case Some{B}:
-      Fill.of(work, tt, tb, laws, i, B)
+      Fill.of(work, tt, tb, all, laws, i, B)
     case None{}:
       Fill.none{}
 
@@ -972,7 +985,7 @@ def Fill.at(A: Maybe<&2, T.Tm>, work: Nat, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>,
 def Solver.fill.at(c: Compiled, work: Nat, +i: Nat) -> Fill:
   match c:
     case Compiled{_, _, _, _, +tt, +tb, +all, _, _, laws, _}:
-      Fill.at(M.Table.get(T.Tm, tt, i), work, tt, Table.for(M.Table.get(T.Tm, tb, i), tb, all), laws, i)
+      Fill.at(M.Table.get(T.Tm, tt, i), work, tt, Table.for(M.Table.get(T.Tm, tb, i), tb, all), all, laws, i)
 
 def Fill.part.byte(stopped: Bool) -> Word(8n):
   match stopped:
@@ -981,12 +994,15 @@ def Fill.part.byte(stopped: Bool) -> Word(8n):
     case False{}:
       Sd.Byte.from_u32(80)
 
-# 1 for a body that the check accepts, X for a body that it refuses, P for a body with holes,
+# 1 for a body that the check accepts, 0 for a counterexample, X for a body that the check
+# refuses, P for a body with holes,
 # W for a body with holes of a search that stopped because its work ended, ? for nothing
 def Fill.byte(f: Fill) -> Word(8n):
   match f:
     case Fill.whole{_}:
       Sd.Byte.from_u32(49)
+    case Fill.refuted{_}:
+      Sd.Byte.from_u32(48)
     case Fill.refused{_}:
       Sd.Byte.from_u32(88)
     case Fill.part{_, _, stopped}:
@@ -1021,10 +1037,30 @@ def Fill.stopped(stopped: Bool) -> List<&2, Word(8n)>:
     case False{}:
       Nil{}
 
+def Tms.rev(xs: List<&2, T.Tm>, acc: List<&2, T.Tm>) -> List<&2, T.Tm>:
+  match xs:
+    case Nil{}:
+      acc
+    case Con{x, rest}:
+      Tms.rev(rest, Con{x, acc})
+
+# a line for each variable of a law, from the variable i on: its name and its value
+def Fill.counter(args: List<&2, T.Tm>, +i: Nat, +ns: Sh.Names) -> List<&2, Word(8n)>:
+  match args:
+    case Nil{}:
+      Nil{}
+    case Con{v, rest}:
+      Con{
+        Sd.Byte.from_u32(10),
+        Sh.Show.var(i, Sh.Show.codes([32, 61, 32], Sh.Tm.show(v, 0n, ns, Fill.counter(rest, 1n+i, ns))))
+      }
+
 def Fill.text(f: Fill, +ns: Sh.Names) -> List<&2, Word(8n)>:
   match f:
     case Fill.whole{w}:
       Con{Sd.Byte.from_u32(49), Sh.Tm.show(w, 0n, ns, Nil{})}
+    case Fill.refuted{args}:
+      Con{Sd.Byte.from_u32(48), Fill.counter(Tms.rev(args, Nil{}), 0n, ns)}
     case Fill.refused{w}:
       Con{Sd.Byte.from_u32(88), Sh.Tm.show(w, 0n, ns, Nil{})}
     case Fill.part{w, holes, stopped}:
@@ -1037,15 +1073,16 @@ def Fill.names(keys: M.Table<List<&2, Word(8n)>>, labels: T.Labels) -> Sh.Names:
     case T.Labels{_, names, count}:
       Sh.Names{keys, names, count}
 
-def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, work: Nat, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, laws: M.Table<List<&2, Nat>>, +i: Nat, k: List<&2, Word(8n)>, A: Bk.Term) -> List<&2, Word(8n)>:
+def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, work: Nat, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, laws: M.Table<List<&2, Nat>>, +i: Nat, k: List<&2, Word(8n)>, A: Bk.Term) -> List<&2, Word(8n)>:
   Fill.text(
-    Fill.of(work, tt, tb, laws, i, T.Tm.of(A, names, T.Labels.numbers(labels))),
+    Fill.of(work, tt, tb, all, laws, i, T.Tm.of(A, names, T.Labels.numbers(labels))),
     Fill.names(M.Table.set(List<&2, Word(8n)>, i, keys, Some{k}), labels)
   )
 
 # an added operation: a suggestion for a hole, with at most work tries at an equation. The
 # def d gives the name and the type, and its body is not read. The result is a text. 1, then
-# a body that the check accepts. Or X, then a body with no hole that the check refuses: a
+# a body that the check accepts. Or 0, then a line for each variable of the law with a value:
+# at these values the sides of the law differ; a hint, until a check of it is written. Or X, then a body with no hole that the check refuses: a
 # hint, for example of a proof that uses an argument more often than the type of the def
 # allows. Or P, then a body in which ? stands for each part that the
 # search did not find, then a line for each ? with its goal, then the line "! work" when the
@@ -1053,7 +1090,7 @@ def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Wor
 # alone. The compiled instance does not change
 def Solver.fill(c: Compiled, d: Bk.Def, work: Nat) -> List<&2, Word(8n)>:
   match c d:
-    case Compiled{labels, count, +names, keys, tt, tb, all, _, _, laws, _} Bk.Def{+k, +A, _, o}:
+    case Compiled{labels, count, +names, keys, tt, tb, +all, _, _, laws, _} Bk.Def{+k, +A, _, o}:
       Fill.hole(
         T.Labels.term(A, labels),
         names,
@@ -1061,6 +1098,7 @@ def Solver.fill(c: Compiled, d: Bk.Def, work: Nat) -> List<&2, Word(8n)>:
         work,
         tt,
         Table.pick(o, tb, all),
+        all,
         laws,
         Edit.at(Nm.Trie.get(Nat, k, names), count),
         k,

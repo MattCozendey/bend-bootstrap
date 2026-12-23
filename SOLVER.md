@@ -23,8 +23,17 @@ Write a law's statement first, then fill its proof. The owner reads statements, 
 | --- | --- | --- |
 | The supersolver meets the contract | `Law.Meets` in `src/Solver/laws.bend` | not written |
 | An edit of what represents an instance represents the edited instance | `Law.Edit` in `src/Solver/laws.bend` | not written |
-| A proven def is well typed and live in Lean's theory | below, approved by the owner | not written |
-| A counterexample means that no proof exists, in Lean's theory | below, approved by the owner | not written |
+| A proven def is well typed and live in Lean's theory | `proven_is_well_typed_statement` in `src/Solver/scripts/Laws.lean` | not written |
+| A counterexample means that no proof exists, in Lean's theory | `counter_has_no_proof_statement` in `src/Solver/scripts/Laws.lean` | not written |
+
+Lemmas that are proven: the laws of the table (`get_none`, `get_set_same`, `get_set_other` in
+`src/Solver/Terms/proofs/table.bend`).
+
+An open point on the fourth law, for the owner: it may be false as stated. `Counter` types
+its arguments in the kept book only, and a typing that holds in a book does not always hold
+in a larger one (the kernel's `Fits.typ` has a conversion on the left of an implication). No
+counterexample is built. The same law for the kept book itself, and not for each larger
+book, does not have this risk.
 
 `Represents` in `laws.bend` has two halves. `Sound`: what the compiled instance has as proven
 is proven in the instance's book. `Tracked`: after any edit, what it has as proven, and what
@@ -39,20 +48,9 @@ A suggestion (`Solver.fill`) has no law. It is no operation of the solver in the
 sense, and a caller takes no verdict from it. Its body becomes a fact only when the caller
 sends it as an edit and asks. No suggestion changes the kept book.
 
-The two Lean statements (not in a Lean file yet):
-
-```lean
-theorem proven_is_well_typed (hB : Book.WellTyped B ∧ Book.Live B) (hS : Contains B solverVersion)
-    (hp : Has B p (provenOf ds k)) :
-    ∃ ks d, Book.get (keep ds ks) k = some d ∧
-      Book.WellTyped (keep ds ks) ∧ Book.Live (keep ds ks)
-
-theorem counter_has_no_proof (hB : Book.WellTyped B ∧ Book.Live B) (hS : Contains B solverVersion)
-    (hp : Has B p (counterOf ds T)) :
-    ∃ ks, ∀ C, Book.WellTyped C → Book.Live C →
-      (∀ k d, Book.get (keep ds ks) k = some d → Book.get C k = some d) →
-      ¬ ∃ q, Has C q T
-```
+`Laws.lean` is a script and not in the build: the guard of `src/Bootstrap.lean` refuses a
+library file that is not imported. It takes the book of the solver's version as a parameter;
+its header says how to make that book. `lake env lean src/Solver/scripts/Laws.lean` checks it.
 
 Each `none` on a True claim is to come with a counterexample that the page lists.
 
@@ -78,7 +76,7 @@ Do not change a statement that is proven already (`src/statements.txt`); add onl
 | `src/Solver/Terms/synth.bend` | the search for a body |
 | `src/Solver/Terms/show.bend` | a term as text, in the form of the kernel's printer |
 | `src/supersolver.bend` | the session program; its header lists the commands |
-| `src/Solver/scripts/` | `WriteAll.lean` writes a whole book; `drive.ts` drives a session and times it |
+| `src/Solver/scripts/` | `WriteAll.lean` writes a whole book; `book.ts` does the same in seconds, for the development loop only; `drive.ts` drives a session and times it; `Laws.lean` has the Lean laws |
 
 ## 4. How an answer comes
 
@@ -114,6 +112,21 @@ BOOK=W/prog.bendtt OUTPUT=W/prog.book lake lean src/Solver/scripts/WriteAll.lean
 bun src/Solver/scripts/drive.ts W/ss.wasm B:W/prog.book C E:W/edit.book F:W/hole.book R:name
 ```
 
+The Lean writer takes 5 minutes on the session program. For the development loop, write the
+book with `book.ts`: then a build takes 9 seconds. Its bytes were the Lean writer's on four
+books. A number that goes into `TODO.md` comes from a module of the Lean writer, on a machine
+that does nothing else.
+
+```sh
+sh -c 'ulimit -s 1953125; BUN_JSC_maxPerThreadStackUsage=2000000000 exec bun src/Solver/scripts/book.ts "$@"' -- W/ss.bendtt W/ss.book
+
+# where the time goes: the module has the names of its defs
+bun --cpu-prof --cpu-prof-dir=W/prof src/Solver/scripts/drive.ts W/ss.wasm B:W/prog.book C
+```
+
+In a profile, `rt(10)` and `rt(11)` are the collector (`Rt.move`, `Rt.scan` of
+`src/Compiler/Runtime/impl.bend`), and `rt(25)` reads the input.
+
 Lean comes with `elan`; `lake build` must pass before the Lean scripts run. Bend's checker
 benchmarks are in `bend/bench/checker/`. A book of one def (an edit or a hole) is a `.bendtt`
 file with that def alone. A hole is a def with any body. The JS checker alone is timed by a call
@@ -135,20 +148,41 @@ Keep scratch files out of the repository: a hook refuses an untracked file.
 - An equation needs its type: `{a == b : T}`.
 - A rewrite runs its proof as code: a variable that two rewrites use needs `+` in the statement.
 
-## 7. What is next
+## 7. Where the time of a cold check goes
+
+One profile of "keep the book, ask all" on `proofs_3200`, on a machine with other work, so
+only the shares count. No function has more than about a tenth: the table by index (8%, after
+it got four parts at a node and no closures; 13% before), the collector (about 12%), the
+hashing of names (7%: each name of a def and of a label once when the book is kept, and the
+name of each question again when it is asked), `Check.go`, `Machine.run`, and substitution,
+shift and quote together (about 10%).
+
+So a cold check gets faster by parts, not by one fix. The JS check alone is about two times
+ahead on `proofs_3200` and about level on `defs_12800`. What can change that by more than
+parts: compiled defs for computation; all cores; and the check of a def of a shape that is
+checked already. For the last one, the names of labels are the hard point: two defs have one
+shape only under ONE renaming of the defs and labels of all that they rest on, so a label
+cannot get a number by its first place in the def alone. A def `(.A, ...) : T` and the same
+def with a label of another copy of `T` would get one key, and only one of them is typed.
+
+## 8. What is next
 
 In this order. Each step ends with a measurement in `TODO.md`.
 
-1. The proofs. `Law.Meets` first rests on: the meaning of a solver term as a term of the book;
-   each function of `Terms/` gives what the meaning gives; the evaluator's steps are
-   reductions; conversion, fitting and the typing rules are sound for `src/Theory/impl.bend`.
+1. The proofs. `Law.Meets` first rests on: the meaning of a solver term as a term of the book
+   (`src/Solver/Terms/meaning.bend`, with the lemmas on substitution, in work); each function
+   of `Terms/` gives what the meaning gives; the evaluator's steps are reductions; conversion,
+   fitting and the typing rules are sound for `src/Theory/impl.bend`.
 2. The work limit of a fill as an argument of the caller, in rounds, with a memo of goals.
 3. A refutation on small inputs before a search: a counterexample for a false law.
 4. The hole as an open def of the instance, with the body as the witness of `found`.
-5. A failed check keeps its reads too, so that a def that never passed is asked again when
-   what it read changes.
+5. A failed check keeps its reads too. Today a def whose check did not pass is a user of the
+   defs that its type and body name, but not of a def whose body the check unfolded on the way.
 6. Compiled defs in the check, for proofs by computation: the one change that the backend's
    side needs.
-7. A tree of summaries over the defs: a hash for each group, so that a book that comes again
+7. The name of a question without a hash: the def at the position of the question has the
+   name in most batches. It needs the table of names to hold a name only for the def that
+   has it first.
+8. A tree of summaries over the defs: a hash for each group, so that a book that comes again
    costs the path of what changed.
-8. The index of defs by shape, and anti-unification: general code inside domain code.
+9. The index of defs by shape, and anti-unification: general code inside domain code.

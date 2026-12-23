@@ -18,7 +18,7 @@ const LONGEST_SHOWN = 4000;
 
 // Functions
 const getCommand = (letter: string, bytes: Uint8Array): Uint8Array =>
-  Uint8Array.from([letter.charCodeAt(0), ...bytes]);
+  Buffer.concat([Buffer.from(letter, "latin1"), bytes]);
 
 const getArgument = (letter: string, rest: string): Uint8Array =>
   rest === "" ? new Uint8Array() : letter === "R" ? Buffer.from(rest, "utf8") : readFileSync(rest);
