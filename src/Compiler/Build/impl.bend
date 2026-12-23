@@ -433,9 +433,6 @@ def Walk.linked(w: Walk<Book>, rt: Ob.Obj) -> Lk.Linked:
 def Start.step(+rt: Ob.Obj, +b: Book) -> Lk.Step:
   Walk.step(Program.walk(~Book, ~Book.get, Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), rt)
 
-def Start.linked(rt: Ob.Obj, b: Book) -> Lk.Linked:
-  Lk.Step.linked(Start.step(rt, b))
-
 # the program of the defs ds, of which kn is known. rt: the object of the runtime
 def Book.step(rt: Ob.Obj, ds: Nm.Trie<Bk.Def>, +kn: Known) -> Lk.Step:
   Start.step(Lk.Runtime.with(rt, Start.funs(kn)), Book{ds, kn})
