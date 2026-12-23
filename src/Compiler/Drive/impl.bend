@@ -892,6 +892,10 @@ def Tpl.is_eq(a: Tpl, b: Tpl) -> Bool:
 
 # Hashes
 # ------
+#
+# The first hash of a state has the shape of its first codes, but not the names that they call or
+# match, and not the codes of the frames that wait: to read them costs more than it saves. States
+# that differ only there have one hash, and the longer ones tell them apart (Hashes that read more).
 
 def Hash.mix(+h: U32, x: U32) -> U32:
   U32.add(U32.add(U32.shln(h, 5n), h), x)
@@ -910,10 +914,10 @@ def Hash.atom(a: Cd.Atom, h: U32) -> U32:
   match a:
     case Cd.Atom.loc{i}:
       Hash.nat(h, i)
-    case Cd.Atom.lab{k}:
-      Hash.name(k, h)
-    case Cd.Atom.glo{k}:
-      Hash.name(k, h)
+    case Cd.Atom.lab{_}:
+      Hash.mix(h, 78)
+    case Cd.Atom.glo{_}:
+      Hash.mix(h, 79)
     case _:
       Hash.mix(h, 77)
 
@@ -942,12 +946,12 @@ def Hash.code(n: Nat, c: Cd.Code, h: U32) -> U32:
       Hash.atom(f, Hash.atom(x, Hash.mix(h, 3)))
     case 1n+_ Cd.Code.apply{_, f, x}:
       Hash.atom(f, Hash.atom(x, Hash.mix(h, 4)))
-    case 1n+_ Cd.Code.jump{k}:
-      Hash.name(k, Hash.mix(h, 5))
-    case 1n+_ Cd.Code.call{k, _}:
-      Hash.name(k, Hash.mix(h, 20))
-    case 1n+p Cd.Code.pap{k, _, _, d}:
-      Hash.code(p, d, Hash.name(k, Hash.mix(h, 21)))
+    case 1n+_ Cd.Code.jump{_}:
+      Hash.mix(h, 5)
+    case 1n+_ Cd.Code.call{_, _}:
+      Hash.mix(h, 20)
+    case 1n+p Cd.Code.pap{_, _, _, d}:
+      Hash.code(p, d, Hash.mix(h, 21))
     case 1n+p Cd.Code.more{_, d, _}:
       Hash.code(p, d, Hash.mix(h, 22))
     case 1n+(+p) Cd.Code.push{f, _, d}:
@@ -968,10 +972,10 @@ def Hash.code(n: Nat, c: Cd.Code, h: U32) -> U32:
       Hash.code(p, d, Hash.atom(a, Hash.mix(h, 13)))
     case 1n+p Cd.Code.data{a, d}:
       Hash.code(p, d, Hash.atom(a, Hash.mix(h, 14)))
-    case 1n+(+p) Cd.Code.mat{a, k, d, e}:
-      Hash.code(p, d, Hash.code(p, e, Hash.name(k, Hash.atom(a, Hash.mix(h, 15)))))
-    case 1n+(+p) Cd.Code.case{a, k, _, d, e}:
-      Hash.code(p, d, Hash.code(p, e, Hash.name(k, Hash.atom(a, Hash.mix(h, 16)))))
+    case 1n+(+p) Cd.Code.mat{a, _, d, e}:
+      Hash.code(p, d, Hash.code(p, e, Hash.atom(a, Hash.mix(h, 15))))
+    case 1n+(+p) Cd.Code.case{a, _, _, d, e}:
+      Hash.code(p, d, Hash.code(p, e, Hash.atom(a, Hash.mix(h, 16))))
     case 1n+p Cd.Code.rfl{_, d}:
       Hash.code(p, d, Hash.mix(h, 17))
     case 1n+_ Cd.Code.min{_, _}:
@@ -985,8 +989,8 @@ def Hash.frs(fs: List<&2, Fr>, h: U32) -> U32:
   match fs:
     case Nil{}:
       h
-    case Con{Fr{f, vs, _}, rest}:
-      Hash.frs(rest, Hash.code(4n, f, Hash.nat(h, List.length(&2, Sym, vs))))
+    case Con{Fr{_, vs, _}, rest}:
+      Hash.frs(rest, Hash.nat(h, List.length(&2, Sym, vs)))
 
 # of the code c with the environment e, for the frames fs
 def Go.hash(c: Cd.Code, e: List<&2, Sym>, fs: List<&2, Fr>) -> U32:
