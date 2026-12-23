@@ -231,18 +231,71 @@ def Tm.is_head(t: T.Tm) -> Bool:
     case _:
       False{}
 
-def Check.wnf.if(head: Bool, A: T.Tm, reduced: Unit -> Maybe<&2, T.Tm>) -> Maybe<&2, T.Tm>:
+def Head.own.if(head: Bool, t: T.Tm) -> Maybe<&2, T.Tm>:
   match head:
     case True{}:
-      Some{A}
+      Some{t}
     case False{}:
+      None{}
+
+# the term, when it is its own weak head
+def Head.own(+t: T.Tm) -> Maybe<&2, T.Tm>:
+  Head.own.if(Tm.is_head(t), t)
+
+def Head.pick(same: Bool, h: T.Tm, rest: Unit -> Maybe<&2, T.Tm>) -> Maybe<&2, T.Tm>:
+  match same:
+    case True{}:
+      Head.own(h)
+    case False{}:
+      rest(Unit{})
+
+# the arm of the label k in a chain of λ-matches, when that arm is its own weak head
+def Head.arm(t: T.Tm, +k: T.Label) -> Maybe<&2, T.Tm>:
+  match t:
+    case T.Tm.Mat{j, h, m}:
+      Head.pick(T.Label.is_eq(j, k), h, u => Head.arm(m, k))
+    case _:
+      None{}
+
+# the body of a def that unfolds, when it is its own weak head
+def Head.ref(body: Maybe<&2, T.Tm>) -> Maybe<&2, T.Tm>:
+  match body:
+    case Some{v}:
+      Head.own(v)
+    case None{}:
+      None{}
+
+# the arm of the label k of a def that unfolds, when its body is a chain of λ-matches
+def Head.call(body: Maybe<&2, T.Tm>, k: T.Label) -> Maybe<&2, T.Tm>:
+  match body:
+    case Some{v}:
+      Head.arm(v, k)
+    case None{}:
+      None{}
+
+# the weak head of a type by a short way, with no run of the machine: the type itself, the
+# body of a def that is a type, or the arm of a def that gives a type for each label. Such a
+# body or arm is closed, so it is a term of every context
+def Head.short(+tb: M.Table, A: T.Tm) -> Maybe<&2, T.Tm>:
+  match A:
+    case T.Tm.Ref{d}:
+      Head.ref(M.Table.get(tb, d))
+    case T.Tm.App{_, T.Tm.Ref{d}, T.Tm.Lab{k}}:
+      Head.call(M.Table.get(tb, d), k)
+    case B:
+      Head.own(B)
+
+def Check.wnf.if(short: Maybe<&2, T.Tm>, reduced: Unit -> Maybe<&2, T.Tm>) -> Maybe<&2, T.Tm>:
+  match short:
+    case Some{B}:
+      Some{B}
+    case None{}:
       reduced(Unit{})
 
 # the weak head of the type A, as a term in the context
 def Check.wnf(+tb: M.Table, +c: Ctx, +A: T.Tm) -> Maybe<&2, T.Tm>:
   Check.wnf.if(
-    Tm.is_head(A),
-    A,
+    Head.short(tb, A),
     u => Q.Val.quote(Ctx.size(c), M.Machine.run(4000000000n, tb, M.Mode.eval{A, Ctx.env(c)}, Nil{}))
   )
 
