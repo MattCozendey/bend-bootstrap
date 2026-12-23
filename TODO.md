@@ -159,7 +159,9 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 
 > The supercompiler itself of course will be the thing that takes source code and compiles and whatever at multinsession. I hope thats clear?
 
-An agent writes source code and never speaks the session's requests. The session server is a part of the backend, and the parser is what turns source code into its requests.
+One supercompiler serves a swarm of agents. An agent writes source code and never speaks the session's requests. The session server is a part of the backend, and the parser is what turns source code into its requests.
+
+The end state has no TypeScript. A host only runs the binary, passes bytes to it and stores bytes for it.
 
 - [ ] **Forks:** one server holds many lines of edits of one book.
 - [ ] **A request never takes longer than its sender allows.**
@@ -316,7 +318,7 @@ const sort = (items: List<Nat>): {
 PR #12 built the backend and deleted the compiler that was in `src/Compiler/` before, with the older of two models of WASM. The model in `src/Wasm/` stays, and the laws speak of it.
 
 - **The backend** (`src/Compiler/`): a reader of the book; an optimizer that runs the code of one def at a time on symbols, puts defs in place of calls under a fuel, and jumps back to a state that it has seen; a code generator; a runtime with a copying collector; a linker.
-- **The session server** (`src/server.bend`, `src/Session/Server/`, `src/Incremental/Engine/`): it keeps a book, compiles it, sends the module in parts, and after an edit sends what changed. It tells the log of a def (`G`) and what the last compile made (`W`). `src/Session/host.ts` is its host; it also saves and restores a session.
+- **The session server** (`src/server.bend`, `src/Session/Server/`, `src/Incremental/Engine/`): it keeps a book, compiles it, sends the module in parts, and after an edit sends what changed. It tells the log of a def (`G`) and what the last compile made (`W`). `src/Session/host.ts` is one host for it, of several possible; it also saves and restores a session.
 - **The binary** `src/main.wasm` is the backend compiled by itself. It was made in two steps: the `src/main.wasm` before it compiled the backend, and the result compiled the backend again. Node and Bun each ran both steps, and their results have the same bytes (`src/selfhost.ts`).
 - **The Lean side** (`src/Joining/`): theorems that say what the laws mean for `src/main.wasm` and for the server (`trusted_binary`, `next_binary`, `trusted_server`).
 
