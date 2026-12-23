@@ -60,7 +60,7 @@ Each term has one sense in this file. An entry says what the thing is, and no mo
 
 - **Supercompiler:** the whole system. It takes source code and compiles it, in many sessions.
 - **Parser:** the part that reads source code.
-- **Solver, also called the checker:** one part. It takes a formula and a query. The query asks for a candidate or for a counterexample.
+- **Supersolver, also called the solver:** one part under the Solver Contract. It checks, refutes, fills and suggests. A check is a call of it with a question that leaves nothing to search.
 - **Backend:** the part that takes a book and gives its WASM module. This is what PR #12 built.
 - **Book:** the flat list of checked defs that the backend reads.
 - **Def:** one named definition of a book.
