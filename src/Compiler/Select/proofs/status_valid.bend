@@ -167,4 +167,4 @@ def status.eq(+none: Bool) -> {Sp.Status.source(none) == Ls.Source{Rt.Runtime.fu
 
 def Sp.a_status_is_valid(none):
   (V.Depths(), (%Equal.sym(Ls.Source, Sp.Status.source(none), Ls.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Status.fun(none)], Nil{}}, status.eq(none)) : {Nt.Program.is_valid(Ls.Source.program(_), V.Depths()) == True{} : Bool};
-    valid.of(Rt.Layout.main(), {==}, none) : {Nt.Program.is_valid(Ls.Source.program(Sp.Status.source(none)), V.Depths()) == True{} : Bool}))
+    valid.of(Rt.Layout.main(), R.main.fits(), none) : {Nt.Program.is_valid(Ls.Source.program(Sp.Status.source(none)), V.Depths()) == True{} : Bool}))

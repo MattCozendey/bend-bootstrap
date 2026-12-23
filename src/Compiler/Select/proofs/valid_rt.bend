@@ -5,6 +5,7 @@
 
 import Base
 import ../../shared/wasm/kit.bend as K
+import ../../shared/wasm/half.bend as H
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -41,6 +42,53 @@ def sums.grow(+a: U32, +b: U32, +d: U32, +f: U32, h: V.T(Gl.Sum.fits(a, b) && (G
 # the sums that the functions of the runtime hold have 32 bits
 def Layout.fits(+y: Rt.Layout) -> Bool:
   Layout.sums(y) && Gl.Again.test(y, 4294967295)
+
+# M.Times.fits(n, a) computes each product from the start; this test takes one sum a step from t
+def Times.go(n: Nat, +a: U32, +t: U32) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n+p:
+      Bool.not(H.carry(a, t)) && Times.go(p, a, U32.add(a, t))
+
+def times.go(n: Nat, +k: Nat, +a: U32, +h: V.T(Times.go(n, a, M.Times(k, a))), +g: V.T(M.Times.fits(k, a))) -> V.T(M.Times.fits(Nat.add(n, k), a)):
+  match n:
+    case 0n:
+      g
+    case 1n+(+p):
+      +c = Bool.not(H.carry(a, M.Times(k, a)))
+      +r = Times.go(p, a, M.Times(1n+k, a))
+      %K.add.succ(p, k) : V.T(M.Times.fits(_, a))
+      times.go(p, 1n+k, a, K.and.r(c, r, h), V.both(c, M.Times.fits(k, a), K.and.l(c, r, h), g))
+
+def times.of(+n: Nat, +a: U32, h: V.T(Times.go(n, a, 0))) -> V.T(M.Times.fits(n, a)):
+  %K.add.zero(n) : V.T(M.Times.fits(_, a))
+  times.go(n, 0n, a, h, {==})
+
+# Layout.sums with that test
+def Layout.sums.go(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{+a, +b, _, d, _, f, _}:
+      Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && Times.go(Nat.mul(8n, U32.to_nat(f)), 8192, 0))
+
+def sums.of(y: Rt.Layout, +h: V.T(Layout.sums.go(y))) -> V.T(Layout.sums(y)):
+  match y:
+    case Rt.Layout{+a, +b, _, +d, _, +f, _}:
+      +n = Nat.mul(8n, U32.to_nat(f))
+      +s = Gl.Sum.fits(a, b)
+      +t = Gl.Sum.fits(d, U32.add(a, b))
+      +u = Times.go(n, 8192, 0)
+      +r = {K.and.r(s, t && u, h) : V.T(t && u)}
+      V.both(s, t && M.Times.fits(n, 8192), K.and.l(s, t && u, h), V.both(t, M.Times.fits(n, 8192), K.and.l(t, u, r), times.of(n, 8192, K.and.r(t, u, r))))
+
+def fits.of(+y: Rt.Layout, +h: V.T(Layout.sums.go(y) && Gl.Again.test(y, 4294967295))) -> V.T(Layout.fits(y)):
+  +s = Layout.sums.go(y)
+  +t = Gl.Again.test(y, 4294967295)
+  V.both(Layout.sums(y), t, sums.of(y, K.and.l(s, t, h)), K.and.r(s, t, h))
+
+# the layout of a module: a def without parameters, where the kernel computes a sum once
+def main.fits() -> V.T(Layout.fits(Rt.Layout.main())):
+  fits.of(Rt.Layout.main(), {==})
 
 def lit.ok(+a: U32) -> V.T(Nt.Nat.fits(U32.to_nat(a))):
   Fit.fits.of(U32.to_nat(a), M.lit.fits(a))

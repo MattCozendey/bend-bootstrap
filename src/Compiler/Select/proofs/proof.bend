@@ -37,4 +37,4 @@ def Sp.a_program_is_valid(p, ok):
       +h2 = K.and.l(t1 && t2, t3, h3)
       (V.Depths(),
         (%Equal.sym(Ls.Source, Sp.Prog.source(Fs.Prog{st, ps}), So.Source.of(Rt.Layout.main(), st, ps), So.source.eq(st, ps)) : {Nt.Program.is_valid(Ls.Source.program(_), V.Depths()) == True{} : Bool};
-         program.valid(Rt.Layout.main(), {==}, st, ps, K.and.l(t1, t2, h2), K.and.r(t1, t2, h2), K.and.r(t1 && t2, t3, h3), K.and.r(t1 && t2 && t3, t4, h4))))
+         program.valid(Rt.Layout.main(), R.main.fits(), st, ps, K.and.l(t1, t2, h2), K.and.r(t1, t2, h2), K.and.r(t1 && t2, t3, h3), K.and.r(t1 && t2 && t3, t4, h4))))
