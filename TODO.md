@@ -47,24 +47,20 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
-| 1 | **The data layout of the shared store**, and its laws | the layout is written down with its cost for each def, and the law statements are approved | approve the statements |
-| 2 | **Flat memory in the backend**, as that layout needs it | the store's tables and texts are flat in a module, with all frozen laws proven again | sweeps, since it touches proven code |
-| 3 | **One server program** on that store | two clients check and compile two books in one server, and an equal def is checked once | no |
-| 4 | **Parser** for today's Bend2 syntax | it gives the book that `bend -o` gives, and an edit of one def parses that def alone | what the law of a parser says |
-| 5 | **The `bend3` command** | two shells call it at once, with no server running, and one server starts | no |
-| 6 | **Measure the whole workflow**, then fix the worst number | one table: cold, warm, edit, many clients | no |
-| 7 | **Prove `found`** from end to end | the Lean law of section 4 is proven and frozen | approve the statement |
-| 8 | **Fill and refute** for agents | a hole gets a body or a counterexample, as a fact | no |
-| 9 | **Facts to the backend** | the compile with facts is proven and faster | approve the statements |
-| 10 | **Speed of compiled programs** | the order of 1.5, measured against C | no |
-| 11 | **The first compile** | 10 to 100 times faster than today's 0.5 to 0.6 s for each MB | no |
+| 1 | **The solver in its final shape:** its data layout (1.1), tactics under the Solver Contract, the synth with all its features, and the type of each node for the front end | a new tactic plugs in with no change elsewhere, and a hole gets its body as a witness of `found` | approve the layout and the law statements |
+| 2 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver | it gives the book that `bend -o` gives, and an edit of one def works on that def alone | what the law of a front end says |
+| 3 | **Prove the solver** from end to end | `Law.Meets` and the Lean laws of section 4 are proven and frozen | approve the statements |
+| 4 | **Flat memory in the backend**, as the layout needs it | the store's tables and texts are flat in a module, with all frozen laws proven again | sweeps, since it touches proven code |
+| 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
+| 6 | **The `bend3` command** | two shells call it at once, with no server running, and one server starts | no |
+| 7 | **Measure the whole workflow**, then fix the worst number | one table: cold, warm, edit, many clients | no |
+| 8 | **Facts to the backend** | the compile with facts is proven and faster | approve the statements |
+| 9 | **Speed of compiled programs** | the order of 1.5, measured against C | no |
+| 10 | **The first compile** | 10 to 100 times faster than today's 0.5 to 0.6 s for each MB | no |
 
 What "Done when" names is a proposal until the owner approves it as a check.
 
-**Can run beside items 1 to 6:** the proofs of item 7 that do not touch the store. They are: the
-Bend copy of the theory is the kernel's; the lemmas on typing; the typing rules on values; a
-check reads only what it logs. **Must wait for item 1:** `Represents`, `Law.Meets`, `Law.Edit`,
-`Law.Settle`, since the store changes the shape that they speak of.
+**The proofs wait for the shape** (item 3 after item 1), since several of them speak of the exact shape of the code: `Represents`, `Law.Meets`, `Law.Edit`, `Law.Settle`. Those of the theory do not.
 
 ### 1.1 The shared store: layout first
 
@@ -115,11 +111,13 @@ of 1.1 cannot be fast without this. The parts, each with its notes in "Todos":
 - **A server that starts again** restores its saved memory (9 to 20 ms on two books).
 - **Different versions of `bend3`** do not share a server.
 
-### 1.4 The parser
+### 1.4 The front end
 
-- **It is needed for speed, not only for syntax:** `bend -o` runs the JS check itself, so no user sees the solver's speed before this item.
-- **Today's Bend2 syntax first.** The syntax of section 5 comes after, on the same parser.
-- **It writes the layout of 1.1 directly**, with the place of each def and term in the source.
+- **It has two jobs.** Parse: text to a tree. Elaborate: that tree to the kernel's form, with datatypes as pairs and tags, matches as the kernel's matches, and a copy of each template.
+- **It needs a checker inside it.** To elaborate, it must know the type of each node. `bend -o` takes them from Bend's JS check. Ours takes them from the solver, so that one check serves both. This is why the solver comes first.
+- **Not tried yet:** Bend's types and the kernel's types have different forms. Test a few hard cases early.
+- **Today's Bend2 syntax first.** The syntax of section 5 comes after. A tree with no syntax in it, between the two jobs, keeps the second job as it is.
+- **It keeps the place of each def and term in the source**, for traces and messages.
 - **It writes a comparison for a literal pattern.** A match on `32n` costs the square of the literal today.
 - **Its law is open:** the kernel has no source syntax, so there is nothing to be equal to.
 
@@ -139,7 +137,8 @@ Before the first of them: profile `gameoflife` and `kmeans`, which are 52 and 84
 > If the compiled solver replies `found` for the def `k` of the book `ds`, then some part of `ds`
 > that holds `k` is `WellTyped` and `Live` in the kernel.
 
-Order of the proofs: the four of the list above; then the tables give `Tied`; `Prove.Sound`;
+Order of the proofs: the Bend copy of the theory is the kernel's; the lemmas on typing; the typing
+rules on values; a check reads only what it logs; then the tables give `Tied`; `Prove.Sound`;
 `Law.Meets`; `Law.Edit`; `Law.Settle`, `Law.Closed`; then the Lean law. Until then each answer of
 the solver is a hint. A `none` needs the second law (`counter_has_no_proof`), which is in doubt.
 
@@ -168,6 +167,18 @@ No order here, except where a line says so. An item enters the queue when the ow
 - [ ] **The Lean verdict as an option**, shown beside the solver's answer with the reason when they differ.
 - [ ] **Each solver checks the next one.** The check must also see that the next solver proves the same frozen law. It needs a step in `README.md`, which only the owner writes.
 - [ ] **Delete `tools/solver-dev/`** when its content has a proper place.
+
+### Solver: notes on the synth and the search
+
+Kept word for word. None of this is built, except where `src/Solver/Terms/synth.bend` says so.
+
+The owner's points of 2026-12-23 on the synthesizer: a partial suggestion is a big lever; what the session learns is to make the next search cheaper, with general code found by anti-unification and erasure (a general sorter inside a network module); and one principle for each facet: work in rounds until nothing changes or the fuel ends, and say which of the two it was. One structure for many defs at once, in each facet and in the backend's optimizer: a tree whose nodes each hold a summary of their chunk (a hash, the union of the reads, what the tests decide), so that a question that the summary answers skips the chunk; the grouping of the source (file, module) is the first guess of a chunk, and the parser is to keep it as data beside the flat book. A law to add to the three: the answers after an edit are the answers that a fresh start on the edited book gives. The synthesizer needs no law of its own, since the check accepts each body that counts.
+
+Not written yet: the hole as an open def of the instance with the body as the witness of `found`; the work limit as an argument of the caller, and rounds; a memo of goals; a refutation on small inputs before the search, which also gives a counterexample for a false law; tests that cut a candidate; the suggestion to put `+` on an argument when the refused body needs it; rewrites under a binder and at parts that show only in a full normal form; a goal made more general when the induction is stuck.
+
+What a survey of program synthesis found (the numbers are the authors' claims; nothing was run). SupGen's public parts (its author's small evaluator and notes; no paper and no source were found) show that the idea does not need interaction nets: a lazy tree of candidates with holes, where a choice is made only when a test needs it, and a test that fails before it reaches a hole cuts each way to complete the candidate. Canonical gives the discipline for the search by types: normal terms only, a hole refined to a head applied to new holes, the most constrained hole first, and deepening on a budget. To carry over from `tools/bend-synth`: goals keyed by a bounded normal form, the index of lemmas by the head of their conclusion, the refutation on small inputs before a search, and "out of fuel is no refutation". For general code inside domain code: a hash of the shape of a def, with each name that it reads as a slot, finds near copies in one lookup, and first-order anti-unification of the defs of one shape gives the general def. Rattle (an Anthropic research preview, by the survey's reading) adds one idea that fits: the agent gives the list of lemmas for a search, and a search that worked prints a cheap call that replays it.
+
+What a survey of Bend's own repository found for the checker (the numbers are the authors' claims): compare the arguments of two calls of one def before the unfold, with a limit; remember the pairs already compared in one conversion, with a fast lookup; a cache for each def by what its check read, which Bend merged, and which is the supersolver's log of reads; do not reduce a bound value that is used once. Not to copy: the JS checker accepts eta and the kernel does not (the supersolver gives eta as a hint with a suggested fix, by the owner's decision); a conversion that keeps state changed a later verdict; two spines of different length compared as equal in a draft.
 
 ### Server
 
