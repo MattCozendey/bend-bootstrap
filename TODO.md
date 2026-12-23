@@ -4,6 +4,8 @@ The one plan of this repository. `README.md` reigns, then `AGENTS.md`, then this
 How to use it: take the first item of the queue that is not done. All else waits in "Todos".
 **When two parts of this file disagree, section 1 is right.** Sections 2 to 6 have older notes, and quotes that are kept word for word.
 
+**No sweeps and no polish, for any task of this file** (the owner, 2026-12-23). This replaces the sweeps of `AGENTS.md` (2.1.3, and the last line of its section 3): do not run them, and do not ask about them. Lint and type checks still pass before a commit. What counts is raw speed, scalability, traceability and incrementality.
+
 **The goal, as a user sees it:**
 
 ```sh
@@ -48,7 +50,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
-| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. First a prototype with no proofs, measured on the new store with 20,000 defs | the store's tables and texts are flat in a module, with all frozen laws proven again | sweeps, since it touches proven code |
+| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. First a prototype with no proofs, measured on the new store with 20,000 defs | the store's tables and texts are flat in a module, with all frozen laws proven again | look at the prototype's numbers, and decide if the proven backend changes |
 | 2 | **The solver in its final shape:** a new solver on the store of 1.1, built beside the old one; tactics under the Solver Contract, the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2), and the type of each node for the front end | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, and the yardstick of 1.7 is met | the statements of new laws |
 | 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver | its book means the same as the one of `bend -o` (1.4), and an edit of one def works on that def alone | what the law of a front end says |
 | 4 | **Prove the solver** from end to end | `Law.Meets` and the Lean laws of section 4 are proven and frozen | approve the statements |
