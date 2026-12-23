@@ -80,11 +80,11 @@ type Mode is Data:
   # the frame, and then the mode
   Mode.push{frame: Frame, then: Mode}
 
-# values by the indexes of defs: the def 0 is at the root, and the def i + 1 is in the first
-# or the second part, by whether i is even, at i / 2
+# values by the indexes of defs: the index 0 is at the root, and the index i + 1 is in the
+# part of the number i mod 4, at the index i / 4
 type Table<-V: Data> is Data:
   Table.none{}
-  Table.node{v: Maybe<&2, V>, lo: Table<V>, hi: Table<V>}
+  Table.node{v: Maybe<&2, V>, a: Table<V>, b: Table<V>, c: Table<V>, d: Table<V>}
 
 # what a run gives: the value, and the log of the defs that it read
 type Ran is Data:
@@ -93,67 +93,73 @@ type Ran is Data:
 # The table
 # ---------
 
-def Table.pick(-A: Data, even: Bool, lo: Unit -> A, hi: Unit -> A) -> A:
-  match even:
-    case True{}:
-      lo(Unit{})
-    case False{}:
-      hi(Unit{})
+# where the index i is from a node: 0 for the node itself, else 1 + the number of its part
+def Table.code(i: Nat) -> Nat:
+  match i:
+    case 0n:
+      0n
+    case 1n+j:
+      1n+Nat.mod(j, 4n)
 
-def Table.get(-V: Data, t: Table<V>, i: Nat) -> Maybe<&2, V>:
-  match t i:
+# the index of i in its part
+def Table.rest(i: Nat) -> Nat:
+  match i:
+    case 0n:
+      0n
+    case 1n+j:
+      Nat.div(j, 4n)
+
+# the value at the place that the code c and the index r in the part say
+def Table.at(-V: Data, t: Table<V>, c: Nat, +r: Nat) -> Maybe<&2, V>:
+  match t c:
     case Table.none{} _:
       None{}
-    case Table.node{v, _, _} 0n:
+    case Table.node{v, _, _, _, _} 0n:
       v
-    case Table.node{_, lo, hi} 1n++j:
-      Table.pick(
-        Maybe<&2, V>,
-        Nat.is_eq(Nat.mod(j, 2n), 0n),
-        u => Table.get(V, lo, Nat.div(j, 2n)),
-        u => Table.get(V, hi, Nat.div(j, 2n))
-      )
+    case Table.node{_, a, _, _, _} 1n:
+      Table.at(V, a, Table.code(r), Table.rest(r))
+    case Table.node{_, _, b, _, _} 2n:
+      Table.at(V, b, Table.code(r), Table.rest(r))
+    case Table.node{_, _, _, x, _} 3n:
+      Table.at(V, x, Table.code(r), Table.rest(r))
+    case Table.node{_, _, _, _, y} _:
+      Table.at(V, y, Table.code(r), Table.rest(r))
 
-def Table.lo(-V: Data, t: Table<V>) -> Table<V>:
-  match t:
-    case Table.none{}:
-      Table.none{}
-    case Table.node{_, lo, _}:
-      lo
+def Table.get(-V: Data, t: Table<V>, i: Nat) -> Maybe<&2, V>:
+  +j = i
+  Table.at(V, t, Table.code(j), Table.rest(j))
 
-def Table.hi(-V: Data, t: Table<V>) -> Table<V>:
-  match t:
-    case Table.none{}:
-      Table.none{}
-    case Table.node{_, _, hi}:
-      hi
-
-def Table.here(-V: Data, t: Table<V>) -> Maybe<&2, V>:
-  match t:
-    case Table.none{}:
-      None{}
-    case Table.node{v, _, _}:
-      v
-
-# the table with the value v at the index i. n: at most how many steps down
-def Table.put(-V: Data, n: Nat, i: Nat, +t: Table<V>, +v: Maybe<&2, V>) -> Table<V>:
-  match n i:
-    case 0n _:
-      t
-    case 1n++_ 0n:
-      Table.node{v, Table.lo(V, t), Table.hi(V, t)}
-    case 1n++m 1n++j:
-      Table.pick(
-        Table<V>,
-        Nat.is_eq(Nat.mod(j, 2n), 0n),
-        u => Table.node{Table.here(V, t), Table.put(V, m, Nat.div(j, 2n), Table.lo(V, t), v), Table.hi(V, t)},
-        u => Table.node{Table.here(V, t), Table.lo(V, t), Table.put(V, m, Nat.div(j, 2n), Table.hi(V, t), v)}
-      )
+# the table with the value v at the place that the code c and the index r in the part say. n:
+# at most how many steps down
+def Table.put(-V: Data, n: Nat, t: Table<V>, c: Nat, +r: Nat, v: Maybe<&2, V>) -> Table<V>:
+  match n t c:
+    case 0n u _:
+      u
+    case 1n+_ Table.none{} 0n:
+      Table.node{v, Table.none{}, Table.none{}, Table.none{}, Table.none{}}
+    case 1n+m Table.none{} 1n:
+      Table.node{None{}, Table.put(V, m, Table.none{}, Table.code(r), Table.rest(r), v), Table.none{}, Table.none{}, Table.none{}}
+    case 1n+m Table.none{} 2n:
+      Table.node{None{}, Table.none{}, Table.put(V, m, Table.none{}, Table.code(r), Table.rest(r), v), Table.none{}, Table.none{}}
+    case 1n+m Table.none{} 3n:
+      Table.node{None{}, Table.none{}, Table.none{}, Table.put(V, m, Table.none{}, Table.code(r), Table.rest(r), v), Table.none{}}
+    case 1n+m Table.none{} _:
+      Table.node{None{}, Table.none{}, Table.none{}, Table.none{}, Table.put(V, m, Table.none{}, Table.code(r), Table.rest(r), v)}
+    case 1n+_ Table.node{_, a, b, x, y} 0n:
+      Table.node{v, a, b, x, y}
+    case 1n+m Table.node{w, a, b, x, y} 1n:
+      Table.node{w, Table.put(V, m, a, Table.code(r), Table.rest(r), v), b, x, y}
+    case 1n+m Table.node{w, a, b, x, y} 2n:
+      Table.node{w, a, Table.put(V, m, b, Table.code(r), Table.rest(r), v), x, y}
+    case 1n+m Table.node{w, a, b, x, y} 3n:
+      Table.node{w, a, b, Table.put(V, m, x, Table.code(r), Table.rest(r), v), y}
+    case 1n+m Table.node{w, a, b, x, y} _:
+      Table.node{w, a, b, x, Table.put(V, m, y, Table.code(r), Table.rest(r), v)}
 
 # the table with the value v at the index i. A put with 1 + i steps reaches each index i
 def Table.set(-V: Data, i: Nat, t: Table<V>, v: Maybe<&2, V>) -> Table<V>:
   +j = i
-  Table.put(V, 1n+j, j, t, v)
+  Table.put(V, 1n+j, t, Table.code(j), Table.rest(j), v)
 
 # the body of a def that unfolds: an opaque def has none
 def Df.body(o: Bool, v: T.Tm) -> Maybe<&2, T.Tm>:

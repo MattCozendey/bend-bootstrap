@@ -18,18 +18,58 @@ def is_true(b: Bool) -> Type:
 def no(-T: Type, e: {True{} == False{} : Bool}) -> T:
   Empty.absurd(T, (%e : is_true(_); Unit{} : Empty))
 
-# the index i is at most n - 1 steps down: Table.put reaches it with the fuel n
-def fits(n: Nat, i: Nat) -> Bool:
-  match n i:
+# the place of the code c and the index r is at most n - 1 steps down: Table.put reaches it
+# with the fuel n
+def fits(n: Nat, c: Nat, +r: Nat) -> Bool:
+  match n c:
     case 0n _:
       False{}
     case 1n+_ 0n:
       True{}
-    case 1n+m 1n+j:
-      fits(m, Nat.div(j, 2n))
+    case 1n+m 1n+_:
+      fits(m, M.Table.code(r), M.Table.rest(r))
 
-# Halves
-# ------
+# the number of the part that the code 1 + k says
+def part(k: Nat) -> Nat:
+  match k:
+    case 0n:
+      0n
+    case 1n:
+      1n
+    case 2n:
+      2n
+    case _:
+      3n
+
+def both(a: Bool, b: Bool) -> Bool:
+  match a:
+    case False{}:
+      False{}
+    case True{}:
+      b
+
+# the code c with the index r, and the code d with the index s, say one place
+def same(c: Nat, d: Nat, r: Nat, s: Nat) -> Bool:
+  match c d:
+    case 0n 0n:
+      True{}
+    case 0n 1n+_:
+      False{}
+    case 1n+_ 0n:
+      False{}
+    case 1n+k 1n+l:
+      both(Nat.is_eq(part(k), part(l)), Nat.is_eq(r, s))
+
+# 4 * q + r
+def join(q: Nat, r: Nat) -> Nat:
+  match q:
+    case 0n:
+      r
+    case 1n+p:
+      4n+join(p, r)
+
+# Quarters
+# --------
 
 def divmod_go_div(n: Nat, m: Nat, d: Nat, r: Nat) -> {Nat.div.go(Nat.divmod.go(n, m, 1n+d, r)) == 1n+Nat.div.go(Nat.divmod.go(n, m, d, r)) : Nat}:
   match n:
@@ -53,59 +93,148 @@ def divmod_go_mod(n: Nat, m: Nat, d: Nat, r: Nat) -> {Nat.mod.go(Nat.divmod.go(n
         case 1n+mp:
           divmod_go_mod(np, mp, d, 1n+r)
 
-# the half of 2 + k is one more than the half of k
-def div_step(k: Nat) -> {Nat.div(2n+k, 2n) == 1n+Nat.div(k, 2n) : Nat}:
-  divmod_go_div(k, 1n, 0n, 0n)
+# the quarter of 4 + k is one more than the quarter of k
+def div_step(k: Nat) -> {Nat.div(4n+k, 4n) == 1n+Nat.div(k, 4n) : Nat}:
+  divmod_go_div(k, 3n, 0n, 0n)
 
-# 2 + k is even when k is
-def mod_step(k: Nat) -> {Nat.mod(2n+k, 2n) == Nat.mod(k, 2n) : Nat}:
-  divmod_go_mod(k, 1n, 0n, 0n)
+# 4 + k and k have one remainder by 4
+def mod_step(k: Nat) -> {Nat.mod(4n+k, 4n) == Nat.mod(k, 4n) : Nat}:
+  divmod_go_mod(k, 3n, 0n, 0n)
 
-# two numbers that differ, and are both even or both odd, have halves that differ
-def halves_differ(
-  a: Nat,
-  b: Nat,
-  ne: {Nat.is_eq(a, b) == False{} : Bool},
-  par: {Nat.is_eq(Nat.mod(a, 2n), 0n) == Nat.is_eq(Nat.mod(b, 2n), 0n) : Bool}
-) -> {Nat.is_eq(Nat.div(a, 2n), Nat.div(b, 2n)) == False{} : Bool}:
+# a number is 4 times its quarter, plus the part of its remainder
+def rebuild(j: Nat) -> {join(Nat.div(j, 4n), part(Nat.mod(j, 4n))) == j : Nat}:
+  match j:
+    case 0n:
+      {==}
+    case 1n+j1:
+      match j1:
+        case 0n:
+          {==}
+        case 1n+j2:
+          match j2:
+            case 0n:
+              {==}
+            case 1n+j3:
+              match j3:
+                case 0n:
+                  {==}
+                case 1n+k:
+                  +k = k
+                  %Equal.sym(Nat, Nat.div(4n+k, 4n), 1n+Nat.div(k, 4n), div_step(k)) :
+                    {join(_, part(Nat.mod(4n+k, 4n))) == 4n+k : Nat}
+                  %Equal.sym(Nat, Nat.mod(4n+k, 4n), Nat.mod(k, 4n), mod_step(k)) :
+                    {4n+join(Nat.div(k, 4n), part(_)) == 4n+k : Nat}
+                  %Equal.sym(Nat, join(Nat.div(k, 4n), part(Nat.mod(k, 4n))), k, rebuild(k)) :
+                    {4n+_ == 4n+k : Nat}
+                  {==}
+
+def eq_refl(a: Nat) -> {Nat.is_eq(a, a) == True{} : Bool}:
   match a:
     case 0n:
-      match b:
-        case 0n:
-          ne
-        case 1n+bp:
-          match bp:
-            case 0n:
-              par
-            case 1n+bpp:
-              %Equal.sym(Nat, Nat.div(2n+bpp, 2n), 1n+Nat.div(bpp, 2n), div_step(bpp)) : {Cmp.is_eq(Nat.cmp(0n, _)) == False{} : Bool}; {==}
+      {==}
     case 1n+ap:
-      match ap:
-        case 0n:
-          match b:
-            case 0n:
-              Equal.sym(Bool, False{}, True{}, par)
-            case 1n+bp:
-              match bp:
-                case 0n:
-                  ne
-                case 1n+bpp:
-                  %Equal.sym(Nat, Nat.div(2n+bpp, 2n), 1n+Nat.div(bpp, 2n), div_step(bpp)) : {Cmp.is_eq(Nat.cmp(0n, _)) == False{} : Bool}; {==}
-        case 1n+app:
-          match b:
-            case 0n:
-              %Equal.sym(Nat, Nat.div(2n+app, 2n), 1n+Nat.div(app, 2n), div_step(app)) : {Cmp.is_eq(Nat.cmp(_, 0n)) == False{} : Bool}; {==}
-            case 1n+bp:
-              match bp:
-                case 0n:
-                  %Equal.sym(Nat, Nat.div(2n+app, 2n), 1n+Nat.div(app, 2n), div_step(app)) : {Cmp.is_eq(Nat.cmp(_, 0n)) == False{} : Bool}; {==}
-                case 1n+bpp:
-                  +app = app
-                  +bpp = bpp
-                  %Equal.sym(Nat, Nat.div(2n+app, 2n), 1n+Nat.div(app, 2n), div_step(app)) : {Cmp.is_eq(Nat.cmp(_, Nat.div.go(Nat.divmod.go(bpp, 1n, 1n, 0n)))) == False{} : Bool}; %Equal.sym(Nat, Nat.div(2n+bpp, 2n), 1n+Nat.div(bpp, 2n), div_step(bpp)) : {Cmp.is_eq(Nat.cmp(1n+Nat.div(app, 2n), _)) == False{} : Bool}; halves_differ(app, bpp, ne, (%mod_step(app) : {Cmp.is_eq(Nat.cmp(_, 0n)) == Nat.is_eq(Nat.mod(bpp, 2n), 0n) : Bool}; (%mod_step(bpp) : {Cmp.is_eq(Nat.cmp(Nat.mod(2n+app, 2n), 0n)) == Cmp.is_eq(Nat.cmp(_, 0n)) : Bool}; par)))
+      eq_refl(ap)
 
-# The half of j is at most j
-# --------------------------
+def eq_true(a: Nat, b: Nat, e: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+bp:
+      no({0n == 1n+bp : Nat}, Equal.sym(Bool, False{}, True{}, e))
+    case 1n+ap 0n:
+      no({1n+ap == 0n : Nat}, Equal.sym(Bool, False{}, True{}, e))
+    case 1n+ap 1n+bp:
+      +ap = ap
+      %eq_true(ap, bp, e) : {1n+ap == 1n+_ : Nat}
+      {==}
+
+def quarters_differ.go(
+  +a: Nat,
+  +b: Nat,
+  x: Bool,
+  y: Bool,
+  hx: {x == Nat.is_eq(part(Nat.mod(a, 4n)), part(Nat.mod(b, 4n))) : Bool},
+  hy: {y == Nat.is_eq(Nat.div(a, 4n), Nat.div(b, 4n)) : Bool},
+  ne: {Nat.is_eq(a, b) == False{} : Bool}
+) -> {both(x, y) == False{} : Bool}:
+  match x y:
+    case False{} _:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      no(
+        {True{} == False{} : Bool},
+        Equal.trans(
+          Bool,
+          True{},
+          Nat.is_eq(a, b),
+          False{},
+          Equal.sym(
+            Bool,
+            Nat.is_eq(a, b),
+            True{},
+            (%Equal.trans(
+              Nat,
+              a,
+              join(Nat.div(a, 4n), part(Nat.mod(a, 4n))),
+              b,
+              Equal.sym(Nat, join(Nat.div(a, 4n), part(Nat.mod(a, 4n))), a, rebuild(a)),
+              Equal.trans(
+                Nat,
+                join(Nat.div(a, 4n), part(Nat.mod(a, 4n))),
+                join(Nat.div(b, 4n), part(Nat.mod(b, 4n))),
+                b,
+                (%eq_true(Nat.div(a, 4n), Nat.div(b, 4n), Equal.sym(Bool, True{}, Nat.is_eq(Nat.div(a, 4n), Nat.div(b, 4n)), hy)) : {join(Nat.div(a, 4n), part(Nat.mod(a, 4n))) == join(_, part(Nat.mod(b, 4n))) : Nat}; (%eq_true(part(Nat.mod(a, 4n)), part(Nat.mod(b, 4n)), Equal.sym(Bool, True{}, Nat.is_eq(part(Nat.mod(a, 4n)), part(Nat.mod(b, 4n))), hx)) : {join(Nat.div(a, 4n), part(Nat.mod(a, 4n))) == join(Nat.div(a, 4n), _) : Nat}; {==})),
+                rebuild(b)
+              )
+            ) : {Nat.is_eq(a, _) == True{} : Bool}; eq_refl(a))
+          ),
+          ne
+        )
+      )
+
+# two numbers that differ have quarters that differ, or remainders by 4 that differ
+def quarters_differ(
+  +a: Nat,
+  +b: Nat,
+  ne: {Nat.is_eq(a, b) == False{} : Bool}
+) -> {both(Nat.is_eq(part(Nat.mod(a, 4n)), part(Nat.mod(b, 4n))), Nat.is_eq(Nat.div(a, 4n), Nat.div(b, 4n))) == False{} : Bool}:
+  quarters_differ.go(
+    a,
+    b,
+    Nat.is_eq(part(Nat.mod(a, 4n)), part(Nat.mod(b, 4n))),
+    Nat.is_eq(Nat.div(a, 4n), Nat.div(b, 4n)),
+    {==},
+    {==},
+    ne
+  )
+
+# two indexes that differ say two places
+def place_differ(
+  i: Nat,
+  j: Nat,
+  ne: {Nat.is_eq(i, j) == False{} : Bool}
+) -> {same(M.Table.code(i), M.Table.code(j), M.Table.rest(i), M.Table.rest(j)) == False{} : Bool}:
+  match i j:
+    case 0n 0n:
+      ne
+    case 0n 1n+jj:
+      {==}
+    case 1n+ii 0n:
+      {==}
+    case 1n+ii 1n+jj:
+      quarters_differ(ii, jj, ne)
+
+# The quarter of j is at most j
+# -----------------------------
+
+def le_zero(m: Nat) -> {Nat.is_le(0n, m) == True{} : Bool}:
+  match m:
+    case 0n:
+      {==}
+    case 1n+mp:
+      {==}
 
 def le_succ(a: Nat, b: Nat, le: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(a, 1n+b) == True{} : Bool}:
   match a:
@@ -118,28 +247,36 @@ def le_succ(a: Nat, b: Nat, le: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_l
         case 1n+bp:
           le_succ(ap, bp, le)
 
-# what is under m has its half under m
-def half_le(j: Nat, m: Nat, le: {Nat.is_le(j, m) == True{} : Bool}) -> {Nat.is_le(Nat.div(j, 2n), m) == True{} : Bool}:
+# what is under m has its quarter under m
+def quarter_le(j: Nat, m: Nat, le: {Nat.is_le(j, m) == True{} : Bool}) -> {Nat.is_le(Nat.div(j, 4n), m) == True{} : Bool}:
   match j:
     case 0n:
       le
-    case 1n+jp:
-      match jp:
+    case 1n+j1:
+      match j1:
         case 0n:
-          le_succ(1n, m, le)
-        case 1n+jpp:
-          match m:
+          le_zero(m)
+        case 1n+j2:
+          match j2:
             case 0n:
-              Empty.absurd({Nat.is_le(Nat.div(2n+jpp, 2n), 0n) == True{} : Bool}, {(%le : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-            case 1n+mp:
-              +jpp = jpp
-              +mp = mp
-              %Equal.sym(Nat, Nat.div(2n+jpp, 2n), 1n+Nat.div(jpp, 2n), div_step(jpp)) :
-                {Cmp.is_le(Nat.cmp(_, 1n+mp)) == True{} : Bool}
-              half_le(jpp, mp, le_succ(2n+jpp, 1n+mp, le))
+              le_zero(m)
+            case 1n+j3:
+              match j3:
+                case 0n:
+                  le_zero(m)
+                case 1n+k:
+                  match m:
+                    case 0n:
+                      no({Nat.is_le(Nat.div(4n+k, 4n), 0n) == True{} : Bool}, Equal.sym(Bool, False{}, True{}, le))
+                    case 1n+mp:
+                      +k = k
+                      +mp = mp
+                      %Equal.sym(Nat, Nat.div(4n+k, 4n), 1n+Nat.div(k, 4n), div_step(k)) :
+                        {Cmp.is_le(Nat.cmp(_, 1n+mp)) == True{} : Bool}
+                      quarter_le(k, mp, le_succ(4n+k, 3n+mp, le_succ(4n+k, 2n+mp, le_succ(4n+k, 1n+mp, le))))
 
-# an index fits in one step more than its own number
-def fits_le(m: Nat, i: Nat, le: {Nat.is_le(i, m) == True{} : Bool}) -> {fits(1n+m, i) == True{} : Bool}:
+# the fuel 1 + m reaches each index that is at most m
+def fits_le(m: Nat, i: Nat, le: {Nat.is_le(i, m) == True{} : Bool}) -> {fits(1n+m, M.Table.code(i), M.Table.rest(i)) == True{} : Bool}:
   match m:
     case 0n:
       match i:
@@ -154,437 +291,167 @@ def fits_le(m: Nat, i: Nat, le: {Nat.is_le(i, m) == True{} : Bool}) -> {fits(1n+
         case 1n+ip:
           +mp = mp
           +ip = ip
-          fits_le(mp, Nat.div.go(Nat.divmod.go(ip, 1n, 0n, 0n)), half_le(ip, mp, le))
-
-def le_refl.g1(
-  +a: Nat,
-  +x: Cmp,
-  +hx: {x == Nat.cmp(a, a) : Cmp}) ->
-  {Cmp.is_le(x) == True{} : Bool}:
-  match a:
-    case 0n:
-      %Equal.sym(Cmp, x, EQ{}, hx) :
-        {Cmp.is_le(_) == True{} : Bool}
-      {==}
-    case 1n+ap:
-      le_refl.g1(ap, x, hx)
+          fits_le(mp, Nat.div(ip, 4n), quarter_le(ip, mp, le))
 
 def le_refl(a: Nat) -> {Nat.is_le(a, a) == True{} : Bool}:
-  +a = a
-  le_refl.g1(a, Nat.cmp(a, a), {==})
-
-# An index under 2^n - 1 fits in n steps
-# -------------------------------------
-
-def add_succ(a: Nat, b: Nat) -> {Nat.add(a, 1n+b) == 1n+Nat.add(a, b) : Nat}:
   match a:
     case 0n:
       {==}
     case 1n+ap:
-      %Equal.sym(Nat, Nat.add(ap, 1n+b), 1n+Nat.add(ap, b), add_succ(ap, b)) :
-        {1n+_ == 1n+Nat.add(1n+ap, b) : Nat}
-      {==}
-
-# what is under 2 * p has its half under p
-def half_lt(j: Nat, p: Nat, lt: {Nat.is_lt(j, Nat.add(p, Nat.add(p, 0n))) == True{} : Bool}) -> {Nat.is_lt(Nat.div(j, 2n), p) == True{} : Bool}:
-  match j:
-    case 0n:
-      match p:
-        case 0n:
-          lt
-        case 1n+pp:
-          {==}
-    case 1n+jp:
-      match jp:
-        case 0n:
-          match p:
-            case 0n:
-              lt
-            case 1n+pp:
-              {==}
-        case 1n+jpp:
-          match p:
-            case 0n:
-              Empty.absurd({Nat.is_lt(Nat.div(2n+jpp, 2n), 0n) == True{} : Bool}, {(%lt : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-            case 1n+pp:
-              match pp:
-                case 0n:
-                  +jpp = jpp
-                  %Equal.sym(Nat, Nat.div(2n+jpp, 2n), 1n+Nat.div(jpp, 2n), div_step(jpp)) :
-                    {Cmp.is_lt(Nat.cmp(_, 1n)) == True{} : Bool}
-                  half_lt(jpp, 0n, lt)
-                case 1n+ppp:
-                  +jpp = jpp
-                  +ppp = ppp
-                  %Equal.sym(Nat, Nat.div(2n+jpp, 2n), 1n+Nat.div(jpp, 2n), div_step(jpp)) :
-                    {Cmp.is_lt(Nat.cmp(_, 2n+ppp)) == True{} : Bool}
-                  half_lt(jpp, 1n+ppp, (%lt : {Nat.is_lt(jpp, Nat.add(1n+ppp, Nat.add(1n+ppp, 0n))) == _ : Bool}; (%Equal.sym(Nat, Nat.add(ppp, 2n+Nat.add(ppp, 0n)), 1n+Nat.add(ppp, 1n+Nat.add(ppp, 0n)), add_succ(ppp, 1n+Nat.add(ppp, 0n))) : {Nat.is_lt(jpp, Nat.add(1n+ppp, Nat.add(1n+ppp, 0n))) == Cmp.is_lt(Nat.cmp(jpp, _)) : Bool}; {==})))
-
-# an index i with 1 + i under 2^n fits in n steps
-def fits_under(
-  n: Nat,
-  i: Nat,
-  lt: {Nat.is_lt(1n+i, Nat.pow(2n, n)) == True{} : Bool}
-) -> {fits(n, i) == True{} : Bool}:
-  match n i:
-    case 0n 0n:
-      no({fits(0n, 0n) == True{} : Bool}, Equal.sym(Bool, False{}, True{}, lt))
-    case 0n 1n+j:
-      no({fits(0n, 1n+j) == True{} : Bool}, Equal.sym(Bool, False{}, True{}, lt))
-    case 1n+m 0n:
-      {==}
-    case 1n+m 1n+j:
-      +m = m
-      +j = j
-      fits_under(
-        m,
-        Nat.div(j, 2n),
-        (%div_step(j) : {Nat.is_lt(_, Nat.pow(2n, m)) == True{} : Bool}; half_lt(2n+j, Nat.pow(2n, m), lt))
-      )
-
-# A get, by the parts of the table
-# --------------------------------
-
-def get_zero(-V: Data, t: M.Table<V>) -> {M.Table.get(V, t, 0n) == M.Table.here(V, t) : Maybe<&2, V>}:
-  match t:
-    case M.Table.none{}:
-      {==}
-    case M.Table.node{v, lo, hi}:
-      {==}
-
-def get_succ.g9(
-  -V: Data,
-  +j: Nat,
-  +x: Bool,
-  +hx: {x == Cmp.is_eq(Nat.cmp(Nat.mod.go(Nat.divmod.go(j, 1n, 0n, 0n)), 0n)) : Bool}) ->
-  {None{} == M.Table.pick(Maybe<&2, V>, x, u => M.Table.get(V, M.Table.lo(V, M.Table.none{}), Nat.div(j, 2n)), u => M.Table.get(V, M.Table.hi(V, M.Table.none{}), Nat.div(j, 2n))) : Maybe<&2, V>}:
-  match x:
-    case False{}:
-      {==}
-    case True{}:
-      {==}
-
-def get_succ(
-  -V: Data,
-  t: M.Table<V>,
-  j: Nat
-) -> {
-  M.Table.get(V, t, 1n+j) ==
-  M.Table.pick(
-    Maybe<&2, V>,
-    Nat.is_eq(Nat.mod(j, 2n), 0n),
-    u => M.Table.get(V, M.Table.lo(V, t), Nat.div(j, 2n)),
-    u => M.Table.get(V, M.Table.hi(V, t), Nat.div(j, 2n))
-  ) : Maybe<&2, V>
-}:
-  match t:
-    case M.Table.none{}:
-      +j = j
-      get_succ.g9(V, j, Cmp.is_eq(Nat.cmp(Nat.mod.go(Nat.divmod.go(j, 1n, 0n, 0n)), 0n)), {==})
-    case M.Table.node{v, lo, hi}:
-      {==}
-
-# One step of a put
-# -----------------
-
-# the value at the root stays
-def here_pick(
-  -V: Data,
-  b: Bool,
-  h: Maybe<&2, V>,
-  lo: M.Table<V>,
-  hi: M.Table<V>,
-  plo: M.Table<V>,
-  phi: M.Table<V>
-) -> {
-  M.Table.here(V, M.Table.pick(M.Table<V>, b, u => M.Table.node{h, plo, hi}, u => M.Table.node{h, lo, phi})) == h : Maybe<&2, V>
-}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      {==}
-
-# a get under a node that a put changed on the side ba, when the put keeps the get on its side
-def kept_pick(
-  -V: Data,
-  ba: Bool,
-  bb: Bool,
-  h: Maybe<&2, V>,
-  lo: M.Table<V>,
-  hi: M.Table<V>,
-  plo: M.Table<V>,
-  phi: M.Table<V>,
-  x: Nat,
-  l: {ba == bb : Bool} -> {M.Table.get(V, plo, x) == M.Table.get(V, lo, x) : Maybe<&2, V>},
-  r: {ba == bb : Bool} -> {M.Table.get(V, phi, x) == M.Table.get(V, hi, x) : Maybe<&2, V>}
-) -> {
-  M.Table.pick(
-    Maybe<&2, V>,
-    bb,
-    u => M.Table.get(V, M.Table.lo(V, M.Table.pick(M.Table<V>, ba, u => M.Table.node{h, plo, hi}, u => M.Table.node{h, lo, phi})), x),
-    u => M.Table.get(V, M.Table.hi(V, M.Table.pick(M.Table<V>, ba, u => M.Table.node{h, plo, hi}, u => M.Table.node{h, lo, phi})), x)
-  ) ==
-  M.Table.pick(Maybe<&2, V>, bb, u => M.Table.get(V, lo, x), u => M.Table.get(V, hi, x)) : Maybe<&2, V>
-}:
-  match ba bb:
-    case True{} True{}:
-      l({==})
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      r({==})
-
-# a get under a node that a put changed, on the side of the put
-def same_pick(
-  -V: Data,
-  b: Bool,
-  h: Maybe<&2, V>,
-  lo: M.Table<V>,
-  hi: M.Table<V>,
-  plo: M.Table<V>,
-  phi: M.Table<V>,
-  x: Nat,
-  v: Maybe<&2, V>,
-  l: {M.Table.get(V, plo, x) == v : Maybe<&2, V>},
-  r: {M.Table.get(V, phi, x) == v : Maybe<&2, V>}
-) -> {
-  M.Table.pick(
-    Maybe<&2, V>,
-    b,
-    u => M.Table.get(V, M.Table.lo(V, M.Table.pick(M.Table<V>, b, u => M.Table.node{h, plo, hi}, u => M.Table.node{h, lo, phi})), x),
-    u => M.Table.get(V, M.Table.hi(V, M.Table.pick(M.Table<V>, b, u => M.Table.node{h, plo, hi}, u => M.Table.node{h, lo, phi})), x)
-  ) == v : Maybe<&2, V>
-}:
-  match b:
-    case False{}:
-      r
-    case True{}:
-      l
+      le_refl(ap)
 
 # A put
 # -----
 
-# a put keeps the get at each other index, with any fuel
-def put_other(
-  -V: Data,
-  +n: Nat,
-  +i: Nat,
-  +t: M.Table<V>,
-  +v: Maybe<&2, V>,
-  +j: Nat,
-  +ne: {Nat.is_eq(i, j) == False{} : Bool}
-) -> {M.Table.get(V, M.Table.put(V, n, i, t, v), j) == M.Table.get(V, t, j) : Maybe<&2, V>}:
-  match n i j:
-    case 0n _ _:
-      {==}
-    case 1n+m 0n 0n:
-      no({M.Table.get(V, M.Table.put(V, 1n+m, 0n, t, v), 0n) == M.Table.get(V, t, 0n) : Maybe<&2, V>}, ne)
-    case 1n+m 0n 1n+jj:
-      Equal.sym(
-        Maybe<&2, V>,
-        M.Table.get(V, t, 1n+jj),
-        M.Table.get(V, M.Table.put(V, 1n+m, 0n, t, v), 1n+jj),
-        get_succ(V, t, jj)
-      )
-    case 1n+m 1n+ii 0n:
-      Equal.trans(
-        Maybe<&2, V>,
-        M.Table.get(V, M.Table.put(V, 1n+m, 1n+ii, t, v), 0n),
-        M.Table.here(V, t),
-        M.Table.get(V, t, 0n),
-        Equal.trans(
-          Maybe<&2, V>,
-          M.Table.get(V, M.Table.put(V, 1n+m, 1n+ii, t, v), 0n),
-          M.Table.here(V, M.Table.put(V, 1n+m, 1n+ii, t, v)),
-          M.Table.here(V, t),
-          get_zero(V, M.Table.put(V, 1n+m, 1n+ii, t, v)),
-          here_pick(
-            V,
-            Nat.is_eq(Nat.mod(ii, 2n), 0n),
-            M.Table.here(V, t),
-            M.Table.lo(V, t),
-            M.Table.hi(V, t),
-            M.Table.put(V, m, Nat.div(ii, 2n), M.Table.lo(V, t), v),
-            M.Table.put(V, m, Nat.div(ii, 2n), M.Table.hi(V, t), v)
-          )
-        ),
-        Equal.sym(Maybe<&2, V>, M.Table.get(V, t, 0n), M.Table.here(V, t), get_zero(V, t))
-      )
-    case 1n+m 1n+ii 1n+jj:
-      +m = m
-      +ii = ii
-      +jj = jj
-      Equal.trans(
-        Maybe<&2, V>,
-        M.Table.get(V, M.Table.put(V, 1n+m, 1n+ii, t, v), 1n+jj),
-        M.Table.pick(
-          Maybe<&2, V>,
-          Nat.is_eq(Nat.mod(jj, 2n), 0n),
-          u => M.Table.get(V, M.Table.lo(V, t), Nat.div(jj, 2n)),
-          u => M.Table.get(V, M.Table.hi(V, t), Nat.div(jj, 2n))
-        ),
-        M.Table.get(V, t, 1n+jj),
-        Equal.trans(
-          Maybe<&2, V>,
-          M.Table.get(V, M.Table.put(V, 1n+m, 1n+ii, t, v), 1n+jj),
-          M.Table.pick(
-            Maybe<&2, V>,
-            Nat.is_eq(Nat.mod(jj, 2n), 0n),
-            u => M.Table.get(V, M.Table.lo(V, M.Table.put(V, 1n+m, 1n+ii, t, v)), Nat.div(jj, 2n)),
-            u => M.Table.get(V, M.Table.hi(V, M.Table.put(V, 1n+m, 1n+ii, t, v)), Nat.div(jj, 2n))
-          ),
-          M.Table.pick(
-            Maybe<&2, V>,
-            Nat.is_eq(Nat.mod(jj, 2n), 0n),
-            u => M.Table.get(V, M.Table.lo(V, t), Nat.div(jj, 2n)),
-            u => M.Table.get(V, M.Table.hi(V, t), Nat.div(jj, 2n))
-          ),
-          get_succ(V, M.Table.put(V, 1n+m, 1n+ii, t, v), jj),
-          kept_pick(
-            V,
-            Nat.is_eq(Nat.mod(ii, 2n), 0n),
-            Nat.is_eq(Nat.mod(jj, 2n), 0n),
-            M.Table.here(V, t),
-            M.Table.lo(V, t),
-            M.Table.hi(V, t),
-            M.Table.put(V, m, Nat.div(ii, 2n), M.Table.lo(V, t), v),
-            M.Table.put(V, m, Nat.div(ii, 2n), M.Table.hi(V, t), v),
-            Nat.div(jj, 2n),
-            e => put_other(V, m, Nat.div(ii, 2n), M.Table.lo(V, t), v, Nat.div(jj, 2n), halves_differ(ii, jj, ne, e)),
-            e => put_other(V, m, Nat.div(ii, 2n), M.Table.hi(V, t), v, Nat.div(jj, 2n), halves_differ(ii, jj, ne, e))
-          )
-        ),
-        Equal.sym(
-          Maybe<&2, V>,
-          M.Table.get(V, t, 1n+jj),
-          M.Table.pick(
-            Maybe<&2, V>,
-            Nat.is_eq(Nat.mod(jj, 2n), 0n),
-            u => M.Table.get(V, M.Table.lo(V, t), Nat.div(jj, 2n)),
-            u => M.Table.get(V, M.Table.hi(V, t), Nat.div(jj, 2n))
-          ),
-          get_succ(V, t, jj)
-        )
-      )
-
-# a put that reaches its index sets the get at it
+# a put that reaches its place sets the value at it
 def put_same(
   -V: Data,
   +n: Nat,
-  +i: Nat,
   +t: M.Table<V>,
+  +c: Nat,
+  +r: Nat,
   +v: Maybe<&2, V>,
-  +ok: {fits(n, i) == True{} : Bool}
-) -> {M.Table.get(V, M.Table.put(V, n, i, t, v), i) == v : Maybe<&2, V>}:
-  match n i:
-    case 0n _:
-      no(
-        {M.Table.get(V, M.Table.put(V, 0n, i, t, v), i) == v : Maybe<&2, V>},
-        Equal.sym(Bool, False{}, True{}, ok)
-      )
-    case 1n+m 0n:
+  +ok: {fits(n, c, r) == True{} : Bool}
+) -> {M.Table.at(V, M.Table.put(V, n, t, c, r, v), c, r) == v : Maybe<&2, V>}:
+  match n t c:
+    case 0n u k:
+      no({M.Table.at(V, M.Table.put(V, 0n, u, k, r, v), k, r) == v : Maybe<&2, V>}, Equal.sym(Bool, False{}, True{}, ok))
+    case 1n+m M.Table.none{} 0n:
       {==}
-    case 1n+m 1n+ii:
-      +m = m
-      +ii = ii
-      Equal.trans(
-        Maybe<&2, V>,
-        M.Table.get(V, M.Table.put(V, 1n+m, 1n+ii, t, v), 1n+ii),
-        M.Table.pick(
-          Maybe<&2, V>,
-          Nat.is_eq(Nat.mod(ii, 2n), 0n),
-          u => M.Table.get(V, M.Table.lo(V, M.Table.put(V, 1n+m, 1n+ii, t, v)), Nat.div(ii, 2n)),
-          u => M.Table.get(V, M.Table.hi(V, M.Table.put(V, 1n+m, 1n+ii, t, v)), Nat.div(ii, 2n))
-        ),
-        v,
-        get_succ(V, M.Table.put(V, 1n+m, 1n+ii, t, v), ii),
-        same_pick(
-          V,
-          Nat.is_eq(Nat.mod(ii, 2n), 0n),
-          M.Table.here(V, t),
-          M.Table.lo(V, t),
-          M.Table.hi(V, t),
-          M.Table.put(V, m, Nat.div(ii, 2n), M.Table.lo(V, t), v),
-          M.Table.put(V, m, Nat.div(ii, 2n), M.Table.hi(V, t), v),
-          Nat.div(ii, 2n),
-          v,
-          put_same(V, m, Nat.div(ii, 2n), M.Table.lo(V, t), v, ok),
-          put_same(V, m, Nat.div(ii, 2n), M.Table.hi(V, t), v, ok)
-        )
-      )
+    case 1n+m M.Table.none{} 1n:
+      put_same(V, m, M.Table.none{}, M.Table.code(r), M.Table.rest(r), v, ok)
+    case 1n+m M.Table.none{} 2n:
+      put_same(V, m, M.Table.none{}, M.Table.code(r), M.Table.rest(r), v, ok)
+    case 1n+m M.Table.none{} 3n:
+      put_same(V, m, M.Table.none{}, M.Table.code(r), M.Table.rest(r), v, ok)
+    case 1n+m M.Table.none{} 4n+_:
+      put_same(V, m, M.Table.none{}, M.Table.code(r), M.Table.rest(r), v, ok)
+    case 1n+m M.Table.node{w, a, b, x, y} 0n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 1n:
+      put_same(V, m, a, M.Table.code(r), M.Table.rest(r), v, ok)
+    case 1n+m M.Table.node{w, a, b, x, y} 2n:
+      put_same(V, m, b, M.Table.code(r), M.Table.rest(r), v, ok)
+    case 1n+m M.Table.node{w, a, b, x, y} 3n:
+      put_same(V, m, x, M.Table.code(r), M.Table.rest(r), v, ok)
+    case 1n+m M.Table.node{w, a, b, x, y} 4n+_:
+      put_same(V, m, y, M.Table.code(r), M.Table.rest(r), v, ok)
 
-# a put that does not reach its index keeps the get at it
-def put_short(
+# a put keeps the value at each other place, with any fuel
+def put_other(
   -V: Data,
   +n: Nat,
-  +i: Nat,
   +t: M.Table<V>,
+  +c: Nat,
+  +d: Nat,
+  +r: Nat,
+  +s: Nat,
   +v: Maybe<&2, V>,
-  +short: {fits(n, i) == False{} : Bool}
-) -> {M.Table.get(V, M.Table.put(V, n, i, t, v), i) == M.Table.get(V, t, i) : Maybe<&2, V>}:
-  match n i:
-    case 0n _:
+  +ne: {same(c, d, r, s) == False{} : Bool}
+) -> {M.Table.at(V, M.Table.put(V, n, t, c, r, v), d, s) == M.Table.at(V, t, d, s) : Maybe<&2, V>}:
+  match n t c d:
+    case 0n u k l:
       {==}
-    case 1n+m 0n:
-      no({M.Table.get(V, M.Table.put(V, 1n+m, 0n, t, v), 0n) == M.Table.get(V, t, 0n) : Maybe<&2, V>}, short)
-    case 1n+m 1n+ii:
-      +m = m
-      +ii = ii
-      Equal.trans(
-        Maybe<&2, V>,
-        M.Table.get(V, M.Table.put(V, 1n+m, 1n+ii, t, v), 1n+ii),
-        M.Table.pick(
-          Maybe<&2, V>,
-          Nat.is_eq(Nat.mod(ii, 2n), 0n),
-          u => M.Table.get(V, M.Table.lo(V, t), Nat.div(ii, 2n)),
-          u => M.Table.get(V, M.Table.hi(V, t), Nat.div(ii, 2n))
-        ),
-        M.Table.get(V, t, 1n+ii),
-        Equal.trans(
-          Maybe<&2, V>,
-          M.Table.get(V, M.Table.put(V, 1n+m, 1n+ii, t, v), 1n+ii),
-          M.Table.pick(
-            Maybe<&2, V>,
-            Nat.is_eq(Nat.mod(ii, 2n), 0n),
-            u => M.Table.get(V, M.Table.lo(V, M.Table.put(V, 1n+m, 1n+ii, t, v)), Nat.div(ii, 2n)),
-            u => M.Table.get(V, M.Table.hi(V, M.Table.put(V, 1n+m, 1n+ii, t, v)), Nat.div(ii, 2n))
-          ),
-          M.Table.pick(
-            Maybe<&2, V>,
-            Nat.is_eq(Nat.mod(ii, 2n), 0n),
-            u => M.Table.get(V, M.Table.lo(V, t), Nat.div(ii, 2n)),
-            u => M.Table.get(V, M.Table.hi(V, t), Nat.div(ii, 2n))
-          ),
-          get_succ(V, M.Table.put(V, 1n+m, 1n+ii, t, v), ii),
-          kept_pick(
-            V,
-            Nat.is_eq(Nat.mod(ii, 2n), 0n),
-            Nat.is_eq(Nat.mod(ii, 2n), 0n),
-            M.Table.here(V, t),
-            M.Table.lo(V, t),
-            M.Table.hi(V, t),
-            M.Table.put(V, m, Nat.div(ii, 2n), M.Table.lo(V, t), v),
-            M.Table.put(V, m, Nat.div(ii, 2n), M.Table.hi(V, t), v),
-            Nat.div(ii, 2n),
-            e => put_short(V, m, Nat.div(ii, 2n), M.Table.lo(V, t), v, short),
-            e => put_short(V, m, Nat.div(ii, 2n), M.Table.hi(V, t), v, short)
-          )
-        ),
-        Equal.sym(
-          Maybe<&2, V>,
-          M.Table.get(V, t, 1n+ii),
-          M.Table.pick(
-            Maybe<&2, V>,
-            Nat.is_eq(Nat.mod(ii, 2n), 0n),
-            u => M.Table.get(V, M.Table.lo(V, t), Nat.div(ii, 2n)),
-            u => M.Table.get(V, M.Table.hi(V, t), Nat.div(ii, 2n))
-          ),
-          get_succ(V, t, ii)
-        )
-      )
+    case 1n+m M.Table.none{} 0n 0n:
+      no({M.Table.at(V, M.Table.put(V, 1n+m, M.Table.none{}, 0n, r, v), 0n, s) == M.Table.at(V, M.Table.none{}, 0n, s) : Maybe<&2, V>}, ne)
+    case 1n+m M.Table.none{} 0n 1n:
+      {==}
+    case 1n+m M.Table.none{} 0n 2n:
+      {==}
+    case 1n+m M.Table.none{} 0n 3n:
+      {==}
+    case 1n+m M.Table.none{} 0n 4n+_:
+      {==}
+    case 1n+m M.Table.none{} 1n 0n:
+      {==}
+    case 1n+m M.Table.none{} 1n 1n:
+      put_other(V, m, M.Table.none{}, M.Table.code(r), M.Table.code(s), M.Table.rest(r), M.Table.rest(s), v, place_differ(r, s, ne))
+    case 1n+m M.Table.none{} 1n 2n:
+      {==}
+    case 1n+m M.Table.none{} 1n 3n:
+      {==}
+    case 1n+m M.Table.none{} 1n 4n+_:
+      {==}
+    case 1n+m M.Table.none{} 2n 0n:
+      {==}
+    case 1n+m M.Table.none{} 2n 1n:
+      {==}
+    case 1n+m M.Table.none{} 2n 2n:
+      put_other(V, m, M.Table.none{}, M.Table.code(r), M.Table.code(s), M.Table.rest(r), M.Table.rest(s), v, place_differ(r, s, ne))
+    case 1n+m M.Table.none{} 2n 3n:
+      {==}
+    case 1n+m M.Table.none{} 2n 4n+_:
+      {==}
+    case 1n+m M.Table.none{} 3n 0n:
+      {==}
+    case 1n+m M.Table.none{} 3n 1n:
+      {==}
+    case 1n+m M.Table.none{} 3n 2n:
+      {==}
+    case 1n+m M.Table.none{} 3n 3n:
+      put_other(V, m, M.Table.none{}, M.Table.code(r), M.Table.code(s), M.Table.rest(r), M.Table.rest(s), v, place_differ(r, s, ne))
+    case 1n+m M.Table.none{} 3n 4n+_:
+      {==}
+    case 1n+m M.Table.none{} 4n+_ 0n:
+      {==}
+    case 1n+m M.Table.none{} 4n+_ 1n:
+      {==}
+    case 1n+m M.Table.none{} 4n+_ 2n:
+      {==}
+    case 1n+m M.Table.none{} 4n+_ 3n:
+      {==}
+    case 1n+m M.Table.none{} 4n+_ 4n+_:
+      put_other(V, m, M.Table.none{}, M.Table.code(r), M.Table.code(s), M.Table.rest(r), M.Table.rest(s), v, place_differ(r, s, ne))
+    case 1n+m M.Table.node{w, a, b, x, y} 0n 0n:
+      no({M.Table.at(V, M.Table.put(V, 1n+m, M.Table.node{w, a, b, x, y}, 0n, r, v), 0n, s) == M.Table.at(V, M.Table.node{w, a, b, x, y}, 0n, s) : Maybe<&2, V>}, ne)
+    case 1n+m M.Table.node{w, a, b, x, y} 0n 1n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 0n 2n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 0n 3n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 0n 4n+_:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 1n 0n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 1n 1n:
+      put_other(V, m, a, M.Table.code(r), M.Table.code(s), M.Table.rest(r), M.Table.rest(s), v, place_differ(r, s, ne))
+    case 1n+m M.Table.node{w, a, b, x, y} 1n 2n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 1n 3n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 1n 4n+_:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 2n 0n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 2n 1n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 2n 2n:
+      put_other(V, m, b, M.Table.code(r), M.Table.code(s), M.Table.rest(r), M.Table.rest(s), v, place_differ(r, s, ne))
+    case 1n+m M.Table.node{w, a, b, x, y} 2n 3n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 2n 4n+_:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 3n 0n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 3n 1n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 3n 2n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 3n 3n:
+      put_other(V, m, x, M.Table.code(r), M.Table.code(s), M.Table.rest(r), M.Table.rest(s), v, place_differ(r, s, ne))
+    case 1n+m M.Table.node{w, a, b, x, y} 3n 4n+_:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 4n+_ 0n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 4n+_ 1n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 4n+_ 2n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 4n+_ 3n:
+      {==}
+    case 1n+m M.Table.node{w, a, b, x, y} 4n+_ 4n+_:
+      put_other(V, m, y, M.Table.code(r), M.Table.code(s), M.Table.rest(r), M.Table.rest(s), v, place_differ(r, s, ne))
 
 # The laws
 # --------
@@ -600,7 +467,7 @@ def get_set_same(
   t: M.Table<V>,
   v: Maybe<&2, V>
 ) -> {M.Table.get(V, M.Table.set(V, i, t, v), i) == v : Maybe<&2, V>}:
-  put_same(V, 1n+i, i, t, v, fits_le(i, i, le_refl(i)))
+  put_same(V, 1n+i, t, M.Table.code(i), M.Table.rest(i), v, fits_le(i, i, le_refl(i)))
 
 # a get at each other index gives what it gave before the set
 def get_set_other(
@@ -611,4 +478,5 @@ def get_set_other(
   v: Maybe<&2, V>,
   ne: {Nat.is_eq(i, j) == False{} : Bool}
 ) -> {M.Table.get(V, M.Table.set(V, i, t, v), j) == M.Table.get(V, t, j) : Maybe<&2, V>}:
-  put_other(V, 1n+i, i, t, v, j, ne)
+  +j = j
+  put_other(V, 1n+i, t, M.Table.code(i), M.Table.code(j), M.Table.rest(i), M.Table.rest(j), v, place_differ(i, j, ne))

@@ -25,6 +25,9 @@
 #            its goal as the statement of a lemma, and the line "! work" when the search
 #            stopped because its work ended: a hint, which no check has seen. Or ? alone. The
 #            kept book does not change
+#   G work book   as F, with the work that the caller gives: four bytes, the first one the
+#            highest. A search that stopped for its work says so, and a call with more
+#            work goes further
 #   S        for each def, look for a body from its type alone, with at most 200 tries at an
 #            equation. The reply has a byte for each def: 1, 0, X, P, W for a P of a search that
 #            stopped because its work ended, or ?
@@ -140,12 +143,29 @@ def Trace.of(k: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
     case None{}:
       Step.unknown(None{})
 
-def Fill.of(book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compiled>) -> Step:
+# a suggestion for the hole that the first def of the book gives, with at most work tries at
+# an equation
+def Fill.of(work: Nat, book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compiled>) -> Step:
   match book state:
     case Some{Con{d, _}} Some{+c}:
-      Step{S.Solver.fill(c, d, 2000n), Some{c}}
+      Step{S.Solver.fill(c, d, work), Some{c}}
     case _ st:
       Step.unknown(st)
+
+def Byte.nat(b: Word(8n)) -> Nat:
+  U32.to_nat(Sd.Byte.to_u32(b))
+
+# the command G: four bytes with the work, the first one the highest, then the book
+def Fill.work(i: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
+  match i:
+    case Con{a, Con{b, Con{c, Con{d, rest}}}}:
+      Fill.of(
+        Nat.add(Nat.mul(256n, Nat.add(Nat.mul(256n, Nat.add(Nat.mul(256n, Byte.nat(a)), Byte.nat(b))), Byte.nat(c))), Byte.nat(d)),
+        Bk.Book.read(rest),
+        state
+      )
+    case _:
+      Step.unknown(state)
 
 def Every.of(state: Maybe<&2, S.Compiled>) -> Step:
   match state:
@@ -169,7 +189,11 @@ def Cmd.of(+b: U32) -> Nat:
     Cmd.if(
       U32.is_eq(b, 67),
       2n,
-      Cmd.if(U32.is_eq(b, 69), 3n, Cmd.if(U32.is_eq(b, 82), 4n, Cmd.if(U32.is_eq(b, 70), 5n, Cmd.if(U32.is_eq(b, 83), 6n, 0n))))
+      Cmd.if(
+        U32.is_eq(b, 69),
+        3n,
+        Cmd.if(U32.is_eq(b, 82), 4n, Cmd.if(U32.is_eq(b, 70), 5n, Cmd.if(U32.is_eq(b, 83), 6n, Cmd.if(U32.is_eq(b, 71), 7n, 0n))))
+      )
     )
   )
 
@@ -184,9 +208,11 @@ def Step.cmd(cmd: Nat, rest: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -
     case 4n:
       Trace.of(rest, state)
     case 5n:
-      Fill.of(Bk.Book.read(rest), state)
+      Fill.of(2000n, Bk.Book.read(rest), state)
     case 6n:
       Every.of(state)
+    case 7n:
+      Fill.work(rest, state)
     case _:
       Step.unknown(state)
 
