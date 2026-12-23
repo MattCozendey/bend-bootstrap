@@ -334,9 +334,11 @@ law the_server_tells_the_log:
 # Work
 # ----
 #
-# The server keeps what the optimizer made. A compile asks the optimizer only for the sides
-# that the program needs and the server does not have. W: tell these sides. With each one the
-# reply has three counts, which show where the work went. No law speaks of the counts
+# The server keeps the code that it made for each side of a def. A compile makes only the sides
+# that the program needs and the server does not have. For the calls or the value of a def, with
+# a fuel above 0, to make a side is to ask the optimizer. W: tell the sides that the last compile
+# made. With each one the reply has three counts, which show where the work went. No law speaks
+# of the counts
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
@@ -401,8 +403,8 @@ def Work.is_new(ms: List<&2, Sv.Made>, +ks: Names(), +rt: Ob.Obj, +kn: Bd.Known,
 
 # LAW, an untouched group is not optimized again: ks are the names of a group of defs that use
 # no other defs. After any requests and C, requests that keep these defs as they are, and C
-# again, the server says for which sides this last compile asked the optimizer. None of them is
-# a side of the group that the program had at the first C
+# again, the server says which sides this last compile made. None of them is a side of the
+# group that the program had at the first C. So it asked the optimizer for no side of the group
 law an_untouched_group_is_not_optimized_again:
   for +o: Bd.Own
   for +n: Nat

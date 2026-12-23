@@ -196,7 +196,8 @@ def Server.step(sv: Server, c: Cmd) -> Turn:
 # A command is a letter and what it needs: L and U a book, R a name, G a name after
 # c (its calls) or v (its value), C, N (the next part), W (what was made) and H nothing. A
 # reply is a letter, too: A and the revision, T and a part of the module, M and its last
-# part, G and the choices, P (plain code), N (nothing known of it, or no part is left), W
+# part (M alone when no part is left), G and the choices, P (plain code), N (nothing known
+# of it), W
 # and the sides, B (no book), or E (no command). A number has 4 bytes, the lowest one
 # first. A name comes after its length.
 
