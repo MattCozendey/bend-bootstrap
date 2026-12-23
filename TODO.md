@@ -48,9 +48,9 @@ server; each later call uses it, and uses what the calls of all other agents mad
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
 | 1 | **The solver in its final shape:** its data layout (1.1), tactics under the Solver Contract, the synth with all its features, and the type of each node for the front end | a new tactic plugs in with no change elsewhere, and a hole gets its body as a witness of `found` | approve the layout and the law statements |
-| 2 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver | it gives the book that `bend -o` gives, and an edit of one def works on that def alone | what the law of a front end says |
-| 3 | **Prove the solver** from end to end | `Law.Meets` and the Lean laws of section 4 are proven and frozen | approve the statements |
-| 4 | **Flat memory in the backend**, as the layout needs it | the store's tables and texts are flat in a module, with all frozen laws proven again | sweeps, since it touches proven code |
+| 2 | **Flat memory in the backend**, as the layout needs it | the store's tables and texts are flat in a module, with all frozen laws proven again | sweeps, since it touches proven code |
+| 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver | it gives the book that `bend -o` gives, and an edit of one def works on that def alone | what the law of a front end says |
+| 4 | **Prove the solver** from end to end | `Law.Meets` and the Lean laws of section 4 are proven and frozen | approve the statements |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
 | 6 | **The `bend3` command** | two shells call it at once, with no server running, and one server starts | no |
 | 7 | **Measure the whole workflow**, then fix the worst number | one table: cold, warm, edit, many clients | no |
@@ -60,7 +60,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 What "Done when" names is a proposal until the owner approves it as a check.
 
-**The proofs wait for the shape** (item 3 after item 1), since several of them speak of the exact shape of the code: `Represents`, `Law.Meets`, `Law.Edit`, `Law.Settle`. Those of the theory do not.
+**The proofs wait for the shape** (item 4 after item 1), since several of them speak of the exact shape of the code: `Represents`, `Law.Meets`, `Law.Keeps`, `Law.Reads`, `Law.Settle`. Those of the theory do not.
 
 ### 1.1 The shared store: layout first
 
@@ -89,8 +89,22 @@ server takes one command at a time. Everything else rests on this, so it comes f
 - **A book is what the files say now.** It is a table from names to defs. Agents own no book.
 - **Many books share equal defs.** Two entry files, two worktrees, or a candidate that the solver tries, are different books. An equal def that rests on equal defs is parsed, checked and optimized once.
 - **Each kept answer names what it read.** One record gives what to ask again, and why.
-- **The law to state:** the answer for a book is the answer of a fresh server on that book, for any calls before it, on any other books.
+- **The laws to state:** `Law.Keeps` and `Law.Reads` (section 4). Not "the answer of a fresh server": that is too strong, since a server that has learned may answer `found` where a fresh one says `unknown`.
 - **Fixed by the frozen statements:** the server's command type `Cmd`. New commands need a second type, and new laws are added beside the old ones.
+
+**The design, accepted by the owner on 2026-12-23.** Not built.
+
+1. **Each different term is stored once,** as four 32-bit numbers: a head (kind, quantity, and one more than its greatest loose variable, 0 when closed) and three parts. Two terms are equal when their numbers are. A finder from content to number compares the four numbers on a match.
+2. **Each name is one number,** for defs and labels, in all parts. A term names a def by its name's number, not by its place, so that books can share it.
+3. **A def is a row** (name, type, body, opaque), stored once too. **A book is a light table** from names to defs, with the place of each def. A second worktree costs the defs that differ.
+4. **Each kept answer lists what it read:** the type of a name, the body of a name, or which of two defs comes first. It counts in each book where those are the same.
+5. **Temporary values** lie past a mark, and go all at once after each question.
+6. **The type of a node,** for the front end, is a column beside the terms. It needs no law: the solver checks what the front end writes.
+7. **A tactic** gets the store, a goal and fuel, and proposes a world, a counterexample, or nothing. Only the proven checker makes a proposal count. Each feature of the synth is a tactic, and the body that it finds is the witness of `found`.
+8. **An edit** puts a def at a place, or removes one. Today's edit cannot remove a def, and puts a new one last, where a def before it cannot call it live.
+9. **The store is an array with one owner.** All of `src` imports Base today, but nothing uses its `Array`. So one file of ours has the array, and only that file changes when `std://` replaces Base. The array is a tree until item 2 of the queue: about 25 times more memory for each new term (estimate), so do not judge speed before that.
+
+**Measured on this repository's own kernel book** (105 MB of text, 20,838 defs): 19.3 million terms, 2.0 million different ones; without labels and tuples, which are mostly literals, 6.4 and 1.9 million. That is about 32 MB of terms and 16 MB for the finder. Two versions of the book had 99.2% of their defs equal.
 
 ### 1.2 Flat memory in the backend
 
@@ -139,7 +153,7 @@ Before the first of them: profile `gameoflife` and `kmeans`, which are 52 and 84
 
 Order of the proofs: the Bend copy of the theory is the kernel's; the lemmas on typing; the typing
 rules on values; a check reads only what it logs; then the tables give `Tied`; `Prove.Sound`;
-`Law.Meets`; `Law.Edit`; `Law.Settle`, `Law.Closed`; then the Lean law. Until then each answer of
+`Law.Meets`; `Law.Keeps`; `Law.Reads`; `Law.Settle`; then the Lean law. Until then each answer of
 the solver is a hint. A `none` needs the second law (`counter_has_no_proof`), which is in doubt.
 
 ---
@@ -158,7 +172,7 @@ No order here, except where a line says so. An item enters the queue when the ow
 - [ ] **A failed check keeps its reads**, so that it is a user of each def that it unfolded.
 - [ ] **Decide what the trace shows** for a law that ran compiled.
 - [ ] **State the law of the host's bytes** for compiled answers (README 1.6).
-- [ ] **A hole as an open def**, with the body as the witness of `found` (`Law.Fill`).
+- [ ] **A hole as an open def**, with the body as the witness of `found`.
 - [ ] **A proven replay of a counterexample**, so that a `none` is a fact.
 - [ ] **Search:** a memo of goals; rounds until nothing changes or the work ends; tests that cut a candidate; rewrites under a binder; a goal made more general when an induction is stuck; the suggestion to put `+` on an argument.
 - [ ] **Learn from a session:** general code by anti-unification and erasure.
@@ -385,13 +399,15 @@ None of these is proven whole. The files have the exact statements.
 | **`found` is true** (not written) | Lean | Section 1.6. The one to freeze. |
 | `proven_is_well_typed` | `src/Solver/scripts/Laws.lean` | A proven def is well typed and live in Lean's theory. A step of the law above. |
 | `counter_has_no_proof` | same file | A counterexample means that no proof exists. **In doubt** for books larger than the kept one: prove it, or state it for the kept book. |
-| **The store** (not written) | Bend2 | Section 1.1: the answer of a fresh server. |
 | `Law.Meets` | `src/Solver/laws.bend` | Each verdict of the solver is true. |
-| `Law.Edit` | `src/Solver/laws.bend` | An edit of what represents a book represents the edited book. |
-| `Law.Settle`, `Law.Closed`, `Law.Fill`, `Law.None`, `Law.Fact` | `src/Solver/laws2.bend` | Compiled answers; the closed check; a body is a witness; a `none` has a counterexample; a fact is true. |
+| `Law.Keeps` (not written) | Bend2 | Opening or editing a book gives that book, and each book that was open before stays as it was. It replaces `Law.Edit`, which `laws.bend` still has. |
+| `Law.Reads` (not written) | Bend2 | An answer is true in each book that agrees on what the answer read. |
+| `Law.Settle`, `Law.Fact` | `src/Solver/laws2.bend` | Compiled answers; a fact is true. |
 | `Law.NoWrongResult`, `Law.NoFact` | `src/Compiler/Facts/spec.bend` | With true facts, no wrong result; with no fact, today's compile. |
 
-`Represents(c, i)`, the centre of `Law.Meets` and `Law.Edit`, has four halves:
+**Dropped by the owner on 2026-12-23;** `laws2.bend` still has them: `Law.Fill` (the contract's rule on witnesses, in `Law.Meets`, covers it), `Law.Closed` (only a lemma), and `Law.None` (it asks more than the Solver Contract).
+
+`Represents(c, i)`, the centre of `Law.Meets` and `Law.Edit` in today's code, has four halves:
 
 - `Sound`: what the compiled instance has as proven is proven in the book.
 - `Tracked`: after any edit, what it has as proven, and what the edit does not give to ask
