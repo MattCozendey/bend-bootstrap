@@ -207,6 +207,10 @@ The owner's words on the solver:
 
 > Left alone, the supercompiler should be able to itself fill defs and possibly even complete programs from the laws alone; agents step in when the solver fails at it.
 
+> Whats interesting is linters could provide proven-equal safe changes.
+
+> I would like my own checker to reason about floats; which is the first difference from normal bend i suppose.
+
 - **Step 8a (Core — Checker, Refuter–Synthesizer & `std://` Stdlib):**
   - Proven Bend2 type-checker (`bendtt.lean` rules) + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server and feeding typed facts to the optimizer — operating purely on Core `Book` / `DefDelta` with zero surface-syntax coupling.
   - **Generic structural lowering & proof-carrying rewrite rules (zero hardcoded stdlib names):** hardware layouts are driven by *shape*, not stdlib names (0-field enums -> unboxed `i64` tags, 1-ctor structs -> unboxed registers, `List<Word(8n)>` -> packed `ByteSlice` + `v128` SIMD, fixed-width `Word`/`F64` -> native ALU ops), so user types compile as fast as `std://` types. For domain-specific identities (in `std://` *or* user libraries), modules attach **proof-carrying rewrite rules** (GHC `RULES`, backed by a checked Bend2 `{lhs == rhs}` proof + non-worsening check so `enough_memory` holds and a buggy rule can never miscompile).
