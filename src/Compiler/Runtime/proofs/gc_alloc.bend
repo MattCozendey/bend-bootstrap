@@ -158,13 +158,13 @@ def bounds.settled(+y: Rt.Layout, +b: Nat, lq: Sp.Lim, r: Sp.Regs, h: Sp.Lim.bou
       g
 
 # the young part and the list are in the memory
-def placed.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +b: Nat, r: Sp.Regs, +cs: List<&2, Sp.Spot>, f: Sp.Regs.fit(y, r, Nil{}, cs), t: Rm.Topped(y, r, cs), +end: Nat, +ee: {Sp.Regs.end(r) == end : Nat}, +be: Sp.Le(Nat.add(Nat.add(b, b), Sp.Regs.hp(r)), end)) -> By.Placed(r, b, end):
+def placed.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +b: Nat, r: Sp.Regs, +cs: List<&2, Sp.Spot>, f: Sp.Regs.fit(y, r, Nil{}, cs), t: Rm.Topped(y, r, cs), +end: Nat, +ee: {Sp.Regs.end(r) == end : Nat}, +be: Sp.Le(Nat.add(Nat.add(b, b), Sp.Regs.hp(r)), end)) -> By.Placed(y, r, b, end):
   match r f t:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +en, +next} Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, te}}}}} Tuple{Tuple{ef, Tuple{_, ages}}, _}:
-      ((ef, L.snd(Sp.Le(Rt.Layout.old(y), Sp.Wd.place(from)), Sp.Le(Sp.Wd.place(from), top), Wr.aged.from(cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages))),
+      ((ef, Wr.aged.from(cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages)),
         ((%ee : Sp.Le(top, _); te), K.le.trans(Nat.add(b, b), Nat.add(Nat.add(b, b), hp), end, K.le.add(Nat.add(b, b), hp), be)))
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +en, +next} Inr{Tuple{+ol, Tuple{_, Tuple{_, Tuple{x, te}}}}} Tuple{Tuple{ef, Tuple{_, ages}}, o}:
-      ((ef, L.snd(Sp.Le(Rt.Layout.old(y), Sp.Wd.place(from)), Sp.Le(Sp.Wd.place(from), top), Wr.aged.from(cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages))),
+      ((ef, Wr.aged.from(cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages)),
         (K.le.trans(top, hp, end, past.le(y, fine, lim, top, hp, o, ol), K.le.trans(hp, Nat.add(Nat.add(b, b), hp), end, L.le.up(Nat.add(b, b), hp), be)), K.le.trans(Nat.add(b, b), Nat.add(Nat.add(b, b), hp), end, K.le.add(Nat.add(b, b), hp), be)))
 
 # the room for the bytes is in the memory

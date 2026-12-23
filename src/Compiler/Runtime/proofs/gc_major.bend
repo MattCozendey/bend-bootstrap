@@ -59,8 +59,14 @@ def Code.low(+y: Rt.Layout) -> Nt.Ins:
 
 # how far the old space may grow before its young part moves again: this part starts at b
 # and has u words
+def Half.old(+y: Rt.Layout, +top: Nat) -> Nat:
+  Nt.Nat.half(Nat.sub(top, Rt.Layout.old(y)))
+
+def Spread(+y: Rt.Layout, +top: Nat) -> Nat:
+  Bool.pick(Nat, Nat.is_lt(Rt.Layout.slack(y), Half.old(y, top)), Half.old(y, top), Rt.Layout.slack(y))
+
 def Wider(+y: Rt.Layout, +top: Nat, +u: Nat) -> Nat:
-  Nat.add(Rt.Layout.slack(y), Nat.add(Nat.add(u, u), top))
+  Nat.add(Spread(y, top), Nat.add(Nat.add(u, u), top))
 
 def Wide(+y: Rt.Layout, +b: Nat, +u: Nat) -> Nat:
   Wider(y, Nat.add(u, b), u)
@@ -95,19 +101,59 @@ def wide.le(+s: Nat, +u: Nat, +x: Nat, +end: Nat, +ask: Nat, +hs: Sp.Le(s, ask),
   +e = {L.P{L.V{3n}, L.V{3n}} : L.E}
   L.lin([s, u, x, end, ask], L.P{L.V{0n}, L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}}, L.P{L.V{4n}, L.P{L.V{3n}, L.P{e, e}}}, [L.F{L.V{0n}, L.V{4n}}, L.F{L.V{1n}, e}, L.F{L.V{1n}, e}, L.F{L.V{2n}, L.V{3n}}], (hs, (hu, (hu, (hx, Unit{})))), {==})
 
-def wider.exp(+y: Rt.Layout, +x: Nat, +u: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +ue: Sp.Le(u, Nat.add(end, end)), +xe: Sp.Le(x, end)) ->
-  {Nt.Exp.op.run(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{x}}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{u}, Nt.Wd.num{u})), Some{Nt.Wd.num{Rt.Layout.slack(y)}}) == Some{Nt.Wd.adr{Wider(y, x, u)}} : Maybe<&2, Nt.Wd>}:
-  +s = Rt.Layout.slack(y)
+# half of what the old space holds, and the larger one of it and the slack
+def Half.exp(+y: Rt.Layout, +x: Nat) -> Maybe<&2, Nt.Wd>:
+  Nt.Exp.op.run(Nt.Op.half{}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{x}, Nt.Wd.adr{Rt.Layout.old(y)}), Some{Hd.any()})
+
+def Spread.exp(+y: Rt.Layout, +x: Nat) -> Maybe<&2, Nt.Wd>:
+  Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.num{Rt.Layout.slack(y)}}, Half.exp(y, x)), Half.exp(y, x), Some{Nt.Wd.num{Rt.Layout.slack(y)}})
+
+def pick.num(b: Bool, +x: Nat, +z: Nat) -> {Nt.Exp.if.run(Some{b}, Some{Nt.Wd.num{x}}, Some{Nt.Wd.num{z}}) == Some{Nt.Wd.num{Bool.pick(Nat, b, x, z)}} : Maybe<&2, Nt.Wd>}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def pick.most(b: Bool, -x: Nat, -z: Nat, -k: Nat, hx: Sp.Le(x, k), hz: Sp.Le(z, k)) -> Sp.Le(Bool.pick(Nat, b, x, z), k):
+  match b:
+    case True{}:
+      hx
+    case False{}:
+      hz
+
+def half.old.le(+y: Rt.Layout, +x: Nat, +end: Nat, +ox: Sp.Le(Rt.Layout.old(y), x), +xe: Sp.Le(x, end)) -> Sp.Le(Half.old(y, x), end):
+  +d = Nat.sub(x, Rt.Layout.old(y))
+  K.le.trans(Nt.Nat.half(d), d, end, half.less(d), K.le.trans(d, x, end, Sl.sub.le(x, Rt.Layout.old(y), ox), xe))
+
+def half.exp(+y: Rt.Layout, +x: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ox: Sp.Le(Rt.Layout.old(y), x), +xe: Sp.Le(x, end)) -> {Half.exp(y, x) == Some{Nt.Wd.num{Half.old(y, x)}} : Maybe<&2, Nt.Wd>}:
+  +o = Rt.Layout.old(y)
+  +d = Nat.sub(x, o)
+  Mv.with(Nt.Op.half{}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{x}, Nt.Wd.adr{o}), Nt.Wd.num{d}, Hd.any(), Some{Nt.Wd.num{Half.old(y, x)}},
+    O.span(x, o, ox, Ft.below(d, end, c, K.le.trans(d, x, end, Sl.sub.le(x, o, ox), xe))), O.half(d, Hd.any(), Ft.below(Nt.Nat.half(d), end, c, half.old.le(y, x, end, ox, xe))))
+
+def spread.exp(+y: Rt.Layout, +x: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ox: Sp.Le(Rt.Layout.old(y), x), +xe: Sp.Le(x, end)) -> {Spread.exp(y, x) == Some{Nt.Wd.num{Spread(y, x)}} : Maybe<&2, Nt.Wd>}:
+  %Equal.sym(Maybe<&2, Nt.Wd>, Half.exp(y, x), Some{Nt.Wd.num{Half.old(y, x)}}, half.exp(y, x, end, c, ox, xe)) : {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.num{Rt.Layout.slack(y)}}, _), _, Some{Nt.Wd.num{Rt.Layout.slack(y)}}) == Some{Nt.Wd.num{Spread(y, x)}} : Maybe<&2, Nt.Wd>}
+  pick.num(Nat.is_lt(Rt.Layout.slack(y), Half.old(y, x)), Half.old(y, x), Rt.Layout.slack(y))
+
+def spread.le(+y: Rt.Layout, +x: Nat, +end: Nat, +ask: Nat, +slack: Sp.Le(Rt.Layout.slack(y), ask), +ox: Sp.Le(Rt.Layout.old(y), x), +xe: Sp.Le(x, end), +ea: Sp.Le(end, ask)) -> Sp.Le(Spread(y, x), ask):
+  pick.most(Nat.is_lt(Rt.Layout.slack(y), Half.old(y, x)), Half.old(y, x), Rt.Layout.slack(y), ask, K.le.trans(Half.old(y, x), end, ask, half.old.le(y, x, end, ox, xe), ea), slack)
+
+def wider.exp(+y: Rt.Layout, +x: Nat, +u: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +ue: Sp.Le(u, Nat.add(end, end)), +xe: Sp.Le(x, end), +ox: Sp.Le(Rt.Layout.old(y), x)) ->
+  {Nt.Exp.op.run(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{x}}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{u}, Nt.Wd.num{u})), Spread.exp(y, x)) == Some{Nt.Wd.adr{Wider(y, x, u)}} : Maybe<&2, Nt.Wd>}:
+  +s = Spread(y, x)
   +two = Nat.add(u, u)
   +p = Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{u}, Nt.Wd.num{u})
-  Mv.with(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{x}}, p), Nt.Wd.adr{Nat.add(two, x)}, Nt.Wd.num{s}, Some{Nt.Wd.adr{Wider(y, x, u)}},
+  +q = Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{x}}, p)
+  %Equal.sym(Maybe<&2, Nt.Wd>, Spread.exp(y, x), Some{Nt.Wd.num{s}}, spread.exp(y, x, end, c, ox, xe)) : {Nt.Exp.op.run(Nt.Op.plus{}, q, _) == Some{Nt.Wd.adr{Wider(y, x, u)}} : Maybe<&2, Nt.Wd>}
+  Mv.with(Nt.Op.plus{}, q, Nt.Wd.adr{Nat.add(two, x)}, Nt.Wd.num{s}, Some{Nt.Wd.adr{Wider(y, x, u)}},
     Mv.with.at(Nt.Op.plus{}, p, Nt.Wd.adr{x}, Nt.Wd.num{two}, Some{Nt.Wd.adr{Nat.add(two, x)}}, O.add(u, u, Ft.far(Nat.add(u, u), end, c, wide.two(u, end, U32.to_nat(Sp.Ask.most()), ue))),
       O.plus(x, two, Ft.far(Nat.add(Nat.add(u, u), x), end, c, wide.three(u, x, end, U32.to_nat(Sp.Ask.most()), ue, xe)))),
-    O.plus(Nat.add(two, x), s, Ft.far(Nat.add(Rt.Layout.slack(y), Nat.add(Nat.add(u, u), x)), end, c, wide.le(Rt.Layout.slack(y), u, x, end, U32.to_nat(Sp.Ask.most()), slack, ue, xe))))
+    O.plus(Nat.add(two, x), s, Ft.far(Nat.add(Spread(y, x), Nat.add(Nat.add(u, u), x)), end, c, wide.le(Spread(y, x), u, x, end, U32.to_nat(Sp.Ask.most()), spread.le(y, x, end, U32.to_nat(Sp.Ask.most()), slack, ox, xe, Ft.cap.ask(end, c)), ue, xe))))
 
-def wide.exp(+y: Rt.Layout, +b: Nat, +u: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +ue: Sp.Le(u, end), +te: Sp.Le(Nat.add(u, b), end)) ->
-  {Nt.Exp.op.run(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{Nat.add(u, b)}}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{u}, Nt.Wd.num{u})), Some{Nt.Wd.num{Rt.Layout.slack(y)}}) == Some{Nt.Wd.adr{Wide(y, b, u)}} : Maybe<&2, Nt.Wd>}:
-  wider.exp(y, Nat.add(u, b), u, end, c, slack, K.le.trans(u, end, Nat.add(end, end), ue, K.le.add(end, end)), te)
+def wide.exp(+y: Rt.Layout, +b: Nat, +u: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +ue: Sp.Le(u, end), +te: Sp.Le(Nat.add(u, b), end), +ob: Sp.Le(Rt.Layout.old(y), b)) ->
+  {Nt.Exp.op.run(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{Nat.add(u, b)}}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{u}, Nt.Wd.num{u})), Spread.exp(y, Nat.add(u, b))) == Some{Nt.Wd.adr{Wide(y, b, u)}} : Maybe<&2, Nt.Wd>}:
+  wider.exp(y, Nat.add(u, b), u, end, c, slack, K.le.trans(u, end, Nat.add(end, end), ue, K.le.add(end, end)), te, K.le.trans(Rt.Layout.old(y), b, Nat.add(u, b), ob, L.le.up(u, b)))
 
 # the new Reg.full
 def Far.exp(+y: Rt.Layout, +b: Nat, +u: Nat) -> Maybe<&2, Nt.Wd>:
@@ -128,13 +174,13 @@ def full.exp(+y: Rt.Layout, +b: Nat, +u: Nat, +full: Nat, e: {Far.exp(y, b, u) =
   Fe.pick.run(Nat.is_eq(b, Rt.Layout.old(y)), Far(y, b, u), full)
 
 def major.low(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +r: Nat, +n: Nat, +a: Nat, +t: Nat, +b: Nat, +w5: Nt.Wd, +w6: Nt.Wd, +w7: Nt.Wd, +w8: Nt.Wd, +m: List<&2, Nt.Wd>, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +xs: Sp.Tree,
-  +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +tt: Sp.Le(t, top), +te: Sp.Le(top, end), +ue: Sp.Le(Nat.add(Nat.sub(top, t), b), end),
+  +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +tt: Sp.Le(t, top), +te: Sp.Le(top, end), +ue: Sp.Le(Nat.add(Nat.sub(top, t), b), end), +ob: Sp.Le(Rt.Layout.old(y), b),
   rm: Rm.Roomed(y, lq, q, b, a, m, Rm.Rest{Nt.Wd.adr{b}, Nt.Wd.adr{Wide(y, b, Nat.sub(top, t))}, Nat.add(Nat.sub(top, t), b), Full.of(y, b, Nat.sub(top, t), full), end, next}, g, xs, fs)) ->
   Ends(y, lq, g, xs, a, Code.low(y), q, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6, w7, w8], Hp.State.of(m, Regs.major(y, b, t, top, full, end, next), g), fs):
   (+e, (run, got)) = rm
   +u = Nat.sub(top, t)
   +uu = K.le.trans(u, top, end, Sl.sub.le(top, t, tt), te)
-  (e, ((Nt.Wd.num{u}, (O.span(top, t, tt, Ft.below(u, end, c, uu)), (Nt.Wd.adr{Nat.add(u, b)}, (O.plus(b, u, Ft.below(Nat.add(u, b), end, c, ue)), (Nt.Wd.adr{Wide(y, b, u)}, (wide.exp(y, b, u, end, c, slack, uu, ue),
+  (e, ((Nt.Wd.num{u}, (O.span(top, t, tt, Ft.below(u, end, c, uu)), (Nt.Wd.adr{Nat.add(u, b)}, (O.plus(b, u, Ft.below(Nat.add(u, b), end, c, ue)), (Nt.Wd.adr{Wide(y, b, u)}, (wide.exp(y, b, u, end, c, slack, uu, ue, ob),
     (Nt.Wd.adr{Full.of(y, b, u, full)}, (full.exp(y, b, u, full, far.exp(y, b, u, end, c, slack, uu, ue)), ([Nt.Wd.adr{b}, Nt.Wd.num{a}], ({==}, run)))))))))), got))
 
 # The old space after the slide
@@ -323,7 +369,7 @@ def major.scan(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +xs: 
   scan.wrap(1n+q, y, lq, fs, r, n, a, t, b, w5, w6, m1, to, full, end, next, g, xs, c, K.le.trans(Nat.add(n, t), top, end, ntop, te), m2, top, m3, run1,
     Sl.slide.run(1n+q, cz, x, t, b, m2, Rt.Layout.start(y), Rt.Layout.lim(y), Nt.Wd.adr{b}, t, top, full, end, next, g, fs, Fu.slide(y, fs, linked), end, pg, c, te, bt, {==}, Sl.sub.le(t, b, bt), K.le.trans(t, top, end, tt, te), sum,
       K.le.trans(1n+cz, 4n+end, 1n+q, K.le.trans(1n+cz, 1n+end, 4n+end, cze, L.le.up(3n, 1n+end)), se), Dw.words.of(zs, x, t, top, m2, ns, rest, t, fit2, Yo.shut.out(rest, old, b, t, top, top, shut, bt, K.le.trans(b, t, top, bt, tt)), K.le.trans(4n, b, t, four, bt), hz)),
-    major.low(1n+q, y, lq, fs, r, n, a, t, b, w5, w6, Nt.Wd.num{0n}, Nt.Wd.num{0n}, m3, top, full, end, next, g, xs, c, fine.slack(y, fine), tt, te, K.le.trans(Nat.add(u, b), t, end, ub, K.le.trans(t, top, end, tt, te)),
+    major.low(1n+q, y, lq, fs, r, n, a, t, b, w5, w6, Nt.Wd.num{0n}, Nt.Wd.num{0n}, m3, top, full, end, next, g, xs, c, fine.slack(y, fine), tt, te, K.le.trans(Nat.add(u, b), t, end, ub, K.le.trans(t, top, end, tt, te)), ob,
       Rm.room.run(q, y, fine, lq, fs, Fu.room(y, fs, linked), Fu.ensure(y, fs, linked), fine.grow(y, fine), b, a, ask, m3, Low.rest(y, b, u, full, end, next), g, Kp.app(Lw.Shift.spots(x, ns), rest), xs, hold3, rest3, fine.spare(y, fine),
         steps.max(g, q, enough), M.le.or(a, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y))))))
 

@@ -298,10 +298,10 @@ def Regs.settled(+y: Rt.Layout, +b: Nat, r: Sp.Regs) -> Sp.Regs:
       Sp.Regs{hp, lim, Nt.Wd.adr{Settled.from(y, top)}, Nt.Wd.adr{Mj.Wider(y, top, Listed(b, Sp.Wd.place(from), top))}, top, full, end, next}
 
 # the young part starts below the end of the old space, which is in the memory, as the list is
-def Placed(r: Sp.Regs, +b: Nat, +end: Nat) -> Data:
+def Placed(+y: Rt.Layout, r: Sp.Regs, +b: Nat, +end: Nat) -> Data:
   match r:
     case Sp.Regs{_, _, +from, _, +top, _, _, _}:
-      Sp.And(Sp.And({from == Nt.Wd.adr{Sp.Wd.place(from)} : Nt.Wd}, Sp.Le(Sp.Wd.place(from), top)), Sp.And(Sp.Le(top, end), Sp.Le(Nat.add(b, b), end)))
+      Sp.And(Sp.And({from == Nt.Wd.adr{Sp.Wd.place(from)} : Nt.Wd}, Sp.And(Sp.Le(Rt.Layout.old(y), Sp.Wd.place(from)), Sp.Le(Sp.Wd.place(from), top))), Sp.And(Sp.Le(top, end), Sp.Le(Nat.add(b, b), end)))
 
 def listed.exp(+b: Nat, +from: Nt.Wd, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +e: {from == Nt.Wd.adr{Sp.Wd.place(from)} : Nt.Wd}, +ft: Sp.Le(Sp.Wd.place(from), top), +te: Sp.Le(top, end), +be: Sp.Le(Nat.add(b, b), end)) ->
   {Nt.Exp.op.run(Nt.Op.add{}, Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{top}, from), Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{b}, Nt.Wd.num{b})) == Some{Nt.Wd.num{Listed(b, Sp.Wd.place(from), top)}} : Maybe<&2, Nt.Wd>}:
@@ -324,10 +324,10 @@ def Last.res(+y: Rt.Layout, +b: Nat, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +r: Sp.Regs
   Nt.Res.ret{Nt.Wd.adr{Sp.Regs.hp(r)}, Hp.State.of(m, Hp.Regs.at(Hp.Regs.keep(Regs.settled(y, b, r), w), Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), g)}
 
 def last.run(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +at: Nat, +to: Nat, +m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +le: Sp.Le(1n+to, end),
-  +room: Sp.Le(Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r)), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +placed: Placed(r, b, end)) ->
+  +room: Sp.Le(Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r)), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +placed: Placed(y, r, b, end)) ->
   {Nt.Ins.run(1n+p, Code.last(y), Ls(b, [Nt.Wd.adr{at}, Nt.Wd.adr{to}]), Hp.State.of(m, r, g), fs) == Last.res(y, b, Nt.Mem.get(m, to), m, r, g) : Nt.Res}:
   match r placed:
-    case Sp.Regs{+hp, +lim, +from, +too, +top, +full, +en, +next} Tuple{Tuple{+ef, +ft}, Tuple{+te, +be}}:
+    case Sp.Regs{+hp, +lim, +from, +too, +top, +full, +en, +next} Tuple{Tuple{+ef, Tuple{+ol, +ft}}, Tuple{+te, +be}}:
       +f = Sp.Wd.place(from)
       +u = Listed(b, f, top)
       +ue = listed.le(Nat.add(b, b), Nat.sub(top, f), end, be, K.le.trans(Nat.sub(top, f), top, end, Sl.sub.le(top, f, ft), te))
@@ -336,11 +336,11 @@ def last.run(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +at: Nat, +
       +wb = Nt.Byte.words(b)
       +o = Rt.Layout.old(y)
       D.does.ok(Code.last(y), p, Ls(b, [Nt.Wd.adr{at}, Nt.Wd.adr{to}]), Hp.State.of(m, r0, g), fs, Last.res(y, b, w, m, r0, g),
-        (Nt.Wd.num{u}, (listed.exp(b, from, top, end, c, ef, ft, te, be), (Nt.Wd.adr{Mj.Wider(y, top, u)}, (Mj.wider.exp(y, top, u, end, c, slack, ue, te), (Nt.Wd.adr{Settled.from(y, top)}, (Fe.pick.run(Nat.is_lt(top, Nat.add(Rt.Layout.slack(y), o)), o, top),
+        (Nt.Wd.num{u}, (listed.exp(b, from, top, end, c, ef, ft, te, be), (Nt.Wd.adr{Mj.Wider(y, top, u)}, (Mj.wider.exp(y, top, u, end, c, slack, ue, te, K.le.trans(Rt.Layout.old(y), f, top, ol, ft)), (Nt.Wd.adr{Settled.from(y, top)}, (Fe.pick.run(Nat.is_lt(top, Nat.add(Rt.Layout.slack(y), o)), o, top),
           (w, (O.load(m, Hp.Eng.pages(g), end, to, 0n, pg, le), (Nt.Wd.adr{hp}, ({==}, (Nt.Wd.adr{Nat.add(wb, hp)}, (O.plus(hp, wb, Ft.below(Nat.add(wb, hp), end, c, room)), (Nt.Wd.adr{hp}, ({==}, {==})))))))))))))))
 
 def found.goes(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +small: Sp.Le(Sp.Alloc.words(b), U32.to_nat(Sp.Ask.most())), +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +at: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +to: Nat, +m2: List<&2, Nt.Wd>, +r2: Sp.Regs, +h: Hp.Eng,
-  +end2: Nat, +pg: {end2 == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +c2: Ft.Cap(Sp.Pages.most(), end2), +le: Sp.Le(1n+to, end2), +room: Sp.Le(Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r2)), end2), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +placed: Placed(r2, b, end2),
+  +end2: Nat, +pg: {end2 == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +c2: Ft.Cap(Sp.Pages.most(), end2), +le: Sp.Le(1n+to, end2), +room: Sp.Le(Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r2)), end2), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +placed: Placed(y, r2, b, end2),
   run: {Co.Gather(p, at, 1n, Sp.Alloc.words(b), 0n, m, r, g, fs) == Nt.Res.ret{Nt.Wd.adr{to}, Hp.State.of(m2, r2, h)} : Nt.Res}) ->
   {Nt.Ins.run(1n+p, Code.gather(y), Ls(b, [Nt.Wd.adr{at}]), Hp.State.of(m, r, g), fs) == Last.res(y, b, Nt.Mem.get(m2, to), m2, r2, h) : Nt.Res}:
   +ls = Ls(b, [Nt.Wd.adr{at}, Nt.Wd.adr{to}])

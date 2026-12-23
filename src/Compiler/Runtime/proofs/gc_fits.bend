@@ -112,6 +112,13 @@ def far.of(+k: U32, +a: U32, +b: U32, +n: Nat, +cap: Nat, +hb: {M.Twice(13n, k) 
 def far.test() -> {Far.test(Sp.Ask.most(), 536870912) == True{} : Bool}:
   {==}
 
+# the end of a memory is no more than what a function may ask for
+def cap.ask.of(+k: U32, +a: U32, +b: U32, +cap: Nat, +hb: {M.Twice(13n, k) == b : U32}, +f: {M.Twice.fits(13n, k) == True{} : Bool}, +t: {U32.is_le(b, a) == True{} : Bool}, +c: Cap(k, cap)) -> Sp.Le(cap, U32.to_nat(a)):
+  L.tr(cap, U32.to_nat(b), U32.to_nat(a), (%hb : Sp.Le(cap, U32.to_nat(_)); cap.le(k, cap, f, c)), M.lit.le(b, a, t))
+
+def cap.ask(+cap: Nat, +c: Cap(Sp.Pages.most(), cap)) -> Sp.Le(cap, U32.to_nat(Sp.Ask.most())):
+  cap.ask.of(Sp.Pages.most(), Sp.Ask.most(), 536870912, cap, most.twice(), most.fits(), {==}, c)
+
 def far(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Five(U32.to_nat(Sp.Ask.most()), cap))) -> {Nt.Nat.fits(n) == True{} : Bool}:
   far.of(Sp.Pages.most(), Sp.Ask.most(), 536870912, n, cap, most.twice(), most.fits(), far.test(), c, h)
 

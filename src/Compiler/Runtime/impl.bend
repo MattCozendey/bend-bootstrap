@@ -332,10 +332,16 @@ def Fun.slide() -> Nt.Fun:
       Nt.Ins.store{L(1n), 0n, L(2n), next})},
     Ret(Nt.Wd.num{0n})))
 
+# the slack, or half of what the old space holds when that is more: a young part that is
+# small beside it can wait
+def Exp.spread(+y: Layout) -> Nt.Exp:
+  +h = {Op1(Nt.Op.half{}, Span(A(Layout.old(y)), Reg(Nt.Reg.top()))) : Nt.Exp}
+  Nt.Exp.if{Nt.Test.lt{}, N(Layout.slack(y)), h, h, N(Layout.slack(y))}
+
 # where the old space may end before its young part, which has u words now, moves again. A
 # cell that lives costs more when it moves than the memory for a new one does
 def Exp.wide(+y: Layout, +u: Nt.Exp) -> Nt.Exp:
-  Plus(Plus(Reg(Nt.Reg.top()), Nt.Exp.op{Nt.Op.add{}, u, u}), N(Layout.slack(y)))
+  Plus(Plus(Reg(Nt.Reg.top()), Nt.Exp.op{Nt.Op.add{}, u, u}), Exp.spread(y))
 
 # n: start a collection; gives the address of n words at the end of the old
 # space
