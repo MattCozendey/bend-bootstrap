@@ -3055,6 +3055,10 @@ def Cmp.named(+t: Tab, +x: Sym, +y: Sym) -> Named:
   Named.with(Pick.named(t, Nt.Rel.eq{}, x, y, Sym.name(Nt.Name.eq()), Sym.name(Nt.Name.gt()), Sort.data{}),
     z => t2 => Pick.named(t2, Nt.Rel.lt{}, x, y, Sym.name(Nt.Name.lt()), z, Sort.data{}))
 
+# the pair of the quotient and the remainder of the Nats x and y
+def Divmod.named(t: Tab, +x: Sym, +y: Sym) -> Named:
+  Named.with(Prim.named(t, Nt.Prim.nat_div{}, x, y), +q => t2 => Named.with(Prim.named(t2, Nt.Prim.nat_mod{}, x, y), r => t3 => Ctor.named(t3, Nt.Name.tuple(), [q, r])))
+
 # what the operation d gives for the numbers x and y, which are of the kind u;
 # x and x for one number
 def Does.named(d: Fc.Does, t: Tab, u: Nt.Num, +x: Sym, +y: Sym) -> Named:
@@ -3071,6 +3075,8 @@ def Does.named(d: Fc.Does, t: Tab, u: Nt.Num, +x: Sym, +y: Sym) -> Named:
       Pick.named(t, Nt.Rel.lt{}, x, y, y, x, Sort.num{u})
     case Fc.Does.min{}:
       Pick.named(t, Nt.Rel.lt{}, x, y, x, y, Sort.num{u})
+    case Fc.Does.divmod{}:
+      Divmod.named(t, x, y)
 
 def Args.named(d: Fc.Does, t: Tab, ts: List<&2, Nt.Num>, xs: List<&2, Sym>) -> Maybe<&2, Named>:
   match ts xs:
@@ -4948,6 +4954,9 @@ def Does.op(d: Fc.Does, +x: Fl.Atom, +y: Fl.Atom) -> Fl.Op:
       Fl.Op.pick{Nt.Rel.lt{}, x, y, y, x}
     case Fc.Does.min{}:
       Fl.Op.pick{Nt.Rel.lt{}, x, y, x, y}
+    # and the others of this one
+    case Fc.Does.divmod{}:
+      Fl.Op.prim{Nt.Prim.nat_div{}, x, y}
 
 # the last one of n values
 def Last.atom(n: Nat) -> Fl.Atom:
@@ -4959,6 +4968,9 @@ def Does.code(d: Fc.Does, +n: Nat) -> Fl.Code:
     case Fc.Does.cmp{}:
       Fl.Code.op{Does.op(Fc.Does.cmp{}, Fl.Atom.loc{0n}, Last.atom(n)),
         Fl.Code.op{Fl.Op.pick{Nt.Rel.lt{}, Fl.Atom.loc{0n}, Last.atom(n), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.lt())}, Fl.Atom.loc{n}}, Fl.Code.ret{Fl.Atom.loc{1n+n}}}}
+    case Fc.Does.divmod{}:
+      Fl.Code.op{Does.op(Fc.Does.divmod{}, Fl.Atom.loc{0n}, Last.atom(n)), Fl.Code.op{Fl.Op.prim{Nt.Prim.nat_mod{}, Fl.Atom.loc{0n}, Last.atom(n)},
+        Fl.Code.op{Fl.Op.ctor{Nt.Name.tuple(), [Fl.Atom.loc{n}, Fl.Atom.loc{1n+n}]}, Fl.Code.ret{Fl.Atom.loc{2n+n}}}}}
     case d0:
       Fl.Code.op{Does.op(d0, Fl.Atom.loc{0n}, Last.atom(n)), Fl.Code.ret{Fl.Atom.loc{n}}}
 

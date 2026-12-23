@@ -411,6 +411,14 @@ def prim.mid(p: Nt.Prim, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Prim.mid(p, ps),
       (Unit{}, h)
     case Nt.Prim.nat_mul{}:
       (Unit{}, h)
+    case Nt.Prim.nat_div{}:
+      (Unit{}, h)
+    case Nt.Prim.nat_mod{}:
+      (Unit{}, h)
+    case Nt.Prim.u32_div{}:
+      (Unit{}, h)
+    case Nt.Prim.u32_mod{}:
+      (Unit{}, h)
     case Nt.Prim.nat_double{}:
       (Unit{}, h)
     case Nt.Prim.nat_pred{}:
@@ -512,6 +520,14 @@ def prim.fin(p: Nt.Prim, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Prim.fi
     case Nt.Prim.nat_sub{}:
       h
     case Nt.Prim.nat_mul{}:
+      h
+    case Nt.Prim.nat_div{}:
+      h
+    case Nt.Prim.nat_mod{}:
+      h
+    case Nt.Prim.u32_div{}:
+      h
+    case Nt.Prim.u32_mod{}:
       h
     case Nt.Prim.nat_double{}:
       h
@@ -683,6 +699,14 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.prim{Nt.Prim.nat_sub{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.nat_sub{}}, y0, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.nat_mul{}} +y0:
       plain(Nt.Op.prim{Nt.Prim.nat_mul{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.nat_mul{}}, y0, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.nat_div{}} +y0:
+      plain(Nt.Op.prim{Nt.Prim.nat_div{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.nat_div{}}, y0, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.nat_mod{}} +y0:
+      plain(Nt.Op.prim{Nt.Prim.nat_mod{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.nat_mod{}}, y0, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_div{}} +y0:
+      plain(Nt.Op.prim{Nt.Prim.u32_div{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_div{}}, y0, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_mod{}} +y0:
+      plain(Nt.Op.prim{Nt.Prim.u32_mod{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_mod{}}, y0, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.nat_double{}} +y0:
       plain(Nt.Op.prim{Nt.Prim.nat_double{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.nat_double{}}, y0, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.nat_pred{}} +y0:

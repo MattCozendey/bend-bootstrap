@@ -383,6 +383,8 @@ def does.to(c: Fc.Does, +n: Nat, -cx: Dr.Ctx, -td: List<&2, Dr.Todo>) -> J.Code.
       Unit{}
     case Fc.Does.min{}:
       Unit{}
+    case Fc.Does.divmod{}:
+      Unit{}
 
 def guards.to(ts: List<&2, Nt.Num>, +i: Nat, +no: Fl.Code, -c: Fl.Code, -cx: Dr.Ctx, -td: List<&2, Dr.Todo>, +a: J.Code.to(no, cx, td), b: J.Code.to(c, cx, td)) -> J.Code.to(Dr.Guards.code(ts, i, no, c), cx, td):
   match ts:

@@ -211,6 +211,34 @@ def us.depth(p: Pm.Prim) -> {ranks(G.us(p), I.depth(p)) == True{} : Bool}:
       {==}
     case Pm.Prim.u32_lit0{}:
       {==}
+    case Pm.Prim.word_shl_out_con{}:
+      {==}
+    case Pm.Prim.word_shl_out{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_fin{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_shl{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_rec{}:
+      {==}
+    case Pm.Prim.u32_divmod_go{}:
+      {==}
+    case Pm.Prim.u32_div_fin{}:
+      {==}
+    case Pm.Prim.u32_div_if{}:
+      {==}
+    case Pm.Prim.u32_div{}:
+      {==}
+    case Pm.Prim.u32_mod_fin{}:
+      {==}
+    case Pm.Prim.u32_mod_if{}:
+      {==}
+    case Pm.Prim.u32_mod{}:
+      {==}
+    case Pm.Prim.nat_divmod_go{}:
+      {==}
+    case Pm.Prim.nat_divmod{}:
+      {==}
 
 def depth.top(p: Pm.Prim) -> {le(I.depth(p), Pm.Prims.depth()) == True{} : Bool}:
   match p:
@@ -359,6 +387,34 @@ def depth.top(p: Pm.Prim) -> {le(I.depth(p), Pm.Prims.depth()) == True{} : Bool}
     case Pm.Prim.word_pad{}:
       {==}
     case Pm.Prim.u32_lit0{}:
+      {==}
+    case Pm.Prim.word_shl_out_con{}:
+      {==}
+    case Pm.Prim.word_shl_out{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_fin{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_shl{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_rec{}:
+      {==}
+    case Pm.Prim.u32_divmod_go{}:
+      {==}
+    case Pm.Prim.u32_div_fin{}:
+      {==}
+    case Pm.Prim.u32_div_if{}:
+      {==}
+    case Pm.Prim.u32_div{}:
+      {==}
+    case Pm.Prim.u32_mod_fin{}:
+      {==}
+    case Pm.Prim.u32_mod_if{}:
+      {==}
+    case Pm.Prim.u32_mod{}:
+      {==}
+    case Pm.Prim.nat_divmod_go{}:
+      {==}
+    case Pm.Prim.nat_divmod{}:
       {==}
 
 def us.ranks(+p: Pm.Prim, +n: Nat, h: {le(I.depth(p), n) == True{} : Bool}) -> {ranks(G.us(p), n) == True{} : Bool}:

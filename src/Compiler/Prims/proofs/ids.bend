@@ -18,7 +18,9 @@ def all() -> List<&2, Pm.Prim>:
     Pm.Prim.word_zero{}, Pm.Prim.word_not{}, Pm.Prim.word_and{}, Pm.Prim.word_or{}, Pm.Prim.word_xor{}, Pm.Prim.word_shl_put{},
     Pm.Prim.word_shl{}, Pm.Prim.word_shr_pad{}, Pm.Prim.word_shr{}, Pm.Prim.word_cmp_fin{}, Pm.Prim.word_inc{}, Pm.Prim.word_adc{},
     Pm.Prim.word_add{}, Pm.Prim.word_sub{}, Pm.Prim.word_mul_go{}, Pm.Prim.word_mul{}, Pm.Prim.word_low{}, Pm.Prim.word_pad{},
-    Pm.Prim.u32_lit0{}]
+    Pm.Prim.u32_lit0{}, Pm.Prim.word_shl_out_con{}, Pm.Prim.word_shl_out{}, Pm.Prim.u32_divmod_go_fin{}, Pm.Prim.u32_divmod_go_shl{},
+    Pm.Prim.u32_divmod_go_rec{}, Pm.Prim.u32_divmod_go{}, Pm.Prim.u32_div_fin{}, Pm.Prim.u32_div_if{}, Pm.Prim.u32_div{},
+    Pm.Prim.u32_mod_fin{}, Pm.Prim.u32_mod_if{}, Pm.Prim.u32_mod{}, Pm.Prim.nat_divmod_go{}, Pm.Prim.nat_divmod{}]
 
 def nth(ps: List<&2, Pm.Prim>, n: Nat) -> Pm.Prim:
   match ps n:
@@ -177,6 +179,34 @@ def id.nth(p: Pm.Prim) -> {nth(all(), Pm.Prim.id(p)) == p : Pm.Prim}:
       {==}
     case Pm.Prim.u32_lit0{}:
       {==}
+    case Pm.Prim.word_shl_out_con{}:
+      {==}
+    case Pm.Prim.word_shl_out{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_fin{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_shl{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_rec{}:
+      {==}
+    case Pm.Prim.u32_divmod_go{}:
+      {==}
+    case Pm.Prim.u32_div_fin{}:
+      {==}
+    case Pm.Prim.u32_div_if{}:
+      {==}
+    case Pm.Prim.u32_div{}:
+      {==}
+    case Pm.Prim.u32_mod_fin{}:
+      {==}
+    case Pm.Prim.u32_mod_if{}:
+      {==}
+    case Pm.Prim.u32_mod{}:
+      {==}
+    case Pm.Prim.nat_divmod_go{}:
+      {==}
+    case Pm.Prim.nat_divmod{}:
+      {==}
 
 # primitives with the same number are the same
 def id.inj(+p: Pm.Prim, +q: Pm.Prim, h: {Pm.Prim.id(p) == Pm.Prim.id(q) : Nat}) -> {p == q : Pm.Prim}:
@@ -333,3 +363,31 @@ def depth(p: Pm.Prim) -> Nat:
       1n
     case Pm.Prim.u32_lit0{}:
       0n
+    case Pm.Prim.word_shl_out_con{}:
+      0n
+    case Pm.Prim.word_shl_out{}:
+      1n
+    case Pm.Prim.u32_divmod_go_fin{}:
+      6n
+    case Pm.Prim.u32_divmod_go_shl{}:
+      7n
+    case Pm.Prim.u32_divmod_go_rec{}:
+      8n
+    case Pm.Prim.u32_divmod_go{}:
+      9n
+    case Pm.Prim.u32_div_fin{}:
+      0n
+    case Pm.Prim.u32_div_if{}:
+      10n
+    case Pm.Prim.u32_div{}:
+      11n
+    case Pm.Prim.u32_mod_fin{}:
+      0n
+    case Pm.Prim.u32_mod_if{}:
+      10n
+    case Pm.Prim.u32_mod{}:
+      11n
+    case Pm.Prim.nat_divmod_go{}:
+      0n
+    case Pm.Prim.nat_divmod{}:
+      1n

@@ -187,6 +187,34 @@ def all.size(p: Pm.Prim, -ns: List<&2, List<&2, Word(8n)>>) -> {Size.ok(Fc.Def.a
       {==}
     case Pm.Prim.u32_lit0{}:
       {==}
+    case Pm.Prim.word_shl_out_con{}:
+      {==}
+    case Pm.Prim.word_shl_out{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_fin{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_shl{}:
+      {==}
+    case Pm.Prim.u32_divmod_go_rec{}:
+      {==}
+    case Pm.Prim.u32_divmod_go{}:
+      {==}
+    case Pm.Prim.u32_div_fin{}:
+      {==}
+    case Pm.Prim.u32_div_if{}:
+      {==}
+    case Pm.Prim.u32_div{}:
+      {==}
+    case Pm.Prim.u32_mod_fin{}:
+      {==}
+    case Pm.Prim.u32_mod_if{}:
+      {==}
+    case Pm.Prim.u32_mod{}:
+      {==}
+    case Pm.Prim.nat_divmod_go{}:
+      {==}
+    case Pm.Prim.nat_divmod{}:
+      {==}
 
 def size.has(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +p: Pm.Prim, +b: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, h: Pr.Has(ds, k, p)) -> {Size.ok(Fc.Def.args(Nv.Term.is_fun(v), v), Fc.Arith.of(p)) == True{} : Bool}:
   (+ns, hb) = h

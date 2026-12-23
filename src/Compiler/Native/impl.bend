@@ -40,9 +40,14 @@ type Prim is Data:
   Prim.nat_double{}
   # the Nat before one that is not 0
   Prim.nat_pred{}
+  # what Nat.divmod gives: the quotient and the remainder
+  Prim.nat_div{}
+  Prim.nat_mod{}
   Prim.u32_add{}
   Prim.u32_sub{}
   Prim.u32_mul{}
+  Prim.u32_div{}
+  Prim.u32_mod{}
   Prim.u32_and{}
   Prim.u32_or{}
   Prim.u32_xor{}
@@ -390,6 +395,10 @@ def Name.eq() -> List<&2, Word(8n)>:
 def Name.gt() -> List<&2, Word(8n)>:
   [Sd.Byte.from_u32(71), Sd.Byte.from_u32(84)]
 
+# Tuple, the constructor of a pair
+def Name.tuple() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(84), Sd.Byte.from_u32(117), Sd.Byte.from_u32(112), Sd.Byte.from_u32(108), Sd.Byte.from_u32(101)]
+
 def Name.bool(b: Bool) -> List<&2, Word(8n)>:
   match b:
     case True{}:
@@ -662,6 +671,10 @@ def Prim.num(p: Prim) -> Num:
       Num.nat{}
     case Prim.nat_pred{}:
       Num.nat{}
+    case Prim.nat_div{}:
+      Num.nat{}
+    case Prim.nat_mod{}:
+      Num.nat{}
     case Prim.u32_to_nat{}:
       Num.nat{}
     case Prim.word_nat{_}:
@@ -705,12 +718,20 @@ def Prim.run(p: Prim, x: Number, y: Number) -> Maybe<&2, Number>:
       Some{Number.nat{Nat.double(a)}}
     case Prim.nat_pred{} Number.nat{1n+a} _:
       Some{Number.nat{a}}
+    case Prim.nat_div{} Number.nat{a} Number.nat{b}:
+      Some{Number.nat{Nat.div(a, b)}}
+    case Prim.nat_mod{} Number.nat{a} Number.nat{b}:
+      Some{Number.nat{Nat.mod(a, b)}}
     case Prim.u32_add{} Number.u32{a} Number.u32{b}:
       Some{Number.u32{U32.add(a, b)}}
     case Prim.u32_sub{} Number.u32{a} Number.u32{b}:
       Some{Number.u32{U32.sub(a, b)}}
     case Prim.u32_mul{} Number.u32{a} Number.u32{b}:
       Some{Number.u32{U32.mul(a, b)}}
+    case Prim.u32_div{} Number.u32{a} Number.u32{b}:
+      Some{Number.u32{U32.div(a, b)}}
+    case Prim.u32_mod{} Number.u32{a} Number.u32{b}:
+      Some{Number.u32{U32.mod(a, b)}}
     case Prim.u32_and{} Number.u32{a} Number.u32{b}:
       Some{Number.u32{U32.and(a, b)}}
     case Prim.u32_or{} Number.u32{a} Number.u32{b}:
@@ -837,11 +858,19 @@ def Prim.is_two(p: Prim) -> Bool:
       True{}
     case Prim.nat_mul{}:
       True{}
+    case Prim.nat_div{}:
+      True{}
+    case Prim.nat_mod{}:
+      True{}
     case Prim.u32_add{}:
       True{}
     case Prim.u32_sub{}:
       True{}
     case Prim.u32_mul{}:
+      True{}
+    case Prim.u32_div{}:
+      True{}
+    case Prim.u32_mod{}:
       True{}
     case Prim.u32_and{}:
       True{}

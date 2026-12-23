@@ -26,6 +26,10 @@ def Opcode.next(o: Em.Opcode) -> Maybe<&2, Em.Opcode>:
     case Em.Opcode.sub{}:
       Some{Em.Opcode.mul{}}
     case Em.Opcode.mul{}:
+      Some{Em.Opcode.div{}}
+    case Em.Opcode.div{}:
+      Some{Em.Opcode.rem{}}
+    case Em.Opcode.rem{}:
       Some{Em.Opcode.and{}}
     case Em.Opcode.and{}:
       Some{Em.Opcode.or{}}

@@ -87,6 +87,8 @@ type X is Data:
   # the call of the def k with the arguments as, which gives r
   X.f{k: List<&2, Word(8n)>, as: X, r: Bk.Term}
   X.ann{x: X, T: Bk.Term}
+  # a let of x in f, which is y then
+  X.let{q: Bk.Quan, x: X, f: Bk.Term, y: X}
   # a list of arguments: live ones, and dead ones
   X.nil{}
   X.arg{q: Bk.Quan, x: X, rest: X}
@@ -111,6 +113,8 @@ def X.tm(x: X, f: Bk.Term) -> Bk.Term:
       X.tm(as, Bk.Term.Ref{k})
     case X.ann{x0, T}:
       Bk.Term.Ann{X.tm(x0, Bk.Term.Efq{}), T}
+    case X.let{q, x0, g, _}:
+      Bk.Term.Let{q, X.tm(x0, Bk.Term.Efq{}), g}
     case X.nil{}:
       f
     case X.arg{q, x0, rest}:
@@ -130,6 +134,8 @@ def X.res(x: X) -> Bk.Term:
       r
     case X.ann{x0, _}:
       X.res(x0)
+    case X.let{_, _, _, y}:
+      X.res(y)
     case _:
       Bk.Term.Efq{}
 
@@ -156,6 +162,8 @@ def X.ok(-ds: List<&2, Bk.Def>, x: X, m: Bool) -> Data:
       K.P2(X.ok(ds, as, False{}), Cl<ds, k, X.vals(as), r>)
     case X.ann{x0, _} True{}:
       X.ok(ds, x0, True{})
+    case X.let{q, +x0, g, +y} True{}:
+      K.P2(K.P2(C.Live(q), X.ok(ds, x0, True{})), K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, X.ok(ds, y, True{})))
     case X.nil{} False{}:
       Unit
     case X.arg{q, x0, rest} False{}:
@@ -202,6 +210,8 @@ def tm.run(as: X, +ds: List<&2, Bk.Def>, +t: Bk.Term, +v: Bk.Term, h: K.Rn(ds, t
     case X.f{_, _, _}:
       K.rn.refl(ds, X.tm(as, t))
     case X.ann{_, _}:
+      K.rn.refl(ds, X.tm(as, t))
+    case X.let{_, _, _, _}:
       K.rn.refl(ds, X.tm(as, t))
 
 def flat.snoc(ys: List<&2, El.Arg>, +q: Bk.Quan, +x: Bk.Term) -> {W.flat(L.app(ys, [El.Arg{q, x}])) == snoc(W.flat(ys), W.A.of(q, x)) : List<&2, W.A>}:
@@ -272,6 +282,8 @@ def args.run(as: X, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +b: Bk.Term, 
       Empty.absurd(K.Rn(ds, X.tm(X.f{x0, x1, x2}, f), u), hs)
     case X.ann{+x0, +x1}:
       Empty.absurd(K.Rn(ds, X.tm(X.ann{x0, x1}, f), u), hs)
+    case X.let{+x0, +x1, +x2, +x3}:
+      Empty.absurd(K.Rn(ds, X.tm(X.let{x0, x1, x2, x3}, f), u), hs)
 
 # a call whose arguments evaluate
 def f.run(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +as: X, +r: Bk.Term, hs: Evs(ds, as), c: Cl<ds, k, X.vals(as), r>) -> Ev(ds, X.tm(as, Bk.Term.Ref{k}), r):
@@ -309,6 +321,12 @@ def ann.ev(+ds: List<&2, Bk.Def>, -x: Bk.Term, -T: Bk.Term, -v: Bk.Term, h: Ev(d
   (r, p) = h
   (K.rn.step(ds, Bk.Term.Ann{x, T}, x, v, {==}, r), p)
 
+def let.ev(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +x: Bk.Term, +v: Bk.Term, +g: Bk.Term, +t: Bk.Term, +w: Bk.Term, +hq: C.Live(q), h: Ev(ds, x, v), e: {El.Term.inst(g, v) == t : Bk.Term}, i: Ev(ds, t, w)) -> Ev(ds, Bk.Term.Let{q, x, g}, w):
+  (r, +p) = h
+  (s, pw) = i
+  (K.rn.trans(ds, Bk.Term.Let{q, x, g}, Bk.Term.Let{q, v, g}, w, C.plug.run(C.Cx.let{q, g}, ds, x, v, hq, r),
+    K.rn.step(ds, Bk.Term.Let{q, v, g}, El.Term.inst(g, v), w, C.let.step(ds, q, v, g, hq, p), (%Equal.sym(Bk.Term, El.Term.inst(g, v), t, e) : K.Rn(ds, _, w); s))), pw)
+
 def ev(x: X, m: Bool, +ds: List<&2, Bk.Def>, h: X.ok(ds, x, m)) -> Sem(ds, x, m):
   match x m:
     case X.v{+t} True{}:
@@ -323,6 +341,9 @@ def ev(x: X, m: Bool, +ds: List<&2, Bk.Def>, h: X.ok(ds, x, m)) -> Sem(ds, x, m)
       f.run(ds, k, as, r, ev(as, False{}, ds, ha), hc)
     case X.ann{+x0, +T} True{}:
       ann.ev(ds, X.tm(x0, Bk.Term.Efq{}), T, X.res(x0), ev(x0, True{}, ds, h))
+    case X.let{+q, +x0, +g, +y} True{}:
+      ((hq, hx), (he, hy)) = h
+      let.ev(ds, q, X.tm(x0, Bk.Term.Efq{}), X.res(x0), g, X.tm(y, Bk.Term.Efq{}), X.res(y), hq, ev(x0, True{}, ds, hx), he, ev(y, True{}, ds, hy))
     case X.nil{} False{}:
       Unit{}
     case X.arg{+q, +x0, +rest} False{}:
@@ -339,6 +360,8 @@ def ev(x: X, m: Bool, +ds: List<&2, Bk.Def>, h: X.ok(ds, x, m)) -> Sem(ds, x, m)
     case X.f{+k, +as, +r} False{}:
       h
     case X.ann{+x0, +T} False{}:
+      h
+    case X.let{+q, +x0, +g, +y} False{}:
       h
     case X.nil{} True{}:
       Empty.absurd(Sem(ds, X.nil{}, True{}), h)

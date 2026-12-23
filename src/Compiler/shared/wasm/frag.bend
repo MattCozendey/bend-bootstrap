@@ -136,6 +136,14 @@ def amount.is(+h: U32, +l: U32) -> {Amount(h, l) == In.Int.mod_width(64n, H.W64(
 def amount(+h: U32, +k: Nat, +g: {Nat.is_lt(k, 64n) == True{} : Bool}, +f: {N.fits(32n, k) == True{} : Bool}) -> {Amount(h, U32.from_nat(k)) == k : Nat}:
   Equal.trans(Nat, Amount(h, U32.from_nat(k)), In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))), k, amount.is(h, U32.from_nat(k)), Am.amount(h, k, g, f))
 
+# a division by 0 traps
+def Div.exec(zero: Bool, x: El) -> Maybe<&2, El>:
+  match zero:
+    case True{}:
+      None{}
+    case False{}:
+      Some{x}
+
 # x o y, of the halves h1, l1 and h2, l2
 def Bin.exec(o: Sx.Wasm.Binop, +h1: U32, +l1: U32, +h2: U32, +l2: U32) -> Maybe<&2, El>:
   match o:
@@ -145,6 +153,10 @@ def Bin.exec(o: Sx.Wasm.Binop, +h1: U32, +l1: U32, +h2: U32, +l2: U32) -> Maybe<
       Some{El.w{H.minus(h1, h2, U32.is_ge(l1, l2)), U32.sub(l1, l2)}}
     case Sx.Wasm.Binop.mul{}:
       Some{El.w{H.hi(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2))), H.lo(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)))}}
+    case Sx.Wasm.Binop.div{False{}}:
+      Div.exec(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), El.w{H.hi(H.Quot(h1, l1, h2, l2)), H.lo(H.Quot(h1, l1, h2, l2))})
+    case Sx.Wasm.Binop.rem{False{}}:
+      Div.exec(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), El.w{H.hi(H.Rest(h1, l1, h2, l2)), H.lo(H.Rest(h1, l1, h2, l2))})
     case Sx.Wasm.Binop.and{}:
       Some{El.w{U32.and(h1, h2), U32.and(l1, l2)}}
     case Sx.Wasm.Binop.or{}:
@@ -261,6 +273,28 @@ def El.word(x: El) -> Word(64n):
 def some.eq(-a: Word(64n), -b: Word(64n), h: {a == b : Word(64n)}) -> {Some{a} == Some{b} : Maybe<&2, Word(64n)>}:
   Equal.cong(Word(64n), Maybe<&2, Word(64n)>, w => Some{w}, a, b, h)
 
+def div.of(z: Bool, +h1: U32, +l1: U32, +h2: U32, +l2: U32, +x: El, e: {Sd.Word.is_zero(64n, H.W64(h2, l2)) == z : Bool}, h: {Div.exec(z, El.w{H.hi(H.Quot(h1, l1, h2, l2)), H.lo(H.Quot(h1, l1, h2, l2))}) == Some{x} : Maybe<&2, El>}) ->
+  K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}):
+  match z:
+    case True{}:
+      K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}), x, h)
+    case False{}:
+      +w = H.Quot(h1, l1, h2, l2)
+      %K.some.inj(El, El.w{H.hi(w), H.lo(w)}, x, h) : K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value})
+      ((%Equal.sym(Bool, Sd.Word.is_zero(64n, H.W64(h2, l2)), False{}, e) : {In.Int.div_u.if(64n, _, H.W64(h1, l1), H.W64(h2, l2)) == Some{H.W64(H.hi(w), H.lo(w))} : Maybe<&2, Word(64n)>};
+          some.eq(w, H.W64(H.hi(w), H.lo(w)), Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w)))), {==})
+
+def rem.of(z: Bool, +h1: U32, +l1: U32, +h2: U32, +l2: U32, +x: El, e: {Sd.Word.is_zero(64n, H.W64(h2, l2)) == z : Bool}, h: {Div.exec(z, El.w{H.hi(H.Rest(h1, l1, h2, l2)), H.lo(H.Rest(h1, l1, h2, l2))}) == Some{x} : Maybe<&2, El>}) ->
+  K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}):
+  match z:
+    case True{}:
+      K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}), x, h)
+    case False{}:
+      +w = H.Rest(h1, l1, h2, l2)
+      %K.some.inj(El, El.w{H.hi(w), H.lo(w)}, x, h) : K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value})
+      ((%Equal.sym(Bool, Sd.Word.is_zero(64n, H.W64(h2, l2)), False{}, e) : {In.Int.rem_u.if(64n, _, H.W64(h1, l1), H.W64(h2, l2)) == Some{H.W64(H.hi(w), H.lo(w))} : Maybe<&2, Word(64n)>};
+          some.eq(w, H.W64(H.hi(w), H.lo(w)), Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w)))), {==})
+
 # x is the word that o gives
 def bin.of(o: Sx.Wasm.Binop, +h1: U32, +l1: U32, +h2: U32, +l2: U32, +x: El, h: {Bin.exec(o, h1, l1, h2, l2) == Some{x} : Maybe<&2, El>}) ->
   K.P2({Ex.Wasm.ibinop(64n, o, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}):
@@ -277,11 +311,11 @@ def bin.of(o: Sx.Wasm.Binop, +h1: U32, +l1: U32, +h2: U32, +l2: U32, +x: El, h: 
     case Sx.Wasm.Binop.div{True{}}:
       K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{True{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}), x, h)
     case Sx.Wasm.Binop.div{False{}}:
-      K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}), x, h)
+      div.of(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), h1, l1, h2, l2, x, H.is_zero(h2, l2), h)
     case Sx.Wasm.Binop.rem{True{}}:
       K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{True{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}), x, h)
     case Sx.Wasm.Binop.rem{False{}}:
-      K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x)) == El.val(x) : Sx.Wasm.Value}), x, h)
+      rem.of(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), h1, l1, h2, l2, x, H.is_zero(h2, l2), h)
     case Sx.Wasm.Binop.and{}:
       %K.some.inj(El, El.w{U32.and(h1, h2), U32.and(l1, l2)}, x, h) : K.P2({Some{Word.and(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value})
       (some.eq(Word.and(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(U32.and(h1, h2), U32.and(l1, l2)), H.and(h1, l1, h2, l2)), {==})

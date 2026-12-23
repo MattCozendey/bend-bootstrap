@@ -30,6 +30,8 @@ type Opcode is Data:
   Opcode.add{}
   Opcode.sub{}
   Opcode.mul{}
+  Opcode.div{}
+  Opcode.rem{}
   Opcode.and{}
   Opcode.or{}
   Opcode.xor{}
@@ -621,6 +623,14 @@ def Prim.mid(p: Nt.Prim, ps: List<&2, Instr>) -> List<&2, Instr>:
   match p:
     case Nt.Prim.nat_mul{}:
       Put.low(ps)
+    case Nt.Prim.nat_div{}:
+      Put.low(ps)
+    case Nt.Prim.nat_mod{}:
+      Put.low(ps)
+    case Nt.Prim.u32_div{}:
+      Put.low(ps)
+    case Nt.Prim.u32_mod{}:
+      Put.low(ps)
     case Nt.Prim.u32_add{}:
       Put.wrap(ps)
     case Nt.Prim.u32_sub{}:
@@ -643,6 +653,12 @@ def Sum.nat(+t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
 def Shift.put(o: Opcode, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
   Put.tee(t, Put.op(o, I64(0, 0, Put.get(t, Put.low(I64(0, 64, Put.lt(Put.select(Put.wrap(Low.u32(ps))))))))))
 
+# what the instruction o, a division, gives for a number below 2^32 and the low half of a word,
+# as a number of the kind k. For 0 it divides by 2^32: the quotient is 0 then, and the
+# remainder the first number, as Base says
+def Div.put(o: Opcode, k: U32, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+  Put.tee(t, Put.low(I64(1, 0, Put.get(t, Put.wrap(Put.op(Opcode.eqz32{}, Put.op(Opcode.eqz32{}, Put.select(Put.op(o, I64(Hi(k, Flag.data()), 0, Put.or(ps)))))))))))
+
 def Prim.fin(p: Nt.Prim, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
   match p:
     case Nt.Prim.nat_add{}:
@@ -661,6 +677,14 @@ def Prim.fin(p: Nt.Prim, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
       Put.wrap(Put.op(Opcode.sub32{}, Low.u32(ps)))
     case Nt.Prim.u32_mul{}:
       Put.wrap(Put.op(Opcode.mul32{}, Low.u32(ps)))
+    case Nt.Prim.u32_div{}:
+      Div.put(Opcode.div{}, Kind.u32(), t, ps)
+    case Nt.Prim.u32_mod{}:
+      Div.put(Opcode.rem{}, Kind.u32(), t, ps)
+    case Nt.Prim.nat_div{}:
+      Div.put(Opcode.div{}, Kind.nat(), t, ps)
+    case Nt.Prim.nat_mod{}:
+      Div.put(Opcode.rem{}, Kind.nat(), t, ps)
     case Nt.Prim.u32_and{}:
       Put.and(ps)
     case Nt.Prim.u32_or{}:

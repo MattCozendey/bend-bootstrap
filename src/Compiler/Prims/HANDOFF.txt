@@ -2,7 +2,7 @@ PRIMS: STATE OF THE WORK
 ========================
 impl.bend  Prims.at(t, k): which primitive the def k of the defs t is. Def.prim(d, k, t): the same for a caller that
            has the def d of the name k in hand (Prims.at(t, k) is Def.prim(get(k, t), k, t)).
-spec.bend  42 laws, one for each primitive that the optimizer uses, and at_same (a book that changes). All filled.
+spec.bend  45 laws, one for each primitive that the optimizer uses, and at_same (a book that changes). All filled.
 proofs/    complete, no holes.
 
 HOW THE RECOGNITION WORKS
@@ -28,10 +28,10 @@ PROOFS (in the order in which they build on each other)
 - expr: Cl<ds, k, xs, r>: the call of the def k with the arguments xs gives r. E.cl proves it from the body of k and
   from a tree X of what the body does with these arguments.
 - good: Good<ds, p, n>: the def n of ds has the body of p, and so do the defs that it calls. I0 .. I4 take it apart.
-- plain, bool, nat, word, sum, u32, byte: one lemma for each primitive, from Good to Cl.
+- plain, bool, nat, word, sum, u32, byte, divide: one lemma for each primitive, from Good to Cl.
 - same: bodies that compare equal are equal. fit: what Def.fit says. ids: Prim.id says which primitive it is; depth.
 - sound: at.ok: Holds and Is(t, k, p) give Good<ds, p, k>.
-- laws: the 42 laws.
+- laws: the 45 laws.
 - depth, change: at_same. laws.bend imports change.bend, so that its fill is in reach.
 
 A NEW PRIMITIVE
@@ -40,6 +40,9 @@ A NEW PRIMITIVE
    lists of all primitives with {==} for each.
 3. a law in spec.bend, its lemma (see proofs/nat.bend for the shape) and its line in proofs/laws.bend.
 
-LEFT
-- U32.div, U32.mod, Nat.divmod, Nat.div, Nat.mod: rows and laws. U32.divmod.go.shl has a let, which Pat, Term.is_eq and
-  the tree X do not have yet. U32.div is 12 defs deep, so Prims.depth() grows (and the comment above it).
+DIVISION
+- U32.div and U32.mod are the primitives; what they call (U32.divmod.go and its parts) has rows only so that Prims.are
+  can compare it. Nat.divmod gives the pair of the quotient and the remainder, so Nat.div and Nat.mod need no row.
+- By 0: U32.div gives 0, U32.mod and Nat.divmod's remainder give the number itself. The laws say so for every b.
+- U32.divmod.go.shl has a let: Pat.let, Cx.let (ctx) and X.let (expr) are there for it.
+- U32.div is 12 defs deep: Prims.depth().

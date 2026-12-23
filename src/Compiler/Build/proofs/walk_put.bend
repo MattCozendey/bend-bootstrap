@@ -358,6 +358,14 @@ def prim_mid.keep(p: Nt.Prim, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(p
       h
     case Nt.Prim.nat_mul{}:
       h
+    case Nt.Prim.nat_div{}:
+      h
+    case Nt.Prim.nat_mod{}:
+      h
+    case Nt.Prim.u32_div{}:
+      h
+    case Nt.Prim.u32_mod{}:
+      h
     case Nt.Prim.nat_double{}:
       h
     case Nt.Prim.nat_pred{}:
@@ -408,6 +416,14 @@ def prim_fin.keep(p: Nt.Prim, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h
     case Nt.Prim.nat_sub{}:
       h
     case Nt.Prim.nat_mul{}:
+      h
+    case Nt.Prim.nat_div{}:
+      h
+    case Nt.Prim.nat_mod{}:
+      h
+    case Nt.Prim.u32_div{}:
+      h
+    case Nt.Prim.u32_mod{}:
       h
     case Nt.Prim.nat_double{}:
       h
@@ -666,6 +682,14 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.nat_sub{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.nat_sub{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.nat_mul{}}, +x, +y}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.nat_mul{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.nat_mul{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.nat_div{}}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.nat_div{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.nat_div{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.nat_mod{}}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.nat_mod{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.nat_mod{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_div{}}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_div{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_div{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_mod{}}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_mod{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_mod{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.nat_double{}}, +x, +y}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.nat_double{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.nat_double{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.nat_pred{}}, +x, +y}:

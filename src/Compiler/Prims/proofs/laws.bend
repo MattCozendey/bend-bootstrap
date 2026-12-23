@@ -17,6 +17,7 @@ import ./plain.bend as P
 import ./nat.bend as N
 import ./word.bend as Wd
 import ./u32.bend as U
+import ./divide.bend as Dv
 import ./byte.bend as By
 import ./sound.bend as So
 # the fill of the law at_same
@@ -98,6 +99,10 @@ def Sp.nat_max(ds, t, h, k, hp, q1, h1, q2, h2, x, y):
   give2(ds, k, q1, h1, q2, h2, Sp.T.nat(x), Sp.T.nat(y), Sp.T.nat(Nat.max(x, y)), P.nat(x), P.nat(y),
     N.max(ds, k, G.i0(ds, k, Pm.Prim.nat_max{}, So.at.ok(t, ds, h, k, Pm.Prim.nat_max{}, hp), {==}), x, y))
 
+def Sp.nat_divmod(ds, t, h, k, hp, q1, h1, q2, h2, x, y):
+  give2(ds, k, q1, h1, q2, h2, Sp.T.nat(x), Sp.T.nat(y), Sp.T.both(Sp.T.nat(Nat.div(x, y)), Sp.T.nat(Nat.mod(x, y))), P.nat(x), P.nat(y),
+    Dv.nat(ds, k, G.i1(ds, k, Pm.Prim.nat_divmod{}, Pm.Prim.nat_divmod_go{}, So.at.ok(t, ds, h, k, Pm.Prim.nat_divmod{}, hp), {==}), x, y))
+
 # Word
 # ----
 
@@ -123,6 +128,14 @@ def Sp.u32_sub(ds, t, h, k, hp, q1, h1, q2, h2, x, y):
 def Sp.u32_mul(ds, t, h, k, hp, q1, h1, q2, h2, x, y):
   give2(ds, k, q1, h1, q2, h2, Sp.T.u32(x), Sp.T.u32(y), Sp.T.u32(U32.mul(x, y)), P.u32(x), P.u32(y),
     U.mul(ds, k, G.i1(ds, k, Pm.Prim.u32_mul{}, Pm.Prim.word_mul{}, So.at.ok(t, ds, h, k, Pm.Prim.u32_mul{}, hp), {==}), x, y))
+
+def Sp.u32_div(ds, t, h, k, hp, q1, h1, q2, h2, x, y):
+  give2(ds, k, q1, h1, q2, h2, Sp.T.u32(x), Sp.T.u32(y), Sp.T.u32(U32.div(x, y)), P.u32(x), P.u32(y),
+    Dv.div(ds, k, G.i2(ds, k, Pm.Prim.u32_div{}, Pm.Prim.u32_div_if{}, Pm.Prim.u32_is_zero{}, So.at.ok(t, ds, h, k, Pm.Prim.u32_div{}, hp), {==}), x, y))
+
+def Sp.u32_mod(ds, t, h, k, hp, q1, h1, q2, h2, x, y):
+  give2(ds, k, q1, h1, q2, h2, Sp.T.u32(x), Sp.T.u32(y), Sp.T.u32(U32.mod(x, y)), P.u32(x), P.u32(y),
+    Dv.mod(ds, k, G.i2(ds, k, Pm.Prim.u32_mod{}, Pm.Prim.u32_mod_if{}, Pm.Prim.u32_is_zero{}, So.at.ok(t, ds, h, k, Pm.Prim.u32_mod{}, hp), {==}), x, y))
 
 def Sp.u32_and(ds, t, h, k, hp, q1, h1, q2, h2, x, y):
   give2(ds, k, q1, h1, q2, h2, Sp.T.u32(x), Sp.T.u32(y), Sp.T.u32(U32.and(x, y)), P.u32(x), P.u32(y),

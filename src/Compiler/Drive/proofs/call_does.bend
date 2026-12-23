@@ -113,13 +113,33 @@ def prim.kind(p: Nt.Prim, x: Nt.Number, y: Nt.Number) -> R.True(Gives(Nt.Prim.ru
       {==}
     case Nt.Prim.nat_sub{} Nt.Number.nat{_} Nt.Number.nat{_}:
       {==}
+    case Nt.Prim.nat_div{} Nt.Number.nat{_} Nt.Number.nat{_}:
+      {==}
+    case Nt.Prim.nat_mod{} Nt.Number.nat{_} Nt.Number.nat{_}:
+      {==}
     case Nt.Prim.nat_sub{} Nt.Number.nat{_} Nt.Number.u32{_}:
+      {==}
+    case Nt.Prim.nat_div{} Nt.Number.nat{_} Nt.Number.u32{_}:
+      {==}
+    case Nt.Prim.nat_mod{} Nt.Number.nat{_} Nt.Number.u32{_}:
       {==}
     case Nt.Prim.nat_sub{} Nt.Number.nat{_} Nt.Number.word{_, _}:
       {==}
+    case Nt.Prim.nat_div{} Nt.Number.nat{_} Nt.Number.word{_, _}:
+      {==}
+    case Nt.Prim.nat_mod{} Nt.Number.nat{_} Nt.Number.word{_, _}:
+      {==}
     case Nt.Prim.nat_sub{} Nt.Number.u32{_} _:
       {==}
+    case Nt.Prim.nat_div{} Nt.Number.u32{_} _:
+      {==}
+    case Nt.Prim.nat_mod{} Nt.Number.u32{_} _:
+      {==}
     case Nt.Prim.nat_sub{} Nt.Number.word{_, _} _:
+      {==}
+    case Nt.Prim.nat_div{} Nt.Number.word{_, _} _:
+      {==}
+    case Nt.Prim.nat_mod{} Nt.Number.word{_, _} _:
       {==}
     case Nt.Prim.nat_mul{} Nt.Number.nat{_} Nt.Number.nat{_}:
       {==}
@@ -165,13 +185,33 @@ def prim.kind(p: Nt.Prim, x: Nt.Number, y: Nt.Number) -> R.True(Gives(Nt.Prim.ru
       {==}
     case Nt.Prim.u32_mul{} Nt.Number.nat{_} _:
       {==}
+    case Nt.Prim.u32_div{} Nt.Number.nat{_} _:
+      {==}
+    case Nt.Prim.u32_mod{} Nt.Number.nat{_} _:
+      {==}
     case Nt.Prim.u32_mul{} Nt.Number.u32{_} Nt.Number.nat{_}:
+      {==}
+    case Nt.Prim.u32_div{} Nt.Number.u32{_} Nt.Number.nat{_}:
+      {==}
+    case Nt.Prim.u32_mod{} Nt.Number.u32{_} Nt.Number.nat{_}:
       {==}
     case Nt.Prim.u32_mul{} Nt.Number.u32{_} Nt.Number.u32{_}:
       {==}
+    case Nt.Prim.u32_div{} Nt.Number.u32{_} Nt.Number.u32{_}:
+      {==}
+    case Nt.Prim.u32_mod{} Nt.Number.u32{_} Nt.Number.u32{_}:
+      {==}
     case Nt.Prim.u32_mul{} Nt.Number.u32{_} Nt.Number.word{_, _}:
       {==}
+    case Nt.Prim.u32_div{} Nt.Number.u32{_} Nt.Number.word{_, _}:
+      {==}
+    case Nt.Prim.u32_mod{} Nt.Number.u32{_} Nt.Number.word{_, _}:
+      {==}
     case Nt.Prim.u32_mul{} Nt.Number.word{_, _} _:
+      {==}
+    case Nt.Prim.u32_div{} Nt.Number.word{_, _} _:
+      {==}
+    case Nt.Prim.u32_mod{} Nt.Number.word{_, _} _:
       {==}
     case Nt.Prim.u32_and{} Nt.Number.nat{_} _:
       {==}
@@ -679,6 +719,113 @@ def most.ok(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, e
 def kind.two(+a: Nt.Number, +b: Nt.Number, +u: Nt.Num, +k: Vn.Of(a, u), -c: Bool, q: {Nt.Rel.run(Nt.Rel.lt{}, a, b) == Some{c} : Maybe<&2, Bool>}) -> Vn.Of(b, u):
   (%Vn.num.eq(Nt.Num.of(a), u, k) : Vn.Of(b, _); lt.kind(a, b, c, q))
 
+# A quotient with its remainder
+# -----------------------------
+
+def num.term(z: Nt.Number) -> R.True(Ks.Val.is_term(D.K.num(z))):
+  match z:
+    case Nt.Number.nat{0n}:
+      {==}
+    case Nt.Number.nat{1n+_}:
+      {==}
+    case Nt.Number.u32{U32{_}}:
+      {==}
+    case Nt.Number.word{+n, w}:
+      match n:
+        case 0n:
+          {==}
+        case 1n+_:
+          match w:
+            case WCon{_, _}:
+              {==}
+
+# K held a pair, so it held its parts
+def big.fst(+u: Cd.Val, +w: Cd.Val, -x: R.Cx, h: Big(Nu.Pair.of(u, w), x)) -> Big(u, x):
+  (+n, p) = h
+  (e, l) = p
+  (n, (e, Li.lin([Wo.one(u), Wo.one(w), n], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}}}, Li.Ex.v{2n}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (l, {==}))))
+
+def big.snd(+u: Cd.Val, +w: Cd.Val, -x: R.Cx, h: Big(Nu.Pair.of(u, w), x)) -> Big(w, x):
+  (+n, p) = h
+  (e, l) = p
+  (n, (e, Li.lin([Wo.one(u), Wo.one(w), n], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (l, {==}))))
+
+# a number looks the same once the result has a name
+def prim.keeps(m: Maybe<&2, Fl.Val>, +t: Dr.Tab, +p: Nt.Prim, +s1: Dr.Sym, +s2: Dr.Sym, +s: Dr.Sym, -x: R.Cx, -env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), -a: Nt.Number, n: Num(t, s, x, r, a)) ->
+  Lit(Dr.Tab.look(Named.tab(Dr.Prim.named.of(m, t, p, s1, s2)), s), a):
+  match m:
+    case Some{_}:
+      (_, l) = n
+      l
+    case None{}:
+      (d, l) = n
+      +e = {Dr.Ent{None{}, Dr.Node.prim{p, s1, s2}, Dr.Sort.num{Nt.Prim.num(p)}, None{}} : Dr.Ent}
+      %Equal.sym(Dr.Look, Dr.Tab.look(Dr.Tab.add(t, e), s), Dr.Tab.look(t, s), look.old(s, t, e, x, env, r, h, D.K.num(a), d)) : Lit(_, a)
+      l
+
+def two.den(+kd: List<&2, Cd.Def>, +r: D.Rho(), +q: Dr.Sym, +z: Dr.Sym, +u: Cd.Val, +w: Cd.Val, du: R.Is(D.Sym.den(kd, r, q), u), dw: R.Is(D.Sym.den(kd, r, z), w)) -> R.Is(D.Syms.den(kd, r, [q, z]), Cd.Val.con{u, Cd.Val.con{w, Cd.Val.nil{}}}):
+  %Equal.sym(Maybe<&2, Cd.Val>, D.Sym.den(kd, r, q), Some{u}, du) : R.Is(Cd.Atom.vals.con(_, Cd.Atom.vals.con(D.Sym.den(kd, r, z), Some{Cd.Val.nil{}})), Cd.Val.con{u, Cd.Val.con{w, Cd.Val.nil{}}})
+  %Equal.sym(Maybe<&2, Cd.Val>, D.Sym.den(kd, r, z), Some{w}, dw) : R.Is(Cd.Atom.vals.con(Some{u}, Cd.Atom.vals.con(_, Some{Cd.Val.nil{}})), Cd.Val.con{u, Cd.Val.con{w, Cd.Val.nil{}}})
+  {==}
+
+def two.terms(+i: Nt.Number, +j: Nt.Number) -> R.True(Ks.Val.are_terms(Cd.Val.con{D.K.num(i), Cd.Val.con{D.K.num(j), Cd.Val.nil{}}})):
+  %Equal.sym(Bool, Ks.Val.is_term(D.K.num(i)), True{}, num.term(i)) : R.True(Bool.and(_, Bool.and(Ks.Val.is_term(D.K.num(j)), True{})))
+  %Equal.sym(Bool, Ks.Val.is_term(D.K.num(j)), True{}, num.term(j)) : R.True(Bool.and(_, True{}))
+  {==}
+
+def two.clean(+i: Nt.Number, +j: Nt.Number) -> R.True(Ks.Val.is_clean(D.K.row(Cd.Val.con{D.K.num(i), Cd.Val.con{D.K.num(j), Cd.Val.nil{}}}))):
+  %Equal.sym(Bool, Ks.Val.is_clean(D.K.num(i)), True{}, Vd.num.clean(i)) : R.True(Bool.and(_, Bool.and(Ks.Val.is_clean(D.K.num(j)), True{})))
+  %Equal.sym(Bool, Ks.Val.is_clean(D.K.num(j)), True{}, Vd.num.clean(j)) : R.True(Bool.and(_, True{}))
+  {==}
+
+# the pair, once the quotient i has the name q and the remainder j has a name
+def pair.next(n2: Dr.Named, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +q: Dr.Sym, +i: Nt.Number, +j: Nt.Number, +dq: R.Is(D.Sym.den(R.Cx.defs(x), r, q), D.K.num(i)), mk: A.Makes(n2, x, env, r, D.K.num(j))) ->
+  A.Makes(Dr.Named.with(n2, z => t3 => Dr.Ctor.named(t3, Nt.Name.tuple(), [q, z])), x, env, r, Nu.Pair.of(D.K.num(i), D.K.num(j))):
+  match n2:
+    case Dr.Named{+z, +t3}:
+      (+p, b1) = mk
+      (+g, b2) = b1
+      +kd = R.Cx.defs(x)
+      Ki.p2.use(R.TabOk(t3, x, env, p), R.Is(D.Sym.den(kd, p, z), D.K.num(j)), A.Makes(Dr.Ctor.named(t3, Nt.Name.tuple(), [q, z]), x, env, r, Nu.Pair.of(D.K.num(i), D.K.num(j))), b2,
+        tb => dz => makes.trans(Dr.Ctor.named(t3, Nt.Name.tuple(), [q, z]), x, env, r, p, g, Nu.Pair.of(D.K.num(i), D.K.num(j)),
+          Np.ctor.named(t3, x, env, p, tb, Nt.Name.tuple(), [q, z], Cd.Val.con{D.K.num(i), Cd.Val.con{D.K.num(j), Cd.Val.nil{}}}, two.den(kd, p, q, z, D.K.num(i), D.K.num(j), T.sym.grow(kd, r, p, g, q, D.K.num(i), dq), dz), two.terms(i, j), two.clean(i, j))))
+
+# the same, once the quotient has a name
+def divmod.next(n1: Dr.Named, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +s1: Dr.Sym, +s2: Dr.Sym, +a: Nt.Number, +b: Nt.Number, +d1: R.Is(D.Sym.den(R.Cx.defs(x), r, s1), D.K.num(a)), +d2: R.Is(D.Sym.den(R.Cx.defs(x), r, s2), D.K.num(b)),
+  +i: Nt.Number, +j: Nt.Number, mk: A.Makes(n1, x, env, r, D.K.num(i)), l1: Lit(Dr.Tab.look(Named.tab(n1), s1), a), l2: Lit(Dr.Tab.look(Named.tab(n1), s2), b), +e: {Nt.Prim.run(Nt.Prim.nat_mod{}, a, b) == Some{j} : Maybe<&2, Nt.Number>}, g2: Big(D.K.num(j), x)) ->
+  A.Makes(Dr.Named.with(n1, +q => t2 => Dr.Named.with(Dr.Prim.named(t2, Nt.Prim.nat_mod{}, s1, s2), z => t3 => Dr.Ctor.named(t3, Nt.Name.tuple(), [q, z]))), x, env, r, Nu.Pair.of(D.K.num(i), D.K.num(j))):
+  match n1:
+    case Dr.Named{+q, +t2}:
+      (+p, b1) = mk
+      (+g, b2) = b1
+      +kd = R.Cx.defs(x)
+      +v = Nu.Pair.of(D.K.num(i), D.K.num(j))
+      Ki.p2.use(R.TabOk(t2, x, env, p), R.Is(D.Sym.den(kd, p, q), D.K.num(i)), A.Makes(Dr.Named.with(Dr.Prim.named(t2, Nt.Prim.nat_mod{}, s1, s2), z => t3 => Dr.Ctor.named(t3, Nt.Name.tuple(), [q, z])), x, env, r, v), b2,
+        tb => dq => makes.trans(Dr.Named.with(Dr.Prim.named(t2, Nt.Prim.nat_mod{}, s1, s2), z => t3 => Dr.Ctor.named(t3, Nt.Name.tuple(), [q, z])), x, env, r, p, g, v,
+          pair.next(Dr.Prim.named(t2, Nt.Prim.nat_mod{}, s1, s2), x, env, p, q, i, j, dq,
+            prim.ok(Dr.Prim.fold(Nt.Prim.nat_mod{}, Dr.Tab.look(t2, s1), Dr.Tab.look(t2, s2)), t2, x, env, p, tb, Nt.Prim.nat_mod{}, s1, s2, a, b, j, T.sym.grow(kd, r, p, g, s1, D.K.num(a), d1), T.sym.grow(kd, r, p, g, s2, D.K.num(b), d2), e,
+              prim.fold(Dr.Tab.look(t2, s1), Dr.Tab.look(t2, s2), Nt.Prim.nat_mod{}, a, b, j, e, l1, l2), g2))))
+
+def pair.use(m: Maybe<&2, Nt.Number>, n: Maybe<&2, Nt.Number>, -G: Cd.Val -> Type, -v: Cd.Val, e: {Nu.Pair.val(Nu.Num.val(m), Nu.Num.val(n)) == Some{v} : Maybe<&2, Cd.Val>},
+  f: @+i: Nt.Number -> @+j: Nt.Number -> @+q1: {m == Some{i} : Maybe<&2, Nt.Number>} -> @+q2: {n == Some{j} : Maybe<&2, Nt.Number>} -> G(Nu.Pair.of(D.K.num(i), D.K.num(j)))) -> G(v):
+  match m n:
+    case Some{+i} Some{+j}:
+      (%Ki.some.inj(Cd.Val, Nu.Pair.of(D.K.num(i), D.K.num(j)), v, e) : G(_); f(i, j, {==}, {==}))
+    case Some{_} None{}:
+      Ki.none.some(Cd.Val, G(v), v, e)
+    case None{} _:
+      Ki.none.some(Cd.Val, G(v), v, e)
+
+def divmod.ok(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +s1: Dr.Sym, +s2: Dr.Sym, +a: Nt.Number, +b: Nt.Number, +n1: Num(t, s1, x, r, a), +n2: Num(t, s2, x, r, b), -v: Cd.Val,
+  e: {Nu.Does.val(Fc.Does.divmod{}, a, b) == Some{v} : Maybe<&2, Cd.Val>}, g: Big(v, x)) -> A.Makes(Dr.Divmod.named(t, s1, s2), x, env, r, v):
+  +d1 = {num.den(t, s1, x, r, a, n1) : R.Is(D.Sym.den(R.Cx.defs(x), r, s1), D.K.num(a))}
+  +d2 = {num.den(t, s2, x, r, b, n2) : R.Is(D.Sym.den(R.Cx.defs(x), r, s2), D.K.num(b))}
+  +m = Dr.Prim.fold(Nt.Prim.nat_div{}, Dr.Tab.look(t, s1), Dr.Tab.look(t, s2))
+  pair.use(Nt.Prim.run(Nt.Prim.nat_div{}, a, b), Nt.Prim.run(Nt.Prim.nat_mod{}, a, b), w => @+g: Big(w, x) -> A.Makes(Dr.Divmod.named(t, s1, s2), x, env, r, w), v, e,
+    i => j => q1 => q2 => g => divmod.next(Dr.Prim.named.of(m, t, Nt.Prim.nat_div{}, s1, s2), x, env, r, s1, s2, a, b, d1, d2, i, j,
+      prim.ok(m, t, x, env, r, h, Nt.Prim.nat_div{}, s1, s2, a, b, i, d1, d2, q1, prim.fold(Dr.Tab.look(t, s1), Dr.Tab.look(t, s2), Nt.Prim.nat_div{}, a, b, i, q1, num.lit(t, s1, x, r, a, n1), num.lit(t, s2, x, r, b, n2)), big.fst(D.K.num(i), D.K.num(j), x, g)),
+      prim.keeps(m, t, Nt.Prim.nat_div{}, s1, s2, s1, x, env, r, h, a, n1), prim.keeps(m, t, Nt.Prim.nat_div{}, s1, s2, s2, x, env, r, h, b, n2), q2, big.snd(D.K.num(i), D.K.num(j), x, g)))(g)
+
 # All operations
 # --------------
 
@@ -709,3 +856,5 @@ def does.ok(d: Fc.Does, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.T
       most.ok(t, x, env, r, h, u, s1, s2, s2, s1, a, b, b, a, n1, n2, num.den(t, s2, x, r, b, n2), num.den(t, s1, x, r, a, n1), c => q => (kind.two(a, b, u, k, c, q), k), v, e, g)
     case Fc.Does.min{}:
       most.ok(t, x, env, r, h, u, s1, s2, s1, s2, a, b, a, b, n1, n2, num.den(t, s1, x, r, a, n1), num.den(t, s2, x, r, b, n2), c => q => (k, kind.two(a, b, u, k, c, q)), v, e, g)
+    case Fc.Does.divmod{}:
+      divmod.ok(t, x, env, r, h, s1, s2, a, b, n1, n2, v, e, g)

@@ -179,8 +179,51 @@ def term.eq(a: Bk.Term, b: Bk.Term, +h: {Pm.Term.is_eq(a, b) == True{} : Bool}) 
       K.ff({Bk.Term.Ann{x0, x1} == Bk.Term.Rfl{} : Bk.Term}, h)
     case Bk.Term.Ann{+x0, +x1} Bk.Term.Rwt{+y0, +y1, +y2}:
       K.ff({Bk.Term.Ann{x0, x1} == Bk.Term.Rwt{y0, y1, y2} : Bk.Term}, h)
-    case Bk.Term.Let{+x0, +x1, +x2} +b0:
-      K.ff({Bk.Term.Let{x0, x1, x2} == b0 : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Var{+y0}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Var{y0} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Ref{+y0}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Ref{y0} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Ann{+y0, +y1}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Ann{y0, y1} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Let{+y0, +y1, +y2}:
+      +h0 = all.l(Pm.Quan.is_eq(x0, y0), u => Pm.Bool.all(Pm.Term.is_eq(x1, y1), u => Pm.Term.is_eq(x2, y2)), h)
+      +r0 = {all.r(Pm.Quan.is_eq(x0, y0), u => Pm.Bool.all(Pm.Term.is_eq(x1, y1), u => Pm.Term.is_eq(x2, y2)), h) : {Pm.Bool.all(Pm.Term.is_eq(x1, y1), u => Pm.Term.is_eq(x2, y2)) == True{} : Bool}}
+      +h1 = all.l(Pm.Term.is_eq(x1, y1), u => Pm.Term.is_eq(x2, y2), r0)
+      +h2 = {all.r(Pm.Term.is_eq(x1, y1), u => Pm.Term.is_eq(x2, y2), r0) : {Pm.Term.is_eq(x2, y2) == True{} : Bool}}
+      %quan.eq(x0, y0, h0) : {Bk.Term.Let{x0, x1, x2} == Bk.Term.Let{_, y1, y2} : Bk.Term}
+      %term.eq(x1, y1, h1) : {Bk.Term.Let{x0, x1, x2} == Bk.Term.Let{x0, _, y2} : Bk.Term}
+      %term.eq(x2, y2, h2) : {Bk.Term.Let{x0, x1, x2} == Bk.Term.Let{x0, x1, _} : Bk.Term}
+      {==}
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Typ{+y0}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Typ{y0} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Min{+y0, +y1}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Min{y0, y1} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.All{+y0, +y1, +y2}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.All{y0, y1, y2} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Lam{+y0, +y1}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Lam{y0, y1} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.App{+y0, +y1, +y2}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.App{y0, y1, y2} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Sig{+y0, +y1, +y2}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Sig{y0, y1, y2} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Tup{+y0, +y1, +y2}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Tup{y0, y1, y2} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Prj{+y0}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Prj{y0} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Enu{+y0}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Enu{y0} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Lab{+y0}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Lab{y0} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Mat{+y0, +y1, +y2}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Mat{y0, y1, y2} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Efq{}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Efq{} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Eql{+y0, +y1, +y2}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Eql{y0, y1, y2} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Rfl{}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Rfl{} : Bk.Term}, h)
+    case Bk.Term.Let{+x0, +x1, +x2} Bk.Term.Rwt{+y0, +y1, +y2}:
+      K.ff({Bk.Term.Let{x0, x1, x2} == Bk.Term.Rwt{y0, y1, y2} : Bk.Term}, h)
     case Bk.Term.Typ{+x0} +b0:
       K.ff({Bk.Term.Typ{x0} == b0 : Bk.Term}, h)
     case Bk.Term.Min{+x0, +x1} +b0:

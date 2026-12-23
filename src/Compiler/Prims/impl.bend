@@ -95,6 +95,20 @@ type Prim is Data:
   Prim.word_low{}
   Prim.word_pad{}
   Prim.u32_lit0{}
+  Prim.word_shl_out_con{}
+  Prim.word_shl_out{}
+  Prim.u32_divmod_go_fin{}
+  Prim.u32_divmod_go_shl{}
+  Prim.u32_divmod_go_rec{}
+  Prim.u32_divmod_go{}
+  Prim.u32_div_fin{}
+  Prim.u32_div_if{}
+  Prim.u32_div{}
+  Prim.u32_mod_fin{}
+  Prim.u32_mod_if{}
+  Prim.u32_mod{}
+  Prim.nat_divmod_go{}
+  Prim.nat_divmod{}
 
 # the term of a def's body, in fewer cells
 type Pat is Data:
@@ -108,6 +122,7 @@ type Pat is Data:
   # f applied at quantity 1 to the variable i
   Pat.on{f: Pat, i: Nat}
   Pat.ann{x: Pat, T: Pat}
+  Pat.let{q: Bk.Quan, v: Pat, f: Pat}
   # the constructor k with its fields
   Pat.con1{k: List<&2, Word(8n)>, a: Pat}
   Pat.con2{k: List<&2, Word(8n)>, a: Pat, b: Pat}
@@ -226,6 +241,8 @@ def Pat.term(v: Pat, +ns: List<&2, List<&2, Word(8n)>>, +unit: List<&2, Word(8n)
       Bk.Term.App{Bk.Quan.Q1{}, Pat.term(f, ns, unit), Bk.Term.Var{i}}
     case Pat.ann{x, T}:
       Bk.Term.Ann{Pat.term(x, ns, unit), Pat.term(T, ns, unit)}
+    case Pat.let{q, x, f}:
+      Bk.Term.Let{q, Pat.term(x, ns, unit), Pat.term(f, ns, unit)}
     case Pat.con1{k, a}:
       Term.pair(Bk.Term.Lab{k}, Term.pair(Pat.term(a, ns, unit), Bk.Term.Lab{unit}))
     case Pat.con2{k, a, b}:
@@ -396,6 +413,35 @@ def Pat.copy() -> Pat:
 def Pat.byte() -> Pat:
   Pat.on{Pat.app1(Pat.app1(Pat.def{1n}, Pat.num(8n)), Pat.num(24n)), 0n}
 
+# t for True{}, and then f for False{}
+def Pat.when(t: Pat, f: Pat) -> Pat:
+  Pat.prj{Pat.case{Pg.Program.name.true(), 0n, Bk.Quan.Q1{}, t, Pat.case{Pg.Program.name.false(), 0n, Bk.Quan.Q1{}, f, Pat.is{Bk.Term.Efq{}}}}}
+
+# f(32n, x, y), where x is the variable 1 and y the variable 0
+def Pat.divmod(f: Nat) -> Pat:
+  Pat.app2(Pat.on{Pat.app1(Pat.def{f}, Pat.num(32n)), 1n}, Pat.var(0n))
+
+# f1 on the word of a U32, on another U32, and on whether this one is 0
+def Pat.unless_zero() -> Pat:
+  +u32 = Name.u32()
+  +y = {Pat.con1{u32, Pat.var(0n)} : Pat}
+  Pat.one{u32, 1n, Bk.Quan.Q1{}, Pat.one{u32, 1n, Bk.Quan.Q2{}, Pat.app1(Pat.app1(Pat.call1(1n, 1n), y), Pat.app1(Pat.def{2n}, y))}}
+
+# U32.divmod.go.shl
+def Pat.divmod_shl() -> Pat:
+  +u32 = Name.u32()
+  Pat.lam{Bk.Quan.Q0{}, 1n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.one{Name.tuple(), 2n, Bk.Quan.Q1{},
+    Pat.let{Bk.Quan.Q2{}, Pat.ann{Pat.con1{u32, Pat.var(0n)}, Pat.is{Bk.Term.Ref{u32}}},
+      Pat.app1(Pat.on{Pat.on{Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.var(5n)}, 4n}, 0n}, 3n}, Pat.app1(Pat.call1(2n, 2n), Pat.call2(3n, 0n, 3n)))}}})}
+
+# U32.divmod.go.rec
+def Pat.divmod_rec() -> Pat:
+  +unit = Pg.Program.name.unit()
+  +efq = {Pat.is{Bk.Term.Efq{}} : Pat}
+  call = Pat.app1(Pat.app2(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.var(4n)}, 1n}, Pat.var(2n)), Pat.on{Pat.on{Pat.app1(Pat.def{2n}, Pat.num(32n)), 3n}, 0n})
+  Pat.lam{Bk.Quan.Q0{}, 1n, Pat.lam1(1n, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.prj{Pat.mat{Name.tuple(), Pat.prj{Pat.lam1(1n, Pat.prj{Pat.prj{Pat.mat{Name.u32(),
+    Pat.prj{Pat.lam1(1n, Pat.mat{unit, Pat.mat{unit, call, efq}, efq})}, efq}}})}, efq}}})}
+
 def Prim.row(p: Prim) -> Row:
   match p:
     case Prim.nat_add{}:
@@ -554,6 +600,43 @@ def Prim.row(p: Prim) -> Row:
       Row{[Prim.word_zero{}], Pat.nat{Bk.Quan.Q1{}, Pat.lam1(2n, Pat.call1(1n, 1n)), Pat.copy()}}
     case Prim.u32_lit0{}:
       Row{[], Pat.con1{Name.u32(), Pat.is{Pg.Program.word(32n, Word.zero(32n))}}}
+    case Prim.word_shl_out_con{}:
+      Row{[], Pat.lam{Bk.Quan.Q0{}, 1n, Pat.lam1(1n, Pat.one{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.con2{Name.tuple(), Pat.var(1n), Pat.wcon(Pat.var(2n), Pat.var(0n))}})}}
+    case Prim.word_shl_out{}:
+      Row{[Prim.word_shl_out_con{}], Pat.nat{Bk.Quan.Q1{}, Pat.lam1(2n, Pat.con2{Name.tuple(), Pat.var(1n), Pat.wnil()}),
+        Pat.lam1(1n, Pat.bits(Pat.app1(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.var(3n)}, 2n}, Pat.call3(0n, 3n, 1n, 0n))))}}
+    case Prim.u32_divmod_go_fin{}:
+      Row{[Prim.u32_sub{}], Pat.lam{Bk.Quan.Q0{}, 1n, Pat.lam{Bk.Quan.Q2{}, 2n, Pat.lam1(1n, Pat.when(
+        Pat.con2{Name.tuple(), Pat.wcon(Pat.bit(True{}), Pat.var(2n)), Pat.call2(1n, 1n, 0n)},
+        Pat.con2{Name.tuple(), Pat.wcon(Pat.bit(False{}), Pat.var(2n)), Pat.var(1n)}))}}}
+    case Prim.u32_divmod_go_shl{}:
+      Row{[Prim.u32_divmod_go_fin{}, Prim.bool_or{}, Prim.u32_is_ge{}], Pat.divmod_shl()}
+    case Prim.u32_divmod_go_rec{}:
+      Row{[Prim.u32_divmod_go_shl{}, Prim.word_shl_out{}], Pat.divmod_rec()}
+    case Prim.u32_divmod_go{}:
+      Row{[Prim.u32_lit0{}, Prim.u32_divmod_go_rec{}], Pat.nat{Bk.Quan.Q1{},
+        Pat.one{Pg.Program.name.wnil(), 0n, Bk.Quan.Q1{}, Pat.lam{Bk.Quan.Q2{}, 1n, Pat.con2{Name.tuple(), Pat.wnil(), Pat.def{1n}}}},
+        Pat.bits(Pat.lam{Bk.Quan.Q2{}, 1n, Pat.app1(Pat.app2(Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{2n}, Pat.var(3n)}, 2n}, Pat.var(0n)),
+          Pat.app2(Pat.call2(0n, 3n, 1n), Pat.var(0n)))})}}
+    case Prim.u32_div_fin{}:
+      Row{[], Pat.one{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.con1{Name.u32(), Pat.var(1n)}}}
+    case Prim.u32_div_if{}:
+      Row{[Prim.u32_lit0{}, Prim.u32_div_fin{}, Prim.u32_divmod_go{}], Pat.lam1(2n, Pat.when(Pat.def{1n}, Pat.app1(Pat.def{2n}, Pat.divmod(3n))))}
+    case Prim.u32_div{}:
+      Row{[Prim.u32_div_if{}, Prim.u32_is_zero{}], Pat.unless_zero()}
+    case Prim.u32_mod_fin{}:
+      Row{[], Pat.one{Name.tuple(), 2n, Bk.Quan.Q1{}, Pat.var(0n)}}
+    case Prim.u32_mod_if{}:
+      Row{[Prim.u32_mod_fin{}, Prim.u32_divmod_go{}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.lam1(1n, Pat.when(Pat.con1{Name.u32(), Pat.var(1n)}, Pat.app1(Pat.def{1n}, Pat.divmod(2n))))}}
+    case Prim.u32_mod{}:
+      Row{[Prim.u32_mod_if{}, Prim.u32_is_zero{}], Pat.unless_zero()}
+    case Prim.nat_divmod_go{}:
+      Row{[], Pat.nat{Bk.Quan.Q2{}, Pat.lam1(3n, Pat.con2{Name.tuple(), Pat.var(1n), Pat.var(0n)}), Pat.nat{Bk.Quan.Q1{},
+        Pat.lam1(2n, Pat.app1(Pat.app1(Pat.call2(0n, 2n, 0n), Pat.succ(Pat.var(1n))), Pat.con0(Name.zero()))),
+        Pat.lam1(2n, Pat.app1(Pat.call3(0n, 3n, 2n, 1n), Pat.succ(Pat.var(0n))))}}}
+    case Prim.nat_divmod{}:
+      Row{[Prim.nat_divmod_go{}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.nat{Bk.Quan.Q1{}, Pat.con2{Name.tuple(), Pat.con0(Name.zero()), Pat.var(0n)},
+        Pat.app1(Pat.app1(Pat.call2(1n, 1n, 0n), Pat.con0(Name.zero())), Pat.con0(Name.zero()))}}}
 
 # Names of Base
 # -------------
@@ -587,7 +670,9 @@ def Names.nat() -> List<&2, Named>:
     Named{[105, 115, 95, 95, 103, 116], Prim.nat_is_gt{}},
     Named{[105, 115, 95, 95, 103, 101], Prim.nat_is_ge{}},
     Named{[109, 105, 110], Prim.nat_min{}},
-    Named{[109, 97, 120], Prim.nat_max{}}]
+    Named{[109, 97, 120], Prim.nat_max{}},
+    Named{[100, 105, 118, 109, 111, 100], Prim.nat_divmod{}},
+    Named{[100, 105, 118, 109, 111, 100, 46, 103, 111], Prim.nat_divmod_go{}}]
 
 def Names.word() -> List<&2, Named>:
   [Named{[99, 109, 112], Prim.word_cmp{}},
@@ -607,7 +692,9 @@ def Names.word() -> List<&2, Named>:
     Named{[97, 100, 100], Prim.word_add{}},
     Named{[115, 117, 98], Prim.word_sub{}},
     Named{[109, 117, 108, 46, 103, 111], Prim.word_mul_go{}},
-    Named{[109, 117, 108], Prim.word_mul{}}]
+    Named{[109, 117, 108], Prim.word_mul{}},
+    Named{[115, 104, 108, 46, 111, 117, 116], Prim.word_shl_out{}},
+    Named{[115, 104, 108, 46, 111, 117, 116, 46, 99, 111, 110], Prim.word_shl_out_con{}}]
 
 def Names.u32() -> List<&2, Named>:
   [Named{[97, 100, 100], Prim.u32_add{}},
@@ -634,7 +721,17 @@ def Names.u32() -> List<&2, Named>:
     Named{[109, 97, 120], Prim.u32_max{}},
     Named{[116, 111, 95, 95, 110, 97, 116], Prim.u32_to_nat{}},
     Named{[102, 114, 111, 109, 95, 95, 110, 97, 116], Prim.u32_from_nat{}},
-    Named{[108, 105, 116, 48], Prim.u32_lit0{}}]
+    Named{[108, 105, 116, 48], Prim.u32_lit0{}},
+    Named{[100, 105, 118], Prim.u32_div{}},
+    Named{[109, 111, 100], Prim.u32_mod{}},
+    Named{[100, 105, 118, 46, 105, 102], Prim.u32_div_if{}},
+    Named{[100, 105, 118, 46, 102, 105, 110], Prim.u32_div_fin{}},
+    Named{[109, 111, 100, 46, 105, 102], Prim.u32_mod_if{}},
+    Named{[109, 111, 100, 46, 102, 105, 110], Prim.u32_mod_fin{}},
+    Named{[100, 105, 118, 109, 111, 100, 46, 103, 111], Prim.u32_divmod_go{}},
+    Named{[100, 105, 118, 109, 111, 100, 46, 103, 111, 46, 114, 101, 99], Prim.u32_divmod_go_rec{}},
+    Named{[100, 105, 118, 109, 111, 100, 46, 103, 111, 46, 115, 104, 108], Prim.u32_divmod_go_shl{}},
+    Named{[100, 105, 118, 109, 111, 100, 46, 103, 111, 46, 102, 105, 110], Prim.u32_divmod_go_fin{}}]
 
 def Maybe.if(c: Bool, a: Unit -> Maybe<&2, Prim>, b: Unit -> Maybe<&2, Prim>) -> Maybe<&2, Prim>:
   match c:
@@ -872,6 +969,34 @@ def Prim.id(p: Prim) -> Nat:
       71n
     case Prim.u32_lit0{}:
       72n
+    case Prim.word_shl_out_con{}:
+      73n
+    case Prim.word_shl_out{}:
+      74n
+    case Prim.u32_divmod_go_fin{}:
+      75n
+    case Prim.u32_divmod_go_shl{}:
+      76n
+    case Prim.u32_divmod_go_rec{}:
+      77n
+    case Prim.u32_divmod_go{}:
+      78n
+    case Prim.u32_div_fin{}:
+      79n
+    case Prim.u32_div_if{}:
+      80n
+    case Prim.u32_div{}:
+      81n
+    case Prim.u32_mod_fin{}:
+      82n
+    case Prim.u32_mod_if{}:
+      83n
+    case Prim.u32_mod{}:
+      84n
+    case Prim.nat_divmod_go{}:
+      85n
+    case Prim.nat_divmod{}:
+      86n
 
 def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
   match p q:
@@ -893,6 +1018,8 @@ def Term.is_eq(a: Bk.Term, b: Bk.Term) -> Bool:
       Sd.Name.is_eq(k, l)
     case Bk.Term.Ann{x, T} Bk.Term.Ann{y, U}:
       Bool.all(Term.is_eq(x, y), u => Term.is_eq(T, U))
+    case Bk.Term.Let{p, v, f} Bk.Term.Let{q, w, g}:
+      Bool.all(Quan.is_eq(p, q), u => Bool.all(Term.is_eq(v, w), u => Term.is_eq(f, g)))
     case Bk.Term.Lam{p, f} Bk.Term.Lam{q, g}:
       Bool.all(Quan.is_eq(p, q), u => Term.is_eq(f, g))
     case Bk.Term.App{p, f, x} Bk.Term.App{q, g, y}:
@@ -1023,10 +1150,10 @@ def Fit.prim(f: Maybe<&2, Fit>, go: List<&2, Prim> -> List<&2, List<&2, Word(8n)
     case None{}:
       None{}
 
-# no primitive goes deeper than this: U32.mul calls a def that calls a def, and so
-# on, 8 with itself
+# no primitive goes deeper than this: U32.div calls a def that calls a def, and so
+# on, 12 with itself
 def Prims.depth() -> Nat:
-  8n
+  12n
 
 # what the def d of the name k is in the book t
 def Def.prim(d: Maybe<&2, Bk.Def>, k: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>) -> Maybe<&2, Prim>:

@@ -22,6 +22,7 @@ import ./ops_adr.bend as Oa
 import ./ops_tag.bend as Ot
 import ./ops_nat.bend as On
 import ./ops_u32.bend as Ou
+import ./ops_div.bend as Od
 import ./ctors.bend as Ct
 import ./finds.bend as Fi
 import ./uses.bend as Us
@@ -278,6 +279,14 @@ def Prim.Mid(q: Nt.Prim, hx: U32, lx: U32) -> Fg.El:
   match q:
     case Nt.Prim.nat_mul{}:
       Fg.El.w{0, lx}
+    case Nt.Prim.nat_div{}:
+      Fg.El.w{0, lx}
+    case Nt.Prim.nat_mod{}:
+      Fg.El.w{0, lx}
+    case Nt.Prim.u32_div{}:
+      Fg.El.w{0, lx}
+    case Nt.Prim.u32_mod{}:
+      Fg.El.w{0, lx}
     case Nt.Prim.u32_shln{}:
       Fg.El.w{0, lx}
     case Nt.Prim.u32_shrn{}:
@@ -311,6 +320,14 @@ def Mid(o: Nt.Op, x: Nt.Wd, hx: U32, lx: U32) -> Fg.El:
 def prim.mid(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Pc.Runs(p, Em.Prim.mid(q, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Prim.Mid(q, hx, lx), st}):
   match q:
     case Nt.Prim.nat_mul{}:
+      Pn.low.mid(p, ps, hx, lx, st, h, l, r)
+    case Nt.Prim.nat_div{}:
+      Pn.low.mid(p, ps, hx, lx, st, h, l, r)
+    case Nt.Prim.nat_mod{}:
+      Pn.low.mid(p, ps, hx, lx, st, h, l, r)
+    case Nt.Prim.u32_div{}:
+      Pn.low.mid(p, ps, hx, lx, st, h, l, r)
+    case Nt.Prim.u32_mod{}:
       Pn.low.mid(p, ps, hx, lx, st, h, l, r)
     case Nt.Prim.u32_shln{}:
       Pn.low.mid(p, ps, hx, lx, st, h, l, r)
@@ -420,6 +437,14 @@ def prim.fin(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32
       On.nat_sub(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
     case Nt.Prim.nat_mul{}:
       On.nat_mul(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Prim.nat_div{}:
+      Od.nat_div(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Prim.nat_mod{}:
+      Od.nat_mod(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Prim.u32_div{}:
+      Od.u32_div(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Prim.u32_mod{}:
+      Od.u32_mod(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
     case Nt.Prim.u32_add{}:
       Ou.u32_add(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
     case Nt.Prim.u32_sub{}:

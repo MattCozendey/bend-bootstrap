@@ -259,3 +259,12 @@ def extend_s(u: U32) -> {Sd.Word.extend(32n, 32n, True{}, bits(u)) == W64(Bool.p
   match u:
     case U32{+w}:
       extend_s.of(Sd.Word.msb(32n, w), w)
+
+# Quotients and remainders
+# ------------------------
+
+def Quot(h1: U32, l1: U32, h2: U32, l2: U32) -> Word(64n):
+  Pair.fst(Word(64n), Word(64n), Sd.Word.divmod(64n, 64n, W64(h1, l1), W64(h2, l2)))
+
+def Rest(h1: U32, l1: U32, h2: U32, l2: U32) -> Word(64n):
+  Pair.snd(Word(64n), Word(64n), Sd.Word.divmod(64n, 64n, W64(h1, l1), W64(h2, l2)))

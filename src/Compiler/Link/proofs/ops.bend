@@ -42,6 +42,14 @@ def prim.mid(p: Nt.Prim, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Prim.mid
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.nat_mul{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.nat_div{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.nat_mod{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.u32_div{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.u32_mod{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.nat_double{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.nat_pred{}:
@@ -115,6 +123,14 @@ def prim.fin(p: Nt.Prim, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, 
     case Nt.Prim.nat_sub{}:
       ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Prim.nat_mul{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.nat_div{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.nat_mod{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.u32_div{}:
+      ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Prim.u32_mod{}:
       ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Prim.nat_double{}:
       ({==}, (Te.t4(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
@@ -222,6 +238,14 @@ def prim.valid(p: Nt.Prim, h: {Nt.Op.is_valid(Nt.Op.prim{p}) == True{} : Bool}) 
     case Nt.Prim.nat_sub{}:
       {==}
     case Nt.Prim.nat_mul{}:
+      {==}
+    case Nt.Prim.nat_div{}:
+      {==}
+    case Nt.Prim.nat_mod{}:
+      {==}
+    case Nt.Prim.u32_div{}:
+      {==}
+    case Nt.Prim.u32_mod{}:
       {==}
     case Nt.Prim.nat_double{}:
       {==}

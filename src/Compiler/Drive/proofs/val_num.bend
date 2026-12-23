@@ -279,6 +279,10 @@ def Prim.takes(p: Nt.Prim) -> List<&2, Nt.Num>:
       [Nt.Num.nat{}, Nt.Num.nat{}]
     case Nt.Prim.nat_sub{}:
       [Nt.Num.nat{}, Nt.Num.nat{}]
+    case Nt.Prim.nat_div{}:
+      [Nt.Num.nat{}, Nt.Num.nat{}]
+    case Nt.Prim.nat_mod{}:
+      [Nt.Num.nat{}, Nt.Num.nat{}]
     case Nt.Prim.nat_mul{}:
       [Nt.Num.nat{}, Nt.Num.nat{}]
     case Nt.Prim.nat_double{}:
@@ -290,6 +294,10 @@ def Prim.takes(p: Nt.Prim) -> List<&2, Nt.Num>:
     case Nt.Prim.u32_sub{}:
       [Nt.Num.u32{}, Nt.Num.u32{}]
     case Nt.Prim.u32_mul{}:
+      [Nt.Num.u32{}, Nt.Num.u32{}]
+    case Nt.Prim.u32_div{}:
+      [Nt.Num.u32{}, Nt.Num.u32{}]
+    case Nt.Prim.u32_mod{}:
       [Nt.Num.u32{}, Nt.Num.u32{}]
     case Nt.Prim.u32_and{}:
       [Nt.Num.u32{}, Nt.Num.u32{}]
@@ -386,6 +394,10 @@ def prim.some(p: Nt.Prim, +x: Nt.Number, +y: Nt.Number, h: Takes(Prim.takes(p), 
       nats.some(Nt.Prim.nat_add{}, x, y, h, a => b => (Nt.Number.nat{Nat.add(a, b)}, {==}, {==}))
     case Nt.Prim.nat_sub{}:
       nats.some(Nt.Prim.nat_sub{}, x, y, h, a => b => (Nt.Number.nat{Nat.sub(a, b)}, {==}, {==}))
+    case Nt.Prim.nat_div{}:
+      nats.some(Nt.Prim.nat_div{}, x, y, h, a => b => (Nt.Number.nat{Nat.div(a, b)}, {==}, {==}))
+    case Nt.Prim.nat_mod{}:
+      nats.some(Nt.Prim.nat_mod{}, x, y, h, a => b => (Nt.Number.nat{Nat.mod(a, b)}, {==}, {==}))
     case Nt.Prim.nat_mul{}:
       nats.some(Nt.Prim.nat_mul{}, x, y, h, a => +b => (Nt.Number.nat{Nat.mul(a, b)}, {==}, {==}))
     case Nt.Prim.nat_double{}:
@@ -398,6 +410,10 @@ def prim.some(p: Nt.Prim, +x: Nt.Number, +y: Nt.Number, h: Takes(Prim.takes(p), 
       u32s.some(Nt.Prim.u32_sub{}, x, y, h, a => b => (Nt.Number.u32{U32.sub(U32{a}, U32{b})}, {==}, {==}))
     case Nt.Prim.u32_mul{}:
       u32s.some(Nt.Prim.u32_mul{}, x, y, h, a => b => (Nt.Number.u32{U32.mul(U32{a}, U32{b})}, {==}, {==}))
+    case Nt.Prim.u32_div{}:
+      u32s.some(Nt.Prim.u32_div{}, x, y, h, a => b => (Nt.Number.u32{U32.div(U32{a}, U32{b})}, {==}, {==}))
+    case Nt.Prim.u32_mod{}:
+      u32s.some(Nt.Prim.u32_mod{}, x, y, h, a => b => (Nt.Number.u32{U32.mod(U32{a}, U32{b})}, {==}, {==}))
     case Nt.Prim.u32_and{}:
       u32s.some(Nt.Prim.u32_and{}, x, y, h, a => b => (Nt.Number.u32{U32.and(U32{a}, U32{b})}, {==}, {==}))
     case Nt.Prim.u32_or{}:

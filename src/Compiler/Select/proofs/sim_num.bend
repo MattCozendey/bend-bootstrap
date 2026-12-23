@@ -215,6 +215,10 @@ def one.prim(p: Nt.Prim, x: Nt.Number, -y: Nt.Number, -z: Nt.Number, +u: Nt.Numb
       K.ft({Nt.Prim.run(Nt.Prim.nat_add{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
     case Nt.Prim.nat_sub{} +x0:
       K.ft({Nt.Prim.run(Nt.Prim.nat_sub{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
+    case Nt.Prim.nat_div{} +x0:
+      K.ft({Nt.Prim.run(Nt.Prim.nat_div{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
+    case Nt.Prim.nat_mod{} +x0:
+      K.ft({Nt.Prim.run(Nt.Prim.nat_mod{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
     case Nt.Prim.nat_mul{} +x0:
       K.ft({Nt.Prim.run(Nt.Prim.nat_mul{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
     case Nt.Prim.u32_add{} +x0:
@@ -223,6 +227,10 @@ def one.prim(p: Nt.Prim, x: Nt.Number, -y: Nt.Number, -z: Nt.Number, +u: Nt.Numb
       K.ft({Nt.Prim.run(Nt.Prim.u32_sub{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
     case Nt.Prim.u32_mul{} +x0:
       K.ft({Nt.Prim.run(Nt.Prim.u32_mul{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
+    case Nt.Prim.u32_div{} +x0:
+      K.ft({Nt.Prim.run(Nt.Prim.u32_div{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
+    case Nt.Prim.u32_mod{} +x0:
+      K.ft({Nt.Prim.run(Nt.Prim.u32_mod{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
     case Nt.Prim.u32_and{} +x0:
       K.ft({Nt.Prim.run(Nt.Prim.u32_and{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
     case Nt.Prim.u32_or{} +x0:

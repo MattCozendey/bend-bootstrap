@@ -33,6 +33,10 @@ def Low.op(o: Em.Opcode) -> C.Op:
       C.Op.bin{Sx.Wasm.Binop.sub{}}
     case Em.Opcode.mul{}:
       C.Op.bin{Sx.Wasm.Binop.mul{}}
+    case Em.Opcode.div{}:
+      C.Op.bin{Sx.Wasm.Binop.div{False{}}}
+    case Em.Opcode.rem{}:
+      C.Op.bin{Sx.Wasm.Binop.rem{False{}}}
     case Em.Opcode.and{}:
       C.Op.bin{Sx.Wasm.Binop.and{}}
     case Em.Opcode.or{}:

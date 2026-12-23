@@ -354,6 +354,18 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), 
     case Nt.Op.prim{Nt.Prim.nat_mul{}} +y0:
       of(Nt.Op.prim{Nt.Prim.nat_mul{}}, x, y0, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.nat_mul{}}, y0, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.prim{Nt.Prim.nat_mul{}}, y0, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.prim{Nt.Prim.nat_div{}} +y0:
+      of(Nt.Op.prim{Nt.Prim.nat_div{}}, x, y0, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.nat_div{}}, y0, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.prim{Nt.Prim.nat_div{}}, y0, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.prim{Nt.Prim.nat_mod{}} +y0:
+      of(Nt.Op.prim{Nt.Prim.nat_mod{}}, x, y0, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.nat_mod{}}, y0, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.prim{Nt.Prim.nat_mod{}}, y0, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.prim{Nt.Prim.u32_div{}} +y0:
+      of(Nt.Op.prim{Nt.Prim.u32_div{}}, x, y0, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_div{}}, y0, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.prim{Nt.Prim.u32_div{}}, y0, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
+    case Nt.Op.prim{Nt.Prim.u32_mod{}} +y0:
+      of(Nt.Op.prim{Nt.Prim.u32_mod{}}, x, y0, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.u32_mod{}}, y0, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
+        plain(Nt.Op.prim{Nt.Prim.u32_mod{}}, y0, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))
     case Nt.Op.prim{Nt.Prim.nat_double{}} +y0:
       of(Nt.Op.prim{Nt.Prim.nat_double{}}, x, y0, p, hp, ps, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(Nt.Op.prim{Nt.Prim.nat_double{}}, y0, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, w, {==},
         plain(Nt.Op.prim{Nt.Prim.nat_double{}}, y0, x, p, ps, st, h, l, w, r, md, hp, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y0, ws, m, gs, pages), {==}, {==}, g, e, ihx, ihy))

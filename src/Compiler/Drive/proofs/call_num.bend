@@ -27,6 +27,10 @@ import ./den.bend as D
 def Cmp.val(c: Cmp) -> Cd.Val:
   D.K.ctor(Ps.Name.cmp(c), Cd.Val.nil{})
 
+# the pair of two values
+def Pair.of(+a: Cd.Val, +b: Cd.Val) -> Cd.Val:
+  D.K.ctor(Nt.Name.tuple(), Cd.Val.con{a, Cd.Val.con{b, Cd.Val.nil{}}})
+
 def val.nat(n: Nat) -> {Sp.Val.of(Ps.T.nat(n)) == D.K.nat(n) : Cd.Val}:
   match n:
     case 0n:
@@ -49,6 +53,11 @@ def val.cmp(c: Cmp) -> {Sp.Val.of(Ps.T.cmp(c)) == Cmp.val(c) : Cd.Val}:
       {==}
     case GT{}:
       {==}
+
+def val.both(+a: Nat, +b: Nat) -> {Sp.Val.of(Ps.T.both(Ps.T.nat(a), Ps.T.nat(b))) == Pair.of(D.K.nat(a), D.K.nat(b)) : Cd.Val}:
+  %val.nat(a) : {Sp.Val.of(Ps.T.both(Ps.T.nat(a), Ps.T.nat(b))) == Pair.of(_, D.K.nat(b)) : Cd.Val}
+  %val.nat(b) : {Sp.Val.of(Ps.T.both(Ps.T.nat(a), Ps.T.nat(b))) == Pair.of(Sp.Val.of(Ps.T.nat(a)), _) : Cd.Val}
+  {==}
 
 def val.word(n: Nat, w: Word(n)) -> {Sp.Val.of(Ps.T.word(n, w)) == D.K.word(n, w) : Cd.Val}:
   match n:
@@ -95,6 +104,11 @@ def dat.cmp(c: Cmp) -> Dat(Ps.T.cmp(c)):
       {==}
     case GT{}:
       {==}
+
+def dat.both(+a: Nat, +b: Nat) -> Dat(Ps.T.both(Ps.T.nat(a), Ps.T.nat(b))):
+  %Equal.sym(Bool, By.isd(Ps.T.nat(a)), True{}, dat.nat(a)) : {_ && (By.isd(Ps.T.nat(b)) && True{}) == True{} : Bool}
+  %Equal.sym(Bool, By.isd(Ps.T.nat(b)), True{}, dat.nat(b)) : {_ && True{} == True{} : Bool}
+  {==}
 
 def dat.word(n: Nat, w: Word(n)) -> Dat(Ps.T.word(n, w)):
   match n:
@@ -285,6 +299,14 @@ def Less.val(z: Maybe<&2, Cd.Val>, lt: Maybe<&2, Bool>) -> Maybe<&2, Cd.Val>:
     case None{}:
       None{}
 
+# the pair of two values, if both are there
+def Pair.val(x: Maybe<&2, Cd.Val>, y: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
+  match x y:
+    case Some{a} Some{b}:
+      Some{Pair.of(a, b)}
+    case _ _:
+      None{}
+
 # the value that the operation d gives for the numbers x and y (Dr.Does.named)
 def Does.val(d: Fc.Does, +x: Nt.Number, +y: Nt.Number) -> Maybe<&2, Cd.Val>:
   match d:
@@ -300,6 +322,8 @@ def Does.val(d: Fc.Does, +x: Nt.Number, +y: Nt.Number) -> Maybe<&2, Cd.Val>:
       Pick.val(Nt.Rel.run(Nt.Rel.lt{}, x, y), D.K.num(y), D.K.num(x))
     case Fc.Does.min{}:
       Pick.val(Nt.Rel.run(Nt.Rel.lt{}, x, y), D.K.num(x), D.K.num(y))
+    case Fc.Does.divmod{}:
+      Pair.val(Num.val(Nt.Prim.run(Nt.Prim.nat_div{}, x, y)), Num.val(Nt.Prim.run(Nt.Prim.nat_mod{}, x, y)))
 
 # the same for the arguments xs of a call
 def Does.args(d: Fc.Does, xs: List<&2, Nt.Number>) -> Maybe<&2, Cd.Val>:
@@ -480,6 +504,9 @@ def r.u32_max(a: U32, b: U32) -> Pr(Fc.Does.max{}, u(a), u(b), D.K.u32(U32.max(a
   match a b:
     case U32{+x} U32{+y}:
       pick.u32(U32.is_lt(U32{x}, U32{y}), U32{y}, U32{x})
+
+def r.nat_divmod(+a: Nat, +b: Nat) -> Pr(Fc.Does.divmod{}, n(a), n(b), Pair.of(D.K.nat(Nat.div(a, b)), D.K.nat(Nat.mod(a, b)))):
+  {==}
 
 def r.nat_cmp(+a: Nat, +b: Nat) -> Pr(Fc.Does.cmp{}, n(a), n(b), Cmp.val(Nat.cmp(a, b))):
   pick.cmp(Nat.cmp(a, b))

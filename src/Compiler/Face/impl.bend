@@ -37,6 +37,8 @@ type Does is Data:
   # the larger of x and y; the smaller one
   Does.max{}
   Does.min{}
+  # the pair of the quotient and the remainder of two Nats
+  Does.divmod{}
 
 # such a def, whose arguments are numbers of the kinds ts; or a constant Nat n,
 # then two Words of n bits, or the Word whose Nat it gives
@@ -209,6 +211,8 @@ def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
       Arith.pair(Nt.Num.nat{}, Does.min{})
     case Pm.Prim.nat_max{}:
       Arith.pair(Nt.Num.nat{}, Does.max{})
+    case Pm.Prim.nat_divmod{}:
+      Arith.pair(Nt.Num.nat{}, Does.divmod{})
     case Pm.Prim.word_cmp{}:
       Some{Arith.word{Does.cmp{}}}
     case Pm.Prim.word_to_nat{}:
@@ -219,6 +223,10 @@ def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
       Arith.two(Nt.Num.u32{}, Nt.Prim.u32_sub{})
     case Pm.Prim.u32_mul{}:
       Arith.two(Nt.Num.u32{}, Nt.Prim.u32_mul{})
+    case Pm.Prim.u32_div{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_div{})
+    case Pm.Prim.u32_mod{}:
+      Arith.two(Nt.Num.u32{}, Nt.Prim.u32_mod{})
     case Pm.Prim.u32_and{}:
       Arith.two(Nt.Num.u32{}, Nt.Prim.u32_and{})
     case Pm.Prim.u32_or{}:

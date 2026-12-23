@@ -93,6 +93,9 @@ def a.nat_sub(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Fr
 def a.nat_mul(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.nat_mul{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.prim{Nt.Prim.nat_mul{}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.prim{Nt.Prim.nat_mul{}}}, xs):
   two(xs, Nt.Num.nat{}, Nt.Num.nat{}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.prim{Nt.Prim.nat_mul{}}}, ys), x => y => gx => gy => Vn.nat.use(x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.prim{Nt.Prim.nat_mul{}}}, [z, y]), a => Vn.nat.use(y, gy, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.prim{Nt.Prim.nat_mul{}}}, [Nt.Number.nat{a}, z]), b => (D.K.nat(Nat.mul(a, b)), {==}, Pr.k.nat_mul(ds, k, kf, h, a, b)))))
 
+def a.nat_divmod(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.nat_divmod{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}}, xs):
+  two(xs, Nt.Num.nat{}, Nt.Num.nat{}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}}, ys), x => y => gx => gy => Vn.nat.use(x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}}, [z, y]), a => Vn.nat.use(y, gy, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}}, [Nt.Number.nat{a}, z]), b => (Nu.Pair.of(D.K.nat(Nat.div(a, b)), D.K.nat(Nat.mod(a, b))), Nu.r.nat_divmod(a, b), Pr.k.nat_divmod(ds, k, kf, h, a, b)))))
+
 def a.nat_double(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.nat_double{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.nat{}], Fc.Does.prim{Nt.Prim.nat_double{}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}], Fc.Does.prim{Nt.Prim.nat_double{}}}, xs):
   one(xs, Nt.Num.nat{}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}], Fc.Does.prim{Nt.Prim.nat_double{}}}, ys), x => gx => Vn.nat.use(x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.nat{}], Fc.Does.prim{Nt.Prim.nat_double{}}}, [z]), a => (D.K.nat(Nat.double(a)), {==}, Pr.k.nat_double(ds, k, kf, h, a))))
 
@@ -158,6 +161,12 @@ def a.u32_sub(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Fr
 
 def a.u32_mul(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_mul{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mul{}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mul{}}}, xs):
   two(xs, Nt.Num.u32{}, Nt.Num.u32{}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mul{}}}, ys), x => y => gx => gy => Vn.u32.use(x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mul{}}}, [z, y]), a => Vn.u32.use(y, gy, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mul{}}}, [Nt.Number.u32{U32{a}}, z]), b => (D.K.u32(U32.mul(U32{a}, U32{b})), {==}, Pr.k.u32_mul(ds, k, kf, h, U32{a}, U32{b})))))
+
+def a.u32_div(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_div{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_div{}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_div{}}}, xs):
+  two(xs, Nt.Num.u32{}, Nt.Num.u32{}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_div{}}}, ys), x => y => gx => gy => Vn.u32.use(x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_div{}}}, [z, y]), a => Vn.u32.use(y, gy, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_div{}}}, [Nt.Number.u32{U32{a}}, z]), b => (D.K.u32(U32.div(U32{a}, U32{b})), {==}, Pr.k.u32_div(ds, k, kf, h, U32{a}, U32{b})))))
+
+def a.u32_mod(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_mod{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}}, xs):
+  two(xs, Nt.Num.u32{}, Nt.Num.u32{}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}}, ys), x => y => gx => gy => Vn.u32.use(x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}}, [z, y]), a => Vn.u32.use(y, gy, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}}, [Nt.Number.u32{U32{a}}, z]), b => (D.K.u32(U32.mod(U32{a}, U32{b})), {==}, Pr.k.u32_mod(ds, k, kf, h, U32{a}, U32{b})))))
 
 def a.u32_and(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_and{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_and{}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_and{}}}, xs):
   two(xs, Nt.Num.u32{}, Nt.Num.u32{}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_and{}}}, ys), x => y => gx => gy => Vn.u32.use(x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_and{}}}, [z, y]), a => Vn.u32.use(y, gy, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_and{}}}, [Nt.Number.u32{U32{a}}, z]), b => (D.K.u32(U32.and(U32{a}, U32{b})), {==}, Pr.k.u32_and(ds, k, kf, h, U32{a}, U32{b})))))
@@ -461,6 +470,40 @@ def all(p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2,
       arith.no(Ok(ds, k, kf, a, xs), a, ha)
     case Pm.Prim.u32_lit0{}:
       arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.word_shl_out_con{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.word_shl_out{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.u32_divmod_go_fin{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.u32_divmod_go_shl{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.u32_divmod_go_rec{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.u32_divmod_go{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.u32_div_fin{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.u32_div_if{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.u32_div{}:
+      +e = {arith.inj(Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_div{}}}, a, ha) : {Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_div{}}} == a : Fc.Arith}}
+      %e : Ok(ds, k, kf, _, xs)
+      a.u32_div(ds, k, kf, h, xs, (%Equal.sym(Fc.Arith, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_div{}}}, a, e) : {Nu.Arith.fits(_, xs) == True{} : Bool}; hx : {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_div{}}}, xs) == True{} : Bool}))
+    case Pm.Prim.u32_mod_fin{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.u32_mod_if{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.u32_mod{}:
+      +e = {arith.inj(Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}}, a, ha) : {Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}} == a : Fc.Arith}}
+      %e : Ok(ds, k, kf, _, xs)
+      a.u32_mod(ds, k, kf, h, xs, (%Equal.sym(Fc.Arith, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}}, a, e) : {Nu.Arith.fits(_, xs) == True{} : Bool}; hx : {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}}, xs) == True{} : Bool}))
+    case Pm.Prim.nat_divmod_go{}:
+      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+    case Pm.Prim.nat_divmod{}:
+      +e = {arith.inj(Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}}, a, ha) : {Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}} == a : Fc.Arith}}
+      %e : Ok(ds, k, kf, _, xs)
+      a.nat_divmod(ds, k, kf, h, xs, (%Equal.sym(Fc.Arith, Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}}, a, e) : {Nu.Arith.fits(_, xs) == True{} : Bool}; hx : {Nu.Arith.fits(Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}}, xs) == True{} : Bool}))
 
 # all flags are False{}
 def live(ds: List<&2, Bool>) -> Bool:
@@ -619,6 +662,34 @@ def all.live(p: Pm.Prim, -ns: List<&2, List<&2, Word(8n)>>, -a: Fc.Arith, ha: {F
       arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_pad{}, ns)), G.tm(Pm.Prim.word_pad{}, ns))) == True{} : Bool}, a, ha)
     case Pm.Prim.u32_lit0{}:
       arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_lit0{}, ns)), G.tm(Pm.Prim.u32_lit0{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.word_shl_out_con{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_shl_out_con{}, ns)), G.tm(Pm.Prim.word_shl_out_con{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.word_shl_out{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_shl_out{}, ns)), G.tm(Pm.Prim.word_shl_out{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.u32_divmod_go_fin{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_divmod_go_fin{}, ns)), G.tm(Pm.Prim.u32_divmod_go_fin{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.u32_divmod_go_shl{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_divmod_go_shl{}, ns)), G.tm(Pm.Prim.u32_divmod_go_shl{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.u32_divmod_go_rec{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_divmod_go_rec{}, ns)), G.tm(Pm.Prim.u32_divmod_go_rec{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.u32_divmod_go{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_divmod_go{}, ns)), G.tm(Pm.Prim.u32_divmod_go{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.u32_div_fin{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_div_fin{}, ns)), G.tm(Pm.Prim.u32_div_fin{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.u32_div_if{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_div_if{}, ns)), G.tm(Pm.Prim.u32_div_if{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.u32_div{}:
+      {==}
+    case Pm.Prim.u32_mod_fin{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_mod_fin{}, ns)), G.tm(Pm.Prim.u32_mod_fin{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.u32_mod_if{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_mod_if{}, ns)), G.tm(Pm.Prim.u32_mod_if{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.u32_mod{}:
+      {==}
+    case Pm.Prim.nat_divmod_go{}:
+      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.nat_divmod_go{}, ns)), G.tm(Pm.Prim.nat_divmod_go{}, ns))) == True{} : Bool}, a, ha)
+    case Pm.Prim.nat_divmod{}:
+      {==}
 
 def Info.arith(i: Fc.Info) -> Maybe<&2, Fc.Arith>:
   match i:

@@ -39,6 +39,9 @@ def Name.cmp(c: Cmp) -> List<&2, Word(8n)>:
     case GT{}:
       [Sd.Byte.from_u32(71), Sd.Byte.from_u32(84)]
 
+def Name.tuple() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(84), Sd.Byte.from_u32(117), Sd.Byte.from_u32(112), Sd.Byte.from_u32(108), Sd.Byte.from_u32(101)]
+
 def T.nat(n: Nat) -> Bk.Term:
   match n:
     case 0n:
@@ -62,6 +65,10 @@ def T.bool(b: Bool) -> Bk.Term:
 
 def T.cmp(c: Cmp) -> Bk.Term:
   Pg.Program.ctor(Name.cmp(c), [])
+
+# the pair of a and b
+def T.both(a: Bk.Term, b: Bk.Term) -> Bk.Term:
+  Pg.Program.ctor(Name.tuple(), [a, b])
 
 # Calls
 # -----
@@ -163,6 +170,9 @@ law nat_min:
 law nat_max:
   Two(Pm.Prim.nat_max{}, Nat, Nat, T.nat, T.nat, a => b => T.nat(Nat.max(a, b)))
 
+law nat_divmod:
+  Two(Pm.Prim.nat_divmod{}, Nat, Nat, T.nat, T.nat, a => b => T.both(T.nat(Nat.div(a, b)), T.nat(Nat.mod(a, b))))
+
 # Word
 # ----
 
@@ -183,6 +193,12 @@ law u32_sub:
 
 law u32_mul:
   Two(Pm.Prim.u32_mul{}, U32, U32, T.u32, T.u32, a => b => T.u32(U32.mul(a, b)))
+
+law u32_div:
+  Two(Pm.Prim.u32_div{}, U32, U32, T.u32, T.u32, a => b => T.u32(U32.div(a, b)))
+
+law u32_mod:
+  Two(Pm.Prim.u32_mod{}, U32, U32, T.u32, T.u32, a => b => T.u32(U32.mod(a, b)))
 
 law u32_and:
   Two(Pm.Prim.u32_and{}, U32, U32, T.u32, T.u32, a => b => T.u32(U32.and(a, b)))

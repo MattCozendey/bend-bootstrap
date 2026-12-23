@@ -24,6 +24,9 @@ import ./val_num.bend as Vn
 import ./call_num.bend as Nu
 import ./call_does.bend as Do
 import ./step_words.bend as Sw
+import ./val_kit.bend as Vk
+import ./name_ops.bend as Os
+import ../../Naive/proofs/lin.bend as Li
 
 # One operation
 # -------------
@@ -185,10 +188,66 @@ def cmp.runs(+c: Bool, +c2: Bool, +n0: Nat, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: 
         Ki.fst({Fl.Atom.val(Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), Fl.Atom.loc{0n}) == Some{Fl.Number.val(a)} : Maybe<&2, Fl.Val>}, {Fl.Atom.val(Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), Dr.Last.atom(n0)) == Some{Fl.Number.val(b)} : Maybe<&2, Fl.Val>}, old), Ki.snd({Fl.Atom.val(Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), Fl.Atom.loc{0n}) == Some{Fl.Number.val(a)} : Maybe<&2, Fl.Val>}, {Fl.Atom.val(Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), Dr.Last.atom(n0)) == Some{Fl.Number.val(b)} : Maybe<&2, Fl.Val>}, old), {==}, new, {==}, pick.den(c, R.Cx.env(x), Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()), Nu.Name.val(Nt.Name.eq()), Nu.Name.val(Nt.Name.gt()), {==}, {==}), {==},
         Do.choose.all(z => Ks.Val.is_term(z), c, Nu.Name.val(Nt.Name.eq()), Nu.Name.val(Nt.Name.gt()), {==}, {==}), q2), new2, be, k))
 
+# A quotient with its remainder
+# -----------------------------
+
+# an operation, then the code c, which ends with v
+def op.runs(+o: Fl.Op, +c: Fl.Code, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +u: Fl.Val, +v: Cd.Val, r: {Fl.Op.run(o, env) == Some{u} : Maybe<&2, Fl.Val>}, f: R.True(Fl.Op.is_fine(o, env)),
+  l: W.Le(Fs.State.words(Fl.State{Fl.Code.op{o, c}, env, fs}), Sp.Val.words(v, False{})), k: Ends(x, n, v, kf), next: N.Runs(p, x, n, q, Fl.State{c, Fl.Val.snoc(env, u), fs})) -> N.Runs(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}):
+  Rk.step(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}, Fl.State{c, Fl.Val.snoc(env, u), fs}, op.next(p, o, c, env, fs, u, r, f),
+    Sw.gets.ever(x, n, Cd.Step.ret(v, kf), 4n, R.Hands(v, kf), Fs.State.words(Fl.State{Fl.Code.op{o, c}, env, fs}), {==},
+      W.le.trans(Fs.State.words(Fl.State{Fl.Code.op{o, c}, env, fs}), Sp.Val.words(v, False{}), R.Hands(v, kf), l, le.more(Sp.Val.words(v, False{}), Sp.Frames.words(kf))), k), next)
+
+# the parts of a pair have at most its words
+def pair.fst(+u: Cd.Val, +w: Cd.Val) -> W.Le(Sp.Val.words(u, False{}), Sp.Val.words(Nu.Pair.of(u, w), False{})):
+  Li.lin([Sp.Val.words(u, False{}), Sp.Val.words(w, False{})], [], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}}}, {==}, {==})
+
+def pair.snd(+u: Cd.Val, +w: Cd.Val) -> W.Le(Sp.Val.words(w, False{}), Sp.Val.words(Nu.Pair.of(u, w), False{})):
+  Li.lin([Sp.Val.words(u, False{}), Sp.Val.words(w, False{})], [], Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}}}, {==}, {==})
+
+# one of the two results: v is the pair
+def part.runs(+pr: Nt.Prim, +c: Fl.Code, +n0: Nat, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +a: Nt.Number, +b: Nt.Number, +z: Nt.Number, +v: Cd.Val, +qz: {Nt.Prim.run(pr, a, b) == Some{z} : Maybe<&2, Nt.Number>}, see: Sees(env, n0, a, b),
+  l: W.Le(Sp.Val.words(D.K.num(z), False{}), Sp.Val.words(v, False{})), k: Ends(x, n, v, kf), next: N.Runs(p, x, n, q, Fl.State{c, Fl.Val.snoc(env, Fl.Number.val(z)), fs})) -> N.Runs(p, x, n, q, Fl.State{Fl.Code.op{Fl.Op.prim{pr, Fl.Atom.loc{0n}, Dr.Last.atom(n0)}, c}, env, fs}):
+  (+e1, +e2) = see
+  +o = {Fl.Op.prim{pr, Fl.Atom.loc{0n}, Dr.Last.atom(n0)} : Fl.Op}
+  +E = R.Cx.env(x)
+  +r = {prim.run(pr, env, Fl.Atom.loc{0n}, Dr.Last.atom(n0), a, b, z, e1, e2, qz) : {Fl.Op.run(o, env) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}}
+  op.runs(o, c, p, x, n, q, env, fs, kf, Fl.Number.val(z), v, r, second.fine(Nt.Prim.is_two(pr), env, Dr.Last.atom(n0), b, e2),
+    W.le.trans(Fs.Maybe.words(Fl.Op.run(o, env), False{}), Sp.Val.words(D.K.num(z), False{}), Sp.Val.words(v, False{}),
+      Sw.atom.words(Fl.Op.run(o, env), E, D.K.num(z), (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Op.run(o, env), Some{Fl.Number.val(z)}, r) : R.Is(D.Vals.den(_, E), D.K.num(z)); V.val.number(E, z))), l), k, next)
+
+# the pair of the numbers i and j, which are at the places n0 and 1 + n0
+def both.does(+n0: Nat, +env: Fl.Val, +i: Nt.Number, +j: Nt.Number, +E: D.Env, -c: Fl.Code, -fs: List<&2, Fl.Frame>, +e1: {Fl.Atom.val(env, Fl.Atom.loc{n0}) == Some{Fl.Number.val(i)} : Maybe<&2, Fl.Val>}, +e2: {Fl.Atom.val(env, Fl.Atom.loc{1n+n0}) == Some{Fl.Number.val(j)} : Maybe<&2, Fl.Val>}) ->
+  Gives(Fl.Op.ctor{Nt.Name.tuple(), [Fl.Atom.loc{n0}, Fl.Atom.loc{1n+n0}]}, c, env, fs, E, Nu.Pair.of(D.K.num(i), D.K.num(j))):
+  +as = {[Fl.Atom.loc{n0}, Fl.Atom.loc{1n+n0}] : List<&2, Fl.Atom>}
+  +vs = {Fl.Val.con{Fl.Number.val(i), Fl.Val.con{Fl.Number.val(j), Fl.Val.nil{}}} : Fl.Val}
+  +ys = {Cd.Val.con{D.K.num(i), Cd.Val.con{D.K.num(j), Cd.Val.nil{}}} : Cd.Val}
+  +e = {(%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, Fl.Atom.loc{n0}), Some{Fl.Number.val(i)}, e1) : {Fl.Atom.vals.con(_, Fl.Atom.vals.con(Fl.Atom.val(env, Fl.Atom.loc{1n+n0}), Some{Fl.Val.nil{}})) == Some{vs} : Maybe<&2, Fl.Val>};
+    %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, Fl.Atom.loc{1n+n0}), Some{Fl.Number.val(j)}, e2) : {Fl.Atom.vals.con(Some{Fl.Number.val(i)}, Fl.Atom.vals.con(_, Some{Fl.Val.nil{}})) == Some{vs} : Maybe<&2, Fl.Val>}; {==}) : {Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}}
+  +d = {Vk.con.mk(D.Val.den(E, Fl.Number.val(i)), D.Val.den(E, Fl.Val.con{Fl.Number.val(j), Fl.Val.nil{}}), D.K.num(i), Cd.Val.con{D.K.num(j), Cd.Val.nil{}}, V.val.number(E, i),
+    Vk.con.mk(D.Val.den(E, Fl.Number.val(j)), D.Val.den(E, Fl.Val.nil{}), D.K.num(j), Cd.Val.nil{}, V.val.number(E, j), {==})) : R.Is(D.Val.den(E, vs), ys)}
+  (Fl.Val.pack(Nt.Name.tuple(), vs), ((%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.vals(env, as), Some{vs}, e) : {Maybe.map(&2, Fl.Val, Fl.Val, us => Fl.Val.pack(Nt.Name.tuple(), us), _) == Some{Fl.Val.pack(Nt.Name.tuple(), vs)} : Maybe<&2, Fl.Val>}; {==}),
+    (Os.atoms.terms(as, E, env, ys, (vs, (e, d)), Do.two.terms(i, j)), (V.val.pack(E, Nt.Name.tuple(), vs, ys, d, Do.two.terms(i, j)), ({==}, W.le.zero(Sp.Val.words(Nu.Pair.of(D.K.num(i), D.K.num(j)), False{})))))))
+
+def divmod.runs(+n0: Nat, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +a: Nt.Number, +b: Nt.Number, +i: Nt.Number, +j: Nt.Number, q1: {Nt.Prim.run(Nt.Prim.nat_div{}, a, b) == Some{i} : Maybe<&2, Nt.Number>},
+  q2: {Nt.Prim.run(Nt.Prim.nat_mod{}, a, b) == Some{j} : Maybe<&2, Nt.Number>}, see: Sees(env, n0, a, b), old: Sees(Fl.Val.snoc(env, Fl.Number.val(i)), n0, a, b),
+  +n1: {Fl.Atom.val(Fl.Val.snoc(Fl.Val.snoc(env, Fl.Number.val(i)), Fl.Number.val(j)), Fl.Atom.loc{n0}) == Some{Fl.Number.val(i)} : Maybe<&2, Fl.Val>}, +n2: {Fl.Atom.val(Fl.Val.snoc(Fl.Val.snoc(env, Fl.Number.val(i)), Fl.Number.val(j)), Fl.Atom.loc{1n+n0}) == Some{Fl.Number.val(j)} : Maybe<&2, Fl.Val>}, n3: @+t: Fl.Val -> {Fl.Atom.val(Fl.Val.snoc(Fl.Val.snoc(Fl.Val.snoc(env, Fl.Number.val(i)), Fl.Number.val(j)), t), Fl.Atom.loc{2n+n0}) == Some{t} : Maybe<&2, Fl.Val>},
+  +be: N.Below(R.Cx.env(x), False{}, fs, kf), +k: Ends(x, n, Nu.Pair.of(D.K.num(i), D.K.num(j)), kf)) -> N.Runs(p, x, n, q, Fl.State{Dr.Does.code(Fc.Does.divmod{}, n0), env, fs}):
+  +v = Nu.Pair.of(D.K.num(i), D.K.num(j))
+  +o3 = {Fl.Op.ctor{Nt.Name.tuple(), [Fl.Atom.loc{n0}, Fl.Atom.loc{1n+n0}]} : Fl.Op}
+  +c2 = {Fl.Code.op{o3, Fl.Code.ret{Fl.Atom.loc{2n+n0}}} : Fl.Code}
+  +c1 = {Fl.Code.op{Fl.Op.prim{Nt.Prim.nat_mod{}, Fl.Atom.loc{0n}, Dr.Last.atom(n0)}, c2} : Fl.Code}
+  +s1 = Fl.Val.snoc(env, Fl.Number.val(i))
+  part.runs(Nt.Prim.nat_div{}, c1, n0, p, x, n, q, env, fs, kf, a, b, i, v, q1, see, pair.fst(D.K.num(i), D.K.num(j)), k,
+    part.runs(Nt.Prim.nat_mod{}, c2, n0, p, x, n, q, s1, fs, kf, a, b, j, v, q2, old, pair.snd(D.K.num(i), D.K.num(j)), k,
+      one.runs(o3, 2n+n0, p, x, n, q, Fl.Val.snoc(s1, Fl.Number.val(j)), fs, kf, v, both.does(n0, Fl.Val.snoc(s1, Fl.Number.val(j)), i, j, R.Cx.env(x), Fl.Code.ret{Fl.Atom.loc{2n+n0}}, fs, n1, n2), n3, be, k)))
+
 # LEMMA: the code of the operation d on the numbers a and b ends with their value v
 def does.runs(d: Fc.Does, +n0: Nat, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +a: Nt.Number, +b: Nt.Number, -v: Cd.Val, hv: {Nu.Does.val(d, a, b) == Some{v} : Maybe<&2, Cd.Val>}, +see: Sees(env, n0, a, b),
   old: @+z: Fl.Val -> Sees(Fl.Val.snoc(env, z), n0, a, b), new: @+z: Fl.Val -> {Fl.Atom.val(Fl.Val.snoc(env, z), Fl.Atom.loc{n0}) == Some{z} : Maybe<&2, Fl.Val>},
-  new2: @+z: Fl.Val -> @+w: Fl.Val -> {Fl.Atom.val(Fl.Val.snoc(Fl.Val.snoc(env, z), w), Fl.Atom.loc{1n+n0}) == Some{w} : Maybe<&2, Fl.Val>}, +be: N.Below(R.Cx.env(x), False{}, fs, kf), k: Ends(x, n, v, kf)) ->
+  new2: @+z: Fl.Val -> @+w: Fl.Val -> {Fl.Atom.val(Fl.Val.snoc(Fl.Val.snoc(env, z), w), Fl.Atom.loc{1n+n0}) == Some{w} : Maybe<&2, Fl.Val>},
+  new3: @+z: Fl.Val -> @+w: Fl.Val -> {Fl.Atom.val(Fl.Val.snoc(Fl.Val.snoc(env, z), w), Fl.Atom.loc{n0}) == Some{z} : Maybe<&2, Fl.Val>},
+  new4: @+z: Fl.Val -> @+w: Fl.Val -> @+t: Fl.Val -> {Fl.Atom.val(Fl.Val.snoc(Fl.Val.snoc(Fl.Val.snoc(env, z), w), t), Fl.Atom.loc{2n+n0}) == Some{t} : Maybe<&2, Fl.Val>}, +be: N.Below(R.Cx.env(x), False{}, fs, kf), k: Ends(x, n, v, kf)) ->
   N.Runs(p, x, n, q, Fl.State{Dr.Does.code(d, n0), env, fs}):
   match d:
     case Fc.Does.prim{+pr}:
@@ -226,3 +285,7 @@ def does.runs(d: Fc.Does, +n0: Nat, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +en
       Do.less.use(Nt.Rel.run(Nt.Rel.eq{}, a, b), Nt.Rel.run(Nt.Rel.lt{}, a, b), Nu.Name.val(Nt.Name.eq()), Nu.Name.val(Nt.Name.gt()), w => @+k: Ends(x, n, w, kf) -> N.Runs(p, x, n, q, Fl.State{Dr.Does.code(Fc.Does.cmp{}, n0), env, fs}), v, hv,
         c => q1 => c2 => q2 => k => cmp.runs(c, c2, n0, p, x, n, q, env, fs, kf, a, b, q1, q2, e1, e2, old(pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), new(pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))),
           z => new2(pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt())), z), be, k))(k)
+    case Fc.Does.divmod{}:
+      Do.pair.use(Nt.Prim.run(Nt.Prim.nat_div{}, a, b), Nt.Prim.run(Nt.Prim.nat_mod{}, a, b), w => @+k: Ends(x, n, w, kf) -> N.Runs(p, x, n, q, Fl.State{Dr.Does.code(Fc.Does.divmod{}, n0), env, fs}), v, hv,
+        i => j => q1 => q2 => k => divmod.runs(n0, p, x, n, q, env, fs, kf, a, b, i, j, q1, q2, see, old(Fl.Number.val(i)),
+          new3(Fl.Number.val(i), Fl.Number.val(j)), new2(Fl.Number.val(i), Fl.Number.val(j)), t => new4(Fl.Number.val(i), Fl.Number.val(j), t), be, k))(k)
