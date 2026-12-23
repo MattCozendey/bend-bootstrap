@@ -53,9 +53,9 @@ type Order is Data:
   Order.node{a: Order, b: Order, c: Order, d: Order}
 
 # a book: a light table from name numbers to defs with places, the inverse place-order index,
-# its def count, and the name numbers that are open (holes)
+# its def count, and the set of name numbers that are open (holes)
 type Book is Data:
-  Book{entries: Slots<BookEntry>, order: Order, count: U32, open: List<&2, U32>}
+  Book{entries: Slots<BookEntry>, order: Order, count: U32, open: Slots<Unit>}
 
 # Reads and kept answers
 # ----------------------
@@ -219,7 +219,7 @@ def Book.order(bk: Book) -> Order:
     case Book{_, order, _, _}:
       order
 
-def Book.open(bk: Book) -> List<&2, U32>:
+def Book.open(bk: Book) -> Slots<Unit>:
   match bk:
     case Book{_, _, _, open}:
       open

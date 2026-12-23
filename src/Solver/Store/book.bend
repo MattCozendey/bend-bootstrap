@@ -409,7 +409,7 @@ def Renum.step(s: RenumState) -> Either<&1, &1, RenumState, RenumState>:
         Slots.get(St.BookEntry, old_entries, nid)
       )
 
-def Renum.finish(open: List<&2, U32>, r: Either<&1, &1, RenumState, RenumState>) -> St.Book:
+def Renum.finish(open: St.Slots<Unit>, r: Either<&1, &1, RenumState, RenumState>) -> St.Book:
   match r:
     case Inr{RenumState{_, _, entries, order, _, _, count}}:
       St.Book{entries, order, count, open}
@@ -436,54 +436,12 @@ def Book.renumber(bk: St.Book) -> St.Book:
 def Book.get(bk: St.Book, nid: U32) -> Maybe<&2, St.BookEntry>:
   Slots.get(St.BookEntry, St.Book.entries(bk), nid)
 
-def U32s.remove.if(same: Bool, h: U32, rest: List<&2, U32>) -> List<&2, U32>:
-  match same:
-    case True{}:
-      rest
-    case False{}:
-      Con{h, rest}
-
-def U32s.remove.go(xs: List<&2, U32>, +x: U32, acc: List<&2, U32>) -> List<&2, U32>:
-  match xs:
-    case Nil{}:
-      List.reverse(&2, U32, acc)
-    case Con{+h, t}:
-      U32s.remove.go(t, x, U32s.remove.if(U32.is_eq(h, x), h, acc))
-
-# tail-recursive removal of all occurrences of x from xs
-def U32s.remove(xs: List<&2, U32>, x: U32) -> List<&2, U32>:
-  U32s.remove.go(xs, x, Nil{})
-
-def U32s.has.if(same: Bool, rest: Unit -> Bool) -> Bool:
-  match same:
-    case True{}:
-      True{}
-    case False{}:
-      rest(Unit{})
-
-def U32s.has(xs: List<&2, U32>, +x: U32) -> Bool:
-  match xs:
-    case Nil{}:
-      False{}
-    case Con{h, t}:
-      U32s.has.if(U32.is_eq(h, x), u => U32s.has(t, x))
-
-def U32s.add.if(has: Bool, x: U32, xs: List<&2, U32>) -> List<&2, U32>:
-  match has:
-    case True{}:
-      xs
-    case False{}:
-      Con{x, xs}
-
-def U32s.add(+xs: List<&2, U32>, +x: U32) -> List<&2, U32>:
-  U32s.add.if(U32s.has(xs, x), x, xs)
-
 # remove nid from bk.entries and bk.order (keeps bk.open unchanged)
 def Book.del_entry.got(
   entries: St.Slots<St.BookEntry>,
   order: St.Order,
   count: U32,
-  open: List<&2, U32>,
+  open: St.Slots<Unit>,
   nid: U32,
   got: Maybe<&2, St.BookEntry>
 ) -> St.Book:
@@ -980,16 +938,16 @@ def Defs.len_clamped(ds: List<&2, Bk.Def>) -> U32:
   Defs.len_clamped.go(ds, 0)
 
 def Open.open_names.step(
-  cont: St.Store -> List<&2, U32> -> St.Opened,
+  cont: St.Store -> St.Slots<Unit> -> St.Opened,
   mark0: St.Mark,
-  acc: List<&2, U32>,
+  acc: St.Slots<Unit>,
   out: In.IdOut
 ) -> St.Opened:
   match out:
     case In.IdOut{st, None{}}:
       St.Opened.full{In.Store.drop_to(st, mark0)}
     case In.IdOut{st, Some{nid}}:
-      cont(st, U32s.add(acc, nid))
+      cont(st, Slots.put(Unit, acc, nid, Unit{}))
 
 def Open.open_names(
   names: List<&2, List<&2, Word(8n)>>,
@@ -998,7 +956,7 @@ def Open.open_names(
   entries: St.Slots<St.BookEntry>,
   order: St.Order,
   count: U32,
-  acc: List<&2, U32>
+  acc: St.Slots<Unit>
 ) -> St.Opened:
   match names:
     case Nil{}:
@@ -1173,7 +1131,7 @@ def Open.defs(
 ) -> St.Opened:
   match ds:
     case Nil{}:
-      Open.open_names(open_ks, st, mark0, entries, order, count, Nil{})
+      Open.open_names(open_ks, st, mark0, entries, order, count, St.Slots.empty{})
     case Con{Bk.Def{k, T, v, o}, rest}:
       Open.defs.named(
         s => es => od => cnt => np => Open.defs(rest, open_ks, s, mark0, es, od, cnt, step, np),
@@ -1262,7 +1220,7 @@ def Store.open(st: St.Store, inst: S.Instance) -> St.Opened:
 def Edit.remove.del(st: St.Store, nid: U32, bk2: St.Book) -> St.Opened:
   match bk2:
     case St.Book{entries, order, count, open}:
-      Store.push_book(st, St.Book{entries, order, count, U32s.remove(open, nid)})
+      Store.push_book(st, St.Book{entries, order, count, Slots.del(Unit, open, nid)})
 
 def Edit.remove.found(bk: St.Book, out: In.IdOut) -> St.Opened:
   match out:
@@ -1276,21 +1234,21 @@ def Edit.open_hole.found(bk: St.Book, mark0: St.Mark, out: In.IdOut) -> St.Opene
     case _ In.IdOut{st, None{}}:
       St.Opened.full{In.Store.drop_to(st, mark0)}
     case St.Book{entries, order, count, open} In.IdOut{st, Some{nid}}:
-      Store.push_book(st, St.Book{entries, order, count, U32s.add(open, nid)})
+      Store.push_book(st, St.Book{entries, order, count, Slots.put(Unit, open, nid, Unit{})})
 
 def Edit.close_hole.found(bk: St.Book, out: In.IdOut) -> St.Opened:
   match bk out:
     case b In.IdOut{st, None{}}:
       Store.push_book(st, b)
     case St.Book{entries, order, count, open} In.IdOut{st, Some{nid}}:
-      Store.push_book(st, St.Book{entries, order, count, U32s.remove(open, nid)})
+      Store.push_book(st, St.Book{entries, order, count, Slots.del(Unit, open, nid)})
 
 def Edit.put.keep.at(
   st: St.Store,
   entries: St.Slots<St.BookEntry>,
   order: St.Order,
   count: U32,
-  open: List<&2, U32>,
+  open: St.Slots<Unit>,
   nid: U32,
   did: U32,
   got: Maybe<&2, St.BookEntry>

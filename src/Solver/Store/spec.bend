@@ -184,13 +184,6 @@ def Book.order(+ds: List<&2, Bk.Def>, a: List<&2, Word(8n)>, b: List<&2, Word(8n
 # List membership and Slots lookup
 # --------------------------------
 
-def U32s.In(xs: List<&2, U32>, x: U32) -> Type:
-  match xs:
-    case Nil{}:
-      Empty
-    case Con{h, t}:
-      Either<{h == x : U32}, U32s.In(t, x)>
-
 def Fills.In(xs: List<&2, St.Fill>, x: St.Fill) -> Type:
   match xs:
     case Nil{}:
@@ -1108,9 +1101,15 @@ def Book.Holds(st: St.Store, bk: St.Book, i: S.Instance) -> Type:
         _ => Sigma<
           @k: List<&2, Word(8n)> -> {
             Th.Names.has(Instance.open(i), k) == True{} : Bool
-          } -> Sigma<U32, nid => Sigma<Name.At(st, nid, k), _ => U32s.In(St.Book.open(bk), nid)>>,
+          } -> Sigma<
+            U32,
+            nid => Sigma<
+              Name.At(st, nid, k),
+              _ => {Slots.at(Unit, St.Book.open(bk), nid) == Some{Unit{}} : Maybe<&2, Unit>}>>,
           _ => Sigma<
-            @nid: U32 -> U32s.In(St.Book.open(bk), nid) -> Sigma<
+            @nid: U32 -> {
+              Slots.at(Unit, St.Book.open(bk), nid) == Some{Unit{}} : Maybe<&2, Unit>
+            } -> Sigma<
               List<&2, Word(8n)>,
               k => Sigma<
                 Name.At(st, nid, k),
