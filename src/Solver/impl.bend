@@ -66,8 +66,10 @@ type Page is Data:
 
 # what the solver keeps of an instance: the numbers of its labels, how many defs, the index
 # of each name, and by index the names, the types, the bodies that unfold, all bodies, and
-# what the last check of each def read; and by read, the defs whose last check made it. It
-# keeps no term of the book: a term of the solver has all that a check needs
+# what the last check of each def read; by read, the defs whose last check made it; and by
+# def, the laws that speak of it: the defs whose type is an equation, under its variables,
+# with a call of that def as a side. It keeps no term of the book: a term of the solver has
+# all that a check needs
 type Compiled is Data:
   Compiled{
     labels: T.Labels,
@@ -78,7 +80,8 @@ type Compiled is Data:
     tb: M.Table<T.Tm>,
     all: M.Table<T.Tm>,
     reads: M.Table<List<&2, Nat>>,
-    users: Maybe<&2, M.Table<List<&2, Nat>>>
+    users: Maybe<&2, M.Table<List<&2, Nat>>>,
+    laws: M.Table<List<&2, Nat>>
   }
 
 # a compiled instance, a batch, an implied verdict, and the questions that are left, the
@@ -88,7 +91,7 @@ type Session is Data:
 
 # the tables of an instance
 type Tables is Data:
-  Tables{keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, all: M.Table<T.Tm>}
+  Tables{keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, all: M.Table<T.Tm>, laws: M.Table<List<&2, Nat>>}
 
 # rows, and the compiled instance after them
 type Answered is Data:
@@ -102,25 +105,59 @@ type Edited is Data:
 # Compile
 # -------
 
+def Law.two(a: Maybe<&2, Nat>, b: Maybe<&2, Nat>) -> List<&2, Nat>:
+  match a b:
+    case Some{x} Some{y}:
+      [x, y]
+    case Some{x} None{}:
+      [x]
+    case None{} Some{y}:
+      [y]
+    case None{} None{}:
+      Nil{}
+
+# the defs that the law of the type A speaks of: the heads of the two sides of its equation
+def Law.heads(A: T.Tm) -> List<&2, Nat>:
+  match A:
+    case T.Tm.All{_, _, B}:
+      Law.heads(B)
+    case T.Tm.Eql{a, b, _}:
+      Law.two(Y.Tm.head(a), Y.Tm.head(b))
+    case _:
+      Nil{}
+
+# the laws, with the def i as a law of each of the heads
+def Laws.add(hs: List<&2, Nat>, +i: Nat, +laws: M.Table<List<&2, Nat>>) -> M.Table<List<&2, Nat>>:
+  match hs:
+    case Nil{}:
+      laws
+    case Con{+h, rest}:
+      Laws.add(
+        rest,
+        i,
+        M.Table.set(List<&2, Nat>, h, laws, Some{Con{i, Y.Laws.list(M.Table.get(List<&2, Nat>, laws, h))}})
+      )
+
 def Tables.go(dfs: List<&2, T.Df>, +i: Nat, ts: Tables) -> Tables:
   match dfs ts:
     case Nil{} t:
       t
-    case Con{T.Df{k, A, v, _}, rest} Tables{keys, tt, all}:
+    case Con{T.Df{k, +A, v, _}, rest} Tables{keys, tt, all, laws}:
       Tables.go(
         rest,
         1n+i,
         Tables{
           M.Table.set(List<&2, Word(8n)>, i, keys, Some{k}),
           M.Table.set(T.Tm, i, tt, Some{A}),
-          M.Table.set(T.Tm, i, all, Some{v})
+          M.Table.set(T.Tm, i, all, Some{v}),
+          Laws.add(Law.heads(A), i, laws)
         }
       )
 
 def Compiled.of.tables(labels: T.Labels, count: Nat, names: Nm.Trie<Nat>, tb: M.Table<T.Tm>, ts: Tables) -> Compiled:
   match ts:
-    case Tables{keys, tt, all}:
-      Compiled{labels, count, names, keys, tt, tb, all, M.Table.none{}, Some{M.Table.none{}}}
+    case Tables{keys, tt, all, laws}:
+      Compiled{labels, count, names, keys, tt, tb, all, M.Table.none{}, Some{M.Table.none{}}, laws}
 
 def Compiled.of.defs(labels: T.Labels, names: Nm.Trie<Nat>, +dfs: List<&2, T.Df>) -> Compiled:
   Compiled.of.tables(
@@ -128,7 +165,7 @@ def Compiled.of.defs(labels: T.Labels, names: Nm.Trie<Nat>, +dfs: List<&2, T.Df>
     List.length(&2, T.Df, dfs),
     names,
     M.Table.of(dfs),
-    Tables.go(dfs, 0n, Tables{M.Table.none{}, M.Table.none{}, M.Table.none{}})
+    Tables.go(dfs, 0n, Tables{M.Table.none{}, M.Table.none{}, M.Table.none{}, M.Table.none{}})
   )
 
 def Compiled.of.names(ds: List<&2, Bk.Def>, +names: Nm.Trie<Nat>, +labels: T.Labels) -> Compiled:
@@ -171,7 +208,7 @@ def Def.check(+tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +i: Nat, A: Maybe<&2, T.Tm
 
 def Compiled.check(c: Compiled, +i: Nat) -> K.Res:
   match c:
-    case Compiled{_, _, _, _, +tt, +tb, +all, _, _}:
+    case Compiled{_, _, _, _, +tt, +tb, +all, _, _, _}:
       Def.check(
         tt,
         Table.for(M.Table.get(T.Tm, tb, i), tb, all),
@@ -182,7 +219,7 @@ def Compiled.check(c: Compiled, +i: Nat) -> K.Res:
 
 def Compiled.index(c: Compiled, k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
   match c:
-    case Compiled{_, _, names, _, _, _, _, _, _}:
+    case Compiled{_, _, names, _, _, _, _, _, _, _}:
       Nm.Trie.get(Nat, k, names)
 
 # Users
@@ -232,7 +269,7 @@ def Users.used(users: Maybe<&2, M.Table<List<&2, Nat>>>, log: List<&2, Nat>, i: 
 # the compiled instance after a check of the def i that read the log
 def Compiled.used(c: Compiled, +log: List<&2, Nat>, +i: Nat) -> Compiled:
   match c:
-    case Compiled{labels, count, names, keys, tt, tb, all, reads, users}:
+    case Compiled{labels, count, names, keys, tt, tb, all, reads, users, laws}:
       Compiled{
         labels,
         count,
@@ -242,7 +279,8 @@ def Compiled.used(c: Compiled, +log: List<&2, Nat>, +i: Nat) -> Compiled:
         tb,
         all,
         M.Table.set(List<&2, Nat>, i, reads, Some{log}),
-        Users.used(users, log, i)
+        Users.used(users, log, i),
+        laws
       }
 
 # the table of users of the reads of the defs below n
@@ -263,17 +301,17 @@ def Users.of(users: Maybe<&2, M.Table<List<&2, Nat>>>, count: Nat, reads: M.Tabl
 
 def Compiled.count(c: Compiled) -> Nat:
   match c:
-    case Compiled{_, count, _, _, _, _, _, _, _}:
+    case Compiled{_, count, _, _, _, _, _, _, _, _}:
       count
 
 def Compiled.keys(c: Compiled) -> M.Table<List<&2, Word(8n)>>:
   match c:
-    case Compiled{_, _, _, keys, _, _, _, _, _}:
+    case Compiled{_, _, _, keys, _, _, _, _, _, _}:
       keys
 
 def Compiled.reads(c: Compiled, i: Nat) -> List<&2, Nat>:
   match c:
-    case Compiled{_, _, _, _, _, _, _, reads, _}:
+    case Compiled{_, _, _, _, _, _, _, reads, _, _}:
       Users.list(M.Table.get(List<&2, Nat>, reads, i))
 
 # Answers
@@ -456,7 +494,7 @@ def Edit.again(same: Bool, +i: Nat, +users: M.Table<List<&2, Nat>>) -> List<&2, 
         Users.list(M.Table.get(List<&2, Nat>, users, M.Log.body(i)))
       )
 
-def Edit.put(+labels: T.Labels, count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, +tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, reads: M.Table<List<&2, Nat>>, +users: M.Table<List<&2, Nat>>, +i: Nat, +k: List<&2, Word(8n)>, A: Bk.Term, v: Bk.Term, o: Bool) -> Edited:
+def Edit.put(+labels: T.Labels, count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, +tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, reads: M.Table<List<&2, Nat>>, +users: M.Table<List<&2, Nat>>, laws: M.Table<List<&2, Nat>>, +i: Nat, +k: List<&2, Word(8n)>, A: Bk.Term, v: Bk.Term, o: Bool) -> Edited:
   +B = T.Tm.of(A, names, T.Labels.numbers(labels))
   +w = T.Tm.of(v, names, T.Labels.numbers(labels))
   Edited{
@@ -469,12 +507,13 @@ def Edit.put(+labels: T.Labels, count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<
       M.Table.set(T.Tm, i, tb, M.Df.body(o, w)),
       M.Table.set(T.Tm, i, all, Some{w}),
       reads,
-      Some{users}
+      Some{users},
+      Laws.add(Law.heads(B), i, laws)
     },
     Con{i, Edit.again(Edit.same(M.Table.get(T.Tm, tt, i), B), i, users)}
   }
 
-def Edit.go(labels: T.Labels, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, +reads: M.Table<List<&2, Nat>>, users: Maybe<&2, M.Table<List<&2, Nat>>>, +old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, +A: Bk.Term, +v: Bk.Term, o: Bool) -> Edited:
+def Edit.go(labels: T.Labels, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, +reads: M.Table<List<&2, Nat>>, users: Maybe<&2, M.Table<List<&2, Nat>>>, laws: M.Table<List<&2, Nat>>, +old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, +A: Bk.Term, +v: Bk.Term, o: Bool) -> Edited:
   Edit.put(
     T.Labels.term(v, T.Labels.term(A, labels)),
     Edit.count(old, count),
@@ -485,6 +524,7 @@ def Edit.go(labels: T.Labels, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<L
     all,
     reads,
     Users.of(users, count, reads),
+    laws,
     Edit.at(old, count),
     k,
     A,
@@ -496,8 +536,8 @@ def Edit.go(labels: T.Labels, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<L
 # name, or as a new last def, and the defs to ask again.
 def Solver.edit(c: Compiled, d: Bk.Def) -> Edited:
   match c d:
-    case Compiled{labels, count, +names, keys, tt, tb, all, reads, users} Bk.Def{+k, A, v, o}:
-      Edit.go(labels, count, names, keys, tt, tb, all, reads, users, Nm.Trie.get(Nat, k, names), k, A, v, o)
+    case Compiled{labels, count, +names, keys, tt, tb, all, reads, users, laws} Bk.Def{+k, A, v, o}:
+      Edit.go(labels, count, names, keys, tt, tb, all, reads, users, laws, Nm.Trie.get(Nat, k, names), k, A, v, o)
 
 # the question that asks of the def at the index i that it is proven, when the def has a name
 def Question.proven(k: Maybe<&2, List<&2, Word(8n)>>) -> Question:
@@ -580,10 +620,13 @@ def Solver.trace(+c: Compiled, k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 # A fill
 # ------
 
-# what a search for a body gave: a body that the check accepts, a body with holes, or nothing
+# what a search for a body gave: a body that the check accepts; a body with no hole that the
+# check refuses; a body with holes, and whether the search stopped because its work ended; or
+# nothing
 type Fill is Data:
   Fill.whole{w: T.Tm}
-  Fill.part{w: T.Tm, holes: List<&2, Y.Hole>}
+  Fill.refused{w: T.Tm}
+  Fill.part{w: T.Tm, holes: List<&2, Y.Hole>, stopped: Bool}
   Fill.none{}
 
 def Fill.keep(ok: Bool, w: T.Tm) -> Fill:
@@ -591,61 +634,74 @@ def Fill.keep(ok: Bool, w: T.Tm) -> Fill:
     case True{}:
       Fill.whole{w}
     case False{}:
-      Fill.none{}
+      Fill.refused{w}
 
 # what the search found, as a fill of the def i of the type A: a term with no hole counts only
 # when the check accepts it
 def Fill.check(found: Y.Found, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat, A: T.Tm) -> Fill:
   match found:
-    case Y.Found{+w, Nil{}, _}:
+    case Y.Found{+w, Nil{}, _, _}:
       Fill.keep(Y.Res.is_ok(Def.check(tt, tb, i, Some{A}, Some{w})), w)
-    case Y.Found{w, Con{h, hs}, _}:
-      Fill.part{w, Con{h, hs}}
+    case Y.Found{w, Con{h, hs}, _, left}:
+      Fill.part{w, Con{h, hs}, Nat.is_eq(left, 0n)}
 
-# a fill of the def i of the type A. The body may call the def itself, so the def has its
-# type in the table of the check
-def Fill.of(tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +i: Nat, +A: T.Tm) -> Fill:
+# a fill of the def i of the type A, with at most work tries at an equation. The body may
+# call the def itself, so the def has its type in the table of the check, and it may use each
+# law above the def
+def Fill.of(work: Nat, +tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, laws: M.Table<List<&2, Nat>>, +i: Nat, +A: T.Tm) -> Fill:
   Fill.check(
-    Y.Synth.of(tb, Some{Y.Me{T.Tm.Ref{i}, A}}, A),
+    Y.Synth.of(work, Y.Cfg{tb, M.Table.set(T.Tm, i, tt, Some{A}), laws, Some{Y.Me{T.Tm.Ref{i}, A}}, i}, A),
     M.Table.set(T.Tm, i, tt, Some{A}),
     tb,
     i,
     A
   )
 
-def Fill.at(A: Maybe<&2, T.Tm>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat) -> Fill:
+def Fill.at(A: Maybe<&2, T.Tm>, work: Nat, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, laws: M.Table<List<&2, Nat>>, i: Nat) -> Fill:
   match A:
     case Some{B}:
-      Fill.of(tt, tb, i, B)
+      Fill.of(work, tt, tb, laws, i, B)
     case None{}:
       Fill.none{}
 
-# an added operation: a body for the def at the index i, found from its type alone
-def Solver.fill.at(c: Compiled, +i: Nat) -> Fill:
+# an added operation: a body for the def at the index i, found from its type alone, with at
+# most work tries at an equation
+def Solver.fill.at(c: Compiled, work: Nat, +i: Nat) -> Fill:
   match c:
-    case Compiled{_, _, _, _, +tt, +tb, +all, _, _}:
-      Fill.at(M.Table.get(T.Tm, tt, i), tt, Table.for(M.Table.get(T.Tm, tb, i), tb, all), i)
+    case Compiled{_, _, _, _, +tt, +tb, +all, _, _, laws}:
+      Fill.at(M.Table.get(T.Tm, tt, i), work, tt, Table.for(M.Table.get(T.Tm, tb, i), tb, all), laws, i)
 
-# 1 for a body that the check accepts, P for a body with holes, ? for nothing
+def Fill.part.byte(stopped: Bool) -> Word(8n):
+  match stopped:
+    case True{}:
+      Sd.Byte.from_u32(87)
+    case False{}:
+      Sd.Byte.from_u32(80)
+
+# 1 for a body that the check accepts, X for a body that it refuses, P for a body with holes,
+# W for a body with holes of a search that stopped because its work ended, ? for nothing
 def Fill.byte(f: Fill) -> Word(8n):
   match f:
     case Fill.whole{_}:
       Sd.Byte.from_u32(49)
-    case Fill.part{_, _}:
-      Sd.Byte.from_u32(80)
+    case Fill.refused{_}:
+      Sd.Byte.from_u32(88)
+    case Fill.part{_, _, stopped}:
+      Fill.part.byte(stopped)
     case Fill.none{}:
       Sd.Byte.from_u32(63)
 
-def Fill.every(n: Nat, +i: Nat, +c: Compiled) -> List<&2, Word(8n)>:
+def Fill.every(n: Nat, +work: Nat, +i: Nat, +c: Compiled) -> List<&2, Word(8n)>:
   match n:
     case 0n:
       Nil{}
     case 1n+m:
-      Con{Fill.byte(Solver.fill.at(c, i)), Fill.every(m, 1n+i, c)}
+      Con{Fill.byte(Solver.fill.at(c, work, i)), Fill.every(m, work, 1n+i, c)}
 
-# for each def, what a search for a body from its type alone gives, as one byte
-def Solver.fill.every(+c: Compiled) -> List<&2, Word(8n)>:
-  Fill.every(Compiled.count(c), 0n, c)
+# for each def, what a search for a body from its type alone gives, as one byte, with at most
+# work tries at an equation for each def
+def Solver.fill.every(+c: Compiled, work: Nat) -> List<&2, Word(8n)>:
+  Fill.every(Compiled.count(c), work, 0n, c)
 
 def Table.pick(o: Bool, tb: M.Table<T.Tm>, all: M.Table<T.Tm>) -> M.Table<T.Tm>:
   match o:
@@ -654,12 +710,22 @@ def Table.pick(o: Bool, tb: M.Table<T.Tm>, all: M.Table<T.Tm>) -> M.Table<T.Tm>:
     case False{}:
       tb
 
+# the line that says that the search stopped because its work ended
+def Fill.stopped(stopped: Bool) -> List<&2, Word(8n)>:
+  match stopped:
+    case True{}:
+      [Sd.Byte.from_u32(10), Sd.Byte.from_u32(33), Sd.Byte.from_u32(32), Sd.Byte.from_u32(119), Sd.Byte.from_u32(111), Sd.Byte.from_u32(114), Sd.Byte.from_u32(107)]
+    case False{}:
+      Nil{}
+
 def Fill.text(f: Fill, +ns: Sh.Names) -> List<&2, Word(8n)>:
   match f:
     case Fill.whole{w}:
       Con{Sd.Byte.from_u32(49), Sh.Tm.show(w, 0n, ns, Nil{})}
-    case Fill.part{w, holes}:
-      Con{Sd.Byte.from_u32(80), Sh.Tm.show(w, 0n, ns, Sh.Show.holes(holes, ns, Nil{}))}
+    case Fill.refused{w}:
+      Con{Sd.Byte.from_u32(88), Sh.Tm.show(w, 0n, ns, Nil{})}
+    case Fill.part{w, holes, stopped}:
+      Con{Sd.Byte.from_u32(80), Sh.Tm.show(w, 0n, ns, Sh.Show.holes(holes, ns, Fill.stopped(stopped)))}
     case Fill.none{}:
       [Sd.Byte.from_u32(63)]
 
@@ -668,26 +734,31 @@ def Fill.names(keys: M.Table<List<&2, Word(8n)>>, labels: T.Labels) -> Sh.Names:
     case T.Labels{_, names, count}:
       Sh.Names{keys, names, count}
 
-def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, +i: Nat, k: List<&2, Word(8n)>, A: Bk.Term) -> List<&2, Word(8n)>:
+def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, work: Nat, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, laws: M.Table<List<&2, Nat>>, +i: Nat, k: List<&2, Word(8n)>, A: Bk.Term) -> List<&2, Word(8n)>:
   Fill.text(
-    Fill.of(tt, tb, i, T.Tm.of(A, names, T.Labels.numbers(labels))),
+    Fill.of(work, tt, tb, laws, i, T.Tm.of(A, names, T.Labels.numbers(labels))),
     Fill.names(M.Table.set(List<&2, Word(8n)>, i, keys, Some{k}), labels)
   )
 
-# an added operation: a suggestion for a hole. The def d gives the name and the type, and its
-# body is not read. The result is a text. 1, then a body that the check accepts. Or P, then a
-# body in which ? stands for each part that the search did not find, then a line for each ?
-# with its goal: this is a hint, and no check has seen it. Or ? alone. The compiled instance
-# does not change
-def Solver.fill(c: Compiled, d: Bk.Def) -> List<&2, Word(8n)>:
+# an added operation: a suggestion for a hole, with at most work tries at an equation. The
+# def d gives the name and the type, and its body is not read. The result is a text. 1, then
+# a body that the check accepts. Or X, then a body with no hole that the check refuses: a
+# hint, for example of a proof that uses an argument more often than the type of the def
+# allows. Or P, then a body in which ? stands for each part that the
+# search did not find, then a line for each ? with its goal, then the line "! work" when the
+# search stopped because its work ended: this is a hint, and no check has seen it. Or ?
+# alone. The compiled instance does not change
+def Solver.fill(c: Compiled, d: Bk.Def, work: Nat) -> List<&2, Word(8n)>:
   match c d:
-    case Compiled{labels, count, +names, keys, tt, tb, all, _, _} Bk.Def{+k, +A, _, o}:
+    case Compiled{labels, count, +names, keys, tt, tb, all, _, _, laws} Bk.Def{+k, +A, _, o}:
       Fill.hole(
         T.Labels.term(A, labels),
         names,
         keys,
+        work,
         tt,
         Table.pick(o, tb, all),
+        laws,
         Edit.at(Nm.Trie.get(Nat, k, names), count),
         k,
         A
