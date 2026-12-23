@@ -162,16 +162,18 @@ All in Bend2, checked by `bun run bendcheck`.
 | Two laws of the kernel's substitution | `src/Theory/proofs/subst.bend` | **proven** |
 | The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` (`live_back`) | **proven**, for names and a book that agree |
 | The evaluator: a run reaches its result by steps of the theory | `src/Solver/Terms/values.bend`, `proofs/machine.bend` (`run_pars`, `force_pars`) | **proven**, for a table that agrees with the book and names that are apart |
-| Conversion: yes means convertible in the theory | `src/Solver/Terms/proofs/conv.bend`, `scoped.bend`, `sound.bend` (`same_sound`, `alike_sound`) | **proven** for well scoped values, a table that agrees and names that are apart, up to two equations of the kernel's substitution (`Bind1`, `Bind2` in `sound.bend`: the meaning of a closure's body under one and two more binders), which are open |
+| Conversion: yes means convertible in the theory | `src/Solver/Terms/proofs/conv.bend`, `sound.bend`, `bind.bend` (`same_sound_all`, `alike_sound_all`) | **proven**, for well scoped values, a table that agrees with the book and names that are apart; no other hypothesis |
 | A run of the evaluator keeps values well scoped | `src/Solver/Terms/proofs/scoped.bend` (`run_scoped`, `force_scoped`) | **proven** |
 | The theory's steps are stable under shift and substitution; the diamond property; confluence; `Conv` is transitive, a congruence, and stable under substitution | `src/Theory/proofs/meta_subst.bend`, `meta_par.bend`, `meta_diamond.bend`, `meta_conv.bend` | **proven** (`diamond`, `confluent`, `conv_trans`, `par_subst`, `conv_subst`); the book and some terms must be values, not erased |
-| Fitting: yes means fits in the theory | | in work |
+| Fitting: yes means fits in the theory | `src/Solver/Terms/proofs/fits.bend`, `src/Theory/proofs/meta_fits.bend` (`fits_sound`, `suits_sound`) | **proven**, under the same hypotheses as conversion |
 | The typing rules on values are sound | `src/Solver/Terms/scopes.bend` (what a scope means), `proofs/check.bend` | the statements `Check.Sound` and `Infer.Sound` are written; 46 case lemmas are proven (infer of 7 forms, check by infer and fits for 28 forms, `{==}`, and λ, pair match, label match, empty match, pair type and pair at the weak head). Open: the induction on the fuel and 14 groups of cases, listed in the file's "Open" section. Reading each case against `Typed` found none that the theory has no rule for. |
 | The tables of `Compiled.of` agree with the book (the hypotheses of the rows above): the laws of the trie of names, and that `Tm.of` gives a term whose meaning is the term that it got | | not started |
 | A proof of a def keeps what the compiled instance represents (`Prove.Sound` of `meets.bend`) | | not started; it joins the four rows above with the walk of `Prove.go` |
 | `Law.Meets` | `src/Solver/proofs/meets.bend` | the compile, start and end laws and one tag of a question are proven; the page law is open; the statement is to correct first (section 4) |
 | `Law.Edit` | | not started |
-| The two Lean laws | | not started |
+| In Lean: the Bend copy of the theory is the kernel's theory, in both directions (`Par`, `Pars`, `Conv`, `Fits`, `Typed`, `Def.Typed`, the live check), as `version_steps` of `src/Eval/EvalSteps.lean` is for evaluation | | not started |
+| The two Lean laws of the solver, as corollaries of the row above | `src/Solver/scripts/Laws.lean` has the statements | not started |
+| In Lean, the statement to freeze: a reply "found" of the supersolver's compiled module means that the kernel's theory has a well typed and live book with the def | | not written |
 
 What the proofs taught about statements in Bend2:
 
