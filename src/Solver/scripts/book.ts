@@ -5,6 +5,8 @@
 //
 //   bun src/Solver/scripts/book.ts prog.bendtt prog.book
 //
+// The host of a session writes its compute books with getBook (computehost.ts).
+//
 // The grammar is the one of the kernel's parser (Term.parse of bend/bend2/bendtt.lean).
 
 // Imports
@@ -272,11 +274,11 @@ const getDefs = (text: Uint8Array): readonly Out[] => {
   return defs;
 };
 
-const getBook = (text: Uint8Array): Uint8Array => {
+export const getBook = (text: Uint8Array): Uint8Array => {
   // unknown: the type of a flat of parts in parts is too deep for the type checker
   const parts: unknown[] = [getToken(11), [...getDefs(text)].reverse().map((def) => [def, getToken(12)])];
   return Uint8Array.from(parts.flat(Infinity) as number[]);
 };
 
 // Side effects
-writeFileSync(BOOK_PATH, getBook(readFileSync(BENDTT_PATH)));
+if (import.meta.main) writeFileSync(BOOK_PATH, getBook(readFileSync(BENDTT_PATH)));

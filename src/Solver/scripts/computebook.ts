@@ -1,13 +1,13 @@
-// Writes, from the text of a book, what the supersolver is to give to its host for proofs by
-// computation: the compute book (the kept book's defs, and a main that runs requests on them),
-// and the requests of the book's closed comparisons. It is a stand-in, for measurements only:
-// the session is to write both itself (src/Solver/Terms/compute.bend has the request's form).
+// Makes, from the text of a book and comparisons of closed terms, what a host needs for
+// proofs by computation: the compute book (the defs that the comparisons reach, and a main
+// that runs requests on them), and the request of each comparison. It is a stand-in with no
+// proof: the session is to write both itself. The host of a session uses it (computehost.ts).
 //
 //   bun src/Solver/scripts/computebook.ts prog.bendtt OUT
 //
-// It writes OUT.bendtt (the compute book), OUT.req (the requests, one after the other) and
-// OUT.json (for each def `k : {a == b : T} = {==}`, the name and where its request ends, or
-// why it has none).
+// As a script it takes the comparisons of the book's own defs `k : {a == b : T} = {==}`, and
+// writes OUT.bendtt (the compute book), OUT.req (the requests, one after the other) and
+// OUT.json (for each of these defs, the name and where its request ends, or why it has none).
 
 // Imports
 import { readFileSync, writeFileSync } from "node:fs";
@@ -25,7 +25,7 @@ type Term =
   | { readonly tag: "enu"; readonly names: readonly string[] }
   | { readonly tag: "efq" | "stuck" };
 type Got = { readonly got: Term; readonly at: number };
-type Def = { readonly name: string; readonly isOpaque: boolean; readonly type: string; readonly body: string };
+export type Def = { readonly name: string; readonly isOpaque: boolean; readonly type: string; readonly body: string };
 // what compares two values of a type: labels; a pair whose first part is a label that chooses
 // the second part's node; a pair of two nodes; nothing
 type Node =
@@ -35,9 +35,17 @@ type Node =
   | { readonly kind: "none" };
 type Nodes = { readonly keys: ReadonlyMap<string, number>; readonly nodes: readonly Node[] };
 type Made = { readonly state: Nodes; readonly index: number };
+// the two sides of a comparison and its type, as texts
+export type Sides = readonly [string, string, string];
+// the text of a compute book, the names of the defs that it was made from, and what gives the
+// request of a comparison for it, or why it has none
+export type Compute = {
+  readonly bendtt: string;
+  readonly reach: ReadonlySet<string>;
+  readonly getRequest: (sides: Sides) => readonly number[] | string;
+};
 
 // Constants
-const [BENDTT_PATH, OUT] = getArgs("<prog.bendtt>", "<OUT>");
 const TOKEN = /λ\{|\(\)|\(,\)|=>|->|==|\.[A-Za-z0-9_.]+|[A-Za-z0-9_][A-Za-z0-9_.]*|[^\s]/gu;
 const DEF = /^(opaque )?([A-Za-z0-9_.]+) : (.*) =\n((?: {2}.*\n?)+)/gmu;
 const STUCK: Term = { tag: "stuck" };
@@ -289,7 +297,10 @@ const getCode = (
     const index = runs.get(term.name);
     return index === undefined ? `${term.name} does not run` : [REF, ...getIndexBytes(index)];
   }
-  if (term.tag === "lab") return [LAB, ...getIndexBytes(labels.get(term.name) ?? 0)];
+  if (term.tag === "lab") {
+    const index = labels.get(term.name);
+    return index === undefined ? `no label ${term.name}` : [LAB, ...getIndexBytes(index)];
+  }
   const [left, right, op] =
     term.tag === "app"
       ? [term.fun, term.arg, term.quan === "" ? APP1 : term.quan === "+" ? APP2 : undefined]
@@ -302,75 +313,98 @@ const getCode = (
   return typeof first === "string" ? first : typeof second === "string" ? second : [...first, ...second, op];
 };
 
+export const getDefs = (text: string): readonly Def[] =>
+  [...text.matchAll(DEF)].map((found) => ({
+    name: found[2] ?? "",
+    isOpaque: found[1] !== undefined,
+    type: found[3] ?? "",
+    body: (found[4] ?? "").trim(),
+  }));
+
+// seen, and the name of each def that the tokens name, and that the bodies of those name
+const getReach = (defs: ReadonlyMap<string, Def>, tokens: readonly string[], seen: ReadonlySet<string>): ReadonlySet<string> =>
+  tokens.reduce((made, token) => {
+    const def = defs.get(token);
+    return def === undefined || made.has(token) ? made : getReach(defs, getTokens(def.body), new Set([...made, token]));
+  }, seen);
+
+// the compute book of the comparisons, with only the defs of the book that they reach
+export const getCompute = (defs: readonly Def[], laws: readonly Sides[]): Compute => {
+  // a name is the first def that has it
+  const byName = new Map(defs.toReversed().map((def) => [def.name, def] as const));
+  const lawTokens = laws.flatMap((sides) => sides.flatMap(getTokens));
+  const reach = getReach(byName, lawTokens, new Set());
+  const reached = defs.filter((def) => reach.has(def.name) && byName.get(def.name) === def && def.name !== "main");
+  // a def runs when it is not opaque and each def that its body names runs: a def names only
+  // itself and defs above it
+  const runs = reached.reduce<ReadonlyMap<string, number>>((made, def, at) => {
+    const refs = getTokens(def.body).filter((token) => reach.has(token) && token !== def.name);
+    return def.isOpaque || !refs.every((ref) => made.has(ref)) ? made : new Map([...made, [def.name, at]]);
+  }, new Map());
+  // a def whose body is {==} is a value already: no request names it, so it gets no code
+  const named = new Map([...runs].filter(([, at]) => reached[at]?.body !== "{==}"));
+  const bodies = new Map(
+    reached.flatMap((def) => {
+      const body = def.isOpaque ? undefined : tryTerm(def.body);
+      return body === undefined ? [] : [[def.name, body] as const];
+    }),
+  );
+  const tokens = [...lawTokens, ...reached.flatMap((def) => getTokens(def.body))];
+  const labelNames = [...new Set(tokens.filter((token) => token === "()" || token.startsWith(".")).map(getLabelName))];
+  const labels = new Map(labelNames.map((name, at) => [name, at] as const));
+  const typed = laws.reduce<{ readonly state: Nodes }>(
+    (made, sides) => {
+      const type = tryTerm(sides[2]);
+      return type === undefined ? made : { state: getNode(bodies, made.state, type).state };
+    },
+    { state: { keys: new Map(), nodes: [] } },
+  );
+  const { nodes } = typed.state;
+  const good = getGood(nodes, nodes.map((node) => node.kind !== "none"));
+  const getRequest = (sides: Sides): readonly number[] | string => {
+    const term = tryTerm(sides[2]);
+    const type = term === undefined ? undefined : typed.state.keys.get(JSON.stringify(term));
+    const left = getCode(named, labels, tryTerm(sides[0]));
+    const right = getCode(named, labels, tryTerm(sides[1]));
+    if (typeof left === "string") return left;
+    if (typeof right === "string") return right;
+    return type === undefined || good[type] !== true ? "no way to compare at the type" : [...left, ...right, EQ, ...getIndexBytes(type)];
+  };
+  const prelude = PRELUDE.replace("YES", getByteTerm(49)).replace("NO", getByteTerm(48));
+  const tries = [
+    ["ref", [...named].map(([name, at]) => [at, `(Compute.push ${name})`] as const)] as const,
+    ["lab", labelNames.map((name, at) => [at, `(Compute.push ${name === "()" ? name : `.${name}`})`] as const)] as const,
+    ["eq", nodes.flatMap((_, at) => (good[at] === true ? [[at, `(Compute.test Compute.eq.${at})`] as const] : []))] as const,
+  ].map(([name, leaves]) => getTries(name, leaves));
+  const kept = reached.filter((def) => runs.has(def.name)).map((def) => `${def.name} : <()> =\n  ${def.body}\n\n`);
+  const eqs = nodes.flatMap((node, at) => (good[at] === true ? [getEq(node, at)] : []));
+  return { bendtt: [...kept, ...eqs, ...tries, prelude].join(""), reach, getRequest };
+};
+
 // Side effects
-const text = readFileSync(BENDTT_PATH, "utf8");
-const defs: readonly Def[] = [...text.matchAll(DEF)].map((found) => ({
-  name: found[2] ?? "",
-  isOpaque: found[1] !== undefined,
-  type: found[3] ?? "",
-  body: (found[4] ?? "").trim(),
-}));
-const names = new Set(defs.map((def) => def.name));
-// a def runs when it is not opaque and each def that its body names runs: a def names only
-// itself and defs above it
-const runs = defs.reduce<ReadonlyMap<string, number>>((made, def, at) => {
-  const refs = getTokens(def.body).filter((token) => names.has(token) && token !== def.name);
-  return def.isOpaque || def.name === "main" || !refs.every((ref) => made.has(ref)) ? made : new Map([...made, [def.name, at]]);
-}, new Map());
-// a def whose body is {==} is a value already: no request names it, so it gets no code
-const named = new Map([...runs].filter(([, at]) => defs[at]?.body !== "{==}"));
-const bodies = new Map(
-  defs.flatMap((def) => {
-    const body = def.isOpaque ? undefined : tryTerm(def.body);
-    return body === undefined ? [] : [[def.name, body] as const];
-  }),
-);
-const labelNames = [...new Set(getTokens(text).filter((token) => token === "()" || token.startsWith(".")).map(getLabelName))];
-const labels = new Map(labelNames.map((name, at) => [name, at] as const));
-const laws = defs.flatMap((def) => {
-  const sides = /^\{(.*) == (.*) : ([^:]*)\}$/u.exec(def.type);
-  return def.body === "{==}" && sides !== null ? [{ name: def.name, sides: sides.slice(1, 4).map(tryTerm) }] : [];
-});
-const typed = laws.reduce<{ readonly state: Nodes; readonly types: readonly (number | undefined)[] }>(
-  (made, law) => {
-    const type = law.sides[2];
-    if (type === undefined) return { ...made, types: [...made.types, undefined] };
-    const node = getNode(bodies, made.state, type);
-    return { state: node.state, types: [...made.types, node.index] };
-  },
-  { state: { keys: new Map(), nodes: [] }, types: [] },
-);
-const { nodes } = typed.state;
-const good = getGood(nodes, nodes.map((node) => node.kind !== "none"));
-const requests = laws.map((law, at) => {
-  const type = typed.types[at];
-  const left = getCode(named, labels, law.sides[0]);
-  const right = getCode(named, labels, law.sides[1]);
-  if (typeof left === "string") return left;
-  if (typeof right === "string") return right;
-  return type === undefined || good[type] !== true ? "no way to compare at the type" : [...left, ...right, EQ, ...getIndexBytes(type)];
-});
-const bytes = requests.flatMap((request) => (typeof request === "string" ? [] : request));
-const ends = requests.reduce<readonly number[]>(
-  (made, request) => [...made, (made.at(-1) ?? 0) + (typeof request === "string" ? 0 : request.length)],
-  [],
-);
-const prelude = PRELUDE.replace("YES", getByteTerm(49)).replace("NO", getByteTerm(48));
-const tries = [
-  ["ref", [...named].map(([name, at]) => [at, `(Compute.push ${name})`] as const)] as const,
-  ["lab", labelNames.map((name, at) => [at, `(Compute.push ${name === "()" ? name : `.${name}`})`] as const)] as const,
-  ["eq", nodes.flatMap((_, at) => (good[at] === true ? [[at, `(Compute.test Compute.eq.${at})`] as const] : []))] as const,
-].map(([name, leaves]) => getTries(name, leaves));
-const kept = defs.filter((def) => def.name !== "main").map((def) => `${def.name} : ${def.type} =\n  ${def.body}\n\n`);
-const eqs = nodes.flatMap((node, at) => (good[at] === true ? [getEq(node, at)] : []));
-writeFileSync(`${OUT}.bendtt`, [...kept, ...eqs, ...tries, prelude].join(""));
-writeFileSync(`${OUT}.req`, Uint8Array.from(bytes));
-writeFileSync(
-  `${OUT}.json`,
-  JSON.stringify(
-    laws.map((law, at) => ({ name: law.name, end: ends[at], none: typeof requests[at] === "string" ? requests[at] : undefined })),
-  ),
-);
-console.log(
-  `${defs.length} defs, ${runs.size} run, ${laws.length} comparisons, ${requests.filter((request) => typeof request !== "string").length} with a request, ${bytes.length} bytes, ${good.filter((is) => is).length} types`,
-);
+if (import.meta.main) {
+  const [bendttPath, out] = getArgs("<prog.bendtt>", "<OUT>");
+  const defs = getDefs(readFileSync(bendttPath, "utf8"));
+  const laws = defs.flatMap((def) => {
+    const sides = /^\{(.*) == (.*) : ([^:]*)\}$/u.exec(def.type);
+    return def.body === "{==}" && sides !== null ? [{ name: def.name, sides: [sides[1] ?? "", sides[2] ?? "", sides[3] ?? ""] as const }] : [];
+  });
+  const { bendtt, getRequest } = getCompute(defs, laws.map((law) => law.sides));
+  const requests = laws.map((law) => getRequest(law.sides));
+  const bytes = requests.flatMap((request) => (typeof request === "string" ? [] : request));
+  const ends = requests.reduce<readonly number[]>(
+    (made, request) => [...made, (made.at(-1) ?? 0) + (typeof request === "string" ? 0 : request.length)],
+    [],
+  );
+  writeFileSync(`${out}.bendtt`, bendtt);
+  writeFileSync(`${out}.req`, Uint8Array.from(bytes));
+  writeFileSync(
+    `${out}.json`,
+    JSON.stringify(
+      laws.map((law, at) => ({ name: law.name, end: ends[at], none: typeof requests[at] === "string" ? requests[at] : undefined })),
+    ),
+  );
+  console.log(
+    `${defs.length} defs, ${laws.length} comparisons, ${requests.filter((request) => typeof request !== "string").length} with a request, ${bytes.length} bytes`,
+  );
+}

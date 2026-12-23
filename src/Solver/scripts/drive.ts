@@ -7,10 +7,14 @@
 // file for G, the first index, ":" and the number of defs for A, nothing for C and S.
 //
 //   bun src/Solver/scripts/drive.ts supersolver.wasm B:prog.book C E:edit.book F:hole.book R:name
+//
+// It is also the session's host for proofs by computation (computehost.ts): the time of a
+// reply has the host's part in it.
 
 // Imports
 import { readFileSync } from "node:fs";
-import { getSession, getTurn } from "../../Session/host.ts";
+import { getSession } from "../../Session/host.ts";
+import { getHost, getKept, getReplied } from "./computehost.ts";
 
 // Constants
 const [MODULE_PATH = "", ...STEPS] = process.argv.slice(2);
@@ -45,12 +49,13 @@ const getShown = (reply: string): string =>
 
 // Side effects
 const session = getSession(new WebAssembly.Module(readFileSync(MODULE_PATH)));
-for (const step of STEPS) {
+STEPS.reduce((host, step) => {
   const letter = step.slice(0, 1);
   const rest = step.slice(2);
   const command = getCommand(letter, getArgument(letter, rest));
   const start = performance.now();
-  const reply = Buffer.from(getTurn(session, command)).toString("utf8");
+  const replied = getReplied(getKept(host, letter, rest), session, command);
   const ms = (performance.now() - start).toFixed(3);
-  console.log(`${ms} ms\t${letter} ${rest}\t${getShown(reply)}`);
-}
+  console.log(`${ms} ms\t${letter} ${rest}\t${getShown(Buffer.from(replied.reply).toString("utf8"))}`);
+  return replied.host;
+}, getHost());

@@ -72,9 +72,10 @@ type Page is Data:
 # what the last check of each def read; by read, the defs whose last check made it; and by
 # def, the laws that speak of it: the defs whose type is an equation, under its variables,
 # with a call of that def as a side; and by index, 0 for a def that is proven: its own check
-# passed, and so did the check of each def that a check of its proof read; or j+1 for a def
-# that is not, because the own check of the def j did not pass. A def has its reads only
-# while its own last check passed. It keeps no term of the book: a term of
+# passed, and so did the check of each def that a check of its proof read; or 1 for a def
+# that owes a comparison (Compiled.owes); or j+2 for a def that is not proven, because the
+# own check of the def j did not pass. A def has its reads only while its own last check
+# passed, or while it owes. It keeps no term of the book: a term of
 # the solver has all that a check needs
 type Compiled is Data:
   Compiled{
@@ -347,18 +348,21 @@ def Compiled.reads(c: Compiled, i: Nat) -> List<&2, Nat>:
 # Proving
 # -------
 
-# what the compiled instance has of a def: nothing, that it is proven, or the def whose own
-# check did not pass
+# what the compiled instance has of a def: nothing, that it is proven, that it owes a
+# comparison, or the def whose own check did not pass
 type Status is Data:
   Status.none{}
   Status.proven{}
+  Status.owes{}
   Status.bad{j: Nat}
 
 def Status.at(n: Nat) -> Status:
   match n:
     case 0n:
       Status.proven{}
-    case 1n+j:
+    case 1n:
+      Status.owes{}
+    case 2n+j:
       Status.bad{j}
 
 def Status.of(s: Maybe<&2, Nat>) -> Status:
@@ -371,6 +375,13 @@ def Status.of(s: Maybe<&2, Nat>) -> Status:
 def Status.is_proven(s: Status) -> Bool:
   match s:
     case Status.proven{}:
+      True{}
+    case _:
+      False{}
+
+def Status.is_owes(s: Status) -> Bool:
+  match s:
+    case Status.owes{}:
       True{}
     case _:
       False{}
@@ -412,11 +423,17 @@ def Compiled.proved(c: Compiled, seen: List<&2, Nat>) -> Compiled:
     case Compiled{labels, count, names, keys, tt, tb, all, reads, users, laws, pv}:
       Compiled{labels, count, names, keys, tt, tb, all, reads, users, laws, Pv.put(seen, Some{0n}, pv)}
 
+# the compiled instance, with on as what the table of proven defs has of the def j
+def Compiled.put(c: Compiled, j: Nat, on: Maybe<&2, Nat>) -> Compiled:
+  match c:
+    case Compiled{labels, count, names, keys, tt, tb, all, reads, users, laws, pv}:
+      Compiled{labels, count, names, keys, tt, tb, all, reads, users, laws, M.Table.set(Nat, j, pv, on)}
+
 # the compiled instance, with the def j as not proven because of the def b
 def Compiled.rests(c: Compiled, j: Nat, b: Nat) -> Compiled:
   match c:
     case Compiled{labels, count, names, keys, tt, tb, all, reads, users, laws, pv}:
-      Compiled{labels, count, names, keys, tt, tb, all, reads, users, laws, M.Table.set(Nat, j, pv, Some{1n+b})}
+      Compiled{labels, count, names, keys, tt, tb, all, reads, users, laws, M.Table.set(Nat, j, pv, Some{2n+b})}
 
 # a read of the type and a read of the body of each def that the term names, then acc
 def Tm.refs(t: T.Tm, acc: List<&2, Nat>) -> List<&2, Nat>:
@@ -476,8 +493,120 @@ def Compiled.failed(c: Compiled, +j: Nat) -> Compiled:
         M.Table.set(List<&2, Nat>, j, reads, None{}),
         Users.used(users, Refs.of(M.Table.get(T.Tm, tt, j), Refs.of(M.Table.get(T.Tm, all, j), Nil{})), j),
         laws,
-        M.Table.set(Nat, j, pv, Some{1n+j})
+        M.Table.set(Nat, j, pv, Some{2n+j})
       }
+
+# Comparisons for compiled code
+# -----------------------------
+#
+# A def `k : {a == b : T} = {==}` whose sides are closed calls on data does not run the
+# evaluator: its check stops before the comparison, and the def owes it. The session program
+# sends what is owed to its host, which runs compiled code (Solver.owing, Solver.owed,
+# Solver.settle).
+
+# the term is made of defs, labels, calls with a live argument, and pairs
+def Tm.plain(t: T.Tm) -> Bool:
+  match t:
+    case T.Tm.Ref{_}:
+      True{}
+    case T.Tm.Lab{_}:
+      True{}
+    case T.Tm.App{Bk.Quan.Q0{}, _, _}:
+      False{}
+    case T.Tm.App{_, f, x}:
+      Bool.and(Tm.plain(f), Tm.plain(x))
+    case T.Tm.Tup{_, a, b}:
+      Bool.and(Tm.plain(a), Tm.plain(b))
+    case _:
+      False{}
+
+# what is left of a walk from reads to the bodies that they reach
+type Reach is Data:
+  Reach.next{stack: List<&2, Nat>, acc: List<&2, Nat>, vis: M.Table<Bool>}
+  Reach.at{r: Nat, known: Bool, rest: List<&2, Nat>, acc: List<&2, Nat>, vis: M.Table<Bool>}
+
+# acc, and a read of the body of each def that the reads of the stack reach through the
+# bodies that unfold: each def that compiled code can run for a term that names them
+def Reach.go(n: Nat, +tb: M.Table<T.Tm>, job: Reach) -> List<&2, Nat>:
+  match n job:
+    case 0n Reach.next{_, acc, _}:
+      acc
+    case 0n Reach.at{_, _, _, acc, _}:
+      acc
+    case 1n+_ Reach.next{Nil{}, acc, _}:
+      acc
+    case 1n+m Reach.next{Con{+r, rest}, acc, +vis}:
+      Reach.go(m, tb, Reach.at{r, Bool.or(Nat.is_eq(Nat.mod(r, 2n), 0n), Flag.on(M.Table.get(Bool, vis, r))), rest, acc, vis})
+    case 1n+m Reach.at{_, True{}, rest, acc, vis}:
+      Reach.go(m, tb, Reach.next{rest, acc, vis})
+    case 1n+m Reach.at{+r, False{}, rest, acc, vis}:
+      Reach.go(
+        m,
+        tb,
+        Reach.next{Refs.of(M.Table.get(T.Tm, tb, Nat.div(r, 2n)), rest), Con{r, acc}, M.Table.set(Bool, r, vis, Some{True{}})}
+      )
+
+# the log of a def that owes the comparison of a and b at D, when the check of its type r
+# passed: what that check read, and each body that the comparison can run
+def Owes.log(r: K.Res, tb: M.Table<T.Tm>, a: T.Tm, b: T.Tm, D: T.Tm) -> Maybe<&2, List<&2, Nat>>:
+  match r:
+    case K.Res.ok{log}:
+      Some{Reach.go(4000000000n, tb, Reach.next{Tm.refs(a, Tm.refs(b, Tm.refs(D, Nil{}))), log, M.Table.none{}})}
+    case _:
+      None{}
+
+def Owes.pick(owes: Bool, j: Nat, rest: Unit -> Maybe<&2, Nat>) -> Maybe<&2, Nat>:
+  match owes:
+    case True{}:
+      Some{j}
+    case False{}:
+      rest(Unit{})
+
+def Owes.if(owes: Bool, log: Unit -> Maybe<&2, List<&2, Nat>>) -> Maybe<&2, List<&2, Nat>>:
+  match owes:
+    case True{}:
+      log(Unit{})
+    case False{}:
+      None{}
+
+# for a def of the type A and the body v: tu has the bodies that its check unfolds
+def Owes.of(A: Maybe<&2, T.Tm>, v: Maybe<&2, T.Tm>, tt: M.Table<T.Tm>, tu: M.Table<T.Tm>, tb: M.Table<T.Tm>) -> Maybe<&2, List<&2, Nat>>:
+  match A v:
+    case Some{T.Tm.Eql{+a, +b, +D}} Some{T.Tm.Rfl{}}:
+      Owes.if(
+        Bool.and(Bool.not(Sb.Tm.is_eq(a, b)), Bool.and(Tm.plain(a), Tm.plain(b))),
+        u => Owes.log(
+          K.Check.go(4000000000n, tt, tu, K.Job.check{K.Scope.nil(), T.Tm.Eql{a, b, D}, K.Val.t1()}, Nil{}),
+          tb,
+          a,
+          b,
+          D
+        )
+      )
+    case _ _:
+      None{}
+
+# the log of the def j when it owes a comparison: its type is an equation as written, its
+# body is {==}, the two sides are plain (Tm.plain) and not one term, and the type is a type.
+# None for each other def: its whole check runs
+def Compiled.owes(c: Compiled, +j: Nat) -> Maybe<&2, List<&2, Nat>>:
+  match c:
+    case Compiled{_, _, _, _, +tt, +tb, +all, _, _, _, _}:
+      Owes.of(
+        M.Table.get(T.Tm, tt, j),
+        M.Table.get(T.Tm, all, j),
+        tt,
+        Table.for(M.Table.get(T.Tm, tb, j), tb, all),
+        tb
+      )
+
+# the first def of seen that owes a comparison
+def Owes.first(seen: List<&2, Nat>, +c: Compiled) -> Maybe<&2, Nat>:
+  match seen:
+    case Nil{}:
+      None{}
+    case Con{+j, rest}:
+      Owes.pick(Status.is_owes(Compiled.status(c, j)), j, u => Owes.first(rest, c))
 
 def Deps.skip(same: Bool, d: Nat, rest: List<&2, Nat>) -> List<&2, Nat>:
   match same:
@@ -507,19 +636,29 @@ type Proving is Data:
   # status: what the compiled instance has of the def j. visited: this proof saw it
   Proving.own{j: Nat, status: Status, visited: Bool, rest: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>}
   Proving.log{j: Nat, log: Maybe<&2, List<&2, Nat>>, rest: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>}
+  # log: what Compiled.owes gives for the def j
+  Proving.owes{j: Nat, log: Maybe<&2, List<&2, Nat>>, rest: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>}
   Proving.res{j: Nat, res: K.Res, rest: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>}
 
 # a def is proven when its own check passes and each def that this check read is proven. A
 # def that is seen again in one proof counts as passed: when every check of the proof passes,
 # the defs that it saw are a book in which each def is good. A check that passed before, and
 # whose reads did not change since, is not run again; and a def that is known as not proven
-# ends the proof
+# ends the proof. A def that owes a comparison counts as passed while the proof goes on, and
+# the proof then ends with that def as the one that is not proven, and marks nothing
+def Proved.end(owes: Maybe<&2, Nat>, c: Compiled, seen: List<&2, Nat>) -> Proved:
+  match owes:
+    case None{}:
+      Proved{Compiled.proved(c, seen), None{}, False{}}
+    case Some{b}:
+      Proved{c, Some{b}, False{}}
+
 def Prove.go(n: Nat, +c: Compiled, job: Proving) -> Proved:
   match n job:
     case 0n _:
       Proved{c, None{}, True{}}
-    case 1n+_ Proving.next{Nil{}, seen, _}:
-      Proved{Compiled.proved(c, seen), None{}, False{}}
+    case 1n+_ Proving.next{Nil{}, +seen, _}:
+      Proved.end(Owes.first(seen, c), c, seen)
     case 1n+m Proving.next{Con{+j, rest}, seen, +vis}:
       Prove.go(m, c, Proving.own{j, Compiled.status(c, j), Flag.on(M.Table.get(Bool, vis, j)), rest, seen, vis})
     case 1n+m Proving.own{_, Status.proven{}, _, rest, seen, vis}:
@@ -530,9 +669,22 @@ def Prove.go(n: Nat, +c: Compiled, job: Proving) -> Proved:
       Prove.go(m, c, Proving.next{rest, seen, vis})
     case 1n+m Proving.own{+j, Status.none{}, False{}, rest, seen, vis}:
       Prove.go(m, c, Proving.log{j, Compiled.log(c, j), rest, seen, vis})
+    case 1n+m Proving.own{_, Status.owes{}, True{}, rest, seen, vis}:
+      Prove.go(m, c, Proving.next{rest, seen, vis})
+    case 1n+m Proving.own{+j, Status.owes{}, False{}, rest, seen, vis}:
+      Prove.go(m, c, Proving.log{j, Compiled.log(c, j), rest, seen, vis})
     case 1n+m Proving.log{+j, Some{log}, rest, seen, vis}:
       Prove.go(m, c, Proving.next{Deps.push(log, j, rest), Con{j, seen}, M.Table.set(Bool, j, vis, Some{True{}})})
     case 1n+m Proving.log{+j, None{}, rest, seen, vis}:
+      Prove.go(m, c, Proving.owes{j, Compiled.owes(c, j), rest, seen, vis})
+    case 1n+m Proving.owes{+j, Some{log}, rest, seen, vis}:
+      +u = Reads.uniq(log, Nil{})
+      Prove.go(
+        m,
+        Compiled.put(Compiled.used(c, u, j), j, Some{1n}),
+        Proving.next{Deps.push(u, j, rest), Con{j, seen}, M.Table.set(Bool, j, vis, Some{True{}})}
+      )
+    case 1n+m Proving.owes{+j, None{}, rest, seen, vis}:
       Prove.go(m, c, Proving.res{j, Compiled.check(c, j), rest, seen, vis})
     case 1n+m Proving.res{+j, K.Res.ok{log}, rest, seen, vis}:
       +u = Reads.uniq(log, Nil{})
@@ -545,11 +697,19 @@ def Prove.go(n: Nat, +c: Compiled, job: Proving) -> Proved:
     case 1n+_ Proving.res{+j, K.Res.stop{}, _, _, _}:
       Proved{Compiled.failed(c, j), Some{j}, True{}}
 
-# the proof of the def j, with j kept as not proven when a def that it rests on is not
+def Proved.rests(owes: Bool, c: Compiled, j: Nat, b: Nat) -> Compiled:
+  match owes:
+    case True{}:
+      c
+    case False{}:
+      Compiled.rests(c, j, b)
+
+# the proof of the def j, with j kept as not proven when a def that it rests on is not. A
+# def that owes a comparison is not kept so: the answer may make it proven
 def Proved.keep(p: Proved, j: Nat) -> Proved:
   match p:
-    case Proved{c, Some{+b}, False{}}:
-      Proved{Compiled.rests(c, j, b), Some{b}, False{}}
+    case Proved{+c, Some{+b}, False{}}:
+      Proved{Proved.rests(Status.is_owes(Compiled.status(c, b)), c, j, b), Some{b}, False{}}
     case other:
       other
 
@@ -1103,4 +1263,139 @@ def Solver.fill(c: Compiled, d: Bk.Def, work: Nat) -> List<&2, Word(8n)>:
         Edit.at(Nm.Trie.get(Nat, k, names), count),
         k,
         A
+      )
+
+# What is owed
+# ------------
+
+# the name of the def that a hint says is not proven
+def Hint.dep(h: Hint) -> Maybe<&2, List<&2, Word(8n)>>:
+  match h:
+    case Hint.refused{Position{k, _}}:
+      Some{k}
+    case Hint.needs{_, dep}:
+      Some{dep}
+    case _:
+      None{}
+
+def Owing.if(owes: Bool, j: Nat, acc: List<&2, Nat>) -> List<&2, Nat>:
+  match owes:
+    case True{}:
+      Con{j, acc}
+    case False{}:
+      acc
+
+def Owing.add(i: Maybe<&2, Nat>, c: Compiled, acc: List<&2, Nat>) -> List<&2, Nat>:
+  match i:
+    case Some{+j}:
+      Owing.if(Status.is_owes(Compiled.status(c, j)), j, acc)
+    case None{}:
+      acc
+
+def Owing.name(k: Maybe<&2, List<&2, Word(8n)>>, +c: Compiled, acc: List<&2, Nat>) -> List<&2, Nat>:
+  match k:
+    case Some{n}:
+      Owing.add(Compiled.index(c, n), c, acc)
+    case None{}:
+      acc
+
+def Owing.hints(hints: List<&2, Hint>, +c: Compiled, acc: List<&2, Nat>) -> List<&2, Nat>:
+  match hints:
+    case Nil{}:
+      acc
+    case Con{h, rest}:
+      Owing.name(Hint.dep(h), c, Owing.hints(rest, c, acc))
+
+# an added operation: the defs that owe a comparison, among the defs that the hints of the
+# rows name as not proven: a def that is asked and owes, or the first def that owes of those
+# that an asked def rests on. A def can come more than once
+def Solver.owing(+c: Compiled, rows: List<&2, Row>) -> List<&2, Nat>:
+  match rows:
+    case Nil{}:
+      Nil{}
+    case Con{Row{_, _, hints, _}, rest}:
+      Owing.hints(hints, c, Solver.owing(c, rest))
+
+def Owed.line(t: T.Tm, +ns: Sh.Names, rest: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Sh.Tm.show(t, 0n, ns, Con{Sd.Byte.from_u32(10), rest})
+
+# the three lines of a def of the type A, then rest
+def Owed.put(A: Maybe<&2, T.Tm>, +ns: Sh.Names, rest: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match A:
+    case Some{T.Tm.Eql{a, b, D}}:
+      Owed.line(a, ns, Owed.line(b, ns, Owed.line(D, ns, rest)))
+    case _:
+      Con{Sd.Byte.from_u32(10), Con{Sd.Byte.from_u32(10), Con{Sd.Byte.from_u32(10), rest}}}
+
+def Owed.go(owing: List<&2, Nat>, +tt: M.Table<T.Tm>, +ns: Sh.Names) -> List<&2, Word(8n)>:
+  match owing:
+    case Nil{}:
+      Nil{}
+    case Con{i, rest}:
+      Owed.put(M.Table.get(T.Tm, tt, i), ns, Owed.go(rest, tt, ns))
+
+# an added operation: the comparisons that the defs owing owe, in their order. Each one is
+# three lines, in the form of the kernel's printer: the two sides and the type. A side is a
+# closed term of defs, labels, calls and pairs
+def Solver.owed(c: Compiled, owing: List<&2, Nat>) -> List<&2, Word(8n)>:
+  match c:
+    case Compiled{labels, _, _, keys, tt, _, _, _, _, _, _}:
+      Owed.go(owing, tt, Fill.names(keys, labels))
+
+def Answers.first(answers: List<&2, Word(8n)>) -> U32:
+  match answers:
+    case Nil{}:
+      0
+    case Con{a, _}:
+      Sd.Byte.to_u32(a)
+
+def Answers.rest(answers: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match answers:
+    case Nil{}:
+      Nil{}
+    case Con{_, rest}:
+      rest
+
+# the def i after its whole check r
+def Settle.run(r: K.Res, c: Compiled, +i: Nat) -> Compiled:
+  match r:
+    case K.Res.ok{log}:
+      Compiled.used(Compiled.put(c, i, None{}), Reads.uniq(log, Nil{}), i)
+    case _:
+      Compiled.failed(c, i)
+
+# the def i, which owes, after its answer: its own check passed when the sides are equal, and
+# did not when they differ. With no answer, its whole check runs
+def Settle.on(equal: Bool, differ: Bool, +c: Compiled, +i: Nat) -> Compiled:
+  match equal differ:
+    case True{} _:
+      Compiled.put(c, i, None{})
+    case False{} True{}:
+      Compiled.failed(c, i)
+    case False{} False{}:
+      Settle.run(Compiled.check(c, i), c, i)
+
+# a def that owes no more had its answer already
+def Settle.at(owes: Bool, +answer: U32, c: Compiled, i: Nat) -> Compiled:
+  match owes:
+    case True{}:
+      Settle.on(U32.is_eq(answer, 49), U32.is_eq(answer, 48), c, i)
+    case False{}:
+      c
+
+# an added operation: the compiled instance after the answers to what the defs owing owe
+# (Solver.owed), a byte for each comparison in their order: 1 when the two sides have one
+# value, 0 when they have two, any other byte or none for no answer. After it none of these
+# defs owes. A def with the answer 1 is as after its own check passed, with the reads that it
+# has; one with the answer 0 is as after a check that did not pass; one with no answer is as
+# after its whole check, which runs here
+def Solver.settle(owing: List<&2, Nat>, +c: Compiled, +answers: List<&2, Word(8n)>) -> Compiled:
+  match owing:
+    case Nil{}:
+      c
+    case Con{+i, rest}:
+      Solver.settle(
+        rest,
+        Settle.at(Status.is_owes(Compiled.status(c, i)), Answers.first(answers), c, i),
+        Answers.rest(answers)
       )

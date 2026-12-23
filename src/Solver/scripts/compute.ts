@@ -10,38 +10,15 @@
 // Imports
 import { readFileSync } from "node:fs";
 import { getArgs } from "../../Shared/shared.ts";
+import { tryRun } from "./computehost.ts";
 
 // Types
-// what a compiled module exports to its host (src/Wasm/impl.bend, Host)
-type Exports = {
-  readonly memory: WebAssembly.Memory;
-  readonly alloc: (size: number) => number;
-  readonly run: (at: number, size: number) => number;
-};
 type Law = { readonly name: string; readonly end: number; readonly none?: string };
 
 // Constants
 const [COMPILER_PATH, OUT, ANSWERS_PATH] = getArgs("<compiler.wasm>", "<OUT>", "<ANSWERS>");
-// what alloc gives when the input does not fit
-const NO_ROOM = 0xffffffff;
 
 // Functions
-// what the module gives on the input: its bytes, or undefined when it gives no result (it ran
-// out of memory or of stack, or the evaluation gives none)
-const tryRun = (module: WebAssembly.Module, input: Uint8Array): Uint8Array | undefined => {
-  try {
-    const { memory, alloc, run } = new WebAssembly.Instance(module, {}).exports as Exports;
-    const at = alloc(input.length) >>> 0;
-    if (at === NO_ROOM) return undefined;
-    new Uint8Array(memory.buffer).set(input, at);
-    if (run(at, input.length) >>> 0 !== 0) return undefined;
-    const view = new DataView(memory.buffer);
-    return new Uint8Array(memory.buffer, view.getUint32(0, true), view.getUint32(4, true)).slice();
-  } catch {
-    return undefined;
-  }
-};
-
 const getMs = (from: number): string => (performance.now() - from).toFixed(1);
 
 const getText = (bytes: Uint8Array | undefined): string => Buffer.from(bytes ?? []).toString("latin1");

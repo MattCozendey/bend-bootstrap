@@ -221,8 +221,14 @@ runtime's calls `rt(75)` 6.6%, `Val.peel` 4.5%. So no single fix is left on one 
 the book is about a third of a cold check now, and its time goes to the lookups of names
 (29%), the collector (17%) and the read of the input (12%).
 
-What can still change a cold check by more than parts: compiled defs for computation (in
-work); all cores (`scripts/shards.ts`: several sessions, each asks a part); and the check of a
+Compiled defs for computation are in the session in a first phase (`Solver.owing`,
+`Solver.owed`, `Solver.settle` in `impl.bend`; the host's part in `scripts/computehost.ts`
+and `computebook.ts`; each `Do` of the session program starts with `=` for a reply or `!`
+for a request of comparisons). In this phase the compute book is made by TypeScript, so a
+`found` that used a comparison is outside what the laws can cover. The second phase: the
+session writes the compute book. `COMPUTE=0` switches the path off.
+
+What can still change a cold check by more than parts: all cores (`scripts/shards.ts`: several sessions, each asks a part); and the check of a
 def of a shape that is checked already. For the last one, the names of labels are the hard
 point: two defs have one shape only under ONE renaming of the defs and labels of all that
 they rest on, so neither a class for each def nor a number for a label by its first place in
