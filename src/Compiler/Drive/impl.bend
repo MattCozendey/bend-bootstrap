@@ -4652,103 +4652,192 @@ def St.walks(s: St, e: List<&2, Sym>) -> Bool:
     case _:
       False{}
 
-# what Drive.fast goes on with
+# what Drive.fast goes on with. n: how many steps of Drive.run are left
 type Pace is Data:
-  Pace.act{a: Act, w: World}
+  Pace.act{n: Nat, a: Act, w: World}
   # an act of the state s in a run, with the code c and the environment e
-  Pace.walk{c: Cd.Code, e: Env, s: St, w: World}
+  Pace.walk{n: Nat, c: Cd.Code, e: Env, s: St, w: World}
 
-def Pace.of(r: Acted) -> Pace:
+def Pace.of(n: Nat, r: Acted) -> Pace:
   match r:
     case Acted{a, w}:
-      Pace.act{a, w}
+      Pace.act{n, a, w}
 
 # w: the world after one act more, when it may do one; w0: before it
-def Pace.tick(w: Maybe<&2, World>, w0: World, next: World -> Pace) -> Pace:
+def Pace.tick(w: Maybe<&2, World>, n: Nat, w0: World, next: World -> Pace) -> Pace:
   match w:
     case Some{w1}:
       next(w1)
     case None{}:
-      Pace.act{Act.fail{}, w0}
+      Pace.act{n, Act.fail{}, w0}
 
 # an act of the state s, whose code is c and whose environment is e; ok: in a run
-def Pace.start(ok: Bool, c: Cd.Code, e: List<&2, Sym>, cx: Ctx, s: St, w: World) -> Pace:
+def Pace.start(ok: Bool, n: Nat, c: Cd.Code, e: List<&2, Sym>, cx: Ctx, s: St, w: World) -> Pace:
   match ok:
     case True{}:
-      Pace.walk{c, Env.adds(e, Env{0n, Nil{}}), s, w}
+      Pace.walk{n, c, Env.adds(e, Env{0n, Nil{}}), s, w}
     case False{}:
-      Pace.act{St.act(cx, s), w}
+      Pace.act{n, St.act(cx, s), w}
 
-# an act of the state s, which does r next. An index pays from 4 steps on
-def Pace.run(r: Run, cx: Ctx, +s: St, w: World) -> Pace:
+# an act of the state s, which does r next. An index pays from 7 steps on
+def Pace.run(r: Run, n: Nat, cx: Ctx, +s: St, w: World) -> Pace:
   match r:
     case Run.code{Cd.Code.open{a, +d}, +e}:
-      Pace.start(Bool.all(Code.lists(3n, d), u => St.walks(s, e)), Cd.Code.open{a, d}, e, cx, s, w)
+      Pace.start(Bool.all(Code.lists(6n, d), u => St.walks(s, e)), n, Cd.Code.open{a, d}, e, cx, s, w)
     case Run.code{Cd.Code.con{a, b, +d}, +e}:
-      Pace.start(Bool.all(Code.lists(3n, d), u => St.walks(s, e)), Cd.Code.con{a, b, d}, e, cx, s, w)
+      Pace.start(Bool.all(Code.lists(6n, d), u => St.walks(s, e)), n, Cd.Code.con{a, b, d}, e, cx, s, w)
     case _:
-      Pace.act{St.act(cx, s), w}
+      Pace.act{n, St.act(cx, s), w}
 
-def St.next(s: St) -> Run:
-  match s:
-    case St{r, _, _, _}:
-      r
+# Steps that only move values
+# ---------------------------
+#
+# Three of four steps only move values between the environment and the frames. Pace.loop
+# does them one after the other with the parts of the state at hand, and makes a state
+# only for what comes after them.
 
-# as World.next
-def Pace.next(cx: Ctx, +s: St, +w: World) -> Pace:
-  Pace.tick(World.tick(w), w, w1 => Pace.run(St.next(s), cx, s, w1))
+def World.left(w: World) -> Nat:
+  match w:
+    case World{_, _, _, z, _}:
+      z
 
-# the same in a run, after a step to the code c with the environment e
-def Pace.go(+c: Cd.Code, +e: Env, cx: Ctx, +s: St, +w: World) -> Pace:
-  Pace.tick(World.tick(w), w, +w1 =>
-    Bit.pick(~Pace, Code.lists(1n, c), u => Pace.walk{c, e, s, w1}, u => Pace.act{St.act(cx, St.as(s, Run.code{c, Env.syms(e)})), w1}))
+# w, when z acts are left
+def World.at(w: World, z: Nat) -> World:
+  match w:
+    case World{u, ms, td, _, pl}:
+      World{u, ms, td, z, pl}
 
-def Pace.open(p: Sym, c: Cd.Code, e: Env, cx: Ctx, s: St, w: World) -> Pace:
+# no name waits to be built, and the block has done a step
+def Mode.runs(o: Mode) -> Bool:
+  match o:
+    case Mode{Nil{}, _, _, _, _, True{}, _}:
+      True{}
+    case _:
+      False{}
+
+def Sym.opened(~T: Data, p: Sym, f: Sym -> Sym -> T, g: Unit -> T) -> T:
   match p:
     case Sym.con{a, b}:
-      Pace.go(c, Env.add(Env.add(e, a), b), cx, s, w)
+      f(a, b)
     case _:
-      Pace.act{Act.fail{}, w}
+      g(Unit{})
+
+# the first frame, when only one path comes to it, and the others
+def Frs.first(~T: Data, fs: List<&2, Fr>, f: Cd.Code -> List<&2, Sym> -> List<&2, Fr> -> T, g: Unit -> T) -> T:
+  match fs:
+    case Con{Fr{c, vs, Mark.one{}}, rest}:
+      f(c, vs, rest)
+    case _:
+      g(Unit{})
+
+def Syms.with(~T: Data, +e: List<&2, Sym>, f: List<&2, Sym> -> T) -> T:
+  f(e)
+
+# the act of the code c with the environment e
+def Pace.stop(n: Nat, z: Nat, +c: Cd.Code, +cx: Ctx, +e: List<&2, Sym>, +fs: List<&2, Fr>, +t: Tab, +o: Mode, w: World) -> Pace:
+  Pace.act{n, St.code(c, cx, St{Run.code{c, e}, fs, t, o}, e), World.at(w, z)}
+
+# the same at the start of a long run of lists
+def Pace.list(n: Nat, z: Nat, +c: Cd.Code, +cx: Ctx, +e: List<&2, Sym>, +fs: List<&2, Fr>, +t: Tab, +o: Mode, w: World) -> Pace:
+  Pace.start(St.walks(St{Run.code{c, e}, fs, t, o}, e), n, c, e, cx, St{Run.code{c, e}, fs, t, o}, World.at(w, z))
+
+# the same after the steps that only move values. z: how many acts are left after this one
+def Pace.loop(n: Nat, z: Nat, c: Cd.Code, +cx: Ctx, +e: List<&2, Sym>, +fs: List<&2, Fr>, +t: Tab, +o: Mode, +w: World) -> Pace:
+  match n z c:
+    case 1n+(+p) 1n+(+q) Cd.Code.cut{+as, +d}:
+      Bit.pick(~Pace, Mode.is_shared(o), u => Pace.stop(1n+p, 1n+q, Cd.Code.cut{as, d}, cx, e, fs, t, o, w), u => Pace.loop(p, q, d, cx, Atom.syms(e, as), fs, t, o, w))
+    case 1n+(+p) 1n+(+q) Cd.Code.open{+a, +d}:
+      Bit.pick(~Pace, Code.lists(6n, d), u => Pace.list(1n+p, 1n+q, Cd.Code.open{a, d}, cx, e, fs, t, o, w),
+        u => Sym.opened(~Pace, Atom.sym(e, a), x => y => Pace.loop(p, q, d, cx, Syms.append(e, [x, y]), fs, t, o, w), u => Pace.stop(1n+p, 1n+q, Cd.Code.open{a, d}, cx, e, fs, t, o, w)))
+    case 1n+(+p) 1n+(+q) Cd.Code.con{+a, +b, +d}:
+      Bit.pick(~Pace, Code.lists(6n, d), u => Pace.list(1n+p, 1n+q, Cd.Code.con{a, b, d}, cx, e, fs, t, o, w),
+        u => Pace.loop(p, q, d, cx, Syms.snoc(e, Sym.con{Atom.sym(e, a), Atom.sym(e, b)}), fs, t, o, w))
+    case 1n+(+p) 1n+(+q) Cd.Code.push{+f, +as, +d}:
+      Pace.loop(p, q, d, cx, e, Con{Fr{f, Atom.syms(e, as), Mark.one{}}, fs}, t, Mode.framed(o), w)
+    case 1n+(+p) 1n+(+q) Cd.Code.ret{+a}:
+      Frs.first(~Pace, fs, f => vs => rest => Syms.with(~Pace, Syms.snoc(vs, Atom.sym(e, a)), +k => Pace.loop(p, q, f, cx, k, rest, t, Mode.enter(o, Mode.is_shared(o), k), w)),
+        u => Pace.stop(1n+p, 1n+q, Cd.Code.ret{a}, cx, e, fs, t, o, w))
+    case +n0 +z0 +c0:
+      Pace.stop(n0, z0, c0, cx, e, fs, t, o, w)
+
+def Pace.pick(ok: Bool, n: Nat, z: Nat, +c: Cd.Code, +cx: Ctx, +e: List<&2, Sym>, +fs: List<&2, Fr>, +t: Tab, +o: Mode, w: World) -> Pace:
+  match ok:
+    case True{}:
+      Pace.loop(n, z, c, cx, e, fs, t, o, w)
+    case False{}:
+      Pace.run(Run.code{c, e}, n, cx, St{Run.code{c, e}, fs, t, o}, World.at(w, z))
+
+# an act of the state s, after which z are left
+def Pace.from(z: Nat, n: Nat, cx: Ctx, s: St, w: World) -> Pace:
+  match s:
+    case St{Run.code{+c, +e}, +fs, +t, +o}:
+      Pace.pick(Bool.all(Mode.runs(o), u => Nat.is_lt(Tab.vals(t), Block.limit())), n, z, c, cx, e, fs, t, o, w)
+    case s0:
+      Pace.act{n, St.act(cx, s0), World.at(w, z)}
+
+def Pace.next.if(z: Nat, n: Nat, cx: Ctx, s: St, w: World) -> Pace:
+  match z:
+    case 0n:
+      Pace.act{n, Act.fail{}, w}
+    case 1n+q:
+      Pace.from(q, n, cx, s, w)
+
+# as World.next
+def Pace.next(n: Nat, cx: Ctx, s: St, +w: World) -> Pace:
+  Pace.next.if(World.left(w), n, cx, s, w)
+
+# the same in a run, after a step to the code c with the environment e
+def Pace.go(+n: Nat, +c: Cd.Code, +e: Env, cx: Ctx, +s: St, +w: World) -> Pace:
+  Pace.tick(World.tick(w), n, w, +w1 =>
+    Bit.pick(~Pace, Code.lists(1n, c), u => Pace.walk{n, c, e, s, w1}, u => Pace.act{n, St.act(cx, St.as(s, Run.code{c, Env.syms(e)})), w1}))
+
+def Pace.open(n: Nat, p: Sym, c: Cd.Code, e: Env, cx: Ctx, s: St, w: World) -> Pace:
+  match p:
+    case Sym.con{a, b}:
+      Pace.go(n, c, Env.add(Env.add(e, a), b), cx, s, w)
+    case _:
+      Pace.act{n, Act.fail{}, w}
 
 # a step of a run (St.code)
-def Pace.step(c: Cd.Code, +e: Env, cx: Ctx, s: St, w: World) -> Pace:
+def Pace.step(n: Nat, c: Cd.Code, +e: Env, cx: Ctx, s: St, w: World) -> Pace:
   match c:
     case Cd.Code.open{a, d}:
-      Pace.open(Env.sym(e, a), d, e, cx, s, w)
+      Pace.open(n, Env.sym(e, a), d, e, cx, s, w)
     case Cd.Code.con{a, b, d}:
-      Pace.go(d, Env.add(e, Sym.con{Env.sym(e, a), Env.sym(e, b)}), cx, s, w)
+      Pace.go(n, d, Env.add(e, Sym.con{Env.sym(e, a), Env.sym(e, b)}), cx, s, w)
     case _:
-      Pace.act{Act.fail{}, w}
+      Pace.act{n, Act.fail{}, w}
 
-# as Drive.run, which is the simple form for the proofs
-def Drive.fast(n: Nat, +cx: Ctx, +t: Tpl, r: Pace, +h: Chooser) -> Driven:
-  match n r:
-    case _ Pace.act{Act.end{ps, e}, w}:
+# as Drive.run, which is the simple form for the proofs. m: no less than the steps that r
+# has left
+def Drive.fast(m: Nat, +cx: Ctx, +t: Tpl, r: Pace, +h: Chooser) -> Driven:
+  match m r:
+    case _ Pace.act{_, Act.end{ps, e}, w}:
       Coded.driven(End.code(e, ps, cx, w), h)
-    case 1n+p Pace.act{Act.step{s}, w}:
-      Drive.fast(p, cx, t, Pace.next(cx, s, w), h)
-    case 1n+p Pace.act{Act.bind{b, s}, w}:
-      Driven.bind(b, Drive.fast(p, cx, t, Pace.next(cx, s, w), h))
-    case 1n+p Pace.act{Act.hold{+f, as, i, nd, s}, w}:
-      Held.then(Placed.held(World.place(w, f), cx, f, as, i, nd, s), b => s2 => w2 => Driven.held(b, Drive.fast(p, cx, t, Pace.next(cx, s2, w2), h)))
-    case 1n+p Pace.act{Act.guard{u, a, s}, w}:
-      Plain.jump(w, cx, t, c => w2 => Driven.guard(u, a, c, Drive.fast(p, cx, t, Pace.next(cx, s, w2), h)))
-    case 1n+p Pace.act{Act.ask{z, k, yes, no}, w}:
-      Chosen.go(Chooser.ask(h, z, k), yes, no, s => h2 => Drive.fast(p, cx, t, Pace.next(cx, s, w), h2))
-    case 1n+p Pace.act{Act.memo{s}, w}:
-      Drive.fast(p, cx, t, Pace.of(World.recall(s, w)), h)
-    case 1n+(+p) Pace.act{Act.shape{+a, +k, +x, +y, +z, +s, +m, +g}, +w}:
+    case 1n+l Pace.act{1n+p, Act.step{s}, w}:
+      Drive.fast(l, cx, t, Pace.next(p, cx, s, w), h)
+    case 1n+l Pace.act{1n+p, Act.bind{b, s}, w}:
+      Driven.bind(b, Drive.fast(l, cx, t, Pace.next(p, cx, s, w), h))
+    case 1n+l Pace.act{1n+p, Act.hold{+f, as, i, nd, s}, w}:
+      Held.then(Placed.held(World.place(w, f), cx, f, as, i, nd, s), b => s2 => w2 => Driven.held(b, Drive.fast(l, cx, t, Pace.next(p, cx, s2, w2), h)))
+    case 1n+l Pace.act{1n+p, Act.guard{u, a, s}, w}:
+      Plain.jump(w, cx, t, c => w2 => Driven.guard(u, a, c, Drive.fast(l, cx, t, Pace.next(p, cx, s, w2), h)))
+    case 1n+l Pace.act{1n+p, Act.ask{z, k, yes, no}, w}:
+      Chosen.go(Chooser.ask(h, z, k), yes, no, s => h2 => Drive.fast(l, cx, t, Pace.next(p, cx, s, w), h2))
+    case 1n+l Pace.act{1n+p, Act.memo{s}, w}:
+      Drive.fast(l, cx, t, Pace.of(p, World.recall(s, w)), h)
+    case 1n+(+l) Pace.act{1n+(+p), Act.shape{+a, +k, +x, +y, +z, +s, +m2, +g}, +w}:
       Shape.then(Drive.guess(U32.to_nat(400), cx, St.act(cx, St.opened(s, y, z, k))),
-        +r => Plain.jump(w, cx, t, o => w1 => Driven.fork(Fork.arm{a, k, r}, o, Drive.fast(p, cx, t, Pace.next(cx, St.shaped(s, a, k, x, y, z, r), w1), h),
-          w2 => h2 => Drive.fast(p, cx, t, Pace.next(cx, m, w2), h2))),
-        u => Drive.fast(p, cx, t, Pace.next(cx, g, w), h))
-    case 1n+(+p) Pace.act{Act.fork{+f, s, +m}, w}:
-      Driven.fork(f, Fl.Code.stuck{}, Drive.fast(p, cx, t, Pace.next(cx, s, w), h), w2 => h2 => Drive.fast(p, cx, t, Pace.next(cx, m, w2), h2))
-    case 1n+p Pace.walk{c, e, s, w}:
-      Drive.fast(p, cx, t, Pace.step(c, e, cx, s, w), h)
-    case 0n Pace.walk{_, _, _, w}:
+        +r => Plain.jump(w, cx, t, o => w1 => Driven.fork(Fork.arm{a, k, r}, o, Drive.fast(l, cx, t, Pace.next(p, cx, St.shaped(s, a, k, x, y, z, r), w1), h),
+          w2 => h2 => Drive.fast(l, cx, t, Pace.next(p, cx, m2, w2), h2))),
+        u => Drive.fast(l, cx, t, Pace.next(p, cx, g, w), h))
+    case 1n+(+l) Pace.act{1n+(+p), Act.fork{+f, s, +m2}, w}:
+      Driven.fork(f, Fl.Code.stuck{}, Drive.fast(l, cx, t, Pace.next(p, cx, s, w), h), w2 => h2 => Drive.fast(l, cx, t, Pace.next(p, cx, m2, w2), h2))
+    case 1n+l Pace.walk{1n+p, c, e, s, w}:
+      Drive.fast(l, cx, t, Pace.step(p, c, e, cx, s, w), h)
+    case _ Pace.walk{_, _, _, _, w}:
       Driven{None{}, w, h}
-    case _ Pace.act{_, w}:
+    case _ Pace.act{_, _, w}:
       Driven{None{}, w, h}
 
 # Rounds
@@ -4846,15 +4935,11 @@ def Driven.block(r: Driven, b: Fl.Code -> Fl.Block, bs: List<&2, Fl.Block>, next
 def Drive.depth(+z: Nat) -> Nat:
   Nat.add(2n, Nat.add(z, z))
 
-def World.left(w: World) -> Nat:
-  match w:
-    case World{_, _, _, z, _}:
-      z
-
 def Tpl.drive.of(s: Maybe<&2, St>, +cx: Ctx, t: Tpl, +w: World, h: Chooser) -> Driven:
   match s:
     case Some{s0}:
-      Drive.fast(Drive.depth(World.left(w)), cx, t, Pace.next(cx, s0, World.plain(w, None{})), h)
+      +n = Drive.depth(World.left(w))
+      Drive.fast(n, cx, t, Pace.next(n, cx, s0, World.plain(w, None{})), h)
     case None{}:
       Driven{None{}, w, h}
 
