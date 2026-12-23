@@ -26,45 +26,104 @@ variable {B S : Book}
 
 -- The program
 -- -----------
+--
+-- The program's defs are those of main.bend's book, but some have another name there. A session asks its host with a
+-- constructor whose name is Do, so the program has the type of its sessions for itself. And `bend -o` makes a copy of a def
+-- for each function that it is given with ~, and numbers the copies in the order in which it meets them; the proofs in
+-- main.bend's book make copies of their own. So Server.names finds the name in main.bend's book of each name of the program,
+-- and Names.wrong checks what it finds.
 
--- the names that differ between the book of src/server.bend and main.bend's: a session asks its host with a constructor
--- whose name is Do, so the program has the type of its sessions, and the two defs that make them, for itself
-def bare : List (String × String) :=
-  [("Do", "Session_2f_Server_2f_impl_3a_Do"), ("End", "Session_2f_Server_2f_impl_3a_End"),
-    ("Live", "Session_2f_Server_2f_impl_3a_Live"), ("Live.arms", "Session_2f_Server_2f_impl_3a_Live.arms"),
-    ("Session_2f_Server_2f_impl_3a_Turn.session.qvvv_2", "Session_2f_Server_2f_impl_3a_Turn.session.qvvv_1"),
-    ("Session_2f_Server_2f_impl_3a_Server.session.qvvv_2", "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1")]
-
--- the renaming that swaps them
-def swap (s : String) : String :=
-  match bare.find? (·.1 == s) with
+-- the renaming that swaps the two names of each pair of ps
+def swap (ps : List (String × String)) (s : String) : String :=
+  match ps.find? (·.1 == s) with
   | some p => p.2
-  | none => match bare.find? (·.2 == s) with
+  | none => match ps.find? (·.2 == s) with
     | some p => p.1
     | none => s
 
-theorem swap_ok : Rename.Ok swap where
-  inv s := by
-    by_cases h : s ∈ bare.map (·.1) ++ bare.map (·.2)
-    · revert s; decide
-    · simp only [List.mem_append, List.mem_map, not_or, not_exists, not_and] at h
-      have h1 : bare.find? (·.1 == s) = none := List.find?_eq_none.2 fun p hp => by simpa using h.1 p hp
-      have h2 : bare.find? (·.2 == s) = none := List.find?_eq_none.2 fun p hp => by simpa using h.2 p hp
-      simp [swap, h1, h2]
-  qs := by decide
+-- names that are the same in both books: those of quantities, bytes and lists, main, and what main gives to the session
+def kept : List String :=
+  QS ++ ["main", "()", "Con", "Nil", "WCon", "WNil", "True", "False", "U32.to__nat", "U32.lit4294967295", "Session_2f_Server_2f_impl_3a_Server.open",
+    "Compiler_2f_Build_2f_impl_3a_Own", "Compiler_2f_impl_3a_Compiler.fuel"]
 
--- the main of src/server.bend: i => Server.session(turns, Server.open(Own{}, fuel), i)
-def serverMain : Def :=
+-- whether swap ps gives each name back when it is done twice, and leaves those of kept
+def swaps (ps : List (String × String)) : Bool :=
+  (ps.map (·.1) ++ ps.map (·.2)).all (fun s => swap ps (swap ps s) == s) && kept.all fun s => swap ps s == s
+
+theorem swap_kept (h : swaps ps = true) (m : s ∈ kept) : swap ps s = s := by
+  simp only [swaps, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
+  exact h.2 s m
+
+theorem swap_ok (h : swaps ps = true) : Rename.Ok (swap ps) where
+  inv s := by
+    by_cases m : s ∈ ps.map (·.1) ++ ps.map (·.2)
+    · simp only [swaps, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
+      exact h.1 s m
+    · simp only [List.mem_append, List.mem_map, not_or, not_exists, not_and] at m
+      have h1 : ps.find? (·.1 == s) = none := List.find?_eq_none.2 fun p hp => by simpa using m.1 p hp
+      have h2 : ps.find? (·.2 == s) = none := List.find?_eq_none.2 fun p hp => by simpa using m.2 p hp
+      simp [swap, h1, h2]
+  qs s m := swap_kept h (List.mem_append_left _ m)
+
+-- the main of src/server.bend: i => Server.session(turns, Server.open(Own{}, fuel), i). k: its copy of Server.session
+def serverMain (k : String) : Def :=
   ⟨"main", All Q1 listBytes (Ref "Live"),
-    Lam Q1 (App Q1 (App Q1 (App Q1 (Ref "Session_2f_Server_2f_impl_3a_Server.session.qvvv_2") serverTurns)
+    Lam Q1 (App Q1 (App Q1 (App Q1 (Ref k) serverTurns)
       (App Q1 (App Q1 (Ref "Session_2f_Server_2f_impl_3a_Server.open") own) serverFuel)) (Var 0)), false⟩
 
+-- the program's copy of Server.session, and how the program's names go to main.bend's: out swaps those that differ with names
+-- of neither book, and into swaps these with main.bend's (one renaming cannot do it: a name may be one of both books, for
+-- different defs)
+structure Names where
+  session : String
+  out : List (String × String)
+  into : List (String × String)
+
+-- the name in main.bend's book, and a def of main.bend's book under the program's names
+def Names.there (m : Names) (s : String) : String := swap m.into (swap m.out s)
+def Names.here (m : Names) (d : Def) : Def := Rename.defn (swap m.out) (Rename.defn (swap m.into) d)
+
 -- the names of the defs that keep S from being the program of src/server.bend, when main.bend's book is B: main is the one
--- above, and each other def is B's, under the names of bare, and does not name main
-def missing (B S : Book) : List String :=
-  (S.defs.filter fun d => match (if d.k == "main" then some serverMain else (Book.get B (swap d.k)).map (Rename.defn swap)) with
+-- above, and each other def is B's, and does not name main
+def Names.wrong (m : Names) (B S : Book) : List String :=
+  (S.defs.filter fun d => match (if d.k == "main" then some (serverMain m.session) else (Book.get B (m.there d.k)).map m.here) with
     | some e => !(e.k == d.k && e.T == d.T && e.v == d.v && e.o == d.o && (d.k == "main" || d.v.refsIn (· != "main")))
-    | none => true).map (·.k) ++ (if (Book.get S "main").isSome then [] else ["main"])
+    | none => true).map (·.k) ++
+  (if (Book.get S "main").isSome && swaps m.out && swaps m.into && m.there "Do" == "Session_2f_Server_2f_impl_3a_Do" &&
+      m.there m.session == "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" then [] else ["main"])
+
+-- the names at the same places of two terms, and then r
+def zip : Term → Term → List (String × String) → List (String × String)
+  | Ref a, Ref b, r | Lab a, Lab b, r => (a, b) :: r
+  | Enu js, Enu ks, r => js.zip ks ++ r
+  | Mat a h m, Mat b h' m', r => (a, b) :: zip h h' (zip m m' r)
+  | Typ x, Typ x', r | Prj x, Prj x', r | Lam _ x, Lam _ x', r => zip x x' r
+  | Ann x y, Ann x' y', r | Term.Min x y, Term.Min x' y', r | Let _ x y, Let _ x' y', r | All _ x y, All _ x' y', r
+  | App _ x y, App _ x' y', r | Sig _ x y, Sig _ x' y', r | Tup _ x y, Tup _ x' y', r => zip x x' (zip y y' r)
+  | Eql x y z, Eql x' y' z', r | Rwt x y z, Rwt x' y' z', r => zip x x' (zip y y' (zip z z' r))
+  | _, _, r => r
+
+-- r, and the pairs of names that differ, of the program S and the book B, when both are walked together from the pairs of
+-- todo. seen: the names of S that are done; the number is of steps
+def pairs (B S : Book) : Nat → (todo : List (String × String)) → (seen : Std.HashSet String) → (r : List (String × String)) →
+    List (String × String)
+  | n + 1, (a, b) :: todo, seen, r =>
+    if seen.contains a then pairs B S n todo seen r
+    else
+      let more := match Book.get S a, Book.get B b with
+        | some d, some e => zip d.T e.T (zip d.v e.v todo)
+        | _, _ => todo
+      pairs B S n more (seen.insert a) (if a == b then r else (a, b) :: r)
+  | _, _, _, r => r
+
+def names (B S : Book) : Names :=
+  let session := match (Book.get S "main").map (·.v) with
+    | some (Lam _ (App _ (App _ (App _ (Ref k) _) _) _)) => k
+    | _ => ""
+  let ps := pairs B S (2 ^ 40) (zip (serverMain session).v (serverMain "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1").v []) {} []
+  ⟨session, ps.map fun p => (p.1, p.1 ++ "'"), ps.map fun p => (p.2, p.1 ++ "'")⟩
+
+def missing (B S : Book) : List String := (names B S).wrong B S
 
 private theorem same_def {d e : Def} (h : (e.k == d.k && e.T == d.T && e.v == d.v && e.o == d.o) = true) : e = d := by
   obtain ⟨k, T, v, o⟩ := d
@@ -73,10 +132,12 @@ private theorem same_def {d e : Def} (h : (e.k == d.k && e.T == d.T && e.v == d.
   obtain ⟨⟨⟨rfl, rfl⟩, rfl⟩, rfl⟩ := h
   rfl
 
--- what Server.missing checks of a def of S
-private theorem server_get (h : missing B S = []) (hk : Book.get S k = some d) :
-    if k = "main" then d = serverMain
-    else (Book.get B (swap k)).map (Rename.defn swap) = some d ∧ d.v.refsIn (· != "main") := by
+variable {m : Names}
+
+-- what Names.wrong checks of a def of S
+private theorem server_get (h : m.wrong B S = []) (hk : Book.get S k = some d) :
+    if k = "main" then d = serverMain m.session
+    else (Book.get B (m.there k)).map m.here = some d ∧ d.v.refsIn (· != "main") := by
   rw [get_find] at hk
   have hm := List.mem_of_find?_eq_some hk
   have hd : d.k = k := by simpa using List.find?_some hk
@@ -89,7 +150,7 @@ private theorem server_get (h : missing B S = []) (hk : Book.get S k = some d) :
     refine (same_def ?_).symm
     simpa [n] using h2
   · simp only [n, beq_iff_eq, ite_false] at h2 ⊢
-    cases hg : (Book.get B (swap d.k)).map (Rename.defn swap) with
+    cases hg : (Book.get B (m.there d.k)).map m.here with
     | none => simp [hg] at h2
     | some e =>
       simp only [hg, Bool.not_eq_true, Bool.not_eq_false, Bool.not_eq_eq_eq_not, Bool.not_true, Bool.and_eq_false_imp] at h2
@@ -100,11 +161,19 @@ private theorem server_get (h : missing B S = []) (hk : Book.get S k = some d) :
         cases (e.k == d.k && e.T == d.T && e.v == d.v && e.o == d.o) <;> cases d.v.refsIn (· != "main") <;> simp
       exact ⟨by rw [same_def h3.1], h3.2⟩
 
-theorem server_main (h : missing B S = []) : Book.get S "main" = some serverMain := by
+-- and of the names
+private theorem names_ok (h : m.wrong B S = []) : (Book.get S "main").isSome = true ∧ swaps m.out = true ∧ swaps m.into = true ∧
+    m.there "Do" = "Session_2f_Server_2f_impl_3a_Do" ∧ m.there m.session = "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" := by
   have h2 := (List.append_eq_nil_iff.1 h).2
+  split at h2
+  · rename_i c; simpa [and_assoc] using c
+  · cases h2
+
+theorem server_main (h : m.wrong B S = []) : Book.get S "main" = some (serverMain m.session) := by
+  have h2 := (names_ok h).1
   cases hg : Book.get S "main" with
   | none => simp [hg] at h2
-  | some d => rw [show d = serverMain by simpa using server_get h hg]
+  | some d => rw [show d = serverMain m.session by simpa using server_get h hg]
 
 -- A session
 -- ---------
@@ -179,16 +248,19 @@ theorem talk_of_trace (h : Turns.traceIn C i qs ns = some (.yield rs)) : Talk C 
 -- The program's session in main.bend's book
 -- -----------------------------------------
 
--- a term that does not name main runs in the program as in main.bend's book, under the program's names
-theorem run_in (h : missing B S = []) (ht : t.refsIn (· != "main")) (r : Runs S t v) :
-    Runs (Rename.book swap B) t v ∧ v.refsIn (· != "main") := by
+-- main.bend's book under the program's names
+def Names.book (m : Names) (B : Book) : Book := Rename.book (swap m.out) (Rename.book (swap m.into) B)
+
+-- a term that does not name main runs in the program as in that book
+theorem run_in (h : m.wrong B S = []) (ht : t.refsIn (· != "main")) (r : Runs S t v) :
+    Runs (m.book B) t v ∧ v.refsIn (· != "main") := by
   obtain ⟨n, s, hv⟩ := r
   have hg : ∀ k, (k != "main") → Book.get (S.keep (· != "main")) k = Book.get S k := fun k hk => keep_get hk
   have hb : ∀ k d, Book.get S k = some d → (k != "main") → d.v.refsIn (· != "main") := fun k d hk n => by
     have := server_get h hk
     rw [ite_eq_right (by simpa using n)] at this
     exact this.2
-  have hs : ∀ k d, Book.get (S.keep (· != "main")) k = some d → Book.get (Rename.book swap B) k = some d := by
+  have hs : ∀ k d, Book.get (S.keep (· != "main")) k = some d → Book.get (m.book B) k = some d := by
     intro k d hk
     have n : k ≠ "main" := by
       rintro rfl
@@ -196,12 +268,13 @@ theorem run_in (h : missing B S = []) (ht : t.refsIn (· != "main")) (r : Runs S
       simp [Book.keep, Book.of, find_filter_drop (p := (· != "main")) (k := "main") rfl] at hk
     have := server_get h (keep_sub hk)
     rw [ite_eq_right n] at this
-    rw [Rename.get_book swap_ok]
+    obtain ⟨-, o1, o2, -⟩ := names_ok h
+    rw [Names.book, Rename.get_book (swap_ok o1), Rename.get_book (swap_ok o2), Option.map_map]
     exact this.1
   obtain ⟨s', hr⟩ := s.keep hg hb ht
   exact ⟨⟨n, s'.sub hs, Value.sub hs (Value.keep hg hv hr)⟩, hr⟩
 
-theorem talk_in (h : missing B S = []) (ht : t.refsIn (· != "main")) (k : Talk S go t qs rs) : Talk (Rename.book swap B) go t qs rs := by
+theorem talk_in (h : m.wrong B S = []) (ht : t.refsIn (· != "main")) (k : Talk S go t qs rs) : Talk (m.book B) go t qs rs := by
   induction k with
   | last r => exact .last (run_in h ht r).1
   | next r _ ih =>
@@ -210,40 +283,42 @@ theorem talk_in (h : missing B S = []) (ht : t.refsIn (· != "main")) (k : Talk 
     simp only [ctor, List.foldr, Term.refsIn, refsIn_bytes, Bool.true_and, Bool.and_true] at hv
     simp [Term.refsIn, refsIn_bytes, hv]
 
-theorem swap_names : swap "Do" = "Session_2f_Server_2f_impl_3a_Do" ∧ swap "()" = "()" ∧ swap "Con" = "Con" ∧ swap "Nil" = "Nil" ∧
-    swap "WCon" = "WCon" ∧ swap "WNil" = "WNil" ∧ swap "True" = "True" ∧ swap "False" = "False" ∧
-    swap "Session_2f_Server_2f_impl_3a_Server.session.qvvv_2" = "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" ∧
-    swap "U32.to__nat" = "U32.to__nat" ∧ swap "U32.lit4294967295" = "U32.lit4294967295" ∧
-    swap "Session_2f_Server_2f_impl_3a_Server.open" = "Session_2f_Server_2f_impl_3a_Server.open" ∧
-    swap "Compiler_2f_Build_2f_impl_3a_Own" = "Compiler_2f_Build_2f_impl_3a_Own" ∧
-    swap "Compiler_2f_impl_3a_Compiler.fuel" = "Compiler_2f_impl_3a_Compiler.fuel" := by decide
-
-theorem swap_bits : Rename.term swap (bits n v) = bits n v := by
+theorem swap_bits (h : swaps ps = true) : Rename.term (swap ps) (bits n v) = bits n v := by
+  have k {s} (m : s ∈ kept) : swap ps s = s := swap_kept h m
   induction n generalizing v with
-  | zero => simp [bits, ctor, Rename.term, swap_names]
-  | succ n ih => by_cases h : v % 2 = 1 <;> simp [bits, ctor, Rename.term, swap_names, ih, h]
+  | zero => simp [bits, ctor, Rename.term, k (s := "()") (by decide), k (s := "WNil") (by decide)]
+  | succ n ih =>
+    by_cases h : v % 2 = 1 <;>
+      simp [bits, ctor, Rename.term, k (s := "()") (by decide), k (s := "WCon") (by decide), k (s := "True") (by decide), k (s := "False") (by decide), ih, h]
 
-theorem swap_bytes : Rename.term swap (bytes p) = bytes p := by
+theorem swap_bytes (h : swaps ps = true) : Rename.term (swap ps) (bytes p) = bytes p := by
+  have k {s} (m : s ∈ kept) : swap ps s = s := swap_kept h m
   induction p with
-  | nil => simp [bytes, list, ctor, Rename.term, swap_names]
+  | nil => simp [bytes, list, ctor, Rename.term, k (s := "()") (by decide), k (s := "Nil") (by decide)]
   | cons b p ih =>
     have : bytes (b :: p) = ctor "Con" [byte b, bytes p] := rfl
-    rw [this]; simp [ctor, Rename.term, swap_names, ih, byte, swap_bits]
+    rw [this]; simp [ctor, Rename.term, k (s := "()") (by decide), k (s := "Con") (by decide), ih, byte, swap_bits h]
 
-theorem talk_swap (k : Talk (Rename.book swap B) "Do" t qs rs) : Talk B "Session_2f_Server_2f_impl_3a_Do" (Rename.term swap t) qs rs := by
+theorem talk_swap (h : swaps ps = true) (k : Talk (Rename.book (swap ps) B) go t qs rs) : Talk B (swap ps go) (Rename.term (swap ps) t) qs rs := by
+  have u : swap ps "()" = "()" := swap_kept h (by decide)
   induction k with
-  | last r => exact .last (by simpa [ctor, Rename.term, swap_names, swap_bytes] using (Rename.runs_iff' swap_ok).1 r)
+  | last r => exact .last (by simpa [ctor, Rename.term, u, swap_bytes h] using (Rename.runs_iff' (swap_ok h)).1 r)
   | next r _ ih =>
-    exact .next (by simpa [ctor, Rename.term, swap_names, swap_bytes] using (Rename.runs_iff' swap_ok).1 r)
-      (by simpa [Rename.term, swap_bytes] using ih)
+    exact .next (by simpa [ctor, Rename.term, u, swap_bytes h] using (Rename.runs_iff' (swap_ok h)).1 r)
+      (by simpa [Rename.term, swap_bytes h] using ih)
 
--- what main gives on the input q, in the program (s = 2) and in main.bend's book (s = 1)
+-- what main gives on the input q. k: the copy of Server.session
 def sessionAt (k : String) (q : List UInt8) : Term :=
   App Q1 (App Q1 (App Q1 (Ref k) serverTurns) (App Q1 (App Q1 (Ref "Session_2f_Server_2f_impl_3a_Server.open") own) serverFuel)) (bytes q)
 
-theorem runs_start (h : missing B S = []) (r : Runs S (start q) v) :
-    Runs S (sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_2" q) v := by
-  have e : Eval S (start q) (sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_2" q) :=
+theorem swap_session (h : swaps ps = true) : Rename.term (swap ps) (sessionAt k q) = sessionAt (swap ps k) q := by
+  have k {s} (m : s ∈ kept) : swap ps s = s := swap_kept h m
+  simp [sessionAt, serverTurns, serverFuel, own, ctor, Rename.term, swap_bytes h, k (s := "()") (by decide), k (s := "U32.to__nat") (by decide),
+    k (s := "U32.lit4294967295") (by decide), k (s := "Session_2f_Server_2f_impl_3a_Server.open") (by decide),
+    k (s := "Compiler_2f_Build_2f_impl_3a_Own") (by decide), k (s := "Compiler_2f_impl_3a_Compiler.fuel") (by decide)]
+
+theorem runs_start (h : m.wrong B S = []) (r : Runs S (start q) v) : Runs S (sessionAt m.session q) v := by
+  have e : Eval S (start q) (sessionAt m.session q) :=
     Eval.walk (xs := [(Q1, bytes q)]) (server_main h) (.cons (fun _ => value_bytes) .nil)
       (by simp [serverMain, serverTurns, serverFuel, own, ctor, sessionAt, walk, bindsAt, Quan.live, takes, unspine, Term.node, Term.sub, Env.sub, Term.spine])
   obtain ⟨n, s, hv⟩ := r
@@ -254,12 +329,16 @@ theorem runs_start (h : missing B S = []) (r : Runs S (start q) v) :
 -- the program answers its host as the session of main.bend's book does
 theorem talk_start (h : missing B S = []) (k : Talk S "Do" (start q) qs rs) :
     Talk B "Session_2f_Server_2f_impl_3a_Do" (sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" q) qs rs := by
-  have k : Talk S "Do" (sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_2" q) qs rs := by
+  have k : Talk S "Do" (sessionAt (names B S).session q) qs rs := by
     cases k with
     | last r => exact .last (runs_start h r)
     | next r k => exact .next (runs_start h r) k
-  have := talk_swap (talk_in h (by simp [sessionAt, serverTurns, serverFuel, own, ctor, Term.refsIn, refsIn_bytes]) k)
-  simpa [sessionAt, serverTurns, serverFuel, own, ctor, Rename.term, swap_names, swap_bytes] using this
+  obtain ⟨hm, o1, o2, hd, hs⟩ := names_ok h
+  have n : (names B S).session ≠ "main" := fun e => by
+    rw [e, Names.there, swap_kept o1 (by decide), swap_kept o2 (by decide)] at hs
+    exact absurd hs (by decide)
+  have := talk_swap o2 (talk_swap o1 (talk_in h (by simp [sessionAt, serverTurns, serverFuel, own, ctor, Term.refsIn, refsIn_bytes, n]) k))
+  rwa [swap_session o1, swap_session o2, show swap _ (swap _ "Do") = _ from hd, show swap _ (swap _ _) = _ from hs] at this
 
 -- What the law's functions make of it
 -- -----------------------------------
