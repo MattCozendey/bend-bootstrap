@@ -7,7 +7,7 @@
 #
 #   sh tools/solver-dev/setup.sh
 #
-# It needs bun, and Lean only for the reference writer (SOLVER.md, section 12).
+# It needs bun, and Lean only for the reference writer (TODO.md, "How to build, check and measure").
 # SOLVER_SCRATCH names another folder, to try this script only: the scripts keep the full path.
 set -e
 REPO=$(cd "$(dirname "$0")/../.." && pwd)

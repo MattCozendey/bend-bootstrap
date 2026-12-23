@@ -29,6 +29,6 @@
   },
   // the bend submodule is not our code; tools/bend-synth knows nothing of our source, and its
   // type errors are not ours to fix; tools/solver-dev has the scratch scripts of one session,
-  // kept as they were for a hand-over (SOLVER.md)
+  // kept as they were for a hand-over (TODO.md, "A new machine")
   "exclude": ["bend", "node_modules", "tools/bend-synth", "tools/solver-dev"]
 }
