@@ -276,3 +276,112 @@ def Many(n: Nat, P: Type) -> Type:
       Unit
     case 1n+m:
       Sigma<P, _ => Many(m, P)>
+
+# Scoping
+# -------
+#
+# What the conversion's proof (./proofs/sound.bend) asks of a value under l binders, and what
+# a run keeps (./proofs/scoped.bend): each variable of the value is below l, and each term of
+# the value has a value for each of its variables.
+
+# the term t has no variable from n on
+def Tm.Closed(ns: Sh.Names, t: T.Tm, n: Nat) -> Data:
+  {Th.Term.is_closed(Mn.Tm.back(ns, t), n) == True{} : Bool}
+
+# each value of vs is well scoped under l binders. It is on a list, as Env.back is
+def Env.Scoped(+ns: Sh.Names, +l: Nat, vs: List<&2, M.Val>) -> Data:
+  match vs:
+    case Nil{}:
+      Unit
+    case Con{M.Val.Rigid{M.Head.Var{i}, Nil{}}, rest}:
+      Sigma<&2, &2, {Nat.is_lt(i, l) == True{} : Bool}, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Rigid{M.Head.Def{d}, Nil{}}, rest}:
+      Sigma<&2, &2, Unit, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Rigid{M.Head.Out{k}, Nil{}}, rest}:
+      Sigma<&2, &2, Unit, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Rigid{M.Head.Cut{f}, Nil{}}, rest}:
+      Sigma<&2, &2, Env.Scoped(ns, l, Con{f, Nil{}}), _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Rigid{M.Head.Rwt{e, P, f, +env}, Nil{}}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Env.Scoped(ns, l, Con{e, Nil{}}), _ => Sigma<&2, &2, Tm.Closed(ns, P, 2n+Env.len(env)), _ => Sigma<&2, &2, Tm.Closed(ns, f, Env.len(env)), _ => Env.Scoped(ns, l, env)>>>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Rigid{h, Con{M.Arg{q, x}, sp}}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Env.Scoped(ns, l, Con{x, Nil{}}), _ => Env.Scoped(ns, l, Con{M.Val.Rigid{h, sp}, Nil{}})>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Lam{q, f, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Tm.Closed(ns, f, 1n+Env.len(env)), _ => Env.Scoped(ns, l, env)>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Prj{h, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Tm.Closed(ns, h, Env.len(env)), _ => Env.Scoped(ns, l, env)>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Mat{k, h, m, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Tm.Closed(ns, h, Env.len(env)), _ => Sigma<&2, &2, Tm.Closed(ns, m, Env.len(env)), _ => Env.Scoped(ns, l, env)>>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Efq{}, rest}:
+      Sigma<&2, &2, Unit, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Typ{q}, rest}:
+      Sigma<&2, &2, Env.Scoped(ns, l, Con{q, Nil{}}), _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Min{a, b}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Env.Scoped(ns, l, Con{a, Nil{}}), _ => Env.Scoped(ns, l, Con{b, Nil{}})>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.All{q, A, B, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Env.Scoped(ns, l, Con{A, Nil{}}), _ => Sigma<&2, &2, Tm.Closed(ns, B, 1n+Env.len(env)), _ => Env.Scoped(ns, l, env)>>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Sig{q, A, B, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Env.Scoped(ns, l, Con{A, Nil{}}), _ => Sigma<&2, &2, Tm.Closed(ns, B, 1n+Env.len(env)), _ => Env.Scoped(ns, l, env)>>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Tup{q, a, b}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Env.Scoped(ns, l, Con{a, Nil{}}), _ => Env.Scoped(ns, l, Con{b, Nil{}})>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Enu{ks}, rest}:
+      Sigma<&2, &2, Unit, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Lab{k}, rest}:
+      Sigma<&2, &2, Unit, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Eql{a, b, A}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Env.Scoped(ns, l, Con{a, Nil{}}), _ => Sigma<&2, &2, Env.Scoped(ns, l, Con{b, Nil{}}), _ => Env.Scoped(ns, l, Con{A, Nil{}})>>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Rfl{}, rest}:
+      Sigma<&2, &2, Unit, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Lazy{t, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Tm.Closed(ns, t, Env.len(env)), _ => Env.Scoped(ns, l, env)>, _ => Env.Scoped(ns, l, rest)>
+    case Con{M.Val.Stop{}, rest}:
+      Sigma<&2, &2, Unit, _ => Env.Scoped(ns, l, rest)>
+
+# the value v is well scoped under l binders
+def Val.Scoped(ns: Sh.Names, l: Nat, v: M.Val) -> Data:
+  Env.Scoped(ns, l, Con{v, Nil{}})
+
+def Args.Scoped(+ns: Sh.Names, +l: Nat, xs: List<&2, M.Arg>) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{M.Arg{q, x}, rest}:
+      Sigma<&2, &2, Val.Scoped(ns, l, x), _ => Args.Scoped(ns, l, rest)>
+
+def Frames.Scoped(+ns: Sh.Names, +l: Nat, k: List<&2, M.Frame>) -> Data:
+  match k:
+    case Nil{}:
+      Unit
+    case Con{M.Frame.arg{q, x, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Tm.Closed(ns, x, Env.len(env)), _ => Env.Scoped(ns, l, env)>, _ => Frames.Scoped(ns, l, rest)>
+    case Con{M.Frame.app{q, x}, rest}:
+      Sigma<&2, &2, Val.Scoped(ns, l, x), _ => Frames.Scoped(ns, l, rest)>
+    case Con{M.Frame.fun{q, f}, rest}:
+      Sigma<&2, &2, Val.Scoped(ns, l, f), _ => Frames.Scoped(ns, l, rest)>
+    case Con{M.Frame.let{f, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Tm.Closed(ns, f, 1n+Env.len(env)), _ => Env.Scoped(ns, l, env)>, _ => Frames.Scoped(ns, l, rest)>
+    case Con{M.Frame.rwt{P, f, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Tm.Closed(ns, P, 2n+Env.len(env)), _ => Sigma<&2, &2, Tm.Closed(ns, f, Env.len(env)), _ => Env.Scoped(ns, l, env)>>, _ => Frames.Scoped(ns, l, rest)>
+    case Con{M.Frame.min_a{b, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Tm.Closed(ns, b, Env.len(env)), _ => Env.Scoped(ns, l, env)>, _ => Frames.Scoped(ns, l, rest)>
+    case Con{M.Frame.min_b{a}, rest}:
+      Sigma<&2, &2, Val.Scoped(ns, l, a), _ => Frames.Scoped(ns, l, rest)>
+    case Con{M.Frame.tup_a{q, b, +env}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Tm.Closed(ns, b, Env.len(env)), _ => Env.Scoped(ns, l, env)>, _ => Frames.Scoped(ns, l, rest)>
+    case Con{M.Frame.tup_b{q, a}, rest}:
+      Sigma<&2, &2, Val.Scoped(ns, l, a), _ => Frames.Scoped(ns, l, rest)>
+    case Con{M.Frame.walk{d, sp, tree, +env, q, args}, rest}:
+      Sigma<&2, &2, Sigma<&2, &2, Val.Scoped(ns, l, M.Val.Rigid{M.Head.Def{d}, sp}), _ => Sigma<&2, &2, Tm.Closed(ns, tree, Env.len(env)), _ => Sigma<&2, &2, Env.Scoped(ns, l, env), _ => Args.Scoped(ns, l, args)>>>, _ => Frames.Scoped(ns, l, rest)>
+
+# the state of the machine is well scoped: the mode, and each frame of k
+def State.Scoped(+ns: Sh.Names, +l: Nat, mode: M.Mode, k: List<&2, M.Frame>) -> Data:
+  match mode:
+    case M.Mode.eval{t, +env}:
+      Sigma<&2, &2, Sigma<&2, &2, Tm.Closed(ns, t, Env.len(env)), _ => Env.Scoped(ns, l, env)>, _ => Frames.Scoped(ns, l, k)>
+    case M.Mode.ret{v}:
+      Sigma<&2, &2, Val.Scoped(ns, l, v), _ => Frames.Scoped(ns, l, k)>
+    case M.Mode.call{f, q, x}:
+      Sigma<&2, &2, Sigma<&2, &2, Val.Scoped(ns, l, f), _ => Val.Scoped(ns, l, x)>, _ => Frames.Scoped(ns, l, k)>
+    case M.Mode.walk{d, sp, tree, +env, args}:
+      Sigma<&2, &2, Sigma<&2, &2, Val.Scoped(ns, l, M.Val.Rigid{M.Head.Def{d}, sp}), _ => Sigma<&2, &2, Tm.Closed(ns, tree, Env.len(env)), _ => Sigma<&2, &2, Env.Scoped(ns, l, env), _ => Args.Scoped(ns, l, args)>>>, _ => Frames.Scoped(ns, l, k)>
+    case M.Mode.push{frame, then}:
+      State.Scoped(ns, l, then, Con{frame, k})

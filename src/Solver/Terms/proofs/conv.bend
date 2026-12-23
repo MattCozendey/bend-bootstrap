@@ -24,7 +24,8 @@ import ./subst.bend as Sp
 #   below l, and each term of the value has a value for each variable" gives). Without one
 #   the theorem is false: see same_wrong;
 # - Forces, the evaluator's theorem, with the invariant kept;
-# - Parts, what the comparison of two weak heads asks next is enough: Open, at the end.
+# - Parts, what the comparison of two weak heads asks next is enough.
+# ./sound.bend has the invariant, Forces, Peels and Parts: see Open, at the end.
 
 # Statements
 # ----------
@@ -88,7 +89,7 @@ def Done(+ds: List<&2, Bk.Def>, +ns: Sh.Names, l: Nat, a: M.Val, b: M.Val, rest:
 def Step(~Sc: Nat -> M.Val -> Type, +ds: List<&2, Bk.Def>, +ns: Sh.Names, l: Nat, a: M.Val, b: M.Val, rest: List<&2, C.Todo>, +todo: List<&2, C.Todo>) -> Type:
   Sigma<Todo.Scoped(Sc, todo), _ => Todo.Conv(ds, ns, todo) -> Done(ds, ns, l, a, b, rest)>
 
-# OPEN as a whole (see the end): the parts that C.Todo.parts gives for two weak heads are
+# the parts that C.Todo.parts gives for two weak heads are
 # enough for the two
 def Parts(~Sc: Nat -> M.Val -> Type, ds: List<&2, Bk.Def>, ns: Sh.Names) -> Type:
   @l: Nat -> @a: M.Val -> @b: M.Val -> @rest: List<&2, C.Todo> -> Sc(l, a) -> Sc(l, b) -> Todo.Scoped(Sc, rest) -> Step(Sc, ds, ns, l, a, b, rest, C.Todo.parts(l, a, b, rest))
@@ -420,7 +421,7 @@ def same_conv(~ds: List<&2, Bk.Def>, ~Sc: Nat -> M.Val -> Type, ~ns: Sh.Names, ~
 # -----
 
 # the hypothesis on C.Val.peel, as Forces: the term of a value reduces to the term of what
-# C.Val.peel gives for it on no argument, and the invariant is kept. OPEN: see the end
+# C.Val.peel gives for it on no argument, and the invariant is kept
 def Peels(~Sc: Nat -> M.Val -> Type, ds: List<&2, Bk.Def>, ns: Sh.Names) -> Type:
   @l: Nat -> @v: M.Val -> Sc(l, v) -> Forced.if(Sc, C.Val.is_stop(C.Val.peel(1000n, v, Nil{})), ds, ns, l, v, C.Val.peel(1000n, v, Nil{}))
 
@@ -456,34 +457,9 @@ def alike_conv(~ds: List<&2, Bk.Def>, ~Sc: Nat -> M.Val -> Type, ~ns: Sh.Names, 
 #
 # Not proven. Each statement is as it would be proven, with what blocks it.
 #
-# Parts (the hypothesis ~parts of same_conv and alike_conv), from a hypothesis on the
-# invariant alone:
-#
-#   def parts_sound(~ds, ~Sc, ~ns, ~keeps: Keeps(Sc, ns), l, a, b, rest,
-#     sa: Sc(l, a), sb: Sc(l, b), sr: Todo.Scoped(Sc, rest)
-#   ) -> Step(Sc, ds, ns, l, a, b, rest, C.Todo.parts(l, a, b, rest))
-#
-#   Keeps: Sc(l, w) gives Sc for each part of the weak head w that C.Todo.parts makes a pair
-#   of (a body of a binder on C.Val.var(l), at the level 1n+l; the motive of a rewrite on two
-#   variables, at 2n+l), and for a binder the equation ua of the case lemmas. The proof is
-#   the case lemmas above, put together: one case for each pair of forms of C.Todo.parts (a
-#   pair of two forms gives C.Todo.fail, and Todo.Conv of it is Empty); if_conv for each
-#   C.Todo.if; app_conv for each pair of arguments of two spines, and var_conv, def_conv,
-#   out_conv, cut_conv, rwt_done for the heads; C.Labels.is_eq gives one list (as
-#   Sp.labels_same) for two enums. No case is known to fail.
-#
-#   ua holds for a value whose variables are below l and whose terms have a value for each
-#   variable. It needs, for the kernel's terms: subst_inst (e1 of ./machine.bend),
-#   {Ev.Term.inst(Ev.Term.shift(t, 1n, 1n), Bk.Term.Var{0n}) == t}, and for the values
-#   {V.Val.back(ns, 1n+l, v) == Th.Term.up(V.Val.back(ns, l, v))}.
-#
-# Forces: force_pars of ./machine.bend gives the run; that a run keeps the invariant is a
-# second induction on M.Machine.run.
-#
-# Peels: an induction on the fuel of C.Val.peel, on a spine of arguments:
-#   Th.Pars<ds, Ev.Term.spine(V.Args.back(ns, l, sp), V.Val.back(ns, l, v)),
-#     V.Val.back(ns, l, C.Val.peel(n, v, sp))> when the result is no M.Val.Stop{}.
-#   Each case is a step lemma of ./machine.bend (unann, unlet, beta) or no step.
+# Forces, Peels and Parts are proven for the invariant V.Val.Scoped (../values.bend): forces,
+# peels and parts of ./sound.bend, where same_sound and alike_sound are. Parts rests there
+# on two equations of the kernel's substitution, which are open: see the end of that file.
 #
 # fits_fits: when C.Val.fits says yes, Th.Fits<ds, V.Val.back(ns, l, a), V.Val.back(ns, l, b)>;
 # suits_fits: the same for C.Val.suits. The loop is all_conv's, with Th.Fits.trans and
