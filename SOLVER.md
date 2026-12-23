@@ -35,7 +35,7 @@ The plan of the proof of `Law.Meets`, by its parts:
 
 | Part | File | State on 2026-12-23 |
 | --- | --- | --- |
-| `Law.Meets` from one hypothesis on `Compiled.prove` (the four operations, pages, sessions) | `src/Solver/proofs/meets.bend` | in work |
+| `Law.Meets` from one hypothesis on `Compiled.prove` (the four operations, pages, sessions) | `src/Solver/proofs/meets.bend` | the compile, start and end laws and one tag of a question are proven; the page law is open, and `Law.Meets` is false as stated: see below |
 | The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` | proven (`live_back`), for names and a book that agree; see below |
 | The evaluator's steps are reductions of the theory | `src/Solver/Terms/values.bend`, `src/Solver/Terms/proofs/machine.bend` | in work |
 | Conversion and fitting are sound | after the evaluator's | not started |
@@ -43,6 +43,34 @@ The plan of the proof of `Law.Meets`, by its parts:
 | The hypothesis on `Compiled.prove`, from the three parts above and the walk of `Prove.go` | | not started |
 | `Law.Edit` | | not started |
 | The two Lean laws | | not started |
+
+**`Law.Meets` is false as it stands in `laws.bend`.** The proof work found four points, each
+with a counterexample. They come before any more proof of the page law.
+
+1. `Represents` does not tie the compiled instance to the instance. `Compiled.of` of an empty
+   book has nothing as proven, so it represents every instance; then a question on a def that
+   it has no index for gives `found`, and the instance may have that def, and bad. Fix: a
+   third half of `Represents`: a name has an index exactly when the book has a def of that
+   name, and at that index the compiled instance has the def's name, and a type and a body
+   whose meaning (`meaning.bend`) is the def's, and its body unfolds exactly when the def is
+   not opaque. The compile law then has real work: the laws of the trie of names, and that
+   `Tm.of` gives a term whose meaning is the term that it got.
+2. `Covers` is `Empty`, and the contract's page law asks that a page that says done has each
+   position covered. Fix: a session covers a position that is below its `next` and at which
+   its batch has a question.
+3. Two defs of one name. A name's index is its first def, and only that def is checked; but
+   `Defs.keep` of `spec.bend` keeps both, so `Proven` asks both to be good. Fix in the code,
+   with no change to the domain: a name that two defs have is never found (a hint says why).
+   It must hold after an edit too, so it cannot live in the memo of what is proven.
+4. An instance with open defs: `found` needs a world in which the filled book is the book.
+   The world of the own bodies is one only when no open name has two defs. Same fix as 3.
+
+The hypotheses of `meets.bend` are `Prove.Sound` (a proof of a def keeps what the compiled
+instance represents, and when it reports no bad def and did not stop, the def is `Proven`)
+and `Represents.Named` (no index means no def), which goes into the third half of point 1.
+A function is used once in Bend2, so each hypothesis gives back what it takes and gives a
+proof as many times as asked (`Many`); `Sound` and `Tracked` have the same limit and may
+need the same shape.
 
 `live_back` has three hypotheses. `Labels.Distinct`: two labels have one name only when they
 have one number. `Tm.Agrees`: the name of each def index that the body names is the name of
