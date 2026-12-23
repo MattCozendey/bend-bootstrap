@@ -67,15 +67,36 @@ What "Done when" names is a proposal until the owner approves it as a check.
 
 1. **The test program is the store of 1.1,** in `src/Solver/Store/`. Its types, array, finders, and the opening and editing of a book are written and pass Bend's check. They are not proven.
 2. **"Before":** compile a trial of that store with our own backend (`src/main.wasm`), and take time and memory. The numbers of the untrusted Bend do not count here, since its C writes an array in place already. The trial makes 20,000 small defs, opens them as one book, makes 100 mixed edits, 20 inserts at one place, and 2,000 holes, then adds 1,000 temporary defs and drops them. "Mixed" is: put before, keep and at the end, remove, open a hole, close a hole. A hole is a def whose body is open. The trial is `src/Solver/Store/bench/`: the top of `trial.ts` says how to build and run it. Measure both modules the same way, in the same minute, the least of five runs. **Done once** (2026-12-23, `src/main.wasm`, Bun on Windows; WSL took 10 to 20% longer; the machine was not fully quiet): the open takes 755 ms of about 790 ms, and the instance grows from 17 to 129 MiB. All checks pass. The book of the Lean writer gives the same module, byte for byte. The phases after the open are too short for this method: `trial.bend` needs an input for more edits, and you may change it for that. The live data is not measured, and there is no method for it yet.
-3. **"After":** build the prototype in a separate copy of the repository, with no proofs, and run the same trial. Make the copy with a `git clone` of the local folder, since the branch may not be pushed, and put it outside the repository. The prototype has only arrays of 32-bit numbers and of small rows of fixed size (new, size, read, write, swap, grow), with the bit of 1.2. How the backend finds the array's functions, and where the bit lies, is for the prototype to try. **Not begun.** The owner has approved steps 1 to 3, so begin without a question.
+3. **"After":** build the prototype in a separate copy of the repository, with no proofs, and run the same trial. Make the copy with a `git clone` of the local folder, since the branch may not be pushed, and put it outside the repository. The prototype has only arrays of 32-bit numbers and of small rows of fixed size (new, size, read, write, swap, grow), with the bit of 1.2. How the backend finds the array's functions, and where the bit lies, is for the prototype to try. **Done on 2026-12-23:** see "What the prototype gives" below.
    - **To build a changed compiler** (9 seconds; tested with no change, which gave the same trial module byte for byte): `src/Compiler/tests/compile.bend` is the compiler as a program, without the proofs. Make its book with `bend -o` and `book.ts`, as `trial.ts` says for the trial. With `src/Compiler/tests/host.ts`, `src/main.wasm` compiles that book, and the result compiles it again. This second module then compiles the trial's book.
    - **Out of the prototype:** the arrays with pointers in them (the texts of names, the books, the answers) stay trees.
-   - **Still open:** Base's `Array.new` does not get the type at run time, so the backend must learn the width of a row in another way. And `Arr` grows with a bare `ANode` (`array.bend`), which is no function of Base that the backend could find.
+   - **The width of a row** comes from the first value that fills the array, at run time, since Base's `Array.new` does not get the type.
+   - **How the backend finds the functions:** by their full names. `Arr.grow` used a bare `ANode`, so the prototype gives it a function of its own, `Arr.raw_grow`.
+   - **The bit** is the Data flag that each pointer already has. An array with one owner is not Data, a shared one is.
 
    What a profile of the open and the code of the runtime say:
-   - **Where the time of the open goes:** about 67% in Base's `Array` (a tree: each read or write walks it once for its size and once for the element), about 10% in the collector, about 23% in all else. So flat arrays can make the open at most about four times faster.
+   - **Where the time of the open goes:** about 67% in Base's `Array` (a tree: each read or write walks it once for its size and once for the element), about 10% in the collector, about 23% in all else. From this we expected at most four times; the prototype gives about eight.
    - **The hard part is the collector** (`src/Compiler/Runtime/impl.bend`). It moves the young cells and does not look in the old ones, which is right only because a cell never changes, so no old cell points to a younger one. A write in place breaks this for an array with pointers in it: the collector then needs a list of the arrays that were written. An array of plain numbers has no such problem, so begin with those and with rows of numbers.
-4. **Stop.** The owner looks at the two and decides. Only then does the proven backend change, with its proofs.
+
+   **What the prototype gives.** The trial with 20,000 defs, the least of five runs, in a cloud container (slower than the machine of step 2). "Tree functions" is a second variant: arrays stay trees, but the runtime has its own functions for them, with no write in place and no change to the collector.
+
+   | | Before | Tree functions | Flat arrays |
+   | --- | --- | --- | --- |
+   | Open the book | 1571 ms | 779 ms | 198 ms |
+   | All phases | 1643 ms | 903 ms | 254 ms |
+   | Memory | 129 MiB | 81 MiB | 57 MiB |
+   | Open 100,000 defs (another run, the least of two) | 12.4 s | 6.6 s | 1.5 s |
+
+   In that other run, a def costs flat arrays 14.0 µs with 20,000 defs and 14.8 µs with 100,000. The code of both variants is on the branch `claude/flat-arrays-prototype`, a commit for each. It has no proofs and is not for merge. Random writes, clones and grows gave the answers of today's backend on 30 seeds of 30, and wrong ones on all 30 with the bit switched off.
+
+   **What the proven version must still solve:**
+   - **A wrong guess from the first value:** an array of lists that is filled with `[1]` becomes flat, and then a longer list traps. Such an array must change back to a tree.
+   - **A direct match** on `ANode` or `ALeaf` does not work on a flat array.
+   - **A block that starts again** after a failed test of a number (`Act.guard`) could repeat a write. This should happen only in a program that nobody has checked.
+   - **A turn that fails** halfway can leave a half-written array in the session.
+   - **The name of the grow function** depends on the path of the import, so the match by name can miss it.
+   - **No more memory:** a flat array that does not fit traps, and must give the status instead.
+4. **Stop.** The owner looks at the two and decides. Only then does the proven backend change, with its proofs. **Waits for the owner:** flat arrays (proposed), tree functions, or tree functions first.
 
 Lists of bytes (1.2) are a later part of item 1, not of the prototype.
 
