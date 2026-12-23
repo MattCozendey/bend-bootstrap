@@ -36,13 +36,23 @@ The plan of the proof of `Law.Meets`, by its parts:
 | Part | File | State on 2026-12-23 |
 | --- | --- | --- |
 | `Law.Meets` from one hypothesis on `Compiled.prove` (the four operations, pages, sessions) | `src/Solver/proofs/meets.bend` | in work |
-| The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` | in work |
+| The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` | proven (`live_back`), for names and a book that agree; see below |
 | The evaluator's steps are reductions of the theory | `src/Solver/Terms/values.bend`, `src/Solver/Terms/proofs/machine.bend` | in work |
 | Conversion and fitting are sound | after the evaluator's | not started |
 | The typing rules are sound | after their rewrite on values | not started |
 | The hypothesis on `Compiled.prove`, from the three parts above and the walk of `Prove.go` | | not started |
 | `Law.Edit` | | not started |
 | The two Lean laws | | not started |
+
+`live_back` has three hypotheses. `Labels.Distinct`: two labels have one name only when they
+have one number. `Tm.Agrees`: the name of each def index that the body names is the name of
+the def at that index of the book, and a name of no def is no def of the book up to the def
+itself. `Tm.Applied`: each name of no def is the function of a call. The third one is there
+because the two checks differ without it: for a body that is a name of no def alone, the
+fast check says live and the meaning says not (`out_differs` proves it). The fix is a case
+for `Tm.Out` in `Term.live` of `src/Solver/Terms/live.bend` that gives `Bool.not(top)`; then
+`Tm.Applied` and `out_differs` go away. It is not made yet. That the tables of `Compiled.of`
+give the first two hypotheses is not proven: it needs the laws of the trie of names.
 
 An open point on the fourth law, for the owner: it may be false as stated. `Counter` types
 its arguments in the kept book only, and a typing that holds in a book does not always hold
