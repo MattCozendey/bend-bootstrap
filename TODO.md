@@ -48,7 +48,7 @@ Whoever reads this file, a person or an agent, is expected to hone the supercomp
 
 The lists of tasks in this file are not complete. A reader may think of ideas of their own for speed, scale, incrementality and traceability, and may follow them, also when an idea costs a large rewrite, as long as the frozen statements stay true and the result is proven.
 
-After the dictionary come three regions: what comes immediately next, what has no decision yet, and what comes for sure after that. Two parts for reference follow: what exists, and the decisions from before PR #12. The notes, prototype patches and measuring scripts behind the tasks are on the branch `claude/determined-brown-ayy6zi-group4`, in the folder `handover/`; a task names its note.
+After the dictionary come three regions: what comes immediately next, what has no decision yet, and what comes for sure after that. Two parts for reference follow: what exists, and the decisions from before PR #12. The notes, prototype patches and measuring scripts behind the tasks are on the branch `claude/determined-brown-ayy6zi-group4`, in the folder `handover/`; where a task has a note, it names it.
 
 ---
 
@@ -74,14 +74,14 @@ Each term has one sense in this file. An entry says what the thing is, and no mo
 
 ## Immediately Next: the Backend
 
-The backend and its changes come next, before the parser and the solver. Each task below is an idea with what is known about it. Numbers are measurements of PR #12's session unless a line says "estimate"; the note of a task has the details, and a number must be measured again before a decision rests on it.
+The backend and its changes come next, before the parser and the solver. Each task below is an idea with what is known about it. Numbers were measured while PR #12 was made, unless a line says "estimate". Measure a number again before a decision rests on it.
 
 ### The first compile
 
-The aim: 10 to 100 times faster. Today a first compile takes about 0.85 s of processor time for each MB of book, on one core. The profile is flat: the collector takes about a fifth, comparing and hashing names about 16%, and loading the book 13 to 26%. The ideas below that are measured give about 3 to 6 times together, on 4 to 8 cores. That is not the aim. The rest must come from ideas that nobody has measured, in this list or not.
+The aim: 10 to 100 times faster. Today a first compile takes about 0.85 s of processor time for each MB of book, on one core. The profile is flat: the collector takes about a fifth, comparing and hashing names about 16%, and loading the book 13 to 26%. The ideas below that are measured give about 3 to 6 times together, on 4 to 8 cores. That is less than the aim. The rest must come from ideas that nobody has measured, in this list or not.
 
 - [ ] **Profile a first compile** by phase and by def, on three books: the backend's own, a book of about 1,000 defs, and one of 10,000. Pick by the numbers.
-- [ ] **Do not do the work.** The host keeps a saved session for each project and sends only the defs that differ. A restore took 0.14 s for the backend's own book. This needs no new law.
+- [ ] **Start from a saved session.** The host keeps a saved session for each project and sends only the defs that differ. A restore took 0.14 s for the backend's own book. `src/Session/host.ts` can save and restore a session; what is left is to keep one for each project. The laws allow any requests before a compile, so this needs no new law. That a restored session goes on as before is tested, not proven.
 - [ ] **A store of what the optimizer made, by content,** that can ship with the standard library. A first compile of known defs is then a lookup.
 - [ ] **One book on several cores.** Most of a first compile is work on one def at a time; two measurements put that share at 81% and at about half. Estimate: 2 to 3.4 times.
 - [ ] **Names as numbers.** Give each name a number once and compare numbers. Large, because proofs use names as keys. Short names inside the backend gave an upper bound of 11 to 22%. The table of names as trees gave 1.4 to 3.2%, and 2.7 times for a def with 500 rows. (`handover/prims.md`, `handover/optimizer.md`)
@@ -125,7 +125,7 @@ An agent writes source code and never speaks the session's requests. The session
 Ideas without a decision. Each needs a measurement, or a second one, before any proof.
 
 - The collector packs byte cells while it copies them: -10.8% of a compile in a prototype. It needs the cells of 7 bytes first. (`handover/runtime.md`)
-- An address and a count for texts that come in one piece, as a later form of the lists of bytes. (`handover/bytes/blocks.md`)
+- An address and a count for a text that no other list shares, as a later form of the lists of bytes. The counterexample above is only against shared blocks. (`handover/bytes/blocks.md`)
 - A self-call as a loop: 1.7 to 2.1 times on small loops; on a compile two measurements disagree (none, and 4 to 8% less). Branch hints: two measurements disagree. `fix` in the code generator: modules 1.0% smaller. (`handover/stack.md`, `handover/emit.md`)
 - In the optimizer: a pair of the two parts of one name as that name (-3.1%, the prototype is not exact); the hash of a template computed once (-0.4%); a smaller look for loops (it costs 80 KB of the module); `Body.limit` 20 or 24 (a faster compile, slower code); the hash of the code after a call, which is quadratic only for many equal calls in a row. (`handover/drive.md`, `handover/optimizer.md`)
 - Loops that build a list in order, such as map: a loop that fills the tail later could give 3 to 4 times (estimate).
@@ -141,7 +141,7 @@ Ideas without a decision. Each needs a measurement, or a second one, before any 
 
 ## For Sure Next: the Parser and the Solver (parable's Solver Contract)
 
-This region comes after the first one. The solver is also the checker: one part, asked for a candidate or for a counterexample. The text of the steps below is from before PR #12 and keeps the words of its time.
+This region has the second priority, after the first one. The solver is also the checker: one part, asked for a candidate or for a counterexample. The text of the steps below is from before PR #12 and keeps the words of its time.
 
 - **Step 8a (Core — Checker, Refuter–Synthesizer & `std://` Stdlib):**
   - Proven Bend2 type-checker (`bendtt.lean` rules) + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server and feeding typed facts to the optimizer — operating purely on Core `Book` / `DefDelta` with zero surface-syntax coupling.
@@ -156,10 +156,10 @@ This region comes after the first one. The solver is also the checker: one part,
 
 What PR #12 found for these two parts:
 
-- [ ] **When Std replaces Base, move what the backend knows of Base.** The backend finds 87 functions of Base by name, compares their bodies exactly, and gives machine instructions for them. It keeps numbers in a machine word when their constructors have the names of Base's number types. A def that does not match is compiled as ordinary code: right, but slow (one U32 division takes 267,492 instructions in place of 17), with no failure that shows it. So point the table at Std's functions, and prove again the lemmas of those whose body is another text. (`handover/prims.md`)
+- [ ] **When Std replaces Base, move what the backend knows of Base.** The backend finds 87 functions of Base by name, compares their bodies exactly, and gives machine instructions for them. It keeps numbers in a machine word when their constructors have the names of Base's number types. A def that does not match is compiled as ordinary code: right, but slow (one U32 division takes 267,492 instructions in place of 17), with no failure that shows it. So point the table at Std's functions, and prove again the lemmas of those whose body is different in Std. The text of Step 8a above asks for no names of the library in the backend; what was built uses the name only to find a def, and the exact body to accept it. (`handover/prims.md`)
 - [ ] **Facts on types for the backend.** The backend reads a def's term and drops its type. With the solver's facts it could drop tests that never decide anything: an upper limit of 19.7% of the cycles of a compile.
 - [ ] **Literal patterns.** A match on a literal such as `32n` becomes one test for each unit, and the cost grows with the square of the literal. A parser should write a comparison.
-- The book's byte format (README 1.4) and the session's requests are what the parser and the solver must meet. The frozen statements pin both, so the work on them can start before the first region is done.
+- The parser and the solver must meet two things of the backend: the book's byte format (README 1.4) and the session's requests. The frozen statements pin both. So work on the parser and the solver need not wait for the first region; the first region only has the higher priority.
 
 ### Desired Custom Syntax (Step 8b)
 
@@ -267,22 +267,22 @@ const sort = (items: List<Nat>): {
 
 ## What Exists
 
-PR #12 built the backend and deleted the compiler that was in `src/Compiler/` before, with its model of WASM.
+PR #12 built the backend and deleted the compiler that was in `src/Compiler/` before, with the older of two models of WASM. The model in `src/Wasm/` stays, and the laws speak of it.
 
 - **The backend** (`src/Compiler/`): a reader of the book; an optimizer that runs the code of one def at a time on symbols, puts defs in place of calls under a fuel, and jumps back to a state that it has seen; a code generator; a runtime with a copying collector; a linker.
 - **The session server** (`src/server.bend`, `src/Session/Server/`, `src/Incremental/Engine/`): it keeps a book, compiles it, sends the module in parts, and after an edit sends what changed. It tells the log of a def (`G`) and what the last compile made (`W`). `src/Session/host.ts` is its host; it also saves and restores a session.
-- **The binary** `src/main.wasm` is the backend compiled by itself. The binary before it made it, in two engines with the same bytes (`src/selfhost.ts`).
+- **The binary** `src/main.wasm` is the backend compiled by itself. The earlier `src/main.wasm` compiled the backend, and the result compiled it again. Node and Bun both ran this and gave the same bytes (`src/selfhost.ts`).
 - **The Lean side** (`src/Joining/`): theorems that say what the laws mean for `src/main.wasm` and for the server (`trusted_binary`, `next_binary`, `trusted_server`).
 
-The 15 laws. Their exact texts are in `src/Compiler/spec.bend`, `src/Session/spec.bend`, `src/Incremental/Engine/spec.bend`, `src/Session/Server/spec.bend` and `src/Compiler/Build/spec.bend`.
+The 15 laws. Their exact texts are in `src/Compiler/spec.bend` (the first eight), `src/Incremental/Engine/spec.bend`, `src/Session/Server/spec.bend` and `src/Compiler/Build/spec.bend`. `src/Session/spec.bend` has the four definitions that the laws for sessions apply.
 
 | Law | It says |
 | --- | --- |
 | `no_wrong_result` | A result of the compiled program is the result of `Eval`. |
-| `no_other_failure` | When `Eval` gives a result, the compiled program gives it, or runs out of memory or of call stack, or the engine refuses the module. |
+| `no_other_failure` | When `Eval` gives a result, the compiled program gives it, or runs out of memory or of call stack, or the WASM engine refuses the module. |
 | `enough_memory` | With the memory that README 3.1 asks, the compiled program gives the result. |
 | `in_subset` | The compiled program uses only the part of WASM that the model covers. |
-| the same four for sessions | For every fuel. |
+| `no_wrong_trace`, `no_other_failure_in_sessions`, `enough_memory_in_sessions`, `in_subset_in_sessions` | The four above, for a program that works in turns with its host, and for every fuel. |
 | `incremental_equals_fresh` | After any edits, the engine's module is the module of a fresh compile. |
 | `a_client_has_the_fresh_module` | A client that sees only the bytes of the replies holds that module. |
 | `a_module_has_a_last_part` | The last part of a module comes when the client asks often enough. |
