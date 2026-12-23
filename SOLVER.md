@@ -38,7 +38,7 @@ The plan of the proof of `Law.Meets`, by its parts:
 | `Law.Meets` from one hypothesis on `Compiled.prove` (the four operations, pages, sessions) | `src/Solver/proofs/meets.bend` | the compile, start and end laws and one tag of a question are proven; the page law is open, and `Law.Meets` is false as stated: see below |
 | The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` | proven (`live_back`), for names and a book that agree |
 | The evaluator's steps are reductions of the theory | `src/Solver/Terms/values.bend`, `src/Solver/Terms/proofs/machine.bend` | 12 step lemmas proven; `run_pars` is open, its statement is a comment at the end of the proofs file; see below |
-| Conversion and fitting are sound | after the evaluator's | not started |
+| Conversion and fitting are sound | `src/Solver/Terms/proofs/conv.bend` | `same_conv` and `alike_conv` are proven from named hypotheses (`Forces`, `Peels`, `Parts`); `Parts` and the two on fitting are open: see the file's last comment |
 | The typing rules are sound | after their rewrite on values | not started |
 | The hypothesis on `Compiled.prove`, from the three parts above and the walk of `Prove.go` | | not started |
 | `Law.Edit` | | not started |
@@ -80,6 +80,14 @@ closed, and the machine unfolds a body that is not closed where the theory does 
 check of a def must ask it, as the kernel's `Def.Typed` does); different labels must have
 different names (`Names.Apart`); two lemmas on the kernel's substitution (`e0`, `e1` in the
 file); the cases of the walk of a case tree, of the meet, and of the dead let.
+
+The proof of conversion: no defect was found in `conv.bend`. `same_conv` is false with no
+hypothesis on the values (two closures that differ only in what their environments do not
+hold compare as the same), so it takes an invariant `Sc(l, v)`: each variable of a value is
+below the level, and each closure has a value for each variable. The evaluator's proof is to
+supply it. Fitting needs two general lemmas that `src/Theory/proofs` does not have: `Pars`
+is stable under substitution, and `Pars` is confluent (`Conv` is a common reduct, so it is
+not transitive without it).
 
 `live_back` has two hypotheses. `Labels.Distinct`: two labels have one name only when they
 have one number. `Tm.Agrees`: the name of each def index that the body names is the name of
