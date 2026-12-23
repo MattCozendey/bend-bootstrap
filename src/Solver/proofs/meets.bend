@@ -17,9 +17,10 @@ import ../laws.bend as L
 # The supersolver meets the contract
 # ==================================
 #
-# Law.Meets of laws.bend, from hypotheses on Compiled.prove. NOT whole: the compile law, the
-# start law and the end law are proven; of the page law, what one tag of a question leaves
-# open is (step.asked). The end of this file says what is open.
+# Law.Meets of laws.bend, from named hypotheses. NOT whole: the start law and the end law are
+# proven; the compile law is proven from Compiled.Tied and Compiled.Checked; of the page law,
+# what one tag of a question leaves open is (step.asked). The end of this file says what is
+# open.
 
 # Parts
 # -----
@@ -82,9 +83,10 @@ def Prove.Sound() -> Type:
       Proved.stopped(S.Compiled.prove(c, j)) == False{} : Bool
     } -> @n: Nat -> Many(n, D.Proven<L.Instance.book(i), k>)>
 
-# OPEN, and no statement on Compiled.prove: Represents of laws.bend does not give it today (a
-# fresh compiled instance of one instance represents every other instance). It is what a
-# third half of Represents would give: a name with no index has no def in the instance's book
+# OPEN. A name with no index has no def in the instance's book. The first part of L.Tied
+# gives it, with the lemma that Ev.Book.get finds nothing where Lv.Book.index finds nothing.
+# It stays a hypothesis for one reason: Represents is a function, which is used once, and this
+# gives it back
 def Represents.Named() -> Type:
   @c: S.Compiled -> @i: S.Instance -> @k: List<&2, Word(8n)> -> L.Represents(c, i) -> Sigma<
     L.Represents(c, i),
@@ -94,6 +96,18 @@ def Represents.Named() -> Type:
 
 # The compile law
 # ---------------
+
+# OPEN: Compiled.of gives the tie. It asks the laws of the trie of names (T.Names.of), that
+# T.Tm.of gives a term whose meaning is the term that it got and that names only what the
+# compiled instance holds, that S.Tables.go and M.Table.of put each def at its place, and
+# that T.Labels.defs gives each name one number
+def Compiled.Tied() -> Type:
+  @i: S.Instance -> L.Tied(S.Compiled.of(i), i)
+
+# OPEN: a fresh compiled instance has nothing as checked. It asks that it has no log (as
+# fresh for the table pv), and that no def of a book has a name of the empty list
+def Compiled.Checked() -> Type:
+  @i: S.Instance -> L.Checked(S.Compiled.of(i), i)
 
 def Compiled.pv(c: S.Compiled) -> M.Table<Nat>:
   match c:
@@ -134,29 +148,33 @@ def fresh(i: S.Instance, j: Nat) -> {S.Compiled.is_proven(S.Compiled.of(i), j) =
 def both(-X: Type, -b: Bool, t: {b == True{} : Bool}, f: {b == False{} : Bool}) -> X:
   Tp.no(X, Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, t), f))
 
-# a fresh compiled instance represents the instance: nothing is to show
-def represents_fresh(+i: S.Instance) -> L.Represents(S.Compiled.of(i), i):
+# a fresh compiled instance represents the instance: it has nothing as proven, and the two
+# hypotheses give the tie and what is checked
+def represents_fresh(+i: S.Instance, tied: L.Tied(S.Compiled.of(i), i), checked: L.Checked(S.Compiled.of(i), i)) -> L.Represents(S.Compiled.of(i), i):
   Tuple{
     k => j => at => proven => both(D.Proven<L.Instance.book(i), k>, S.Compiled.is_proven(S.Compiled.of(i), j), proven, fresh(i, j)),
-    d => k => j => at => proven => out => both(
-      D.Proven<L.Instance.book(L.Instance.put(i, d)), k>,
-      S.Compiled.is_proven(S.Compiled.of(i), j),
-      proven,
-      fresh(i, j)
-    )
+    Tuple{
+      d => k => j => at => proven => out => both(
+        D.Proven<L.Instance.book(L.Instance.put(i, d)), k>,
+        S.Compiled.is_proven(S.Compiled.of(i), j),
+        proven,
+        fresh(i, j)
+      ),
+      Tuple{tied, checked}
+    }
   }
 
-def compile.of(i: S.Instance, fuel: U32) -> Contract.GetCompiledInstanceAndRemainingFuelFromInstanceAndFuel.Sound.Of(
+def compile.of(~tied: Compiled.Tied(), ~checked: Compiled.Checked(), +i: S.Instance, fuel: U32) -> Contract.GetCompiledInstanceAndRemainingFuelFromInstanceAndFuel.Sound.Of(
   D.domain(),
   L.solver(),
   i,
   fuel,
   S.Solver.compile(i, fuel)
 ):
-  Tuple{Nums.u32_le_refl(fuel), represents_fresh(i)}
+  Tuple{Nums.u32_le_refl(fuel), represents_fresh(i, tied(i), checked(i))}
 
-def law_compile() -> Contract.GetCompiledInstanceAndRemainingFuelFromInstanceAndFuel.Sound(D.domain(), L.solver()):
-  instance => fuel => compile.of(instance, fuel)
+def law_compile(~tied: Compiled.Tied(), ~checked: Compiled.Checked()) -> Contract.GetCompiledInstanceAndRemainingFuelFromInstanceAndFuel.Sound(D.domain(), L.solver()):
+  instance => fuel => compile.of(tied, checked, instance, fuel)
 
 # The start law and the end law
 # -----------------------------
@@ -168,9 +186,22 @@ def drop_zero(qs: List<&2, S.Question>) -> {S.Questions.drop(0n, qs) == qs : Lis
     case Con{q, more}:
       {==}
 
+def lt_zero(n: Nat) -> {Nat.is_lt(n, 0n) == False{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+m:
+      {==}
+
+# a new session covers no position: no position is below 0
+def start.covers(-c: S.Compiled, -b: List<&2, S.Question>, -q: Contract.ImpliedVerdict, +at: Nat, cov: L.Covers(S.Solver.start(c, b, q), at)) -> Empty:
+  match cov:
+    case Tuple{lt, _}:
+      both(Empty, Nat.is_lt(at, 0n), lt, lt_zero(at))
+
 def law_start() -> Contract.GetSessionFromCompiledInstanceAndQuestionBatchAndImpliedVerdict.Sound(D.domain(), L.solver()):
   instance => compiled => represents => question_batch => implied_verdict =>
-    Tuple{Tuple{represents, Tuple{{==}, drop_zero(question_batch)}}, position => covered => covered}
+    Tuple{Tuple{represents, Tuple{{==}, drop_zero(question_batch)}}, position => covered => (+at = position; start.covers(compiled, question_batch, implied_verdict, at, covered))}
 
 def end.of(
   i: S.Instance,
@@ -529,11 +560,9 @@ def fill_closed(ds: List<&2, Bk.Def>, +w: List<&2, Bk.Term>) -> {D.Defs.fill(ds,
 #    two defs of the book have one name, which nothing gives today.
 # 2. The rows (Rows.of), by induction with drop_at: each row is at a position of the batch,
 #    its verdict is true, the rows are at most n, and n is at most the limit (Nat.min).
-# 3. The done clause is FALSE with Covers of laws.bend (Empty): a page that says done must
-#    give a session that covers each position of the batch. Covers must be, for a session
-#    Session{_, b, _, _, next}: the position is below next and b has a question at it. Then
-#    the proof needs: a row for each such position from the old next on, and
-#    {S.Questions.drop(m, batch) == Nil{}} -> a position with a question is below m.
+# 3. The gaps and the done clause, with Covers of laws.bend: a row for each position with a
+#    question from the old next on, and {S.Questions.drop(m, batch) == Nil{}} -> a position
+#    with a question is below m.
 #
-# Represents.Named is false with Represents of laws.bend, and so is Prove.Sound for a checker
-# that passes any def: Sound and Tracked do not tie the compiled instance to the instance.
+# Prove.Sound is not proven: it joins the soundness of the check (Terms/proofs) with the walk
+# of Prove.go, from the four halves of Represents.

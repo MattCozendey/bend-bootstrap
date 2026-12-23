@@ -59,6 +59,8 @@ type Hint is Data:
   Hint.open{at: Position, tag: Contract.Tag}
   # the question asks something of every position that it does not name
   Hint.rest{tag: Contract.Tag}
+  # two defs of the book have the name of the position: no answer for it is found
+  Hint.two{at: Position}
 
 # the answer to the question at a position of the batch. reads: each def whose type (an even
 # number, twice its index) or whose body (an odd one) the answer read
@@ -68,13 +70,22 @@ type Row is Data:
 type Page is Data:
   Page{rows: List<&2, Row>}
 
+# a check of the def i that read the log
+type Used is Data:
+  Used{i: Nat, log: List<&2, Nat>}
+
+# by read, the defs whose last check made it; and the checks since the last edit, the last
+# one first, which the table does not have yet: only an edit needs the table
+type Users is Data:
+  Users{table: M.Table<List<&2, Nat>>, late: List<&2, Used>}
+
 # what the solver keeps of an instance: the numbers of its labels, how many defs, the index
 # of each name, and by index the names, the types, the bodies that unfold, all bodies, and
-# what the last check of each def read; by read, the defs whose last check made it; and by
+# what the last check of each def read; the users of each read (Users); and by
 # def, the laws that speak of it: the defs whose type is an equation, under its variables,
 # with a call of that def as a side; and by index, 0 for a def that is proven: its own check
 # passed, and so did the check of each def that a check of its proof read; or 1 for a def
-# that owes a comparison (Compiled.owes); or j+2 for a def that is not proven, because the
+# that owes a comparison (Compiled.own); or j+2 for a def that is not proven, because the
 # own check of the def j did not pass. A def has its reads only while its own last check
 # passed, or while it owes. It keeps no term of the book: a term of
 # the solver has all that a check needs
@@ -88,7 +99,7 @@ type Compiled is Data:
     tb: M.Table<T.Tm>,
     all: M.Table<T.Tm>,
     reads: M.Table<List<&2, Nat>>,
-    users: Maybe<&2, M.Table<List<&2, Nat>>>,
+    users: Users,
     laws: M.Table<List<&2, Nat>>,
     pv: M.Table<Nat>
   }
@@ -166,7 +177,7 @@ def Tables.go(dfs: List<&2, T.Df>, +i: Nat, ts: Tables) -> Tables:
 def Compiled.of.tables(labels: T.Labels, count: Nat, names: Nm.Trie<Nat>, tb: M.Table<T.Tm>, ts: Tables) -> Compiled:
   match ts:
     case Tables{keys, tt, all, laws}:
-      Compiled{labels, count, names, keys, tt, tb, all, M.Table.none{}, Some{M.Table.none{}}, laws, M.Table.none{}}
+      Compiled{labels, count, names, keys, tt, tb, all, M.Table.none{}, Users{M.Table.none{}, Nil{}}, laws, M.Table.none{}}
 
 def Compiled.of.defs(labels: T.Labels, names: Nm.Trie<Nat>, +dfs: List<&2, T.Df>) -> Compiled:
   Compiled.of.tables(
@@ -200,16 +211,55 @@ def Table.for(open: Maybe<&2, T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>) -> M
     case None{}:
       all
 
-# the def at the index i: its type is a type, and its body has it and is live. An opaque def
-# is checked with every def unfolding. The result has the log of what the check read
+# each variable of t is below d: Term.is_closed of the kernel (src/Theory/impl.bend), on a
+# term of the solver
+def Tm.is_closed(t: T.Tm, +d: Nat) -> Bool:
+  match t:
+    case T.Tm.Var{i}:
+      Nat.is_lt(i, d)
+    case T.Tm.Ann{x, A}:
+      Bool.and(Tm.is_closed(x, d), Tm.is_closed(A, d))
+    case T.Tm.Let{_, v, f}:
+      Bool.and(Tm.is_closed(v, d), Tm.is_closed(f, 1n+d))
+    case T.Tm.Typ{q}:
+      Tm.is_closed(q, d)
+    case T.Tm.Min{a, b}:
+      Bool.and(Tm.is_closed(a, d), Tm.is_closed(b, d))
+    case T.Tm.All{_, A, B}:
+      Bool.and(Tm.is_closed(A, d), Tm.is_closed(B, 1n+d))
+    case T.Tm.Lam{_, f}:
+      Tm.is_closed(f, 1n+d)
+    case T.Tm.App{_, f, x}:
+      Bool.and(Tm.is_closed(f, d), Tm.is_closed(x, d))
+    case T.Tm.Sig{_, A, B}:
+      Bool.and(Tm.is_closed(A, d), Tm.is_closed(B, 1n+d))
+    case T.Tm.Tup{_, a, b}:
+      Bool.and(Tm.is_closed(a, d), Tm.is_closed(b, d))
+    case T.Tm.Prj{h}:
+      Tm.is_closed(h, d)
+    case T.Tm.Mat{_, h, m}:
+      Bool.and(Tm.is_closed(h, d), Tm.is_closed(m, d))
+    case T.Tm.Eql{a, b, A}:
+      Bool.and(Tm.is_closed(a, d), Bool.and(Tm.is_closed(b, d), Tm.is_closed(A, d)))
+    case T.Tm.Rwt{e, P, f}:
+      Bool.and(Tm.is_closed(e, d), Bool.and(Tm.is_closed(P, 2n+d), Tm.is_closed(f, d)))
+    case _:
+      True{}
+
+# the def at the index i: its type and its body are closed, its type is a type, and its body
+# has it and is live. An opaque def is checked with every def unfolding. The result has the
+# log of what the check read
 def Def.check(+tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, +i: Nat, A: Maybe<&2, T.Tm>, v: Maybe<&2, T.Tm>) -> K.Res:
   match A v:
     case Some{+D} Some{+w}:
-      K.Res.then(
-        K.Check.go(4000000000n, tt, tb, K.Job.check{K.Scope.nil(), D, K.Val.t1()}, Nil{}),
-        l1 => K.Res.then(
-          K.Check.go(4000000000n, tt, tb, K.Job.check{K.Scope.nil(), w, M.Val.Lazy{D, Nil{}}}, l1),
-          l2 => K.Res.bool(L.Def.is_live(i, w), l2)
+      K.Res.if(
+        Bool.and(Tm.is_closed(D, 0n), Tm.is_closed(w, 0n)),
+        u => K.Res.then(
+          K.Check.go(4000000000n, tt, tb, K.Job.check{K.Scope.nil(), D, K.Val.t1()}, Nil{}),
+          l1 => K.Res.then(
+            K.Check.go(4000000000n, tt, tb, K.Job.check{K.Scope.nil(), w, M.Val.Lazy{D, Nil{}}}, l1),
+            l2 => K.Res.bool(L.Def.is_live(i, w), l2)
+          )
         )
       )
     case _ _:
@@ -230,6 +280,35 @@ def Compiled.index(c: Compiled, k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
   match c:
     case Compiled{_, _, names, _, _, _, _, _, _, _, _}:
       Nm.Trie.get(Nat, k, names)
+
+def Find.same(same: Bool, at: Nat, k: List<&2, Word(8n)>, names: Nm.Trie<Nat>) -> Maybe<&2, Nat>:
+  match same:
+    case True{}:
+      Some{at}
+    case False{}:
+      T.Names.get(k, names)
+
+def Find.at(two: Bool, key: Maybe<&2, List<&2, Word(8n)>>, at: Nat, +k: List<&2, Word(8n)>, names: Nm.Trie<Nat>) -> Maybe<&2, Nat>:
+  match two key:
+    case False{} Some{j}:
+      Find.same(Nm.Name.same(j, k), at, k, names)
+    case _ _:
+      T.Names.get(k, names)
+
+# Compiled.index for the name k of a question at the position at of a batch. While no name
+# has two defs, a def of the name k is the def of k. So the def at the index at is looked at
+# first: a batch that asks each def in its order names it there, and then the way of the name
+# in the names is not walked
+def Compiled.find(c: Compiled, +at: Nat, k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
+  match c:
+    case Compiled{_, _, +names, keys, _, _, _, _, _, _, _}:
+      Find.at(T.Names.some_two(names), M.Table.get(List<&2, Word(8n)>, keys, at), at, k, names)
+
+# two defs have the name k
+def Compiled.two(c: Compiled, k: List<&2, Word(8n)>) -> Bool:
+  match c:
+    case Compiled{_, _, names, _, _, _, _, _, _, _, _}:
+      T.Names.is_two(k, names)
 
 # Users
 # -----
@@ -268,19 +347,29 @@ def Users.put(log: List<&2, Nat>, +i: Nat, +users: M.Table<List<&2, Nat>>) -> M.
         M.Table.set(List<&2, Nat>, r, users, Some{Users.add(Users.list(M.Table.get(List<&2, Nat>, users, r)), i)})
       )
 
-def Users.used(users: Maybe<&2, M.Table<List<&2, Nat>>>, log: List<&2, Nat>, i: Nat) -> Maybe<&2, M.Table<List<&2, Nat>>>:
+# the users, with a check of the def i that read the log
+def Users.late(users: Users, i: Nat, log: List<&2, Nat>) -> Users:
   match users:
-    case Some{t}:
-      Some{Users.put(log, i, t)}
-    case None{}:
-      None{}
+    case Users{table, late}:
+      Users{table, Con{Used{i, log}, late}}
 
-def Reads.has(xs: List<&2, Nat>, +n: Nat) -> Bool:
-  match xs:
+# the table of users with each check of late, the first one first
+def Users.table(late: List<&2, Used>, table: M.Table<List<&2, Nat>>) -> M.Table<List<&2, Nat>>:
+  match late:
     case Nil{}:
+      table
+    case Con{Used{i, log}, before}:
+      Users.put(log, i, Users.table(before, table))
+
+# has: a read before xs is n. The walk stops there
+def Reads.has(xs: List<&2, Nat>, +n: Nat, has: Bool) -> Bool:
+  match xs has:
+    case _ True{}:
+      True{}
+    case Nil{} False{}:
       False{}
-    case Con{x, rest}:
-      Bool.or(Nat.is_eq(x, n), Reads.has(rest, n))
+    case Con{x, rest} False{}:
+      Reads.has(rest, n, Nat.is_eq(x, n))
 
 def Reads.add(has: Bool, r: Nat, acc: List<&2, Nat>) -> List<&2, Nat>:
   match has:
@@ -295,7 +384,7 @@ def Reads.uniq(log: List<&2, Nat>, +acc: List<&2, Nat>) -> List<&2, Nat>:
     case Nil{}:
       acc
     case Con{+r, rest}:
-      Reads.uniq(rest, Reads.add(Reads.has(acc, r), r, acc))
+      Reads.uniq(rest, Reads.add(Reads.has(acc, r, False{}), r, acc))
 
 # the compiled instance, with the reads log for the def i
 def Compiled.used(c: Compiled, +log: List<&2, Nat>, +i: Nat) -> Compiled:
@@ -310,26 +399,10 @@ def Compiled.used(c: Compiled, +log: List<&2, Nat>, +i: Nat) -> Compiled:
         tb,
         all,
         M.Table.set(List<&2, Nat>, i, reads, Some{log}),
-        Users.used(users, log, i),
+        Users.late(users, i, log),
         laws,
         pv
       }
-
-# the table of users of the reads of the defs below n
-def Users.all(n: Nat, +reads: M.Table<List<&2, Nat>>, users: M.Table<List<&2, Nat>>) -> M.Table<List<&2, Nat>>:
-  match n:
-    case 0n:
-      users
-    case 1n++i:
-      Users.all(i, reads, Users.put(Users.list(M.Table.get(List<&2, Nat>, reads, i)), i, users))
-
-# the table of users: the one that the compiled instance has, or the one that its reads give
-def Users.of(users: Maybe<&2, M.Table<List<&2, Nat>>>, count: Nat, reads: M.Table<List<&2, Nat>>) -> M.Table<List<&2, Nat>>:
-  match users:
-    case Some{t}:
-      t
-    case None{}:
-      Users.all(count, reads, M.Table.none{})
 
 def Compiled.count(c: Compiled) -> Nat:
   match c:
@@ -492,7 +565,7 @@ def Compiled.failed(c: Compiled, +j: Nat) -> Compiled:
         tb,
         all,
         M.Table.set(List<&2, Nat>, j, reads, None{}),
-        Users.used(users, Refs.of(M.Table.get(T.Tm, tt, j), Refs.of(M.Table.get(T.Tm, all, j), Nil{})), j),
+        Users.late(users, j, Refs.of(M.Table.get(T.Tm, tt, j), Refs.of(M.Table.get(T.Tm, all, j), Nil{}))),
         laws,
         M.Table.set(Nat, j, pv, Some{2n+j})
       }
@@ -603,27 +676,36 @@ def Owes.of(A: Maybe<&2, T.Tm>, v: Maybe<&2, T.Tm>, tt: M.Table<T.Tm>, tu: M.Tab
     case _ _:
       None{}
 
-# the log of the def j when it owes a comparison: its type is an equation as written, its
-# body is {==}, the two sides are plain (Tm.plain) and not one term, and the type is a type.
-# None for each other def: its whole check runs
-def Compiled.owes(c: Compiled, +j: Nat) -> Maybe<&2, List<&2, Nat>>:
+# what the own check of a def gave: the log of a def that owes a comparison, or the result
+# of its whole check
+type Own is Data:
+  Own.owes{log: List<&2, Nat>}
+  Own.res{r: K.Res}
+
+def Own.or(owes: Maybe<&2, List<&2, Nat>>, tt: M.Table<T.Tm>, tu: M.Table<T.Tm>, i: Nat, A: Maybe<&2, T.Tm>, v: Maybe<&2, T.Tm>) -> Own:
+  match owes:
+    case Some{log}:
+      Own.owes{log}
+    case None{}:
+      Own.res{Def.check(tt, tu, i, A, v)}
+
+def Own.of(+A: Maybe<&2, T.Tm>, +v: Maybe<&2, T.Tm>, +tt: M.Table<T.Tm>, +tu: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat) -> Own:
+  Own.or(Owes.of(A, v, tt, tu, tb), tt, tu, i, A, v)
+
+# the own check of the def j. It owes a comparison when its type is an equation as written,
+# its body is {==}, the two sides are plain (Tm.plain) and not one term, and the type is a
+# type: then the result is its log. The whole check runs for each other def
+def Compiled.own(c: Compiled, +j: Nat) -> Own:
   match c:
     case Compiled{_, _, _, _, +tt, +tb, +all, _, _, _, _}:
-      Owes.of(
+      Own.of(
         M.Table.get(T.Tm, tt, j),
         M.Table.get(T.Tm, all, j),
         tt,
         Table.for(M.Table.get(T.Tm, tb, j), tb, all),
-        tb
+        tb,
+        j
       )
-
-# the first def of seen that owes a comparison
-def Owes.first(seen: List<&2, Nat>, +c: Compiled) -> Maybe<&2, Nat>:
-  match seen:
-    case Nil{}:
-      None{}
-    case Con{+j, rest}:
-      Owes.pick(Status.is_owes(Compiled.status(c, j)), j, u => Owes.first(rest, c))
 
 def Deps.skip(same: Bool, d: Nat, rest: List<&2, Nat>) -> List<&2, Nat>:
   match same:
@@ -647,15 +729,16 @@ type Proved is Data:
   Proved{c: Compiled, bad: Maybe<&2, Nat>, stopped: Bool}
 
 # what is left of a proof. stack: the defs still to see. seen: the defs whose own check
-# passed in this proof, and vis the same as a table
+# passed in this proof. vis: seen as a table, but for the defs of late, which it gets only
+# when the proof comes to a def that is not known as proven. owes: the last def seen that owes
+# a comparison
 type Proving is Data:
-  Proving.next{stack: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>}
-  # status: what the compiled instance has of the def j. visited: this proof saw it
-  Proving.own{j: Nat, status: Status, visited: Bool, rest: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>}
-  Proving.log{j: Nat, log: Maybe<&2, List<&2, Nat>>, rest: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>}
-  # log: what Compiled.owes gives for the def j
-  Proving.owes{j: Nat, log: Maybe<&2, List<&2, Nat>>, rest: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>}
-  Proving.res{j: Nat, res: K.Res, rest: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>}
+  Proving.next{stack: List<&2, Nat>, seen: List<&2, Nat>, late: List<&2, Nat>, vis: M.Table<Bool>, owes: Maybe<&2, Nat>}
+  # status: what the compiled instance has of the def j
+  Proving.own{j: Nat, status: Status, rest: List<&2, Nat>, seen: List<&2, Nat>, late: List<&2, Nat>, vis: M.Table<Bool>, owes: Maybe<&2, Nat>}
+  # visited: this proof saw the def j. log: what its last check read. owed: it owes
+  Proving.log{j: Nat, visited: Bool, log: Maybe<&2, List<&2, Nat>>, owed: Bool, rest: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>, owes: Maybe<&2, Nat>}
+  Proving.did{j: Nat, own: Own, rest: List<&2, Nat>, seen: List<&2, Nat>, vis: M.Table<Bool>, owes: Maybe<&2, Nat>}
 
 # a def is proven when its own check passes and each def that this check read is proven. A
 # def that is seen again in one proof counts as passed: when every check of the proof passes,
@@ -670,48 +753,62 @@ def Proved.end(owes: Maybe<&2, Nat>, c: Compiled, seen: List<&2, Nat>) -> Proved
     case Some{b}:
       Proved{c, Some{b}, False{}}
 
+# the table with each of the defs
+def Vis.put(js: List<&2, Nat>, vis: M.Table<Bool>) -> M.Table<Bool>:
+  match js:
+    case Nil{}:
+      vis
+    case Con{j, rest}:
+      Vis.put(rest, M.Table.set(Bool, j, vis, Some{True{}}))
+
+# the last def seen that owes, after the def j
+def Owes.last(owed: Bool, j: Nat, owes: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
+  match owed:
+    case True{}:
+      Some{j}
+    case False{}:
+      owes
+
 def Prove.go(n: Nat, +c: Compiled, job: Proving) -> Proved:
   match n job:
     case 0n _:
       Proved{c, None{}, True{}}
-    case 1n+_ Proving.next{Nil{}, +seen, _}:
-      Proved.end(Owes.first(seen, c), c, seen)
-    case 1n+m Proving.next{Con{+j, rest}, seen, +vis}:
-      Prove.go(m, c, Proving.own{j, Compiled.status(c, j), Flag.on(M.Table.get(Bool, vis, j)), rest, seen, vis})
-    case 1n+m Proving.own{_, Status.proven{}, _, rest, seen, vis}:
-      Prove.go(m, c, Proving.next{rest, seen, vis})
-    case 1n+_ Proving.own{_, Status.bad{b}, _, _, _, _}:
+    case 1n+_ Proving.next{Nil{}, seen, _, _, owes}:
+      Proved.end(owes, c, seen)
+    case 1n+m Proving.next{Con{+j, rest}, seen, late, vis, owes}:
+      Prove.go(m, c, Proving.own{j, Compiled.status(c, j), rest, seen, late, vis, owes})
+    case 1n+m Proving.own{_, Status.proven{}, rest, seen, late, vis, owes}:
+      Prove.go(m, c, Proving.next{rest, seen, late, vis, owes})
+    case 1n+_ Proving.own{_, Status.bad{b}, _, _, _, _, _}:
       Proved{c, Some{b}, False{}}
-    case 1n+m Proving.own{_, Status.none{}, True{}, rest, seen, vis}:
-      Prove.go(m, c, Proving.next{rest, seen, vis})
-    case 1n+m Proving.own{+j, Status.none{}, False{}, rest, seen, vis}:
-      Prove.go(m, c, Proving.log{j, Compiled.log(c, j), rest, seen, vis})
-    case 1n+m Proving.own{_, Status.owes{}, True{}, rest, seen, vis}:
-      Prove.go(m, c, Proving.next{rest, seen, vis})
-    case 1n+m Proving.own{+j, Status.owes{}, False{}, rest, seen, vis}:
-      Prove.go(m, c, Proving.log{j, Compiled.log(c, j), rest, seen, vis})
-    case 1n+m Proving.log{+j, Some{log}, rest, seen, vis}:
-      Prove.go(m, c, Proving.next{Deps.push(log, j, rest), Con{j, seen}, M.Table.set(Bool, j, vis, Some{True{}})})
-    case 1n+m Proving.log{+j, None{}, rest, seen, vis}:
-      Prove.go(m, c, Proving.owes{j, Compiled.owes(c, j), rest, seen, vis})
-    case 1n+m Proving.owes{+j, Some{log}, rest, seen, vis}:
+    case 1n+m Proving.own{+j, Status.none{}, rest, seen, late, vis, owes}:
+      +w = Vis.put(late, vis)
+      Prove.go(m, c, Proving.log{j, Flag.on(M.Table.get(Bool, w, j)), Compiled.log(c, j), False{}, rest, seen, w, owes})
+    case 1n+m Proving.own{+j, Status.owes{}, rest, seen, late, vis, owes}:
+      +w = Vis.put(late, vis)
+      Prove.go(m, c, Proving.log{j, Flag.on(M.Table.get(Bool, w, j)), Compiled.log(c, j), True{}, rest, seen, w, owes})
+    case 1n+m Proving.log{_, True{}, _, _, rest, seen, vis, owes}:
+      Prove.go(m, c, Proving.next{rest, seen, Nil{}, vis, owes})
+    case 1n+m Proving.log{+j, False{}, Some{log}, owed, rest, seen, vis, owes}:
+      Prove.go(m, c, Proving.next{Deps.push(log, j, rest), Con{j, seen}, [j], vis, Owes.last(owed, j, owes)})
+    case 1n+m Proving.log{+j, False{}, None{}, _, rest, seen, vis, owes}:
+      Prove.go(m, c, Proving.did{j, Compiled.own(c, j), rest, seen, vis, owes})
+    case 1n+m Proving.did{+j, Own.owes{log}, rest, seen, vis, _}:
       +u = Reads.uniq(log, Nil{})
       Prove.go(
         m,
         Compiled.put(Compiled.used(c, u, j), j, Some{1n}),
-        Proving.next{Deps.push(u, j, rest), Con{j, seen}, M.Table.set(Bool, j, vis, Some{True{}})}
+        Proving.next{Deps.push(u, j, rest), Con{j, seen}, [j], vis, Some{j}}
       )
-    case 1n+m Proving.owes{+j, None{}, rest, seen, vis}:
-      Prove.go(m, c, Proving.res{j, Compiled.check(c, j), rest, seen, vis})
-    case 1n+m Proving.res{+j, K.Res.ok{log}, rest, seen, vis}:
+    case 1n+m Proving.did{+j, Own.res{K.Res.ok{log}}, rest, seen, vis, owes}:
       +u = Reads.uniq(log, Nil{})
-      Prove.go(m, Compiled.used(c, u, j), Proving.next{Deps.push(u, j, rest), Con{j, seen}, M.Table.set(Bool, j, vis, Some{True{}})})
-    case 1n+m Proving.res{+j, K.Res.ty{_, log}, rest, seen, vis}:
+      Prove.go(m, Compiled.used(c, u, j), Proving.next{Deps.push(u, j, rest), Con{j, seen}, [j], vis, owes})
+    case 1n+m Proving.did{+j, Own.res{K.Res.ty{_, log}}, rest, seen, vis, owes}:
       +u = Reads.uniq(log, Nil{})
-      Prove.go(m, Compiled.used(c, u, j), Proving.next{Deps.push(u, j, rest), Con{j, seen}, M.Table.set(Bool, j, vis, Some{True{}})})
-    case 1n+_ Proving.res{+j, K.Res.no{}, _, _, _}:
+      Prove.go(m, Compiled.used(c, u, j), Proving.next{Deps.push(u, j, rest), Con{j, seen}, [j], vis, owes})
+    case 1n+_ Proving.did{+j, Own.res{K.Res.no{}}, _, _, _, _}:
       Proved{Compiled.failed(c, j), Some{j}, False{}}
-    case 1n+_ Proving.res{+j, K.Res.stop{}, _, _, _}:
+    case 1n+_ Proving.did{+j, Own.res{K.Res.stop{}}, _, _, _, _}:
       Proved{Compiled.failed(c, j), Some{j}, True{}}
 
 def Proved.rests(owes: Bool, c: Compiled, j: Nat, b: Nat) -> Compiled:
@@ -732,7 +829,7 @@ def Proved.keep(p: Proved, j: Nat) -> Proved:
 
 # a proof of the def j
 def Compiled.prove(c: Compiled, +j: Nat) -> Proved:
-  Proved.keep(Prove.go(4000000000n, c, Proving.next{[j], Nil{}, M.Table.none{}}), j)
+  Proved.keep(Prove.go(4000000000n, c, Proving.next{[j], Nil{}, Nil{}, M.Table.none{}, None{}}), j)
 
 # Answers
 # -------
@@ -788,13 +885,38 @@ def Asked.open(claim: Claim, tag: Contract.Tag, +k: List<&2, Word(8n)>, i: Maybe
     case cl t Some{_}:
       Open.hint(Hint.open{Position{k, cl}, t}, o)
 
-# what the tags of a question leave open
-def Question.open(asked: List<&2, Asked>, +o: Open) -> Open:
+# what one tag of a question leaves open at a name that two defs have: the answer is not
+# found, when the tag asks something
+def Asked.two(tag: Contract.Tag, at: Position, o: Open) -> Open:
+  match tag:
+    case Contract.Ignore{}:
+      o
+    case _:
+      Open.hint(Hint.two{at}, o)
+
+def Asked.none(two: Bool, claim: Claim, tag: Contract.Tag, k: List<&2, Word(8n)>, o: Open) -> Open:
+  match two:
+    case True{}:
+      Asked.two(tag, Position{k, claim}, o)
+    case False{}:
+      Asked.open(claim, tag, k, None{}, o)
+
+# Asked.open for the index i that the names have for k; a name with no index can be a name
+# that two defs have
+def Asked.at(i: Maybe<&2, Nat>, claim: Claim, tag: Contract.Tag, +k: List<&2, Word(8n)>, +o: Open) -> Open:
+  match i:
+    case Some{j}:
+      Asked.open(claim, tag, k, Some{j}, o)
+    case None{}:
+      Asked.none(Compiled.two(Open.compiled(o), k), claim, tag, k, o)
+
+# what the tags of a question leave open. at: the position of the question in its batch
+def Question.open(asked: List<&2, Asked>, +at: Nat, +o: Open) -> Open:
   match asked:
     case Nil{}:
       o
     case Con{Asked{Position{+k, claim}, tag}, rest}:
-      Question.open(rest, Asked.open(claim, tag, k, Compiled.index(Open.compiled(o), k), o))
+      Question.open(rest, at, Asked.at(Compiled.find(Open.compiled(o), at, k), claim, tag, k, o))
 
 def Rest.open(rest: Contract.Tag, o: Open) -> Open:
   match rest:
@@ -831,7 +953,7 @@ def Rows.of(n: Nat, qs: List<&2, Question>, +at: Nat, +c: Compiled) -> Answered:
     case 1n+m Con{Question{asked, rest}, more}:
       Answered.cons(
         at,
-        Rest.open(rest, Question.open(asked, Open{Nil{}, Nil{}, c})),
+        Rest.open(rest, Question.open(asked, at, Open{Nil{}, Nil{}, c})),
         d => Rows.of(m, more, 1n+at, d)
       )
 
@@ -968,6 +1090,12 @@ def Reads.clear(js: List<&2, Nat>, reads: M.Table<List<&2, Nat>>) -> M.Table<Lis
     case Con{j, rest}:
       Reads.clear(rest, M.Table.set(List<&2, Nat>, j, reads, None{}))
 
+# the table of users with each check
+def Users.all(users: Users) -> M.Table<List<&2, Nat>>:
+  match users:
+    case Users{table, late}:
+      Users.table(late, table)
+
 # the edit of the def i: the defs to ask again are i, then each def that rests on it. Each of
 # them is no more proven, and the reads of i and of each direct user of what changed are
 # gone, so that their own checks run again
@@ -985,24 +1113,40 @@ def Edit.put(+labels: T.Labels, count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<
       M.Table.set(T.Tm, i, tb, M.Df.body(o, w)),
       M.Table.set(T.Tm, i, all, Some{w}),
       Reads.clear(Con{i, Edit.direct(Edit.same(M.Table.get(T.Tm, tt, i), B), i, users)}, reads),
-      Some{users},
+      Users{users, Nil{}},
       Laws.add(Law.heads(B), i, laws),
       Pv.put(again, None{}, pv)
     },
     again
   }
 
-def Edit.go(labels: T.Labels, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, +reads: M.Table<List<&2, Nat>>, users: Maybe<&2, M.Table<List<&2, Nat>>>, laws: M.Table<List<&2, Nat>>, pv: M.Table<Nat>, +old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, +A: Bk.Term, +v: Bk.Term, o: Bool) -> Edited:
+def Edit.new(two: Bool, k: List<&2, Word(8n)>, count: Nat, names: Nm.Trie<Nat>) -> Nm.Trie<Nat>:
+  match two:
+    case True{}:
+      names
+    case False{}:
+      Nm.Trie.set(Nat, k, Some{count}, names)
+
+# the names after an edit of the name k: a new name has the index count. A name that two
+# defs have stays so: the edit adds one more def of it
+def Edit.names(old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, count: Nat, +names: Nm.Trie<Nat>) -> Nm.Trie<Nat>:
+  match old:
+    case Some{_}:
+      names
+    case None{}:
+      Edit.new(T.Names.is_two(k, names), k, count, names)
+
+def Edit.go(labels: T.Labels, +count: Nat, +names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, all: M.Table<T.Tm>, reads: M.Table<List<&2, Nat>>, users: Users, laws: M.Table<List<&2, Nat>>, pv: M.Table<Nat>, +old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, +A: Bk.Term, +v: Bk.Term, o: Bool) -> Edited:
   Edit.put(
     T.Labels.term(v, T.Labels.term(A, labels)),
     Edit.count(old, count),
-    Nm.Trie.set(Nat, k, Some{Edit.at(old, count)}, names),
+    Edit.names(old, k, count, names),
     keys,
     tt,
     tb,
     all,
     reads,
-    Users.of(users, count, reads),
+    Users.all(users),
     laws,
     pv,
     Edit.at(old, count),

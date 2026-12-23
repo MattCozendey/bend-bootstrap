@@ -151,7 +151,16 @@ def Scope.bind(c: Scope, A: M.Val) -> Scope:
     case Scope{+l, types, env}:
       Scope{1n+l, Con{A, types}, Con{C.Val.var(l), env}}
 
-# the scope with one more variable, of the type A, that has the value v
+# the scope with one more variable, of the type A, that has the value v. A let's variable is
+# its value, not a rigid variable as in the kernel's function, because the theory types a let
+# by its instance (Typed.lett: inst(f, v) has the type). So `!x = {.T : Bool}; {(M x) : {(not x)
+# == .F : Bool}}` with M = λ{.T: {==}; λ{.F: {==}; λ{}}} is typed here and in the theory, and
+# the kernel's function refuses it. The derivation, for inst(f, v), with P = {.F == .F : Bool}
+# as the motive, which does not name its variable: efq gives λ{} : ∀x: <>. P; mat twice gives
+# M : ∀x: <T, F>. P, each {==} by rfl at P; app gives (M v) : P; conv to {(not v) == .F : Bool},
+# since not v reduces to .F; ann, and conv to the def's type. The reverse is not complete: for
+# `!x1 = x0; (M x1)` at a type that names x1, the type is read with x0 for x1, the motive
+# does not name the variable of M, and the def is refused where the theory types it
 def Scope.let(c: Scope, A: M.Val, v: T.Tm) -> Scope:
   match c:
     case Scope{l, types, +env}:

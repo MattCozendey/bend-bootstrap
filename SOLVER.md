@@ -101,35 +101,46 @@ the truth of that.
 
 | Law | Where | State of the STATEMENT |
 | --- | --- | --- |
-| The supersolver meets the contract | `Law.Meets`, `src/Solver/laws.bend` | **False as written, in four points (below). To correct.** |
-| An edit of what represents an instance represents the edited instance | `Law.Edit`, `src/Solver/laws.bend` | Written. It uses `Represents`, so it changes with point 1 below. |
+| The supersolver meets the contract | `Law.Meets`, `src/Solver/laws.bend` | Corrected on 2026-12-23: `Represents` has four halves and `Covers` is real (below). It is true only when a name that two defs have is never found, which the code is to give. |
+| An edit of what represents an instance represents the edited instance | `Law.Edit`, `src/Solver/laws.bend` | Written; it changed with `Represents`. |
+| Settling from compiled answers keeps what the compiled instance represents | `Law.Settle`, `src/Solver/laws2.bend` | Written. Its hypothesis `Answers.Given` says that for an answer 1 the def's type is an equation and the kernel's evaluation takes both sides to one plain value. The half that ties the host's bytes to that (README 1.6) is not stated: it is a law of the session's trace. |
+| The closed check on a solver term gives what the kernel's gives on its meaning | `Law.Closed`, `src/Solver/laws2.bend` | Written. |
+| A body that a fill gives is a witness of `found` | `Law.Fill`, `src/Solver/laws2.bend` | Written, for an operation that is not built: the compiled instance keeps no open names, and `Witnesses` is `Empty`. |
+| Each `none` comes with counterexamples that the page lists | `Law.None`, `src/Solver/laws2.bend` | Written. No page gives `none` today. |
+| Each fact that the supersolver gives the backend is true | `Law.Fact`, `src/Solver/laws2.bend` | Written, with one kind of fact: a set of defs is a book in which each def is typed and live. The three things that the backend wants from it (once, erased, one of the constructors) are not stated. In this PR, by the owner's word of 2026-12-23, with the backend's use of a fact (`TODO.md`, "Facts on types for the backend"). |
 | A proven def is well typed and live in Lean's theory | `proven_is_well_typed_statement`, `src/Solver/scripts/Laws.lean` | Written, approved by the owner. |
-| A counterexample means that no proof exists, in Lean's theory | `counter_has_no_proof_statement`, same file | Written, approved, **and in doubt:** `Counter` types its arguments in the kept book only, and a typing in a book does not always hold in a larger one. The same law for the kept book itself has no such risk. The owner decides the wording. |
-| An answer of compiled code is what the interpreter would give | none | **Not written.** It rests on README 1.6 ("for a response that is what the module gives"), by the owner's decision. |
-| A body that a fill gives is a witness of `found` | none | **Not written.** A fill is a hint today; it becomes a fact when the hole is an open def of the instance and the page lists the body as the contract's witness. |
-| Each fact that the supersolver gives the backend is true | none | **Not written.** For the next PR's first task (`TODO.md`, "Facts on types for the backend"). |
-| Each `none` comes with a counterexample that the page lists | none | **Not written.** Decided by the owner. |
+| A counterexample means that no proof exists, in Lean's theory | `counter_has_no_proof_statement`, same file | Written, approved, **and in doubt:** `Counter` types its arguments in the kept book only, and a typing in a book does not always hold in a larger one. To do: try to prove it for each larger book; if it is false, state it for the kept book itself. A larger book is one that the kernel's THEORY has as well typed and live; the law does not speak of Bend's JS checker, which accepts more (eta). |
 
-The four points where `Law.Meets` is false, each found by the proof with a counterexample:
+`Represents(c, i)` has four halves:
 
-1. **`Represents` does not tie the compiled instance to the instance.** `Compiled.of` of an
-   empty book has nothing as proven, so it represents every instance. Fix: a third half of
-   `Represents`: a name has an index exactly when the book has a def of that name; at that
-   index the compiled instance has that def: its name, a type and a body whose meaning
-   (`src/Solver/Terms/meaning.bend`) is the def's, and a body that unfolds exactly when the
-   def is not opaque; and two labels have one name only when they have one number.
-2. **`Covers` is `Empty`.** The contract asks that a page that says done has each position
-   covered. Fix: a session covers a position below its `next` at which its batch has a
-   question.
-3. **Two defs of one name.** A name's index is its first def, and only that def is checked;
-   `Defs.keep` of the domain keeps both and asks both to be good. Fix in the code: a name that
-   two defs have is never found, with a hint; it must hold after an edit too.
-4. **Open defs.** `found` needs a world in which the filled book is the book. The world of the
-   own bodies is one only when no open name has two defs. The fix of 3 covers it.
+- `Sound`: what the compiled instance has as proven is proven in the book.
+- `Tracked`: after any edit, what it has as proven, and what the edit does not give to ask
+  again, is proven in the edited book.
+- `Tied`: the compiled instance holds the book. A name's index is the place of its first def,
+  or none; the count is the book's length; at a name's index it has that def: the name, a type
+  and a body whose meaning is the def's, each of them naming only what the compiled instance
+  holds, and a body that unfolds exactly when the def is not opaque; and two label numbers
+  below the count have one name exactly when they are one number.
+- `Checked`: a set of defs, each with a kept log, not owing a comparison, with its reads
+  inside the set, and each the one def of its name, is a book in which each def is typed and
+  live. Without this half a compiled instance with a log for a bad def met the others, and
+  `Prove.go` trusts a log. It rests on this: a check reads only what it logs, so it runs the
+  same in the set as in the whole book. That is to prove about the code (the evaluator's
+  theorem does not speak of the log yet).
 
-`Represents` has two halves today. `Sound`: what the compiled instance has as proven is proven
-in the book. `Tracked`: after any edit, what it has as proven, and what the edit does not give
-to ask again, is proven in the edited book.
+`Covers(s, at)`: the position is below the session's `next`, and its batch has a question at
+it.
+
+Where the proven theorems do not connect to `Tied` yet, found when the statements were
+written:
+
+- `Names.Apart`, a hypothesis of `run_pars`, is false of every compiled instance as it is
+  stated: a label number from the count on reads as the newest label's name. It must ask only
+  of numbers below the count.
+- `Table.Agrees` does not follow from `Tied`: a second def of a name has a body in the table,
+  and a body may be not closed. It must ask only of what a state names, or the table must
+  hold only closed first defs.
+- `live_back` connects by an induction that is not written.
 
 The domain is `src/Solver/spec.bend`. `Proven<ds, k>` asks for a set of defs that holds `k` and
 in which each def is good. `found` means that some world matches the question.
@@ -151,9 +162,10 @@ All in Bend2, checked by `bun run bendcheck`.
 | Two laws of the kernel's substitution | `src/Theory/proofs/subst.bend` | **proven** |
 | The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` (`live_back`) | **proven**, for names and a book that agree |
 | The evaluator: a run reaches its result by steps of the theory | `src/Solver/Terms/values.bend`, `proofs/machine.bend` (`run_pars`, `force_pars`) | **proven**, for a table that agrees with the book and names that are apart |
-| Conversion: yes means convertible in the theory | `src/Solver/Terms/proofs/conv.bend` (`same_conv`, `alike_conv`) | proven from three named hypotheses (`Forces`, `Peels`, `Parts`); a job is closing them |
-| The theory's steps are confluent and stable under substitution; `Conv` is transitive | `src/Theory/proofs/meta_*.bend` | in work |
-| Fitting: yes means fits in the theory | | waits for confluence |
+| Conversion: yes means convertible in the theory | `src/Solver/Terms/proofs/conv.bend`, `scoped.bend`, `sound.bend` (`same_sound`, `alike_sound`) | **proven** for well scoped values, a table that agrees and names that are apart, up to two equations of the kernel's substitution (`Bind1`, `Bind2` in `sound.bend`: the meaning of a closure's body under one and two more binders), which are open |
+| A run of the evaluator keeps values well scoped | `src/Solver/Terms/proofs/scoped.bend` (`run_scoped`, `force_scoped`) | **proven** |
+| The theory's steps are stable under shift and substitution; the diamond property; confluence; `Conv` is transitive, a congruence, and stable under substitution | `src/Theory/proofs/meta_subst.bend`, `meta_par.bend`, `meta_diamond.bend`, `meta_conv.bend` | **proven** (`diamond`, `confluent`, `conv_trans`, `par_subst`, `conv_subst`); the book and some terms must be values, not erased |
+| Fitting: yes means fits in the theory | | in work |
 | The typing rules on values are sound, with the fast entries of `conv.bend` and `Val.head` | | not started |
 | The tables of `Compiled.of` agree with the book (the hypotheses of the rows above): the laws of the trie of names, and that `Tm.of` gives a term whose meaning is the term that it got | | not started |
 | A proof of a def keeps what the compiled instance represents (`Prove.Sound` of `meets.bend`) | | not started; it joins the four rows above with the walk of `Prove.go` |
@@ -173,15 +185,17 @@ What the proofs taught about statements in Bend2:
 
 | Defect | Found by | Fix |
 | --- | --- | --- |
-| Two defs of one name: only the first is checked | the proof of `Law.Meets` | section 4, point 3 |
-| The check does not ask that a body is closed; the kernel's `Def.Typed` does, and the evaluator unfolds a body that is not closed where the theory does not | the evaluator's proof | ask it in `Def.check` |
-| A `let` whose value shows in the type: the checker on values accepts a def that the kernel's function refuses, and the reverse can happen | the rewrite's differential test | show that the theory types it, or keep a let's variable rigid as the kernel does |
+| A `let` whose variable shows in a type: the checker refuses `!x1 = x0; (M x1)` at a type that names `x1`, where the theory types it. Incomplete, not unsound. (The other way round is settled: the theory types the def that the kernel's function refuses, by `Typed.lett` with a constant motive, so the checker is right to accept it.) | the rewrite's differential test | keep the value of a let's variable where a match needs it |
 | The log of reads can be smaller than before the rewrite on values, since less is forced | the rewrite | show which reads a verdict needs; `Tracked` rests on it |
 | A def whose check did not pass is a user of the defs that its type and body name, but not of a def whose body the check unfolded on the way | reasoning | a failed check keeps its reads too |
 
 Fixed on 2026-12-23, each found by a law or a proof: what "proven" means (a def with all that
 it rests on); the table's set past the index 2^64; the evaluator's order of the arguments that
-are left at a leaf; the fast live check on a name of no def.
+are left at a leaf; the fast live check on a name of no def; a body or a type with a loose
+variable is refused (`Tm.is_closed` in `Def.check`); a name that two defs have is never
+found: it has no index, a reference to it is a name of no def, a question on it gives
+unknown with the hint `Hint.two`, and an edit of it adds one more def (`Defs.put` of
+`laws.bend` says the same).
 
 ## 7. Compiled code in the check
 
@@ -240,7 +254,7 @@ machine.
 | `src/Theory/impl.bend`, `live.bend` | the kernel's relations and live check as Bend types and functions |
 | `src/Theory/proofs/` | lemmas on the theory: `par.bend`, `pars.bend`, `subst.bend`, `meta_*.bend` |
 | `src/Solver/spec.bend` | the domain |
-| `src/Solver/laws.bend` | the solver as a `Contract.Solver`, and the laws as types |
+| `src/Solver/laws.bend`, `laws2.bend` | the solver as a `Contract.Solver`, and the laws as types |
 | `src/Solver/impl.bend` | the four operations; the proof of a def; the edit; owing and settling; the trace; the fill |
 | `src/Solver/proofs/meets.bend` | the proof of `Law.Meets`, in part |
 | `src/Solver/Terms/impl.bend` | the solver's terms: a def is its index, a label is a number |
@@ -312,18 +326,22 @@ five benchmark books, on edits with right and wrong defs, and on the fills of a 
 
 In work (jobs that were running; their files may be changed in the tree):
 
-- Confluence and substitution of the theory: `src/Theory/proofs/meta_*.bend`.
-- Closing conversion's hypotheses: `src/Solver/Terms/proofs/conv.bend`, `proofs/machine.bend`,
-  `values.bend`.
 
 What remains, by kind:
 
 1. **Speed and scale:** `generics_3200`; the memory of a session; the final table from the
    reference build on a quiet machine.
 2. **The defects of section 6.**
-3. **The statements of section 4:** correct `Law.Meets` (four points); write the laws that
-   are not written; settle the wording of the second Lean law with the owner.
+3. **The statements of section 4:** the half of compiled answers that ties the host's bytes
+   to the kernel's evaluation; the three consequences of a fact for the backend; the wording
+   of the second Lean law, with the owner; `Names.Apart` and `Table.Agrees` in the form that
+   `Tied` gives.
 4. **The proofs of section 5**, in the order of the table.
 5. **The join with the compile server, and forks** (section 2).
-6. **The interface of a fact for the backend:** its type, and the statement of its law.
-7. **The review sweeps of `AGENTS.md` 2.1.3**, which are not done.
+6. **Facts for the backend, in this PR:** the second entry of the compiler that takes facts, its
+   added law, the first use of a fact; and the backend's change for the memory of a session.
+   First learn the repo's own way to change the compiler with no change to a proven statement:
+   `src/statements.txt` has a fingerprint of all that each statement reaches.
+7. **The optional Lean verdict beside ours:** the kernel's function can refuse a def that the
+   theory types (a `let`). Show both verdicts with the reason.
+8. **The review sweeps of `AGENTS.md` 2.1.3**, which are not done.
