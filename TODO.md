@@ -3,6 +3,15 @@
 Neon's plan for the fast, incremental, traceable, multi-agent Bend2 supercompiler.
 `README.md` reigns over this file; where they disagree, `README.md` is right.
 
+## Dictionary
+
+Each term has one sense in this file. An entry says what the thing is, and no more.
+
+- **Supercompiler:** the whole system. It takes source code and compiles it, in many sessions.
+- **Parser:** the part that reads source code.
+- **Solver, also called the checker:** one part. It takes a formula and a query. The query asks for a candidate or for a counterexample.
+- **Backend:** the part that takes a book and gives its WASM module. This is what PR #12 built.
+
 ## The Goal
 
 A **miraculously fast end-to-end Bend2 supercompiler written in Bend2 and proven by Bend2**; with
