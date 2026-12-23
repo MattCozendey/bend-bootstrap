@@ -17,9 +17,11 @@
 #            T and the def's name for its type, B and the name for its body
 #   F book   a suggestion for a hole: the first def of the book gives a name and a type, and
 #            its body is not read. The reply is 1 and the text of a body that the check
-#            accepts, found from the type alone, or ?. The kept book does not change
+#            accepts, found from the type alone. Or P, a body in which ? stands for each part
+#            that was not found, and a line for each ? with its goal as the statement of a
+#            lemma: a hint, which no check has seen. Or ? alone. The kept book does not change
 #   S        for each def, look for a body from its type alone. The reply has a byte for each
-#            def: 1 when one is found and the check accepts it, else ?
+#            def: 1, P or ?, as for F
 #
 # No proof of the supersolver is written yet, so no reply is certain.
 
@@ -132,17 +134,10 @@ def Trace.of(k: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
     case None{}:
       Step.unknown(None{})
 
-def Fill.reply(text: Maybe<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
-  match text:
-    case Some{t}:
-      Con{Sd.Byte.from_u32(49), t}
-    case None{}:
-      [Sd.Byte.from_u32(63)]
-
 def Fill.of(book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compiled>) -> Step:
   match book state:
     case Some{Con{d, _}} Some{+c}:
-      Step{Fill.reply(S.Solver.fill(c, d)), Some{c}}
+      Step{S.Solver.fill(c, d), Some{c}}
     case _ st:
       Step.unknown(st)
 

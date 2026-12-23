@@ -580,44 +580,52 @@ def Solver.trace(+c: Compiled, k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 # A fill
 # ------
 
-def Fill.keep(ok: Bool, w: T.Tm) -> Maybe<&2, T.Tm>:
+# what a search for a body gave: a body that the check accepts, a body with holes, or nothing
+type Fill is Data:
+  Fill.whole{w: T.Tm}
+  Fill.part{w: T.Tm, holes: List<&2, Y.Hole>}
+  Fill.none{}
+
+def Fill.keep(ok: Bool, w: T.Tm) -> Fill:
   match ok:
     case True{}:
-      Some{w}
+      Fill.whole{w}
     case False{}:
-      None{}
+      Fill.none{}
 
-# the term that the search found, when the check accepts it as the body of the def i of the
-# type A
-def Fill.check(found: Maybe<&2, T.Tm>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat, A: T.Tm) -> Maybe<&2, T.Tm>:
+# what the search found, as a fill of the def i of the type A: a term with no hole counts only
+# when the check accepts it
+def Fill.check(found: Y.Found, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat, A: T.Tm) -> Fill:
   match found:
-    case Some{+w}:
+    case Y.Found{+w, Nil{}, _}:
       Fill.keep(Y.Res.is_ok(Def.check(tt, tb, i, Some{A}, Some{w})), w)
-    case None{}:
-      None{}
+    case Y.Found{w, Con{h, hs}, _}:
+      Fill.part{w, Con{h, hs}}
 
-def Fill.of(tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, i: Nat, +A: T.Tm) -> Maybe<&2, T.Tm>:
+def Fill.of(tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, i: Nat, +A: T.Tm) -> Fill:
   Fill.check(Y.Synth.of(tb, A), tt, tb, i, A)
 
-def Fill.at(A: Maybe<&2, T.Tm>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat) -> Maybe<&2, T.Tm>:
+def Fill.at(A: Maybe<&2, T.Tm>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat) -> Fill:
   match A:
     case Some{B}:
       Fill.of(tt, tb, i, B)
     case None{}:
-      None{}
+      Fill.none{}
 
-# an added operation: a body for the def at the index i, found from its type alone, that the
-# check accepts
-def Solver.fill.at(c: Compiled, +i: Nat) -> Maybe<&2, T.Tm>:
+# an added operation: a body for the def at the index i, found from its type alone
+def Solver.fill.at(c: Compiled, +i: Nat) -> Fill:
   match c:
     case Compiled{_, _, _, _, +tt, +tb, +all, _, _}:
       Fill.at(M.Table.get(T.Tm, tt, i), tt, Table.for(M.Table.get(T.Tm, tb, i), tb, all), i)
 
-def Fill.byte(found: Maybe<&2, T.Tm>) -> Word(8n):
-  match found:
-    case Some{_}:
+# 1 for a body that the check accepts, P for a body with holes, ? for nothing
+def Fill.byte(f: Fill) -> Word(8n):
+  match f:
+    case Fill.whole{_}:
       Sd.Byte.from_u32(49)
-    case None{}:
+    case Fill.part{_, _}:
+      Sd.Byte.from_u32(80)
+    case Fill.none{}:
       Sd.Byte.from_u32(63)
 
 def Fill.every(n: Nat, +i: Nat, +c: Compiled) -> List<&2, Word(8n)>:
@@ -627,7 +635,7 @@ def Fill.every(n: Nat, +i: Nat, +c: Compiled) -> List<&2, Word(8n)>:
     case 1n+m:
       Con{Fill.byte(Solver.fill.at(c, i)), Fill.every(m, 1n+i, c)}
 
-# for each def, 1 when a body is found from its type alone and the check accepts it, else ?
+# for each def, what a search for a body from its type alone gives, as one byte
 def Solver.fill.every(+c: Compiled) -> List<&2, Word(8n)>:
   Fill.every(Compiled.count(c), 0n, c)
 
@@ -638,20 +646,29 @@ def Table.pick(o: Bool, tb: M.Table<T.Tm>, all: M.Table<T.Tm>) -> M.Table<T.Tm>:
     case False{}:
       tb
 
-def Fill.text(found: Maybe<&2, T.Tm>, keys: M.Table<List<&2, Word(8n)>>, labels: T.Labels) -> Maybe<&2, List<&2, Word(8n)>>:
-  match found labels:
-    case Some{w} T.Labels{_, names, count}:
-      Some{Sh.Tm.show(w, 0n, Sh.Names{keys, names, count}, Nil{})}
-    case None{} _:
-      None{}
+def Fill.text(f: Fill, +ns: Sh.Names) -> List<&2, Word(8n)>:
+  match f:
+    case Fill.whole{w}:
+      Con{Sd.Byte.from_u32(49), Sh.Tm.show(w, 0n, ns, Nil{})}
+    case Fill.part{w, holes}:
+      Con{Sd.Byte.from_u32(80), Sh.Tm.show(w, 0n, ns, Sh.Show.holes(holes, ns, Nil{}))}
+    case Fill.none{}:
+      [Sd.Byte.from_u32(63)]
 
-def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat, A: Bk.Term) -> Maybe<&2, List<&2, Word(8n)>>:
-  Fill.text(Fill.of(tt, tb, i, T.Tm.of(A, names, T.Labels.numbers(labels))), keys, labels)
+def Fill.names(keys: M.Table<List<&2, Word(8n)>>, labels: T.Labels) -> Sh.Names:
+  match labels:
+    case T.Labels{_, names, count}:
+      Sh.Names{keys, names, count}
+
+def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat, A: Bk.Term) -> List<&2, Word(8n)>:
+  Fill.text(Fill.of(tt, tb, i, T.Tm.of(A, names, T.Labels.numbers(labels))), Fill.names(keys, labels))
 
 # an added operation: a suggestion for a hole. The def d gives the name and the type, and its
-# body is not read. The result is the text of a body that the check accepts, found from the
-# type alone. The compiled instance does not change
-def Solver.fill(c: Compiled, d: Bk.Def) -> Maybe<&2, List<&2, Word(8n)>>:
+# body is not read. The result is a text. 1, then a body that the check accepts. Or P, then a
+# body in which ? stands for each part that the search did not find, then a line for each ?
+# with its goal: this is a hint, and no check has seen it. Or ? alone. The compiled instance
+# does not change
+def Solver.fill(c: Compiled, d: Bk.Def) -> List<&2, Word(8n)>:
   match c d:
     case Compiled{labels, count, +names, keys, tt, tb, all, _, _} Bk.Def{k, +A, _, o}:
       Fill.hole(

@@ -3,6 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ./impl.bend as T
 import ./machine.bend as M
+import ./synth.bend as Y
 
 # Show
 # ====
@@ -188,3 +189,31 @@ def Tm.show(t: T.Tm, +d: Nat, +ns: Names, rest: List<&2, Word(8n)>) -> List<&2, 
           )
         )
       }
+
+# Holes
+# -----
+
+# a ∀ for each variable in reach, the outermost first, then rest
+def Show.binders(types: List<&2, T.Tm>, d: Nat, +ns: Names, rest: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match types d:
+    case Con{U, more} 1n++e:
+      Show.binders(
+        more,
+        e,
+        ns,
+        Show.codes([226, 136, 128], Show.var(e, Show.codes([32, 58, 32], Tm.show(U, e, ns, Show.codes([32, 45, 62, 32], rest)))))
+      )
+    case _ _:
+      rest
+
+# a line for each hole: ? and its goal as the statement of a lemma, over the variables in
+# reach. A body of that type, applied to those variables, fills the hole
+def Show.holes(hs: List<&2, Y.Hole>, +ns: Names, rest: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match hs:
+    case Nil{}:
+      rest
+    case Con{Y.Hole{+size, types, A}, more}:
+      Show.codes(
+        [10, 63, 32, 58, 32],
+        Show.binders(types, size, ns, Tm.show(A, size, ns, Show.holes(more, ns, rest)))
+      )
