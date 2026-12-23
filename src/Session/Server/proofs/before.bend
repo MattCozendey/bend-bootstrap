@@ -213,6 +213,10 @@ def step.moved(k: Sv.Cmd, +n: Op.Seed, +rs: List<&2, Nt.Fun>, +h: Op.Ops(), +us:
       (kept, x) = w
       (e, s) = x
       log.moved(En.Engine.log(Op.run(h, n), s0, k0), rev, n, h, us, bs, ps, c, kept, e, s)
+    case Sv.Cmd.work{}:
+      (kept, x) = w
+      (e, s) = x
+      same.moved(Sv.Reply.made{Sv.Engine.made(Op.run(h, n))}, rev, n, h, us, bs, ps, c, kept, e, s, {==})
     case Sv.Cmd.halt{}:
       {==}
     case Sv.Cmd.bad{}:

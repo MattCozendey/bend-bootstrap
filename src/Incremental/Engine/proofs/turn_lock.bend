@@ -19,6 +19,7 @@ import ../spec.bend as Sp
 import ./moves.bend as Mv
 import ./ops.bend as Op
 import ./laws.bend as La
+import ./tab_history.bend as Hi
 # the proofs of the laws that are used here
 import ./tab_laws.bend as Ta
 
@@ -27,22 +28,8 @@ import ./tab_laws.bend as Ta
 #
 # They do not depend on what it was opened with, nor on what it was asked for.
 
-def make.defs(o: Maybe<&2, Bd.Out>, -s: Nt.Side, +k: List<&2, Word(8n)>, +st: En.Engine) -> {En.Engine.defs(Op.Got.state(En.Engine.make(o, s, k, st))) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
-  match o:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
-
-def look.defs(o: Maybe<&2, Bd.Out>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: En.Engine) -> {En.Engine.defs(Op.Got.state(En.Engine.look(o, s, k, st))) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
-  match o:
-    case Some{_}:
-      {==}
-    case None{}:
-      make.defs(Bd.Known.made(Nm.Trie.get(Bk.Def, k, En.Engine.defs(st)), En.Engine.known(st), s), s, k, st)
-
 def made.defs(+st: En.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {En.Engine.defs(Op.Got.state(En.Engine.made(st, s, k))) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
-  look.defs(En.Entry.out(Nm.Trie.get(En.Entry, k, En.Engine.entries(st)), s), s, k, st)
+  Hi.made.rest(rt => ds => kn => ws => {ds == En.Engine.defs(st) : Nm.Trie<Bk.Def>}, s, k, st, {==})
 
 def last.defs(st: En.Engine, -pl: Bool, -la: En.Last) -> {En.Engine.defs(En.Engine.linked(En.Engine.with(st, la), pl)) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
   match st:

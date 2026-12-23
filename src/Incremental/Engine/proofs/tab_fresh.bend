@@ -101,7 +101,7 @@ def fuel.ok(h: Op.Ops(), +n: Op.Seed) -> {Bd.Known.fuel(Eg.Engine.known(Op.run(h
       fuel.ok(rest, n)
     case Con{Op.Op.made{+s, +j}, +rest}:
       +ih = fuel.ok(rest, n)
-      Hi.made.case(st => {Bd.Known.fuel(Eg.Engine.known(st)) == Op.Seed.fuel(n) : Nat}, s, j, Op.run(rest, n), ih, +o => f => e => ih)
+      Hi.made.rest(rt => ds => kn => ws => {Bd.Known.fuel(kn) == Op.Seed.fuel(n) : Nat}, s, j, Op.run(rest, n), ih)
     case Con{Op.Op.last{+pl, +la}, +rest}:
       Hi.last.case(rt => ds => kn => es => us => ws => {Bd.Known.fuel(kn) == Op.Seed.fuel(n) : Nat}, Op.run(rest, n), pl, la, fuel.ok(rest, n))
 
@@ -114,7 +114,7 @@ def runtime.ok(h: Op.Ops(), +n: Op.Seed) -> {Eg.Engine.runtime(Op.run(h, n)) == 
       runtime.ok(rest, n)
     case Con{Op.Op.made{+s, +j}, +rest}:
       +ih = runtime.ok(rest, n)
-      Hi.made.case(st => {Eg.Engine.runtime(st) == Op.Seed.runtime(n) : Ob.Obj}, s, j, Op.run(rest, n), ih, +o => f => e => ih)
+      Hi.made.rest(rt => ds => kn => ws => {rt == Op.Seed.runtime(n) : Ob.Obj}, s, j, Op.run(rest, n), ih)
     case Con{Op.Op.last{+pl, +la}, +rest}:
       Hi.last.case(rt => ds => kn => es => us => ws => {rt == Op.Seed.runtime(n) : Ob.Obj}, Op.run(rest, n), pl, la, runtime.ok(rest, n))
 

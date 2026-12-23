@@ -172,13 +172,26 @@ def After(us: Tn.Turns(), +ts: Tn.Turns()) -> Data:
     case Con{+u, +rest}:
       {Con{u, rest} == ts : Tn.Turns()}
 
+# the engine st has the objects of the program g
+def Had(g: G.Reg(), +st: En.Engine) -> Data:
+  match g:
+    case Nil{}:
+      Unit
+    case Con{Nb.Part{h, o}, rest}:
+      K.P2({En.Engine.object(h, st) == Some{o} : G.Obj()}, Had(rest, st))
+
+# the operations g are h and requests for objects, and the engine has the objects of the program
+# of the book ds then, also when this program is too large
+def Asked(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +g: Op.Ops()) -> Data:
+  K.P2(Sigma<&2, &2, List<&2, Nt.Home>, as => {g == Op.asks(as, h) : Op.Ops()}>, Had(Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Op.run(g, n)))
+
 # the turn t after the turns us, which gives the patches qs, and the engine with the last
 # program la after the operations g
 def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(), +la: En.Last, +t: Tn.Turn, +us: Tn.Turns()) -> Data:
   K.P2({st == En.Engine.with(Op.run(g, n), la) : En.Engine}, K.P2({Op.book(g) == Op.book(h) : List<&2, Bk.Def>}, K.P2(After(us, ts), K.P2({qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>},
     K.P2({ok == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}, K.P2(E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(us)), K.P2(Tn.Chosen(t, us), K.P2(Tn.Right(us),
       K.P2({Tn.Turn.runtime(t) == Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Con{t, us}) == Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : G.Reg()},
-        Unless(Bool.not(ok), Kept(n, Con{Op.Op.last{False{}, la}, g}, Con{t, us}))))))))))))
+        K.P2(Asked(n, h, ds, g), Unless(Bool.not(ok), Kept(n, Con{Op.Op.last{False{}, la}, g}, Con{t, us})))))))))))))
 
 def Ends(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns()) -> Data:
   match c:
@@ -372,14 +385,6 @@ law the_fresh_program:
   for +f: Nat
   for +ds: List<&2, Bk.Def>
   Program(Fresh.homes(rt, f, ds), Walk.table(Bd.Book, Fresh.walk(rt, f, ds)), Ob.Obj.homes(Start(rt, f, ds), Nil{}), f, ds)
-
-# the engine st has the objects of the program g
-def Had(g: G.Reg(), +st: En.Engine) -> Data:
-  match g:
-    case Nil{}:
-      Unit
-    case Con{Nb.Part{h, o}, rest}:
-      K.P2({En.Engine.object(h, st) == Some{o} : G.Obj()}, Had(rest, st))
 
 # the walk of the engine after the operations h
 def Engine.walk(+n: Op.Seed, +h: Op.Ops(), +ss: List<&2, Nt.Home>) -> Bd.Walk<En.Engine>:

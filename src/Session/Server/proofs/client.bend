@@ -141,6 +141,8 @@ def step.goes(c: Sv.Cmd, +st: En.Engine, +rev: U32, +ps: P.Patches(), +cl: P.Pie
       cut.goes(ps, Sv.Reply.room(), st, rev, cl, h, f)
     case Sv.Cmd.log{+s, +k}:
       log.goes(En.Engine.log(st, s, k), st, rev, ps, cl, h)
+    case Sv.Cmd.work{}:
+      ({==}, (h, {==}))
     case Sv.Cmd.halt{}:
       {==}
     case Sv.Cmd.bad{}:

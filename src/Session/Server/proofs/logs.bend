@@ -121,7 +121,7 @@ def fits.none(+n: Op.Seed, +ds: Sp.Book(), +l: Lk.Linked, e: {Bd.Book.module(Op.
 
 def linked.plain(st: En.Engine, -pl: Bool) -> {En.Engine.is_plain(En.Engine.linked(st, pl)) == pl : Bool}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _}:
+    case En.Engine{_, _, _, _, _, _, En.Notes{_, _, _, _}, _}:
       {==}
 
 def plain.engine(b: Bool, +s: Lk.Step, +st: En.Engine) -> {Compiled.engine(En.Compiled.plain(b, s, st)) == En.Engine.linked(En.Engine.with(st, En.Last.none()), True{}) : En.Engine}:
@@ -181,7 +181,8 @@ def end.has(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: Sp.Book(), +ts: Tn.T
       (_, y7) = y6
       (+r, y8) = y7
       (+er, y9) = y8
-      (+eh, kept) = y9
+      (+eh, z0) = y9
+      (_, kept) = z0
       end.if(ok, qs, st, n, ds, g, la, t, us, e1, Lc.same.book(ds, g, h, ek, same), eo, Lc.turn.module(t, us, Op.Seed.runtime(n), Op.Seed.fuel(n), ds, r, fr, er, eh), eh, kept, q)
 
 # FACT: a compile of the book ds

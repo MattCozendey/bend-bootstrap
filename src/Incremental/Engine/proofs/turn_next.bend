@@ -82,11 +82,11 @@ def tested(b: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.
       +ss = Ob.Obj.homes(rt, Nil{})
       +ts = {Con{t, us} : Tn.Turns()}
       (g, (En.Last{Lk.Step.linked(Lk.Linked.step(En.Last.linked(la), rt, es)), hs, k, ss, os, En.Picked.empty()}, (Tn.Turn{rt, es, En.Engine.users(Op.run(g, n)), os}, (ts,
-        Of.out(n, h, ds, ts, g, ts, En.Last.linked(la), rt, es, os, hs, k, ss, Op.run(g, n), kept.linked(t, us, la, Op.run(h, n), kept), {==}, {==}, Op.asks.book(as, h), {==}, er,
+        Of.out(n, h, ds, ts, g, ts, En.Last.linked(la), rt, es, os, hs, k, ss, Op.run(g, n), kept.linked(t, us, la, Op.run(h, n), kept), {==}, {==}, Op.asks.book(as, h), {==}, er, (as, {==}),
           tested.good(js0, hs, la, n, g, ds, t, us, rt, k, kept.right(t, us, la, Op.run(h, n), kept),
             La.a_tested_program(n, h, ds, same, t, us, kept, as, js, ps, ss, fine, Lk.Step.linked(Of.Step(rt, es, ts)), k, os)))))))
     case False{}:
-      Co.fresh(n, h, Op.asks(as, h), ds, Co.asks.same(as, h, ds, same), Con{t, us}, rt, er, Op.asks.book(as, h))
+      Co.fresh(n, h, Op.asks(as, h), ds, Co.asks.same(as, h, ds, same), Con{t, us}, rt, er, Op.asks.book(as, h), (as, {==}))
 
 # Both kinds of compile
 # ---------------------
@@ -105,7 +105,7 @@ def start(r: Nat, ts: Tn.Turns(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.De
   La.Ends(En.Compiled.start(r, Op.run(h, n), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, ts):
   match r ts:
     case 0n +us:
-      Co.fresh(n, h, h, ds, same, us, rt, er, {==})
+      Co.fresh(n, h, h, ds, same, us, rt, er, {==}, (Nil{}, {==}))
     case 1n++p Nil{}:
       none.rank(En.Last.rank(En.Engine.last(Op.run(h, n))), p, La.Ends(En.Compiled.start(1n+p, Op.run(h, n), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Nil{}), kept, e)
     case 1n+_ Con{+t, +us}:

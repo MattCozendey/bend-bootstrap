@@ -1,0 +1,14 @@
+THE LAWS OF THE COMPILE SERVER (spec.bend)
+==========================================
+The program is src/server.bend; proof.bend has the four fills.
+
+ a_client_has_the_fresh_module       wire (bytes and pieces), parts (cutting the patches), sized (each function that is
+                                     sent says its size), engine, client, after, before
+ a_module_has_a_last_part            last
+ the_server_tells_the_log            logs, asked
+ an_untouched_group_is_not_optimized_again
+                                     untouched, and src/Incremental/Engine/proofs/HANDOFF.group.txt
+
+Bend compares two terms as they are written before it evaluates them. So a fact on the patches of a compile is given as a
+pair with Unit (Quiet in logs.bend, K.P2): its type is then opened only to its head. A term under another name makes Bend
+run the linker.

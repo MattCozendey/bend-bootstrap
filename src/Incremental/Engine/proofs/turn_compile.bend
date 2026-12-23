@@ -59,9 +59,23 @@ def new.good(+us: Tn.Turns(), +es: List<&2, Lk.Edit>, +os: List<&2, Nt.Home>, +h
   +r = {reached(u, hs, ss, Op.Seed.fuel(n), ds, prog) : La.Reached(u, u, hs, ss, Op.Seed.fuel(n), ds)}
   (fair, (chosen, (right, (prog, (odd, Nw.stay(u, u, hs, ss, n, g, ds, same, Lk.Step.linked(Of.Step(rt, es, us)), k, os, r, r, had))))))
 
+# more requests for objects
+def asks.app(as: List<&2, Nt.Home>, +bs: List<&2, Nt.Home>, +h: Op.Ops()) -> {Op.asks(as, Op.asks(bs, h)) == Op.asks(List.append(&2, Nt.Home, as, bs), h) : Op.Ops()}:
+  match as:
+    case Nil{}:
+      {==}
+    case Con{Nt.Home.def{+s, +k}, +rest}:
+      Equal.cong(Op.Ops(), Op.Ops(), x => Con{Op.Op.made{s, k}, x}, Op.asks(rest, Op.asks(bs, h)), Op.asks(List.append(&2, Nt.Home, rest, bs), h), asks.app(rest, bs, h))
+    case Con{Nt.Home.rt{}, +rest}:
+      asks.app(rest, bs, h)
+
+def asks.more(+as: List<&2, Nt.Home>, +c: Op.Ops(), +h: Op.Ops(), q: Of.Asks(c, h)) -> Of.Asks(Op.asks(as, c), h):
+  (+bs, e) = q
+  (List.append(&2, Nt.Home, as, bs), (%Equal.sym(Op.Ops(), c, Op.asks(bs, h), e) : {Op.asks(as, _) == Op.asks(List.append(&2, Nt.Home, as, bs), h) : Op.Ops()}; asks.app(as, bs, h)))
+
 # c: the operations of the engine; h: those before the compile, with the same book
 def fresh.of(w: Bd.Walk<En.Engine>, +n: Op.Seed, +h: Op.Ops(), +c: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, c), +ts: Tn.Turns(), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj},
-  +eb: {Op.book(c) == Op.book(h) : List<&2, Bk.Def>}, q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(w, as, n, c, ds, Ob.Obj.homes(rt, Nil{}))>) -> La.Ends(En.Compiled.walked(w, rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, ts):
+  +eb: {Op.book(c) == Op.book(h) : List<&2, Bk.Def>}, +ec: Of.Asks(c, h), q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(w, as, n, c, ds, Ob.Obj.homes(rt, Nil{}))>) -> La.Ends(En.Compiled.walked(w, rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, ts):
   match w:
     case Bd.Walk{_, +hs, +k, +xs, +st}:
       (+as, r1) = q
@@ -69,9 +83,9 @@ def fresh.of(w: Bd.Walk<En.Engine>, +n: Op.Seed, +h: Op.Ops(), +c: Op.Ops(), +ds
       (+fair, r3) = r2
       (+prog, had) = r3
       (Op.asks(as, c), (En.Last{Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Bd.Edits.new(xs, hs, Nil{}))), hs, k, Ob.Obj.homes(rt, Nil{}), En.Edits.odd(Bd.Edits.new(xs, hs, Nil{}), Nil{}), En.Picked.empty()}, (Tn.Turn{rt, Bd.Edits.new(xs, hs, Nil{}), En.Engine.users(st), En.Edits.odd(Bd.Edits.new(xs, hs, Nil{}), Nil{})}, (Nil{},
-        Of.out(n, h, ds, ts, Op.asks(as, c), Nil{}, Lk.Linked.empty(), rt, Bd.Edits.new(xs, hs, Nil{}), En.Edits.odd(Bd.Edits.new(xs, hs, Nil{}), Nil{}), hs, k, Ob.Obj.homes(rt, Nil{}), st, none.linked(), {==}, e, Equal.trans(List<&2, Bk.Def>, Op.book(Op.asks(as, c)), Op.book(c), Op.book(h), Op.asks.book(as, c), eb), Unit{}, er,
+        Of.out(n, h, ds, ts, Op.asks(as, c), Nil{}, Lk.Linked.empty(), rt, Bd.Edits.new(xs, hs, Nil{}), En.Edits.odd(Bd.Edits.new(xs, hs, Nil{}), Nil{}), hs, k, Ob.Obj.homes(rt, Nil{}), st, none.linked(), {==}, e, Equal.trans(List<&2, Bk.Def>, Op.book(Op.asks(as, c)), Op.book(c), Op.book(h), Op.asks.book(as, c), eb), Unit{}, er, asks.more(as, c, h, ec),
           new.good(Nil{}, Bd.Edits.new(xs, hs, Nil{}), En.Edits.odd(Bd.Edits.new(xs, hs, Nil{}), Nil{}), hs, k, n, Op.asks(as, c), ds, asks.same(as, c, ds, same), rt, fair, Unit{}, Unit{}, prog, Nw.odd(Bd.Edits.new(xs, hs, Nil{}), Nil{}, Nil{}, Unit{}), had))))))
 
-def fresh(+n: Op.Seed, +h: Op.Ops(), +c: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, c), +ts: Tn.Turns(), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +eb: {Op.book(c) == Op.book(h) : List<&2, Bk.Def>}) ->
+def fresh(+n: Op.Seed, +h: Op.Ops(), +c: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, c), +ts: Tn.Turns(), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +eb: {Op.book(c) == Op.book(h) : List<&2, Bk.Def>}, +ec: Of.Asks(c, h)) ->
   La.Ends(En.Compiled.fresh(Op.run(c, n), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, ts):
-  fresh.of(La.Engine.walk(n, c, Ob.Obj.homes(rt, Nil{})), n, h, c, ds, same, ts, rt, er, eb, La.the_walked_program(n, c, ds, same, Ob.Obj.homes(rt, Nil{})))
+  fresh.of(La.Engine.walk(n, c, Ob.Obj.homes(rt, Nil{})), n, h, c, ds, same, ts, rt, er, eb, ec, La.the_walked_program(n, c, ds, same, Ob.Obj.homes(rt, Nil{})))

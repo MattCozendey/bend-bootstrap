@@ -131,7 +131,7 @@ def book.ok(h: Op.Ops(), +n: Op.Seed, +k: List<&2, Word(8n)>) -> {Ag.Def.at(Op.r
       edits.same(es, Eg.Engine.defs(Op.run(rest, n)), Op.book(rest), k, book.ok(rest, n, k))
     case Con{Op.Op.made{+s, +j}, +rest}:
       +ih = book.ok(rest, n, k)
-      Hi.made.case(st => {Ag.Def.at(st, k) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(rest))) : Maybe<&2, Bk.Def>}, s, j, Op.run(rest, n), ih, +o => f => e => ih)
+      Hi.made.rest(rt => ds => kn => ws => {Nm.Trie.get(Bk.Def, k, ds) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(rest))) : Maybe<&2, Bk.Def>}, s, j, Op.run(rest, n), ih)
     case Con{Op.Op.last{+pl, +la}, +rest}:
       Hi.last.case(rt => ds => kn => es => us => ws => {Nm.Trie.get(Bk.Def, k, ds) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Op.book(rest))) : Maybe<&2, Bk.Def>}, Op.run(rest, n), pl, la, book.ok(rest, n, k))
 

@@ -20,5 +20,3 @@ part. Two ways out, both used here:
  - where the goal has the constant (En.Compiled.walked of a walk that is known), give the parts one by one, each written
    as the code of the compile writes it (fresh.of in turn_compile.bend). No `+x = ..` in such a type: a name for a term is
    not the term as it is written.
-
-LEFT: turn_next.bend needs `import ./FILE.bend` of the proof of a_tested_program, for the strict check.

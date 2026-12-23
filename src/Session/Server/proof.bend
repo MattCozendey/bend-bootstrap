@@ -10,6 +10,7 @@
 #   proofs/last.bend     a module has a last part
 #   proofs/logs.bend     what the engine knows of a side after a compile
 #   proofs/asked.bend    the reply to a request for a log
+#   proofs/untouched.bend    a group of defs that no request touches
 
 import Base
 import ../../Book/impl.bend as Bk
@@ -27,6 +28,7 @@ import ./proofs/after.bend as A
 import ./proofs/before.bend as B
 import ./proofs/last.bend as Z
 import ./proofs/asked.bend as Q
+import ./proofs/untouched.bend as U
 
 # A new server
 # ------------
@@ -91,3 +93,18 @@ def Sp.the_server_tells_the_log(o, n, t, before, on, quiet, only, value, k):
   +rt = Bd.Own.runtime(o)
   %new.is(qs, m, o, n) : Sp.Tells(Sp.Replies.last(_), rt, Sp.Used(rt, n, b), b, Sp.Side.of(value), k)
   Q.all.told(before, quiet, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only)
+
+def untouched.of(+l: Sp.Bytes(), +o: Bd.Own, +n: Nat, +ks: Sp.Names(), +b: Sp.Book(), q: U.Told(l, Op.Seed{n, Bd.Own.runtime(o)}, ks, b)) ->
+  Sigma<List<&2, Sv.Made>, ms => Sigma<{l == Sv.Reply.put(Sv.Reply.made{ms}) : Sp.Bytes()}, told => {Sp.Work.is_new(ms, ks, Bd.Own.runtime(o), Bd.Known.of(n, b), b) == True{} : Bool}>>:
+  (ms, x) = q
+  (told, new) = x
+  (ms, (told, new))
+
+def Sp.an_untouched_group_is_not_optimized_again(o, n, t, before, on, ks, apart, edits, keep):
+  +s = {Op.Seed{n, Bd.Own.runtime(o)} : Op.Seed}
+  +qs = Sp.Requests.again(before, edits)
+  +m = Nat.add(List.length(&2, Sp.Bytes(), qs), t)
+  +b = Sp.Requests.book(before, Nil{})
+  untouched.of(Sp.Replies.last(Sp.Server.serves(t, o, n, qs)), o, n, ks, b,
+    (%new.is(qs, m, o, n) : U.Told(Sp.Replies.last(_), s, ks, b);
+     U.told(before, edits, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Ro.room(o), on, ks, apart, keep, (Nil{}, (Nil{}, ({==}, ({==}, {==})))), {==})))

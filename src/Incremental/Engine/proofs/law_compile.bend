@@ -286,7 +286,8 @@ def end.good(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +
       (+ch, y7) = y6
       (+r, y8) = y7
       (+er, y9) = y8
-      (+eh, kept) = y9
+      (+eh, z0) = y9
+      (_, kept) = z0
       end.if(ok, qs, st, n, h, ds, ts, bs, g, la, t, us, e1, ek, a, eq, eo, fr, ch, r, er, eh, kept, room, same)
 
 def compile.is(+st: En.Engine) -> {En.Compiled.end(En.Engine.try(st)) == En.Engine.compile(st) : En.Compiled}:

@@ -84,6 +84,8 @@ def step.on(sv: Sv.Server, c: Sv.Cmd, no: {Sp.Cmd.is_halt(c) == False{} : Bool})
       cut.on(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev)
     case Sv.Server{_, _, _} Sv.Cmd.log{_, _}:
       {==}
+    case Sv.Server{_, _, _} Sv.Cmd.work{}:
+      {==}
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.halt{}:
       K.ft(Yes(Goes.on(Sv.Server.step(Sv.Server{st, rev, ps}, Sv.Cmd.halt{}))), no)
     case Sv.Server{_, _, _} Sv.Cmd.bad{}:

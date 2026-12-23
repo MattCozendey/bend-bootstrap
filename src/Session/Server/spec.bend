@@ -330,3 +330,88 @@ law the_server_tells_the_log:
   for +k: List<&2, Word(8n)>
   Tells(Replies.last(Server.serves(t, o, n, Requests.log(before, quiet, value, k))),
     Bd.Own.runtime(o), Used(Bd.Own.runtime(o), n, Requests.book(before, Nil{})), Requests.book(before, Nil{}), Side.of(value), k)
+
+# Work
+# ----
+#
+# The server keeps what the optimizer made. A compile asks the optimizer only for the sides
+# that the program needs and the server does not have. W: tell these sides
+
+def Names() -> Data:
+  List<&2, List<&2, Word(8n)>>
+
+def Names.have(ks: Names(), +k: List<&2, Word(8n)>) -> Bool:
+  match ks:
+    case Nil{}:
+      False{}
+    case Con{j, rest}:
+      Sd.Name.is_eq(j, k) || Names.have(rest, k)
+
+def Names.are_in(js: Names(), +ks: Names()) -> Bool:
+  match js:
+    case Nil{}:
+      True{}
+    case Con{j, rest}:
+      Names.have(ks, j) && Names.are_in(rest, ks)
+
+# whether the defs of the book ds with their names in ks use only names in ks. A def uses the
+# names in its term; those in its type are no part of the program
+def Book.is_apart(ds: Book(), +ks: Names()) -> Bool:
+  match ds:
+    case Nil{}:
+      True{}
+    case Con{+d, rest}:
+      (Bool.not(Names.have(ks, Bd.Def.name(d))) || Names.are_in(Bd.Def.names(d), ks)) && Book.is_apart(rest, ks)
+
+# the book es has the defs of the book ds with the names ks as they were: the same terms, or
+# none for a name that had none
+def Book.keeps(ks: Names(), +ds: Book(), +es: Book()) -> Data:
+  match ks:
+    case Nil{}:
+      Unit
+    case Con{+k, rest}:
+      Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(es)) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) : Maybe<&2, Bk.Def>}, _ => Book.keeps(rest, ds, es)>
+
+# each of the requests qs keeps the defs with the names ks, and none ends the session. ds: the
+# book before them
+def Requests.keep(qs: List<&2, Bytes()>, +ks: Names(), +ds: Book()) -> Data:
+  match qs:
+    case Nil{}:
+      Unit
+    case Con{+q, rest}:
+      +c = Sv.Cmd.read(q)
+      Sigma<&2, &2, {Cmd.is_halt(c) == False{} : Bool}, _ => Sigma<&2, &2, Book.keeps(ks, ds, Cmd.book(c, ds)), _ => Requests.keep(rest, ks, Cmd.book(c, ds))>>
+
+def Work() -> Bytes():
+  [Letter(87)]
+
+# the requests before, then C, then the requests edits, then C again, and W
+def Requests.again(before: List<&2, Bytes()>, edits: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  List.append(&2, Bytes(), before, Con{Compile(), List.append(&2, Bytes(), edits, [Compile(), Work()])})
+
+# whether the program of the book ds, made out of what kn says, has none of those of the sides
+# ms whose defs are in ks
+def Work.is_new(ms: List<&2, Sv.Made>, +ks: Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Sv.Made{+s, +k, _, _, _}, rest}:
+      Bool.not(Names.have(ks, k) && Program.has(Nt.Home.def{s, k}, rt, kn, ds)) && Work.is_new(rest, ks, rt, kn, ds)
+
+# LAW, an untouched group is not optimized again: ks are the names of a group of defs that use
+# no other defs. After any requests and C, requests that keep these defs as they are, and C
+# again, the server says for which sides this last compile asked the optimizer. None of them is
+# a side of the group that the program had at the first C
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sv.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bd.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}

@@ -272,6 +272,18 @@ type Last is Data:
     # the defs whose objects went away since then
     ch: Picked}
 
+# what the engine notes of its work
+type Notes is Data:
+  Notes{
+    # whether the last program was too large, so that it has only plain code
+    pl: Bool,
+    # whether an object names another def that it does not come from. None does; the engine
+    # tests each one, so that no proof about the optimizer has to say it
+    wd: Bool,
+    # the sides that it made since the last compile ended, and those between that one and the
+    # one before
+    now: List<&2, Nt.Home>, was: List<&2, Nt.Home>}
+
 type Engine is Data:
   Engine{
     # the object of the runtime
@@ -282,8 +294,7 @@ type Engine is Data:
     us: Nm.Trie<List<&2, List<&2, Word(8n)>>>,
     # for each name, the defs that look at it to see whether they are primitives
     ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>,
-    # whether the last program was too large, so that it has only plain code
-    pl: Bool,
+    nt: Notes,
     la: Last}
 
 def Last.none() -> Last:
@@ -292,7 +303,7 @@ def Last.none() -> Last:
 # an engine with no defs. rt: the object of the runtime; n: how many defs the
 # optimizer may put in place of calls, in each object
 def Engine.open(rt: Ob.Obj, n: Nat) -> Engine:
-  Engine{rt, Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, False{}, Last.none()}
+  Engine{rt, Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Notes{False{}, False{}, Nil{}, Nil{}}, Last.none()}
 
 def Engine.runtime(st: Engine) -> Ob.Obj:
   match st:
@@ -324,15 +335,36 @@ def Engine.lookers(st: Engine) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
     case Engine{_, _, _, _, _, ws, _, _}:
       ws
 
-def Engine.is_plain(st: Engine) -> Bool:
+def Engine.notes(st: Engine) -> Notes:
   match st:
-    case Engine{_, _, _, _, _, _, pl, _}:
-      pl
+    case Engine{_, _, _, _, _, _, nt, _}:
+      nt
 
 def Engine.last(st: Engine) -> Last:
   match st:
     case Engine{_, _, _, _, _, _, _, la}:
       la
+
+def Notes.plain(nt: Notes) -> Bool:
+  match nt:
+    case Notes{pl, _, _, _}:
+      pl
+
+def Notes.wide(nt: Notes) -> Bool:
+  match nt:
+    case Notes{_, wd, _, _}:
+      wd
+
+def Notes.was(nt: Notes) -> List<&2, Nt.Home>:
+  match nt:
+    case Notes{_, _, _, was}:
+      was
+
+def Engine.is_plain(st: Engine) -> Bool:
+  Notes.plain(Engine.notes(st))
+
+def Engine.is_wide(st: Engine) -> Bool:
+  Notes.wide(Engine.notes(st))
 
 def Entry.names(e: Maybe<&2, Entry>) -> List<&2, List<&2, Word(8n)>>:
   match e:
@@ -575,10 +607,73 @@ def Lookers.adds(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, ws: Nm.
 # Moves
 # -----
 
-# the defs to do again when those of r are not what they were: these, those that
-# look at one of them, and those that use one with another signature
+def Picked.unless(no: Bool, k: List<&2, Word(8n)>, s: Picked) -> Picked:
+  match no:
+    case True{}:
+      s
+    case False{}:
+      Picked.add(k, s)
+
+# s with those of the defs ks of ds that look at a name of cs
+def Picked.looks(ks: List<&2, List<&2, Word(8n)>>, +cs: Picked, +ds: Nm.Trie<Bk.Def>, s: Picked) -> Picked:
+  match ks:
+    case Nil{}:
+      s
+    case Con{+k, rest}:
+      Picked.looks(rest, cs, ds, Picked.unless(Picked.misses(Prims.names(ds, k), cs), k, s))
+
+# s with those that have a name of cs in their terms
+def Picked.calls(ks: List<&2, List<&2, Word(8n)>>, +cs: Picked, +ds: Nm.Trie<Bk.Def>, s: Picked) -> Picked:
+  match ks:
+    case Nil{}:
+      s
+    case Con{+k, rest}:
+      Picked.calls(rest, cs, ds, Picked.unless(Picked.misses(Def.names(Nm.Trie.get(Bk.Def, k, ds)), cs), k, s))
+
+# the defs to do again when those of r are not what they were: these, those that look at one
+# of them, and those that name one with another signature. The tables say more: a def may have
+# looked at a name before, or use it only through others
 def Engine.again(+r: Diff, +st: Engine) -> List<&2, List<&2, Word(8n)>>:
-  Picked.names(Users.all(Picked.names(Diff.defs(r)), Engine.lookers(st), Users.all(Picked.names(Diff.sigs(r)), Engine.users(st), Diff.defs(r))))
+  Picked.names(Picked.looks(Picked.names(Users.all(Picked.names(Diff.defs(r)), Engine.lookers(st), Picked.empty())), Diff.defs(r), Engine.defs(st),
+    Picked.calls(Picked.names(Users.all(Picked.names(Diff.sigs(r)), Engine.users(st), Picked.empty())), Diff.sigs(r), Engine.defs(st), Diff.defs(r))))
+
+# whether an object of the entry e comes from a name of cs
+def Out.hit(o: Maybe<&2, Bd.Out>, cs: Picked) -> Bool:
+  match o:
+    case Some{o0}:
+      Bool.not(Picked.misses(Bd.Out.names(o0), cs))
+    case None{}:
+      False{}
+
+def Entry.hit(e: Maybe<&2, Entry>, +cs: Picked) -> Bool:
+  match e:
+    case Some{Entry{_, c, v, t}}:
+      Out.hit(c, cs) || Out.hit(v, cs) || Out.hit(t, cs)
+    case None{}:
+      False{}
+
+def Names.hit.if(hit: Bool, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match hit:
+    case True{}:
+      Con{k, ks}
+    case False{}:
+      ks
+
+# those of the defs ks with an object that comes from a name of cs
+def Names.hit(ks: List<&2, List<&2, Word(8n)>>, +cs: Picked, +es: Nm.Trie<Entry>) -> List<&2, List<&2, Word(8n)>>:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{+k, rest}:
+      Names.hit.if(Entry.hit(Nm.Trie.get(Entry, k, es), cs), k, Names.hit(rest, cs, es))
+
+# the defs to drop, when ks use one of cs. wide: whether an object may name a def that it does not come from
+def Names.dropped(wide: Bool, ks: List<&2, List<&2, Word(8n)>>, cs: List<&2, List<&2, Word(8n)>>, es: Nm.Trie<Entry>) -> List<&2, List<&2, Word(8n)>>:
+  match wide:
+    case False{}:
+      ks
+    case True{}:
+      Names.hit(ks, Picked.of(cs), es)
 
 # st with the defs ds, whose signatures are sg and whose Iface are those of r,
 # without the objects that come from a def in js, or from one with another Iface
@@ -590,11 +685,12 @@ def Last.changed(js: List<&2, List<&2, Word(8n)>>, la: Last) -> Last:
 def Engine.renew(+js: List<&2, List<&2, Word(8n)>>, +r: Ifaces, +st: Engine, +ds: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>) -> Engine:
   +es = Engine.entries(st)
   +us = Engine.users(st)
-  +ks = Picked.names(Users.all(Ifaces.changed(r), us, Picked.empty()))
+  +cs = Ifaces.changed(r)
+  +ks = Picked.names(Users.all(cs, us, Picked.empty()))
   Engine{Engine.runtime(st), ds, Bd.Known{Bd.Known.fuel(Engine.known(st)), sg, Ifaces.trie(r)},
-    Entries.renew(js, ds, Entries.drop(ks, es)),
+    Entries.renew(js, ds, Entries.drop(Names.dropped(Engine.is_wide(st), ks, cs, es), es)),
     Users.renew(js, ds, es, us),
-    Lookers.adds(js, ds, Engine.lookers(st)), Engine.is_plain(st), Last.changed(ks, Last.changed(js, Engine.last(st)))}
+    Lookers.adds(js, ds, Engine.lookers(st)), Engine.notes(st), Last.changed(ks, Last.changed(js, Engine.last(st)))}
 
 def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Engine:
   Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg)
@@ -672,14 +768,20 @@ def Engine.load(+ds: List<&2, Bk.Def>, +st: Engine) -> Engine:
 # Results
 # -------
 
+# the engine made the home h
+def Notes.made(nt: Notes, wide: Bool, h: Nt.Home) -> Notes:
+  match nt:
+    case Notes{pl, wd, now, was}:
+      Notes{pl, Bool.or(wide, wd), Con{h, now}, was}
+
 # st with the object o for the side s of the def k, which was not there. new: the
-# names that o comes from
-def Engine.keep.of(+new: Picked, o: Bd.Out, s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
+# names that o comes from; wide: whether some of them come only from its code
+def Engine.keep.of(+new: Picked, wide: Bool, o: Bd.Out, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
   +e = Nm.Trie.get(Entry, k, Engine.entries(st))
   Engine{Engine.runtime(st), Engine.defs(st), Engine.known(st),
     Nm.Trie.set(Entry, k, Some{Entry.with(Maybe.default(&2, Entry, e, Entry.empty(Nil{})), s, o, Picked.names(new))}, Engine.entries(st)),
     Users.move(Picked.of(Entry.names(e)), new, k, Engine.users(st)),
-    Engine.lookers(st), Engine.is_plain(st), Engine.last(st)}
+    Engine.lookers(st), Notes.made(Engine.notes(st), wide, Nt.Home.def{s, k}), Engine.last(st)}
 
 def Homes.names(hs: List<&2, Nt.Home>, r: Picked) -> Picked:
   match hs:
@@ -700,9 +802,52 @@ def Entry.used(e: Maybe<&2, Entry>) -> List<&2, List<&2, Word(8n)>>:
     case None{}:
       Nil{}
 
+# whether some names are those of the homes of an object of a def
+type Fit is Data:
+  # they are
+  Fit.all{}
+  # all but the name of the def itself
+  Fit.own{}
+  Fit.no{}
+
+def Fit.mine(mine: Bool, next: Fit -> Fit) -> Fit:
+  match mine:
+    case True{}:
+      next(Fit.own{})
+    case False{}:
+      Fit.no{}
+
+def Fit.with(has: Bool, mine: Unit -> Bool, f: Fit, next: Fit -> Fit) -> Fit:
+  match has:
+    case True{}:
+      next(f)
+    case False{}:
+      Fit.mine(mine(Unit{}), next)
+
+# the names of s, for the homes hs that the def k names. f: for those before them
+def Homes.fit(hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +s: Picked, f: Fit) -> Fit:
+  match hs:
+    case Nil{}:
+      f
+    case Con{Nt.Home.def{_, +j}, rest}:
+      Fit.with(Picked.has(s, j), u => Sd.Name.is_eq(j, k), f, g => Homes.fit(rest, k, s, g))
+    case Con{Nt.Home.rt{}, rest}:
+      Homes.fit(rest, k, s, f)
+
+def Engine.keep.if(f: Fit, new: Picked, hs: List<&2, Nt.Home>, o: Bd.Out, s: Nt.Side, +k: List<&2, Word(8n)>, st: Engine) -> Engine:
+  match f:
+    case Fit.all{}:
+      Engine.keep.of(new, False{}, o, s, k, st)
+    case Fit.own{}:
+      Engine.keep.of(Picked.add(k, new), False{}, o, s, k, st)
+    case Fit.no{}:
+      Engine.keep.of(Homes.names(hs, new), True{}, o, s, k, st)
+
 # a def uses the defs that its objects come from, and those that they name
 def Engine.keep(+o: Bd.Out, s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Engine:
-  Engine.keep.of(Homes.names(Ob.Obj.homes(Bd.Out.obj(o), Nil{}), Picked.adds(Bd.Out.names(o), Picked.of(Entry.used(Nm.Trie.get(Entry, k, Engine.entries(st)))))), o, s, k, st)
+  +new = Picked.adds(Bd.Out.names(o), Picked.of(Entry.used(Nm.Trie.get(Entry, k, Engine.entries(st)))))
+  +hs = Ob.Obj.homes(Bd.Out.obj(o), Nil{})
+  Engine.keep.if(Homes.fit(hs, k, new, Fit.all{}), new, hs, o, s, k, st)
 
 def Engine.make(o: Maybe<&2, Bd.Out>, s: Nt.Side, k: List<&2, Word(8n)>, st: Engine) -> Bd.Got<Engine>:
   match o:
@@ -1272,8 +1417,8 @@ def Last.changes(la: Last) -> Picked:
 
 def Engine.with(st: Engine, la: Last) -> Engine:
   match st:
-    case Engine{rt, ds, kn, es, us, ws, pl, _}:
-      Engine{rt, ds, kn, es, us, ws, pl, la}
+    case Engine{rt, ds, kn, es, us, ws, nt, _}:
+      Engine{rt, ds, kn, es, us, ws, nt, la}
 
 # the engine st after the step s to a program with the homes hs, the next rank k and the
 # start ss. os: the homes that name hidden functions of others
@@ -1337,10 +1482,16 @@ def Compiled.try(+st: Engine, +rt: Ob.Obj) -> Compiled:
 def Engine.try(+st: Engine) -> Compiled:
   Compiled.try(st, Lk.Runtime.with(Engine.runtime(st), Bd.Start.funs(Engine.known(st))))
 
+def Notes.end(nt: Notes, pl: Bool) -> Notes:
+  match nt:
+    case Notes{_, wd, now, _}:
+      Notes{pl, wd, Nil{}, now}
+
+# the engine at the end of a compile
 def Engine.linked(st: Engine, pl: Bool) -> Engine:
   match st:
-    case Engine{rt, ds, kn, es, us, ws, _, la}:
-      Engine{rt, ds, kn, es, us, ws, pl, la}
+    case Engine{rt, ds, kn, es, us, ws, nt, la}:
+      Engine{rt, ds, kn, es, us, ws, Notes.end(nt, pl), la}
 
 # all that the host needs for the program of the step s, which starts from nothing
 def Step.whole(+s: Lk.Step) -> List<&2, Lk.Patch>:

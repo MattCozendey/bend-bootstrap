@@ -117,6 +117,8 @@ def step.goes(k: Sv.Cmd, +rev: U32, +ps: P.Patches(), +n: Op.Seed, +h: Op.Ops(),
       same.goes(n, h, us, kept)
     case Sv.Cmd.log{_, _}:
       same.goes(n, h, us, kept)
+    case Sv.Cmd.work{}:
+      same.goes(n, h, us, kept)
     case Sv.Cmd.halt{}:
       K.ft(Goes(Op.run(h, n), n, Op.book(h)), no)
     case Sv.Cmd.bad{}:
@@ -172,6 +174,8 @@ def step.quiet(sv: Sv.Server, k: Sv.Cmd, only: {Sp.Cmd.is_quiet(k) == True{} : B
       K.ff({Turn.engine(Sv.Server.step(Sv.Server{st, rev, ps}, Sv.Cmd.compile{}), Sv.Server{st, rev, ps}) == st : En.Engine}, only)
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.halt{}:
       K.ff({st == st : En.Engine}, only)
+    case Sv.Server{+st, +rev, +ps} Sv.Cmd.work{}:
+      K.ff({st == st : En.Engine}, only)
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.bad{}:
       K.ff({st == st : En.Engine}, only)
 
@@ -201,6 +205,8 @@ def quiet.on(k: Sv.Cmd, only: {Sp.Cmd.is_quiet(k) == True{} : Bool}) -> F(Sp.Cmd
     case Sv.Cmd.next{}:
       {==}
     case Sv.Cmd.log{_, _}:
+      {==}
+    case Sv.Cmd.work{}:
       {==}
     case Sv.Cmd.bad{}:
       {==}

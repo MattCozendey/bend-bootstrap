@@ -1,0 +1,20 @@
+LAW: AN UNTOUCHED GROUP IS NOT OPTIMIZED AGAIN (src/Session/Server/spec.bend)
+===========================================================================
+The fill is in src/Session/Server/proof.bend. Many files in one check, with one load: a root file that imports them
+all, and tools/bend-synth/chkdefs.ts ROOT REGEX --all, with a REGEX on the names of the files.
+
+ picks.bend         the tests of the engine on a single def: Engine.again, Names.dropped
+ group.bend         the names that an object of the group comes from are in the group
+ group_same.bend    a def that a move leaves as it is does not differ
+ group_users.bend   the users of a name use it (exact.ok); the names of an entry (narrow.ok)
+ group_move.bend    a move that leaves the group as it is keeps its entries (entry.stays)
+ group_work.bend    a compile only adds objects, and lists each side that it makes (compile.after)
+ src/Session/Server/proofs/untouched.bend: over all requests (run.keeps), and the reply to W (told)
+
+WHY THE ENGINE HAS THESE TESTS (Engine/impl.bend)
+ Engine.again   The tables of users and lookers say too much: a name that a def used before, or uses only through another
+                def. So the engine tests the term of the def itself.
+ Notes.wd       That an object names only defs that it comes from is true, but it is a fact on the whole optimizer. The
+                engine tests each new object (Homes.fit). If one failed, wd would say so, and Names.dropped would look at
+                the objects themselves. A value names its own def (Fit.own), which it need not come from.
+ Engine has 8 fields, with the notes in one of them: a constructor with more fields is slower.

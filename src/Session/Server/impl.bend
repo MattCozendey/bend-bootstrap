@@ -1,8 +1,10 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
+import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Native/impl.bend as Nt
 import ../../Compiler/Drive/impl.bend as Dr
+import ../../Compiler/Object/impl.bend as Ob
 import ../../Compiler/Link/impl.bend as Lk
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Incremental/impl.bend as Inc
@@ -60,9 +62,16 @@ type Cmd is Data:
   Cmd.next{}
   # what the optimizer decided for the side s of the def k
   Cmd.log{s: Nt.Side, k: List<&2, Word(8n)>}
+  # which sides the last compile made
+  Cmd.work{}
   Cmd.halt{}
   # bytes that are no command
   Cmd.bad{}
+
+# a side of the def k that a compile made: how many functions it has, the bytes of their code,
+# and how many calls the optimizer decided on
+type Made is Data:
+  Made{s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat}
 
 type Reply is Data:
   # the book is changed; rev: how many times so far
@@ -73,6 +82,8 @@ type Reply is Data:
   # the calls that it put code in place of or left, in their order; None{}: it left
   # the plain code
   Reply.log{cs: Maybe<&2, List<&2, Dr.Choice>>}
+  # the sides that the last compile made, the first one first
+  Reply.made{ms: List<&2, Made>}
   # the program at hand has no such functions, or was not compiled
   Reply.unknown{}
   # there is no book in the bytes of the command
@@ -138,6 +149,26 @@ def Reply.of(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>) -> Reply:
     case None{}:
       Reply.unknown{}
 
+def Made.of(s: Nt.Side, k: List<&2, Word(8n)>, o: Maybe<&2, Bd.Out>) -> Made:
+  match o:
+    case Some{Bd.Out{Ob.Obj{n, size, _, _}, lg, _}}:
+      Made{s, k, n, size, List.length(&2, Dr.Choice, Maybe.default(&2, List<&2, Dr.Choice>, lg, Nil{}))}
+    case None{}:
+      Made{s, k, 0n, 0n, 0n}
+
+def Homes.made(hs: List<&2, Nt.Home>, +es: Nm.Trie<En.Entry>, r: List<&2, Made>) -> List<&2, Made>:
+  match hs:
+    case Nil{}:
+      r
+    case Con{Nt.Home.def{+s, +k}, rest}:
+      Homes.made(rest, es, Con{Made.of(s, k, En.Entry.out(Nm.Trie.get(En.Entry, k, es), s)), r})
+    case Con{Nt.Home.rt{}, rest}:
+      Homes.made(rest, es, r)
+
+# those that the last compile of the engine st made
+def Engine.made(+st: En.Engine) -> List<&2, Made>:
+  Homes.made(En.Notes.was(En.Engine.notes(st)), En.Engine.entries(st), Nil{})
+
 def Server.step(sv: Server, c: Cmd) -> Turn:
   match sv c:
     case Server{st, rev, ps} Cmd.load{p}:
@@ -152,6 +183,8 @@ def Server.step(sv: Server, c: Cmd) -> Turn:
       Server.cut(Patches.cut(ps, Reply.room(), Nil{}), st, rev)
     case Server{+st, rev, ps} Cmd.log{s, k}:
       Turn.do{Reply.of(En.Engine.log(st, s, k)), Server{st, rev, ps}}
+    case Server{+st, rev, ps} Cmd.work{}:
+      Turn.do{Reply.made{Engine.made(st)}, Server{st, rev, ps}}
     case Server{_, rev, _} Cmd.halt{}:
       Turn.halt{Reply.ack{rev}}
     case sv0 Cmd.bad{}:
@@ -161,10 +194,11 @@ def Server.step(sv: Server, c: Cmd) -> Turn:
 # -----
 #
 # A command is a letter and what it needs: L and U a book, R a name, G a name after
-# c (its calls) or v (its value), C, N (the next part) and H nothing. A reply is a
-# letter, too: A and the revision, T and a part of the module, M and its last part, G
-# and the choices, P (plain code), N (nothing known of it, or no part is left), B (no
-# book), or E (no command). A number has 4 bytes, the lowest one first.
+# c (its calls) or v (its value), C, N (the next part), W (what was made) and H nothing. A
+# reply is a letter, too: A and the revision, T and a part of the module, M and its last
+# part, G and the choices, P (plain code), N (nothing known of it, or no part is left), W
+# and the sides, B (no book), or E (no command). A number has 4 bytes, the lowest one
+# first. A name comes after its length.
 
 def Side.read(is_value: Bool) -> Nt.Side:
   match is_value:
@@ -194,7 +228,8 @@ def Cmd.of(+b: U32, +p: List<&2, Word(8n)>) -> Cmd:
         Cmd.if(U32.is_eq(b, 67), u => Cmd.compile{}, u =>
           Cmd.if(U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
             Cmd.if(U32.is_eq(b, 78), u => Cmd.next{}, u =>
-              Cmd.if(U32.is_eq(b, 72), u => Cmd.halt{}, u => Cmd.bad{})))))))
+              Cmd.if(U32.is_eq(b, 72), u => Cmd.halt{}, u =>
+                Cmd.if(U32.is_eq(b, 87), u => Cmd.work{}, u => Cmd.bad{}))))))))
 
 def Cmd.read(p: List<&2, Word(8n)>) -> Cmd:
   match p:
@@ -224,6 +259,25 @@ def Choices.put(cs: List<&2, Dr.Choice>) -> List<&2, Word(8n)>:
     case Con{Dr.Choice{+k, u}, rest}:
       Put(Bool.byte(u), Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Choices.put(rest))))
 
+def Side.byte(s: Nt.Side) -> U32:
+  match s:
+    case Nt.Side.call{}:
+      99
+    case Nt.Side.value{}:
+      118
+    case Nt.Side.tree{}:
+      116
+
+# for each side: c, v or t (its plain code), how many functions, their bytes, how many calls the
+# optimizer decided on, and the name of its def
+def Mades.put(ms: List<&2, Made>) -> List<&2, Word(8n)>:
+  match ms:
+    case Nil{}:
+      Nil{}
+    case Con{Made{s, +k, n, size, cs}, rest}:
+      Put(Side.byte(s), Put.number(U32.from_nat(n), Put.number(U32.from_nat(size), Put.number(U32.from_nat(cs),
+        Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Mades.put(rest)))))))
+
 def Reply.put(r: Reply) -> List<&2, Word(8n)>:
   match r:
     case Reply.ack{rev}:
@@ -236,6 +290,8 @@ def Reply.put(r: Reply) -> List<&2, Word(8n)>:
       Put(71, Choices.put(cs))
     case Reply.log{None{}}:
       Put(80, Nil{})
+    case Reply.made{ms}:
+      Put(87, Mades.put(ms))
     case Reply.unknown{}:
       Put(78, Nil{})
     case Reply.no_book{}:
