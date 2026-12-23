@@ -42,13 +42,13 @@ The owner's order for the next work:
 
 The aim is a first compile that is 10 to 100 times faster. "The frozen statements" are the texts of the 15 laws and of the Lean theorems whose fingerprints are in `src/statements.txt`.
 
-A later order of the owner puts the speed of compiled programs before the first compile. Its words are in "The speed of compiled programs".
-
 > This thing is supposed to be honed to perfection and delusion by itself (the whole system must)
 
 Whoever reads this file, a person or an agent, is expected to hone the supercompiler without being told each step: to measure, to think of ideas of their own, to build, and to prove.
 
 The lists of tasks in this file are not complete. A reader may think of ideas of their own for speed, scale, incrementality and traceability, and may follow them, also when an idea costs a large rewrite, as long as the frozen statements stay true and the result is proven.
+
+Later, the owner put the speed of compiled programs before the first compile in the order of the work. The first compile keeps its aim and comes second. The reason is in "The speed of compiled programs".
 
 After the dictionary come three regions: what comes immediately next, what has no decision yet, and what comes for sure after that. Two parts for reference follow: what exists, and the decisions from before PR #12. The notes, prototype patches and measuring scripts behind the tasks are on the branch `claude/determined-brown-ayy6zi-group4`, in the folder `handover/`; where a task has a note, it names it.
 
@@ -89,7 +89,7 @@ The owner's words:
 
 A compiled game is its module alone, with the runtime that the module holds. What counts for it is the speed of the module's code, its pauses and its memory. How the game was compiled does not count for it.
 
-The measure is the untrusted compiler, which the supercompiler is to supersede. Its own benchmarks are in `bend/bench/runtime/`, in its style: `U32`, `Nat`, trees, strings and arrays. The numbers of this section were measured after PR #12, on 4 cores of a Xeon at 2.1 GHz: the module that `src/main.wasm` makes, in bun 1.4.5; the untrusted JS in the same bun; and the untrusted C, which `bend -o` builds with clang 18 and `-O3`. Times are medians in ms, of 3 runs for the C and of 3 to 5 for the others. Nobody has measured them a second time. The file of each benchmark gives a small size and a big size, with the checksum of each. The table shows the call of each line, whose size is between the two. All three gave the same checksum on each line, and at the small size the module gave the checksum that the file gives.
+The measure is the untrusted compiler, which the supercompiler is to supersede. The owner has set no aim with a number. Its own benchmarks are in `bend/bench/runtime/`, in its style: `U32`, `Nat`, trees, strings and arrays. The numbers from here to the list of tasks were measured after PR #12, on 4 cores of a Xeon at 2.1 GHz: the module that `src/main.wasm` makes, in bun 1.4.5, on one thread; the untrusted JS in the same bun; and the untrusted C, which `bend -o` builds with clang 18 and `-O3`. Times are medians in ms, of 3 runs for the C and of 3 to 5 for the others. Nobody has measured them a second time. The file of each benchmark gives a small size and a big size, with the checksum of each. The table shows the call of each line, whose size is between the two. The module, the JS and the C gave the same checksum on each line, and at the small size the module gave the checksum that the file gives.
 
 | Benchmark | Call | Module | Untrusted JS | Untrusted C, 1 thread | Untrusted C, 4 threads |
 | --- | --- | --- | --- | --- | --- |
@@ -98,25 +98,25 @@ The measure is the untrusted compiler, which the supercompiler is to supersede. 
 | `symreg` | `run(15n, 42, 32n, 110n)` | 1,539 | 1,401 | 820 | 246 |
 | `tree-bitonic` | `bsort(19n, False{}, 0)` | 1,982 | 8,230 | 987 | 559 |
 | `lexer` | `batch(20n, 0)` | 4,056 | 16,142 | 811 | 213 |
-| `merkle` | `build(18n, 0)` and `pgen(18n, 1337, 0)` | 3,864 | 1,231 | 612 | 151 |
+| `merkle` | its `main` with `18n` for `22n` | 3,864 | 1,231 | 612 | 151 |
 | `mandelbrot` | `rend(14n, 51n)` | 4,257 | 1,754 | 446 | 132 |
 | `gameoflife` | `batch(14n, 0, 32n)` | 59,629 | 11,617 | 1,157 | 208 |
 | `kmeans` | `rbatch(6n, 0, 15n)` | 41,355 | 3,432 | 493 | 180 |
 | `editdist` | `batch(8n, 0)` | 28,689 | 2,602 | 53 | 18 |
 
-Against the untrusted C on one thread, the module is 1.8 times faster on `tree-radix`. It is 1.6 to 2 times slower on `queens`, `symreg` and `tree-bitonic`, 5 to 10 times slower on `lexer`, `merkle` and `mandelbrot`, 52 and 84 times slower on `gameoflife` and `kmeans`, and 540 times slower on `editdist`. On 4 threads the untrusted C is 1.8 to 5.6 times faster than on one. Against the untrusted JS, the module is faster on 4 benchmarks, about equal on `symreg`, and slower on 5. Seven benchmarks were not tried, to keep the measurement short: `nbody` and `raytrace`, which use `F32`; `bfs`, `hashmap`, `histogram` and `terrain`, which use arrays, as `editdist` does; and `tree-matmul`.
+Against the untrusted C on one thread, the module is 1.8 times faster on `tree-radix`. It is 1.6 to 2 times slower on `queens`, `symreg` and `tree-bitonic`, 5 to 10 times slower on `lexer`, `merkle` and `mandelbrot`, 52 and 84 times slower on `gameoflife` and `kmeans`, and 540 times slower on `editdist`. On 4 threads the untrusted C is 1.8 to 5.6 times faster than on one. The 5.6 is `gameoflife`, and 4 cores cannot give it: the times have that much noise. Against the untrusted JS, the module is faster on 4 benchmarks, about equal on `symreg`, and slower on 5. Seven benchmarks were not tried, to keep the measurement short: `nbody` and `raytrace`, which use `F32`; `bfs`, `hashmap`, `histogram` and `terrain`, which use arrays, as `editdist` does; and `tree-matmul`.
 
-On the programs of `src/Compiler/bench/progs/`, which work on bytes and were measured at the same time, the module is ahead of the untrusted C on 6 of 8: 86 times on `word`, 11 on `sort`, 10 on `text`, 6.8 on `tree`, 1.7 on `deep` and 1.3 on `inc`. `rev` is equal, and on `count` the C is 2.7 times faster. The untrusted compiler does not keep a `Word(8n)` in a machine word, and the backend does.
+On the programs of `src/Compiler/bench/progs/`, which work on bytes and were measured at the same time, the module is ahead of the untrusted C, on its 4 threads, on 6 of 8: 86 times on `word`, 11 on `sort`, 10 on `text`, 6.8 on `tree`, 1.7 on `deep` and 1.3 on `inc`. `rev` is equal, and on `count` the C is 2.7 times faster. The untrusted compiler does not keep a `Word(8n)` in a machine word, and the backend does.
 
-How it was measured: each benchmark got a `main` of README 1.3 that does not read its input and gives the 4 bytes of the checksum, and the module and the JS were timed as `src/Compiler/bench/bench.ts` times them. For the C, an IO `main` took the time of the call with `IO.now`, in the binary of `bend -o`, run with `+RTS --threads 1 -RTS` and without. The scripts are not in the tree: write them again from this paragraph.
+How it was measured: each benchmark got a `main` of README 1.3 that does not read its input and gives the 4 bytes of the checksum, and the module and the JS were timed as `src/Compiler/bench/bench.ts` times them. For the C, an IO `main` took the time of the call with `IO.now`, in the binary of `bend -o`, run with `+RTS --threads 1 -RTS`, and without, which gives 4 threads. The module's time has the making of its instance in it; the C's time is the call alone, in whole ms. The scripts are not in the tree and not in `handover/`: write them again from this paragraph.
 
 - [ ] **Profile `gameoflife`, `kmeans` and `mandelbrot`** in the module. Why they are so far behind is not known. Single `U32` operations are not the cause: 2,000,000 rounds of a loop with one add, mul, xor, shift, div or mod take 5 to 9 ms in the module. A guess, not measured: clang puts the small defs with constant arguments in place of their calls, such as `step_cell(b, 0)` to `step_cell(b, 15)` in `gameoflife`, and the backend keeps them as calls.
 - [ ] **Calls on the machine's stack.** The owner said yes to the full version. Written by hand: 2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore; an estimate of 8 to 13% of a compile; modules 10 to 15% larger (estimate). Find out first why JavaScriptCore gains less. The law `layout` has only 128 words of room. (`handover/stack.md`)
 - [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
 - [ ] **Update in place what has one owner.** One test gave about 4 to 5 times for updates of a table. How the backend learns that a value has one owner is open. It changes the runtime's inner proofs.
 - [ ] **Arrays.** In the book, an array is a binary tree (`ALeaf`, `ANode`), and each read or write walks it from the root. The untrusted compiler writes an array in place. This is the 540 times of `editdist`. It needs the update in place.
-- [ ] **The longest pause** is one full collection. The only number is from a session of the backend, whose collector each module has too: its most expensive edit of a book of 11,690 defs moves 5.5 million words. No time is known for a module. No design yet.
-- [ ] **Floats and SIMD.** Not measured.
+- [ ] **The longest pause** is one full collection. Each module has the collector that the backend has. The only number is from the backend in a session: one collection moves 5.5 million words, in the most expensive edit of a book of 11,690 defs. No time is known for a module. No design yet.
+- [ ] **Floats and SIMD.** Not measured: no program with `F32` went through the backend.
 - Threads and the GPU are Step 9 (see "Later"). Whether Step 9 comes sooner has no decision.
 - More ideas for the speed of a module are under "Tentative": a self-call as a loop, and loops that build a list in order.
 
