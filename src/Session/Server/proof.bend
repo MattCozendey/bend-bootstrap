@@ -68,17 +68,68 @@ def own.is(+o: Bd.Own) -> {Bd.Own.runtime(o) == Ob.Obj.of(Bd.Own.funs(o)) : Ob.O
 def base.of(+o: Bd.Own, +n: Nat) -> B.Base.of(Op.Seed{n, Bd.Own.runtime(o)}, Bd.Own.funs(o)):
   (own.is(o), Ro.room(o))
 
+# The module of a new server
+# --------------------------
+#
+# Each of these facts changes one word of the statement. So the kernel compares equal texts.
+# With two words for one thing it would evaluate both sides, and one of them is a compile.
+
+def module.is(+rs: A.List.of()) -> {B.Module(rs, Nil{}) == Sp.Client.module(rs) : Sp.Bytes()}:
+  {==}
+
+def seed.runtime(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.runtime(Op.Seed{n, rt}) == rt : Ob.Obj}:
+  {==}
+
+def seed.fuel(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.fuel(Op.Seed{n, rt}) == n : Nat}:
+  {==}
+
+def no.book() -> {Op.book(Nil{}) == Nil{} : Sp.Book()}:
+  {==}
+
+def asks.is(+before: A.List.of(), +after: A.List.of()) -> {B.Asks(before, after) == List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after}) : A.List.of()}:
+  {==}
+
+def yes.of(+b: Bool, h: {b == True{} : Bool}) -> B.Yes(b):
+  h
+
+# FACT: before.good for a server with any seed
+def good.any(+before: A.List.of(), +after: A.List.of(), +t: Nat, +s: Op.Seed, +fs: List<&2, Nt.Fun>, +b: B.Base.of(s, fs), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
+  +done: B.Yes(Sp.Replies.are_done(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}))),
+  +small: B.Yes(Sp.Replies.are_small(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}})))) ->
+  {B.Module(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}), Nil{}) == Bd.Book.build(Op.Seed.runtime(s), Op.Seed.fuel(s), Sp.Requests.book(before, Op.book(Nil{}))) : Sp.Bytes()}:
+  B.before.good(before, t, after, s, fs, Nil{}, Nil{}, Nil{}, 0, Nil{}, Nil{}, b, ({==}, ({==}, Unit{})), once, done, small)
+
+# FACT: its statement in the words of the law
+def good.words(+rs: A.List.of(), +n: Nat, +rt: Ob.Obj, +before: A.List.of(),
+  h: {B.Module(rs, Nil{}) == Bd.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), Op.Seed.fuel(Op.Seed{n, rt}), Sp.Requests.book(before, Op.book(Nil{}))) : Sp.Bytes()}) ->
+  {Sp.Client.module(rs) == Bd.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}:
+  %module.is(rs) : {_ == Bd.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
+  %seed.runtime(n, rt) : {B.Module(rs, Nil{}) == Bd.Book.build(_, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
+  %seed.fuel(n, rt) : {B.Module(rs, Nil{}) == Bd.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), _, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
+  %no.book() : {B.Module(rs, Nil{}) == Bd.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), Op.Seed.fuel(Op.Seed{n, rt}), Sp.Requests.book(before, _)) : Sp.Bytes()}
+  h
+
+# FACT: rs are the replies of a new server to these requests
+def asked.is(+before: A.List.of(), +after: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) ->
+  {A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bd.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})) : A.List.of()}:
+  %asks.is(before, after) : {A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bd.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, _) : A.List.of()}
+  new.is(B.Asks(before, after), t, o, n)
+
+def good.new(+before: A.List.of(), +after: A.List.of(), +t: Nat, +n: Nat, +rt: Ob.Obj, +fs: List<&2, Nt.Fun>, +b: B.Base.of(Op.Seed{n, rt}, fs), +rs: A.List.of(),
+  +a: {A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}) == rs : A.List.of()},
+  +once: {Sp.Requests.have_compile(after) == False{} : Bool}, +done: {Sp.Replies.are_done(rs) == True{} : Bool}, +small: {Sp.Replies.are_small(rs) == True{} : Bool}) ->
+  {Sp.Client.module(rs) == Bd.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}:
+  %a : {Sp.Client.module(_) == Bd.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
+  good.words(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), n, rt, before,
+    good.any(before, after, t, Op.Seed{n, rt}, fs, b, once,
+      (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), rs, a) : B.Yes(Sp.Replies.are_done(_)); yes.of(Sp.Replies.are_done(rs), done)),
+      (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), rs, a) : B.Yes(Sp.Replies.are_small(_)); yes.of(Sp.Replies.are_small(rs), small))))
+
 # Laws
 # ----
 
 def Sp.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small):
-  +s = {Op.Seed{n, Bd.Own.runtime(o)} : Op.Seed}
-  +qs = B.Asks(before, after)
-  +a = {new.is(qs, t, o, n) : {A.Answers(qs, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}) == Sp.Server.replies(t, o, n, qs) : A.List.of()}}
-  %a : {Sp.Client.module(_) == Bd.Book.build(Bd.Own.runtime(o), n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
-  B.before.good(before, t, after, s, Bd.Own.funs(o), Nil{}, Nil{}, Nil{}, 0, Nil{}, Nil{}, base.of(o, n), ({==}, ({==}, Unit{})), once,
-    (%Equal.sym(A.List.of(), A.Answers(qs, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}), Sp.Server.replies(t, o, n, qs), a) : B.Yes(Sp.Replies.are_done(_)); done),
-    (%Equal.sym(A.List.of(), A.Answers(qs, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}), Sp.Server.replies(t, o, n, qs), a) : B.Yes(Sp.Replies.are_small(_)); small))
+  good.new(before, after, t, n, Bd.Own.runtime(o), Bd.Own.funs(o), base.of(o, n), Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})), asked.is(before, after, t, o, n), once, done, small)
 
 def Sp.a_module_has_a_last_part(o, n, t, before, on):
   +sv = Sv.Server.open(o, n)
