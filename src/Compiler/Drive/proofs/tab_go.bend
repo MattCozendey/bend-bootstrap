@@ -325,7 +325,8 @@ def go.env(a: Dr.AbsSyms, +t: Dr.Tab, +w: Fl.Way, +c: Cd.Code, +fs: List<&2, Dr.
 
 # the words of the values that K held, by those of the list that they make
 def env.size(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +e0: List<&2, Dr.Sym>, +ys: Cd.Val, h0: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)) -> W.Le(Wi.size(Dr.Env.atoms(t, e0), R.Cx.env(x), env), W.cost(ys)):
-  W.le.to(Wi.size(Dr.Env.atoms(t, e0), R.Cx.env(x), env), Nat.add(W.cost(ys), 0n), W.cost(ys),
+  %Equal.sym(Nat, Wi.size(Dr.Env.atoms(t, e0), R.Cx.env(x), env), Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Wi.size.rev(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env)) : W.Le(_, W.cost(ys))
+  W.le.to(Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Nat.add(W.cost(ys), 0n), W.cost(ys),
     atoms.size(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start()), x, env, r, False{}, Some{Nil{}}, ys, Nat.add(W.cost(ys), 0n),
       S.syms.ok(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start(), x, env, r, False{}, h, Some{Nil{}}, 0n, ys, h0, M.start.none(x, env, r))), W.add.zero(W.cost(ys)))
 

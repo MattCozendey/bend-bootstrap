@@ -2286,9 +2286,10 @@ def AbsSyms.atoms(r: AbsSyms) -> List<&2, Fl.Atom>:
     case AbsSyms{_, Abs{_, as, _, _, _}}:
       as
 
-# the values that the environment e holds
+# the values that the environment e holds, in the order in which a template takes them: so
+# Atoms.within finds each one among the first
 def Env.atoms(+t: Tab, e: List<&2, Sym>) -> List<&2, Fl.Atom>:
-  AbsSyms.atoms(Abs.syms(Abs.fuel(), t, False{}, e, Abs.start()))
+  List.reverse(&2, Fl.Atom, AbsSyms.atoms(Abs.syms(Abs.fuel(), t, False{}, e, Abs.start())))
 
 def Tpl.env(h: Tpl, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
   match h:
