@@ -13,6 +13,36 @@ bend3 ./foo.bend --check-only   # check
 Many agents call this at the same time and get an answer at once. The first call starts a
 server; each later call uses it, and uses what the calls of all other agents made.
 
+## The solver: read this before you touch it
+
+`src/solver_contract/README.md` is the authority. The owner confirmed this reading of it. Where an older text in this file differs, this section is right.
+
+**The solver does one thing:** it looks for a world that matches the tags of a question.
+
+- `found`: some world matches.
+- `none`: no world matches.
+- `unknown`: always allowed. It is never a defect.
+
+**To check and to refute are that same act, with a different tag.** `found` does not mean "yes", and `none` does not mean "no":
+
+| Tag | `found` | `none` |
+| --- | --- | --- |
+| `obey` the law | a world where it holds | it can never hold |
+| `break` the law | a counterexample | nothing can break it |
+
+**In our domain:**
+
+- **A world** is one choice of bodies for the holes. With no holes there is exactly one world.
+- **The synth** is the same search with holes left open: a `found` can come with the bodies as its witness. It is optional, and an agent never has to use it.
+- **Fuel** limits all of it. When it ends, the answer is `unknown`.
+
+**Tactics are free.** The model is `new_tactical_solver` of the repository `parable`:
+
+- A tactic only proposes a world or a refutation, so its heuristics can be as crazy as we like.
+- Only `found` and `none` must be justified, usually by a small proven checker that tests the proposal.
+- When a tactic fails, the next one runs. When all fail, the answer is `unknown`. So a bad heuristic costs only fuel, and never gives a wrong answer.
+- A new tactic needs no new proof when it hands over evidence that the checker already accepts.
+
 ## 1. Queue
 
 | # | Item | Done when | Needs the owner |
