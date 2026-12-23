@@ -135,8 +135,7 @@ def Table.here(-V: Data, t: Table<V>) -> Maybe<&2, V>:
     case Table.node{v, _, _}:
       v
 
-# the table with the value v at the index i. n: at most how many steps down, which is more
-# than an index has bits
+# the table with the value v at the index i. n: at most how many steps down
 def Table.put(-V: Data, n: Nat, i: Nat, +t: Table<V>, +v: Maybe<&2, V>) -> Table<V>:
   match n i:
     case 0n _:
@@ -151,8 +150,10 @@ def Table.put(-V: Data, n: Nat, i: Nat, +t: Table<V>, +v: Maybe<&2, V>) -> Table
         u => Table.node{Table.here(V, t), Table.lo(V, t), Table.put(V, m, Nat.div(j, 2n), Table.hi(V, t), v)}
       )
 
+# the table with the value v at the index i. A put with 1 + i steps reaches each index i
 def Table.set(-V: Data, i: Nat, t: Table<V>, v: Maybe<&2, V>) -> Table<V>:
-  Table.put(V, 64n, i, t, v)
+  +j = i
+  Table.put(V, 1n+j, j, t, v)
 
 # the body of a def that unfolds: an opaque def has none
 def Df.body(o: Bool, v: T.Tm) -> Maybe<&2, T.Tm>:
