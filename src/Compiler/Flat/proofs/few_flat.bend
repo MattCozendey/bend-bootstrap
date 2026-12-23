@@ -16,9 +16,7 @@ import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
-import ../../Runtime/proofs/gc_lin.bend as L
 import ../impl.bend as Fa
-import ./kit.bend as Fk
 import ./few_names.bend as N
 import ./few_emit.bend as E
 import ./few_select.bend as S

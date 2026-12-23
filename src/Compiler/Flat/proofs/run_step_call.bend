@@ -31,10 +31,8 @@ import ../../Drive/proofs/run_known.bend as Kn
 import ../../Drive/proofs/prog_homes.bend as H
 import ../../Drive/proofs/code_run.bend as Ru
 import ../../Drive/proofs/world_rounds.bend as Wr
-import ../../Drive/proofs/code_kit.bend as Ki
 import ../../Drive/proofs/code_sym.bend as Sy
 import ../../Drive/proofs/tab_kit.bend as Tk
-import ../../Drive/proofs/tab_nat.bend as Tn
 import ../../Drive/proofs/call_goes.bend as Cg
 import ../../Drive/proofs/call_take.bend as Ta
 import ../../Drive/proofs/call_defs.bend as Cf

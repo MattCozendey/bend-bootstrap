@@ -557,14 +557,6 @@ def Bool.is_eq(a: Bool, b: Bool) -> Bool:
     case _ _:
       False{}
 
-# the Bool that a constructor's name is
-def Name.unbool(k: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, Bool>:
-  match k:
-    case Some{h}:
-      Pg.Program.unbit(h)
-    case None{}:
-      None{}
-
 def Wd.bit(w: Wd) -> Maybe<&2, Bool>:
   match w:
     case Wd.ctor{k}:

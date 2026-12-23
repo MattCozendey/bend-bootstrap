@@ -12,9 +12,6 @@ import ../impl.bend as Fa
 import ./specs.bend as Ps
 import ./run_code.bend as C
 
-def Blocks() -> Data:
-  List<&2, Fl.Block>
-
 def Blocks.app(as: List<&2, Fl.Block>, bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
   List.append(&2, Fl.Block, as, bs)
 

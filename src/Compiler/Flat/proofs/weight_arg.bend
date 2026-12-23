@@ -432,14 +432,6 @@ def cut.none(a: Pc.Mask(), +z: Pc.Size) -> Le(Pc.Cut(z, a, Nil{}), 0n):
     case Con{_, _}:
       {==}
 
-# the mask of the variable, and its index
-def Var.mask(v: Maybe<&2, Nat>) -> Pc.Mask():
-  match v:
-    case Some{i}:
-      Nv.Mask.one(i)
-    case None{}:
-      Nil{}
-
 def Var.index(v: Maybe<&2, Nat>) -> Nat:
   match v:
     case Some{i}:

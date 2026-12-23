@@ -159,9 +159,6 @@ def n103() -> Nat:
 def n107() -> Nat:
   107n
 
-def n110() -> Nat:
-  110n
-
 def n112() -> Nat:
   112n
 
@@ -366,9 +363,6 @@ def n538() -> Nat:
 def n550() -> Nat:
   550n
 
-def n558() -> Nat:
-  558n
-
 def n560() -> Nat:
   560n
 
@@ -377,12 +371,6 @@ def n574() -> Nat:
 
 def n576() -> Nat:
   576n
-
-def n578() -> Nat:
-  578n
-
-def n582() -> Nat:
-  582n
 
 def n588() -> Nat:
   588n
@@ -393,71 +381,29 @@ def n608() -> Nat:
 def n612() -> Nat:
   612n
 
-def n622() -> Nat:
-  622n
-
 def n624() -> Nat:
   624n
 
 def n632() -> Nat:
   632n
 
-def n666() -> Nat:
-  666n
-
-def n684() -> Nat:
-  684n
-
 def n689() -> Nat:
   689n
-
-def n720() -> Nat:
-  720n
-
-def n740() -> Nat:
-  740n
-
-def n762() -> Nat:
-  762n
-
-def n768() -> Nat:
-  768n
 
 def n791() -> Nat:
   791n
 
-def n822() -> Nat:
-  822n
-
-def n846() -> Nat:
-  846n
-
 def n860() -> Nat:
   860n
 
-def n864() -> Nat:
-  864n
-
 def n873() -> Nat:
   873n
-
-def n878() -> Nat:
-  878n
-
-def n890() -> Nat:
-  890n
-
-def n894() -> Nat:
-  894n
 
 def n896() -> Nat:
   896n
 
 def n920() -> Nat:
   920n
-
-def n942() -> Nat:
-  942n
 
 def n1024() -> Nat:
   1024n

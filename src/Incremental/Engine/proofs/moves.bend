@@ -5,10 +5,8 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../impl.bend as Inc
 import ../impl.bend as Eg
 import ./sets.bend as St
@@ -43,13 +41,6 @@ def Move.sigs(m: Move, +st: Eg.Engine) -> Nm.Trie<Nv.Sig>:
 
 def Move.run(+m: Move, +st: Eg.Engine) -> Eg.Engine:
   Eg.Engine.move(Move.names(m, st), st, Move.defs(m, st), Move.sigs(m, st))
-
-# the engine does these moves
-def load.is(+ds: List<&2, Bk.Def>, +st: Eg.Engine) -> {Eg.Engine.load(ds, st) == Move.run(Move.load{ds}, st) : Eg.Engine}:
-  {==}
-
-def edit.is(+es: List<&2, Inc.DefDelta>, +st: Eg.Engine) -> {Eg.Engine.edit(es, st) == Move.run(Move.edit{es}, st) : Eg.Engine}:
-  {==}
 
 # a def whose name is not among those of the move stays
 def move.out(m: Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +o: St.Out(Move.names(m, st), k)) -> {Nm.Trie.get(Bk.Def, k, Move.defs(m, st)) == Nm.Trie.get(Bk.Def, k, Eg.Engine.defs(st)) : Maybe<&2, Bk.Def>}:

@@ -15,7 +15,6 @@ import ../../Flow/impl.bend as Fl
 import ../../Drive/impl.bend as Dr
 import ../../Runtime/impl.bend as Rt
 import ../../Drive/proofs/den.bend as D
-import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run_spec.bend as S
 import ../../Drive/proofs/run_find.bend as Fi
 import ../../Drive/proofs/run_lists.bend as Li

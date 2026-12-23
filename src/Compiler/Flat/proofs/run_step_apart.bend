@@ -7,7 +7,6 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Naive/proofs/nodes3.bend as Nd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -20,7 +19,6 @@ import ../../Drive/proofs/val_spec.bend as V
 import ../../Drive/proofs/val_imm.bend as Vi
 import ../../Drive/proofs/val_view.bend as Vw
 import ../../Drive/proofs/val_den.bend as Vd
-import ../../Drive/proofs/code_run.bend as Ru
 import ../../Drive/proofs/code_two.bend as Two
 import ../../Drive/proofs/code_look.bend as Lo
 import ../../Drive/proofs/tab_kit.bend as Tk

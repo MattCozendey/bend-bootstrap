@@ -10,7 +10,6 @@ import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/numbers.bend as Nb
 import ../../../Compiler/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Link/proofs/num_labels.bend as Lb
 import ../../../Compiler/Link/proofs/num_first.bend as Fi
 import ../../../Compiler/shared/wasm/num.bend as N
 import ./turns.bend as Tn

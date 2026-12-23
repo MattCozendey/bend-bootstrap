@@ -10,20 +10,14 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/numbers.bend as Nb
-import ../../../Compiler/Link/proofs/num_order.bend as O
-import ../../../Compiler/Link/proofs/num_sorted.bend as S
 import ../../../Compiler/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Link/proofs/num_mem.bend as Me
-import ../../../Compiler/Link/proofs/num_state.bend as Sa
 import ../../../Compiler/Link/proofs/num_old.bend as Ol
 import ../../../Compiler/Link/proofs/num_made.bend as Mk
-import ../../../Compiler/Link/proofs/num_first.bend as Fi
-import ../../../Compiler/Link/proofs/num_new.bend as Ne
 import ../../../Compiler/Link/proofs/num_members.bend as Mb
 import ../../../Compiler/Link/proofs/num_again.bend as Ag
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/num.bend as N
 import ./turns.bend as Tn
 import ./laws.bend as La
 

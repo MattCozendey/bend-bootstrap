@@ -62,11 +62,6 @@ def pieces.after(+t: Tn.Turn, +us: Tn.Turns(), +ts: Tn.Turns(), +bs: Se.Pieces()
 def as.bytes(-a: Se.Bytes(), -b: Se.Bytes(), h: {a == b : La.Bytes()}) -> {a == b : Se.Bytes()}:
   h
 
-def fits.of(-t: Tn.Turn, -us: Tn.Turns(), r: Tn.Right(Con{t, us})) -> {Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) == True{} : Bool}:
-  (_, r1) = r
-  (a, _) = r1
-  a
-
 # the module that the host has. m: the module that a fresh compile gives
 def host.has(+t: Tn.Turn, +us: Tn.Turns(), +ts: Tn.Turns(), +bs: Se.Pieces(), +r: Tn.Right(Con{t, us}), a: La.After(us, ts), +p: Se.Bytes(), e: {Lk.Linked.bytes(Tn.Turns.linked(Con{t, us})) == p : Se.Bytes()}) -> {Sp.Host.join(Sp.Host.patches(Tn.Turn.patches(t, us), Tn.Turns.pieces(ts, bs))) == p : Se.Bytes()}:
   %Equal.sym(Se.Pieces(), Sp.Host.patches(Tn.Turn.patches(t, us), Tn.Turns.pieces(ts, bs)), Tn.Turns.pieces(Con{t, us}, Before(us, ts, bs)), pieces.after(t, us, ts, bs, a)) : {Sp.Host.join(_) == p : Se.Bytes()}

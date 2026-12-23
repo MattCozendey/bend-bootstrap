@@ -5,19 +5,13 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Drive/proofs/tab_kit.bend as B
-import ../../Drive/proofs/tab_nat.bend as W
 import ./specs.bend as Ps
 import ./run_kind.bend as K
-import ./run_less.bend as L
-import ./run_mono.bend as Mo
 import ./run_mask.bend as M
 import ./run_ops.bend as O
 import ./run_codes.bend as C
 import ./run_outs.bend as Ou
 import ./run_nodes.bend as N
-
-def Fits(-c: Cd.Code, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>) -> Data:
-  Ou.Fits(c, kd, X)
 
 # the two codes of a match give a term, and so does the match
 def kd.of(-c: Cd.Code, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, h: Ou.Fits(c, kd, X)) -> K.Kd(c, kd, X, False{}):

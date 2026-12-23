@@ -13,7 +13,6 @@ import ../../Drive/proofs/den.bend as D
 import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run.bend as N
 import ../../Drive/proofs/tab_kit.bend as Tk
-import ../../Drive/proofs/code_sym.bend as Sy
 import ../../Drive/proofs/code_two.bend as Two
 # the law val.term is filled in this file
 import ../../Drive/proofs/val_den.bend as Vd

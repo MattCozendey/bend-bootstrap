@@ -5,7 +5,6 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Drive/proofs/tab_kit.bend as B
-import ../../Drive/proofs/tab_nat.bend as W
 import ./specs.bend as Ps
 import ./run_kind.bend as K
 import ./run_less.bend as L

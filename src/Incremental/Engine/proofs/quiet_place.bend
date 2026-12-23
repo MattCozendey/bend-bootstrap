@@ -6,7 +6,6 @@
 
 import Base
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk

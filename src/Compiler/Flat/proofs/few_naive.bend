@@ -14,7 +14,6 @@ import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
 import ../../Runtime/proofs/gc_lin.bend as L
 import ./few_names.bend as N
-import ./few_emit.bend as E
 import ./few_select.bend as S
 import ./few_flat.bend as F
 import ./few_ops.bend as O

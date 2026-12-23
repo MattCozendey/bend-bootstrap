@@ -8,9 +8,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Link/proofs/num_made.bend as Mk
-import ../../../Compiler/shared/wasm/kit.bend as K
 import ./turns.bend as Tn
 import ./laws.bend as La
 import ./turn_homes.bend as Th

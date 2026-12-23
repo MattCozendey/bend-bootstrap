@@ -6,8 +6,6 @@ import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Drive/proofs/tab_kit.bend as B
-import ./specs.bend as Ps
 import ./run_kind.bend as K
 import ./run_mask.bend as M
 import ./run_codes.bend as C

@@ -31,7 +31,6 @@ import ./turn_homes.bend as Th
 import ./one_tries.bend as Tr
 import ./one_numbers.bend as One
 import ./all_labels.bend as Al
-import ./host_fns.bend as Fn
 import ./host_turn.bend as T
 import ./host_good.bend as Gd
 import ./quiet_out.bend as Q

@@ -11,9 +11,6 @@ import ../../Drive/proofs/tab_nat.bend as W
 import ./run_kind.bend as K
 import ./run_less.bend as L
 
-def Mask() -> Data:
-  List<&2, Bool>
-
 # how many variables m has
 def count(m: List<&2, Bool>) -> Nat:
   match m:
@@ -89,26 +86,12 @@ def count.or(a: List<&2, Bool>, b: List<&2, Bool>) -> W.Le(count(a), count(Nv.Ma
     case Con{False{}, xs} Con{False{}, ys}:
       count.or(xs, ys)
 
-def good.con(x: Bool, m: List<&2, Bool>, h: K.True(good(m)), n: @e: {m == Nil{} : List<&2, Bool>} -> K.True(x)) -> K.True(good(Con{x, m})):
-  match m:
-    case Nil{}:
-      n({==})
-    case Con{_, _}:
-      h
-
 def true.or.l(x: Bool, -y: Bool, h: K.True(x)) -> K.True(Bool.or(x, y)):
   match x:
     case True{}:
       {==}
     case False{}:
       B.ff(K.True(Bool.or(False{}, y)), h)
-
-def true.or.r(x: Bool, -y: Bool, h: K.True(y)) -> K.True(Bool.or(x, y)):
-  match x:
-    case True{}:
-      {==}
-    case False{}:
-      h
 
 def or.good(a: List<&2, Bool>, b: List<&2, Bool>, h: K.True(good(a)), g: K.True(good(b))) -> K.True(good(Nv.Mask.or(a, b))):
   match a b:

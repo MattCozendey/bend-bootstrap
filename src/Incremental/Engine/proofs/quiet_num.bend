@@ -15,7 +15,6 @@ import ../../../Compiler/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Link/proofs/num_hash.bend as Hs
 import ../../../Compiler/Link/proofs/num_mem.bend as Me
 import ../../../Compiler/Link/proofs/num_rel.bend as Re
-import ../../../Compiler/Link/proofs/num_where.bend as Wh
 import ../../../Compiler/Link/proofs/num_old.bend as Ol
 import ../../../Compiler/Link/proofs/num_count.bend as Co
 import ../../../Compiler/Link/proofs/num_pages.bend as Pa

@@ -8,7 +8,6 @@ import ../../Face/impl.bend as Fc
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Drive/proofs/den.bend as D
-import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run_lists.bend as Li
 import ./specs.bend as Ps
 

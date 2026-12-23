@@ -337,13 +337,6 @@ def held.list(n: Nat, m: Nat, l: W.Le(n, m)) -> MLe(K.Sh.held(Some{K.Sh.list{n}}
     case 1n+_ 1n+_:
       l
 
-def held.nil(n: Nat, e: {n == 0n : Nat}) -> MLe(K.Sh.held(Some{K.Sh.list{n}}), Some{K.Sh.nil{}}):
-  match n:
-    case 0n:
-      Unit{}
-    case 1n+(+p):
-      nat.no(MLe(Some{K.Sh.list{1n+p}}, Some{K.Sh.nil{}}), p, e)
-
 def held.con(n: Nat, +b: K.Sh, l: Le(K.Sh.list{Ps.Nat.less(n)}, b)) -> MLe(K.Sh.held(Some{K.Sh.list{n}}), Some{K.Sh.list{1n+K.Sh.size(b)}}):
   match n:
     case 0n:

@@ -12,17 +12,11 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/numbers.bend as Nb
-import ../../../Compiler/Link/proofs/num_order.bend as O
 import ../../../Compiler/Link/proofs/num_sorted.bend as S
-import ../../../Compiler/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Link/proofs/num_labels.bend as L
-import ../../../Compiler/Link/proofs/num_first.bend as Fi
 import ../../../Compiler/Link/proofs/label_laws.bend as Ll
-import ../../../Compiler/shared/wasm/kit.bend as K
-import ./turns.bend as Tn
 import ./laws.bend as La
-import ./all_labels.bend as Al
 
 def Name() -> Data:
   List<&2, Word(8n)>

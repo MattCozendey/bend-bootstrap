@@ -28,9 +28,6 @@ def Le(a: Nat, b: Nat) -> Data:
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
 
-def Mask() -> Data:
-  List<&2, Bool>
-
 def Len(s: List<&2, Bool>) -> Nat:
   List.length(&2, Bool, s)
 
@@ -445,22 +442,6 @@ def leaf.of.under(o: Nv.Ops, -t: Bool, -c: Cd.Code, +most: Nat, h: A.Under(c, mo
   match o:
     case Nv.Ops{+ops, +p, _}:
       ops.under(ops, Cd.Code.push{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [p], Cd.Code.cut{[Nv.Atom.e()], c}}, most, (K.le.of_zero(most), ({==}, h)))
-
-# the instructions that take a pair in one entry apart ask for 40 words
-def args.words(ds: List<&2, Nv.Pend>, -p: Cd.Atom, -n: Nat, +ops: List<&2, Nv.Op>, me: Me()) -> Le(Nat.add(3n, Words(Nv.Pend.args.ops(ds, p, n, ops))), Nat.add(Pw(ds, me), Nat.add(3n, Ops.words(ops)))):
-  match ds me:
-    case Con{Nv.Pend.two{_}, _} _:
-      Li.lin([Ops.words(ops)], Nil{}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.v{0n}}}}}}}, Li.Ex.add{Li.Ex.k{43n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, {==}, {==})
-    case Con{Nv.Pend.arg{_}, _} _:
-      Li.lin([Ops.words(ops)], Nil{}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, {==}, {==})
-    case Con{Nv.Pend.field{_}, _} _:
-      Li.lin([Ops.words(ops)], Nil{}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, {==}, {==})
-    case Con{Nv.Pend.fields{_, _}, _} _:
-      Li.lin([Ops.words(ops)], Nil{}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, {==}, {==})
-    case Nil{} Some{_}:
-      Li.lin([Ops.words(ops)], Nil{}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, {==}, {==})
-    case Nil{} None{}:
-      K.le.refl(3n+Ops.words(ops))
 
 # c with the arguments that wait costs as much more as they bring
 def leaf.cost(ds: List<&2, Nv.Pend>, me: Me(), +c: Cd.Code) -> Le(C.Code.cost(Nv.Pend.leaf(ds, me, c), C.Pend.near(ds, me)), Nat.add(Pw(ds, me), C.Code.cost(c, False{}))):
@@ -1388,10 +1369,6 @@ def arg.front(ds: List<&2, Nv.Pend>, +me: Me(), +s: List<&2, Bool>, +d: Cd.Code,
 def zero.plus(o: Nv.Out, +W: Nat, -most: Nat, h: Fit(o, False{}, Nat.add(W, 0n), W, most)) -> Fit(o, False{}, W, W, most):
   %K.add.zero(W) : Fit(o, False{}, _, W, most)
   h
-
-# a frame of the code f that has the value and the environment of x
-def then.cost(-f: Cd.Code, +x: Cd.Code) -> Le(C.Code.cost(Nv.Code.then(f, x), False{}), 3n+C.Code.cost(x, False{})):
-  K.le.refl(3n+C.Code.cost(x, False{}))
 
 # both codes of a term, one in a frame: f is the code of the frame, from the code x with
 # the words Wx, and c the one that runs first

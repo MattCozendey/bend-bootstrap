@@ -16,11 +16,9 @@ import ../../../Compiler/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Link/proofs/num_made.bend as Mk
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../impl.bend as Inc
 import ../impl.bend as En
 import ../spec.bend as Sp
-import ./moves.bend as Mv
 import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La

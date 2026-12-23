@@ -115,13 +115,6 @@ def funcs.keep(fs: List<&2, Lk.Func>, +us: Tn.Users(), +m: En.Moves, +s: Nt.Side
     case Con{+f, +rest}:
       funcs.keep(rest, us, En.Func.move(f, us, m), s, k, move.keep(f, us, m, s, k, e))
 
-def puts.good(ps: List<&2, Lk.Put>, +us: Tn.Users(), +m: En.Moves, g: Good(m)) -> Good(En.Puts.moves(ps, us, m)):
-  match ps:
-    case Nil{}:
-      g
-    case Con{Lk.Put{+f, _}, +rest}:
-      puts.good(rest, us, En.Func.move(f, us, m), move.good(f, us, m, g))
-
 def puts.keep(ps: List<&2, Lk.Put>, +us: Tn.Users(), +m: En.Moves, +s: Nt.Side, +k: Name(), e: T(Has(m, s, k))) -> T(Has(En.Puts.moves(ps, us, m), s, k)):
   match ps:
     case Nil{}:

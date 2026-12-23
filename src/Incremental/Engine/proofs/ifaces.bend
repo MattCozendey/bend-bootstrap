@@ -16,7 +16,6 @@ import ../../../Compiler/Build/proofs/code.bend as Co
 import ../impl.bend as Eg
 import ./sets.bend as St
 import ./same.bend as Sm
-import ./diff.bend as Df
 
 # The test
 # --------

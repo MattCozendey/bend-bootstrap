@@ -23,7 +23,6 @@ import ../../../Compiler/Link/proofs/num_step.bend as Sp
 import ../../../Compiler/Link/proofs/num_old.bend as Ol
 import ../../../Compiler/Link/proofs/num_pages.bend as Pa
 import ../../../Compiler/Link/proofs/num_members.bend as Mb
-import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as N
 import ./turns.bend as Tn
 import ./laws.bend as La

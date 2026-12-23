@@ -8,7 +8,6 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../impl.bend as Inc
 import ../impl.bend as En
 import ../spec.bend as Sp

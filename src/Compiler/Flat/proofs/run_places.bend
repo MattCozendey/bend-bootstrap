@@ -19,10 +19,8 @@ import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run.bend as N
 import ../../Drive/proofs/run_spec.bend as S
 import ../../Drive/proofs/made_names.bend as Mn
-import ../../Drive/proofs/tab_kit.bend as B
 import ../../Drive/proofs/tab_nat.bend as W
 import ../impl.bend as Fa
-import ./plain.bend as Pl
 import ./specs.bend as Ps
 import ./run_kind.bend as K
 import ./run_spec.bend as Pr

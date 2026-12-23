@@ -11,7 +11,6 @@ import ../../Levels/impl.bend as Lv
 import ../../Drive/proofs/tab_kit.bend as B
 import ../../Drive/proofs/tab_nat.bend as W
 import ../impl.bend as Fa
-import ./specs.bend as Ps
 import ./run_code.bend as C
 
 # Numbers

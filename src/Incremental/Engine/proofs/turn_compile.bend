@@ -13,7 +13,6 @@ import ../../../Compiler/Link/numbers.bend as Nb
 import ../../../Compiler/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/shared/wasm/kit.bend as K
 import ../impl.bend as En
 import ../spec.bend as Sp
 import ./ops.bend as Op
@@ -23,16 +22,6 @@ import ./turn_new.bend as Nw
 import ./turn_of.bend as Of
 # the proof of a law that is used here
 import ./prog_laws.bend as Pr
-
-def Walk.rank(w: Bd.Walk<En.Engine>) -> Nat:
-  match w:
-    case Bd.Walk{_, _, k, _, _}:
-      k
-
-def Walk.list(w: Bd.Walk<En.Engine>) -> List<&2, Nt.Home>:
-  match w:
-    case Bd.Walk{_, _, _, ts, _}:
-      ts
 
 # the operations after the engine was asked for the homes as have the same book
 def asks.same(+as: List<&2, Nt.Home>, +h: Op.Ops(), +ds: List<&2, Bk.Def>, e: Op.Same(ds, h)) -> Op.Same(ds, Op.asks(as, h)):

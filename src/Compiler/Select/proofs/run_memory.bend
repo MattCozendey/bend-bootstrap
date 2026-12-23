@@ -19,7 +19,6 @@ import ../../Runtime/proofs/gc_fits.bend as Ft
 import ../../Runtime/proofs/gc_mem.bend as M
 import ./spec.bend as Sp
 import ./sim_spec.bend as Ss
-import ./run_flow.bend as Rf
 import ./run_goes.bend as Rg
 import ./run_answers.bend as An
 

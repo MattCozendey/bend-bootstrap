@@ -18,7 +18,6 @@ import ../../Face/impl.bend as Fc
 import ../impl.bend as Fa
 import ./bytes.bend as By
 import ./bytes_spec.bend as Bs
-import ./plain.bend as Pl
 import ./slim.bend as Sm
 import ./spec.bend as Sp
 import ./weight_place.bend as Pc

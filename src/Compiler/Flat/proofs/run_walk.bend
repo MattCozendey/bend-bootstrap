@@ -24,7 +24,6 @@ import ./run_codes.bend as C
 import ./run_outs.bend as Ou
 import ./run_nodes.bend as N
 import ./run_apps.bend as A
-import ./run_terms.bend as Te
 import ./run_term.bend as T
 import ./run_known.bend as Kn
 
