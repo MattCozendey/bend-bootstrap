@@ -9,8 +9,8 @@ import ../Eval/impl.bend as Ev
 # The kernel's live check (bend/bend2/bendtt.lean, Termination) as Bend functions, def for
 # def: Def.is_live(ds, i, v) is Term.tree of the kernel on the body v of the def at the index
 # i. The three defs Pat.cmp, Pat.fields and Pat.visit of the kernel call each other, so here
-# they are one def, Pat.walk, with the one that it runs as an argument. A def here works out
-# each part that a case may need before it picks one.
+# they are one def, Pat.walk, with the one that it runs as an argument. A def here reads a part
+# only where the kernel's def reads it.
 
 # Types
 # -----
@@ -60,12 +60,20 @@ type Walked is Data:
 # Uses
 # ----
 
-def Nat.when(b: Bool, n: Nat) -> Nat:
+def Nat.when(b: Bool, n: Unit -> Nat) -> Nat:
   match b:
     case True{}:
-      n
+      n(Unit{})
     case False{}:
       0n
+
+# a, or else b, which is read only when a is False
+def Bool.or_else(a: Bool, b: Unit -> Bool) -> Bool:
+  match a:
+    case True{}:
+      True{}
+    case False{}:
+      b(Unit{})
 
 def Term.uses.var(is_i: Bool) -> Nat:
   match is_i:
@@ -82,13 +90,13 @@ def Term.uses(t: Bk.Term, +i: Nat) -> Nat:
     case Bk.Term.Ann{x, _}:
       Term.uses(x, i)
     case Bk.Term.Let{q, v, f}:
-      Nat.add(Nat.when(Ev.Quan.live(q), Term.uses(v, i)), Term.uses(f, 1n+i))
+      Nat.add(Nat.when(Ev.Quan.live(q), u => Term.uses(v, i)), Term.uses(f, 1n+i))
     case Bk.Term.Lam{_, f}:
       Term.uses(f, 1n+i)
     case Bk.Term.App{q, f, x}:
-      Nat.add(Term.uses(f, i), Nat.when(Ev.Quan.live(q), Term.uses(x, i)))
+      Nat.add(Term.uses(f, i), Nat.when(Ev.Quan.live(q), u => Term.uses(x, i)))
     case Bk.Term.Tup{q, a, b}:
-      Nat.add(Nat.when(Ev.Quan.live(q), Term.uses(a, i)), Term.uses(b, i))
+      Nat.add(Nat.when(Ev.Quan.live(q), u => Term.uses(a, i)), Term.uses(b, i))
     case Bk.Term.Prj{h}:
       Term.uses(h, i)
     case Bk.Term.Mat{_, h, m}:
@@ -241,62 +249,79 @@ def Cmp.then(o: Cmp, r: Cmp) -> Cmp:
     case GT{}:
       GT{}
 
-# the path of the first field that may be bigger, when fields gave one
-def Walked.path(w: Walked) -> List<&2, Bool>:
-  match w:
-    case Walked.bad{path}:
-      path
-    case _:
-      Nil{}
-
-# cmp of the kernel, from what fields gave on p and from what visit gave on p's second part
-def Pat.walk.cmp(fields: Walked, is_pair: Bool, visit: Walked) -> Walked:
-  match fields is_pair visit:
-    case Walked.cmp{o} _ _:
-      Walked.cmp{o}
-    case Walked.bad{_} True{} Walked.bool{True{}}:
+# cmp of the kernel, from what visit gave on the second part of p
+def Pat.walk.visited(visit: Walked) -> Walked:
+  match visit:
+    case Walked.bool{True{}}:
       Walked.cmp{LT{}}
-    case _ _ _:
+    case _:
+      Walked.cmp{GT{}}
+
+# cmp of the kernel, from what fields gave on p: visit runs only after a field that may be
+# bigger
+def Pat.walk.cmp(fields: Walked, visit: List<&2, Bool> -> Walked) -> Walked:
+  match fields:
+    case Walked.cmp{o}:
+      Walked.cmp{o}
+    case Walked.bad{bad}:
+      Pat.walk.visited(visit(bad))
+    case Walked.bool{_}:
       Walked.cmp{GT{}}
 
 # how a pair's first field compares: by cmp when it is live, else eq only when it is the
 # variable that the case tree bound there
-def Pat.walk.first(live: Bool, cmp: Walked, at: Bool) -> Cmp:
-  match live cmp at:
-    case True{} Walked.cmp{o} _:
-      o
-    case False{} _ True{}:
-      EQ{}
-    case _ _ _:
-      GT{}
+def Pat.walk.first(live: Bool, cmp: Unit -> Walked, at: Unit -> Bool) -> Walked:
+  match live:
+    case True{}:
+      cmp(Unit{})
+    case False{}:
+      Walked.bool{at(Unit{})}
 
-# fields of the kernel on a pair, from how its first field compares and from what fields
-# gave on its second part
-def Pat.walk.pair(o: Cmp, first: List<&2, Bool>, rest: Walked) -> Walked:
-  match o rest:
-    case GT{} _:
-      Walked.bad{first}
-    case p Walked.cmp{r}:
-      Walked.cmp{Cmp.then(p, r)}
-    case _ w:
+# fields of the kernel on a pair, from how its first field compares: its second part is
+# read only when the first field is not bigger
+def Pat.walk.pair(first: Walked, path: List<&2, Bool>, rest: Cmp -> Walked) -> Walked:
+  match first:
+    case Walked.cmp{GT{}}:
+      Walked.bad{path}
+    case Walked.cmp{o}:
+      rest(o)
+    case Walked.bool{True{}}:
+      rest(EQ{})
+    case _:
+      Walked.bad{path}
+
+def Pat.walk.then(o: Cmp, rest: Walked) -> Walked:
+  match rest:
+    case Walked.cmp{r}:
+      Walked.cmp{Cmp.then(o, r)}
+    case w:
       w
 
-# fields of the kernel: eq at the piece itself, else what the pair gave
-def Pat.walk.fields(at: Bool, pair: Walked) -> Walked:
+# fields of the kernel: eq at the piece itself, else what the pair gives
+def Pat.walk.fields(at: Bool, pair: Unit -> Walked) -> Walked:
   match at:
     case True{}:
       Walked.cmp{EQ{}}
     case False{}:
-      pair
+      pair(Unit{})
 
-# visit of the kernel on a pair, from how x compares to its first part and from what visit
-# gave on its second part
-def Pat.walk.visit(is_bad: Bool, cmp: Walked, rest: Walked) -> Walked:
-  match is_bad cmp rest:
-    case False{} Walked.cmp{o} Walked.bool{r}:
-      Walked.bool{Bool.not(Cmp.is_gt(o)) || r}
-    case _ _ w:
-      w
+def Pat.walk.found(cmp: Walked, rest: Unit -> Walked) -> Walked:
+  match cmp:
+    case Walked.cmp{GT{}}:
+      rest(Unit{})
+    case Walked.cmp{_}:
+      Walked.bool{True{}}
+    case _:
+      rest(Unit{})
+
+# visit of the kernel on a pair: x against its first part, unless that is the field that
+# failed, and then its second part
+def Pat.walk.visit(is_bad: Bool, cmp: Unit -> Walked, rest: Unit -> Walked) -> Walked:
+  match is_bad:
+    case True{}:
+      rest(Unit{})
+    case False{}:
+      Pat.walk.found(cmp(Unit{}), rest)
 
 # cmp, fields and visit of the kernel. step is 1 for cmp and 0 for the two others, so that
 # cmp may call fields on its own pattern
@@ -311,34 +336,32 @@ def Pat.walk(
 ) -> Walked:
   match p step mode x:
     case Pat.hole{} 1n+z Walk.cmp{} _:
-      Pat.walk.cmp(Pat.walk(p, z, Walk.fields{}, g, j, path, x), False{}, Walked.bool{False{}})
+      Pat.walk.cmp(Pat.walk(p, z, Walk.fields{}, g, j, path, x), bad => Walked.bool{False{}})
     case Pat.pair{_, b} 1n+z Walk.cmp{} _:
-      +fields = Pat.walk(p, z, Walk.fields{}, g, j, path, x)
       Pat.walk.cmp(
-        fields,
-        True{},
-        Pat.walk(b, 0n, Walk.visit{Walked.path(fields)}, g, j, Con{True{}, path}, x)
+        Pat.walk(p, z, Walk.fields{}, g, j, path, x),
+        bad => Pat.walk(b, 0n, Walk.visit{bad}, g, j, Con{True{}, path}, x)
       )
     case Pat.pair{a, b} _ Walk.fields{} Bk.Term.Tup{q, +xa, xb}:
       Pat.walk.fields(
         Guard.at(g, j, path, x),
-        Pat.walk.pair(
+        u => Pat.walk.pair(
           Pat.walk.first(
             Ev.Quan.live(q),
-            Pat.walk(a, 1n, Walk.cmp{}, g, j, Con{False{}, path}, xa),
-            Guard.at(g, j, Con{False{}, path}, xa)
+            v => Pat.walk(a, 1n, Walk.cmp{}, g, j, Con{False{}, path}, xa),
+            v => Guard.at(g, j, Con{False{}, path}, xa)
           ),
           Con{False{}, path},
-          Pat.walk(b, 0n, Walk.fields{}, g, j, Con{True{}, path}, xb)
+          o => Pat.walk.then(o, Pat.walk(b, 0n, Walk.fields{}, g, j, Con{True{}, path}, xb))
         )
       )
     case _ _ Walk.fields{} _:
-      Pat.walk.fields(Guard.at(g, j, path, x), Walked.bad{path})
+      Pat.walk.fields(Guard.at(g, j, path, x), u => Walked.bad{path})
     case Pat.pair{a, b} _ Walk.visit{+bad} _:
       Pat.walk.visit(
         Path.is_eq(bad, Con{False{}, path}),
-        Pat.walk(a, 1n, Walk.cmp{}, g, j, Con{False{}, path}, x),
-        Pat.walk(b, 0n, Walk.visit{bad}, g, j, Con{True{}, path}, x)
+        u => Pat.walk(a, 1n, Walk.cmp{}, g, j, Con{False{}, path}, x),
+        u => Pat.walk(b, 0n, Walk.visit{bad}, g, j, Con{True{}, path}, x)
       )
     case Pat.hole{} _ Walk.visit{_} _:
       Walked.bool{False{}}
@@ -366,10 +389,10 @@ def Cols.at(cols: List<&2, Bool>, j: Nat) -> Maybe<&2, Bool>:
       Cols.at(rest, i)
 
 # an argument against its column: gt when the column is not of its liveness; a dead one is eq
-def Arg.cmp.of(col: Maybe<&2, Bool>, live: Bool, cmp: Cmp) -> Cmp:
+def Arg.cmp.of(col: Maybe<&2, Bool>, live: Bool, cmp: Unit -> Cmp) -> Cmp:
   match col live:
     case Some{True{}} True{}:
-      cmp
+      cmp(Unit{})
     case Some{False{}} False{}:
       EQ{}
     case _ _:
@@ -378,12 +401,12 @@ def Arg.cmp.of(col: Maybe<&2, Bool>, live: Bool, cmp: Cmp) -> Cmp:
 def Arg.cmp(+g: Guard, +j: Nat, a: Ev.Arg) -> Cmp:
   match g a:
     case Guard{_, _, cols, _, _} Ev.Arg{q, x}:
-      Arg.cmp.of(Cols.at(cols, j), Ev.Quan.live(q), Pat.cmp(Guard.pat(g, j), g, j, Nil{}, x))
+      Arg.cmp.of(Cols.at(cols, j), Ev.Quan.live(q), u => Pat.cmp(Guard.pat(g, j), g, j, Nil{}, x))
 
-def Arg.descend.pick(o: Cmp, rest: Cmp) -> Cmp:
+def Arg.descend.pick(o: Cmp, rest: Unit -> Cmp) -> Cmp:
   match o:
     case EQ{}:
-      rest
+      rest(Unit{})
     case p:
       p
 
@@ -393,7 +416,7 @@ def Arg.descend(xs: List<&2, Ev.Arg>, +g: Guard, +j: Nat) -> Cmp:
     case Nil{}:
       EQ{}
     case Con{x, rest}:
-      Arg.descend.pick(Arg.cmp(g, j, x), Arg.descend(rest, g, 1n+j))
+      Arg.descend.pick(Arg.cmp(g, j, x), u => Arg.descend(rest, g, 1n+j))
 
 # Calls
 # -----
@@ -415,17 +438,24 @@ def Book.index(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
     case Con{Bk.Def{n, _, _, _}, rest}:
       Book.index.if(Sd.Name.is_eq(n, k), Book.index(rest, k))
 
-def Term.called.at(index: Maybe<&2, Nat>, +self: Nat, descent: Cmp) -> Bool:
+def Term.called.own(is_self: Bool, descent: Unit -> Cmp) -> Bool:
+  match is_self:
+    case True{}:
+      Cmp.is_lt(descent(Unit{}))
+    case False{}:
+      False{}
+
+def Term.called.at(index: Maybe<&2, Nat>, +self: Nat, descent: Unit -> Cmp) -> Bool:
   match index:
     case None{}:
       False{}
     case Some{+i}:
-      Nat.is_lt(i, self) || (Nat.is_eq(i, self) && Cmp.is_lt(descent))
+      Bool.or_else(Nat.is_lt(i, self), u => Term.called.own(Nat.is_eq(i, self), descent))
 
 def Term.called.head(head: Bk.Term, xs: List<&2, Ev.Arg>, +g: Guard) -> Bool:
   match head g:
     case Bk.Term.Ref{k} Guard{ds, self, _, _, _}:
-      Term.called.at(Book.index(ds, k), self, Arg.descend(xs, g, 0n))
+      Term.called.at(Book.index(ds, k), self, u => Arg.descend(xs, g, 0n))
     case _ _:
       True{}
 
@@ -492,21 +522,21 @@ def Guard.hit(g: Guard, tag: Maybe<&2, Piece>, k: List<&2, Word(8n)>) -> Guard:
 def Term.live(t: Bk.Term, +g: Guard, top: Bool) -> Bool:
   match t:
     case Bk.Term.App{+q, +f, +x}:
-      (Bool.not(top) || Term.called(g, Bk.Term.App{q, f, x}))
+      Bool.or_else(Bool.not(top), u => Term.called(g, Bk.Term.App{q, f, x}))
       && Term.live(f, g, False{})
-      && (Bool.not(Ev.Quan.live(q)) || Term.live(x, g, True{}))
+      && Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Term.live(x, g, True{}))
     case Bk.Term.Ref{k}:
-      Bool.not(top) || Term.called(g, Bk.Term.Ref{k})
+      Bool.or_else(Bool.not(top), u => Term.called(g, Bk.Term.Ref{k}))
     case Bk.Term.Ann{x, _}:
       Term.live(x, g, True{})
     case Bk.Term.Let{+q, v, +f}:
       Quan.allows(q, Term.uses(f, 0n))
-      && (Bool.not(Ev.Quan.live(q)) || Term.live(v, g, True{}))
+      && Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Term.live(v, g, True{}))
       && Term.live(f, Guard.bind(g, None{}), True{})
     case Bk.Term.Lam{q, +f}:
       Quan.allows(q, Term.uses(f, 0n)) && Term.live(f, Guard.bind(g, None{}), True{})
     case Bk.Term.Tup{q, a, b}:
-      (Bool.not(Ev.Quan.live(q)) || Term.live(a, g, True{})) && Term.live(b, g, True{})
+      Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Term.live(a, g, True{})) && Term.live(b, g, True{})
     case Bk.Term.Prj{h}:
       Term.live(h, g, True{})
     case Bk.Term.Mat{_, h, m}:
@@ -518,12 +548,12 @@ def Term.live(t: Bk.Term, +g: Guard, top: Bool) -> Bool:
     case _:
       True{}
 
-def Term.tree.app(node: Bool, tree: Bool, live: Bool) -> Bool:
+def Term.tree.app(node: Bool, tree: Unit -> Bool, live: Unit -> Bool) -> Bool:
   match node:
     case True{}:
-      tree
+      tree(Unit{})
     case False{}:
-      live
+      live(Unit{})
 
 def Guard.tags(g: Guard) -> List<&2, Maybe<&2, Piece>>:
   match g:
@@ -567,8 +597,8 @@ def Term.tree(t: Bk.Term, +g: Guard, +ps: List<&2, Maybe<&2, Piece>>) -> Bool:
     case Bk.Term.App{+q, +f, Bk.Term.Var{+v}}:
       Term.tree.app(
         Term.node(Bk.Term.App{q, f, Bk.Term.Var{v}}),
-        Term.tree(f, g, Con{Tags.at(Guard.tags(g), v), ps}),
-        Term.live(Bk.Term.App{q, f, Bk.Term.Var{v}}, g, True{})
+        u => Term.tree(f, g, Con{Tags.at(Guard.tags(g), v), ps}),
+        u => Term.live(Bk.Term.App{q, f, Bk.Term.Var{v}}, g, True{})
       )
     case u:
       Term.live(u, g, True{})
