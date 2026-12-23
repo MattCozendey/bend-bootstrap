@@ -88,3 +88,11 @@ Follow the `bend2` and the `experimental-bend-spec` skills SKEPTICALLY (see 2.4.
   `wrap`, `unwrap`).
 - **2.5.6** Do not use barrel exports or re-exports (`export { x } from "..."`, `export * from
 "..."`). Import each name from the module that exports it.
+
+## 3. Project
+
+Most information exists in README.md, but this more technical explainer goes here.
+Every component, alone and together must religiously and obssessively follow the 4:
+Speed, Scalability, Traceability, Incrementality.
+When I say it, I really, truly mean it. Get delusional. Don't aim for 2x speedups, aim for 100x speedups. As a formal spec language; so long as the behaviour you need is gated and points at the code it's gating; I couldn't give less of a shit what alien algorithm was implemented. Go crazy with heuristics, go crazy with insanely looking non-human readable chains of pattern matches. The amount of work (especially proofwork) is decidedly a non-factor. 
+Also, as a formal spec language, I'm mostly interested in what frozen laws (if any) changed, updated or were deleted. I do not care for internal lemmas or what proofs look like; and I'm aware speed and scale are empirical metrics not gateable by law. An insight I can offer is to think of data layouts first to an obssessive degree and only then index or cache. Retrieval and indexing, in other words. The goal is swarm usage. A swarm connects-or-creates a server, and uses what every other agent is. That's why we religiously need all these axes.s
