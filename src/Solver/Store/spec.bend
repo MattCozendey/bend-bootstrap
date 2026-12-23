@@ -228,6 +228,32 @@ def Slots.at.go(-V: Data, m: St.Slots<V>, c: Nat, +r: U32) -> Maybe<&2, V>:
 def Slots.at(-V: Data, m: St.Slots<V>, +k: U32) -> Maybe<&2, V>:
   Slots.at.go(V, m, Slots.code(k), U32.shrn(k, 2n))
 
+def Order.at.leaf(same: Bool, nid: U32) -> Maybe<&2, U32>:
+  match same:
+    case True{}:
+      Some{nid}
+    case False{}:
+      None{}
+
+def Order.at.go(o: St.Order, +p: U32, tag: Nat, +rem: U32) -> Maybe<&2, U32>:
+  match o tag:
+    case St.Order.empty{} _:
+      None{}
+    case St.Order.leaf{q, nid} _:
+      Order.at.leaf(U32.is_eq(q, p), nid)
+    case St.Order.node{a, _, _, _} 0n:
+      Order.at.go(a, p, U32.to_nat(U32.shrn(rem, 30n)), U32.shln(rem, 2n))
+    case St.Order.node{_, b, _, _} 1n:
+      Order.at.go(b, p, U32.to_nat(U32.shrn(rem, 30n)), U32.shln(rem, 2n))
+    case St.Order.node{_, _, c, _} 2n:
+      Order.at.go(c, p, U32.to_nat(U32.shrn(rem, 30n)), U32.shln(rem, 2n))
+    case St.Order.node{_, _, _, d} _:
+      Order.at.go(d, p, U32.to_nat(U32.shrn(rem, 30n)), U32.shln(rem, 2n))
+
+# look up place p in the MSB-first 4-way place-order trie
+def Order.at(o: St.Order, +p: U32) -> Maybe<&2, U32>:
+  Order.at.go(o, p, U32.to_nat(U32.shrn(p, 30n)), U32.shln(p, 2n))
+
 # Term head decoding and loose-variable bound
 # -------------------------------------------
 
@@ -1083,11 +1109,23 @@ def Book.Holds(st: St.Store, bk: St.Book, i: S.Instance) -> Type:
           @k: List<&2, Word(8n)> -> {
             Th.Names.has(Instance.open(i), k) == True{} : Bool
           } -> Sigma<U32, nid => Sigma<Name.At(st, nid, k), _ => U32s.In(St.Book.open(bk), nid)>>,
-          _ => @nid: U32 -> U32s.In(St.Book.open(bk), nid) -> Sigma<
-            List<&2, Word(8n)>,
-            k => Sigma<
-              Name.At(st, nid, k),
-              _ => {Th.Names.has(Instance.open(i), k) == True{} : Bool}>>>>>>
+          _ => Sigma<
+            @nid: U32 -> U32s.In(St.Book.open(bk), nid) -> Sigma<
+              List<&2, Word(8n)>,
+              k => Sigma<
+                Name.At(st, nid, k),
+                _ => {Th.Names.has(Instance.open(i), k) == True{} : Bool}>>,
+            _ => @p: U32 -> @nid: U32 -> Sigma<
+              ({Order.at(St.Book.order(bk), p) == Some{nid} : Maybe<&2, U32>} -> Sigma<
+                St.BookEntry,
+                e => Sigma<
+                  {Slots.at(St.BookEntry, St.Book.entries(bk), nid) == Some{e} : Maybe<&2, St.BookEntry>},
+                  _ => {St.BookEntry.place(e) == p : U32}>>),
+              _ => @e: St.BookEntry -> {
+                Slots.at(St.BookEntry, St.Book.entries(bk), nid) == Some{e} : Maybe<&2, St.BookEntry>
+              } -> {St.BookEntry.place(e) == p : U32} -> {
+                Order.at(St.Book.order(bk), p) == Some{nid} : Maybe<&2, U32>
+              }>>>>>>
 
 # book handle b is open in st and holds instance i
 def Holds(st: St.Store, b: St.BookId, i: S.Instance) -> Type:

@@ -45,10 +45,17 @@ type Slots<-V: Data> is Data:
   Slots.empty{}
   Slots.node{val: Maybe<&2, V>, a: Slots<V>, b: Slots<V>, c: Slots<V>, d: Slots<V>}
 
-# a book: a light table from name numbers to defs with places, its def count, and the name
-# numbers that are open (holes)
+# 4-way MSB-first persistent radix trie keyed by place (U32 -> name id), for O(log N) max
+# and predecessor queries on edits
+type Order is Data:
+  Order.empty{}
+  Order.leaf{place: U32, name: U32}
+  Order.node{a: Order, b: Order, c: Order, d: Order}
+
+# a book: a light table from name numbers to defs with places, the inverse place-order index,
+# its def count, and the name numbers that are open (holes)
 type Book is Data:
-  Book{entries: Slots<BookEntry>, count: U32, open: List<&2, U32>}
+  Book{entries: Slots<BookEntry>, order: Order, count: U32, open: List<&2, U32>}
 
 # Reads and kept answers
 # ----------------------
@@ -204,12 +211,17 @@ def BookEntry.place(e: BookEntry) -> U32:
 
 def Book.entries(bk: Book) -> Slots<BookEntry>:
   match bk:
-    case Book{entries, _, _}:
+    case Book{entries, _, _, _}:
       entries
+
+def Book.order(bk: Book) -> Order:
+  match bk:
+    case Book{_, order, _, _}:
+      order
 
 def Book.open(bk: Book) -> List<&2, U32>:
   match bk:
-    case Book{_, _, open}:
+    case Book{_, _, _, open}:
       open
 
 def Answer.goal(a: Answer) -> Goal:

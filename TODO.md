@@ -2,6 +2,7 @@
 
 The one plan of this repository. `README.md` reigns, then `AGENTS.md`, then this file.
 How to use it: take the first item of the queue that is not done. All else waits in "Todos".
+**When two parts of this file disagree, section 1 is right.** Sections 2 to 6 have older notes, and quotes that are kept word for word.
 
 **The goal, as a user sees it:**
 
@@ -47,25 +48,38 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
-| 1 | **The solver in its final shape:** its data layout (1.1), tactics under the Solver Contract, the synth with all its features, and the type of each node for the front end | a new tactic plugs in with no change elsewhere, and a hole gets its body as a witness of `found` | approve the layout and the law statements |
-| 2 | **Flat memory in the backend**, as the layout needs it | the store's tables and texts are flat in a module, with all frozen laws proven again | sweeps, since it touches proven code |
+| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. First a prototype with no proofs, measured on the new store with 20,000 defs | the store's tables and texts are flat in a module, with all frozen laws proven again | sweeps, since it touches proven code |
+| 2 | **The solver in its final shape:** a new solver on the store of 1.1, built beside the old one; tactics under the Solver Contract, the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2), and the type of each node for the front end | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, and the yardstick of 1.7 is met | the statements of new laws |
 | 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver | it gives the book that `bend -o` gives, and an edit of one def works on that def alone | what the law of a front end says |
 | 4 | **Prove the solver** from end to end | `Law.Meets` and the Lean laws of section 4 are proven and frozen | approve the statements |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
-| 6 | **The `bend3` command** | two shells call it at once, with no server running, and one server starts | no |
-| 7 | **Measure the whole workflow**, then fix the worst number | one table: cold, warm, edit, many clients | no |
+| 6 | **The `bend3` command** (1.8) | two shells call it at once, with no server running, and one server starts | the parts of 1.8 that are only proposed |
+| 7 | **Measure the whole workflow**, then fix the worst number | one table: cold, warm, edit, many clients; and its worst number is better than before | no |
 | 8 | **Facts to the backend** | the compile with facts is proven and faster | approve the statements |
 | 9 | **Speed of compiled programs** | the order of 1.5, measured against C | no |
 | 10 | **The first compile** | 10 to 100 times faster than today's 0.5 to 0.6 s for each MB | no |
 
 What "Done when" names is a proposal until the owner approves it as a check.
 
-**The proofs wait for the shape** (item 4 after item 1), since several of them speak of the exact shape of the code: `Represents`, `Law.Meets`, `Law.Keeps`, `Law.Reads`, `Law.Settle`. Those of the theory do not.
+**How item 1 starts** (in progress):
+
+1. **The test program is the store of 1.1,** in `src/Solver/Store/`. Its types, array, finders, and the opening and editing of a book are written and pass Bend's check. They are not proven. They ran in the untrusted Bend only, not yet in a module of our backend.
+2. **"Before":** compile a trial of that store with our own backend (`src/main.wasm`), and take time and memory. The numbers of the untrusted Bend do not count here, since its C writes an array in place already. The trial makes 20,000 small defs, opens them as one book, makes 100 mixed edits, 20 inserts at one place, and 2,000 holes, then adds 1,000 temporary defs and drops them. "Mixed" is: put before, keep and at the end, remove, open a hole, close a hole. A hole is a def whose body is open. The trial is being written for our backend, outside the repository. Take the time of each phase, the memory of the instance, and its live data; the same way for both, in the same minute, the least of five runs.
+3. **"After":** build the prototype in a separate copy of the repository, with no proofs, and run the same trial. The prototype has only arrays of 32-bit numbers and of small rows of fixed size (new, size, read, write, swap, grow), with the bit of 1.2. How the backend finds the array's functions, and where the bit lies, is for the prototype to try.
+4. **Stop.** The owner looks at the two and decides. Only then does the proven backend change, with its proofs.
+
+Lists of bytes (1.2) are a later part of item 1, not of the prototype.
+
+**Why items 5 to 10 are in this order:** 5 needs the solver and the front end; 6 needs 5; 7 needs 6; 8 needs the proofs of 4. Items 9 and 10 come last because the goal at the top of this file needs all the others first.
+
+**Why the front end (3) comes before the proofs of the solver (4):** it is the first user of the solver's types for each node, so it can still change the solver's shape.
+
+**The proofs wait for the shape** (item 4 after item 2), since several of them speak of the exact shape of the code: `Represents`, `Law.Meets`, `Law.Keeps`, `Law.Reads`, `Law.Settle`. Those of the theory do not.
 
 ### 1.1 The shared store: layout first
 
 Today the backend's server and the solver each keep one book, each in its own form, and the
-server takes one command at a time. Everything else rests on this, so it comes first.
+server takes one command at a time. The rest of the solver and the server rest on this. It needs flat memory (item 1) to be fast.
 
 **What the layout must fix.** Measured, on different books and commits:
 
@@ -87,22 +101,22 @@ server takes one command at a time. Everything else rests on this, so it comes f
 **What holds for any layout:**
 
 - **A book is what the files say now.** It is a table from names to defs. Agents own no book.
-- **Many books share equal defs.** Two entry files, two worktrees, or a candidate that the solver tries, are different books. An equal def that rests on equal defs is parsed, checked and optimized once.
+- **Many books share equal defs.** Two entry files, two worktrees, or a candidate that the solver tries, are different books. An equal def that rests on equal defs is parsed, checked and optimized once. The folder that a file lies in must not make two equal defs different (`Law.Reads` up to a renaming, section 4).
 - **Each kept answer names what it read.** One record gives what to ask again, and why.
 - **The laws to state:** `Law.Keeps` and `Law.Reads` (section 4). Not "the answer of a fresh server": that is too strong, since a server that has learned may answer `found` where a fresh one says `unknown`.
 - **Fixed by the frozen statements:** the server's command type `Cmd`. New commands need a second type, and new laws are added beside the old ones.
 
-**The design, accepted by the owner on 2026-12-23.** Not built.
+**The design, accepted by the owner on 2026-12-23.** The store is being written (`src/Solver/Store/`); the solver does not use it yet.
 
 1. **Each different term is stored once,** as four 32-bit numbers: a head (kind, quantity, and one more than its greatest loose variable, 0 when closed) and three parts. Two terms are equal when their numbers are. A finder from content to number compares the four numbers on a match.
 2. **Each name is one number,** for defs and labels, in all parts. A term names a def by its name's number, not by its place, so that books can share it.
-3. **A def is a row** (name, type, body, opaque), stored once too. **A book is a light table** from names to defs, with the place of each def. A second worktree costs the defs that differ.
+3. **A def is a row** (name, type, body, opaque), stored once too. **A book is a light table** from names to defs, with the place of each def, and a mark when a name has more than one def. This table is a tree that books share, not a flat array, so an edit copies one path of it. Only the rows of the store lie in arrays, and the store alone owns those. A second worktree costs the defs that differ.
 4. **Each kept answer lists what it read:** the type of a name, the body of a name, or which of two defs comes first. It counts in each book where those are the same.
 5. **Temporary values** lie past a mark, and go all at once after each question.
 6. **The type of a node,** for the front end, is a column beside the terms. It needs no law: the solver checks what the front end writes.
 7. **A tactic** gets the store, a goal and fuel, and proposes a world, a counterexample, or nothing. Only the proven checker makes a proposal count. Each feature of the synth is a tactic, and the body that it finds is the witness of `found`.
-8. **An edit** puts a def at a place, or removes one. Today's edit cannot remove a def, and puts a new one last, where a def before it cannot call it live.
-9. **The store is an array with one owner.** All of `src` imports Base today, but nothing uses its `Array`. So one file of ours has the array, and only that file changes when `std://` replaces Base. The array is a tree until item 2 of the queue: about 25 times more memory for each new term (estimate), so do not judge speed before that.
+8. **An edit** puts a def at a place, or removes one. Today's edit cannot remove a def, and puts a new one last, where a def before it cannot call it live. A book has an index of its defs by place, so that an edit does not walk the book.
+9. **The store is an array with one owner.** All of `src` imports Base today, but only one file of ours uses its `Array` (`src/Solver/Store/array.bend`), and only that file changes when `std://` replaces Base. The array is a tree until item 1 of the queue: about 25 times more memory for each new term (estimate), so do not judge speed before that.
 
 **Measured on this repository's own kernel book** (105 MB of text, 20,838 defs): 19.3 million terms, 2.0 million different ones; without labels and tuples, which are mostly literals, 6.4 and 1.9 million. That is about 32 MB of terms and 16 MB for the finder. Two versions of the book had 99.2% of their defs equal.
 
@@ -112,7 +126,10 @@ Bend2 has no flat memory in our backend: an array is a tree, and a cell never ch
 of 1.1 cannot be fast without this. The parts, each with its notes in "Todos":
 
 - **Lists of bytes in cells of seven bytes and a link:** a compile takes 23% less time and half the memory, in a prototype.
-- **Update in place what has one owner:** 4 to 5 times on updates of a table, in one test. To decide: who says that a value has one owner. The choices are its kind, a bit in the pointer, or a proven fact.
+- **Update in place what has one owner:** 4 to 5 times on updates of a table, in one test.
+- **Who says that a value has one owner, decided on 2026-12-23: a bit in the pointer,** set when the value is shared. A write to a shared array copies it first. It is right for each program, also for one that nobody has checked, and the laws of the compiler cover those. Types alone are not enough, for the same reason.
+- **Facts come on top later** (item 8): where the solver has proven one owner, the test goes away. The bit stays for all other code.
+- **The bad case of the bit:** a program that shares an array and writes to it, again and again, copies all of it each time. The trace is to show where.
 - **Arrays as flat memory:** this is the 540 times of `editdist` too. It needs the update in place.
 
 ### 1.3 The server and its root
@@ -129,10 +146,10 @@ of 1.1 cannot be fast without this. The parts, each with its notes in "Todos":
 
 - **It has two jobs.** Parse: text to a tree. Elaborate: that tree to the kernel's form, with datatypes as pairs and tags, matches as the kernel's matches, and a copy of each template.
 - **It needs a checker inside it.** To elaborate, it must know the type of each node. `bend -o` takes them from Bend's JS check. Ours takes them from the solver, so that one check serves both. This is why the solver comes first.
-- **Not tried yet:** Bend's types and the kernel's types have different forms. Test a few hard cases early.
+- **Not tried yet:** Bend's types and the kernel's types have different forms. Test a few hard cases during item 2, since a bad result changes the solver's shape.
 - **Today's Bend2 syntax first.** The syntax of section 5 comes after. A tree with no syntax in it, between the two jobs, keeps the second job as it is.
 - **It keeps the place of each def and term in the source**, for traces and messages.
-- **It writes a comparison for a literal pattern.** A match on `32n` costs the square of the literal today.
+- **It writes a comparison for a literal pattern.** A match on `32n` costs the square of the literal today. **Open:** `bend -o` does not do this, so the book is then not the one that item 3 asks for. The owner is to say if the two must be the same, or only mean the same.
 - **Its law is open:** the kernel has no source syntax, so there is nothing to be equal to.
 
 ### 1.5 Speed of compiled programs: the order
@@ -154,7 +171,45 @@ Before the first of them: profile `gameoflife` and `kmeans`, which are 52 and 84
 Order of the proofs: the Bend copy of the theory is the kernel's; the lemmas on typing; the typing
 rules on values; a check reads only what it logs; then the tables give `Tied`; `Prove.Sound`;
 `Law.Meets`; `Law.Keeps`; `Law.Reads`; `Law.Settle`; then the Lean law. Until then each answer of
-the solver is a hint. A `none` needs the second law (`counter_has_no_proof`), which is in doubt.
+the solver is a hint. The law speaks of a question with the tag `obey`. A `none` needs the second law (`counter_has_no_proof`), which is in doubt.
+
+### 1.7 The solver: its shape, and how to judge it
+
+Agreed on 2026-12-23. None of it is built or measured.
+
+**Never do the same work twice.** The typing rules are about 5% of a check in the last profile; most of the rest is lookups, the collector, names and loading. So:
+
+1. **One check for each shape.** An answer counts for each def and book where all that it read is the same up to one renaming of names and labels. What it did not read does not matter. The labels `Q0`, `Q1` and `Q2` keep their names, and the order of defs is a read. By reading, the rules of the kernel only ask if two names are equal; this is not proven.
+2. **One check for each different term,** not for each def. The hard point: a term with loose variables also depends on their types.
+3. **An equality that was shown is kept,** with what it read.
+4. **Compare in batches:** two terms are equal when their numbers are, so one pass over flat arrays drops most pairs.
+
+**The synth is one lazy tree.** A node is a body with holes, and stands for each way to fill them: a chunk of any size. It is an ordinary term of the store, so equal nodes are stored once.
+
+- **Down** fills a hole. **Up** is anti-unification: many bodies give one general body.
+- **Run the body with its holes.** When a test fails before it reaches a hole, the whole chunk is dead. When it stops at a hole, split that hole next.
+- **A guess gives the order; only a fact cuts.** A guess (such as "this chunk is sorted") may delay a chunk, but never drop it. Otherwise a `none` could be false.
+- **One failure cuts many candidates.** With each hole as its own small def, `Law.Reads` makes a failure count for each candidate that agrees on what it read.
+- **Domain extraction before the search:** put variables for the details that a goal does not seem to need, try to refute the general goal at a low cost, then solve it once for many defs.
+- **Symbolic first, enumeration last,** and the fuel is shared so that no method starves another.
+- The optimizer may use the same tree later, and keep the cheapest of the equal bodies.
+
+**The yardstick.** The old solver stays in the tree until the new one wins on both:
+
+- **Speed:** the old and the new one answer the same questions on the same book, from a fresh start and after an edit. The new one must win on all five test books, against the old one and the JS checker. Judge it after item 1 of the queue.
+- **Synth:** hide each proven body of `src` and search for it again. The new one must find all that `tools/bend-synth` and today's synth find, and more, in less time.
+
+### 1.8 The command
+
+**Decided on 2026-12-23:**
+
+- **Each call is incremental.** There is no separate one-time compile.
+- **The server never changes a file.** A body that was found is printed.
+- **A program that is not proven is refused.** `--allow-unproven` writes the module all the same, and the reply still lists what is not proven.
+- **All work has fuel,** the synth too: assume agents that try things by brute force.
+- **An import and a file name are URLs** (section 5). The command line takes them in item 6. Imports in a file change only with the syntax of section 5, which is not in the queue: item 3 reads today's imports. On the command line, `./foo.bend` is short for `file:./foo.bend`.
+
+**Proposed, not decided:** `foo.bend:name` for one def; `--fill` for the holes; `--out app.wasm`; `--try` for many candidate bodies in one call; `--why`; `--fuel N`; equal questions at the same time are answered once; replies are short and end with the next step.
 
 ---
 
@@ -184,7 +239,7 @@ No order here, except where a line says so. An item enters the queue when the ow
 
 ### Solver: notes on the synth and the search
 
-Kept word for word. None of this is built, except where `src/Solver/Terms/synth.bend` says so.
+Kept word for word. None of this is built, except where `src/Solver/Terms/synth.bend` says so. One point was found too strong later: the law on "a fresh start" (1.1 says why).
 
 The owner's points of 2026-12-23 on the synthesizer: a partial suggestion is a big lever; what the session learns is to make the next search cheaper, with general code found by anti-unification and erasure (a general sorter inside a network module); and one principle for each facet: work in rounds until nothing changes or the fuel ends, and say which of the two it was. One structure for many defs at once, in each facet and in the backend's optimizer: a tree whose nodes each hold a summary of their chunk (a hash, the union of the reads, what the tests decide), so that a question that the summary answers skips the chunk; the grouping of the source (file, module) is the first guess of a chunk, and the parser is to keep it as data beside the flat book. A law to add to the three: the answers after an edit are the answers that a fresh start on the edited book gives. The synthesizer needs no law of its own, since the check accepts each body that counts.
 
@@ -241,7 +296,7 @@ How it was measured: each benchmark got a `main` of README 1.3 that does not rea
 - [ ] **Measure the C that a person wrote:** the `main.c` of each benchmark, at the sizes of the table.
 - [ ] **Calls on the machine's stack.** The owner said yes to the full version. Written by hand: 2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore; an estimate of 8 to 13% of a compile; modules 10 to 15% larger (estimate). Find out first why JavaScriptCore gains less. The law `layout` has only 128 words of room. (`handover/stack.md`)
 - [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
-- [ ] **Update in place what has one owner.** One test gave about 4 to 5 times for updates of a table. How the backend learns that a value has one owner is open. It changes the runtime's inner proofs.
+- [ ] **Update in place what has one owner.** One test gave about 4 to 5 times for updates of a table. A bit in the pointer says that a value is shared (1.2). It changes the runtime's inner proofs.
 - [ ] **Arrays.** In the book, an array is a binary tree (`ALeaf`, `ANode`), and each read or write walks it from the root. The untrusted compiler writes an array in place. This is the 540 times of `editdist`. It needs the update in place.
 - [ ] **The longest pause** is one full collection. Each module has the collector that the backend has. The only number is from the backend in a session: one collection moves 5.5 million words, in the most expensive edit of a book of 11,690 defs. No time is known for a module. No design yet.
 - [ ] **Floats and SIMD.** Not measured: no program with `F32` went through the backend.
@@ -249,7 +304,7 @@ How it was measured: each benchmark got a `main` of README 1.3 that does not rea
 
 ### Backend: native code, threads and the GPU
 
-The owner moved this step up from the end of the plan. It belongs to the speed of compiled programs: a module has one thread and no GPU. No order is decided between this step and the tasks of the section above. The text of the step is from before PR #12 and keeps the words of its time.
+The owner moved this step up from the end of the plan. It belongs to the speed of compiled programs: a module has one thread and no GPU. Its place is point 4 of 1.5. The text of the step is from before PR #12 and keeps the words of its time.
 
 - **Step 9 (100% Proven Composite Native + GPU Backend — Zero Unproven Targets):**
   - **Formalized GPU (`src/Spirv/` + `src/Ptx/`):** formalize pure data-parallel subsets of **SPIR-V** (universal GPU target across Vulkan / Metal / DX12 / WebGPU — NVIDIA, AMD, Intel, Apple Silicon) and **PTX** (NVIDIA's CUDA ISA, backed by NVIDIA Research's formal PTX memory model, for direct CUDA execution with zero Vulkan translation) in Bend2 (disjoint buffers indexed by invocation/thread ID, zero locks/races — much smaller than `src/Wasm/`) and prove the same 4 `README.md` 2.5 laws for `on simt(gpu):` kernels. Large buffers stay GPU-resident behind opaque `GpuBuf` handles across `Do` turns to avoid copy overhead.
@@ -272,7 +327,7 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 
 ### Backend: other tasks with a decision or a design
 
-- [ ] **Scale: the memory of a session after an edit that makes nearly all sides again.** A session of 11,690 defs holds 673 MiB after its first compile, and 1,009 MiB after two such edits. A WASM memory never gets smaller, and it ends at 4 GiB: by a straight line that is about 70,000 small defs after a first compile, and about 47,000 after such edits. The second collector patch (`b42a1d4`: the old space may grow by half before its next large collection) gives 152 MiB of the rise. It saves about 7% of the time of each of those edits, which is 0.6 s of the 15.3 s that the 200 edits take, and nothing that shows elsewhere (one run each). The other 184 MiB come without it; where they come from is not known. Take the rule out or put a limit on it, and find the rest. A saved session has 558 MiB with the rule and 481 without. The owner kept the patch in PR #12 and put this task next.
+- [ ] **Scale: the memory of a session after an edit that makes nearly all sides again.** A session of 11,690 defs holds 673 MiB after its first compile, and 1,009 MiB after two such edits. A WASM memory never gets smaller, and it ends at 4 GiB: by a straight line that is about 70,000 small defs after a first compile, and about 47,000 after such edits. The second collector patch (`b42a1d4`: the old space may grow by half before its next large collection) gives 152 MiB of the rise. It saves about 7% of the time of each of those edits, which is 0.6 s of the 15.3 s that the 200 edits take, and nothing that shows elsewhere (one run each). The other 184 MiB come without it; where they come from is not known. Take the rule out or put a limit on it, and find the rest. A saved session has 558 MiB with the rule and 481 without. The owner kept the patch in PR #12 and put this task next; the queue is newer.
 - [ ] **Lists of bytes as cells of 7 bytes and a link.** Prototype: a compile takes 23% less time, a load 44% less, the memory is half, and the hash of the input is 8 to 16 times faster. An address and a count over shared blocks is ruled out by a counterexample: either the memory law becomes false, or a collection writes more than it reserved. Two losses are open: programs that make short texts and drop them, and 4 KB more runtime in each module. (`handover/bytes.md`)
 - [ ] **The binary's book in the order of the names.** The owner said yes. Then `src/main.wasm` depends on the backend's code alone, and a change of proofs never changes it. That holds as long as `src/main.bend` imports `Compiler/impl.bend` first, because Bend numbers the copies of a def as it meets them. The fingerprint of `prune_gives` changes. (`handover/prune.md`)
 - [ ] **Scale: an edit of a def that nearly all others use** makes them all again: 7,688 sides and 5.4 to 8.7 s in a book of 11,690 defs, which is as long as its first compile. No law covers it, because the group is touched.
@@ -282,12 +337,12 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 
 - [ ] **When Std replaces Base, move what the backend knows of Base.** The backend finds 87 functions of Base by name, compares their bodies exactly, and gives machine instructions for them. It keeps numbers in a machine word when their constructors have the names of Base's number types. A def that does not match is compiled as ordinary code: right, but slow (one U32 division takes 267,492 instructions in place of 17), with no failure that shows it. So point the table at Std's functions, and prove again the lemmas of those whose body is different in Std. The text of Step 8a above asks for no names of the library in the backend; what was built uses the name only to find a def, and the exact body to accept it. (`handover/prims.md`)
 - [ ] **Facts on types for the backend.** The backend reads a def's term and drops its type, and its proven law `no_wrong_result` holds for each book that it compiles, also one that is not well typed: so the backend must not assume what only a typed and live book has. With the supersolver's facts it could.
-  - **What a fact lets the backend and the optimizer do.** A value of quantity 1 is used at most once, so it has one owner: update it in place, and free it with no collector. An argument of quantity 0 is erased: do not pass it or store it. A term of a type is always one of the type's constructors: drop the test for the other cases, and what only a stuck term needs. A value stays in a range: a narrower number (this needs a reasoner on intervals, which does not exist). For the optimizer, a proven fact is a rewrite that it may apply; a fact that is not proven stays a suggestion.
+  - **What a fact lets the backend and the optimizer do.** A value that is proven to have one owner is updated in place, and freed with no collector. Its quantity 1 does not show that; the kind of its type does (section 6, "The backend: facts and memory"). An argument of quantity 0 is erased: do not pass it or store it. A term of a type is always one of the type's constructors: drop the test for the other cases, and what only a stuck term needs. A value stays in a range: a narrower number (this needs a reasoner on intervals, which does not exist). For the optimizer, a proven fact is a rewrite that it may apply; a fact that is not proven stays a suggestion.
   - **How, with no change to a proven statement.** Do not change today's compile so that it trusts the types of the book: that makes `no_wrong_result` false, and so needs a new hypothesis in a frozen statement. Add a second entry: compile a book with facts, which does what today's compile does when it gets no fact. Then add a law: when the facts are true of the book, no wrong result. The supersolver's Lean law (a proven def is well typed and live in the kernel's theory, section 4) gives that hypothesis from a `found`. The laws on incremental compiles (`incremental_equals_fresh`, `an_untouched_group_is_not_optimized_again`) need a matching added law for the new entry, since a type that changes in one def changes the facts of the defs that use it; this was not checked against all 26 frozen statements.
   - **Begun:** the type of a fact and the statement of the law that each fact is true (`Law.Fact`, `src/Solver/laws2.bend`), the second entry of the compiler, its added law, and the first use of a fact.
   - **Measured so far:** only the tests that never decide anything, with an upper limit of 19.7% of the cycles of a compile. Ownership is not measured; the collector took about 12% of a cold check of `proofs_3200` in one profile.
 - [ ] **Literal patterns.** A match on a literal such as `32n` becomes one test for each unit, and the cost grows with the square of the literal. A parser should write a comparison.
-- The parser and the solver must meet two things of the backend: the book's byte format (README 1.4) and the session's requests. The frozen statements pin both. So work on the parser and the solver need not wait for the backend's tasks.
+- The parser and the solver must meet two things of the backend: the book's byte format (README 1.4) and the session's requests. The frozen statements pin both. So work on the parser and the solver need not wait for the backend's tasks, except for item 1 of the queue.
 
 ### Standard library, linter and formatter
 
@@ -372,7 +427,7 @@ Ideas without a decision. Each needs a measurement, or a second one, before any 
 - **Order:** speed and scale first, then the proofs.
 - **A certain answer implies the kernel's theory** (`Book.WellTyped`, `Book.Live`), not its function `Book.check`. Accepted by the owner on 2026-12-23. Consistency was proven again in Lean from these two alone, in a scratch file.
 - **Three kinds of output.** A fact (`found`, `none`) is proven. A hint comes with `unknown`. A suggestion is a change that the caller takes or not; a change to a law needs the owner. Only facts go to the backend.
-- **`unknown` is always allowed**, and no law speaks of progress. Measure the share of questions that get an answer.
+- **`unknown` is always allowed** by the contract, and no law speaks of progress, with one exception planned for our own solver: ownership (section 4, with item 8). Measure the share of questions that get an answer.
 - **One solver** checks, refutes, fills and suggests, under one Solver Contract.
 - **Two claims:** Proven, and True (no counterexample). Each `none` on True comes with a counterexample that the page lists.
 - **What goes past the kernel** (eta) comes as a hint with a fix.
@@ -400,8 +455,9 @@ None of these is proven whole. The files have the exact statements.
 | `proven_is_well_typed` | `src/Solver/scripts/Laws.lean` | A proven def is well typed and live in Lean's theory. A step of the law above. |
 | `counter_has_no_proof` | same file | A counterexample means that no proof exists. **In doubt** for books larger than the kept one: prove it, or state it for the kept book. |
 | `Law.Meets` | `src/Solver/laws.bend` | Each verdict of the solver is true. |
-| `Law.Keeps` (not written) | Bend2 | Opening or editing a book gives that book, and each book that was open before stays as it was. It replaces `Law.Edit`, which `laws.bend` still has. |
-| `Law.Reads` (not written) | Bend2 | An answer is true in each book that agrees on what the answer read. |
+| `Law.Keeps` | `src/Solver/Store/spec.bend` | Opening or editing a book gives that book, and each book that was open before stays as it was. Stated, not proven. It replaces `Law.Edit`, which `laws.bend` still has. |
+| `Law.Reads` | `src/Solver/Store/spec.bend` | An answer is true in each book that agrees on what the answer read. Stated, not proven. To add, with the exact text for the owner to approve first: up to one renaming (1.7). |
+| **Our solver must answer on ownership** (not written; with item 8) | Bend2 | When a def is well typed, uses its array once, and has enough fuel for its size, the answer is `found`. A law of our solver alone: the Solver Contract does not change, and there `unknown` stays allowed. |
 | `Law.Settle`, `Law.Fact` | `src/Solver/laws2.bend` | Compiled answers; a fact is true. |
 | `Law.NoWrongResult`, `Law.NoFact` | `src/Compiler/Facts/spec.bend` | With true facts, no wrong result; with no fact, today's compile. |
 
@@ -471,9 +527,10 @@ No law speaks of time. The WASM engines and the host are trusted (README 1.6).
 
 Baseline rule: **assume current Bend2 syntax unless stated differently below.** All custom syntax features desugar cleanly to the proven Core (`DefDelta` + `Step = Halt | Do`) with zero changes to `bendtt.lean`.
 
-1. **URI/URL Paths as Fallible Bidirectional Streams (Universal Security + Mandatory Aliases):**
-   - Every import path is a typed URL/URI stream (`file://...`, `mem://...`, `https://...`, `ws://...`, `std://...` such as `std://base`, `std://eval`, `std://https/client.bend`, etc.), never a bare string.
-   - **Mandatory aliases for everyone:** every import MUST bind an explicit alias (`import std://base as Base`, `import file://./math.bend as M`, `import ws://hub/shared as Hub`) — no implicit global imports, including the standard library.
+1. **URI/URL Paths as Fallible Bidirectional Streams (Universal Security + Explicit Names):**
+   - Every import path is a typed URL/URI stream in double quotes (`"file:./math.bend"`, `"mem://..."`, `"https://..."`, `"ws://..."`, `"std://..."` such as `"std://base"`, `"std://eval"`, `"std://https/client.bend"`, etc.), never a bare string.
+   - **Files:** `"file:./math.bend"`, with no `//` before a relative path, since a URL reads what follows `//` as the name of a machine. `../` and absolute paths are allowed. Paths are POSIX and case-sensitive on each system: a `\`, or a letter in the wrong case, is an error that shows the right text. Two traps: Windows opens a file in any case, so compare with the real name on disk; and the standard URL parser turns `\` into `/`, so look at the text first.
+   - **Import what you want, as in TypeScript:** `import { List, Nat } from "std://base"`, `import { sort as sortFast } from "file:./math.bend"`, `import * as Math from "file:./math.bend"`. No name enters a file unless its import shows it, also for the standard library.
    - **Bidirectional live modules:** an imported module stream (local file, web resource, or WebSocket peer) can push live `DefDelta` updates into the importer session and vice-versa. Inside the pure core, each stream tick lands as an immutable content-hashed revision so proofs, caching, and replay stay 100% deterministic.
    - **Fallible by default:** paths point to external resources that may be unreachable, unauthorized, or version-mismatched; resolution is explicitly fallible (returns structured error/capability state rather than crashing the compiler).
    - **Universal capability security:** because all external URI streams cross the `Do` host boundary, uniform capability policies (allowlists, read/write permissions, hash/lockfile pinning) apply equally to local files, remote URLs, WebSockets, and stdlib.
@@ -585,8 +642,8 @@ Each term has one sense in this file. An entry says what the thing is, and no mo
 - **Fact, hint, suggestion:** see section 3.
 - **First compile:** the compile of a book that the session has not seen.
 - **Edit:** a change of defs in a session, with the compile that follows.
-- **Fuel:** how many defs the optimizer may put in place of calls.
-- **Law:** one of the 15 statements that the owner approved. All other statements are lemmas, also where the source writes `law`.
+- **Fuel:** a limit on work, given by the caller. For the optimizer: how many defs it may put in place of calls. For the solver: how much it may try before it answers `unknown`.
+- **Law:** one of the 15 frozen Bend2 statements that the owner approved. `src/statements.txt` pins 26 names: these 15, and 11 of the Lean side. All other statements are lemmas, also where the source writes `law`.
 - **Frozen statements:** the texts of the 15 laws and of the Lean theorems whose fingerprints are in `src/statements.txt`.
 - **Untrusted compiler:** the TypeScript compiler of the `bend` submodule, with its JS and C targets.
 
@@ -686,7 +743,7 @@ a file.
 | The tables of `Compiled.of` give `Tied` | none | not started: the laws of the trie of names (`src/Compiler/Names/impl.bend`), and that `Tm.of` gives a term whose meaning is the term that it got |
 | A proof of a def keeps what the compiled instance represents (`Prove.Sound` of `meets.bend`) | none | not started; it joins the rows above with the walk of `Prove.go` |
 | `Law.Meets` | `src/Solver/proofs/meets.bend` | the compile, start and end laws and one tag of a question are proven, from named hypotheses (`Compiled.Tied`, `Compiled.Checked`, `Represents.Named`, `Prove.Sound`); the page law is open |
-| `Law.Edit`, `Law.Settle`, `Law.Closed`, the laws of `src/Compiler/Facts/spec.bend` | none | not started |
+| `Law.Settle`, the laws of `src/Compiler/Facts/spec.bend` | none | not started |
 | Everything in Lean (section 4) | none | not started |
 
 What the proofs taught, and what the next proofs must respect:
@@ -756,7 +813,7 @@ and freed with no collector. Finding: "bound at quantity 1" does NOT give one ow
 type's KIND: `Type`, not `Data`; and `Table` is `Data`. `Table.put` is 2 to 3% of a cold
 check; `Table.at`, 6 to 9%, would need flat arrays. The runtime's inner proofs assume that
 cells never change; the proof for ownership needs types in the simulation, and its cost is
-not in sight. To decide next: ownership by kind, by a pointer bit, or by proven facts.
+not in sight. Decided: a bit in the pointer, and proven facts on top later (1.2).
 
 **Memory of a session.** Measured after "keep, ask all" on `defs_12800` and `proofs_3200`:
 the instance holds 217 and 601 MiB; live data is 19.6 and 39.1 MiB. `getSnapshot` in
@@ -825,6 +882,7 @@ Modules of the development loop. Measure again before a decision rests on one.
 | `src/solver_contract/` | the contract, copied from `parable`; `proofs/nums.bend` is ours |
 | `src/Theory/impl.bend`, `live.bend` | the kernel's relations and live check as Bend types and functions |
 | `src/Theory/proofs/` | the metatheory ("The solver: state of the proofs") |
+| `src/Solver/Store/` | the new store (1.1), which the solver does not use yet; `spec.bend` states `Law.Keeps` and `Law.Reads` |
 | `src/Solver/spec.bend` | the domain |
 | `src/Solver/laws.bend`, `laws2.bend` | the solver as a `Contract.Solver`, and the laws as types |
 | `src/Solver/impl.bend` | the four operations; the proof of a def; the edit; owing and settling; the trace; the fill |
@@ -946,6 +1004,8 @@ E:edits/hot.same.book`). All under `tools/solver-dev/scratchpad/`.
 
 ### The owner's words
 
+Quotes, older than the queue. The queue gives the order.
+
 > The first time to compile thing is unacceptable. The next PR must smash this.
 
 > Also, to aim for 10x to 100x
@@ -967,6 +1027,8 @@ E:edits/hot.same.book`). All under `tools/solver-dev/scratchpad/`.
 > I would like my own checker to reason about floats; which is the first difference from normal bend i suppose.
 
 ### Locked Architectural Decisions, from before PR #12
+
+Old. Its step numbers are those of an older plan, and some facts have changed: a module has five exports today, not three.
 
 These are the plans from before PR #12, word for word. They keep the words of their time: in them "supercompiler" names the optimizer, and "backend" a code generator that no longer exists. "What Exists" above says what PR #12 built of each.
 
