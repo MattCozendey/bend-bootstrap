@@ -335,7 +335,8 @@ law the_server_tells_the_log:
 # ----
 #
 # The server keeps what the optimizer made. A compile asks the optimizer only for the sides
-# that the program needs and the server does not have. W: tell these sides
+# that the program needs and the server does not have. W: tell these sides. With each one the
+# reply has three counts, which show where the work went. No law speaks of the counts
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
