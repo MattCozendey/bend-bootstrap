@@ -22,7 +22,8 @@ import ./conv.bend as Cv
 # same_sound: when C.Val.same says yes for two well scoped values, their terms convert in the
 # theory. It is Cv.same_conv with its invariant as V.Val.Scoped, its hypothesis on forcing
 # proven (forces) and its hypothesis on the parts proven (parts) from two equations of the
-# kernel's substitution, which are the hypotheses that are left: Bind1 and Bind2. See Open.
+# kernel's substitution, Bind1 and Bind2, which it takes as hypotheses. ./bind.bend proves
+# both, and has the two theorems with no such hypothesis.
 
 # Statements
 # ----------
@@ -2064,36 +2065,3 @@ def peels(~ds: List<&2, Bk.Def>, ~ns: Sh.Names) -> Cv.Peels(Sc(ns), ds, ns):
 # convert in the theory of the book ds, with no table of bodies
 def alike_sound(~ds: List<&2, Bk.Def>, ~ns: Sh.Names, ~b1: Bind1(ns), ~b2: Bind2(ns), +l: Nat, +a: M.Val, +b: M.Val, sa: V.Val.Scoped(ns, l, a), sb: V.Val.Scoped(ns, l, b), e: {C.Val.alike(l, a, b) == True{} : Bool}) -> Th.Conv<ds, V.Val.back(ns, l, a), V.Val.back(ns, l, b)>:
   Cv.alike_conv(ds, Sc(ns), ns, peels(ds, ns), parts(ds, ns, b1, b2), l, a, b, sa, sb, e)
-
-# The binder equations
-# --------------------
-#
-# Bind1 and Bind2 at one value each, by computation: a closure of one value, itself a closure
-# of the variable of the level 1, under 2 binders.
-def bind1_at(ns: Sh.Names) -> {V.Val.back(ns, 3n, M.Val.Lazy{T.Tm.Lam{Bk.Quan.Q1{}, T.Tm.App{Bk.Quan.Q1{}, T.Tm.Var{0n}, T.Tm.App{Bk.Quan.Q1{}, T.Tm.Var{1n}, T.Tm.Var{2n}}}}, Con{C.Val.var(2n), Con{M.Val.Lam{Bk.Quan.Q1{}, T.Tm.Var{1n}, Con{C.Val.var(1n), Nil{}}}, Nil{}}}}) == V.Tm.close(ns, 2n, T.Tm.Lam{Bk.Quan.Q1{}, T.Tm.App{Bk.Quan.Q1{}, T.Tm.Var{0n}, T.Tm.App{Bk.Quan.Q1{}, T.Tm.Var{1n}, T.Tm.Var{2n}}}}, Con{M.Val.Lam{Bk.Quan.Q1{}, T.Tm.Var{1n}, Con{C.Val.var(1n), Nil{}}}, Nil{}}, 1n) : Bk.Term}:
-  {==}
-
-def bind2_at(ns: Sh.Names) -> {V.Val.back(ns, 4n, M.Val.Lazy{T.Tm.Lam{Bk.Quan.Q1{}, T.Tm.App{Bk.Quan.Q1{}, T.Tm.Var{1n}, T.Tm.App{Bk.Quan.Q1{}, T.Tm.Var{2n}, T.Tm.Var{3n}}}}, Con{C.Val.var(3n), Con{C.Val.var(2n), Con{M.Val.Lam{Bk.Quan.Q1{}, T.Tm.Var{1n}, Con{C.Val.var(1n), Nil{}}}, Nil{}}}}}) == V.Tm.close(ns, 2n, T.Tm.Lam{Bk.Quan.Q1{}, T.Tm.App{Bk.Quan.Q1{}, T.Tm.Var{1n}, T.Tm.App{Bk.Quan.Q1{}, T.Tm.Var{2n}, T.Tm.Var{3n}}}}, Con{M.Val.Lam{Bk.Quan.Q1{}, T.Tm.Var{1n}, Con{C.Val.var(1n), Nil{}}}, Nil{}}, 2n) : Bk.Term}:
-  {==}
-
-# Open
-# ----
-#
-# Bind1 and Bind2 are hypotheses of same_sound. They are equations of the kernel's
-# substitution (Ev.Term.subst, Ev.Term.shift) and of V.Env.back, with no step of the theory.
-# With ups(es) for Th.Term.up of each term of es, they follow from:
-#
-#   back_up: V.Env.Scoped(ns, l, vs) gives
-#     {V.Env.back(ns, 1n+l, vs) == ups(V.Env.back(ns, l, vs))}
-#     by the cases of V.Env.back, with up_env for a second level, and for a closure:
-#   shift_subst: {Th.Term.is_closed(t, Nat.add(d, len(es))) == True{}} gives
-#     {Ev.Term.shift(Ev.Term.subst(t, es, d), 1n, d) == Ev.Term.subst(t, ups(es), d)}
-#     whose case of a variable asks
-#     {Ev.Term.shift(Ev.Term.shift(x, a, c), 1n, Nat.add(c, a)) == Ev.Term.shift(Ev.Term.shift(x, 1n, c), a, c)}
-#   unshift_var: {Ev.Term.subst(Ev.Term.shift(u, 1n, 1n+d), Con{Bk.Term.Var{0n}, Nil{}}, d) == u}
-#
-# Then, by subst_inst.at of ../../../Theory/proofs/subst.bend, shift_subst and unshift_var:
-#   {Ev.Term.subst(t, Con{Bk.Term.Var{0n}, ups(es)}, d) == Ev.Term.subst(t, es, 1n+d)}
-# which is Bind1 at d = 0, and Bind2 at d = 0 and then at d = 1. None of the three is in
-# ../../../Theory/proofs yet. No case is known to fail.
-#
