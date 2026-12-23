@@ -189,7 +189,7 @@ def Env.at(env: List<&2, Val>, i: Nat) -> Val:
 def Val.is_quan(v: Val, q: Bk.Quan) -> Bool:
   match v:
     case Val.Lab{k}:
-      T.Label.is_eq(k, T.Label.of(Ev.Quan.name(q)))
+      T.Label.is_eq(k, T.Label.quan(q))
     case _:
       False{}
 
@@ -200,11 +200,11 @@ def Val.qmin.pick(a2: Bool, b2: Bool, a0: Bool, b0: Bool, both1: Bool, a: Val, b
     case False{} True{} _ _ _:
       a
     case False{} False{} True{} _ _:
-      Val.Lab{T.Label.of(Ev.Quan.name(Bk.Quan.Q0{}))}
+      Val.Lab{T.Label.quan(Bk.Quan.Q0{})}
     case False{} False{} False{} True{} _:
-      Val.Lab{T.Label.of(Ev.Quan.name(Bk.Quan.Q0{}))}
+      Val.Lab{T.Label.quan(Bk.Quan.Q0{})}
     case False{} False{} False{} False{} True{}:
-      Val.Lab{T.Label.of(Ev.Quan.name(Bk.Quan.Q1{}))}
+      Val.Lab{T.Label.quan(Bk.Quan.Q1{})}
     case False{} False{} False{} False{} False{}:
       Val.Min{a, b}
 

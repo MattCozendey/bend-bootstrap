@@ -60,17 +60,6 @@ def Rows.bytes(rows: List<&2, S.Row>) -> List<&2, Word(8n)>:
     case Con{S.Row{_, verdict, _, _}, rest}:
       Con{Verdict.byte(verdict), Rows.bytes(rest)}
 
-# of each def, that it is proven
-def Batch.proven(ds: List<&2, Bk.Def>) -> List<&2, S.Question>:
-  match ds:
-    case Nil{}:
-      Nil{}
-    case Con{Bk.Def{k, _, _, _}, rest}:
-      Con{
-        S.Question{Con{S.Asked{S.Position{k, S.Claim.Proven{}}, Contract.Obey{}}, Nil{}}, Contract.Ignore{}},
-        Batch.proven(rest)
-      }
-
 def Limits.most() -> Contract.Limits:
   Contract.Limits{4294967295, 0, 0, 0}
 
@@ -88,7 +77,7 @@ def Step.of(solved: Contract.Solved<S.Page, S.Session>) -> Step:
 def Ask.all(+c: S.Compiled) -> Step:
   Step.of(
     S.Solver.page(
-      S.Solver.start(c, Batch.proven(S.Compiled.book(c)), Contract.ImpliedVerdict.Nothing{}),
+      S.Solver.start(c, S.Batch.every(c), Contract.ImpliedVerdict.Nothing{}),
       4294967295,
       Limits.most()
     )

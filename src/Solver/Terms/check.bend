@@ -58,7 +58,7 @@ type Wnf is Data:
 # ---------
 
 def Tm.quan(q: Bk.Quan) -> T.Tm:
-  T.Tm.Lab{T.Label.of(Ev.Quan.name(q))}
+  T.Tm.Lab{T.Label.quan(q)}
 
 # Type
 def Tm.t1() -> T.Tm:
@@ -70,7 +70,7 @@ def Tm.t2() -> T.Tm:
 
 # the enum of the quantities
 def Tm.quans() -> T.Tm:
-  T.Tm.Enu{[T.Label.of(Ev.Quan.name(Bk.Quan.Q0{})), T.Label.of(Ev.Quan.name(Bk.Quan.Q1{})), T.Label.of(Ev.Quan.name(Bk.Quan.Q2{}))]}
+  T.Tm.Enu{[T.Label.quan(Bk.Quan.Q0{}), T.Label.quan(Bk.Quan.Q1{}), T.Label.quan(Bk.Quan.Q2{})]}
 
 # the kind a q binder's domain needs, inside a type of kind K
 def Tm.kindof(q: Bk.Quan, K: T.Tm) -> T.Tm:
