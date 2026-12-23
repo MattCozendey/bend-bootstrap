@@ -79,7 +79,10 @@ const VERSIONS: readonly Version[] = [
   {
     file: "Compile",
     name: "compileVersion",
-    defs: { "Compiler/impl": ["Compiler.compile"] },
+    defs: {
+      "Compiler/impl": ["Compiler.compile"],
+      "Compiler/Build/impl": ["Bytes.build", "Bytes.build.of", "Bytes.are_few", "Bytes.few.go"],
+    },
     types: { "Compiler/impl": ["Compiler.fuel"] },
   },
   {
@@ -95,6 +98,7 @@ const VERSIONS: readonly Version[] = [
       "Session/Server/impl": [
         "Cmd.arms", "Cmd", "Cmd.log.read", "Cmd.if", "Cmd.of", "Cmd.read", "Side.read",
         "Reply.arms", "Reply", "Reply.put", "Put", "Put.number", "Bool.byte", "Choices.put",
+        "Made.arms", "Made", "Mades.put", "Side.byte",
         "Live.arms", "Live", "Live.run",
       ],
       "Session/Server/proofs/after": ["List.of"],
@@ -104,6 +108,7 @@ const VERSIONS: readonly Version[] = [
         "a_client_has_the_fresh_module",
         "a_module_has_a_last_part",
         "the_server_tells_the_log",
+        "an_untouched_group_is_not_optimized_again",
       ],
       "Session/Server/proof": ["serves.same"],
     },

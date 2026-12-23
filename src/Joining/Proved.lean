@@ -403,6 +403,20 @@ private theorem conv_inst (c : Conv B v w) : Conv B (inst P v) (inst P w) := by
     pars_map (inst P) (fun h => par_sub par_refl fun i => by cases i; exact h; exact par_refl) p
   exact ⟨_, go p1, go p2⟩
 
+-- a term of A and one of P at it make one of the Σ
+theorem Has.sigma (cl : Book.Closed B) (hS : Contains B existsVersion) (ha : Has B a A) (hb : Has B b (App Q0 P a)) :
+    Has B (ctor "Tuple" [a, b]) (sigmaOf g0 g1 A P) := by
+  have h1 := hS «existsVersion.Sigma» (by simp [existsVersion])
+  have h2 := hS «existsVersion.Sigma.arms» (by simp [existsVersion])
+  refine ⟨fun s => by simp only [ctor, List.foldr, Term.sub, ha.closed s, hb.closed s], ?_, ?_⟩
+  · simp only [ctor, List.foldr]
+    exact live_tup.2 ⟨fun _ => rfl, live_tup.2 ⟨fun _ => ha.live, live_tup.2 ⟨fun _ => hb.live, rfl⟩⟩⟩
+  · refine typed_pair (A := Enu ["Tuple"]) (.lab (by simp)) ?_ (sigma_pars cl h1)
+    simp only [Term.inst, Term.sub, Subst.one, one_ren]
+    refine typed_pair (A := A) (Bt := Sig Q1 (App Q0 (ren Nat.succ P) (Var 0)) (Enu ["()"])) ha.typed ?_ (arms_pars cl h2)
+    simp only [Term.inst, Term.sub, Subst.one, one_ren]
+    exact typed_pair (Bt := Enu ["()"]) hb.typed (typed_label (ks := ["()"]) (by simp) .refl) .refl
+
 -- a proof of a Σ gives its first part, a value w, and a proof of the second one at w, and at
 -- each term w' of its type that converts to it
 theorem Proved.sigma_at (hc : Book.check B = .ok ()) (hS : Contains B existsVersion) (h : Proved B e (sigmaOf g0 g1 A (Lam Q0 P))) :
@@ -449,12 +463,13 @@ theorem Proved.sigma (hc : Book.check B = .ok ()) (hS : Contains B existsVersion
   have ⟨tA, w, vw, hw, q⟩ := Proved.sigma_at hc hS h
   ⟨tA, w, vw, hw, q w hw crefl⟩
 
-theorem Proved.exists (hc : Book.check B = .ok ()) (hS : Contains B existsVersion)
+-- the same for an Exists<A, P>
+theorem Proved.exists_typed (hc : Book.check B = .ok ()) (hS : Contains B existsVersion)
     (h : Proved B e (App Q0 (App Q0 (Ref "Exists") A) (Lam Q0 P))) :
-    ∃ w, Value B w ∧ Has B w (sub (Env.sub e) A) ∧ Proved B (w :: e) P := by
+    (∃ K, Typed B [] (sub (Env.sub e) A) K) ∧ ∃ w, Value B w ∧ Has B w (sub (Env.sub e) A) ∧ Proved B (w :: e) P := by
   have cl := (book_check B hc).2.1
   have hE := hS «existsVersion.Exists» (by simp [existsVersion])
-  refine (Proved.sigma (g0 := Lab "Q1") (g1 := Lab "Q1") hc hS (h.red hc ?_)).2
+  refine Proved.sigma (g0 := Lab "Q1") (g1 := Lab "Q1") hc hS (h.red hc ?_)
   refine .step (.app (.app (.delta hE (cl _ _ hE)) par_refl) par_refl) ?_
   dsimp only [«existsVersion.Exists»]
   refine .step (.app (.beta par_refl par_refl) par_refl) ?_
@@ -464,6 +479,10 @@ theorem Proved.exists (hc : Book.check B = .ok ()) (hS : Contains B existsVersio
   refine .step (.app par_refl (.lam (.beta par_refl par_refl) (.inl rfl))) ?_
   rw [one_up]
   exact .refl
+
+theorem Proved.exists (hc : Book.check B = .ok ()) (hS : Contains B existsVersion)
+    (h : Proved B e (App Q0 (App Q0 (Ref "Exists") A) (Lam Q0 P))) :
+    ∃ w, Value B w ∧ Has B w (sub (Env.sub e) A) ∧ Proved B (w :: e) P := (h.exists_typed hc hS).2
 
 -- a proof of a pair gives a proof of both of its parts
 theorem Proved.pair (hc : Book.check B = .ok ()) (hS : Contains B existsVersion) (hP : Book.get B "Pair" = some «baseVersion.Pair»)

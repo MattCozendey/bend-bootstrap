@@ -55,6 +55,9 @@ def partLaw : Law :=
 def tellsLaw : Law :=
   ⟨baseTypes ++ baseVersion ++ existsVersion ++ orVersion ++ incrementalVersion ++ serverVersion,
     «serverVersion.Session_2f_Server_2f_spec_3a_the__server__tells__the__log»⟩
+def workLaw : Law :=
+  ⟨baseTypes ++ baseVersion ++ existsVersion ++ incrementalVersion ++ serverVersion,
+    «serverVersion.Session_2f_Server_2f_spec_3a_an__untouched__group__is__not__optimized__again»⟩
 -- no law of a spec, but what trusted_server asks (Server.lean): a server that takes more requests answers the first ones
 -- the same
 def sameLaw : Law :=
@@ -63,7 +66,7 @@ def sameLaw : Law :=
 def compileLaw : Law := ⟨compileVersion, «compileVersion.Compiler_2f_impl_3a_Compiler.fuel»⟩
 
 def promises : List Law :=
-  [freshLaw, logLaw, originLaw, traceLaw, failureLaw, memoryLaw, subsetLaw, compileLaw, clientLaw, partLaw, tellsLaw, sameLaw]
+  [freshLaw, logLaw, originLaw, traceLaw, failureLaw, memoryLaw, subsetLaw, compileLaw, clientLaw, partLaw, tellsLaw, workLaw, sameLaw]
 
 theorem Law.holds {l : Law} (h : l.missing B = []) : Contains B l.defs := by
   have h1 := (List.append_eq_nil_iff.1 h).1
@@ -561,7 +564,7 @@ private theorem bytes_conv (cl : Book.Closed B) (hS : Contains B serverVersion) 
   exact ⟨_, .step (.delta hb (cl _ _ hb)) .refl, .refl⟩
 
 -- the sides of an equation of bytes run to the same bytes
-private theorem same_bytes (hc : Book.check B = .ok ()) (hT : Contains B baseTypes) (hS : Contains B serverVersion)
+theorem same_bytes (hc : Book.check B = .ok ()) (hT : Contains B baseTypes) (hS : Contains B serverVersion)
     (h : Proved B e (Eql x z (Ref "Session_2f_Server_2f_spec_3a_Bytes")))
     (hX : sub (Env.sub e) x = X := by rfl) (hZ : sub (Env.sub e) z = Z := by rfl)
     (hx : x.first = true := by rfl) (hz : z.first = true := by rfl) :

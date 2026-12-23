@@ -409,6 +409,12 @@ def «baseVersion.U32.lit111» : Def :=
     (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 111) (Term.Lab "()"))),
     false⟩
 
+def «baseVersion.U32.lit116» : Def :=
+  ⟨"U32.lit116",
+    (Term.Ref "U32"),
+    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 116) (Term.Lab "()"))),
+    false⟩
+
 def «baseVersion.U32.lit118» : Def :=
   ⟨"U32.lit118",
     (Term.Ref "U32"),
@@ -467,6 +473,12 @@ def «baseVersion.U32.lit67» : Def :=
   ⟨"U32.lit67",
     (Term.Ref "U32"),
     (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 67) (Term.Lab "()"))),
+    false⟩
+
+def «baseVersion.U32.lit67108863» : Def :=
+  ⟨"U32.lit67108863",
+    (Term.Ref "U32"),
+    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 67108863) (Term.Lab "()"))),
     false⟩
 
 def «baseVersion.U32.lit68» : Def :=
@@ -539,6 +551,12 @@ def «baseVersion.U32.lit85» : Def :=
   ⟨"U32.lit85",
     (Term.Ref "U32"),
     (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 85) (Term.Lab "()"))),
+    false⟩
+
+def «baseVersion.U32.lit87» : Def :=
+  ⟨"U32.lit87",
+    (Term.Ref "U32"),
+    (Term.Tup Quan.Q1 (Term.Lab "U32") (Term.Tup Quan.Q1 (bits 32 87) (Term.Lab "()"))),
     false⟩
 
 def «baseVersion.U32.lit88» : Def :=
@@ -771,6 +789,7 @@ def baseVersion : List Def :=
    «baseVersion.U32.lit109»,
    «baseVersion.U32.lit110»,
    «baseVersion.U32.lit111»,
+   «baseVersion.U32.lit116»,
    «baseVersion.U32.lit118»,
    «baseVersion.U32.lit126»,
    «baseVersion.U32.lit4294967295»,
@@ -781,6 +800,7 @@ def baseVersion : List Def :=
    «baseVersion.U32.lit65»,
    «baseVersion.U32.lit66»,
    «baseVersion.U32.lit67»,
+   «baseVersion.U32.lit67108863»,
    «baseVersion.U32.lit68»,
    «baseVersion.U32.lit69»,
    «baseVersion.U32.lit70»,
@@ -793,6 +813,7 @@ def baseVersion : List Def :=
    «baseVersion.U32.lit82»,
    «baseVersion.U32.lit84»,
    «baseVersion.U32.lit85»,
+   «baseVersion.U32.lit87»,
    «baseVersion.U32.lit88»,
    «baseVersion.U32.lit97»,
    «baseVersion.U32.lit99»,

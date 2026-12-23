@@ -1,4 +1,4 @@
-import Joining.Protocol
+import Joining.Work
 import Joining.SelfHost
 
 -- Server
@@ -308,13 +308,73 @@ theorem has_turns (hb : Contains B baseVersion) (hS : Contains B serverVersion) 
   have h2 := Has.ref (sv hS «serverVersion.U32.lit4294967295»)
   exact ⟨fun _ => rfl, live_app.2 ⟨h1.live, fun _ => h2.live⟩, .app h1.typed h2.typed⟩
 
+-- a book of fewer than 2^26 bytes is compiled: Bytes.are_few(p, 0)
+theorem few (cl : Book.Closed B) (hb : Contains B baseVersion) (hC : Contains B compileVersion) (h : p.length < 2 ^ 26) :
+    Pars B (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.are__few") (bytes p)) (Ref "U32.lit0")) (Form.bool true) := by
+  have h1 := hC «compileVersion.Compiler_2f_Build_2f_impl_3a_Bytes.are__few» (by simp [compileVersion])
+  have h2 := hC «compileVersion.Compiler_2f_Build_2f_impl_3a_Bytes.few.go» (by simp [compileVersion])
+  have go {p : List UInt8} {v : Nat} (h : v + p.length < 2 ^ 26) : Pars B (App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.few.go") (bytes p))
+      (Form.bool true)) (u32 v)) (Form.bool true) := by
+    induction p generalizing v with
+    | nil => exact pars_call (xs := [(Q1, _), (Q1, _), (Q2, _)]) cl h2 (by simp only [«compileVersion.Compiler_2f_Build_2f_impl_3a_Bytes.few.go», bytes_nil, data_u32]; walks_num; simp [data_u32])
+    | cons b p ih =>
+      simp only [List.length_cons] at h
+      refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _), (Q2, _)]) cl h2
+        (u := App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.few.go") (bytes p)) (App Q1 (App Q1 (Ref "U32.is__lt") (u32 v)) (Ref "U32.lit67108863")))
+          (App Q1 (Ref "U32.inc") (u32 v)))
+        (by simp only [«compileVersion.Compiler_2f_Build_2f_impl_3a_Bytes.few.go», bytes_cons]; walks_num; simp [data_u32])) ?_
+      have l := u32_is_lt cl hb (X := u32 v) (Y := Ref "U32.lit67108863") .refl (litd «baseVersion.U32.lit67108863») (by omega) (by decide)
+      rw [decide_eq_true (by omega : v < 67108863)] at l
+      exact pars_trans (pars_app (pars_app .refl l) (u32_inc cl hb)) (ih (by omega))
+  refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _)]) cl h1
+    (u := App Q2 (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.few.go") (bytes p)) (Form.bool true)) (Ref "U32.lit0"))
+    (by simp only [«compileVersion.Compiler_2f_Build_2f_impl_3a_Bytes.are__few»]; walks_num)) ?_
+  exact pars_trans (pars_app .refl (lit_pars cl hb «baseVersion.U32.lit0» (by simp [baseVersion]) rfl)) (go (by omega))
+
+end Server
+
+-- the book bk, as the value of List<&2, Def> that Book.read gives of its bytes
+def bookForm (bk : Book) : Term := Rename.term impl (Form.defs bk.defs)
+
+namespace Server
+
+variable {B S : Book}
+
+-- what the compiler gives for the bytes of the book bk is Book.build of it, with Compiler.fuel
+theorem compiled (hc : Book.check B = .ok ()) (hB : Trusted B) (hb : Contains B baseVersion) (h : compileLaw.missing B = [])
+    (hw : interp B fuel (write bk) = some (x, k)) (l : (write bk).length < 2 ^ 26) : Pars B (freshOf serverFuel (bookForm bk)) (bytes x) := by
+  have cl := (book_check B hc).2.1
+  have hC : Contains B compileVersion := Law.holds h
+  have h1 := hC «compileVersion.Compiler_2f_impl_3a_Compiler.compile» (by simp [compileVersion])
+  have h2 := hC «compileVersion.Compiler_2f_Build_2f_impl_3a_Bytes.build» (by simp [compileVersion])
+  have h3 := hC «compileVersion.Compiler_2f_Build_2f_impl_3a_Bytes.build.of» (by simp [compileVersion])
+  have r := (hB.compiles hw).pars cl
+  rw [compileOf, impl_compile] at r
+  -- the reader gives the book back
+  have rd := (Rename.runs_iff' impl_ok).1 (read_write hB.holds.reader (bk := bk))
+  rw [impl_some] at rd
+  have n : impl "Book.read" = "Book_2f_impl_3a_Book.read" := by rw [← impl_names.2.2.2.2.2.2.1, impl_impl]
+  have rd : Pars B (App Q1 (Ref "Book_2f_impl_3a_Book.read") (bytes (write bk))) (Form.some (bookForm bk)) := by
+    simpa [Rename.term, n, bookForm] using rd.pars cl
+  refine to_plain (t := App Q2 (Ref "Compiler_2f_impl_3a_Compiler.compile") (bytes (write bk))) ?_ r plain_bytes
+  refine pars_trans (pars_call (xs := [(Q2, _)]) cl h1 (u := App Q2 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.build") serverFuel) (bytes (write bk)))
+    (by simp only [«compileVersion.Compiler_2f_impl_3a_Compiler.compile», serverFuel]; walks)) ?_
+  refine pars_trans (pars_call (xs := [(Q1, _), (Q2, _)]) cl h2
+    (u := App Q1 (App Q1 (App Q1 (App Q2 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.build.of") own)
+      (App Q1 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Bytes.are__few") (bytes (write bk))) (Ref "U32.lit0"))) serverFuel)
+      (App Q1 (Ref "Book_2f_impl_3a_Book.read") (bytes (write bk))))
+    (by simp only [«compileVersion.Compiler_2f_Build_2f_impl_3a_Bytes.build»]; walks)) ?_
+  refine pars_trans (pars_app (pars_app (pars_app .refl (few cl hb hC l)) .refl) rd) ?_
+  exact pars_call (xs := [(Q2, own), (Q1, Form.bool true), (Q1, serverFuel), (Q1, Form.some (bookForm bk))]) cl h3
+    (by simp only [«compileVersion.Compiler_2f_Build_2f_impl_3a_Bytes.build.of», freshOf, runtimeOf, Form.some]; walks_num)
+
 end Server
 
 -- The running server
 -- ------------------
 
 -- what trusted_server asks of main.bend's book, besides Trusted: the laws of the server, that of the sessions, and the compiler
-def serverLaws : List Law := [compileLaw, traceLaw, clientLaw, partLaw, tellsLaw, sameLaw]
+def serverLaws : List Law := [compileLaw, traceLaw, clientLaw, partLaw, tellsLaw, workLaw, sameLaw]
 
 -- Book.build and Used, with the fuel of the program, which is the one of the compiler (Compiler.fuel)
 def serverFresh (ds : Term) : Term := freshOf serverFuel ds
@@ -333,19 +393,26 @@ def moduleOf (rs : List (List UInt8)) : Term := App Q1 (Ref "Session_2f_Server_2
 -- any of its choices:
 -- 1. The module is fresh: the host has sent any requests before, then C, then any others but C. The last reply starts with
 --    M, and each has fewer than 2^32 bytes. The bytes m that it puts together from the replies are the module that a
---    compile from nothing gives of the book that the requests before make.
+--    compile from nothing gives of the book that the requests before make. They are also the bytes that src/main.wasm
+--    writes for this book: for each book bk that is the one of these requests and has fewer than 2^26 bytes.
 -- 2. The module comes: for any requests before but H there is an n such that a host that sends them, then C, and then N
 --    n times has a last reply that starts with M. (The server takes 2^32 - 1 requests in all.)
 -- 3. The log is told: the host has sent any requests before but H, then C, then any N and G, and then G for one side of the
 --    def k. The last reply r is the log of that side in a compile of the book that before makes; or it says that nothing is
 --    known, and then the program of this book has no functions of that side of k.
+-- 4. The work is not done again: ks are names of a group of defs that, in the book that before makes, use no other names.
+--    The host has sent any requests before but H, then C, then any edits but H, then C again, and then W; and while it sent
+--    edits, the def of each name of ks stayed the same, m. The last reply tells the sides ms that the last compile asked the
+--    optimizer for, and none of them is a side of a def of ks that the program had at the first C.
 theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
     (hL : ∀ l ∈ serverLaws, l.missing B = []) (hS : Server.missing B (prune S) = [])
     (hs : interp B fuel (write (prune B)) = some (wc, k))
     (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w)) :
     (∀ before after rs, Serves B w (before ++ [letter 'C'] :: after) rs →
       (∀ q ∈ after, q.head? ≠ some (letter 'C')) → (∃ r ∈ rs.getLast?, r.head? = some (letter 'M')) → (∀ r ∈ rs, r.length < 2 ^ 32) →
-      ∃ m : List UInt8, Runs B (moduleOf rs) (bytes m) ∧ Runs B (serverFresh (bookAfter before)) (bytes m)) ∧
+      ∃ m : List UInt8, Runs B (moduleOf rs) (bytes m) ∧ Runs B (serverFresh (bookAfter before)) (bytes m) ∧
+        ∀ bk f e x, Runs B (bookAfter before) (bookForm bk) → (write bk).length < 2 ^ 26 →
+          Runs B (wasmRun f wc (write bk) e) (resultOf x) → x = m) ∧
     (∀ before, (∀ q ∈ before, q.head? ≠ some (letter 'H')) → ∃ n, ∀ rs, before.length + 1 + n < 2 ^ 32 →
       Serves B w (before ++ [letter 'C'] :: List.replicate n [letter 'N']) rs → ∃ r ∈ rs.getLast?, r.head? = some (letter 'M')) ∧
     (∀ before quiet value k rs, before.length + quiet.length + 2 < 2 ^ 32 →
@@ -353,7 +420,12 @@ theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.m
       Serves B w (before ++ [letter 'C'] :: (quiet ++ [letter 'G' :: letter (if value then 'v' else 'c') :: k])) rs →
       ∃ r ∈ rs.getLast?,
         (∃ d, Runs B (defOf k (bookAfter before)) (Form.some d) ∧ Runs B (tellOf (usedBy (bookAfter before)) (sideOf value) d) (bytes r)) ∨
-        (Runs B unknownOf (bytes r) ∧ Runs B (hasOf (sideOf value) k (usedBy (bookAfter before)) (bookAfter before)) (Form.bool false))) := by
+        (Runs B unknownOf (bytes r) ∧ Runs B (hasOf (sideOf value) k (usedBy (bookAfter before)) (bookAfter before)) (Form.bool false))) ∧
+    (∀ before edits ks rs, before.length + edits.length + 3 < 2 ^ 32 → (∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H')) →
+      Runs B (apartOf (bookAfter before) ks) (Form.bool true) →
+      (∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) →
+      Serves B w (before ++ [letter 'C'] :: (edits ++ [[letter 'C'], [letter 'W']])) rs →
+      ∃ r ∈ rs.getLast?, ∃ ms, Runs B (madeReply ms) (bytes r) ∧ Runs B (newOf serverFuel ms ks (bookAfter before)) (Form.bool true)) := by
   have hB' := Trusted.of_missing hB
   have ⟨wt, lv⟩ := book_check B hc
   have cl := lv.1
@@ -364,6 +436,7 @@ theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.m
   have h4 := hL partLaw (by simp [serverLaws])
   have h5 := hL tellsLaw (by simp [serverLaws])
   have h6 := hL sameLaw (by simp [serverLaws])
+  have h7 := hL workLaw (by simp [serverLaws])
   have hb : Contains B baseVersion := fun d m => Law.holds h3 d (by simp [clientLaw, m])
   have hI : Contains B incrementalVersion := fun d m => Law.holds h3 d (by simp [clientLaw, m])
   have hV : Contains B serverVersion := fun d m => Law.holds h3 d (by simp [clientLaw, m])
@@ -395,16 +468,20 @@ theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.m
     refine pars_trans (serves_pars cl hb hV) ?_
     rw [Nat.add_sub_cancel' (by omega)]
     exact to_plain (pars_app (pars_app (pars_app (pars_app .refl pt) .refl) .refl) .refl) (key h) plain_texts
-  refine ⟨fun before after rs h once last sm => ?_, fun before nh => ?_, fun before quiet value k rs hl nh hq h => ?_⟩
+  refine ⟨fun before after rs h once last sm => ?_, fun before nh => ?_, fun before quiet value k rs hl nh hq h => ?_,
+    fun before edits ks rs hl nh apart keep h => ?_⟩
   · have P := pars_trans (pars_app .refl (then_pars (after := after) hB' cl hb hV)) (key h)
     have hd := are_done cl hb hV (rs := rs)
     rw [decide_eq_true (p := ∃ r ∈ rs.getLast?, r.head? = some 77) last] at hd
     obtain ⟨hX, m, r1, r2⟩ := client_law hc h3 ht hn (no_compile cl hb hV once) (pars_trans (pars_app .refl P) hd)
       (pars_trans (pars_app .refl P) (small cl hb hV sm))
-    refine ⟨m, hX.pars_runs hc (pars_app .refl P) ?_ plain_bytes r1, r2⟩
-    have l := hX.live
-    rw [live_app] at l
-    exact live_app.2 ⟨l.1, fun _ => plain_texts.live⟩
+    refine ⟨m, hX.pars_runs hc (pars_app .refl P) ?_ plain_bytes r1, r2, fun bk f e x hbk l hx => ?_⟩
+    · have l := hX.live
+      rw [live_app] at l
+      exact live_app.2 ⟨l.1, fun _ => plain_texts.live⟩
+    · obtain ⟨_, hx⟩ := self_host hc hB hs hx
+      have p := pars_trans (pars_app .refl (hbk.pars cl)) (Server.compiled hc hB' hb h1 hx l)
+      exact bytes_inj (plain_conv (conv_trans (csym ⟨_, p, .refl⟩) ⟨_, r2.pars cl, .refl⟩) plain_bytes plain_bytes)
   · obtain ⟨m, r⟩ := part_law hc h4 (has_nat hT cl (n := 0)) hn (no_halt cl hb hV nh)
     refine ⟨m, fun rs hl h => ?_⟩
     have p := more h (by simp only [List.length_append, List.length_cons, List.length_replicate]; omega)
@@ -437,3 +514,12 @@ theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.m
       exact .inl ⟨d, r1, r3⟩
     · obtain rfl := same r1
       exact .inr ⟨r2, r3⟩
+  · have p := more h (by simp only [List.length_append, List.length_cons, List.length_nil]; omega)
+    obtain ⟨r, hr⟩ := some_last h
+    obtain ⟨g, hg⟩ := Work.keep_of cl hb (fun d (m : d ∈ existsVersion) => Law.holds h7 d (by simp [workLaw, m])) hV
+      (fun q hq => nh q (by simp [hq])) keep
+    obtain ⟨-, ms, v, r1, r2, r3⟩ := Work.work_law hc h7 (has_nat hT cl (n := t - (before ++ [letter 'C'] :: (edits ++ [[letter 'C'], [letter 'W']])).length)) hn
+      (no_halt cl hb hV fun q hq => nh q (by simp [hq])) (apart.pars cl) hg
+    have pr := pars_trans (pars_app .refl (pars_trans (pars_app .refl (Work.again_pars hB' cl hb hV)) p)) (last_pars cl hb hV hr)
+    obtain rfl : v = r := bytes_inj (plain_conv (conv_trans (csym ⟨_, r1.pars cl, .refl⟩) ⟨_, pr, .refl⟩) plain_bytes plain_bytes)
+    exact ⟨v, hr, ms, r2, r3⟩

@@ -22,4 +22,5 @@ next_binary
 a_client_has_the_fresh_module
 a_module_has_a_last_part
 the_server_tells_the_log
+an_untouched_group_is_not_optimized_again
 trusted_server

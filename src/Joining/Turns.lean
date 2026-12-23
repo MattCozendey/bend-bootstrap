@@ -25,6 +25,27 @@ theorem pars_call (cl : Book.Closed B) (hk : Book.get B k = some d) (w : walk B 
   obtain ⟨_, p, e | ⟨e, _⟩⟩ := walk_pars' (walk_iff.1 w) <;> cases e
   rw [env_nil] at p; exact .step (par_spine (.delta hk (cl _ _ hk))) p
 
+-- where the walk of a call goes in a def's body, as walk has it, but for arguments of any form: conversion does not wait
+-- for values
+def leaf : Term → Env → List Arg → Term
+  | Lam _ f, e, (_, x) :: xs => leaf f (x :: e) xs
+  | Prj h, e, (q, Tup r a b) :: xs => leaf h e ((Quan.fld r q, a) :: (q, b) :: xs)
+  | Mat k h m, e, (q, Lab j) :: xs => if j = k then leaf h e xs else leaf m e ((q, Lab j) :: xs)
+  | t, e, xs => spine (sub (Env.sub e) t) xs
+
+theorem leaf_pars : Pars B (spine (sub (Env.sub e) t) xs) (leaf t e xs) := by
+  fun_induction leaf t e xs with
+  | case1 e p f q x xs ih => exact .step (par_spine (a := App ..) (.beta par_refl par_refl)) (by rw [← env_inst]; exact ih)
+  | case2 e h q r a b xs ih => exact .step (par_spine (a := App ..) (.split par_refl par_refl par_refl)) ih
+  | case3 e h m q j xs ih => exact .step (par_spine (a := App ..) (.hit par_refl)) ih
+  | case4 e k h m q j xs n ih => exact .step (par_spine (a := App ..) (.miss n par_refl)) ih
+  | case5 => exact .refl
+
+theorem pars_leaf (cl : Book.Closed B) (hk : Book.get B k = some d) : Pars B (spine (Ref k) xs) (leaf d.v [] xs) := by
+  have p := leaf_pars (B := B) (t := d.v) (e := []) (xs := xs)
+  rw [env_nil] at p
+  exact .step (par_spine (.delta hk (cl _ _ hk))) p
+
 theorem pars_app (pf : Pars B f f') (px : Pars B x x') : Pars B (App q f x) (App q f' x') := pars2 _ .app pf px
 theorem pars_tup (pa : Pars B a a') (pb : Pars B b b') : Pars B (Tup q a b) (Tup q a' b') := pars2 _ .tup pa pb
 

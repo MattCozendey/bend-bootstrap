@@ -148,6 +148,11 @@ theorem lit_pars (cl : Book.Closed B) (hb : Contains B baseVersion) (d : Def) (h
   have h := hb d hd
   exact hv ▸ .step (.delta h (cl _ _ h)) .refl
 
+theorem u32_inc (cl : Book.Closed B) (hb : Contains B baseVersion) : Pars B (App Q1 (Ref "U32.inc") (u32 n)) (u32 (n + 1)) := by
+  refine pars_trans (pars_call (xs := [(Q1, _)]) cl (bs hb «baseVersion.U32.inc»)
+    (u := ctor "U32" [App Q1 (App Q1 (Ref "Word.inc") (Form.nat 32)) (bits 32 n)]) (by simp only [«baseVersion.U32.inc», u32]; walks)) ?_
+  exact pars_tup .refl (pars_tup (word_inc cl hb) .refl)
+
 theorem from_nat (cl : Book.Closed B) (hb : Contains B baseVersion) : Pars B (App Q1 (Ref "U32.from__nat") (Form.nat n)) (u32 n) := by
   have hk := bs hb «baseVersion.U32.from__nat»
   induction n with
@@ -155,11 +160,8 @@ theorem from_nat (cl : Book.Closed B) (hb : Contains B baseVersion) : Pars B (Ap
     exact pars_trans (pars_call (xs := [(Q1, _)]) cl hk (u := Ref "U32.lit0") (by simp only [«baseVersion.U32.from__nat»]; walks_num))
       (lit_pars cl hb «baseVersion.U32.lit0» (by simp [baseVersion]) rfl)
   | succ n ih =>
-    refine pars_trans (pars_call (xs := [(Q1, _)]) cl hk (u := App Q1 (Ref "U32.inc") (App Q1 (Ref "U32.from__nat") (Form.nat n)))
-      (by simp only [«baseVersion.U32.from__nat»]; walks_num)) (pars_trans (pars_app .refl ih) ?_)
-    refine pars_trans (pars_call (xs := [(Q1, _)]) cl (bs hb «baseVersion.U32.inc»)
-      (u := ctor "U32" [App Q1 (App Q1 (Ref "Word.inc") (Form.nat 32)) (bits 32 n)]) (by simp only [«baseVersion.U32.inc», u32]; walks)) ?_
-    exact pars_tup .refl (pars_tup (word_inc cl hb) .refl)
+    exact pars_trans (pars_call (xs := [(Q1, _)]) cl hk (u := App Q1 (Ref "U32.inc") (App Q1 (Ref "U32.from__nat") (Form.nat n)))
+      (by simp only [«baseVersion.U32.from__nat»]; walks_num)) (pars_trans (pars_app .refl ih) (u32_inc cl hb))
 
 -- the constructor of Cmp for v and w
 def order (v w : Nat) : String := if v < w then "LT" else if v = w then "EQ" else "GT"
@@ -315,6 +317,7 @@ def cmdOf (b : UInt8) (p : List UInt8) : Term :=
         (App Q1 (App Q1 (Ref "U32.is__eq") (App Q1 (Ref "Shared_2f_shared_3a_Byte.to__u32") (byte s))) (Ref "U32.lit118")), bytes k]
   else if b.toNat = 78 then ctor "Session_2f_Server_2f_impl_3a_Cmd.next" []
   else if b.toNat = 72 then ctor "Session_2f_Server_2f_impl_3a_Cmd.halt" []
+  else if b.toNat = 87 then ctor "Session_2f_Server_2f_impl_3a_Cmd.work" []
   else ctor "Session_2f_Server_2f_impl_3a_Cmd.bad" []
 
 theorem plain_u32 : Plain (u32 n) := plain_ctor (by simpa using plain_bits)
@@ -353,7 +356,9 @@ theorem cmd_read (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contai
   simp only [Term.inst, Term.sub, sub_bytes, sub_u32]
   refine ask_letter cl hb hS (litd «baseVersion.U32.lit78») (by decide) (by simp only [Term.inst, Term.sub]; exact .refl) ?_
   simp only [Term.inst, Term.sub, sub_bytes, sub_u32]
-  exact ask_letter cl hb hS (litd «baseVersion.U32.lit72») (by decide) (by simp only [Term.inst, Term.sub]; exact .refl) (by simp only [Term.inst, Term.sub]; exact .refl)
+  refine ask_letter cl hb hS (litd «baseVersion.U32.lit72») (by decide) (by simp only [Term.inst, Term.sub]; exact .refl) ?_
+  simp only [Term.inst, Term.sub, sub_bytes, sub_u32]
+  exact ask_letter cl hb hS (litd «baseVersion.U32.lit87») (by decide) (by simp only [Term.inst, Term.sub]; exact .refl) (by simp only [Term.inst, Term.sub]; exact .refl)
 
 theorem is_compile (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B serverVersion) {q : List UInt8} (h : q.head? ≠ some 67) :
     Pars B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Cmd.is__compile") (App Q1 (Ref "Session_2f_Server_2f_impl_3a_Cmd.read") (bytes q))) (Form.bool false) := by
@@ -541,7 +546,7 @@ theorem small (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains 
 
 -- the letters that spec.bend writes
 theorem letters : impl "U32.lit67" = "U32.lit67" ∧ impl "U32.lit71" = "U32.lit71" ∧ impl "U32.lit78" = "U32.lit78" ∧
-    impl "U32.lit99" = "U32.lit99" ∧ impl "U32.lit118" = "U32.lit118" := by decide +kernel
+    impl "U32.lit99" = "U32.lit99" ∧ impl "U32.lit118" = "U32.lit118" ∧ impl "U32.lit87" = "U32.lit87" := by decide +kernel
 
 theorem letter_pars (hB : Trusted B) (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B serverVersion) (d : Def) (hd : d ∈ baseVersion)
     (hv : d.v = u32 b.toNat) (hi : impl d.k = d.k) (hT : d.T = Ref "U32") (ho : d.o = false) (px : Pars B X (Ref d.k)) :
@@ -590,7 +595,7 @@ theorem log_pars (hB : Trusted B) (cl : Book.Closed B) (hb : Contains B baseVers
   cases value
   · exact letter_pars (b := letter 'c') hB cl hb hS «baseVersion.U32.lit99» (by simp [baseVersion]) rfl letters.2.2.2.1 rfl rfl
       (pars_call (xs := [(Q1, _)]) cl hk (by simp only [«serverVersion.Session_2f_Server_2f_spec_3a_Side.letter»]; walks_num; rfl))
-  · exact letter_pars (b := letter 'v') hB cl hb hS «baseVersion.U32.lit118» (by simp [baseVersion]) rfl letters.2.2.2.2 rfl rfl
+  · exact letter_pars (b := letter 'v') hB cl hb hS «baseVersion.U32.lit118» (by simp [baseVersion]) rfl letters.2.2.2.2.1 rfl rfl
       (pars_call (xs := [(Q1, _)]) cl hk (by simp only [«serverVersion.Session_2f_Server_2f_spec_3a_Side.letter»]; walks_num; rfl))
 
 theorem then_pars (hB : Trusted B) (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B serverVersion) :

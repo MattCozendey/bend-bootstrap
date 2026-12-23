@@ -31,7 +31,8 @@ def «serverVersion.Session_2f_Server_2f_impl_3a_Cmd» : Def :=
     (Term.Sig Quan.Q1 (Term.Enu ["Session_2f_Server_2f_impl_3a_Cmd.load", "Session_2f_Server_2f_impl_3a_Cmd.upsert",
  "Session_2f_Server_2f_impl_3a_Cmd.remove", "Session_2f_Server_2f_impl_3a_Cmd.compile",
  "Session_2f_Server_2f_impl_3a_Cmd.next", "Session_2f_Server_2f_impl_3a_Cmd.log",
- "Session_2f_Server_2f_impl_3a_Cmd.halt", "Session_2f_Server_2f_impl_3a_Cmd.bad"]) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.arms") (Term.Var 0))),
+ "Session_2f_Server_2f_impl_3a_Cmd.work", "Session_2f_Server_2f_impl_3a_Cmd.halt",
+ "Session_2f_Server_2f_impl_3a_Cmd.bad"]) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.arms") (Term.Var 0))),
     false⟩
 
 def «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.arms» : Def :=
@@ -39,8 +40,9 @@ def «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.arms» : Def :=
     (Term.All Quan.Q1 (Term.Enu ["Session_2f_Server_2f_impl_3a_Cmd.load", "Session_2f_Server_2f_impl_3a_Cmd.upsert",
  "Session_2f_Server_2f_impl_3a_Cmd.remove", "Session_2f_Server_2f_impl_3a_Cmd.compile",
  "Session_2f_Server_2f_impl_3a_Cmd.next", "Session_2f_Server_2f_impl_3a_Cmd.log",
- "Session_2f_Server_2f_impl_3a_Cmd.halt", "Session_2f_Server_2f_impl_3a_Cmd.bad"]) (Term.Typ (Term.Lab "Q2"))),
-    (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.load" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.upsert" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.remove" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.compile" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.next" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.log" (Term.Sig Quan.Q1 (Term.Ref "Compiler_2f_Native_2f_impl_3a_Side") (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"]))) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.halt" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.bad" (Term.Enu ["()"]) Term.Efq)))))))),
+ "Session_2f_Server_2f_impl_3a_Cmd.work", "Session_2f_Server_2f_impl_3a_Cmd.halt",
+ "Session_2f_Server_2f_impl_3a_Cmd.bad"]) (Term.Typ (Term.Lab "Q2"))),
+    (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.load" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.upsert" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.remove" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.compile" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.next" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.log" (Term.Sig Quan.Q1 (Term.Ref "Compiler_2f_Native_2f_impl_3a_Side") (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"]))) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.work" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.halt" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Cmd.bad" (Term.Enu ["()"]) Term.Efq))))))))),
     false⟩
 
 def «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.if» : Def :=
@@ -58,7 +60,7 @@ def «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.log.read» : Def :=
 def «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.of» : Def :=
   ⟨"Session_2f_Server_2f_impl_3a_Cmd.of",
     (Term.All Quan.Q2 (Term.Ref "U32") (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd"))),
-    (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 1)) (Term.Ref "U32.lit76"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.load") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Lab "()"))))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 2)) (Term.Ref "U32.lit85"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.upsert") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 3)) (Term.Ref "U32.lit82"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.remove") (Term.Tup Quan.Q1 (Term.Var 3) (Term.Lab "()"))))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 4)) (Term.Ref "U32.lit67"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.compile") (Term.Lab "()")))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 5)) (Term.Ref "U32.lit71"))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.log.read") (Term.Var 5)))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 6)) (Term.Ref "U32.lit78"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.next") (Term.Lab "()")))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 7)) (Term.Ref "U32.lit72"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.halt") (Term.Lab "()")))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.bad") (Term.Lab "()")))))))))))))))))),
+    (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 1)) (Term.Ref "U32.lit76"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.load") (Term.Tup Quan.Q1 (Term.Var 1) (Term.Lab "()"))))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 2)) (Term.Ref "U32.lit85"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.upsert") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 3)) (Term.Ref "U32.lit82"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.remove") (Term.Tup Quan.Q1 (Term.Var 3) (Term.Lab "()"))))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 4)) (Term.Ref "U32.lit67"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.compile") (Term.Lab "()")))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 5)) (Term.Ref "U32.lit71"))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.log.read") (Term.Var 5)))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 6)) (Term.Ref "U32.lit78"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.next") (Term.Lab "()")))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 7)) (Term.Ref "U32.lit72"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.halt") (Term.Lab "()")))) (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "U32.is__eq") (Term.Var 8)) (Term.Ref "U32.lit87"))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.work") (Term.Lab "()")))) (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Cmd.bad") (Term.Lab "()")))))))))))))))))))),
     false⟩
 
 def «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read» : Def :=
@@ -85,6 +87,24 @@ def «serverVersion.Session_2f_Server_2f_impl_3a_Live.run» : Def :=
     (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1") (Term.Var 2)) (Term.Var 1)) (Term.Var 0))))),
     false⟩
 
+def «serverVersion.Session_2f_Server_2f_impl_3a_Made» : Def :=
+  ⟨"Session_2f_Server_2f_impl_3a_Made",
+    (Term.Typ (Term.Lab "Q2")),
+    (Term.Sig Quan.Q1 (Term.Enu ["Session_2f_Server_2f_impl_3a_Made"]) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Made.arms") (Term.Var 0))),
+    false⟩
+
+def «serverVersion.Session_2f_Server_2f_impl_3a_Made.arms» : Def :=
+  ⟨"Session_2f_Server_2f_impl_3a_Made.arms",
+    (Term.All Quan.Q1 (Term.Enu ["Session_2f_Server_2f_impl_3a_Made"]) (Term.Typ (Term.Lab "Q2"))),
+    (Term.Mat "Session_2f_Server_2f_impl_3a_Made" (Term.Sig Quan.Q1 (Term.Ref "Compiler_2f_Native_2f_impl_3a_Side") (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Sig Quan.Q1 (Term.Ref "Nat") (Term.Sig Quan.Q1 (Term.Ref "Nat") (Term.Sig Quan.Q1 (Term.Ref "Nat") (Term.Enu ["()"])))))) Term.Efq),
+    false⟩
+
+def «serverVersion.Session_2f_Server_2f_impl_3a_Mades.put» : Def :=
+  ⟨"Session_2f_Server_2f_impl_3a_Mades.put",
+    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_impl_3a_Made")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Prj (Term.Mat "Session_2f_Server_2f_impl_3a_Made" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Side.byte") (Term.Var 5))) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Session_2f_Server_2f_impl_3a_Put.number") (Term.App Quan.Q1 (Term.Ref "U32.from__nat") (Term.Var 3))) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Session_2f_Server_2f_impl_3a_Put.number") (Term.App Quan.Q1 (Term.Ref "U32.from__nat") (Term.Var 2))) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Session_2f_Server_2f_impl_3a_Put.number") (Term.App Quan.Q1 (Term.Ref "U32.from__nat") (Term.Var 1))) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Session_2f_Server_2f_impl_3a_Put.number") (Term.App Quan.Q1 (Term.Ref "U32.from__nat") (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.length") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Var 4)))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Var 4)) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Mades.put") (Term.Var 0)))))))) Term.Efq))) Term.Efq))))))))))) Term.Efq))) Term.Efq))),
+    false⟩
+
 def «serverVersion.Session_2f_Server_2f_impl_3a_Put» : Def :=
   ⟨"Session_2f_Server_2f_impl_3a_Put",
     (Term.All Quan.Q1 (Term.Ref "U32") (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))))),
@@ -102,23 +122,29 @@ def «serverVersion.Session_2f_Server_2f_impl_3a_Reply» : Def :=
     (Term.Typ (Term.Lab "Q2")),
     (Term.Sig Quan.Q1 (Term.Enu ["Session_2f_Server_2f_impl_3a_Reply.ack", "Session_2f_Server_2f_impl_3a_Reply.module",
  "Session_2f_Server_2f_impl_3a_Reply.part", "Session_2f_Server_2f_impl_3a_Reply.log",
- "Session_2f_Server_2f_impl_3a_Reply.unknown", "Session_2f_Server_2f_impl_3a_Reply.no__book",
- "Session_2f_Server_2f_impl_3a_Reply.no__command"]) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Reply.arms") (Term.Var 0))),
+ "Session_2f_Server_2f_impl_3a_Reply.made", "Session_2f_Server_2f_impl_3a_Reply.unknown",
+ "Session_2f_Server_2f_impl_3a_Reply.no__book", "Session_2f_Server_2f_impl_3a_Reply.no__command"]) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Reply.arms") (Term.Var 0))),
     false⟩
 
 def «serverVersion.Session_2f_Server_2f_impl_3a_Reply.arms» : Def :=
   ⟨"Session_2f_Server_2f_impl_3a_Reply.arms",
     (Term.All Quan.Q1 (Term.Enu ["Session_2f_Server_2f_impl_3a_Reply.ack", "Session_2f_Server_2f_impl_3a_Reply.module",
  "Session_2f_Server_2f_impl_3a_Reply.part", "Session_2f_Server_2f_impl_3a_Reply.log",
- "Session_2f_Server_2f_impl_3a_Reply.unknown", "Session_2f_Server_2f_impl_3a_Reply.no__book",
- "Session_2f_Server_2f_impl_3a_Reply.no__command"]) (Term.Typ (Term.Lab "Q2"))),
-    (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.ack" (Term.Sig Quan.Q1 (Term.Ref "U32") (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.module" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.part" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.log" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Compiler_2f_Drive_2f_impl_3a_Choice"))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.unknown" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.no__book" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.no__command" (Term.Enu ["()"]) Term.Efq))))))),
+ "Session_2f_Server_2f_impl_3a_Reply.made", "Session_2f_Server_2f_impl_3a_Reply.unknown",
+ "Session_2f_Server_2f_impl_3a_Reply.no__book", "Session_2f_Server_2f_impl_3a_Reply.no__command"]) (Term.Typ (Term.Lab "Q2"))),
+    (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.ack" (Term.Sig Quan.Q1 (Term.Ref "U32") (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.module" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.part" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.log" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Compiler_2f_Drive_2f_impl_3a_Choice"))) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.made" (Term.Sig Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_impl_3a_Made")) (Term.Enu ["()"])) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.unknown" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.no__book" (Term.Enu ["()"]) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.no__command" (Term.Enu ["()"]) Term.Efq)))))))),
     false⟩
 
 def «serverVersion.Session_2f_Server_2f_impl_3a_Reply.put» : Def :=
   ⟨"Session_2f_Server_2f_impl_3a_Reply.put",
     (Term.All Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Reply") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))),
-    (Term.Prj (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.ack" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit65")) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Session_2f_Server_2f_impl_3a_Put.number") (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")))) Term.Efq))) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.module" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit77")) (Term.Var 0)) Term.Efq))) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.part" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit84")) (Term.Var 0)) Term.Efq))) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.log" (Term.Prj (Term.Prj (Term.Mat "Some" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit71")) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Choices.put") (Term.Var 0))) Term.Efq) Term.Efq))) (Term.Mat "None" (Term.Mat "()" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit80")) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) Term.Efq) Term.Efq)))) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.unknown" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit78")) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.no__book" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit66")) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.no__command" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit69")) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) Term.Efq)))))))),
+    (Term.Prj (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.ack" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit65")) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Session_2f_Server_2f_impl_3a_Put.number") (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")))) Term.Efq))) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.module" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit77")) (Term.Var 0)) Term.Efq))) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.part" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit84")) (Term.Var 0)) Term.Efq))) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.log" (Term.Prj (Term.Prj (Term.Mat "Some" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit71")) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Choices.put") (Term.Var 0))) Term.Efq) Term.Efq))) (Term.Mat "None" (Term.Mat "()" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit80")) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) Term.Efq) Term.Efq)))) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.made" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit87")) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Mades.put") (Term.Var 0))) Term.Efq))) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.unknown" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit78")) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.no__book" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit66")) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) (Term.Mat "Session_2f_Server_2f_impl_3a_Reply.no__command" (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Put") (Term.Ref "U32.lit69")) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) Term.Efq))))))))),
+    false⟩
+
+def «serverVersion.Session_2f_Server_2f_impl_3a_Side.byte» : Def :=
+  ⟨"Session_2f_Server_2f_impl_3a_Side.byte",
+    (Term.All Quan.Q1 (Term.Ref "Compiler_2f_Native_2f_impl_3a_Side") (Term.Ref "U32")),
+    (Term.Prj (Term.Mat "Compiler_2f_Native_2f_impl_3a_Side.call" (Term.Mat "()" (Term.Ref "U32.lit99") Term.Efq) (Term.Mat "Compiler_2f_Native_2f_impl_3a_Side.value" (Term.Mat "()" (Term.Ref "U32.lit118") Term.Efq) (Term.Mat "Compiler_2f_Native_2f_impl_3a_Side.tree" (Term.Mat "()" (Term.Ref "U32.lit116") Term.Efq) Term.Efq)))),
     false⟩
 
 def «serverVersion.Session_2f_Server_2f_impl_3a_Side.read» : Def :=
@@ -137,6 +163,18 @@ def «serverVersion.Session_2f_Server_2f_spec_3a_Book» : Def :=
   ⟨"Session_2f_Server_2f_spec_3a_Book",
     (Term.Typ (Term.Lab "Q2")),
     (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")),
+    false⟩
+
+def «serverVersion.Session_2f_Server_2f_spec_3a_Book.is__apart» : Def :=
+  ⟨"Session_2f_Server_2f_spec_3a_Book.is__apart",
+    (Term.All Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Book") (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Names") (Term.Ref "Bool"))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.and") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.or") (Term.App Quan.Q1 (Term.Ref "Bool.not") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Names.have") (Term.Var 0)) (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Def.name") (Term.Var 2))))) (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Names.are__in") (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Def.names") (Term.Var 2))) (Term.Var 0)))) (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Book.is__apart") (Term.Var 1)) (Term.Var 0)))) Term.Efq))))) Term.Efq))),
+    false⟩
+
+def «serverVersion.Session_2f_Server_2f_spec_3a_Book.keeps» : Def :=
+  ⟨"Session_2f_Server_2f_spec_3a_Book.keeps",
+    (Term.All Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Names") (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Book") (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Book") (Term.Typ (Term.Lab "Q2"))))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Ref "Unit"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Sigma") (Term.Lab "Q2")) (Term.Lab "Q2")) (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q0 (Term.Ref "Compiler_2f_Names_2f_impl_3a_Trie.get") (Term.Ref "Book_2f_impl_3a_Def")) (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Defs.of") (Term.Var 0))) (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q0 (Term.Ref "Compiler_2f_Names_2f_impl_3a_Trie.get") (Term.Ref "Book_2f_impl_3a_Def")) (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Defs.of") (Term.Var 1))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Book_2f_impl_3a_Def")))) (Term.Lam Quan.Q0 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Book.keeps") (Term.Var 3)) (Term.Var 2)) (Term.Var 1)))))) Term.Efq))))) Term.Efq))),
     false⟩
 
 def «serverVersion.Session_2f_Server_2f_spec_3a_Book.loaded» : Def :=
@@ -223,6 +261,24 @@ def «serverVersion.Session_2f_Server_2f_spec_3a_Log» : Def :=
     (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Letter") (Term.Ref "U32.lit71")) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Letter") (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Side.letter") (Term.Var 1))) (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))) (Term.Lab "()")))))),
     false⟩
 
+def «serverVersion.Session_2f_Server_2f_spec_3a_Names» : Def :=
+  ⟨"Session_2f_Server_2f_spec_3a_Names",
+    (Term.Typ (Term.Lab "Q2")),
+    (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)))),
+    false⟩
+
+def «serverVersion.Session_2f_Server_2f_spec_3a_Names.are__in» : Def :=
+  ⟨"Session_2f_Server_2f_spec_3a_Names.are__in",
+    (Term.All Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Names") (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Names") (Term.Ref "Bool"))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.and") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Names.have") (Term.Var 0)) (Term.Var 2))) (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Names.are__in") (Term.Var 1)) (Term.Var 0)))) Term.Efq))))) Term.Efq))),
+    false⟩
+
+def «serverVersion.Session_2f_Server_2f_spec_3a_Names.have» : Def :=
+  ⟨"Session_2f_Server_2f_spec_3a_Names.have",
+    (Term.All Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Names") (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Ref "Bool"))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.or") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Shared_2f_shared_3a_Name.is__eq") (Term.Var 2)) (Term.Var 0))) (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Names.have") (Term.Var 1)) (Term.Var 0)))) Term.Efq))))) Term.Efq))),
+    false⟩
+
 def «serverVersion.Session_2f_Server_2f_spec_3a_Next» : Def :=
   ⟨"Session_2f_Server_2f_spec_3a_Next",
     (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes"),
@@ -283,6 +339,12 @@ def «serverVersion.Session_2f_Server_2f_spec_3a_Reply.pieces.if» : Def :=
     (Term.Prj (Term.Mat "True" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Pieces.read") (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.length") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.Var 0))) (Term.Var 0))) Term.Efq) (Term.Mat "False" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))) Term.Efq) Term.Efq))),
     false⟩
 
+def «serverVersion.Session_2f_Server_2f_spec_3a_Requests.again» : Def :=
+  ⟨"Session_2f_Server_2f_spec_3a_Requests.again",
+    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")))),
+    (Term.Lam Quan.Q1 (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Compile") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.append") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Compile") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Work") (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()")))) (Term.Lab "()"))))) (Term.Lab "()"))))))),
+    false⟩
+
 def «serverVersion.Session_2f_Server_2f_spec_3a_Requests.are__quiet» : Def :=
   ⟨"Session_2f_Server_2f_spec_3a_Requests.are__quiet",
     (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.Ref "Bool")),
@@ -305,6 +367,12 @@ def «serverVersion.Session_2f_Server_2f_spec_3a_Requests.have__halt» : Def :=
   ⟨"Session_2f_Server_2f_spec_3a_Requests.have__halt",
     (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.Ref "Bool")),
     (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.or") (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Cmd.is__halt") (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.read") (Term.Var 1)))) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Term.Var 0))) Term.Efq))))) Term.Efq))),
+    false⟩
+
+def «serverVersion.Session_2f_Server_2f_spec_3a_Requests.keep» : Def :=
+  ⟨"Session_2f_Server_2f_spec_3a_Requests.keep",
+    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Names") (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Book") (Term.Typ (Term.Lab "Q2"))))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Ref "Unit"))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Let Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Cmd.read") (Term.Var 3)) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Sigma") (Term.Lab "Q2")) (Term.Lab "Q2")) (Term.Eql (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Cmd.is__halt") (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) (Term.Ref "Bool"))) (Term.Lam Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Sigma") (Term.Lab "Q2")) (Term.Lab "Q2")) (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Book.keeps") (Term.Var 3)) (Term.Var 2)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Cmd.book") (Term.Var 1)) (Term.Var 2)))) (Term.Lam Quan.Q0 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.keep") (Term.Var 5)) (Term.Var 4)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Cmd.book") (Term.Var 2)) (Term.Var 3)))))))))) Term.Efq))))) Term.Efq))),
     false⟩
 
 def «serverVersion.Session_2f_Server_2f_spec_3a_Requests.log» : Def :=
@@ -367,6 +435,18 @@ def «serverVersion.Session_2f_Server_2f_spec_3a_Walk.has» : Def :=
     (Term.Prj (Term.Mat "Compiler_2f_Build_2f_impl_3a_Walk" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Homes.has") (Term.Ref "Compiler_2f_Build_2f_impl_3a_Seen")) (Term.Var 0)) (Term.Var 4))) Term.Efq))))))))))) Term.Efq)),
     false⟩
 
+def «serverVersion.Session_2f_Server_2f_spec_3a_Work» : Def :=
+  ⟨"Session_2f_Server_2f_spec_3a_Work",
+    (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes"),
+    (Term.Tup Quan.Q1 (Term.Lab "Con") (Term.Tup Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Letter") (Term.Ref "U32.lit87")) (Term.Tup Quan.Q1 (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")) (Term.Lab "()")))),
+    false⟩
+
+def «serverVersion.Session_2f_Server_2f_spec_3a_Work.is__new» : Def :=
+  ⟨"Session_2f_Server_2f_spec_3a_Work.is__new",
+    (Term.All Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_impl_3a_Made")) (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Names") (Term.All Quan.Q2 (Term.Ref "Compiler_2f_Object_2f_impl_3a_Obj") (Term.All Quan.Q2 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Known") (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Book") (Term.Ref "Bool")))))),
+    (Term.Prj (Term.Mat "Nil" (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()")))))) Term.Efq) (Term.Mat "Con" (Term.Prj (Term.Prj (Term.Mat "Session_2f_Server_2f_impl_3a_Made" (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q2 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Prj (Term.Lam Quan.Q1 (Term.Mat "()" (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.Lam Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.and") (Term.App Quan.Q1 (Term.Ref "Bool.not") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Bool.and") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Names.have") (Term.Var 3)) (Term.Var 8))) (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Program.has") (Term.Tup Quan.Q1 (Term.Lab "Compiler_2f_Native_2f_impl_3a_Home.def") (Term.Tup Quan.Q1 (Term.Var 9) (Term.Tup Quan.Q1 (Term.Var 8) (Term.Lab "()"))))) (Term.Var 2)) (Term.Var 1)) (Term.Var 0))))) (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Work.is__new") (Term.Var 4)) (Term.Var 3)) (Term.Var 2)) (Term.Var 1)) (Term.Var 0))))))) Term.Efq))) Term.Efq))))))))))) Term.Efq))) Term.Efq))),
+    false⟩
+
 def «serverVersion.Shared_2f_shared_3a_Byte.to__u32» : Def :=
   ⟨"Shared_2f_shared_3a_Byte.to__u32",
     (Term.All Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8)) (Term.Ref "U32")),
@@ -397,6 +477,10 @@ def «serverVersion.Session_2f_Server_2f_spec_3a_the__server__tells__the__log» 
   ("Session_2f_Server_2f_spec_3a_the__server__tells__the__log",
     (Term.All Quan.Q2 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Own") (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) (Term.Ref "Bool")) (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.are__quiet") (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()")) (Term.Ref "Bool")) (Term.All Quan.Q2 (Term.Ref "Bool") (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.App Quan.Q1 (Term.Ref "Word") (Form.nat 8))) (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Tells") (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Replies.last") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Server.serves") (Term.Var 6)) (Term.Var 8)) (Term.Var 7)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.log") (Term.Var 5)) (Term.Var 3)) (Term.Var 1)) (Term.Var 0))))) (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Own.runtime") (Term.Var 8))) (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Used") (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Own.runtime") (Term.Var 8))) (Term.Var 7)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.book") (Term.Var 5)) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.book") (Term.Var 5)) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")))) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Side.of") (Term.Var 1))) (Term.Var 0))))))))))))
 
+def «serverVersion.Session_2f_Server_2f_spec_3a_an__untouched__group__is__not__optimized__again» : String × Term :=
+  ("Session_2f_Server_2f_spec_3a_an__untouched__group__is__not__optimized__again",
+    (Term.All Quan.Q2 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Own") (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "False") (Term.Lab "()")) (Term.Ref "Bool")) (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_spec_3a_Names") (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Book.is__apart") (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.book") (Term.Var 2)) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")))) (Term.Var 0)) (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()")) (Term.Ref "Bool")) (Term.All Quan.Q2 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes")) (Term.All Quan.Q1 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.keep") (Term.Var 0)) (Term.Var 2)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.book") (Term.Var 4)) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Exists") (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Session_2f_Server_2f_impl_3a_Made"))) (Term.Lam Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Exists") (Term.Eql (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Replies.last") (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Server.serves") (Term.Var 7)) (Term.Var 9)) (Term.Var 8)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.again") (Term.Var 6)) (Term.Var 2)))) (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_impl_3a_Reply.put") (Term.Tup Quan.Q1 (Term.Lab "Session_2f_Server_2f_impl_3a_Reply.made") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()")))) (Term.Ref "Session_2f_Server_2f_spec_3a_Bytes"))) (Term.Lam Quan.Q0 (Term.Eql (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Work.is__new") (Term.Var 1)) (Term.Var 5)) (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Own.runtime") (Term.Var 10))) (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Known.of") (Term.Var 9)) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.book") (Term.Var 7)) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()"))))) (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Requests.book") (Term.Var 7)) (Term.Tup Quan.Q1 (Term.Lab "Nil") (Term.Lab "()")))) (Term.Tup Quan.Q1 (Term.Lab "True") (Term.Lab "()")) (Term.Ref "Bool"))))))))))))))))
+
 def «serverVersion.Session_2f_Server_2f_proof_3a_serves.same» : String × Term :=
   ("Session_2f_Server_2f_proof_3a_serves.same",
     (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.Ref "Compiler_2f_Build_2f_impl_3a_Own") (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.Ref "Session_2f_Server_2f_proofs_2f_after_3a_List.of") (Term.Eql (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Server.serves") (Term.Var 4)) (Term.Var 2)) (Term.Var 1)) (Term.Var 0)) (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Session_2f_Server_2f_spec_3a_Server.serves") (Term.Var 3)) (Term.Var 2)) (Term.Var 1)) (Term.Var 0)) (Term.Ref "Session_2f_Server_2f_proofs_2f_after_3a_List.of"))))))))
@@ -414,14 +498,20 @@ def serverVersion : List Def :=
    «serverVersion.Session_2f_Server_2f_impl_3a_Live»,
    «serverVersion.Session_2f_Server_2f_impl_3a_Live.arms»,
    «serverVersion.Session_2f_Server_2f_impl_3a_Live.run»,
+   «serverVersion.Session_2f_Server_2f_impl_3a_Made»,
+   «serverVersion.Session_2f_Server_2f_impl_3a_Made.arms»,
+   «serverVersion.Session_2f_Server_2f_impl_3a_Mades.put»,
    «serverVersion.Session_2f_Server_2f_impl_3a_Put»,
    «serverVersion.Session_2f_Server_2f_impl_3a_Put.number»,
    «serverVersion.Session_2f_Server_2f_impl_3a_Reply»,
    «serverVersion.Session_2f_Server_2f_impl_3a_Reply.arms»,
    «serverVersion.Session_2f_Server_2f_impl_3a_Reply.put»,
+   «serverVersion.Session_2f_Server_2f_impl_3a_Side.byte»,
    «serverVersion.Session_2f_Server_2f_impl_3a_Side.read»,
    «serverVersion.Session_2f_Server_2f_proofs_2f_after_3a_List.of»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Book»,
+   «serverVersion.Session_2f_Server_2f_spec_3a_Book.is__apart»,
+   «serverVersion.Session_2f_Server_2f_spec_3a_Book.keeps»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Book.loaded»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Book.takes»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Book.upserted»,
@@ -436,6 +526,9 @@ def serverVersion : List Def :=
    «serverVersion.Session_2f_Server_2f_spec_3a_Letter»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Live.replies»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Log»,
+   «serverVersion.Session_2f_Server_2f_spec_3a_Names»,
+   «serverVersion.Session_2f_Server_2f_spec_3a_Names.are__in»,
+   «serverVersion.Session_2f_Server_2f_spec_3a_Names.have»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Next»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Number.of»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Pieces.read»,
@@ -446,10 +539,12 @@ def serverVersion : List Def :=
    «serverVersion.Session_2f_Server_2f_spec_3a_Reply.is__last»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Reply.pieces»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Reply.pieces.if»,
+   «serverVersion.Session_2f_Server_2f_spec_3a_Requests.again»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Requests.are__quiet»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Requests.book»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Requests.have__compile»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Requests.have__halt»,
+   «serverVersion.Session_2f_Server_2f_spec_3a_Requests.keep»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Requests.log»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Requests.whole»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Server.replies»,
@@ -460,6 +555,8 @@ def serverVersion : List Def :=
    «serverVersion.Session_2f_Server_2f_spec_3a_Used»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Used.if»,
    «serverVersion.Session_2f_Server_2f_spec_3a_Walk.has»,
+   «serverVersion.Session_2f_Server_2f_spec_3a_Work»,
+   «serverVersion.Session_2f_Server_2f_spec_3a_Work.is__new»,
    «serverVersion.Shared_2f_shared_3a_Byte.to__u32»,
    «serverVersion.Shared_2f_shared_3a_Word.pad»,
    «serverVersion.U32.lit4294967295»]
