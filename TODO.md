@@ -236,7 +236,20 @@ The work, in the order that its parts need each other. Packages 2 and 3 and the 
 
 The JS checker to beat, on this project's cloud machine, one run each, with the parse: Bend's five checker benchmarks (`bend/bench/checker/`) take 0.8 to 2.2 s, for sources of 0.06 to 5.67 MB (`defs_12800`: 2.47 MB in 0.8 s). The backend takes 0.5 to 0.6 s for each MB of book today, so a cold check on one core is the hard case. Edits, all cores, a store by content and refutation are where the JS checker has nothing.
 
-The first measurement of the solver's own code, one or two runs: the live check, compiled by the backend, takes 183 to 214 s on the 21,350 defs of `defs_12800`, where the JS checker's whole check takes 0.8 s. One lookup of a name in the book as a list takes 4.4 ms, and the reader takes 0.17 s. So the solver works on an indexed book with names as numbers, proven equal to the list. No measurement shows the solver ahead of the JS checker yet.
+The measurements of the solver's own code, compiled by the backend, on one core, three runs each, with the start of the process:
+
+| | `defs_12800` (21,350 defs) | `proofs_3200` (25,614 defs) |
+| --- | --- | --- |
+| The reader alone | 0.12 to 0.14 s | 0.31 to 0.33 s |
+| The reader and the solver's terms (`src/Solver/Terms/impl.bend`) | 0.21 to 0.22 s | 0.51 to 0.54 s |
+| Those and the live check (`src/Solver/Terms/live.bend`) | 0.24 to 0.26 s | 0.56 to 0.58 s |
+| The JS check alone, typing and live check, without its load (four runs in one process) | 0.34 to 0.47 s | 1.03 to 1.35 s |
+
+The JS check alone on the three other benchmarks: `generics_3200` 0.46 to 0.53 s, `compute_1600` 1.01 to 1.14 s, `trees_400` 1.62 to 1.70 s. The last two are proofs by computation, which the JS checker interprets.
+
+The live check on the book as a list (`src/Theory/live.bend`, the meaning) took 183 to 214 s on `defs_12800`: one lookup of a name in the list takes 4.4 ms. So the solver works on its own terms, with a def as its index and a label with its hash. Each solver function on these terms must be proven to give what the meaning gives; for the live check this proof is not written yet. The solver has no typing yet. To tie with the JS check alone, the typing may take about 0.3 s on `defs_12800` and about 0.75 s on `proofs_3200`.
+
+`bend -o` runs the JS check itself. So from source text to an answer, the solver is ahead of the JS checker only with a parser of our own; without it, it can be ahead on the same book, on edits, on all cores and on refutation.
 
 - **Step 8a (Core — Checker, Refuter–Synthesizer & `std://` Stdlib):**
   - Proven Bend2 type-checker (`bendtt.lean` rules) + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server and feeding typed facts to the optimizer — operating purely on Core `Book` / `DefDelta` with zero surface-syntax coupling.
