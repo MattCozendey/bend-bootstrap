@@ -1,163 +1,215 @@
-// imports
-
-import type { ProfileSpan, SpanKind } from "./flamegraph.ts";
+// The host of a session (README 1.3), which runs the turns of its module, and saves the session
+// between two turns and restores it; and the host of the compile server (Server/impl.bend), which
+// keeps the module that the server compiled. The server sends that module in pieces
+// (src/Compiler/Link/impl.bend, Patches), and after an edit only the pieces that changed. getModule
+// joins them, as Host.join of src/Incremental/Engine/spec.bend does: the laws there and in
+// Server/spec.bend say that this gives the module of a fresh compile.
 
 // types
 
-export type SessionExports = {
+type Bytes = Uint8Array<ArrayBuffer>;
+
+// what a compiled module exports to its host (src/Wasm/impl.bend, Host): save and load move its
+// registers into the memory and back
+export type Session = {
   readonly memory: WebAssembly.Memory;
-  readonly alloc: (len: number) => number;
-  readonly run: (ptr: number, len: number) => number;
+  readonly alloc: (size: number) => number;
+  readonly run: (address: number, size: number) => number;
+  readonly save: (address: number) => number;
+  readonly load: (address: number) => number;
 };
 
-export type SessionStatus = "halt" | "out_of_memory" | "no_result" | "do" | "unknown";
+type Piece = { readonly kind: string; readonly index: number; readonly bytes: Bytes };
 
-export type TurnResult = {
-  readonly status: SessionStatus;
-  readonly statusCode: number;
-  readonly payload: Uint8Array;
-  readonly span: ProfileSpan;
-};
+// BLOCK pieces of one kind, one after the other, and their bytes joined. A piece that never came is
+// empty
+type Block = { readonly pieces: readonly Bytes[]; readonly bytes: Bytes };
 
-export type SessionRunResult = {
-  readonly status: SessionStatus;
-  readonly requests: readonly Uint8Array[];
-  readonly finalOutput: Uint8Array;
-  readonly spans: readonly ProfileSpan[];
-};
+// all pieces of one kind that came, in blocks by their index, and how many of them the module has
+type Row = { readonly count: number; readonly blocks: ReadonlyMap<number, Block> };
 
-export type AgentTurnRequest = {
-  readonly agentId: number;
-  readonly originId: number;
-  readonly kind: SpanKind;
-  readonly payload: Uint8Array;
+// the pieces of a module by their kinds, in the order that they have in the module
+export type Pieces = ReadonlyMap<string, Row>;
+
+// a side of a def that the last compile made: c for its calls, v for its value and t for its plain
+// code; how many functions it has, the bytes of their code, and how many calls the optimizer
+// decided on
+export type Made = {
+  readonly side: string;
+  readonly def: string;
+  readonly functions: number;
+  readonly bytes: number;
+  readonly calls: number;
 };
 
 // constants
 
-const STATUS_HALT = 0;
-const STATUS_OOM = 1;
-const STATUS_NO_RESULT = 2;
-const STATUS_DO = 3;
+// what alloc gives when the input does not fit, and what each status of run says
+const NO_ROOM = 0xffffffff;
+const STATUS: Record<number, string> = { 0: "end", 1: "out of memory", 2: "no result", 3: "do" };
+
+const PAGE = 65536;
+const ZEROS = new Uint8Array(PAGE);
+// 8 words that the runtime never uses (src/Compiler/Runtime/impl.bend), for the registers
+const REGISTERS = 8128;
+
+// A: all before the types; T: the types of the functions of a part; E: the tables; X: the entries
+// of a part; C: the head of the code; F: a function; H: the head of the names; M: those of a part
+const KINDS = "ATEXCFHM";
+// the kind whose index says how many pieces of this kind the module has. Of the others it has one
+const COUNTS: Record<string, string> = { F: "N", T: "P", X: "P", M: "P" };
+
+// of 16 to 256 pieces in a block, about this many gave the least time for an edit
+const BLOCK = 32;
+const NONE = new Uint8Array();
+const NO_BLOCK: Block = { pieces: Array.from({ length: BLOCK }, () => NONE), bytes: NONE };
+
+const COMPILE = Buffer.from("C");
+const NEXT = Buffer.from("N");
+const WORK = Buffer.from("W");
+// the first byte of a reply with a part of the module that has others after it, and of the last one
+const [PART, LAST] = [84, 77];
 
 // functions
 
-// Instantiates a compiled Bend2 Wasm 3.0 session module exposing the 3-export
-// ABI (`memory`, `alloc`, `run` with status 0..3).
-export const getSessionInstance = (wasmBytes: Uint8Array): SessionExports => {
-  const mod = new WebAssembly.Module(new Uint8Array(wasmBytes));
-  const inst = new WebAssembly.Instance(mod);
-  return {
-    memory: inst.exports.memory as WebAssembly.Memory,
-    alloc: inst.exports.alloc as (len: number) => number,
-    run: inst.exports.run as (ptr: number, len: number) => number,
-  };
-};
-
-// Runs a single turn (`alloc` + copy input + `run` + read `(ptr, len)` at
-// `mem[0..8]`) against a live Wasm session instance, preserving resident heap
-// state and capturing a flamegraph `ProfileSpan`.
-export const getSessionTurn = (
-  exports: SessionExports,
-  input: Uint8Array,
-  agentId = 0,
-  spanId = 0,
-  originId = 0,
-  kind: SpanKind = 0,
-): TurnResult => {
-  const memBefore = exports.memory.buffer.byteLength;
-  const t0 = performance.now();
-  const ptr = exports.alloc(input.length);
-  if (input.length > 0 && ptr === 0) {
-    const ticks = Math.max(1, Math.round((performance.now() - t0) * 1000));
-    return {
-      status: "out_of_memory",
-      statusCode: STATUS_OOM,
-      payload: new Uint8Array(0),
-      span: { agentId, spanId, parentSpan: 0, originId, kind, ticks, allocBytes: 0 },
-    };
+// The items from this place on, and the place after them: getItem gives the one at a place, and the
+// place of the next one. There are at most 2^depth of them before the end. The first half comes
+// before the second one, so that the stack stays small.
+const getItems = <T>(
+  getItem: (at: number) => readonly [T, number],
+  at: number,
+  end: number,
+  depth = 32,
+): readonly [readonly T[], number] => {
+  if (at >= end) return [[], at];
+  if (depth === 0) {
+    const [item, next] = getItem(at);
+    return [[item], next];
   }
-  if (input.length > 0) {
-    new Uint8Array(exports.memory.buffer, ptr, input.length).set(input);
-  }
-  const statusCode = exports.run(ptr, input.length);
-  const ticks = Math.max(1, Math.round((performance.now() - t0) * 1000));
-  const memAfter = exports.memory.buffer.byteLength;
-  const view = new DataView(exports.memory.buffer);
-  const outPtr = view.getUint32(0, true);
-  const outLen = view.getUint32(4, true);
-  const status: SessionStatus =
-    statusCode === STATUS_HALT
-      ? "halt"
-      : statusCode === STATUS_OOM
-        ? "out_of_memory"
-        : statusCode === STATUS_NO_RESULT
-          ? "no_result"
-          : statusCode === STATUS_DO
-            ? "do"
-            : "unknown";
-  const payload =
-    status === "halt" || status === "do"
-      ? new Uint8Array(exports.memory.buffer.slice(outPtr, outPtr + outLen))
-      : new Uint8Array(0);
-  return {
-    status,
-    statusCode,
-    payload,
-    span: {
-      agentId,
-      spanId,
-      parentSpan: 0,
-      originId,
-      kind,
-      ticks,
-      allocBytes: Math.max(0, memAfter - memBefore),
-    },
-  };
+  const [first, middle] = getItems(getItem, at, end, depth - 1);
+  if (middle >= end) return [first, middle];
+  const [second, last] = getItems(getItem, middle, end, depth - 1);
+  return [[...first, ...second], last];
 };
 
-// Executes a full interactive `status = 3` (`Do` / `Halt`) session loop from
-// an initial input until `Halt`, error, or `maxTurns`, keeping the Wasm heap
-// resident across every turn and returning the complete trace and profile spans.
-export const getSessionRun = (
-  wasmBytes: Uint8Array,
-  initialInput: Uint8Array,
-  getReply: (request: Uint8Array, turn: number) => Uint8Array | undefined,
-  agentId = 0,
-  maxTurns = 10_000,
-): SessionRunResult => {
-  const exports = getSessionInstance(wasmBytes);
-  const step = (
-    input: Uint8Array,
-    turn: number,
-    requests: readonly Uint8Array[],
-    spans: readonly ProfileSpan[],
-  ): SessionRunResult => {
-    const res = getSessionTurn(exports, input, agentId, turn, 0, 0);
-    const nextSpans = [...spans, res.span];
-    if (res.status !== "do") {
-      return { status: res.status, requests, finalOutput: res.payload, spans: nextSpans };
-    }
-    const nextRequests = [...requests, res.payload];
-    if (turn + 1 >= maxTurns) {
-      return { status: "do", requests: nextRequests, finalOutput: res.payload, spans: nextSpans };
-    }
-    const reply = getReply(res.payload, turn);
-    return reply === undefined
-      ? { status: "do", requests: nextRequests, finalOutput: res.payload, spans: nextSpans }
-      : step(reply, turn + 1, nextRequests, nextSpans);
-  };
-  return step(initialInput, 0, [], []);
+// a session of the module: a new one, or the one that the snapshot is of
+export const getSession = (module: WebAssembly.Module, snapshot?: Bytes): Session => {
+  const session = new WebAssembly.Instance(module, {}).exports as Session;
+  if (snapshot === undefined) return session;
+  const { memory, load } = session;
+  const pages = Number(new DataView(snapshot.buffer).getBigUint64(0, true));
+  memory.grow(pages - memory.buffer.byteLength / PAGE);
+  new Uint8Array(memory.buffer).set(snapshot.subarray(8));
+  load(REGISTERS);
+  return session;
 };
 
-// Multiplexes turns from multiple concurrent agent streams through one shared
-// live Wasm session instance, tagging each turn's `ProfileSpan` with its agent.
-export const getMultiAgentSession = (
-  wasmBytes: Uint8Array,
-  turns: readonly AgentTurnRequest[],
-): readonly TurnResult[] => {
-  const exports = getSessionInstance(wasmBytes);
-  return turns.map((turn, idx) =>
-    getSessionTurn(exports, turn.payload, turn.agentId, idx, turn.originId, turn.kind),
+// the session between two turns: how many pages it has, in 8 bytes, and its memory up to the last
+// page that is not all zeros
+export const getSnapshot = ({ memory, save }: Session): Bytes => {
+  save(REGISTERS);
+  const pages = Array.from(
+    { length: memory.buffer.byteLength / PAGE },
+    (_, k) => new Uint8Array(memory.buffer, k * PAGE, PAGE),
   );
+  const used = PAGE * (pages.findLastIndex((page) => Buffer.compare(page, ZEROS) !== 0) + 1);
+  const snapshot = new Uint8Array(8 + used);
+  new DataView(snapshot.buffer).setBigUint64(0, BigInt(pages.length), true);
+  snapshot.set(new Uint8Array(memory.buffer, 0, used), 8);
+  return snapshot;
+};
+
+// the turn of the session on this input: the bytes of its request, or of its end. Without either,
+// it throws
+export const getTurn = ({ memory, alloc, run }: Session, input: Uint8Array): Bytes => {
+  const address = alloc(input.length) >>> 0;
+  if (address === NO_ROOM) throw Error(STATUS[1]);
+  new Uint8Array(memory.buffer).set(input, address);
+  const status = run(address, input.length) >>> 0;
+  if (status !== 0 && status !== 3) throw Error(STATUS[status] ?? `status ${status}`);
+  const [from = 0, size] = new Uint32Array(memory.buffer, 0, 2);
+  return new Uint8Array(memory.buffer, from, size).slice();
+};
+
+// no module yet
+export const getPieces = (): Pieces =>
+  new Map(Array.from(KINDS, (kind) => [kind, { count: 1, blocks: new Map() }]));
+
+// the pieces in a reply of the server: after its first byte, each one has its kind, its index and
+// its size, of 4 bytes each, and its bytes
+const getSent = (reply: Bytes): readonly Piece[] => {
+  const view = new DataView(reply.buffer);
+  const [sent] = getItems(
+    (at) => {
+      const end = at + 9 + view.getUint32(at + 5, true);
+      const kind = String.fromCharCode(view.getUint8(at));
+      const index = view.getUint32(at + 1, true);
+      return [{ kind, index, bytes: reply.slice(at + 9, end) }, end];
+    },
+    1,
+    reply.length,
+  );
+  return sent;
+};
+
+// has the server compile its book: the pieces with those that it sends, and how many bytes it sent
+export const compile = (
+  session: Session,
+  pieces: Pieces,
+): { readonly pieces: Pieces; readonly size: number } => {
+  const [replies] = getItems(
+    (at) => {
+      const reply = getTurn(session, at === 0 ? COMPILE : NEXT);
+      if (reply[0] !== PART && reply[0] !== LAST) throw Error(`reply ${reply[0]}`);
+      return [reply, reply[0] === LAST ? Infinity : at + 1];
+    },
+    0,
+    Infinity,
+  );
+  const sent = Map.groupBy(replies.flatMap(getSent), ({ kind }) => kind);
+  const rows = [...pieces].map(([kind, row]) => {
+    const count = sent.get(COUNTS[kind] ?? "")?.at(-1)?.index ?? row.count;
+    const changed = Map.groupBy(sent.get(kind) ?? [], ({ index }) => Math.floor(index / BLOCK));
+    if (changed.size === 0) return [kind, { ...row, count }] as const;
+    const blocks = [...changed].map(([k, news]) => {
+      const { pieces: old } = row.blocks.get(k) ?? NO_BLOCK;
+      const all = news.reduce((all, { index, bytes }) => all.with(index % BLOCK, bytes), old);
+      return [k, { pieces: all, bytes: Buffer.concat(all) }] as const;
+    });
+    return [kind, { count, blocks: new Map([...row.blocks, ...blocks]) }] as const;
+  });
+  return { pieces: new Map(rows), size: replies.reduce((size, reply) => size + reply.length, 0) };
+};
+
+// the bytes of the module
+export const getModule = (pieces: Pieces): Bytes =>
+  Buffer.concat(
+    [...pieces.values()].flatMap(({ count, blocks }) =>
+      Array.from({ length: Math.ceil(count / BLOCK) }, (_, k) => {
+        const { pieces: some, bytes } = blocks.get(k) ?? NO_BLOCK;
+        const size = count - k * BLOCK;
+        return size < BLOCK ? Buffer.concat(some.slice(0, size)) : bytes;
+      }),
+    ),
+  );
+
+// the sides that the last compile of the server made, the first one first: after the first byte of
+// the reply, each has its letter, its numbers and the size of its def's name, of 4 bytes each, and
+// the name
+export const getMade = (session: Session): readonly Made[] => {
+  const reply = getTurn(session, WORK);
+  const view = new DataView(reply.buffer);
+  const [made] = getItems(
+    (at) => {
+      const end = at + 17 + view.getUint32(at + 13, true);
+      const side = String.fromCharCode(view.getUint8(at));
+      const def = new TextDecoder().decode(reply.subarray(at + 17, end));
+      const functions = view.getUint32(at + 1, true);
+      const bytes = view.getUint32(at + 5, true);
+      return [{ side, def, functions, bytes, calls: view.getUint32(at + 9, true) }, end];
+    },
+    1,
+    reply.length,
+  );
+  return made;
 };

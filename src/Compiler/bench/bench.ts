@@ -9,27 +9,31 @@
 //   bun|node bench.ts [--programs rev,inc] [--sizes 1000,10000] [--runs N] [--no-baseline]
 //     [--no-js] [[LABEL=]COMPILER.wasm ...]
 //
-// --programs takes the names of progs/; defs_N, for any N, a generated program of N small defs; and
-// compile, our own compiler (src/Compiler/tests/compile.bend), whose module runs on the book of
-// rev. The default is all but compile and defs_10000, on which one run of src/main.wasm takes 10 to
-// 20 s, and 1 to 2 minutes. Without --runs, there are 5 runs, or less of a slow program, but at
-// least 3. A copy, as in copy=src/main.wasm, shows how far the noise of the machine goes. The
-// script needs bun, for books.ts, also when node runs it. It leaves the books and the inputs in
-// .cache/bench.
+// --programs takes the names of programs.ts; the module of compile runs on the book of rev. The
+// default is all but compile and defs_10000, on which one run of src/main.wasm takes 10 to 20 s,
+// and 1 to 2 minutes. Without --runs, there are 5 runs, or less of a slow program, but at least 3.
+// A copy, as in copy=src/main.wasm, shows how far the noise of the machine goes. The script leaves
+// the books and the inputs in .cache/bench.
 
 // imports
 
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { cpus, loadavg } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { getDefs } from "./defs.ts";
 import { getJsCells } from "./js.ts";
 import { type Cell, getCells, IS_BUN, type Rounds, type Runner, warmUp } from "./measure.ts";
+import {
+  getCount,
+  getLoad,
+  getMachine,
+  getProgram,
+  getWork,
+  stop,
+  writePrograms,
+} from "./programs.ts";
 
 // types
 
@@ -49,9 +53,7 @@ type Row = {
 
 // constants
 
-const HERE = import.meta.dirname;
-const WORK = join(HERE, "../../../.cache/bench");
-const BASELINE = join(HERE, "../../main.wasm");
+const BASELINE = join(import.meta.dirname, "../../main.wasm");
 
 // the programs of a default run, with the sizes of their inputs: a run of src/main.wasm's module
 // takes about 10 ms on the first, and 100 ms on the second
@@ -88,17 +90,6 @@ const FORMAT = new Intl.NumberFormat("en-US", {
 });
 
 // functions
-
-// prints why the script cannot go on, and stops it
-const stop = (why: string): never => {
-  console.error(why);
-  process.exit(1);
-};
-
-const getCount = (text: string): number =>
-  /^[1-9]\d*$/.test(text) ? Number(text) : stop(`${text} is not a count`);
-
-const getLoad = (): string => `load ${loadavg()[0]?.toFixed(2)}`;
 
 // a run of the module: in an instance of its own, whose making is timed too, so that no work can
 // hide there
@@ -182,12 +173,7 @@ const rounds: Rounds =
   values.runs === undefined
     ? { least: 3, most: 5 }
     : { least: getCount(values.runs), most: getCount(values.runs) };
-const at = (file: string) => join(WORK, file);
-mkdirSync(WORK, { recursive: true });
-console.log(
-  `${IS_BUN ? `bun ${process.versions.bun}` : `node ${process.versions.node}`} on ` +
-    `${cpus().length} x ${cpus()[0]?.model}, ${getLoad()}`,
-);
+console.log(getMachine());
 
 // this is where a compiler is called: as a program, whose input is the book
 const compilers = [...(values["no-baseline"] ? [] : [BASELINE]), ...positionals].map(
@@ -205,11 +191,11 @@ if (new Set(compilers.map(({ label }) => label)).size < compilers.length)
   stop("2 compilers with one label: give them as LABEL=PATH");
 
 const programs = values.programs.split(",").map((name) => {
-  if (name === "compile")
-    return { name, file: join(HERE, "../tests/compile.bend"), inputs: [at("rev.book")] };
+  const file = getProgram(name);
+  if (name === "compile") return { name, file, inputs: [getWork("rev.book")] };
   const sizes = values.sizes?.split(",").map(getCount) ?? SIZES[name] ?? [100];
   const inputs = sizes.map((size) => {
-    const input = at(`random_${size}`);
+    const input = getWork(`random_${size}`);
     // byte i is a hash of i, by the finalizer of MurmurHash3
     const bytes = Uint8Array.from({ length: size }, (_, i) => {
       const a = Math.imul(i ^ (i >>> 16), 0x85ebca6b);
@@ -219,27 +205,15 @@ const programs = values.programs.split(",").map((name) => {
     writeFileSync(input, bytes);
     return input;
   });
-  const defs = /^defs_(.*)$/.exec(name)?.[1];
-  const file = defs === undefined ? join(HERE, "progs", `${name}.bend`) : at(`${name}.bend`);
-  if (defs !== undefined) writeFileSync(file, getDefs(getCount(defs)));
-  return existsSync(file) ? { name, file, inputs } : stop(`no program ${name}`);
+  return { name, file, inputs };
 });
-const { status, stderr } = spawnSync(
-  "bun",
-  [
-    join(HERE, "books.ts"),
-    WORK,
-    ...new Set([join(HERE, "progs/rev.bend"), ...programs.map(({ file }) => file)]),
-  ],
-  { env: { ...process.env, JS: values["no-js"] ? "0" : "1" } },
-);
-if (status !== 0) stop(`books.ts failed:\n${stderr}`);
+writePrograms([getProgram("rev"), ...programs.map(({ file }) => file)], !values["no-js"]);
 
 console.log();
 printLine("", "program", "input B", "by", "ms", "[min..max]", "runs", "MiB", "output B", "speedup");
-warmUp(compilers, [readFileSync(at("rev.book"))]);
+warmUp(compilers, [readFileSync(getWork("rev.book"))]);
 const rows = programs.flatMap(({ name, inputs }) => {
-  const book = readFileSync(at(`${name}.book`));
+  const book = readFileSync(getWork(`${name}.book`));
   const modules = getCells(compilers, book, rounds);
   const runners = modules.map(({ label, output }): Runner => {
     try {
@@ -254,7 +228,7 @@ const rows = programs.flatMap(({ name, inputs }) => {
       };
     }
   });
-  const references = values["no-js"] ? [] : getJsCells(at(`${name}.mjs`), rounds, inputs);
+  const references = values["no-js"] ? [] : getJsCells(getWork(`${name}.mjs`), rounds, inputs);
   const data = inputs.map((input) => readFileSync(input));
   warmUp(runners, data);
   const ran = data.map((input, k): Row => {
