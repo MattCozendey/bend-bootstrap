@@ -38,9 +38,6 @@ def Started(r: Dr.Blocks, -k: List<&2, Word(8n)>, -ds: List<&2, Bool>, -f: Nt.Fn
     case Dr.Blocks{None{}, _, _}:
       Unit
 
-def Home.call(k: List<&2, Word(8n)>, +d: Cd.Def, +ns: Dr.Infos) -> Dr.Ctx:
-  Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}
-
 def two.start(u: Nat, v: Nat, +w: Dr.World, +k: List<&2, Word(8n)>, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), -d: Cd.Def, -ns: Dr.Infos, +h: Dr.Chooser, -t0: Dr.Tpl, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == F.len(Con{e, r}) : Nat}, f: W.World.fits(w, t0, 1n),
   +eu: {W.Todos.find(W.World.todos(w), u) == Some{Dr.Loop.tpl(k, Con{e, r}, ks)} : Maybe<&2, Dr.Tpl>}, +ev: {W.Todos.find(W.World.todos(w), v) == Some{Dr.Loop.plain(k, Con{e, r})} : Maybe<&2, Dr.Tpl>}, lu: R.True(Nat.is_le(1n, u)), lv: R.True(Nat.is_le(1n, v))) ->
   Started(Dr.Loop.block(Dr.Placed{v, w}, u, ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, F.len(Con{e, r}), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0):
