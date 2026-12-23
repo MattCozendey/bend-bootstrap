@@ -15,6 +15,11 @@
 #            edited def first
 #   R name   the trace of the def of the name: a line for each def that its last check read,
 #            T and the def's name for its type, B and the name for its body
+#   F book   a suggestion for a hole: the first def of the book gives a name and a type, and
+#            its body is not read. The reply is 1 and the text of a body that the check
+#            accepts, found from the type alone, or ?. The kept book does not change
+#   S        for each def, look for a body from its type alone. The reply has a byte for each
+#            def: 1 when one is found and the check accepts it, else ?
 #
 # No proof of the supersolver is written yet, so no reply is certain.
 
@@ -127,17 +132,61 @@ def Trace.of(k: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
     case None{}:
       Step.unknown(None{})
 
-def Step.cmd(is_b: Bool, is_c: Bool, is_e: Bool, is_r: Bool, rest: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
-  match is_b is_c is_e is_r:
-    case True{} _ _ _:
+def Fill.reply(text: Maybe<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
+  match text:
+    case Some{t}:
+      Con{Sd.Byte.from_u32(49), t}
+    case None{}:
+      [Sd.Byte.from_u32(63)]
+
+def Fill.of(book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compiled>) -> Step:
+  match book state:
+    case Some{Con{d, _}} Some{+c}:
+      Step{Fill.reply(S.Solver.fill(c, d)), Some{c}}
+    case _ st:
+      Step.unknown(st)
+
+def Every.of(state: Maybe<&2, S.Compiled>) -> Step:
+  match state:
+    case Some{+c}:
+      Step{S.Solver.fill.every(c), Some{c}}
+    case None{}:
+      Step.unknown(None{})
+
+def Cmd.if(hit: Bool, n: Nat, miss: Nat) -> Nat:
+  match hit:
+    case True{}:
+      n
+    case False{}:
+      miss
+
+# the number of a command: 0 for no command
+def Cmd.of(+b: U32) -> Nat:
+  Cmd.if(
+    U32.is_eq(b, 66),
+    1n,
+    Cmd.if(
+      U32.is_eq(b, 67),
+      2n,
+      Cmd.if(U32.is_eq(b, 69), 3n, Cmd.if(U32.is_eq(b, 82), 4n, Cmd.if(U32.is_eq(b, 70), 5n, Cmd.if(U32.is_eq(b, 83), 6n, 0n))))
+    )
+  )
+
+def Step.cmd(cmd: Nat, rest: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
+  match cmd:
+    case 1n:
       Keep.of(Bk.Book.read(rest), state)
-    case False{} True{} _ _:
+    case 2n:
       All.of(state)
-    case False{} False{} True{} _:
+    case 3n:
       Edit.of(Bk.Book.read(rest), state)
-    case False{} False{} False{} True{}:
+    case 4n:
       Trace.of(rest, state)
-    case False{} False{} False{} False{}:
+    case 5n:
+      Fill.of(Bk.Book.read(rest), state)
+    case 6n:
+      Every.of(state)
+    case _:
       Step.unknown(state)
 
 # the reply to a command, and the compiled instance after it
@@ -145,15 +194,8 @@ def Step.on(i: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
   match i:
     case Nil{}:
       Step.unknown(state)
-    case Con{+b, rest}:
-      Step.cmd(
-        U32.is_eq(Sd.Byte.to_u32(b), 66),
-        U32.is_eq(Sd.Byte.to_u32(b), 67),
-        U32.is_eq(Sd.Byte.to_u32(b), 69),
-        U32.is_eq(Sd.Byte.to_u32(b), 82),
-        rest,
-        state
-      )
+    case Con{b, rest}:
+      Step.cmd(Cmd.of(Sd.Byte.to_u32(b)), rest, state)
 
 # the session: at most n commands
 def serve(n: Nat, state: Maybe<&2, S.Compiled>, i: List<&2, Word(8n)>) -> Live:

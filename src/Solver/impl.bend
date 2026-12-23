@@ -8,6 +8,8 @@ import ./Terms/subst.bend as Sb
 import ./Terms/machine.bend as M
 import ./Terms/check.bend as K
 import ./Terms/live.bend as L
+import ./Terms/synth.bend as Y
+import ./Terms/show.bend as Sh
 
 # Solver
 # ======
@@ -574,3 +576,90 @@ def Trace.at(i: Maybe<&2, Nat>, +c: Compiled) -> List<&2, Word(8n)>:
 # what the last check of the def of the name k read
 def Solver.trace(+c: Compiled, k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Trace.at(Compiled.index(c, k), c)
+
+# A fill
+# ------
+
+def Fill.keep(ok: Bool, w: T.Tm) -> Maybe<&2, T.Tm>:
+  match ok:
+    case True{}:
+      Some{w}
+    case False{}:
+      None{}
+
+# the term that the search found, when the check accepts it as the body of the def i of the
+# type A
+def Fill.check(found: Maybe<&2, T.Tm>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat, A: T.Tm) -> Maybe<&2, T.Tm>:
+  match found:
+    case Some{+w}:
+      Fill.keep(Y.Res.is_ok(Def.check(tt, tb, i, Some{A}, Some{w})), w)
+    case None{}:
+      None{}
+
+def Fill.of(tt: M.Table<T.Tm>, +tb: M.Table<T.Tm>, i: Nat, +A: T.Tm) -> Maybe<&2, T.Tm>:
+  Fill.check(Y.Synth.of(tb, A), tt, tb, i, A)
+
+def Fill.at(A: Maybe<&2, T.Tm>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat) -> Maybe<&2, T.Tm>:
+  match A:
+    case Some{B}:
+      Fill.of(tt, tb, i, B)
+    case None{}:
+      None{}
+
+# an added operation: a body for the def at the index i, found from its type alone, that the
+# check accepts
+def Solver.fill.at(c: Compiled, +i: Nat) -> Maybe<&2, T.Tm>:
+  match c:
+    case Compiled{_, _, _, _, +tt, +tb, +all, _, _}:
+      Fill.at(M.Table.get(T.Tm, tt, i), tt, Table.for(M.Table.get(T.Tm, tb, i), tb, all), i)
+
+def Fill.byte(found: Maybe<&2, T.Tm>) -> Word(8n):
+  match found:
+    case Some{_}:
+      Sd.Byte.from_u32(49)
+    case None{}:
+      Sd.Byte.from_u32(63)
+
+def Fill.every(n: Nat, +i: Nat, +c: Compiled) -> List<&2, Word(8n)>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+m:
+      Con{Fill.byte(Solver.fill.at(c, i)), Fill.every(m, 1n+i, c)}
+
+# for each def, 1 when a body is found from its type alone and the check accepts it, else ?
+def Solver.fill.every(+c: Compiled) -> List<&2, Word(8n)>:
+  Fill.every(Compiled.count(c), 0n, c)
+
+def Table.pick(o: Bool, tb: M.Table<T.Tm>, all: M.Table<T.Tm>) -> M.Table<T.Tm>:
+  match o:
+    case True{}:
+      all
+    case False{}:
+      tb
+
+def Fill.text(found: Maybe<&2, T.Tm>, keys: M.Table<List<&2, Word(8n)>>, labels: T.Labels) -> Maybe<&2, List<&2, Word(8n)>>:
+  match found labels:
+    case Some{w} T.Labels{_, names, count}:
+      Some{Sh.Tm.show(w, 0n, Sh.Names{keys, names, count}, Nil{})}
+    case None{} _:
+      None{}
+
+def Fill.hole(+labels: T.Labels, names: Nm.Trie<Nat>, keys: M.Table<List<&2, Word(8n)>>, tt: M.Table<T.Tm>, tb: M.Table<T.Tm>, i: Nat, A: Bk.Term) -> Maybe<&2, List<&2, Word(8n)>>:
+  Fill.text(Fill.of(tt, tb, i, T.Tm.of(A, names, T.Labels.numbers(labels))), keys, labels)
+
+# an added operation: a suggestion for a hole. The def d gives the name and the type, and its
+# body is not read. The result is the text of a body that the check accepts, found from the
+# type alone. The compiled instance does not change
+def Solver.fill(c: Compiled, d: Bk.Def) -> Maybe<&2, List<&2, Word(8n)>>:
+  match c d:
+    case Compiled{labels, count, +names, keys, tt, tb, all, _, _} Bk.Def{k, +A, _, o}:
+      Fill.hole(
+        T.Labels.term(A, labels),
+        names,
+        keys,
+        tt,
+        Table.pick(o, tb, all),
+        Edit.at(Nm.Trie.get(Nat, k, names), count),
+        A
+      )

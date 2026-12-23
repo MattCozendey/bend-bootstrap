@@ -17,9 +17,10 @@ import ../../Compiler/Names/impl.bend as Nm
 type Label is Data:
   Label{i: Nat}
 
-# the numbers of the names of the labels, and how many there are
+# the numbers of the names of the labels, the names, the last number first, and how many
+# there are
 type Labels is Data:
-  Labels{numbers: Nm.Trie<Nat>, count: Nat}
+  Labels{numbers: Nm.Trie<Nat>, names: List<&2, List<&2, Word(8n)>>, count: Nat}
 
 type Tm is Data:
   Tm.Var{i: Nat}
@@ -81,21 +82,22 @@ def Name.q2() -> List<&2, Word(8n)>:
 def Labels.new() -> Labels:
   Labels{
     Nm.Trie.set(Nat, Name.q2(), Some{2n}, Nm.Trie.set(Nat, Name.q1(), Some{1n}, Nm.Trie.set(Nat, Name.q0(), Some{0n}, Nm.Trie.empty{}))),
+    [Name.q2(), Name.q1(), Name.q0()],
     3n
   }
 
-def Labels.put(old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, +numbers: Nm.Trie<Nat>, +count: Nat) -> Labels:
+def Labels.put(old: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, +numbers: Nm.Trie<Nat>, names: List<&2, List<&2, Word(8n)>>, +count: Nat) -> Labels:
   match old:
     case Some{_}:
-      Labels{numbers, count}
+      Labels{numbers, names, count}
     case None{}:
-      Labels{Nm.Trie.set(Nat, k, Some{count}, numbers), 1n+count}
+      Labels{Nm.Trie.set(Nat, k, Some{count}, numbers), Con{k, names}, 1n+count}
 
 # the labels, with the name k
 def Labels.add(ls: Labels, +k: List<&2, Word(8n)>) -> Labels:
   match ls:
-    case Labels{+numbers, count}:
-      Labels.put(Nm.Trie.get(Nat, k, numbers), k, numbers, count)
+    case Labels{+numbers, names, count}:
+      Labels.put(Nm.Trie.get(Nat, k, numbers), k, numbers, names, count)
 
 def Labels.names(ks: List<&2, List<&2, Word(8n)>>, ls: Labels) -> Labels:
   match ks:
@@ -240,7 +242,7 @@ def Dfs.go(ds: List<&2, Bk.Def>, +names: Nm.Trie<Nat>, +ls: Nm.Trie<Nat>) -> Lis
 
 def Labels.numbers(ls: Labels) -> Nm.Trie<Nat>:
   match ls:
-    case Labels{numbers, _}:
+    case Labels{numbers, _, _}:
       numbers
 
 def Dfs.of(+ds: List<&2, Bk.Def>) -> List<&2, Df>:
