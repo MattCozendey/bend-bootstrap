@@ -58,7 +58,7 @@ def start.fn(b: Bool, s: Lk.Sum, -n: Nat, -qs: A.Patches(), -x: U32, -d: Bs()) -
       {==}
 
 def Same(+o: Lk.Linked, +l: Lk.Linked) -> Bool:
-  Lk.Start.is_same(Lk.Linked.sum(o), Lk.Total.sum(Lk.Linked.total(l)), Lk.Linked.size(o), Lk.Linked.size(l))
+  Lk.Start.is_same(St.Old.sum(o), Lk.Total.sum(Lk.Linked.total(l)), Lk.Linked.size(o), Lk.Linked.size(l))
 
 # the pieces after the patches of a step
 def After(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.Homes(), +ps: A.Pieces()) -> A.Pieces():
@@ -297,7 +297,7 @@ def zero.same(s: Lk.Sum, t: Lk.Sum, -n: Nat) -> {Lk.Start.is_same(s, t, 0n, n) =
       {==}
 
 def none.same(+l: Lk.Linked) -> {Same(Lk.Linked.empty(), l) == False{} : Bool}:
-  zero.same(Lk.Linked.sum(Lk.Linked.empty()), Lk.Total.sum(Lk.Linked.total(l)), Lk.Linked.size(l))
+  zero.same(St.Old.sum(Lk.Linked.empty()), Lk.Total.sum(Lk.Linked.total(l)), Lk.Linked.size(l))
 
 def pick.start(b: Bool, -xs: Bs(), -xt: Bs(), -xc: Bs(), -xn: Bs(), +d: Bs(), e: {b == True{} : Bool} -> {d == xs : Bs()}) -> {Pick(b, A.Head.start{}, xs, xt, xc, xn, d) == xs : Bs()}:
   match b:

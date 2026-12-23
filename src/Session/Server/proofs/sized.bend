@@ -19,6 +19,7 @@ import ../../../Compiler/Build/proofs/walk_sound.bend as Wl
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Incremental/Engine/impl.bend as En
 import ../../../Incremental/Engine/proofs/turns.bend as Tn
+import ../../../Incremental/Engine/proofs/host_step.bend as Hs
 import ../../../Incremental/Engine/proofs/laws.bend as La
 import ./parts.bend as P
 # the proofs of the laws that are used here
@@ -207,12 +208,12 @@ def step(s: Lk.Step, +hs: List<&2, Nt.Home>, z: P.All.sized(Lk.Homes.patches(Con
       +q = Lk.Linked.over(l)
       +a = Lk.Part.patch(Lk.Part.old(Lk.Linked.over(o), q), q, n, r)
       +b = Lk.Pages.patches(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, a)
-      +c = Lk.Part.patch(Lk.Linked.starts(o), Lk.Linked.first(l), n, b)
+      +c = Lk.Part.patch(Hs.Old.starts(o), Lk.Linked.first(l), n, b)
       +tt = Lk.Linked.total(l)
       heads(tt, Lk.Linked.size(l), U32.inc(U32.inc(Lk.Linked.width(l))), Lk.Linked.funcs(l), Lk.Linked.alloc(l),
-        Lk.Start.patch(Lk.Start.is_same(Lk.Linked.sum(o), Lk.Total.sum(tt), Lk.Linked.size(o), Lk.Linked.size(l)), Lk.Total.sum(tt), Lk.Linked.size(l), c),
-        start.if(Lk.Start.is_same(Lk.Linked.sum(o), Lk.Total.sum(tt), Lk.Linked.size(o), Lk.Linked.size(l)), Lk.Total.sum(tt), Lk.Linked.size(l), c,
-          part(Lk.Linked.starts(o), Lk.Linked.first(l), n, b, pages(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, a, part(Lk.Part.old(Lk.Linked.over(o), q), q, n, r, z)))))
+        Lk.Start.patch(Lk.Start.is_same(Hs.Old.sum(o), Lk.Total.sum(tt), Lk.Linked.size(o), Lk.Linked.size(l)), Lk.Total.sum(tt), Lk.Linked.size(l), c),
+        start.if(Lk.Start.is_same(Hs.Old.sum(o), Lk.Total.sum(tt), Lk.Linked.size(o), Lk.Linked.size(l)), Lk.Total.sum(tt), Lk.Linked.size(l), c,
+          part(Hs.Old.starts(o), Lk.Linked.first(l), n, b, pages(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, a, part(Lk.Part.old(Lk.Linked.over(o), q), q, n, r, z)))))
 
 # FACT: the patches of a turn
 def turn.sized(+t: Tn.Turn, +us: Tn.Turns(), +f: Fine(t, us)) -> P.All.sized(Tn.Turn.patches(t, us)):

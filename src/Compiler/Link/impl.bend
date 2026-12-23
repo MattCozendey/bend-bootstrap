@@ -2155,13 +2155,16 @@ def Total.sum(t: Total) -> Sum:
       s
 
 # the names of the runtime are the same in both cases
-def Linked.total(+l: Linked) -> Total:
-  +ss = Runtime.slots(Linked.runtime(l))
+# ss: the numbers of the runtime
+def Linked.total.of(+ss: List<&2, Slot>, +l: Linked) -> Total:
   +s = Linked.defs(l)
   Total{Sum.add(Slots.sum(ss, 0), s), Nat.add(Slots.short.size(ss, 0, Linked.members(l)), Sum.names(Sum.is_full(s), s, l))}
 
-def Linked.sum(+l: Linked) -> Sum:
-  Sum.add(Slots.sum(Runtime.slots(Linked.runtime(l)), 0), Linked.defs(l))
+def Linked.total(+l: Linked) -> Total:
+  Linked.total.of(Runtime.slots(Linked.runtime(l)), l)
+
+def Linked.sum(ss: List<&2, Slot>, +l: Linked) -> Sum:
+  Sum.add(Slots.sum(ss, 0), Linked.defs(l))
 
 # how many numbers there are
 def Linked.size(+l: Linked) -> Nat:
@@ -2203,24 +2206,23 @@ def Slots.some(ss: List<&2, Slot>) -> Maybe<&2, List<&2, Slot>>:
     case Con{s, rest}:
       Some{Con{s, rest}}
 
-# its numbers; None{} when it has none
-def Linked.starts(l: Linked) -> Maybe<&2, List<&2, Slot>>:
-  Slots.some(Part.slots(Linked.first(l)))
-
 # what the host needs to come from the program of the step before it to the one after it.
 # hs: the homes that are not what they were, or that name a function or a label with
 # another number
 def Step.patches(s: Step, hs: List<&2, Nt.Home>) -> List<&2, Patch>:
   match s:
     case Step{+o, +l, _, _, cs}:
-      +t = Linked.total(l)
+      # the numbers of the runtime in both programs
+      +os = Runtime.slots(Linked.runtime(o))
+      +ss = Runtime.slots(Linked.runtime(l))
+      +t = Linked.total.of(ss, l)
       +z = Total.sum(t)
       +n = Linked.size(l)
       +q = Linked.over(l)
       +names = Linked.naming(l)
       Heads.patches(t, n, U32.inc(U32.inc(Linked.width(l))), Linked.funcs(l), Linked.alloc(l),
-        Start.patch(Start.is_same(Linked.sum(o), z, Linked.size(o), n), z, n,
-          Part.patch(Linked.starts(o), Linked.first(l), names,
+        Start.patch(Start.is_same(Linked.sum(os, o), z, Linked.size(o), n), z, n,
+          Part.patch(Slots.some(os), Part{0, 0, ss}, names,
             Pages.patches(Pages.depth(), Linked.pages(o), Linked.pages(l), cs, 0, Linked.layout(l), names,
               Part.patch(Part.old(Linked.over(o), q), q, names, Homes.patches(Con{Nt.Home.rt{}, hs}, o, l, Nil{}))))))
 

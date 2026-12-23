@@ -18,10 +18,17 @@ import ./host_fns.bend as Fn
 # The patches
 # -----------
 
+# the numbers of the runtime of the program o, which was there; None{} when it has none
+def Old.starts(o: Lk.Linked) -> Maybe<&2, L.Slots()>:
+  Lk.Slots.some(Lk.Runtime.slots(Lk.Linked.runtime(o)))
+
+def Old.sum(+o: Lk.Linked) -> Lk.Sum:
+  Lk.Linked.sum(Lk.Runtime.slots(Lk.Linked.runtime(o)), o)
+
 # the looks of a step from o to l, with the changes cs
 def Looks(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes) -> L.Looks():
   +q = Lk.Linked.over(l)
-  Con{L.Look.at{Lk.Linked.starts(o), Lk.Linked.first(l)}, L.tree(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), [L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}])}
+  Con{L.Look.at{Old.starts(o), Lk.Linked.first(l)}, L.tree(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), [L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}])}
 
 # the functions that go out: those of the runtime and of the homes hs
 def Fns(+o: Lk.Linked, +l: Lk.Linked, hs: Fn.Homes()) -> A.Patches():
@@ -33,7 +40,7 @@ def Low(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, hs: Fn.Homes(
 def Starts(+o: Lk.Linked, +l: Lk.Linked, r: A.Patches()) -> A.Patches():
   +z = Lk.Total.sum(Lk.Linked.total(l))
   +n = Lk.Linked.size(l)
-  Lk.Start.patch(Lk.Start.is_same(Lk.Linked.sum(o), z, Lk.Linked.size(o), n), z, n, r)
+  Lk.Start.patch(Lk.Start.is_same(Old.sum(o), z, Lk.Linked.size(o), n), z, n, r)
 
 def Heads(+l: Lk.Linked, r: A.Patches()) -> A.Patches():
   Lk.Heads.patches(Lk.Linked.total(l), Lk.Linked.size(l), U32.inc(U32.inc(Lk.Linked.width(l))), Lk.Linked.funcs(l), Lk.Linked.alloc(l), r)
@@ -42,16 +49,16 @@ def Sent(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, hs: Fn.Homes
   Heads(l, Starts(o, l, Low(deep, o, l, cs, hs)))
 
 def low.is(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +n: Lk.Naming, +r: A.Patches()) ->
-  {Lk.Part.patch(Lk.Linked.starts(o), Lk.Linked.first(l), n, Lk.Pages.patches(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, Lk.Part.patch(Lk.Part.old(Lk.Linked.over(o), Lk.Linked.over(l)), Lk.Linked.over(l), n, r))) == L.Walk(Looks(deep, o, l, cs), n, r) : A.Patches()}:
+  {Lk.Part.patch(Old.starts(o), Lk.Linked.first(l), n, Lk.Pages.patches(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, Lk.Part.patch(Lk.Part.old(Lk.Linked.over(o), Lk.Linked.over(l)), Lk.Linked.over(l), n, r))) == L.Walk(Looks(deep, o, l, cs), n, r) : A.Patches()}:
   +q = Lk.Linked.over(l)
-  Equal.cong(A.Patches(), A.Patches(), x => Lk.Part.patch(Lk.Linked.starts(o), Lk.Linked.first(l), n, x), Lk.Pages.patches(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, L.Walk([L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}], n, r)),
+  Equal.cong(A.Patches(), A.Patches(), x => Lk.Part.patch(Old.starts(o), Lk.Linked.first(l), n, x), Lk.Pages.patches(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, L.Walk([L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}], n, r)),
     L.Walk(L.tree(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), [L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}]), n, r),
     L.tree.walk(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, [L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}], r))
 
 # FACT
 def patches.is(+o: Lk.Linked, +l: Lk.Linked, -es: List<&2, Lk.Edit>, -ps: List<&2, Lk.Put>, +cs: Lk.Changes, +hs: Fn.Homes()) -> {Lk.Step.patches(Lk.Step{o, l, es, ps, cs}, hs) == Sent(Lk.Pages.depth(), o, l, cs, hs) : A.Patches()}:
   Equal.cong(A.Patches(), A.Patches(), x => Heads(l, Starts(o, l, x)),
-    Lk.Part.patch(Lk.Linked.starts(o), Lk.Linked.first(l), Lk.Linked.naming(l), Lk.Pages.patches(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), Lk.Linked.naming(l), Lk.Part.patch(Lk.Part.old(Lk.Linked.over(o), Lk.Linked.over(l)), Lk.Linked.over(l), Lk.Linked.naming(l), Fns(o, l, hs)))),
+    Lk.Part.patch(Old.starts(o), Lk.Linked.first(l), Lk.Linked.naming(l), Lk.Pages.patches(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), Lk.Linked.naming(l), Lk.Part.patch(Lk.Part.old(Lk.Linked.over(o), Lk.Linked.over(l)), Lk.Linked.over(l), Lk.Linked.naming(l), Fns(o, l, hs)))),
     Low(Lk.Pages.depth(), o, l, cs, hs), low.is(Lk.Pages.depth(), o, l, cs, Lk.Linked.naming(l), Fns(o, l, hs)))
 
 # Parts of the program before
@@ -64,7 +71,7 @@ def slots.some(ss: L.Slots(), -ts: L.Slots(), +os: L.Parts()) -> L.Had(Lk.Slots.
     case Con{_, _}:
       Inl{{==}}
 
-def had.first(+o: Lk.Linked, +l: Lk.Linked, +os: L.Parts()) -> L.Had(Lk.Linked.starts(o), Con{Lk.Linked.first(o), os}, Lk.Linked.first(l)):
+def had.first(+o: Lk.Linked, +l: Lk.Linked, +os: L.Parts()) -> L.Had(Old.starts(o), Con{Lk.Linked.first(o), os}, Lk.Linked.first(l)):
   slots.some(Lk.Runtime.slots(Lk.Linked.runtime(o)), Lk.Runtime.slots(Lk.Linked.runtime(l)), os)
 
 def old.if(b: Bool, +j: U32, +i: U32, +ss: L.Slots(), +k: U32, +x: U32, +ts: L.Slots(), +os: L.Parts(), e: {Bool.and(Bool.not(U32.is_zero(i)), Bool.and(U32.is_eq(j, k), U32.is_eq(i, x))) == b : Bool}) -> L.Had(Lk.Part.old.if(b, ss), Con{Lk.Part{j, i, ss}, os}, Lk.Part{k, x, ts}):
@@ -116,7 +123,7 @@ def Changed(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes) -> Data:
   {Lk.Linked.pages(l) == Lk.Pages.change(deep, Lk.Linked.pages(o), cs, U32.to_nat(Lk.Linked.width(l)), 0, Lk.Linked.layout(l), deep) : Lk.Pages}
 
 def OldFirst(+o: Lk.Linked, +l: Lk.Linked, +os: L.Parts()) -> Data:
-  L.Had(Lk.Linked.starts(o), os, Lk.Linked.first(l))
+  L.Had(Old.starts(o), os, Lk.Linked.first(l))
 
 def OldOver(+o: Lk.Linked, +l: Lk.Linked, +vo: L.Parts()) -> Data:
   L.Had(Lk.Part.old(Lk.Linked.over(o), Lk.Linked.over(l)), vo, Lk.Linked.over(l))
@@ -157,7 +164,7 @@ def from(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +fo: L.Parts
       +v = Lk.Linked.over(l)
       +ws = {[L.Look.at{Lk.Part.old(Lk.Linked.over(o), v), v}] : L.Looks()}
       +n = U32.to_nat(Lk.Linked.width(l))
-      later(Lk.Linked.starts(o), Lk.Linked.first(l), L.tree(deep, t, Lk.Linked.pages(l), cs, 0, y, ws), fo, Lk.Pages.parts(deep, t, 0, y, vo), q,
+      later(Old.starts(o), Lk.Linked.first(l), L.tree(deep, t, Lk.Linked.pages(l), cs, 0, y, ws), fo, Lk.Pages.parts(deep, t, 0, y, vo), q,
         (%Equal.sym(Lk.Pages, Lk.Linked.pages(l), Lk.Pages.change(deep, t, cs, n, 0, y, deep), e) : L.From(L.tree(deep, t, _, cs, 0, y, ws), Lk.Pages.parts(deep, t, 0, y, vo), q);
          L.tree.from(deep, t, cs, n, 0, y, deep, [v], vo, ws, q, k => over.from(Lk.Part.old(Lk.Linked.over(o), v), v, vo, q, k), (%e : L.In(Lk.Pages.parts(deep, _, 0, y, [v]), q); i))))
 
