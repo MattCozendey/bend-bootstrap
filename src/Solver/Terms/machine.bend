@@ -272,13 +272,14 @@ def Mode.of_def(body: Maybe<&2, T.Tm>, d: Nat, +sp: List<&2, Arg>) -> Mode:
     case None{}:
       Mode.ret{Val.Rigid{Head.Def{d}, sp}}
 
-# the mode, after a frame for each argument
+# the mode, after a frame for each argument: the value of the mode takes the first argument
+# first
 def Mode.on(args: List<&2, Arg>, mode: Mode) -> Mode:
   match args:
     case Nil{}:
       mode
     case Con{Arg{q, x}, rest}:
-      Mode.push{Frame.app{q, x}, Mode.on(rest, mode)}
+      Mode.on(rest, Mode.push{Frame.app{q, x}, mode})
 
 # a let or an argument at the quantity q: a live one is reduced first
 def Mode.bind(live: Bool, v: T.Tm, env: List<&2, Val>, frame: Frame, dead: Mode) -> Mode:

@@ -37,7 +37,7 @@ The plan of the proof of `Law.Meets`, by its parts:
 | --- | --- | --- |
 | `Law.Meets` from one hypothesis on `Compiled.prove` (the four operations, pages, sessions) | `src/Solver/proofs/meets.bend` | the compile, start and end laws and one tag of a question are proven; the page law is open, and `Law.Meets` is false as stated: see below |
 | The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` | proven (`live_back`), for names and a book that agree; see below |
-| The evaluator's steps are reductions of the theory | `src/Solver/Terms/values.bend`, `src/Solver/Terms/proofs/machine.bend` | in work |
+| The evaluator's steps are reductions of the theory | `src/Solver/Terms/values.bend`, `src/Solver/Terms/proofs/machine.bend` | 12 step lemmas proven; `run_pars` is open, its statement is a comment at the end of the proofs file; see below |
 | Conversion and fitting are sound | after the evaluator's | not started |
 | The typing rules are sound | after their rewrite on values | not started |
 | The hypothesis on `Compiled.prove`, from the three parts above and the walk of `Prove.go` | | not started |
@@ -71,6 +71,15 @@ and `Represents.Named` (no index means no def), which goes into the third half o
 A function is used once in Bend2, so each hypothesis gives back what it takes and gives a
 proof as many times as asked (`Many`); `Sound` and `Tracked` have the same limit and may
 need the same shape.
+
+The proof of the evaluator found a defect in `Machine.run`: `Mode.on` gave the arguments
+that are left at a leaf of a case tree in the opposite order when two or more were left. It
+is fixed, and `on_keeps` in `proofs/machine.bend` is the lemma that failed before the fix.
+What the proof needs that is not there yet: `Compiled.of` does not check that a body is
+closed, and the machine unfolds a body that is not closed where the theory does not (the
+check of a def must ask it, as the kernel's `Def.Typed` does); different labels must have
+different names (`Names.Apart`); two lemmas on the kernel's substitution (`e0`, `e1` in the
+file); the cases of the walk of a case tree, of the meet, and of the dead let.
 
 `live_back` has three hypotheses. `Labels.Distinct`: two labels have one name only when they
 have one number. `Tm.Agrees`: the name of each def index that the body names is the name of
