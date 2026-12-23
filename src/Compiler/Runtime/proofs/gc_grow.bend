@@ -128,7 +128,7 @@ def ensured(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +lin
   match g em ok:
     case Hp.Eng{+pages, +top, +oks} +em0 Tuple{le, most}:
       %em0 : En.Ensured(y, 2n+_, e, m, r, Hp.Eng{pages, top, oks}, fs)
-      En.ensure.run(2n+top, y, fs, Fu.ensure(y, fs, linked), Mj.fine.grow(y, fine), e, m, r, pages, top, M.le.or(e, Sp.Regs.end(r)), M.le.or(Nat.add(Rt.Layout.grow(y), pages), top), oks, pg, le, most, K.le.add(2n+top, pages))
+      En.ensure.run(2n+top, y, fs, Fu.ensure(y, fs, linked), Mj.fine.grow(y, fine), e, m, r, pages, top, M.le.or(e, Sp.Regs.end(r)), oks, pg, le, most, K.le.add(2n+top, pages))
 
 def Hp.ensure(y, fine, fs, linked, q, max, m, r, g, new, old, live, e, room):
   grows.of(y, q, max, m, r, g, new, old, live, e, fs, roomy.of(y, q, g, max, e, Cl.grants.of(y, q, Nil{}, r, g, live.fits(y, q, max, r, g, new, old, live)), live.max(y, q, max, r, g, new, old, live), room),

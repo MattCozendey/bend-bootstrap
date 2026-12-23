@@ -87,7 +87,7 @@ def mul.up(+a: Nat, +b: Nat, +pw: Nat, h: Sp.Le(1n+a, b)) -> Sp.Le(Nat.add(pw, N
 
 def limit.sum(+y: Rt.Layout, +n: Nat, +max: Nat, +end: Nat, e: {end == Nat.mul(n, Nt.Page.words()) : Nat}, h: Sp.Le(1n+max, Nat.add(Rt.Layout.grow(y), n))) ->
   Sp.Le(Nat.add(Nt.Page.words(), Nat.mul(max, Nt.Page.words())), Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), end)):
-  %Equal.sym(Nat, Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), end), Nat.mul(Nat.add(Rt.Layout.grow(y), n), Nt.Page.words()), En.end.up(y, end, n, e)) : Sp.Le(Nat.add(Nt.Page.words(), Nat.mul(max, Nt.Page.words())), _)
+  %Equal.sym(Nat, Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), end), Nat.mul(Nat.add(Rt.Layout.grow(y), n), Nt.Page.words()), En.end.up(Rt.Layout.grow(y), end, n, e)) : Sp.Le(Nat.add(Nt.Page.words(), Nat.mul(max, Nt.Page.words())), _)
   mul.up(max, Nat.add(Rt.Layout.grow(y), n), Nt.Page.words(), h)
 
 def stop.no(-G: Type, +y: Rt.Layout, +g: Hp.Eng, +h: Hp.Eng, +e: Nat, +end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, lt: Sp.Le(1n+end, e), nil: {Hp.Eng.oks(g) == Nil{} : List<&2, Bool>},
@@ -138,7 +138,7 @@ def ensured.eng(+k: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.f
   +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +fuel: Sp.Le(2n+Hp.Eng.max(g), k)) -> En.Ensured(y, k, e, m, r, g, fs):
   match g ok:
     case Hp.Eng{+pages, +max, +oks} Tuple{le, most}:
-      En.ensure.run(k, y, fs, found, some, e, m, r, pages, max, M.le.or(e, Sp.Regs.end(r)), M.le.or(Nat.add(Rt.Layout.grow(y), pages), max), oks, pg, le, most, K.le.trans(2n+max, k, Nat.add(k, pages), fuel, K.le.add(k, pages)))
+      En.ensure.run(k, y, fs, found, some, e, m, r, pages, max, M.le.or(e, Sp.Regs.end(r)), oks, pg, le, most, K.le.trans(2n+max, k, Nat.add(k, pages), fuel, K.le.add(k, pages)))
 
 def reach.eng(+k: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +some: Sp.Le(1n, Rt.Layout.grow(y)), +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng,
   +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +fuel: Sp.Le(2n+Hp.Eng.max(g), k), room: Roomy(y, lq, g, e)) -> Reach(y, lq, k, e, m, r, g, fs):

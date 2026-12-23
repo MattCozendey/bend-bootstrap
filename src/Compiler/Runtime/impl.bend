@@ -43,7 +43,7 @@ type Layout is Data:
     # how many words the old space may grow by, past half of what it holds, before
     # a collection moves it
     slack: U32,
-    # the pages that the memory starts with, and those that it grows by
+    # the pages that the memory starts with, and the fewest that it grows by
     pages: U32, grow: U32,
     # the most bytes that the host may give
     input: U32}
@@ -81,6 +81,11 @@ def Layout.grow(y: Layout) -> Nat:
   match y:
     case Layout{_, _, _, _, _, grow, _}:
       U32.to_nat(grow)
+
+# how many pages the first try of a grow asks for. A grow takes the host the same time for any
+# number of pages, and V8 also collects its own garbage at every fifth one or so
+def Layout.leap(+y: Layout) -> Nat:
+  Nat.mul(8n, Layout.grow(y))
 
 def Layout.input(y: Layout) -> Nat:
   match y:
@@ -262,44 +267,59 @@ def Rt.start() -> Nat:
 # The collector
 # -------------
 
+# n more pages for the memory, and Rt.ensure again; or the code no, when the engine refuses.
+# i: the next local
+def Grow.by(+n: Nat, +i: Nat, no: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.grow{N(n), If1(Nt.Test.none{}, L(i), no,
+    Nt.Ins.set{Nt.Reg.end(), Plus(Reg(Nt.Reg.end()), N(Nat.mul(n, Nt.Page.words()))), Go(Rt.ensure(), [L(0n)])})}
+
 # e: make the memory reach the address e
 def Fun.ensure(+y: Layout) -> Nt.Fun:
   Def(Rt.ensure(), 1n, Lt(Reg(Nt.Reg.end()), L(0n),
-    Nt.Ins.grow{N(Layout.grow(y)), If1(Nt.Test.none{}, L(1n), Ret(Nt.Wd.none{}),
-      Nt.Ins.set{Nt.Reg.end(), Plus(Reg(Nt.Reg.end()), N(Nat.mul(Layout.grow(y), Nt.Page.words()))), Go(Rt.ensure(), [L(0n)])})},
+    Grow.by(Layout.leap(y), 1n, Grow.by(Layout.grow(y), 2n, Ret(Nt.Wd.none{}))),
     Ret(Nt.Wd.num{0n})))
 
-# copy the words from i on, at most n of them; then c
-def Copy.words(n: Nat, +i: Nat, c: Nt.Ins) -> Nt.Ins:
-  match n:
+# copy the words from i on of the n words at a to b, at most m of them: then do e when there
+# are no more, else c
+def Copy.words(m: Nat, +i: Nat, +a: Nt.Exp, +b: Nt.Exp, +n: Nt.Exp, +e: Nt.Ins, c: Nt.Ins) -> Nt.Ins:
+  match m:
     case 0n:
       c
     case 1n+p:
-      Eq(L(2n), N(i), Ret(Nt.Wd.num{0n}), Nt.Ins.store{L(1n), i, Nt.Exp.load{L(0n), i}, Copy.words(p, 1n+i, c)})
+      Eq(n, N(i), e, Nt.Ins.store{b, i, Nt.Exp.load{a, i}, Copy.words(p, 1n+i, a, b, n, e, c)})
 
 # a, b, n: copy n words from a to b
 def Fun.copy() -> Nt.Fun:
-  Def(Rt.copy(), 3n, Copy.words(4n, 0n, Go(Rt.copy(), [Plus(L(0n), N(4n)), Plus(L(1n), N(4n)), Sub(L(2n), N(4n))])))
+  Def(Rt.copy(), 3n, Copy.words(4n, 0n, L(0n), L(1n), L(2n), Ret(Nt.Wd.num{0n}), Go(Rt.copy(), [Plus(L(0n), N(4n)), Plus(L(1n), N(4n)), Sub(L(2n), N(4n))])))
 
-# w: the pointer w, once its cell has moved to the end of the old space
+# w: the pointer w, once its cell has moved to the end of the old space. Nearly all cells
+# have at most three words, and these move without a call
 def Fun.move() -> Nt.Fun:
-  Def(Rt.move(), 1n, Nt.Ins.let{Nt.Exp.load{L(0n), 0n}, If1(Nt.Test.fwd{}, L(1n),
-    Nt.Ins.ret{Nt.Exp.op{Nt.Op.move{}, L(0n), Op1(Nt.Op.adr{}, L(1n))}},
-    Nt.Ins.let{Nt.Exp.op{Nt.Op.size{}, L(1n), L(0n)}, Nt.Ins.let{Reg(Nt.Reg.top()),
-      Nt.Ins.set{Nt.Reg.top(), Plus(L(3n), L(2n)), Nt.Ins.store{L(3n), 0n, L(1n),
-        Nt.Ins.call{Rt.copy(), [Plus(Op1(Nt.Op.adr{}, L(0n)), N(1n)), Plus(L(3n), N(1n)), Sub(L(2n), N(1n))],
-          Nt.Ins.store{L(0n), 0n, Op1(Nt.Op.fwd{}, L(3n)), Nt.Ins.ret{Nt.Exp.op{Nt.Op.move{}, L(0n), L(3n)}}}}}}}})})
+  +w = L(0n)
+  +to = L(3n)
+  Def(Rt.move(), 1n, Nt.Ins.let{Nt.Exp.load{w, 0n}, If1(Nt.Test.fwd{}, L(1n),
+    Nt.Ins.ret{Nt.Exp.op{Nt.Op.move{}, w, Op1(Nt.Op.adr{}, L(1n))}},
+    Nt.Ins.let{Nt.Exp.op{Nt.Op.size{}, L(1n), w}, Nt.Ins.let{Reg(Nt.Reg.top()),
+      Nt.Ins.set{Nt.Reg.top(), Plus(to, L(2n)), Nt.Ins.store{to, 0n, L(1n), Nt.Ins.store{w, 0n, Op1(Nt.Op.fwd{}, to),
+        Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, w, to}, Copy.words(3n, 1n, w, to, L(2n), Nt.Ins.ret{L(4n)},
+          Nt.Ins.call{Rt.copy(), [Plus(Op1(Nt.Op.adr{}, w), N(4n)), Plus(to, N(4n)), Sub(L(2n), N(4n))], Nt.Ins.ret{L(4n)}})}}}}}})})
 
-# i: move the cells that the words from i to the end of the old space point to
-def Fun.scan() -> Nt.Fun:
-  +next = Go(Rt.scan(), [Plus(L(0n), N(1n))])
-  Def(Rt.scan(), 1n, Lt(L(0n), Reg(Nt.Reg.top()),
-    Nt.Ins.let{Nt.Exp.load{L(0n), 0n}, If1(Nt.Test.ptr{}, L(1n),
-      Nt.Ins.let{Op1(Nt.Op.adr{}, L(1n)), Lt(L(2n), Reg(Nt.Reg.from()), next, Lt(L(2n), Reg(Nt.Reg.to()),
-        Nt.Ins.call{Rt.move(), [L(1n)], Nt.Ins.store{L(0n), 0n, L(3n), next}},
+# the word i from the address L(0) on, which x is the address of: move the cell that it
+# points to, then go on at the next word; c: when it is no pointer
+def Scan.word(x: Nt.Exp, +i: Nat, c: Nt.Ins) -> Nt.Ins:
+  +next = Go(Rt.scan(), [Plus(L(0n), N(1n+i))])
+  Lt(x, Reg(Nt.Reg.top()),
+    Nt.Ins.let{Nt.Exp.load{L(0n), i}, If1(Nt.Test.ptr{}, L(1n+i),
+      Nt.Ins.let{Op1(Nt.Op.adr{}, L(1n+i)), Lt(L(2n+i), Reg(Nt.Reg.from()), next, Lt(L(2n+i), Reg(Nt.Reg.to()),
+        Nt.Ins.call{Rt.move(), [L(1n+i)], Nt.Ins.store{L(0n), i, L(3n+i), next}},
         next))},
-      next)},
-    Ret(Nt.Wd.num{0n})))
+      c)},
+    Ret(Nt.Wd.num{0n}))
+
+# i: move the cells that the words from i to the end of the old space point to. A word that
+# is no pointer costs no call when another one comes after it
+def Fun.scan() -> Nt.Fun:
+  Def(Rt.scan(), 1n, Scan.word(L(0n), 0n, Scan.word(Plus(L(0n), N(1n)), 1n, Go(Rt.scan(), [Plus(L(0n), N(2n))]))))
 
 # i, j: move the words from i to the end of the old space down to j, with the
 # pointers to them
@@ -311,6 +331,11 @@ def Fun.slide() -> Nt.Fun:
         Nt.Ins.store{L(1n), 0n, Nt.Exp.op{Nt.Op.move{}, L(2n), Nt.Exp.op{Nt.Op.minus{}, Op1(Nt.Op.adr{}, L(2n)), Span(L(1n), L(0n))}}, next}),
       Nt.Ins.store{L(1n), 0n, L(2n), next})},
     Ret(Nt.Wd.num{0n})))
+
+# where the old space may end before its young part, which has u words now, moves again. A
+# cell that lives costs more when it moves than the memory for a new one does
+def Exp.wide(+y: Layout, +u: Nt.Exp) -> Nt.Exp:
+  Plus(Plus(Reg(Nt.Reg.top()), Nt.Exp.op{Nt.Op.add{}, u, u}), N(Layout.slack(y)))
 
 # n: start a collection; gives the address of n words at the end of the old
 # space
@@ -355,7 +380,7 @@ def Fun.major(+y: Layout) -> Nt.Fun:
       Nt.Ins.call{Rt.copy(), [L(0n), L(3n), L(1n)], Nt.Ins.set{Nt.Reg.top(), Plus(L(3n), L(1n)), Nt.Ins.set{Nt.Reg.to(), L(3n),
         Nt.Ins.call{Rt.scan(), [L(3n)], Nt.Ins.call{Rt.slide(), [L(3n), L(4n)],
           Nt.Ins.let{Span(L(3n), Reg(Nt.Reg.top())), Nt.Ins.set{Nt.Reg.top(), Plus(L(4n), L(9n)),
-            Nt.Ins.set{Nt.Reg.to(), Plus(Plus(Reg(Nt.Reg.top()), L(9n)), N(Layout.slack(y))),
+            Nt.Ins.set{Nt.Reg.to(), Exp.wide(y, L(9n)),
               Nt.Ins.set{Nt.Reg.full(), Nt.Exp.if{Nt.Test.eq{}, L(4n), A(Layout.old(y)), Plus(Plus(Reg(Nt.Reg.top()), Op1(Nt.Op.half{}, L(9n))), N(Layout.slack(y))), Reg(Nt.Reg.full())},
                 Go(Rt.room(), [L(4n), L(2n)])}}}}}}}}})}}})
 
@@ -578,14 +603,17 @@ def Exp.stale(+y: Layout, n: Nt.Exp) -> Nt.Exp:
 
 # n: the address of room for n bytes, and past it for the list of them; none when there is
 # no more memory. What the last turn left in the old space moves together, and is not
-# young from then on
+# young from then on. The list counts as young cells that have moved already: nearly all of
+# it lives at the first collection of the turn
 def Fun.alloc(+y: Layout) -> Nt.Fun:
   Def(Rt.alloc(), 1n, Lt(N(Layout.input(y)), L(0n), Ret(Nt.Wd.none{}), Nt.Ins.let{Op1(Nt.Op.words{}, L(0n)),
     Nt.Ins.call{Rt.reserve(), [N(1n)], If1(Nt.Test.none{}, L(2n), Ret(Nt.Wd.none{}), Nt.Ins.store{L(2n), 0n, Reg(Nt.Reg.next()),
       Nt.Ins.set{Nt.Reg.from(), Exp.stale(y, L(0n)), Nt.Ins.set{Nt.Reg.to(), A(0n),
         Nt.Ins.call{Rt.gather(), [L(2n), N(1n), Nt.Exp.op{Nt.Op.add{}, Nt.Exp.op{Nt.Op.add{}, L(0n), L(0n)}, L(1n)}, A(0n)],
-          If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.set{Nt.Reg.from(), Exp.settled(y), Nt.Ins.set{Nt.Reg.next(), Nt.Exp.load{L(3n), 0n},
-            Nt.Ins.let{Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), Plus(L(4n), L(1n)), Nt.Ins.ret{L(4n)}}}}})}}}})}}))
+          If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}),
+            Nt.Ins.let{Nt.Exp.op{Nt.Op.add{}, Span(Reg(Nt.Reg.from()), Reg(Nt.Reg.top())), Nt.Exp.op{Nt.Op.add{}, L(0n), L(0n)}}, Nt.Ins.set{Nt.Reg.to(), Exp.wide(y, L(4n)),
+              Nt.Ins.set{Nt.Reg.from(), Exp.settled(y), Nt.Ins.set{Nt.Reg.next(), Nt.Exp.load{L(3n), 0n},
+                Nt.Ins.let{Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), Plus(L(5n), L(1n)), Nt.Ins.ret{L(5n)}}}}}}})}}}})}}))
 
 # p, n: a turn with the n bytes at p
 def Fun.run() -> Nt.Fun:

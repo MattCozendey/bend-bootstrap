@@ -43,7 +43,7 @@ def Go() -> Nt.Ins:
 
 # what is left to do after i of four words
 def Rest(+j: Nat, +i: Nat, +p: Nat, +q: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +a: Nat, +b: Nat, +n: Nat) -> Data:
-  D.Does(Rt.Copy.words(j, i, Go()), q, [Nt.Wd.adr{a}, Nt.Wd.adr{b}, Nt.Wd.num{n}], Hp.State.of(m, r, g), fs, Done(p, m, r, g, Nat.add(i, a), Nat.add(i, b)))
+  D.Does(Rt.Copy.words(j, i, Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.Ret(Nt.Wd.num{0n}), Go()), q, [Nt.Wd.adr{a}, Nt.Wd.adr{b}, Nt.Wd.num{n}], Hp.State.of(m, r, g), fs, Done(p, m, r, g, Nat.add(i, a), Nat.add(i, b)))
 
 def three(-a: Maybe<&2, Nt.Wd>, -b: Maybe<&2, Nt.Wd>, -c: Maybe<&2, Nt.Wd>, -x: Nt.Wd, -y: Nt.Wd, -z: Nt.Wd, e: {a == Some{x} : Maybe<&2, Nt.Wd>}, f: {b == Some{y} : Maybe<&2, Nt.Wd>}, g: {c == Some{z} : Maybe<&2, Nt.Wd>}) ->
   {Nt.Wds.cons(a, Nt.Wds.cons(b, Nt.Wds.cons(c, Some{Nil{}}))) == Some{[x, y, z]} : Maybe<&2, List<&2, Nt.Wd>>}:
@@ -98,8 +98,8 @@ def words.run(j: Nat, +i: Nat, p: Nat, +q: Nat, +all: Nat, +sum: {Nat.add(i, p) 
           (O.load(m, Hp.Eng.pages(g), end, a, i, e, L.lin([p0, a1, b1, end], L.P{L.C{1n}, L.V{1n}}, L.V{3n},
               [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.V{3n}}], (le, (hi, Unit{})), {==})),
             (O.store(m, r, g, end, b1, w, e, hi1),
-              (%step(p0, m, a1, b1, le) : D.Does(Rt.Copy.words(j0, 1n+i, Go()), q, ls, Hp.State.of(m2, r, g), fs, Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(_, r, g)}); rest
-                : D.Does(Rt.Copy.words(j0, 1n+i, Go()), q, ls, Hp.State.of(m2, r, g), fs, Done(1n+p0, m, r, g, a1, b1))))))))))}
+              (%step(p0, m, a1, b1, le) : D.Does(Rt.Copy.words(j0, 1n+i, Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.Ret(Nt.Wd.num{0n}), Go()), q, ls, Hp.State.of(m2, r, g), fs, Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(_, r, g)}); rest
+                : D.Does(Rt.Copy.words(j0, 1n+i, Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.Ret(Nt.Wd.num{0n}), Go()), q, ls, Hp.State.of(m2, r, g), fs, Done(1n+p0, m, r, g, a1, b1))))))))))}
 
 # The function
 # ------------

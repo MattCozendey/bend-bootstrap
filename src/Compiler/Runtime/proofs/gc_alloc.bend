@@ -59,7 +59,7 @@ def next.keep(r: Sp.Regs, +w: Nt.Wd) -> {[w] == [Sp.Regs.next(Hp.Regs.keep(r, w)
 
 # how the run ends, in the words of the law
 def res.keep(+y: Rt.Layout, +b: Nat, +w: Nt.Wd, +m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +cs: List<&2, Sp.Spot>) ->
-  {By.Last.res(y, b, w, m, r, g) == Sp.End.alloced(Sp.End.goes{[w], Hp.State.of(m, Hp.Regs.keep(By.Regs.settled(y, r), w), g), Hp.Regs.keep(By.Regs.settled(y, r), w), Nil{}, cs}, b) : Nt.Res}:
+  {By.Last.res(y, b, w, m, r, g) == Sp.End.alloced(Sp.End.goes{[w], Hp.State.of(m, Hp.Regs.keep(By.Regs.settled(y, b, r), w), g), Hp.Regs.keep(By.Regs.settled(y, b, r), w), Nil{}, cs}, b) : Nt.Res}:
   match r:
     case Sp.Regs{_, _, _, _, _, _, _, _}:
       {==}
@@ -124,15 +124,15 @@ def past.le(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lim: Nat, +top: Nat, +hp: 
     case Inr{le}:
       le
 
-def fit.settled(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +cs: List<&2, Sp.Spot>, f: Sp.Regs.fit(y, r, Nil{}, cs), t: Rm.Topped(y, r, cs)) -> Sp.Regs.fit(y, By.Regs.settled(y, r), Nil{}, Regs.cells(y, r, cs)):
+def fit.settled(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +b: Nat, r: Sp.Regs, +cs: List<&2, Sp.Spot>, f: Sp.Regs.fit(y, r, Nil{}, cs), t: Rm.Topped(y, r, cs)) -> Sp.Regs.fit(y, By.Regs.settled(y, b, r), Nil{}, Regs.cells(y, r, cs)):
   match r f t:
-    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{Tuple{e, Tuple{fn, Tuple{ho, Tuple{_, te}}}}} Tuple{Tuple{_, Tuple{g, ages}}, _}:
+    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{Tuple{e, Tuple{fn, Tuple{ho, Tuple{_, te}}}}} Tuple{Tuple{_, Tuple{_, ages}}, _}:
       +c = Nat.is_lt(top, Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y)))
-      Inl{(e, (fn, (ho, (({==}, (g, settled.aged(c, cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages))), te))))}
-    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{Tuple{+ol, Tuple{e, Tuple{_, Tuple{x, te}}}}} Tuple{Tuple{_, Tuple{g, ages}}, o}:
+      Inl{(e, (fn, (ho, (({==}, ({==}, settled.aged(c, cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages))), te))))}
+    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{Tuple{+ol, Tuple{e, Tuple{_, Tuple{x, te}}}}} Tuple{Tuple{_, Tuple{_, ages}}, o}:
       +c = Nat.is_lt(top, Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y)))
       +s = Bool.pick(Nat, c, Rt.Layout.old(y), top)
-      Inr{(ol, (e, (({==}, (g, Wr.aged.up(Settled(c, top, cs), Rt.Layout.old(y), top, s, hp, settled.aged(c, cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages), past.le(y, fine, lim, top, hp, o, ol)))), (x, te))))}
+      Inr{(ol, (e, (({==}, ({==}, Wr.aged.up(Settled(c, top, cs), Rt.Layout.old(y), top, s, hp, settled.aged(c, cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages), past.le(y, fine, lim, top, hp, o, ol)))), (x, te))))}
 
 def holds.settled(+y: Rt.Layout, r: Sp.Regs, +cs: List<&2, Sp.Spot>, t: Rm.Topped(y, r, cs), +x: Sp.Tree, +m: List<&2, Nt.Wd>, +w: Nt.Wd, h: Sp.Holds(x, m, Nil{}, cs, w)) -> Sp.Holds(x, m, Nil{}, Regs.cells(y, r, cs), w):
   match r t:
@@ -140,22 +140,32 @@ def holds.settled(+y: Rt.Layout, r: Sp.Regs, +cs: List<&2, Sp.Spot>, t: Rm.Toppe
       settled.holds(Nat.is_lt(top, Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y))), x, m, cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages, w, h)
 
 # the other registers stay
-def end.settled(+y: Rt.Layout, r: Sp.Regs) -> {Sp.Regs.end(By.Regs.settled(y, r)) == Sp.Regs.end(r) : Nat}:
+def end.settled(+y: Rt.Layout, +b: Nat, r: Sp.Regs) -> {Sp.Regs.end(By.Regs.settled(y, b, r)) == Sp.Regs.end(r) : Nat}:
   match r:
     case Sp.Regs{_, _, _, _, _, _, _, _}:
       {==}
 
-def room.settled(+y: Rt.Layout, r: Sp.Regs, -a: Nat, h: Sp.Regs.room(r, a)) -> Sp.Regs.room(By.Regs.settled(y, r), a):
+def room.settled(+y: Rt.Layout, +b: Nat, r: Sp.Regs, -a: Nat, h: Sp.Regs.room(r, a)) -> Sp.Regs.room(By.Regs.settled(y, b, r), a):
   match r h:
     case Sp.Regs{_, _, _, _, _, _, _, _} g:
       g
 
-def bounds.settled(+y: Rt.Layout, lq: Sp.Lim, r: Sp.Regs, h: Sp.Lim.bounds(y, lq, r)) -> Sp.Lim.bounds(y, lq, By.Regs.settled(y, r)):
+def bounds.settled(+y: Rt.Layout, +b: Nat, lq: Sp.Lim, r: Sp.Regs, h: Sp.Lim.bounds(y, lq, r)) -> Sp.Lim.bounds(y, lq, By.Regs.settled(y, b, r)):
   match lq r h:
     case Sp.Lim.none{} Sp.Regs{_, _, _, _, _, _, _, _} _:
       Unit{}
     case Sp.Lim.most{_, _} Sp.Regs{_, _, _, _, _, _, _, _} g:
       g
+
+# the young part and the list are in the memory
+def placed.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +b: Nat, r: Sp.Regs, +cs: List<&2, Sp.Spot>, f: Sp.Regs.fit(y, r, Nil{}, cs), t: Rm.Topped(y, r, cs), +end: Nat, +ee: {Sp.Regs.end(r) == end : Nat}, +be: Sp.Le(Nat.add(Nat.add(b, b), Sp.Regs.hp(r)), end)) -> By.Placed(r, b, end):
+  match r f t:
+    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +en, +next} Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, te}}}}} Tuple{Tuple{ef, Tuple{_, ages}}, _}:
+      ((ef, L.snd(Sp.Le(Rt.Layout.old(y), Sp.Wd.place(from)), Sp.Le(Sp.Wd.place(from), top), Wr.aged.from(cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages))),
+        ((%ee : Sp.Le(top, _); te), K.le.trans(Nat.add(b, b), Nat.add(Nat.add(b, b), hp), end, K.le.add(Nat.add(b, b), hp), be)))
+    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +en, +next} Inr{Tuple{+ol, Tuple{_, Tuple{_, Tuple{x, te}}}}} Tuple{Tuple{ef, Tuple{_, ages}}, o}:
+      ((ef, L.snd(Sp.Le(Rt.Layout.old(y), Sp.Wd.place(from)), Sp.Le(Sp.Wd.place(from), top), Wr.aged.from(cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages))),
+        (K.le.trans(top, hp, end, past.le(y, fine, lim, top, hp, o, ol), K.le.trans(hp, Nat.add(Nat.add(b, b), hp), end, L.le.up(Nat.add(b, b), hp), be)), K.le.trans(Nat.add(b, b), Nat.add(Nat.add(b, b), hp), end, K.le.add(Nat.add(b, b), hp), be)))
 
 # the room for the bytes is in the memory
 def lim.end(+a: Nat, +wb: Nat, r: Sp.Regs, +spare: Nat, +end: Nat, +room: Sp.Regs.room(r, a), +le: Sp.Le(wb, a), +most: Sp.Le(Nat.add(spare, Hp.Regs.lim(r)), end)) -> Sp.Le(Nat.add(wb, Sp.Regs.hp(r)), end):
@@ -209,7 +219,7 @@ def ended.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2,
     case Rm.Got.goes{+to, +m2, +rg, +h2, +cs} +run2 Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{f8, f9}}}}}}}}:
       +a = Sp.Alloc.words(b)
       +w = Nt.Mem.get(m2, to)
-      +rs = By.Regs.settled(y, rg)
+      +rs = By.Regs.settled(y, b, rg)
       +ds = Regs.cells(y, rg, cs)
       +rk = Hp.Regs.keep(rs, w)
       +t = Hp.State.of(m2, rk, h2)
@@ -217,14 +227,16 @@ def ended.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2,
       +c2 = En.cap.of(h2, en2, f3, f2)
       +goes = {Sp.End.goes{[w], t, rk, Nil{}, ds} : Sp.End}
       +room = lim.end(a, Nt.Byte.words(b), rg, Rt.Layout.spare(y), en2, f6, K.le.add(Nt.Byte.words(b), Nat.add(b, b)), L.snd(Sp.Le(4n, en2), Sp.Le(Hp.Regs.most(y, rg), en2), Ce.end.of(y, fine, rg, Nil{}, cs, f1)))
-      (goes, ((({==}, (fit.keep(y, rs, Nil{}, ds, w, fit.settled(y, fine, rg, cs, f1, f9)), (Equal.trans(Nat, Sp.Regs.end(rk), Sp.Regs.end(rs), Nat.mul(Hp.Eng.pages(h2), Nt.Page.words()), end.keep(rs, w), Equal.trans(Nat, Sp.Regs.end(rs), en2, Nat.mul(Hp.Eng.pages(h2), Nt.Page.words()), end.settled(y, rg), f2)), Cl.engine.split(h2, f3)))),
-          ((holds.settled(y, rg, cs, f9, x, m2, w, L.fst(Sp.Holds(x, m2, Nil{}, cs, w), Unit, f5)), Unit{}), (room.keep(rs, w, a, room.settled(y, rg, a, f6)), (Re.max.later(g, h2, f4), (Cl.grants.later(y, lq, g, h2, f4, grants), bounds.keep(y, lq, rs, w, bounds.settled(y, lq, rg, f7))))))),
+      +list = lim.end(a, Nat.add(b, b), rg, Rt.Layout.spare(y), en2, f6, L.le.up(Nt.Byte.words(b), Nat.add(b, b)), L.snd(Sp.Le(4n, en2), Sp.Le(Hp.Regs.most(y, rg), en2), Ce.end.of(y, fine, rg, Nil{}, cs, f1)))
+      +placed = placed.of(y, fine, b, rg, cs, f1, f9, en2, {==}, list)
+      (goes, ((({==}, (fit.keep(y, rs, Nil{}, ds, w, fit.settled(y, fine, b, rg, cs, f1, f9)), (Equal.trans(Nat, Sp.Regs.end(rk), Sp.Regs.end(rs), Nat.mul(Hp.Eng.pages(h2), Nt.Page.words()), end.keep(rs, w), Equal.trans(Nat, Sp.Regs.end(rs), en2, Nat.mul(Hp.Eng.pages(h2), Nt.Page.words()), end.settled(y, b, rg), f2)), Cl.engine.split(h2, f3)))),
+          ((holds.settled(y, rg, cs, f9, x, m2, w, L.fst(Sp.Holds(x, m2, Nil{}, cs, w), Unit, f5)), Unit{}), (room.keep(rs, w, a, room.settled(y, b, rg, a, f6)), (Re.max.later(g, h2, f4), (Cl.grants.later(y, lq, g, h2, f4, grants), bounds.keep(y, lq, rs, w, bounds.settled(y, b, lq, rg, f7))))))),
         (next.keep(rs, w), +p => (%res.keep(y, b, w, m2, rg, h2, ds) : Sp.Runs(p, Hp.Eng.max(g), By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), _);
           Cl.runs(p, 3n+k, Hp.Eng.max(g), By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), By.Last.res(y, b, w, m2, rg, h2), steps,
             two.next(p, 2n+k, 3n+k, K.le.succ(2n+k, 2n+k, K.le.refl(2n+k)), By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), Nt.Ins.run(1n+p, By.Code.gather(y), By.Ls(b, [Nt.Wd.adr{at}]), Hp.State.of(m1, r1, h), fs), Co.Gather(p, at, 1n, a, 0n, m1, r1, h, fs),
               Nt.Res.ret{Nt.Wd.adr{to}, Hp.State.of(m2, rg, h2)}, By.Last.res(y, b, w, m2, rg, h2), start(p),
               St.later(p, 3n+k, Nt.Fn.rt{Rt.Rt.gather()}, Ga.Gather.words(at, 1n, a, 0n), Hp.State.of(m1, r1, h), fs, Nt.Wd.adr{to}, Hp.State.of(m2, rg, h2), run2),
-              x0 => By.found.goes(p, y, fs, b, small, end, c, at, m1, r1, h, to, m2, rg, h2, en2, f2, c2, f8, room, x0), x0 => By.found.more(p, y, fs, b, small, end, c, at, m1, r1, h, x0)))
+              x0 => By.found.goes(p, y, fs, b, small, end, c, at, m1, r1, h, to, m2, rg, h2, en2, f2, c2, f8, room, Mj.fine.slack(y, fine), placed, x0), x0 => By.found.more(p, y, fs, b, small, end, c, at, m1, r1, h, x0)))
           : Sp.Runs(p, Hp.Eng.max(g), By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), Sp.End.alloced(goes, b))))))
     case Rm.Got.full{+m2, +rg, +h2} +run2 Tuple{gr, Tuple{no, why}}:
       +a = Sp.Alloc.words(b)

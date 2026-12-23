@@ -53,14 +53,17 @@ def Regs.major(+y: Rt.Layout, +b: Nat, +t: Nat, +top: Nat, +full: Nat, +end: Nat
 
 def Code.low(+y: Rt.Layout) -> Nt.Ins:
   Nt.Ins.let{Rt.Span(Rt.L(3n), Rt.Reg(Nt.Reg.top())), Nt.Ins.set{Nt.Reg.top(), Rt.Plus(Rt.L(4n), Rt.L(9n)),
-    Nt.Ins.set{Nt.Reg.to(), Rt.Plus(Rt.Plus(Rt.Reg(Nt.Reg.top()), Rt.L(9n)), Rt.N(Rt.Layout.slack(y))),
+    Nt.Ins.set{Nt.Reg.to(), Rt.Exp.wide(y, Rt.L(9n)),
       Nt.Ins.set{Nt.Reg.full(), Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), Rt.A(Rt.Layout.old(y)), Rt.Plus(Rt.Plus(Rt.Reg(Nt.Reg.top()), Rt.Op1(Nt.Op.half{}, Rt.L(9n))), Rt.N(Rt.Layout.slack(y))), Rt.Reg(Nt.Reg.full())},
         Rt.Go(Rt.Rt.room(), [Rt.L(4n), Rt.L(2n)])}}}}
 
 # how far the old space may grow before its young part moves again: this part starts at b
 # and has u words
+def Wider(+y: Rt.Layout, +top: Nat, +u: Nat) -> Nat:
+  Nat.add(Rt.Layout.slack(y), Nat.add(Nat.add(u, u), top))
+
 def Wide(+y: Rt.Layout, +b: Nat, +u: Nat) -> Nat:
-  Nat.add(Rt.Layout.slack(y), Nat.add(u, Nat.add(u, b)))
+  Wider(y, Nat.add(u, b), u)
 
 # and before all of it does
 def Far(+y: Rt.Layout, +b: Nat, +u: Nat) -> Nat:
@@ -79,13 +82,32 @@ def low.three(+s: Nat, +h: Nat, +t: Nat, +end: Nat, +ask: Nat, +hs: Sp.Le(s, ask
 def half.less(+u: Nat) -> Sp.Le(Nt.Nat.half(u), u):
   K.le.trans(Nt.Nat.half(u), Nat.add(Nt.Nat.half(u), Nt.Nat.half(u)), u, K.le.add(Nt.Nat.half(u), Nt.Nat.half(u)), Fe.half.le(u))
 
-# the new Reg.to
+# the new Reg.to. The sums are for any number ask: with the large one Bend would count
+def wide.two(+u: Nat, +end: Nat, +ask: Nat, +hu: Sp.Le(u, Nat.add(end, end))) -> Sp.Le(Nat.add(u, u), Ft.Five(ask, end)):
+  +e = {L.P{L.V{1n}, L.V{1n}} : L.E}
+  L.lin([u, end, ask], L.P{L.V{0n}, L.V{0n}}, L.P{L.V{2n}, L.P{L.V{1n}, L.P{e, e}}}, [L.F{L.V{0n}, e}, L.F{L.V{0n}, e}], (hu, (hu, Unit{})), {==})
+
+def wide.three(+u: Nat, +x: Nat, +end: Nat, +ask: Nat, +hu: Sp.Le(u, Nat.add(end, end)), +hx: Sp.Le(x, end)) -> Sp.Le(Nat.add(Nat.add(u, u), x), Ft.Five(ask, end)):
+  +e = {L.P{L.V{2n}, L.V{2n}} : L.E}
+  L.lin([u, x, end, ask], L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.P{L.V{3n}, L.P{L.V{2n}, L.P{e, e}}}, [L.F{L.V{0n}, e}, L.F{L.V{0n}, e}, L.F{L.V{1n}, L.V{2n}}], (hu, (hu, (hx, Unit{}))), {==})
+
+def wide.le(+s: Nat, +u: Nat, +x: Nat, +end: Nat, +ask: Nat, +hs: Sp.Le(s, ask), +hu: Sp.Le(u, Nat.add(end, end)), +hx: Sp.Le(x, end)) -> Sp.Le(Nat.add(s, Nat.add(Nat.add(u, u), x)), Ft.Five(ask, end)):
+  +e = {L.P{L.V{3n}, L.V{3n}} : L.E}
+  L.lin([s, u, x, end, ask], L.P{L.V{0n}, L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}}, L.P{L.V{4n}, L.P{L.V{3n}, L.P{e, e}}}, [L.F{L.V{0n}, L.V{4n}}, L.F{L.V{1n}, e}, L.F{L.V{1n}, e}, L.F{L.V{2n}, L.V{3n}}], (hs, (hu, (hu, (hx, Unit{})))), {==})
+
+def wider.exp(+y: Rt.Layout, +x: Nat, +u: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +ue: Sp.Le(u, Nat.add(end, end)), +xe: Sp.Le(x, end)) ->
+  {Nt.Exp.op.run(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{x}}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{u}, Nt.Wd.num{u})), Some{Nt.Wd.num{Rt.Layout.slack(y)}}) == Some{Nt.Wd.adr{Wider(y, x, u)}} : Maybe<&2, Nt.Wd>}:
+  +s = Rt.Layout.slack(y)
+  +two = Nat.add(u, u)
+  +p = Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{u}, Nt.Wd.num{u})
+  Mv.with(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{x}}, p), Nt.Wd.adr{Nat.add(two, x)}, Nt.Wd.num{s}, Some{Nt.Wd.adr{Wider(y, x, u)}},
+    Mv.with.at(Nt.Op.plus{}, p, Nt.Wd.adr{x}, Nt.Wd.num{two}, Some{Nt.Wd.adr{Nat.add(two, x)}}, O.add(u, u, Ft.far(Nat.add(u, u), end, c, wide.two(u, end, U32.to_nat(Sp.Ask.most()), ue))),
+      O.plus(x, two, Ft.far(Nat.add(Nat.add(u, u), x), end, c, wide.three(u, x, end, U32.to_nat(Sp.Ask.most()), ue, xe)))),
+    O.plus(Nat.add(two, x), s, Ft.far(Nat.add(Rt.Layout.slack(y), Nat.add(Nat.add(u, u), x)), end, c, wide.le(Rt.Layout.slack(y), u, x, end, U32.to_nat(Sp.Ask.most()), slack, ue, xe))))
+
 def wide.exp(+y: Rt.Layout, +b: Nat, +u: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +slack: Sp.Le(Rt.Layout.slack(y), U32.to_nat(Sp.Ask.most())), +ue: Sp.Le(u, end), +te: Sp.Le(Nat.add(u, b), end)) ->
-  {Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{Nat.add(u, b)}, Nt.Wd.num{u}), Some{Nt.Wd.num{Rt.Layout.slack(y)}}) == Some{Nt.Wd.adr{Wide(y, b, u)}} : Maybe<&2, Nt.Wd>}:
-  +x = Nat.add(u, b)
-  Mv.with(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{u}), Nt.Wd.adr{Nat.add(u, x)}, Nt.Wd.num{Rt.Layout.slack(y)}, Some{Nt.Wd.adr{Wide(y, b, u)}},
-    O.plus(x, u, Ft.near(Nat.add(u, x), end, c, low.two(u, x, end, U32.to_nat(Sp.Ask.most()), ue, te))),
-    O.plus(Nat.add(u, x), Rt.Layout.slack(y), Ft.near(Nat.add(Rt.Layout.slack(y), Nat.add(u, x)), end, c, low.three(Rt.Layout.slack(y), u, x, end, U32.to_nat(Sp.Ask.most()), slack, ue, te))))
+  {Nt.Exp.op.run(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{Nat.add(u, b)}}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{u}, Nt.Wd.num{u})), Some{Nt.Wd.num{Rt.Layout.slack(y)}}) == Some{Nt.Wd.adr{Wide(y, b, u)}} : Maybe<&2, Nt.Wd>}:
+  wider.exp(y, Nat.add(u, b), u, end, c, slack, K.le.trans(u, end, Nat.add(end, end), ue, K.le.add(end, end)), te)
 
 # the new Reg.full
 def Far.exp(+y: Rt.Layout, +b: Nat, +u: Nat) -> Maybe<&2, Nt.Wd>:

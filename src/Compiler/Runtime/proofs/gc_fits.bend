@@ -74,6 +74,47 @@ def near.test() -> {Near.test(Sp.Ask.most(), 536870912) == True{} : Bool}:
 def near(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Sp.Ask.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
   near.of(Sp.Pages.most(), Sp.Ask.most(), 536870912, n, cap, most.twice(), most.fits(), near.test(), c, h)
 
+# the same for five addresses
+def Far.test(+a: U32, +b: U32) -> Bool:
+  +two = U32.add(b, b)
+  +four = U32.add(two, two)
+  Bool.not(H.carry(b, b)) && (Bool.not(H.carry(two, two)) && (Bool.not(H.carry(b, four)) && Bool.not(H.carry(a, U32.add(b, four)))))
+
+def Five(+a: Nat, +b: Nat) -> Nat:
+  Nat.add(a, Nat.add(b, Nat.add(Nat.add(b, b), Nat.add(b, b))))
+
+def far.sum(+a: U32, +b: U32, +n: Nat, +t: {Far.test(a, b) == True{} : Bool}, +h: Sp.Le(n, Five(U32.to_nat(a), U32.to_nat(b)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  +two = U32.add(b, b)
+  +four = U32.add(two, two)
+  +five = U32.add(b, four)
+  +t1 = Bool.not(H.carry(b, b))
+  +t2 = Bool.not(H.carry(two, two))
+  +t3 = Bool.not(H.carry(b, four))
+  +t4 = Bool.not(H.carry(a, five))
+  +r1 = {K.and.r(t1, t2 && (t3 && t4), t) : {t2 && (t3 && t4) == True{} : Bool}}
+  +r2 = {K.and.r(t2, t3 && t4, r1) : {t3 && t4 == True{} : Bool}}
+  fits.le(n, U32.add(a, five),
+    (%M.lit.add(a, five, K.not.t(H.carry(a, five), K.and.r(t3, t4, r2))) : Sp.Le(n, _);
+     %M.lit.add(b, four, K.not.t(H.carry(b, four), K.and.l(t3, t4, r2))) : Sp.Le(n, Nat.add(U32.to_nat(a), _));
+     %M.lit.add(two, two, K.not.t(H.carry(two, two), K.and.l(t2, t3 && t4, r1))) : Sp.Le(n, Nat.add(U32.to_nat(a), Nat.add(U32.to_nat(b), _)));
+     %M.lit.add(b, b, K.not.t(H.carry(b, b), K.and.l(t1, t2 && (t3 && t4), t))) : Sp.Le(n, Nat.add(U32.to_nat(a), Nat.add(U32.to_nat(b), Nat.add(_, _))));
+     h
+     : Sp.Le(n, U32.to_nat(U32.add(a, five)))))
+
+def far.of(+k: U32, +a: U32, +b: U32, +n: Nat, +cap: Nat, +hb: {M.Twice(13n, k) == b : U32}, +f: {M.Twice.fits(13n, k) == True{} : Bool}, +t: {Far.test(a, b) == True{} : Bool}, +c: Cap(k, cap),
+  +h: Sp.Le(n, Five(U32.to_nat(a), cap))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  +most = {(%hb : Sp.Le(cap, U32.to_nat(_)); cap.le(k, cap, f, c)) : Sp.Le(cap, U32.to_nat(b))}
+  +x = {L.P{L.V{2n}, L.V{2n}} : L.E}
+  +z = {L.P{L.V{3n}, L.V{3n}} : L.E}
+  far.sum(a, b, n, t, L.lin([n, U32.to_nat(a), cap, U32.to_nat(b)], L.V{0n}, L.P{L.V{1n}, L.P{L.V{3n}, L.P{z, z}}}, [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{x, x}}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}],
+    (h, (most, (most, (most, (most, (most, Unit{})))))), {==}))
+
+def far.test() -> {Far.test(Sp.Ask.most(), 536870912) == True{} : Bool}:
+  {==}
+
+def far(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Five(U32.to_nat(Sp.Ask.most()), cap))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  far.of(Sp.Pages.most(), Sp.Ask.most(), 536870912, n, cap, most.twice(), most.fits(), far.test(), c, h)
+
 def le.double(+a: Nat, +b: Nat, +h: Sp.Le(a, b)) -> Sp.Le(Nat.double(a), Nat.double(b)):
   %Equal.sym(Nat, Nat.double(a), Nat.add(a, a), M.double.add(a)) : {Nat.is_le(_, Nat.double(b)) == True{} : Bool}
   %Equal.sym(Nat, Nat.double(b), Nat.add(b, b), M.double.add(b)) : {Nat.is_le(Nat.add(a, a), _) == True{} : Bool}
