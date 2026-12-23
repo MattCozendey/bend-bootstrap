@@ -174,7 +174,7 @@ def same.is(s: Lk.Slot, t: Lk.Slot, +z: Lk.Func, h: {Lk.Slot.is_same(s, t) == Tr
     case Lk.Slot.free{} Lk.Slot.free{}:
       {==}
     case Lk.Slot.fn{+f} Lk.Slot.fn{+g}:
-      Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Lk.Func.cmp(z, f), Lk.Func.cmp(z, g), F.same(f, g, z, E.is.eq(Lk.Func.cmp(f, g), K.and.l(Cmp.is_eq(Lk.Func.cmp(f, g)), U32.is_eq(Lk.Func.type(f), Lk.Func.type(g)), h))))
+      Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Lk.Func.cmp(z, f), Lk.Func.cmp(z, g), F.same(f, g, z, F.eq.cmp(f, g, K.and.l(Lk.Func.same(f, g), U32.is_eq(Lk.Func.type(f), Lk.Func.type(g)), h))))
     case Lk.Slot.free{} Lk.Slot.fn{f}:
       K.ff({St.Slot.is(Lk.Slot.free{}, z) == St.Slot.is(Lk.Slot.fn{f}, z) : Bool}, h)
     case Lk.Slot.fn{f} Lk.Slot.free{}:

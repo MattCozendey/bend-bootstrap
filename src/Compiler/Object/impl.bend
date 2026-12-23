@@ -502,10 +502,10 @@ def Parts.bytes(ps: List<&2, Part>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2,
   match ps:
     case Nil{}:
       r
-    case Con{Part.byte{b}, rest}:
-      Parts.bytes(rest, t, By.Put(b, r))
     case Con{Part.four{w}, rest}:
       Parts.bytes(rest, t, Four(w, r))
+    case Con{Part.byte{b}, rest}:
+      Parts.bytes(rest, t, By.Put(b, r))
     case Con{Part.fn{s, p, u}, rest}:
       Parts.bytes(rest, t, Leb4(Rows.fn(s, p, u, t), r))
     case Con{Part.kind{p}, rest}:

@@ -39,7 +39,7 @@ def slot.refl(s: Lk.Slot) -> {Lk.Slot.is_same(s, s) == True{} : Bool}:
     case Lk.Slot.free{}:
       {==}
     case Lk.Slot.fn{+f}:
-      %Equal.sym(Cmp, Lk.Func.cmp(f, f), EQ{}, F.refl(f)) : {Bool.and(Cmp.is_eq(_), U32.is_eq(Lk.Func.type(f), Lk.Func.type(f))) == True{} : Bool}
+      %Equal.sym(Bool, Lk.Func.same(f, f), True{}, F.eq.refl(f)) : {Bool.and(_, U32.is_eq(Lk.Func.type(f), Lk.Func.type(f))) == True{} : Bool}
       u32.refl(Lk.Func.type(f))
 
 def slots.refl(ss: L.Slots()) -> {Lk.Slots.are_same(ss, ss) == True{} : Bool}:

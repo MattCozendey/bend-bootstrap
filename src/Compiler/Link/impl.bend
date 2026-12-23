@@ -205,6 +205,28 @@ def Func.cmp(f: Func, g: Func) -> Cmp:
     case Func{x, h, u, _, _, _, _, _} Func{y, i, v, _, _, _, _, _}:
       Cmp.or(U32.cmp(x, y), a => Cmp.or(Home.cmp(h, i), b => Nat.cmp(u, v)))
 
+def Same.if(same: Bool, rest: Unit -> Bool) -> Bool:
+  match same:
+    case True{}:
+      rest(Unit{})
+    case False{}:
+      False{}
+
+def Home.same(h: Nt.Home, i: Nt.Home) -> Bool:
+  match h i:
+    case Nt.Home.rt{} Nt.Home.rt{}:
+      True{}
+    case Nt.Home.def{s, j} Nt.Home.def{t, k}:
+      Same.if(Nt.Side.is_eq(s, t), u => Nm.Name.same(j, k))
+    case _ _:
+      False{}
+
+# whether f and g have the same place in this order: the names come last, and need no order
+def Func.same(f: Func, g: Func) -> Bool:
+  match f g:
+    case Func{x, h, u, _, _, _, _, _} Func{y, i, v, _, _, _, _, _}:
+      Same.if(U32.is_eq(x, y), a => Same.if(Nat.is_eq(u, v), b => Home.same(h, i)))
+
 # Sorted lists
 # ------------
 #
@@ -1503,7 +1525,7 @@ def Slot.is_same(s: Slot, t: Slot) -> Bool:
     case Slot.free{} Slot.free{}:
       True{}
     case Slot.fn{+f} Slot.fn{+g}:
-      Bool.and(Cmp.is_eq(Func.cmp(f, g)), U32.is_eq(Func.type(f), Func.type(g)))
+      Bool.and(Func.same(f, g), U32.is_eq(Func.type(f), Func.type(g)))
     case _ _:
       False{}
 
@@ -2012,22 +2034,15 @@ def Pages.patches(d: Nat, t: Pages, u: Pages, cs: Changes, +a: U32, +y: Layout, 
 # Functions that are not what they were
 # -------------------------------------
 
-def Same.if(same: Bool, rest: Unit -> Bool) -> Bool:
-  match same:
-    case True{}:
-      rest(Unit{})
-    case False{}:
-      False{}
-
 # whether the parts ps with the numbers of t and the parts qs with those of u are the
 # same bytes. When they are not cut in the same way, this says no
 def Parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob.Rows) -> Bool:
   match ps qs:
     case Nil{} Nil{}:
       True{}
-    case Con{Ob.Part.byte{a}, +ps2} Con{Ob.Part.byte{b}, +qs2}:
-      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.four{a}, +ps2} Con{Ob.Part.four{b}, +qs2}:
+      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+    case Con{Ob.Part.byte{a}, +ps2} Con{Ob.Part.byte{b}, +qs2}:
       Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.fn{r, p, x}, +ps2} Con{Ob.Part.fn{s, q, y}, +qs2}:
       Same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))

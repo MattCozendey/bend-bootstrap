@@ -24,10 +24,10 @@ def Bs() -> Data:
   A.Bs()
 
 def same.cmp(+f: Lk.Func, +g: Lk.Func, h: {Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}) == True{} : Bool}) -> {Lk.Func.cmp(f, g) == EQ{} : Cmp}:
-  E.is.eq(Lk.Func.cmp(f, g), K.and.l(Cmp.is_eq(Lk.Func.cmp(f, g)), U32.is_eq(Lk.Func.type(f), Lk.Func.type(g)), h))
+  F.eq.cmp(f, g, K.and.l(Lk.Func.same(f, g), U32.is_eq(Lk.Func.type(f), Lk.Func.type(g)), h))
 
 def same.type(+f: Lk.Func, +g: Lk.Func, h: {Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}) == True{} : Bool}) -> {Lk.Func.type(f) == Lk.Func.type(g) : U32}:
-  Fn.u32.is(Lk.Func.type(f), Lk.Func.type(g), K.and.r(Cmp.is_eq(Lk.Func.cmp(f, g)), U32.is_eq(Lk.Func.type(f), Lk.Func.type(g)), h))
+  Fn.u32.is(Lk.Func.type(f), Lk.Func.type(g), K.and.r(Lk.Func.same(f, g), U32.is_eq(Lk.Func.type(f), Lk.Func.type(g)), h))
 
 def types(ss: L.Slots(), ts: L.Slots(), +h: {Lk.Slots.are_same(ss, ts) == True{} : Bool}) -> {Lk.Slots.types(ss, Nil{}) == Lk.Slots.types(ts, Nil{}) : Bs()}:
   match ss ts:
