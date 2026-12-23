@@ -1,33 +1,35 @@
 // verdict.ts WORK: `bend src/main.bend --verdict`, fast and in view. It lowers src/main.bend with
 // `bend -o` into WORK, stops if a def is out of the kernel's scope, and runs
-// src/Shared/scripts/Verdict.lean on that book in SHARDS processes, one Book.shard each: the
-// kernel's Book.check, split (Book.checkAll, checkAll_shards). Each failure shows as soon as its def ends, and a status line every
-// STATUS_MS says how far it is and which defs run, longest first. WORK/verdict.log has each event
-// with its time, and WORK/bend2.log each line of bend -o.
+// src/Shared/scripts/Verdict.lean on that book: the kernel's Book.check, each def on the next free
+// of THREADS threads (Book.checkAll, and checkAll_shards for its one shard). Each failure shows as
+// soon as its def ends, and a status line every STATUS_MS says how far it is and which defs run,
+// longest first. WORK/verdict.log has each event with its time, and WORK/bend2.log each line of
+// bend -o.
 //
 // A run without FRESH=1 keeps WORK/main.bendtt from an earlier run when what `bend -o` reads
 // (src's .bend files and bend2's) is the same, by WORK/main.bendtt.sha256. Else it lowers by
 // src/Shared/progress.ts, so that its status line names the def that bend2 checks, and the
 // slowest so far; with CENSUS=1 it also logs which defs bend2 unfolds most, summed over the run.
 //
-//   [SHARDS=n] [FRESH=1] [CENSUS=1] bun src/verdict.ts WORK
+//   [THREADS=n] [FRESH=1] [CENSUS=1] bun src/verdict.ts WORK
 //
-// SHARDS: the kernel's processes (default 8). Without FRESH=1, it skips each def that the cache
-// .cache/verdict/keys says checked. With it, it skips none, accepts only when
-// each shard 0..n-1 prints its acceptance line for the same book, and also runs `bend
-// --check-only`, whose verdict holds what --verdict adds to bend2's check (the defs that rely on
-// @unsafe or foreign code): it is --verdict (README 1.5).
+// THREADS: the kernel's threads (default: one per core). Without FRESH=1, it skips each def that the
+// cache .cache/verdict/keys says checked. With it, it skips none, and accepts only when the shard
+// prints its acceptance line and the book is unchanged: it is --verdict (README 1.5). --verdict also
+// refuses a def that relies on @unsafe or foreign code. `bend -o` checks what `bend --check-only`
+// checks, and puts each def that relies on @unsafe out of scope, which stops the run; a foreign def
+// goes out with a model for its body, so FRESH=1 refuses a source that has one (FOREIGN).
 
 // imports
 
-import { createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createWriteStream, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import {
   getArgs,
   getBend,
-  getBendCheck,
   getFileHash,
   getInputsHash,
   getLake,
@@ -50,9 +52,9 @@ const STATUS_MS = 30_000;
 // the running defs that a status line names
 const SHOWN = 5;
 const FRESH = process.env.FRESH === "1";
-// the kernel's processes, one thread each (measured: ~30 times faster per def than 20 threads
-// sharing one book); at least 1
-const SHARDS = Math.max(1, Math.trunc(Number(process.env.SHARDS ?? "8")) || 1);
+const THREADS = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
+// the body of a foreign def, comments between its words included
+const FOREIGN = /\bimport(?:\s|#.*\n)*"/;
 
 // functions
 
@@ -176,49 +178,39 @@ const checkBook = async (book: string, log: string, keys: string): Promise<boole
     () => console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since)),
     STATUS_MS,
   );
-  // built once first: shards that start together would each build the library, and collide
+  // the whole library, so that its theorems and the guard on their axioms (src/Bootstrap.lean) check
   run(getLake(["build"]));
   const out = openLog(log);
   const passed = openLog(keys);
-  const shards = await Promise.all(
-    [...Array(SHARDS).keys()].map(async (k) => {
-      // every variable set here, so that none comes from the caller's environment
-      const { cmd, ...options } = getLake(
-        ["lean", "src/Shared/scripts/Verdict.lean", "--", "-j", "1", "--tstack=4194304"],
-        { BOOK: book, FRESH: FRESH ? "1" : "", CACHE: FRESH ? "" : keys, SHARD: `${k}/${SHARDS}` },
-      );
-      const child = Bun.spawn(cmd, { ...options, stdout: "pipe", stderr: "pipe" });
-      const said = new Response(child.stdout).text();
-      for await (const line of getLines(child.stderr)) {
-        const [kind, , key, name, ...why] = line.split(" ");
-        if (["plan", "start", "ok", "fail"].includes(kind ?? "")) {
-          out.write(`${Date.now()} ${line}\n`);
-        } else {
-          console.error(line);
-        }
-        if (kind === "ok") passed.write(`${key}\n`);
-        if (kind === "fail") {
-          console.log(`FAIL ${name}:\n${why.join(" ").replaceAll("\\n", "\n")}\n`);
-        }
-      }
-      const code = await child.exited;
-      const text = await said;
-      process.stdout.write(text);
-      return { k, code, signal: child.signalCode, text };
-    }),
+  // every variable set here, so that none comes from the caller's environment
+  const { cmd, ...options } = getLake(
+    ["lean", "src/Shared/scripts/Verdict.lean", "--", "-j", `${THREADS}`, "--tstack=4194304"],
+    { BOOK: book, FRESH: FRESH ? "1" : "", CACHE: FRESH ? "" : keys, SHARD: "0/1" },
   );
+  const child = Bun.spawn(cmd, { ...options, stdout: "pipe", stderr: "pipe" });
+  const said = new Response(child.stdout).text();
+  for await (const line of getLines(child.stderr)) {
+    const [kind, , key, name, ...why] = line.split(" ");
+    if (["plan", "start", "ok", "fail"].includes(kind ?? "")) {
+      out.write(`${Date.now()} ${line}\n`);
+    } else {
+      console.error(line);
+    }
+    if (kind === "ok") passed.write(`${key}\n`);
+    if (kind === "fail") {
+      console.log(`FAIL ${name}:\n${why.join(" ").replaceAll("\\n", "\n")}\n`);
+    }
+  }
+  const code = await child.exited;
+  const text = await said;
+  process.stdout.write(text);
   await closeLog(out);
   await closeLog(passed);
   clearInterval(timer);
   console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since));
-  const ran = shards.every(({ code, signal }) => code === 0 && signal === null);
-  if (!FRESH || !ran) return ran;
-  // checkAll_shards: each shard k of the same n accepts, all on the same book text (one hash h,
-  // and the file unchanged since its translation)
-  const hashes = shards.map(({ k, text }) =>
-    text.match(new RegExp(`^SHARD ${k}/${SHARDS} BOOK (\\d+): ALL DEFS OF THE SHARD CHECK$`, "m"))?.[1],
-  );
-  return hashes.every((h) => h !== undefined && h === hashes[0]) && getFileHash(book) === bytes;
+  if (code !== 0) return false;
+  // checkAll_shards with n = 1, on the book as `bend -o` wrote it
+  return !FRESH || (/^SHARD 0\/1 BOOK \d+: ALL DEFS OF THE SHARD CHECK$/m.test(text) && getFileHash(book) === bytes);
 };
 
 // side effects
@@ -230,20 +222,20 @@ mkdirSync(work, { recursive: true });
 mkdirSync(join(REPO, ".cache", "verdict"), { recursive: true });
 
 const inputs = getInputsHash();
+const foreign = FRESH
+  ? globSync("src/**/*.bend", { cwd: REPO }).filter((file) => FOREIGN.test(readFileSync(join(REPO, file), "utf8")))
+  : [];
+if (foreign.length > 0) {
+  console.log(`foreign defs, so no verdict: ${foreign.join(", ")}`);
+  process.exit(1);
+}
 const kept = !FRESH && isKept(book, inputs);
 if (kept) console.log(`bend -o: kept ${book}, whose inputs are the same`);
 if (!kept) rmSync(getStamp(book), { force: true });
 if (!kept && !(await lowerBook(book, join(work, "bend2.log")))) process.exit(1);
 if (!kept) writeFileSync(getStamp(book), inputs);
-const { cmd: checkCmd, ...checkOptions } = getBendCheck(join(REPO, "src/main.bend"));
-const bend2 = FRESH
-  ? Bun.spawn(checkCmd, { ...checkOptions, stdout: "inherit", stderr: "inherit" })
-  : undefined;
 const keys = join(REPO, ".cache", "verdict", "keys");
-const kernel = await checkBook(book, join(work, "verdict.log"), keys);
-const checked = bend2 === undefined || (await bend2.exited) === 0;
-if (!kernel || !checked) process.exit(1);
-// --verdict reads the source once; here bend -o and bend --check-only each read it
+if (!(await checkBook(book, join(work, "verdict.log"), keys))) process.exit(1);
 if (FRESH && getInputsHash() !== inputs) {
   console.log("the source changed during the run: no verdict");
   process.exit(1);
