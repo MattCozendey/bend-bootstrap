@@ -451,9 +451,9 @@ def prim.mid(p: Nt.Prim, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Prim.mid(p, ps),
       (Unit{}, h)
     case Nt.Prim.u32_from_nat{}:
       (Unit{}, h)
-    case Nt.Prim.u32_byte{}:
+    case Nt.Prim.u32_fit{_}:
       (Unit{}, h)
-    case Nt.Prim.byte_u32{}:
+    case Nt.Prim.word_u32{_}:
       (Unit{}, h)
     case Nt.Prim.word_nat{_}:
       (Unit{}, h)
@@ -561,9 +561,9 @@ def prim.fin(p: Nt.Prim, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Prim.fi
       h
     case Nt.Prim.u32_from_nat{}:
       h
-    case Nt.Prim.u32_byte{}:
+    case Nt.Prim.u32_fit{_}:
       h
-    case Nt.Prim.byte_u32{}:
+    case Nt.Prim.word_u32{_}:
       h
     case Nt.Prim.word_nat{_}:
       h
@@ -839,10 +839,10 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, y0, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_from_nat{}} +y0:
       plain(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, y0, at, ps), h), iy)
-    case Nt.Op.prim{Nt.Prim.u32_byte{}} +y0:
-      plain(Nt.Op.prim{Nt.Prim.u32_byte{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_byte{}}, y0, at, ps), h), iy)
-    case Nt.Op.prim{Nt.Prim.byte_u32{}} +y0:
-      plain(Nt.Op.prim{Nt.Prim.byte_u32{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.byte_u32{}}, y0, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_fit{+q8}} +y0:
+      plain(Nt.Op.prim{Nt.Prim.u32_fit{q8}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_fit{q8}}, y0, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.word_u32{+q8}} +y0:
+      plain(Nt.Op.prim{Nt.Prim.word_u32{q8}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.word_u32{q8}}, y0, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.word_nat{+pn}} +y0:
       plain(Nt.Op.prim{Nt.Prim.word_nat{pn}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.word_nat{pn}}, y0, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_word{}} +y0:

@@ -384,6 +384,8 @@ def worker.ok(i: Fc.Info, +t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Na
       first.ok(t, cx, w, m, z, lg)
     case Fc.Info{_, _, _, Some{Fc.Arith.nat{}}}:
       first.ok(t, cx, w, m, z, lg)
+    case Fc.Info{_, _, _, Some{Fc.Arith.form{_}}}:
+      first.ok(t, cx, w, m, z, lg)
     case Fc.Info{_, _, _, None{}}:
       first.ok(t, cx, w, m, z, lg)
 

@@ -398,9 +398,9 @@ def prim_mid.keep(p: Nt.Prim, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(p
       h
     case Nt.Prim.u32_from_nat{}:
       h
-    case Nt.Prim.u32_byte{}:
+    case Nt.Prim.u32_fit{_}:
       h
-    case Nt.Prim.byte_u32{}:
+    case Nt.Prim.word_u32{_}:
       h
     case Nt.Prim.word_nat{_}:
       h
@@ -457,9 +457,9 @@ def prim_fin.keep(p: Nt.Prim, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h
       h
     case Nt.Prim.u32_from_nat{}:
       h
-    case Nt.Prim.u32_byte{}:
+    case Nt.Prim.u32_fit{_}:
       h
-    case Nt.Prim.byte_u32{}:
+    case Nt.Prim.word_u32{_}:
       h
     case Nt.Prim.word_nat{_}:
       h
@@ -718,10 +718,10 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_from_nat{}}, +x, +y}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
-    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_byte{}}, +x, +y}:
-      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_byte{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_byte{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
-    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.byte_u32{}}, +x, +y}:
-      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.byte_u32{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.byte_u32{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_fit{+q8}}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_fit{q8}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_fit{q8}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.word_u32{+q8}}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.word_u32{q8}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.word_u32{q8}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.word_nat{+n}}, +x, +y}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.word_nat{n}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.word_nat{n}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_word{}}, +x, +y}:

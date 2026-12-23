@@ -71,6 +71,8 @@ def worker.start(i: Fc.Info, +k: List<&2, Word(8n)>, +d: Cd.Def, +cx: Dr.Ctx, +z
       first.start(k, Fc.Info{ds, w, b, Some{Fc.Arith.word{o}}}, d, cx, z, h)
     case Fc.Info{+ds, +w, +b, Some{Fc.Arith.nat{}}}:
       first.start(k, Fc.Info{ds, w, b, Some{Fc.Arith.nat{}}}, d, cx, z, h)
+    case Fc.Info{+ds, +w, +b, Some{Fc.Arith.form{+p0}}}:
+      first.start(k, Fc.Info{ds, w, b, Some{Fc.Arith.form{p0}}}, d, cx, z, h)
     case Fc.Info{+ds, +w, +b, None{}}:
       first.start(k, Fc.Info{ds, w, b, None{}}, d, cx, z, h)
 

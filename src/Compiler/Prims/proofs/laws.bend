@@ -16,6 +16,7 @@ import ./good.bend as G
 import ./plain.bend as P
 import ./nat.bend as N
 import ./word.bend as Wd
+import ./sum.bend as Sm
 import ./u32.bend as U
 import ./divide.bend as Dv
 import ./byte.bend as By
@@ -113,6 +114,75 @@ def Sp.word_cmp(ds, t, h, k, hp, q1, h1, q2, h2, q3, h3, n, v, w):
 def Sp.word_to_nat(ds, t, h, k, hp, q1, h1, q2, h2, n, w):
   give2(ds, k, q1, h1, q2, h2, Sp.T.nat(n), Sp.T.word(n, w), Sp.T.nat(Word.to_nat(n, w)), P.nat(n), P.word(n, w),
     Wd.to_nat(ds, k, G.i1(ds, k, Pm.Prim.word_to_nat{}, Pm.Prim.nat_double{}, So.at.ok(t, ds, h, k, Pm.Prim.word_to_nat{}, hp), {==}), n, w))
+
+def Sp.word_and(ds, t, h, k, hp, q1, h1, q2, h2, q3, h3, n, v, w):
+  give3(ds, k, q1, h1, q2, h2, q3, h3, Sp.T.nat(n), Sp.T.word(n, v), Sp.T.word(n, w), Sp.T.word(n, Word.and(n, v, w)), P.nat(n), P.word(n, v), P.word(n, w), Wd.and(ds, k, G.i1(ds, k, Pm.Prim.word_and{}, Pm.Prim.bool_and{}, So.at.ok(t, ds, h, k, Pm.Prim.word_and{}, hp), {==}), n, v, w))
+
+def Sp.word_or(ds, t, h, k, hp, q1, h1, q2, h2, q3, h3, n, v, w):
+  give3(ds, k, q1, h1, q2, h2, q3, h3, Sp.T.nat(n), Sp.T.word(n, v), Sp.T.word(n, w), Sp.T.word(n, Word.or(n, v, w)), P.nat(n), P.word(n, v), P.word(n, w), Wd.or(ds, k, G.i1(ds, k, Pm.Prim.word_or{}, Pm.Prim.bool_or{}, So.at.ok(t, ds, h, k, Pm.Prim.word_or{}, hp), {==}), n, v, w))
+
+def Sp.word_xor(ds, t, h, k, hp, q1, h1, q2, h2, q3, h3, n, v, w):
+  give3(ds, k, q1, h1, q2, h2, q3, h3, Sp.T.nat(n), Sp.T.word(n, v), Sp.T.word(n, w), Sp.T.word(n, Word.xor(n, v, w)), P.nat(n), P.word(n, v), P.word(n, w), Wd.xor(ds, k, G.i1(ds, k, Pm.Prim.word_xor{}, Pm.Prim.bool_xor{}, So.at.ok(t, ds, h, k, Pm.Prim.word_xor{}, hp), {==}), n, v, w))
+
+def Sp.word_add(ds, t, h, k, hp, q1, h1, q2, h2, q3, h3, n, v, w):
+  give3(ds, k, q1, h1, q2, h2, q3, h3, Sp.T.nat(n), Sp.T.word(n, v), Sp.T.word(n, w), Sp.T.word(n, Word.add(n, v, w)), P.nat(n), P.word(n, v), P.word(n, w), Sm.add(ds, k, G.i1(ds, k, Pm.Prim.word_add{}, Pm.Prim.word_adc{}, So.at.ok(t, ds, h, k, Pm.Prim.word_add{}, hp), {==}), n, v, w))
+
+def Sp.word_sub(ds, t, h, k, hp, q1, h1, q2, h2, q3, h3, n, v, w):
+  give3(ds, k, q1, h1, q2, h2, q3, h3, Sp.T.nat(n), Sp.T.word(n, v), Sp.T.word(n, w), Sp.T.word(n, Word.sub(n, v, w)), P.nat(n), P.word(n, v), P.word(n, w), Sm.sub(ds, k, G.i1(ds, k, Pm.Prim.word_sub{}, Pm.Prim.word_adc{}, So.at.ok(t, ds, h, k, Pm.Prim.word_sub{}, hp), {==}), n, v, w))
+
+def Sp.word_mul(ds, t, h, k, hp, q1, h1, q2, h2, q3, h3, n, v, w):
+  give3(ds, k, q1, h1, q2, h2, q3, h3, Sp.T.nat(n), Sp.T.word(n, v), Sp.T.word(n, w), Sp.T.word(n, Word.mul(n, v, w)), P.nat(n), P.word(n, v), P.word(n, w), Sm.mul(ds, k, G.i2(ds, k, Pm.Prim.word_mul{}, Pm.Prim.word_mul_go{}, Pm.Prim.word_zero{}, So.at.ok(t, ds, h, k, Pm.Prim.word_mul{}, hp), {==}), n, v, w))
+
+def Sp.word_not(ds, t, h, k, hp, q1, h1, q2, h2, n, w):
+  give2(ds, k, q1, h1, q2, h2, Sp.T.nat(n), Sp.T.word(n, w), Sp.T.word(n, Word.not(n, w)), P.nat(n), P.word(n, w), Wd.not(ds, k, G.i1(ds, k, Pm.Prim.word_not{}, Pm.Prim.bool_not{}, So.at.ok(t, ds, h, k, Pm.Prim.word_not{}, hp), {==}), n, w))
+
+def Sp.word_inc(ds, t, h, k, hp, q1, h1, q2, h2, n, w):
+  give2(ds, k, q1, h1, q2, h2, Sp.T.nat(n), Sp.T.word(n, w), Sp.T.word(n, Word.inc(n, w)), P.nat(n), P.word(n, w), Wd.inc(ds, k, G.i0(ds, k, Pm.Prim.word_inc{}, So.at.ok(t, ds, h, k, Pm.Prim.word_inc{}, hp), {==}), n, w))
+
+def Sp.word_shl(ds, t, h, k, hp, q1, h1, q2, h2, n, w):
+  give2(ds, k, q1, h1, q2, h2, Sp.T.nat(n), Sp.T.word(n, w), Sp.T.word(n, Word.shl(n, w)), P.nat(n), P.word(n, w), Wd.shl(ds, k, G.i1(ds, k, Pm.Prim.word_shl{}, Pm.Prim.word_shl_put{}, So.at.ok(t, ds, h, k, Pm.Prim.word_shl{}, hp), {==}), n, w))
+
+def Sp.word_shr(ds, t, h, k, hp, q1, h1, q2, h2, n, w):
+  give2(ds, k, q1, h1, q2, h2, Sp.T.nat(n), Sp.T.word(n, w), Sp.T.word(n, Word.shr(n, w)), P.nat(n), P.word(n, w), Wd.shr(ds, k, G.i1(ds, k, Pm.Prim.word_shr{}, Pm.Prim.word_shr_pad{}, So.at.ok(t, ds, h, k, Pm.Prim.word_shr{}, hp), {==}), n, w))
+
+# Loops
+# -----
+
+def on3(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +r: Bk.Term, p0: C.Pl(a0), p1: C.Pl(a1), p2: C.Pl(a2),
+  c: E.Cl<ds, k, [W.A.l{a0}, W.A.l{a1}, W.A.l{a2}], r>) -> Sp.Gives(ds, k, [Sp.On(a0), Sp.On(a1), Sp.On(a2)], r):
+  fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, E.X.nil{}))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), Unit{}))), c))
+
+def on4(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +r: Bk.Term, p0: C.Pl(a0), p1: C.Pl(a1), p2: C.Pl(a2), p3: C.Pl(a3),
+  c: E.Cl<ds, k, [W.A.l{a0}, W.A.l{a1}, W.A.l{a2}, W.A.l{a3}], r>) -> Sp.Gives(ds, k, [Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3)], r):
+  fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, arg(Bk.Quan.Q1{}, a3, E.X.nil{})))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), (({==}, (K.rn.refl(ds, a3), p3)), Unit{})))), c))
+
+def on5(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, +r: Bk.Term, p0: C.Pl(a0), p1: C.Pl(a1), p2: C.Pl(a2), p3: C.Pl(a3), p4: C.Pl(a4),
+  c: E.Cl<ds, k, [W.A.l{a0}, W.A.l{a1}, W.A.l{a2}, W.A.l{a3}, W.A.l{a4}], r>) -> Sp.Gives(ds, k, [Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3), Sp.On(a4)], r):
+  fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3), Sp.On(a4)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, arg(Bk.Quan.Q1{}, a3, arg(Bk.Quan.Q1{}, a4, E.X.nil{}))))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), (({==}, (K.rn.refl(ds, a3), p3)), (({==}, (K.rn.refl(ds, a4), p4)), Unit{}))))), c))
+
+def on6(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, +a5: Bk.Term, +r: Bk.Term, p0: C.Pl(a0), p1: C.Pl(a1), p2: C.Pl(a2), p3: C.Pl(a3), p4: C.Pl(a4), p5: C.Pl(a5),
+  c: E.Cl<ds, k, [W.A.l{a0}, W.A.l{a1}, W.A.l{a2}, W.A.l{a3}, W.A.l{a4}, W.A.l{a5}], r>) -> Sp.Gives(ds, k, [Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3), Sp.On(a4), Sp.On(a5)], r):
+  fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3), Sp.On(a4), Sp.On(a5)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, arg(Bk.Quan.Q1{}, a3, arg(Bk.Quan.Q1{}, a4, arg(Bk.Quan.Q1{}, a5, E.X.nil{})))))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), (({==}, (K.rn.refl(ds, a3), p3)), (({==}, (K.rn.refl(ds, a4), p4)), (({==}, (K.rn.refl(ds, a5), p5)), Unit{})))))), c))
+
+def Sp.word_adc(ds, t, h, k, hp, n, v, w, f, c):
+  on6(ds, k, Sp.T.nat(n), Sp.T.word(n, v), Sp.T.word(n, w), Sp.T.bool(f), Sp.T.adc(), Sp.T.bool(c), Sp.T.word(n, Word.adc(n, v, w, f, c)), P.nat(n), P.word(n, v), P.word(n, w), P.bool(f), {==}, P.bool(c),
+    Sm.adc(ds, k, G.i2(ds, k, Pm.Prim.word_adc{}, Pm.Prim.bool_full_add{}, Pm.Prim.bool_not{}, So.at.ok(t, ds, h, k, Pm.Prim.word_adc{}, hp), {==}), n, v, w, f, c))
+
+def Sp.word_mul_go(ds, t, h, k, hp, n, m, v, w, c):
+  on5(ds, k, Sp.T.nat(n), Sp.T.nat(m), Sp.T.word(m, v), Sp.T.word(n, w), Sp.T.word(n, c), Sp.T.word(n, Word.mul.go(n, m, v, w, c)), P.nat(n), P.nat(m), P.word(m, v), P.word(n, w), P.word(n, c),
+    Sm.mul_go(ds, k, G.i2(ds, k, Pm.Prim.word_mul_go{}, Pm.Prim.word_shl{}, Pm.Prim.word_add{}, So.at.ok(t, ds, h, k, Pm.Prim.word_mul_go{}, hp), {==}), n, m, v, w, c))
+
+def Sp.word_pad(ds, t, h, k, hp, n, m, w):
+  on3(ds, k, Sp.T.nat(n), Sp.T.nat(m), Sp.T.word(n, w), Sp.T.word(Nat.add(n, m), Sd.Word.pad(n, m, w)), P.nat(n), P.nat(m), P.word(n, w), By.pad(ds, k, G.i1(ds, k, Pm.Prim.word_pad{}, Pm.Prim.word_zero{}, So.at.ok(t, ds, h, k, Pm.Prim.word_pad{}, hp), {==}), n, m, w))
+
+def Sp.word_low(ds, t, h, k, hp, n, m, w):
+  on3(ds, k, Sp.T.nat(n), Sp.T.nat(m), Sp.T.word(Nat.add(n, m), w), Sp.T.word(n, Sd.Word.low(n, m, w)), P.nat(n), P.nat(m), P.word(Nat.add(n, m), w), By.low(ds, k, G.i0(ds, k, Pm.Prim.word_low{}, So.at.ok(t, ds, h, k, Pm.Prim.word_low{}, hp), {==}), n, m, w))
+
+def Sp.nat_divmod_go(ds, t, h, k, hp, a, b):
+  on4(ds, k, Sp.T.nat(a), Sp.T.nat(b), Sp.T.nat(0n), Sp.T.nat(0n), Sp.T.both(Sp.T.nat(Nat.div(a, 1n+b)), Sp.T.nat(Nat.mod(a, 1n+b))), P.nat(a), P.nat(b), P.nat(0n), P.nat(0n), Dv.nat_go2(ds, k, G.i0(ds, k, Pm.Prim.nat_divmod_go{}, So.at.ok(t, ds, h, k, Pm.Prim.nat_divmod_go{}, hp), {==}), a, b))
+
+def Sp.u32_divmod_go(ds, t, h, k, hp, v, b, h0):
+  on3(ds, k, Sp.T.nat(32n), Sp.T.word(32n, v), Sp.T.u32(b), Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))), P.nat(32n), P.word(32n, v), P.u32(b), Dv.go2(ds, k, G.i2(ds, k, Pm.Prim.u32_divmod_go{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_divmod_go_rec{}, So.at.ok(t, ds, h, k, Pm.Prim.u32_divmod_go{}, hp), {==}), v, b, h0))
 
 # U32
 # ---

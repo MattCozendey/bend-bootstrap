@@ -128,6 +128,39 @@ def three(+p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<
   %er : Calls(ds, k, kf, li(Sp.Val.of(a), li(Sp.Val.of(b), li(Sp.Val.of(c), nil()))), _)
   prim.has(p, ds, k, on(a), [on(b), on(c)], u, kf, has(ds, k, p, h), hf, hw, dat.and(a, [on(b), on(c)], da, dat.and(b, [on(c)], db, dat.and(c, Nil{}, dc, {==}))), du, g)
 
+def four(+p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, h: Ps.Is(Bd.Defs.of(ds), k, p), hf: @+ns: List<&2, List<&2, Word(8n)>> -> {Nv.Term.is_fun(G.tm(p, ns)) == True{} : Bool}, hw: @+ns: List<&2, List<&2, Word(8n)>> -> S.Few(3n, G.tm(p, ns)),
+  +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +u: Bk.Term, +x0: Cd.Val, +x1: Cd.Val, +x2: Cd.Val, +x3: Cd.Val, +r: Cd.Val, e0: {Sp.Val.of(a0) == x0 : Cd.Val}, e1: {Sp.Val.of(a1) == x1 : Cd.Val}, e2: {Sp.Val.of(a2) == x2 : Cd.Val}, e3: {Sp.Val.of(a3) == x3 : Cd.Val}, er: {Sp.Val.of(u) == r : Cd.Val},
+  d0: Nu.Dat(a0), d1: Nu.Dat(a1), d2: Nu.Dat(a2), d3: Nu.Dat(a3), du: Nu.Dat(u), g: Ps.Gives(ds, k, [on(a0), on(a1), on(a2), on(a3)], u)) -> Calls(ds, k, kf, li(x0, li(x1, li(x2, li(x3, nil())))), r):
+  %e0 : Calls(ds, k, kf, li(_, li(x1, li(x2, li(x3, nil())))), r)
+  %e1 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(_, li(x2, li(x3, nil())))), r)
+  %e2 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(_, li(x3, nil())))), r)
+  %e3 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(_, nil())))), r)
+  %er : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(Sp.Val.of(a3), nil())))), _)
+  prim.has(p, ds, k, on(a0), [on(a1), on(a2), on(a3)], u, kf, has(ds, k, p, h), hf, hw, dat.and(a0, [on(a1), on(a2), on(a3)], d0, dat.and(a1, [on(a2), on(a3)], d1, dat.and(a2, [on(a3)], d2, dat.and(a3, Nil{}, d3, {==})))), du, g)
+
+def five(+p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, h: Ps.Is(Bd.Defs.of(ds), k, p), hf: @+ns: List<&2, List<&2, Word(8n)>> -> {Nv.Term.is_fun(G.tm(p, ns)) == True{} : Bool}, hw: @+ns: List<&2, List<&2, Word(8n)>> -> S.Few(4n, G.tm(p, ns)),
+  +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, +u: Bk.Term, +x0: Cd.Val, +x1: Cd.Val, +x2: Cd.Val, +x3: Cd.Val, +x4: Cd.Val, +r: Cd.Val, e0: {Sp.Val.of(a0) == x0 : Cd.Val}, e1: {Sp.Val.of(a1) == x1 : Cd.Val}, e2: {Sp.Val.of(a2) == x2 : Cd.Val}, e3: {Sp.Val.of(a3) == x3 : Cd.Val}, e4: {Sp.Val.of(a4) == x4 : Cd.Val}, er: {Sp.Val.of(u) == r : Cd.Val},
+  d0: Nu.Dat(a0), d1: Nu.Dat(a1), d2: Nu.Dat(a2), d3: Nu.Dat(a3), d4: Nu.Dat(a4), du: Nu.Dat(u), g: Ps.Gives(ds, k, [on(a0), on(a1), on(a2), on(a3), on(a4)], u)) -> Calls(ds, k, kf, li(x0, li(x1, li(x2, li(x3, li(x4, nil()))))), r):
+  %e0 : Calls(ds, k, kf, li(_, li(x1, li(x2, li(x3, li(x4, nil()))))), r)
+  %e1 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(_, li(x2, li(x3, li(x4, nil()))))), r)
+  %e2 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(_, li(x3, li(x4, nil()))))), r)
+  %e3 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(_, li(x4, nil()))))), r)
+  %e4 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(Sp.Val.of(a3), li(_, nil()))))), r)
+  %er : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(Sp.Val.of(a3), li(Sp.Val.of(a4), nil()))))), _)
+  prim.has(p, ds, k, on(a0), [on(a1), on(a2), on(a3), on(a4)], u, kf, has(ds, k, p, h), hf, hw, dat.and(a0, [on(a1), on(a2), on(a3), on(a4)], d0, dat.and(a1, [on(a2), on(a3), on(a4)], d1, dat.and(a2, [on(a3), on(a4)], d2, dat.and(a3, [on(a4)], d3, dat.and(a4, Nil{}, d4, {==}))))), du, g)
+
+def six(+p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, h: Ps.Is(Bd.Defs.of(ds), k, p), hf: @+ns: List<&2, List<&2, Word(8n)>> -> {Nv.Term.is_fun(G.tm(p, ns)) == True{} : Bool}, hw: @+ns: List<&2, List<&2, Word(8n)>> -> S.Few(5n, G.tm(p, ns)),
+  +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, +a5: Bk.Term, +u: Bk.Term, +x0: Cd.Val, +x1: Cd.Val, +x2: Cd.Val, +x3: Cd.Val, +x4: Cd.Val, +x5: Cd.Val, +r: Cd.Val, e0: {Sp.Val.of(a0) == x0 : Cd.Val}, e1: {Sp.Val.of(a1) == x1 : Cd.Val}, e2: {Sp.Val.of(a2) == x2 : Cd.Val}, e3: {Sp.Val.of(a3) == x3 : Cd.Val}, e4: {Sp.Val.of(a4) == x4 : Cd.Val}, e5: {Sp.Val.of(a5) == x5 : Cd.Val}, er: {Sp.Val.of(u) == r : Cd.Val},
+  d0: Nu.Dat(a0), d1: Nu.Dat(a1), d2: Nu.Dat(a2), d3: Nu.Dat(a3), d4: Nu.Dat(a4), d5: Nu.Dat(a5), du: Nu.Dat(u), g: Ps.Gives(ds, k, [on(a0), on(a1), on(a2), on(a3), on(a4), on(a5)], u)) -> Calls(ds, k, kf, li(x0, li(x1, li(x2, li(x3, li(x4, li(x5, nil())))))), r):
+  %e0 : Calls(ds, k, kf, li(_, li(x1, li(x2, li(x3, li(x4, li(x5, nil())))))), r)
+  %e1 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(_, li(x2, li(x3, li(x4, li(x5, nil())))))), r)
+  %e2 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(_, li(x3, li(x4, li(x5, nil())))))), r)
+  %e3 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(_, li(x4, li(x5, nil())))))), r)
+  %e4 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(Sp.Val.of(a3), li(_, li(x5, nil())))))), r)
+  %e5 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(Sp.Val.of(a3), li(Sp.Val.of(a4), li(_, nil())))))), r)
+  %er : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(Sp.Val.of(a3), li(Sp.Val.of(a4), li(Sp.Val.of(a5), nil())))))), _)
+  prim.has(p, ds, k, on(a0), [on(a1), on(a2), on(a3), on(a4), on(a5)], u, kf, has(ds, k, p, h), hf, hw, dat.and(a0, [on(a1), on(a2), on(a3), on(a4), on(a5)], d0, dat.and(a1, [on(a2), on(a3), on(a4), on(a5)], d1, dat.and(a2, [on(a3), on(a4), on(a5)], d2, dat.and(a3, [on(a4), on(a5)], d3, dat.and(a4, [on(a5)], d4, dat.and(a5, Nil{}, d5, {==})))))), du, g)
+
 # The primitives
 # --------------
 
@@ -269,3 +302,67 @@ def k.word_to_nat(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, C
   two(Pm.Prim.word_to_nat{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, w), Ps.T.nat(Word.to_nat(n, w)), D.K.nat(n), D.K.word(n, w), D.K.nat(Word.to_nat(n, w)),
     Nu.val.nat(n), Nu.val.word(n, w), Nu.val.nat(Word.to_nat(n, w)), Nu.dat.nat(n), Nu.dat.word(n, w), Nu.dat.nat(Word.to_nat(n, w)),
     Ps.word_to_nat(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_to_nat{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, w))
+
+def k.word_and(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_and{}), +n: Nat, +v: Word(n), +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, v), li(D.K.word(n, w), nil()))), D.K.word(n, Word.and(n, v, w))):
+  three(Pm.Prim.word_and{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, v), Ps.T.word(n, w), Ps.T.word(n, Word.and(n, v, w)), D.K.nat(n), D.K.word(n, v), D.K.word(n, w), D.K.word(n, Word.and(n, v, w)), Nu.val.nat(n), Nu.val.word(n, v), Nu.val.word(n, w), Nu.val.word(n, Word.and(n, v, w)), Nu.dat.nat(n), Nu.dat.word(n, v), Nu.dat.word(n, w), Nu.dat.word(n, Word.and(n, v, w)),
+    Ps.word_and(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_and{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, v, w))
+
+def k.word_or(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_or{}), +n: Nat, +v: Word(n), +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, v), li(D.K.word(n, w), nil()))), D.K.word(n, Word.or(n, v, w))):
+  three(Pm.Prim.word_or{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, v), Ps.T.word(n, w), Ps.T.word(n, Word.or(n, v, w)), D.K.nat(n), D.K.word(n, v), D.K.word(n, w), D.K.word(n, Word.or(n, v, w)), Nu.val.nat(n), Nu.val.word(n, v), Nu.val.word(n, w), Nu.val.word(n, Word.or(n, v, w)), Nu.dat.nat(n), Nu.dat.word(n, v), Nu.dat.word(n, w), Nu.dat.word(n, Word.or(n, v, w)),
+    Ps.word_or(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_or{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, v, w))
+
+def k.word_xor(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_xor{}), +n: Nat, +v: Word(n), +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, v), li(D.K.word(n, w), nil()))), D.K.word(n, Word.xor(n, v, w))):
+  three(Pm.Prim.word_xor{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, v), Ps.T.word(n, w), Ps.T.word(n, Word.xor(n, v, w)), D.K.nat(n), D.K.word(n, v), D.K.word(n, w), D.K.word(n, Word.xor(n, v, w)), Nu.val.nat(n), Nu.val.word(n, v), Nu.val.word(n, w), Nu.val.word(n, Word.xor(n, v, w)), Nu.dat.nat(n), Nu.dat.word(n, v), Nu.dat.word(n, w), Nu.dat.word(n, Word.xor(n, v, w)),
+    Ps.word_xor(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_xor{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, v, w))
+
+def k.word_add(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_add{}), +n: Nat, +v: Word(n), +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, v), li(D.K.word(n, w), nil()))), D.K.word(n, Word.add(n, v, w))):
+  three(Pm.Prim.word_add{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, v), Ps.T.word(n, w), Ps.T.word(n, Word.add(n, v, w)), D.K.nat(n), D.K.word(n, v), D.K.word(n, w), D.K.word(n, Word.add(n, v, w)), Nu.val.nat(n), Nu.val.word(n, v), Nu.val.word(n, w), Nu.val.word(n, Word.add(n, v, w)), Nu.dat.nat(n), Nu.dat.word(n, v), Nu.dat.word(n, w), Nu.dat.word(n, Word.add(n, v, w)),
+    Ps.word_add(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_add{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, v, w))
+
+def k.word_sub(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_sub{}), +n: Nat, +v: Word(n), +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, v), li(D.K.word(n, w), nil()))), D.K.word(n, Word.sub(n, v, w))):
+  three(Pm.Prim.word_sub{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, v), Ps.T.word(n, w), Ps.T.word(n, Word.sub(n, v, w)), D.K.nat(n), D.K.word(n, v), D.K.word(n, w), D.K.word(n, Word.sub(n, v, w)), Nu.val.nat(n), Nu.val.word(n, v), Nu.val.word(n, w), Nu.val.word(n, Word.sub(n, v, w)), Nu.dat.nat(n), Nu.dat.word(n, v), Nu.dat.word(n, w), Nu.dat.word(n, Word.sub(n, v, w)),
+    Ps.word_sub(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_sub{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, v, w))
+
+def k.word_mul(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_mul{}), +n: Nat, +v: Word(n), +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, v), li(D.K.word(n, w), nil()))), D.K.word(n, Word.mul(n, v, w))):
+  three(Pm.Prim.word_mul{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, v), Ps.T.word(n, w), Ps.T.word(n, Word.mul(n, v, w)), D.K.nat(n), D.K.word(n, v), D.K.word(n, w), D.K.word(n, Word.mul(n, v, w)), Nu.val.nat(n), Nu.val.word(n, v), Nu.val.word(n, w), Nu.val.word(n, Word.mul(n, v, w)), Nu.dat.nat(n), Nu.dat.word(n, v), Nu.dat.word(n, w), Nu.dat.word(n, Word.mul(n, v, w)),
+    Ps.word_mul(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_mul{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, v, w))
+
+def k.word_not(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_not{}), +n: Nat, +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, w), nil())), D.K.word(n, Word.not(n, w))):
+  two(Pm.Prim.word_not{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, w), Ps.T.word(n, Word.not(n, w)), D.K.nat(n), D.K.word(n, w), D.K.word(n, Word.not(n, w)), Nu.val.nat(n), Nu.val.word(n, w), Nu.val.word(n, Word.not(n, w)), Nu.dat.nat(n), Nu.dat.word(n, w), Nu.dat.word(n, Word.not(n, w)),
+    Ps.word_not(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_not{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, w))
+
+def k.word_inc(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_inc{}), +n: Nat, +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, w), nil())), D.K.word(n, Word.inc(n, w))):
+  two(Pm.Prim.word_inc{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, w), Ps.T.word(n, Word.inc(n, w)), D.K.nat(n), D.K.word(n, w), D.K.word(n, Word.inc(n, w)), Nu.val.nat(n), Nu.val.word(n, w), Nu.val.word(n, Word.inc(n, w)), Nu.dat.nat(n), Nu.dat.word(n, w), Nu.dat.word(n, Word.inc(n, w)),
+    Ps.word_inc(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_inc{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, w))
+
+def k.word_shl(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_shl{}), +n: Nat, +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, w), nil())), D.K.word(n, Word.shl(n, w))):
+  two(Pm.Prim.word_shl{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, w), Ps.T.word(n, Word.shl(n, w)), D.K.nat(n), D.K.word(n, w), D.K.word(n, Word.shl(n, w)), Nu.val.nat(n), Nu.val.word(n, w), Nu.val.word(n, Word.shl(n, w)), Nu.dat.nat(n), Nu.dat.word(n, w), Nu.dat.word(n, Word.shl(n, w)),
+    Ps.word_shl(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_shl{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, w))
+
+def k.word_shr(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_shr{}), +n: Nat, +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, w), nil())), D.K.word(n, Word.shr(n, w))):
+  two(Pm.Prim.word_shr{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, w), Ps.T.word(n, Word.shr(n, w)), D.K.nat(n), D.K.word(n, w), D.K.word(n, Word.shr(n, w)), Nu.val.nat(n), Nu.val.word(n, w), Nu.val.word(n, Word.shr(n, w)), Nu.dat.nat(n), Nu.dat.word(n, w), Nu.dat.word(n, Word.shr(n, w)),
+    Ps.word_shr(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_shr{}, h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, n, w))
+
+def k.word_adc(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_adc{}), +n: Nat, +v: Word(n), +w: Word(n), +f: Bool, +c: Bool) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.word(n, v), li(D.K.word(n, w), li(D.K.bool(f), li(D.K.ctor(Pm.Name.adc(), Cd.Val.nil{}), li(D.K.bool(c), nil())))))), D.K.word(n, Word.adc(n, v, w, f, c))):
+  six(Pm.Prim.word_adc{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.word(n, v), Ps.T.word(n, w), Ps.T.bool(f), Ps.T.adc(), Ps.T.bool(c), Ps.T.word(n, Word.adc(n, v, w, f, c)), D.K.nat(n), D.K.word(n, v), D.K.word(n, w), D.K.bool(f), D.K.ctor(Pm.Name.adc(), Cd.Val.nil{}), D.K.bool(c), D.K.word(n, Word.adc(n, v, w, f, c)), Nu.val.nat(n), Nu.val.word(n, v), Nu.val.word(n, w), Nu.val.bool(f), {==}, Nu.val.bool(c), Nu.val.word(n, Word.adc(n, v, w, f, c)), Nu.dat.nat(n), Nu.dat.word(n, v), Nu.dat.word(n, w), Nu.dat.bool(f), {==}, Nu.dat.bool(c), Nu.dat.word(n, Word.adc(n, v, w, f, c)),
+    Ps.word_adc(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_adc{}, h), n, v, w, f, c))
+
+def k.word_mul_go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_mul_go{}), +n: Nat, +m: Nat, +v: Word(m), +w: Word(n), +c: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.nat(m), li(D.K.word(m, v), li(D.K.word(n, w), li(D.K.word(n, c), nil()))))), D.K.word(n, Word.mul.go(n, m, v, w, c))):
+  five(Pm.Prim.word_mul_go{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.nat(m), Ps.T.word(m, v), Ps.T.word(n, w), Ps.T.word(n, c), Ps.T.word(n, Word.mul.go(n, m, v, w, c)), D.K.nat(n), D.K.nat(m), D.K.word(m, v), D.K.word(n, w), D.K.word(n, c), D.K.word(n, Word.mul.go(n, m, v, w, c)), Nu.val.nat(n), Nu.val.nat(m), Nu.val.word(m, v), Nu.val.word(n, w), Nu.val.word(n, c), Nu.val.word(n, Word.mul.go(n, m, v, w, c)), Nu.dat.nat(n), Nu.dat.nat(m), Nu.dat.word(m, v), Nu.dat.word(n, w), Nu.dat.word(n, c), Nu.dat.word(n, Word.mul.go(n, m, v, w, c)),
+    Ps.word_mul_go(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_mul_go{}, h), n, m, v, w, c))
+
+def k.word_pad(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_pad{}), +n: Nat, +m: Nat, +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.nat(m), li(D.K.word(n, w), nil()))), D.K.word(Nat.add(n, m), Sd.Word.pad(n, m, w))):
+  three(Pm.Prim.word_pad{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.nat(m), Ps.T.word(n, w), Ps.T.word(Nat.add(n, m), Sd.Word.pad(n, m, w)), D.K.nat(n), D.K.nat(m), D.K.word(n, w), D.K.word(Nat.add(n, m), Sd.Word.pad(n, m, w)), Nu.val.nat(n), Nu.val.nat(m), Nu.val.word(n, w), Nu.val.word(Nat.add(n, m), Sd.Word.pad(n, m, w)), Nu.dat.nat(n), Nu.dat.nat(m), Nu.dat.word(n, w), Nu.dat.word(Nat.add(n, m), Sd.Word.pad(n, m, w)),
+    Ps.word_pad(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_pad{}, h), n, m, w))
+
+def k.word_low(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_low{}), +n: Nat, +m: Nat, +w: Word(Nat.add(n, m))) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.nat(m), li(D.K.word(Nat.add(n, m), w), nil()))), D.K.word(n, Sd.Word.low(n, m, w))):
+  three(Pm.Prim.word_low{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.nat(m), Ps.T.word(Nat.add(n, m), w), Ps.T.word(n, Sd.Word.low(n, m, w)), D.K.nat(n), D.K.nat(m), D.K.word(Nat.add(n, m), w), D.K.word(n, Sd.Word.low(n, m, w)), Nu.val.nat(n), Nu.val.nat(m), Nu.val.word(Nat.add(n, m), w), Nu.val.word(n, Sd.Word.low(n, m, w)), Nu.dat.nat(n), Nu.dat.nat(m), Nu.dat.word(Nat.add(n, m), w), Nu.dat.word(n, Sd.Word.low(n, m, w)),
+    Ps.word_low(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_low{}, h), n, m, w))
+
+def k.nat_divmod_go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.nat_divmod_go{}), +a: Nat, +b: Nat) -> Calls(ds, k, kf, li(D.K.nat(a), li(D.K.nat(b), li(D.K.nat(0n), li(D.K.nat(0n), nil())))), Nu.Pair.of(D.K.nat(Nat.div(a, 1n+b)), D.K.nat(Nat.mod(a, 1n+b)))):
+  four(Pm.Prim.nat_divmod_go{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(a), Ps.T.nat(b), Ps.T.nat(0n), Ps.T.nat(0n), Ps.T.both(Ps.T.nat(Nat.div(a, 1n+b)), Ps.T.nat(Nat.mod(a, 1n+b))), D.K.nat(a), D.K.nat(b), D.K.nat(0n), D.K.nat(0n), Nu.Pair.of(D.K.nat(Nat.div(a, 1n+b)), D.K.nat(Nat.mod(a, 1n+b))), Nu.val.nat(a), Nu.val.nat(b), Nu.val.nat(0n), Nu.val.nat(0n), Nu.val.both(Nat.div(a, 1n+b), Nat.mod(a, 1n+b)), Nu.dat.nat(a), Nu.dat.nat(b), Nu.dat.nat(0n), Nu.dat.nat(0n), Nu.dat.both(Nat.div(a, 1n+b), Nat.mod(a, 1n+b)),
+    Ps.nat_divmod_go(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.nat_divmod_go{}, h), a, b))
+
+def k.u32_divmod_go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_divmod_go{}), +v: Word(32n), +b: U32, +h0: {U32.is_zero(b) == False{} : Bool}) -> Calls(ds, k, kf, li(D.K.nat(32n), li(D.K.word(32n, v), li(D.K.u32(b), nil()))), Nu.Pair.of(D.K.word(32n, Ps.Bits(U32.div(U32{v}, b))), D.K.u32(U32.mod(U32{v}, b)))):
+  three(Pm.Prim.u32_divmod_go{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(32n), Ps.T.word(32n, v), Ps.T.u32(b), Ps.T.both(Ps.T.word(32n, Ps.Bits(U32.div(U32{v}, b))), Ps.T.u32(U32.mod(U32{v}, b))), D.K.nat(32n), D.K.word(32n, v), D.K.u32(b), Nu.Pair.of(D.K.word(32n, Ps.Bits(U32.div(U32{v}, b))), D.K.u32(U32.mod(U32{v}, b))), Nu.val.nat(32n), Nu.val.word(32n, v), Nu.val.u32(b), Nu.val.parts(Ps.Bits(U32.div(U32{v}, b)), U32.mod(U32{v}, b)), Nu.dat.nat(32n), Nu.dat.word(32n, v), Nu.dat.u32(b), Nu.dat.parts(Ps.Bits(U32.div(U32{v}, b)), U32.mod(U32{v}, b)),
+    Ps.u32_divmod_go(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.u32_divmod_go{}, h), v, b, h0))

@@ -46,6 +46,29 @@ type Arith is Data:
   Arith{ts: List<&2, Nt.Num>, d: Does}
   Arith.word{d: Does}
   Arith.nat{}
+  # what p gives when some arguments are constants (Shape.of)
+  Arith.form{p: Pm.Prim}
+
+# a few operations on the arguments x and y
+type Form is Data:
+  # the low n bits of what p gives for the words x and y of n bits as U32s; and for x alone
+  Form.two{p: Nt.Prim, n: Nat}
+  Form.one{p: Nt.Prim, n: Nat}
+  # the word x of n bits with m bits
+  Form.size{n: Nat, m: Nat}
+  # the pair of the quotient and the remainder of the Nat x by n, which is not 0
+  Form.by{n: Nat}
+  # the same for the bits x of a U32: the bits of the quotient, then the remainder as a U32
+  Form.split{b: U32}
+
+# what an argument of a call is: the constant v, or a number of the kind t
+type Par is Data:
+  Par.fix{v: Fl.Val}
+  Par.num{t: Nt.Num}
+
+# a call with such arguments gives what f gives for those that are numbers
+type Shape is Data:
+  Shape{ps: List<&2, Par>, f: Form}
 
 # what is known of a def
 type Info is Data:
@@ -217,6 +240,38 @@ def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
       Some{Arith.word{Does.cmp{}}}
     case Pm.Prim.word_to_nat{}:
       Some{Arith.nat{}}
+    case Pm.Prim.word_and{}:
+      Some{Arith.form{Pm.Prim.word_and{}}}
+    case Pm.Prim.word_or{}:
+      Some{Arith.form{Pm.Prim.word_or{}}}
+    case Pm.Prim.word_xor{}:
+      Some{Arith.form{Pm.Prim.word_xor{}}}
+    case Pm.Prim.word_not{}:
+      Some{Arith.form{Pm.Prim.word_not{}}}
+    case Pm.Prim.word_inc{}:
+      Some{Arith.form{Pm.Prim.word_inc{}}}
+    case Pm.Prim.word_shl{}:
+      Some{Arith.form{Pm.Prim.word_shl{}}}
+    case Pm.Prim.word_shr{}:
+      Some{Arith.form{Pm.Prim.word_shr{}}}
+    case Pm.Prim.word_add{}:
+      Some{Arith.form{Pm.Prim.word_add{}}}
+    case Pm.Prim.word_sub{}:
+      Some{Arith.form{Pm.Prim.word_sub{}}}
+    case Pm.Prim.word_mul{}:
+      Some{Arith.form{Pm.Prim.word_mul{}}}
+    case Pm.Prim.word_adc{}:
+      Some{Arith.form{Pm.Prim.word_adc{}}}
+    case Pm.Prim.word_mul_go{}:
+      Some{Arith.form{Pm.Prim.word_mul_go{}}}
+    case Pm.Prim.word_pad{}:
+      Some{Arith.form{Pm.Prim.word_pad{}}}
+    case Pm.Prim.word_low{}:
+      Some{Arith.form{Pm.Prim.word_low{}}}
+    case Pm.Prim.nat_divmod_go{}:
+      Some{Arith.form{Pm.Prim.nat_divmod_go{}}}
+    case Pm.Prim.u32_divmod_go{}:
+      Some{Arith.form{Pm.Prim.u32_divmod_go{}}}
     case Pm.Prim.u32_add{}:
       Arith.two(Nt.Num.u32{}, Nt.Prim.u32_add{})
     case Pm.Prim.u32_sub{}:
@@ -272,11 +327,95 @@ def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
     case Pm.Prim.byte_is_eq{}:
       Arith.rel(Nt.Num.word{8n}, Nt.Rel.eq{}, False{}, False{})
     case Pm.Prim.byte_from_u32{}:
-      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_byte{})
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_fit{8n})
     case Pm.Prim.byte_to_u32{}:
-      Arith.one(Nt.Num.word{8n}, Nt.Prim.byte_u32{})
+      Arith.one(Nt.Num.word{8n}, Nt.Prim.word_u32{8n})
     case _:
       None{}
+
+# Calls with constant arguments
+# -----------------------------
+#
+# Word.and(8n, x, y) is an instruction and a few more once its size is a constant. In a template
+# Bend unfolds a function that starts without a match, so Word.add(8n, x, y) is there
+# Word.adc.group(8n, x, y, False{}, Word.adc{}, False{}), and Nat.divmod(x, 10n) is
+# Nat.divmod.go(x, 9n, 0n, 0n). These loops have a shape too.
+
+def Par.nat(n: Nat) -> Par:
+  Par.fix{Fl.Val.nat{n}}
+
+def Par.word(n: Nat) -> Par:
+  Par.num{Nt.Num.word{n}}
+
+def Shape.two(p: Nt.Prim, +n: Nat) -> Shape:
+  Shape{[Par.nat(n), Par.word(n), Par.word(n)], Form.two{p, n}}
+
+def Shape.one(p: Nt.Prim, +n: Nat) -> Shape:
+  Shape{[Par.nat(n), Par.word(n)], Form.one{p, n}}
+
+def Shape.when(small: Bool, h: Shape) -> Maybe<&2, Shape>:
+  match small:
+    case True{}:
+      Some{h}
+    case False{}:
+      None{}
+
+# the two flags of Word.adc say whether it subtracts
+def Shape.adc(minus: Bool) -> Nt.Prim:
+  match minus:
+    case True{}:
+      Nt.Prim.u32_sub{}
+    case False{}:
+      Nt.Prim.u32_add{}
+
+# the shape of a call of p. n and m: the first two arguments when they are constant Nats, else 0;
+# b: whether the fourth is True{}; u: the third when it is a constant U32, else 0
+def Shape.of(p: Pm.Prim, +n: Nat, +m: Nat, +b: Bool, +u: U32) -> Maybe<&2, Shape>:
+  match p:
+    case Pm.Prim.word_and{}:
+      Shape.when(Nat.is_le(n, 32n), Shape.two(Nt.Prim.u32_and{}, n))
+    case Pm.Prim.word_or{}:
+      Shape.when(Nat.is_le(n, 32n), Shape.two(Nt.Prim.u32_or{}, n))
+    case Pm.Prim.word_xor{}:
+      Shape.when(Nat.is_le(n, 32n), Shape.two(Nt.Prim.u32_xor{}, n))
+    case Pm.Prim.word_add{}:
+      Shape.when(Nat.is_le(n, 32n), Shape.two(Nt.Prim.u32_add{}, n))
+    case Pm.Prim.word_sub{}:
+      Shape.when(Nat.is_le(n, 32n), Shape.two(Nt.Prim.u32_sub{}, n))
+    case Pm.Prim.word_mul{}:
+      Shape.when(Nat.is_le(n, 32n), Shape.two(Nt.Prim.u32_mul{}, n))
+    case Pm.Prim.word_not{}:
+      Shape.when(Nat.is_le(n, 32n), Shape.one(Nt.Prim.u32_not{}, n))
+    case Pm.Prim.word_inc{}:
+      Shape.when(Nat.is_le(n, 32n), Shape.one(Nt.Prim.u32_inc{}, n))
+    case Pm.Prim.word_shl{}:
+      Shape.when(Nat.is_le(n, 32n), Shape.one(Nt.Prim.u32_shl{}, n))
+    case Pm.Prim.word_shr{}:
+      Shape.when(Nat.is_le(n, 32n), Shape.one(Nt.Prim.u32_shr{}, n))
+    case Pm.Prim.word_adc{}:
+      Shape.when(Nat.is_le(n, 32n), Shape{[Par.nat(n), Par.word(n), Par.word(n), Par.fix{Fl.Val.bool(b)}, Par.fix{Fl.Val.nullary(Pm.Name.adc())}, Par.fix{Fl.Val.bool(b)}], Form.two{Shape.adc(b), n}})
+    case Pm.Prim.word_mul_go{}:
+      Shape.when(Nat.is_le(n, 32n), Shape{[Par.nat(n), Par.nat(n), Par.word(n), Par.word(n), Par.fix{Fl.Val.word{n, Word.zero(n)}}], Form.two{Nt.Prim.u32_mul{}, n}})
+    case Pm.Prim.word_pad{}:
+      Shape.when(Nat.is_le(Nat.add(n, m), 32n), Shape{[Par.nat(n), Par.nat(m), Par.word(n)], Form.size{n, Nat.add(n, m)}})
+    case Pm.Prim.word_low{}:
+      Shape.when(Nat.is_le(Nat.add(n, m), 32n), Shape{[Par.nat(n), Par.nat(m), Par.word(Nat.add(n, m))], Form.size{Nat.add(n, m), n}})
+    case Pm.Prim.nat_divmod_go{}:
+      Some{Shape{[Par.num{Nt.Num.nat{}}, Par.nat(m), Par.nat(0n), Par.nat(0n)], Form.by{1n+m}}}
+    case Pm.Prim.u32_divmod_go{}:
+      Shape.when(Bool.not(U32.is_zero(u)), Shape{[Par.nat(32n), Par.word(32n), Par.fix{Fl.Val.u32{u}}], Form.split{u}})
+    case _:
+      None{}
+
+# the kinds of the arguments that are numbers
+def Pars.nums(ps: List<&2, Par>) -> List<&2, Nt.Num>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Par.fix{_}, rest}:
+      Pars.nums(rest)
+    case Con{Par.num{t}, rest}:
+      Con{t, Pars.nums(rest)}
 
 # how many pairs the constant v has, and one more
 def Lit.size(v: Cd.Val) -> Nat:

@@ -184,6 +184,10 @@ def Kind.u32() -> U32:
 def Kind.word(n: Nat) -> U32:
   U32.add(18, U32.from_nat(n))
 
+# the bits of a word of n <= 32 bits
+def Kind.mask(+n: Nat) -> U32:
+  U32{Sd.Word.resize(n, 32n, Sd.Word.fill(n, True{}))}
+
 def Num.kind(t: Nt.Num) -> U32:
   match t:
     case Nt.Num.nat{}:
@@ -707,10 +711,10 @@ def Prim.fin(p: Nt.Prim, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
       Kind.down(1, ps)
     case Nt.Prim.u32_from_nat{}:
       Kind.up(1, ps)
-    case Nt.Prim.u32_byte{}:
-      I64(0, 255, Put.and(I64(Hi(Kind.word(8n), Flag.data()), 0, Put.or(ps))))
-    case Nt.Prim.byte_u32{}:
-      Kind.down(9, ps)
+    case Nt.Prim.u32_fit{+n}:
+      I64(0, Kind.mask(n), Put.and(I64(Hi(Kind.word(n), Flag.data()), 0, Put.or(ps))))
+    case Nt.Prim.word_u32{n}:
+      Kind.down(U32.add(1, U32.from_nat(n)), ps)
     case Nt.Prim.word_nat{n}:
       Kind.down(U32.add(2, U32.from_nat(n)), ps)
     case Nt.Prim.u32_word{}:

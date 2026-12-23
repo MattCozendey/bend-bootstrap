@@ -182,6 +182,124 @@ law word_cmp:
 law word_to_nat:
   OneWord(Pm.Prim.word_to_nat{}, n => w => T.nat(Word.to_nat(n, w)))
 
+law word_and:
+  TwoWords(Pm.Prim.word_and{}, n => v => w => T.word(n, Word.and(n, v, w)))
+
+law word_or:
+  TwoWords(Pm.Prim.word_or{}, n => v => w => T.word(n, Word.or(n, v, w)))
+
+law word_xor:
+  TwoWords(Pm.Prim.word_xor{}, n => v => w => T.word(n, Word.xor(n, v, w)))
+
+law word_add:
+  TwoWords(Pm.Prim.word_add{}, n => v => w => T.word(n, Word.add(n, v, w)))
+
+law word_sub:
+  TwoWords(Pm.Prim.word_sub{}, n => v => w => T.word(n, Word.sub(n, v, w)))
+
+law word_mul:
+  TwoWords(Pm.Prim.word_mul{}, n => v => w => T.word(n, Word.mul(n, v, w)))
+
+law word_not:
+  OneWord(Pm.Prim.word_not{}, n => w => T.word(n, Word.not(n, w)))
+
+law word_inc:
+  OneWord(Pm.Prim.word_inc{}, n => w => T.word(n, Word.inc(n, w)))
+
+law word_shl:
+  OneWord(Pm.Prim.word_shl{}, n => w => T.word(n, Word.shl(n, w)))
+
+law word_shr:
+  OneWord(Pm.Prim.word_shr{}, n => w => T.word(n, Word.shr(n, w)))
+
+# Loops
+# -----
+#
+# What Bend leaves of a call in a template, where it unfolds a function that starts without a match.
+
+def On(a: Bk.Term) -> El.Arg:
+  El.Arg{Bk.Quan.Q1{}, a}
+
+# Word.adc and Word.adc.con are one def: this argument says that Word.adc is meant
+def T.adc() -> Bk.Term:
+  Pg.Program.ctor(Pm.Name.adc(), [])
+
+law word_adc:
+  for +ds: List<&2, Bk.Def>
+  for +t: Nm.Trie<Bk.Def>
+  for h: Holds(t, ds)
+  for +k: List<&2, Word(8n)>
+  for hp: Is(t, k, Pm.Prim.word_adc{})
+  for +n: Nat
+  for +v: Word(n)
+  for +w: Word(n)
+  for +f: Bool
+  for +c: Bool
+  Gives(ds, k, [On(T.nat(n)), On(T.word(n, v)), On(T.word(n, w)), On(T.bool(f)), On(T.adc()), On(T.bool(c))], T.word(n, Word.adc(n, v, w, f, c)))
+
+law word_mul_go:
+  for +ds: List<&2, Bk.Def>
+  for +t: Nm.Trie<Bk.Def>
+  for h: Holds(t, ds)
+  for +k: List<&2, Word(8n)>
+  for hp: Is(t, k, Pm.Prim.word_mul_go{})
+  for +n: Nat
+  for +m: Nat
+  for +v: Word(m)
+  for +w: Word(n)
+  for +c: Word(n)
+  Gives(ds, k, [On(T.nat(n)), On(T.nat(m)), On(T.word(m, v)), On(T.word(n, w)), On(T.word(n, c))], T.word(n, Word.mul.go(n, m, v, w, c)))
+
+law word_pad:
+  for +ds: List<&2, Bk.Def>
+  for +t: Nm.Trie<Bk.Def>
+  for h: Holds(t, ds)
+  for +k: List<&2, Word(8n)>
+  for hp: Is(t, k, Pm.Prim.word_pad{})
+  for +n: Nat
+  for +m: Nat
+  for +w: Word(n)
+  Gives(ds, k, [On(T.nat(n)), On(T.nat(m)), On(T.word(n, w))], T.word(Nat.add(n, m), Sd.Word.pad(n, m, w)))
+
+law word_low:
+  for +ds: List<&2, Bk.Def>
+  for +t: Nm.Trie<Bk.Def>
+  for h: Holds(t, ds)
+  for +k: List<&2, Word(8n)>
+  for hp: Is(t, k, Pm.Prim.word_low{})
+  for +n: Nat
+  for +m: Nat
+  for +w: Word(Nat.add(n, m))
+  Gives(ds, k, [On(T.nat(n)), On(T.nat(m)), On(T.word(Nat.add(n, m), w))], T.word(n, Sd.Word.low(n, m, w)))
+
+# from 0n and 0n on, the loop divides by one more than its second argument
+law nat_divmod_go:
+  for +ds: List<&2, Bk.Def>
+  for +t: Nm.Trie<Bk.Def>
+  for h: Holds(t, ds)
+  for +k: List<&2, Word(8n)>
+  for hp: Is(t, k, Pm.Prim.nat_divmod_go{})
+  for +a: Nat
+  for +b: Nat
+  Gives(ds, k, [On(T.nat(a)), On(T.nat(b)), On(T.nat(0n)), On(T.nat(0n))], T.both(T.nat(Nat.div(a, 1n+b)), T.nat(Nat.mod(a, 1n+b))))
+
+def Bits(u: U32) -> Word(32n):
+  match u:
+    case U32{w}:
+      w
+
+# from 32 bits on, by a number that is not 0
+law u32_divmod_go:
+  for +ds: List<&2, Bk.Def>
+  for +t: Nm.Trie<Bk.Def>
+  for h: Holds(t, ds)
+  for +k: List<&2, Word(8n)>
+  for hp: Is(t, k, Pm.Prim.u32_divmod_go{})
+  for +v: Word(32n)
+  for +b: U32
+  for h0: {U32.is_zero(b) == False{} : Bool}
+  Gives(ds, k, [On(T.nat(32n)), On(T.word(32n, v)), On(T.u32(b))], T.both(T.word(32n, Bits(U32.div(U32{v}, b))), T.u32(U32.mod(U32{v}, b))))
+
 # U32
 # ---
 

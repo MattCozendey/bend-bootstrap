@@ -367,3 +367,25 @@ def nat_of(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim
 def nat(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.nat_divmod{}, Pm.Prim.nat_divmod_go{}>, +a: Nat, +b: Nat) -> E.Cl<ds, n, Nt.n2(a, b), Sp.T.both(Sp.T.nat(Nat.div(a, b)), Sp.T.nat(Nat.mod(a, b)))>:
   %parts(Nat.divmod(a, b)) : E.Cl<ds, n, Nt.n2(a, b), _>
   nat_of(ds, n, i, a, b)
+
+# the loop alone, from 0 and 0 on
+def nat_go2(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I0<ds, n, Pm.Prim.nat_divmod_go{}>, +a: Nat, +b: Nat) -> E.Cl<ds, n, n4(a, b, 0n, 0n), Sp.T.both(Sp.T.nat(Nat.div(a, 1n+b)), Sp.T.nat(Nat.mod(a, 1n+b)))>:
+  %parts(Nat.divmod(a, 1n+b)) : E.Cl<ds, n, n4(a, b, 0n, 0n), _>
+  nat_go(ds, n, i, a, b, 0n, 0n)
+
+def fin32(r: Word(32n) & U32) -> {qr(32n, r) == Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div.fin(r))), Sp.T.u32(U32.mod.fin(r))) : Bk.Term}:
+  match r:
+    case (_, _):
+      {==}
+
+def parts32(+v: Word(32n), b: U32, h0: {U32.is_zero(b) == False{} : Bool}) -> {qr(32n, U32.divmod.go(32n, v, b)) == Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))) : Bk.Term}:
+  match b:
+    case U32{+w}:
+      %Equal.sym(Bool, U32.is_zero(U32{w}), False{}, h0) :
+        {qr(32n, U32.divmod.go(32n, v, U32{w})) == Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div.if(v, U32{w}, _))), Sp.T.u32(U32.mod.if(v, U32{w}, _))) : Bk.Term}
+      fin32(U32.divmod.go(32n, v, U32{w}))
+
+def go2(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I2<ds, n, Pm.Prim.u32_divmod_go{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_divmod_go_rec{}>, +v: Word(32n), +b: U32, h0: {U32.is_zero(b) == False{} : Bool}) ->
+  E.Cl<ds, n, [live(Sp.T.nat(32n)), live(Sp.T.word(32n, v)), live(Sp.T.u32(b))], Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b)))>:
+  %parts32(v, b, h0) : E.Cl<ds, n, [live(Sp.T.nat(32n)), live(Sp.T.word(32n, v)), live(Sp.T.u32(b))], _>
+  go(ds, n, i, 32n, v, b)

@@ -82,9 +82,9 @@ def prim.mid(p: Nt.Prim, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Prim.mid
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.u32_from_nat{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Prim.u32_byte{}:
+    case Nt.Prim.u32_fit{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Prim.byte_u32{}:
+    case Nt.Prim.word_u32{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.word_nat{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
@@ -106,9 +106,19 @@ def down(+d: U32, -ps: Is(), -us: Vs(), -c: Ad.Cx, h: Wo.Plus(Em.Hi(d, 0))) -> A
 def tail(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, h: {Nat.is_le(n, 32n) == True{} : Bool}) -> Ad.Adds(Em.Put.low(Em.Put.shr(1, Em.I64(Em.Hi(Em.Kind.word(n), Em.Flag.data()), 0, Em.Put.or(ps)))), ps, Con{True{}, us}, Con{True{}, us}, c):
   ({==}, ({==}, (Ad.and(Tail.plus(n), Ad.Fits(ps, c), Ad.Fits(ps, c), Wo.each(~Tail.plus, 32n, n, {==}, h), {==}), (0n, {==}))))
 
+def One.plus(n: Nat) -> Bool:
+  Bool.not(H.sign(Em.Hi(U32.add(1, U32.from_nat(n)), 0)))
+
+def fit(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, h: {Nat.is_le(n, 32n) == True{} : Bool}) -> Ad.Adds(Em.I64(0, Em.Kind.mask(n), Em.Put.and(Em.I64(Em.Hi(Em.Kind.word(n), Em.Flag.data()), 0, Em.Put.or(ps)))), ps, Con{True{}, us}, Con{True{}, us}, c):
+  ({==}, ({==}, (Ad.and(Tail.plus(n), Ad.Fits(ps, c), Ad.Fits(ps, c), Wo.each(~Tail.plus, 32n, n, {==}, h), {==}), (0n, {==}))))
+
 # p: its number of bits is no more than 32
 def Prim.is_valid(p: Nt.Prim) -> Bool:
   match p:
+    case Nt.Prim.u32_fit{n}:
+      Nat.is_le(n, 32n)
+    case Nt.Prim.word_u32{n}:
+      Nat.is_le(n, 32n)
     case Nt.Prim.word_nat{n}:
       Nat.is_le(n, 32n)
     case Nt.Prim.word_tail{n}:
@@ -164,10 +174,10 @@ def prim.fin(p: Nt.Prim, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, 
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.u32_from_nat{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Prim.u32_byte{}:
-      ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Prim.byte_u32{}:
-      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.u32_fit{+n}:
+      fit(n, ps, us, c, v)
+    case Nt.Prim.word_u32{+n}:
+      down(U32.add(1, U32.from_nat(n)), ps, us, c, Wo.each(~One.plus, 32n, n, {==}, v))
     case Nt.Prim.word_nat{+n}:
       down(U32.add(2, U32.from_nat(n)), ps, us, c, Wo.each(~Down.plus, 32n, n, {==}, v))
     case Nt.Prim.u32_word{}:
@@ -279,10 +289,10 @@ def prim.valid(p: Nt.Prim, h: {Nt.Op.is_valid(Nt.Op.prim{p}) == True{} : Bool}) 
       {==}
     case Nt.Prim.u32_from_nat{}:
       {==}
-    case Nt.Prim.u32_byte{}:
-      {==}
-    case Nt.Prim.byte_u32{}:
-      {==}
+    case Nt.Prim.u32_fit{_}:
+      h
+    case Nt.Prim.word_u32{_}:
+      h
     case Nt.Prim.word_nat{_}:
       h
     case Nt.Prim.u32_word{}:

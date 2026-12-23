@@ -3133,6 +3133,129 @@ def St.arith.word(small: Bool, +ts: List<&2, Nt.Num>, d: Fc.Does, +xs: List<&2, 
     case False{}:
       None{}
 
+# Calls with constant arguments (Fc.Shape.of)
+# -------------------------------------------
+
+def Sym.nat(x: Sym) -> Nat:
+  match x:
+    case Sym.imm{Fl.Val.nat{n}}:
+      n
+    case _:
+      0n
+
+# the constant Nat that is the argument i, else 0
+def Syms.nat(xs: List<&2, Sym>, i: Nat) -> Nat:
+  match xs i:
+    case Nil{} _:
+      0n
+    case Con{x, _} 0n:
+      Sym.nat(x)
+    case Con{_, rest} 1n+j:
+      Syms.nat(rest, j)
+
+def Syms.is_true(xs: List<&2, Sym>, i: Nat) -> Bool:
+  match xs i:
+    case Nil{} _:
+      False{}
+    case Con{x, _} 0n:
+      Sym.is_eq(x, Sym.imm{Fl.Val.bool(True{})})
+    case Con{_, rest} 1n+j:
+      Syms.is_true(rest, j)
+
+def Sym.u32(x: Sym) -> U32:
+  match x:
+    case Sym.imm{Fl.Val.u32{u}}:
+      u
+    case _:
+      0
+
+# the constant U32 that is the argument i, else 0
+def Syms.u32(xs: List<&2, Sym>, i: Nat) -> U32:
+  match xs i:
+    case Nil{} _:
+      0
+    case Con{x, _} 0n:
+      Sym.u32(x)
+    case Con{_, rest} 1n+j:
+      Syms.u32(rest, j)
+
+def Pars.then(ok: Bool, rest: Unit -> Maybe<&2, List<&2, Sym>>) -> Maybe<&2, List<&2, Sym>>:
+  match ok:
+    case True{}:
+      rest(Unit{})
+    case False{}:
+      None{}
+
+def Pars.con(x: Sym, rest: Maybe<&2, List<&2, Sym>>) -> Maybe<&2, List<&2, Sym>>:
+  match rest:
+    case Some{xs}:
+      Some{Con{x, xs}}
+    case None{}:
+      None{}
+
+# the arguments of xs that are numbers, if the others are the constants that ps says
+def Pars.fit(ps: List<&2, Fc.Par>, xs: List<&2, Sym>) -> Maybe<&2, List<&2, Sym>>:
+  match ps xs:
+    case Nil{} Nil{}:
+      Some{Nil{}}
+    case Con{Fc.Par.fix{v}, ps2} Con{x, xs2}:
+      Pars.then(Sym.is_eq(x, Sym.imm{v}), u => Pars.fit(ps2, xs2))
+    case Con{Fc.Par.num{_}, ps2} Con{x, xs2}:
+      Pars.con(x, Pars.fit(ps2, xs2))
+    case _ _:
+      None{}
+
+# the names of the operations that f stands for, one after the other
+def Form.named(f: Fc.Form, t: Tab, +x: Sym, +y: Sym) -> Named:
+  match f:
+    case Fc.Form.two{p, +n}:
+      Named.with(Prim.named(t, Nt.Prim.word_u32{n}, x, x), a => t2 => Named.with(Prim.named(t2, Nt.Prim.word_u32{n}, y, y), b => t3 =>
+        Named.with(Prim.named(t3, p, a, b), +c => t4 => Prim.named(t4, Nt.Prim.u32_fit{n}, c, c))))
+    case Fc.Form.one{p, +n}:
+      Named.with(Prim.named(t, Nt.Prim.word_u32{n}, x, x), +a => t2 => Named.with(Prim.named(t2, p, a, a), +c => t3 => Prim.named(t3, Nt.Prim.u32_fit{n}, c, c)))
+    case Fc.Form.size{n, m}:
+      Named.with(Prim.named(t, Nt.Prim.word_u32{n}, x, x), +a => t2 => Prim.named(t2, Nt.Prim.u32_fit{m}, a, a))
+    case Fc.Form.by{n}:
+      Divmod.named(t, x, Sym.imm{Fl.Val.nat{n}})
+    case Fc.Form.split{+b}:
+      Named.with(Prim.named(t, Nt.Prim.word_u32{32n}, x, x), +a => t2 => Named.with(Prim.named(t2, Nt.Prim.u32_div{}, a, Sym.imm{Fl.Val.u32{b}}), +q => t3 =>
+        Named.with(Prim.named(t3, Nt.Prim.u32_word{}, q, q), w => t4 => Named.with(Prim.named(t4, Nt.Prim.u32_mod{}, a, Sym.imm{Fl.Val.u32{b}}), r => t5 => Ctor.named(t5, Nt.Name.tuple(), [w, r])))))
+
+def Form.args(f: Fc.Form, t: Tab, xs: List<&2, Sym>) -> Maybe<&2, Named>:
+  match xs:
+    case Con{+x, Nil{}}:
+      Some{Form.named(f, t, x, x)}
+    case Con{x, Con{y, Nil{}}}:
+      Some{Form.named(f, t, x, y)}
+    case _:
+      None{}
+
+# the call s that gives what g gives for the arguments xs, as St.arith.of
+def St.form.of(f: Fit, g: Fc.Form, xs: List<&2, Sym>, +s: St) -> Maybe<&2, Act>:
+  match f:
+    case Fit.ok{}:
+      Named.act(s, Form.args(g, St.tab(s), xs))
+    case Fit.no{}:
+      None{}
+    case Fit.miss{i}:
+      Some{Act.step{St.task(s, i)}}
+    case Fit.ask{+i, +t, a}:
+      St.arith.ask(Mode.has_plain(St.mode(s)), St.names(s, Tab.set(St.tab(s), i, Ent.num(Tab.at(St.tab(s), i), t))), i, t, a)
+
+def St.form(ys: Maybe<&2, List<&2, Sym>>, ts: List<&2, Nt.Num>, g: Fc.Form, +s: St) -> Maybe<&2, Act>:
+  match ys:
+    case Some{+xs}:
+      St.form.of(Args.fit(ts, xs, St.tab(s)), g, xs, s)
+    case None{}:
+      None{}
+
+def St.sized(h: Maybe<&2, Fc.Shape>, xs: List<&2, Sym>, s: St) -> Maybe<&2, Act>:
+  match h:
+    case Some{Fc.Shape{+ps, g}}:
+      St.form(Pars.fit(ps, xs), Fc.Pars.nums(ps), g, s)
+    case None{}:
+      None{}
+
 def St.arith(g: Maybe<&2, Fc.Arith>, xs: List<&2, Sym>, +s: St) -> Maybe<&2, Act>:
   match g xs:
     case Some{Fc.Arith{+ts, d}} +ys:
@@ -3141,6 +3264,8 @@ def St.arith(g: Maybe<&2, Fc.Arith>, xs: List<&2, Sym>, +s: St) -> Maybe<&2, Act
       St.arith.word(Nat.is_le(n, 32n), Nums.two(Nt.Num.word{n}), d, ys, s)
     case Some{Fc.Arith.nat{}} Con{Sym.imm{Fl.Val.nat{+n}}, ys}:
       St.arith.word(Nat.is_le(n, 32n), [Nt.Num.word{n}], Fc.Does.prim{Nt.Prim.word_nat{n}}, ys, s)
+    case Some{Fc.Arith.form{p}} +ys:
+      St.sized(Fc.Shape.of(p, Syms.nat(ys, 0n), Syms.nat(ys, 1n), Syms.is_true(ys, 3n), Syms.u32(ys, 2n)), ys, s)
     case _ _:
       None{}
 

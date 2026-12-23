@@ -5,6 +5,7 @@
 # Does.val): a constant, or a node that says how to make it.
 
 import Base
+import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/proofs/kit.bend as K
@@ -66,30 +67,6 @@ def tail.of(+m: Nat, n: Nat, w: Word(n), -y: Nt.Number) -> R.True(Gives(Nt.Prim.
       match w:
         case WCon{_, +t}:
           tail.if(Nat.is_eq(m, p), m, p, t, {==})
-
-# the word of a byte
-def byte.of(n: Nat, -w: Word(n), -y: Nt.Number) -> R.True(Gives(Nt.Prim.run(Nt.Prim.byte_u32{}, Nt.Number.word{n, w}, y), Nt.Num.u32{})):
-  match n:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      {==}
-    case 5n:
-      {==}
-    case 6n:
-      {==}
-    case 7n:
-      {==}
-    case 8n:
-      {==}
-    case 9n+_:
-      {==}
 
 def pred.of(n: Nat, -y: Nt.Number) -> R.True(Gives(Nt.Prim.run(Nt.Prim.nat_pred{}, Nt.Number.nat{n}, y), Nt.Num.nat{})):
   match n:
@@ -299,18 +276,18 @@ def prim.kind(p: Nt.Prim, x: Nt.Number, y: Nt.Number) -> R.True(Gives(Nt.Prim.ru
       {==}
     case Nt.Prim.u32_from_nat{} Nt.Number.word{_, _} _:
       {==}
-    case Nt.Prim.u32_byte{} Nt.Number.nat{_} _:
+    case Nt.Prim.u32_fit{_} Nt.Number.nat{_} _:
       {==}
-    case Nt.Prim.u32_byte{} Nt.Number.u32{_} _:
+    case Nt.Prim.u32_fit{+m} Nt.Number.u32{U32{+w}} _:
+      kind.if(Nat.is_le(m, 32n), Nt.Number.word{m, Sd.Word.resize(32n, m, w)}, Nt.Num.word{m}, Vn.nat.same(m))
+    case Nt.Prim.u32_fit{_} Nt.Number.word{_, _} _:
       {==}
-    case Nt.Prim.u32_byte{} Nt.Number.word{_, _} _:
+    case Nt.Prim.word_u32{_} Nt.Number.nat{_} _:
       {==}
-    case Nt.Prim.byte_u32{} Nt.Number.nat{_} _:
+    case Nt.Prim.word_u32{_} Nt.Number.u32{_} _:
       {==}
-    case Nt.Prim.byte_u32{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.byte_u32{} Nt.Number.word{+n, +w} +y0:
-      byte.of(n, w, y0)
+    case Nt.Prim.word_u32{+m} Nt.Number.word{+n, +w} _:
+      kind.if(Nat.is_eq(m, n), Nt.Number.u32{U32{Sd.Word.resize(n, 32n, w)}}, Nt.Num.u32{}, {==})
     case Nt.Prim.word_nat{+m} Nt.Number.nat{_} _:
       {==}
     case Nt.Prim.word_nat{+m} Nt.Number.u32{_} _:
@@ -478,8 +455,8 @@ def prim.fold(l1: Dr.Look, l2: Dr.Look, +p: Nt.Prim, +a: Nt.Number, +b: Nt.Numbe
 def gives.kind(-m: Maybe<&2, Nt.Number>, -t: Nt.Num, -z: Nt.Number, e: {m == Some{z} : Maybe<&2, Nt.Number>}, h: R.True(Gives(m, t))) -> Vn.Of(z, t):
   (%e : R.True(Gives(_, t)); h : R.True(Gives(Some{z}, t)))
 
-def prim.ok(m: Maybe<&2, Fl.Val>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +p: Nt.Prim, +s1: Dr.Sym, +s2: Dr.Sym, +a: Nt.Number, +b: Nt.Number, +z: Nt.Number,
-  +d1: R.Is(D.Sym.den(R.Cx.defs(x), r, s1), D.K.num(a)), +d2: R.Is(D.Sym.den(R.Cx.defs(x), r, s2), D.K.num(b)), +e: {Nt.Prim.run(p, a, b) == Some{z} : Maybe<&2, Nt.Number>}, f: Folded(m, z), g: Big(D.K.num(z), x)) ->
+def prim.few(m: Maybe<&2, Fl.Val>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +p: Nt.Prim, +s1: Dr.Sym, +s2: Dr.Sym, +a: Nt.Number, +b: Nt.Number, +z: Nt.Number,
+  +d1: R.Is(D.Sym.den(R.Cx.defs(x), r, s1), D.K.num(a)), +d2: R.Is(D.Sym.den(R.Cx.defs(x), r, s2), D.K.num(b)), +e: {Nt.Prim.run(p, a, b) == Some{z} : Maybe<&2, Nt.Number>}, f: Folded(m, z), g: R.Few(z, x, D.Rho.length(r))) ->
   A.Makes(Dr.Prim.named.of(m, t, p, s1, s2), x, env, r, D.K.num(z)):
   match m:
     case Some{+v}:
@@ -488,7 +465,12 @@ def prim.ok(m: Maybe<&2, Fl.Val>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(
       +q = D.Rho.snoc(r, Some{D.K.num(z)})
       Np.node.makes(t, x, env, r, h, Dr.Node.prim{p, s1, s2}, Dr.Sort.num{Nt.Prim.num(p)}, D.K.num(z), Vd.num.clean(z), Unit{},
         (a, (b, (z, (T.sym.grow(R.Cx.defs(x), r, q, Np.grown.snoc(r, Some{D.K.num(z)}), s1, D.K.num(a), d1), (T.sym.grow(R.Cx.defs(x), r, q, Np.grown.snoc(r, Some{D.K.num(z)}), s2, D.K.num(b), d2), (e, {==})))))),
-        (z, ({==}, (gives.kind(Nt.Prim.run(p, a, b), Nt.Prim.num(p), z, e, prim.kind(p, a, b)), (Unit{}, few.ok(z, x, D.Rho.length(r), g))))))
+        (z, ({==}, (gives.kind(Nt.Prim.run(p, a, b), Nt.Prim.num(p), z, e, prim.kind(p, a, b)), (Unit{}, g)))))
+
+def prim.ok(m: Maybe<&2, Fl.Val>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +p: Nt.Prim, +s1: Dr.Sym, +s2: Dr.Sym, +a: Nt.Number, +b: Nt.Number, +z: Nt.Number,
+  +d1: R.Is(D.Sym.den(R.Cx.defs(x), r, s1), D.K.num(a)), +d2: R.Is(D.Sym.den(R.Cx.defs(x), r, s2), D.K.num(b)), +e: {Nt.Prim.run(p, a, b) == Some{z} : Maybe<&2, Nt.Number>}, f: Folded(m, z), g: Big(D.K.num(z), x)) ->
+  A.Makes(Dr.Prim.named.of(m, t, p, s1, s2), x, env, r, D.K.num(z)):
+  prim.few(m, t, x, env, r, h, p, s1, s2, a, b, z, d1, d2, e, f, few.ok(z, x, D.Rho.length(r), g))
 
 # Tests of two numbers
 # --------------------

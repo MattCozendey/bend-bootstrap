@@ -570,3 +570,16 @@ def r.word_to_nat(+m: Nat, +w: Word(m)) -> Pr(Fc.Does.prim{Nt.Prim.word_nat{m}},
 def r.byte_is_eq(+v: Word(8n), +w: Word(8n)) -> Pr(rel(Nt.Rel.eq{}, False{}, False{}), Nt.Number.word{8n, v}, Nt.Number.word{8n, w}, D.K.bool(Sd.Byte.is_eq(v, w))):
   %word.nat(8n, v, w) : Pr(rel(Nt.Rel.eq{}, False{}, False{}), Nt.Number.word{8n, v}, Nt.Number.word{8n, w}, D.K.bool(Cmp.is_eq(_)))
   pick.yes(Cmp.is_eq(Nat.cmp(Word.to_nat(8n, v), Word.to_nat(8n, w))))
+
+# The bits of a U32, then a U32
+# -----------------------------
+
+def val.parts(+v: Word(32n), +u: U32) -> {Sp.Val.of(Ps.T.both(Ps.T.word(32n, v), Ps.T.u32(u))) == Pair.of(D.K.word(32n, v), D.K.u32(u)) : Cd.Val}:
+  %val.word(32n, v) : {Sp.Val.of(Ps.T.both(Ps.T.word(32n, v), Ps.T.u32(u))) == Pair.of(_, D.K.u32(u)) : Cd.Val}
+  %val.u32(u) : {Sp.Val.of(Ps.T.both(Ps.T.word(32n, v), Ps.T.u32(u))) == Pair.of(Sp.Val.of(Ps.T.word(32n, v)), _) : Cd.Val}
+  {==}
+
+def dat.parts(+v: Word(32n), +u: U32) -> Dat(Ps.T.both(Ps.T.word(32n, v), Ps.T.u32(u))):
+  %Equal.sym(Bool, By.isd(Ps.T.word(32n, v)), True{}, dat.word(32n, v)) : {_ && (By.isd(Ps.T.u32(u)) && True{}) == True{} : Bool}
+  %Equal.sym(Bool, By.isd(Ps.T.u32(u)), True{}, dat.u32(u)) : {_ && True{} == True{} : Bool}
+  {==}

@@ -2,7 +2,7 @@ PRIMS: STATE OF THE WORK
 ========================
 impl.bend  Prims.at(t, k): which primitive the def k of the defs t is. Def.prim(d, k, t): the same for a caller that
            has the def d of the name k in hand (Prims.at(t, k) is Def.prim(get(k, t), k, t)).
-spec.bend  45 laws, one for each primitive that the optimizer uses, and at_same (a book that changes). All filled.
+spec.bend  61 laws, one for each primitive that the optimizer uses, and at_same (a book that changes). All filled.
 proofs/    complete, no holes.
 
 HOW THE RECOGNITION WORKS
@@ -31,7 +31,7 @@ PROOFS (in the order in which they build on each other)
 - plain, bool, nat, word, sum, u32, byte, divide: one lemma for each primitive, from Good to Cl.
 - same: bodies that compare equal are equal. fit: what Def.fit says. ids: Prim.id says which primitive it is; depth.
 - sound: at.ok: Holds and Is(t, k, p) give Good<ds, p, k>.
-- laws: the 45 laws.
+- laws: the 61 laws.
 - depth, change: at_same. laws.bend imports change.bend, so that its fill is in reach.
 
 A NEW PRIMITIVE
@@ -46,3 +46,13 @@ DIVISION
 - By 0: U32.div gives 0, U32.mod and Nat.divmod's remainder give the number itself. The laws say so for every b.
 - U32.divmod.go.shl has a let: Pat.let, Cx.let (ctx) and X.let (expr) are there for it.
 - U32.div is 12 defs deep: Prims.depth().
+
+WORDS OF UP TO 32 BITS, AND LOOPS IN TEMPLATES
+- Word.and, or, xor, not, inc, shl, shr, add, sub and mul have laws for every size. The optimizer uses them when the size
+  is a constant of at most 32: Face's Shape.of says which operations a call is (Fc.Form), Drive's St.sized names them, and
+  Drive/proofs/call_form.bend proves it. shared/wasm/sized.bend has the facts on words: the low bits of a sum, of a product, ..
+- In a template Bend unfolds each function that does not start with a match on an argument that it does not know. So a
+  recognized function can disappear, and only its loop stays: Word.adc.group, Word.mul.go, Word.pad, Word.low,
+  Nat.divmod.go (a constant divisor) and U32.divmod.go (a constant divisor). Each of these loops has a shape too.
+- A new primitive needs this as well: every loop that is reachable from its row must have arithmetic of its own, or a
+  shape. Else its calls in templates cost what the loop costs.

@@ -172,10 +172,6 @@ def u32_from_nat(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +st: Pc.Els(), +h: U32, +l: 
   Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1040, lx}, st}, h, l, ps, st, H.plus(1040, 64, H.carry(lx, 0)), U32.add(lx, 0), 1104, lx, up(1040, 64, 1104, lx, {==}), H.u32.add.zero(lx),
     Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{64, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{1040, lx}, st}, h, l, Con{Fg.El.w{H.plus(1040, 64, H.carry(lx, 0)), U32.add(lx, 0)}, st}, h, l, r, {==}, {==}))
 
-def byte_u32(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.byte_u32{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1680, lx}, st}, h, l, ps, 1104, lx, st):
-  Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.byte_u32{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1680, lx}, st}, h, l, ps, st, H.minus(1680, 576, U32.is_ge(lx, 0)), U32.sub(lx, 0), 1104, lx, down(1680, 576, 1104, lx, {==}), H.u32.sub.zero(lx),
-    Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.byte_u32{}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{576, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}], Con{Fg.El.w{1680, lx}, st}, h, l, Con{Fg.El.w{H.minus(1680, 576, U32.is_ge(lx, 0)), U32.sub(lx, 0)}, st}, h, l, r, {==}, {==}))
-
 def u32_word(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_word{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, 3216, lx, st):
   Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_word{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, st, H.plus(1104, 2112, H.carry(lx, 0)), U32.add(lx, 0), 3216, lx, up(1104, 2112, 3216, lx, {==}), H.u32.add.zero(lx),
     Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_word{}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{2112, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{1104, lx}, st}, h, l, Con{Fg.El.w{H.plus(1104, 2112, H.carry(lx, 0)), U32.add(lx, 0)}, st}, h, l, r, {==}, {==}))
@@ -255,29 +251,109 @@ def word_nat(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +c: Nat, +g: {Nat.is_le(c, 32n) 
   Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.word_nat{c}}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), lx}, st}, h, l, ps, st, H.minus(Rl.Hw(c), Em.Hi(U32.add(2, U32.from_nat(c)), 0), U32.is_ge(lx, 0)), U32.sub(lx, 0), 1040, lx, down(Rl.Hw(c), Em.Hi(U32.add(2, U32.from_nat(c)), 0), 1040, lx, nat.down(c, g)), H.u32.sub.zero(lx),
     Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.word_nat{c}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{Em.Hi(U32.add(2, U32.from_nat(c)), 0), 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}], Con{Fg.El.w{Rl.Hw(c), lx}, st}, h, l, Con{Fg.El.w{H.minus(Rl.Hw(c), Em.Hi(U32.add(2, U32.from_nat(c)), 0), U32.is_ge(lx, 0)), U32.sub(lx, 0)}, st}, h, l, r, {==}, {==}))
 
-def byte.low(a: Word(8n)) -> {U32{W.cat(8n, 24n, a, Word.zero(24n))} == Wo.Low(8n, a) : U32}:
-  match a:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WNil{}}}}}}}}}:
+def u32.down(c: Nat, h: {Nat.is_le(c, 32n) == True{} : Bool}) -> {H.minus(Rl.Hw(c), Em.Hi(U32.add(1, U32.from_nat(c)), 0), True{}) == 1104 : U32}:
+  match c:
+    case 0n:
       {==}
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n:
+      {==}
+    case 8n:
+      {==}
+    case 9n:
+      {==}
+    case 10n:
+      {==}
+    case 11n:
+      {==}
+    case 12n:
+      {==}
+    case 13n:
+      {==}
+    case 14n:
+      {==}
+    case 15n:
+      {==}
+    case 16n:
+      {==}
+    case 17n:
+      {==}
+    case 18n:
+      {==}
+    case 19n:
+      {==}
+    case 20n:
+      {==}
+    case 21n:
+      {==}
+    case 22n:
+      {==}
+    case 23n:
+      {==}
+    case 24n:
+      {==}
+    case 25n:
+      {==}
+    case 26n:
+      {==}
+    case 27n:
+      {==}
+    case 28n:
+      {==}
+    case 29n:
+      {==}
+    case 30n:
+      {==}
+    case 31n:
+      {==}
+    case 32n:
+      {==}
+    case 33n++j:
+      K.ff({H.minus(Rl.Hw(33n+j), Em.Hi(U32.add(1, U32.from_nat(33n+j)), 0), True{}) == 1104 : U32}, h)
+
+def word_u32(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +c: Nat, +g: {Nat.is_le(c, 32n) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.word_u32{c}}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), lx}, st}, h, l, ps, 1104, lx, st):
+  Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.word_u32{c}}, Pc.Pl.t(p), ps), Con{Fg.El.w{Rl.Hw(c), lx}, st}, h, l, ps, st, H.minus(Rl.Hw(c), Em.Hi(U32.add(1, U32.from_nat(c)), 0), U32.is_ge(lx, 0)), U32.sub(lx, 0), 1104, lx, down(Rl.Hw(c), Em.Hi(U32.add(1, U32.from_nat(c)), 0), 1104, lx, u32.down(c, g)), H.u32.sub.zero(lx),
+    Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.word_u32{c}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{Em.Hi(U32.add(1, U32.from_nat(c)), 0), 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}], Con{Fg.El.w{Rl.Hw(c), lx}, st}, h, l, Con{Fg.El.w{H.minus(Rl.Hw(c), Em.Hi(U32.add(1, U32.from_nat(c)), 0), U32.is_ge(lx, 0)), U32.sub(lx, 0)}, st}, h, l, r, {==}, {==}))
 
 # the low 8 bits
-def byte.and(+w: Word(32n)) -> {U32.and(U32{w}, 255) == Wo.Low(8n, Sd.Byte.from_u32(U32{w})) : U32}:
-  +a = Sd.Word.low(8n, 24n, w)
-  +b = Sd.Word.high(8n, 24n, w)
-  %W.cat.eta(8n, 24n, w) : {U32.and(U32{_}, 255) == Wo.Low(8n, a) : U32}
-  %Equal.sym(Word(32n), Word.and(32n, W.cat(8n, 24n, a, b), W.cat(8n, 24n, W.ones(8n), Word.zero(24n))), W.cat(8n, 24n, Word.and(8n, a, W.ones(8n)), Word.and(24n, b, Word.zero(24n))), W.and.cat(8n, 24n, a, W.ones(8n), b, Word.zero(24n))) : {U32{_} == Wo.Low(8n, a) : U32}
-  %Equal.sym(Word(8n), Word.and(8n, a, W.ones(8n)), a, W.and.ones(8n, a)) : {U32{W.cat(8n, 24n, _, Word.and(24n, b, Word.zero(24n)))} == Wo.Low(8n, a) : U32}
-  %Equal.sym(Word(24n), Word.and(24n, b, Word.zero(24n)), Word.zero(24n), W.and.zero(24n, b)) : {U32{W.cat(8n, 24n, a, _)} == Wo.Low(8n, a) : U32}
-  byte.low(a)
 
-def byte.to(a: Word(8n)) -> {Wo.Low(8n, a) == Sd.Byte.to_u32(a) : U32}:
-  match a:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WNil{}}}}}}}}}:
+def mask.con(b: Bool, +q: Nat, +x: Word(q), +y: Word(q), h: {x == y : Word(q)}) -> {WCon{Bool.and(b, True{}), x} == WCon{b, y} : Word(1n+q)}:
+  match b:
+    case True{}:
+      W.con.eq(q, True{}, x, y, h)
+    case False{}:
+      W.con.eq(q, False{}, x, y, h)
+
+# the bits of w that a word of c bits has
+def mask.and(n: Nat, c: Nat, w: Word(n)) -> {Word.and(n, w, Sd.Word.resize(c, n, W.ones(c))) == Sd.Word.resize(c, n, Sd.Word.resize(n, c, w)) : Word(n)}:
+  match n c w:
+    case 0n 0n WNil{}:
       {==}
+    case 0n 1n+_ WNil{}:
+      {==}
+    case 1n++q 0n +w0:
+      W.and.zero(1n+q, w0)
+    case 1n++q 1n++p WCon{+b, +t}:
+      mask.con(b, q, Word.and(q, t, Sd.Word.resize(p, q, W.ones(p))), Sd.Word.resize(p, q, Sd.Word.resize(q, p, t)), mask.and(q, p, t))
 
-def u32_byte(+p: Pc.Pl, +ps: Pc.Is(), +w: Word(32n), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_byte{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, U32{w}}, st}, h, l, ps, 1680, Wo.Low(8n, Sd.Byte.from_u32(U32{w})), st):
-  Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_byte{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, U32{w}}, st}, h, l, ps, st, 1680, U32.or(U32.and(U32{w}, 255), 0), 1680, Wo.Low(8n, Sd.Byte.from_u32(U32{w})), {==}, Equal.trans(U32, U32.or(U32.and(U32{w}, 255), 0), U32.and(U32{w}, 255), Wo.Low(8n, Sd.Byte.from_u32(U32{w})), H.u32.or.zero(U32.and(U32{w}, 255)), byte.and(w)),
-    Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_byte{}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, 255}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.i64{1680, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{1104, U32{w}}, st}, h, l, Con{Fg.El.w{1680, U32.or(U32.and(U32{w}, 255), 0)}, st}, h, l, r, {==}, {==}))
+def mask.low(+c: Nat, +w: Word(32n)) -> {U32.or(U32.and(U32{w}, Em.Kind.mask(c)), 0) == Wo.Low(c, Sd.Word.resize(32n, c, w)) : U32}:
+  Equal.trans(U32, U32.or(U32.and(U32{w}, Em.Kind.mask(c)), 0), U32.and(U32{w}, Em.Kind.mask(c)), Wo.Low(c, Sd.Word.resize(32n, c, w)), H.u32.or.zero(U32.and(U32{w}, Em.Kind.mask(c))),
+    Equal.cong(Word(32n), U32, x => U32{x}, Word.and(32n, w, Sd.Word.resize(c, 32n, W.ones(c))), Sd.Word.resize(c, 32n, Sd.Word.resize(32n, c, w)), mask.and(32n, c, w)))
+
+def u32_fit(+p: Pc.Pl, +ps: Pc.Is(), +w: Word(32n), +c: Nat, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_fit{c}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, U32{w}}, st}, h, l, ps, Rl.Hw(c), Wo.Low(c, Sd.Word.resize(32n, c, w)), st):
+  Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_fit{c}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, U32{w}}, st}, h, l, ps, st, U32.or(0, Rl.Hw(c)), U32.or(U32.and(U32{w}, Em.Kind.mask(c)), 0), Rl.Hw(c), Wo.Low(c, Sd.Word.resize(32n, c, w)), H.u32.zero.or(Rl.Hw(c)), mask.low(c, w),
+    Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_fit{c}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, Em.Kind.mask(c)}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.i64{Rl.Hw(c), 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{1104, U32{w}}, st}, h, l, Con{Fg.El.w{U32.or(0, Rl.Hw(c)), U32.or(U32.and(U32{w}, Em.Kind.mask(c)), 0)}, st}, h, l, r, {==}, {==}))
 
 # all bits but the first
 def tail.pad(c: Nat, m: Nat, w: Word(c), h: {Nat.is_le(c, m) == True{} : Bool}) -> {Word.shr.pad(m, Sd.Word.resize(c, m, w)) == Sd.Word.resize(c, 1n+m, w) : Word(1n+m)}:

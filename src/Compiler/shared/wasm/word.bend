@@ -353,3 +353,36 @@ def zero.eq(n: Nat, w: Word(n), +h: {is_zero(n, w) == True{} : Bool}) -> {w == W
       {==}
     case 1n++p WCon{+b, +t}:
       con2.eq(p, b, False{}, t, Word.zero(p), K.not.t(b, K.and.l(Bool.not(b), is_zero(p, t), h)), zero.eq(p, t, K.and.r(Bool.not(b), is_zero(p, t), h)))
+
+# Sizes
+# -----
+
+def resize.none(m: Nat, w: Word(m)) -> {Sd.Word.resize(m, 0n, w) == WNil{} : Word(0n)}:
+  match m:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def resize.zero(m: Nat) -> {Sd.Word.resize(0n, m, WNil{}) == Word.zero(m) : Word(m)}:
+  match m:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def resize.low(n: Nat, +m: Nat, w: Word(Nat.add(n, m))) -> {Sd.Word.resize(Nat.add(n, m), n, w) == Sd.Word.low(n, m, w) : Word(n)}:
+  match n:
+    case 0n:
+      resize.none(m, w)
+    case 1n++p:
+      match w:
+        case WCon{+b, +t}:
+          con.eq(p, b, Sd.Word.resize(Nat.add(p, m), p, t), Sd.Word.low(p, m, t), resize.low(p, m, t))
+
+def resize.pad(n: Nat, +m: Nat, w: Word(n)) -> {Sd.Word.resize(n, Nat.add(n, m), w) == Sd.Word.pad(n, m, w) : Word(Nat.add(n, m))}:
+  match n w:
+    case 0n WNil{}:
+      resize.zero(m)
+    case 1n++p WCon{+b, +t}:
+      con.eq(Nat.add(p, m), b, Sd.Word.resize(p, Nat.add(p, m), t), Sd.Word.pad(p, m, t), resize.pad(p, m, t))

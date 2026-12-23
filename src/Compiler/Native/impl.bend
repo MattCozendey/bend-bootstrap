@@ -60,9 +60,9 @@ type Prim is Data:
   Prim.u32_shrn{}
   Prim.u32_to_nat{}
   Prim.u32_from_nat{}
-  # the low 8 bits of a U32; the U32 of 8 bits
-  Prim.u32_byte{}
-  Prim.byte_u32{}
+  # the low n <= 32 bits of a U32; the U32 of n bits
+  Prim.u32_fit{n: Nat}
+  Prim.word_u32{n: Nat}
   # the Nat of n bits; the bits of a U32; the bits of 1 + n after the first
   Prim.word_nat{n: Nat}
   Prim.u32_word{}
@@ -671,8 +671,8 @@ def Prim.num(p: Prim) -> Num:
       Num.nat{}
     case Prim.word_nat{_}:
       Num.nat{}
-    case Prim.u32_byte{}:
-      Num.word{8n}
+    case Prim.u32_fit{n}:
+      Num.word{n}
     case Prim.u32_word{}:
       Num.word{32n}
     case Prim.word_tail{n}:
@@ -746,10 +746,10 @@ def Prim.run(p: Prim, x: Number, y: Number) -> Maybe<&2, Number>:
       Some{Number.nat{U32.to_nat(a)}}
     case Prim.u32_from_nat{} Number.nat{a} _:
       Some{Number.u32{U32.from_nat(a)}}
-    case Prim.u32_byte{} Number.u32{a} _:
-      Some{Number.word{8n, Sd.Byte.from_u32(a)}}
-    case Prim.byte_u32{} Number.word{8n, w} _:
-      Some{Number.u32{Sd.Byte.to_u32(w)}}
+    case Prim.u32_fit{+m} Number.u32{U32{w}} _:
+      Number.if(Nat.is_le(m, 32n), Number.word{m, Sd.Word.resize(32n, m, w)})
+    case Prim.word_u32{m} Number.word{+n, w} _:
+      Number.if(Nat.is_eq(m, n), Number.u32{U32{Sd.Word.resize(n, 32n, w)}})
     case Prim.word_nat{m} Number.word{+n, w} _:
       Number.if(Nat.is_eq(m, n), Number.nat{Word.to_nat(n, w)})
     case Prim.u32_word{} Number.u32{U32{w}} _:
@@ -2018,6 +2018,10 @@ def Test.is_valid(o: Test) -> Bool:
 
 def Op.is_valid(o: Op) -> Bool:
   match o:
+    case Op.prim{Prim.u32_fit{n}}:
+      Nat.is_le(n, 32n)
+    case Op.prim{Prim.word_u32{n}}:
+      Nat.is_le(n, 32n)
     case Op.prim{Prim.word_nat{n}}:
       Nat.is_le(n, 32n)
     case Op.prim{Prim.word_tail{n}}:

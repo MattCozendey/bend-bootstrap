@@ -19,6 +19,7 @@ import ../../Prims/spec.bend as Ps
 import ../../Prims/proofs/good.bend as G
 import ../../Build/impl.bend as Bd
 import ../../Face/impl.bend as Fc
+import ../../shared/wasm/word.bend as W
 import ./den.bend as D
 import ../../Naive/proofs/fwd.bend as Fw
 import ./val_num.bend as Vn
@@ -207,11 +208,11 @@ def a.u32_from_nat(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, 
 def a.byte_is_eq(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.byte_is_eq{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.word{8n}, Nt.Num.word{8n}], Fc.Does.rel{Nt.Rel.eq{}, False{}, False{}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.word{8n}, Nt.Num.word{8n}], Fc.Does.rel{Nt.Rel.eq{}, False{}, False{}}}, xs):
   two(xs, Nt.Num.word{8n}, Nt.Num.word{8n}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.word{8n}, Nt.Num.word{8n}], Fc.Does.rel{Nt.Rel.eq{}, False{}, False{}}}, ys), x => y => gx => gy => Vn.word.use(8n, x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.word{8n}, Nt.Num.word{8n}], Fc.Does.rel{Nt.Rel.eq{}, False{}, False{}}}, [z, y]), a => Vn.word.use(8n, y, gy, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.word{8n}, Nt.Num.word{8n}], Fc.Does.rel{Nt.Rel.eq{}, False{}, False{}}}, [Nt.Number.word{8n, a}, z]), b => (D.K.bool(Sd.Byte.is_eq(a, b)), Nu.r.byte_is_eq(a, b), Pr.k.byte_is_eq(ds, k, kf, h, a, b)))))
 
-def a.byte_from_u32(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.byte_from_u32{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_byte{}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_byte{}}}, xs):
-  one(xs, Nt.Num.u32{}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_byte{}}}, ys), x => gx => Vn.u32.use(x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_byte{}}}, [z]), a => (D.K.word(8n, Sd.Byte.from_u32(U32{a})), {==}, Pr.k.byte_from_u32(ds, k, kf, h, U32{a}))))
+def a.byte_from_u32(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.byte_from_u32{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_fit{8n}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_fit{8n}}}, xs):
+  one(xs, Nt.Num.u32{}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_fit{8n}}}, ys), x => gx => Vn.u32.use(x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_fit{8n}}}, [z]), a => (D.K.word(8n, Sd.Byte.from_u32(U32{a})), Equal.cong(Word(8n), Maybe<&2, Cd.Val>, w => Some{D.K.word(8n, w)}, Sd.Word.resize(32n, 8n, a), Sd.Word.low(8n, 24n, a), W.resize.low(8n, 24n, a)), Pr.k.byte_from_u32(ds, k, kf, h, U32{a}))))
 
-def a.byte_to_u32(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.byte_to_u32{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.byte_u32{}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.byte_u32{}}}, xs):
-  one(xs, Nt.Num.word{8n}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.byte_u32{}}}, ys), x => gx => Vn.word.use(8n, x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.byte_u32{}}}, [z]), a => (D.K.u32(Sd.Byte.to_u32(a)), {==}, Pr.k.byte_to_u32(ds, k, kf, h, a))))
+def a.byte_to_u32(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.byte_to_u32{}), +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.word_u32{8n}}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.word_u32{8n}}}, xs):
+  one(xs, Nt.Num.word{8n}, hx, ys => Ok(ds, k, kf, Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.word_u32{8n}}}, ys), x => gx => Vn.word.use(8n, x, gx, z => Ok(ds, k, kf, Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.word_u32{8n}}}, [z]), a => (D.K.u32(Sd.Byte.to_u32(a)), Equal.cong(Word(32n), Maybe<&2, Cd.Val>, w => Some{D.K.u32(U32{w})}, Sd.Word.resize(8n, 32n, a), Sd.Word.pad(8n, 24n, a), W.resize.pad(8n, 24n, a)), Pr.k.byte_to_u32(ds, k, kf, h, a))))
 
 def a.word_cmp(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_cmp{}), xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(Fc.Arith.word{Fc.Does.cmp{}}, xs) == True{} : Bool}) -> Ok(ds, k, kf, Fc.Arith.word{Fc.Does.cmp{}}, xs):
   match xs:
@@ -237,6 +238,10 @@ def a.word_to_nat(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, C
 
 # What Build says
 # ---------------
+
+# of a form it says nothing: Arith.fits is False{}
+def form.no(+p: Pm.Prim, -G: Type, -a: Fc.Arith, +xs: List<&2, Nt.Number>, ha: {Some{Fc.Arith.form{p}} == Some{a} : Maybe<&2, Fc.Arith>}, hx: {Nu.Arith.fits(a, xs) == True{} : Bool}) -> G:
+  K.ff(G, (%Equal.sym(Fc.Arith, Fc.Arith.form{p}, a, arith.inj(Fc.Arith.form{p}, a, ha)) : {Nu.Arith.fits(_, xs) == True{} : Bool}; hx))
 
 def all(p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +a: Fc.Arith, +xs: List<&2, Nt.Number>, +h: Ps.Is(Bd.Defs.of(ds), k, p), ha: {Fc.Arith.of(p) == Some{a} : Maybe<&2, Fc.Arith>}, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool}) -> Ok(ds, k, kf, a, xs):
   match p:
@@ -401,13 +406,13 @@ def all(p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2,
       %e : Ok(ds, k, kf, _, xs)
       a.byte_is_eq(ds, k, kf, h, xs, (%Equal.sym(Fc.Arith, Fc.Arith{[Nt.Num.word{8n}, Nt.Num.word{8n}], Fc.Does.rel{Nt.Rel.eq{}, False{}, False{}}}, a, e) : {Nu.Arith.fits(_, xs) == True{} : Bool}; hx : {Nu.Arith.fits(Fc.Arith{[Nt.Num.word{8n}, Nt.Num.word{8n}], Fc.Does.rel{Nt.Rel.eq{}, False{}, False{}}}, xs) == True{} : Bool}))
     case Pm.Prim.byte_from_u32{}:
-      +e = {arith.inj(Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_byte{}}}, a, ha) : {Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_byte{}}} == a : Fc.Arith}}
+      +e = {arith.inj(Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_fit{8n}}}, a, ha) : {Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_fit{8n}}} == a : Fc.Arith}}
       %e : Ok(ds, k, kf, _, xs)
-      a.byte_from_u32(ds, k, kf, h, xs, (%Equal.sym(Fc.Arith, Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_byte{}}}, a, e) : {Nu.Arith.fits(_, xs) == True{} : Bool}; hx : {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_byte{}}}, xs) == True{} : Bool}))
+      a.byte_from_u32(ds, k, kf, h, xs, (%Equal.sym(Fc.Arith, Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_fit{8n}}}, a, e) : {Nu.Arith.fits(_, xs) == True{} : Bool}; hx : {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_fit{8n}}}, xs) == True{} : Bool}))
     case Pm.Prim.byte_to_u32{}:
-      +e = {arith.inj(Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.byte_u32{}}}, a, ha) : {Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.byte_u32{}}} == a : Fc.Arith}}
+      +e = {arith.inj(Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.word_u32{8n}}}, a, ha) : {Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.word_u32{8n}}} == a : Fc.Arith}}
       %e : Ok(ds, k, kf, _, xs)
-      a.byte_to_u32(ds, k, kf, h, xs, (%Equal.sym(Fc.Arith, Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.byte_u32{}}}, a, e) : {Nu.Arith.fits(_, xs) == True{} : Bool}; hx : {Nu.Arith.fits(Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.byte_u32{}}}, xs) == True{} : Bool}))
+      a.byte_to_u32(ds, k, kf, h, xs, (%Equal.sym(Fc.Arith, Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.word_u32{8n}}}, a, e) : {Nu.Arith.fits(_, xs) == True{} : Bool}; hx : {Nu.Arith.fits(Fc.Arith{[Nt.Num.word{8n}], Fc.Does.prim{Nt.Prim.word_u32{8n}}}, xs) == True{} : Bool}))
     case Pm.Prim.bool_not{}:
       arith.no(Ok(ds, k, kf, a, xs), a, ha)
     case Pm.Prim.bool_and{}:
@@ -435,39 +440,39 @@ def all(p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2,
     case Pm.Prim.word_zero{}:
       arith.no(Ok(ds, k, kf, a, xs), a, ha)
     case Pm.Prim.word_not{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_not{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_and{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_and{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_or{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_or{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_xor{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_xor{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_shl_put{}:
       arith.no(Ok(ds, k, kf, a, xs), a, ha)
     case Pm.Prim.word_shl{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_shl{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_shr_pad{}:
       arith.no(Ok(ds, k, kf, a, xs), a, ha)
     case Pm.Prim.word_shr{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_shr{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_cmp_fin{}:
       arith.no(Ok(ds, k, kf, a, xs), a, ha)
     case Pm.Prim.word_inc{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_inc{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_adc{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_adc{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_add{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_add{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_sub{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_sub{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_mul_go{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_mul_go{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_mul{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_mul{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_low{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_low{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.word_pad{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.word_pad{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.u32_lit0{}:
       arith.no(Ok(ds, k, kf, a, xs), a, ha)
     case Pm.Prim.word_shl_out_con{}:
@@ -481,7 +486,7 @@ def all(p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2,
     case Pm.Prim.u32_divmod_go_rec{}:
       arith.no(Ok(ds, k, kf, a, xs), a, ha)
     case Pm.Prim.u32_divmod_go{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.u32_divmod_go{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.u32_div_fin{}:
       arith.no(Ok(ds, k, kf, a, xs), a, ha)
     case Pm.Prim.u32_div_if{}:
@@ -499,7 +504,7 @@ def all(p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2,
       %e : Ok(ds, k, kf, _, xs)
       a.u32_mod(ds, k, kf, h, xs, (%Equal.sym(Fc.Arith, Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}}, a, e) : {Nu.Arith.fits(_, xs) == True{} : Bool}; hx : {Nu.Arith.fits(Fc.Arith{[Nt.Num.u32{}, Nt.Num.u32{}], Fc.Does.prim{Nt.Prim.u32_mod{}}}, xs) == True{} : Bool}))
     case Pm.Prim.nat_divmod_go{}:
-      arith.no(Ok(ds, k, kf, a, xs), a, ha)
+      form.no(Pm.Prim.nat_divmod_go{}, Ok(ds, k, kf, a, xs), a, xs, ha, hx)
     case Pm.Prim.nat_divmod{}:
       +e = {arith.inj(Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}}, a, ha) : {Fc.Arith{[Nt.Num.nat{}, Nt.Num.nat{}], Fc.Does.divmod{}} == a : Fc.Arith}}
       %e : Ok(ds, k, kf, _, xs)
@@ -627,39 +632,39 @@ def all.live(p: Pm.Prim, -ns: List<&2, List<&2, Word(8n)>>, -a: Fc.Arith, ha: {F
     case Pm.Prim.word_zero{}:
       arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_zero{}, ns)), G.tm(Pm.Prim.word_zero{}, ns))) == True{} : Bool}, a, ha)
     case Pm.Prim.word_not{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_not{}, ns)), G.tm(Pm.Prim.word_not{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_and{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_and{}, ns)), G.tm(Pm.Prim.word_and{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_or{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_or{}, ns)), G.tm(Pm.Prim.word_or{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_xor{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_xor{}, ns)), G.tm(Pm.Prim.word_xor{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_shl_put{}:
       arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_shl_put{}, ns)), G.tm(Pm.Prim.word_shl_put{}, ns))) == True{} : Bool}, a, ha)
     case Pm.Prim.word_shl{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_shl{}, ns)), G.tm(Pm.Prim.word_shl{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_shr_pad{}:
       arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_shr_pad{}, ns)), G.tm(Pm.Prim.word_shr_pad{}, ns))) == True{} : Bool}, a, ha)
     case Pm.Prim.word_shr{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_shr{}, ns)), G.tm(Pm.Prim.word_shr{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_cmp_fin{}:
       arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_cmp_fin{}, ns)), G.tm(Pm.Prim.word_cmp_fin{}, ns))) == True{} : Bool}, a, ha)
     case Pm.Prim.word_inc{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_inc{}, ns)), G.tm(Pm.Prim.word_inc{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_adc{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_adc{}, ns)), G.tm(Pm.Prim.word_adc{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_add{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_add{}, ns)), G.tm(Pm.Prim.word_add{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_sub{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_sub{}, ns)), G.tm(Pm.Prim.word_sub{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_mul_go{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_mul_go{}, ns)), G.tm(Pm.Prim.word_mul_go{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_mul{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_mul{}, ns)), G.tm(Pm.Prim.word_mul{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_low{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_low{}, ns)), G.tm(Pm.Prim.word_low{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.word_pad{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.word_pad{}, ns)), G.tm(Pm.Prim.word_pad{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.u32_lit0{}:
       arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_lit0{}, ns)), G.tm(Pm.Prim.u32_lit0{}, ns))) == True{} : Bool}, a, ha)
     case Pm.Prim.word_shl_out_con{}:
@@ -673,7 +678,7 @@ def all.live(p: Pm.Prim, -ns: List<&2, List<&2, Word(8n)>>, -a: Fc.Arith, ha: {F
     case Pm.Prim.u32_divmod_go_rec{}:
       arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_divmod_go_rec{}, ns)), G.tm(Pm.Prim.u32_divmod_go_rec{}, ns))) == True{} : Bool}, a, ha)
     case Pm.Prim.u32_divmod_go{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_divmod_go{}, ns)), G.tm(Pm.Prim.u32_divmod_go{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.u32_div_fin{}:
       arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.u32_div_fin{}, ns)), G.tm(Pm.Prim.u32_div_fin{}, ns))) == True{} : Bool}, a, ha)
     case Pm.Prim.u32_div_if{}:
@@ -687,7 +692,7 @@ def all.live(p: Pm.Prim, -ns: List<&2, List<&2, Word(8n)>>, -a: Fc.Arith, ha: {F
     case Pm.Prim.u32_mod{}:
       {==}
     case Pm.Prim.nat_divmod_go{}:
-      arith.no({live(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.nat_divmod_go{}, ns)), G.tm(Pm.Prim.nat_divmod_go{}, ns))) == True{} : Bool}, a, ha)
+      {==}
     case Pm.Prim.nat_divmod{}:
       {==}
 
@@ -737,6 +742,10 @@ def arith.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: 
 # asks for, K's call of k gives the value that the optimizer computes
 def arith(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool}, +kf: List<&2, Cd.Frame>) -> Ok(ds, k, kf, a, xs):
   ok.of(ds, k, kf, a, xs, hx, K.p2.fst(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(ds, k, i, h, a, ha, Df.found(ds, k))))
+
+# the primitive that a def with the arithmetic a is
+def arith.prim(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> Prim.is(ds, k, a):
+  K.p2.fst(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(ds, k, i, h, a, ha, Df.found(ds, k)))
 
 # FACT 1d: and all its arguments are live
 def arith.live(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> {live(Fc.Info.args(Some{i})) == True{} : Bool}:

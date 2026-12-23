@@ -452,6 +452,8 @@ def worker.good(i: Fc.Info, +b: Dr.Body, +t2: Dr.Tab, +sl: Bool, +o: Nt.Home, +d
       tpl.first(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, o, d, ns, z, h, t0)
     case Fc.Info{_, _, _, Some{Fc.Arith.nat{}}}:
       tpl.first(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, o, d, ns, z, h, t0)
+    case Fc.Info{_, _, _, Some{Fc.Arith.form{_}}}:
+      tpl.first(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, o, d, ns, z, h, t0)
     case Fc.Info{_, _, _, None{}}:
       tpl.first(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, o, d, ns, z, h, t0)
 
@@ -462,6 +464,8 @@ def worker.entry(i: Fc.Info, +b: Dr.Body, +t2: Dr.Tab, +sl: Bool, +o: Nt.Home, +
     case Fc.Info{_, _, _, Some{Fc.Arith.word{_}}}:
       entry.drive(Dr.Tpl.drive(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Ctx{o, d, ns}, w, h), b, t2, sl, o, d, ns, m, e)
     case Fc.Info{_, _, _, Some{Fc.Arith.nat{}}}:
+      entry.drive(Dr.Tpl.drive(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Ctx{o, d, ns}, w, h), b, t2, sl, o, d, ns, m, e)
+    case Fc.Info{_, _, _, Some{Fc.Arith.form{_}}}:
       entry.drive(Dr.Tpl.drive(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Ctx{o, d, ns}, w, h), b, t2, sl, o, d, ns, m, e)
     case Fc.Info{_, _, _, None{}}:
       entry.drive(Dr.Tpl.drive(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Ctx{o, d, ns}, w, h), b, t2, sl, o, d, ns, m, e)

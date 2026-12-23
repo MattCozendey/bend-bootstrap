@@ -72,6 +72,14 @@ def if.good(b: Bool, +y: Nt.Number, +z: Nt.Number, h: Ss.T(Number.good(y)), e: {
     case False{}:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
 
+def fit.good(b: Bool, +m: Nat, +w: Word(32n), +z: Nt.Number, h: {Nat.is_le(m, 32n) == b : Bool}, e: {Nt.Number.if(b, Nt.Number.word{m, Sd.Word.resize(32n, m, w)}) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
+  match b:
+    case True{}:
+      %K.some.inj(Nt.Number, Nt.Number.word{m, Sd.Word.resize(32n, m, w)}, z, e) : Ss.T(Number.good(_))
+      h
+    case False{}:
+      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
+
 # an operation that does not grow gives such a number for such a number
 def prim.good(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, small: {Sl.Prim.grows(p) == False{} : Bool}, +good: Ss.T(Number.good(x)), e: {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>}) -> Ss.T(Number.good(z)):
   match p x y:
@@ -275,38 +283,18 @@ def prim.good(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, small: {Sl.
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
     case Nt.Prim.u32_from_nat{} Nt.Number.word{+n1, +w1} _:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_byte{} Nt.Number.nat{+a1} _:
+    case Nt.Prim.u32_fit{_} Nt.Number.nat{+a1} _:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.u32_byte{} Nt.Number.u32{+a1} _:
-      %K.some.inj(Nt.Number, Nt.Number.word{8n, Sd.Byte.from_u32(a1)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.u32_byte{} Nt.Number.word{+n1, +w1} _:
+    case Nt.Prim.u32_fit{+m1} Nt.Number.u32{U32{+w1}} _:
+      fit.good(Nat.is_le(m1, 32n), m1, w1, z, {==}, e)
+    case Nt.Prim.u32_fit{_} Nt.Number.word{+n1, +w1} _:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.nat{+a1} _:
+    case Nt.Prim.word_u32{_} Nt.Number.nat{+a1} _:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.u32{+a1} _:
+    case Nt.Prim.word_u32{_} Nt.Number.u32{+a1} _:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.word{0n, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.word{1n, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.word{2n, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.word{3n, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.word{4n, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.word{5n, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.word{6n, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.word{7n, +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
-    case Nt.Prim.byte_u32{} Nt.Number.word{8n, +w1} _:
-      %K.some.inj(Nt.Number, Nt.Number.u32{Sd.Byte.to_u32(w1)}, z, e) : Ss.T(Number.good(_))
-      {==}
-    case Nt.Prim.byte_u32{} Nt.Number.word{9n+(+n1), +w1} _:
-      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
+    case Nt.Prim.word_u32{+m1} Nt.Number.word{+n1, +w1} _:
+      if.good(Nat.is_eq(m1, n1), Nt.Number.u32{U32{Sd.Word.resize(n1, 32n, w1)}}, z, {==}, e)
     case Nt.Prim.word_nat{+m1} Nt.Number.nat{+a1} _:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
     case Nt.Prim.word_nat{+m1} Nt.Number.u32{+a1} _:
@@ -398,9 +386,9 @@ def prim.nat(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, large: Ss.T(
       K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
     case Nt.Prim.u32_from_nat{} _ _:
       K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.u32_byte{} _ _:
+    case Nt.Prim.u32_fit{_} _ _:
       K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
-    case Nt.Prim.byte_u32{} _ _:
+    case Nt.Prim.word_u32{_} _ _:
       K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
     case Nt.Prim.word_nat{_} _ _:
       K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
