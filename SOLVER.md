@@ -166,7 +166,7 @@ All in Bend2, checked by `bun run bendcheck`.
 | A run of the evaluator keeps values well scoped | `src/Solver/Terms/proofs/scoped.bend` (`run_scoped`, `force_scoped`) | **proven** |
 | The theory's steps are stable under shift and substitution; the diamond property; confluence; `Conv` is transitive, a congruence, and stable under substitution | `src/Theory/proofs/meta_subst.bend`, `meta_par.bend`, `meta_diamond.bend`, `meta_conv.bend` | **proven** (`diamond`, `confluent`, `conv_trans`, `par_subst`, `conv_subst`); the book and some terms must be values, not erased |
 | Fitting: yes means fits in the theory | | in work |
-| The typing rules on values are sound, with the fast entries of `conv.bend` and `Val.head` | | not started |
+| The typing rules on values are sound | `src/Solver/Terms/scopes.bend` (what a scope means), `proofs/check.bend` | the statements `Check.Sound` and `Infer.Sound` are written; 46 case lemmas are proven (infer of 7 forms, check by infer and fits for 28 forms, `{==}`, and λ, pair match, label match, empty match, pair type and pair at the weak head). Open: the induction on the fuel and 14 groups of cases, listed in the file's "Open" section. Reading each case against `Typed` found none that the theory has no rule for. |
 | The tables of `Compiled.of` agree with the book (the hypotheses of the rows above): the laws of the trie of names, and that `Tm.of` gives a term whose meaning is the term that it got | | not started |
 | A proof of a def keeps what the compiled instance represents (`Prove.Sound` of `meets.bend`) | | not started; it joins the four rows above with the walk of `Prove.go` |
 | `Law.Meets` | `src/Solver/proofs/meets.bend` | the compile, start and end laws and one tag of a question are proven; the page law is open; the statement is to correct first (section 4) |
@@ -220,6 +220,46 @@ book holds, and writes a new one only when a held def changed or a comparison ha
 
 No law covers `compute.bend` yet: the statement "an answer of compiled code is what the
 interpreter would give" is not written (section 4).
+
+## 7b. Facts for the backend
+
+By the owner's word of 2026-12-23 the backend learns facts from the supersolver in this work.
+
+**How the compiler may change under the frozen statements.** A fingerprint hashes a Lean
+statement and each Lean definition that it reaches, never a proof. The Lean laws hold for each
+book that the kernel accepts and that has certain defs; those defs are Lean data in
+`src/Joining/Generated/`, written by `src/Joining/generate.ts` from the book of
+`src/main.bend`. Its `VERSIONS` list is all that is pinned: by full text `Compiler.compile`,
+`Bytes.build`, `Bytes.build.of`, `Bytes.are_few`, `Bytes.few.go`, `Own`, the server's `Cmd`,
+`Reply`, `Put`, `Live`, and each def of `Session/impl`, `Session/spec`,
+`Compiler/Link/numbers`, `Compiler/Build/spec`, `Incremental/Engine/spec`, `Incremental/impl`,
+`Session/Server/spec`; by type only the 15 laws and `Compiler.fuel`. All other compiler code
+is free. The steps of a change: (1) change or add Bend code outside the pinned list, and add no
+def to a pinned file; (2) prove each law again: `FRESH=1 bun src/verdict.ts`; (3)
+`src/Joining/scripts/Trusted.lean` checks that the book still has the generated defs; (4)
+`bun src/selfhost.ts`: the old binary compiles the new compiler, and the result compiles it
+again; (5) `Statements.lean`: a line may be added, never changed. A new Lean law needs a new
+`VERSIONS` entry and its own generated file, and nothing new of Base.
+
+**What exists** (`src/Compiler/Facts/impl.bend`, `spec.bend`): a second entry
+`Compiler.compile(fs, p)` that takes facts; with no fact that holds `main` it is today's
+`Bytes.build`, by definition (`Law.NoFact`). A fact is `Fact.good{ks}`: the names of a book of
+its own in which each def is typed and live. The added law, stated and not proven
+(`Law.NoWrongResult`): when the facts are true of the book, and `main` on the input is typed
+in the book of each fact that holds `main`, a result of the module is one that the program
+gives. Its Lean form is `no_wrong_result` with one more hypothesis: a closed Bend term of the
+type `Facts.True` in the same book. So the solver and the compiler must be in one book.
+
+**The first use:** with a fact that holds `main`, a test whose other branch is "no result" is
+dropped in the code of defs. Measured on the compiler's own book: the module is 11.2% smaller
+and gives the same bytes; a compile is 2 to 4% faster, inside the noise. So the dropped tests
+are not where the time is. The large prize is one owner for a value of quantity 1 (update in
+place, free with no collector), which changes the runtime; it is not built.
+
+**Open:** `Fact` exists twice (`src/Solver/laws2.bend` and `Facts/impl.bend`), and one file is
+to own it; facts are all or nothing for what `main` reaches; the engine needs a twin of its
+call of `Bd.Known.made`, and the server a second type of command, since its `Cmd` is pinned;
+the laws of the new entry for sessions and for incremental compiles are not stated.
 
 ## 8. Speed and scale: where it stands
 
