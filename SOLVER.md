@@ -37,7 +37,7 @@ The plan of the proof of `Law.Meets`, by its parts:
 | --- | --- | --- |
 | `Law.Meets` from one hypothesis on `Compiled.prove` (the four operations, pages, sessions) | `src/Solver/proofs/meets.bend` | the compile, start and end laws and one tag of a question are proven; the page law is open, and `Law.Meets` is false as stated: see below |
 | The fast live check gives what the meaning gives | `src/Solver/Terms/proofs/live.bend` | proven (`live_back`), for names and a book that agree |
-| The evaluator's steps are reductions of the theory | `src/Solver/Terms/values.bend`, `src/Solver/Terms/proofs/machine.bend` | 12 step lemmas proven; `run_pars` is open, its statement is a comment at the end of the proofs file; see below |
+| The evaluator's steps are reductions of the theory | `src/Solver/Terms/values.bend`, `src/Solver/Terms/proofs/machine.bend` | proven: `run_pars` and `force_pars`, for a table that agrees with the book and names that are apart |
 | Conversion and fitting are sound | `src/Solver/Terms/proofs/conv.bend` | `same_conv` and `alike_conv` are proven from named hypotheses (`Forces`, `Peels`, `Parts`); `Parts` and the two on fitting are open: see the file's last comment |
 | The typing rules are sound | after their rewrite on values | not started |
 | The hypothesis on `Compiled.prove`, from the three parts above and the walk of `Prove.go` | | not started |
@@ -75,11 +75,12 @@ need the same shape.
 The proof of the evaluator found a defect in `Machine.run`: `Mode.on` gave the arguments
 that are left at a leaf of a case tree in the opposite order when two or more were left. It
 is fixed, and `on_keeps` in `proofs/machine.bend` is the lemma that failed before the fix.
-What the proof needs that is not there yet: `Compiled.of` does not check that a body is
-closed, and the machine unfolds a body that is not closed where the theory does not (the
-check of a def must ask it, as the kernel's `Def.Typed` does); different labels must have
-different names (`Names.Apart`); two lemmas on the kernel's substitution (`e0`, `e1` in the
-file); the cases of the walk of a case tree, of the meet, and of the dead let.
+`run_pars` is proven: a run of `Machine.run` that gives a value reaches the meaning of that
+value from the meaning of its start by steps of the theory. A hypothesis is used once in
+Bend2, so the theorem takes as many copies of each as the fuel (`Many`). What it does not
+say: nothing for a run that stops for fuel; nothing on the log. What it rests on that the
+code does not give yet: `Table.Agrees` asks that each body is closed, and `Compiled.of` does
+not check it. Still to show for conversion's proof: that a run keeps values well scoped.
 
 The proof of conversion: no defect was found in `conv.bend`. `same_conv` is false with no
 hypothesis on the values (two closures that differ only in what their environments do not

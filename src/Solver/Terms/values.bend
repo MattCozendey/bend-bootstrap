@@ -264,3 +264,15 @@ def Table.Agrees(ds: List<&2, Bk.Def>, ns: Sh.Names, tb: M.Table<T.Tm>) -> Type:
 # λ-match on the numbers of the labels, and the theory on their names
 def Names.Apart(ns: Sh.Names) -> Type:
   @i: T.Label -> @j: T.Label -> {T.Label.is_eq(i, j) == False{} : Bool} -> {Sd.Name.is_eq(Mn.Label.back(ns, i), Mn.Label.back(ns, j)) == False{} : Bool}
+
+# Hypotheses
+# ----------
+
+# n values of P. A hypothesis that is a function is used once, so a run of n steps takes n of
+# each one
+def Many(n: Nat, P: Type) -> Type:
+  match n:
+    case 0n:
+      Unit
+    case 1n+m:
+      Sigma<P, _ => Many(m, P)>
