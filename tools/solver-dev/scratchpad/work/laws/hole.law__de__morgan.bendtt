@@ -1,0 +1,2 @@
+law__de__morgan : ∀x0 : Bool -> ∀x1 : Bool -> {(Bool.not (Bool.and x0 x1)) == (Bool.or (Bool.not x0) (Bool.not x1)) : Bool} =
+  λ{}

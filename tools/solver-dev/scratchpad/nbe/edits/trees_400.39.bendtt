@@ -1,0 +1,2 @@
+ft153 : {(mirror (full +n9)) == (full +n9) : Tree} =
+  {==}

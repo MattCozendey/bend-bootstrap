@@ -49,9 +49,10 @@ const NO_ROOM = 0xffffffff;
 const STATUS: Record<number, string> = { 0: "end", 1: "out of memory", 2: "no result", 3: "do" };
 
 const PAGE = 65536;
-const ZEROS = new Uint8Array(PAGE);
 // 8 words that the runtime never uses (src/Compiler/Runtime/impl.bend), for the registers
 const REGISTERS = 8128;
+// where save puts the address of the end of the old space (Reg.top of src/Compiler/Native/impl.bend)
+const TOP = REGISTERS + 8 * 4;
 
 // A: all before the types; T: the types of the functions of a part; E: the tables; X: the entries
 // of a part; C: the head of the code; F: a function; H: the head of the names; M: those of a part
@@ -104,17 +105,17 @@ export const getSession = (module: WebAssembly.Module, snapshot?: Bytes): Sessio
   return session;
 };
 
-// the session between two turns: how many pages it has, in 8 bytes, and its memory up to the last
-// page that is not all zeros
-export const getSnapshot = ({ memory, save }: Session): Bytes => {
+// the session between two turns: how many pages it has, in 8 bytes, and its memory up to the end of
+// the old space. A room for no bytes comes first: the runtime collects for it as at the start of a
+// turn, and then each cell that the session needs lies before that end (the nursery is empty). The
+// words past it are free, and the runtime writes a free word before it reads it. Without the
+// memory for that collection, it throws
+export const getSnapshot = ({ memory, alloc, save }: Session): Bytes => {
+  if (alloc(0) >>> 0 === NO_ROOM) throw Error(STATUS[1]);
   save(REGISTERS);
-  const pages = Array.from(
-    { length: memory.buffer.byteLength / PAGE },
-    (_, k) => new Uint8Array(memory.buffer, k * PAGE, PAGE),
-  );
-  const used = PAGE * (pages.findLastIndex((page) => Buffer.compare(page, ZEROS) !== 0) + 1);
+  const used = Number(new DataView(memory.buffer).getBigUint64(TOP, true));
   const snapshot = new Uint8Array(8 + used);
-  new DataView(snapshot.buffer).setBigUint64(0, BigInt(pages.length), true);
+  new DataView(snapshot.buffer).setBigUint64(0, BigInt(memory.buffer.byteLength / PAGE), true);
   snapshot.set(new Uint8Array(memory.buffer, 0, used), 8);
   return snapshot;
 };

@@ -1,0 +1,2 @@
+mt190 : {(alltrue (full +n7)) == (.T, ()) : Bool} =
+  {==}

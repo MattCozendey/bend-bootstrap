@@ -1,0 +1,2 @@
+ft70 : {(alltrue (full +n9)) == (.T, ()) : Bool} =
+  {==}

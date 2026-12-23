@@ -1,0 +1,2 @@
+om1506 : ∀x0 : (Opt -Nat) -> (Opt -K1506) =
+  λx0 => (llen -(Pr -K1616 -Nat) x0)

@@ -1,0 +1,2 @@
+ln3179 : ∀x0 : (Lst -(Pr -K3179 -Nat)) -> Nat =
+  Σx0 : <Ka922, Kb922> -> (K922.arms x0)

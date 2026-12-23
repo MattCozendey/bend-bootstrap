@@ -1,0 +1,2 @@
+ub2050 : ∀x0 : (Bx -(Bx -(Bx -(Bx -K2050)))) -> K2050 =
+  λx0 => (ubx -K2050 (ubx -(Bx -K2050) (ubx -(Bx -(Bx -K2050)) (ubx -(Bx -(Bx -(Bx -K2050))) x0))))

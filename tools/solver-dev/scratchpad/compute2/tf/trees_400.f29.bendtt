@@ -1,0 +1,2 @@
+xf29 : {(mirror (full +n9)) == (full +n7) : Tree} =
+  {==}

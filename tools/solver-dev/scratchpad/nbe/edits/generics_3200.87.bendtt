@@ -1,0 +1,2 @@
+ub481 : ∀x0 : (Pr -K1085 -Nat) -> (Pr -Nat -K1085) =
+  λx0 => (ubx -K481 (ubx -(Bx -K481) (ubx -(Bx -(Bx -K481)) x0)))

@@ -1,0 +1,2 @@
+sw703 : ∀x0 : (Pr -K703 -Nat) -> (Pr -Nat -K703) =
+  λx0 => (swp -K703 -Nat x0)

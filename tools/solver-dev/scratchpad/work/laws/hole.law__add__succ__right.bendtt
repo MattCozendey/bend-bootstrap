@@ -1,0 +1,2 @@
+law__add__succ__right : ∀x0 : Nat -> ∀x1 : Nat -> {(Nat.add x0 (.Succ, (x1, ()))) == (.Succ, ((Nat.add x0 x1), ())) : Nat} =
+  λ{}

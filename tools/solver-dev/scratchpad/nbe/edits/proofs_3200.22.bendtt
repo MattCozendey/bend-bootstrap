@@ -1,0 +1,2 @@
+Ct767.cpy : ∀-x0 : Ct767 -> ∀-x1 : Ct767 -> ∀x2 : (Pair -(Cpy -Ct767 -x0) -(Cpy -Ct767 -x0)) -> ∀x3 : (Pair -(Cpy -Ct767 -x1) -(Cpy -Ct767 -x1)) -> (Pair -(Cpy -Ct767 -(.Cn767, (x0, (x1, ())))) -(Cpy -Ct767 -(.Cn767, (x0, (x1, ()))))) =
+  λ{(,): λ{.Cl767: λ{(,): λx0 => λ{(): (Ct767.cpy.leaf -x0 (Nat.cpy x0)); λ{}}}; λ{.Cn767: λ{(,): λx0 => λ{(,): λx1 => λ{(): (Ct767.cpy.node -x0 -x1 (Ct767.cpy x0) (Ct767.cpy x1)); λ{}}}}; λ{}}}}

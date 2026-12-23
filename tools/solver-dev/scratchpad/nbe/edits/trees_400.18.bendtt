@@ -1,0 +1,2 @@
+ft193 : {(alltrue (full +n12)) == (.T, ()) : Bool} =
+  {==}

@@ -1,0 +1,2 @@
+xt25 : {(mirror (full +n7)) == (full +n7) : Tree} =
+  {==}

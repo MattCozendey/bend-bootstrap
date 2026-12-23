@@ -1,0 +1,2 @@
+law__add__zero__right : ∀x0 : Nat -> {(Nat.add x0 (.Zero, ())) == x0 : Nat} =
+  λ{(,): λ{.Zero: λ{(): {==}; λ{}}; λ{.Succ: λ{(,): λx0 => λ{(): %{%(law__add__zero__right x0) : x1, x2 => {x1 == ((Nat.add x0) (.Zero, ())) : Nat}; {==} : {x0 == ((Nat.add x0) (.Zero, ())) : Nat}} : x1, x2 => {(.Succ, (x1, ())) == (.Succ, (x0, ())) : Nat}; {==}; λ{}}}; λ{}}}}
