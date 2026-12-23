@@ -2,10 +2,9 @@
 ;; ========
 ;;
 ;; Tests of kind b (bend2 skill): the Bend version of WASM against the spec,
-;; for the forms of br and br_table that the compiler emits and that no
-;; official test of the pinned commit runs (README 3.1). A law cannot
-;; state them: we know of no Lean or Bend version of the spec. Each expected
-;; result is the spec's (convert.ts).
+;; for forms of br, br_if and br_table that no official test of the pinned
+;; commit runs (README 3.1). A law cannot state them: we know of no Lean or
+;; Bend version of the spec. Each expected result is the spec's (convert.ts).
 
 (module
   ;; i counts the runs of the loop's body; br 0 goes back to its start, br_if 1

@@ -1,0 +1,224 @@
+// generate.ts BOOK: writes the files of src/Joining/Generated, all but Exists.lean, from BOOK, the
+// .bendtt file that `bend -o` writes for src/main.bend: the defs that the theorems of src/Joining
+// speak of, and the types of the laws. A theorem holds for a book that has these defs exactly, which
+// src/Joining/scripts/Trusted.lean checks. So run this when Trusted.lean says that main.bend's book
+// holds another def, then look at what changed: src/statements.txt says which theorems it changes.
+//
+//   bend src/main.bend -o main.bendtt
+//   bun src/Joining/generate.ts main.bendtt
+
+// imports
+
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { getArgs, getLake, REPO, run } from "../Shared/shared.ts";
+
+// types
+
+// a Lean file, and the name of its list of defs: of each file of these (its path in src/), all defs
+// but its laws, or the ones named; and the defs of which it has only the types, as laws. main is
+// for Trusted.lean, whose names are those of our code's own books (src/Joining/Impl.lean)
+type Version = {
+  readonly file: string;
+  readonly name: string;
+  readonly files?: readonly string[];
+  readonly defs: Readonly<Record<string, readonly string[]>>;
+  readonly types: Readonly<Record<string, readonly string[]>>;
+  readonly main?: boolean;
+};
+
+// constants
+
+// Base's defs have no file before their names
+const BASE = "";
+const VERSIONS: readonly Version[] = [
+  {
+    file: "Trusted",
+    name: "trustedVersion",
+    defs: {
+      [BASE]: ["Nat.is_le", "Empty", "Either.arms", "Either", "Or", "main"],
+      "Program/impl": ["Program.frames"],
+      "Wasm/impl": ["Wasm.Outcome", "Wasm.Engine.arms", "Wasm.Engine", "Wasm.holds", "Wasm.run"],
+    },
+    types: {
+      "Compiler/impl": ["Compiler.compile"],
+      "Compiler/spec": ["no_wrong_result", "no_other_failure", "enough_memory", "in_subset"],
+    },
+    main: true,
+  },
+  {
+    file: "Sessions",
+    name: "sessionVersion",
+    files: ["Session/impl", "Session/spec"],
+    defs: {},
+    types: {
+      "Compiler/spec": [
+        "no_wrong_trace",
+        "no_other_failure_in_sessions",
+        "enough_memory_in_sessions",
+        "in_subset_in_sessions",
+      ],
+    },
+  },
+  {
+    file: "Build",
+    name: "buildVersion",
+    files: ["Compiler/Link/numbers", "Compiler/Build/spec"],
+    defs: {},
+    types: {
+      "Compiler/Build/spec": ["the_log_is_the_truth", "every_function_has_the_right_origin"],
+    },
+  },
+  {
+    file: "Incremental",
+    name: "incrementalVersion",
+    files: ["Incremental/Engine/spec", "Incremental/impl"],
+    defs: { "Compiler/Build/impl": ["Own.arms", "Own"] },
+    types: { "Incremental/Engine/spec": ["incremental_equals_fresh"] },
+  },
+  {
+    file: "Compile",
+    name: "compileVersion",
+    defs: {
+      "Compiler/impl": ["Compiler.compile"],
+      "Compiler/Build/impl": ["Bytes.build", "Bytes.build.of", "Bytes.are_few", "Bytes.few.go"],
+    },
+    types: { "Compiler/impl": ["Compiler.fuel"] },
+  },
+  {
+    // with how the server reads a request and writes a reply, and what trusted_server asks
+    // (src/Joining/Server.lean)
+    file: "Server",
+    name: "serverVersion",
+    files: ["Session/Server/spec"],
+    defs: {
+      [BASE]: ["U32.lit4294967295"],
+      "Shared/shared": ["Byte.to_u32", "Word.pad"],
+      "Compiler/Native/impl": ["Nat.fits"],
+      "Session/Server/impl": [
+        "Cmd.arms", "Cmd", "Cmd.log.read", "Cmd.if", "Cmd.of", "Cmd.read", "Side.read",
+        "Reply.arms", "Reply", "Reply.put", "Put", "Put.number", "Bool.byte", "Choices.put",
+        "Made.arms", "Made", "Mades.put", "Side.byte",
+        "Live.arms", "Live", "Live.run",
+      ],
+      "Session/Server/proofs/after": ["List.of"],
+    },
+    types: {
+      "Session/Server/spec": [
+        "a_client_has_the_fresh_module",
+        "a_module_has_a_last_part",
+        "the_server_tells_the_log",
+        "an_untouched_group_is_not_optimized_again",
+      ],
+      "Session/Server/proof": ["serves.same"],
+    },
+  },
+];
+// the files whose names Trusted.lean has without their prefix, as the Lean versions of our code have them
+const STRIPPED = ["Shared/shared", "Book/impl", "Eval/impl", "Wasm/impl", "Program/impl", "Compiler/impl"];
+const OWN = ["Eval/Generated/Eval", "Book/Generated/Reader", "Program/Generated/Program", "Program/Generated/Need"];
+const NAME = /\w[\w.]*/g;
+
+// functions
+
+// what `bend -o` puts before the names of a file's defs
+const getPrefix = (file: string): string => (file === BASE ? "" : `${file.replaceAll("/", "_2f_")}_3a_`);
+
+// the names in the book of the defs that a record gives for each file
+const getNames = (defs: Version["defs"]): readonly string[] =>
+  Object.entries(defs).flatMap(([file, names]) =>
+    names.map((name) => getPrefix(file) + name.replaceAll("_", "__")),
+  );
+
+// the names of a version's defs, and of its laws, in the book whose defs have these names and texts;
+// and what it uses: the texts of the defs, and the types of the laws
+const getChosen = ({ files = [], defs, types }: Version, texts: ReadonlyMap<string, string>) => {
+  const laws = files.flatMap((f) =>
+    [...readFileSync(join(REPO, "src", `${f}.bend`), "utf8").matchAll(/^law (\w+):/gm)].flatMap(
+      ([, law = ""]) => getNames({ [f]: [law] }),
+    ),
+  );
+  const all = [...texts.keys()].filter(
+    (name) => files.some((f) => name.startsWith(getPrefix(f))) && !laws.includes(name),
+  );
+  const only = [...getNames(defs), ...all];
+  const typed = getNames(types);
+  const uses = [...only, ...typed].map((name) => {
+    const text = texts.get(name) ?? "";
+    return typed.includes(name) ? text.slice(0, text.indexOf("\n")) : text;
+  });
+  return { only, typed, uses };
+};
+
+// the names in the book, with a prefix, that these Lean versions or these texts have
+const getUsed = (book: string, uses: readonly string[]): readonly string[] => {
+  const prefixes = STRIPPED.map(getPrefix);
+  const own = new Set(
+    OWN.flatMap((file) =>
+      [...readFileSync(join(REPO, "src", `${file}.lean`), "utf8").matchAll(/"([^"]+)"/g)].map(([, name]) => name),
+    ),
+  );
+  const used = new Set(uses.flatMap((text) => text.match(NAME) ?? []));
+  return [...new Set(book.match(new RegExp(`(?:${prefixes.join("|")})[\\w.]+`, "g")))]
+    .filter((name) => used.has(name) || prefixes.some((p) => name.startsWith(p) && own.has(name.slice(p.length))))
+    .sort();
+};
+
+// seen, and the defs of Base that these texts need
+const getBase = (
+  uses: readonly string[],
+  texts: ReadonlyMap<string, string>,
+  seen: ReadonlySet<string> = new Set(),
+): ReadonlySet<string> => {
+  const next = new Set(
+    uses
+      .flatMap((text) => text.match(NAME) ?? [])
+      .filter((name) => texts.has(name) && !name.includes("_3a_") && !seen.has(name)),
+  );
+  return next.size === 0
+    ? seen
+    : getBase([...next].map((name) => texts.get(name) ?? ""), texts, new Set([...seen, ...next]));
+};
+
+// side effects
+
+const [bookArg] = getArgs("BOOK");
+const file = resolve(bookArg);
+const book = readFileSync(file, "utf8");
+// a def is two lines: its name and its type, and its body
+const texts = new Map(
+  [...book.matchAll(/^(?:opaque )?(\S+) : .*\n.*$/gm)].map(([text, name = ""]) => [name, text]),
+);
+const chosen = VERSIONS.map((version) => ({ version, ...getChosen(version, texts) }));
+const base = getBase(
+  chosen.filter(({ version }) => !version.main).flatMap(({ uses }) => uses),
+  texts,
+);
+const missing = chosen.flatMap(({ only, typed }) => [...only, ...typed]).filter((name) => !texts.has(name));
+if (missing.length > 0) {
+  console.error(`${file} has no ${missing.join(", ")}`);
+  process.exit(1);
+}
+
+[
+  ...chosen.map(({ version, only, typed, uses }) => ({
+    output: version.file,
+    NAME: version.name,
+    ONLY: only.join(","),
+    TYPES: typed.join(","),
+    ...(version.main
+      ? { NAMES: getUsed(book, uses).join(","), STRIP: STRIPPED.map(getPrefix).join(",") }
+      : {}),
+  })),
+  // what the defs of the others need of Base, all of it: what they say depends on it
+  { output: "Base", NAME: "baseVersion", ONLY: [...base].join(",") },
+].forEach(({ output, ...env }) =>
+  run(
+    getLake(["lean", "src/Shared/scripts/Defs.lean", "--", "--tstack=4194304"], {
+      BOOK: file,
+      SOURCE: "src/main.bend (src/Joining/generate.ts)",
+      OUTPUT: join(REPO, "src/Joining/Generated", `${output}.lean`),
+      ...env,
+    }),
+  ),
+);

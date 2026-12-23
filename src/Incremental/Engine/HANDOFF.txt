@@ -1,0 +1,58 @@
+ENGINE: STATE OF THE WORK
+=========================
+src/Compiler/Build/impl.bend        a book to a module, in layers (fresh compile, both refusals)
+src/Incremental/Session/impl.bend   the engine: Engine.open, load, edit, compile, log
+src/Incremental/Session/spec.bend   law 1 (incremental equals fresh)
+src/Incremental/Session/proof.bend  its proof. No law is open below it
+src/Session/Compile/impl.bend       the server: Server.step(server, command) -> Turn.halt | Turn.do, and the bytes
+                                    of commands and replies
+
+HOW IT WORKS
+- Build: Defs.of (defs without type and opacity, by name) -> signatures (Nv.Sigs.of) -> Iface (Fc.Info, and the names
+  in the term when the def is small) -> Out (object, log, names that it comes from). Each side of a def (call, value,
+  tree) is a home with its own object. The optimizer gets only Scope.of(names of the def, ifaces). A program is what
+  Program.walk collects from the start on, round by round.
+- Tables of the engine: ds, kn as in Build; es: for each def the names that it uses and its three objects; us: name ->
+  defs that use it; ws: name -> defs that look at it to see whether they are primitives. An edit finds the defs that
+  differ, does their Iface again, and drops the objects of the users of those that differ. Nothing is compiled before
+  the next compile asks for it.
+- The last program (Last): the linked program, its homes with rank and parent, the start, the odd homes (those that name
+  hidden functions of others), and the names whose objects went since then.
+- A compile: the search (Loss, Doubt, Hold) proposes the homes that come and go. The search is not trusted:
+  Homes.are_program tests what it proposes, and when the test says no the program is walked from nothing.
+  Then Linked.step gives the new program, and Step.patches the pieces that the host needs.
+- Too large: the program without the optimizer, else one that says "memory". The engine keeps nothing of these.
+
+THE PROOF OF LAW 1
+laws.bend has the parts, each one a law: A one_module, B the_host_has_the_module, C the engine, D its tables,
+E programs as sets of homes, F what a program is after any turns. session.bend, law_compile.bend and law_steps.bend
+make law 1 from A, B and C. In B, the functions of a home that does not go out stay as they are: quiet_home.bend.
+A state is given by the list of its operations (ops.bend) and turns (turns.bend), because
+a function can be used only once in a proof: so each fact "for all names" is a def by induction over the list.
+
+WHERE BEND IS SLOW
+Lk.Pages.depth() is 21, and two terms that contain it and are not written alike make Bend go through 2^21 pages. The
+same holds for the functions of the runtime. So state a fact for a variable, put the constant in at the end, and
+rewrite with an equality until both sides have one text. Two names for one type in {a == b : T} count as different too.
+
+TESTS (not in the repo: scratchpad/engine of the session)
+pfuzz.ts (random commands to the server; what the host joins against a fresh server), live.sh (builds that server),
+edits.ts and parts.ts (times).
+
+THE SWITCH (src/main.bend belongs to the main session)
+1. delete src/Incremental/Engine, src/Incremental/Trie, src/Session/Server;
+2. move src/Incremental/Session to src/Incremental/Engine and src/Session/Compile to src/Session/Server; only the
+   import of the engine in the server changes;
+3. src/Incremental/impl.bend keeps DefDelta and Book.apply_deltas (with what they need); the rest and proof.bend are
+   used by src/Supercompiler and src/Backend/Router only, and go with them;
+4. src/main.bend: EngineProof is the new proof file; TrieProof and SessionServerProof go; Build's proof file comes in.
+
+THE TIME OF A BATCH COMPILE (open; after the proofs)
+self.book took 80 to 100 ms more with the new linker than with the old one, of about 2600 ms (measured 14:20 to 15:00
+on a loaded machine; measure again on a quiet one before a change). Where it goes:
+- about 40 ms are the step from nothing: Changes.sets asks for the page of each function, and each number goes into the
+  tries of the members one by one (Members.numbers). For a program from nothing neither needs the general way.
+- the rest is that the code is written in the order of the hashes, so it is cold in the cache.
+What costs more in each batch compile, with both linkers: the module as one list of bytes, 2.2 million cells. Written
+alone it takes about 300 ms, two thirds of it in the collector. When the batch compiler gives the module in pieces, as
+the server does, most of this goes away. That is a change of src/main.bend.

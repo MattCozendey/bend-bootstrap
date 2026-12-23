@@ -1,0 +1,17 @@
+PACKAGE "reader" (laws book.size, book.nodes, few.yes and few.no of reader_spec.bend)
+====================================================================================
+DONE. chk.sh: reader_took.bend ok=48 fail=0, reader.bend ok=37 fail=0, reader_few.bend ok=14 fail=0, each in 0.2 s or
+less; preflight: 0 issues. The laws reach no open law. The Lean kernel accepts them too: a book with only what the first
+two reach checks in 2 s, and one with what the last two reach in 7 s.
+
+- reader_took.bend  read.took: the bytes of a book are T.Defs.bytes(ds, 0n), exactly. X.bytes(x, a) counts two for each
+                    token that made x, and a more; the parts stand as on the reader's stack. X.adds: a token of Book.read
+                    adds two. top: one eliminator for the kind of the item on top of the stack, so that a token lemma
+                    is one expression for each item that it pops, and not nine cases.
+- reader.bend       X.size: X.bytes(x, a) <= the nodes of the data form + a. X.node: 2 * the nodes of x + a <= X.bytes(x, a).
+                    One lemma for each shape of a constructor (Li.lin).
+- reader_few.bend   Bd.Bytes.are_few(p, 0). The induction runs over a number i <= 2^26 - 1, which has 32 bits, and
+                    U32.inc(U32.from_nat(i)) is U32.from_nat(1n+i) by definition. M, the U32 2^26 - 1, is a variable in all
+                    lemmas: the checker must never unfold U32.to_nat of a literal.
+
+Nothing comes from the old compiler: src/Compiler/need_big.bend can go away.

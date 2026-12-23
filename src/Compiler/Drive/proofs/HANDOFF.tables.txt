@@ -1,0 +1,47 @@
+Drive, package "tables": the laws of tab_spec.bend
+==================================================
+
+DONE   all 22 laws. Each file checks alone with chk.sh (fail=0) and uses no open law.
+LEFT   nothing.
+
+FILES (each imports only files above it)
+- tab_kit.bend     small tools: pairs, Bools, lift/lift2 (a function of a Maybe that gives nothing for nothing), Spot
+                   (where the entry of a name is, seen from the last one), More (an environment with more values).
+- tab_less.bend    Less(p, q): each name that stands for a value in p stands for the same one in q. A table that grows
+                   and a hole that becomes known are both so. L.sym, L.syms, L.node, L.frs, L.run, L.pos: what a symbol,
+                   a list, a node, frames, a Run and a state stand for stays.
+- tab_names.bend   THE LAWS sym.grow to atoms.ok. look (look.ok with a value that can be used many times), cons.use,
+                   con.look (a list of values taken apart), vals.at, imm.den (a constant at an atom, closure or not).
+- tab_nat.bend     Le and sums; cost, own, one: the words of a list, of a value, of an entry of a list.
+- tab_tpl.bend     TabIs(t, hole, kd, us, ys, p): the names of the template's table t stand for p, when the block gets the
+                   values us, which are ys in K. hole: the block gets one more value first, which t does not know.
+- tab_abs.bend     Out(b, G, x, env, r, hole, q, w): what is known of the template b while the optimizer visits symbols of
+                   a state with the names r: the values that b captured have at most w words, its names stand for some
+                   p with Less(q, p), and G(p). A name that is missing is one that K has; a template that is not ok says
+                   nothing. then: one run after another. visit.ok: one symbol.
+- tab_syms.bend    syms.ok, THE HEART: the symbols that Abs.syms gives stand in the template for what the symbols of the
+                   state stand for.
+- tab_frs.bend     frs.ok: the same for Abs.frs. frs.words: the words of the lists of some frames, by those of K's frames.
+- tab_made.bend    THE LAWS fun.tpl, pap.tpl, exp.tpl.
+- tab_push.bend    THE LAW pushes.ok.
+- tab_known.bend   a block with a hole gets its first value (known.less, fits.fill). pos.mk, fits.mk: the place and the
+                   words of a block (T.Jumps) from those of its body.
+- tab_first.bend   right.use: the two kinds of entries of a right table. Few(kd, p, ss, w): ss stand for values of at most
+                   w words; first.zero, first.one, first.up: the first values of a template are so.
+- tab_start.bend   THE LAWS eval.starts, ret.starts.
+- tab_call.bend    THE LAW app.starts. syms.snoc, args.snoc: one more value for a function.
+- tab_join.bend    THE LAW join.ok.
+- tab_grew.bend    Grew(b, c, lo, hi): a template keeps its first atoms, and the names of its first values, while it grows.
+- tab_within.bend  size: the words of the values at some atoms. within.size: atoms within a list, each one once, have at
+                   most the words of the list (Dr.Atoms.within).
+- tab_go.bend      THE LAW go.ok.
+- tab_right.bend   tab.right: the table of a right template is right (R.TabOk) where its block starts.
+- tab_begin.bend   THE LAW start.ok.
+
+NOTES
+- The fuel of Dr.Abs.syms is 100000: each time that the checker compares two terms with it, that takes a second or two.
+  fun.any, pap.any, exp.any, push.any and go.any are about any fuel, so each law compares it once or twice.
+- A new case of Dr.Abs.ent or Dr.Abs.nam needs a case in tab_abs.bend (ent.ok, new.ok) and in tab_grew.bend (ent.grew,
+  new.grew). A template that fails (Dr.Abs.fail) needs nothing: fail.any, fail.grew.
+- A new kind of node needs a case in L.node (tab_less.bend), N.known.grow (tab_names.bend), S.node.kids (tab_syms.bend) and
+  Ri.node.clean, Ri.kind.of, Ri.none.ent (tab_right.bend).

@@ -1,0 +1,62 @@
+PACKAGE "calls" (laws of act_spec.bend: call.ok, args.ok, code.calls; info.code of info_spec.bend)
+==================================================================================================
+DONE. Each file checks alone with tools/bend-synth/chk.sh (fail=0), and uses no open law.
+
+FACTS ON K (each file imports only files above it)
+- call_on.bend     K looks into no frame before it gives a value to it. step.on: one step above the frames kf; run.on:
+                   a run. gets.on: a run with no frames that ends with v gives v to any frames kf, and its last block
+                   holds v and kf (Gets). holds: the state whose step ends a run is the end of a block with that value.
+- call_defs.bend   found(ds, k): the book has no def k, or its first one has the body v, and then K's def is
+                   code(ds, k, v) and what Build knows is info(ds, k, v). FACTS 1a fun.flags, run.flags; 1b info.code
+                   (the law).
+- call_const.bend  FACT 1b const: a def that Build gives as the constant x: x stands for a value y (Den: as D.Imm.den and
+                   as D.Val.den), and K's code of the def gives y to any frames.
+- call_few.bend    FACT 1c few: with the arguments xs, of the flags d and pr, at most as many as Info says, the call
+                   gives Val.pap{k, e, xs} to any frames; e: the flag that comes next. Fits(ds, r): the list r has an
+                   argument for each flag of ds.
+- call_num.bend    numbers as terms and as values; comparisons (rev, word.nat). Does.val(d, x, y): the value that
+                   Dr.Does.named stands for; Arith.val(a, xs), Arith.fits(a, xs): the same for the arguments of a call.
+                   r.*: this is what each primitive gives.
+- call_prim.bend   has: a def that Prims takes for p has the body of p. k.*: K's call of each of the 42 primitives.
+- call_arith.bend  FACT 1d arith: Build says that the def k is the arithmetic a: on numbers xs with Arith.fits(a, xs),
+                   K's call gives Arith.val(a, xs) to any frames. arith.live: all arguments of such a def are live.
+- call_held.bend   gave: Gets in a run of the relation: the run is at Cd.Step.ret(v, kf) after more steps, and there
+                   R.Held(x, m, 0n, R.Hands(v, kf)).
+
+preflight.ts reports "takes 0 argument(s)" for the laws of Prims/spec.bend in call_prim.bend: their types are defs (One,
+Two), which it does not unfold. The checker accepts them.
+
+THE LAW args.ok
+- call_take.bend   Dr.Args.take: Took says what each answer means for the list xs of K. zip(ds, vs): the values vs as
+                   arguments; Same(ds, vs): one value for each flag. next.flag: the flag that Drive reads is the next one.
+- call_words.bend  words of lists: one(v), all(v) (each value alone), in(v) (inside a value). held.by: from one bound on
+                   held words to another one. snoc.le, snoc.ge: a list with one argument more. all.zip, all.one.
+- call_state.bend  a state with Dr.Run.args or Dr.Run.app taken apart (args.use, app.use) and built (st.args, st.app);
+                   enter.ok (Dr.St.enter), stay.ok (Dr.St.stay).
+- call_does.bend   does.ok: the name that Dr.Does.named gives stands for Does.val. Num(t, s, x, r, z): the symbol s is the
+                   number z, and a constant is stored as one. Big(v, x): K held v; few.ok: so R.Few holds. prim.kind: the
+                   kind of what a primitive gives. look.old: an old symbol looks the same in a table with one name more.
+- call_fit.bend    Dr.Look.fit for one argument; call_calc.bend: Dr.Args.fit for all, the guard (guard.ent), and arith.ok
+                   (Dr.St.arith).
+- call_ret.bend    ret.ok (Dr.Named.ret): the frames get the value that K gave (Gave of call_held.bend).
+- call_goes.bend   calls.ok: a call of the code c with the flags ds goes to Dr.Def.entry(ds, c), with R.Calls.
+- call_args.bend   few.ok, part.ok, small.ok, inline.ok, tail.ok, and THE LAW args.ok.
+
+THE LAW call.ok
+- call_fun.bend    values that are no function (No): what a node, a sort or a constant says of them. K is stuck on them.
+- call_app.bend    At: a state that calls u with v. tail.ok (Fin.app), pap.when (a def on a list of arguments), fun.when
+                   (a function whose code is known), glo.ok (a def by its name), args.snoc (Dr.Args.snoc); sym.con: a name
+                   or a constant is no list with a value. name.ok has one case for each node and sort; THE LAW call.ok.
+
+THE LAW code.calls
+- call_jump.bend   jump. Next: the parts of the next state that do not depend on what it does. The two rows that end with
+                   jump.tail take 2 to 5 s: Bend compares Drive's fuel one by one there.
+- call_code.bend   app, call, apply (first.call, first.eval, none.ok) and THE LAW code.calls. rest.below, rest.words: the
+                   frame that gives the rest of a list of arguments.
+
+WHAT TO CHANGE WHEN THE RELATION CHANGES
+- R.Known of a node: node.no (call_fun), name.ok (call_app); pick and prim: pick.ok and prim.ok (call_does).
+- a part of R.EntOk: num.ent, ent.built, ent.term (call_calc), one.fit (call_fit), look.ok (call_app), part.ok (call_args).
+- R.StOk: ok.use of code_st.bend, then st.args, st.app and enter.ok (call_state).
+- R.End.is of call: end.ok (call_args) and calls.ok (call_goes); of app: app.end (call_app).
+- R.Guard.is: guard.ent (call_calc).

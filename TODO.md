@@ -1,150 +1,363 @@
 # TODO
 
-The plan for the fast compiler, and every decision taken on the way. README.md reigns over this file; where they
-disagree, README.md is right and this file is out of date.
+Neon's plan for the fast, incremental, traceable, multi-agent Bend2 supercompiler.
+`README.md` reigns over this file; where they disagree, `README.md` is right.
 
-## The goal
+## The Four Axes
 
-A fast, incremental and traceable Bend toolchain, written in Bend end to end, that satisfies README 2.5 for every
-program. Speed comes first: the compiled code, and the compiler itself (it compiles itself). The current compiler
-stays whole, with its proofs, as the fallback of the new one.
+Every piece of work on the supercompiler is judged on four axes: speed, scale, incrementality and traceability. All of it must be proven.
 
-## Steps
+The owner's words on the four axes:
 
-1. **Done** (PR #8). The Wasm model accepts custom sections and skips them.
-2. **Done** (PR #9). The compiler writes a name section, so profilers show Bend names for Wasm functions.
-3. **Done** (PR #9). The self-hosted compiler, profiled compiling itself in Bun (9.7 s), spends its time in:
-   copying and walking terms, about 45%; the machine's loop, 32%; making and freeing cells, about 17%; native code
-   of compiled defs, under 5%. Steps 5 and 6 aim at these numbers.
-4. **PR open: [MattCozendey/bend-bootstrap#10](https://github.com/MattCozendey/bend-bootstrap/pull/10)** (branch
-   `claude/new-compiler`, one commit). The Wasm model becomes nearly all of WebAssembly 3.0: i32, i64, f32, f64,
-   v128 with relaxed SIMD, references, tables, globals, multiple memories, memory64, bulk memory, tail calls,
-   exceptions; not Wasm GC or imports (declined for now).
-   - Layout: `src/Wasm/impl.bend` on `src/Wasm/shared/` (decode, valid, exec) and `src/Wasm/shared/shared/`
-     (syntax, memory, num); the old model is `src/Wasm/i32/impl.bend`, which the old compiler's proofs use.
-   - `src/Wasm/spec.bend`'s claim `simulation` (proven in `src/Wasm/proofs/`): on every module the old model runs,
-     the new one gives the same outcome. Through it the laws hold of the new model; their engine takes 64-bit pages
-     and bits (Bend laws and their Lean forms, approved).
-   - Checks: cached verdict, and `selfhost.ts` (fresh `Book.check` of 24,448 defs: ALL PROOFS CHECK; Trusted;
-     `main.wasm`, a fixed point). Milestones 1 to 3 ok (57,152 assertions passed, 0 failed, 0 not done, both choice
-     settings; all 151 forms run), 4 ok (the model and a real host agree), 5 ok (2,300 generated modules, 0 mismatches
-     with the reference interpreter). The Statements check of CI fails on purpose (six fingerprints, approved).
-   - Readings of the spec and two interpreter changes made after the owner's review are listed in the PR.
-   - This session stopped after step 4, as the owner asked. Steps 5 to 7 start in a new session.
+> I WANT a self hosted bend2 supercompiler that supersedes the old one and has first-class support for incrementality, traceability, speed and scale.
 
-5. **Planned.** Choose the runtime by measurement, on Bun (JavaScriptCore) and V8, on the compiler's own hot paths:
-   a heap in linear memory (64-bit tagged words, nodes sized by their fields, reference counting with reuse in
-   place) against a Wasm GC heap; term representation and calling convention (values as arguments, no copying of
-   terms at calls); closures through `call_ref` against `br_table` dispatch; SIMD for byte lists, hashing and
-   equality. The winner is proved; the others are only measured.
-6. **Planned.** The new backend, the canonical compiler, with the current one as fallback:
-   - A router sends each program to the new backend when it handles it, and to the current compiler otherwise.
-   - Native code for every def over step 5's runtime; proofs that it simulates Eval per compiler rule and per
-     runtime routine; the "enough" bounds of README 4.2.
-   - The fuel-driven optimizer (see below).
-   - `Program.memory`'s cap rises from 2^16 pages to 2^48 only if the new backend handles every program (see below).
-7. **Planned.** Incrementality and throughput inside the compiler: interned names, persistent maps, interface and
-   body hashes (a caller depends on its callees' interfaces only, so editing a body recompiles that def alone),
-   then sessions (the state stays in the instance between calls). Sessions change README 1.3, 1.6 and 3.1, and
-   2.5's laws gain a session form. Possibly in the same step, effects: a program that does more than turn its
-   input bytes into output bytes. How is to be decided; they change README 1.3 and 2.5 as sessions do, so the two
-   are designed together, with the owner first.
-8. **Later.** A checker that is also a synthesizer, under parable's Solver Contract (its files copied here, not a
-   submodule). See below.
-9. **Later, not now.** Our own frontend (parser and elaboration), which replaces README 1.4. It defines what `.bend`
-   text means; properties such as printing and reading back are proved. Possibly with the owner's own syntax, a
-   customized surface syntax for Bend; what it looks like is the owner's to decide.
-10. **Later.** Parallelism needs a target beyond Wasm 3.0 (the pinned spec has no threads): native, or Wasm threads
-    once standardized, with its own README 3.x.
+> You must treat these religiously: speed, scale, traceability, incrementality.
 
-Steps 5, 6 and 7 go in one PR, on a branch from step 4's.
+> Scale, speed, traceability and incrementality are all absolutely necessary and nearly sacred.
 
-## Decisions
+> Remember to obsess over speed, scale, incrementality via session and traceability. Am I crystal clear? All of it proven with the decided laws. We want a MIRACULOUS supercompiler.
 
-- **Engine.** `Wasm.Engine{pages: Word(64n), grows, accepts, calls, bits}`.
-  - `pages` is a `Word(64n)`: engines up to 2^64 pages are modeled.
-  - `grows` answers every `memory.grow` and `table.grow`, in order.
-  - `bits` are the engine's choices where the spec leaves a value open, read in order, False past the list:
-    - the relaxed SIMD parameters, read once at instantiation and fixed for the run (11 bits);
-    - each NaN result's sign and, for an arithmetic NaN, its payload;
-    - relaxed min/max NaN signs and relaxed_trunc's free lanes.
-- **Laws.** `no_wrong_result` and `in_subset` do not change. `no_other_failure` and `enough_memory` gain
-  `for +x: List<&2, Bool>`, take `Wasm.Engine{m, gs, a, cs, x}`, and their `m` becomes a `Word(64n)` (approved).
-- **README 3.1.** Its list of engine choices ("memory + call stack + module") gains the engine's other choices
-  (`bits`). Written in the owner's style; the owner reviews it.
-- **`Program.memory`'s cap** stays at 2^16 pages while the old compiler (32-bit memory) can still compile a
-  program. README 4.2 forbids "enough" to depend on which compiler the router picked, so the cap rises to 2^48
-  pages only when the new backend handles every program.
-- **Readings of the spec** (the PR lists them for review):
-  - relaxed_trunc's second result is undefined in the text (`\mathbf{R}`): any value (a superset);
-  - `NaN(n)` in relaxed min/max: the payload n, the sign free;
-  - `fma(-0 * 5, -0) = -0`, as IEEE 754's fusedMultiplyAdd;
-  - promote and demote of a non-canonical NaN may give any arithmetic NaN;
-  - lane indices are one byte, as the spec says (the reference interpreter reads an LEB128 u8): a lane byte of 0x80
-    or more is refused.
-- **Proofs.** Verdict per PR with the kernel's cache; `FRESH=1` before anything merges to main. A run out of fuel in
-  the kernel is no hole in bend2: the proof is rewritten so the kernel finishes.
-- **Reviews.** One cross-area sweep at the end of a PR, not per area. Wasm tests are allowed without asking.
-- **PR descriptions** state the step, the whole goal, how the PR builds toward it, and any change of plan.
+> Have I obsessively, religiously thought about speed, scale, incrementality and traceability and have I proven all that I could? [...] is a compile miraculously as fast as I could conceive? Have I missed ANY low obvious hanging fruits that I wouldn't otherwise add, but on second thought I actually can because of formal verification gates?
 
-## The fuel-driven optimizer (step 6)
+> of course, miraculous likely requires some alien algorithms gated by many human unreadable shit that empirically performs good. so code quality isn't necessary and human readability is only necessary to law statements. the goal is PROVEN statements that define what i want, actually proven.
 
-- An `optimization_fuel` beside the run's fuel. It is an upper bound: the optimizer spends what it likes, none
-  included; with 0 the compiler compiles as today. The laws hold for every value of it.
-- Each def is kept or reduced, by rewrites that preserve Eval's result: inlining, beta reduction, constant folding,
-  case of a known constructor, specialization to constant arguments. A cost measure (steps per call, and size within
-  the "enough" budget) keeps only rewrites that do not make a def costlier. A def is done when it is stable or the
-  fuel is out; mutually recursive defs go together, by strongly connected component. The result is deterministic.
-- Proofs: each rewrite preserves the result of Eval (confluence is proved in the Lean file; a standardization
-  argument covers rewrites where Eval would not reduce, stuck terms included); a size budget keeps the program within
-  `Program.need`.
-- Traceability: each optimized def keeps its origin; the name section names the original def; profiles charge
-  inlined code to its caller; an optional rewrite log says which rule fired where, and from which def.
-- Incrementality: a def's cached result is keyed by its body, the bodies it read while reducing (its read set) and
-  the fuel; a change redoes only the results whose read set holds it; an identical result stops recompilation there.
-- The same budgeted reduction serves the checker's conversion check and the synthesizer later (step 8). The checker
-  checks the program as written; the optimizer runs after it.
-- Target, to decide in steps 5 to 7: a supercompiler. The rewrites above make a budgeted partial evaluator; a
-  supercompiler adds driving (it evaluates through unknown values too: at a match on an unknown, one branch per
-  constructor, each knowing what it matched), folding (a configuration seen before, up to renaming, becomes a new
-  recursive def: fusion and deforestation, which remove intermediate data) and generalization. The optimization
-  fuel is its whistle: the termination guarantee. Folding is where the proof costs: it can turn a program that
-  ends into one that loops, so each fold needs a justification (for example by Sands' improvement theorem), since
-  the laws ask for Eval's result on every program. Step 3's profile spent about 45% of the time copying and
-  walking terms, which fusion targets.
+The goal of this plan:
 
-## Fuels
+A **miraculously fast end-to-end Bend2 supercompiler written in Bend2 and proven by Bend2**; with
+**incrementality, traceability, scale, and speed** in mind from day 1, with **maximum iterability
+for multi-session agents**; with a **custom-syntax synthesizer–refuter combo** (integrating `parable`'s Solver Contract, native in-session linting/formatting, and a rich
+capability-secured `std://` standard library—`std://base`, `std://eval` proof-carrying mobile code,
+`std://https/...`, `std://ws/...`, collections, etc.). **Obsess over these factors every time for
+every component—never let any of them slip.**
 
-- Two fuels, and no option that sets both: the checker's fuel decides which programs are accepted; the
-  optimization fuel decides only how fast the output runs. One must never change the other's result.
-- Parsing and translation to Wasm take no fuel: each ends by structure.
-- The optimization fuel is a budget per strongly connected component, not one budget for the whole program, so a
-  change to one def cannot change how much fuel another def gets.
-- The parser does two things, and only the second takes fuel:
-  - It chooses the core term of the source: any core term that means what the source means (the frontend's own
-    proof, step 9). Choosing the best one is free. Pattern-match compilation is the main case: nested patterns can
-    become a decision tree with duplicated arms or a compact one, and only the parser sees the source patterns.
-  - A rewrite of that core term (constant folding, a dead branch) belongs to the optimizer and spends the
-    optimization fuel. The optimizer alone, on the parsed program, defines the result; the parser may do a rewrite
-    early only when the result stays the same. Doing it early makes the compiler faster, never the output.
-- A rewrite must keep Eval's result on every program, unchecked ones included (README 2.5). Some need more than
-  the term's shape: a match whose arms are all equal can drop the match only when its scrutinee is known to reduce
-  to a constructor (for example on the typed path, after the checker of step 8); on a stuck scrutinee Eval gives
-  no result, and the compiled program must not give one either.
-- The checker's normal forms are cached by term and budget, and the optimizer starts from them: two fuels, one
-  reduction of each def.
+PR #12 built the backend. It put the new backend in the place of the proven compiler that was in `src/Compiler/`, and deleted that one. There is no fallback.
 
-## The checker (step 8)
+The owner's order for the next work:
 
-- A Bend2 checker that is a solver under parable's Solver Contract (`src/solver_contract/`, copied):
-  - a world is a filling of the book's holes (a book with no holes has one);
-  - a constraint position is a def's name; its constraint holds when the def is well-typed in the declarative
-    `Typed` relation, ported from the Lean file and joined to it, as README 2.2 did for Eval;
-  - a question tags each def `obey` or `ignore`, so checking only what changed is one question;
-  - `found` with a witness is a filling (synthesis), and with no holes means accepted;
-  - `none` with a core is a set of defs whose obligations cannot all hold, a type error proved real;
-  - `unknown` is always allowed (out of fuel, or undecided); sessions, pages and fuel give incremental checking.
-- README 2.5 stays as it is: the compiler runs the checker. Programs it accepts take a typed path (no tag checks,
-  more native code); the others take the tagged path. The checker's fuel is the option that controls its cost, which
-  is compile time only; there is no option to assume a program was checked elsewhere.
-- The README gains an item that states the checker against the contract.
+> The first time to compile thing is unacceptable. The next PR must smash this.
+
+> get delusional while keeping the frozen statements true. Human readability is a non factor and ugly code if proven is more than welcome. First time to compile must be ORDERS of magnitude faster. Aim for at least 10x
+
+> Also, to aim for 10x to 100x
+
+The aim is a first compile that is 10 to 100 times faster. "The frozen statements" are the texts of the 15 laws and of the Lean theorems whose fingerprints are in `src/statements.txt`.
+
+> This thing is supposed to be honed to perfection and delusion by itself (the whole system must)
+
+Whoever reads this file, a person or an agent, is expected to hone the supercompiler without being told each step: to measure, to think of ideas of their own, to build, and to prove.
+
+The lists of tasks in this file are not complete. A reader may think of ideas of their own for speed, scale, incrementality and traceability, and may follow them, also when an idea costs a large rewrite, as long as the frozen statements stay true and the result is proven.
+
+After the dictionary come three regions: what comes immediately next, what has no decision yet, and what comes for sure after that. Two parts for reference follow: what exists, and the decisions from before PR #12. The notes, prototype patches and measuring scripts behind the tasks are on the branch `claude/determined-brown-ayy6zi-group4`, in the folder `handover/`; where a task has a note, it names it.
+
+---
+
+## Dictionary
+
+Each term has one sense in this file. An entry says what the thing is, and no more.
+
+- **Supercompiler:** the whole system. It takes source code and compiles it, in many sessions.
+- **Parser:** the part that reads source code.
+- **Solver, also called the checker:** one part. It takes a formula and a query. The query asks for a candidate or for a counterexample.
+- **Backend:** the part that takes a book and gives its WASM module. This is what PR #12 built.
+- **Book:** the flat list of checked defs that the backend reads.
+- **Def:** one named definition of a book.
+- **Module:** the WASM that the backend gives for a book.
+- **Session:** a run of the backend that keeps its book and its module between requests.
+- **First compile:** the compile of a book that the session has not seen.
+- **Edit:** a change of defs in a session, with the compile that follows.
+- **Fuel:** how many defs the optimizer may put in place of calls.
+- **Law:** one of the 15 statements that the owner approved. All other statements are lemmas, also where the source writes `law`.
+- **Frozen statements:** the texts of the 15 laws and of the Lean theorems whose fingerprints are in `src/statements.txt`.
+
+---
+
+## Immediately Next: the Backend
+
+The backend and its changes come next, before the parser and the solver. Each task below is an idea with what is known about it. Numbers were measured while PR #12 was made, unless a line says "estimate". Measure a number again before a decision rests on it.
+
+### The first compile
+
+The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s for each MB of book, on one core: 1.6 to 1.9 s for the backend's own book of 3.2 MB, and 5.2 to 6.2 s in a session for a book of 11,690 defs. The profile is flat: the collector takes about a fifth, comparing and hashing names about 16%, and loading the book 13 to 26%. The ideas below that are measured give about 3 to 6 times together, on 4 to 8 cores. That is less than the aim. The rest must come from ideas that nobody has measured, in this list or not.
+
+- [ ] **Profile a first compile** by phase and by def, on three books: the backend's own, a book of about 1,000 defs, and one of 10,000. Pick by the numbers.
+- [ ] **Start from a saved session.** The idea: a host keeps a saved session for each project, restores it, and sends only the defs that differ. A restore took 0.09 s for the backend's own book, where its first compile took 2.1 to 2.4 s. `src/Session/host.ts` can save and restore a session; what is left is to keep one for each project. The laws allow any requests before a compile, so this needs no new law. That a restored session goes on as before is tested, not proven.
+- [ ] **A store of what the optimizer made, by content,** that can ship with the standard library. A first compile of known defs is then a lookup.
+- [ ] **One book on several cores.** Most of a first compile is work on one def at a time; two measurements put that share at 81% and at about half. Estimate: 2 to 3.4 times.
+- [ ] **Names as numbers.** Give each name a number once and compare numbers. Large, because proofs use names as keys. Short names inside the backend gave an upper bound of 11 to 22%. The table of names as trees gave 1.4 to 3.2%, and 2.7 times for a def with 500 rows. (`handover/prims.md`, `handover/optimizer.md`)
+- [ ] **Update in place what has one owner.** One test gave about 4 to 5 times for updates of a table. How the backend learns that a value has one owner is open. It changes the runtime's inner proofs.
+- [ ] **The backend's own tables as flat memory,** and **a reader that makes no cell for each byte of input** (a twin that is proven equal to the pinned reader). SIMD has nothing to work on until text is flat.
+- [ ] **Specialize the backend's own loops** for their known arguments (see "Loops with known arguments").
+- [ ] **Cheap code first, optimized code later.** This needs a new law, which the owner must approve. Fuel 0 is not that cheap code: it costs more than twice what fuel 1 costs.
+- [ ] **Two small defs that cost 111 KB of code:** `Ctor.sort.u32` and `Pack.u32` match on the literal `32n`. With a comparison: module -3.3%, the backend's own compile -2.5%. (`handover/literal.md`)
+
+### The other tasks that have a decision or a design
+
+- [ ] **Scale: the memory of a session after an edit that makes nearly all sides again.** A session of 11,690 defs holds 673 MiB after its first compile, and 1,009 MiB after two such edits. A WASM memory never gets smaller, and it ends at 4 GiB: by a straight line that is about 70,000 small defs after a first compile, and about 47,000 after such edits. The second collector patch (`b42a1d4`: the old space may grow by half before its next large collection) gives 152 MiB of the rise. It saves about 7% of the time of each of those edits, which is 0.6 s of the 15.3 s that the 200 edits take, and nothing that shows elsewhere (one run each). The other 184 MiB come without it; where they come from is not known. Take the rule out or put a limit on it, and find the rest. A saved session has 558 MiB with the rule and 481 without. The owner kept the patch in PR #12 and put this task next.
+- [ ] **Lists of bytes as cells of 7 bytes and a link.** Prototype: a compile takes 23% less time, a load 44% less, the memory is half, and the hash of the input is 8 to 16 times faster. An address and a count over shared blocks is ruled out by a counterexample: either the memory law becomes false, or a collection writes more than it reserved. Two losses are open: programs that make short texts and drop them, and 4 KB more runtime in each module. (`handover/bytes.md`)
+- [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
+- [ ] **Calls on the machine's stack.** The owner said yes to the full version. Written by hand: 2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore; an estimate of 8 to 13% of a compile; modules 10 to 15% larger (estimate). Find out first why JavaScriptCore gains less. The law `layout` has only 128 words of room. (`handover/stack.md`)
+- [ ] **The binary's book in the order of the names.** The owner said yes. Then `src/main.wasm` depends on the backend's code alone, and a change of proofs never changes it. That holds as long as `src/main.bend` imports `Compiler/impl.bend` first, because Bend numbers the copies of a def as it meets them. The fingerprint of `prune_gives` changes. (`handover/prune.md`)
+- [ ] **Scale: an edit of a def that nearly all others use** makes them all again: 7,688 sides and 5.4 to 8.7 s in a book of 11,690 defs, which is as long as its first compile. No law covers it, because the group is touched.
+- [ ] **Scale: the longest pause** is one full collection. The most expensive edit of that book moves 5.5 million words.
+- [ ] **Edits.** A median edit takes 2 to 11 ms, and 95 of 100 edits take at most 0.11 s. The optimizer on the one edited def is about half of a median edit, and names 13 to 15%. To measure edits: `bun src/Compiler/bench/edits.ts COMPILER.wasm`, where `COMPILER.wasm` is a binary of the backend (`src/main.wasm` when it is left out); compile each server with the backend of its own tree; give the sum of the edits beside the median; use more than 20 different defs. (`handover/edits.md`, `handover/engine.md`)
+
+### Many sessions at once
+
+> the multiagent thing; agents will write whatever syntax I come up with, just to be clear. They wont directly interact with the compiler itself
+
+> The supercompiler itself of course will be the thing that takes source code and compiles and whatever at multinsession. I hope thats clear?
+
+An agent writes source code and never speaks the session's requests. The session server is a part of the backend, and the parser is what turns source code into its requests.
+
+- [ ] **Forks:** one server holds many lines of edits of one book.
+- [ ] **A request never takes longer than its sender allows.**
+- [ ] **Merge a fork** into another line.
+- [ ] **Tell what an edit touches.**
+- [ ] **Many tried changes in one request,** each in a fork.
+- [ ] **Run a def inside the server,** for small tests, without a new module in the host.
+- [ ] **Write the protocol down, and one host for it.** The rules that a host must follow are in `handover/engine.md`.
+- [ ] **Measure what one tried change costs from end to end.**
+
+---
+
+## Tentative
+
+Ideas without a decision. Each needs a measurement, or a second one, before any proof.
+
+- The collector packs byte cells while it copies them: -10.8% of a compile in a prototype. It needs the cells of 7 bytes first. (`handover/runtime.md`)
+- An address and a count for a text that no other list shares, as a later form of the lists of bytes. The counterexample above is only against shared blocks. (`handover/bytes/blocks.md`)
+- A self-call as a loop: 1.7 to 2.1 times on small loops; on a compile two measurements disagree (none, and 4 to 8% less). Branch hints: two measurements disagree. `fix` in the code generator: modules 1.0% smaller. (`handover/stack.md`, `handover/emit.md`)
+- In the optimizer: a pair of the two parts of one name as that name (-3.1%, the prototype is not exact); the hash of a template computed once (-0.4%); a smaller look for loops (it costs 80 KB of the module); `Body.limit` 20 or 24 (a faster compile, slower code); the hash of the code after a call, which is quadratic only for many equal calls in a row. (`handover/drive.md`, `handover/optimizer.md`)
+- Loops that build a list in order, such as map: a loop that fills the tail later could give 3 to 4 times (estimate).
+- A search for better choices of the optimizer outside the compile. The laws hold for every log.
+- Arithmetic: `U32.log2`, `ctz` and `popcount` as one instruction each; words of 33 to 64 bits; arrays; shifts by constants as one shift. (`handover/prims.md`)
+- One copy of functions that are equal: 75 KB in one module that was measured.
+- Edits: an undo that keeps the tables from before the last edit; a small module with only the changed functions, which needs a new law. (`handover/engine.md`, `handover/small-module.md`)
+- Tools for the trace: a tool over the replay of a log that says in which block a choice was made, where a constant was put in place, and which defs were taken as machine arithmetic. The trace has no times and no memory.
+- What could be proven and is not: a bound on time; that each function in the table of machine arithmetic is recognized; that the counts in the reply to `W` are right; that an edit sends only pieces that changed; that a session after `save` and `load` goes on as before.
+- The Lean kernel gives 400,000,000 steps to each single comparison. Four defs stand at 283 million; the next is at 70 million. (`handover/kernel.md`)
+
+---
+
+## For Sure Next: the Parser and the Solver (parable's Solver Contract)
+
+This region has the second priority, after the first one. The solver is also the checker: one part, asked for a candidate or for a counterexample. The text of the steps below is from before PR #12 and keeps the words of its time.
+
+- **Step 8a (Core — Checker, Refuter–Synthesizer & `std://` Stdlib):**
+  - Proven Bend2 type-checker (`bendtt.lean` rules) + 5-domain refuter–synthesizer under `parable`'s Solver Contract (`src/solver_contract/`), wired directly into the live multi-agent session server and feeding typed facts to the optimizer — operating purely on Core `Book` / `DefDelta` with zero surface-syntax coupling.
+  - **Generic structural lowering & proof-carrying rewrite rules (zero hardcoded stdlib names):** hardware layouts are driven by *shape*, not stdlib names (0-field enums -> unboxed `i64` tags, 1-ctor structs -> unboxed registers, `List<Word(8n)>` -> packed `ByteSlice` + `v128` SIMD, fixed-width `Word`/`F64` -> native ALU ops), so user types compile as fast as `std://` types. For domain-specific identities (in `std://` *or* user libraries), modules attach **proof-carrying rewrite rules** (GHC `RULES`, backed by a checked Bend2 `{lhs == rhs}` proof + non-worsening check so `enough_memory` holds and a buggy rule can never miscompile).
+  - Reasoning runs over the whole loaded `Book` across all loaded URIs (`file://...`, `ws://...`, `mem://...` in-memory buffers), so a single atomic **Patch proposal** (`List<DefDelta>` + checked evidence `New` | `Equivalent` | `Strengthens` | `Subsumed` | `Refuted`) naturally spans multiple modules/files while only targeting **writable** URIs (never read-only/pinned imports). Proposals are never silently applied: the calling agent decides whether to accept or reject code/proof proposals (and can dry-run them in O(1) via persistent-trie session forks without touching disk), while any proposal touching a `law` requires human acceptance.
+  - **`std://` standard library namespace** (`std://base`, `std://eval`, `std://https/...`, `std://ws/...`, collections, etc. — all imported with mandatory aliases and uniform capability policies). In particular, **`std://eval` (Proof-Carrying Mobile Code)** exposes the self-hosted proven checker + supercompiler + sandbox as `Std.eval(ExpectedType, fuel, mem_cap, caps, wire_bytes) -> Result<EvalError, ExpectedType>`: untrusted code + proofs sent over the wire (e.g., player/LLM-generated game spells pinned to a server/P2P fairness `law` via `&fn -> FairLaw(fn)`) are (1) verified by the Bend2 kernel against the host's exact pinned law hashes (rejecting `@unsafe`, holes, and unfilled laws before any code compiles), (2) compiled once and cached by content hash, and (3) executed at native/Wasm speed inside strict `fuel`, `mem_cap`, and `Do` capability bounds—with zero external compiler binary needed on clients, servers, or P2P peers.
+- **Step 8b (Surface — Custom-Syntax Frontend + Native In-Session Linter/Formatter):**
+  - Incremental custom-syntax CST frontend (`parse_opt_fuel` for lowering/decision trees), plugging straight into the `DefDelta` boundary and printing Step 8a `Patch` proposals back into clean surface syntax.
+  - Native first-class in-session linting & formatting built directly on that ONE CST + the Step 8a checker/solver (an equivalent, far faster engine built natively into the session—reusing `../bend-lint`'s directive syntax/grouping and `Finished | Pending` query pattern with zero external linter binary or TCP seam, unlocking provably safe `--fix`, plus an optional, toggleable monotone top-level section-order lint rule (project-configured, e.g. `imports` -> `types` -> `laws` -> `defs`, never bolted into the compiler, whose reorder fixes are provably `Equivalent` with zero cache invalidation)).
+  - The checker is always the single source of truth, and each lint/format rule declares its cheapest **`Needs` tier**: (0) syntax/formatter only (CST, spans, written names — runs in microseconds even on broken files without waking the checker), (1) decls/call-graph (resolved canonical names & SCC index from `EngineState`), (2) type-aware (`Show`/`Same`/`Normal`/`TypeOf` queries on cached `TypeRef`s), or (3) proof/synth (verifying `Equivalent` fixes or synthesizing compliant patches). Lint rules query checked types/refuter and feed forbidden-construction constraints back into synthesis.
+  - Directives follow `../bend-lint`'s exact syntax and grouping: `# bend-lint: expect-<scope> <rule>@<severity> -- <reason>` (pinned severity, unmet = error), `# bend-lint: disable-<scope> <rule> -- <reason> not-expected-because: <why>` (no severity, unused = warning), scopes `file` / `begin`…`end` (LIFO paired grouping) / `next` / `line`, stacked-directive ordering (`rule` -> `severity` -> `keyword`), and unsuppressible `bend-lint/...` meta-findings.
+
+What PR #12 found for these two parts:
+
+- [ ] **When Std replaces Base, move what the backend knows of Base.** The backend finds 87 functions of Base by name, compares their bodies exactly, and gives machine instructions for them. It keeps numbers in a machine word when their constructors have the names of Base's number types. A def that does not match is compiled as ordinary code: right, but slow (one U32 division takes 267,492 instructions in place of 17), with no failure that shows it. So point the table at Std's functions, and prove again the lemmas of those whose body is different in Std. The text of Step 8a above asks for no names of the library in the backend; what was built uses the name only to find a def, and the exact body to accept it. (`handover/prims.md`)
+- [ ] **Facts on types for the backend.** The backend reads a def's term and drops its type. With the solver's facts it could drop tests that never decide anything: an upper limit of 19.7% of the cycles of a compile.
+- [ ] **Literal patterns.** A match on a literal such as `32n` becomes one test for each unit, and the cost grows with the square of the literal. A parser should write a comparison.
+- The parser and the solver must meet two things of the backend: the book's byte format (README 1.4) and the session's requests. The frozen statements pin both. So work on the parser and the solver need not wait for the first region; the first region only has the higher priority.
+
+### Desired Custom Syntax (Step 8b)
+
+Baseline rule: **assume current Bend2 syntax unless stated differently below.** All custom syntax features desugar cleanly to the proven Core (`DefDelta` + `Step = Halt | Do`) with zero changes to `bendtt.lean`.
+
+1. **URI/URL Paths as Fallible Bidirectional Streams (Universal Security + Mandatory Aliases):**
+   - Every import path is a typed URL/URI stream (`file://...`, `mem://...`, `https://...`, `ws://...`, `std://...` such as `std://base`, `std://eval`, `std://https/client.bend`, etc.), never a bare string.
+   - **Mandatory aliases for everyone:** every import MUST bind an explicit alias (`import std://base as Base`, `import file://./math.bend as M`, `import ws://hub/shared as Hub`) — no implicit global imports, including the standard library.
+   - **Bidirectional live modules:** an imported module stream (local file, web resource, or WebSocket peer) can push live `DefDelta` updates into the importer session and vice-versa. Inside the pure core, each stream tick lands as an immutable content-hashed revision so proofs, caching, and replay stay 100% deterministic.
+   - **Fallible by default:** paths point to external resources that may be unreachable, unauthorized, or version-mismatched; resolution is explicitly fallible (returns structured error/capability state rather than crashing the compiler).
+   - **Universal capability security:** because all external URI streams cross the `Do` host boundary, uniform capability policies (allowlists, read/write permissions, hash/lockfile pinning) apply equally to local files, remote URLs, WebSockets, and stdlib.
+
+2. **Order-Independent Definitions & Mutual Module Imports:**
+   - Top-level `def`, `type`, and `law` declarations may appear in **any order** in a file or module, and **mutual module imports** (`foo` imports `bar` and `bar` imports `foo`) are allowed whenever the **definition-level** graph is acyclic (or forms a valid terminating SCC). Projects that prefer strict file-level import DAGs can enable an optional `no_import_cycles` lint rule.
+   - **Cheap lowering with zero incrementality/traceability penalty:** a linear skeleton pass extracts def names + free refs across all loaded URI streams -> runs per-definition SCC topological sort (the tree has no SCC sort: write one) before checking/lowering.
+     - Non-cyclic defs (even across mutually importing modules) reorder automatically to satisfy Bend2's termination order.
+     - Mutually recursive SCCs desugar into a single tagged-mode def (or emit a clear cycle diagnostic if non-terminating).
+     - Because the engine tracks by name what each def read (not by file or line position), reordering defs or splitting across mutually importing modules triggers **zero extra cache invalidations** and preserves exact origin traces.
+
+3. **Matching on Computed Terms (`match expr:`):**
+   - **Non-dependent code:** desugars directly to a local scrutinee binding / immediate lambda (`(scrut => match scrut: ...)(expr)`) with zero kernel changes.
+   - **Dependent proofs (`match h : expr:` / auto-generalized `.of`):** desugars into an auto-generated `.of` helper abstracting `scrut` with an equality witness `h: {expr == scrut}`, eliminating manual `.of` boilerplate while remaining 100% inside Bend2's kernel rules.
+
+4. **Explicit Execution & Offload Policies (`on <policy>:` blocks, replacing bare parallel calls and `foo!()`):**
+   - Two orthogonal axes: **strategy** (`auto`, `sequential`, `fork_join`, `simd`, `simt`; plus `concurrent` for host-batched `Do` effects) and optional explicit **device** (`(cpu)`, `(gpu)`, extensible; no bare `gpu` without a strategy).
+   - **Ordered fallback chains:** e.g. `on simt(gpu) | fork_join(cpu):` tries each strict policy in order and fails loudly at compile time if unsupported; `auto` or `sequential` may only appear as the terminal fallback (never earlier).
+   - **Block syntax with zero scope leaking & syntactic branch independence:**
+     - Single sequential binding stays plain (`x = f(y)`).
+     - Multi-binding parallel assignments require an explicit `on` block (`a, b = on fork_join(cpu):\n  e1\n  e2`), keeping `a, b` in the outer scope while preventing branch 2 from referencing branch 1.
+     - Single-binding offload uses the exact same block (`res = on simt(gpu) | fork_join(cpu):\n  pow2(20n)`), visually marking the device boundary.
+     - Concurrent external effects use `a, b <- on concurrent:\n  req1\n  req2` (lowering to batched `Do{Batch{...}, k}`), while compute strategies (`fork_join`, `simd`, `simt`) reject external effects at compile time.
+   - **Zero proof cost:** all compute policies preserve exact `Eval` semantics (`README.md` 1.2 untouched) and need a seam for work that runs elsewhere, which the tree does not have.
+
+---
+
+### Proposed Radically Different Syntax (Non-Indent-Based Is Likely Better for Incrementality)
+
+Exploratory alternative for Step 8b: a **TypeScript-like, brace-delimited (`{ ... }`), non-indent syntax** with consistent casing (only types are `PascalCase`; values, fields, functions, and tags are `camelCase`), utility types replacing sigils (`Erased<T>` for `Q0`, `Shared<T>` for `Q2`, default linear `Q1`, `Comptime<T>` for compile-time folding), dependent indexed types (`type Vec<T, n: Nat> = switch (n) { ... }`), dot-call sugar (`x.f(y)` -> `f(x, y)`), `device.strategy([...])` for explicit parallelism, pure fluent proof expressions (`equalIf(...)`), and `law` + TypeScript's `satisfies` (plus intrinsic `Erased<...>` return fields) for proving one or many laws. Eliminates whitespace sensitivity for incremental parsing, error recovery, mechanical formatting, and multi-session AI patching while lowering 1-to-1 to BendTT Core:
+
+```ts
+import { List, Nat } from "std://base"
+
+type List<T> =
+  | "empty"
+  | { tag: "node", head: T, tail: List<T> }
+
+// Dependent indexed type (value inside a type)
+type Vec<T, n: Nat> = switch (n) {
+  case 0: "empty"
+  case k + 1: { tag: "node", head: T, tail: Vec<T, k> }
+}
+
+// Default = linear (Q1, guaranteed in-place Perceus reuse)
+// Shared<T> = multi-use (Q2)
+// Erased<T> = compile-time only, 0 bytes at runtime (Q0: types, ==, bounds, logic, Never)
+// Comptime<T> = folded at compile time
+
+const maxMana: Comptime<Nat> = 100
+
+const both = (p: Shared<Nat>): [Nat, Nat] =>
+  cpu.forkJoin([pow(p), pow2(p)])
+
+const reverse = <T>(items: List<T>, acc: List<T>): List<T> =>
+  switch (items) {
+    case "empty": acc
+    case { tag: "node", head, tail }: reverse(tail, { tag: "node", head, tail: acc })
+  }
+
+// Spec — human-owned laws (erased Q0 automatically)
+law reverseTwice = <T>(items: List<T>) =>
+  items.reverse("empty").reverse("empty") == items
+
+law preservesLength = <T>(items: List<T>) =>
+  items.reverse("empty").length() == items.length()
+
+// Impl — proving ONE law with `satisfies`
+const proveReverseTwice = (<T>(items: List<T>) =>
+  switch (items) {
+    case "empty": equalIf()
+    case { tag: "node", head, tail }: equalIf(reverseAppend(tail, { tag: "node", head, tail: "empty" }))
+  }
+) satisfies reverseTwice
+
+// Impl — proving MULTIPLE laws in one verified bundle
+export const reverseProofs = {
+  reverseTwice: proveReverseTwice,
+  preservesLength: <T>(items: List<T>) => ...,
+} satisfies [reverseTwice, preservesLength]
+
+// Mixture — runtime function carrying multiple erased proofs inline (0 runtime cost)
+const sort = (items: List<Nat>): {
+  result: List<Nat>,
+  sorted: Erased<IsSorted<result>>,
+  sameItems: Erased<IsPermutation<items, result>>,
+} => ...
+```
+
+### Later (Step 9)
+
+- **Step 9 (100% Proven Composite Native + GPU Backend — Zero Unproven Targets):**
+  - **Formalized GPU (`src/Spirv/` + `src/Ptx/`):** formalize pure data-parallel subsets of **SPIR-V** (universal GPU target across Vulkan / Metal / DX12 / WebGPU — NVIDIA, AMD, Intel, Apple Silicon) and **PTX** (NVIDIA's CUDA ISA, backed by NVIDIA Research's formal PTX memory model, for direct CUDA execution with zero Vulkan translation) in Bend2 (disjoint buffers indexed by invocation/thread ID, zero locks/races — much smaller than `src/Wasm/`) and prove the same 4 `README.md` 2.5 laws for `on simt(gpu):` kernels. Large buffers stay GPU-resident behind opaque `GpuBuf` handles across `Do` turns to avoid copy overhead.
+  - **Formalized Native CPU (`src/X86/`):** adapt an **x86-64** formal subset from `anthropics/rattle`'s Apache-2.0 `x86-model/` (avoiding any unproven C compiler in the trust chain), delivering real OS threads (`fork_join(cpu)`), native SIMD, and direct zero-copy DMA submission into Vulkan/SPIR-V alongside the already-proven Wasm 3.0 host target.
+
+---
+
+## What Exists
+
+PR #12 built the backend and deleted the compiler that was in `src/Compiler/` before, with the older of two models of WASM. The model in `src/Wasm/` stays, and the laws speak of it.
+
+- **The backend** (`src/Compiler/`): a reader of the book; an optimizer that runs the code of one def at a time on symbols, puts defs in place of calls under a fuel, and jumps back to a state that it has seen; a code generator; a runtime with a copying collector; a linker.
+- **The session server** (`src/server.bend`, `src/Session/Server/`, `src/Incremental/Engine/`): it keeps a book, compiles it, sends the module in parts, and after an edit sends what changed. It tells the log of a def (`G`) and what the last compile made (`W`). `src/Session/host.ts` is its host; it also saves and restores a session.
+- **The binary** `src/main.wasm` is the backend compiled by itself. It was made in two steps: the `src/main.wasm` before it compiled the backend, and the result compiled the backend again. Node and Bun each ran both steps, and their results have the same bytes (`src/selfhost.ts`).
+- **The Lean side** (`src/Joining/`): theorems that say what the laws mean for `src/main.wasm` and for the server (`trusted_binary`, `next_binary`, `trusted_server`).
+
+The 15 laws. Their exact texts are in `src/Compiler/spec.bend` (the first eight), `src/Incremental/Engine/spec.bend`, `src/Session/Server/spec.bend` and `src/Compiler/Build/spec.bend`. `src/Session/spec.bend` defines the four properties that the laws for sessions state of the backend.
+
+| Law | It says |
+| --- | --- |
+| `no_wrong_result` | A result of the compiled program is the result of `Eval`. |
+| `no_other_failure` | When `Eval` gives a result, the compiled program gives it, or runs out of memory or of call stack, or the WASM engine refuses the module. |
+| `enough_memory` | With the memory that README 3.1 asks, the compiled program gives the result. |
+| `in_subset` | The compiled program uses only the part of WASM that the model covers. |
+| `no_wrong_trace`, `no_other_failure_in_sessions`, `enough_memory_in_sessions`, `in_subset_in_sessions` | The four above, for a program that works in turns with its host, and for every fuel. |
+| `incremental_equals_fresh` | After any edits, the engine's module is the module of a fresh compile. |
+| `a_client_has_the_fresh_module` | A client that sees only the bytes of the replies holds that module. |
+| `a_module_has_a_last_part` | The last part of a module comes when the client asks often enough. |
+| `an_untouched_group_is_not_optimized_again` | A closed group of defs that the edits leave alone is not made again. |
+| `the_log_is_the_truth` | A replay of the log gives the same code. |
+| `every_function_has_the_right_origin` | Each function of a module belongs to the def and the form that its number says. |
+| `the_server_tells_the_log` | The reply to `G` is that log. |
+
+No law speaks of time. The WASM engines and the host are trusted (README 1.6).
+
+Where PR #12 differs from the decisions below:
+
+- One optimizer for one def at a time, with one fuel and fixed limits. Not two tiers for each group of defs, and no generalization of states.
+- Loops are tail calls, not structured loops. Each call that is not a tail call makes a frame in the heap.
+- A copying collector, not reference counts. Cells never change.
+- Names are lists of bytes in binary tries, by a 32-bit hash. No interned numbers, no SIMD, no wide tries.
+- Fuel 0 is no quick tier, and no tiers are swapped while a program runs.
+- A module has five exports: `memory`, `alloc`, `run`, `save`, `load`.
+- The log is the list of the optimizer's choices for a def. It is not a table of events with origins.
+
+Choices that someone may question:
+
+- **No Wasm GC.** In the measurement of Step 5, a heap in linear memory was 2.4 to 8.4 times faster than Wasm GC structs and arrays.
+- **The fuel is 1000 and is no lever.** From 300 on, the backend's own module is the same.
+- **`save` and `load` are functions, not exported globals.** Exported globals cost 3.5 to 4.1% of the time in Bun.
+- **`Name.is_eq` in `src/Shared/shared.bend` stays slow.** The Lean side pins its text, so the backend has a twin that stops at the first difference and is proven equal.
+- **A page of function numbers flips at its border.** A border that waits would make the numbers depend on the history of edits, and then a module after edits would differ from a fresh one.
+- **The session server never ends with a result.** Its answer to a halt is one last reply.
+- **The binary is built in two WASM engines, not in the Lean interpreter.** The interpreter is too slow for the new backend; two engines that give the same bytes stand in its place.
+
+---
+
+## Locked Architectural Decisions
+
+These are the plans from before PR #12, word for word. They keep the words of their time: in them "supercompiler" names the optimizer, and "backend" a code generator that no longer exists. "What Exists" above says what PR #12 built of each.
+
+1. **Sessions & Effects (`Step` Protocol):**
+   - Pure Bend2 `Eval` (`README 1.2`) stays untouched.
+   - Top-level session/effectful programs evaluate to `Step.halt{bytes}` or `Step.do{req, k}` where `k` resumes on response bytes.
+   - Host ABI stays 3 exports (`memory`, `alloc`, `run`):
+     - `0` = `result` (`Halt`, bytes at `mem[0..8]`, done)
+     - `1` = `out_of_memory`
+     - `2` = `no_result`
+     - `3` = `effect` (`Do`, request bytes at `mem[0..8]`; continuation `k` and heap stay live in memory; host calls `alloc` + `run` with response bytes to resume).
+   - Batch programs never return `3` (1-turn special case).
+   - Internal effects (`State`, `Trace`, `Fuel`) are pure algebraic handlers fused away by the supercompiler; external effects (`AgentMsg`, `Reply`, `ParallelEval`, `Persist`) cross the boundary via `Do`.
+
+2. **Three Fuels (Strictly Separated):**
+   - `checker_fuel`: controls type-checker / Solver Contract effort (decides acceptance; never alters optimization semantics).
+   - `parse_opt_fuel`: controls surface-to-core lowering optimization (Step 9; resumable to fixpoint).
+   - `compiler_opt_fuel`: controls per-SCC core supercompilation (resumable to fixpoint; `0` = direct unoptimized compilation).
+
+3. **2-Tier Per-SCC Supercompiler (Target-Independent):**
+   - **IR:** ANF with Join Points (preserves strict `Q1`/`Q2` and erased `Q0` evaluation order, prevents code blowup on commuting conversions).
+   - **Tier 0 (linear, low fuel):** `Q0` erasure, beta-v, known `Mat`/`Prj`/`Rwt`/`Ann`/`Min`, constant folding, single-use `Let` inlining, worker/wrapper unboxing.
+   - **Tier 1 (targeted, higher fuel):** Driving (positive constructor/tuple propagation into branches), MSG generalization on whistle, alpha-hashed memoization, and **Sands' strong-improvement guarded folding** (back-edge must consume >= 1 strict `Eval` step eliminated in the residual loop).
+   - **Loops:** Tail-recursive folded SCCs lower to structured loops in target-independent CIR (`O(1)` stack on Wasm, Native, and GPU).
+   - **Untrusted heuristics, proven rules:** Whistles, generalization, and cost/size budgets are untrusted selectors over a tiny proven-sound atomic rule set + fold tick witness.
+   - **Typed fast path (Step 8):** Checker-certified SCCs attach proven non-stuck / `Rwt` / totality facts to unlock tag erasure and stronger drops.
+
+4. **Incrementality, Interleaved Check+Compile, Multi-Agent Sharing, Traceability & Linting:**
+   - **Core Delta Boundary:** `DefDelta` (`UpsertDef` / `RemoveDef`), fed either directly by agents/synthesizer/refuter, via linear-time per-def hash diff on `bend -o` books, or streamed per-def from skeleton/lazy parsing (Step 9).
+   - **Hash-Consed Arena:** Interned `u32`/`u64` IDs + SIMD structural hashes in persistent 16/32-way radix tries.
+   - **Interleaved Per-SCC Check + Compile (Native NbE):** In topological SCC order, check SCC `X` using already-compiled native NbE closures of its dependencies `Y`, then supercompile + codegen `X` so downstream SCCs and agents get native-speed `{==}` normalization, refutation, and driving—without `compiler_opt_fuel` ever altering `checker_fuel` acceptance.
+   - **Tiered JIT Supercompilation:** Just-edited/cold defs compile immediately at `compiler_opt_fuel = 0` (microseconds); profile-hot SCCs re-supercompile at higher fuel (Tier 1 driving/folding) and hot-swap into the live function table (proven sound because every tier preserves `Eval`).
+   - **Salsa Query Engine:** `parse -> elab -> check -> supercompile(scc, fuel) -> lint(def) -> codegen(target, def) -> link(session)` with early cutoff and exact read sets.
+   - **5-Domain Bolted-In Refuter–Synthesizer (Step 8, `parable` Solver Contract):** One shared `CompiledInstance` + shared learned lemmas/cores/normal-form cache + per-agent `Solver.Session` cursors covering: (1) proof `?TODO` holes, (2) data-def/function synthesis with native opaque-hole evaluation, (3) refutation (`none` + minimal `Core`), (4) micro-budget supercompiler side-conditions, and (5) multi-agent shared sketch search.
+   - **Custom Type-Aware Tiered Linting & Formatting <-> Synth/Refute Loop (Bidirectional):**
+     - Pure Bend2 rules `(Origin, Cst?, CoreDef, TypedFacts?, OptReport?, SolverHandle) -> List<Diagnostic{severity: Info | Warning | Error, rule_id, origin, message, fix: Maybe<DefDelta>}>`, compiled inside the session itself for microsecond execution on every edit.
+     - **Linter -> Synth/Refute:** Pluggable lint/format rules can register forbidden constructions or style/complexity constraints directly into the Solver Contract, so synthesis never emits lint-violating candidates and lint auto-fixes can delegate repairs straight to the synthesizer.
+     - **Synth/Refute -> Linter:** Lint rules can query checked types, quantities, reachability, and refuter counterexamples directly to emit zero-false-positive diagnostics.
+     - Severity config (`Off | Info | Warning | Error`) gates session `Build`/`Commit` at the policy layer without altering `README 2.5` compiler laws.
+   - **Traceability & Flamegraphs:** `OriginId` side-table excluded from equality/hashing; logical origin chains in Wasm name sections; lazy deterministic per-SCC rewrite logs; structured profile spans `(agent_id, span_id, parent_span_id, origin_id, kind: Host | Worker | GpuKernel, ticks, alloc_bytes)` exporting flamegraphs and parallel breakdowns.
+
+5. **Multi-Target & Composite Execution Seam:**
+   - Per-def `CompiledUnit` (relocatable target code + symbol refs + origin map) decouples incremental caching from target linking.
+   - Pure `Offload` seam lets future composite targets (e.g., `Native C + WGSL/SPIR-V/PTX` + tagged fallback) run pure parallel kernels / Solver Contract candidate batches on GPU with compositional `Eval` simulation proofs.

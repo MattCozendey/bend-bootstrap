@@ -4,8 +4,11 @@
 //
 //   1. `lake build`: each theorem of the Lean library checks, with no axiom but Lean's own
 //      (src/Bootstrap.lean's guard). README 2.1 to 2.3 and 2.5.
-//   2. src/Joining/scripts/Trusted.lean on the book of src/main.bend: the
-//      book holds the Bend versions that the theorems are about, exactly. README 2.2, 2.3 and 2.5.
+//   2. src/Joining/scripts/Trusted.lean on the books of src/main.bend and src/server.bend: the
+//      first holds the Bend versions that the theorems are about, exactly, and the program of the
+//      second is made of its defs. README 2.2, 2.3 and 2.5.
+//      A book that an earlier run, or src/verdict.ts, left in WORK is kept when what it was lowered
+//      from is the same.
 //   3. src/Wasm/scripts/WasmTests.lean on src/Wasm/tests/bin: no assertion fails or runs out of
 //      fuel, each unsupported one has a cause outside the subset, and passing assertions run each
 //      form of instruction, module part and encoding that the compiler emits (README
@@ -20,9 +23,21 @@
 
 // imports
 
-import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getArgs, getBend, getLake, REPO, run } from "./Shared/shared.ts";
+import { writeBooks } from "./Compiler/bench/books.ts";
+import {
+  getArgs,
+  getBend,
+  getInputsHash,
+  getLake,
+  getStamp,
+  isKept,
+  MAIN,
+  REPO,
+  run,
+  runModule,
+} from "./Shared/shared.ts";
 
 // constants
 
@@ -45,17 +60,28 @@ mkdirSync(work, { recursive: true });
 run(getLake(["build"]));
 console.log("1. ok: the Lean library checks, with no axiom but Lean's own");
 
-run(getBend(join(REPO, "src/main.bend"), at("main.bendtt")));
-run(getLake(["lean", "src/Joining/scripts/Trusted.lean"], { BOOK: at("main.bendtt") }));
-console.log("2. ok: main.bend's book holds the proven Bend versions exactly");
+const book = at("main.bendtt");
+const inputs = getInputsHash();
+if (!isKept(book, inputs)) {
+  rmSync(getStamp(book), { force: true });
+  run(getBend(join(REPO, "src/main.bend"), book));
+  writeFileSync(getStamp(book), inputs);
+}
+run(getBend(join(REPO, "src/server.bend"), at("server.bendtt")));
+run(getLake(["lean", "src/Joining/scripts/Trusted.lean"], { BOOK: book, SERVER: at("server.bendtt") }));
+console.log("2. ok: main.bend's book holds the proven Bend versions exactly, and server.bend is made of them");
 
 run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
+writeBooks([join(REPO, "src/Compiler/tests/forms.bend")], work);
+runModule(MAIN, at("forms.book"), at("forms.wasm"));
+// the program gives the same modules on each input
+runModule(at("forms.wasm"), at("forms.book"), at("forms.bin"));
 // an earlier run's report orders the scripts, slowest first, among the threads
 if (existsSync(at("wasm.log"))) renameSync(at("wasm.log"), at("wasm.prior.log"));
 run({
   ...getLake(["lean", "src/Wasm/scripts/WasmTests.lean"], {
     BOOK: at("wasm.bendtt"),
-    MAIN: at("main.bendtt"),
+    FORMS: at("forms.bin"),
     TESTS: join(REPO, "src/Wasm/tests/bin"),
     OUT: at("wasm.log"),
     PRIOR: at("wasm.prior.log"),

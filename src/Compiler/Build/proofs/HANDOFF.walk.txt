@@ -1,0 +1,82 @@
+WALK: the module of a book is the module of its homes
+=====================================================
+The walk, module.prog, module.status (../program.bend) and the law on the origins (../spec.bend,
+every_function_has_the_right_origin) are proven, with no open law below them. The law on the origins uses three laws of
+Link/numbers.bend: the_module_is_its_functions, a_module_that_fits_is_small and a_function_is_at_its_number.
+
+FILES, each one uses those above it
+walk_homes.bend  Item{s, k, v}: a home that came, with its Bd.Seen. Items.table(qs) is the table hs of the walk, Items.homes(qs)
+                 its list ts; table.find: a home is in the table exactly when Items.find finds it. home.eq, home.refl.
+walk_step.bend   the invariant Inv: Items.ok (object, new, rank, named by the start or by an item before it), Wants.ok, and
+                 Covers/Closed (each named home is there, or is wanted, or has no object).
+walk_go.bend     one home, one round, all rounds, as templates for any get (Right says what get must give). I(state, items)
+                 is what the user of the templates wants to know of the state: it may speak of the homes found so far.
+walk_ends.bend   a pigeonhole: at most three homes for each def, so the rounds are enough.
+walk_ok.bend     walk.ok: the FACT for any get. Facts(qs, ss, obj) is what the other files use.
+walk_bare.bend   no constant of a block has a cell, and Way.fits holds: from Fl.Block.fits, and from "plain"'s Goods.
+walk_names.bend  which functions a code of Native, or of Emit, names.
+walk_put.bend    Emit writes each name (..keep: what comes after stays; ..has: the words themselves). Made by a script.
+walk_ins.bend    the same for a whole function (fun.has).
+walk_obj.bend    an object has in its tables, and so in its homes, what its functions name (funs.has, obj.homes).
+walk_sel.bend    Select names what the blocks name (obj.has).
+walk_book.bend   the walk with Book.get (book.walk), and that it links Nu.Parts.linked of its items (linked.same).
+walk_prog.bend   homes.ok: the homes are a program of the book. Bp.module.prog, the law.
+
+The law on the origins: the bytes of a module, read back
+walk_codes.bend   the section of the codes (codes.section).
+walk_label.bend   a full name gives back its home (label.home) and is no number (label.number); digits give back their
+                  number (short.number).
+walk_read.bend    sections; the section of any names (names.section); the names of a program, full or short (Named.of).
+walk_zip.bend     codes, and any names that lead to the homes (Right), are the functions of the slots (zip.ok).
+walk_secs.bend    a module is nine sections (module.bytes), and 32 bits hold the size of each (secs.fit).
+walk_module.bend  slots.read: the module of any slots, read back, is the functions of these slots.
+walk_short.bend   the names of a program lead to the homes, also the short ones (named.right): the function 0 of a home is at
+                  its number (Each), and has its full name there.
+walk_same.bend    homes that Link finds equal are equal; the parts of a walk are new (parts.once) and made (parts.made).
+walk_sound.bend   each function of a program has the size of its bytes (slots.sized). That each one is a function of its
+                  home is slots.known in Link/proofs/num_known.bend.
+walk_orig.bend    the law for any runtime (right), in the words of the law (right.law), and its fill.
+
+The module that ends at once with a status: a program without homes fits when its runtime is small
+status_code.bend  how many bytes Object makes of a code, exactly (Code.size, code.more), and of a function (Fun.size).
+status_most.bend  a bound with a constant for each instruction, which Bend evaluates fast. Made by a script.
+status_objs.bend  the same for all functions of an object: bytes, how many, their types, uses of labels.
+status_sums.bend  what the linker counts of the functions of the runtime.
+status_labs.bend  few labels are not the first with their bits.
+status_fits.bend  none.fits: the five tests of Linked.fits. When its text changes, change Tests here.
+status.bend       layout.few: the runtime is small, for each layout of the memory: Bend evaluates it with a variable layout.
+                  With the real one the kernel in Lean counts up to each address (no end after 3 minutes; now 20 s).
+                  Bp.module.status, the law.
+
+The walk of the engine: law 1, part E, the_walked_program (src/Incremental/Session/proofs/laws.bend)
+prog_tabs.bend    one finds each def that an object lists in its tables (names.at), for each object that Object writes.
+prog_items.bend   the items as a sorted program (Reg): get says that both have the same objects; fair: each home is new.
+prog_walk.bend    found: any walk that gives the objects of a fresh compile finds the program of the book (La.Program).
+prog_laws.bend    get.right: the engine is such a walk, and it only asks for objects (Asked); the fill of the law.
+                  The law the_fresh_program follows from this one, in turn_plain.bend.
+
+GOOD TO KNOW
+- Bend compares two terms as they are written; when they differ, it evaluates both to the end, at each level. So keep the
+  runtime (rs, rt) and what is known of the book (kn) variables, and fill them in at the end. To unfold a def that gives a
+  constructor, take both sides apart at the constructor: linked.eq in walk_book.bend. For a def that gives a Maybe that
+  does not work: this is why Ls.Source.linked has its own name.
+- The operands of a primitive, and the first two of pick and test, are no homes of a code (number 41): Emit does not write
+  all of them.
+- A type that is written in another way is enough to make Bend evaluate all: in a statement on a program, write
+  List<&2, Word(8n)> and not a def like Bs(). In a law, exs and & are Exists and Pair, not Sigma<&2, &2, ..>.
+- For the kernel in Lean (the last word on each proof): it evaluates each closed argument that is used twice to its end,
+  also a Nat of many thousands, and shares nothing in open terms. So state a fact that both checkers evaluate for a
+  variable, and fill in the constant as equal text: layout.few(+y: Rt.Layout) in status.bend (no end in 3 minutes for
+  Layout.main(), 20 s for y), five.bytes in walk_secs.bend.
+- The kernel compares two terms as text. When they differ in one place, it evaluates both from the top, a whole program with
+  them. So open one def in a lemma of its own, for variables ({its text == its name}, {==}), and rewrite with it: then each
+  step is equal text (module.is, secs.is in walk_module.bend). When the def itself would be evaluated far, open it as a
+  function: {f == (x => its body)} is equal text after one step, whatever the body does (build.of in walk_orig.bend: 27 s
+  before, 0 s now).
+- For the kernel each instance of a template is a def of its own. Two defs with the same body, given to one template, make
+  two functions that are never equal there, though Bend finds them equal.
+- The general template goes to the kernel too, and bend -o must find an example of each ~argument by itself: it tries
+  constructors, and it evaluates. "no model for f~kn" means that it found none. So state a proof that is a ~argument as one
+  Bool that its example evaluates (kn in walk_go.bend, with known.or and known.by), not as an implication from an equation.
+- A ~argument goes out in its normal form. A proof that begins with a rewrite unfolds there, and then "a rewrite's evidence
+  with no known type" stops it. So a def that is given as a ~argument begins with a match (get.right in walk_book.bend).

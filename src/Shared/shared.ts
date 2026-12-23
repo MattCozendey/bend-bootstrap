@@ -2,6 +2,8 @@
 
 // imports
 
+import { createHash } from "node:crypto";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 
@@ -16,7 +18,14 @@ type Command = Bun.SpawnOptions.SpawnSyncOptions<
 
 // constants
 
-export const REPO = resolve(import.meta.dir, "../..");
+export const REPO = resolve(import.meta.dirname, "../..");
+// the last trusted binary of our compiler (README 2.5), and the script that runs a compiled module
+// on the bytes of a file, in the engine that runs the script
+export const MAIN = join(REPO, "src/main.wasm");
+export const HOST = join(REPO, "src/Compiler/tests/host.ts");
+
+// what `bend -o` reads for src/main.bend: bend2, and the source that src/main.bend can import
+const INPUTS = ["bend/bend2/*.{bend,ts}", "src/**/*.bend"];
 
 // the env of lake: elan's folder first on PATH (whose key is Path on Windows)
 const PATH_KEY = Object.keys(process.env).find((key) => key.toUpperCase() === "PATH") ?? "PATH";
@@ -25,13 +34,21 @@ const LAKE_ENV = {
   [PATH_KEY]: [join(homedir(), ".elan", "bin"), process.env[PATH_KEY]].join(delimiter),
 };
 
-// Bend's checker on the book of src/main.bend, and the JS that `bend -o` writes, recurse deeper
-// than bun's default stack allows, so Bend and compile.ts run in a bun whose JavaScriptCore may use
-// STACK_BYTES of stack. In a POSIX shell, the stack limit must allow as much too.
+// Bend's checker on the book of src/main.bend recurses deeper than bun's default stack allows, so
+// Bend runs in a bun whose JavaScriptCore may use STACK_BYTES of stack. In a POSIX shell, the stack
+// limit must allow as much too.
 const STACK_BYTES = 2_000_000_000;
 const STACK_VAR = "BUN_JSC_maxPerThreadStackUsage";
 const STACK_LIMIT = `ulimit -s ${STACK_BYTES / 1024}`;
-const STACK_ENV = { ...process.env, [STACK_VAR]: String(STACK_BYTES) };
+// JavaScriptCore collects later on a machine with more memory. Told RAM_BYTES, it holds 4.4 GB while
+// Bend checks the book of src/main.bend, and 6.8 GB at most while Bend writes it
+const RAM_BYTES = 4_000_000_000;
+const RAM_VAR = "BUN_JSC_forceRAMSize";
+const BEND_ENV = {
+  ...process.env,
+  [STACK_VAR]: String(STACK_BYTES),
+  [RAM_VAR]: String(RAM_BYTES),
+};
 const BIG_STACK =
   process.platform === "win32" ? [] : ["sh", "-c", `${STACK_LIMIT} && exec "$0" "$@"`];
 
@@ -44,7 +61,7 @@ const BEND_BUN =
         "-e",
         "bash",
         "-lc",
-        `${STACK_LIMIT} && export ${STACK_VAR}=${STACK_BYTES} && ` +
+        `${STACK_LIMIT} && export ${STACK_VAR}=${STACK_BYTES} ${RAM_VAR}=${RAM_BYTES} && ` +
           'for a; do case $a in [A-Za-z]:[\\\\/]*) a=$(wslpath -a "$a");; esac; set -- "$@" "$a"; shift; done; exec bun "$@"',
         "bun",
       ]
@@ -52,11 +69,33 @@ const BEND_BUN =
 
 // functions
 
+// a hash of a file's bytes
+export const getFileHash = (file: string): string =>
+  createHash("sha256").update(readFileSync(file)).digest("hex");
+
+// a hash of the files that `bend -o` reads for src/main.bend, with their paths
+export const getInputsHash = (): string =>
+  INPUTS.flatMap((pattern) => globSync(pattern, { cwd: REPO }))
+    .map((file) => file.replaceAll("\\", "/"))
+    .sort()
+    .reduce(
+      (hash, file) => hash.update(`${file}\0`).update(readFileSync(join(REPO, file))),
+      createHash("sha256"),
+    )
+    .digest("hex");
+
+// the file that keeps, for a book of src/main.bend, the hash of what it was lowered from
+export const getStamp = (book: string): string => `${book}.sha256`;
+
+// whether this book, of an earlier run, was lowered from the inputs with this hash
+export const isKept = (book: string, inputs: string): boolean =>
+  existsSync(getStamp(book)) && readFileSync(getStamp(book), "utf8") === inputs;
+
 // `bend file -o out`, with the Bend of the bend submodule, run by its CLI or by another script
 // that runs it (src/Shared/progress.ts)
 export const getBend = (file: string, out: string, cli = join(REPO, "bend/bend2/main.ts")) => ({
   cmd: [...BEND_BUN, cli, file, "-o", out],
-  env: STACK_ENV,
+  env: BEND_ENV,
   stdout: "ignore" as const,
 });
 
@@ -64,14 +103,7 @@ export const getBend = (file: string, out: string, cli = join(REPO, "bend/bend2/
 // kernel's, which --verdict adds
 export const getBendCheck = (file: string) => ({
   cmd: [...BEND_BUN, join(REPO, "bend/bend2/main.ts"), file, "--check-only"],
-  env: STACK_ENV,
-});
-
-// src/Compiler/tests/compile.ts: the compiler, as the JS that `bend -o` writes for compile.bend
-// (js), on the bytes of a book, into a module
-export const getCompile = (js: string, book: string, out: string) => ({
-  cmd: [...BIG_STACK, process.execPath, join(REPO, "src/Compiler/tests/compile.ts"), js, book, out],
-  env: STACK_ENV,
+  env: BEND_ENV,
 });
 
 // `lake <args>` at the root of the Lean project (the repo), with these variables
@@ -103,4 +135,20 @@ export const run = ({ cmd, ...options }: Command): void => {
     ...options,
   });
   if (!success) process.exit(exitCode || 1);
+};
+
+// what HOST says of a module on the bytes of the file input: result, when it wrote the bytes of one
+// to output, or another outcome, or its error
+export const getOutcome = (module: string, input: string, output: string): string => {
+  const { stdout, stderr } = Bun.spawnSync([process.execPath, HOST, module, input, output]);
+  return `${stdout}`.trim() || `${stderr}`.trim();
+};
+
+// the same for a module that must give a result: on another outcome, the script stops and says it
+export const runModule = (module: string, input: string, output: string): void => {
+  const outcome = getOutcome(module, input, output);
+  if (outcome !== "result") {
+    console.error(`${module} on ${input}: ${outcome}`);
+    process.exit(1);
+  }
 };

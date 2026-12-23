@@ -1,0 +1,286 @@
+# Link: the code of a function names the labels of its instructions
+# =================================================================
+#
+# As labels_emit.bend, for the instructions (ins) and for a whole function (fun). The code of
+# a cell names its label when the register hp is in a local; Emit puts it there in each
+# function that makes cells (Lc.Cells).
+
+import Base
+import ../../../Book/impl.bend as Bk
+import ../../Native/impl.bend as Nt
+import ../../Emit/impl.bend as Em
+import ../../shared/wasm/kit.bend as K
+import ./nums.bend as Nu
+import ./uses.bend as Us
+import ./labs.bend as La
+import ./bodies.bend as Bo
+import ./locals.bend as Lc
+import ./world.bend as Wl
+import ./labels_emit.bend as Le
+
+def Is() -> Data:
+  List<&2, Em.Instr>
+
+# The register hp
+# ---------------
+
+def Hp.local(hp: Em.Hp) -> Bool:
+  match hp:
+    case Em.Hp.global{}:
+      False{}
+    case Em.Hp.local{_, _}:
+      True{}
+
+# whether the register hp is in a local
+def Local(at: Em.At) -> Bool:
+  Hp.local(Em.At.hp(at))
+
+def local.past(at: Em.At, -m: Nat) -> {Local(Em.At.past(at, m)) == Local(at) : Bool}:
+  match at:
+    case Em.At{_, Em.Hp.global{}}:
+      {==}
+    case Em.At{_, Em.Hp.local{_, _}}:
+      {==}
+
+def local.whole(at: Em.At) -> {Local(Em.At.whole(at)) == Local(at) : Bool}:
+  match at:
+    case Em.At{_, Em.Hp.global{}}:
+      {==}
+    case Em.At{_, Em.Hp.local{_, _}}:
+      {==}
+
+def save.if(zero: Bool, -j: U32, -c: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Hp.save.if(zero, j, c, ps), n)) -> Us.Knows(ps, n):
+  match zero:
+    case True{}:
+      h
+    case False{}:
+      h
+
+def save(hp: Em.Hp, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Hp.save(hp, ps), n)) -> Us.Knows(ps, n):
+  match hp:
+    case Em.Hp.global{}:
+      h
+    case Em.Hp.local{+j, +c}:
+      save.if(U32.is_zero(c), j, c, ps, n, h)
+
+def load(hp: Em.Hp, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Hp.load(hp, ps), n)) -> Us.Knows(ps, n):
+  match hp:
+    case Em.Hp.global{}:
+      h
+    case Em.Hp.local{_, _}:
+      h
+
+def set(hp: Em.Hp, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Hp.set(hp, ps), n)) -> Us.Knows(ps, n):
+  match hp:
+    case Em.Hp.global{}:
+      h
+    case Em.Hp.local{_, _}:
+      h
+
+# Words
+# -----
+
+def puts(es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Exp.puts(es, at, ps), n)) -> K.P2(Wl.Exps.labs(es, n), Us.Knows(ps, n)):
+  match es:
+    case Nil{}:
+      (Unit{}, h)
+    case Con{+e, +rest}:
+      +qs = Em.Exp.puts(rest, at, ps)
+      Le.join(La.Labs(e, n), Us.Knows(qs, n), Wl.Exps.labs(rest, n), Us.Knows(ps, n), Le.exp(e, at, qs, n, h), a => puts(rest, at, ps, n, a))
+
+def args(es: List<&2, Nt.Exp>, +i: U32, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Args.put(es, i, at, ps), n)) -> K.P2(Wl.Exps.labs(es, n), Us.Knows(ps, n)):
+  match es:
+    case Nil{}:
+      (Unit{}, h)
+    case Con{+e, +rest}:
+      +qs = Em.Args.put(rest, i, at, ps)
+      Le.join(La.Labs(e, n), Us.Knows(qs, n), Wl.Exps.labs(rest, n), Us.Knows(ps, n), Le.exp(e, at, qs, n, h), a => args(rest, i, at, ps, n, a))
+
+# Cells
+# -----
+
+def stores(es: List<&2, Nt.Exp>, +i: U32, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Stores.put(es, i, ps), n)) -> Us.Knows(ps, n):
+  match es:
+    case Nil{}:
+      h
+    case Con{_, +rest}:
+      stores(rest, U32.add(i, 8), Con{Em.Instr.store{i}, ps}, n, h)
+
+def flags(es: List<&2, Nt.Exp>, +j: U32, +i: U32, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Flags.put(es, j, i, ps), n)) -> Us.Knows(ps, n):
+  match es:
+    case Nil{}:
+      h
+    case Con{Nt.Exp.imm{_}, +rest}:
+      flags(rest, j, U32.add(i, 8), ps, n, h)
+    case Con{Nt.Exp.loc{_}, +rest}:
+      flags(rest, j, U32.add(i, 8), ps, n, h)
+    case Con{Nt.Exp.reg{_}, +rest}:
+      flags(rest, j, U32.add(i, 8), ps, n, h)
+    case Con{Nt.Exp.load{_, _}, +rest}:
+      flags(rest, j, U32.add(i, 8), ps, n, h)
+    case Con{Nt.Exp.field{_, _, _}, +rest}:
+      flags(rest, j, U32.add(i, 8), ps, n, h)
+    case Con{Nt.Exp.byte{_, _}, +rest}:
+      flags(rest, j, U32.add(i, 8), ps, n, h)
+    case Con{Nt.Exp.op{_, _, _}, +rest}:
+      flags(rest, j, U32.add(i, 8), ps, n, h)
+    case Con{Nt.Exp.if{_, _, _, _, _}, +rest}:
+      flags(rest, j, U32.add(i, 8), ps, n, h)
+
+def flags.of(t: Nt.Cell, es: List<&2, Nt.Exp>, +j: U32, +i: U32, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Flags.of(t, es, j, i, ps), n)) -> Us.Knows(ps, n):
+  match t es:
+    case Nt.Cell.ctor{_, _} +es0:
+      flags(es0, j, i, ps, n, h)
+    case Nt.Cell.pair{Bk.Quan.Q0{}} Nil{}:
+      h
+    case Nt.Cell.pair{Bk.Quan.Q0{}} Con{_, +rest}:
+      flags(rest, j, U32.add(i, 8), ps, n, h)
+    case Nt.Cell.pair{Bk.Quan.Q1{}} +es0:
+      flags(es0, j, i, ps, n, h)
+    case Nt.Cell.pair{Bk.Quan.Q2{}} +es0:
+      flags(es0, j, i, ps, n, h)
+    case Nt.Cell.con{} +es0:
+      flags(es0, j, i, ps, n, h)
+    case Nt.Cell.fun{} +es0:
+      flags(es0, j, i, ps, n, h)
+    case Nt.Cell.exp{} +es0:
+      flags(es0, j, i, ps, n, h)
+    case Nt.Cell.frame{} +es0:
+      flags(es0, j, i, ps, n, h)
+
+def new(k: Em.Known, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +j: U32, +i: U32, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.New.put(k, t, es, j, i, ps), n)) -> K.P2(La.Cell.labs(n, t), Us.Knows(ps, n)):
+  match k:
+    case Em.Known.no{}:
+      Le.ptr(t, False{}, i, Em.Put.add(ps), n, h)
+    case Em.Known.yes{}:
+      Le.ptr(t, True{}, i, Em.Put.add(ps), n, h)
+    case Em.Known.part{}:
+      +qs = Em.Flags.of(t, es, j, i, Em.Put.or(ps))
+      Le.then(La.Cell.labs(n, t), Us.Knows(qs, n), Us.Knows(ps, n), Le.ptr(t, False{}, i, Em.Put.add(Em.I64(Em.Flag.data(), 0, qs)), n, h), a => flags.of(t, es, j, i, Em.Put.or(ps), n, a))
+
+def cell(hp: Em.Hp, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is(), +n: Nu.Nums, e: {Hp.local(hp) == True{} : Bool}, h: Us.Knows(Em.Cell.put.of(hp, t, es, at, ps), n)) -> K.P2(Wl.Exps.labs(es, n), K.P2(La.Cell.labs(n, t), Us.Knows(ps, n))):
+  match hp:
+    case Em.Hp.global{}:
+      K.ff(K.P2(Wl.Exps.labs(es, n), K.P2(La.Cell.labs(n, t), Us.Knows(ps, n))), e)
+    case Em.Hp.local{+j, +i}:
+      +k = Em.Cell.seen(t, es)
+      +qs = Em.New.put(k, t, es, j, i, ps)
+      Le.then(Wl.Exps.labs(es, n), Us.Knows(Em.Stores.put(es, i, qs), n), K.P2(La.Cell.labs(n, t), Us.Knows(ps, n)), args(es, j, at, Em.Stores.put(es, i, qs), n, h), a => new(k, t, es, j, i, ps, n, stores(es, i, qs, n, a)))
+
+# Calls and tests
+# ---------------
+
+def call(+u: Nat, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Call.put(u, es, at, ps), n)) -> K.P2(Wl.Exps.labs(es, n), Us.Knows(ps, n)):
+  +hp = Em.At.hp(at)
+  +qs = {Con{Em.Instr.call{U32.from_nat(u)}, Em.Hp.load(hp, ps)} : Is()}
+  Le.then(Wl.Exps.labs(es, n), Us.Knows(qs, n), Us.Knows(ps, n), puts(es, at, qs, n, save(hp, Em.Exp.puts(es, at, qs), n, h)), a => load(hp, ps, n, a))
+
+def test(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Test.put(o, x, y, at, ps), n)) -> K.P2(Wl.Test.labs(o, x, y, n), Us.Knows(ps, n)):
+  Le.asks(o, x, y, at, ps, n, Le.exp(x, at, Le.Test.after(o, y, at, ps), n, h), qs => a => Le.exp(y, at, qs, n, a))
+
+# Instructions
+# ------------
+
+# what two pieces of code give
+def two(-A: Data, -B: Data, -C: Data, -D: Data, r: K.P2(A, B), f: A -> C, g: B -> D) -> K.P2(C, D):
+  (a, b) = r
+  (f(a), g(b))
+
+# the labels of a cell come after those of its words
+def turned(-A: Data, -B: Data, -C: Data, -D: Data, r: K.P2(A, K.P2(B, C)), f: C -> D) -> K.P2(B, K.P2(A, D)):
+  (a, s) = r
+  (b, c) = s
+  (b, (a, f(c)))
+
+def ins(c: Nt.Ins, +k: U32, +at: Em.At, +n: Nu.Nums, +b: Bool, +g: {Lc.Imp(Lc.Cells(c, b), Local(at)) == True{} : Bool}, h: Us.Knows(Em.Ins.put(c, k, at), n)) -> Wl.Ins.labs(c, n):
+  match c:
+    case Nt.Ins.let{+e, +c2}:
+      +qs = Em.Ins.put(c2, U32.inc(k), at)
+      Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, Em.Put.set(k, qs), n, h), a => ins(c2, U32.inc(k), at, n, b, g, a))
+    case Nt.Ins.if{+o, +x, +y, +c1, +c2}:
+      +p = Em.Ins.put(c1, k, at)
+      +q = Em.Ins.put(c2, k, at)
+      +qs = Em.Put.if(p, q, Nil{})
+      Le.then(Wl.Test.labs(o, x, y, n), Us.Knows(qs, n), K.P2(Wl.Ins.labs(c1, n), Wl.Ins.labs(c2, n)), test(o, x, y, at, qs, n, h), a =>
+        two(Us.Knows(p, n), K.P2(Us.Knows(q, n), Unit), Wl.Ins.labs(c1, n), Wl.Ins.labs(c2, n), a, d => ins(c1, k, at, n, b, Lc.imp.first(Lc.Cells(c1, b), c2, Local(at), g), d), d => ins(c2, k, at, n, Lc.Cells(c1, b), g, K.p2.fst(Us.Knows(q, n), Unit, d))))
+    case Nt.Ins.cell{+t, +es, +c2}:
+      +m = List.length(&2, Nt.Exp, es)
+      +at2 = Em.At.past(at, m)
+      +qs = Em.Ins.put(c2, U32.inc(k), at2)
+      turned(Wl.Exps.labs(es, n), La.Cell.labs(n, t), Us.Knows(qs, n), Wl.Ins.labs(c2, n), cell(Em.At.hp(at), t, es, at, Em.Put.set(k, qs), n, Lc.imp.t(c2, Local(at), g), h), a =>
+        ins(c2, U32.inc(k), at2, n, True{}, (%Equal.sym(Bool, Local(at2), Local(at), local.past(at, m)) : {Lc.Imp(Lc.Cells(c2, True{}), _) == True{} : Bool}; g), a))
+    case Nt.Ins.call{+u, +es, +c2}:
+      +at2 = Em.At.whole(at)
+      +qs = Em.Ins.put(c2, U32.inc(k), at2)
+      Le.then(Wl.Exps.labs(es, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), call(u, es, at, Em.Put.set(k, qs), n, h), a =>
+        ins(c2, U32.inc(k), at2, n, b, (%Equal.sym(Bool, Local(at2), Local(at), local.whole(at)) : {Lc.Imp(Lc.Cells(c2, b), _) == True{} : Bool}; g), a))
+    case Nt.Ins.fix{+o, +x, +y, +a0, +u, +es, +c2}:
+      +at2 = Em.At.whole(at)
+      +qs = Em.Ins.put(c2, U32.inc(k), at2)
+      +fs = Em.Hp.fill(Em.At.hp(at), Nil{})
+      +rs = Em.Need.put(Em.At.tmp(at), Nil{})
+      +p = Em.Exp.put(a0, at, fs)
+      +q = Em.Call.put(u, es, at, rs)
+      +zs = Em.Put.if(p, q, Em.Put.set(k, qs))
+      Le.then(Wl.Test.labs(o, x, y, n), Us.Knows(zs, n), K.P2(La.Labs(a0, n), K.P2(Wl.Exps.labs(es, n), Wl.Ins.labs(c2, n))), test(o, x, y, at, zs, n, h), a =>
+        two(Us.Knows(p, n), K.P2(Us.Knows(q, n), Us.Knows(qs, n)), La.Labs(a0, n), K.P2(Wl.Exps.labs(es, n), Wl.Ins.labs(c2, n)), a, d => K.p2.fst(La.Labs(a0, n), Us.Knows(fs, n), Le.exp(a0, at, fs, n, d)), d =>
+          two(Us.Knows(q, n), Us.Knows(qs, n), Wl.Exps.labs(es, n), Wl.Ins.labs(c2, n), d, e => K.p2.fst(Wl.Exps.labs(es, n), Us.Knows(rs, n), call(u, es, at, rs, n, e)), e =>
+            ins(c2, U32.inc(k), at2, n, b, (%Equal.sym(Bool, Local(at2), Local(at), local.whole(at)) : {Lc.Imp(Lc.Cells(c2, b), _) == True{} : Bool}; g), e))))
+    case Nt.Ins.store{+a0, +i, +e, +c2}:
+      +qs = Em.Ins.put(c2, k, at)
+      +rs = {Con{Em.Instr.store{Em.Eight(i)}, qs} : Is()}
+      Le.then(La.Labs(a0, n), Us.Knows(Em.Exp.put(e, at, rs), n), K.P2(La.Labs(e, n), Wl.Ins.labs(c2, n)), Le.exp(a0, at, Em.Put.wrap(Em.Exp.put(e, at, rs)), n, h), a =>
+        Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, rs, n, a), d => ins(c2, k, at, n, b, g, d)))
+    case Nt.Ins.set{0n, +e, +c2}:
+      +at2 = Em.At.whole(at)
+      +hp = Em.At.hp(at)
+      +qs = Em.Ins.put(c2, k, at2)
+      Le.then(La.Labs(e, n), Us.Knows(Em.Hp.set(hp, qs), n), Wl.Ins.labs(c2, n), Le.exp(e, at, Em.Hp.set(hp, qs), n, h), a =>
+        ins(c2, k, at2, n, b, (%Equal.sym(Bool, Local(at2), Local(at), local.whole(at)) : {Lc.Imp(Lc.Cells(c2, b), _) == True{} : Bool}; g), set(hp, qs, n, a)))
+    case Nt.Ins.set{1n++i, +e, +c2}:
+      +qs = Em.Ins.put(c2, k, at)
+      Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, Con{Em.Instr.reg_set{U32.from_nat(1n+i)}, qs}, n, h), a => ins(c2, k, at, n, b, g, a))
+    case Nt.Ins.put{+a0, +x, +e, +c2}:
+      +qs = Em.Ins.put(c2, k, at)
+      +rs = {Con{Em.Instr.store8{}, qs} : Is()}
+      +zs = Em.Put.add(Em.Put.wrap(Em.Exp.put(e, at, rs)))
+      Le.then(La.Labs(a0, n), Us.Knows(Em.Exp.put(x, at, zs), n), K.P2(La.Labs(x, n), K.P2(La.Labs(e, n), Wl.Ins.labs(c2, n))), Le.exp(a0, at, Em.Exp.put(x, at, zs), n, h), a =>
+        Le.then(La.Labs(x, n), Us.Knows(zs, n), K.P2(La.Labs(e, n), Wl.Ins.labs(c2, n)), Le.exp(x, at, zs, n, a), d =>
+          Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, rs, n, d), f => ins(c2, k, at, n, b, g, f))))
+    case Nt.Ins.grow{+e, +c2}:
+      +qs = Em.Ins.put(c2, U32.inc(k), at)
+      Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, Em.Put.wrap(Con{Em.Instr.grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(k, qs))}), n, h), a => ins(c2, U32.inc(k), at, n, b, g, a))
+    case Nt.Ins.jump{+f, +es}:
+      +qs = {[Em.Instr.jump{f}] : Is()}
+      K.p2.fst(Wl.Exps.labs(es, n), Us.Knows(qs, n), puts(es, at, qs, n, save(Em.At.hp(at), Em.Exp.puts(es, at, qs), n, h)))
+    case Nt.Ins.goto{+e, +es}:
+      +rs = Em.Put.wrap([Em.Instr.goto{Em.Type.words(List.length(&2, Nt.Exp, es))}])
+      +qs = Em.Exp.put(e, at, rs)
+      Le.then(Wl.Exps.labs(es, n), Us.Knows(qs, n), La.Labs(e, n), puts(es, at, qs, n, save(Em.At.hp(at), Em.Exp.puts(es, at, qs), n, h)), a => K.p2.fst(La.Labs(e, n), Us.Knows(rs, n), Le.exp(e, at, rs, n, a)))
+    case Nt.Ins.ret{+e}:
+      K.p2.fst(La.Labs(e, n), Unit, Le.exp(e, at, Nil{}, n, save(Em.At.hp(at), Em.Exp.put(e, at, Nil{}), n, h)))
+    case Nt.Ins.trap{}:
+      Unit{}
+
+# Functions
+# ---------
+
+def imp.true(a: Bool) -> {Lc.Imp(a, True{}) == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def body(r: Em.Seen, +t: U32, +k: U32, +c: Nt.Ins, +n: Nu.Nums, e: {Lc.Seen.cells(r) == Lc.Cells(c, False{}) : Bool}, h: Us.Knows(Bo.Body.xs(Em.Fun.body(r, t, k, c)), n)) -> Wl.Ins.labs(c, n):
+  match r:
+    case Em.Seen{+m, False{}}:
+      ins(c, k, Em.At{m, Em.Hp.global{}}, n, False{}, (%e : {Lc.Imp(_, False{}) == True{} : Bool}; {==}), h)
+    case Em.Seen{+m, True{}}:
+      ins(c, k, Em.At{m, Em.Hp.local{U32.inc(m), 0}}, n, False{}, imp.true(Lc.Cells(c, False{})), h)
+
+# FACT: the program uses the labels of the instructions of a function
+def fun(+f: Nt.Fn, +k: Nat, +c: Nt.Ins, +n: Nu.Nums, h: Us.Knows(Bo.Body.xs(Em.Fun.put(Nt.Fun{f, k, c})), n)) -> Wl.Ins.labs(c, n):
+  +i = U32.from_nat(k)
+  +r = {Em.Seen{0, False{}} : Em.Seen}
+  body(Em.Ins.seen(c, i, r), Em.Type.words(k), i, c, n, Lc.seen.cells(c, i, r), h)

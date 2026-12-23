@@ -1,0 +1,352 @@
+# selection: the function of a block is valid
+# ===========================================
+#
+# Its code (valid_gen.bend), and what comes before it: the test for room, and the jump
+# to the collector.
+
+import Base
+import ../../shared/wasm/kit.bend as K
+import ../../Native/impl.bend as Nt
+import ../../Flow/impl.bend as Fl
+import ../../Flow/spec.bend as Fs
+import ../../Flow/proof.bend as Fp
+import ../impl.bend as Sl
+import ../../Runtime/impl.bend as Rt
+import ../../Runtime/proofs/gc_fits.bend as Fit
+import ./find.bend as F
+import ./valid.bend as V
+import ./valid_env.bend as E
+import ./valid_gen.bend as G
+
+# Room
+# ----
+
+def Gen.room(g: Sl.Gen) -> Nat:
+  match g:
+    case Sl.Gen{_, m}:
+      m
+
+def room.with(g: Sl.Gen, +m: Nat, -f: Nt.Ins -> Nt.Ins, -r: Nat, e: {Gen.room(g) == r : Nat}) -> {Gen.room(Sl.Gen.with(g, m, f)) == Nat.add(m, r) : Nat}:
+  match g:
+    case Sl.Gen{_, +k}:
+      Equal.cong(Nat, Nat, x => Nat.add(m, x), k, r, e)
+
+def room.or(g: Sl.Gen, h: Sl.Gen, -f: Nt.Ins -> Nt.Ins -> Nt.Ins, -a: Nat, -b: Nat, e: {Gen.room(g) == a : Nat}, d: {Gen.room(h) == b : Nat}) ->
+  {Gen.room(Sl.Gen.or(g, h, f)) == Nat.max(a, b) : Nat}:
+  match g h:
+    case Sl.Gen{_, +m} Sl.Gen{_, +n}:
+      %e : {Nat.max(m, n) == Nat.max(_, b) : Nat}
+      %d : {Nat.max(m, n) == Nat.max(m, _) : Nat}
+      {==}
+
+def room.or3(g: Sl.Gen, h: Sl.Gen, i: Sl.Gen, -f: Nt.Ins -> Nt.Ins -> Nt.Ins -> Nt.Ins, -a: Nat, -b: Nat, -c: Nat, e: {Gen.room(g) == a : Nat}, d: {Gen.room(h) == b : Nat},
+  u: {Gen.room(i) == c : Nat}) -> {Gen.room(Sl.Gen.or3(g, h, i, f)) == Nat.max(a, Nat.max(b, c)) : Nat}:
+  match g h i:
+    case Sl.Gen{_, +m} Sl.Gen{_, +n} Sl.Gen{_, +o}:
+      %e : {Nat.max(m, Nat.max(n, o)) == Nat.max(_, Nat.max(b, c)) : Nat}
+      %d : {Nat.max(m, Nat.max(n, o)) == Nat.max(m, Nat.max(_, c)) : Nat}
+      %u : {Nat.max(m, Nat.max(n, o)) == Nat.max(m, Nat.max(n, _)) : Nat}
+      {==}
+
+def room.arm(s: Sl.Fields, e: Nt.Exp, +r: Nat, +k: List<&2, Word(8n)>, +n: Nat, +env: Sl.Env, go: Sl.Env -> Nat -> Sl.Gen, -a: Nat,
+  h: @+env2: Sl.Env -> @+n2: Nat -> {Gen.room(go(env2, n2)) == a : Nat}) -> {Gen.room(Sl.Arm.gen(s, r, k, e, n, env, go)) == a : Nat}:
+  match s e:
+    case Sl.Fields.load{} Nt.Exp.loc{+l}:
+      h(Sl.Env.with(Sl.Exp.loads(r, l, 0n), env), n)
+    case Sl.Fields.load{} Nt.Exp.imm{+w}:
+      room.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, Nt.Exp.imm{w}, 0n, c), a, h(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)))
+    case Sl.Fields.load{} Nt.Exp.reg{+i}:
+      room.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, Nt.Exp.reg{i}, 0n, c), a, h(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)))
+    case Sl.Fields.load{} Nt.Exp.load{+u, +i}:
+      room.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, Nt.Exp.load{u, i}, 0n, c), a, h(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)))
+    case Sl.Fields.load{} Nt.Exp.field{+j, +u, +i}:
+      room.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, Nt.Exp.field{j, u, i}, 0n, c), a, h(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)))
+    case Sl.Fields.load{} Nt.Exp.byte{+u, +b}:
+      room.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, Nt.Exp.byte{u, b}, 0n, c), a, h(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)))
+    case Sl.Fields.load{} Nt.Exp.op{+o, +u, +b}:
+      room.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, Nt.Exp.op{o, u, b}, 0n, c), a, h(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)))
+    case Sl.Fields.load{} Nt.Exp.if{+o, +u, +b, +p, +q}:
+      room.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, Nt.Exp.if{o, u, b, p, q}, 0n, c), a, h(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)))
+    case Sl.Fields.let{} +e0:
+      room.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, e0, 0n, c), a, h(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)))
+
+def room.exp(e: Nt.Exp, +i: Nat, +env: Sl.Env, +n: Nat, go: Nt.Exp -> Sl.Env -> Nat -> Sl.Gen, -a: Nat,
+  h: @+e2: Nt.Exp -> @+env2: Sl.Env -> @+n2: Nat -> {Gen.room(go(e2, env2, n2)) == a : Nat}) -> {Gen.room(Sl.Exp.local(e, i, env, n, go)) == a : Nat}:
+  match e:
+    case Nt.Exp.load{+x, +j}:
+      room.with(go(Nt.Exp.loc{n}, Sl.Env.set(env, i, Nt.Exp.loc{n}), 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.load{x, j}, c}, a, h(Nt.Exp.loc{n}, Sl.Env.set(env, i, Nt.Exp.loc{n}), 1n+n))
+    case Nt.Exp.loc{+l}:
+      h(Nt.Exp.loc{l}, env, n)
+    case Nt.Exp.imm{+w}:
+      h(Nt.Exp.imm{w}, env, n)
+    case Nt.Exp.reg{+j}:
+      h(Nt.Exp.reg{j}, env, n)
+    case Nt.Exp.field{+k, +x, +j}:
+      h(Nt.Exp.field{k, x, j}, env, n)
+    case Nt.Exp.byte{+x, +b}:
+      h(Nt.Exp.byte{x, b}, env, n)
+    case Nt.Exp.op{+o, +x, +b}:
+      h(Nt.Exp.op{o, x, b}, env, n)
+    case Nt.Exp.if{+o, +x, +b, +p, +q}:
+      h(Nt.Exp.if{o, x, b, p, q}, env, n)
+
+def room.atom(b: Fl.Atom, +env: Sl.Env, +n: Nat, go: Nt.Exp -> Sl.Env -> Nat -> Sl.Gen, -a: Nat,
+  h: @+e2: Nt.Exp -> @+env2: Sl.Env -> @+n2: Nat -> {Gen.room(go(e2, env2, n2)) == a : Nat}) -> {Gen.room(Sl.Atom.local(b, env, n, go)) == a : Nat}:
+  match b:
+    case Fl.Atom.loc{+i}:
+      room.exp(Sl.Env.at(env, i), i, env, n, go, a, h)
+    case Fl.Atom.imm{+v}:
+      h(Nt.Exp.imm{Sl.Wd.of(v)}, env, n)
+
+# a code asks for the words that Flow says
+def code.room(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat) -> {Gen.room(Sl.Code.gen(c, env, k, n)) == Fl.Code.room(c) : Nat}:
+  match c:
+    case Fl.Code.op{+o, +d}:
+      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Op.room(o), i => Sl.Op.ins(o, env, n, i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n))
+    case Fl.Code.push{+f, +as, +d}:
+      room.with(Sl.Code.gen(d, env, Nt.Exp.loc{n}, 1n+n), Nat.add(2n, List.length(&2, Fl.Atom, as)),
+        i => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{k, Sl.Atom.exps(env, as)}}, i}, Fl.Code.room(d), code.room(d, env, Nt.Exp.loc{n}, 1n+n))
+    case Fl.Code.open{+a, +d}:
+      +e = Sl.Atom.exp(env, a)
+      +env2 = Sl.Env.with(Sl.Exp.locs(2n, n, Nil{}), env)
+      room.with(Sl.Code.gen(d, env2, k, 2n+n), 0n, i => Nt.Ins.call{Sl.Rt.head(), [e], Nt.Ins.call{Sl.Rt.tail(), [e], i}}, Fl.Code.room(d), code.room(d, env2, k, 2n+n))
+    case Fl.Code.split{+q, +a, +d}:
+      +env2 = Sl.Env.with(Sl.Exp.loads(2n, n, 0n), env)
+      room.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Split.room(), i => Sl.Ins.pair(Sl.Atom.exp(env, a), Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n}, Sl.Exp.any(), i, Sl.Ins.stuck()}),
+        Fl.Code.room(d), code.room(d, env2, k, 1n+n))
+    case Fl.Code.unpair{+a, +d}:
+      +env2 = Sl.Env.with(Con{Nt.Exp.loc{1n+n}, Sl.Exp.loads(2n, n, 0n)}, env)
+      room.with(Sl.Code.gen(d, env2, k, 2n+n), Fl.Split.room(), i => Sl.Ins.pair(Sl.Atom.exp(env, a), Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{n}), i}), Fl.Code.room(d), code.room(d, env2, k, 2n+n))
+    case Fl.Code.pair{+q, +a, +d}:
+      +env2 = Sl.Env.with(Sl.Exp.loads(2n, n, 0n), env)
+      room.with(Sl.Code.gen(d, env2, k, 1n+n), 0n, i => Nt.Ins.let{Sl.Atom.exp(env, a), Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n}, Sl.Exp.any(), i, Sl.Ins.stuck()}},
+        Fl.Code.room(d), code.room(d, env2, k, 1n+n))
+    case Fl.Code.data{+a, +d}:
+      room.with(Sl.Code.gen(d, env, k, n), 0n, i => Nt.Ins.if{Nt.Test.data{}, Sl.Atom.exp(env, a), Sl.Exp.any(), i, Sl.Ins.stuck()}, Fl.Code.room(d), code.room(d, env, k, n))
+    case Fl.Code.rfl{+a, +d}:
+      room.with(Sl.Code.gen(d, env, k, n), 0n, i => Nt.Ins.if{Nt.Test.rfl{}, Sl.Atom.exp(env, a), Sl.Exp.any(), i, Sl.Ins.stuck()}, Fl.Code.room(d), code.room(d, env, k, n))
+    case Fl.Code.mat{+a, +j, +u, +v}:
+      +e = Sl.Atom.exp(env, a)
+      room.or(Sl.Code.gen(u, env, k, n), Sl.Code.gen(v, env, k, n), ch => cm => Nt.Ins.if{Nt.Test.lab{j}, e, Sl.Exp.any(), ch, Nt.Ins.if{Nt.Test.is_lab{}, e, Sl.Exp.any(), cm, Sl.Ins.stuck()}},
+        Fl.Code.room(u), Fl.Code.room(v), code.room(u, env, k, n), code.room(v, env, k, n))
+    case Fl.Code.norm{+a, +d}:
+      room.with(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n), Fl.Norm.room(), i => Sl.Ins.norm(Sl.Atom.exp(env, a), i), Fl.Code.room(d), code.room(d, Sl.Env.snoc(env, Nt.Exp.loc{n}), k, 1n+n))
+    case Fl.Code.arm{+a, +j, +r, +u, +o, +v}:
+      +e = Sl.Atom.exp(env, a)
+      room.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), r, j, e, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2)), Sl.Code.gen(o, env, k, n), Sl.Code.gen(v, env, k, n),
+        ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, v, a, j, r), j, r, e, ch, co, cm), Fl.Code.room(u), Fl.Code.room(o), Fl.Code.room(v),
+        room.arm(Sl.Fields.of(Nt.Special.of(j)), e, r, j, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2), Fl.Code.room(u), +env2 => +n2 => code.room(u, env2, k, n2)),
+        code.room(o, env, k, n), code.room(v, env, k, n))
+    case Fl.Code.more{+a, +u, +v}:
+      room.or(Sl.Code.gen(u, env, k, n), Sl.Code.gen(v, env, k, n), ch => cm => Nt.Ins.if{Nt.Test.nil{}, Sl.Atom.exp(env, a), Sl.Exp.any(), cm, ch},
+        Fl.Code.room(u), Fl.Code.room(v), code.room(u, env, k, n), code.room(v, env, k, n))
+    case Fl.Code.num{+w, +a, +u, +v}:
+      room.atom(a, env, n, +e => +env2 => +n2 => Sl.Gen.or(Sl.Code.gen(u, env2, k, n2), Sl.Code.gen(v, env2, k, n2), ch => cm => Nt.Ins.if{Nt.Test.num{w}, e, Sl.Exp.any(), ch, cm}),
+        Nat.max(Fl.Code.room(u), Fl.Code.room(v)),
+        +e => +env2 => +n2 => room.or(Sl.Code.gen(u, env2, k, n2), Sl.Code.gen(v, env2, k, n2), ch => cm => Nt.Ins.if{Nt.Test.num{w}, e, Sl.Exp.any(), ch, cm},
+          Fl.Code.room(u), Fl.Code.room(v), code.room(u, env2, k, n2), code.room(v, env2, k, n2)))
+    case Fl.Code.test{+r, +a, +b, +u, +v}:
+      room.or(Sl.Code.gen(u, env, k, n), Sl.Code.gen(v, env, k, n), ch => cm => Nt.Ins.if{Nt.Test.rel{r}, Sl.Atom.exp(env, a), Sl.Atom.exp(env, b), ch, cm},
+        Fl.Code.room(u), Fl.Code.room(v), code.room(u, env, k, n), code.room(v, env, k, n))
+    case Fl.Code.ret{_}:
+      {==}
+    case Fl.Code.eval{_}:
+      {==}
+    case Fl.Code.app{_, _, _}:
+      {==}
+    case Fl.Code.apply{_, _, _}:
+      {==}
+    case Fl.Code.jump{_, _}:
+      {==}
+    case Fl.Code.min{_, _}:
+      {==}
+    case Fl.Code.stuck{}:
+      {==}
+
+# The collector
+# -------------
+
+# a function of n <= 24 words calls the collector for n words
+def collect.in(n: Nat, few: V.Le(n, 24n), +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(Nt.Fun.is_in(F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.collect(n)}, Nat.add(n, 2n))):
+  match n:
+    case 0n:
+      {==}
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n:
+      {==}
+    case 8n:
+      {==}
+    case 9n:
+      {==}
+    case 10n:
+      {==}
+    case 11n:
+      {==}
+    case 12n:
+      {==}
+    case 13n:
+      {==}
+    case 14n:
+      {==}
+    case 15n:
+      {==}
+    case 16n:
+      {==}
+    case 17n:
+      {==}
+    case 18n:
+      {==}
+    case 19n:
+      {==}
+    case 20n:
+      {==}
+    case 21n:
+      {==}
+    case 22n:
+      {==}
+    case 23n:
+      {==}
+    case 24n:
+      {==}
+    case 25n+(+m):
+      K.ff(V.T(Nt.Fun.is_in(F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.collect(25n+m)}, Nat.add(25n+m, 2n))), few)
+
+def locs.length(n: Nat, +i: Nat, +es: List<&2, Nt.Exp>) -> {List.length(&2, Nt.Exp, Sl.Exp.locs(n, i, es)) == Nat.add(n, List.length(&2, Nt.Exp, es)) : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      Equal.cong(Nat, Nat, m => 1n+m, List.length(&2, Nt.Exp, Sl.Exp.locs(p, 1n+i, es)), Nat.add(p, List.length(&2, Nt.Exp, es)), locs.length(p, 1n+i, es))
+
+# Functions
+# ---------
+
+# the function d of a program is valid: a part of Nt.Fun.all_valid
+def Fun.is_valid(d: Nt.Fun, +fs: List<&2, Nt.Fun>) -> Bool:
+  match d:
+    case Nt.Fun{f, +n, c}:
+      Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))
+
+def all.eq(d: Nt.Fun, +rest: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>) ->
+  {Nt.Fun.all_valid(Con{d, rest}, fs, V.Depths()) == Bool.and(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths())) : Bool}:
+  match d:
+    case Nt.Fun{_, _, _}:
+      {==}
+
+def all.con(+d: Nt.Fun, +rest: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, h: V.T(Fun.is_valid(d, fs)), g: V.T(Nt.Fun.all_valid(rest, fs, V.Depths()))) ->
+  V.T(Nt.Fun.all_valid(Con{d, rest}, fs, V.Depths())):
+  %Equal.sym(Bool, Nt.Fun.all_valid(Con{d, rest}, fs, V.Depths()), Bool.and(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths())), all.eq(d, rest, fs)) : V.T(_)
+  V.both(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths()), h, g)
+
+def all.app(as: List<&2, Nt.Fun>, +bs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +h: V.T(Nt.Fun.all_valid(as, fs, V.Depths())), g: V.T(Nt.Fun.all_valid(bs, fs, V.Depths()))) ->
+  V.T(Nt.Fun.all_valid(List.append(&2, Nt.Fun, as, bs), fs, V.Depths())):
+  match as:
+    case Nil{}:
+      g
+    case Con{+d, +rest}:
+      +e = {(%all.eq(d, rest, fs) : V.T(_); h) : V.T(Bool.and(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths())))}
+      all.con(d, List.append(&2, Nt.Fun, rest, bs), fs, K.and.l(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths()), e),
+        all.app(rest, bs, fs, K.and.r(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths()), e), g))
+
+def limit.lt(+n: Nat, few: V.Le(n, 24n)) -> V.T(Nat.is_lt(n, Nt.Fun.limit())):
+  K.lt.le.lt(n, 25n, Nt.Fun.limit(), K.le.lt(n, 25n, few), {==})
+
+# a function of the program, which may be in as many calls as the stack holds
+def fun.ok(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>, few: V.Le(n, 24n), depth: {Nt.Fn.depth(f, V.Depths()) == Nt.Call.limit() : Nat}, h: V.Ins.ok(c, n, fs)) ->
+  V.T(Fun.is_valid(Nt.Fun{f, n, c}, fs)):
+  V.both(Nat.is_lt(n, Nt.Fun.limit()), Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths())), limit.lt(n, few),
+    (%Equal.sym(Nat, Nt.Fn.depth(f, V.Depths()), Nt.Call.limit(), depth) : V.T(Nt.Ins.is_valid(c, n, fs, V.Depths(), _)); V.ins.valid(c, n, fs, h)))
+
+# what Select writes before the code c of a function that takes m words for cells
+def Head.ins(+m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.if{Nt.Test.lt{}, Nt.Exp.reg{Nt.Reg.lim()}, Nt.Exp.op{Nt.Op.plus{}, Nt.Exp.reg{Nt.Reg.hp()}, Nt.Exp.imm{Nt.Wd.num{m}}},
+    Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.collect(n)}, Sl.Exp.locs(n, 0n, [Nt.Exp.imm{Nt.Wd.num{m}}, Nt.Exp.imm{Nt.Wd.hdr{0n, f}}])}, c}
+
+def head.ins(+m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +few: V.Le(n, 24n), fits: V.T(Nt.Nat.fits(m)),
+  h: V.Ins.ok(c, n, F.Prog.funs(y, st, ps))) -> V.Ins.ok(Head.ins(m, f, n, c), n, F.Prog.funs(y, st, ps)):
+  +num = {E.fit.some(Nt.Nat.fits(m), Nt.Wd.num{m}, fits) : V.Exp.ok(Nt.Exp.imm{Nt.Wd.num{m}}, n)}
+  +es = {[Nt.Exp.imm{Nt.Wd.num{m}}, Nt.Exp.imm{Nt.Wd.hdr{0n, f}}] : List<&2, Nt.Exp>}
+  ({==}, ({==}, (({==}, ({==}, num)),
+    ((E.exps.locs(n, 0n, n, es, (%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : V.Le(_, n); K.le.refl(n)), (num, ({==}, Unit{}))),
+        (%Equal.sym(Nat, List.length(&2, Nt.Exp, Sl.Exp.locs(n, 0n, es)), Nat.add(n, 2n), locs.length(n, 0n, es)) : V.T(Nt.Fun.is_in(F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.collect(n)}, _));
+         collect.in(n, few, y, st, ps))), h))))
+
+def of.ok(m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +few: V.Le(n, 24n), fits: V.T(Nt.Nat.fits(m)),
+  depth: {Nt.Fn.depth(f, V.Depths()) == Nt.Call.limit() : Nat}, h: V.Ins.ok(c, n, F.Prog.funs(y, st, ps))) -> V.T(Fun.is_valid(Sl.Fun.of(m, f, n, c), F.Prog.funs(y, st, ps))):
+  match m:
+    case 0n:
+      fun.ok(f, n, c, F.Prog.funs(y, st, ps), few, depth, h)
+    case 1n+(+p):
+      fun.ok(f, n, Head.ins(1n+p, f, n, c), F.Prog.funs(y, st, ps), few, depth, head.ins(1n+p, f, n, c, y, st, ps, few, fits, h))
+
+def gen.ok(g: Sl.Gen, +f: Nt.Fn, +n: Nat, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +few: V.Le(n, 24n), fits: V.T(Nt.Nat.fits(Gen.room(g))),
+  depth: {Nt.Fn.depth(f, V.Depths()) == Nt.Call.limit() : Nat}, h: G.Gen.ok(g, n, y, st, ps)) -> V.T(Fun.is_valid(Sl.Gen.fun(g, f, n), F.Prog.funs(y, st, ps))):
+  match g:
+    case Sl.Gen{+c, +m}:
+      of.ok(m, f, n, c, y, st, ps, few, fits, depth, h)
+
+# Blocks
+# ------
+
+# the values that a block captured
+def held.env(n: Nat, +x: Nt.Exp, +l: Nat, +i: Nat, +k: Nat, hx: V.Exp.ok(x, k), hl: V.T(Nat.is_lt(l, k))) -> V.Exps.ok(Sl.Held.env(n, x, l, i), k):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n+p:
+      (hx, E.exps.loads(p, l, i, k, hl))
+
+# the code c of a block, with the words es, the frame k and n locals
+def body.ok(+c: Fl.Code, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +n: Nat, +m: U32, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +named: F.Named(st, ps),
+  +fits: V.T(Fl.Code.fits(c, U32.to_nat(m))), +jumps: V.T(Fs.Code.jumps(c, Fs.Prog.blocks(Fs.Prog{st, ps}))), +few: V.Le(n, 24n),
+  +depth: {Nt.Fn.depth(f, V.Depths()) == Nt.Call.limit() : Nat}, he: V.Exps.ok(es, n), hk: V.Exp.ok(k, n)) ->
+  V.T(Fun.is_valid(Sl.Gen.fun(Sl.Code.gen(c, Sl.Env.of(es), k, n), f, n), F.Prog.funs(y, st, ps))):
+  gen.ok(Sl.Code.gen(c, Sl.Env.of(es), k, n), f, n, y, st, ps, few,
+    (%Equal.sym(Nat, Gen.room(Sl.Code.gen(c, Sl.Env.of(es), k, n)), Fl.Code.room(c), code.room(c, Sl.Env.of(es), k, n)) : V.T(Nt.Nat.fits(_));
+     Fit.fits.le(Fl.Code.room(c), m, Fp.code.room(c, U32.to_nat(m), fits))),
+    depth, G.code.gen(c, U32.to_nat(m), Sl.Env.of(es), k, n, y, st, ps, named, fits, jumps, E.env.of(es, n, he), hk))
+
+def words.few(d: Bool) -> V.Le(Sl.Fun.words(d), 24n):
+  match d:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def words.arg(d: Bool, +i: Nat, h: V.T(Nat.is_lt(i, 3n))) -> V.T(Nat.is_lt(i, Sl.Fun.words(d))):
+  match d:
+    case True{}:
+      K.lt.succ(i, 3n, h)
+    case False{}:
+      h
+
+# m is any bound that fits in 32 bits: with a number here, Bend would count up to it
+def block.ok(b: Fl.Block, +m: U32, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +named: F.Named(st, ps),
+  +fits: V.T(Fl.Block.fits(b, m)), +jumps: V.T(Fs.Block.jumps(b, Fs.Prog.blocks(Fs.Prog{st, ps}))), +depth: {Nt.Fn.depth(F.Name.of(b), V.Depths()) == Nt.Call.limit() : Nat}) ->
+  V.T(Fun.is_valid(Sl.Block.fun(b), F.Prog.funs(y, st, ps))):
+  match b:
+    case Fl.Block{+f, Fl.Way.run{}, +n, +c}:
+      +few = {K.and.l(Fl.Way.fits(Fl.Way.run{}, n), Fl.Code.fits(c, U32.to_nat(m)), fits) : V.Le(n, 23n)}
+      body.ok(c, f, Sl.Exp.locs(n, 0n, Nil{}), Nt.Exp.loc{n}, 1n+n, m, y, st, ps, named, K.and.r(Fl.Way.fits(Fl.Way.run{}, n), Fl.Code.fits(c, U32.to_nat(m)), fits), jumps, few, depth,
+        E.exps.locs(n, 0n, 1n+n, Nil{}, (%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : V.Le(_, 1n+n); E.le.up(1n, n)), Unit{}), E.lt.one(n))
+    case Fl.Block{+f, Fl.Way.fun{+d}, +n, +c}:
+      body.ok(c, f, Sl.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n), Nt.Exp.loc{2n}, Sl.Fun.words(d), m, y, st, ps, named,
+        K.and.r(Fl.Way.fits(Fl.Way.fun{d}, n), Fl.Code.fits(c, U32.to_nat(m)), fits), jumps, words.few(d), depth,
+        held.env(n, Nt.Exp.loc{1n}, 0n, 1n, Sl.Fun.words(d), words.arg(d, 1n, {==}), words.arg(d, 0n, {==})), words.arg(d, 2n, {==}))
+    case Fl.Block{+f, Fl.Way.exp{}, +n, +c}:
+      body.ok(c, f, Sl.Exp.loads(n, 0n, 1n), Nt.Exp.loc{1n}, 2n, m, y, st, ps, named, K.and.r(Fl.Way.fits(Fl.Way.exp{}, n), Fl.Code.fits(c, U32.to_nat(m)), fits), jumps, {==}, depth,
+        E.exps.loads(n, 0n, 1n, 2n, {==}), {==})
+    case Fl.Block{+f, Fl.Way.frame{}, +n, +c}:
+      body.ok(c, f, Sl.Held.env(n, Nt.Exp.loc{0n}, 1n, 2n), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, m, y, st, ps, named,
+        K.and.r(Fl.Way.fits(Fl.Way.frame{}, n), Fl.Code.fits(c, U32.to_nat(m)), fits), jumps, {==}, depth, held.env(n, Nt.Exp.loc{0n}, 1n, 2n, 2n, {==}, {==}), {==})

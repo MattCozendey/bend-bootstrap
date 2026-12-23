@@ -1,0 +1,60 @@
+WORK PACKAGE "wasm", PHASE 1: facts about the Wasm model for the proof of Emit and Link
+=======================================================================================
+Check a file: tools/bend-synth/chk.sh FILE. All files check; only limits.bend imports Native, and
+no file Emit, Object or Link.
+
+NUMBERS
+ kit.bend      pairs (P2), Bool, Maybe, Nat, List
+ word.bend     words of any width: cat (two parts), masks, sums with carry (out), order (seq)
+ half.bend     W64(hi, lo): and/or/xor/add/sub/compare/extend in two U32 halves
+ shift.bend    shifts of W64 by 32 + k bits, and of a word with one half by k bits
+ num.bend      from(w, n): the number n in w bits; fits (= Native's Nat.fits); add, sub, pad, low
+ numop.bend    their order, shl, shr, wide (32 bits in 64), the amount of a shift
+ sums.bend     sums and products of numbers of 32 bits, in 32 bits and in 64; carry = "does not fit"
+ amount.bend   the amount of a shift (its high half does not matter), low halves of shifts, >=_s 0
+ limits.bend   Native's Nat.fits and Nat.fits8 are fits of num.bend in 32 bits
+ index.bend    Wasm.at / Wasm.put of exec.bend and valid.bend = List.get / List.set at U32.from_nat(i)
+READING
+ leb.bend      unsigned LEB: u32, u64 of L.Uleb(x, r)
+ sleb.bend     signed LEB: sleb of L.Sleb(hi, lo, r), when hi's sign bit is 0
+ fixed.bend    Four (< 2^27; as u32, as i64; Link's Leb4), Ten (any 64 bits; Link's Leb10)
+ pack.bend     four: four bytes packed in one number (Object's Four.of, Link's Four) are the four bytes
+ code.bend     As: emitted code; As.bytes (what the linker writes), As.code (instructions), As.ok. As.low: a word whose
+               low half is a number of at most 28 bits that the linker fills in
+ read.bend     Skips (lengths), Rd (what the decoder does with fuel = length + f), one-byte operations
+ reads.bend    reads, expr: the bytes of any As code read as its instructions
+ parts.bend    As.bytes(xs, app(s, r)) = app(As.bytes(xs, s), r), and the same for numbers
+ func.bend     Fn: functions with type, locals, code; Fns.bytes = the code section; codes
+ items.bend    lists of function types (Ty), numbers, globals (Gl), exports (Xp)
+ sections.bend sections (Sec, secs); the content of each section; Secs.fit: each one fits in 32 bits
+ module.bend   Mod, Mod.bytes, Mod.module; read: the decoder reads Mod.bytes(m) as Mod.module(m)
+VALIDITY
+ valid.bend    Cn (what the validator knows of our module), Cx (its context in a function); one rule for each
+               instruction, as an equation of V.go; if, when, call, tail, goto
+ typed.bend    As.typed, As.seen: a check of As code that computes; sound: what passes it is valid
+ modvalid.bend Mod.valid(m) (a Bool), valid: then Vd.Wasm.valid.module(Mod.module(m)) == True{}
+RUNNING
+ run.bend      Cfg (a run between two steps), step; Goes (some steps, with a bound), Goes1 (one or more), Long (n steps
+               and still running), Ends; done, not_done: what they say about Wm.Wasm.call.go
+ cost.bend     Cost(xs, z): a bound for the steps of a code, when each call takes at most z
+ step.bend     At(env, code, stack, locals, store); one lemma for each instruction
+ calls.bend    called (a call and the engine's answer), tail, goto (return_call_indirect of table 0; goto.other: of another type)
+ memstep.bend  St (the store of our module); load, store, load8, store8
+ grow.bend     grow: memory.grow by n pages, Grown; Limit
+ frag.bend     Fr: code without loads, with one local t; Fr.exec: an interpreter on words in halves that
+               computes; run: the model does what Fr.exec says
+MEMORY
+ mem.bend      Tree.get / Tree.set: the model's tree of bytes at a word of bits
+ eight.bend    numbers in two halves (Num) and their order; an address is 8 times a number of 32 bits
+ memw.bend     Mem.at(j, m), Mem.put: words of 64 bits at the index j (29 bits); bytes in a word (nth)
+ access.bend   Mem.word(j, m), Mem.set with a natural j; load.word, store.word, load.byte, store.byte;
+               word.set, word.other, word.byte, word.byte.other; Has(p, j), Few(p)
+ host.bend     what the host does: read.bytes, write.bytes, read32 of a word's halves, fits
+THE INSTANCE
+ table.bend    the table of functions: entry (the function i is at i)
+ inst.bend     started: Wm.Wasm.instantiate of the bytes of m; Mod.fine(m) says all that m must fulfil
+ funs.bend     func, sig, fun, entry: what calls.bend asks for, for the instance of m; invoked: a call
+               of an export by the host
+
+PHASE 2 (the code: src/Compiler/{Native,Emit,Object,Module,Link}/impl.bend; the laws: src/Compiler/Link/spec.bend)
+ The proof is in src/Compiler/Link/proofs; its HANDOFF.txt says what is done and what is left.

@@ -1,129 +1,161 @@
-import Base
-import ../../Shared/shared.bend as Sd
-import ../../Book/impl.bend as Bk
-import ../../Backend/impl.bend as BkEnd
-import ../../Backend/Lower/impl.bend as Lw
-import ../../Incremental/impl.bend as Inc
-import ../../Incremental/Trie/impl.bend as Tr
-import ../../Incremental/Engine/impl.bend as Eng
-import ../../Incremental/Engine/proof.bend as EPr
-import ../../Supercompiler/impl.bend as Opt
-import ./impl.bend as Srv
-
-# Session.Server Proof
-# ====================
+# compile server: the proofs of its laws
+# ======================================
 #
-# Proves the multi-agent compiler server invariants in src/Session/Server/impl.bend:
-#   1. `SrvP.halt_ack`: ServerCmd.halt always halts with the live EngineState revision.
-#   2. `SrvP.profile_preserves_engine`: ServerCmd.profile_dump never mutates EngineState
-#      and returns the exact accumulated flamegraph spans while recording one span.
-#   3. `SrvP.trace_preserves_engine`: ServerCmd.trace_def never mutates EngineState and
-#      returns the exact deterministic Opt.trace_def events for any cached def.
-#   4. `SrvP.apply_delta_cutoff`: a no-op agent edit (same name + body hash) triggers
-#      early cutoff and leaves EngineState & revision completely unchanged.
-#   5. `SrvP.span_monotonic`: Server.record appends exactly one span tagged with
-#      agent_id and advances next_span by 1.
+#   proofs/wire.bend     a client reads back the pieces that the server wrote
+#   proofs/parts.bend    the patches of a part are read as their pieces, and a cut loses none
+#   proofs/client.bend   what one step gives a client
+#   proofs/after.bend    the replies of the session, and requests after a compile
+#   proofs/sized.bend, proofs/engine.bend    each function that is sent has the size it says
+#   proofs/before.bend   any requests, and then a compile
+#   proofs/last.bend     a module has a last part
+#   proofs/logs.bend     what the engine knows of a side after a compile
+#   proofs/asked.bend    the reply to a request for a log
+#   proofs/untouched.bend    a group of defs that no request touches
 
-def SrvP.turn_engine(t: Srv.ServerTurn) -> Maybe<&2, Eng.EngineState>:
-  match t:
-    case Srv.ServerTurn.halt{_}:
-      None{}
-    case Srv.ServerTurn.do{_, Srv.ServerState{eng, _, _}}:
-      Some{eng}
+import Base
+import ../../Book/impl.bend as Bk
+import ../../Compiler/Native/impl.bend as Nt
+import ../../Compiler/Object/impl.bend as Ob
+import ../../Compiler/Build/impl.bend as Bd
+import ../../Incremental/Engine/impl.bend as En
+import ../../Incremental/Engine/proof.bend as Law
+import ../../Incremental/Engine/proofs/ops.bend as Op
+import ../../Incremental/Engine/proofs/law_compile.bend as Lc
+import ../../Incremental/Engine/proofs/room.bend as Ro
+import ./impl.bend as Sv
+import ./spec.bend as Sp
+import ./proofs/after.bend as A
+import ./proofs/before.bend as B
+import ./proofs/last.bend as Z
+import ./proofs/asked.bend as Q
+import ./proofs/untouched.bend as U
 
-def SrvP.turn_reply(t: Srv.ServerTurn) -> Srv.ServerReply:
-  match t:
-    case Srv.ServerTurn.halt{r}:
-      r
-    case Srv.ServerTurn.do{r, _}:
-      r
+# A new server
+# ------------
+#
+# Each fact is for any runtime. So Bend does not evaluate that of the compiler.
 
-# Theorem 1: Halt returns exact live revision
-def SrvP.halt_ack(+eng: Eng.EngineState, +spans: List<&2, Srv.ProfileSpan>, +ns: U32, +aid: U32) ->
-  {Srv.Server.step(Srv.ServerState{eng, spans, ns}, Srv.ServerCmd.halt{aid}) ==
-   Srv.ServerTurn.halt{Srv.ServerReply.ack{Srv.Server.revision(eng)}} : Srv.ServerTurn}:
+def open.is(+rt: Ob.Obj, +n: Nat) -> {Op.run(Nil{}, Op.Seed{n, rt}) == En.Engine.open(rt, n) : En.Engine}:
   {==}
 
-# Theorem 2: profile_dump never mutates EngineState and returns exact spans
-def SrvP.profile_preserves_engine(
-  +eng: Eng.EngineState, +spans: List<&2, Srv.ProfileSpan>, +ns: U32, +aid: U32
-) ->
-  {Srv.Server.step(Srv.ServerState{eng, spans, ns}, Srv.ServerCmd.profile_dump{aid}) ==
-   Srv.ServerTurn.do{
-     Srv.ServerReply.profile{spans},
-     Srv.ServerState{eng, Con{Srv.ProfileSpan{aid, ns, 0, 0, 0, 1, 0}, spans}, U32.add(ns, 1)}
-   } : Srv.ServerTurn}:
+def server.is(+o: Bd.Own, +n: Nat) -> {Sv.Server{En.Engine.open(Bd.Own.runtime(o), n), 0, Nil{}} == Sv.Server.open(o, n) : Sv.Server}:
   {==}
 
-# Theorem 3: trace_def never mutates EngineState (present or missing def)
-def SrvP.trace_preserves_engine.of(
-  +eng: Eng.EngineState, +spans: List<&2, Srv.ProfileSpan>, +ns: U32,
-  +aid: U32, +did: U32, +fuel: U32, m: Maybe<&2, Eng.CachedDef>
-) -> {SrvP.turn_engine(Srv.Server.trace_def.of(eng, spans, ns, aid, did, fuel, m)) == Some{eng} : Maybe<&2, Eng.EngineState>}:
-  match m:
-    case None{}:
+def replies.is(qs: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) -> {A.Answers(qs, t, Sv.Server.open(o, n)) == Sp.Server.replies(t, o, n, qs) : A.List.of()}:
+  match qs:
+    case Nil{}:
       {==}
-    case Some{Eng.CachedDef{_, _, _, _, _, _, _, _, _, _, _, _}}:
+    case Con{_, _}:
       {==}
 
-def SrvP.trace_preserves_engine(
-  +eng: Eng.EngineState, +spans: List<&2, Srv.ProfileSpan>, +ns: U32,
-  +aid: U32, +did: U32, +fuel: U32
-) -> {SrvP.turn_engine(Srv.Server.step(Srv.ServerState{eng, spans, ns}, Srv.ServerCmd.trace_def{aid, did, fuel})) == Some{eng} : Maybe<&2, Eng.EngineState>}:
-  SrvP.trace_preserves_engine.of(eng, spans, ns, aid, did, fuel, Tr.Trie.get(Eng.CachedDef, did, Srv.Server.defs_trie(eng)))
-
-# Theorem 4: trace_def returns exact deterministic Opt.trace_def for any cached def
-def SrvP.trace_exact(
-  +eng: Eng.EngineState, +spans: List<&2, Srv.ProfileSpan>, +ns: U32,
-  +aid: U32, +did: U32, +fuel: U32,
-  +c_id: U32, +c_nm: List<&2, Word(8n)>, +c_bh: Word(64n), +c_th: Word(64n),
-  +c_raw: Bk.Def, +c_opt: Bk.Term, +c_st: Inc.FuelStatus, +c_u: U32,
-  +c_rs: List<&2, List<&2, Word(8n)>>, +c_o: Inc.Origin, +c_u0: Maybe<&2, BkEnd.CompiledUnit>, +c_d: Bool,
-  h: {Tr.Trie.get(Eng.CachedDef, did, Srv.Server.defs_trie(eng)) ==
-      Some{Eng.CachedDef{c_id, c_nm, c_bh, c_th, c_raw, c_opt, c_st, c_u, c_rs, c_o, c_u0, c_d}} : Maybe<&2, Eng.CachedDef>}
-) -> {SrvP.turn_reply(Srv.Server.step(Srv.ServerState{eng, spans, ns}, Srv.ServerCmd.trace_def{aid, did, fuel})) ==
-      Srv.ServerReply.trace{Opt.Opt.trace_def(fuel, c_raw, did)} : Srv.ServerReply}:
-  %Equal.sym(Maybe<&2, Eng.CachedDef>, Tr.Trie.get(Eng.CachedDef, did, Srv.Server.defs_trie(eng)),
-    Some{Eng.CachedDef{c_id, c_nm, c_bh, c_th, c_raw, c_opt, c_st, c_u, c_rs, c_o, c_u0, c_d}}, h) :
-    {SrvP.turn_reply(Srv.Server.trace_def.of(eng, spans, ns, aid, did, fuel, _)) ==
-     Srv.ServerReply.trace{Opt.Opt.trace_def(fuel, c_raw, did)} : Srv.ServerReply}
+# FACT: the replies of a new server
+def new.is(+qs: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) -> {A.Answers(qs, t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bd.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, qs) : A.List.of()}:
+  %replies.is(qs, t, o, n) : {A.Answers(qs, t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bd.Own.runtime(o)}), 0, Nil{}}) == _ : A.List.of()}
+  %server.is(o, n) : {A.Answers(qs, t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bd.Own.runtime(o)}), 0, Nil{}}) == A.Answers(qs, t, _) : A.List.of()}
+  %open.is(Bd.Own.runtime(o), n) : {A.Answers(qs, t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bd.Own.runtime(o)}), 0, Nil{}}) == A.Answers(qs, t, Sv.Server{_, 0, Nil{}}) : A.List.of()}
   {==}
 
-# Theorem 5: Agent no-op apply_delta triggers early cutoff (EngineState & revision preserved)
-def SrvP.apply_delta_cutoff(
-  +defs: Tr.Trie<Eng.CachedDef>, +ids: List<&2, U32>, +nid: U32, +rev: U32,
-  +csigs: List<&2, Lw.DefSig>, +clabs: List<&2, Lw.NameEntry>,
-  +spans: List<&2, Srv.ProfileSpan>, +ns: U32, +aid: U32,
-  +id: U32, +d: Bk.Def,
-  +c_id: U32, +c_nm: List<&2, Word(8n)>,
-  +opt: Bk.Term, +st: Inc.FuelStatus, +used: U32,
-  +rs: List<&2, List<&2, Word(8n)>>, +orig: Inc.Origin, +unit: Maybe<&2, BkEnd.CompiledUnit>, +dirty: Bool,
-  hfind: {Eng.Engine.find_id(ids, defs, Inc.Def.name(d)) == Some{id} : Maybe<&2, U32>},
-  hget: {Tr.Trie.get(Eng.CachedDef, id, defs) ==
-         Some{Eng.CachedDef{c_id, c_nm, Eng.Engine.hash_def_iface(d), Eng.Engine.hash_def_body(d), d, opt, st, used, rs, orig, unit, dirty}} : Maybe<&2, Eng.CachedDef>}
-) ->
-  {Srv.Server.step(
-     Srv.ServerState{Eng.EngineState{defs, ids, nid, rev, csigs, clabs}, spans, ns},
-     Srv.ServerCmd.apply_delta{aid, Inc.DefDelta.upsert{d}}) ==
-   Srv.ServerTurn.do{
-     Srv.ServerReply.ack{rev},
-     Srv.ServerState{
-       Eng.EngineState{defs, ids, nid, rev, csigs, clabs},
-       Con{Srv.ProfileSpan{aid, ns, 0, 0, 0, 1, 0}, spans},
-       U32.add(ns, 1)
-     }
-   } : Srv.ServerTurn}:
-  +heq = EPr.EPr.apply_delta_early_cutoff(defs, ids, nid, rev, csigs, clabs, id, d, c_id, c_nm, opt, st, used, rs, orig, unit, dirty, hfind, hget)
-  %Equal.sym(Eng.EngineState,
-    Eng.Engine.apply_delta(Eng.EngineState{defs, ids, nid, rev, csigs, clabs}, Inc.DefDelta.upsert{d}),
-    Eng.EngineState{defs, ids, nid, rev, csigs, clabs}, heq) :
-    {Srv.Server.record(_, spans, ns, aid, 0, 1, Srv.ServerReply.ack{Srv.Server.revision(_)}) ==
-     Srv.ServerTurn.do{
-       Srv.ServerReply.ack{rev},
-       Srv.ServerState{
-         Eng.EngineState{defs, ids, nid, rev, csigs, clabs},
-         Con{Srv.ProfileSpan{aid, ns, 0, 0, 0, 1, 0}, spans},
-         U32.add(ns, 1)
-       }
-     } : Srv.ServerTurn}
+# FACT: how many requests a server takes after these does not change its replies to them. So the
+# m of a_module_has_a_last_part for one t is good for the others too
+def serves.same(+t: Nat, +u: Nat, +o: Bd.Own, +n: Nat, +qs: A.List.of()) -> {Sp.Server.serves(t, o, n, qs) == Sp.Server.serves(u, o, n, qs) : A.List.of()}:
+  %replies.is(qs, Nat.add(List.length(&2, Sp.Bytes(), qs), t), o, n) : {_ == Sp.Server.serves(u, o, n, qs) : A.List.of()}
+  %replies.is(qs, Nat.add(List.length(&2, Sp.Bytes(), qs), u), o, n) : {A.Answers(qs, Nat.add(List.length(&2, Sp.Bytes(), qs), t), Sv.Server.open(o, n)) == _ : A.List.of()}
+  Z.more.same(qs, t, u, Sv.Server.open(o, n))
+
+def own.is(+o: Bd.Own) -> {Bd.Own.runtime(o) == Ob.Obj.of(Bd.Own.funs(o)) : Ob.Obj}:
   {==}
+
+def base.of(+o: Bd.Own, +n: Nat) -> B.Base.of(Op.Seed{n, Bd.Own.runtime(o)}, Bd.Own.funs(o)):
+  (own.is(o), Ro.room(o))
+
+# The module of a new server
+# --------------------------
+#
+# Each of these facts changes one word of the statement. So the kernel compares equal texts.
+# With two words for one thing it would evaluate both sides, and one of them is a compile.
+
+def module.is(+rs: A.List.of()) -> {B.Module(rs, Nil{}) == Sp.Client.module(rs) : Sp.Bytes()}:
+  {==}
+
+def seed.runtime(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.runtime(Op.Seed{n, rt}) == rt : Ob.Obj}:
+  {==}
+
+def seed.fuel(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.fuel(Op.Seed{n, rt}) == n : Nat}:
+  {==}
+
+def no.book() -> {Op.book(Nil{}) == Nil{} : Sp.Book()}:
+  {==}
+
+def asks.is(+before: A.List.of(), +after: A.List.of()) -> {B.Asks(before, after) == List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after}) : A.List.of()}:
+  {==}
+
+def yes.of(+b: Bool, h: {b == True{} : Bool}) -> B.Yes(b):
+  h
+
+# FACT: before.good for a server with any seed
+def good.any(+before: A.List.of(), +after: A.List.of(), +t: Nat, +s: Op.Seed, +fs: List<&2, Nt.Fun>, +b: B.Base.of(s, fs), +once: {Sp.Requests.have_compile(after) == False{} : Bool},
+  +done: B.Yes(Sp.Replies.are_done(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}))),
+  +small: B.Yes(Sp.Replies.are_small(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}})))) ->
+  {B.Module(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}), Nil{}) == Bd.Book.build(Op.Seed.runtime(s), Op.Seed.fuel(s), Sp.Requests.book(before, Op.book(Nil{}))) : Sp.Bytes()}:
+  B.before.good(before, t, after, s, fs, Nil{}, Nil{}, Nil{}, 0, Nil{}, Nil{}, b, ({==}, ({==}, Unit{})), once, done, small)
+
+# FACT: its statement in the words of the law
+def good.words(+rs: A.List.of(), +n: Nat, +rt: Ob.Obj, +before: A.List.of(),
+  h: {B.Module(rs, Nil{}) == Bd.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), Op.Seed.fuel(Op.Seed{n, rt}), Sp.Requests.book(before, Op.book(Nil{}))) : Sp.Bytes()}) ->
+  {Sp.Client.module(rs) == Bd.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}:
+  %module.is(rs) : {_ == Bd.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
+  %seed.runtime(n, rt) : {B.Module(rs, Nil{}) == Bd.Book.build(_, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
+  %seed.fuel(n, rt) : {B.Module(rs, Nil{}) == Bd.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), _, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
+  %no.book() : {B.Module(rs, Nil{}) == Bd.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), Op.Seed.fuel(Op.Seed{n, rt}), Sp.Requests.book(before, _)) : Sp.Bytes()}
+  h
+
+# FACT: rs are the replies of a new server to these requests
+def asked.is(+before: A.List.of(), +after: A.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) ->
+  {A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bd.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})) : A.List.of()}:
+  %asks.is(before, after) : {A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, Bd.Own.runtime(o)}), 0, Nil{}}) == Sp.Server.replies(t, o, n, _) : A.List.of()}
+  new.is(B.Asks(before, after), t, o, n)
+
+def good.new(+before: A.List.of(), +after: A.List.of(), +t: Nat, +n: Nat, +rt: Ob.Obj, +fs: List<&2, Nt.Fun>, +b: B.Base.of(Op.Seed{n, rt}, fs), +rs: A.List.of(),
+  +a: {A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}) == rs : A.List.of()},
+  +once: {Sp.Requests.have_compile(after) == False{} : Bool}, +done: {Sp.Replies.are_done(rs) == True{} : Bool}, +small: {Sp.Replies.are_small(rs) == True{} : Bool}) ->
+  {Sp.Client.module(rs) == Bd.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}:
+  %a : {Sp.Client.module(_) == Bd.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
+  good.words(A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), n, rt, before,
+    good.any(before, after, t, Op.Seed{n, rt}, fs, b, once,
+      (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), rs, a) : B.Yes(Sp.Replies.are_done(_)); yes.of(Sp.Replies.are_done(rs), done)),
+      (%Equal.sym(A.List.of(), A.Answers(B.Asks(before, after), t, Sv.Server{Op.run(Nil{}, Op.Seed{n, rt}), 0, Nil{}}), rs, a) : B.Yes(Sp.Replies.are_small(_)); yes.of(Sp.Replies.are_small(rs), small))))
+
+# Laws
+# ----
+
+def Sp.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small):
+  good.new(before, after, t, n, Bd.Own.runtime(o), Bd.Own.funs(o), base.of(o, n), Sp.Server.replies(t, o, n, List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), after})), asked.is(before, after, t, o, n), once, done, small)
+
+def Sp.a_module_has_a_last_part(o, n, t, before, on):
+  +sv = Sv.Server.open(o, n)
+  +m = Z.More(Z.Run(before, sv))
+  (m, (%replies.is(Sp.Requests.whole(before, m), Nat.add(List.length(&2, Sp.Bytes(), Sp.Requests.whole(before, m)), t), o, n) : {Sp.Replies.are_done(_) == True{} : Bool}; Z.ends(before, t, sv, on)))
+
+def Sp.the_server_tells_the_log(o, n, t, before, on, quiet, only, value, k):
+  +s = {Op.Seed{n, Bd.Own.runtime(o)} : Op.Seed}
+  +qs = Sp.Requests.log(before, quiet, value, k)
+  +m = Nat.add(List.length(&2, Sp.Bytes(), qs), t)
+  +b = Sp.Requests.book(before, Nil{})
+  +rt = Bd.Own.runtime(o)
+  %new.is(qs, m, o, n) : Sp.Tells(Sp.Replies.last(_), rt, Sp.Used(rt, n, b), b, Sp.Side.of(value), k)
+  Q.all.told(before, quiet, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only)
+
+def untouched.of(+l: Sp.Bytes(), +o: Bd.Own, +n: Nat, +ks: Sp.Names(), +b: Sp.Book(), q: U.Told(l, Op.Seed{n, Bd.Own.runtime(o)}, ks, b)) ->
+  Sigma<List<&2, Sv.Made>, ms => Sigma<{l == Sv.Reply.put(Sv.Reply.made{ms}) : Sp.Bytes()}, told => {Sp.Work.is_new(ms, ks, Bd.Own.runtime(o), Bd.Known.of(n, b), b) == True{} : Bool}>>:
+  (ms, x) = q
+  (told, new) = x
+  (ms, (told, new))
+
+def Sp.an_untouched_group_is_not_optimized_again(o, n, t, before, on, ks, apart, edits, keep):
+  +s = {Op.Seed{n, Bd.Own.runtime(o)} : Op.Seed}
+  +qs = Sp.Requests.again(before, edits)
+  +m = Nat.add(List.length(&2, Sp.Bytes(), qs), t)
+  +b = Sp.Requests.book(before, Nil{})
+  untouched.of(Sp.Replies.last(Sp.Server.serves(t, o, n, qs)), o, n, ks, b,
+    (%new.is(qs, m, o, n) : U.Told(Sp.Replies.last(_), s, ks, b);
+     U.told(before, edits, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Ro.room(o), on, ks, apart, keep, (Nil{}, (Nil{}, ({==}, ({==}, {==})))), {==})))

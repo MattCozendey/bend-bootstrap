@@ -1,0 +1,130 @@
+# Drive: a second path to a shared state
+# ======================================
+#
+# Law recall.ok. The path goes to the block of the state, or on in the state itself.
+
+import Base
+import ../../Code/impl.bend as Cd
+import ../../Flow/impl.bend as Fl
+import ../impl.bend as Dr
+import ./den.bend as D
+import ./rel.bend as R
+import ./tab_spec.bend as T
+import ./act_spec.bend as A
+import ./run_spec.bend as W
+import ./code_kit.bend as Ki
+import ./code_tail.bend as Ta
+import ./code_st.bend as St
+import ./code_act.bend as Ac
+import ./code_leave.bend as Le
+import ./code_out.bend as Ou
+
+# the act of r is right
+def Acted.right(r: Dr.Acted, -x: R.Cx, +env: Fl.Val) -> Data:
+  match r:
+    case Dr.Acted{a, _}:
+      R.Act.is(a, x, env)
+
+def or.ok(m: Maybe<&2, Dr.Act>, -other: Unit -> Dr.Act, -x: R.Cx, -env: Fl.Val, h: A.Maybe.right(m, x, env), g: R.Act.is(other(Unit{}), x, env)) -> R.Act.is(Dr.Act.or(m, other), x, env):
+  match m:
+    case Some{_}:
+      h
+    case None{}:
+      g
+
+# go on with s, on this path alone
+def on.ok(+s: Dr.St, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env)) -> R.Act.is(Dr.Act.step{Dr.St.shared(s, False{})}, x, env):
+  Ac.shared.ok(s, False{}, x, env, h)
+
+# The template that the state has
+# -------------------------------
+
+# Dr.Recall.hit, for the act m of the jump
+def Hit.acted(i: Dr.Hit, m: Maybe<&2, Dr.Act>, +s: Dr.St, +g: Dr.Tpl, w: Dr.World) -> Dr.Acted:
+  match i:
+    case Dr.Hit.none{}:
+      Dr.Acted{Dr.Act.step{Dr.St.shared(s, False{})}, Dr.World.memo(w, Dr.Tpl.hash(g), Dr.Memo.tpl{g, None{}})}
+    case _:
+      Dr.Acted{Dr.Act.or(m, u => Dr.Act.step{Dr.St.shared(s, False{})}), w}
+
+def hit.eq(i: Dr.Hit, +s: Dr.St, +g: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World) -> {Dr.Recall.hit(i, s, g, as, w) == Hit.acted(i, Dr.St.goto(s, g, as), s, g, w) : Dr.Acted}:
+  match i:
+    case Dr.Hit.none{}:
+      {==}
+    case Dr.Hit.open{}:
+      {==}
+    case Dr.Hit.at{_}:
+      {==}
+
+def acted.ok(i: Dr.Hit, m: Maybe<&2, Dr.Act>, +s: Dr.St, +g: Dr.Tpl, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(m, x, env)) -> Acted.right(Hit.acted(i, m, s, g, w), x, env):
+  match i:
+    case Dr.Hit.none{}:
+      on.ok(s, x, env, h)
+    case Dr.Hit.open{}:
+      or.ok(m, u => Dr.Act.step{Dr.St.shared(s, False{})}, x, env, l, on.ok(s, x, env, h))
+    case Dr.Hit.at{_}:
+      or.ok(m, u => Dr.Act.step{Dr.St.shared(s, False{})}, x, env, l, on.ok(s, x, env, h))
+
+def hit.ok(+i: Dr.Hit, +s: Dr.St, +g: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(Dr.St.goto(s, g, as), x, env)) -> Acted.right(Dr.Recall.hit(i, s, g, as, w), x, env):
+  %Equal.sym(Dr.Acted, Dr.Recall.hit(i, s, g, as, w), Hit.acted(i, Dr.St.goto(s, g, as), s, g, w), hit.eq(i, s, g, as, w)) : Acted.right(_, x, env)
+  acted.ok(i, Dr.St.goto(s, g, as), s, g, w, x, env, h, l)
+
+def few.ok(few: Bool, +s: Dr.St, +g: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(Dr.St.leave.if(few, s, g, as), x, env)) -> Acted.right(Dr.Recall.if(few, s, g, as, w), x, env):
+  match few:
+    case True{}:
+      hit.ok(Dr.World.find(w, g), s, g, as, w, x, env, h, l)
+    case False{}:
+      or.ok(Dr.St.box(s), u => Dr.Act.step{Dr.St.shared(s, False{})}, x, env, l, on.ok(s, x, env, h))
+
+# a name that the template of the code c misses is one of the state. ks: what K held at first
+def top.miss(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +sl: Bool, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, env, r), +xs: Cd.Val, +d: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs),
+  +hs: List<&2, Cd.Frame>, +b: St.Below(fs, x, r, hs), +i: Nat, +g: Dr.Tpl, +m: {Dr.Go.tpl(t, Fl.Way.run{}, T.Way.abs(Fl.Way.run{}), c, e, Dr.Frs.top(fs), sl) == Dr.Made.miss{i, g} : Dr.Made},
+  ks: Sigma<&2, &2, List<&2, Dr.Sym>, e0 => Sigma<&2, &2, Cd.Val, ys => R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)>>) -> R.Named(r, i):
+  Ki.sig.use(List<&2, Cd.Frame>, gs => R.P2({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(fs), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
+    {D.Frs.den(R.Cx.defs(x), r, Dr.Frs.top(fs), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}), R.Named(r, i),
+    Ta.frs.part(fs, Dr.Frs.count(fs, True{}, Dr.Frs.room()), R.Cx.defs(x), r, R.Cx.frames(x), hs, b),
+    gs => q => Ki.p2.use({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(fs), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
+      {D.Frs.den(R.Cx.defs(x), r, Dr.Frs.top(fs), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}, R.Named(r, i), q,
+      a => a2 => Le.miss.of(i, g, t, x, env, r, T.Way.is_first(Fl.Way.run{}), gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs, ks,
+        (%m : Le.Leads(_, T.Way.is_first(Fl.Way.run{}), t, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs); Le.tpl.leads(Fl.Way.run{}, c, e, Dr.Frs.top(fs), sl, t, x, env, r, tb, xs, d, gs, hs, a2)
+          : Le.Leads(Dr.Made.miss{i, g}, T.Way.is_first(Fl.Way.run{}), t, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs)))))
+
+def code.miss(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +i: Nat, +g: Dr.Tpl,
+  +m: {Dr.Go.tpl(t, Fl.Way.run{}, T.Way.abs(Fl.Way.run{}), c, e, Dr.Frs.top(fs), Dr.Mode.is_slow(o)) == Dr.Made.miss{i, g} : Dr.Made}) -> R.Named(r, i):
+  St.ok.use(Dr.Run.code{c, e}, fs, t, o, x, env, r, n, R.Named(r, i), h,
+    tb => at => _ => l => _ => _ => St.here.use(c, e, fs, t, o, x, r, n, R.Named(r, i), at,
+      xs => hs => b => d => _ => top.miss(c, e, fs, Dr.Mode.is_slow(o), t, x, env, r, tb, xs, d, hs, b, i, g, m, Le.held.use(Dr.Mode.start(o), fs, x, r, n, l))))
+
+# m: the template of the state
+def made.ok(m: Dr.Made, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +w: Dr.World, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n),
+  q: {Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})) == m : Dr.Made}) -> Acted.right(Dr.Recall.made(m, Dr.St{Dr.Run.code{c, e}, fs, t, o}, w), x, env):
+  match m:
+    case Dr.Made.ok{+g, +as}:
+      few.ok(Nat.is_le(List.length(&2, Fl.Atom, as), Dr.Jump.limit()), Dr.St{Dr.Run.code{c, e}, fs, t, o}, g, as, w, x, env, (r, (n, h)), Ou.leave.run(Dr.Run.code{c, e}, fs, t, o, x, env, r, n, h, g, as, q))
+    case Dr.Made.miss{+i, +g}:
+      Ac.task.act(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n, h, i, code.miss(c, e, fs, t, o, x, env, r, n, h, i, g, q))
+    case Dr.Made.no{}:
+      on.ok(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, (r, (n, h)))
+
+# The law
+# -------
+
+# there: the World knows the state
+def recall.of(there: Bool, s: Dr.St, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env)) -> Acted.right(Dr.Recall.of(there, s, Dr.St.topped(s), w), x, env):
+  match there s:
+    case False{} +s0:
+      on.ok(s0, x, env, h)
+    case True{} Dr.St{Dr.Run.code{+c, +e}, +fs, +t, +o}:
+      (+r, q) = h
+      (+n, +ok) = q
+      made.ok(Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})), c, e, fs, t, o, w, x, env, r, n, ok, {==})
+    case True{} Dr.St{Dr.Run.val{+y}, +fs, +t, +o}:
+      on.ok(Dr.St{Dr.Run.val{y}, fs, t, o}, x, env, h)
+    case True{} Dr.St{Dr.Run.app{+d, +f, +y}, +fs, +t, +o}:
+      on.ok(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, h)
+    case True{} Dr.St{Dr.Run.args{+k, +p}, +fs, +t, +o}:
+      on.ok(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, h)
+
+def W.recall.ok(x, s, env, h, w, a, w2, e):
+  %e : Acted.right(_, x, env)
+  recall.of(Dr.World.has(w, Dr.St.hash(Dr.St.topped(s))), s, w, x, env, h)

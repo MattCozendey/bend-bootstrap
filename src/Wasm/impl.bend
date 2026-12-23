@@ -865,7 +865,7 @@ def Wasm.run.output.at(ok: Bool, p: U32, bytes: Mm.Wasm.Bytes) -> Wasm.Outcome:
       Wasm.Outcome.trap{}
 
 # the output: the length at byte 4 of the bytes from the address at byte 0;
-# of a 32-bit memory, by the model before this one's functions (Wasm/i32/impl.bend)
+# of a 32-bit memory
 def Wasm.run.output(m: Maybe<&2, Mm.Wasm.Mem>) -> Wasm.Outcome:
   match m:
     case Some{Mm.Wasm.Mem{False{}, +pages, _, bytes}}:
@@ -933,7 +933,7 @@ def Wasm.run.input.of(m: Maybe<&2, Mm.Wasm.Mem>, f: Nat, inst: Wasm.Instance, +a
       Wasm.Outcome.trap{}
 
 # the input written from the address a, when its n bytes fit; in a 32-bit
-# memory, by the model before this one's functions (Wasm/i32/impl.bend)
+# memory
 def Wasm.run.input(f: Nat, +inst: Wasm.Instance, a: U32, n: U32, i: List<&2, Word(8n)>) -> Wasm.Outcome:
   Wasm.run.input.of(Wasm.run.mem(inst), f, inst, a, n, i)
 

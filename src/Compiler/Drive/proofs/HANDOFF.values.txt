@@ -1,0 +1,36 @@
+PACKAGE "values": all 20 laws of val_spec.bend are proven
+=========================================================
+Each file checks alone with chk.sh (fail=0), and uses no open law. A file that imports all of them passes Bend's own
+check (main.ts --check-only) but for 7 open laws of other specs that no proof here uses (Naive/spec 4, Code/spec 1,
+Flow/spec 2).
+
+FILES
+- val_kit.bend     tools: Booleans, Maybe, names that compare equal, and the lemmas *.use, which take a fact
+                   {den(..) == Some{x}} apart and prove a goal G(x) from the parts: is.use, no.use, when.use, con.use,
+                   pair.use, ctor.use, fun.use, exp.use. The other way: con.mk, pair.mk, ctor.mk.
+- val_num.bend     val.number, val.is_number, num.one, num.data; the theory of numbers for the others (below)
+- val_fields.bend  fields.count, fields.one; fields of K alone: row.fields, row.many
+- val_den.bend     val.term, val.data, val.clean; fun.parts, exp.parts, no.list, nat.term, word.term, num.clean
+- val_view.bend    val.view, view.val, val.two; chain.den
+- val_norm.bend    fields.row, val.norm; fields.ok, length.same, lab.not, view.dead, view.none
+- val_pack.bend    val.pack; pack.view, special.named, unbit.name
+- val_words.bend   num.words, val.words, vals.words, stack.words; small, frame.use, nat.size, le.sum
+- val_imm.bend     val.imm; part.den. The dead flag of a def comes from "calls": Df.fun.flags (call_defs.bend)
+
+FOR THE OTHER PACKAGES
+- A function, a thunk or a frame of Flow taken apart: val_den.bend fun.parts and exp.parts, val_words.bend frame.use.
+  They give the captured values ys in K, what the function is (Val.fun or Val.pap), and the words of its cell.
+- A number z of a kind: Of(z, t) in val_num.bend is True(Nt.Num.is_eq(Nt.Num.of(z), t)), as R.Sorted says it.
+  nat.use, u32.use, word.use, pos.use prove a goal G(z) from the way such a number is made.
+- What a test and the fields of a number give (Dr.Tab.field, Dr.Tab.bits): nat.is_zero, nat.view, u32.view, word.view,
+  word.is_empty, nat.zero, word.empty.
+- Operations: Prim.takes(p) lists the kinds that p takes, in the order of Face's Arith; prim.some and rel.some say that
+  they give a number, or yes or no. nat_pred needs that the test with 0n said no (Has). bit.some: the first bit.
+- Flow's operations on the values of numbers: prim.run, prim.gives, rel.run, num.is_num, is_num.val.
+
+HOW TO WRITE SUCH A PROOF
+- Match on the value of Flow first; then use the .use lemma of its case with the goal as a function of x.
+- A wildcard case gives no information in a proof: write each constructor.
+- A function that matches on several values can stay stuck on one that its first rows do not name:
+  R.K.view(tup{Q0, y, z}) computes only once y is a constructor (view.dead), Nt.Rel.run(bit, x, y) once y is (bit.of),
+  R.K.count(n, t) once n is.

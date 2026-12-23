@@ -35,12 +35,12 @@ import Shared.Script
 -- choice of each is tested too: where the spec leaves a value open, a result
 -- pattern says which values it allows.
 --
--- With MAIN=<file.bendtt>, the book of src/main.bend, it
+-- With FORMS=<file>, what the program src/Compiler/tests/forms.bend gives, it
 -- also writes a line FORMS: the forms that the compiler emits and that no
 -- passing assertion runs (README 3.1), which must be none. They are
 -- the forms of the instructions, of the module's parts and of their encodings
--- (Forms) in the compiler's modules (compilerModules), where an LEB128 whose
--- value the program's image decides takes each width that one of 32 bits can
+-- (Forms) in the modules of that file (compilerModules), where an LEB128 whose
+-- value the program decides (decided) takes each width that one of 32 bits can
 -- have; a passing assertion runs those of its module and of the function that
 -- it invokes.
 
@@ -487,9 +487,10 @@ def getGlobal (c : Cfg) (i : Term) (name : List UInt8) : Option (Option Val) :=
 -- (README 3.1), read from its bytes as the binary format lays them
 -- out (spec 5): each instruction (instrForms), each part of a section, and
 -- each LEB128 number in it, whose form is its field and its width (the
--- compiler writes each number in its fewest bytes, the spec's reference
--- encoder each size in 5). They cover the subset's sections and
--- instructions; for any other byte, a module has none.
+-- compiler writes a number in its fewest bytes, or in the room that the
+-- linker has for it, the spec's reference encoder each size in 5). They cover
+-- the subset's sections and instructions; for any other byte, a module has
+-- none.
 
 -- a form of a module's part or encoding: a part, by name, or an LEB128 number
 -- of a field, with its value and its width
@@ -549,22 +550,30 @@ def vec (what : String) (bs : List UInt8) (item : List UInt8 → Option (α × L
 
 -- the immediates of an instruction of the subset (spec 5.4)
 inductive Imm where
-  | none | label | br_table | func | local | value | memarg | memory | blocktype
+  | none | label | br_table | func | local | global | value | memarg | memory | blocktype | indirect | exit
 
--- the instructions of the subset, by opcode
+-- the instructions of the subset that the compiler emits or once did, by opcode
 def opcodes : List (UInt8 × String × Imm) := [
-  (0x02, "block", .blocktype), (0x03, "loop", .blocktype),
-  (0x0C, "br", .label), (0x0D, "br_if", .label), (0x0E, "br_table", .br_table),
-  (0x10, "call", .func),
+  (0x00, "unreachable", .none),
+  (0x02, "block", .blocktype), (0x03, "loop", .blocktype), (0x04, "if", .blocktype), (0x05, "else", .none),
+  (0x0C, "br", .label), (0x0D, "br_if", .label), (0x0E, "br_table", .br_table), (0x0F, "return", .none),
+  (0x10, "call", .func), (0x12, "return_call", .func), (0x13, "return_call_indirect", .indirect),
+  (0x1B, "select", .none),
   (0x20, "local.get", .local), (0x21, "local.set", .local), (0x22, "local.tee", .local),
-  (0x28, "i32.load", .memarg), (0x2D, "i32.load8_u", .memarg),
-  (0x36, "i32.store", .memarg), (0x3A, "i32.store8", .memarg),
+  (0x23, "global.get", .global), (0x24, "global.set", .global),
+  (0x28, "i32.load", .memarg), (0x29, "i64.load", .memarg), (0x2D, "i32.load8_u", .memarg), (0x31, "i64.load8_u", .memarg),
+  (0x36, "i32.store", .memarg), (0x37, "i64.store", .memarg), (0x3A, "i32.store8", .memarg), (0x3C, "i64.store8", .memarg),
   (0x3F, "memory.size", .memory), (0x40, "memory.grow", .memory),
-  (0x41, "i32.const", .value), (0x45, "i32.eqz", .none),
+  (0x41, "i32.const", .value), (0x42, "i64.const", .value), (0x45, "i32.eqz", .none),
   (0x46, "i32.eq", .none), (0x47, "i32.ne", .none), (0x49, "i32.lt_u", .none),
   (0x4B, "i32.gt_u", .none), (0x4D, "i32.le_u", .none), (0x4F, "i32.ge_u", .none),
-  (0x6A, "i32.add", .none), (0x6B, "i32.sub", .none), (0x71, "i32.and", .none),
-  (0x72, "i32.or", .none), (0x74, "i32.shl", .none), (0x76, "i32.shr_u", .none)]
+  (0x50, "i64.eqz", .none), (0x51, "i64.eq", .none), (0x54, "i64.lt_u", .none), (0x59, "i64.ge_s", .none), (0x5A, "i64.ge_u", .none),
+  (0x6A, "i32.add", .none), (0x6B, "i32.sub", .none), (0x6C, "i32.mul", .none), (0x71, "i32.and", .none),
+  (0x72, "i32.or", .none), (0x74, "i32.shl", .none), (0x76, "i32.shr_u", .none),
+  (0x7C, "i64.add", .none), (0x7D, "i64.sub", .none), (0x7E, "i64.mul", .none),
+  (0x80, "i64.div_u", .none), (0x82, "i64.rem_u", .none), (0x83, "i64.and", .none),
+  (0x84, "i64.or", .none), (0x85, "i64.xor", .none), (0x86, "i64.shl", .none), (0x88, "i64.shr_u", .none),
+  (0xA7, "i32.wrap_i64", .none), (0xAC, "i64.extend_i32_s", .none), (0xAD, "i64.extend_i32_u", .none)]
 
 -- the forms of the instruction x inside the labels ls (innermost first, each
 -- by its kind): its own form first, then those of its immediates; and the
@@ -583,8 +592,12 @@ def instrForms (x : String) (ls : List String) (bs : List UInt8) : Imm → Optio
     let (d, bs) ← leb s!"{x} default" bs
     let target (l : Form) := Form.part s!"{x} depth {if l.value == 0 then "0" else ">0"} to {ls.getD l.value "?"}"
     pure ([.part x, n] ++ ts.flatMap (fun l => [target l, l]) ++ [target d, d], bs)
-  | .func => (leb s!"{x} index" bs).map fun (f, bs) => ([.part x, f], bs)
-  | .local => (leb s!"{x} index" bs).map fun (f, bs) => ([.part x, f], bs)
+  | .func | .local | .global => (leb s!"{x} index" bs).map fun (f, bs) => ([.part x, f], bs)
+  | .indirect => do
+    let (y, bs) ← leb s!"{x} type index" bs
+    let (z, bs) ← leb s!"{x} table index" bs
+    pure ([.part x, y, z], bs)
+  | .exit => some ([.part x], bs)
   | .value => (leb s!"{x} immediate" bs).map fun (f, bs) => ([.part x, f], bs)
   | .memory => (leb s!"{x} memory index" bs).map fun (f, bs) => ([.part x, f], bs)
   | .memarg => do
@@ -596,6 +609,7 @@ def instrForms (x : String) (ls : List String) (bs : List UInt8) : Imm → Optio
     match bs with
     | 0x40 :: bs => some ([.part s!"{x} empty"], bs)
     | 0x7F :: bs => some ([.part s!"{x} i32"], bs)
+    | 0x7E :: bs => some ([.part s!"{x} i64"], bs)
     | b :: _ =>
       if 0x40 ≤ b ∧ b < 0x80 then none
       else (leb s!"{x} type index" bs).map fun (f, bs) => ([.part s!"{x} index", f], bs)
@@ -612,14 +626,20 @@ partial def instrsForms (bs : List UInt8) (ls : List String) (fs : Array Form) :
   | op :: bs, _ => do
     let (_, x, imm) ← opcodes.find? (·.1 == op)
     let (f, bs) ← instrForms x ls bs imm
-    let ls := if op == 0x02 || op == 0x03 then (f.head?.map Form.show).getD "?" :: ls else ls
+    let ls := if op == 0x02 || op == 0x03 || op == 0x04 then (f.head?.map Form.show).getD "?" :: ls else ls
     instrsForms bs ls (fs ++ f.toArray)
   | _, _ => none
 
--- a group of locals (spec 5.5.13), of i32
-def localsForm (bs : List UInt8) : Option (Form × List UInt8) := do
-  let (n, 0x7F :: bs) ← leb "local group size" bs | none
-  pure (n, bs)
+-- the number types that the compiler uses
+def numType : UInt8 → Option String
+  | 0x7F => some "i32"
+  | 0x7E => some "i64"
+  | _ => none
+
+-- a group of locals (spec 5.5.13)
+def localsForm (bs : List UInt8) : Option (List Form × List UInt8) := do
+  let (n, b :: bs) ← leb "local group size" bs | none
+  pure ([n, .part s!"locals of {← numType b}"], bs)
 
 -- a function's code (spec 5.5.13): the forms of its size, locals and body
 def codeForms (bs : List UInt8) : Option (List Form × List UInt8) := do
@@ -630,21 +650,23 @@ def codeForms (bs : List UInt8) : Option (List Form × List UInt8) := do
   let (fs, []) ← instrsForms c ["function"] #[] | none
   let groups := match g.value with
     | 0 => "no locals" | 1 => "one group of locals" | _ => "groups of locals"
-  pure (n :: g :: .part groups :: ls ++ fs.toList, bs.drop n.value)
+  pure (n :: g :: .part groups :: ls.flatten ++ fs.toList, bs.drop n.value)
 
 -- n bytes at the start of bs, and the bytes after them
 def bytesOf (n : Nat) (bs : List UInt8) : Option (List UInt8 × List UInt8) :=
   if n ≤ bs.length then some (bs.take n, bs.drop n) else none
 
--- a function type (spec 5.3.7), of i32 parameters and results
+-- a function type (spec 5.3.7), of number parameters and results. The compiler has one type
+-- for each number of words, up to a number that the program decides: so its form has none
 def typeForms (bs : List UInt8) : Option (List Form × List UInt8) := do
   let 0x60 :: bs := bs | none
   let (p, bs) ← leb "type parameters count" bs
   let (ps, bs) ← bytesOf p.value bs
   let (q, bs) ← leb "type results count" bs
   let (qs, bs) ← bytesOf q.value bs
-  guard ((ps ++ qs).all (· == 0x7F))
-  pure ([.part s!"type [{p.value} -> {q.value}]", p, q], bs)
+  let ts ← (ps ++ qs).mapM numType
+  let kinds := ts.eraseDups
+  pure ([.part s!"type of {if kinds.isEmpty then "nothing" else ", ".intercalate kinds} with {if q.value ≤ 1 then "at most one result" else "results"}", p, q], bs)
 
 -- an export (spec 5.5.10): its forms, and a function's name and index
 def exportPartForms (bs : List UInt8) : Option ((List Form × Option (List UInt8 × Nat)) × List UInt8) := do
@@ -662,6 +684,27 @@ def exportPartForms (bs : List UInt8) : Option ((List Form × Option (List UInt8
 def memoryForms : List UInt8 → Option (List Form × List UInt8)
   | 0x00 :: bs => (leb "memory minimum" bs).map fun (m, bs) => ([.part "memory limits: a minimum only", m], bs)
   | _ => none
+
+-- a table (spec 5.3.13) of functions, of a minimum only
+def tableForms : List UInt8 → Option (List Form × List UInt8)
+  | 0x70 :: 0x00 :: bs => (leb "table minimum" bs).map fun (m, bs) => ([.part "table of functions: a minimum only", m], bs)
+  | _ => none
+
+-- a global (spec 5.5.7) of 64 bits that can change, which starts as a constant
+def globalForms : List UInt8 → Option (List Form × List UInt8)
+  | 0x7E :: 0x01 :: 0x42 :: bs => do
+    let (v, 0x0B :: bs) ← leb "global i64.const immediate" bs | none
+    pure ([.part "global of i64 that changes", v], bs)
+  | _ => none
+
+-- an active element segment of table 0 (spec 5.5.12) with the numbers of functions, whose
+-- offset is i32.const 0
+def elemForms (bs : List UInt8) : Option (List Form × List UInt8) := do
+  let (f, 0x41 :: 0x00 :: 0x0B :: bs) ← leb "element segment flag" bs | none
+  guard (f.value == 0)
+  let (n, bs) ← leb "element segment count" bs
+  let (is, bs) ← items n.value bs (leb "element function index")
+  pure (f :: .part "active element segment of table 0" :: n :: is, bs)
 
 -- an active data segment of memory 0 (spec 5.5.14), whose offset is
 -- i32.const n end
@@ -688,7 +731,10 @@ def sectionForms (loose : Bool) (k : Coded) (id : UInt8) (c : List UInt8) : Opti
   match id with
   | 1 => (vec "type" c typeForms).map fun (f, fs) => forms (f :: fs.flatten)
   | 3 => (vec "function" c fun bs => (leb "function type index" bs)).map fun (f, fs) => forms (f :: fs)
+  | 4 => (vec "table" c tableForms).map fun (f, fs) => forms (f :: fs.flatten)
   | 5 => (vec "memory" c memoryForms).map fun (f, fs) => forms (f :: fs.flatten)
+  | 6 => (vec "global" c globalForms).map fun (f, fs) => forms (f :: fs.flatten)
+  | 9 => (vec "element" c elemForms).map fun (f, fs) => forms (f :: fs.flatten)
   | 7 => (vec "export" c exportPartForms).map fun (f, es) =>
     { forms (f :: (es.map (·.1)).flatten) with exports := es.filterMap (·.2) }
   | 10 => (vec "code" c (if loose then looseCodeForms else codeForms)).map fun (f, cs) =>
@@ -698,7 +744,8 @@ def sectionForms (loose : Bool) (k : Coded) (id : UInt8) (c : List UInt8) : Opti
   | _ => none
 
 def sectionName : UInt8 → String
-  | 0 => "custom" | 1 => "type" | 3 => "function" | 5 => "memory" | 7 => "export" | 10 => "code" | 11 => "data"
+  | 0 => "custom" | 1 => "type" | 3 => "function" | 4 => "table" | 5 => "memory" | 6 => "global" | 7 => "export"
+  | 9 => "element" | 10 => "code" | 11 => "data"
   | _ => "?"
 
 -- the forms of the sections at the start of bs, in k; loose, a section that
@@ -720,19 +767,6 @@ def coded (w : List UInt8) (loose := false) : Coded :=
   match w with
   | 0x00 :: 0x61 :: 0x73 :: 0x6D :: 0x01 :: 0x00 :: 0x00 :: 0x00 :: bs => (sectionsForms loose {} bs).getD {}
   | _ => {}
-
--- the fields of the LEB128 numbers whose values differ between two modules of
--- the same layout, each once; none when their layouts differ
-def Coded.changed (a b : Coded) : Option (List String) :=
-  let fa := a.module ++ a.funcs.flatten
-  let fb := b.module ++ b.funcs.flatten
-  if fa.length != fb.length then none else
-  (fa.zip fb).foldlM (init := []) fun fields (x, y) =>
-    match x, y with
-    | .leb f v _, .leb g u _ =>
-      if f != g then none else some (if v == u || fields.contains f then fields else fields ++ [f])
-    | .part p, .part q => if p == q then some fields else none
-    | _, _ => none
 
 -- the widths of an LEB128 number of 32 bits: 1 to ⌈32/7⌉ bytes
 def u32Widths : List Nat := List.range' 1 ((32 + 6) / 7)
@@ -1148,23 +1182,24 @@ def runFile (c : Cfg) (h : IO.FS.Handle) (path : String) : IO St := do
         h.flush
     pure s
 
--- the modules that the compiler emits: the machine's for no cells and for a
--- page of them (2^16 / 16 cells of 16 bytes, so that the input starts past
--- the first page), the machine's with the names of its functions
--- (Compiler.module.cg), and those that end at once with the status 1 or 2.
--- The machine's code is the same for every program: the first two differ
--- only where the program's image decides
-def compilerModules (M : Book) : List (List UInt8) :=
-  let cells (k : Nat) := list (List.replicate k (Ref "Compiler_2f_Cir_2f_impl_3a_Cir.Cell.zero"))
-  let named := ctor "Compiler_2f_Codegen_2f_impl_3a_Cg.Result"
-    [Ref "Compiler_2f_Machine_2f_impl_3a_Mach.funcs", cells 0, Ref "Compiler_2f_Machine_2f_impl_3a_Mach.funcs.core.names"]
-  [App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module") (cells 0),
-   App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module") (cells (2 ^ 16 / 16)),
-   App Q1 (Ref "Compiler_2f_impl_3a_Compiler.module.cg") named,
-   App Q1 (Ref "Compiler_2f_impl_3a_Compiler.halt") (u32 1),
-   App Q1 (Ref "Compiler_2f_impl_3a_Compiler.halt") (u32 2)].map fun t =>
-    let (w, _) := steps M 4000000000 t 0
-    (unbytes w).getD []
+-- the modules of the bytes that src/Compiler/tests/forms.bend gives, each after its length in
+-- 4 bytes, the lowest first: they have each form that the compiler writes
+partial def compilerModules : List UInt8 → List (List UInt8)
+  | a :: b :: c :: d :: bs =>
+    let n := [d, c, b, a].foldl (fun n x => 256 * n + x.toNat) 0
+    bs.take n :: compilerModules (bs.drop n)
+  | _ => []
+
+-- the numbers in LEB128 that the program decides, which the compiler writes in their fewest
+-- bytes: each one takes each width that a number of 32 bits can have
+def decided : List String :=
+  ["type section size", "type section count", "type parameters count",
+   "function section size", "function section count", "function type index",
+   "table section size", "table minimum",
+   "element section size", "element segment count", "element function index",
+   "code section size", "code section count", "code size", "local group size",
+   "local.get index", "local.set index", "local.tee index", "i64.load offset", "i64.store offset",
+   "return_call_indirect type index", "custom section size"]
 
 -- the name in the book of the model's def k: k when the entry file defines
 -- it, else f_3a_k for the one file f that does (bend -o)
@@ -1220,7 +1255,10 @@ def main' : IO Unit := do
   let choices := if (← IO.getEnv "BITS") == some "1" then List.replicate 100000 (Form.bool true) else []
   let engine := ctor engineName [bits 64 65536, list [], Form.bool true, list [], list choices]
   let c : Cfg := { B, fuel := Form.nat 16000000, engine, names, calls }
-  let compiled ← (← IO.getEnv "MAIN").mapM fun main => do pure (compilerModules (← Script.bookAt main))
+  let compiled ← (← IO.getEnv "FORMS").mapM fun forms => do
+    let ws := compilerModules (← IO.FS.readBinFile forms).toList
+    if ws.isEmpty then throw (IO.userError s!"{forms} holds no module")
+    pure ws
   let files := ((← System.FilePath.readDir dir).map (·.path.toString)).qsort (· < ·) |>.toList.filter fun p =>
     p.endsWith ".bin.wast" &&
       (only.map fun ks => ks.any fun k => (System.FilePath.mk p).fileName == some s!"{k}.bin.wast").getD true
@@ -1251,12 +1289,7 @@ def main' : IO Unit := do
   for (why, n) in total.causes do h.putStrLn s!"UNSUPPORTED {n}: {why}"
   if let some ws := compiled then
     let ks := ws.map coded
-    -- the size of the name section, whose names are the program's compiled defs
-    let fields := (match ks with
-      | a :: b :: _ => (a.changed b).getD ["?"]
-      | _ => ["?"]) ++ ["custom section size"]
-    h.putStrLn s!"IMAGE: the fields that the program's image decides: {fields}"
-    let image := fields.flatMap fun f => u32Widths.map fun w => (Form.leb f 0 w).show
+    let image := decided.flatMap fun f => u32Widths.map fun w => (Form.leb f 0 w).show
     let emitted := (ks.flatMap fun k =>
       if k.funcs.isEmpty then ["?"] else (k.module ++ k.funcs.flatten).map Form.show).eraseDups ++ image
     let notRun := emitted.filter (!total.forms.contains ·)

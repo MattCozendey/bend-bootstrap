@@ -1,0 +1,22 @@
+PART A OF LAW 1: LAW one_module (laws.bend)
+===========================================
+After any turns a program has the module that its homes and its runtime have from nothing.
+
+FILES (each one imports only those above it)
+- one_numbers.bend  agree: two homes with the same numbers for all small u have the same ones for each u (the key of u is
+                    1 + u in 32 bits)
+- one_tries.bend    turns: after any turns, each node of a program that has a home has the right hash; wrong: one finds
+                    nothing by another hash. An object can have any number in the place of a hash
+- one_facts.bend    Made(l, g, rt): turns made the program l, with the homes g and the runtime rt. made.*: section F of
+                    laws.bend for it. Twins(l, m): both are made, with the same g and rt. twins.*: the same runtime,
+                    count and pages, and the same object, numbers and labels for each name
+- one_bytes.bend    twins have the same rows, code and names (codes.is, naming.is, size.is)
+- one_same.bend     one: twins with one runtime, one count and one tree of pages have one module, or none
+- one_module.bend   the program from nothing is one turn (alone.is), so it is a twin; with 2^27 functions or more there is
+                    no module (large); LAW one_module
+
+All laws of section F that these files use have their fill (turn_homes.bend, all_homes.bend, all_laws.bend).
+
+WHERE BEND IS SLOW
+ Two texts for one program (Tn.Turns.linked(Nil{}) and Lk.Linked.empty(), or two names for one type in the statement)
+ make Bend unfold 2^21 pages. Rewrite with an equation for variables until both sides have one text.

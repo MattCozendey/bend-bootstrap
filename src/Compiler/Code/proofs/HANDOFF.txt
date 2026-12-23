@@ -1,0 +1,50 @@
+KINDS: STATE OF THE PROOFS
+==========================
+
+STATE
+  All of the package is proven: the law code.fine of ../spec.bend (book.bend), the law turn.fine of
+  ../../Naive/turns.bend (turns.bend), and the theorems for runs that start in the middle (starts.bend,
+  under.bend). Each file checks with 0 failures, in less than a second.
+
+IDEA
+  A value is of one of two sorts: the value of a term, or a list of such values. A code is right (Kd)
+  when it uses each value of its environment for what it is, and it gives a value of one known sort: a
+  frame waits for a term or for a list (Nv.Spine.first and Nv.Spine.next give the list of the arguments
+  so far). A value is well formed (Wf) when each code in it is right for what it captured. A step keeps
+  a well formed state well formed, and a well formed state is fine. Each code of Naive is right.
+
+FILES (each imports only files above it)
+  kinds   the definitions. Sort: term, list. Kd(c, kd, ks, r): the code c is right in an environment of
+          the sorts ks and gives the sort r. Wf(v, kd, s): the value v has the shape s (one sort, or an
+          environment of the sorts ks). Fr(fs, kd, r): the frames fs wait for a value of the sort r, and
+          the last one gives a term. Ws: a state. Wp: a place of a run (Cd.Step). Dfs(ds, kd): each def
+          of ds is right in the program kd
+  vals    values at a level, longer environments, atoms and lists of atoms, fields
+  step    what each kind of step does with well formed values (Cd.Step.*)
+  run     step.wp: a step of a well formed state;  run.wp: each place of a run
+  fine    ws.fine: a well formed state is fine;  run.fine: so is each state of a run, for any program kd
+          and any well formed start;  clean.is: the value of a term holds no list (Ks.Val.is_clean)
+  ops     the sorts that the instructions of Nv.Ops make: Ex, and Tr (the atom that Ops gives)
+  codes   E1, E3, Env: the environments of a naive code;  enter, trim, wait
+  outs    OutK: the codes of a term are right;  leaves, functions
+  nodes   Lam, Prj;  mat: Mat;  apps: App, calls of a def
+  terms   the other terms;  out.k: each term, by induction, for any pending arguments, in both modes
+  book    book.k: each def of Nv.Book.code(ds) is right;  begin.wp: the start;  the law code.fine
+  under   runs on frames bs that nothing is known of, for any program: step.on (one step), same (n steps:
+          what the run does with no frames, until it gives them a value), goes, gets (the same, when the
+          run with no frames is known);  under: each state is fine until bs get a value, which is a well
+          formed value of a term (Und)
+  starts  for the program of a book. What a well formed state holds: state.held, state.frames, held.term,
+          held.list, held.clean. Starts on well formed frames: entry.wp, const.wp (defs), fun.wp, args.wp
+          (function values), raw.wp (thunks), frame.wp. Starts on any frames: entry.under, const.under,
+          fun.under, args.under, raw.under, frame.under
+  turns   the turns of a session: end.wf (the last value of a run), pair.fst, pair.snd, call.wp, turn.wp
+          (the start of a turn), turn.ask (the function for the next turn), the law turn.fine, turn.at
+          (each place of a turn is well formed), turn.clean
+
+NOT COVERED
+  Unknown frames that get a LIST: frame.under asks that the last known frame gives a term. With all frames
+  known (K.Fr), as in each state of a turn (turn.at, state.frames), a frame can give a list.
+
+TESTS (scratchpad/kinds): the law and the static check on real and random books; refute.bend refutes the
+  first text of the law, whose case Code.ret asked for a term.

@@ -10,13 +10,11 @@ import Shared.Script
 -- (src/Compiler/tests/host.ts in bun's engine). src/Wasm/tests/agree.ts runs
 -- both on the same modules and inputs, and compares them.
 --
---   BOOK=<main.bendtt> JOBS=<file> lake lean src/Wasm/scripts/Host.lean
+--   bend src/Wasm/impl.bend -o <file.bendtt>
+--   BOOK=<file.bendtt> JOBS=<file> lake lean src/Wasm/scripts/Host.lean
 --
--- BOOK is the book of src/main.bend, which holds the
--- model and the compiler. A job is a line of three files, separated by tabs: a
--- module, an input and an output. A module that ends in .book holds a
--- program's book (src/Book/scripts/Write.lean): Compiler.compile makes the
--- module of it, which the job writes to <output>.wasm. A job may also give
+-- A job is a line of three files, separated by tabs: a module, an input and
+-- an output. It may also give
 -- the engine (Wasm.Engine): two more fields, its pages, and its answers to
 -- grows, one character each ('0' refuses a grow, '1' grants it); and then two
 -- more, whether it accepts the module ('0' or '1'), and its answers to calls,
@@ -28,15 +26,14 @@ import Shared.Script
 
 open Quan Term
 
--- the name of an outcome and, for a result, its bytes; the labels of the book
--- carry the prefix of their file (bend -o)
+-- the name of an outcome and, for a result, its bytes
 def outcome : Term → String × Option (List UInt8)
   | Tup Q1 (Lab k) (Tup Q1 bs (Lab "()")) => (outcomeName k, unbytes bs)
   | Tup Q1 (Lab k) (Lab "()") => (outcomeName k, none)
   | _ => ("stuck", none)
 where
   outcomeName (k : String) : String :=
-    (Script.unprefixName ["Wasm_2f_impl_3a_Wasm.Outcome."] k).replace "__" "_"
+    (Script.unprefixName ["Wasm.Outcome."] k).replace "__" "_"
 
 def hex (bs : List UInt8) : String :=
   String.join (bs.map fun b => String.ofList ((Nat.toDigits 16 (b.toNat + 256)).drop 1))
@@ -49,7 +46,7 @@ def fuel : Term := (List.range 22).foldl (fun t _ => App Q1 (Ref "Nat.double") t
 -- module, the answers cs to calls, and no choices
 def engine (m : Nat) (gs : String) (a : Bool) (cs : List Nat) : Term :=
   let bool (b : Bool) := ctor (if b then "True" else "False") []
-  ctor "Wasm_2f_impl_3a_Wasm.Engine"
+  ctor "Wasm.Engine"
     [bits 64 m, list (gs.toList.map fun c => bool (c == '1')), bool a, list (cs.map Form.nat), list []]
 
 def main' : IO Unit := do
@@ -63,15 +60,9 @@ def main' : IO Unit := do
       | [module, input, out, pages, grows, a, cs] =>
         pure (module, input, out, pages.toNat!, grows, a == "1", calls cs)
       | _ => throw (IO.userError s!"bad job {job}")
-    let w ← if module.endsWith ".book" then do
-        let p := (← IO.FS.readBinFile module).toList
-        let (c, _) := steps B 40000000000 (App Q2 (Ref "Compiler_2f_impl_3a_Compiler.compile") (bytes p)) 0
-        let some ws := unbytes c | throw (IO.userError s!"{module}: Compiler.compile gave no bytes")
-        IO.FS.writeBinFile s!"{out}.wasm" ⟨ws.toArray⟩
-        pure ws
-      else pure (← IO.FS.readBinFile module).toList
+    let w := (← IO.FS.readBinFile module).toList
     let i := (← IO.FS.readBinFile input).toList
-    let run := App Q1 (App Q1 (App Q1 (App Q1 (Ref "Wasm_2f_impl_3a_Wasm.run") fuel) (bytes w)) (bytes i)) (engine pages grows accepts cs)
+    let run := App Q1 (App Q1 (App Q1 (App Q1 (Ref "Wasm.run") fuel) (bytes w)) (bytes i)) (engine pages grows accepts cs)
     let (v, _) := steps B 40000000000 run 0
     let (name, bs) := outcome v
     IO.FS.writeFile out (name ++ "\n" ++ (bs.map hex).getD "" ++ "\n")

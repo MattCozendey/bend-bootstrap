@@ -1,0 +1,26 @@
+PACKAGE "plain": THE MODULE OF THE PLAIN CODE FITS
+==================================================
+The law Bp.module.plain (src/Compiler/Build/program.bend): a book of at most 2^26 - 2^18 nodes has a module when the
+optimizer has no fuel. So a program that is too large with the optimizer still becomes a module. The files, each with what
+the next ones use:
+
+plain_sum.bend      sums over the functions of a program are at most the sums over its homes
+plain_form.bend     how the linker's sizes grow with the number of functions (width, size)
+plain_size.bend     the bytes of the code: 4 for each byte that the homes have, less than 5 for each function
+plain_labs.bend     the labels of a program are at most those of its homes and of the runtime
+plain_names.bend    the bytes of the names: full ones only when they fit, else short ones, at most 48 for each function
+plain_low.bend      the number of a function's type is small
+plain_walk.bend     the walk of a book takes each side of a def once
+plain_defs.bend     load, functions, labels and names of all defs, against the nodes of the book (from Flat: weight, few)
+plain_items.bend    the same for the homes of a walk (Fit), one fact after the other (fit.load ..)
+plain_rt.bend       the runtime with the start of a program is small
+plain_fits.bend     the five tests of Lk.Linked.fits, for any program with these facts
+plain.bend          the literals, the walk of a book, and the fill. It imports the proofs of the laws below weight, few and
+                    start, which nothing else in main's reach imports
+
+- s is the number of nodes, q is 2^17 (Lk.Pages.half(17n)), and all sums stay below 2^26 nodes. A checker counts up in
+  steps of one as soon as it has to compare two forms of a large number, so the runtime, 2^17 and the number of the law are
+  variables up to the last def, and a premise stands there exactly as the law writes it.
+- A sum that the kernel must check is written by a script (lin.py, with multipliers found by hand); the lemmas of
+  plain_labs, plain_names and plain_low come from bend-synth where it found one.
+- plain_rt.bend evaluates the size of the runtime (layout.small): a new function of the runtime needs a new check of it.

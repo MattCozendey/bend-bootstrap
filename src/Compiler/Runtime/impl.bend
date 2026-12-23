@@ -1,0 +1,719 @@
+import Base
+import ../../Shared/shared.bend as Sd
+import ../../Book/impl.bend as Bk
+import ../../Eval/impl.bend as El
+import ../../Program/impl.bend as Pg
+import ../../Session/impl.bend as Sn
+import ../Code/impl.bend as Cd
+import ../Native/impl.bend as Nt
+import ../Flow/impl.bend as Fl
+import ../Select/impl.bend as Sl
+
+# Runtime
+# =======
+#
+# The functions that every program has: the collector, what the code of a
+# program calls, and the two functions that the host calls. The comment above
+# each one names its words, the local 0 first.
+#
+# The memory, in words: the result of a turn (the word 0), the bottom frame
+# (2, 3), the fields that Rt.strict gives (from 8 on, at most 15), and the last 8
+# words before the nursery (1016 to 1023, the bytes 8128 to 8191), which no function
+# here reads or writes: a host can save the registers there (Export.save in Module);
+# the nursery, where new cells go; the old space, which ends at top. A collection
+# moves the cells of the nursery that the program still needs to the end of the old
+# space. When the old space is full, it then moves the cells of the old space above
+# it, and slides them down. A function that needs more room than the nursery has gets
+# it at the end of the old space, which the room is a part of from then on.
+#
+# Past the room there are always Layout.spare words, for the pairs that
+# Rt.split makes when Rt.fields looks for the fields of a constructor.
+
+# Places
+# ------
+
+# The numbers of a memory, which the functions below take as a parameter: a proof
+# that has a large number in it counts up to it.
+type Layout is Data:
+  Layout{
+    # the first word of the nursery, and how many words it has
+    start: U32, nursery: U32,
+    # how many words there are past the room for cells
+    spare: U32,
+    # how many words the old space may grow by, past half of what it holds, before
+    # a collection moves it
+    slack: U32,
+    # the pages that the memory starts with, and the fewest that it grows by
+    pages: U32, grow: U32,
+    # the most bytes that the host may give
+    input: U32}
+
+# those of a module
+def Layout.main() -> Layout:
+  Layout{1024, 131072, 64, 262144, 17, 16, 134217727}
+
+def Layout.start(y: Layout) -> Nat:
+  match y:
+    case Layout{start, _, _, _, _, _, _}:
+      U32.to_nat(start)
+
+def Layout.nursery(y: Layout) -> Nat:
+  match y:
+    case Layout{_, nursery, _, _, _, _, _}:
+      U32.to_nat(nursery)
+
+def Layout.spare(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, spare, _, _, _, _}:
+      U32.to_nat(spare)
+
+def Layout.slack(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, _, slack, _, _, _}:
+      U32.to_nat(slack)
+
+def Layout.pages(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, _, _, pages, _, _}:
+      U32.to_nat(pages)
+
+def Layout.grow(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, _, _, _, grow, _}:
+      U32.to_nat(grow)
+
+# how many pages the first try of a grow asks for. A grow takes the host the same time for any
+# number of pages, and V8 also collects its own garbage at every fifth one or so
+def Layout.leap(+y: Layout) -> Nat:
+  Nat.mul(8n, Layout.grow(y))
+
+def Layout.input(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, _, _, _, _, input}:
+      U32.to_nat(input)
+
+# the first word of the old space
+def Layout.old(+y: Layout) -> Nat:
+  Nat.add(Layout.start(y), Layout.nursery(y))
+
+# the end of the room for cells in the nursery
+def Layout.lim(+y: Layout) -> Nat:
+  Nat.sub(Layout.old(y), Layout.spare(y))
+
+# what a full collection takes besides two copies of the old space: twice the nursery
+# and the spare words, and three times the most words of a function
+def Layout.again(+y: Layout) -> Nat:
+  Nat.add(Nat.mul(2n, Nat.add(Layout.nursery(y), Layout.spare(y))), 72n)
+
+# where Rt.strict puts the fields of a constructor
+def Strict.fields() -> Nat:
+  8n
+
+# the numbers of a module that the linker needs
+
+def Nursery.start() -> Nat:
+  Layout.start(Layout.main())
+
+def Nursery.lim() -> Nat:
+  Layout.lim(Layout.main())
+
+def Old.start() -> Nat:
+  Layout.old(Layout.main())
+
+def Old.slack() -> Nat:
+  Layout.slack(Layout.main())
+
+def Start.pages() -> Nat:
+  Layout.pages(Layout.main())
+
+# Code
+# ----
+
+def L(i: Nat) -> Nt.Exp:
+  Nt.Exp.loc{i}
+
+def W(w: Nt.Wd) -> Nt.Exp:
+  Nt.Exp.imm{w}
+
+def N(n: Nat) -> Nt.Exp:
+  Nt.Exp.imm{Nt.Wd.num{n}}
+
+def A(a: Nat) -> Nt.Exp:
+  Nt.Exp.imm{Nt.Wd.adr{a}}
+
+def Lab(k: List<&2, Word(8n)>) -> Nt.Exp:
+  Nt.Exp.imm{Nt.Wd.lab{k}}
+
+def Op1(o: Nt.Op, x: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{o, x, Sl.Exp.any()}
+
+def Plus(x: Nt.Exp, n: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.plus{}, x, n}
+
+def Sub(x: Nt.Exp, n: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.sub{}, x, n}
+
+# how many words there are from the address x to the address y
+def Span(x: Nt.Exp, y: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.span{}, y, x}
+
+def Reg(i: Nat) -> Nt.Exp:
+  Nt.Exp.reg{i}
+
+# whether the word x passes the test o
+def If1(o: Nt.Test, x: Nt.Exp, h: Nt.Ins, m: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.if{o, x, Sl.Exp.any(), h, m}
+
+def Eq(x: Nt.Exp, y: Nt.Exp, h: Nt.Ins, m: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.if{Nt.Test.eq{}, x, y, h, m}
+
+def Lt(x: Nt.Exp, y: Nt.Exp, h: Nt.Ins, m: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.if{Nt.Test.lt{}, x, y, h, m}
+
+def Ret(w: Nt.Wd) -> Nt.Ins:
+  Nt.Ins.ret{Nt.Exp.imm{w}}
+
+def Go(u: Nat, es: List<&2, Nt.Exp>) -> Nt.Ins:
+  Nt.Ins.jump{Nt.Fn.rt{u}, es}
+
+# the function u of n words
+def Def(u: Nat, n: Nat, c: Nt.Ins) -> Nt.Fun:
+  Nt.Fun{Nt.Fn.rt{u}, n, c}
+
+# Numbers
+# -------
+#
+# Those below 8, 18, and from 40 on are in Select, and the frames, from 32 on,
+# in Flow.
+
+def Rt.ensure() -> Nat:
+  8n
+
+def Rt.copy() -> Nat:
+  9n
+
+def Rt.move() -> Nat:
+  10n
+
+def Rt.scan() -> Nat:
+  11n
+
+def Rt.slide() -> Nat:
+  12n
+
+def Rt.reserve() -> Nat:
+  13n
+
+def Rt.reserve.from() -> Nat:
+  14n
+
+def Rt.gather() -> Nat:
+  15n
+
+def Rt.room() -> Nat:
+  16n
+
+def Rt.major() -> Nat:
+  17n
+
+def Rt.fields() -> Nat:
+  19n
+
+def Rt.chain() -> Nat:
+  20n
+
+# call a function with an argument, whose label comes first; t: when it is
+# live, it is unevaluated
+def Rt.call(t: Bool) -> Nat:
+  match t:
+    case False{}:
+      21n
+    case True{}:
+      22n
+
+def Rt.alloc() -> Nat:
+  23n
+
+def Rt.run() -> Nat:
+  24n
+
+def Rt.input() -> Nat:
+  25n
+
+def Rt.turn() -> Nat:
+  26n
+
+def Rt.output() -> Nat:
+  27n
+
+def Rt.byte() -> Nat:
+  28n
+
+def Rt.bits() -> Nat:
+  29n
+
+def Rt.bit() -> Nat:
+  30n
+
+# Rt.norm, but for pairs of the quantity Q1 only, and with a constructor that no
+# test fits in place of none. Its cell is there until the next call
+def Rt.strict() -> Nat:
+  31n
+
+# the function that starts the program: the first one after those of the runtime
+def Rt.start() -> Nat:
+  72n
+
+# The collector
+# -------------
+
+# n more pages for the memory, and Rt.ensure again; or the code no, when the engine refuses.
+# i: the next local
+def Grow.by(+n: Nat, +i: Nat, no: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.grow{N(n), If1(Nt.Test.none{}, L(i), no,
+    Nt.Ins.set{Nt.Reg.end(), Plus(Reg(Nt.Reg.end()), N(Nat.mul(n, Nt.Page.words()))), Go(Rt.ensure(), [L(0n)])})}
+
+# e: make the memory reach the address e
+def Fun.ensure(+y: Layout) -> Nt.Fun:
+  Def(Rt.ensure(), 1n, Lt(Reg(Nt.Reg.end()), L(0n),
+    Grow.by(Layout.leap(y), 1n, Grow.by(Layout.grow(y), 2n, Ret(Nt.Wd.none{}))),
+    Ret(Nt.Wd.num{0n})))
+
+# copy the words from i on of the n words at a to b, at most m of them: then do e when there
+# are no more, else c
+def Copy.words(m: Nat, +i: Nat, +a: Nt.Exp, +b: Nt.Exp, +n: Nt.Exp, +e: Nt.Ins, c: Nt.Ins) -> Nt.Ins:
+  match m:
+    case 0n:
+      c
+    case 1n+p:
+      Eq(n, N(i), e, Nt.Ins.store{b, i, Nt.Exp.load{a, i}, Copy.words(p, 1n+i, a, b, n, e, c)})
+
+# a, b, n: copy n words from a to b
+def Fun.copy() -> Nt.Fun:
+  Def(Rt.copy(), 3n, Copy.words(4n, 0n, L(0n), L(1n), L(2n), Ret(Nt.Wd.num{0n}), Go(Rt.copy(), [Plus(L(0n), N(4n)), Plus(L(1n), N(4n)), Sub(L(2n), N(4n))])))
+
+# w: the pointer w, once its cell has moved to the end of the old space. Nearly all cells
+# have at most three words, and these move without a call
+def Fun.move() -> Nt.Fun:
+  +w = L(0n)
+  +to = L(3n)
+  Def(Rt.move(), 1n, Nt.Ins.let{Nt.Exp.load{w, 0n}, If1(Nt.Test.fwd{}, L(1n),
+    Nt.Ins.ret{Nt.Exp.op{Nt.Op.move{}, w, Op1(Nt.Op.adr{}, L(1n))}},
+    Nt.Ins.let{Nt.Exp.op{Nt.Op.size{}, L(1n), w}, Nt.Ins.let{Reg(Nt.Reg.top()),
+      Nt.Ins.set{Nt.Reg.top(), Plus(to, L(2n)), Nt.Ins.store{to, 0n, L(1n), Nt.Ins.store{w, 0n, Op1(Nt.Op.fwd{}, to),
+        Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, w, to}, Copy.words(3n, 1n, w, to, L(2n), Nt.Ins.ret{L(4n)},
+          Nt.Ins.call{Rt.copy(), [Plus(Op1(Nt.Op.adr{}, w), N(4n)), Plus(to, N(4n)), Sub(L(2n), N(4n))], Nt.Ins.ret{L(4n)}})}}}}}})})
+
+# the word i from the address L(0) on, which x is the address of: move the cell that it
+# points to, then go on at the next word; c: when it is no pointer
+def Scan.word(x: Nt.Exp, +i: Nat, c: Nt.Ins) -> Nt.Ins:
+  +next = Go(Rt.scan(), [Plus(L(0n), N(1n+i))])
+  Lt(x, Reg(Nt.Reg.top()),
+    Nt.Ins.let{Nt.Exp.load{L(0n), i}, If1(Nt.Test.ptr{}, L(1n+i),
+      Nt.Ins.let{Op1(Nt.Op.adr{}, L(1n+i)), Lt(L(2n+i), Reg(Nt.Reg.from()), next, Lt(L(2n+i), Reg(Nt.Reg.to()),
+        Nt.Ins.call{Rt.move(), [L(1n+i)], Nt.Ins.store{L(0n), i, L(3n+i), next}},
+        next))},
+      c)},
+    Ret(Nt.Wd.num{0n}))
+
+# i: move the cells that the words from i to the end of the old space point to. A word that
+# is no pointer costs no call when another one comes after it
+def Fun.scan() -> Nt.Fun:
+  Def(Rt.scan(), 1n, Scan.word(L(0n), 0n, Scan.word(Plus(L(0n), N(1n)), 1n, Go(Rt.scan(), [Plus(L(0n), N(2n))]))))
+
+# i, j: move the words from i to the end of the old space down to j, with the
+# pointers to them
+def Fun.slide() -> Nt.Fun:
+  +next = Go(Rt.slide(), [Plus(L(0n), N(1n)), Plus(L(1n), N(1n))])
+  Def(Rt.slide(), 2n, Lt(L(0n), Reg(Nt.Reg.top()),
+    Nt.Ins.let{Nt.Exp.load{L(0n), 0n}, If1(Nt.Test.ptr{}, L(2n),
+      Lt(Op1(Nt.Op.adr{}, L(2n)), Reg(Nt.Reg.to()), Nt.Ins.store{L(1n), 0n, L(2n), next},
+        Nt.Ins.store{L(1n), 0n, Nt.Exp.op{Nt.Op.move{}, L(2n), Nt.Exp.op{Nt.Op.minus{}, Op1(Nt.Op.adr{}, L(2n)), Span(L(1n), L(0n))}}, next}),
+      Nt.Ins.store{L(1n), 0n, L(2n), next})},
+    Ret(Nt.Wd.num{0n})))
+
+# the slack, or half of what the old space holds when that is more: a young part that is
+# small beside it can wait
+def Exp.spread(+y: Layout) -> Nt.Exp:
+  +h = {Op1(Nt.Op.half{}, Span(A(Layout.old(y)), Reg(Nt.Reg.top()))) : Nt.Exp}
+  Nt.Exp.if{Nt.Test.lt{}, N(Layout.slack(y)), h, h, N(Layout.slack(y))}
+
+# where the old space may end before its young part, which has u words now, moves again. A
+# cell that lives costs more when it moves than the memory for a new one does
+def Exp.wide(+y: Layout, +u: Nt.Exp) -> Nt.Exp:
+  Plus(Plus(Reg(Nt.Reg.top()), Nt.Exp.op{Nt.Op.add{}, u, u}), Exp.spread(y))
+
+# n: start a collection; gives the address of n words at the end of the old
+# space
+def Fun.reserve(+y: Layout) -> Nt.Fun:
+  Def(Rt.reserve(), 1n, Eq(Reg(Nt.Reg.lim()), A(Layout.lim(y)), Go(Rt.reserve.from(), [L(0n)]),
+    Nt.Ins.set{Nt.Reg.top(), Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), A(Layout.start(y)), Nt.Ins.set{Nt.Reg.lim(), A(Layout.lim(y)),
+      Go(Rt.reserve.from(), [L(0n)])}}}))
+
+def Fun.reserve.from(+y: Layout) -> Nt.Fun:
+  Def(Rt.reserve.from(), 1n, Nt.Ins.let{Reg(Nt.Reg.top()), Nt.Ins.let{Plus(L(1n), L(0n)),
+    Nt.Ins.call{Rt.ensure(), [Plus(L(2n), Span(A(Layout.start(y)), Reg(Nt.Reg.hp())))],
+      If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.set{Nt.Reg.top(), L(2n), Nt.Ins.ret{L(1n)}})}}})
+
+# r, n, m, u: collect, with the n words from r on; then there is room for m words.
+# Gives where the n words are. An old space that ends past u, which is Reg.full or 0, moves
+# too. If it has a part that is not young, only the young part moves, and not before it
+# ends past Reg.to: but this needs the memory to move all of it later
+def Fun.gather(+y: Layout) -> Nt.Fun:
+  +top = Reg(Nt.Reg.top())
+  +old = A(Layout.old(y))
+  +room = Go(Rt.room(), [L(0n), L(2n)])
+  +major = Go(Rt.major(), [L(0n), L(1n), L(2n)])
+  Def(Rt.gather(), 4n, Nt.Ins.let{Reg(Nt.Reg.from()), Nt.Ins.let{Reg(Nt.Reg.to()),
+    Nt.Ins.set{Nt.Reg.from(), A(Layout.start(y)), Nt.Ins.set{Nt.Reg.to(), Reg(Nt.Reg.hp()),
+      Nt.Ins.call{Rt.scan(), [L(0n)], Nt.Ins.set{Nt.Reg.hp(), A(Layout.start(y)), Nt.Ins.set{Nt.Reg.from(), L(4n), Nt.Ins.set{Nt.Reg.to(), L(5n),
+        Lt(top, L(3n), room,
+          Nt.Ins.call{Rt.ensure(), [Plus(Plus(top, Span(old, top)), Nt.Exp.op{Nt.Op.add{}, Nt.Exp.op{Nt.Op.add{}, L(2n), L(2n)}, N(Layout.again(y))})],
+            If1(Nt.Test.none{}, L(7n), Nt.Ins.set{Nt.Reg.from(), old, major}, Lt(top, L(5n), room, major))})}}}}}}}})
+
+# r, m: make room for m words; gives r
+def Fun.room(+y: Layout) -> Nt.Fun:
+  Def(Rt.room(), 2n, Lt(N(Nat.sub(Layout.nursery(y), Layout.spare(y))), L(1n),
+    Nt.Ins.call{Rt.ensure(), [Plus(Plus(Reg(Nt.Reg.top()), L(1n)), N(Layout.spare(y)))], If1(Nt.Test.none{}, L(2n), Ret(Nt.Wd.none{}),
+      Nt.Ins.set{Nt.Reg.hp(), Reg(Nt.Reg.top()), Nt.Ins.set{Nt.Reg.lim(), Plus(Reg(Nt.Reg.top()), L(1n)), Nt.Ins.ret{L(0n)}}})},
+    Nt.Ins.ret{L(0n)}))
+
+# r, n, m: the same as gather, for the young part of the old space, or for all of it when
+# Reg.from is its start. Then Reg.full is new too
+def Fun.major(+y: Layout) -> Nt.Fun:
+  Def(Rt.major(), 3n, Nt.Ins.let{Reg(Nt.Reg.top()), Nt.Ins.let{Reg(Nt.Reg.from()),
+    Nt.Ins.call{Rt.ensure(), [Plus(Plus(L(3n), L(1n)), Span(L(4n), L(3n)))], If1(Nt.Test.none{}, L(5n), Ret(Nt.Wd.none{}),
+      Nt.Ins.call{Rt.copy(), [L(0n), L(3n), L(1n)], Nt.Ins.set{Nt.Reg.top(), Plus(L(3n), L(1n)), Nt.Ins.set{Nt.Reg.to(), L(3n),
+        Nt.Ins.call{Rt.scan(), [L(3n)], Nt.Ins.call{Rt.slide(), [L(3n), L(4n)],
+          Nt.Ins.let{Span(L(3n), Reg(Nt.Reg.top())), Nt.Ins.set{Nt.Reg.top(), Plus(L(4n), L(9n)),
+            Nt.Ins.set{Nt.Reg.to(), Exp.wide(y, L(9n)),
+              Nt.Ins.set{Nt.Reg.full(), Nt.Exp.if{Nt.Test.eq{}, L(4n), A(Layout.old(y)), Plus(Plus(Reg(Nt.Reg.top()), Op1(Nt.Op.half{}, L(9n))), N(Layout.slack(y))), Reg(Nt.Reg.full())},
+                Go(Rt.room(), [L(4n), L(2n)])}}}}}}}}})}}})
+
+# store the locals from i on, n of them, in the words of the cell a
+def Ins.save(n: Nat, +a: Nt.Exp, +i: Nat, c: Nt.Ins) -> Nt.Ins:
+  match n:
+    case 0n:
+      c
+    case 1n+p:
+      Nt.Ins.store{a, i, L(i), Ins.save(p, a, 1n+i, c)}
+
+def Exp.loads(n: Nat, +a: Nt.Exp, +i: Nat) -> List<&2, Nt.Exp>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Con{Nt.Exp.load{a, i}, Exp.loads(p, a, 1n+i)}
+
+# n words, m, f: make room for m words, then go on with the function f of the n
+# words
+def Fun.collect(+n: Nat) -> Nt.Fun:
+  Def(Sl.Rt.collect(n), 2n+n, Nt.Ins.call{Rt.reserve(), [N(n)], If1(Nt.Test.none{}, L(2n+n), Ret(Nt.Status.memory()),
+    Ins.save(n, L(2n+n), 0n, Nt.Ins.call{Rt.gather(), [L(2n+n), N(n), L(n), Reg(Nt.Reg.full())], If1(Nt.Test.none{}, L(3n+n), Ret(Nt.Status.memory()),
+      Nt.Ins.goto{L(1n+n), Exp.loads(n, L(3n+n), 0n)})}))})
+
+def Funs.collect(n: Nat, +i: Nat) -> List<&2, Nt.Fun>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Con{Fun.collect(i), Funs.collect(p, 1n+i)}
+
+# Constructors and pairs
+# ----------------------
+
+# whether x is a pair of a live first component, which has the quantity Q1
+# when the number s is not 0
+def Live(+x: Nt.Exp, s: Nt.Exp, +h: Nt.Ins, +m: Nt.Ins) -> Nt.Ins:
+  If1(Nt.Test.pair{Bk.Quan.Q1{}}, x, h, If1(Nt.Test.pair{Bk.Quan.Q2{}}, x, Eq(s, N(0n), h, m), m))
+
+# the pair w as a constructor: its fields go to the cell at place, and the next
+# cells go room words on; s as in Live
+def Norm.of(u: Nat, +s: Nat, place: Nt.Exp, +room: Nat, no: Nt.Wd) -> Nt.Fun:
+  +none = Ret(no)
+  +next = Plus(L(2n), N(room))
+  Def(u, 1n, Live(L(0n), N(s),
+    Nt.Ins.let{Nt.Exp.load{L(0n), 0n}, If1(Nt.Test.is_lab{}, L(1n),
+      Nt.Ins.let{Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), next,
+        Nt.Ins.call{Rt.fields(), [Nt.Exp.load{L(0n), 1n}, place, N(0n), L(1n), N(1n), N(s)], Nt.Ins.set{Nt.Reg.hp(), next, Nt.Ins.ret{L(3n)}}}}},
+      none)},
+    none))
+
+def Ins.odd() -> Nt.Ins:
+  Nt.Ins.ret{Op1(Nt.Op.odd{}, L(3n))}
+
+# t, a, i, l, d, s: the constructor of the label l whose first i fields are at a
+# and the others in the pairs of the list t. d: whether those i fields are Data,
+# 1 or 0; s as in Live
+def Fun.fields() -> Nt.Fun:
+  +odd = Ins.odd()
+  Def(Rt.fields(), 6n, If1(Nt.Test.lab{Pg.Program.name.unit()}, L(0n),
+    Eq(L(2n), N(0n), Nt.Ins.ret{Nt.Exp.op{Nt.Op.build{}, L(3n), N(0n)}},
+      Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, Nt.Exp.op{Nt.Op.build{}, L(3n), L(2n)}, L(1n)},
+        Eq(L(4n), N(1n), Nt.Ins.ret{Op1(Nt.Op.data{}, L(6n))}, Nt.Ins.ret{L(6n)})}),
+    Eq(L(2n), N(15n), odd,
+      Live(L(0n), L(5n),
+        Nt.Ins.let{Nt.Exp.load{L(0n), 0n}, Nt.Ins.store{Plus(L(1n), L(2n)), 0n, L(6n),
+          Go(Rt.fields(), [Nt.Exp.load{L(0n), 1n}, L(1n), Nt.Exp.op{Nt.Op.add{}, L(2n), N(1n)}, L(3n),
+            Nt.Exp.if{Nt.Test.data{}, L(6n), Sl.Exp.any(), L(4n), N(0n)}, L(5n)])}},
+        If1(Nt.Test.is_ctor{}, L(0n),
+          Nt.Ins.call{Sl.Rt.split(), [L(0n)], Go(Rt.fields(), [L(6n), L(1n), L(2n), L(3n), L(4n), L(5n)])},
+          odd)))))
+
+# the fields: a cell of the constructor s, which could be a number
+def Fun.box(+s: Nt.Special, k: List<&2, Word(8n)>, +n: Nat) -> Nt.Fun:
+  Def(Sl.Rt.box(s), n, Nt.Ins.cell{Nt.Cell.ctor{k, n}, Sl.Exp.locs(n, 0n, Nil{}), Nt.Ins.ret{L(n)}})
+
+def Two(a: Nt.Exp, b: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.pair{Bk.Quan.Q1{}}, [a, b], c}
+
+# the constructor k with no fields, as a pair
+def Two.label(k: List<&2, Word(8n)>) -> Nt.Ins:
+  Two(Lab(k), Lab(Pg.Program.name.unit()), Nt.Ins.ret{L(1n)})
+
+# w: the pair that the constructor w is; none when w is no constructor
+def Fun.split() -> Nt.Fun:
+  +unit = Lab(Pg.Program.name.unit())
+  +succ = Nt.Name.succ()
+  +wcon = Pg.Program.name.wcon()
+  +u32 = Nt.Name.u32()
+  Def(Sl.Rt.split(), 1n, If1(Nt.Test.is_ctor{}, L(0n),
+    If1(Nt.Test.ptr{}, L(0n),
+      Go(Rt.chain(), [Op1(Nt.Op.adr{}, L(0n)), Nt.Exp.op{Nt.Op.size{}, Nt.Exp.load{L(0n), 0n}, L(0n)}, L(0n), unit]),
+      If1(Nt.Test.exact{succ, 1n}, L(0n),
+        Two(Nt.Exp.field{succ, L(0n), 0n}, unit, Two(Lab(succ), L(1n), Nt.Ins.ret{L(2n)})),
+        If1(Nt.Test.exact{wcon, 2n}, L(0n),
+          Two(Nt.Exp.field{wcon, L(0n), 1n}, unit, Two(Nt.Exp.field{wcon, L(0n), 0n}, L(1n), Two(Lab(wcon), L(2n), Nt.Ins.ret{L(3n)}))),
+          If1(Nt.Test.exact{u32, 1n}, L(0n),
+            Two(Nt.Exp.field{u32, L(0n), 0n}, unit, Two(Lab(u32), L(1n), Nt.Ins.ret{L(2n)})),
+            If1(Nt.Test.ctor{Nt.Name.zero()}, L(0n), Two.label(Nt.Name.zero()),
+              If1(Nt.Test.ctor{Pg.Program.name.wnil()}, L(0n), Two.label(Pg.Program.name.wnil()),
+                Two(Op1(Nt.Op.label{}, L(0n)), unit, Nt.Ins.ret{L(1n)}))))))),
+    Ret(Nt.Wd.none{})))
+
+# a, i, w, t: the pairs of the label of w, of its first i fields, which are at
+# a, and t
+def Fun.chain() -> Nt.Fun:
+  Def(Rt.chain(), 4n, Eq(L(1n), N(0n),
+    Two(Op1(Nt.Op.label{}, L(2n)), L(3n), Nt.Ins.ret{L(4n)}),
+    Nt.Ins.let{Sub(L(1n), N(1n)), Two(Nt.Exp.load{Plus(L(0n), L(4n)), 0n}, L(3n), Go(Rt.chain(), [L(0n), L(4n), L(2n), L(5n)]))}))
+
+# Quantities
+# ----------
+
+def Quans() -> List<&2, Bk.Quan>:
+  [Bk.Quan.Q0{}, Bk.Quan.Q1{}, Bk.Quan.Q2{}]
+
+# the meet of the quantity p and the label at the local 1
+def Min.with(+p: Bk.Quan, qs: List<&2, Bk.Quan>) -> Nt.Ins:
+  match qs:
+    case Nil{}:
+      Ret(Nt.Wd.none{})
+    case Con{+q, rest}:
+      If1(Nt.Test.lab{El.Quan.name(q)}, L(1n), Ret(Nt.Wd.lab{El.Quan.name(El.Quan.min(p, q))}), Min.with(p, rest))
+
+def Min.of(ps: List<&2, Bk.Quan>) -> Nt.Ins:
+  match ps:
+    case Nil{}:
+      Ret(Nt.Wd.none{})
+    case Con{+p, rest}:
+      If1(Nt.Test.lab{El.Quan.name(p)}, L(0n), Min.with(p, Quans()), Min.of(rest))
+
+# a, b: the label that a and b meet at, or none
+def Fun.min() -> Nt.Fun:
+  Def(Sl.Rt.min(), 2n, Min.of(Quans()))
+
+# Calls
+# -----
+
+# the function u of n words, which takes m words for cells
+def Main(u: Nat, n: Nat, m: Nat, c: Nt.Ins) -> Nt.Fun:
+  Sl.Fun.of(m, Nt.Fn.rt{u}, n, c)
+
+# a frame of the function f, which holds the word e
+def Frame(f: Nt.Fn, k: Nt.Exp, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.frame{}, [W(Nt.Wd.hdr{3n, f}), k, e], c}
+
+# w, k: give the value of the unevaluated w to the frame k
+def Fun.eval() -> Nt.Fun:
+  +w = L(0n)
+  +k = L(1n)
+  Main(Sl.Rt.eval(), 2n, Nat.add(3n, Fl.Split.room()), If1(Nt.Test.data{}, w, Sl.Ins.give(w, k),
+    If1(Nt.Test.exp{}, w, Nt.Ins.goto{Sl.Exp.code(w), [w, k]},
+      If1(Nt.Test.is_ctor{}, w, Nt.Ins.call{Sl.Rt.split(), [w], Go(Sl.Rt.eval(), [L(2n), k])},
+        If1(Nt.Test.pair{Bk.Quan.Q0{}}, w, Frame(Fl.Rt.pair_b(Bk.Quan.Q0{}), k, Nt.Exp.load{w, 0n}, Go(Sl.Rt.eval(), [Nt.Exp.load{w, 1n}, L(2n)])),
+          If1(Nt.Test.pair{Bk.Quan.Q1{}}, w, Frame(Fl.Rt.pair_a(Bk.Quan.Q1{}), k, Nt.Exp.load{w, 1n}, Go(Sl.Rt.eval(), [Nt.Exp.load{w, 0n}, L(2n)])),
+            If1(Nt.Test.pair{Bk.Quan.Q2{}}, w, Frame(Fl.Rt.pair_a(Bk.Quan.Q2{}), k, Nt.Exp.load{w, 1n}, Go(Sl.Rt.eval(), [Nt.Exp.load{w, 0n}, L(2n)])),
+              Sl.Ins.give(w, k))))))))
+
+# the head and the tail of the list e
+def Head(+e: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.con{}, e, Sl.Exp.any(), Nt.Exp.load{e, 0n}, e}
+
+def Tail(+e: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.con{}, e, Sl.Exp.any(), Nt.Exp.load{e, 1n}, W(Nt.Wd.nil{})}
+
+# p: the head of the list p; its tail
+def Fun.head() -> Nt.Fun:
+  Def(Sl.Rt.head(), 1n, Nt.Ins.ret{Head(L(0n))})
+
+def Fun.tail() -> Nt.Fun:
+  Def(Sl.Rt.tail(), 1n, Nt.Ins.ret{Tail(L(0n))})
+
+# x, p: the list of the value x and the list p. The caller has room for a cell
+def Fun.cons() -> Nt.Fun:
+  Def(Sl.Rt.cons(), 2n, If1(Nt.Test.nil{}, L(1n), Nt.Ins.ret{L(0n)}, Nt.Ins.cell{Nt.Cell.con{}, [L(0n), L(1n)], Nt.Ins.ret{L(2n)}}))
+
+# f, p, k: call f with the list p of its arguments, for the frame k
+def Fun.apply(+t: Bool) -> Nt.Fun:
+  Main(Sl.Rt.apply(t), 3n, 3n, If1(Nt.Test.nil{}, L(1n), Sl.Ins.give(L(0n), L(2n)),
+    Nt.Ins.let{Head(L(1n)), Nt.Ins.let{Tail(L(1n)), Nt.Ins.let{Head(L(4n)), Nt.Ins.let{Tail(L(4n)),
+      If1(Nt.Test.nil{}, L(6n), Go(Rt.call(t), [L(3n), L(0n), L(5n), L(2n)]),
+        Frame(Fl.Rt.apply(t), L(2n), L(6n), Go(Rt.call(t), [L(3n), L(0n), L(5n), L(7n)])))}}}}))
+
+def Call.live(t: Bool) -> Nt.Ins:
+  match t:
+    case False{}:
+      Sl.Ins.app(False{}, L(1n), L(2n), L(3n))
+    case True{}:
+      Frame(Fl.Rt.app(), L(3n), L(1n), Sl.Ins.eval(L(2n), L(4n)))
+
+# q, f, x, k: call f with x, which is dead when q is Q0
+def Fun.call(+t: Bool) -> Nt.Fun:
+  Main(Rt.call(t), 4n, 3n, If1(Nt.Test.lab{Cd.Name.quan(True{})}, L(0n), Sl.Ins.app(True{}, L(1n), L(2n), L(3n)), Call.live(t)))
+
+def Fun.stuck() -> Nt.Fun:
+  Nt.Fun{Fl.Rt.stuck(), 2n, Sl.Ins.stuck()}
+
+# The host
+# --------
+#
+# A turn: the host calls Rt.alloc, puts its bytes there and calls Rt.run,
+# which gives the status, and the bytes of the program at the word 0.
+
+def Bottom.frame() -> Nat:
+  2n
+
+# where the old space ends, or its start when it is small
+def Exp.settled(+y: Layout) -> Nt.Exp:
+  +top = Reg(Nt.Reg.top())
+  Nt.Exp.if{Nt.Test.lt{}, top, A(Nat.add(Layout.slack(y), Layout.old(y))), A(Layout.old(y)), top}
+
+# where the next collection of the old space starts: where its young part does, or at the
+# start of all when the other part has grown past Reg.full; twice as far for a turn with an
+# input, since a host that has none can wait. n is the size of the input
+def Exp.stale(+y: Layout, n: Nt.Exp) -> Nt.Exp:
+  +from = Reg(Nt.Reg.from())
+  +half = Op1(Nt.Op.half{}, Nt.Exp.op{Nt.Op.add{}, Span(A(0n), from), N(Layout.old(y))})
+  Nt.Exp.if{Nt.Test.lt{}, Nt.Exp.if{Nt.Test.eq{}, n, N(0n), from, Plus(A(0n), half)}, Reg(Nt.Reg.full()), from, A(Layout.old(y))}
+
+# n: the address of room for n bytes, and past it for the list of them; none when there is
+# no more memory. What the last turn left in the old space moves together, and is not
+# young from then on. The list counts as young cells that have moved already: nearly all of
+# it lives at the first collection of the turn
+def Fun.alloc(+y: Layout) -> Nt.Fun:
+  Def(Rt.alloc(), 1n, Lt(N(Layout.input(y)), L(0n), Ret(Nt.Wd.none{}), Nt.Ins.let{Op1(Nt.Op.words{}, L(0n)),
+    Nt.Ins.call{Rt.reserve(), [N(1n)], If1(Nt.Test.none{}, L(2n), Ret(Nt.Wd.none{}), Nt.Ins.store{L(2n), 0n, Reg(Nt.Reg.next()),
+      Nt.Ins.set{Nt.Reg.from(), Exp.stale(y, L(0n)), Nt.Ins.set{Nt.Reg.to(), A(0n),
+        Nt.Ins.call{Rt.gather(), [L(2n), N(1n), Nt.Exp.op{Nt.Op.add{}, Nt.Exp.op{Nt.Op.add{}, L(0n), L(0n)}, L(1n)}, A(0n)],
+          If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}),
+            Nt.Ins.let{Nt.Exp.op{Nt.Op.add{}, Span(Reg(Nt.Reg.from()), Reg(Nt.Reg.top())), Nt.Exp.op{Nt.Op.add{}, L(0n), L(0n)}}, Nt.Ins.set{Nt.Reg.to(), Exp.wide(y, L(4n)),
+              Nt.Ins.set{Nt.Reg.from(), Exp.settled(y), Nt.Ins.set{Nt.Reg.next(), Nt.Exp.load{L(3n), 0n},
+                Nt.Ins.let{Reg(Nt.Reg.hp()), Nt.Ins.set{Nt.Reg.hp(), Plus(L(5n), L(1n)), Nt.Ins.ret{L(5n)}}}}}}})}}}})}}))
+
+# p, n: a turn with the n bytes at p
+def Fun.run() -> Nt.Fun:
+  +k = A(Bottom.frame())
+  Def(Rt.run(), 2n, Nt.Ins.store{k, 0n, W(Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}}), Nt.Ins.store{k, 1n, W(Nt.Wd.none{}),
+    Go(Rt.input(), [L(0n), L(1n), W(Nt.Wd.ctor{Pg.Program.name.nil()})])}})
+
+# p, n, xs: a turn with the n bytes at p, then the list xs
+def Fun.input() -> Nt.Fun:
+  Def(Rt.input(), 3n, Eq(L(1n), N(0n), Go(Rt.turn(), [L(2n)]),
+    Nt.Ins.let{Sub(L(1n), N(1n)), Nt.Ins.cell{Nt.Cell.ctor{Pg.Program.name.con(), 2n}, [Nt.Exp.byte{L(0n), L(3n)}, L(2n)],
+      Go(Rt.input(), [L(0n), L(3n), L(4n)])}}))
+
+# xs: a turn with the list xs
+def Fun.turn() -> Nt.Fun:
+  +k = W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Bottom.frame()})
+  Def(Rt.turn(), 1n, If1(Nt.Test.nil{}, Reg(Nt.Reg.next()), Go(Rt.start(), [L(0n), k]),
+    Sl.Ins.app(False{}, Reg(Nt.Reg.next()), L(0n), k)))
+
+# bind e as a constructor, with the quantity Q1 all along
+def Ctor(+e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.fix{Nt.Test.is_ctor{}, e, Sl.Exp.any(), e, Rt.strict(), [e], c}
+
+# whether e is the constructor k with n fields
+def If.ctor(k: List<&2, Word(8n)>, n: Nat, e: Nt.Exp, h: Nt.Ins, m: Nt.Ins) -> Nt.Ins:
+  If1(Nt.Test.exact{k, n}, e, h, m)
+
+# where the bytes of the program go: past the cells that Rt.strict makes
+def Exp.free(+y: Layout) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.eq{}, Reg(Nt.Reg.lim()), A(Layout.lim(y)), Reg(Nt.Reg.top()), Plus(Reg(Nt.Reg.hp()), N(Layout.spare(y)))}
+
+# v, the bottom frame: end the turn with the value v
+def Fun.done(+y: Layout) -> Nt.Fun:
+  +ask = Sn.Session.name.do()
+  Def(Sl.Rt.done(), 2n, Ctor(L(0n), If.ctor(ask, 2n, L(2n),
+    Nt.Ins.let{Nt.Exp.field{ask, L(2n), 0n}, Nt.Ins.let{Nt.Exp.field{ask, L(2n), 1n}, Nt.Ins.set{Nt.Reg.next(), L(4n),
+      Go(Rt.output(), [L(3n), Exp.free(y), N(0n), W(Nt.Status.more())])}}},
+    Go(Rt.output(), [L(0n), Exp.free(y), N(0n), W(Nt.Status.ok())]))))
+
+# put the byte at the local 7, then go on with the list at the local 6
+def Output.put() -> Nt.Ins:
+  Nt.Ins.put{L(1n), L(2n), L(7n), Go(Rt.output(), [L(6n), L(1n), Nt.Exp.op{Nt.Op.add{}, L(2n), N(1n)}, L(3n)])}
+
+# v, a, x, st: put the bytes of the list v at a, from the byte x on; then end
+# with the status st. An empty output is at the address 0, since a can be the end
+# of the largest memory, which does not fit in a slot
+def Fun.output() -> Nt.Fun:
+  +con = Pg.Program.name.con()
+  Def(Rt.output(), 4n, Ctor(L(0n), If.ctor(con, 2n, L(4n),
+    Nt.Ins.let{Nt.Exp.field{con, L(4n), 0n}, Nt.Ins.let{Nt.Exp.field{con, L(4n), 1n},
+      Nt.Ins.fix{Nt.Test.num{Nt.Num.word{8n}}, L(5n), Sl.Exp.any(), L(5n), Rt.byte(), [L(5n)],
+        Nt.Ins.let{Nt.Exp.op{Nt.Op.at{}, L(1n), L(2n)}, Lt(L(8n), Reg(Nt.Reg.end()), Output.put(),
+          Nt.Ins.call{Rt.ensure(), [Plus(L(8n), N(1n))], If1(Nt.Test.none{}, L(9n), Ret(Nt.Status.memory()), Output.put())})}}}},
+    If.ctor(Pg.Program.name.nil(), 0n, L(4n),
+      Nt.Ins.store{A(0n), 0n, Nt.Exp.op{Nt.Op.slot{}, Nt.Exp.if{Nt.Test.eq{}, L(2n), N(0n), A(0n), L(1n)}, L(2n)}, Nt.Ins.ret{L(3n)}},
+      Sl.Ins.stuck()))))
+
+# w: the Word of 8 bits that w is, or none
+def Fun.byte() -> Nt.Fun:
+  Def(Rt.byte(), 1n, Go(Rt.bits(), [L(0n), W(Nt.Wd.word{0n, WNil{}}), N(8n)]))
+
+# w, b, n: the bits b, then the n bits of w
+def Fun.bits() -> Nt.Fun:
+  +wnil = Pg.Program.name.wnil()
+  +wcon = Pg.Program.name.wcon()
+  +no = Ret(Nt.Wd.none{})
+  Def(Rt.bits(), 3n, Eq(L(2n), N(0n),
+    Ctor(L(0n), If.ctor(wnil, 0n, L(3n), Nt.Ins.ret{L(1n)}, no)),
+    Ctor(L(0n), If.ctor(wcon, 2n, L(3n),
+      Nt.Ins.let{Nt.Exp.field{wcon, L(3n), 0n}, Nt.Ins.let{Nt.Exp.field{wcon, L(3n), 1n},
+        Nt.Ins.call{Rt.bit(), [L(4n)], If1(Nt.Test.none{}, L(6n), no,
+          Go(Rt.bits(), [L(5n), Nt.Exp.op{Nt.Op.snoc{}, L(6n), L(1n)}, Sub(L(2n), N(1n))]))}}},
+      no))))
+
+# w: the Bool that w is, or none
+def Fun.bit() -> Nt.Fun:
+  +yes = Nt.Name.bool(True{})
+  +no = Nt.Name.bool(False{})
+  Def(Rt.bit(), 1n, Ctor(L(0n), If.ctor(yes, 0n, L(1n), Ret(Nt.Wd.ctor{yes}),
+    If.ctor(no, 0n, L(1n), Ret(Nt.Wd.ctor{no}), Ret(Nt.Wd.none{})))))
+
+# All of them
+# -----------
+
+def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
+  List.append(&2, Nt.Fun, [
+    Fun.done(y), Norm.of(Sl.Rt.norm(), 0n, L(2n), Fl.Norm.room(), Nt.Wd.none{}), Fun.split(), Fun.min(), Fun.eval(), Fun.apply(False{}), Fun.apply(True{}), Fun.stuck(),
+    Fun.ensure(y), Fun.copy(), Fun.move(), Fun.scan(), Fun.slide(), Fun.reserve(y), Fun.reserve.from(y), Fun.gather(y),
+    Fun.room(y), Fun.major(y), Fun.box(Nt.Special.succ{}, Nt.Name.succ(), 1n), Fun.fields(), Fun.chain(), Fun.call(False{}), Fun.call(True{}), Fun.alloc(y),
+    Fun.run(), Fun.input(), Fun.turn(), Fun.output(), Fun.byte(), Fun.bits(), Fun.bit(),
+    Norm.of(Rt.strict(), 1n, A(Strict.fields()), 0n, Nt.Wd.odd{Pg.Program.name.unit()})],
+    List.append(&2, Nt.Fun, Sl.Blocks.funs(Fl.Rt.blocks()),
+      Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n),
+        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Blocks.funs(Fl.Rt.lists()), [Fun.head(), Fun.tail(), Fun.cons()]))}}))
+
+def Runtime.funs() -> List<&2, Nt.Fun>:
+  Runtime.funs.of(Layout.main())

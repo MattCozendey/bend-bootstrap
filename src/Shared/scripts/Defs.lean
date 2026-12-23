@@ -16,20 +16,21 @@ import Shared.Script
 --            whatever its proof,
 --   STRIP    with the first of these prefixes that a name has taken off it
 --            (bend -o names an imported file's defs with its path),
---   NAMES    when 1, also NAME.prefixes, STRIP's prefixes, and NAME.names:
---            each name of the book that has one of them, as the book has it,
+--   NAMES    when given, also NAME.prefixes, STRIP's prefixes, and NAME.names,
+--            these names, which are the book's,
 --
 --   bend <file.bend> -o <file.bendtt>
 --   BOOK=<file.bendtt> NAME=<name> SOURCE=<file.bend> OUTPUT=<file.lean> \
---     [ROOTS=..] [EXCLUDE=..] [ONLY=..] [TYPES=..] [STRIP=<prefix>,..] [NAMES=1] \
+--     [ROOTS=..] [EXCLUDE=..] [ONLY=..] [TYPES=..] [STRIP=<prefix>,..] [NAMES=..] \
 --     lake lean src/Shared/scripts/Defs.lean
 --
 -- Each list is names separated by commas, in the file's names (prefix
 -- included). The Lean file defines a def «NAME.k» : Def per def k, and
--- NAME : List Def, and a «NAME.k» : String × Term per type. A term that is
--- the form of a Nat n > 1 (as `bend -o` writes it, Succ{..}) is written
--- Form.nat n, which is that term: `bend -o` writes a literal 2^24 as
--- thousands of nested pairs, too deep for Lean to read.
+-- NAME : List Def, the defs in the order of their names, and a «NAME.k» :
+-- String × Term per type. A term that is the form of a Nat n > 1 (as
+-- `bend -o` writes it, Succ{..}) is written Form.nat n, which is that term:
+-- `bend -o` writes a literal 2^24 as thousands of nested pairs, too deep for
+-- Lean to read. And the Word(n) of a number v (WCon{..}) is written bits n v.
 
 open Term
 
@@ -37,26 +38,18 @@ open Term
 def needs (bk : Book) (ks : List String) : Std.HashSet String :=
   bk.reach (fun d acc => d.T.refs (d.v.refs acc)) ks
 
--- every name and label of t, before acc
-def names : Term → List String → List String
-  | Ref k, acc | Lab k, acc => k :: acc
-  | Mat k a b, acc => k :: names a (names b acc)
-  | Enu ks, acc => ks ++ acc
-  | Typ a, acc | Prj a, acc | Lam _ a, acc => names a acc
-  | Ann a b, acc | Term.Min a b, acc | Let _ a b, acc | All _ a b, acc | App _ a b, acc
-  | Sig _ a b, acc | Tup _ a b, acc => names a (names b acc)
-  | Eql a b c, acc | Rwt a b c, acc => names a (names b (names c acc))
-  | Var _, acc | Efq, acc | Rfl, acc => acc
-
--- the names of ns, each once, in the order of their first copies
-def uniq (ns : List String) : List String :=
-  (ns.foldl (init := (#[], ({} : Std.HashSet String))) fun (xs, seen) k =>
-    if seen.contains k then (xs, seen) else (xs.push k, seen.insert k)).1.toList
-
 -- the n of a term that is the form of the Nat n
 def natOf : Term → Option Nat
   | Tup .Q1 (Lab "Zero") (Lab "()") => some 0
   | Tup .Q1 (Lab "Succ") (Tup .Q1 t (Lab "()")) => (natOf t).map (· + 1)
+  | _ => none
+
+-- the n and the v of a term that is the Word(n) of the number v
+def bitsOf : Term → Option (Nat × Nat)
+  | Tup .Q1 (Lab "WNil") (Lab "()") => some (0, 0)
+  | Tup .Q1 (Lab "WCon") (Tup .Q1 (Tup .Q1 (Lab b) (Lab "()")) (Tup .Q1 w (Lab "()"))) => do
+    let (n, v) ← bitsOf w
+    if b == "True" then some (n + 1, 2 * v + 1) else if b == "False" then some (n + 1, 2 * v) else none
   | _ => none
 
 def quan : Quan → String
@@ -66,9 +59,10 @@ def quan : Quan → String
 
 -- t as Lean code, on one line
 partial def lean (t : Term) : String :=
-  match natOf t with
-  | some n => if n > 1 then s!"(Form.nat {n})" else go t
-  | none => go t
+  match natOf t, bitsOf t with
+  | some n, _ => if n > 1 then s!"(Form.nat {n})" else go t
+  | _, some (n, v) => if n > 1 then s!"(bits {n} {v})" else go t
+  | _, _ => go t
 where
   go : Term → String
   | Var i => s!"(Term.Var {i})"
@@ -99,7 +93,8 @@ def versionDefs : IO Unit := do
   let ex := needs bk (← Script.list "EXCLUDE")
   let ks := needs bk roots
   let only ← Script.list "ONLY"
-  let ds := bk.defs.filter fun d => ks.contains d.k && !ex.contains d.k || only.contains d.k
+  -- in the order of the names, so that the order of the book does not matter
+  let ds := (bk.defs.filter fun d => ks.contains d.k && !ex.contains d.k || only.contains d.k).toArray.qsort (·.k < ·.k) |>.toList
   let ts := (← Script.list "TYPES").filterMap bk.get
   let k' (k : String) := Script.unprefixName ps k
   let defs := String.join <| ds.map fun d =>
@@ -107,10 +102,9 @@ def versionDefs : IO Unit := do
     s!"    {lean (Script.unprefix ps d.v)},\n    {d.o}⟩\n\n"
   let types := String.join <| ts.map fun d =>
     s!"def «{name}.{k' d.k}» : String × Term :=\n  ({repr (k' d.k)},\n    {lean (Script.unprefix ps d.T)})\n\n"
-  let all := uniq (bk.defs.flatMap fun d => d.k :: names d.T (names d.v []))
-  let ns := if (← IO.getEnv "NAMES") != some "1" then "" else
-    s!"def {name}.prefixes : List String :=\n  {repr ps}\n\n" ++
-    s!"def {name}.names : List String :=\n  {repr (all.filter fun k => ps.any (·.isPrefixOf k))}\n\n"
+  let names ← Script.list "NAMES"
+  let ns := if names.isEmpty then "" else
+    s!"def {name}.prefixes : List String :=\n  {repr ps}\n\ndef {name}.names : List String :=\n  {repr names}\n\n"
   IO.FS.writeFile (← Script.env "OUTPUT") <|
     s!"import Shared.DataForm\n\n-- Made by src/Shared/scripts/Defs.lean from the `bend -o` output of {← Script.env "SOURCE"}.\n" ++
     "-- Do not edit it.\n\nopen Quan Term\n\nset_option maxRecDepth 100000\n\n" ++ defs ++ types ++ ns ++

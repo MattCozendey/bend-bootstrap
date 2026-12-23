@@ -1,0 +1,238 @@
+# Link: the start of a module
+# ===========================
+#
+# limit: the most pages that the memory gets are those of the law (Ls.Source.run). allows: the
+# engine lets the memory start when Native's program may start. glob: at the start the globals
+# are the registers of the program, and its memory is empty.
+
+import Base
+import ../../../Shared/shared.bend as Sd
+import ../../../Wasm/shared/shared/memory.bend as Mm
+import ../../../Wasm/shared/exec.bend as Ex
+import ../../Native/impl.bend as Nt
+import ../../Emit/impl.bend as Em
+import ../../Runtime/impl.bend as Rt
+import ../../Runtime/proofs/gc_spec.bend as Gc
+import ../../Module/impl.bend as Md
+import ../../Module/proof.bend as Mp
+import ../../shared/wasm/kit.bend as K
+import ../../shared/wasm/word.bend as W
+import ../../shared/wasm/half.bend as H
+import ../../shared/wasm/num.bend as N
+import ../../shared/wasm/numop.bend as Q
+import ../../shared/wasm/sums.bend as U
+import ../../shared/wasm/access.bend as A
+import ../../shared/wasm/valid.bend as V
+import ../../shared/wasm/eight.bend as Ei
+import ../../shared/wasm/func.bend as F
+import ../../shared/wasm/code.bend as C
+import ../../shared/wasm/cost.bend as Co
+import ../../shared/wasm/step.bend as S
+import ../../shared/wasm/grow.bend as Gw
+import ../../shared/wasm/inst.bend as In
+import ../spec.bend as Ls
+import ./nums.bend as Nu
+import ./rel.bend as Re
+import ./state.bend as Sa
+import ./does.bend as Do
+import ./turn_seen.bend as Ts
+import ./turn.bend as Tu
+import ../../Select/proofs/start.bend as Ss
+
+# The most pages
+# --------------
+
+def min.l(x: Nat, y: Nat, h: {Nat.is_le(x, y) == True{} : Bool}) -> {x == Nat.min(x, y) : Nat}:
+  match x y:
+    case 0n _:
+      {==}
+    case 1n++a 0n:
+      K.ff({1n+a == Nat.min(1n+a, 0n) : Nat}, h)
+    case 1n++a 1n++b:
+      Equal.cong(Nat, Nat, z => 1n+z, a, Nat.min(a, b), min.l(a, b, h))
+
+def min.r(x: Nat, y: Nat, h: {Nat.is_le(x, y) == False{} : Bool}) -> {y == Nat.min(x, y) : Nat}:
+  match x y:
+    case 0n +b:
+      K.ft({b == Nat.min(0n, b) : Nat}, Equal.trans(Bool, True{}, Nat.is_le(0n, b), False{}, Equal.sym(Bool, Nat.is_le(0n, b), True{}, K.le.of_zero(b)), h))
+    case 1n+_ 0n:
+      {==}
+    case 1n++a 1n++b:
+      Equal.cong(Nat, Nat, z => 1n+z, b, Nat.min(a, b), min.r(a, b, h))
+
+def cmp.number(+lim: Word(64n), u: U32) -> {Cmp.is_le(Word.cmp(64n, lim, Ex.Wasm.w64(u))) == Nat.is_le(N.to(64n, lim), U32.to_nat(u)) : Bool}:
+  match u:
+    case U32{+w}:
+      %N.to.pad(32n, 32n, w) : {Cmp.is_le(Word.cmp(64n, lim, Sd.Word.pad(32n, 32n, w))) == Nat.is_le(N.to(64n, lim), _) : Bool}
+      Equal.cong(Cmp, Bool, c => Cmp.is_le(c), Word.cmp(64n, lim, Sd.Word.pad(32n, 32n, w)), Nat.cmp(N.to(64n, lim), N.to(64n, Sd.Word.pad(32n, 32n, w))), Q.cmp.to(64n, lim, Sd.Word.pad(32n, 32n, w)))
+
+def limit.if(c: Bool, +lim: Word(64n), +u: U32, +e: {Nat.is_le(N.to(64n, lim), U32.to_nat(u)) == c : Bool}) -> {U32.to_nat(Bool.pick(U32, c, Ex.Wasm.u32(lim), u)) == Nat.min(N.to(64n, lim), U32.to_nat(u)) : Nat}:
+  match c:
+    case True{}:
+      Equal.trans(Nat, U32.to_nat(Ex.Wasm.u32(lim)), N.to(64n, lim), Nat.min(N.to(64n, lim), U32.to_nat(u)), Gw.small(lim, u, e), min.l(N.to(64n, lim), U32.to_nat(u), e))
+    case False{}:
+      min.r(N.to(64n, lim), U32.to_nat(u), e)
+
+def limit.of(+lim: Word(64n), +u: U32) -> {U32.to_nat(Bool.pick(U32, Cmp.is_le(Word.cmp(64n, lim, Ex.Wasm.w64(u))), Ex.Wasm.u32(lim), u)) == Nat.min(N.to(64n, lim), U32.to_nat(u)) : Nat}:
+  %Equal.sym(Bool, Cmp.is_le(Word.cmp(64n, lim, Ex.Wasm.w64(u))), Nat.is_le(N.to(64n, lim), U32.to_nat(u)), cmp.number(lim, u)) : {U32.to_nat(Bool.pick(U32, _, Ex.Wasm.u32(lim), u)) == Nat.min(N.to(64n, lim), U32.to_nat(u)) : Nat}
+  limit.if(Nat.is_le(N.to(64n, lim), U32.to_nat(u)), lim, u, {==})
+
+def most() -> {U32.to_nat(65536) == 65536n : Nat}:
+  {==}
+
+def limit(+lim: Word(64n)) -> {Nat.min(Word.to_nat(64n, lim), 65536n) == Gw.Limit(lim) : Nat}:
+  %most() : {Nat.min(Word.to_nat(64n, lim), _) == Gw.Limit(lim) : Nat}
+  Equal.sym(Nat, Gw.Limit(lim), Nat.min(N.to(64n, lim), U32.to_nat(65536)), limit.of(lim, 65536))
+
+# The memory at the start
+# -----------------------
+
+def le.min(p: Nat, x: Nat, y: Nat, h: {Nat.is_le(p, y) == True{} : Bool}) -> {Nat.is_le(p, x) == Nat.is_le(p, Nat.min(x, y)) : Bool}:
+  match p x y:
+    case 0n 0n _:
+      {==}
+    case 0n 1n+_ 0n:
+      {==}
+    case 0n 1n+_ 1n+_:
+      {==}
+    case 1n+_ 0n _:
+      {==}
+    case 1n++a 1n++b 0n:
+      K.ff({Nat.is_le(1n+a, 1n+b) == Nat.is_le(1n+a, 0n) : Bool}, h)
+    case 1n+a 1n+b 1n+c:
+      le.min(a, b, c, h)
+
+def page.number(+u: U32) -> {N.to(64n, H.W64(0, u)) == U32.to_nat(u) : Nat}:
+  +n = U32.to_nat(u)
+  +f = A.fits.u32(u)
+  %V.back(u) : {N.to(64n, H.W64(0, _)) == n : Nat}
+  %Equal.sym(Word(64n), H.W64(0, U.U(n)), N.from(64n, n), Q.wide(n, f)) : {N.to(64n, _) == n : Nat}
+  N.fits.eq(64n, n, N.fits.more(32n, 32n, n, f))
+
+def allows.of(+u: U32, +p: Nat, +lim: Word(64n), +e: {U32.to_nat(u) == p : Nat}, +h: {Nat.is_le(p, 65536n) == True{} : Bool}) -> {Cmp.is_le(Word.cmp(64n, H.W64(0, u), lim)) == Nat.is_le(p, Nat.min(Word.to_nat(64n, lim), 65536n)) : Bool}:
+  Equal.trans(Bool, Cmp.is_le(Word.cmp(64n, H.W64(0, u), lim)), Nat.is_le(p, N.to(64n, lim)), Nat.is_le(p, Nat.min(Word.to_nat(64n, lim), 65536n)),
+    (%e : {Cmp.is_le(Word.cmp(64n, H.W64(0, u), lim)) == Nat.is_le(_, N.to(64n, lim)) : Bool};
+     %page.number(u) : {Cmp.is_le(Word.cmp(64n, H.W64(0, u), lim)) == Nat.is_le(_, N.to(64n, lim)) : Bool};
+     Equal.cong(Cmp, Bool, c => Cmp.is_le(c), Word.cmp(64n, H.W64(0, u), lim), Nat.cmp(N.to(64n, H.W64(0, u)), N.to(64n, lim)), Q.cmp.to(64n, H.W64(0, u), lim))
+     : {Cmp.is_le(Word.cmp(64n, H.W64(0, u), lim)) == Nat.is_le(p, N.to(64n, lim)) : Bool}),
+    le.min(p, N.to(64n, lim), 65536n, h))
+
+# the engine gives the pages that the memory starts with when the most pages are as many
+def allows(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, +lim: Word(64n)) -> {In.Allows(lim, Mp.Mod(w, gs, a, r, ns)) == Nat.is_le(Rt.Start.pages(), Nat.min(Word.to_nat(64n, lim), 65536n)) : Bool}:
+  allows.of(U32.from_nat(Rt.Start.pages()), Rt.Start.pages(), lim, {==}, {==})
+
+# The registers
+# -------------
+
+# a register that starts at the word x
+def reg(+n: Nu.Nums, +x: Nat, +a: U32, e: {U.U(x) == a : U32}, +f: {N.fits(29n, x) == True{} : Bool}) -> Sa.Val(n, Nt.Wd.adr{x}, S.V(H.W64(0, U32.shln(a, 3n)))):
+  +g = {A.fits.times2(3n, 29n, x, f) : {N.fits(32n, Q.times2(3n, x)) == True{} : Bool}}
+  %e : Sa.Val(n, Nt.Wd.adr{x}, S.V(H.W64(0, U32.shln(_, 3n))))
+  (0, (U32.shln(U.U(x), 3n), ({==}, (%Equal.sym(U32, U32.shln(U.U(x), 3n), U.U(Q.times2(3n, x)), K.p2.snd({U32.shrn(U.U(x), 29n) == 0 : U32}, {U32.shln(U.U(x), 3n) == U.U(Q.times2(3n, x)) : U32}, Ei.small(x, g))) : Re.Is(n, Nt.Wd.adr{x}, 0, _);
+    Ts.is.adr(n, x, g) : Re.Is(n, Nt.Wd.adr{x}, 0, U32.shln(U.U(x), 3n))))))
+
+# 20 bits hold x
+def Few(x: U32) -> Bool:
+  match x:
+    case U32{w}:
+      W.is_zero(12n, Sd.Word.high(20n, 12n, w))
+
+def few(x: U32, h: {Few(x) == True{} : Bool}) -> {N.fits(20n, U32.to_nat(x)) == True{} : Bool}:
+  match x:
+    case U32{+w}:
+      +l = Sd.Word.low(20n, 12n, w)
+      +e = {(%W.cat.eta(20n, 12n, w) : {Sd.Word.pad(20n, 12n, l) == _ : Word(32n)};
+        %Equal.sym(Word(12n), Sd.Word.high(20n, 12n, w), Word.zero(12n), W.zero.eq(12n, Sd.Word.high(20n, 12n, w), h)) : {Sd.Word.pad(20n, 12n, l) == W.cat(20n, 12n, l, _) : Word(32n)};
+        W.pad.cat(20n, 12n, l)
+        : {Sd.Word.pad(20n, 12n, l) == w : Word(32n)}) : {Sd.Word.pad(20n, 12n, l) == w : Word(32n)}}
+      %e : {N.fits(20n, N.to(32n, _)) == True{} : Bool}
+      %Equal.sym(Nat, N.to(32n, Sd.Word.pad(20n, 12n, l)), N.to(20n, l), N.to.pad(20n, 12n, l)) : {N.fits(20n, _) == True{} : Bool}
+      A.fits.to(20n, l)
+
+# the numbers of a layout are few enough for addresses of 32 bits
+def Fits(y: Rt.Layout) -> Data:
+  match y:
+    case Rt.Layout{start, +nursery, spare, slack, pages, _, _}:
+      K.P2(K.P2({Few(start) == True{} : Bool}, {Few(nursery) == True{} : Bool}), K.P2({Few(slack) == True{} : Bool},
+        K.P2({Nat.is_le(U32.to_nat(spare), U32.to_nat(nursery)) == True{} : Bool}, {N.fits(16n, U32.to_nat(pages)) == True{} : Bool})))
+
+def mul(+a: Nat, +b: Nat, +h: {N.fits(32n, a) == True{} : Bool}) -> {U32.mul(U.U(a), U.U(b)) == U.U(Nat.mul(a, b)) : U32}:
+  %Equal.sym(U32, U.U(a), U32{N.from(32n, a)}, N.u32.from(a)) : {U32.mul(_, U.U(b)) == U.U(Nat.mul(a, b)) : U32}
+  %Equal.sym(U32, U.U(b), U32{N.from(32n, b)}, N.u32.from(b)) : {U32.mul(U32{N.from(32n, a)}, _) == U.U(Nat.mul(a, b)) : U32}
+  %Equal.sym(U32, U.U(Nat.mul(a, b)), U32{N.from(32n, Nat.mul(a, b))}, N.u32.from(Nat.mul(a, b))) : {U32.mul(U32{N.from(32n, a)}, U32{N.from(32n, b)}) == _ : U32}
+  Equal.cong(Word(32n), U32, w => U32{w}, Word.mul(32n, N.from(32n, a), N.from(32n, b)), N.from(32n, Nat.mul(a, b)), U.mul(32n, a, b, h))
+
+# a: the number x of 32 bits
+def Is(+x: Nat, +a: U32) -> Data:
+  {U.U(x) == a : U32}
+
+def sum.is(+x: Nat, +y: Nat, +a: U32, +b: U32, ea: Is(x, a), eb: Is(y, b)) -> Is(Nat.add(x, y), U32.add(a, b)):
+  %ea : {U.U(Nat.add(x, y)) == U32.add(_, b) : U32}
+  %eb : {U.U(Nat.add(x, y)) == U32.add(U.U(x), _) : U32}
+  Equal.sym(U32, U32.add(U.U(x), U.U(y)), U.U(Nat.add(x, y)), U.add(x, y))
+
+def sub.is(+x: Nat, +y: Nat, +a: U32, +b: U32, ea: Is(x, a), eb: Is(y, b), h: {Nat.is_le(y, x) == True{} : Bool}) -> Is(Nat.sub(x, y), U32.sub(a, b)):
+  %ea : {U.U(Nat.sub(x, y)) == U32.sub(_, b) : U32}
+  %eb : {U.U(Nat.sub(x, y)) == U32.sub(U.U(x), _) : U32}
+  Equal.sym(U32, U32.sub(U.U(x), U.U(y)), U.U(Nat.sub(x, y)), U.sub(x, y, h))
+
+def nil.is(+n: Nu.Nums) -> Sa.Val(n, Nt.Wd.nil{}, S.V(H.W64(Em.Hi(Em.Kind.nil(), 0), 0))):
+  (Em.Hi(Em.Kind.nil(), 0), (0, ({==}, Re.own(n, Nt.Wd.nil{}, ({==}, Unit{})))))
+
+# they start at the numbers that the module has. One entry for each register, in their order
+def regs.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +gr: U32, +inp: U32, +n: Nu.Nums, +a1: {Few(start) == True{} : Bool}, +a2: {Few(nursery) == True{} : Bool}, +a3: {Few(slack) == True{} : Bool}, +a4: {Nat.is_le(U32.to_nat(spare), U32.to_nat(nursery)) == True{} : Bool}, +a5: {N.fits(16n, U32.to_nat(pages)) == True{} : Bool}) ->
+  Sa.Regs(Em.Hp.global{}, Gc.Regs.words(Gc.Start.regs(Rt.Layout{start, nursery, spare, slack, pages, gr, inp})), In.Gls.values(Mp.Regs(Md.Regs.start(Rt.Layout{start, nursery, spare, slack, pages, gr, inp}))), Nil{}, n):
+  +x0 = U32.to_nat(start)
+  +x1 = U32.to_nat(nursery)
+  +x2 = U32.to_nat(spare)
+  +x3 = U32.to_nat(slack)
+  +x4 = U32.to_nat(pages)
+  +old = Nat.add(x0, x1)
+  +full = Nat.add(x3, old)
+  +end = Nat.mul(x4, Nt.Page.words())
+  +ls = {K.le.trans(x2, x1, old, a4, Co.add.r(x0, x1)) : {Nat.is_le(x2, old) == True{} : Bool}}
+  +fo = {U.fits.sum(x0, x1, 20n, few(start, a1), few(nursery, a2)) : {N.fits(21n, old) == True{} : Bool}}
+  +fo9 = {N.fits.more(21n, 8n, old, fo) : {N.fits(29n, old) == True{} : Bool}}
+  +eo = {sum.is(x0, x1, start, nursery, V.back(start), V.back(nursery)) : Is(old, U32.add(start, nursery))}
+  +ee = {(%V.back(pages) : {U.U(end) == U32.mul(_, U.U(Nt.Page.words())) : U32}; Equal.sym(U32, U32.mul(U.U(x4), U.U(Nt.Page.words())), U.U(end), mul(x4, Nt.Page.words(), A.fits.u32(pages))) : Is(end, U32.mul(pages, U.U(Nt.Page.words())))) : Is(end, U32.mul(pages, U.U(Nt.Page.words())))}
+  +vfirst = {reg(n, x0, start, V.back(start), N.fits.more(20n, 9n, x0, few(start, a1))) : Sa.Val(n, Nt.Wd.adr{x0}, S.V(H.W64(0, U32.shln(start, 3n))))}
+  +vlim = {reg(n, Nat.sub(old, x2), U32.sub(U32.add(start, nursery), spare), sub.is(old, x2, U32.add(start, nursery), spare, eo, V.back(spare), ls), N.fits.le(29n, Nat.sub(old, x2), old, Tu.sub.le(old, x2, ls), fo9)) :
+    Sa.Val(n, Nt.Wd.adr{Nat.sub(old, x2)}, S.V(H.W64(0, U32.shln(U32.sub(U32.add(start, nursery), spare), 3n))))}
+  +vold = {reg(n, old, U32.add(start, nursery), eo, fo9) : Sa.Val(n, Nt.Wd.adr{old}, S.V(H.W64(0, U32.shln(U32.add(start, nursery), 3n))))}
+  +vfull = {reg(n, full, U32.add(slack, U32.add(start, nursery)), sum.is(x3, old, slack, U32.add(start, nursery), V.back(slack), eo), N.fits.more(22n, 7n, full, U.fits.sum(x3, old, 21n, N.fits.more(20n, 1n, x3, few(slack, a3)), fo))) :
+    Sa.Val(n, Nt.Wd.adr{full}, S.V(H.W64(0, U32.shln(U32.add(slack, U32.add(start, nursery)), 3n))))}
+  +vend = {reg(n, end, U32.mul(pages, U.U(Nt.Page.words())), ee, (%Equal.sym(Nat, end, Q.times2(13n, x4), A.pages.words(x4)) : {N.fits(29n, _) == True{} : Bool}; A.fits.times2(13n, 16n, x4, a5) : {N.fits(29n, end) == True{} : Bool})) :
+    Sa.Val(n, Nt.Wd.adr{end}, S.V(H.W64(0, U32.shln(U32.mul(pages, U.U(Nt.Page.words())), 3n))))}
+  (vfirst, (vlim, (vold, (vfull, (vold, (vfull, (vend, (nil.is(n), Unit{}))))))))
+
+def regs(y: Rt.Layout, +n: Nu.Nums, h: Fits(y)) -> Sa.Regs(Em.Hp.global{}, Gc.Regs.words(Gc.Start.regs(y)), In.Gls.values(Mp.Regs(Md.Regs.start(y))), Nil{}, n):
+  match y:
+    case Rt.Layout{+start, +nursery, +spare, +slack, +pages, +gr, +inp}:
+      (h1, h2) = h
+      (a1, a2) = h1
+      (a3, h3) = h2
+      (a4, a5) = h3
+      regs.of(start, nursery, spare, slack, pages, gr, inp, n, a1, a2, a3, a4, a5)
+
+def regs.main(+n: Nu.Nums) -> Sa.Regs(Em.Hp.global{}, Ls.Start.regs(), In.Gls.values(Mp.Regs(Md.Regs.start(Rt.Layout.main()))), Nil{}, n):
+  %Equal.sym(List<&2, Nt.Wd>, Ls.Start.regs(), Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), Ss.regs.main()) : Sa.Regs(Em.Hp.global{}, _, In.Gls.values(Mp.Regs(Md.Regs.start(Rt.Layout.main()))), Nil{}, n)
+  regs(Rt.Layout.main(), n, (({==}, {==}), ({==}, ({==}, {==}))))
+
+# Bend compares the two lists here, and not the numbers of the program with them
+def globals(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>) -> {In.Mod.gs(Mp.Mod(w, gs, a, r, ns)) == Mp.Regs(Md.Regs.start(Rt.Layout.main())) : List<&2, List<&2, C.As>>}:
+  {==}
+
+def regs.mod(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, +n: Nu.Nums) -> Sa.Regs(Em.Hp.global{}, Ls.Start.regs(), In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), Nil{}, n):
+  %Equal.sym(List<&2, List<&2, C.As>>, In.Mod.gs(Mp.Mod(w, gs, a, r, ns)), Mp.Regs(Md.Regs.start(Rt.Layout.main())), globals(w, gs, a, r, ns)) : Sa.Regs(Em.Hp.global{}, Ls.Start.regs(), In.Gls.values(_), Nil{}, n)
+  regs.main(n)
+
+# The start
+# ---------
+
+# the state of the program before the first turn
+def State(max: Nat, oks: List<&2, Bool>) -> Nt.State:
+  Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}
+
+def glob(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +n: Nu.Nums, +max: Nat, -oks: List<&2, Bool>, em: {max == Gw.Limit(lim) : Nat}, l: {Nat.is_le(Rt.Start.pages(), max) == True{} : Bool}) ->
+  Do.Glob(In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), n, In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), Mm.Wasm.Bytes.zero{}, State(max, oks)):
+  (regs.mod(w, gs, a, r, ns, n), (Unit{}, (K.le.of_zero(A.Pages.words(Rt.Start.pages())), (l, (em, {==})))))

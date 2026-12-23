@@ -1,0 +1,35 @@
+LAW B: THE HOST HAS THE MODULE (laws.bend, the_host_has_the_module)
+===================================================================
+host_module.bend fills the law. It rests on the laws of section F of laws.bend (what a program is after any turns) and on
+a_quiet_home_stays (host_quiet.bend), which quiet_home.bend proves.
+
+THE FILES, each one imports those before it
+  host_at      what the host has at a place (a kind and an index) after some patches
+  host_looks   the patches of the parts as a list of looks; three facts that go through the tree of the pages
+  host_sent    a part is sent or was there; a free number gets a filler or was free; nothing else is said of them
+  host_fns     a function of a home that goes out is sent, or it was there with the same bytes
+  host_nums    what is at each number: a function of the homes, one of the runtime, or nothing
+  host_join    a host with all pieces of a program has its module
+  host_places  each part has its own place
+  host_step    the patches of a step in explicit form (Sent), and the old parts that it can find
+  host_turn    the two cases of a turn: from the program before it, or from nothing
+  host_good    the facts of a right program after a turn, for a variable depth
+  host_slot    a function in a slot is one of the program at this number; what the homes say of a number
+  host_quiet   the law on the homes that do not go out
+  host_same    parts with the same functions at their numbers have the same three pieces, also the names
+  host_sends   what the host has at one place after Sent
+  host_any     one step, for parts, free numbers and functions
+  host_kept    a step from the program before it: layout, old parts, names
+  host_fresh   a step from nothing: each home with an object goes out
+  host_turns   the induction over the turns
+  host_module  the law
+
+THREE TRAPS
+1. The depth of the tree of the pages. Bend goes through 2^21 pages when it unfolds a def that has Lk.Pages.depth() in its
+   body, or when it compares two forms of a step with it. So the depth is a variable, deep, with {Lk.Pages.depth() == deep},
+   and the steps and the program after a turn are written out: a short name for them would have to be unfolded.
+2. The bytes of the heads. They have numbers in LEB128 that are not known, and their normal form grows very fast. So a
+   lemma on the heads has these bytes as variables (host_sends, Five).
+3. The place that a table records for a name can be wrong in the law, since it speaks of any object. Before Table.way in
+   Link/impl.bend the law was false for this reason: a home could name a hidden function of another one, and the linker did
+   not see it.

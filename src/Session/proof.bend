@@ -12,7 +12,7 @@ import ./impl.bend as Sn
 # Session Proofs: Backwards-Compatibility of status = 3 (Wasm.run_session)
 # ========================================================================
 #
-# Proves Decision #1 of TODO_NEON.md: Wasm.run_session (3-export ABI with
+# Proves Decision #1 of TODO.md: Wasm.run_session (3-export ABI with
 # status 3 = effect) is an exact conservative extension of Wasm.run.
 #
 # Theorem SPr.run_to_session:

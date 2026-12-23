@@ -1,0 +1,36 @@
+BYTES: THE PLAIN CODE OF A NAIVE CODE HAS AT MOST THE BYTES THAT bytes.bend COUNTS
+==================================================================================
+The law `count` of bytes_spec.bend has its fill in bytes_real.bend and reaches no open law. A file that uses it
+imports bytes_real.bend.
+
+FILES (each one imports only those above it)
+- bytes_num.bend    at most how many bytes a number has
+- bytes_piece.bend  the code of an instruction as a list of pieces (Pc), and its bytes as a sum (Cost)
+- bytes_ins.bend    each instruction of Native: its bytes in r and o, from those of the code after it
+- bytes_fits.bend   Fits: a plain code and its blocks have at most b bytes, in a function of the class z. Step: one
+                    instruction in front of a code
+- bytes_env.bend    Near(e, n, l, r): the value e has at most n bytes. Rel: the environment of Flat and what the count
+                    knows of it
+- bytes_step.bend   Step for each instruction of Flow
+- bytes_flat.bend   the same for the code that Fa.Flat.with makes
+- bytes_two.bend    codes that go one of two ways (Fa.Flat.or): more, mat
+- bytes_case.bend   the case of a constructor, with its fields
+- bytes_state.bend  Is: Rel, whatever the symbols of Flat are; how each instruction changes it
+- bytes_ways.bend   each instruction of the naive code that has a code after it, with the price of By.Code.cost
+- bytes_ends.bend   the instructions that end a code: ret, eval, app, apply, jump, min
+- bytes_fun.bend    what a function has besides its code: size, locals, hp in a local, the test for room
+- bytes_load.bend   a whole function, from its code in each of the three classes
+- bytes_block.bend  a new block, from its code in each of the three classes; the short blocks of app and min
+- bytes_hold.bend   push, clo, exp: the value that they keep, and their block
+- bytes_args.bend   lit, call
+- bytes_code.bend   FACT fits: the induction over the naive code
+- bytes_real.bend   LAW count
+
+NOTES
+- r: bytes of the index of a local, o: bytes of an offset. The number of locals of a function gives its class: small
+  (1, 2), mid (2, 3), large (5, 5). It is known only when the code is there, so a block needs its bound in all three.
+- A new local can have an index longer than r. Then the function has too many locals for its class, and nothing has to
+  be shown (Go in bytes_fits.bend, real in bytes_env.bend).
+- Late, Calm: with new cells, a code adds their bytes to hp once before its next call or its end. The induction gets
+  there only with a code that makes a call before it takes a pair apart (By.Code.saves < 4).
+- Scripts wrote many of the lemmas from tables of prices. The scripts are gone: these files are the source.

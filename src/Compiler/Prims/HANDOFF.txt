@@ -1,0 +1,58 @@
+PRIMS: STATE OF THE WORK
+========================
+impl.bend  Prims.at(t, k): which primitive the def k of the defs t is. Def.prim(d, k, t): the same for a caller that
+           has the def d of the name k in hand (Prims.at(t, k) is Def.prim(get(k, t), k, t)).
+spec.bend  61 laws, one for each primitive that the optimizer uses, and at_same (a book that changes). All filled.
+proofs/    complete, no holes.
+
+HOW THE RECOGNITION WORKS
+- Prim.guess says which primitive a def may be: by its name for Base (Prim.named: the first letter, then the names of
+  one type), else by the first nodes of its body (Prim.shaped: the functions on bytes and their loops Word.low and
+  Word.pad, which can have any name). A wrong guess can only cost speed.
+- Prim.row(p) = Row{us, v}: the defs that p calls and its body as a pattern (Pat: a term in fewer cells; Pat.def{0n}
+  is the def itself, Pat.def{i} the i-th of us). us is in the order in which the calls come in the body.
+- Def.fit: ns = the name of the def, then the names in the parts of its body that run (Term.names), each once. The body
+  must be exactly Pat.term(v, ns). Then Prims.are checks that these names are the primitives us, in the same way, to
+  Prims.depth().
+- t is only used through Nm.Trie.get.
+
+SPEC
+- Holds(t, ds) takes a list of names and gives a fact for each of them, because a function can be used only once in a
+  proof. A def that proves the fact for every name gives this with a loop over the list.
+- at_same: Same(1n+Prims.depth(), t, u, [k]) -> at(t, k) == at(u, k). Same(n, t, u, ks) says of each name of ks: the
+  answers of t and u are the same, or the defs are and Same(n - 1) holds for the names in this def (Def.names). A
+  recursion on n builds it, so defs that name each other are no problem.
+
+PROOFS (in the order in which they build on each other)
+- kit, ctx, walk, call: Eval on calls whose arguments are values.
+- expr: Cl<ds, k, xs, r>: the call of the def k with the arguments xs gives r. E.cl proves it from the body of k and
+  from a tree X of what the body does with these arguments.
+- good: Good<ds, p, n>: the def n of ds has the body of p, and so do the defs that it calls. I0 .. I4 take it apart.
+- plain, bool, nat, word, sum, u32, byte, divide: one lemma for each primitive, from Good to Cl.
+- same: bodies that compare equal are equal. fit: what Def.fit says. ids: Prim.id says which primitive it is; depth.
+- sound: at.ok: Holds and Is(t, k, p) give Good<ds, p, k>.
+- laws: the 61 laws.
+- depth, change: at_same. laws.bend imports change.bend, so that its fill is in reach.
+
+A NEW PRIMITIVE
+1. impl.bend: a constructor of Prim, its number in Prim.id, its Row in Prim.row, its name in one of Names.*.
+2. proofs/ids.bend: all, id.nth, depth; proofs/depth.bend: us.depth, depth.top. These are
+   lists of all primitives with {==} for each.
+3. a law in spec.bend, its lemma (see proofs/nat.bend for the shape) and its line in proofs/laws.bend.
+
+DIVISION
+- U32.div and U32.mod are the primitives; what they call (U32.divmod.go and its parts) has rows only so that Prims.are
+  can compare it. Nat.divmod gives the pair of the quotient and the remainder, so Nat.div and Nat.mod need no row.
+- By 0: U32.div gives 0, U32.mod and Nat.divmod's remainder give the number itself. The laws say so for every b.
+- U32.divmod.go.shl has a let: Pat.let, Cx.let (ctx) and X.let (expr) are there for it.
+- U32.div is 12 defs deep: Prims.depth().
+
+WORDS OF UP TO 32 BITS, AND LOOPS IN TEMPLATES
+- Word.and, or, xor, not, inc, shl, shr, add, sub and mul have laws for every size. The optimizer uses them when the size
+  is a constant of at most 32: Face's Shape.of says which operations a call is (Fc.Form), Drive's St.sized names them, and
+  Drive/proofs/call_form.bend proves it. shared/wasm/sized.bend has the facts on words: the low bits of a sum, of a product, ..
+- In a template Bend unfolds each function that does not start with a match on an argument that it does not know. So a
+  recognized function can disappear, and only its loop stays: Word.adc.group, Word.mul.go, Word.pad, Word.low,
+  Nat.divmod.go (a constant divisor) and U32.divmod.go (a constant divisor). Each of these loops has a shape too.
+- A new primitive needs this as well: every loop that is reachable from its row must have arithmetic of its own, or a
+  shape. Else its calls in templates cost what the loop costs.

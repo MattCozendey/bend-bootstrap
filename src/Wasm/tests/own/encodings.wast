@@ -2,14 +2,13 @@
 ;; =========
 ;;
 ;; Tests of kind b (bend2 skill): the Bend version of WASM against the spec,
-;; for the encodings of a module's parts that the compiler writes and that no
-;; official test of the pinned commit runs: the spec's reference encoder, which
-;; writes each official module of the text format, gives each section and each
-;; function a size of 5 bytes (README 3.1). Each module here is in the
-;; compiler's encodings (Wasm.encode of src/Compiler/Cir/impl.bend): each
-;; number in its fewest bytes, a type for each function, its sections in the
-;; order of their ids. A law cannot state them: we know of no Lean or Bend
-;; version of the spec. Each expected result is the spec's (convert.ts).
+;; for encodings of a module's parts that no official test of the pinned
+;; commit runs: the spec's reference encoder, which writes each official
+;; module of the text format, gives each section and each function a size of 5
+;; bytes (README 3.1). Each module here has its sections in the order of
+;; their ids, and each number in its fewest bytes, or in as many as a comment
+;; says. A law cannot state them: we know of no Lean or Bend version of the
+;; spec. Each expected result is the spec's (convert.ts).
 
 ;; Each size in 1 byte:
 ;;   (module
@@ -582,11 +581,11 @@
   "\00\20\00\41\01\6a\21\00\20\00\0b")
 (assert_return (invoke "count" (i32.const 1)) (i32.const 2401))
 
-;; The numbers that the program's image decides (the memory's minimum, the
-;; data's length, the data and code sections' sizes, each function's size, and
-;; i32.const of the image's end) may take each width of an LEB128 of 32 bits.
-;; Here they take 2 to 5 bytes, of which the last ones only pad, as an LEB128
-;; may (spec 5.2.2): the decoder reads such a number as one of that width.
+;; The memory's minimum, the data's length, the data and code sections' sizes,
+;; each function's size, and i32.const may take each width of an LEB128 of 32
+;; bits. Here they take 2 to 5 bytes, of which the last ones only pad, as an
+;; LEB128 may (spec 5.2.2): the decoder reads such a number as one of that
+;; width.
 ;;   (module
 ;;     (memory (export "memory") 1)
 ;;     (func (export "size") (result i32) (memory.size))

@@ -1,0 +1,101 @@
+collector: state of the work
+============================
+
+All 36 laws are proven: 4 in gc_spec.bend (layout, start, collect, alloc) and 32 in
+gc_heap.bend (for the proofs on the code of a program). No law is open, and no proof
+relies on unsafe code. The statements of the laws are the same as before the young part;
+the definitions below them that changed are listed here.
+
+Where each law is filled
+------------------------
+gc_layout layout; gc_start start; gc_collect collect; gc_alloc alloc
+gc_keep   keep, keep.list, keep.all, keeps.refl, keeps.trans, pointer, load.at,
+          holds.words, words.hold, holds.count
+gc_mem    put.words
+gc_write  put, apart.below, apart.above, up, up.cell, set.hp, set.next, next
+gc_cells  apart.hp, up.holds, store, state
+gc_new    cell, load
+gc_free   free, apart.free, free.le
+gc_more   more
+gc_grow   ensure;  gc_enter enter;  gc_input input
+
+The young part of the old space
+-------------------------------
+The cells of the old space from Reg.from on are young. Rt.major moves these only, so a
+cleanup costs what the last turns made, and not what is alive. This is right since a cell
+never changes: one that is not young points to no young one.
+- Rt.gather collects the nursery. Below the limit u nothing more happens. Past it,
+  Rt.ensure is asked for the memory that a later collection of ALL cells needs. If it is
+  not there, all cells are collected now (Reg.from := the start). If it is there, the
+  old space may grow up to Reg.to; past Reg.to its young part moves.
+- Rt.alloc, at the start of each turn, calls Rt.gather with the limit 0. Exp.stale says
+  whether it takes all cells this time, and Exp.settled where the young part starts after
+  it: at the end of the old space, or at its start when the old space is small.
+- Free for the proof, any value is safe: Reg.to, Exp.stale, and Exp.settled as far as it
+  gives the start or the end of the old space. The proof needs from Reg.to only that it is
+  an address, so its sum must fit (Mj.wide.exp).
+- Not free: Reg.full, when all cells have moved. Its bound (Nd.need.full) is what law
+  collect says about the memory. And Rt.gather must run once per turn, with the room that
+  the turn asks for: two calls, the first one for 0 words, need more memory than
+  Need.words promises (there was a run that showed it).
+
+Definitions that changed in gc_spec.bend
+----------------------------------------
+- Spot{b, 0n} in the list `old` is a mark: the cells before it in the list are young, and
+  those after it are not. No mark: all are young. A cell has a word at least, so a mark
+  is never taken for a cell.
+- Holds.at: a cell of the old space at a points into Spots.gen(old, a), where it was old.
+  This is all of old for a young cell, and the cells after the mark for one that is not.
+  So Holds says more than before.
+- Regs.fit: Regs.aged(from, to, old, ..) where it was Spots.fit(old, ..). It adds that
+  Reg.from is the address of the mark, or the start of the old space when there is none,
+  and that Reg.to is an address. gc_write has the lemmas for it: old.le, old.has,
+  old.below, old.above, old.up; use them where you used fit.le, apart.below and so on.
+- Start.regs: Reg.from is the start of the old space and Reg.to is Reg.full (both were 0).
+- Layout.fine: the cells start at 24 or later (Rt.strict and Rt.norm write below it).
+
+How the proof goes, from the bottom
+-----------------------------------
+gc_lin     sums and their order: lin (a <= b from facts), ring, tr
+gc_num, gc_fits   U32 constants; when a sum or an address fits in a word
+gc_does    Does(code, ...): what must hold so that a code gives a result. A proof of a
+           run is the list of its words and tests, and never repeats the code
+gc_ops, gc_funs   what each operation gives; the collector's functions in a program
+gc_steps   runs in parts, and with fewer steps (from the law more)
+gc_sim     THE theorem on trees: cells that have moved hold the same trees. Used for
+           the nursery, for the young part and for the slide
+gc_held, gc_words, gc_marks, gc_list   words that hold trees, ranges, marks, lists
+gc_copy, gc_move   the runs of Rt.copy and Rt.move
+gc_inv, gc_fresh   the invariant of a scan and its steps (skip, set, fresh). It speaks
+           of a second memory h, which has no marks: what h's words hold never changes
+gc_pass, gc_scan, gc_done, gc_all   the run of Rt.scan, and the heap after it
+gc_slide, gc_down, gc_low   the run of Rt.slide, and the heap after it
+gc_young   the mark: turn (the young cells become the ones that move, and the others the
+           ones that stay), plain (what holds with a mark holds without it), mark (a new
+           one on top), and the sizes of both parts
+gc_ensure, gc_need, gc_reach   Rt.ensure; it never fails within the bounds of Lim.most
+gc_room, gc_major, gc_gather, gc_reserve   these functions; Got and Kept say how they end
+gc_code, gc_locals, gc_bytes   the codes of Rt.collect and Rt.alloc in parts
+gc_size, gc_head   Native's test of a new cell. gc_head counts up to Cell.limit() three
+           times (about 20 s), so it is a file of its own
+
+The memory
+----------
+- Lim.bounds has two cases: the old space ends at m + Reg.full at most, or Regs.ready
+  holds (the memory is there to collect all of it). Roomy (gc_reach), Asks (gc_room),
+  Rooted (gc_gather) and Later (gc_major) have the same second case.
+- After a collection of the young part the old space ends where it ended before, or
+  lower (under.le in gc_major, size.new in gc_young), so Regs.ready stays true.
+- Layout.fine: a grow has at most twice the words of the nursery (for free.le), and
+  Layout.again is small (for the sums of Rt.gather).
+- ../../Select/proofs/valid_rt.bend lists each number that the code of Rt.gather holds.
+
+Ways of working
+---------------
+- chk.sh FILE checks the proofs, but not the statements of laws. `bun run bendcheck FILE`
+  checks both.
+- Bend must not unfold two terms with a large number, or it counts: state a fact for
+  variables, give constants exactly as in the goal, and do not mix Sp.Le(a, b) with
+  {Nat.is_le(a, b) == True{} : Bool} when a or b has a large number.
+- match only parameters, in the order of their declaration, before any let.
+- To use a part of a pair twice, mark the whole parameter with +, not the part.

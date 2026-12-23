@@ -1,0 +1,44 @@
+PACKAGE "runs": from right blocks to a right program
+====================================================
+
+STATE: prog.sound, prog.complete, prog.safe and prog.words of ../../Build/program.bend are filled (run_prog.bend). They
+reach no open law. The laws on the plain blocks (../../Flat/proofs/run_spec.bend) are filled by
+../../Flat/proofs/run_right.bend, which run_prog_block.bend imports.
+
+THE STATEMENTS
+- run.bend       when a block is right, for the optimizer's blocks and for the plain ones. Block.right(p, E, f, t, c):
+                 from each right start (Begins) in a turn of a session (Real), the code c Runs to its last instruction,
+                 which is right there (End.right). Stack.takes: each frame waits for what the one above it gives. Later:
+                 blocks that start one after the other at one place of K have smaller ranks.
+- run_spec.bend  the laws of the package; run_book.bend  Book.env, the templates of a program, and the laws on its turns.
+
+THE PROOF, FROM THE TOP
+ 1. run_prog, run_session: a session, by induction on the answers of the host.
+ 2. run_turn: one turn. run_long: from block to block (block.next) to the end of a turn. run_steps, run_pos, run_sane:
+    runs, ranks, and the places of K where a block starts.
+ 3. run_prog_has (book.has), run_prog_block (book.block), run_find (book.entries): a program has the block of each
+    template, and each of its blocks is right.
+    - run_lists, run_homes, run_look: the names in Book.env differ. So the first entry of a name is the one of its home,
+      and what a home says of its blocks, the program says.
+    - run_sides, run_owns: the templates of the optimizer's last world, and the premises of calls.ok and values.ok.
+    - run_plain: the premises of the laws on the plain blocks.
+    - run_blocks, run_has, run_first, run_known: the blocks of a home by their numbers, those that each def has, and what
+      the book knows of a name.
+
+TO KNOW
+- Bend wants the fill of a law loaded before its use. So the file that uses a law imports the file that fills it, also
+  when nothing else of it is used: run_long imports run_prog_has and run_prog_block, run_turn the three turn_*.bend.
+- tools/bend-synth/chk.sh trusts what a file imports. Which open laws a law reaches, only remaining.sh tells.
+- call.has, value.has, call.right, value.right and def.right take some seconds each: they compare Build's blocks with
+  Blocks.opt of the same rounds (O.call.eq, O.value.eq).
+- step.within and Env.names follow the homes of a value, not its size: a name without a def in the book has no block.
+
+TESTS (scratchpad/lock; OUT=<dir> ./all.sh run run_spec run_book builds the modules from the files as they are now)
+ prop.py turns the text of the proof files into values that a solver evaluates (lib.ts): each def to Data, and each law
+ as law.X.pre and law.X. So the tests follow every change of the files.
+- turns.ts MODES FROM COUNT  whole turns with the plain, the optimized and the runtime's blocks beside K: Begins,
+                             End.right, Evals.at, Turn.same, Waiting, the words. camp.sh runs it in slices.
+- go.ts, blocks.ts, syn.ts   K and St.act in lockstep; the optimizer's blocks beside K; the laws on worlds and rounds.
+- whole.ts                   prog.sound, complete, safe, words, is_ok and room on whole programs and sessions.
+- MODES: c, a, b, f, k: codes, and random states of K; h: functions as arguments; p: arguments that wait; s: sessions.
+ No test has seen the runtime's frames 34 and 35 start (the projections of a stored pair with the quantity 2).

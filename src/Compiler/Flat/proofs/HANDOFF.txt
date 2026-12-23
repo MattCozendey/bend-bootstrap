@@ -1,0 +1,50 @@
+FLAT: THE PROOFS ON THE PLAIN CODE
+==================================
+All laws of spec.bend are proven. What each group of files proves:
+room.bend asks.bend cost.bend words.bend     room: how many words a plain block asks for
+bytes_*.bend                                 count: the bytes that Select and Emit write for a plain code are at most
+                                             what the count of bytes.bend says (bytes_real.bend has the fill)
+weight_*.bend                                weight: a def takes at most 64 bytes for each of its nodes
+few_*.bend start.bend                        few and start: the numbers of blocks and labels
+calm.bend slim.bend const.bend names.bend jumps.bend good.bend sides.bend plain.bend
+                                             the smaller laws: names, jumps, that each instruction can be written
+run_*.bend special_*.bend                    each plain block does what K does (HANDOFF.run.txt, HANDOFF.steps.txt)
+
+HOW FLAT NUMBERS ITS BLOCKS
+- Code.flat(c, o, env, ks, n, bs, u): the code c with the atoms env after n values gives Flat{c2, bs2, u2}. bs2 is bs with
+  the new blocks in front, the last one first; u is the next number, so u2 - u blocks are new, and the block of the
+  number u + i is at the place i from the end of the new ones. A block has the name Nt.Home.fn(h, number).
+- Flat.block(r, o, w, n, next): r is the code of a block; its own inner blocks come before it, so it has a larger
+  number than they have.
+- Flat.blocks(r, f, n, then): the first block f with the code of r, then the blocks `then`, then those of r in the order
+  of their numbers. So for the tree: 0 the code, 1 and 2 Block.pap, 3 the frame after a list was joined, from 4 on the
+  blocks of the code. For the calls of a def that is no function: 0, then from 1 on. Value: i for the first i arguments.
+- Caps.of(as, i, last): the block captures the atoms of `as` that are no constants, in their order; it finds them at the
+  levels i, i + 1, ..; a constant stays a constant. last: [loc 0] for a function and a frame (the value that they get
+  comes first, at the level 0, and is the last one of the naive environment), [] for a thunk and a jump.
+
+THE ENVIRONMENT
+Flat keeps the atoms of the environment in Levels (src/Compiler/Levels): a list that grows at its end and finds an element
+in few steps, so that a def with thousands of nested functions compiles in a time that grows like its size. A pair of the
+naive code is one instruction (Code.pair) and not two.
+
+THE LAW weight
+A def of n nodes has at most 64 n bytes of code. No term alone keeps to 64 for each node: a cheap one pays for a dear one
+that comes later. So the proof is one of accounts:
+- weight_place.bend says where a term stands (Place), what waits there for its value (Pot: arguments, fields, frames), and
+  what it may cost: 64 for each node, plus what waits. The budgets (256 for a variable in a mask, 273 for an argument on
+  the path, 80, 80 or 112 for a field in a small, middle or large function) are a solution of a linear program over all
+  pairs of a constructor and a place. A new instruction that is dearer needs a new solution.
+- weight_spec.bend has one law for each constructor. The files weight_one, two, let, tup, lift, lam, prj, fun, mat, unit,
+  arg, run, sides, trim and wait prove them, each for all sizes of functions.
+- weight_term.bend is the induction over the term, weight_def.bend the sum for the def with its fixed blocks and its two
+  small sides. A def has two tables: ns for its calls and its value, and nt for its tree.
+- Large numbers stay names (weight_nums.bend) and sums stay lemmas over variables: the Lean kernel counts them up else.
+The worst code that a search over random and chosen terms found has 47.7 bytes for each node.
+
+LIMITS OF LONG BLOCKS
+The plain code makes one local for each value that a block binds, and an engine can refuse a function with too many: V8
+takes at most 50,000. A chain of about 12,500 Prj, of 12,000 to 14,000 λ in one term, or 317 variables that are all still
+in use in one chain, reaches this with fuel 0. The module is right by the laws, but such an engine does not take it. The
+coordinator decided to leave this: the compiler uses the plain code only for a program that is too large with the
+optimizer, and we have not seen a program with such a chain.

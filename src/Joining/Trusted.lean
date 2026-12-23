@@ -24,10 +24,13 @@ set_option linter.unusedSimpArgs false
 -- the names that main.bend's book gives them
 def trustedDefs : List Def := (evalVersion ++ reader ++ programVersion ++ needVersion ++ trustedVersion).map (Rename.defn impl)
 
--- the laws of Compiler/spec.bend, by name and type (with our code's names as in
+-- our compiler, by name and type only: so no theorem depends on how it is made (README 4.1)
+def compiler : String × Term := (impl "Compiler.compile", «trustedVersion.Compiler.compile».2)
+
+-- it and the laws of Compiler/spec.bend, by name and type (with our code's names as in
 -- Generated/)
 def laws : List (String × Term) :=
-  [«trustedVersion.Compiler_2f_spec_3a_no__wrong__result», «trustedVersion.Compiler_2f_spec_3a_no__other__failure»,
+  [compiler, «trustedVersion.Compiler_2f_spec_3a_no__wrong__result», «trustedVersion.Compiler_2f_spec_3a_no__other__failure»,
     «trustedVersion.Compiler_2f_spec_3a_enough__memory», «trustedVersion.Compiler_2f_spec_3a_in__subset»]
 
 -- B has a def named l.1, of the type l.2 under the names of main.bend's book

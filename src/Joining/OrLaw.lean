@@ -235,9 +235,9 @@ theorem typed_wasm (hB : Trusted B) (cl : Book.Closed B) :
     Typed B [] (wasmOf f (compileOf p) i e) (Ref (impl "Wasm.Outcome")) := by
   have hT := hB.types
   have h1 := Typed.ref (Γ := []) (σ := Var) (hB.get (d := «trustedVersion.Wasm.run») (by simp [trustedVersion]))
-  have h2 := Typed.ref (Γ := []) (σ := Var) (hB.get (d := «trustedVersion.Compiler.compile») (by simp [trustedVersion]))
-  rw [sub_var] at h1 h2
-  simp [Rename.defn, Rename.term, «trustedVersion.Wasm.run», «trustedVersion.Compiler.compile»] at h1 h2
+  have h2 := hB.law (l := compiler) (by simp [laws])
+  rw [sub_var] at h1
+  simp [Rename.defn, Rename.term, «trustedVersion.Wasm.run», compiler, «trustedVersion.Compiler.compile»] at h1 h2
   have hc := Typed.app h2 (typed_bytes hT cl (bs := p))
   simp [Term.inst, Term.sub, Subst.one] at hc
   have := Typed.app (Typed.app (Typed.app (Typed.app h1 (typed_nat hT cl (n := f))) hc)
@@ -254,8 +254,7 @@ theorem wasm_runs (hc : Book.check B = .ok ()) (hB : Trusted B) (pr : Plain r)
   have ⟨_, lv⟩ := book_check B hc
   have cl := lv.1
   have hk : Book.get B (impl "Wasm.run") = _ := hB.get (d := «trustedVersion.Wasm.run») (by simp [trustedVersion])
-  have hcmp : Book.get B (impl "Compiler.compile") = _ :=
-    hB.get (d := «trustedVersion.Compiler.compile») (by simp [trustedVersion])
+  obtain ⟨_, hcmp, -⟩ := hB.declares compiler (by simp [laws])
   have pc : Term.Closed (compileOf p) := closed_call (xs := [(Q2, bytes p)]) (by simp [plain_bytes])
   have lc : Term.Live B (compileOf p) := live_call' (xs := [(Q2, bytes p)]) hcmp (by simp [plain_bytes])
   have cw' : Term.Closed (wasmOf f (compileOf p) i e) :=

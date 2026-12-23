@@ -1,0 +1,261 @@
+# collector: the law collect
+# ==========================
+
+import Base
+import ../../shared/wasm/kit.bend as K
+import ../../Native/impl.bend as Nt
+import ../../Select/impl.bend as Sl
+import ../impl.bend as Rt
+import ./gc_spec.bend as Sp
+import ./gc_heap.bend as Hp
+import ./gc_lin.bend as L
+import ./gc_mem.bend as M
+import ./gc_keep.bend as Kp
+import ./gc_write.bend as Wr
+import ./gc_free.bend as Fe
+import ./gc_ensure.bend as En
+import ./gc_need.bend as Nd
+import ./gc_reach.bend as Re
+import ./gc_room.bend as Rm
+import ./gc_major.bend as Mj
+import ./gc_gather.bend as Ga
+import ./gc_reserve.bend as Rs
+import ./gc_steps.bend as St
+import ./gc_code.bend as Co
+
+# Steps
+# -----
+
+def double.le(n: Nat) -> Sp.Le(n, Nat.double(n)):
+  match n:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      K.le.succ(p, Nat.double(p), double.le(p))
+
+def steps.most(+p: Nat) -> Sp.Le(7n+p, Nat.add(64n, Nat.double(p))):
+  L.lin([p, Nat.double(p)], L.P{L.C{7n}, L.V{0n}}, L.P{L.C{64n}, L.V{1n}}, [L.F{L.V{0n}, L.V{1n}}], (double.le(p), Unit{}), {==})
+
+# the runs of a law, from those with a large number of steps
+def runs(+p: Nat, +k: Nat, +max: Nat, +r: Nt.Res, +e: Nt.Res, +le: Sp.Le(k, Sp.Steps(max)), h: St.Later(p, k, r, e)) -> Sp.Runs(p, max, r, e):
+  match h:
+    case Inl{x}:
+      Inl{x}
+    case Inr{(x, lt)}:
+      Inr{(x, K.lt.le.lt(p, k, Sp.Steps(max), lt, le))}
+
+# Bounds
+# ------
+
+def bound.of(+y: Rt.Layout, lq: Sp.Lim, +m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r)) -> Re.Bound(y, lq, g, Rs.Regs.full(r)):
+  match lq r fits:
+    case Sp.Lim.none{} _ _:
+      Unit{}
+    case Sp.Lim.most{+l, +a0} Sp.Regs{_, _, _, _, _, _, _, _} Tuple{Tuple{e, need}, Tuple{f, _}}:
+      (e, (f, (Fe.half.le(Nat.add(24n, l)), need)))
+
+def bounds.of(+y: Rt.Layout, +lq: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r)) -> Sp.Lim.bounds(y, lq, r):
+  (_, b) = fits
+  b
+
+def grants.of(+y: Rt.Layout, +lq: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r)) -> Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)):
+  (b, _) = fits
+  b
+
+# after some grows the engine still is one of lq
+def grants.later(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +h: Hp.Eng, +gr: En.Grown(g, h), a: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g))) -> Sp.Lim.grants(y, lq, Hp.Eng.max(h), Hp.Eng.oks(h)):
+  match lq a:
+    case Sp.Lim.none{} _:
+      Unit{}
+    case Sp.Lim.most{+l, +a0} Tuple{e, need}:
+      (Re.oks.later(g, h, gr, e), (%Equal.sym(Nat, Hp.Eng.max(h), Hp.Eng.max(g), Re.max.later(g, h, gr)) : Sp.Le(Sp.Need.words(y, l, a0), Nat.mul(_, Nt.Page.words())); need : Sp.Le(Sp.Need.words(y, l, a0), Nat.mul(Hp.Eng.max(h), Nt.Page.words()))))
+
+def stop.of(+y: Rt.Layout, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +pages2: Nat, +max2: Nat, +oks2: List<&2, Bool>, +h: Hp.Eng, +e: {Hp.Eng{pages2, max2, oks2} == h : Hp.Eng}, gr: En.Grown(Hp.Eng{pages, max, oks}, h),
+  x: Sp.Le(1n+max, Nat.add(Rt.Layout.grow(y), Hp.Eng.pages(h)))) -> Sp.Le(1n+max2, Nat.add(Rt.Layout.grow(y), pages2)):
+  +m = Equal.trans(Nat, max2, Hp.Eng.max(h), max, Equal.cong(Hp.Eng, Nat, g => Hp.Eng.max(g), Hp.Eng{pages2, max2, oks2}, h, e), Re.max.later(Hp.Eng{pages, max, oks}, h, gr))
+  %Equal.sym(Nat, max2, max, m) : Sp.Le(1n+_, Nat.add(Rt.Layout.grow(y), pages2))
+  %Equal.sym(Nat, pages2, Hp.Eng.pages(h), Equal.cong(Hp.Eng, Nat, g => Hp.Eng.pages(g), Hp.Eng{pages2, max2, oks2}, h, e)) : Sp.Le(1n+max, Nat.add(Rt.Layout.grow(y), _))
+  x
+
+# there is no more memory: only for want of it
+def passed(+y: Rt.Layout, lq: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, g: Hp.Eng, t: Nt.State, +h: Hp.Eng, e: {Rs.State.eng(t) == h : Hp.Eng}, gr: En.Grown(g, h), no: {Hp.Lim.is_none(lq) == True{} : Bool}, why: En.Stopped(y, g, h)) -> Sp.Lim.passed(y, lq, Hp.State.of(m, r, g), t):
+  match lq g t e gr no why:
+    case Sp.Lim.most{+l, +a0} Hp.Eng{+pages, +max, +oks} Nt.State{+m2, +gs, +pages2, +max2, +oks2} _ _ no0 _:
+      K.ff(Empty, no0)
+    case Sp.Lim.none{} Hp.Eng{+pages, +max, +oks} Nt.State{_, _, +pages2, +max2, +oks2} e0 gr0 _ Inl{x}:
+      Inl{x}
+    case Sp.Lim.none{} Hp.Eng{+pages, +max, +oks} Nt.State{_, _, +pages2, +max2, +oks2} +e0 gr0 _ Inr{x}:
+      Inr{K.le.lt(max2, Nat.add(Rt.Layout.grow(y), pages2), stop.of(y, pages, max, oks, pages2, max2, oks2, h, e0, gr0, x))}
+
+# Each number of steps
+# --------------------
+
+# a run c that starts with a call: what the call does decides how c goes on
+def one.of(+p: Nat, +k: Nat, +run: Nt.Res, +c: Nt.Res, +call: Nt.Res, +end: Nt.Res, +res: Nt.Res, +e: {run == c : Nt.Res}, h: St.Later(p, k, call, end), goes: {call == end : Nt.Res} -> {c == res : Nt.Res},
+  more: {call == Nt.Res.more{} : Nt.Res} -> {c == Nt.Res.more{} : Nt.Res}) -> St.Later(p, k, run, res):
+  match h:
+    case Inl{x}:
+      Inl{Equal.trans(Nt.Res, run, c, res, e, goes(x))}
+    case Inr{(x, lt)}:
+      Inr{(Equal.trans(Nt.Res, run, c, Nt.Res.more{}, e, more(x)), lt)}
+
+# the first call finds no more memory
+def one.call(+p: Nat, +k: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +few: Sp.Le(n, 24n), +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng,
+  +t: Nt.State, h: St.Later(p, k, Rs.Reserve(p, n, m, r, g, fs), Nt.Res.ret{Nt.Wd.none{}, t})) -> St.Later(p, k, Co.Collect(1n+p, n, ws, a, f, Hp.State.of(m, r, g), fs), Nt.Res.ret{Nt.Status.memory(), t}):
+  +s = Hp.State.of(m, r, g)
+  +c = Nt.Ins.run(1n+p, Co.Code.all(n), Co.Ls(ws, a, f, []), s, fs)
+  +e0 = Co.collect.code(1n+p, y, fs, linked, n, few, ws, len, a, f, s)
+  one.of(p, k, Co.Collect(1n+p, n, ws, a, f, s, fs), c, Rs.Reserve(p, n, m, r, g, fs), Nt.Res.ret{Nt.Wd.none{}, t}, Nt.Res.ret{Nt.Status.memory(), t}, e0, h, x => Co.first.none(p, n, ws, len, a, f, m, r, g, fs, t, x), x => Co.first.more(p, n, ws, a, f, m, r, g, fs, x))
+
+# both calls end; res is what comes then
+def two.calls(+p: Nat, +k1: Nat, +k2: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +few: Sp.Le(n, 24n), +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng,
+  +le: Sp.Le(k1, k2), +at: Nat, +r1: Sp.Regs, +h: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +fit: Sp.Le(Nat.add(n, at), end), +w: Nt.Wd, +t: Nt.State, +res: Nt.Res,
+  hr: St.Later(p, k1, Rs.Reserve(p, n, m, r, g, fs), Nt.Res.ret{Nt.Wd.adr{at}, Hp.State.of(m, r1, h)}), hg: St.Later(p, k2, Co.Gather(p, at, n, a, Rs.Regs.full(r1), Nt.Mem.put(ws, m, at), r1, h, fs), Nt.Res.ret{w, t}),
+  next: {Co.Gather(p, at, n, a, Rs.Regs.full(r1), Nt.Mem.put(ws, m, at), r1, h, fs) == Nt.Res.ret{w, t} : Nt.Res} -> {Nt.Ins.run(1n+p, Co.Code.gather(n), Co.Ls(ws, a, f, [Nt.Wd.adr{at}]), Hp.State.of(Nt.Mem.put(ws, m, at), r1, h), fs) == res : Nt.Res}) ->
+  St.Later(p, k2, Co.Collect(1n+p, n, ws, a, f, Hp.State.of(m, r, g), fs), res):
+  match hr:
+    case Inr{(e, lt)}:
+      +s = Hp.State.of(m, r, g)
+      Inr{(Equal.trans(Nt.Res, Co.Collect(1n+p, n, ws, a, f, s, fs), Nt.Ins.run(1n+p, Co.Code.all(n), Co.Ls(ws, a, f, []), s, fs), Nt.Res.more{}, Co.collect.code(1n+p, y, fs, linked, n, few, ws, len, a, f, s), Co.first.more(p, n, ws, a, f, m, r, g, fs, e)), K.lt.le.lt(p, k1, k2, lt, le))}
+    case Inl{e}:
+      +s = Hp.State.of(m, r, g)
+      +c = Nt.Ins.run(1n+p, Co.Code.gather(n), Co.Ls(ws, a, f, [Nt.Wd.adr{at}]), Hp.State.of(Nt.Mem.put(ws, m, at), r1, h), fs)
+      +e0 = Equal.trans(Nt.Res, Co.Collect(1n+p, n, ws, a, f, s, fs), Nt.Ins.run(1n+p, Co.Code.all(n), Co.Ls(ws, a, f, []), s, fs), c, Co.collect.code(1n+p, y, fs, linked, n, few, ws, len, a, f, s), Co.first.goes(p, n, ws, len, a, f, m, r, g, fs, at, r1, h, end, pg, fit, e))
+      one.of(p, k2, Co.Collect(1n+p, n, ws, a, f, s, fs), c, Co.Gather(p, at, n, a, Rs.Regs.full(r1), Nt.Mem.put(ws, m, at), r1, h, fs), Nt.Res.ret{w, t}, res, e0, hg, next, x => Co.second.more(p, n, ws, len, a, f, at, Nt.Mem.put(ws, m, at), r1, h, fs, x))
+
+# The law
+# -------
+
+# what the law says, for a state given by its parts and as many words as trees
+def Ended(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn) -> Type:
+  Sigma<&1, &1, Sp.End, e => Sigma<&1, &1, Sp.End.is(y, e, xs, a, lq, Hp.State.of(m, r, g)), u =>
+    (@+p: Nat -> Sp.Runs(p, Hp.Eng.max(g), Co.Collect(1n+p, Sp.Tree.count(xs), ws, a, f, Hp.State.of(m, r, g), fs), Sp.End.collected(e, p, f, fs)))>>
+
+def engine.split(h: Hp.Eng, ok: En.Engine(h)) -> Sp.And(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most()))):
+  match h ok:
+    case Hp.Eng{_, _, _} o:
+      o
+
+# what both calls need, and how the first one ended: at the address at
+def First(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +k: Nat, +at: Nat, +r1: Sp.Regs, +h: Hp.Eng, +end: Nat) -> Data:
+  Sp.And(Sp.Funs.in(Rt.Runtime.funs.of(y), fs), Sp.And(Sp.Le(Sp.Tree.count(xs), 24n), Sp.And({List.length(&2, Nt.Wd, ws) == Sp.Tree.count(xs) : Nat}, Sp.And({end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat},
+    Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), at), end), Sp.And({Rs.Reserve(2n+k, Sp.Tree.count(xs), m, r, g, fs) == Nt.Res.ret{Nt.Wd.adr{at}, Hp.State.of(m, r1, h)} : Nt.Res}, Sp.Le(3n+k, Sp.Steps(Hp.Eng.max(g)))))))))
+
+# the collection ends with new words, or for want of memory
+def ended.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +k: Nat, +at: Nat, +r1: Sp.Regs, +h: Hp.Eng, +end: Nat, +first: First(y, fs, ws, xs, a, m, r, g, k, at, r1, h, end),
+  +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), e: Rm.Got, +run: {Co.Gather(3n+k, at, Sp.Tree.count(xs), a, Rs.Regs.full(r1), Nt.Mem.put(ws, m, at), r1, h, fs) == Rm.Got.res(e) : Nt.Res}, +got: Rm.Got.is(y, lq, g, xs, a, e)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f):
+  (linked, (few, (len, (pg, (fit, (res1, steps)))))) = first
+  match e run got:
+    case Rm.Got.goes{+b, +m2, +rg, +h2, +cs} +run2 Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{f8, _}}}}}}}}:
+      +n = Sp.Tree.count(xs)
+      +vs = Hp.Mem.words(n, m2, b)
+      +t = Hp.State.of(m2, rg, h2)
+      (Sp.End.goes{vs, t, rg, Nil{}, cs}, ((({==}, (f1, (f2, engine.split(h2, f3)))), (Hp.words.hold(xs, m2, Nil{}, cs, b, f5), (f6, (Re.max.later(g, h2, f4), (grants.later(y, lq, g, h2, f4, grants), f7))))),
+        +p => runs(p, 3n+k, Hp.Eng.max(g), Co.Collect(1n+p, n, ws, a, f, Hp.State.of(m, r, g), fs), Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, vs, t, fs), steps,
+          two.calls(p, 2n+k, 3n+k, y, fs, linked, n, few, ws, len, a, f, m, r, g, K.le.succ(2n+k, 2n+k, K.le.refl(2n+k)), at, r1, h, end, pg, fit, Nt.Wd.adr{b}, t, Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, vs, t, fs),
+            St.later(p, 2n+k, Nt.Fn.rt{Rt.Rt.reserve()}, [Nt.Wd.num{n}], Hp.State.of(m, r, g), fs, Nt.Wd.adr{at}, Hp.State.of(m, r1, h), res1),
+            St.later(p, 3n+k, Nt.Fn.rt{Rt.Rt.gather()}, Ga.Gather.words(at, n, a, Rs.Regs.full(r1)), Hp.State.of(Nt.Mem.put(ws, m, at), r1, h), fs, Nt.Wd.adr{b}, t, run2),
+            x => Co.second.goes(p, n, ws, len, a, f, at, Nt.Mem.put(ws, m, at), r1, h, fs, b, m2, rg, h2, Sp.Regs.end(rg), f2, f8, x)))))
+    case Rm.Got.full{+m2, +rg, +h2} +run2 Tuple{gr, Tuple{no, why}}:
+      +n = Sp.Tree.count(xs)
+      +t = Hp.State.of(m2, rg, h2)
+      (Sp.End.full{t}, (passed(y, lq, m, r, g, t, h2, Rs.eng.of(m2, rg, h2), gr, no, why),
+        +p => runs(p, 3n+k, Hp.Eng.max(g), Co.Collect(1n+p, n, ws, a, f, Hp.State.of(m, r, g), fs), Nt.Res.ret{Nt.Status.memory(), t}, steps,
+          two.calls(p, 2n+k, 3n+k, y, fs, linked, n, few, ws, len, a, f, m, r, g, K.le.succ(2n+k, 2n+k, K.le.refl(2n+k)), at, r1, h, end, pg, fit, Nt.Wd.none{}, t, Nt.Res.ret{Nt.Status.memory(), t},
+            St.later(p, 2n+k, Nt.Fn.rt{Rt.Rt.reserve()}, [Nt.Wd.num{n}], Hp.State.of(m, r, g), fs, Nt.Wd.adr{at}, Hp.State.of(m, r1, h), res1),
+            St.later(p, 3n+k, Nt.Fn.rt{Rt.Rt.gather()}, Ga.Gather.words(at, n, a, Rs.Regs.full(r1)), Hp.State.of(Nt.Mem.put(ws, m, at), r1, h), fs, Nt.Wd.none{}, t, run2),
+            x => Co.second.none(p, n, ws, len, a, f, at, Nt.Mem.put(ws, m, at), r1, h, fs, t, x)))))
+
+def from.gathered(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +k: Nat, +at: Nat, +r1: Sp.Regs, +h: Hp.Eng, +end: Nat, +first: First(y, fs, ws, xs, a, m, r, g, k, at, r1, h, end),
+  +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), +gr: En.Grown(g, h), ga: Ga.Gathered(y, lq, 3n+k, at, Sp.Tree.count(xs), a, Rs.Regs.full(r1), Nt.Mem.put(ws, m, at), r1, h, xs, fs)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f):
+  (+e, (run, got)) = ga
+  ended.of(y, lq, fs, m, r, g, ws, xs, a, f, k, at, r1, h, end, first, grants, e, run, Rm.got.back(y, lq, g, h, xs, a, e, gr, got))
+
+# the roots hold their trees where Rt.collect puts them
+def roots.at(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +holds: Sp.Holds.all(xs, m, new, old, ws), +hp: Nat, +top: Nat,
+  +fn: Sp.Spots.fit(new, Rt.Layout.start(y), hp), +ho: Sp.Le(hp, Rt.Layout.old(y)), +from: Nt.Wd, +to: Nt.Wd, +fo: Sp.Regs.aged(from, to, old, Rt.Layout.old(y), top)) -> Sp.Holds.list(xs, Nt.Mem.put(ws, m, top), new, old, top):
+  +ot = Wr.old.le(from, to, old, Rt.Layout.old(y), top, fo)
+  +four = K.le.trans(4n, Rt.Layout.start(y), top, Mj.fine.start(y, fine), K.le.trans(Rt.Layout.start(y), Rt.Layout.old(y), top, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y)), ot))
+  +n = List.length(&2, Nt.Wd, ws)
+  +m1 = Nt.Mem.put(ws, m, top)
+  +keeps = Hp.put(m, new, old, ws, top, four, Hp.apart.above(new, Rt.Layout.start(y), hp, fn, top, n, K.le.trans(hp, Rt.Layout.old(y), top, ho, ot)), Wr.old.above(from, to, old, Rt.Layout.old(y), top, fo, top, n, K.le.refl(top)))
+  Hp.holds.words(xs, m1, new, old, top, (%Hp.holds.count(xs, m, new, old, ws, holds) : Sp.Holds.all(xs, m1, new, old, Hp.Mem.words(_, m1, top));
+    %Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(n, m1, top), ws, Hp.put.words(ws, m, top)) : Sp.Holds.all(xs, m1, new, old, _);
+    Hp.keep.all(xs, m, new, old, m1, new, old, keeps, ws, holds) : Sp.Holds.all(xs, m1, new, old, Hp.Mem.words(Sp.Tree.count(xs), m1, top))))
+
+# the registers Reg.from and Reg.to hold addresses
+def gathered.regs(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +at: Nat, +n: Nat, +a: Nat, +v: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +h: Hp.Eng, +xs: Sp.Tree, +fs: List<&2, Nt.Fun>, +old: List<&2, Sp.Spot>, +hi: Nat, fo: Sp.Regs.aged(from, to, old, Rt.Layout.old(y), hi),
+  g: Ga.Gathered(y, lq, k, at, n, a, v, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{Sp.Wd.place(from)}, Nt.Wd.adr{Sp.Wd.place(to)}, top, full, end, next}, h, xs, fs)) -> Ga.Gathered(y, lq, k, at, n, a, v, m, Sp.Regs{hp, Rt.Layout.lim(y), from, to, top, full, end, next}, h, xs, fs):
+  (e1, (e2, _)) = fo
+  %Equal.sym(Nt.Wd, from, Nt.Wd.adr{Sp.Wd.place(from)}, e1) : Ga.Gathered(y, lq, k, at, n, a, v, m, Sp.Regs{hp, Rt.Layout.lim(y), _, to, top, full, end, next}, h, xs, fs)
+  %Equal.sym(Nt.Wd, to, Nt.Wd.adr{Sp.Wd.place(to)}, e2) : Ga.Gathered(y, lq, k, at, n, a, v, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{Sp.Wd.place(from)}, _, top, full, end, next}, h, xs, fs)
+  g
+
+def from.reserved(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +good: Mj.Good(y, lq, fs, xs, a),
+  +holds: Sp.Holds.all(xs, m, new, old, ws), +k: Nat, +ok: En.Engine(g), +enough: Rm.Enough(g, k), +steps: Sp.Le(3n+k, Sp.Steps(Hp.Eng.max(g))), +b: Re.Bound(y, lq, g, Rs.Regs.full(r)), +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)),
+  p: Rs.Pre, +pre: Rs.Pre.is(y, lq, new, old, Rs.Regs.from(r), Rs.Regs.to(r), Rs.Regs.full(r), Sp.Regs.end(r), p), +kept: Rs.Kept(y, lq, p, Sp.Tree.count(xs), m, r, g, Rs.Reserve(2n+k, Sp.Tree.count(xs), m, r, g, fs))) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f):
+  match r good p pre kept:
+    case Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{fine, Tuple{linked, Tuple{few, rest}}} Rs.Pre{+hp, +top} Tuple{fn, Tuple{ho, Tuple{fo, Tuple{te, rt}}}} Inl{Tuple{h, Tuple{end1, Tuple{run, Tuple{pg1, Tuple{gr, Tuple{up, le}}}}}}}:
+      +n = Sp.Tree.count(xs)
+      +r0 = {Sp.Regs{hp0, lim0, from, to, top0, full, end, next} : Sp.Regs}
+      +r1 = {Sp.Regs{hp, Rt.Layout.lim(y), from, to, Nat.add(n, top), full, end1, next} : Sp.Regs}
+      +nt = K.le.trans(Nat.add(n, top), Ga.Gather.arg(y, hp, n, top), end1, L.le.up(Nat.sub(hp, Rt.Layout.start(y)), Nat.add(n, top)), le)
+      from.gathered(y, lq, fs, m, r0, g, ws, xs, a, f, k, top, r1, h, end1, (linked, (few, (Hp.holds.count(xs, m, new, old, ws, holds), (pg1, (nt, (run, steps)))))), grants, gr,
+        gathered.regs(y, lq, 3n+k, top, n, a, full, Nt.Mem.put(ws, m, top), hp, from, to, Nat.add(n, top), full, end1, next, h, xs, fs, old, top, fo,
+          Ga.gather.run(k, y, lq, fs, xs, a, (fine, (linked, (few, rest))), top, Nt.Mem.put(ws, m, top), full, Sp.Wd.place(from), Sp.Wd.place(to), hp, full, end1, next, h, new, old, pg1, Re.engine.later(g, h, gr, ok), Mj.enough.later(g, h, k, gr, enough), fn,
+            Wr.old.aged(from, to, old, Rt.Layout.old(y), top, fo), ho, le, Re.bound.later(y, lq, g, h, full, gr, b), Ga.rooted.later(y, lq, Nat.sub(hp, Rt.Layout.start(y)), top, full, end, end1, rt, up), K.le.refl(full),
+            roots.at(y, fine, m, new, old, ws, xs, holds, hp, top, fn, ho, from, to, fo))))
+    case +r0 Tuple{_, Tuple{linked, Tuple{few, _}}} _ _ Inr{Tuple{h, Tuple{t, Tuple{run, Tuple{e, Tuple{gr, Tuple{no, why}}}}}}}:
+      +n = Sp.Tree.count(xs)
+      (Sp.End.full{t}, (passed(y, lq, m, r0, g, t, h, e, gr, no, why),
+        +q => runs(q, 2n+k, Hp.Eng.max(g), Co.Collect(1n+q, n, ws, a, f, Hp.State.of(m, r0, g), fs), Nt.Res.ret{Nt.Status.memory(), t}, K.le.trans(2n+k, 3n+k, Sp.Steps(Hp.Eng.max(g)), K.le.succ(2n+k, 2n+k, K.le.refl(2n+k)), steps),
+          one.call(q, 2n+k, y, fs, linked, n, few, ws, Hp.holds.count(xs, m, new, old, ws, holds), a, f, m, r0, g, t, St.later(q, 2n+k, Nt.Fn.rt{Rt.Rt.reserve()}, [Nt.Wd.num{n}], Hp.State.of(m, r0, g), fs, Nt.Wd.none{}, t, run)))))
+
+# with a step for each word of the largest memory, and some more, a collection ends
+def Steps.of(+g: Hp.Eng) -> Nat:
+  4n+Nat.mul(Hp.Eng.max(g), Nt.Page.words())
+
+def steps.of(+g: Hp.Eng) -> Sp.Le(3n+Steps.of(g), Sp.Steps(Hp.Eng.max(g))):
+  steps.most(Nat.mul(Hp.Eng.max(g), Nt.Page.words()))
+
+def enough.of(+g: Hp.Eng) -> Rm.Enough(g, Steps.of(g)):
+  K.le.refl(Steps.of(g))
+
+def ended(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
+  +few: Sp.Le(Sp.Tree.count(xs), 24n), +asks: Sp.Lim.asks(lq, xs, a), +small: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +holds: Sp.Holds.all(xs, m, new, old, ws), +k: Nat, +ok: En.Engine(g), +enough: Rm.Enough(g, k), +steps: Sp.Le(3n+k, Sp.Steps(Hp.Eng.max(g))),
+  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +fit: Sp.Regs.fit(y, r, new, old), +fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r), re: Rs.Reserved(y, lq, 2n+k, Sp.Tree.count(xs), m, r, g, new, old, fs)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f):
+  (+p, (+pre, +kept)) = re
+  from.reserved(y, lq, fs, m, r, g, ws, xs, a, f, new, old, Mj.good.of(y, lq, fs, xs, a, fine, linked, few, asks, small), holds, k, ok, enough, steps, bound.of(y, lq, m, r, g, fits), grants.of(y, lq, m, r, g, fits), p, pre, kept)
+
+# k is a variable here: Bend would count its words
+def ended.any(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
+  +few: Sp.Le(Sp.Tree.count(xs), 24n), +asks: Sp.Lim.asks(lq, xs, a), +small: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +holds: Sp.Holds.all(xs, m, new, old, ws), +ok: En.Engine(g),
+  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +fit: Sp.Regs.fit(y, r, new, old), +fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r),
+  +k: Nat, +enough: Rm.Enough(g, k), +steps: Sp.Le(3n+k, Sp.Steps(Hp.Eng.max(g)))) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f):
+  ended(y, fine, lq, fs, linked, m, r, g, ws, xs, a, f, new, old, few, asks, small, holds, k, ok, enough, steps, pg, fit, fits,
+    Rs.reserve.run(k, y, fine, lq, fs, linked, Sp.Tree.count(xs), few, m, r, g, new, old, pg, ok, enough, bound.of(y, lq, m, r, g, fits), fit, bounds.of(y, lq, m, r, g, fits)))
+
+def ended.all(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
+  +few: Sp.Le(Sp.Tree.count(xs), 24n), +asks: Sp.Lim.asks(lq, xs, a), +small: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +holds: Sp.Holds.all(xs, m, new, old, ws), +ok: En.Engine(g),
+  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +fit: Sp.Regs.fit(y, r, new, old), +fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f):
+  ended.any(y, fine, lq, fs, linked, m, r, g, ws, xs, a, f, new, old, few, asks, small, holds, ok, pg, fit, fits, Steps.of(g), enough.of(g), steps.of(g))
+
+# the law, for registers gs and n words
+def Law(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +n: Nat, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +a: Nat, +f: Nt.Fn, +q: Sp.Lim) -> Type:
+  Sigma<&1, &1, Sp.End, e => Sigma<&1, &1, Sp.End.is(y, e, xs, a, q, Nt.State{m, gs, pages, max, oks}), u =>
+    (@+p: Nat -> Sp.Runs(p, max, Co.Collect(1n+p, n, ws, a, f, Nt.State{m, gs, pages, max, oks}, fs), Sp.End.collected(e, p, f, fs)))>>
+
+def law.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
+  heap: Sp.Heap(y, Nt.State{m, gs, pages, max, oks}, r, new, old), +n: Nat, +few: Sp.Le(n, Sp.Roots.most()), +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +xs: Sp.Tree, +holds: Sp.Holds.all(xs, m, new, old, ws), +a: Nat, +small: Sp.Le(a, U32.to_nat(Sp.Ask.most())),
+  +f: Nt.Fn, +q: Sp.Lim, +fits: Sp.Lim.fits(y, q, Nt.State{m, gs, pages, max, oks}, r), +asks: Sp.Lim.asks(q, xs, a)) -> Law(y, fs, m, gs, pages, max, oks, n, ws, xs, a, f, q):
+  (+e, (+fit, (+pg, (+le, most)))) = heap
+  +g = {Hp.Eng{pages, max, oks} : Hp.Eng}
+  +ec = Equal.trans(Nat, n, List.length(&2, Nt.Wd, ws), Sp.Tree.count(xs), Equal.sym(Nat, List.length(&2, Nt.Wd, ws), n, len), Hp.holds.count(xs, m, new, old, ws, holds))
+  %Equal.sym(List<&2, Nt.Wd>, gs, Sp.Regs.words(r), e) : Law(y, fs, m, _, pages, max, oks, n, ws, xs, a, f, q)
+  %Equal.sym(Nat, n, Sp.Tree.count(xs), ec) : Law(y, fs, m, Sp.Regs.words(r), pages, max, oks, _, ws, xs, a, f, q)
+  ended.all(y, fine, q, fs, linked, m, r, g, ws, xs, a, f, new, old, (%ec : Sp.Le(_, 24n); few : Sp.Le(Sp.Tree.count(xs), 24n)), asks, small, holds, (le, most), pg, fit, fits)
+
+def Sp.collect(y, fine, fs, linked, s, r, new, old, heap, n, few, ws, all, xs, holds, a, small, f, q, fits, asks):
+  match s heap holds fits:
+    case Nt.State{+m, +gs, +pages, +max, +oks} +h +hs +ft:
+      law.of(y, fine, fs, linked, m, gs, pages, max, oks, r, new, old, h, n, few, ws, all, xs, hs, a, small, f, q, ft, asks)

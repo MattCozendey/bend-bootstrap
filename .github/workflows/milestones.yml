@@ -1,13 +1,11 @@
-# The checks of src/milestones.ts (AGENTS.md 3.11), the type check, and the promised statements
-# (src/statements.txt), on each push to main and each pull request, with the tools that the repo
-# pins: Lean by lean-toolchain, bun by package.json, and OCaml, dune and menhir by
-# src/Wasm/tests/spec.ts.
+# The checks of src/milestones.ts, the type check, and the promised statements
+# (src/statements.txt), on each pull request, with the tools that the repo pins: Lean by
+# lean-toolchain, bun by package.json, and OCaml, dune and menhir by src/Wasm/tests/spec.ts.
+# A merge starts no run of its own: the pull request's run has checked the same tree.
 
 name: milestones
 
 on:
-  push:
-    branches: [main]
   pull_request:
 
 jobs:
@@ -51,7 +49,7 @@ jobs:
       # not changed or deleted
       - name: Statements
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           lake lean src/Joining/scripts/Statements.lean
           if git cat-file -e "$BASE:src/statements.txt" 2>/dev/null; then
@@ -63,5 +61,8 @@ jobs:
             fi
           fi
 
+      # also when the step Statements failed: a changed statement asks for the owner's look, and
+      # the milestones still show their own result
       - name: Milestones
+        if: ${{ !cancelled() }}
         run: opam exec -- bun src/milestones.ts "$RUNNER_TEMP/work"

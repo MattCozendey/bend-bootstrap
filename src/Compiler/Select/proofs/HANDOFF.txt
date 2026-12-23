@@ -1,0 +1,92 @@
+SELECTION: STATE OF THE WORK
+============================
+Brief: scratchpad/design/brief-select.txt. "scratchpad" is /tmp/claude-0/s/983920848563/scratchpad.
+
+STATE
+  Done: all laws of spec.bend are proven, and no law of this folder is open. a_program_is_valid is filled in proof.bend, the
+  four laws of the runs in run_proof.bend, the three laws of a module that only says a status in status_run.bend and
+  status_valid.bend. A file that uses one of these laws imports the file that fills it.
+
+STATEMENTS
+  ../../Flow/spec.bend   programs, turns and sessions of Flow; Prog.is_ok, Safe; Flow.words and Prog.room (what a run needs)
+  spec.bend              the laws, with Nt.Program.run (Native) on the other side
+  sim_spec.bend          a heap that is live (Here), a call of a function and the step that Flow is about to do (Call);
+                         law block, the laws on the runtime's functions (box, split, norm, min, head, tail, cons)
+  sim_round.bend         law round: from one call to the next one
+  turn_spec.bend         law begins: how a turn begins
+  done_spec.bend         laws strict, byte and ends: how a turn ends
+  ../../Runtime/proofs/gc_heap.bend   the laws of the heap, for any layout of the memory
+
+HOW THE PROOF GOES
+  The two runs meet where a function is called. There, N has a function and its words, and Flow is about to do what this
+  function does. Each file says in its header what it is for.
+  1. A program is valid           valid*.bend, find.bend, source.bend -> proof.bend
+  2. One block, all codes         sim_val, sim_pt (values, points in a code), sim_num, sim_prim, sim_op, sim_ctor, sim_atoms
+                                  (operations and cells), sim_test, sim_pair, sim_two, sim_min, sim_local (codes),
+                                  sim_tail, sim_makes (the last code), sim_steps, sim_begin, sim_entry (the start)
+                                  -> sim_code -> sim_block (law block)
+  3. The runtime between blocks   rt_*.bend (its helpers); sim_rstart, sim_rkit, sim_take, then sim_rcall, sim_rapply,
+                                  sim_rapply2, sim_reval, sim_chain, sim_rsplit -> sim_rounds (law round). Flow makes a step in each
+                                  round, or the next call does the same step with a smaller rank (Round.pass).
+  4. The end of a turn            strict, strict_fields (law strict), byte, byte_read (law byte), ctor_open (Rt.Ctor);
+                                  done_read, done_ask, done_cases, done_parts (what is read in the last value), done_later,
+                                  done_byte, done_bytes, done_grow, done_put, done_slot -> done_loop (Rt.output, law output of
+                                  done_goal) -> done_ends (Rt.done, law ends)
+  5. A turn                       turn_*.bend (how it begins); run_says (what N says, Flow says), run_goes (Flow ends, so N
+                                  ends within Bound steps) -> run_calls; run_open, run_input -> run_turn, run_turns
+  6. A session and a program      run_answers -> run_session; run_start (the first heap), run_mono (one bound for all
+                                  engines), run_memory (the numbers of the memory law) -> run_proof
+
+WHY A STATE HAS TO BE FINE
+  A list of one value is this value in N, and Test.is_ctor takes what Code.norm gives for a pair that is no
+  constructor. So N does not see that such a value is no value of a term, where Flow is stuck. scratchpad/select/
+  why_strict.ts runs these programs (one block, well formed, the input at the level 0; the input has the byte 0a):
+                                                                       without the test    N
+    op con %0 nil; norm %1; arm %2 Con 2 (ret %0) stuck stuck          stuck              halt 0a
+    op con %0 nil; data %1; ret %0                                     stuck              halt 0a
+    op con %0 nil; ret %1                                              a value, no bytes  halt 0a
+    test eq 0n 'Foo (ret %0) stuck                                     halt 0a            wrong
+    op tup1 'Foo 'Foo; norm %1; split %2; ret %0                       stuck              wrong
+    op con nil nil; more %1 (ret %0) stuck                             halt 0a            status 2
+  No code of Flat or Drive does this: on the small books and on some thousand random ones, with the fuels 0 and 1000,
+  a run with the test and one without it gave the same (rbooks.ts).
+
+TESTS (scratchpad/select; run.sh SCRIPT.ts args gives bun a deep stack)
+  sync.sh, patch.py   a copy of the sources: open laws are cut off, and the term of a Nat (it can have 2^34 nodes)
+  build.sh t          t.bend -> t.mjs: the defs of this folder for JS
+  books.ts            the 11 small books, Flow.run against Nt.Program.run, both as they are here
+  n.ts, fast.ts       the same with N on arrays: only the control and the memory are written anew; tests, operations
+                      and cells are those of Native
+  gen.ts, fuzz.ts     random programs of blocks (all codes, lists, sessions of up to 3 turns), with collections at any
+                      block, engines that refuse, few pages. many.sh FROM N: many processes. SHALLOW=1: more results
+                      and requests. Also: live words at the start of a block <= Flow.words + 2 (seen)
+  lock.ts             at the start of each block, the words of N hold Block.trees of Flow's state; Val.is_good
+  rbooks.ts           random books of scratchpad/dfuzz: the run with the test for fine states, the one without, and N agree
+  ok.ts               Prog.is_ok and Nt.Program.is_valid on the small books
+  mem.ts              the memory of a long run, against the bound
+  improper.ts         lists whose tail is no list (IMPROPER=1 in fuzz.ts): why Flow's Step.apply.rest keeps such a tail
+  done.ts FROM COUNT  the laws strict, byte and ends on random values, also with hp at the limit of the heap
+  help.ts             the laws of the runtime's helpers on random values
+
+CHECKS (scratchpad/select)
+  overlay.sh          w/ is a view of the sources, where a law without a proof file can have a stub (stubs/, now empty)
+  tchk.sh NAME [DEF]  checks proofs/NAME.bend in this view, T= seconds; says at which def it stopped
+  *.py                many files were written by generators (NAME.py for sim_NAME.bend or run_NAME.bend). They only save typing:
+                      the .bend files are the source, so edit those when the generators are gone.
+
+
+WHAT COSTS THE CHECKER TIME
+  Bend compares two terms once as they are written, with no def unfolded; if they are not alike, a second time with all defs
+  unfolded, to the end. There, U32.to_nat(262143) against itself is compared by counting (3 s), and 2^27 or 2^30 never ends. So:
+   - the types of a fact and of its use have to be written alike: the same def on both sides, no T(..) against {.. == True{}},
+     no Gc.Le(a, b) against {Nat.is_le(a, b) == True{}}, and in Ss.Fix the same bound of the memory;
+   - where two spellings meet, a small lemma for variables says that they are equal, and % rewrites with it (run_proof.bend:
+     run.eq, le.in; run_session.bend: turns.ask, bound.ask). The large number is given as an argument of the lemma;
+   - a law whose proof matches on its program is filled through a def with the type written out, which does the match
+     (run_proof.bend: says.prog); with the match in the law itself, Bend counts;
+   - all is for any layout y; Rt.Layout.main() comes in at the end (source.bend, start.bend, run_start.bend);
+   - limits stay U32 (they compare as 32 bits), and U32.to_nat(limit) shows only once the case is known: Block.fits(b, m) is stuck
+     at b, Atoms.hold(as, i) at as;
+   - a def that holds a large number is unfolded with a type that is computed (source.bend, Same and Source.same): the type is a
+     match on it, so Bend unfolds it that far only, and compares its parts as they are written.
+  Files that count: valid_head.bend (7 s), start.bend (13 s, the registers of a module, proven there once).

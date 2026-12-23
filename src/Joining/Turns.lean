@@ -1,0 +1,388 @@
+import Joining.Promises
+
+-- Turns
+-- =====
+--
+-- Session.gives (src/Session/impl.bend), which the laws of sessions are about, is a Bend function
+-- of the bytes of a book. On the bytes that the Lean writer writes for a book bk, it gives a trace
+-- only when bk's own run, turn by turn, gives this trace (trace_in): each turn runs, by the steps
+-- of the kernel's Eval, to its output or to Do{r, k}, the request r, and the next one is k on the
+-- answer. The names are those of our code's own books (Impl.lean) up to code_of, which gives such
+-- a book for main.bend's.
+
+open Quan Term
+
+set_option linter.unusedSimpArgs false
+set_option linter.unusedVariables false
+set_option maxRecDepth 20000
+
+-- Reductions
+-- ----------
+
+-- a call goes to the leaf of its walk
+theorem pars_call (cl : Book.Closed B) (hk : Book.get B k = some d) (w : walk B d.v [] xs = some (some u)) :
+    Pars B (spine (Ref k) xs) u := by
+  obtain ⟨_, p, e | ⟨e, _⟩⟩ := walk_pars' (walk_iff.1 w) <;> cases e
+  rw [env_nil] at p; exact .step (par_spine (.delta hk (cl _ _ hk))) p
+
+-- where the walk of a call goes in a def's body, as walk has it, but for arguments of any form: conversion does not wait
+-- for values
+def leaf : Term → Env → List Arg → Term
+  | Lam _ f, e, (_, x) :: xs => leaf f (x :: e) xs
+  | Prj h, e, (q, Tup r a b) :: xs => leaf h e ((Quan.fld r q, a) :: (q, b) :: xs)
+  | Mat k h m, e, (q, Lab j) :: xs => if j = k then leaf h e xs else leaf m e ((q, Lab j) :: xs)
+  | t, e, xs => spine (sub (Env.sub e) t) xs
+
+theorem leaf_pars : Pars B (spine (sub (Env.sub e) t) xs) (leaf t e xs) := by
+  fun_induction leaf t e xs with
+  | case1 e p f q x xs ih => exact .step (par_spine (a := App ..) (.beta par_refl par_refl)) (by rw [← env_inst]; exact ih)
+  | case2 e h q r a b xs ih => exact .step (par_spine (a := App ..) (.split par_refl par_refl par_refl)) ih
+  | case3 e h m q j xs ih => exact .step (par_spine (a := App ..) (.hit par_refl)) ih
+  | case4 e k h m q j xs n ih => exact .step (par_spine (a := App ..) (.miss n par_refl)) ih
+  | case5 => exact .refl
+
+theorem pars_leaf (cl : Book.Closed B) (hk : Book.get B k = some d) : Pars B (spine (Ref k) xs) (leaf d.v [] xs) := by
+  have p := leaf_pars (B := B) (t := d.v) (e := []) (xs := xs)
+  rw [env_nil] at p
+  exact .step (par_spine (.delta hk (cl _ _ hk))) p
+
+theorem pars_app (pf : Pars B f f') (px : Pars B x x') : Pars B (App q f x) (App q f' x') := pars2 _ .app pf px
+theorem pars_tup (pa : Pars B a a') (pb : Pars B b b') : Pars B (Tup q a b) (Tup q a' b') := pars2 _ .tup pa pb
+
+-- The names
+-- ---------
+
+-- the names of our code's other files that Session/impl.bend uses, and what they are without their
+-- prefixes (Impl.lean)
+theorem impl_names :
+    impl "Program_2f_impl_3a_Program.start" = "Program.start" ∧ impl "Program_2f_impl_3a_Program.bytes" = "Program.bytes" ∧
+    impl "Program_2f_impl_3a_Program.unbytes" = "Program.unbytes" ∧
+    impl "Program_2f_impl_3a_Program.name.unit" = "Program.name.unit" ∧
+    impl "Eval_2f_impl_3a_Eval.steps" = "Eval.steps" ∧ impl "Eval_2f_impl_3a_Eval.vals" = "Eval.vals" ∧
+    impl "Book_2f_impl_3a_Book.read" = "Book.read" ∧ impl "Shared_2f_shared_3a_Name.is__eq" = "Name.is__eq" ∧
+    impl "Shared_2f_shared_3a_Byte.from__u32" = "Byte.from__u32" ∧ impl "Book_2f_impl_3a_Term.Tup" = "Term.Tup" ∧
+    impl "Book_2f_impl_3a_Term.Lab" = "Term.Lab" ∧ impl "Book_2f_impl_3a_Term.App" = "Term.App" ∧
+    impl "Book_2f_impl_3a_Quan.Q1" = "Quan.Q1" ∧ impl "Bool.and" = "Bool.and" ∧ impl "U32.lit68" = "U32.lit68" ∧ impl "U32.lit111" = "U32.lit111" := by
+  decide +kernel
+
+-- the defs of Session/impl.bend, which name the defs of our code's other files so
+def sessionCode : List Def := sessionVersion.map (Rename.defn impl)
+
+namespace Turns
+
+-- what is true of Session/impl.bend's defs in a book that has them under these names
+structure Code (B : Book) : Prop where
+  holds : Holds B
+  code : Contains B sessionCode
+  lit68 : Book.get B "U32.lit68" = some «baseVersion.U32.lit68»
+  lit111 : Book.get B "U32.lit111" = some «baseVersion.U32.lit111»
+  closed : Book.Closed B
+
+theorem Code.get (h : Code B) (hd : d ∈ sessionVersion := by simp [sessionVersion]) : Book.get B (impl d.k) = some (Rename.defn impl d) :=
+  h.code _ (List.mem_map_of_mem hd)
+
+-- how a turn ends: with the output, or with a request and what goes on with its answer
+inductive Stop where
+  | halt (out : List UInt8)
+  | ask (req : List UInt8) (k : Term)
+
+-- the request of the term Do{r, k}, and k
+def askOf : Term → Option (List UInt8 × Term)
+  | Tup Q1 (Lab j) (Tup Q1 r (Tup Q1 k (Lab u))) => if j = "Do" ∧ u = "()" then (unbytes r).map (·, k) else none
+  | _ => none
+
+def payload (x : List UInt8 × Term) : Term := ctor (impl "Session_2f_impl_3a_Session.DoPayload.mk") [bytes x.1, Form.term x.2]
+
+-- the forms of a turn's end, and of a trace
+def stopForm : Stop → Term
+  | .halt o => ctor (impl "Session_2f_impl_3a_Session.Step.halt") [bytes o]
+  | .ask r k => ctor (impl "Session_2f_impl_3a_Session.Step.do") [bytes r, Form.term k]
+
+-- the trace with the request r before the others
+def cons (r : List UInt8) : Trace → Trace
+  | .halt rs o => .halt (r :: rs) o
+  | .yield rs => .yield (r :: rs)
+
+def traceForm : Trace → Term
+  | .halt rs o => ctor (impl "Session_2f_impl_3a_Session.Trace.halt") [Form.texts rs, bytes o]
+  | .yield rs => ctor (impl "Session_2f_impl_3a_Session.Trace.yield") [Form.texts rs]
+
+theorem texts_nil : Form.texts [] = Tup Q1 (Lab "Nil") (Lab "()") := rfl
+theorem texts_cons : Form.texts (r :: rs) = Tup Q1 (Lab "Con") (Tup Q1 (bytes r) (Tup Q1 (Form.texts rs) (Lab "()"))) := rfl
+theorem nats_nil : Form.nats [] = Tup Q1 (Lab "Nil") (Lab "()") := rfl
+theorem nats_cons : Form.nats (n :: ns) = Tup Q1 (Lab "Con") (Tup Q1 (Form.nat n) (Tup Q1 (Form.nats ns) (Lab "()"))) := rfl
+theorem ask_halt : (impl "Session_2f_impl_3a_Session.Step.do" = impl "Session_2f_impl_3a_Session.Step.halt") = False :=
+  eq_false (by rw [impl_ok.inj]; decide)
+theorem yield_halt : (impl "Session_2f_impl_3a_Session.Trace.yield" = impl "Session_2f_impl_3a_Session.Trace.halt") = False :=
+  eq_false (by rw [impl_ok.inj]; decide)
+theorem dtexts : data (Form.texts rs) = true := data_iff.2 plain_texts.data
+theorem dnats : data (Form.nats ns) = true := data_iff.2 plain_nats.data
+
+-- the def d, with the names of this book
+macro "code" h:term "," d:term "as" x:ident : tactic =>
+  `(tactic| (have $x := Code.get $h (d := $d); simp only [$d:term, Rename.defn, Rename.term, impl_names, impl_nat, impl_unit, impl_Nil, impl_Con,
+    impl_None, impl_Some, impl_True, impl_False, List.map] at $x:ident))
+
+macro "walked" : tactic =>
+  `(tactic| simp [walk, ctor, bindsAt, Quan.live, Quan.fld, takes,
+    Term.sub, Env.sub, Term.spine, unspine, Term.node, Form.term, Form.quan, Form.bool, Form.some, Form.maybe, data,
+    Gives.dbits, Gives.dnat, Gives.dbytes, Gives.dname, Gives.dterm, Gives.ddefs, payload, stopForm, cons, traceForm, dtexts, dnats,
+    ask_halt, yield_halt, texts_nil, texts_cons, nats_nil, nats_cons])
+
+variable {B : Book}
+
+theorem name_do (h : Code B) : Runs B (Ref (impl "Session_2f_impl_3a_Session.name.do")) (Form.name "Do") := by
+  code h, «sessionVersion.Session_2f_impl_3a_Session.name.do» as hk
+  rw [show Form.name "Do" = bytes [68, 111] from Gives.name_bytes (cs := ['D', 'o']) rfl (by decide)]
+  refine Gives.body_run' hk (Kit.runs_eq (Gives.lits_run [("U32.lit68", 68), ("U32.lit111", 111)] ?_) rfl) rfl (by simp)
+  intro p hp
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl
+  · exact Gives.lit_run (d := «baseVersion.U32.lit68») h.holds h.lit68 rfl
+  · exact Gives.lit_run (d := «baseVersion.U32.lit111») h.holds h.lit111 rfl
+
+theorem unstep_do (h : Code B) {a : Bool} {o : Option (List UInt8)} {k : Term} :
+    Pars B (spine (Ref (impl "Session_2f_impl_3a_Session.unstep.do")) [(Q1, Form.bool a), (Q1, Form.maybe bytes o), (Q1, Form.term k)])
+      (Form.maybe payload (if a then o.map (·, k) else none)) := by
+  code h, «sessionVersion.Session_2f_impl_3a_Session.unstep.do» as hk
+  cases a
+  · exact pars_call h.closed hk (by walked)
+  · cases o
+    · exact pars_call h.closed hk (by walked)
+    · exact pars_call h.closed hk (by walked)
+
+-- Session.unstep.as_do(v)
+theorem as_do (h : Code B) {v : Term} :
+    Pars B (spine (Ref (impl "Session_2f_impl_3a_Session.unstep.as__do")) [(Q1, Form.term v)]) (Form.maybe payload (askOf v)) := by
+  code h, «sessionVersion.Session_2f_impl_3a_Session.unstep.as__do» as hk
+  cases v with
+  | Tup q a b =>
+    cases q with
+    | Q1 =>
+      cases a with
+      | Lab j =>
+        cases b with
+        | Tup q r c =>
+          cases q with
+          | Q1 =>
+            cases c with
+            | Tup q k u =>
+              cases q with
+              | Q1 =>
+                cases u with
+                | Lab u =>
+                  refine pars_trans (pars_call h.closed hk (by walked; rfl)) ?_
+                  have r1 := (Gives.and_run h.holds (Gives.is_eq_run (a := j) h.holds (name_do h)) (Gives.is_eq_run (a := u) h.holds (Gives.names_run h.holds).1)).pars h.closed
+                  have r2 := (Gives.unbytes_run (v := r) h.holds).pars h.closed
+                  refine pars_trans (pars_app (pars_app (pars_app .refl r1) r2) .refl) (pars_trans (unstep_do h) ?_)
+                  simp only [askOf, Bool.and_eq_true, beq_iff_eq]
+                  exact .refl
+                | _ => exact pars_call h.closed hk (u := Form.maybe payload none) (by walked)
+              | _ => exact pars_call h.closed hk (u := Form.maybe payload none) (by walked)
+            | _ => exact pars_call h.closed hk (u := Form.maybe payload none) (by walked)
+          | _ => exact pars_call h.closed hk (u := Form.maybe payload none) (by walked)
+        | _ => exact pars_call h.closed hk (u := Form.maybe payload none) (by walked)
+      | _ => exact pars_call h.closed hk (u := Form.maybe payload none) (by walked)
+    | _ => exact pars_call h.closed hk (u := Form.maybe payload none) (by walked)
+  | _ => exact pars_call h.closed hk (u := Form.maybe payload none) (by walked)
+
+-- how a turn with the value v ends
+def stopOf (v : Term) : Option Stop :=
+  match unbytes v with
+  | some o => some (.halt o)
+  | none => (askOf v).map fun (r, k) => .ask r k
+
+theorem unstep (h : Code B) {v : Term} :
+    Pars B (spine (Ref (impl "Session_2f_impl_3a_Session.unstep")) [(Q2, Form.term v)]) (Form.maybe stopForm (stopOf v)) := by
+  code h, «sessionVersion.Session_2f_impl_3a_Session.unstep» as hk
+  code h, «sessionVersion.Session_2f_impl_3a_Session.unstep.or__do» as ho
+  code h, «sessionVersion.Session_2f_impl_3a_Session.unstep.from__do» as hf
+  refine pars_trans (pars_call h.closed hk (by walked; rfl)) ?_
+  refine pars_trans (pars_app (pars_app .refl ((Gives.unbytes_run (v := v) h.holds).pars h.closed)) .refl) ?_
+  unfold stopOf
+  cases unbytes v with
+  | some o => exact pars_call (xs := [(Q1, _), (Q1, _)]) h.closed ho (by walked)
+  | none =>
+    refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _)]) h.closed ho (u := App Q1 (Ref (impl "Session_2f_impl_3a_Session.unstep.from__do"))
+      (App Q1 (Ref (impl "Session_2f_impl_3a_Session.unstep.as__do")) (Form.term v))) (by walked)) (pars_trans (pars_app .refl (as_do h)) ?_)
+    cases askOf v with
+    | none => exact pars_call (xs := [(Q1, _)]) h.closed hf (u := Form.maybe stopForm none) (by walked)
+    | some x => exact pars_call (xs := [(Q1, _)]) h.closed hf (u := Form.some (stopForm (.ask x.1 x.2))) (by walked)
+
+-- how a turn ends that starts with the term t and takes n steps
+def turnOf (bk : Book) (n : Nat) (t : Term) : Option Stop :=
+  (EvalVersion.iterate bk n t).bind fun v => if value bk v then stopOf v else none
+
+-- Session.step_of(ds, Eval.steps(n, ds, t))
+theorem step_of (h : Code B) {bk : Book} {n : Nat} {t : Term} (rt : Pars B T (Form.term t)) :
+    Pars B (App Q1 (App Q1 (Ref (impl "Session_2f_impl_3a_Session.step__of")) (Form.defs bk.defs))
+        (App Q1 (App Q1 (App Q1 (Ref "Eval.steps") (Form.nat n)) (Form.defs bk.defs)) T))
+      (Form.maybe stopForm (turnOf bk n t)) := by
+  code h, «sessionVersion.Session_2f_impl_3a_Session.step__of» as hk
+  code h, «sessionVersion.Session_2f_impl_3a_Session.step__of.if» as hi
+  refine pars_trans (pars_app .refl (pars_trans (pars_app .refl rt) ((EvalVersion.steps_version h.holds.eval).pars h.closed))) ?_
+  unfold turnOf
+  cases EvalVersion.iterate bk n t with
+  | none => exact pars_call (xs := [(Q1, _), (Q1, _)]) h.closed hk (by walked)
+  | some v =>
+    refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _)]) h.closed hk (by walked; rfl)) ?_
+    have rv := (EvalVersion.vals_version (bk := bk) (t := v) (a := false) h.holds.eval).pars h.closed
+    simp only [Bool.false_eq_true, ↓reduceIte, Term.spine] at rv
+    refine pars_trans (pars_app (pars_app .refl rv) .refl) ?_
+    simp only [Option.bind]
+    cases value bk v
+    · exact pars_call (xs := [(Q1, _), (Q1, _)]) h.closed hi (by walked)
+    · exact pars_trans (pars_call (xs := [(Q1, _), (Q1, _)]) h.closed hi (by walked)) (unstep h)
+
+-- Session.resume(k, a)
+theorem resume (h : Code B) {k : Term} {a : List UInt8} :
+    Pars B (App Q1 (App Q1 (Ref (impl "Session_2f_impl_3a_Session.resume")) (Form.term k)) (bytes a)) (Form.term (App Q1 k (bytes a))) := by
+  code h, «sessionVersion.Session_2f_impl_3a_Session.resume» as hk
+  refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _)]) h.closed hk (by walked; rfl)) ?_
+  exact pars_tup .refl (pars_tup .refl (pars_tup .refl (pars_tup ((Gives.bytes_run h.holds).pars h.closed) .refl)))
+
+theorem trace_cons (h : Code B) {r : List UInt8} {o : Option Trace} :
+    Pars B (App Q1 (App Q1 (Ref (impl "Session_2f_impl_3a_Session.trace.cons")) (bytes r)) (Form.maybe traceForm o)) (Form.maybe traceForm (o.map (cons r))) := by
+  code h, «sessionVersion.Session_2f_impl_3a_Session.trace.cons» as hk
+  rcases o with _ | _ | _
+  · exact pars_call (xs := [(Q1, _), (Q1, _)]) h.closed hk (u := Form.maybe traceForm none) (by walked)
+  · exact pars_call (xs := [(Q1, _), (Q1, _)]) h.closed hk (u := Form.some (traceForm (cons r (.halt _ _)))) (by walked)
+  · exact pars_call (xs := [(Q1, _), (Q1, _)]) h.closed hk (u := Form.some (traceForm (cons r (.yield _)))) (by walked)
+
+-- the trace of a run of which a turn ended so, with the answers bs to come, when the turns after it take the steps ns
+def runOf (bk : Book) : Option Stop → List (List UInt8) → List Nat → Option Trace
+  | none, _, _ => none
+  | some (.halt o), _, _ => some (.halt [] o)
+  | some (.ask r _), [], _ => some (.yield [r])
+  | some (.ask _ _), _ :: _, [] => none
+  | some (.ask r k), a :: bs, n :: ns => (runOf bk (turnOf bk n (App Q1 k (bytes a))) bs ns).map (cons r)
+
+-- Session.gives.turn(ds, bs, o, ns)
+theorem gives_turn (h : Code B) {bk : Book} {o : Option Stop} {bs : List (List UInt8)} {ns : List Nat} :
+    Pars B (App Q1 (App Q1 (App Q1 (App Q2 (Ref (impl "Session_2f_impl_3a_Session.gives.turn")) (Form.defs bk.defs)) (Form.texts bs))
+        (Form.maybe stopForm o)) (Form.nats ns))
+      (Form.maybe traceForm (runOf bk o bs ns)) := by
+  code h, «sessionVersion.Session_2f_impl_3a_Session.gives.turn» as hk
+  induction bs generalizing o ns with
+  | nil =>
+    rcases o with _ | _ | _
+    · exact pars_call (xs := [(Q2, _), (Q1, _), (Q1, _), (Q1, _)]) h.closed hk (u := Form.maybe traceForm none) (by walked)
+    · exact pars_call (xs := [(Q2, _), (Q1, _), (Q1, _), (Q1, _)]) h.closed hk (u := Form.some (traceForm (.halt [] _))) (by walked)
+    · exact pars_call (xs := [(Q2, _), (Q1, _), (Q1, _), (Q1, _)]) h.closed hk (u := Form.some (traceForm (.yield [_]))) (by walked)
+  | cons a bs ih =>
+    rcases o with _ | _ | ⟨r, k⟩
+    · exact pars_call (xs := [(Q2, _), (Q1, _), (Q1, _), (Q1, _)]) h.closed hk (u := Form.maybe traceForm none) (by walked)
+    · exact pars_call (xs := [(Q2, _), (Q1, _), (Q1, _), (Q1, _)]) h.closed hk (u := Form.some (traceForm (.halt [] _))) (by walked)
+    · cases ns with
+      | nil => exact pars_call (xs := [(Q2, _), (Q1, _), (Q1, _), (Q1, _)]) h.closed hk (u := Form.maybe traceForm none) (by walked)
+      | cons n ns =>
+        refine pars_trans (pars_call (xs := [(Q2, _), (Q1, _), (Q1, _), (Q1, _)]) h.closed hk
+          (u := App Q1 (App Q1 (Ref (impl "Session_2f_impl_3a_Session.trace.cons")) (bytes r))
+            (App Q1 (App Q1 (App Q1 (App Q2 (Ref (impl "Session_2f_impl_3a_Session.gives.turn")) (Form.defs bk.defs)) (Form.texts bs))
+              (App Q1 (App Q1 (Ref (impl "Session_2f_impl_3a_Session.step__of")) (Form.defs bk.defs))
+                (App Q1 (App Q1 (App Q1 (Ref "Eval.steps") (Form.nat n)) (Form.defs bk.defs))
+                  (App Q1 (App Q1 (Ref (impl "Session_2f_impl_3a_Session.resume")) (Form.term k)) (bytes a))))) (Form.nats ns)))
+          (by walked)) ?_
+        exact pars_trans (pars_app .refl (pars_trans (pars_app (pars_app .refl (step_of h (resume h))) .refl) ih)) (trace_cons h)
+
+-- the trace of the book bk for the first input i and the answers bs, when its turns take the steps ns
+def traceIn (bk : Book) (i : List UInt8) (bs : List (List UInt8)) : List Nat → Option Trace
+  | [] => none
+  | n :: ns => runOf bk (turnOf bk n (start i)) bs ns
+
+-- Session.gives(p, i, bs, ns), for the bytes p of bk
+theorem gives (h : Code B) {bk : Book} {i : List UInt8} {bs : List (List UInt8)} {ns : List Nat} :
+    Pars B (spine (Ref (impl "Session_2f_impl_3a_Session.gives")) [(Q1, bytes (write bk)), (Q1, bytes i), (Q1, Form.texts bs), (Q1, Form.nats ns)])
+      (Form.maybe traceForm (traceIn bk i bs ns)) := by
+  code h, «sessionVersion.Session_2f_impl_3a_Session.gives» as hk
+  code h, «sessionVersion.Session_2f_impl_3a_Session.gives.of» as ho
+  refine pars_trans (pars_call h.closed hk (u := App Q1 (App Q1 (App Q1 (App Q1 (Ref (impl "Session_2f_impl_3a_Session.gives.of"))
+    (App Q1 (Ref "Book.read") (bytes (write bk)))) (Form.nats ns)) (bytes i)) (Form.texts bs)) (by walked)) ?_
+  refine pars_trans (pars_app (pars_app (pars_app (pars_app .refl ((read_write h.holds.reader).pars h.closed)) .refl) .refl) .refl) ?_
+  cases ns with
+  | nil => exact pars_call (xs := [(Q1, _), (Q1, _), (Q1, _), (Q1, _)]) h.closed ho (u := Form.maybe traceForm none) (by walked)
+  | cons n ns =>
+    refine pars_trans (pars_call (xs := [(Q1, _), (Q1, _), (Q1, _), (Q1, _)]) h.closed ho
+      (u := App Q1 (App Q1 (App Q1 (App Q2 (Ref (impl "Session_2f_impl_3a_Session.gives.turn")) (Form.defs bk.defs)) (Form.texts bs))
+        (App Q1 (App Q1 (Ref (impl "Session_2f_impl_3a_Session.step__of")) (Form.defs bk.defs))
+          (App Q1 (App Q1 (App Q1 (Ref "Eval.steps") (Form.nat n)) (Form.defs bk.defs)) (App Q1 (Ref "Program.start") (bytes i)))))
+        (Form.nats ns)) (by walked)) ?_
+    exact pars_trans (pars_app (pars_app .refl (step_of h ((Gives.start_run h.holds).pars h.closed))) .refl) (gives_turn h)
+
+end Turns
+
+-- a book of closed terms has closed terms under other names
+theorem closed_book (cl : Book.Closed B) : Book.Closed (Rename.book impl B) := by
+  intro k d hk s
+  rw [Rename.get_book impl_ok] at hk
+  obtain ⟨d', hd, rfl⟩ := Option.map_eq_some_iff.1 hk
+  have e : s = Rename.term impl ∘ (Rename.term impl ∘ s) := by funext i; simp [Rename.term_term impl_ok]
+  show sub s (Rename.term impl d'.v) = Rename.term impl d'.v
+  rw [e, ← Rename.term_sub, cl _ _ hd]
+
+-- the book B has Session/impl.bend's defs under the names of Turns.Code, when it is renamed
+theorem code_of (hB : Trusted B) (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B sessionVersion) :
+    Turns.Code (Rename.book impl B) := by
+  have lit {d : Def} (hd : d ∈ baseVersion) (e : Rename.defn impl d = d) : Book.get (Rename.book impl B) d.k = some d := by
+    rw [Rename.get_book impl_ok, show impl d.k = d.k from congrArg Def.k e, hb _ hd, Option.map_some, e]
+  have u : impl "U32" = "U32" := impl_kept (by decide)
+  refine ⟨hB.holds, Rename.contains_book impl_ok ?_, ?_, ?_, closed_book cl⟩
+  · simpa [sessionCode, Function.comp_def, Rename.defn_defn impl_ok] using hS
+  · exact lit (d := «baseVersion.U32.lit68») (by simp [baseVersion]) (by simp [Rename.defn, Rename.term, «baseVersion.U32.lit68», impl_names, u])
+  · exact lit (d := «baseVersion.U32.lit111») (by simp [baseVersion]) (by simp [Rename.defn, Rename.term, «baseVersion.U32.lit111», impl_names, u])
+
+theorem bytes_inj (h : bytes a = bytes b) : a = b := by
+  have := congrArg unbytes h
+  simpa [unbytes_bytes] using this
+
+theorem texts_inj {a b : List (List UInt8)} (h : Form.texts a = Form.texts b) : a = b := by
+  induction a generalizing b with
+  | nil => cases b <;> simp [Turns.texts_nil, Turns.texts_cons] at h ⊢
+  | cons x xs ih =>
+    cases b with
+    | nil => simp [Turns.texts_nil, Turns.texts_cons] at h
+    | cons y ys =>
+      simp only [Turns.texts_cons, Tup.injEq, true_and, and_true] at h
+      rw [bytes_inj h.1, ih h.2]
+
+@[simp] theorem impl_texts : Rename.term impl (Form.texts rs) = Form.texts rs := by
+  induction rs with
+  | nil => simp [Turns.texts_nil, Rename.term]
+  | cons r rs ih => simp [Turns.texts_cons, Rename.term, ih]
+
+theorem impl_trace {tr : Trace} : Rename.term impl (traceOf tr) = Turns.traceForm tr := by
+  cases tr <;> simp [traceOf, Turns.traceForm, ctor, Rename.term]
+
+theorem trace_inj {a b : Trace} (h : Turns.traceForm a = Turns.traceForm b) : a = b := by
+  have n := Turns.yield_halt
+  cases a <;> cases b <;> simp only [Turns.traceForm, ctor, List.foldr, Tup.injEq, Lab.injEq, true_and, and_true] at h
+  · rw [texts_inj h.1, bytes_inj h.2]
+  · exact absurd h.1.symm (by simp [n])
+  · exact absurd h.1 (by simp [n])
+  · rw [texts_inj h]
+
+theorem plain_traceForm {tr : Trace} : Plain (Turns.traceForm tr) := by
+  cases tr <;> exact plain_ctor (by simp [plain_texts, plain_bytes])
+
+-- what Session.gives gives in B, for the bytes of the book bk, is a trace of bk
+theorem trace_in (hB : Trusted B) (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B sessionVersion)
+    (h : Runs B (tracesOf (write bk) i bs ns) (Form.some (traceOf tr))) : Turns.traceIn bk i bs ns = some tr := by
+  have c := code_of hB cl hb hS
+  have r := (Rename.runs_term impl_ok h).pars c.closed
+  have e : Rename.term impl (tracesOf (write bk) i bs ns) = spine (Ref (impl "Session_2f_impl_3a_Session.gives"))
+      [(Q1, bytes (write bk)), (Q1, bytes i), (Q1, Form.texts bs), (Q1, Form.nats ns)] := by
+    simp [tracesOf, Rename.term_spine, Rename.arg, Rename.term]
+  rw [e, impl_some, impl_trace] at r
+  obtain ⟨u, p1, p2⟩ := confluent _ _ _ _ r (Turns.gives c)
+  have q2 : Plain (Form.maybe Turns.traceForm (Turns.traceIn bk i bs ns)) := by
+    cases Turns.traceIn bk i bs ns
+    · exact plain_ctor nofun
+    · exact plain_some plain_traceForm
+  rw [(plain_some plain_traceForm).fix p1] at p2
+  have e2 := q2.fix p2
+  cases ho : Turns.traceIn bk i bs ns with
+  | none => rw [ho] at e2; simp [Form.maybe, Form.some, ctor] at e2
+  | some tr' =>
+    rw [ho] at e2
+    simp only [Form.maybe, Form.some, ctor, List.foldr, Tup.injEq, true_and, and_true] at e2
+    rw [trace_inj e2]

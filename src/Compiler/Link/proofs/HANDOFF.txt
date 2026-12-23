@@ -1,0 +1,91 @@
+THE PROOF THAT A MODULE DOES WHAT ITS PROGRAM DOES (../spec.bend)
+=================================================================
+Check a file: tools/bend-synth/chk.sh FILE. The facts about Wasm are in src/Compiler/shared/wasm (its HANDOFF.txt).
+No file here knows Flat, Drive or how the linker chooses the numbers: slots.bend says what it must give (Sl.Good),
+source.bend what the laws need of it (Of), and linked.bend proves that from the laws of ../numbers.bend.
+
+BYTES: what Emit, Object and Module write is M.Mod.bytes of a module that the proofs can talk about
+ table.bend    places in the tables of an object
+ nums.bend     Nums: the homes of a program, and what the linker makes of them; the numbers of functions and labels
+               (Fun, Lab), their rows for an object (kind, fn); Made, Used: what the laws on labels ask for
+ low.bend      Low.code: the code of Emit with the numbers of a module, as code of shared/wasm (As)
+ toks.bend     the pieces that Object makes of a code; out.bend: its state; named.bend: the names of a code are at
+               their places, and with the numbers there the parts have the bytes of the code
+ object.bend   adds.all: each function of an object has its type, the size and the bytes of its code; Filler
+VALID: the engine accepts the code of each function
+ adds.bend     Adds: what a piece of code does to the checks (types, locals, numbers) of what comes after it
+ limit.bend    the largest header of a cell; in its own file, because a check takes 10 s
+ words.bend, tests.bend, ops.bend, exprs.bend: constants, tests, operations, expressions
+ fits.bend     the functions that a code names have their types
+ cells.bend, codes.bend: cells, calls; instructions
+ size.bend, locals.bend: a function has all the locals that it uses (Ins.seen)
+ bodies.bend   fun: the code of a function of a valid program is fine
+THE MODULE
+ slots.bend    Linked: the functions in the order of their numbers, with fillers; Good: what the linker guarantees
+ valid.bend    each function of the module is fine, also the exports and the fillers
+ sizes.bend    each section fits in 32 bits
+ fine.bend     fine: In.Mod.fine of the module, which is all that the facts about Wasm ask of it
+IN THE SUBSET
+ host.bend     what the host finds (Host), and what its two calls run
+ batch.bend    run: Wasm.run is Wasm.run_session with no answers (Out); src/Compiler/proofs/batch.bend uses it
+ subset.bend   linked: a session of the module is never unsupported, on any engine
+ source.bend   valid: what Nt.Program.is_valid gives; session, run: the two laws "in the subset", from Of(c, w)
+
+THE SIMULATION: the code of Emit does in Wasm what Native says
+ rel.bend      Is(n, w, hi, lo): two halves of 64 bits are the word w of Native; own, few, lab.*
+ tag.bend, look.bend, range.bend, kinds.bend, special.bend, short.bend, seen.bend, equal.bend, compare.bend,
+ rels.bend, ctors.bend, finds.bend, asks_*.bend: kinds, flags and what a test computes from them
+ place.bend    Pl: all that the code of an expression leaves as it is; Runs(p, xs, st, h, l, ys, su): from the code
+               xs to the code ys after it, and the operands st become su; frag: code without loads, by evaluation
+ steps.bend    the other instructions at a place: get, reg, load, load8; if (a branch at the place In(p, ps, st))
+ uses.bend     Knows: the program uses the labels that a code of Emit names
+ sim_test.bend, sim_ctor.bend, sim_test2.bend, sim_tests.bend: mid, fin: each test
+ sim_op.bend, sim_op2.bend, sim_op3.bend, sim_prim.bend, sim_prim2.bend: the code of each operation, on halves
+ good.bend     Good: the word of an operation, with its code; calc: Native's word, when it fits
+ ops_*.bend    each operation of Native: its word is there; sim_ops.bend: mid, fin for all of them
+ state.bend    Locs, Regs (Hold: the register hp), Mems; Sees: all of this at a place; writes of a word
+ sim_read.bend, sim_load.bend, sim_part.bend, sim_field.bend: locals, registers, loads, bytes, fields
+ labs.bend     Labs: the labels of an expression of Native; constants
+ sim_code.bend, sim_op_exp.bend: how the codes of parts go one after another
+ sim_exp.bend  exp: the code of any valid expression pushes its word
+
+THE INSTRUCTIONS: calls.bend is the end of this part
+ does.bend     Does(r, k, fx, c, a, ...): from the configuration c the run does what the result r of Native says, in at
+               most a steps, or the engine refuses a call; nothing for wrong{} and for no fuel. Glob, Fixed: what holds of
+               the globals and of the engine between functions
+ world.bend    Here: what the module has for one function of the program; World: for all of them. most, cost: a bound for
+               the steps that depends only on the program and the fuel
+ live.bend     Live: the locals, registers and memory are those of Native; make, and one accessor for each part
+ moves.bend    one step that changes a local, a register or the memory; ends.bend: Code (a code whose end is the end of
+               its function), Blocks; called.bend: a call and what comes after it; writes.bend: a write in the memory
+ ins_*.bend    one file for each instruction (let and if, ret and trap, set, store, put, grow, cell, call, fix, jump, goto)
+               and for its parts. ih is what the code after it does
+ new_*.bend    the parts of cell: args and stores (the words), flags and known (is it Data), ptr, word (made)
+ ins_call.bend Calls(p, ...): what the functions of the program do with the fuel p. ins_start.bend: how a call starts one
+ calls.bend    ins: all instructions, by the recursion of Nt.Ins.run; calls: Calls for each fuel
+
+SESSIONS (files of "turn")
+ world_of.bend, arity.bend: World from Sl.Good and Labs (the program uses the labels of its code)
+ turn*.bend, start.bend, session.bend, session_of.bend: turns, the start, and the laws of sessions
+
+THE NUMBERS OF THE LINKER (files of "runs" and "codes"): num_*.bend, lab_nums.bend, and the fills of ../numbers.bend in
+fn_laws.bend, label_laws.bend, module_laws.bend
+
+THE LINKER: from Source.module(c) == Some{w} to Of(c, w)
+ homes.bend       a home as a list of slots, and its object (Obj); at, has: what is at a number of the object
+ homes_find.bend  one finds each home of a valid program, once (each), and all of them are new for the linker (new)
+ laid.bend        Slots.of: the functions of the linker as slots; laid: each function is at its number
+ laid_good.bend   placed, from, export: the parts of Sl.Good that speak of functions
+ laid_bytes.bend  types, code, size: the lists of the linker are those of the module; type.le: the largest type
+ linked.bend      good: Sl.Good; bytes: the module; of: the fact
+ labels*.bend     (by "program") labels: the program uses each label of its code
+ laws.bend        (by "program") the three laws of ../spec.bend
+
+BEND UNFOLDS THE LINKER when two types on a linked program are not written alike: then a check does not end. So l is a
+variable with an equation (el), the types have the words of the laws (List<&2, Word(8n)>, not Bs()), and two linked
+programs are compared field by field (same.eq).
+
+LEFT
+ Nothing: the three laws of ../spec.bend have their fills in laws.bend, and those of ../numbers.bend theirs in
+ fn_laws.bend, label_laws.bend and module_laws.bend. laid.bend, nums.bend and linked.bend import these files, since a law
+ has no proof before its fill.
