@@ -78,10 +78,10 @@ The backend and its changes come next, before the parser and the solver. Each ta
 
 ### The first compile
 
-The aim: 10 to 100 times faster. Today a first compile takes about 0.85 s of processor time for each MB of book, on one core. The profile is flat: the collector takes about a fifth, comparing and hashing names about 16%, and loading the book 13 to 26%. The ideas below that are measured give about 3 to 6 times together, on 4 to 8 cores. That is less than the aim. The rest must come from ideas that nobody has measured, in this list or not.
+The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s for each MB of book, on one core: 1.6 to 1.9 s for the backend's own book of 3.2 MB, and 5.2 to 6.2 s in a session for a book of 11,690 defs. The profile is flat: the collector takes about a fifth, comparing and hashing names about 16%, and loading the book 13 to 26%. The ideas below that are measured give about 3 to 6 times together, on 4 to 8 cores. That is less than the aim. The rest must come from ideas that nobody has measured, in this list or not.
 
 - [ ] **Profile a first compile** by phase and by def, on three books: the backend's own, a book of about 1,000 defs, and one of 10,000. Pick by the numbers.
-- [ ] **Start from a saved session.** The host keeps a saved session for each project and sends only the defs that differ. A restore took 0.14 s for the backend's own book. `src/Session/host.ts` can save and restore a session; what is left is to keep one for each project. The laws allow any requests before a compile, so this needs no new law. That a restored session goes on as before is tested, not proven.
+- [ ] **Start from a saved session.** The idea: a host keeps a saved session for each project, restores it, and sends only the defs that differ. A restore took 0.09 s for the backend's own book, where its first compile took 2.1 to 2.4 s. `src/Session/host.ts` can save and restore a session; what is left is to keep one for each project. The laws allow any requests before a compile, so this needs no new law. That a restored session goes on as before is tested, not proven.
 - [ ] **A store of what the optimizer made, by content,** that can ship with the standard library. A first compile of known defs is then a lookup.
 - [ ] **One book on several cores.** Most of a first compile is work on one def at a time; two measurements put that share at 81% and at about half. Estimate: 2 to 3.4 times.
 - [ ] **Names as numbers.** Give each name a number once and compare numbers. Large, because proofs use names as keys. Short names inside the backend gave an upper bound of 11 to 22%. The table of names as trees gave 1.4 to 3.2%, and 2.7 times for a def with 500 rows. (`handover/prims.md`, `handover/optimizer.md`)
@@ -93,13 +93,14 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.85 s of pro
 
 ### The other tasks that have a decision or a design
 
+- [ ] **Scale: the memory of a session after an edit that makes nearly all sides again.** A session of 11,690 defs holds 673 MiB after its first compile, and 1,009 MiB after two such edits. A WASM memory never gets smaller, and it ends at 4 GiB: by a straight line that is about 70,000 small defs after a first compile, and about 47,000 after such edits. The second collector patch (`b42a1d4`: the old space may grow by half before its next large collection) gives 152 MiB of the rise. It saves about 7% of the time of each of those edits, which is 0.6 s of the 15.3 s that the 200 edits take, and nothing that shows elsewhere (one run each). The other 184 MiB come without it; where they come from is not known. Take the rule out or put a limit on it, and find the rest. A saved session has 558 MiB with the rule and 481 without. The owner kept the patch in PR #12 and put this task next.
 - [ ] **Lists of bytes as cells of 7 bytes and a link.** Prototype: a compile takes 23% less time, a load 44% less, the memory is half, and the hash of the input is 8 to 16 times faster. An address and a count over shared blocks is ruled out by a counterexample: either the memory law becomes false, or a collection writes more than it reserved. Two losses are open: programs that make short texts and drop them, and 4 KB more runtime in each module. (`handover/bytes.md`)
 - [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
 - [ ] **Calls on the machine's stack.** The owner said yes to the full version. Written by hand: 2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore; an estimate of 8 to 13% of a compile; modules 10 to 15% larger (estimate). Find out first why JavaScriptCore gains less. The law `layout` has only 128 words of room. (`handover/stack.md`)
-- [ ] **The binary's book in the order of the names.** The owner said yes. Then `src/main.wasm` depends on the backend's code alone, and a change of proofs never changes it. The fingerprint of `prune_gives` changes. (`handover/prune.md`)
-- [ ] **Scale: an edit of a def that nearly all others use** makes them all again: 7,026 sides and 11.4 s in a book of 10,000 defs, on a busy machine. No law covers it, because the group is touched.
+- [ ] **The binary's book in the order of the names.** The owner said yes. Then `src/main.wasm` depends on the backend's code alone, and a change of proofs never changes it. That holds as long as `src/main.bend` imports `Compiler/impl.bend` first, because Bend numbers the copies of a def as it meets them. The fingerprint of `prune_gives` changes. (`handover/prune.md`)
+- [ ] **Scale: an edit of a def that nearly all others use** makes them all again: 7,688 sides and 5.4 to 8.7 s in a book of 11,690 defs, which is as long as its first compile. No law covers it, because the group is touched.
 - [ ] **Scale: the longest pause** is one full collection. The most expensive edit of that book moves 5.5 million words.
-- [ ] **Edits.** The optimizer on the one edited def is about half of a median edit, and names 13 to 15%. To measure edits: `bun src/Compiler/bench/edits.ts COMPILER.wasm`; compile each server with the backend of its own tree; give the sum of the edits beside the median; use more than 20 different defs. (`handover/edits.md`, `handover/engine.md`)
+- [ ] **Edits.** A median edit takes 2 to 11 ms, and 95 of 100 edits take at most 0.11 s. The optimizer on the one edited def is about half of a median edit, and names 13 to 15%. To measure edits: `bun src/Compiler/bench/edits.ts COMPILER.wasm`, where `COMPILER.wasm` is a binary of the backend (`src/main.wasm` when it is left out); compile each server with the backend of its own tree; give the sum of the edits beside the median; use more than 20 different defs. (`handover/edits.md`, `handover/engine.md`)
 
 ### Many sessions at once
 
@@ -174,7 +175,7 @@ Baseline rule: **assume current Bend2 syntax unless stated differently below.** 
 
 2. **Order-Independent Definitions & Mutual Module Imports:**
    - Top-level `def`, `type`, and `law` declarations may appear in **any order** in a file or module, and **mutual module imports** (`foo` imports `bar` and `bar` imports `foo`) are allowed whenever the **definition-level** graph is acyclic (or forms a valid terminating SCC). Projects that prefer strict file-level import DAGs can enable an optional `no_import_cycles` lint rule.
-   - **Cheap lowering with zero incrementality/traceability penalty:** a linear skeleton pass extracts def names + free refs across all loaded URI streams -> runs per-definition SCC topological sort (to write again: the one of `src/Supercompiler/Scc/` went with PR #12) before checking/lowering.
+   - **Cheap lowering with zero incrementality/traceability penalty:** a linear skeleton pass extracts def names + free refs across all loaded URI streams -> runs per-definition SCC topological sort (the tree has no SCC sort: write one) before checking/lowering.
      - Non-cyclic defs (even across mutually importing modules) reorder automatically to satisfy Bend2's termination order.
      - Mutually recursive SCCs desugar into a single tagged-mode def (or emit a clear cycle diagnostic if non-terminating).
      - Because the engine tracks by name what each def read (not by file or line position), reordering defs or splitting across mutually importing modules triggers **zero extra cache invalidations** and preserves exact origin traces.
@@ -191,7 +192,7 @@ Baseline rule: **assume current Bend2 syntax unless stated differently below.** 
      - Multi-binding parallel assignments require an explicit `on` block (`a, b = on fork_join(cpu):\n  e1\n  e2`), keeping `a, b` in the outer scope while preventing branch 2 from referencing branch 1.
      - Single-binding offload uses the exact same block (`res = on simt(gpu) | fork_join(cpu):\n  pow2(20n)`), visually marking the device boundary.
      - Concurrent external effects use `a, b <- on concurrent:\n  req1\n  req2` (lowering to batched `Do{Batch{...}, k}`), while compute strategies (`fork_join`, `simd`, `simt`) reject external effects at compile time.
-   - **Zero proof cost:** all compute policies preserve exact `Eval` semantics (`README.md` 1.2 untouched) and need a seam for work that runs elsewhere, which the tree does not have since PR #12.
+   - **Zero proof cost:** all compute policies preserve exact `Eval` semantics (`README.md` 1.2 untouched) and need a seam for work that runs elsewhere, which the tree does not have.
 
 ---
 
@@ -271,10 +272,10 @@ PR #12 built the backend and deleted the compiler that was in `src/Compiler/` be
 
 - **The backend** (`src/Compiler/`): a reader of the book; an optimizer that runs the code of one def at a time on symbols, puts defs in place of calls under a fuel, and jumps back to a state that it has seen; a code generator; a runtime with a copying collector; a linker.
 - **The session server** (`src/server.bend`, `src/Session/Server/`, `src/Incremental/Engine/`): it keeps a book, compiles it, sends the module in parts, and after an edit sends what changed. It tells the log of a def (`G`) and what the last compile made (`W`). `src/Session/host.ts` is its host; it also saves and restores a session.
-- **The binary** `src/main.wasm` is the backend compiled by itself. The earlier `src/main.wasm` compiled the backend, and the result compiled it again. Node and Bun both ran this and gave the same bytes (`src/selfhost.ts`).
+- **The binary** `src/main.wasm` is the backend compiled by itself. It was made in two steps: the `src/main.wasm` before it compiled the backend, and the result compiled the backend again. Node and Bun each ran both steps, and their results have the same bytes (`src/selfhost.ts`).
 - **The Lean side** (`src/Joining/`): theorems that say what the laws mean for `src/main.wasm` and for the server (`trusted_binary`, `next_binary`, `trusted_server`).
 
-The 15 laws. Their exact texts are in `src/Compiler/spec.bend` (the first eight), `src/Incremental/Engine/spec.bend`, `src/Session/Server/spec.bend` and `src/Compiler/Build/spec.bend`. `src/Session/spec.bend` has the four definitions that the laws for sessions apply.
+The 15 laws. Their exact texts are in `src/Compiler/spec.bend` (the first eight), `src/Incremental/Engine/spec.bend`, `src/Session/Server/spec.bend` and `src/Compiler/Build/spec.bend`. `src/Session/spec.bend` defines the four properties that the laws for sessions state of the backend.
 
 | Law | It says |
 | --- | --- |
