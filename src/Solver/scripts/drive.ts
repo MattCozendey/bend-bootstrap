@@ -4,7 +4,7 @@
 //
 // MODULE is the compiled session program. A step is a command letter of src/supersolver.bend,
 // then ":" and what it takes: a file for B, E and F, a name for R, the work, ":" and a
-// file for G, nothing for C and S.
+// file for G, the first index, ":" and the number of defs for A, nothing for C and S.
 //
 //   bun src/Solver/scripts/drive.ts supersolver.wasm B:prog.book C E:edit.book F:hole.book R:name
 
@@ -21,16 +21,17 @@ const LONGEST_SHOWN = 4000;
 const getCommand = (letter: string, bytes: Uint8Array): Uint8Array =>
   Buffer.concat([Buffer.from(letter, "latin1"), bytes]);
 
-// the work of the command G: four bytes, the first one the highest
+// a number of the commands A and G: four bytes, the first one the highest
 const getWork = (work: number): Uint8Array =>
   Uint8Array.from([work >>> 24, (work >>> 16) & 255, (work >>> 8) & 255, work & 255]);
 
 const getArgument = (letter: string, rest: string): Uint8Array => {
   if (rest === "") return new Uint8Array();
   if (letter === "R") return Buffer.from(rest, "utf8");
+  const [first = "0", second = ""] = rest.split(":");
+  if (letter === "A") return Buffer.concat([getWork(Number(first)), getWork(Number(second))]);
   if (letter !== "G") return readFileSync(rest);
-  const [work = "0", path = ""] = rest.split(":");
-  return Buffer.concat([getWork(Number(work)), readFileSync(path)]);
+  return Buffer.concat([getWork(Number(first)), readFileSync(second)]);
 };
 
 const getCounts = (reply: string): string =>

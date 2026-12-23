@@ -9,6 +9,9 @@
 #            bytes are no book
 #   C        ask of each def that it is proven: operations 2, 3 and 4. The reply has a byte for
 #            each def: 1 for found, 0 for none, ? for unknown
+#   A from count   as C, for the count defs from the index from on: two numbers of four
+#            bytes, the first byte the highest. Several sessions with one book can each ask
+#            a part, each on its own core
 #   E book   put the first def of the book in the place of the def of its name, or as a new
 #            last def, and ask that it is proven, and so of each def whose last check read
 #            what the edit changed. The reply has a byte for each of them, as for C, the
@@ -155,15 +158,33 @@ def Fill.of(work: Nat, book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compile
 def Byte.nat(b: Word(8n)) -> Nat:
   U32.to_nat(Sd.Byte.to_u32(b))
 
+# the number of four bytes, the first one the highest
+def Bytes.nat(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> Nat:
+  Nat.add(Nat.mul(256n, Nat.add(Nat.mul(256n, Nat.add(Nat.mul(256n, Byte.nat(a)), Byte.nat(b))), Byte.nat(c))), Byte.nat(d))
+
+# of each of the count defs from the index from on, that it is proven
+def Ask.some(+c: S.Compiled, from: Nat, count: Nat) -> Step:
+  Step.of(
+    S.Solver.page(
+      S.Solver.start(c, S.Batch.from(count, from, S.Compiled.keys(c)), Contract.ImpliedVerdict.Nothing{}),
+      4294967295,
+      Limits.most()
+    )
+  )
+
+# the command A: four bytes with the first index, four bytes with how many defs
+def Some.of(i: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
+  match i state:
+    case Con{a, Con{b, Con{c, Con{d, Con{e, Con{f, Con{g, Con{h, _}}}}}}}} Some{x}:
+      Ask.some(x, Bytes.nat(a, b, c, d), Bytes.nat(e, f, g, h))
+    case _ st:
+      Step.unknown(st)
+
 # the command G: four bytes with the work, the first one the highest, then the book
 def Fill.work(i: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -> Step:
   match i:
     case Con{a, Con{b, Con{c, Con{d, rest}}}}:
-      Fill.of(
-        Nat.add(Nat.mul(256n, Nat.add(Nat.mul(256n, Nat.add(Nat.mul(256n, Byte.nat(a)), Byte.nat(b))), Byte.nat(c))), Byte.nat(d)),
-        Bk.Book.read(rest),
-        state
-      )
+      Fill.of(Bytes.nat(a, b, c, d), Bk.Book.read(rest), state)
     case _:
       Step.unknown(state)
 
@@ -192,7 +213,7 @@ def Cmd.of(+b: U32) -> Nat:
       Cmd.if(
         U32.is_eq(b, 69),
         3n,
-        Cmd.if(U32.is_eq(b, 82), 4n, Cmd.if(U32.is_eq(b, 70), 5n, Cmd.if(U32.is_eq(b, 83), 6n, Cmd.if(U32.is_eq(b, 71), 7n, 0n))))
+        Cmd.if(U32.is_eq(b, 82), 4n, Cmd.if(U32.is_eq(b, 70), 5n, Cmd.if(U32.is_eq(b, 83), 6n, Cmd.if(U32.is_eq(b, 71), 7n, Cmd.if(U32.is_eq(b, 65), 8n, 0n)))))
       )
     )
   )
@@ -213,6 +234,8 @@ def Step.cmd(cmd: Nat, rest: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>) -
       Every.of(state)
     case 7n:
       Fill.work(rest, state)
+    case 8n:
+      Some.of(rest, state)
     case _:
       Step.unknown(state)
 
