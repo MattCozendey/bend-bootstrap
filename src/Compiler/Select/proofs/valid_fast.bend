@@ -58,8 +58,8 @@ def size.ok(+c: Nt.Ins, +d: Nt.Ins, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps:
 def get.ok(+c: Nt.Ins, +d: Nt.Ins, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, hc: V.Ins.ok(c, 6n, fs)) -> Step(Sl.Walk.get{}, 5n, c, d, fs):
   ({==}, (inside.ok(Nt.Exp.loc{1n}, Nt.Exp.loc{2n}, Nt.Exp.loc{3n}, Nt.Exp.loc{4n}, Nt.Exp.loc{1n}, 6n, {==}, {==}, {==}, {==}, {==}), ({==}, ((({==}, (num.ok(3n, 6n, {==}), Unit{})), (C.call(y, st, ps, fs, fe, Sl.Rt.array.get(), 2n, {==}), both.ok(Nt.Exp.loc{1n}, Nt.Exp.loc{6n}, 7n, Nt.Exp.loc{5n}, 7n, y, st, ps, fs, fe, {==}, {==}, {==}, {==}))), hc))))
 
-def set.ok(+c: Nt.Ins, +d: Nt.Ins, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, hc: V.Ins.ok(c, 7n, fs), hd: V.Ins.ok(d, 9n, fs)) -> Step(Sl.Walk.set{}, 6n, c, d, fs):
-  ({==}, (inside.ok(Nt.Exp.loc{1n}, Nt.Exp.loc{2n}, Nt.Exp.loc{3n}, Nt.Exp.loc{5n}, Sl.Exp.kept(Nt.Exp.loc{4n}, Nt.Exp.loc{1n}), 7n, {==}, {==}, {==}, {==}, kept.ok(Nt.Exp.loc{4n}, Nt.Exp.loc{1n}, 7n, {==}, {==})), ({==}, ((({==}, (num.ok(3n, 7n, {==}), Unit{})), (C.call(y, st, ps, fs, fe, Sl.Rt.array.get(), 2n, {==}), (({==}, (num.ok(3n, 8n, {==}), ({==}, Unit{}))), (C.call(y, st, ps, fs, fe, Sl.Rt.array.set(), 3n, {==}), ({==}, ({==}, ({==}, (hd, both.ok(Nt.Exp.loc{8n}, Nt.Exp.loc{7n}, 9n, Nt.Exp.loc{6n}, 9n, y, st, ps, fs, fe, {==}, {==}, {==}, {==}))))))))), hc))))
+def set.ok(+c: Nt.Ins, +d: Nt.Ins, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, hc: V.Ins.ok(c, 7n, fs), hd: V.Ins.ok(d, 8n, fs)) -> Step(Sl.Walk.set{}, 6n, c, d, fs):
+  ({==}, (inside.ok(Nt.Exp.loc{1n}, Nt.Exp.loc{2n}, Nt.Exp.loc{3n}, Nt.Exp.loc{5n}, Sl.Exp.kept(Nt.Exp.loc{4n}, Nt.Exp.loc{1n}), 7n, {==}, {==}, {==}, {==}, kept.ok(Nt.Exp.loc{4n}, Nt.Exp.loc{1n}, 7n, {==}, {==})), ({==}, ((({==}, (num.ok(3n, 7n, {==}), ({==}, Unit{}))), (C.call(y, st, ps, fs, fe, Sl.Rt.array.set(), 3n, {==}), ({==}, ({==}, ({==}, (hd, (({==}, (num.ok(3n, 8n, {==}), Unit{})), (C.call(y, st, ps, fs, fe, Sl.Rt.array.get(), 2n, {==}), both.ok(Nt.Exp.loc{7n}, Nt.Exp.loc{8n}, 9n, Nt.Exp.loc{6n}, 9n, y, st, ps, fs, fe, {==}, {==}, {==}, {==}))))))))), hc))))
 
 def new.ok(+c: Nt.Ins, +d: Nt.Ins, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, hc: V.Ins.ok(c, 4n, fs), hd: V.Ins.ok(d, 5n, fs)) -> Step(Sl.Walk.new{}, 3n, c, d, fs):
   ({==}, (when.ok(Nt.Test.num{Nt.Num.nat{}}, Nt.Exp.loc{1n}, Sl.Exp.any(), Sl.Exp.when(Sl.Test.less(), Nt.Exp.loc{1n}, Sl.Exp.nat(23n), Sl.Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}})), 4n, {==}, {==}, {==},
@@ -96,7 +96,7 @@ def fast.ok(+t: Sl.Walk, +f: Nt.Fn, +n: Nat, +c: Fl.Code, +m: U32, +y: Rt.Layout
   +depth: {Nt.Fn.depth(f, V.Depths()) == Nt.Call.limit() : Nat}, +l: V.Le(n, 2n+n), +hl: V.T(Nat.is_lt(n, 2n+n)),
   step: @+i: Nt.Ins -> @+j: Nt.Ins -> V.Ins.ok(i, 1n+n, fs) -> V.Ins.ok(j, 2n+n, fs) -> Step(t, n, i, j, fs)) ->
   V.T(U.Fun.is_valid(Sl.Fun.fast(t, Fl.Block{f, Fl.Way.run{}, n, c}), fs)):
-  +k = 2n+n
+  +k = {2n+n : Nat}
   +r = Fl.Code.room(c)
   U.gen.ok(Sl.Gen.or(Codes(c, n, 1n+n), Codes(c, n, k), i => j => Sl.Walk.fast(t, i, j)), f, 1n+n, y, st, ps, fs, fe, few,
     (%Equal.sym(Nat, U.Gen.room(Sl.Gen.or(Codes(c, n, 1n+n), Codes(c, n, k), i => j => Sl.Walk.fast(t, i, j))), Nat.max(r, r),
