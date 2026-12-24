@@ -581,7 +581,7 @@ def opcodes : List (UInt8 × String × Imm) := [
 -- its offset; a branch's, whether it leaves its innermost label (depth 0) or
 -- more, and the kind of the label that it goes to; and a block's or loop's,
 -- its block type, which is also the kind of its label. A memarg's alignment
--- of 2^6 or more names another memory
+-- of 2^6 or more has the number of a memory after it
 def instrForms (x : String) (ls : List String) (bs : List UInt8) : Imm → Option (List Form × List UInt8)
   | .none => some ([.part x], bs)
   | .label => (leb s!"{x} label" bs).map fun (l, bs) =>
@@ -602,9 +602,12 @@ def instrForms (x : String) (ls : List String) (bs : List UInt8) : Imm → Optio
   | .memory => (leb s!"{x} memory index" bs).map fun (f, bs) => ([.part x, f], bs)
   | .memarg => do
     let (a, bs) ← leb s!"{x} alignment" bs
-    guard (a.value < 64)
+    guard (a.value < 128)
+    -- from 64 on, the number of the memory comes next (spec 5.4.6)
+    let (m, bs) ← if a.value < 64 then pure ([], bs) else
+      (leb s!"{x} memory index" bs).map fun (m, bs) => ([.part s!"{x} with a memory index", m], bs)
     let (o, bs) ← leb s!"{x} offset" bs
-    pure ([.part s!"{x} offset {o.value}", .part s!"{x} alignment: {a.value}", o], bs)
+    pure ([.part s!"{x} offset {o.value}", .part s!"{x} alignment: {a.value % 64}"] ++ m ++ [o], bs)
   | .blocktype =>
     match bs with
     | 0x40 :: bs => some ([.part s!"{x} empty"], bs)
