@@ -15,6 +15,7 @@ import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
 import ./table.bend as Tb
+import ./out.bend as Ou
 import ./toks.bend as Tk
 
 # Tables
@@ -41,6 +42,7 @@ def is.some(m: Maybe<&2, Ob.Place>, +j: Tb.Key(), +t: Tb.Tab(), e: {Nm.Trie.get(
 
 # a table has the name that one adds
 def add.it(+j: Tb.Key(), +t: Tb.Tab()) -> In(Added.t(Ob.Table.add(j, t)), j):
+  %Np.get.find(Ob.Place, j, t) : In(Added.t(Ob.Table.add.if(_, Nm.Name.hash(j), j, t)), j)
   is.some(Nm.Trie.get(Ob.Place, j, t), j, t, {==})
 
 def set.keep(b: Bool, +j: Tb.Key(), +t: Tb.Tab(), +q: Ob.Place, +k: Tb.Key(), e: {Sd.Name.is_eq(k, j) == b : Bool}, h: In(t, k)) -> In(Nm.Trie.set(Ob.Place, j, Some{q}, t), k):
@@ -62,6 +64,7 @@ def add.keep.if(m: Maybe<&2, Ob.Place>, +j: Tb.Key(), +t: Tb.Tab(), +k: Tb.Key()
 
 # and those that it had
 def add.keep(+j: Tb.Key(), +t: Tb.Tab(), +k: Tb.Key(), h: In(t, k)) -> In(Added.t(Ob.Table.add(j, t)), k):
+  %Np.get.find(Ob.Place, j, t) : In(Added.t(Ob.Table.add.if(_, Nm.Name.hash(j), j, t)), k)
   add.keep.if(Nm.Trie.get(Ob.Place, j, t), j, t, k, h)
 
 # Tokens
@@ -101,6 +104,7 @@ def out.uleb.go(n: Nat, +x: U32, +o: Ob.Out) -> {Ls(Ob.Out.uleb.go(n, x, o)) == 
     case 0n:
       {==}
     case 1n++p:
+      %Ou.uleb.if(p, U32.is_lt(x, 128), x, o) : {Ls(_) == Ls(o) : Tb.Tab()}
       out.leb.if(U32.is_lt(x, 128), x, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), o, out.uleb.go(p, U32.shrn(x, 7n), Ob.Out.byte(Lb.Leb.more(x), o)))
 
 def out.sleb.go(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> {Ls(Ob.Out.sleb.go(n, hi, lo, o)) == Ls(o) : Tb.Tab()}:
@@ -108,6 +112,7 @@ def out.sleb.go(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> {Ls(Ob.Out.sleb.go(n,
     case 0n:
       {==}
     case 1n++p:
+      %Ou.sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, o) : {Ls(_) == Ls(o) : Tb.Tab()}
       out.leb.if(U32.is_zero(hi) && U32.is_lt(lo, 64), lo, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o, out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), Ob.Out.byte(Lb.Leb.more(lo), o)))
 
 def out.high(+hi: U32, +o: Ob.Out) -> {Ls(Ob.Out.high(hi, o)) == Ls(o) : Tb.Tab()}:

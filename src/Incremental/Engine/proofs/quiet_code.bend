@@ -86,12 +86,12 @@ def kind.is(+p: Ob.Place, o: Ob.Obj, l: Lk.Linked) -> {Ob.Rows.kind(p, Lk.Linked
 # the member of a home, by the hash of its name
 def mem.is(s: Nt.Side, +k: Name(), ms: Me.Members()) -> {Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), Nm.Name.hash(k), Nm.Name.hash(k), k) == Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, ms) : Maybe<&2, Lk.Member>}:
   match s ms:
-    case Nt.Side.call{} Lk.Homes{_, _, _}:
-      {==}
-    case Nt.Side.value{} Lk.Homes{_, _, _}:
-      {==}
-    case Nt.Side.tree{} Lk.Homes{_, _, _}:
-      {==}
+    case Nt.Side.call{} Lk.Homes{+cs, _, _}:
+      Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, k, cs), Nm.Trie.find(Lk.Member, cs, Nm.Name.hash(k), Nm.Name.hash(k), k), Np.get.find(Lk.Member, k, cs))
+    case Nt.Side.value{} Lk.Homes{_, +vs, _}:
+      Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, k, vs), Nm.Trie.find(Lk.Member, vs, Nm.Name.hash(k), Nm.Name.hash(k), k), Np.get.find(Lk.Member, k, vs))
+    case Nt.Side.tree{} Lk.Homes{_, _, +ts}:
+      Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, k, ts), Nm.Trie.find(Lk.Member, ts, Nm.Name.hash(k), Nm.Name.hash(k), k), Np.get.find(Lk.Member, k, ts))
 
 # Hidden functions
 # ----------------

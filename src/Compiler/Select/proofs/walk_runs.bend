@@ -126,9 +126,9 @@ def tried.some(+x: Ss.Fix, +h: Ss.Here, +t: Nt.State, +xs: List<&2, A.Blk>, +z: 
 def tried(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +j: Nat, +z: Gc.Tree, +r: Nt.Res, t: Am.Tries(ds, Ss.Fix.max(x), Ss.Here.state(h), r, j, z)) -> Tried(x, h, z, r):
   match t:
     case Inl{Tuple{+t, Tuple{e, Tuple{mv, to}}}}:
-      tried.none(x, h, t, ds, z, r, e, Sf.goes(x, fine, h, live, t, ds, ds, Nd.flats.is(x, h, ds, f), mv, to, Ad.after.refl(ds)))
+      tried.none(x, h, t, ds, z, r, e, Sf.goes(x, fine, h, live, t, ds, ds, Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), mv, to, Ad.after.refl(ds)))
     case Inr{Tuple{+a, Tuple{+t, Tuple{+xs, Tuple{e, Tuple{mv, Tuple{to, Tuple{more, arr}}}}}}}}:
-      tried.some(x, h, t, xs, z, r, a, j, e, arr, Sf.goes(x, fine, h, live, t, ds, xs, Nd.flats.is(x, h, ds, f), mv, to, more))
+      tried.some(x, h, t, xs, z, r, a, j, e, arr, Sf.goes(x, fine, h, live, t, ds, xs, Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), mv, to, more))
 
 # the same for any number of steps
 def Tries(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res) -> Data:

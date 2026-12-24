@@ -23,10 +23,10 @@ def Le(-a: Nat, -b: Nat) -> Data:
 
 # a is q times 1 + c, and r more
 def Is(a: Nat, q: Nat, c: Nat, r: Nat) -> Data:
-  K.P2({a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, Le(r, c))
+  K.P2({a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, {Nat.is_le(r, c) == True{} : Bool})
 
-def le.right(+a: Nat, +b: Nat) -> Le(b, Nat.add(a, b)):
-  %K.add.comm(b, a) : Le(b, _)
+def le.right(+a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
+  %K.add.comm(b, a) : {Nat.is_le(b, _) == True{} : Bool}
   K.le.add(b, a)
 
 # n is left; it is c less r until the next unit of the quotient
@@ -34,7 +34,7 @@ def go(n: Nat, m: Nat, +d: Nat, +r: Nat, +a: Nat, +c: Nat, +e: {a == Nat.add(n, 
   Is(a, Nat.div.go(Nat.divmod.go(n, m, d, r)), c, Nat.mod.go(Nat.divmod.go(n, m, d, r))):
   match n m:
     case 0n +m0:
-      (e, (%Equal.sym(Nat, c, Nat.add(m0, r), h) : Le(r, _); le.right(m0, r)))
+      (e, (%Equal.sym(Nat, c, Nat.add(m0, r), h) : {Nat.is_le(r, _) == True{} : Bool}; le.right(m0, r)))
     case 1n++p 0n:
       +x = Nat.mul(d, 1n+c)
       go(p, r, 1n+d, 0n, a, c, Equal.trans(Nat, a, 1n+Nat.add(p, Nat.add(x, r)), Nat.add(p, Nat.add(1n+Nat.add(c, x), 0n)), e,
@@ -50,15 +50,15 @@ def divmod.is(+a: Nat, +c: Nat) -> Is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c)):
   go(a, c, 0n, 0n, a, c, Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)), Equal.sym(Nat, Nat.add(c, 0n), c, K.add.zero(c)))
 
 # no quotient but one
-def past(-G: Type, +c: Nat, +x: Nat, +r: Nat, +r2: Nat, h: Le(r, c), e: {r == Nat.add(1n+Nat.add(c, x), r2) : Nat}) -> G:
-  +g = {(%e : Le(_, c); h) : Le(Nat.add(1n+Nat.add(c, x), r2), c)}
+def past(-G: Type, +c: Nat, +x: Nat, +r: Nat, +r2: Nat, h: {Nat.is_le(r, c) == True{} : Bool}, e: {r == Nat.add(1n+Nat.add(c, x), r2) : Nat}) -> G:
+  +g = {(%e : {Nat.is_le(_, c) == True{} : Bool}; h) : {Nat.is_le(Nat.add(1n+Nat.add(c, x), r2), c) == True{} : Bool}}
   K.ff(G, Li.lin([c, x, r2], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.v{0n}}], Li.Ex.k{1n}, Li.Ex.k{0n}, {==}, (g, {==})))
 
 def uniq.up(-p: Nat, -s: Nat, -r: Nat, -r2: Nat, i: K.P2({p == s : Nat}, {r == r2 : Nat})) -> K.P2({1n+p == 1n+s : Nat}, {r == r2 : Nat}):
   (a, b) = i
   (Equal.cong(Nat, Nat, x => 1n+x, p, s, a), b)
 
-def uniq(q: Nat, +r: Nat, q2: Nat, +r2: Nat, +c: Nat, +e: {Nat.add(Nat.mul(q, 1n+c), r) == Nat.add(Nat.mul(q2, 1n+c), r2) : Nat}, +h: Le(r, c), +h2: Le(r2, c)) -> K.P2({q == q2 : Nat}, {r == r2 : Nat}):
+def uniq(q: Nat, +r: Nat, q2: Nat, +r2: Nat, +c: Nat, +e: {Nat.add(Nat.mul(q, 1n+c), r) == Nat.add(Nat.mul(q2, 1n+c), r2) : Nat}, +h: {Nat.is_le(r, c) == True{} : Bool}, +h2: {Nat.is_le(r2, c) == True{} : Bool}) -> K.P2({q == q2 : Nat}, {r == r2 : Nat}):
   match q q2:
     case 0n 0n:
       ({==}, e)
@@ -73,7 +73,7 @@ def uniq(q: Nat, +r: Nat, q2: Nat, +r2: Nat, +c: Nat, +e: {Nat.add(Nat.mul(q, 1n
         Equal.trans(Nat, Nat.add(Nat.add(x, r), 1n+c), Nat.add(1n+Nat.add(c, x), r), Nat.add(Nat.add(y, r2), 1n+c), Li.lineq([x, r, c], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, {==}),
           Equal.trans(Nat, Nat.add(1n+Nat.add(c, x), r), Nat.add(1n+Nat.add(c, y), r2), Nat.add(Nat.add(y, r2), 1n+c), e, Li.lineq([c, y, r2], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==})))), h, h2))
 
-def divmod.two(+a: Nat, +q: Nat, +c: Nat, +r: Nat, +e: {a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, +h: Le(r, c), j: Is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c))) -> K.P2({Nat.div(a, 1n+c) == q : Nat}, {Nat.mod(a, 1n+c) == r : Nat}):
+def divmod.two(+a: Nat, +q: Nat, +c: Nat, +r: Nat, +e: {a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, +h: {Nat.is_le(r, c) == True{} : Bool}, j: Is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c))) -> K.P2({Nat.div(a, 1n+c) == q : Nat}, {Nat.mod(a, 1n+c) == r : Nat}):
   (f, g) = j
   uniq(Nat.div(a, 1n+c), Nat.mod(a, 1n+c), q, r, c, Equal.trans(Nat, Nat.add(Nat.mul(Nat.div(a, 1n+c), 1n+c), Nat.mod(a, 1n+c)), a, Nat.add(Nat.mul(q, 1n+c), r), Equal.sym(Nat, a, Nat.add(Nat.mul(Nat.div(a, 1n+c), 1n+c), Nat.mod(a, 1n+c)), f), e), g, h)
 
@@ -143,30 +143,30 @@ def ge.le(a: Nat, b: Nat) -> {Cmp.is_ge(Nat.cmp(a, b)) == Nat.is_le(b, a) : Bool
 def Goes(+w: Nat, +n: Nat, +b: Nat) -> Bool:
   Bool.or(Bool.not(N.fits(w, n)), Cmp.is_ge(Word.cmp(w, N.from(w, n), N.from(w, b))))
 
-def le.other(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> Le(b, a):
+def le.other(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> {Nat.is_le(b, a) == True{} : Bool}:
   match a b:
     case 0n 0n:
       {==}
     case 0n 1n+(+q):
-      K.ft(Le(1n+q, 0n), h)
+      K.ft({Nat.is_le(1n+q, 0n) == True{} : Bool}, h)
     case 1n+_ 0n:
       {==}
     case 1n+p 1n+q:
       le.other(p, q, h)
 
-def le.total(+a: Nat, +b: Nat, c: Bool, e: {Nat.is_le(a, b) == c : Bool}) -> Either<&2, &2, Le(a, b), Le(b, a)>:
+def le.total(+a: Nat, +b: Nat, c: Bool, e: {Nat.is_le(a, b) == c : Bool}) -> Either<&2, &2, {Nat.is_le(a, b) == True{} : Bool}, {Nat.is_le(b, a) == True{} : Bool}>:
   match c:
     case True{}:
       Inl{e}
     case False{}:
       Inr{le.other(a, b, e)}
 
-def goes.past(+w: Nat, +n: Nat, +b: Nat, +hb: {N.fits(w, b) == True{} : Bool}, e: {N.fits(w, n) == False{} : Bool}, t: Either<&2, &2, Le(b, n), Le(n, b)>) -> Le(b, n):
+def goes.past(+w: Nat, +n: Nat, +b: Nat, +hb: {N.fits(w, b) == True{} : Bool}, e: {N.fits(w, n) == False{} : Bool}, t: Either<&2, &2, {Nat.is_le(b, n) == True{} : Bool}, {Nat.is_le(n, b) == True{} : Bool}>) -> {Nat.is_le(b, n) == True{} : Bool}:
   match t:
     case Inl{h}:
       h
     case Inr{+h}:
-      K.ft(Le(b, n), (%N.fits.le(w, n, b, h, hb) : {_ == False{} : Bool}; e))
+      K.ft({Nat.is_le(b, n) == True{} : Bool}, (%N.fits.le(w, n, b, h, hb) : {_ == False{} : Bool}; e))
 
 def goes.if(f: Bool, +w: Nat, +n: Nat, +b: Nat, +hb: {N.fits(w, b) == True{} : Bool}, +e: {N.fits(w, n) == f : Bool}) -> {Bool.or(Bool.not(f), Cmp.is_ge(Word.cmp(w, N.from(w, n), N.from(w, b)))) == Nat.is_le(b, n) : Bool}:
   match f:
@@ -226,16 +226,16 @@ def more(+o: Bool, +a: Nat, +m: Nat, +r: Nat, h: {a == Nat.add(m, r) : Nat}) -> 
   %Equal.sym(Nat, Q.bit(o, r), Nat.add(one(o), Nat.add(r, r)), bit.sum(o, r)) : {Nat.add(one(o), Nat.add(Nat.add(m, r), Nat.add(m, r))) == Nat.add(Nat.add(m, m), _) : Nat}
   Li.lineq([one(o), m, r], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}, {==})
 
-def le.less(c: Nat, n: Nat, h: {Nat.is_le(1n+c, n) == False{} : Bool}) -> Le(n, c):
+def le.less(c: Nat, n: Nat, h: {Nat.is_le(1n+c, n) == False{} : Bool}) -> {Nat.is_le(n, c) == True{} : Bool}:
   match c n:
     case +c0 0n:
       K.le.of_zero(c0)
     case 0n 1n+(+q):
-      K.ft(Le(1n+q, 0n), (%K.le.of_zero(q) : {_ == False{} : Bool}; h))
+      K.ft({Nat.is_le(1n+q, 0n) == True{} : Bool}, (%K.le.of_zero(q) : {_ == False{} : Bool}; h))
     case 1n+p 1n+q:
       le.less(p, q, h)
 
-def one.le(o: Bool) -> Le(one(o), 1n):
+def one.le(o: Bool) -> {Nat.is_le(one(o), 1n) == True{} : Bool}:
   match o:
     case True{}:
       {==}
@@ -243,11 +243,11 @@ def one.le(o: Bool) -> Le(one(o), 1n):
       {==}
 
 # what is left of n = bit(o, r) after 1 + c went in
-def rest.le(+o: Bool, +r: Nat, +c: Nat, +t: Nat, h: Le(r, c), +e: {Nat.add(1n+c, t) == Q.bit(o, r) : Nat}) -> Le(t, c):
-  +g = {(%Equal.sym(Nat, Nat.add(1n+c, t), Q.bit(o, r), e) : Le(_, Nat.add(one(o), Nat.add(r, r))); (%Equal.sym(Nat, Q.bit(o, r), Nat.add(one(o), Nat.add(r, r)), bit.sum(o, r)) : Le(_, Nat.add(one(o), Nat.add(r, r))); K.le.refl(Nat.add(one(o), Nat.add(r, r))))) : Le(Nat.add(1n+c, t), Nat.add(one(o), Nat.add(r, r)))}
+def rest.le(+o: Bool, +r: Nat, +c: Nat, +t: Nat, h: {Nat.is_le(r, c) == True{} : Bool}, +e: {Nat.add(1n+c, t) == Q.bit(o, r) : Nat}) -> {Nat.is_le(t, c) == True{} : Bool}:
+  +g = {(%Equal.sym(Nat, Nat.add(1n+c, t), Q.bit(o, r), e) : {Nat.is_le(_, Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}; (%Equal.sym(Nat, Q.bit(o, r), Nat.add(one(o), Nat.add(r, r)), bit.sum(o, r)) : {Nat.is_le(_, Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}; K.le.refl(Nat.add(one(o), Nat.add(r, r))))) : {Nat.is_le(Nat.add(1n+c, t), Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}}
   Li.lin([c, t, one(o), r], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{1n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.v{0n}}], Li.Ex.v{1n}, Li.Ex.v{0n}, {==}, (g, (one.le(o), (h, {==}))))
 
-def next(g: Bool, +o: Bool, +a: Nat, +q: Nat, +c: Nat, +r: Nat, +h: {a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, +l: Le(r, c), +e: {Nat.is_le(1n+c, Q.bit(o, r)) == g : Bool}) -> Is(Q.bit(o, a), Q.bit(g, q), c, Left(g, Q.bit(o, r), 1n+c)):
+def next(g: Bool, +o: Bool, +a: Nat, +q: Nat, +c: Nat, +r: Nat, +h: {a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, +l: {Nat.is_le(r, c) == True{} : Bool}, +e: {Nat.is_le(1n+c, Q.bit(o, r)) == g : Bool}) -> Is(Q.bit(o, a), Q.bit(g, q), c, Left(g, Q.bit(o, r), 1n+c)):
   match g:
     case True{}:
       +n = Q.bit(o, r)
@@ -359,32 +359,32 @@ def u32.words(+a: Nat, +c: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.
 # Bounds
 # ------
 
-def le.mul(q: Nat, +c: Nat) -> Le(q, Nat.mul(q, 1n+c)):
+def le.mul(q: Nat, +c: Nat) -> {Nat.is_le(q, Nat.mul(q, 1n+c)) == True{} : Bool}:
   match q:
     case 0n:
       {==}
     case 1n++p:
       K.le.trans(p, Nat.mul(p, 1n+c), Nat.add(c, Nat.mul(p, 1n+c)), le.mul(p, c), le.right(c, Nat.mul(p, 1n+c)))
 
-def div.is(+a: Nat, +q: Nat, +c: Nat, +r: Nat, i: Is(a, q, c, r)) -> K.P2(Le(q, a), Le(r, a)):
+def div.is(+a: Nat, +q: Nat, +c: Nat, +r: Nat, i: Is(a, q, c, r)) -> K.P2({Nat.is_le(q, a) == True{} : Bool}, {Nat.is_le(r, a) == True{} : Bool}):
   (+h, _) = i
   +m = Nat.mul(q, 1n+c)
-  (K.le.trans(q, m, a, le.mul(q, c), (%Equal.sym(Nat, a, Nat.add(m, r), h) : Le(m, _); K.le.add(m, r))), (%Equal.sym(Nat, a, Nat.add(m, r), h) : Le(r, _); le.right(m, r)))
+  (K.le.trans(q, m, a, le.mul(q, c), (%Equal.sym(Nat, a, Nat.add(m, r), h) : {Nat.is_le(m, _) == True{} : Bool}; K.le.add(m, r))), (%Equal.sym(Nat, a, Nat.add(m, r), h) : {Nat.is_le(r, _) == True{} : Bool}; le.right(m, r)))
 
 # neither is more than the number
-def div.le(+a: Nat, b: Nat) -> Le(Nat.div(a, b), a):
+def div.le(+a: Nat, b: Nat) -> {Nat.is_le(Nat.div(a, b), a) == True{} : Bool}:
   match b:
     case 0n:
       K.le.of_zero(a)
     case 1n+(+c):
-      K.p2.fst(Le(Nat.div(a, 1n+c), a), Le(Nat.mod(a, 1n+c), a), div.is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c), divmod.is(a, c)))
+      K.p2.fst({Nat.is_le(Nat.div(a, 1n+c), a) == True{} : Bool}, {Nat.is_le(Nat.mod(a, 1n+c), a) == True{} : Bool}, div.is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c), divmod.is(a, c)))
 
-def mod.le(+a: Nat, b: Nat) -> Le(Nat.mod(a, b), a):
+def mod.le(+a: Nat, b: Nat) -> {Nat.is_le(Nat.mod(a, b), a) == True{} : Bool}:
   match b:
     case 0n:
       K.le.refl(a)
     case 1n+(+c):
-      K.p2.snd(Le(Nat.div(a, 1n+c), a), Le(Nat.mod(a, 1n+c), a), div.is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c), divmod.is(a, c)))
+      K.p2.snd({Nat.is_le(Nat.div(a, 1n+c), a) == True{} : Bool}, {Nat.is_le(Nat.mod(a, 1n+c), a) == True{} : Bool}, div.is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c), divmod.is(a, c)))
 
 def div.fits(+w: Nat, +a: Nat, +b: Nat, h: {N.fits(w, a) == True{} : Bool}) -> {N.fits(w, Nat.div(a, b)) == True{} : Bool}:
   N.fits.le(w, Nat.div(a, b), a, div.le(a, b), h)
@@ -480,25 +480,25 @@ def top.fits(+k: Nat, e: {32n == k : Nat}) -> {N.fits(64n, Q.times2(k, 1n)) == T
   %Equal.sym(Nat, 32n, k, e) : {N.fits(Nat.add(_, 32n), Q.times2(k, 1n)) == True{} : Bool}
   A.fits.times2(k, 32n, 1n, {==})
 
-def top.most(+k: Nat, +a: Nat, e: {32n == k : Nat}, h: {N.fits(32n, a) == True{} : Bool}) -> Le(1n+a, Q.times2(k, 1n)):
+def top.most(+k: Nat, +a: Nat, e: {32n == k : Nat}, h: {N.fits(32n, a) == True{} : Bool}) -> {Nat.is_le(1n+a, Q.times2(k, 1n)) == True{} : Bool}:
   +g = {U.mul.le(k, a, 1n, (%e : {N.fits(_, a) == True{} : Bool}; h)) : {Nat.is_le(Nat.mul(1n+a, 1n), Q.times2(k, 1n)) == True{} : Bool}}
-  %Li.mul.one(1n+a) : Le(_, Q.times2(k, 1n))
+  %Li.mul.one(1n+a) : {Nat.is_le(_, Q.times2(k, 1n)) == True{} : Bool}
   g
 
 # FACT: by 2^32, in place of 0
-def over(+a: Nat, +c: Nat, +h: Le(1n+a, 1n+c)) -> K.P2({Nat.div(a, 1n+c) == 0n : Nat}, {Nat.mod(a, 1n+c) == a : Nat}):
+def over(+a: Nat, +c: Nat, +h: {Nat.is_le(1n+a, 1n+c) == True{} : Bool}) -> K.P2({Nat.div(a, 1n+c) == 0n : Nat}, {Nat.mod(a, 1n+c) == a : Nat}):
   divmod.of(a, 0n, c, a, ({==}, h))
 
 def quot.top(+k: Nat, +a: Nat, +e: {32n == k : Nat}, +ha: {N.fits(32n, a) == True{} : Bool}) -> {H.Quot(0, U.U(a), 1, 0) == H.W64(0, 0) : Word(64n)}:
   +c = K.pred(Q.times2(k, 1n))
   +p = top.pred(k, 0n)
-  +o = {over(a, c, (%p : Le(1n+a, _); top.most(k, a, e, ha))) : K.P2({Nat.div(a, 1n+c) == 0n : Nat}, {Nat.mod(a, 1n+c) == a : Nat})}
+  +o = {over(a, c, (%p : {Nat.is_le(1n+a, _) == True{} : Bool}; top.most(k, a, e, ha))) : K.P2({Nat.div(a, 1n+c) == 0n : Nat}, {Nat.mod(a, 1n+c) == a : Nat})}
   Equal.trans(Word(64n), H.Quot(0, U.U(a), 1, 0), H.W64(0, U.U(Nat.div(a, 1n+c))), H.W64(0, 0), quot.of(a, c, 1, 0, ha, (%p : {N.fits(64n, _) == True{} : Bool}; top.fits(k, e)), (%p : {H.W64(1, 0) == N.from(64n, _) : Word(64n)}; top.word(k, e))),
     Equal.cong(Nat, Word(64n), n => H.W64(0, U.U(n)), Nat.div(a, 1n+c), 0n, K.p2.fst({Nat.div(a, 1n+c) == 0n : Nat}, {Nat.mod(a, 1n+c) == a : Nat}, o)))
 
 def rest.top(+k: Nat, +a: Nat, +e: {32n == k : Nat}, +ha: {N.fits(32n, a) == True{} : Bool}) -> {H.Rest(0, U.U(a), 1, 0) == H.W64(0, U.U(a)) : Word(64n)}:
   +c = K.pred(Q.times2(k, 1n))
   +p = top.pred(k, 0n)
-  +o = {over(a, c, (%p : Le(1n+a, _); top.most(k, a, e, ha))) : K.P2({Nat.div(a, 1n+c) == 0n : Nat}, {Nat.mod(a, 1n+c) == a : Nat})}
+  +o = {over(a, c, (%p : {Nat.is_le(1n+a, _) == True{} : Bool}; top.most(k, a, e, ha))) : K.P2({Nat.div(a, 1n+c) == 0n : Nat}, {Nat.mod(a, 1n+c) == a : Nat})}
   Equal.trans(Word(64n), H.Rest(0, U.U(a), 1, 0), H.W64(0, U.U(Nat.mod(a, 1n+c))), H.W64(0, U.U(a)), rest.of(a, c, 1, 0, ha, (%p : {N.fits(64n, _) == True{} : Bool}; top.fits(k, e)), (%p : {H.W64(1, 0) == N.from(64n, _) : Word(64n)}; top.word(k, e))),
     Equal.cong(Nat, Word(64n), n => H.W64(0, U.U(n)), Nat.mod(a, 1n+c), a, K.p2.snd({Nat.div(a, 1n+c) == 0n : Nat}, {Nat.mod(a, 1n+c) == a : Nat}, o)))

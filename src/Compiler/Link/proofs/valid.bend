@@ -7,6 +7,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/valid.bend as Vd
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/head.bend as Nh
 import ../../Runtime/impl.bend as Rt
 import ../../Emit/impl.bend as Em
 import ../../Module/impl.bend as Md
@@ -115,11 +116,12 @@ def small(+x: U32, +m: Nat, h: {Nat.is_lt(U32.to_nat(x), m) == True{} : Bool}, f
   small.bits(N.from(27n, i))
 
 def limit.fits() -> {N.fits(32n, 2n+Nt.Fun.limit()) == True{} : Bool}:
-  {==}
+  %{{==} : {Nat.add(16n, 16n) == 32n : Nat}} : {N.fits(_, 2n+Nt.Fun.limit()) == True{} : Bool}
+  Nh.limit.fits.at(16n)
 
 # the types of a module, as a code sees them
 def types(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> Fi.Types(Ad.Cx{Cn(w, fs, a, r, ns), n, Ad.Lim.none{}}, w):
-  (cn.ts(w, fs, a, r, ns), N.fits.le(32n, 2n+w, 2n+Nt.Fun.limit(), h, limit.fits()))
+  (cn.ts(w, fs, a, r, ns), N.fits.le(32n, 2n+w, 2n+Nt.Fun.limit(), K.le.both(1n+w, 1n+Nt.Fun.limit(), K.le.both(w, Nt.Fun.limit(), h)), limit.fits()))
 
 # x is the number of a function of m words
 def sig(+w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +x: U32, +f: Nt.Fn, +m: Nat, +c: Nt.Ins, ht: Fi.Types(Ad.Cx{Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, Ad.Lim.none{}}, w),
@@ -170,9 +172,11 @@ def all.at(gs: List<&2, Nt.Fun>, i: Nat, +d: Nt.Fun, +fs: List<&2, Nt.Fun>, +ds:
       +g = {Nt.Fun{f, n, c} : Nt.Fun}
       +v = Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, ds, Nt.Fn.depth(f, ds))
       %K.some.inj(Nt.Fun, g, d, e) : K.P2({Nt.Fun.all_valid([_], fs, ds) == True{} : Bool}, {Fi.Below([_], w) == True{} : Bool})
-      (K.and.i(v, True{}, K.and.l(v, Nt.Fun.all_valid(rest, fs, ds), h), {==}), K.and.i(Nat.is_lt(n, w), True{}, K.and.l(Nat.is_lt(n, w), Fi.Below(rest, w), b), {==}))
+      +no = Nt.Fun.all_valid(Nil{}, fs, ds)
+      +h2 = {(%Nh.all.con(f, n, c, rest, fs, ds) : {_ == True{} : Bool}; h) : {v && Nt.Fun.all_valid(rest, fs, ds) == True{} : Bool}}
+      ((%Equal.sym(Bool, Nt.Fun.all_valid([g], fs, ds), v && no, Nh.all.con(f, n, c, Nil{}, fs, ds)) : {_ == True{} : Bool}; K.and.i(v, no, K.and.l(v, Nt.Fun.all_valid(rest, fs, ds), h2), {==})), K.and.i(Nat.is_lt(n, w), True{}, K.and.l(Nat.is_lt(n, w), Fi.Below(rest, w), b), {==}))
     case Con{Nt.Fun{+f, +n, +c}, +rest} 1n+j:
-      all.at(rest, j, d, fs, ds, w, e, K.and.r(Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, ds, Nt.Fn.depth(f, ds)), Nt.Fun.all_valid(rest, fs, ds), h), K.and.r(Nat.is_lt(n, w), Fi.Below(rest, w), b))
+      all.at(rest, j, d, fs, ds, w, e, K.and.r(Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, ds, Nt.Fn.depth(f, ds)), Nt.Fun.all_valid(rest, fs, ds), (%Nh.all.con(f, n, c, rest, fs, ds) : {_ == True{} : Bool}; h)), K.and.r(Nat.is_lt(n, w), Fi.Below(rest, w), b))
 
 # the code of alloc and run
 def alloc.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, h: {V.Cn.sig(Cn(w, fs, a, r, ns), U32.from_nat(Rt.Rt.alloc())) == Some{It.Ty{1n, True{}}} : Maybe<&2, It.Ty>}) -> Bo.Fine(Lo.Low.fn(Md.Export.alloc(), n), Cn(w, fs, a, r, ns)):

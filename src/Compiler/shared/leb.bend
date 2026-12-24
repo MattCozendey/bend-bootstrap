@@ -14,12 +14,18 @@ def Leb.if(~T: Data, ~put: U32 -> List<&2, T> -> List<&2, T>, last: Bool, +b: U3
       put(U32.or(b, 128), more(r))
 
 # the unsigned number x, in at most n bytes, then r
-def Leb.unsigned.go(~T: Data, ~put: U32 -> List<&2, T> -> List<&2, T>, n: Nat, +x: U32, r: List<&2, T>) -> List<&2, T>:
-  match n:
-    case 0n:
+def Leb.unsigned.at(~T: Data, ~put: U32 -> List<&2, T> -> List<&2, T>, n: Nat, last: Bool, +x: U32, r: List<&2, T>) -> List<&2, T>:
+  match n last:
+    case 0n _:
       r
-    case 1n+p:
-      Leb.if(~T, ~put, U32.is_lt(x, 128), U32.and(x, 127), r, s => Leb.unsigned.go(~T, ~put, p, U32.shrn(x, 7n), s))
+    case 1n+_ True{}:
+      put(U32.and(x, 127), r)
+    case 1n+p False{}:
+      +y = U32.shrn(x, 7n)
+      put(U32.or(U32.and(x, 127), 128), Leb.unsigned.at(~T, ~put, p, U32.is_lt(y, 128), y, r))
+
+def Leb.unsigned.go(~T: Data, ~put: U32 -> List<&2, T> -> List<&2, T>, n: Nat, +x: U32, r: List<&2, T>) -> List<&2, T>:
+  Leb.unsigned.at(~T, ~put, n, U32.is_lt(x, 128), x, r)
 
 def Leb.unsigned(~T: Data, ~put: U32 -> List<&2, T> -> List<&2, T>, x: U32, r: List<&2, T>) -> List<&2, T>:
   Leb.unsigned.go(~T, ~put, 5n, x, r)
@@ -30,12 +36,19 @@ def Leb.next(hi: U32, lo: U32) -> U32:
 
 # the signed number of 64 bits whose halves are hi and lo, and which is not
 # negative, in at most n bytes, then r
-def Leb.signed.go(~T: Data, ~put: U32 -> List<&2, T> -> List<&2, T>, n: Nat, +hi: U32, +lo: U32, r: List<&2, T>) -> List<&2, T>:
-  match n:
-    case 0n:
+def Leb.signed.at(~T: Data, ~put: U32 -> List<&2, T> -> List<&2, T>, n: Nat, last: Bool, +hi: U32, +lo: U32, r: List<&2, T>) -> List<&2, T>:
+  match n last:
+    case 0n _:
       r
-    case 1n+p:
-      Leb.if(~T, ~put, U32.is_zero(hi) && U32.is_lt(lo, 64), U32.and(lo, 127), r, s => Leb.signed.go(~T, ~put, p, U32.shrn(hi, 7n), Leb.next(hi, lo), s))
+    case 1n+_ True{}:
+      put(U32.and(lo, 127), r)
+    case 1n+p False{}:
+      +h = U32.shrn(hi, 7n)
+      +l = Leb.next(hi, lo)
+      put(U32.or(U32.and(lo, 127), 128), Leb.signed.at(~T, ~put, p, U32.is_zero(h) && U32.is_lt(l, 64), h, l, r))
+
+def Leb.signed.go(~T: Data, ~put: U32 -> List<&2, T> -> List<&2, T>, n: Nat, +hi: U32, +lo: U32, r: List<&2, T>) -> List<&2, T>:
+  Leb.signed.at(~T, ~put, n, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, r)
 
 def Leb.signed(~T: Data, ~put: U32 -> List<&2, T> -> List<&2, T>, hi: U32, lo: U32, r: List<&2, T>) -> List<&2, T>:
   Leb.signed.go(~T, ~put, 10n, hi, lo, r)

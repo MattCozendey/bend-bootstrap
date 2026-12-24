@@ -22,7 +22,8 @@ def Depths() -> List<&2, Nat>:
   [7n, 4n, 2n, 0n, 14n, 14n, 14n, 0n, 0n, 0n, 1n, 2n, 0n, 1n, 1n, 3n, 1n, 3n, 0n, 3n, 0n, 14n, 14n, 4n, 14n, 14n, 14n, 7n, 6n, 6n, 5n, 4n,
     14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 0n, 0n,
     14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n,
-    0n, 0n, 0n, 1n, 1n, 0n, 2n, 0n, 2n, 1n, 0n, 2n, 2n, 2n, 1n, 0n, 0n, 0n, 0n, 0n, 1n]
+    0n, 0n, 0n, 1n, 1n, 0n, 2n, 1n, 2n, 1n, 0n, 2n, 2n, 2n, 1n, 0n, 0n, 0n, 0n, 0n, 1n,
+    0n, 1n, 4n, 1n, 0n, 0n, 0n, 0n, 1n]
 
 # the expression e, in a code that has bound n locals
 def Exp.ok(e: Nt.Exp, +n: Nat) -> Data:

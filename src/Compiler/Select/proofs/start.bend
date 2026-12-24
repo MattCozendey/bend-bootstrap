@@ -40,13 +40,14 @@ def same.eq(xs: List<&2, Nt.Wd>, ys: List<&2, Nt.Wd>, h: Same(xs, ys)) -> {xs ==
 # y stands for the layout of a module: the kernel in Lean counts each number up when there is no
 # variable
 def regs.of(+y: Rt.Layout, +e: {Rt.Layout.main() == y : Rt.Layout}) -> Same(Ls.Start.regs(), Gc.Regs.words(Gc.Start.regs(y))):
-  +eo = {(%e : {Rt.Old.start() == Rt.Layout.old(_) : Nat}; {==}) : {Rt.Old.start() == Rt.Layout.old(y) : Nat}}
-  +ek = {(%e : {Rt.Old.slack() == Rt.Layout.slack(_) : Nat}; {==}) : {Rt.Old.slack() == Rt.Layout.slack(y) : Nat}}
+  +eo = {(%e : {Rt.Old.start() == Rt.Layout.old(_) : Nat}; K.prev.eq(Rt.Old.start(), Rt.Layout.old(Rt.Layout.main()), {==})) : {Rt.Old.start() == Rt.Layout.old(y) : Nat}}
+  +ek = {(%e : {Rt.Old.slack() == Rt.Layout.slack(_) : Nat}; K.prev.eq(Rt.Old.slack(), Rt.Layout.slack(Rt.Layout.main()), {==})) : {Rt.Old.slack() == Rt.Layout.slack(y) : Nat}}
   +ep = {(%e : {Rt.Start.pages() == Rt.Layout.pages(_) : Nat}; {==}) : {Rt.Start.pages() == Rt.Layout.pages(y) : Nat}}
   +old = {(%eo : {Nt.Wd.adr{Rt.Old.start()} == Nt.Wd.adr{_} : Nt.Wd}; {==}) : {Nt.Wd.adr{Rt.Old.start()} == Nt.Wd.adr{Rt.Layout.old(y)} : Nt.Wd}}
   +full = {(%eo : {Nt.Wd.adr{Nat.add(Rt.Old.slack(), Rt.Old.start())} == Nt.Wd.adr{Nat.add(Rt.Layout.slack(y), _)} : Nt.Wd}; %ek : {Nt.Wd.adr{Nat.add(Rt.Old.slack(), Rt.Old.start())} == Nt.Wd.adr{Nat.add(_, Rt.Old.start())} : Nt.Wd}; {==}) : {Nt.Wd.adr{Nat.add(Rt.Old.slack(), Rt.Old.start())} == Nt.Wd.adr{Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y))} : Nt.Wd}}
+  +lim = {(%e : {Rt.Nursery.lim() == Rt.Layout.lim(_) : Nat}; K.prev.eq(Rt.Nursery.lim(), Rt.Layout.lim(Rt.Layout.main()), {==})) : {Rt.Nursery.lim() == Rt.Layout.lim(y) : Nat}}
   ((%e : {Nt.Wd.adr{Rt.Nursery.start()} == Nt.Wd.adr{Rt.Layout.start(_)} : Nt.Wd}; {==}),
-    ((%e : {Nt.Wd.adr{Rt.Nursery.lim()} == Nt.Wd.adr{Rt.Layout.lim(_)} : Nt.Wd}; {==}),
+    ((%lim : {Nt.Wd.adr{Rt.Nursery.lim()} == Nt.Wd.adr{_} : Nt.Wd}; {==}),
       (old, (full, (old, (full,
         ((%ep : {Nt.Wd.adr{Nat.mul(Rt.Start.pages(), Nt.Page.words())} == Nt.Wd.adr{Nat.mul(_, Nt.Page.words())} : Nt.Wd}; {==}),
           ({==}, Unit{}))))))))
@@ -57,4 +58,5 @@ def regs.main() -> {Ls.Start.regs() == Gc.Regs.words(Gc.Start.regs(Rt.Layout.mai
 
 # the most pages of a memory, as the laws of Select and those of the heap have it
 def pages.most() -> {U32.to_nat(Gc.Pages.most()) == 65536n : Nat}:
-  {==}
+  %{{==} : {65536 == Gc.Pages.most() : U32}} : {U32.to_nat(_) == 65536n : Nat}
+  K.most.number()

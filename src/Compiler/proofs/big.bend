@@ -150,11 +150,20 @@ def sum.le(+a: U32, +r: U32, +k: U32, +m: U32, +n: Nat, e: {U32.to_nat(a) == n :
   %Equal.sym(Nat, Nat.mul(8n, U32.to_nat(t)), U32.to_nat(Nm.Times(8n, t)), Nm.lit.mul(8n, t, f4)) : Li.Le(_, U32.to_nat(m))
   Nm.lit.le(Nm.Times(8n, t), m, le)
 
+# 32 times u, as 4 times 8 times u: so fewer sums tell that each has 32 bits
+def Times32(+u: U32) -> U32:
+  Nm.Times(4n, Nm.Times(8n, u))
+
+def times32(+u: U32, f8: {Nm.Times.fits(8n, u) == True{} : Bool}, f4: {Nm.Times.fits(4n, Nm.Times(8n, u)) == True{} : Bool}) -> {Nat.mul(32n, U32.to_nat(u)) == U32.to_nat(Times32(u)) : Nat}:
+  %{Li.mul.mul(4n, 8n, U32.to_nat(u)) : {Nat.mul(4n, Nat.mul(8n, U32.to_nat(u))) == Nat.mul(32n, U32.to_nat(u)) : Nat}} : {_ == U32.to_nat(Times32(u)) : Nat}
+  %Equal.sym(Nat, Nat.mul(8n, U32.to_nat(u)), U32.to_nat(Nm.Times(8n, u)), Nm.lit.mul(8n, u, f8)) : {Nat.mul(4n, _) == U32.to_nat(Times32(u)) : Nat}
+  Nm.lit.mul(4n, Nm.Times(8n, u), f4)
+
 # the same with 32 times u for m, below c
-def under(+a: U32, +r: U32, +k: U32, +u: U32, +n: Nat, +c: Nat, fits: {Nm.Times.fits(32n, u) == True{} : Bool}, le: Li.Le(Nat.mul(32n, U32.to_nat(u)), c),
-  h: Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), U32.to_nat(Nm.Times(32n, u)))) -> Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), c):
+def under(+a: U32, +r: U32, +k: U32, +u: U32, +n: Nat, +c: Nat, f8: {Nm.Times.fits(8n, u) == True{} : Bool}, f4: {Nm.Times.fits(4n, Nm.Times(8n, u)) == True{} : Bool}, le: Li.Le(Nat.mul(32n, U32.to_nat(u)), c),
+  h: Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), U32.to_nat(Times32(u)))) -> Li.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), c):
   +x = Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k))))
-  Si.le.trans(x, Nat.mul(32n, U32.to_nat(u)), c, (%Equal.sym(Nat, Nat.mul(32n, U32.to_nat(u)), U32.to_nat(Nm.Times(32n, u)), Nm.lit.mul(32n, u, fits)) : Li.Le(x, _); h : Li.Le(x, Nat.mul(32n, U32.to_nat(u)))), le)
+  Si.le.trans(x, Nat.mul(32n, U32.to_nat(u)), c, (%Equal.sym(Nat, Nat.mul(32n, U32.to_nat(u)), U32.to_nat(Times32(u)), times32(u, f8, f4)) : Li.Le(x, _); h : Li.Le(x, Nat.mul(32n, U32.to_nat(u)))), le)
 
 def counted() -> Li.Le(Nat.mul(32n, U32.to_nat(393856)), 16777216n):
   all(U32.to_nat(131328), U32.to_nat(131328), U32.to_nat(131200), 16777216n, 12574720n, 8372224n, 4173824n, U32.to_nat(393856), first(), second(), third(), {==}, {==}, {==},
@@ -163,4 +172,4 @@ def counted() -> Li.Le(Nat.mul(32n, U32.to_nat(393856)), 16777216n):
 # what every run needs is in what every program gets. 262144: the room that the optimizer
 # allows for a block (Build/program.bend: prog.room); 1051000: Select/proofs/spec.bend, Need.words
 def enough() -> Li.Le(Nat.mul(8n, Nat.add(24n, Nat.add(Nat.mul(2n, U32.to_nat(262144)), U32.to_nat(1051000)))), 16777216n):
-  under(24, 262144, 1051000, 393856, 24n, 16777216n, {==}, counted(), sum.le(24, 262144, 1051000, Nm.Times(32n, 393856), 24n, {==}, {==}, {==}, {==}, {==}, {==}))
+  under(24, 262144, 1051000, 393856, 24n, 16777216n, {==}, {==}, counted(), sum.le(24, 262144, 1051000, Times32(393856), 24n, {==}, {==}, {==}, {==}, {==}, {==}))

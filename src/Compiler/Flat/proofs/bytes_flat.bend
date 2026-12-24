@@ -26,7 +26,7 @@ def Wd(n: Nat, es: List<&2, Nt.Exp>, a: Fl.Atom) -> Nt.Exp:
   Sl.Atom.exp(Sl.Env{n, es}, a)
 
 # what new cells take at most before a call
-def late.le(late: Bool, +r: Nat, +o: Nat) -> Le(By.Late(late, r, o), 5n+Nat.add(r, o)):
+def late.le(late: Bool, +r: Nat, +o: Nat) -> {Nat.is_le(By.Late(late, r, o), 5n+Nat.add(r, o)) == True{} : Bool}:
   match late:
     case False{}:
       {==}

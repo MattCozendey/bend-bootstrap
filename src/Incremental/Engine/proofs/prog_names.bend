@@ -128,6 +128,7 @@ def add.if(m: Maybe<&2, Ob.Place>, +j: Name(), +k: Name(), +t: Tab(), h: T(Fair(
 
 # LEMMA: a table with one name more
 def add(+j: Name(), +k: Name(), +t: Tab(), h: T(Fair(t, k))) -> T(Fair(Wo.Added.t(Ob.Table.add(j, t)), k)):
+  %Np.get.find(Ob.Place, j, t) : T(Fair(Wo.Added.t(Ob.Table.add.if(_, Nm.Name.hash(j), j, t)), k))
   add.if(Nm.Trie.get(Ob.Place, j, t), j, k, t, h)
 
 # Tokens

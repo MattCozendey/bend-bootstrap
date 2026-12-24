@@ -31,7 +31,8 @@ import ./run_memory.bend as Rm
 # ---------
 
 def most.eq() -> {U32.to_nat(Gc.Pages.most()) == 65536n : Nat}:
-  {==}
+  %{{==} : {65536 == Gc.Pages.most() : U32}} : {U32.to_nat(_) == 65536n : Nat}
+  K.most.number()
 
 def most.of(+max: Nat, few: Sp.Pages.fit(max)) -> Gc.Le(max, U32.to_nat(Gc.Pages.most())):
   %Equal.sym(Nat, U32.to_nat(Gc.Pages.most()), 65536n, most.eq()) : Gc.Le(max, _)

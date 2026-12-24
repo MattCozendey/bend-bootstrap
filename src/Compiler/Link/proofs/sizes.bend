@@ -7,6 +7,7 @@ import Base
 import ../../shared/bytes.bend as By
 import ../../shared/leb.bend as Lb
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/head.bend as Nh
 import ../../Emit/impl.bend as Em
 import ../../Runtime/impl.bend as Rt
 import ../../Module/impl.bend as Md
@@ -51,6 +52,7 @@ def leb.size(k: Nat, +x: U32, +r: Bs()) -> {Nat.is_le(F.len(Lb.Leb.unsigned.go(~
     case 0n:
       K.le.refl(F.len(r))
     case 1n++p:
+      %L.unsigned.if(p, U32.is_lt(x, 128), x, r) : {Nat.is_le(F.len(_), 1n+Nat.add(p, F.len(r))) == True{} : Bool}
       leb.size.if(U32.is_lt(x, 128), U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), r), {==}, p, leb.size(p, U32.shrn(x, 7n), r))
 
 def uleb.size(+x: U32, +r: Bs()) -> {Nat.is_le(F.len(L.Uleb(x, r)), 5n+F.len(r)) == True{} : Bool}:
@@ -123,7 +125,7 @@ def both.go(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, 5n+b) == True{} : Bool},
   K.le.trans(a, 5n+b, 15n+c, h, K.le.trans(b, c, 10n+c, g, (%K.add.comm(c, 10n) : {Nat.is_le(c, _) == True{} : Bool}; K.le.add(c, 10n) : {Nat.is_le(c, 10n+c) == True{} : Bool})))
 
 def limit.words() -> {N.fits(16n, 1n+Nt.Fun.limit()) == True{} : Bool}:
-  {==}
+  N.fits.pred(16n, 1n+Nt.Fun.limit(), Nh.limit.fits())
 
 def limit.type() -> {Nat.is_le(Nat.add(Nt.Fun.limit(), 16n), Q.times2(16n, 1n)) == True{} : Bool}:
   {==}
@@ -139,7 +141,7 @@ def types.fit(+w: Nat, +h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> {
   +s2 = {K.le.trans(F.len(L.Uleb(j, c)), 16n+F.len(m), 16n+z, uleb.size(j, c), s1) : {Nat.is_le(F.len(L.Uleb(j, c)), 16n+z) == True{} : Bool}}
   +s3 = {both.le(16n, z, b, z, (%K.add.comm(16n, w) : {Nat.is_le(16n, _) == True{} : Bool}; K.le.add(16n, w) : {Nat.is_le(16n, b) == True{} : Bool}), K.le.refl(z)) : {Nat.is_le(16n+z, Nat.add(b, z)) == True{} : Bool}}
   +fb = {K.le.trans(b, Nat.add(Nt.Fun.limit(), 16n), Q.times2(16n, 1n), both.le(w, 16n, Nt.Fun.limit(), 16n, h, {==}), limit.type()) : {Nat.is_le(b, Q.times2(16n, 1n)) == True{} : Bool}}
-  N.fits.le(32n, F.len(L.Uleb(j, c)), Nat.mul(1n+w, b), K.le.trans(F.len(L.Uleb(j, c)), 16n+z, Nat.add(b, z), s2, s3), mul.fits(16n, 16n, 1n+w, b, fb, N.fits.le(16n, 1n+w, 1n+Nt.Fun.limit(), h, limit.words())))
+  N.fits.le(32n, F.len(L.Uleb(j, c)), Nat.mul(1n+w, b), K.le.trans(F.len(L.Uleb(j, c)), 16n+z, Nat.add(b, z), s2, s3), mul.fits(16n, 16n, 1n+w, b, fb, N.fits.le(16n, 1n+w, 1n+Nt.Fun.limit(), K.le.both(w, Nt.Fun.limit(), h), limit.words())))
 
 # 5 bytes for each of n numbers of functions, and some more
 def nums.fit(+n: Nat, +h: {N.fits(27n, n) == True{} : Bool}) -> {N.fits(32n, 15n+Nat.mul(n, 5n)) == True{} : Bool}:
@@ -175,6 +177,7 @@ def sleb.size(k: Nat, +hi: U32, +lo: U32, +r: Bs()) -> {Nat.is_le(F.len(Lb.Leb.s
     case 0n:
       K.le.refl(F.len(r))
     case 1n++p:
+      %L.signed.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, r) : {Nat.is_le(F.len(_), 1n+Nat.add(p, F.len(r))) == True{} : Bool}
       leb.size.if(U32.is_zero(hi) && U32.is_lt(lo, 64), U32.and(lo, 127), r, s => Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), s), Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), r), {==}, p,
         sleb.size(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), r))
 

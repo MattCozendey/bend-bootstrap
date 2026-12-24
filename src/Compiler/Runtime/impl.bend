@@ -300,9 +300,36 @@ def Rt.array.move() -> Nat:
 def Rt.array.shape() -> Nat:
   89n
 
+def Rt.array.high() -> Nat:
+  90n
+
+def Rt.array.find.gap() -> Nat:
+  91n
+
+def Rt.tidy() -> Nat:
+  92n
+
+def Rt.tidy.sweep() -> Nat:
+  93n
+
+def Rt.tidy.clear() -> Nat:
+  94n
+
+def Rt.tidy.scan() -> Nat:
+  95n
+
+def Rt.tidy.next() -> Nat:
+  96n
+
+def Rt.tidy.live() -> Nat:
+  97n
+
+def Rt.tidy.walk() -> Nat:
+  98n
+
 # the function that starts the program: the first one after those of the runtime
 def Rt.start() -> Nat:
-  90n
+  99n
 
 # The collector
 # -------------
@@ -449,7 +476,7 @@ def Exp.loads(n: Nat, +a: Nt.Exp, +i: Nat) -> List<&2, Nt.Exp>:
 # words
 def Fun.collect(+n: Nat) -> Nt.Fun:
   Def(Sl.Rt.collect(n), 2n+n, Nt.Ins.call{Rt.reserve(), [N(n)], If1(Nt.Test.none{}, L(2n+n), Ret(Nt.Status.memory()),
-    Ins.save(n, L(2n+n), 0n, Nt.Ins.call{Rt.gather(), [L(2n+n), N(n), L(n), Reg(Nt.Reg.full())], If1(Nt.Test.none{}, L(3n+n), Ret(Nt.Status.memory()),
+    Ins.save(n, L(2n+n), 0n, Nt.Ins.call{Rt.tidy(), [L(2n+n), N(n), L(n)], If1(Nt.Test.none{}, L(3n+n), Ret(Nt.Status.memory()),
       Nt.Ins.goto{L(1n+n), Exp.loads(n, L(3n+n), 0n)})}))})
 
 def Funs.collect(n: Nat, +i: Nat) -> List<&2, Nt.Fun>:
@@ -788,7 +815,7 @@ def Fun.array.set() -> Nt.Fun:
 # there are n pages more: try again. The program multiplies: Bend would compare the words of the
 # pages one by one, 12 s for 128 pages, each time that it compares this code
 def Room.more(n: Nat) -> Nt.Ins:
-  Put(A(1n), Add(L(4n), Mul(N(Nt.Page.words()), N(n))), Go(Rt.array.room(), [L(0n)]))
+  Put(A(1n), Add(L(4n), Mul(N(Nt.Page.words()), N(n))), Go(Rt.array.high(), [L(0n)]))
 
 # after a grow of n pages, which gave the local i: the code no when there is no memory
 def Room.then(n: Nat, i: Nat, no: Nt.Ins) -> Nt.Ins:
@@ -809,8 +836,27 @@ def Room.code(page: Nat, test: Nt.Ins) -> Nt.Ins:
   Get(A(0n), Nt.Ins.let{Room.or(1n, Block.first()), Get(A(1n), Nt.Ins.let{Room.or(3n, page), test})})
 
 # n: the address of n words, a number; or none
+def Fun.array.high() -> Nt.Fun:
+  Def(Rt.array.high(), 1n, Room.code(Nt.Page.words(), Room.test()))
+
+# the words that a gap needs for n words: a rest is always a gap too
+def Gap.need(n: Nt.Exp) -> Nt.Exp:
+  Add(n, N(2n))
+
+# the same, but first in the gap that arrays use now, or in the next one with room
 def Fun.array.room() -> Nt.Fun:
-  Def(Rt.array.room(), 1n, Room.code(Nt.Page.words(), Room.test()))
+  Def(Rt.array.room(), 1n, Get(A(3n), Get(A(2n), Lt(L(1n), Add(L(2n), Gap.need(L(0n))), Eq(L(2n), N(0n), Go(Rt.array.high(), [L(0n)]),
+    Get(A(6n), Lt(L(3n), Gap.need(L(0n)), Go(Rt.array.high(), [L(0n)]), Get(A(0n), Go(Rt.array.find.gap(), [Adr(0n, L(1n)), Adr(0n, L(4n)), L(0n)]))))), Nt.Ins.ret{L(2n)}))))
+
+# i: the next local
+def Find.next(i: Nat) -> Nt.Ins:
+  Nt.Ins.call{Rt.tidy.next(), [L(0n)], Go(Rt.array.find.gap(), [L(i), L(1n), L(2n)])}
+
+# b, e, n: the address of n words in a gap from b to e, or else past e
+def Fun.array.find.gap() -> Nt.Fun:
+  +b = L(0n)
+  Def(Rt.array.find.gap(), 3n, Eq(b, L(1n), Put(A(2n), N(0n), Put(A(3n), N(0n), Go(Rt.array.high(), [L(2n)]))), Get(b, Eq(L(3n), N(0n), Get(Plus(b, N(1n)),
+    Lt(L(4n), Gap.need(L(2n)), Find.next(5n), Put(A(2n), Num(b), Put(A(3n), Add(Num(b), L(4n)), Nt.Ins.ret{Num(b)})))), Find.next(4n)))))
 
 # w, i, v, t: the elements of w, whose shape is t, in a block of their own, with v in place of the element i
 def Fun.array.copy() -> Nt.Fun:
@@ -838,14 +884,19 @@ def Fun.array.fill() -> Nt.Fun:
   Def(Rt.array.fill(), 5n, Eq(a, L(2n), Ret(Nt.Wd.num{0n}), Put(a, L(3n), Nt.Ins.call{Rt.array.put(), [L(0n), Plus(a, N(1n)), N(0n), r], Go(Rt.array.fill(), [L(0n), Plus(a, Add(r, N(1n))),
     L(2n), L(3n), r])})))
 
-# b, n, t: the block at b of n elements of the shape t, which it has. Its first version put them all there
+# b, n, t: the block at b of n elements of the shape t, which it has. Its first version put them
+# all there. What is left of its gap is a gap
 def Fun.array.seal() -> Nt.Fun:
   +b = L(0n)
   +n = L(1n)
   +t = L(2n)
   +p = L(3n)
-  Def(Rt.array.seal(), 3n, Nt.Ins.let{Block.at(b, Shape.width(t), n), Put(b, Num(p), Put(Plus(b, N(1n)), n, Put(p, Nt.Exp.op{Nt.Op.move{}, t, b}, Put(A(0n), Add(Num(b), Block.size(Shape.width(t), n)),
-    Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, p, n}}))))})
+  +size = Block.size(Shape.width(t), n)
+  +end = Add(Num(b), size)
+  +ret = {Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, p, n}} : Nt.Ins}
+  Def(Rt.array.seal(), 3n, Nt.Ins.let{Block.at(b, Shape.width(t), n), Put(b, Num(p), Put(Plus(b, N(1n)), n, Put(p, Nt.Exp.op{Nt.Op.move{}, t, b},
+    Get(A(4n), Put(A(4n), Nt.Exp.if{Nt.Test.lt{}, size, L(4n), Nt.Exp.op{Nt.Op.sub{}, L(4n), size}, N(0n)}, Get(A(0n), Lt(b, Adr(0n, L(5n)),
+      Get(A(3n), Put(Adr(0n, end), N(0n), Put(Adr(1n, end), Nt.Exp.op{Nt.Op.sub{}, L(6n), end}, Put(A(2n), end, ret)))), Put(A(0n), end, ret))))))))})
 
 # k, v: 2^k elements that are v; or none
 def Fun.array.new() -> Nt.Fun:
@@ -890,9 +941,89 @@ def Fun.array.join() -> Nt.Fun:
     Nt.Ins.call{Rt.array.all(), [x, N(0n), n, Block.at(b, r, N(0n)), Block.at(b, r, two), t], Nt.Ins.call{Rt.array.all(), [y, N(0n), n, Block.at(b, r, n),
     Block.at(b, r, two), u], Go(Rt.array.seal(), [b, two, t])}})}, Ins.node(10n)), Ins.node(10n)), Ins.node(6n)))
 
-def Funs.array() -> List<&2, Nt.Fun>:
+# Dead arrays
+# -----------
+#
+# The words 2 and 3 of the memory of arrays say where the gap starts that new blocks use, and
+# where it ends; both are 0 when there is none. A gap lies between two blocks: its first word is 0,
+# and the second one is its size. The word 4 says how many words arrays may still take before the
+# next sweep, and the word 6 how large a gap can be.
+
+# the least number of pages that arrays take between two sweeps
+def Sweep.pages() -> Nat:
+  64n
+
+# the words of z pages. The program multiplies, since the kernel would count so large a number
+def Exp.pages(+z: Nat) -> Nt.Exp:
+  Mul(N(Nt.Page.words()), N(z))
+
+def Exp.most(+x: Nt.Exp, +y: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.lt{}, x, y, y, x}
+
+# the number of the 64 words that have the address x
+def Exp.group(x: Nt.Exp) -> Nt.Exp:
+  Op1(Nt.Op.half{}, Op1(Nt.Op.half{}, Op1(Nt.Op.half{}, Op1(Nt.Op.half{}, Op1(Nt.Op.half{}, Op1(Nt.Op.half{}, Num(x)))))))
+
+# r, n, m: Rt.gather, and a sweep when arrays took their words. Then all cells move, so that the
+# old space has only what is live
+def Fun.tidy(+y: Layout, +z: Nat) -> Nt.Fun:
+  +old = A(Layout.old(y))
+  +only = Go(Rt.gather(), [L(0n), L(1n), L(2n), Reg(Nt.Reg.full())])
+  Def(Rt.tidy(), 3n, Get(A(4n), Eq(L(3n), N(0n), Get(A(0n), Lt(L(4n), Exp.pages(z), only, Nt.Ins.set{Nt.Reg.from(), old, Nt.Ins.set{Nt.Reg.to(), old,
+    Nt.Ins.call{Rt.gather(), [L(0n), L(1n), L(2n), A(0n)], If1(Nt.Test.none{}, L(5n), Ret(Nt.Wd.none{}), Nt.Ins.call{Rt.tidy.sweep(), [], Nt.Ins.ret{L(5n)}})}}})), only)))
+
+# each block that no word of the old space has is a gap. Past the blocks there is a mark for each
+# 64 words
+def Fun.tidy.sweep(+y: Layout, +z: Nat) -> Nt.Fun:
+  +e = Adr(0n, L(0n))
+  +marks = Add(Exp.group(e), N(1n))
+  Def(Rt.tidy.sweep(), 0n, Get(A(0n), Put(A(4n), Exp.pages(z), Nt.Ins.call{Rt.array.high(), [marks], If1(Nt.Test.none{}, L(1n), Ret(Nt.Wd.num{0n}),
+    Put(A(2n), N(0n), Put(A(3n), N(0n), Nt.Ins.call{Rt.tidy.clear(), [e, Plus(e, marks)], Nt.Ins.call{Rt.tidy.scan(), [A(Layout.old(y)), Reg(Nt.Reg.top()), e],
+      Go(Rt.tidy.walk(), [A(Block.first()), A(Block.first()), e, N(0n), N(0n)])}})))})))
+
+# x, e: put 0 from x to e
+def Fun.tidy.clear() -> Nt.Fun:
+  Def(Rt.tidy.clear(), 2n, Eq(L(0n), L(1n), Ret(Nt.Wd.num{0n}), Put(L(0n), N(0n), Go(Rt.tidy.clear(), [Plus(L(0n), N(1n)), L(1n)]))))
+
+# x, e, m: mark the flat arrays that the words from x to e have. The marks are at m
+def Fun.tidy.scan() -> Nt.Fun:
+  +a = L(4n)
+  +next = Go(Rt.tidy.scan(), [Plus(L(0n), N(1n)), L(1n), L(2n)])
+  Def(Rt.tidy.scan(), 3n, Eq(L(0n), L(1n), Ret(Nt.Wd.num{0n}), Nt.Ins.let{Nt.Exp.load{L(0n), 0n}, If1(Nt.Test.arr{}, L(3n), Nt.Ins.let{Op1(Nt.Op.adr{}, L(3n)), Lt(a, L(2n), Put(Plus(L(2n), Exp.group(a)), N(1n), next), next)}, next)}))
+
+# b: the block or gap after the one at b
+def Fun.tidy.next() -> Nt.Fun:
+  +b = L(0n)
+  Def(Rt.tidy.next(), 1n, Get(b, Get(Plus(b, N(1n)), Eq(L(1n), N(0n), Nt.Ins.ret{Plus(b, L(2n))}, Get(Adr(0n, L(1n)), Nt.Ins.ret{Plus(b, Block.size(Shape.width(L(3n)), L(2n)))})))))
+
+# x, e: 1 when there is a mark from x to e, e too; else 0
+def Fun.tidy.live() -> Nt.Fun:
+  Def(Rt.tidy.live(), 2n, Get(L(0n), Eq(L(2n), N(0n), Eq(L(0n), L(1n), Ret(Nt.Wd.num{0n}), Go(Rt.tidy.live(), [Plus(L(0n), N(1n)), L(1n)])), Ret(Nt.Wd.num{1n}))))
+
+# the end of Rt.tidy.walk
+def Walk.end(+y: Layout, +z: Nat) -> Nt.Ins:
+  +g = L(1n)
+  +f = L(3n)
+  Put(A(0n), Num(g), Put(A(2n), f, Get(Adr(1n, f), Put(A(3n), Nt.Exp.if{Nt.Test.eq{}, f, N(0n), N(0n), Add(f, L(5n))}, Put(A(6n), L(4n),
+    Put(A(4n), Exp.most(Exp.pages(z), Exp.most(Span(A(Layout.old(y)), Reg(Nt.Reg.top())), Op1(Nt.Op.half{}, Num(g)))), Ret(Nt.Wd.num{0n})))))))
+
+# b, g, e, f, k: make gaps of the dead blocks from b to e, where the words from g to b are dead.
+# f: the first gap, or 0; k: the size of the largest one. The marks are at e
+def Fun.tidy.walk(+y: Layout, +z: Nat) -> Nt.Fun:
+  +b = L(0n)
+  +g = L(1n)
+  +e = L(2n)
+  +f = L(3n)
+  +k = L(4n)
+  +c = L(5n)
+  Def(Rt.tidy.walk(), 5n, Eq(b, e, Walk.end(y, z), Nt.Ins.call{Rt.tidy.next(), [b], Nt.Ins.call{Rt.tidy.live(), [Plus(e, Exp.group(b)), Plus(e, Exp.group(Nt.Exp.op{Nt.Op.minus{}, c, N(1n)}))],
+    Eq(L(6n), N(0n), Go(Rt.tidy.walk(), [c, g, e, f, k]), Eq(g, b, Go(Rt.tidy.walk(), [c, c, e, f, k]),
+      Put(g, N(0n), Put(Plus(g, N(1n)), Span(g, b), Go(Rt.tidy.walk(), [c, c, e, Nt.Exp.if{Nt.Test.eq{}, f, N(0n), Num(g), f}, Exp.most(k, Span(g, b))])))))}}))
+
+def Funs.array(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
   [Fun.leaf(), Fun.array.get(), Fun.array.old(), Fun.array.set(), Fun.array.room(), Fun.array.copy(), Fun.array.all(), Fun.array.seal(), Fun.array.new(), Fun.node(),
-    Fun.array.join(), Fun.array.fill(), Fun.array.find(), Fun.array.cell(), Fun.array.fine(), Fun.array.put(), Fun.array.move(), Fun.array.shape()]
+    Fun.array.join(), Fun.array.fill(), Fun.array.find(), Fun.array.cell(), Fun.array.fine(), Fun.array.put(), Fun.array.move(), Fun.array.shape(),
+    Fun.array.high(), Fun.array.find.gap(), Fun.tidy(y, z), Fun.tidy.sweep(y, z), Fun.tidy.clear(), Fun.tidy.scan(), Fun.tidy.next(), Fun.tidy.live(), Fun.tidy.walk(y, z)]
 
 # The host
 # --------
@@ -1013,7 +1144,8 @@ def Fun.bit() -> Nt.Fun:
 # All of them
 # -----------
 
-def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
+# z: the least number of words that arrays take between two sweeps
+def Runtime.funs.with(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
   List.append(&2, Nt.Fun, [
     Fun.done(y), Norm.of(Sl.Rt.norm(), 0n, Plus(L(2n), N(Sl.Row.most())), Fl.Norm.room(), Nt.Wd.none{}), Fun.split(), Fun.min(), Fun.eval(), Fun.apply(False{}), Fun.apply(True{}), Fun.stuck(),
     Fun.ensure(y), Fun.copy(), Fun.move(), Fun.scan(), Fun.slide(), Fun.reserve(y), Fun.reserve.from(y), Fun.gather(y),
@@ -1022,7 +1154,10 @@ def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
     Norm.of(Rt.strict(), 1n, A(Strict.fields()), 0n, Nt.Wd.odd{Pg.Program.name.unit()})],
     List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.blocks()),
       Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n),
-        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), Funs.array()}}}))}}))
+        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), Funs.array(y, z)}}}))}}))
+
+def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
+  Runtime.funs.with(y, Sweep.pages())
 
 def Runtime.funs() -> List<&2, Nt.Fun>:
   Runtime.funs.of(Layout.main())

@@ -212,9 +212,26 @@ def find.same(-V: Data, t: Nm.Trie<V>, +b: U32, +h: U32, +k: List<&2, Word(8n)>,
     case Nm.Trie.node{+i, +l, +u, +lo, +hi}:
       same.node(V, Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), i, l, u, lo, hi, b, h, k, v, {==}, {==}, find.same(V, lo, U32.shr(b), h, k, v), find.same(V, hi, U32.shr(b), h, k, v))
 
+# what one gets of a name is what one finds by its hash
+def get.find(-V: Data, +k: List<&2, Word(8n)>, t: Nm.Trie<V>) -> {Nm.Trie.get(V, k, t) == Nm.Trie.find(V, t, Nm.Name.hash(k), Nm.Name.hash(k), k) : Maybe<&2, V>}:
+  match t:
+    case Nm.Trie.empty{}:
+      {==}
+    case Nm.Trie.node{_, _, _, _, _}:
+      {==}
+
+# so what holds of the one holds of the other
+def to.get(-V: Data, -P: Maybe<&2, V> -> Type, +k: List<&2, Word(8n)>, +t: Nm.Trie<V>, x: P(Nm.Trie.find(V, t, Nm.Name.hash(k), Nm.Name.hash(k), k))) -> P(Nm.Trie.get(V, k, t)):
+  %Equal.sym(Maybe<&2, V>, Nm.Trie.get(V, k, t), Nm.Trie.find(V, t, Nm.Name.hash(k), Nm.Name.hash(k), k), get.find(V, k, t)) : P(_)
+  x
+
+def to.find(-V: Data, -P: Maybe<&2, V> -> Type, +k: List<&2, Word(8n)>, +t: Nm.Trie<V>, x: P(Nm.Trie.get(V, k, t))) -> P(Nm.Trie.find(V, t, Nm.Name.hash(k), Nm.Name.hash(k), k)):
+  %get.find(V, k, t) : P(_)
+  x
+
 # the name k has the value v in the map with it
 def get.same(-V: Data, +k: List<&2, Word(8n)>, +v: Maybe<&2, V>, +t: Nm.Trie<V>) -> {Nm.Trie.get(V, k, Nm.Trie.set(V, k, v, t)) == v : Maybe<&2, V>}:
-  find.same(V, t, Nm.Name.hash(k), Nm.Name.hash(k), k, v)
+  to.get(V, m => {m == v : Maybe<&2, V>}, k, Nm.Trie.set(V, k, v, t), find.same(V, t, Nm.Name.hash(k), Nm.Name.hash(k), k, v))
 
 # The other values
 # ----------------
@@ -279,7 +296,9 @@ def find.other(-V: Data, t: Nm.Trie<V>, +b: U32, +c: U32, +h: U32, +k: List<&2, 
 
 # any other name has the value that it had
 def get.other(-V: Data, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +v: Maybe<&2, V>, +t: Nm.Trie<V>, h: {Sd.Name.is_eq(j, k) == False{} : Bool}) -> {Nm.Trie.get(V, j, Nm.Trie.set(V, k, v, t)) == Nm.Trie.get(V, j, t) : Maybe<&2, V>}:
-  find.other(V, t, Nm.Name.hash(k), Nm.Name.hash(j), Nm.Name.hash(k), k, v, Nm.Name.hash(j), j, name.sym(j, k, h))
+  to.get(V, m => {m == Nm.Trie.get(V, j, t) : Maybe<&2, V>}, j, Nm.Trie.set(V, k, v, t),
+    to.get(V, m => {Nm.Trie.find(V, Nm.Trie.set(V, k, v, t), Nm.Name.hash(j), Nm.Name.hash(j), j) == m : Maybe<&2, V>}, j, t,
+      find.other(V, t, Nm.Name.hash(k), Nm.Name.hash(j), Nm.Name.hash(k), k, v, Nm.Name.hash(j), j, name.sym(j, k, h))))
 
 # the same for names that are not equal
 def get.ne(-V: Data, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +v: Maybe<&2, V>, +t: Nm.Trie<V>, f: {j != k : List<&2, Word(8n)>}) -> {Nm.Trie.get(V, j, Nm.Trie.set(V, k, v, t)) == Nm.Trie.get(V, j, t) : Maybe<&2, V>}:

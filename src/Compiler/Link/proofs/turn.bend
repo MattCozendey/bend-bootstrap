@@ -231,7 +231,7 @@ def glob.few(+fx: Ex.Wasm.Fixed, -n: Nu.Nums, -gl: Pc.Values(), -mem: Ms.Two, -m
   (_, h3) = h2
   (l, h4) = h3
   (e, _) = h4
-  K.le.trans(p, max, U32.to_nat(65536), l, A.few.le(max, limit.few(Ex.Wasm.Fixed.pages(fx), max, e)))
+  A.few.in(p, K.le.trans(p, max, U32.to_nat(65536), l, A.few.le(max, limit.few(Ex.Wasm.Fixed.pages(fx), max, e))))
 
 def with.b(mem: Ms.Two, -b: Mm.Wasm.Bytes) -> {Ms.Two.b(Ms.Two.with(mem, b)) == b : Mm.Wasm.Bytes}:
   match mem:

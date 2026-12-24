@@ -28,14 +28,14 @@ def Len(bs: List<&2, Fl.Block>) -> Nat:
 
 # at most m blocks, and their labels are in xs
 def Few(+bs: Bks(), +xs: N.Keys(), +m: Nat) -> Data:
-  K.P2(S.Blocks.only(bs, xs), N.Le(Len(bs), m))
+  K.P2(S.Blocks.only(bs, xs), {Nat.is_le(Len(bs), m) == True{} : Bool})
 
 def Flat.only(r: Fa.Flat, +xs: N.Keys(), +m: Nat) -> Data:
   match r:
     case Fa.Flat{c, +bs, _}:
       K.P2(S.Code.only(c, xs), Few(bs, xs, m))
 
-def few.le(+bs: Bks(), -xs: N.Keys(), +m: Nat, +m2: Nat, h: Few(bs, xs, m), g: N.Le(m, m2)) -> Few(bs, xs, m2):
+def few.le(+bs: Bks(), -xs: N.Keys(), +m: Nat, +m2: Nat, h: Few(bs, xs, m), g: {Nat.is_le(m, m2) == True{} : Bool}) -> Few(bs, xs, m2):
   (i, j) = h
   (i, K.le.trans(Len(bs), m, m2, j, g))
 
@@ -140,22 +140,22 @@ def held(+env: Fa.Env(), +as: List<&2, Cd.Atom>, +i: Nat, +last: List<&2, Fl.Ato
   F.caps(Fa.Atoms.flat(env, as), i, last, xs, F.atoms(env, as, xs, h, k), g)
 
 # the numbers: a block in front of the rest, and two codes after each other
-def one.more(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: N.Le(Nat.add(1n+Nat.add(a, b), m), m2)) -> N.Le(Nat.add(b, 1n+Nat.add(a, m)), m2):
+def one.more(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(1n+Nat.add(a, b), m), m2) == True{} : Bool}) -> {Nat.is_le(Nat.add(b, 1n+Nat.add(a, m)), m2) == True{} : Bool}:
   L.lin([a, b, m, m2], L.P{L.V{1n}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}}, L.V{3n}, [L.F{L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.V{3n}}], (g, Unit{}), {==})
 
-def two.fst(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: N.Le(Nat.add(Nat.add(a, b), m), m2)) -> N.Le(Nat.add(a, m), m2):
+def two.fst(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(Nat.add(a, b), m), m2) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, m), m2) == True{} : Bool}:
   L.lin([a, b, m, m2], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], (g, Unit{}), {==})
 
-def two.snd(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: N.Le(Nat.add(Nat.add(a, b), m), m2)) -> N.Le(Nat.add(b, m), m2):
+def two.snd(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(Nat.add(a, b), m), m2) == True{} : Bool}) -> {Nat.is_le(Nat.add(b, m), m2) == True{} : Bool}:
   L.lin([a, b, m, m2], L.P{L.V{1n}, L.V{2n}}, L.V{3n}, [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], (g, Unit{}), {==})
 
-def two.both(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: N.Le(Nat.add(Nat.add(a, b), m), m2)) -> N.Le(Nat.add(b, Nat.add(a, m)), m2):
+def two.both(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(Nat.add(a, b), m), m2) == True{} : Bool}) -> {Nat.is_le(Nat.add(b, Nat.add(a, m)), m2) == True{} : Bool}:
   L.lin([a, b, m, m2], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], (g, Unit{}), {==})
 
-def rest.le(+a: Nat, +m: Nat, +m2: Nat, +g: N.Le(Nat.add(a, m), m2)) -> N.Le(m, m2):
+def rest.le(+a: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(a, m), m2) == True{} : Bool}) -> {Nat.is_le(m, m2) == True{} : Bool}:
   K.le.trans(m, Nat.add(a, m), m2, L.le.up(a, m), g)
 
-def flat(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat, +bs: Bks(), +u: Nat, -xs: N.Keys(), +m: Nat, +m2: Nat, +k: F.Code.only(c, xs), +e: F.Env.only(env, xs), +b: Few(bs, xs, m), +g: N.Le(Nat.add(F.Code.funs(c), m), m2)) ->
+def flat(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat, +bs: Bks(), +u: Nat, -xs: N.Keys(), +m: Nat, +m2: Nat, +k: F.Code.only(c, xs), +e: F.Env.only(env, xs), +b: Few(bs, xs, m), +g: {Nat.is_le(Nat.add(F.Code.funs(c), m), m2) == True{} : Bool}) ->
   Flat.only(Fa.Code.flat(c, Fa.Place{h, ns}, env, n, bs, u), xs, m2):
   match c:
     case Cd.Code.ret{+a}:

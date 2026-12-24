@@ -6,7 +6,9 @@
 # runtime are valid here, as they are in a program of Flow with one block of this name.
 
 import Base
+import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/head.bend as Nh
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
 import ../../Link/spec.bend as Ls
@@ -125,9 +127,11 @@ def all.names(cs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -
       {==}
     case Con{Nt.Fun{+f, +n, +c}, +rest}:
       +d = Nt.Fn.depth(f, ds)
+      %Equal.sym(Bool, Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, Names(fs), ds), Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, Names(fs), ds, d) && Nt.Fun.all_valid(rest, Names(fs), ds), Nh.all.con(f, n, c, rest, Names(fs), ds)) :
+        {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == _ : Bool}
       %ins.names(c, n, fs, ds, d) : {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == (Nat.is_lt(n, Nt.Fun.limit()) && _ && Nt.Fun.all_valid(rest, Names(fs), ds)) : Bool}
       %all.names(rest, fs, ds) : {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == (Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, ds, d) && _) : Bool}
-      {==}
+      Nh.all.con(f, n, c, rest, fs, ds)
 
 # the functions cs are valid among gs when they are among fs, with the same names
 def all.same(+cs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +gs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, e: {Names(fs) == Names(gs) : List<&2, Nt.Fun>}, h: V.T(Nt.Fun.all_valid(cs, fs, ds))) -> V.T(Nt.Fun.all_valid(cs, gs, ds)):
@@ -168,8 +172,12 @@ def word.valid(none: Bool, +y: Rt.Layout) -> V.T(Nt.Fun.all_valid([Status.fun(no
 # LAW: the program is valid for any layout y whose sums have 32 bits
 def valid.of(+y: Rt.Layout, +fits: V.T(R.Layout.fits(y)), +none: Bool) -> {Nt.Program.is_valid(Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Status.fun(none)], Nil{}}), V.Depths()) == True{} : Bool}:
   +fs = Status.funs(y, none)
+  +rs = List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Status.fun(none)])
+  +as = List.append(&2, Nt.Fun, rs, Nil{})
   A.program.of(Rt.Runtime.funs.of(y), [Status.fun(none)], Nil{}, V.Depths(), {==}, {==}, {==},
-    U.all.app(List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Status.fun(none)]), Nil{}, fs, U.all.app(Rt.Runtime.funs.of(y), [Status.fun(none)], fs, rt.valid(y, fits, none), word.valid(none, y)), {==}))
+    (%{{==} : {Nil{} == Nt.Parts.funs(Nil{}) : List<&2, Nt.Fun>}} : V.T(Nt.Fun.all_valid(List.append(&2, Nt.Fun, rs, _), List.append(&2, Nt.Fun, rs, _), V.Depths()));
+     %K.heads.eq(Nt.Fun, fs, as, {==}) : V.T(Nt.Fun.all_valid(as, _, V.Depths()));
+     U.all.app(List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Status.fun(none)]), Nil{}, fs, U.all.app(Rt.Runtime.funs.of(y), [Status.fun(none)], fs, rt.valid(y, fits, none), word.valid(none, y)), {==})))
 
 def status.eq(+none: Bool) -> {Sp.Status.source(none) == Ls.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Status.fun(none)], Nil{}} : Ls.Source}:
   So.source.same(Sp.Status.source(none), Ls.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Status.fun(none)], Nil{}}, (So.runtime.eq(), ({==}, {==})))

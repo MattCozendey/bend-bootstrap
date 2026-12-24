@@ -18,7 +18,7 @@ import ./weight_two.bend as Tw
 import ./weight_spec.bend as Ws
 
 def Le(a: Nat, b: Nat) -> Data:
-  Pc.Le(a, b)
+  {Nat.is_le(a, b) == True{} : Bool}
 
 def Mask() -> Data:
   List<&2, Bool>
@@ -30,7 +30,7 @@ def Mask() -> Data:
 def Cheap(m: Maybe<&2, Cd.Val>, +n: Nat) -> Data:
   match m:
     case Some{+v}:
-      K.P2(Le(By.Lit.cost(v, 1n, 2n), n), K.P2(Le(By.Lit.cost(v, 2n, 3n), n), Le(By.Lit.cost(v, 5n, 5n), n)))
+      K.P2({Nat.is_le(By.Lit.cost(v, 1n, 2n), n) == True{} : Bool}, K.P2({Nat.is_le(By.Lit.cost(v, 2n, 3n), n) == True{} : Bool}, {Nat.is_le(By.Lit.cost(v, 5n, 5n), n) == True{} : Bool}))
     case None{}:
       Unit
 
@@ -43,7 +43,7 @@ def lit.cheap(s: Mask(), +x: Cd.Val, +v: Nat, go: Pc.Claims(Nil{}, None{}, False
     case Con{_, +r}:
       (g1, g2) = go
       (g3, g4) = g2
-      (Li.lin([By.Lit.cost(x, 1n, 2n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n24()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g1(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), (Li.lin([By.Lit.cost(x, 2n, 3n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n26()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g3(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), Li.lin([By.Lit.cost(x, 5n, 5n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n31()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g4(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==}))))
+      (Li.lin([By.Lit.cost(x, 1n, 2n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n24()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n170()}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g1(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), (Li.lin([By.Lit.cost(x, 2n, 3n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n26()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n192()}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g3(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==})), Li.lin([By.Lit.cost(x, 5n, 5n), Pc.Len(r), v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n31()}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n238()}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (g4(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 0n, False{}, ({==}, {==})), {==}))))
 
 def cheap(c: Cd.Code, +s: Mask(), +v: Nat, go: Pc.Claims(Nil{}, None{}, False{}, 0n, s, c, v)) -> Cheap(Nv.Code.const(c), v):
   match c:
@@ -108,9 +108,9 @@ def cheap(c: Cd.Code, +s: Mask(), +v: Nat, go: Pc.Claims(Nil{}, None{}, False{},
     case Cd.Code.stuck{}:
       Unit{}
 
-def pair.le(z: Pc.Size, +x: Cd.Val, +y: Cd.Val, +v: Nat, +w: Nat, +k: Nat, hx: Cheap(Some{x}, v), hy: Cheap(Some{y}, w), hk: Le(k, 6n)) ->
-  Le(Nat.add(320n, Nat.add(Nat.add(Nat.add(21n, Nat.add(Pc.Size.r(z), Pc.Size.o(z))), Nat.add(Nat.mul(2n, k), Nat.add(Nat.add(53n, Nat.add(Nat.mul(6n, Pc.Size.r(z)), Nat.mul(4n, Pc.Size.o(z)))), Nat.add(By.Lit.cost(x, Pc.Size.r(z), Pc.Size.o(z)), By.Lit.cost(y, Pc.Size.r(z), Pc.Size.o(z)))))), 0n)),
-    Nat.add(Nat.add(576n, Nat.add(v, w)), Pc.Low.pot(False{}, Nil{}, z))):
+def pair.le(z: Pc.Size, +x: Cd.Val, +y: Cd.Val, +v: Nat, +w: Nat, +k: Nat, hx: Cheap(Some{x}, v), hy: Cheap(Some{y}, w), hk: {Nat.is_le(k, 6n) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Nat.add(21n, Nat.add(Pc.Size.r(z), Pc.Size.o(z))), Nat.add(Nat.mul(2n, k), Nat.add(Nat.add(53n, Nat.add(Nat.mul(6n, Pc.Size.r(z)), Nat.mul(4n, Pc.Size.o(z)))), Nat.add(By.Lit.cost(x, Pc.Size.r(z), Pc.Size.o(z)), By.Lit.cost(y, Pc.Size.r(z), Pc.Size.o(z)))))), 0n)), 
+    Nat.add(Nat.add(576n, Nat.add(v, w)), Pc.Low.pot(False{}, Nil{}, z))) == True{} : Bool}:
   match z:
     case Pc.Size.small{}:
       (x1, _) = hx

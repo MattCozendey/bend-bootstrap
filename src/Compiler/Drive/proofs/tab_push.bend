@@ -9,6 +9,7 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
+import ./tab_fuel.bend as Fu
 import ./tab_less.bend as L
 import ./tab_nat.bend as W
 import ./tab_frs.bend as F
@@ -62,6 +63,26 @@ def push.step(+f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +top: List<&2, D
   +c = {c0 : L.FramesAre(D.Frs.den(R.Cx.defs(x), r, Con{Dr.Fr{f, vs, mk}, top}, js), hs)}
   push.any(Con{Dr.Fr{f, vs, mk}, top}, res, t, sl, x, env, r, tk, gs, js, hs, c, F.more.words(f, vs, mk, top, R.Cx.defs(x), r, js, hs, c, i => j => F.frs.words(top, R.Cx.defs(x), r, js, i, j)), g(js, b))
 
+# how many frames go with the first one
+def More(+vs: List<&2, Dr.Sym>, +rest: List<&2, Dr.Fr>) -> Nat:
+  Dr.Frs.count(rest, False{}, Nat.sub(Dr.Frs.room(), Nat.max(1n, Dr.Syms.weight(vs))))
+
+def count.is(+f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, Dr.Fr>) -> {Dr.Frs.count(Con{Dr.Fr{f, vs, mk}, rest}, True{}, Dr.Frs.room()) == 1n+More(vs, rest) : Nat}:
+  {==}
+
+def take.is(+f: Dr.Fr, +rest: List<&2, Dr.Fr>, +k: Nat) -> {List.take(&2, Dr.Fr, Con{f, rest}, 1n+k) == Con{f, List.take(&2, Dr.Fr, rest, k)} : List<&2, Dr.Fr>}:
+  {==}
+
+def drop.is(+f: Dr.Fr, +rest: List<&2, Dr.Fr>, +k: Nat) -> {List.drop(&2, Dr.Fr, Con{f, rest}, 1n+k) == List.drop(&2, Dr.Fr, rest, k) : List<&2, Dr.Fr>}:
+  {==}
+
+def step.is(+m: Nat, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool) ->
+  {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, More(vs, rest))}, sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, More(vs, rest)))) : Dr.Pushes}:
+  %take.is(Dr.Fr{f, vs, mk}, rest, More(vs, rest)) : {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, _, sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, More(vs, rest)))) : Dr.Pushes}
+  %drop.is(Dr.Fr{f, vs, mk}, rest, More(vs, rest)) : {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, List.take(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, 1n+More(vs, rest)), sl), u => Dr.Frs.pushes(m, t, sl, _)) : Dr.Pushes}
+  %count.is(f, vs, mk, rest) : {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, List.take(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, _), sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, _))) : Dr.Pushes}
+  Fu.push.is(m, t, sl, Dr.Fr{f, vs, mk}, rest)
+
 def pushes(n: Nat, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, e: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, fs, gs), hs)) ->
   T.Pushes.make(Dr.Frs.pushes(n, t, sl, fs), x, env, r, gs, hs):
   match n fs:
@@ -72,7 +93,8 @@ def pushes(n: Nat, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: F
     case 0n Con{_, _}:
       Unit{}
     case 1n+(+m) Con{Dr.Fr{+f, +vs, +mk}, +rest}:
-      +k = Dr.Frs.count(rest, False{}, Nat.sub(Dr.Frs.room(), Nat.max(1n, Dr.Syms.weight(vs))))
+      +k = More(vs, rest)
+      %Equal.sym(Dr.Pushes, Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}), Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, More(vs, rest))}, sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, More(vs, rest)))), step.is(m, f, vs, mk, rest, t, sl)) : T.Pushes.make(_, x, env, r, gs, hs)
       push.step(f, vs, mk, List.take(&2, Dr.Fr, rest, k), List.drop(&2, Dr.Fr, rest, k), Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, k)), t, sl, x, env, r, tk, gs, hs,
         M.frs.split(Con{Dr.Fr{f, vs, mk}, rest}, 1n+k, R.Cx.defs(x), r, gs, hs, e), js => b => pushes(m, List.drop(&2, Dr.Fr, rest, k), t, sl, x, env, r, tk, gs, js, b))
 

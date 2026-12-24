@@ -10,6 +10,7 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
+import ./tab_fuel.bend as Fu
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
 import ./tab_names.bend as N
@@ -63,6 +64,8 @@ def join.ok(f: Dr.Fr, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabO
   match f:
     case Dr.Fr{+c, +vs, +mk}:
       (+u, (hu, hv)) = k
+      %Equal.sym(Dr.Made, Dr.Frs.tpl(t, Fl.Way.run{}, Con{Dr.Fr{c, vs, mk}, fs}, sl), Dr.Frs.made(Dr.Abs.frs(t, Con{Dr.Fr{c, vs, mk}, fs}, Dr.Mark.one{}, Dr.Abs.hole()), Fl.Way.run{}, sl), Fu.one.is(t, Fl.Way.run{}, Con{Dr.Fr{c, vs, mk}, fs}, sl)) :
+        T.Made.jumps(T.Made.first(_, a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))
       join.made(Dr.Abs.frs(t, Con{Dr.Fr{c, vs, mk}, fs}, Dr.Mark.one{}, Dr.Abs.hole()), a, sl, x, env, r, Some{Nil{}}, gs, hs, F.cost(Con{Dr.Fr{c, vs, mk}, fs}, R.Cx.defs(x), r), u, v, hu, hv, w,
         F.frs.ok(Con{Dr.Fr{c, vs, mk}, fs}, t, Dr.Mark.one{}, Dr.Abs.hole(), x, env, r, True{}, h, Some{Nil{}}, 0n, gs, hs, e, M.start.hole(x, env, r)),
         F.more.words(c, vs, mk, fs, R.Cx.defs(x), r, gs, hs, e, i => j => F.frs.words(fs, R.Cx.defs(x), r, gs, i, j)))

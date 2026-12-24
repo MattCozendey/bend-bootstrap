@@ -85,6 +85,13 @@ def Mod(k: Nat, fs: List<&2, F.Fn>, a: Nat, +r: Nat, ns: Bs()) -> M.Mod:
 # Sizes in LEB128
 # ---------------
 
+def objs.if(+p: Nat, last: Bool, +x: U32, +r: List<&2, U32>) -> {Lb.Leb.if(~U32, ~Ob.Byte.put, last, U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, p, U32.shrn(x, 7n), s)) == Lb.Leb.unsigned.at(~U32, ~Ob.Byte.put, 1n+p, last, x, r) : List<&2, U32>}:
+  match last:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 def uleb.len.if(z: Bool, -b: U32, -r: Bs(), -f: List<&2, U32> -> List<&2, U32>, -g: Bs() -> Bs(), h: {Nat.add(List.length(&2, U32, f(Nil{})), F.len(r)) == F.len(g(r)) : Nat}) ->
   {Nat.add(List.length(&2, U32, Lb.Leb.if(~U32, ~Ob.Byte.put, z, b, Nil{}, f)), F.len(r)) == F.len(Lb.Leb.if(~Word(8n), ~By.Put, z, b, r, g)) : Nat}:
   match z:
@@ -99,6 +106,8 @@ def uleb.len.go(k: Nat, +x: U32, +r: Bs()) ->
     case 0n:
       {==}
     case 1n++p:
+      %objs.if(p, U32.is_lt(x, 128), x, Nil{}) : {Nat.add(List.length(&2, U32, _), F.len(r)) == F.len(Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n+p, x, r)) : Nat}
+      %L.unsigned.if(p, U32.is_lt(x, 128), x, r) : {Nat.add(List.length(&2, U32, Lb.Leb.if(~U32, ~Ob.Byte.put, U32.is_lt(x, 128), U32.and(x, 127), Nil{}, s => Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, p, U32.shrn(x, 7n), s))), F.len(r)) == F.len(_) : Nat}
       uleb.len.if(U32.is_lt(x, 128), U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, p, U32.shrn(x, 7n), s), s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), uleb.len.go(p, U32.shrn(x, 7n), r))
 
 def uleb.len(+m: Nat, +r: Bs()) -> {Nat.add(Ob.Uleb.size(m), F.len(r)) == F.len(L.Uleb(U32.from_nat(m), r)) : Nat}:
@@ -266,11 +275,11 @@ def mem.is() -> {By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], N
 def exports.is(+a: Nat, +r: Nat) -> {Md.Exports.content(a, r) == Sc.List.of(List.length(&2, It.Xp, Exports(a, r)), It.Xps.bytes(Exports(a, r), Nil{})) : Bs()}:
   {==}
 
-def tables.of(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(a, r), By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), Md.Bytes.size(Md.Counts(n, Nil{})))), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, List.append(&2, Word(8n), Md.Counts(n, Nil{}), s))))))))) == Md.Module.tables(n, a, r, s) : Bs()}:
-  {==}
+def tables.of(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(a, r), By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), Md.Bytes.size(Md.Counts(n, Nil{})))), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, List.append(&2, Word(8n), Md.Counts(n, Nil{}), s))))))))) == Md.Module.tables(n, a, r, s) : List<&2, Word(8n)>}:
+  K.heads.eq(Word(8n), Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(a, r), By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), Md.Bytes.size(Md.Counts(n, Nil{})))), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, List.append(&2, Word(8n), Md.Counts(n, Nil{}), s))))))))), Md.Module.tables(n, a, r, s), {==})
 
-def tables.is(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {L.Put(4, F.Sized(Sc.Table.bytes(U32.from_nat(n)), L.Put(5, F.Sized(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), L.Put(6, F.Sized(Sc.List.of(List.length(&2, List<&2, C.As>, Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Regs(Md.Regs.start(Rt.Layout.main())), Nil{})), L.Put(7, F.Sized(Sc.List.of(List.length(&2, It.Xp, Exports(a, r)), It.Xps.bytes(Exports(a, r), Nil{})), L.Put(9, F.Sized(Sc.Elem.bytes(M.Upto(n, 0n)), s)))))))))) == Tables(n, a, r, s) : Bs()}:
-  {==}
+def tables.is(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {L.Put(4, F.Sized(Sc.Table.bytes(U32.from_nat(n)), L.Put(5, F.Sized(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), L.Put(6, F.Sized(Sc.List.of(List.length(&2, List<&2, C.As>, Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Regs(Md.Regs.start(Rt.Layout.main())), Nil{})), L.Put(7, F.Sized(Sc.List.of(List.length(&2, It.Xp, Exports(a, r)), It.Xps.bytes(Exports(a, r), Nil{})), L.Put(9, F.Sized(Sc.Elem.bytes(M.Upto(n, 0n)), s)))))))))) == Tables(n, a, r, s) : List<&2, Word(8n)>}:
+  K.heads.eq(Word(8n), L.Put(4, F.Sized(Sc.Table.bytes(U32.from_nat(n)), L.Put(5, F.Sized(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), L.Put(6, F.Sized(Sc.List.of(List.length(&2, List<&2, C.As>, Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Regs(Md.Regs.start(Rt.Layout.main())), Nil{})), L.Put(7, F.Sized(Sc.List.of(List.length(&2, It.Xp, Exports(a, r)), It.Xps.bytes(Exports(a, r), Nil{})), L.Put(9, F.Sized(Sc.Elem.bytes(M.Upto(n, 0n)), s)))))))))), Tables(n, a, r, s), {==})
 
 # the section of the table's entries, then s
 def elems.sec(+n: Nat, +s: Bs()) -> {By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), Md.Bytes.size(Md.Counts(n, Nil{})))), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, List.append(&2, Word(8n), Md.Counts(n, Nil{}), s))))) == L.Put(9, F.Sized(Sc.Elem.bytes(M.Upto(n, 0n)), s)) : Bs()}:
@@ -300,7 +309,7 @@ def mod.is(+m: M.Mod) -> {M.Header(Sc.Secs.bytes(M.Mod.secs(m), Nil{})) == M.Mod
   {==}
 
 def mod.secs(+k: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs()) -> {Con{Sc.Sec{1, Sc.List.of(List.length(&2, It.Ty, Types(k)), It.Tys.bytes(Types(k), Nil{}))}, Con{Sc.Sec{3, Sc.List.of(List.length(&2, F.Fn, fs), It.Nums.bytes(F.Fns.types(fs), Nil{}))}, Con{Sc.Sec{4, Sc.Table.bytes(U32.from_nat(List.length(&2, F.Fn, fs)))}, Con{Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))}, Con{Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))}, Con{Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Exports(a, r)), It.Xps.bytes(Exports(a, r), Nil{}))}, Con{Sc.Sec{9, Sc.Elem.bytes(M.Upto(List.length(&2, F.Fn, fs), 0n))}, Con{Sc.Sec{10, Sc.List.of(List.length(&2, F.Fn, fs), F.Fns.bytes(fs, Nil{}))}, M.names.secs(Some{Names(ns)})}}}}}}}} == M.Mod.secs(Mod(k, fs, a, r, ns)) : List<&2, Sc.Sec>}:
-  {==}
+  K.heads.eq(Sc.Sec, Con{Sc.Sec{1, Sc.List.of(List.length(&2, It.Ty, Types(k)), It.Tys.bytes(Types(k), Nil{}))}, Con{Sc.Sec{3, Sc.List.of(List.length(&2, F.Fn, fs), It.Nums.bytes(F.Fns.types(fs), Nil{}))}, Con{Sc.Sec{4, Sc.Table.bytes(U32.from_nat(List.length(&2, F.Fn, fs)))}, Con{Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))}, Con{Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))}, Con{Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Exports(a, r)), It.Xps.bytes(Exports(a, r), Nil{}))}, Con{Sc.Sec{9, Sc.Elem.bytes(M.Upto(List.length(&2, F.Fn, fs), 0n))}, Con{Sc.Sec{10, Sc.List.of(List.length(&2, F.Fn, fs), F.Fns.bytes(fs, Nil{}))}, M.names.secs(Some{Names(ns)})}}}}}}}}, M.Mod.secs(Mod(k, fs, a, r, ns)), {==})
 
 # the sections of the module Mod
 def mod.text(+k: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs()) -> {L.Put(1, F.Sized(Sc.List.of(List.length(&2, It.Ty, Types(k)), It.Tys.bytes(Types(k), Nil{})), L.Put(3, F.Sized(Sc.List.of(List.length(&2, F.Fn, fs), It.Nums.bytes(F.Fns.types(fs), Nil{})), Tables(List.length(&2, F.Fn, fs), a, r, L.Put(10, F.Sized(Sc.List.of(List.length(&2, F.Fn, fs), F.Fns.bytes(fs, Nil{})), Sc.Secs.bytes(M.names.secs(Some{Names(ns)}), Nil{})))))))) == Sc.Secs.bytes(M.Mod.secs(Mod(k, fs, a, r, ns)), Nil{}) : Bs()}:
@@ -317,8 +326,8 @@ def code.is(+n: Nat, +m: Nat, +x: Bs()) -> {By.Put(10, By.Uleb.nat(Nat.add(Ob.Ul
   {==}
 
 def module.is(+t: Nat, +n: Nat, +ts: Bs(), +a: Nat, +r: Nat, +m: Nat, +c: Bs()) ->
-  {By.Puts([0, 97, 115, 109, 1, 0, 0, 0], Md.Section(1, Md.Types.content(t), By.Put(3, By.Uleb.nat(Nat.add(Ob.Uleb.size(n), Md.Bytes.size(ts)), By.Uleb.nat(n, List.append(&2, Word(8n), ts, Md.Module.tables(n, a, r, Md.Module.code(n, m, c)))))))) == Md.Module.bytes(t, n, ts, a, r, m, c) : Bs()}:
-  {==}
+  {By.Puts([0, 97, 115, 109, 1, 0, 0, 0], Md.Section(1, Md.Types.content(t), By.Put(3, By.Uleb.nat(Nat.add(Ob.Uleb.size(n), Md.Bytes.size(ts)), By.Uleb.nat(n, List.append(&2, Word(8n), ts, Md.Module.tables(n, a, r, Md.Module.code(n, m, c)))))))) == Md.Module.bytes(t, n, ts, a, r, m, c) : List<&2, Word(8n)>}:
+  K.heads.eq(Word(8n), By.Puts([0, 97, 115, 109, 1, 0, 0, 0], Md.Section(1, Md.Types.content(t), By.Put(3, By.Uleb.nat(Nat.add(Ob.Uleb.size(n), Md.Bytes.size(ts)), By.Uleb.nat(n, List.append(&2, Word(8n), ts, Md.Module.tables(n, a, r, Md.Module.code(n, m, c)))))))), Md.Module.bytes(t, n, ts, a, r, m, c), {==})
 
 # the section of the types of the functions, and what comes after it
 def funcs.sec(+k: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nat, +m: Nat, +en: {n == List.length(&2, F.Fn, fs) : Nat}, +em: {m == F.len(F.Fns.bytes(fs, Nil{})) : Nat}) ->

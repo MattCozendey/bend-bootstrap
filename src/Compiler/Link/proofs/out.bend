@@ -98,6 +98,20 @@ def low6(x: U32, h: {U32.is_lt(x, 64) == True{} : Bool}) -> {U32.and(x, 127) == 
       +a = {WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WNil{}}}}}}} : Word(6n)}
       low6.cut(a, a6, b, S.lt64(a, a6, b, h))
 
+def uleb.if(+p: Nat, last: Bool, +x: U32, +o: Ob.Out) -> {Ob.Out.leb.if(last, x, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), o) == Ob.Out.uleb.at(1n+p, last, x, o) : Ob.Out}:
+  match last:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def sleb.if(+p: Nat, last: Bool, +hi: U32, +lo: U32, +o: Ob.Out) -> {Ob.Out.leb.if(last, lo, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o) == Ob.Out.sleb.at(1n+p, last, hi, lo, o) : Ob.Out}:
+  match last:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 def leb.if(last: Bool, +x: U32, +o: Ob.Out, -after: Ob.Out -> Ob.Out, -more: Bs() -> Bs(), +n: Nu.Nums, +t: Ob.Tables, +r: Bs(), h: {last == True{} : Bool} -> {U32.and(x, 127) == x : U32},
   ih: Wr(Ob.Out.byte(Lb.Leb.more(x), o), after(Ob.Out.byte(Lb.Leb.more(x), o)), n, t, r, more(r)), +m: Bs(), em: {more(r) == m : Bs()}) ->
   Wr(o, Ob.Out.leb.if(last, x, u => after(u), o), n, t, r, Lb.Leb.if(~Word(8n), ~By.Put, last, U32.and(x, 127), r, s => more(s))):
@@ -114,6 +128,8 @@ def uleb.go(k: Nat, +x: U32, +o: Ob.Out, +n: Nu.Nums, +t: Ob.Tables, +r: Bs()) -
     case 0n:
       ({==}, ({==}, {==}))
     case 1n++p:
+      %uleb.if(p, U32.is_lt(x, 128), x, o) : Wr(o, _, n, t, r, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n+p, x, r))
+      %L.unsigned.if(p, U32.is_lt(x, 128), x, r) : Wr(o, Ob.Out.leb.if(U32.is_lt(x, 128), x, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), o), n, t, r, _)
       leb.if(U32.is_lt(x, 128), x, o, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), n, t, r, h => low7(x, h),
         uleb.go(p, U32.shrn(x, 7n), Ob.Out.byte(Lb.Leb.more(x), o), n, t, r), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), r), {==})
 
@@ -122,6 +138,8 @@ def sleb.go(k: Nat, +hi: U32, +lo: U32, +o: Ob.Out, +n: Nu.Nums, +t: Ob.Tables, 
     case 0n:
       ({==}, ({==}, {==}))
     case 1n++p:
+      %sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, o) : Wr(o, _, n, t, r, Lb.Leb.signed.go(~Word(8n), ~By.Put, 1n+p, hi, lo, r))
+      %L.signed.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, r) : Wr(o, Ob.Out.leb.if(U32.is_zero(hi) && U32.is_lt(lo, 64), lo, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o), n, t, r, _)
       leb.if(U32.is_zero(hi) && U32.is_lt(lo, 64), lo, o, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), s => Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), s), n, t, r,
         h => low6(lo, K.and.r(U32.is_zero(hi), U32.is_lt(lo, 64), h)), sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), Ob.Out.byte(Lb.Leb.more(lo), o), n, t, r),
         Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), r), {==})

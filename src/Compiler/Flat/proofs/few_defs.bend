@@ -54,10 +54,10 @@ def rev.len(bs: C.Bks(), +r: C.Bks()) -> {C.Len(Fa.Blocks.rev(bs, r)) == Nat.add
     case Con{+b, +rest}:
       Equal.trans(Nat, C.Len(Fa.Blocks.rev(rest, Con{b, r})), Nat.add(C.Len(rest), 1n+C.Len(r)), 1n+Nat.add(C.Len(rest), C.Len(r)), rev.len(rest, Con{b, r}), K.add.succ(C.Len(rest), C.Len(r)))
 
-def blocks.len(+then: C.Bks(), +bs: C.Bks(), +j: Nat, +m: Nat, g: N.Le(C.Len(then), j), h: N.Le(C.Len(bs), m)) -> N.Le(C.Len(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))), Nat.add(j, m)):
-  %Equal.sym(Nat, C.Len(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))), Nat.add(C.Len(then), C.Len(Fa.Blocks.rev(bs, Nil{}))), app.len(then, Fa.Blocks.rev(bs, Nil{}))) : N.Le(_, Nat.add(j, m))
-  %Equal.sym(Nat, C.Len(Fa.Blocks.rev(bs, Nil{})), Nat.add(C.Len(bs), 0n), rev.len(bs, Nil{})) : N.Le(Nat.add(C.Len(then), _), Nat.add(j, m))
-  %Equal.sym(Nat, Nat.add(C.Len(bs), 0n), C.Len(bs), K.add.zero(C.Len(bs))) : N.Le(Nat.add(C.Len(then), _), Nat.add(j, m))
+def blocks.len(+then: C.Bks(), +bs: C.Bks(), +j: Nat, +m: Nat, g: {Nat.is_le(C.Len(then), j) == True{} : Bool}, h: {Nat.is_le(C.Len(bs), m) == True{} : Bool}) -> {Nat.is_le(C.Len(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))), Nat.add(j, m)) == True{} : Bool}:
+  %Equal.sym(Nat, C.Len(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))), Nat.add(C.Len(then), C.Len(Fa.Blocks.rev(bs, Nil{}))), app.len(then, Fa.Blocks.rev(bs, Nil{}))) : {Nat.is_le(_, Nat.add(j, m)) == True{} : Bool}
+  %Equal.sym(Nat, C.Len(Fa.Blocks.rev(bs, Nil{})), Nat.add(C.Len(bs), 0n), rev.len(bs, Nil{})) : {Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m)) == True{} : Bool}
+  %Equal.sym(Nat, Nat.add(C.Len(bs), 0n), C.Len(bs), K.add.zero(C.Len(bs))) : {Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m)) == True{} : Bool}
   L.le.both(C.Len(then), j, C.Len(bs), m, g, h)
 
 # the first block of a code, those of then, and those of the code

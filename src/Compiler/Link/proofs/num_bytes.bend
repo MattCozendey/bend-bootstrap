@@ -25,6 +25,9 @@ def Then(xs: Bs(), ys: Bs()) -> Bs():
 def Size(xs: Bs()) -> Nat:
   List.length(&2, Word(8n), xs)
 
+def then.is(+xs: Bs(), +ys: Bs()) -> {List.append(&2, Word(8n), xs, ys) == Then(xs, ys) : Bs()}:
+  {==}
+
 def app.assoc(xs: Bs(), +ys: Bs(), +zs: Bs()) -> {Then(Then(xs, ys), zs) == Then(xs, Then(ys, zs)) : Bs()}:
   match xs:
     case Nil{}:
@@ -49,6 +52,20 @@ def puts.app(bs: List<&2, U32>, +r: Bs(), +s: Bs()) -> {Then(By.Puts(bs, r), s) 
     case Con{+b, +rest}:
       Equal.cong(Bs(), Bs(), l => By.Put(b, l), Then(By.Puts(rest, r), s), By.Puts(rest, Then(r, s)), puts.app(rest, r, s))
 
+def unsigned.if(+p: Nat, last: Bool, +x: U32, +r: Bs()) -> {Lb.Leb.if(~Word(8n), ~By.Put, last, U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s)) == Lb.Leb.unsigned.at(~Word(8n), ~By.Put, 1n+p, last, x, r) : Bs()}:
+  match last:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def objs.if(+p: Nat, last: Bool, +x: U32, +r: List<&2, U32>) -> {Lb.Leb.if(~U32, ~Ob.Byte.put, last, U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, p, U32.shrn(x, 7n), s)) == Lb.Leb.unsigned.at(~U32, ~Ob.Byte.put, 1n+p, last, x, r) : List<&2, U32>}:
+  match last:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 def leb.if(last: Bool, +b: U32, +r: Bs(), +s: Bs(), -more: Bs() -> Bs(), h: {Then(more(r), s) == more(Then(r, s)) : Bs()}) ->
   {Then(Lb.Leb.if(~Word(8n), ~By.Put, last, b, r, more), s) == Lb.Leb.if(~Word(8n), ~By.Put, last, b, Then(r, s), more) : Bs()}:
   match last:
@@ -62,6 +79,8 @@ def leb.app(n: Nat, +x: U32, +r: Bs(), +s: Bs()) -> {Then(Lb.Leb.unsigned.go(~Wo
     case 0n:
       {==}
     case 1n++p:
+      %unsigned.if(p, U32.is_lt(x, 128), x, r) : {Then(_, s) == Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n+p, x, Then(r, s)) : Bs()}
+      %unsigned.if(p, U32.is_lt(x, 128), x, Then(r, s)) : {Then(Lb.Leb.if(~Word(8n), ~By.Put, U32.is_lt(x, 128), U32.and(x, 127), r, t => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), t)), s) == _ : Bs()}
       leb.if(U32.is_lt(x, 128), U32.and(x, 127), r, s, t => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), t), leb.app(p, U32.shrn(x, 7n), r, s))
 
 def uleb.app(+x: U32, +r: Bs(), +s: Bs()) -> {Then(By.Uleb(x, r), s) == By.Uleb(x, Then(r, s)) : Bs()}:
@@ -116,9 +135,28 @@ def four.app(+a: Bs(), +b: Bs(), +c: Bs(), +d: Bs(), +x: Bs(), +y: Bs(), +s: Bs(
   %section.app(5, b, Md.Section(6, c, Md.Section(7, d, x)), s) : {Then(Md.Section(4, a, Md.Section(5, b, Md.Section(6, c, Md.Section(7, d, x)))), s) == Md.Section(4, a, _) : Bs()}
   section.app(4, a, Md.Section(5, b, Md.Section(6, c, Md.Section(7, d, x))), s)
 
+# Module.table and Module.bytes, unfolded once: Bend compares no byte of the start of the module
+def table.is(+n: Nat, +alloc: Nat, +run: Nat, +z: Nat, +r: Bs()) ->
+  {Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(alloc, run),
+    By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, r)))))))) == Md.Module.table(n, alloc, run, z, r) : List<&2, Word(8n)>}:
+  K.heads.eq(Word(8n), Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(alloc, run),
+    By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, r)))))))), Md.Module.table(n, alloc, run, z, r), {==})
+
+def tables.is(+n: Nat, +alloc: Nat, +run: Nat, +r: Bs()) ->
+  {Md.Module.table(n, alloc, run, Md.Bytes.size(Md.Counts(n, Nil{})), List.append(&2, Word(8n), Md.Counts(n, Nil{}), r)) == Md.Module.tables(n, alloc, run, r) : List<&2, Word(8n)>}:
+  K.heads.eq(Word(8n), Md.Module.table(n, alloc, run, Md.Bytes.size(Md.Counts(n, Nil{})), List.append(&2, Word(8n), Md.Counts(n, Nil{}), r)), Md.Module.tables(n, alloc, run, r), {==})
+
+def bytes.is(+top: Nat, +n: Nat, +ts: Bs(), +alloc: Nat, +run: Nat, +size: Nat, +code: Bs()) ->
+  {Md.Module.start(top, n, Md.Bytes.size(ts), List.append(&2, Word(8n), ts, Md.Module.tables(n, alloc, run, Md.Module.code(n, size, code)))) == Md.Module.bytes(top, n, ts, alloc, run, size, code) : List<&2, Word(8n)>}:
+  K.heads.eq(Word(8n), Md.Module.start(top, n, Md.Bytes.size(ts), List.append(&2, Word(8n), ts, Md.Module.tables(n, alloc, run, Md.Module.code(n, size, code)))), Md.Module.bytes(top, n, ts, alloc, run, size, code), {==})
+
 # FACT: the sections up to the entries of the table, then s
 def table.app(+n: Nat, +alloc: Nat, +run: Nat, +z: Nat, +s: Bs()) -> {Then(Md.Module.table(n, alloc, run, z, Nil{}), s) == Md.Module.table(n, alloc, run, z, s) : Bs()}:
   +m = Nat.add(5n, Nat.add(Ob.Uleb.size(n), z))
+  %table.is(n, alloc, run, z, s) : {Then(Md.Module.table(n, alloc, run, z, Nil{}), s) == _ : Bs()}
+  %table.is(n, alloc, run, z, Nil{}) :
+    {Then(_, s) == Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(alloc, run),
+      By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s)))))))) : Bs()}
   four.app(By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Exports.content(alloc, run),
     By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, Nil{})))), By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s)))), s, last.app(m, n, s))
 
@@ -137,6 +175,7 @@ def room.go(n: Nat, +x: U32, +r: Bs()) -> {Size(Lb.Leb.unsigned.go(~Word(8n), ~B
     case 0n:
       {==}
     case 1n++p:
+      %unsigned.if(p, U32.is_lt(x, 128), x, r) : {Size(_) == Nat.add(Lk.Uleb.room.go(1n+p, x), Size(r)) : Nat}
       room.if(U32.is_lt(x, 128), U32.and(x, 127), r, t => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), t), Lk.Uleb.room.go(p, U32.shrn(x, 7n)), room.go(p, U32.shrn(x, 7n), r))
 
 # FACT: how many bytes a number has
@@ -158,6 +197,7 @@ def us.go(n: Nat, +x: U32, +r: Us()) -> {List.length(&2, U32, Lb.Leb.unsigned.go
     case 0n:
       {==}
     case 1n++p:
+      %objs.if(p, U32.is_lt(x, 128), x, r) : {List.length(&2, U32, _) == Nat.add(Lk.Uleb.room.go(1n+p, x), List.length(&2, U32, r)) : Nat}
       us.if(U32.is_lt(x, 128), U32.and(x, 127), r, t => Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, p, U32.shrn(x, 7n), t), Lk.Uleb.room.go(p, U32.shrn(x, 7n)), us.go(p, U32.shrn(x, 7n), r))
 
 # FACT: the object's size of a number is the linker's

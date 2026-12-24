@@ -46,7 +46,7 @@ def Live(+fx: Ex.Wasm.Fixed, +n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Val
 # ------------------------
 
 def few.of(+pages: Nat, +max: Nat, +lim: Nat, +h: {Nat.is_le(pages, max) == True{} : Bool}, +e: {max == lim : Nat}, +f: A.Few(lim)) -> A.Few(pages):
-  K.le.trans(pages, lim, U32.to_nat(65536), (%e : {Nat.is_le(pages, _) == True{} : Bool}; h : {Nat.is_le(pages, lim) == True{} : Bool}), A.few.le(lim, f))
+  A.few.in(pages, K.le.trans(pages, lim, U32.to_nat(65536), (%e : {Nat.is_le(pages, _) == True{} : Bool}; h : {Nat.is_le(pages, lim) == True{} : Bool}), A.few.le(lim, f)))
 
 def few(-fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, +lim: Word(64n), +el: {Ex.Wasm.Fixed.pages(fx) == lim : Word(64n)}, h: {Nat.is_le(pages, max) == True{} : Bool}, e: {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}) -> A.Few(pages):
   few.of(pages, max, Gw.Limit(lim), h, (%el : {max == Gw.Limit(_) : Nat}; e : {max == Gw.Limit(lim) : Nat}), Gw.limit.few(lim))

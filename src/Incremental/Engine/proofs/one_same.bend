@@ -5,6 +5,7 @@
 # module, or both are too large for one (one).
 
 import Base
+import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
@@ -32,13 +33,21 @@ def fits.is(+rt: Ob.Obj, +n: Nat, +t: Lk.Pages, +ms1: Lk.Homes<Lk.Member>, +ls1:
   %Fa.twins.others(Lk.Linked{rt, ms1, ls1, n, t}, Lk.Linked{rt, ms2, ls2, n, t}, q) : {Lk.Linked.fits(Lk.Linked{rt, ms1, ls1, n, t}) == Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, n)), Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(Lk.Linked{rt, ms1, ls1, n, t}))), Bool.and(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(Lk.Linked{rt, ms1, ls1, n, t})))), Bool.and(Nt.Nat.fits(Lk.Nat.twice(8n, List.length(&2, List<&2, Word(8n)>, _))), Lk.Total.fits(Lk.Linked.total(Lk.Linked{rt, ms1, ls1, n, t})))))) : Bool}
   {==}
 
+# Module.of, opened here alone: its heads have a long normal form
+def of.open(+size: Nat, +tz: Nat, +es: Nat, +m0: U32, +top: U32, +c0: U32, +c1: Nat, +w: Nat, +z: Nat, +a: Nat, +k: Nat, +ps: List<&2, Lk.Part>, +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows) ->
+  {List.append(&2, Word(8n), Lk.Head.start(top, z, tz), Lk.Parts.types(ps, List.append(&2, Word(8n), Lk.Head.table(z, a, es), Lk.Parts.entries(ps, List.append(&2, Word(8n), Lk.Head.code(z, size), Lk.Parts.code(ps, ts, t0, List.append(&2, Word(8n), Lk.Head.names(k, w), Lk.Parts.names(ps, names, Nil{})))))))) ==
+    Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, c0, c1}, w}, z, a, k, ps, names, ts, t0) : List<&2, Word(8n)>}:
+  K.heads.eq(Word(8n), List.append(&2, Word(8n), Lk.Head.start(top, z, tz), Lk.Parts.types(ps, List.append(&2, Word(8n), Lk.Head.table(z, a, es), Lk.Parts.entries(ps, List.append(&2, Word(8n), Lk.Head.code(z, size), Lk.Parts.code(ps, ts, t0, List.append(&2, Word(8n), Lk.Head.names(k, w), Lk.Parts.names(ps, names, Nil{})))))))), Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, c0, c1}, w}, z, a, k, ps, names, ts, t0), {==})
+
 def of.is(x: Lk.Total, +z: Nat, +a: Nat, +k: Nat, +ps: List<&2, Lk.Part>, +full: Bool, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m), +er: {Lk.Linked.runtime(l) == Lk.Linked.runtime(m) : Ob.Obj}) ->
   {Lk.Module.of(x, z, a, k, ps, Lk.Naming.if(full, Lk.Linked.members(l)), Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l)) == Lk.Module.of(x, z, a, k, ps, Lk.Naming.if(full, Lk.Linked.members(m)), Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m)) : On.Bs()}:
   match x:
-    case Lk.Total{Lk.Sum{+size, +tz, +es, _, +top, _, _}, +w}:
+    case Lk.Total{Lk.Sum{+size, +tz, +es, +m0, +top, +c0, +c1}, +w}:
       +ns = Lk.Parts.names(ps, Lk.Naming.if(full, Lk.Linked.members(l)), Nil{})
       +hn = Lk.Head.names(k, w)
       +lhs = List.append(&2, Word(8n), Lk.Head.start(top, z, tz), Lk.Parts.types(ps, List.append(&2, Word(8n), Lk.Head.table(z, a, es), Lk.Parts.entries(ps, List.append(&2, Word(8n), Lk.Head.code(z, size), Lk.Parts.code(ps, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), List.append(&2, Word(8n), hn, ns)))))))
+      %of.open(size, tz, es, m0, top, c0, c1, w, z, a, k, ps, Lk.Naming.if(full, Lk.Linked.members(l)), Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l)) : {_ == Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, c0, c1}, w}, z, a, k, ps, Lk.Naming.if(full, Lk.Linked.members(m)), Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m)) : On.Bs()}
+      %of.open(size, tz, es, m0, top, c0, c1, w, z, a, k, ps, Lk.Naming.if(full, Lk.Linked.members(m)), Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m)) : {lhs == _ : On.Bs()}
       %On.naming.is(full, ps, l, m, q) : {lhs == List.append(&2, Word(8n), Lk.Head.start(top, z, tz), Lk.Parts.types(ps, List.append(&2, Word(8n), Lk.Head.table(z, a, es), Lk.Parts.entries(ps, List.append(&2, Word(8n), Lk.Head.code(z, size), Lk.Parts.code(ps, Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m), List.append(&2, Word(8n), hn, _))))))) : On.Bs()}
       %On.codes.is(ps, l, m, q, er, List.append(&2, Word(8n), hn, ns)) : {lhs == List.append(&2, Word(8n), Lk.Head.start(top, z, tz), Lk.Parts.types(ps, List.append(&2, Word(8n), Lk.Head.table(z, a, es), Lk.Parts.entries(ps, List.append(&2, Word(8n), Lk.Head.code(z, size), _))))) : On.Bs()}
       {==}

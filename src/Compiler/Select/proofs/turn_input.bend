@@ -71,6 +71,10 @@ def bytes.data(xs: List<&2, Word(8n)>) -> {Fl.Val.is_data(Fs.Bytes.val(xs)) == T
       %Equal.sym(Bool, Fl.Val.is_data(Fs.Bytes.val(rest)), True{}, bytes.data(rest)) : {Bool.and(_, True{}) == True{} : Bool}
       {==}
 
+# the words of its cell
+def Byte.wds(+x: Word(8n), +w: Nt.Wd) -> List<&2, Nt.Wd>:
+  [Nt.Wd.word{8n, x}, w]
+
 def Byte.trees(+x: Word(8n), +xs: List<&2, Word(8n)>) -> Gc.Tree:
   Re.Pair.trees(Gc.Tree.leaf{Nt.Wd.word{8n, x}}, Re.Tree.of(Fs.Bytes.val(xs)))
 
@@ -80,8 +84,8 @@ def data.word(+x: Word(8n), +w: Nt.Wd, d: {Nt.Wd.is_data(w) == True{} : Bool}) -
   {==}
 
 def tree.con(+x: Word(8n), +xs: List<&2, Word(8n)>, +w: Nt.Wd, d: {Nt.Wd.is_data(w) == True{} : Bool}) ->
-  {Gc.Tree.cell{Byte.cell(), Nt.Cell.is_data(Byte.cell(), [Nt.Wd.word{8n, x}, w]), Byte.trees(x, xs)} == Re.Tree.of(Fs.Bytes.val(Con{x, xs})) : Gc.Tree}:
-  %Equal.sym(Bool, Nt.Cell.is_data(Byte.cell(), [Nt.Wd.word{8n, x}, w]), True{}, data.word(x, w, d)) : {Gc.Tree.cell{Byte.cell(), _, Byte.trees(x, xs)} == Re.Tree.of(Fs.Bytes.val(Con{x, xs})) : Gc.Tree}
+  {Gc.Tree.cell{Byte.cell(), Nt.Cell.is_data(Byte.cell(), Byte.wds(x, w)), Byte.trees(x, xs)} == Re.Tree.of(Fs.Bytes.val(Con{x, xs})) : Gc.Tree}:
+  %Equal.sym(Bool, Nt.Cell.is_data(Byte.cell(), Byte.wds(x, w)), True{}, data.word(x, w, d)) : {Gc.Tree.cell{Byte.cell(), _, Byte.trees(x, xs)} == Re.Tree.of(Fs.Bytes.val(Con{x, xs})) : Gc.Tree}
   %bytes.data(Con{x, xs}) : {Gc.Tree.cell{Byte.cell(), _, Byte.trees(x, xs)} == Re.Tree.of(Fs.Bytes.val(Con{x, xs})) : Gc.Tree}
   {==}
 
@@ -145,15 +149,9 @@ def Ready(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +bs: Li
       Gc.And(Gc.And(Hp.Live(y, q, max, r, g, new, old), {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}), Gc.And(Ah.Holds(z, m, new, old, Gc.Regs.next(r)), Gc.And(Ah.Holds(Re.Frames.tree(Nil{}), m, new, old, Ts.Turn.frame()),
         Gc.And(Ah.Holds(Re.Tree.of(Fs.Bytes.val(xs)), m, new, old, w), Gc.And({Nt.Wd.is_data(w) == True{} : Bool}, Gc.And(By.words(bs, m, a), Gc.And(Gc.Regs.room(r, Nat.add(n, n)), Gc.Le(Nat.add(Nt.Byte.words(By.len(bs)), a), Gc.Regs.hp(r)))))))))
 
-# the words of the new cell, its word, and the heap with it
-def Byte.wds(+x: Word(8n), +w: Nt.Wd) -> List<&2, Nt.Wd>:
-  [Nt.Wd.word{8n, x}, w]
-
+# the word of the new cell, and the heap with it
 def Byte.word(+x: Word(8n), +w: Nt.Wd, +r: Gc.Regs) -> Nt.Wd:
   Nt.Wd.ptr{Byte.cell(), Nt.Cell.is_data(Byte.cell(), Byte.wds(x, w)), Gc.Regs.hp(r)}
-
-def Byte.made(+y: Rt.Layout, +x: Word(8n), +xs: List<&2, Word(8n)>, +w: Nt.Wd, +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>) -> Data:
-  Ah.Cell.made(y, q, max, m, r, g, new, old, Byte.cell(), Byte.wds(x, w), Byte.trees(x, xs))
 
 # room for one cell more
 def room.two(r: Gc.Regs, +k: Nat, room: Gc.Regs.room(r, Nat.add(1n+k, 1n+k))) -> Gc.Regs.room(r, Nat.add(2n, Nat.add(k, k))):
@@ -161,29 +159,30 @@ def room.two(r: Gc.Regs, +k: Nat, room: Gc.Regs.room(r, Nat.add(1n+k, 1n+k))) ->
   room
 
 def byte.made(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +bs: List<&2, Word(8n)>, +a: Nat, +k: Nat, +x: Word(8n), +xs: List<&2, Word(8n)>, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
-  ready: Ready(y, q, max, fl, z, bs, a, 1n+k, xs, w, Ss.Here{m, r, g, new, old})) -> Byte.made(y, x, xs, w, q, max, m, r, g, new, old):
+  ready: Ready(y, q, max, fl, z, bs, a, 1n+k, xs, w, Ss.Here{m, r, g, new, old})) -> Ah.Cell.made(y, q, max, m, r, g, new, old, Byte.cell(), Byte.wds(x, w), Byte.trees(x, xs)):
   ((live, _), (_, (_, (hw, (_, (_, (room, _))))))) = ready
   Ah.cell(y, fine, q, max, m, r, g, new, old, live, Byte.cell(), Byte.wds(x, w), Byte.trees(x, xs), (Inl{({==}, {==})}, (hw, Unit{})), ({==}, ({==}, {==})), Sh.cell.most(y, r, 2n, Sh.room.sum(r, 2n, Nat.add(k, k), room.two(r, k, room))))
 
 def round.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +bs: List<&2, Word(8n)>, +a: Nat, +k: Nat, +x: Word(8n), +xs: List<&2, Word(8n)>, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
-  ready: Ready(y, q, max, fl, z, bs, a, 1n+k, xs, w, Ss.Here{m, r, g, new, old}), +four: Gc.Le(4n, Gc.Regs.hp(r)), made: Byte.made(y, x, xs, w, q, max, m, r, g, new, old)) -> Ready(y, q, max, fl, z, bs, a, k, Con{x, xs}, Byte.word(x, w, r), Sh.Here.made(y, m, r, g, new, old, Byte.wds(x, w))):
+  ready: Ready(y, q, max, fl, z, bs, a, 1n+k, xs, w, Ss.Here{m, r, g, new, old}), +four: Gc.Le(4n, Gc.Regs.hp(r)), made: Ah.Cell.made(y, q, max, m, r, g, new, old, Byte.cell(), Byte.wds(x, w), Byte.trees(x, xs))) -> Ready(y, q, max, fl, z, bs, a, k, Con{x, xs}, Byte.word(x, w, r), Sh.Here.made(y, m, r, g, new, old, Byte.wds(x, w))):
   ((_, fe), (+hz, (+hk, (_, (+dw, (+words, (+room, low))))))) = ready
   (_, (live2, (+keeps, holds))) = made
   +hp = Gc.Regs.hp(r)
   +ws = Byte.wds(x, w)
+  +n = List.length(&2, Nt.Wd, ws)
   +small = Hp.Regs.is_small(y, r)
   +m2 = Nt.Mem.put(ws, m, hp)
-  +r2 = Hp.Regs.at(r, Nat.add(2n, hp))
-  +new2 = Hp.New.add(small, Gc.Spot{hp, 2n}, new)
-  +old2 = Hp.Old.add(small, Gc.Spot{hp, 2n}, old)
+  +r2 = Hp.Regs.at(r, Nat.add(n, hp))
+  +new2 = Hp.New.add(small, Gc.Spot{hp, n}, new)
+  +old2 = Hp.Old.add(small, Gc.Spot{hp, n}, old)
   +wb = Nt.Byte.words(By.len(bs))
   +le = {low : Gc.Le(Nat.add(wb, a), hp)}
-  ((live2, Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, Mm.get.low(ws, m, hp, Nt.Flat.at(), K.le.trans(2n, 4n, hp, {==}, four)), fe)), ((%Equal.sym(Nt.Wd, Gc.Regs.next(r2), Gc.Regs.next(r), In.next.at(r, Nat.add(2n, hp))) : Ah.Holds(z, m2, new2, old2, _); Ah.keep(z, m, new, old, m2, new2, old2, keeps, Gc.Regs.next(r), hz) : Ah.Holds(z, m2, new2, old2, Gc.Regs.next(r2))),
+  ((live2, Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, Mm.get.low(ws, m, hp, Nt.Flat.at(), K.le.trans(2n, 4n, hp, {==}, four)), fe)), ((%Equal.sym(Nt.Wd, Gc.Regs.next(r2), Gc.Regs.next(r), In.next.at(r, Nat.add(n, hp))) : Ah.Holds(z, m2, new2, old2, _); Ah.keep(z, m, new, old, m2, new2, old2, keeps, Gc.Regs.next(r), hz) : Ah.Holds(z, m2, new2, old2, Gc.Regs.next(r2))),
     (Ah.keep(Re.Frames.tree(Nil{}), m, new, old, m2, new2, old2, keeps, Ts.Turn.frame(), hk),
       ((%tree.con(x, xs, w, dw) : Ah.Holds(_, m2, new2, old2, Byte.word(x, w, r)); holds : Ah.Holds(Re.Tree.of(Fs.Bytes.val(Con{x, xs})), m2, new2, old2, Byte.word(x, w, r))),
         (data.word(x, w, dw), (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(wb, m2, a), Hp.Mem.words(wb, m, a), Nt.Bytes.words(bs), M.put.low(ws, wb, m, hp, a, le), words),
           (Sh.room.at(r, r2, 2n, Nat.add(k, k), Nat.add(2n, hp), {==}, K.le.refl(Nat.add(2n, hp)), room.two(r, k, room)),
-            (%Equal.sym(Nat, Gc.Regs.hp(r2), Nat.add(2n, hp), Rk.at.hp(r, Nat.add(2n, hp))) : Gc.Le(Nat.add(wb, a), _); K.le.trans(Nat.add(wb, a), hp, Nat.add(2n, hp), le, Sh.le.up(2n, hp)) : Gc.Le(Nat.add(wb, a), Gc.Regs.hp(r2))))))))))
+            (%Equal.sym(Nat, Gc.Regs.hp(r2), Nat.add(n, hp), Rk.at.hp(r, Nat.add(n, hp))) : Gc.Le(Nat.add(wb, a), _); K.le.trans(Nat.add(wb, a), hp, Nat.add(2n, hp), le, Sh.le.up(2n, hp)) : Gc.Le(Nat.add(wb, a), Gc.Regs.hp(r2))))))))))
 
 # the run of a round
 # ------------------
@@ -237,7 +236,7 @@ def ready.words(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -fl: Nt.Wd, -z: Gc.Tree, -
   (_, (_, (_, (_, (_, (h, _)))))) = ready
   h
 
-def made.state(-y: Rt.Layout, -x: Word(8n), -xs: List<&2, Word(8n)>, -w: Nt.Wd, -q: Gc.Lim, -max: Nat, -m: List<&2, Nt.Wd>, -r: Gc.Regs, -g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, made: Byte.made(y, x, xs, w, q, max, m, r, g, new, old)) ->
+def made.state(-y: Rt.Layout, -x: Word(8n), -xs: List<&2, Word(8n)>, -w: Nt.Wd, -q: Gc.Lim, -max: Nat, -m: List<&2, Nt.Wd>, -r: Gc.Regs, -g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, made: Ah.Cell.made(y, q, max, m, r, g, new, old, Byte.cell(), Byte.wds(x, w), Byte.trees(x, xs))) ->
   {Nt.State.cell(Hp.State.of(m, r, g), Byte.cell(), Byte.wds(x, w)) == Nt.Made{Byte.word(x, w, r), Ss.Here.state(Sh.Here.made(y, m, r, g, new, old, Byte.wds(x, w)))} : Nt.Made}:
   (e, _) = made
   e
@@ -310,14 +309,22 @@ def loop.con(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +li
     +p => round.step(p, y, fine, fs, linked, q, max, fl, z, a, rest, x, xs, w, m, r, g, new, old, ready), +p => round.step(p, y, fine, fs, linked, q, max, fl, z, a, rest, x, xs, w, m, r, g, new, old, ready),
     round.goes(0n, y, fine, fs, linked, q, max, fl, z, a, rest, x, xs, w, m, r, g, new, old, ready), goes.back(y, q, max, fl, z, x, rest, xs, fs, 1n+k, p => Input.run(p, a, k, Byte.word(x, w, r), Ss.Here.state(h2), fs), ih))
 
+# the same bytes and the same number, written in another way
+def ready.as(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +bs: List<&2, Word(8n)>, +bs2: List<&2, Word(8n)>, +a: Nat, +n: Nat, +n2: Nat, +xs: List<&2, Word(8n)>, +w: Nt.Wd, +h: Ss.Here, +eb: {bs == bs2 : List<&2, Word(8n)>}, +en: {n == n2 : Nat},
+  ready: Ready(y, q, max, fl, z, bs, a, n, xs, w, h)) -> Ready(y, q, max, fl, z, bs2, a, n2, xs, w, h):
+  %eb : Ready(y, q, max, fl, z, _, a, n2, xs, w, h)
+  %en : Ready(y, q, max, fl, z, bs, a, _, xs, w, h)
+  ready
+
 # LAW: Rt.input gets to the code of Rt.turn, with one step for each byte that is left and one more
 def loop(rs: List<&2, Word(8n)>, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +a: Nat, +xs: List<&2, Word(8n)>, +w: Nt.Wd, h: Ss.Here, +ready: Ready(y, q, max, fl, z, By.Back(rs, xs), a, By.len(rs), xs, w, h)) ->
   Loop(y, q, max, fl, z, a, fs, rs, xs, w, h):
   match rs h:
     case Nil{} Ss.Here{+m, +r, +g, +new, +old}:
-      last.all(y, fs, linked, q, max, fl, z, a, xs, w, m, r, g, new, old, ready)
+      last.all(y, fs, linked, q, max, fl, z, a, xs, w, m, r, g, new, old, ready.as(y, q, max, fl, z, By.Back(Nil{}, xs), xs, a, By.len(Nil{}), 0n, xs, w, Ss.Here{m, r, g, new, old}, {==}, {==}, ready))
     case Con{+x, +rest} Ss.Here{+m, +r, +g, +new, +old}:
       +k = By.len(rest)
       +h2 = Sh.Here.made(y, m, r, g, new, old, Byte.wds(x, w))
-      loop.con(y, fine, fs, linked, q, max, fl, z, a, x, rest, xs, w, m, r, g, new, old, ready, loop(rest, y, fine, fs, linked, q, max, fl, z, a, Con{x, xs}, Byte.word(x, w, r), h2,
-        ready.back(y, q, max, fl, z, a, k, x, rest, xs, Con{x, xs}, Byte.word(x, w, r), h2, round.of(y, q, max, fl, z, By.Back(Con{x, rest}, xs), a, k, x, xs, w, m, r, g, new, old, ready, Ah.low.hp(y, fine, q, max, r, g, new, old, ready.live(y, q, max, fl, z, By.Back(Con{x, rest}, xs), a, 1n+k, xs, w, m, r, g, new, old, ready)), byte.made(y, fine, q, max, fl, z, By.Back(Con{x, rest}, xs), a, k, x, xs, w, m, r, g, new, old, ready)))))
+      +rd = {ready.as(y, q, max, fl, z, By.Back(Con{x, rest}, xs), By.Back(Con{x, rest}, xs), a, By.len(Con{x, rest}), 1n+k, xs, w, Ss.Here{m, r, g, new, old}, {==}, {==}, ready) : Ready(y, q, max, fl, z, By.Back(Con{x, rest}, xs), a, 1n+k, xs, w, Ss.Here{m, r, g, new, old})}
+      loop.con(y, fine, fs, linked, q, max, fl, z, a, x, rest, xs, w, m, r, g, new, old, rd, loop(rest, y, fine, fs, linked, q, max, fl, z, a, Con{x, xs}, Byte.word(x, w, r), h2,
+        ready.back(y, q, max, fl, z, a, k, x, rest, xs, Con{x, xs}, Byte.word(x, w, r), h2, round.of(y, q, max, fl, z, By.Back(Con{x, rest}, xs), a, k, x, xs, w, m, r, g, new, old, rd, Ah.low.hp(y, fine, q, max, r, g, new, old, ready.live(y, q, max, fl, z, By.Back(Con{x, rest}, xs), a, 1n+k, xs, w, m, r, g, new, old, rd)), byte.made(y, fine, q, max, fl, z, By.Back(Con{x, rest}, xs), a, k, x, xs, w, m, r, g, new, old, rd)))))

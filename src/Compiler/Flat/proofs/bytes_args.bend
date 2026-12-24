@@ -51,7 +51,7 @@ def has.get(-g: Sl.Gen, -z: Fi.Cls, -l: Nat, -t: U32, -w: Pi.Reg, -p: Nat, -s: N
   %e : Fi.Gen.fits(_, z, l, t, w, p, s, b)
   f
 
-def has.up(-g: Sl.Gen, +z: Fi.Cls, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nat, +b: Nat, +c: Nat, h: Has(g, z, l, t, w, p, s, b), i: Le(b, c)) -> Has(g, z, l, t, w, p, s, c):
+def has.up(-g: Sl.Gen, +z: Fi.Cls, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nat, +b: Nat, +c: Nat, h: Has(g, z, l, t, w, p, s, b), i: {Nat.is_le(b, c) == True{} : Bool}) -> Has(g, z, l, t, w, p, s, c):
   (+x, q) = h
   (e, f) = q
   (x, (e, Fi.gen.up(x, z, l, t, w, p, s, b, c, f, i)))
@@ -94,7 +94,7 @@ def Kept(a: Fl.Atom, +c: Nat, +n: Nat, +es: Words(), +l: Nat, +r: Nat) -> Data:
     case Fl.Atom.loc{+i}:
       K.P2(En.Lt(i, n), En.Near(En.At(n, es, i), c, l, r))
     case Fl.Atom.imm{v}:
-      Le(En.Imm(v), c)
+      {Nat.is_le(En.Imm(v), c) == True{} : Bool}
 
 def kept.near(a: Fl.Atom, -c: Nat, -n: Nat, -es: Words(), -l: Nat, -r: Nat, h: Kept(a, c, n, es, l, r)) -> En.Near(Ft.Wd(n, es, a), c, l, r):
   match a:
@@ -140,7 +140,7 @@ def olds.up(os: List<&2, Old>, +n: Nat, +es: Words(), +l: Nat, +r: Nat, h: Olds(
 def Most(m: Maybe<&2, Fl.Val>) -> Data:
   match m:
     case Some{v}:
-      Le(En.Imm(v), 11n)
+      {Nat.is_le(En.Imm(v), 11n) == True{} : Bool}
     case None{}:
       Unit
 
@@ -254,7 +254,7 @@ def Rest(go: Fl.Atom -> Nat -> Fl.Code, +os: List<&2, Old>, +z: Fi.Cls, +t: U32,
   @+n: Nat -> @+es: Words() -> @+l: Nat -> @+p: Nat -> @+late: Bool -> @+a: Fl.Atom -> @+c: Nat -> Olds(os, n, es, l, Fi.Cls.r(z)) -> Kept(a, c, n, es, l, Fi.Cls.r(z)) -> En.Near(k, nk, l, Fi.Cls.r(z)) -> Fi.Cells(late, l, p) ->
     Has(Sl.Code.gen(go(a, n), Sl.Env{n, es}, k, l), z, l, t, w, p, s, Nat.add(Nat.add(c, x), s))
 
-def r.five(z: Fi.Cls) -> Le(Fi.Cls.r(z), 5n):
+def r.five(z: Fi.Cls) -> {Nat.is_le(Fi.Cls.r(z), 5n) == True{} : Bool}:
   match z:
     case Fi.Cls.small{}:
       {==}
@@ -265,7 +265,7 @@ def r.five(z: Fi.Cls) -> Le(Fi.Cls.r(z), 5n):
 
 # a number is one word; else rest makes a pair
 def number.or(m: Maybe<&2, Fl.Val>, most: Most(m), -go: Fl.Atom -> Nat -> Fl.Code, -rest: (Fl.Atom -> Nat -> Fl.Code) -> Fl.Code, +os: List<&2, Old>, +z: Fi.Cls, +t: U32, +w: Pi.Reg, +s: Nat, +k: Nt.Exp, +nk: Nat, +x: Nat, +y: Nat, +n: Nat, +es: Words(), +l: Nat, +p: Nat, +late: Bool,
-  old: Olds(os, n, es, l, Fi.Cls.r(z)), hk: En.Near(k, nk, l, Fi.Cls.r(z)), cs: Fi.Cells(late, l, p), +room: Le(Nat.add(Nat.add(11n, x), s), y), h: Rest(go, os, z, t, w, s, k, nk, x),
+  old: Olds(os, n, es, l, Fi.Cls.r(z)), hk: En.Near(k, nk, l, Fi.Cls.r(z)), cs: Fi.Cells(late, l, p), +room: {Nat.is_le(Nat.add(Nat.add(11n, x), s), y) == True{} : Bool}, h: Rest(go, os, z, t, w, s, k, nk, x),
   pair: Olds(os, n, es, l, Fi.Cls.r(z)) -> En.Near(k, nk, l, Fi.Cls.r(z)) -> Fi.Cells(late, l, p) -> Rest(go, os, z, t, w, s, k, nk, x) -> Has(Sl.Code.gen(rest(go), Sl.Env{n, es}, k, l), z, l, t, w, p, s, y)) ->
   Has(Sl.Code.gen(Fa.Lit.or(m, n, go, rest), Sl.Env{n, es}, k, l), z, l, t, w, p, s, y):
   match m:
@@ -360,7 +360,7 @@ def Sum(as: List<&2, Fl.Atom>, +c: Nat, +n: Nat, +es: Words(), +l: Nat, +r: Nat)
     case Nil{}:
       Unit
     case Con{a, rest}:
-      Sigma<&2, &2, Nat, x => Sigma<&2, &2, Nat, y => K.P2(En.Near(Ft.Wd(n, es, a), x, l, r), K.P2(Sum(rest, y, n, es, l, r), Le(Nat.add(x, y), c)))>>
+      Sigma<&2, &2, Nat, x => Sigma<&2, &2, Nat, y => K.P2(En.Near(Ft.Wd(n, es, a), x, l, r), K.P2(Sum(rest, y, n, es, l, r), {Nat.is_le(Nat.add(x, y), c) == True{} : Bool}))>>
 
 def sum.args(as: List<&2, Cd.Atom>, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: Words(), +l: Nat, +r: Nat, +st: Sa.Is(env, kn, n, es, l, r)) -> Sum(Fa.Atoms.flat(env, as), By.Args.cost(as, kn, r), n, es, l, r):
   match as:
@@ -378,7 +378,7 @@ def Opt(m: Maybe<&2, List<&2, Fl.Atom>>, +c: Nat, +n: Nat, +es: Words(), +l: Nat
     case None{}:
       Unit
 
-def fit.con(ok: Bool, m: Maybe<&2, List<&2, Fl.Atom>>, +a: Fl.Atom, +x: Nat, +y: Nat, +c: Nat, +n: Nat, +es: Words(), +l: Nat, +r: Nat, h: En.Near(Ft.Wd(n, es, a), x, l, r), o: Opt(m, y, n, es, l, r), e: Le(Nat.add(x, y), c)) -> Opt(Fa.Atoms.fit.con(ok, a, m), c, n, es, l, r):
+def fit.con(ok: Bool, m: Maybe<&2, List<&2, Fl.Atom>>, +a: Fl.Atom, +x: Nat, +y: Nat, +c: Nat, +n: Nat, +es: Words(), +l: Nat, +r: Nat, h: En.Near(Ft.Wd(n, es, a), x, l, r), o: Opt(m, y, n, es, l, r), e: {Nat.is_le(Nat.add(x, y), c) == True{} : Bool}) -> Opt(Fa.Atoms.fit.con(ok, a, m), c, n, es, l, r):
   match ok m:
     case True{} Some{_}:
       (x, (y, (h, (o, e))))
@@ -437,11 +437,11 @@ def fit.sum(ds: List<&2, Bool>, as: List<&2, Fl.Atom>, +c: Nat, +n: Nat, +es: Wo
       fit.con(Sd.Name.is_eq(q, Cd.Name.quan(d)), Fa.Atoms.fit(dr, rest), a, x, y, c, n, es, l, r, ha, fit.sum(dr, rest, y, n, es, l, r, hr), Li.lin([x0, y0, c, x, y], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{2n}, {==}, (e0, (e, {==}))))
 
 # so are the bytes of all the words, with the frame k
-def one.more(+a: Nat, +b: Nat, +x: Nat, +y: Nat, +c: Nat, +m: Nat, h: Le(a, Nat.add(x, b)), i: Le(b, Nat.add(y, m)), e: Le(Nat.add(x, y), c)) -> Le(a, Nat.add(c, m)):
+def one.more(+a: Nat, +b: Nat, +x: Nat, +y: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(a, Nat.add(x, b)) == True{} : Bool}, i: {Nat.is_le(b, Nat.add(y, m)) == True{} : Bool}, e: {Nat.is_le(Nat.add(x, y), c) == True{} : Bool}) -> {Nat.is_le(a, Nat.add(c, m)) == True{} : Bool}:
   Li.lin([a, x, b, y, m, c], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.v{5n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{4n}}, {==}, (h, (i, (e, {==}))))
 
 def puts.le(as: List<&2, Fl.Atom>, +c: Nat, +n: Nat, +es: Words(), +z: Fi.Cls, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: Nt.Exp, +nk: Nat, +xs: Pi.Is(), +g: Fi.Ok(Fi.Go(z, l, t, w)), +hk: Pi.Cheap(k, nk), h: Sum(as, c, n, es, l, Fi.Cls.r(z))) ->
-  Le(In.Z(Em.Exp.puts(Sl.Atom.exps.then(Sl.Env{n, es}, as, [k]), Pi.Here(t, w, p), xs)), Nat.add(c, Nat.add(nk, In.Z(xs)))):
+  {Nat.is_le(In.Z(Em.Exp.puts(Sl.Atom.exps.then(Sl.Env{n, es}, as, [k]), Pi.Here(t, w, p), xs)), Nat.add(c, Nat.add(nk, In.Z(xs)))) == True{} : Bool}:
   match as:
     case Nil{}:
       K.le.trans(In.Z(Em.Exp.put(k, Pi.Here(t, w, p), xs)), Nat.add(nk, In.Z(xs)), Nat.add(c, Nat.add(nk, In.Z(xs))), Pi.exp.put(k, nk, Pi.Here(t, w, p), xs, hk), Sa.more.i(c, Nat.add(nk, In.Z(xs))))
@@ -454,11 +454,11 @@ def puts.le(as: List<&2, Fl.Atom>, +c: Nat, +n: Nat, +es: Words(), +z: Fi.Cls, +
       +ps = Em.Exp.puts(Sl.Atom.exps.then(Sl.Env{n, es}, rest, [k]), Pi.Here(t, w, p), xs)
       one.more(In.Z(Em.Exp.put(e0, Pi.Here(t, w, p), ps)), In.Z(ps), x, y, c, Nat.add(nk, In.Z(xs)), Pi.exp.put(e0, x, Pi.Here(t, w, p), ps, En.real(e0, x, l, z, l, t, w, g, K.le.refl(l), ha)), puts.le(rest, y, n, es, z, l, t, w, p, k, nk, xs, g, hk, hr), e)
 
-def jump.sum(+a: Nat, +b: Nat, +lt: Nat, +c: Nat, +nk: Nat, h: Le(a, Nat.add(lt, b)), i: Le(b, Nat.add(c, Nat.add(nk, 5n)))) -> Le(a, Nat.add(5n, Nat.add(lt, Nat.add(c, nk)))):
+def jump.sum(+a: Nat, +b: Nat, +lt: Nat, +c: Nat, +nk: Nat, h: {Nat.is_le(a, Nat.add(lt, b)) == True{} : Bool}, i: {Nat.is_le(b, Nat.add(c, Nat.add(nk, 5n))) == True{} : Bool}) -> {Nat.is_le(a, Nat.add(5n, Nat.add(lt, Nat.add(c, nk)))) == True{} : Bool}:
   Li.lin([a, lt, b, c, nk], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{5n}}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, (h, (i, {==})))
 
 def jump.le(+z: Fi.Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +j: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +c: Nat, +n: Nat, +es: Words(), +k: Nt.Exp, +nk: Nat, cx: In.Ctx(Fi.Cls.r(z), Fi.Cls.o(z), late, t, w, p), +g: Fi.Ok(Fi.Go(z, l, t, w)), hk: En.Near(k, nk, l, Fi.Cls.r(z)), h: Sum(as, c, n, es, l, Fi.Cls.r(z))) ->
-  Le(In.Z(Em.Ins.put(Nt.Ins.jump{Nt.Fn.call(j), Sl.Atom.exps.then(Sl.Env{n, es}, as, [k])}, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(5n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(c, nk)))):
+  {Nat.is_le(In.Z(Em.Ins.put(Nt.Ins.jump{Nt.Fn.call(j), Sl.Atom.exps.then(Sl.Env{n, es}, as, [k])}, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(5n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(c, nk)))) == True{} : Bool}:
   (_, c1) = cx
   (reg, c2) = c1
   (some, pend) = c2

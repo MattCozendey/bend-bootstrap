@@ -37,6 +37,7 @@ def sleb.le(n: Nat, +hi: U32, +lo: U32) -> {Nat.is_le(Sc.Sleb.room(n, hi, lo), n
     case 0n:
       {==}
     case 1n++p:
+      %Sc.sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo) : {Nat.is_le(_, 1n+p) == True{} : Bool}
       room.if(U32.is_zero(hi) && U32.is_lt(lo, 64), Sc.Sleb.room(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo)), p, sleb.le(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo)))
 
 def fn.le(f: Nt.Fn) -> {Nat.is_le(Sc.Fn.size(f), 5n) == True{} : Bool}:

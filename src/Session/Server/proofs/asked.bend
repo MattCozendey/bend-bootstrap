@@ -314,12 +314,17 @@ def reply.of(sv: Sv.Server, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {Lg.Says(En.
     case Sv.Server{_, _, _}:
       {==}
 
+# one state of the compiler with two names: else the kernel evaluates both
+def used.is(+n: Op.Seed, +ds: Sp.Book()) -> {Lg.Kn(Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), n, ds) == Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Bd.Known}:
+  {==}
+
 # FACT: the reply of a server that knows the program of the book ds
 def told(+sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +value: Bool, +k: List<&2, Word(8n)>, has: Lg.Has(Server.engine(sv), n, ds)) ->
   Sp.Tells(C.Turn.bytes(Sv.Server.step(sv, Sv.Cmd.read(Sp.Log(value, k)))), Op.Seed.runtime(n), Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), ds, Sp.Side.of(value), k):
   +s = Sp.Side.of(value)
   %Equal.sym(Sv.Cmd, Sv.Cmd.read(Sp.Log(value, k)), Sv.Cmd.log{s, k}, read.log(value, k)) : Sp.Tells(C.Turn.bytes(Sv.Server.step(sv, _)), Op.Seed.runtime(n), Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), ds, s, k)
   %reply.of(sv, s, k) : Sp.Tells(_, Op.Seed.runtime(n), Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), ds, s, k)
+  %used.is(n, ds) : Sp.Tells(Lg.Says(En.Engine.log(Server.engine(sv), s, k)), Op.Seed.runtime(n), _, ds, s, k)
   Lg.tells(Server.engine(sv), n, ds, s, k, side.of(value), has)
 
 # FACT: any requests but a halt, then C, then requests for parts and logs
@@ -331,6 +336,9 @@ def all.done(+before: A.List.of(), +quiet: A.List.of(), +sv: Sv.Server, +n: Op.S
   %Equal.sym(En.Engine, Server.engine(Z.Run(quiet, Z.Turn.server(Sv.Server.step(sw, Sv.Cmd.compile{}), sw))), Turn.engine(Sv.Server.step(sw, Sv.Cmd.compile{}), sw), quiet.engine(quiet, Z.Turn.server(Sv.Server.step(sw, Sv.Cmd.compile{}), sw), only)) : Lg.Has(_, n, Sp.Requests.book(before, ds))
   compile.done(sw, n, Sp.Requests.book(before, ds), run.goes(before, sv, n, ds, room, g, on))
 
+def log.is(+before: A.List.of(), +quiet: A.List.of(), +value: Bool, +k: List<&2, Word(8n)>) -> {List.append(&2, Sp.Bytes(), List.append(&2, Sp.Bytes(), before, Con{Sp.Compile(), quiet}), [Sp.Log(value, k)]) == Sp.Requests.log(before, quiet, value, k) : A.List.of()}:
+  K.app.assoc(Sp.Bytes(), before, Con{Sp.Compile(), quiet}, [Sp.Log(value, k)])
+
 # FACT: and then for the log of one side
 def all.told(+before: A.List.of(), +quiet: A.List.of(), +t: Nat, +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +value: Bool, +k: List<&2, Word(8n)>, +room: Lc.Room(n), g: Goes(Server.engine(sv), n, ds), +on: F(Sp.Requests.have_halt(before)), +only: {Sp.Requests.are_quiet(quiet) == True{} : Bool}) ->
   Sp.Tells(Sp.Replies.last(A.Answers(Sp.Requests.log(before, quiet, value, k), Nat.add(Z.Len(Sp.Requests.log(before, quiet, value, k)), t), sv)), Op.Seed.runtime(n), Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), Sp.Requests.book(before, ds)), Sp.Requests.book(before, ds), Sp.Side.of(value), k):
@@ -339,6 +347,6 @@ def all.told(+before: A.List.of(), +quiet: A.List.of(), +t: Nat, +sv: Sv.Server,
   +b = Sp.Requests.book(before, ds)
   +rt = Op.Seed.runtime(n)
   +kn = Sp.Used(rt, Op.Seed.fuel(n), b)
-  %K.app.assoc(Sp.Bytes(), before, Con{Sp.Compile(), quiet}, [q]) : Sp.Tells(Sp.Replies.last(A.Answers(_, Nat.add(Z.Len(_), t), sv)), rt, kn, b, Sp.Side.of(value), k)
+  %log.is(before, quiet, value, k) : Sp.Tells(Sp.Replies.last(A.Answers(_, Nat.add(Z.Len(_), t), sv)), rt, kn, b, Sp.Side.of(value), k)
   %Equal.sym(Sp.Bytes(), Sp.Replies.last(A.Answers(List.append(&2, Sp.Bytes(), xs, [q]), Nat.add(Z.Len(List.append(&2, Sp.Bytes(), xs, [q])), t), sv)), C.Turn.bytes(Sv.Server.step(Z.Run(xs, sv), Sv.Cmd.read(q))), last.reply(xs, q, t, sv, app.on(before, Con{Sp.Compile(), quiet}, on, quiets.on(quiet, only)))) : Sp.Tells(_, rt, kn, b, Sp.Side.of(value), k)
   told(Z.Run(xs, sv), n, b, value, k, all.done(before, quiet, sv, n, ds, room, g, on, only))

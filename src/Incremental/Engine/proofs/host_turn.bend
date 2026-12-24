@@ -46,6 +46,8 @@ def on.changed(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat) -
 def on.patches(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, +hs: Fn.Homes(), h: {Lk.Step.patches(Lk.Step{o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), es, Ps(o, rt, es, deep), Cs(o, rt, es, deep)}, hs) ==
   St.Sent(deep, o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), Cs(o, rt, es, deep), hs) : A.Patches()}) ->
   {Lk.Step.patches(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), hs) == St.Sent(deep, o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), Cs(o, rt, es, deep), hs) : A.Patches()}:
+  %on.linked(o, rt, es, deep) : {Lk.Step.patches(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), hs) == St.Sent(deep, o, _, Cs(o, rt, es, deep), hs) : A.Patches()}
+  %on.is(o, rt, es, deep) : {Lk.Step.patches(_, hs) == St.Sent(deep, o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), Cs(o, rt, es, deep), hs) : A.Patches()}
   h
 
 # The two cases

@@ -152,7 +152,7 @@ def has.max(+f: Nt.Wd, +max: Nat, +mem: Ms.Two, -n: Nu.Nums, +a: Nat, l: A.Has(M
 def few(+f: Nt.Wd, +max: Nat, +mem: Ms.Two, -n: Nu.Nums, +hm: A.Few(max), h: Sa.Arrays(f, max, mem, n)) -> A.Few(Ms.Two.q(mem)):
   (_, r) = h
   (c, _) = r
-  K.le.trans(Ms.Two.q(mem), max, 65536n, c, hm)
+  A.few.in(Ms.Two.q(mem), K.le.trans(Ms.Two.q(mem), max, U32.to_nat(65536), c, A.few.le(max, hm)))
 
 def read(+f: Nt.Wd, +max: Nat, +mem: Ms.Two, -n: Nu.Nums, +a: Nat, l: A.Has(max, a), h: Sa.Arrays(f, max, mem, n)) -> Re.Is(n, At(Nt.Flat.ws(f), a), H.hi(A.Mem.word(a, Ms.Two.f(mem))), H.lo(A.Mem.word(a, Ms.Two.f(mem)))):
   (_, r) = h

@@ -46,7 +46,7 @@ def words.ok(n: Nat, +i: Nat, +x: Nat, +h: {Nat.is_le(Nat.add(n, i), x) == True{
         words.ok(p, 1n+i, x, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : {Nat.is_le(_, x) == True{} : Bool}; h : {Nat.is_le(Nat.add(p, 1n+i), x) == True{} : Bool}), f))
 
 def limit.fits() -> {N.fits(32n, Nt.Fun.limit()) == True{} : Bool}:
-  {==}
+  N.fits.pred(32n, Nt.Fun.limit(), N.fits.pred(32n, 1n+Nt.Fun.limit(), Va.limit.fits()))
 
 def types.ok(+w: Nat, +h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> {It.Tys.ok(Mp.Types(w)) == True{} : Bool}:
   words.ok(w, 0n, Nt.Fun.limit(), (%Equal.sym(Nat, Nat.add(w, 0n), w, K.add.zero(w)) : {Nat.is_le(_, Nt.Fun.limit()) == True{} : Bool}; h : {Nat.is_le(Nat.add(w, 0n), Nt.Fun.limit()) == True{} : Bool}), limit.fits())
@@ -65,6 +65,9 @@ def exports.valid(+a: Nat, +r: Nat, +m: Nat, +ha: {Nat.is_lt(a, m) == True{} : B
   +xl = Nat.is_lt(U32.to_nat(U32.from_nat(2n+r)), m)
   K.and.i(xa, xr && (xs && (xl && True{})), export.lt(a, m, ha, f), K.and.i(xr, xs && (xl && True{}), export.lt(r, m, hr, f), K.and.i(xs, xl && True{}, export.lt(1n+r, m, hs, f), K.and.i(xl, True{}, export.lt(2n+r, m, hl, f), {==}))))
 
+def fine.of(-m: M.Mod, h: {(M.Mod.ok(m) && (Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)))) == True{} : Bool}) -> {In.Mod.fine(m) == True{} : Bool}:
+  h
+
 # the numbers of a module that has the functions of the program fs, all of them fine
 def join(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), h: Va.Fine(fs, Va.Cn(w, fs, a, r, ns)), +hw: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +hn: {N.fits(27n, List.length(&2, F.Fn, fs)) == True{} : Bool},
   +hx: {Mv.Xps.valid(Mp.Exports(a, r), List.length(&2, F.Fn, fs)) == True{} : Bool}, +hc: {N.fits(32n, 5n+F.len(F.Fns.bytes(fs, Nil{}))) == True{} : Bool}, +hs: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {In.Mod.fine(Mp.Mod(w, fs, a, r, ns)) == True{} : Bool}:
@@ -74,7 +77,7 @@ def join(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), h: Va.Fine(f
   +xs = Mp.Exports(a, r)
   +ok = {K.and.i(It.Tys.ok(Mp.Types(w)), F.Fns.ok(fs) && (It.Gls.ok(rg) && It.Xps.ok(xs)), types.ok(w, hw), K.and.i(F.Fns.ok(fs), It.Gls.ok(rg) && It.Xps.ok(xs), h2, {==})) : {M.Mod.ok(m) == True{} : Bool}}
   +va = {K.and.i(Mv.Fns.valid(fs, Mv.Mod.cn(m)), Mv.Gls.const(rg) && (U32.is_le(U32.from_nat(Rt.Start.pages()), 65536) && Mv.Xps.valid(xs, List.length(&2, F.Fn, fs))), h1, hx) : {Mv.Mod.valid(m) == True{} : Bool}}
-  K.and.i(M.Mod.ok(m), Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)), ok, K.and.i(Mv.Mod.valid(m), Sc.Secs.fit(M.Mod.secs(m)), va, Si.fit(w, fs, a, r, ns, hw, hn, hc, hs)))
+  fine.of(m, K.and.i(M.Mod.ok(m), Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)), ok, K.and.i(Mv.Mod.valid(m), Sc.Secs.fit(M.Mod.secs(m)), va, Si.fit(w, fs, a, r, ns, hw, hn, hc, hs))))
 
 # The module of a program
 # -----------------------
@@ -117,4 +120,5 @@ def fine(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h: Sl.Good(l, 
       (h8, k9) = k8
       (h9, k10) = k9
       (h10, h11) = k10
+      %Sl.mod.is(ss, n, w, a, r, ns) : {In.Mod.fine(_) == True{} : Bool}
       made(ss, n, w, a, r, ns, fs, ds, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, v)

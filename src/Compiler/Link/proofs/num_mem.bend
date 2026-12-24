@@ -106,11 +106,14 @@ def trie.number(t: Nm.Trie<Lk.Member>, +b: U32, +h: U32, +k: O.Name(), +u: Nat, 
 def homes.number(h: Nt.Home, +u: Nat, +n: U32, ms: Members()) -> {Lk.Homes.number(h, Lk.Home.hash(h), u, n, ms) == Lk.Homes.set(Lk.Member, h, Lk.Member.numbered(Lk.Homes.get(Lk.Member, h, ms), u, n), ms) : Members()}:
   match h ms:
     case Nt.Home.def{Nt.Side.call{}, +k} Lk.Homes{+cs, +vs, +ts}:
-      Equal.cong(Nm.Trie<Lk.Member>, Members(), t => Lk.Homes{t, vs, ts}, Lk.Trie.number(cs, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n), Nm.Trie.set(Lk.Member, k, Lk.Member.numbered(Nm.Trie.get(Lk.Member, k, cs), u, n), cs), trie.number(cs, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n))
+      Equal.cong(Nm.Trie<Lk.Member>, Members(), t => Lk.Homes{t, vs, ts}, Lk.Trie.number(cs, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n), Nm.Trie.set(Lk.Member, k, Lk.Member.numbered(Nm.Trie.get(Lk.Member, k, cs), u, n), cs), 
+        Np.to.get(Lk.Member, m => {Lk.Trie.number(cs, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n) == Nm.Trie.set(Lk.Member, k, Lk.Member.numbered(m, u, n), cs) : Nm.Trie<Lk.Member>}, k, cs, trie.number(cs, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n)))
     case Nt.Home.def{Nt.Side.value{}, +k} Lk.Homes{+cs, +vs, +ts}:
-      Equal.cong(Nm.Trie<Lk.Member>, Members(), t => Lk.Homes{cs, t, ts}, Lk.Trie.number(vs, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n), Nm.Trie.set(Lk.Member, k, Lk.Member.numbered(Nm.Trie.get(Lk.Member, k, vs), u, n), vs), trie.number(vs, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n))
+      Equal.cong(Nm.Trie<Lk.Member>, Members(), t => Lk.Homes{cs, t, ts}, Lk.Trie.number(vs, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n), Nm.Trie.set(Lk.Member, k, Lk.Member.numbered(Nm.Trie.get(Lk.Member, k, vs), u, n), vs), 
+        Np.to.get(Lk.Member, m => {Lk.Trie.number(vs, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n) == Nm.Trie.set(Lk.Member, k, Lk.Member.numbered(m, u, n), vs) : Nm.Trie<Lk.Member>}, k, vs, trie.number(vs, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n)))
     case Nt.Home.def{Nt.Side.tree{}, +k} Lk.Homes{+cs, +vs, +ts}:
-      Equal.cong(Nm.Trie<Lk.Member>, Members(), t => Lk.Homes{cs, vs, t}, Lk.Trie.number(ts, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n), Nm.Trie.set(Lk.Member, k, Lk.Member.numbered(Nm.Trie.get(Lk.Member, k, ts), u, n), ts), trie.number(ts, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n))
+      Equal.cong(Nm.Trie<Lk.Member>, Members(), t => Lk.Homes{cs, vs, t}, Lk.Trie.number(ts, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n), Nm.Trie.set(Lk.Member, k, Lk.Member.numbered(Nm.Trie.get(Lk.Member, k, ts), u, n), ts), 
+        Np.to.get(Lk.Member, m => {Lk.Trie.number(ts, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n) == Nm.Trie.set(Lk.Member, k, Lk.Member.numbered(m, u, n), ts) : Nm.Trie<Lk.Member>}, k, ts, trie.number(ts, Nm.Name.hash(k), Nm.Name.hash(k), k, u, n)))
     case Nt.Home.rt{} _:
       {==}
 

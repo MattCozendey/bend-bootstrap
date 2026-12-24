@@ -50,10 +50,10 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
-| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** arrays of plain numbers, and of rows of up to 8 plain numbers, are flat and proven; "What is left of item 1" below has the rest | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
-| 2 | **The solver in its final shape:** a new solver on the store of 1.1, built beside the old one; tactics under the Solver Contract, the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2), and the type of each node for the front end | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, and the yardstick of 1.7 is met | the statements of new laws |
-| 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver | its book means the same as the one of `bend -o` (1.4), and an edit of one def works on that def alone | what the law of a front end says |
-| 4 | **Prove the solver** from end to end | `Law.Meets` and the Lean laws of section 4 are proven and frozen | approve the statements |
+| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** arrays of plain numbers, and of rows of up to 8 plain numbers, are flat and proven, and dead ones give their memory back; "What is left of item 1" below has the rest | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
+| 2 | **One solver that replaces the verdict,** without incremental checking at first: on the store of 1.1, one function under the Solver Contract. A check is a question with no holes, and the synth is the same question with holes, so there is no separate checker | it reads the text of `bend -o`, answers `found` for each def of our own book in less time than the verdict from scratch (51 s on 4 cores, 2026-12-24), and `Law.Meets` and the law of 1.6 are proven and frozen, the last also for the whole book | approve the statements, before the code |
+| 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver, which gives it the type of each node | its book means the same as the one of `bend -o` (1.4), and an edit of one def works on that def alone | what the law of a front end says |
+| 4 | **The solver for the whole workflow:** incremental checking, tactics, and the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2) | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, the yardstick of 1.7 is met, and `Law.Keeps` and `Law.Reads` are proven | approve the statements |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
 | 6 | **The `bend3` command** (1.8) | two shells call it at once, with no server running, and one server starts | the parts of 1.8 that are only proposed |
 | 7 | **Measure the whole workflow**, then fix the worst number | one table: cold, warm, edit, many clients; and its worst number is better than before | no |
@@ -85,7 +85,7 @@ One program that uses arrays heavily, a reader of real books for the store, got 
 
 **What is left of item 1,** in the proposed order. The speed that was lost before the proofs of PR #14 (355 ms to about 600 ms for the open) did not come back when the old commit was measured again, so its cause is not known; with rows the open takes about 390 ms.
 
-1. **Free the memory of dead arrays.** Nothing frees it today. When it is full, new arrays are trees: right, but slow. So a long session gets slower with time, and needs too much memory. Idea, not tried: after a full collection the live words lie in one row, so one pass over them finds the last block that is still used, and the free room starts after it. That pass is a function of its own, so the proofs of the collector can stay.
+1. **Win back the time that the sweep costs.** The memory of dead arrays is freed (PR #17), but opening a book takes 8% longer with 20,000 defs and 14 to 17% with 100,000. Ideas, not tried: sweep only when the words that copies left behind are worth it; learn from what the last sweep freed; never force a collection when growing is cheaper; find room faster. Measure the variants without proofs, and prove only the winner.
 2. **Fewer words for each element.** An element of r fields takes 3 + 2r words of 8 bytes, with its mark and the room for its versions. This is why the memory grew. Tried, not taken: room for half as many versions gave 96 MiB of arrays in place of 120, and took about 5% more time.
 3. **One step for a whole read or write.** Today it is a chain of calls (`Array.get`, its size, and the search for the place). They are about 17% of the time of the trial, so the gain is less than that.
 4. **Writes in place for one owner, and loops that know the shape of a record.** The prototype has both.
@@ -104,11 +104,11 @@ One program that uses arrays heavily, a reader of real books for the store, got 
 - **The cost of a def stays level** with flat arrays: 14.0 µs with 20,000 defs, 14.8 µs with 100,000. This is the prototype.
 - **A write in place to an array with pointers in it is the hard part.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. It would need a list of the arrays that were written. Plain numbers have no such problem.
 
-**Why items 5 to 10 are in this order:** 5 needs the solver and the front end; 6 needs 5; 7 needs 6; 8 needs the proofs of 4. Items 9 and 10 come last because the goal at the top of this file needs all the others first.
+**Why items 5 to 10 are in this order:** 5 needs the solver and the front end; 6 needs 5; 7 needs 6; 8 needs the proofs of 2 and 4. Items 9 and 10 come last because the goal at the top of this file needs all the others first.
 
-**Why the front end (3) comes before the proofs of the solver (4):** it is the first user of the solver's types for each node, so it can still change the solver's shape.
+**Why the solver is proven before the front end** (the owner, 2026-12-24): it does not wait for a parser, since `bend -o` already writes the text that it checks, and our own book is its first user. When its `found` is proven, a change of our source no longer needs the verdict each time. README 1.5 names the verdict, and only the owner changes that.
 
-**The proofs wait for the shape** (item 4 after item 2), since several of them speak of the exact shape of the code: `Represents`, `Law.Meets`, `Law.Keeps`, `Law.Reads`, `Law.Settle`. Those of the theory do not.
+**The proofs that wait** are those of item 4 (`Law.Keeps`, `Law.Reads`, `Law.Settle`): they speak of the exact shape of the incremental code, which the front end can still change.
 
 ### 1.1 The shared store: layout first
 
@@ -181,7 +181,7 @@ array of rows. The layout of 1.1 cannot be fast without the rest. The parts, eac
 
 - **It has two jobs.** Parse: text to a tree. Elaborate: that tree to the kernel's form, with datatypes as pairs and tags, matches as the kernel's matches, and a copy of each template.
 - **It needs a checker inside it.** To elaborate, it must know the type of each node. `bend -o` takes them from Bend's JS check. Ours takes them from the solver, so that one check serves both. This is why the solver comes first.
-- **Not tried yet:** Bend's types and the kernel's types have different forms. Test a few hard cases during item 2, since a bad result changes the solver's shape.
+- **Not tried yet:** Bend's types and the kernel's types have different forms. Test a few hard cases at the start of item 2, since a bad result changes the solver's shape.
 - **Today's Bend2 syntax first.** The syntax of section 5 comes after. A tree with no syntax in it, between the two jobs, keeps the second job as it is.
 - **It keeps the place of each def and term in the source**, for traces and messages.
 - **It writes a comparison for a literal pattern.** A match on `32n` costs the square of the literal today. `bend -o` does not do this, and need not: the two books must only mean the same.
@@ -206,6 +206,14 @@ Before the first of them: profile `gameoflife` and `kmeans`, which are 52 and 84
 
 > If the compiled solver replies `found` for the def `k` of the book `ds`, then some part of `ds`
 > that holds `k` is `WellTyped` and `Live` in the kernel.
+
+**An implication, and not an equality** (2026-12-24). `WellTyped` and `Live` are what the kernel's own soundness theorem gives when `Book.check` accepts a book, so the solver promises the same as the verdict. The kernel also refuses when its fuel ends, and there a better solver may answer `found`. That the solver answers `found` for each def that the verdict accepts is a test on our own book, and no law.
+
+**To replace the verdict, the law must also speak of a whole book.** The text above speaks of one def and the part that holds it. Still to write, for the owner to approve.
+
+- **The bridge is proven:** `read_write` (`src/Book/Read.lean`) says that the Bend reader gives back exactly the book that the Lean writer wrote. Give the solver the whole book, and not the one of `prune`, which drops the laws that `main` never reaches.
+- **From a part to the whole:** one lemma, that a def that is well typed and live in a part of a book is so in the whole book. `Eval.sub` and `Value.sub` (`src/Book/Prune.lean`) say the same of evaluation. `Live` also depends on the place of a def, and only the order of the defs stays the same.
+- **Our Lean theorems start from `Book.check B = .ok ()`,** but use it nearly only through `book_check`, for `WellTyped` and `Live`. So state them from these two, beside the frozen ones, which then follow. `adequate` of `bendtt.lean`, used once (`src/Joining/Proved.lean`), needs a version of our own.
 
 Order of the proofs: the Bend copy of the theory is the kernel's; the lemmas on typing; the typing
 rules on values; a check reads only what it logs; then the tables give `Tied`; `Prove.Sound`;

@@ -39,7 +39,7 @@ def Ok(b: Bool) -> Data:
 def Holds(r: Fa.Flat, f: Nt.Fn, +nw: Nat, n: Nat, es: List<&2, Nt.Exp>, k: Nt.Exp, b: Nat) -> Data:
   match r:
     case Fa.Flat{c, bs, _}:
-      Le(Nat.add(7n+Sc.Fun.size(Em.Fun.put(Sl.Gen.fun(Sl.Code.gen(c, Sl.Env{n, es}, k, nw), f, nw))), Fi.Load(bs)), b)
+      {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.put(Sl.Gen.fun(Sl.Code.gen(c, Sl.Env{n, es}, k, nw), f, nw))), Fi.Load(bs)), b) == True{} : Bool}
 
 # Blocks that make no cell
 # ------------------------
@@ -49,16 +49,16 @@ def Gl() -> Pi.Reg:
 
 # the instruction i alone: c bytes for it, and 11 for the function
 def bare(+i: Nt.Ins, +f: Nt.Fn, +nw: Nat, +s: Nat, +c: Nat, +four: Ld.Four(nw), +fit: Ok(N.fits(7n, 1n+Fi.Top(i, nw))), cells: {Lc.Cells(i, False{}) == False{} : Bool},
-  h: @+g: Ok(Fi.Go(Fi.Cls.small{}, Fi.Top(i, nw), U32.from_nat(Fi.Top(i, nw)), Gl())) -> Le(In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(U32.from_nat(Fi.Top(i, nw)), Gl(), 0n))), c)) ->
-  Le(Nat.add(7n+Sc.Fun.size(Em.Fun.put(Nt.Fun{f, nw, i})), s), Nat.add(11n+c, s)):
+  h: @+g: Ok(Fi.Go(Fi.Cls.small{}, Fi.Top(i, nw), U32.from_nat(Fi.Top(i, nw)), Gl())) -> {Nat.is_le(In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(U32.from_nat(Fi.Top(i, nw)), Gl(), 0n))), c) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.put(Nt.Fun{f, nw, i})), s), Nat.add(11n+c, s)) == True{} : Bool}:
   +t = Fi.Top(i, nw)
   +m = U32.from_nat(t)
   +u = Fi.top.ge(i, nw)
   %Equal.sym(Em.Seen, Em.Ins.seen(i, U32.from_nat(nw), Em.Seen{0, False{}}), Em.Seen{m, Lc.Cells(i, False{})}, Ld.tested.seen(0n, f, nw, i, N.fits.pred(32n, t, N.fits.more(7n, 25n, 1n+t, fit)))) :
-    Le(Nat.add(7n+Sc.Fun.size(Em.Fun.body(_, Em.Type.words(nw), U32.from_nat(nw), i)), s), Nat.add(11n+c, s))
-  %Equal.sym(Bool, Lc.Cells(i, False{}), False{}, cells) : Le(Nat.add(7n+Sc.Fun.size(Em.Fun.body(Em.Seen{m, _}, Em.Type.words(nw), U32.from_nat(nw), i)), s), Nat.add(11n+c, s))
+    {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.body(_, Em.Type.words(nw), U32.from_nat(nw), i)), s), Nat.add(11n+c, s)) == True{} : Bool}
+  %Equal.sym(Bool, Lc.Cells(i, False{}), False{}, cells) : {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.body(Em.Seen{m, _}, Em.Type.words(nw), U32.from_nat(nw), i)), s), Nat.add(11n+c, s)) == True{} : Bool}
   +n = {7n+Sc.Fun.size(Em.Fun.body(Em.Seen{m, False{}}, Em.Type.words(nw), U32.from_nat(nw), i)) : Nat}
-  Li.lin([n, c, s], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{11n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{11n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}, (Ld.body.load(False{}, m, Em.Type.words(nw), U32.from_nat(nw), i, 1n, 1n, c, (%Equal.sym(U32, U32.add(2, U32.sub(m, U32.from_nat(nw))), U32.from_nat(Nat.add(2n, Nat.sub(t, nw))), Ld.locals.num(t, nw, u)) : Le(Lk.Uleb.room(_), 1n); Nu.room7(Nat.add(2n, Nat.sub(t, nw)), Ld.locals.fit(nw, t, 7n, four, u, fit)) : Le(Lk.Uleb.room(U32.add(2, U32.sub(m, U32.from_nat(nw)))), 1n)), Nu.room7(1n+t, fit), h(Ld.go.small(False{}, t, fit))), {==}))
+  Li.lin([n, c, s], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{11n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{11n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}, (Ld.body.load(False{}, m, Em.Type.words(nw), U32.from_nat(nw), i, 1n, 1n, c, (%Equal.sym(U32, U32.add(2, U32.sub(m, U32.from_nat(nw))), U32.from_nat(Nat.add(2n, Nat.sub(t, nw))), Ld.locals.num(t, nw, u)) : {Nat.is_le(Lk.Uleb.room(_), 1n) == True{} : Bool}; Nu.room7(Nat.add(2n, Nat.sub(t, nw)), Ld.locals.fit(nw, t, 7n, four, u, fit)) : {Nat.is_le(Lk.Uleb.room(U32.add(2, U32.sub(m, U32.from_nat(nw)))), 1n) == True{} : Bool}), Nu.room7(1n+t, fit), h(Ld.go.small(False{}, t, fit))), {==}))
 
 # a function has at most 4 words, so its locals are few
 def fit.end(nw: Nat, h: Ld.Four(nw)) -> Ok(N.fits(7n, 1n+Nat.max(nw, 0n))):
@@ -107,10 +107,10 @@ def app.dead(+a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, 
 
 # the label that two labels meet at
 def least.call(+r: Nat, +o: Nat, +l: Nat, +t: U32, +a: Nt.Exp, +b: Nt.Exp, +k: Nt.Exp, +na: Nat, +nb: Nat, +cx: In.Ctx(r, o, False{}, t, Pi.Reg.global{}, 0n), +ha: Pi.Cheap(a, na), +hb: Pi.Cheap(b, nb)) ->
-  Le(In.Z(Em.Ins.put(Nt.Ins.call{3n, [a, b], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, 0n))), Nat.add(3n, Nat.add(na, Nat.add(nb, Nat.add(In.Dx(l), In.Z(Em.Ins.put(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, 0n)))))))):
+  {Nat.is_le(In.Z(Em.Ins.put(Nt.Ins.call{3n, [a, b], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, 0n))), Nat.add(3n, Nat.add(na, Nat.add(nb, Nat.add(In.Dx(l), In.Z(Em.Ins.put(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, 0n)))))))) == True{} : Bool}:
   In.node([Pi.Pc.exp{a, 3n}, Pi.Pc.exp{b, 4n}, Pi.Pc.call{U32.from_nat(3n)}, Pi.Pc.bind{l, 5n}, Pi.Pc.code{Em.Ins.put(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), Em.At.whole(Pi.Here(t, Pi.Reg.global{}, 0n))), 6n}], r, o, False{}, t, Pi.Reg.global{}, 0n, [na, nb, In.Dx(l), In.Z(Em.Ins.put(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, 0n)))], cx, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}}, (ha, (hb, ({==}, In.whole(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), t, Pi.Reg.global{}, 0n)))), {==})
 
-def ge.least(+nw: Nat) -> Le(1n+nw, Nat.max(1n+nw, Nat.max(1n+nw, 0n))):
+def ge.least(+nw: Nat) -> {Nat.is_le(1n+nw, Nat.max(1n+nw, Nat.max(1n+nw, 0n))) == True{} : Bool}:
   Lc.max.l(1n+nw, Nat.max(1n+nw, 0n))
 
 def least(+a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n)) -> Holds(Fa.Flat{Fl.Code.min{Fa.Atom.flat(env, a), Fa.Atom.flat(env, b)}, bs, u}, f, nw, n, es, k, Nat.add(Nat.add(36n, Nat.add(Nat.mul(2n, nk), Nat.add(By.Atom.price(a, kn, 1n), By.Atom.price(b, kn, 1n)))), Fi.Load(bs))):

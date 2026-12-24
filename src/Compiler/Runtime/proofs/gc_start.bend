@@ -6,6 +6,7 @@ import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
+import ./gc_fits.bend as Ft
 import ./gc_layout.bend as Y
 
 def fst(-A: Data, -B: Data, p: Sp.And(A, B)) -> A:
@@ -48,4 +49,4 @@ def Sp.start(y, fine, max, oks, few, most, q, grants):
   (_, (_, (_, (+big, _)))) = fine
   +a = Rt.Layout.start(y)
   +old = Rt.Layout.old(y)
-  (({==}, (Inl{({==}, (K.le.refl(a), (K.le.add(a, Rt.Layout.nursery(y)), (({==}, ({==}, ({==}, K.le.refl(old)))), big))))}, ({==}, (few, most)))), (grants, bounds(y, q)))
+  (({==}, (Inl{({==}, (K.le.refl(a), (K.le.add(a, Rt.Layout.nursery(y)), (({==}, ({==}, ({==}, K.le.refl(old)))), big))))}, ({==}, (few, Ft.upto.of(max, Sp.Pages.most(), most))))), (grants, bounds(y, q)))

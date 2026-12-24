@@ -239,9 +239,42 @@ def level.if(t: Bool, -r: Maybe<&2, U32>, h: {t == True{} : Bool} -> {r == None{
 def level(+n: Nat, +x: U32, +m: U32, +i: U32, +b: U32) -> {Lk.Page.level(U32.is_le(b, m), u => Lk.Page.ask(n, x, m, i, b)) == Lk.Page.ask(n, x, m, i, b) : Maybe<&2, U32>}:
   level.if(U32.is_le(b, m), Lk.Page.ask(n, x, m, i, b), h => ask.low(n, x, m, i, b, h))
 
+# K.Unfold for a word
+def Unfold(-u: Bool, p: K.P2(U32, U32)) -> Data:
+  match p:
+    case Tuple{U32{w}, c}:
+      {U32{w} == c : U32}
+
+def Unfold.proof(p: K.P2(U32, U32)) -> Type:
+  @e: {p == p : K.P2(U32, U32)} -> Unfold(True{}, p)
+
+def unfold.refl(-u: Bool, b: U32) -> Unfold(u, (b, b)):
+  match b:
+    case U32{_}:
+      {==}
+
+def unfold.get(-u: Bool, b: U32, -c: U32, h: Unfold(u, (b, c))) -> {b == c : U32}:
+  match b:
+    case U32{_}:
+      h
+
+def unfold.eq(+b: U32, -c: U32, h: Unfold.proof((b, c))) -> {b == c : U32}:
+  unfold.get(True{}, b, c, h({==}))
+
+def cmp.le(+a: U32, +b: U32) -> {Cmp.is_le(U32.cmp(a, b)) == U32.is_le(a, b) : Bool}:
+  {==}
+
+def cmp.eq(+a: U32, +b: U32) -> {Cmp.is_eq(U32.cmp(a, b)) == U32.is_eq(a, b) : Bool}:
+  {==}
+
+def level.is(+e: Nat, +x: U32, +b: U32) -> {Lk.Page.find(1n+e, x, b) == Lk.Page.or(Lk.Page.level(U32.is_le(b, U32.shln(1, e)), u => Lk.Page.ask(64n, x, U32.shln(1, e), 0, b)), u => Lk.Page.find(e, x, b)) : U32}:
+  %cmp.le(b, U32.shln(1, e)) : {Lk.Page.find(1n+e, x, b) == Lk.Page.or(Lk.Page.level(_, u => Lk.Page.ask(64n, x, U32.shln(1, e), 0, b)), u => Lk.Page.find(e, x, b)) : U32}
+  unfold.eq(Lk.Page.find(1n+e, x, b), Lk.Page.or(Lk.Page.level(Cmp.is_le(U32.cmp(b, U32.shln(1, e))), u => Lk.Page.ask(64n, x, U32.shln(1, e), 0, b)), u => Lk.Page.find(e, x, b)), e0 => %e0 : Unfold(Bool.not(False{}), _); unfold.refl(Bool.not(False{}), Lk.Page.or(Lk.Page.level(Cmp.is_le(U32.cmp(b, U32.shln(1, e))), u => Lk.Page.ask(64n, x, U32.shln(1, e), 0, b)), u => Lk.Page.find(e, x, b))))
+
 # one level more
 def find.is(+e: Nat, +x: U32, +b: U32) -> {Lk.Page.find(1n+e, x, b) == Lk.Page.or(Lk.Page.ask(64n, x, U32.shln(1, e), 0, b), u => Lk.Page.find(e, x, b)) : U32}:
-  Equal.cong(Maybe<&2, U32>, U32, a => Lk.Page.or(a, u => Lk.Page.find(e, x, b)), Lk.Page.level(U32.is_le(b, U32.shln(1, e)), u => Lk.Page.ask(64n, x, U32.shln(1, e), 0, b)), Lk.Page.ask(64n, x, U32.shln(1, e), 0, b), level(64n, x, U32.shln(1, e), 0, b))
+  %level(64n, x, U32.shln(1, e), 0, b) : {Lk.Page.find(1n+e, x, b) == Lk.Page.or(_, u => Lk.Page.find(e, x, b)) : U32}
+  level.is(e, x, b)
 
 def or.grow(pc: Maybe<&2, U32>, -pb: Maybe<&2, U32>, +b: U32, -fc: U32, -fb: U32, near: {pc == New(b, pb, pc) : Maybe<&2, U32>}, h: {U32.is_le(b, Lk.Page.or(pc, u => fc)) == False{} : Bool}, ih: {U32.is_le(b, fc) == False{} : Bool} -> {fc == fb : U32}) ->
   {Lk.Page.or(pc, u => fc) == Lk.Page.or(pb, u => fb) : U32}:
@@ -437,13 +470,20 @@ def ask.full(+n: Nat, +x: U32, +e: Nat, +i: U32, +b: U32, +c: U32, lv: Mask(e), 
   +g = Q.lt.le.trans(q, U32.shl(m), b, ask.lt(x, e, i, lv), h)
   full.if(U32.is_lt(q, m), U32.is_lt(q, b), U32.is_lt(q, c), q, Lk.Page.ask(n, x, m, U32.inc(i), b), Lk.Page.ask(n, x, m, U32.inc(i), c), g, Q.lt.le.trans(q, b, c, g, bc))
 
+# the start of a level that is not full
+def up.is(-s: U32) -> {s == Lk.Page.up(False{}, u => s) : U32}:
+  {==}
+
+def shl.is(+e: Nat) -> {U32.shl(U32.shln(1, e)) == U32.shln(1, 1n+e) : U32}:
+  {==}
+
 def level.stay(f: Bool, +x: U32, +e: Nat, +b: U32, +c: U32, lv: Mask(e), +bc: {U32.is_le(b, c) == True{} : Bool}, ef: {U32.is_le(U32.shln(2, e), b) == f : Bool}, h: {U32.is_le(c, Lk.Page.up(f, u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never()))) == True{} : Bool}) ->
   {Lk.Page.ask(64n, x, U32.shln(1, e), 0, c) == Lk.Page.ask(64n, x, U32.shln(1, e), 0, b) : Maybe<&2, U32>}:
   match f:
     case True{}:
       ask.full(63n, x, e, 0, b, c, lv, bc, (%two.shl(e) : {U32.is_le(_, b) == True{} : Bool}; ef))
     case False{}:
-      ask.stay(64n, x, U32.shln(1, e), 0, b, Lk.Page.never(), c, bc, h)
+      ask.stay(64n, x, U32.shln(1, e), 0, b, Lk.Page.never(), c, bc, (%Equal.sym(U32, Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never()), Lk.Page.up(False{}, u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), up.is(Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never()))) : {U32.is_le(c, _) == True{} : Bool}; h))
 
 def or.none(q: Maybe<&2, U32>, -f: U32, h: {q == None{} : Maybe<&2, U32>}) -> {Lk.Page.or(q, u => f) == f : U32}:
   %Equal.sym(Maybe<&2, U32>, q, None{}, h) : {Lk.Page.or(_, u => f) == f : U32}
@@ -457,6 +497,7 @@ def up(n: Nat, +e: Nat, +x: U32, +c: U32, lv: Levels(n, e), +h: {U32.is_le(c, U3
     case 1n++p:
       (l, rest) = lv
       (_, w) = l
+      %{{==} : {1n+Nat.add(p, e) == Nat.add(1n+p, e) : Nat}} : {Lk.Page.find(_, x, c) == Lk.Page.find(e, x, c) : U32}
       %K.add.succ(p, e) : {Lk.Page.find(_, x, c) == Lk.Page.find(e, x, c) : U32}
       Equal.trans(U32, Lk.Page.find(Nat.add(p, 1n+e), x, c), Lk.Page.find(1n+e, x, c), Lk.Page.find(e, x, c),
         up(p, 1n+e, x, c, rest, le.trans(c, U32.shln(1, e), U32.shln(1, 1n+e), h, w)),
@@ -486,8 +527,10 @@ def up.small(f: Bool, +x: U32, +e: Nat, +b: U32, lv: Mask(e), h: {U32.is_eq(Lk.P
     case True{}:
       K.ft({U32.is_lt(Lk.Page.never(), U32.shln(1, 1n+e)) == True{} : Bool}, (%Q.eq.same(Lk.Page.never()) : {_ == False{} : Bool}; h))
     case False{}:
+      %up.is(Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())) : {U32.is_lt(_, U32.shln(1, 1n+e)) == True{} : Bool}
       or.not(U32.is_eq(Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never()), Lk.Page.never()), U32.is_lt(Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never()), U32.shln(1, 1n+e)),
-        skip.small(64n, x, e, 0, b, Lk.Page.never(), lv), h)
+        (%shl.is(e) : {Bool.or(U32.is_eq(Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never()), Lk.Page.never()), U32.is_lt(Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never()), _)) == True{} : Bool}; skip.small(64n, x, e, 0, b, Lk.Page.never(), lv)),
+        (%Equal.sym(U32, Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never()), Lk.Page.up(False{}, u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), up.is(Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never()))) : {U32.is_eq(_, Lk.Page.never()) == False{} : Bool}; h))
 
 def next.if(t: Bool, +n: Nat, +e: Nat, +x: U32, +b: U32, +c: U32, +s: U32, -r: U32, et: {U32.is_eq(s, Lk.Page.never()) == t : Bool}, h: {U32.is_le(c, Lk.Page.first(t, s, u => r)) == True{} : Bool}, +bc: {U32.is_le(b, c) == True{} : Bool}, lv: Levels(n, 1n+e),
   small: {U32.is_eq(s, Lk.Page.never()) == False{} : Bool} -> {U32.is_lt(s, U32.shln(1, 1n+e)) == True{} : Bool},
@@ -505,6 +548,11 @@ def next.if(t: Bool, +n: Nat, +e: Nat, +x: U32, +b: U32, +c: U32, +s: U32, -r: U
         Equal.trans(U32, Lk.Page.find(1n+e, x, c), Lk.Page.find(1n+e, x, b), Lk.Page.find(Nat.add(n, 1n+e), x, b), stay(g),
           Equal.sym(U32, Lk.Page.find(Nat.add(n, 1n+e), x, b), Lk.Page.find(1n+e, x, b), up(n, 1n+e, x, b, lw, le.trans(b, c, U32.shln(1, 1n+e), bc, cm)))))
 
+def next.is(+p: Nat, +x: U32, +e: Nat, +b: U32) -> {Lk.Page.next(1n+p, x, e, b) == Lk.Page.first(U32.is_eq(Lk.Page.up(U32.is_le(U32.shln(2, e), b), u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), Lk.Page.never()), Lk.Page.up(U32.is_le(U32.shln(2, e), b), u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), u => Lk.Page.next(p, x, 1n+e, b)) : U32}:
+  %cmp.eq(Lk.Page.up(U32.is_le(U32.shln(2, e), b), u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), Lk.Page.never()) : {Lk.Page.next(1n+p, x, e, b) == Lk.Page.first(_, Lk.Page.up(U32.is_le(U32.shln(2, e), b), u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), u => Lk.Page.next(p, x, 1n+e, b)) : U32}
+  %cmp.le(U32.shln(2, e), b) : {Lk.Page.next(1n+p, x, e, b) == Lk.Page.first(Cmp.is_eq(U32.cmp(Lk.Page.up(_, u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), Lk.Page.never())), Lk.Page.up(_, u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), u => Lk.Page.next(p, x, 1n+e, b)) : U32}
+  unfold.eq(Lk.Page.next(1n+p, x, e, b), Lk.Page.first(Cmp.is_eq(U32.cmp(Lk.Page.up(Cmp.is_le(U32.cmp(U32.shln(2, e), b)), u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), Lk.Page.never())), Lk.Page.up(Cmp.is_le(U32.cmp(U32.shln(2, e), b)), u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), u => Lk.Page.next(p, x, 1n+e, b)), e0 => %e0 : Unfold(Bool.not(False{}), _); unfold.refl(Bool.not(False{}), Lk.Page.first(Cmp.is_eq(U32.cmp(Lk.Page.up(Cmp.is_le(U32.cmp(U32.shln(2, e), b)), u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), Lk.Page.never())), Lk.Page.up(Cmp.is_le(U32.cmp(U32.shln(2, e), b)), u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never())), u => Lk.Page.next(p, x, 1n+e, b))))
+
 # FACT: a hash stays at its page as long as there are not more pages than Page.next says
 def next(n: Nat, +x: U32, +e: Nat, +b: U32, +c: U32, +bc: {U32.is_le(b, c) == True{} : Bool}, h: {U32.is_le(c, Lk.Page.next(n, x, e, b)) == True{} : Bool}, lv: Levels(n, e), +base: {Lk.Page.find(e, x, c) == Lk.Page.find(e, x, b) : U32}) ->
   {Lk.Page.find(Nat.add(n, e), x, c) == Lk.Page.find(Nat.add(n, e), x, b) : U32}:
@@ -516,8 +564,9 @@ def next(n: Nat, +x: U32, +e: Nat, +b: U32, +c: U32, +bc: {U32.is_le(b, c) == Tr
       (+k, _) = l
       +f = U32.is_le(U32.shln(2, e), b)
       +s = Lk.Page.up(U32.is_le(U32.shln(2, e), b), u => Lk.Page.skip(64n, x, U32.shln(1, e), 0, b, Lk.Page.never()))
+      %{{==} : {1n+Nat.add(p, e) == Nat.add(1n+p, e) : Nat}} : {Lk.Page.find(_, x, c) == Lk.Page.find(_, x, b) : U32}
       %K.add.succ(p, e) : {Lk.Page.find(_, x, c) == Lk.Page.find(_, x, b) : U32}
-      next.if(U32.is_eq(s, Lk.Page.never()), p, e, x, b, c, s, Lk.Page.next(p, x, 1n+e, b), {==}, h, bc, rest,
+      next.if(U32.is_eq(s, Lk.Page.never()), p, e, x, b, c, s, Lk.Page.next(p, x, 1n+e, b), {==}, (%next.is(p, x, e, b) : {U32.is_le(c, _) == True{} : Bool}; h), bc, rest,
         g => up.small(f, x, e, b, k, g),
         g => find.stay(x, e, b, c, level.stay(f, x, e, b, c, k, bc, {==}, g), base),
         g => i => next(p, x, 1n+e, b, c, bc, g, rest, i))
@@ -600,7 +649,7 @@ def find.small(d: Nat, +x: U32, +b: U32, h: Below(d)) -> {U32.is_lt(Lk.Page.find
       (l, rest) = h
       (k, w) = l
       %Equal.sym(U32, Lk.Page.find(1n+e, x, b), Lk.Page.or(Lk.Page.ask(64n, x, U32.shln(1, e), 0, b), u => Lk.Page.find(e, x, b)), find.is(e, x, b)) : {U32.is_lt(_, U32.shln(1, 1n+e)) == True{} : Bool}
-      or.under(Lk.Page.ask(64n, x, U32.shln(1, e), 0, b), U32.shln(1, 1n+e), Lk.Page.find(e, x, b), ask.small(64n, x, e, 0, b, k),
+      or.under(Lk.Page.ask(64n, x, U32.shln(1, e), 0, b), U32.shln(1, 1n+e), Lk.Page.find(e, x, b), (%shl.is(e) : Under(_, Lk.Page.ask(64n, x, U32.shln(1, e), 0, b)); ask.small(64n, x, e, 0, b, k)),
         Q.lt.le.trans(Lk.Page.find(e, x, b), U32.shln(1, e), U32.shln(1, 1n+e), find.small(e, x, b, rest), w))
 
 # FACT: a page is one of 2^n

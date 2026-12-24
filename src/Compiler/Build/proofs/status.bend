@@ -8,6 +8,8 @@
 import Base
 import ../../shared/wasm/kit.bend as Kt
 import ../../shared/wasm/limits.bend as Li
+import ../../shared/wasm/num.bend as N
+import ../../shared/wasm/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../Runtime/impl.bend as Rt
@@ -33,9 +35,9 @@ import ./status_fits.bend as Sf
 # --------------
 
 # whether an object of the functions fs is small enough for none.fits, with room for 8 more
-# functions of 300 bytes
+# functions. It has fewer than 2^16 bytes, which plain_rt.bend needs too
 def Few(+fs: List<&2, Em.Body>) -> Bool:
-  Bool.and(Nat.is_le(8n+List.length(&2, Em.Body, fs), 255n), Bool.and(So.Funs.low(fs, 32768), Bool.and(Nat.is_le(8n+So.Funs.labs(fs), 127n), Nt.Nat.fits(465n+Sm.Funs.most(fs)))))
+  Bool.and(Nat.is_le(8n+List.length(&2, Em.Body, fs), 255n), Bool.and(So.Funs.low(fs, 32768), Bool.and(Nat.is_le(8n+So.Funs.labs(fs), 127n), N.fits(16n, Sm.Funs.most(fs)))))
 
 # whether the functions gs take no more than this room
 def Little(+gs: List<&2, Em.Body>) -> Bool:
@@ -112,12 +114,16 @@ def made.fits(+fs: List<&2, Em.Body>, +c: {Nat.is_le(List.length(&2, Em.Body, fs
 def le.room(+a: Nat, +b: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(b, c) == True{} : Bool}, g: {Nat.is_le(Nat.add(c, a), m) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, b), m) == True{} : Bool}:
   Kt.le.trans(Nat.add(a, b), Nat.add(a, c), m, Kt.le.mono(a, b, c, h), (%Kt.add.comm(c, a) : {Nat.is_le(_, m) == True{} : Bool}; g))
 
+# 65 bytes, a runtime of less than 2^16 and at most 400 more
+def most.fits(+m: Nat, +k: Nat, h: {N.fits(16n, m) == True{} : Bool}, g: {Nat.is_le(k, 400n) == True{} : Bool}) -> {Nt.Nat.fits(65n+Nat.add(m, k)) == True{} : Bool}:
+  Li.fits.back(65n+Nat.add(m, k), N.fits.more(18n, 14n, 65n+Nat.add(m, k), U.fits.sum(65n, Nat.add(m, k), 17n, {==}, U.fits.sum(m, k, 16n, h, N.fits.le(16n, k, 400n, g, {==})))))
+
 # FACT: the same for the functions fs, which are few, and the little functions gs
 def both.fit(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {Few(fs) == True{} : Bool}, +g: {Little(gs) == True{} : Bool}) -> {Lk.Linked.fits(Nu.Parts.linked(Ws.Made(Both(fs, gs)), Nil{})) == True{} : Bool}:
   +a1 = Nat.is_le(8n+List.length(&2, Em.Body, fs), 255n)
   +a2 = So.Funs.low(fs, 32768)
   +a3 = Nat.is_le(8n+So.Funs.labs(fs), 127n)
-  +a4 = Nt.Nat.fits(465n+Sm.Funs.most(fs))
+  +a4 = N.fits(16n, Sm.Funs.most(fs))
   +b1 = Nat.is_le(List.length(&2, Em.Body, gs), 8n)
   +b2 = So.Funs.low(gs, 32768)
   +b3 = Nat.is_le(So.Funs.labs(gs), 8n)
@@ -135,7 +141,7 @@ def both.fit(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {Few(fs) == Tru
     (%Equal.sym(Nat, So.Funs.labs(Both(fs, gs)), Nat.add(So.Funs.labs(fs), So.Funs.labs(gs)), app.labs(fs, gs)) : {Nat.is_le(_, 127n) == True{} : Bool};
       le.room(So.Funs.labs(fs), So.Funs.labs(gs), 8n, 127n, Kt.and.l(b3, b4, g3), Kt.and.l(a3, a4, h3))),
     (%Equal.sym(Nat, Sm.Funs.most(Both(fs, gs)), Nat.add(m, k), app.most(fs, gs)) : {Nt.Nat.fits(65n+_) == True{} : Bool};
-      Li.fits.le(65n+Nat.add(m, k), 465n+m, (%Kt.add.comm(m, 400n) : {Nat.is_le(Nat.add(m, k), _) == True{} : Bool}; Kt.le.mono(m, k, 400n, Kt.and.r(b3, b4, g3))), Kt.and.r(a3, a4, h3))))
+most.fits(m, k, Kt.and.r(a3, a4, h3), Kt.and.r(b3, b4, g3))))
 
 # Programs that end at once
 # -------------------------
@@ -155,7 +161,7 @@ def status.linked(+rt: Ob.Obj, +s: Nt.Wd) -> {Bd.Status.linked(rt, s) == Nu.Part
   Wb.linked.eq(Bd.Status.linked(rt, s), Nu.Parts.linked(Bd.Status.runtime(rt, s), Nil{}), ({==}, ({==}, ({==}, ({==}, {==})))))
 
 def status.bytes(+rt: Ob.Obj, +s: Nt.Wd) -> {Bd.Status.module(rt, s) == Lk.Linked.bytes(Bd.Status.linked(rt, s)) : List<&2, Word(8n)>}:
-  {==}
+  Kt.heads.eq(Word(8n), Bd.Status.module(rt, s), Lk.Linked.bytes(Bd.Status.linked(rt, s)), {==})
 
 # the runtime is small, for each layout y of the memory. With a variable for y no checker
 # evaluates its addresses: the kernel in Lean would count up to each of them
@@ -165,6 +171,14 @@ def layout.few(+y: Rt.Layout) -> {Few(Oj.Funs.put(Rt.Runtime.funs.of(y))) == Tru
 def runtime.few() -> {Few(Oj.Funs.put(Rt.Runtime.funs())) == True{} : Bool}:
   %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), Se.runtime.eq()) : {Few(Oj.Funs.put(_)) == True{} : Bool}
   layout.few(Rt.Layout.main())
+
+# the last number alone (plain_rt.bend)
+def few.small(+fs: List<&2, Em.Body>, h: {Few(fs) == True{} : Bool}) -> {N.fits(16n, Sm.Funs.most(fs)) == True{} : Bool}:
+  +a1 = Nat.is_le(8n+List.length(&2, Em.Body, fs), 255n)
+  +a2 = So.Funs.low(fs, 32768)
+  +a3 = Nat.is_le(8n+So.Funs.labs(fs), 127n)
+  +a4 = N.fits(16n, Sm.Funs.most(fs))
+  Kt.and.r(a3, a4, Kt.and.r(a2, Bool.and(a3, a4), Kt.and.r(a1, Bool.and(a2, Bool.and(a3, a4)), h)))
 
 def rest.little(none: Bool) -> {Little(Status.rest(Ss.Status.word(none))) == True{} : Bool}:
   match none:

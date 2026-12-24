@@ -37,7 +37,7 @@ def Ok(b: Bool) -> Data:
 # -------------------
 
 # at most 4 for each node of the term in the data form, with the words that Lam.spare finds
-def words.spare(t: Bk.Term) -> Le(Nat.add(C.Lam.spare(t), C.Term.words(t)), Nat.mul(4n, Pg.Form.size.term(t))):
+def words.spare(t: Bk.Term) -> {Nat.is_le(Nat.add(C.Lam.spare(t), C.Term.words(t)), Nat.mul(4n, Pg.Form.size.term(t))) == True{} : Bool}:
   match t:
     case Bk.Term.Var{+i}:
       Li.lin([i], Nil{}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.mul{8n, Li.Ex.v{0n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}}}, {==}, {==})
@@ -81,21 +81,21 @@ def words.spare(t: Bk.Term) -> Le(Nat.add(C.Lam.spare(t), C.Term.words(t)), Nat.
     case Bk.Term.Rfl{}:
       {==}
 
-def words.form(+t: Bk.Term) -> Le(C.Term.words(t), Nat.mul(4n, Pg.Form.size.term(t))):
+def words.form(+t: Bk.Term) -> {Nat.is_le(C.Term.words(t), Nat.mul(4n, Pg.Form.size.term(t))) == True{} : Bool}:
   K.le.trans(C.Term.words(t), Nat.add(C.Lam.spare(t), C.Term.words(t)), Nat.mul(4n, Pg.Form.size.term(t)), Li.lin([C.Lam.spare(t), C.Term.words(t)], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}), words.spare(t))
 
-def one.up(+w: Nat, +u: Nat, +h: Le(w, u)) -> K.P2(Le(w, u), Le(w, 1n+u)):
+def one.up(+w: Nat, +u: Nat, +h: {Nat.is_le(w, u) == True{} : Bool}) -> K.P2({Nat.is_le(w, u) == True{} : Bool}, {Nat.is_le(w, 1n+u) == True{} : Bool}):
   (h, K.le.trans(w, u, 1n+u, h, K.le.succ(u, u, K.le.refl(u))))
 
 # at most 31 for each unit of the term, and one more with the words that Lam.spare finds
 def Units(t: Bk.Term) -> Data:
-  K.P2(Le(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t))), Le(Nat.add(C.Lam.spare(t), C.Term.words(t)), 1n+Nat.mul(31n, Pl.Term.units(t))))
+  K.P2({Nat.is_le(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t))) == True{} : Bool}, {Nat.is_le(Nat.add(C.Lam.spare(t), C.Term.words(t)), 1n+Nat.mul(31n, Pl.Term.units(t))) == True{} : Bool})
 
-def units.fst(+t: Bk.Term, h: Units(t)) -> Le(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t))):
+def units.fst(+t: Bk.Term, h: Units(t)) -> {Nat.is_le(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t))) == True{} : Bool}:
   (x, _) = h
   x
 
-def units.snd(+t: Bk.Term, h: Units(t)) -> Le(Nat.add(C.Lam.spare(t), C.Term.words(t)), 1n+Nat.mul(31n, Pl.Term.units(t))):
+def units.snd(+t: Bk.Term, h: Units(t)) -> {Nat.is_le(Nat.add(C.Lam.spare(t), C.Term.words(t)), 1n+Nat.mul(31n, Pl.Term.units(t))) == True{} : Bool}:
   (_, x) = h
   x
 
@@ -168,7 +168,7 @@ def blocks.low(r: Fa.Flat, -f: Nt.Fn, -n: Nat, +then: List<&2, Fl.Block>, +most:
       (x, app.low(then, Fa.Blocks.rev(bs, Nil{}), most, g, rev.low(bs, Nil{}, most, y, {==})))
 
 # two values for each argument
-def zip.few(ds: List<&2, Bool>, xs: List<&2, Fl.Atom>) -> Le(List.length(&2, Fl.Atom, Fa.Args.zip(ds, xs)), Nat.double(List.length(&2, Bool, ds))):
+def zip.few(ds: List<&2, Bool>, xs: List<&2, Fl.Atom>) -> {Nat.is_le(List.length(&2, Fl.Atom, Fa.Args.zip(ds, xs)), Nat.double(List.length(&2, Bool, ds))) == True{} : Bool}:
   match ds xs:
     case Con{_, +ds2} Con{_, +xs2}:
       zip.few(ds2, xs2)
@@ -177,31 +177,31 @@ def zip.few(ds: List<&2, Bool>, xs: List<&2, Fl.Atom>) -> Le(List.length(&2, Fl.
     case Con{_, +ds2} Nil{}:
       K.le.of_zero(Nat.double(1n+List.length(&2, Bool, ds2)))
 
-def double.le(a: Nat, b: Nat, h: Le(a, b)) -> Le(Nat.double(a), Nat.double(b)):
+def double.le(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.double(a), Nat.double(b)) == True{} : Bool}:
   match a b:
     case 0n +b0:
       K.le.of_zero(Nat.double(b0))
     case 1n+(+p) 1n+(+q):
       double.le(p, q, h)
     case 1n+(+p) 0n:
-      K.ff(Le(Nat.double(1n+p), 0n), h)
+      K.ff({Nat.is_le(Nat.double(1n+p), 0n) == True{} : Bool}, h)
 
 # a call that gives its arguments as a list
-def args.low(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Fl.Atom>, +n: Nat, few: Le(List.length(&2, Bool, ds), 16n)) -> Le(Fl.Code.room(Fa.Args.code(k, ds, xs, n)), 64n):
+def args.low(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Fl.Atom>, +n: Nat, few: {Nat.is_le(List.length(&2, Bool, ds), 16n) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Args.code(k, ds, xs, n)), 64n) == True{} : Bool}:
   +as = Fa.Args.zip(ds, xs)
   +l = List.length(&2, Fl.Atom, as)
-  %Equal.sym(Nat, Fl.Code.room(Fa.Args.code(k, ds, xs, n)), Nat.add(Nat.double(l), 0n), A.list.room(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, 0n, +a => +i => {==})) : Le(_, 64n)
-  %Equal.sym(Nat, Nat.add(Nat.double(l), 0n), Nat.double(l), K.add.zero(Nat.double(l))) : Le(_, 64n)
+  %Equal.sym(Nat, Fl.Code.room(Fa.Args.code(k, ds, xs, n)), Nat.add(Nat.double(l), 0n), A.list.room(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, 0n, +a => +i => {==})) : {Nat.is_le(_, 64n) == True{} : Bool}
+  %Equal.sym(Nat, Nat.add(Nat.double(l), 0n), Nat.double(l), K.add.zero(Nat.double(l))) : {Nat.is_le(_, 64n) == True{} : Bool}
   double.le(l, 32n, K.le.trans(l, Nat.double(List.length(&2, Bool, ds)), 32n, zip.few(ds, xs), double.le(List.length(&2, Bool, ds), 16n, few)))
 
-def val.low(last: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, few: Le(List.length(&2, Bool, all), 16n)) -> Le(Fl.Code.room(Fa.Val.code(last, k, i, all)), 64n):
+def val.low(last: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, few: {Nat.is_le(List.length(&2, Bool, all), 16n) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Val.code(last, k, i, all)), 64n) == True{} : Bool}:
   match last:
     case True{}:
       {==}
     case False{}:
       args.low(k, all, Fa.Vals.atoms(i), 1n+i, few)
 
-def vals.low(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +few: Le(List.length(&2, Bool, all), 16n), +most: Nat, +h: Le(64n, most)) -> A.Lows(Fa.Vals.blocks(ds, k, i, all), most):
+def vals.low(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, all), 16n) == True{} : Bool}, +most: Nat, +h: {Nat.is_le(64n, most) == True{} : Bool}) -> A.Lows(Fa.Vals.blocks(ds, k, i, all), most):
   match ds:
     case Nil{}:
       {==}
@@ -213,11 +213,11 @@ def vals.low(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2,
 def Def.asks(d: Cd.Def, +most: Nat) -> Data:
   match d:
     case Cd.Def.fun{_, _, +c}:
-      K.P2(Le(C.Code.cost(c, False{}), most), A.Under(c, most))
+      K.P2({Nat.is_le(C.Code.cost(c, False{}), most) == True{} : Bool}, A.Under(c, most))
     case Cd.Def.run{_, +c}:
-      K.P2(Le(C.Code.cost(c, False{}), most), A.Under(c, most))
+      K.P2({Nat.is_le(C.Code.cost(c, False{}), most) == True{} : Bool}, A.Under(c, most))
 
-def side.low(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +ns: Nm.Trie<Fc.Info>, +most: Nat, h: Def.asks(d, most), +few: Le(List.length(&2, Bool, ds), 16n), +hm: Le(64n, most)) -> A.Lows(Pl.Side.blocks(s, ns, ds, d), most):
+def side.low(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +ns: Nm.Trie<Fc.Info>, +most: Nat, h: Def.asks(d, most), +few: {Nat.is_le(List.length(&2, Bool, ds), 16n) == True{} : Bool}, +hm: {Nat.is_le(64n, most) == True{} : Bool}) -> A.Lows(Pl.Side.blocks(s, ns, ds, d), most):
   match s d:
     case Nt.Side.call{} Cd.Def.fun{+k, _, _}:
       +n = List.length(&2, Bool, ds)
@@ -248,8 +248,8 @@ def side.low(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +ns: Nm.Trie<Fc.Info>, 
 # ----
 
 # the code of a def, after its first cut
-def out.asks(o: Nv.Out, -x: Cd.Atom, -y: Cd.Atom, -z: Cd.Atom, +M: Nat, -Wt: Nat, +most: Nat, h: W.Fit(o, True{}, M, Wt, most), hm: Le(M, most)) ->
-  K.P2(Le(C.Code.cost(Cd.Code.cut{[x, y, z], Nv.Out.code(o)}, False{}), most), A.Under(Cd.Code.cut{[x, y, z], Nv.Out.code(o)}, most)):
+def out.asks(o: Nv.Out, -x: Cd.Atom, -y: Cd.Atom, -z: Cd.Atom, +M: Nat, -Wt: Nat, +most: Nat, h: W.Fit(o, True{}, M, Wt, most), hm: {Nat.is_le(M, most) == True{} : Bool}) ->
+  K.P2({Nat.is_le(C.Code.cost(Cd.Code.cut{[x, y, z], Nv.Out.code(o)}, False{}), most) == True{} : Bool}, A.Under(Cd.Code.cut{[x, y, z], Nv.Out.code(o)}, most)):
   match o:
     case Nv.Out{+s, +c, _, _, _}:
       (i, h2) = h
@@ -259,7 +259,7 @@ def out.asks(o: Nv.Out, -x: Cd.Atom, -y: Cd.Atom, -z: Cd.Atom, +M: Nat, -Wt: Nat
       (u, _) = h5
       (Li.lin([W.Len(s), C.Code.cost(c, True{}), M, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.v{1n}, Li.Ex.v{3n}, {==}, (i, (hm, {==}))), u)
 
-def def.asks(g: Nv.Sig, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +most: Nat, +hm: Le(Nat.add(128n, C.Term.words(v)), most)) -> Def.asks(Nv.Def.code.of(g, sg, k, v), most):
+def def.asks(g: Nv.Sig, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +most: Nat, +hm: {Nat.is_le(Nat.add(128n, C.Term.words(v)), most) == True{} : Bool}) -> Def.asks(Nv.Def.code.of(g, sg, k, v), most):
   match g:
     case Nv.Sig.fun{_}:
       +ds = {[Nv.Pend.arg{False{}}] : List<&2, Nv.Pend>}
@@ -274,7 +274,7 @@ def def.asks(g: Nv.Sig, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Ter
       out.asks(o, Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}, M, w, most, K.p2.fst(W.Fit(o, True{}, M, w, most), W.Front(Nil{}, o, M), W.term.fit(sg, v, Nil{}, Some{k}, None{}, Nil{}, most, hm)), Li.lin([w, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{27n}}, Li.Ex.v{1n}, {==}, (hm, {==})))
 
 # each block of the def d asks for at most 128 words more than the words of its term
-def plain.low(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.Def, +most: Nat, +hm: Le(Nat.add(128n, C.Term.words(Pl.Def.term(d))), most)) -> A.Lows(Pl.Plain.blocks(s, sg, ns, d), most):
+def plain.low(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.Def, +most: Nat, +hm: {Nat.is_le(Nat.add(128n, C.Term.words(Pl.Def.term(d))), most) == True{} : Bool}) -> A.Lows(Pl.Plain.blocks(s, sg, ns, d), most):
   match d:
     case Bk.Def{+k, _, +v, _}:
       +takes = Nv.Term.is_fun(v)
@@ -284,7 +284,7 @@ def plain.low(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.De
 # The law room
 # ------------
 
-def blocks.room(bs: List<&2, Fl.Block>, +most: Nat, h: A.Lows(bs, most)) -> Le(Fs.Blocks.room(bs), most):
+def blocks.room(bs: List<&2, Fl.Block>, +most: Nat, h: A.Lows(bs, most)) -> {Nat.is_le(Fs.Blocks.room(bs), most) == True{} : Bool}:
   match bs:
     case Nil{}:
       K.le.of_zero(most)
@@ -292,7 +292,7 @@ def blocks.room(bs: List<&2, Fl.Block>, +most: Nat, h: A.Lows(bs, most)) -> Le(F
       (x, y) = h
       A.max.le(Fl.Code.room(c), Fs.Blocks.room(rest), most, x, blocks.room(rest, most, y))
 
-def bound.le(d: Bk.Def) -> Le(Nat.add(128n, C.Term.words(Pl.Def.term(d))), Pl.Room.bound(d)):
+def bound.le(d: Bk.Def) -> {Nat.is_le(Nat.add(128n, C.Term.words(Pl.Def.term(d))), Pl.Room.bound(d)) == True{} : Bool}:
   match d:
     case Bk.Def{+k, +T, +v, _}:
       +p = U32.to_nat(4096)
@@ -307,27 +307,27 @@ def Sp.room(s, sg, ns, d):
 # ------------
 
 # n words, then the rest
-def part.l(+n: Nat, +r: Nat, +m: Nat, h: Le(Nat.add(n, r), m)) -> Le(n, m):
+def part.l(+n: Nat, +r: Nat, +m: Nat, h: {Nat.is_le(Nat.add(n, r), m) == True{} : Bool}) -> {Nat.is_le(n, m) == True{} : Bool}:
   K.le.trans(n, Nat.add(n, r), m, K.le.add(n, r), h)
 
-def part.r(n: Nat, +r: Nat, m: Nat, h: Le(Nat.add(n, r), m)) -> Le(r, Nat.sub(m, n)):
+def part.r(n: Nat, +r: Nat, m: Nat, h: {Nat.is_le(Nat.add(n, r), m) == True{} : Bool}) -> {Nat.is_le(r, Nat.sub(m, n)) == True{} : Bool}:
   match n m:
     case 0n +m0:
-      %Equal.sym(Nat, Nat.sub(m0, 0n), m0, K.sub.zero(m0)) : Le(r, _)
+      %Equal.sym(Nat, Nat.sub(m0, 0n), m0, K.sub.zero(m0)) : {Nat.is_le(r, _) == True{} : Bool}
       h
     case 1n+(+p) 1n+(+q):
       part.r(p, r, q, h)
     case 1n+(+p) 0n:
-      K.ff(Le(r, Nat.sub(0n, 1n+p)), h)
+      K.ff({Nat.is_le(r, Nat.sub(0n, 1n+p)) == True{} : Bool}, h)
 
-def max.l(+a: Nat, +b: Nat, +m: Nat, h: Le(Nat.max(a, b), m)) -> Le(a, m):
+def max.l(+a: Nat, +b: Nat, +m: Nat, h: {Nat.is_le(Nat.max(a, b), m) == True{} : Bool}) -> {Nat.is_le(a, m) == True{} : Bool}:
   K.le.trans(a, Nat.max(a, b), m, A.max.l(a, b), h)
 
-def max.r(+a: Nat, +b: Nat, +m: Nat, h: Le(Nat.max(a, b), m)) -> Le(b, m):
+def max.r(+a: Nat, +b: Nat, +m: Nat, h: {Nat.is_le(Nat.max(a, b), m) == True{} : Bool}) -> {Nat.is_le(b, m) == True{} : Bool}:
   K.le.trans(b, Nat.max(a, b), m, A.max.r(a, b), h)
 
 # an instruction that passes its test ok and asks for n words, and then the code d
-def step(ok: Bool, +n: Nat, -d: Fl.Code, +left: Nat, x: Ok(ok), l: Le(n, left), y: Ok(Fl.Code.fits(d, Nat.sub(left, n)))) ->
+def step(ok: Bool, +n: Nat, -d: Fl.Code, +left: Nat, x: Ok(ok), l: {Nat.is_le(n, left) == True{} : Bool}, y: Ok(Fl.Code.fits(d, Nat.sub(left, n)))) ->
   Ok(Bool.and(Bool.and(ok, Nat.is_le(n, left)), Fl.Code.fits(d, Nat.sub(left, n)))):
   +o = {ok : Bool}
   K.and.i(Bool.and(o, Nat.is_le(n, left)), Fl.Code.fits(d, Nat.sub(left, n)), K.and.i(o, Nat.is_le(n, left), x, l), y)
@@ -337,7 +337,7 @@ def two(a: Bool, +b: Bool, -c: Bool, x: Ok(a), y: Ok(b), z: Ok(c)) -> Ok(Bool.an
   K.and.i(Bool.and(o, b), c, K.and.i(o, b, x, y), z)
 
 # good code whose cells take at most left words
-def code.fits(c: Fl.Code, +left: Nat, -sg: G.Sigs, -ns: Nm.Trie<Fc.Info>, h: G.Good(c, sg, ns), +r: Le(Fl.Code.room(c), left)) -> Ok(Fl.Code.fits(c, left)):
+def code.fits(c: Fl.Code, +left: Nat, -sg: G.Sigs, -ns: Nm.Trie<Fc.Info>, h: G.Good(c, sg, ns), +r: {Nat.is_le(Fl.Code.room(c), left) == True{} : Bool}) -> Ok(Fl.Code.fits(c, left)):
   match c:
     case Fl.Code.op{+o, +d}:
       (x, y) = h
@@ -428,32 +428,32 @@ def blocks.fit(bs: List<&2, Fl.Block>, +most: U32, -sg: G.Sigs, -ns: Nm.Trie<Fc.
       K.and.i(Fl.Block.fits(Fl.Block{f, w, n, c}, most), Pl.Blocks.fit(rest, most), K.and.i(Fl.Way.fits(w, n), Fl.Code.fits(c, l), x, code.fits(c, l, sg, ns, y, r1)), blocks.fit(rest, most, sg, ns, h2, r2))
 
 # (Its sum is written like the one of most.sum: the checker does not have to open b.)
-def lt.le(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> Le(Nat.add(1n, a), b):
+def lt.le(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n, a), b) == True{} : Bool}:
   match a b:
     case 0n 1n+(+q):
       K.le.of_zero(q)
     case 1n+(+p) 1n+(+q):
       lt.le(p, q, h)
     case 0n 0n:
-      K.ff(Le(1n, 0n), h)
+      K.ff({Nat.is_le(1n, 0n) == True{} : Bool}, h)
     case 1n+(+p) 0n:
-      K.ff(Le(2n+p, 0n), h)
+      K.ff({Nat.is_le(2n+p, 0n) == True{} : Bool}, h)
 
 # Twice the number a. The checker cannot count to such numbers, so it adds the words
 def twice(+a: U32, +b: U32, h: {H.carry(a, a) == False{} : Bool}, e: {U32.add(a, a) == b : U32}) -> {Nat.add(U32.to_nat(a), U32.to_nat(a)) == U32.to_nat(b) : Nat}:
   Equal.trans(Nat, Nat.add(U32.to_nat(a), U32.to_nat(a)), U32.to_nat(U32.add(a, a)), U32.to_nat(b), N.lit.add(a, a, h), Equal.cong(U32, Nat, u => U32.to_nat(u), U32.add(a, a), b, e))
 
-def most.sum(+w: Nat, +u: Nat, +n: Nat, +n1: Nat, +n2: Nat, +n3: Nat, +n4: Nat, +n5: Nat, h: Le(w, Nat.mul(31n, u)), g: Le(Nat.add(1n, u), n), f: Le(128n, n),
-  e1: {Nat.add(n, n) == n1 : Nat}, e2: {Nat.add(n1, n1) == n2 : Nat}, e3: {Nat.add(n2, n2) == n3 : Nat}, e4: {Nat.add(n3, n3) == n4 : Nat}, e5: {Nat.add(n4, n4) == n5 : Nat}) -> Le(Nat.add(128n, w), n5):
-  %e5 : Le(Nat.add(128n, w), _)
-  %e4 : Le(Nat.add(128n, w), Nat.add(_, _))
-  %e3 : Le(Nat.add(128n, w), Nat.add(Nat.add(_, _), Nat.add(_, _)))
-  %e2 : Le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))))
-  %e1 : Le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _)))))
+def most.sum(+w: Nat, +u: Nat, +n: Nat, +n1: Nat, +n2: Nat, +n3: Nat, +n4: Nat, +n5: Nat, h: {Nat.is_le(w, Nat.mul(31n, u)) == True{} : Bool}, g: {Nat.is_le(Nat.add(1n, u), n) == True{} : Bool}, f: {Nat.is_le(128n, n) == True{} : Bool},
+  e1: {Nat.add(n, n) == n1 : Nat}, e2: {Nat.add(n1, n1) == n2 : Nat}, e3: {Nat.add(n2, n2) == n3 : Nat}, e4: {Nat.add(n3, n3) == n4 : Nat}, e5: {Nat.add(n4, n4) == n5 : Nat}) -> {Nat.is_le(Nat.add(128n, w), n5) == True{} : Bool}:
+  %e5 : {Nat.is_le(Nat.add(128n, w), _) == True{} : Bool}
+  %e4 : {Nat.is_le(Nat.add(128n, w), Nat.add(_, _)) == True{} : Bool}
+  %e3 : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(_, _), Nat.add(_, _))) == True{} : Bool}
+  %e2 : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _)))) == True{} : Bool}
+  %e1 : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))))) == True{} : Bool}
   Li.lin([w, u, n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}, Li.Hy{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.k{128n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}}}, {==}, (h, (g, (f, {==}))))
 
 # 128 words more than the words of a term of fewer than 2^25 units are at most 2^30
-def most.le(+w: Nat, +u: Nat, h: Le(w, Nat.mul(31n, u)), small: {Nat.is_lt(u, U32.to_nat(33554432)) == True{} : Bool}) -> Le(Nat.add(128n, w), U32.to_nat(Fs.Room.most())):
+def most.le(+w: Nat, +u: Nat, h: {Nat.is_le(w, Nat.mul(31n, u)) == True{} : Bool}, small: {Nat.is_lt(u, U32.to_nat(33554432)) == True{} : Bool}) -> {Nat.is_le(Nat.add(128n, w), U32.to_nat(Fs.Room.most())) == True{} : Bool}:
   most.sum(w, u, U32.to_nat(33554432), U32.to_nat(67108864), U32.to_nat(134217728), U32.to_nat(268435456), U32.to_nat(536870912), U32.to_nat(Fs.Room.most()), h, lt.le(u, U32.to_nat(33554432), small), N.lit.le(128, 33554432, {==}),
     twice(33554432, 67108864, {==}, {==}), twice(67108864, 134217728, {==}, {==}), twice(134217728, 268435456, {==}, {==}), twice(268435456, 536870912, {==}, {==}), twice(536870912, Fs.Room.most(), {==}, {==}))
 

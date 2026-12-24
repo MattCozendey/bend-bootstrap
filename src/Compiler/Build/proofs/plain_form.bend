@@ -25,36 +25,36 @@ def Le(a: Nat, b: Nat) -> Data:
 # Powers of two
 # -------------
 
-def two.up(+x: Nat) -> Le(Nat.add(x, x), Nat.double(x)):
-  %Equal.sym(Nat, Nat.double(x), Nat.add(x, x), Q.twice(x)) : Le(Nat.add(x, x), _)
+def two.up(+x: Nat) -> {Nat.is_le(Nat.add(x, x), Nat.double(x)) == True{} : Bool}:
+  %Equal.sym(Nat, Nat.double(x), Nat.add(x, x), Q.twice(x)) : {Nat.is_le(Nat.add(x, x), _) == True{} : Bool}
   K.le.refl(Nat.add(x, x))
 
-def two.down(+x: Nat) -> Le(Nat.double(x), Nat.add(x, x)):
-  %Equal.sym(Nat, Nat.double(x), Nat.add(x, x), Q.twice(x)) : Le(_, Nat.add(x, x))
+def two.down(+x: Nat) -> {Nat.is_le(Nat.double(x), Nat.add(x, x)) == True{} : Bool}:
+  %Equal.sym(Nat, Nat.double(x), Nat.add(x, x), Q.twice(x)) : {Nat.is_le(_, Nat.add(x, x)) == True{} : Bool}
   K.le.refl(Nat.add(x, x))
 
-def eight.up(+x: Nat) -> Le(Nat.mul(8n, x), Q.times2(3n, x)):
+def eight.up(+x: Nat) -> {Nat.is_le(Nat.mul(8n, x), Q.times2(3n, x)) == True{} : Bool}:
   +a = Nat.double(x)
   +b = Nat.double(a)
   +c = Nat.double(b)
   Li.lin([x, a, b, c], [Li.Hy{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==}, (two.up(x), (two.up(a), (two.up(b), {==}))))
 
-def eight.down(+x: Nat) -> Le(Q.times2(3n, x), Nat.mul(8n, x)):
+def eight.down(+x: Nat) -> {Nat.is_le(Q.times2(3n, x), Nat.mul(8n, x)) == True{} : Bool}:
   +a = Nat.double(x)
   +b = Nat.double(a)
   +c = Nat.double(b)
   Li.lin([a, x, b, c], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}], Li.Ex.v{3n}, Li.Ex.mul{8n, Li.Ex.v{1n}}, {==}, (two.down(x), (two.down(a), (two.down(b), {==}))))
 
-def sixteen.up(+x: Nat) -> Le(Nat.mul(16n, x), Q.times2(4n, x)):
+def sixteen.up(+x: Nat) -> {Nat.is_le(Nat.mul(16n, x), Q.times2(4n, x)) == True{} : Bool}:
   +a = Q.times2(3n, x)
   Li.lin([x, a, Nat.double(a)], [Li.Hy{2n, Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (eight.up(x), (two.up(a), {==})))
 
 # 64 x fits into 6 bits more than x
-def sixty.up(+x: Nat) -> Le(Nat.mul(64n, x), Q.times2(6n, x)):
+def sixty.up(+x: Nat) -> {Nat.is_le(Nat.mul(64n, x), Q.times2(6n, x)) == True{} : Bool}:
   +a = Q.times2(3n, x)
   Li.lin([x, a, Q.times2(3n, a)], [Li.Hy{8n, Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.mul{8n, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (eight.up(x), (eight.up(a), {==})))
 
-def bit.up(b: Bool, +m: Nat) -> Le(Nat.double(m), Q.bit(b, m)):
+def bit.up(b: Bool, +m: Nat) -> {Nat.is_le(Nat.double(m), Q.bit(b, m)) == True{} : Bool}:
   match b:
     case True{}:
       Li.lin([Nat.double(m)], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
@@ -62,14 +62,14 @@ def bit.up(b: Bool, +m: Nat) -> Le(Nat.double(m), Q.bit(b, m)):
       K.le.refl(Nat.double(m))
 
 # n halved k times, and then doubled k times
-def back(k: Nat, +n: Nat) -> Le(Q.times2(k, Q.halved(k, n)), n):
+def back(k: Nat, +n: Nat) -> {Nat.is_le(Q.times2(k, Q.halved(k, n)), n) == True{} : Bool}:
   match k:
     case 0n:
       K.le.refl(n)
     case 1n++j:
       +m = Q.half(n)
-      %Q.times2.out(j, Q.halved(j, m)) : Le(_, n)
-      K.le.trans(Nat.double(Q.times2(j, Q.halved(j, m))), Nat.double(m), n, A.times2.le(1n, Q.times2(j, Q.halved(j, m)), m, back(j, m)), (%Q.halves(n) : Le(Nat.double(m), _); bit.up(Q.odd(n), m)))
+      %Q.times2.out(j, Q.halved(j, m)) : {Nat.is_le(_, n) == True{} : Bool}
+      K.le.trans(Nat.double(Q.times2(j, Q.halved(j, m))), Nat.double(m), n, A.times2.le(1n, Q.times2(j, Q.halved(j, m)), m, back(j, m)), (%Q.halves(n) : {Nat.is_le(Nat.double(m), _) == True{} : Bool}; bit.up(Q.odd(n), m)))
 
 def halved.fits(k: Nat, +w: Nat, +n: Nat, h: {N.fits(Nat.add(k, w), n) == True{} : Bool}) -> {N.fits(w, Q.halved(k, n)) == True{} : Bool}:
   match k:
@@ -78,14 +78,14 @@ def halved.fits(k: Nat, +w: Nat, +n: Nat, h: {N.fits(Nat.add(k, w), n) == True{}
     case 1n++j:
       halved.fits(j, w, Q.half(n), Q.fits.half(n, Nat.add(j, w), h))
 
-def nineteen(n: Nat) -> Le(Nat.mul(n, 19n), Nat.mul(19n, n)):
+def nineteen(n: Nat) -> {Nat.is_le(Nat.mul(n, 19n), Nat.mul(19n, n)) == True{} : Bool}:
   match n:
     case 0n:
       {==}
     case 1n++m:
       Li.lin([Nat.mul(m, 19n), m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{19n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, Li.Ex.mul{19n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, {==}, (nineteen(m), {==}))
 
-def twenty_eight(n: Nat) -> Le(Nat.mul(n, 28n), Nat.mul(28n, n)):
+def twenty_eight(n: Nat) -> {Nat.is_le(Nat.mul(n, 28n), Nat.mul(28n, n)) == True{} : Bool}:
   match n:
     case 0n:
       {==}
@@ -110,9 +110,9 @@ def many.is(+n: Nat, +j: Nat, +i: U32, +k: Nat, +e: Nat, +c: U32, +w: Nat, ei: {
   %Equal.sym(U32, U32.shrn(U32.from_nat(x), e), U32.from_nat(Q.halved(e, x)), H.shrn(e, x, hx)) : {U32.to_nat(_) == Q.halved(e, x) : Nat}
   Ix.to.from(Q.halved(e, x), N.fits.le(32n, Q.halved(e, x), x, Fo.halved.le(e, x), hx))
 
-def numbers.of(+n: Nat, +j: Nat, +i: U32, +k: Nat, +e: Nat, +c: U32, +w: Nat, ei: {i == U32.from_nat(j) : U32}, ec: {c == U32.from_nat(k) : U32}, ew: {e == Nat.add(4n, w) : Nat}, +hn: {N.fits(27n, n) == True{} : Bool}, +hx: {N.fits(32n, Nat.add(Nat.mul(n, j), k)) == True{} : Bool}) -> Le(Q.times2(e, Many(n, i, c, w)), Nat.add(Nat.mul(n, j), k)):
+def numbers.of(+n: Nat, +j: Nat, +i: U32, +k: Nat, +e: Nat, +c: U32, +w: Nat, ei: {i == U32.from_nat(j) : U32}, ec: {c == U32.from_nat(k) : U32}, ew: {e == Nat.add(4n, w) : Nat}, +hn: {N.fits(27n, n) == True{} : Bool}, +hx: {N.fits(32n, Nat.add(Nat.mul(n, j), k)) == True{} : Bool}) -> {Nat.is_le(Q.times2(e, Many(n, i, c, w)), Nat.add(Nat.mul(n, j), k)) == True{} : Bool}:
   +x = Nat.add(Nat.mul(n, j), k)
-  %Equal.sym(Nat, Many(n, i, c, w), Q.halved(e, x), many.is(n, j, i, k, e, c, w, ei, ec, ew, hn, hx)) : Le(Q.times2(e, _), x)
+  %Equal.sym(Nat, Many(n, i, c, w), Q.halved(e, x), many.is(n, j, i, k, e, c, w, ei, ec, ew, hn, hx)) : {Nat.is_le(Q.times2(e, _), x) == True{} : Bool}
   back(e, x)
 
 # what a program of few functions has more, 16 times: 28 numbers for 16 functions, not 19
@@ -123,7 +123,7 @@ def More(few: Bool, n: Nat) -> Nat:
     case False{}:
       0n
 
-def more.le(b: Bool, +n: Nat) -> Le(More(b, n), Nat.mul(9n, n)):
+def more.le(b: Bool, +n: Nat) -> {Nat.is_le(More(b, n), Nat.mul(9n, n)) == True{} : Bool}:
   match b:
     case True{}:
       K.le.refl(Nat.mul(9n, n))
@@ -137,7 +137,7 @@ def few.fits(+n: Nat, +hn: {N.fits(27n, n) == True{} : Bool}, eb: {Fo.Few(n) == 
   Fo.few.sum(n, 511n, Fo.few.bits(n, hn, eb), {==})
 
 def numbers.if(b: Bool, +n: Nat, +hn: {N.fits(27n, n) == True{} : Bool}, eb: {Fo.Few(n) == b : Bool}) ->
-  Le(Nat.mul(16n, Q.times2(Lk.Form.places(Lk.Form.pick(b, U32.from_nat(n))), U32.to_nat(Lk.Form.count(Lk.Form.pick(b, U32.from_nat(n)))))), Nat.add(Nat.add(Nat.mul(19n, n), 2047n), More(b, n))):
+  {Nat.is_le(Nat.mul(16n, Q.times2(Lk.Form.places(Lk.Form.pick(b, U32.from_nat(n))), U32.to_nat(Lk.Form.count(Lk.Form.pick(b, U32.from_nat(n)))))), Nat.add(Nat.add(Nat.mul(19n, n), 2047n), More(b, n))) == True{} : Bool}:
   match b:
     case True{}:
       +x = Q.times2(5n, Many(n, 28, 511, 5n))
@@ -149,7 +149,7 @@ def numbers.if(b: Bool, +n: Nat, +hn: {N.fits(27n, n) == True{} : Bool}, eb: {Fo
         (sixteen.up(x), (numbers.of(n, 19n, 19, 2047n, 11n, 2047, 7n, {==}, {==}, {==}, hn, Fo.sum.fits(n, 2047n, hn, {==})), (nineteen(n), {==}))))
 
 # FACT: how many numbers the pages have
-def numbers(+l: Lk.Linked, +h: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}) -> Le(Nat.mul(16n, Q.times2(W.W(l), W.Wide(l))), Nat.add(Nat.add(Nat.mul(19n, Lk.Linked.count(l)), 2047n), Extra(l))):
+def numbers(+l: Lk.Linked, +h: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}) -> {Nat.is_le(Nat.mul(16n, Q.times2(W.W(l), W.Wide(l))), Nat.add(Nat.add(Nat.mul(19n, Lk.Linked.count(l)), 2047n), Extra(l))) == True{} : Bool}:
   +n = Lk.Linked.count(l)
   numbers.if(Fo.Few(n), n, h, {==})
 
@@ -177,13 +177,13 @@ def wide(+l: Lk.Linked, +h: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}) 
 # -----------
 
 # FACT: how many numbers there are
-def size(+l: Lk.Linked, +h: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}) -> Le(Nat.mul(16n, Lk.Linked.size(l)), Nat.add(Nat.mul(16n, W.End(l)), Nat.add(Nat.add(Nat.add(Nat.mul(19n, Lk.Linked.count(l)), 2047n), Extra(l)), Nat.mul(16n, L.Len(W.Over(l)))))):
+def size(+l: Lk.Linked, +h: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}) -> {Nat.is_le(Nat.mul(16n, Lk.Linked.size(l)), Nat.add(Nat.mul(16n, W.End(l)), Nat.add(Nat.add(Nat.add(Nat.mul(19n, Lk.Linked.count(l)), 2047n), Extra(l)), Nat.mul(16n, L.Len(W.Over(l)))))) == True{} : Bool}:
   +p = Q.times2(W.W(l), W.Wide(l))
   +q = Nat.mul(W.Wide(l), Lk.Pages.half(W.W(l)))
   +e = W.End(l)
   +o = L.Len(W.Over(l))
   +n = Lk.Linked.count(l)
   +v = Extra(l)
-  %Equal.sym(Nat, q, p, W.pages.len(l)) : Le(Nat.mul(16n, Nat.add(e, Nat.add(_, o))), Nat.add(Nat.mul(16n, e), Nat.add(Nat.add(Nat.add(Nat.mul(19n, n), 2047n), v), Nat.mul(16n, o))))
+  %Equal.sym(Nat, q, p, W.pages.len(l)) : {Nat.is_le(Nat.mul(16n, Nat.add(e, Nat.add(_, o))), Nat.add(Nat.mul(16n, e), Nat.add(Nat.add(Nat.add(Nat.mul(19n, n), 2047n), v), Nat.mul(16n, o)))) == True{} : Bool}
   Li.lin([p, n, e, o, v], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{19n, Li.Ex.v{1n}}, Li.Ex.k{2047n}}, Li.Ex.v{4n}}}], Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}},
     Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.mul{19n, Li.Ex.v{1n}}, Li.Ex.k{2047n}}, Li.Ex.v{4n}}, Li.Ex.mul{16n, Li.Ex.v{3n}}}}, {==}, (numbers(l, h), {==}))

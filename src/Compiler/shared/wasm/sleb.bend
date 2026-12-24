@@ -155,6 +155,7 @@ def group(+p: Nat, +k: Nat, +a: Word(6n), +q: Bool, +b: Word(25n), +h: Word(32n)
   {Dc.Wasm.decode.sleb(8n+p, go(1n+k, v, r)) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}:
   %eh : {Dc.Wasm.decode.sleb(8n+p, Lb.Leb.signed.go(~Word(8n), ~By.Put, 1n+k, _, H.lo(v), r)) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
   %el : {Dc.Wasm.decode.sleb(8n+p, Lb.Leb.signed.go(~Word(8n), ~By.Put, 1n+k, U32{h}, _, r)) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
+  %L.signed.if(k, is_last(U32{h}, L.cut(six(a, q), b)), U32{h}, L.cut(six(a, q), b), r) : {Dc.Wasm.decode.sleb(8n+p, _) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
   step(p, k, a, q, b, h, c, r, is_last(U32{h}, L.cut(six(a, q), b)), {==}, hz, go.of(p, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, v1, c, r, eh1, el1, ih))
 
 def g8(+w: Word(7n), +r: List<&2, Word(8n)>) ->

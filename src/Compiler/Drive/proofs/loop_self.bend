@@ -17,6 +17,7 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
+import ./tab_fuel.bend as Fu
 import ./tab_names.bend as Tn
 import ./code_kit.bend as Ki
 import ./code_run.bend as Ru
@@ -279,6 +280,9 @@ def round.end(+ks: Dr.Kinds(), +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +t: 
   (+v, +du) = q
   (us, (v, (n, (l, tpl.place(ks, k, ds, x, n, us, vs, gs, du, s, w, kinds.on(ks, ss, as, us, t, x, env, r, tb, vs, dv, b, e, v), k0, m)))))
 
+def goto.is(+h: Dr.Tpl, +as: List<&2, Fl.Atom>) -> {Dr.Fin.end(Dr.Fin.goto{h}, as) == Dr.End.goto{h, as} : Dr.End}:
+  {==}
+
 def round.got(g: Dr.Got, +ks: Dr.Kinds(), +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +tb: R.TabOk(t, x, env, r), +went: R.Went(Dr.Mode.goes(o), x, n),
   +vs: Cd.Val, +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Ta.zip(ds, vs), gs) : Cd.Step}, +m: R.Held(x, n, 2n, R.Hands(Ta.zip(ds, vs), gs)), +ss: List<&2, Dr.Sym>,
   +dv: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), vs), +s: Ta.Same(ds, vs), +b: R.True(Dr.Syms.are(ks, ss, t)), e: {Dr.Tab.atoms(t, ss) == g : Dr.Got}, c: T.Got.is(g, x, env, r, vs)) ->
@@ -286,6 +290,8 @@ def round.got(g: Dr.Got, +ks: Dr.Kinds(), +ds: List<&2, Bool>, +k: List<&2, Word
   match g:
     case Dr.Got.ok{+as}:
       (i, w) = c
+      %Equal.sym(Dr.Act, Dr.St.tail.got(Dr.Got.ok{as}, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as)), Fu.tail.is(as, Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)})) : R.Act.is(_, x, env)
+      %Equal.sym(Dr.End, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as), Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, goto.is(Dr.Loop.tpl(k, ds, ks), as)) : R.Act.is(Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, _), x, env)
       Tl.push.ok(Dr.Abs.fuel(), Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), fs, Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, x, env, r, n, h, gs, a,
         go => round.end(ks, ds, k, t, x, env, r, n, tb, vs, gs, k0, m, (%go : R.Went(_, x, n); went), ss, dv, s, b, as, e, i, w))
     case Dr.Got.miss{+i}:

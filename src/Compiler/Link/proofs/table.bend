@@ -214,11 +214,12 @@ def add.free(+t: Tab(), +k: Key(), -q: Ob.Place, r: Put(Nm.Trie.set(Ob.Place, k,
 def add.if(m: Maybe<&2, Ob.Place>, +t: Tab(), +k: Key(), +o: Fine(t), e: {Nm.Trie.get(Ob.Place, k, t) == m : Maybe<&2, Ob.Place>}) -> Added(t, k, Ob.Table.add.if(m, Nm.Name.hash(k), k, t)):
   match m:
     case Some{+p}:
-      add.found(t, k, p, o, found(t, q => q, Nm.Name.hash(k), Nm.Name.hash(k), k, p, o, e))
+      add.found(t, k, p, o, found(t, q => q, Nm.Name.hash(k), Nm.Name.hash(k), k, p, o, Np.to.find(Ob.Place, m => {m == Some{p} : Maybe<&2, Ob.Place>}, k, t, e)))
     case None{}:
       +h = Nm.Name.hash(k)
       +q = Ob.Table.free(t, h)
-      add.free(t, k, q, free(t, p => p, h, h, k, q, {==}, {==}, o, e), sub.put(t, h, h, k, Some{q}))
+      add.free(t, k, q, free(t, p => p, h, h, k, q, {==}, {==}, o, Np.to.find(Ob.Place, m => {m == None{} : Maybe<&2, Ob.Place>}, k, t, e)), sub.put(t, h, h, k, Some{q}))
 
 def add(+t: Tab(), +k: Key(), +o: Fine(t)) -> Added(t, k, Ob.Table.add(k, t)):
+  %Np.get.find(Ob.Place, k, t) : Added(t, k, Ob.Table.add.if(_, Nm.Name.hash(k), k, t))
   add.if(Nm.Trie.get(Ob.Place, k, t), t, k, o, {==})

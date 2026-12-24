@@ -50,6 +50,7 @@ def skip.uleb.go(n: Nat, +x: U32, +m: List<&2, Word(8n)>) -> Skips(Lb.Leb.unsign
     case 0n:
       skip.none(m)
     case 1n++p:
+      %L.unsigned.if(p, U32.is_lt(x, 128), x, m) : Skips(_, m)
       skip.if(U32.is_lt(x, 128), U32.and(x, 127), m, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), skip.uleb.go(p, U32.shrn(x, 7n), m))
 
 def skip.uleb(+x: U32, +m: List<&2, Word(8n)>) -> Skips(L.Uleb(x, m), m):
@@ -60,6 +61,7 @@ def skip.sleb.go(n: Nat, +hi: U32, +lo: U32, +m: List<&2, Word(8n)>) -> Skips(Lb
     case 0n:
       skip.none(m)
     case 1n++p:
+      %L.signed.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, m) : Skips(_, m)
       skip.if(U32.is_zero(hi) && U32.is_lt(lo, 64), U32.and(lo, 127), m, s => Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), s),
         skip.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), m))
 

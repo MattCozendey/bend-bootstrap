@@ -11,6 +11,7 @@ import ../impl.bend as Dr
 import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./tab_nat.bend as W
+import ./tab_fuel.bend as Fu
 
 def atoms(b: Dr.Abs) -> List<&2, Fl.Atom>:
   match b:
@@ -305,10 +306,11 @@ def frs.next(a: Dr.AbsSyms, -f: Cd.Code, -mk: Dr.Mark, next: Dr.Abs -> Dr.AbsFrs
     case Dr.AbsSyms{vs, +c}:
       frs.con(next(c), Dr.Fr{f, vs, mk}, b, c, lo, hi, g, k(c, le.grew(b, c, lo, hi, h, g)))
 
-def frs.grew(fs: List<&2, Dr.Fr>, +t: Dr.Tab, -mk: Dr.Mark, +b: Dr.Abs, +lo: Nat, +hi: Nat, +h: W.Le(hi, vals(b))) -> Frs(Dr.Abs.frs(t, fs, mk, b), b, lo, hi):
+def frs.grew(fs: List<&2, Dr.Fr>, +t: Dr.Tab, +mk: Dr.Mark, +b: Dr.Abs, +lo: Nat, +hi: Nat, +h: W.Le(hi, vals(b))) -> Frs(Dr.Abs.frs(t, fs, mk, b), b, lo, hi):
   match fs:
     case Nil{}:
       grew.refl(b, lo, hi)
-    case Con{Dr.Fr{f, +vs, _}, +rest}:
+    case Con{Dr.Fr{+f, +vs, +mk0}, +rest}:
+      %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(t, f, vs, mk0, rest, mk, b)) : Frs(_, b, lo, hi)
       frs.next(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), f, mk, c => Dr.Abs.frs(t, rest, Dr.Mark.some{}, c), b, lo, hi, h, syms.grew(Dr.Abs.fuel(), t, False{}, vs, b, lo, hi, h),
         c => l => frs.grew(rest, t, Dr.Mark.some{}, c, lo, hi, l))

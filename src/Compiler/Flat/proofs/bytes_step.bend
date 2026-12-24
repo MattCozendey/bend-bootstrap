@@ -73,7 +73,7 @@ def Pre.ins(q: Pre, c: Nt.Ins) -> Nt.Ins:
     case Pre.rfl{e}:
       Nt.Ins.if{Nt.Test.rfl{}, e, Sl.Exp.any(), c, Sl.Ins.stuck()}
 
-def pre.fits(g: Sl.Gen, +q: Pre, +a: Nat, +z: Fi.Cls, +l: Nat, +l1: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +p1: Nat, +s: Nat, +c: Nat, +b: Nat, h: Fi.Gen.fits(g, z, l1, t, w, p1, s, b), r: Le(Nat.add(a, Nat.mul(32n, l)), Nat.mul(32n, l1)),
+def pre.fits(g: Sl.Gen, +q: Pre, +a: Nat, +z: Fi.Cls, +l: Nat, +l1: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +p1: Nat, +s: Nat, +c: Nat, +b: Nat, h: Fi.Gen.fits(g, z, l1, t, w, p1, s, b), r: {Nat.is_le(Nat.add(a, Nat.mul(32n, l)), Nat.mul(32n, l1)) == True{} : Bool},
   e: @+i: Nt.Ins -> {Fi.Top(Pre.ins(q, i), l) == Fi.Top(i, l1) : Nat}, st: @+i: Nt.Ins -> Fi.Step(z, l, l1, Fi.Top(i, l1), t, w, In.Z(Em.Ins.put(Pre.ins(q, i), U32.from_nat(l), Pi.Here(t, w, p))), In.Z(Em.Ins.put(i, U32.from_nat(l1), Pi.Here(t, w, p1))), c)) -> Fi.Gen.fits(Sl.Gen.with(g, a, i => Pre.ins(q, i)), z, l, t, w, p, s, Nat.add(c, b)):
   match g:
     case Sl.Gen{+i, +m}:
@@ -85,7 +85,7 @@ def pre.fits(g: Sl.Gen, +q: Pre, +a: Nat, +z: Fi.Cls, +l: Nat, +l1: Nat, +t: U32
 
 # a code with an instruction in front: it is stuck when the code is
 def with.fits(rr: Fa.Flat, -f: Fl.Code -> Fl.Code, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +l: Nat, +n1: Nat, +es1: List<&2, Nt.Exp>, +k1: Nt.Exp, +l1: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +p1: Nat, +c: Nat, +b: Nat,
-  +h: Fi.Fits(rr, z, n1, es1, k1, l1, t, w, p1, b), +cs: Fi.Cells(late, l, p), +e: Le(Nat.add(2n, By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))), c),
+  +h: Fi.Fits(rr, z, n1, es1, k1, l1, t, w, p1, b), +cs: Fi.Cells(late, l, p), +e: {Nat.is_le(Nat.add(2n, By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))), c) == True{} : Bool},
   go: @+d: Fl.Code -> @+s: Nat -> @+g: Fi.Gen.fits(Sl.Code.gen(d, Sl.Env{n1, es1}, k1, l1), z, l1, t, w, p1, s, b) -> Fi.Gen.fits(Sl.Code.gen(f(d), Sl.Env{n, es}, k, l), z, l, t, w, p, s, Nat.add(c, b))) ->
   Fi.Fits(Fa.Flat.with(rr, f), z, n, es, k, l, t, w, p, Nat.add(c, b)):
   match rr:
@@ -99,7 +99,7 @@ def with.fits(rr: Fa.Flat, -f: Fl.Code -> Fl.Code, +z: Fi.Cls, +late: Bool, +n: 
 # -----------------------------
 
 # a new local is a cheap word
-def loc.cheap(+z: Fi.Cls, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, h: Fi.Ok(Fi.Go(z, m, t, w)), g: Le(l, m)) -> Pi.Cheap(Nt.Exp.loc{l}, 1n+Fi.Cls.r(z)):
+def loc.cheap(+z: Fi.Cls, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, h: Fi.Ok(Fi.Go(z, m, t, w)), g: {Nat.is_le(l, m) == True{} : Bool}) -> Pi.Cheap(Nt.Exp.loc{l}, 1n+Fi.Cls.r(z)):
   Fi.dx.le(z, l, m, t, w, h, g)
 
 def step.push0(+z: Fi.Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +b: Nat, +cs: Fi.Cells(late, l, p), +hk: En.Near(k, b, l, Fi.Cls.r(z)), +i: Nt.Ins) ->

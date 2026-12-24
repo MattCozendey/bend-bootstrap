@@ -87,7 +87,7 @@ def mul.times2(k: Nat, +p: Nat) -> {Nat.mul(p, Q.times2(k, 1n)) == Q.times2(k, p
 
 # the words of p pages
 def Pages.words(p: Nat) -> Nat:
-  Nat.mul(p, U32.to_nat(8192))
+  Nat.mul(p, 8192n)
 
 # the memory of p pages has the word j
 def Has(p: Nat, j: Nat) -> Data:
@@ -100,7 +100,13 @@ def has.lt(-p: Nat, -j: Nat, h: Has(p, j)) -> {Nat.is_lt(j, Pages.words(p)) == T
 def Few(p: Nat) -> Data:
   {Nat.is_le(p, U32.to_nat(65536)) == True{} : Bool}
 
-def few.le(-p: Nat, h: Few(p)) -> {Nat.is_le(p, U32.to_nat(65536)) == True{} : Bool}:
+# Few opens to its text here, and Bend counts up to no number
+def few.le(+p: Nat, h: Few(p)) -> {Nat.is_le(p, U32.to_nat(65536)) == True{} : Bool}:
+  %h : {Nat.is_le(p, U32.to_nat(65536)) == _ : Bool}
+  {==}
+
+# the other way Bend counts, so the count is here only
+def few.in(+p: Nat, h: {Nat.is_le(p, U32.to_nat(65536)) == True{} : Bool}) -> Few(p):
   h
 
 def pages.words(+p: Nat) -> {Pages.words(p) == Q.times2(13n, p) : Nat}:

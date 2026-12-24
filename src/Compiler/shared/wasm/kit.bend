@@ -20,6 +20,39 @@ def p2.snd(-A: Data, -B: Data, p: P2(A, B)) -> B:
 # Booleans
 # --------
 
+# A bool b that unfolds to c is c, where Bend compares no part of the two: Bend compares terms
+# that are not written alike with all defs unfolded, so it would count up to a number that is in
+# both. c is b unfolded until a variable stops it. The proof is always
+#   unfold.eq(b, c, e => %e : Unfold(Bool.not(False{}), _); unfold.refl(Bool.not(False{}), c))
+# The two ways to write True{} make Bend unfold b, but no more of it, in the place that it then
+# compares with c as they are written
+def Unfold(-u: Bool, p: P2(Bool, Bool)) -> Data:
+  match p:
+    case Tuple{True{}, c}:
+      {True{} == c : Bool}
+    case Tuple{False{}, c}:
+      {False{} == c : Bool}
+
+def Unfold.proof(p: P2(Bool, Bool)) -> Type:
+  @e: {p == p : P2(Bool, Bool)} -> Unfold(True{}, p)
+
+def unfold.refl(-u: Bool, b: Bool) -> Unfold(u, (b, b)):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def unfold.get(-u: Bool, b: Bool, -c: Bool, h: Unfold(u, (b, c))) -> {b == c : Bool}:
+  match b:
+    case True{}:
+      h
+    case False{}:
+      h
+
+def unfold.eq(+b: Bool, -c: Bool, h: Unfold.proof((b, c))) -> {b == c : Bool}:
+  unfold.get(True{}, b, c, h({==}))
+
 def is_t(b: Bool) -> Type:
   match b:
     case True{}:
@@ -208,6 +241,58 @@ def eq.refl(+a: Nat) -> {Nat.is_eq(a, a) == True{} : Bool}:
 
 def le.refl(+a: Nat) -> {Nat.is_le(a, a) == True{} : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_le(c), Nat.cmp(a, a), EQ{}, cmp.refl(a))
+
+def le.cmp(+a: Nat, +b: Nat) -> {Cmp.is_le(Nat.cmp(a, b)) == Nat.is_le(a, b) : Bool}:
+  {==}
+
+def le.both(-a: Nat, -b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(1n+a, 1n+b) == True{} : Bool}:
+  h
+
+def lt.cmp(+a: Nat, +b: Nat) -> {Cmp.is_lt(Nat.cmp(a, b)) == Nat.is_lt(a, b) : Bool}:
+  {==}
+
+# Two names of one large number are equal: {==} proves Prev of them with no count, since what is
+# left once Bend has unfolded both to 1n+x is written alike
+def Prev(a: Nat, b: Nat) -> Data:
+  match a b:
+    case 1n+x 1n+y:
+      {x == y : Nat}
+    case _ _:
+      Empty
+
+def prev.eq(a: Nat, b: Nat, h: Prev(a, b)) -> {a == b : Nat}:
+  match a b:
+    case 1n+x 1n+y:
+      Equal.cong(Nat, Nat, n => 1n+n, x, y, h)
+    case 0n 0n:
+      Empty.absurd({0n == 0n : Nat}, h)
+    case 0n 1n+y:
+      Empty.absurd({0n == 1n+y : Nat}, h)
+    case 1n+x 0n:
+      Empty.absurd({1n+x == 0n : Nat}, h)
+
+# Bend counts from one of these to the other, so the count is here only
+def most.number() -> {U32.to_nat(65536) == 65536n : Nat}:
+  prev.eq(U32.to_nat(65536), 65536n, {==})
+
+# prev.eq for two names of one list that is not empty
+def Heads(-A: Data, xs: List<&2, A>, ys: List<&2, A>) -> Data:
+  match xs ys:
+    case Con{x, xs1} Con{y, ys1}:
+      {Con{x, xs1} == Con{y, ys1} : List<&2, A>}
+    case _ _:
+      Empty
+
+def heads.eq(-A: Data, xs: List<&2, A>, ys: List<&2, A>, h: Heads(A, xs, ys)) -> {xs == ys : List<&2, A>}:
+  match xs ys:
+    case Con{x, xs1} Con{y, ys1}:
+      h
+    case Nil{} Nil{}:
+      {==}
+    case Nil{} Con{y, ys1}:
+      Empty.absurd({Nil{} == Con{y, ys1} : List<&2, A>}, h)
+    case Con{x, xs1} Nil{}:
+      Empty.absurd({Con{x, xs1} == Nil{} : List<&2, A>}, h)
 
 def le.zero(a: Nat, h: {Nat.is_le(a, 0n) == True{} : Bool}) -> {a == 0n : Nat}:
   match a:

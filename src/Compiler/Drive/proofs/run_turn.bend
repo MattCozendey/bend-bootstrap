@@ -105,6 +105,13 @@ def words.at(m: Nat, s: Cd.Step, +kd: List<&2, Cd.Def>, +t: Cd.State, +w: Nat, e
 def Turn.x(+ds: List<&2, Bk.Def>, ts: List<&2, D.Spec>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>) -> R.Cx:
   R.Cx{D.Env{ds, ts}, Nu.Turn.start(u, ds, i), Nu.Start.words(u, i), 0n, Nil{}, False{}}
 
+def cx.env(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>) -> {D.Env{ds, ts} == R.Cx.env(Turn.x(ds, ts, u, i)) : D.Env}:
+  {==}
+
+# the runs of run_long.bend ask it of the environment of Turn.x
+def whole.x(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +p: Fs.Prog, w: L.Whole(p, D.Env{ds, ts})) -> L.Whole(p, R.Cx.env(Turn.x(ds, ts, u, i))):
+  (%cx.env(ds, ts, u, i) : L.Whole(p, _); w)
+
 def turn.real(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds)) -> N.Real(Turn.x(ds, ts, u, i)):
   (js, (u, (i, (w, ({==}, {==})))))
 
@@ -200,7 +207,7 @@ def first.in(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +p: Fs.Prog, +w: L.Wh
 def turn.run(+m: Nat, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +p: Fs.Prog, +w: L.Whole(p, D.Env{ds, ts}), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, ws: Nu.Waits(js, u, ds),
   h: B.Waiting(k, u, D.Env{ds, ts}, p), b: First(ds, ts, p, k, u, i)) ->
   R.P2(L.Final(Fl.State.run(m, Fs.Prog.blocks(p), Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i))), p, Turn.x(ds, ts, u, i)), R.Ever(Turn.x(ds, ts, u, i), Fs.Run.words(m, Fs.Prog.blocks(p), Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i))))):
-  L.sound.go(m, Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i)), 0n, p, Turn.x(ds, ts, u, i), w, turn.real(ds, ts, js, u, i, ws), first.in(ds, ts, p, w, k, u, i, h), (0n, (8n, (Rk.ever.zero(Turn.x(ds, ts, u, i)), b))))
+  L.sound.go(m, Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i)), 0n, p, Turn.x(ds, ts, u, i), whole.x(ds, ts, u, i, p, w), turn.real(ds, ts, js, u, i, ws), first.in(ds, ts, p, w, k, u, i, h), (0n, (8n, (Rk.ever.zero(Turn.x(ds, ts, u, i)), b))))
 
 def Sames(-t: Fs.Turn, -ds: List<&2, Bk.Def>, -ts: List<&2, D.Spec>, -p: Fs.Prog, -u: Maybe<&2, Cd.Val>, -i: List<&2, Word(8n)>) -> Data:
   Sigma<&2, &2, Nat, j => B.Turn.same(t, Nu.Book.turn(j, ds, u, i), D.Env{ds, ts}, p)>
@@ -238,7 +245,7 @@ def complete.end(+j: Nat, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +p: Fs.P
 def complete.at(+j: Nat, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +p: Fs.Prog, +w: L.Whole(p, D.Env{ds, ts}), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +ws: Nu.Waits(js, u, ds),
   +h: B.Waiting(k, u, D.Env{ds, ts}, p), +b: First(ds, ts, p, k, u, i), +o: R.True(B.Turn.is_past(Nu.Book.turn(j, ds, u, i)))) -> Sames2(Nu.Book.turn(j, ds, u, i), ds, ts, p, k, i):
   complete.end(j, ds, ts, p, w, js, k, u, i, ws, h, b, o,
-    L.ends(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i)), p, Turn.x(ds, ts, u, i), w, turn.real(ds, ts, js, u, i, ws), j, past.end(Cd.State.run(j, Nv.Book.code(ds), Nu.Turn.start(u, ds, i)), o), first.in(ds, ts, p, w, k, u, i, h), 8n, b, T.le.refl(8n)))
+    L.ends(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i)), p, Turn.x(ds, ts, u, i), whole.x(ds, ts, u, i, p, w), turn.real(ds, ts, js, u, i, ws), j, past.end(Cd.State.run(j, Nv.Book.code(ds), Nu.Turn.start(u, ds, i)), o), first.in(ds, ts, p, w, k, u, i, h), 8n, b, T.le.refl(8n)))
 
 def words.of(m: Nat, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +p: Fs.Prog, +w: L.Whole(p, D.Env{ds, ts}), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, ws: Nu.Waits(js, u, ds),
   +h: B.Waiting(k, u, D.Env{ds, ts}, p), b: First(ds, ts, p, k, u, i)) -> R.Ever(Turn.x(ds, ts, u, i), Fs.Turn.words(m, Fs.Prog.blocks(p), k, i)):
@@ -256,11 +263,41 @@ def words.of(m: Nat, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +p: Fs.Prog, 
 def book.whole(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, ok: Bp.Homes.are_ok(n, ds, hs)) -> L.Whole(Bp.Book.prog(n, ds, hs), B.Book.env(n, ds, hs)):
   (n, (ds, (hs, ({==}, ({==}, ok)))))
 
-def exs.sound(-t: Fs.Turn, -ds: List<&2, Bk.Def>, -ts: List<&2, D.Spec>, -p: Fs.Prog, -u: Maybe<&2, Cd.Val>, -i: List<&2, Word(8n)>, h: Sames(t, ds, ts, p, u, i)) -> &j: Nat -> B.Turn.same(t, Nu.Book.turn(j, ds, u, i), D.Env{ds, ts}, p):
+# The turns of a book
+# -------------------
+#
+# E and p are variables here: the environment and the program of a book are long, and Bend
+# would unfold them to see that E is made of its two parts.
+
+def book.defs(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> {D.Env.book(B.Book.env(n, ds, hs)) == ds : List<&2, Bk.Def>}:
+  {==}
+
+def sound.env(E: D.Env, +m: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +d: {D.Env.book(E) == ds : List<&2, Bk.Def>}, +w: L.Whole(p, E), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +ws: Nu.Waits(js, u, ds),
+  +h: B.Waiting(k, u, E, p), +b: S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i)), p, B.Turn.cx(E, u, i), 0n, 8n), +o: R.True(B.Turn.is_over(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i)))) -> Sigma<&2, &2, Nat, j => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), Nu.Book.turn(j, ds, u, i), E, p)>:
+  match E:
+    case D.Env{+ds2, +ts}:
+      %d : Sigma<&2, &2, Nat, j => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), Nu.Book.turn(j, _, u, i), D.Env{ds2, ts}, p)>
+      sound.at(m, ds2, ts, p, w, js, k, u, i, (%Equal.sym(List<&2, Bk.Def>, ds2, ds, d) : Nu.Waits(js, u, _); ws), h, b, o)
+
+def complete.env(E: D.Env, +j: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +d: {D.Env.book(E) == ds : List<&2, Bk.Def>}, +w: L.Whole(p, E), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +ws: Nu.Waits(js, u, ds),
+  +h: B.Waiting(k, u, E, p), +b: S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i)), p, B.Turn.cx(E, u, i), 0n, 8n), +o: R.True(B.Turn.is_past(Nu.Book.turn(j, ds, u, i)))) -> Sigma<&2, &2, Nat, m => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), Nu.Book.turn(j, ds, u, i), E, p)>:
+  match E:
+    case D.Env{+ds2, +ts}:
+      %d : Sigma<&2, &2, Nat, m => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), Nu.Book.turn(j, _, u, i), D.Env{ds2, ts}, p)>
+      complete.at(j, ds2, ts, p, w, js, k, u, i, (%Equal.sym(List<&2, Bk.Def>, ds2, ds, d) : Nu.Waits(js, u, _); ws), h, b, (%Equal.sym(List<&2, Bk.Def>, ds2, ds, d) : R.True(B.Turn.is_past(Nu.Book.turn(j, _, u, i))); o))
+
+def words.env(E: D.Env, +m: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +d: {D.Env.book(E) == ds : List<&2, Bk.Def>}, +w: L.Whole(p, E), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +ws: Nu.Waits(js, u, ds),
+  +h: B.Waiting(k, u, E, p), +b: S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i)), p, B.Turn.cx(E, u, i), 0n, 8n)) -> Sigma<&2, &2, Nat, j => T.Le(Fs.Turn.words(m, Fs.Prog.blocks(p), k, i), 8n+Nu.Turn.words(j, ds, u, i))>:
+  match E:
+    case D.Env{+ds2, +ts}:
+      %d : Sigma<&2, &2, Nat, j => T.Le(Fs.Turn.words(m, Fs.Prog.blocks(p), k, i), 8n+Nu.Turn.words(j, _, u, i))>
+      ever.turn(ds2, ts, u, i, Fs.Turn.words(m, Fs.Prog.blocks(p), k, i), words.of(m, ds2, ts, p, w, js, k, u, i, (%Equal.sym(List<&2, Bk.Def>, ds2, ds, d) : Nu.Waits(js, u, _); ws), h, b))
+
+def exs.sound(-t: Fs.Turn, -ds: List<&2, Bk.Def>, -E: D.Env, -p: Fs.Prog, -u: Maybe<&2, Cd.Val>, -i: List<&2, Word(8n)>, h: Sigma<&2, &2, Nat, j => B.Turn.same(t, Nu.Book.turn(j, ds, u, i), E, p)>) -> &j: Nat -> B.Turn.same(t, Nu.Book.turn(j, ds, u, i), E, p):
   (j, g) = h
   (j, g)
 
-def exs.complete(-t: Nu.Turn, -ds: List<&2, Bk.Def>, -ts: List<&2, D.Spec>, -p: Fs.Prog, -k: Maybe<&2, Fl.Val>, -i: List<&2, Word(8n)>, h: Sames2(t, ds, ts, p, k, i)) -> &m: Nat -> B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), t, D.Env{ds, ts}, p):
+def exs.complete(-t: Nu.Turn, -E: D.Env, -p: Fs.Prog, -k: Maybe<&2, Fl.Val>, -i: List<&2, Word(8n)>, h: Sigma<&2, &2, Nat, m => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), t, E, p)>) -> &m: Nat -> B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), t, E, p):
   (m, g) = h
   (m, g)
 
@@ -272,20 +309,19 @@ def B.turn.sound(n, ds, hs, ok, js, k, u, w, h, i, m, over):
   +ok2 = {ok : Bp.Homes.are_ok(n, ds, hs)}
   +w2 = {w : Nu.Waits(js, u, ds)}
   +h2 = {h : B.Waiting(k, u, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))}
-  exs.sound(Fs.Flow.turn(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i), ds, N.Env.specs(B.Book.env(n, ds, hs)), Bp.Book.prog(n, ds, hs), u, i,
-    sound.at(m, ds, N.Env.specs(B.Book.env(n, ds, hs)), Bp.Book.prog(n, ds, hs), book.whole(n, ds, hs, ok2), js, k, u, i, w2, h2, B.turn.begins(n, ds, hs, ok2, js, k, u, w2, h2, i), over))
+  exs.sound(Fs.Flow.turn(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i), ds, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs), u, i,
+    sound.env(B.Book.env(n, ds, hs), m, ds, Bp.Book.prog(n, ds, hs), book.defs(n, ds, hs), book.whole(n, ds, hs, ok2), js, k, u, i, w2, h2, B.turn.begins(n, ds, hs, ok2, js, k, u, w2, h2, i), over))
 
 def B.turn.complete(n, ds, hs, ok, js, k, u, w, h, i, j, over):
   +ok2 = {ok : Bp.Homes.are_ok(n, ds, hs)}
   +w2 = {w : Nu.Waits(js, u, ds)}
   +h2 = {h : B.Waiting(k, u, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))}
-  exs.complete(Nu.Book.turn(j, ds, u, i), ds, N.Env.specs(B.Book.env(n, ds, hs)), Bp.Book.prog(n, ds, hs), k, i,
-    complete.at(j, ds, N.Env.specs(B.Book.env(n, ds, hs)), Bp.Book.prog(n, ds, hs), book.whole(n, ds, hs, ok2), js, k, u, i, w2, h2, B.turn.begins(n, ds, hs, ok2, js, k, u, w2, h2, i), over))
+  exs.complete(Nu.Book.turn(j, ds, u, i), B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs), k, i,
+    complete.env(B.Book.env(n, ds, hs), j, ds, Bp.Book.prog(n, ds, hs), book.defs(n, ds, hs), book.whole(n, ds, hs, ok2), js, k, u, i, w2, h2, B.turn.begins(n, ds, hs, ok2, js, k, u, w2, h2, i), over))
 
 def B.turn.words(n, ds, hs, ok, js, k, u, w, h, i, m):
   +ok2 = {ok : Bp.Homes.are_ok(n, ds, hs)}
   +w2 = {w : Nu.Waits(js, u, ds)}
   +h2 = {h : B.Waiting(k, u, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))}
   exs.words(Fs.Turn.words(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i), ds, u, i,
-    ever.turn(ds, N.Env.specs(B.Book.env(n, ds, hs)), u, i, Fs.Turn.words(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i),
-    words.of(m, ds, N.Env.specs(B.Book.env(n, ds, hs)), Bp.Book.prog(n, ds, hs), book.whole(n, ds, hs, ok2), js, k, u, i, w2, h2, B.turn.begins(n, ds, hs, ok2, js, k, u, w2, h2, i))))
+    words.env(B.Book.env(n, ds, hs), m, ds, Bp.Book.prog(n, ds, hs), book.defs(n, ds, hs), book.whole(n, ds, hs, ok2), js, k, u, i, w2, h2, B.turn.begins(n, ds, hs, ok2, js, k, u, w2, h2, i)))

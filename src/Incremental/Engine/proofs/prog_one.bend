@@ -107,13 +107,13 @@ def table.in(t: Nm.Trie<Ob.Place>, +s: Nt.Side, +r: List<&2, Nt.Home>, +b: U32, 
 def names.in(o: Ob.Obj, h: Nt.Home, e: T(En.Obj.names(o, h))) -> T(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), h)):
   match o h:
     case Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}} Nt.Home.def{Nt.Side.call{}, +k}:
-      table.in(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nm.Name.hash(k), Nm.Name.hash(k), k, e)
+      table.in(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Ob.Place, m => T(Maybe.is_some(&2, Ob.Place, m)), k, cs, e))
     case Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}} Nt.Home.def{Nt.Side.value{}, +k}:
       +r = Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})
-      table.rest(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, r), Nt.Home.def{Nt.Side.value{}, k}, table.in(vs, Nt.Side.value{}, r, Nm.Name.hash(k), Nm.Name.hash(k), k, e))
+      table.rest(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, r), Nt.Home.def{Nt.Side.value{}, k}, table.in(vs, Nt.Side.value{}, r, Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Ob.Place, m => T(Maybe.is_some(&2, Ob.Place, m)), k, vs, e)))
     case Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}} Nt.Home.def{Nt.Side.tree{}, +k}:
       +r = Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})
-      table.rest(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, r), Nt.Home.def{Nt.Side.tree{}, k}, table.rest(vs, Nt.Side.value{}, r, Nt.Home.def{Nt.Side.tree{}, k}, table.in(ts, Nt.Side.tree{}, Nil{}, Nm.Name.hash(k), Nm.Name.hash(k), k, e)))
+      table.rest(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, r), Nt.Home.def{Nt.Side.tree{}, k}, table.rest(vs, Nt.Side.value{}, r, Nt.Home.def{Nt.Side.tree{}, k}, table.in(ts, Nt.Side.tree{}, Nil{}, Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Ob.Place, m => T(Maybe.is_some(&2, Ob.Place, m)), k, ts, e))))
     case Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}} Nt.Home.rt{}:
       K.ff(T(En.Homes.are_in(Ob.Table.homes(Nt.Side.call{}, cs, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}))), Nt.Home.rt{})), e)
 
@@ -153,15 +153,15 @@ def table.at(h: Nt.Home, hs: Lk.Homes<Bd.Seen>, +g: G.Reg(), +has: T(Bd.Homes.ha
       K.ff(T(Prog(g, Nt.Home.rt{})), has)
     case Nt.Home.def{Nt.Side.call{}, +k} Lk.Homes{+cs, +vs, +ts}:
       (a, _) = t
-      only.at(cs, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.call{}, k, Lk.Homes{cs, vs, ts}, g, has, has, a)
+      only.at(cs, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.call{}, k, Lk.Homes{cs, vs, ts}, g, Np.to.find(Bd.Seen, m => T(Maybe.is_some(&2, Bd.Seen, m)), k, cs, has), has, a)
     case Nt.Home.def{Nt.Side.value{}, +k} Lk.Homes{+cs, +vs, +ts}:
       (_, b) = t
       (a, _) = b
-      only.at(vs, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.value{}, k, Lk.Homes{cs, vs, ts}, g, has, has, a)
+      only.at(vs, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.value{}, k, Lk.Homes{cs, vs, ts}, g, Np.to.find(Bd.Seen, m => T(Maybe.is_some(&2, Bd.Seen, m)), k, vs, has), has, a)
     case Nt.Home.def{Nt.Side.tree{}, +k} Lk.Homes{+cs, +vs, +ts}:
       (_, b) = t
       (_, a) = b
-      only.at(ts, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.tree{}, k, Lk.Homes{cs, vs, ts}, g, has, has, a)
+      only.at(ts, Nm.Name.hash(k), Nm.Name.hash(k), Nt.Side.tree{}, k, Lk.Homes{cs, vs, ts}, g, Np.to.find(Bd.Seen, m => T(Maybe.is_some(&2, Bd.Seen, m)), k, ts, has), has, a)
 
 # what Reached says of the home h with the object o
 def Home(+h: Nt.Home, +o: Ob.Obj, +g: G.Reg(), +t: Lk.Homes<Bd.Seen>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>) -> Data:

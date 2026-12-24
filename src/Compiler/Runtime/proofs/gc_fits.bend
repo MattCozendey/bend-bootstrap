@@ -21,6 +21,18 @@ def fits.of(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {Nt.Nat.fits(n) ==
 def fits.le(+n: Nat, +k: U32, +h: Sp.Le(n, U32.to_nat(k))) -> {Nt.Nat.fits(n) == True{} : Bool}:
   fits.of(n, N.fits.le(32n, n, U32.to_nat(k), h, M.lit.fits(k)))
 
+# the two ways to say that n is at most l
+def upto.le(+n: Nat, +l: U32, h: Sp.Upto(n, l)) -> Sp.Le(n, U32.to_nat(l)):
+  (+f, e) = h
+  %K.eq.nat(U32.to_nat(U32.from_nat(n)), n, f) : Sp.Le(_, U32.to_nat(l))
+  M.lit.le(U32.from_nat(n), l, e)
+
+def upto.of(+n: Nat, +l: U32, +h: Sp.Le(n, U32.to_nat(l))) -> Sp.Upto(n, l):
+  +f = fits.le(n, l, h)
+  (f, (%Equal.sym(Cmp, U32.cmp(U32.from_nat(n), l), Nat.cmp(U32.to_nat(U32.from_nat(n)), U32.to_nat(l)), M.lit.cmp(U32.from_nat(n), l)) : {Cmp.is_le(_) == True{} : Bool};
+    %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, K.eq.nat(U32.to_nat(U32.from_nat(n)), n, f)) : Sp.Le(_, U32.to_nat(l));
+    h))
+
 # The largest memory
 # ------------------
 #
@@ -41,6 +53,9 @@ def cap.le(+k: U32, +cap: Nat, +t: {M.Twice.fits(13n, k) == True{} : Bool}, c: C
 # the words of a memory of at most k pages
 def cap.of(+k: U32, +n: Nat, h: Sp.Le(n, U32.to_nat(k))) -> Cap(k, Nat.mul(n, Nt.Page.words())):
   L.le.mul(n, U32.to_nat(k), Nt.Page.words(), h)
+
+def Words(+n: Nat) -> Nat:
+  Nat.mul(n, Nt.Page.words())
 
 # b is the words of k pages, as a literal: a kernel that evaluates without sharing doubles
 # k 13 times in each place where M.Twice(13n, k) stands
@@ -159,6 +174,9 @@ def below.sum(+n: Nat, +cap: Nat, +ask: Nat, +h: Sp.Le(n, cap)) -> Sp.Le(n, Nat.
 # what is below the end of a memory
 def below(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), h: Sp.Le(n, cap)) -> {Nt.Nat.fits(n) == True{} : Bool}:
   near(n, cap, c, below.sum(n, cap, U32.to_nat(Sp.Ask.most()), h))
+
+def below.cap(+n: Nat, +c: Cap(Sp.Pages.most(), n)) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  below(n, n, c, K.le.refl(n))
 
 # what a function may ask for
 def asked.sum(+n: Nat, +cap: Nat, +ask: Nat, +h: Sp.Le(n, ask)) -> Sp.Le(n, Nat.add(ask, Nat.add(cap, cap))):

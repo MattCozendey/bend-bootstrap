@@ -499,7 +499,7 @@ def found.whole(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, 
   found.gen(Rt.Runtime.funs.of(y), F.rt.in(y), +u => +h => F.rt.none(u, y, h), st, ps, a, n, f, x, g)
 
 def whole.eq(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {F.Prog.whole(Rt.Runtime.funs.of(y), st, ps) == F.Prog.funs(y, st, ps) : List<&2, Nt.Fun>}:
-  {==}
+  K.heads.eq(Nt.Fun, F.Prog.whole(Rt.Runtime.funs.of(y), st, ps), F.Prog.funs(y, st, ps), {==})
 
 # FACT: the function of a block of the program is in the program
 def found(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +named: F.Named(st, ps), +f: Nt.Fn, +x: Fl.Block,

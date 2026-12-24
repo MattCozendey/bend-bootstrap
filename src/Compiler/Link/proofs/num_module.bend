@@ -7,6 +7,7 @@
 
 import Base
 import ../../shared/bytes.bend as By
+import ../../shared/wasm/kit.bend as K
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../impl.bend as Lk
@@ -39,8 +40,14 @@ def section.names(+k: Nat, +ns: B.Bs()) -> {B.Then(Lk.Head.names(k, B.Size(ns)),
 
 # they are the numbers below n
 def tables(+n: Nat, +a: Nat, +x: B.Bs()) -> {B.Then(Lk.Head.table(n, a, B.Size(L.Up(n, 0n, Nil{}))), L.Up(n, 0n, x)) == Md.Module.tables(n, a, 1n+a, x) : B.Bs()}:
+  +h = Lk.Head.table(n, a, B.Size(L.Up(n, 0n, Nil{})))
+  +es = Md.Counts(n, Nil{})
+  %B.tables.is(n, a, 1n+a, x) : {B.Then(h, L.Up(n, 0n, x)) == _ : B.Bs()}
+  %{{==} : {B.Size(es) == Md.Bytes.size(es) : Nat}} : {B.Then(h, L.Up(n, 0n, x)) == Md.Module.table(n, a, 1n+a, _, List.append(&2, Word(8n), es, x)) : B.Bs()}
+  %Equal.sym(B.Bs(), List.append(&2, Word(8n), es, x), B.Then(es, x), B.then.is(es, x)) : {B.Then(h, L.Up(n, 0n, x)) == Md.Module.table(n, a, 1n+a, B.Size(es), _) : B.Bs()}
   %Equal.sym(B.Bs(), Md.Counts(n, Nil{}), L.Up(n, 0n, Nil{}), L.counts(n, Nil{})) : {B.Then(Lk.Head.table(n, a, B.Size(L.Up(n, 0n, Nil{}))), L.Up(n, 0n, x)) == Md.Module.table(n, a, 1n+a, B.Size(_), B.Then(_, x)) : B.Bs()}
   %Equal.sym(B.Bs(), B.Then(L.Up(n, 0n, Nil{}), x), L.Up(n, 0n, x), L.up.app(n, 0n, Nil{}, x)) : {B.Then(Lk.Head.table(n, a, B.Size(L.Up(n, 0n, Nil{}))), L.Up(n, 0n, x)) == Md.Module.table(n, a, 1n+a, B.Size(L.Up(n, 0n, Nil{})), _) : B.Bs()}
+  %K.heads.eq(Word(8n), Md.Module.table(n, a, 1n+a, B.Size(L.Up(n, 0n, Nil{})), Nil{}), h, {==}) : {B.Then(_, L.Up(n, 0n, x)) == Md.Module.table(n, a, 1n+a, B.Size(L.Up(n, 0n, Nil{})), L.Up(n, 0n, x)) : B.Bs()}
   B.table.app(n, a, 1n+a, B.Size(L.Up(n, 0n, Nil{})), L.Up(n, 0n, x))
 
 # The fields of a sum
@@ -111,7 +118,31 @@ def parts(+ps: P.Ps(), +a: Nat, +names: Lk.Naming, +rt: Ob.Obj, +qs: List<&2, Nb
   %Equal.sym(B.Bs(), x0, y0, e.names(ps, names, x, ex)) : {B.Then(h1, Lk.Parts.types(ps, B.Then(h2, Lk.Parts.entries(ps, B.Then(h3, Lk.Parts.code(ps, ts, t0, _)))))) == m : B.Bs()}
   %Equal.sym(B.Bs(), B.Then(h3, Lk.Parts.code(ps, ts, t0, y0)), y1, e.code(ps, rt, qs, l, ts, t0, y0, w)) : {B.Then(h1, Lk.Parts.types(ps, B.Then(h2, Lk.Parts.entries(ps, _)))) == m : B.Bs()}
   %Equal.sym(B.Bs(), B.Then(h2, Lk.Parts.entries(ps, y1)), y2, e.table(ps, a, y1, c)) : {B.Then(h1, Lk.Parts.types(ps, _)) == m : B.Bs()}
+  +tz = Nb.Slots.types(Slots(ps))
+  +top = U32.to_nat(Nb.Slots.top(Slots(ps), 0))
+  +l0 = B.Then(h1, Lk.Parts.types(ps, y2))
+  %B.bytes.is(top, P.Total(ps), tz, a, 1n+a, Nb.Slots.size(Slots(ps)), Nb.Slots.code(Slots(ps), rt, qs, l, y0)) : {l0 == _ : B.Bs()}
+  %Equal.sym(B.Bs(), List.append(&2, Word(8n), tz, y2), B.Then(tz, y2), B.then.is(tz, y2)) : {l0 == Md.Module.start(top, P.Total(ps), Md.Bytes.size(tz), _) : B.Bs()}
+  %{{==} : {B.Size(tz) == Md.Bytes.size(tz) : Nat}} : {l0 == Md.Module.start(top, P.Total(ps), _, B.Then(tz, y2)) : B.Bs()}
   e.start(ps, y2)
+
+def byte.list(-a: B.Bs(), -b: B.Bs(), h: {a == b : List<&2, Word(8n)>}) -> {a == b : B.Bs()}:
+  h
+
+# Module.of, unfolded once
+def of.is(+size: Nat, +tz: Nat, +es: Nat, +m0: U32, +top: U32, +x0: U32, +o0: Nat, +z: Nat, +n: Nat, +a: Nat, +k: Nat, +ps: P.Ps(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows) ->
+  {B.Then(Lk.Head.start(top, n, tz), Lk.Parts.types(ps, B.Then(Lk.Head.table(n, a, es), Lk.Parts.entries(ps, B.Then(Lk.Head.code(n, size), Lk.Parts.code(ps, ts, t0, B.Then(Lk.Head.names(k, z), Lk.Parts.names(ps, names, Nil{})))))))) ==
+    Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, z}, n, a, k, ps, names, ts, t0) : B.Bs()}:
+  +m = Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, z}, n, a, k, ps, names, ts, t0)
+  +y1 = Lk.Parts.names(ps, names, Nil{})
+  +y2 = Lk.Parts.code(ps, ts, t0, List.append(&2, Word(8n), Lk.Head.names(k, z), y1))
+  +y3 = Lk.Parts.entries(ps, List.append(&2, Word(8n), Lk.Head.code(n, size), y2))
+  +y4 = Lk.Parts.types(ps, List.append(&2, Word(8n), Lk.Head.table(n, a, es), y3))
+  %B.then.is(Lk.Head.names(k, z), y1) : {B.Then(Lk.Head.start(top, n, tz), Lk.Parts.types(ps, B.Then(Lk.Head.table(n, a, es), Lk.Parts.entries(ps, B.Then(Lk.Head.code(n, size), Lk.Parts.code(ps, ts, t0, _)))))) == m : B.Bs()}
+  %B.then.is(Lk.Head.code(n, size), y2) : {B.Then(Lk.Head.start(top, n, tz), Lk.Parts.types(ps, B.Then(Lk.Head.table(n, a, es), Lk.Parts.entries(ps, _)))) == m : B.Bs()}
+  %B.then.is(Lk.Head.table(n, a, es), y3) : {B.Then(Lk.Head.start(top, n, tz), Lk.Parts.types(ps, _)) == m : B.Bs()}
+  %B.then.is(Lk.Head.start(top, n, tz), y4) : {_ == m : B.Bs()}
+  byte.list(List.append(&2, Word(8n), Lk.Head.start(top, n, tz), y4), m, K.heads.eq(Word(8n), List.append(&2, Word(8n), Lk.Head.start(top, n, tz), y4), m, {==}))
 
 def Names(t: Lk.Total) -> Nat:
   match t:
@@ -137,4 +168,5 @@ def of(t: Lk.Total, +n: Nat, +k: Nat, +ps: P.Ps(), +a: Nat, +names: Lk.Naming, +
         {Lk.Module.of(Lk.Total{Lk.Sum{Nb.Slots.size(Slots(ps)), B.Size(Nb.Slots.types(Slots(ps))), _, m0, top, x0, o0}, B.Size(x)}, P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) == m : B.Bs()}
       %Equal.sym(U32, top, Nb.Slots.top(Slots(ps), 0), Equal.cong(Lk.Sum, U32, s => Top(s), cs, ss, hs)) :
         {Lk.Module.of(Lk.Total{Lk.Sum{Nb.Slots.size(Slots(ps)), B.Size(Nb.Slots.types(Slots(ps))), B.Size(L.Up(P.Total(ps), 0n, Nil{})), m0, _, x0, o0}, B.Size(x)}, P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) == m : B.Bs()}
+      %of.is(Nb.Slots.size(Slots(ps)), B.Size(Nb.Slots.types(Slots(ps))), B.Size(L.Up(P.Total(ps), 0n, Nil{})), m0, Nb.Slots.top(Slots(ps), 0), x0, o0, B.Size(x), P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) : {_ == m : B.Bs()}
       parts(ps, a, names, rt, qs, l, ts, t0, x, c, w, ex)

@@ -28,7 +28,7 @@ def Mask() -> Data:
   List<&2, Bool>
 
 def Fit(+c: Cd.Code, +xs: N.Keys(), +m: Nat) -> Data:
-  K.P2(F.Code.only(c, xs), N.Le(F.Code.funs(c), m))
+  K.P2(F.Code.only(c, xs), {Nat.is_le(F.Code.funs(c), m) == True{} : Bool})
 
 def Atoms.only(as: List<&2, Cd.Atom>, +xs: N.Keys()) -> Data:
   match as:
@@ -265,7 +265,7 @@ def expect(dead: Bool, +a: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), +m: Nat, +q: S.Q
     case True{}:
       (x, y) = g
       (and.i(a, xs, K.P2(N.In(xs, Cd.Name.quan(True{})), K.P2(F.Code.only(c, xs), Unit)), ha, (K.p2.fst(N.In(xs, Cd.Name.quan(True{})), N.In(xs, Cd.Name.quan(False{})), q), (x, Unit{}))),
-        (%Equal.sym(Nat, Nat.add(F.Code.funs(c), 0n), F.Code.funs(c), K.add.zero(F.Code.funs(c))) : N.Le(_, m); y : N.Le(Nat.add(F.Code.funs(c), 0n), m)))
+        (%Equal.sym(Nat, Nat.add(F.Code.funs(c), 0n), F.Code.funs(c), K.add.zero(F.Code.funs(c))) : {Nat.is_le(_, m) == True{} : Bool}; y : {Nat.is_le(Nat.add(F.Code.funs(c), 0n), m) == True{} : Bool}))
     case False{}:
       (x, y) = g
       (and.i(a, xs, K.P2(N.In(xs, Cd.Name.quan(True{})), K.P2(Unit, F.Code.only(c, xs))), ha, (K.p2.fst(N.In(xs, Cd.Name.quan(True{})), N.In(xs, Cd.Name.quan(False{})), q), (Unit{}, x))), y)
@@ -315,7 +315,7 @@ def case.code(+me: Me(), o: Nv.Ops, +s: Mask(), +s2: Mask(), +ds: Pends(), +c: C
       (i, j) = h
       run.ops(ops1, Nv.Code.trim(me, s, s2, Nv.Atom.e(), n, ds, p, c), xs, m, q, i, trim(me, s, s2, Nv.Atom.e(), n, ds, p, c, xs, m, q, Unit{}, j, g))
 
-def fit.le(+c: Cd.Code, -xs: N.Keys(), +m: Nat, +m2: Nat, h: Fit(c, xs, m), g: N.Le(m, m2)) -> Fit(c, xs, m2):
+def fit.le(+c: Cd.Code, -xs: N.Keys(), +m: Nat, +m2: Nat, h: Fit(c, xs, m), g: {Nat.is_le(m, m2) == True{} : Bool}) -> Fit(c, xs, m2):
   (x, y) = h
   (x, K.le.trans(F.Code.funs(c), m, m2, y, g))
 

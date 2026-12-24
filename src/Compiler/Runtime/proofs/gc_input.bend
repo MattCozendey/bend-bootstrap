@@ -182,7 +182,7 @@ def Allocs(+fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, 
 
 def input.goes(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +ws: List<&2, Nt.Wd>, +s2: Nt.State, +r2: Sp.Regs, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>,
   +holds: Sp.Holds.all(Al.One(x), Sp.State.mem(s2), new2, old2, ws), +room: Sp.Regs.room(r2, Sp.Alloc.words(List.length(&2, Word(8n), bs))), +mt: {Sp.State.max(s2) == Hp.Eng.max(g) : Nat}, +mf: {Nt.Mem.get(Sp.State.mem(s2), Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, +nx: {ws == [Sp.Regs.next(r2)] : List<&2, Nt.Wd>},
-  st: Sigma<&1, &1, Hp.Eng, g2 => Sp.And({s2 == Hp.State.of(Sp.State.mem(s2), r2, g2) : Nt.State}, Hp.Live(y, q, Sp.State.max(s2), r2, g2, new2, old2))>,
+  st: &g2: Hp.Eng -> Sp.And({s2 == Hp.State.of(Sp.State.mem(s2), r2, g2) : Nt.State}, Hp.Live(y, q, Sp.State.max(s2), r2, g2, new2, old2)),
   runs: Allocs(fs, m, r, g, List.length(&2, Word(8n), bs), Sp.End.goes{ws, s2, r2, new2, old2})) -> Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs):
   (+g2, parts) = st
   input.parts(y, fine, fs, q, m, r, g, x, bs, ws, s2, r2, new2, old2, holds, room, mt, mf, nx, g2, parts, runs)
@@ -203,7 +203,7 @@ def input.after(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, 
 
 def live.most(+y: Rt.Layout, +q: Sp.Lim, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, q, Hp.Eng.max(g), r, g, new, old)) -> Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most())):
   ((_, (_, (_, (_, h)))), _) = live
-  h
+  Ft.upto.le(Hp.Eng.max(g), Sp.Pages.most(), h)
 
 def input.or(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, Hp.Eng.max(g), r, g, new, old),
   +x: Sp.Tree, +holds: Sp.Holds(x, m, new, old, Sp.Regs.next(r)), +bs: List<&2, Word(8n)>, +asks: Sp.Lim.asks(q, x, Sp.Alloc.words(List.length(&2, Word(8n), bs))),

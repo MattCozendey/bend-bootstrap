@@ -22,7 +22,7 @@ import ./gc_fits.bend as Ft
 
 def cap(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, +g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Ft.Cap(Sp.Pages.most(), Nat.mul(Hp.Eng.max(g), Nt.Page.words())):
   ((_, (_, (_, (_, m)))), _) = live
-  Ft.cap.of(Sp.Pages.most(), Hp.Eng.max(g), m)
+  Ft.cap.of(Sp.Pages.most(), Hp.Eng.max(g), Ft.upto.le(Hp.Eng.max(g), Sp.Pages.most(), m))
 
 def end.cap(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, +r: Sp.Regs, +g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Sp.Le(Sp.Regs.end(r), Nat.mul(Hp.Eng.max(g), Nt.Page.words())):
   ((_, (_, (e, (p, _)))), _) = live

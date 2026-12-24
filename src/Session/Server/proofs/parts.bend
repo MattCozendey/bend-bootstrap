@@ -112,7 +112,7 @@ def All.sized(ps: Patches()) -> Data:
       K.P2(Sized(p), All.sized(rest))
 
 # FACT: such a patch goes out as its pieces
-def patch.put(p: Lk.Patch, +r: Sp.Bytes(), h: Sized(p)) -> {Lk.Patch.put(p, r) == Lk.Pieces.put(Lk.Patch.pieces(p), r) : Sp.Bytes()}:
+def patch.put(p: Lk.Patch, +r: Sp.Bytes(), h: Sized(p)) -> {Lk.Patch.put(p, r) == Lk.Pieces.put(Lk.Patch.pieces(p), r) : List<&2, Word(8n)>}:
   match p:
     case Lk.Patch.fn{+i, +b, +t}:
       +c = Ob.Body.bytes(b, t, Nil{})
@@ -126,8 +126,8 @@ def patch.put(p: Lk.Patch, +r: Sp.Bytes(), h: Sized(p)) -> {Lk.Patch.put(p, r) =
       {==}
     case Lk.Patch.start{_, _, _}:
       {==}
-    case Lk.Patch.table{_, _, _}:
-      {==}
+    case Lk.Patch.table{+n, +a, +es}:
+      K.heads.eq(Word(8n), Lk.Patch.put(Lk.Patch.table{n, a, es}, r), Lk.Pieces.put(Lk.Patch.pieces(Lk.Patch.table{n, a, es}), r), {==})
     case Lk.Patch.code{_, _}:
       {==}
     case Lk.Patch.names{_, _}:

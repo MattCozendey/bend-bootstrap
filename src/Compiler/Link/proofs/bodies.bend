@@ -5,6 +5,7 @@
 
 import Base
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/head.bend as Nh
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/num.bend as N
@@ -50,7 +51,7 @@ def fits.sum(+a: Nat, +b: Nat, +w: Nat, +h: {N.fits(w, a) == True{} : Bool}, +g:
 
 # the words of a function, and two locals more
 def words.fit(+n: Nat, h: {Nat.is_lt(n, Nt.Fun.limit()) == True{} : Bool}) -> {N.fits(31n, 2n+n) == True{} : Bool}:
-  N.fits.le(31n, 2n+n, 1n+Nt.Fun.limit(), K.lt.le(n, Nt.Fun.limit(), h), {==})
+  N.fits.le(31n, 2n+n, 1n+Nt.Fun.limit(), K.le.both(1n+n, Nt.Fun.limit(), K.lt.le(n, Nt.Fun.limit(), h)), N.fits.pred(31n, 1n+Nt.Fun.limit(), (%{{==} : {Nat.add(16n, 15n) == 31n : Nat}} : {N.fits(_, 2n+Nt.Fun.limit()) == True{} : Bool}; Nh.limit.fits.at(15n))))
 
 # Sizes
 # -----
@@ -246,7 +247,8 @@ def fun(d: Nt.Fun, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2,
       +dp = Nt.Fn.depth(f, ds)
       +lm = Nat.is_lt(n, Nt.Fun.limit())
       +va = Nt.Ins.is_valid(c, n, fs, ds, dp)
-      +h1 = K.and.l(lm && va, True{}, hd)
+      +no = Nt.Fun.all_valid(Nil{}, fs, ds)
+      +h1 = K.and.l(lm && va, no, (%Nh.all.con(f, n, c, Nil{}, fs, ds) : {_ == True{} : Bool}; hd))
       +hl = K.and.l(lm, va, h1)
       +v = K.and.r(lm, va, h1)
       +ty = Em.Type.words(n)

@@ -406,7 +406,9 @@ def linked(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +h: Sl.Good(
       (+h4, k5) = k4
       (+h5, k6) = k5
       (+h6, _) = k6
-      session(e, w, ss, n, a, r, ns, number.fits(ss, a, Sl.Slot.alloc{}, h6, h4), number.fits(ss, r, Sl.Slot.run{}, h6, h5), h4, h5, f, i, rs, Fi.fine(Sl.Linked{ss, n, w, a, r, ns}, fs, ds, h, v), count(w, ss, n, a, r, ns, h6))
+      %Sl.mod.is(ss, n, w, a, r, ns) : Inside(Wm.Wasm.run_session(f, M.Mod.bytes(_), i, rs, e))
+      session(e, w, ss, n, a, r, ns, number.fits(ss, a, Sl.Slot.alloc{}, h6, h4), number.fits(ss, r, Sl.Slot.run{}, h6, h5), h4, h5, f, i, rs, 
+        (%Equal.sym(M.Mod, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), Sl.Linked.mod(Sl.Linked{ss, n, w, a, r, ns}), Sl.mod.is(ss, n, w, a, r, ns)) : {In.Mod.fine(_) == True{} : Bool}; Fi.fine(Sl.Linked{ss, n, w, a, r, ns}, fs, ds, h, v)), count(w, ss, n, a, r, ns, h6))
 
 def inside(o: Wm.Wasm.SessionOutcome, h: Inside(o), e: {o == Wm.Wasm.SessionOutcome.unsupported{} : Wm.Wasm.SessionOutcome}) -> Empty:
   K.ft(Empty, (%e : Inside(_); h : Inside(Wm.Wasm.SessionOutcome.unsupported{})))

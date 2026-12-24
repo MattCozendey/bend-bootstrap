@@ -6,6 +6,7 @@
 
 import Base
 import ../../Names/impl.bend as Nm
+import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../impl.bend as Lk
@@ -68,6 +69,8 @@ def row(+s: Nt.Side, +k: List<&2, Word(8n)>, +ms: Lk.Homes<Lk.Member>, +l: Lk.Li
   {Lk.Homes.row(Nt.Home.def{s, k}, Lk.Home.hash(Nt.Home.def{s, k}), Lk.Homes.rows(ms, l), t0) == Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, ms)), l), t0) : Ob.Rows}:
   +a = Nm.Name.hash(k)
   +t = Lk.Homes.side(Lk.Member, s, ms)
+  %Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, k, t), Nm.Trie.find(Lk.Member, t, a, a, k), Np.get.find(Lk.Member, k, t)) :
+    {Lk.Homes.row(Nt.Home.def{s, k}, a, Lk.Homes.rows(ms, l), t0) == Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(_), l), t0) : Ob.Rows}
   %Equal.sym(Nm.Trie<Ob.Rows>, Lk.Homes.side(Ob.Rows, s, Lk.Homes.rows(ms, l)), Lk.Trie.rows(t, l), side(s, ms, l)) :
     {Maybe.default(&2, Ob.Rows, Nm.Trie.find(Ob.Rows, _, a, a, k), t0) == Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(Nm.Trie.find(Lk.Member, t, a, a, k)), l), t0) : Ob.Rows}
   Equal.cong(Maybe<&2, Ob.Rows>, Ob.Rows, m => Maybe.default(&2, Ob.Rows, m, t0), Nm.Trie.find(Ob.Rows, Lk.Trie.rows(t, l), a, a, k), Found(Lk.Member.obj(Nm.Trie.find(Lk.Member, t, a, a, k)), l), trie(t, l, a, a, k))

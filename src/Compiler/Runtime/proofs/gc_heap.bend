@@ -583,55 +583,12 @@ type Turned is Data:
   # with no more memory
   Turned.full{s: Nt.State}
 
-# the function f of n words and of the code c goes on: its words hold the trees xs,
-# and there is room for a words. fl is the memory of arrays
-def Turned.is(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +fl: Nt.Wd, +xs: Sp.Tree, +n: Nat, +a: Nat, e: Turned) -> Data:
-  match e:
-    case Turned.goes{+ws, +m, +r, +g, +new, +old}:
-      Sp.And(Live(y, q, max, r, g, new, old), Sp.And(Sp.Holds.all(xs, m, new, old, ws),
-        Sp.And({List.length(&2, Nt.Wd, ws) == n : Nat}, Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.Regs.room(r, a)))))
-    case Turned.full{_}:
-      {Lim.is_none(q) == True{} : Bool}
-
 def Turned.code(e: Turned, p: Nat, c: Nt.Ins, fs: List<&2, Nt.Fun>) -> Nt.Res:
   match e:
     case Turned.goes{ws, m, r, g, _, _}:
       Nt.Ins.run(p, c, ws, State.of(m, r, g), fs)
     case Turned.full{s}:
       Nt.Res.ret{Nt.Status.memory(), s}
-
-# LAW: a function that takes 1 + a words for cells runs its code c with room for them,
-# at once or after a collection, which takes k <= 2 steps for the calls
-law enter:
-  for +y: Rt.Layout
-  for +fine: Sp.Layout.fine(y)
-  for +fs: List<&2, Nt.Fun>
-  for +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)
-  for +q: Sp.Lim
-  for +max: Nat
-  for +m: List<&2, Nt.Wd>
-  for +r: Sp.Regs
-  for +g: Eng
-  for +new: List<&2, Sp.Spot>
-  for +old: List<&2, Sp.Spot>
-  for +live: Live(y, q, max, r, g, new, old)
-  for +f: Nt.Fn
-  for +n: Nat
-  for +few: Sp.Le(n, Sp.Roots.most())
-  for +a: Nat
-  for +small: Sp.Le(1n+a, U32.to_nat(Sp.Ask.most()))
-  for +c: Nt.Ins
-  for +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n, c)} : Maybe<&2, Nt.Fun>}
-  for +ws: List<&2, Nt.Wd>
-  for +all: {List.length(&2, Nt.Wd, ws) == n : Nat}
-  for +xs: Sp.Tree
-  for +holds: Sp.Holds.all(xs, m, new, old, ws)
-  for +asks: Sp.Lim.asks(q, xs, 1n+a)
-  exs e: Turned
-  exs k: Nat
-  Turned.is(y, q, max, Nt.Mem.get(m, Nt.Flat.at()), xs, n, 1n+a, e) & Sp.Le(k, 2n) &
-    (@+p: Nat -> Sp.Runs(p, max, Sp.Fn.run(Nat.add(k, p), f, ws, State.of(m, r, g), fs), Turned.code(e, p, c, fs))) &
-    (@+p: Nat -> Sp.Lt(p, k) -> {Sp.Fn.run(p, f, ws, State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res})
 
 # LAW: Rt.ensure makes the memory reach the address e, and changes nothing else; or it
 # gives none, which does not happen when the engine grants each grow and has the room

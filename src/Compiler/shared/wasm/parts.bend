@@ -32,6 +32,8 @@ def uleb.go(n: Nat, +x: U32, +s: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) ->
     case 0n:
       {==}
     case 1n++p:
+      %L.unsigned.if(p, U32.is_lt(x, 128), x, app(s, r)) : {_ == app(Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n+p, x, s), r) : List<&2, Word(8n)>}
+      %L.unsigned.if(p, U32.is_lt(x, 128), x, s) : {Lb.Leb.if(~Word(8n), ~By.Put, U32.is_lt(x, 128), U32.and(x, 127), app(s, r), m => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), m)) == app(_, r) : List<&2, Word(8n)>}
       leb.if(U32.is_lt(x, 128), U32.and(x, 127), s, r, m => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), m), uleb.go(p, U32.shrn(x, 7n), s, r))
 
 def uleb(+x: U32, +s: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> {L.Uleb(x, app(s, r)) == app(L.Uleb(x, s), r) : List<&2, Word(8n)>}:
@@ -43,6 +45,8 @@ def sleb.go(n: Nat, +hi: U32, +lo: U32, +s: List<&2, Word(8n)>, +r: List<&2, Wor
     case 0n:
       {==}
     case 1n++p:
+      %L.signed.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, app(s, r)) : {_ == app(Lb.Leb.signed.go(~Word(8n), ~By.Put, 1n+p, hi, lo, s), r) : List<&2, Word(8n)>}
+      %L.signed.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, s) : {Lb.Leb.if(~Word(8n), ~By.Put, U32.is_zero(hi) && U32.is_lt(lo, 64), U32.and(lo, 127), app(s, r), m => Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), m)) == app(_, r) : List<&2, Word(8n)>}
       leb.if(U32.is_zero(hi) && U32.is_lt(lo, 64), U32.and(lo, 127), s, r, m => Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), m),
         sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), s, r))
 

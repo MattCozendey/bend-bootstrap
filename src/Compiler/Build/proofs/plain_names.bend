@@ -34,7 +34,7 @@ def Le(a: Nat, b: Nat) -> Data:
 def Digits(ds: List<&2, U32>) -> Nat:
   List.length(&2, U32, ds)
 
-def twice.len(ds: List<&2, U32>, one: Bool) -> Le(Digits(Lk.Digits.twice(ds, one)), 1n+Digits(ds)):
+def twice.len(ds: List<&2, U32>, one: Bool) -> {Nat.is_le(Digits(Lk.Digits.twice(ds, one)), 1n+Digits(ds)) == True{} : Bool}:
   match ds:
     case Nil{}:
       match one:
@@ -45,7 +45,7 @@ def twice.len(ds: List<&2, U32>, one: Bool) -> Le(Digits(Lk.Digits.twice(ds, one
     case Con{+d, +rest}:
       twice.len(rest, U32.is_lt(57, U32.add(U32.add(d, U32.sub(d, 48)), Bool.to_u32(one))))
 
-def bits.len(n: Nat, +x: U32) -> Le(Digits(Lk.Bits.digits(n, x)), 1n+n):
+def bits.len(n: Nat, +x: U32) -> {Nat.is_le(Digits(Lk.Bits.digits(n, x)), 1n+n) == True{} : Bool}:
   match n:
     case 0n:
       {==}
@@ -71,14 +71,14 @@ def Named(f: Lk.Func) -> Nat:
     case Lk.Func{_, h, u, _, _, m, _, _}:
       Name.room(h, u, m)
 
-def full.le(+i: U32, +m: Nat) -> Le(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)), 10n+m):
+def full.le(+i: U32, +m: Nat) -> {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)), 10n+m) == True{} : Bool}:
   Li.lin([Lk.Uleb.room(i), Lk.Uleb.room(U32.from_nat(m)), m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{5n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{10n}, Li.Ex.v{2n}}, {==}, (Sm.room.le(5n, i), (Sm.room.le(5n, U32.from_nat(m)), {==})))
 
 # over variables: with the digits in the sum the lowering (bend -o) and the Lean kernel compute them
-def short.sum(+a: Nat, +m: Nat, h: Le(a, 10n+m), g: Le(m, 33n)) -> Le(a, 48n):
+def short.sum(+a: Nat, +m: Nat, h: {Nat.is_le(a, 10n+m) == True{} : Bool}, g: {Nat.is_le(m, 33n) == True{} : Bool}) -> {Nat.is_le(a, 48n) == True{} : Bool}:
   Li.lin([a, m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{10n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{33n}}], Li.Ex.v{0n}, Li.Ex.k{48n}, {==}, (h, (g, {==})))
 
-def short.le(+i: U32, +x: U32) -> Le(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Digits(Lk.Bits.digits(32n, x)))), 48n):
+def short.le(+i: U32, +x: U32) -> {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Digits(Lk.Bits.digits(32n, x)))), 48n) == True{} : Bool}:
   short.sum(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Digits(Lk.Bits.digits(32n, x)))), Digits(Lk.Bits.digits(32n, x)), full.le(i, Digits(Lk.Bits.digits(32n, x))), bits.len(32n, x))
 
 # the digits of a short name, written out: the Lean kernel compares them only when they are the same text
@@ -88,11 +88,11 @@ def digits.some(+s: Nt.Side, +k: List<&2, Word(8n)>, -v: Nat, +a: U32, +ms: Lk.H
 def size.some(+es: List<&2, U32>, -m: Nat) -> {Lk.Sized.room(Digits(es)) == Lk.Short.size(Some{es}, m) : Nat}:
   {==}
 
-def one(h: Nt.Home, u: Nat, +i: U32, +a: U32, +m: Nat, +ms: Lk.Homes<Lk.Member>) -> Le(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, ms), m)), Name.room(h, u, m)):
+def one(h: Nt.Home, u: Nat, +i: U32, +a: U32, +m: Nat, +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, ms), m)), Name.room(h, u, m)) == True{} : Bool}:
   match h u:
     case Nt.Home.def{+s, +k} 1n+v:
-      %digits.some(s, k, v, a, ms) : Le(Nat.add(Lk.Uleb.room(i), Lk.Short.size(_, m)), 48n)
-      %size.some(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), a, a, k)), 0n)), m) : Le(Nat.add(Lk.Uleb.room(i), _), 48n)
+      %digits.some(s, k, v, a, ms) : {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Short.size(_, m)), 48n) == True{} : Bool}
+      %size.some(Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), a, a, k)), 0n)), m) : {Nat.is_le(Nat.add(Lk.Uleb.room(i), _), 48n) == True{} : Bool}
       short.le(i, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), a, a, k)), 0n))
     case Nt.Home.def{_, _} 0n:
       full.le(i, m)
@@ -104,7 +104,7 @@ def one(h: Nt.Home, u: Nat, +i: U32, +a: U32, +m: Nat, +ms: Lk.Homes<Lk.Member>)
 # All names
 # ---------
 
-def slots(ss: L.Ss(), +i: U32, +ms: Lk.Homes<Lk.Member>) -> Le(Lk.Slots.short.size(ss, i, ms), Ps.Ss(~Named, ss)):
+def slots(ss: L.Ss(), +i: U32, +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.short.size(ss, i, ms), Ps.Ss(~Named, ss)) == True{} : Bool}:
   match ss:
     case Nil{}:
       {==}
@@ -116,7 +116,7 @@ def slots(ss: L.Ss(), +i: U32, +ms: Lk.Homes<Lk.Member>) -> Le(Lk.Slots.short.si
       Li.lin([x, Name.room(h, u, m), y, Ps.Ss(~Named, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (one(h, u, i, a, m, ms), (slots(rest, U32.inc(i), ms), {==})))
 
 # FACT: the short names of the parts ps
-def parts(ps: P.Ps(), +ms: Lk.Homes<Lk.Member>) -> Le(Lk.Parts.short.size(ps, ms), Ps.Ps(~Named, ps)):
+def parts(ps: P.Ps(), +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Lk.Parts.short.size(ps, ms), Ps.Ps(~Named, ps)) == True{} : Bool}:
   match ps:
     case Nil{}:
       {==}
@@ -130,8 +130,8 @@ def full(+l: Lk.Linked, e: {Lk.Sum.is_full(Lk.Linked.defs(l)) == True{} : Bool})
   Lo.lt.few(Ti.Long(s), W.full.few(s, e))
 
 # FACT: else they are short
-def short(+l: Lk.Linked, +ps: P.Ps(), tl: {Lk.Linked.tail(l) == ps : P.Ps()}) -> Le(Lk.Sum.names(False{}, Lk.Linked.defs(l), l), Ps.Ps(~Named, ps)):
-  %tl : Le(Lk.Sum.names(False{}, Lk.Linked.defs(l), l), Ps.Ps(~Named, _))
+def short(+l: Lk.Linked, +ps: P.Ps(), tl: {Lk.Linked.tail(l) == ps : P.Ps()}) -> {Nat.is_le(Lk.Sum.names(False{}, Lk.Linked.defs(l), l), Ps.Ps(~Named, ps)) == True{} : Bool}:
+  %tl : {Nat.is_le(Lk.Sum.names(False{}, Lk.Linked.defs(l), l), Ps.Ps(~Named, _)) == True{} : Bool}
   parts(Lk.Linked.tail(l), Lk.Linked.members(l))
 
 # The homes
@@ -161,7 +161,7 @@ def Defs(ps: List<&2, Nb.Part>) -> Data:
       K.P2({E.Def.is(h) == True{} : Bool}, Defs(rest))
 
 # the functions after the first one
-def late(bs: List<&2, Ob.Body>, +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat) -> Le(Ps.Fs(~Named, F.Fns.of(bs, Nt.Home.def{s, k}, 1n+u, Nil{})), Nat.mul(48n, List.length(&2, Ob.Body, bs))):
+def late(bs: List<&2, Ob.Body>, +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat) -> {Nat.is_le(Ps.Fs(~Named, F.Fns.of(bs, Nt.Home.def{s, k}, 1n+u, Nil{})), Nat.mul(48n, List.length(&2, Ob.Body, bs))) == True{} : Bool}:
   match bs:
     case Nil{}:
       {==}
@@ -169,7 +169,7 @@ def late(bs: List<&2, Ob.Body>, +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat) ->
       +x = Ps.Fs(~Named, F.Fns.of(rest, Nt.Home.def{s, k}, 1n+(1n+u), Nil{}))
       Li.lin([x, List.length(&2, Ob.Body, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{48n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.k{48n}, Li.Ex.v{0n}}, Li.Ex.mul{48n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, {==}, (late(rest, s, k, 1n+u), {==}))
 
-def home.of(bs: List<&2, Ob.Body>, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Le(Ps.Fs(~Named, F.Fns.of(bs, Nt.Home.def{s, k}, 0n, Nil{})), Nat.add(Nat.mul(48n, List.length(&2, Ob.Body, bs)), 12n+List.length(&2, Word(8n), k))):
+def home.of(bs: List<&2, Ob.Body>, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {Nat.is_le(Ps.Fs(~Named, F.Fns.of(bs, Nt.Home.def{s, k}, 0n, Nil{})), Nat.add(Nat.mul(48n, List.length(&2, Ob.Body, bs)), 12n+List.length(&2, Word(8n), k))) == True{} : Bool}:
   match bs:
     case Nil{}:
       Li.le.zero(12n+List.length(&2, Word(8n), k))
@@ -178,16 +178,16 @@ def home.of(bs: List<&2, Ob.Body>, +s: Nt.Side, +k: List<&2, Word(8n)>) -> Le(Ps
       +n = List.length(&2, Word(8n), k)
       Li.lin([x, List.length(&2, Ob.Body, rest), n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{48n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.v{2n}}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{48n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{12n}, Li.Ex.v{2n}}}, {==}, (late(rest, s, k, 0n), {==}))
 
-def home(h: Nt.Home, +o: Ob.Obj, d: {E.Def.is(h) == True{} : Bool}) -> Le(Ps.Home(~Named, h, o), Nat.add(Nat.mul(48n, Lk.Obj.count(o)), Long(h))):
+def home(h: Nt.Home, +o: Ob.Obj, d: {E.Def.is(h) == True{} : Bool}) -> {Nat.is_le(Ps.Home(~Named, h, o), Nat.add(Nat.mul(48n, Lk.Obj.count(o)), Long(h))) == True{} : Bool}:
   match h:
     case Nt.Home.def{+s, +k}:
-      %E.count.len(o) : Le(Ps.Home(~Named, Nt.Home.def{s, k}, o), Nat.add(Nat.mul(48n, _), 12n+List.length(&2, Word(8n), k)))
+      %E.count.len(o) : {Nat.is_le(Ps.Home(~Named, Nt.Home.def{s, k}, o), Nat.add(Nat.mul(48n, _), 12n+List.length(&2, Word(8n), k))) == True{} : Bool}
       home.of(Lk.Obj.bodies(o), s, k)
     case Nt.Home.rt{}:
-      K.ff(Le(Ps.Home(~Named, Nt.Home.rt{}, o), Nat.add(Nat.mul(48n, Lk.Obj.count(o)), 0n)), d)
+      K.ff({Nat.is_le(Ps.Home(~Named, Nt.Home.rt{}, o), Nat.add(Nat.mul(48n, Lk.Obj.count(o)), 0n)) == True{} : Bool}, d)
 
 # FACT: the names of the homes ps
-def homes(ps: List<&2, Nb.Part>, d: Defs(ps)) -> Le(Ps.Homes(~Named, ps), Nat.add(Nat.mul(48n, Sz.Count(ps)), Names(ps))):
+def homes(ps: List<&2, Nb.Part>, d: Defs(ps)) -> {Nat.is_le(Ps.Homes(~Named, ps), Nat.add(Nat.mul(48n, Sz.Count(ps)), Names(ps))) == True{} : Bool}:
   match ps:
     case Nil{}:
       {==}

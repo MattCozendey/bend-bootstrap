@@ -7,6 +7,7 @@
 
 import Base
 import ../../Names/impl.bend as Nm
+import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
@@ -87,7 +88,7 @@ def row.fns(t: Tb.Tab(), p: Ob.Place, -f: Ob.Place -> Ob.Place, +k: Tb.Key(), +m
       (_, r) = o
       (eh, _) = r
       %Equal.sym(U32, h, Nm.Name.hash(j), eh) : {Lk.Member.fns(Nm.Trie.find(Lk.Member, ms, _, _, j)) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Ob.Fns}
-      Equal.cong(Tb.Key(), Ob.Fns, x => Lk.Member.fns(Nm.Trie.get(Lk.Member, x, ms)), j, k, K.some.inj(Tb.Key(), j, k, e))
+      Np.to.find(Lk.Member, m => {Lk.Member.fns(m) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Ob.Fns}, j, ms, Equal.cong(Tb.Key(), Ob.Fns, x => Lk.Member.fns(Nm.Trie.get(Lk.Member, x, ms)), j, k, K.some.inj(Tb.Key(), j, k, e)))
     case Nm.Trie.node{_, _, _, lo, _} Ob.Place.lo{q}:
       (_, r) = o
       (_, s) = r
