@@ -259,7 +259,7 @@ def fine.some(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(1n, Rt.Layout.spa
 
 def nums(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Nums(Rt.Layout.start(y), Rt.Layout.nursery(y), Rt.Layout.spare(y)):
   (a, (b, (c, _))) = fine
-  (K.le.trans(4n, 24n, Rt.Layout.start(y), {==}, a), (K.le.trans(1n, 32n, Rt.Layout.spare(y), {==}, b), c))
+  (K.le.trans(4n, 32n, Rt.Layout.start(y), {==}, a), (K.le.trans(1n, 32n, Rt.Layout.spare(y), {==}, b), c))
 
 # the end of the room for cells of the nursery and the spare words make the old
 # space's start
