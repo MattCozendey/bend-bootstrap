@@ -132,11 +132,7 @@ def Slots.top(ss: List<&2, Slot>, r: U32) -> U32:
       Slots.top(rest, U32.max(Body.type(Slot.body(s)), r))
 
 def Slots.types(ss: List<&2, Slot>) -> List<&2, Word(8n)>:
-  match ss:
-    case Nil{}:
-      Nil{}
-    case Con{s, rest}:
-      By.Uleb(Body.type(Slot.body(s)), Slots.types(rest))
+  Nil{}
 
 def Slots.size(ss: List<&2, Slot>) -> Nat:
   match ss:

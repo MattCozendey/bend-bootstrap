@@ -51,85 +51,32 @@ def of.len(ss: Ss(), +ns: Ns()) -> {List.length(&2, Nb.Slot, Nb.Slots.of(ss, ns)
 
 # FACT
 def types(ss: Ss(), +ns: Ns(), +r: B.Bs()) -> {Lk.Slots.types(ss, B.Then(Nb.Slots.types(ns), r)) == B.Then(Nb.Slots.types(Nb.Slots.of(ss, ns)), r) : B.Bs()}:
-  match ss:
-    case Nil{}:
-      {==}
-    case Con{Lk.Slot.free{}, +rest}:
-      Equal.trans(B.Bs(), By.Uleb(0, Lk.Slots.types(rest, B.Then(Nb.Slots.types(ns), r))), By.Uleb(0, B.Then(Nb.Slots.types(Nb.Slots.of(rest, ns)), r)), B.Then(By.Uleb(0, Nb.Slots.types(Nb.Slots.of(rest, ns))), r),
-        Equal.cong(B.Bs(), B.Bs(), l => By.Uleb(0, l), Lk.Slots.types(rest, B.Then(Nb.Slots.types(ns), r)), B.Then(Nb.Slots.types(Nb.Slots.of(rest, ns)), r), types(rest, ns, r)),
-        Equal.sym(B.Bs(), B.Then(By.Uleb(0, Nb.Slots.types(Nb.Slots.of(rest, ns))), r), By.Uleb(0, B.Then(Nb.Slots.types(Nb.Slots.of(rest, ns)), r)), B.uleb.app(0, Nb.Slots.types(Nb.Slots.of(rest, ns)), r)))
-    case Con{Lk.Slot.fn{Lk.Func{_, _, _, _, _, _, _, Ob.Body{+t, _, _}}}, +rest}:
-      Equal.trans(B.Bs(), By.Uleb(t, Lk.Slots.types(rest, B.Then(Nb.Slots.types(ns), r))), By.Uleb(t, B.Then(Nb.Slots.types(Nb.Slots.of(rest, ns)), r)), B.Then(By.Uleb(t, Nb.Slots.types(Nb.Slots.of(rest, ns))), r),
-        Equal.cong(B.Bs(), B.Bs(), l => By.Uleb(t, l), Lk.Slots.types(rest, B.Then(Nb.Slots.types(ns), r)), B.Then(Nb.Slots.types(Nb.Slots.of(rest, ns)), r), types(rest, ns, r)),
-        Equal.sym(B.Bs(), B.Then(By.Uleb(t, Nb.Slots.types(Nb.Slots.of(rest, ns))), r), By.Uleb(t, B.Then(Nb.Slots.types(Nb.Slots.of(rest, ns)), r)), B.uleb.app(t, Nb.Slots.types(Nb.Slots.of(rest, ns)), r)))
-
-# one more
-def step.size(+x: U32, +r: B.Bs(), +n: Nat, +m: Nat, h: {B.Size(r) == Nat.add(n, m) : Nat}) -> {B.Size(By.Uleb(x, r)) == Nat.add(Nat.add(Lk.Uleb.room(x), n), m) : Nat}:
-  Equal.trans(Nat, B.Size(By.Uleb(x, r)), Nat.add(Lk.Uleb.room(x), B.Size(r)), Nat.add(Nat.add(Lk.Uleb.room(x), n), m), B.uleb.size(x, r),
-    (%Equal.sym(Nat, B.Size(r), Nat.add(n, m), h) : {Nat.add(Lk.Uleb.room(x), _) == Nat.add(Nat.add(Lk.Uleb.room(x), n), m) : Nat}; Equal.sym(Nat, Nat.add(Nat.add(Lk.Uleb.room(x), n), m), Nat.add(Lk.Uleb.room(x), Nat.add(n, m)), K.add.assoc(Lk.Uleb.room(x), n, m))))
+  {==}
 
 # FACT
 def types.size(ss: Ss(), +ns: Ns()) -> {B.Size(Nb.Slots.types(Nb.Slots.of(ss, ns))) == Nat.add(Lk.Slots.types.size(ss), B.Size(Nb.Slots.types(ns))) : Nat}:
-  match ss:
-    case Nil{}:
-      {==}
-    case Con{Lk.Slot.free{}, +rest}:
-      step.size(0, Nb.Slots.types(Nb.Slots.of(rest, ns)), Lk.Slots.types.size(rest), B.Size(Nb.Slots.types(ns)), types.size(rest, ns))
-    case Con{Lk.Slot.fn{Lk.Func{_, _, _, _, _, _, _, Ob.Body{+t, _, _}}}, +rest}:
-      step.size(t, Nb.Slots.types(Nb.Slots.of(rest, ns)), Lk.Slots.types.size(rest), B.Size(Nb.Slots.types(ns)), types.size(rest, ns))
+  {==}
 
 # Numbers
 # -------
 
-# the k numbers from n on, then r
+# empty in ELF64
 def Up(k: Nat, +n: Nat, r: B.Bs()) -> B.Bs():
-  match k:
-    case 0n:
-      r
-    case 1n+j:
-      By.Uleb.nat(n, Up(j, 1n+n, r))
+  r
 
 # FACT
 def entries(ss: Ss(), +n: Nat, +r: B.Bs()) -> {Lk.Slots.entries(ss, U(n), r) == Up(Len(ss), n, r) : B.Bs()}:
-  match ss:
-    case Nil{}:
-      {==}
-    case Con{_, +rest}:
-      Equal.cong(B.Bs(), B.Bs(), l => By.Uleb.nat(n, l), Lk.Slots.entries(rest, U(1n+n), r), Up(Len(rest), 1n+n, r), entries(rest, 1n+n, r))
+  {==}
 
 def up.add(k: Nat, +j: Nat, +n: Nat, +r: B.Bs()) -> {Up(Nat.add(k, j), n, r) == Up(k, n, Up(j, Nat.add(n, k), r)) : B.Bs()}:
-  match k:
-    case 0n:
-      %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Up(j, n, r) == Up(j, _, r) : B.Bs()}
-      {==}
-    case 1n++i:
-      %Equal.sym(Nat, Nat.add(n, 1n+i), 1n+Nat.add(n, i), K.add.succ(n, i)) : {By.Uleb.nat(n, Up(Nat.add(i, j), 1n+n, r)) == By.Uleb.nat(n, Up(i, 1n+n, Up(j, _, r))) : B.Bs()}
-      Equal.cong(B.Bs(), B.Bs(), l => By.Uleb.nat(n, l), Up(Nat.add(i, j), 1n+n, r), Up(i, 1n+n, Up(j, 1n+Nat.add(n, i), r)), up.add(i, j, 1n+n, r))
-
-# FACT: the numbers below k
-def counts(k: Nat, +r: B.Bs()) -> {Md.Counts(k, r) == Up(k, 0n, r) : B.Bs()}:
-  match k:
-    case 0n:
-      {==}
-    case 1n++p:
-      Equal.trans(B.Bs(), Md.Counts(p, By.Uleb.nat(p, r)), Up(p, 0n, By.Uleb.nat(p, r)), Up(1n+p, 0n, r), counts(p, By.Uleb.nat(p, r)),
-        (%K.add.comm(p, 1n) : {Up(p, 0n, By.Uleb.nat(p, r)) == Up(_, 0n, r) : B.Bs()}; Equal.sym(B.Bs(), Up(Nat.add(p, 1n), 0n, r), Up(p, 0n, By.Uleb.nat(p, r)), up.add(p, 1n, 0n, r))))
+  {==}
 
 # FACT
 def entries.size(ss: Ss(), +n: Nat, +r: B.Bs()) -> {B.Size(Up(Len(ss), n, r)) == Nat.add(Lk.Slots.entries.size(ss, U(n)), B.Size(r)) : Nat}:
-  match ss:
-    case Nil{}:
-      {==}
-    case Con{_, +rest}:
-      step.size(U(n), Up(Len(rest), 1n+n, r), Lk.Slots.entries.size(rest, U(1n+n)), B.Size(r), entries.size(rest, 1n+n, r))
+  {==}
 
 def up.app(k: Nat, +n: Nat, +r: B.Bs(), +s: B.Bs()) -> {B.Then(Up(k, n, r), s) == Up(k, n, B.Then(r, s)) : B.Bs()}:
-  match k:
-    case 0n:
-      {==}
-    case 1n++j:
-      Equal.trans(B.Bs(), B.Then(By.Uleb.nat(n, Up(j, 1n+n, r)), s), By.Uleb.nat(n, B.Then(Up(j, 1n+n, r), s)), By.Uleb.nat(n, Up(j, 1n+n, B.Then(r, s))), B.nat.app(n, Up(j, 1n+n, r), s),
-        Equal.cong(B.Bs(), B.Bs(), l => By.Uleb.nat(n, l), B.Then(Up(j, 1n+n, r), s), Up(j, 1n+n, B.Then(r, s)), up.app(j, 1n+n, r, s)))
+  {==}
 
 # Names
 # -----
@@ -393,7 +340,7 @@ def size(ss: Ss(), +ns: Ns(), o: Owned(ss)) -> {Nb.Slots.size(Nb.Slots.of(ss, ns
       {==}
     case Con{Lk.Slot.free{}, +rest}:
       (_, k) = o
-      Equal.cong(Nat, Nat, n => 4n+n, Nb.Slots.size(Nb.Slots.of(rest, ns)), Nat.add(Lk.Slots.size(rest), Nb.Slots.size(ns)), size(rest, ns, k))
+      Equal.cong(Nat, Nat, n => 18n+n, Nb.Slots.size(Nb.Slots.of(rest, ns)), Nat.add(Lk.Slots.size(rest), Nb.Slots.size(ns)), size(rest, ns, k))
     case Con{Lk.Slot.fn{+f}, +rest}:
       (e, k) = o
       %Equal.sym(Lk.Func, f, F.Fn(F.H(f), F.U(f), F.B(f)), F.own.eq(f, e)) :

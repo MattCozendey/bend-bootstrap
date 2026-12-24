@@ -73,54 +73,67 @@ def nat.app(+n: Nat, +r: Bs(), +s: Bs()) -> {Then(By.Uleb.nat(n, r), s) == By.Ul
 # Pieces of the module
 # --------------------
 
-def section.app(+id: U32, +c: Bs(), +r: Bs(), +s: Bs()) -> {Then(Md.Section(id, c, r), s) == Md.Section(id, c, Then(r, s)) : Bs()}:
-  Equal.cong(Bs(), Bs(), l => By.Put(id, l), Then(By.Uleb.nat(Md.Bytes.size(c), Then(c, r)), s), By.Uleb.nat(Md.Bytes.size(c), Then(c, Then(r, s))),
-    Equal.trans(Bs(), Then(By.Uleb.nat(Md.Bytes.size(c), Then(c, r)), s), By.Uleb.nat(Md.Bytes.size(c), Then(Then(c, r), s)), By.Uleb.nat(Md.Bytes.size(c), Then(c, Then(r, s))),
-      nat.app(Md.Bytes.size(c), Then(c, r), s), Equal.cong(Bs(), Bs(), l => By.Uleb.nat(Md.Bytes.size(c), l), Then(Then(c, r), s), Then(c, Then(r, s)), app.assoc(c, r, s))))
+def times.app(n: Nat, +b: U32, +r: Bs(), +s: Bs()) -> {Then(Md.Puts.times(n, b, r), s) == Md.Puts.times(n, b, Then(r, s)) : Bs()}:
+  match n:
+    case 0n:
+      {==}
+    case 1n++p:
+      Equal.cong(Bs(), Bs(), l => By.Put(b, l), Then(Md.Puts.times(p, b, r), s), Md.Puts.times(p, b, Then(r, s)), times.app(p, b, r, s))
 
-# two numbers in a row
-def nats.app(+m: Nat, +n: Nat, +r: Bs(), +s: Bs()) -> {Then(By.Uleb.nat(m, By.Uleb.nat(n, r)), s) == By.Uleb.nat(m, By.Uleb.nat(n, Then(r, s))) : Bs()}:
-  Equal.trans(Bs(), Then(By.Uleb.nat(m, By.Uleb.nat(n, r)), s), By.Uleb.nat(m, Then(By.Uleb.nat(n, r), s)), By.Uleb.nat(m, By.Uleb.nat(n, Then(r, s))), nat.app(m, By.Uleb.nat(n, r), s),
-    Equal.cong(Bs(), Bs(), l => By.Uleb.nat(m, l), Then(By.Uleb.nat(n, r), s), By.Uleb.nat(n, Then(r, s)), nat.app(n, r, s)))
-
-# a section, then the byte b and two numbers
-def head.app(+hs: List<&2, U32>, +id: U32, +c: Bs(), +b: U32, +m: Nat, +n: Nat, +r: Bs(), +s: Bs()) ->
-  {Then(By.Puts(hs, Md.Section(id, c, By.Put(b, By.Uleb.nat(m, By.Uleb.nat(n, r))))), s) == By.Puts(hs, Md.Section(id, c, By.Put(b, By.Uleb.nat(m, By.Uleb.nat(n, Then(r, s)))))) : Bs()}:
-  +x = By.Put(b, By.Uleb.nat(m, By.Uleb.nat(n, r)))
-  Equal.trans(Bs(), Then(By.Puts(hs, Md.Section(id, c, x)), s), By.Puts(hs, Then(Md.Section(id, c, x), s)), By.Puts(hs, Md.Section(id, c, By.Put(b, By.Uleb.nat(m, By.Uleb.nat(n, Then(r, s)))))),
-    puts.app(hs, Md.Section(id, c, x), s), Equal.cong(Bs(), Bs(), l => By.Puts(hs, l), Then(Md.Section(id, c, x), s), Md.Section(id, c, By.Put(b, By.Uleb.nat(m, By.Uleb.nat(n, Then(r, s))))),
-      Equal.trans(Bs(), Then(Md.Section(id, c, x), s), Md.Section(id, c, Then(x, s)), Md.Section(id, c, By.Put(b, By.Uleb.nat(m, By.Uleb.nat(n, Then(r, s))))), section.app(id, c, x, s),
-        Equal.cong(Bs(), Bs(), l => Md.Section(id, c, By.Put(b, l)), Then(By.Uleb.nat(m, By.Uleb.nat(n, r)), s), By.Uleb.nat(m, By.Uleb.nat(n, Then(r, s))), nats.app(m, n, r, s)))))
+def post.app(+r: Bs(), +s: Bs()) -> {Then(Md.Stub.post(r), s) == Md.Stub.post(Then(r, s)) : Bs()}:
+  +q17 = Md.Stub.post.p17(r)
+  +q16 = Md.Stub.post.p16(q17)
+  +q15 = Md.Stub.post.p15(q16)
+  +q14 = Md.Stub.post.p14(q15)
+  +q13 = Md.Stub.post.p13(q14)
+  +q12 = Md.Stub.post.p12(q13)
+  +q11 = Md.Stub.post.p11(q12)
+  +q10 = Md.Stub.post.p10(q11)
+  +q9 = Md.Stub.post.p9(q10)
+  +q8 = Md.Stub.post.p8(q9)
+  +q7 = Md.Stub.post.p7(q8)
+  +q6 = Md.Stub.post.p6(q7)
+  +q5 = Md.Stub.post.p5(q6)
+  +q4 = Md.Stub.post.p4(q5)
+  +q3 = Md.Stub.post.p3(q4)
+  +q2 = Md.Stub.post.p2(q3)
+  +q1 = Md.Stub.post.p1(q2)
+  +e17 = puts.app([87, 72, 72, 137, 195, 235, 10, 72, 137, 251, 235, 5, 187, 255, 255, 255, 255, 65, 91, 65, 90, 65, 89, 65, 88, 95, 94, 90, 89, 88, 195], r, s)
+  +e16 = Equal.trans(Bs(), Then(q16, s), Md.Stub.post.p16(Then(q17, s)), Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))), puts.app([116, 69, 72, 141, 20, 7, 72, 129, 250, 0, 0, 1, 0, 119, 61, 72, 137, 254, 72, 193, 230, 16, 72, 193, 226, 16, 76, 137, 239, 65, 186, 1, 0, 0, 0, 184, 25, 0, 0, 0, 15, 5, 72, 61, 1, 240, 255, 255, 115, 26, 73, 137, 197, 73, 139, 71, 72, 137, 218, 72, 1, 194, 73, 137], q17, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p16(x), Then(q17, s), Md.Stub.post.p17(Then(r, s)), e17))
+  +e15 = Equal.trans(Bs(), Then(q15, s), Md.Stub.post.p15(Then(q16, s)), Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))), puts.app([73, 139, 71, 64, 137, 218, 72, 1, 194, 73, 137, 87, 64, 72, 137, 195, 235, 10, 72, 137, 251, 235, 5, 187, 255, 255, 255, 255, 65, 91, 65, 90, 65, 89, 65, 88, 95, 94, 90, 89, 88, 195, 80, 81, 82, 86, 87, 65, 80, 65, 81, 65, 82, 65, 83, 137, 216, 73, 139, 127, 72, 72, 133, 192], q16, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p15(x), Then(q16, s), Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))), e16))
+  +e14 = Equal.trans(Bs(), Then(q14, s), Md.Stub.post.p14(Then(q15, s)), Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))), puts.app([65, 83, 137, 216, 73, 139, 127, 64, 72, 133, 192, 116, 69, 72, 141, 20, 7, 72, 129, 250, 0, 0, 1, 0, 119, 61, 72, 137, 254, 72, 193, 230, 16, 72, 193, 226, 16, 76, 137, 231, 65, 186, 1, 0, 0, 0, 184, 25, 0, 0, 0, 15, 5, 72, 61, 1, 240, 255, 255, 115, 26, 73, 137, 196], q15, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p14(x), Then(q15, s), Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))), e15))
+  +e13 = Equal.trans(Bs(), Then(q13, s), Md.Stub.post.p13(Then(q14, s)), Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))), puts.app([8, 72, 137, 223, 235, 3, 72, 137, 199, 184, 231, 0, 0, 0, 15, 5, 72, 133, 210, 116, 31, 191, 1, 0, 0, 0, 184, 1, 0, 0, 0, 15, 5, 72, 131, 248, 252, 116, 238, 72, 133, 192, 126, 206, 72, 1, 198, 72, 41, 194, 117, 225, 195, 80, 81, 82, 86, 87, 65, 80, 65, 81, 65, 82], q14, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p13(x), Then(q14, s), Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))), e14))
+  +e12 = Equal.trans(Bs(), Then(q12, s), Md.Stub.post.p12(Then(q13, s)), Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))), puts.app([36, 65, 139, 84, 36, 4, 137, 84, 36, 1, 72, 137, 230, 186, 5, 0, 0, 0, 232, 57, 0, 0, 0, 72, 131, 196, 16, 65, 139, 52, 36, 65, 139, 84, 36, 4, 76, 1, 230, 232, 36, 0, 0, 0, 72, 133, 219, 116, 5, 233, 247, 254, 255, 255, 49, 255, 235, 15, 191, 1, 0, 0, 0, 235], q13, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p12(x), Then(q13, s), Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))), e13))
+  +e11 = Equal.trans(Bs(), Then(q11, s), Md.Stub.post.p11(Then(q12, s)), Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))), puts.app([49, 192, 15, 5, 72, 133, 192, 116, 113, 72, 131, 248, 252, 116, 221, 72, 61, 1, 240, 255, 255, 115, 99, 72, 1, 195, 235, 208, 76, 137, 200, 76, 137, 193, 65, 187, 128, 1, 0, 0, 67, 255, 20, 30, 72, 137, 195, 72, 133, 219, 116, 6, 72, 131, 251, 3, 117, 71, 72, 131, 236, 16, 136, 28], q12, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p11(x), Then(q12, s), Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))), e12))
+  +e10 = Equal.trans(Bs(), Then(q10, s), Md.Stub.post.p10(Then(q11, s)), Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))))), puts.app([72, 131, 196, 16, 65, 80, 72, 131, 236, 8, 76, 137, 192, 65, 187, 112, 1, 0, 0, 67, 255, 20, 30, 72, 131, 196, 8, 65, 88, 72, 131, 248, 255, 15, 132, 147, 0, 0, 0, 65, 137, 193, 49, 219, 76, 57, 195, 115, 43, 49, 255, 75, 141, 52, 12, 72, 1, 222, 76, 137, 194, 72, 41, 218], q11, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p10(x), Then(q11, s), Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))), e11))
+  +e9 = Equal.trans(Bs(), Then(q9, s), Md.Stub.post.p9(Then(q10, s)), Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))))), puts.app([141, 116, 5, 0, 72, 199, 194, 4, 0, 0, 0, 76, 41, 194, 49, 192, 15, 5, 72, 133, 192, 116, 23, 72, 131, 248, 252, 116, 218, 72, 61, 1, 240, 255, 255, 15, 131, 209, 0, 0, 0, 73, 1, 192, 235, 201, 77, 133, 192, 15, 132, 191, 0, 0, 0, 233, 190, 0, 0, 0, 68, 139, 69, 0], q10, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p9(x), Then(q10, s), Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))))), e10))
+  +e8 = Equal.trans(Bs(), Then(q8, s), Md.Stub.post.p8(Then(q9, s)), Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))))))), puts.app([137, 193, 65, 187, 128, 1, 0, 0, 67, 255, 20, 30, 72, 133, 192, 15, 133, 49, 1, 0, 0, 65, 139, 52, 36, 65, 139, 84, 36, 4, 76, 1, 230, 232, 42, 1, 0, 0, 49, 255, 233, 28, 1, 0, 0, 72, 131, 236, 16, 72, 137, 229, 69, 49, 192, 73, 131, 248, 4, 115, 63, 49, 255, 74], q9, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p8(x), Then(q9, s), Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))))), e9))
+  +e7 = Equal.trans(Bs(), Then(q7, s), Md.Stub.post.p7(Then(q8, s)), Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))))))), puts.app([255, 20, 30, 72, 131, 196, 8, 65, 88, 91, 93, 72, 131, 248, 255, 15, 132, 101, 1, 0, 0, 65, 137, 193, 75, 141, 60, 12, 49, 201, 76, 57, 193, 115, 12, 138, 84, 13, 0, 136, 20, 15, 72, 255, 193, 235, 239, 72, 137, 239, 72, 137, 222, 184, 11, 0, 0, 0, 15, 5, 76, 137, 200, 76], q8, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p7(x), Then(q8, s), Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))))))), e8))
+  +e6 = Equal.trans(Bs(), Then(q6, s), Md.Stub.post.p6(Then(q7, s)), Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))))))))), puts.app([219, 49, 255, 74, 141, 116, 5, 0, 72, 137, 218, 76, 41, 194, 49, 192, 15, 5, 72, 133, 192, 116, 23, 72, 131, 248, 252, 116, 228, 72, 61, 1, 240, 255, 255, 15, 131, 145, 1, 0, 0, 73, 1, 192, 235, 165, 85, 83, 65, 80, 72, 131, 236, 8, 76, 137, 192, 65, 187, 112, 1, 0, 0, 67], q7, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p6(x), Then(q7, s), Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))))))), e7))
+  +e5 = Equal.trans(Bs(), Then(q5, s), Md.Stub.post.p5(Then(q6, s)), Md.Stub.post.p5(Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))))))))), puts.app([255, 255, 15, 131, 242, 1, 0, 0, 72, 137, 197, 187, 0, 0, 1, 0, 69, 49, 192, 73, 57, 216, 114, 41, 72, 137, 239, 72, 137, 222, 72, 141, 20, 27, 65, 186, 1, 0, 0, 0, 184, 25, 0, 0, 0, 15, 5, 72, 61, 1, 240, 255, 255, 15, 131, 191, 1, 0, 0, 72, 137, 197, 72, 1], q6, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p5(x), Then(q6, s), Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))))))))), e6))
+  +e4 = Equal.trans(Bs(), Then(q4, s), Md.Stub.post.p4(Then(q5, s)), Md.Stub.post.p4(Md.Stub.post.p5(Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))))))))))), puts.app([61, 1, 240, 255, 255, 15, 131, 47, 2, 0, 0, 73, 137, 197, 73, 131, 127, 88, 1, 15, 135, 20, 1, 0, 0, 49, 255, 190, 0, 0, 1, 0, 186, 3, 0, 0, 0, 65, 186, 34, 0, 0, 0, 73, 199, 192, 255, 255, 255, 255, 69, 49, 201, 184, 9, 0, 0, 0, 15, 5, 72, 61, 1, 240], q5, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p4(x), Then(q5, s), Md.Stub.post.p5(Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))))))))), e5))
+  +e3 = Equal.trans(Bs(), Then(q3, s), Md.Stub.post.p3(Then(q4, s)), Md.Stub.post.p3(Md.Stub.post.p4(Md.Stub.post.p5(Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))))))))))), puts.app([255, 255, 255, 69, 49, 201, 184, 9, 0, 0, 0, 15, 5, 72, 61, 1, 240, 255, 255, 15, 131, 97, 2, 0, 0, 73, 137, 196, 49, 255, 190, 0, 0, 1, 0, 186, 3, 0, 0, 0, 65, 186, 34, 0, 0, 0, 73, 199, 192, 255, 255, 255, 255, 69, 49, 201, 184, 9, 0, 0, 0, 15, 5, 72], q4, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p3(x), Then(q4, s), Md.Stub.post.p4(Md.Stub.post.p5(Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))))))))))), e4))
+  +e2 = Equal.trans(Bs(), Then(q2, s), Md.Stub.post.p2(Then(q3, s)), Md.Stub.post.p2(Md.Stub.post.p3(Md.Stub.post.p4(Md.Stub.post.p5(Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))))))))))))), puts.app([80, 76, 57, 199, 115, 36, 72, 139, 6, 139, 86, 8, 72, 141, 78, 16, 73, 137, 249, 73, 193, 225, 4, 75, 137, 12, 14, 75, 137, 84, 14, 8, 72, 141, 116, 6, 16, 72, 255, 199, 235, 215, 49, 255, 190, 0, 0, 17, 0, 186, 3, 0, 0, 0, 65, 186, 34, 0, 0, 0, 73, 199, 192, 255], q3, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p2(x), Then(q3, s), Md.Stub.post.p3(Md.Stub.post.p4(Md.Stub.post.p5(Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))))))))))), e3))
+  +e1 = Equal.trans(Bs(), Then(q1, s), Md.Stub.post.p1(Then(q2, s)), Md.Stub.post.p1(Md.Stub.post.p2(Md.Stub.post.p3(Md.Stub.post.p4(Md.Stub.post.p5(Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))))))))))))), puts.app([0, 73, 199, 71, 40, 0, 32, 48, 0, 73, 199, 71, 48, 0, 0, 17, 0, 72, 184, 0, 0, 0, 0, 0, 1, 0, 0, 73, 137, 71, 56, 73, 199, 71, 64, 17, 0, 0, 0, 73, 199, 71, 72, 1, 0, 0, 0, 77, 141, 183, 0, 0, 16, 0, 190, 0, 8, 64, 0, 49, 255, 77, 139, 71], q2, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p1(x), Then(q2, s), Md.Stub.post.p2(Md.Stub.post.p3(Md.Stub.post.p4(Md.Stub.post.p5(Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s))))))))))))))))), e2))
+  Equal.trans(Bs(), Then(Md.Stub.post(r), s), Md.Stub.post.p0(Then(q1, s)), Md.Stub.post(Then(r, s)), puts.app([77, 137, 87, 80, 72, 141, 5, 106, 3, 0, 0, 73, 137, 71, 96, 72, 141, 5, 212, 3, 0, 0, 73, 137, 71, 104, 73, 199, 7, 0, 32, 0, 0, 73, 199, 71, 8, 0, 30, 16, 0, 73, 199, 71, 16, 0, 32, 16, 0, 73, 199, 71, 24, 0, 32, 48, 0, 73, 199, 71, 32, 0, 32, 16], q1, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post.p0(x), Then(q1, s), Md.Stub.post.p1(Md.Stub.post.p2(Md.Stub.post.p3(Md.Stub.post.p4(Md.Stub.post.p5(Md.Stub.post.p6(Md.Stub.post.p7(Md.Stub.post.p8(Md.Stub.post.p9(Md.Stub.post.p10(Md.Stub.post.p11(Md.Stub.post.p12(Md.Stub.post.p13(Md.Stub.post.p14(Md.Stub.post.p15(Md.Stub.post.p16(Md.Stub.post.p17(Then(r, s)))))))))))))))))), e1))
 
 # FACT: all up to the types, then s
 def start.app(+top: Nat, +n: Nat, +tz: Nat, +s: Bs()) -> {Then(Md.Module.start(top, n, tz, Nil{}), s) == Md.Module.start(top, n, tz, s) : Bs()}:
-  head.app([0, 97, 115, 109, 1, 0, 0, 0], 1, Md.Types.content(top), 3, Nat.add(Ob.Uleb.size(n), tz), n, Nil{}, s)
+  {==}
 
 def code.app(+n: Nat, +size: Nat, +s: Bs()) -> {Then(Md.Module.code(n, size, Nil{}), s) == Md.Module.code(n, size, s) : Bs()}:
-  Equal.cong(Bs(), Bs(), l => By.Put(10, l), Then(By.Uleb.nat(Nat.add(Ob.Uleb.size(n), size), By.Uleb.nat(n, Nil{})), s), By.Uleb.nat(Nat.add(Ob.Uleb.size(n), size), By.Uleb.nat(n, s)), nats.app(Nat.add(Ob.Uleb.size(n), size), n, Nil{}, s))
-
-# the end of the sections from the table on
-def last.app(+m: Nat, +n: Nat, +s: Bs()) -> {Then(By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, Nil{})))), s) == By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s)))) : Bs()}:
-  +x = By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, Nil{}))
-  Equal.cong(Bs(), Bs(), l => By.Put(9, l), Then(By.Uleb.nat(m, x), s), By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s))),
-    Equal.trans(Bs(), Then(By.Uleb.nat(m, x), s), By.Uleb.nat(m, Then(x, s)), By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s))), nat.app(m, x, s),
-      Equal.cong(Bs(), Bs(), l => By.Uleb.nat(m, l), Then(x, s), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s)),
-        Equal.trans(Bs(), Then(x, s), By.Puts([1, 0, 65, 0, 11], Then(By.Uleb.nat(n, Nil{}), s)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s)), puts.app([1, 0, 65, 0, 11], By.Uleb.nat(n, Nil{}), s),
-          Equal.cong(Bs(), Bs(), l => By.Puts([1, 0, 65, 0, 11], l), Then(By.Uleb.nat(n, Nil{}), s), By.Uleb.nat(n, s), nat.app(n, Nil{}, s))))))
-
-# four sections, then x
-def four.app(+a: Bs(), +b: Bs(), +c: Bs(), +d: Bs(), +x: Bs(), +y: Bs(), +s: Bs(), h: {Then(x, s) == y : Bs()}) -> {Then(Md.Section(4, a, Md.Section(5, b, Md.Section(6, c, Md.Section(7, d, x)))), s) == Md.Section(4, a, Md.Section(5, b, Md.Section(6, c, Md.Section(7, d, y)))) : Bs()}:
-  %h : {Then(Md.Section(4, a, Md.Section(5, b, Md.Section(6, c, Md.Section(7, d, x)))), s) == Md.Section(4, a, Md.Section(5, b, Md.Section(6, c, Md.Section(7, d, _)))) : Bs()}
-  %section.app(7, d, x, s) : {Then(Md.Section(4, a, Md.Section(5, b, Md.Section(6, c, Md.Section(7, d, x)))), s) == Md.Section(4, a, Md.Section(5, b, Md.Section(6, c, _))) : Bs()}
-  %section.app(6, c, Md.Section(7, d, x), s) : {Then(Md.Section(4, a, Md.Section(5, b, Md.Section(6, c, Md.Section(7, d, x)))), s) == Md.Section(4, a, Md.Section(5, b, _)) : Bs()}
-  %section.app(5, b, Md.Section(6, c, Md.Section(7, d, x)), s) : {Then(Md.Section(4, a, Md.Section(5, b, Md.Section(6, c, Md.Section(7, d, x)))), s) == Md.Section(4, a, _) : Bs()}
-  section.app(4, a, Md.Section(5, b, Md.Section(6, c, Md.Section(7, d, x))), s)
+  +full = Nat.add(2048n, size)
+  +lo = U32.from_nat(full)
+  +hi = Md.Nat.hi32(full)
+  +nu = U32.from_nat(n)
+  +pad0 = Md.Elf.pad(Nil{})
+  +ep = times.app(719n, 0, Nil{}, s)
+  +epost = Equal.trans(Bs(), Then(Md.Stub.post(pad0), s), Md.Stub.post(Then(pad0, s)), Md.Stub.post(Md.Elf.pad(s)), post.app(pad0, s), Equal.cong(Bs(), Bs(), x => Md.Stub.post(x), Then(pad0, s), Md.Elf.pad(s), ep))
+  Equal.cong(Bs(), Bs(), x => Md.Elf.ehdr(Md.Elf.ph0(lo, hi, Md.Elf.ph1(Md.Bss.memsz(nu), Md.Stub.pre(Md.Put.u32(nu, x))))), Then(Md.Stub.post(pad0), s), Md.Stub.post(Md.Elf.pad(s)), epost)
 
 # FACT: the sections up to the entries of the table, then s
 def table.app(+n: Nat, +alloc: Nat, +run: Nat, +z: Nat, +s: Bs()) -> {Then(Md.Module.table(n, alloc, run, z, Nil{}), s) == Md.Module.table(n, alloc, run, z, s) : Bs()}:
-  +m = Nat.add(5n, Nat.add(Ob.Uleb.size(n), z))
-  four.app(By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Exports.content(alloc, run),
-    By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, Nil{})))), By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s)))), s, last.app(m, n, s))
+  {==}
 
 # Sizes of numbers
 # ----------------
@@ -167,8 +180,8 @@ def object.size(+n: Nat) -> {Ob.Uleb.size(n) == Lk.Uleb.room(U32.from_nat(n)) : 
 # FACT: the size of a function
 def body.room(b: Ob.Body) -> {Lk.Body.room(b) == Ob.Body.room(b) : Nat}:
   match b:
-    case Ob.Body{_, +m, _}:
-      Equal.cong(Nat, Nat, n => Nat.add(n, m), Lk.Uleb.room(U32.from_nat(m)), Ob.Uleb.size(m), Equal.sym(Nat, Ob.Uleb.size(m), Lk.Uleb.room(U32.from_nat(m)), object.size(m)))
+    case Ob.Body{_, _, _}:
+      {==}
 
 # Names
 # -----

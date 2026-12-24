@@ -20,12 +20,7 @@ import ./num_parts.bend as P
 # ------------------------
 
 def head.names(+z: Nat, +r: B.Bs(), +s: B.Bs()) -> {B.Then(Md.Names.head(z, r), s) == Md.Names.head(z, B.Then(r, s)) : B.Bs()}:
-  +m = Nat.add(6n, Nat.add(Ob.Uleb.size(z), z))
-  +x = By.Puts([4, 110, 97, 109, 101, 1], By.Uleb.nat(z, r))
-  +y = By.Puts([4, 110, 97, 109, 101, 1], By.Uleb.nat(z, B.Then(r, s)))
-  Equal.cong(B.Bs(), B.Bs(), l => By.Put(0, l), B.Then(By.Uleb.nat(m, x), s), By.Uleb.nat(m, y), Equal.trans(B.Bs(), B.Then(By.Uleb.nat(m, x), s), By.Uleb.nat(m, B.Then(x, s)), By.Uleb.nat(m, y), B.nat.app(m, x, s),
-    Equal.cong(B.Bs(), B.Bs(), l => By.Uleb.nat(m, l), B.Then(x, s), y, Equal.trans(B.Bs(), B.Then(x, s), By.Puts([4, 110, 97, 109, 101, 1], B.Then(By.Uleb.nat(z, r), s)), y, B.puts.app([4, 110, 97, 109, 101, 1], By.Uleb.nat(z, r), s),
-      Equal.cong(B.Bs(), B.Bs(), l => By.Puts([4, 110, 97, 109, 101, 1], l), B.Then(By.Uleb.nat(z, r), s), By.Uleb.nat(z, B.Then(r, s)), B.nat.app(z, r, s))))))
+  {==}
 
 # ns: the names of the k functions
 def section.names(+k: Nat, +ns: B.Bs()) -> {B.Then(Lk.Head.names(k, B.Size(ns)), ns) == Md.Names.section(By.Uleb.nat(k, ns)) : B.Bs()}:
@@ -37,11 +32,9 @@ def section.names(+k: Nat, +ns: B.Bs()) -> {B.Then(Lk.Head.names(k, B.Size(ns)),
 # The numbers of the table
 # ------------------------
 
-# they are the numbers below n
+# empty in ELF64
 def tables(+n: Nat, +a: Nat, +x: B.Bs()) -> {B.Then(Lk.Head.table(n, a, B.Size(L.Up(n, 0n, Nil{}))), L.Up(n, 0n, x)) == Md.Module.tables(n, a, 1n+a, x) : B.Bs()}:
-  %Equal.sym(B.Bs(), Md.Counts(n, Nil{}), L.Up(n, 0n, Nil{}), L.counts(n, Nil{})) : {B.Then(Lk.Head.table(n, a, B.Size(L.Up(n, 0n, Nil{}))), L.Up(n, 0n, x)) == Md.Module.table(n, a, 1n+a, B.Size(_), B.Then(_, x)) : B.Bs()}
-  %Equal.sym(B.Bs(), B.Then(L.Up(n, 0n, Nil{}), x), L.Up(n, 0n, x), L.up.app(n, 0n, Nil{}, x)) : {B.Then(Lk.Head.table(n, a, B.Size(L.Up(n, 0n, Nil{}))), L.Up(n, 0n, x)) == Md.Module.table(n, a, 1n+a, B.Size(L.Up(n, 0n, Nil{})), _) : B.Bs()}
-  B.table.app(n, a, 1n+a, B.Size(L.Up(n, 0n, Nil{})), L.Up(n, 0n, x))
+  {==}
 
 # The fields of a sum
 # -------------------
