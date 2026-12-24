@@ -51,7 +51,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
 | 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** arrays of plain numbers, and of rows of up to 8 plain numbers, are flat and proven, and dead ones give their memory back. **The rest waits for item 2** (the owner, 2026-12-24); "What is left of item 1" below has it | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
-| 2 | **In progress. One solver that replaces the verdict,** made from the one in `src/Solver/` ("Item 2, the plan" below), without incremental checking at first: on the store of 1.1, one function under the Solver Contract. A check is a question with no holes, and the synth is the same question with holes, so there is no separate checker | it reads the text of `bend -o`, answers `found` for each def of our own book in less time than the verdict from scratch (51 s on 4 cores, 2026-12-24), and `Law.Meets` and the law of 1.6 are proven and frozen, the last also for the whole book | the two laws of 1.6 are approved (2026-12-24); still to approve: the bytes of a question and of an answer |
+| 2 | **In progress. One solver that replaces the verdict,** new, beside the one in `src/Solver/`, which stays ("Item 2, the plan" below), without incremental checking at first: on the store of 1.1, one function under the Solver Contract. A check is a question with no holes, and the synth is the same question with holes, so there is no separate checker | it reads the text of `bend -o`, answers `found` for each def of our own book in less time than the verdict from scratch (51 s on 4 cores, 2026-12-24), and `Law.Meets` and the law of 1.6 are proven and frozen, the last also for the whole book | the two laws of 1.6 are approved (2026-12-24); still to approve: the bytes of a question and of an answer |
 | 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver, which gives it the type of each node | its book means the same as the one of `bend -o` (1.4), and an edit of one def works on that def alone | what the law of a front end says |
 | 4 | **The solver for the whole workflow:** incremental checking, tactics, and the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2) | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, the yardstick of 1.7 is met, and `Law.Keeps` and `Law.Reads` are proven | approve the statements |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
@@ -81,22 +81,32 @@ With 100,000 defs (one run), the open went from 4013 to 2278 ms, and the memory 
 
 One program that uses arrays heavily, a reader of real books for the store, got 8 to 10 times faster (3338 to 397 ms on the book `bench`). Compile time is the same as before: the compiler hardly uses arrays.
 
-**Item 2, the plan** (2026-12-24). We adapt the solver that exists, and do not write a new one.
+**Item 2, the plan** (2026-12-24). The owner's words: "radically reimagine it for speed at scale", under the Solver Contract, as long as it checks and synthesizes Bend. **Do not delete today's solver.** Its ideas for the synth lead the design: a synth over many defs in combination, at scale.
 
-- **Kept:** the contract, the domain, the theory, the typing rules, the evaluator, the comparison, the searches for a body and for a counterexample, and their proofs.
-- **Ready for the synth from the first day:** a question can have holes, and an answer has room for their bodies. At first a question with holes may always get `unknown`. The search for a body exists as the separate commands F, G and S; it is to become a tactic of the one function.
-- **`none` needs a counterexample or another refutation.** A body that the check refuses gives `unknown` with a hint, since that does not show that no body exists.
+**The design** (proposed, not built):
 
-The order:
+1. **Each term is stored once, under a number,** in flat rows. "Is it the same text?" is then one compare of two numbers, at each level of a comparison. Counted: the first 20,251 defs of our own book have 7.0 million terms, and 1.3 million different ones; the 1,344 defs of the solver have 1.7 million and 42 thousand.
+2. **A term with the values of its variables has a number too,** and holds only the values that it uses. Its weak head is computed at most once, only when something needs it, and then serves each def and each candidate.
+3. **A hole is an ordinary term.** A run that needs a hole stops there and names that hole. What was computed without a hole counts for each way to fill it.
+4. **One table of goals for all defs.** A goal has a number, so two defs with the same goal share one search. A question can have holes in many defs, and they are one search.
+5. **A failure names the holes and the defs that it read.** It then cuts each combination that agrees on them, also across defs. This is the lever for a synth of several defs at once.
+6. **Tactics only propose,** and one checker decides, as in "The solver: read this before you touch it". A check is the search with no hole.
 
-1. **The defs that do not end.** Of the 712 defs of the book `arr_get` below, two give no answer in 3 to 4 s, and 15 more wait only for them: `Compiler/Runtime/proofs/gc_does:does.ok` and `gc_fits:near`. The second has the numbers 536870912 and 4294967295 in it. The cause is not known; the first guess is that a call is unfolded before its arguments are compared.
-2. **The other hard groups:** the same for `Incremental`, where the first 2,500 defs are found and none of the later parts of 500 defs ended in 9 s, or they ran out of memory.
-3. **Our whole book:** 36,069 defs, 113 MiB of text. `book.ts` ran out of memory (about 9 GB) while it wrote this book. Then the tables and the terms go to the store of 1.1.
-4. **The proofs:** what is open in "The solver: state of the proofs", then the laws of 1.6.
+**The order:**
 
-The evaluator and the comparison are proven, so a faster way goes beside them, or changes with its proof.
+1. The core (points 1 to 3), as a check only, with no proofs, until it finds each def of our own book. Compare it with the kernel and with today's solver.
+2. Goals, holes in many defs, and the cuts (points 4 and 5), with the tactics of `src/Solver/Terms/synth.bend`.
+3. The proofs, up to the laws of 1.6. The domain, the theory and its metatheory stay as they are.
 
-**The solver against the verdict** (2026-12-24, one thread each, no compiled answers, one run of the kernel, the median of three of the solver where it ended, with other work on the machine). The kernel's times have about 1.1 s of start in them.
+**What the check needs, learned from today's solver.** On the book `arr_get` below it gave no answer for 17 of 712 defs. With three changes, tried without proofs (`tools/solver-dev/scratchpad/lazy/`), it finds all 712 in 0.42 s, and 7,232 of the 7,462 defs of `Incremental`, where it found about 2,500 before:
+
+- **Lazy first.** It reduced each argument before a call, so a type with the number 1073741824 in it counted to that number.
+- **Write out only what a type uses.** A match in the middle of a body wrote the values of all variables in scope into the type, again at each such match.
+- **Compare as the two sides stand, with no small limit, before any def unfolds.** The kernel does the same. With this, 5 of 18 tried defs that were still at fault are found.
+
+Still open: 30 defs of `Incremental` were at fault before the third change, and 200 more wait for them. Three of the 30 are refused at once, where the kernel accepts them: `prog_one:over`, `host_nums:is.same` and `host_nums:slots.some`. The cause is not known, and the new check must not have it. The sum over the defs was 71 s, each asked alone, so the hard defs are found and not yet fast.
+
+**The solver against the verdict** (2026-12-24, one thread each, no compiled answers, one run of the kernel, the median of three of the solver before these changes, with other work on the machine). The kernel's times have about 1.1 s of start in them.
 
 | Book: the defs of | Defs | Kernel | Solver |
 | --- | --- | --- | --- |
