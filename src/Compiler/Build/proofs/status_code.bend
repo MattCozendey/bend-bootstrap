@@ -213,13 +213,13 @@ def Code.size(xs: List<&2, Em.Instr>) -> Nat:
     case Con{Em.Instr.store8{}, rest}:
       37n+Code.size(rest)
     case Con{Em.Instr.grow{}, rest}:
-      34n+Code.size(rest)
+      41n+Code.size(rest)
     case Con{Em.Instr.flat_load{}, rest}:
       41n+Code.size(rest)
     case Con{Em.Instr.flat_store{}, rest}:
       41n+Code.size(rest)
     case Con{Em.Instr.flat_grow{}, rest}:
-      34n+Code.size(rest)
+      41n+Code.size(rest)
     case Con{Em.Instr.call{_, _}, rest}:
       245n+Code.size(rest)
     case Con{Em.Instr.jump{_, _}, rest}:
@@ -387,8 +387,8 @@ def code.more(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out) -> More
       more.next(o, o2, Ob.Out.code(rest, ctx, a, o2), 37n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 37n, Ou.pure.store8(ctx, a, b, o)), code.more(rest, ctx, a, o2))
     case Con{Em.Instr.grow{}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      more.next(o, o2, Ob.Out.code(rest, ctx, d, o2), 34n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 34n, Ou.pure.grow(ctx, a, o)), code.more(rest, ctx, d, o2))
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      more.next(o, o2, Ob.Out.code(rest, ctx, d, o2), 41n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 41n, Ou.pure.grow(ctx, a, o)), code.more(rest, ctx, d, o2))
     case Con{Em.Instr.flat_load{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r13(), Ob.R.r11(), 0, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
@@ -400,8 +400,8 @@ def code.more(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out) -> More
       more.next(o, o2, Ob.Out.code(rest, ctx, a, o2), 41n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 41n, Ou.pure.flat_store(ctx, a, b, o)), code.more(rest, ctx, a, o2))
     case Con{Em.Instr.flat_grow{}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      more.next(o, o2, Ob.Out.code(rest, ctx, d, o2), 34n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 34n, Ou.pure.flat_grow(ctx, a, o)), code.more(rest, ctx, d, o2))
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      more.next(o, o2, Ob.Out.code(rest, ctx, d, o2), 41n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 41n, Ou.pure.flat_grow(ctx, a, o)), code.more(rest, ctx, d, o2))
     case Con{Em.Instr.call{+u, +k}, +rest}:
       +o2 = Ob.Emit.call(u, k, ctx, d, o)
       more.next(o, o2, Ob.Out.code(rest, ctx, U32.inc(U32.sub(d, k)), o2), 245n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 245n, Ou.pure.call(u, k, ctx, d, o)), code.more(rest, ctx, U32.inc(U32.sub(d, k)), o2))

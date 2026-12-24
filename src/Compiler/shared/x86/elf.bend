@@ -125,7 +125,7 @@ def times.len(n: Nat, +b: U32, +r: Bs()) -> {List.length(&2, Word(8n), Md.Puts.t
 
 def module_code.len(+n: Nat, +size: Nat, +code: Bs()) ->
   {List.length(&2, Word(8n), Md.Module.code(n, size, code)) == Nat.add(2048n, List.length(&2, Word(8n), code)) : Nat}:
-  Equal.cong(Nat, Nat, x => Nat.add(1299n, x), List.length(&2, Word(8n), Md.Elf.pad(code)), Nat.add(749n, List.length(&2, Word(8n), code)), times.len(749n, 0, code))
+  Equal.cong(Nat, Nat, x => Nat.add(1303n, x), List.length(&2, Word(8n), Md.Elf.pad(code)), Nat.add(745n, List.length(&2, Word(8n), code)), times.len(745n, 0, code))
 
 # Bit-level Word arithmetic & comparison lemmas (zero big Nat literals)
 # ---------------------------------------------------------------------

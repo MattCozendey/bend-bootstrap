@@ -214,8 +214,8 @@ def code.ok(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, h: Ot.Ok(
       code.ok(rest, ctx, a, o2, Ot.pure.ok(o, o2, 37n, Ot.pure.store8(ctx, a, b, o), h))
     case Con{Em.Instr.grow{}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      code.ok(rest, ctx, d, o2, Ot.pure.ok(o, o2, 34n, Ot.pure.grow(ctx, a, o), h))
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.ok(rest, ctx, d, o2, Ot.pure.ok(o, o2, 41n, Ot.pure.grow(ctx, a, o), h))
     case Con{Em.Instr.flat_load{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r13(), Ob.R.r11(), 0, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
@@ -227,8 +227,8 @@ def code.ok(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, h: Ot.Ok(
       code.ok(rest, ctx, a, o2, Ot.pure.ok(o, o2, 41n, Ot.pure.flat_store(ctx, a, b, o), h))
     case Con{Em.Instr.flat_grow{}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      code.ok(rest, ctx, d, o2, Ot.pure.ok(o, o2, 34n, Ot.pure.flat_grow(ctx, a, o), h))
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.ok(rest, ctx, d, o2, Ot.pure.ok(o, o2, 41n, Ot.pure.flat_grow(ctx, a, o), h))
     case Con{Em.Instr.call{+u, +k0}, +rest}:
       code.ok(rest, ctx, U32.inc(U32.sub(d, k0)), Ob.Emit.call(u, k0, ctx, d, o), Ot.pure.ok(o, Ob.Emit.call(u, k0, ctx, d, o), 245n, Ot.pure.call(u, k0, ctx, d, o), h))
     case Con{Em.Instr.jump{+f, +k0}, +rest}:

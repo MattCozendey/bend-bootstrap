@@ -125,10 +125,10 @@ def drop.p15(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post.p15(r), 64n) == 
 def drop.p16(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post.p16(r), 64n) == r : Bs()}:
   Kt.drop.zero(Word(8n), r)
 
-def drop.p17(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post.p17(r), 11n) == r : Bs()}:
+def drop.p17(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post.p17(r), 15n) == r : Bs()}:
   Kt.drop.zero(Word(8n), r)
 
-def drop.post(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post(r), 1099n) == r : Bs()}:
+def drop.post(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post(r), 1103n) == r : Bs()}:
   +r17 = Md.Stub.post.p17(r)
   +r16 = Md.Stub.post.p16(r17)
   +r15 = Md.Stub.post.p15(r16)
@@ -147,23 +147,23 @@ def drop.post(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post(r), 1099n) == r
   +r2 = Md.Stub.post.p2(r3)
   +r1 = Md.Stub.post.p1(r2)
   +r0 = Md.Stub.post.p0(r1)
-  drop.step(64n, 1035n, r0, r1, r, drop.p0(r1),
-    drop.step(64n, 971n, r1, r2, r, drop.p1(r2),
-      drop.step(64n, 907n, r2, r3, r, drop.p2(r3),
-        drop.step(64n, 843n, r3, r4, r, drop.p3(r4),
-          drop.step(64n, 779n, r4, r5, r, drop.p4(r5),
-            drop.step(64n, 715n, r5, r6, r, drop.p5(r6),
-              drop.step(64n, 651n, r6, r7, r, drop.p6(r7),
-                drop.step(64n, 587n, r7, r8, r, drop.p7(r8),
-                  drop.step(64n, 523n, r8, r9, r, drop.p8(r9),
-                    drop.step(64n, 459n, r9, r10, r, drop.p9(r10),
-                      drop.step(64n, 395n, r10, r11, r, drop.p10(r11),
-                        drop.step(64n, 331n, r11, r12, r, drop.p11(r12),
-                          drop.step(64n, 267n, r12, r13, r, drop.p12(r13),
-                            drop.step(64n, 203n, r13, r14, r, drop.p13(r14),
-                              drop.step(64n, 139n, r14, r15, r, drop.p14(r15),
-                                drop.step(64n, 75n, r15, r16, r, drop.p15(r16),
-                                  drop.step(64n, 11n, r16, r17, r, drop.p16(r17), drop.p17(r))))))))))))))))))
+  drop.step(64n, 1039n, r0, r1, r, drop.p0(r1),
+    drop.step(64n, 975n, r1, r2, r, drop.p1(r2),
+      drop.step(64n, 911n, r2, r3, r, drop.p2(r3),
+        drop.step(64n, 847n, r3, r4, r, drop.p3(r4),
+          drop.step(64n, 783n, r4, r5, r, drop.p4(r5),
+            drop.step(64n, 719n, r5, r6, r, drop.p5(r6),
+              drop.step(64n, 655n, r6, r7, r, drop.p6(r7),
+                drop.step(64n, 591n, r7, r8, r, drop.p7(r8),
+                  drop.step(64n, 527n, r8, r9, r, drop.p8(r9),
+                    drop.step(64n, 463n, r9, r10, r, drop.p9(r10),
+                      drop.step(64n, 399n, r10, r11, r, drop.p10(r11),
+                        drop.step(64n, 335n, r11, r12, r, drop.p11(r12),
+                          drop.step(64n, 271n, r12, r13, r, drop.p12(r13),
+                            drop.step(64n, 207n, r13, r14, r, drop.p13(r14),
+                              drop.step(64n, 143n, r14, r15, r, drop.p14(r15),
+                                drop.step(64n, 79n, r15, r16, r, drop.p15(r16),
+                                  drop.step(64n, 15n, r16, r17, r, drop.p16(r17), drop.p17(r))))))))))))))))))
 
 def drop.head(+n: Nat, +size: Nat, +x: Bs()) -> {List.drop(&2, Word(8n), Md.Module.code(n, size, x), 196n) == Md.Put.u32(U32.from_nat(n), Md.Stub.post(Md.Elf.pad(x))) : Bs()}:
   +full = Nat.add(size, 2048n)
@@ -186,7 +186,7 @@ def drop.body(+n: Nat, +size: Nat, +x: Bs()) -> {List.drop(&2, Word(8n), Md.Modu
   +t = Md.Put.u32(nu, q)
   drop.step(196n, 1852n, Md.Module.code(n, size, x), t, x, drop.head(n, size, x),
     drop.step(4n, 1848n, t, q, x, drop.u32(nu, q),
-      drop.step(1099n, 749n, q, p, x, drop.post(p), drop.times(749n, 0, x))))
+      drop.step(1103n, 745n, q, p, x, drop.post(p), drop.times(745n, 0, x))))
 
 # Modules of slots
 # ----------------

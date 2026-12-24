@@ -880,7 +880,7 @@ def Out.code(xs: List<&2, Em.Instr>, +ctx: Ctx, +d: U32, o: Out) -> Out:
       Out.code(rest, ctx, a, X.store8_r11_bl(Load.slot(ctx, b, R.rbx(), X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
     case Con{Em.Instr.grow{}, rest}:
       +a = U32.sub(d, 1)
-      Out.code(rest, ctx, d, Store.slot(ctx, a, R.rbx(), Out.bytes([65, 255, 87, 96], Load.slot(ctx, a, R.rbx(), o))))
+      Out.code(rest, ctx, d, Store.slot(ctx, a, R.rbx(), Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 96], Load.slot(ctx, a, R.rbx(), o))))
     case Con{Em.Instr.flat_load{}, rest}:
       +a = U32.sub(d, 1)
       Out.code(rest, ctx, d, Store.slot(ctx, a, R.r11(), X.load_idx(R.r11(), R.r13(), R.r11(), 0, X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
@@ -890,7 +890,7 @@ def Out.code(xs: List<&2, Em.Instr>, +ctx: Ctx, +d: U32, o: Out) -> Out:
       Out.code(rest, ctx, a, X.store_idx(R.r13(), R.r11(), 0, R.rbx(), Load.slot(ctx, b, R.rbx(), X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
     case Con{Em.Instr.flat_grow{}, rest}:
       +a = U32.sub(d, 1)
-      Out.code(rest, ctx, d, Store.slot(ctx, a, R.rbx(), Out.bytes([65, 255, 87, 104], Load.slot(ctx, a, R.rbx(), o))))
+      Out.code(rest, ctx, d, Store.slot(ctx, a, R.rbx(), Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 104], Load.slot(ctx, a, R.rbx(), o))))
     case Con{Em.Instr.call{u, +k}, rest}:
       Out.code(rest, ctx, U32.inc(U32.sub(d, k)), Emit.call(u, k, ctx, d, o))
     case Con{Em.Instr.jump{f, k}, rest}:

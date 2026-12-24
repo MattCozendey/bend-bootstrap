@@ -339,8 +339,8 @@ def code.out(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.S
       code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 37n, N.Code.has(rest, s, k), s, k, Ot.pure.store8(ctx, a, b, o), h))
     case Con{Em.Instr.grow{}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 34n, N.Code.has(rest, s, k), s, k, Ot.pure.grow(ctx, a, o), h))
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 41n, N.Code.has(rest, s, k), s, k, Ot.pure.grow(ctx, a, o), h))
     case Con{Em.Instr.flat_load{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r13(), Ob.R.r11(), 0, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
@@ -352,8 +352,8 @@ def code.out(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.S
       code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 41n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_store(ctx, a, b, o), h))
     case Con{Em.Instr.flat_grow{}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 34n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_grow(ctx, a, o), h))
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 41n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_grow(ctx, a, o), h))
     case Con{Em.Instr.call{+u, +k0}, +rest}:
       code.out(rest, ctx, U32.inc(U32.sub(d, k0)), Ob.Emit.call(u, k0, ctx, d, o), s, k, step.pure(o, Ob.Emit.call(u, k0, ctx, d, o), 245n, N.Code.has(rest, s, k), s, k, Ot.pure.call(u, k0, ctx, d, o), h))
     case Con{Em.Instr.jump{+f, +k0}, +rest}:

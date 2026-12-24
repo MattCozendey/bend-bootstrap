@@ -233,25 +233,25 @@ def jump.fair(+f: Nt.Fn, +k0: U32, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.Sid
   +o1 = Ob.Copy.args.over(k0, base, ctx, o)
   +o2 = Ob.Shift.if(base, k0, ctx, o1)
   +o3 = Ob.Emit.jump.fn(f, o2)
-  p12 = Ot.pure.then(o, o1, o2, Nat.mul(14n, Ot.Over.count(k0)), Nat.mul(7n, U32.to_nat(U32.min(k0, 8))), Ot.pure.copy_args_over(k0, base, ctx, o), Ot.pure.shift_if(base, k0, ctx, o1))
+  p12 = Ot.pure.then(o, o1, o2, 53n, 120n, Ot.pure.copy_args_over(k0, base, ctx, o), Ot.pure.shift_if(base, k0, ctx, o1))
   pure.fair(o3, Ob.Out.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30], o3), 12n, s, k, Ot.pure.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30], o3),
-    jump.fn.fair(f, o2, s, k, pure.fair(o, o2, Nat.add(Nat.mul(14n, Ot.Over.count(k0)), Nat.mul(7n, U32.to_nat(U32.min(k0, 8)))), s, k, p12, h)))
+    jump.fn.fair(f, o2, s, k, pure.fair(o, o2, 173n, s, k, p12, h)))
 
 def code.fair(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.Side, +k: Name(), h: T(Out.fair(o, s, k))) -> T(Out.fair(Ob.Out.code(xs, ctx, d, o), s, k)):
   match xs:
     case Nil{}:
       h
     case Con{Em.Instr.op{+op}, +rest}:
-      code.fair(rest, ctx, Ob.Op.next_d(op, d), Ob.Emit.op(op, ctx, d, o), s, k, pure.fair(o, Ob.Emit.op(op, ctx, d, o), 68n, s, k, Ot.pure.op(op, ctx, d, o), h))
+      code.fair(rest, ctx, Ob.Op.next_d(op, d), Ob.Emit.op(op, ctx, d, o), s, k, pure.fair(o, Ob.Emit.op(op, ctx, d, o), 72n, s, k, Ot.pure.op(op, ctx, d, o), h))
     case Con{Em.Instr.i64{+hi, +lo}, +rest}:
       +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o)
-      code.fair(rest, ctx, U32.inc(d), o2, s, k, pure.fair(o, o2, 17n, s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o, 10n, +r => Ot.pure.imm(r, hi, lo, o)), h))
+      code.fair(rest, ctx, U32.inc(d), o2, s, k, pure.fair(o, o2, 25n, s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o, 10n, +r => Ot.pure.imm(r, hi, lo, o)), h))
     case Con{Em.Instr.mask{+m}, +rest}:
       +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o)
-      code.fair(rest, ctx, U32.inc(d), o2, s, k, pure.fair(o, o2, 17n, s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o, 10n, +r => Ot.pure.mask(m, r, o)), h))
+      code.fair(rest, ctx, U32.inc(d), o2, s, k, pure.fair(o, o2, 25n, s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o, 10n, +r => Ot.pure.mask(m, r, o)), h))
     case Con{Em.Instr.i32{+x}, +rest}:
       +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o)
-      code.fair(rest, ctx, U32.inc(d), o2, s, k, pure.fair(o, o2, 13n, s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o, 6n, +r => Ot.pure.imm32(r, x, o)), h))
+      code.fair(rest, ctx, U32.inc(d), o2, s, k, pure.fair(o, o2, 21n, s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o, 6n, +r => Ot.pure.imm32(r, x, o)), h))
     case Con{Em.Instr.ctor{+j, +flags, +lo}, +rest}:
       +o2 = Ob.Push.with(ctx, d, +r => o1 => Ob.Out.label(j, p => Ob.Part.ctor{p, flags, lo}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1))), o)
       code.fair(rest, ctx, U32.inc(d), o2, s, k,
@@ -283,61 +283,61 @@ def code.fair(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.
                  pure.fair(b1, Ob.Out.u32(hi, b1), 4n, s, k, Ot.pure.u32(hi, b1),
                    def.fair(t, b0, j, p => Ob.Part.fn{t, p, u}, s, k, pure.fair(o, b0, 2n, s, k, Ot.pure.then(o, Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), b0, 1n, 1n, Ot.pure.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), Ot.pure.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o))), h))))))
     case Con{Em.Instr.get{+i}, +rest}:
-      +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o1), o)
-      code.fair(rest, ctx, U32.inc(d), o2, s, k, pure.fair(o, o2, 14n, s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o1), o, 7n, +r => Ot.pure.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o)), h))
+      +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.X.load_rbp(r, Ob.Local.slot(i), o1), o)
+      code.fair(rest, ctx, U32.inc(d), o2, s, k, pure.fair(o, o2, 30n, s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_rbp(r, Ob.Local.slot(i), o1), o, 15n, +r => Ot.pure.load_rbp(r, Ob.Local.slot(i), o)), h))
     case Con{Em.Instr.set{+i}, +rest}:
       +a = U32.sub(d, 1)
-      code.fair(rest, ctx, a, Ob.Store.local(ctx, a, i, o), s, k, pure.fair(o, Ob.Store.local(ctx, a, i, o), 14n, s, k, Ot.pure.store_local(ctx, a, i, o), h))
+      code.fair(rest, ctx, a, Ob.Store.local(ctx, a, i, o), s, k, pure.fair(o, Ob.Store.local(ctx, a, i, o), 30n, s, k, Ot.pure.store_local(ctx, a, i, o), h))
     case Con{Em.Instr.tee{+i}, +rest}:
       +a = U32.sub(d, 1)
-      code.fair(rest, ctx, d, Ob.Store.local(ctx, a, i, o), s, k, pure.fair(o, Ob.Store.local(ctx, a, i, o), 14n, s, k, Ot.pure.store_local(ctx, a, i, o), h))
+      code.fair(rest, ctx, d, Ob.Store.local(ctx, a, i, o), s, k, pure.fair(o, Ob.Store.local(ctx, a, i, o), 30n, s, k, Ot.pure.store_local(ctx, a, i, o), h))
     case Con{Em.Instr.reg{+i}, +rest}:
       +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o)
-      code.fair(rest, ctx, U32.inc(d), o2, s, k, pure.fair(o, o2, 14n, s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o, 7n, +r => Ot.pure.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o)), h))
+      code.fair(rest, ctx, U32.inc(d), o2, s, k, pure.fair(o, o2, 22n, s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o, 7n, +r => Ot.pure.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o)), h))
     case Con{Em.Instr.reg_set{+i}, +rest}:
       +a = U32.sub(d, 1)
-      code.fair(rest, ctx, a, Ob.Store.reg(ctx, a, i, o), s, k, pure.fair(o, Ob.Store.reg(ctx, a, i, o), 14n, s, k, Ot.pure.store_reg(ctx, a, i, o), h))
+      code.fair(rest, ctx, a, Ob.Store.reg(ctx, a, i, o), s, k, pure.fair(o, Ob.Store.reg(ctx, a, i, o), 22n, s, k, Ot.pure.store_reg(ctx, a, i, o), h))
     case Con{Em.Instr.load{+off}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.fair(rest, ctx, d, o2, s, k, pure.fair(o, o2, 25n, s, k, Ot.pure.load(off, ctx, a, o), h))
+      code.fair(rest, ctx, d, o2, s, k, pure.fair(o, o2, 41n, s, k, Ot.pure.load(off, ctx, a, o), h))
     case Con{Em.Instr.store{+off}, +rest}:
       +a = U32.sub(d, 2)
       +b = U32.sub(d, 1)
       +o2 = Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.fair(rest, ctx, a, o2, s, k, pure.fair(o, o2, 25n, s, k, Ot.pure.store(off, ctx, a, b, o), h))
+      code.fair(rest, ctx, a, o2, s, k, pure.fair(o, o2, 41n, s, k, Ot.pure.store(off, ctx, a, b, o), h))
     case Con{Em.Instr.load8{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load8_r11(Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.fair(rest, ctx, d, o2, s, k, pure.fair(o, o2, 22n, s, k, Ot.pure.load8(ctx, a, o), h))
+      code.fair(rest, ctx, d, o2, s, k, pure.fair(o, o2, 38n, s, k, Ot.pure.load8(ctx, a, o), h))
     case Con{Em.Instr.store8{}, +rest}:
       +a = U32.sub(d, 2)
       +b = U32.sub(d, 1)
       +o2 = Ob.X.store8_r11_bl(Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.fair(rest, ctx, a, o2, s, k, pure.fair(o, o2, 21n, s, k, Ot.pure.store8(ctx, a, b, o), h))
+      code.fair(rest, ctx, a, o2, s, k, pure.fair(o, o2, 37n, s, k, Ot.pure.store8(ctx, a, b, o), h))
     case Con{Em.Instr.grow{}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      code.fair(rest, ctx, d, o2, s, k, pure.fair(o, o2, 18n, s, k, Ot.pure.grow(ctx, a, o), h))
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.fair(rest, ctx, d, o2, s, k, pure.fair(o, o2, 41n, s, k, Ot.pure.grow(ctx, a, o), h))
     case Con{Em.Instr.flat_load{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r13(), Ob.R.r11(), 0, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.fair(rest, ctx, d, o2, s, k, pure.fair(o, o2, 25n, s, k, Ot.pure.flat_load(ctx, a, o), h))
+      code.fair(rest, ctx, d, o2, s, k, pure.fair(o, o2, 41n, s, k, Ot.pure.flat_load(ctx, a, o), h))
     case Con{Em.Instr.flat_store{}, +rest}:
       +a = U32.sub(d, 2)
       +b = U32.sub(d, 1)
       +o2 = Ob.X.store_idx(Ob.R.r13(), Ob.R.r11(), 0, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.fair(rest, ctx, a, o2, s, k, pure.fair(o, o2, 25n, s, k, Ot.pure.flat_store(ctx, a, b, o), h))
+      code.fair(rest, ctx, a, o2, s, k, pure.fair(o, o2, 41n, s, k, Ot.pure.flat_store(ctx, a, b, o), h))
     case Con{Em.Instr.flat_grow{}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      code.fair(rest, ctx, d, o2, s, k, pure.fair(o, o2, 18n, s, k, Ot.pure.flat_grow(ctx, a, o), h))
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.fair(rest, ctx, d, o2, s, k, pure.fair(o, o2, 41n, s, k, Ot.pure.flat_grow(ctx, a, o), h))
     case Con{Em.Instr.call{+u, +k0}, +rest}:
-      code.fair(rest, ctx, U32.inc(U32.sub(d, k0)), Ob.Emit.call(u, k0, ctx, d, o), s, k, pure.fair(o, Ob.Emit.call(u, k0, ctx, d, o), Ot.Call.bound(k0), s, k, Ot.pure.call(u, k0, ctx, d, o), h))
+      code.fair(rest, ctx, U32.inc(U32.sub(d, k0)), Ob.Emit.call(u, k0, ctx, d, o), s, k, pure.fair(o, Ob.Emit.call(u, k0, ctx, d, o), 245n, s, k, Ot.pure.call(u, k0, ctx, d, o), h))
     case Con{Em.Instr.jump{+f, +k0}, +rest}:
       code.fair(rest, ctx, 0, Ob.Emit.jump(f, k0, ctx, d, o), s, k, jump.fair(f, k0, ctx, d, o, s, k, h))
     case Con{Em.Instr.goto{+t}, +rest}:
-      code.fair(rest, ctx, 0, Ob.Emit.goto(t, ctx, d, o), s, k, pure.fair(o, Ob.Emit.goto(t, ctx, d, o), Ot.Goto.bound(t), s, k, Ot.pure.goto(t, ctx, d, o), h))
+      code.fair(rest, ctx, 0, Ob.Emit.goto(t, ctx, d, o), s, k, pure.fair(o, Ob.Emit.goto(t, ctx, d, o), 224n, s, k, Ot.pure.goto(t, ctx, d, o), h))
     case Con{Em.Instr.if{+a, +b}, +rest}:
       +d0 = U32.sub(d, 1)
       +o_t = Ob.X.rr32(133, Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, d0, Ob.R.r11(), o))
@@ -351,7 +351,7 @@ def code.fair(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.
           code.fair(b, ctx, d0, ob0, s, k,
             tabs.fair(Ot.tabs(oa), Ob.Out.tables(oa), s, k, Wo.out.tables.eq(oa),
               code.fair(a, ctx, d0, oa0, s, k,
-                tabs.fair(Ot.tabs(o_t), Ob.Out.tables(o_t), s, k, Wo.out.tables.eq(o_t), pure.fair(o, o_t, 10n, s, k, Ot.pure.if_test(ctx, d0, o), h)))))))
+                tabs.fair(Ot.tabs(o_t), Ob.Out.tables(o_t), s, k, Wo.out.tables.eq(o_t), pure.fair(o, o_t, 18n, s, k, Ot.pure.if_test(ctx, d0, o), h)))))))
     case Con{Em.Instr.when{+a}, +rest}:
       +d0 = U32.sub(d, 1)
       +o_t = Ob.X.rr32(133, Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, d0, Ob.R.r11(), o))
@@ -361,7 +361,7 @@ def code.fair(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.
       code.fair(rest, ctx, d0, oj, s, k,
         tabs.fair(Ot.tabs(oa), Ot.tabs(oj), s, k, Ot.when_join.tabs(o_t, oa),
           code.fair(a, ctx, d0, oa0, s, k,
-            tabs.fair(Ot.tabs(o_t), Ob.Out.tables(o_t), s, k, Wo.out.tables.eq(o_t), pure.fair(o, o_t, 10n, s, k, Ot.pure.if_test(ctx, d0, o), h)))))
+            tabs.fair(Ot.tabs(o_t), Ob.Out.tables(o_t), s, k, Wo.out.tables.eq(o_t), pure.fair(o, o_t, 18n, s, k, Ot.pure.if_test(ctx, d0, o), h)))))
 
 # Objects
 # -------
@@ -379,14 +379,15 @@ def body.fair(b: Em.Body, o: Ob.Obj, +s: Nt.Side, +k: Name(), h: T(Obj.fair(o, s
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +size, +bs, +tb}:
       +p = Ob.Body.arity(t)
       +m = Ob.Locals.total(p, ls)
-      +peak = Ob.Depth.peak(Ob.Code.depth(xs, Ob.Depth{0, 0}))
-      +ctx = {Ob.Ctx{m, Ob.Spills.of(peak)} : Ob.Ctx}
+      +st = Ob.Code.depth(xs, Ob.Depth{0, 0, 0})
+      +ctx = {Ob.Ctx{m, Ob.Spills.of(Ob.Depth.peak(st))} : Ob.Ctx}
+      +t_out = Ob.If.u32(U32.is_lt(Ob.Depth.ps(st), 2147483648), u => t, u => 4294967295)
       +o0 = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, tb} : Ob.Out}
       +o1 = Ob.Out.prologue(p, ctx, o0)
       +o2 = Ob.Out.code(xs, ctx, 0, o1)
-      with.fair(Ob.X.epilogue(o2), t, n, size, bs, s, k,
+      with.fair(Ob.X.epilogue(o2), t_out, n, size, bs, s, k,
         pure.fair(o2, Ob.X.epilogue(o2), 5n, s, k, Ot.pure.epilogue(o2),
-          code.fair(xs, ctx, 0, o1, s, k, pure.fair(o0, o1, Nat.add(11n, Nat.mul(14n, U32.to_nat(p))), s, k, Ot.pure.prologue(p, ctx, o0), h))))
+          code.fair(xs, ctx, 0, o1, s, k, pure.fair(o0, o1, 110n, s, k, Ot.pure.prologue(p, ctx, o0), h))))
 
 def funs.fair(fs: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: Name(), h: T(Obj.fair(o, s, k))) -> T(Obj.fair(Ob.Obj.funs(fs, o), s, k)):
   match fs:

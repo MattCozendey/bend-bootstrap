@@ -1164,11 +1164,11 @@ def pure.store8(+ctx: Ob.Ctx, +a: U32, +b: U32, +o: Ob.Out) -> Pure(o, Ob.X.stor
       pure.then(o2, o3, Ob.X.store8_r11_bl(o3), 15n, 4n, pure.load_slot(ctx, b, Ob.R.rbx(), o2),
         pure.store8_r11_bl(o3))))
 
-def pure.grow(+ctx: Ob.Ctx, +a: U32, +o: Ob.Out) -> Pure(o, Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o))), 34n):
+def pure.grow(+ctx: Ob.Ctx, +a: U32, +o: Ob.Out) -> Pure(o, Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o))), 41n):
   +o1 = Ob.Load.slot(ctx, a, Ob.R.rbx(), o)
-  +o2 = Ob.Out.bytes([65, 255, 87, 96], o1)
-  pure.then(o, o1, Ob.Store.slot(ctx, a, Ob.R.rbx(), o2), 15n, 19n, pure.load_slot(ctx, a, Ob.R.rbx(), o),
-    pure.then(o1, o2, Ob.Store.slot(ctx, a, Ob.R.rbx(), o2), 4n, 15n, pure.bytes([65, 255, 87, 96], o1),
+  +o2 = Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 96], o1)
+  pure.then(o, o1, Ob.Store.slot(ctx, a, Ob.R.rbx(), o2), 15n, 26n, pure.load_slot(ctx, a, Ob.R.rbx(), o),
+    pure.then(o1, o2, Ob.Store.slot(ctx, a, Ob.R.rbx(), o2), 11n, 15n, pure.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 96], o1),
       pure.store_slot(ctx, a, Ob.R.rbx(), o2)))
 
 def pure.flat_load(+ctx: Ob.Ctx, +a: U32, +o: Ob.Out) -> Pure(o, Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r13(), Ob.R.r11(), 0, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o)))), 41n):
@@ -1189,11 +1189,11 @@ def pure.flat_store(+ctx: Ob.Ctx, +a: U32, +b: U32, +o: Ob.Out) -> Pure(o, Ob.X.
       pure.then(o2, o3, Ob.X.store_idx(Ob.R.r13(), Ob.R.r11(), 0, Ob.R.rbx(), o3), 15n, 8n, pure.load_slot(ctx, b, Ob.R.rbx(), o2),
         pure.store_idx(Ob.R.r13(), Ob.R.r11(), 0, Ob.R.rbx(), o3))))
 
-def pure.flat_grow(+ctx: Ob.Ctx, +a: U32, +o: Ob.Out) -> Pure(o, Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o))), 34n):
+def pure.flat_grow(+ctx: Ob.Ctx, +a: U32, +o: Ob.Out) -> Pure(o, Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o))), 41n):
   +o1 = Ob.Load.slot(ctx, a, Ob.R.rbx(), o)
-  +o2 = Ob.Out.bytes([65, 255, 87, 104], o1)
-  pure.then(o, o1, Ob.Store.slot(ctx, a, Ob.R.rbx(), o2), 15n, 19n, pure.load_slot(ctx, a, Ob.R.rbx(), o),
-    pure.then(o1, o2, Ob.Store.slot(ctx, a, Ob.R.rbx(), o2), 4n, 15n, pure.bytes([65, 255, 87, 104], o1),
+  +o2 = Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 104], o1)
+  pure.then(o, o1, Ob.Store.slot(ctx, a, Ob.R.rbx(), o2), 15n, 26n, pure.load_slot(ctx, a, Ob.R.rbx(), o),
+    pure.then(o1, o2, Ob.Store.slot(ctx, a, Ob.R.rbx(), o2), 11n, 15n, pure.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 104], o1),
       pure.store_slot(ctx, a, Ob.R.rbx(), o2)))
 
 def pure.if_test(+ctx: Ob.Ctx, +d0: U32, +o: Ob.Out) -> Pure(o, Ob.X.rr32(133, Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, d0, Ob.R.r11(), o)), 18n):

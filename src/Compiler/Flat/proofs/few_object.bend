@@ -213,8 +213,8 @@ def code.fit(ps: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +xs: N.K
       code.fit(rest, ctx, a, o2, xs, h, pure.fit(o, o2, 37n, xs, Ou.pure.store8(ctx, a, b, o), g))
     case Con{Em.Instr.grow{}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      code.fit(rest, ctx, d, o2, xs, h, pure.fit(o, o2, 34n, xs, Ou.pure.grow(ctx, a, o), g))
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.fit(rest, ctx, d, o2, xs, h, pure.fit(o, o2, 41n, xs, Ou.pure.grow(ctx, a, o), g))
     case Con{Em.Instr.flat_load{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r13(), Ob.R.r11(), 0, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
@@ -226,8 +226,8 @@ def code.fit(ps: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +xs: N.K
       code.fit(rest, ctx, a, o2, xs, h, pure.fit(o, o2, 41n, xs, Ou.pure.flat_store(ctx, a, b, o), g))
     case Con{Em.Instr.flat_grow{}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      code.fit(rest, ctx, d, o2, xs, h, pure.fit(o, o2, 34n, xs, Ou.pure.flat_grow(ctx, a, o), g))
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([76, 141, 29, 4, 0, 0, 0, 65, 255, 103, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.fit(rest, ctx, d, o2, xs, h, pure.fit(o, o2, 41n, xs, Ou.pure.flat_grow(ctx, a, o), g))
     case Con{Em.Instr.call{+u, +k}, +rest}:
       +o2 = Ob.Emit.call(u, k, ctx, d, o)
       code.fit(rest, ctx, U32.inc(U32.sub(d, k)), o2, xs, h, pure.fit(o, o2, 245n, xs, Ou.pure.call(u, k, ctx, d, o), g))
