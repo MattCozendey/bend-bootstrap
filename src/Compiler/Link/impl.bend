@@ -2091,8 +2091,8 @@ def Parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
 
 def Body.same(b: Ob.Body, c: Ob.Body, t: Ob.Rows, u: Ob.Rows) -> Bool:
   match b c:
-    case Ob.Body{_, m, ps} Ob.Body{_, n, qs}:
-      Same.if(Nat.is_eq(m, n), x => Parts.same(ps, qs, t, u))
+    case Ob.Body{ty1, m, ps} Ob.Body{ty2, n, qs}:
+      Same.if(U32.is_eq(ty1, ty2), y => Same.if(Nat.is_eq(m, n), x => Parts.same(ps, qs, t, u)))
 
 # the numbers of the functions of a home: the runtime's are their own
 type Numbers is Data:

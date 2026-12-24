@@ -45,12 +45,8 @@ def part.eq(p: Ob.Part, q: Ob.Part, +h: {Lk.Part.is_eq(p, q) == True{} : Bool}) 
       K.ff({Ob.Part.four{w1} == Ob.Part.byte{b2} : Ob.Part}, h)
     case Ob.Part.four{+w1} Ob.Part.fn{+s2, +p2, +u2}:
       K.ff({Ob.Part.four{w1} == Ob.Part.fn{s2, p2, u2} : Ob.Part}, h)
-    case Ob.Part.four{+w1} Ob.Part.fn_low{+s2, +p2, +u2}:
-      K.ff({Ob.Part.four{w1} == Ob.Part.fn_low{s2, p2, u2} : Ob.Part}, h)
     case Ob.Part.four{+w1} Ob.Part.kind{+p2}:
       K.ff({Ob.Part.four{w1} == Ob.Part.kind{p2} : Ob.Part}, h)
-    case Ob.Part.four{+w1} Ob.Part.kind_low{+p2}:
-      K.ff({Ob.Part.four{w1} == Ob.Part.kind_low{p2} : Ob.Part}, h)
     case Ob.Part.four{+w1} Ob.Part.ctor{+p2, +f2, +l2}:
       K.ff({Ob.Part.four{w1} == Ob.Part.ctor{p2, f2, l2} : Ob.Part}, h)
     case Ob.Part.byte{+b1} Ob.Part.four{+w2}:
@@ -60,12 +56,8 @@ def part.eq(p: Ob.Part, q: Ob.Part, +h: {Lk.Part.is_eq(p, q) == True{} : Bool}) 
       {==}
     case Ob.Part.byte{+b1} Ob.Part.fn{+s2, +p2, +u2}:
       K.ff({Ob.Part.byte{b1} == Ob.Part.fn{s2, p2, u2} : Ob.Part}, h)
-    case Ob.Part.byte{+b1} Ob.Part.fn_low{+s2, +p2, +u2}:
-      K.ff({Ob.Part.byte{b1} == Ob.Part.fn_low{s2, p2, u2} : Ob.Part}, h)
     case Ob.Part.byte{+b1} Ob.Part.kind{+p2}:
       K.ff({Ob.Part.byte{b1} == Ob.Part.kind{p2} : Ob.Part}, h)
-    case Ob.Part.byte{+b1} Ob.Part.kind_low{+p2}:
-      K.ff({Ob.Part.byte{b1} == Ob.Part.kind_low{p2} : Ob.Part}, h)
     case Ob.Part.byte{+b1} Ob.Part.ctor{+p2, +f2, +l2}:
       K.ff({Ob.Part.byte{b1} == Ob.Part.ctor{p2, f2, l2} : Ob.Part}, h)
     case Ob.Part.fn{+s1, +p1, +u1} Ob.Part.four{+w2}:
@@ -77,73 +69,29 @@ def part.eq(p: Ob.Part, q: Ob.Part, +h: {Lk.Part.is_eq(p, q) == True{} : Bool}) 
       %F.side.eq(s1, s2, F.first(Nt.Side.is_eq(s1, s2), Nat.is_eq(u1, u2), F.second(Lk.Place.is_eq(p1, p2), Lk.Same.if(Nt.Side.is_eq(s1, s2), x => Nat.is_eq(u1, u2)), h))) : {Ob.Part.fn{s1, p1, u1} == Ob.Part.fn{_, p1, u2} : Ob.Part}
       %K.eq.nat(u1, u2, F.second(Nt.Side.is_eq(s1, s2), Nat.is_eq(u1, u2), F.second(Lk.Place.is_eq(p1, p2), Lk.Same.if(Nt.Side.is_eq(s1, s2), x => Nat.is_eq(u1, u2)), h))) : {Ob.Part.fn{s1, p1, u1} == Ob.Part.fn{s1, p1, _} : Ob.Part}
       {==}
-    case Ob.Part.fn{+s1, +p1, +u1} Ob.Part.fn_low{+s2, +p2, +u2}:
-      K.ff({Ob.Part.fn{s1, p1, u1} == Ob.Part.fn_low{s2, p2, u2} : Ob.Part}, h)
     case Ob.Part.fn{+s1, +p1, +u1} Ob.Part.kind{+p2}:
       K.ff({Ob.Part.fn{s1, p1, u1} == Ob.Part.kind{p2} : Ob.Part}, h)
-    case Ob.Part.fn{+s1, +p1, +u1} Ob.Part.kind_low{+p2}:
-      K.ff({Ob.Part.fn{s1, p1, u1} == Ob.Part.kind_low{p2} : Ob.Part}, h)
     case Ob.Part.fn{+s1, +p1, +u1} Ob.Part.ctor{+p2, +f2, +l2}:
       K.ff({Ob.Part.fn{s1, p1, u1} == Ob.Part.ctor{p2, f2, l2} : Ob.Part}, h)
-    case Ob.Part.fn_low{+s1, +p1, +u1} Ob.Part.four{+w2}:
-      K.ff({Ob.Part.fn_low{s1, p1, u1} == Ob.Part.four{w2} : Ob.Part}, h)
-    case Ob.Part.fn_low{+s1, +p1, +u1} Ob.Part.byte{+b2}:
-      K.ff({Ob.Part.fn_low{s1, p1, u1} == Ob.Part.byte{b2} : Ob.Part}, h)
-    case Ob.Part.fn_low{+s1, +p1, +u1} Ob.Part.fn{+s2, +p2, +u2}:
-      K.ff({Ob.Part.fn_low{s1, p1, u1} == Ob.Part.fn{s2, p2, u2} : Ob.Part}, h)
-    case Ob.Part.fn_low{+s1, +p1, +u1} Ob.Part.fn_low{+s2, +p2, +u2}:
-      %place.eq(p1, p2, F.first(Lk.Place.is_eq(p1, p2), Lk.Same.if(Nt.Side.is_eq(s1, s2), x => Nat.is_eq(u1, u2)), h)) : {Ob.Part.fn_low{s1, p1, u1} == Ob.Part.fn_low{s2, _, u2} : Ob.Part}
-      %F.side.eq(s1, s2, F.first(Nt.Side.is_eq(s1, s2), Nat.is_eq(u1, u2), F.second(Lk.Place.is_eq(p1, p2), Lk.Same.if(Nt.Side.is_eq(s1, s2), x => Nat.is_eq(u1, u2)), h))) : {Ob.Part.fn_low{s1, p1, u1} == Ob.Part.fn_low{_, p1, u2} : Ob.Part}
-      %K.eq.nat(u1, u2, F.second(Nt.Side.is_eq(s1, s2), Nat.is_eq(u1, u2), F.second(Lk.Place.is_eq(p1, p2), Lk.Same.if(Nt.Side.is_eq(s1, s2), x => Nat.is_eq(u1, u2)), h))) : {Ob.Part.fn_low{s1, p1, u1} == Ob.Part.fn_low{s1, p1, _} : Ob.Part}
-      {==}
-    case Ob.Part.fn_low{+s1, +p1, +u1} Ob.Part.kind{+p2}:
-      K.ff({Ob.Part.fn_low{s1, p1, u1} == Ob.Part.kind{p2} : Ob.Part}, h)
-    case Ob.Part.fn_low{+s1, +p1, +u1} Ob.Part.kind_low{+p2}:
-      K.ff({Ob.Part.fn_low{s1, p1, u1} == Ob.Part.kind_low{p2} : Ob.Part}, h)
-    case Ob.Part.fn_low{+s1, +p1, +u1} Ob.Part.ctor{+p2, +f2, +l2}:
-      K.ff({Ob.Part.fn_low{s1, p1, u1} == Ob.Part.ctor{p2, f2, l2} : Ob.Part}, h)
     case Ob.Part.kind{+p1} Ob.Part.four{+w2}:
       K.ff({Ob.Part.kind{p1} == Ob.Part.four{w2} : Ob.Part}, h)
     case Ob.Part.kind{+p1} Ob.Part.byte{+b2}:
       K.ff({Ob.Part.kind{p1} == Ob.Part.byte{b2} : Ob.Part}, h)
     case Ob.Part.kind{+p1} Ob.Part.fn{+s2, +p2, +u2}:
       K.ff({Ob.Part.kind{p1} == Ob.Part.fn{s2, p2, u2} : Ob.Part}, h)
-    case Ob.Part.kind{+p1} Ob.Part.fn_low{+s2, +p2, +u2}:
-      K.ff({Ob.Part.kind{p1} == Ob.Part.fn_low{s2, p2, u2} : Ob.Part}, h)
     case Ob.Part.kind{+p1} Ob.Part.kind{+p2}:
       %place.eq(p1, p2, h) : {Ob.Part.kind{p1} == Ob.Part.kind{_} : Ob.Part}
       {==}
-    case Ob.Part.kind{+p1} Ob.Part.kind_low{+p2}:
-      K.ff({Ob.Part.kind{p1} == Ob.Part.kind_low{p2} : Ob.Part}, h)
     case Ob.Part.kind{+p1} Ob.Part.ctor{+p2, +f2, +l2}:
       K.ff({Ob.Part.kind{p1} == Ob.Part.ctor{p2, f2, l2} : Ob.Part}, h)
-    case Ob.Part.kind_low{+p1} Ob.Part.four{+w2}:
-      K.ff({Ob.Part.kind_low{p1} == Ob.Part.four{w2} : Ob.Part}, h)
-    case Ob.Part.kind_low{+p1} Ob.Part.byte{+b2}:
-      K.ff({Ob.Part.kind_low{p1} == Ob.Part.byte{b2} : Ob.Part}, h)
-    case Ob.Part.kind_low{+p1} Ob.Part.fn{+s2, +p2, +u2}:
-      K.ff({Ob.Part.kind_low{p1} == Ob.Part.fn{s2, p2, u2} : Ob.Part}, h)
-    case Ob.Part.kind_low{+p1} Ob.Part.fn_low{+s2, +p2, +u2}:
-      K.ff({Ob.Part.kind_low{p1} == Ob.Part.fn_low{s2, p2, u2} : Ob.Part}, h)
-    case Ob.Part.kind_low{+p1} Ob.Part.kind{+p2}:
-      K.ff({Ob.Part.kind_low{p1} == Ob.Part.kind{p2} : Ob.Part}, h)
-    case Ob.Part.kind_low{+p1} Ob.Part.kind_low{+p2}:
-      %place.eq(p1, p2, h) : {Ob.Part.kind_low{p1} == Ob.Part.kind_low{_} : Ob.Part}
-      {==}
-    case Ob.Part.kind_low{+p1} Ob.Part.ctor{+p2, +f2, +l2}:
-      K.ff({Ob.Part.kind_low{p1} == Ob.Part.ctor{p2, f2, l2} : Ob.Part}, h)
     case Ob.Part.ctor{+p1, +f1, +l1} Ob.Part.four{+w2}:
       K.ff({Ob.Part.ctor{p1, f1, l1} == Ob.Part.four{w2} : Ob.Part}, h)
     case Ob.Part.ctor{+p1, +f1, +l1} Ob.Part.byte{+b2}:
       K.ff({Ob.Part.ctor{p1, f1, l1} == Ob.Part.byte{b2} : Ob.Part}, h)
     case Ob.Part.ctor{+p1, +f1, +l1} Ob.Part.fn{+s2, +p2, +u2}:
       K.ff({Ob.Part.ctor{p1, f1, l1} == Ob.Part.fn{s2, p2, u2} : Ob.Part}, h)
-    case Ob.Part.ctor{+p1, +f1, +l1} Ob.Part.fn_low{+s2, +p2, +u2}:
-      K.ff({Ob.Part.ctor{p1, f1, l1} == Ob.Part.fn_low{s2, p2, u2} : Ob.Part}, h)
     case Ob.Part.ctor{+p1, +f1, +l1} Ob.Part.kind{+p2}:
       K.ff({Ob.Part.ctor{p1, f1, l1} == Ob.Part.kind{p2} : Ob.Part}, h)
-    case Ob.Part.ctor{+p1, +f1, +l1} Ob.Part.kind_low{+p2}:
-      K.ff({Ob.Part.ctor{p1, f1, l1} == Ob.Part.kind_low{p2} : Ob.Part}, h)
     case Ob.Part.ctor{+p1, +f1, +l1} Ob.Part.ctor{+p2, +f2, +l2}:
       %place.eq(p1, p2, F.first(Lk.Place.is_eq(p1, p2), Lk.Same.if(U32.is_eq(f1, f2), x => U32.is_eq(l1, l2)), h)) : {Ob.Part.ctor{p1, f1, l1} == Ob.Part.ctor{_, f2, l2} : Ob.Part}
       %Fr.u32.eq(f1, f2, F.first(U32.is_eq(f1, f2), U32.is_eq(l1, l2), F.second(Lk.Place.is_eq(p1, p2), Lk.Same.if(U32.is_eq(f1, f2), x => U32.is_eq(l1, l2)), h))) : {Ob.Part.ctor{p1, f1, l1} == Ob.Part.ctor{p1, _, l2} : Ob.Part}
@@ -164,12 +112,8 @@ def parts.eq(ps: Ps(), qs: Ps(), +h: {Lk.Parts.are_eq(ps, qs) == True{} : Bool})
       K.ff({Con{Ob.Part.four{w1}, r} == Con{Ob.Part.byte{b2}, s} : Ps()}, h)
     case Con{Ob.Part.four{+w1}, +r} Con{Ob.Part.fn{+s2, +p2, +u2}, +s}:
       K.ff({Con{Ob.Part.four{w1}, r} == Con{Ob.Part.fn{s2, p2, u2}, s} : Ps()}, h)
-    case Con{Ob.Part.four{+w1}, +r} Con{Ob.Part.fn_low{+s2, +p2, +u2}, +s}:
-      K.ff({Con{Ob.Part.four{w1}, r} == Con{Ob.Part.fn_low{s2, p2, u2}, s} : Ps()}, h)
     case Con{Ob.Part.four{+w1}, +r} Con{Ob.Part.kind{+p2}, +s}:
       K.ff({Con{Ob.Part.four{w1}, r} == Con{Ob.Part.kind{p2}, s} : Ps()}, h)
-    case Con{Ob.Part.four{+w1}, +r} Con{Ob.Part.kind_low{+p2}, +s}:
-      K.ff({Con{Ob.Part.four{w1}, r} == Con{Ob.Part.kind_low{p2}, s} : Ps()}, h)
     case Con{Ob.Part.four{+w1}, +r} Con{Ob.Part.ctor{+p2, +f2, +l2}, +s}:
       K.ff({Con{Ob.Part.four{w1}, r} == Con{Ob.Part.ctor{p2, f2, l2}, s} : Ps()}, h)
     case Con{Ob.Part.byte{+b1}, +r} Con{+q, +s}:
@@ -180,17 +124,9 @@ def parts.eq(ps: Ps(), qs: Ps(), +h: {Lk.Parts.are_eq(ps, qs) == True{} : Bool})
       %part.eq(Ob.Part.fn{s1, p1, u1}, q, F.first(Lk.Part.is_eq(Ob.Part.fn{s1, p1, u1}, q), Lk.Parts.are_eq(r, s), h)) : {Con{Ob.Part.fn{s1, p1, u1}, r} == Con{_, s} : Ps()}
       %parts.eq(r, s, F.second(Lk.Part.is_eq(Ob.Part.fn{s1, p1, u1}, q), Lk.Parts.are_eq(r, s), h)) : {Con{Ob.Part.fn{s1, p1, u1}, r} == Con{Ob.Part.fn{s1, p1, u1}, _} : Ps()}
       {==}
-    case Con{Ob.Part.fn_low{+s1, +p1, +u1}, +r} Con{+q, +s}:
-      %part.eq(Ob.Part.fn_low{s1, p1, u1}, q, F.first(Lk.Part.is_eq(Ob.Part.fn_low{s1, p1, u1}, q), Lk.Parts.are_eq(r, s), h)) : {Con{Ob.Part.fn_low{s1, p1, u1}, r} == Con{_, s} : Ps()}
-      %parts.eq(r, s, F.second(Lk.Part.is_eq(Ob.Part.fn_low{s1, p1, u1}, q), Lk.Parts.are_eq(r, s), h)) : {Con{Ob.Part.fn_low{s1, p1, u1}, r} == Con{Ob.Part.fn_low{s1, p1, u1}, _} : Ps()}
-      {==}
     case Con{Ob.Part.kind{+p1}, +r} Con{+q, +s}:
       %part.eq(Ob.Part.kind{p1}, q, F.first(Lk.Part.is_eq(Ob.Part.kind{p1}, q), Lk.Parts.are_eq(r, s), h)) : {Con{Ob.Part.kind{p1}, r} == Con{_, s} : Ps()}
       %parts.eq(r, s, F.second(Lk.Part.is_eq(Ob.Part.kind{p1}, q), Lk.Parts.are_eq(r, s), h)) : {Con{Ob.Part.kind{p1}, r} == Con{Ob.Part.kind{p1}, _} : Ps()}
-      {==}
-    case Con{Ob.Part.kind_low{+p1}, +r} Con{+q, +s}:
-      %part.eq(Ob.Part.kind_low{p1}, q, F.first(Lk.Part.is_eq(Ob.Part.kind_low{p1}, q), Lk.Parts.are_eq(r, s), h)) : {Con{Ob.Part.kind_low{p1}, r} == Con{_, s} : Ps()}
-      %parts.eq(r, s, F.second(Lk.Part.is_eq(Ob.Part.kind_low{p1}, q), Lk.Parts.are_eq(r, s), h)) : {Con{Ob.Part.kind_low{p1}, r} == Con{Ob.Part.kind_low{p1}, _} : Ps()}
       {==}
     case Con{Ob.Part.ctor{+p1, +f1, +l1}, +r} Con{+q, +s}:
       %part.eq(Ob.Part.ctor{p1, f1, l1}, q, F.first(Lk.Part.is_eq(Ob.Part.ctor{p1, f1, l1}, q), Lk.Parts.are_eq(r, s), h)) : {Con{Ob.Part.ctor{p1, f1, l1}, r} == Con{_, s} : Ps()}
@@ -202,12 +138,8 @@ def parts.eq(ps: Ps(), qs: Ps(), +h: {Lk.Parts.are_eq(ps, qs) == True{} : Bool})
       K.ff({Con{Ob.Part.byte{b1}, r} == Nil{} : Ps()}, h)
     case Con{Ob.Part.fn{+s1, +p1, +u1}, +r} Nil{}:
       K.ff({Con{Ob.Part.fn{s1, p1, u1}, r} == Nil{} : Ps()}, h)
-    case Con{Ob.Part.fn_low{+s1, +p1, +u1}, +r} Nil{}:
-      K.ff({Con{Ob.Part.fn_low{s1, p1, u1}, r} == Nil{} : Ps()}, h)
     case Con{Ob.Part.kind{+p1}, +r} Nil{}:
       K.ff({Con{Ob.Part.kind{p1}, r} == Nil{} : Ps()}, h)
-    case Con{Ob.Part.kind_low{+p1}, +r} Nil{}:
-      K.ff({Con{Ob.Part.kind_low{p1}, r} == Nil{} : Ps()}, h)
     case Con{Ob.Part.ctor{+p1, +f1, +l1}, +r} Nil{}:
       K.ff({Con{Ob.Part.ctor{p1, f1, l1}, r} == Nil{} : Ps()}, h)
 
