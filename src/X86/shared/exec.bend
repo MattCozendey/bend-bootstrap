@@ -344,11 +344,28 @@ def Err.enomem() -> Word(64n):
 def Sys.clobber(+rs: Regs, ret: Word(64n)) -> Regs:
   Regs.set(Regs.set(Regs.set(rs, 0, ret), 1, Regs.rip(rs)), 11, W.U64.zero())
 
+def Frame.fits(bs: List<&2, Word(8n)>) -> Bool:
+  Nat.is_le(List.length(&2, Word(8n), bs), 4294967295n)
+
 def Frame.encode(+bs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   List.append(&2, Word(8n), W.U64.to_bytes4(W.U64.lo32(W.U64.from_nat(List.length(&2, Word(8n), bs)))), bs)
 
 def List.snoc(~A: Data, xs: List<&2, A>, x: A) -> List<&2, A>:
   List.append(&2, A, xs, [x])
+
+def Sys.write.session.next(
+  ok: Bool, next_in: List<&2, Word(8n)>, payload: List<&2, Word(8n)>, rem: List<&2, Word(8n)>,
+  s_rs: Regs, mem: M.Mem, depth: Nat, pages: Word(64n), grows: List<&2, Bool>,
+  calls: List<&2, Nat>, bits: List<&2, Bool>, stdin: List<&2, Word(8n)>,
+  reqs: List<&2, List<&2, Word(8n)>>, rs_q2: List<&2, List<&2, Word(8n)>>, halted: Maybe<&2, List<&2, Word(8n)>>
+) -> Step:
+  match ok:
+    case True{}:
+      Step.next{State{s_rs, mem, depth, pages, grows, calls, bits,
+        List.append(&2, Word(8n), stdin, Frame.encode(next_in)), rem,
+        Mode.session{List.snoc(~List<&2, Word(8n)>, reqs, payload), rs_q2, halted}}}
+    case False{}:
+      Step.exit{W.U64.one(), Nil{}, Mode.session{reqs, rs_q2, halted}}
 
 def Sys.write.session.status(
   is0: Bool, is3: Bool, payload: List<&2, Word(8n)>, rem: List<&2, Word(8n)>,
@@ -361,10 +378,9 @@ def Sys.write.session.status(
       Step.next{State{s_rs, mem, depth, pages, grows, calls, bits, stdin, rem, Mode.session{reqs, rs_q, Some{payload}}}}
     case False{} True{} Nil{}:
       Step.yield{List.snoc(~List<&2, Word(8n)>, reqs, payload)}
-    case False{} True{} Con{next_in, rs_q2}:
-      Step.next{State{s_rs, mem, depth, pages, grows, calls, bits,
-        List.append(&2, Word(8n), stdin, Frame.encode(next_in)), rem,
-        Mode.session{List.snoc(~List<&2, Word(8n)>, reqs, payload), rs_q2, halted}}}
+    case False{} True{} Con{+next_in, rs_q2}:
+      Sys.write.session.next(Frame.fits(next_in), next_in, payload, rem,
+        s_rs, mem, depth, pages, grows, calls, bits, stdin, reqs, rs_q2, halted)
     case False{} False{} _:
       Step.trap{}
 

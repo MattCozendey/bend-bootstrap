@@ -139,18 +139,18 @@ def Phdrs.parse(n: Nat, +s: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Phdr>>:
 # Segment loading & disjointness
 # ------------------------------
 
-# Kernel initial stack VMA: [0x7fffffffe000, 0x800000000000), rsp = 0x7fffffffef10
+# Kernel initial stack VMA: [0x700000000000, 0x800000000000) (16 TiB), rsp = 0x7fffffffef10
 def Stack.base() -> Word(64n):
-  Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.of_u32(4294959104)), W.U64.lo32(W.U64.of_u32(32767)))
+  Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.zero()), W.U64.lo32(W.U64.of_u32(28672)))
 
 def Stack.len() -> Word(64n):
-  W.U64.of_u32(8192)
+  Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.zero()), W.U64.lo32(W.U64.of_u32(4096)))
 
 def Stack.rsp() -> Word(64n):
   Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.of_u32(4294962960)), W.U64.lo32(W.U64.of_u32(32767)))
 
 def User.max_va() -> Word(64n):
-  Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.of_u32(4294959104)), W.U64.lo32(W.U64.of_u32(32767)))
+  Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.zero()), W.U64.lo32(W.U64.of_u32(28672)))
 
 def Vma.disjoint(a: M.Vma, b: M.Vma) -> Bool:
   match a b:

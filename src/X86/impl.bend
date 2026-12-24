@@ -145,15 +145,22 @@ def X86.session.loop(f: Nat, s: Ex.State) -> X86.SessionOutcome:
     case 1n+p:
       X86.session.step(Ex.Exec.step(s), s2 => X86.session.loop(p, s2))
 
-def X86.session.loaded(f: Nat, ld: Maybe<&2, El.Loaded>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, e: X86.Engine) -> X86.SessionOutcome:
+def X86.session.sized(ok: Bool, f: Nat, entry: Word(64n), rsp: Word(64n), mem: M.Mem, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, pages: Word(64n), grows: List<&2, Bool>, calls: List<&2, Nat>, bits: List<&2, Bool>) -> X86.SessionOutcome:
+  match ok:
+    case True{}:
+      X86.session.loop(f, Ex.State{Ex.Regs.init(entry, rsp), mem, 0n, pages, grows, calls, bits,
+        Ex.Frame.encode(i), Nil{}, Ex.Mode.session{Nil{}, rs, None{}}})
+    case False{}:
+      X86.SessionOutcome.out_of_memory{}
+
+def X86.session.loaded(f: Nat, ld: Maybe<&2, El.Loaded>, +i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, e: X86.Engine) -> X86.SessionOutcome:
   match ld e:
     case None{} _:
       X86.SessionOutcome.unsupported{}
     case Some{_} X86.Engine{_, _, False{}, _, _}:
       X86.SessionOutcome.refused{}
     case Some{El.Loaded{entry, rsp, mem}} X86.Engine{pages, grows, True{}, calls, bits}:
-      X86.session.loop(f, Ex.State{Ex.Regs.init(entry, rsp), mem, 0n, pages, grows, calls, bits,
-        Ex.Frame.encode(i), Nil{}, Ex.Mode.session{Nil{}, rs, None{}}})
+      X86.session.sized(Ex.Frame.fits(i), f, entry, rsp, mem, i, rs, pages, grows, calls, bits)
 
 def X86.run_session(f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, e: X86.Engine) -> X86.SessionOutcome:
   X86.session.loaded(f, El.Elf.load(w, W.U64.from_nat(2n)), i, rs, e)
