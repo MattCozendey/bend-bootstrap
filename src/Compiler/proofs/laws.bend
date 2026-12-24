@@ -115,13 +115,13 @@ def gives.none(-X: Type, ns: List<&2, Nat>, +i: Mo.Bytes(), +rs: List<&2, Mo.Byt
     case Con{_, _}:
       Wk.none.some(Sn.Session.Trace, X, tr, h)
 
-# its size is larger than that of each book that has a module for sure. a and c: 2^26 - 2^18
+# its size is larger than that of each book that has a module for sure. a and c: 2^26 - 2^17 - 1
 # and 2^26; l: the bytes; s: the size
 def size.over(+a: U32, +c: U32, +l: Nat, +s: Nat, lt: {U32.is_lt(a, c) == True{} : Bool}, many: {Nat.is_le(U32.to_nat(c), l) == True{} : Bool}, size: {Nat.is_le(l, s) == True{} : Bool}) -> Li.Le(1n+U32.to_nat(a), s):
   Si.le.trans(1n+U32.to_nat(a), U32.to_nat(c), s, lt.to(U32.to_nat(a), U32.to_nat(c), Nm.lit.lt(a, c, lt)), Si.le.trans(U32.to_nat(c), l, s, many, size))
 
-def big.size(+p: Mo.Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, many: {Bd.Bytes.are_few(p, 0) == False{} : Bool}) -> Li.Le(1n+U32.to_nat(66846720), Pg.Form.size.defs(ds)):
-  size.over(66846720, 67108864, List.length(&2, Word(8n), p), Pg.Form.size.defs(ds), {==}, Rd.few.no(p, many), Rd.book.size(p, ds, read))
+def big.size(+p: Mo.Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, many: {Bd.Bytes.are_few(p, 0) == False{} : Bool}) -> Li.Le(1n+U32.to_nat(66977791), Pg.Form.size.defs(ds)):
+  size.over(66977791, 67108864, List.length(&2, Word(8n), p), Pg.Form.size.defs(ds), {==}, Rd.few.no(p, many), Rd.book.size(p, ds, read))
 
 # there is a module, so there is not none
 def some.none(-w: Mo.Bytes(), +m: Maybe<&2, List<&2, Word(8n)>>, a: {m == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, b: {m == None{} : Maybe<&2, List<&2, Word(8n)>>}, -X: Type) -> X:
@@ -132,7 +132,7 @@ def holds.none(-w: Mo.Bytes()) -> Mo.Holds(w, None{}):
   +i => +rs => +ns => +tr => +m => h => big => gives.none(Sigma<Nat, f => @+cs: List<&2, Nat> -> @deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x: List<&2, Bool> ->
     {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, Nil{}, True{}, cs, x}) == Sp.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome}>, ns, i, rs, tr, h)
 
-def holds.large(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, +size: Li.Le(1n+U32.to_nat(66846720), Pg.Form.size.defs(ds))) -> Mo.Holds(w, Some{ds}):
+def holds.large(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, +size: Li.Le(1n+U32.to_nat(66977791), Pg.Form.size.defs(ds))) -> Mo.Holds(w, Some{ds}):
   +i => +rs => +ns => +tr => +m => h => big => Empty.absurd(Sigma<Nat, f => @+cs: List<&2, Nat> -> @deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x: List<&2, Bool> ->
     {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, Nil{}, True{}, cs, x}) == Sp.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome}>, Hu.none.fits(ds, Sn.Session.largest.of(Some{ds}, ns, i, rs), m, size, big))
 
@@ -148,8 +148,8 @@ def none.there(+m: Maybe<&2, List<&2, Word(8n)>>, no: {m == None{} : Maybe<&2, L
   (u, e) = h
   some.none(u, m, e, no, Empty)
 
-def quick.size(+ds: List<&2, Bk.Def>, no: {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>}, few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) == True{} : Bool}) -> Empty:
-  none.there(Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), no, Pr.module.plain(ds, few))
+def quick.size(+ds: List<&2, Bk.Def>, no: {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>}, few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66977791)) == True{} : Bool}) -> Empty:
+  none.there(Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), no, Bp.module.wide(ds, few))
 
 def quick.of(-X: Type, +s: Nat, +a: Nat, t: Li.Le(s, a) | Li.Le(1n+a, s), few: @h: {Nat.is_le(s, a) == True{} : Bool} -> Empty, large: @+h: Li.Le(1n+a, s) -> X) -> X:
   match t:
@@ -159,7 +159,7 @@ def quick.of(-X: Type, +s: Nat, +a: Nat, t: Li.Le(s, a) | Li.Le(1n+a, s), few: @
       large(h)
 
 def holds.quick(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, no: {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> Mo.Holds(w, Some{ds}):
-  quick.of(Mo.Holds(w, Some{ds}), Pg.Form.size.defs(ds), U32.to_nat(66846720), Ar.total(Pg.Form.size.defs(ds), U32.to_nat(66846720)), quick.size(ds, no), h => holds.large(w, ds, h))
+  quick.of(Mo.Holds(w, Some{ds}), Pg.Form.size.defs(ds), U32.to_nat(66977791), Ar.total(Pg.Form.size.defs(ds), U32.to_nat(66977791)), quick.size(ds, no), h => holds.large(w, ds, h))
 
 # No other failure, enough memory, in the subset
 # ----------------------------------------------

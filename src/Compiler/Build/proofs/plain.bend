@@ -241,15 +241,20 @@ def book.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +e: Nat, +w: Nat, +he: {Nat.is_
 def Bytes(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
   Lk.Linked.bytes(Bd.Walk.linked(Walk(rt, ds), Start(rt, ds)))
 
-# rs: the functions of the runtime, which no checker should evaluate
-def module.of(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.put(rs)) == True{} : Bool}, +m: {N.fits(16n, Sm.Funs.most(Oj.Funs.put(rs))) == True{} : Bool}, +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) == True{} : Bool}) ->
+# rs: the functions of the runtime, which no checker should evaluate. a: the most nodes, which
+# with 2^17 for the runtime are less than 2^26
+def module.of(+a: U32, +rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.put(rs)) == True{} : Bool}, +m: {N.fits(16n, Sm.Funs.most(Oj.Funs.put(rs))) == True{} : Bool}, +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(a)) == True{} : Bool}, c: {H32.carry(a, 131072) == False{} : Bool}, l: {U32.is_lt(U32.add(a, 131072), 67108864) == True{} : Bool}) ->
   {Bd.Book.module(Ob.Obj.of(rs), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{Bytes(Ob.Obj.of(rs), ds)} : Maybe<&2, List<&2, Word(8n)>>}:
   +rt = Ob.Obj.of(rs)
   +kn = Bd.Known.of(0n, ds)
   module.is(rt, ds, Bytes(rt, ds), Ss.module.bytes(Bd.Walk.linked(Walk(rt, ds), Start(rt, ds)),
-    book.fit(rt, ds, 17n, Pt.Heads(), {==}, {==}, {==}, {==}, heads.fit(), big.some(17n, 131072, 5000, {==}, {==}, {==}), big.fits(Pg.Form.size.defs(ds), 17n, 66846720, 131072, {==}, few, {==}, {==}),
+    book.fit(rt, ds, 17n, Pt.Heads(), {==}, {==}, {==}, {==}, heads.fit(), big.some(17n, 131072, 5000, {==}, {==}, {==}), big.fits(Pg.Form.size.defs(ds), 17n, a, 131072, {==}, few, c, l),
       (%Wp.start.same(kn) : Pr.Small(Lk.Runtime.with(rt, _)); runtime(rs, ds, h, m)))))
 
 # LAW
 def Bp.module.plain(ds, few):
-  (Bytes(Ob.Obj.of(Rt.Runtime.funs()), ds), module.of(Rt.Runtime.funs(), ds, Ss.runtime.few(), Pr.runtime.small(), few))
+  (Bytes(Ob.Obj.of(Rt.Runtime.funs()), ds), module.of(66846720, Rt.Runtime.funs(), ds, Ss.runtime.few(), Pr.runtime.small(), few, {==}, {==}))
+
+# so has one of up to 2^26 - 2^17 nodes, less one
+def module.wide(+ds: List<&2, Bk.Def>, few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66977791)) == True{} : Bool}) -> &w: List<&2, Word(8n)> -> {Bd.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}:
+  (Bytes(Ob.Obj.of(Rt.Runtime.funs()), ds), module.of(66977791, Rt.Runtime.funs(), ds, Ss.runtime.few(), Pr.runtime.small(), few, {==}, {==}))
