@@ -105,21 +105,21 @@ def hdr0(f: Nt.Fn) -> Le(In.Z(Em.Wd.put(Nt.Wd.hdr{0n, f}, Nil{})), 8n):
     case Nt.Fn.def{_, _, _}:
       {==}
     case Nt.Fn.rt{+u}:
-      In.plain(Sc.Sleb.room(10n, Em.Hi(Em.Kind.hdr(0n), 0), U32.from_nat(u)), 7n, Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.hdr(0n), 0), 7n), Lb.Leb.next(Em.Hi(Em.Kind.hdr(0n), 0), U32.from_nat(u)))))
+      In.plain(Sc.Sleb.room(10n, Em.Hi(Em.Kind.hdr(0n), 0), U32.from_nat(u)), 7n, In.ins.high(Em.Hi(Em.Kind.hdr(0n), 0), U32.from_nat(u), {==}, {==}, {==}))
 
 def fun.word(f: Nt.Fn) -> Le(In.Z(Em.Wd.put(Nt.Wd.fun{f}, Nil{})), 8n):
   match f:
     case Nt.Fn.def{_, _, _}:
       {==}
     case Nt.Fn.rt{+u}:
-      In.plain(Sc.Sleb.room(10n, Em.Hi(Em.Kind.fun(), 0), U32.from_nat(u)), 7n, Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.fun(), 0), 7n), Lb.Leb.next(Em.Hi(Em.Kind.fun(), 0), U32.from_nat(u)))))
+      In.plain(Sc.Sleb.room(10n, Em.Hi(Em.Kind.fun(), 0), U32.from_nat(u)), 7n, In.ins.high(Em.Hi(Em.Kind.fun(), 0), U32.from_nat(u), {==}, {==}, {==}))
 
 def exp.word(f: Nt.Fn) -> Le(In.Z(Em.Wd.put(Nt.Wd.exp{f}, Nil{})), 8n):
   match f:
     case Nt.Fn.def{_, _, _}:
       {==}
     case Nt.Fn.rt{+u}:
-      In.plain(Sc.Sleb.room(10n, Em.Hi(Em.Kind.exp(), 0), U32.from_nat(u)), 7n, Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.exp(), 0), 7n), Lb.Leb.next(Em.Hi(Em.Kind.exp(), 0), U32.from_nat(u)))))
+      In.plain(Sc.Sleb.room(10n, Em.Hi(Em.Kind.exp(), 0), U32.from_nat(u)), 7n, In.ins.high(Em.Hi(Em.Kind.exp(), 0), U32.from_nat(u), {==}, {==}, {==}))
 
 # The test for room
 # -----------------

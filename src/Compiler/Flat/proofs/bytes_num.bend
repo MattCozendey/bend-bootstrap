@@ -150,6 +150,19 @@ def low(+k: Nat, +x: U32) -> Le(Sc.Sleb.room(5n+k, 0, x), 5n):
   sleb.step(4n+k, x, 4n, sleb.step(3n+k, x1, 3n, sleb.step(2n+k, x2, 2n, sleb.step(1n+k, x3, 1n,
     (%Equal.sym(Bool, U32.is_lt(Lb.Leb.next(0, x3), 64), True{}, last4(x)) : Le(Lk.Room.if(Bool.and(True{}, _), u => Sc.Sleb.room(k, 0, Lb.Leb.next(0, Lb.Leb.next(0, x3)))), 1n); {==} : Le(Sc.Sleb.room(1n+k, 0, Lb.Leb.next(0, x3)), 1n))))))
 
+# one byte of a number whose high half is not 0. The halves and what is left are variables, so
+# that nothing evaluates what comes after this byte
+def sleb.high(+k: Nat, +h: U32, +x: U32, +n: Nat, e: {U32.is_zero(h) == False{} : Bool}, r: Le(Sc.Sleb.room(k, U32.shrn(h, 7n), Lb.Leb.next(h, x)), n)) -> Le(Sc.Sleb.room(1n+k, h, x), 1n+n):
+  %Equal.sym(Bool, U32.is_zero(h), False{}, e) : Le(Lk.Room.if(Bool.and(_, U32.is_lt(x, 64)), u => Sc.Sleb.room(k, U32.shrn(h, 7n), Lb.Leb.next(h, x))), 1n+n)
+  r
+
+# a constant whose high half has 8 to 14 bits
+def high(+h: U32, +x: U32, e1: {U32.is_zero(h) == False{} : Bool}, e2: {U32.is_zero(U32.shrn(h, 7n)) == False{} : Bool}, e3: {U32.shrn(U32.shrn(h, 7n), 7n) == 0 : U32}) -> Le(Sc.Sleb.room(10n, h, x), 7n):
+  +h2 = U32.shrn(h, 7n)
+  +x2 = Lb.Leb.next(h, x)
+  +x3 = Lb.Leb.next(h2, x2)
+  sleb.high(9n, h, x, 6n, e1, sleb.high(8n, h2, x2, 5n, e2, (%Equal.sym(U32, U32.shrn(h2, 7n), 0, e3) : Le(Sc.Sleb.room(8n, _, x3), 5n); low(3n, x3))))
+
 # the same, once the high half is 1
 def one(x: U32) -> Le(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n):
   match x:

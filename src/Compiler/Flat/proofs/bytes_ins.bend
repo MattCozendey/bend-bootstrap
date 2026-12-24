@@ -119,6 +119,14 @@ def any(+x: U32) -> Le(Lk.Uleb.room(x), 5n):
   Sm.room.le(5n, x)
 
 # the first word of a cell of 2 or 3 words
+# Le of bytes_num.bend is Le of bytes_piece.bend, and Le of this file. The numbers are variables
+# here, so that nothing evaluates them
+def le.piece(+a: Nat, +b: Nat, h: Nu.Le(a, b)) -> Pi.Le(a, b):
+  h
+
+def le.here(+a: Nat, +b: Nat, h: Nu.Le(a, b)) -> Le(a, b):
+  h
+
 def plain(+a: Nat, +n: Nat, h: Le(a, n)) -> Le(Nat.add(a, 0n), n):
   %Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : Le(_, n)
   h
@@ -129,7 +137,7 @@ def hdr2(f: Nt.Fn) -> Le(Z(Em.Wd.put(Nt.Wd.hdr{2n, f}, Nil{})), 8n):
       {==}
     case Nt.Fn.rt{+u}:
       +x = Lb.Leb.next(135, Lb.Leb.next(17344, U32.from_nat(u)))
-      plain(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, Nu.one(x))
+      plain(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, le.here(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, Nu.one(x)))
 
 def hdr3(f: Nt.Fn) -> Le(Z(Em.Wd.put(Nt.Wd.hdr{3n, f}, Nil{})), 8n):
   match f:
@@ -137,7 +145,7 @@ def hdr3(f: Nt.Fn) -> Le(Z(Em.Wd.put(Nt.Wd.hdr{3n, f}, Nil{})), 8n):
       {==}
     case Nt.Fn.rt{+u}:
       +x = Lb.Leb.next(199, Lb.Leb.next(25536, U32.from_nat(u)))
-      plain(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, Nu.one(x))
+      plain(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, le.here(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, Nu.one(x)))
 
 # The end of a code
 # -----------------
@@ -339,11 +347,18 @@ def flags.pair(q: Bk.Quan, +a: Nt.Exp, +b: Nt.Exp, +r: Nat, +o: Nat, +h: U32, +p
     case Bk.Quan.Q2{}:
       flags.two(r, o, Z(Em.Flags.put([a, b], h, U32.from_nat(p), x)), Z(Em.Flags.put([b], h, U32.add(U32.from_nat(p), 8), x)), Z(x), flag.put(a, [b], r, o, h, U32.from_nat(p), x, hh, two(o, p, pend), off(o, p, pend)), flag.put(b, Nil{}, r, o, h, U32.add(U32.from_nat(p), 8), x, hh, two(o, p, pend), near(o, p, pend)))
 
+# Nu.high, in the words of bytes_piece.bend and of this file
+def piece.high(+h: U32, +x: U32, e1: {U32.is_zero(h) == False{} : Bool}, e2: {U32.is_zero(U32.shrn(h, 7n)) == False{} : Bool}, e3: {U32.shrn(U32.shrn(h, 7n), 7n) == 0 : U32}) -> Pi.Le(Sc.Sleb.room(10n, h, x), 7n):
+  le.piece(Sc.Sleb.room(10n, h, x), 7n, Nu.high(h, x, e1, e2, e3))
+
+def ins.high(+h: U32, +x: U32, e1: {U32.is_zero(h) == False{} : Bool}, e2: {U32.is_zero(U32.shrn(h, 7n)) == False{} : Bool}, e3: {U32.shrn(U32.shrn(h, 7n), 7n) == 0 : U32}) -> Le(Sc.Sleb.room(10n, h, x), 7n):
+  le.here(Sc.Sleb.room(10n, h, x), 7n, Nu.high(h, x, e1, e2, e3))
+
 # a frame that captures nothing, and one with a value
 def frame0.l(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +h: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +c: Nt.Ins, +b: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.local{h}, p), +hk: Pi.Cheap(k, b)) ->
   Le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.frame{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, k], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.local{h}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(b, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n)))))))):
   +hh = hp(r, o, late, t, h, p, cx)
-  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{k, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [b, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, Li.Ex.add{Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, (hh, (hdr2(f), (hh, (hk, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(False{}, 0n)), 7n), Lb.Leb.next(Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p)))), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
+  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{k, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [b, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, Li.Ex.add{Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, (hh, (hdr2(f), (hh, (hk, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), {==}, {==}, {==}), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
 
 def frame0.g(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +c: Nt.Ins, +b: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.global{}, p), +hk: Pi.Cheap(k, b)) ->
   Le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.frame{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, k], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(b, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n)))))))):
@@ -360,7 +375,7 @@ def frame0(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, 
 def frame1.l(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +h: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +e: Nt.Exp, +c: Nt.Ins, +b: Nat, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.local{h}, p), +hk: Pi.Cheap(k, b), +he: Pi.Cheap(e, a)) ->
   Le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.frame{}, [Nt.Exp.imm{Nt.Wd.hdr{3n, f}}, k, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.local{h}, p))), Nat.add(Nat.add(31n, Nat.add(Nat.mul(4n, r), Nat.mul(3n, o))), Nat.add(b, Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 24n))))))))):
   +hh = hp(r, o, late, t, h, p, cx)
-  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{3n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{k, 3n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 4n}, Pi.Pc.store{U32.add(U32.add(U32.from_nat(p), 8), 8)}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 5n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 3n)), 6n}], r, o, late, t, Pi.Reg.local{h}, p, [b, a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 24n))))], cx, Li.Ex.add{Li.Ex.add{Li.Ex.k{31n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.mul{3n, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}}, (hh, (hdr3(f), (hh, (hk, (hh, (he, (far(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(False{}, 0n)), 7n), Lb.Leb.next(Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p)))), ({==}, past3(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p))))))))))))), {==})
+  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{3n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{k, 3n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 4n}, Pi.Pc.store{U32.add(U32.add(U32.from_nat(p), 8), 8)}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 5n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 3n)), 6n}], r, o, late, t, Pi.Reg.local{h}, p, [b, a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 24n))))], cx, Li.Ex.add{Li.Ex.add{Li.Ex.k{31n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.mul{3n, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}}, (hh, (hdr3(f), (hh, (hk, (hh, (he, (far(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), {==}, {==}, {==}), ({==}, past3(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p))))))))))))), {==})
 
 def frame1.g(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +e: Nt.Exp, +c: Nt.Ins, +b: Nat, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.global{}, p), +hk: Pi.Cheap(k, b), +he: Pi.Cheap(e, a)) ->
   Le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.frame{}, [Nt.Exp.imm{Nt.Wd.hdr{3n, f}}, k, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, p))), Nat.add(Nat.add(31n, Nat.add(Nat.mul(4n, r), Nat.mul(3n, o))), Nat.add(b, Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 24n))))))))):
@@ -378,7 +393,7 @@ def frame1(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, 
 def fn.l(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +h: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.local{h}, p), +he: Pi.Cheap(e, a)) ->
   Le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.fun{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.local{h}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n)))))))):
   +hh = hp(r, o, late, t, h, p, cx)
-  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.fun(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, Li.Ex.add{Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, (hh, (hdr2(f), (hh, (he, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.fun(), Em.Wd.ptr.flags(False{}, 0n)), 7n), Lb.Leb.next(Em.Hi(Em.Kind.fun(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p)))), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
+  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.fun(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, Li.Ex.add{Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, (hh, (hdr2(f), (hh, (he, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.fun(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), {==}, {==}, {==}), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
 
 def fn.g(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.global{}, p), +he: Pi.Cheap(e, a)) ->
   Le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.fun{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n)))))))):
@@ -396,7 +411,7 @@ def fn(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: 
 def thunk.l(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +h: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.local{h}, p), +he: Pi.Cheap(e, a)) ->
   Le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.exp{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.local{h}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n)))))))):
   +hh = hp(r, o, late, t, h, p, cx)
-  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.exp(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, Li.Ex.add{Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, (hh, (hdr2(f), (hh, (he, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.exp(), Em.Wd.ptr.flags(False{}, 0n)), 7n), Lb.Leb.next(Em.Hi(Em.Kind.exp(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p)))), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
+  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.exp(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, Li.Ex.add{Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, (hh, (hdr2(f), (hh, (he, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.exp(), Em.Wd.ptr.flags(False{}, 0n)), U32.from_nat(p), {==}, {==}, {==}), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
 
 def thunk.g(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.global{}, p), +he: Pi.Cheap(e, a)) ->
   Le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.exp{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n)))))))):
@@ -421,17 +436,17 @@ def ptr.part(+r: Nat, +o: Nat, +a: Nat, +s: Nat, +f: Nat, +z: Nat, h: Le(a, r), 
 def ptr.size(q: Bk.Quan, d: Bool, +p: Nat) -> Le(Sc.Sleb.room(10n, Em.Hi(Em.Kind.pair(q), Em.Wd.ptr.flags(d, 2n)), U32.from_nat(p)), 7n):
   match q d:
     case Bk.Quan.Q0{} False{}:
-      Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.pair(Bk.Quan.Q0{}), Em.Wd.ptr.flags(False{}, 2n)), 7n), Lb.Leb.next(Em.Hi(Em.Kind.pair(Bk.Quan.Q0{}), Em.Wd.ptr.flags(False{}, 2n)), U32.from_nat(p))))
+      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q0{}), Em.Wd.ptr.flags(False{}, 2n)), U32.from_nat(p), {==}, {==}, {==})
     case Bk.Quan.Q0{} True{}:
-      Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.pair(Bk.Quan.Q0{}), Em.Wd.ptr.flags(True{}, 2n)), 7n), Lb.Leb.next(Em.Hi(Em.Kind.pair(Bk.Quan.Q0{}), Em.Wd.ptr.flags(True{}, 2n)), U32.from_nat(p))))
+      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q0{}), Em.Wd.ptr.flags(True{}, 2n)), U32.from_nat(p), {==}, {==}, {==})
     case Bk.Quan.Q1{} False{}:
-      Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.pair(Bk.Quan.Q1{}), Em.Wd.ptr.flags(False{}, 2n)), 7n), Lb.Leb.next(Em.Hi(Em.Kind.pair(Bk.Quan.Q1{}), Em.Wd.ptr.flags(False{}, 2n)), U32.from_nat(p))))
+      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q1{}), Em.Wd.ptr.flags(False{}, 2n)), U32.from_nat(p), {==}, {==}, {==})
     case Bk.Quan.Q1{} True{}:
-      Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.pair(Bk.Quan.Q1{}), Em.Wd.ptr.flags(True{}, 2n)), 7n), Lb.Leb.next(Em.Hi(Em.Kind.pair(Bk.Quan.Q1{}), Em.Wd.ptr.flags(True{}, 2n)), U32.from_nat(p))))
+      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q1{}), Em.Wd.ptr.flags(True{}, 2n)), U32.from_nat(p), {==}, {==}, {==})
     case Bk.Quan.Q2{} False{}:
-      Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.pair(Bk.Quan.Q2{}), Em.Wd.ptr.flags(False{}, 2n)), 7n), Lb.Leb.next(Em.Hi(Em.Kind.pair(Bk.Quan.Q2{}), Em.Wd.ptr.flags(False{}, 2n)), U32.from_nat(p))))
+      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q2{}), Em.Wd.ptr.flags(False{}, 2n)), U32.from_nat(p), {==}, {==}, {==})
     case Bk.Quan.Q2{} True{}:
-      Nu.low(3n, Lb.Leb.next(U32.shrn(Em.Hi(Em.Kind.pair(Bk.Quan.Q2{}), Em.Wd.ptr.flags(True{}, 2n)), 7n), Lb.Leb.next(Em.Hi(Em.Kind.pair(Bk.Quan.Q2{}), Em.Wd.ptr.flags(True{}, 2n)), U32.from_nat(p))))
+      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q2{}), Em.Wd.ptr.flags(True{}, 2n)), U32.from_nat(p), {==}, {==}, {==})
 
 def new.pair(k: Em.Known, +q: Bk.Quan, +a: Nt.Exp, +b: Nt.Exp, +r: Nat, +o: Nat, +h: U32, +p: Nat, +x: Pi.Is(), +hh: Le(Lk.Uleb.room(h), r), +pend: Pi.Pend(o, p)) ->
   Le(Z(Em.New.put(k, Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), x)), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Z(x))):
