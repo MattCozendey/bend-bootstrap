@@ -270,42 +270,45 @@ def New(hs: List<&2, Nt.Home>, +ks: Sp.Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds:
     case Con{Nt.Home.rt{}, rest}:
       New(rest, ks, rt, kn, ds)
 
-def Kn(+n: Op.Seed, +ds: Sp.Book()) -> Bd.Known:
-  Op.Fresh(Op.Seed.fuel(n), ds)
+# what Had says, for a variable kn: else Bend walks the program of the book
+def had.name(+ks: Sp.Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, e: Yes(Had(ks, rt, kn, ds, s, k))) -> {Sp.Names.have(ks, k) == True{} : Bool}:
+  K.and.l(Sp.Names.have(ks, k), Sp.Program.has(Nt.Home.def{s, k}, rt, kn, ds), e)
+
+def had.prog(+ks: Sp.Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, e: Yes(Had(ks, rt, kn, ds, s, k))) -> {Sp.Program.has(Nt.Home.def{s, k}, rt, kn, ds) == True{} : Bool}:
+  K.and.r(Sp.Names.have(ks, k), Sp.Program.has(Nt.Home.def{s, k}, rt, kn, ds), e)
 
 # a side that the first program had is there after the requests qs. sv: the server after the
 # first compile
-def still(+qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +b: Sp.Requests.keep(qs, ks, ds), +had: La.Had(Lg.Homes(n, Op.Seed.fuel(n), ds), Q.Server.engine(sv)), +s: Nt.Side, +k: List<&2, Word(8n)>,
-  +e: Yes(Had(ks, Op.Seed.runtime(n), Kn(n, ds), ds, s, k))) -> Gw.Present(Q.Server.engine(Z.Run(qs, sv)), s, k):
+def still(+qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +b: Sp.Requests.keep(qs, ks, ds), +had: La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Q.Server.engine(sv)), +s: Nt.Side, +k: List<&2, Word(8n)>,
+  +e: Yes(Had(ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k))) -> Gw.Present(Q.Server.engine(Z.Run(qs, sv)), s, k):
   +h = {Nt.Home.def{s, k} : Nt.Home}
-  +has = Sp.Program.has(h, Op.Seed.runtime(n), Kn(n, ds), ds)
-  run.keeps(qs, sv, n, ds, room, g, ks, cl, b, s, k, in.of(ks, k, K.and.l(Sp.Names.have(ks, k), has, e)),
-    Lg.has.object(n, Op.Seed.fuel(n), ds, h, Gw.Present(Q.Server.engine(sv), s, k), K.and.r(Sp.Names.have(ks, k), has, e), +o => x => (o, Gw.had.at(Lg.Homes(n, Op.Seed.fuel(n), ds), h, o, x, Q.Server.engine(sv), had))))
+  run.keeps(qs, sv, n, ds, room, g, ks, cl, b, s, k, in.of(ks, k, had.name(ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k, e)),
+    Lg.has.object(n, Op.Seed.fuel(n), ds, h, Gw.Present(Q.Server.engine(sv), s, k), had.prog(ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k, e), +o => x => (o, Gw.had.at(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), h, o, x, Q.Server.engine(sv), had))))
 
 # so it is not made. st2: the engine then; as: what it was asked for since
-def new.side(b: Bool, +qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +kp: Sp.Requests.keep(qs, ks, ds), +had: La.Had(Lg.Homes(n, Op.Seed.fuel(n), ds), Q.Server.engine(sv)),
-  +h: Op.Ops(), +e2: {Q.Server.engine(Z.Run(qs, sv)) == Op.run(h, n) : En.Engine}, +as: List<&2, Nt.Home>, +s: Nt.Side, +k: List<&2, Word(8n)>, +z: {En.Entry.out(Ag.Entry.at(Op.run(Op.asks(as, h), n), k), s) == None{} : Maybe<&2, Bd.Out>}, e: {Had(ks, Op.Seed.runtime(n), Kn(n, ds), ds, s, k) == b : Bool}) -> F(b):
+def new.side(b: Bool, +qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +kp: Sp.Requests.keep(qs, ks, ds), +had: La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Q.Server.engine(sv)),
+  +h: Op.Ops(), +e2: {Q.Server.engine(Z.Run(qs, sv)) == Op.run(h, n) : En.Engine}, +as: List<&2, Nt.Home>, +s: Nt.Side, +k: List<&2, Word(8n)>, +z: {En.Entry.out(Ag.Entry.at(Op.run(Op.asks(as, h), n), k), s) == None{} : Maybe<&2, Bd.Out>}, e: {Had(ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k) == b : Bool}) -> F(b):
   match b:
     case False{}:
       {==}
     case True{}:
       Gw.absent(F(True{}), Op.run(Op.asks(as, h), n), s, k, z, Gw.present.asks(as, h, n, s, k, (%e2 : Gw.Present(_, s, k); still(qs, sv, n, ds, room, g, ks, cl, kp, had, s, k, e))))
 
-def asks.new(as: List<&2, Nt.Home>, +qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +kp: Sp.Requests.keep(qs, ks, ds), +had: La.Had(Lg.Homes(n, Op.Seed.fuel(n), ds), Q.Server.engine(sv)),
-  +h: Op.Ops(), +e2: {Q.Server.engine(Z.Run(qs, sv)) == Op.run(h, n) : En.Engine}, idle: {Gw.Now(Op.run(h, n)) == Nil{} : List<&2, Nt.Home>}) -> New(Gw.Now(Op.run(Op.asks(as, h), n)), ks, Op.Seed.runtime(n), Kn(n, ds), ds):
+def asks.new(as: List<&2, Nt.Home>, +qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +kp: Sp.Requests.keep(qs, ks, ds), +had: La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Q.Server.engine(sv)),
+  +h: Op.Ops(), +e2: {Q.Server.engine(Z.Run(qs, sv)) == Op.run(h, n) : En.Engine}, idle: {Gw.Now(Op.run(h, n)) == Nil{} : List<&2, Nt.Home>}) -> New(Gw.Now(Op.run(Op.asks(as, h), n)), ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds):
   match as:
     case Nil{}:
-      %Equal.sym(List<&2, Nt.Home>, Gw.Now(Op.run(h, n)), Nil{}, idle) : New(_, ks, Op.Seed.runtime(n), Kn(n, ds), ds)
+      %Equal.sym(List<&2, Nt.Home>, Gw.Now(Op.run(h, n)), Nil{}, idle) : New(_, ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds)
       Unit{}
     case Con{Nt.Home.rt{}, +rest}:
       asks.new(rest, qs, sv, n, ds, room, g, ks, cl, kp, had, h, e2, idle)
     case Con{Nt.Home.def{+s, +k}, +rest}:
       +st = Op.run(Op.asks(rest, h), n)
       +rt = Op.Seed.runtime(n)
-      +ih = {asks.new(rest, qs, sv, n, ds, room, g, ks, cl, kp, had, h, e2, idle) : New(Gw.Now(st), ks, rt, Kn(n, ds), ds)}
-      Hi.made.case(x => New(Gw.Now(x), ks, rt, Kn(n, ds), ds), s, k, st, ih,
-        +o => f => +z => (%Equal.sym(List<&2, Nt.Home>, Gw.Now(En.Engine.keep(o, s, k, st)), Con{Nt.Home.def{s, k}, Gw.Now(st)}, Gw.now.keep(o, s, k, st)) : New(_, ks, rt, Kn(n, ds), ds);
-          (new.side(Had(ks, rt, Kn(n, ds), ds, s, k), qs, sv, n, ds, room, g, ks, cl, kp, had, h, e2, rest, s, k, z, {==}), ih)))
+      +ih = {asks.new(rest, qs, sv, n, ds, room, g, ks, cl, kp, had, h, e2, idle) : New(Gw.Now(st), ks, rt, Op.Fresh(Op.Seed.fuel(n), ds), ds)}
+      Hi.made.case(x => New(Gw.Now(x), ks, rt, Op.Fresh(Op.Seed.fuel(n), ds), ds), s, k, st, ih,
+        +o => f => +z => (%Equal.sym(List<&2, Nt.Home>, Gw.Now(En.Engine.keep(o, s, k, st)), Con{Nt.Home.def{s, k}, Gw.Now(st)}, Gw.now.keep(o, s, k, st)) : New(_, ks, rt, Op.Fresh(Op.Seed.fuel(n), ds), ds);
+          (new.side(Had(ks, rt, Op.Fresh(Op.Seed.fuel(n), ds), ds, s, k), qs, sv, n, ds, room, g, ks, cl, kp, had, h, e2, rest, s, k, z, {==}), ih)))
 
 # Between compiles
 # ----------------
@@ -437,32 +440,32 @@ def compiled.after(sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), g: Q.Goes(Q.Serve
         Gw.compile.after(n, h, Op.book(h), us, Ls.same.refl(Op.book(h)), kept))))
 
 # it has the objects of the whole program
-def after.had(+st1: En.Engine, +h: Op.Ops(), +n: Op.Seed, +ds: Sp.Book(), a: Gw.After(st1, n, h, ds)) -> La.Had(Lg.Homes(n, Op.Seed.fuel(n), ds), st1):
+def after.had(+st1: En.Engine, +h: Op.Ops(), +n: Op.Seed, +ds: Sp.Book(), a: Gw.After(st1, n, h, ds)) -> La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), st1):
   (+as, x) = a
   (+la, y) = x
   (+pl, z) = y
   (e, d) = z
-  %Equal.sym(En.Engine, st1, Gw.Ended(Op.run(Op.asks(as, h), n), la, pl), e) : La.Had(Lg.Homes(n, Op.Seed.fuel(n), ds), _)
-  Gw.had.ended(Lg.Homes(n, Op.Seed.fuel(n), ds), Op.run(Op.asks(as, h), n), la, pl, d)
+  %Equal.sym(En.Engine, st1, Gw.Ended(Op.run(Op.asks(as, h), n), la, pl), e) : La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), _)
+  Gw.had.ended(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Op.run(Op.asks(as, h), n), la, pl, d)
 
-def first.had(+sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), a: After(sv, n, ds)) -> La.Had(Lg.Homes(n, Op.Seed.fuel(n), ds), Q.Server.engine(Compiled(sv))):
+def first.had(+sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), a: After(sv, n, ds)) -> La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Q.Server.engine(Compiled(sv))):
   (+h, x) = a
   (_, b) = x
   after.had(Q.Server.engine(Compiled(sv)), h, n, ds, b)
 
 # st1: the engine after the second compile, h: the operations before it
-def after.new(+st1: En.Engine, +h: Op.Ops(), -es: Sp.Book(), +qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +kp: Sp.Requests.keep(qs, ks, ds), +had: La.Had(Lg.Homes(n, Op.Seed.fuel(n), ds), Q.Server.engine(sv)),
-  +e2: {Q.Server.engine(Z.Run(qs, sv)) == Op.run(h, n) : En.Engine}, z: Idle(Q.Server.engine(Z.Run(qs, sv))), a: Gw.After(st1, n, h, es)) -> New(Gw.Was(st1), ks, Op.Seed.runtime(n), Kn(n, ds), ds):
+def after.new(+st1: En.Engine, +h: Op.Ops(), -es: Sp.Book(), +qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +kp: Sp.Requests.keep(qs, ks, ds), +had: La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Q.Server.engine(sv)),
+  +e2: {Q.Server.engine(Z.Run(qs, sv)) == Op.run(h, n) : En.Engine}, z: Idle(Q.Server.engine(Z.Run(qs, sv))), a: Gw.After(st1, n, h, es)) -> New(Gw.Was(st1), ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds):
   (+as, x) = a
   (+la, y) = x
   (+pl, w) = y
   (e, _) = w
-  %Equal.sym(En.Engine, st1, Gw.Ended(Op.run(Op.asks(as, h), n), la, pl), e) : New(Gw.Was(_), ks, Op.Seed.runtime(n), Kn(n, ds), ds)
-  %Equal.sym(List<&2, Nt.Home>, Gw.Was(Gw.Ended(Op.run(Op.asks(as, h), n), la, pl)), Gw.Now(Op.run(Op.asks(as, h), n)), Gw.was.ended(Op.run(Op.asks(as, h), n), la, pl)) : New(_, ks, Op.Seed.runtime(n), Kn(n, ds), ds)
+  %Equal.sym(En.Engine, st1, Gw.Ended(Op.run(Op.asks(as, h), n), la, pl), e) : New(Gw.Was(_), ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds)
+  %Equal.sym(List<&2, Nt.Home>, Gw.Was(Gw.Ended(Op.run(Op.asks(as, h), n), la, pl)), Gw.Now(Op.run(Op.asks(as, h), n)), Gw.was.ended(Op.run(Op.asks(as, h), n), la, pl)) : New(_, ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds)
   asks.new(as, qs, sv, n, ds, room, g, ks, cl, kp, had, h, e2, (%e2 : Idle(_); z))
 
-def second.new(+qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), -es: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +kp: Sp.Requests.keep(qs, ks, ds), +had: La.Had(Lg.Homes(n, Op.Seed.fuel(n), ds), Q.Server.engine(sv)), z: Idle(Q.Server.engine(Z.Run(qs, sv))),
-  a: After(Z.Run(qs, sv), n, es)) -> New(Gw.Was(Q.Server.engine(Compiled(Z.Run(qs, sv)))), ks, Op.Seed.runtime(n), Kn(n, ds), ds):
+def second.new(+qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), -es: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +kp: Sp.Requests.keep(qs, ks, ds), +had: La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Q.Server.engine(sv)), z: Idle(Q.Server.engine(Z.Run(qs, sv))),
+  a: After(Z.Run(qs, sv), n, es)) -> New(Gw.Was(Q.Server.engine(Compiled(Z.Run(qs, sv)))), ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds):
   (+h, x) = a
   (e, b) = x
   after.new(Q.Server.engine(Compiled(Z.Run(qs, sv))), h, es, qs, sv, n, ds, room, g, ks, cl, kp, had, e, z, b)
@@ -499,7 +502,7 @@ def compiled.goes(+sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n)
 
 # what the law says of the reply l
 def Told(+l: Sp.Bytes(), +n: Op.Seed, +ks: Sp.Names(), +b: Sp.Book()) -> Data:
-  Sigma<&2, &2, List<&2, Sv.Made>, ms => Sigma<&2, &2, {l == Sv.Reply.put(Sv.Reply.made{ms}) : Sp.Bytes()}, _ => {Sp.Work.is_new(ms, ks, Op.Seed.runtime(n), Kn(n, b), b) == True{} : Bool}>>
+  Sigma<&2, &2, List<&2, Sv.Made>, ms => Sigma<&2, &2, {l == Sv.Reply.put(Sv.Reply.made{ms}) : Sp.Bytes()}, _ => {Sp.Work.is_new(ms, ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), b), b) == True{} : Bool}>>
 
 # FACT: any requests but a halt, then C, then requests that keep the group, then C and W
 def told(+before: A.List.of(), +edits: A.List.of(), +t: Nat, +sv: Sv.Server, +n: Op.Seed, +room: Lc.Room(n), +on: F(Sp.Requests.have_halt(before)), +ks: Sp.Names(), +ap: Yes(Sp.Book.is_apart(Sp.Requests.book(before, Nil{}), ks)), +kp: Sp.Requests.keep(edits, ks, Sp.Requests.book(before, Nil{})),
@@ -519,11 +522,11 @@ def told(+before: A.List.of(), +edits: A.List.of(), +t: Nat, +sv: Sv.Server, +n:
   +s3 = Compiled(s2)
   +ms = Sv.Engine.made(Q.Server.engine(s3))
   +xs = First(before, edits)
-  +lw = {second.new(edits, s1, n, b, Sp.Requests.book(edits, b), room, g1, ks, closed.of(ks, ks, b, ap, St.sub.refl(ks)), kp, first.had(sb, n, b, compiled.after(sb, n, b, gb)), z2, compiled.after(s2, n, Sp.Requests.book(edits, b), g2)) : New(Gw.Was(Q.Server.engine(s3)), ks, Op.Seed.runtime(n), Kn(n, b), b)}
+  +lw = {second.new(edits, s1, n, b, Sp.Requests.book(edits, b), room, g1, ks, closed.of(ks, ks, b, ap, St.sub.refl(ks)), kp, first.had(sb, n, b, compiled.after(sb, n, b, gb)), z2, compiled.after(s2, n, Sp.Requests.book(edits, b), g2)) : New(Gw.Was(Q.Server.engine(s3)), ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), b), b)}
   %again.is(before, edits) : Told(Sp.Replies.last(A.Answers(_, Nat.add(Z.Len(_), t), sv)), n, ks, b)
   %Equal.sym(Sp.Bytes(), Sp.Replies.last(A.Answers(List.append(&2, Sp.Bytes(), xs, [Sp.Work()]), Nat.add(Z.Len(List.append(&2, Sp.Bytes(), xs, [Sp.Work()])), t), sv)), C.Turn.bytes(Sv.Server.step(Z.Run(xs, sv), Sv.Cmd.read(Sp.Work()))),
       Q.last.reply(xs, Sp.Work(), t, sv, first.on(before, edits, on, ne))) : Told(_, n, ks, b)
   %Equal.sym(Sv.Server, Z.Run(xs, sv), s3, first.run(before, edits, sv)) : Told(C.Turn.bytes(Sv.Server.step(_, Sv.Cmd.read(Sp.Work()))), n, ks, b)
   %Equal.sym(Sv.Cmd, Sv.Cmd.read(Sp.Work()), Sv.Cmd.work{}, read.work()) : Told(C.Turn.bytes(Sv.Server.step(s3, _)), n, ks, b)
   %reply.work(s3) : Told(_, n, ks, b)
-  (ms, ({==}, is.new(Gw.Was(Q.Server.engine(s3)), En.Engine.entries(Q.Server.engine(s3)), Nil{}, ks, Op.Seed.runtime(n), Kn(n, b), b, lw, {==})))
+  (ms, ({==}, is.new(Gw.Was(Q.Server.engine(s3)), En.Engine.entries(Q.Server.engine(s3)), Nil{}, ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), b), b, lw, {==})))

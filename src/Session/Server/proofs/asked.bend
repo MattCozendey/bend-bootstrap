@@ -315,7 +315,7 @@ def reply.of(sv: Sv.Server, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {Lg.Says(En.
       {==}
 
 # one state of the compiler with two names: else the kernel evaluates both
-def used.is(+n: Op.Seed, +ds: Sp.Book()) -> {Lg.Kn(Lg.Fits(n, ds), n, ds) == Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Bd.Known}:
+def used.is(+n: Op.Seed, +ds: Sp.Book()) -> {Lg.Kn(Maybe.is_some(&2, Sp.Bytes(), Bd.Book.module(Op.Seed.runtime(n), Bd.Defs.of(ds), Op.Fresh(Op.Seed.fuel(n), ds))), n, ds) == Sp.Used(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Bd.Known}:
   {==}
 
 # FACT: the reply of a server that knows the program of the book ds

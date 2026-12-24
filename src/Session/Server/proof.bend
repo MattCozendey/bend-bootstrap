@@ -136,14 +136,25 @@ def Sp.a_module_has_a_last_part(o, n, t, before, on):
   +m = Z.More(Z.Run(before, sv))
   (m, (%replies.is(Sp.Requests.whole(before, m), Nat.add(List.length(&2, Sp.Bytes(), Sp.Requests.whole(before, m)), t), o, n) : {Sp.Replies.are_done(_) == True{} : Bool}; Z.ends(before, t, sv, on)))
 
+def serves.is(+t: Nat, +o: Bd.Own, +n: Nat, +qs: A.List.of()) -> {Sp.Server.replies(Nat.add(Z.Len(qs), t), o, n, qs) == Sp.Server.serves(t, o, n, qs) : A.List.of()}:
+  {==}
+
+# one runtime and one fuel with two names, for variables
+def tells.as(-l: Sp.Bytes(), +a: Ob.Obj, +rt: Ob.Obj, +f: Nat, +n: Nat, +b: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, e: {a == rt : Ob.Obj}, g: {f == n : Nat}, h: Sp.Tells(l, a, Sp.Used(a, f, b), b, s, k)) -> Sp.Tells(l, rt, Sp.Used(rt, n, b), b, s, k):
+  %e : Sp.Tells(l, _, Sp.Used(_, n, b), b, s, k)
+  %g : Sp.Tells(l, a, Sp.Used(a, _, b), b, s, k)
+  h
+
 def Sp.the_server_tells_the_log(o, n, t, before, on, quiet, only, value, k):
   +s = {Op.Seed{n, Bd.Own.runtime(o)} : Op.Seed}
   +qs = Sp.Requests.log(before, quiet, value, k)
-  +m = Nat.add(List.length(&2, Sp.Bytes(), qs), t)
+  +m = Nat.add(Z.Len(qs), t)
   +b = Sp.Requests.book(before, Nil{})
   +rt = Bd.Own.runtime(o)
+  %serves.is(t, o, n, qs) : Sp.Tells(Sp.Replies.last(_), rt, Sp.Used(rt, n, b), b, Sp.Side.of(value), k)
   %new.is(qs, m, o, n) : Sp.Tells(Sp.Replies.last(_), rt, Sp.Used(rt, n, b), b, Sp.Side.of(value), k)
-  Q.all.told(before, quiet, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only)
+  tells.as(Sp.Replies.last(A.Answers(qs, m, Sv.Server{Op.run(Nil{}, s), 0, Nil{}})), Op.Seed.runtime(s), rt, Op.Seed.fuel(s), n, b, Sp.Side.of(value), k, {==}, {==},
+    Q.all.told(before, quiet, t, Sv.Server{Op.run(Nil{}, s), 0, Nil{}}, s, Nil{}, value, k, Ro.room(o), (Nil{}, (Nil{}, ({==}, ({==}, {==})))), on, only))
 
 def untouched.of(+l: Sp.Bytes(), +o: Bd.Own, +n: Nat, +ks: Sp.Names(), +b: Sp.Book(), q: U.Told(l, Op.Seed{n, Bd.Own.runtime(o)}, ks, b)) ->
   Sigma<List<&2, Sv.Made>, ms => Sigma<{l == Sv.Reply.put(Sv.Reply.made{ms}) : Sp.Bytes()}, told => {Sp.Work.is_new(ms, ks, Bd.Own.runtime(o), Bd.Known.of(n, b), b) == True{} : Bool}>>:
