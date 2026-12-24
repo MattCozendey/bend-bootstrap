@@ -111,6 +111,23 @@ What the trial showed:
 - **The cost of an edit,** when only what used the changed def is checked again: a new body costs 0.2 ms for half of the defs, 8 ms or less for 90%, and 0.44 s or less for 99%. A new type costs 0.6 ms, 7 ms and 0.11 s. The worst is the body of `Nat`: 22,902 defs, 9 s. This was counted from the lists, on one thread; the reuse itself is not built.
 - **46 defs take about 40% of the time.** They count numbers in ways that the five fast functions do not cover yet.
 
+**The trial of the synth** (2026-12-24, `synth.ts` in the same folder, no proofs of its own). The core checks each answer again from nothing.
+
+- **A hole is an open def, applied to the variables in scope.** So holes in one body and in many defs are the same thing, and one search fills programs and their proofs together. In one question it finds `dbl`, `half` and the proof of `half(dbl(a)) == a` in 25 ms; `mul(a, b) == mul(b, a)` with its six lemmas in 85 ms; and `rev` from the one example `rev([1, 2, 3])` in 11 ms.
+- **A hole is refined only when a test needs it.** The tests are the laws at small values. A test that fails names the holes that it read. The search goes back past all others, and does not try that combination again, also across defs.
+- **What an answer holds.** `none` has the values at which a law is false. When a second body passes too, the answer names an input at which the two differ, so that the caller can add that example. `unknown` has the best body so far and the goals that are left.
+- **Our own proofs, hidden and searched again** (the equations of `Incremental` and what it uses, one at a time, 2,422 in all). No answer was wrong.
+
+| Fuel, in steps | Asked | Found | A found one, half within | A failed one, half within |
+| --- | --- | --- | --- | --- |
+| 30,000 | 485 | 26% | 1 ms | 5 ms |
+| 1,000,000 | 243 | 37% | 2 ms | 65 ms |
+| 10,000,000 | 122 | 35% | 4 to 9 ms | 0.7 s |
+
+More fuel does not help past a million steps, so the search lacks moves, not time. (The samples differ, so 37 and 35 are the same.)
+
+- **Work in chunks until nothing changes** (the owner's idea of 2026-12-24; `rounds.ts` is a first trial). Each open def is asked with little fuel. A proven law wakes only the questions that looked up one of its heads. When none is awake, the book is stable at that fuel, and only then the fuel rises. With 400 proofs open at once it proves 121, the same as rounds that ask all again, with 1,119 questions in place of 1,943, in 7.6 s in place of 12.6 s. Not tried yet: chunks of several defs that split when a part is solved, and join when they come to share a law.
+
 **The order:**
 
 1. The core as a check only, with no proofs: first the trial above (done), then the same in Bend.

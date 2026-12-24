@@ -2,7 +2,7 @@
 S=/tmp/claude-0/s/922549226943/scratchpad; export PATH=$HOME/.elan/bin:$PATH; ulimit -s 1953125; export BUN_JSC_maxPerThreadStackUsage=2000000000
 cd $S/core; python3 mutate.py $1 $2 $3; F=$S/ss/m_$1$3.bendtt
 (cd /home/user/bend-bootstrap; BOOK=$F FRESH=1 CACHE= SHARD=0/1 timeout 100 lake lean src/Shared/scripts/Verdict.lean -- -j 1 --tstack=4194304 >$F.k 2>&1)
-SHOW=100000 SLOW=0 timeout 60 bun core.ts $F >$F.c
+SHOW=100000 SLOW=0 timeout 60 bun run.ts $F >$F.c
 python3 - $F <<'P'
 import re,sys
 F=sys.argv[1]; k={};c={}

@@ -1,10 +1,9 @@
 // The check, on the store. Scratch prototype, no proofs
-import { readFileSync } from "node:fs";
 import { T, R, mk, names, defs, parse, lab, T1, T2, QS, RFL, Q0L, Q1L, Q2L, CAP, N, MARK, freeze, drop, suc, isTup, fst, snd, qt, SL, UL, nm, type Def } from "./store.ts";
-const FILE = process.argv[2]!, BUDGET = Number(process.env.BUDGET ?? 3e6), SHOW = Number(process.env.SHOW ?? 25);
-class Stop extends Error {}
-class No extends Error {}
-const no = (w: string): never => { throw new No(w); };
+let BUDGET = Number(process.env.BUDGET ?? 3e6); export const limit = (n: number) => { BUDGET = n; };
+export class Stop extends Error {}
+export class No extends Error {}
+export const no = (w: string): never => { throw new No(w); };
 let steps = 0; const tick = () => { if (++steps > BUDGET) throw new Stop(); };
 
 // Lossy cache of the operations: (op, a, b, c) -> result
@@ -12,7 +11,7 @@ let gen = 0; const KB = Number(process.env.KB ?? 17), K = new Int32Array(5 << KB
 const slotOf = (o: number, a: number, b: number, c: number) => { let h = Math.imul(a, 0x9e3779b1) ^ Math.imul(b, 0x85ebca6b) ^ Math.imul(c * 8 + o, 0xc2b2ae35); h ^= h >>> 15; return (Math.imul(h, 0x27d4eb2f) >>> (32 - KB)) * 5; };
 
 // t with its free indexes from d on replaced by the values of env, which have no free index
-const inst = (t: number, env: number, d: number): number => {
+export const inst = (t: number, env: number, d: number): number => {
   if (R[((t) << 3) + 4]! <= d) return t;
   const k = (R[(t) << 3]! & 255);
   if (k === T.VAR) { let i = R[((t) << 3) + 1]! - d; while (i-- > 0) env = R[((env) << 3) + 2]!; return R[((env) << 3) + 1]!; }
@@ -38,7 +37,7 @@ const map = (t: number, k: number, f: Op, x: number, d: number): number => {
   return t;
 };
 // the variable v as the index d
-const abst = (t: number, v: number, d: number): number => {
+export const abst = (t: number, v: number, d: number): number => {
   if (t === v) return mk(T.VAR, 0, d);
   if (R[((t) << 3) + 5]! <= R[((v) << 3) + 1]!) return t;
   const s = slotOf(2, t, v, d);
@@ -55,18 +54,37 @@ const pair = (t: number, r: number, d: number): number => {
   tick(); const y = map(t, (R[(t) << 3]! & 255), pair, r, d);
   K[s] = t; K[s + 1] = 0; K[s + 2] = d; K[s + 3] = gen + 3 + r; K[s + 4] = y; return y;
 };
-const env1 = (v: number, e = 0) => mk(T.ENV, 0, v, e);
-const ins1 = (t: number, v: number) => R[((t) << 3) + 4]! ? inst(t, env1(v), 0) : t;
+export const env1 = (v: number, e = 0) => mk(T.ENV, 0, v, e);
+export const ins1 = (t: number, v: number) => R[((t) << 3) + 4]! ? inst(t, env1(v), 0) : t;
 
 // What a def used: 1 the body of the name, 2 its type. The nursery dies with the def, so no result of another def hides a use
 const seen = new Int32Array(1 << 20); let mark = 0; let used: number[] = [];
 const read = (k: number, w: number) => { if (seen[k]! >> 2 !== mark) { seen[k] = mark << 2; } if (!(seen[k]! & w)) { seen[k] |= w; used.push(k * 4 + w); } };
+// Holes: open defs. A run notes which filled ones it used (dep, a set) and which open one stopped it
+export const hole = new Uint8Array(1 << 20);
+const sets: number[][] = [[]], setIx = new Map<string, number>([["", 0]]), uniM = new Map<number, number>();
+export const setOf = (xs: number[]): number => { const s = xs.join(); let i = setIx.get(s); if (i === undefined) { i = sets.length; sets.push(xs); setIx.set(s, i); } return i; };
+export const elems = (s: number): number[] => sets[s]!;
+export const uni = (a: number, b: number): number => {
+  if (a === b || !b) return a; if (!a) return b; if (a > b) { const c = a; a = b; b = c; }
+  const k = a * 0x4000000 + b; let r = uniM.get(k);
+  if (r === undefined) { r = setOf([...new Set([...sets[a]!, ...sets[b]!])].sort((x, y) => x - y)); uniM.set(k, r); } return r;
+};
+export const S = { dep: 0, blk: -1, touch: 0, fixed: false }; // fixed: no hole changes until forget()
+let tDep: number[] = [0], tBlk: number[] = [-1]; export let tainted: number[] = [];
+const taintOf = (t: number) => R[(t << 3) + 7]!;
+const taint = (t: number, d: number, b: number) => { const i = tDep.length; tDep.push(d); tBlk.push(b); R[(t << 3) + 7] = i; tainted.push(t); };
+// after the hole k is open again: forget what used it, from the place p of the list on
+export const untaint = (p: number, k: number): void => {
+  let w = p; for (let i = p; i < tainted.length; i++) { const t = tainted[i]!, x = taintOf(t); if (!x) continue; if (sets[tDep[x]!]!.includes(k)) { R[(t << 3) + 6] = 0; R[(t << 3) + 7] = 0; } else tainted[w++] = t; }
+  tainted.length = w;
+};
 // Evaluation
-const body = new Int32Array(1 << 20).fill(-1), type = new Int32Array(1 << 20).fill(-1);
+export const body = new Int32Array(1 << 20).fill(-1), type = new Int32Array(1 << 20).fill(-1);
 let bookW: number[] = []; // the rows of the book with a weak head
-const takes = (t: number) => { const k = (R[(t) << 3]! & 255); return k === T.LAM || k === T.PRJ || k === T.MAT || k === T.EFQ; };
-const isNode = (t: number) => { if ((R[(t) << 3]! & 255) !== T.APP) return takes(t); const x = R[((t) << 3) + 2]!; if ((R[(x) << 3]! & 255) !== T.VAR && (R[(x) << 3]! & 255) !== T.FVAR) return false; while ((R[(t) << 3]! & 255) === T.APP) t = R[((t) << 3) + 1]!; return takes(t); };
-const live = (q: number) => q !== 0, fld = (r: number, q: number) => r === 1 ? q : r;
+export const takes = (t: number) => { const k = (R[(t) << 3]! & 255); return k === T.LAM || k === T.PRJ || k === T.MAT || k === T.EFQ; };
+export const isNode = (t: number) => { if ((R[(t) << 3]! & 255) !== T.APP) return takes(t); const x = R[((t) << 3) + 2]!; if ((R[(x) << 3]! & 255) !== T.VAR && (R[(x) << 3]! & 255) !== T.FVAR) return false; while ((R[(t) << 3]! & 255) === T.APP) t = R[((t) << 3) + 1]!; return takes(t); };
+export const live = (q: number) => q !== 0, fld = (r: number, q: number) => r === 1 ? q : r;
 const qmin = (a: number, b: number): number => {
   const la = (R[(a) << 3]! & 255) === T.LAB ? R[((a) << 3) + 1]! : -1, lb = (R[(b) << 3]! & 255) === T.LAB ? R[((b) << 3) + 1]! : -1;
   return la === Q2L ? b : lb === Q2L ? a : la === Q0L ? a : lb === Q0L ? b : la === Q1L && lb === Q1L ? a : mk(T.MIN, 0, a, b);
@@ -88,10 +106,26 @@ const jump = (f: number, h: number, xs: number[]): number => {
   const c = Math.min(k, m); xs[n - 1] = suc(k - c, r); xs[n - 3] = suc(m - c, s); return h;
 };
 export let unfolds = 0, whnfs = 0;
-const whnf = (t0: number): number => {
-  const m = R[((t0) << 3) + 6]!; if (m) return m;
-  switch ((R[(t0) << 3]! & 255)) { case T.APP: case T.REF: case T.ANN: case T.LET: case T.RWT: case T.MIN: case T.FVAR: break; default: return t0; }
-  tick(); whnfs++;
+export const whnf = (t0: number): number => {
+  const m = R[(t0 << 3) + 6]!; let h = t0;
+  if (m) {
+    const x = R[(t0 << 3) + 7]!; if (!x) { S.blk = -1; return m; }
+    S.touch++; const b = tBlk[x]!, d = tDep[x]!;
+    if (b < 0 || body[b]! < 0) { S.dep = uni(S.dep, d); S.blk = b; return m; }
+    const d0 = S.dep; S.dep = d; h = ev(m); return done(t0, h, d0); // the hole that stopped it is filled: go on from there
+  }
+  switch (R[t0 << 3]! & 255) { case T.APP: case T.REF: case T.ANN: case T.LET: case T.RWT: case T.MIN: case T.FVAR: break; default: S.blk = -1; return t0; }
+  const d0 = S.dep; S.dep = 0; h = ev(t0); return done(t0, h, d0);
+};
+const done = (t0: number, h: number, d0: number): number => {
+  const k = R[h << 3]! & 255; if (k !== T.APP && k !== T.REF && k !== T.RWT && k !== T.MIN) S.blk = -1;
+  if (t0 < MARK) bookW.push(t0); if (h < MARK) bookW.push(h);
+  const p = t0 << 3, q = h << 3, c = S.dep || S.blk >= 0; R[p + 6] = h; R[p + 7] = 0; if (c) taint(t0, S.dep, S.blk);
+  if (h !== t0) { R[q + 6] = h; R[q + 7] = 0; if (c && (k === T.APP || k === T.REF || k === T.RWT || k === T.MIN)) taint(h, S.dep, S.blk); }
+  S.dep = uni(d0, S.dep); return h;
+};
+const ev = (t0: number): number => {
+  tick(); whnfs++; S.blk = -1;
   let h = t0; const xs: number[] = []; // q and argument, the next one last
   loop: for (;;) switch ((R[(h) << 3]! & 255)) {
     case T.APP: xs.push((R[(h) << 3]! >> 8), R[((h) << 3) + 2]!); h = R[((h) << 3) + 1]!; break;
@@ -101,8 +135,8 @@ const whnf = (t0: number): number => {
     case T.RWT: { const e = whnf(R[((h) << 3) + 1]!); if (e === RFL) { h = R[((h) << 3) + 3]!; break; } if (e !== R[((h) << 3) + 1]!) h = mk(T.RWT, 0, e, R[((h) << 3) + 2]!, R[((h) << 3) + 3]!); break loop; }
     case T.MIN: { const r = qmin(whnf(R[((h) << 3) + 1]!), whnf(R[((h) << 3) + 2]!)); if (r === h || (R[(r) << 3]! & 255) === T.MIN) { h = r; break loop; } h = r; break; }
     case T.REF: {
-      const v = body[R[((h) << 3) + 1]!]!; if (v < 0) break loop; read(R[((h) << 3) + 1]!, 1);
-      const f = fast[R[((h) << 3) + 1]!]!; if (f) { const y = jump(f, h, xs); if (y) { unfolds++; tick(); h = y; break; } }
+      const v = body[R[((h) << 3) + 1]!]!; if (v < 0) { S.blk = -1; if (hole[R[(h << 3) + 1]!]) { S.touch++; S.blk = R[(h << 3) + 1]!; } break loop; } if (hole[R[(h << 3) + 1]!]) { S.touch++; S.dep = uni(S.dep, setOf([R[(h << 3) + 1]!])); } read(R[((h) << 3) + 1]!, 1);
+      const f = fast[R[((h) << 3) + 1]!]!; if (f) { const y = jump(f, h, xs); if (y) { unfolds++; tick(); S.blk = -1; h = y; break; } }
       // the walk of the case tree; ys: the arguments that are left
       let t = v, e = 0; const ys = xs.slice(); let ok = true;
       walk: for (;;) switch ((R[(t) << 3]! & 255)) {
@@ -119,7 +153,7 @@ const whnf = (t0: number): number => {
         default: break walk;
       }
       if (!ok) break loop;
-      unfolds++; tick(); xs.length = 0; for (const y of ys) xs.push(y); h = inst(t, e, 0); break;
+      unfolds++; tick(); S.blk = -1; xs.length = 0; for (const y of ys) xs.push(y); h = inst(t, e, 0); break;
     }
     case T.LAM: { let e = 0; while ((R[(h) << 3]! & 255) === T.LAM && xs.length) { e = env1(xs.pop()!, e); xs.pop(); h = R[((h) << 3) + 1]!; } if (!e) break loop; h = inst(h, e, 0); break; }
     case T.PRJ: { if (!xs.length) break loop; const x = whnf(xs[xs.length - 1]!); if (!isTup(x)) break loop; xs.pop(); const q = xs.pop()!; xs.push(q, snd(x), fld(qt(x), q), fst(x)); h = R[((h) << 3) + 1]!; break; }
@@ -127,13 +161,13 @@ const whnf = (t0: number): number => {
     default: break loop;
   }
   for (let i = xs.length - 1; i > 0; i -= 2) h = mk(T.APP, xs[i - 1], h, xs[i]);
-  if (t0 < MARK) bookW.push(t0); if (h < MARK) bookW.push(h); R[((t0) << 3) + 6] = h; R[((h) << 3) + 6] = h; return h;
+  return h;
 };
 
 // Equality
  export let convs = 0;
-const fv = (l: number, ty: number, v = 0) => mk(T.FVAR, 0, l, ty, v);
-const headOf = (t: number) => { while ((R[(t) << 3]! & 255) === T.APP) t = R[((t) << 3) + 1]!; return t; };
+export const fv = (l: number, ty: number, v = 0) => mk(T.FVAR, 0, l, ty, v);
+export const headOf = (t: number) => { while ((R[(t) << 3]! & 255) === T.APP) t = R[((t) << 3) + 1]!; return t; };
 const spine = (a: number, b: number): boolean => { // calls of one def, argument by argument
   for (;;) {
     if (a === b) return true;
@@ -141,12 +175,12 @@ const spine = (a: number, b: number): boolean => { // calls of one def, argument
     if (!conv(R[((a) << 3) + 2]!, R[((b) << 3) + 2]!)) return false; a = R[((a) << 3) + 1]!; b = R[((b) << 3) + 1]!;
   }
 };
-const conv = (a: number, b: number): boolean => {
+export const conv = (a: number, b: number): boolean => {
   if (a === b) return true;
   if (a > b) { const c = a; a = b; b = c; }
   const s = slotOf(6, a, b, 0); if (K[s] === a && K[s + 1] === b && K[s + 3] === gen + 8) return K[s + 4] === 1;
   tick(); convs++;
-  const r = conv0(a, b); K[s] = a; K[s + 1] = b; K[s + 3] = gen + 8; K[s + 4] = r ? 1 : 0; return r;
+  const h = S.touch, r = conv0(a, b); if (h !== S.touch && !S.fixed) return r; K[s] = a; K[s + 1] = b; K[s + 3] = gen + 8; K[s + 4] = r ? 1 : 0; return r;
 };
 const conv0 = (a: number, b: number): boolean => {
   const ha = headOf(a);
@@ -179,7 +213,7 @@ const qge = (g: number, h: number): boolean => {
 };
 const has = (ks: number, k: number): boolean => { for (; ks; ks = R[((ks) << 3) + 2]!) if (R[((ks) << 3) + 1]! === k) return true; return false; };
 const erase = (ks: number, k: number): number => R[((ks) << 3) + 1]! === k ? R[((ks) << 3) + 2]! : mk(T.KS, 0, R[((ks) << 3) + 1]!, erase(R[((ks) << 3) + 2]!, k));
-const fits = (u: number, t: number): boolean => {
+export const fits = (u: number, t: number): boolean => {
   if (u === t) return true;
   const x = whnf(u), y = whnf(t);
   if (x === y) return true;
@@ -190,12 +224,12 @@ const fits = (u: number, t: number): boolean => {
 };
 
 const TN = "nil env var fvar ref ann let typ min all lam app sig tup prj enu lab mat efq eql rfl rwt ks suc".split(" ");
-const show = (t: number, n: number): string => { const k = (R[(t) << 3]! & 255); if (k === T.REF || k === T.LAB) return "." + names[R[((t) << 3) + 1]!]!.slice(-18); if (k === T.VAR) return "#" + R[((t) << 3) + 1]!; if (k === T.FVAR) return "v" + R[((t) << 3) + 1]! + (R[((t) << 3) + 3]! ? "=" + show(R[((t) << 3) + 3]!, n - 1) : ""); if (!n) return "_"; const s = (x: number) => show(x, n - 1); return "(" + TN[k] + (R[(t) << 3]! >> 8) + " " + (k === T.MAT ? names[R[((t) << 3) + 1]!]!.slice(-9) + " " + s(R[((t) << 3) + 2]!) + " " + s(R[((t) << 3) + 3]!) : [R[((t) << 3) + 1]!, R[((t) << 3) + 2]!, R[((t) << 3) + 3]!].filter((x) => x).map(s).join(" ")) + ")"; };
+export const show = (t: number, n: number): string => { const k = (R[(t) << 3]! & 255); if (k === T.REF || k === T.LAB) return "." + names[R[((t) << 3) + 1]!]!.slice(-18); if (k === T.VAR) return "#" + R[((t) << 3) + 1]!; if (k === T.FVAR) return "v" + R[((t) << 3) + 1]! + (R[((t) << 3) + 3]! ? "=" + show(R[((t) << 3) + 3]!, n - 1) : ""); if (!n) return "_"; const s = (x: number) => show(x, n - 1); return "(" + TN[k] + (R[(t) << 3]! >> 8) + " " + (k === T.MAT ? names[R[((t) << 3) + 1]!]!.slice(-9) + " " + s(R[((t) << 3) + 2]!) + " " + s(R[((t) << 3) + 3]!) : [R[((t) << 3) + 1]!, R[((t) << 3) + 2]!, R[((t) << 3) + 3]!].filter((x) => x).map(s).join(" ")) + ")"; };
 
 // The rules. A term t has its free indexes in env; a type has none
 const kindof = (q: number, k: number) => q === 0 ? T1 : q === 1 ? k : T2;
 const at = (env: number, i: number) => { while (i-- > 0) env = R[((env) << 3) + 2]!; return R[((env) << 3) + 1]!; };
-const infer = (t: number, env: number, l: number): number => {
+export const infer = (t: number, env: number, l: number): number => {
   tick(); const a = R[((t) << 3) + 1]!, b = R[((t) << 3) + 2]!;
   switch ((R[(t) << 3]! & 255)) {
     case T.VAR: return R[((at(env, a)) << 3) + 2]!;
@@ -217,7 +251,7 @@ const infer = (t: number, env: number, l: number): number => {
   return no("an annotated term " + show(t, 4));
 };
 const all = (y: number): number => { const F = whnf(y); return (R[(F) << 3]! & 255) === T.ALL ? F : no("a function type"); };
-const check = (t: number, env: number, l: number, y: number): void => {
+export const check = (t: number, env: number, l: number, y: number): void => {
   tick(); const a = R[((t) << 3) + 1]!, b = R[((t) << 3) + 2]!, q = (R[(t) << 3]! >> 8);
   switch ((R[(t) << 3]! & 255)) {
     case T.LET: { const V = whnf(infer(a, env, l)); if (q === 2) check(V, 0, l, T2); check(b, env1(fv(l, V, inst(a, env, 0)), env), l + 1, y); return; }
@@ -248,7 +282,7 @@ const check = (t: number, env: number, l: number, y: number): void => {
 };
 
 // The live check of a def (bendtt.lean, Termination)
-const usesOf = (t: number, i: number): number => { // at most 2
+export const usesOf = (t: number, i: number): number => { // at most 2
   if (R[((t) << 3) + 4]! <= i) return 0;
   const a = R[((t) << 3) + 1]!, b = R[((t) << 3) + 2]!, q = (R[(t) << 3]! >> 8);
   if ((R[(t) << 3]! & 255) === T.VAR) return a === i ? 1 : 0;
@@ -273,7 +307,7 @@ type Tag = { j: number; p: Path } | null;
 type Pat = { a: Pat; b: Pat } | null;
 type G = { self: number; cols: boolean[]; tags: { t: Tag; up: G["tags"] } | null; hits: { j: number; p: Path; k: number; up: G["hits"] } | null };
 const sameP = (a: Path, b: Path): boolean => { while (a && b) { if (a === b) return true; if (a.b !== b.b) return false; a = a.up; b = b.up; } return a === b; };
-const index = new Int32Array(1 << 20).fill(-1);
+export const index = new Int32Array(1 << 20).fill(-1);
 const steps2 = (p: Path): boolean[] => { const r: boolean[] = []; for (; p; p = p.up) r.push(p.b); return r.reverse(); };
 const ins = (s: boolean[], i: number, p: Pat): Pat => { if (i === s.length) return p; const a = p ? p.a : null, b = p ? p.b : null; return s[i] ? { a, b: ins(s, i + 1, b) } : { a: ins(s, i + 1, a), b }; };
 const patOf = (g: G, j: number): Pat => { let r: Pat = null; for (let t = g.tags; t; t = t.up) if (t.t && t.t.j === j) r = ins(steps2(t.t.p), 0, r); for (let h = g.hits; h; h = h.up) if (h.j === j) r = ins(steps2(h.p), 0, r); return r; };
@@ -337,34 +371,19 @@ const tree = (g: G, ps: L, t: number): boolean => {
   return liveT(g, true, t);
 };
 
-const t0 = performance.now(); parse(readFileSync(FILE)); const t1 = performance.now();
-console.log(`${defs.length} defs, ${N} terms, parse ${(t1 - t0).toFixed(0)} ms, opaque ${defs.filter((d) => d.o).length}`);
-for (const [i, d] of defs.entries()) if (type[d.k]! < 0) { index[d.k] = i; type[d.k] = d.T; if (!d.o) body[d.k] = d.v; }
-const nice = (k: number) => names[k]!.replaceAll("_2f_", "/").replaceAll("_3a_", ":").replaceAll("__", "_");
-const uses: [number, Int32Array, number][] = []; const bad: string[] = []; const time: [number, string, number][] = []; let found = 0;
-const [FROM, TO] = [Number(process.env.FROM ?? 0), Number(process.env.TO ?? defs.length)];
-const ONLY = process.env.ONLY;
-freeze(); const ROOM = Number(process.env.ROOM ?? 0); let drops = 0, peak = 0, liveMs = 0;
-const clear = () => { for (const t of bookW) R[((t) << 3) + 6] = 0; bookW = []; gen += 16; drop(); drops++; };
-const one = (d: Def) => {
-  peak = Math.max(peak, N); if (N > MARK + ROOM) clear();
-  steps = 0; mark++; used = []; const s = performance.now(); let why = "";
-  try { check(d.T, 0, 0, T1); check(d.v, 0, 0, d.T); const tl = performance.now(); if (!tree({ self: index[d.k]!, cols: [], tags: null, hits: null }, null, d.v)) no("live"); liveMs += performance.now() - tl; found++; } catch (e) { why = e instanceof Stop ? "FUEL" : e instanceof No ? "NO " + e.message : String(e); if (!(e instanceof Stop || e instanceof No)) why = "ERR " + why.slice(0, 100); }
-  const ms = performance.now() - s; uses.push([d.k, Int32Array.from(used), ms]); time.push([ms, nice(d.k), steps]); if (why) bad.push(`${nice(d.k)} ${why} ${ms.toFixed(0)} ms`);
-};
-const [SI, SN] = (process.env.SHARD ?? "0/1").split("/").map(Number) as [number, number];
-const todo = defs.slice(FROM, TO).filter((d, i) => i % SN === SI).filter((d) => !ONLY || nice(d.k) === ONLY);
-for (const d of todo) if (!d.o) one(d);
-if (todo.some((d) => d.o)) { clear(); for (const d of defs) body[d.k] = d.v; for (const d of todo) if (d.o) one(d); }
-const t2 = performance.now();
-console.log(`check ${(t2 - t1).toFixed(0)} ms: found ${found}, bad ${bad.length}; drops ${drops}, terms ${N} (most ${peak}), weak heads ${whnfs}, unfolds ${unfolds}, comparisons ${convs}, live ${liveMs.toFixed(0)} ms`);
-for (const b of bad.slice(0, SHOW)) console.log("BAD", b);
-time.sort((a, b) => b[0] - a[0]); for (const [ms, k, s] of time.slice(0, Number(process.env.SLOW ?? 6))) console.log("slow", ms.toFixed(0), "ms", s, k);
 
-if (process.env.READS) {
-  const by = [new Map<number, [number, number]>(), new Map<number, [number, number]>()]; let nb = 0, nt = 0;
-  for (const [, u, ms] of uses) for (const x of u) { const w = (x & 3) - 1, k = x >> 2; w ? nt++ : nb++; const e = by[w]!.get(k) ?? [0, 0]; e[0]++; e[1] += ms; by[w]!.set(k, e); }
-  console.log("uses of a body", nb, "of a type", nt);
-  for (const w of [0, 1]) { const own = new Map(uses.map(([k, , ms]) => [k, ms])); const c = uses.map(([k]) => { const e = by[w]!.get(k) ?? [0, 0]; return [e[0] + 1, e[1] + own.get(k)!, k] as const; }).sort((a, b) => a[1] - b[1]); const p = (q: number) => { const x = c[Math.min(c.length - 1, Math.floor(c.length * q))]!; return `${x[0]} defs ${x[1].toFixed(1)} ms`; };
-    console.log(w ? "a new type:" : "a new body:", "half", p(.5), "| 90%", p(.9), "| 99%", p(.99), "| most", p(1), nice(c[c.length - 1]![2]), "| mean ms", (c.reduce((s, x) => s + x[1], 0) / c.length).toFixed(1)); }
-}
+export const load = (s: Uint8Array): void => {
+  parse(s);
+  for (const [i, d] of defs.entries()) if (type[d.k]! < 0) { index[d.k] = i; type[d.k] = d.T; if (!d.o) body[d.k] = d.v; }
+};
+export const clear = () => { for (const t of bookW) { R[(t << 3) + 6] = 0; R[(t << 3) + 7] = 0; } bookW = []; tainted.length = 0; tDep.length = 1; tBlk.length = 1; gen += 16; drop(); };
+export const spend = (n: number) => { steps += n; tick(); };
+export const begin = () => { steps = 0; mark++; used = []; };
+export const count = () => ({ steps, used, whnfs, unfolds, convs });
+export const isLive = (d: number, v: number) => tree({ self: index[d]!, cols: [], tags: null, hits: null }, null, v);
+
+// forgets all that used a hole
+export const forget = (): void => { for (const t of tainted) { R[(t << 3) + 6] = 0; R[(t << 3) + 7] = 0; } tainted.length = 0; gen += 16; };
+
+// forgets each weak head, and keeps the terms
+export const clearKeep = (): void => { for (const t of bookW) { R[(t << 3) + 6] = 0; R[(t << 3) + 7] = 0; } bookW = []; for (let i = MARK; i < N; i++) { R[(i << 3) + 6] = 0; R[(i << 3) + 7] = 0; } tainted.length = 0; gen += 16; };

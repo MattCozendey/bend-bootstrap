@@ -5,6 +5,8 @@ export const CAP = 1 << 26; export const R = new Int32Array(CAP * 8);
 let BB = 23, BH = new Int32Array(1 << BB);           // the finder of the book, which no check changes
 let HB = 13, H = new Int32Array(1 << HB);            // the finder of the nursery
 export let N = 1, MARK = CAP;                        // from MARK on: the nursery
+export class Full extends Error {}
+let room = CAP; export const setRoom = (n: number) => { room = Math.min(CAP, N + n); };
 export let SL = -1, UL = -1;
 const mx = Math.max, dn = (n: number, k: number) => n > k ? n - k : 0;
 const mix = (t: number, a: number, b: number, c: number): number => {
@@ -35,8 +37,8 @@ export const mk = (t: number, q = 0, a = 0, b = 0, c = 0): number => {
   }
   let g = -1;
   if (m < MARK) for (g = x >>> (32 - BB); ; g = (g + 1) & ((1 << BB) - 1)) { const i = BH[g]!; if (i === 0) break; const o = i << 3; if (R[o + 1] === a && R[o + 2] === b && R[o] === w && R[o + 3] === c) return i; }
-  const i = N++, o = i << 3; if (N >= CAP) throw new Error("store full");
-  R[o] = w; R[o + 1] = a; R[o + 2] = b; R[o + 3] = c; R[o + 4] = l; R[o + 5] = f; R[o + 6] = 0;
+  const i = N++, o = i << 3; if (N >= room) throw new Full("store full");
+  R[o] = w; R[o + 1] = a; R[o + 2] = b; R[o + 3] = c; R[o + 4] = l; R[o + 5] = f; R[o + 6] = 0; R[o + 7] = 0;
   if (MARK === CAP) { BH[g] = i; return i; }
   H[h] = i; if ((i - MARK) * 2 > 1 << HB) { // twice as large
     HB++; H = new Int32Array(1 << HB); for (let j = MARK; j < N; j++) { const p = j << 3; let k = mix(R[p]!, R[p + 1]!, R[p + 2]!, R[p + 3]!) >>> (32 - HB); while (H[k]) k = (k + 1) & ((1 << HB) - 1); H[k] = j; }
