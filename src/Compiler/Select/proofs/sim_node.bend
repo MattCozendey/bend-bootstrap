@@ -226,11 +226,17 @@ def space(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h),
 def Flats(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>) -> Data:
   Gc.And(Gc.Le(Ss.Fix.max(x), U32.to_nat(Gc.Pages.most())), Gc.And({Gc.State.max(Ss.Here.state(h)) == Ss.Fix.max(x) : Nat}, A.Flat.is(Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), ds, Ss.Fix.max(x))))
 
+def flats.in(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, most: Gc.Le(Ss.Fix.max(x), U32.to_nat(Gc.Pages.most())), e: {Gc.State.max(Ss.Here.state(h)) == Ss.Fix.max(x) : Nat}, isf: A.Flat.is(Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), ds, Ss.Fix.max(x))) -> Flats(x, h, ds):
+  (most, (e, isf))
+
+def fix.max(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {max == Ss.Fix.max(Ss.Fix{y, q, max, st, ps}) : Nat}:
+  {==}
+
 def flats.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, live: Hp.Live(y, q, max, r, g, new, old), +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), f: Ah.Flats(m, max)) ->
   Hp.Ex(List<&2, A.Blk>, ds => Flats(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}, ds)):
   (_, (_, e)) = live
   (+ds, isf) = f
-  (ds, (most, (e, isf)))
+  (ds, flats.in(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}, ds, (%fix.max(y, q, max, st, ps) : Gc.Le(_, U32.to_nat(Gc.Pages.most())); most), e, isf))
 
 def flats(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h)) -> Hp.Ex(List<&2, A.Blk>, ds => Flats(x, h, ds)):
   match x h:

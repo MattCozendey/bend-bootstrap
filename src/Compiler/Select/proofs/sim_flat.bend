@@ -112,9 +112,12 @@ def goes.at(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: 
     case Nt.State{+n, +hs, +p2, +a2, +ans} Tuple{only, Tuple{e1, Tuple{e2, Tuple{e3, d}}}}:
       goes.of(y, q, max, st, ps, fine, m, r, p, a, oks, new, old, live, n, hs, p2, a2, ans, ds, xs, from, most, only, e1, e2, e3, d, to, more)
 
+def fix.max(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Ss.Fix.max(Ss.Fix{y, q, max, st, ps}) == max : Nat}:
+  {==}
+
 # LAW: a function of arrays leaves such a heap
 def goes(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h), +t: Nt.State, +ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +from: A.Flat.is(Nt.Mem.get(Here.mem(h), Nt.Flat.at()), ds, Ss.Fix.max(x)),
   +most: Gc.Le(Ss.Fix.max(x), U32.to_nat(Gc.Pages.most())), mv: As.Moves(Ss.Here.state(h), t), to: A.Flat.is(Nt.State.flat(t), xs, Ss.Fix.max(x)), more: A.Dir.after(ds, xs)) -> After(x, h, t, xs):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, Hp.Eng{+p, +a, +oks}, +new, +old}:
-      goes.at(y, q, max, st, ps, layout, m, r, p, a, oks, new, old, Sh.live.out(y, q, max, st, ps, m, r, Hp.Eng{p, a, oks}, new, old, live), t, ds, xs, from, most, mv, to, more)
+      goes.at(y, q, max, st, ps, layout, m, r, p, a, oks, new, old, Sh.live.out(y, q, max, st, ps, m, r, Hp.Eng{p, a, oks}, new, old, live), t, ds, xs, from, (%fix.max(y, q, max, st, ps) : Gc.Le(_, U32.to_nat(Gc.Pages.most())); most), mv, to, more)

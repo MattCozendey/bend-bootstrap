@@ -59,9 +59,12 @@ def pick.le(c: Bool, +lim: Word(64n), +u: U32, +e: {Cmp.is_le(Word.cmp(64n, lim,
     case False{}:
       K.le.refl(U32.to_nat(u))
 
+def limit.pick(+lim: Word(64n)) -> {U32.to_nat(Bool.pick(U32, Cmp.is_le(Word.cmp(64n, lim, Ex.Wasm.w64(65536))), Ex.Wasm.u32(lim), 65536)) == Limit(lim) : Nat}:
+  {==}
+
 # a memory gets no more pages than any may have
 def limit.few(+lim: Word(64n)) -> A.Few(Limit(lim)):
-  pick.le(Cmp.is_le(Word.cmp(64n, lim, Ex.Wasm.w64(65536))), lim, 65536, {==})
+  A.few.in(Limit(lim), (%limit.pick(lim) : {Nat.is_le(_, U32.to_nat(65536)) == True{} : Bool}; pick.le(Cmp.is_le(Word.cmp(64n, lim, Ex.Wasm.w64(65536))), lim, 65536, {==})))
 
 # Within the limit
 # ----------------
