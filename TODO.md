@@ -142,7 +142,45 @@ The trial has done its work: the last moves added almost nothing (117 to 118 of 
 - Lemmas that the search makes itself, from a stuck goal or from two defs that act alike.
 - Near misses in the answer. Now it says how many tests the best body passes, and not at which input it fails first.
 
-- **Work in chunks until nothing changes** (the owner's idea of 2026-12-24; `rounds.ts` is a first trial). Each open def is asked with little fuel. A proven law wakes only the questions that looked up one of its heads. When none is awake, the book is stable at that fuel, and only then the fuel rises. With 400 proofs open at once, waking proved as many as rounds that ask all again, with 1,119 questions in place of 1,943. The present search proves 160 of the 400 in 10 s. Not tried yet: chunks of several defs that split when a part is solved, and join when they come to share a law.
+**The theory of chunks** (the owner's, 2026-12-24). This is a hypothesis to think with, and not a design to follow. Take what was seen, doubt the rest, and bring your own ideas.
+
+The theory, in two parts:
+
+- **Reduce in chunks until nothing changes.** Work on chunks of defs, not on the whole book. When a chunk shrinks enough, new chunks are likely to be born from what is left. So the whole program gets smaller step by step, lazily.
+- **Search is a bounded enumeration, symbolic where that is possible, of nested chunks of a guessed size.** The searchers estimate as well as they can, so "optimal" is always an approximation.
+
+What was seen (`rounds.ts` and `chunk.ts`; 30,000 steps for each question, two groups of 300 neighbouring proofs, all open at once):
+
+| How the 300 are asked | Group 1 | Group 2 |
+| --- | --- | --- |
+| Each alone, none may use another | 83 | 85 |
+| As a chunk, in the order of the book | 88 | 89 |
+| As a chunk, last def first, woken by what gets proven | 90 | 89 |
+| All others given as proven (the most that this search could get) | 98 | 97 |
+
+- **Proofs open the way for others.** The chunk wins back about a third to a half of what is lost when the helpers are open too.
+- **The order hardly matters for the result,** but it does for the cost: the last row but one took 608 and 560 questions in place of 300. Waking only those who looked for a law took 1,119 questions in place of 1,943 on 400 proofs, for the same result.
+- **Different defs get stuck on the same goals.** The 217 defs of group 1 that were not proven left 196 different goals. 108 of those are left in two defs or more, and they touch 174 of the 217. In group 2 it is 97 of 161, and 179 of 215. This looks like the birth of new chunks. Beware: many of these goals come from one popular law that all neighbours try, some are false (`False{} == True{}` is the most common), and none was solved as a chunk of its own yet.
+- **More fuel for one goal stops to help early** (the table above). Here a chunk is still one def, with a fixed share of fuel for each pass. No chunk had several defs, a guessed size, or a split.
+
+Ideas, all untested. Use, change or drop them:
+
+- **What is left is the name of a chunk.** Reduce a goal as far as it goes, and give its variables standard names. Two defs with the same rest are then one chunk, found by one compare. Rests that are only alike have a common shape (anti-unification): a law with holes, which could solve them all.
+- **Chunks split and join by what they wait for.** Goals that share no hole and no open law are apart, and can go to different workers. Two chunks that wait for the same thing are one.
+- **Guess the size, and be wrong cheaply.** Give little, then twice as much, and so on, with a restart. The sum stays within a small factor of the right guess, without knowing it. A better guess can come from alike chunks that are done.
+- **Pay for what a chunk may unlock,** and not only for its own chance: (chance to solve it) × (how many wait for it) / (cost).
+- **What only grows can be shared without locks.** Proven laws, false goals and combinations that are ruled out are true for all, in any order. So a swarm could merge them freely and still end at the same place. "Not found with this fuel" is not such a fact: it needs its fuel, and the laws that were there, beside it.
+- **A solved chunk becomes one step.** Its law stands for all the work in it, so the next level up has shorter proofs. Levels could build on levels.
+- **Perhaps it is all one loop.** A check is a chunk with no holes, an edit is a chunk that grew again, and a faster body for a def is a hole with the law "equal to the old one". If so, the checker, the synth, the incremental engine and the supercompiler could share one engine and one queue. Two defs that act alike (`like.ts`) would be chunks that may merge.
+
+Questions that would decide it:
+
+- Does a goal that many defs share, solved once as its own chunk, prove more defs for the same total fuel?
+- Does a chunk with several defs beat the same defs one by one, for the same total fuel?
+- How far is a guessed size from the best fixed size, measured afterwards?
+- Do the chunks keep getting smaller on the whole book, or does the work stop at a hard core? What is in that core?
+
+If the answers are no, the theory is wrong for us, and that is worth to know early and cheaply.
 
 **The order:**
 

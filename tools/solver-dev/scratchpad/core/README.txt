@@ -5,7 +5,7 @@ store.ts    the terms, each once, in rows of 8 words, and the parser of the text
 core.ts     the check: weak heads, equality, the rules, and the live check of bendtt.lean
 run.ts      checks a book
 synth.ts    the search over open defs. bench.ts hides proofs of a book and finds them again; rounds.ts opens many at
-            once, and works until nothing changes. rank.ts measures the order of the laws; like.ts finds defs that act alike. lab/ has a small book and questions on it; lab/make.sh makes its text
+            once, and works until nothing changes. rank.ts measures the order of the laws; like.ts finds defs that act alike. chunk.ts asks neighbours alone, as a chunk, and with all others given. lab/ has a small book and questions on it; lab/make.sh makes its text
 mutate.py   damages random defs of a book; diff.sh compares the kernel and the core on them. Set their paths first.
 
   ulimit -s 1953125; export BUN_JSC_maxPerThreadStackUsage=2000000000

@@ -289,6 +289,7 @@ const lawsOf = (m: Map<number, number[]>, h: number, root: number): number[] => 
 export const headsOf = (k: number): number[] => { const hs: number[] = []; let z = typeOf.get(k)!; for (; tg(z) === T.ALL; z = a2(z)) { const X = a1(z); if (tg(X) === T.EQL) hs.push(headRef(a1(X)), headRef(a2(X))); } if (tg(z) === T.EQL) hs.push(headRef(a1(z)), headRef(a2(z))); else hs.push(headRef(z)); return hs.filter((h) => h >= 0); }; let rulesOf = new Map<number, Rule>();
 const ruleFor = (k: number): Rule => { let r = rulesOf.get(k); if (!r) { r = openRule(ref(k), typeOf.get(k)!, false, nice(k)); rulesOf.set(k, r); } return r; };
 let failed = new Map<string, number>(), proven = new Map<string, number>(), stuck: { p: P; d: number }[] = [];
+export let leftOver: { text: string; size: number }[] = [];
 export const stat = { goals: 0, replays: 0, hits: 0, fills: 0, cuts: 0, jumps: 0, tests: 0, cands: 0 };
 const symm = (e: number, a: number, b: number, D: number) => mk(T.ANN, 0, mk(T.RWT, 0, e, mk(T.EQL, 0, mk(T.VAR, 0, 1), a, D), RFL), mk(T.EQL, 0, b, a, D));
 let circle = 0;
@@ -612,16 +613,17 @@ export const solve = (q: Q, laws: number[], show: (t: number) => string): A => {
       other = differ(first.done, done); return other ? null : { s: setOf(all), cut: true };
     } finally { progs.forEach((k, i) => { body[k] = keep[i]!; }); clearSoft(); S.fixed = false; }
   };
+  const keepLeft = () => { const seen = new Set<number>(); leftOver = []; for (const { p } of stuck) { if (seen.has(p.G) || seen.size >= 400) continue; seen.add(p.G); if (size(p.G, 120) >= 120) continue; const used = p.ctx.filter((v) => occurs(p.G, v.v)); let g = p.G; used.forEach((v, i) => { g = repl(g, v.v, fv(900000 + i, a2(v.v))); }); leftOver.push({ text: pretty(g), size: size(g, 120) }); } };
   const goalNotes = () => { const seen = new Set<number>(); for (const { p } of stuck.sort((x, y) => y.d - x.d)) { if (seen.has(p.G) || seen.size >= 3) continue; seen.add(p.G); notes.push(`left to prove: ${show(p.G)}` + (p.ctx.length ? `  with ${p.ctx.map((v) => show(v.v) + " : " + show(ty(v))).join(", ")}` : "")); } };
   try {
     for (;; L += 1) {
       const r = go(0); const f = first as { done: [number, number][] } | null; if (f && (!r || L > 12 || !r.cut)) return { kind: "found", bodies: f.done, why: other && "not pinned down: " + other, notes }; if (!r) return { kind: "found", bodies: done, why: "", notes };
-      if (r.s === 0 && !r.cut) { const t = tests.find((t) => runTest(t) === 1); goalNotes(); return { kind: t ? "none" : "unknown", bodies: [], why: t ? `${nice(t.law)} is false at ${t.at.map(show).join(", ") || "()"}: ${show(norm(t.a))} is not ${show(norm(t.b))}` : "no body passes the tests", notes }; }
+      if (r.s === 0 && !r.cut) { const t = tests.find((t) => runTest(t) === 1); goalNotes(); keepLeft(); return { kind: t ? "none" : "unknown", bodies: [], why: t ? `${nice(t.law)} is false at ${t.at.map(show).join(", ") || "()"}: ${show(norm(t.a))} is not ${show(norm(t.b))}` : "no body passes the tests", notes }; }
       if (!progs.length || near.length > 40) break;
       nogoods = new Map([...nogoods].map(([k, n]) => [k, n.filter((x) => !x.cut)]));
     }
-    goalNotes();
-  } catch (e) { if (!(e instanceof Stop || e instanceof Full || e instanceof RangeError)) throw e; setRoom(1e9); notes.push(`the fuel ended at size ${L}`); limit(1e12); const f = first as { done: [number, number][] } | null; if (f) return { kind: "found", bodies: f.done, why: other && "not pinned down: " + other, notes }; if (stuck.length) goalNotes(); }
+    goalNotes(); keepLeft();
+  } catch (e) { if (!(e instanceof Stop || e instanceof Full || e instanceof RangeError)) throw e; setRoom(1e9); notes.push(`the fuel ended at size ${L}`); limit(1e12); const f = first as { done: [number, number][] } | null; if (f) return { kind: "found", bodies: f.done, why: other && "not pinned down: " + other, notes }; if (stuck.length) { goalNotes(); keepLeft(); } }
   return { kind: "unknown", bodies: best, why: near[0] ?? `the best partial passes ${Math.max(0, bestDepth)} of ${tests.length} tests`, notes };
 };
 // drops what a weak head of the book remembers of the filled bodies
