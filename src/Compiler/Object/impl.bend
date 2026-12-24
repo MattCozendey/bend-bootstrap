@@ -684,7 +684,7 @@ def Emit.goto(+t: U32, +ctx: Ctx, +d: U32, o: Out) -> Out:
   +k = U32.sub(t, 2)
   +base = U32.sub(U32.sub(d, 1), k)
   Out.bytes([116, 2, 15, 11, 72, 137, 236, 93, 67, 255, 36, 30],
-    Out.u32(k, Out.bytes([77, 59, 95, 80, 114, 2, 15, 11, 73, 193, 227, 4, 75, 129, 124, 30, 8],
+    Out.u32(t, Out.bytes([77, 59, 95, 80, 114, 2, 15, 11, 73, 193, 227, 4, 75, 129, 124, 30, 8],
       Shift.if(base, k, ctx,
         X.mov32(R.r11(), R.r11(), Load.slot(ctx, U32.sub(d, 1), R.r11(),
           Copy.args.over(k, base, ctx, o)))))))
@@ -1070,7 +1070,7 @@ def Parts.bytes(ps: List<&2, Part>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2,
 def Body.bytes(b: Body, +t: Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match b:
     case Body{ty, +size, ps}:
-      Four(U32.from_nat(size), Four(Nat.hi32(size), Four(Body.arity(ty), Four(0, Parts.bytes(ps, t, r)))))
+      Four(U32.from_nat(size), Four(Nat.hi32(size), Four(ty, Four(0, Parts.bytes(ps, t, r)))))
 
 def Body.room(b: Body) -> Nat:
   match b:

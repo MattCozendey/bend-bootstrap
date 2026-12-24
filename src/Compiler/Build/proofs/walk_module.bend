@@ -68,7 +68,7 @@ def drop.ph0(+lo: U32, +hi: U32, +r: Bs()) -> {List.drop(&2, Word(8n), Md.Elf.ph
 def drop.ph1(+memsz: U32, +r: Bs()) -> {List.drop(&2, Word(8n), Md.Elf.ph1(memsz, r), 56n) == r : Bs()}:
   Kt.drop.zero(Word(8n), r)
 
-def drop.pre(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.pre(r), 30n) == r : Bs()}:
+def drop.pre(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.pre(r), 20n) == r : Bs()}:
   Kt.drop.zero(Word(8n), r)
 
 def drop.u32(+w: U32, +r: Bs()) -> {List.drop(&2, Word(8n), Md.Put.u32(w, r), 4n) == r : Bs()}:
@@ -125,10 +125,10 @@ def drop.p15(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post.p15(r), 64n) == 
 def drop.p16(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post.p16(r), 64n) == r : Bs()}:
   Kt.drop.zero(Word(8n), r)
 
-def drop.p17(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post.p17(r), 31n) == r : Bs()}:
+def drop.p17(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post.p17(r), 11n) == r : Bs()}:
   Kt.drop.zero(Word(8n), r)
 
-def drop.post(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post(r), 1119n) == r : Bs()}:
+def drop.post(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post(r), 1099n) == r : Bs()}:
   +r17 = Md.Stub.post.p17(r)
   +r16 = Md.Stub.post.p16(r17)
   +r15 = Md.Stub.post.p15(r16)
@@ -147,26 +147,26 @@ def drop.post(+r: Bs()) -> {List.drop(&2, Word(8n), Md.Stub.post(r), 1119n) == r
   +r2 = Md.Stub.post.p2(r3)
   +r1 = Md.Stub.post.p1(r2)
   +r0 = Md.Stub.post.p0(r1)
-  drop.step(64n, 1055n, r0, r1, r, drop.p0(r1),
-    drop.step(64n, 991n, r1, r2, r, drop.p1(r2),
-      drop.step(64n, 927n, r2, r3, r, drop.p2(r3),
-        drop.step(64n, 863n, r3, r4, r, drop.p3(r4),
-          drop.step(64n, 799n, r4, r5, r, drop.p4(r5),
-            drop.step(64n, 735n, r5, r6, r, drop.p5(r6),
-              drop.step(64n, 671n, r6, r7, r, drop.p6(r7),
-                drop.step(64n, 607n, r7, r8, r, drop.p7(r8),
-                  drop.step(64n, 543n, r8, r9, r, drop.p8(r9),
-                    drop.step(64n, 479n, r9, r10, r, drop.p9(r10),
-                      drop.step(64n, 415n, r10, r11, r, drop.p10(r11),
-                        drop.step(64n, 351n, r11, r12, r, drop.p11(r12),
-                          drop.step(64n, 287n, r12, r13, r, drop.p12(r13),
-                            drop.step(64n, 223n, r13, r14, r, drop.p13(r14),
-                              drop.step(64n, 159n, r14, r15, r, drop.p14(r15),
-                                drop.step(64n, 95n, r15, r16, r, drop.p15(r16),
-                                  drop.step(64n, 31n, r16, r17, r, drop.p16(r17), drop.p17(r))))))))))))))))))
+  drop.step(64n, 1035n, r0, r1, r, drop.p0(r1),
+    drop.step(64n, 971n, r1, r2, r, drop.p1(r2),
+      drop.step(64n, 907n, r2, r3, r, drop.p2(r3),
+        drop.step(64n, 843n, r3, r4, r, drop.p3(r4),
+          drop.step(64n, 779n, r4, r5, r, drop.p4(r5),
+            drop.step(64n, 715n, r5, r6, r, drop.p5(r6),
+              drop.step(64n, 651n, r6, r7, r, drop.p6(r7),
+                drop.step(64n, 587n, r7, r8, r, drop.p7(r8),
+                  drop.step(64n, 523n, r8, r9, r, drop.p8(r9),
+                    drop.step(64n, 459n, r9, r10, r, drop.p9(r10),
+                      drop.step(64n, 395n, r10, r11, r, drop.p10(r11),
+                        drop.step(64n, 331n, r11, r12, r, drop.p11(r12),
+                          drop.step(64n, 267n, r12, r13, r, drop.p12(r13),
+                            drop.step(64n, 203n, r13, r14, r, drop.p13(r14),
+                              drop.step(64n, 139n, r14, r15, r, drop.p14(r15),
+                                drop.step(64n, 75n, r15, r16, r, drop.p15(r16),
+                                  drop.step(64n, 11n, r16, r17, r, drop.p16(r17), drop.p17(r))))))))))))))))))
 
-def drop.head(+n: Nat, +size: Nat, +x: Bs()) -> {List.drop(&2, Word(8n), Md.Module.code(n, size, x), 206n) == Md.Put.u32(U32.from_nat(n), Md.Stub.post(Md.Elf.pad(x))) : Bs()}:
-  +full = Nat.add(2048n, size)
+def drop.head(+n: Nat, +size: Nat, +x: Bs()) -> {List.drop(&2, Word(8n), Md.Module.code(n, size, x), 196n) == Md.Put.u32(U32.from_nat(n), Md.Stub.post(Md.Elf.pad(x))) : Bs()}:
+  +full = Nat.add(size, 2048n)
   +lo = U32.from_nat(full)
   +hi = Md.Nat.hi32(full)
   +nu = U32.from_nat(n)
@@ -175,18 +175,18 @@ def drop.head(+n: Nat, +size: Nat, +x: Bs()) -> {List.drop(&2, Word(8n), Md.Modu
   +s2 = Md.Elf.ph1(Md.Bss.memsz(nu), s3)
   +s1 = Md.Elf.ph0(lo, hi, s2)
   +s0 = Md.Elf.ehdr(s1)
-  drop.step(64n, 142n, s0, s1, t, drop.ehdr(s1),
-    drop.step(56n, 86n, s1, s2, t, drop.ph0(lo, hi, s2),
-      drop.step(56n, 30n, s2, s3, t, drop.ph1(Md.Bss.memsz(nu), s3), drop.pre(t))))
+  drop.step(64n, 132n, s0, s1, t, drop.ehdr(s1),
+    drop.step(56n, 76n, s1, s2, t, drop.ph0(lo, hi, s2),
+      drop.step(56n, 20n, s2, s3, t, drop.ph1(Md.Bss.memsz(nu), s3), drop.pre(t))))
 
 def drop.body(+n: Nat, +size: Nat, +x: Bs()) -> {List.drop(&2, Word(8n), Md.Module.code(n, size, x), 2048n) == x : Bs()}:
   +nu = U32.from_nat(n)
   +p = Md.Elf.pad(x)
   +q = Md.Stub.post(p)
   +t = Md.Put.u32(nu, q)
-  drop.step(206n, 1842n, Md.Module.code(n, size, x), t, x, drop.head(n, size, x),
-    drop.step(4n, 1838n, t, q, x, drop.u32(nu, q),
-      drop.step(1119n, 719n, q, p, x, drop.post(p), drop.times(719n, 0, x))))
+  drop.step(196n, 1852n, Md.Module.code(n, size, x), t, x, drop.head(n, size, x),
+    drop.step(4n, 1848n, t, q, x, drop.u32(nu, q),
+      drop.step(1099n, 749n, q, p, x, drop.post(p), drop.times(749n, 0, x))))
 
 # Modules of slots
 # ----------------
@@ -241,7 +241,7 @@ def slots.read(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: 
   +fn = {Nw.fits.part(11n, 32n, F.len(tx), hs) : {Nw.fits(32n, F.len(tx)) == True{} : Bool}}
   +after = Md.Stub.post(Md.Elf.pad(body))
   %Equal.sym(Bs(), Nu.Slots.module(ss, rt, ps, l), md, module.is(ss, rt, ps, l)) : {Sp.Module.functions(_) == Some{Sp.Slots.functions(ss, rt, ps, l)} : Fs()}
-  %Equal.sym(Bs(), List.drop(&2, Word(8n), md, 206n), Md.Put.u32(U32.from_nat(n), after), drop.head(n, sz, body)) :
+  %Equal.sym(Bs(), List.drop(&2, Word(8n), md, 196n), Md.Put.u32(U32.from_nat(n), after), drop.head(n, sz, body)) :
     {Maybe.bind(&2, Dc.Wasm.Decoded<U32>, List<&2, Sp.Function>, Sp.Read.u32(_), x => Sp.Module.functions.go(x, List.drop(&2, Word(8n), md, 2048n))) == Some{Sp.Slots.functions(ss, rt, ps, l)} : Fs()}
   %Equal.sym(Bs(), List.drop(&2, Word(8n), md, 2048n), body, drop.body(n, sz, body)) :
     {Maybe.bind(&2, Dc.Wasm.Decoded<U32>, List<&2, Sp.Function>, Sp.Read.u32(Md.Put.u32(U32.from_nat(n), after)), x => Sp.Module.functions.go(x, _)) == Some{Sp.Slots.functions(ss, rt, ps, l)} : Fs()}

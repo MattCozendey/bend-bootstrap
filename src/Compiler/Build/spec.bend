@@ -265,7 +265,7 @@ def Module.functions.go(r: Dc.Wasm.Decoded<U32>, body: List<&2, Word(8n)>) -> Ma
 
 # the functions of the ELF64 module with the bytes p, in the order of their numbers
 def Module.functions(+p: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Function>>:
-  Maybe.bind(&2, Dc.Wasm.Decoded<U32>, List<&2, Function>, Read.u32(List.drop(&2, Word(8n), p, 206n)), r => Module.functions.go(r, List.drop(&2, Word(8n), p, 2048n)))
+  Maybe.bind(&2, Dc.Wasm.Decoded<U32>, List<&2, Function>, Read.u32(List.drop(&2, Word(8n), p, 196n)), r => Module.functions.go(r, List.drop(&2, Word(8n), p, 2048n)))
 
 # Functions of a book
 # -------------------

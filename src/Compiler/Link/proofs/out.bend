@@ -904,14 +904,14 @@ def pure.goto(+t: U32, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out) -> Pure(o, Ob.Emit.got
   +o3 = Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), o2)
   +o4 = Ob.Shift.if(base, k, ctx, o3)
   +o5 = Ob.Out.bytes([77, 59, 95, 80, 114, 2, 15, 11, 73, 193, 227, 4, 75, 129, 124, 30, 8], o4)
-  +o6 = Ob.Out.u32(k, o5)
+  +o6 = Ob.Out.u32(t, o5)
   +o7 = Ob.Out.bytes([116, 2, 15, 11, 72, 137, 236, 93, 67, 255, 36, 30], o6)
   pure.then(o, o1, o7, 53n, 171n, pure.copy_args_over(k, base, ctx, o),
     pure.then(o1, o2, o7, 15n, 156n, pure.load_slot(ctx, U32.sub(d, 1), Ob.R.r11(), o1),
       pure.then(o2, o3, o7, 3n, 153n, pure.mov32(Ob.R.r11(), Ob.R.r11(), o2),
         pure.then(o3, o4, o7, 120n, 33n, pure.shift_if(base, k, ctx, o3),
           pure.then(o4, o5, o7, 17n, 16n, pure.bytes([77, 59, 95, 80, 114, 2, 15, 11, 73, 193, 227, 4, 75, 129, 124, 30, 8], o4),
-            pure.then(o5, o6, o7, 4n, 12n, pure.u32(k, o5), pure.bytes([116, 2, 15, 11, 72, 137, 236, 93, 67, 255, 36, 30], o6)))))))
+            pure.then(o5, o6, o7, 4n, 12n, pure.u32(t, o5), pure.bytes([116, 2, 15, 11, 72, 137, 236, 93, 67, 255, 36, 30], o6)))))))
 
 def pure.prologue_regs(n: Nat, +i: U32, +o: Ob.Out) -> Pure(o, Ob.Prologue.regs(n, i, o), Nat.mul(7n, n)):
   match n:

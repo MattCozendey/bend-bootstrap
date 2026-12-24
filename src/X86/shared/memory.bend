@@ -244,7 +244,7 @@ def Mmap.start() -> Word(64n):
   Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.zero()), W.U64.lo32(W.U64.of_u32(512)))
 
 def Mmap.stride() -> Word(64n):
-  Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.zero()), W.U64.lo32(W.U64.of_u32(1)))
+  Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.zero()), W.U64.lo32(W.U64.of_u32(2)))
 
 def Mem.mmap_anon.if(ok: Bool, vs: List<&2, Vma>, bytes: Bytes, +next: Word(64n), sz: Word(64n)) -> Maybe<&2, MmapRes>:
   match ok:

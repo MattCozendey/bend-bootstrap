@@ -176,7 +176,7 @@ def Bss.memsz(nu: U32) -> U32:
   U32.add(1048576, aligned)
 
 def Module.code(n: Nat, size: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  +full = Nat.add(2048n, size)
+  +full = Nat.add(size, 2048n)
   +lo = U32.from_nat(full)
   +hi = Nat.hi32(full)
   +nu = U32.from_nat(n)
