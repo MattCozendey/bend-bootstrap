@@ -10,6 +10,7 @@ import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Compiler/Select/proofs/spec.bend as Ss
+import ../../../Compiler/Select/proofs/source.bend as So
 import ../../../Compiler/Object/impl.bend as Ob
 import ../../../Compiler/Link/impl.bend as Lk
 import ../../../Compiler/Link/numbers.bend as Nb
@@ -17,7 +18,6 @@ import ../../../Compiler/Link/proofs/object.bend as Oj
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/status.bend as Ts
 import ../../../Compiler/Build/proofs/walk_sound.bend as Ws
-import ../../../Compiler/proofs/build.bend as Cb
 
 def Fits(+rt: Ob.Obj, +s: Nt.Wd) -> Data:
   {Lk.Linked.fits(Bd.Status.linked(rt, s)) == True{} : Bool}
@@ -39,10 +39,16 @@ def runtime.fits() -> Fits(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory()):
 def own.runtime(+o: Bd.Own) -> {Ob.Obj.of(Bd.Own.funs(o)) == Bd.Own.runtime(o) : Ob.Obj}:
   {==}
 
+def own.same() -> So.Same(Rt.Runtime.funs(), Bd.Own.funs(Bd.Own{})):
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+
+def own.is() -> {Rt.Runtime.funs() == Bd.Own.funs(Bd.Own{}) : List<&2, Nt.Fun>}:
+  So.same.eq(Rt.Runtime.funs(), Bd.Own.funs(Bd.Own{}), own.same())
+
 # FACT: the program that only says that the memory is full fits into a module
 def room(o: Bd.Own) -> Fits(Bd.Own.runtime(o), Nt.Status.memory()):
   match o:
     case Bd.Own{}:
       %own.runtime(Bd.Own{}) : Fits(_, Nt.Status.memory())
-      %Cb.own.is() : Fits(Ob.Obj.of(_), Nt.Status.memory())
+      %own.is() : Fits(Ob.Obj.of(_), Nt.Status.memory())
       runtime.fits()

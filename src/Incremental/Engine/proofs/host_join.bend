@@ -30,20 +30,10 @@ def uleb.eq(+x: U32, +r: Bs(), +s: Bs(), +m: Bs(), h: {B.Then(r, s) == m : Bs()}
   B.uleb.app(x, r, s)
 
 def types.app(ss: L.Slots(), +r: Bs(), +s: Bs()) -> {B.Then(Lk.Slots.types(ss, r), s) == Lk.Slots.types(ss, B.Then(r, s)) : Bs()}:
-  match ss:
-    case Nil{}:
-      {==}
-    case Con{Lk.Slot.free{}, +rest}:
-      uleb.eq(0, Lk.Slots.types(rest, r), s, Lk.Slots.types(rest, B.Then(r, s)), types.app(rest, r, s))
-    case Con{Lk.Slot.fn{+f}, +rest}:
-      uleb.eq(Lk.Func.type(f), Lk.Slots.types(rest, r), s, Lk.Slots.types(rest, B.Then(r, s)), types.app(rest, r, s))
+  {==}
 
 def entries.app(ss: L.Slots(), +i: U32, +r: Bs(), +s: Bs()) -> {B.Then(Lk.Slots.entries(ss, i, r), s) == Lk.Slots.entries(ss, i, B.Then(r, s)) : Bs()}:
-  match ss:
-    case Nil{}:
-      {==}
-    case Con{_, +rest}:
-      uleb.eq(i, Lk.Slots.entries(rest, U32.inc(i), r), s, Lk.Slots.entries(rest, U32.inc(i), B.Then(r, s)), entries.app(rest, U32.inc(i), r, s))
+  {==}
 
 # a name with its size
 def name.eq(+m: Nat, +h: Nt.Home, +ds: List<&2, U32>, +r: Bs(), +s: Bs(), +t: Bs(), h0: {B.Then(r, s) == t : Bs()}) -> {B.Then(By.Uleb.nat(m, Lk.Home.name(h, ds, r)), s) == By.Uleb.nat(m, Lk.Home.name(h, ds, t)) : Bs()}:
@@ -99,21 +89,17 @@ def code.app(ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs(), +s: Bs()) -> {B.Then(
     case Con{Ob.Part.four{+w}, +rest}:
       code.app(rest, t, Ob.Four(w, r), s)
     case Con{Ob.Part.fn{+i, +p, +u}, +rest}:
-      code.app(rest, t, Ob.Leb4(Ob.Rows.fn(i, p, u, t), r), s)
+      code.app(rest, t, Ob.Four(Ob.Rows.fn(i, p, u, t), r), s)
     case Con{Ob.Part.kind{+p}, +rest}:
-      code.app(rest, t, Ob.Leb4(Ob.Rows.kind(p, t), r), s)
-    case Con{Ob.Part.fn_low{+i, +p, +u}, +rest}:
-      code.app(rest, t, Ob.Low4(Ob.Rows.fn(i, p, u, t), r), s)
-    case Con{Ob.Part.kind_low{+p}, +rest}:
-      code.app(rest, t, Ob.Low4(Ob.Rows.kind(p, t), r), s)
+      code.app(rest, t, Ob.Four(Ob.Rows.kind(p, t), r), s)
     case Con{Ob.Part.ctor{+p, +f, +lo}, +rest}:
-      code.app(rest, t, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, t), f), lo, r), s)
+      code.app(rest, t, Ob.Four(lo, Ob.Four(Em.Hi(Ob.Rows.kind(p, t), f), r)), s)
 
 def body.app(b: Ob.Body, +t: Ob.Rows, +r: Bs(), +s: Bs()) -> {B.Then(Ob.Body.bytes(b, t, r), s) == Ob.Body.bytes(b, t, B.Then(r, s)) : Bs()}:
   match b:
-    case Ob.Body{_, +n, +ps}:
-      %code.app(ps, t, r, s) : {B.Then(By.Uleb.nat(n, Ob.Parts.bytes(ps, t, r)), s) == By.Uleb.nat(n, _) : Bs()}
-      B.nat.app(n, Ob.Parts.bytes(ps, t, r), s)
+    case Ob.Body{+ty, +n, +ps}:
+      %code.app(ps, t, r, s) : {Ob.Four(U32.from_nat(n), Ob.Four(Ob.Body.arity(ty), B.Then(Ob.Parts.bytes(ps, t, r), s))) == Ob.Four(U32.from_nat(n), Ob.Four(Ob.Body.arity(ty), _)) : Bs()}
+      {==}
 
 # Rows of pieces
 # --------------

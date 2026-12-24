@@ -103,26 +103,20 @@ def parts.is(ps: List<&2, Ob.Part>, +o: Ob.Obj, +l: Lk.Linked, +m: Lk.Linked, +q
     case Con{Ob.Part.four{+w}, +rest}:
       parts.is(rest, o, l, m, q, Ob.Four(w, r))
     case Con{Ob.Part.fn{+s, +p, +u}, +rest}:
-      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)),
-        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(n, r)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), fn.is(o, s, p, u, l, m, q)))
+      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Four(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Four(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Four(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Four(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)),
+        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Four(n, r)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), fn.is(o, s, p, u, l, m, q)))
     case Con{Ob.Part.kind{+p}, +rest}:
-      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)),
-        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(n, r)), Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.is(o, p, l, m, q)))
-    case Con{Ob.Part.fn_low{+s, +p, +u}, +rest}:
-      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Low4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Low4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)),
-        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(n, r)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), fn.is(o, s, p, u, l, m, q)))
-    case Con{Ob.Part.kind_low{+p}, +rest}:
-      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)),
-        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(n, r)), Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.is(o, p, l, m, q)))
+      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Four(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Four(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Four(Ob.Rows.kind(p, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Four(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)),
+        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Four(n, r)), Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.is(o, p, l, m, q)))
     case Con{Ob.Part.ctor{+p, +f, +lo}, +rest}:
-      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), f), lo, r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), f), lo, r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, m)), f), lo, r)), parts.is(rest, o, l, m, q, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), f), lo, r)),
-        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Ctor.bytes(Em.Hi(n, f), lo, r)), Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.is(o, p, l, m, q)))
+      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Four(lo, Ob.Four(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), f), r))), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Four(lo, Ob.Four(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), f), r))), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Four(lo, Ob.Four(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, m)), f), r))), parts.is(rest, o, l, m, q, Ob.Four(lo, Ob.Four(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), f), r))),
+        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Four(lo, Ob.Four(Em.Hi(n, f), r))), Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.is(o, p, l, m, q)))
 
 # FACT: the bytes of a body are the same
 def body.is(b: Ob.Body, +o: Ob.Obj, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m), +r: Bs()) -> {Ob.Body.bytes(b, Lk.Linked.rows(o, l), r) == Ob.Body.bytes(b, Lk.Linked.rows(o, m), r) : Bs()}:
   match b:
-    case Ob.Body{_, +size, +ps}:
-      Equal.cong(Bs(), Bs(), x => By.Uleb.nat(size, x), Ob.Parts.bytes(ps, Lk.Linked.rows(o, l), r), Ob.Parts.bytes(ps, Lk.Linked.rows(o, m), r), parts.is(ps, o, l, m, q, r))
+    case Ob.Body{+ty, +size, +ps}:
+      Equal.cong(Bs(), Bs(), x => Ob.Four(U32.from_nat(size), Ob.Four(Ob.Body.arity(ty), x)), Ob.Parts.bytes(ps, Lk.Linked.rows(o, l), r), Ob.Parts.bytes(ps, Lk.Linked.rows(o, m), r), parts.is(ps, o, l, m, q, r))
 
 # the object of the home h; a: its hash
 def Its(h: Nt.Home, +a: U32, +l: Lk.Linked) -> Ob.Obj:

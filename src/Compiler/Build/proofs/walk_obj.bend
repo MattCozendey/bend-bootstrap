@@ -1,21 +1,19 @@
 # Build: an object has each home that its functions name
 # ======================================================
 #
-# Object writes a code as tokens (Link/proofs/toks.bend). A token that names a function puts
-# its def into a table of the object, where it stays; and the homes of the object are the
-# names of these tables.
+# Object writes x86-64 code directly into an Out buffer. Each instruction that names a
+# function puts its def into a table of the object, where it stays; and the homes of the
+# object are the names of these tables.
 
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
-import ../../shared/leb.bend as Lb
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../../Link/impl.bend as Lk
-import ../../Link/proofs/toks.bend as To
 import ../../Link/proofs/out.bend as Ot
 import ../program.bend as Bp
 import ./kit.bend as K
@@ -24,105 +22,12 @@ import ./walk_ends.bend as E
 import ./walk_names.bend as N
 import ./walk_ins.bend as I
 
-# Tokens
-# ------
-
-def Toks() -> Data:
-  List<&2, To.Tok>
-
-def Toks.has(ts: List<&2, To.Tok>, +s: Nt.Side, +k: N.Name()) -> Bool:
-  match ts:
-    case Nil{}:
-      False{}
-    case Con{To.Tok.fn{t, j, _}, rest}:
-      Bool.or(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Toks.has(rest, s, k))
-    case Con{To.Tok.fn_low{t, j, _}, rest}:
-      Bool.or(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Toks.has(rest, s, k))
-    case Con{_, rest}:
-      Toks.has(rest, s, k)
-
 def or.assoc(a: Bool, -b: Bool, -c: Bool, h: H.True(Bool.or(Bool.or(a, b), c))) -> H.True(Bool.or(a, Bool.or(b, c))):
   match a:
     case True{}:
       {==}
     case False{}:
       h
-
-def mask.has(m: Em.Mask, +ts: Toks(), +s: Nt.Side, +k: N.Name(), h: H.True(Toks.has(ts, s, k))) -> H.True(Toks.has(To.toks.mask(m, ts), s, k)):
-  match m:
-    case Em.Mask.none{}:
-      h
-    case Em.Mask.aligned{}:
-      h
-    case Em.Mask.high{}:
-      h
-    case Em.Mask.no_data{}:
-      h
-
-def fn.has(f: Nt.Fn, +ts: Toks(), +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(N.Fn.is(f, s, k), Toks.has(ts, s, k)))) -> H.True(Toks.has(To.toks.fn(f, ts), s, k)):
-  match f:
-    case Nt.Fn.def{_, _, _}:
-      h
-    case Nt.Fn.rt{_}:
-      h
-
-# the tokens of a code name what the code names
-def toks.has(xs: List<&2, Em.Instr>, +ts: Toks(), +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(N.Code.has(xs, s, k), Toks.has(ts, s, k)))) -> H.True(Toks.has(To.toks(xs, ts), s, k)):
-  match xs:
-    case Nil{}:
-      h
-    case Con{Em.Instr.op{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.i64{_, _}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.ctor{_, _, _}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.kind{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.lab{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.i32{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.get{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.set{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.tee{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.reg{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.reg_set{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.load{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.store{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.load8{}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.store8{}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.grow{}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.call{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.goto{_}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.mask{+m}, +rest}:
-      mask.has(m, To.toks(rest, ts), s, k, toks.has(rest, ts, s, k, h))
-    case Con{Em.Instr.ref{_, +t, +j, _}, +rest}:
-      N.or.map(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Toks.has(To.toks(rest, ts), s, k), or.assoc(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), N.Code.has(rest, s, k), Toks.has(ts, s, k), h), q => q, q => toks.has(rest, ts, s, k, q))
-    case Con{Em.Instr.jump{+f}, +rest}:
-      fn.has(f, To.toks(rest, ts), s, k, N.or.map(N.Fn.is(f, s, k), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), N.Fn.is(f, s, k), Toks.has(To.toks(rest, ts), s, k), or.assoc(N.Fn.is(f, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), h), q => q, q => toks.has(rest, ts, s, k, q)))
-    case Con{Em.Instr.if{+a, +b}, +rest}:
-      toks.has(a, To.B(5, To.toks(b, To.B(11, To.toks(rest, ts)))), s, k, N.or.map(N.Code.has(a, s, k), Bool.or(Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Toks.has(ts, s, k)), N.Code.has(a, s, k), Toks.has(To.toks(b, To.B(11, To.toks(rest, ts))), s, k), or.assoc(N.Code.has(a, s, k), Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Toks.has(ts, s, k), h), z => z, q => toks.has(b, To.B(11, To.toks(rest, ts)), s, k, N.or.map(N.Code.has(b, s, k), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), N.Code.has(b, s, k), Toks.has(To.toks(rest, ts), s, k), or.assoc(N.Code.has(b, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), q), z => z, z => toks.has(rest, ts, s, k, z)))))
-    case Con{Em.Instr.when{+a}, +rest}:
-      toks.has(a, To.B(11, To.toks(rest, ts)), s, k, H.or.r(N.Code.has(a, s, k), Toks.has(To.toks(rest, ts), s, k), toks.has(rest, ts, s, k, h)))
-    case Con{Em.Instr.flat_load{}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.flat_store{}, +rest}:
-      toks.has(rest, ts, s, k, h)
-    case Con{Em.Instr.flat_grow{}, +rest}:
-      toks.has(rest, ts, s, k, h)
 
 # Tables
 # ------
@@ -189,7 +94,7 @@ def add.new(+k: N.Name(), +t: Tab()) -> H.True(Tab.has(Added.t(Ob.Table.add(k, t
 def Out.has(o: Ob.Out, +s: Nt.Side, +k: N.Name()) -> Bool:
   Tables.has(Ot.tabs(o), s, k)
 
-def label.of(a: Ob.Added, +cs: Tab(), +vs: Tab(), +ts: Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, s: Nt.Side, +k: N.Name(), h: H.True(Tables.has(Ob.Tables{Added.t(a), cs, vs, ts}, s, k))) ->
+def label.of(a: Ob.Added, +cs: Tab(), +vs: Tab(), +ts: Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: Ob.Seq, +z: Nat, s: Nt.Side, +k: N.Name(), h: H.True(Tables.has(Ob.Tables{Added.t(a), cs, vs, ts}, s, k))) ->
   H.True(Out.has(Ob.Out.part(Ob.Added.named(a, ls2 => Ob.Tables{ls2, cs, vs, ts}, f), n, w, ps, z), s, k)):
   match a s:
     case Ob.Added{_, _} Nt.Side.call{}:
@@ -233,7 +138,7 @@ def Side.named(t: Nt.Side, a: Ob.Added, tb: Ob.Tables, f: Ob.Place -> Ob.Part) -
     case Nt.Side.tree{} Ob.Tables{ls, cs, vs, _}:
       Ob.Added.named(a, ts2 => Ob.Tables{ls, cs, vs, ts2}, f)
 
-def def.of(t: Nt.Side, s: Nt.Side, a: Ob.Added, +ls: Tab(), +cs: Tab(), +vs: Tab(), +ts: Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, +k: N.Name(), h: H.True(Tables.has(Side.set(t, Added.t(a), Ob.Tables{ls, cs, vs, ts}), s, k))) ->
+def def.of(t: Nt.Side, s: Nt.Side, a: Ob.Added, +ls: Tab(), +cs: Tab(), +vs: Tab(), +ts: Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: Ob.Seq, +z: Nat, +k: N.Name(), h: H.True(Tables.has(Side.set(t, Added.t(a), Ob.Tables{ls, cs, vs, ts}), s, k))) ->
   H.True(Out.has(Ob.Out.part(Side.named(t, a, Ob.Tables{ls, cs, vs, ts}, f), n, w, ps, z), s, k)):
   match t s a:
     case Nt.Side.call{} Nt.Side.call{} Ob.Added{_, _}:
@@ -286,76 +191,12 @@ def def.new(s: Nt.Side, o: Ob.Out, -f: Ob.Place -> Ob.Part, +k: N.Name()) -> H.T
     case Nt.Side.tree{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
       def.of(Nt.Side.tree{}, Nt.Side.tree{}, Ob.Table.add(k, ts), ls, cs, vs, ts, f, n, w, ps, z, k, add.new(k, ts))
 
-# Bytes
-# -----
-#
-# Bytes and numbers change no table.
-
-def byte.tabs(+b: U32, o: Ob.Out) -> {Ot.tabs(Ob.Out.byte(b, o)) == Ot.tabs(o) : Ob.Tables}:
-  match o:
-    case Ob.Out{0n, _, _, _, _}:
-      {==}
-    case Ob.Out{1n, _, _, _, _}:
-      {==}
-    case Ob.Out{2n, _, _, _, _}:
-      {==}
-    case Ob.Out{3n+_, _, _, _, _}:
-      {==}
-
-def leb.tabs(last: Bool, +x: U32, more: Ob.Out -> Ob.Out, +o: Ob.Out, f: @+u: Ob.Out -> {Ot.tabs(more(u)) == Ot.tabs(u) : Ob.Tables}) -> {Ot.tabs(Ob.Out.leb.if(last, x, more, o)) == Ot.tabs(o) : Ob.Tables}:
-  match last:
-    case True{}:
-      byte.tabs(x, o)
-    case False{}:
-      %byte.tabs(Lb.Leb.more(x), o) : {Ot.tabs(more(Ob.Out.byte(Lb.Leb.more(x), o))) == _ : Ob.Tables}
-      f(Ob.Out.byte(Lb.Leb.more(x), o))
-
-def uleb.go.tabs(n: Nat, +x: U32, +o: Ob.Out) -> {Ot.tabs(Ob.Out.uleb.go(n, x, o)) == Ot.tabs(o) : Ob.Tables}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      leb.tabs(U32.is_lt(x, 128), x, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), o, +u => uleb.go.tabs(p, U32.shrn(x, 7n), u))
-
-def sleb.go.tabs(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> {Ot.tabs(Ob.Out.sleb.go(n, hi, lo, o)) == Ot.tabs(o) : Ob.Tables}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      leb.tabs(Bool.and(U32.is_zero(hi), U32.is_lt(lo, 64)), lo, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o, +u => sleb.go.tabs(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u))
-
-def high.tabs(+hi: U32, +o: Ob.Out) -> {Ot.tabs(Ob.Out.high(hi, o)) == Ot.tabs(o) : Ob.Tables}:
-  %byte.tabs(128, o) : {Ot.tabs(Ob.Out.high(hi, o)) == _ : Ob.Tables}
-  sleb.go.tabs(5n, 0, U32.shrn(hi, 3n), Ob.Out.byte(128, o))
-
 def tabs.has(-t: Ob.Tables, -u: Ob.Tables, +s: Nt.Side, +k: N.Name(), e: {u == t : Ob.Tables}, h: H.True(Tables.has(t, s, k))) -> H.True(Tables.has(u, s, k)):
   %Equal.sym(Ob.Tables, u, t, e) : H.True(Tables.has(_, s, k))
   h
 
-# Codes
-# -----
-
-# a token keeps what is there
-def tok.keep(t: To.Tok, +o: Ob.Out, +s: Nt.Side, +k: N.Name(), h: H.True(Out.has(o, s, k))) -> H.True(Out.has(To.Tok.out(t, o), s, k)):
-  match t:
-    case To.Tok.byte{+b}:
-      tabs.has(Ot.tabs(o), Ot.tabs(Ob.Out.byte(b, o)), s, k, byte.tabs(b, o), h)
-    case To.Tok.uleb{+x}:
-      tabs.has(Ot.tabs(o), Ot.tabs(Ob.Out.uleb(x, o)), s, k, uleb.go.tabs(5n, x, o), h)
-    case To.Tok.sleb{+hi, +lo}:
-      tabs.has(Ot.tabs(o), Ot.tabs(Ob.Out.sleb(hi, lo, o)), s, k, sleb.go.tabs(10n, hi, lo, o), h)
-    case To.Tok.high{+hi}:
-      tabs.has(Ot.tabs(o), Ot.tabs(Ob.Out.high(hi, o)), s, k, high.tabs(hi, o), h)
-    case To.Tok.fn{+t0, +j, +u}:
-      def.keep(t0, s, o, j, p => Ob.Part.fn{t0, p, u}, k, h)
-    case To.Tok.kind{+j}:
-      label.keep(o, j, p => Ob.Part.kind{p}, s, k, h)
-    case To.Tok.fn_low{+t0, +j, +u}:
-      def.keep(t0, s, o, j, p => Ob.Part.fn_low{t0, p, u}, k, h)
-    case To.Tok.kind_low{+j}:
-      label.keep(o, j, p => Ob.Part.kind_low{p}, s, k, h)
-    case To.Tok.ctor{+j, +flags, +lo}:
-      label.keep(o, j, p => Ob.Part.ctor{p, flags, lo}, s, k, h)
+def pure.keep(+a: Ob.Out, +b: Ob.Out, -m: Nat, +s: Nt.Side, +k: N.Name(), p: Ot.Pure(a, b, m), h: H.True(Out.has(a, s, k))) -> H.True(Out.has(b, s, k)):
+  tabs.has(Ot.tabs(a), Ot.tabs(b), s, k, Ot.pure.tabs(a, b, m, p), h)
 
 def side.of(h: Nt.Home) -> Nt.Side:
   match h:
@@ -379,37 +220,187 @@ def fn.same(+t: Nt.Side, +j: N.Name(), -f: Ob.Place -> Ob.Part, +o: Ob.Out, +s: 
 def fn.new(+t: Nt.Side, +j: N.Name(), -f: Ob.Place -> Ob.Part, +o: Ob.Out, +s: Nt.Side, +k: N.Name(), e: H.True(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}))) -> H.True(Out.has(Ob.Out.def(t, j, f, o), s, k)):
   fn.same(t, j, f, o, s, k, H.home.eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}, e))
 
-def toks.out(ts: List<&2, To.Tok>, +o: Ob.Out, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(Toks.has(ts, s, k), Out.has(o, s, k)))) -> H.True(Out.has(To.Toks.out(ts, o), s, k)):
-  match ts:
-    case Nil{}:
-      h
-    case Con{To.Tok.byte{+b}, +rest}:
-      toks.out(rest, To.Tok.out(To.Tok.byte{b}, o), s, k, N.or.map(Toks.has(rest, s, k), Out.has(o, s, k), Toks.has(rest, s, k), Out.has(To.Tok.out(To.Tok.byte{b}, o), s, k), h, q => q, q => tok.keep(To.Tok.byte{b}, o, s, k, q)))
-    case Con{To.Tok.uleb{+x}, +rest}:
-      toks.out(rest, To.Tok.out(To.Tok.uleb{x}, o), s, k, N.or.map(Toks.has(rest, s, k), Out.has(o, s, k), Toks.has(rest, s, k), Out.has(To.Tok.out(To.Tok.uleb{x}, o), s, k), h, q => q, q => tok.keep(To.Tok.uleb{x}, o, s, k, q)))
-    case Con{To.Tok.sleb{+hi, +lo}, +rest}:
-      toks.out(rest, To.Tok.out(To.Tok.sleb{hi, lo}, o), s, k, N.or.map(Toks.has(rest, s, k), Out.has(o, s, k), Toks.has(rest, s, k), Out.has(To.Tok.out(To.Tok.sleb{hi, lo}, o), s, k), h, q => q, q => tok.keep(To.Tok.sleb{hi, lo}, o, s, k, q)))
-    case Con{To.Tok.high{+hi}, +rest}:
-      toks.out(rest, To.Tok.out(To.Tok.high{hi}, o), s, k, N.or.map(Toks.has(rest, s, k), Out.has(o, s, k), Toks.has(rest, s, k), Out.has(To.Tok.out(To.Tok.high{hi}, o), s, k), h, q => q, q => tok.keep(To.Tok.high{hi}, o, s, k, q)))
-    case Con{To.Tok.kind{+j}, +rest}:
-      toks.out(rest, To.Tok.out(To.Tok.kind{j}, o), s, k, N.or.map(Toks.has(rest, s, k), Out.has(o, s, k), Toks.has(rest, s, k), Out.has(To.Tok.out(To.Tok.kind{j}, o), s, k), h, q => q, q => tok.keep(To.Tok.kind{j}, o, s, k, q)))
-    case Con{To.Tok.kind_low{+j}, +rest}:
-      toks.out(rest, To.Tok.out(To.Tok.kind_low{j}, o), s, k, N.or.map(Toks.has(rest, s, k), Out.has(o, s, k), Toks.has(rest, s, k), Out.has(To.Tok.out(To.Tok.kind_low{j}, o), s, k), h, q => q, q => tok.keep(To.Tok.kind_low{j}, o, s, k, q)))
-    case Con{To.Tok.ctor{+j, +flags, +lo}, +rest}:
-      toks.out(rest, To.Tok.out(To.Tok.ctor{j, flags, lo}, o), s, k, N.or.map(Toks.has(rest, s, k), Out.has(o, s, k), Toks.has(rest, s, k), Out.has(To.Tok.out(To.Tok.ctor{j, flags, lo}, o), s, k), h, q => q, q => tok.keep(To.Tok.ctor{j, flags, lo}, o, s, k, q)))
-    case Con{To.Tok.fn{+t, +j, +u}, +rest}:
-      toks.out(rest, Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, o), s, k, N.or.case(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Bool.or(Toks.has(rest, s, k), Out.has(o, s, k)), H.True(Bool.or(Toks.has(rest, s, k), Out.has(Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, o), s, k))), or.assoc(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Toks.has(rest, s, k), Out.has(o, s, k), h),
-        q => H.or.r(Toks.has(rest, s, k), Out.has(Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, o), s, k), fn.new(t, j, p => Ob.Part.fn{t, p, u}, o, s, k, q)),
-        q => N.or.map(Toks.has(rest, s, k), Out.has(o, s, k), Toks.has(rest, s, k), Out.has(Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, o), s, k), q, z => z, z => def.keep(t, s, o, j, p => Ob.Part.fn{t, p, u}, k, z))))
-    case Con{To.Tok.fn_low{+t, +j, +u}, +rest}:
-      toks.out(rest, Ob.Out.def(t, j, p => Ob.Part.fn_low{t, p, u}, o), s, k, N.or.case(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Bool.or(Toks.has(rest, s, k), Out.has(o, s, k)), H.True(Bool.or(Toks.has(rest, s, k), Out.has(Ob.Out.def(t, j, p => Ob.Part.fn_low{t, p, u}, o), s, k))), or.assoc(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Toks.has(rest, s, k), Out.has(o, s, k), h),
-        q => H.or.r(Toks.has(rest, s, k), Out.has(Ob.Out.def(t, j, p => Ob.Part.fn_low{t, p, u}, o), s, k), fn.new(t, j, p => Ob.Part.fn_low{t, p, u}, o, s, k, q)),
-        q => N.or.map(Toks.has(rest, s, k), Out.has(o, s, k), Toks.has(rest, s, k), Out.has(Ob.Out.def(t, j, p => Ob.Part.fn_low{t, p, u}, o), s, k), q, z => z, z => def.keep(t, s, o, j, p => Ob.Part.fn_low{t, p, u}, k, z))))
+# Codes
+# -----
+
+def step.pure(+a: Ob.Out, +b: Ob.Out, -m: Nat, +rest: Bool, +s: Nt.Side, +k: N.Name(), p: Ot.Pure(a, b, m), h: H.True(Bool.or(rest, Out.has(a, s, k)))) -> H.True(Bool.or(rest, Out.has(b, s, k))):
+  N.or.map(rest, Out.has(a, s, k), rest, Out.has(b, s, k), h, q => q, q => pure.keep(a, b, m, s, k, p, q))
+
+def jump.fn.has(f: Nt.Fn, +o: Ob.Out, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(N.Fn.is(f, s, k), Out.has(o, s, k)))) -> H.True(Out.has(Ob.Emit.jump.fn(f, o), s, k)):
+  match f:
+    case Nt.Fn.rt{+u}:
+      pure.keep(o, Ob.X.imm32(Ob.R.r11(), U32.from_nat(u), o), 6n, s, k, Ot.pure.imm32(Ob.R.r11(), U32.from_nat(u), o), h)
+    case Nt.Fn.def{+t, +j, +u}:
+      +o1 = Ob.Out.bytes([65, 187], o)
+      N.or.case(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Out.has(o, s, k), H.True(Out.has(Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, o1), s, k)), h,
+        q => fn.new(t, j, p => Ob.Part.fn{t, p, u}, o1, s, k, q),
+        q => def.keep(t, s, o1, j, p => Ob.Part.fn{t, p, u}, k, pure.keep(o, o1, 2n, s, k, Ot.pure.bytes([65, 187], o), q)))
+
+def jump.has(+f: Nt.Fn, +k0: U32, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(N.Fn.is(f, s, k), Out.has(o, s, k)))) -> H.True(Out.has(Ob.Emit.jump(f, k0, ctx, d, o), s, k)):
+  +base = U32.sub(d, k0)
+  +o1 = Ob.Copy.args.over(k0, base, ctx, o)
+  +o2 = Ob.Shift.if(base, k0, ctx, o1)
+  +o3 = Ob.Emit.jump.fn(f, o2)
+  p12 = Ot.pure.then(o, o1, o2, Nat.mul(14n, Ot.Over.count(k0)), Nat.mul(7n, U32.to_nat(U32.min(k0, 8))), Ot.pure.copy_args_over(k0, base, ctx, o), Ot.pure.shift_if(base, k0, ctx, o1))
+  pure.keep(o3, Ob.Out.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30], o3), 12n, s, k, Ot.pure.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30], o3),
+    jump.fn.has(f, o2, s, k, step.pure(o, o2, Nat.add(Nat.mul(14n, Ot.Over.count(k0)), Nat.mul(7n, U32.to_nat(U32.min(k0, 8)))), N.Fn.is(f, s, k), s, k, p12, h)))
+
+def out.tables.eq(o: Ob.Out) -> {Ob.Out.tables(o) == Ot.tabs(o) : Ob.Tables}:
+  match o:
+    case Ob.Out{_, _, _, _, _}:
+      {==}
 
 # the tables have what a code names, and what they had
-def code.out(+xs: List<&2, Em.Instr>, +o: Ob.Out, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(N.Code.has(xs, s, k), Out.has(o, s, k)))) -> H.True(Out.has(Ob.Out.code(xs, o), s, k)):
-  %To.out(xs, Nil{}, o) : H.True(Out.has(_, s, k))
-  toks.out(To.toks(xs, Nil{}), o, s, k, N.or.map(N.Code.has(xs, s, k), Out.has(o, s, k), Toks.has(To.toks(xs, Nil{}), s, k), Out.has(o, s, k), h, q => toks.has(xs, Nil{}, s, k, H.or.l(N.Code.has(xs, s, k), False{}, q)), q => q))
+def code.out(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(N.Code.has(xs, s, k), Out.has(o, s, k)))) -> H.True(Out.has(Ob.Out.code(xs, ctx, d, o), s, k)):
+  match xs:
+    case Nil{}:
+      h
+    case Con{Em.Instr.op{+op}, +rest}:
+      code.out(rest, ctx, Ob.Op.next_d(op, d), Ob.Emit.op(op, ctx, d, o), s, k, step.pure(o, Ob.Emit.op(op, ctx, d, o), 68n, N.Code.has(rest, s, k), s, k, Ot.pure.op(op, ctx, d, o), h))
+    case Con{Em.Instr.i64{+hi, +lo}, +rest}:
+      code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o), s, k,
+        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o), 17n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o, 10n, +r => Ot.pure.imm(r, hi, lo, o)), h))
+    case Con{Em.Instr.mask{+m}, +rest}:
+      code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o), s, k,
+        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o), 17n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o, 10n, +r => Ot.pure.mask(m, r, o)), h))
+    case Con{Em.Instr.i32{+x}, +rest}:
+      code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o), s, k,
+        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o), 13n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o, 6n, +r => Ot.pure.imm32(r, x, o)), h))
+    case Con{Em.Instr.ctor{+j, +flags, +lo}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, +r => o1 => Ob.Out.label(j, p => Ob.Part.ctor{p, flags, lo}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1))), o)
+      code.out(rest, ctx, U32.inc(d), o2, s, k, N.or.map(N.Code.has(rest, s, k), Out.has(o, s, k), N.Code.has(rest, s, k), Out.has(o2, s, k), h, q => q, q =>
+        Ot.push_with.tabs(ctx, d, +r => o1 => Ob.Out.label(j, p => Ob.Part.ctor{p, flags, lo}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1))), o, tb => H.True(Tables.has(tb, s, k)),
+          +r => label.keep(Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o)), j, p => Ob.Part.ctor{p, flags, lo}, s, k,
+            pure.keep(o, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o)), 2n, s, k,
+              Ot.pure.then(o, Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o)), 1n, 1n, Ot.pure.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), Ot.pure.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o))), q)))))
+    case Con{Em.Instr.kind{+j}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, +r => o1 => Ob.Out.label(j, p => Ob.Part.kind{p}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o1))), o)
+      code.out(rest, ctx, U32.inc(d), o2, s, k, N.or.map(N.Code.has(rest, s, k), Out.has(o, s, k), N.Code.has(rest, s, k), Out.has(o2, s, k), h, q => q, q =>
+        Ot.push_with.tabs(ctx, d, +r => o1 => Ob.Out.label(j, p => Ob.Part.kind{p}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o1))), o, tb => H.True(Tables.has(tb, s, k)),
+          +r => label.keep(Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o)), j, p => Ob.Part.kind{p}, s, k,
+            pure.keep(o, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o)), 2n, s, k,
+              Ot.pure.then(o, Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o), Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o)), 1n, 1n, Ot.pure.rex_opt(0, 0, Ob.Reg.hi(r), o), Ot.pure.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o))), q)))))
+    case Con{Em.Instr.lab{+j}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, +r => o1 => Ob.Out.u32(Em.Hi(Em.Kind.lab(), Em.Flag.data()), Ob.Out.label(j, p => Ob.Part.kind{p}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1)))), o)
+      code.out(rest, ctx, U32.inc(d), o2, s, k, N.or.map(N.Code.has(rest, s, k), Out.has(o, s, k), N.Code.has(rest, s, k), Out.has(o2, s, k), h, q => q, q =>
+        Ot.push_with.tabs(ctx, d, +r => o1 => Ob.Out.u32(Em.Hi(Em.Kind.lab(), Em.Flag.data()), Ob.Out.label(j, p => Ob.Part.kind{p}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1)))), o, tb => H.True(Tables.has(tb, s, k)),
+          +r => (+b0 = Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o));
+                 +b1 = Ob.Out.label(j, p => Ob.Part.kind{p}, b0);
+                 pure.keep(b1, Ob.Out.u32(Em.Hi(Em.Kind.lab(), Em.Flag.data()), b1), 4n, s, k, Ot.pure.u32(Em.Hi(Em.Kind.lab(), Em.Flag.data()), b1),
+                   label.keep(b0, j, p => Ob.Part.kind{p}, s, k, pure.keep(o, b0, 2n, s, k, Ot.pure.then(o, Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), b0, 1n, 1n, Ot.pure.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), Ot.pure.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o))), q)))))))
+    case Con{Em.Instr.ref{+hi, +t, +j, +u}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, +r => o1 => Ob.Out.u32(hi, Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1)))), o)
+      code.out(rest, ctx, U32.inc(d), o2, s, k,
+        N.or.case(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Bool.or(N.Code.has(rest, s, k), Out.has(o, s, k)), H.True(Bool.or(N.Code.has(rest, s, k), Out.has(o2, s, k))),
+          or.assoc(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), N.Code.has(rest, s, k), Out.has(o, s, k), h),
+          q => H.or.r(N.Code.has(rest, s, k), Out.has(o2, s, k),
+            Ot.push_with.tabs(ctx, d, +r => o1 => Ob.Out.u32(hi, Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1)))), o, tb => H.True(Tables.has(tb, s, k)),
+              +r => (+b0 = Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o));
+                     +b1 = Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, b0);
+                     pure.keep(b1, Ob.Out.u32(hi, b1), 4n, s, k, Ot.pure.u32(hi, b1), fn.new(t, j, p => Ob.Part.fn{t, p, u}, b0, s, k, q))))),
+          q => N.or.map(N.Code.has(rest, s, k), Out.has(o, s, k), N.Code.has(rest, s, k), Out.has(o2, s, k), q, z => z, z =>
+            Ot.push_with.tabs(ctx, d, +r => o1 => Ob.Out.u32(hi, Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1)))), o, tb => H.True(Tables.has(tb, s, k)),
+              +r => (+b0 = Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o));
+                     +b1 = Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, b0);
+                     pure.keep(b1, Ob.Out.u32(hi, b1), 4n, s, k, Ot.pure.u32(hi, b1),
+                       def.keep(t, s, b0, j, p => Ob.Part.fn{t, p, u}, k, pure.keep(o, b0, 2n, s, k, Ot.pure.then(o, Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), b0, 1n, 1n, Ot.pure.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), Ot.pure.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o))), z))))))))
+    case Con{Em.Instr.get{+i}, +rest}:
+      code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o1), o), s, k,
+        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o1), o), 14n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o1), o, 7n, +r => Ot.pure.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o)), h))
+    case Con{Em.Instr.set{+i}, +rest}:
+      +a = U32.sub(d, 1)
+      code.out(rest, ctx, a, Ob.Store.local(ctx, a, i, o), s, k, step.pure(o, Ob.Store.local(ctx, a, i, o), 14n, N.Code.has(rest, s, k), s, k, Ot.pure.store_local(ctx, a, i, o), h))
+    case Con{Em.Instr.tee{+i}, +rest}:
+      +a = U32.sub(d, 1)
+      code.out(rest, ctx, d, Ob.Store.local(ctx, a, i, o), s, k, step.pure(o, Ob.Store.local(ctx, a, i, o), 14n, N.Code.has(rest, s, k), s, k, Ot.pure.store_local(ctx, a, i, o), h))
+    case Con{Em.Instr.reg{+i}, +rest}:
+      code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o), s, k,
+        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o), 14n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o, 7n, +r => Ot.pure.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o)), h))
+    case Con{Em.Instr.reg_set{+i}, +rest}:
+      +a = U32.sub(d, 1)
+      code.out(rest, ctx, a, Ob.Store.reg(ctx, a, i, o), s, k, step.pure(o, Ob.Store.reg(ctx, a, i, o), 14n, N.Code.has(rest, s, k), s, k, Ot.pure.store_reg(ctx, a, i, o), h))
+    case Con{Em.Instr.load{+off}, +rest}:
+      +a = U32.sub(d, 1)
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 25n, N.Code.has(rest, s, k), s, k, Ot.pure.load(off, ctx, a, o), h))
+    case Con{Em.Instr.store{+off}, +rest}:
+      +a = U32.sub(d, 2)
+      +b = U32.sub(d, 1)
+      +o2 = Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 25n, N.Code.has(rest, s, k), s, k, Ot.pure.store(off, ctx, a, b, o), h))
+    case Con{Em.Instr.load8{}, +rest}:
+      +a = U32.sub(d, 1)
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load8_r11(Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 22n, N.Code.has(rest, s, k), s, k, Ot.pure.load8(ctx, a, o), h))
+    case Con{Em.Instr.store8{}, +rest}:
+      +a = U32.sub(d, 2)
+      +b = U32.sub(d, 1)
+      +o2 = Ob.X.store8_r11_bl(Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 21n, N.Code.has(rest, s, k), s, k, Ot.pure.store8(ctx, a, b, o), h))
+    case Con{Em.Instr.grow{}, +rest}:
+      +a = U32.sub(d, 1)
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 18n, N.Code.has(rest, s, k), s, k, Ot.pure.grow(ctx, a, o), h))
+    case Con{Em.Instr.flat_load{}, +rest}:
+      +a = U32.sub(d, 1)
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r13(), Ob.R.r11(), 0, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 25n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_load(ctx, a, o), h))
+    case Con{Em.Instr.flat_store{}, +rest}:
+      +a = U32.sub(d, 2)
+      +b = U32.sub(d, 1)
+      +o2 = Ob.X.store_idx(Ob.R.r13(), Ob.R.r11(), 0, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 25n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_store(ctx, a, b, o), h))
+    case Con{Em.Instr.flat_grow{}, +rest}:
+      +a = U32.sub(d, 1)
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 18n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_grow(ctx, a, o), h))
+    case Con{Em.Instr.call{+u, +k0}, +rest}:
+      code.out(rest, ctx, U32.inc(U32.sub(d, k0)), Ob.Emit.call(u, k0, ctx, d, o), s, k, step.pure(o, Ob.Emit.call(u, k0, ctx, d, o), Ot.Call.bound(k0), N.Code.has(rest, s, k), s, k, Ot.pure.call(u, k0, ctx, d, o), h))
+    case Con{Em.Instr.jump{+f, +k0}, +rest}:
+      +o2 = Ob.Emit.jump(f, k0, ctx, d, o)
+      code.out(rest, ctx, 0, o2, s, k,
+        N.or.case(N.Fn.is(f, s, k), Bool.or(N.Code.has(rest, s, k), Out.has(o, s, k)), H.True(Bool.or(N.Code.has(rest, s, k), Out.has(o2, s, k))),
+          or.assoc(N.Fn.is(f, s, k), N.Code.has(rest, s, k), Out.has(o, s, k), h),
+          q => H.or.r(N.Code.has(rest, s, k), Out.has(o2, s, k), jump.has(f, k0, ctx, d, o, s, k, H.or.l(N.Fn.is(f, s, k), Out.has(o, s, k), q))),
+          q => N.or.map(N.Code.has(rest, s, k), Out.has(o, s, k), N.Code.has(rest, s, k), Out.has(o2, s, k), q, z => z, z => jump.has(f, k0, ctx, d, o, s, k, H.or.r(N.Fn.is(f, s, k), Out.has(o, s, k), z)))))
+    case Con{Em.Instr.goto{+t}, +rest}:
+      code.out(rest, ctx, 0, Ob.Emit.goto(t, ctx, d, o), s, k, step.pure(o, Ob.Emit.goto(t, ctx, d, o), Ot.Goto.bound(t), N.Code.has(rest, s, k), s, k, Ot.pure.goto(t, ctx, d, o), h))
+    case Con{Em.Instr.if{+a, +b}, +rest}:
+      +d0 = U32.sub(d, 1)
+      +o_t = Ob.X.rr32(133, Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, d0, Ob.R.r11(), o))
+      +oa0 = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, Ob.Out.tables(o_t)} : Ob.Out}
+      +oa = Ob.Out.code(a, ctx, d0, oa0)
+      +ob0 = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, Ob.Out.tables(oa)} : Ob.Out}
+      +ob = Ob.Out.code(b, ctx, d0, ob0)
+      +oj = Ob.Out.if.join(o_t, oa, ob)
+      code.out(rest, ctx, d, oj, s, k,
+        N.or.case(N.Code.has(a, s, k), Bool.or(Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Out.has(o, s, k)), H.True(Bool.or(N.Code.has(rest, s, k), Out.has(oj, s, k))),
+          or.assoc(N.Code.has(a, s, k), Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Out.has(o, s, k), h),
+          q => H.or.r(N.Code.has(rest, s, k), Out.has(oj, s, k),
+            tabs.has(Ot.tabs(ob), Ot.tabs(oj), s, k, Ot.if_join.tabs(o_t, oa, ob),
+              code.out(b, ctx, d0, ob0, s, k, H.or.r(N.Code.has(b, s, k), Out.has(ob0, s, k),
+                tabs.has(Ot.tabs(oa), Ob.Out.tables(oa), s, k, out.tables.eq(oa), code.out(a, ctx, d0, oa0, s, k, H.or.l(N.Code.has(a, s, k), Out.has(oa0, s, k), q))))))),
+          q => N.or.case(N.Code.has(b, s, k), Bool.or(N.Code.has(rest, s, k), Out.has(o, s, k)), H.True(Bool.or(N.Code.has(rest, s, k), Out.has(oj, s, k))),
+            or.assoc(N.Code.has(b, s, k), N.Code.has(rest, s, k), Out.has(o, s, k), q),
+            z => H.or.r(N.Code.has(rest, s, k), Out.has(oj, s, k),
+              tabs.has(Ot.tabs(ob), Ot.tabs(oj), s, k, Ot.if_join.tabs(o_t, oa, ob), code.out(b, ctx, d0, ob0, s, k, H.or.l(N.Code.has(b, s, k), Out.has(ob0, s, k), z)))),
+            z => N.or.map(N.Code.has(rest, s, k), Out.has(o, s, k), N.Code.has(rest, s, k), Out.has(oj, s, k), z, w => w, w =>
+              tabs.has(Ot.tabs(ob), Ot.tabs(oj), s, k, Ot.if_join.tabs(o_t, oa, ob),
+                code.out(b, ctx, d0, ob0, s, k, H.or.r(N.Code.has(b, s, k), Out.has(ob0, s, k),
+                  tabs.has(Ot.tabs(oa), Ob.Out.tables(oa), s, k, out.tables.eq(oa),
+                    code.out(a, ctx, d0, oa0, s, k, H.or.r(N.Code.has(a, s, k), Out.has(oa0, s, k),
+                      tabs.has(Ot.tabs(o_t), Ob.Out.tables(o_t), s, k, out.tables.eq(o_t), pure.keep(o, o_t, 10n, s, k, Ot.pure.if_test(ctx, d0, o), w))))))))))))
+    case Con{Em.Instr.when{+a}, +rest}:
+      +d0 = U32.sub(d, 1)
+      +o_t = Ob.X.rr32(133, Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, d0, Ob.R.r11(), o))
+      +oa0 = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, Ob.Out.tables(o_t)} : Ob.Out}
+      +oa = Ob.Out.code(a, ctx, d0, oa0)
+      +oj = Ob.Out.when.join(o_t, oa)
+      code.out(rest, ctx, d0, oj, s, k,
+        N.or.map(N.Code.has(rest, s, k), Out.has(o, s, k), N.Code.has(rest, s, k), Out.has(oj, s, k), h, w => w, w =>
+          tabs.has(Ot.tabs(oa), Ot.tabs(oj), s, k, Ot.when_join.tabs(o_t, oa),
+            code.out(a, ctx, d0, oa0, s, k, H.or.r(N.Code.has(a, s, k), Out.has(oa0, s, k),
+              tabs.has(Ot.tabs(o_t), Ob.Out.tables(o_t), s, k, out.tables.eq(o_t), pure.keep(o, o_t, 10n, s, k, Ot.pure.if_test(ctx, d0, o), w)))))))
 
 # Objects
 # -------
@@ -427,21 +418,20 @@ def with.has(o: Ob.Out, -t: U32, -n: Nat, -size: Nat, -bs: List<&2, Ob.Body>, -s
     case Ob.Out{_, _, _, _, _}:
       h
 
-def locals.keep(ls: Maybe<&2, U32>, +o: Ob.Out, +s: Nt.Side, +k: N.Name(), h: H.True(Out.has(o, s, k))) -> H.True(Out.has(Ob.Out.locals(ls, o), s, k)):
-  match ls:
-    case None{}:
-      tok.keep(To.Tok.byte{0}, o, s, k, h)
-    case Some{+n}:
-      tok.keep(To.Tok.byte{126}, Ob.Out.uleb(n, Ob.Out.byte(1, o)), s, k, tok.keep(To.Tok.uleb{n}, Ob.Out.byte(1, o), s, k, tok.keep(To.Tok.byte{1}, o, s, k, h)))
-
 # an object with a function more
 def add.has(b: Em.Body, o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(N.Code.has(I.Body.xs(b), s, k), Obj.has(o, s, k)))) -> H.True(Obj.has(Ob.Obj.add(b, o), s, k)):
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +size, +bs, +tb}:
-      +o0 = {Ob.Out{0n, 0, Nil{}, 0n, tb} : Ob.Out}
-      +o1 = Ob.Out.locals(ls, o0)
-      with.has(Ob.Out.byte(11, Ob.Out.code(xs, o1)), t, n, size, bs, s, k, tok.keep(To.Tok.byte{11}, Ob.Out.code(xs, o1), s, k,
-        code.out(xs, o1, s, k, N.or.map(N.Code.has(xs, s, k), Tables.has(tb, s, k), N.Code.has(xs, s, k), Out.has(o1, s, k), h, q => q, q => locals.keep(ls, o0, s, k, q)))))
+      +p = Ob.Body.arity(t)
+      +m = Ob.Locals.total(p, ls)
+      +peak = Ob.Depth.peak(Ob.Code.depth(xs, Ob.Depth{0, 0}))
+      +ctx = {Ob.Ctx{m, Ob.Spills.of(peak)} : Ob.Ctx}
+      +o0 = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, tb} : Ob.Out}
+      +o1 = Ob.Out.prologue(p, ctx, o0)
+      +o2 = Ob.Out.code(xs, ctx, 0, o1)
+      with.has(Ob.X.epilogue(o2), t, n, size, bs, s, k,
+        pure.keep(o2, Ob.X.epilogue(o2), 5n, s, k, Ot.pure.epilogue(o2),
+          code.out(xs, ctx, 0, o1, s, k, step.pure(o0, o1, Nat.add(11n, Nat.mul(14n, U32.to_nat(p))), N.Code.has(xs, s, k), s, k, Ot.pure.prologue(p, ctx, o0), h))))
 
 # f is written first, then rest
 def funs.step(+f: Nt.Fun, +rest: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(Bool.or(N.Fun.has(f, s, k), N.Funs.has(rest, s, k)), Obj.has(o, s, k)))) -> H.True(Bool.or(N.Funs.has(rest, s, k), Obj.has(Ob.Obj.add(Em.Fun.put(f), o), s, k))):

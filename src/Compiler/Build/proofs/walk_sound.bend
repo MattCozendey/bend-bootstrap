@@ -2,23 +2,17 @@
 # ===========================================================
 #
 # The bodies of an object that Object made say how many bytes their parts have (Link/proofs:
-# object.bend). Each function of a program is in the object of its home (num_known.bend), or it
-# is the function for a free number.
+# out.bend, object.bend). Each function of a program is in the object of its home
+# (num_known.bend), or it is the function for a free number.
 
 import Base
-import ../../../Book/impl.bend as Bk
-import ../../Names/impl.bend as Nm
-import ../../shared/wasm/kit.bend as Kt
-import ../../shared/wasm/func.bend as F
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
-import ../../Link/proofs/low.bend as Lo
-import ../../Link/proofs/nums.bend as Ns
-import ../../Link/proofs/named.bend as Nd
+import ../../Link/proofs/out.bend as Ot
 import ../../Link/proofs/object.bend as Oj
 import ../../Link/proofs/num_known.bend as Nk
 import ./kit.bend as K
@@ -34,37 +28,29 @@ def Bodies.sized(bs: List<&2, Ob.Body>) -> Data:
     case Con{b, rest}:
       K.P2(Cd.Sized(b), Bodies.sized(rest))
 
-# numbers for no name at all: the size does not depend on them
-def No.nums() -> Ns.Nums:
-  Ns.Nums.none()
+def with.sized.one(o: Ob.Out, -ty: U32, -n: Nat, -z: Nat, -bs: List<&2, Ob.Body>, ho: Ot.Ok(o), hb: Bodies.sized(bs)) -> Bodies.sized(Oj.Obj.bs(Ob.Obj.with(o, ty, n, z, bs))):
+  match o:
+    case Ob.Out{+i, +w, +ps, +m, +tb}:
+      (Equal.sym(Nat, Ot.Parts.size(Ot.parts(Ob.Out{i, w, ps, m, tb})), m, Ot.ok.parts(Ob.Out{i, w, ps, m, tb}, ho)), hb)
 
-def one.sized(b: Ob.Body, -f: Em.Body, +t: Ob.Tables, h: Oj.One(b, f, No.nums(), t)) -> Cd.Sized(b):
-  match b:
-    case Ob.Body{+y, +m, +ps}:
-      (_, (hm, hp)) = h
-      +c = Ob.Parts.bytes(ps, Ns.Rows(No.nums(), t), Nil{})
-      Equal.trans(Nat, m, F.len(c), Cd.Parts.size(ps), (%Equal.sym(Cd.Bs(), c, F.Fn.body(Lo.Low.fn(f, No.nums()), Nil{}), hp) : {m == F.len(_) : Nat}; hm),
-        Equal.trans(Nat, F.len(c), Nat.add(Cd.Parts.size(ps), 0n), Cd.Parts.size(ps), Cd.parts.len(ps, Ns.Rows(No.nums(), t), Nil{}), Kt.add.zero(Cd.Parts.size(ps))))
+def add.sized(b: Em.Body, o: Ob.Obj, h: Bodies.sized(Oj.Obj.bs(o))) -> Bodies.sized(Oj.Obj.bs(Ob.Obj.add(b, o))):
+  match b o:
+    case Em.Body{+ty, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
+      with.sized.one(Oj.Body.out(Em.Body{ty, ls, xs}, tb), ty, n, z, bs, Oj.body.ok(Em.Body{ty, ls, xs}, tb), h)
 
-def all.sized(bs: List<&2, Ob.Body>, fs: List<&2, Em.Body>, +t: Ob.Tables, h: Oj.All(bs, fs, No.nums(), t)) -> Bodies.sized(bs):
-  match bs fs:
-    case Nil{} _:
-      Unit{}
-    case Con{+b, +rest} Con{+f, +more}:
-      (x, y) = h
-      (one.sized(b, f, t, x), all.sized(rest, more, t, y))
-    case Con{+b, +rest} Nil{}:
-      K.ft(Bodies.sized(Con{b, rest}), h)
+def adds.sized(fs: List<&2, Em.Body>, +o: Ob.Obj, h: Bodies.sized(Oj.Obj.bs(o))) -> Bodies.sized(Oj.Obj.bs(Oj.adds(fs, o))):
+  match fs:
+    case Nil{}:
+      h
+    case Con{+f, +rest}:
+      adds.sized(rest, Ob.Obj.add(f, o), add.sized(f, o, h))
 
 # the object of the functions fs, from nothing
 def Made(fs: List<&2, Em.Body>) -> Ob.Obj:
   Oj.adds(fs, Ob.Obj.empty())
 
 def made.sized(+fs: List<&2, Em.Body>) -> Bodies.sized(Oj.Obj.bs(Made(fs))):
-  +o = Ob.Obj.empty()
-  +t = Oj.Obj.tabs(Made(fs))
-  all.sized(Oj.Obj.bs(Made(fs)), Kt.rev(Em.Body, fs, Nil{}), t,
-    Oj.adds.all(fs, o, Nil{}, No.nums(), t, Oj.no.tabs(), Oj.fwd.own(o, Made(fs), Oj.adds.fwd(fs, o, Oj.no.tabs())), Nd.subs.refl(t), Unit{}))
+  adds.sized(fs, Ob.Obj.empty(), Unit{})
 
 def adds.app(xs: List<&2, Em.Body>, +ys: List<&2, Em.Body>, +o: Ob.Obj) -> {Oj.adds(List.append(&2, Em.Body, xs, ys), o) == Oj.adds(ys, Oj.adds(xs, o)) : Ob.Obj}:
   match xs:

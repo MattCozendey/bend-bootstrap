@@ -1168,7 +1168,9 @@ def load.keep(hp: Em.Hp, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s,
       h
 
 def call.keep(+u: Nat, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Call.put(u, es, at, ps), s, k):
-  save.keep(Em.At.hp(at), Em.Exp.puts(es, at, Con{Em.Instr.call{U32.from_nat(u)}, Em.Hp.load(Em.At.hp(at), ps)}), s, k, puts.keep(es, at, Con{Em.Instr.call{U32.from_nat(u)}, Em.Hp.load(Em.At.hp(at), ps)}, s, k, load.keep(Em.At.hp(at), ps, s, k, h)))
+  +k0 = U32.from_nat(List.length(&2, Nt.Exp, es))
+  save.keep(Em.At.hp(at), Em.Exp.puts(es, at, Con{Em.Instr.call{U32.from_nat(u), k0}, Em.Hp.load(Em.At.hp(at), ps)}), s, k, puts.keep(es, at, Con{Em.Instr.call{U32.from_nat(u), k0}, Em.Hp.load(Em.At.hp(at), ps)}, s, k, load.keep(Em.At.hp(at), ps, s, k, h)))
 
 def call.has(+u: Nat, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), g: H.True(N.Exps.has(es, s, k))) -> N.Has(Em.Call.put(u, es, at, ps), s, k):
-  save.keep(Em.At.hp(at), Em.Exp.puts(es, at, Con{Em.Instr.call{U32.from_nat(u)}, Em.Hp.load(Em.At.hp(at), ps)}), s, k, puts.has(es, at, Con{Em.Instr.call{U32.from_nat(u)}, Em.Hp.load(Em.At.hp(at), ps)}, s, k, g))
+  +k0 = U32.from_nat(List.length(&2, Nt.Exp, es))
+  save.keep(Em.At.hp(at), Em.Exp.puts(es, at, Con{Em.Instr.call{U32.from_nat(u), k0}, Em.Hp.load(Em.At.hp(at), ps)}), s, k, puts.has(es, at, Con{Em.Instr.call{U32.from_nat(u), k0}, Em.Hp.load(Em.At.hp(at), ps)}, s, k, g))

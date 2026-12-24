@@ -15,7 +15,6 @@ import ../../../Compiler/Select/impl.bend as Sl
 import ../../../Compiler/Drive/impl.bend as Dr
 import ../../../Compiler/Emit/impl.bend as Em
 import ../../../Compiler/Object/impl.bend as Ob
-import ../../../Compiler/Link/proofs/toks.bend as To
 import ../../../Compiler/Link/proofs/out.bend as Ot
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
@@ -94,7 +93,7 @@ def Full(tb: Ob.Tables) -> Data:
     case Ob.Tables{_, +cs, +vs, +ts}:
       K.P2(Found(cs, cs), K.P2(Found(vs, vs), Found(ts, ts)))
 
-def label.of(a: Ob.Added, +ls: O.Tab(), +cs: O.Tab(), +vs: O.Tab(), +ts: O.Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, h: Full(Ob.Tables{ls, cs, vs, ts})) ->
+def label.of(a: Ob.Added, +ls: O.Tab(), +cs: O.Tab(), +vs: O.Tab(), +ts: O.Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: Ob.Seq, +z: Nat, h: Full(Ob.Tables{ls, cs, vs, ts})) ->
   Full(Ot.tabs(Ob.Out.part(Ob.Added.named(a, ls2 => Ob.Tables{ls2, cs, vs, ts}, f), n, w, ps, z))):
   match a:
     case Ob.Added{_, _}:
@@ -105,7 +104,7 @@ def label.full(o: Ob.Out, +j: N.Name(), -f: Ob.Place -> Ob.Part, h: Full(Ot.tabs
     case Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
       label.of(Ob.Table.add(j, ls), ls, cs, vs, ts, f, n, w, ps, z, h)
 
-def def.of(t: Nt.Side, a: Ob.Added, +ls: O.Tab(), +cs: O.Tab(), +vs: O.Tab(), +ts: O.Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, h: Full(O.Side.set(t, O.Added.t(a), Ob.Tables{ls, cs, vs, ts}))) ->
+def def.of(t: Nt.Side, a: Ob.Added, +ls: O.Tab(), +cs: O.Tab(), +vs: O.Tab(), +ts: O.Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: Ob.Seq, +z: Nat, h: Full(O.Side.set(t, O.Added.t(a), Ob.Tables{ls, cs, vs, ts}))) ->
   Full(Ot.tabs(Ob.Out.part(O.Side.named(t, a, Ob.Tables{ls, cs, vs, ts}, f), n, w, ps, z))):
   match t a:
     case Nt.Side.call{} Ob.Added{_, _}:
@@ -133,37 +132,151 @@ def tabs.full(-t: Ob.Tables, -u: Ob.Tables, e: {u == t : Ob.Tables}, h: Full(t))
   %Equal.sym(Ob.Tables, u, t, e) : Full(_)
   h
 
-def tok.full(t: To.Tok, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(To.Tok.out(t, o))):
-  match t:
-    case To.Tok.byte{+b}:
-      tabs.full(Ot.tabs(o), Ot.tabs(Ob.Out.byte(b, o)), O.byte.tabs(b, o), h)
-    case To.Tok.uleb{+x}:
-      tabs.full(Ot.tabs(o), Ot.tabs(Ob.Out.uleb(x, o)), O.uleb.go.tabs(5n, x, o), h)
-    case To.Tok.sleb{+hi, +lo}:
-      tabs.full(Ot.tabs(o), Ot.tabs(Ob.Out.sleb(hi, lo, o)), O.sleb.go.tabs(10n, hi, lo, o), h)
-    case To.Tok.high{+hi}:
-      tabs.full(Ot.tabs(o), Ot.tabs(Ob.Out.high(hi, o)), O.high.tabs(hi, o), h)
-    case To.Tok.fn{+t0, +j, +u}:
-      def.full(t0, o, j, p => Ob.Part.fn{t0, p, u}, h)
-    case To.Tok.kind{+j}:
-      label.full(o, j, p => Ob.Part.kind{p}, h)
-    case To.Tok.fn_low{+t0, +j, +u}:
-      def.full(t0, o, j, p => Ob.Part.fn_low{t0, p, u}, h)
-    case To.Tok.kind_low{+j}:
-      label.full(o, j, p => Ob.Part.kind_low{p}, h)
-    case To.Tok.ctor{+j, +flags, +lo}:
-      label.full(o, j, p => Ob.Part.ctor{p, flags, lo}, h)
+def pure.full(+a: Ob.Out, +b: Ob.Out, -m: Nat, p: Ot.Pure(a, b, m), h: Full(Ot.tabs(a))) -> Full(Ot.tabs(b)):
+  tabs.full(Ot.tabs(a), Ot.tabs(b), Ot.pure.tabs(a, b, m, p), h)
 
-def toks.full(ts: List<&2, To.Tok>, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(To.Toks.out(ts, o))):
-  match ts:
+def jump.fn.full(f: Nt.Fn, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Emit.jump.fn(f, o))):
+  match f:
+    case Nt.Fn.rt{+u}:
+      pure.full(o, Ob.X.imm32(Ob.R.r11(), U32.from_nat(u), o), 6n, Ot.pure.imm32(Ob.R.r11(), U32.from_nat(u), o), h)
+    case Nt.Fn.def{+t, +j, +u}:
+      +o1 = Ob.Out.bytes([65, 187], o)
+      def.full(t, o1, j, p => Ob.Part.fn{t, p, u}, pure.full(o, o1, 2n, Ot.pure.bytes([65, 187], o), h))
+
+def jump.full(+f: Nt.Fn, +k0: U32, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Emit.jump(f, k0, ctx, d, o))):
+  +base = U32.sub(d, k0)
+  +o1 = Ob.Copy.args.over(k0, base, ctx, o)
+  +o2 = Ob.Shift.if(base, k0, ctx, o1)
+  +o3 = Ob.Emit.jump.fn(f, o2)
+  p12 = Ot.pure.then(o, o1, o2, Nat.mul(14n, Ot.Over.count(k0)), Nat.mul(7n, U32.to_nat(U32.min(k0, 8))), Ot.pure.copy_args_over(k0, base, ctx, o), Ot.pure.shift_if(base, k0, ctx, o1))
+  pure.full(o3, Ob.Out.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30], o3), 12n, Ot.pure.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30], o3),
+    jump.fn.full(f, o2, pure.full(o, o2, Nat.add(Nat.mul(14n, Ot.Over.count(k0)), Nat.mul(7n, U32.to_nat(U32.min(k0, 8)))), p12, h)))
+
+def code.full(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Out.code(xs, ctx, d, o))):
+  match xs:
     case Nil{}:
       h
-    case Con{+t, +rest}:
-      toks.full(rest, To.Tok.out(t, o), tok.full(t, o, h))
-
-def code.full(+xs: List<&2, Em.Instr>, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Out.code(xs, o))):
-  %To.out(xs, Nil{}, o) : Full(Ot.tabs(_))
-  toks.full(To.toks(xs, Nil{}), o, h)
+    case Con{Em.Instr.op{+op}, +rest}:
+      code.full(rest, ctx, Ob.Op.next_d(op, d), Ob.Emit.op(op, ctx, d, o), pure.full(o, Ob.Emit.op(op, ctx, d, o), 68n, Ot.pure.op(op, ctx, d, o), h))
+    case Con{Em.Instr.i64{+hi, +lo}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o)
+      code.full(rest, ctx, U32.inc(d), o2, pure.full(o, o2, 17n, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o, 10n, +r => Ot.pure.imm(r, hi, lo, o)), h))
+    case Con{Em.Instr.mask{+m}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o)
+      code.full(rest, ctx, U32.inc(d), o2, pure.full(o, o2, 17n, Ot.pure.push_with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o, 10n, +r => Ot.pure.mask(m, r, o)), h))
+    case Con{Em.Instr.i32{+x}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o)
+      code.full(rest, ctx, U32.inc(d), o2, pure.full(o, o2, 13n, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o, 6n, +r => Ot.pure.imm32(r, x, o)), h))
+    case Con{Em.Instr.ctor{+j, +flags, +lo}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, +r => o1 => Ob.Out.label(j, p => Ob.Part.ctor{p, flags, lo}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1))), o)
+      code.full(rest, ctx, U32.inc(d), o2,
+        Ot.push_with.tabs(ctx, d, +r => o1 => Ob.Out.label(j, p => Ob.Part.ctor{p, flags, lo}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1))), o, Full,
+          +r => label.full(Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o)), j, p => Ob.Part.ctor{p, flags, lo},
+            pure.full(o, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o)), 2n,
+              Ot.pure.then(o, Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o)), 1n, 1n, Ot.pure.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), Ot.pure.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o))), h))))
+    case Con{Em.Instr.kind{+j}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, +r => o1 => Ob.Out.label(j, p => Ob.Part.kind{p}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o1))), o)
+      code.full(rest, ctx, U32.inc(d), o2,
+        Ot.push_with.tabs(ctx, d, +r => o1 => Ob.Out.label(j, p => Ob.Part.kind{p}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o1))), o, Full,
+          +r => label.full(Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o)), j, p => Ob.Part.kind{p},
+            pure.full(o, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o)), 2n,
+              Ot.pure.then(o, Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o), Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o)), 1n, 1n, Ot.pure.rex_opt(0, 0, Ob.Reg.hi(r), o), Ot.pure.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Rex.opt(0, 0, Ob.Reg.hi(r), o))), h))))
+    case Con{Em.Instr.lab{+j}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, +r => o1 => Ob.Out.u32(Em.Hi(Em.Kind.lab(), Em.Flag.data()), Ob.Out.label(j, p => Ob.Part.kind{p}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1)))), o)
+      code.full(rest, ctx, U32.inc(d), o2,
+        Ot.push_with.tabs(ctx, d, +r => o1 => Ob.Out.u32(Em.Hi(Em.Kind.lab(), Em.Flag.data()), Ob.Out.label(j, p => Ob.Part.kind{p}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1)))), o, Full,
+          +r => (+b0 = Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o));
+                 +b1 = Ob.Out.label(j, p => Ob.Part.kind{p}, b0);
+                 pure.full(b1, Ob.Out.u32(Em.Hi(Em.Kind.lab(), Em.Flag.data()), b1), 4n, Ot.pure.u32(Em.Hi(Em.Kind.lab(), Em.Flag.data()), b1),
+                   label.full(b0, j, p => Ob.Part.kind{p}, pure.full(o, b0, 2n, Ot.pure.then(o, Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), b0, 1n, 1n, Ot.pure.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), Ot.pure.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o))), h))))))
+    case Con{Em.Instr.ref{+hi, +t, +j, +u}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, +r => o1 => Ob.Out.u32(hi, Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1)))), o)
+      code.full(rest, ctx, U32.inc(d), o2,
+        Ot.push_with.tabs(ctx, d, +r => o1 => Ob.Out.u32(hi, Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1)))), o, Full,
+          +r => (+b0 = Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o));
+                 +b1 = Ob.Out.def(t, j, p => Ob.Part.fn{t, p, u}, b0);
+                 pure.full(b1, Ob.Out.u32(hi, b1), 4n, Ot.pure.u32(hi, b1),
+                   def.full(t, b0, j, p => Ob.Part.fn{t, p, u}, pure.full(o, b0, 2n, Ot.pure.then(o, Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), b0, 1n, 1n, Ot.pure.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), Ot.pure.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o))), h))))))
+    case Con{Em.Instr.get{+i}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o1), o)
+      code.full(rest, ctx, U32.inc(d), o2, pure.full(o, o2, 14n, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o1), o, 7n, +r => Ot.pure.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o)), h))
+    case Con{Em.Instr.set{+i}, +rest}:
+      +a = U32.sub(d, 1)
+      code.full(rest, ctx, a, Ob.Store.local(ctx, a, i, o), pure.full(o, Ob.Store.local(ctx, a, i, o), 14n, Ot.pure.store_local(ctx, a, i, o), h))
+    case Con{Em.Instr.tee{+i}, +rest}:
+      +a = U32.sub(d, 1)
+      code.full(rest, ctx, d, Ob.Store.local(ctx, a, i, o), pure.full(o, Ob.Store.local(ctx, a, i, o), 14n, Ot.pure.store_local(ctx, a, i, o), h))
+    case Con{Em.Instr.reg{+i}, +rest}:
+      +o2 = Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o)
+      code.full(rest, ctx, U32.inc(d), o2, pure.full(o, o2, 14n, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o, 7n, +r => Ot.pure.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o)), h))
+    case Con{Em.Instr.reg_set{+i}, +rest}:
+      +a = U32.sub(d, 1)
+      code.full(rest, ctx, a, Ob.Store.reg(ctx, a, i, o), pure.full(o, Ob.Store.reg(ctx, a, i, o), 14n, Ot.pure.store_reg(ctx, a, i, o), h))
+    case Con{Em.Instr.load{+off}, +rest}:
+      +a = U32.sub(d, 1)
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.full(rest, ctx, d, o2, pure.full(o, o2, 25n, Ot.pure.load(off, ctx, a, o), h))
+    case Con{Em.Instr.store{+off}, +rest}:
+      +a = U32.sub(d, 2)
+      +b = U32.sub(d, 1)
+      +o2 = Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.full(rest, ctx, a, o2, pure.full(o, o2, 25n, Ot.pure.store(off, ctx, a, b, o), h))
+    case Con{Em.Instr.load8{}, +rest}:
+      +a = U32.sub(d, 1)
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load8_r11(Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.full(rest, ctx, d, o2, pure.full(o, o2, 22n, Ot.pure.load8(ctx, a, o), h))
+    case Con{Em.Instr.store8{}, +rest}:
+      +a = U32.sub(d, 2)
+      +b = U32.sub(d, 1)
+      +o2 = Ob.X.store8_r11_bl(Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.full(rest, ctx, a, o2, pure.full(o, o2, 21n, Ot.pure.store8(ctx, a, b, o), h))
+    case Con{Em.Instr.grow{}, +rest}:
+      +a = U32.sub(d, 1)
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.full(rest, ctx, d, o2, pure.full(o, o2, 18n, Ot.pure.grow(ctx, a, o), h))
+    case Con{Em.Instr.flat_load{}, +rest}:
+      +a = U32.sub(d, 1)
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r13(), Ob.R.r11(), 0, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.full(rest, ctx, d, o2, pure.full(o, o2, 25n, Ot.pure.flat_load(ctx, a, o), h))
+    case Con{Em.Instr.flat_store{}, +rest}:
+      +a = U32.sub(d, 2)
+      +b = U32.sub(d, 1)
+      +o2 = Ob.X.store_idx(Ob.R.r13(), Ob.R.r11(), 0, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      code.full(rest, ctx, a, o2, pure.full(o, o2, 25n, Ot.pure.flat_store(ctx, a, b, o), h))
+    case Con{Em.Instr.flat_grow{}, +rest}:
+      +a = U32.sub(d, 1)
+      +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
+      code.full(rest, ctx, d, o2, pure.full(o, o2, 18n, Ot.pure.flat_grow(ctx, a, o), h))
+    case Con{Em.Instr.call{+u, +k0}, +rest}:
+      code.full(rest, ctx, U32.inc(U32.sub(d, k0)), Ob.Emit.call(u, k0, ctx, d, o), pure.full(o, Ob.Emit.call(u, k0, ctx, d, o), Ot.Call.bound(k0), Ot.pure.call(u, k0, ctx, d, o), h))
+    case Con{Em.Instr.jump{+f, +k0}, +rest}:
+      code.full(rest, ctx, 0, Ob.Emit.jump(f, k0, ctx, d, o), jump.full(f, k0, ctx, d, o, h))
+    case Con{Em.Instr.goto{+t}, +rest}:
+      code.full(rest, ctx, 0, Ob.Emit.goto(t, ctx, d, o), pure.full(o, Ob.Emit.goto(t, ctx, d, o), Ot.Goto.bound(t), Ot.pure.goto(t, ctx, d, o), h))
+    case Con{Em.Instr.if{+a, +b}, +rest}:
+      +d0 = U32.sub(d, 1)
+      +o_t = Ob.X.rr32(133, Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, d0, Ob.R.r11(), o))
+      +oa0 = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, Ob.Out.tables(o_t)} : Ob.Out}
+      +oa = Ob.Out.code(a, ctx, d0, oa0)
+      +ob0 = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, Ob.Out.tables(oa)} : Ob.Out}
+      +ob = Ob.Out.code(b, ctx, d0, ob0)
+      +oj = Ob.Out.if.join(o_t, oa, ob)
+      code.full(rest, ctx, d, oj,
+        tabs.full(Ot.tabs(ob), Ot.tabs(oj), Ot.if_join.tabs(o_t, oa, ob),
+          code.full(b, ctx, d0, ob0,
+            tabs.full(Ot.tabs(oa), Ob.Out.tables(oa), O.out.tables.eq(oa),
+              code.full(a, ctx, d0, oa0,
+                tabs.full(Ot.tabs(o_t), Ob.Out.tables(o_t), O.out.tables.eq(o_t), pure.full(o, o_t, 10n, Ot.pure.if_test(ctx, d0, o), h)))))))
+    case Con{Em.Instr.when{+a}, +rest}:
+      +d0 = U32.sub(d, 1)
+      +o_t = Ob.X.rr32(133, Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, d0, Ob.R.r11(), o))
+      +oa0 = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, Ob.Out.tables(o_t)} : Ob.Out}
+      +oa = Ob.Out.code(a, ctx, d0, oa0)
+      +oj = Ob.Out.when.join(o_t, oa)
+      code.full(rest, ctx, d0, oj,
+        tabs.full(Ot.tabs(oa), Ot.tabs(oj), Ot.when_join.tabs(o_t, oa),
+          code.full(a, ctx, d0, oa0,
+            tabs.full(Ot.tabs(o_t), Ob.Out.tables(o_t), O.out.tables.eq(o_t), pure.full(o, o_t, 10n, Ot.pure.if_test(ctx, d0, o), h)))))
 
 # Objects
 # -------
@@ -173,19 +286,19 @@ def with.full(o: Ob.Out, -t: U32, -n: Nat, -size: Nat, -bs: List<&2, Ob.Body>, h
     case Ob.Out{_, _, _, _, _}:
       h
 
-def locals.full(ls: Maybe<&2, U32>, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Out.locals(ls, o))):
-  match ls:
-    case None{}:
-      tok.full(To.Tok.byte{0}, o, h)
-    case Some{+n}:
-      tok.full(To.Tok.byte{126}, Ob.Out.uleb(n, Ob.Out.byte(1, o)), tok.full(To.Tok.uleb{n}, Ob.Out.byte(1, o), tok.full(To.Tok.byte{1}, o, h)))
-
 def body.full(b: Em.Body, o: Ob.Obj, h: Full(O.Obj.tabs(o))) -> Full(O.Obj.tabs(Ob.Obj.add(b, o))):
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +size, +bs, +tb}:
-      +o0 = {Ob.Out{0n, 0, Nil{}, 0n, tb} : Ob.Out}
-      +o1 = Ob.Out.locals(ls, o0)
-      with.full(Ob.Out.byte(11, Ob.Out.code(xs, o1)), t, n, size, bs, tok.full(To.Tok.byte{11}, Ob.Out.code(xs, o1), code.full(xs, o1, locals.full(ls, o0, h))))
+      +p = Ob.Body.arity(t)
+      +m = Ob.Locals.total(p, ls)
+      +peak = Ob.Depth.peak(Ob.Code.depth(xs, Ob.Depth{0, 0}))
+      +ctx = {Ob.Ctx{m, Ob.Spills.of(peak)} : Ob.Ctx}
+      +o0 = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, tb} : Ob.Out}
+      +o1 = Ob.Out.prologue(p, ctx, o0)
+      +o2 = Ob.Out.code(xs, ctx, 0, o1)
+      with.full(Ob.X.epilogue(o2), t, n, size, bs,
+        pure.full(o2, Ob.X.epilogue(o2), 5n, Ot.pure.epilogue(o2),
+          code.full(xs, ctx, 0, o1, pure.full(o0, o1, Nat.add(11n, Nat.mul(14n, U32.to_nat(p))), Ot.pure.prologue(p, ctx, o0), h))))
 
 def funs.full(fs: List<&2, Nt.Fun>, +o: Ob.Obj, h: Full(O.Obj.tabs(o))) -> Full(O.Obj.tabs(Ob.Obj.funs(fs, o))):
   match fs:

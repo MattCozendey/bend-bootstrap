@@ -9,7 +9,7 @@ import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Link/proofs/fits.bend as Fi
+import ./find.bend as Fi
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/frag.bend as Fr
 import ../impl.bend as Sl

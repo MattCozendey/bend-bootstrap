@@ -486,26 +486,16 @@ def parts.same(ps: List<&2, Ob.Part>, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts:
       +a = Lk.Place.may(s2, w, p, Own(s, k, o))
       +b = Lk.Parts.keep(rest, Own(s, k, o))
       %fn.same(deep, t, u, ts, s, k, o, g, s2, p, w, K.and.l(a, b, e)) :
-        {Ob.Parts.bytes(rest, Lk.Linked.rows(o, Now(t, u, ts)), Ob.Leb4(Ob.Rows.fn(s2, p, w, Lk.Linked.rows(o, Now(t, u, ts))), r)) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, Old(u, ts)), Ob.Leb4(_, r)) : Bs()}
-      parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Leb4(Ob.Rows.fn(s2, p, w, Lk.Linked.rows(o, Now(t, u, ts))), r), K.and.r(a, b, e))
+        {Ob.Parts.bytes(rest, Lk.Linked.rows(o, Now(t, u, ts)), Ob.Four(Ob.Rows.fn(s2, p, w, Lk.Linked.rows(o, Now(t, u, ts))), r)) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, Old(u, ts)), Ob.Four(_, r)) : Bs()}
+      parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Four(Ob.Rows.fn(s2, p, w, Lk.Linked.rows(o, Now(t, u, ts))), r), K.and.r(a, b, e))
     case Con{Ob.Part.kind{+p}, +rest}:
       %kind.same(deep, t, u, ts, s, k, o, g, p) :
-        {Ob.Parts.bytes(rest, Lk.Linked.rows(o, Now(t, u, ts)), Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), r)) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, Old(u, ts)), Ob.Leb4(_, r)) : Bs()}
-      parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), r), e)
-    case Con{Ob.Part.fn_low{+s2, +p, +w}, +rest}:
-      +a = Lk.Place.may(s2, w, p, Own(s, k, o))
-      +b = Lk.Parts.keep(rest, Own(s, k, o))
-      %fn.same(deep, t, u, ts, s, k, o, g, s2, p, w, K.and.l(a, b, e)) :
-        {Ob.Parts.bytes(rest, Lk.Linked.rows(o, Now(t, u, ts)), Ob.Low4(Ob.Rows.fn(s2, p, w, Lk.Linked.rows(o, Now(t, u, ts))), r)) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, Old(u, ts)), Ob.Low4(_, r)) : Bs()}
-      parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Low4(Ob.Rows.fn(s2, p, w, Lk.Linked.rows(o, Now(t, u, ts))), r), K.and.r(a, b, e))
-    case Con{Ob.Part.kind_low{+p}, +rest}:
-      %kind.same(deep, t, u, ts, s, k, o, g, p) :
-        {Ob.Parts.bytes(rest, Lk.Linked.rows(o, Now(t, u, ts)), Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), r)) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, Old(u, ts)), Ob.Low4(_, r)) : Bs()}
-      parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), r), e)
+        {Ob.Parts.bytes(rest, Lk.Linked.rows(o, Now(t, u, ts)), Ob.Four(Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), r)) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, Old(u, ts)), Ob.Four(_, r)) : Bs()}
+      parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Four(Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), r), e)
     case Con{Ob.Part.ctor{+p, +a, +b}, +rest}:
       %kind.same(deep, t, u, ts, s, k, o, g, p) :
-        {Ob.Parts.bytes(rest, Lk.Linked.rows(o, Now(t, u, ts)), Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), a), b, r)) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, Old(u, ts)), Ob.Ctor.bytes(Em.Hi(_, a), b, r)) : Bs()}
-      parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), a), b, r), e)
+        {Ob.Parts.bytes(rest, Lk.Linked.rows(o, Now(t, u, ts)), Ob.Four(b, Ob.Four(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), a), r))) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, Old(u, ts)), Ob.Four(b, Ob.Four(Em.Hi(_, a), r))) : Bs()}
+      parts.same(rest, deep, t, u, ts, s, k, o, g, Ob.Four(b, Ob.Four(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), a), r)), e)
 
 # The function v of the home
 # --------------------------
@@ -548,5 +538,5 @@ def obj.keep(o: Ob.Obj, +h: Nt.Home, +v: Nat, +b: Ob.Body, e: {Lk.Home.keeps(h, 
 def body.same(b: Ob.Body, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o), e: Yes(Body.keep(b, Own(s, k, o)))) ->
   {Ob.Body.bytes(b, Lk.Linked.rows(o, Now(t, u, ts)), Nil{}) == Ob.Body.bytes(b, Lk.Linked.rows(o, Old(u, ts)), Nil{}) : Bs()}:
   match b:
-    case Ob.Body{_, +size, +ps}:
-      Equal.cong(Bs(), Bs(), x => By.Uleb.nat(size, x), Ob.Parts.bytes(ps, Lk.Linked.rows(o, Now(t, u, ts)), Nil{}), Ob.Parts.bytes(ps, Lk.Linked.rows(o, Old(u, ts)), Nil{}), parts.same(ps, deep, t, u, ts, s, k, o, g, Nil{}, e))
+    case Ob.Body{+ty, +size, +ps}:
+      Equal.cong(Bs(), Bs(), x => Ob.Four(U32.from_nat(size), Ob.Four(Ob.Body.arity(ty), x)), Ob.Parts.bytes(ps, Lk.Linked.rows(o, Now(t, u, ts)), Nil{}), Ob.Parts.bytes(ps, Lk.Linked.rows(o, Old(u, ts)), Nil{}), parts.same(ps, deep, t, u, ts, s, k, o, g, Nil{}, e))

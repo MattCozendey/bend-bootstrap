@@ -33,13 +33,13 @@ import ./status_fits.bend as Sf
 # --------------
 
 # whether an object of the functions fs is small enough for none.fits, with room for 8 more
-# functions of 300 bytes
+# functions of 2000 bytes
 def Few(+fs: List<&2, Em.Body>) -> Bool:
-  Bool.and(Nat.is_le(8n+List.length(&2, Em.Body, fs), 255n), Bool.and(So.Funs.low(fs, 32768), Bool.and(Nat.is_le(8n+So.Funs.labs(fs), 127n), Nt.Nat.fits(465n+Sm.Funs.most(fs)))))
+  Bool.and(Nat.is_le(8n+List.length(&2, Em.Body, fs), 255n), Bool.and(So.Funs.low(fs, 32768), Bool.and(Nat.is_le(8n+So.Funs.labs(fs), 127n), Nt.Nat.fits(2155n+Sm.Funs.most(fs)))))
 
 # whether the functions gs take no more than this room
 def Little(+gs: List<&2, Em.Body>) -> Bool:
-  Bool.and(Nat.is_le(List.length(&2, Em.Body, gs), 8n), Bool.and(So.Funs.low(gs, 32768), Bool.and(Nat.is_le(So.Funs.labs(gs), 8n), Nat.is_le(Sm.Funs.most(gs), 400n))))
+  Bool.and(Nat.is_le(List.length(&2, Em.Body, gs), 8n), Bool.and(So.Funs.low(gs, 32768), Bool.and(Nat.is_le(So.Funs.labs(gs), 8n), Nat.is_le(Sm.Funs.most(gs), 2000n))))
 
 def Fs() -> Data:
   List<&2, Em.Body>
@@ -84,7 +84,7 @@ def funs.le(fs: List<&2, Em.Body>) -> {Nat.is_le(So.Funs.room(fs), Sm.Funs.most(
     case Nil{}:
       {==}
     case Con{+f, +rest}:
-      Sm.le.two(Lk.Sized.room(Sc.Fun.size(f)), Sm.Fun.most(f), So.Funs.room(rest), Sm.Funs.most(rest), Sm.fun.le(f), funs.le(rest))
+      Sm.le.two(8n+Sc.Fun.size(f), Sm.Fun.most(f), So.Funs.room(rest), Sm.Funs.most(rest), Sm.fun.le(f), funs.le(rest))
 
 def count.bs(o: Ob.Obj) -> {Lk.Obj.count(o) == List.length(&2, Ob.Body, Oj.Obj.bs(o)) : Nat}:
   match o:
@@ -92,7 +92,7 @@ def count.bs(o: Ob.Obj) -> {Lk.Obj.count(o) == List.length(&2, Ob.Body, Oj.Obj.b
       {==}
 
 # a program without homes fits when its runtime is made of the functions fs
-def made.fits(+fs: List<&2, Em.Body>, +c: {Nat.is_le(List.length(&2, Em.Body, fs), 255n) == True{} : Bool}, +t: {So.Funs.low(fs, 32768) == True{} : Bool}, +l: {Nat.is_le(So.Funs.labs(fs), 127n) == True{} : Bool}, +b: {Nt.Nat.fits(65n+Sm.Funs.most(fs)) == True{} : Bool}) ->
+def made.fits(+fs: List<&2, Em.Body>, +c: {Nat.is_le(List.length(&2, Em.Body, fs), 255n) == True{} : Bool}, +t: {So.Funs.low(fs, 32768) == True{} : Bool}, +l: {Nat.is_le(So.Funs.labs(fs), 127n) == True{} : Bool}, +b: {Nt.Nat.fits(155n+Sm.Funs.most(fs)) == True{} : Bool}) ->
   {Lk.Linked.fits(Nu.Parts.linked(Ws.Made(fs), Nil{})) == True{} : Bool}:
   +o = {Ob.Obj.empty() : Ob.Obj}
   +n = List.length(&2, Em.Body, fs)
@@ -104,9 +104,11 @@ def made.fits(+fs: List<&2, Em.Body>, +c: {Nat.is_le(List.length(&2, Em.Body, fs
     So.adds.low(fs, o, 32768, t, {==}),
     Kt.le.trans(Sc.Tabs.labs(Oj.Obj.tabs(Ws.Made(fs))), Nat.add(So.Funs.labs(fs), 0n), 127n, So.adds.labs(fs, o),
       (%Equal.sym(Nat, Nat.add(So.Funs.labs(fs), 0n), So.Funs.labs(fs), Kt.add.zero(So.Funs.labs(fs))) : {Nat.is_le(_, 127n) == True{} : Bool}; l)),
-    (%Equal.sym(Nat, So.Bodies.room(Oj.Obj.bs(Ws.Made(fs))), Nat.add(r, 0n), So.adds.room(fs, o)) : {Nt.Nat.fits(65n+_) == True{} : Bool};
-      %Equal.sym(Nat, Nat.add(r, 0n), r, Kt.add.zero(r)) : {Nt.Nat.fits(65n+_) == True{} : Bool};
-      Li.fits.le(65n+r, 65n+Sm.Funs.most(fs), funs.le(fs), b)))
+    Li.fits.le(155n+So.Bodies.room(Oj.Obj.bs(Ws.Made(fs))), 155n+Sm.Funs.most(fs),
+      Kt.le.trans(So.Bodies.room(Oj.Obj.bs(Ws.Made(fs))), r, Sm.Funs.most(fs),
+        (%Kt.add.zero(r) : {Nat.is_le(So.Bodies.room(Oj.Obj.bs(Ws.Made(fs))), _) == True{} : Bool}; So.adds.room(fs, o)),
+        funs.le(fs)),
+      b))
 
 # a + b is at most the bound of c + a, when b is at most c
 def le.room(+a: Nat, +b: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(b, c) == True{} : Bool}, g: {Nat.is_le(Nat.add(c, a), m) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, b), m) == True{} : Bool}:
@@ -117,11 +119,11 @@ def both.fit(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {Few(fs) == Tru
   +a1 = Nat.is_le(8n+List.length(&2, Em.Body, fs), 255n)
   +a2 = So.Funs.low(fs, 32768)
   +a3 = Nat.is_le(8n+So.Funs.labs(fs), 127n)
-  +a4 = Nt.Nat.fits(465n+Sm.Funs.most(fs))
+  +a4 = Nt.Nat.fits(2155n+Sm.Funs.most(fs))
   +b1 = Nat.is_le(List.length(&2, Em.Body, gs), 8n)
   +b2 = So.Funs.low(gs, 32768)
   +b3 = Nat.is_le(So.Funs.labs(gs), 8n)
-  +b4 = Nat.is_le(Sm.Funs.most(gs), 400n)
+  +b4 = Nat.is_le(Sm.Funs.most(gs), 2000n)
   +h2 = {Kt.and.r(a1, Bool.and(a2, Bool.and(a3, a4)), h) : {Bool.and(a2, Bool.and(a3, a4)) == True{} : Bool}}
   +h3 = {Kt.and.r(a2, Bool.and(a3, a4), h2) : {Bool.and(a3, a4) == True{} : Bool}}
   +g2 = {Kt.and.r(b1, Bool.and(b2, Bool.and(b3, b4)), g) : {Bool.and(b2, Bool.and(b3, b4)) == True{} : Bool}}
@@ -134,8 +136,8 @@ def both.fit(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {Few(fs) == Tru
     app.low(fs, gs, 32768, Kt.and.l(a2, Bool.and(a3, a4), h2), Kt.and.l(b2, Bool.and(b3, b4), g2)),
     (%Equal.sym(Nat, So.Funs.labs(Both(fs, gs)), Nat.add(So.Funs.labs(fs), So.Funs.labs(gs)), app.labs(fs, gs)) : {Nat.is_le(_, 127n) == True{} : Bool};
       le.room(So.Funs.labs(fs), So.Funs.labs(gs), 8n, 127n, Kt.and.l(b3, b4, g3), Kt.and.l(a3, a4, h3))),
-    (%Equal.sym(Nat, Sm.Funs.most(Both(fs, gs)), Nat.add(m, k), app.most(fs, gs)) : {Nt.Nat.fits(65n+_) == True{} : Bool};
-      Li.fits.le(65n+Nat.add(m, k), 465n+m, (%Kt.add.comm(m, 400n) : {Nat.is_le(Nat.add(m, k), _) == True{} : Bool}; Kt.le.mono(m, k, 400n, Kt.and.r(b3, b4, g3))), Kt.and.r(a3, a4, h3))))
+    (%Equal.sym(Nat, Sm.Funs.most(Both(fs, gs)), Nat.add(m, k), app.most(fs, gs)) : {Nt.Nat.fits(155n+_) == True{} : Bool};
+      Li.fits.le(155n+Nat.add(m, k), 2155n+m, (%Kt.add.comm(m, 2000n) : {Nat.is_le(Nat.add(m, k), _) == True{} : Bool}; Kt.le.mono(m, k, 2000n, Kt.and.r(b3, b4, g3))), Kt.and.r(a3, a4, h3))))
 
 # Programs that end at once
 # -------------------------

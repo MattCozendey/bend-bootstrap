@@ -9,7 +9,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../shared/wasm/kit.bend as K
 import ../impl.bend as Sl
-import ../../Link/proofs/fits.bend as Fi
+import ./find.bend as Fn
 import ./same.bend as Sm
 
 # Blocks
@@ -59,7 +59,7 @@ def way.eq(a: Fl.Way, b: Fl.Way, h: {Fl.Way.is_eq(a, b) == True{} : Bool}) -> {a
 def block.eq(b: Fl.Block, +f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +h: {Sl.Block.same(b, f, w, n, c) == True{} : Bool}) -> {b == Fl.Block{f, w, n, c} : Fl.Block}:
   match b:
     case Fl.Block{+g, +v, +m, +d}:
-      %Equal.sym(Nt.Fn, f, g, Fi.fn.eq(f, g, K.and.l(Nt.Fn.is_eq(f, g), Fl.Way.is_eq(v, w) && (Nat.is_eq(m, n) && Sl.Code.same(d, c)), h))) : {Fl.Block{g, v, m, d} == Fl.Block{_, w, n, c} : Fl.Block}
+      %Equal.sym(Nt.Fn, f, g, Fn.fn.eq(f, g, K.and.l(Nt.Fn.is_eq(f, g), Fl.Way.is_eq(v, w) && (Nat.is_eq(m, n) && Sl.Code.same(d, c)), h))) : {Fl.Block{g, v, m, d} == Fl.Block{_, w, n, c} : Fl.Block}
       %way.eq(v, w, K.and.l(Fl.Way.is_eq(v, w), Nat.is_eq(m, n) && Sl.Code.same(d, c), K.and.r(Nt.Fn.is_eq(f, g), Fl.Way.is_eq(v, w) && (Nat.is_eq(m, n) && Sl.Code.same(d, c)), h))) : {Fl.Block{g, v, m, d} == Fl.Block{g, _, n, c} : Fl.Block}
       %Sm.nat(m, n, K.and.l(Nat.is_eq(m, n), Sl.Code.same(d, c), K.and.r(Fl.Way.is_eq(v, w), Nat.is_eq(m, n) && Sl.Code.same(d, c), K.and.r(Nt.Fn.is_eq(f, g), Fl.Way.is_eq(v, w) && (Nat.is_eq(m, n) && Sl.Code.same(d, c)), h)))) : {Fl.Block{g, v, m, d} == Fl.Block{g, v, _, c} : Fl.Block}
       %Sm.code(d, c, K.and.r(Nat.is_eq(m, n), Sl.Code.same(d, c), K.and.r(Fl.Way.is_eq(v, w), Nat.is_eq(m, n) && Sl.Code.same(d, c), K.and.r(Nt.Fn.is_eq(f, g), Fl.Way.is_eq(v, w) && (Nat.is_eq(m, n) && Sl.Code.same(d, c)), h)))) : {Fl.Block{g, v, m, d} == Fl.Block{g, v, m, _} : Fl.Block}

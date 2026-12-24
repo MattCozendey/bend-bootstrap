@@ -2,7 +2,7 @@
 # =====================================================
 #
 # An object that Object makes of the functions fs has a function for each of them, with the
-# size of its code (status_code.bend), its type, and few labels.
+# bound on its code size (status_code.bend), its type, and few labels.
 
 import Base
 import ../../shared/wasm/kit.bend as Kt
@@ -18,7 +18,7 @@ import ./status_code.bend as Sc
 # Functions
 # ---------
 
-# how many bytes the functions bs are, each one with its size
+# how many bytes the functions bs are, each one with its 8-byte header
 def Bodies.room(bs: List<&2, Ob.Body>) -> Nat:
   match bs:
     case Nil{}:
@@ -40,7 +40,7 @@ def Funs.room(fs: List<&2, Em.Body>) -> Nat:
     case Nil{}:
       0n
     case Con{f, rest}:
-      Nat.add(Lk.Sized.room(Sc.Fun.size(f)), Funs.room(rest))
+      Nat.add(8n+Sc.Fun.size(f), Funs.room(rest))
 
 def Funs.low(fs: List<&2, Em.Body>, +n: U32) -> Bool:
   match fs:
@@ -59,7 +59,7 @@ def Funs.labs(fs: List<&2, Em.Body>) -> Nat:
 # One function more
 # -----------------
 
-def with.room(o: Ob.Out, +t: U32, +n: Nat, +z: Nat, +bs: List<&2, Ob.Body>) -> {Bodies.room(Oj.Obj.bs(Ob.Obj.with(o, t, n, z, bs))) == Nat.add(Lk.Sized.room(Ou.size(o)), Bodies.room(bs)) : Nat}:
+def with.room(o: Ob.Out, +t: U32, +n: Nat, +z: Nat, +bs: List<&2, Ob.Body>) -> {Bodies.room(Oj.Obj.bs(Ob.Obj.with(o, t, n, z, bs))) == Nat.add(8n+Ou.size(o), Bodies.room(bs)) : Nat}:
   match o:
     case Ob.Out{_, _, _, _, _}:
       {==}
@@ -74,36 +74,41 @@ def with.low(o: Ob.Out, +t: U32, +n: Nat, +z: Nat, +bs: List<&2, Ob.Body>, +m: U
     case Ob.Out{_, _, _, _, _}:
       {==}
 
-def add.room(b: Em.Body, o: Ob.Obj) -> {Bodies.room(Oj.Obj.bs(Ob.Obj.add(b, o))) == Nat.add(Lk.Sized.room(Sc.Fun.size(b)), Bodies.room(Oj.Obj.bs(o))) : Nat}:
+def add.room(b: Em.Body, o: Ob.Obj) -> Ou.Le(Bodies.room(Oj.Obj.bs(Ob.Obj.add(b, o))), Nat.add(8n+Sc.Fun.size(b), Bodies.room(Oj.Obj.bs(o)))):
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
-      %Sc.fun.size(Em.Body{t, ls, xs}, tb) : {Bodies.room(Oj.Obj.bs(Ob.Obj.add(Em.Body{t, ls, xs}, Ob.Obj{n, z, bs, tb}))) == Nat.add(Lk.Sized.room(_), Bodies.room(bs)) : Nat}
-      with.room(Sc.Fun.out(Em.Body{t, ls, xs}, tb), t, n, z, bs)
+      +b0 = {Em.Body{t, ls, xs} : Em.Body}
+      +out = Sc.Fun.out(b0, tb)
+      %Equal.sym(Nat, Bodies.room(Oj.Obj.bs(Ob.Obj.with(out, t, n, z, bs))), Nat.add(8n+Ou.size(out), Bodies.room(bs)), with.room(out, t, n, z, bs)) : Ou.Le(_, Nat.add(8n+Sc.Fun.size(b0), Bodies.room(bs)))
+      Sc.le.mono.l(8n+Ou.size(out), 8n+Sc.Fun.size(b0), Bodies.room(bs), Sc.fun.size(b0, tb))
 
 def add.count(b: Em.Body, o: Ob.Obj) -> {List.length(&2, Ob.Body, Oj.Obj.bs(Ob.Obj.add(b, o))) == 1n+List.length(&2, Ob.Body, Oj.Obj.bs(o)) : Nat}:
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
       with.count(Sc.Fun.out(Em.Body{t, ls, xs}, tb), t, n, z, bs)
 
-def add.labs(b: Em.Body, o: Ob.Obj) -> {Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(Ob.Obj.add(b, o))), Nat.add(Sc.Fun.labs(b), Sc.Tabs.labs(Oj.Obj.tabs(o)))) == True{} : Bool}:
+def add.labs(b: Em.Body, o: Ob.Obj) -> Ou.Le(Sc.Tabs.labs(Oj.Obj.tabs(Ob.Obj.add(b, o))), Nat.add(Sc.Fun.labs(b), Sc.Tabs.labs(Oj.Obj.tabs(o)))):
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
       %Equal.sym(Ob.Tables, Oj.Obj.tabs(Ob.Obj.with(Sc.Fun.out(Em.Body{t, ls, xs}, tb), t, n, z, bs)), Ou.tabs(Sc.Fun.out(Em.Body{t, ls, xs}, tb)), Oj.with.tabs(Sc.Fun.out(Em.Body{t, ls, xs}, tb), t, n, z, bs)) :
-        {Nat.is_le(Sc.Tabs.labs(_), Nat.add(Sc.Code.labs(xs), Sc.Tabs.labs(tb))) == True{} : Bool}
+        Ou.Le(Sc.Tabs.labs(_), Nat.add(Sc.Code.labs(xs), Sc.Tabs.labs(tb)))
       Sc.fun.labs(Em.Body{t, ls, xs}, tb)
 
 # All functions
 # -------------
 
-# FACT: how many bytes the functions fs are, after those of o
-def adds.room(fs: List<&2, Em.Body>, +o: Ob.Obj) -> {Bodies.room(Oj.Obj.bs(Oj.adds(fs, o))) == Nat.add(Funs.room(fs), Bodies.room(Oj.Obj.bs(o))) : Nat}:
+# FACT: at most how many bytes the functions fs are, after those of o
+def adds.room(fs: List<&2, Em.Body>, +o: Ob.Obj) -> Ou.Le(Bodies.room(Oj.Obj.bs(Oj.adds(fs, o))), Nat.add(Funs.room(fs), Bodies.room(Oj.Obj.bs(o)))):
   match fs:
     case Nil{}:
-      {==}
+      Kt.le.refl(Bodies.room(Oj.Obj.bs(o)))
     case Con{+f, +rest}:
-      Equal.trans(Nat, Bodies.room(Oj.Obj.bs(Oj.adds(rest, Ob.Obj.add(f, o)))), Nat.add(Funs.room(rest), Bodies.room(Oj.Obj.bs(Ob.Obj.add(f, o)))), Nat.add(Nat.add(Lk.Sized.room(Sc.Fun.size(f)), Funs.room(rest)), Bodies.room(Oj.Obj.bs(o))), adds.room(rest, Ob.Obj.add(f, o)),
-        (%Equal.sym(Nat, Bodies.room(Oj.Obj.bs(Ob.Obj.add(f, o))), Nat.add(Lk.Sized.room(Sc.Fun.size(f)), Bodies.room(Oj.Obj.bs(o))), add.room(f, o)) :
-          {Nat.add(Funs.room(rest), _) == Nat.add(Nat.add(Lk.Sized.room(Sc.Fun.size(f)), Funs.room(rest)), Bodies.room(Oj.Obj.bs(o))) : Nat}; Sc.swap(Lk.Sized.room(Sc.Fun.size(f)), Funs.room(rest), Bodies.room(Oj.Obj.bs(o)))))
+      +n = {8n+Sc.Fun.size(f) : Nat}
+      +m = Funs.room(rest)
+      +a = Bodies.room(Oj.Obj.bs(o))
+      +b = Bodies.room(Oj.Obj.bs(Ob.Obj.add(f, o)))
+      Kt.le.trans(Bodies.room(Oj.Obj.bs(Oj.adds(rest, Ob.Obj.add(f, o)))), Nat.add(m, b), Nat.add(Nat.add(n, m), a), adds.room(rest, Ob.Obj.add(f, o)),
+        (%Sc.swap(n, m, a) : Ou.Le(Nat.add(m, b), _); Kt.le.mono(m, b, Nat.add(n, a), add.room(f, o))))
 
 # FACT: and how many functions there are
 def adds.count(fs: List<&2, Em.Body>, +o: Ob.Obj) -> {List.length(&2, Ob.Body, Oj.Obj.bs(Oj.adds(fs, o))) == Nat.add(List.length(&2, Em.Body, fs), List.length(&2, Ob.Body, Oj.Obj.bs(o))) : Nat}:
@@ -136,7 +141,7 @@ def adds.low(fs: List<&2, Em.Body>, +o: Ob.Obj, +n: U32, +h: {Funs.low(fs, n) ==
       adds.low(rest, Ob.Obj.add(f, o), n, low.rest(f, rest, n, h), add.low(f, o, n, rest, h, g))
 
 # FACT: at most how many labels are in the table
-def adds.labs(fs: List<&2, Em.Body>, +o: Ob.Obj) -> {Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(Oj.adds(fs, o))), Nat.add(Funs.labs(fs), Sc.Tabs.labs(Oj.Obj.tabs(o)))) == True{} : Bool}:
+def adds.labs(fs: List<&2, Em.Body>, +o: Ob.Obj) -> Ou.Le(Sc.Tabs.labs(Oj.Obj.tabs(Oj.adds(fs, o))), Nat.add(Funs.labs(fs), Sc.Tabs.labs(Oj.Obj.tabs(o)))):
   match fs:
     case Nil{}:
       Kt.le.refl(Sc.Tabs.labs(Oj.Obj.tabs(o)))
@@ -146,4 +151,4 @@ def adds.labs(fs: List<&2, Em.Body>, +o: Ob.Obj) -> {Nat.is_le(Sc.Tabs.labs(Oj.O
       +a = Sc.Tabs.labs(Oj.Obj.tabs(o))
       +b = Sc.Tabs.labs(Oj.Obj.tabs(Ob.Obj.add(f, o)))
       Kt.le.trans(Sc.Tabs.labs(Oj.Obj.tabs(Oj.adds(rest, Ob.Obj.add(f, o)))), Nat.add(m, b), Nat.add(Nat.add(n, m), a), adds.labs(rest, Ob.Obj.add(f, o)),
-        (%Sc.swap(n, m, a) : {Nat.is_le(Nat.add(m, b), _) == True{} : Bool}; Kt.le.mono(m, b, Nat.add(n, a), add.labs(f, o))))
+        (%Sc.swap(n, m, a) : Ou.Le(Nat.add(m, b), _); Kt.le.mono(m, b, Nat.add(n, a), add.labs(f, o))))

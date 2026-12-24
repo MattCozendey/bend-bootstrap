@@ -107,7 +107,7 @@ def Code.has(xs: List<&2, Em.Instr>, +s: Nt.Side, +k: Name()) -> Bool:
       False{}
     case Con{Em.Instr.ref{_, t, j, _}, rest}:
       Bool.or(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Code.has(rest, s, k))
-    case Con{Em.Instr.jump{f}, rest}:
+    case Con{Em.Instr.jump{f, _}, rest}:
       Bool.or(Fn.is(f, s, k), Code.has(rest, s, k))
     case Con{Em.Instr.if{a, b}, rest}:
       Bool.or(Code.has(a, s, k), Bool.or(Code.has(b, s, k), Code.has(rest, s, k)))
