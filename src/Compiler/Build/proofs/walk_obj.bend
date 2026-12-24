@@ -315,6 +315,7 @@ def uleb.go.tabs(n: Nat, +x: U32, +o: Ob.Out) -> {Ot.tabs(Ob.Out.uleb.go(n, x, o
     case 0n:
       {==}
     case 1n+(+p):
+      %Ot.uleb.if(p, U32.is_lt(x, 128), x, o) : {Ot.tabs(_) == Ot.tabs(o) : Ob.Tables}
       leb.tabs(U32.is_lt(x, 128), x, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), o, +u => uleb.go.tabs(p, U32.shrn(x, 7n), u))
 
 def sleb.go.tabs(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> {Ot.tabs(Ob.Out.sleb.go(n, hi, lo, o)) == Ot.tabs(o) : Ob.Tables}:
@@ -322,6 +323,7 @@ def sleb.go.tabs(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> {Ot.tabs(Ob.Out.sleb
     case 0n:
       {==}
     case 1n+(+p):
+      %Ot.sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, o) : {Ot.tabs(_) == Ot.tabs(o) : Ob.Tables}
       leb.tabs(Bool.and(U32.is_zero(hi), U32.is_lt(lo, 64)), lo, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o, +u => sleb.go.tabs(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u))
 
 def high.tabs(+hi: U32, +o: Ob.Out) -> {Ot.tabs(Ob.Out.high(hi, o)) == Ot.tabs(o) : Ob.Tables}:

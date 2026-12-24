@@ -52,6 +52,7 @@ def leb.size(k: Nat, +x: U32, +r: Bs()) -> {Nat.is_le(F.len(Lb.Leb.unsigned.go(~
     case 0n:
       K.le.refl(F.len(r))
     case 1n++p:
+      %L.unsigned.if(p, U32.is_lt(x, 128), x, r) : {Nat.is_le(F.len(_), 1n+Nat.add(p, F.len(r))) == True{} : Bool}
       leb.size.if(U32.is_lt(x, 128), U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), r), {==}, p, leb.size(p, U32.shrn(x, 7n), r))
 
 def uleb.size(+x: U32, +r: Bs()) -> {Nat.is_le(F.len(L.Uleb(x, r)), 5n+F.len(r)) == True{} : Bool}:
@@ -176,6 +177,7 @@ def sleb.size(k: Nat, +hi: U32, +lo: U32, +r: Bs()) -> {Nat.is_le(F.len(Lb.Leb.s
     case 0n:
       K.le.refl(F.len(r))
     case 1n++p:
+      %L.signed.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, r) : {Nat.is_le(F.len(_), 1n+Nat.add(p, F.len(r))) == True{} : Bool}
       leb.size.if(U32.is_zero(hi) && U32.is_lt(lo, 64), U32.and(lo, 127), r, s => Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), s), Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), r), {==}, p,
         sleb.size(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), r))
 

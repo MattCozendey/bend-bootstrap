@@ -85,6 +85,13 @@ def Mod(k: Nat, fs: List<&2, F.Fn>, a: Nat, +r: Nat, ns: Bs()) -> M.Mod:
 # Sizes in LEB128
 # ---------------
 
+def objs.if(+p: Nat, last: Bool, +x: U32, +r: List<&2, U32>) -> {Lb.Leb.if(~U32, ~Ob.Byte.put, last, U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, p, U32.shrn(x, 7n), s)) == Lb.Leb.unsigned.at(~U32, ~Ob.Byte.put, 1n+p, last, x, r) : List<&2, U32>}:
+  match last:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 def uleb.len.if(z: Bool, -b: U32, -r: Bs(), -f: List<&2, U32> -> List<&2, U32>, -g: Bs() -> Bs(), h: {Nat.add(List.length(&2, U32, f(Nil{})), F.len(r)) == F.len(g(r)) : Nat}) ->
   {Nat.add(List.length(&2, U32, Lb.Leb.if(~U32, ~Ob.Byte.put, z, b, Nil{}, f)), F.len(r)) == F.len(Lb.Leb.if(~Word(8n), ~By.Put, z, b, r, g)) : Nat}:
   match z:
@@ -99,6 +106,8 @@ def uleb.len.go(k: Nat, +x: U32, +r: Bs()) ->
     case 0n:
       {==}
     case 1n++p:
+      %objs.if(p, U32.is_lt(x, 128), x, Nil{}) : {Nat.add(List.length(&2, U32, _), F.len(r)) == F.len(Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n+p, x, r)) : Nat}
+      %L.unsigned.if(p, U32.is_lt(x, 128), x, r) : {Nat.add(List.length(&2, U32, Lb.Leb.if(~U32, ~Ob.Byte.put, U32.is_lt(x, 128), U32.and(x, 127), Nil{}, s => Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, p, U32.shrn(x, 7n), s))), F.len(r)) == F.len(_) : Nat}
       uleb.len.if(U32.is_lt(x, 128), U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~U32, ~Ob.Byte.put, p, U32.shrn(x, 7n), s), s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), uleb.len.go(p, U32.shrn(x, 7n), r))
 
 def uleb.len(+m: Nat, +r: Bs()) -> {Nat.add(Ob.Uleb.size(m), F.len(r)) == F.len(L.Uleb(U32.from_nat(m), r)) : Nat}:

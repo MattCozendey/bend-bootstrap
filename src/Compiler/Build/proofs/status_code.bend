@@ -126,6 +126,7 @@ def uleb.more(n: Nat, +x: U32, +o: Ob.Out) -> More(o, Ob.Out.uleb.go(n, x, o), L
     case 0n:
       more.none(o)
     case 1n++p:
+      %Ou.uleb.if(p, U32.is_lt(x, 128), x, o) : More(o, _, Lk.Uleb.room.go(1n+p, x), 0n)
       leb.more(U32.is_lt(x, 128), x, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), o, Lk.Uleb.room.go(p, U32.shrn(x, 7n)), uleb.more(p, U32.shrn(x, 7n), Ob.Out.byte(Lb.Leb.more(x), o)))
 
 # how many bytes the signed LEB128 of the number with the halves hi and lo has, at most n,
@@ -157,6 +158,7 @@ def sleb.more(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> More(o, Ob.Out.sleb.go(
       more.none(o)
     case 1n++p:
       %sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo) : More(o, Ob.Out.sleb.go(1n+p, hi, lo, o), _, 0n)
+      %Ou.sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, o) : More(o, _, Lk.Room.if(U32.is_zero(hi) && U32.is_lt(lo, 64), u => Sleb.room(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo))), 0n)
       leb.more(U32.is_zero(hi) && U32.is_lt(lo, 64), lo, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o, Sleb.room(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo)),
         sleb.more(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), Ob.Out.byte(Lb.Leb.more(lo), o)))
 

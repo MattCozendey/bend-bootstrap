@@ -15,6 +15,7 @@ import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
 import ./table.bend as Tb
+import ./out.bend as Ou
 import ./toks.bend as Tk
 
 # Tables
@@ -101,6 +102,7 @@ def out.uleb.go(n: Nat, +x: U32, +o: Ob.Out) -> {Ls(Ob.Out.uleb.go(n, x, o)) == 
     case 0n:
       {==}
     case 1n++p:
+      %Ou.uleb.if(p, U32.is_lt(x, 128), x, o) : {Ls(_) == Ls(o) : Tb.Tab()}
       out.leb.if(U32.is_lt(x, 128), x, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), o, out.uleb.go(p, U32.shrn(x, 7n), Ob.Out.byte(Lb.Leb.more(x), o)))
 
 def out.sleb.go(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> {Ls(Ob.Out.sleb.go(n, hi, lo, o)) == Ls(o) : Tb.Tab()}:
@@ -108,6 +110,7 @@ def out.sleb.go(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> {Ls(Ob.Out.sleb.go(n,
     case 0n:
       {==}
     case 1n++p:
+      %Ou.sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, o) : {Ls(_) == Ls(o) : Tb.Tab()}
       out.leb.if(U32.is_zero(hi) && U32.is_lt(lo, 64), lo, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o, out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), Ob.Out.byte(Lb.Leb.more(lo), o)))
 
 def out.high(+hi: U32, +o: Ob.Out) -> {Ls(Ob.Out.high(hi, o)) == Ls(o) : Tb.Tab()}:

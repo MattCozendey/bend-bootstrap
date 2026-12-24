@@ -171,24 +171,37 @@ def Out.leb.if(last: Bool, +x: U32, more: Out -> Out, o: Out) -> Out:
       more(Out.byte(Lb.Leb.more(x), o))
 
 # o with the unsigned LEB128 of x, in at most n bytes
-def Out.uleb.go(n: Nat, +x: U32, o: Out) -> Out:
-  match n:
-    case 0n:
+def Out.uleb.at(n: Nat, last: Bool, +x: U32, o: Out) -> Out:
+  match n last:
+    case 0n _:
       o
-    case 1n+p:
-      Out.leb.if(U32.is_lt(x, 128), x, u => Out.uleb.go(p, U32.shrn(x, 7n), u), o)
+    case 1n+_ True{}:
+      Out.byte(x, o)
+    case 1n+p False{}:
+      +y = U32.shrn(x, 7n)
+      Out.uleb.at(p, U32.is_lt(y, 128), y, Out.byte(Lb.Leb.more(x), o))
+
+def Out.uleb.go(n: Nat, +x: U32, o: Out) -> Out:
+  Out.uleb.at(n, U32.is_lt(x, 128), x, o)
 
 def Out.uleb(x: U32, o: Out) -> Out:
   Out.uleb.go(5n, x, o)
 
 # o with the signed LEB128 of the number with the halves hi and lo, which is not
 # negative, in at most n bytes
-def Out.sleb.go(n: Nat, +hi: U32, +lo: U32, o: Out) -> Out:
-  match n:
-    case 0n:
+def Out.sleb.at(n: Nat, last: Bool, +hi: U32, +lo: U32, o: Out) -> Out:
+  match n last:
+    case 0n _:
       o
-    case 1n+p:
-      Out.leb.if(U32.is_zero(hi) && U32.is_lt(lo, 64), lo, u => Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o)
+    case 1n+_ True{}:
+      Out.byte(lo, o)
+    case 1n+p False{}:
+      +h = U32.shrn(hi, 7n)
+      +l = Lb.Leb.next(hi, lo)
+      Out.sleb.at(p, U32.is_zero(h) && U32.is_lt(l, 64), h, l, Out.byte(Lb.Leb.more(lo), o))
+
+def Out.sleb.go(n: Nat, +hi: U32, +lo: U32, o: Out) -> Out:
+  Out.sleb.at(n, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, o)
 
 def Out.sleb(hi: U32, lo: U32, o: Out) -> Out:
   Out.sleb.go(10n, hi, lo, o)

@@ -47,6 +47,7 @@ def more.uleb.if(z: Bool, -b: U32, +x: U32, +m: List<&2, Word(8n)>) -> More(Lb.L
       F.skips.le(Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 4n, x, m), m, R.skip.uleb.go(4n, x, m))
 
 def more.uleb(+x: U32, +m: List<&2, Word(8n)>) -> More(L.Uleb(x, m), m):
+  %L.unsigned.if(4n, U32.is_lt(x, 128), x, m) : More(_, m)
   more.uleb.if(U32.is_lt(x, 128), U32.and(x, 127), U32.shrn(x, 7n), m)
 
 # n items after an item more

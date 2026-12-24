@@ -155,6 +155,20 @@ def lt128(+a: Word(7n), +c: Word(25n), +h: {U32.is_lt(cut(a, c), 128) == True{} 
   lt.one(24n, c, seq.lt.ge(Word.cmp(25n, c, one(25n)), Word.cmp(7n, a, Word.zero(7n)), ge.zero(7n, a),
     (%W.cmp.cat(7n, 25n, a, Word.zero(7n), c, one(25n)) : {Cmp.is_lt(_) == True{} : Bool}; h : {Cmp.is_lt(W.seq(Word.cmp(25n, c, one(25n)), Word.cmp(7n, a, Word.zero(7n)))) == True{} : Bool})))
 
+def unsigned.if(+p: Nat, last: Bool, +x: U32, +r: List<&2, Word(8n)>) -> {Lb.Leb.if(~Word(8n), ~By.Put, last, U32.and(x, 127), r, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s)) == Lb.Leb.unsigned.at(~Word(8n), ~By.Put, 1n+p, last, x, r) : List<&2, Word(8n)>}:
+  match last:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def signed.if(+p: Nat, last: Bool, +hi: U32, +lo: U32, +r: List<&2, Word(8n)>) -> {Lb.Leb.if(~Word(8n), ~By.Put, last, U32.and(lo, 127), r, s => Lb.Leb.signed.go(~Word(8n), ~By.Put, p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), s)) == Lb.Leb.signed.at(~Word(8n), ~By.Put, 1n+p, last, hi, lo, r) : List<&2, Word(8n)>}:
+  match last:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 # one group of 7 bits: with z, the last one
 def step(-p: Nat, +k: Nat, +a: Word(7n), +b: Word(25n), +c: Word(1n+p), +r: List<&2, Word(8n)>, z: Bool, +e: {U32.is_lt(cut(a, b), 128) == z : Bool},
   hz: {b == Word.zero(25n) : Word(25n)} -> {c == Word.zero(1n+p) : Word(1n+p)},
@@ -181,6 +195,7 @@ def group(-p: Nat, +k: Nat, +a: Word(7n), +b: Word(25n), +c: Word(1n+p), +x: U32
   hz: {b == Word.zero(25n) : Word(25n)} -> {c == Word.zero(1n+p) : Word(1n+p)}, ih: {Dc.Wasm.decode.uleb(1n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, x1, r)) == Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}) ->
   {Dc.Wasm.decode.uleb(8n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n+k, x, r)) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}:
   %e : {Dc.Wasm.decode.uleb(8n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n+k, _, r)) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
+  %unsigned.if(k, U32.is_lt(cut(a, b), 128), cut(a, b), r) : {Dc.Wasm.decode.uleb(8n+p, _) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
   step(p, k, a, b, c, r, U32.is_lt(cut(a, b), 128), {==}, hz, (%e1 : {Dc.Wasm.decode.uleb(1n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, _, r)) == Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}; ih : {Dc.Wasm.decode.uleb(1n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, x1, r)) == Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}))
 
 # The groups of a number of 32 bits, read as 32 bits and as 64
