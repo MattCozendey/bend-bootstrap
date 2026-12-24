@@ -263,50 +263,45 @@ def fresh.module(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Book.module
     Lk.Linked.module(Nb.Parts.linked(Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(f, ds))), G.Reg.edits(La.Book.edits(Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(f, ds))), Bd.Book{Bd.Defs.of(ds), Op.Fresh(f, ds)}), Nil{}))),
     book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), linked.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds), new.edits(rt, f, ds)))
 
-# the module of the first program that fits
-def Build(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, m: Mod(), +kn: Bd.Known) -> Bytes():
-  Bd.Module.first(m, u => Bd.Module.first(Bd.Book.module(rt, t, kn), v => Bd.Status.module(rt, Nt.Status.memory())))
-
-def build.of(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> {Build(rt, t, Bd.Book.module(rt, t, kn), Bd.Known.plain(kn)) == Bd.Book.build.of(rt, t, kn) : Bytes()}:
+# what Build takes of a module that may be missing, for any other one: Bend would evaluate
+# the module that ends at once to compare two of its forms
+def first.has(+p: Bytes(), -k: Unit -> Bytes()) -> {p == Bd.Module.first(Some{p}, k) : Bytes()}:
   {==}
 
-def build.is(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Book.build.of(rt, Bd.Defs.of(ds), Bd.Known.of(f, ds)) == Bd.Book.build(rt, f, ds) : Bytes()}:
+def first.lacks(+p: Bytes()) -> {p == Bd.Module.first(None{}, u => p) : Bytes()}:
   {==}
 
 def plain.is(+f: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.plain(Op.Fresh(f, ds)) == Op.Fresh(0n, ds) : Bd.Known}:
   {==}
 
-def build.fresh(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {Build(rt, Bd.Defs.of(ds), Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), Op.Fresh(0n, ds)) == Bd.Book.build(rt, f, ds) : Bytes()}:
-  %build.is(rt, f, ds) : {Build(rt, Bd.Defs.of(ds), Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), Op.Fresh(0n, ds)) == _ : Bytes()}
-  %Equal.sym(Bd.Known, Bd.Known.of(f, ds), Op.Fresh(f, ds), fresh.known(rt, f, ds)) : {Build(rt, Bd.Defs.of(ds), Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), Op.Fresh(0n, ds)) == Bd.Book.build.of(rt, Bd.Defs.of(ds), _) : Bytes()}
-  %plain.is(f, ds) : {Build(rt, Bd.Defs.of(ds), Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), _) == Bd.Book.build.of(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)) : Bytes()}
-  build.of(rt, Bd.Defs.of(ds), Op.Fresh(f, ds))
-
-def build.if(-rt: Ob.Obj, -t: Nm.Trie<Bk.Def>, -kn: Bd.Known, -m: Mod(), -p: Bytes(), e: {m == Some{p} : Mod()}) -> {p == Build(rt, t, m, kn) : Bytes()}:
-  %Equal.sym(Mod(), m, Some{p}, e) : {p == Build(rt, t, _, kn) : Bytes()}
+# the module of the first program that fits
+def build.is(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) ->
+  {Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(f, ds)), u => Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(f, ds))), v => Bd.Status.module(rt, Nt.Status.memory()))) == Bd.Book.build(rt, f, ds) : Bytes()}:
   {==}
+
+def build.fresh(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) ->
+  {Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), u => Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(0n, ds)), v => Bd.Status.module(rt, Nt.Status.memory()))) == Bd.Book.build(rt, f, ds) : Bytes()}:
+  %plain.is(f, ds) : {Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), u => Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), _), v => Bd.Status.module(rt, Nt.Status.memory()))) == Bd.Book.build(rt, f, ds) : Bytes()}
+  %fresh.known(rt, f, ds) : {Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), _), u => Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(_)), v => Bd.Status.module(rt, Nt.Status.memory()))) == Bd.Book.build(rt, f, ds) : Bytes()}
+  build.is(rt, f, ds)
 
 # FACT: what a fresh compile gives when its program fits
 def build.some(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>, +p: Bytes(), e: {Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)) == Some{p} : Mod()}) -> {p == Bd.Book.build(rt, f, ds) : Bytes()}:
   %build.fresh(rt, f, ds) : {p == _ : Bytes()}
-  build.if(rt, Bd.Defs.of(ds), Op.Fresh(0n, ds), Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), p, e)
-
-def First.of(m: Mod(), +rt: Ob.Obj) -> Bytes():
-  Bd.Module.first(m, v => Bd.Status.module(rt, Nt.Status.memory()))
-
-def build.else(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, -m: Mod(), e: {m == None{} : Mod()}) -> {First.of(Bd.Book.module(rt, t, kn), rt) == Build(rt, t, m, kn) : Bytes()}:
-  %Equal.sym(Mod(), m, None{}, e) : {First.of(Bd.Book.module(rt, t, kn), rt) == Build(rt, t, _, kn) : Bytes()}
-  {==}
+  %Equal.sym(Mod(), Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), Some{p}, e) : {p == Bd.Module.first(_, u => Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(0n, ds)), v => Bd.Status.module(rt, Nt.Status.memory()))) : Bytes()}
+  first.has(p, u => Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(0n, ds)), v => Bd.Status.module(rt, Nt.Status.memory())))
 
 # FACT: when it does not, the plain one counts
-def build.none(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>, e: {Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)) == None{} : Mod()}) -> {First.of(Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(0n, ds)), rt) == Bd.Book.build(rt, f, ds) : Bytes()}:
-  %build.fresh(rt, f, ds) : {First.of(Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(0n, ds)), rt) == _ : Bytes()}
-  build.else(rt, Bd.Defs.of(ds), Op.Fresh(0n, ds), Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), e)
+def build.none(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>, e: {Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)) == None{} : Mod()}) -> {Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(0n, ds)), v => Bd.Status.module(rt, Nt.Status.memory())) == Bd.Book.build(rt, f, ds) : Bytes()}:
+  +q = Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(0n, ds)), v => Bd.Status.module(rt, Nt.Status.memory()))
+  %build.fresh(rt, f, ds) : {q == _ : Bytes()}
+  %Equal.sym(Mod(), Bd.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), None{}, e) : {q == Bd.Module.first(_, u => q) : Bytes()}
+  first.lacks(q)
 
-def first.some(-rt: Ob.Obj, -m: Mod(), -p: Bytes(), e: {m == Some{p} : Mod()}) -> {p == First.of(m, rt) : Bytes()}:
-  %Equal.sym(Mod(), m, Some{p}, e) : {p == First.of(_, rt) : Bytes()}
-  {==}
+def first.some(-rt: Ob.Obj, -m: Mod(), +p: Bytes(), e: {m == Some{p} : Mod()}) -> {p == Bd.Module.first(m, v => Bd.Status.module(rt, Nt.Status.memory())) : Bytes()}:
+  %Equal.sym(Mod(), m, Some{p}, e) : {p == Bd.Module.first(_, v => Bd.Status.module(rt, Nt.Status.memory())) : Bytes()}
+  first.has(p, v => Bd.Status.module(rt, Nt.Status.memory()))
 
-def first.none(-rt: Ob.Obj, -m: Mod(), e: {m == None{} : Mod()}) -> {Bd.Status.module(rt, Nt.Status.memory()) == First.of(m, rt) : Bytes()}:
-  %Equal.sym(Mod(), m, None{}, e) : {Bd.Status.module(rt, Nt.Status.memory()) == First.of(_, rt) : Bytes()}
-  {==}
+def first.none(+rt: Ob.Obj, -m: Mod(), e: {m == None{} : Mod()}) -> {Bd.Status.module(rt, Nt.Status.memory()) == Bd.Module.first(m, v => Bd.Status.module(rt, Nt.Status.memory())) : Bytes()}:
+  %Equal.sym(Mod(), m, None{}, e) : {Bd.Status.module(rt, Nt.Status.memory()) == Bd.Module.first(_, v => Bd.Status.module(rt, Nt.Status.memory())) : Bytes()}
+  first.lacks(Bd.Status.module(rt, Nt.Status.memory()))
