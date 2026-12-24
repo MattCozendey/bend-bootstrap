@@ -310,7 +310,7 @@ def good.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a:
 
 def fine.start(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(4n, Rt.Layout.start(y)):
   (a, _) = fine
-  K.le.trans(4n, 24n, Rt.Layout.start(y), {==}, a)
+  K.le.trans(4n, 32n, Rt.Layout.start(y), {==}, a)
 
 def fine.spare(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)):
   (_, (_, (a, _))) = fine

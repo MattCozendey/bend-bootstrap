@@ -22,7 +22,7 @@ def Below(+y: Rt.Layout, +r: Sp.Regs) -> Data:
 
 def start.four(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(4n, Rt.Layout.start(y)):
   (a, _) = fine
-  K.le.trans(4n, 24n, Rt.Layout.start(y), {==}, a)
+  K.le.trans(4n, 32n, Rt.Layout.start(y), {==}, a)
 
 def below(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +h: Sp.Regs.fit(y, r, new, old)) -> Below(y, r):
   match r h:
