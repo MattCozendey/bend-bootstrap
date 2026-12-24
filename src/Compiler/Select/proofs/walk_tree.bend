@@ -172,7 +172,7 @@ def is.leaf.of(+v: Fl.Val, +vs: Fl.Val, +ev: {v == Fl.Val.ctor{Sl.Name.leaf(), v
     case Tuple{+u, eu}:
       leaf.of(v, vs, u, ev, eu, g, d)
 
-def is.leaf(+v: Fl.Val, +w: Nt.Wd, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), c: Ctor(v, Sl.Name.leaf(), 0n, True{}, Gc.Tree.con{Gc.Tree.leaf{w}, Gc.Tree.nil{}})) -> Is(0n, v):
+def is.leaf(+v: Fl.Val, +w: Gc.Tree, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), c: Ctor(v, Sl.Name.leaf(), 0n, True{}, Gc.Tree.con{w, Gc.Tree.nil{}})) -> Is(0n, v):
   match c:
     case Tuple{+vs, Tuple{+ev, Tuple{len, Tuple{data, _}}}}:
       +g = fields.good(v, Sl.Name.leaf(), vs, ev, good)
@@ -202,14 +202,14 @@ def is.node(+p: Nat, +v: Fl.Val, +z1: Gc.Tree, +z2: Gc.Tree, +good: Ss.T(Re.Val.
       is.node.of(p, v, vs, z1, z2, ev, g, So.two.fields(vs, g, len), et, one, two)
 
 # a value with the tree of 2^k elements is an array of them
-def is.array(k: Nat, +s: Nat, +es: List<&2, A.El>, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +e: {Re.Tree.of(v) == A.Els.tree(k, s, es) : Gc.Tree}) -> Is(k, v):
+def is.array(k: Nat, +sh: A.Sh, +s: Nat, +es: List<&2, A.El>, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +e: {Re.Tree.of(v) == A.Els.tree(sh, k, s, es) : Gc.Tree}) -> Is(k, v):
   match k:
     case 0n:
-      is.leaf(v, A.El.wd(A.Els.get(es, s)), good, ctor(v, Sl.Name.leaf(), 0n, True{}, Gc.Tree.con{Gc.Tree.leaf{A.El.wd(A.Els.get(es, s))}, Gc.Tree.nil{}}, term, e))
+      is.leaf(v, A.Row.tree(sh, A.El.wd(A.Els.get(es, s))), good, ctor(v, Sl.Name.leaf(), 0n, True{}, Gc.Tree.con{A.Row.tree(sh, A.El.wd(A.Els.get(es, s))), Gc.Tree.nil{}}, term, e))
     case 1n+(+p):
-      +z1 = {A.Els.tree(p, s, es) : Gc.Tree}
-      +z2 = {A.Els.tree(p, Nat.add(Nt.Flat.size(p), s), es) : Gc.Tree}
-      is.node(p, v, z1, z2, good, ctor(v, Sl.Name.node(), 1n, True{}, Gc.Tree.con{z1, Gc.Tree.con{z2, Gc.Tree.nil{}}}, term, e), +u => t => g => f => is.array(p, s, es, u, t, g, f), +u => t => g => f => is.array(p, Nat.add(Nt.Flat.size(p), s), es, u, t, g, f))
+      +z1 = {A.Els.tree(sh, p, s, es) : Gc.Tree}
+      +z2 = {A.Els.tree(sh, p, Nat.add(Nt.Flat.size(p), s), es) : Gc.Tree}
+      is.node(p, v, z1, z2, good, ctor(v, Sl.Name.node(), 1n, True{}, Gc.Tree.con{z1, Gc.Tree.con{z2, Gc.Tree.nil{}}}, term, e), +u => t => g => f => is.array(p, sh, s, es, u, t, g, f), +u => t => g => f => is.array(p, sh, Nat.add(Nt.Flat.size(p), s), es, u, t, g, f))
 
 # The trees
 # ---------
@@ -225,7 +225,7 @@ def val.data(k: Nat, t: W.Tr, +is1: Ss.T(W.Tr.is(k, t))) -> {Fl.Val.is_data(W.Tr
     case 1n+_ W.Tr.leaf{+e}:
       K.ff({Fl.Val.is_data(W.Leaf(e)) == True{} : Bool}, is1)
 
-def leaf.tree(+e: Fl.Val, +w: Nt.Wd, data: {Fl.Val.is_data(e) == True{} : Bool}, tree: {Re.Tree.of(e) == Gc.Tree.leaf{w} : Gc.Tree}) -> {Re.Tree.of(W.Leaf(e)) == A.Leaf.tree(w) : Gc.Tree}:
+def leaf.tree(+e: Fl.Val, +w: Gc.Tree, data: {Fl.Val.is_data(e) == True{} : Bool}, tree: {Re.Tree.of(e) == w : Gc.Tree}) -> {Re.Tree.of(W.Leaf(e)) == A.Leaf.tree(w) : Gc.Tree}:
   %tree : {Re.Tree.of(W.Leaf(e)) == Gc.Tree.cell{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, True{}, Gc.Tree.con{_, Gc.Tree.nil{}}} : Gc.Tree}
   %K.and.i(Fl.Val.is_data(e), True{}, data, {==}) : {Re.Tree.of(W.Leaf(e)) == Gc.Tree.cell{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, _, Gc.Tree.con{Re.Tree.of(e), Gc.Tree.nil{}}} : Gc.Tree}
   {==}
@@ -264,44 +264,44 @@ def high.tree(+x: Fl.Val, +y: Fl.Val, +z1: Gc.Tree, +z2: Gc.Tree, dx: {Fl.Val.is
 # The element i
 # -------------
 
-def At(+v: Fl.Val, +w: Nt.Wd) -> Data:
-  K.P2(Ss.T(Fl.Val.is_term(v)), K.P2(Ss.T(Re.Val.is_good(v, Re.Place.value{})), {Re.Tree.of(v) == Gc.Tree.leaf{w} : Gc.Tree}))
+def At(+v: Fl.Val, +w: Gc.Tree) -> Data:
+  K.P2(Ss.T(Fl.Val.is_term(v)), K.P2(Ss.T(Re.Val.is_good(v, Re.Place.value{})), {Re.Tree.of(v) == w : Gc.Tree}))
 
 def back.add(+i: Nat, +n: Nat, +s: Nat, le: Ss.T(Nat.is_le(n, i))) -> {Nat.add(Nat.sub(i, n), Nat.add(n, s)) == Nat.add(i, s) : Nat}:
   +j = Nat.sub(i, n)
   %K.le.sub(n, i, le) : {Nat.add(j, Nat.add(n, s)) == Nat.add(_, s) : Nat}
   L.ring([j, n, s], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{1n}, L.V{0n}}, L.V{2n}}, {==}, {==})
 
-def at.half(b: Bool, +i: Nat, +n: Nat, +s: Nat, +es: List<&2, A.El>, +x: Fl.Val, +y: Fl.Val, +eb: {Nat.is_lt(i, n) == b : Bool}, +lt: Wf.Lt(i, Nat.double(n)), low: Wf.Lt(i, n) -> At(x, A.El.wd(A.Els.get(es, Nat.add(i, s)))), high: Wf.Lt(Nat.sub(i, n), n) -> At(y, A.El.wd(A.Els.get(es, Nat.add(Nat.sub(i, n), Nat.add(n, s)))))) -> At(W.At.if(b, x, y), A.El.wd(A.Els.get(es, Nat.add(i, s)))):
+def at.half(b: Bool, +i: Nat, +n: Nat, +sh: A.Sh, +s: Nat, +es: List<&2, A.El>, +x: Fl.Val, +y: Fl.Val, +eb: {Nat.is_lt(i, n) == b : Bool}, +lt: Wf.Lt(i, Nat.double(n)), low: Wf.Lt(i, n) -> At(x, A.Row.tree(sh, A.El.wd(A.Els.get(es, Nat.add(i, s))))), high: Wf.Lt(Nat.sub(i, n), n) -> At(y, A.Row.tree(sh, A.El.wd(A.Els.get(es, Nat.add(Nat.sub(i, n), Nat.add(n, s))))))) -> At(W.At.if(b, x, y), A.Row.tree(sh, A.El.wd(A.Els.get(es, Nat.add(i, s))))):
   match b:
     case True{}:
       low(K.lt.le(i, n, eb))
     case False{}:
-      %back.add(i, n, s, K.lt.not(i, n, eb)) : At(y, A.El.wd(A.Els.get(es, _)))
+      %back.add(i, n, s, K.lt.not(i, n, eb)) : At(y, A.Row.tree(sh, A.El.wd(A.Els.get(es, _))))
       high(Wf.rest.lt(i, n, K.lt.not(i, n, eb), lt))
 
-def at.leaf(+e: Fl.Val, +i: Nat, +s: Nat, +es: List<&2, A.El>, +ist: Ss.T(W.Tr.is(0n, W.Tr.leaf{e})), +good: Ss.T(Re.Val.is_good(W.Leaf(e), Re.Place.value{})), z: {i == 0n : Nat}, et: {Re.Tree.of(W.Leaf(e)) == A.Els.tree(0n, s, es) : Gc.Tree}) -> At(e, A.El.wd(A.Els.get(es, Nat.add(i, s)))):
-  %Equal.sym(Nat, i, 0n, z) : At(e, A.El.wd(A.Els.get(es, Nat.add(_, s))))
-  (K.and.l(Fl.Val.is_term(e), Fl.Val.is_data(e), ist), (good.leaf(e, good), Equal.cong(Gc.Tree, Gc.Tree, x => Tree.head(Tree.parts(x)), Re.Tree.of(W.Leaf(e)), A.Els.tree(0n, s, es), et)))
+def at.leaf(+e: Fl.Val, +i: Nat, +sh: A.Sh, +s: Nat, +es: List<&2, A.El>, +ist: Ss.T(W.Tr.is(0n, W.Tr.leaf{e})), +good: Ss.T(Re.Val.is_good(W.Leaf(e), Re.Place.value{})), z: {i == 0n : Nat}, et: {Re.Tree.of(W.Leaf(e)) == A.Els.tree(sh, 0n, s, es) : Gc.Tree}) -> At(e, A.Row.tree(sh, A.El.wd(A.Els.get(es, Nat.add(i, s))))):
+  %Equal.sym(Nat, i, 0n, z) : At(e, A.Row.tree(sh, A.El.wd(A.Els.get(es, Nat.add(_, s)))))
+  (K.and.l(Fl.Val.is_term(e), Fl.Val.is_data(e), ist), (good.leaf(e, good), Equal.cong(Gc.Tree, Gc.Tree, x => Tree.head(Tree.parts(x)), Re.Tree.of(W.Leaf(e)), A.Els.tree(sh, 0n, s, es), et)))
 
-def at.tree(k: Nat, t: W.Tr, +i: Nat, +s: Nat, +es: List<&2, A.El>, +ist: Ss.T(W.Tr.is(k, t)), +good: Ss.T(Re.Val.is_good(W.Tr.val(t), Re.Place.value{})), +lt: Wf.Lt(i, W.Size(k)), +e: {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(k, s, es) : Gc.Tree}) -> At(W.Tr.at(k, t, i), A.El.wd(A.Els.get(es, Nat.add(i, s)))):
+def at.tree(k: Nat, t: W.Tr, +i: Nat, +sh: A.Sh, +s: Nat, +es: List<&2, A.El>, +ist: Ss.T(W.Tr.is(k, t)), +good: Ss.T(Re.Val.is_good(W.Tr.val(t), Re.Place.value{})), +lt: Wf.Lt(i, W.Size(k)), +e: {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}) -> At(W.Tr.at(k, t, i), A.Row.tree(sh, A.El.wd(A.Els.get(es, Nat.add(i, s))))):
   match k t:
     case 0n W.Tr.leaf{+v}:
-      at.leaf(v, i, s, es, ist, good, K.le.zero(i, lt), e)
+      at.leaf(v, i, sh, s, es, ist, good, K.le.zero(i, lt), e)
     case 1n+(+p) W.Tr.node{+x, +y}:
       +ix = K.and.l(W.Tr.is(p, x), W.Tr.is(p, y), ist)
       +iy = K.and.r(W.Tr.is(p, x), W.Tr.is(p, y), ist)
       +dx = val.data(p, x, ix)
       +dy = val.data(p, y, iy)
-      +z1 = {A.Els.tree(p, s, es) : Gc.Tree}
-      +z2 = {A.Els.tree(p, Nat.add(Nt.Flat.size(p), s), es) : Gc.Tree}
-      at.half(Nat.is_lt(i, Nt.Flat.size(p)), i, Nt.Flat.size(p), s, es, W.Tr.at(p, x, i), W.Tr.at(p, y, Nat.sub(i, Nt.Flat.size(p))), {==}, lt,
-        +l => at.tree(p, x, i, s, es, ix, good.low(W.Tr.val(x), W.Tr.val(y), good), l, low.tree(W.Tr.val(x), W.Tr.val(y), z1, z2, dx, dy, e)),
-        +l => at.tree(p, y, Nat.sub(i, Nt.Flat.size(p)), Nat.add(Nt.Flat.size(p), s), es, iy, good.high(W.Tr.val(x), W.Tr.val(y), good), l, high.tree(W.Tr.val(x), W.Tr.val(y), z1, z2, dx, dy, e)))
+      +z1 = {A.Els.tree(sh, p, s, es) : Gc.Tree}
+      +z2 = {A.Els.tree(sh, p, Nat.add(Nt.Flat.size(p), s), es) : Gc.Tree}
+      at.half(Nat.is_lt(i, Nt.Flat.size(p)), i, Nt.Flat.size(p), sh, s, es, W.Tr.at(p, x, i), W.Tr.at(p, y, Nat.sub(i, Nt.Flat.size(p))), {==}, lt,
+        +l => at.tree(p, x, i, sh, s, es, ix, good.low(W.Tr.val(x), W.Tr.val(y), good), l, low.tree(W.Tr.val(x), W.Tr.val(y), z1, z2, dx, dy, e)),
+        +l => at.tree(p, y, Nat.sub(i, Nt.Flat.size(p)), sh, Nat.add(Nt.Flat.size(p), s), es, iy, good.high(W.Tr.val(x), W.Tr.val(y), good), l, high.tree(W.Tr.val(x), W.Tr.val(y), z1, z2, dx, dy, e)))
     case 0n W.Tr.node{+x, +y}:
-      K.ff(At(W.Tr.at(0n, W.Tr.node{x, y}, i), A.El.wd(A.Els.get(es, Nat.add(i, s)))), ist)
+      K.ff(At(W.Tr.at(0n, W.Tr.node{x, y}, i), A.Row.tree(sh, A.El.wd(A.Els.get(es, Nat.add(i, s))))), ist)
     case 1n+(+p) W.Tr.leaf{+v}:
-      K.ff(At(W.Tr.at(1n+p, W.Tr.leaf{v}, i), A.El.wd(A.Els.get(es, Nat.add(i, s)))), ist)
+      K.ff(At(W.Tr.at(1n+p, W.Tr.leaf{v}, i), A.Row.tree(sh, A.El.wd(A.Els.get(es, Nat.add(i, s))))), ist)
 
 # An array with v in place of the element i
 # -----------------------------------------
@@ -310,7 +310,7 @@ def at.tree(k: Nat, t: W.Tr, +i: Nat, +s: Nat, +es: List<&2, A.El>, +ist: Ss.T(W
 def Has(+k: Nat, +t: W.Tr, +z: Gc.Tree) -> Data:
   K.P2(Ss.T(W.Tr.is(k, t)), K.P2(Ss.T(Re.Val.is_good(W.Tr.val(t), Re.Place.value{})), {Re.Tree.of(W.Tr.val(t)) == z : Gc.Tree}))
 
-def leaf.has(+v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), +data: {Fl.Val.is_data(v) == True{} : Bool}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +tree: {Re.Tree.of(v) == Gc.Tree.leaf{w} : Gc.Tree}) -> Has(0n, W.Tr.leaf{v}, A.Leaf.tree(w)):
+def leaf.has(+v: Fl.Val, +w: Gc.Tree, +term: Ss.T(Fl.Val.is_term(v)), +data: {Fl.Val.is_data(v) == True{} : Bool}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +tree: {Re.Tree.of(v) == w : Gc.Tree}) -> Has(0n, W.Tr.leaf{v}, A.Leaf.tree(w)):
   (K.and.i(Fl.Val.is_term(v), Fl.Val.is_data(v), term, data), (leaf.good(v, term, good), leaf.tree(v, w, data, tree)))
 
 def node.has(+p: Nat, +x: W.Tr, +y: W.Tr, +z1: Gc.Tree, +z2: Gc.Tree, a: Has(p, x, z1), b: Has(p, y, z2)) -> Has(1n+p, W.Tr.node{x, y}, A.Node.tree(z1, z2)):
@@ -337,25 +337,25 @@ def put.half(b: Bool, +p: Nat, +x: W.Tr, +y: W.Tr, +z1: Gc.Tree, +z2: Gc.Tree, l
     case False{}:
       high
 
-def put.has(k: Nat, t: W.Tr, +i: Nat, +v: Fl.Val, +w: Nt.Wd, +s: Nat, +es: List<&2, A.El>, +h: Has(k, t, A.Els.tree(k, s, es)), +leaf: Has(0n, W.Tr.leaf{v}, A.Leaf.tree(w))) -> Has(k, W.Tr.put(k, t, i, v), At.Tree.put(k, i, w, A.Els.tree(k, s, es))):
+def put.has(k: Nat, t: W.Tr, +i: Nat, +v: Fl.Val, +w: Gc.Tree, +sh: A.Sh, +s: Nat, +es: List<&2, A.El>, +h: Has(k, t, A.Els.tree(sh, k, s, es)), +leaf: Has(0n, W.Tr.leaf{v}, A.Leaf.tree(w))) -> Has(k, W.Tr.put(k, t, i, v), At.Tree.put(k, i, w, A.Els.tree(sh, k, s, es))):
   match k t:
     case 0n W.Tr.leaf{_}:
       leaf
     case 1n+(+p) W.Tr.node{+x, +y}:
       +n = Nt.Flat.size(p)
-      +z1 = {A.Els.tree(p, s, es) : Gc.Tree}
-      +z2 = {A.Els.tree(p, Nat.add(n, s), es) : Gc.Tree}
+      +z1 = {A.Els.tree(sh, p, s, es) : Gc.Tree}
+      +z2 = {A.Els.tree(sh, p, Nat.add(n, s), es) : Gc.Tree}
       +hx = has.low(p, x, y, z1, z2, h)
       +hy = has.high(p, x, y, z1, z2, h)
       put.half(Nat.is_lt(i, n), p, W.Tr.node{W.Tr.put(p, x, i, v), y}, W.Tr.node{x, W.Tr.put(p, y, Nat.sub(i, n), v)}, A.Node.tree(At.Tree.put(p, i, w, z1), z2), A.Node.tree(z1, At.Tree.put(p, Nat.sub(i, n), w, z2)),
-        node.has(p, W.Tr.put(p, x, i, v), y, At.Tree.put(p, i, w, z1), z2, put.has(p, x, i, v, w, s, es, hx, leaf), hy), node.has(p, x, W.Tr.put(p, y, Nat.sub(i, n), v), z1, At.Tree.put(p, Nat.sub(i, n), w, z2), hx, put.has(p, y, Nat.sub(i, n), v, w, Nat.add(n, s), es, hy, leaf)))
+        node.has(p, W.Tr.put(p, x, i, v), y, At.Tree.put(p, i, w, z1), z2, put.has(p, x, i, v, w, sh, s, es, hx, leaf), hy), node.has(p, x, W.Tr.put(p, y, Nat.sub(i, n), v), z1, At.Tree.put(p, Nat.sub(i, n), w, z2), hx, put.has(p, y, Nat.sub(i, n), v, w, sh, Nat.add(n, s), es, hy, leaf)))
     case 0n W.Tr.node{_, _}:
       leaf
     case 1n+(+p) W.Tr.leaf{+e}:
-      K.ff(Has(1n+p, W.Tr.put(1n+p, W.Tr.leaf{e}, i, v), At.Tree.put(1n+p, i, w, A.Els.tree(1n+p, s, es))), K.p2.fst(Ss.T(W.Tr.is(1n+p, W.Tr.leaf{e})), K.P2(Ss.T(Re.Val.is_good(W.Tr.val(W.Tr.leaf{e}), Re.Place.value{})), {Re.Tree.of(W.Tr.val(W.Tr.leaf{e})) == A.Els.tree(1n+p, s, es) : Gc.Tree}), h))
+      K.ff(Has(1n+p, W.Tr.put(1n+p, W.Tr.leaf{e}, i, v), At.Tree.put(1n+p, i, w, A.Els.tree(sh, 1n+p, s, es))), K.p2.fst(Ss.T(W.Tr.is(1n+p, W.Tr.leaf{e})), K.P2(Ss.T(Re.Val.is_good(W.Tr.val(W.Tr.leaf{e}), Re.Place.value{})), {Re.Tree.of(W.Tr.val(W.Tr.leaf{e})) == A.Els.tree(sh, 1n+p, s, es) : Gc.Tree}), h))
 
 # an array of 2^k times v
-def all.has(k: Nat, +v: Fl.Val, +w: Nt.Wd, +leaf: Has(0n, W.Tr.leaf{v}, A.Leaf.tree(w))) -> Has(k, W.Tr.all(k, v), At.Tree.all(k, w)):
+def all.has(k: Nat, +v: Fl.Val, +w: Gc.Tree, +leaf: Has(0n, W.Tr.leaf{v}, A.Leaf.tree(w))) -> Has(k, W.Tr.all(k, v), At.Tree.all(k, w)):
   match k:
     case 0n:
       leaf

@@ -6,6 +6,7 @@
 
 import Base
 import ../../shared/wasm/kit.bend as K
+import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -131,44 +132,82 @@ def room.node(s: Sl.Fields, e: Nt.Exp, +r: Nat, +k: List<&2, Word(8n)>, +n: Nat,
     case Sl.Fields.let{} Nt.Exp.if{+o, +x, +b, +u, +v}:
       room.twice(go(Sl.Env.with([Nt.Exp.loc{1n+n}, Nt.Exp.loc{1n+1n+n}], env), 3n+n), G.Halves(n), c => Nt.Ins.let{Nt.Exp.if{o, x, b, u, v}, c}, a, h(Sl.Env.with([Nt.Exp.loc{1n+n}, Nt.Exp.loc{1n+1n+n}], env), 3n+n))
 
+def room.over(g: Sl.Gen, -f: Nt.Ins -> Nt.Ins, -d: Nt.Ins -> Nt.Ins, -r: Nat, e: {Gen.room(g) == r : Nat}) -> {Gen.room(Sl.Gen.with(Sl.Gen.with(g, Sl.Row.most(), f), 0n, d)) == Nat.add(Sl.Row.most(), r) : Nat}:
+  match g:
+    case Sl.Gen{_, +r0}:
+      Equal.cong(Nat, Nat, z => Nat.add(Sl.Row.most(), z), r0, r, e)
+
 def room.leaf(s: Sl.Fields, e: Nt.Exp, +r: Nat, +k: List<&2, Word(8n)>, +n: Nat, +env: Sl.Env, go: Sl.Env -> Nat -> Sl.Gen, -r0: Nat,
-  h: @+env2: Sl.Env -> @+n2: Nat -> {Gen.room(go(env2, n2)) == r0 : Nat}) -> {Gen.room(Sl.Arm.gen(s, Sl.Tree.leaf{}, r, k, e, n, env, go)) == r0 : Nat}:
+  h: @+env2: Sl.Env -> @+n2: Nat -> {Gen.room(go(env2, n2)) == r0 : Nat}) -> {Gen.room(Sl.Arm.gen(s, Sl.Tree.leaf{}, r, k, e, n, env, go)) == Nat.add(Sl.Row.most(), r0) : Nat}:
   match s e:
     case Sl.Fields.load{} Nt.Exp.loc{+l}:
-      room.with(go(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n), 0n, G.Leaf(l), r0, h(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n))
+      room.with(go(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n), Sl.Row.most(), G.Leaf(l), r0, h(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n))
     case Sl.Fields.load{} Nt.Exp.imm{+w}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.imm{w}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.imm{w}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.load{} Nt.Exp.reg{+i}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.reg{i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.reg{i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.load{} Nt.Exp.load{+x, +i}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.load{x, i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.load{x, i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.load{} Nt.Exp.field{+j, +x, +i}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.field{j, x, i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.field{j, x, i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.load{} Nt.Exp.byte{+x, +b}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.byte{x, b}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.byte{x, b}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.load{} Nt.Exp.op{+o, +x, +b}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.op{o, x, b}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.op{o, x, b}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.load{} Nt.Exp.if{+o, +x, +b, +u, +v}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.if{o, x, b, u, v}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.if{o, x, b, u, v}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.let{} Nt.Exp.loc{+l}:
-      room.with(go(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n), 0n, G.Leaf(l), r0, h(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n))
+      room.with(go(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n), Sl.Row.most(), G.Leaf(l), r0, h(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n))
     case Sl.Fields.let{} Nt.Exp.imm{+w}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.imm{w}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.imm{w}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.let{} Nt.Exp.reg{+i}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.reg{i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.reg{i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.let{} Nt.Exp.load{+x, +i}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.load{x, i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.load{x, i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.let{} Nt.Exp.field{+j, +x, +i}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.field{j, x, i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.field{j, x, i}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.let{} Nt.Exp.byte{+x, +b}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.byte{x, b}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.byte{x, b}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.let{} Nt.Exp.op{+o, +x, +b}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.op{o, x, b}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.op{o, x, b}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
     case Sl.Fields.let{} Nt.Exp.if{+o, +x, +b, +u, +v}:
-      room.twice(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.if{o, x, b, u, v}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+      room.over(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), G.Leaf(n), c => Nt.Ins.let{Nt.Exp.if{o, x, b, u, v}, c}, r0, h(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n))
+
+# the words that the code of an arm asks for, before its fields
+def Tree.room(t: Sl.Tree) -> Nat:
+  match t:
+    case Sl.Tree.leaf{}:
+      Sl.Row.most()
+    case _:
+      0n
+
+def tree.if(b: Bool) -> {Tree.room(Sl.Tree.if(b, Sl.Tree.leaf{})) == Fl.Arm.room.if(b) : Nat}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def tree.none(b: Bool) -> {Tree.room(Sl.Tree.if(b, Sl.Tree.node{})) == 0n : Nat}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def tree.room(+k: List<&2, Word(8n)>, r: Nat) -> {Tree.room(Sl.Tree.of(k, r)) == Fl.Arm.room(k, r) : Nat}:
+  match r:
+    case 0n:
+      {==}
+    case 1n:
+      tree.if(Nm.Name.same(k, Sl.Name.leaf()))
+    case 2n:
+      tree.none(Nm.Name.same(k, Sl.Name.node()))
+    case 3n+_:
+      {==}
 
 def room.arm(s: Sl.Fields, t: Sl.Tree, +e: Nt.Exp, +r: Nat, +k: List<&2, Word(8n)>, +n: Nat, +env: Sl.Env, go: Sl.Env -> Nat -> Sl.Gen, -a: Nat,
-  h: @+env2: Sl.Env -> @+n2: Nat -> {Gen.room(go(env2, n2)) == a : Nat}) -> {Gen.room(Sl.Arm.gen(s, t, r, k, e, n, env, go)) == a : Nat}:
+  h: @+env2: Sl.Env -> @+n2: Nat -> {Gen.room(go(env2, n2)) == a : Nat}) -> {Gen.room(Sl.Arm.gen(s, t, r, k, e, n, env, go)) == Nat.add(Tree.room(t), a) : Nat}:
   match t:
     case Sl.Tree.none{}:
       room.none(s, e, r, k, n, env, go, a, h)
@@ -241,7 +280,8 @@ def code.room(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat) -> {Gen.room(Sl.Cod
     case Fl.Code.arm{+a, +j, +r, +u, +o, +v}:
       +e = Sl.Atom.exp(env, a)
       room.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, e, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2)), Sl.Code.gen(o, env, k, n), Sl.Code.gen(v, env, k, n),
-        ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, v, a, j, r), j, r, Sl.Exp.seen(Sl.Tree.named(j), e), ch, co, cm), Fl.Code.room(u), Fl.Code.room(o), Fl.Code.room(v),
+        ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, v, a, j, r), j, r, Sl.Exp.seen(Sl.Tree.named(j), e), ch, co, cm), Nat.add(Fl.Arm.room(j, r), Fl.Code.room(u)), Fl.Code.room(o), Fl.Code.room(v),
+        %tree.room(j, r) : {Gen.room(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, e, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2))) == Nat.add(_, Fl.Code.room(u)) : Nat}
         room.arm(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), e, r, j, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2), Fl.Code.room(u), +env2 => +n2 => code.room(u, env2, k, n2)),
         code.room(o, env, k, n), code.room(v, env, k, n))
     case Fl.Code.more{+a, +u, +v}:

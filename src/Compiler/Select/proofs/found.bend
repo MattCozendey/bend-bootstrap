@@ -52,7 +52,7 @@ def fast.at(b: Fl.Block, +t: Sl.Walk, +f: Nt.Fn) -> {Nt.Fun.is_at(Sl.Fun.fast(t,
   match b:
     case Fl.Block{+g, _, +n, +c}:
       +env = Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{}))
-      F.gen.at(Sl.Gen.or(Sl.Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, env, Nt.Exp.loc{n}, Nat.add(Sl.Walk.binds(t), 1n+n)), i => j => Sl.Walk.fast(t, i, j)), g, 1n+n, f)
+      F.gen.at(Sl.Gen.or(Sl.Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, env, Nt.Exp.loc{n}, 2n+n), i => j => Sl.Walk.fast(t, i, j)), g, 1n+n, f)
 
 def made.at(+t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block, +g: Nt.Fun, +f: Nt.Fn, m: Ws.Made(t, h, all, b, g)) -> {Nt.Fun.is_at(g, f) == Fl.Block.is_at(b, f) : Bool}:
   match m:
@@ -513,7 +513,7 @@ def found(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +named
 def fast.takes(b: Fl.Block, +t: Sl.Walk, +m: Nat, h: F.T(Fs.Block.takes(Some{b}, m))) -> F.T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Fun.fast(t, b)}, 1n+m))):
   match b:
     case Fl.Block{+f, Fl.Way.run{}, +n, +c}:
-      F.gen.takes(Sl.Gen.or(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, Nat.add(Sl.Walk.binds(t), 1n+n)), i => j => Sl.Walk.fast(t, i, j)), f, 1n+n, 1n+m, h)
+      F.gen.takes(Sl.Gen.or(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 2n+n), i => j => Sl.Walk.fast(t, i, j)), f, 1n+n, 1n+m, h)
     case Fl.Block{+f, Fl.Way.fun{+d}, +n, +c}:
       K.ff(F.T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Fun.fast(t, Fl.Block{f, Fl.Way.fun{d}, n, c})}, 1n+m))), h)
     case Fl.Block{+f, Fl.Way.exp{}, +n, +c}:

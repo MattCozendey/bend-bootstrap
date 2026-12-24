@@ -282,9 +282,27 @@ def Rt.array.join() -> Nat:
 def Rt.array.fill() -> Nat:
   83n
 
+def Rt.array.find() -> Nat:
+  84n
+
+def Rt.array.cell() -> Nat:
+  85n
+
+def Rt.array.fine() -> Nat:
+  86n
+
+def Rt.array.put() -> Nat:
+  87n
+
+def Rt.array.move() -> Nat:
+  88n
+
+def Rt.array.shape() -> Nat:
+  89n
+
 # the function that starts the program: the first one after those of the runtime
 def Rt.start() -> Nat:
-  84n
+  90n
 
 # The collector
 # -------------
@@ -464,11 +482,22 @@ def Norm.of(u: Nat, +s: Nat, place: Nt.Exp, +room: Nat, no: Nt.Wd) -> Nt.Fun:
 def Ins.odd() -> Nt.Ins:
   Nt.Ins.ret{Op1(Nt.Op.odd{}, L(3n))}
 
+def Two(a: Nt.Exp, b: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.pair{Bk.Quan.Q1{}}, [a, b], c}
+
+# Rt.fields goes on with the pairs of the flat array t of one element, whose row comes before a
+def Fields.leaf() -> Nt.Ins:
+  Nt.Ins.set{Nt.Reg.hp(), Nt.Exp.op{Nt.Op.minus{}, L(1n), N(Sl.Row.most())}, Nt.Ins.call{Sl.Rt.leaf(), [L(0n)],
+    Nt.Ins.set{Nt.Reg.hp(), Plus(L(1n), N(16n)), Two(L(6n), Lab(Pg.Program.name.unit()), Two(Lab(Sl.Name.leaf()), L(7n),
+      Go(Rt.fields(), [L(8n), L(1n), L(2n), L(3n), L(4n), L(5n)])))}}}
+
 # t, a, i, l, d, s: the constructor of the label l whose first i fields are at a
 # and the others in the pairs of the list t. d: whether those i fields are Data,
-# 1 or 0; s as in Live
+# 1 or 0; s as in Live. The 8 words before a are free when s is 0: there goes the row that a flat
+# array of one element in place of the pairs holds. Such an array is no list when s is not 0
 def Fun.fields() -> Nt.Fun:
   +odd = Ins.odd()
+  +split = {Nt.Ins.call{Sl.Rt.split(), [L(0n)], Go(Rt.fields(), [L(6n), L(1n), L(2n), L(3n), L(4n), L(5n)])} : Nt.Ins}
   Def(Rt.fields(), 6n, If1(Nt.Test.lab{Pg.Program.name.unit()}, L(0n),
     Eq(L(2n), N(0n), Nt.Ins.ret{Nt.Exp.op{Nt.Op.build{}, L(3n), N(0n)}},
       Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, Nt.Exp.op{Nt.Op.build{}, L(3n), L(2n)}, L(1n)},
@@ -479,15 +508,14 @@ def Fun.fields() -> Nt.Fun:
           Go(Rt.fields(), [Nt.Exp.load{L(0n), 1n}, L(1n), Nt.Exp.op{Nt.Op.add{}, L(2n), N(1n)}, L(3n),
             Nt.Exp.if{Nt.Test.data{}, L(6n), Sl.Exp.any(), L(4n), N(0n)}, L(5n)])}},
         If1(Nt.Test.is_ctor{}, L(0n),
-          Nt.Ins.call{Sl.Rt.split(), [L(0n)], Go(Rt.fields(), [L(6n), L(1n), L(2n), L(3n), L(4n), L(5n)])},
+          If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, Sl.Exp.tree(L(0n)),
+            Eq(L(5n), N(0n), If1(Nt.Test.arr{}, L(0n), Fields.leaf(), split), odd),
+            split),
           odd)))))
 
 # the fields: a cell of the constructor s, which could be a number
 def Fun.box(+s: Nt.Special, k: List<&2, Word(8n)>, +n: Nat) -> Nt.Fun:
   Def(Sl.Rt.box(s), n, Nt.Ins.cell{Nt.Cell.ctor{k, n}, Sl.Exp.locs(n, 0n, Nil{}), Nt.Ins.ret{L(n)}})
-
-def Two(a: Nt.Exp, b: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
-  Nt.Ins.cell{Nt.Cell.pair{Bk.Quan.Q1{}}, [a, b], c}
 
 # the constructor k with no fields, as a pair
 def Two.label(k: List<&2, Word(8n)>) -> Nt.Ins:
@@ -616,12 +644,17 @@ def Fun.stuck() -> Nt.Fun:
 # ------
 #
 # The memory of arrays, in words: where its free room starts (the word 0) and its end (1), both
-# 0 at first; and from 8 on the blocks. The block of n elements starts with two words: the
-# address of its newest version, and n. Then there are the elements as the newest version has
-# them, each one with its mark after it: the address of the version that put it there. Past
-# these are the versions, n + 1 of them, each one three words: the block, and the mark and the
-# element that it replaced. So the newest version finds an element at once, and an older one
-# goes back from there. An element is a scalar.
+# 0 at first; and from 8 on the blocks. An element is a scalar, or a row: a constructor of r
+# fields that are scalars. All elements of a block have one shape. The block of n elements starts
+# with two words: the address of its newest version, and n. Then there are the elements as the
+# newest version has them, each one 1 + r words: its mark, which is the address of the version
+# that put it there, and its fields. Past these are the versions, n + 1 of them, each one 2 + r
+# words: the shape, and the mark and the fields of the element that it replaced. So the newest
+# version finds an element at once, and an older one goes back from there.
+#
+# The shape is a constructor whose address is the block: the one of the rows; or, for scalars,
+# Shape.one, which is not Data, as no row is. So one word says where the block is and what its
+# elements are.
 
 def Block.first() -> Nat:
   8n
@@ -645,32 +678,97 @@ def Get(e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
 def Put(a: Nt.Exp, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
   Nt.Ins.flat_set{a, e, c}
 
+# the shape of scalars; how many fields the shape t has, and its block
+def Shape.one() -> Nt.Wd:
+  Nt.Wd.ptr{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, False{}, 0n}
+
+def Shape.width(t: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.size{}, Sl.Exp.any(), t}
+
+def Shape.block(t: Nt.Exp) -> Nt.Exp:
+  Op1(Nt.Op.adr{}, t)
+
 def Block.count(e: Nt.Exp) -> Nt.Exp:
   Op1(Nt.Op.num{}, Sl.Exp.count(e))
 
-# the address of the element j of the block at b. That of the element n is the first version
-def Block.at(b: Nt.Exp, j: Nt.Exp) -> Nt.Exp:
-  Plus(Adr(2n, b), Mul(j, N(2n)))
+# the address of the element j of the block at the address b, whose elements have r fields. That
+# of the element n is the first version
+def Block.at(b: Nt.Exp, r: Nt.Exp, j: Nt.Exp) -> Nt.Exp:
+  Plus(Plus(b, N(2n)), Mul(Add(r, N(1n)), j))
 
 # the last version of the block at b of n elements
-def Block.last(b: Nt.Exp, n: Nt.Exp) -> Nt.Exp:
-  Plus(Adr(2n, b), Mul(n, N(5n)))
+def Block.last(b: Nt.Exp, +r: Nt.Exp, +n: Nt.Exp) -> Nt.Exp:
+  Plus(Block.at(b, r, n), Mul(Add(r, N(2n)), n))
 
-def Block.size(n: Nt.Exp) -> Nt.Exp:
-  Add(Mul(n, N(5n)), N(5n))
+def Block.size(+r: Nt.Exp, +n: Nt.Exp) -> Nt.Exp:
+  Add(Mul(Add(r, N(1n)), n), Add(Mul(Add(r, N(2n)), n), Add(r, N(4n))))
 
 # w: its value; w has one element
 def Fun.leaf() -> Nt.Fun:
   Def(Sl.Rt.leaf(), 1n, Go(Sl.Rt.array.get(), [L(0n), N(0n)]))
 
-# w, i: the element i of w
-def Fun.array.get() -> Nt.Fun:
-  Def(Sl.Rt.array.get(), 2n, Nt.Ins.let{Op1(Nt.Op.adr{}, L(0n)), Get(L(2n), Nt.Ins.let{Block.at(L(3n), Add(Op1(Nt.Op.from{}, L(0n)), L(1n))),
-    Get(Plus(L(4n), N(1n)), Lt(L(2n), Adr(0n, L(5n)), Go(Rt.array.old(), [L(2n), L(5n)]), Get(L(4n), Nt.Ins.ret{L(6n)})))})})
+# the element of the shape t whose fields are at e. n: the next local
+def Shape.read(+t: Nt.Exp, +e: Nt.Exp, n: Nat) -> Nt.Ins:
+  If1(Nt.Test.data{}, t, Go(Rt.array.cell(), [t, e, N(0n), Shape.width(t)]), Get(e, Nt.Ins.ret{L(n)}))
 
-# p, q: an element as the version p had it. The later version q replaced it
+# w, i: the element i of w. The caller has room for the cell of a row
+def Fun.array.get() -> Nt.Fun:
+  Def(Sl.Rt.array.get(), 2n, Nt.Ins.let{Op1(Nt.Op.adr{}, L(0n)), Get(L(2n), Nt.Ins.call{Rt.array.find(), [L(2n), L(3n), Add(Op1(Nt.Op.from{}, L(0n)), L(1n))],
+    Shape.read(L(3n), L(4n), 5n)})})
+
+# a, t, j: the address of the fields of the element j, as the version a of the shape t has them
+def Fun.array.find() -> Nt.Fun:
+  Def(Rt.array.find(), 3n, Nt.Ins.let{Block.at(Shape.block(L(1n)), Shape.width(L(1n)), L(2n)), Get(L(3n),
+    Lt(L(0n), Adr(0n, L(4n)), Go(Rt.array.old(), [L(0n), L(4n)]), Nt.Ins.ret{Plus(L(3n), N(1n))}))})
+
+# p, q: the address of the fields of an element as the version p had them. The later version q replaced them
 def Fun.array.old() -> Nt.Fun:
-  Def(Rt.array.old(), 2n, Get(Adr(1n, L(1n)), Lt(L(0n), Adr(0n, L(2n)), Go(Rt.array.old(), [L(0n), L(2n)]), Get(Adr(2n, L(1n)), Nt.Ins.ret{L(3n)}))))
+  Def(Rt.array.old(), 2n, Get(Adr(1n, L(1n)), Lt(L(0n), Adr(0n, L(2n)), Go(Rt.array.old(), [L(0n), L(2n)]), Nt.Ins.ret{Adr(2n, L(1n))})))
+
+# t, e, i, r: a cell of the shape t for the r fields at e, the first i of which it has
+def Fun.array.cell() -> Nt.Fun:
+  +hp = Reg(Nt.Reg.hp())
+  Def(Rt.array.cell(), 4n, Eq(L(2n), L(3n), Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, L(0n), hp}, Nt.Ins.set{Nt.Reg.hp(), Plus(hp, L(3n)), Nt.Ins.ret{L(4n)}}},
+    Get(Plus(L(1n), L(2n)), Nt.Ins.store{Plus(hp, L(2n)), 0n, L(4n), Go(Rt.array.cell(), [L(0n), L(1n), Add(L(2n), N(1n)), L(3n)])})))
+
+# v: its shape when it can be an element, else none. v is Data, and no flat array
+def Fun.array.shape() -> Nt.Fun:
+  +v = L(0n)
+  +none = Ret(Nt.Wd.none{})
+  Def(Rt.array.shape(), 1n, If1(Nt.Test.ptr{}, v, If1(Nt.Test.is_ctor{}, v, Lt(N(Sl.Row.most()), Shape.width(v), none,
+    Nt.Ins.call{Rt.array.fine(), [v, N(0n), Shape.width(v)], If1(Nt.Test.none{}, L(1n), none, Nt.Ins.ret{v})}), none), Ret(Shape.one())))
+
+# v, i, r: a number when the fields of the cell v from i on are scalars, else none
+def Fun.array.fine() -> Nt.Fun:
+  Def(Rt.array.fine(), 3n, Eq(L(1n), L(2n), Ret(Nt.Wd.num{0n}), Nt.Ins.let{Nt.Exp.load{Plus(Op1(Nt.Op.adr{}, L(0n)), L(1n)), 0n},
+    If1(Nt.Test.nil{}, Sl.Exp.scalar(L(3n), W(Nt.Wd.rfl{})), Ret(Nt.Wd.none{}), Go(Rt.array.fine(), [L(0n), Add(L(1n), N(1n)), L(2n)]))}))
+
+# v, x, i, r: put the fields of the element v from i on at x
+def Fun.array.put() -> Nt.Fun:
+  +v = L(0n)
+  Def(Rt.array.put(), 4n, Eq(L(2n), L(3n), Ret(Nt.Wd.num{0n}), Put(Plus(L(1n), L(2n)), Nt.Exp.if{Nt.Test.ptr{}, v, Sl.Exp.any(), Nt.Exp.load{Plus(Op1(Nt.Op.adr{}, v), L(2n)), 0n}, v},
+    Go(Rt.array.put(), [v, L(1n), Add(L(2n), N(1n)), L(3n)]))))
+
+# e, x, i, r: put the fields at e from i on at x
+def Fun.array.move() -> Nt.Fun:
+  Def(Rt.array.move(), 4n, Eq(L(2n), L(3n), Ret(Nt.Wd.num{0n}), Get(Plus(L(0n), L(2n)), Put(Plus(L(1n), L(2n)), L(4n),
+    Go(Rt.array.move(), [L(0n), L(1n), Add(L(2n), N(1n)), L(3n)])))))
+
+# 1 when x is Data, else 0
+def Exp.flag(x: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.if{Nt.Test.data{}, x, Sl.Exp.any(), N(1n), N(0n)}
+
+# h when the shapes t and u are the same but for their blocks, else m
+def If.alike(+t: Nt.Exp, +u: Nt.Exp, h: Nt.Ins, +m: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.if{Nt.Test.same{}, Op1(Nt.Op.label{}, t), Op1(Nt.Op.label{}, u), Eq(Shape.width(t), Shape.width(u), Eq(Exp.flag(t), Exp.flag(u), h, m), m), m}
+
+# the end of Fun.array.set: the version q after the newest one, p, of the block at b, whose rows
+# have r fields. It keeps the element that was at e
+def Set.push(+b: Nt.Exp, +r: Nt.Exp) -> Nt.Ins:
+  +e = L(9n)
+  +q = L(10n)
+  Nt.Ins.let{Block.at(b, r, L(1n)), Nt.Ins.let{Plus(L(3n), Add(r, N(2n))), Put(q, L(4n), Get(e, Put(Plus(q, N(1n)), L(11n), Nt.Ins.call{Rt.array.move(), [Plus(e, N(1n)), Plus(q, N(2n)), N(0n), r],
+    Put(e, Num(q), Nt.Ins.call{Rt.array.put(), [L(2n), Plus(e, N(1n)), N(0n), r], Put(b, Num(q), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, q, Block.count(L(0n))}})})})))}}
 
 # w, i, v: w with v in place of the element i. The newest version of a whole block gets one
 # more, when the block has room for it. Else the elements of w move to a block of their own;
@@ -678,14 +776,14 @@ def Fun.array.old() -> Nt.Fun:
 def Fun.array.set() -> Nt.Fun:
   +w = L(0n)
   +p = L(3n)
-  +b = L(4n)
-  +q = L(8n)
-  +copy = Go(Rt.array.copy(), [w, L(1n), L(2n)])
-  +some = Lt(N(64n), Block.count(w), Ret(Nt.Wd.none{}), copy)
-  Def(Sl.Rt.array.set(), 3n, If1(Nt.Test.ptr{}, L(2n), Ret(Nt.Wd.none{}), Nt.Ins.let{Op1(Nt.Op.adr{}, w), Get(p, Get(Adr(0n, b), Eq(Adr(0n, L(5n)),
-    p, Get(Adr(1n, b), Eq(Block.count(w), L(6n), Lt(p, Block.last(b, L(6n)), Nt.Ins.let{Block.at(b, L(1n)), Nt.Ins.let{Plus(p, N(3n)),
-    Get(Plus(L(7n), N(1n)), Get(L(7n), Put(q, b, Put(Plus(q, N(1n)), L(9n), Put(Plus(q, N(2n)), L(10n), Put(L(7n), L(2n), Put(Plus(L(7n), N(1n)),
-    Num(q), Put(Adr(0n, b), Num(q), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, q, Block.count(w)}}))))))))}}, copy), some)), some)))}))
+  +t = L(4n)
+  +b = Shape.block(t)
+  +r = L(5n)
+  +none = Ret(Nt.Wd.none{})
+  +copy = Go(Rt.array.copy(), [w, L(1n), L(2n), t])
+  +some = Lt(N(64n), Block.count(w), none, copy)
+  +test = Get(b, Eq(Adr(0n, L(7n)), p, Get(Plus(b, N(1n)), Eq(Block.count(w), L(8n), Lt(p, Block.last(b, r, L(8n)), Set.push(b, r), copy), some)), some))
+  Def(Sl.Rt.array.set(), 3n, Nt.Ins.let{Op1(Nt.Op.adr{}, w), Get(p, Nt.Ins.let{Shape.width(t), Nt.Ins.call{Rt.array.shape(), [L(2n)], If1(Nt.Test.none{}, L(6n), none, If.alike(t, L(6n), test, none))}})})
 
 # there are n pages more: try again. The program multiplies: Bend would compare the words of the
 # pages one by one, 12 s for 128 pages, each time that it compares this code
@@ -714,47 +812,57 @@ def Room.code(page: Nat, test: Nt.Ins) -> Nt.Ins:
 def Fun.array.room() -> Nt.Fun:
   Def(Rt.array.room(), 1n, Room.code(Nt.Page.words(), Room.test()))
 
-# w, i, v: the elements of w in a block of their own, with v in place of the element i
+# w, i, v, t: the elements of w, whose shape is t, in a block of their own, with v in place of the element i
 def Fun.array.copy() -> Nt.Fun:
   +w = L(0n)
-  +n = L(3n)
-  +b = L(4n)
-  Def(Rt.array.copy(), 3n, Nt.Ins.let{Block.count(w), Nt.Ins.call{Rt.array.room(), [Block.size(n)], If1(Nt.Test.none{}, L(4n), Ret(Nt.Wd.none{}),
-    Nt.Ins.call{Rt.array.all(), [w, N(0n), n, Block.at(b, N(0n)), Block.at(b, n)], Put(Block.at(b, L(1n)), L(2n), Go(Rt.array.seal(), [b, n]))})}})
+  +t = L(3n)
+  +n = L(4n)
+  +r = L(5n)
+  +b = Adr(0n, L(6n))
+  Def(Rt.array.copy(), 4n, Nt.Ins.let{Block.count(w), Nt.Ins.let{Shape.width(t), Nt.Ins.call{Rt.array.room(), [Block.size(r, n)], If1(Nt.Test.none{}, L(6n), Ret(Nt.Wd.none{}),
+    Nt.Ins.call{Rt.array.all(), [w, N(0n), n, Block.at(b, r, N(0n)), Block.at(b, r, n), t], Nt.Ins.call{Rt.array.put(), [L(2n), Plus(Block.at(b, r, L(1n)), N(1n)), N(0n), r],
+      Go(Rt.array.seal(), [b, n, t])}})}}})
 
-# w, i, n, a, p: put the elements of w from i to n at a, with the mark p
+# w, i, n, a, p, t: put the elements of w, whose shape is t, from i to n at a, with the mark p
 def Fun.array.all() -> Nt.Fun:
   +a = L(3n)
   +p = L(4n)
-  Def(Rt.array.all(), 5n, Eq(L(1n), L(2n), Ret(Nt.Wd.num{0n}), Nt.Ins.call{Sl.Rt.array.get(), [L(0n), L(1n)], Put(a, L(5n), Put(Plus(a, N(1n)),
-    Num(p), Go(Rt.array.all(), [L(0n), Add(L(1n), N(1n)), L(2n), Plus(a, N(2n)), p])))}))
+  +t = L(5n)
+  Def(Rt.array.all(), 6n, Eq(L(1n), L(2n), Ret(Nt.Wd.num{0n}), Nt.Ins.call{Rt.array.find(), [Op1(Nt.Op.adr{}, L(0n)), t, Add(Op1(Nt.Op.from{}, L(0n)), L(1n))], Put(a, Num(p),
+    Nt.Ins.call{Rt.array.move(), [L(6n), Plus(a, N(1n)), N(0n), Shape.width(t)], Go(Rt.array.all(), [L(0n), Add(L(1n), N(1n)), L(2n), Plus(a, Add(Shape.width(t), N(1n))), p, t])})}))
 
-# v, a, e, p: put the elements v from a to e, with the mark p
+# v, a, e, p, r: put the elements v, of r fields, from a to e, with the mark p
 def Fun.array.fill() -> Nt.Fun:
   +a = L(1n)
-  Def(Rt.array.fill(), 4n, Eq(a, L(2n), Ret(Nt.Wd.num{0n}), Put(a, L(0n), Put(Plus(a, N(1n)), L(3n), Go(Rt.array.fill(), [L(0n), Plus(a, N(2n)),
-    L(2n), L(3n)])))))
+  +r = L(4n)
+  Def(Rt.array.fill(), 5n, Eq(a, L(2n), Ret(Nt.Wd.num{0n}), Put(a, L(3n), Nt.Ins.call{Rt.array.put(), [L(0n), Plus(a, N(1n)), N(0n), r], Go(Rt.array.fill(), [L(0n), Plus(a, Add(r, N(1n))),
+    L(2n), L(3n), r])})))
 
-# b, n: the block at b of n elements, which it has. Its first version put them all there
+# b, n, t: the block at b of n elements of the shape t, which it has. Its first version put them all there
 def Fun.array.seal() -> Nt.Fun:
   +b = L(0n)
   +n = L(1n)
-  +p = L(2n)
-  Def(Rt.array.seal(), 2n, Nt.Ins.let{Block.at(b, n), Put(Adr(0n, b), Num(p), Put(Adr(1n, b), n, Put(p, b, Put(A(0n), Add(b, Block.size(n)),
+  +t = L(2n)
+  +p = L(3n)
+  Def(Rt.array.seal(), 3n, Nt.Ins.let{Block.at(b, Shape.width(t), n), Put(b, Num(p), Put(Plus(b, N(1n)), n, Put(p, Nt.Exp.op{Nt.Op.move{}, t, b}, Put(A(0n), Add(Num(b), Block.size(Shape.width(t), n)),
     Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, p, n}}))))})
 
 # k, v: 2^k elements that are v; or none
 def Fun.array.new() -> Nt.Fun:
-  +n = L(2n)
-  +b = L(3n)
-  Def(Sl.Rt.array.new(), 2n, If1(Nt.Test.ptr{}, L(1n), Ret(Nt.Wd.none{}), Nt.Ins.let{Op1(Nt.Op.num{}, Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}},
-    Sl.Exp.u32(1), L(0n)}), Nt.Ins.call{Rt.array.room(), [Block.size(n)], If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.call{Rt.array.fill(),
-    [L(1n), Block.at(b, N(0n)), Block.at(b, n), Num(Block.at(b, n))], Go(Rt.array.seal(), [b, n])})}}))
+  +t = L(2n)
+  +n = L(3n)
+  +r = L(4n)
+  +b = Adr(0n, L(5n))
+  +none = Ret(Nt.Wd.none{})
+  Def(Sl.Rt.array.new(), 2n, Nt.Ins.call{Rt.array.shape(), [L(1n)], If1(Nt.Test.none{}, t, none, Nt.Ins.let{Op1(Nt.Op.num{}, Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, Sl.Exp.u32(1), L(0n)}),
+    Nt.Ins.let{Shape.width(t), Nt.Ins.call{Rt.array.room(), [Block.size(r, n)], If1(Nt.Test.none{}, L(5n), none, Nt.Ins.call{Rt.array.fill(),
+      [L(1n), Block.at(b, r, N(0n)), Block.at(b, r, n), Num(Block.at(b, r, n)), r], Go(Rt.array.seal(), [b, n, t])})}}})})
 
 # h when the array w is the newest version of a whole block, else m. i: the next local, which
-# is then followed by three more: the block is at 1 + i
+# is then followed by three more: the shape is at 1 + i
 def If.whole(+w: Nt.Exp, +i: Nat, h: Nt.Ins, +m: Nt.Ins) -> Nt.Ins:
-  Nt.Ins.let{Op1(Nt.Op.adr{}, w), Get(L(i), Get(Adr(0n, L(1n+i)), Get(Adr(1n, L(1n+i)), Eq(Adr(0n, L(2n+i)), L(i), Eq(L(3n+i), Block.count(w), h, m),
+  +b = Shape.block(L(1n+i))
+  Nt.Ins.let{Op1(Nt.Op.adr{}, w), Get(L(i), Get(b, Get(Plus(b, N(1n)), Eq(Adr(0n, L(2n+i)), L(i), Eq(L(3n+i), Block.count(w), h, m),
     m))))}
 
 def Ins.node(i: Nat) -> Nt.Ins:
@@ -772,16 +880,19 @@ def Fun.node() -> Nt.Fun:
 def Fun.array.join() -> Nt.Fun:
   +x = L(0n)
   +y = L(1n)
+  +t = L(3n)
   +n = L(5n)
-  +b = L(10n)
+  +u = L(7n)
+  +r = Shape.width(t)
+  +b = Adr(0n, L(10n))
   +two = Add(n, n)
-  Def(Rt.array.join(), 2n, If.whole(x, 2n, If.whole(y, 6n, Nt.Ins.call{Rt.array.room(), [Block.size(two)], If1(Nt.Test.none{}, L(10n), Ins.node(11n),
-    Nt.Ins.call{Rt.array.all(), [x, N(0n), n, Block.at(b, N(0n)), Block.at(b, two)], Nt.Ins.call{Rt.array.all(), [y, N(0n), n, Block.at(b, n),
-    Block.at(b, two)], Go(Rt.array.seal(), [b, two])}})}, Ins.node(10n)), Ins.node(6n)))
+  Def(Rt.array.join(), 2n, If.whole(x, 2n, If.whole(y, 6n, If.alike(t, u, Nt.Ins.call{Rt.array.room(), [Block.size(r, two)], If1(Nt.Test.none{}, L(10n), Ins.node(11n),
+    Nt.Ins.call{Rt.array.all(), [x, N(0n), n, Block.at(b, r, N(0n)), Block.at(b, r, two), t], Nt.Ins.call{Rt.array.all(), [y, N(0n), n, Block.at(b, r, n),
+    Block.at(b, r, two), u], Go(Rt.array.seal(), [b, two, t])}})}, Ins.node(10n)), Ins.node(10n)), Ins.node(6n)))
 
 def Funs.array() -> List<&2, Nt.Fun>:
   [Fun.leaf(), Fun.array.get(), Fun.array.old(), Fun.array.set(), Fun.array.room(), Fun.array.copy(), Fun.array.all(), Fun.array.seal(), Fun.array.new(), Fun.node(),
-    Fun.array.join(), Fun.array.fill()]
+    Fun.array.join(), Fun.array.fill(), Fun.array.find(), Fun.array.cell(), Fun.array.fine(), Fun.array.put(), Fun.array.move(), Fun.array.shape()]
 
 # The host
 # --------
@@ -904,7 +1015,7 @@ def Fun.bit() -> Nt.Fun:
 
 def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
   List.append(&2, Nt.Fun, [
-    Fun.done(y), Norm.of(Sl.Rt.norm(), 0n, L(2n), Fl.Norm.room(), Nt.Wd.none{}), Fun.split(), Fun.min(), Fun.eval(), Fun.apply(False{}), Fun.apply(True{}), Fun.stuck(),
+    Fun.done(y), Norm.of(Sl.Rt.norm(), 0n, Plus(L(2n), N(Sl.Row.most())), Fl.Norm.room(), Nt.Wd.none{}), Fun.split(), Fun.min(), Fun.eval(), Fun.apply(False{}), Fun.apply(True{}), Fun.stuck(),
     Fun.ensure(y), Fun.copy(), Fun.move(), Fun.scan(), Fun.slide(), Fun.reserve(y), Fun.reserve.from(y), Fun.gather(y),
     Fun.room(y), Fun.major(y), Fun.box(Nt.Special.succ{}, Nt.Name.succ(), 1n), Fun.fields(), Fun.chain(), Fun.call(False{}), Fun.call(True{}), Fun.alloc(y),
     Fun.run(), Fun.input(), Fun.turn(), Fun.output(), Fun.byte(), Fun.bits(), Fun.bit(),

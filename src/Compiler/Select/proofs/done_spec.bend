@@ -15,6 +15,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
@@ -26,8 +27,16 @@ import ./sim_val.bend as Sv
 # What is read
 # ------------
 
+# the constructor c is a leaf of an array
+def View.leaf(+c: Maybe<&2, Fl.View>) -> Bool:
+  Bool.and(Nat.is_eq(1n, Sv.View.count(c)), Nt.Label.is(Sv.View.label(c), Sl.Name.leaf()))
+
+# the fields of the constructor c, at most n; a leaf has none here
+def Fields.open(+c: Maybe<&2, Fl.View>, n: Nat) -> Maybe<&2, Fl.Val>:
+  Bool.pick(Maybe<&2, Fl.Val>, View.leaf(c), None{}, Fl.Fields.view(c, n))
+
 # the fields that the pairs of v hold, at most n, as Fl.Val.fields, but only for pairs of the
-# quantity Q1
+# quantity Q1, and not for a leaf of an array: Rt.leaf would make a cell
 def Strict.fields(n: Nat, v: Fl.Val) -> Maybe<&2, Fl.Val>:
   match n v:
     case _ Fl.Val.lab{k}:
@@ -35,7 +44,7 @@ def Strict.fields(n: Nat, v: Fl.Val) -> Maybe<&2, Fl.Val>:
     case 1n+p Fl.Val.tup{Bk.Quan.Q1{}, a, b}:
       Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{a, vs}, Strict.fields(p, b))
     case n0 v0:
-      Fl.Fields.view(Fl.Val.view(v0), n0)
+      Fields.open(Fl.Val.view(v0), n0)
 
 # v as a constructor; odd{} for a value that is none
 def Val.strict(v: Fl.Val) -> Fl.Val:

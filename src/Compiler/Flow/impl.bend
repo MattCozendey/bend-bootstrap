@@ -4,6 +4,7 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
 import ../Code/impl.bend as Cd
+import ../Names/impl.bend as Nm
 import ../Native/impl.bend as Nt
 
 # Flow
@@ -979,10 +980,33 @@ def Frame.room(as: List<&2, Atom>) -> Nat:
 
 # the words that the runtime may take for Code.norm; and for Code.split and Code.unpair
 def Norm.room() -> Nat:
-  16n
+  24n
 
 def Split.room() -> Nat:
   32n
+
+# the constructor of an array of one element
+def Name.leaf() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(65), Sd.Byte.from_u32(76), Sd.Byte.from_u32(101), Sd.Byte.from_u32(97), Sd.Byte.from_u32(102)]
+
+# the words of the cell that the runtime may make for an element of a flat array
+def Row.room() -> Nat:
+  8n
+
+def Arm.room.if(leaf: Bool) -> Nat:
+  match leaf:
+    case True{}:
+      Row.room()
+    case False{}:
+      0n
+
+# the words that the runtime may take to open the constructor k of r fields
+def Arm.room(k: List<&2, Word(8n)>, r: Nat) -> Nat:
+  match r:
+    case 1n:
+      Arm.room.if(Nm.Name.same(k, Name.leaf()))
+    case _:
+      0n
 
 # the words of the cells of c, on the path that takes the most
 def Code.room(c: Code) -> Nat:
@@ -1007,8 +1031,8 @@ def Code.room(c: Code) -> Nat:
       Nat.max(Code.room(h), Code.room(m))
     case Code.norm{_, d}:
       Nat.add(Norm.room(), Code.room(d))
-    case Code.arm{_, _, _, h, o, m}:
-      Nat.max(Code.room(h), Nat.max(Code.room(o), Code.room(m)))
+    case Code.arm{_, k, r, h, o, m}:
+      Nat.max(Nat.add(Arm.room(k, r), Code.room(h)), Nat.max(Code.room(o), Code.room(m)))
     case Code.more{_, h, m}:
       Nat.max(Code.room(h), Code.room(m))
     case Code.num{_, _, h, m}:
@@ -1120,8 +1144,9 @@ def Code.fits(c: Code, +left: Nat) -> Bool:
       Atom.fits(a) && Code.fits(h, left) && Code.fits(m, left)
     case Code.norm{a, d}:
       Atom.fits(a) && Nat.is_le(Norm.room(), left) && Code.fits(d, Nat.sub(left, Norm.room()))
-    case Code.arm{a, _, _, h, o, m}:
-      Atom.fits(a) && Code.fits(h, left) && Code.fits(o, left) && Code.fits(m, left)
+    case Code.arm{a, k, r, h, o, m}:
+      +n = Arm.room(k, r)
+      Atom.fits(a) && Nat.is_le(n, left) && Code.fits(h, Nat.sub(left, n)) && Code.fits(o, left) && Code.fits(m, left)
     case Code.more{a, h, m}:
       Atom.fits(a) && Code.fits(h, left) && Code.fits(m, left)
     case Code.num{t, a, h, m}:

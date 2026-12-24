@@ -143,7 +143,7 @@ def gen.low(+n: Nat, +t: Sl.Walk, b: Fl.Block, e: {Block.values(b) == n : Nat}, 
     case Fl.Block{+f, +w, +m, +c}:
       +env = Sl.Env.of(Sl.Exp.locs(m, 0n, Nil{}))
       two.words(1n+n, Words(Sl.Fun.fast(t, Fl.Block{f, w, m, c})), Equal.trans(Nat, Words(Sl.Fun.fast(t, Fl.Block{f, w, m, c})), 1n+m, 1n+n,
-        gen.words(Sl.Gen.or(Sl.Code.gen(c, env, Nt.Exp.loc{m}, 1n+m), Sl.Code.gen(c, env, Nt.Exp.loc{m}, Nat.add(Sl.Walk.binds(t), 1n+m)), i => j => Sl.Walk.fast(t, i, j)), f, 1n+m),
+        gen.words(Sl.Gen.or(Sl.Code.gen(c, env, Nt.Exp.loc{m}, 1n+m), Sl.Code.gen(c, env, Nt.Exp.loc{m}, 2n+m), i => j => Sl.Walk.fast(t, i, j)), f, 1n+m),
         Equal.cong(Nat, Nat, k => 1n+k, m, n, e)), run.low(n, h))
 
 def fast.words(t: Sl.Walk, +h: Nt.Home) -> Low(Em.Type.words(Words(Sl.Fun.fast(t, Ws.Start(t, h))))):

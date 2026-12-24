@@ -1135,10 +1135,11 @@ def flat.rm(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +v: View, +n: Nat, +
       +r = Fa.Code.flat(c1, Fa.Place{h, ns}, Fa.Env.levels(i, 1n+n, View.env(w)), Nat.add(i, 1n+n), bs, u)
       +k1 = C.Code.cost(c1, False{})
       +k2 = C.Code.cost(c2, False{})
-      +m = Nat.max(k1, k2)
-      Fk.apart.any(z => Rm(z, Nat.add(16n, m), most), Fa.Atom.flat(View.env(w), a), bs, u, z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(w), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}), ({==}, b),
-        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(w), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}, k1, k2, Nat.add(16n, m), most, flat.rm(c1, h, ns, View.any{Fa.Env.levels(i, 1n+n, View.env(w))}, Nat.add(i, 1n+n), bs, u, most, l1, b), +bs2 => +u2 => z => flat.rm(c2, h, ns, View.any{View.env(w)}, 1n+n, bs2, u2, most, l2, z),
-          +ch => +cm => x => z => max.two(Fl.Code.room(ch), Fl.Code.room(cm), k1, k2, x, z)))
+      +x0 = Fl.Arm.room(j, i)
+      +m = Nat.max(Nat.add(x0, k1), k2)
+      Fk.apart.any(z => Rm(z, Nat.add(24n, m), most), Fa.Atom.flat(View.env(w), a), bs, u, z => Fa.Flat.or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(w), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}), ({==}, b),
+        or.rm(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, View.env(w), 1n+n, bs2, u2), ch => cm => Fl.Code.norm{Fa.Atom.flat(View.env(w), a), Fl.Code.arm{Fl.Atom.loc{n}, j, i, ch, Fl.Code.stuck{}, cm}}, k1, k2, Nat.add(24n, m), most, flat.rm(c1, h, ns, View.any{Fa.Env.levels(i, 1n+n, View.env(w))}, Nat.add(i, 1n+n), bs, u, most, l1, b), +bs2 => +u2 => z => flat.rm(c2, h, ns, View.any{View.env(w)}, 1n+n, bs2, u2, most, l2, z),
+          +ch => +cm => x => z => max.two(Nat.add(x0, Fl.Code.room(ch)), Fl.Code.room(cm), Nat.add(x0, k1), k2, K.le.mono(x0, Fl.Code.room(ch), k1, x), z)))
     case Cd.Code.cut{Nil{}, +d} +w:
       flat.rm(d, h, ns, View.any{Fa.Env.cut(Nil{}, View.env(w), Lv.Levels.none(Fa.Sym))}, n, bs, u, most, l, b)
     case Cd.Code.cut{Con{+z1, Nil{}}, +d} +w:

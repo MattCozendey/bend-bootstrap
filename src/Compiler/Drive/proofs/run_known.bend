@@ -72,7 +72,7 @@ def unknown(-G: Type, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s
   +a = List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds))
   K.none.some(Dr.Tpl, G, t, (%g : {D.Spec.find(B.Home.specs.of(_, s, n, ds), j) == Some{t} : Maybe<&2, Dr.Tpl>};
     Lo.homes.find(hs, n, ds, Nt.Home.def{s, k}, u, t,
-      (%Lo.find.skip(B.Start.specs(ds), B.Homes.specs(hs, n, ds), j, Lo.lacks.home(B.Start.specs(ds), Nt.Home.rt{}, 84n, Nt.Home.def{s, k}, u, {==}, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, 84n, H.start.fine(ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
+      (%Lo.find.skip(B.Start.specs(ds), B.Homes.specs(hs, n, ds), j, Lo.lacks.home(B.Start.specs(ds), Nt.Home.rt{}, 90n, Nt.Home.def{s, k}, u, {==}, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, 90n, H.start.fine(ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
         (%Lo.find.skip(B.Entries.specs(Nv.Book.code(ds), ds), a, j, entries.none(Nv.Book.code(ds), ds, s, k, u, f)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)))))
 
 # What a def takes

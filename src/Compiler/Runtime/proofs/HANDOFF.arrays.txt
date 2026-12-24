@@ -7,8 +7,10 @@ depends on the memory of arrays, and no frozen law speaks of it.
 
 The memory (memory 1, which each module exports as "flat"): word 0 is the number of the first free word, word 1 the number
 of words that the memory has (0 in either: not used yet). After them come blocks, and in a block versions. The newest
-version of a block is a plain row of elements; an older one is the row with the later changes undone. Only elements that
-are no pointers lie there (array.set gives none for a pointer), so the collector never reads this memory.
+version of a block is a plain row of elements; an older one is the row with the later changes undone. An element is a
+scalar, or a constructor of at most Sl.Row.most() fields that are all scalars (a row); all elements of a block have one
+shape (Sh in arr_spec). No pointer lies there (array.set gives none for one), so the collector never reads this memory.
+A read of a row makes its cell at Reg.hp, so whoever reads one needs the room: Fl.Norm.room, Fl.Split.room, Fl.Arm.room.
 src/Session/host.ts saves both memories in a snapshot.
 
 The files, each with what the next ones use:
@@ -18,6 +20,7 @@ arr_spec            the directory that the words stand for, and what a version h
 arr_mem arr_els arr_look arr_num arr_tree    words that stay, elements, their numbers, their trees
 arr_ops arr_state arr_dir arr_one arr_push   what the instructions give; a directory with one block or version more
 arr_room arr_fill arr_seal                   memory for a block; the loops that fill it; the block becomes part of the directory
+arr_shape arr_alike arr_cell arr_row         the shape of an element; two shapes that are the same; a row to a cell and back
 arr_get arr_set arr_copy arr_new arr_half arr_join arr_node arr_made    one function of the runtime each
 arr_hold            Holds: what a word stands for, when parts of it can be flat. All proofs of ../../Select use it, not the
                     one of gc_spec, which is for trees only
@@ -27,6 +30,9 @@ arr_hold            Holds: what a word stands for, when parts of it can be flat.
 
 - The cost of the test for an array function is paid by the bytes of the constructor's name in the laws weight of Flat.
 - The two halves of an array stay in locals, and not in a cell: a cell would break the law of 64 bytes for each node.
+- A flat array of one element at the end of a chain of pairs has no fields for Rt.fields and Rt.strict (Fields.open in
+  ../../Select/proofs/done_spec). Its row would be a cell above the Reg.hp that they set back, and the next cell would
+  overwrite it.
 - A dead block stays in the memory of arrays until the module ends. When that memory is full, new arrays are trees.
 
 What makes a checker slow here, and what cures it:

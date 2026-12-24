@@ -192,13 +192,13 @@ def arm.node(s: Sl.Fields, e: Nt.Exp, +r: Nat, +k: List<&2, Word(8n)>, +n: Nat, 
     case Sl.Fields.let{} Nt.Exp.if{+o, +x, +b, +u, +v}:
       node.let(go(Sl.Env.with([Nt.Exp.loc{1n+n}, Nt.Exp.loc{1n+1n+n}], env), 3n+n), Nt.Exp.if{o, x, b, u, v}, n, fs, he, hgo(Sl.Env.with([Nt.Exp.loc{1n+n}, Nt.Exp.loc{1n+1n+n}], env), 3n+n, env.both(env, 1n+n, E.env.more(env, n, 1n+n, E.le.up(1n, n), hv)), E.le.up(3n, n)))
 
-def leaf.with(g: Sl.Gen, +l: Nat, +n: Nat, +fs: List<&2, Nt.Fun>, +sees: V.T(Nt.Call.is_valid(Sl.Rt.leaf(), 1n, fs, V.Depths(), Nt.Call.limit())), +hl: V.T(Nat.is_lt(l, n)), h: Gen.ok(g, 1n+n, fs)) -> Gen.ok(Sl.Gen.with(g, 0n, Leaf(l)), n, fs):
+def leaf.with(g: Sl.Gen, +l: Nat, +n: Nat, +fs: List<&2, Nt.Fun>, +sees: V.T(Nt.Call.is_valid(Sl.Rt.leaf(), 1n, fs, V.Depths(), Nt.Call.limit())), +hl: V.T(Nat.is_lt(l, n)), h: Gen.ok(g, 1n+n, fs)) -> Gen.ok(Sl.Gen.with(g, Sl.Row.most(), Leaf(l)), n, fs):
   match g:
     case Sl.Gen{+c, _}:
       ({==}, (hl, ({==}, (hl, ((hl, Unit{}), (sees, h))))))
 
 def leaf.let(g: Sl.Gen, +e: Nt.Exp, +n: Nat, +fs: List<&2, Nt.Fun>, +sees: V.T(Nt.Call.is_valid(Sl.Rt.leaf(), 1n, fs, V.Depths(), Nt.Call.limit())), +he: V.Exp.ok(e, n), h: Gen.ok(g, 2n+n, fs)) ->
-  Gen.ok(Sl.Gen.with(Sl.Gen.with(g, 0n, Leaf(n)), 0n, c => Nt.Ins.let{e, c}), n, fs):
+  Gen.ok(Sl.Gen.with(Sl.Gen.with(g, Sl.Row.most(), Leaf(n)), 0n, c => Nt.Ins.let{e, c}), n, fs):
   match g:
     case Sl.Gen{+c, _}:
       +hl = E.lt.one(n)
@@ -432,17 +432,20 @@ def code.gen(c: Fl.Code, +left: Nat, +env: Sl.Env, +k: Nt.Exp, +n: Nat, +y: Rt.L
     case Fl.Code.arm{+a, +j, +r, +u, +o, +v}:
       +e = Sl.Atom.exp(env, a)
       +bs = Fs.Prog.blocks(Fs.Prog{st, ps})
-      +t1 = Fl.Atom.fits(a) && Fl.Code.fits(u, left)
+      +w = Fl.Arm.room(j, r)
+      +left1 = Nat.sub(left, w)
+      +t0 = Fl.Atom.fits(a) && Nat.is_le(w, left)
+      +t1 = t0 && Fl.Code.fits(u, left1)
       +t2 = t1 && Fl.Code.fits(o, left)
       +g2 = fst(t2, Fl.Code.fits(v, left), fits)
       +g1 = fst(t1, Fl.Code.fits(o, left), g2)
       +j1 = Fs.Code.jumps(u, bs) && Fs.Code.jumps(o, bs)
       +i1 = fst(j1, Fs.Code.jumps(v, bs), jumps)
-      +ha = E.atom.ok(a, env, n, fst(Fl.Atom.fits(a), Fl.Code.fits(u, left), g1), he)
+      +ha = E.atom.ok(a, env, n, fst(Fl.Atom.fits(a), Nat.is_le(w, left), fst(t0, Fl.Code.fits(u, left1), g1)), he)
       gen.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, e, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2)), Sl.Code.gen(o, env, k, n), Sl.Code.gen(v, env, k, n),
         ch => co => cm => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, v, a, j, r), j, r, Sl.Exp.seen(Sl.Tree.named(j), e), ch, co, cm), n, fs,
         arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), e, r, j, n, env, env2 => n2 => Sl.Code.gen(u, env2, k, n2), fs, C.call(y, st, ps, fs, fe, Sl.Rt.leaf(), 1n, {==}), ha, he,
-          +env2 => +n2 => h => l => code.gen(u, left, env2, k, n2, y, st, ps, fs, fe, named, snd(Fl.Atom.fits(a), Fl.Code.fits(u, left), g1), fst(Fs.Code.jumps(u, bs), Fs.Code.jumps(o, bs), i1),
+          +env2 => +n2 => h => l => code.gen(u, left1, env2, k, n2, y, st, ps, fs, fe, named, snd(t0, Fl.Code.fits(u, left1), g1), fst(Fs.Code.jumps(u, bs), Fs.Code.jumps(o, bs), i1),
             h, E.exp.more(k, n, n2, l, hk))),
         code.gen(o, left, env, k, n, y, st, ps, fs, fe, named, snd(t1, Fl.Code.fits(o, left), g2), snd(Fs.Code.jumps(u, bs), Fs.Code.jumps(o, bs), i1), he, hk),
         code.gen(v, left, env, k, n, y, st, ps, fs, fe, named, snd(t2, Fl.Code.fits(v, left), fits), snd(j1, Fs.Code.jumps(v, bs), jumps), he, hk),

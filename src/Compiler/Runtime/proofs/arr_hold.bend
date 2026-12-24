@@ -111,8 +111,8 @@ def rep.refl(+ds: List<&2, A.Blk>, x: Sp.Tree) -> A.Rep(ds, x, x):
       ({==}, ({==}, rep.refl(ds, xs)))
 
 def arr.after(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, +after: A.Dir.after(ds, es), h: A.Arr(ds, a, s, k, z)) -> A.Arr(es, a, s, k, z):
-  (+ea, (sees, rest)) = h
-  (ea, (Ad.dir.sees(ds, es, a, ea, after, sees), rest))
+  (+t, (+ea, (sees, rest))) = h
+  (t, (ea, (Ad.dir.sees(ds, es, a, t, ea, after, sees), rest)))
 
 def rep.after(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, x: Sp.Tree, y: Sp.Tree, +after: A.Dir.after(ds, es), h: A.Rep(ds, x, y)) -> A.Rep(es, x, y):
   match x y h:
@@ -468,7 +468,7 @@ def Tree.kind(z: Sp.Tree) -> Nt.Cell:
     case _:
       Nt.Cell.con{}
 
-def flat.kind(k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.kind(A.Els.tree(k, s, es)) == Cell.flat(k) : Nt.Cell}:
+def flat.kind(+g: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.kind(A.Els.tree(g, k, s, es)) == Cell.flat(k) : Nt.Cell}:
   match k:
     case 0n:
       {==}
@@ -483,8 +483,8 @@ def flat.not(k: Nat) -> {Cell.is_solid(Cell.flat(k)) == False{} : Bool}:
       {==}
 
 def arr.kind(+ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, h: A.Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs})) -> {t == Cell.flat(k) : Nt.Cell}:
-  (+es, (_, (_, (_, e)))) = h
-  Equal.trans(Nt.Cell, t, Tree.kind(A.Els.tree(k, s, es)), Cell.flat(k), Equal.cong(Sp.Tree, Nt.Cell, z => Tree.kind(z), Sp.Tree.cell{t, d, xs}, A.Els.tree(k, s, es), e), flat.kind(k, s, es))
+  (+g, (+es, (_, (_, (_, e))))) = h
+  Equal.trans(Nt.Cell, t, Tree.kind(A.Els.tree(g, k, s, es)), Cell.flat(k), Equal.cong(Sp.Tree, Nt.Cell, z => Tree.kind(z), Sp.Tree.cell{t, d, xs}, A.Els.tree(g, k, s, es), e), flat.kind(g, k, s, es))
 
 def Tree.data(z: Sp.Tree) -> Bool:
   match z:
@@ -493,7 +493,7 @@ def Tree.data(z: Sp.Tree) -> Bool:
     case _:
       True{}
 
-def flat.data(k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.data(A.Els.tree(k, s, es)) == True{} : Bool}:
+def flat.data(+g: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.data(A.Els.tree(g, k, s, es)) == True{} : Bool}:
   match k:
     case 0n:
       {==}
@@ -501,8 +501,8 @@ def flat.data(k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.data(A.Els.tree(k, 
       {==}
 
 def arr.data(+ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, h: A.Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs})) -> {d == True{} : Bool}:
-  (+es, (_, (_, (_, e)))) = h
-  Equal.trans(Bool, d, Tree.data(A.Els.tree(k, s, es)), True{}, Equal.cong(Sp.Tree, Bool, z => Tree.data(z), Sp.Tree.cell{t, d, xs}, A.Els.tree(k, s, es), e), flat.data(k, s, es))
+  (+g, (+es, (_, (_, (_, e))))) = h
+  Equal.trans(Bool, d, Tree.data(A.Els.tree(g, k, s, es)), True{}, Equal.cong(Sp.Tree, Bool, z => Tree.data(z), Sp.Tree.cell{t, d, xs}, A.Els.tree(g, k, s, es), e), flat.data(g, k, s, es))
 
 # a flat array is such a cell, of Data
 def arr.shape(+ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +h: A.Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs})) -> Sp.And({t == Cell.flat(k) : Nt.Cell}, {d == True{} : Bool}):
@@ -1170,7 +1170,7 @@ def Tree.is_cell(z: Sp.Tree) -> Bool:
     case _:
       False{}
 
-def els.cell(k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.is_cell(A.Els.tree(k, s, es)) == True{} : Bool}:
+def els.cell(+g: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.is_cell(A.Els.tree(g, k, s, es)) == True{} : Bool}:
   match k:
     case 0n:
       {==}
@@ -1178,9 +1178,9 @@ def els.cell(k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.is_cell(A.Els.tree(k
       {==}
 
 def arr.cell(+ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, h: A.Arr(ds, a, s, k, z)) -> {Tree.is_cell(z) == True{} : Bool}:
-  (+es, (_, (_, (_, e)))) = h
-  %Equal.sym(Sp.Tree, z, A.Els.tree(k, s, es), e) : {Tree.is_cell(_) == True{} : Bool}
-  els.cell(k, s, es)
+  (+g, (+es, (_, (_, (_, e))))) = h
+  %Equal.sym(Sp.Tree, z, A.Els.tree(g, k, s, es), e) : {Tree.is_cell(_) == True{} : Bool}
+  els.cell(g, k, s, es)
 
 def arr.in(z: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +dir: Dir.of(m, ds), +h: A.Arr(ds, a, s, k, z)) -> Holds(z, m, new, old, Nt.Wd.arr{a, s, k}):
   match z:
