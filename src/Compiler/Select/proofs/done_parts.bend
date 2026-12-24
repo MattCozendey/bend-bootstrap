@@ -585,14 +585,29 @@ def two.ctor(e: Bool, +vs: Fl.Val, +s: Nat, +l: Nat, h: Two.parts(vs, s, l)) -> 
     case False{}:
       Unit{}
 
-# the constructor k with the fields vs, after its label
-def one.label(+k: List<&2, Word(8n)>, +vs: Fl.Val, +p: Nat, +s: Nat, +l: Nat) -> One.some(Fl.Fields.view(Some{Fl.View{k, vs}}, p), s, l):
-  one.ctor(Nat.is_lt(Fl.Val.length(vs), p), Fl.Val.con{Fl.Val.lab{k}, vs}, s, l, one.map.of(vs, Fl.Val.lab{k}, s, l, part.lab(k, s, l)))
+def one.pick(b: Bool, m: Maybe<&2, Fl.Val>, +s: Nat, +l: Nat, h: One.some(m, s, l)) -> One.some(Bool.pick(Maybe<&2, Fl.Val>, b, None{}, m), s, l):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      h
 
-def two.label(+k: List<&2, Word(8n)>, +vs: Fl.Val, +p: Nat, +s: Nat, +l: Nat, h: One.part(vs, s, l)) -> Two.some(Fl.Fields.view(Some{Fl.View{k, vs}}, p), s, l):
-  two.ctor(Nat.is_lt(Fl.Val.length(vs), p), Fl.Val.con{Fl.Val.lab{k}, vs}, s, l, two.map.of(vs, Fl.Val.lab{k}, s, l, part.lab(k, s, l), h))
+def two.pick(b: Bool, m: Maybe<&2, Fl.Val>, +s: Nat, +l: Nat, h: Two.some(m, s, l)) -> Two.some(Bool.pick(Maybe<&2, Fl.Val>, b, None{}, m), s, l):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      h
+
+# the constructor k with the fields vs, after its label
+def one.label(+k: List<&2, Word(8n)>, +vs: Fl.Val, +p: Nat, +s: Nat, +l: Nat) -> One.some(Ds.Fields.open(Some{Fl.View{k, vs}}, p), s, l):
+  one.pick(Ds.View.leaf(Some{Fl.View{k, vs}}), Fl.Fields.view(Some{Fl.View{k, vs}}, p), s, l, one.ctor(Nat.is_lt(Fl.Val.length(vs), p), Fl.Val.con{Fl.Val.lab{k}, vs}, s, l, one.map.of(vs, Fl.Val.lab{k}, s, l, part.lab(k, s, l))))
+
+def two.label(+k: List<&2, Word(8n)>, +vs: Fl.Val, +p: Nat, +s: Nat, +l: Nat, h: One.part(vs, s, l)) -> Two.some(Ds.Fields.open(Some{Fl.View{k, vs}}, p), s, l):
+  two.pick(Ds.View.leaf(Some{Fl.View{k, vs}}), Fl.Fields.view(Some{Fl.View{k, vs}}, p), s, l, two.ctor(Nat.is_lt(Fl.Val.length(vs), p), Fl.Val.con{Fl.Val.lab{k}, vs}, s, l, two.map.of(vs, Fl.Val.lab{k}, s, l, part.lab(k, s, l), h)))
 
 # the only field of the constructor k
+
 def own.up(+k: List<&2, Word(8n)>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> One.part(vs, Ds.Val.size(Fl.Val.ctor{k, vs}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))):
   one.up(vs, Ds.Val.size(vs), Fields.words(vs), Ds.Val.size(Fl.Val.ctor{k, vs}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs})), Sg.le.one(Ds.Val.size(vs)), ctor.le(vs, k, good), one.own(vs, good))
 

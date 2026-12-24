@@ -12,6 +12,7 @@ import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ../impl.bend as Sl
 import ./done_spec.bend as Ds
 
 # The constructor
@@ -574,6 +575,14 @@ def Got(+k: List<&2, Word(8n)>, F: Maybe<&2, Fl.Val>) -> Maybe<&2, List<&2, Word
   List.of(Pairs(k, F))
 
 # three fields and more, when there are as many
+# a leaf of an array has no fields: as a constructor with too many
+def open.ctor(b: Bool, +e: Bool, +vs: Fl.Val) -> {Fl.Fields.ctor(Bool.and(Bool.not(b), e), vs) == Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(e, vs)) : Maybe<&2, Fl.Val>}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 def more.map(F: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +x: Fl.Val, +y: Fl.Val, +z: Fl.Val) ->
   {None{} == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{y, vs}, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{z, vs}, F)))) : Maybe<&2, List<&2, Word(8n)>>}:
   match F:
@@ -646,7 +655,8 @@ def pairs.two(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +y: Fl.Val) -> {Pg.
     case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
       {==}
     case Fl.Val.ctor{+c0, +c1}:
-      more.ctor(Nat.is_lt(Fl.Val.length(c1), 13n), k, x, y, c0, c1)
+      %open.ctor(Ds.View.leaf(Some{Fl.View{c0, c1}}), Nat.is_lt(Fl.Val.length(c1), 13n), Fl.Val.con{Fl.Val.lab{c0}, c1}) : {None{} == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{y, vs}, _))) : Maybe<&2, List<&2, Word(8n)>>}
+      more.ctor(Bool.and(Bool.not(Ds.View.leaf(Some{Fl.View{c0, c1}})), Nat.is_lt(Fl.Val.length(c1), 13n)), k, x, y, c0, c1)
     case Fl.Val.nat{0n}:
       more.ctor(True{}, k, x, y, Nt.Name.zero(), Fl.Val.nil{})
     case Fl.Val.nat{1n+(+c0)}:
@@ -671,7 +681,7 @@ def pairs.two(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +y: Fl.Val) -> {Pg.
 # a constructor after one pair
 def ctor.one(ws: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +j: List<&2, Word(8n)>) ->
   {Pg.Program.unbytes(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(x, False{}), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Fs.Val.term(ws, True{})}}}) ==
-    Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(ws), 14n), Fl.Val.con{Fl.Val.lab{j}, ws}))) : Maybe<&2, List<&2, Word(8n)>>}:
+    Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, ws}}, 14n))) : Maybe<&2, List<&2, Word(8n)>>}:
   match ws:
     case Fl.Val.lab{+c0}:
       other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{x, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.lab{c0}}}, {==})
@@ -706,7 +716,8 @@ def ctor.one(ws: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +j: List<&2, Word(8
     case Fl.Val.nil{}:
       two.fields(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), x, Fl.Val.lab{j})
     case Fl.Val.con{+c0, +c1}:
-      two.ctor(Nat.is_lt(1n+Fl.Val.length(c1), 14n), k, x, j, c0, c1)
+      %open.ctor(Ds.View.leaf(Some{Fl.View{j, Fl.Val.con{c0, c1}}}), Nat.is_lt(1n+Fl.Val.length(c1), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{c0, c1}}) : {None{} == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, _)) : Maybe<&2, List<&2, Word(8n)>>}
+      two.ctor(Bool.and(Bool.not(Ds.View.leaf(Some{Fl.View{j, Fl.Val.con{c0, c1}}})), Nat.is_lt(1n+Fl.Val.length(c1), 14n)), k, x, j, c0, c1)
 
 # after one pair
 def pairs.one(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val) -> {Pg.Program.unbytes(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(x, False{}), Fs.Val.term(b, False{})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Strict.fields(14n, b))) : Maybe<&2, List<&2, Word(8n)>>}:
@@ -746,49 +757,73 @@ def pairs.one(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val) -> {Pg.Program.unby
     case Fl.Val.con{+c0, +c1}:
       {==}
 
+# a constructor of one field right after the label; b: it is a leaf of an array
+def rest.other(b: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val, +ws: Fl.Val, h: {Is.last(ws) == True{} : Bool}) ->
+  {None{} == Got(k, Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}))) : Maybe<&2, List<&2, Word(8n)>>}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}, h)
+
+def lab.no(c: Bool, -bs: Maybe<&2, List<&2, Word(8n)>>) -> {Pg.Program.unbytes.con(Bool.and(c, True{}), None{}, bs) == None{} : Maybe<&2, List<&2, Word(8n)>>}:
+  match c:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def rest.nil(b: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val) ->
+  {Pg.Program.unbytes.con(Bool.and(Sd.Name.is_eq(k, Pg.Program.name.con()), True{}), None{}, Pg.Program.unbytes(Fs.Val.term(y, False{}))) == Got(k, Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.nil{}}}))) : Maybe<&2, List<&2, Word(8n)>>}:
+  match b:
+    case True{}:
+      lab.no(Sd.Name.is_eq(k, Pg.Program.name.con()), Pg.Program.unbytes(Fs.Val.term(y, False{})))
+    case False{}:
+      two.fields(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.lab{j}, y)
+
 # a constructor right after the label
 def ctor.rest(ws: Fl.Val, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val) ->
   {Pg.Program.unbytes(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(y, False{}), Fs.Val.term(ws, True{})}}}) ==
-    Got(k, Fl.Fields.ctor(Nat.is_lt(1n+Fl.Val.length(ws), 15n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}})) : Maybe<&2, List<&2, Word(8n)>>}:
+    Got(k, Ds.Fields.open(Some{Fl.View{j, Fl.Val.con{y, ws}}}, 15n)) : Maybe<&2, List<&2, Word(8n)>>}:
   match ws:
     case Fl.Val.lab{+c0}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.lab{c0}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.lab{c0}, {==})
     case Fl.Val.rfl{}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.rfl{}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.rfl{}, {==})
     case Fl.Val.opq{}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.opq{}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.opq{}, {==})
     case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}, {==})
     case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}, {==})
     case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}, {==})
     case Fl.Val.ctor{+c0, +c1}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.ctor{c0, c1}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.ctor{c0, c1}, {==})
     case Fl.Val.nat{0n}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.nat{0n}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.nat{0n}, {==})
     case Fl.Val.nat{1n+(+c0)}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.nat{1n+c0}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.nat{1n+c0}, {==})
     case Fl.Val.u32{U32{+c0}}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.u32{U32{c0}}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.u32{U32{c0}}, {==})
     case Fl.Val.word{0n, +c0}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.word{0n, c0}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.word{0n, c0}, {==})
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.word{1n+c0, WCon{c1, c2}}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.word{1n+c0, WCon{c1, c2}}, {==})
     case Fl.Val.odd{+c0}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.odd{c0}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.odd{c0}, {==})
     case Fl.Val.fun{+c0, +c1}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.fun{c0, c1}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.fun{c0, c1}, {==})
     case Fl.Val.exp{+c0, +c1}:
-      other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.exp{c0, c1}}}, {==})
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.exp{c0, c1}, {==})
     case Fl.Val.nil{}:
-      two.fields(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.lab{j}, y)
+      rest.nil(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y)
     case Fl.Val.con{+c0, +c1}:
       one.ctor(Nat.is_lt(2n+Fl.Val.length(c1), 15n), k, j, y, c0, c1)
 
 def ctor.zero(ws: Fl.Val, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>) ->
   {Pg.Program.unbytes(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Fs.Val.term(ws, True{})}}) ==
-    Got(k, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(ws), 15n), Fl.Val.con{Fl.Val.lab{j}, ws})) : Maybe<&2, List<&2, Word(8n)>>}:
+    Got(k, Ds.Fields.open(Some{Fl.View{j, ws}}, 15n)) : Maybe<&2, List<&2, Word(8n)>>}:
   match ws:
     case Fl.Val.lab{+c0}:
       other(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.lab{c0}}, {==})

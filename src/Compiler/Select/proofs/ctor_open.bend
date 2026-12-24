@@ -68,10 +68,17 @@ def few.ctor(ok: Bool, +k: List<&2, Word(8n)>, +vs: Fl.Val, +n: Nat, g: Ss.T(Re.
     case False{}:
       Unit{}
 
-def few.view(c: Maybe<&2, Fl.View>, +n: Nat, g: Ss.T(Sg.Fields.good(c))) -> Few(Fl.Fields.view(c, n), n):
+def few.pick(b: Bool, m: Maybe<&2, Fl.Val>, +n: Nat, h: Few(m, n)) -> Few(Bool.pick(Maybe<&2, Fl.Val>, b, None{}, m), n):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      h
+
+def few.view(c: Maybe<&2, Fl.View>, +n: Nat, g: Ss.T(Sg.Fields.good(c))) -> Few(Ds.Fields.open(c, n), n):
   match c:
     case Some{Fl.View{+k, +vs}}:
-      few.ctor(Nat.is_lt(Fl.Val.length(vs), n), k, vs, n, g, {==})
+      few.pick(Ds.View.leaf(Some{Fl.View{k, vs}}), Fl.Fields.view(Some{Fl.View{k, vs}}, n), n, few.ctor(Nat.is_lt(Fl.Val.length(vs), n), k, vs, n, g, {==}))
     case None{}:
       Unit{}
 

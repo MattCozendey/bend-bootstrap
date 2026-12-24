@@ -13,6 +13,7 @@ import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ../impl.bend as Sl
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./done_spec.bend as Ds
@@ -298,7 +299,8 @@ def pairs.two(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +y: Fl.Val) -> {Fs.
     case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
       {==}
     case Fl.Val.ctor{+c0, +c1}:
-      more.ctor(Nat.is_lt(Fl.Val.length(c1), 13n), k, x, y, c0, c1)
+      %Dr.open.ctor(Ds.View.leaf(Some{Fl.View{c0, c1}}), Nat.is_lt(Fl.Val.length(c1), 13n), Fl.Val.con{Fl.Val.lab{c0}, c1}) : {Fs.Turn.none{} == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{y, vs}, _))) : Fs.Turn}
+      more.ctor(Bool.and(Bool.not(Ds.View.leaf(Some{Fl.View{c0, c1}})), Nat.is_lt(Fl.Val.length(c1), 13n)), k, x, y, c0, c1)
     case Fl.Val.nat{0n}:
       more.ctor(True{}, k, x, y, Nt.Name.zero(), Fl.Val.nil{})
     case Fl.Val.nat{1n+(+c0)}:
@@ -321,42 +323,43 @@ def pairs.two(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +y: Fl.Val) -> {Fs.
       {==}
 
 def ctor.one(ws: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +j: List<&2, Word(8n)>, list: Ss.T(Is.list(ws))) ->
-  {Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(ws)}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(ws), 14n), Fl.Val.con{Fl.Val.lab{j}, ws}))) : Fs.Turn}:
+  {Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(ws)}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, ws}}, 14n))) : Fs.Turn}:
   match ws:
     case Fl.Val.lab{+c0}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.lab{c0})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.lab{c0}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.lab{c0}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.lab{c0})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.lab{c0}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.rfl{}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.rfl{})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.rfl{}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.rfl{}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.rfl{})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.rfl{}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.opq{}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.opq{})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.opq{}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.opq{}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.opq{})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.opq{}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.tup{Bk.Quan.Q0{}, c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.tup{Bk.Quan.Q0{}, c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.tup{Bk.Quan.Q2{}, c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.tup{Bk.Quan.Q2{}, c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.ctor{+c0, +c1}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.ctor{c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.ctor{c0, c1}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.ctor{c0, c1}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.ctor{c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.ctor{c0, c1}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.nat{0n}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.nat{0n})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.nat{0n}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.nat{0n}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.nat{0n})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.nat{0n}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.nat{1n+(+c0)}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.nat{1n+c0})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.nat{1n+c0}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.nat{1n+c0}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.nat{1n+c0})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.nat{1n+c0}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.u32{U32{+c0}}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.u32{U32{c0}})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.u32{U32{c0}}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.u32{U32{c0}}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.u32{U32{c0}})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.u32{U32{c0}}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.word{0n, +c0}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.word{0n, c0})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.word{0n, c0}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.word{0n, c0}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.word{0n, c0})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.word{0n, c0}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.word{1n+c0, WCon{c1, c2}})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.word{1n+c0, WCon{c1, c2}}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.word{1n+c0, WCon{c1, c2}}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.word{1n+c0, WCon{c1, c2}})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.word{1n+c0, WCon{c1, c2}}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.odd{+c0}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.odd{c0})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.odd{c0}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.odd{c0}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.odd{c0})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.odd{c0}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.fun{+c0, +c1}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.fun{c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.fun{c0, c1}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.fun{c0, c1}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.fun{c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.fun{c0, c1}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.exp{+c0, +c1}:
-      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.exp{c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(Fl.Val.exp{c0, c1}), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.exp{c0, c1}}))) : Fs.Turn}, list)
+      K.ff({Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Some{Fs.Live{Fl.Val.lab{j}, Fl.Val.chain(Fl.Val.exp{c0, c1})}}) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, Fl.Val.exp{c0, c1}}}, 14n))) : Fs.Turn}, list)
     case Fl.Val.nil{}:
       if.yes(Sd.Name.is_eq(k, Sn.Session.name.do()), Fs.Val.bytes(x), Fl.Val.lab{j})
     case Fl.Val.con{+c0, +c1}:
-      two.ctor(Nat.is_lt(1n+Fl.Val.length(c1), 14n), k, x, j, c0, c1)
+      %Dr.open.ctor(Ds.View.leaf(Some{Fl.View{j, Fl.Val.con{c0, c1}}}), Nat.is_lt(1n+Fl.Val.length(c1), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{c0, c1}}) : {Fs.Turn.none{} == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, _)) : Fs.Turn}
+      two.ctor(Bool.and(Bool.not(Ds.View.leaf(Some{Fl.View{j, Fl.Val.con{c0, c1}}})), Nat.is_lt(1n+Fl.Val.length(c1), 14n)), k, x, j, c0, c1)
 
 def pairs.one(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +good: Ss.T(Re.Val.is_good(b, Re.Place.value{}))) -> {Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), x, Fs.Val.live(b)) == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Strict.fields(14n, b))) : Fs.Turn}:
   match b:
@@ -395,46 +398,61 @@ def pairs.one(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +good: Ss.T(Re.Val.
     case Fl.Val.con{+c0, +c1}:
       {==}
 
+# a constructor of one field right after the label; b: it is a leaf of an array
+def rest.other(b: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val, +ws: Fl.Val, h: {Dr.Is.last(ws) == True{} : Bool}) -> {Fs.Ask.if(Bool.and(Sd.Name.is_eq(k, Sn.Session.name.do()), True{}), None{}, y) == Got(k, Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}))) : Fs.Turn}:
+  match b:
+    case True{}:
+      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+    case False{}:
+      Equal.trans(Fs.Turn, Fs.Ask.if(Bool.and(Sd.Name.is_eq(k, Sn.Session.name.do()), True{}), None{}, y), Fs.Turn.none{}, Ask.at(Sd.Name.is_eq(k, Sn.Session.name.do()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}), if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y), other(Sd.Name.is_eq(k, Sn.Session.name.do()), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}, h))
+
+def rest.nil(b: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val) -> {Fs.Ask.if(Bool.and(Sd.Name.is_eq(k, Sn.Session.name.do()), True{}), None{}, y) == Got(k, Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.nil{}}}))) : Fs.Turn}:
+  match b:
+    case True{}:
+      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+    case False{}:
+      if.yes(Sd.Name.is_eq(k, Sn.Session.name.do()), None{}, y)
+
 def ctor.rest(ws: Fl.Val, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val) ->
-  {Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), Fl.Val.lab{j}, Some{Fs.Live{y, Fl.Val.chain(ws)}}) == Got(k, Fl.Fields.ctor(Nat.is_lt(1n+Fl.Val.length(ws), 15n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}})) : Fs.Turn}:
+  {Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), Fl.Val.lab{j}, Some{Fs.Live{y, Fl.Val.chain(ws)}}) == Got(k, Ds.Fields.open(Some{Fl.View{j, Fl.Val.con{y, ws}}}, 15n)) : Fs.Turn}:
   match ws:
     case Fl.Val.lab{+c0}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.lab{c0}, {==})
     case Fl.Val.rfl{}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.rfl{}, {==})
     case Fl.Val.opq{}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.opq{}, {==})
     case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}, {==})
     case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}, {==})
     case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}, {==})
     case Fl.Val.ctor{+c0, +c1}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.ctor{c0, c1}, {==})
     case Fl.Val.nat{0n}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.nat{0n}, {==})
     case Fl.Val.nat{1n+(+c0)}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.nat{1n+c0}, {==})
     case Fl.Val.u32{U32{+c0}}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.u32{U32{c0}}, {==})
     case Fl.Val.word{0n, +c0}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.word{0n, c0}, {==})
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.word{1n+c0, WCon{c1, c2}}, {==})
     case Fl.Val.odd{+c0}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.odd{c0}, {==})
     case Fl.Val.fun{+c0, +c1}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.fun{c0, c1}, {==})
     case Fl.Val.exp{+c0, +c1}:
-      if.none(Sd.Name.is_eq(k, Sn.Session.name.do()), y)
+      rest.other(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y, Fl.Val.exp{c0, c1}, {==})
     case Fl.Val.nil{}:
-      if.yes(Sd.Name.is_eq(k, Sn.Session.name.do()), None{}, y)
+      rest.nil(Sd.Name.is_eq(j, Sl.Name.leaf()), k, j, y)
     case Fl.Val.con{+c0, +c1}:
       one.ctor(Nat.is_lt(2n+Fl.Val.length(c1), 15n), k, j, y, c0, c1)
 
 def ctor.zero(ws: Fl.Val, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>) ->
-  {Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), Fl.Val.lab{j}, Fs.Val.live(Fl.Val.chain(ws))) == Got(k, Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(ws), 15n), Fl.Val.con{Fl.Val.lab{j}, ws})) : Fs.Turn}:
+  {Fs.Ask.end(Sd.Name.is_eq(k, Sn.Session.name.do()), Fl.Val.lab{j}, Fs.Val.live(Fl.Val.chain(ws))) == Got(k, Ds.Fields.open(Some{Fl.View{j, ws}}, 15n)) : Fs.Turn}:
   match ws:
     case Fl.Val.lab{+c0}:
       {==}
