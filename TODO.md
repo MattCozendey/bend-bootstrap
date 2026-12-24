@@ -120,8 +120,8 @@ What the trial showed:
 
 | Fuel, in steps | Asked | Found | A found one, half within | A failed one, half within |
 | --- | --- | --- | --- | --- |
-| 30,000 | 484 | 29% | 3 ms | 9 ms |
-| 1,000,000 | 242 | 48% | 5 ms | 79 ms |
+| 30,000 | 484 | 31% | 3 ms | 7 ms |
+| 1,000,000 | 242 | 49% | 5 ms | 89 ms |
 
 Both samples hold defs that the search was not tuned on. The first version found 31% of the same 242. What made the difference:
 
@@ -132,13 +132,22 @@ Both samples hold defs that the search was not tuned on. The first version found
 - **All equations in reach go into one set of classes** (an e-graph), so that their order and direction do not matter.
 - **Likeness orders the laws, without training** (`rank.ts`). A law scores by the rare names that it shares with the goal, and by the proofs of the most alike statements that used it. The law that a proof needs is then in the first 40 of all in 89% of cases, and in 9% by size. By itself this found no more proofs here: most times the law was already among those tried.
 - **Likeness by behaviour** (`like.ts`): defs of one type, run on the same inputs. It takes 83 ms for the 1,606 defs that could run, and gives 61 pairs that act the same. With so few inputs some are by chance (`Bool.all` and `Bool.any`), so a pair is only a law to test and prove. The search does not use it yet.
+- **The proof of an alike statement is tried first,** with the names changed as the two statements differ. By itself this proves 61 of the 2,422, in about 1 ms each. Many of them are one law that our source proves twice (`and.l`, `and.r`). The search had found most of them before.
 
-- **Work in chunks until nothing changes** (the owner's idea of 2026-12-24; `rounds.ts` is a first trial). Each open def is asked with little fuel. A proven law wakes only the questions that looked up one of its heads. When none is awake, the book is stable at that fuel, and only then the fuel rises. With 400 proofs open at once, waking proved as many as rounds that ask all again, with 1,119 questions in place of 1,943. The present search proves 158 of the 400 in 11 s. Not tried yet: chunks of several defs that split when a part is solved, and join when they come to share a law.
+The trial has done its work: the last moves added almost nothing (117 to 118 of the 242). What it still lacks, to be built in the Bend version:
+
+- Goals with large constants, which unfold into bits (`num_moving:never.not`).
+- Premises that are functions or `Or` types (`users:move.here`, `num_func:same.u`).
+- Tests that cost more than the proof, which is `{==}` (`law_steps:module.edit`).
+- Lemmas that the search makes itself, from a stuck goal or from two defs that act alike.
+- Near misses in the answer. Now it says how many tests the best body passes, and not at which input it fails first.
+
+- **Work in chunks until nothing changes** (the owner's idea of 2026-12-24; `rounds.ts` is a first trial). Each open def is asked with little fuel. A proven law wakes only the questions that looked up one of its heads. When none is awake, the book is stable at that fuel, and only then the fuel rises. With 400 proofs open at once, waking proved as many as rounds that ask all again, with 1,119 questions in place of 1,943. The present search proves 160 of the 400 in 10 s. Not tried yet: chunks of several defs that split when a part is solved, and join when they come to share a law.
 
 **The order:**
 
-1. The core as a check only, with no proofs: first the trial above (done), then the same in Bend.
-2. Goals, holes in many defs, and the cuts (points 4 and 5), with the tactics of `src/Solver/Terms/synth.bend`.
+1. The core as a check only, with no proofs, in Bend. The trial above is done.
+2. Goals, holes in many defs, and the cuts (points 4 and 5), with the tactics of `src/Solver/Terms/synth.bend` and those of the trial of the synth, which is done too.
 3. The proofs, up to the laws of 1.6. The domain, the theory and its metatheory stay as they are.
 
 **What the check needs, learned from today's solver.** On the book `arr_get` below it gave no answer for 17 of 712 defs. With three changes, tried without proofs (`tools/solver-dev/scratchpad/lazy/`), it finds all 712 in 0.42 s, and 7,232 of the 7,462 defs of `Incremental`, where it found about 2,500 before:

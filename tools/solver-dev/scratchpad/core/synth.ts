@@ -261,22 +261,35 @@ const bags = new Map<number, number[]>();
 const bag = (t: number): number[] => { const o = bags.get(t); if (o) return o; const m = new Set<number>(), seen = new Set<number>(); const go = (t: number): void => { if (seen.has(t)) return; seen.add(t); if (tg(t) === T.REF || tg(t) === T.LAB) m.add(a1(t)); kidsOf(t).forEach(go); }; go(t); const r = [...m]; bags.set(t, r); return r; };
 const vecs = new Map<number, Map<number, number>>(), rare = new Map<number, number>(), usedBy = new Map<number, number[]>(), inLaws = new Map<number, [number, number][]>(); let likes = new Map<number, number>(), likeFor = -1;
 const vecOf = (T0: number): Map<number, number> => { const v = new Map<number, number>(), w = (k: number) => Math.log(vecs.size / (rare.get(k) ?? 0.5)) || 0; for (const k of bag(T0)) { v.set(k, (v.get(k) ?? 0) + w(k)); const d = defs[index[k]!]; if (index[k]! >= 0 && d && !d.o && !hole[k]) for (const j of bag(d.v)) v.set(j, (v.get(j) ?? 0) + 0.3 * w(j)); } let n = 0; for (const x of v.values()) n += x * x; n = Math.sqrt(n) || 1; for (const [k, x] of v) v.set(k, x / n); return v; };
-const learn = (ks: number[]): void => { for (const k of ks) { const d = defs[index[k]!]!; vecs.set(k, new Map()); for (const j of bag(d.T)) rare.set(j, (rare.get(j) ?? 0) + 1); } for (const k of ks) { const d = defs[index[k]!]!, v = vecOf(d.T); vecs.set(k, v); for (const [j, x] of v) { const l = inLaws.get(j); if (l) l.push([k, x]); else inLaws.set(j, [[k, x]]); } usedBy.set(k, bag(d.v).filter((j) => vecs.has(j) && j !== k)); } };
+const learn = (ks: number[]): void => { for (const k of ks) { const d = defs[index[k]!]!; vecs.set(k, new Map()); for (const j of bag(d.T)) rare.set(j, (rare.get(j) ?? 0) + 1); } for (const k of ks) { const d = defs[index[k]!]!, v = vecOf(d.T); vecs.set(k, v); for (const [j, x] of v) { const l = inLaws.get(j); if (l) l.push([k, x]); else inLaws.set(j, [[k, x]]); } if (!byType.has(d.T)) byType.set(d.T, k); usedBy.set(k, bag(d.v).filter((j) => vecs.has(j) && j !== k)); } };
 // the laws before root, each with its score
 const likeOf = (root: number): Map<number, number> => { if (likeFor === root) return likes; likeFor = root; const s = new Map<number, number>(); for (const [j, x] of vecOf(typeOf.get(root)!)) for (const [k, y] of inLaws.get(j) ?? []) if (index[k]! < index[root]!) s.set(k, (s.get(k) ?? 0) + x * y);
-  const near = [...s].filter(([k]) => !shut[k]).sort((a, b) => b[1] - a[1]).slice(0, 24); likes = new Map(s); for (const [k, x] of near) for (const u of usedBy.get(k)!) likes.set(u, (likes.get(u) ?? 0) + x * x); return likes; };
+  const near = [...s].filter(([k]) => !shut[k]).sort((a, b) => b[1] - a[1]).slice(0, 24); alike = near.map((x) => x[0]); focus = new Set(); likes = new Map(s); for (const [k, x] of near) for (const u of usedBy.get(k)!) likes.set(u, (likes.get(u) ?? 0) + x * x); focus = new Set([...likes].sort((a, b) => b[1] - a[1]).slice(0, 12).map((x) => x[0])); return likes; };
+let alike: number[] = [], focus = new Set<number>(), narrow = false; // narrow: only the laws in focus
 const topOf = (root: number): number[] => { const s = likeOf(root); if (topFor !== root) { topFor = root; tops = [...s].sort((a, b) => b[1] - a[1]).slice(0, 16).map((x) => x[0]); } return tops; }; let topFor = -1, tops: number[] = [];
 // the conclusion after evaluation
 let normCs = new Map<number, number>();
 const normC = (r: Rule): number => { const o = normCs.get(r.C); if (o !== undefined) return o; const n = tg(r.C) === T.EQL ? mk(T.EQL, 0, soft(a1(r.C)), soft(a2(r.C)), a3(r.C)) : soft(r.C); normCs.set(r.C, n); return n; };
 const best40 = (ls: Iterable<number>, root: number, n: number): number[] => { const s = likeOf(root); return [...ls].sort((x, y) => (s.get(y) ?? 0) - (s.get(x) ?? 0)).slice(0, n); };
+// The proof of an alike statement, with the names changed as the statements differ; its laws change to those that say the same of the new names
+const byType = new Map<number, number>();
+const differ1 = (x: number, y: number, m: Map<number, number>): boolean => {
+  if (x === y) return true; const k = tg(x); if (k !== tg(y) || qu(x) !== qu(y)) return false;
+  if (k === T.REF || k === T.LAB) { const o = m.get(a1(x)); if (o !== undefined) return o === a1(y); m.set(a1(x), a1(y)); return m.size < 12; }
+  if (k === T.MAT && a1(x) !== a1(y) || k === T.SUC && a1(x) !== a1(y) || k === T.VAR || k === T.ENU) return false;
+  const u = kidsOf(x), v = kidsOf(y); return u.length > 0 && u.length === v.length && u.every((z, i) => differ1(z, v[i]!, m));
+};
+const renamed = (t: number, m: Map<number, number>, root: number): number => { const memo = new Map<number, number>(); const name = (k: number): number => { const o = m.get(k); if (o !== undefined) return o; const d = defs[index[k]!]; let n = k; if (index[k]! >= 0 && d && vecs.has(k)) { const T1 = go(d.T); if (T1 !== d.T) { const l = byType.get(T1); if (l !== undefined && index[l]! < index[root]! && !shut[l]) n = l; } } m.set(k, n); return n; };
+  const go = (u: number): number => { const o = memo.get(u); if (o !== undefined) return o; spend(1); const k = tg(u); const r = k === T.REF ? ref(name(a1(u))) : k === T.LAB ? lab(m.get(a1(u)) ?? a1(u)) : k === T.MAT ? mk(T.MAT, 0, m.get(a1(u)) ?? a1(u), go(a2(u)), go(a3(u))) : kids(u, go); memo.set(u, r); return r; }; return go(t); };
+export const replays = function* (root: number): Generator<number> { likeOf(root); const T0 = typeOf.get(root)!, l0 = byType.get(T0); if (l0 !== undefined && l0 !== root && index[l0]! < index[root]! && !shut[l0]) yield ref(l0);
+  for (const k of alike) { const d = defs[index[k]!]!, m = new Map<number, number>(); if (d.o || !differ1(d.T, T0, m)) continue; m.set(k, root); const t = renamed(d.v, m, root); if (t) yield t; } };
 // a law that is open in the book counts for nobody; asked: the heads whose laws the question looked up
 export const shut = new Uint8Array(1 << 20); export let asked = new Set<number>();
-const lawsOf = (m: Map<number, number[]>, h: number, root: number): number[] => { if (h < 0) return []; asked.add(h); return (m.get(h) ?? []).filter((l) => index[l]! < index[root]! && !shut[l]); };
+const lawsOf = (m: Map<number, number[]>, h: number, root: number): number[] => { if (h < 0) return []; asked.add(h); if (narrow) { likeOf(root); return (m.get(h) ?? []).filter((l) => focus.has(l) && index[l]! < index[root]! && !shut[l]); } return (m.get(h) ?? []).filter((l) => index[l]! < index[root]! && !shut[l]); };
 export const headsOf = (k: number): number[] => { const hs: number[] = []; let z = typeOf.get(k)!; for (; tg(z) === T.ALL; z = a2(z)) { const X = a1(z); if (tg(X) === T.EQL) hs.push(headRef(a1(X)), headRef(a2(X))); } if (tg(z) === T.EQL) hs.push(headRef(a1(z)), headRef(a2(z))); else hs.push(headRef(z)); return hs.filter((h) => h >= 0); }; let rulesOf = new Map<number, Rule>();
 const ruleFor = (k: number): Rule => { let r = rulesOf.get(k); if (!r) { r = openRule(ref(k), typeOf.get(k)!, false, nice(k)); rulesOf.set(k, r); } return r; };
 let failed = new Map<string, number>(), proven = new Map<string, number>(), stuck: { p: P; d: number }[] = [];
-export const stat = { goals: 0, hits: 0, fills: 0, cuts: 0, jumps: 0, tests: 0, cands: 0 };
+export const stat = { goals: 0, replays: 0, hits: 0, fills: 0, cuts: 0, jumps: 0, tests: 0, cands: 0 };
 const symm = (e: number, a: number, b: number, D: number) => mk(T.ANN, 0, mk(T.RWT, 0, e, mk(T.EQL, 0, mk(T.VAR, 0, 1), a, D), RFL), mk(T.EQL, 0, b, a, D));
 let circle = 0;
 // The passes of a proof search, each with its share of the fuel. 0: cases, facts and the def itself; 1: also laws that give a whole goal; 2: also rewrites with laws
@@ -585,8 +598,10 @@ export const solve = (q: Q, laws: number[], show: (t: number) => string): A => {
       for (const k of proofs) {
         let t = 0; greedy = null; stuck = []; const top0 = progs.length ? 5 : 12;
         const room = Math.max(3000, q.fuel - count().steps), from = count().steps;
-        for (pass = 0; pass < 3 && !t; pass++) { if (SKIP.includes(String(pass))) continue; failed = new Map(); until = pass === 2 ? Infinity : from + room * (pass ? 0.25 : SHARE);
+        if (!SKIP.includes("r")) for (const x of replays(k)) if (!verify(k, x)) { t = x; stat.replays++; break; }
+        for (const [ps, tight, share] of [[0, false, SHARE], [2, true, 0.45], [2, false, Infinity]] as [number, boolean, number][]) { if (t) break; if (SKIP.includes(tight ? "n" : String(ps))) continue; pass = ps; narrow = tight; failed = new Map(); rulesOf = new Map(); normCs = new Map(); until = from + room * share;
           deep = true; for (let d = 0; d <= top0 && !t && deep && !late(); d++) { lastD = d; deep = false; stuck = []; t = prove({ root: k, ctx: [], G: typeOf.get(k)!, args: [], nx: 0 }, d, []); } }
+        narrow = false;
         if (!t && greedy) { const g = greedy as { v: V; t: number; p: P }; notes.push(`${nice(k)}: a step of a proof uses ${show(g.v.v)} : ${show(ty(g.v))} ${g.v.q ? "more than once" : "though it is erased"}: ${show(g.t)}. It would pass with ${g.v.q ? "+" : "no -"} on it`); }
         if (!t) { near.push(done.map(([k, t]) => `${nice(k)} = ${show(t)}`).join("; ") + ` passes all ${tests.length} tests, but no proof of ${nice(k)} was found`); return { s: setOf(all), cut: true }; }
         const why = verify(k, t); if (why) { notes.push(`${nice(k)}: the found proof was refused: ${why}: ${show(t)}`); return { s: setOf(all), cut: true }; }
@@ -662,7 +677,7 @@ export const ask = (open: string[], use: string[], laws: string[], fuel: number)
 };
 export const eqProofs = () => defs.filter((d) => !d.o && isProof(d.k) && body[d.k]! >= 0 && typeOf.get(d.k) === d.T).map((d) => d.k);
 export const askK = (ks: number[], use: number[], laws: number[], fuel: number): A & { ms: number } => {
-  begin(); limit(1e9); asked = new Set();
+  begin(); limit(1e9); asked = new Set(); narrow = false;
   const old = ks.map((k) => body[k]!); clear(); clearSoft(); valm = new Map(); rulesOf = new Map(); normCs = new Map(); proven = new Map(); failed = new Map(); stuck = []; valm = new Map();
   for (const k of Object.keys(stat) as (keyof typeof stat)[]) stat[k] = 0; const t0 = performance.now();
   const r = solve({ open: ks, use, fuel }, laws, pretty); const ms = performance.now() - t0; ks.forEach((k, i) => { hole[k] = 0; body[k] = old[i]!; });
