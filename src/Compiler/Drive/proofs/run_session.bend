@@ -44,7 +44,7 @@ def of.sound(+ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, o: Of(ds, p, E)) -> 
   +ok = {ok0 : Bp.Homes.are_ok(n, ds, hs)}
   %Equal.sym(Fs.Prog, p, Bp.Book.prog(n, ds, hs), ep) : Sound(ds, _, E)
   %Equal.sym(D.Env, E, B.Book.env(n, ds, hs), ee) : Sound(ds, Bp.Book.prog(n, ds, hs), _)
-  js => k => u => +w => +h => i => m => o1 => U.sound.at(m, ds, N.Env.specs(B.Book.env(n, ds, hs)), Bp.Book.prog(n, ds, hs), U.book.whole(n, ds, hs, ok), js, k, u, i, w, h, B.turn.begins(n, ds, hs, ok, js, k, u, w, h, i), o1)
+  js => k => u => +w => +h => i => m => o1 => U.sound.env(B.Book.env(n, ds, hs), m, ds, Bp.Book.prog(n, ds, hs), U.book.defs(n, ds, hs), U.book.whole(n, ds, hs, ok), js, k, u, i, w, h, B.turn.begins(n, ds, hs, ok, js, k, u, w, h, i), o1)
 
 def Complete(-ds: List<&2, Bk.Def>, p: Fs.Prog, -E: D.Env) -> Type:
   @+js: List<&2, List<&2, Word(8n)>> -> @+k: Maybe<&2, Fl.Val> -> @+u: Maybe<&2, Cd.Val> -> @w: Nu.Waits(js, u, ds) -> @h: B.Waiting(k, u, E, p) -> @+i: List<&2, Word(8n)> -> @+j: Nat ->
@@ -55,7 +55,7 @@ def of.complete(+ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, o: Of(ds, p, E)) 
   +ok = {ok0 : Bp.Homes.are_ok(n, ds, hs)}
   %Equal.sym(Fs.Prog, p, Bp.Book.prog(n, ds, hs), ep) : Complete(ds, _, E)
   %Equal.sym(D.Env, E, B.Book.env(n, ds, hs), ee) : Complete(ds, Bp.Book.prog(n, ds, hs), _)
-  js => k => u => +w => +h => i => j => o1 => U.complete.at(j, ds, N.Env.specs(B.Book.env(n, ds, hs)), Bp.Book.prog(n, ds, hs), U.book.whole(n, ds, hs, ok), js, k, u, i, w, h, B.turn.begins(n, ds, hs, ok, js, k, u, w, h, i), o1)
+  js => k => u => +w => +h => i => j => o1 => U.complete.env(B.Book.env(n, ds, hs), j, ds, Bp.Book.prog(n, ds, hs), U.book.defs(n, ds, hs), U.book.whole(n, ds, hs, ok), js, k, u, i, w, h, B.turn.begins(n, ds, hs, ok, js, k, u, w, h, i), o1)
 
 def Words(-ds: List<&2, Bk.Def>, p: Fs.Prog, -E: D.Env) -> Type:
   @+js: List<&2, List<&2, Word(8n)>> -> @+k: Maybe<&2, Fl.Val> -> @+u: Maybe<&2, Cd.Val> -> @w: Nu.Waits(js, u, ds) -> @h: B.Waiting(k, u, E, p) -> @+i: List<&2, Word(8n)> -> @+m: Nat ->
@@ -66,8 +66,7 @@ def of.words(+ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, o: Of(ds, p, E)) -> 
   +ok = {ok0 : Bp.Homes.are_ok(n, ds, hs)}
   %Equal.sym(Fs.Prog, p, Bp.Book.prog(n, ds, hs), ep) : Words(ds, _, E)
   %Equal.sym(D.Env, E, B.Book.env(n, ds, hs), ee) : Words(ds, Bp.Book.prog(n, ds, hs), _)
-  js => k => u => +w => +h => i => m => U.ever.turn(ds, N.Env.specs(B.Book.env(n, ds, hs)), u, i, Fs.Turn.words(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i),
-    U.words.of(m, ds, N.Env.specs(B.Book.env(n, ds, hs)), Bp.Book.prog(n, ds, hs), U.book.whole(n, ds, hs, ok), js, k, u, i, w, h, B.turn.begins(n, ds, hs, ok, js, k, u, w, h, i)))
+  js => k => u => +w => +h => i => m => U.words.env(B.Book.env(n, ds, hs), m, ds, Bp.Book.prog(n, ds, hs), U.book.defs(n, ds, hs), U.book.whole(n, ds, hs, ok), js, k, u, i, w, h, B.turn.begins(n, ds, hs, ok, js, k, u, w, h, i))
 
 # Turns that are over stay so
 # ---------------------------
