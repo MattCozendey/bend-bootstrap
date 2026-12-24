@@ -40,17 +40,17 @@ def Le(a: Nat, b: Nat) -> Data:
 
 # what the object of a runtime takes
 def Small(+o: Ob.Obj) -> Data:
-  K.P2(Le(Lk.Obj.count(o), 255n), K.P2(Le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), 127n), K.P2({So.Bodies.low(Oj.Obj.bs(o), 32768) == True{} : Bool}, {N.fits(17n, So.Bodies.room(Oj.Obj.bs(o))) == True{} : Bool})))
+  K.P2({Nat.is_le(Lk.Obj.count(o), 255n) == True{} : Bool}, K.P2({Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), 127n) == True{} : Bool}, K.P2({So.Bodies.low(Oj.Obj.bs(o), 32768) == True{} : Bool}, {N.fits(17n, So.Bodies.room(Oj.Obj.bs(o))) == True{} : Bool})))
 
-def made(+fs: List<&2, Em.Body>, +c: Le(List.length(&2, Em.Body, fs), 255n), +l: Le(So.Funs.labs(fs), 127n), +t: {So.Funs.low(fs, 32768) == True{} : Bool}, +b: {N.fits(17n, Sm.Funs.most(fs)) == True{} : Bool}) -> Small(Ws.Made(fs)):
+def made(+fs: List<&2, Em.Body>, +c: {Nat.is_le(List.length(&2, Em.Body, fs), 255n) == True{} : Bool}, +l: {Nat.is_le(So.Funs.labs(fs), 127n) == True{} : Bool}, +t: {So.Funs.low(fs, 32768) == True{} : Bool}, +b: {N.fits(17n, Sm.Funs.most(fs)) == True{} : Bool}) -> Small(Ws.Made(fs)):
   +o = {Ob.Obj.empty() : Ob.Obj}
   +n = List.length(&2, Em.Body, fs)
   +r = So.Funs.room(fs)
-  ((%Equal.sym(Nat, Lk.Obj.count(Ws.Made(fs)), List.length(&2, Ob.Body, Oj.Obj.bs(Ws.Made(fs))), St.count.bs(Ws.Made(fs))) : Le(_, 255n);
-      (%Equal.sym(Nat, List.length(&2, Ob.Body, Oj.Obj.bs(Ws.Made(fs))), Nat.add(n, 0n), So.adds.count(fs, o)) : Le(_, 255n);
-        (%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : Le(_, 255n); c))),
-    ((%Equal.sym(Nat, Sc.Trie.count(Ob.Place, Lk.Obj.labels(Ws.Made(fs))), Sc.Tabs.labs(Oj.Obj.tabs(Ws.Made(fs))), Sf.labels.is(Ws.Made(fs))) : Le(_, 127n);
-        K.le.trans(Sc.Tabs.labs(Oj.Obj.tabs(Ws.Made(fs))), Nat.add(So.Funs.labs(fs), 0n), 127n, So.adds.labs(fs, o), (%Equal.sym(Nat, Nat.add(So.Funs.labs(fs), 0n), So.Funs.labs(fs), K.add.zero(So.Funs.labs(fs))) : Le(_, 127n); l))),
+  ((%Equal.sym(Nat, Lk.Obj.count(Ws.Made(fs)), List.length(&2, Ob.Body, Oj.Obj.bs(Ws.Made(fs))), St.count.bs(Ws.Made(fs))) : {Nat.is_le(_, 255n) == True{} : Bool};
+      (%Equal.sym(Nat, List.length(&2, Ob.Body, Oj.Obj.bs(Ws.Made(fs))), Nat.add(n, 0n), So.adds.count(fs, o)) : {Nat.is_le(_, 255n) == True{} : Bool};
+        (%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Nat.is_le(_, 255n) == True{} : Bool}; c))),
+    ((%Equal.sym(Nat, Sc.Trie.count(Ob.Place, Lk.Obj.labels(Ws.Made(fs))), Sc.Tabs.labs(Oj.Obj.tabs(Ws.Made(fs))), Sf.labels.is(Ws.Made(fs))) : {Nat.is_le(_, 127n) == True{} : Bool};
+        K.le.trans(Sc.Tabs.labs(Oj.Obj.tabs(Ws.Made(fs))), Nat.add(So.Funs.labs(fs), 0n), 127n, So.adds.labs(fs, o), (%Equal.sym(Nat, Nat.add(So.Funs.labs(fs), 0n), So.Funs.labs(fs), K.add.zero(So.Funs.labs(fs))) : {Nat.is_le(_, 127n) == True{} : Bool}; l))),
       (So.adds.low(fs, o, 32768, t, {==}),
         (%Equal.sym(Nat, So.Bodies.room(Oj.Obj.bs(Ws.Made(fs))), Nat.add(r, 0n), So.adds.room(fs, o)) : {N.fits(17n, _) == True{} : Bool};
           (%Equal.sym(Nat, Nat.add(r, 0n), r, K.add.zero(r)) : {N.fits(17n, _) == True{} : Bool}; N.fits.le(17n, r, Sm.Funs.most(fs), St.funs.le(fs), b))))))
@@ -74,9 +74,9 @@ def both(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {St.Few(fs) == True
   +g2 = {K.and.r(b1, Bool.and(b2, Bool.and(b3, b4)), g) : {Bool.and(b2, Bool.and(b3, b4)) == True{} : Bool}}
   +g3 = {K.and.r(b2, Bool.and(b3, b4), g2) : {Bool.and(b3, b4) == True{} : Bool}}
   made(St.Both(fs, gs),
-    (%Equal.sym(Nat, List.length(&2, Em.Body, St.Both(fs, gs)), Nat.add(List.length(&2, Em.Body, fs), List.length(&2, Em.Body, gs)), St.app.count(fs, gs)) : Le(_, 255n);
+    (%Equal.sym(Nat, List.length(&2, Em.Body, St.Both(fs, gs)), Nat.add(List.length(&2, Em.Body, fs), List.length(&2, Em.Body, gs)), St.app.count(fs, gs)) : {Nat.is_le(_, 255n) == True{} : Bool};
       St.le.room(List.length(&2, Em.Body, fs), List.length(&2, Em.Body, gs), 8n, 255n, K.and.l(b1, Bool.and(b2, Bool.and(b3, b4)), g), K.and.l(a1, Bool.and(a2, Bool.and(a3, a4)), h))),
-    (%Equal.sym(Nat, So.Funs.labs(St.Both(fs, gs)), Nat.add(So.Funs.labs(fs), So.Funs.labs(gs)), St.app.labs(fs, gs)) : Le(_, 127n);
+    (%Equal.sym(Nat, So.Funs.labs(St.Both(fs, gs)), Nat.add(So.Funs.labs(fs), So.Funs.labs(gs)), St.app.labs(fs, gs)) : {Nat.is_le(_, 127n) == True{} : Bool};
       St.le.room(So.Funs.labs(fs), So.Funs.labs(gs), 8n, 127n, K.and.l(b3, b4, g3), K.and.l(a3, a4, h3))),
     St.app.low(fs, gs, 32768, K.and.l(a2, Bool.and(a3, a4), h2), K.and.l(b2, Bool.and(b3, b4), g2)),
     (%Equal.sym(Nat, Sm.Funs.most(St.Both(fs, gs)), Nat.add(Sm.Funs.most(fs), Sm.Funs.most(gs)), St.app.most(fs, gs)) : {N.fits(17n, _) == True{} : Bool};
@@ -107,11 +107,11 @@ def runtime.small() -> {N.fits(16n, Sm.Funs.most(Oj.Funs.put(Rt.Runtime.funs()))
 # One by one
 # ----------
 
-def small.count(+o: Ob.Obj, h: Small(o)) -> Le(Lk.Obj.count(o), 255n):
+def small.count(+o: Ob.Obj, h: Small(o)) -> {Nat.is_le(Lk.Obj.count(o), 255n) == True{} : Bool}:
   (a, _) = h
   a
 
-def small.labs(+o: Ob.Obj, h: Small(o)) -> Le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), 127n):
+def small.labs(+o: Ob.Obj, h: Small(o)) -> {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), 127n) == True{} : Bool}:
   (_, r) = h
   (a, _) = r
   a

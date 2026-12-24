@@ -93,13 +93,13 @@ def app.any(-P: Nt.Ins -> Data, f: Nt.Exp, -d: Bool, -x: Nt.Exp, -k: Nt.Exp, a: 
       a
 
 def app.put(+f: Nt.Exp, d: Bool, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +x: Nt.Exp, +k: Nt.Exp, +a: Nat, +b: Nat, +c: Nat, +cx: In.Ctx(r, o, late, t, w, p), +hf: Pi.Cheap(f, a), +hx: Pi.Cheap(x, c), +hk: Pi.Cheap(k, b)) ->
-  Le(In.Z(Em.Ins.put(Sl.Ins.app(d, f, x, k), U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(By.Two(d, 31n, 38n), Nat.add(Nat.mul(2n, By.Late(late, r, o)), Nat.add(b, Nat.add(Nat.mul(5n, a), c))))):
+  {Nat.is_le(In.Z(Em.Ins.put(Sl.Ins.app(d, f, x, k), U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(By.Two(d, 31n, 38n), Nat.add(Nat.mul(2n, By.Late(late, r, o)), Nat.add(b, Nat.add(Nat.mul(5n, a), c))))) == True{} : Bool}:
   match d:
     case False{}:
-      app.any(i => Le(In.Z(Em.Ins.put(i, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(31n, Nat.add(Nat.mul(2n, By.Late(late, r, o)), Nat.add(b, Nat.add(Nat.mul(5n, a), c))))), f, False{}, x, k, In.app.live(r, o, late, l, t, w, p, f, x, k, a, b, c, cx, hf, hx, hk),
+      app.any(i => {Nat.is_le(In.Z(Em.Ins.put(i, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(31n, Nat.add(Nat.mul(2n, By.Late(late, r, o)), Nat.add(b, Nat.add(Nat.mul(5n, a), c))))) == True{} : Bool}, f, False{}, x, k, In.app.live(r, o, late, l, t, w, p, f, x, k, a, b, c, cx, hf, hx, hk),
         g => q => In.fun.live(r, o, late, l, t, w, p, g, x, k, a, b, c, cx, (%q : Pi.Cheap(_, a); hf : Pi.Cheap(Nt.Exp.imm{Nt.Wd.fun{g}}, a)), hx, hk))
     case True{}:
-      app.any(i => Le(In.Z(Em.Ins.put(i, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(38n, Nat.add(Nat.mul(2n, By.Late(late, r, o)), Nat.add(b, Nat.add(Nat.mul(5n, a), c))))), f, True{}, x, k, In.app.dead(r, o, late, l, t, w, p, f, x, k, a, b, c, cx, hf, hx, hk),
+      app.any(i => {Nat.is_le(In.Z(Em.Ins.put(i, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(38n, Nat.add(Nat.mul(2n, By.Late(late, r, o)), Nat.add(b, Nat.add(Nat.mul(5n, a), c))))) == True{} : Bool}, f, True{}, x, k, In.app.dead(r, o, late, l, t, w, p, f, x, k, a, b, c, cx, hf, hx, hk),
         g => q => In.fun.dead(r, o, late, l, t, w, p, g, x, k, a, b, c, cx, (%q : Pi.Cheap(_, a); hf : Pi.Cheap(Nt.Exp.imm{Nt.Wd.fun{g}}, a)), hx, hk))
 
 def app.top(f: Nt.Exp, -d: Bool, -x: Nt.Exp, -k: Nt.Exp, +l: Nat) -> {Fi.Top(Sl.Ins.app(d, f, x, k), l) == Nat.max(l, 0n) : Nat}:

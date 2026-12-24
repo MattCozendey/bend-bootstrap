@@ -70,7 +70,7 @@ def path.any(path: Bool, +k: List<&2, Word(8n)>) -> Pc.Ok(Ws.Path.ok(path, Some{
     case False{}:
       {==}
 
-def two.list(z: Pc.Size) -> K.P2(Le(By.Price(Two(), Pc.Size.r(z)), 7n), Pc.Is.list(Two(), z)):
+def two.list(z: Pc.Size) -> K.P2({Nat.is_le(By.Price(Two(), Pc.Size.r(z)), 7n) == True{} : Bool}, Pc.Is.list(Two(), z)):
   match z:
     case Pc.Size.small{}:
       ({==}, {==})
@@ -79,7 +79,7 @@ def two.list(z: Pc.Size) -> K.P2(Le(By.Price(Two(), Pc.Size.r(z)), 7n), Pc.Is.li
     case Pc.Size.large{}:
       ({==}, {==})
 
-def nil.list(z: Pc.Size) -> K.P2(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n), Pc.Is.list(By.Know.nil{}, z)):
+def nil.list(z: Pc.Size) -> K.P2({Nat.is_le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n) == True{} : Bool}, Pc.Is.list(By.Know.nil{}, z)):
   match z:
     case Pc.Size.small{}:
       ({==}, {==})
@@ -89,7 +89,7 @@ def nil.list(z: Pc.Size) -> K.P2(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n), 
       ({==}, {==})
 
 # the potential of a term with an argument does not depend on its variables
-def pot.any(path: Bool, +k: List<&2, Word(8n)>, s: List<&2, Bool>, z: Pc.Size, +x: Nat, +w: Nat, h: Le(x, Nat.add(w, Pc.Pot(Args(), Some{k}, path, s, z)))) -> Le(x, Nat.add(w, Pc.Pot(Args(), Some{k}, path, Nil{}, z))):
+def pot.any(path: Bool, +k: List<&2, Word(8n)>, s: List<&2, Bool>, z: Pc.Size, +x: Nat, +w: Nat, h: {Nat.is_le(x, Nat.add(w, Pc.Pot(Args(), Some{k}, path, s, z))) == True{} : Bool}) -> {Nat.is_le(x, Nat.add(w, Pc.Pot(Args(), Some{k}, path, Nil{}, z))) == True{} : Bool}:
   match path:
     case True{}:
       h
@@ -98,7 +98,7 @@ def pot.any(path: Bool, +k: List<&2, Word(8n)>, s: List<&2, Bool>, z: Pc.Size, +
 
 # a function, with the list of its arguments in its first local
 def fun.main(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +path: Bool, +z: Pc.Size) ->
-  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, Te.count(v), z), 0n), Pc.Cost(Main(sg, k, v, Args()), z, [By.Know.nil{}, Two(), Two()], 2n, False{}))), Nat.add(Pc.Room(v), Pc.Pot(Args(), Some{k}, path, Nil{}, z))):
+  {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, Te.count(v), z), 0n), Pc.Cost(Main(sg, k, v, Args()), z, [By.Know.nil{}, Two(), Two()], 2n, False{}))), Nat.add(Pc.Room(v), Pc.Pot(Args(), Some{k}, path, Nil{}, z))) == True{} : Bool}:
   +o = Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Args())
   +s = Pc.Out.needs(o)
   +x = Pc.Path.pay(path, Te.count(v), z)
@@ -106,26 +106,26 @@ def fun.main(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +path: B
   +c = Pc.Charge(s)
   +w = Pc.Room(v)
   +r = Pc.Pot(Args(), Some{k}, path, Nil{}, z)
-  +t = {two.list(z) : K.P2(Le(By.Price(Two(), Pc.Size.r(z)), 7n), Pc.Is.list(Two(), z))}
-  +a = {K.p2.fst(Le(By.Price(Two(), Pc.Size.r(z)), 7n), Pc.Is.list(Two(), z), t) : Le(By.Price(Two(), Pc.Size.r(z)), 7n)}
-  +b = {K.p2.snd(Le(By.Price(Two(), Pc.Size.r(z)), 7n), Pc.Is.list(Two(), z), t) : Pc.Is.list(Two(), z)}
-  +h = {Te.term(sg, v, Nil{}, Some{k}, None{}, Args(), path, False{}, z, True{})({==}, path.any(path, k), {==})(By.Know.nil{}, Two(), Two(), 2n, False{}, ((env.nil(s, z), b), ((a, {==}), {==}))) : Le(Nat.add(320n, Nat.add(Nat.add(x, 0n), Nat.add(u, c))), Nat.add(w, Pc.Pot(Args(), Some{k}, path, s, z)))}
-  %code.of(o) : Le(Nat.add(320n, Nat.add(Nat.add(x, 0n), Pc.Cost(_, z, [By.Know.nil{}, Two(), Two()], 2n, False{}))), Nat.add(w, r))
+  +t = {two.list(z) : K.P2({Nat.is_le(By.Price(Two(), Pc.Size.r(z)), 7n) == True{} : Bool}, Pc.Is.list(Two(), z))}
+  +a = {K.p2.fst({Nat.is_le(By.Price(Two(), Pc.Size.r(z)), 7n) == True{} : Bool}, Pc.Is.list(Two(), z), t) : {Nat.is_le(By.Price(Two(), Pc.Size.r(z)), 7n) == True{} : Bool}}
+  +b = {K.p2.snd({Nat.is_le(By.Price(Two(), Pc.Size.r(z)), 7n) == True{} : Bool}, Pc.Is.list(Two(), z), t) : Pc.Is.list(Two(), z)}
+  +h = {Te.term(sg, v, Nil{}, Some{k}, None{}, Args(), path, False{}, z, True{})({==}, path.any(path, k), {==})(By.Know.nil{}, Two(), Two(), 2n, False{}, ((env.nil(s, z), b), ((a, {==}), {==}))) : {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(x, 0n), Nat.add(u, c))), Nat.add(w, Pc.Pot(Args(), Some{k}, path, s, z))) == True{} : Bool}}
+  %code.of(o) : {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(x, 0n), Pc.Cost(_, z, [By.Know.nil{}, Two(), Two()], 2n, False{}))), Nat.add(w, r)) == True{} : Bool}
   Li.lin([x, u, c, w, r], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, {==}, (pot.any(path, k, s, z, Nat.add(320n, Nat.add(Nat.add(x, 0n), Nat.add(u, c))), w, h), {==}))
 
 # a def that runs
 def run.main(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +z: Pc.Size) ->
-  Le(Nat.add(320n, Pc.Cost(Main(sg, k, v, Nil{}), z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})), Nat.add(Pc.Room(v), Pc.Size.pick(z, 396n, 406n, 534n))):
+  {Nat.is_le(Nat.add(320n, Pc.Cost(Main(sg, k, v, Nil{}), z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})), Nat.add(Pc.Room(v), Pc.Size.pick(z, 396n, 406n, 534n))) == True{} : Bool}:
   +o = Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Nil{})
   +s = Pc.Out.needs(o)
   +u = Pc.Cost(Pc.Out.of(False{}, o), z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
   +c = Pc.Charge(s)
   +w = Pc.Room(v)
   +r = Pc.Size.pick(z, 396n, 406n, 534n)
-  +t = {nil.list(z) : K.P2(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n), Pc.Is.list(By.Know.nil{}, z))}
-  +a = {K.p2.fst(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n), Pc.Is.list(By.Know.nil{}, z), t) : Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n)}
-  +b = {K.p2.snd(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n), Pc.Is.list(By.Know.nil{}, z), t) : Pc.Is.list(By.Know.nil{}, z)}
-  %code.of(o) : Le(Nat.add(320n, Pc.Cost(_, z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})), Nat.add(w, r))
+  +t = {nil.list(z) : K.P2({Nat.is_le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n) == True{} : Bool}, Pc.Is.list(By.Know.nil{}, z))}
+  +a = {K.p2.fst({Nat.is_le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n) == True{} : Bool}, Pc.Is.list(By.Know.nil{}, z), t) : {Nat.is_le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n) == True{} : Bool}}
+  +b = {K.p2.snd({Nat.is_le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 7n) == True{} : Bool}, Pc.Is.list(By.Know.nil{}, z), t) : Pc.Is.list(By.Know.nil{}, z)}
+  %code.of(o) : {Nat.is_le(Nat.add(320n, Pc.Cost(_, z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})), Nat.add(w, r)) == True{} : Bool}
   Li.lin([u, c, w, r], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==}, (Te.term(sg, v, Nil{}, Some{k}, None{}, Nil{}, False{}, False{}, z, True{})({==}, {==}, {==})(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 2n, False{}, ((env.nil(s, z), b), ((a, {==}), {==}))), {==}))
 
 # Arguments
@@ -148,7 +148,7 @@ def first(d: Bool, r: Maybe<&2, List<&2, Bool>>) -> {Fc.Flags.first(d, r) == Con
     case None{}:
       {==}
 
-def take.few(n: Nat, ds: List<&2, Bool>) -> K.P2(Le(List.length(&2, Bool, Fc.Flags.take(n, ds)), n), Le(List.length(&2, Bool, Fc.Flags.take(n, ds)), List.length(&2, Bool, ds))):
+def take.few(n: Nat, ds: List<&2, Bool>) -> K.P2({Nat.is_le(List.length(&2, Bool, Fc.Flags.take(n, ds)), n) == True{} : Bool}, {Nat.is_le(List.length(&2, Bool, Fc.Flags.take(n, ds)), List.length(&2, Bool, ds)) == True{} : Bool}):
   match n ds:
     case 0n Nil{}:
       ({==}, {==})
@@ -164,25 +164,25 @@ def take.few(n: Nat, ds: List<&2, Bool>) -> K.P2(Le(List.length(&2, Bool, Fc.Fla
 #
 # b stands for the 5000 bytes that a large function may have more (Kt.Cost).
 
-def some.sum(+b: Nat, +eb: Le(3800n, b), +i: Nat, +j: Nat, +l: Nat, +t: Nat, +n: Nat, +x1: Nat, +x2: Nat, +x3: Nat,
-  h1: Le(Nat.add(320n, Nat.add(Nat.add(Nat.mul(273n, i), 0n), x1)), Nat.add(Nat.mul(64n, n), 494n)), h2: Le(Nat.add(320n, Nat.add(Nat.add(Nat.mul(273n, i), 0n), x2)), Nat.add(Nat.mul(64n, n), 528n)), h3: Le(Nat.add(320n, Nat.add(Nat.add(Nat.mul(0n, i), 0n), x3)), Nat.add(Nat.mul(64n, n), 410n)), +some: Le(1n+j, i), few: Le(j, 15n)) ->
-  Le(Nat.add(Nat.add(613n, Nat.mul(273n, j)), Kt.Cost(b, 2n, x1, x2, x3)), Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n)))):
+def some.sum(+b: Nat, +eb: {Nat.is_le(3800n, b) == True{} : Bool}, +i: Nat, +j: Nat, +l: Nat, +t: Nat, +n: Nat, +x1: Nat, +x2: Nat, +x3: Nat,
+  h1: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Nat.mul(273n, i), 0n), x1)), Nat.add(Nat.mul(64n, n), 494n)) == True{} : Bool}, h2: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Nat.mul(273n, i), 0n), x2)), Nat.add(Nat.mul(64n, n), 528n)) == True{} : Bool}, h3: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Nat.mul(0n, i), 0n), x3)), Nat.add(Nat.mul(64n, n), 410n)) == True{} : Bool}, +some: {Nat.is_le(1n+j, i) == True{} : Bool}, few: {Nat.is_le(j, 15n) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(Nat.add(613n, Nat.mul(273n, j)), Kt.Cost(b, 2n, x1, x2, x3)), Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n)))) == True{} : Bool}:
   Kt.with.any(b, Nat.add(613n, Nat.mul(273n, j)), 2n, x1, x2, x3, Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n))),
     Li.lin([i, x1, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{494n}}}, Li.Hy{273n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}, {==}, (h1, (some, {==}))),
     Li.lin([i, x2, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{528n}}}, Li.Hy{273n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{47n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.k{123n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, {==}, (h2, (some, {==}))),
     Li.lin([i, x3, n, j, l, t, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{0n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{410n}}}, Li.Hy{273n, Li.Ex.v{3n}, Li.Ex.k{15n}}, Li.Hy{1n, Li.Ex.k{3800n}, Li.Ex.v{6n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, {==}, (h3, (few, (eb, {==})))))
 
 def none.sum(+b: Nat, +j: Nat, +l: Nat, +t: Nat, +n: Nat, +x1: Nat, +x2: Nat, +x3: Nat,
-  h1: Le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), x1)), Nat.add(Nat.mul(64n, n), 246n)), h2: Le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), x2)), Nat.add(Nat.mul(64n, n), 264n)), h3: Le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), x3)), Nat.add(Nat.mul(64n, n), 406n)), +zero: Le(j, 0n)) ->
-  Le(Nat.add(Nat.add(613n, Nat.mul(273n, j)), Kt.Cost(b, 2n, x1, x2, x3)), Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n)))):
+  h1: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), x1)), Nat.add(Nat.mul(64n, n), 246n)) == True{} : Bool}, h2: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), x2)), Nat.add(Nat.mul(64n, n), 264n)) == True{} : Bool}, h3: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), x3)), Nat.add(Nat.mul(64n, n), 406n)) == True{} : Bool}, +zero: {Nat.is_le(j, 0n) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(Nat.add(613n, Nat.mul(273n, j)), Kt.Cost(b, 2n, x1, x2, x3)), Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n)))) == True{} : Bool}:
   Kt.with.any(b, Nat.add(613n, Nat.mul(273n, j)), 2n, x1, x2, x3, Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n))),
     Li.lin([x1, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{246n}}}, Li.Hy{273n, Li.Ex.v{2n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, {==}, (h1, (zero, {==}))),
     Li.lin([x2, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{264n}}}, Li.Hy{273n, Li.Ex.v{2n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{47n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{123n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h2, (zero, {==}))),
     Li.lin([x3, n, j, l, t, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{406n}}}, Li.Hy{273n, Li.Ex.v{2n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h3, (zero, {==}))))
 
 def run.sum(+b: Nat, +l: Nat, +t: Nat, +n: Nat, +x1: Nat, +x2: Nat, +x3: Nat,
-  h1: Le(Nat.add(320n, x1), Nat.add(Nat.mul(64n, n), 396n)), h2: Le(Nat.add(320n, x2), Nat.add(Nat.mul(64n, n), 406n)), h3: Le(Nat.add(320n, x3), Nat.add(Nat.mul(64n, n), 534n))) ->
-  Le(Nat.add(0n, Kt.Cost(b, 1n, x1, x2, x3)), Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n)))):
+  h1: {Nat.is_le(Nat.add(320n, x1), Nat.add(Nat.mul(64n, n), 396n)) == True{} : Bool}, h2: {Nat.is_le(Nat.add(320n, x2), Nat.add(Nat.mul(64n, n), 406n)) == True{} : Bool}, h3: {Nat.is_le(Nat.add(320n, x3), Nat.add(Nat.mul(64n, n), 534n)) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(0n, Kt.Cost(b, 1n, x1, x2, x3)), Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n)))) == True{} : Bool}:
   Kt.with.any(b, 0n, 1n, x1, x2, x3, Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n))),
     Li.lin([x1, n, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{396n}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, {==}, (h1, {==})),
     Li.lin([x2, n, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{406n}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{47n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{123n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h2, {==})),
@@ -213,17 +213,17 @@ def Fun(+ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +d
   Nat.add(Load(Fa.Def.call(ns, ds, d)), Nat.add(Load(Fa.Def.value(ds, d)), Load(Fa.Def.tree(nt, d))))
 
 # over variables: the Lean kernel would compute what the fixed blocks take for each step of the sum
-def tree.sum(+a: Nat, +b: Nat, +c: Nat, h: Le(a, Nat.add(b, c)), g: Le(c, 330n)) -> Le(a, Nat.add(b, 330n)):
+def tree.sum(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, Nat.add(b, c)) == True{} : Bool}, g: {Nat.is_le(c, 330n) == True{} : Bool}) -> {Nat.is_le(a, Nat.add(b, 330n)) == True{} : Bool}:
   Li.lin([a, b, c], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{330n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{330n}}, {==}, (h, (g, {==})))
 
 # the tree side: the main block and the fixed ones
-def tree.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool) -> Le(Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)})), Nat.add(By.Main.cost(Def.fun(sg, k, v), Two(), 2n), 330n)):
+def tree.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool) -> {Nat.is_le(Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)})), Nat.add(By.Main.cost(Def.fun(sg, k, v), Two(), 2n), 330n)) == True{} : Bool}:
   +a = Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)}))
   +b = By.Main.cost(Def.fun(sg, k, v), Two(), 2n)
   +c = Ws.Blocks.load(Ws.Fixed.blocks(k))
   tree.sum(a, b, c, Bs.count(Def.fun(sg, k, v), Sm.def.of(Nv.Sig.fun{1n}, sg, k, v), True{}, Nt.Home.def{Nt.Side.tree{}, k}, ns, Nt.Fn.tree(k), 4n, Ws.Fixed.blocks(k)), Ws.fixed(k))
 
-def fun.some(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: Le(List.length(&2, Bool, qs), 15n), +some: Le(1n+List.length(&2, Bool, qs), Te.count(v))) -> Le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, qs}), Nodes(List.length(&2, Word(8n), k), T, v)):
+def fun.some(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, qs), 15n) == True{} : Bool}, +some: {Nat.is_le(1n+List.length(&2, Bool, qs), Te.count(v)) == True{} : Bool}) -> {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, qs}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   +l = List.length(&2, Word(8n), k)
   +t = Pg.Form.size.term(T)
   +n = Pg.Form.size.term(v)
@@ -241,10 +241,10 @@ def fun.some(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>,
   +f = By.Fun.cost(2n, x1, x2, x3)
   +hf = {some.sum(5000n, {==}, i, j, l, t, n, x1, x2, x3, fun.main(sg, k, v, True{}, Pc.Size.small{}),
     fun.main(sg, k, v, True{}, Pc.Size.mid{}),
-    fun.main(sg, k, v, True{}, Pc.Size.large{}), some, few) : Le(Nat.add(q, f), m)}
+    fun.main(sg, k, v, True{}, Pc.Size.large{}), some, few) : {Nat.is_le(Nat.add(q, f), m) == True{} : Bool}}
   Li.lin([j, f, m, a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{283n}, Li.Ex.mul{273n, Li.Ex.v{0n}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{330n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{2n}, {==}, (hf, (Ws.sides(ns, k, dead, Def.fun(sg, k, v), dead, qs, few), (tree.le(sg, nt, k, v, dead), {==}))))
 
-def fun.none(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: Le(List.length(&2, Bool, qs), 15n), +some: {List.length(&2, Bool, qs) == 0n : Nat}) -> Le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, qs}), Nodes(List.length(&2, Word(8n), k), T, v)):
+def fun.none(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, qs), 15n) == True{} : Bool}, +some: {List.length(&2, Bool, qs) == 0n : Nat}) -> {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, qs}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   +l = List.length(&2, Word(8n), k)
   +t = Pg.Form.size.term(T)
   +n = Pg.Form.size.term(v)
@@ -260,34 +260,34 @@ def fun.none(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>,
   +x2 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.mid{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
   +x3 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.large{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
   +f = By.Fun.cost(2n, x1, x2, x3)
-  +zero = {(%Equal.sym(Nat, j, 0n, some) : Le(_, 0n); {==}) : Le(j, 0n)}
+  +zero = {(%Equal.sym(Nat, j, 0n, some) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}) : {Nat.is_le(j, 0n) == True{} : Bool}}
   +hf = {none.sum(5000n, j, l, t, n, x1, x2, x3, fun.main(sg, k, v, False{}, Pc.Size.small{}),
     fun.main(sg, k, v, False{}, Pc.Size.mid{}),
-    fun.main(sg, k, v, False{}, Pc.Size.large{}), zero) : Le(Nat.add(q, f), m)}
+    fun.main(sg, k, v, False{}, Pc.Size.large{}), zero) : {Nat.is_le(Nat.add(q, f), m) == True{} : Bool}}
   Li.lin([j, f, m, a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{283n}, Li.Ex.mul{273n, Li.Ex.v{0n}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{330n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{2n}, {==}, (hf, (Ws.sides(ns, k, dead, Def.fun(sg, k, v), dead, qs, few), (tree.le(sg, nt, k, v, dead), {==}))))
 
 def fun.of(r: Maybe<&2, List<&2, Bool>>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, e: {Fc.Term.flags(v) == r : Maybe<&2, List<&2, Bool>>}) ->
-  Le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, Rest(r)}), Nodes(List.length(&2, Word(8n), k), T, v)):
+  {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, Rest(r)}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   match r:
     case Some{Con{+x, +ds}}:
       +n = List.length(&2, Bool, Fc.Flags.take(15n, ds))
-      +h = {take.few(15n, ds) : K.P2(Le(n, 15n), Le(n, List.length(&2, Bool, ds)))}
-      fun.some(sg, ns, nt, k, T, v, dead, Fc.Flags.take(15n, ds), K.p2.fst(Le(n, 15n), Le(n, List.length(&2, Bool, ds)), h),
-        %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e) : Le(1n+n, Te.Flags.count(_)); K.p2.snd(Le(n, 15n), Le(n, List.length(&2, Bool, ds)), h))
+      +h = {take.few(15n, ds) : K.P2({Nat.is_le(n, 15n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool})}
+      fun.some(sg, ns, nt, k, T, v, dead, Fc.Flags.take(15n, ds), K.p2.fst({Nat.is_le(n, 15n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h),
+        %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e) : {Nat.is_le(1n+n, Te.Flags.count(_)) == True{} : Bool}; K.p2.snd({Nat.is_le(n, 15n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h))
     case Some{Nil{}}:
       fun.none(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
     case None{}:
       fun.none(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
 
 def fun.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->
-  Le(Fun(ns, nt, k, Nv.Term.is_dead_fun(v), Def.fun(sg, k, v), Fc.Flags.first(Nv.Term.is_dead_fun(v), Fc.Term.flags(v))), Nodes(List.length(&2, Word(8n), k), T, v)):
+  {Nat.is_le(Fun(ns, nt, k, Nv.Term.is_dead_fun(v), Def.fun(sg, k, v), Fc.Flags.first(Nv.Term.is_dead_fun(v), Fc.Term.flags(v))), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   +d = Nv.Term.is_dead_fun(v)
   +r = Fc.Term.flags(v)
-  %Equal.sym(List<&2, Bool>, Fc.Flags.first(d, r), Con{d, Rest(r)}, first(d, r)) : Le(Fun(ns, nt, k, d, Def.fun(sg, k, v), _), Nodes(List.length(&2, Word(8n), k), T, v))
+  %Equal.sym(List<&2, Bool>, Fc.Flags.first(d, r), Con{d, Rest(r)}, first(d, r)) : {Nat.is_le(Fun(ns, nt, k, d, Def.fun(sg, k, v), _), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
   fun.of(r, sg, ns, nt, k, T, v, d, {==})
 
 def run.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->
-  Le(Nat.add(Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Def.run(sg, k, v)})), 0n), Nodes(List.length(&2, Word(8n), k), T, v)):
+  {Nat.is_le(Nat.add(Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Def.run(sg, k, v)})), 0n), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   +l = List.length(&2, Word(8n), k)
   +t = Pg.Form.size.term(T)
   +n = Pg.Form.size.term(v)
@@ -299,11 +299,11 @@ def run.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, 
   +f = By.Fun.cost(1n, x1, x2, x3)
   +hf = {run.sum(5000n, l, t, n, x1, x2, x3, run.main(sg, k, v, Pc.Size.small{}),
     run.main(sg, k, v, Pc.Size.mid{}),
-    run.main(sg, k, v, Pc.Size.large{})) : Le(Nat.add(0n, f), m)}
+    run.main(sg, k, v, Pc.Size.large{})) : {Nat.is_le(Nat.add(0n, f), m) == True{} : Bool}}
   Li.lin([f, m, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Ex.v{1n}, {==}, (hf, (Bs.count(Def.run(sg, k, v), Sm.def.of(Nv.Sig.run{}, sg, k, v), False{}, Nt.Home.def{Nt.Side.call{}, k}, ns, Nt.Fn.call(k), 1n, Nil{}), {==})))
 
 # FACT: whatever the two sides know of the other defs
-def total.le(takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) -> Le(Total(takes, n, sg, ns, nt, k, v), Nodes(List.length(&2, Word(8n), k), T, v)):
+def total.le(takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) -> {Nat.is_le(Total(takes, n, sg, ns, nt, k, v), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   match takes n:
     case True{} Some{1n+_}:
       fun.le(sg, ns, nt, k, T, v)
@@ -315,11 +315,11 @@ def total.le(takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<
       run.le(sg, ns, k, T, v)
 
 # each block gives one function of its own
-def funs.load(+a: List<&2, Fl.Block>, +b: List<&2, Fl.Block>, +c: List<&2, Fl.Block>, +n: Nat, +ea: Pe.Same(a), +eb: Pe.Same(b), +ec: Pe.Same(c), h: Le(Nat.add(Load(a), Nat.add(Load(b), Load(c))), n)) ->
-  Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n):
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(a), Sl.Blocks.each(a), ea) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(_)), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n)
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(b), Sl.Blocks.each(b), eb) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(_)), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n)
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(c), Sl.Blocks.each(c), ec) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(b))), Pl.Obj.load(Ob.Obj.of(_)))), n)
+def funs.load(+a: List<&2, Fl.Block>, +b: List<&2, Fl.Block>, +c: List<&2, Fl.Block>, +n: Nat, +ea: Pe.Same(a), +eb: Pe.Same(b), +ec: Pe.Same(c), h: {Nat.is_le(Nat.add(Load(a), Nat.add(Load(b), Load(c))), n) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n) == True{} : Bool}:
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(a), Sl.Blocks.each(a), ea) : {Nat.is_le(Nat.add(Pl.Obj.load(Ob.Obj.of(_)), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n) == True{} : Bool}
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(b), Sl.Blocks.each(b), eb) : {Nat.is_le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(_)), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n) == True{} : Bool}
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(c), Sl.Blocks.each(c), ec) : {Nat.is_le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(b))), Pl.Obj.load(Ob.Obj.of(_)))), n) == True{} : Bool}
   h
 
 def Sp.weight(sg, ns, d):

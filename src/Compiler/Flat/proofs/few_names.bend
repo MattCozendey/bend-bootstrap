@@ -97,14 +97,14 @@ def hits(xs: Keys(), +t: Tab()) -> Nat:
     case Con{+x, rest}:
       Nat.add(One(there(t, x)), hits(rest, t))
 
-def one.most(b: Bool) -> Le(One(b), 1n):
+def one.most(b: Bool) -> {Nat.is_le(One(b), 1n) == True{} : Bool}:
   match b:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def hits.most(xs: Keys(), +t: Tab()) -> Le(hits(xs, t), List.length(&2, Key(), xs)):
+def hits.most(xs: Keys(), +t: Tab()) -> {Nat.is_le(hits(xs, t), List.length(&2, Key(), xs)) == True{} : Bool}:
   match xs:
     case Nil{}:
       {==}
@@ -119,36 +119,36 @@ def it(+k: Key(), +q: Ob.Place, +t: Tab()) -> {there(With(k, q, t), k) == True{}
   %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, With(k, q, t)), Some{q}, Np.get.same(Ob.Place, k, Some{q}, t)) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}
   {==}
 
-def one.true(b: Bool, -c: Bool, e: {c == True{} : Bool}) -> Le(One(b), One(c)):
-  %Equal.sym(Bool, c, True{}, e) : Le(One(b), One(_))
+def one.true(b: Bool, -c: Bool, e: {c == True{} : Bool}) -> {Nat.is_le(One(b), One(c)) == True{} : Bool}:
+  %Equal.sym(Bool, c, True{}, e) : {Nat.is_le(One(b), One(_)) == True{} : Bool}
   one.most(b)
 
-def one.up(b: Bool, +x: Key(), +k: Key(), +q: Ob.Place, +t: Tab(), e: {Sd.Name.is_eq(x, k) == b : Bool}) -> Le(One(there(t, x)), One(there(With(k, q, t), x))):
+def one.up(b: Bool, +x: Key(), +k: Key(), +q: Ob.Place, +t: Tab(), e: {Sd.Name.is_eq(x, k) == b : Bool}) -> {Nat.is_le(One(there(t, x)), One(there(With(k, q, t), x))) == True{} : Bool}:
   match b:
     case True{}:
       one.true(there(t, x), there(With(k, q, t), x), (%Equal.sym(Key(), x, k, Np.name.eq(x, k, e)) : {there(With(k, q, t), _) == True{} : Bool}; it(k, q, t) : {there(With(k, q, t), x) == True{} : Bool}))
     case False{}:
-      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, x, With(k, q, t)), Nm.Trie.get(Ob.Place, x, t), Np.get.other(Ob.Place, x, k, Some{q}, t, e)) : Le(One(there(t, x)), One(Maybe.is_some(&2, Ob.Place, _)))
+      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, x, With(k, q, t)), Nm.Trie.get(Ob.Place, x, t), Np.get.other(Ob.Place, x, k, Some{q}, t, e)) : {Nat.is_le(One(there(t, x)), One(Maybe.is_some(&2, Ob.Place, _))) == True{} : Bool}
       K.le.refl(One(there(t, x)))
 
-def hits.up(xs: Keys(), +k: Key(), +q: Ob.Place, +t: Tab()) -> Le(hits(xs, t), hits(xs, With(k, q, t))):
+def hits.up(xs: Keys(), +k: Key(), +q: Ob.Place, +t: Tab()) -> {Nat.is_le(hits(xs, t), hits(xs, With(k, q, t))) == True{} : Bool}:
   match xs:
     case Nil{}:
       {==}
     case Con{+x, +rest}:
       L.le.both(One(there(t, x)), One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.up(Sd.Name.is_eq(x, k), x, k, q, t, {==}), hits.up(rest, k, q, t))
 
-def one.new(+x: Key(), +k: Key(), +q: Ob.Place, +t: Tab(), +e: {Sd.Name.is_eq(x, k) == True{} : Bool}, no: {there(t, k) == False{} : Bool}) -> Le(1n+One(there(t, x)), One(there(With(k, q, t), x))):
-  %Equal.sym(Key(), x, k, Np.name.eq(x, k, e)) : Le(1n+One(there(t, _)), One(there(With(k, q, t), _)))
-  %Equal.sym(Bool, there(t, k), False{}, no) : Le(1n+One(_), One(there(With(k, q, t), k)))
-  %Equal.sym(Bool, there(With(k, q, t), k), True{}, it(k, q, t)) : Le(1n, One(_))
+def one.new(+x: Key(), +k: Key(), +q: Ob.Place, +t: Tab(), +e: {Sd.Name.is_eq(x, k) == True{} : Bool}, no: {there(t, k) == False{} : Bool}) -> {Nat.is_le(1n+One(there(t, x)), One(there(With(k, q, t), x))) == True{} : Bool}:
+  %Equal.sym(Key(), x, k, Np.name.eq(x, k, e)) : {Nat.is_le(1n+One(there(t, _)), One(there(With(k, q, t), _))) == True{} : Bool}
+  %Equal.sym(Bool, there(t, k), False{}, no) : {Nat.is_le(1n+One(_), One(there(With(k, q, t), k))) == True{} : Bool}
+  %Equal.sym(Bool, there(With(k, q, t), k), True{}, it(k, q, t)) : {Nat.is_le(1n, One(_)) == True{} : Bool}
   {==}
 
-def later(+a: Nat, +a2: Nat, +b: Nat, +b2: Nat, h: Le(a, a2), g: Le(1n+b, b2)) -> Le(1n+Nat.add(a, b), Nat.add(a2, b2)):
+def later(+a: Nat, +a2: Nat, +b: Nat, +b2: Nat, h: {Nat.is_le(a, a2) == True{} : Bool}, g: {Nat.is_le(1n+b, b2) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, b), Nat.add(a2, b2)) == True{} : Bool}:
   L.lin([a, a2, b, b2], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{1n}, L.V{3n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], (h, (g, Unit{})), {==})
 
 def hits.if(b: Bool, +x: Key(), +rest: Keys(), +k: Key(), +q: Ob.Place, +t: Tab(), +e: {Sd.Name.is_eq(x, k) == b : Bool}, h: {Bool.or(b, has(rest, k)) == True{} : Bool}, no: {there(t, k) == False{} : Bool},
-  ih: In(rest, k) -> {there(t, k) == False{} : Bool} -> Le(1n+hits(rest, t), hits(rest, With(k, q, t)))) -> Le(1n+hits(Con{x, rest}, t), hits(Con{x, rest}, With(k, q, t))):
+  ih: In(rest, k) -> {there(t, k) == False{} : Bool} -> {Nat.is_le(1n+hits(rest, t), hits(rest, With(k, q, t))) == True{} : Bool}) -> {Nat.is_le(1n+hits(Con{x, rest}, t), hits(Con{x, rest}, With(k, q, t))) == True{} : Bool}:
   match b:
     case True{}:
       L.le.both(1n+One(there(t, x)), One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.new(x, k, q, t, e, no), hits.up(rest, k, q, t))
@@ -156,18 +156,18 @@ def hits.if(b: Bool, +x: Key(), +rest: Keys(), +k: Key(), +q: Ob.Place, +t: Tab(
       later(One(there(t, x)), One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.up(False{}, x, k, q, t, e), ih(h, no))
 
 # a new name of xs hits an entry more
-def hits.new(xs: Keys(), +k: Key(), +q: Ob.Place, +t: Tab(), h: In(xs, k), no: {there(t, k) == False{} : Bool}) -> Le(1n+hits(xs, t), hits(xs, With(k, q, t))):
+def hits.new(xs: Keys(), +k: Key(), +q: Ob.Place, +t: Tab(), h: In(xs, k), no: {there(t, k) == False{} : Bool}) -> {Nat.is_le(1n+hits(xs, t), hits(xs, With(k, q, t))) == True{} : Bool}:
   match xs:
     case Nil{}:
-      K.ff(Le(1n+hits(Nil{}, t), hits(Nil{}, With(k, q, t))), h)
+      K.ff({Nat.is_le(1n+hits(Nil{}, t), hits(Nil{}, With(k, q, t))) == True{} : Bool}, h)
     case Con{+x, +rest}:
       hits.if(Sd.Name.is_eq(x, k), x, rest, k, q, t, {==}, h, no, i => n => hits.new(rest, k, q, t, i, n))
 
 # Tables
 # ------
 
-def size.if(-most: Nat, here: Bool, zero: Bool, -a: Unit -> Tab(), -b: Unit -> Tab(), -c: Unit -> Tab(), x: Le(Pl.Table.size(a(Unit{})), most), y: Le(Pl.Table.size(b(Unit{})), most), z: Le(Pl.Table.size(c(Unit{})), most)) ->
-  Le(Pl.Table.size(Nm.Put.if(Ob.Place, here, zero, a, b, c)), most):
+def size.if(-most: Nat, here: Bool, zero: Bool, -a: Unit -> Tab(), -b: Unit -> Tab(), -c: Unit -> Tab(), x: {Nat.is_le(Pl.Table.size(a(Unit{})), most) == True{} : Bool}, y: {Nat.is_le(Pl.Table.size(b(Unit{})), most) == True{} : Bool}, z: {Nat.is_le(Pl.Table.size(c(Unit{})), most) == True{} : Bool}) ->
+  {Nat.is_le(Pl.Table.size(Nm.Put.if(Ob.Place, here, zero, a, b, c)), most) == True{} : Bool}:
   match here zero:
     case True{} _:
       x
@@ -176,13 +176,13 @@ def size.if(-most: Nat, here: Bool, zero: Bool, -a: Unit -> Tab(), -b: Unit -> T
     case False{} False{}:
       z
 
-def size.lo(+a: Nat, +a2: Nat, +b: Nat, h: Le(a2, 1n+a)) -> Le(1n+Nat.add(a2, b), 2n+Nat.add(a, b)):
+def size.lo(+a: Nat, +a2: Nat, +b: Nat, h: {Nat.is_le(a2, 1n+a) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a2, b), 2n+Nat.add(a, b)) == True{} : Bool}:
   L.lin([a, a2, b], L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, [L.F{L.V{1n}, L.P{L.C{1n}, L.V{0n}}}], (h, Unit{}), {==})
 
-def size.hi(+a: Nat, +b: Nat, +b2: Nat, h: Le(b2, 1n+b)) -> Le(1n+Nat.add(a, b2), 2n+Nat.add(a, b)):
+def size.hi(+a: Nat, +b: Nat, +b2: Nat, h: {Nat.is_le(b2, 1n+b) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, b2), 2n+Nat.add(a, b)) == True{} : Bool}:
   L.lin([a, b, b2], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, [L.F{L.V{2n}, L.P{L.C{1n}, L.V{1n}}}], (h, Unit{}), {==})
 
-def size.put(t: Tab(), +b: U32, +h: U32, +k: Key(), +v: Maybe<&2, Ob.Place>) -> Le(Pl.Table.size(Nm.Trie.put(Ob.Place, t, b, h, k, v)), 1n+Pl.Table.size(t)):
+def size.put(t: Tab(), +b: U32, +h: U32, +k: Key(), +v: Maybe<&2, Ob.Place>) -> {Nat.is_le(Pl.Table.size(Nm.Trie.put(Ob.Place, t, b, h, k, v)), 1n+Pl.Table.size(t)) == True{} : Bool}:
   match t:
     case Nm.Trie.empty{}:
       {==}
@@ -195,7 +195,7 @@ def size.put(t: Tab(), +b: U32, +h: U32, +k: Key(), +v: Maybe<&2, Ob.Place>) -> 
 
 # t has no more names than it hits entries of xs
 def Fit(+t: Tab(), +xs: Keys()) -> Data:
-  Le(Pl.Table.size(t), hits(xs, t))
+  {Nat.is_le(Pl.Table.size(t), hits(xs, t)) == True{} : Bool}
 
 def add.if(p: Maybe<&2, Ob.Place>, +k: Key(), +t: Tab(), +xs: Keys(), e: {Nm.Trie.get(Ob.Place, k, t) == p : Maybe<&2, Ob.Place>}, h: In(xs, k), g: Fit(t, xs)) -> Fit(Lo.Added.t(Ob.Table.add.if(p, Nm.Name.hash(k), k, t)), xs):
   match p:
@@ -212,5 +212,5 @@ def add(+k: Key(), +t: Tab(), +xs: Keys(), h: In(xs, k), g: Fit(t, xs)) -> Fit(L
   add.if(Nm.Trie.get(Ob.Place, k, t), k, t, xs, {==}, h, g)
 
 # FACT: and then it has at most as many as xs
-def room(+t: Tab(), +xs: Keys(), h: Fit(t, xs)) -> Le(Pl.Table.size(t), List.length(&2, Key(), xs)):
+def room(+t: Tab(), +xs: Keys(), h: Fit(t, xs)) -> {Nat.is_le(Pl.Table.size(t), List.length(&2, Key(), xs)) == True{} : Bool}:
   K.le.trans(Pl.Table.size(t), hits(xs, t), List.length(&2, Key(), xs), h, hits.most(xs, t))

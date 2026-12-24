@@ -88,9 +88,9 @@ def Cut(z: Size, a: List<&2, Bool>, b: List<&2, Bool>) -> Nat:
 def Is.list(x: By.Know, +z: Size) -> Data:
   match x:
     case By.Know.at{w}:
-      Le(w, 7n)
+      {Nat.is_le(w, 7n) == True{} : Bool}
     case By.Know.list{a, b}:
-      K.P2(Le(By.Price(a, Size.r(z)), Size.pick(z, 8n, 8n, 10n)), Is.list(b, z))
+      K.P2({Nat.is_le(By.Price(a, Size.r(z)), Size.pick(z, 8n, 8n, 10n)) == True{} : Bool}, Is.list(b, z))
     case By.Know.nil{}:
       Ok(True{})
     case _:
@@ -154,16 +154,16 @@ def Env.of(ds: List<&2, Nv.Pend>, me: Me(), e: By.Know, p: By.Know, a: By.Know) 
 def State(k: Nat, late: Bool, z: Size) -> Data:
   match late:
     case False{}:
-      Le(k, 6n)
+      {Nat.is_le(k, 6n) == True{} : Bool}
     case True{}:
-      Le(k, 1n+Size.r(z))
+      {Nat.is_le(k, 1n+Size.r(z)) == True{} : Bool}
 
 def Place(ds: List<&2, Nv.Pend>, me: Me(), s: List<&2, Bool>, e: By.Know, p: By.Know, a: By.Know, k: Nat, late: Bool, +z: Size) -> Data:
   match ds me:
     case Nil{} None{}:
       K.P2(Is.env(s, e, z), State(k, late, z))
     case _ _:
-      K.P2(K.P2(Is.env(s, e, z), Is.list(p, z)), K.P2(K.P2(Le(By.Price(a, Size.r(z)), 7n), Le(k, 6n)), {late == False{} : Bool}))
+      K.P2(K.P2(Is.env(s, e, z), Is.list(p, z)), K.P2(K.P2({Nat.is_le(By.Price(a, Size.r(z)), 7n) == True{} : Bool}, {Nat.is_le(k, 6n) == True{} : Bool}), {late == False{} : Bool}))
 
 # Claims
 # ------
@@ -225,7 +225,7 @@ def Path.pay(path: Bool, n: Nat, z: Size) -> Nat:
 # it may, wherever it stands with the arguments ds
 def Claim(+ds: List<&2, Nv.Pend>, +me: Me(), +path: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Size) -> Type:
   @+e: By.Know -> @+p: By.Know -> @+a: By.Know -> @+k: Nat -> @+late: Bool -> Place(ds, me, s, e, p, a, k, late, z) ->
-    Le(Nat.add(320n, Nat.add(Nat.add(Path.pay(path, n, z), Fields.pay(ds, z)), Nat.add(Cost(c, z, Env.of(ds, me, e, p, a), k, late), Charge(s)))), Nat.add(w, Pot(ds, me, path, s, z)))
+    {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Path.pay(path, n, z), Fields.pay(ds, z)), Nat.add(Cost(c, z, Env.of(ds, me, e, p, a), k, late), Charge(s)))), Nat.add(w, Pot(ds, me, path, s, z))) == True{} : Bool}
 
 # the same in a function of any size
 def Claims(+ds: List<&2, Nv.Pend>, +me: Me(), +path: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat) -> Type:
@@ -242,7 +242,7 @@ def Low.pot(raw: Bool, s: List<&2, Bool>, +z: Size) -> Nat:
 
 def Low(+raw: Bool, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Size) -> Type:
   @+e: By.Know -> @+k: Nat -> @+late: Bool -> Is.env(s, e, z) -> State(k, late, z) ->
-    Le(Nat.add(320n, Nat.add(Cost(c, z, [e], k, late), Charge(s))), Nat.add(w, Low.pot(raw, s, z)))
+    {Nat.is_le(Nat.add(320n, Nat.add(Cost(c, z, [e], k, late), Charge(s))), Nat.add(w, Low.pot(raw, s, z))) == True{} : Bool}
 
 # the code of the arguments of a call keeps 150 for each: the call itself takes them out of
 # their list
@@ -270,7 +270,7 @@ def Spine.free(p: Nv.Spine, s: List<&2, Bool>) -> Data:
 
 def Listed(+p: Nv.Spine, +s: List<&2, Bool>, +a: Cd.Code, +w: Nat, +z: Size) -> Type:
   Ok(Spine.is_call(p)) -> @+e: By.Know -> @+k: Nat -> @+late: Bool -> Is.env(s, e, z) -> State(k, late, z) ->
-    K.P2(Spine.free(p, s), Le(Nat.add(Nat.mul(150n, Spine.args(p)), Nat.add(Cost(a, z, [e], k, late), Charge(s))), w))
+    K.P2(Spine.free(p, s), {Nat.is_le(Nat.add(Nat.mul(150n, Spine.args(p)), Nat.add(Cost(a, z, [e], k, late), Charge(s))), w) == True{} : Bool})
 
 # Results
 # -------

@@ -106,14 +106,14 @@ def pend.args(ds: List<&2, Nv.Pend>, h: Pc.Ok(Pc.Pends.ok(ds))) -> Pc.Ok(Pc.Args
         case Nv.Pend.fields{n, t3}:
           h
 
-def count.lam(d: Bool, r: Maybe<&2, List<&2, Bool>>) -> Le(Flags.count(Fc.Flags.lam(d, r)), 1n+Flags.count(r)):
+def count.lam(d: Bool, r: Maybe<&2, List<&2, Bool>>) -> {Nat.is_le(Flags.count(Fc.Flags.lam(d, r)), 1n+Flags.count(r)) == True{} : Bool}:
   match r:
     case None{}:
       {==}
     case Some{value}:
       K.le.refl(List.length(&2, Bool, value))
 
-def count.app(r: Maybe<&2, List<&2, Bool>>) -> Le(Flags.count(Fc.Flags.app(r)), Flags.count(r)):
+def count.app(r: Maybe<&2, List<&2, Bool>>) -> {Nat.is_le(Flags.count(Fc.Flags.app(r)), Flags.count(r)) == True{} : Bool}:
   match r:
     case None{}:
       {==}
@@ -125,7 +125,7 @@ def count.app(r: Maybe<&2, List<&2, Bool>>) -> Le(Flags.count(Fc.Flags.app(r)), 
           +tail = tail
           K.le.succ(List.length(&2, Bool, tail), List.length(&2, Bool, tail), K.le.refl(List.length(&2, Bool, tail)))
 
-def flags.min(a: List<&2, Bool>, b: List<&2, Bool>) -> Le(List.length(&2, Bool, Fc.Flags.min(a, b)), List.length(&2, Bool, a)):
+def flags.min(a: List<&2, Bool>, b: List<&2, Bool>) -> {Nat.is_le(List.length(&2, Bool, Fc.Flags.min(a, b)), List.length(&2, Bool, a)) == True{} : Bool}:
   match a b:
     case Nil{} _:
       {==}
@@ -180,7 +180,7 @@ def run.out(me: Pc.Me(), dead: Bool, ds: List<&2, Nv.Pend>, f: Nv.Out, x: Nv.Out
       match x:
         case Nv.Out{s1, c1, r1, a1, p1}:
           {==}
-def size.three(t: Bk.Term) -> Le(3n, Pg.Form.size.term(t)):
+def size.three(t: Bk.Term) -> {Nat.is_le(3n, Pg.Form.size.term(t)) == True{} : Bool}:
   match t:
     case Bk.Term.Var{_}:
       {==}
@@ -466,7 +466,7 @@ def count.head(t: Bk.Term, e: {El.Term.takes(El.Term.head(t)) == False{} : Bool}
 # ------
 
 # the same claim with more bytes for the nodes, and for fewer arguments
-def pay.le(path: Bool, z: Pc.Size, +i: Nat, +j: Nat, h: Le(i, j)) -> Le(Pc.Path.pay(path, i, z), Pc.Path.pay(path, j, z)):
+def pay.le(path: Bool, z: Pc.Size, +i: Nat, +j: Nat, h: {Nat.is_le(i, j) == True{} : Bool}) -> {Nat.is_le(Pc.Path.pay(path, i, z), Pc.Path.pay(path, j, z)) == True{} : Bool}:
   match path z:
     case False{} _:
       {==}
@@ -477,7 +477,7 @@ def pay.le(path: Bool, z: Pc.Size, +i: Nat, +j: Nat, h: Le(i, j)) -> Le(Pc.Path.
     case True{} Pc.Size.large{}:
       {==}
 
-def claim.fit(+ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +i: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +v: Nat, +z: Pc.Size, +hn: Le(i, n), +hw: Le(w, v), h: Pc.Claim(ds, me, path, n, s, c, w, z)) -> Pc.Claim(ds, me, path, i, s, c, v, z):
+def claim.fit(+ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +i: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +v: Nat, +z: Pc.Size, +hn: {Nat.is_le(i, n) == True{} : Bool}, +hw: {Nat.is_le(w, v) == True{} : Bool}, h: Pc.Claim(ds, me, path, n, s, c, w, z)) -> Pc.Claim(ds, me, path, i, s, c, v, z):
   +e => +p => +a => +k => +late => g =>
     +x = Pc.Path.pay(path, i, z)
     +y = Pc.Path.pay(path, n, z)
@@ -486,17 +486,17 @@ def claim.fit(+ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Nat, +i: Na
     +r = Pc.Pot(ds, me, path, s, z)
     Li.lin([y, f, u, w, r, x, v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{6n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{4n}}, {==}, (h(e, p, a, k, late, g), (pay.le(path, z, i, n, hn), (hw, {==}))))
 
-def low.fit(+raw: Bool, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +v: Nat, +z: Pc.Size, +hw: Le(w, v), h: Pc.Low(raw, s, c, w, z)) -> Pc.Low(raw, s, c, v, z):
+def low.fit(+raw: Bool, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +v: Nat, +z: Pc.Size, +hw: {Nat.is_le(w, v) == True{} : Bool}, h: Pc.Low(raw, s, c, w, z)) -> Pc.Low(raw, s, c, v, z):
   +e => +k => +late => i => j =>
     +u = Nat.add(Pc.Cost(c, z, [e], k, late), Pc.Charge(s))
     +r = Pc.Low.pot(raw, s, z)
     Li.lin([u, w, r, v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (h(e, k, late, i, j), (hw, {==})))
 
-def snd.up(-A: Data, +x: Nat, +w: Nat, +v: Nat, hw: Le(w, v), h: K.P2(A, Le(x, w))) -> K.P2(A, Le(x, v)):
+def snd.up(-A: Data, +x: Nat, +w: Nat, +v: Nat, hw: {Nat.is_le(w, v) == True{} : Bool}, h: K.P2(A, {Nat.is_le(x, w) == True{} : Bool})) -> K.P2(A, {Nat.is_le(x, v) == True{} : Bool}):
   (a, b) = h
   (a, K.le.trans(x, w, v, b, hw))
 
-def listed.fit(+p: Nv.Spine, +s: List<&2, Bool>, +a: Cd.Code, +w: Nat, +v: Nat, +z: Pc.Size, +hw: Le(w, v), h: Pc.Listed(p, s, a, w, z)) -> Pc.Listed(p, s, a, v, z):
+def listed.fit(+p: Nv.Spine, +s: List<&2, Bool>, +a: Cd.Code, +w: Nat, +v: Nat, +z: Pc.Size, +hw: {Nat.is_le(w, v) == True{} : Bool}, h: Pc.Listed(p, s, a, w, z)) -> Pc.Listed(p, s, a, v, z):
   c => +e => +k => +late => i => j =>
     snd.up(Pc.Spine.free(p, s), Nat.add(Nat.mul(150n, Pc.Spine.args(p)), Nat.add(Pc.Cost(a, z, [e], k, late), Pc.Charge(s))), w, v, hw, h(c, e, k, late, i, j))
 
@@ -506,7 +506,7 @@ def no.true(-A: Type, h: Pc.Ok(False{})) -> A:
 # a term that is no call has no list of arguments
 def no.list(p: Nv.Spine, +s: List<&2, Bool>, +a: Cd.Code, +w: Nat, +z: Pc.Size, h: {p == Nv.Spine.none{} : Nv.Spine}) -> Pc.Listed(p, s, a, w, z):
   %Equal.sym(Nv.Spine, p, Nv.Spine.none{}, h) : Pc.Listed(_, s, a, w, z)
-  c => no.true(@+e: By.Know -> @+k: Nat -> @+late: Bool -> Pc.Is.env(s, e, z) -> Pc.State(k, late, z) -> K.P2(Pc.Ok(True{}), Le(Nat.add(0n, Nat.add(Pc.Cost(a, z, [e], k, late), Pc.Charge(s))), w)), c)
+  c => no.true(@+e: By.Know -> @+k: Nat -> @+late: Bool -> Pc.Is.env(s, e, z) -> Pc.State(k, late, z) -> K.P2(Pc.Ok(True{}), {Nat.is_le(Nat.add(0n, Nat.add(Pc.Cost(a, z, [e], k, late), Pc.Charge(s))), w) == True{} : Bool}), c)
 
 # a term that takes no argument, in any place
 def low.claim(+ds: List<&2, Nv.Pend>, +me: Pc.Me(), path: Bool, +raw: Bool, +o: Nv.Out, +w: Nat, +z: Pc.Size, pends: Pc.Ok(Pc.Pends.ok(ds)), tree: Pc.Ok(Ws.Path.ok(path, me)), own: Pc.Low(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, z), low: Pc.Low(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, z)) ->
@@ -706,7 +706,7 @@ def shape.prj(+h: Bk.Term, ds: List<&2, Nv.Pend>, g: Shape(Bk.Term.Prj{h}, ds)) 
       {==}
 
 # the bytes that the nodes of a term may take
-def least(+t: Bk.Term) -> Le(192n, Pc.Room(t)):
+def least(+t: Bk.Term) -> {Nat.is_le(192n, Pc.Room(t)) == True{} : Bool}:
   +n = Pg.Form.size.term(t)
   Li.lin([n], [Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{0n}}], Li.Ex.k{192n}, Li.Ex.mul{64n, Li.Ex.v{0n}}, {==}, (size.three(t), {==}))
 
@@ -714,65 +714,65 @@ def least(+t: Bk.Term) -> Le(192n, Pc.Room(t)):
 # one unit at a time when they are not the same text. So here the number k is a variable, and a
 # case only gives its sum x and its term t with their texts.
 
-def room.fit(+k: Nat, +env: List<&2, Nat>, +l: Li.Ex, +r: Li.Ex, +x: Nat, +t: Bk.Term, el: {Li.ev(l, env) == x : Nat}, er: {Li.ev(r, env) == Pg.Form.size.term(t) : Nat}, h: Le(Li.ev(Li.Ex.add{Li.Ex.k{k}, l}, env), Li.ev(Li.Ex.mul{64n, r}, env))) -> Le(Nat.add(k, x), Pc.Room(t)):
-  %el : Le(Nat.add(k, _), Pc.Room(t))
-  %er : Le(Nat.add(k, Li.ev(l, env)), Nat.mul(64n, _))
+def room.fit(+k: Nat, +env: List<&2, Nat>, +l: Li.Ex, +r: Li.Ex, +x: Nat, +t: Bk.Term, el: {Li.ev(l, env) == x : Nat}, er: {Li.ev(r, env) == Pg.Form.size.term(t) : Nat}, h: {Nat.is_le(Li.ev(Li.Ex.add{Li.Ex.k{k}, l}, env), Li.ev(Li.Ex.mul{64n, r}, env)) == True{} : Bool}) -> {Nat.is_le(Nat.add(k, x), Pc.Room(t)) == True{} : Bool}:
+  %el : {Nat.is_le(Nat.add(k, _), Pc.Room(t)) == True{} : Bool}
+  %er : {Nat.is_le(Nat.add(k, Li.ev(l, env)), Nat.mul(64n, _)) == True{} : Bool}
   h
 
-def room.num(+k: Nat, +env: List<&2, Nat>, +r: Li.Ex, +t: Bk.Term, er: {Li.ev(r, env) == Pg.Form.size.term(t) : Nat}, h: Le(Li.ev(Li.Ex.k{k}, env), Li.ev(Li.Ex.mul{64n, r}, env))) -> Le(k, Pc.Room(t)):
-  %er : Le(k, Nat.mul(64n, _))
+def room.num(+k: Nat, +env: List<&2, Nat>, +r: Li.Ex, +t: Bk.Term, er: {Li.ev(r, env) == Pg.Form.size.term(t) : Nat}, h: {Nat.is_le(Li.ev(Li.Ex.k{k}, env), Li.ev(Li.Ex.mul{64n, r}, env)) == True{} : Bool}) -> {Nat.is_le(k, Pc.Room(t)) == True{} : Bool}:
+  %er : {Nat.is_le(k, Nat.mul(64n, _)) == True{} : Bool}
   h
 
 def times.is(+b: Nat, +i: Nat) -> {Li.ev(Li.Ex.mul{b, Li.Ex.v{0n}}, [i]) == Nat.mul(b, i) : Nat}:
   {==}
 
 # the sum of each case
-def sum.var(+i: Nat) -> Le(Nat.add(448n, Nat.mul(256n, i)), Pc.Room(Bk.Term.Var{i})):
+def sum.var(+i: Nat) -> {Nat.is_le(Nat.add(448n, Nat.mul(256n, i)), Pc.Room(Bk.Term.Var{i})) == True{} : Bool}:
   room.fit(448n, [i], Li.Ex.mul{256n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}}, Nat.mul(256n, i), Bk.Term.Var{i}, times.is(256n, i), {==}, Li.lin([i], Nil{}, Li.Ex.add{Li.Ex.k{448n}, Li.Ex.mul{256n, Li.Ex.v{0n}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}}}, {==}, {==}))
 
-def sum.ref(+k: List<&2, Word(8n)>) -> Le(448n, Pc.Room(Bk.Term.Ref{k})):
+def sum.ref(+k: List<&2, Word(8n)>) -> {Nat.is_le(448n, Pc.Room(Bk.Term.Ref{k})) == True{} : Bool}:
   room.num(448n, [List.length(&2, Word(8n), k)], Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{0n}}}}, Bk.Term.Ref{k}, {==}, Li.lin([List.length(&2, Word(8n), k)], Nil{}, Li.Ex.k{448n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{0n}}}}}, {==}, {==}))
 
-def sum.ann(+x: Bk.Term, +T: Bk.Term) -> Le(Nat.add(512n, Pc.Room(x)), Pc.Room(Bk.Term.Ann{x, T})):
+def sum.ann(+x: Bk.Term, +T: Bk.Term) -> {Nat.is_le(Nat.add(512n, Pc.Room(x)), Pc.Room(Bk.Term.Ann{x, T})) == True{} : Bool}:
   room.fit(512n, [Pg.Form.size.term(T), Pg.Form.size.term(x)], Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}}, Pc.Room(x), Bk.Term.Ann{x, T}, {==}, {==}, Li.lin([Pg.Form.size.term(T), Pg.Form.size.term(x)], [Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.k{512n}, Li.Ex.mul{64n, Li.Ex.v{1n}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}}}, {==}, (size.three(T), {==})))
 
-def sum.let(+q: Bk.Quan, +v: Bk.Term, +f: Bk.Term) -> Le(Nat.add(576n, Nat.add(Pc.Room(v), Pc.Room(f))), Pc.Room(Bk.Term.Let{q, v, f})):
+def sum.let(+q: Bk.Quan, +v: Bk.Term, +f: Bk.Term) -> {Nat.is_le(Nat.add(576n, Nat.add(Pc.Room(v), Pc.Room(f))), Pc.Room(Bk.Term.Let{q, v, f})) == True{} : Bool}:
   room.fit(576n, [Pg.Form.size.term(v), Pg.Form.size.term(f)], Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Nat.add(Pc.Room(v), Pc.Room(f)), Bk.Term.Let{q, v, f}, {==}, {==}, Li.lin([Pg.Form.size.term(v), Pg.Form.size.term(f)], Nil{}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, {==}))
 
-def sum.min(+x: Bk.Term, +y: Bk.Term) -> Le(Nat.add(320n, Nat.add(Pc.Room(x), Pc.Room(y))), Pc.Room(Bk.Term.Min{x, y})):
+def sum.min(+x: Bk.Term, +y: Bk.Term) -> {Nat.is_le(Nat.add(320n, Nat.add(Pc.Room(x), Pc.Room(y))), Pc.Room(Bk.Term.Min{x, y})) == True{} : Bool}:
   room.fit(320n, [Pg.Form.size.term(x), Pg.Form.size.term(y)], Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Nat.add(Pc.Room(x), Pc.Room(y)), Bk.Term.Min{x, y}, {==}, {==}, Li.lin([Pg.Form.size.term(x), Pg.Form.size.term(y)], Nil{}, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, {==}, {==}))
 
-def sum.tup(+q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> Le(Nat.add(576n, Nat.add(Pc.Room(x), Pc.Room(y))), Pc.Room(Bk.Term.Tup{q, x, y})):
+def sum.tup(+q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> {Nat.is_le(Nat.add(576n, Nat.add(Pc.Room(x), Pc.Room(y))), Pc.Room(Bk.Term.Tup{q, x, y})) == True{} : Bool}:
   room.fit(576n, [Pg.Form.size.term(x), Pg.Form.size.term(y)], Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Nat.add(Pc.Room(x), Pc.Room(y)), Bk.Term.Tup{q, x, y}, {==}, {==}, Li.lin([Pg.Form.size.term(x), Pg.Form.size.term(y)], Nil{}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, {==}))
 
-def sum.rwt(+x: Bk.Term, +T: Bk.Term, +y: Bk.Term) -> Le(Nat.add(576n, Nat.add(Pc.Room(x), Pc.Room(y))), Pc.Room(Bk.Term.Rwt{x, T, y})):
+def sum.rwt(+x: Bk.Term, +T: Bk.Term, +y: Bk.Term) -> {Nat.is_le(Nat.add(576n, Nat.add(Pc.Room(x), Pc.Room(y))), Pc.Room(Bk.Term.Rwt{x, T, y})) == True{} : Bool}:
   room.fit(576n, [Pg.Form.size.term(T), Pg.Form.size.term(x), Pg.Form.size.term(y)], Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.mul{64n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}}, Nat.add(Pc.Room(x), Pc.Room(y)), Bk.Term.Rwt{x, T, y}, {==}, {==}, Li.lin([Pg.Form.size.term(T), Pg.Form.size.term(x), Pg.Form.size.term(y)], [Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.mul{64n, Li.Ex.v{2n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}}}, {==}, (size.three(T), {==})))
 
-def sum.lam(+q: Bk.Quan, +b: Bk.Term) -> Le(Nat.add(512n, Pc.Room(b)), Pc.Room(Bk.Term.Lam{q, b})):
+def sum.lam(+q: Bk.Quan, +b: Bk.Term) -> {Nat.is_le(Nat.add(512n, Pc.Room(b)), Pc.Room(Bk.Term.Lam{q, b})) == True{} : Bool}:
   room.fit(512n, [Pg.Form.size.term(b)], Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Pc.Room(b), Bk.Term.Lam{q, b}, {==}, {==}, Li.lin([Pg.Form.size.term(b)], Nil{}, Li.Ex.add{Li.Ex.k{512n}, Li.Ex.mul{64n, Li.Ex.v{0n}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}}, {==}, {==}))
 
-def sum.prj(+h: Bk.Term) -> Le(Nat.add(256n, Pc.Room(h)), Pc.Room(Bk.Term.Prj{h})):
+def sum.prj(+h: Bk.Term) -> {Nat.is_le(Nat.add(256n, Pc.Room(h)), Pc.Room(Bk.Term.Prj{h})) == True{} : Bool}:
   room.fit(256n, [Pg.Form.size.term(h)], Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}, Pc.Room(h), Bk.Term.Prj{h}, {==}, {==}, Li.lin([Pg.Form.size.term(h)], Nil{}, Li.Ex.add{Li.Ex.k{256n}, Li.Ex.mul{64n, Li.Ex.v{0n}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}, {==}, {==}))
 
 # the name of an array has 5 bytes
-def name.leaf(b: Bool, c: Bool, +k: List<&2, Word(8n)>, +e1: {Nm.Name.same(k, Sl.Name.leaf()) == b : Bool}, +e2: {Nm.Name.same(k, Sl.Name.node()) == c : Bool}) -> Le(By.Tree.cost(Sl.Tree.or(Sl.Tree.if(b, Sl.Tree.leaf{}), Sl.Tree.if(c, Sl.Tree.node{}))), Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), k)))):
+def name.leaf(b: Bool, c: Bool, +k: List<&2, Word(8n)>, +e1: {Nm.Name.same(k, Sl.Name.leaf()) == b : Bool}, +e2: {Nm.Name.same(k, Sl.Name.node()) == c : Bool}) -> {Nat.is_le(By.Tree.cost(Sl.Tree.or(Sl.Tree.if(b, Sl.Tree.leaf{}), Sl.Tree.if(c, Sl.Tree.node{}))), Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), k)))) == True{} : Bool}:
   match b c:
     case True{} _:
-      %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.leaf(), Np.same.eq(k, Sl.Name.leaf(), e1)) : Le(1000n, Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), _))))
+      %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.leaf(), Np.same.eq(k, Sl.Name.leaf(), e1)) : {Nat.is_le(1000n, Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), _)))) == True{} : Bool}
       {==}
     case False{} True{}:
-      %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.node(), Np.same.eq(k, Sl.Name.node(), e2)) : Le(1000n, Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), _))))
+      %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.node(), Np.same.eq(k, Sl.Name.node(), e2)) : {Nat.is_le(1000n, Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), _)))) == True{} : Bool}
       {==}
     case False{} False{}:
       K.le.of_zero(Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), k))))
 
-def name.most(+k: List<&2, Word(8n)>) -> Le(By.Tree.cost(Sl.Tree.named(k)), Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), k)))):
+def name.most(+k: List<&2, Word(8n)>) -> {Nat.is_le(By.Tree.cost(Sl.Tree.named(k)), Nat.mul(64n, Nat.mul(72n, List.length(&2, Word(8n), k)))) == True{} : Bool}:
   name.leaf(Nm.Name.same(k, Sl.Name.leaf()), Nm.Name.same(k, Sl.Name.node()), k, {==}, {==})
 
-def sum.mat(+k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term) -> Le(Nat.add(576n, Nat.add(Pc.Room(h), Nat.add(By.Tree.cost(Sl.Tree.named(k)), Pc.Room(m)))), Pc.Room(Bk.Term.Mat{k, h, m})):
+def sum.mat(+k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term) -> {Nat.is_le(Nat.add(576n, Nat.add(Pc.Room(h), Nat.add(By.Tree.cost(Sl.Tree.named(k)), Pc.Room(m)))), Pc.Room(Bk.Term.Mat{k, h, m})) == True{} : Bool}:
   room.fit(576n, [Pg.Form.size.term(h), Pg.Form.size.term(m), List.length(&2, Word(8n), k), By.Tree.cost(Sl.Tree.named(k))], Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Nat.add(Pc.Room(h), Nat.add(By.Tree.cost(Sl.Tree.named(k)), Pc.Room(m))), Bk.Term.Mat{k, h, m}, {==}, {==}, Li.lin([Pg.Form.size.term(h), Pg.Form.size.term(m), List.length(&2, Word(8n), k), By.Tree.cost(Sl.Tree.named(k))], [Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.mul{64n, Li.Ex.mul{72n, Li.Ex.v{2n}}}}], Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, (name.most(k), {==})))
 
-def sum.none(+k: List<&2, Word(8n)>, +h: Bk.Term) -> Le(Nat.add(576n, Pc.Room(h)), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Efq{}})):
+def sum.none(+k: List<&2, Word(8n)>, +h: Bk.Term) -> {Nat.is_le(Nat.add(576n, Pc.Room(h)), Pc.Room(Bk.Term.Mat{k, h, Bk.Term.Efq{}})) == True{} : Bool}:
   room.fit(576n, [Pg.Form.size.term(h), List.length(&2, Word(8n), k)], Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{3n}}}}, Pc.Room(h), Bk.Term.Mat{k, h, Bk.Term.Efq{}}, {==}, {==}, Li.lin([Pg.Form.size.term(h), List.length(&2, Word(8n), k)], Nil{}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.mul{64n, Li.Ex.v{0n}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{3n}}}}}, {==}, {==}))
 
 # Applications
@@ -1037,7 +1037,7 @@ def app.of(o: Nv.Call, x: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +d
   Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, x}), Pc.Out.needs(Nv.App.out(me, o, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Nv.App.out(me, o, dead, ds, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))), Pc.Room(Bk.Term.App{q, f, x}), z):
   match o x:
     case Nv.Call.run{} +x0:
-      +hw = {Li.lin([Pg.Form.size.term(f), Pg.Form.size.term(x0)], Nil{}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, {==}) : Le(Nat.add(576n, Nat.add(Pc.Room(f), Pc.Room(x0))), Pc.Room(Bk.Term.App{q, f, x0}))}
+      +hw = {Li.lin([Pg.Form.size.term(f), Pg.Form.size.term(x0)], Nil{}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.mul{64n, Li.Ex.v{1n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, {==}) : {Nat.is_le(Nat.add(576n, Nat.add(Pc.Room(f), Pc.Room(x0))), Pc.Room(Bk.Term.App{q, f, x0})) == True{} : Bool}}
       %Equal.sym(Nv.Out, Nv.App.out(me, Nv.Call.run{}, dead, ds, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{})), Nv.Out.leaf(ds, me, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}))), run.out(me, dead, ds, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}))) : Pc.Claim(ds, me, path, count(Bk.Term.App{q, f, x0}), Pc.Out.needs(_), Pc.Out.of(raw, _), Pc.Room(Bk.Term.App{q, f, x0}), z)
       app.run(path, sg, tn, ds, me, raw, dead, q, f, x0, tk, z, zero, low.claim(ds, me, path, raw, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{})), Pc.Room(Bk.Term.App{q, f, x0}), z, pends, tree,
         low.fit(raw, Pc.Out.needs(Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}))), Pc.Out.of(raw, Ws.Run.out(dead, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}))), Nat.add(576n, Nat.add(Pc.Room(f), Pc.Room(x0))), Pc.Room(Bk.Term.App{q, f, x0}), z, hw, Ws.run(z, dead, raw, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x0, tn, None{}, None{}, Nil{}), Pc.Room(f), Pc.Room(x0), f1, l1, x1)),
@@ -1242,7 +1242,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
         +g = List.get(&2, Bool, tn, i)
         +o = Nv.Var.out(i, g)
         +w = {Nat.add(448n, Nat.mul(256n, i)) : Nat}
-        +hw = {sum.var(i) : Le(w, Pc.Room(Bk.Term.Var{i}))}
+        +hw = {sum.var(i) : {Nat.is_le(w, Pc.Room(Bk.Term.Var{i})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Var{i}), z, shape.plain(Bk.Term.Var{i}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Var{i}), z, hw, Ws.var(z, i, g, raw)),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Var{i}), z, hw, Ws.var(z, i, g, False{})))
@@ -1256,7 +1256,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
         +l = List.length(&2, Word(8n), k)
         +o = Nv.Ref.out(k, g)
         +w = {448n : Nat}
-        +hw = {sum.ref(k) : Le(w, Pc.Room(Bk.Term.Ref{k}))}
+        +hw = {sum.ref(k) : {Nat.is_le(w, Pc.Room(Bk.Term.Ref{k})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Ref{k}), z, shape.plain(Bk.Term.Ref{k}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Ref{k}), z, hw, Ws.ref(z, k, g, raw)),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Ref{k}), z, hw, Ws.ref(z, k, g, False{})))
@@ -1270,7 +1270,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
         +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
         +o = Nv.Ann.out(a)
         +w = {Nat.add(512n, Pc.Room(x)) : Nat}
-        +hw = {sum.ann(x, T) : Le(w, Pc.Room(Bk.Term.Ann{x, T}))}
+        +hw = {sum.ann(x, T) : {Nat.is_le(w, Pc.Room(Bk.Term.Ann{x, T})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Ann{x, T}), z, shape.plain(Bk.Term.Ann{x, T}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Ann{x, T}), z, hw, Ws.ann(z, raw, a, Pc.Room(x), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))))),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Ann{x, T}), z, hw, Ws.ann(z, False{}, a, Pc.Room(x), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))))))
@@ -1285,7 +1285,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
         +b = Nv.Term.out(sg, f, tn2, None{}, None{}, Nil{})
         +o = Nv.Let.out(q, a, b)
         +w = {Nat.add(576n, Nat.add(Pc.Room(v), Pc.Room(f))) : Nat}
-        +hw = {sum.let(q, v, f) : Le(w, Pc.Room(Bk.Term.Let{q, v, f}))}
+        +hw = {sum.let(q, v, f) : {Nat.is_le(w, Pc.Room(Bk.Term.Let{q, v, f})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Let{q, v, f}), z, shape.plain(Bk.Term.Let{q, v, f}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Let{q, v, f}), z, hw, Ws.let(z, q, raw, a, b, Pc.Room(v), Pc.Room(f), (term(sg, v, tn, None{}, None{}, Nil{}, False{}, Cd.Quan.is_dead(q), Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, v, tn, None{}, None{}, Nil{}, False{}, Cd.Quan.is_dead(q), Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, v, tn, None{}, None{}, Nil{}, False{}, Cd.Quan.is_dead(q), Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, f, tn2, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, f, tn2, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, f, tn2, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))))),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Let{q, v, f}), z, hw, Ws.let(z, q, False{}, a, b, Pc.Room(v), Pc.Room(f), (term(sg, v, tn, None{}, None{}, Nil{}, False{}, Cd.Quan.is_dead(q), Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, v, tn, None{}, None{}, Nil{}, False{}, Cd.Quan.is_dead(q), Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, v, tn, None{}, None{}, Nil{}, False{}, Cd.Quan.is_dead(q), Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, f, tn2, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, f, tn2, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, f, tn2, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))))))
@@ -1301,7 +1301,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
         +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
         +o = Nv.Min.out(a, b)
         +w = {Nat.add(320n, Nat.add(Pc.Room(x), Pc.Room(y))) : Nat}
-        +hw = {sum.min(x, y) : Le(w, Pc.Room(Bk.Term.Min{x, y}))}
+        +hw = {sum.min(x, y) : {Nat.is_le(w, Pc.Room(Bk.Term.Min{x, y})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Min{x, y}), z, shape.plain(Bk.Term.Min{x, y}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Min{x, y}), z, hw, Ws.min(z, raw, a, b, Pc.Room(x), Pc.Room(y), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))))),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Min{x, y}), z, hw, Ws.min(z, False{}, a, b, Pc.Room(x), Pc.Room(y), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))))))
@@ -1316,7 +1316,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
         +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
         +o = Nv.Tup.out(q, a, b)
         +w = {Nat.add(576n, Nat.add(Pc.Room(x), Pc.Room(y))) : Nat}
-        +hw = {sum.tup(q, x, y) : Le(w, Pc.Room(Bk.Term.Tup{q, x, y}))}
+        +hw = {sum.tup(q, x, y) : {Nat.is_le(w, Pc.Room(Bk.Term.Tup{q, x, y})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Tup{q, x, y}), z, shape.plain(Bk.Term.Tup{q, x, y}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Tup{q, x, y}), z, hw, Ws.tup(z, q, raw, a, b, Pc.Room(x), Pc.Room(y), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, Bool.or(raw, Cd.Quan.is_dead(q)), Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, Bool.or(raw, Cd.Quan.is_dead(q)), Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, x, tn, None{}, None{}, Nil{}, False{}, Bool.or(raw, Cd.Quan.is_dead(q)), Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, raw, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, raw, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, y, tn, None{}, None{}, Nil{}, False{}, raw, Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, x, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, y, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.large{}, True{})({==}, {==}, {==}))))),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Tup{q, x, y}), z, hw, Ws.tup(z, q, False{}, a, b, Pc.Room(x), Pc.Room(y), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, Bool.or(False{}, Cd.Quan.is_dead(q)), Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, Bool.or(False{}, Cd.Quan.is_dead(q)), Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, x, tn, None{}, None{}, Nil{}, False{}, Bool.or(False{}, Cd.Quan.is_dead(q)), Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, x, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, y, tn, None{}, None{}, Nil{}, False{}, True{}, Pc.Size.large{}, True{})({==}, {==}, {==}))))))
@@ -1331,7 +1331,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
         +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
         +o = Nv.Rwt.out(a, b)
         +w = {Nat.add(576n, Nat.add(Pc.Room(x), Pc.Room(y))) : Nat}
-        +hw = {sum.rwt(x, T, y) : Le(w, Pc.Room(Bk.Term.Rwt{x, T, y}))}
+        +hw = {sum.rwt(x, T, y) : {Nat.is_le(w, Pc.Room(Bk.Term.Rwt{x, T, y})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Rwt{x, T, y}), z, shape.plain(Bk.Term.Rwt{x, T, y}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Rwt{x, T, y}), z, hw, Ws.rwt(z, raw, a, b, Pc.Room(x), Pc.Room(y), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))))),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Rwt{x, T, y}), z, hw, Ws.rwt(z, False{}, a, b, Pc.Room(x), Pc.Room(y), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, x, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.small{}, True{})({==}, {==}, {==}), (term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.mid{}, True{})({==}, {==}, {==}), term(sg, y, tn, None{}, None{}, Nil{}, False{}, False{}, Pc.Size.large{}, True{})({==}, {==}, {==}))))))
@@ -1344,7 +1344,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
       +sh => +tree => hdok =>
         +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}) : Nv.Out}
         +w = {192n : Nat}
-        +hw = {least(Bk.Term.Lab{k}) : Le(w, Pc.Room(Bk.Term.Lab{k}))}
+        +hw = {least(Bk.Term.Lab{k}) : {Nat.is_le(w, Pc.Room(Bk.Term.Lab{k})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Lab{k}), z, shape.plain(Bk.Term.Lab{k}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Lab{k}), z, hw, Ws.const(z, Cd.Atom.lab{k}, raw, {==})),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Lab{k}), z, hw, Ws.const(z, Cd.Atom.lab{k}, False{}, {==})))
@@ -1355,7 +1355,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
       +sh => +tree => hdok =>
         +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}) : Nv.Out}
         +w = {192n : Nat}
-        +hw = {least(Bk.Term.Rfl{}) : Le(w, Pc.Room(Bk.Term.Rfl{}))}
+        +hw = {least(Bk.Term.Rfl{}) : {Nat.is_le(w, Pc.Room(Bk.Term.Rfl{})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Rfl{}), z, shape.plain(Bk.Term.Rfl{}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Rfl{}), z, hw, Ws.const(z, Cd.Atom.rfl{}, raw, {==})),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Rfl{}), z, hw, Ws.const(z, Cd.Atom.rfl{}, False{}, {==})))
@@ -1366,7 +1366,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
       +sh => +tree => hdok =>
         +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
         +w = {192n : Nat}
-        +hw = {least(Bk.Term.Typ{x}) : Le(w, Pc.Room(Bk.Term.Typ{x}))}
+        +hw = {least(Bk.Term.Typ{x}) : {Nat.is_le(w, Pc.Room(Bk.Term.Typ{x})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Typ{x}), z, shape.plain(Bk.Term.Typ{x}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Typ{x}), z, hw, Ws.const(z, Cd.Atom.opq{}, raw, {==})),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Typ{x}), z, hw, Ws.const(z, Cd.Atom.opq{}, False{}, {==})))
@@ -1377,7 +1377,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
       +sh => +tree => hdok =>
         +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
         +w = {192n : Nat}
-        +hw = {least(Bk.Term.All{q, x, y}) : Le(w, Pc.Room(Bk.Term.All{q, x, y}))}
+        +hw = {least(Bk.Term.All{q, x, y}) : {Nat.is_le(w, Pc.Room(Bk.Term.All{q, x, y})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.All{q, x, y}), z, shape.plain(Bk.Term.All{q, x, y}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.All{q, x, y}), z, hw, Ws.const(z, Cd.Atom.opq{}, raw, {==})),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.All{q, x, y}), z, hw, Ws.const(z, Cd.Atom.opq{}, False{}, {==})))
@@ -1388,7 +1388,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
       +sh => +tree => hdok =>
         +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
         +w = {192n : Nat}
-        +hw = {least(Bk.Term.Sig{q, x, y}) : Le(w, Pc.Room(Bk.Term.Sig{q, x, y}))}
+        +hw = {least(Bk.Term.Sig{q, x, y}) : {Nat.is_le(w, Pc.Room(Bk.Term.Sig{q, x, y})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Sig{q, x, y}), z, shape.plain(Bk.Term.Sig{q, x, y}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Sig{q, x, y}), z, hw, Ws.const(z, Cd.Atom.opq{}, raw, {==})),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Sig{q, x, y}), z, hw, Ws.const(z, Cd.Atom.opq{}, False{}, {==})))
@@ -1399,7 +1399,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
       +sh => +tree => hdok =>
         +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
         +w = {192n : Nat}
-        +hw = {least(Bk.Term.Enu{ks}) : Le(w, Pc.Room(Bk.Term.Enu{ks}))}
+        +hw = {least(Bk.Term.Enu{ks}) : {Nat.is_le(w, Pc.Room(Bk.Term.Enu{ks})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Enu{ks}), z, shape.plain(Bk.Term.Enu{ks}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Enu{ks}), z, hw, Ws.const(z, Cd.Atom.opq{}, raw, {==})),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Enu{ks}), z, hw, Ws.const(z, Cd.Atom.opq{}, False{}, {==})))
@@ -1410,7 +1410,7 @@ def term(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Pc.Me(), +h
       +sh => +tree => hdok =>
         +o = {Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}) : Nv.Out}
         +w = {192n : Nat}
-        +hw = {least(Bk.Term.Eql{x, y, T}) : Le(w, Pc.Room(Bk.Term.Eql{x, y, T}))}
+        +hw = {least(Bk.Term.Eql{x, y, T}) : {Nat.is_le(w, Pc.Room(Bk.Term.Eql{x, y, T})) == True{} : Bool}}
         low.claim(du, me, path, raw, o, Pc.Room(Bk.Term.Eql{x, y, T}), z, shape.plain(Bk.Term.Eql{x, y, T}, du, {==}, {==}, sh), tree,
           low.fit(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, Pc.Room(Bk.Term.Eql{x, y, T}), z, hw, Ws.const(z, Cd.Atom.opq{}, raw, {==})),
           low.fit(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, Pc.Room(Bk.Term.Eql{x, y, T}), z, hw, Ws.const(z, Cd.Atom.opq{}, False{}, {==})))

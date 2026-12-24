@@ -88,7 +88,7 @@ def d.s(-p: Nat, -q: Nat, h: D(p, q)) -> D(1n+p, 1n+q):
   (d, e) = h
   (d, Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, d), q, e))
 
-def d.of(a: Nat, b: Nat, h: Le(a, b)) -> D(a, b):
+def d.of(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> D(a, b):
   match a b:
     case 0n +b0:
       (b0, {==})
@@ -97,23 +97,23 @@ def d.of(a: Nat, b: Nat, h: Le(a, b)) -> D(a, b):
     case 1n++p 0n:
       K.ff(D(1n+p, 0n), h)
 
-def le.zero(b: Nat) -> Le(0n, b):
+def le.zero(b: Nat) -> {Nat.is_le(0n, b) == True{} : Bool}:
   match b:
     case 0n:
       {==}
     case 1n+_:
       {==}
 
-def le.add(a: Nat, +d: Nat) -> Le(a, Nat.add(a, d)):
+def le.add(a: Nat, +d: Nat) -> {Nat.is_le(a, Nat.add(a, d)) == True{} : Bool}:
   match a:
     case 0n:
       le.zero(d)
     case 1n+p:
       le.add(p, d)
 
-def le.of(+a: Nat, -b: Nat, h: D(a, b)) -> Le(a, b):
+def le.of(+a: Nat, -b: Nat, h: D(a, b)) -> {Nat.is_le(a, b) == True{} : Bool}:
   (+d, e) = h
-  %e : Le(a, _)
+  %e : {Nat.is_le(a, _) == True{} : Bool}
   le.add(a, d)
 
 def d.trans(+a: Nat, -b: Nat, -c: Nat, p: D(a, b), q: D(b, c)) -> D(a, c):
@@ -307,7 +307,7 @@ def Hys(hs: List<&2, Hy>, +env: List<&2, Nat>) -> Data:
     case Nil{}:
       {0n == 0n : Nat}
     case Con{Hy{_, a, b}, rest}:
-      K.P2(Le(ev(a, env), ev(b, env)), Hys(rest, env))
+      K.P2({Nat.is_le(ev(a, env), ev(b, env)) == True{} : Bool}, Hys(rest, env))
 
 def lows(hs: List<&2, Hy>) -> Ex:
   match hs:
@@ -335,7 +335,7 @@ def sums(hs: List<&2, Hy>, +env: List<&2, Nat>, h: Hys(hs, env)) -> D(ev(lows(hs
 def ok(+hs: List<&2, Hy>, l: Ex, r: Ex) -> Bool:
   vle(nf(Ex.add{l, highs(hs)}), nf(Ex.add{r, lows(hs)}))
 
-def lin(+env: List<&2, Nat>, +hs: List<&2, Hy>, +l: Ex, +r: Ex, c: {ok(hs, l, r) == True{} : Bool}, h: Hys(hs, env)) -> Le(ev(l, env), ev(r, env)):
+def lin(+env: List<&2, Nat>, +hs: List<&2, Hy>, +l: Ex, +r: Ex, c: {ok(hs, l, r) == True{} : Bool}, h: Hys(hs, env)) -> {Nat.is_le(ev(l, env), ev(r, env)) == True{} : Bool}:
   +H = ev(highs(hs), env)
   +L = ev(lows(hs), env)
   +x = ev(l, env)

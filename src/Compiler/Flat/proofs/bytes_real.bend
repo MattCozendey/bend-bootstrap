@@ -49,13 +49,13 @@ def sum.rev(bs: List<&2, Fl.Block>, +r: List<&2, Fl.Block>) -> {Wl.Sum(Fa.Blocks
       Equal.trans(Nat, Wl.Sum(Fa.Blocks.rev(rest, Con{b, r})), Nat.add(Fi.Load(rest), Nat.add(x, Wl.Sum(r))), Nat.add(Nat.add(x, Fi.Load(rest)), Wl.Sum(r)), sum.rev(rest, Con{b, r}), Sc.swap(x, Fi.Load(rest), Wl.Sum(r)))
 
 # the main block of a function, and of any other def
-def sum.fun(r: Fa.Flat, +f: Nt.Fn, +then: List<&2, Fl.Block>, +b: Nat, h: Bk.Holds(r, f, 2n, 1n, [Nt.Exp.loc{0n}], Nt.Exp.loc{1n}, b)) -> Le(Wl.Sum(Fa.Flat.blocks(r, f, 1n, then)), Nat.add(b, Wl.Sum(then))):
+def sum.fun(r: Fa.Flat, +f: Nt.Fn, +then: List<&2, Fl.Block>, +b: Nat, h: Bk.Holds(r, f, 2n, 1n, [Nt.Exp.loc{0n}], Nt.Exp.loc{1n}, b)) -> {Nat.is_le(Wl.Sum(Fa.Flat.blocks(r, f, 1n, then)), Nat.add(b, Wl.Sum(then))) == True{} : Bool}:
   match r:
     case Fa.Flat{+d, +bs, _}:
       +a = Fa.Blocks.rev(bs, Nil{})
       Li.lin([7n+Sc.Fun.size(Em.Fun.put(Sl.Gen.fun(Sl.Code.gen(d, Sl.Env{1n, [Nt.Exp.loc{0n}]}, Nt.Exp.loc{1n}, 2n), f, 2n))), Fi.Load(bs), Wl.Sum(then), b, Wl.Sum(List.append(&2, Fl.Block, then, a)), Wl.Sum(a)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{5n}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (h, (Pi.same.le(Wl.Sum(List.append(&2, Fl.Block, then, a)), Nat.add(Wl.Sum(then), Wl.Sum(a)), sum.app(then, a)), (Pi.same.le(Wl.Sum(a), Nat.add(Fi.Load(bs), 0n), sum.rev(bs, Nil{})), {==}))))
 
-def sum.run(r: Fa.Flat, +f: Nt.Fn, +then: List<&2, Fl.Block>, +b: Nat, h: Bk.Holds(r, f, 1n, 0n, Nil{}, Nt.Exp.loc{0n}, b)) -> Le(Wl.Sum(Fa.Flat.blocks(r, f, 0n, then)), Nat.add(b, Wl.Sum(then))):
+def sum.run(r: Fa.Flat, +f: Nt.Fn, +then: List<&2, Fl.Block>, +b: Nat, h: Bk.Holds(r, f, 1n, 0n, Nil{}, Nt.Exp.loc{0n}, b)) -> {Nat.is_le(Wl.Sum(Fa.Flat.blocks(r, f, 0n, then)), Nat.add(b, Wl.Sum(then))) == True{} : Bool}:
   match r:
     case Fa.Flat{+d, +bs, _}:
       +a = Fa.Blocks.rev(bs, Nil{})
@@ -70,10 +70,10 @@ def main.run(+c: Cd.Code, +slim: By.Slim(c), +h: Nt.Home, +ns: Nm.Trie<Fc.Info>,
 # The law
 # -------
 
-def by.sum(+bs: List<&2, Fl.Block>, +then: List<&2, Fl.Block>, +b: Nat, h: Le(Wl.Sum(bs), Nat.add(Nat.add(b, 0n), Wl.Sum(then)))) -> Le(Sp.Blocks.load(bs), Nat.add(b, Sp.Blocks.load(then))):
-  %Equal.sym(Nat, Sp.Blocks.load(bs), Wl.Sum(bs), Wl.load(bs)) : Le(_, Nat.add(b, Sp.Blocks.load(then)))
-  %Equal.sym(Nat, Sp.Blocks.load(then), Wl.Sum(then), Wl.load(then)) : Le(Wl.Sum(bs), Nat.add(b, _))
-  %K.add.zero(b) : Le(Wl.Sum(bs), Nat.add(_, Wl.Sum(then)))
+def by.sum(+bs: List<&2, Fl.Block>, +then: List<&2, Fl.Block>, +b: Nat, h: {Nat.is_le(Wl.Sum(bs), Nat.add(Nat.add(b, 0n), Wl.Sum(then))) == True{} : Bool}) -> {Nat.is_le(Sp.Blocks.load(bs), Nat.add(b, Sp.Blocks.load(then))) == True{} : Bool}:
+  %Equal.sym(Nat, Sp.Blocks.load(bs), Wl.Sum(bs), Wl.load(bs)) : {Nat.is_le(_, Nat.add(b, Sp.Blocks.load(then))) == True{} : Bool}
+  %Equal.sym(Nat, Sp.Blocks.load(then), Wl.Sum(then), Wl.load(then)) : {Nat.is_le(Wl.Sum(bs), Nat.add(b, _)) == True{} : Bool}
+  %K.add.zero(b) : {Nat.is_le(Wl.Sum(bs), Nat.add(_, Wl.Sum(then))) == True{} : Bool}
   h
 
 def Sp.count(c, slim, fun, h, ns, f, u, then):

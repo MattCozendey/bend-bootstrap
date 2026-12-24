@@ -60,12 +60,12 @@ def adds(+env: Fa.Env(), +kn: List<&2, By.Know>, -n: Nat, -es: List<&2, Nt.Exp>,
       En.rel.add(kn, xs, ks, ys, n, es, l, r, rel, g)))
 
 # with one word more, and more locals
-def word(-env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, g: Le(l, m), st: Is(env, kn, n, es, l, r)) -> Is(env, kn, 1n+n, Con{e, es}, m, r):
+def word(-env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, g: {Nat.is_le(l, m) == True{} : Bool}, st: Is(env, kn, n, es, l, r)) -> Is(env, kn, 1n+n, Con{e, es}, m, r):
   (+xs, p) = st
   (q, rel) = p
   (xs, (q, En.rel.up(kn, xs, n, es, e, l, m, r, g, rel)))
 
-def more(-env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m: Nat, +r: Nat, g: Le(l, m), st: Is(env, kn, n, es, l, r)) -> Is(env, kn, n, es, m, r):
+def more(-env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m: Nat, +r: Nat, g: {Nat.is_le(l, m) == True{} : Bool}, st: Is(env, kn, n, es, l, r)) -> Is(env, kn, n, es, m, r):
   (+xs, p) = st
   (q, rel) = p
   (xs, (q, En.rel.more(kn, xs, n, es, l, m, r, g, rel)))
@@ -77,7 +77,7 @@ def last(+n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +x: Nat, +l: Nat, +r: Nat, 
 def one(-k: By.Know, -s: Fa.Sym, -n: Nat, -es: List<&2, Nt.Exp>, -l: Nat, -r: Nat, h: En.Know.fits(k, s, n, es, l, r)) -> En.Rel([k], [s], n, es, l, r):
   (h, Unit{})
 
-def next(+l: Nat) -> Le(l, 1n+l):
+def next(+l: Nat) -> {Nat.is_le(l, 1n+l) == True{} : Bool}:
   K.le.succ(l, l, K.le.refl(l))
 
 # Instructions
@@ -103,7 +103,7 @@ def keep(+k: By.Know, +s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l
   En.know.up(k, s, n, es, e, l, l, r, K.le.refl(l), h)
 
 # two words for two levels, and three
-def two(+env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +f: Nt.Exp, +x: Nat, +y: Nat, +l: Nat, +m: Nat, +r: Nat, +g: Le(l, m), h: En.Near(e, x, m, r), i: En.Near(f, y, m, r), st: Is(env, kn, n, es, l, r)) ->
+def two(+env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +f: Nt.Exp, +x: Nat, +y: Nat, +l: Nat, +m: Nat, +r: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, h: En.Near(e, x, m, r), i: En.Near(f, y, m, r), st: Is(env, kn, n, es, l, r)) ->
   Is(L.pushes(Fa.Sym, [Fa.Sym.atom{Fl.Atom.loc{n}}, Fa.Sym.atom{Fl.Atom.loc{1n+n}}], env), By.Env.with(kn, [By.Know.at{x}, By.Know.at{y}]), 2n+n, Con{f, Con{e, es}}, m, r):
   adds(env, kn, 2n+n, Con{f, Con{e, es}}, m, r, [By.Know.at{x}, By.Know.at{y}], [Fa.Sym.atom{Fl.Atom.loc{n}}, Fa.Sym.atom{Fl.Atom.loc{1n+n}}],
     word(env, kn, 1n+n, Con{e, es}, f, m, m, r, K.le.refl(m), word(env, kn, n, es, e, l, m, r, g, st)),
@@ -203,40 +203,40 @@ def words.rel(ws: List<&2, Nt.Exp>, q: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +l: 
     case Con{_, _} 0n:
       match w:
 
-def words.loads(q: Nat, +l: Nat, +i: Nat, +r: Nat, few: Le(Nat.add(q, i), 16n)) -> Words(Sl.Exp.loads(q, l, i), q, 5n+r, 1n+l, r):
+def words.loads(q: Nat, +l: Nat, +i: Nat, +r: Nat, few: {Nat.is_le(Nat.add(q, i), 16n) == True{} : Bool}) -> Words(Sl.Exp.loads(q, l, i), q, 5n+r, 1n+l, r):
   match q:
     case 0n:
       Unit{}
     case 1n+(+p):
       +g = few
-      (En.near.load(l, i, r, Ca.few.i(p, i, g)), words.loads(p, l, 1n+i, r, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : Le(_, 16n); g : Le(Nat.add(p, 1n+i), 16n))))
+      (En.near.load(l, i, r, Ca.few.i(p, i, g)), words.loads(p, l, 1n+i, r, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : {Nat.is_le(_, 16n) == True{} : Bool}; g : {Nat.is_le(Nat.add(p, 1n+i), 16n) == True{} : Bool})))
 
-def less.four(+r: Nat) -> Le(1n+r, 5n+r):
+def less.four(+r: Nat) -> {Nat.is_le(1n+r, 5n+r) == True{} : Bool}:
   Li.lin([r], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.v{0n}}, {==}, {==})
 
-def more.i(+p: Nat, +i: Nat) -> Le(i, Nat.add(p, i)):
+def more.i(+p: Nat, +i: Nat) -> {Nat.is_le(i, Nat.add(p, i)) == True{} : Bool}:
   Li.lin([p, i], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
 
 # a local that is set costs less than a load
 def near.set(+i: Nat, +l: Nat, +r: Nat, h: Lt(i, l)) -> En.Near(Nt.Exp.loc{i}, 5n+r, l, r):
   (h, K.le.trans(1n+Nat.min(Lk.Uleb.room(U32.from_nat(i)), r), 1n+r, 5n+r, Fi.min.r(Lk.Uleb.room(U32.from_nat(i)), r), less.four(r)))
 
-def words.locs(q: Nat, +i: Nat, +l: Nat, +r: Nat, u: Le(Nat.add(q, i), l)) -> Words(Sl.Exp.locs(q, i, Nil{}), q, 5n+r, l, r):
+def words.locs(q: Nat, +i: Nat, +l: Nat, +r: Nat, u: {Nat.is_le(Nat.add(q, i), l) == True{} : Bool}) -> Words(Sl.Exp.locs(q, i, Nil{}), q, 5n+r, l, r):
   match q:
     case 0n:
       Unit{}
     case 1n+(+p):
       +g = u
-      (near.set(i, l, r, K.le.lt(i, l, K.le.trans(1n+i, 1n+Nat.add(p, i), l, more.i(p, i), g))), words.locs(p, 1n+i, l, r, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : Le(_, l); g : Le(Nat.add(p, 1n+i), l))))
+      (near.set(i, l, r, K.le.lt(i, l, K.le.trans(1n+i, 1n+Nat.add(p, i), l, more.i(p, i), g))), words.locs(p, 1n+i, l, r, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : {Nat.is_le(_, l) == True{} : Bool}; g : {Nat.is_le(Nat.add(p, 1n+i), l) == True{} : Bool})))
 
-def arm.words(f: Sl.Fields, +q: Nat, +l: Nat, +r: Nat, few: Le(Nat.add(q, 0n), 16n)) -> Words(Ca.Arm.words(f, q, l), q, 5n+r, Ca.Arm.l(f, q, l), r):
+def arm.words(f: Sl.Fields, +q: Nat, +l: Nat, +r: Nat, few: {Nat.is_le(Nat.add(q, 0n), 16n) == True{} : Bool}) -> Words(Ca.Arm.words(f, q, l), q, 5n+r, Ca.Arm.l(f, q, l), r):
   match f:
     case Sl.Fields.load{}:
       words.loads(q, l, 0n, r, few)
     case Sl.Fields.let{}:
       words.locs(q, 1n+l, Nat.add(q, 1n+l), r, K.le.refl(Nat.add(q, 1n+l)))
 
-def arm.l(f: Sl.Fields, +q: Nat, +l: Nat) -> Le(1n+l, Ca.Arm.l(f, q, l)):
+def arm.l(f: Sl.Fields, +q: Nat, +l: Nat) -> {Nat.is_le(1n+l, Ca.Arm.l(f, q, l)) == True{} : Bool}:
   match f:
     case Sl.Fields.load{}:
       K.le.refl(1n+l)
@@ -244,7 +244,7 @@ def arm.l(f: Sl.Fields, +q: Nat, +l: Nat) -> Le(1n+l, Ca.Arm.l(f, q, l)):
       more.i(q, 1n+l)
 
 # the fields of a constructor, whose word is the local l
-def arm(+f: Sl.Fields, +q: Nat, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r: Nat, +few: Le(Nat.add(q, 0n), 16n), st: Is(env, kn, n, es, l, r)) ->
+def arm(+f: Sl.Fields, +q: Nat, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r: Nat, +few: {Nat.is_le(Nat.add(q, 0n), 16n) == True{} : Bool}, st: Is(env, kn, n, es, l, r)) ->
   Is(Fa.Env.levels(q, 1n+n, env), By.Env.with(kn, By.Loads.know(q, r)), Nat.add(q, 1n+n), Ca.Arm.es(f, q, l, es), Ca.Arm.l(f, q, l), r):
   +e = {Nt.Exp.loc{l} : Nt.Exp}
   +m = Ca.Arm.l(f, q, l)
@@ -258,7 +258,7 @@ def arm(+f: Sl.Fields, +q: Nat, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat,
 # ------------------
 
 # with a constant
-def imm(+env: Fa.Env(), +kn: List<&2, By.Know>, -n: Nat, -es: List<&2, Nt.Exp>, -l: Nat, -r: Nat, +v: Fl.Val, h: Le(En.Imm(v), 8n), st: Is(env, kn, n, es, l, r)) ->
+def imm(+env: Fa.Env(), +kn: List<&2, By.Know>, -n: Nat, -es: List<&2, Nt.Exp>, -l: Nat, -r: Nat, +v: Fl.Val, h: {Nat.is_le(En.Imm(v), 8n) == True{} : Bool}, st: Is(env, kn, n, es, l, r)) ->
   Is(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.imm{v}}), By.Env.with(kn, [By.Know.imm{}]), n, es, l, r):
   adds(env, kn, n, es, l, r, [By.Know.imm{}], [Fa.Sym.atom{Fl.Atom.imm{v}}], st, (h, Unit{}))
 
@@ -296,7 +296,7 @@ def cut(+as: List<&2, Cd.Atom>, +env: Fa.Env(), +kn: List<&2, By.Know>, -n: Nat,
 # --------------------
 
 # one of the first locals, and a word of the cell that it points to
-def near.first(+r: Nat) -> Le(1n+Nat.min(1n, r), 2n):
+def near.first(+r: Nat) -> {Nat.is_le(1n+Nat.min(1n, r), 2n) == True{} : Bool}:
   Fi.min.l(1n, r)
 
 # the constants that a block knows, whatever its words are
@@ -307,7 +307,7 @@ def Const(k: By.Know, v: Fl.Val) -> Data:
     case By.Know.nil{}:
       {v == Fl.Val.nil{} : Fl.Val}
     case By.Know.imm{}:
-      Le(En.Imm(v), 8n)
+      {Nat.is_le(En.Imm(v), 8n) == True{} : Bool}
     case _:
       Empty
 

@@ -184,7 +184,7 @@ def hold.fits(as: List<&2, Fl.Atom>, +i: Nat, h: V.T(Fl.Atoms.hold(as, i))) -> H
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      hold.two(a, rest, Gc.Le(Nat.add(i, 1n+List.length(&2, Fl.Atom, rest)), Nt.Cell.limit()), Vh.hold.con(a, rest, i, h))
+      hold.two(a, rest, {Nat.is_le(Nat.add(i, 1n+List.length(&2, Fl.Atom, rest)), Nt.Cell.limit()) == True{} : Bool}, Vh.hold.con(a, rest, i, h))
 
 def two.fits(+a: Fl.Atom, +b: Fl.Atom, +h: H.True(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)))) -> H.True(Bool.and(Atom.is_bare(a), Atom.is_bare(b))):
   H.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), h)), atom.fits(b, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), h)))

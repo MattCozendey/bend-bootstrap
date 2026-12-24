@@ -50,7 +50,7 @@ def Reg.ok(w: Reg, r: Nat) -> Data:
     case Reg.global{}:
       Unit
     case Reg.local{h}:
-      Le(Lk.Uleb.room(h), r)
+      {Nat.is_le(Lk.Uleb.room(h), r) == True{} : Bool}
 
 # late: there may be new cells, and before a call the code pays By.Late for their p bytes
 def Some(late: Bool, p: Nat) -> Data:
@@ -62,8 +62,8 @@ def Some(late: Bool, p: Nat) -> Data:
 
 # o bytes are enough for p, as a constant and as an offset, and for the offsets of the next words
 def Pend(+o: Nat, +p: Nat) -> Data:
-  K.P2(Le(2n, o), K.P2(Le(Sc.Sleb.room(10n, 0, U32.from_nat(p)), o),
-    K.P2(Le(Lk.Uleb.room(U32.from_nat(p)), o), K.P2(Le(Lk.Uleb.room(U32.add(U32.from_nat(p), 8)), o), Le(Lk.Uleb.room(U32.add(U32.add(U32.from_nat(p), 8), 8)), o)))))
+  K.P2({Nat.is_le(2n, o) == True{} : Bool}, K.P2({Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(p)), o) == True{} : Bool},
+    K.P2({Nat.is_le(Lk.Uleb.room(U32.from_nat(p)), o) == True{} : Bool}, K.P2({Nat.is_le(Lk.Uleb.room(U32.add(U32.from_nat(p), 8)), o) == True{} : Bool}, {Nat.is_le(Lk.Uleb.room(U32.add(U32.add(U32.from_nat(p), 8), 8)), o) == True{} : Bool}))))
 
 # Words that are cheap to push
 # ----------------------------
@@ -76,7 +76,7 @@ def Idx(j: Nat) -> Nat:
 def Tree.cheap(x: Nt.Exp, +n: Nat) -> Data:
   match x:
     case Nt.Exp.loc{j}:
-      Le(100n+Nat.mul(3n, Idx(j)), n)
+      {Nat.is_le(100n+Nat.mul(3n, Idx(j)), n) == True{} : Bool}
     case _:
       Empty
 
@@ -84,11 +84,11 @@ def Tree.cheap(x: Nt.Exp, +n: Nat) -> Data:
 def Cheap(e: Nt.Exp, +n: Nat) -> Data:
   match e:
     case Nt.Exp.loc{j}:
-      Le(1n+Idx(j), n)
+      {Nat.is_le(1n+Idx(j), n) == True{} : Bool}
     case Nt.Exp.load{Nt.Exp.loc{j}, i}:
-      K.P2({Nat.is_lt(i, 16n) == True{} : Bool}, Le(5n+Idx(j), n))
+      K.P2({Nat.is_lt(i, 16n) == True{} : Bool}, {Nat.is_le(5n+Idx(j), n) == True{} : Bool})
     case Nt.Exp.imm{v}:
-      Le(Z(Em.Wd.put(v, Nil{})), n)
+      {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool}
     case Nt.Exp.if{o, +x, y, a, b}:
       K.P2({Nt.Exp.if{o, x, y, a, b} == Sl.Exp.tree(x) : Nt.Exp}, Tree.cheap(x, n))
     case _:
@@ -250,21 +250,21 @@ def All.ok(ps: List<&2, Pc>, +r: Nat, +o: Nat, +env: List<&2, Nat>) -> Data:
     case Nil{}:
       Unit
     case Con{Pc.num{hi, lo, n}, rest}:
-      K.P2(Le(Sc.Sleb.room(10n, hi, lo), n), All.ok(rest, r, o, env))
+      K.P2({Nat.is_le(Sc.Sleb.room(10n, hi, lo), n) == True{} : Bool}, All.ok(rest, r, o, env))
     case Con{Pc.word{v, n}, rest}:
-      K.P2(Le(Z(Em.Wd.put(v, Nil{})), n), All.ok(rest, r, o, env))
+      K.P2({Nat.is_le(Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool}, All.ok(rest, r, o, env))
     case Con{Pc.get{i}, rest}:
-      K.P2(Le(Lk.Uleb.room(i), r), All.ok(rest, r, o, env))
+      K.P2({Nat.is_le(Lk.Uleb.room(i), r) == True{} : Bool}, All.ok(rest, r, o, env))
     case Con{Pc.tee{i}, rest}:
-      K.P2(Le(Lk.Uleb.room(i), r), All.ok(rest, r, o, env))
+      K.P2({Nat.is_le(Lk.Uleb.room(i), r) == True{} : Bool}, All.ok(rest, r, o, env))
     case Con{Pc.bind{k, v}, rest}:
       K.P2({Lk.Uleb.room(U32.from_nat(k)) == Li.nth(env, v) : Nat}, All.ok(rest, r, o, env))
     case Con{Pc.load{a, n}, rest}:
-      K.P2(Le(Lk.Uleb.room(a), n), All.ok(rest, r, o, env))
+      K.P2({Nat.is_le(Lk.Uleb.room(a), n) == True{} : Bool}, All.ok(rest, r, o, env))
     case Con{Pc.store{a}, rest}:
-      K.P2(Le(Lk.Uleb.room(a), o), All.ok(rest, r, o, env))
+      K.P2({Nat.is_le(Lk.Uleb.room(a), o) == True{} : Bool}, All.ok(rest, r, o, env))
     case Con{Pc.jump{f, n}, rest}:
-      K.P2(Le(Sc.Fn.size(f), n), All.ok(rest, r, o, env))
+      K.P2({Nat.is_le(Sc.Fn.size(f), n) == True{} : Bool}, All.ok(rest, r, o, env))
     case Con{Pc.if{a, b}, rest}:
       K.P2(All.ok(a, r, o, env), K.P2(All.ok(b, r, o, env), All.ok(rest, r, o, env)))
     case Con{Pc.when{a}, rest}:
@@ -272,7 +272,7 @@ def All.ok(ps: List<&2, Pc>, +r: Nat, +o: Nat, +env: List<&2, Nat>) -> Data:
     case Con{Pc.exp{e, v}, rest}:
       K.P2(Cheap(e, Li.nth(env, v)), All.ok(rest, r, o, env))
     case Con{Pc.code{xs, v}, _}:
-      Le(Z(xs), Li.nth(env, v))
+      {Nat.is_le(Z(xs), Li.nth(env, v)) == True{} : Bool}
     case Con{_, rest}:
       All.ok(rest, r, o, env)
 
@@ -280,47 +280,47 @@ def All.ok(ps: List<&2, Pc>, +r: Nat, +o: Nat, +env: List<&2, Nat>) -> Data:
 # ----
 
 # a code of a bytes before x
-def lead(+a: Nat, +b: Nat, +x: Nat, +c: Nat, +z: Nat, h: Le(a, b), g: Le(x, Nat.add(c, z))) -> Le(Nat.add(a, x), Nat.add(Nat.add(b, c), z)):
+def lead(+a: Nat, +b: Nat, +x: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, x), Nat.add(Nat.add(b, c), z)) == True{} : Bool}:
   Li.lin([a, b, x, c, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==}, (h, (g, {==})))
 
 # two ways a and b, and then x; one way a, and then x
-def ways(+a: Nat, +ca: Nat, +b: Nat, +cb: Nat, +x: Nat, +c: Nat, +z: Nat, h: Le(a, Nat.add(ca, 0n)), i: Le(b, Nat.add(cb, 0n)), g: Le(x, Nat.add(c, z))) ->
-  Le(2n+Nat.add(a, 1n+Nat.add(b, 1n+x)), Nat.add(Nat.add(4n+Nat.add(ca, cb), c), z)):
+def ways(+a: Nat, +ca: Nat, +b: Nat, +cb: Nat, +x: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(a, Nat.add(ca, 0n)) == True{} : Bool}, i: {Nat.is_le(b, Nat.add(cb, 0n)) == True{} : Bool}, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) ->
+  {Nat.is_le(2n+Nat.add(a, 1n+Nat.add(b, 1n+x)), Nat.add(Nat.add(4n+Nat.add(ca, cb), c), z)) == True{} : Bool}:
   Li.lin([a, ca, b, cb, x, c, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}],
     Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.v{5n}}, Li.Ex.v{6n}}, {==}, (h, (i, (g, {==}))))
 
-def way(+a: Nat, +ca: Nat, +x: Nat, +c: Nat, +z: Nat, h: Le(a, Nat.add(ca, 0n)), g: Le(x, Nat.add(c, z))) -> Le(2n+Nat.add(a, 1n+x), Nat.add(Nat.add(3n+ca, c), z)):
+def way(+a: Nat, +ca: Nat, +x: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(a, Nat.add(ca, 0n)) == True{} : Bool}, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) -> {Nat.is_le(2n+Nat.add(a, 1n+x), Nat.add(Nat.add(3n+ca, c), z)) == True{} : Bool}:
   Li.lin([a, ca, x, c, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
     Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==}, (h, (g, {==})))
 
 # n bytes are enough for a before nothing: so they are before x
-def tail(+a: Nat, +n: Nat, +x: Nat, h: Le(Nat.add(a, 0n), n)) -> Le(Nat.add(a, x), Nat.add(n, x)):
+def tail(+a: Nat, +n: Nat, +x: Nat, h: {Nat.is_le(Nat.add(a, 0n), n) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, x), Nat.add(n, x)) == True{} : Bool}:
   Li.lin([a, n, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (h, {==}))
 
-def tail.le(+a: Nat, +n: Nat, +x: Nat, h: Le(a, n)) -> Le(3n+Nat.add(a, x), Nat.add(3n+n, x)):
+def tail.le(+a: Nat, +n: Nat, +x: Nat, h: {Nat.is_le(a, n) == True{} : Bool}) -> {Nat.is_le(3n+Nat.add(a, x), Nat.add(3n+n, x)) == True{} : Bool}:
   Li.lin([a, n, x], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}, (h, {==}))
 
-def goto.add(+a: Nat, +x: Nat, +c: Nat, +z: Nat, g: Le(x, Nat.add(c, z))) -> Le(1n+Nat.add(a, 1n+x), Nat.add(Nat.add(2n+a, c), z)):
+def goto.add(+a: Nat, +x: Nat, +c: Nat, +z: Nat, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, 1n+x), Nat.add(Nat.add(2n+a, c), z)) == True{} : Bool}:
   Li.lin([a, x, c, z], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==}, (g, {==}))
 
 # a code to the end
-def last(+a: Nat, +n: Nat, +c: Nat, +z: Nat, h: Le(a, n)) -> Le(a, Nat.add(Nat.add(n, c), z)):
+def last(+a: Nat, +n: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(a, n) == True{} : Bool}) -> {Nat.is_le(a, Nat.add(Nat.add(n, c), z)) == True{} : Bool}:
   Li.lin([a, n, c, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==}, (h, {==}))
 
 # Words
 # -----
 
-def ref.put(+hi: U32, f: Nt.Fn, +x: Is(), +n: Nat, h: Le(Z(Em.Ref.put(hi, f, Nil{})), n)) -> Le(Z(Em.Ref.put(hi, f, x)), Nat.add(n, Z(x))):
+def ref.put(+hi: U32, f: Nt.Fn, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Ref.put(hi, f, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.Ref.put(hi, f, x)), Nat.add(n, Z(x))) == True{} : Bool}:
   match f:
     case Nt.Fn.def{_, _, _}:
       tail(5n+Sc.High.size(hi), n, Z(x), h)
     case Nt.Fn.rt{+u}:
       tail(1n+Sc.Sleb.room(10n, hi, U32.from_nat(u)), n, Z(x), h)
 
-def const.put(+hi: U32, +lo: U32, +x: Is(), +n: Nat, h: Le(Z(Em.I64(hi, lo, Nil{})), n)) -> Le(Z(Em.I64(hi, lo, x)), Nat.add(n, Z(x))):
+def const.put(+hi: U32, +lo: U32, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.I64(hi, lo, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.I64(hi, lo, x)), Nat.add(n, Z(x))) == True{} : Bool}:
   tail(1n+Sc.Sleb.room(10n, hi, lo), n, Z(x), h)
 
-def ptr.put(c: Nt.Cell, +d: Bool, +a: U32, +x: Is(), +n: Nat, h: Le(Z(Em.Ptr.put(c, d, a, Nil{})), n)) -> Le(Z(Em.Ptr.put(c, d, a, x)), Nat.add(n, Z(x))):
+def ptr.put(c: Nt.Cell, +d: Bool, +a: U32, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Ptr.put(c, d, a, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.Ptr.put(c, d, a, x)), Nat.add(n, Z(x))) == True{} : Bool}:
   match c:
     case Nt.Cell.ctor{_, _}:
       tail(11n, n, Z(x), h)
@@ -336,7 +336,7 @@ def ptr.put(c: Nt.Cell, +d: Bool, +a: U32, +x: Is(), +n: Nat, h: Le(Z(Em.Ptr.put
       const.put(Em.Hi(Em.Kind.frame(), Em.Wd.ptr.flags(d, 0n)), a, x, n, h)
 
 # a word that has n bytes before nothing
-def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: Le(Z(Em.Wd.put(v, Nil{})), n)) -> Le(Z(Em.Wd.put(v, x)), Nat.add(n, Z(x))):
+def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.Wd.put(v, x)), Nat.add(n, Z(x))) == True{} : Bool}:
   match v:
     case Nt.Wd.ptr{+c, +d, +a}:
       ptr.put(c, d, Em.Eight(a), x, n, h)
@@ -389,7 +389,7 @@ def no.less(-G: Type, j: Nat, h: {Nat.is_lt(j, 0n) == True{} : Bool}) -> G:
       K.ff(G, h)
 
 # the offset of one of the first 16 words of a cell
-def near(i: Nat, h: {Nat.is_lt(i, 16n) == True{} : Bool}) -> Le(Lk.Uleb.room(Em.Eight(i)), 1n):
+def near(i: Nat, h: {Nat.is_lt(i, 16n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(Em.Eight(i)), 1n) == True{} : Bool}:
   match i:
     case 0n:
       {==}
@@ -424,22 +424,22 @@ def near(i: Nat, h: {Nat.is_lt(i, 16n) == True{} : Bool}) -> Le(Lk.Uleb.room(Em.
     case 15n:
       {==}
     case 16n++j:
-      no.less(Le(Lk.Uleb.room(Em.Eight(16n+j)), 1n), j, h)
+      no.less({Nat.is_le(Lk.Uleb.room(Em.Eight(16n+j)), 1n) == True{} : Bool}, j, h)
 
 def none(-G: Type, h: Empty) -> G:
   match h:
 
-def loc.put(+r: Nat, +n: Nat, +z: Nat, h: Le(1n+r, n)) -> Le(1n+Nat.add(r, z), Nat.add(n, z)):
+def loc.put(+r: Nat, +n: Nat, +z: Nat, h: {Nat.is_le(1n+r, n) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(r, z), Nat.add(n, z)) == True{} : Bool}:
   Li.lin([r, n, z], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (h, {==}))
 
-def load.put(+r: Nat, +o: Nat, +n: Nat, +z: Nat, k: Le(o, 1n), g: Le(5n+r, n)) -> Le(1n+Nat.add(r, 3n+Nat.add(o, z)), Nat.add(n, z)):
+def load.put(+r: Nat, +o: Nat, +n: Nat, +z: Nat, k: {Nat.is_le(o, 1n) == True{} : Bool}, g: {Nat.is_le(5n+r, n) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(r, 3n+Nat.add(o, z)), Nat.add(n, z)) == True{} : Bool}:
   Li.lin([r, o, n, z], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==}, (k, (g, {==})))
 
 # an array as a tree
-def five(+x: U32) -> Le(Lk.Uleb.room(x), 5n):
+def five(+x: U32) -> {Nat.is_le(Lk.Uleb.room(x), 5n) == True{} : Bool}:
   Sm.room.le(5n, x)
 
-def tree.put(x: Nt.Exp, +n: Nat, at: Em.At, +c: Is(), h: Tree.cheap(x, n)) -> Le(Z(Em.Exp.put(Sl.Exp.tree(x), at, c)), Nat.add(n, Z(c))):
+def tree.put(x: Nt.Exp, +n: Nat, at: Em.At, +c: Is(), h: Tree.cheap(x, n)) -> {Nat.is_le(Z(Em.Exp.put(Sl.Exp.tree(x), at, c)), Nat.add(n, Z(c))) == True{} : Bool}:
   match x at:
     case Nt.Exp.loc{+j} Em.At{+t, _}:
       +i = Idx(j)
@@ -461,7 +461,7 @@ def tree.put(x: Nt.Exp, +n: Nat, at: Em.At, +c: Is(), h: Tree.cheap(x, n)) -> Le
       match h:
 
 # a cheap word
-def exp.put(e: Nt.Exp, +n: Nat, +at: Em.At, +x: Is(), h: Cheap(e, n)) -> Le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))):
+def exp.put(e: Nt.Exp, +n: Nat, +at: Em.At, +x: Is(), h: Cheap(e, n)) -> {Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}:
   match e:
     case Nt.Exp.loc{+j}:
       loc.put(Idx(j), n, Z(x), h)
@@ -471,66 +471,66 @@ def exp.put(e: Nt.Exp, +n: Nat, +at: Em.At, +x: Is(), h: Cheap(e, n)) -> Le(Z(Em
       (k, g) = h
       load.put(Idx(j), Lk.Uleb.room(Em.Eight(i)), n, Z(x), near(i, k), g)
     case Nt.Exp.load{Nt.Exp.imm{+v}, +i}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.imm{v}, i}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.imm{v}, i}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.load{Nt.Exp.reg{+v}, +i}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.reg{v}, i}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.reg{v}, i}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.load{Nt.Exp.load{+y, +j}, +i}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.load{y, j}, i}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.load{y, j}, i}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.load{Nt.Exp.field{+k, +y, +j}, +i}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.field{k, y, j}, i}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.field{k, y, j}, i}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.load{Nt.Exp.byte{+y, +z}, +i}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.byte{y, z}, i}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.byte{y, z}, i}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.load{Nt.Exp.op{+o, +y, +z}, +i}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.op{o, y, z}, i}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.op{o, y, z}, i}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.load{Nt.Exp.if{+o, +y, +z, +a, +b}, +i}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.if{o, y, z, a, b}, i}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.if{o, y, z, a, b}, i}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.reg{+v}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.reg{v}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.reg{v}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.field{+k, +y, +j}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.field{k, y, j}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.field{k, y, j}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.byte{+y, +z}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.byte{y, z}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.byte{y, z}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.op{+o, +y, +z}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.op{o, y, z}, at, x)), Nat.add(n, Z(x))), h)
+      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.op{o, y, z}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
     case Nt.Exp.if{+o, +y, +z, +a, +b}:
       (+e2, g) = h
-      %Equal.sym(Nt.Exp, Nt.Exp.if{o, y, z, a, b}, Sl.Exp.tree(y), e2) : Le(Z(Em.Exp.put(_, at, x)), Nat.add(n, Z(x)))
+      %Equal.sym(Nt.Exp, Nt.Exp.if{o, y, z, a, b}, Sl.Exp.tree(y), e2) : {Nat.is_le(Z(Em.Exp.put(_, at, x)), Nat.add(n, Z(x))) == True{} : Bool}
       tree.put(y, n, at, x, g)
 
-def over(+a: Nat, +x: Nat) -> Le(x, Nat.add(a, x)):
+def over(+a: Nat, +x: Nat) -> {Nat.is_le(x, Nat.add(a, x)) == True{} : Bool}:
   Li.lin([a, x], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
 
 # what new cells of p bytes take before a call
-def save.add(+h: Nat, +r: Nat, +q: Nat, +o: Nat, +z: Nat, e: Le(h, r), g: Le(q, o)) -> Le(1n+Nat.add(h, 1n+Nat.add(q, 3n+z)), Nat.add(5n+Nat.add(r, o), z)):
+def save.add(+h: Nat, +r: Nat, +q: Nat, +o: Nat, +z: Nat, e: {Nat.is_le(h, r) == True{} : Bool}, g: {Nat.is_le(q, o) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(h, 1n+Nat.add(q, 3n+z)), Nat.add(5n+Nat.add(r, o), z)) == True{} : Bool}:
   Li.lin([h, r, q, o, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{4n}}}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}, {==}, (e, (g, {==})))
 
-def save.if(b: Bool, +h: U32, +r: Nat, +o: Nat, +p: Nat, +x: Is(), e: Le(Lk.Uleb.room(h), r), g: Le(Sc.Sleb.room(10n, 0, U32.from_nat(p)), o)) -> Le(Z(Em.Hp.save.if(b, h, U32.from_nat(p), x)), Nat.add(5n+Nat.add(r, o), Z(x))):
+def save.if(b: Bool, +h: U32, +r: Nat, +o: Nat, +p: Nat, +x: Is(), e: {Nat.is_le(Lk.Uleb.room(h), r) == True{} : Bool}, g: {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(p)), o) == True{} : Bool}) -> {Nat.is_le(Z(Em.Hp.save.if(b, h, U32.from_nat(p), x)), Nat.add(5n+Nat.add(r, o), Z(x))) == True{} : Bool}:
   match b:
     case True{}:
       over(5n+Nat.add(r, o), Z(x))
     case False{}:
       save.add(Lk.Uleb.room(h), r, Sc.Sleb.room(10n, 0, U32.from_nat(p)), o, Z(x), e, g)
 
-def save.put(w: Reg, +r: Nat, +o: Nat, late: Bool, +p: Nat, +x: Is(), reg: Reg.ok(w, r), some: Some(late, p), pend: Pend(o, p)) -> Le(Z(Em.Hp.save(Reg.hp(w, p), x)), Nat.add(By.Late(late, r, o), Z(x))):
+def save.put(w: Reg, +r: Nat, +o: Nat, late: Bool, +p: Nat, +x: Is(), reg: Reg.ok(w, r), some: Some(late, p), pend: Pend(o, p)) -> {Nat.is_le(Z(Em.Hp.save(Reg.hp(w, p), x)), Nat.add(By.Late(late, r, o), Z(x))) == True{} : Bool}:
   match w late:
     case Reg.global{} +c:
       over(By.Late(c, r, o), Z(x))
     case Reg.local{+h} False{}:
-      %Equal.sym(Nat, p, 0n, some) : Le(Z(Em.Hp.save(Reg.hp(Reg.local{h}, _), x)), Z(x))
+      %Equal.sym(Nat, p, 0n, some) : {Nat.is_le(Z(Em.Hp.save(Reg.hp(Reg.local{h}, _), x)), Z(x)) == True{} : Bool}
       K.le.refl(Z(x))
     case Reg.local{+h} True{}:
       (_, q) = pend
       (g, _) = q
       save.if(U32.is_zero(U32.from_nat(p)), h, r, o, p, x, reg, g)
 
-def back.put(w: Reg, +r: Nat, -p: Nat, +x: Is(), reg: Reg.ok(w, r)) -> Le(Z(Em.Hp.load(Reg.hp(w, p), x)), Nat.add(3n+r, Z(x))):
+def back.put(w: Reg, +r: Nat, -p: Nat, +x: Is(), reg: Reg.ok(w, r)) -> {Nat.is_le(Z(Em.Hp.load(Reg.hp(w, p), x)), Nat.add(3n+r, Z(x))) == True{} : Bool}:
   match w:
     case Reg.global{}:
       over(3n+r, Z(x))
     case Reg.local{+h}:
       tail.le(Lk.Uleb.room(h), r, Z(x), reg)
 
-def fill.put(w: Reg, +x: Is()) -> Le(Z(Em.Hp.fill(Reg.hp(w, 0n), x)), Z(x)):
+def fill.put(w: Reg, +x: Is()) -> {Nat.is_le(Z(Em.Hp.fill(Reg.hp(w, 0n), x)), Z(x)) == True{} : Bool}:
   match w:
     case Reg.global{}:
       K.le.refl(Z(x))
@@ -540,16 +540,16 @@ def fill.put(w: Reg, +x: Is()) -> Le(Z(Em.Hp.fill(Reg.hp(w, 0n), x)), Z(x)):
 # All pieces
 # ----------
 
-def front(+q: Nat, +b: Nat, +x: Nat, +c: Nat, +z: Nat, h: Le(q, Nat.add(b, x)), g: Le(x, Nat.add(c, z))) -> Le(q, Nat.add(Nat.add(b, c), z)):
+def front(+q: Nat, +b: Nat, +x: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(q, Nat.add(b, x)) == True{} : Bool}, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) -> {Nat.is_le(q, Nat.add(Nat.add(b, c), z)) == True{} : Bool}:
   Li.lin([q, b, x, c, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==}, (h, (g, {==})))
 
-def same.le(+a: Nat, -b: Nat, e: {a == b : Nat}) -> Le(a, b):
-  %e : Le(a, _)
+def same.le(+a: Nat, -b: Nat, e: {a == b : Nat}) -> {Nat.is_le(a, b) == True{} : Bool}:
+  %e : {Nat.is_le(a, _) == True{} : Bool}
   K.le.refl(a)
 
 # FACT: the code of the pieces has at most the bytes that they cost
 def all(ps: List<&2, Pc>, +r: Nat, +o: Nat, +late: Bool, +t: U32, +w: Reg, +p: Nat, +vs: List<&2, Nat>, +reg: Reg.ok(w, r), +some: Some(late, p), +pend: Pend(o, p), +x: Is(), ok: All.ok(ps, r, o, Con{By.Late(late, r, o), Con{r, Con{o, vs}}})) ->
-  Le(Z(Put.all(ps, t, w, p, x)), Nat.add(Li.ev(Cost.all(ps), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x))):
+  {Nat.is_le(Z(Put.all(ps, t, w, p, x)), Nat.add(Li.ev(Cost.all(ps), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x))) == True{} : Bool}:
   match ps:
     case Nil{}:
       K.le.refl(Z(x))

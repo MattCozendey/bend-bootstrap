@@ -51,7 +51,7 @@ def calm.few(late: Bool, -m: Nat, h: Lt(m, 4n)) -> Calm(late, m):
     case True{}:
       h
 
-def calm.le(late: Bool, +m: Nat, +q: Nat, h: Calm(late, m), g: Le(q, m)) -> Calm(late, q):
+def calm.le(late: Bool, +m: Nat, +q: Nat, h: Calm(late, m), g: {Nat.is_le(q, m) == True{} : Bool}) -> Calm(late, q):
   match late:
     case False{}:
       Unit{}
@@ -173,14 +173,14 @@ def ret.few(d: Cd.Code, e: By.Ok(By.Code.is_ret(d))) -> Lt(By.Code.saves(d), 4n)
     case Cd.Code.stuck{}:
       K.ff(Lt(By.Code.saves(Cd.Code.stuck{}), 4n), e)
 
-def least.l(+a: Nat, +b: Nat, +c: Nat) -> Le(a, Nat.add(c, Nat.add(a, b))):
+def least.l(+a: Nat, +b: Nat, +c: Nat) -> {Nat.is_le(a, Nat.add(c, Nat.add(a, b))) == True{} : Bool}:
   Li.lin([a, b, c], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==})
 
-def least.r(+a: Nat, +b: Nat, +c: Nat) -> Le(b, Nat.add(c, Nat.add(a, b))):
+def least.r(+a: Nat, +b: Nat, +c: Nat) -> {Nat.is_le(b, Nat.add(c, Nat.add(a, b))) == True{} : Bool}:
   Li.lin([a, b, c], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==})
 
-def room(+r: Nat, few: Lt(r, 16n)) -> Le(Nat.add(r, 0n), 16n):
-  %Equal.sym(Nat, Nat.add(r, 0n), r, K.add.zero(r)) : Le(_, 16n)
+def room(+r: Nat, few: Lt(r, 16n)) -> {Nat.is_le(Nat.add(r, 0n), 16n) == True{} : Bool}:
+  %Equal.sym(Nat, Nat.add(r, 0n), r, K.add.zero(r)) : {Nat.is_le(_, 16n) == True{} : Bool}
   K.lt.weak(r, 16n, few)
 
 # The induction

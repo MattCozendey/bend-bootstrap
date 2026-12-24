@@ -77,19 +77,19 @@ def at.old(+n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +i: Nat, h: Lt(i, n)) -> 
 def Near(e: Nt.Exp, +n: Nat, +l: Nat, +r: Nat) -> Data:
   match e:
     case Nt.Exp.loc{+j}:
-      K.P2(Lt(j, l), Le(1n+Nat.min(Pi.Idx(j), r), n))
+      K.P2(Lt(j, l), {Nat.is_le(1n+Nat.min(Pi.Idx(j), r), n) == True{} : Bool})
     case Nt.Exp.load{Nt.Exp.loc{+j}, i}:
-      K.P2(Lt(j, l), K.P2(Lt(i, 16n), Le(5n+Nat.min(Pi.Idx(j), r), n)))
+      K.P2(Lt(j, l), K.P2(Lt(i, 16n), {Nat.is_le(5n+Nat.min(Pi.Idx(j), r), n) == True{} : Bool}))
     case Nt.Exp.imm{v}:
-      Le(Pi.Z(Em.Wd.put(v, Nil{})), n)
+      {Nat.is_le(Pi.Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool}
     case _:
       Empty
 
-def lt.up(+j: Nat, +l: Nat, +m: Nat, g: Le(l, m), h: Lt(j, l)) -> Lt(j, m):
+def lt.up(+j: Nat, +l: Nat, +m: Nat, g: {Nat.is_le(l, m) == True{} : Bool}, h: Lt(j, l)) -> Lt(j, m):
   K.lt.le.lt(j, l, m, h, g)
 
 # with more locals
-def near.up(e: Nt.Exp, -n: Nat, +l: Nat, +m: Nat, -r: Nat, g: Le(l, m), h: Near(e, n, l, r)) -> Near(e, n, m, r):
+def near.up(e: Nt.Exp, -n: Nat, +l: Nat, +m: Nat, -r: Nat, g: {Nat.is_le(l, m) == True{} : Bool}, h: Near(e, n, l, r)) -> Near(e, n, m, r):
   match e:
     case Nt.Exp.loc{+j}:
       (a, b) = h
@@ -150,7 +150,7 @@ def Know.fits(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{v}}:
       {v == Fl.Val.nil{} : Fl.Val}
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{v}}:
-      Le(Imm(v), 8n)
+      {Nat.is_le(Imm(v), 8n) == True{} : Bool}
     case _ _:
       Empty
 
@@ -164,12 +164,12 @@ def Rel(kn: List<&2, By.Know>, xs: List<&2, Fa.Sym>, +n: Nat, +es: List<&2, Nt.E
       Empty
 
 # it stays so with one value more, and with more locals
-def at.up(+i: Nat, +x: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, g: Le(l, m), h: K.P2(Lt(i, n), Near(At(n, es, i), x, l, r))) ->
+def at.up(+i: Nat, +x: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, g: {Nat.is_le(l, m) == True{} : Bool}, h: K.P2(Lt(i, n), Near(At(n, es, i), x, l, r))) ->
   K.P2(Lt(i, 1n+n), Near(At(1n+n, Con{e, es}, i), x, m, r)):
   (+a, b) = h
   (K.lt.le.lt(i, n, 1n+n, a, K.le.succ(n, n, K.le.refl(n))), (%Equal.sym(Nt.Exp, At(1n+n, Con{e, es}, i), At(n, es, i), at.old(n, es, e, i, a)) : Near(_, x, m, r); near.up(At(n, es, i), x, l, m, r, g, b) : Near(At(1n+n, Con{e, es}, i), x, m, r)))
 
-def know.up(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, +g: Le(l, m), h: Know.fits(k, s, n, es, l, r)) -> Know.fits(k, s, 1n+n, Con{e, es}, m, r):
+def know.up(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, h: Know.fits(k, s, n, es, l, r)) -> Know.fits(k, s, 1n+n, Con{e, es}, m, r):
   match k s:
     case By.Know.at{+x} Fa.Sym.atom{Fl.Atom.loc{+i}}:
       at.up(i, x, n, es, e, l, m, r, g, h)
@@ -204,7 +204,7 @@ def know.up(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +
     case By.Know.imm{} Fa.Sym.list{_, _, _}:
       match h:
 
-def rel.up(kn: List<&2, By.Know>, xs: List<&2, Fa.Sym>, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, +g: Le(l, m), h: Rel(kn, xs, n, es, l, r)) -> Rel(kn, xs, 1n+n, Con{e, es}, m, r):
+def rel.up(kn: List<&2, By.Know>, xs: List<&2, Fa.Sym>, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, h: Rel(kn, xs, n, es, l, r)) -> Rel(kn, xs, 1n+n, Con{e, es}, m, r):
   match kn xs:
     case Nil{} Nil{}:
       Unit{}
@@ -216,7 +216,7 @@ def rel.up(kn: List<&2, By.Know>, xs: List<&2, Fa.Sym>, +n: Nat, +es: List<&2, N
     case Con{_, _} Nil{}:
       match h:
 
-def know.more(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m: Nat, +r: Nat, +g: Le(l, m), h: Know.fits(k, s, n, es, l, r)) -> Know.fits(k, s, n, es, m, r):
+def know.more(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m: Nat, +r: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, h: Know.fits(k, s, n, es, l, r)) -> Know.fits(k, s, n, es, m, r):
   match k s:
     case By.Know.at{+x} Fa.Sym.atom{Fl.Atom.loc{+i}}:
       (a, b) = h
@@ -253,7 +253,7 @@ def know.more(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m
     case By.Know.imm{} Fa.Sym.list{_, _, _}:
       match h:
 
-def rel.more(kn: List<&2, By.Know>, xs: List<&2, Fa.Sym>, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m: Nat, +r: Nat, +g: Le(l, m), h: Rel(kn, xs, n, es, l, r)) -> Rel(kn, xs, n, es, m, r):
+def rel.more(kn: List<&2, By.Know>, xs: List<&2, Fa.Sym>, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m: Nat, +r: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, h: Rel(kn, xs, n, es, l, r)) -> Rel(kn, xs, n, es, m, r):
   match kn xs:
     case Nil{} Nil{}:
       Unit{}
@@ -324,34 +324,34 @@ def atom.fits(a: Cd.Atom, +kn: List<&2, By.Know>, +xs: List<&2, Fa.Sym>, -n: Nat
     case Cd.Atom.bad{}:
       {==}
 
-def lab.imm(v: Fl.Val, h: {Val.is_lab(v) == True{} : Bool}) -> Le(Imm(v), 7n):
+def lab.imm(v: Fl.Val, h: {Val.is_lab(v) == True{} : Bool}) -> {Nat.is_le(Imm(v), 7n) == True{} : Bool}:
   match v:
     case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
-      K.ff(Le(Imm(Fl.Val.rfl{}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.rfl{}), 7n) == True{} : Bool}, h)
     case Fl.Val.opq{}:
-      K.ff(Le(Imm(Fl.Val.opq{}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.opq{}), 7n) == True{} : Bool}, h)
     case Fl.Val.tup{+q, +a, +b}:
-      K.ff(Le(Imm(Fl.Val.tup{q, a, b}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.tup{q, a, b}), 7n) == True{} : Bool}, h)
     case Fl.Val.ctor{+a, +b}:
-      K.ff(Le(Imm(Fl.Val.ctor{a, b}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.ctor{a, b}), 7n) == True{} : Bool}, h)
     case Fl.Val.nat{+v}:
-      K.ff(Le(Imm(Fl.Val.nat{v}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.nat{v}), 7n) == True{} : Bool}, h)
     case Fl.Val.u32{+v}:
-      K.ff(Le(Imm(Fl.Val.u32{v}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.u32{v}), 7n) == True{} : Bool}, h)
     case Fl.Val.word{+m, +w}:
-      K.ff(Le(Imm(Fl.Val.word{m, w}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.word{m, w}), 7n) == True{} : Bool}, h)
     case Fl.Val.odd{+v}:
-      K.ff(Le(Imm(Fl.Val.odd{v}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.odd{v}), 7n) == True{} : Bool}, h)
     case Fl.Val.fun{+a, +b}:
-      K.ff(Le(Imm(Fl.Val.fun{a, b}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.fun{a, b}), 7n) == True{} : Bool}, h)
     case Fl.Val.exp{+a, +b}:
-      K.ff(Le(Imm(Fl.Val.exp{a, b}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.exp{a, b}), 7n) == True{} : Bool}, h)
     case Fl.Val.nil{}:
-      K.ff(Le(Imm(Fl.Val.nil{}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.nil{}), 7n) == True{} : Bool}, h)
     case Fl.Val.con{+a, +b}:
-      K.ff(Le(Imm(Fl.Val.con{a, b}), 7n), h)
+      K.ff({Nat.is_le(Imm(Fl.Val.con{a, b}), 7n) == True{} : Bool}, h)
 
 # so the word that Select pushes for it is as cheap as its price
 def know.cheap(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, -l: Nat, -r: Nat, h: Know.fits(k, s, n, es, l, r)) -> Near(Sl.Atom.exp(Sl.Env{n, es}, Fa.Sym.at(s)), By.Price(k, r), l, r):
@@ -380,7 +380,7 @@ def know.cheap(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, -l: Nat, -
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match h:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      %Equal.sym(Fl.Val, v, Fl.Val.nil{}, h) : Le(Imm(_), 7n)
+      %Equal.sym(Fl.Val, v, Fl.Val.nil{}, h) : {Nat.is_le(Imm(_), 7n) == True{} : Bool}
       {==}
     case By.Know.nil{} Fa.Sym.list{_, _, _}:
       match h:
@@ -404,7 +404,7 @@ def near.load(+l: Nat, +i: Nat, +r: Nat, h: Lt(i, 16n)) -> Near(Nt.Exp.load{Nt.E
 # While the function stays in its class z, the price is the real one
 # ------------------------------------------------------------------
 
-def min.same(a: Nat, b: Nat, h: Le(a, b)) -> {Nat.min(a, b) == a : Nat}:
+def min.same(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.min(a, b) == a : Nat}:
   match a b:
     case 0n _:
       {==}
@@ -413,21 +413,21 @@ def min.same(a: Nat, b: Nat, h: Le(a, b)) -> {Nat.min(a, b) == a : Nat}:
     case 1n+(+p) 1n+(+q):
       Equal.cong(Nat, Nat, x => 1n+x, Nat.min(p, q), p, min.same(p, q, h))
 
-def idx.min(+z: Fi.Cls, +j: Nat, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, g: Fi.Ok(Fi.Go(z, m, t, w)), u: Le(l, m), a: Lt(j, l)) -> {Nat.min(Pi.Idx(j), Fi.Cls.r(z)) == Pi.Idx(j) : Nat}:
+def idx.min(+z: Fi.Cls, +j: Nat, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, g: Fi.Ok(Fi.Go(z, m, t, w)), u: {Nat.is_le(l, m) == True{} : Bool}, a: Lt(j, l)) -> {Nat.min(Pi.Idx(j), Fi.Cls.r(z)) == Pi.Idx(j) : Nat}:
   min.same(Pi.Idx(j), Fi.Cls.r(z), Fi.dx.le(z, j, m, t, w, g, K.le.trans(j, l, m, K.lt.weak(j, l, a), u)))
 
-def real(e: Nt.Exp, +n: Nat, +l: Nat, +z: Fi.Cls, +m: Nat, +t: U32, +w: Pi.Reg, g: Fi.Ok(Fi.Go(z, m, t, w)), u: Le(l, m), h: Near(e, n, l, Fi.Cls.r(z))) -> Pi.Cheap(e, n):
+def real(e: Nt.Exp, +n: Nat, +l: Nat, +z: Fi.Cls, +m: Nat, +t: U32, +w: Pi.Reg, g: Fi.Ok(Fi.Go(z, m, t, w)), u: {Nat.is_le(l, m) == True{} : Bool}, h: Near(e, n, l, Fi.Cls.r(z))) -> Pi.Cheap(e, n):
   match e:
     case Nt.Exp.loc{+j}:
       (a, b) = h
-      %idx.min(z, j, l, m, t, w, g, u, a) : Le(1n+_, n)
+      %idx.min(z, j, l, m, t, w, g, u, a) : {Nat.is_le(1n+_, n) == True{} : Bool}
       b
     case Nt.Exp.imm{_}:
       h
     case Nt.Exp.load{Nt.Exp.loc{+j}, _}:
       (a, c) = h
       (i, b) = c
-      (i, (%idx.min(z, j, l, m, t, w, g, u, a) : Le(5n+_, n); b : Le(5n+Pi.Idx(j), n)))
+      (i, (%idx.min(z, j, l, m, t, w, g, u, a) : {Nat.is_le(5n+_, n) == True{} : Bool}; b : {Nat.is_le(5n+Pi.Idx(j), n) == True{} : Bool}))
     case Nt.Exp.load{Nt.Exp.imm{_}, _}:
       match h:
     case Nt.Exp.load{Nt.Exp.reg{_}, _}:

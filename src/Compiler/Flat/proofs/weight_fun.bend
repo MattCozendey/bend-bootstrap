@@ -33,13 +33,13 @@ def Near.cost(+c: Cd.Code, y: By.Know, +z: Pc.Size) -> Nat:
   Pc.Cost(c, z, [y, Near(), By.Know.nil{}], 2n, False{})
 
 def Body(+s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size) -> Type:
-  @+y: By.Know -> Pc.Is.env(s, y, z) -> Le(Nat.add(320n, Nat.add(Near.cost(c, y, z), Pc.Charge(s))), Nat.add(w, Near.pot(s, z)))
+  @+y: By.Know -> Pc.Is.env(s, y, z) -> {Nat.is_le(Nat.add(320n, Nat.add(Near.cost(c, y, z), Pc.Charge(s))), Nat.add(w, Near.pot(s, z))) == True{} : Bool}
 
 def Bodies(+s: List<&2, Bool>, +c: Cd.Code, +w: Nat) -> Type:
   Sigma<&1, &1, Body(s, c, w, Pc.Size.small{}), _ => Sigma<&1, &1, Body(s, c, w, Pc.Size.mid{}), _ => Body(s, c, w, Pc.Size.large{})>>
 
 # the block of a function is no larger than its three forms
-def block.le(c: Cd.Code, +dead: Bool, +env: List<&2, By.Know>, +nw: Nat, +k: Nat, +x: Nat, +y: Nat, +z: Nat) -> Le(By.Block.cost(Nv.Fun.code(dead, c), env, nw, k, x, y, z), By.Fun.cost(nw, x, y, z)):
+def block.le(c: Cd.Code, +dead: Bool, +env: List<&2, By.Know>, +nw: Nat, +k: Nat, +x: Nat, +y: Nat, +z: Nat) -> {Nat.is_le(By.Block.cost(Nv.Fun.code(dead, c), env, nw, k, x, y, z), By.Fun.cost(nw, x, y, z)) == True{} : Bool}:
   match c:
     case Cd.Code.stuck{}:
       +a = Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))
@@ -97,7 +97,7 @@ def Value(+dead: Bool, +c: Cd.Code) -> Cd.Code:
 
 # with no environment list the function is a constant
 def value.nil(s: List<&2, Bool>, z: Pc.Size, late: Bool, +dead: Bool, +c: Cd.Code, +w: Nat, +k: Nat, near: Bodies(s, c, w), st0: Pc.State(k, late, z)) ->
-  Le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [By.Know.nil{}], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))):
+  {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [By.Know.nil{}], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}:
   match s z late:
     case Nil{} Pc.Size.small{} False{}:
       (n1, n2) = near
@@ -306,7 +306,7 @@ def value.nil(s: List<&2, Bool>, z: Pc.Size, late: Bool, +dead: Bool, +c: Cd.Cod
 
 # else it is a cell with the list
 def value.held(e: By.Know, z: Pc.Size, late: Bool, +b0: Bool, +s0: List<&2, Bool>, +dead: Bool, +c: Cd.Code, +w: Nat, +k: Nat, near: Bodies(Con{b0, s0}, c, w), env0: Pc.Is.list(e, z), st0: Pc.State(k, late, z)) ->
-  Le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z))):
+  {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z))) == True{} : Bool}:
   match e z late:
     case By.Know.at{+v} Pc.Size.small{} False{}:
       (n1, n2) = near
@@ -521,21 +521,21 @@ def value.held(e: By.Know, z: Pc.Size, late: Bool, +b0: Bool, +s0: List<&2, Bool
     case By.Know.nil{} +z0 +late0:
       value.nil(Con{b0, s0}, z0, late0, dead, c, w, k, near, st0)
     case By.Know.lab{} +z0 +late0:
-      K.ff(Le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z0, [By.Know.lab{}], k, late0), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z0))), env0)
+      K.ff({Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z0, [By.Know.lab{}], k, late0), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z0))) == True{} : Bool}, env0)
     case By.Know.imm{} +z0 +late0:
-      K.ff(Le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z0, [By.Know.imm{}], k, late0), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z0))), env0)
+      K.ff({Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z0, [By.Know.imm{}], k, late0), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z0))) == True{} : Bool}, env0)
 
 def value.any(s: List<&2, Bool>, +e: By.Know, +z: Pc.Size, +late: Bool, +dead: Bool, +c: Cd.Code, +w: Nat, +k: Nat, near: Bodies(s, c, w), env: Pc.Is.env(s, e, z), st: Pc.State(k, late, z)) ->
-  Le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))):
+  {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}:
   match s:
     case Nil{}:
-      %Equal.sym(By.Know, e, By.Know.nil{}, env) : Le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [_], k, late), 0n))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Nil{}, z)))
+      %Equal.sym(By.Know, e, By.Know.nil{}, env) : {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [_], k, late), 0n))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Nil{}, z))) == True{} : Bool}
       value.nil(Nil{}, z, late, dead, c, w, k, near, st)
     case Con{+b0, +s0}:
       value.held(e, z, late, b0, s0, dead, c, w, k, near, env, st)
 
 def value.at(+s: List<&2, Bool>, +e: By.Know, +z: Pc.Size, +late: Bool, +dead: Bool, +c: Cd.Code, +w: Nat, +k: Nat, near: Bodies(s, c, w), h: K.P2(Pc.Is.env(s, e, z), Pc.State(k, late, z))) ->
-  Le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))):
+  {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}:
   (env, st) = h
   value.any(s, e, z, late, dead, c, w, k, near, env, st)
 
@@ -555,9 +555,9 @@ def Tree(+k0: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code) -> Cd.Code:
   Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{k0, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}
 
 # own: what the code costs with an argument
-def tree.at(p: By.Know, z: Pc.Size, path: Bool, late: Bool, +k0: List<&2, Word(8n)>, +dead: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +e: By.Know, +a: By.Know, +k: Nat, +hp: Pc.Is.list(p, z), +ha: Le(By.Price(a, Pc.Size.r(z)), 7n), +hk: Le(k, 6n), hl: {late == False{} : Bool},
-  +own: Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(c, z, [e, p, a], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot([Nv.Pend.arg{False{}}], Some{k0}, path, s, z)))) ->
-  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z, [e, p, a], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path, s, z))):
+def tree.at(p: By.Know, z: Pc.Size, path: Bool, late: Bool, +k0: List<&2, Word(8n)>, +dead: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +e: By.Know, +a: By.Know, +k: Nat, +hp: Pc.Is.list(p, z), +ha: {Nat.is_le(By.Price(a, Pc.Size.r(z)), 7n) == True{} : Bool}, +hk: {Nat.is_le(k, 6n) == True{} : Bool}, hl: {late == False{} : Bool},
+  +own: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(c, z, [e, p, a], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot([Nv.Pend.arg{False{}}], Some{k0}, path, s, z))) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z, [e, p, a], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path, s, z))) == True{} : Bool}:
   match p z path late:
     case By.Know.at{+v} Pc.Size.small{} False{} False{}:
       Li.lin([Pc.Cost(c, Pc.Size.small{}, [e, By.Know.at{v}, a], k, False{}), Pc.Charge(s), w, By.Price(a, 1n), k, v], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n246()}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.k{7n}}, Li.Hy{2n, Li.Ex.v{4n}, Li.Ex.k{6n}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.k{7n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nu.n35()}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.k{2n}}}}}}}}}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n396()}}, {==}, (own, (ha, (hk, (hp, {==})))))
@@ -596,19 +596,19 @@ def tree.at(p: By.Know, z: Pc.Size, path: Bool, late: Bool, +k0: List<&2, Word(8
     case By.Know.nil{} Pc.Size.large{} True{} False{}:
       Li.lin([n, Pc.Cost(c, Pc.Size.large{}, [e, By.Know.nil{}, a], k, False{}), Pc.Charge(s), w, By.Price(a, 5n), k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{0n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{Nu.n410()}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{7n}}, Li.Hy{2n, Li.Ex.v{5n}, Li.Ex.k{6n}}], Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{0n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n57()}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{5n}}, Li.Ex.k{6n}}}}}}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{Nu.n538()}}, {==}, (own, (ha, (hk, {==}))))
     case By.Know.lab{} +z0 +path0 +late0:
-      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, n, z0), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z0, [e, By.Know.lab{}, a], k, late0), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path0, s, z0))), hp)
+      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, n, z0), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z0, [e, By.Know.lab{}, a], k, late0), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path0, s, z0))) == True{} : Bool}, hp)
     case By.Know.imm{} +z0 +path0 +late0:
-      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, n, z0), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z0, [e, By.Know.imm{}, a], k, late0), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path0, s, z0))), hp)
+      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, n, z0), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z0, [e, By.Know.imm{}, a], k, late0), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path0, s, z0))) == True{} : Bool}, hp)
     case By.Know.at{+v} +z0 +path0 True{}:
-      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, n, z0), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z0, [e, By.Know.at{v}, a], k, True{}), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path0, s, z0))), Equal.sym(Bool, True{}, False{}, hl))
+      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, n, z0), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z0, [e, By.Know.at{v}, a], k, True{}), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path0, s, z0))) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, hl))
     case By.Know.list{+x, +t} +z0 +path0 True{}:
-      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, n, z0), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z0, [e, By.Know.list{x, t}, a], k, True{}), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path0, s, z0))), Equal.sym(Bool, True{}, False{}, hl))
+      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, n, z0), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z0, [e, By.Know.list{x, t}, a], k, True{}), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path0, s, z0))) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, hl))
     case By.Know.nil{} +z0 +path0 True{}:
-      K.ff(Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, n, z0), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z0, [e, By.Know.nil{}, a], k, True{}), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path0, s, z0))), Equal.sym(Bool, True{}, False{}, hl))
+      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path0, n, z0), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z0, [e, By.Know.nil{}, a], k, True{}), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path0, s, z0))) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, hl))
 
 def tree.of(+z: Pc.Size, +path: Bool, +late: Bool, +k0: List<&2, Word(8n)>, +dead: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, h: Pc.Place(Nil{}, Some{k0}, s, e, p, a, k, late, z),
-  +own: Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(c, z, [e, p, a], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot([Nv.Pend.arg{False{}}], Some{k0}, path, s, z)))) ->
-  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z, [e, p, a], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path, s, z))):
+  +own: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(c, z, [e, p, a], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot([Nv.Pend.arg{False{}}], Some{k0}, path, s, z))) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, n, z), 0n), Nat.add(Pc.Cost(Tree(k0, dead, c), z, [e, p, a], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, Some{k0}, path, s, z))) == True{} : Bool}:
   (h1, h2) = h
   (_, hp) = h1
   (h3, hl) = h2

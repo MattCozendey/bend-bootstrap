@@ -216,7 +216,7 @@ def open(kk: By.Know, s: Fa.Sym, +z: Fi.Cls, +late: Bool, +n: Nat, +es: List<&2,
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v0}}:
-      open.new(Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), 2n+n, bs, u), z, late, n, es, k, l, t, w, p, bs, cs, Fl.Atom.imm{v0}, 7n, By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z)), By.Know.loc(Fi.Cls.r(z))]), nk, False{}), (%Equal.sym(Fl.Val, v0, Fl.Val.nil{}, hs) : Le(En.Imm(_), 7n); {==} : Le(En.Imm(v0), 7n)), c2)
+      open.new(Fa.Code.flat(d, o, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), 2n+n, bs, u), z, late, n, es, k, l, t, w, p, bs, cs, Fl.Atom.imm{v0}, 7n, By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Know.loc(Fi.Cls.r(z)), By.Know.loc(Fi.Cls.r(z))]), nk, False{}), (%Equal.sym(Fl.Val, v0, Fl.Val.nil{}, hs) : {Nat.is_le(En.Imm(_), 7n) == True{} : Bool}; {==} : {Nat.is_le(En.Imm(v0), 7n) == True{} : Bool}), c2)
     case By.Know.nil{} Fa.Sym.list{_, _, _}:
       match hs:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
@@ -302,7 +302,7 @@ def sub.of(+j: List<&2, Word(8n)>, r: Nat) -> Tree.sub(Sl.Tree.of(j, r), Sl.Tree
     case 3n+_:
       sub.none(Sl.Tree.named(j))
 
-def five(z: Fi.Cls) -> Le(Fi.Cls.r(z), 5n):
+def five(z: Fi.Cls) -> {Nat.is_le(Fi.Cls.r(z), 5n) == True{} : Bool}:
   match z:
     case Fi.Cls.small{}:
       {==}
@@ -312,7 +312,7 @@ def five(z: Fi.Cls) -> Le(Fi.Cls.r(z), 5n):
       {==}
 
 # x: what the fields cost, when they are not those of an array
-def tree.pays(t: Sl.Tree, u: Sl.Tree, +f: Sl.Fields, +n: Nat, +r: Nat, +h: Le(r, 5n), g: Tree.sub(t, u)) -> Le(Nat.add(Nat.mul(2n, Ca.Seen(u, r)), Ca.Arm.cost(t, f, n, r)), Nat.add(Ca.Lets(f, n, r), By.Tree.cost(u))):
+def tree.pays(t: Sl.Tree, u: Sl.Tree, +f: Sl.Fields, +n: Nat, +r: Nat, +h: {Nat.is_le(r, 5n) == True{} : Bool}, g: Tree.sub(t, u)) -> {Nat.is_le(Nat.add(Nat.mul(2n, Ca.Seen(u, r)), Ca.Arm.cost(t, f, n, r)), Nat.add(Ca.Lets(f, n, r), By.Tree.cost(u))) == True{} : Bool}:
   match t u:
     case Sl.Tree.none{} Sl.Tree.none{}:
       Li.lin([r, Ca.Lets(f, n, r)], Nil{}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}, {==}, {==})
@@ -333,8 +333,8 @@ def tree.pays(t: Sl.Tree, u: Sl.Tree, +f: Sl.Fields, +n: Nat, +r: Nat, +h: Le(r,
     case Sl.Tree.node{} Sl.Tree.node{}:
       Li.lin([r, Ca.Lets(f, n, r)], [Li.Hy{24n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{120n}, Li.Ex.mul{18n, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}, {==}, (h, {==}))
 
-def ctor.room(+j: List<&2, Word(8n)>, +r: Nat, +z: Fi.Cls, +na: Nat, +x: Nat, +y: Nat, +w: Nat) -> Le(Nat.add(Nat.add(Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.mul(3n, na)), Nat.mul(2n, Ca.Seen(Sl.Tree.named(j), Fi.Cls.r(z)))), Ca.Arm.cost(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z))), Nat.add(Nat.add(x, w), y)), Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.add(Nat.mul(3n, na), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), r, Fi.Cls.r(z)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(x, y)))), w)):
-  %Equal.sym(Nat, By.Fields.cost(Nt.Special.of(j), r, Fi.Cls.r(z)), Ca.Lets(Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z)), Ca.lets.cost(Nt.Special.of(j), r, Fi.Cls.r(z))) : Le(Nat.add(Nat.add(Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.mul(3n, na)), Nat.mul(2n, Ca.Seen(Sl.Tree.named(j), Fi.Cls.r(z)))), Ca.Arm.cost(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z))), Nat.add(Nat.add(x, w), y)), Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.add(Nat.mul(3n, na), Nat.add(Nat.add(_, By.Tree.cost(Sl.Tree.named(j))), Nat.add(x, y)))), w))
+def ctor.room(+j: List<&2, Word(8n)>, +r: Nat, +z: Fi.Cls, +na: Nat, +x: Nat, +y: Nat, +w: Nat) -> {Nat.is_le(Nat.add(Nat.add(Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.mul(3n, na)), Nat.mul(2n, Ca.Seen(Sl.Tree.named(j), Fi.Cls.r(z)))), Ca.Arm.cost(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z))), Nat.add(Nat.add(x, w), y)), Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.add(Nat.mul(3n, na), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), r, Fi.Cls.r(z)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(x, y)))), w)) == True{} : Bool}:
+  %Equal.sym(Nat, By.Fields.cost(Nt.Special.of(j), r, Fi.Cls.r(z)), Ca.Lets(Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z)), Ca.lets.cost(Nt.Special.of(j), r, Fi.Cls.r(z))) : {Nat.is_le(Nat.add(Nat.add(Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.mul(3n, na)), Nat.mul(2n, Ca.Seen(Sl.Tree.named(j), Fi.Cls.r(z)))), Ca.Arm.cost(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z))), Nat.add(Nat.add(x, w), y)), Nat.add(Nat.add(Nat.add(96n, Nat.mul(10n, Fi.Cls.r(z))), Nat.add(Nat.mul(3n, na), Nat.add(Nat.add(_, By.Tree.cost(Sl.Tree.named(j))), Nat.add(x, y)))), w)) == True{} : Bool}
   Li.lin([Fi.Cls.r(z), na, Ca.Seen(Sl.Tree.named(j), Fi.Cls.r(z)), Ca.Arm.cost(Sl.Tree.of(j, r), Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z)), Ca.Lets(Sl.Fields.of(Nt.Special.of(j)), r, Fi.Cls.r(z)), By.Tree.cost(Sl.Tree.named(j)), x, w, y], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}],
     Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{96n}, Li.Ex.mul{10n, Li.Ex.v{0n}}}, Li.Ex.mul{3n, Li.Ex.v{1n}}}, Li.Ex.mul{2n, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.v{8n}}},
     Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{96n}, Li.Ex.mul{10n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{8n}}}}}, Li.Ex.v{7n}}, {==},

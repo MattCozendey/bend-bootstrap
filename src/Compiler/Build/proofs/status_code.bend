@@ -128,19 +128,35 @@ def uleb.more(n: Nat, +x: U32, +o: Ob.Out) -> More(o, Ob.Out.uleb.go(n, x, o), L
     case 1n++p:
       leb.more(U32.is_lt(x, 128), x, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), o, Lk.Uleb.room.go(p, U32.shrn(x, 7n)), uleb.more(p, U32.shrn(x, 7n), Ob.Out.byte(Lb.Leb.more(x), o)))
 
-# how many bytes the signed LEB128 of the number with the halves hi and lo has, at most n
-def Sleb.room(n: Nat, +hi: U32, +lo: U32) -> Nat:
-  match n:
-    case 0n:
+# how many bytes the signed LEB128 of the number with the halves hi and lo has, at most n,
+# where last tells whether one byte is enough. The bytes after it are no function, so nothing
+# evaluates them while last is not known
+def Sleb.at(n: Nat, last: Bool, +hi: U32, +lo: U32) -> Nat:
+  match n last:
+    case 0n _:
       0n
-    case 1n+p:
-      Lk.Room.if(U32.is_zero(hi) && U32.is_lt(lo, 64), u => Sleb.room(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo)))
+    case 1n+_ True{}:
+      1n
+    case 1n+p False{}:
+      1n+Sleb.at(p, U32.is_zero(U32.shrn(hi, 7n)) && U32.is_lt(Lb.Leb.next(hi, lo), 64), U32.shrn(hi, 7n), Lb.Leb.next(hi, lo))
+
+def Sleb.room(n: Nat, +hi: U32, +lo: U32) -> Nat:
+  Sleb.at(n, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo)
+
+# the bytes after the first one, as a function
+def sleb.if(+p: Nat, last: Bool, +hi: U32, +lo: U32) -> {Lk.Room.if(last, u => Sleb.room(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo))) == Sleb.at(1n+p, last, hi, lo) : Nat}:
+  match last:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
 
 def sleb.more(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> More(o, Ob.Out.sleb.go(n, hi, lo, o), Sleb.room(n, hi, lo), 0n):
   match n:
     case 0n:
       more.none(o)
     case 1n++p:
+      %sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo) : More(o, Ob.Out.sleb.go(1n+p, hi, lo, o), _, 0n)
       leb.more(U32.is_zero(hi) && U32.is_lt(lo, 64), lo, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o, Sleb.room(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo)),
         sleb.more(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), Ob.Out.byte(Lb.Leb.more(lo), o)))
 

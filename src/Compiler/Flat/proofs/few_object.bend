@@ -239,9 +239,9 @@ def labs.table(o: Ob.Obj) -> {Weight.labs(Pl.Obj.weight(o)) == Pl.Table.size(Lk.
       {==}
 
 # FACT: an object whose codes name only labels of xs has at most as many as xs
-def labs(+fs: List<&2, Nt.Fun>, +xs: N.Keys(), h: Bodies.only(Oj.Funs.put(fs), xs)) -> N.Le(Weight.labs(Pl.Obj.weight(Ob.Obj.of(fs))), List.length(&2, N.Key(), xs)):
+def labs(+fs: List<&2, Nt.Fun>, +xs: N.Keys(), h: Bodies.only(Oj.Funs.put(fs), xs)) -> {Nat.is_le(Weight.labs(Pl.Obj.weight(Ob.Obj.of(fs))), List.length(&2, N.Key(), xs)) == True{} : Bool}:
   +o = Ob.Obj.of(fs)
-  %Equal.sym(Nat, Weight.labs(Pl.Obj.weight(o)), Pl.Table.size(Lk.Obj.labels(o)), labs.table(o)) : N.Le(_, List.length(&2, N.Key(), xs))
+  %Equal.sym(Nat, Weight.labs(Pl.Obj.weight(o)), Pl.Table.size(Lk.Obj.labels(o)), labs.table(o)) : {Nat.is_le(_, List.length(&2, N.Key(), xs)) == True{} : Bool}
   N.room(Lk.Obj.labels(o), xs, of.fit(fs, xs, h))
 
 def Funs(o: Ob.Obj) -> Nat:

@@ -153,7 +153,7 @@ def run.any(+dead: Bool, +sf: O.Mask(), +cf: Cd.Code, +sx: O.Mask(), +x: Cd.Code
     O.wait(sx, sf, Nv.Code.then(j, x), cf, xs, 1n+Nat.add(0n, g), f, q, O.then(j, x, xs, 0n, g, (Unit{}, {==}), R.good.fit(x, xs, capx, hx)), R.good.fit(cf, xs, capf, hf)),
     R.app.le(f, g, capf, capx, R.good.le(cf, xs, capf, hf), R.good.le(x, xs, capx, hx)))
 
-def run.out(+dead: Bool, p: Nv.Spine, +sf: O.Mask(), +cf: Cd.Code, +af: Cd.Code, +sx: O.Mask(), +x: Cd.Code, -xs: N.Keys(), +capf: Nat, +capx: Nat, +q: S.Quans(xs), +hf: R.Good(cf, xs, capf), +ha: F.Code.only(af, xs), +hb: N.Le(Nat.add(F.Code.funs(af), F.Code.funs(af)), 1n+capf), +hx: R.Good(x, xs, capx)) ->
+def run.out(+dead: Bool, p: Nv.Spine, +sf: O.Mask(), +cf: Cd.Code, +af: Cd.Code, +sx: O.Mask(), +x: Cd.Code, -xs: N.Keys(), +capf: Nat, +capx: Nat, +q: S.Quans(xs), +hf: R.Good(cf, xs, capf), +ha: F.Code.only(af, xs), +hb: {Nat.is_le(Nat.add(F.Code.funs(af), F.Code.funs(af)), 1n+capf) == True{} : Bool}, +hx: R.Good(x, xs, capx)) ->
   R.Res(Nv.Call.run.out(dead, p, sf, cf, af, sx, x), Nil{}, xs, 9n+Nat.add(capf, capx)):
   match p:
     case Nv.Spine.of{_, _, 0n}:
@@ -167,13 +167,13 @@ def run.out(+dead: Bool, p: Nv.Spine, +sf: O.Mask(), +cf: Cd.Code, +af: Cd.Code,
       +hs = spine.args(ds, sf, af, sx, x, xs, g1, g2, q, (ha, K.le.refl(g1)), R.good.fit(x, xs, capx, hx))
       R.call(Nv.Mask.or(sf, sx), Nv.Spine.run(ds, k, dead, s, x), s, Nv.Spine.of{k, Con{dead, ds}, r}, xs, 3n+Nat.add(g2, g1), 9n+Nat.add(capf, capx),
         spine.run(ds, k, dead, s, x, xs, g1, g2, q, hs, R.good.fit(x, xs, capx, hx)), R.spine.le(g1, g2, capf, capx, hb, R.good.le(x, xs, capx, hx)),
-        K.p2.fst(F.Code.only(s, xs), N.Le(F.Code.funs(s), 2n+Nat.add(g2, g1)), hs),
-        R.double.le(F.Code.funs(s), 2n+Nat.add(g2, g1), 0n, 1n+Nat.add(9n, Nat.add(capf, capx)), K.p2.snd(F.Code.only(s, xs), N.Le(F.Code.funs(s), 2n+Nat.add(g2, g1)), hs), R.list.le(g1, g2, capf, capx, hb, R.good.le(x, xs, capx, hx))))
+        K.p2.fst(F.Code.only(s, xs), {Nat.is_le(F.Code.funs(s), 2n+Nat.add(g2, g1)) == True{} : Bool}, hs),
+        R.double.le(F.Code.funs(s), 2n+Nat.add(g2, g1), 0n, 1n+Nat.add(9n, Nat.add(capf, capx)), K.p2.snd(F.Code.only(s, xs), {Nat.is_le(F.Code.funs(s), 2n+Nat.add(g2, g1)) == True{} : Bool}, hs), R.list.le(g1, g2, capf, capx, hb, R.good.le(x, xs, capx, hx))))
 
-def one.of(+m: Nat, +cap: Nat, g: N.Le(3n+Nat.add(m, m), cap)) -> N.Le(1n+Nat.add(m, m), cap):
+def one.of(+m: Nat, +cap: Nat, g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(m, m), cap) == True{} : Bool}:
   L.lin([m, cap], L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}], (g, Unit{}), {==})
 
-def two.of(+m: Nat, +cap: Nat, g: N.Le(3n+Nat.add(m, m), cap)) -> N.Le(1n+Nat.add(m, m), 2n+cap):
+def two.of(+m: Nat, +cap: Nat, g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(m, m), 2n+cap) == True{} : Bool}:
   L.lin([m, cap], L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{2n}, L.V{1n}}, [L.F{L.P{L.C{3n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}], (g, Unit{}), {==})
 
 def pick(raw: Bool, -c: Cd.Code, -r: Cd.Code, -xs: N.Keys(), -cap: Nat, h: R.Good(c, xs, cap), g: R.Good(r, xs, cap)) -> R.Good(Nv.Code.pick(raw, c, r), xs, cap):
@@ -183,7 +183,7 @@ def pick(raw: Bool, -c: Cd.Code, -r: Cd.Code, -xs: N.Keys(), -cap: Nat, h: R.Goo
     case False{}:
       h
 
-def arg.out(ds: O.Pends(), me: O.Me(), -s: O.Mask(), +c: Cd.Code, -xs: N.Keys(), +m: Nat, +cap: Nat, +h: O.Fit(c, xs, m), +g: N.Le(3n+Nat.add(m, m), cap)) -> R.Res(Nv.Call.arg.out(ds, me, s, c), ds, xs, cap):
+def arg.out(ds: O.Pends(), me: O.Me(), -s: O.Mask(), +c: Cd.Code, -xs: N.Keys(), +m: Nat, +cap: Nat, +h: O.Fit(c, xs, m), +g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> R.Res(Nv.Call.arg.out(ds, me, s, c), ds, xs, cap):
   match ds me:
     case Nil{} None{}:
       R.run(s, Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.nil{}, Cd.Atom.nil{}], c}, xs, m, cap, h, g)
@@ -407,7 +407,7 @@ def tup(+b: Bk.Quan, x: Nv.Out, y: Nv.Out, -xs: N.Keys(), +capa: Nat, +capb: Nat
       +ha = i3
       +hb = j3
       tup.of(Nv.Tup.const(b, Nv.Code.const(ra), Nv.Code.const(rb)), b, sa, ca, ra, sb, cb, rb, xs, capa, capb, q,
-        tup.const(b, Nv.Code.const(ra), Nv.Code.const(rb), xs, const(ra, xs, K.p2.fst(F.Code.only(ra, xs), N.Le(1n+Nat.add(F.Code.funs(ra), F.Code.funs(ra)), capa), ha)), const(rb, xs, K.p2.fst(F.Code.only(rb, xs), N.Le(1n+Nat.add(F.Code.funs(rb), F.Code.funs(rb)), capb), hb))),
+        tup.const(b, Nv.Code.const(ra), Nv.Code.const(rb), xs, const(ra, xs, K.p2.fst(F.Code.only(ra, xs), {Nat.is_le(1n+Nat.add(F.Code.funs(ra), F.Code.funs(ra)), capa) == True{} : Bool}, ha)), const(rb, xs, K.p2.fst(F.Code.only(rb, xs), {Nat.is_le(1n+Nat.add(F.Code.funs(rb), F.Code.funs(rb)), capb) == True{} : Bool}, hb))),
         i, ha, j, hb)
 
 def rwt(x: Nv.Out, y: Nv.Out, -xs: N.Keys(), +capa: Nat, +capb: Nat, +q: S.Quans(xs), h: R.Res(x, Nil{}, xs, capa), g: R.Res(y, Nil{}, xs, capb)) -> R.Res(Nv.Rwt.out(x, y), Nil{}, xs, 3n+Nat.add(capa, capb)):
