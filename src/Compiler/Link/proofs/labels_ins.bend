@@ -172,7 +172,7 @@ def cell(hp: Em.Hp, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is(), +
 
 def call(+u: Nat, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Call.put(u, es, at, ps), n)) -> K.P2(Wl.Exps.labs(es, n), Us.Knows(ps, n)):
   +hp = Em.At.hp(at)
-  +qs = {Con{Em.Instr.call{U32.from_nat(u)}, Em.Hp.load(hp, ps)} : Is()}
+  +qs = {Con{Em.Instr.call{U32.from_nat(u), U32.from_nat(List.length(&2, Nt.Exp, es))}, Em.Hp.load(hp, ps)} : Is()}
   Le.then(Wl.Exps.labs(es, n), Us.Knows(qs, n), Us.Knows(ps, n), puts(es, at, qs, n, save(hp, Em.Exp.puts(es, at, qs), n, h)), a => load(hp, ps, n, a))
 
 def test(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Test.put(o, x, y, at, ps), n)) -> K.P2(Wl.Test.labs(o, x, y, n), Us.Knows(ps, n)):
@@ -262,7 +262,7 @@ def ins(c: Nt.Ins, +k: U32, +at: Em.At, +n: Nu.Nums, +b: Bool, +g: {Lc.Imp(Lc.Ce
       +qs = Em.Ins.put(c2, U32.inc(k), at)
       Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(k, qs))}), n, h), a => ins(c2, U32.inc(k), at, n, b, g, a))
     case Nt.Ins.jump{+f, +es}:
-      +qs = {[Em.Instr.jump{f}] : Is()}
+      +qs = {[Em.Instr.jump{f, U32.from_nat(List.length(&2, Nt.Exp, es))}] : Is()}
       K.p2.fst(Wl.Exps.labs(es, n), Us.Knows(qs, n), puts(es, at, qs, n, save(Em.At.hp(at), Em.Exp.puts(es, at, qs), n, h)))
     case Nt.Ins.goto{+e, +es}:
       +rs = Em.Put.wrap([Em.Instr.goto{Em.Type.words(List.length(&2, Nt.Exp, es))}])

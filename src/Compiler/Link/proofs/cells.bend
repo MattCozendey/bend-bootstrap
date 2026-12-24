@@ -257,12 +257,12 @@ def fill(hp: Em.Hp, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ex.Hp.ok(hp, c), e: {Ex.
       fill.if(U32.is_zero(n), j, n, ps, us, c, h, e)
 
 # the call of a function of n words
-def called(+u: Nat, +n: Nat, -ps: Is(), +us: Vs(), +c: Ad.Cx, h: Fi.Typed(Nt.Fn.rt{u}, n, c)) -> Ad.Adds(Con{Em.Instr.call{U32.from_nat(u)}, ps}, ps, Ones(n, us), Con{True{}, us}, c):
+def called(+u: Nat, +n: Nat, -ps: Is(), +us: Vs(), +c: Ad.Cx, h: Fi.Typed(Nt.Fn.rt{u}, n, c)) -> Ad.Adds(Con{Em.Instr.call{U32.from_nat(u), U32.from_nat(n)}, ps}, ps, Ones(n, us), Con{True{}, us}, c):
   ((%Equal.sym(Maybe<&2, It.Ty>, V.Cn.sig(Ad.Cx.cn(c), U32.from_nat(u)), Some{It.Ty{n, True{}}}, h) :
       {T.Call.typed(_, Ones(n, us), r => Ad.Typed(ps, c, r)) == Ad.Typed(ps, c, Con{True{}, us}) : Maybe<&2, T.Out>};
       (%Equal.sym(Maybe<&2, Vs()>, V.Pops(n, True{}, Ones(n, us)), Some{us}, ones.pops(n, us)) : {T.Call.after(_, True{}, r => Ad.Typed(ps, c, r)) == Ad.Typed(ps, c, Con{True{}, us}) : Maybe<&2, T.Out>}; {==}
         : {T.Call.typed(Some{It.Ty{n, True{}}}, Ones(n, us), r => Ad.Typed(ps, c, r)) == Ad.Typed(ps, c, Con{True{}, us}) : Maybe<&2, T.Out>})
-      : {Ad.Typed(Con{Em.Instr.call{U32.from_nat(u)}, ps}, c, Ones(n, us)) == Ad.Typed(ps, c, Con{True{}, us}) : Maybe<&2, T.Out>}),
+      : {Ad.Typed(Con{Em.Instr.call{U32.from_nat(u), U32.from_nat(n)}, ps}, c, Ones(n, us)) == Ad.Typed(ps, c, Con{True{}, us}) : Maybe<&2, T.Out>}),
     ({==}, ({==}, (0n, {==}))))
 
 # it pushes what the function u gives
@@ -270,8 +270,8 @@ def call(+u: Nat, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is(), +us: Vs(), +c: A
   Ad.Adds(Em.Call.put(u, es, at, ps), ps, us, Con{True{}, us}, c):
   +hp = Em.At.hp(at)
   +q = Em.Hp.load(hp, ps)
-  +r = {Con{Em.Instr.call{U32.from_nat(u)}, q} : Is()}
   +j = List.length(&2, Nt.Exp, es)
+  +r = {Con{Em.Instr.call{U32.from_nat(u), U32.from_nat(j)}, q} : Is()}
   Ad.then(Em.Hp.save(hp, Em.Exp.puts(es, at, r)), Em.Exp.puts(es, at, r), ps, us, us, Con{True{}, us}, c, save(hp, Em.Exp.puts(es, at, r), us, c, Ex.ok.hp(at, c, n, h), Ex.ok.regs(at, c, n, h)),
     Ad.then(Em.Exp.puts(es, at, r), r, ps, us, Ones(j, us), Con{True{}, us}, c, puts(es, at, r, us, c, n, h, v),
       Ad.then(r, q, ps, Ones(j, us), Con{True{}, us}, Con{True{}, us}, c, called(u, j, q, us, c, f), load(hp, ps, Con{True{}, us}, c, Ex.ok.hp(at, c, n, h), Ex.ok.regs(at, c, n, h)))))

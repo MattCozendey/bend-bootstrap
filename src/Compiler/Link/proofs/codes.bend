@@ -185,14 +185,14 @@ def tail.end(+n: Nat, -r: Maybe<&2, T.Out>, -s: Maybe<&2, It.Ty>, h: {s == Some{
 def End(-ps: Is(), -vs: Ad.Vs(), -c: Ad.Cx) -> Data:
   K.P2({T.Ends.one(Ad.Typed(ps, c, vs), True{}) == True{} : Bool}, K.P2({Ad.Seen(ps, c) == True{} : Bool}, {Ad.Fits(ps, c) == True{} : Bool}))
 
-def jump.end(f: Nt.Fn, +n: Nat, +c: Ad.Cx, h: Fi.Typed(f, n, c)) -> End([Em.Instr.jump{f}], Ce.Ones(n, Nil{}), c):
+def jump.end(f: Nt.Fn, +n: Nat, +c: Ad.Cx, h: Fi.Typed(f, n, c)) -> End([Em.Instr.jump{f, U32.from_nat(n)}], Ce.Ones(n, Nil{}), c):
   match f:
     case Nt.Fn.def{+s, +k, +u}:
       (h1, h2) = h
       +x = Nu.Fun(Ad.Cx.n(c), s, k, u)
-      (tail.end(n, Ad.Typed([Em.Instr.jump{Nt.Fn.def{s, k, u}}], c, Ce.Ones(n, Nil{})), V.Cn.sig(Ad.Cx.cn(c), x), h1, {==}), ({==}, Ad.and(Fx.small(x), True{}, True{}, h2, {==})))
+      (tail.end(n, Ad.Typed([Em.Instr.jump{Nt.Fn.def{s, k, u}, U32.from_nat(n)}], c, Ce.Ones(n, Nil{})), V.Cn.sig(Ad.Cx.cn(c), x), h1, {==}), ({==}, Ad.and(Fx.small(x), True{}, True{}, h2, {==})))
     case Nt.Fn.rt{+u}:
-      (tail.end(n, Ad.Typed([Em.Instr.jump{Nt.Fn.rt{u}}], c, Ce.Ones(n, Nil{})), V.Cn.sig(Ad.Cx.cn(c), U32.from_nat(u)), h, {==}), ({==}, {==}))
+      (tail.end(n, Ad.Typed([Em.Instr.jump{Nt.Fn.rt{u}, U32.from_nat(n)}], c, Ce.Ones(n, Nil{})), V.Cn.sig(Ad.Cx.cn(c), U32.from_nat(u)), h, {==}), ({==}, {==}))
 
 def goto.end(+n: Nat, +c: Ad.Cx, h: {V.Cn.type(Ad.Cx.cn(c), Em.Type.words(n)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}) -> End(Em.Put.wrap([Em.Instr.goto{Em.Type.words(n)}]), Con{True{}, Ce.Ones(n, Nil{})}, c):
   (tail.end(n, Ad.Typed(Em.Put.wrap([Em.Instr.goto{Em.Type.words(n)}]), c, Con{True{}, Ce.Ones(n, Nil{})}), V.Cn.type(Ad.Cx.cn(c), Em.Type.words(n)), h, {==}), ({==}, {==}))
@@ -344,7 +344,7 @@ def code(c: Nt.Ins, +t: U32, +hp: Em.Hp, +n: Nat, +cx: Ad.Cx, +fs: List<&2, Nt.F
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
       +j = List.length(&2, Nt.Exp, es)
-      +s = {[Em.Instr.jump{f}] : Is()}
+      +s = {[Em.Instr.jump{f, U32.from_nat(j)}] : Is()}
       end.of(Em.Hp.save(hp, Em.Exp.puts(es, at, s)), s, Ce.Ones(j, Nil{}), cx, Ad.then(Em.Hp.save(hp, Em.Exp.puts(es, at, s)), Em.Exp.puts(es, at, s), s, Nil{}, Nil{}, Ce.Ones(j, Nil{}), cx, Ce.save(hp, Em.Exp.puts(es, at, s), Nil{}, cx, Ex.ok.hp(at, cx, n, h), Ex.ok.regs(at, cx, n, h)), Ce.puts(es, at, s, Nil{}, cx, n, h, K.and.l(Nt.Exp.all_valid(es, n), Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), K.and.l(Nt.Exp.all_valid(es, n) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Fn.depth(f, ds), d), v)))), jump.end(f, j, cx, good.fn(fs, cx, w, f, j, g, K.and.r(Nt.Exp.all_valid(es, n), Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), K.and.l(Nt.Exp.all_valid(es, n) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Fn.depth(f, ds), d), v)))))
     case Nt.Ins.goto{+e, +es}:
       +at = {Em.At{t, hp} : Em.At}

@@ -15,7 +15,9 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Select/impl.bend as Sl
 import ../../Emit/impl.bend as Em
+import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
+import ../../Link/proofs/num_nat.bend as T
 import ../../Build/proofs/status_code.bend as Sc
 
 def Le(a: Nat, b: Nat) -> Data:
@@ -181,63 +183,63 @@ def code.le(xs: List<&2, Em.Instr>) -> Le(Sc.Code.size(xs), Nat.mul(128n, Code.s
     case Nil{}:
       {==}
     case Con{Em.Instr.op{_}, +rest}:
-      step1(68n, 1n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(72n, 1n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.i64{+hi, +lo}, +rest}:
-      step2(17n, 1n, Sleb.room(10n, hi, lo), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(25n, 1n, Sleb.room(10n, hi, lo), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.mask{+m}, +rest}:
-      step2(17n, 1n, Mask.size(m), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(25n, 1n, Mask.size(m), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.i32{_}, +rest}:
-      step1(13n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(21n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.ctor{_, _, _}, +rest}:
-      step1(17n, 11n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(25n, 11n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.kind{_}, +rest}:
-      step1(13n, 5n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(21n, 5n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.lab{_}, +rest}:
-      step2(17n, 5n, High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(25n, 5n, High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.ref{+hi, _, _, _}, +rest}:
-      step2(17n, 5n, High.size(hi), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(25n, 5n, High.size(hi), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.get{+i}, +rest}:
-      step2(14n, 1n, Lk.Uleb.room(i), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(30n, 1n, Lk.Uleb.room(i), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.set{+i}, +rest}:
-      step2(14n, 1n, Lk.Uleb.room(i), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(30n, 1n, Lk.Uleb.room(i), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.tee{+i}, +rest}:
-      step2(14n, 1n, Lk.Uleb.room(i), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(30n, 1n, Lk.Uleb.room(i), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.reg{_}, +rest}:
-      step1(14n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(22n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.reg_set{_}, +rest}:
-      step1(14n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(22n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.load{+a}, +rest}:
-      step2(25n, 2n, Lk.Uleb.room(a), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(41n, 2n, Lk.Uleb.room(a), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.store{+a}, +rest}:
-      step2(25n, 2n, Lk.Uleb.room(a), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(41n, 2n, Lk.Uleb.room(a), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.load8{}, +rest}:
-      step1(22n, 3n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(38n, 3n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.store8{}, +rest}:
-      step1(21n, 3n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(37n, 3n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.grow{}, +rest}:
-      step1(18n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(34n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.flat_load{}, +rest}:
-      step1(25n, 4n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(41n, 4n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.flat_store{}, +rest}:
-      step1(25n, 4n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(41n, 4n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.flat_grow{}, +rest}:
-      step1(18n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step1(34n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.call{+u, _}, +rest}:
-      step.call(164n, Lk.Uleb.room(u), Sc.Code.size(rest), Code.size(rest), {==}, uleb.pos(u), code.le(rest))
+      step.call(245n, Lk.Uleb.room(u), Sc.Code.size(rest), Code.size(rest), {==}, uleb.pos(u), code.le(rest))
     case Con{Em.Instr.jump{+f, _}, +rest}:
-      step.call(118n, Fn.size(f), Sc.Code.size(rest), Code.size(rest), {==}, fn.pos(f), code.le(rest))
+      step.call(191n, Fn.size(f), Sc.Code.size(rest), Code.size(rest), {==}, fn.pos(f), code.le(rest))
     case Con{Em.Instr.goto{+y}, +rest}:
-      Li.lin([Lk.Uleb.room(y), Sc.Code.size(rest), Code.size(rest)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.mul{128n, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{143n}, Li.Ex.v{1n}}, Li.Ex.mul{128n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}}, {==}, (code.le(rest), {==}))
+      Li.lin([Lk.Uleb.room(y), Sc.Code.size(rest), Code.size(rest)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.mul{128n, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{224n}, Li.Ex.v{1n}}, Li.Ex.mul{128n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}}, {==}, (code.le(rest), {==}))
     case Con{Em.Instr.if{+a, +b}, +rest}:
       Li.lin([Sc.Code.size(a), Code.size(a), Sc.Code.size(b), Code.size(b), Sc.Code.size(rest), Code.size(rest)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{128n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{128n, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.mul{128n, Li.Ex.v{5n}}}],
-        Li.Ex.add{Li.Ex.k{21n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}}},
+        Li.Ex.add{Li.Ex.k{66n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}}},
         Li.Ex.mul{128n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{5n}}}}}}},
         {==}, (code.le(a), (code.le(b), (code.le(rest), {==}))))
     case Con{Em.Instr.when{+a}, +rest}:
       Li.lin([Sc.Code.size(a), Code.size(a), Sc.Code.size(rest), Code.size(rest)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{128n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{128n, Li.Ex.v{3n}}}],
-        Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}},
+        Li.Ex.add{Li.Ex.k{43n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}},
         Li.Ex.mul{128n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}}},
         {==}, (code.le(a), (code.le(rest), {==})))
 
@@ -247,7 +249,7 @@ def x86.le.wasm(b: Em.Body) -> Le(52n+Sc.Fun.size(b), Nat.mul(128n, 7n+Fun.size(
     case Em.Body{_, +ls, +xs}:
       Li.lin([Sc.Code.size(xs), Code.size(xs), Locals.size(ls)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{128n, Li.Ex.v{1n}}}],
-        Li.Ex.add{Li.Ex.k{52n}, Li.Ex.add{Li.Ex.k{104n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5n}}}},
+        Li.Ex.add{Li.Ex.k{52n}, Li.Ex.add{Li.Ex.k{110n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5n}}}},
         Li.Ex.mul{128n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1n}}}}},
         {==}, (code.le(xs), {==}))
 
@@ -260,3 +262,237 @@ def Sum(bs: List<&2, Fl.Block>) -> Nat:
       0n
     case Con{b, rest}:
       Nat.add(Fun.load(Sl.Block.fun(b)), Sum(rest))
+
+# Push/set counter bound: 2 * Ob.Depth.ps <= WASM Code.size
+# ---------------------------------------------------------
+
+def sleb.pos(+hi: U32, +lo: U32) -> Le(1n, Sleb.room(10n, hi, lo)):
+  room.pos.if(U32.is_zero(hi) && U32.is_lt(lo, 64), Sleb.room(9n, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo)))
+
+def mask.pos(m: Em.Mask) -> Le(1n, Mask.size(m)):
+  match m:
+    case Em.Mask.none{}:
+      {==}
+    case Em.Mask.aligned{}:
+      {==}
+    case Em.Mask.high{}:
+      {==}
+    case Em.Mask.no_data{}:
+      {==}
+
+def ps.inc.if(b: Bool, +ps: U32, h: {U32.is_lt(ps, 2147483648) == b : Bool}) -> Le(U32.to_nat(Ob.If.u32(b, u => U32.inc(ps), u => ps)), 1n+U32.to_nat(ps)):
+  match b:
+    case True{}:
+      %Equal.sym(Nat, U32.to_nat(U32.inc(ps)), 1n+U32.to_nat(ps), T.inc.to(ps, 2147483648, h)) : Le(_, 1n+U32.to_nat(ps))
+      Kt.le.refl(1n+U32.to_nat(ps))
+    case False{}:
+      Kt.le.succ(U32.to_nat(ps), U32.to_nat(ps), Kt.le.refl(U32.to_nat(ps)))
+
+def ps.inc.le(+ps: U32) -> Le(U32.to_nat(Ob.Ps.inc(ps)), 1n+U32.to_nat(ps)):
+  ps.inc.if(U32.is_lt(ps, 2147483648), ps, {==})
+
+def opcode.ps(op: Em.Opcode, +d: U32, +p: U32, +ps: U32) -> {Ob.Depth.ps(Ob.Opcode.depth(op, d, p, ps)) == ps : U32}:
+  match op:
+    case Em.Opcode.unreachable{}:
+      {==}
+    case Em.Opcode.return{}:
+      {==}
+    case Em.Opcode.select{}:
+      {==}
+    case Em.Opcode.eqz{}:
+      {==}
+    case Em.Opcode.eqz32{}:
+      {==}
+    case Em.Opcode.wrap{}:
+      {==}
+    case Em.Opcode.extend{}:
+      {==}
+    case Em.Opcode.extend_s{}:
+      {==}
+    case Em.Opcode.add{}:
+      {==}
+    case Em.Opcode.sub{}:
+      {==}
+    case Em.Opcode.mul{}:
+      {==}
+    case Em.Opcode.div{}:
+      {==}
+    case Em.Opcode.rem{}:
+      {==}
+    case Em.Opcode.and{}:
+      {==}
+    case Em.Opcode.or{}:
+      {==}
+    case Em.Opcode.xor{}:
+      {==}
+    case Em.Opcode.shl{}:
+      {==}
+    case Em.Opcode.shr{}:
+      {==}
+    case Em.Opcode.eq{}:
+      {==}
+    case Em.Opcode.lt{}:
+      {==}
+    case Em.Opcode.ge{}:
+      {==}
+    case Em.Opcode.ge_s{}:
+      {==}
+    case Em.Opcode.add32{}:
+      {==}
+    case Em.Opcode.sub32{}:
+      {==}
+    case Em.Opcode.mul32{}:
+      {==}
+    case Em.Opcode.and32{}:
+      {==}
+    case Em.Opcode.or32{}:
+      {==}
+    case Em.Opcode.shl32{}:
+      {==}
+    case Em.Opcode.shr32{}:
+      {==}
+
+def ps.step(+a: Nat, +b: Nat, +c: Nat, +k: Nat, +r: Nat, ha: Le(Nat.mul(2n, a), Nat.add(Nat.mul(2n, b), r)), hb: Le(b, 1n+c), hk: Le(2n, k)) -> Le(Nat.mul(2n, a), Nat.add(Nat.mul(2n, c), Nat.add(k, r))):
+  Li.lin([a, b, c, k, r],
+    [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{4n}}},
+     Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}},
+     Li.Hy{1n, Li.Ex.k{2n}, Li.Ex.v{3n}}],
+    Li.Ex.mul{2n, Li.Ex.v{0n}},
+    Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}},
+    {==}, (ha, (hb, (hk, {==}))))
+
+def ps.step2(+a: Nat, +b: Nat, +c: Nat, +k: Nat, +r: Nat, ha: Le(Nat.mul(2n, a), Nat.add(Nat.mul(2n, b), r)), hb: Le(b, 1n+c), hk: Le(1n, k)) -> Le(Nat.mul(2n, a), Nat.add(Nat.mul(2n, c), 1n+Nat.add(k, r))):
+  Li.lin([a, b, c, k, r],
+    [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{4n}}},
+     Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}},
+     Li.Hy{1n, Li.Ex.k{1n}, Li.Ex.v{3n}}],
+    Li.Ex.mul{2n, Li.Ex.v{0n}},
+    Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}},
+    {==}, (ha, (hb, (hk, {==}))))
+
+def ps.skip(+a: Nat, +c: Nat, +k: Nat, +r: Nat, ha: Le(Nat.mul(2n, a), Nat.add(Nat.mul(2n, c), r))) -> Le(Nat.mul(2n, a), Nat.add(Nat.mul(2n, c), Nat.add(k, r))):
+  Li.lin([a, c, k, r],
+    [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{3n}}}],
+    Li.Ex.mul{2n, Li.Ex.v{0n}},
+    Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}},
+    {==}, (ha, {==}))
+
+def ps.le.code(xs: List<&2, Em.Instr>, st: Ob.Depth) -> Le(Nat.mul(2n, U32.to_nat(Ob.Depth.ps(Ob.Code.depth(xs, st)))), Nat.add(Nat.mul(2n, U32.to_nat(Ob.Depth.ps(st))), Code.size(xs))):
+  match xs st:
+    case Nil{} Ob.Depth{_, _, +ps}:
+      Li.lin([U32.to_nat(ps)], Nil{}, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, {==}, {==})
+    case Con{Em.Instr.op{+op}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Opcode.depth(op, d, p, ps)
+      +ih = ps.le.code(rest, s1)
+      +ih2 = {(%opcode.ps(op, d, p, ps) : Le(Nat.mul(2n, U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1)))), Nat.add(Nat.mul(2n, U32.to_nat(_)), Code.size(rest))); ih) : Le(Nat.mul(2n, U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1)))), Nat.add(Nat.mul(2n, U32.to_nat(ps)), Code.size(rest)))}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 1n, Code.size(rest), ih2)
+    case Con{Em.Instr.i64{+hi, +lo}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Depth.set(U32.inc(d), p, Ob.Ps.inc(ps))
+      ps.step2(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), Sleb.room(10n, hi, lo), Code.size(rest), ps.le.code(rest, s1), ps.inc.le(ps), sleb.pos(hi, lo))
+    case Con{Em.Instr.mask{+m}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Depth.set(U32.inc(d), p, Ob.Ps.inc(ps))
+      ps.step2(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), Mask.size(m), Code.size(rest), ps.le.code(rest, s1), ps.inc.le(ps), mask.pos(m))
+    case Con{Em.Instr.ctor{_, _, _}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Depth.set(U32.inc(d), p, Ob.Ps.inc(ps))
+      ps.step(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), 11n, Code.size(rest), ps.le.code(rest, s1), ps.inc.le(ps), {==})
+    case Con{Em.Instr.kind{_}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Depth.set(U32.inc(d), p, Ob.Ps.inc(ps))
+      ps.step(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), 5n, Code.size(rest), ps.le.code(rest, s1), ps.inc.le(ps), {==})
+    case Con{Em.Instr.lab{_}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Depth.set(U32.inc(d), p, Ob.Ps.inc(ps))
+      ps.step(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), 5n, Nat.add(High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), Code.size(rest)),
+        ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), Code.size(rest), ps.le.code(rest, s1)), ps.inc.le(ps), {==})
+    case Con{Em.Instr.ref{+hi, _, _, _}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Depth.set(U32.inc(d), p, Ob.Ps.inc(ps))
+      ps.step(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), 5n, Nat.add(High.size(hi), Code.size(rest)),
+        ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), High.size(hi), Code.size(rest), ps.le.code(rest, s1)), ps.inc.le(ps), {==})
+    case Con{Em.Instr.i32{_}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Depth.set(U32.inc(d), p, Ob.Ps.inc(ps))
+      ps.step(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), 2n, Code.size(rest), ps.le.code(rest, s1), ps.inc.le(ps), {==})
+    case Con{Em.Instr.get{+i}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Depth.set(U32.inc(d), p, Ob.Ps.inc(ps))
+      ps.step2(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), Lk.Uleb.room(i), Code.size(rest), ps.le.code(rest, s1), ps.inc.le(ps), uleb.pos(i))
+    case Con{Em.Instr.set{+i}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{U32.sub(d, 1), p, Ob.Ps.inc(ps)} : Ob.Depth}
+      ps.step2(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), Lk.Uleb.room(i), Code.size(rest), ps.le.code(rest, s1), ps.inc.le(ps), uleb.pos(i))
+    case Con{Em.Instr.tee{+i}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{d, p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 1n, Nat.add(Lk.Uleb.room(i), Code.size(rest)), ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), Lk.Uleb.room(i), Code.size(rest), ps.le.code(rest, s1)))
+    case Con{Em.Instr.reg{_}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Depth.set(U32.inc(d), p, Ob.Ps.inc(ps))
+      ps.step(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), 2n, Code.size(rest), ps.le.code(rest, s1), ps.inc.le(ps), {==})
+    case Con{Em.Instr.reg_set{_}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{U32.sub(d, 1), p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 2n, Code.size(rest), ps.le.code(rest, s1))
+    case Con{Em.Instr.load{+a}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{d, p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 2n, Nat.add(Lk.Uleb.room(a), Code.size(rest)), ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), Lk.Uleb.room(a), Code.size(rest), ps.le.code(rest, s1)))
+    case Con{Em.Instr.store{+a}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{U32.sub(d, 2), p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 2n, Nat.add(Lk.Uleb.room(a), Code.size(rest)), ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), Lk.Uleb.room(a), Code.size(rest), ps.le.code(rest, s1)))
+    case Con{Em.Instr.load8{}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{d, p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 3n, Code.size(rest), ps.le.code(rest, s1))
+    case Con{Em.Instr.store8{}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{U32.sub(d, 2), p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 3n, Code.size(rest), ps.le.code(rest, s1))
+    case Con{Em.Instr.grow{}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{d, p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 2n, Code.size(rest), ps.le.code(rest, s1))
+    case Con{Em.Instr.flat_load{}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{d, p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 4n, Code.size(rest), ps.le.code(rest, s1))
+    case Con{Em.Instr.flat_store{}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{U32.sub(d, 2), p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 4n, Code.size(rest), ps.le.code(rest, s1))
+    case Con{Em.Instr.flat_grow{}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = {Ob.Depth{d, p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 2n, Code.size(rest), ps.le.code(rest, s1))
+    case Con{Em.Instr.call{+u, +k}, +rest} Ob.Depth{+d, +p, +ps}:
+      +s1 = Ob.Depth.set(U32.inc(U32.sub(d, k)), p, Ob.Ps.inc(ps))
+      ps.step2(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(Ob.Ps.inc(ps)), U32.to_nat(ps), Lk.Uleb.room(u), Code.size(rest), ps.le.code(rest, s1), ps.inc.le(ps), uleb.pos(u))
+    case Con{Em.Instr.jump{+f, _}, +rest} Ob.Depth{_, +p, +ps}:
+      +s1 = {Ob.Depth{0, p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 1n, Nat.add(Fn.size(f), Code.size(rest)), ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), Fn.size(f), Code.size(rest), ps.le.code(rest, s1)))
+    case Con{Em.Instr.goto{+y}, +rest} Ob.Depth{_, +p, +ps}:
+      +s1 = {Ob.Depth{0, p, ps} : Ob.Depth}
+      ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 1n, Nat.add(Lk.Uleb.room(y), 1n+Code.size(rest)), ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), Lk.Uleb.room(y), 1n+Code.size(rest), ps.skip(U32.to_nat(Ob.Depth.ps(Ob.Code.depth(rest, s1))), U32.to_nat(ps), 1n, Code.size(rest), ps.le.code(rest, s1))))
+    case Con{Em.Instr.if{+a, +b}, +rest} Ob.Depth{+d, +p, +ps}:
+      +d0 = U32.sub(d, 1)
+      +s1 = Ob.Code.depth(a, Ob.Depth{d0, p, ps})
+      +s2 = Ob.Code.depth(b, Ob.Depth{d0, Ob.Depth.peak(s1), Ob.Depth.ps(s1)})
+      +s3 = Ob.Code.depth(rest, Ob.Depth.set(d, Ob.Depth.peak(s2), Ob.Depth.ps(s2)))
+      Li.lin([U32.to_nat(Ob.Depth.ps(s3)), U32.to_nat(Ob.Depth.ps(s2)), U32.to_nat(Ob.Depth.ps(s1)), U32.to_nat(ps), Code.size(a), Code.size(b), Code.size(rest)],
+        [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{6n}}},
+         Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{5n}}},
+         Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}],
+        Li.Ex.mul{2n, Li.Ex.v{0n}},
+        Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{6n}}}}}}},
+        {==}, (ps.le.code(rest, Ob.Depth.set(d, Ob.Depth.peak(s2), Ob.Depth.ps(s2))), (ps.le.code(b, Ob.Depth{d0, Ob.Depth.peak(s1), Ob.Depth.ps(s1)}), (ps.le.code(a, Ob.Depth{d0, p, ps}), {==}))))
+    case Con{Em.Instr.when{+a}, +rest} Ob.Depth{+d, +p, +ps}:
+      +d0 = U32.sub(d, 1)
+      +s1 = Ob.Code.depth(a, Ob.Depth{d0, p, ps})
+      +s2 = Ob.Code.depth(rest, Ob.Depth{d0, Ob.Depth.peak(s1), Ob.Depth.ps(s1)})
+      Li.lin([U32.to_nat(Ob.Depth.ps(s2)), U32.to_nat(Ob.Depth.ps(s1)), U32.to_nat(ps), Code.size(a), Code.size(rest)],
+        [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{4n}}},
+         Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}],
+        Li.Ex.mul{2n, Li.Ex.v{0n}},
+        Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}}}},
+        {==}, (ps.le.code(rest, Ob.Depth{d0, Ob.Depth.peak(s1), Ob.Depth.ps(s1)}), (ps.le.code(a, Ob.Depth{d0, p, ps}), {==})))
+
+def ps.le.xs(+xs: List<&2, Em.Instr>) -> Le(Nat.mul(2n, U32.to_nat(Ob.Depth.ps(Ob.Code.depth(xs, Ob.Depth{0, 0, 0})))), Code.size(xs)):
+  ps.le.code(xs, Ob.Depth{0, 0, 0})
+
+def Body.xs(b: Em.Body) -> List<&2, Em.Instr>:
+  match b:
+    case Em.Body{_, _, xs}:
+      xs
+
+def ps.le.body(b: Em.Body) -> Le(Nat.mul(2n, U32.to_nat(Ob.Depth.ps(Ob.Code.depth(Body.xs(b), Ob.Depth{0, 0, 0})))), 7n+Fun.size(b)):
+  match b:
+    case Em.Body{_, +ls, +xs}:
+      Li.lin([U32.to_nat(Ob.Depth.ps(Ob.Code.depth(xs, Ob.Depth{0, 0, 0}))), Code.size(xs), Locals.size(ls)],
+        [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{1n}}],
+        Li.Ex.mul{2n, Li.Ex.v{0n}},
+        Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1n}}}},
+        {==}, (ps.le.xs(xs), {==}))

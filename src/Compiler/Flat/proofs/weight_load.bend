@@ -40,7 +40,8 @@ def add.load(b: Em.Body, o: Ob.Obj) -> Le(Pl.Obj.load(Ob.Obj.add(b, o)), Nat.add
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
       +f = {Em.Body{t, ls, xs} : Em.Body}
       +o0 = Sc.Fun.out(f, tb)
-      %Equal.sym(Nat, Pl.Obj.load(Ob.Obj.with(o0, t, n, z, bs)), Nat.add(52n+Ou.size(o0), Pl.Bodies.load(bs)), with.load(o0, t, n, z, bs)) : Le(_, Nat.add(Nat.mul(128n, 7n+Wz.Fun.size(f)), Pl.Bodies.load(bs)))
+      +to = Ob.If.u32(U32.is_lt(Ob.Depth.ps(Ob.Code.depth(xs, Ob.Depth{0, 0, 0})), 2147483648), u => t, u => 4294967295)
+      %Equal.sym(Nat, Pl.Obj.load(Ob.Obj.with(o0, to, n, z, bs)), Nat.add(52n+Ou.size(o0), Pl.Bodies.load(bs)), with.load(o0, to, n, z, bs)) : Le(_, Nat.add(Nat.mul(128n, 7n+Wz.Fun.size(f)), Pl.Bodies.load(bs)))
       Li.lin([Ou.size(o0), Sc.Fun.size(f), Wz.Fun.size(f), Pl.Bodies.load(bs)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{52n}, Li.Ex.v{1n}}, Li.Ex.mul{128n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{2n}}}}],
         Li.Ex.add{Li.Ex.add{Li.Ex.k{52n}, Li.Ex.v{0n}}, Li.Ex.v{3n}},

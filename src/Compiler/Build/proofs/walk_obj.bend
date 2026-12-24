@@ -241,9 +241,9 @@ def jump.has(+f: Nt.Fn, +k0: U32, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.Side
   +o1 = Ob.Copy.args.over(k0, base, ctx, o)
   +o2 = Ob.Shift.if(base, k0, ctx, o1)
   +o3 = Ob.Emit.jump.fn(f, o2)
-  p12 = Ot.pure.then(o, o1, o2, Nat.mul(14n, Ot.Over.count(k0)), Nat.mul(7n, U32.to_nat(U32.min(k0, 8))), Ot.pure.copy_args_over(k0, base, ctx, o), Ot.pure.shift_if(base, k0, ctx, o1))
+  p12 = Ot.pure.then(o, o1, o2, 53n, 120n, Ot.pure.copy_args_over(k0, base, ctx, o), Ot.pure.shift_if(base, k0, ctx, o1))
   pure.keep(o3, Ob.Out.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30], o3), 12n, s, k, Ot.pure.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30], o3),
-    jump.fn.has(f, o2, s, k, step.pure(o, o2, Nat.add(Nat.mul(14n, Ot.Over.count(k0)), Nat.mul(7n, U32.to_nat(U32.min(k0, 8)))), N.Fn.is(f, s, k), s, k, p12, h)))
+    jump.fn.has(f, o2, s, k, step.pure(o, o2, 173n, N.Fn.is(f, s, k), s, k, p12, h)))
 
 def out.tables.eq(o: Ob.Out) -> {Ob.Out.tables(o) == Ot.tabs(o) : Ob.Tables}:
   match o:
@@ -256,16 +256,16 @@ def code.out(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.S
     case Nil{}:
       h
     case Con{Em.Instr.op{+op}, +rest}:
-      code.out(rest, ctx, Ob.Op.next_d(op, d), Ob.Emit.op(op, ctx, d, o), s, k, step.pure(o, Ob.Emit.op(op, ctx, d, o), 68n, N.Code.has(rest, s, k), s, k, Ot.pure.op(op, ctx, d, o), h))
+      code.out(rest, ctx, Ob.Op.next_d(op, d), Ob.Emit.op(op, ctx, d, o), s, k, step.pure(o, Ob.Emit.op(op, ctx, d, o), 72n, N.Code.has(rest, s, k), s, k, Ot.pure.op(op, ctx, d, o), h))
     case Con{Em.Instr.i64{+hi, +lo}, +rest}:
       code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o), s, k,
-        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o), 17n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o, 10n, +r => Ot.pure.imm(r, hi, lo, o)), h))
+        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o), 25n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm(r, hi, lo, o1), o, 10n, +r => Ot.pure.imm(r, hi, lo, o)), h))
     case Con{Em.Instr.mask{+m}, +rest}:
       code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o), s, k,
-        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o), 17n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o, 10n, +r => Ot.pure.mask(m, r, o)), h))
+        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o), 25n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.Emit.mask(m, r, o1), o, 10n, +r => Ot.pure.mask(m, r, o)), h))
     case Con{Em.Instr.i32{+x}, +rest}:
       code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o), s, k,
-        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o), 13n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o, 6n, +r => Ot.pure.imm32(r, x, o)), h))
+        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o), 21n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.imm32(r, x, o1), o, 6n, +r => Ot.pure.imm32(r, x, o)), h))
     case Con{Em.Instr.ctor{+j, +flags, +lo}, +rest}:
       +o2 = Ob.Push.with(ctx, d, +r => o1 => Ob.Out.label(j, p => Ob.Part.ctor{p, flags, lo}, Ob.Out.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o1))), o)
       code.out(rest, ctx, U32.inc(d), o2, s, k, N.or.map(N.Code.has(rest, s, k), Out.has(o, s, k), N.Code.has(rest, s, k), Out.has(o2, s, k), h, q => q, q =>
@@ -305,57 +305,57 @@ def code.out(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.S
                      pure.keep(b1, Ob.Out.u32(hi, b1), 4n, s, k, Ot.pure.u32(hi, b1),
                        def.keep(t, s, b0, j, p => Ob.Part.fn{t, p, u}, k, pure.keep(o, b0, 2n, s, k, Ot.pure.then(o, Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), b0, 1n, 1n, Ot.pure.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o), Ot.pure.byte(U32.add(184, Ob.Reg.lo(r)), Ob.Out.byte(Ob.Rex(1, 0, 0, Ob.Reg.hi(r)), o))), z))))))))
     case Con{Em.Instr.get{+i}, +rest}:
-      code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o1), o), s, k,
-        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o1), o), 14n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o1), o, 7n, +r => Ot.pure.load_base(r, Ob.R.rbp(), Ob.Local.disp(i), o)), h))
+      code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.X.load_rbp(r, Ob.Local.slot(i), o1), o), s, k,
+        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.load_rbp(r, Ob.Local.slot(i), o1), o), 30n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_rbp(r, Ob.Local.slot(i), o1), o, 15n, +r => Ot.pure.load_rbp(r, Ob.Local.slot(i), o)), h))
     case Con{Em.Instr.set{+i}, +rest}:
       +a = U32.sub(d, 1)
-      code.out(rest, ctx, a, Ob.Store.local(ctx, a, i, o), s, k, step.pure(o, Ob.Store.local(ctx, a, i, o), 14n, N.Code.has(rest, s, k), s, k, Ot.pure.store_local(ctx, a, i, o), h))
+      code.out(rest, ctx, a, Ob.Store.local(ctx, a, i, o), s, k, step.pure(o, Ob.Store.local(ctx, a, i, o), 30n, N.Code.has(rest, s, k), s, k, Ot.pure.store_local(ctx, a, i, o), h))
     case Con{Em.Instr.tee{+i}, +rest}:
       +a = U32.sub(d, 1)
-      code.out(rest, ctx, d, Ob.Store.local(ctx, a, i, o), s, k, step.pure(o, Ob.Store.local(ctx, a, i, o), 14n, N.Code.has(rest, s, k), s, k, Ot.pure.store_local(ctx, a, i, o), h))
+      code.out(rest, ctx, d, Ob.Store.local(ctx, a, i, o), s, k, step.pure(o, Ob.Store.local(ctx, a, i, o), 30n, N.Code.has(rest, s, k), s, k, Ot.pure.store_local(ctx, a, i, o), h))
     case Con{Em.Instr.reg{+i}, +rest}:
       code.out(rest, ctx, U32.inc(d), Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o), s, k,
-        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o), 14n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o, 7n, +r => Ot.pure.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o)), h))
+        step.pure(o, Ob.Push.with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o), 22n, N.Code.has(rest, s, k), s, k, Ot.pure.push_with(ctx, d, r => o1 => Ob.X.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o1), o, 7n, +r => Ot.pure.load_base(r, Ob.R.r15(), U32.shln(i, 3n), o)), h))
     case Con{Em.Instr.reg_set{+i}, +rest}:
       +a = U32.sub(d, 1)
-      code.out(rest, ctx, a, Ob.Store.reg(ctx, a, i, o), s, k, step.pure(o, Ob.Store.reg(ctx, a, i, o), 14n, N.Code.has(rest, s, k), s, k, Ot.pure.store_reg(ctx, a, i, o), h))
+      code.out(rest, ctx, a, Ob.Store.reg(ctx, a, i, o), s, k, step.pure(o, Ob.Store.reg(ctx, a, i, o), 22n, N.Code.has(rest, s, k), s, k, Ot.pure.store_reg(ctx, a, i, o), h))
     case Con{Em.Instr.load{+off}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 25n, N.Code.has(rest, s, k), s, k, Ot.pure.load(off, ctx, a, o), h))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 41n, N.Code.has(rest, s, k), s, k, Ot.pure.load(off, ctx, a, o), h))
     case Con{Em.Instr.store{+off}, +rest}:
       +a = U32.sub(d, 2)
       +b = U32.sub(d, 1)
       +o2 = Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 25n, N.Code.has(rest, s, k), s, k, Ot.pure.store(off, ctx, a, b, o), h))
+      code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 41n, N.Code.has(rest, s, k), s, k, Ot.pure.store(off, ctx, a, b, o), h))
     case Con{Em.Instr.load8{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load8_r11(Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 22n, N.Code.has(rest, s, k), s, k, Ot.pure.load8(ctx, a, o), h))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 38n, N.Code.has(rest, s, k), s, k, Ot.pure.load8(ctx, a, o), h))
     case Con{Em.Instr.store8{}, +rest}:
       +a = U32.sub(d, 2)
       +b = U32.sub(d, 1)
       +o2 = Ob.X.store8_r11_bl(Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 21n, N.Code.has(rest, s, k), s, k, Ot.pure.store8(ctx, a, b, o), h))
+      code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 37n, N.Code.has(rest, s, k), s, k, Ot.pure.store8(ctx, a, b, o), h))
     case Con{Em.Instr.grow{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 96], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 18n, N.Code.has(rest, s, k), s, k, Ot.pure.grow(ctx, a, o), h))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 34n, N.Code.has(rest, s, k), s, k, Ot.pure.grow(ctx, a, o), h))
     case Con{Em.Instr.flat_load{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r13(), Ob.R.r11(), 0, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 25n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_load(ctx, a, o), h))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 41n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_load(ctx, a, o), h))
     case Con{Em.Instr.flat_store{}, +rest}:
       +a = U32.sub(d, 2)
       +b = U32.sub(d, 1)
       +o2 = Ob.X.store_idx(Ob.R.r13(), Ob.R.r11(), 0, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 25n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_store(ctx, a, b, o), h))
+      code.out(rest, ctx, a, o2, s, k, step.pure(o, o2, 41n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_store(ctx, a, b, o), h))
     case Con{Em.Instr.flat_grow{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.rbx(), Ob.Out.bytes([65, 255, 87, 104], Ob.Load.slot(ctx, a, Ob.R.rbx(), o)))
-      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 18n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_grow(ctx, a, o), h))
+      code.out(rest, ctx, d, o2, s, k, step.pure(o, o2, 34n, N.Code.has(rest, s, k), s, k, Ot.pure.flat_grow(ctx, a, o), h))
     case Con{Em.Instr.call{+u, +k0}, +rest}:
-      code.out(rest, ctx, U32.inc(U32.sub(d, k0)), Ob.Emit.call(u, k0, ctx, d, o), s, k, step.pure(o, Ob.Emit.call(u, k0, ctx, d, o), Ot.Call.bound(k0), N.Code.has(rest, s, k), s, k, Ot.pure.call(u, k0, ctx, d, o), h))
+      code.out(rest, ctx, U32.inc(U32.sub(d, k0)), Ob.Emit.call(u, k0, ctx, d, o), s, k, step.pure(o, Ob.Emit.call(u, k0, ctx, d, o), 245n, N.Code.has(rest, s, k), s, k, Ot.pure.call(u, k0, ctx, d, o), h))
     case Con{Em.Instr.jump{+f, +k0}, +rest}:
       +o2 = Ob.Emit.jump(f, k0, ctx, d, o)
       code.out(rest, ctx, 0, o2, s, k,
@@ -364,7 +364,7 @@ def code.out(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.S
           q => H.or.r(N.Code.has(rest, s, k), Out.has(o2, s, k), jump.has(f, k0, ctx, d, o, s, k, H.or.l(N.Fn.is(f, s, k), Out.has(o, s, k), q))),
           q => N.or.map(N.Code.has(rest, s, k), Out.has(o, s, k), N.Code.has(rest, s, k), Out.has(o2, s, k), q, z => z, z => jump.has(f, k0, ctx, d, o, s, k, H.or.r(N.Fn.is(f, s, k), Out.has(o, s, k), z)))))
     case Con{Em.Instr.goto{+t}, +rest}:
-      code.out(rest, ctx, 0, Ob.Emit.goto(t, ctx, d, o), s, k, step.pure(o, Ob.Emit.goto(t, ctx, d, o), Ot.Goto.bound(t), N.Code.has(rest, s, k), s, k, Ot.pure.goto(t, ctx, d, o), h))
+      code.out(rest, ctx, 0, Ob.Emit.goto(t, ctx, d, o), s, k, step.pure(o, Ob.Emit.goto(t, ctx, d, o), 224n, N.Code.has(rest, s, k), s, k, Ot.pure.goto(t, ctx, d, o), h))
     case Con{Em.Instr.if{+a, +b}, +rest}:
       +d0 = U32.sub(d, 1)
       +o_t = Ob.X.rr32(133, Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, d0, Ob.R.r11(), o))
@@ -389,7 +389,7 @@ def code.out(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.S
                 code.out(b, ctx, d0, ob0, s, k, H.or.r(N.Code.has(b, s, k), Out.has(ob0, s, k),
                   tabs.has(Ot.tabs(oa), Ob.Out.tables(oa), s, k, out.tables.eq(oa),
                     code.out(a, ctx, d0, oa0, s, k, H.or.r(N.Code.has(a, s, k), Out.has(oa0, s, k),
-                      tabs.has(Ot.tabs(o_t), Ob.Out.tables(o_t), s, k, out.tables.eq(o_t), pure.keep(o, o_t, 10n, s, k, Ot.pure.if_test(ctx, d0, o), w))))))))))))
+                      tabs.has(Ot.tabs(o_t), Ob.Out.tables(o_t), s, k, out.tables.eq(o_t), pure.keep(o, o_t, 18n, s, k, Ot.pure.if_test(ctx, d0, o), w))))))))))))
     case Con{Em.Instr.when{+a}, +rest}:
       +d0 = U32.sub(d, 1)
       +o_t = Ob.X.rr32(133, Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, d0, Ob.R.r11(), o))
@@ -400,7 +400,7 @@ def code.out(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +s: Nt.S
         N.or.map(N.Code.has(rest, s, k), Out.has(o, s, k), N.Code.has(rest, s, k), Out.has(oj, s, k), h, w => w, w =>
           tabs.has(Ot.tabs(oa), Ot.tabs(oj), s, k, Ot.when_join.tabs(o_t, oa),
             code.out(a, ctx, d0, oa0, s, k, H.or.r(N.Code.has(a, s, k), Out.has(oa0, s, k),
-              tabs.has(Ot.tabs(o_t), Ob.Out.tables(o_t), s, k, out.tables.eq(o_t), pure.keep(o, o_t, 10n, s, k, Ot.pure.if_test(ctx, d0, o), w)))))))
+              tabs.has(Ot.tabs(o_t), Ob.Out.tables(o_t), s, k, out.tables.eq(o_t), pure.keep(o, o_t, 18n, s, k, Ot.pure.if_test(ctx, d0, o), w)))))))
 
 # Objects
 # -------
@@ -424,14 +424,15 @@ def add.has(b: Em.Body, o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +size, +bs, +tb}:
       +p = Ob.Body.arity(t)
       +m = Ob.Locals.total(p, ls)
-      +peak = Ob.Depth.peak(Ob.Code.depth(xs, Ob.Depth{0, 0}))
-      +ctx = {Ob.Ctx{m, Ob.Spills.of(peak)} : Ob.Ctx}
+      +st = Ob.Code.depth(xs, Ob.Depth{0, 0, 0})
+      +ctx = {Ob.Ctx{m, Ob.Spills.of(Ob.Depth.peak(st))} : Ob.Ctx}
+      +t_out = Ob.If.u32(U32.is_lt(Ob.Depth.ps(st), 2147483648), u => t, u => 4294967295)
       +o0 = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, tb} : Ob.Out}
       +o1 = Ob.Out.prologue(p, ctx, o0)
       +o2 = Ob.Out.code(xs, ctx, 0, o1)
-      with.has(Ob.X.epilogue(o2), t, n, size, bs, s, k,
+      with.has(Ob.X.epilogue(o2), t_out, n, size, bs, s, k,
         pure.keep(o2, Ob.X.epilogue(o2), 5n, s, k, Ot.pure.epilogue(o2),
-          code.out(xs, ctx, 0, o1, s, k, step.pure(o0, o1, Nat.add(11n, Nat.mul(14n, U32.to_nat(p))), N.Code.has(xs, s, k), s, k, Ot.pure.prologue(p, ctx, o0), h))))
+          code.out(xs, ctx, 0, o1, s, k, step.pure(o0, o1, 110n, N.Code.has(xs, s, k), s, k, Ot.pure.prologue(p, ctx, o0), h))))
 
 # f is written first, then rest
 def funs.step(+f: Nt.Fun, +rest: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(Bool.or(N.Fun.has(f, s, k), N.Funs.has(rest, s, k)), Obj.has(o, s, k)))) -> H.True(Bool.or(N.Funs.has(rest, s, k), Obj.has(Ob.Obj.add(Em.Fun.put(f), o), s, k))):

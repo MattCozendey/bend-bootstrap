@@ -64,7 +64,7 @@ def both(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {St.Few(fs) == True
   +a1 = Nat.is_le(8n+List.length(&2, Em.Body, fs), 255n)
   +a2 = So.Funs.low(fs, 32768)
   +a3 = Nat.is_le(8n+So.Funs.labs(fs), 127n)
-  +a4 = Nt.Nat.fits(Nat.add(2318n, Nat.add(3000n, Sm.Funs.most(fs))))
+  +a4 = Nt.Nat.fits(Nat.add(2318n, Nat.add(Sm.Funs.most(fs), 6000n)))
   +b1 = Nat.is_le(List.length(&2, Em.Body, gs), 8n)
   +b2 = So.Funs.low(gs, 32768)
   +b3 = Nat.is_le(So.Funs.labs(gs), 8n)

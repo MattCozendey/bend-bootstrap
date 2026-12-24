@@ -139,9 +139,9 @@ def Low.code(xs: List<&2, Em.Instr>, +n: Nu.Nums) -> List<&2, C.As>:
       Con{C.As.store8{}, Low.code(rest, n)}
     case Con{Em.Instr.grow{}, rest}:
       Con{C.As.grow{}, Low.code(rest, n)}
-    case Con{Em.Instr.call{u}, rest}:
+    case Con{Em.Instr.call{u, _}, rest}:
       Con{C.As.call{u}, Low.code(rest, n)}
-    case Con{Em.Instr.jump{f}, rest}:
+    case Con{Em.Instr.jump{f, _}, rest}:
       Con{Low.jump(f, n), Low.code(rest, n)}
     case Con{Em.Instr.goto{t}, rest}:
       Con{C.As.goto{t}, Low.code(rest, n)}

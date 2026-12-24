@@ -42,12 +42,15 @@ def Funs.room(fs: List<&2, Em.Body>) -> Nat:
     case Con{f, rest}:
       Nat.add(16n+Sc.Fun.size(f), Funs.room(rest))
 
+def Body.t_out(t: U32, xs: List<&2, Em.Instr>) -> U32:
+  Ob.If.u32(U32.is_lt(Ob.Depth.ps(Ob.Code.depth(xs, Ob.Depth{0, 0, 0})), 2147483648), u => t, u => 4294967295)
+
 def Funs.low(fs: List<&2, Em.Body>, +n: U32) -> Bool:
   match fs:
     case Nil{}:
       True{}
-    case Con{Em.Body{t, _, _}, rest}:
-      Bool.and(U32.is_lt(t, n), Funs.low(rest, n))
+    case Con{Em.Body{t, _, xs}, rest}:
+      Bool.and(U32.is_lt(Body.t_out(t, xs), n), Funs.low(rest, n))
 
 def Funs.labs(fs: List<&2, Em.Body>) -> Nat:
   match fs:
@@ -79,18 +82,20 @@ def add.room(b: Em.Body, o: Ob.Obj) -> Ou.Le(Bodies.room(Oj.Obj.bs(Ob.Obj.add(b,
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
       +b0 = {Em.Body{t, ls, xs} : Em.Body}
       +out = Sc.Fun.out(b0, tb)
-      %Equal.sym(Nat, Bodies.room(Oj.Obj.bs(Ob.Obj.with(out, t, n, z, bs))), Nat.add(16n+Ou.size(out), Bodies.room(bs)), with.room(out, t, n, z, bs)) : Ou.Le(_, Nat.add(16n+Sc.Fun.size(b0), Bodies.room(bs)))
+      +to = Body.t_out(t, xs)
+      %Equal.sym(Nat, Bodies.room(Oj.Obj.bs(Ob.Obj.with(out, to, n, z, bs))), Nat.add(16n+Ou.size(out), Bodies.room(bs)), with.room(out, to, n, z, bs)) : Ou.Le(_, Nat.add(16n+Sc.Fun.size(b0), Bodies.room(bs)))
       Sc.le.mono.l(16n+Ou.size(out), 16n+Sc.Fun.size(b0), Bodies.room(bs), Sc.fun.size(b0, tb))
 
 def add.count(b: Em.Body, o: Ob.Obj) -> {List.length(&2, Ob.Body, Oj.Obj.bs(Ob.Obj.add(b, o))) == 1n+List.length(&2, Ob.Body, Oj.Obj.bs(o)) : Nat}:
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
-      with.count(Sc.Fun.out(Em.Body{t, ls, xs}, tb), t, n, z, bs)
+      with.count(Sc.Fun.out(Em.Body{t, ls, xs}, tb), Body.t_out(t, xs), n, z, bs)
 
 def add.labs(b: Em.Body, o: Ob.Obj) -> Ou.Le(Sc.Tabs.labs(Oj.Obj.tabs(Ob.Obj.add(b, o))), Nat.add(Sc.Fun.labs(b), Sc.Tabs.labs(Oj.Obj.tabs(o)))):
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
-      %Equal.sym(Ob.Tables, Oj.Obj.tabs(Ob.Obj.with(Sc.Fun.out(Em.Body{t, ls, xs}, tb), t, n, z, bs)), Ou.tabs(Sc.Fun.out(Em.Body{t, ls, xs}, tb)), Oj.with.tabs(Sc.Fun.out(Em.Body{t, ls, xs}, tb), t, n, z, bs)) :
+      +to = Body.t_out(t, xs)
+      %Equal.sym(Ob.Tables, Oj.Obj.tabs(Ob.Obj.with(Sc.Fun.out(Em.Body{t, ls, xs}, tb), to, n, z, bs)), Ou.tabs(Sc.Fun.out(Em.Body{t, ls, xs}, tb)), Oj.with.tabs(Sc.Fun.out(Em.Body{t, ls, xs}, tb), to, n, z, bs)) :
         Ou.Le(Sc.Tabs.labs(_), Nat.add(Sc.Code.labs(xs), Sc.Tabs.labs(tb)))
       Sc.fun.labs(Em.Body{t, ls, xs}, tb)
 
@@ -124,13 +129,14 @@ def adds.count(fs: List<&2, Em.Body>, +o: Ob.Obj) -> {List.length(&2, Ob.Body, O
 def add.low(b: Em.Body, o: Ob.Obj, +n: U32, +rest: List<&2, Em.Body>, +h: {Funs.low(Con{b, rest}, n) == True{} : Bool}, g: {Bodies.low(Oj.Obj.bs(o), n) == True{} : Bool}) -> {Bodies.low(Oj.Obj.bs(Ob.Obj.add(b, o)), n) == True{} : Bool}:
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+k, +z, +bs, +tb}:
-      %Equal.sym(Bool, Bodies.low(Oj.Obj.bs(Ob.Obj.with(Sc.Fun.out(Em.Body{t, ls, xs}, tb), t, k, z, bs)), n), Bool.and(U32.is_lt(t, n), Bodies.low(bs, n)), with.low(Sc.Fun.out(Em.Body{t, ls, xs}, tb), t, k, z, bs, n)) : {_ == True{} : Bool}
-      Kt.and.i(U32.is_lt(t, n), Bodies.low(bs, n), Kt.and.l(U32.is_lt(t, n), Funs.low(rest, n), h), g)
+      +to = Body.t_out(t, xs)
+      %Equal.sym(Bool, Bodies.low(Oj.Obj.bs(Ob.Obj.with(Sc.Fun.out(Em.Body{t, ls, xs}, tb), to, k, z, bs)), n), Bool.and(U32.is_lt(to, n), Bodies.low(bs, n)), with.low(Sc.Fun.out(Em.Body{t, ls, xs}, tb), to, k, z, bs, n)) : {_ == True{} : Bool}
+      Kt.and.i(U32.is_lt(to, n), Bodies.low(bs, n), Kt.and.l(U32.is_lt(to, n), Funs.low(rest, n), h), g)
 
 def low.rest(b: Em.Body, +rest: List<&2, Em.Body>, +n: U32, h: {Funs.low(Con{b, rest}, n) == True{} : Bool}) -> {Funs.low(rest, n) == True{} : Bool}:
   match b:
-    case Em.Body{+t, _, _}:
-      Kt.and.r(U32.is_lt(t, n), Funs.low(rest, n), h)
+    case Em.Body{+t, _, +xs}:
+      Kt.and.r(U32.is_lt(Body.t_out(t, xs), n), Funs.low(rest, n), h)
 
 # FACT: the types stay below n
 def adds.low(fs: List<&2, Em.Body>, +o: Ob.Obj, +n: U32, +h: {Funs.low(fs, n) == True{} : Bool}, g: {Bodies.low(Oj.Obj.bs(o), n) == True{} : Bool}) -> {Bodies.low(Oj.Obj.bs(Oj.adds(fs, o)), n) == True{} : Bool}:

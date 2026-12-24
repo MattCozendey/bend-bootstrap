@@ -67,11 +67,11 @@ def seen(xs: List<&2, Em.Instr>, +cn: V.Cn, +n: Nu.Nums, +k: Nat) -> {T.As.seen(
       seen(rest, cn, n, k)
     case Con{Em.Instr.grow{}, +rest}:
       seen(rest, cn, n, k)
-    case Con{Em.Instr.call{_}, +rest}:
+    case Con{Em.Instr.call{_, _}, +rest}:
       seen(rest, cn, n, k)
-    case Con{Em.Instr.jump{Nt.Fn.def{_, _, _}}, +rest}:
+    case Con{Em.Instr.jump{Nt.Fn.def{_, _, _}, _}, +rest}:
       seen(rest, cn, n, k)
-    case Con{Em.Instr.jump{Nt.Fn.rt{_}}, +rest}:
+    case Con{Em.Instr.jump{Nt.Fn.rt{_}, _}, +rest}:
       seen(rest, cn, n, k)
     case Con{Em.Instr.goto{_}, +rest}:
       seen(rest, cn, n, k)
@@ -162,11 +162,11 @@ def sets(xs: List<&2, Em.Instr>, +n: Nu.Nums, +r: Bs()) -> Room(Ad.Sets(xs), r, 
       room.one(C.As.store8{}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
     case Con{Em.Instr.grow{}, +rest}:
       room.one(C.As.grow{}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
-    case Con{Em.Instr.call{+u}, +rest}:
+    case Con{Em.Instr.call{+u, _}, +rest}:
       room.one(C.As.call{u}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
-    case Con{Em.Instr.jump{Nt.Fn.def{+s, +k, +u}}, +rest}:
+    case Con{Em.Instr.jump{Nt.Fn.def{+s, +k, +u}, _}, +rest}:
       room.one(C.As.tail{True{}, Nu.Fun(n, s, k, u)}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
-    case Con{Em.Instr.jump{Nt.Fn.rt{+u}}, +rest}:
+    case Con{Em.Instr.jump{Nt.Fn.rt{+u}, _}, +rest}:
       room.one(C.As.tail{False{}, U32.from_nat(u)}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
     case Con{Em.Instr.goto{+t}, +rest}:
       room.one(C.As.goto{t}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))

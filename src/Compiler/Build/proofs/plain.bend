@@ -198,7 +198,8 @@ def walk.fit(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>, +k: Bd.
   +o = {E.ok.once(qs, ss, g => Wp.The.obj(0n, ds, g), walk.items(ds, ss, k, qs, x)) : E.Once(qs)}
   +a = {It.all(qs, ds, ss, walk.items(ds, ss, k, qs, x)) : It.All(ds, qs)}
   %Equal.sym(Lk.Linked, Bd.Walk.linked(k, rt), Nb.Parts.linked(rt, ps), Wb.linked.same(k, rt, qs, ss, g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y), x)) : {Lk.Linked.fits(_) == True{} : Bool}
-  items.fit(rt, ds, qs, e, q, w, o, a, he, e18, eq, sm, fr, ew, hw, wq, hq, hy, It.fit(ds, qs, o, a))
+  +hn = N.fits.le(26n, Pg.Form.size.defs(ds), Nat.add(Pg.Form.size.defs(ds), q), Li.lin([Pg.Form.size.defs(ds), q], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}), hy)
+  items.fit(rt, ds, qs, e, q, w, o, a, he, e18, eq, sm, fr, ew, hw, wq, hq, hy, It.fit(ds, qs, o, a, hn))
 
 # The module
 # ----------

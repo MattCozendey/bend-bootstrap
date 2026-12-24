@@ -45,6 +45,12 @@ def Export.save() -> Em.Body:
 def Export.load() -> Em.Body:
   Em.Body{0, None{}, Regs.load(8n, 0n, Em.Put.get(0, Nil{}))}
 
+def Regs.start(y: Rt.Layout) -> List<&2, U32>:
+  match y:
+    case Rt.Layout{+start, nursery, spare, +slack, pages, _, _}:
+      +old = U32.add(start, nursery)
+      [start, U32.sub(old, spare), old, U32.add(slack, old), old, U32.add(slack, old), U32.mul(pages, U32.from_nat(Nt.Page.words()))]
+
 # Little-endian writers
 # ---------------------
 

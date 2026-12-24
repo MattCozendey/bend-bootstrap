@@ -344,35 +344,51 @@ def X.ud2(o: Out) -> Out:
 type Ctx is Data:
   Ctx{m: U32, spills: U32}
 
-def Local.disp(i: U32) -> U32:
-  U32.sub(0, U32.shln(U32.inc(i), 3n))
+def Neg8.lo(s: U32) -> U32:
+  U32.sub(0, U32.shln(s, 3n))
 
-def Spill.disp(ctx: Ctx, d: U32) -> U32:
+def Neg8.hi(+s: U32) -> U32:
+  +lo = U32.shln(s, 3n)
+  +hi = U32.shrn(s, 29n)
+  If.u32(U32.is_zero(lo), u => U32.sub(0, hi), u => U32.sub(4294967295, hi))
+
+def X.load_rbp_far(+dst: U32, +slot: U32, o: Out) -> Out:
+  Out.byte(0, Out.byte(Sib(0, dst, 5), Out.byte(ModRM(1, dst, 4), Out.byte(139,
+    Out.byte(Rex(1, Reg.hi(dst), Reg.hi(dst), 0), X.imm64(dst, Neg8.lo(slot), Neg8.hi(slot), o))))))
+
+def X.load_rbp(+dst: U32, +slot: U32, o: Out) -> Out:
+  If.out(U32.is_lt(slot, 268435456),
+    o1 => X.load_base(dst, R.rbp(), Neg8.lo(slot), o1),
+    o1 => X.load_rbp_far(dst, slot, o1), o)
+
+def X.store_rbp_far(+src: U32, +tmp: U32, +slot: U32, o: Out) -> Out:
+  Out.byte(0, Out.byte(Sib(0, tmp, 5), Out.byte(ModRM(1, src, 4), Out.byte(137,
+    Out.byte(Rex(1, Reg.hi(src), Reg.hi(tmp), 0), X.imm64(tmp, Neg8.lo(slot), Neg8.hi(slot), o))))))
+
+def X.store_rbp(+src: U32, +slot: U32, o: Out) -> Out:
+  +tmp = If.u32(U32.is_eq(src, 11), u => R.rbx(), u => R.r11())
+  If.out(U32.is_lt(slot, 268435456),
+    o1 => X.store_base(R.rbp(), Neg8.lo(slot), src, o1),
+    o1 => X.store_rbp_far(src, tmp, slot, o1), o)
+
+def Local.slot(i: U32) -> U32:
+  U32.inc(i)
+
+def Spill.slot(ctx: Ctx, d: U32) -> U32:
   match ctx:
     case Ctx{m, _}:
-      U32.sub(0, U32.shln(U32.inc(U32.add(m, U32.sub(d, 8))), 3n))
+      U32.inc(U32.add(m, U32.sub(d, 8)))
 
-def Sc0.disp(ctx: Ctx) -> U32:
+def Frame.slots(ctx: Ctx) -> U32:
   match ctx:
     case Ctx{m, sp}:
-      U32.sub(0, U32.shln(U32.inc(U32.add(m, sp)), 3n))
-
-def Sc1.disp(ctx: Ctx) -> U32:
-  match ctx:
-    case Ctx{m, sp}:
-      U32.sub(0, U32.shln(U32.add(2, U32.add(m, sp)), 3n))
-
-def Frame.bytes(ctx: Ctx) -> U32:
-  match ctx:
-    case Ctx{m, sp}:
-      +slots = U32.add(2, U32.add(m, sp))
-      U32.shln(U32.and(U32.inc(slots), 4294967294), 3n)
+      U32.and(U32.inc(U32.add(m, sp)), 4294967294)
 
 def Load.slot(+ctx: Ctx, +d: U32, +dst: U32, o: Out) -> Out:
-  If.out(U32.is_lt(d, 8), o1 => X.mov64(dst, Slot.reg(d), o1), o1 => X.load_base(dst, R.rbp(), Spill.disp(ctx, d), o1), o)
+  If.out(U32.is_lt(d, 8), o1 => X.mov64(dst, Slot.reg(d), o1), o1 => X.load_rbp(dst, Spill.slot(ctx, d), o1), o)
 
 def Store.slot(+ctx: Ctx, +d: U32, +src: U32, o: Out) -> Out:
-  If.out(U32.is_lt(d, 8), o1 => X.mov64(Slot.reg(d), src, o1), o1 => X.store_base(R.rbp(), Spill.disp(ctx, d), src, o1), o)
+  If.out(U32.is_lt(d, 8), o1 => X.mov64(Slot.reg(d), src, o1), o1 => X.store_rbp(src, Spill.slot(ctx, d), o1), o)
 
 def Push.with.if(in_reg: Bool, ctx: Ctx, d: U32, f: U32 -> Out -> Out, o: Out) -> Out:
   match in_reg:
@@ -384,40 +400,48 @@ def Push.with.if(in_reg: Bool, ctx: Ctx, d: U32, f: U32 -> Out -> Out, o: Out) -
 def Push.with(ctx: Ctx, +d: U32, f: U32 -> Out -> Out, o: Out) -> Out:
   Push.with.if(U32.is_lt(d, 8), ctx, d, f, o)
 
-# Stack depth prepass
-# -------------------
+# Stack depth & push/set count prepass
+# ------------------------------------
 
 type Depth is Data:
-  Depth{cur: U32, peak: U32}
+  Depth{cur: U32, peak: U32, ps: U32}
 
 def Depth.peak(st: Depth) -> U32:
   match st:
-    case Depth{_, pk}:
+    case Depth{_, pk, _}:
       pk
 
-def Depth.set(+cur: U32, peak: U32) -> Depth:
-  Depth{cur, U32.max(cur, peak)}
+def Depth.ps(st: Depth) -> U32:
+  match st:
+    case Depth{_, _, ps}:
+      ps
 
-def Opcode.depth(op: Em.Opcode, +d: U32, peak: U32) -> Depth:
+def Ps.inc(+ps: U32) -> U32:
+  If.u32(U32.is_lt(ps, 2147483648), u => U32.inc(ps), u => ps)
+
+def Depth.set(+cur: U32, peak: U32, ps: U32) -> Depth:
+  Depth{cur, U32.max(cur, peak), ps}
+
+def Opcode.depth(op: Em.Opcode, +d: U32, peak: U32, ps: U32) -> Depth:
   match op:
     case Em.Opcode.unreachable{}:
-      Depth{0, peak}
+      Depth{0, peak, ps}
     case Em.Opcode.return{}:
-      Depth{0, peak}
+      Depth{0, peak, ps}
     case Em.Opcode.select{}:
-      Depth{U32.sub(d, 2), peak}
+      Depth{U32.sub(d, 2), peak, ps}
     case Em.Opcode.eqz{}:
-      Depth{d, peak}
+      Depth{d, peak, ps}
     case Em.Opcode.eqz32{}:
-      Depth{d, peak}
+      Depth{d, peak, ps}
     case Em.Opcode.wrap{}:
-      Depth{d, peak}
+      Depth{d, peak, ps}
     case Em.Opcode.extend{}:
-      Depth{d, peak}
+      Depth{d, peak, ps}
     case Em.Opcode.extend_s{}:
-      Depth{d, peak}
+      Depth{d, peak, ps}
     case _:
-      Depth{U32.sub(d, 1), peak}
+      Depth{U32.sub(d, 1), peak, ps}
 
 def Body.arity(+t: U32) -> U32:
   If.u32(U32.is_eq(t, 4294967295), u => 4294967295,
@@ -428,63 +452,63 @@ def Code.depth(xs: List<&2, Em.Instr>, st: Depth) -> Depth:
   match xs st:
     case Nil{} s:
       s
-    case Con{Em.Instr.op{op}, rest} Depth{d, p}:
-      Code.depth(rest, Opcode.depth(op, d, p))
-    case Con{Em.Instr.i64{_, _}, rest} Depth{d, p}:
-      Code.depth(rest, Depth.set(U32.inc(d), p))
-    case Con{Em.Instr.mask{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth.set(U32.inc(d), p))
-    case Con{Em.Instr.ctor{_, _, _}, rest} Depth{d, p}:
-      Code.depth(rest, Depth.set(U32.inc(d), p))
-    case Con{Em.Instr.kind{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth.set(U32.inc(d), p))
-    case Con{Em.Instr.lab{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth.set(U32.inc(d), p))
-    case Con{Em.Instr.ref{_, _, _, _}, rest} Depth{d, p}:
-      Code.depth(rest, Depth.set(U32.inc(d), p))
-    case Con{Em.Instr.i32{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth.set(U32.inc(d), p))
-    case Con{Em.Instr.get{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth.set(U32.inc(d), p))
-    case Con{Em.Instr.set{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{U32.sub(d, 1), p})
-    case Con{Em.Instr.tee{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{d, p})
-    case Con{Em.Instr.reg{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth.set(U32.inc(d), p))
-    case Con{Em.Instr.reg_set{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{U32.sub(d, 1), p})
-    case Con{Em.Instr.load{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{d, p})
-    case Con{Em.Instr.store{_}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{U32.sub(d, 2), p})
-    case Con{Em.Instr.load8{}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{d, p})
-    case Con{Em.Instr.store8{}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{U32.sub(d, 2), p})
-    case Con{Em.Instr.grow{}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{d, p})
-    case Con{Em.Instr.flat_load{}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{d, p})
-    case Con{Em.Instr.flat_store{}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{U32.sub(d, 2), p})
-    case Con{Em.Instr.flat_grow{}, rest} Depth{d, p}:
-      Code.depth(rest, Depth{d, p})
-    case Con{Em.Instr.call{_, k}, rest} Depth{+d, p}:
-      Code.depth(rest, Depth.set(U32.inc(U32.sub(d, k)), p))
-    case Con{Em.Instr.jump{_, _}, rest} Depth{_, p}:
-      Code.depth(rest, Depth{0, p})
-    case Con{Em.Instr.goto{_}, rest} Depth{_, p}:
-      Code.depth(rest, Depth{0, p})
-    case Con{Em.Instr.if{a, b}, rest} Depth{+d, p}:
+    case Con{Em.Instr.op{op}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Opcode.depth(op, d, p, ps))
+    case Con{Em.Instr.i64{_, _}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth.set(U32.inc(d), p, Ps.inc(ps)))
+    case Con{Em.Instr.mask{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth.set(U32.inc(d), p, Ps.inc(ps)))
+    case Con{Em.Instr.ctor{_, _, _}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth.set(U32.inc(d), p, Ps.inc(ps)))
+    case Con{Em.Instr.kind{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth.set(U32.inc(d), p, Ps.inc(ps)))
+    case Con{Em.Instr.lab{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth.set(U32.inc(d), p, Ps.inc(ps)))
+    case Con{Em.Instr.ref{_, _, _, _}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth.set(U32.inc(d), p, Ps.inc(ps)))
+    case Con{Em.Instr.i32{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth.set(U32.inc(d), p, Ps.inc(ps)))
+    case Con{Em.Instr.get{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth.set(U32.inc(d), p, Ps.inc(ps)))
+    case Con{Em.Instr.set{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{U32.sub(d, 1), p, Ps.inc(ps)})
+    case Con{Em.Instr.tee{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{d, p, ps})
+    case Con{Em.Instr.reg{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth.set(U32.inc(d), p, Ps.inc(ps)))
+    case Con{Em.Instr.reg_set{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{U32.sub(d, 1), p, ps})
+    case Con{Em.Instr.load{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{d, p, ps})
+    case Con{Em.Instr.store{_}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{U32.sub(d, 2), p, ps})
+    case Con{Em.Instr.load8{}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{d, p, ps})
+    case Con{Em.Instr.store8{}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{U32.sub(d, 2), p, ps})
+    case Con{Em.Instr.grow{}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{d, p, ps})
+    case Con{Em.Instr.flat_load{}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{d, p, ps})
+    case Con{Em.Instr.flat_store{}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{U32.sub(d, 2), p, ps})
+    case Con{Em.Instr.flat_grow{}, rest} Depth{d, p, ps}:
+      Code.depth(rest, Depth{d, p, ps})
+    case Con{Em.Instr.call{_, k}, rest} Depth{+d, p, ps}:
+      Code.depth(rest, Depth.set(U32.inc(U32.sub(d, k)), p, Ps.inc(ps)))
+    case Con{Em.Instr.jump{_, _}, rest} Depth{_, p, ps}:
+      Code.depth(rest, Depth{0, p, ps})
+    case Con{Em.Instr.goto{_}, rest} Depth{_, p, ps}:
+      Code.depth(rest, Depth{0, p, ps})
+    case Con{Em.Instr.if{a, b}, rest} Depth{+d, p, ps}:
       +d0 = U32.sub(d, 1)
-      +p1 = Depth.peak(Code.depth(a, Depth{d0, p}))
-      +p2 = Depth.peak(Code.depth(b, Depth{d0, p1}))
-      Code.depth(rest, Depth.set(d, p2))
-    case Con{Em.Instr.when{a}, rest} Depth{+d, p}:
+      +s1 = Code.depth(a, Depth{d0, p, ps})
+      +s2 = Code.depth(b, Depth{d0, Depth.peak(s1), Depth.ps(s1)})
+      Code.depth(rest, Depth.set(d, Depth.peak(s2), Depth.ps(s2)))
+    case Con{Em.Instr.when{a}, rest} Depth{+d, p, ps}:
       +d0 = U32.sub(d, 1)
-      +p1 = Depth.peak(Code.depth(a, Depth{d0, p}))
-      Code.depth(rest, Depth{d0, p1})
+      +s1 = Code.depth(a, Depth{d0, p, ps})
+      Code.depth(rest, Depth{d0, Depth.peak(s1), Depth.ps(s1)})
 
 # Arithmetic & opcode lowering
 # ----------------------------
@@ -547,11 +571,10 @@ def Emit.div.fast(is_rem: Bool, o: Out) -> Out:
     X.div64(R.rcx(), X.rr32(49, R.rdx(), R.rdx(), Out.bytes([117, 2, 15, 11], X.rr64(133, R.rcx(), R.rcx(), o)))))
 
 def Emit.div.slow(is_rem: Bool, +ctx: Ctx, +a: U32, b: U32, o: Out) -> Out:
-  +o1 = Load.slot(ctx, a, R.rbx(), Load.slot(ctx, b, R.r11(),
-    X.store_base(R.rbp(), Sc1.disp(ctx), R.rdx(), X.store_base(R.rbp(), Sc0.disp(ctx), R.rax(), o))))
+  +o1 = Load.slot(ctx, a, R.rbx(), Load.slot(ctx, b, R.r11(), X.push(R.rdx(), X.push(R.rax(), o))))
   +o2 = X.div64(R.r11(), X.rr32(49, R.rdx(), R.rdx(), X.mov64(R.rax(), R.rbx(),
     Out.bytes([117, 2, 15, 11], X.rr64(133, R.r11(), R.r11(), o1)))))
-  Store.slot(ctx, a, R.rbx(), X.load_base(R.rdx(), R.rbp(), Sc1.disp(ctx), X.load_base(R.rax(), R.rbp(), Sc0.disp(ctx),
+  Store.slot(ctx, a, R.rbx(), X.pop(R.rax(), X.pop(R.rdx(),
     If.out(is_rem, o3 => X.mov64(R.rbx(), R.rdx(), o3), o3 => X.mov64(R.rbx(), R.rax(), o3), o2))))
 
 def Emit.div(+is_rem: Bool, +ctx: Ctx, +d: U32, o: Out) -> Out:
@@ -587,11 +610,16 @@ def Emit.extend_s(+ctx: Ctx, +d: U32, o: Out) -> Out:
     o1 => X.movsxd(Slot.reg(a), Slot.reg(a), o1),
     o1 => Store.slot(ctx, a, R.r11(), X.movsxd(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o1))), o)
 
+def Lea.rbp.rcx(+slot: U32, o: Out) -> Out:
+  If.out(U32.is_lt(slot, 268435456),
+    o1 => Out.u32(Neg8.lo(slot), Out.bytes([72, 141, 141], o1)),
+    o1 => X.rr64(1, R.rcx(), R.r11(), X.mov64(R.rcx(), R.rbp(), X.imm64(R.r11(), Neg8.lo(slot), Neg8.hi(slot), o1))), o)
+
 def Copy.args.over(+k: U32, +base: U32, +ctx: Ctx, o: Out) -> Out:
   If.out(U32.is_lt(8, k),
     o1 => Out.bytes([72, 139, 25, 72, 137, 26, 72, 131, 233, 8, 72, 131, 194, 8, 73, 131, 235, 1, 117, 236, 90, 89],
       Out.u32(U32.sub(k, 8), Out.bytes([73, 141, 151, 128, 0, 0, 0, 65, 187],
-        Out.u32(Spill.disp(ctx, U32.add(base, 8)), Out.bytes([81, 82, 72, 141, 141], o1))))),
+        Lea.rbp.rcx(Spill.slot(ctx, U32.add(base, 8)), Out.bytes([81, 82], o1))))),
     o1 => o1, o)
 
 def Shift.args(n: Nat, +i: U32, +base: U32, +ctx: Ctx, o: Out) -> Out:
@@ -756,30 +784,43 @@ def Op.next_d(op: Em.Opcode, +d: U32) -> U32:
 
 def Store.local(+ctx: Ctx, +a: U32, +i: U32, o: Out) -> Out:
   If.out(U32.is_lt(a, 8),
-    o1 => X.store_base(R.rbp(), Local.disp(i), Slot.reg(a), o1),
-    o1 => X.store_base(R.rbp(), Local.disp(i), R.r11(), Load.slot(ctx, a, R.r11(), o1)), o)
+    o1 => X.store_rbp(Slot.reg(a), Local.slot(i), o1),
+    o1 => X.store_rbp(R.r11(), Local.slot(i), Load.slot(ctx, a, R.r11(), o1)), o)
 
 def Store.reg(+ctx: Ctx, +a: U32, +i: U32, o: Out) -> Out:
   If.out(U32.is_lt(a, 8),
     o1 => X.store_base(R.r15(), U32.shln(i, 3n), Slot.reg(a), o1),
     o1 => X.store_base(R.r15(), U32.shln(i, 3n), R.r11(), Load.slot(ctx, a, R.r11(), o1)), o)
 
+def Nat.hi32(x: Nat) -> U32:
+  U32.from_nat(Nat.div(Nat.div(Nat.div(Nat.div(x, 256n), 256n), 256n), 256n))
+
+def Out.jmp(+off: Nat, o: Out) -> Out:
+  If.out(Nat.is_lt(off, 2147483648n),
+    o1 => Out.u32(U32.from_nat(off), Out.byte(233, o1)),
+    o1 => Out.bytes([73, 1, 219, 65, 255, 227], X.imm64(R.rbx(), U32.from_nat(off), Nat.hi32(off), Out.bytes([76, 141, 29, 16, 0, 0, 0], o1))), o)
+
+def Out.je(+off: Nat, o: Out) -> Out:
+  If.out(Nat.is_lt(off, 2147483648n),
+    o1 => Out.u32(U32.from_nat(off), Out.bytes([15, 132], o1)),
+    o1 => Out.bytes([73, 1, 219, 65, 255, 227], X.imm64(R.rbx(), U32.from_nat(off), Nat.hi32(off), Out.bytes([117, 23, 76, 141, 29, 16, 0, 0, 0], o1))), o)
+
+def Jmp.len(off: Nat) -> Nat:
+  Bool.pick(Nat, Nat.is_lt(off, 2147483648n), 5n, 23n)
+
 # Helpers for branches (preserving linear Out)
 def Out.if.join(o_t: Out, oa: Out, ob: Out) -> Out:
   match oa ob:
     case Out{na, wa, psa, +sa, ta} Out{nb, wb, psb, +sb, tb}:
-      +la = U32.from_nat(sa)
-      +lb = U32.from_nat(sb)
-      +o1 = Out.u32(U32.add(la, 5), Out.bytes([15, 132], o_t))
+      +o1 = Out.je(Nat.add(sa, Jmp.len(sb)), o_t)
       +o2 = Out.cat(o1, Out{na, wa, psa, sa, ta})
-      +o3 = Out.u32(lb, Out.byte(233, o2))
+      +o3 = Out.jmp(sb, o2)
       Out.cat(o3, Out{nb, wb, psb, sb, tb})
 
 def Out.when.join(o_t: Out, oa: Out) -> Out:
   match oa:
     case Out{na, wa, psa, +sa, ta}:
-      +la = U32.from_nat(sa)
-      +o1 = Out.u32(la, Out.bytes([15, 132], o_t))
+      +o1 = Out.je(sa, o_t)
       Out.cat(o1, Out{na, wa, psa, sa, ta})
 
 # Instruction stream lowering
@@ -811,7 +852,7 @@ def Out.code(xs: List<&2, Em.Instr>, +ctx: Ctx, +d: U32, o: Out) -> Out:
       Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, +r => o1 =>
         Out.u32(hi, Out.def(s, k, p => Part.fn{s, p, u}, Out.byte(U32.add(184, Reg.lo(r)), Out.byte(Rex(1, 0, 0, Reg.hi(r)), o1)))), o))
     case Con{Em.Instr.get{i}, rest}:
-      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, r => o1 => X.load_base(r, R.rbp(), Local.disp(i), o1), o))
+      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, r => o1 => X.load_rbp(r, Local.slot(i), o1), o))
     case Con{Em.Instr.set{i}, rest}:
       +a = U32.sub(d, 1)
       Out.code(rest, ctx, a, Store.local(ctx, a, i, o))
@@ -874,7 +915,7 @@ def Prologue.regs(n: Nat, +i: U32, o: Out) -> Out:
     case 0n:
       o
     case 1n+q:
-      Prologue.regs(q, U32.inc(i), X.store_base(R.rbp(), Local.disp(i), Slot.reg(i), o))
+      Prologue.regs(q, U32.inc(i), X.store_base(R.rbp(), Neg8.lo(Local.slot(i)), Slot.reg(i), o))
 
 def Prologue.over(+p: U32, o: Out) -> Out:
   If.out(U32.is_lt(8, p),
@@ -882,8 +923,13 @@ def Prologue.over(+p: U32, o: Out) -> Out:
       Out.u32(U32.sub(p, 8), Out.bytes([77, 141, 151, 128, 0, 0, 0, 76, 141, 77, 184, 65, 187], o1))),
     o1 => o1, o)
 
+def Frame.sub(+slots: U32, o: Out) -> Out:
+  If.out(U32.is_lt(slots, 268435456),
+    o1 => Out.u32(U32.shln(slots, 3n), Out.bytes([72, 129, 236], o1)),
+    o1 => Out.bytes([76, 41, 220], X.imm64(R.r11(), U32.shln(slots, 3n), U32.shrn(slots, 29n), o1)), o)
+
 def Out.prologue(+p: U32, ctx: Ctx, o: Out) -> Out:
-  Prologue.over(p, Prologue.regs(U32.to_nat(U32.min(p, 8)), 0, Out.u32(Frame.bytes(ctx), Out.bytes([85, 72, 137, 229, 72, 129, 236], o))))
+  Prologue.over(p, Prologue.regs(U32.to_nat(U32.min(p, 8)), 0, Frame.sub(Frame.slots(ctx), Out.bytes([85, 72, 137, 229], o))))
 
 # Objects
 # -------
@@ -923,9 +969,10 @@ def Obj.add(b: Em.Body, o: Obj) -> Obj:
     case Em.Body{+t, ls, +xs} Obj{n, size, bs, tb}:
       +p = Body.arity(t)
       +m = Locals.total(p, ls)
-      +peak = Depth.peak(Code.depth(xs, Depth{0, 0}))
-      +ctx: Ctx = Ctx{m, Spills.of(peak)}
-      Obj.with(X.epilogue(Out.code(xs, ctx, 0, Out.prologue(p, ctx, Out{0n, 0, Seq.nil{}, 0n, tb}))), t, n, size, bs)
+      +st = Code.depth(xs, Depth{0, 0, 0})
+      +ctx: Ctx = Ctx{m, Spills.of(Depth.peak(st))}
+      +t_out = If.u32(U32.is_lt(Depth.ps(st), 2147483648), u => t, u => 4294967295)
+      Obj.with(X.epilogue(Out.code(xs, ctx, 0, Out.prologue(p, ctx, Out{0n, 0, Seq.nil{}, 0n, tb}))), t_out, n, size, bs)
 
 def Obj.funs(fs: List<&2, Nt.Fun>, o: Obj) -> Obj:
   match fs:
@@ -1018,9 +1065,6 @@ def Parts.bytes(ps: List<&2, Part>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2,
       Parts.bytes(rest, t, Four(Rows.kind(p, t), r))
     case Con{Part.ctor{p, flags, lo}, rest}:
       Parts.bytes(rest, t, Four(lo, Four(Em.Hi(Rows.kind(p, t), flags), r)))
-
-def Nat.hi32(x: Nat) -> U32:
-  U32.from_nat(Nat.div(Nat.div(Nat.div(Nat.div(x, 256n), 256n), 256n), 256n))
 
 # Each function piece is [u64 code_size, u32 arity, u32 0, code_bytes...]
 def Body.bytes(b: Body, +t: Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
