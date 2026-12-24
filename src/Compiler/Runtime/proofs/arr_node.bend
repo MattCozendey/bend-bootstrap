@@ -34,7 +34,8 @@ import ./arr_seal.bend as Ase
 import ./arr_made.bend as Ad2
 
 import ./arr_copy.bend as Ac
-import ./arr_new.bend as Aw
+import ./arr_new.bend as An2
+import ./arr_cell.bend as Ace
 
 import ./arr_set.bend as As2
 
@@ -76,17 +77,17 @@ def same.of(+k: Nat, +j: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), +dj: Sp.Le(j, Nt.F
   As2.size.inj(k, j, dk, dj, Equal.trans(Nat, n, U32.to_nat(U32.from_nat(n)), m, Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, An.size.back(k, dk)),
     (%Equal.sym(U32, U32.from_nat(n), U32.from_nat(m), No.eq.of(U32.from_nat(n), U32.from_nat(m), h)) : {U32.to_nat(_) == m : Nat}; An.size.back(j, dj))))
 
-def deep.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +ea: List<&2, A.El>, +k: Nat, +s: Nat, +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), +b: Nat, x: A.Blk, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, g: Ag.Block.is(x, b, Nt.Flat.ws(f), A.Dir.end(ds))) -> Sp.Le(k, Nt.Flat.depth()):
+def deep.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +ea: List<&2, A.El>, +k: Nat, +s: Nat, +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), +b: Nat, x: A.Blk, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, g: Ag.Block.is(x, b, Nt.Flat.ws(f), A.Dir.end(ds))) -> Sp.Le(k, Nt.Flat.depth()):
   match x g:
-    case A.Blk{+j, +es, +us} Tuple{Tuple{Tuple{Tuple{deep, Tuple{+len, _}}, _}, _}, _}:
+    case A.Blk{+u, +j, +es, +us} Tuple{Tuple{Tuple{Tuple{_, Tuple{deep, Tuple{+len, _}}}, _}, _}, _}:
       +n = Nt.Flat.size(k)
-      +e = {Equal.trans(Nat, A.Els.len(ea), A.Els.len(es), Nt.Flat.size(j), Ae.vers.len(us, es, A.Block.first(Nt.Flat.size(j), b), a, ea, at), len) : {A.Els.len(ea) == Nt.Flat.size(j) : Nat}}
+      +e = {Equal.trans(Nat, A.Els.len(ea), A.Els.len(es), Nt.Flat.size(j), Ae.vers.len(A.Sh.r(u), us, es, A.Block.first(A.Sh.r(u), Nt.Flat.size(j), b), a, ea, at), len) : {A.Els.len(ea) == Nt.Flat.size(j) : Nat}}
       K.le.trans(k, j, Nt.Flat.depth(), le.of(k, j, (%e : Sp.Le(n, _); K.le.trans(n, Nat.add(n, s), A.Els.len(ea), K.le.add(n, s), le))), deep)
 
-def deep.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +ea: List<&2, A.El>, +k: Nat, +s: Nat, +flat: A.Flat.is(f, ds, max), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), sees: A.Dir.sees(ds, a, ea)) -> Sp.Le(k, Nt.Flat.depth()):
-  (+b, (+x, (has, at0))) = sees
+def deep.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.El>, +k: Nat, +s: Nat, +flat: A.Flat.is(f, ds, max), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), sees: A.Dir.sees(ds, a, t, ea)) -> Sp.Le(k, Nt.Flat.depth()):
+  (+b, (+x, (has, (_, at0)))) = sees
   +at = {at0 : {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}}
-  deep.block(f, ds, a, ea, k, s, le, b, x, at, Ag.dir.block(ds, Nt.Flat.ws(f), b, x, As2.flat.in(f, ds, max, flat), has))
+  deep.block(f, ds, a, t, ea, k, s, le, b, x, at, Ag.dir.block(ds, Nt.Flat.ws(f), b, x, As2.flat.in(f, ds, max, flat), has))
 
 # The test of the function
 # ------------------------
@@ -211,34 +212,31 @@ def env.node(+q: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&
 def cell.run(+q: Nat, +x: Nt.Wd, +y: Nt.Wd, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [x, y]), t: T(s, x, y, False{})) -> Nodes(ds, max, s, Node.run(3n+q, x, y, s, fs), x, y, z):
   cell.of(2n+q, x, y, z, ds, max, s, fs, env.node(q, ds, max, s, fs, env), t, cell.j(2n+q, x, y, z, ds, max, s, fs, env.flat(q, ds, max, s, fs, env), sp))
 
-def known2(+q: Nat, +a1: Nat, +a2: Nat, +k: Nat, +s1: Nat, +ea1: List<&2, A.El>, +s2: Nat, +ea2: List<&2, A.El>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, h: Env(q, ds, max, s, fs), +deep: Sp.Le(1n+k, Nt.Flat.depth()),
-  +sees1: A.Dir.sees(ds, a1, ea1), +l1: Sp.Le(Nat.add(Nt.Flat.size(k), s1), A.Els.len(ea1)), +sees2: A.Dir.sees(ds, a2, ea2), +l2: Sp.Le(Nat.add(Nt.Flat.size(k), s2), A.Els.len(ea2)), sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, k}])) -> Aj.Known2(q, a1, a2, k, s1, ea1, s2, ea2, ds, max, s, fs):
-  ((_, (_, rest)), (hm, (hx, (+flat, steps)))) = h
-  +in = As2.flat.in(Nt.State.flat(s), ds, max, flat)
-  +ws = Nt.Flat.ws(Nt.State.flat(s))
-  (rest, (hm, (hx, (flat, (deep, (steps, (((sees1, (l1, Ad2.dir.fine(ds, ws, a1, ea1, in, sees1))), (sees2, (l2, Ad2.dir.fine(ds, ws, a2, ea2, in, sees2)))), sp)))))))
-
 def env.join(+q: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, h: Env(q, ds, max, s, fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.join()}) == Some{Rt.Fun.array.join()} : Maybe<&2, Nt.Fun>}:
   ((_, (a, _)), _) = h
   a
 
+def env.start(+q: Nat, +k: Nat, +x: Nt.Wd, +y: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +deep: Sp.Le(1n+k, Nt.Flat.depth()), +sp: Aj.Space(s, Aj.Node(), [x, y]), h: Env(q, ds, max, s, fs)) -> Aj.Start(q, k, x, y, ds, max, s, fs):
+  ((_, (_, rest)), (hm, (hx, (flat, steps)))) = h
+  (rest, (hm, (hx, (flat, (deep, (steps, sp))))))
+
 # two arrays of as many elements
-def same.go(+q: Nat, +a1: Nat, +s1: Nat, +k: Nat, +ea1: List<&2, A.El>, +a2: Nat, +s2: Nat, +ea2: List<&2, A.El>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, k}]),
-  +deep: Sp.Le(1n+k, Nt.Flat.depth()), +sees1: A.Dir.sees(ds, a1, ea1), +l1: Sp.Le(Nat.add(Nt.Flat.size(k), s1), A.Els.len(ea1)), +sees2: A.Dir.sees(ds, a2, ea2), +l2: Sp.Le(Nat.add(Nt.Flat.size(k), s2), A.Els.len(ea2)), t: T(s, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, k}, True{})) ->
-  Nodes(ds, max, s, Node.run(3n+q, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, k}, s, fs), Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, k}, A.Node.tree(A.Els.tree(k, s1, ea1), A.Els.tree(k, s2, ea2))):
+def same.go(+q: Nat, +a1: Nat, +s1: Nat, +k: Nat, +t1: A.Sh, +ea1: List<&2, A.El>, +a2: Nat, +s2: Nat, +t2: A.Sh, +ea2: List<&2, A.El>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, k}]),
+  +deep: Sp.Le(1n+k, Nt.Flat.depth()), +sees1: A.Dir.sees(ds, a1, t1, ea1), +l1: Sp.Le(Nat.add(Nt.Flat.size(k), s1), A.Els.len(ea1)), +sees2: A.Dir.sees(ds, a2, t2, ea2), +l2: Sp.Le(Nat.add(Nt.Flat.size(k), s2), A.Els.len(ea2)), t: T(s, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, k}, True{})) ->
+  Nodes(ds, max, s, Node.run(3n+q, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, k}, s, fs), Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, k}, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, k, s2, ea2))):
   +x = {Nt.Wd.arr{a1, s1, k} : Nt.Wd}
   +y = {Nt.Wd.arr{a2, s2, k} : Nt.Wd}
   +r = Aj.Join.run(2n+q, x, y, s, fs)
-  nodes.up(ds, max, s, r, Node.run(3n+q, x, y, s, fs), x, y, 1n+k, A.Node.tree(A.Els.tree(k, s1, ea1), A.Els.tree(k, s2, ea2)), node.head(2n+q, x, y, s, fs, r, env.node(q, ds, max, s, fs, env), node.yes(2n+q, x, y, s, fs, r, t, {==})),
-    Aj.join.run(q, a1, a2, k, s1, ea1, s2, ea2, ds, max, s, fs, env.join(q, ds, max, s, fs, env), known2(q, a1, a2, k, s1, ea1, s2, ea2, ds, max, s, fs, env, deep, sees1, l1, sees2, l2, sp)))
+  nodes.up(ds, max, s, r, Node.run(3n+q, x, y, s, fs), x, y, 1n+k, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, k, s2, ea2)), node.head(2n+q, x, y, s, fs, r, env.node(q, ds, max, s, fs, env), node.yes(2n+q, x, y, s, fs, r, t, {==})),
+    Aj.join.run(q, a1, a2, k, s1, t1, ea1, s2, t2, ea2, ds, max, s, fs, env.join(q, ds, max, s, fs, env), env.start(q, k, x, y, ds, max, s, fs, deep, sp, env), ((sees1, l1), (sees2, l2))))
 
-def same.run(+q: Nat, +a1: Nat, +s1: Nat, +k: Nat, +ea1: List<&2, A.El>, +a2: Nat, +s2: Nat, +j: Nat, +ea2: List<&2, A.El>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}]),
-  +deep: Sp.Le(1n+k, Nt.Flat.depth()), +sees1: A.Dir.sees(ds, a1, ea1), +l1: Sp.Le(Nat.add(Nt.Flat.size(k), s1), A.Els.len(ea1)), +sees2: A.Dir.sees(ds, a2, ea2), +l2: Sp.Le(Nat.add(Nt.Flat.size(j), s2), A.Els.len(ea2)), +e: {k == j : Nat}, t: T(s, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, True{})) ->
-  Nodes(ds, max, s, Node.run(3n+q, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, s, fs), Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, A.Node.tree(A.Els.tree(k, s1, ea1), A.Els.tree(j, s2, ea2))):
+def same.run(+q: Nat, +a1: Nat, +s1: Nat, +k: Nat, +t1: A.Sh, +ea1: List<&2, A.El>, +a2: Nat, +s2: Nat, +j: Nat, +t2: A.Sh, +ea2: List<&2, A.El>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}]),
+  +deep: Sp.Le(1n+k, Nt.Flat.depth()), +sees1: A.Dir.sees(ds, a1, t1, ea1), +l1: Sp.Le(Nat.add(Nt.Flat.size(k), s1), A.Els.len(ea1)), +sees2: A.Dir.sees(ds, a2, t2, ea2), +l2: Sp.Le(Nat.add(Nt.Flat.size(j), s2), A.Els.len(ea2)), +e: {k == j : Nat}, t: T(s, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, True{})) ->
+  Nodes(ds, max, s, Node.run(3n+q, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, s, fs), Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, j, s2, ea2))):
   +x = {Nt.Wd.arr{a1, s1, k} : Nt.Wd}
   +g = {Equal.sym(Nat, k, j, e) : {j == k : Nat}}
-  %e : Nodes(ds, max, s, Node.run(3n+q, x, Nt.Wd.arr{a2, s2, _}, s, fs), x, Nt.Wd.arr{a2, s2, _}, A.Node.tree(A.Els.tree(k, s1, ea1), A.Els.tree(_, s2, ea2)))
-  same.go(q, a1, s1, k, ea1, a2, s2, ea2, ds, max, s, fs, env, (%g : Aj.Space(s, Aj.Node(), [x, Nt.Wd.arr{a2, s2, _}]); sp), deep, sees1, l1, sees2, (%g : Sp.Le(Nat.add(Nt.Flat.size(_), s2), A.Els.len(ea2)); l2), (%g : T(s, x, Nt.Wd.arr{a2, s2, _}, True{}); t))
+  %e : Nodes(ds, max, s, Node.run(3n+q, x, Nt.Wd.arr{a2, s2, _}, s, fs), x, Nt.Wd.arr{a2, s2, _}, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, _, s2, ea2)))
+  same.go(q, a1, s1, k, t1, ea1, a2, s2, t2, ea2, ds, max, s, fs, env, (%g : Aj.Space(s, Aj.Node(), [x, Nt.Wd.arr{a2, s2, _}]); sp), deep, sees1, l1, sees2, (%g : Sp.Le(Nat.add(Nt.Flat.size(_), s2), A.Els.len(ea2)); l2), (%g : T(s, x, Nt.Wd.arr{a2, s2, _}, True{}); t))
 
 def four() -> {An.Pow(22n) == 4194304 : U32}:
   {==}
@@ -251,41 +249,41 @@ def lt.most(+k: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), g: {U32.is_lt(U32.from_nat(
   lt.of(k, 22n, 4194304, most.of(22n, 4194304, four(), {==}), dk, g)
 
 # two arrays
-def both.run(+q: Nat, +a1: Nat, +s1: Nat, +k: Nat, +ea1: List<&2, A.El>, +a2: Nat, +s2: Nat, +j: Nat, +ea2: List<&2, A.El>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}]),
-  +dk: Sp.Le(k, Nt.Flat.depth()), +dj: Sp.Le(j, Nt.Flat.depth()), +sees1: A.Dir.sees(ds, a1, ea1), +l1: Sp.Le(Nat.add(Nt.Flat.size(k), s1), A.Els.len(ea1)), +sees2: A.Dir.sees(ds, a2, ea2), +l2: Sp.Le(Nat.add(Nt.Flat.size(j), s2), A.Els.len(ea2)),
+def both.run(+q: Nat, +a1: Nat, +s1: Nat, +k: Nat, +t1: A.Sh, +ea1: List<&2, A.El>, +a2: Nat, +s2: Nat, +j: Nat, +t2: A.Sh, +ea2: List<&2, A.El>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}]),
+  +dk: Sp.Le(k, Nt.Flat.depth()), +dj: Sp.Le(j, Nt.Flat.depth()), +sees1: A.Dir.sees(ds, a1, t1, ea1), +l1: Sp.Le(Nat.add(Nt.Flat.size(k), s1), A.Els.len(ea1)), +sees2: A.Dir.sees(ds, a2, t2, ea2), +l2: Sp.Le(Nat.add(Nt.Flat.size(j), s2), A.Els.len(ea2)),
   b: Ae.Known(U32.is_eq(U32.from_nat(Nt.Flat.size(k)), U32.from_nat(Nt.Flat.size(j)))), c: Ae.Known(U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 4194304))) ->
-  Nodes(ds, max, s, Node.run(3n+q, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, s, fs), Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, A.Node.tree(A.Els.tree(k, s1, ea1), A.Els.tree(j, s2, ea2))):
+  Nodes(ds, max, s, Node.run(3n+q, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, s, fs), Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, j, s2, ea2))):
   match b c:
     case Inr{+e} Inl{+g}:
       +x = {Nt.Wd.arr{a1, s1, k} : Nt.Wd}
       +y = {Nt.Wd.arr{a2, s2, j} : Nt.Wd}
-      cell.run(q, x, y, A.Node.tree(A.Els.tree(k, s1, ea1), A.Els.tree(j, s2, ea2)), ds, max, s, fs, env, sp, test.both(s, a1, s1, k, a2, s2, j, False{}, True{}, e, g))
+      cell.run(q, x, y, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, j, s2, ea2)), ds, max, s, fs, env, sp, test.both(s, a1, s1, k, a2, s2, j, False{}, True{}, e, g))
     case Inr{+e} Inr{+g}:
       +x = {Nt.Wd.arr{a1, s1, k} : Nt.Wd}
       +y = {Nt.Wd.arr{a2, s2, j} : Nt.Wd}
-      cell.run(q, x, y, A.Node.tree(A.Els.tree(k, s1, ea1), A.Els.tree(j, s2, ea2)), ds, max, s, fs, env, sp, test.both(s, a1, s1, k, a2, s2, j, False{}, False{}, e, g))
+      cell.run(q, x, y, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, j, s2, ea2)), ds, max, s, fs, env, sp, test.both(s, a1, s1, k, a2, s2, j, False{}, False{}, e, g))
     case Inl{+e} Inr{+g}:
       +x = {Nt.Wd.arr{a1, s1, k} : Nt.Wd}
       +y = {Nt.Wd.arr{a2, s2, j} : Nt.Wd}
-      cell.run(q, x, y, A.Node.tree(A.Els.tree(k, s1, ea1), A.Els.tree(j, s2, ea2)), ds, max, s, fs, env, sp, test.both(s, a1, s1, k, a2, s2, j, True{}, False{}, e, g))
+      cell.run(q, x, y, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, j, s2, ea2)), ds, max, s, fs, env, sp, test.both(s, a1, s1, k, a2, s2, j, True{}, False{}, e, g))
     case Inl{+e} Inl{+g}:
       +deep = lt.most(k, dk, g)
-      same.run(q, a1, s1, k, ea1, a2, s2, j, ea2, ds, max, s, fs, env, sp, deep, sees1, l1, sees2, l2, same.of(k, j, dk, dj, e), test.both(s, a1, s1, k, a2, s2, j, True{}, True{}, e, g))
+      same.run(q, a1, s1, k, t1, ea1, a2, s2, j, t2, ea2, ds, max, s, fs, env, sp, deep, sees1, l1, sees2, l2, same.of(k, j, dk, dj, e), test.both(s, a1, s1, k, a2, s2, j, True{}, True{}, e, g))
 
 def both.ea(+q: Nat, +a1: Nat, +s1: Nat, +k: Nat, +z1: Sp.Tree, +a2: Nat, +s2: Nat, +j: Nat, +z2: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}]),
   h: A.Arr(ds, a1, s1, k, z1), g: A.Arr(ds, a2, s2, j, z2)) -> Nodes(ds, max, s, Node.run(3n+q, Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, s, fs), Nt.Wd.arr{a1, s1, k}, Nt.Wd.arr{a2, s2, j}, A.Node.tree(z1, z2)):
-  (+ea1, (sees1, (l1, (_, e1)))) = h
-  (+ea2, (sees2, (l2, (_, e2)))) = g
-  +c1 = {sees1 : A.Dir.sees(ds, a1, ea1)}
-  +c2 = {sees2 : A.Dir.sees(ds, a2, ea2)}
+  (+t1, (+ea1, (sees1, (l1, (_, e1))))) = h
+  (+t2, (+ea2, (sees2, (l2, (_, e2))))) = g
+  +c1 = {sees1 : A.Dir.sees(ds, a1, t1, ea1)}
+  +c2 = {sees2 : A.Dir.sees(ds, a2, t2, ea2)}
   +m1 = {l1 : Sp.Le(Nat.add(Nt.Flat.size(k), s1), A.Els.len(ea1))}
   +m2 = {l2 : Sp.Le(Nat.add(Nt.Flat.size(j), s2), A.Els.len(ea2))}
   +x = {Nt.Wd.arr{a1, s1, k} : Nt.Wd}
   +y = {Nt.Wd.arr{a2, s2, j} : Nt.Wd}
   +fl = env.flat(q, ds, max, s, fs, env)
-  %Equal.sym(Sp.Tree, z1, A.Els.tree(k, s1, ea1), e1) : Nodes(ds, max, s, Node.run(3n+q, x, y, s, fs), x, y, A.Node.tree(_, z2))
-  %Equal.sym(Sp.Tree, z2, A.Els.tree(j, s2, ea2), e2) : Nodes(ds, max, s, Node.run(3n+q, x, y, s, fs), x, y, A.Node.tree(A.Els.tree(k, s1, ea1), _))
-  both.run(q, a1, s1, k, ea1, a2, s2, j, ea2, ds, max, s, fs, env, sp, deep.sees(Nt.State.flat(s), ds, max, a1, ea1, k, s1, fl, m1, c1), deep.sees(Nt.State.flat(s), ds, max, a2, ea2, j, s2, fl, m2, c2), c1, m1, c2, m2,
+  %Equal.sym(Sp.Tree, z1, A.Els.tree(t1, k, s1, ea1), e1) : Nodes(ds, max, s, Node.run(3n+q, x, y, s, fs), x, y, A.Node.tree(_, z2))
+  %Equal.sym(Sp.Tree, z2, A.Els.tree(t2, j, s2, ea2), e2) : Nodes(ds, max, s, Node.run(3n+q, x, y, s, fs), x, y, A.Node.tree(A.Els.tree(t1, k, s1, ea1), _))
+  both.run(q, a1, s1, k, t1, ea1, a2, s2, j, t2, ea2, ds, max, s, fs, env, sp, deep.sees(Nt.State.flat(s), ds, max, a1, t1, ea1, k, s1, fl, m1, c1), deep.sees(Nt.State.flat(s), ds, max, a2, t2, ea2, j, s2, fl, m2, c2), c1, m1, c2, m2,
     Ae.known(U32.is_eq(U32.from_nat(Nt.Flat.size(k)), U32.from_nat(Nt.Flat.size(j)))), Ae.known(U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 4194304)))
 
 # LAW: the array of two halves is a cell of both, or a flat array
@@ -312,29 +310,30 @@ def Leaf.run(+k: Nat, +w: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp.Fn.run(k, Nt.Fn.rt{Sl.Rt.leaf()}, [w], s, fs)
 
 def Leaf.found(+fs: List<&2, Nt.Fun>) -> Data:
-  Sp.And({Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.leaf()}) == Some{Rt.Fun.leaf()} : Maybe<&2, Nt.Fun>}, Ag.Get.found(fs))
+  Sp.And({Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.leaf()}) == Some{Rt.Fun.leaf()} : Maybe<&2, Nt.Fun>}, Ace.Get.found(fs))
 
 def leaf.args(s: Nt.State, +w: Nt.Wd) -> {Nt.State.exps(s, [Rt.L(0n), Rt.N(0n)], [w]) == Some{[w, Nt.Wd.num{0n}]} : Maybe<&2, List<&2, Nt.Wd>>}:
   match s:
     case Nt.State{_, _, _, _, _}:
       {==}
 
-# the array z is a leaf of the scalar v
+# the array z is a leaf of the element v of the shape t, which the run r reads
 def Leafs(+s: Nt.State, +r: Nt.Res, +z: Sp.Tree) -> Data:
-  Hp.Ex(Nt.Wd, v => Sp.And({r == Nt.Res.ret{v, s} : Nt.Res}, Sp.And({z == A.Leaf.tree(v) : Sp.Tree}, {A.Wd.is_scalar(v) == True{} : Bool})))
+  Hp.Ex(A.Sh, t => Hp.Ex(List<&2, Nt.Wd>, v => Sp.And(Ace.Reads(t, v, s, r), Sp.And({z == A.Leaf.tree(A.Row.tree(t, v)) : Sp.Tree}, Sp.And(A.Sh.fine(t), A.Row.is(A.Sh.r(t), v))))))
 
-def leaf.of(+ea: List<&2, A.El>, +o: Nat, +s: Nt.State, +r: Nt.Res, +u: Nt.Res, +fine: A.Els.fine(ea), e: {u == r : Nt.Res}, h: Ag.Got(ea, o, s, r)) -> Leafs(s, u, A.Els.tree(0n, o, ea)):
+def leaf.of(+t: A.Sh, +ea: List<&2, A.El>, +o: Nat, +s: Nt.State, +r: Nt.Res, +u: Nt.Res, fine: Sp.And(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), ea)), e: {u == r : Nt.Res}, h: Ace.Got(t, ea, o, s, r)) -> Leafs(s, u, A.Els.tree(t, 0n, o, ea)):
+  (sh, +fe) = fine
   (+v, (+q, (+get, g))) = h
-  (v, (Equal.trans(Nt.Res, u, r, Nt.Res.ret{v, s}, e, g), ((%Equal.sym(Maybe<&2, A.El>, A.Els.get(ea, o), Some{A.El{v, q}}, get) : {A.Leaf.tree(A.El.wd(_)) == A.Leaf.tree(v) : Sp.Tree}; {==}), Ae.fine.get(ea, o, v, q, fine, get))))
+  (t, (v, ((%Equal.sym(Nt.Res, u, r, e) : Ace.Reads(t, v, s, _); g), ((%Equal.sym(Maybe<&2, A.El>, A.Els.get(ea, o), Some{A.El{v, q}}, get) : {A.Leaf.tree(A.Row.tree(t, A.El.wd(_))) == A.Leaf.tree(A.Row.tree(t, v)) : Sp.Tree}; {==}), (sh, Ae.fine.get(A.Sh.r(t), ea, o, v, q, fe, get))))))
 
-def leaf.run(+q: Nat, +a: Nat, +o: Nat, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Leaf.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(Nt.State.flat(s), ds, max), +steps: Sp.Le(1n+Ad2.Most(max), q), h: A.Arr(ds, a, o, 0n, z)) ->
+def leaf.run(+q: Nat, +a: Nat, +o: Nat, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Leaf.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(Nt.State.flat(s), ds, max), +room: Ace.Roomy(s), +steps: Sp.Le(10n+Ad2.Most(max), q), h: A.Arr(ds, a, o, 0n, z)) ->
   Leafs(s, Leaf.run(1n+q, Nt.Wd.arr{a, o, 0n}, s, fs), z):
   (ff, fg) = found
-  (+ea, (+sees, (le, (_, e)))) = h
+  (+t, (+ea, (+sees, (le, (_, e))))) = h
   +w = {Nt.Wd.arr{a, o, 0n} : Nt.Wd}
   +f = Nt.State.flat(s)
-  +r = Ag.Get.run(q, w, 0n, s, fs)
-  %Equal.sym(Sp.Tree, z, A.Els.tree(0n, o, ea), e) : Leafs(s, Leaf.run(1n+q, w, s, fs), _)
-  leaf.of(ea, o, s, r, Leaf.run(1n+q, w, s, fs), Ad2.dir.fine(ds, Nt.Flat.ws(f), a, ea, As2.flat.in(f, ds, max, flat), sees),
+  +r = Ace.Get.run(q, w, 0n, s, fs)
+  %Equal.sym(Sp.Tree, z, A.Els.tree(t, 0n, o, ea), e) : Leafs(s, Leaf.run(1n+q, w, s, fs), _)
+  leaf.of(t, ea, o, s, r, Leaf.run(1n+q, w, s, fs), Ace.dir.fine(ds, Nt.Flat.ws(f), a, t, ea, As2.flat.in(f, ds, max, flat), sees),
     D.fun.run(Rt.Fun.leaf(), q, [w], s, fs, r, ff, {==}, ([w, Nt.Wd.num{0n}], (leaf.args(s, w), {==}))),
-    Ag.get.run(q, a, o, 0n, 0n, ds, ea, s, f, max, fs, fg, {==}, As.flat.cap(f, ds, max, hm, flat), flat, sees, le, L.lin([A.Flat.end(f), q, Ad2.Most(max)], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{1n}, L.V{2n}}, L.V{1n}}, L.F{L.V{0n}, L.V{2n}}], (steps, (Ad2.end.most(f, ds, max, flat), Unit{})), {==})))
+    Ace.get.run(q, a, o, 0n, 0n, ds, t, ea, max, s, fs, fg, As.flat.cap(f, ds, max, hm, flat), flat, sees, le, room, L.lin([A.Flat.end(f), q, Ad2.Most(max)], L.P{L.C{10n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{10n}, L.V{2n}}, L.V{1n}}, L.F{L.V{0n}, L.V{2n}}], (steps, (Ad2.end.most(f, ds, max, flat), Unit{})), {==})))

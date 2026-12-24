@@ -8,6 +8,7 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
+import ../../Runtime/proofs/gc_layout.bend as Y
 import ./valid.bend as Vd
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
@@ -19,6 +20,7 @@ import ./sim_test.bend as St
 import ./sim_two.bend as Sw
 import ./sim_pair.bend as Sr
 import ./sim_arm.bend as Sm
+import ./valid_fun.bend as Vf
 import ./sim_local.bend as Sl2
 import ./sim_op.bend as So
 import ./sim_ctor.bend as Sc
@@ -59,6 +61,16 @@ def at.less(-x: Ss.Fix, p: Sp.Pt, +a: Nat, +b: Nat, +le: Gc.Le(a, b), at: Sp.At(
   match p at:
     case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs} Tuple{live, Tuple{room, more}}:
       (live, (room.less(h, a, b, le, room), more))
+
+def le.zero(a: Nat) -> Gc.Le(0n, a):
+  match a:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def le.after(+a: Nat, +c: Nat) -> Gc.Le(c, Nat.add(a, c)):
+  Y.le.right(0n, a, c, le.zero(a))
 
 # Codes
 # -----
@@ -120,10 +132,13 @@ def code.sim(c: Fl.Code, +left: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat,
         code.sim(h, left, x, fine, n, and.r(Fl.Atom.fits(a) && Fl.Atom.fits(b), Fl.Code.fits(h, left), and.l(Fl.Atom.fits(a) && Fl.Atom.fits(b) && Fl.Code.fits(h, left), Fl.Code.fits(d, left), fits)), p, at.less(x, p, Fl.Code.room(h), Nat.max(Fl.Code.room(h), Fl.Code.room(d)), max.l(Fl.Code.room(h), Fl.Code.room(d)), at)),
         code.sim(d, left, x, fine, n, and.r(Fl.Atom.fits(a) && Fl.Atom.fits(b) && Fl.Code.fits(h, left), Fl.Code.fits(d, left), fits), p, at.less(x, p, Fl.Code.room(d), Nat.max(Fl.Code.room(h), Fl.Code.room(d)), max.r(Fl.Code.room(h), Fl.Code.room(d)), at)))
     case Fl.Code.arm{+a, +j, +r, +h, +o, +d}:
-      Sm.sim.arm(x, fine, n, a, j, r, h, o, d, Nat.max(Fl.Code.room(h), Nat.max(Fl.Code.room(o), Fl.Code.room(d))), p, at, and.l(Fl.Atom.fits(a), Fl.Code.fits(h, left), and.l(Fl.Atom.fits(a) && Fl.Code.fits(h, left), Fl.Code.fits(o, left), and.l(Fl.Atom.fits(a) && Fl.Code.fits(h, left) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits))),
-        +q => +at2 => code.sim(h, left, x, fine, n, and.r(Fl.Atom.fits(a), Fl.Code.fits(h, left), and.l(Fl.Atom.fits(a) && Fl.Code.fits(h, left), Fl.Code.fits(o, left), and.l(Fl.Atom.fits(a) && Fl.Code.fits(h, left) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits))), q, at.less(x, q, Fl.Code.room(h), Nat.max(Fl.Code.room(h), Nat.max(Fl.Code.room(o), Fl.Code.room(d))), max.l(Fl.Code.room(h), Nat.max(Fl.Code.room(o), Fl.Code.room(d))), at2)),
-        code.sim(o, left, x, fine, n, and.r(Fl.Atom.fits(a) && Fl.Code.fits(h, left), Fl.Code.fits(o, left), and.l(Fl.Atom.fits(a) && Fl.Code.fits(h, left) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits)), p, at.less(x, p, Fl.Code.room(o), Nat.max(Fl.Code.room(h), Nat.max(Fl.Code.room(o), Fl.Code.room(d))), K.le.trans(Fl.Code.room(o), Nat.max(Fl.Code.room(o), Fl.Code.room(d)), Nat.max(Fl.Code.room(h), Nat.max(Fl.Code.room(o), Fl.Code.room(d))), max.l(Fl.Code.room(o), Fl.Code.room(d)), max.r(Fl.Code.room(h), Nat.max(Fl.Code.room(o), Fl.Code.room(d)))), at)),
-        code.sim(d, left, x, fine, n, and.r(Fl.Atom.fits(a) && Fl.Code.fits(h, left) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits), p, at.less(x, p, Fl.Code.room(d), Nat.max(Fl.Code.room(h), Nat.max(Fl.Code.room(o), Fl.Code.room(d))), K.le.trans(Fl.Code.room(d), Nat.max(Fl.Code.room(o), Fl.Code.room(d)), Nat.max(Fl.Code.room(h), Nat.max(Fl.Code.room(o), Fl.Code.room(d))), max.r(Fl.Code.room(o), Fl.Code.room(d)), max.r(Fl.Code.room(h), Nat.max(Fl.Code.room(o), Fl.Code.room(d)))), at)))
+      +most = Nat.max(Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), Nat.max(Fl.Code.room(o), Fl.Code.room(d)))
+      +big = {at.less(x, p, Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), most, max.l(Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), Nat.max(Fl.Code.room(o), Fl.Code.room(d))), at) : Sp.At(x, p, Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)))}
+      Sm.sim.arm(x, fine, n, a, j, r, h, o, d, Fl.Code.room(h), p, at.less(x, p, Fl.Code.room(h), Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), le.after(Fl.Arm.room(j, r), Fl.Code.room(h)), big),
+        (%Equal.sym(Nat, Vf.Tree.room(Sl.Tree.of(j, r)), Fl.Arm.room(j, r), Vf.tree.room(j, r)) : Sp.At(x, p, Nat.add(_, Fl.Code.room(h))); big), and.l(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left), Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))), Fl.Code.fits(o, left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits)))),
+        +q => +at2 => code.sim(h, Nat.sub(left, Fl.Arm.room(j, r)), x, fine, n, and.r(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left), Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))), Fl.Code.fits(o, left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits))), q, at2),
+        code.sim(o, left, x, fine, n, and.r(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))), Fl.Code.fits(o, left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits)), p, at.less(x, p, Fl.Code.room(o), most, K.le.trans(Fl.Code.room(o), Nat.max(Fl.Code.room(o), Fl.Code.room(d)), most, max.l(Fl.Code.room(o), Fl.Code.room(d)), max.r(Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), Nat.max(Fl.Code.room(o), Fl.Code.room(d)))), at)),
+        code.sim(d, left, x, fine, n, and.r(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits), p, at.less(x, p, Fl.Code.room(d), most, K.le.trans(Fl.Code.room(d), Nat.max(Fl.Code.room(o), Fl.Code.room(d)), most, max.r(Fl.Code.room(o), Fl.Code.room(d)), max.r(Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), Nat.max(Fl.Code.room(o), Fl.Code.room(d)))), at)))
     case Fl.Code.ret{+a}:
       Tl.sim.ret(x, fine, n, a, 0n, p, at, fits)
     case Fl.Code.eval{+a}:

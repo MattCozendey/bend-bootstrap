@@ -23,7 +23,7 @@ import ./found.bend as Fo
 # The program's own blocks
 # ------------------------
 
-def own.depth.of(+j: Nat) -> {Nt.Fn.depth(Nt.Fn.rt{Nat.add(84n, j)}, V.Depths()) == Nt.Call.limit() : Nat}:
+def own.depth.of(+j: Nat) -> {Nt.Fn.depth(Nt.Fn.rt{Nat.add(90n, j)}, V.Depths()) == Nt.Call.limit() : Nat}:
   {==}
 
 # one of these may be in as many calls as the stack holds
@@ -32,8 +32,8 @@ def own.depth(f: Nt.Fn, h: V.T(F.Fn.is_own(f))) -> {Nt.Fn.depth(f, V.Depths()) =
     case Nt.Fn.def{_, _, _}:
       {==}
     case Nt.Fn.rt{+u}:
-      %K.le.sub(84n, u, h) : {Nt.Fn.depth(Nt.Fn.rt{_}, V.Depths()) == Nt.Call.limit() : Nat}
-      own.depth.of(Nat.sub(u, 84n))
+      %K.le.sub(90n, u, h) : {Nt.Fn.depth(Nt.Fn.rt{_}, V.Depths()) == Nt.Call.limit() : Nat}
+      own.depth.of(Nat.sub(u, 90n))
 
 # the function g of the block b
 def made.valid(+t: Sl.Walk, +w: Nt.Home, +us: List<&2, Fl.Block>, +b: Fl.Block, +g: Nt.Fun, m: Ws.Made(t, w, us, b, g), +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, +named: F.Named(st, ps),
@@ -189,15 +189,15 @@ def native.named(ps: List<&2, Fs.Part>, +n: V.T(Fs.Parts.are_named(ps))) -> V.T(
         native.named(rest, K.and.r(t2, Fs.Parts.are_named(rest), n)))
 
 # the functions of the runtime have the numbers from 0 to 71
-def rt.names(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, h: V.T(Nt.Fun.are_of(fs, Nt.Home.rt{}, 84n))) -> V.T(Nt.Fun.are_of(List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), fs), Nt.Home.rt{}, 0n)):
+def rt.names(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, h: V.T(Nt.Fun.are_of(fs, Nt.Home.rt{}, 90n))) -> V.T(Nt.Fun.are_of(List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), fs), Nt.Home.rt{}, 0n)):
   h
 
-def all.named(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n1: V.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, 84n)), +n2: V.T(Fs.Parts.are_named(ps))) ->
+def all.named(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n1: V.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, 90n)), +n2: V.T(Fs.Parts.are_named(ps))) ->
   V.T(Nt.Parts.are_named(Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Home.funs(st))}, Sp.Parts.native(ps)})):
   +new = Bool.not(Nt.Parts.has(Sp.Parts.native(ps), Nt.Home.rt{}))
   +own = Nt.Fun.are_of(List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Home.funs(st)), Nt.Home.rt{}, 0n)
   V.both(new && own, Nt.Parts.are_named(Sp.Parts.native(ps)),
-    V.both(new, own, (%Equal.sym(Bool, Nt.Parts.has(Sp.Parts.native(ps), Nt.Home.rt{}), False{}, has.rt(ps, n2)) : V.T(Bool.not(_)); {==}), rt.names(y, Sl.Home.funs(st), are.of(st, Nt.Home.rt{}, 84n, n1))),
+    V.both(new, own, (%Equal.sym(Bool, Nt.Parts.has(Sp.Parts.native(ps), Nt.Home.rt{}), False{}, has.rt(ps, n2)) : V.T(Bool.not(_)); {==}), rt.names(y, Sl.Home.funs(st), are.of(st, Nt.Home.rt{}, 90n, n1))),
     native.named(ps, n2))
 
 # Programs

@@ -842,7 +842,7 @@ def fast.has(+t: Sl.Walk, b: Fl.Block, +s: Nt.Side, +k: N.Name(), +h: H.True(Blo
     case Fl.Block{+f, _, +n, +c}:
       +env = Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{}))
       +g = or.none(Code.has(c, s, k), h)
-      gen.two(Sl.Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, env, Nt.Exp.loc{n}, Nat.add(Sl.Walk.binds(t), 1n+n)), t, f, 1n+n, s, k, gen.has(c, env, Nt.Exp.loc{n}, 1n+n, s, k, g), gen.has(c, env, Nt.Exp.loc{n}, Nat.add(Sl.Walk.binds(t), 1n+n), s, k, g))
+      gen.two(Sl.Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, env, Nt.Exp.loc{n}, 2n+n), t, f, 1n+n, s, k, gen.has(c, env, Nt.Exp.loc{n}, 1n+n, s, k, g), gen.has(c, env, Nt.Exp.loc{n}, 2n+n, s, k, g))
 
 def block.has(b: Fl.Block, +s: Nt.Side, +k: N.Name(), h: H.True(Blocks.has([b], s, k))) -> H.True(N.Fun.has(Sl.Block.fun(b), s, k)):
   match b:

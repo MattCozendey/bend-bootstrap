@@ -27,8 +27,8 @@ def olds.refl(+es: List<&2, A.El>, us: List<&2, A.Old>) -> A.Olds.after(es, us, 
 
 def blk.refl(x: A.Blk) -> A.Blk.after(x, x):
   match x:
-    case A.Blk{_, +es, +us}:
-      ({==}, olds.refl(es, us))
+    case A.Blk{_, _, +es, +us}:
+      (({==}, {==}), olds.refl(es, us))
 
 def blks.refl(ds: List<&2, A.Blk>) -> A.Blks.after(ds, ds):
   match ds:
@@ -52,38 +52,46 @@ def after.new(+ds: List<&2, A.Blk>, +x: A.Blk, +xs: List<&2, A.Blk>, h: A.Dir.af
   Inr{h}
 
 # versions that are there stay
-def sees.up(+v: A.Old, +rest: List<&2, A.Old>, +fs: List<&2, A.El>, +p: Nat, +a: Nat, +ea: List<&2, A.El>, h: Sp.And({A.Vers.at(rest, A.Els.undo(fs, v), p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(rest, p)))) ->
-  Sp.And({A.Vers.at(Con{v, rest}, fs, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, 3n+A.Olds.top(rest, p))):
+def sees.up(+r: Nat, +v: A.Old, +rest: List<&2, A.Old>, +fs: List<&2, A.El>, +p: Nat, +a: Nat, +ea: List<&2, A.El>, h: Sp.And({A.Vers.at(r, rest, A.Els.undo(fs, v), p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(r, rest, p)))) ->
+  Sp.And({A.Vers.at(r, Con{v, rest}, fs, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, 2n+Nat.add(r, A.Olds.top(r, rest, p)))):
   (at, +le) = h
-  +t = A.Olds.top(rest, p)
-  ((%Equal.sym(Bool, Nat.is_eq(3n+t, a), False{}, M.ne.gt(3n+t, a, L.lin([a, t], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{1n}}, [L.F{L.V{0n}, L.V{1n}}], (le, Unit{}), {==}))) : {A.Pick(_, fs, A.Vers.at(rest, A.Els.undo(fs, v), p, a)) == Some{ea} : Maybe<&2, List<&2, A.El>>}; at),
-    L.lin([a, t], L.V{0n}, L.P{L.C{3n}, L.V{1n}}, [L.F{L.V{0n}, L.V{1n}}], (le, Unit{}), {==}))
+  +t = A.Olds.top(r, rest, p)
+  ((%Equal.sym(Bool, Nat.is_eq(2n+Nat.add(r, t), a), False{}, M.ne.gt(2n+Nat.add(r, t), a, L.lin([a, t, r], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.P{L.V{2n}, L.V{1n}}}, [L.F{L.V{0n}, L.V{1n}}], (le, Unit{}), {==}))) : {A.Pick(_, fs, A.Vers.at(r, rest, A.Els.undo(fs, v), p, a)) == Some{ea} : Maybe<&2, List<&2, A.El>>}; at),
+    L.lin([a, t, r], L.V{0n}, L.P{L.C{2n}, L.P{L.V{2n}, L.V{1n}}}, [L.F{L.V{0n}, L.V{1n}}], (le, Unit{}), {==}))
 
-def olds.sees(+es: List<&2, A.El>, +us: List<&2, A.Old>, vs: List<&2, A.Old>, +fs: List<&2, A.El>, +p: Nat, +a: Nat, +ea: List<&2, A.El>, h: A.Olds.after(es, us, vs, fs), +at: {A.Vers.at(us, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}) ->
-  Sp.And({A.Vers.at(vs, fs, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(vs, p))):
+def olds.sees(+r: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, vs: List<&2, A.Old>, +fs: List<&2, A.El>, +p: Nat, +a: Nat, +ea: List<&2, A.El>, h: A.Olds.after(es, us, vs, fs), +at: {A.Vers.at(r, us, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}) ->
+  Sp.And({A.Vers.at(r, vs, fs, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(r, vs, p))):
   match vs h:
     case Nil{} Tuple{e, g}:
-      %e : Sp.And({A.Vers.at(Nil{}, _, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, p))
-      %g : Sp.And({A.Vers.at(_, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(_, p)))
-      (at, L.snd(Sp.Le(p, a), Sp.Le(a, A.Olds.top(us, p)), Ae.vers.le(us, es, p, a, ea, at)))
+      %e : Sp.And({A.Vers.at(r, Nil{}, _, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, p))
+      %g : Sp.And({A.Vers.at(r, _, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(r, _, p)))
+      (at, L.snd(Sp.Le(p, a), Sp.Le(a, A.Olds.top(r, us, p)), Ae.vers.le(r, us, es, p, a, ea, at)))
     case Con{+v, +rest} Inl{Tuple{e, g}}:
-      %e : Sp.And({A.Vers.at(Con{v, rest}, _, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(Con{v, rest}, p)))
-      %g : Sp.And({A.Vers.at(_, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(_, p)))
-      (at, L.snd(Sp.Le(p, a), Sp.Le(a, A.Olds.top(us, p)), Ae.vers.le(us, es, p, a, ea, at)))
+      %e : Sp.And({A.Vers.at(r, Con{v, rest}, _, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(r, Con{v, rest}, p)))
+      %g : Sp.And({A.Vers.at(r, _, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(r, _, p)))
+      (at, L.snd(Sp.Le(p, a), Sp.Le(a, A.Olds.top(r, us, p)), Ae.vers.le(r, us, es, p, a, ea, at)))
     case Con{+v, +rest} Inr{more}:
-      sees.up(v, rest, fs, p, a, ea, olds.sees(es, us, rest, A.Els.undo(fs, v), p, a, ea, more, at))
+      sees.up(r, v, rest, fs, p, a, ea, olds.sees(r, es, us, rest, A.Els.undo(fs, v), p, a, ea, more, at))
 
-def blk.sees(x: A.Blk, y: A.Blk, +b: Nat, +a: Nat, +ea: List<&2, A.El>, h: A.Blk.after(x, y), at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}) -> {A.Blk.at(y, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}:
+def blk.sees(x: A.Blk, y: A.Blk, +b: Nat, +a: Nat, +ea: List<&2, A.El>, +h: A.Blk.after(x, y), at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}) -> {A.Blk.at(y, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}:
   match x y h:
-    case A.Blk{+k, +es, +us} A.Blk{+j, +fs, +vs} Tuple{+e, more}:
-      +p = A.Block.first(Nt.Flat.size(k), b)
-      %e : {A.Vers.at(vs, fs, A.Block.first(Nt.Flat.size(_), b), a) == Some{ea} : Maybe<&2, List<&2, A.El>>}
-      L.fst({A.Vers.at(vs, fs, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(vs, p)), olds.sees(es, us, vs, fs, p, a, ea, more, at))
+    case A.Blk{+t, +k, +es, +us} A.Blk{+u, +j, +fs, +vs} Tuple{Tuple{+g, +e}, more}:
+      +r = A.Sh.r(t)
+      +p = A.Block.first(r, Nt.Flat.size(k), b)
+      %e : {A.Vers.at(A.Sh.r(u), vs, fs, A.Block.first(A.Sh.r(u), Nt.Flat.size(_), b), a) == Some{ea} : Maybe<&2, List<&2, A.El>>}
+      %g : {A.Vers.at(A.Sh.r(_), vs, fs, A.Block.first(A.Sh.r(_), Nt.Flat.size(k), b), a) == Some{ea} : Maybe<&2, List<&2, A.El>>}
+      L.fst({A.Vers.at(r, vs, fs, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, Sp.Le(a, A.Olds.top(r, vs, p)), olds.sees(r, es, us, vs, fs, p, a, ea, more, at))
+
+def blk.sh(x: A.Blk, y: A.Blk, h: A.Blk.after(x, y)) -> {A.Blk.sh(x) == A.Blk.sh(y) : A.Sh}:
+  match x y h:
+    case A.Blk{_, _, _, _} A.Blk{_, _, _, _} Tuple{Tuple{g, _}, _}:
+      g
 
 def blk.size(x: A.Blk, y: A.Blk, h: A.Blk.after(x, y)) -> {A.Blk.size(x) == A.Blk.size(y) : Nat}:
   match x y h:
-    case A.Blk{+k, _, _} A.Blk{+j, _, _} Tuple{e, _}:
-      Equal.cong(Nat, Nat, i => A.Block.size(Nt.Flat.size(i)), k, j, e)
+    case A.Blk{+t, +k, _, _} A.Blk{+u, +j, _, _} Tuple{Tuple{g, e}, _}:
+      %e : {A.Block.size(A.Sh.r(t), Nt.Flat.size(k)) == A.Block.size(A.Sh.r(u), Nt.Flat.size(_)) : Nat}
+      Equal.cong(A.Sh, Nat, i => A.Block.size(A.Sh.r(i), Nt.Flat.size(k)), t, u, g)
 
 def blks.end(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, h: A.Blks.after(ds, xs)) -> {A.Dir.end(ds) == A.Dir.end(xs) : Nat}:
   match ds xs h:
@@ -127,14 +135,14 @@ def dir.has(+ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, h: A.
     case Con{+y, +rest} Inr{h0}:
       later.up(x, b, y, rest, dir.has(ds, rest, b, x, h0, has))
 
-def sees.of(-xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, +a: Nat, +ea: List<&2, A.El>, l: Later(x, b, xs), at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}) -> A.Dir.sees(xs, a, ea):
-  (+y, (has, af)) = l
-  (b, (y, (has, blk.sees(x, y, b, a, ea, af, at))))
+def sees.of(-xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, +a: Nat, +t: A.Sh, +ea: List<&2, A.El>, l: Later(x, b, xs), sh: {A.Blk.sh(x) == t : A.Sh}, at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}) -> A.Dir.sees(xs, a, t, ea):
+  (+y, (has, +af)) = l
+  (b, (y, (has, (Equal.trans(A.Sh, A.Blk.sh(y), A.Blk.sh(x), t, Equal.sym(A.Sh, A.Blk.sh(x), A.Blk.sh(y), blk.sh(x, y, af)), sh), blk.sees(x, y, b, a, ea, af, at)))))
 
 # LAW: a version that is there stays as it is
-def dir.sees(+ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +a: Nat, +ea: List<&2, A.El>, h: A.Dir.after(ds, xs), s: A.Dir.sees(ds, a, ea)) -> A.Dir.sees(xs, a, ea):
-  (+b, (+x, (has, at))) = s
-  sees.of(xs, b, x, a, ea, dir.has(ds, xs, b, x, h, has), at)
+def dir.sees(+ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +ea: List<&2, A.El>, h: A.Dir.after(ds, xs), s: A.Dir.sees(ds, a, t, ea)) -> A.Dir.sees(xs, a, t, ea):
+  (+b, (+x, (has, (sh, at)))) = s
+  sees.of(xs, b, x, a, t, ea, dir.has(ds, xs, b, x, h, has), sh, at)
 
 # Growth of growth
 # ----------------
@@ -153,8 +161,8 @@ def olds.trans(+es: List<&2, A.El>, +us: List<&2, A.Old>, +fs: List<&2, A.El>, +
 
 def blk.trans(x: A.Blk, y: A.Blk, z: A.Blk, a: A.Blk.after(x, y), b: A.Blk.after(y, z)) -> A.Blk.after(x, z):
   match x y z a b:
-    case A.Blk{+k, +es, +us} A.Blk{+j, +fs, +vs} A.Blk{+i, +gs, +ws} Tuple{e, a0} Tuple{g, b0}:
-      (Equal.trans(Nat, k, j, i, e, g), olds.trans(es, us, fs, vs, ws, gs, a0, b0))
+    case A.Blk{+t, +k, +es, +us} A.Blk{+u, +j, +fs, +vs} A.Blk{+v, +i, +gs, +ws} Tuple{Tuple{e1, e}, a0} Tuple{Tuple{g1, g}, b0}:
+      ((Equal.trans(A.Sh, t, u, v, e1, g1), Equal.trans(Nat, k, j, i, e, g)), olds.trans(es, us, fs, vs, ws, gs, a0, b0))
 
 def blks.trans(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, zs: List<&2, A.Blk>, a: A.Blks.after(ds, xs), b: A.Blks.after(xs, zs)) -> A.Blks.after(ds, zs):
   match ds xs zs a b:
@@ -196,17 +204,18 @@ def after.trans(+ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, zs: List<&2, A.Blk>,
 # A new version
 # -------------
 
-def fine.push(+k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +b: Nat, +q: Nat, +eq: {3n+A.Olds.top(us, A.Block.first(Nt.Flat.size(k), b)) == q : Nat}, +m: Nat, +w: Nt.Wd, +j: Nat, +v: Nt.Wd, +sc: {A.Wd.is_scalar(v) == True{} : Bool},
-  +get: Al.Same(es, j, A.El{w, m}), +lt: Sp.Le(1n+A.Olds.len(us), Nt.Flat.size(k)), h: A.Blk.fine(A.Blk{k, es, us}, b)) -> A.Blk.fine(Au.Pushed(k, es, us, q, m, w, j, v), b):
-  ((small, (len, _)), (marks, (+fe, fu))) = h
-  +p = A.Block.first(Nt.Flat.size(k), b)
-  ((small, (Equal.trans(Nat, A.Els.len(A.Els.set(es, j, A.El{v, q})), A.Els.len(es), Nt.Flat.size(k), Ae.len.set(es, j, A.El{v, q}), len), lt)),
-    (((v, (%Equal.sym(Nat, 3n+A.Olds.top(us, p), q, eq) : Al.Same(A.Els.set(es, j, A.El{v, q}), j, A.El{v, _}); Ae.get.same(es, j, A.El{v, q}, A.El{w, m}, get))),
-        (%Equal.sym(List<&2, A.El>, A.Els.set(A.Els.set(es, j, A.El{v, q}), j, A.El{w, m}), es, Ae.set.back(es, j, A.El{v, q}, A.El{w, m}, get)) : A.Marks(us, _, p); marks)),
-      (Ae.fine.set(es, j, v, q, sc, fe), (Ae.fine.get(es, j, w, m, fe, get), fu))))
+def fine.push(+t: A.Sh, +k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +b: Nat, +q: Nat, +eq: {2n+Nat.add(A.Sh.r(t), A.Olds.top(A.Sh.r(t), us, A.Block.first(A.Sh.r(t), Nt.Flat.size(k), b))) == q : Nat}, +m: Nat, +w: List<&2, Nt.Wd>, +j: Nat, +v: List<&2, Nt.Wd>,
+  +sc: A.Row.is(A.Sh.r(t), v), +get: Al.Same(es, j, A.El{w, m}), +lt: Sp.Le(1n+A.Olds.len(us), Nt.Flat.size(k)), h: A.Blk.fine(A.Blk{t, k, es, us}, b)) -> A.Blk.fine(Au.Pushed(t, k, es, us, q, m, w, j, v), b):
+  ((sh, (small, (len, _))), (marks, (+fe, fu))) = h
+  +r = A.Sh.r(t)
+  +p = A.Block.first(r, Nt.Flat.size(k), b)
+  ((sh, (small, (Equal.trans(Nat, A.Els.len(A.Els.set(es, j, A.El{v, q})), A.Els.len(es), Nt.Flat.size(k), Ae.len.set(es, j, A.El{v, q}), len), lt))),
+    (((v, (%Equal.sym(Nat, 2n+Nat.add(r, A.Olds.top(r, us, p)), q, eq) : Al.Same(A.Els.set(es, j, A.El{v, q}), j, A.El{v, _}); Ae.get.same(es, j, A.El{v, q}, A.El{w, m}, get))),
+        (%Equal.sym(List<&2, A.El>, A.Els.set(A.Els.set(es, j, A.El{v, q}), j, A.El{w, m}), es, Ae.set.back(es, j, A.El{v, q}, A.El{w, m}, get)) : A.Marks(r, us, _, p); marks)),
+      (Ae.fine.set(r, es, j, v, q, sc, fe), (Ae.fine.get(r, es, j, w, m, fe, get), fu))))
 
-def after.push(+k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +q: Nat, +m: Nat, +w: Nt.Wd, +j: Nat, +v: Nt.Wd, +get: Al.Same(es, j, A.El{w, m})) -> A.Blk.after(A.Blk{k, es, us}, Au.Pushed(k, es, us, q, m, w, j, v)):
-  ({==}, Inr{(%Equal.sym(List<&2, A.El>, A.Els.set(A.Els.set(es, j, A.El{v, q}), j, A.El{w, m}), es, Ae.set.back(es, j, A.El{v, q}, A.El{w, m}, get)) : A.Olds.after(es, us, us, _); olds.refl(es, us))})
+def after.push(+t: A.Sh, +k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +q: Nat, +m: Nat, +w: List<&2, Nt.Wd>, +j: Nat, +v: List<&2, Nt.Wd>, +get: Al.Same(es, j, A.El{w, m})) -> A.Blk.after(A.Blk{t, k, es, us}, Au.Pushed(t, k, es, us, q, m, w, j, v)):
+  (({==}, {==}), Inr{(%Equal.sym(List<&2, A.El>, A.Els.set(A.Els.set(es, j, A.El{v, q}), j, A.El{w, m}), es, Ae.set.back(es, j, A.El{v, q}, A.El{w, m}, get)) : A.Olds.after(es, us, us, _); olds.refl(es, us))})
 
 # the memory ws2 has the blocks xs, which are ds but for the one at b, which is y
 def Changed(+ds: List<&2, A.Blk>, +ws2: List<&2, Nt.Wd>, +b: Nat, +y: A.Blk) -> Data:
@@ -241,5 +250,5 @@ def dir.push(ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +ps: List<&2, Am.Put>, +
         (Inl{(e, {==})}, ((%Equal.sym(A.Blk, x0, x, g) : A.Blk.after(_, y); af), blks.refl(rest)))))
     case Con{+x0, +rest} Tuple{Tuple{+f0, i0}, more} Inr{+h}:
       +d = A.Dir.end(rest)
-      changed.up(x0, rest, Am.Puts(ps, ws), b, y, f0, Am.blk.out(x0, ps, ws, d, Am.blk.fits(x0, d, f0), Au.out.above(ps, b, Nat.add(A.Blk.size(x), b), d, Nat.add(A.Blk.size(x0), d), has.low(rest, b, x, h), inside), i0),
+      changed.up(x0, rest, Am.Puts(ps, ws), b, y, f0, Am.blk.out(x0, ps, ws, d, f0, Au.out.above(ps, b, Nat.add(A.Blk.size(x), b), d, Nat.add(A.Blk.size(x0), d), has.low(rest, b, x, h), inside), i0),
         dir.push(rest, ws, ps, b, x, y, af, inside, fine, new, more, h))

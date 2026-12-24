@@ -12,7 +12,7 @@ import ../../shared/wasm/kit.bend as K
 import ../impl.bend as Sl
 import ../../Flow/spec.bend as Fs
 import ../../Runtime/proofs/arr_node.bend as An
-import ../../Runtime/proofs/arr_get.bend as Ag
+import ../../Runtime/proofs/arr_cell.bend as Ace
 import ../../Runtime/proofs/arr_set.bend as As2
 import ../../Runtime/proofs/arr_new.bend as Aw
 import ./find.bend as F
@@ -93,27 +93,45 @@ def join.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {
 def fill.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.fill()}) == Some{Rt.Fun.array.fill()} : Maybe<&2, Nt.Fun>}:
   nth.found(83n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.fill()}, Rt.Fun.array.fill(), {==}, {==}, {==})
 
+def find.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}:
+  nth.found(84n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.find()}, Rt.Fun.array.find(), {==}, {==}, {==})
+
+def cell.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.cell()}) == Some{Rt.Fun.array.cell()} : Maybe<&2, Nt.Fun>}:
+  nth.found(85n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.cell()}, Rt.Fun.array.cell(), {==}, {==}, {==})
+
+def fine.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.fine()}) == Some{Rt.Fun.array.fine()} : Maybe<&2, Nt.Fun>}:
+  nth.found(86n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.fine()}, Rt.Fun.array.fine(), {==}, {==}, {==})
+
+def put.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.put()}) == Some{Rt.Fun.array.put()} : Maybe<&2, Nt.Fun>}:
+  nth.found(87n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.put()}, Rt.Fun.array.put(), {==}, {==}, {==})
+
+def move.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.move()}) == Some{Rt.Fun.array.move()} : Maybe<&2, Nt.Fun>}:
+  nth.found(88n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.move()}, Rt.Fun.array.move(), {==}, {==}, {==})
+
+def shape.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.shape()}) == Some{Rt.Fun.array.shape()} : Maybe<&2, Nt.Fun>}:
+  nth.found(89n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.shape()}, Rt.Fun.array.shape(), {==}, {==}, {==})
+
 def found(x: Ss.Fix) -> An.Node.found(Ss.Fix.fs(x)):
   match x:
     case Ss.Fix{+y, _, _, +st, +ps}:
-      (node.at(y, st, ps), (join.at(y, st, ps), (room.at(y, st, ps), ((all.at(y, st, ps), (get.at(y, st, ps), old.at(y, st, ps))), seal.at(y, st, ps)))))
+      (node.at(y, st, ps), (join.at(y, st, ps), (room.at(y, st, ps), ((all.at(y, st, ps), ((find.at(y, st, ps), old.at(y, st, ps)), move.at(y, st, ps))), seal.at(y, st, ps)))))
 
 def leaf.found(x: Ss.Fix) -> An.Leaf.found(Ss.Fix.fs(x)):
   match x:
     case Ss.Fix{+y, _, _, +st, +ps}:
-      (leaf.at(y, st, ps), (get.at(y, st, ps), old.at(y, st, ps)))
+      (leaf.at(y, st, ps), (get.at(y, st, ps), ((find.at(y, st, ps), old.at(y, st, ps)), cell.at(y, st, ps))))
 
-def get.found(x: Ss.Fix) -> Ag.Get.found(Ss.Fix.fs(x)):
+def get.found(x: Ss.Fix) -> Ace.Get.found(Ss.Fix.fs(x)):
   match x:
     case Ss.Fix{+y, _, _, +st, +ps}:
-      (get.at(y, st, ps), old.at(y, st, ps))
+      (get.at(y, st, ps), ((find.at(y, st, ps), old.at(y, st, ps)), cell.at(y, st, ps)))
 
 def set.found(x: Ss.Fix) -> As2.Set.found(Ss.Fix.fs(x)):
   match x:
     case Ss.Fix{+y, _, _, +st, +ps}:
-      (set.at(y, st, ps), (copy.at(y, st, ps), (room.at(y, st, ps), ((all.at(y, st, ps), (get.at(y, st, ps), old.at(y, st, ps))), seal.at(y, st, ps)))))
+      (set.at(y, st, ps), ((shape.at(y, st, ps), fine.at(y, st, ps)), (copy.at(y, st, ps), (room.at(y, st, ps), ((all.at(y, st, ps), ((find.at(y, st, ps), old.at(y, st, ps)), move.at(y, st, ps))), (put.at(y, st, ps), seal.at(y, st, ps)))))))
 
 def new.found(x: Ss.Fix) -> Aw.New.found(Ss.Fix.fs(x)):
   match x:
     case Ss.Fix{+y, _, _, +st, +ps}:
-      (new.at(y, st, ps), (room.at(y, st, ps), (fill.at(y, st, ps), seal.at(y, st, ps))))
+      (new.at(y, st, ps), ((shape.at(y, st, ps), fine.at(y, st, ps)), (room.at(y, st, ps), ((fill.at(y, st, ps), put.at(y, st, ps)), seal.at(y, st, ps)))))

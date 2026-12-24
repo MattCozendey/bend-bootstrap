@@ -11,11 +11,13 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
+import ../../../Shared/shared.bend as Sd
 import ../../shared/wasm/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/lin.bend as Li
+import ../../Flow/impl.bend as Fl
 import ./cost.bend as C
 import ./asks.bend as A
 
@@ -981,6 +983,180 @@ def mode.case(few: Bool, -n: Nat, -t: Bool, -rest: List<&2, Nv.Pend>, e: {Nat.is
     case False{}:
       {==}
 
+# the words that a case takes from Lam.spare
+def Case.spare(o: Nv.Mode) -> Nat:
+  match o:
+    case Nv.Mode.case{1n+_}:
+      8n
+    case _:
+      0n
+
+def Fields.spare(m: Maybe<&2, Nat>) -> Nat:
+  match m:
+    case Some{n}:
+      Case.spare(Nv.Mode.case{n})
+    case None{}:
+      0n
+
+def lam.spare(d: Bool, m: Maybe<&2, Nat>) -> Le(Fields.spare(Nv.Mat.fields.lam(d, m)), 8n):
+  match d m:
+    case False{} Some{_}:
+      {==}
+    case False{} None{}:
+      {==}
+    case True{} _:
+      {==}
+
+def end.spare(b: Bool, +x: Nat) -> Le(Fields.spare(Nv.Mat.fields.end(b)), x):
+  match b:
+    case True{}:
+      K.le.of_zero(x)
+    case False{}:
+      K.le.of_zero(x)
+
+# a case that takes fields starts with a Lam
+def fields.spare(h: Bk.Term) -> Le(Fields.spare(Nv.Mat.fields(h)), C.Lam.spare(h)):
+  match h:
+    case Bk.Term.Var{_}:
+      {==}
+    case Bk.Term.Ref{_}:
+      {==}
+    case Bk.Term.Ann{_, _}:
+      {==}
+    case Bk.Term.Let{_, _, _}:
+      {==}
+    case Bk.Term.Typ{_}:
+      {==}
+    case Bk.Term.Min{_, _}:
+      {==}
+    case Bk.Term.All{_, _, _}:
+      {==}
+    case Bk.Term.Lam{_, _}:
+      {==}
+    case Bk.Term.App{_, _, _}:
+      {==}
+    case Bk.Term.Sig{_, _, _}:
+      {==}
+    case Bk.Term.Tup{_, _, _}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Var{_}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Ref{_}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Ann{_, _}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Let{_, _, _}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Typ{_}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Min{_, _}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.All{_, _, _}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Lam{+q, +b}}:
+      lam.spare(Cd.Quan.is_dead(q), Nv.Mat.fields(b))
+    case Bk.Term.Prj{Bk.Term.App{_, _, _}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Sig{_, _, _}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Tup{_, _, _}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Prj{+x}}:
+      K.le.of_zero(C.Lam.spare(x))
+    case Bk.Term.Prj{Bk.Term.Enu{_}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Lab{_}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Mat{_, _, _}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Efq{}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Eql{_, _, _}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Rfl{}}:
+      {==}
+    case Bk.Term.Prj{Bk.Term.Rwt{_, _, _}}:
+      {==}
+    case Bk.Term.Enu{_}:
+      {==}
+    case Bk.Term.Lab{_}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Var{_}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Ref{_}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Ann{_, _}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Let{_, _, _}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Typ{_}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Min{_, _}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.All{_, _, _}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Lam{_, _}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.App{_, _, _}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Sig{_, _, _}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Tup{_, _, _}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Prj{_}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Enu{_}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Lab{_}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Mat{_, _, _}}:
+      {==}
+    case Bk.Term.Mat{+k, _, Bk.Term.Efq{}}:
+      end.spare(Sd.Name.is_eq(k, Cd.Name.unit()), 0n)
+    case Bk.Term.Mat{_, _, Bk.Term.Eql{_, _, _}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Rfl{}}:
+      {==}
+    case Bk.Term.Mat{_, _, Bk.Term.Rwt{_, _, _}}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{_, _, _}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{_, _, _}:
+      {==}
+
+def case.spare(few: Bool, n: Nat, +x: Nat, h: Le(Case.spare(Nv.Mode.case{n}), x)) -> Le(Case.spare(Nv.Mat.mode.case(few, n)), x):
+  match few:
+    case True{}:
+      h
+    case False{}:
+      K.le.of_zero(x)
+
+def two.spare(m: Maybe<&2, Nat>, +t: Bool, +rest: List<&2, Nv.Pend>, +x: Nat, h: Le(Fields.spare(m), x)) -> Le(Case.spare(Nv.Mat.mode(Con{Nv.Pend.two{t}, rest}, m)), x):
+  match m:
+    case Some{+n}:
+      case.spare(Nat.is_lt(n, 16n), n, x, h)
+    case None{}:
+      K.le.of_zero(x)
+
+def mode.spare(ds: List<&2, Nv.Pend>, +h: Bk.Term) -> Le(Case.spare(Nv.Mat.mode(ds, Nv.Mat.fields(h))), C.Lam.spare(h)):
+  match ds:
+    case Con{Nv.Pend.two{+t}, +rest}:
+      two.spare(Nv.Mat.fields(h), t, rest, C.Lam.spare(h), fields.spare(h))
+    case Con{Nv.Pend.arg{_}, _}:
+      K.le.of_zero(C.Lam.spare(h))
+    case Con{Nv.Pend.fields{0n, _}, _}:
+      K.le.of_zero(C.Lam.spare(h))
+    case Con{Nv.Pend.fields{1n+_, _}, _}:
+      K.le.of_zero(C.Lam.spare(h))
+    case Con{Nv.Pend.field{_}, _}:
+      K.le.of_zero(C.Lam.spare(h))
+    case Nil{}:
+      K.le.of_zero(C.Lam.spare(h))
+
 def mode.ok(ds: List<&2, Nv.Pend>, n: Maybe<&2, Nat>) -> Mode.ok(Nv.Mat.mode(ds, n), ds):
   match ds n:
     case Con{Nv.Pend.arg{_}, _} _:
@@ -1050,13 +1226,39 @@ def mat.fin(+k: Nat, +d: Nat, +c0: Nat, +t1: Nat, +t2: Nat, +W: Nat, +R: Nat, +P
 def swap(+k: Nat, +a: Nat, +b: Nat, +R: Nat, h: Le(k, Nat.add(Nat.add(a, b), R))) -> Le(k, Nat.add(Nat.add(b, a), R)):
   Li.lin([k, a, b, R], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (h, {==}))
 
-def few.fields(+n: Nat, h: Ok(Nat.is_lt(n, 16n))) -> Le(Nat.add(Nat.mul(2n, n), 27n), 57n):
+def few.lots(+n: Nat, h: Ok(Nat.is_lt(n, 16n))) -> Le(Nat.add(Nat.mul(2n, n), 27n), 57n):
   Li.lin([n], [Li.Hy{2n, Li.Ex.v{0n}, Li.Ex.k{15n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{27n}}, Li.Ex.k{57n}, {==}, (K.lt.le(n, 16n, h), {==}))
+
+def few.one(b: Bool) -> Le(Nat.add(Nat.add(Fl.Arm.room.if(b), 2n), 27n), 57n):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# the fields of a case, and the room to open its constructor
+def few.fields(n: Nat, +k: List<&2, Word(8n)>, h: Ok(Nat.is_lt(n, 16n))) -> Le(Nat.add(Nat.add(Fl.Arm.room(k, n), Nat.mul(2n, n)), 27n), Nat.add(Case.spare(Nv.Mode.case{n}), 49n)):
+  match n:
+    case 0n:
+      {==}
+    case 1n:
+      few.one(Nm.Name.same(k, Fl.Name.leaf()))
+    case 2n+(+p):
+      few.lots(2n+p, h)
+
+def few.miss(+e: Nat) -> Le(43n, Nat.add(e, 49n)):
+  Li.lin([e], Nil{}, Li.Ex.k{43n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{49n}}, {==}, {==})
+
+def few.both(+e: Nat) -> Le(Nat.add(24n, Nat.add(e, 49n)), Nat.add(30n, Nat.add(e, 43n))):
+  Li.lin([e], Nil{}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{49n}}}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{43n}}}, {==}, {==})
+
+def spare.in(+a: Nat, +h: Nat, +m: Nat, +p: Nat, +e: Nat, +x: Nat, hx: Le(e, x), i: Le(a, Nat.add(30n+Nat.add(h, m), Nat.add(e, p)))) -> Le(a, Nat.add(30n+Nat.add(Nat.add(x, h), m), p)):
+  Li.lin([a, h, m, p, e, x], [Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{3n}}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, {==}, (hx, (i, {==})))
 
 # the code of a Mat, of its codes ch and cm
 def mat.big(+me: Me(), o: Nv.Mode, ds: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +sh: List<&2, Bool>, +ch: Cd.Code, +sm: List<&2, Bool>, +cm: Cd.Code, +Wh: Nat, +Wm: Nat, +near: Bool, ok: Mode.ok(o, ds),
   i: Le(Big(sh, ch, C.Pend.near(Nv.Mat.hit(o, ds), me)), Nat.add(Wh, Pw(Nv.Mat.hit(o, ds), me))), j: Le(Big(sm, cm, C.Pend.near(Nv.Mat.miss(o, ds), me)), Nat.add(Wm, Pw(Nv.Mat.miss(o, ds), me))),
-  +a: Le(Nat.mul(4n, Len(sh)), Wh), +b: Le(Nat.mul(4n, Len(sm)), Wm)) -> Le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(ds, me))):
+  +a: Le(Nat.mul(4n, Len(sh)), Wh), +b: Le(Nat.mul(4n, Len(sm)), Wm)) -> Le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))):
   match o ds:
     case Nv.Mode.one{} Con{Nv.Pend.arg{+t}, +rest}:
       +ds1 = {Con{Nv.Pend.arg{t}, rest} : List<&2, Nv.Pend>}
@@ -1090,58 +1292,62 @@ def mat.big(+me: Me(), o: Nv.Mode, ds: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>
       +o1 = Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{})
       +c1 = Nv.Mat.case.code(me, o1, sh, sm, hit, ch)
       +c2 = Nv.Code.trim(me, sm, sh, Nv.Atom.e(), 5n, ds1, Nv.Atom.p(), cm)
-      +t1 = C.Code.cost(c1, False{})
+      +x0 = Fl.Arm.room(k, n)
+      +w = Nat.add(Words(o1), Nat.add(Trim(sh, sm, Nv.Atom.e(), Ops.level(o1)), C.Code.cost(ch, True{})))
+      +t1 = Nat.add(x0, C.Code.cost(c1, False{}))
       +t2 = C.Code.cost(c2, False{})
-      mat.fin(Nat.mul(4n, Len(s)), 16n+Nat.max(t1, t2), 16n, t1, t2, Nat.add(Wh, Wm), 57n, 43n,
-        branch(sh, sm, Nv.Atom.e(), Ops.level(o1), s, or.max(sh, sm), C.Code.cost(ch, True{}), t1, Nat.mul(2n, n), Wh, Wm, 27n, 57n, i, b,
-          %fields.words(n, Cd.Atom.loc{4n}, Nat.add(5n, n)) : Le(t1, Nat.add(_, Nat.add(Trim(sh, sm, Nv.Atom.e(), Ops.level(o1)), C.Code.cost(ch, True{}))))
-          any(c1, Nat.add(Words(o1), Nat.add(Trim(sh, sm, Nv.Atom.e(), Ops.level(o1)), C.Code.cost(ch, True{}))), case.both(me, o1, sh, sm, hit, ch), False{}), few.fields(n, ok)),
-        swap(Nat.add(Nat.mul(4n, Len(s)), t2), Wm, Wh, 57n, branch(sm, sh, Nv.Atom.e(), 5n, s, or.max2(sh, sm), C.Code.cost(cm, True{}), t2, 0n, Wm, Wh, 43n, 57n, j, a, any(c2, Nat.add(Trim(sm, sh, Nv.Atom.e(), 5n), C.Code.cost(cm, True{})), trim.both(me, sm, sh, Nv.Atom.e(), 5n, ds1, Nv.Atom.p(), cm), False{}), {==})),
-        K.le.refl(16n+Nat.max(t1, t2)), {==})
+      +e = Case.spare(Nv.Mode.case{n})
+      mat.fin(Nat.mul(4n, Len(s)), 24n+Nat.max(t1, t2), 24n, t1, t2, Nat.add(Wh, Wm), Nat.add(e, 49n), Nat.add(e, 43n),
+        branch(sh, sm, Nv.Atom.e(), Ops.level(o1), s, or.max(sh, sm), C.Code.cost(ch, True{}), t1, Nat.add(x0, Nat.mul(2n, n)), Wh, Wm, 27n, Nat.add(e, 49n), i, b,
+          %fields.words(n, Cd.Atom.loc{4n}, Nat.add(5n, n)) : Le(t1, Nat.add(Nat.add(x0, _), Nat.add(Trim(sh, sm, Nv.Atom.e(), Ops.level(o1)), C.Code.cost(ch, True{}))))
+          %Equal.sym(Nat, Nat.add(Nat.add(x0, Words(o1)), Nat.add(Trim(sh, sm, Nv.Atom.e(), Ops.level(o1)), C.Code.cost(ch, True{}))), Nat.add(x0, w), K.add.assoc(x0, Words(o1), Nat.add(Trim(sh, sm, Nv.Atom.e(), Ops.level(o1)), C.Code.cost(ch, True{})))) : Le(t1, _)
+          K.le.mono(x0, C.Code.cost(c1, False{}), w, any(c1, w, case.both(me, o1, sh, sm, hit, ch), False{})), few.fields(n, k, ok)),
+        swap(Nat.add(Nat.mul(4n, Len(s)), t2), Wm, Wh, Nat.add(e, 49n), branch(sm, sh, Nv.Atom.e(), 5n, s, or.max2(sh, sm), C.Code.cost(cm, True{}), t2, 0n, Wm, Wh, 43n, Nat.add(e, 49n), j, a, any(c2, Nat.add(Trim(sm, sh, Nv.Atom.e(), 5n), C.Code.cost(cm, True{})), trim.both(me, sm, sh, Nv.Atom.e(), 5n, ds1, Nv.Atom.p(), cm), False{}), few.miss(e))),
+        K.le.refl(24n+Nat.max(t1, t2)), few.both(e))
     case Nv.Mode.unit{} Con{Nv.Pend.fields{_, _}, +rest}:
       +c = Nv.Code.enter(rest, me, Nv.Atom.e(), Nv.Atom.p(), ch)
       Li.lin([Len(sh), Near(rest, me, ch), Wh, Pw(rest, me), C.Code.cost(c, near), Wm], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.k{43n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{5n}}}, Li.Ex.k{27n}}, {==}, (i, (pw.le(rest, me), (any(c, Near(rest, me, ch), enter.both(rest, me, Nv.Atom.e(), Nv.Atom.p(), ch), near), {==}))))
     case Nv.Mode.none{} +ds0:
       K.le.of_zero(Nat.add(30n+Nat.add(Wh, Wm), Pw(ds0, me)))
     case Nv.Mode.one{} Nil{}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Nil{}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.one{}), Pw(Nil{}, me)))), ok)
     case Nv.Mode.one{} Con{Nv.Pend.two{+t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.two{t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.one{}), Pw(Con{Nv.Pend.two{t}, rest}, me)))), ok)
     case Nv.Mode.one{} Con{Nv.Pend.field{+t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.field{t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.one{}), Pw(Con{Nv.Pend.field{t}, rest}, me)))), ok)
     case Nv.Mode.one{} Con{Nv.Pend.fields{+i2, +t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.fields{i2, t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.fields{i2, t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.fields{i2, t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.one{}), Pw(Con{Nv.Pend.fields{i2, t}, rest}, me)))), ok)
     case Nv.Mode.two{} Nil{}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Nil{}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.two{}), Pw(Nil{}, me)))), ok)
     case Nv.Mode.two{} Con{Nv.Pend.arg{+t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.arg{t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.two{}), Pw(Con{Nv.Pend.arg{t}, rest}, me)))), ok)
     case Nv.Mode.two{} Con{Nv.Pend.field{+t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.field{t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.two{}), Pw(Con{Nv.Pend.field{t}, rest}, me)))), ok)
     case Nv.Mode.two{} Con{Nv.Pend.fields{+i2, +t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.fields{i2, t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.fields{i2, t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.fields{i2, t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.two{}), Pw(Con{Nv.Pend.fields{i2, t}, rest}, me)))), ok)
     case Nv.Mode.case{+n} Nil{}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Nil{}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.case{n}), Pw(Nil{}, me)))), ok)
     case Nv.Mode.case{+n} Con{Nv.Pend.arg{+t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.arg{t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.case{n}), Pw(Con{Nv.Pend.arg{t}, rest}, me)))), ok)
     case Nv.Mode.case{+n} Con{Nv.Pend.field{+t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.field{t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.case{n}), Pw(Con{Nv.Pend.field{t}, rest}, me)))), ok)
     case Nv.Mode.case{+n} Con{Nv.Pend.fields{+i2, +t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Con{Nv.Pend.fields{i2, t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.fields{i2, t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Con{Nv.Pend.fields{i2, t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.case{n}), Pw(Con{Nv.Pend.fields{i2, t}, rest}, me)))), ok)
     case Nv.Mode.unit{} Nil{}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Nil{}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.unit{}), Pw(Nil{}, me)))), ok)
     case Nv.Mode.unit{} Con{Nv.Pend.arg{+t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.arg{t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.unit{}), Pw(Con{Nv.Pend.arg{t}, rest}, me)))), ok)
     case Nv.Mode.unit{} Con{Nv.Pend.two{+t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.two{t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.unit{}), Pw(Con{Nv.Pend.two{t}, rest}, me)))), ok)
     case Nv.Mode.unit{} Con{Nv.Pend.field{+t}, +rest}:
-      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Pw(Con{Nv.Pend.field{t}, rest}, me))), ok)
+      K.ff(Le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.unit{}), Pw(Con{Nv.Pend.field{t}, rest}, me)))), ok)
 
 def mat.alone(+me: Me(), ds: List<&2, Nv.Pend>, +o: Nv.Mode, +k: List<&2, Word(8n)>, +sh: List<&2, Bool>, +ch: Cd.Code, +sm: List<&2, Bool>, +cm: Cd.Code, +Wh: Nat, +Wm: Nat, ok: Mode.ok(o, Nv.Pend.some(ds)),
   i: Le(Big(sh, ch, C.Pend.near(Nv.Mat.hit(o, Nv.Pend.some(ds)), me)), Nat.add(Wh, Pw(Nv.Mat.hit(o, Nv.Pend.some(ds)), me))), j: Le(Big(sm, cm, C.Pend.near(Nv.Mat.miss(o, Nv.Pend.some(ds)), me)), Nat.add(Wm, Pw(Nv.Mat.miss(o, Nv.Pend.some(ds)), me))),
-  a: Le(Nat.mul(4n, Len(sh)), Wh), b: Le(Nat.mul(4n, Len(sm)), Wm)) -> Alone(ds, Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, Nv.Pend.some(ds), sh, ch, sm, cm), 30n+Nat.add(Wh, Wm)):
+  a: Le(Nat.mul(4n, Len(sh)), Wh), b: Le(Nat.mul(4n, Len(sm)), Wm), +x: Nat, +hx: Le(Case.spare(o), x)) -> Alone(ds, Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, Nv.Pend.some(ds), sh, ch, sm, cm), 30n+Nat.add(Nat.add(x, Wh), Wm)):
   match ds:
     case Nil{}:
-      mat.big(me, o, [Nv.Pend.arg{False{}}], k, sh, ch, sm, cm, Wh, Wm, False{}, ok, i, j, a, b)
+      spare.in(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, [Nv.Pend.arg{False{}}], sh, ch, sm, cm), False{}), Wh, Wm, 27n, Case.spare(o), x, hx, mat.big(me, o, [Nv.Pend.arg{False{}}], k, sh, ch, sm, cm, Wh, Wm, False{}, ok, i, j, a, b))
     case Con{_, _}:
       {==}
 
@@ -1162,9 +1368,9 @@ def needs.len(o: Nv.Mode, +sh: List<&2, Bool>, +sm: List<&2, Bool>) -> Le(Len(Nv
     case Nv.Mode.case{_}:
       or.sum(sh, sm)
 
-def mat.fit(+me: Me(), +ds: List<&2, Nv.Pend>, +o: Nv.Mode, +k: List<&2, Word(8n)>, a: Nv.Out, b: Nv.Out, +Wh: Nat, +Wm: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(30n, Nat.add(Wh, Wm))), most), +ok: Mode.ok(o, Nv.Pend.some(ds)),
+def mat.fit(+x0: Nat, +me: Me(), +ds: List<&2, Nv.Pend>, +o: Nv.Mode, +k: List<&2, Word(8n)>, a: Nv.Out, b: Nv.Out, +Wh: Nat, +Wm: Nat, +most: Nat, +hm: Le(Nat.add(128n, Nat.add(30n, Nat.add(Nat.add(x0, Wh), Wm))), most), +ok: Mode.ok(o, Nv.Pend.some(ds)), +hx: Le(Case.spare(o), x0),
   h: Fit(a, C.Pend.near(Nv.Mat.hit(o, Nv.Pend.some(ds)), me), Nat.add(Wh, Pw(Nv.Mat.hit(o, Nv.Pend.some(ds)), me)), Wh, most), g: Fit(b, C.Pend.near(Nv.Mat.miss(o, Nv.Pend.some(ds)), me), Nat.add(Wm, Pw(Nv.Mat.miss(o, Nv.Pend.some(ds)), me)), Wm, most)) ->
-  Fit(Nv.Mat.out(me, ds, o, k, a, b), C.Pend.near(ds, me), Nat.add(30n+Nat.add(Wh, Wm), Pw(ds, me)), 30n+Nat.add(Wh, Wm), most):
+  Fit(Nv.Mat.out(me, ds, o, k, a, b), C.Pend.near(ds, me), Nat.add(30n+Nat.add(Nat.add(x0, Wh), Wm), Pw(ds, me)), 30n+Nat.add(Nat.add(x0, Wh), Wm), most):
   match a b:
     case Nv.Out{+sh, +ch, _, +ah, _} Nv.Out{+sm, +cm, _, +am, _}:
       (i0, h2) = h
@@ -1184,10 +1390,10 @@ def mat.fit(+me: Me(), +ds: List<&2, Nv.Pend>, +o: Nv.Mode, +k: List<&2, Word(8n
       +ds1 = Nv.Pend.some(ds)
       +s = Nv.Mat.needs(o, sh, sm)
       +c = Nv.Mat.code(me, o, k, ds1, sh, ch, sm, cm)
-      +z = mat.big(me, o, ds1, k, sh, ch, sm, cm, Wh, Wm, True{}, ok, i, j, x, y)
-      fun.fit(ds, me, False{}, s, c, 30n+Nat.add(Wh, Wm), most, z, mat.alone(me, ds, o, k, sh, ch, sm, cm, Wh, Wm, ok, i, j, x, y),
-        Li.lin([Len(s), Len(sh), Len(sm), Wh, Wm], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, (needs.len(o, sh, sm), (x, (y, {==})))),
-        Li.lin([Len(s), C.Code.cost(c, True{}), Wh, Wm, Pw(ds1, me), most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{43n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{1n}}, Li.Ex.v{5n}, {==}, (z, (pw.le(ds1, me), (hm, {==})))),
+      +z = spare.in(Big(s, c, True{}), Wh, Wm, Pw(ds1, me), Case.spare(o), x0, hx, mat.big(me, o, ds1, k, sh, ch, sm, cm, Wh, Wm, True{}, ok, i, j, x, y))
+      fun.fit(ds, me, False{}, s, c, 30n+Nat.add(Nat.add(x0, Wh), Wm), most, z, mat.alone(me, ds, o, k, sh, ch, sm, cm, Wh, Wm, ok, i, j, x, y, x0, hx),
+        Li.lin([Len(s), Len(sh), Len(sm), Wh, Wm, x0], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, {==}, (needs.len(o, sh, sm), (x, (y, {==})))),
+        Li.lin([Len(s), C.Code.cost(c, True{}), Wh, Wm, Pw(ds1, me), most, x0], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.k{43n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{1n}}, Li.Ex.v{5n}, {==}, (z, (pw.le(ds1, me), (hm, {==})))),
         mat.under(me, o, k, ds1, sh, ch, sm, cm, most, u, v))
 
 # Efq
@@ -2002,10 +2208,11 @@ def term.fit(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Me(), +
       +b = Nv.Term.out(sg, m, tn, me, None{}, dm)
       +Wh = C.Term.words(h)
       +Wm = C.Term.words(m)
-      (mat.fit(me, ds, o, k, a, b, Wh, Wm, most, hm, mode.ok(ds1, Nv.Mat.fields(h)),
-          K.p2.fst(Fit(a, C.Pend.near(dh, me), Nat.add(Wh, Pw(dh, me)), Wh, most), Front(dh, a, Nat.add(Wh, Pw(dh, me))), term.fit(sg, h, tn, me, None{}, dh, most, Li.lin([Wh, Wm, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (hm, {==})))),
-          K.p2.fst(Fit(b, C.Pend.near(dm, me), Nat.add(Wm, Pw(dm, me)), Wm, most), Front(dm, b, Nat.add(Wm, Pw(dm, me))), term.fit(sg, m, tn, me, None{}, dm, most, Li.lin([Wh, Wm, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hm, {==}))))),
-        mat.front(me, ds, o, k, a, b, Nat.add(30n+Nat.add(Wh, Wm), Pw(ds, me)), mode.ok(ds1, Nv.Mat.fields(h))))
+      +x0 = C.Lam.spare(h)
+      (mat.fit(x0, me, ds, o, k, a, b, Wh, Wm, most, hm, mode.ok(ds1, Nv.Mat.fields(h)), mode.spare(ds1, h),
+          K.p2.fst(Fit(a, C.Pend.near(dh, me), Nat.add(Wh, Pw(dh, me)), Wh, most), Front(dh, a, Nat.add(Wh, Pw(dh, me))), term.fit(sg, h, tn, me, None{}, dh, most, Li.lin([Wh, Wm, most, x0], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (hm, {==})))),
+          K.p2.fst(Fit(b, C.Pend.near(dm, me), Nat.add(Wm, Pw(dm, me)), Wm, most), Front(dm, b, Nat.add(Wm, Pw(dm, me))), term.fit(sg, m, tn, me, None{}, dm, most, Li.lin([Wh, Wm, most, x0], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hm, {==}))))),
+        mat.front(me, ds, o, k, a, b, Nat.add(30n+Nat.add(Nat.add(x0, Wh), Wm), Pw(ds, me)), mode.ok(ds1, Nv.Mat.fields(h))))
     case Bk.Term.Efq{}:
       (efq.fit(me, ds, most, hm), efq.front(me, ds, Nat.add(8n, Pw(ds, me))))
     case Bk.Term.Lab{+k}:

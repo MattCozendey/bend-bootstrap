@@ -96,6 +96,11 @@ def Rt.array.new() -> Nat:
 def Rt.node() -> Nat:
   81n
 
+# the most fields of a row: an element of a flat array that is a constructor of scalars. What
+# gives such an element makes a cell for it, which the caller has room for
+def Row.most() -> Nat:
+  Fl.Row.room()
+
 # Words
 # -----
 
@@ -309,7 +314,7 @@ def Tree.if(b: Bool, t: Tree) -> Tree:
       Tree.none{}
 
 def Name.leaf() -> List<&2, Word(8n)>:
-  [Sd.Byte.from_u32(65), Sd.Byte.from_u32(76), Sd.Byte.from_u32(101), Sd.Byte.from_u32(97), Sd.Byte.from_u32(102)]
+  Fl.Name.leaf()
 
 def Name.node() -> List<&2, Word(8n)>:
   [Sd.Byte.from_u32(65), Sd.Byte.from_u32(78), Sd.Byte.from_u32(111), Sd.Byte.from_u32(100), Sd.Byte.from_u32(101)]
@@ -486,7 +491,7 @@ def Arm.gen(s: Fields, t: Tree, +r: Nat, +k: List<&2, Word(8n)>, +e: Nt.Exp, +n:
       Exp.bind(e0, n, +l => +n2 => Gen.with(go(Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), 0n,
         c => Nt.Ins.let{Exp.half(l, True{}), Nt.Ins.let{Exp.half(l, False{}), c}}))
     case _ Tree.leaf{} e0:
-      Exp.bind(e0, n, +l => +n2 => Gen.with(go(Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), 0n,
+      Exp.bind(e0, n, +l => +n2 => Gen.with(go(Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), Row.most(),
         c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Rt.leaf(), [Nt.Exp.loc{l}], c}))
     case Fields.load{} Tree.none{} Nt.Exp.loc{l}:
       go(Env.with(Exp.loads(r, l, 0n), env), n)
@@ -929,7 +934,8 @@ def Ins.both(a: Nt.Exp, b: Nt.Exp, n: Nat, k: Nt.Exp) -> Nt.Ins:
 def Exp.num(e: Nt.Exp) -> Nt.Exp:
   Exp.one(Nt.Op.num{}, e)
 
-# c, but in one step when the array is flat. d is c after Walk.binds more locals
+# c, but in one step when the array is flat. d is c after one more local. A write
+# comes before the read of the old array, so that d has all the room of c
 def Walk.fast(t: Walk, c: Nt.Ins, d: Nt.Ins) -> Nt.Ins:
   match t:
     case Walk.none{}:
@@ -939,8 +945,8 @@ def Walk.fast(t: Walk, c: Nt.Ins, d: Nt.Ins) -> Nt.Ins:
     case Walk.get{}:
       If(Nt.Test.arr{}, Exp.inside(Nt.Exp.loc{1n}, Nt.Exp.loc{2n}, Nt.Exp.loc{3n}, Nt.Exp.loc{4n}, Nt.Exp.loc{1n}), Nt.Ins.call{Rt.array.get(), [Nt.Exp.loc{1n}, Exp.num(Nt.Exp.loc{3n})], Ins.both(Nt.Exp.loc{1n}, Nt.Exp.loc{6n}, 7n, Nt.Exp.loc{5n})}, c)
     case Walk.set{}:
-      If(Nt.Test.arr{}, Exp.inside(Nt.Exp.loc{1n}, Nt.Exp.loc{2n}, Nt.Exp.loc{3n}, Nt.Exp.loc{5n}, Exp.kept(Nt.Exp.loc{4n}, Nt.Exp.loc{1n})), Nt.Ins.call{Rt.array.get(), [Nt.Exp.loc{1n}, Exp.num(Nt.Exp.loc{3n})],
-        Nt.Ins.call{Rt.array.set(), [Nt.Exp.loc{1n}, Exp.num(Nt.Exp.loc{3n}), Nt.Exp.loc{4n}], If(Nt.Test.none{}, Nt.Exp.loc{8n}, d, Ins.both(Nt.Exp.loc{8n}, Nt.Exp.loc{7n}, 9n, Nt.Exp.loc{6n}))}}, c)
+      If(Nt.Test.arr{}, Exp.inside(Nt.Exp.loc{1n}, Nt.Exp.loc{2n}, Nt.Exp.loc{3n}, Nt.Exp.loc{5n}, Exp.kept(Nt.Exp.loc{4n}, Nt.Exp.loc{1n})), Nt.Ins.call{Rt.array.set(), [Nt.Exp.loc{1n}, Exp.num(Nt.Exp.loc{3n}), Nt.Exp.loc{4n}],
+        If(Nt.Test.none{}, Nt.Exp.loc{7n}, d, Nt.Ins.call{Rt.array.get(), [Nt.Exp.loc{1n}, Exp.num(Nt.Exp.loc{3n})], Ins.both(Nt.Exp.loc{7n}, Nt.Exp.loc{8n}, 9n, Nt.Exp.loc{6n})})}, c)
     case Walk.new{}:
       If(Nt.Test.nil{}, Exp.when(Nt.Test.num{Nt.Num.nat{}}, Nt.Exp.loc{1n}, Exp.any(), Exp.when(Test.less(), Nt.Exp.loc{1n}, Exp.nat(23n), Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}))), c,
         Nt.Ins.call{Rt.array.new(), [Nt.Exp.loc{1n}, Nt.Exp.loc{2n}], If(Nt.Test.none{}, Nt.Exp.loc{4n}, d, Ins.give(Nt.Exp.loc{4n}, Nt.Exp.loc{3n}))})
@@ -953,18 +959,11 @@ def Walk.at(t: Walk) -> Nat:
     case _:
       1n
 
-def Walk.binds(t: Walk) -> Nat:
-  match t:
-    case Walk.set{}:
-      2n
-    case _:
-      1n
-
 def Fun.fast(+t: Walk, b: Fl.Block) -> Nt.Fun:
   match b:
     case Fl.Block{f, _, +n, +c}:
       +env = Env.of(Exp.locs(n, 0n, Nil{}))
-      Gen.fun(Gen.or(Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Code.gen(c, env, Nt.Exp.loc{n}, Nat.add(Walk.binds(t), 1n+n)),
+      Gen.fun(Gen.or(Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Code.gen(c, env, Nt.Exp.loc{n}, 2n+n),
         i => j => Walk.fast(t, i, j)), f, 1n+n)
 
 def Funs.fast(t: Walk, b: Maybe<&2, Fl.Block>, u: Nat, fs: List<&2, Nt.Fun>) -> List<&2, Nt.Fun>:

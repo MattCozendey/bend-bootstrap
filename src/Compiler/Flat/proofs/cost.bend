@@ -16,6 +16,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
+import ../../Flow/impl.bend as Fl
 
 # Codes
 # -----
@@ -101,8 +102,8 @@ def Code.cost(c: Cd.Code, near: Bool) -> Nat:
       Nat.max(Code.cost(h, False{}), Code.cost(m, False{}))
     case Cd.Code.more{_, h, m} _:
       Nat.max(Code.cost(h, False{}), Code.cost(m, False{}))
-    case Cd.Code.case{_, _, _, h, m} _:
-      Nat.add(16n, Nat.max(Code.cost(h, False{}), Code.cost(m, False{})))
+    case Cd.Code.case{_, k, r, h, m} _:
+      Nat.add(24n, Nat.max(Nat.add(Fl.Arm.room(k, r), Code.cost(h, False{})), Code.cost(m, False{})))
     case Cd.Code.cut{Con{_, Con{_, Con{_, Nil{}}}}, d} _:
       Code.cost(d, True{})
     case Cd.Code.cut{_, d} _:
@@ -113,8 +114,18 @@ def Code.cost(c: Cd.Code, near: Bool) -> Nat:
 # Terms
 # -----
 
-# the words of the term t: at most 4 for each of its nodes in the data form, and at most 31
-# for each of its units
+# what a term that starts with a Lam, maybe under projections, leaves of the 4 words for each of
+# its nodes: a case whose code takes fields needs these words for Code.norm
+def Lam.spare(t: Bk.Term) -> Nat:
+  match t:
+    case Bk.Term.Lam{_, _}:
+      8n
+    case Bk.Term.Prj{h}:
+      Lam.spare(h)
+    case _:
+      0n
+
+# the words of the term t: at most 4 for each of its nodes in the data form
 def Term.words(t: Bk.Term) -> Nat:
   match t:
     case Bk.Term.Var{i}:
@@ -133,8 +144,8 @@ def Term.words(t: Bk.Term) -> Nat:
       Nat.add(16n, Nat.add(Term.words(a), Term.words(b)))
     case Bk.Term.Prj{h}:
       Nat.add(16n, Term.words(h))
-    case Bk.Term.Mat{_, h, m}:
-      Nat.add(30n, Nat.add(Term.words(h), Term.words(m)))
+    case Bk.Term.Mat{_, +h, m}:
+      Nat.add(30n, Nat.add(Nat.add(Lam.spare(h), Term.words(h)), Term.words(m)))
     case Bk.Term.Rwt{e, _, f}:
       Nat.add(16n, Nat.add(Term.words(e), Term.words(f)))
     case _:

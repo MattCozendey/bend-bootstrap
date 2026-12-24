@@ -52,22 +52,43 @@ def num.same(+ws: List<&2, Nt.Wd>, +x: Nat, +y: Nat, +a: Nat, +b: Nat, e: {x == 
 # Elements
 # --------
 
-def els.con(+w: Nt.Wd, +m: Nat, +v: Nt.Wd, +l: Nat, +xs: List<&2, A.El>, +ys: List<&2, A.El>, a: {w == v : Nt.Wd}, b: {m == l : Nat}, c: {xs == ys : List<&2, A.El>}) -> {Con{A.El{w, m}, xs} == Con{A.El{v, l}, ys} : List<&2, A.El>}:
+def els.con(+w: List<&2, Nt.Wd>, +m: Nat, +v: List<&2, Nt.Wd>, +l: Nat, +xs: List<&2, A.El>, +ys: List<&2, A.El>, a: {w == v : List<&2, Nt.Wd>}, b: {m == l : Nat}, c: {xs == ys : List<&2, A.El>}) -> {Con{A.El{w, m}, xs} == Con{A.El{v, l}, ys} : List<&2, A.El>}:
   %a : {Con{A.El{w, m}, xs} == Con{A.El{_, l}, ys} : List<&2, A.El>}
   %b : {Con{A.El{w, m}, xs} == Con{A.El{w, _}, ys} : List<&2, A.El>}
   %c : {Con{A.El{w, m}, xs} == Con{A.El{w, m}, _} : List<&2, A.El>}
   {==}
 
-def els.same(es: List<&2, A.El>, fs: List<&2, A.El>, +ws: List<&2, Nt.Wd>, +a: Nat, e: {A.Els.len(es) == A.Els.len(fs) : Nat}, h: A.Els.in(es, ws, a), g: A.Els.in(fs, ws, a)) -> {es == fs : List<&2, A.El>}:
-  match es fs h g:
+def row.con(+w: Nt.Wd, +v: Nt.Wd, +xs: List<&2, Nt.Wd>, +ys: List<&2, Nt.Wd>, a: {w == v : Nt.Wd}, b: {xs == ys : List<&2, Nt.Wd>}) -> {Con{w, xs} == Con{v, ys} : List<&2, Nt.Wd>}:
+  %a : {Con{w, xs} == Con{_, ys} : List<&2, Nt.Wd>}
+  %b : {Con{w, xs} == Con{w, _} : List<&2, Nt.Wd>}
+  {==}
+
+def row.same(w: List<&2, Nt.Wd>, v: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +a: Nat, e: {List.length(&2, Nt.Wd, w) == List.length(&2, Nt.Wd, v) : Nat}, h: A.Row.in(w, ws, a), g: A.Row.in(v, ws, a)) -> {w == v : List<&2, Nt.Wd>}:
+  match w v h g:
     case Nil{} Nil{} _ _:
       {==}
     case Nil{} Con{+x, +r} _ _:
-      K.zero.succ({Nil{} == Con{x, r} : List<&2, A.El>}, A.Els.len(r), e)
+      K.zero.succ({Nil{} == Con{x, r} : List<&2, Nt.Wd>}, List.length(&2, Nt.Wd, r), e)
     case Con{+x, +r} Nil{} _ _:
-      K.zero.succ({Con{x, r} == Nil{} : List<&2, A.El>}, A.Els.len(r), Equal.sym(Nat, 1n+A.Els.len(r), 0n, e))
-    case Con{A.El{+w, +m}, +xs} Con{A.El{+v, +l}, +ys} Tuple{h1, Tuple{h2, h3}} Tuple{g1, Tuple{g2, g3}}:
-      els.con(w, m, v, l, xs, ys, is.same(ws, a, a, w, v, {==}, h1, g1), num.same(ws, 1n+a, 1n+a, m, l, {==}, h2, g2), els.same(xs, ys, ws, 2n+a, K.succ.inj(A.Els.len(xs), A.Els.len(ys), e), h3, g3))
+      K.zero.succ({Con{x, r} == Nil{} : List<&2, Nt.Wd>}, List.length(&2, Nt.Wd, r), Equal.sym(Nat, 1n+List.length(&2, Nt.Wd, r), 0n, e))
+    case Con{+x, +xs} Con{+y, +ys} Tuple{h1, h2} Tuple{g1, g2}:
+      row.con(x, y, xs, ys, is.same(ws, a, a, x, y, {==}, h1, g1), row.same(xs, ys, ws, 1n+a, K.succ.inj(List.length(&2, Nt.Wd, xs), List.length(&2, Nt.Wd, ys), e), h2, g2))
+
+def row.is(+r: Nat, +w: List<&2, Nt.Wd>, +v: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +a: Nat, +b: Nat, e: {a == b : Nat}, fw: A.Row.is(r, w), fv: A.Row.is(r, v), h: A.Row.in(w, ws, a), g: A.Row.in(v, ws, b)) -> {w == v : List<&2, Nt.Wd>}:
+  (lw, _) = fw
+  (lv, _) = fv
+  row.same(w, v, ws, a, Equal.trans(Nat, List.length(&2, Nt.Wd, w), r, List.length(&2, Nt.Wd, v), lw, Equal.sym(Nat, List.length(&2, Nt.Wd, v), r, lv)), h, (%Equal.sym(Nat, a, b, e) : A.Row.in(v, ws, _); g))
+
+def els.same(+r: Nat, es: List<&2, A.El>, fs: List<&2, A.El>, +ws: List<&2, Nt.Wd>, +a: Nat, e: {A.Els.len(es) == A.Els.len(fs) : Nat}, fe: A.Els.fine(r, es), ff: A.Els.fine(r, fs), h: A.Els.in(r, es, ws, a), g: A.Els.in(r, fs, ws, a)) -> {es == fs : List<&2, A.El>}:
+  match es fs fe ff h g:
+    case Nil{} Nil{} _ _ _ _:
+      {==}
+    case Nil{} Con{+x, +r0} _ _ _ _:
+      K.zero.succ({Nil{} == Con{x, r0} : List<&2, A.El>}, A.Els.len(r0), e)
+    case Con{+x, +r0} Nil{} _ _ _ _:
+      K.zero.succ({Con{x, r0} == Nil{} : List<&2, A.El>}, A.Els.len(r0), Equal.sym(Nat, 1n+A.Els.len(r0), 0n, e))
+    case Con{A.El{+w, +m}, +xs} Con{A.El{+v, +l}, +ys} Tuple{e1, e2} Tuple{f1, f2} Tuple{h1, Tuple{h2, h3}} Tuple{g1, Tuple{g2, g3}}:
+      els.con(w, m, v, l, xs, ys, row.is(r, w, v, ws, 1n+a, 1n+a, {==}, e1, f1, h2, g2), num.same(ws, a, a, m, l, {==}, h1, g1), els.same(r, xs, ys, ws, 1n+Nat.add(r, a), K.succ.inj(A.Els.len(xs), A.Els.len(ys), e), e2, f2, h3, g3))
 
 # Versions
 # --------
@@ -86,16 +107,16 @@ def set.other(es: List<&2, A.El>, j: Nat, i: Nat, +e: A.El, +x: A.El, ne: {Nat.i
       set.other(rest, p, q, e, x, ne, h)
 
 # the element that has the mark of the newest version is the one that it replaced
-def one.go(+j: Nat, +i: Nat, +rest: List<&2, A.Old>, +es: List<&2, A.El>, +p: Nat, +w: Nt.Wd, +m: Nat, +y: Nt.Wd, +t: Nat, +top: {t == A.Olds.top(rest, p) : Nat}, h: A.Marks(rest, A.Els.set(es, j, A.El{w, m}), p),
-  g: {A.Els.get(es, i) == Some{A.El{y, 3n+t}} : Maybe<&2, A.El>}, k: Ae.Known(Nat.is_eq(j, i))) -> {j == i : Nat}:
+def one.go(+r: Nat, +j: Nat, +i: Nat, +rest: List<&2, A.Old>, +es: List<&2, A.El>, +p: Nat, +w: List<&2, Nt.Wd>, +m: Nat, +y: List<&2, Nt.Wd>, +t: Nat, +top: {t == A.Olds.top(r, rest, p) : Nat}, h: A.Marks(r, rest, A.Els.set(es, j, A.El{w, m}), p),
+  g: {A.Els.get(es, i) == Some{A.El{y, 2n+Nat.add(r, t)}} : Maybe<&2, A.El>}, k: Ae.Known(Nat.is_eq(j, i))) -> {j == i : Nat}:
   match k:
     case Inl{e}:
       K.eq.nat(j, i, e)
     case Inr{ne}:
-      +l = {Al.mark.le(rest, A.Els.set(es, j, A.El{w, m}), p, i, y, 3n+t, h, set.other(es, j, i, A.El{w, m}, A.El{y, 3n+t}, ne, g)) : Sp.Le(3n+t, A.Olds.top(rest, p))}
-      K.ff({j == i : Nat}, L.lin([t, A.Olds.top(rest, p)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (l, (L.le.eq(A.Olds.top(rest, p), t, Equal.sym(Nat, t, A.Olds.top(rest, p), top)), Unit{})), {==}))
+      +l = {Al.mark.le(r, rest, A.Els.set(es, j, A.El{w, m}), p, i, y, 2n+Nat.add(r, t), h, set.other(es, j, i, A.El{w, m}, A.El{y, 2n+Nat.add(r, t)}, ne, g)) : Sp.Le(2n+Nat.add(r, t), A.Olds.top(r, rest, p))}
+      K.ff({j == i : Nat}, L.lin([t, A.Olds.top(r, rest, p), r], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{2n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (l, (L.le.eq(A.Olds.top(r, rest, p), t, Equal.sym(Nat, t, A.Olds.top(r, rest, p), top)), Unit{})), {==}))
 
-def olds.con(+j: Nat, +m: Nat, +w: Nt.Wd, +i: Nat, +l: Nat, +v: Nt.Wd, +xs: List<&2, A.Old>, +ys: List<&2, A.Old>, a: {j == i : Nat}, b: {m == l : Nat}, c: {w == v : Nt.Wd}, d: {xs == ys : List<&2, A.Old>}) ->
+def olds.con(+j: Nat, +m: Nat, +w: List<&2, Nt.Wd>, +i: Nat, +l: Nat, +v: List<&2, Nt.Wd>, +xs: List<&2, A.Old>, +ys: List<&2, A.Old>, a: {j == i : Nat}, b: {m == l : Nat}, c: {w == v : List<&2, Nt.Wd>}, d: {xs == ys : List<&2, A.Old>}) ->
   {Con{A.Old{j, m, w}, xs} == Con{A.Old{i, l, v}, ys} : List<&2, A.Old>}:
   %a : {Con{A.Old{j, m, w}, xs} == Con{A.Old{_, l, v}, ys} : List<&2, A.Old>}
   %b : {Con{A.Old{j, m, w}, xs} == Con{A.Old{j, _, v}, ys} : List<&2, A.Old>}
@@ -103,57 +124,96 @@ def olds.con(+j: Nat, +m: Nat, +w: Nt.Wd, +i: Nat, +l: Nat, +v: Nt.Wd, +xs: List
   %d : {Con{A.Old{j, m, w}, xs} == Con{A.Old{j, m, w}, _} : List<&2, A.Old>}
   {==}
 
-def set.same(+es: List<&2, A.El>, +j: Nat, +m: Nat, +w: Nt.Wd, +i: Nat, +l: Nat, +v: Nt.Wd, +ys: List<&2, A.Old>, +p: Nat, a: {j == i : Nat}, b: {m == l : Nat}, c: {w == v : Nt.Wd}, h: A.Marks(ys, A.Els.set(es, i, A.El{v, l}), p)) -> A.Marks(ys, A.Els.set(es, j, A.El{w, m}), p):
-  %Equal.sym(Nat, j, i, a) : A.Marks(ys, A.Els.set(es, _, A.El{w, m}), p)
-  %Equal.sym(Nat, m, l, b) : A.Marks(ys, A.Els.set(es, i, A.El{w, _}), p)
-  %Equal.sym(Nt.Wd, w, v, c) : A.Marks(ys, A.Els.set(es, i, A.El{_, l}), p)
+def set.same(+r: Nat, +es: List<&2, A.El>, +j: Nat, +m: Nat, +w: List<&2, Nt.Wd>, +i: Nat, +l: Nat, +v: List<&2, Nt.Wd>, +ys: List<&2, A.Old>, +p: Nat, a: {j == i : Nat}, b: {m == l : Nat}, c: {w == v : List<&2, Nt.Wd>}, h: A.Marks(r, ys, A.Els.set(es, i, A.El{v, l}), p)) -> A.Marks(r, ys, A.Els.set(es, j, A.El{w, m}), p):
+  %Equal.sym(Nat, j, i, a) : A.Marks(r, ys, A.Els.set(es, _, A.El{w, m}), p)
+  %Equal.sym(Nat, m, l, b) : A.Marks(r, ys, A.Els.set(es, i, A.El{w, _}), p)
+  %Equal.sym(List<&2, Nt.Wd>, w, v, c) : A.Marks(r, ys, A.Els.set(es, i, A.El{_, l}), p)
   h
 
-def no.top(-A: Data, +us: List<&2, A.Old>, +p: Nat, e: {p == 3n+A.Olds.top(us, p) : Nat}) -> A:
-  K.ff(A, L.lin([A.Olds.top(us, p), p], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (L.le.eq(3n+A.Olds.top(us, p), p, Equal.sym(Nat, p, 3n+A.Olds.top(us, p), e)), (Am.top.le(us, p), Unit{})), {==}))
+def no.top(-A: Data, +r: Nat, +us: List<&2, A.Old>, +p: Nat, e: {p == 2n+Nat.add(r, A.Olds.top(r, us, p)) : Nat}) -> A:
+  +t = A.Olds.top(r, us, p)
+  K.ff(A, L.lin([t, p, r], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{2n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (L.le.eq(2n+Nat.add(r, t), p, Equal.sym(Nat, p, 2n+Nat.add(r, t), e)), (Am.top.le(r, us, p), Unit{})), {==}))
 
-def olds.same(us: List<&2, A.Old>, vs: List<&2, A.Old>, +es: List<&2, A.El>, +ws: List<&2, Nt.Wd>, +b: Nat, +p: Nat, +e: {A.Olds.top(us, p) == A.Olds.top(vs, p) : Nat}, h: A.Marks(us, es, p), g: A.Marks(vs, es, p), c: A.Olds.in(us, ws, b, p), d: A.Olds.in(vs, ws, b, p)) -> {us == vs : List<&2, A.Old>}:
-  match us vs h g c d:
-    case Nil{} Nil{} _ _ _ _:
+def add.inj(r: Nat, +a: Nat, +b: Nat, e: {Nat.add(r, a) == Nat.add(r, b) : Nat}) -> {a == b : Nat}:
+  match r:
+    case 0n:
+      e
+    case 1n+(+q):
+      add.inj(q, a, b, K.succ.inj(Nat.add(q, a), Nat.add(q, b), e))
+
+def olds.same(+u: A.Sh, us: List<&2, A.Old>, vs: List<&2, A.Old>, +es: List<&2, A.El>, +ws: List<&2, Nt.Wd>, +b: Nat, +p: Nat, +e: {A.Olds.top(A.Sh.r(u), us, p) == A.Olds.top(A.Sh.r(u), vs, p) : Nat}, h: A.Marks(A.Sh.r(u), us, es, p), g: A.Marks(A.Sh.r(u), vs, es, p),
+  fu: A.Olds.fine(A.Sh.r(u), us), fv: A.Olds.fine(A.Sh.r(u), vs), c: A.Olds.in(u, us, ws, b, p), d: A.Olds.in(u, vs, ws, b, p)) -> {us == vs : List<&2, A.Old>}:
+  match us vs h g fu fv c d:
+    case Nil{} Nil{} _ _ _ _ _ _:
       {==}
-    case Nil{} Con{+o, +r} _ _ _ _:
-      no.top({Nil{} == Con{o, r} : List<&2, A.Old>}, r, p, e)
-    case Con{+o, +r} Nil{} _ _ _ _:
-      no.top({Con{o, r} == Nil{} : List<&2, A.Old>}, r, p, Equal.sym(Nat, 3n+A.Olds.top(r, p), p, e))
-    case Con{A.Old{+j, +m, +w}, +xs} Con{A.Old{+i, +l, +v}, +ys} Tuple{_, +hs} Tuple{Tuple{+y, gy}, gs} Tuple{_, Tuple{c2, Tuple{c3, c4}}} Tuple{_, Tuple{d2, Tuple{d3, d4}}}:
-      +s = A.Olds.top(xs, p)
-      +t = A.Olds.top(ys, p)
-      +st = {K.succ.inj(s, t, K.succ.inj(1n+s, 1n+t, K.succ.inj(2n+s, 2n+t, e))) : {s == t : Nat}}
-      +ml = {num.same(ws, 4n+s, 4n+t, m, l, Equal.cong(Nat, Nat, x => 4n+x, s, t, st), c2, d2) : {m == l : Nat}}
-      +wv = {is.same(ws, 5n+s, 5n+t, w, v, Equal.cong(Nat, Nat, x => 5n+x, s, t, st), c3, d3) : {w == v : Nt.Wd}}
-      +ji = {one.go(j, i, xs, es, p, w, m, y, t, Equal.sym(Nat, s, t, st), hs, gy, Ae.known(Nat.is_eq(j, i))) : {j == i : Nat}}
-      olds.con(j, m, w, i, l, v, xs, ys, ji, ml, wv, olds.same(xs, ys, A.Els.set(es, j, A.El{w, m}), ws, b, p, st, hs, set.same(es, j, m, w, i, l, v, ys, p, ji, ml, wv, gs), c4, d4))
+    case Nil{} Con{+o, +rest} _ _ _ _ _ _:
+      no.top({Nil{} == Con{o, rest} : List<&2, A.Old>}, A.Sh.r(u), rest, p, e)
+    case Con{+o, +rest} Nil{} _ _ _ _ _ _:
+      no.top({Con{o, rest} == Nil{} : List<&2, A.Old>}, A.Sh.r(u), rest, p, Equal.sym(Nat, 2n+Nat.add(A.Sh.r(u), A.Olds.top(A.Sh.r(u), rest, p)), p, e))
+    case Con{A.Old{+j, +m, +w}, +xs} Con{A.Old{+i, +l, +v}, +ys} Tuple{_, +hs} Tuple{Tuple{+y, gy}, gs} Tuple{u1, u2} Tuple{v1, v2} Tuple{_, Tuple{c2, Tuple{c3, c4}}} Tuple{_, Tuple{d2, Tuple{d3, d4}}}:
+      +r = A.Sh.r(u)
+      +s = A.Olds.top(r, xs, p)
+      +t = A.Olds.top(r, ys, p)
+      +st = {add.inj(r, s, t, K.succ.inj(Nat.add(r, s), Nat.add(r, t), K.succ.inj(1n+Nat.add(r, s), 1n+Nat.add(r, t), e))) : {s == t : Nat}}
+      +ml = {num.same(ws, 3n+Nat.add(r, s), 3n+Nat.add(r, t), m, l, Equal.cong(Nat, Nat, x => 3n+Nat.add(r, x), s, t, st), c2, d2) : {m == l : Nat}}
+      +wv = {row.is(r, w, v, ws, 4n+Nat.add(r, s), 4n+Nat.add(r, t), Equal.cong(Nat, Nat, x => 4n+Nat.add(r, x), s, t, st), u1, v1, c3, d3) : {w == v : List<&2, Nt.Wd>}}
+      +ji = {one.go(r, j, i, xs, es, p, w, m, y, t, Equal.sym(Nat, s, t, st), hs, gy, Ae.known(Nat.is_eq(j, i))) : {j == i : Nat}}
+      olds.con(j, m, w, i, l, v, xs, ys, ji, ml, wv, olds.same(u, xs, ys, A.Els.set(es, j, A.El{w, m}), ws, b, p, st, hs, set.same(r, es, j, m, w, i, l, v, ys, p, ji, ml, wv, gs), u2, v2, c4, d4))
 
 # Blocks
 # ------
 
-def blk.con(+k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +j: Nat, +fs: List<&2, A.El>, +vs: List<&2, A.Old>, a: {k == j : Nat}, b: {es == fs : List<&2, A.El>}, c: {us == vs : List<&2, A.Old>}) -> {A.Blk{k, es, us} == A.Blk{j, fs, vs} : A.Blk}:
-  %a : {A.Blk{k, es, us} == A.Blk{_, fs, vs} : A.Blk}
-  %b : {A.Blk{k, es, us} == A.Blk{k, _, vs} : A.Blk}
-  %c : {A.Blk{k, es, us} == A.Blk{k, es, _} : A.Blk}
+def Fine(+x: A.Blk, +ws: List<&2, Nt.Wd>, +b: Nat) -> Data:
+  Sp.And(A.Blk.fine(x, b), A.Blk.in(x, ws, b))
+
+def blk.con(+t: A.Sh, +k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +fs: List<&2, A.El>, +vs: List<&2, A.Old>, b: {es == fs : List<&2, A.El>}, c: {us == vs : List<&2, A.Old>}) -> {A.Blk{t, k, es, us} == A.Blk{t, k, fs, vs} : A.Blk}:
+  %b : {A.Blk{t, k, es, us} == A.Blk{t, k, _, vs} : A.Blk}
+  %c : {A.Blk{t, k, es, us} == A.Blk{t, k, es, _} : A.Blk}
   {==}
 
-def blk.els(+k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +fs: List<&2, A.El>, +vs: List<&2, A.Old>, +ws: List<&2, Nt.Wd>, +b: Nat, +p: Nat, +ee: {es == fs : List<&2, A.El>}, t: {A.Olds.top(us, p) == A.Olds.top(vs, p) : Nat},
-  h: A.Marks(us, es, p), g: A.Marks(vs, fs, p), c: A.Olds.in(us, ws, b, p), d: A.Olds.in(vs, ws, b, p)) -> {A.Blk{k, es, us} == A.Blk{k, fs, vs} : A.Blk}:
-  blk.con(k, es, us, k, fs, vs, {==}, ee, olds.same(us, vs, es, ws, b, p, t, h, (%Equal.sym(List<&2, A.El>, es, fs, ee) : A.Marks(vs, _, p); g), c, d))
-
-def blk.size(+k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +j: Nat, +fs: List<&2, A.El>, +vs: List<&2, A.Old>, +ws: List<&2, Nt.Wd>, +b: Nat, +e: {k == j : Nat}, h: Sp.And(A.Blk.fine(A.Blk{k, es, us}, b), A.Blk.in(A.Blk{k, es, us}, ws, b)),
-  g: Sp.And(A.Blk.fine(A.Blk{k, fs, vs}, b), A.Blk.in(A.Blk{k, fs, vs}, ws, b))) -> {A.Blk{k, es, us} == A.Blk{j, fs, vs} : A.Blk}:
-  (((_, (le, _)), (hm, _)), (h1, (_, (hi, ho)))) = h
-  (((_, (lf, _)), (gm, _)), (g1, (_, (gi, go)))) = g
+def blk.els(+u: A.Sh, +k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +fs: List<&2, A.El>, +vs: List<&2, A.Old>, +ws: List<&2, Nt.Wd>, +b: Nat, h: Fine(A.Blk{u, k, es, us}, ws, b), g: Fine(A.Blk{u, k, fs, vs}, ws, b)) -> {A.Blk{u, k, es, us} == A.Blk{u, k, fs, vs} : A.Blk}:
+  (((_, (_, (le, _))), (hm, (+he, hu))), (h1, (_, (hi, ho)))) = h
+  (((_, (_, (lf, _))), (gm, (+ge, gu))), (g1, (_, (gi, go)))) = g
+  +r = A.Sh.r(u)
   +n = Nt.Flat.size(k)
-  +p = A.Block.first(n, b)
-  +ee = {els.same(es, fs, ws, 2n+b, Equal.trans(Nat, A.Els.len(es), n, A.Els.len(fs), le, Equal.sym(Nat, A.Els.len(fs), n, lf)), hi, gi) : {es == fs : List<&2, A.El>}}
-  %e : {A.Blk{k, es, us} == A.Blk{_, fs, vs} : A.Blk}
-  blk.els(k, es, us, fs, vs, ws, b, p, ee, num.same(ws, b, b, A.Olds.top(us, p), A.Olds.top(vs, p), {==}, h1, g1), hm, gm, ho, go)
+  +p = A.Block.first(r, n, b)
+  +ee = {els.same(r, es, fs, ws, 2n+b, Equal.trans(Nat, A.Els.len(es), n, A.Els.len(fs), le, Equal.sym(Nat, A.Els.len(fs), n, lf)), he, ge, hi, gi) : {es == fs : List<&2, A.El>}}
+  blk.con(u, k, es, us, fs, vs, ee, olds.same(u, us, vs, es, ws, b, p, num.same(ws, b, b, A.Olds.top(r, us, p), A.Olds.top(r, vs, p), {==}, h1, g1), hm, (%Equal.sym(List<&2, A.El>, es, fs, ee) : A.Marks(r, vs, _, p); gm), hu, gu, ho, go))
 
-def blk.deep(+k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +ws: List<&2, Nt.Wd>, +b: Nat, h: Sp.And(A.Blk.fine(A.Blk{k, es, us}, b), A.Blk.in(A.Blk{k, es, us}, ws, b))) -> Sp.And(Sp.Le(k, Nt.Flat.depth()), A.Is(ws, 1n+b, Nt.Wd.num{Nt.Flat.size(k)})):
-  (((d, _), _), (_, (n, _))) = h
+# the word of the newest version of a block has its shape
+def top.word(+t: A.Sh, us: List<&2, A.Old>, +ws: List<&2, Nt.Wd>, +b: Nat, +p: Nat, h: A.Olds.in(t, us, ws, b, p)) -> A.Is(ws, A.Olds.top(A.Sh.r(t), us, p), A.Sh.wd(t, b)):
+  match us h:
+    case Nil{} a:
+      a
+    case Con{A.Old{_, _, _}, _} Tuple{a, _}:
+      a
+
+def Wd.sh(w: Nt.Wd) -> A.Sh:
+  match w:
+    case Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, _}:
+      A.Sh{k, r, d}
+    case _:
+      A.Sh.one()
+
+def sh.back(t: A.Sh, +b: Nat) -> {Wd.sh(A.Sh.wd(t, b)) == t : A.Sh}:
+  match t:
+    case A.Sh{_, _, _}:
+      {==}
+
+def sh.inj(+t: A.Sh, +u: A.Sh, +b: Nat, e: {A.Sh.wd(t, b) == A.Sh.wd(u, b) : Nt.Wd}) -> {t == u : A.Sh}:
+  Equal.trans(A.Sh, t, Wd.sh(A.Sh.wd(t, b)), u, Equal.sym(A.Sh, Wd.sh(A.Sh.wd(t, b)), t, sh.back(t, b)), Equal.trans(A.Sh, Wd.sh(A.Sh.wd(t, b)), Wd.sh(A.Sh.wd(u, b)), u, Equal.cong(Nt.Wd, A.Sh, w => Wd.sh(w), A.Sh.wd(t, b), A.Sh.wd(u, b), e), sh.back(u, b)))
+
+def blk.shape(+t: A.Sh, +k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +u: A.Sh, +j: Nat, +fs: List<&2, A.El>, +vs: List<&2, A.Old>, +ws: List<&2, Nt.Wd>, +b: Nat, h: Fine(A.Blk{t, k, es, us}, ws, b), g: Fine(A.Blk{u, j, fs, vs}, ws, b)) -> {t == u : A.Sh}:
+  (_, (h1, (_, (_, ho)))) = h
+  (_, (g1, (_, (_, go)))) = g
+  +p = A.Block.first(A.Sh.r(t), Nt.Flat.size(k), b)
+  +q = A.Block.first(A.Sh.r(u), Nt.Flat.size(j), b)
+  +x = A.Olds.top(A.Sh.r(t), us, p)
+  +y = A.Olds.top(A.Sh.r(u), vs, q)
+  sh.inj(t, u, b, is.same(ws, x, y, A.Sh.wd(t, b), A.Sh.wd(u, b), num.same(ws, b, b, x, y, {==}, h1, g1), top.word(t, us, ws, b, p, ho), top.word(u, vs, ws, b, q, go)))
+
+def blk.deep(+t: A.Sh, +k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +ws: List<&2, Nt.Wd>, +b: Nat, h: Fine(A.Blk{t, k, es, us}, ws, b)) -> Sp.And(Sp.Le(k, Nt.Flat.depth()), A.Is(ws, 1n+b, Nt.Wd.num{Nt.Flat.size(k)})):
+  (((_, (d, _)), _), (_, (n, _))) = h
   (d, n)
 
 def blk.know(+k: Nat, +j: Nat, +ws: List<&2, Nt.Wd>, +b: Nat, h: Sp.And(Sp.Le(k, Nt.Flat.depth()), A.Is(ws, 1n+b, Nt.Wd.num{Nt.Flat.size(k)})), g: Sp.And(Sp.Le(j, Nt.Flat.depth()), A.Is(ws, 1n+b, Nt.Wd.num{Nt.Flat.size(j)}))) -> {k == j : Nat}:
@@ -164,9 +224,12 @@ def blk.know(+k: Nat, +j: Nat, +ws: List<&2, Nt.Wd>, +b: Nat, h: Sp.And(Sp.Le(k,
 # LAW: the words at b name one block
 def blk.same(x: A.Blk, y: A.Blk, +ws: List<&2, Nt.Wd>, +b: Nat, +h: Sp.And(A.Blk.fine(x, b), A.Blk.in(x, ws, b)), +g: Sp.And(A.Blk.fine(y, b), A.Blk.in(y, ws, b))) -> {x == y : A.Blk}:
   match x y:
-    case A.Blk{+k, +es, +us} A.Blk{+j, +fs, +vs}:
-      +e = {blk.know(k, j, ws, b, blk.deep(k, es, us, ws, b, h), blk.deep(j, fs, vs, ws, b, g)) : {k == j : Nat}}
-      blk.size(k, es, us, j, fs, vs, ws, b, e, h, (%Equal.sym(Nat, k, j, e) : Sp.And(A.Blk.fine(A.Blk{_, fs, vs}, b), A.Blk.in(A.Blk{_, fs, vs}, ws, b)); g))
+    case A.Blk{+t, +k, +es, +us} A.Blk{+u, +j, +fs, +vs}:
+      +e = {blk.know(k, j, ws, b, blk.deep(t, k, es, us, ws, b, h), blk.deep(u, j, fs, vs, ws, b, g)) : {k == j : Nat}}
+      +o = {blk.shape(t, k, es, us, u, j, fs, vs, ws, b, h, g) : {t == u : A.Sh}}
+      %o : {A.Blk{t, k, es, us} == A.Blk{_, j, fs, vs} : A.Blk}
+      %e : {A.Blk{t, k, es, us} == A.Blk{t, _, fs, vs} : A.Blk}
+      blk.els(t, k, es, us, fs, vs, ws, b, h, (%Equal.sym(Nat, k, j, e) : Fine(A.Blk{t, _, fs, vs}, ws, b); %Equal.sym(A.Sh, t, u, o) : Fine(A.Blk{_, j, fs, vs}, ws, b); g))
 
 # Directories
 # -----------
@@ -195,7 +258,7 @@ def ends.refl(es: List<&2, A.Blk>) -> Ends(es, es):
 
 def blk.some(x: A.Blk) -> Sp.Le(1n, A.Blk.size(x)):
   match x:
-    case A.Blk{_, _, _}:
+    case A.Blk{_, _, _, _}:
       {==}
 
 def ends.lt.go(+ds: List<&2, A.Blk>, +x: A.Blk, +rest: List<&2, A.Blk>, h: Sp.Alt({ds == rest : List<&2, A.Blk>}, Sp.Le(1n+A.Dir.end(ds), A.Dir.end(rest)))) -> Sp.Le(1n+A.Dir.end(ds), A.Dir.end(Con{x, rest})):
