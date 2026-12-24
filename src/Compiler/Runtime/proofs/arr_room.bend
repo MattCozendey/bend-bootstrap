@@ -201,7 +201,7 @@ def more.all(+q: Nat, +g: Nat, +n: Nat, +x: Nt.Wd, +y: Nt.Wd, +z: Nt.Wd, +rest: 
   +hf: {Nt.State.flat(t) == Grown(f, g) : Nt.Wd}, +hm: {Sp.State.max(t) == max : Nat}, +one: Sp.Le(1n, Nt.Flat.pages(f)), +mv: As.Moves(s, t), +is0: A.Flat.is(f, ds, max), +le: Sp.Le(Nat.add(g, Nt.Flat.pages(f)), max), +some: Sp.Le(1n, g), +steps: Sp.Le(1n+max, 1n+Nat.add(q, Nt.Flat.pages(f))), ih: Room.less(q, n, ds, max, fs)) ->
   Room.does(Rt.Room.more(g), q, Con{Nt.Wd.num{n}, Con{x, Con{y, Con{z, Con{Nt.Wd.num{A.Flat.end(f)}, rest}}}}}, t, fs, ds, max, n, s):
   +p = Nt.Flat.pages(f)
-  more.does(q, g, n, x, y, z, rest, t, f, ds, max, fs, s, hf, page.cap(Grown(f, g), Nat.add(g, p), {==}, K.le.trans(Nat.add(g, p), max, U32.to_nat(Sp.Pages.most()), le, most)), one, mv,
+  more.does(q, g, n, x, y, z, rest, t, f, ds, max, fs, s, hf, page.cap(Grown(f, g), Nat.add(g, p), {==}, L.tr(Nat.add(g, p), max, U32.to_nat(Sp.Pages.most()), le, most)), one, mv,
     ih(Ao.With(t, More(f, g)), More(f, g), Ao.flat.with(t, More(f, g)), with.max(t, More(f, g), max, hm), more.is(f, g, ds, max, le, is0), L.lin([max, q, g, p], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, L.F{L.C{1n}, L.V{2n}}], (steps, (some, Unit{})), {==})))
 
 def imm(t: Nt.State, +w: Nt.Wd, +ls: List<&2, Nt.Wd>) -> {Nt.State.exp(t, Nt.Exp.imm{w}, ls) == Some{w} : Maybe<&2, Nt.Wd>}:

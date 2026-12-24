@@ -22,13 +22,11 @@ import ./rt_kit.bend as Rk
 # ---------------------------------
 
 # the function u of one word returns e, whose word is v
-def gives(x: Ss.Fix, +n: Nat, +u: Nat, +e: Nt.Exp, +w: Nt.Wd, +v: Nt.Wd, +h: Ss.Here, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}}} : Maybe<&2, Nt.Fun>},
+def gives(+x: Ss.Fix, +n: Nat, +u: Nat, +e: Nt.Exp, +w: Nt.Wd, +v: Nt.Wd, +h: Ss.Here, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}}} : Maybe<&2, Nt.Fun>},
   g: {Nt.State.exp(Ss.Here.state(h), e, [w]) == Some{v} : Maybe<&2, Nt.Wd>}) -> {Ss.Helper.run(x, n, u, [w], h) == Nt.Res.ret{v, Ss.Here.state(h)} : Nt.Res}:
-  match x:
-    case Ss.Fix{+y, _, _, +st, +ps}:
-      +fs = F.Prog.funs(y, st, ps)
-      Equal.trans(Nt.Res, Gc.Fn.run(n, Nt.Fn.rt{u}, [w], Ss.Here.state(h), fs), Nt.Ins.run(n, Nt.Ins.ret{e}, [w], Ss.Here.state(h), fs), Nt.Res.ret{v, Ss.Here.state(h)},
-        Rk.fn.run(n, Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}, [w], Ss.Here.state(h), fs, found, {==}), Sr.run.ret(n, e, [w], Ss.Here.state(h), fs, v, g))
+  +fs = Ss.Fix.fs(x)
+  Equal.trans(Nt.Res, Gc.Fn.run(n, Nt.Fn.rt{u}, [w], Ss.Here.state(h), fs), Nt.Ins.run(n, Nt.Ins.ret{e}, [w], Ss.Here.state(h), fs), Nt.Res.ret{v, Ss.Here.state(h)},
+    Rk.fn.run(n, Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}, [w], Ss.Here.state(h), fs, found, {==}), Sr.run.ret(n, e, [w], Ss.Here.state(h), fs, v, g))
 
 def head.found(x: Ss.Fix) -> {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{Sl.Rt.head()}) == Some{Rt.Fun.head()} : Maybe<&2, Nt.Fun>}:
   match x:

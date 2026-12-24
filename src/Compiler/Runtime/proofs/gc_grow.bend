@@ -52,9 +52,7 @@ def live.ended(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +
 # -----------------
 
 def engine.of(g: Hp.Eng, le: Sp.Le(Hp.Eng.pages(g), Hp.Eng.max(g)), most: Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most()))) -> En.Engine(g):
-  match g le most:
-    case Hp.Eng{_, _, _} a b:
-      (a, b)
+  En.engine.of(g, (le, most))
 
 def live.engine(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, lq, max, r, g, new, old)) -> En.Engine(g):
   ((_, (_, (_, (le, most)))), _) = live
@@ -112,13 +110,11 @@ def steps.few(+max: Nat, +pw: Nat, +some: Sp.Le(1n, pw)) -> Sp.Le(2n+max, 1n+Nat
 def steps.max(+max: Nat) -> Sp.Le(2n+max, 1n+Sp.Steps(max)):
   steps.few(max, Nt.Page.words(), {==})
 
-def Grows(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +e: Nat, +fs: List<&2, Nt.Fun>) -> Type:
-  Sigma<&1, &1, Hp.Eng, h => Sigma<&1, &1, Bool, ok => Sigma<&1, &1, Nat, end => Sigma<&1, &1,
-    Sp.And(Hp.Live(y, lq, max, Hp.Regs.ended(r, end), h, new, old), Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {Hp.Lim.is_none(lq) == True{} : Bool}))), u =>
-      (@+p: Nat -> Sp.Runs(p, max, En.Ensure(1n+p, e, m, r, g, fs), Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, Hp.Regs.ended(r, end), h)}))>>>>
-
 def grows.of(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, lq, max, r, g, new, old), +e: Nat, +fs: List<&2, Nt.Fun>, +room: Re.Roomy(y, lq, g, e),
-  s: En.Ensured(y, 2n+max, e, m, r, g, fs)) -> Grows(y, lq, max, m, r, g, new, old, e, fs):
+  s: En.Ensured(y, 2n+max, e, m, r, g, fs)) ->
+  &h: Hp.Eng -> &ok: Bool -> &end: Nat -> Sp.And(Hp.Live(y, lq, max, Hp.Regs.ended(r, end), h, new, old), Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {Hp.Lim.is_none(lq) == True{} : Bool}))) &
+    (@+p: Nat -> Sp.Runs(p, max, Sp.Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], Hp.State.of(m, r, g), fs),
+      Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, Hp.Regs.ended(r, end), h)})):
   (+h, (+end, (+ok, (+run, (+pg, (+gr, (up, alt))))))) = s
   (h, (ok, (end, ((live.ended(y, lq, max, r, g, new, old, live, h, end, pg, gr, up), reached(y, lq, g, h, e, end, ok, pg, gr, room, alt)),
     +p => runs.succ(p, 2n+max, max, En.Ensure(1n+p, e, m, r, g, fs), Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, Hp.Regs.ended(r, end), h)}, steps.max(max),

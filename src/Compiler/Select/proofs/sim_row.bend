@@ -30,7 +30,7 @@ def room.most(+y: Rt.Layout, r: Gc.Regs, room: Gc.Regs.room(r, Sl.Row.most())) -
 
 def heap.pages(-y: Rt.Layout, -r: Gc.Regs, +g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, h: Gc.Heap(y, Hp.State.of(Nil{}, r, g), r, new, old)) -> Gc.Le(Hp.Eng.pages(g), U32.to_nat(Gc.Pages.most())):
   (_, (_, (_, (a, b)))) = h
-  K.le.trans(Hp.Eng.pages(g), Hp.Eng.max(g), U32.to_nat(Gc.Pages.most()), a, b)
+  L.tr(Hp.Eng.pages(g), Hp.Eng.max(g), U32.to_nat(Gc.Pages.most()), a, b)
 
 def live.pages(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -r: Gc.Regs, +g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Gc.Le(Hp.Eng.pages(g), U32.to_nat(Gc.Pages.most())):
   (h, _) = live

@@ -499,7 +499,7 @@ def sweep.high(+y: Rt.Layout, +z: Nat, +q: Nat, +e: Nat, +tp: Nat, +pages: Nat, 
     case Tuple{+w, Tuple{+t, Tuple{er, Tuple{mv, Tuple{+is0, Inr{Tuple{yes, le}}}}}}}:
       +s1 = Mk.At(s, ws, pg, 4n, Nt.Wd.num{Ft.Words(z)})
       +f = Nt.State.flat(t)
-      sweep.yes(y, z, q, e, tp, pages, max, ds, vs, s, ws, pg, t, f, fs, found, found, ee, hf, t8, i0, fz, ot, K.le.trans(Nt.Flat.pages(f), max, U32.to_nat(Sp.Pages.most()), Ar.flat.max(f, ds, max, is0), most), pp, hy, (%ee : Sp.Le(Nat.add(Need(e), _), Nat.mul(Nt.Flat.pages(f), Nt.Page.words())); le), hv, hq,
+      sweep.yes(y, z, q, e, tp, pages, max, ds, vs, s, ws, pg, t, f, fs, found, found, ee, hf, t8, i0, fz, ot, L.tr(Nt.Flat.pages(f), max, U32.to_nat(Sp.Pages.most()), Ar.flat.max(f, ds, max, is0), most), pp, hy, (%ee : Sp.Le(Nat.add(Need(e), _), Nat.mul(Nt.Flat.pages(f), Nt.Page.words())); le), hv, hq,
         (%ee : {Ar.High.run(q, Need(e), s1, fs) == Nt.Res.ret{Nt.Wd.num{_}, t} : Nt.Res}; %yes : {Ar.High.run(q, Need(e), s1, fs) == Nt.Res.ret{_, t} : Nt.Res}; er), {==}, As.moves.trans(s, s1, t, As.moves.with(s, Nt.Wd.flat{Nt.Flat.sets(ws, 4n, Nt.Wd.num{Ft.Words(z)}), pg}), mv), tt, sc, is0)
 
 def scans.old(+vs: List<&2, Nt.Wd>, +x: Nat, +y: Nat, +s: Nt.State, +pages: Nat, h: Mk.Scans(vs, x, y, s, pages)) -> Sp.Le(x, y):
@@ -521,7 +521,7 @@ def sweep.sure(+y: Rt.Layout, +z: Nat, +q: Nat, +e: Nat, +tp: Nat, +pages: Nat, 
   +top = Nat.mul(pg, Nt.Page.words())
   +w1 = Nt.Flat.sets(ws, 4n, Nt.Wd.num{Ft.Words(z)})
   +f1 = {Nt.Wd.flat{w1, pg} : Nt.Wd}
-  +c = {Ft.cap.of(Sp.Pages.most(), pg, K.le.trans(pg, max, U32.to_nat(Sp.Pages.most()), pm, most)) : Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words()))}
+  +c = {Ft.cap.of(Sp.Pages.most(), pg, L.tr(pg, max, U32.to_nat(Sp.Pages.most()), pm, most)) : Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words()))}
   +et = {(%ee : Sp.Le(_, top); dt) : Sp.Le(e, top)}
   +e8 = {(%ee : Sp.Le(8n, _); Am.end.low(ds)) : Sp.Le(8n, e)}
   +nt = {K.le.trans(Need(e), e, top, need.le(e, e8), et) : Sp.Le(Need(e), top)}

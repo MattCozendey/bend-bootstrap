@@ -227,7 +227,7 @@ def enter.parts(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, N
 
 def enter.goes(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +ds: List<&2, A.Blk>, +needs: Needs(y, fs, r, f, n, a, c, ws, xs),
   +ws2: List<&2, Nt.Wd>, +t: Nt.State, +r2: Sp.Regs, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>, +hold2: Sp.Holds.all(xs, Sp.State.mem(t), new2, old2, ws2), +room2: Sp.Regs.room(r2, 1n+a), +mt: {Sp.State.max(t) == Hp.Eng.max(g) : Nat}, +mf: Ke.Flat.kept(Nt.Mem.get(Sp.State.mem(t), Nt.Flat.at()), Hp.Eng.max(g), ds, xs),
-  st: Sigma<&1, &1, Hp.Eng, g2 => Sp.And({t == Hp.State.of(Sp.State.mem(t), r2, g2) : Nt.State}, Hp.Live(y, q, Sp.State.max(t), r2, g2, new2, old2))>, runs: Collects(fs, m, r, g, f, n, a, ws, Sp.End.goes{ws2, t, r2, new2, old2})) ->
+  st: &g2: Hp.Eng -> Sp.And({t == Hp.State.of(Sp.State.mem(t), r2, g2) : Nt.State}, Hp.Live(y, q, Sp.State.max(t), r2, g2, new2, old2)), runs: Collects(fs, m, r, g, f, n, a, ws, Sp.End.goes{ws2, t, r2, new2, old2})) ->
   Enters(y, fs, q, Hp.Eng.max(g), m, r, g, f, n, a, c, ws, xs, ds):
   (+g2, parts) = st
   enter.parts(y, fs, q, m, r, g, f, n, a, c, ws, xs, ds, needs, ws2, t, r2, new2, old2, hold2, room2, mt, mf, g2, parts, runs)
@@ -250,8 +250,8 @@ def enter.after(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, N
 
 # the invariant does not speak of the memory
 def live.heap(+y: Rt.Layout, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, q, Hp.Eng.max(g), r, g, new, old)) -> Sp.Heap(y, Hp.State.of(m, r, g), r, new, old):
-  (h, _) = live
-  h
+  ((words, (fit, (end, (le, most)))), _) = live
+  (words, (fit, (end, (le, most))))
 
 def live.lim(+y: Rt.Layout, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, q, Hp.Eng.max(g), r, g, new, old)) -> Sp.Lim.fits(y, q, Hp.State.of(m, r, g), r):
   (_, (f, _)) = live

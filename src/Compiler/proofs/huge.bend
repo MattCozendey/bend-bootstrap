@@ -10,6 +10,7 @@ import Base
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../Naive/proofs/kit.bend as K
+import ../shared/wasm/kit.bend as Wk
 import ../Naive/proofs/lin.bend as Li
 import ../Naive/proofs/size.bend as Si
 import ../shared/wasm/half.bend as H
@@ -102,11 +103,8 @@ def many() -> {Most(U32.to_nat(131072)) == U32.to_nat(66977792) : Nat}:
 def lit.le(+a: U32, +b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> Li.Le(U32.to_nat(a), U32.to_nat(b)):
   Nm.lit.le(a, b, h)
 
-def most() -> {U32.to_nat(65536) == 65536n : Nat}:
-  {==}
-
 def two() -> Li.Le(Nat.mul(2n, 65536n), U32.to_nat(131072)):
-  %most() : Li.Le(Nat.mul(2n, _), U32.to_nat(131072))
+  %Wk.most.number() : Li.Le(Nat.mul(2n, _), U32.to_nat(131072))
   %Equal.sym(Nat, Nat.mul(2n, U32.to_nat(65536)), U32.to_nat(Nm.Times(2n, 65536)), Nm.lit.mul(2n, 65536, {==})) : Li.Le(_, U32.to_nat(131072))
   lit.le(Nm.Times(2n, 65536), 131072, {==})
 

@@ -98,4 +98,4 @@ def flat.cap(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +most: Sp.Le(max, U32.t
   +pages = Nt.Flat.pages(f)
   +e = {{==} : {Nat.mul(pages, Nt.Page.words()) == A.Flat.end(f) : Nat}}
   %e : Ft.Cap(Sp.Pages.most(), _)
-  Ft.cap.of(Sp.Pages.most(), pages, K.le.trans(pages, max, U32.to_nat(Sp.Pages.most()), le, most))
+  Ft.cap.of(Sp.Pages.most(), pages, L.tr(pages, max, U32.to_nat(Sp.Pages.most()), le, most))

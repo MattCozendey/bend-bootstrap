@@ -44,6 +44,28 @@ def Engine(g: Hp.Eng) -> Data:
     case Hp.Eng{+pages, +max, _}:
       Sp.And(Sp.Le(pages, max), Sp.Le(max, U32.to_nat(Sp.Pages.most())))
 
+# the numbers of an engine, by their names: Bend compares no Pages.most() here
+def engine.named(+p: Nat, +m: Nat, +p2: Nat, +m2: Nat, +ep: {p == p2 : Nat}, +em: {m == m2 : Nat}, h: Sp.And(Sp.Le(p, m), Sp.Le(m, U32.to_nat(Sp.Pages.most())))) -> Sp.And(Sp.Le(p2, m2), Sp.Le(m2, U32.to_nat(Sp.Pages.most()))):
+  %ep : Sp.And(Sp.Le(_, m2), Sp.Le(m2, U32.to_nat(Sp.Pages.most())))
+  %em : Sp.And(Sp.Le(p, _), Sp.Le(_, U32.to_nat(Sp.Pages.most())))
+  h
+
+def engine.split(h: Hp.Eng, ok: Engine(h)) -> Sp.And(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most()))):
+  match h ok:
+    case Hp.Eng{+p, +m, +a} Tuple{le, most}:
+      +g = {Hp.Eng{p, m, a} : Hp.Eng}
+      engine.named(p, m, Hp.Eng.pages(g), Hp.Eng.max(g), {==}, {==}, (le, most))
+
+def engine.pack(+p: Nat, +m: Nat, +a: List<&2, Bool>, h: Sp.And(Sp.Le(p, m), Sp.Le(m, U32.to_nat(Sp.Pages.most())))) -> Engine(Hp.Eng{p, m, a}):
+  (le, most) = h
+  (le, most)
+
+def engine.of(g: Hp.Eng, h: Sp.And(Sp.Le(Hp.Eng.pages(g), Hp.Eng.max(g)), Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most())))) -> Engine(g):
+  match g h:
+    case Hp.Eng{+p, +m, +a} o:
+      +g = {Hp.Eng{p, m, a} : Hp.Eng}
+      engine.pack(p, m, a, engine.named(Hp.Eng.pages(g), Hp.Eng.max(g), p, m, {==}, {==}, o))
+
 def grown.refl(+g: Hp.Eng, +le: Sp.Le(Hp.Eng.pages(g), Hp.Eng.max(g))) -> Grown(g, g):
   ({==}, (K.le.refl(Hp.Eng.pages(g)), (le, (Nil{}, {==}))))
 

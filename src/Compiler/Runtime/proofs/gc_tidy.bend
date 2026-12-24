@@ -240,10 +240,9 @@ def grown.drops(+g: Hp.Eng, +h: Hp.Eng, +ans: List<&2, Bool>, gr: En.Grown(g, h)
 def grown.swept(+g: Hp.Eng, +h: Hp.Eng, +ans: List<&2, Bool>, gr: En.Grown(g, h), d: As.Drops(Hp.Eng.oks(h), ans)) -> En.Grown(g, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}):
   grown.drops(g, h, ans, gr, drops.app(Hp.Eng.oks(h), ans, d))
 
-def engine.swept(h: Hp.Eng, +ans: List<&2, Bool>, ok: En.Engine(h)) -> En.Engine(Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}):
-  match h ok:
-    case Hp.Eng{_, _, _} o:
-      o
+def engine.swept(+h: Hp.Eng, +ans: List<&2, Bool>, ok: En.Engine(h)) -> En.Engine(Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}):
+  +g = {Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans} : Hp.Eng}
+  En.engine.of(g, En.engine.named(Hp.Eng.pages(h), Hp.Eng.max(h), Hp.Eng.pages(g), Hp.Eng.max(g), {==}, {==}, En.engine.split(h, ok)))
 
 # the state t is one of the heap
 def Parts(+m: List<&2, Nt.Wd>, +rg: Sp.Regs, +h: Hp.Eng, +t: Nt.State) -> Data:
@@ -315,9 +314,7 @@ def fuel.two(+e: Nat, +p: Nat, +k: Nat, +much: Sp.Le(4n+Nat.double(p), k), +le: 
   L.lin([e, p, Nat.double(p), k], L.P{L.C{4n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{2n}, L.V{3n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.C{4n}, L.V{2n}}, L.V{3n}}], (le, (le, (twice.le(p), (much, Unit{})))), {==})
 
 def engine.most(h: Hp.Eng, ok: En.Engine(h)) -> Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most())):
-  match h ok:
-    case Hp.Eng{_, _, _} Tuple{_, le}:
-      le
+  L.snd(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most())), En.engine.split(h, ok))
 
 # the sweep, after the collection
 def swept.run(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +fs: List<&2, Nt.Fun>, +found: Sw.Sweep.found(y, z, fs), +lq: Sp.Lim, +fl: Nt.Wd, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +k: Nat, +much: Much(g, k),
@@ -343,7 +340,7 @@ def swept.run(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fit
   swept.of(y, fine, lq, fl, g, xs, a, ds, r, m, rg, h, cs, got, topped.aged(y, rg, cs, topped), n, ez, Sw.Sweep.run(3n+k, s, fs),
     Sw.sweep.run(y, z, 2n+k, A.Dir.end(ds), Rm.Top(rg), Hp.Eng.pages(h), max, ds, vs, s, Nt.Flat.ws(fl), Nt.Flat.pages(fl), fs, found,
       ((Equal.trans(Nt.Wd, Nt.Mem.get(m, Nt.Flat.at()), fl, Nt.Wd.flat{Nt.Flat.ws(fl), Nt.Flat.pages(fl)}, fm, real(fl, A.Dir.end(ds), K.le.trans(1n, 8n, A.Dir.end(ds), {==}, Am.end.low(ds)), w0)), (flat, ({==}, (w0, em)))),
-        (((%em : Sp.Le(_, U32.to_nat(Sp.Pages.most())); mo), (K.le.trans(Hp.Eng.pages(h), Hp.Eng.max(h), U32.to_nat(Sp.Pages.most()), el, mo), (tp, (top.of(rg), (wv, (Gw.old.ok(zs, m, cs, old, hz), (e2, (old.two(y, fine), {==})))))))),
+        (((%em : Sp.Le(_, U32.to_nat(Sp.Pages.most())); mo), (L.tr(Hp.Eng.pages(h), Hp.Eng.max(h), U32.to_nat(Sp.Pages.most()), el, mo), (tp, (top.of(rg), (wv, (Gw.old.ok(zs, m, cs, old, hz), (e2, (old.two(y, fine), {==})))))))),
           (fz, (fuel.le(max, Nat.mul(max, pw), k, much, Rm.le.times(max, pw, {==})), (fuel.le(M.len(vs), Nat.mul(max, pw), k, much, ln), fuel.two(A.Dir.end(ds), Nat.mul(max, pw), k, much, flat.most(fl, ds, max, flat)))))))))
 
 # All of it

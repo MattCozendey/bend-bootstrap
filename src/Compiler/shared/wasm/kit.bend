@@ -265,6 +265,29 @@ def prev.eq(a: Nat, b: Nat, h: Prev(a, b)) -> {a == b : Nat}:
     case 1n+x 0n:
       Empty.absurd({1n+x == 0n : Nat}, h)
 
+# Bend counts from one of these to the other, so the count is here only
+def most.number() -> {U32.to_nat(65536) == 65536n : Nat}:
+  prev.eq(U32.to_nat(65536), 65536n, {==})
+
+# prev.eq for two names of one list that is not empty
+def Heads(-A: Data, xs: List<&2, A>, ys: List<&2, A>) -> Data:
+  match xs ys:
+    case Con{x, xs1} Con{y, ys1}:
+      {Con{x, xs1} == Con{y, ys1} : List<&2, A>}
+    case _ _:
+      Empty
+
+def heads.eq(-A: Data, xs: List<&2, A>, ys: List<&2, A>, h: Heads(A, xs, ys)) -> {xs == ys : List<&2, A>}:
+  match xs ys:
+    case Con{x, xs1} Con{y, ys1}:
+      h
+    case Nil{} Nil{}:
+      {==}
+    case Nil{} Con{y, ys1}:
+      Empty.absurd({Nil{} == Con{y, ys1} : List<&2, A>}, h)
+    case Con{x, xs1} Nil{}:
+      Empty.absurd({Con{x, xs1} == Nil{} : List<&2, A>}, h)
+
 def le.zero(a: Nat, h: {Nat.is_le(a, 0n) == True{} : Bool}) -> {a == 0n : Nat}:
   match a:
     case 0n:

@@ -58,4 +58,5 @@ def regs.main() -> {Ls.Start.regs() == Gc.Regs.words(Gc.Start.regs(Rt.Layout.mai
 
 # the most pages of a memory, as the laws of Select and those of the heap have it
 def pages.most() -> {U32.to_nat(Gc.Pages.most()) == 65536n : Nat}:
-  {==}
+  %{{==} : {65536 == Gc.Pages.most() : U32}} : {U32.to_nat(_) == 65536n : Nat}
+  K.most.number()

@@ -79,12 +79,13 @@ def limit.of(+lim: Word(64n), +u: U32) -> {U32.to_nat(Bool.pick(U32, Cmp.is_le(W
   %Equal.sym(Bool, Cmp.is_le(Word.cmp(64n, lim, Ex.Wasm.w64(u))), Nat.is_le(N.to(64n, lim), U32.to_nat(u)), cmp.number(lim, u)) : {U32.to_nat(Bool.pick(U32, _, Ex.Wasm.u32(lim), u)) == Nat.min(N.to(64n, lim), U32.to_nat(u)) : Nat}
   limit.if(Nat.is_le(N.to(64n, lim), U32.to_nat(u)), lim, u, {==})
 
-def most() -> {U32.to_nat(65536) == 65536n : Nat}:
-  {==}
-
 def limit(+lim: Word(64n)) -> {Nat.min(Word.to_nat(64n, lim), 65536n) == Gw.Limit(lim) : Nat}:
-  %most() : {Nat.min(Word.to_nat(64n, lim), _) == Gw.Limit(lim) : Nat}
-  Equal.sym(Nat, Gw.Limit(lim), Nat.min(N.to(64n, lim), U32.to_nat(65536)), limit.of(lim, 65536))
+  +l = Bool.pick(U32, Cmp.is_le(Word.cmp(64n, lim, Ex.Wasm.w64(65536))), Ex.Wasm.u32(lim), 65536)
+  +n = N.to(64n, lim)
+  %K.most.number() : {Nat.min(Word.to_nat(64n, lim), _) == Gw.Limit(lim) : Nat}
+  %{{==} : {n == Word.to_nat(64n, lim) : Nat}} : {Nat.min(_, U32.to_nat(65536)) == Gw.Limit(lim) : Nat}
+  %{{==} : {U32.to_nat(l) == Gw.Limit(lim) : Nat}} : {Nat.min(n, U32.to_nat(65536)) == _ : Nat}
+  Equal.sym(Nat, U32.to_nat(l), Nat.min(n, U32.to_nat(65536)), limit.of(lim, 65536))
 
 # The memory at the start
 # -----------------------
@@ -208,7 +209,9 @@ def regs.of(+start: U32, +nursery: U32, +spare: U32, +slack: U32, +pages: U32, +
   +fo = {U.fits.sum(x0, x1, 20n, few(start, a1), few(nursery, a2)) : {N.fits(21n, old) == True{} : Bool}}
   +fo9 = {N.fits.more(21n, 8n, old, fo) : {N.fits(29n, old) == True{} : Bool}}
   +eo = {sum.is(x0, x1, start, nursery, V.back(start), V.back(nursery)) : Is(old, U32.add(start, nursery))}
-  +ee = {(%V.back(pages) : {U.U(end) == U32.mul(_, U.U(Nt.Page.words())) : U32}; Equal.sym(U32, U32.mul(U.U(x4), U.U(Nt.Page.words())), U.U(end), mul(x4, Nt.Page.words(), A.fits.u32(pages))) : Is(end, U32.mul(pages, U.U(Nt.Page.words())))) : Is(end, U32.mul(pages, U.U(Nt.Page.words())))}
+  +back = {V.back(pages) : {U.U(x4) == pages : U32}}
+  +ee = {(%back : {U.U(end) == U32.mul(_, U.U(Nt.Page.words())) : U32};
+    Equal.sym(U32, U32.mul(U.U(x4), U.U(Nt.Page.words())), U.U(end), mul(x4, Nt.Page.words(), A.fits.u32(pages)))) : {U.U(end) == U32.mul(pages, U.U(Nt.Page.words())) : U32}}
   +vfirst = {reg(n, x0, start, V.back(start), N.fits.more(20n, 9n, x0, few(start, a1))) : Sa.Val(n, Nt.Wd.adr{x0}, S.V(H.W64(0, U32.shln(start, 3n))))}
   +vlim = {reg(n, Nat.sub(old, x2), U32.sub(U32.add(start, nursery), spare), sub.is(old, x2, U32.add(start, nursery), spare, eo, V.back(spare), ls), N.fits.le(29n, Nat.sub(old, x2), old, Tu.sub.le(old, x2, ls), fo9)) :
     Sa.Val(n, Nt.Wd.adr{Nat.sub(old, x2)}, S.V(H.W64(0, U32.shln(U32.sub(U32.add(start, nursery), spare), 3n))))}
