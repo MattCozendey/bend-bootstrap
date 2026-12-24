@@ -134,7 +134,7 @@ def find.none(-V: Data, t: Nm.Trie<V>, +js: List<&2, List<&2, Word(8n)>>, +b: U3
 
 # a name that is not one of the trie t has nothing there
 def trie.none(-V: Data, +t: Nm.Trie<V>, +js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, o: St.Out(Eg.Trie.names(V, t, js), k)) -> {Nm.Trie.get(V, k, t) == None{} : Maybe<&2, V>}:
-  find.none(V, t, js, Nm.Name.hash(k), Nm.Name.hash(k), k, o)
+  Np.to.get(V, m => {m == None{} : Maybe<&2, V>}, k, t, find.none(V, t, js, Nm.Name.hash(k), Nm.Name.hash(k), k, o))
 
 # Edits
 # -----

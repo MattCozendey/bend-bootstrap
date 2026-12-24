@@ -10,6 +10,7 @@ import ../../shared/bytes.bend as By
 import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Names/impl.bend as Nm
+import ../../Names/proof.bend as Np
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../impl.bend as Lk
@@ -239,7 +240,7 @@ def Short(+h: Nt.Home, +u: Nat, +l: Lk.Linked) -> Maybe<&2, List<&2, U32>>:
 # digits only when they are the same text)
 
 def first.is(+s: Nt.Side, +k: List<&2, Word(8n)>, +l: Lk.Linked) -> {Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n) == Nb.Num.fn(l, Nt.Home.def{s, k}, 0n) : U32}:
-  {==}
+  Np.to.get(Lk.Member, m => {Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), Lk.Home.hash(Nt.Home.def{s, k}), Lk.Home.hash(Nt.Home.def{s, k}), k)), 0n) == Ob.Fns.at(Lk.Member.fns(m), 0n) : U32}, k, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), {==})
 
 # the digits ds with how many they are, then x
 def Sized(+ds: List<&2, U32>, +x: B.Bs()) -> B.Bs():

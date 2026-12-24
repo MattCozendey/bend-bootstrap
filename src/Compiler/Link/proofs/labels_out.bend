@@ -42,6 +42,7 @@ def is.some(m: Maybe<&2, Ob.Place>, +j: Tb.Key(), +t: Tb.Tab(), e: {Nm.Trie.get(
 
 # a table has the name that one adds
 def add.it(+j: Tb.Key(), +t: Tb.Tab()) -> In(Added.t(Ob.Table.add(j, t)), j):
+  %Np.get.find(Ob.Place, j, t) : In(Added.t(Ob.Table.add.if(_, Nm.Name.hash(j), j, t)), j)
   is.some(Nm.Trie.get(Ob.Place, j, t), j, t, {==})
 
 def set.keep(b: Bool, +j: Tb.Key(), +t: Tb.Tab(), +q: Ob.Place, +k: Tb.Key(), e: {Sd.Name.is_eq(k, j) == b : Bool}, h: In(t, k)) -> In(Nm.Trie.set(Ob.Place, j, Some{q}, t), k):
@@ -63,6 +64,7 @@ def add.keep.if(m: Maybe<&2, Ob.Place>, +j: Tb.Key(), +t: Tb.Tab(), +k: Tb.Key()
 
 # and those that it had
 def add.keep(+j: Tb.Key(), +t: Tb.Tab(), +k: Tb.Key(), h: In(t, k)) -> In(Added.t(Ob.Table.add(j, t)), k):
+  %Np.get.find(Ob.Place, j, t) : In(Added.t(Ob.Table.add.if(_, Nm.Name.hash(j), j, t)), k)
   add.keep.if(Nm.Trie.get(Ob.Place, j, t), j, t, k, h)
 
 # Tokens

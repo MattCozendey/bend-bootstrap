@@ -83,11 +83,14 @@ def homes.obj(i: Nt.Home, h: Nt.Home, +a: U32, +u: Nat, +n: U32, ms: Me.Members(
     case Nt.Home.rt{} _ _:
       {==}
     case Nt.Home.def{Nt.Side.call{}, +j} Nt.Home.def{Nt.Side.call{}, +k} Lk.Homes{+cs, _, _}:
-      trie.obj(cs, a, a, j, u, n, Nm.Name.hash(k), Nm.Name.hash(k), k)
+      Np.to.get(Lk.Member, m => {Lk.Member.obj(m) == Lk.Member.obj(Nm.Trie.get(Lk.Member, k, cs)) : G.Obj()}, k, Lk.Trie.number(cs, a, a, j, u, n),
+        Np.to.get(Lk.Member, m => {Lk.Member.obj(Nm.Trie.find(Lk.Member, Lk.Trie.number(cs, a, a, j, u, n), Nm.Name.hash(k), Nm.Name.hash(k), k)) == Lk.Member.obj(m) : G.Obj()}, k, cs, trie.obj(cs, a, a, j, u, n, Nm.Name.hash(k), Nm.Name.hash(k), k)))
     case Nt.Home.def{Nt.Side.value{}, +j} Nt.Home.def{Nt.Side.value{}, +k} Lk.Homes{_, +vs, _}:
-      trie.obj(vs, a, a, j, u, n, Nm.Name.hash(k), Nm.Name.hash(k), k)
+      Np.to.get(Lk.Member, m => {Lk.Member.obj(m) == Lk.Member.obj(Nm.Trie.get(Lk.Member, k, vs)) : G.Obj()}, k, Lk.Trie.number(vs, a, a, j, u, n),
+        Np.to.get(Lk.Member, m => {Lk.Member.obj(Nm.Trie.find(Lk.Member, Lk.Trie.number(vs, a, a, j, u, n), Nm.Name.hash(k), Nm.Name.hash(k), k)) == Lk.Member.obj(m) : G.Obj()}, k, vs, trie.obj(vs, a, a, j, u, n, Nm.Name.hash(k), Nm.Name.hash(k), k)))
     case Nt.Home.def{Nt.Side.tree{}, +j} Nt.Home.def{Nt.Side.tree{}, +k} Lk.Homes{_, _, +ts}:
-      trie.obj(ts, a, a, j, u, n, Nm.Name.hash(k), Nm.Name.hash(k), k)
+      Np.to.get(Lk.Member, m => {Lk.Member.obj(m) == Lk.Member.obj(Nm.Trie.get(Lk.Member, k, ts)) : G.Obj()}, k, Lk.Trie.number(ts, a, a, j, u, n),
+        Np.to.get(Lk.Member, m => {Lk.Member.obj(Nm.Trie.find(Lk.Member, Lk.Trie.number(ts, a, a, j, u, n), Nm.Name.hash(k), Nm.Name.hash(k), k)) == Lk.Member.obj(m) : G.Obj()}, k, ts, trie.obj(ts, a, a, j, u, n, Nm.Name.hash(k), Nm.Name.hash(k), k)))
     case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.def{Nt.Side.value{}, _} Lk.Homes{_, _, _}:
       {==}
     case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.def{Nt.Side.tree{}, _} Lk.Homes{_, _, _}:
@@ -342,14 +345,14 @@ def in.all(ms: Me.Members(), h: Nt.Home, e: {Maybe.is_some(&2, Ob.Obj, Me.Its(ms
   match ms h:
     case Lk.Homes{+cs, +vs, +ts} Nt.Home.def{Nt.Side.call{}, +k}:
       +m = {Lk.Homes{cs, vs, ts} : Me.Members()}
-      in.trie(cs, Nt.Side.call{}, m, All(Nt.Side.value{}, vs, m, All(Nt.Side.tree{}, ts, m, Nil{})), Nm.Name.hash(k), Nm.Name.hash(k), k, e)
+      in.trie(cs, Nt.Side.call{}, m, All(Nt.Side.value{}, vs, m, All(Nt.Side.tree{}, ts, m, Nil{})), Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Lk.Member, m => {Maybe.is_some(&2, Ob.Obj, Lk.Member.obj(m)) == True{} : Bool}, k, cs, e))
     case Lk.Homes{+cs, +vs, +ts} Nt.Home.def{Nt.Side.value{}, +k}:
       +m = {Lk.Homes{cs, vs, ts} : Me.Members()}
-      in.keep(cs, Nt.Side.call{}, m, All(Nt.Side.value{}, vs, m, All(Nt.Side.tree{}, ts, m, Nil{})), Nt.Home.def{Nt.Side.value{}, k}, in.trie(vs, Nt.Side.value{}, m, All(Nt.Side.tree{}, ts, m, Nil{}), Nm.Name.hash(k), Nm.Name.hash(k), k, e))
+      in.keep(cs, Nt.Side.call{}, m, All(Nt.Side.value{}, vs, m, All(Nt.Side.tree{}, ts, m, Nil{})), Nt.Home.def{Nt.Side.value{}, k}, in.trie(vs, Nt.Side.value{}, m, All(Nt.Side.tree{}, ts, m, Nil{}), Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Lk.Member, m => {Maybe.is_some(&2, Ob.Obj, Lk.Member.obj(m)) == True{} : Bool}, k, vs, e)))
     case Lk.Homes{+cs, +vs, +ts} Nt.Home.def{Nt.Side.tree{}, +k}:
       +m = {Lk.Homes{cs, vs, ts} : Me.Members()}
       in.keep(cs, Nt.Side.call{}, m, All(Nt.Side.value{}, vs, m, All(Nt.Side.tree{}, ts, m, Nil{})), Nt.Home.def{Nt.Side.tree{}, k},
-        in.keep(vs, Nt.Side.value{}, m, All(Nt.Side.tree{}, ts, m, Nil{}), Nt.Home.def{Nt.Side.tree{}, k}, in.trie(ts, Nt.Side.tree{}, m, Nil{}, Nm.Name.hash(k), Nm.Name.hash(k), k, e)))
+        in.keep(vs, Nt.Side.value{}, m, All(Nt.Side.tree{}, ts, m, Nil{}), Nt.Home.def{Nt.Side.tree{}, k}, in.trie(ts, Nt.Side.tree{}, m, Nil{}, Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Lk.Member, m => {Maybe.is_some(&2, Ob.Obj, Lk.Member.obj(m)) == True{} : Bool}, k, ts, e))))
     case Lk.Homes{+cs, +vs, +ts} Nt.Home.rt{}:
       K.ft({Among(Lk.Homes.all(Lk.Homes{cs, vs, ts}), Nt.Home.rt{}) == True{} : Bool}, Equal.sym(Bool, False{}, True{}, e))
 

@@ -167,6 +167,7 @@ def add.keep.if(m: Maybe<&2, Ob.Place>, +j: N.Name(), +k: N.Name(), +t: Tab(), h
 
 # a name stays in a table, and one that is added is there
 def add.keep(+j: N.Name(), +k: N.Name(), +t: Tab(), h: H.True(Tab.has(t, k))) -> H.True(Tab.has(Added.t(Ob.Table.add(j, t)), k)):
+  %Np.get.find(Ob.Place, j, t) : H.True(Tab.has(Added.t(Ob.Table.add.if(_, Nm.Name.hash(j), j, t)), k))
   add.keep.if(Nm.Trie.get(Ob.Place, j, t), j, k, t, h)
 
 def add.new.if(m: Maybe<&2, Ob.Place>, +k: N.Name(), +t: Tab(), e: {Nm.Trie.get(Ob.Place, k, t) == m : Maybe<&2, Ob.Place>}) -> H.True(Tab.has(Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t)), k)):
@@ -180,6 +181,7 @@ def add.new.if(m: Maybe<&2, Ob.Place>, +k: N.Name(), +t: Tab(), e: {Nm.Trie.get(
       {==}
 
 def add.new(+k: N.Name(), +t: Tab()) -> H.True(Tab.has(Added.t(Ob.Table.add(k, t)), k)):
+  %Np.get.find(Ob.Place, k, t) : H.True(Tab.has(Added.t(Ob.Table.add.if(_, Nm.Name.hash(k), k, t)), k))
   add.new.if(Nm.Trie.get(Ob.Place, k, t), k, t, {==})
 
 # Parts
@@ -502,7 +504,7 @@ def homes.find(+s: Nt.Side, t: Tab(), +r: List<&2, Nt.Home>, +b: U32, +h: U32, +
         a => H.or.r(x, Bp.Homes.has(Ob.Table.homes(s, lo, hr), g), homes.keep(s, lo, hr, g, homes.find(s, hi, r, U32.shr(b), h, k, a))))
 
 def homes.get(+s: Nt.Side, +t: Tab(), +r: List<&2, Nt.Home>, +k: N.Name(), e: H.True(Tab.has(t, k))) -> H.True(Bp.Homes.has(Ob.Table.homes(s, t, r), Nt.Home.def{s, k})):
-  homes.find(s, t, r, Nm.Name.hash(k), Nm.Name.hash(k), k, e)
+  homes.find(s, t, r, Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Ob.Place, m => H.True(Maybe.is_some(&2, Ob.Place, m)), k, t, e))
 
 # FACT: the homes of an object are the ones that its tables have
 def obj.homes(o: Ob.Obj, s: Nt.Side, +k: N.Name(), h: H.True(Obj.has(o, s, k))) -> H.True(Bp.Homes.has(Ob.Obj.homes(o, Nil{}), Nt.Home.def{s, k})):

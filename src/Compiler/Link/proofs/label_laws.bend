@@ -82,7 +82,7 @@ def Uses(+o: Ob.Obj, +k: List<&2, Word(8n)>) -> Data:
   {Nb.Obj.uses(o, k) == True{} : Bool}
 
 def uses.pos(+o: Ob.Obj, +k: List<&2, Word(8n)>, h: Uses(o, k)) -> Pos(La.Nodes(Lk.Obj.labels(o), k)):
-  nodes.find(Lk.Obj.labels(o), Nm.Name.hash(k), Nm.Name.hash(k), k, h)
+  nodes.find(Lk.Obj.labels(o), Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Ob.Place, m => {Maybe.is_some(&2, Ob.Place, m) == True{} : Bool}, k, Lk.Obj.labels(o), h))
 
 def used.if(it: Bool, +q: Ob.Obj, +o: Ob.Obj, +m: Maybe<&2, Ob.Obj>, +k: List<&2, Word(8n)>, +r: La.Ops(), +rest: List<&2, Nb.Part>, e: {Nb.Parts.find.if(it, q, u => m) == Some{o} : Maybe<&2, Ob.Obj>}, h: Uses(o, k),
   ih: {m == Some{o} : Maybe<&2, Ob.Obj>} -> Uses(o, k) -> Pos(La.Count(Fi.Parts.ops(rest, La.More(Lk.Obj.labels(q), r)), k))) -> Pos(La.Count(Fi.Parts.ops(rest, La.More(Lk.Obj.labels(q), r)), k)):

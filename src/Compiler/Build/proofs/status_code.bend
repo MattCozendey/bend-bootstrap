@@ -8,6 +8,7 @@ import Base
 import ../../shared/leb.bend as Lb
 import ../../shared/wasm/kit.bend as Kt
 import ../../Names/impl.bend as Nm
+import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
@@ -76,6 +77,7 @@ def add.if(p: Maybe<&2, Ob.Place>, +k: List<&2, Word(8n)>, +t: Nm.Trie<Ob.Place>
       put.count(Ob.Place, t, Nm.Name.hash(k), Nm.Name.hash(k), k, Some{Ob.Table.free(t, Nm.Name.hash(k))})
 
 def add.count(+k: List<&2, Word(8n)>, +t: Nm.Trie<Ob.Place>) -> {Nat.is_le(Trie.count(Ob.Place, Added.table(Ob.Table.add(k, t))), 1n+Trie.count(Ob.Place, t)) == True{} : Bool}:
+  %Np.get.find(Ob.Place, k, t) : {Nat.is_le(Trie.count(Ob.Place, Added.table(Ob.Table.add.if(_, Nm.Name.hash(k), k, t))), 1n+Trie.count(Ob.Place, t)) == True{} : Bool}
   add.if(Nm.Trie.get(Ob.Place, k, t), k, t)
 
 # Steps

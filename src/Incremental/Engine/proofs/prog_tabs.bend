@@ -83,6 +83,7 @@ def add.if(m: Maybe<&2, Ob.Place>, +k: N.Name(), +t: O.Tab(), f: Found(t, t)) ->
       found.put(t, h, h, k, Some{q}, Nm.Trie.set(Ob.Place, k, Some{q}, t), set.new(k, q, t), found.keep(t, t, k, q, f))
 
 def add.found(+k: N.Name(), +t: O.Tab(), f: Found(t, t)) -> Found(O.Added.t(Ob.Table.add(k, t)), O.Added.t(Ob.Table.add(k, t))):
+  %Np.get.find(Ob.Place, k, t) : Found(O.Added.t(Ob.Table.add.if(_, Nm.Name.hash(k), k, t)), O.Added.t(Ob.Table.add.if(_, Nm.Name.hash(k), k, t)))
   add.if(Nm.Trie.get(Ob.Place, k, t), k, t, f)
 
 # Codes

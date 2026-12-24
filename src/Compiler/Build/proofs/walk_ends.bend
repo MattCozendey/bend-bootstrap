@@ -78,7 +78,7 @@ def names.find(-V: Data, t: Nm.Trie<V>, +r: List<&2, Name()>, +b: U32, +h: U32, 
         a => names.keep(V, lo, Trie.names(V, hi, Con{j, r}), k, names.find(V, hi, Con{j, r}, U32.shr(b), h, k, a)))
 
 def names.get(-V: Data, +t: Nm.Trie<V>, +k: Name(), e: H.True(Maybe.is_some(&2, V, Nm.Trie.get(V, k, t)))) -> H.True(Names.has(Trie.names(V, t, Nil{}), k)):
-  names.find(V, t, Nil{}, Nm.Name.hash(k), Nm.Name.hash(k), k, e)
+  names.find(V, t, Nil{}, Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(V, m => H.True(Maybe.is_some(&2, V, m)), k, t, e))
 
 # The homes of all defs
 # ---------------------

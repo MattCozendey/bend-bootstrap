@@ -209,6 +209,7 @@ def add.if(p: Maybe<&2, Ob.Place>, +k: Key(), +t: Tab(), +xs: Keys(), e: {Nm.Tri
 
 # FACT: so it is after one more name of xs
 def add(+k: Key(), +t: Tab(), +xs: Keys(), h: In(xs, k), g: Fit(t, xs)) -> Fit(Lo.Added.t(Ob.Table.add(k, t)), xs):
+  %Np.get.find(Ob.Place, k, t) : Fit(Lo.Added.t(Ob.Table.add.if(_, Nm.Name.hash(k), k, t)), xs)
   add.if(Nm.Trie.get(Ob.Place, k, t), k, t, xs, {==}, h, g)
 
 # FACT: and then it has at most as many as xs
