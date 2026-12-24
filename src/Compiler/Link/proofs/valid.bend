@@ -116,8 +116,8 @@ def small(+x: U32, +m: Nat, h: {Nat.is_lt(U32.to_nat(x), m) == True{} : Bool}, f
   small.bits(N.from(27n, i))
 
 def limit.fits() -> {N.fits(32n, 2n+Nt.Fun.limit()) == True{} : Bool}:
-  %{{==} : {Nat.add(31n, 1n) == 32n : Nat}} : {N.fits(_, 2n+Nt.Fun.limit()) == True{} : Bool}
-  N.fits.more(31n, 1n, 2n+Nt.Fun.limit(), Nh.limit.fits())
+  %{{==} : {Nat.add(16n, 16n) == 32n : Nat}} : {N.fits(_, 2n+Nt.Fun.limit()) == True{} : Bool}
+  Nh.limit.fits.at(16n)
 
 # the types of a module, as a code sees them
 def types(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> Fi.Types(Ad.Cx{Cn(w, fs, a, r, ns), n, Ad.Lim.none{}}, w):

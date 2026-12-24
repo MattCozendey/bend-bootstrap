@@ -17,8 +17,11 @@ def is_const.hdr(+n: Nat, +f: Nt.Fn) -> {Nt.Wd.is_const(Nt.Wd.hdr{n, f}) == Nat.
 def limit.is() -> {U32.to_nat(32768) == Nt.Fun.limit() : Nat}:
   K.prev.eq(U32.to_nat(32768), Nt.Fun.limit(), {==})
 
-def limit.fits() -> {N.fits(31n, 2n+Nt.Fun.limit()) == True{} : Bool}:
+def limit.fits() -> {N.fits(16n, 2n+Nt.Fun.limit()) == True{} : Bool}:
   {==}
+
+def limit.fits.at(+k: Nat) -> {N.fits(Nat.add(16n, k), 2n+Nt.Fun.limit()) == True{} : Bool}:
+  N.fits.more(16n, k, 2n+Nt.Fun.limit(), limit.fits())
 
 def all.con(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +rest: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) ->
   {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == (Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, ds, Nt.Fn.depth(f, ds)) && Nt.Fun.all_valid(rest, fs, ds)) : Bool}:

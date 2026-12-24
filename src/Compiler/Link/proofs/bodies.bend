@@ -51,7 +51,7 @@ def fits.sum(+a: Nat, +b: Nat, +w: Nat, +h: {N.fits(w, a) == True{} : Bool}, +g:
 
 # the words of a function, and two locals more
 def words.fit(+n: Nat, h: {Nat.is_lt(n, Nt.Fun.limit()) == True{} : Bool}) -> {N.fits(31n, 2n+n) == True{} : Bool}:
-  N.fits.le(31n, 2n+n, 1n+Nt.Fun.limit(), K.le.both(1n+n, Nt.Fun.limit(), K.lt.le(n, Nt.Fun.limit(), h)), N.fits.pred(31n, 1n+Nt.Fun.limit(), Nh.limit.fits()))
+  N.fits.le(31n, 2n+n, 1n+Nt.Fun.limit(), K.le.both(1n+n, Nt.Fun.limit(), K.lt.le(n, Nt.Fun.limit(), h)), N.fits.pred(31n, 1n+Nt.Fun.limit(), (%{{==} : {Nat.add(16n, 15n) == 31n : Nat}} : {N.fits(_, 2n+Nt.Fun.limit()) == True{} : Bool}; Nh.limit.fits.at(15n))))
 
 # Sizes
 # -----
