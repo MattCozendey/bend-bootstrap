@@ -245,6 +245,12 @@ def le.refl(+a: Nat) -> {Nat.is_le(a, a) == True{} : Bool}:
 def le.cmp(+a: Nat, +b: Nat) -> {Cmp.is_le(Nat.cmp(a, b)) == Nat.is_le(a, b) : Bool}:
   {==}
 
+def le.both(-a: Nat, -b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(1n+a, 1n+b) == True{} : Bool}:
+  h
+
+def lt.cmp(+a: Nat, +b: Nat) -> {Cmp.is_lt(Nat.cmp(a, b)) == Nat.is_lt(a, b) : Bool}:
+  {==}
+
 # Two names of one large number are equal: {==} proves Prev of them with no count, since what is
 # left once Bend has unfolded both to 1n+x is written alike
 def Prev(a: Nat, b: Nat) -> Data:

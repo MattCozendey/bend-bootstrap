@@ -45,8 +45,16 @@ def in.app(ds: List<&2, Nt.Fun>, +as: List<&2, Nt.Fun>, +bs: List<&2, Nt.Fun>, h
         %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(as, f), Some{Nt.Fun{f, n, c}}, e) : {Maybe.or(&2, Nt.Fun, _, Nt.Fun.find(bs, f)) == Some{Nt.Fun{f, n, c}} : Maybe<&2, Nt.Fun>}; {==}
         : {Nt.Fun.find(List.append(&2, Nt.Fun, as, bs), f) == Some{Nt.Fun{f, n, c}} : Maybe<&2, Nt.Fun>}), in.app(rest, as, bs, t))
 
-def funs.eq(+y: Rt.Layout, +none: Bool) -> {List.append(&2, Nt.Fun, F.Prog.funs(y, Nil{}, Nil{}), [Sv.Status.fun(none)]) == Sv.Status.funs(y, none) : List<&2, Nt.Fun>}:
+def whole.nil(+r: List<&2, Nt.Fun>, +s: List<&2, Nt.Fun>) -> {List.append(&2, Nt.Fun, F.Prog.whole(r, Nil{}, Nil{}), s) == List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, r, s), Nil{}) : List<&2, Nt.Fun>}:
+  %Equal.sym(List<&2, Nt.Fun>, List.append(&2, Nt.Fun, r, Nil{}), r, K.app.nil(Nt.Fun, r)) : {List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, _, Nil{}), s) == List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, r, s), Nil{}) : List<&2, Nt.Fun>}
+  %Equal.sym(List<&2, Nt.Fun>, List.append(&2, Nt.Fun, r, Nil{}), r, K.app.nil(Nt.Fun, r)) : {List.append(&2, Nt.Fun, _, s) == List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, r, s), Nil{}) : List<&2, Nt.Fun>}
+  %Equal.sym(List<&2, Nt.Fun>, List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, r, s), Nil{}), List.append(&2, Nt.Fun, r, s), K.app.nil(Nt.Fun, List.append(&2, Nt.Fun, r, s))) : {List.append(&2, Nt.Fun, r, s) == _ : List<&2, Nt.Fun>}
   {==}
+
+def funs.eq(+y: Rt.Layout, +none: Bool) -> {List.append(&2, Nt.Fun, F.Prog.funs(y, Nil{}, Nil{}), [Sv.Status.fun(none)]) == Sv.Status.funs(y, none) : List<&2, Nt.Fun>}:
+  %K.heads.eq(Nt.Fun, List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)]), Nil{}), Sv.Status.funs(y, none), {==}) : {List.append(&2, Nt.Fun, F.Prog.funs(y, Nil{}, Nil{}), [Sv.Status.fun(none)]) == _ : List<&2, Nt.Fun>}
+  %K.heads.eq(Nt.Fun, F.Prog.whole(Rt.Runtime.funs.of(y), Nil{}, Nil{}), F.Prog.funs(y, Nil{}, Nil{}), {==}) : {List.append(&2, Nt.Fun, _, [Sv.Status.fun(none)]) == List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)]), Nil{}) : List<&2, Nt.Fun>}
+  whole.nil(Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])
 
 def linked(+y: Rt.Layout, +none: Bool) -> Gc.Funs.in(Rt.Runtime.funs.of(y), Sv.Status.funs(y, none)):
   %funs.eq(y, none) : Gc.Funs.in(Rt.Runtime.funs.of(y), _)
@@ -260,7 +268,7 @@ def input.says(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +f
   Says(none, Nt.Turn.then(Alloc.run(n, i, Hp.State.of(m, r, g), fs), w => t => Given(n, y, none, fs, i, w, t)), n, Bound(max, Bytes.len(i))):
   (+e, (+a, (+t, (+in, (run, runs))))) = h
   +k = Bytes.len(i)
-  +b = Bound(max, k)
+  +b = Nat.add(Run.steps(k), 1n+Gc.Steps(max))
   +s = Hp.State.of(m, r, g)
   +w = Hp.Input.word(e, a)
   alloc.says(n, y, none, fs, found, lk, i, s, w, t, max, b, Sh.le.up(Run.steps(k), 1n+Gc.Steps(max)), alloc.few(n, i, s, fs, Nt.Res.ret{w, t}, max, runs),
@@ -384,8 +392,13 @@ def ends.of(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +ps: 
 def Parts(+y: Rt.Layout, +none: Bool) -> List<&2, Nt.Part>:
   [Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])}]
 
-def parts.eq(+y: Rt.Layout, +none: Bool) -> {Nt.Parts.funs(Parts(y, none)) == Sv.Status.funs(y, none) : List<&2, Nt.Fun>}:
+def parts.one(+h: Nt.Home, +fs: List<&2, Nt.Fun>) -> {List.append(&2, Nt.Fun, fs, Nil{}) == Nt.Parts.funs([Nt.Part{h, fs}]) : List<&2, Nt.Fun>}:
   {==}
+
+def parts.eq(+y: Rt.Layout, +none: Bool) -> {Nt.Parts.funs(Parts(y, none)) == Sv.Status.funs(y, none) : List<&2, Nt.Fun>}:
+  %K.heads.eq(Nt.Part, [Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])}], Parts(y, none), {==}) : {Nt.Parts.funs(_) == Sv.Status.funs(y, none) : List<&2, Nt.Fun>}
+  %parts.one(Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])) : {_ == Sv.Status.funs(y, none) : List<&2, Nt.Fun>}
+  K.heads.eq(Nt.Fun, List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)]), Nil{}), Sv.Status.funs(y, none), {==})
 
 def parts.found(+y: Rt.Layout, +none: Bool) -> Found(none, Nt.Parts.funs(Parts(y, none))):
   %Equal.sym(List<&2, Nt.Fun>, Nt.Parts.funs(Parts(y, none)), Sv.Status.funs(y, none), parts.eq(y, none)) : Found(none, _)
@@ -395,12 +408,16 @@ def parts.linked(+y: Rt.Layout, +none: Bool) -> Gc.Funs.in(Rt.Runtime.funs.of(y)
   %Equal.sym(List<&2, Nt.Fun>, Nt.Parts.funs(Parts(y, none)), Sv.Status.funs(y, none), parts.eq(y, none)) : Gc.Funs.in(Rt.Runtime.funs.of(y), _)
   linked(y, none)
 
+def source.is(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>) -> {Ls.Source.program(Ls.Source{rs, ss, Nil{}}) == Prog([Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}]) : Nt.Program}:
+  {==}
+
 # the same, with the program as it is written: so Bend does not unfold it for the layout of a
 # module
 def ends.text(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>, +eg: {Ls.Start.regs() == Gc.Regs.words(Gc.Start.regs(y)) : List<&2, Nt.Wd>}, +ep: {Rt.Start.pages() == Rt.Layout.pages(y) : Nat},
   +most: Gc.Le(max, U32.to_nat(Gc.Pages.most()))) -> Ended(none, Nt.Program.run(n, Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
   ended.eq(none, Nt.Program.run(n, Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), i, rs, max, oks), Nt.Program.run(n, Prog(Parts(y, none)), i, rs, max, oks), n, Bound(max, Bytes.len(i)),
-    Equal.cong(Nt.Program, Nt.End, p => Nt.Program.run(n, p, i, rs, max, oks), Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), Prog(Parts(y, none)), {==}), ends.of(n, y, fine, none, Parts(y, none), parts.found(y, none), parts.linked(y, none), i, rs, max, oks, eg, ep, most))
+    Equal.cong(Nt.Program, Nt.End, p => Nt.Program.run(n, p, i, rs, max, oks), Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}), Prog(Parts(y, none)),
+      (%K.heads.eq(Nt.Part, [Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])}], Parts(y, none), {==}) : {Ls.Source.program(Ls.Source{Rt.Runtime.funs.of(y), [Sv.Status.fun(none)], Nil{}}) == Prog(_) : Nt.Program}; source.is(Rt.Runtime.funs.of(y), [Sv.Status.fun(none)]))), ends.of(n, y, fine, none, Parts(y, none), parts.found(y, none), parts.linked(y, none), i, rs, max, oks, eg, ep, most))
 
 # The laws
 # --------

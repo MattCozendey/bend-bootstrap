@@ -8,6 +8,7 @@ import Base
 import ../../shared/wasm/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/head.bend as Nh
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Flow/proof.bend as Fp
@@ -385,11 +386,23 @@ def Fun.is_valid(d: Nt.Fun, +fs: List<&2, Nt.Fun>) -> Bool:
     case Nt.Fun{f, +n, c}:
       Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))
 
+def valid.con(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>) -> {(Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))) == Fun.is_valid(Nt.Fun{f, n, c}, fs) : Bool}:
+  +b = Cmp.is_lt(Nat.cmp(n, Nt.Fun.limit())) && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))
+  %K.lt.cmp(n, Nt.Fun.limit()) : {(_ && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))) == Fun.is_valid(Nt.Fun{f, n, c}, fs) : Bool}
+  Equal.sym(Bool, Fun.is_valid(Nt.Fun{f, n, c}, fs), b, K.unfold.eq(Fun.is_valid(Nt.Fun{f, n, c}, fs), b, e => %e : K.Unfold(Bool.not(False{}), _); K.unfold.refl(Bool.not(False{}), b)))
+
+def truth(-b: Bool, h: {b == True{} : Bool}) -> V.T(b):
+  h
+
+def truth.is(-b: Bool, h: V.T(b)) -> {b == True{} : Bool}:
+  h
+
 def all.eq(d: Nt.Fun, +rest: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>) ->
   {Nt.Fun.all_valid(Con{d, rest}, fs, V.Depths()) == Bool.and(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths())) : Bool}:
   match d:
-    case Nt.Fun{_, _, _}:
-      {==}
+    case Nt.Fun{+f, +n, +c}:
+      %valid.con(f, n, c, fs) : {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, V.Depths()) == Bool.and(_, Nt.Fun.all_valid(rest, fs, V.Depths())) : Bool}
+      Nh.all.con(f, n, c, rest, fs, V.Depths())
 
 def all.con(+d: Nt.Fun, +rest: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, h: V.T(Fun.is_valid(d, fs)), g: V.T(Nt.Fun.all_valid(rest, fs, V.Depths()))) ->
   V.T(Nt.Fun.all_valid(Con{d, rest}, fs, V.Depths())):
@@ -407,11 +420,12 @@ def all.app(as: List<&2, Nt.Fun>, +bs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, 
         all.app(rest, bs, fs, K.and.r(Fun.is_valid(d, fs), Nt.Fun.all_valid(rest, fs, V.Depths()), e), g))
 
 def limit.lt(+n: Nat, few: V.Le(n, 24n)) -> V.T(Nat.is_lt(n, Nt.Fun.limit())):
-  K.lt.le.lt(n, 25n, Nt.Fun.limit(), K.le.lt(n, 25n, few), {==})
+  truth(Nat.is_lt(n, Nt.Fun.limit()), K.lt.le.lt(n, 25n, Nt.Fun.limit(), K.le.lt(n, 25n, few), {==}))
 
 # a function of the program, which may be in as many calls as the stack holds
 def fun.ok(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>, few: V.Le(n, 24n), depth: {Nt.Fn.depth(f, V.Depths()) == Nt.Call.limit() : Nat}, h: V.Ins.ok(c, n, fs)) ->
   V.T(Fun.is_valid(Nt.Fun{f, n, c}, fs)):
+  %valid.con(f, n, c, fs) : V.T(_)
   V.both(Nat.is_lt(n, Nt.Fun.limit()), Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths())), limit.lt(n, few),
     (%Equal.sym(Nat, Nt.Fn.depth(f, V.Depths()), Nt.Call.limit(), depth) : V.T(Nt.Ins.is_valid(c, n, fs, V.Depths(), _)); V.ins.valid(c, n, fs, h)))
 
@@ -433,8 +447,10 @@ def of.ok(m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +y: Rt.Layout, +st: List<&2, F
   depth: {Nt.Fn.depth(f, V.Depths()) == Nt.Call.limit() : Nat}, h: V.Ins.ok(c, n, fs)) -> V.T(Fun.is_valid(Sl.Fun.of(m, f, n, c), fs)):
   match m:
     case 0n:
+      %{{==} : {Nt.Fun{f, n, c} == Sl.Fun.of(0n, f, n, c) : Nt.Fun}} : V.T(Fun.is_valid(_, fs))
       fun.ok(f, n, c, fs, few, depth, h)
     case 1n+(+p):
+      %{{==} : {Nt.Fun{f, n, Head.ins(1n+p, f, n, c)} == Sl.Fun.of(1n+p, f, n, c) : Nt.Fun}} : V.T(Fun.is_valid(_, fs))
       fun.ok(f, n, Head.ins(1n+p, f, n, c), fs, few, depth, head.ins(1n+p, f, n, c, y, st, ps, fs, fe, few, fits, h))
 
 def gen.ok(g: Sl.Gen, +f: Nt.Fn, +n: Nat, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, +few: V.Le(n, 24n), fits: V.T(Nt.Nat.fits(Gen.room(g))),

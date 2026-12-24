@@ -73,6 +73,20 @@ def Linked.mod(l: Linked) -> M.Mod:
     case Linked{ss, n, w, a, r, ns}:
       Mp.Mod(w, Slots.fns(ss, n), a, r, ns)
 
+# two names of one module: Bend compares the parts as they are written, and no byte of them
+def Mods(x: M.Mod, y: M.Mod) -> Data:
+  match x y:
+    case M.Mod{a, b, c, d, e, f} M.Mod{a2, b2, c2, d2, e2, f2}:
+      {M.Mod{a, b, c, d, e, f} == M.Mod{a2, b2, c2, d2, e2, f2} : M.Mod}
+
+def mods.eq(x: M.Mod, y: M.Mod, h: Mods(x, y)) -> {x == y : M.Mod}:
+  match x y:
+    case M.Mod{_, _, _, _, _, _} M.Mod{_, _, _, _, _, _}:
+      h
+
+def mod.is(+ss: List<&2, Slot>, +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>) -> {Mp.Mod(w, Slots.fns(ss, n), a, r, ns) == Linked.mod(Linked{ss, n, w, a, r, ns}) : M.Mod}:
+  mods.eq(Mp.Mod(w, Slots.fns(ss, n), a, r, ns), Linked.mod(Linked{ss, n, w, a, r, ns}), {==})
+
 # What the linker guarantees
 # --------------------------
 

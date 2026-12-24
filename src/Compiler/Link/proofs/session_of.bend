@@ -61,10 +61,10 @@ def opened(+g: Nat, +m: M.Mod, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +
   {==}
 
 def closed(+g: Nat, +m: M.Mod, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>, +hf: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool}, +e: {In.Allows(lim, m) == False{} : Bool}) ->
-  {Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}) == Wm.Wasm.SessionOutcome.out_of_memory{} : Se.Out()}:
+  {Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}) == Ls.End.session(Nt.End.memory{}) : Se.Out()}:
   +en = {Wm.Wasm.Engine{lim, oks, True{}, cs, bits} : Wm.Wasm.Engine}
-  %Equal.sym(Wm.Wasm.Made, Wm.Wasm.instantiate(g, M.Mod.bytes(m), en), Wm.Wasm.instantiate.valid(True{}, g, M.Mod.module(m), en), Su.looked(g, m, en, hf, hn)) : {Wm.Wasm.run_session.made(g, _, i, as) == Wm.Wasm.SessionOutcome.out_of_memory{} : Se.Out()}
-  %Equal.sym(Wm.Wasm.Made, Wm.Wasm.instantiate.accepted(True{}, g, M.Mod.module(m), lim, oks, cs, bits), Wm.Wasm.Made.out_of_memory{}, Su.crowded(g, m, lim, oks, cs, bits, e)) : {Wm.Wasm.run_session.made(g, _, i, as) == Wm.Wasm.SessionOutcome.out_of_memory{} : Se.Out()}
+  %Equal.sym(Wm.Wasm.Made, Wm.Wasm.instantiate(g, M.Mod.bytes(m), en), Wm.Wasm.instantiate.valid(True{}, g, M.Mod.module(m), en), Su.looked(g, m, en, hf, hn)) : {Wm.Wasm.run_session.made(g, _, i, as) == Ls.End.session(Nt.End.memory{}) : Se.Out()}
+  %Equal.sym(Wm.Wasm.Made, Wm.Wasm.instantiate.accepted(True{}, g, M.Mod.module(m), lim, oks, cs, bits), Wm.Wasm.Made.out_of_memory{}, Su.crowded(g, m, lim, oks, cs, bits, e)) : {Wm.Wasm.run_session.made(g, _, i, as) == Ls.End.session(Nt.End.memory{}) : Se.Out()}
   {==}
 
 # the engine does not accept the module
@@ -217,7 +217,7 @@ def nums(+ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs()) -> {n 
   {==}
 
 def mod(+ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs()) -> {Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns) == Sl.Linked.mod(Sl.Linked{ss, n, w, a, r, ns}) : M.Mod}:
-  {==}
+  Sl.mod.is(ss, n, w, a, r, ns)
 
 # acc: whether the engine accepts the module
 def module.of(acc: Bool, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>,
@@ -235,7 +235,7 @@ def module.of(acc: Bool, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +
       +fs = Nt.Parts.funs(ps)
       +t = {Sl.Linked{ss, n, w, a, r, ns} : Sl.Linked}
       Inr{accepted(Nat.is_le(Rt.Start.pages(), Most(lim)), k, g, i, as, ps, ds, lim, oks, cs, bits, w, Sl.Slots.fns(ss, n), a, r, ns, n, Most(lim), St.limit(lim),
-        Ho.host(w, ss, n, a, r, ns, lim, bits, Su.number.fits(ss, a, Sl.Slot.alloc{}, h6, h4), Su.number.fits(ss, r, Sl.Slot.run{}, h6, h5), h4, h5), Fn.fine(t, fs, ds, h, v), Su.count(w, ss, n, a, r, ns, h6),
+        Ho.host(w, ss, n, a, r, ns, lim, bits, Su.number.fits(ss, a, Sl.Slot.alloc{}, h6, h4), Su.number.fits(ss, r, Sl.Slot.run{}, h6, h5), h4, h5), (%Equal.sym(M.Mod, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), Sl.Linked.mod(t), Sl.mod.is(ss, n, w, a, r, ns)) : {In.Mod.fine(_) == True{} : Bool}; Fn.fine(t, fs, ds, h, v)), Su.count(w, ss, n, a, r, ns, h6),
         Wo.linked(t, fs, ds, lim, bits, h, v, lb), St.allows(w, Sl.Slots.fns(ss, n), a, r, ns, lim), {==}, h1)}
     case False{}:
       (_, k2) = h
@@ -244,7 +244,7 @@ def module.of(acc: Bool, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +
       (_, k5) = k4
       (_, k6) = k5
       (+h6, _) = k6
-      Inl{({==}, refused(g, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), i, as, lim, oks, cs, bits, Fn.fine(Sl.Linked{ss, n, w, a, r, ns}, Nt.Parts.funs(ps), ds, h, v), Su.count(w, ss, n, a, r, ns, h6)))}
+      Inl{({==}, refused(g, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), i, as, lim, oks, cs, bits, (%Equal.sym(M.Mod, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), Sl.Linked.mod(Sl.Linked{ss, n, w, a, r, ns}), Sl.mod.is(ss, n, w, a, r, ns)) : {In.Mod.fine(_) == True{} : Bool}; Fn.fine(Sl.Linked{ss, n, w, a, r, ns}, Nt.Parts.funs(ps), ds, h, v)), Su.count(w, ss, n, a, r, ns, h6)))}
 
 def module(l: Sl.Linked, +acc: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List<&2, Nt.Part>, +ds: List<&2, Nat>, +lim: Word(64n), +oks: List<&2, Bool>, +cs: Do.Asks(), +bits: List<&2, Bool>, +h: Sl.Good(l, Nt.Parts.funs(ps)), +v: Fn.Valid(Nt.Parts.funs(ps), ds), lb: Wo.Labs(Nt.Parts.funs(ps), Wo.Nums(l))) ->
   Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Ls.Start.regs(), Rt.Start.pages()}, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), Wo.Nums(l))), acc, cs,

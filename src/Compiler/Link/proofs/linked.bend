@@ -7,6 +7,7 @@
 
 import Base
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/head.bend as Nh
 import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
 import ../../Runtime/impl.bend as Rt
@@ -104,7 +105,7 @@ def known(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +el:
 
 # each function of ds takes fewer than k words; 1 + k: the largest type
 def below(ds: Funs(), +fs: Funs(), +dp: List<&2, Nat>, +nb: La.Ns(), +hs: La.Hs(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +k: Nat, +a: Lb.All(nb, hs, rt, ps, l), +et: {1n+k == U32.to_nat(Nb.Slots.top(nb, 0)) : Nat},
-  p: Sl.Placed(ds, La.Slots.of(nb, hs), Nu.Nums{rt, ps, l}), +v: {Nt.Fun.all_valid(ds, fs, dp) == True{} : Bool}) -> {Fi.Below(ds, k) == True{} : Bool}:
+  p: Sl.Placed(ds, La.Slots.of(nb, hs), Nu.Nums{rt, ps, l}), +v0: {Nt.Fun.all_valid(ds, fs, dp) == True{} : Bool}) -> {Fi.Below(ds, k) == True{} : Bool}:
   match ds:
     case Nil{}:
       {==}
@@ -114,11 +115,12 @@ def below(ds: Funs(), +fs: Funs(), +dp: List<&2, Nat>, +nb: La.Ns(), +hs: La.Hs(
       +b1 = Nat.is_lt(m, Nt.Fun.limit())
       +b2 = Nt.Ins.is_valid(c, m, fs, dp, Nt.Fn.depth(f, dp))
       +b3 = Nt.Fun.all_valid(rest, fs, dp)
+      +v = {(%Nh.all.con(f, m, c, rest, fs, dp) : {_ == True{} : Bool}; v0) : {b1 && b2 && b3 == True{} : Bool}}
       +hm = {K.lt.weak(m, Nt.Fun.limit(), K.and.l(b1, b2, K.and.l(b1 && b2, b3, v))) : {Nat.is_le(m, Nt.Fun.limit()) == True{} : Bool}}
       +q = {Lb.type.le(nb, Sl.Num(n, f), 0, Sl.Slot.fun{Nt.Fun{f, m, c}}, hs, rt, ps, l, a, e) : {Nat.is_le(U32.to_nat(Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c}))), U32.to_nat(Nb.Slots.top(nb, 0))) == True{} : Bool}}
       +w = {Equal.trans(Nat, U32.to_nat(Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c}))), U32.to_nat(U32.from_nat(2n+m)), 2n+m,
         Equal.cong(U32, Nat, x => U32.to_nat(x), Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c})), U32.from_nat(2n+m), Equal.trans(U32, Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c})), Em.Type.words(m), U32.from_nat(2n+m), Va.put.type(f, m, c), Fi.type.nat(m))),
-        I.to.from(2n+m, N.fits.le(32n, 2n+m, 2n+Nt.Fun.limit(), hm, Va.limit.fits()))) : {U32.to_nat(Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c}))) == 2n+m : Nat}}
+        I.to.from(2n+m, N.fits.le(32n, 2n+m, 2n+Nt.Fun.limit(), K.le.both(1n+m, 1n+Nt.Fun.limit(), K.le.both(m, Nt.Fun.limit(), hm)), Va.limit.fits()))) : {U32.to_nat(Va.Body.t(Em.Fun.put(Nt.Fun{f, m, c}))) == 2n+m : Nat}}
       K.and.i(Nat.is_lt(m, k), Fi.Below(rest, k),
         K.le.lt(m, k, (%Equal.sym(Nat, 1n+k, U32.to_nat(Nb.Slots.top(nb, 0)), et) : {Nat.is_le(2n+m, _) == True{} : Bool}; %w : {Nat.is_le(_, U32.to_nat(Nb.Slots.top(nb, 0))) == True{} : Bool}; q : {Nat.is_le(2n+m, 1n+k) == True{} : Bool})),
         below(rest, fs, dp, nb, hs, rt, ps, l, k, a, et, more, K.and.r(b1 && b2, b3, v)))
@@ -146,7 +148,7 @@ def good(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: Lis
     ((%Equal.trans(Nat, Nat.add(x, 1n), 1n+Nat.add(x, 0n), 1n+x, K.add.succ(x, 0n), Equal.cong(Nat, Nat, y => 1n+y, Nat.add(x, 0n), x, K.add.zero(x))) : {Sl.At(La.Slots.of(nb, hs), _) == Some{Sl.Slot.run{}} : Maybe<&2, Sl.Slot>}; Lg.export(rs, ss, ps, n, nb, g, 1n, Sl.Slot.run{}, {==})),
     ((%Equal.sym(Nat, List.length(&2, Sl.Slot, La.Slots.of(nb, hs)), List.length(&2, Nb.Slot, nb), La.of.len(nb, hs)) : {N.fits(27n, _) == True{} : Bool}; m1),
     (below(All(rs, ss, ps), All(rs, ss, ps), dp, nb, hs, rt, qs, l, k, a, et, p, v),
-    (K.lt.weak(k, Nt.Fun.limit(), K.lt.pred(k, Nt.Fun.limit(), (%Equal.sym(Nat, 1n+k, U32.to_nat(Nb.Slots.top(nb, 0)), et) : {Nat.is_lt(_, Nt.Fun.limit()) == True{} : Bool}; Q.lt.nat(Nb.Slots.top(nb, 0), 32768, m4)))),
+    (K.lt.weak(k, Nt.Fun.limit(), K.lt.pred(k, Nt.Fun.limit(), (%Equal.sym(Nat, 1n+k, U32.to_nat(Nb.Slots.top(nb, 0)), et) : {Nat.is_lt(_, Nt.Fun.limit()) == True{} : Bool}; (%Nh.limit.is() : {Nat.is_lt(U32.to_nat(Nb.Slots.top(nb, 0)), _) == True{} : Bool}; Q.lt.nat(Nb.Slots.top(nb, 0), 32768, m4))))),
     ((%Lb.size(nb, hs, rt, qs, l, a) : {N.fits(32n, 5n+_) == True{} : Bool}; m2), (m3,
     (%K.add.comm(x, 3n) : {Sl.At(La.Slots.of(nb, hs), _) == Some{Sl.Slot.load{}} : Maybe<&2, Sl.Slot>}; Lg.export(rs, ss, ps, n, nb, g, 3n, Sl.Slot.load{}, {==}))))))))))))
 
@@ -186,11 +188,19 @@ def count(+gs: Funs(), +rt: Ob.Obj, +er: {rt == Hm.Obj(Hm.Funs(gs, Hm.Exports())
 # compares their bytes, and computes each part of them many times
 def mod.is(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +k: Nat) ->
   {Mp.Mod(k, Sl.Slots.fns(La.Slots.of(nb, Fd.All(rs, ss, ps)), Nu.Nums{rt, qs, l}), List.length(&2, Nt.Fun, Gs(rs, ss)), 1n+List.length(&2, Nt.Fun, Gs(rs, ss)), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))) == Sl.Linked.mod(Mod(rs, ss, ps, rt, qs, l, nb, k)) : M.Mod}:
-  {==}
+  %{{==} : {Sl.Linked{La.Slots.of(nb, Fd.All(rs, ss, ps)), Nu.Nums{rt, qs, l}, k, List.length(&2, Nt.Fun, Gs(rs, ss)), 1n+List.length(&2, Nt.Fun, Gs(rs, ss)), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))} == Mod(rs, ss, ps, rt, qs, l, nb, k) : Sl.Linked}} : {Mp.Mod(k, Sl.Slots.fns(La.Slots.of(nb, Fd.All(rs, ss, ps)), Nu.Nums{rt, qs, l}), List.length(&2, Nt.Fun, Gs(rs, ss)), 1n+List.length(&2, Nt.Fun, Gs(rs, ss)), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))) == Sl.Linked.mod(_) : M.Mod}
+  Sl.mod.is(La.Slots.of(nb, Fd.All(rs, ss, ps)), Nu.Nums{rt, qs, l}, k, List.length(&2, Nt.Fun, Gs(rs, ss)), 1n+List.length(&2, Nt.Fun, Gs(rs, ss)), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l)))
 
 def module.is(+rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns()) ->
-  {Md.Module.bytes(U32.to_nat(Nb.Slots.top(nb, 0)), List.length(&2, Nb.Slot, nb), Nb.Slots.types(nb), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nb.Slots.size(nb), Nb.Slots.code(nb, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))))) == Nb.Slots.module(nb, rt, qs, l) : Bs()}:
-  {==}
+  {Md.Module.bytes(U32.to_nat(Nb.Slots.top(nb, 0)), List.length(&2, Nb.Slot, nb), Nb.Slots.types(nb), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nb.Slots.size(nb), Nb.Slots.code(nb, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))))) == Nb.Slots.module(nb, rt, qs, l) : List<&2, Word(8n)>}:
+  K.heads.eq(Word(8n), Md.Module.bytes(U32.to_nat(Nb.Slots.top(nb, 0)), List.length(&2, Nb.Slot, nb), Nb.Slots.types(nb), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nb.Slots.size(nb), Nb.Slots.code(nb, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))))), Nb.Slots.module(nb, rt, qs, l), {==})
+
+# the law's name of the type
+def byte.list(-a: Mp.Bs(), -b: Mp.Bs(), h: {a == b : Mp.Bs()}) -> {a == b : List<&2, Word(8n)>}:
+  h
+
+def list.byte(-a: So.Bs(), -b: So.Bs(), h: {a == b : List<&2, Word(8n)>}) -> {a == b : So.Bs()}:
+  h
 
 # FACT: what the law says that the linker writes
 def bytes(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +k: Nat, +er: {rt == Hm.Obj(Hm.Funs(Gs(rs, ss), Hm.Exports())) : Ob.Obj}, +a: Lb.All(nb, Fd.All(rs, ss, ps), rt, qs, l), +et: {1n+k == U32.to_nat(Nb.Slots.top(nb, 0)) : Nat}) ->
@@ -206,13 +216,13 @@ def bytes(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: Li
   +z = Nb.Slots.size(nb)
   +t = U32.to_nat(Nb.Slots.top(nb, 0))
   +m = M.Mod.bytes(Mp.Mod(k, fs, x, 1n+x, ns))
-  %mod.is(rs, ss, ps, rt, qs, l, nb, k) : {Nb.Slots.module(nb, rt, qs, l) == M.Mod.bytes(_) : Bs()}
-  %module.is(rt, qs, l, nb) : {_ == m : Bs()}
-  %Equal.sym(Nat, Nat.sub(Lk.Obj.count(rt), 4n), x, count(Gs(rs, ss), rt, er)) : {Md.Module.bytes(t, j, Nb.Slots.types(nb), _, 1n+_, z, Nb.Slots.code(nb, rt, qs, l, sn)) == m : Bs()}
-  %et : {Md.Module.bytes(_, j, Nb.Slots.types(nb), x, 1n+x, z, Nb.Slots.code(nb, rt, qs, l, sn)) == m : Bs()}
-  %Equal.sym(Bs(), Nb.Slots.types(nb), It.Nums.bytes(F.Fns.types(fs), Nil{}), Lb.types(nb, hs, rt, qs, l, a)) : {Md.Module.bytes(1n+k, j, _, x, 1n+x, z, Nb.Slots.code(nb, rt, qs, l, sn)) == m : Bs()}
-  %Equal.sym(Bs(), Nb.Slots.code(nb, rt, qs, l, sn), F.Fns.bytes(fs, sn), Lb.code(nb, hs, rt, qs, l, sn, a)) : {Md.Module.bytes(1n+k, j, It.Nums.bytes(F.Fns.types(fs), Nil{}), x, 1n+x, z, _) == m : Bs()}
-  Mp.bytes(k, fs, x, 1n+x, ns, j, z, Equal.sym(Nat, List.length(&2, F.Fn, fs), j, Equal.trans(Nat, List.length(&2, F.Fn, fs), List.length(&2, Sl.Slot, ts), j, Fn.fns.len(ts, n), La.of.len(nb, hs))), Lb.size(nb, hs, rt, qs, l, a))
+  %mod.is(rs, ss, ps, rt, qs, l, nb, k) : {Nb.Slots.module(nb, rt, qs, l) == M.Mod.bytes(_) : List<&2, Word(8n)>}
+  %module.is(rt, qs, l, nb) : {_ == m : List<&2, Word(8n)>}
+  %Equal.sym(Nat, Nat.sub(Lk.Obj.count(rt), 4n), x, count(Gs(rs, ss), rt, er)) : {Md.Module.bytes(t, j, Nb.Slots.types(nb), _, 1n+_, z, Nb.Slots.code(nb, rt, qs, l, sn)) == m : List<&2, Word(8n)>}
+  %et : {Md.Module.bytes(_, j, Nb.Slots.types(nb), x, 1n+x, z, Nb.Slots.code(nb, rt, qs, l, sn)) == m : List<&2, Word(8n)>}
+  %Equal.sym(Bs(), Nb.Slots.types(nb), It.Nums.bytes(F.Fns.types(fs), Nil{}), Lb.types(nb, hs, rt, qs, l, a)) : {Md.Module.bytes(1n+k, j, _, x, 1n+x, z, Nb.Slots.code(nb, rt, qs, l, sn)) == m : List<&2, Word(8n)>}
+  %Equal.sym(Bs(), Nb.Slots.code(nb, rt, qs, l, sn), F.Fns.bytes(fs, sn), Lb.code(nb, hs, rt, qs, l, sn, a)) : {Md.Module.bytes(1n+k, j, It.Nums.bytes(F.Fns.types(fs), Nil{}), x, 1n+x, z, _) == m : List<&2, Word(8n)>}
+  byte.list(Md.Module.bytes(1n+k, j, It.Nums.bytes(F.Fns.types(fs), Nil{}), x, 1n+x, z, F.Fns.bytes(fs, sn)), m, Mp.bytes(k, fs, x, 1n+x, ns, j, z, Equal.sym(Nat, List.length(&2, F.Fn, fs), j, Equal.trans(Nat, List.length(&2, F.Fn, fs), List.length(&2, Sl.Slot, ts), j, Fn.fns.len(ts, n), La.of.len(nb, hs))), Lb.size(nb, hs, rt, qs, l, a)))
 
 # The module of a source
 # ----------------------
@@ -244,7 +254,7 @@ def of.all(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: L
   (Mod(rs, ss, ps, rt, qs, l, nb, k),
     ((%ef : Sl.Good(Mod(rs, ss, ps, rt, qs, l, nb, k), _); good(rs, ss, ps, rt, qs, l, nb, k, dp, g, o, v, a, et, m)),
      ((%ef : Wo.Labs(_, Nu.Nums{rt, qs, l}); lb),
-      Equal.trans(List<&2, Word(8n)>, w, Nb.Slots.module(nb, rt, qs, l), M.Mod.bytes(Sl.Linked.mod(Mod(rs, ss, ps, rt, qs, l, nb, k))), ew, bytes(rs, ss, ps, rt, qs, l, nb, k, er, a, et)))))
+      list.byte(w, M.Mod.bytes(Sl.Linked.mod(Mod(rs, ss, ps, rt, qs, l, nb, k))), Equal.trans(List<&2, Word(8n)>, w, Nb.Slots.module(nb, rt, qs, l), M.Mod.bytes(Sl.Linked.mod(Mod(rs, ss, ps, rt, qs, l, nb, k))), ew, bytes(rs, ss, ps, rt, qs, l, nb, k, er, a, et))))))
 
 # rt, qs and nb are those of the source and of l
 def of.linked(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +dp: List<&2, Nat>, +w: List<&2, Word(8n)>, +l: Lk.Linked, +el: {l == Nb.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps)) : Lk.Linked},

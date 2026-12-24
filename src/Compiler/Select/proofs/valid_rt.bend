@@ -165,7 +165,7 @@ def le.words(n: Nat) -> V.Le(n, Nat.mul(n, Nt.Page.words())):
       {==}
     case 1n+(+p):
       +x = Nat.mul(p, Nt.Page.words())
-      K.le.trans(1n+p, 1n+x, Nat.add(Nt.Page.words(), x), le.words(p), Gl.le.right(1n, Nt.Page.words(), x, {==}))
+      Ln.tr(1n+p, Nat.add(1n, x), Nat.add(Nt.Page.words(), x), le.words(p), Gl.le.right(1n, Nt.Page.words(), x, {==}))
 
 # a number that is no more than the words of the first try of a grow
 def leap.le(+a: U32, +b: U32, +d: U32, +f: U32, +n: Nat, h: V.T(Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192))), le: V.Le(n, Nat.mul(Nat.mul(8n, U32.to_nat(f)), Nt.Page.words()))) -> V.T(Nt.Nat.fits(n)):
@@ -177,11 +177,14 @@ def leap.ok(y: Rt.Layout, h: V.T(Layout.sums(y))) -> V.T(Nt.Nat.fits(Rt.Layout.l
     case Rt.Layout{+a, +b, _, +d, _, +f, _}:
       leap.le(a, b, d, f, Nat.mul(8n, U32.to_nat(f)), h, le.words(Nat.mul(8n, U32.to_nat(f))))
 
+def le.same(+n: Nat) -> V.Le(n, n):
+  K.le.refl(n)
+
 def leap.words.ok(y: Rt.Layout, h: V.T(Layout.sums(y))) -> V.T(Nt.Nat.fits(Nat.mul(Rt.Layout.leap(y), Nt.Page.words()))):
   match y:
     case Rt.Layout{+a, +b, _, +d, _, +f, _}:
       +n = Nat.mul(Nat.mul(8n, U32.to_nat(f)), Nt.Page.words())
-      leap.le(a, b, d, f, n, h, K.le.refl(n))
+      leap.le(a, b, d, f, n, h, le.same(n))
 
 def words.ok(y: Rt.Layout, h: V.T(Layout.sums(y))) -> V.T(Nt.Nat.fits(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()))):
   match y:
@@ -205,12 +208,19 @@ def Fun.nums(d: Nt.Fun) -> List<&2, Nat>:
     case Nt.Fun{_, _, c}:
       X.Ins.nums(c)
 
+def lax.con(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>) -> {Fun.lax(Nt.Fun{f, n, c}, fs) == (Nat.is_lt(n, Nt.Fun.limit()) && X.Ins.lax(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))) : Bool}:
+  +b = Cmp.is_lt(Nat.cmp(n, Nt.Fun.limit())) && X.Ins.lax(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))
+  %K.lt.cmp(n, Nt.Fun.limit()) : {Fun.lax(Nt.Fun{f, n, c}, fs) == (_ && X.Ins.lax(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))) : Bool}
+  K.unfold.eq(Fun.lax(Nt.Fun{f, n, c}, fs), b, e => %e : K.Unfold(Bool.not(False{}), _); K.unfold.refl(Bool.not(False{}), b))
+
 def fun.strict(d: Nt.Fun, +fs: List<&2, Nt.Fun>, +h: V.T(Fun.lax(d, fs)), g: X.Nums.fit(Fun.nums(d))) -> V.T(U.Fun.is_valid(d, fs)):
   match d:
     case Nt.Fun{+f, +n, +c}:
       +a = Nat.is_lt(n, Nt.Fun.limit())
       +b = X.Ins.lax(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))
-      V.both(a, Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths())), K.and.l(a, b, h), X.ins.strict(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()), K.and.r(a, b, h), g))
+      +h2 = {U.truth.is(a && b, (%lax.con(f, n, c, fs) : V.T(_); h)) : {a && b == True{} : Bool}}
+      %U.valid.con(f, n, c, fs) : V.T(_)
+      V.both(a, Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths())), U.truth(a, K.and.l(a, b, h2)), X.ins.strict(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()), K.and.r(a, b, h2), g))
 
 def ensure.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.ensure(y), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.ensure(y), F.Prog.funs(y, st, ps), {==}, (leap.ok(y, h), (grow.ok(y), (words.ok(y, h), (leap.words.ok(y, h), ({==}, Unit{}))))))

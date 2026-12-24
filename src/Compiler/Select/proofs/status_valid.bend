@@ -8,6 +8,7 @@
 import Base
 import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/head.bend as Nh
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
 import ../../Link/spec.bend as Ls
@@ -120,23 +121,17 @@ def ins.names(c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d:
     case Nt.Ins.trap{}:
       {==}
 
-# (K.Unfold: Bend does not count up to Fun.limit() here)
-def all.con(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +rest: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) ->
-  {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == (Cmp.is_lt(Nat.cmp(n, Nt.Fun.limit())) && Nt.Ins.is_valid(c, n, fs, ds, Nt.Fn.depth(f, ds)) && Nt.Fun.all_valid(rest, fs, ds)) : Bool}:
-  +b = Cmp.is_lt(Nat.cmp(n, Nt.Fun.limit())) && Nt.Ins.is_valid(c, n, fs, ds, Nt.Fn.depth(f, ds)) && Nt.Fun.all_valid(rest, fs, ds)
-  K.unfold.eq(Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds), b, e => %e : K.Unfold(Bool.not(False{}), _); K.unfold.refl(Bool.not(False{}), b))
-
 def all.names(cs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> {Nt.Fun.all_valid(cs, fs, ds) == Nt.Fun.all_valid(cs, Names(fs), ds) : Bool}:
   match cs:
     case Nil{}:
       {==}
     case Con{Nt.Fun{+f, +n, +c}, +rest}:
       +d = Nt.Fn.depth(f, ds)
-      %Equal.sym(Bool, Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, Names(fs), ds), Cmp.is_lt(Nat.cmp(n, Nt.Fun.limit())) && Nt.Ins.is_valid(c, n, Names(fs), ds, d) && Nt.Fun.all_valid(rest, Names(fs), ds), all.con(f, n, c, rest, Names(fs), ds)) :
+      %Equal.sym(Bool, Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, Names(fs), ds), Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, Names(fs), ds, d) && Nt.Fun.all_valid(rest, Names(fs), ds), Nh.all.con(f, n, c, rest, Names(fs), ds)) :
         {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == _ : Bool}
-      %ins.names(c, n, fs, ds, d) : {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == (Cmp.is_lt(Nat.cmp(n, Nt.Fun.limit())) && _ && Nt.Fun.all_valid(rest, Names(fs), ds)) : Bool}
-      %all.names(rest, fs, ds) : {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == (Cmp.is_lt(Nat.cmp(n, Nt.Fun.limit())) && Nt.Ins.is_valid(c, n, fs, ds, d) && _) : Bool}
-      all.con(f, n, c, rest, fs, ds)
+      %ins.names(c, n, fs, ds, d) : {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == (Nat.is_lt(n, Nt.Fun.limit()) && _ && Nt.Fun.all_valid(rest, Names(fs), ds)) : Bool}
+      %all.names(rest, fs, ds) : {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == (Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, ds, d) && _) : Bool}
+      Nh.all.con(f, n, c, rest, fs, ds)
 
 # the functions cs are valid among gs when they are among fs, with the same names
 def all.same(+cs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +gs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, e: {Names(fs) == Names(gs) : List<&2, Nt.Fun>}, h: V.T(Nt.Fun.all_valid(cs, fs, ds))) -> V.T(Nt.Fun.all_valid(cs, gs, ds)):
