@@ -42,6 +42,9 @@ def cap.le(+k: U32, +cap: Nat, +t: {M.Twice.fits(13n, k) == True{} : Bool}, c: C
 def cap.of(+k: U32, +n: Nat, h: Sp.Le(n, U32.to_nat(k))) -> Cap(k, Nat.mul(n, Nt.Page.words())):
   L.le.mul(n, U32.to_nat(k), Nt.Page.words(), h)
 
+def Words(+n: Nat) -> Nat:
+  Nat.mul(n, Nt.Page.words())
+
 # b is the words of k pages, as a literal: a kernel that evaluates without sharing doubles
 # k 13 times in each place where M.Twice(13n, k) stands
 def Near.test(+a: U32, +b: U32) -> Bool:
@@ -159,6 +162,9 @@ def below.sum(+n: Nat, +cap: Nat, +ask: Nat, +h: Sp.Le(n, cap)) -> Sp.Le(n, Nat.
 # what is below the end of a memory
 def below(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), h: Sp.Le(n, cap)) -> {Nt.Nat.fits(n) == True{} : Bool}:
   near(n, cap, c, below.sum(n, cap, U32.to_nat(Sp.Ask.most()), h))
+
+def below.cap(+n: Nat, +c: Cap(Sp.Pages.most(), n)) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  below(n, n, c, K.le.refl(n))
 
 # what a function may ask for
 def asked.sum(+n: Nat, +cap: Nat, +ask: Nat, +h: Sp.Le(n, ask)) -> Sp.Le(n, Nat.add(ask, Nat.add(cap, cap))):

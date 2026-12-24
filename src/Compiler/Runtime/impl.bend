@@ -949,9 +949,13 @@ def Fun.array.join() -> Nt.Fun:
 # and the second one is its size. The word 4 says how many words arrays may still take before the
 # next sweep, and the word 6 how large a gap can be.
 
-# the least number of words that arrays take between two sweeps
-def Sweep.words() -> Nat:
-  Nat.mul(64n, Nt.Page.words())
+# the least number of pages that arrays take between two sweeps
+def Sweep.pages() -> Nat:
+  64n
+
+# the words of z pages. The program multiplies, since the kernel would count so large a number
+def Exp.pages(+z: Nat) -> Nt.Exp:
+  Mul(N(Nt.Page.words()), N(z))
 
 def Exp.most(+x: Nt.Exp, +y: Nt.Exp) -> Nt.Exp:
   Nt.Exp.if{Nt.Test.lt{}, x, y, y, x}
@@ -965,7 +969,7 @@ def Exp.group(x: Nt.Exp) -> Nt.Exp:
 def Fun.tidy(+y: Layout, +z: Nat) -> Nt.Fun:
   +old = A(Layout.old(y))
   +only = Go(Rt.gather(), [L(0n), L(1n), L(2n), Reg(Nt.Reg.full())])
-  Def(Rt.tidy(), 3n, Get(A(4n), Eq(L(3n), N(0n), Get(A(0n), Lt(L(4n), N(z), only, Nt.Ins.set{Nt.Reg.from(), old, Nt.Ins.set{Nt.Reg.to(), old,
+  Def(Rt.tidy(), 3n, Get(A(4n), Eq(L(3n), N(0n), Get(A(0n), Lt(L(4n), Exp.pages(z), only, Nt.Ins.set{Nt.Reg.from(), old, Nt.Ins.set{Nt.Reg.to(), old,
     Nt.Ins.call{Rt.gather(), [L(0n), L(1n), L(2n), A(0n)], If1(Nt.Test.none{}, L(5n), Ret(Nt.Wd.none{}), Nt.Ins.call{Rt.tidy.sweep(), [], Nt.Ins.ret{L(5n)}})}}})), only)))
 
 # each block that no word of the old space has is a gap. Past the blocks there is a mark for each
@@ -973,7 +977,7 @@ def Fun.tidy(+y: Layout, +z: Nat) -> Nt.Fun:
 def Fun.tidy.sweep(+y: Layout, +z: Nat) -> Nt.Fun:
   +e = Adr(0n, L(0n))
   +marks = Add(Exp.group(e), N(1n))
-  Def(Rt.tidy.sweep(), 0n, Get(A(0n), Put(A(4n), N(z), Nt.Ins.call{Rt.array.high(), [marks], If1(Nt.Test.none{}, L(1n), Ret(Nt.Wd.num{0n}),
+  Def(Rt.tidy.sweep(), 0n, Get(A(0n), Put(A(4n), Exp.pages(z), Nt.Ins.call{Rt.array.high(), [marks], If1(Nt.Test.none{}, L(1n), Ret(Nt.Wd.num{0n}),
     Put(A(2n), N(0n), Put(A(3n), N(0n), Nt.Ins.call{Rt.tidy.clear(), [e, Plus(e, marks)], Nt.Ins.call{Rt.tidy.scan(), [A(Layout.old(y)), Reg(Nt.Reg.top()), e],
       Go(Rt.tidy.walk(), [A(Block.first()), A(Block.first()), e, N(0n), N(0n)])}})))})))
 
@@ -1001,7 +1005,7 @@ def Walk.end(+y: Layout, +z: Nat) -> Nt.Ins:
   +g = L(1n)
   +f = L(3n)
   Put(A(0n), Num(g), Put(A(2n), f, Get(Adr(1n, f), Put(A(3n), Nt.Exp.if{Nt.Test.eq{}, f, N(0n), N(0n), Add(f, L(5n))}, Put(A(6n), L(4n),
-    Put(A(4n), Exp.most(N(z), Exp.most(Span(A(Layout.old(y)), Reg(Nt.Reg.top())), Op1(Nt.Op.half{}, Num(g)))), Ret(Nt.Wd.num{0n})))))))
+    Put(A(4n), Exp.most(Exp.pages(z), Exp.most(Span(A(Layout.old(y)), Reg(Nt.Reg.top())), Op1(Nt.Op.half{}, Num(g)))), Ret(Nt.Wd.num{0n})))))))
 
 # b, g, e, f, k: make gaps of the dead blocks from b to e, where the words from g to b are dead.
 # f: the first gap, or 0; k: the size of the largest one. The marks are at e
@@ -1153,7 +1157,7 @@ def Runtime.funs.with(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
         List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), Funs.array(y, z)}}}))}}))
 
 def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
-  Runtime.funs.with(y, Sweep.words())
+  Runtime.funs.with(y, Sweep.pages())
 
 def Runtime.funs() -> List<&2, Nt.Fun>:
   Runtime.funs.of(Layout.main())

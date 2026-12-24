@@ -10,6 +10,8 @@ import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_does.bend as D
+import ./gc_fits.bend as Ft
+import ./gc_lin.bend as L
 
 def Fun.at(ds: List<&2, Nt.Fun>, i: Nat) -> Maybe<&2, Nt.Fun>:
   match ds i:
@@ -123,12 +125,21 @@ def tidy.live(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtim
 def tidy.walk.of(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.walk()}) == Some{Rt.Fun.tidy.walk(y, z)} : Maybe<&2, Nt.Fun>}:
   find(Rt.Runtime.funs.with(y, z), 98n, Rt.Fun.tidy.walk(y, z), fs, linked, {==})
 
-# the size z of a sweep stands for a large number, which Bend would count
+# the size z of a sweep, in pages, stands for a large number, which Bend would count
 def Sized(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +z: Nat) -> Data:
-  Sp.And(Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs), Sp.And(Sp.Le(1n, z), {Nt.Nat.fits(z) == True{} : Bool}))
+  Sp.And(Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs), Sp.And(Sp.Le(1n, Ft.Words(z)), {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}))
+
+def words.some(+z: Nat, +some: Sp.Le(1n, z)) -> Sp.Le(1n, Ft.Words(z)):
+  K.le.trans(1n, Nat.mul(1n, Nt.Page.words()), Nat.mul(z, Nt.Page.words()), {==}, L.le.mul(1n, z, Nt.Page.words(), some))
+
+def words.fit(+z: Nat, +most: Sp.Le(z, U32.to_nat(Sp.Pages.most()))) -> {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}:
+  Ft.below.cap(Nat.mul(z, Nt.Page.words()), Ft.cap.of(Sp.Pages.most(), z, most))
+
+def sized.of(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +z: Nat, +some: Sp.Le(1n, z), +most: Sp.Le(z, U32.to_nat(Sp.Pages.most())), linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs)) -> Sized(y, fs, z):
+  (linked, (words.some(z, some), words.fit(z, most)))
 
 def sized(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> Hp.Ex(Nat, z => Sized(y, fs, z)):
-  (Rt.Sweep.words(), (linked, ({==}, {==})))
+  (Rt.Sweep.pages(), sized.of(y, fs, Rt.Sweep.pages(), {==}, {==}, linked))
 
 def collect.on(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, h: Hp.Ex(Nat, z => Sized(y, fs, z)), +n: Nat, few: Sp.Le(n, 24n)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}:
   (+z, (l, _)) = h

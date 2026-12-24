@@ -167,8 +167,8 @@ def Body(+y: Rt.Layout, +z: Nat) -> Nt.Ins:
 def St(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng) -> Nt.State:
   Hp.State.of(m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{b}, Nt.Wd.adr{c}, top, full, end, next}, g)
 
-def small.does(+y: Rt.Layout, +z: Nat, +fz: {Nt.Nat.fits(z) == True{} : Bool}, +q: Nat, +r: Nat, +n: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +res: Nt.Res, +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
-  +t8: Sp.Le(8n, A.Flat.end(f)), sm: Small(f, z), run: {Sp.Fn.run(q, Nt.Fn.rt{Rt.Rt.gather()}, Ga.Gather.words(r, n, a, full), St(y, m, hp, b, c, top, full, end, next, g), fs) == res : Nt.Res}) ->
+def small.does(+y: Rt.Layout, +z: Nat, +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +q: Nat, +r: Nat, +n: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +res: Nt.Res, +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
+  +t8: Sp.Le(8n, A.Flat.end(f)), sm: Small(f, Ft.Words(z)), run: {Sp.Fn.run(q, Nt.Fn.rt{Rt.Rt.gather()}, Ga.Gather.words(r, n, a, full), St(y, m, hp, b, c, top, full, end, next, g), fs) == res : Nt.Res}) ->
   D.Does(Body(y, z), q, Words(r, n, a), St(y, m, hp, b, c, top, full, end, next, g), fs, res):
   match sm:
     case Inl{Tuple{+p, w4}}:
@@ -177,7 +177,7 @@ def small.does(+y: Rt.Layout, +z: Nat, +fz: {Nt.Nat.fits(z) == True{} : Bool}, +
     case Inr{Tuple{w4, Tuple{+j, Tuple{w0, lt}}}}:
       (Nt.Wd.num{0n}, (Ao.fetch(St(y, m, hp, b, c, top, full, end, next, g), f, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{0n}, hf, {==}, K.le.trans(5n, 8n, A.Flat.end(f), {==}, t8), w4),
         Inl{({==}, (Nt.Wd.num{j}, (Ao.fetch(St(y, m, hp, b, c, top, full, end, next, g), f, Some{Nt.Wd.adr{0n}}, 0n, Nt.Wd.num{j}, hf, {==}, K.le.trans(1n, 8n, A.Flat.end(f), {==}, t8), w0),
-          Inl{(O.less.yes(j, z, lt), (Ga.Gather.words(r, n, a, full), ({==}, run)))})))}))
+          Inl{((%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.run(Nt.Op.mul{}, Nt.Wd.num{Nt.Page.words()}, Nt.Wd.num{z}), Some{Nt.Wd.num{Ft.Words(z)}}, Ao.mul(Nt.Page.words(), z, fz)) : {Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.num{j}}, _) == Some{True{}} : Maybe<&2, Bool>}; O.less.yes(j, Ft.Words(z), lt)), (Ga.Gather.words(r, n, a, full), ({==}, run)))})))}))
 
 # With a sweep
 # ------------
@@ -320,7 +320,7 @@ def engine.most(h: Hp.Eng, ok: En.Engine(h)) -> Sp.Le(Hp.Eng.max(h), U32.to_nat(
       le
 
 # the sweep, after the collection
-def swept.run(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(z) == True{} : Bool}, +fs: List<&2, Nt.Fun>, +found: Sw.Sweep.found(y, z, fs), +lq: Sp.Lim, +fl: Nt.Wd, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +k: Nat, +much: Much(g, k),
+def swept.run(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +fs: List<&2, Nt.Fun>, +found: Sw.Sweep.found(y, z, fs), +lq: Sp.Lim, +fl: Nt.Wd, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +k: Nat, +much: Much(g, k),
   +flat: A.Flat.is(fl, ds, Hp.Eng.max(g)), +w0: A.Is(Nt.Flat.ws(fl), 0n, Nt.Wd.num{A.Dir.end(ds)}), +r: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +h: Hp.Eng, +cs: List<&2, Sp.Spot>, +got: Full(y, lq, fl, g, xs, a, r, m, rg, h, cs)) ->
   Swept(y, lq, Hp.Eng.max(g), ds, g, xs, a, r, Sw.Sweep.run(3n+k, Hp.State.of(m, rg, h), fs)):
   (+fm, (_, (+pg, (+ok, (+gr, (_, (_, (_, (_, (+topped, (+te, (+zs, (+hz, (+ez, _)))))))))))))) = got
@@ -353,8 +353,8 @@ def swept.run(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fit
 def Bodied(+y: Rt.Layout, +z: Nat, +q: Nat, +lq: Sp.Lim, +max: Nat, +ds: List<&2, A.Blk>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +r: Nat, +n: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
   Hp.Ex(Nt.Res, res => Sp.And(D.Does(Body(y, z), q, Words(r, n, a), s, fs, res), Got.kept(y, lq, max, ds, g, xs, a, res)))
 
-def big.does(+y: Rt.Layout, +z: Nat, +fz: {Nt.Nat.fits(z) == True{} : Bool}, +q: Nat, +r: Nat, +n: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +res: Nt.Res, +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
-  +t8: Sp.Le(8n, A.Flat.end(f)), +ds: List<&2, A.Blk>, big: Big(f, z, ds), +w: Nt.Wd, +t: Nt.State, +run: {Sp.Fn.run(q, Nt.Fn.rt{Rt.Rt.gather()}, Ga.Gather.words(r, n, a, 0n), St(y, m, hp, Rt.Layout.old(y), Rt.Layout.old(y), top, full, end, next, g), fs) == Nt.Res.ret{w, t} : Nt.Res},
+def big.does(+y: Rt.Layout, +z: Nat, +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +q: Nat, +r: Nat, +n: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +res: Nt.Res, +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
+  +t8: Sp.Le(8n, A.Flat.end(f)), +ds: List<&2, A.Blk>, big: Big(f, Ft.Words(z), ds), +w: Nt.Wd, +t: Nt.State, +run: {Sp.Fn.run(q, Nt.Fn.rt{Rt.Rt.gather()}, Ga.Gather.words(r, n, a, 0n), St(y, m, hp, Rt.Layout.old(y), Rt.Layout.old(y), top, full, end, next, g), fs) == Nt.Res.ret{w, t} : Nt.Res},
   rest: D.Does(Rt.If1(Nt.Test.none{}, Rt.L(5n), Rt.Ret(Nt.Wd.none{}), Nt.Ins.call{Rt.Rt.tidy.sweep(), [], Nt.Ins.ret{Rt.L(5n)}}), q, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.num{0n}, Nt.Wd.num{A.Dir.end(ds)}, w], t, fs, res)) ->
   D.Does(Body(y, z), q, Words(r, n, a), St(y, m, hp, b, c, top, full, end, next, g), fs, res):
   (w4, (w0, le)) = big
@@ -362,7 +362,7 @@ def big.does(+y: Rt.Layout, +z: Nat, +fz: {Nt.Nat.fits(z) == True{} : Bool}, +q:
   +e = A.Dir.end(ds)
   (Nt.Wd.num{0n}, (Ao.fetch(s, f, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{0n}, hf, {==}, K.le.trans(5n, 8n, A.Flat.end(f), {==}, t8), w4),
     Inl{({==}, (Nt.Wd.num{e}, (Ao.fetch(s, f, Some{Nt.Wd.adr{0n}}, 0n, Nt.Wd.num{e}, hf, {==}, K.le.trans(1n, 8n, A.Flat.end(f), {==}, t8), w0),
-      Inr{(O.less.no(e, z, le), (Nt.Wd.adr{Rt.Layout.old(y)}, ({==}, (Nt.Wd.adr{Rt.Layout.old(y)}, ({==}, (Ga.Gather.words(r, n, a, 0n), (w, (t, ({==}, (run, rest))))))))))})))}))
+      Inr{((%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.run(Nt.Op.mul{}, Nt.Wd.num{Nt.Page.words()}, Nt.Wd.num{z}), Some{Nt.Wd.num{Ft.Words(z)}}, Ao.mul(Nt.Page.words(), z, fz)) : {Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.num{e}}, _) == Some{False{}} : Maybe<&2, Bool>}; O.less.no(e, Ft.Words(z), le)), (Nt.Wd.adr{Rt.Layout.old(y)}, ({==}, (Nt.Wd.adr{Rt.Layout.old(y)}, ({==}, (Ga.Gather.words(r, n, a, 0n), (w, (t, ({==}, (run, rest))))))))))})))}))
 
 def big.zero(+f: Nt.Wd, +z: Nat, +ds: List<&2, A.Blk>, big: Big(f, z, ds)) -> A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{A.Dir.end(ds)}):
   (_, (w0, _)) = big
@@ -373,15 +373,15 @@ def local.at(u: Nt.State, +i: Nat, +ls: List<&2, Nt.Wd>) -> {Nt.State.exp(u, Rt.
     case Nt.State{_, _, _, _, _}:
       {==}
 
-def big.swept(+y: Rt.Layout, +z: Nat, +fz: {Nt.Nat.fits(z) == True{} : Bool}, +q: Nat, +r: Nat, +n: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
-  +t8: Sp.Le(8n, A.Flat.end(f)), +ds: List<&2, A.Blk>, +big: Big(f, z, ds), +lq: Sp.Lim, +xs: Sp.Tree, +r2: Nat, +m2: List<&2, Nt.Wd>, +rg: Sp.Regs, +h: Hp.Eng, +run: {Sp.Fn.run(q, Nt.Fn.rt{Rt.Rt.gather()}, Ga.Gather.words(r, n, a, 0n), St(y, m, hp, Rt.Layout.old(y), Rt.Layout.old(y), top, full, end, next, g), fs) == Nt.Res.ret{Nt.Wd.adr{r2}, Hp.State.of(m2, rg, h)} : Nt.Res},
+def big.swept(+y: Rt.Layout, +z: Nat, +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +q: Nat, +r: Nat, +n: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
+  +t8: Sp.Le(8n, A.Flat.end(f)), +ds: List<&2, A.Blk>, +big: Big(f, Ft.Words(z), ds), +lq: Sp.Lim, +xs: Sp.Tree, +r2: Nat, +m2: List<&2, Nt.Wd>, +rg: Sp.Regs, +h: Hp.Eng, +run: {Sp.Fn.run(q, Nt.Fn.rt{Rt.Rt.gather()}, Ga.Gather.words(r, n, a, 0n), St(y, m, hp, Rt.Layout.old(y), Rt.Layout.old(y), top, full, end, next, g), fs) == Nt.Res.ret{Nt.Wd.adr{r2}, Hp.State.of(m2, rg, h)} : Nt.Res},
   sw: Swept(y, lq, Hp.Eng.max(g), ds, g, xs, a, r2, Sw.Sweep.run(q, Hp.State.of(m2, rg, h), fs))) -> Bodied(y, z, q, lq, Hp.Eng.max(g), ds, g, xs, a, r, n, St(y, m, hp, b, c, top, full, end, next, g), fs):
   (+u, (+sr, got)) = sw
   (Nt.Res.ret{Nt.Wd.adr{r2}, u}, (big.does(y, z, fz, q, r, n, a, m, hp, b, c, top, full, end, next, g, fs, Nt.Res.ret{Nt.Wd.adr{r2}, u}, f, hf, t8, ds, big, Nt.Wd.adr{r2}, Hp.State.of(m2, rg, h), run,
     Inr{({==}, ([], (Nt.Wd.num{0n}, (u, ({==}, (sr, (Nt.Wd.adr{r2}, (local.at(u, 5n, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.num{0n}, Nt.Wd.num{A.Dir.end(ds)}, Nt.Wd.adr{r2}, Nt.Wd.num{0n}]), {==}))))))))}), got))
 
-def big.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(z) == True{} : Bool}, +k: Nat, +r: Nat, +n: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: Sw.Sweep.found(y, z, fs), +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
-  +much: Much(g, k), +ds: List<&2, A.Blk>, +flat: A.Flat.is(f, ds, Hp.Eng.max(g)), +w0: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{A.Dir.end(ds)}), +big: Big(f, z, ds), +lq: Sp.Lim, +xs: Sp.Tree, e: Rm.Got,
+def big.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +k: Nat, +r: Nat, +n: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: Sw.Sweep.found(y, z, fs), +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
+  +much: Much(g, k), +ds: List<&2, A.Blk>, +flat: A.Flat.is(f, ds, Hp.Eng.max(g)), +w0: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{A.Dir.end(ds)}), +big: Big(f, Ft.Words(z), ds), +lq: Sp.Lim, +xs: Sp.Tree, e: Rm.Got,
   +run: {Sp.Fn.run(3n+k, Nt.Fn.rt{Rt.Rt.gather()}, Ga.Gather.words(r, n, a, 0n), St(y, m, hp, Rt.Layout.old(y), Rt.Layout.old(y), top, full, end, next, g), fs) == Rm.Got.res(e) : Nt.Res}, +got: Rm.Got.is(y, lq, f, True{}, g, xs, a, e)) ->
   Bodied(y, z, 3n+k, lq, Hp.Eng.max(g), ds, g, xs, a, r, n, St(y, m, hp, b, c, top, full, end, next, g), fs):
   match e run got:
@@ -393,17 +393,17 @@ def big.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(z
       (res, (big.does(y, z, fz, 3n+k, r, n, a, m, hp, b, c, top, full, end, next, g, fs, res, f, hf, flat.eight(f, ds, Hp.Eng.max(g), flat), ds, big, Nt.Wd.none{}, t, run2, Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))}),
         (Rm.Got.full{m2, rg, h}, (f, ({==}, (got2, (ds, (flat, Gw.kept.refl(ds, xs)))))))))
 
-def bodied(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(z) == True{} : Bool}, +k: Nat, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: Sw.Sweep.found(y, z, fs), +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
+def bodied(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +k: Nat, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: Sw.Sweep.found(y, z, fs), +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
   +much: Much(g, k), +ds: List<&2, A.Blk>, +flat: A.Flat.is(f, ds, Hp.Eng.max(g)), +lq: Sp.Lim, +xs: Sp.Tree, one: Ga.Gathered(y, lq, f, False{}, 3n+k, r, Sp.Tree.count(xs), a, full, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{b}, Nt.Wd.adr{c}, top, full, end, next}, g, xs, fs),
-  all: Ga.Gathered(y, lq, f, True{}, 3n+k, r, Sp.Tree.count(xs), a, 0n, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{Rt.Layout.old(y)}, Nt.Wd.adr{Rt.Layout.old(y)}, top, full, end, next}, g, xs, fs), o: Sp.Alt(Small(f, z), Big(f, z, ds))) ->
+  all: Ga.Gathered(y, lq, f, True{}, 3n+k, r, Sp.Tree.count(xs), a, 0n, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{Rt.Layout.old(y)}, Nt.Wd.adr{Rt.Layout.old(y)}, top, full, end, next}, g, xs, fs), o: Sp.Alt(Small(f, Ft.Words(z)), Big(f, Ft.Words(z), ds))) ->
   Bodied(y, z, 3n+k, lq, Hp.Eng.max(g), ds, g, xs, a, r, Sp.Tree.count(xs), St(y, m, hp, b, c, top, full, end, next, g), fs):
   match one all o:
     case Tuple{+e, Tuple{+run, got}} _ Inl{sm}:
       +res = Rm.Got.res(e)
       (res, (small.does(y, z, fz, 3n+k, r, Sp.Tree.count(xs), a, m, hp, b, c, top, full, end, next, g, fs, res, f, hf, flat.eight(f, ds, Hp.Eng.max(g), flat), sm, run), (e, (f, ({==}, (got, (ds, (flat, Gw.kept.refl(ds, xs)))))))))
     case _ Tuple{+e, Tuple{+run, got}} Inr{big}:
-      +bg = {big : Big(f, z, ds)}
-      big.of(y, fine, z, fz, k, r, Sp.Tree.count(xs), a, m, hp, b, c, top, full, end, next, g, fs, found, f, hf, much, ds, flat, big.zero(f, z, ds, bg), bg, lq, xs, e, run, got)
+      +bg = {big : Big(f, Ft.Words(z), ds)}
+      big.of(y, fine, z, fz, k, r, Sp.Tree.count(xs), a, m, hp, b, c, top, full, end, next, g, fs, found, f, hf, much, ds, flat, big.zero(f, Ft.Words(z), ds, bg), bg, lq, xs, e, run, got)
 
 # how Rt.tidy ends
 def Tidied(+y: Rt.Layout, +k: Nat, +lq: Sp.Lim, +ds: List<&2, A.Blk>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +r: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +fs: List<&2, Nt.Fun>) -> Data:
@@ -428,7 +428,7 @@ def tidy.go(+k: Nat, +y: Rt.Layout, +lq: Sp.Lim, +f: Nt.Wd, +ds: List<&2, A.Blk>
   +ee: Sp.Le(Ga.Gather.arg(y, hp, Sp.Tree.count(xs), r), end), +bd: Re.Bound(y, lq, g, full), +rt: Ga.Rooted(y, lq, Nat.sub(hp, Rt.Layout.start(y)), r, full, end), +hx: Sp.Holds.list(xs, m, new, old, r), +wf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd}, +flat: A.Flat.is(f, ds, Hp.Eng.max(g)), h: Hp.Ex(Nat, z => Fu.Sized(y, fs, z))) ->
   Tidied(y, 4n+k, lq, ds, g, xs, a, r, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{b}, Nt.Wd.adr{c}, Nat.add(Sp.Tree.count(xs), r), full, end, next}, fs):
   (+z, (+in, (+some, fz0))) = h
-  +fz = {fz0 : {Nt.Nat.fits(z) == True{} : Bool}}
+  +fz = {fz0 : {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}}
   +lo = Rt.Layout.old(y)
   +fp = Yo.plain.fit(old, lo, r, b, fo)
   +en = enough.much(g, k, much)
@@ -436,7 +436,7 @@ def tidy.go(+k: Nat, +y: Rt.Layout, +lq: Sp.Lim, +f: Nt.Wd, +ds: List<&2, A.Blk>
     bodied(y, Mj.good.fine(y, lq, fs, xs, a, good), z, fz, k, r, a, m, hp, b, c, Nat.add(Sp.Tree.count(xs), r), full, end, next, g, fs, sweep.found(y, z, fs, Mj.good.linked(y, lq, fs, xs, a, good), in), f, wf, much, ds, flat, lq, xs,
       Ga.gather.run(k, y, lq, f, False{}, fs, xs, a, good, r, m, full, b, c, hp, full, end, next, g, new, old, pg, ok, en, fn, fo, ho, ee, bd, rt, K.le.refl(full), hx, wf, Unit{}),
       Ga.gather.run(k, y, lq, f, True{}, fs, xs, a, good, r, m, 0n, lo, lo, hp, full, end, next, g, new, Yo.Plain(old), pg, ok, en, fn, Yo.fit.aged(Yo.Plain(old), lo, r, fp), ho, ee, bd, rt, K.le.of_zero(full), Yo.plain(xs, m, new, old, lo, r, fp, Sp.At.list{r}, hx), wf, ({==}, ({==}, {==}))),
-      due(f, z, some, ds, Hp.Eng.max(g), flat)))
+      due(f, Ft.Words(z), some, ds, Hp.Eng.max(g), flat)))
 
 # LAW: Rt.tidy gives the roots at r the trees that they hold, and room, as Rt.gather does; and it keeps
 # the arrays that these trees need

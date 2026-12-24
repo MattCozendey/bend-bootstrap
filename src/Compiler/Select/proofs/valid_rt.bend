@@ -231,18 +231,14 @@ def make.ok(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V
 def major.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.major(y), F.Prog.funs(y, st, ps))):
   fun.strict(Rt.Fun.major(y), F.Prog.funs(y, st, ps), {==}, (slack.ok(y), (old.ok(y, h), (old.ok(y, h), (slack.ok(y), (old.ok(y, h), (slack.ok(y), Unit{})))))))
 
-# the count of these words is slow, so it is done once
-def sweep.ok() -> V.T(Nt.Nat.fits(Rt.Sweep.words())):
-  {==}
+def tidy.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps))):
+  fun.strict(Rt.Fun.tidy(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps), {==}, ({==}, ({==}, ({==}, ({==}, ({==}, (old.ok(y, h), (old.ok(y, h), ({==}, Unit{})))))))))
 
-def tidy.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy(y, Rt.Sweep.words()), F.Prog.funs(y, st, ps))):
-  fun.strict(Rt.Fun.tidy(y, Rt.Sweep.words()), F.Prog.funs(y, st, ps), {==}, ({==}, ({==}, ({==}, (sweep.ok(), (old.ok(y, h), (old.ok(y, h), ({==}, Unit{}))))))))
+def tidy.sweep.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy.sweep(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps))):
+  fun.strict(Rt.Fun.tidy.sweep(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps), {==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (old.ok(y, h), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))
 
-def tidy.sweep.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy.sweep(y, Rt.Sweep.words()), F.Prog.funs(y, st, ps))):
-  fun.strict(Rt.Fun.tidy.sweep(y, Rt.Sweep.words()), F.Prog.funs(y, st, ps), {==}, ({==}, ({==}, (sweep.ok(), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (old.ok(y, h), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))
-
-def tidy.walk.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy.walk(y, Rt.Sweep.words()), F.Prog.funs(y, st, ps))):
-  fun.strict(Rt.Fun.tidy.walk(y, Rt.Sweep.words()), F.Prog.funs(y, st, ps), {==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (sweep.ok(), (old.ok(y, h), ({==}, ({==}, (old.ok(y, h), (old.ok(y, h), ({==}, ({==}, (old.ok(y, h), (sweep.ok(), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))
+def tidy.walk.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.tidy.walk(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps))):
+  fun.strict(Rt.Fun.tidy.walk(y, Rt.Sweep.pages()), F.Prog.funs(y, st, ps), {==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (old.ok(y, h), ({==}, ({==}, (old.ok(y, h), (old.ok(y, h), ({==}, ({==}, (old.ok(y, h), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))
 
 def alloc.ok(+y: Rt.Layout, +h: V.T(Layout.sums(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> V.T(U.Fun.is_valid(Rt.Fun.alloc(y), F.Prog.funs(y, st, ps))):
   +a = {old.ok(y, h) : V.T(Nt.Nat.fits(Rt.Layout.old(y)))}
