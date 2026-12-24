@@ -97,24 +97,24 @@ def live.after(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +p: Nat, +a: N
 
 def goes.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Gc.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +p: Nat, +a: Nat, +oks: List<&2, Bool>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
   +live: Hp.Live(y, q, max, r, Hp.Eng{p, a, oks}, new, old), +n: List<&2, Nt.Wd>, +hs: List<&2, Nt.Wd>, +p2: Nat, +a2: Nat, +ans: List<&2, Bool>, +ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +from: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max),
-  only: As.Only(m, n), e1: {hs == Gc.Regs.words(r) : List<&2, Nt.Wd>}, e2: {p2 == p : Nat}, e3: {a2 == a : Nat}, +d: As.Drops(oks, ans), +to: A.Flat.is(Nt.Mem.get(n, Nt.Flat.at()), xs, max), more: A.Dir.after(ds, xs)) ->
+  +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), only: As.Only(m, n), e1: {hs == Gc.Regs.words(r) : List<&2, Nt.Wd>}, e2: {p2 == p : Nat}, e3: {a2 == a : Nat}, +d: As.Drops(oks, ans), +to: A.Flat.is(Nt.Mem.get(n, Nt.Flat.at()), xs, max), more: A.Dir.after(ds, xs)) ->
   After(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, Hp.Eng{p, a, oks}, new, old}, Nt.State{n, hs, p2, a2, ans}, xs):
   +g = {Hp.Eng{p, a, ans} : Hp.Eng}
   (Ss.Here{n, r, g, new, old}, (state.eq(n, Gc.Regs.words(r), hs, p, p2, a, a2, ans, e1, e2, e3),
     (Sh.live.in(y, q, max, st, ps, n, r, g, new, old, live.after(y, q, max, r, p, a, oks, ans, new, old, live, d), (xs, to)),
-      (((keeps(m, n, new, old, low(y, fine, r, new, old, Wr.live.fit(y, q, max, r, Hp.Eng{p, a, oks}, new, old, live)), only), Inr{(ds, (xs, ((max, from), ((max, to), more))))}),
-        (({==}, ({==}, d)), (Gc.Regs.hp(r), (Sh.regs.same(r), K.le.refl(Gc.Regs.hp(r)))))), (max, to)))))
+      (((keeps(m, n, new, old, low(y, fine, r, new, old, Wr.live.fit(y, q, max, r, Hp.Eng{p, a, oks}, new, old, live)), only), Inr{(ds, (xs, ((max, (most, from)), ((max, (most, to)), more))))}),
+        (({==}, ({==}, d)), (Gc.Regs.hp(r), (Sh.regs.same(r), K.le.refl(Gc.Regs.hp(r)))))), (max, (most, to))))))
 
 def goes.at(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Gc.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +p: Nat, +a: Nat, +oks: List<&2, Bool>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
   +live: Hp.Live(y, q, max, r, Hp.Eng{p, a, oks}, new, old), t: Nt.State, +ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +from: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max),
-  mv: As.Moves(Nt.State{m, Gc.Regs.words(r), p, a, oks}, t), to: A.Flat.is(Nt.State.flat(t), xs, max), more: A.Dir.after(ds, xs)) -> After(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, Hp.Eng{p, a, oks}, new, old}, t, xs):
+  +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), mv: As.Moves(Nt.State{m, Gc.Regs.words(r), p, a, oks}, t), to: A.Flat.is(Nt.State.flat(t), xs, max), more: A.Dir.after(ds, xs)) -> After(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, Hp.Eng{p, a, oks}, new, old}, t, xs):
   match t mv:
     case Nt.State{+n, +hs, +p2, +a2, +ans} Tuple{only, Tuple{e1, Tuple{e2, Tuple{e3, d}}}}:
-      goes.of(y, q, max, st, ps, fine, m, r, p, a, oks, new, old, live, n, hs, p2, a2, ans, ds, xs, from, only, e1, e2, e3, d, to, more)
+      goes.of(y, q, max, st, ps, fine, m, r, p, a, oks, new, old, live, n, hs, p2, a2, ans, ds, xs, from, most, only, e1, e2, e3, d, to, more)
 
 # LAW: a function of arrays leaves such a heap
 def goes(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h), +t: Nt.State, +ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +from: A.Flat.is(Nt.Mem.get(Here.mem(h), Nt.Flat.at()), ds, Ss.Fix.max(x)),
-  mv: As.Moves(Ss.Here.state(h), t), to: A.Flat.is(Nt.State.flat(t), xs, Ss.Fix.max(x)), more: A.Dir.after(ds, xs)) -> After(x, h, t, xs):
+  +most: Gc.Le(Ss.Fix.max(x), U32.to_nat(Gc.Pages.most())), mv: As.Moves(Ss.Here.state(h), t), to: A.Flat.is(Nt.State.flat(t), xs, Ss.Fix.max(x)), more: A.Dir.after(ds, xs)) -> After(x, h, t, xs):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, Hp.Eng{+p, +a, +oks}, +new, +old}:
-      goes.at(y, q, max, st, ps, layout, m, r, p, a, oks, new, old, Sh.live.out(y, q, max, st, ps, m, r, Hp.Eng{p, a, oks}, new, old, live), t, ds, xs, from, mv, to, more)
+      goes.at(y, q, max, st, ps, layout, m, r, p, a, oks, new, old, Sh.live.out(y, q, max, st, ps, m, r, Hp.Eng{p, a, oks}, new, old, live), t, ds, xs, from, most, mv, to, more)

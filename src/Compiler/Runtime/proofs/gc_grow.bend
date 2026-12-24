@@ -17,6 +17,7 @@ import ./gc_funs.bend as Fu
 import ./gc_major.bend as Mj
 import ./gc_steps.bend as St
 import ./gc_collect.bend as Cl
+import ./gc_tidy.bend as Ti
 
 # The invariant with a larger memory
 # ----------------------------------
@@ -106,7 +107,7 @@ def runs.succ(+p: Nat, +k: Nat, +max: Nat, +r: Nt.Res, +e: Nt.Res, +le: Sp.Le(k,
       Inr{(x, K.lt.le.lt(1n+p, k, 1n+Sp.Steps(max), lt, le))}
 
 def steps.few(+max: Nat, +pw: Nat, +some: Sp.Le(1n, pw)) -> Sp.Le(2n+max, 1n+Nat.add(64n, Nat.double(Nat.mul(max, pw)))):
-  L.lin([max, Nat.mul(max, pw), Nat.double(Nat.mul(max, pw))], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.C{64n}, L.V{2n}}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}], (Rm.le.times(max, pw, some), (Cl.double.le(Nat.mul(max, pw)), Unit{})), {==})
+  L.lin([max, Nat.mul(max, pw), Nat.double(Nat.mul(max, pw))], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.C{64n}, L.V{2n}}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}], (Rm.le.times(max, pw, some), (Ti.double.le(Nat.mul(max, pw)), Unit{})), {==})
 
 def steps.max(+max: Nat) -> Sp.Le(2n+max, 1n+Sp.Steps(max)):
   steps.few(max, Nt.Page.words(), {==})

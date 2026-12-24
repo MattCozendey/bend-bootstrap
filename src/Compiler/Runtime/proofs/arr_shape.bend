@@ -42,6 +42,17 @@ def Sort.is_value(s: Nt.Sort) -> Bool:
 def no.value(-A: Data, +s: Nt.Sort, e: {Sort.is_value(s) == False{} : Bool}, h: {s == Nt.Sort.value{} : Nt.Sort}) -> A:
   K.ft(A, Equal.trans(Bool, True{}, Sort.is_value(s), False{}, Equal.sym(Bool, Sort.is_value(s), True{}, Equal.cong(Nt.Sort, Bool, x => Sort.is_value(x), s, Nt.Sort.value{}, h)), e))
 
+# a flat array is no scalar
+def and.false(b: Bool) -> {(b && False{}) == False{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def arr.no(-A: Data, +b: Bool, h: {(b && False{}) == True{} : Bool}) -> A:
+  K.ft(A, Equal.trans(Bool, True{}, b && False{}, False{}, Equal.sym(Bool, b && False{}, True{}, h), and.false(b)))
+
 def Scalar.test(+x: Nt.Wd) -> Maybe<&2, Bool>:
   Nt.State.test(Nt.State{Nil{}, Nil{}, 0n, 0n, Nil{}}, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(0n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), [x])
 
@@ -60,6 +71,7 @@ def scalar.test(x: Nt.Wd, h: Value(x)) -> {Scalar.test(x) == Some{Bool.not(A.Wd.
     case Nt.Wd.u32{+w}:
       {==}
     case Nt.Wd.arr{+a, +s, +k}:
+      %Equal.sym(Bool, Nt.Nat.fits8(a) && False{}, False{}, and.false(Nt.Nat.fits8(a))) : {Some{True{}} == Some{Bool.not(_)} : Maybe<&2, Bool>}
       {==}
     case Nt.Wd.ptr{+t, True{}, +a}:
       {==}
@@ -110,7 +122,7 @@ def scalar.ptr(w: Nt.Wd, h: {A.Wd.is_scalar(w) == True{} : Bool}) -> Ptr.no(w):
     case Nt.Wd.u32{+w}:
       {==}
     case Nt.Wd.arr{+a, +s, +k}:
-      K.ft(Ptr.no(Nt.Wd.arr{a, s, k}), Equal.sym(Bool, False{}, True{}, h))
+      arr.no(Ptr.no(Nt.Wd.arr{a, s, k}), Nt.Nat.fits8(a), h)
     case Nt.Wd.ptr{+t, True{}, +a}:
       K.ft(Ptr.no(Nt.Wd.ptr{t, True{}, a}), Equal.sym(Bool, False{}, True{}, h))
     case Nt.Wd.ptr{+t, False{}, +a}:

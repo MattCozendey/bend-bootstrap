@@ -1,4 +1,4 @@
-# arrays: Rt.array.room
+# arrays: Rt.array.high
 # =====================
 
 import Base
@@ -19,6 +19,7 @@ import ./arr_ops.bend as Ao
 import ./arr_look.bend as Al
 import ./arr_dir.bend as Ad
 import ./arr_state.bend as As
+import ./arr_fill.bend as Af
 
 # A grow
 # ------
@@ -118,9 +119,12 @@ def word.zero(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, h: Sp.Alt(S
       Inr{Equal.trans(Nt.Wd, A.At(Nt.Flat.sets(ws, 1n, w), 0n), A.At(ws, 0n), Nt.Wd.num{A.Dir.end(ds)}, Am.sets.other(ws, 1n, 0n, w, {==}), i)}
 
 def more.is(+f: Nt.Wd, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +le: Sp.Le(Nat.add(n, Nt.Flat.pages(f)), max), h: A.Flat.is(f, ds, max)) -> A.Flat.is(More(f, n), ds, max):
-  (in, (w0, (_, (end, (one, _))))) = h
+  (in, ((w0, (g, (n4, (n5, n6)))), (_, (end, (one, _))))) = h
   +w = {Nt.Wd.num{A.Flat.end(Grown(f, n))} : Nt.Wd}
-  (Am.dir.out(ds, [Am.Put{1n, w}], Nt.Flat.ws(f), (Inl{{==}}, Unit{}), in), (word.zero(ds, Nt.Flat.ws(f), w, w0), (Inr{Am.sets.same(Nt.Flat.ws(f), 1n, w)},
+  +ws = Nt.Flat.ws(f)
+  +ps = {[Am.Put{1n, w}] : List<&2, Am.Put>}
+  +o = {(Inl{{==}}, Unit{}) : Am.Out(ps, 2n, 8n)}
+  (Am.dir.out(ds, [Am.Put{1n, w}], Nt.Flat.ws(f), (Inl{{==}}, Unit{}), in), ((word.zero(ds, Nt.Flat.ws(f), w, w0), (Af.gap.stay(ds, ds, ws, ps, (Inl{{==}}, Unit{}), +y => +m => z => z, g), (Af.num.stay(ws, ps, 2n, 8n, 4n, {==}, {==}, o, n4), (Af.num.stay(ws, ps, 2n, 8n, 5n, {==}, {==}, o, n5), Af.num.stay(ws, ps, 2n, 8n, 6n, {==}, {==}, o, n6))))), (Inr{Am.sets.same(Nt.Flat.ws(f), 1n, w)},
     (K.le.trans(A.Dir.end(ds), A.Flat.end(f), A.Flat.end(Grown(f, n)), end, grown.le(f, n)), (K.le.trans(1n, Nt.Flat.pages(f), Nat.add(n, Nt.Flat.pages(f)), one, L.le.up(n, Nt.Flat.pages(f))), le)))))
 
 def page.two(p: Nat, one: Sp.Le(1n, p)) -> Sp.Le(2n, Nat.mul(p, Nt.Page.words())):
@@ -136,19 +140,19 @@ def two(+g: Nat, +f: Nt.Wd, one: Sp.Le(1n, Nt.Flat.pages(f))) -> Ao.In(Grown(f, 
 # The loop
 # --------
 
-def Room.run(+k: Nat, +n: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
-  Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.array.room()}, [Nt.Wd.num{n}], s, fs)
+def High.run(+k: Nat, +n: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.array.high()}, [Nt.Wd.num{n}], s, fs)
 
-def Room.found(+fs: List<&2, Nt.Fun>) -> Data:
-  {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.room()}) == Some{Rt.Fun.array.room()} : Maybe<&2, Nt.Fun>}
+def High.found(+fs: List<&2, Nt.Fun>) -> Data:
+  {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.high()}) == Some{Rt.Fun.array.high()} : Maybe<&2, Nt.Fun>}
 
 # n words from the end of the directory on, or none
-def Roomed(+ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +s: Nt.State, +r: Nt.Res) -> Data:
+def High.got(+ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +s: Nt.State, +r: Nt.Res) -> Data:
   Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => Sp.And({r == Nt.Res.ret{w, t} : Nt.Res}, Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), ds, max),
     Sp.Alt({w == Nt.Wd.none{} : Nt.Wd}, Sp.And({w == Nt.Wd.num{A.Dir.end(ds)} : Nt.Wd}, Sp.Le(Nat.add(n, A.Dir.end(ds)), A.Flat.end(Nt.State.flat(t))))))))))
 
 def more.goes(t: Nt.State, +q: Nat, +g: Nat, +n: Nat, +x: Nt.Wd, +y: Nt.Wd, +z: Nt.Wd, +rest: List<&2, Nt.Wd>, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +r: Nt.Res,
-  hf: {Nt.State.flat(t) == Grown(f, g) : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Grown(f, g))), +one: Sp.Le(1n, Nt.Flat.pages(f)), run: {Room.run(q, n, Ao.With(t, More(f, g)), fs) == r : Nt.Res}) ->
+  hf: {Nt.State.flat(t) == Grown(f, g) : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Grown(f, g))), +one: Sp.Le(1n, Nt.Flat.pages(f)), run: {High.run(q, n, Ao.With(t, More(f, g)), fs) == r : Nt.Res}) ->
   D.Does(Rt.Room.more(g), q, Con{Nt.Wd.num{n}, Con{x, Con{y, Con{z, Con{Nt.Wd.num{A.Flat.end(f)}, rest}}}}}, t, fs, r):
   match t:
     case Nt.State{+m, +gs, +pages, +max0, +oks}:
@@ -169,7 +173,7 @@ def Room.does(+c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +t: Nt.State, +fs: List
 
 # the run with q steps
 def Room.less(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>) -> Type:
-  @+t: Nt.State -> @+f: Nt.Wd -> {Nt.State.flat(t) == f : Nt.Wd} -> {Sp.State.max(t) == max : Nat} -> A.Flat.is(f, ds, max) -> Sp.Le(1n+max, Nat.add(q, Nt.Flat.pages(f))) -> Roomed(ds, max, n, t, Room.run(q, n, t, fs))
+  @+t: Nt.State -> @+f: Nt.Wd -> {Nt.State.flat(t) == f : Nt.Wd} -> {Sp.State.max(t) == max : Nat} -> A.Flat.is(f, ds, max) -> Sp.Le(1n+max, Nat.add(q, Nt.Flat.pages(f))) -> High.got(ds, max, n, t, High.run(q, n, t, fs))
 
 def moves.max(s: Nt.State, t: Nt.State, +max: Nat, h: As.Moves(s, t), e: {Sp.State.max(s) == max : Nat}) -> {Sp.State.max(t) == max : Nat}:
   match s t h:
@@ -182,7 +186,7 @@ def with.max(s: Nt.State, -f: Nt.Wd, +max: Nat, e: {Sp.State.max(s) == max : Nat
       e
 
 def more.does(+q: Nat, +g: Nat, +n: Nat, +x: Nt.Wd, +y: Nt.Wd, +z: Nt.Wd, +rest: List<&2, Nt.Wd>, +t: Nt.State, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +s: Nt.State,
-  +hf: {Nt.State.flat(t) == Grown(f, g) : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Grown(f, g))), +one: Sp.Le(1n, Nt.Flat.pages(f)), +mv: As.Moves(s, t), h: Roomed(ds, max, n, Ao.With(t, More(f, g)), Room.run(q, n, Ao.With(t, More(f, g)), fs))) ->
+  +hf: {Nt.State.flat(t) == Grown(f, g) : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Grown(f, g))), +one: Sp.Le(1n, Nt.Flat.pages(f)), +mv: As.Moves(s, t), h: High.got(ds, max, n, Ao.With(t, More(f, g)), High.run(q, n, Ao.With(t, More(f, g)), fs))) ->
   Room.does(Rt.Room.more(g), q, Con{Nt.Wd.num{n}, Con{x, Con{y, Con{z, Con{Nt.Wd.num{A.Flat.end(f)}, rest}}}}}, t, fs, ds, max, n, s):
   (+w, (+u, (run, (m2, (is2, a))))) = h
   (w, (u, (more.goes(t, q, g, n, x, y, z, rest, f, ds, max, fs, Nt.Res.ret{w, u}, hf, c, one, run), (As.moves.trans(s, Ao.With(t, More(f, g)), u, As.moves.trans(s, t, Ao.With(t, More(f, g)), mv, As.moves.with(t, More(f, g))), m2), (is2, a)))))
@@ -326,14 +330,14 @@ def head.body(+test: Nt.Ins, +page: Nat, +q: Nat, +n: Nat, +s: Nt.State, +f: Nt.
   (Nt.Wd.num{c}, (gc, (Nt.Wd.num{from}, (ec, (Nt.Wd.num{d}, (gd, (Nt.Wd.num{e}, (ed, h))))))))
 
 # Bend compares numbers one by one: so test and page are any ones here
-def head.run(+test: Nt.Ins, +page: Nat, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.room()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.array.room()}, 1n, Rt.Room.code(page, test)}} : Maybe<&2, Nt.Fun>},
-  len: {Nat.is_eq(1n, List.length(&2, Nt.Wd, ws)) == True{} : Bool}, h: D.Does(Rt.Room.code(page, test), q, ws, s, fs, r)) -> {Sp.Fn.run(1n+q, Nt.Fn.rt{Rt.Rt.array.room()}, ws, s, fs) == r : Nt.Res}:
-  D.fun.run(Nt.Fun{Nt.Fn.rt{Rt.Rt.array.room()}, 1n, Rt.Room.code(page, test)}, q, ws, s, fs, r, found, len, h)
+def head.run(+test: Nt.Ins, +page: Nat, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.high()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.array.high()}, 1n, Rt.Room.code(page, test)}} : Maybe<&2, Nt.Fun>},
+  len: {Nat.is_eq(1n, List.length(&2, Nt.Wd, ws)) == True{} : Bool}, h: D.Does(Rt.Room.code(page, test), q, ws, s, fs, r)) -> {Sp.Fn.run(1n+q, Nt.Fn.rt{Rt.Rt.array.high()}, ws, s, fs) == r : Nt.Res}:
+  D.fun.run(Nt.Fun{Nt.Fn.rt{Rt.Rt.array.high()}, 1n, Rt.Room.code(page, test)}, q, ws, s, fs, r, found, len, h)
 
-def head.at(+q: Nat, +n: Nat, +s: Nt.State, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Room.found(fs), +c: Nat, +d: Nat,
+def head.at(+q: Nat, +n: Nat, +s: Nt.State, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +found: High.found(fs), +c: Nat, +d: Nat,
   gc: {Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, Rt.A(0n), [Nt.Wd.num{n}])) == Some{Nt.Wd.num{c}} : Maybe<&2, Nt.Wd>}, ec: {Nt.Exp.if.run(Some{Nat.is_eq(c, 0n)}, Some{Nt.Wd.num{Rt.Block.first()}}, Some{Nt.Wd.num{c}}) == Some{Nt.Wd.num{A.Dir.end(ds)}} : Maybe<&2, Nt.Wd>},
   gd: {Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, Rt.A(1n), [Nt.Wd.num{n}, Nt.Wd.num{c}, Nt.Wd.num{A.Dir.end(ds)}])) == Some{Nt.Wd.num{d}} : Maybe<&2, Nt.Wd>}, ed: {Nt.Exp.if.run(Some{Nat.is_eq(d, 0n)}, Some{Nt.Wd.num{Nt.Page.words()}}, Some{Nt.Wd.num{d}}) == Some{Nt.Wd.num{A.Flat.end(f)}} : Maybe<&2, Nt.Wd>},
-  h: Room.does(Rt.Room.test(), q, Room.ls(n, Nt.Wd.num{c}, Nt.Wd.num{A.Dir.end(ds)}, Nt.Wd.num{d}, f, []), s, fs, ds, max, n, s)) -> Roomed(ds, max, n, s, Room.run(1n+q, n, s, fs)):
+  h: Room.does(Rt.Room.test(), q, Room.ls(n, Nt.Wd.num{c}, Nt.Wd.num{A.Dir.end(ds)}, Nt.Wd.num{d}, f, []), s, fs, ds, max, n, s)) -> High.got(ds, max, n, s, High.run(1n+q, n, s, fs)):
   (+w, (+u, (go, e))) = h
   +from = A.Dir.end(ds)
   (w, (u, (head.run(Rt.Room.test(), Nt.Page.words(), q, [Nt.Wd.num{n}], s, fs, Nt.Res.ret{w, u}, found, {==},
@@ -353,7 +357,7 @@ def flat.end(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, h: A.Flat.is(f, ds, max
   o
 
 def flat.from(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, h: A.Flat.is(f, ds, max)) -> Reads(Nt.Flat.ws(f), 0n, Rt.Block.first(), A.Dir.end(ds)):
-  (_, (o, _)) = h
+  (_, ((o, _), _)) = h
   reads.from(ds, Nt.Flat.ws(f), o)
 
 def flat.to(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +some: Sp.Le(1n, A.Flat.end(f)), h: A.Flat.is(f, ds, max)) -> Reads(Nt.Flat.ws(f), 1n, Nt.Page.words(), A.Flat.end(f)):
@@ -363,20 +367,20 @@ def flat.to(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +some: Sp.Le(1n, A.Flat.
 def asked(+n: Nat, +from: Nat, +end: Nat, +a: Nat, +h: Sp.Le(n, a), +g: Sp.Le(from, end)) -> Sp.Le(Nat.add(n, from), Nat.add(a, Nat.add(end, end))):
   L.lin([n, from, a, end], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], (h, (g, Unit{})), {==})
 
-def head.does(+q: Nat, +n: Nat, +s: Nt.State, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Room.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +two: Sp.Le(2n, A.Flat.end(f)),
+def head.does(+q: Nat, +n: Nat, +s: Nt.State, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +found: High.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +two: Sp.Le(2n, A.Flat.end(f)),
   a: Reads(Nt.Flat.ws(f), 0n, Rt.Block.first(), A.Dir.end(ds)), b: Reads(Nt.Flat.ws(f), 1n, Nt.Page.words(), A.Flat.end(f)), h: @+x: Nt.Wd -> @+z: Nt.Wd -> Room.does(Rt.Room.test(), q, Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, []), s, fs, ds, max, n, s)) ->
-  Roomed(ds, max, n, s, Room.run(1n+q, n, s, fs)):
+  High.got(ds, max, n, s, High.run(1n+q, n, s, fs)):
   match a b:
     case Tuple{+c, Tuple{ic, ec}} Tuple{+d, Tuple{id, ed}}:
       head.at(q, n, s, f, ds, max, fs, found, c, d, get.imm(s, f, 0n, Nt.Wd.num{c}, [Nt.Wd.num{n}], hf, K.le.trans(1n, 2n, A.Flat.end(f), {==}, two), ic), ec, get.imm(s, f, 1n, Nt.Wd.num{d}, [Nt.Wd.num{n}, Nt.Wd.num{c}, Nt.Wd.num{A.Dir.end(ds)}], hf, two, id), ed,
         h(Nt.Wd.num{c}, Nt.Wd.num{d}))
 
-# LAW: Rt.array.room finds n words at the end of the directory, or there is no memory for them
-def room.run(k: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Room.found(fs), +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +ask: Sp.Le(n, U32.to_nat(Sp.Ask.most())), +s: Nt.State, +f: Nt.Wd,
-  +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hm: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +steps: Sp.Le(1n+max, Nat.add(k, Nt.Flat.pages(f)))) -> Roomed(ds, max, n, s, Room.run(k, n, s, fs)):
+# LAW: Rt.array.high finds n words at the end of the directory, or there is no memory for them
+def high.run(k: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +found: High.found(fs), +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +ask: Sp.Le(n, U32.to_nat(Sp.Ask.most())), +s: Nt.State, +f: Nt.Wd,
+  +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hm: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +steps: Sp.Le(1n+max, Nat.add(k, Nt.Flat.pages(f)))) -> High.got(ds, max, n, s, High.run(k, n, s, fs)):
   match k:
     case 0n:
-      K.ff(Roomed(ds, max, n, s, Room.run(0n, n, s, fs)), L.lin([max, Nt.Flat.pages(f)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (steps, (flat.max(f, ds, max, flat), Unit{})), {==}))
+      K.ff(High.got(ds, max, n, s, High.run(0n, n, s, fs)), L.lin([max, Nt.Flat.pages(f)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (steps, (flat.max(f, ds, max, flat), Unit{})), {==}))
     case 1n+(+q):
       +from = A.Dir.end(ds)
       +end = A.Flat.end(f)
@@ -385,12 +389,4 @@ def room.run(k: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.
       +c = As.flat.cap(f, ds, max, most, flat)
       +fits = Ft.near(Nat.add(n, from), end, c, asked(n, from, end, U32.to_nat(Sp.Ask.most()), ask, flat.end(f, ds, max, flat)))
       head.does(q, n, s, f, ds, max, fs, found, hf, two2, flat.from(f, ds, max, flat), flat.to(f, ds, max, K.le.trans(1n, 2n, end, {==}, two2), flat),
-        +x => +z => tail.does(q, n, x, z, s, f, ds, max, fs, most, hf, hm, one, flat, fits, steps, +t => +g => a => b => c => d => room.run(q, n, ds, max, fs, found, most, ask, t, g, a, b, c, d), M.le.or(Nat.add(n, from), end)))
-
-def xa(+fs: List<&2, Nt.Fun>, found: Room.found(fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.room()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.array.room()}, 1n, Rt.Room.code(Nt.Page.words(), Rt.Room.test())}} : Maybe<&2, Nt.Fun>}:
-  found
-
-def xb(+q: Nat, +ls: List<&2, Nt.Wd>, +t: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +s: Nt.State, h: Room.does(Rt.Room.test(), q, ls, t, fs, ds, max, n, s)) ->
-  Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, u => D.Does(Rt.Room.test(), q, ls, t, fs, Nt.Res.ret{w, u}))):
-  (+w, (+u, (go, e))) = h
-  (w, (u, go))
+        +x => +z => tail.does(q, n, x, z, s, f, ds, max, fs, most, hf, hm, one, flat, fits, steps, +t => +g => a => b => c => d => high.run(q, n, ds, max, fs, found, most, ask, t, g, a, b, c, d), M.le.or(Nat.add(n, from), end)))

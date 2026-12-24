@@ -133,6 +133,13 @@ def vers.first(+r: Nat, +p: Nat, +a: Nat, +es: List<&2, A.El>, +ea: List<&2, A.E
 def Vers.next(+r: Nat, +u: A.Old, +rest: List<&2, A.Old>, +es: List<&2, A.El>, +p: Nat, +a: Nat, +ea: List<&2, A.El>) -> Data:
   Sp.Alt(Sp.And({2n+Nat.add(r, A.Olds.top(r, rest, p)) == a : Nat}, {es == ea : List<&2, A.El>}), {A.Vers.at(r, rest, A.Els.undo(es, u), p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>})
 
+def top.low(+r: Nat, us: List<&2, A.Old>, +p: Nat) -> Sp.Le(p, A.Olds.top(r, us, p)):
+  match us:
+    case Nil{}:
+      K.le.refl(p)
+    case Con{_, +rest}:
+      K.le.trans(p, A.Olds.top(r, rest, p), 2n+Nat.add(r, A.Olds.top(r, rest, p)), top.low(r, rest, p), L.lin([A.Olds.top(r, rest, p), r], L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, [], Unit{}, {==}))
+
 def vers.next(+r: Nat, +u: A.Old, +rest: List<&2, A.Old>, +es: List<&2, A.El>, +p: Nat, +a: Nat, +ea: List<&2, A.El>, +h: {A.Vers.at(r, Con{u, rest}, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, k: Known(Nat.is_eq(2n+Nat.add(r, A.Olds.top(r, rest, p)), a))) ->
   Vers.next(r, u, rest, es, p, a, ea):
   match k:

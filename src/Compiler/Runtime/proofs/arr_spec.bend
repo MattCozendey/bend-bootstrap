@@ -31,6 +31,8 @@ type Old is Data:
 # 2^k elements, and the versions after the first one, the newest one first
 type Blk is Data:
   Blk{t: Sh, k: Nat, es: List<&2, El>, us: List<&2, Old>}
+  # 2 + n words that no array has
+  Gap{n: Nat}
 
 def Sh.r(t: Sh) -> Nat:
   match t:
@@ -140,16 +142,9 @@ def Block.first(+r: Nat, +n: Nat, +b: Nat) -> Nat:
 def Block.size(+r: Nat, +n: Nat) -> Nat:
   Nat.add(4n+r, Nat.add(Nat.mul(n, 2n+r), Nat.mul(n, 1n+r)))
 
-def Wd.is_arr(w: Nt.Wd) -> Bool:
-  match w:
-    case Nt.Wd.arr{_, _, _}:
-      True{}
-    case _:
-      False{}
-
 # an element that a flat array can have
 def Wd.is_scalar(+w: Nt.Wd) -> Bool:
-  Nt.Wd.is_data(w) && (Sp.Wd.is_plain(w) && Bool.not(Wd.is_arr(w)))
+  Nt.Wd.is_data(w) && (Sp.Wd.is_plain(w) && Bool.not(Sp.Wd.is_arr(w)))
 
 def Row.fine(w: List<&2, Nt.Wd>) -> Data:
   match w:
@@ -214,6 +209,8 @@ def Blk.fits(b: Blk) -> Data:
   match b:
     case Blk{+t, +k, +es, us}:
       Sp.And(Sh.fine(t), Sp.And(Sp.Le(k, Nt.Flat.depth()), Sp.And({Els.len(es) == Nt.Flat.size(k) : Nat}, Sp.Le(Olds.len(us), Nt.Flat.size(k)))))
+    case Gap{_}:
+      Unit
 
 # the block x is at b
 def Blk.in(x: Blk, +ws: List<&2, Nt.Wd>, +b: Nat) -> Data:
@@ -223,17 +220,23 @@ def Blk.in(x: Blk, +ws: List<&2, Nt.Wd>, +b: Nat) -> Data:
       +r = Sh.r(t)
       +p = Block.first(r, n, b)
       Sp.And(Is(ws, b, Nt.Wd.num{Olds.top(r, us, p)}), Sp.And(Is(ws, 1n+b, Nt.Wd.num{n}), Sp.And(Els.in(r, es, ws, 2n+b), Olds.in(t, us, ws, b, p))))
+    case Gap{+n}:
+      Sp.And(Is(ws, b, Nt.Wd.num{0n}), Is(ws, 1n+b, Nt.Wd.num{2n+n}))
 
 def Blk.fine(x: Blk, +b: Nat) -> Data:
   match x:
     case Blk{+t, +k, +es, +us}:
       +r = Sh.r(t)
       Sp.And(Blk.fits(Blk{t, k, es, us}), Sp.And(Marks(r, us, es, Block.first(r, Nt.Flat.size(k), b)), Sp.And(Els.fine(r, es), Olds.fine(r, us))))
+    case Gap{_}:
+      Unit
 
 def Blk.size(x: Blk) -> Nat:
   match x:
     case Blk{t, k, _, _}:
       Block.size(Sh.r(t), Nt.Flat.size(k))
+    case Gap{n}:
+      2n+n
 
 # Directories
 # -----------
@@ -266,11 +269,15 @@ def Blk.sh(x: Blk) -> Sh:
   match x:
     case Blk{t, _, _, _}:
       t
+    case Gap{_}:
+      Sh.one()
 
 def Blk.at(x: Blk, +b: Nat, +a: Nat) -> Maybe<&2, List<&2, El>>:
   match x:
     case Blk{+t, k, es, us}:
       Vers.at(Sh.r(t), us, es, Block.first(Sh.r(t), Nt.Flat.size(k), b), a)
+    case Gap{_}:
+      None{}
 
 # the version at a has the elements es, of the shape t
 def Dir.sees(+ds: List<&2, Blk>, +a: Nat, +t: Sh, +es: List<&2, El>) -> Data:
@@ -280,12 +287,30 @@ def Dir.sees(+ds: List<&2, Blk>, +a: Nat, +t: Sh, +es: List<&2, El>) -> Data:
 def Flat.end(+f: Nt.Wd) -> Nat:
   Nat.mul(Nt.Flat.pages(f), Nt.Page.words())
 
+# the word 0 says where the blocks ds end
+def Ends.at(+ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
+  Sp.Alt(Sp.And(Is(ws, 0n, Nt.Wd.num{0n}), {ds == Nil{} : List<&2, Blk>}), Is(ws, 0n, Nt.Wd.num{Dir.end(ds)}))
+
+# the words 2 and 3 say where the gap is that new blocks use, or that there is none
+def Gap.at(+ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
+  Sp.Alt(Sp.And(Is(ws, 2n, Nt.Wd.num{0n}), Is(ws, 3n, Nt.Wd.num{0n})),
+    Hp.Ex(Nat, b => Hp.Ex(Nat, n => Sp.And(Dir.has(ds, b, Gap{n}), Sp.And(Is(ws, 2n, Nt.Wd.num{b}), Is(ws, 3n, Nt.Wd.num{2n+Nat.add(n, b)}))))))
+
+def Num.at(+ws: List<&2, Nt.Wd>, +i: Nat) -> Data:
+  Hp.Ex(Nat, n => Sp.And(Is(ws, i, Nt.Wd.num{n}), {Nt.Nat.fits(n) == True{} : Bool}))
+
+def Rest.at(+ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
+  Sp.And(Gap.at(ds, ws), Sp.And(Num.at(ws, 4n), Sp.And(Num.at(ws, 5n), Num.at(ws, 6n))))
+
+def Marks.at(+ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
+  Sp.And(Ends.at(ds, ws), Rest.at(ds, ws))
+
 # the word f is the memory of arrays with the blocks ds, of at most max pages
 def Flat.is(+f: Nt.Wd, +ds: List<&2, Blk>, +max: Nat) -> Data:
   +ws = Nt.Flat.ws(f)
   +pages = Nt.Flat.pages(f)
   +end = Flat.end(f)
-  Sp.And(Dir.in(ds, ws), Sp.And(Sp.Alt(Sp.And(Is(ws, 0n, Nt.Wd.num{0n}), {ds == Nil{} : List<&2, Blk>}), Is(ws, 0n, Nt.Wd.num{Dir.end(ds)})),
+  Sp.And(Dir.in(ds, ws), Sp.And(Marks.at(ds, ws),
     Sp.And(Sp.Alt(Sp.And(Is(ws, 1n, Nt.Wd.num{0n}), {pages == 1n : Nat}), Is(ws, 1n, Nt.Wd.num{end})),
       Sp.And(Sp.Le(Dir.end(ds), end), Sp.And(Sp.Le(1n, pages), Sp.Le(pages, max))))))
 
@@ -304,6 +329,10 @@ def Blk.after(x: Blk, y: Blk) -> Data:
   match x y:
     case Blk{t, k, +es, +us} Blk{u, j, +fs, +vs}:
       Sp.And(Sp.And({t == u : Sh}, {k == j : Nat}), Olds.after(es, us, vs, fs))
+    case Gap{n} Gap{m}:
+      {n == m : Nat}
+    case _ _:
+      Empty
 
 def Blks.after(ds: List<&2, Blk>, xs: List<&2, Blk>) -> Data:
   match ds xs:
@@ -314,13 +343,24 @@ def Blks.after(ds: List<&2, Blk>, xs: List<&2, Blk>) -> Data:
     case _ _:
       Empty
 
+def Blk.is_gap(x: Blk) -> Bool:
+  match x:
+    case Blk{_, _, _, _}:
+      False{}
+    case Gap{_}:
+      True{}
+
+# xs has the block x at b, perhaps with some more versions
+def Later(+x: Blk, +b: Nat, +xs: List<&2, Blk>) -> Data:
+  Hp.Ex(Blk, y => Sp.And(Dir.has(xs, b, y), Blk.after(x, y)))
+
 # xs has the versions of ds, and perhaps new blocks and versions
-def Dir.after(+ds: List<&2, Blk>, xs: List<&2, Blk>) -> Data:
-  match xs:
+def Dir.after(ds: List<&2, Blk>, +xs: List<&2, Blk>) -> Data:
+  match ds:
     case Nil{}:
-      Blks.after(ds, Nil{})
+      Unit
     case Con{+x, +rest}:
-      Sp.Alt(Blks.after(ds, Con{x, rest}), Dir.after(ds, rest))
+      Sp.And(Sp.Alt({Blk.is_gap(x) == True{} : Bool}, Later(x, Dir.end(rest), xs)), Dir.after(rest, xs))
 
 # Arrays
 # ------

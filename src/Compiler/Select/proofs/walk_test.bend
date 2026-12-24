@@ -498,7 +498,7 @@ def Kept(+v: Fl.Val, +w: Nt.Wd) -> Data:
 def Keep(+w: Nt.Wd, +r: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
   When(T1(Nt.Test.data{}, w), Nt.Exp.if.run(T1(Nt.Test.arr{}, w), Nil1(), r))
 
-def kind.ptr(t: Sl.Tree, f: Bool, +c: Nt.Cell, +d: Bool, +a: Nat, +s: Nat, +j: Nat, h: {A.Wd.is_arr(Sv.Ad.word(t, Sv.Ad{a, s, j, f}, Nt.Wd.ptr{c, d, a})) == False{} : Bool}) -> Rw.Is.ptr(Sv.Ad.word(t, Sv.Ad{a, s, j, f}, Nt.Wd.ptr{c, d, a})):
+def kind.ptr(t: Sl.Tree, f: Bool, +c: Nt.Cell, +d: Bool, +a: Nat, +s: Nat, +j: Nat, h: {Gc.Wd.is_arr(Sv.Ad.word(t, Sv.Ad{a, s, j, f}, Nt.Wd.ptr{c, d, a})) == False{} : Bool}) -> Rw.Is.ptr(Sv.Ad.word(t, Sv.Ad{a, s, j, f}, Nt.Wd.ptr{c, d, a})):
   match t f:
     case Sl.Tree.none{} +g:
       (c, (d, (a, {==})))
@@ -511,7 +511,7 @@ def kind.ptr(t: Sl.Tree, f: Bool, +c: Nt.Cell, +d: Bool, +a: Nat, +s: Nat, +j: N
     case Sl.Tree.node{} False{}:
       (c, (d, (a, {==})))
 
-def cell.ptr(t: Nt.Cell, +d: Bool, p: Sv.Ad, h: {A.Wd.is_arr(Sv.Cell.word(t, d, p)) == False{} : Bool}) -> Rw.Is.ptr(Sv.Cell.word(t, d, p)):
+def cell.ptr(t: Nt.Cell, +d: Bool, p: Sv.Ad, h: {Gc.Wd.is_arr(Sv.Cell.word(t, d, p)) == False{} : Bool}) -> Rw.Is.ptr(Sv.Cell.word(t, d, p)):
   match t p:
     case Nt.Cell.ctor{+k, +n} Sv.Ad{+a, +s, +j, +f}:
       kind.ptr(Sl.Tree.if(d, Sl.Tree.of(k, n)), f, Nt.Cell.ctor{k, n}, d, a, s, j, h)
@@ -527,30 +527,30 @@ def cell.ptr(t: Nt.Cell, +d: Bool, p: Sv.Ad, h: {A.Wd.is_arr(Sv.Cell.word(t, d, 
       (Nt.Cell.frame{}, (d, (a, {==})))
 
 # the same for the word of a value
-def scalar.is(+w: Nt.Wd, d: {Nt.Wd.is_data(w) == True{} : Bool}, p: {Gc.Wd.is_plain(w) == True{} : Bool}, n: {A.Wd.is_arr(w) == False{} : Bool}) -> {A.Wd.is_scalar(w) == True{} : Bool}:
-  K.and.i(Nt.Wd.is_data(w), Gc.Wd.is_plain(w) && Bool.not(A.Wd.is_arr(w)), d, K.and.i(Gc.Wd.is_plain(w), Bool.not(A.Wd.is_arr(w)), p, (%Equal.sym(Bool, A.Wd.is_arr(w), False{}, n) : {Bool.not(_) == True{} : Bool}; {==})))
+def scalar.is(+w: Nt.Wd, d: {Nt.Wd.is_data(w) == True{} : Bool}, p: {Gc.Wd.is_plain(w) == True{} : Bool}, n: {Gc.Wd.is_arr(w) == False{} : Bool}) -> {A.Wd.is_scalar(w) == True{} : Bool}:
+  K.and.i(Nt.Wd.is_data(w), Gc.Wd.is_plain(w) && Bool.not(Gc.Wd.is_arr(w)), d, K.and.i(Gc.Wd.is_plain(w), Bool.not(Gc.Wd.is_arr(w)), p, (%Equal.sym(Bool, Gc.Wd.is_arr(w), False{}, n) : {Bool.not(_) == True{} : Bool}; {==})))
 
-def leaf.scalar.of(-m: List<&2, Nt.Wd>, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, -u: Nt.Wd, +w: Nt.Wd, h: Gc.Holds(Gc.Tree.leaf{u}, m, new, old, w), d: {Nt.Wd.is_data(w) == True{} : Bool}, n: {A.Wd.is_arr(w) == False{} : Bool}) -> {A.Wd.is_scalar(w) == True{} : Bool}:
+def leaf.scalar.of(-m: List<&2, Nt.Wd>, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, -u: Nt.Wd, +w: Nt.Wd, h: Gc.Holds(Gc.Tree.leaf{u}, m, new, old, w), d: {Nt.Wd.is_data(w) == True{} : Bool}, n: {Gc.Wd.is_arr(w) == False{} : Bool}) -> {A.Wd.is_scalar(w) == True{} : Bool}:
   (_, p) = h
   scalar.is(w, d, p, n)
 
-def leaf.scalar(h: Ss.Here, +u: Nt.Wd, +w: Nt.Wd, +holds: Ss.Here.holds(h, Gc.Tree.leaf{u}, w), +d: {Nt.Wd.is_data(w) == True{} : Bool}, +n: {A.Wd.is_arr(w) == False{} : Bool}) -> {A.Wd.is_scalar(w) == True{} : Bool}:
+def leaf.scalar(h: Ss.Here, +u: Nt.Wd, +w: Nt.Wd, +holds: Ss.Here.holds(h, Gc.Tree.leaf{u}, w), +d: {Nt.Wd.is_data(w) == True{} : Bool}, +n: {Gc.Wd.is_arr(w) == False{} : Bool}) -> {A.Wd.is_scalar(w) == True{} : Bool}:
   match h:
     case Ss.Here{+m, _, _, +new, +old}:
       leaf.scalar.of(m, new, old, u, w, Ah.leaf(u, m, new, old, w, holds), d, n)
 
-def tree.shape(z: Gc.Tree, h: Ss.Here, +w: Nt.Wd, +holds: Ss.Here.holds(h, z, w), +p: Sv.Ad, +e: {w == Sv.Tree.word(z, p) : Nt.Wd}, +whole: Ss.T(Nd.Is.whole(z)), +d: {Nt.Wd.is_data(w) == True{} : Bool}, +n: {A.Wd.is_arr(w) == False{} : Bool}) -> Gc.Alt({A.Wd.is_scalar(w) == True{} : Bool}, Rw.Is.ptr(w)):
+def tree.shape(z: Gc.Tree, h: Ss.Here, +w: Nt.Wd, +holds: Ss.Here.holds(h, z, w), +p: Sv.Ad, +e: {w == Sv.Tree.word(z, p) : Nt.Wd}, +whole: Ss.T(Nd.Is.whole(z)), +d: {Nt.Wd.is_data(w) == True{} : Bool}, +n: {Gc.Wd.is_arr(w) == False{} : Bool}) -> Gc.Alt({A.Wd.is_scalar(w) == True{} : Bool}, Rw.Is.ptr(w)):
   match z:
     case Gc.Tree.leaf{+u}:
       Inl{leaf.scalar(h, u, w, holds, d, n)}
     case Gc.Tree.cell{+t, +b, +zs}:
-      Inr{(%Equal.sym(Nt.Wd, w, Sv.Cell.word(t, b, p), e) : Rw.Is.ptr(_); cell.ptr(t, b, p, (%e : {A.Wd.is_arr(_) == False{} : Bool}; n)))}
+      Inr{(%Equal.sym(Nt.Wd, w, Sv.Cell.word(t, b, p), e) : Rw.Is.ptr(_); cell.ptr(t, b, p, (%e : {Gc.Wd.is_arr(_) == False{} : Bool}; n)))}
     case Gc.Tree.nil{}:
       K.ff(Gc.Alt({A.Wd.is_scalar(w) == True{} : Bool}, Rw.Is.ptr(w)), whole)
     case Gc.Tree.con{+a, +b}:
       K.ff(Gc.Alt({A.Wd.is_scalar(w) == True{} : Bool}, Rw.Is.ptr(w)), whole)
 
-def test.arr(w: Nt.Wd, h: {Nt.Wd.is_data(w) == True{} : Bool}) -> {T1(Nt.Test.arr{}, w) == Some{A.Wd.is_arr(w)} : Maybe<&2, Bool>}:
+def test.arr(w: Nt.Wd, h: {Nt.Wd.is_data(w) == True{} : Bool}) -> {T1(Nt.Test.arr{}, w) == Some{Gc.Wd.is_arr(w)} : Maybe<&2, Bool>}:
   match w:
     case Nt.Wd.ptr{_, _, _}:
       {==}
@@ -577,23 +577,23 @@ def test.arr(w: Nt.Wd, h: {Nt.Wd.is_data(w) == True{} : Bool}) -> {T1(Nt.Test.ar
     case Nt.Wd.exp{_}:
       {==}
     case Nt.Wd.none{}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.none{}) == Some{A.Wd.is_arr(Nt.Wd.none{})} : Maybe<&2, Bool>}, h)
+      K.ff({T1(Nt.Test.arr{}, Nt.Wd.none{}) == Some{Gc.Wd.is_arr(Nt.Wd.none{})} : Maybe<&2, Bool>}, h)
     case Nt.Wd.hdr{+a, +b}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.hdr{a, b}) == Some{A.Wd.is_arr(Nt.Wd.hdr{a, b})} : Maybe<&2, Bool>}, h)
+      K.ff({T1(Nt.Test.arr{}, Nt.Wd.hdr{a, b}) == Some{Gc.Wd.is_arr(Nt.Wd.hdr{a, b})} : Maybe<&2, Bool>}, h)
     case Nt.Wd.fwd{+a}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.fwd{a}) == Some{A.Wd.is_arr(Nt.Wd.fwd{a})} : Maybe<&2, Bool>}, h)
+      K.ff({T1(Nt.Test.arr{}, Nt.Wd.fwd{a}) == Some{Gc.Wd.is_arr(Nt.Wd.fwd{a})} : Maybe<&2, Bool>}, h)
     case Nt.Wd.adr{+a}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.adr{a}) == Some{A.Wd.is_arr(Nt.Wd.adr{a})} : Maybe<&2, Bool>}, h)
+      K.ff({T1(Nt.Test.arr{}, Nt.Wd.adr{a}) == Some{Gc.Wd.is_arr(Nt.Wd.adr{a})} : Maybe<&2, Bool>}, h)
     case Nt.Wd.num{+a}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.num{a}) == Some{A.Wd.is_arr(Nt.Wd.num{a})} : Maybe<&2, Bool>}, h)
+      K.ff({T1(Nt.Test.arr{}, Nt.Wd.num{a}) == Some{Gc.Wd.is_arr(Nt.Wd.num{a})} : Maybe<&2, Bool>}, h)
     case Nt.Wd.arr{_, _, _}:
       {==}
     case Nt.Wd.flat{+a, +b}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.flat{a, b}) == Some{A.Wd.is_arr(Nt.Wd.flat{a, b})} : Maybe<&2, Bool>}, h)
+      K.ff({T1(Nt.Test.arr{}, Nt.Wd.flat{a, b}) == Some{Gc.Wd.is_arr(Nt.Wd.flat{a, b})} : Maybe<&2, Bool>}, h)
     case Nt.Wd.slot{+a, +b}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.slot{a, b}) == Some{A.Wd.is_arr(Nt.Wd.slot{a, b})} : Maybe<&2, Bool>}, h)
+      K.ff({T1(Nt.Test.arr{}, Nt.Wd.slot{a, b}) == Some{Gc.Wd.is_arr(Nt.Wd.slot{a, b})} : Maybe<&2, Bool>}, h)
     case Nt.Wd.raw{+a}:
-      K.ff({T1(Nt.Test.arr{}, Nt.Wd.raw{a}) == Some{A.Wd.is_arr(Nt.Wd.raw{a})} : Maybe<&2, Bool>}, h)
+      K.ff({T1(Nt.Test.arr{}, Nt.Wd.raw{a}) == Some{Gc.Wd.is_arr(Nt.Wd.raw{a})} : Maybe<&2, Bool>}, h)
 
 def run.inj(ok: Bool, +a: Bool, +b: Bool, e: {Nt.Test.run.if(ok, Some{a}) == Some{b} : Maybe<&2, Bool>}) -> {a == b : Bool}:
   match ok:
@@ -608,7 +608,7 @@ def data.word(+w: Nt.Wd, +b: Bool, e: {T1(Nt.Test.data{}, w) == Some{b} : Maybe<
 def keep(+v: Fl.Val, +w: Nt.Wd, +h: Ss.Here, +a: Sv.Ad, +ew: {w == Sv.Val.word(v, a) : Nt.Wd}, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +r: Maybe<&2, Nt.Wd>) -> Says(Keep(w, r), r, Kept(v, w)):
   +ed = {(%Equal.sym(Nt.Wd, w, Sv.Val.word(v, a), ew) : {T1(Nt.Test.data{}, _) == Some{Fl.Val.is_data(v)} : Maybe<&2, Bool>}; Sv.test.data(v, a, term, good)) : {T1(Nt.Test.data{}, w) == Some{Fl.Val.is_data(v)} : Maybe<&2, Bool>}}
   when(Fl.Val.is_data(v), T1(Nt.Test.data{}, w), Nt.Exp.if.run(T1(Nt.Test.arr{}, w), Nil1(), r), r, Kept(v, w), ed, +d =>
-    pick(A.Wd.is_arr(w), T1(Nt.Test.arr{}, w), Nil1(), r, r, Kept(v, w), test.arr(w, data.word(w, Fl.Val.is_data(v), ed, d)), _ => Inl{{==}}, n =>
+    pick(Gc.Wd.is_arr(w), T1(Nt.Test.arr{}, w), Nil1(), r, r, Kept(v, w), test.arr(w, data.word(w, Fl.Val.is_data(v), ed, d)), _ => Inl{{==}}, n =>
       Inr{((d, (data.word(w, Fl.Val.is_data(v), ed, d), tree.shape(Re.Tree.of(v), h, w, holds, a, ew, Mk.tree.whole(v), data.word(w, Fl.Val.is_data(v), ed, d), n))), {==})}))
 
 def kept.exp(h: Ss.Here, +a: Nt.Exp, +x: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +ga: {Nt.State.exp(Ss.Here.state(h), a, ls) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(Ss.Here.state(h), Sl.Exp.kept(a, x), ls) == Keep(w, Nt.State.exp(Ss.Here.state(h), x, ls)) : Maybe<&2, Nt.Wd>}:

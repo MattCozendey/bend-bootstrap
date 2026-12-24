@@ -83,6 +83,8 @@ def deep.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +ea: List<&2,
       +n = Nt.Flat.size(k)
       +e = {Equal.trans(Nat, A.Els.len(ea), A.Els.len(es), Nt.Flat.size(j), Ae.vers.len(A.Sh.r(u), us, es, A.Block.first(A.Sh.r(u), Nt.Flat.size(j), b), a, ea, at), len) : {A.Els.len(ea) == Nt.Flat.size(j) : Nat}}
       K.le.trans(k, j, Nt.Flat.depth(), le.of(k, j, (%e : Sp.Le(n, _); K.le.trans(n, Nat.add(n, s), A.Els.len(ea), K.le.add(n, s), le))), deep)
+    case A.Gap{_} _:
+      K.none.some(List<&2, A.El>, Sp.Le(k, Nt.Flat.depth()), ea, at)
 
 def deep.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.El>, +k: Nat, +s: Nat, +flat: A.Flat.is(f, ds, max), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), sees: A.Dir.sees(ds, a, t, ea)) -> Sp.Le(k, Nt.Flat.depth()):
   (+b, (+x, (has, (_, at0)))) = sees

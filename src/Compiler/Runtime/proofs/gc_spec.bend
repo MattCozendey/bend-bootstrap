@@ -143,16 +143,25 @@ def Wd.is_plain(w: Nt.Wd) -> Bool:
       False{}
     case Nt.Wd.flat{_, _}:
       False{}
+    case Nt.Wd.arr{a, _, _}:
+      Nt.Nat.fits8(a)
     case _:
       True{}
 
-# the words from the address a on are the leaves xs
+def Wd.is_arr(w: Nt.Wd) -> Bool:
+  match w:
+    case Nt.Wd.arr{_, _, _}:
+      True{}
+    case _:
+      False{}
+
+# the words from the address a on are the leaves xs, and no flat arrays
 def Holds.leaves(xs: Tree, +m: List<&2, Nt.Wd>, +a: Nat) -> Data:
   match xs:
     case Tree.nil{}:
       Unit
     case Tree.con{Tree.leaf{w}, rest}:
-      And({w == Nt.Mem.get(m, a) : Nt.Wd}, Holds.leaves(rest, m, 1n+a))
+      And({w == Nt.Mem.get(m, a) : Nt.Wd}, And({Wd.is_arr(w) == False{} : Bool}, Holds.leaves(rest, m, 1n+a)))
     case _:
       Empty
 
@@ -494,39 +503,6 @@ law start:
   for +q: Lim
   for grants: Lim.grants(y, q, max, oks)
   And(Heap(y, Start.state(y, max, oks), Start.regs(y), Nil{}, Nil{}), Lim.fits(y, q, Start.state(y, max, oks), Start.regs(y)))
-
-# LAW: when a function f of n words asks for a words of room, it goes on with
-# words that hold the same trees, and with the room; or the run ends with the
-# status that says that there is no more memory, which the bounds of
-# Lim.most exclude. The end is the same for each number of steps p that is
-# large enough
-law collect:
-  for +y: Rt.Layout
-  for +fine: Layout.fine(y)
-  for +fs: List<&2, Nt.Fun>
-  for +linked: Funs.in(Rt.Runtime.funs.of(y), fs)
-  for +s: Nt.State
-  for +r: Regs
-  for +new: List<&2, Spot>
-  for +old: List<&2, Spot>
-  for +heap: Heap(y, s, r, new, old)
-  for +n: Nat
-  for few: Le(n, Roots.most())
-  for +ws: List<&2, Nt.Wd>
-  for all: {List.length(&2, Nt.Wd, ws) == n : Nat}
-  for +xs: Tree
-  for +holds: Holds.all(xs, State.mem(s), new, old, ws)
-  for +a: Nat
-  for small: Le(a, U32.to_nat(Ask.most()))
-  for +f: Nt.Fn
-  for +q: Lim
-  for +fits: Lim.fits(y, q, s, r)
-  for +asks: Lim.asks(q, xs, a)
-  exs e: End
-  End.is(y, e, xs, a, q, s) &
-    (@+p: Nat -> Runs(p, State.max(s),
-      Fn.run(1n+p, Nt.Fn.rt{Sl.Rt.collect(n)}, List.append(&2, Nt.Wd, ws, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}]), s, fs),
-      End.collected(e, p, f, fs)))
 
 # LAW: the host gets an address with room for its b bytes and, past them, for
 # the cells of the list of them, and Reg.next holds the same tree; or it gets

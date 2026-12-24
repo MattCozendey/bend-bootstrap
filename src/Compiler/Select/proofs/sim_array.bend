@@ -58,7 +58,7 @@ def fit.of(+f: Nt.Wd, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +top: Nat, +ma
 def fit(+m: List<&2, Nt.Wd>, +max: Nat, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Gc.Tree, +hm: Gc.Le(max, U32.to_nat(Gc.Pages.most())), flats: Ah.Flats(m, max), dir: Ah.Dir.of(m, ds), +h: A.Arr(ds, a, s, k, z)) ->
   {Nt.Wd.fit(Nt.Wd.arr{a, s, k}) == Some{Nt.Wd.arr{a, s, k}} : Maybe<&2, Nt.Wd>}:
   (+es, flat) = flats
-  (+top, one) = dir
+  (+top, (_, one)) = dir
   +f = Nt.Mem.get(m, Nt.Flat.at())
   fit.of(f, ds, es, top, max, a, s, k, z, hm, flat, one, h)
 

@@ -127,7 +127,7 @@ def leaf.of(+ds: List<&2, A.Blk>, x: Gc.Tree, w: Nt.Wd, s: {A.Wd.is_scalar(w) ==
     case Gc.Tree.con{+y, +ys} +w0 _ e:
       Empty.absurd({Gc.Tree.con{y, ys} == Gc.Tree.leaf{w0} : Gc.Tree}, e)
     case Gc.Tree.cell{+t, +d, +xs} Nt.Wd.arr{+a, +b, +c} s0 _:
-      K.ff({Gc.Tree.cell{t, d, xs} == Gc.Tree.leaf{Nt.Wd.arr{a, b, c}} : Gc.Tree}, s0)
+      K.ff({Gc.Tree.cell{t, d, xs} == Gc.Tree.leaf{Nt.Wd.arr{a, b, c}} : Gc.Tree}, K.and.r(Nt.Nat.fits8(a), False{}, s0))
     case Gc.Tree.cell{+t, +d, +xs} Nt.Wd.ptr{+p0, +p1, +p2} _ e0:
       Empty.absurd({Gc.Tree.cell{t, d, xs} == Gc.Tree.leaf{Nt.Wd.ptr{p0, p1, p2}} : Gc.Tree}, e0)
     case Gc.Tree.cell{+t, +d, +xs} Nt.Wd.ctor{+a} _ e0:
@@ -435,7 +435,7 @@ def open.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Gc
       Gc.And({Nt.Cell.ctor{k, _} == Nt.Cell.frame{} : Nt.Cell}, Gc.And({a == Rt.Bottom.frame() : Nat}, Gc.And({Gc.Tree.count(ys) == 2n : Nat}, Gc.Holds.leaves(ys, m, a)))))); cs))))))
 
 def ptr.arr(-G: Data, +t: Nt.Cell, +d: Bool, +a: Nat, +b: Nat, +c: Nat, +i: Nat, e: {Nt.Wd.ptr{t, d, a} == Nt.Wd.arr{b, c, i} : Nt.Wd}) -> G:
-  K.ff(G, Equal.cong(Nt.Wd, Bool, w => A.Wd.is_arr(w), Nt.Wd.ptr{t, d, a}, Nt.Wd.arr{b, c, i}, e))
+  K.ff(G, Equal.cong(Nt.Wd, Bool, w => Gc.Wd.is_arr(w), Nt.Wd.ptr{t, d, a}, Nt.Wd.arr{b, c, i}, e))
 
 def open.cell(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fit: Gc.Regs.fit(y, r, new, old), +t: Nt.Cell, +d: Bool, +xs: Gc.Tree, +k: List<&2, Word(8n)>, +n: Nat, +e: Bool, +a: Nat,
   h: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, xs}, m, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, e, a}), Ah.Cell(t, d, xs, m, new, old, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, e, a}))) -> Open(y, m, r, t, d, xs, k, n, e, a):

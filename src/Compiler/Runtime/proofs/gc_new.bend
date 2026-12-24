@@ -176,7 +176,7 @@ def leaves.at(xs: Sp.Tree, +m: List<&2, Nt.Wd>, +a: Nat, i: Nat, +x: Sp.Tree, h:
     case Sp.Tree.con{Sp.Tree.leaf{+w}, _} 0n Tuple{e, _}:
       %K.some.inj(Sp.Tree, Sp.Tree.leaf{w}, x, at) : {_ == Sp.Tree.leaf{Nt.Mem.get(m, a)} : Sp.Tree}
       Equal.cong(Nt.Wd, Sp.Tree, v => Sp.Tree.leaf{v}, w, Nt.Mem.get(m, a), e)
-    case Sp.Tree.con{Sp.Tree.leaf{_}, +rest} 1n+(+p) Tuple{_, t}:
+    case Sp.Tree.con{Sp.Tree.leaf{_}, +rest} 1n+(+p) Tuple{_, Tuple{_, t}}:
       %K.add.succ(p, a) : {x == Sp.Tree.leaf{Nt.Mem.get(m, _)} : Sp.Tree}
       leaves.at(rest, m, 1n+a, p, x, t, at)
     case Sp.Tree.nil{} +i0 _:

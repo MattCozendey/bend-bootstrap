@@ -23,11 +23,14 @@ import ./arr_get.bend as Ag
 import ./arr_push.bend as Au
 import ./arr_dir.bend as Ad
 import ./arr_one.bend as An1
+import ./arr_half.bend as Afh
 import ./gc_new.bend as Gnw
 import ./gc_mem.bend as Mm
 import ./gc_cells.bend as Gce
 import ./gc_write.bend as Gwr
 import ./gc_enter.bend as Gen
+import ./gc_kept.bend as Ke
+import ./arr_kept.bend as Ak
 import ./gc_input.bend as Gin
 import ./gc_bytes.bend as By
 import ../../Names/impl.bend as Nm
@@ -40,7 +43,7 @@ import ../../Names/impl.bend as Nm
 
 # the memory m has the flat arrays of ds
 def Dir.of(+m: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>) -> Data:
-  Hp.Ex(Nat, max => A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max))
+  Hp.Ex(Nat, max => Sp.And(Sp.Le(max, U32.to_nat(Sp.Pages.most())), A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max)))
 
 # the flat arrays of m are still in n
 def Grows(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>) -> Data:
@@ -51,12 +54,12 @@ def Grown(+n: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>) -> Data:
   Hp.Ex(List<&2, A.Blk>, es => Sp.And(Dir.of(n, es), A.Dir.after(ds, es)))
 
 def dir.of.same(+m: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, h: Dir.of(m, ds), g: Dir.of(m, es)) -> {ds == es : List<&2, A.Blk>}:
-  (+a, fa) = h
-  (+b, fb) = g
+  (+a, (_, fa)) = h
+  (+b, (_, fb)) = g
   An1.dir.same(Nt.Mem.get(m, Nt.Flat.at()), ds, es, a, b, fa, fb)
 
 def dir.of.move(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +e: {Nt.Mem.get(n, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, h: Dir.of(m, ds)) -> Dir.of(n, ds):
-  %Equal.sym(Nt.Wd, Nt.Mem.get(n, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), e) : Hp.Ex(Nat, max => A.Flat.is(_, ds, max))
+  %Equal.sym(Nt.Wd, Nt.Mem.get(n, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), e) : Hp.Ex(Nat, max => Sp.And(Sp.Le(max, U32.to_nat(Sp.Pages.most())), A.Flat.is(_, ds, max)))
   h
 
 def grows.dir(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, g: Grows(m, n), h: Dir.of(m, ds)) -> Grown(n, ds):
@@ -733,15 +736,27 @@ def Part(+t: Nt.Cell, +x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>,
 def Loaded(+l: Maybe<&2, Nt.Wd>, +t: Nt.Cell, +x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>) -> Data:
   Hp.Ex(Nt.Wd, v => Sp.And({l == Some{v} : Maybe<&2, Nt.Wd>}, Part(t, x, m, new, old, v)))
 
+def fit.eight(b: Bool, -c: Bool, -w: Nt.Wd, h: {Nt.Op.fit(b && c, w) == Some{w} : Maybe<&2, Nt.Wd>}) -> {b == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      K.none.some(Nt.Wd, {False{} == True{} : Bool}, w, h)
+
+# a flat array is at an address of the memory of arrays
+def arr.fits(+m: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, dir: Dir.of(m, ds), h: A.Arr(ds, a, s, k, z)) -> {Nt.Nat.fits8(a) == True{} : Bool}:
+  (+max, (+most, +flat)) = dir
+  fit.eight(Nt.Nat.fits8(a), Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k}, Afh.fit(Nt.Mem.get(m, Nt.Flat.at()), ds, max, a, s, k, z, most, flat, h))
+
 def Raw(+l: Maybe<&2, Nt.Wd>, +t: Nt.Cell, +x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>) -> Data:
   Hp.Ex(Nt.Wd, v => Sp.And({l == Some{v} : Maybe<&2, Nt.Wd>}, Sp.Alt(Sp.Holds(x, m, new, old, v), Sp.And({t == Nt.Cell.frame{} : Nt.Cell}, {x == Sp.Tree.leaf{v} : Sp.Tree}))))
 
-def frame.of(+t: Nt.Cell, +ds: List<&2, A.Blk>, x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, v: Nt.Wd, dir: Dir.of(m, ds), f: {t == Nt.Cell.frame{} : Nt.Cell}, r: A.Rep(ds, x, Sp.Tree.leaf{v})) -> Part(t, x, m, new, old, v):
+def frame.of(+t: Nt.Cell, +ds: List<&2, A.Blk>, x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, v: Nt.Wd, +dir: Dir.of(m, ds), f: {t == Nt.Cell.frame{} : Nt.Cell}, r: A.Rep(ds, x, Sp.Tree.leaf{v})) -> Part(t, x, m, new, old, v):
   match x v r:
     case Sp.Tree.leaf{+u} +w e:
       Inr{(f, (%Equal.sym(Nt.Wd, u, w, e) : {Sp.Tree.leaf{_} == Sp.Tree.leaf{w} : Sp.Tree}; {==}))}
     case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.arr{+a, +s, +k} +r0:
-      Inl{Inr{(ds, (dir, (Sp.Tree.leaf{Nt.Wd.arr{a, s, k}}, (r0, ({==}, {==})))))}}
+      Inl{Inr{(ds, (dir, (Sp.Tree.leaf{Nt.Wd.arr{a, s, k}}, (r0, ({==}, arr.fits(m, ds, a, s, k, Sp.Tree.cell{t1, d, xs}, dir, r0))))))}}
     case Sp.Tree.nil{} +w e0:
       Empty.absurd(Part(t, Sp.Tree.nil{}, m, new, old, w), e0)
     case Sp.Tree.con{+x1, +xs} +w e0:
@@ -1027,27 +1042,36 @@ def asks.less(q: Sp.Lim, +xs: Sp.Tree, +ys: Sp.Tree, +a: Nat, less: Less(xs, ys)
     case Sp.Lim.most{+l, +k} Tuple{_, le} Tuple{l1, l2}:
       (K.le.trans(Sp.Tree.words(ys), Sp.Tree.words(xs), l, le, l1), l2)
 
-# gc_heap.bend, Turned.is
-def Turned.is(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +fl: Nt.Wd, +xs: Sp.Tree, +n: Nat, +a: Nat, e: Hp.Turned) -> Data:
+# m has flat arrays, in at most max pages
+def Flats(+m: List<&2, Nt.Wd>, +max: Nat) -> Data:
+  Hp.Ex(List<&2, A.Blk>, ds => A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max))
+
+# gc_kept.bend, Turned.is, without the arrays from before
+def Turned.is(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +xs: Sp.Tree, +n: Nat, +a: Nat, e: Hp.Turned) -> Data:
   match e:
     case Hp.Turned.goes{+ws, +m, +r, +g, +new, +old}:
       Sp.And(Hp.Live(y, q, max, r, g, new, old), Sp.And(Holds.all(xs, m, new, old, ws),
-        Sp.And({List.length(&2, Nt.Wd, ws) == n : Nat}, Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.Regs.room(r, a)))))
+        Sp.And({List.length(&2, Nt.Wd, ws) == n : Nat}, Sp.And(Flats(m, max), Sp.Regs.room(r, a)))))
     case Hp.Turned.full{_}:
       {Hp.Lim.is_none(q) == True{} : Bool}
 
-def turned.raw(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +fl: Nt.Wd, +xs: Sp.Tree, +n: Nat, +a: Nat, e: Hp.Turned, h: Hp.Turned.is(y, q, max, fl, xs, n, a, e)) -> Turned.is(y, q, max, fl, xs, n, a, e):
+def turned.raw(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +ds: List<&2, A.Blk>, +xs: Sp.Tree, +n: Nat, +a: Nat, e: Hp.Turned, h: Ke.Turned.is(y, q, max, ds, xs, n, a, e)) -> Turned.is(y, q, max, xs, n, a, e):
   match e h:
-    case Hp.Turned.goes{+ws, +m, +r, +g, +new, +old} Tuple{live, Tuple{p, rest}}:
-      (live, (all.of(xs, m, new, old, ws, p), rest))
+    case Hp.Turned.goes{+ws, +m, +r, +g, +new, +old} Tuple{live, Tuple{p, Tuple{len, Tuple{Tuple{+es, Tuple{flat, _}}, room}}}}:
+      (live, (all.of(xs, m, new, old, ws, p), (len, ((es, flat), room))))
     case Hp.Turned.full{_} h0:
       h0
 
-def turned.rep(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +m0: List<&2, Nt.Wd>, +xs: Sp.Tree, +ys: Sp.Tree, +n: Nat, +a: Nat, +ds: List<&2, A.Blk>, d: Dir.of(m0, ds), r: A.Rep(ds, xs, ys), e: Hp.Turned, h: Hp.Turned.is(y, q, max, Nt.Mem.get(m0, Nt.Flat.at()), ys, n, a, e)) ->
-  Turned.is(y, q, max, Nt.Mem.get(m0, Nt.Flat.at()), xs, n, a, e):
+def flat.dir(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, h: A.Flat.is(f, ds, max)) -> A.Dir.in(ds, Nt.Flat.ws(f)):
+  (in, _) = h
+  in
+
+def turned.rep(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +m0: List<&2, Nt.Wd>, +xs: Sp.Tree, +ys: Sp.Tree, +n: Nat, +a: Nat, +ds: List<&2, A.Blk>, +flat0: A.Flat.is(Nt.Mem.get(m0, Nt.Flat.at()), ds, max), r: A.Rep(ds, xs, ys), e: Hp.Turned, h: Ke.Turned.is(y, q, max, ds, ys, n, a, e)) ->
+  Turned.is(y, q, max, xs, n, a, e):
   match e h:
-    case Hp.Turned.goes{+ws, +m, +r1, +g, +new, +old} Tuple{live, Tuple{p, Tuple{len, Tuple{+fl, room}}}}:
-      (live, (rep.all(xs, ys, ds, m, new, old, ws, dir.of.move(m0, m, ds, fl, d), r, p), (len, (fl, room))))
+    case Hp.Turned.goes{+ws, +m, +r1, +g, +new, +old} Tuple{live, Tuple{p, Tuple{len, Tuple{Tuple{+es, Tuple{+flat, kept}}, room}}}}:
+      +f0 = Nt.Mem.get(m0, Nt.Flat.at())
+      (live, (rep.all(xs, ys, es, m, new, old, ws, (max, (most, flat)), Ak.rep.kept(ds, es, xs, ys, Nt.Flat.ws(f0), flat.dir(f0, ds, max, flat0), kept, r), p), (len, ((es, flat), room))))
     case Hp.Turned.full{_} h0:
       h0
 
@@ -1077,28 +1101,41 @@ def input.rep(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m0: List<&2, Nt.Wd>, +x: Sp
       h0
 
 def Enters(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree) -> Type:
-  Sigma<&1, &1, Hp.Turned, e => Sigma<&1, &1, Nat, k => Sigma<&1, &1, Turned.is(y, q, max, Nt.Mem.get(m, Nt.Flat.at()), xs, n, 1n+a, e), u => Sigma<&1, &1, Sp.Le(k, 2n), l =>
+  Sigma<&1, &1, Hp.Turned, e => Sigma<&1, &1, Nat, k => Sigma<&1, &1, Turned.is(y, q, max, xs, n, 1n+a, e), u => Sigma<&1, &1, Sp.Le(k, 2n), l =>
     Sigma<&1, &1, (@+p: Nat -> Sp.Runs(p, max, Sp.Fn.run(Nat.add(k, p), f, ws, Hp.State.of(m, r, g), fs), Hp.Turned.code(e, p, c, fs))), v =>
       (@+p: Nat -> Sp.Lt(p, k) -> {Sp.Fn.run(p, f, ws, Hp.State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res})>>>>>
 
-def enters.map(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +ys: Sp.Tree,
-  up: @+e: Hp.Turned -> Hp.Turned.is(y, q, max, Nt.Mem.get(m, Nt.Flat.at()), ys, n, 1n+a, e) -> Turned.is(y, q, max, Nt.Mem.get(m, Nt.Flat.at()), xs, n, 1n+a, e), h: Gen.Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, ys)) -> Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, xs):
+def enters.map(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +ys: Sp.Tree, +ds: List<&2, A.Blk>,
+  up: @+e: Hp.Turned -> Ke.Turned.is(y, q, max, ds, ys, n, 1n+a, e) -> Turned.is(y, q, max, xs, n, 1n+a, e), h: Gen.Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, ys, ds)) -> Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, xs):
   (+e, (+k, (t, (l, (u, v))))) = h
   (e, (k, (up(e, t), (l, (u, v)))))
 
-def enter.raw(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +f: Nt.Fn, +n: Nat, +few: Sp.Le(n, Sp.Roots.most()), +a: Nat, +small: Sp.Le(1n+a, U32.to_nat(Sp.Ask.most())), +c: Nt.Ins, +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n, c)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +xs: Sp.Tree, +holds: Sp.Holds.all(xs, m, new, old, ws), +asks: Sp.Lim.asks(q, xs, 1n+a)) -> Gen.Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, xs):
-  Hp.enter(y, fine, fs, linked, q, max, m, r, g, new, old, live, f, n, few, a, small, c, found, ws, all, xs, holds, asks)
+def enter.raw(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), +f: Nt.Fn, +n: Nat, +few: Sp.Le(n, Sp.Roots.most()), +a: Nat, +small: Sp.Le(1n+a, U32.to_nat(Sp.Ask.most())), +c: Nt.Ins, +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n, c)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +xs: Sp.Tree, +holds: Sp.Holds.all(xs, m, new, old, ws), +asks: Sp.Lim.asks(q, xs, 1n+a)) -> Gen.Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, xs, ds):
+  Ke.enter(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds, flat, f, n, few, a, small, c, found, ws, all, xs, holds, asks)
 
-def enter.each(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +f: Nt.Fn, +n: Nat, +few: Sp.Le(n, Sp.Roots.most()), +a: Nat, +small: Sp.Le(1n+a, U32.to_nat(Sp.Ask.most())), +c: Nt.Ins, +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n, c)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +xs: Sp.Tree, h: Holds.each(xs, m, new, old, ws), +asks: Sp.Lim.asks(q, xs, 1n+a)) -> Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, xs):
+# the arrays that the trees speak of are those of the memory
+def arrays.same(+m: List<&2, Nt.Wd>, +max: Nat, +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), d: Dir.of(m, es)) -> A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), es, max):
+  %dir.of.same(m, ds, es, (max, (most, flat)), d) : A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), _, max)
+  flat
+
+def live.most(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Sp.Le(max, U32.to_nat(Sp.Pages.most())):
+  ((_, (_, (_, (_, h)))), (_, e)) = live
+  %e : Sp.Le(_, U32.to_nat(Sp.Pages.most()))
+  h
+
+def enter.each(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +ds0: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds0, max), +f: Nt.Fn, +n: Nat, +few: Sp.Le(n, Sp.Roots.most()), +a: Nat, +small: Sp.Le(1n+a, U32.to_nat(Sp.Ask.most())), +c: Nt.Ins, +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n, c)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +xs: Sp.Tree, h: Holds.each(xs, m, new, old, ws), +asks: Sp.Lim.asks(q, xs, 1n+a)) -> Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, xs):
   match h:
     case Inl{p}:
-      enters.map(y, fs, q, max, m, r, g, f, n, a, c, ws, xs, xs, +e => t => turned.raw(y, q, max, Nt.Mem.get(m, Nt.Flat.at()), xs, n, 1n+a, e, t), enter.raw(y, fine, fs, linked, q, max, m, r, g, new, old, live, f, n, few, a, small, c, found, ws, all, xs, p, asks))
+      enters.map(y, fs, q, max, m, r, g, f, n, a, c, ws, xs, xs, ds0, +e => t => turned.raw(y, q, max, ds0, xs, n, 1n+a, e, t), enter.raw(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds0, flat, f, n, few, a, small, c, found, ws, all, xs, p, asks))
     case Inr{Tuple{+ds, Tuple{dir, Tuple{+ys, Tuple{+rep, p}}}}}:
-      enters.map(y, fs, q, max, m, r, g, f, n, a, c, ws, xs, ys, +e => t => turned.rep(y, q, max, m, xs, ys, n, 1n+a, ds, dir, rep, e, t), enter.raw(y, fine, fs, linked, q, max, m, r, g, new, old, live, f, n, few, a, small, c, found, ws, all, ys, p, asks.less(q, xs, ys, 1n+a, rep.less(ds, xs, ys, rep), asks)))
+      +most = live.most(y, q, max, r, g, new, old, live)
+      +flat2 = arrays.same(m, max, most, ds0, ds, flat, dir)
+      enters.map(y, fs, q, max, m, r, g, f, n, a, c, ws, xs, ys, ds, +e => t => turned.rep(y, q, max, most, m, xs, ys, n, 1n+a, ds, flat2, rep, e, t), enter.raw(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds, flat2, f, n, few, a, small, c, found, ws, all, ys, p, asks.less(q, xs, ys, 1n+a, rep.less(ds, xs, ys, rep), asks)))
 
-# LAW: gc_heap.bend, enter
-def enter(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +f: Nt.Fn, +n: Nat, +few: Sp.Le(n, Sp.Roots.most()), +a: Nat, +small: Sp.Le(1n+a, U32.to_nat(Sp.Ask.most())), +c: Nt.Ins, +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n, c)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +xs: Sp.Tree, holds: Holds.all(xs, m, new, old, ws), +asks: Sp.Lim.asks(q, xs, 1n+a)) -> Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, xs):
-  enter.each(y, fine, fs, linked, q, max, m, r, g, new, old, live, f, n, few, a, small, c, found, ws, all, xs, all.each(xs, m, new, old, ws, holds), asks)
+# LAW: gc_kept.bend, enter
+def enter(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), flats: Flats(m, max), +f: Nt.Fn, +n: Nat, +few: Sp.Le(n, Sp.Roots.most()), +a: Nat, +small: Sp.Le(1n+a, U32.to_nat(Sp.Ask.most())), +c: Nt.Ins, +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n, c)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +xs: Sp.Tree, holds: Holds.all(xs, m, new, old, ws), +asks: Sp.Lim.asks(q, xs, 1n+a)) -> Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, xs):
+  (+ds, flat) = flats
+  enter.each(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds, flat, f, n, few, a, small, c, found, ws, all, xs, all.each(xs, m, new, old, ws, holds), asks)
 
 def Inputs(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>) -> Type:
   Sigma<&1, &1, Hp.Turned, e => Sigma<&1, &1, Nat, a => Sigma<&1, &1, Nt.State, t => Sigma<&1, &1, Input.is(y, q, max, Nt.Mem.get(m, Nt.Flat.at()), x, bs, a, e), u => Sigma<&1, &1, Hp.Input.run(e, bs, a, t), v =>
@@ -1122,10 +1159,6 @@ def input(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linke
 
 # The memory of arrays
 # --------------------
-
-# m has flat arrays, in at most max pages
-def Flats(+m: List<&2, Nt.Wd>, +max: Nat) -> Data:
-  Hp.Ex(List<&2, A.Blk>, ds => A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max))
 
 def flats.move(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +max: Nat, +e: {Nt.Mem.get(n, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, h: Flats(m, max)) -> Flats(n, max):
   %Equal.sym(Nt.Wd, Nt.Mem.get(n, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), e) : Hp.Ex(List<&2, A.Blk>, ds => A.Flat.is(_, ds, max))
@@ -1185,7 +1218,7 @@ def arr.cell(+ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, h: A.
 def arr.in(z: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +dir: Dir.of(m, ds), +h: A.Arr(ds, a, s, k, z)) -> Holds(z, m, new, old, Nt.Wd.arr{a, s, k}):
   match z:
     case Sp.Tree.cell{+t, +d, +xs}:
-      Inr{(ds, (dir, (Sp.Tree.leaf{Nt.Wd.arr{a, s, k}}, (h, ({==}, {==})))))}
+      Inr{(ds, (dir, (Sp.Tree.leaf{Nt.Wd.arr{a, s, k}}, (h, ({==}, arr.fits(m, ds, a, s, k, Sp.Tree.cell{t, d, xs}, dir, h))))))}
     case Sp.Tree.leaf{+w}:
       K.ff(Holds(Sp.Tree.leaf{w}, m, new, old, Nt.Wd.arr{a, s, k}), arr.cell(ds, a, s, k, Sp.Tree.leaf{w}, h))
     case Sp.Tree.nil{}:

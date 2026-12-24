@@ -10,6 +10,7 @@ import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/num.bend as N
+import ../../shared/wasm/word.bend as W
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/sums.bend as U
 import ../../shared/wasm/frag.bend as Fg
@@ -1217,6 +1218,18 @@ def ptr(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, o: Re.Ok(n, w), e: {Nt.Test.
     case Nt.Wd.arr{+a, +s, +k}:
       K.some.inj(Bool, Fg.Bit(U32.shrn(Lk.Wd.flags(Nt.Wd.arr{a, s, k}), 5n)), b, e)
 
+def hdr.less.bits(a: Word(18n)) -> {U32.is_lt(U32.or(15, U32.shln(U32{W.cat(18n, 14n, a, Word.zero(14n))}, 7n)), 50331648) == True{} : Bool}:
+  match a:
+    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WNil{}}}}}}}}}}}}}}}}}}}:
+      {==}
+
+# the first word of a cell is no flat array
+def hdr.less(+m: Nat, h: {N.fits(18n, m) == True{} : Bool}) -> {U32.is_lt(Em.Kind.hdr(m), 50331648) == True{} : Bool}:
+  %Equal.sym(U32, U32.from_nat(m), U32{N.from(32n, m)}, N.u32.from(m)) : {U32.is_lt(U32.or(15, U32.shln(_, 7n)), 50331648) == True{} : Bool}
+  %N.pad(m, 18n, 14n, h) : {U32.is_lt(U32.or(15, U32.shln(U32{_}, 7n)), 50331648) == True{} : Bool}
+  %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, m)), W.cat(18n, 14n, N.from(18n, m), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, m))) : {U32.is_lt(U32.or(15, U32.shln(U32{_}, 7n)), 50331648) == True{} : Bool}
+  hdr.less.bits(N.from(18n, m))
+
 def arr(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +mk: Nu.Made(n), o: Re.Ok(n, w), e: {Nt.Test.run(Nt.Test.arr{}, w, y) == Some{b} : Maybe<&2, Bool>}) -> {Ft.Has(Lk.Wd.kind(n, w)) == b : Bool}:
   match w:
     case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a}:
@@ -1264,9 +1277,10 @@ def arr(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +mk: Nu.Made(n), o: Re.Ok(n,
     case Nt.Wd.none{}:
       K.none.some(Bool, {Ft.Has(Lk.Wd.kind(n, Nt.Wd.none{})) == b : Bool}, b, e)
     case Nt.Wd.hdr{+c, +f}:
-      K.none.some(Bool, {Ft.Has(Lk.Wd.kind(n, Nt.Wd.hdr{c, f})) == b : Bool}, b, e)
+      (_, u) = o
+      Equal.trans(Bool, Ft.Has(Lk.Wd.kind(n, Nt.Wd.hdr{c, f})), False{}, b, Ft.has.no(Em.Kind.hdr(c), hdr.less(c, u)), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.fwd{+a}:
-      K.none.some(Bool, {Ft.Has(Lk.Wd.kind(n, Nt.Wd.fwd{a})) == b : Bool}, b, e)
+      K.some.inj(Bool, Ft.Has(Lk.Wd.kind(n, Nt.Wd.fwd{a})), b, e)
     case Nt.Wd.adr{+a}:
       K.none.some(Bool, {Ft.Has(Lk.Wd.kind(n, Nt.Wd.adr{a})) == b : Bool}, b, e)
     case Nt.Wd.num{+c}:

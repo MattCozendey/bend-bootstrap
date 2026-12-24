@@ -240,10 +240,10 @@ def leaves.keep(xs: Sp.Tree, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +a: Nat, 
     case Sp.Tree.nil{}:
       Unit{}
     case Sp.Tree.con{Sp.Tree.leaf{+w}, +rest}:
-      (e, t) = h
+      (e, (no, t)) = h
       +k = Sp.Tree.count(rest)
       (Equal.trans(Nt.Wd, w, Nt.Mem.get(m, a), Nt.Mem.get(n, a), e, Equal.sym(Nt.Wd, Nt.Mem.get(n, a), Nt.Mem.get(m, a), words.first(1n+k, m, n, a, K.le.of_zero(k), same))),
-        leaves.keep(rest, m, n, 1n+a, words.rest(k, m, n, a, same), t))
+        (no, leaves.keep(rest, m, n, 1n+a, words.rest(k, m, n, a, same), t)))
     case Sp.Tree.con{Sp.Tree.cell{_, _, _}, _}:
       match h:
     case Sp.Tree.con{Sp.Tree.nil{}, _}:

@@ -74,7 +74,7 @@ def roomy(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h),
 # -----
 
 def scalar.plain(+v: Nt.Wd, h: Ss.T(A.Wd.is_scalar(v))) -> Ss.T(Gc.Wd.is_plain(v)):
-  K.and.l(Gc.Wd.is_plain(v), Bool.not(A.Wd.is_arr(v)), K.and.r(Nt.Wd.is_data(v), Gc.Wd.is_plain(v) && Bool.not(A.Wd.is_arr(v)), h))
+  K.and.l(Gc.Wd.is_plain(v), Bool.not(Gc.Wd.is_arr(v)), K.and.r(Nt.Wd.is_data(v), Gc.Wd.is_plain(v) && Bool.not(Gc.Wd.is_arr(v)), h))
 
 def leaf.holds(h: Ss.Here, +v: Nt.Wd, plain: Ss.T(Gc.Wd.is_plain(v))) -> Ss.Here.holds(h, Gc.Tree.leaf{v}, v):
   match h:
@@ -103,7 +103,7 @@ def row.data(v: List<&2, Nt.Wd>, fine: A.Row.fine(v)) -> {Nt.Wd.all_data(v) == T
     case Nil{} _:
       {==}
     case Con{+w, +rest} Tuple{one, more}:
-      K.and.i(Nt.Wd.is_data(w), Nt.Wd.all_data(rest), K.and.l(Nt.Wd.is_data(w), Gc.Wd.is_plain(w) && Bool.not(A.Wd.is_arr(w)), one), row.data(rest, more))
+      K.and.i(Nt.Wd.is_data(w), Nt.Wd.all_data(rest), K.and.l(Nt.Wd.is_data(w), Gc.Wd.is_plain(w) && Bool.not(Gc.Wd.is_arr(w)), one), row.data(rest, more))
 
 # The run
 # -------

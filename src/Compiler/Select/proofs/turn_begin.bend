@@ -79,7 +79,7 @@ def bottom.holds(+m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc
   +e1 = {bottom.word(m, 1n) : {Nt.Mem.get(m2, 3n) == Nt.Wd.none{} : Nt.Wd}}
   Inl{Hk.cell.out(Nt.Cell.frame{}, False{}, Re.Pair.trees(Gc.Tree.leaf{hdr}, Gc.Tree.leaf{Nt.Wd.none{}}), m2, new, old, Rt.Bottom.frame(),
     ((%Equal.sym(Nt.Wd, Nt.Mem.get(m2, 2n), hdr, e0) : {Nt.Op.size.of(Nt.Cell.frame{}, _) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}; {==} : {Nt.Op.size.of(Nt.Cell.frame{}, Nt.Mem.get(m2, 2n)) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}), ({==},
-      Inr{Inr{({==}, ({==}, ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m2, 2n), hdr, e0), (Equal.sym(Nt.Wd, Nt.Mem.get(m2, 3n), Nt.Wd.none{}, e1), Unit{})))))}})))}
+      Inr{Inr{({==}, ({==}, ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m2, 2n), hdr, e0), ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m2, 3n), Nt.Wd.none{}, e1), ({==}, Unit{})))))))}})))}
 
 # The code of Rt.run
 # ------------------

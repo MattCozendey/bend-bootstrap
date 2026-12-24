@@ -80,6 +80,8 @@ def len.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +ea: List<&2, A.El>, +b:
     case A.Blk{+u, +j, +es, +us} Tuple{Tuple{Tuple{Tuple{_, Tuple{deep, Tuple{+len, _}}}, _}, _}, _}:
       %Equal.sym(Nat, A.Els.len(ea), Nt.Flat.size(j), Equal.trans(Nat, A.Els.len(ea), A.Els.len(es), Nt.Flat.size(j), Ae.vers.len(A.Sh.r(u), us, es, A.Block.first(A.Sh.r(u), Nt.Flat.size(j), b), a, ea, at), len)) : Sp.Le(_, Nt.Flat.size(Nt.Flat.depth()))
       Ad2.size.mono(j, Nt.Flat.depth(), deep)
+    case A.Gap{_} _:
+      K.none.some(List<&2, A.El>, Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())), ea, at)
 
 def len.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.El>, +flat: A.Flat.is(f, ds, max), sees: A.Dir.sees(ds, a, t, ea)) -> Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())):
   (+b, (+x, (has, (_, at0)))) = sees

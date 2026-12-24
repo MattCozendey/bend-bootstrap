@@ -651,6 +651,8 @@ def Test.is_ok(o: Test, s: Sort) -> Bool:
       True{}
     case Test.fwd{} Sort.head{}:
       True{}
+    case Test.arr{} Sort.head{}:
+      True{}
     case Test.none{} Sort.none{}:
       True{}
     case Test.none{} Sort.other{}:

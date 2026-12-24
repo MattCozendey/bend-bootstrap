@@ -182,6 +182,11 @@ def blk.out(x: A.Blk, +ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +b: Nat, fine: A
         (is.out(ps, ws, b, hi, 1n+b, Nt.Wd.num{n}, L.lin([b], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, [], Unit{}, {==}), L.lin([b, y, r], L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.P{L.C{4n}, L.V{2n}}, L.V{1n}}, L.V{0n}}, [], Unit{}, {==}), out, j),
           (els.out(r, es, ps, ws, b, hi, 2n+b, L.lin([b], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, [], Unit{}, {==}), els.end(r, A.Els.len(es), n, b, len), out, fe, l),
             olds.out(t, us, ps, ws, b, hi, b, p, L.lin([b, Nat.mul(n, 1n+r)], L.V{0n}, L.P{L.V{1n}, L.P{L.C{2n}, L.V{0n}}}, [], Unit{}, {==}), olds.end(r, us, n, b, few), out, fo, o))))
+    case A.Gap{+n}:
+      (i, j) = in
+      +hi = Nat.add(2n+n, b)
+      (is.out(ps, ws, b, hi, b, Nt.Wd.num{0n}, K.le.refl(b), L.lin([b, n], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, [], Unit{}, {==}), out, i),
+        is.out(ps, ws, b, hi, 1n+b, Nt.Wd.num{2n+n}, L.lin([b], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, [], Unit{}, {==}), L.lin([b, n], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, [], Unit{}, {==}), out, j))
 
 # Directories that stay
 # ---------------------
@@ -205,6 +210,8 @@ def out.less(ps: List<&2, Put>, +lo: Nat, +hi: Nat, +lo2: Nat, +hi2: Nat, +a: Sp
 
 def blk.fits(x: A.Blk, -b: Nat, fine: A.Blk.fine(x, b)) -> A.Blk.fits(x):
   match x:
+    case A.Gap{_}:
+      Unit{}
     case A.Blk{_, _, _, _}:
       (h, _) = fine
       h

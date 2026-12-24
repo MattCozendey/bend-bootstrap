@@ -221,6 +221,31 @@ def blk.know(+k: Nat, +j: Nat, +ws: List<&2, Nt.Wd>, +b: Nat, h: Sp.And(Sp.Le(k,
   (dj, nj) = g
   As2.size.inj(k, j, dk, dj, num.same(ws, 1n+b, 1n+b, Nt.Flat.size(k), Nt.Flat.size(j), {==}, nk, nj))
 
+def Nat.less(n: Nat) -> Nat:
+  match n:
+    case 1n+(1n+p):
+      p
+    case _:
+      0n
+
+def two.inj(+n: Nat, +m: Nat, e: {2n+n == 2n+m : Nat}) -> {n == m : Nat}:
+  Equal.cong(Nat, Nat, x => Nat.less(x), 2n+n, 2n+m, e)
+
+def gap.gap(+n: Nat, +m: Nat, +ws: List<&2, Nt.Wd>, +b: Nat, h: Fine(A.Gap{n}, ws, b), g: Fine(A.Gap{m}, ws, b)) -> {A.Gap{n} == A.Gap{m} : A.Blk}:
+  (_, (_, i)) = h
+  (_, (_, j)) = g
+  Equal.cong(Nat, A.Blk, x => A.Gap{x}, n, m, two.inj(n, m, num.same(ws, 1n+b, 1n+b, 2n+n, 2n+m, {==}, i, j)))
+
+# the first word of a block is not 0, but that of a gap is
+def gap.blk(-G: Data, +t: A.Sh, +k: Nat, +es: List<&2, A.El>, +us: List<&2, A.Old>, +n: Nat, +ws: List<&2, Nt.Wd>, +b: Nat, h: Fine(A.Blk{t, k, es, us}, ws, b), g: Fine(A.Gap{n}, ws, b)) -> G:
+  (_, (i, _)) = h
+  (_, (j, _)) = g
+  +r = A.Sh.r(t)
+  +p = A.Block.first(r, Nt.Flat.size(k), b)
+  +top = A.Olds.top(r, us, p)
+  +e = {num.same(ws, b, b, top, 0n, {==}, i, j) : {top == 0n : Nat}}
+  K.ff(G, L.lin([top, Nat.mul(Nt.Flat.size(k), 1n+r), b], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{1n}, L.P{L.C{2n}, L.V{2n}}}, L.V{0n}}, L.F{L.V{0n}, L.C{0n}}], (Ae.top.low(r, us, p), (L.le.eq(top, 0n, e), Unit{})), {==}))
+
 # LAW: the words at b name one block
 def blk.same(x: A.Blk, y: A.Blk, +ws: List<&2, Nt.Wd>, +b: Nat, +h: Sp.And(A.Blk.fine(x, b), A.Blk.in(x, ws, b)), +g: Sp.And(A.Blk.fine(y, b), A.Blk.in(y, ws, b))) -> {x == y : A.Blk}:
   match x y:
@@ -230,6 +255,12 @@ def blk.same(x: A.Blk, y: A.Blk, +ws: List<&2, Nt.Wd>, +b: Nat, +h: Sp.And(A.Blk
       %o : {A.Blk{t, k, es, us} == A.Blk{_, j, fs, vs} : A.Blk}
       %e : {A.Blk{t, k, es, us} == A.Blk{t, _, fs, vs} : A.Blk}
       blk.els(t, k, es, us, fs, vs, ws, b, h, (%Equal.sym(Nat, k, j, e) : Fine(A.Blk{t, _, fs, vs}, ws, b); %Equal.sym(A.Sh, t, u, o) : Fine(A.Blk{_, j, fs, vs}, ws, b); g))
+    case A.Gap{+n} A.Gap{+m}:
+      gap.gap(n, m, ws, b, h, g)
+    case A.Blk{+t, +k, +es, +us} A.Gap{+n}:
+      gap.blk({A.Blk{t, k, es, us} == A.Gap{n} : A.Blk}, t, k, es, us, n, ws, b, h, g)
+    case A.Gap{+n} A.Blk{+t, +k, +es, +us}:
+      gap.blk({A.Gap{n} == A.Blk{t, k, es, us} : A.Blk}, t, k, es, us, n, ws, b, g, h)
 
 # Directories
 # -----------
@@ -259,6 +290,8 @@ def ends.refl(es: List<&2, A.Blk>) -> Ends(es, es):
 def blk.some(x: A.Blk) -> Sp.Le(1n, A.Blk.size(x)):
   match x:
     case A.Blk{_, _, _, _}:
+      {==}
+    case A.Gap{_}:
       {==}
 
 def ends.lt.go(+ds: List<&2, A.Blk>, +x: A.Blk, +rest: List<&2, A.Blk>, h: Sp.Alt({ds == rest : List<&2, A.Blk>}, Sp.Le(1n+A.Dir.end(ds), A.Dir.end(rest)))) -> Sp.Le(1n+A.Dir.end(ds), A.Dir.end(Con{x, rest})):
@@ -344,14 +377,11 @@ def ends.end(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +e: {A.Dir.end(ds) == A
     case Inr{l}:
       Equal.sym(List<&2, A.Blk>, es, ds, ends.last(es, ds, Equal.sym(Nat, A.Dir.end(ds), A.Dir.end(es), e), ends.lt(es, ds, l)))
 
-def Cursor(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>) -> Data:
-  Sp.Alt(Sp.And(A.Is(ws, 0n, Nt.Wd.num{0n}), {ds == Nil{} : List<&2, A.Blk>}), A.Is(ws, 0n, Nt.Wd.num{A.Dir.end(ds)}))
-
 def zero.end(-A: Data, +ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, h: A.Is(ws, 0n, Nt.Wd.num{0n}), g: A.Is(ws, 0n, Nt.Wd.num{A.Dir.end(ds)})) -> A:
   +z = {num.same(ws, 0n, 0n, A.Dir.end(ds), 0n, {==}, g, h) : {A.Dir.end(ds) == 0n : Nat}}
   K.ff(A, L.lin([A.Dir.end(ds)], L.C{1n}, L.C{0n}, [L.F{L.C{8n}, L.V{0n}}, L.F{L.V{0n}, L.C{0n}}], (Am.end.low(ds), (L.le.eq(A.Dir.end(ds), 0n, z), Unit{})), {==}))
 
-def cursor.same(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, h: Cursor(ds, ws), g: Cursor(es, ws)) -> {A.Dir.end(ds) == A.Dir.end(es) : Nat}:
+def cursor.same(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, h: A.Ends.at(ds, ws), g: A.Ends.at(es, ws)) -> {A.Dir.end(ds) == A.Dir.end(es) : Nat}:
   match h g:
     case Inl{Tuple{_, a}} Inl{Tuple{_, b}}:
       Equal.cong(List<&2, A.Blk>, Nat, x => A.Dir.end(x), ds, es, Equal.trans(List<&2, A.Blk>, ds, Nil{}, es, a, Equal.sym(List<&2, A.Blk>, es, Nil{}, b)))
@@ -364,7 +394,7 @@ def cursor.same(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>
 
 # LAW: the word f names one directory
 def dir.same(+f: Nt.Wd, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +max: Nat, +top: Nat, h: A.Flat.is(f, ds, max), g: A.Flat.is(f, es, top)) -> {ds == es : List<&2, A.Blk>}:
-  (+hi, (hc, _)) = h
-  (+gi, (gc, _)) = g
+  (+hi, ((hc, _), _)) = h
+  (+gi, ((gc, _), _)) = g
   +ws = Nt.Flat.ws(f)
   ends.end(ds, es, cursor.same(ds, es, ws, hc, gc), ends.of(ds, es, ws, hi, gi))
