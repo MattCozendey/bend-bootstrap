@@ -12,6 +12,7 @@ import Base
 import ../../shared/wasm/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
+import ../../Select/impl.bend as Sl
 
 # What a code knows of a value
 # ----------------------------
@@ -264,11 +265,17 @@ def Fields.cost(s: Nt.Special, n: Nat, r: Nat) -> Nat:
     case _:
       Lets.cost(n, r)
 
-# Codes
-# -----
+# the tests and the fields of an array, which its constructor's name pays
+def Tree.cost(t: Sl.Tree) -> Nat:
+  match t:
+    case Sl.Tree.none{}:
+      0n
+    case _:
+      1000n
 
 # Codes
 # -----
+
 
 # the bytes of the code c in the environment env, with those of the blocks that it makes. k: the
 # bytes that push the frame below; late: there are new cells
@@ -326,8 +333,8 @@ def Code.cost(c: Cd.Code, +r: Nat, +o: Nat, +env: List<&2, Know>, +k: Nat, +late
       Mat.cost(Atom.know(a, env), r, o, late, Code.cost(h, r, o, env, k, late), Code.cost(m, r, o, env, k, late))
     case Cd.Code.more{a, h, m}:
       More.cost(Atom.know(a, env), r, Code.cost(h, r, o, env, k, late), Code.cost(m, r, o, env, k, late))
-    case Cd.Code.case{a, j, +n, h, m}:
-      Nat.add(Nat.add(96n, Nat.mul(10n, r)), Nat.add(Nat.mul(3n, Atom.price(a, env, r)), Nat.add(Fields.cost(Nt.Special.of(j), n, r), Nat.add(Code.cost(h, r, o, Env.with(env, Loads.know(n, r)), k, False{}), Code.cost(m, r, o, env, k, False{})))))
+    case Cd.Code.case{a, +j, +n, h, m}:
+      Nat.add(Nat.add(96n, Nat.mul(10n, r)), Nat.add(Nat.mul(3n, Atom.price(a, env, r)), Nat.add(Nat.add(Fields.cost(Nt.Special.of(j), n, r), Tree.cost(Sl.Tree.named(j))), Nat.add(Code.cost(h, r, o, Env.with(env, Loads.know(n, r)), k, False{}), Code.cost(m, r, o, env, k, False{})))))
     case Cd.Code.cut{as, d}:
       Code.cost(d, r, o, Atoms.know(as, env), k, late)
 

@@ -37,6 +37,8 @@ import ./state.bend as Sa
 import ./does.bend as Do
 import ./turn_seen.bend as Ts
 import ./turn.bend as Tu
+import ../../shared/wasm/mem.bend as Me
+import ../../shared/wasm/memw.bend as Mw
 import ../../Select/proofs/start.bend as Ss
 
 # The most pages
@@ -118,8 +120,20 @@ def allows.of(+u: U32, +p: Nat, +lim: Word(64n), +e: {U32.to_nat(u) == p : Nat},
     le.min(p, N.to(64n, lim), 65536n, h))
 
 # the engine gives the pages that the memory starts with when the most pages are as many
+def and.is(a: Bool, b: Bool, f: @h: {a == True{} : Bool} -> {b == True{} : Bool}) -> {Bool.and(a, b) == a : Bool}:
+  match a:
+    case True{}:
+      f({==})
+    case False{}:
+      {==}
+
 def allows(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, +lim: Word(64n)) -> {In.Allows(lim, Mp.Mod(w, gs, a, r, ns)) == Nat.is_le(Rt.Start.pages(), Nat.min(Word.to_nat(64n, lim), 65536n)) : Bool}:
-  allows.of(U32.from_nat(Rt.Start.pages()), Rt.Start.pages(), lim, {==}, {==})
+  +q = Nat.min(Word.to_nat(64n, lim), 65536n)
+  %Equal.sym(Bool, Cmp.is_le(Word.cmp(64n, H.W64(0, U32.from_nat(Rt.Start.pages())), lim)), Nat.is_le(Rt.Start.pages(), q), allows.of(U32.from_nat(Rt.Start.pages()), Rt.Start.pages(), lim, {==}, {==})) :
+    {Bool.and(_, Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim))) == Nat.is_le(Rt.Start.pages(), q) : Bool}
+  %Equal.sym(Bool, Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim)), Nat.is_le(1n, q), allows.of(1, 1n, lim, {==}, {==})) :
+    {Bool.and(Nat.is_le(Rt.Start.pages(), q), _) == Nat.is_le(Rt.Start.pages(), q) : Bool}
+  and.is(Nat.is_le(Rt.Start.pages(), q), Nat.is_le(1n, q), h => K.le.trans(1n, Rt.Start.pages(), q, {==}, h))
 
 # The registers
 # -------------
@@ -233,6 +247,33 @@ def regs.mod(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(
 def State(max: Nat, oks: List<&2, Bool>) -> Nt.State:
   Nt.State{Nil{}, Ls.Start.regs(), Rt.Start.pages(), max, oks}
 
-def glob(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +n: Nu.Nums, +max: Nat, -oks: List<&2, Bool>, em: {max == Gw.Limit(lim) : Nat}, l: {Nat.is_le(Rt.Start.pages(), max) == True{} : Bool}) ->
-  Do.Glob(In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), n, In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), Mm.Wasm.Bytes.zero{}, State(max, oks)):
-  (regs.mod(w, gs, a, r, ns, n), (Unit{}, (K.le.of_zero(A.Pages.words(Rt.Start.pages())), (l, (em, {==})))))
+# a memory where nothing was written
+def Blank(k: Nat) -> Word(Mm.Wasm.Bytes.bits(k)):
+  match k:
+    case 0n:
+      WNil{}
+    case 1n+p:
+      Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Word.zero(8n), Blank(p))
+
+def blank(k: Nat, +w: Word(32n)) -> {Me.Tree.read(k, w, Mm.Wasm.Bytes.zero{}) == Blank(k) : Word(Mm.Wasm.Bytes.bits(k))}:
+  match k:
+    case 0n:
+      {==}
+    case 1n++p:
+      %Equal.sym(Word(8n), Me.Tree.get(32n, w, Mm.Wasm.Bytes.zero{}), Word.zero(8n), Me.get.zero(32n, w)) :
+        {Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), _, Me.Tree.read(p, Word.inc(32n, w), Mm.Wasm.Bytes.zero{})) == Blank(1n+p) : Word(Mm.Wasm.Bytes.bits(1n+p))}
+      %Equal.sym(Word(Mm.Wasm.Bytes.bits(p)), Me.Tree.read(p, Word.inc(32n, w), Mm.Wasm.Bytes.zero{}), Blank(p), blank(p, Word.inc(32n, w))) :
+        {Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Word.zero(8n), _) == Blank(1n+p) : Word(Mm.Wasm.Bytes.bits(1n+p))}
+      {==}
+
+def zeros(k: Nat, +j: Nat, +n: Nu.Nums) -> Sa.Cells(k, j, Nil{}, Mm.Wasm.Bytes.zero{}, n):
+  match k:
+    case 0n:
+      Unit{}
+    case 1n+p:
+      ((%Equal.sym(Word(64n), A.Mem.word(j, Mm.Wasm.Bytes.zero{}), Blank(8n), blank(8n, Mw.addr(False{}, False{}, False{}, N.from(29n, j)))) : Re.Is(n, Nt.Flat.word(), H.hi(_), H.lo(_));
+        (({==}, Unit{}), ({==}, {==})) : Re.Is(n, Nt.Flat.word(), H.hi(A.Mem.word(j, Mm.Wasm.Bytes.zero{})), H.lo(A.Mem.word(j, Mm.Wasm.Bytes.zero{})))), zeros(p, 1n+j, n))
+
+def glob(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>, -lim: Word(64n), -bits: List<&2, Bool>, +n: Nu.Nums, +max: Nat, -oks: List<&2, Bool>, em: {max == Gw.Limit(lim) : Nat}, +l: {Nat.is_le(Rt.Start.pages(), max) == True{} : Bool}) ->
+  Do.Glob(In.Fx(Mp.Mod(w, gs, a, r, ns), lim, bits), n, In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), In.Zero(), State(max, oks)):
+  (regs.mod(w, gs, a, r, ns, n), (Unit{}, ((K.le.of_zero(A.Pages.words(Rt.Start.pages())), ({==}, ({==}, (K.le.trans(1n, Rt.Start.pages(), max, {==}, l), zeros(A.Pages.words(max), 0n, n))))), (l, (em, {==})))))

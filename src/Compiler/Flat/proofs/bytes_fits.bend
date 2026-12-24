@@ -147,6 +147,12 @@ def last.max(c: Nt.Ins, +n: Nat, +x: Nat) -> {Lc.Last(c, n, x) == Nat.max(Lc.Las
       end.max(n, x)
     case Nt.Ins.trap{}:
       end.max(n, x)
+    case Nt.Ins.flat_grow{_, +d}:
+      last.max(d, 1n+n, x)
+    case Nt.Ins.flat_set{_, _, +d}:
+      last.max(d, n, x)
+    case Nt.Ins.flat_get{_, +d}:
+      last.max(d, 1n+n, x)
 
 # of two ways it is the longer one; a stuck way is not longer
 def top.if(-o: Nt.Test, -a: Nt.Exp, -b: Nt.Exp, +h: Nt.Ins, +m: Nt.Ins, +l: Nat) -> {Top(Nt.Ins.if{o, a, b, h, m}, l) == Nat.max(Top(m, l), Top(h, l)) : Nat}:

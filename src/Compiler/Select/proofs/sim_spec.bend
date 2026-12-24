@@ -16,6 +16,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./find.bend as F
 import ./rel.bend as Re
 
@@ -69,20 +70,20 @@ def Here.state(h: Here) -> Nt.State:
 
 def Here.live(x: Fix, h: Here) -> Data:
   match x h:
-    case Fix{+y, +q, +max, _, _} Here{_, +r, +g, +new, +old}:
-      Hp.Live(y, q, max, r, g, new, old)
+    case Fix{+y, +q, +max, _, _} Here{+m, +r, +g, +new, +old}:
+      Gc.And(Hp.Live(y, q, max, r, g, new, old), Ah.Flats(m, max))
 
 # the word w holds the tree z
 def Here.holds(h: Here, z: Gc.Tree, w: Nt.Wd) -> Data:
   match h:
     case Here{+m, _, _, +new, +old}:
-      Gc.Holds(z, m, new, old, w)
+      Ah.Holds(z, m, new, old, w)
 
 # the words ws hold the trees of the list zs
 def Here.all(h: Here, zs: Gc.Tree, ws: List<&2, Nt.Wd>) -> Data:
   match h:
     case Here{+m, _, _, +new, +old}:
-      Gc.Holds.all(zs, m, new, old, ws)
+      Ah.Holds.all(zs, m, new, old, ws)
 
 # there is room for a words
 def Here.room(h: Here, a: Nat) -> Data:
@@ -99,7 +100,7 @@ def Here.tight(x: Fix, +h: Here) -> Data:
 def Here.after(+a: Nat, h: Here, k: Here) -> Data:
   match h k:
     case Here{+m, +r, +g, +new, +old} Here{+n, +s, +i, +new2, +old2}:
-      Gc.And(Hp.Keeps(m, new, old, n, new2, old2), Gc.And({i == g : Hp.Eng}, Hp.Ex(Nat, b => Gc.And({s == Hp.Regs.at(r, b) : Gc.Regs}, Gc.Le(b, Nat.add(a, Gc.Regs.hp(r)))))))
+      Gc.And(Ah.Keeps(m, new, old, n, new2, old2), Gc.And(Ah.Asked(g, i), Hp.Ex(Nat, b => Gc.And({s == Hp.Regs.at(r, b) : Gc.Regs}, Gc.Le(b, Nat.add(a, Gc.Regs.hp(r)))))))
 
 # Calls
 # -----
@@ -355,9 +356,13 @@ def Call.asks(x: Fix, +c: Call) -> Data:
 def Helper.run(x: Fix, +n: Nat, u: Nat, +ws: List<&2, Nt.Wd>, h: Here) -> Nt.Res:
   Gc.Fn.run(n, Nt.Fn.rt{u}, ws, Here.state(h), Fix.fs(x))
 
+# the steps that a walk to an old version of a flat array can take
+def Far(+x: Fix) -> Nat:
+  Nat.double(Nat.mul(Fix.max(x), Nt.Page.words()))
+
 # enough steps for each of them
-def Helper.steps() -> Nat:
-  64n
+def Helper.steps(+x: Fix) -> Nat:
+  Nat.add(64n, Far(x))
 
 # r gives a word that holds the tree z, after at most a new words
 def Gives(+x: Fix, +a: Nat, +h: Here, +z: Gc.Tree, +r: Nt.Res) -> Data:
@@ -510,7 +515,7 @@ law split:
   for +w: Nt.Wd
   for +holds: Here.holds(h, Re.Tree.of(v), w)
   for +n: Nat
-  Gc.Alt(Ends.more(Helper.steps(), n, Helper.run(x, n, Sl.Rt.split(), [w], h)), Gives.maybe(x, Fl.Split.room(), h, Two.val(Fl.Val.two(v)), Helper.run(x, n, Sl.Rt.split(), [w], h)))
+  Gc.Alt(Ends.more(Helper.steps(x), n, Helper.run(x, n, Sl.Rt.split(), [w], h)), Gives.maybe(x, Fl.Split.room(), h, Two.val(Fl.Val.two(v)), Helper.run(x, n, Sl.Rt.split(), [w], h)))
 
 law norm:
   for +x: Fix
@@ -525,7 +530,7 @@ law norm:
   for +w: Nt.Wd
   for +holds: Here.holds(h, Re.Tree.of(v), w)
   for +n: Nat
-  Gc.Alt(Ends.more(Helper.steps(), n, Helper.run(x, n, Sl.Rt.norm(), [w], h)), Gives.maybe(x, Fl.Norm.room(), h, Fl.Val.norm(v), Helper.run(x, n, Sl.Rt.norm(), [w], h)))
+  Gc.Alt(Ends.more(Helper.steps(x), n, Helper.run(x, n, Sl.Rt.norm(), [w], h)), Gives.maybe(x, Fl.Norm.room(), h, Fl.Val.norm(v), Helper.run(x, n, Sl.Rt.norm(), [w], h)))
 
 # Blocks
 # ------

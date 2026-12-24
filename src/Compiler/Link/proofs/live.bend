@@ -38,8 +38,8 @@ def Shape(+hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Values(), +t: U32) -> Data:
   K.P2({Nat.is_le(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, K.P2(Fg.InLocals(t, ls), HpAt(hp, t, ls)))
 
 # m, gs, pages, max: the state of Native
-def Live(+fx: Ex.Wasm.Fixed, +n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat) -> Data:
-  K.P2(Sa.Locs(ws, ls, n), K.P2(Sa.Regs(hp, gs, gl, ls, n), K.P2(Sa.Mems(m, 0n, mem, n), K.P2(Sa.InMem(m, 0n, pages), K.P2({Nat.is_le(pages, max) == True{} : Bool},
+def Live(+fx: Ex.Wasm.Fixed, +n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat) -> Data:
+  K.P2(Sa.Locs(ws, ls, n), K.P2(Sa.Regs(hp, gs, gl, ls, n), K.P2(Sa.Mems(m, 0n, Ms.Two.b(mem), n), K.P2(Sa.Within(m, pages, max, mem, n), K.P2({Nat.is_le(pages, max) == True{} : Bool},
     K.P2(Do.Fixed(fx, gs, max), Shape(hp, ws, ls, t)))))))
 
 # What an expression needs
@@ -141,7 +141,7 @@ def at.set(hp: Em.Hp, -t: U32, +ls: Pc.Values(), +k: Nat, +v: Sx.Wasm.Value, h: 
       (a, (%Equal.sym(Nat, Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, k, v)), Sa.LenV(ls), I.set.len(Sx.Wasm.Value, ls, k, v)) : {Nat.is_lt(U32.to_nat(j), _) == True{} : Bool}; b : {Nat.is_lt(U32.to_nat(j), Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, k, v))) == True{} : Bool}))
 
 # the code binds the word w: it is in the next local
-def bind(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), +gs: Sa.Wds(), -pages: Nat, -max: Nat, +w: Nt.Wd, +v: Sx.Wasm.Value,
+def bind(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), +gs: Sa.Wds(), -pages: Nat, -max: Nat, +w: Nt.Wd, +v: Sx.Wasm.Value,
   hv: Sa.Val(n, w, v), +l: {Nat.is_lt(Sa.Len(ws), U32.to_nat(t)) == True{} : Bool}, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Live(fx, n, hp, Nt.Wds.snoc(ws, w), List.set(&2, Sx.Wasm.Value, ls, Sa.Len(ws), v), t, gl, mem, m, gs, pages, max):
   (h1, k1) = h
   (h2, k2) = k1
@@ -163,29 +163,32 @@ def bind(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Val
 # What the state gives
 # --------------------
 
-def locs(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Sa.Locs(ws, ls, n):
+def locs(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Sa.Locs(ws, ls, n):
   (a, _) = h
   a
 
-def regs(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Sa.Regs(hp, gs, gl, ls, n):
+def regs(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Sa.Regs(hp, gs, gl, ls, n):
   (_, k1) = h
   (a, _) = k1
   a
 
-def mems(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Sa.Mems(m, 0n, mem, n):
+def mems(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Sa.Mems(m, 0n, Ms.Two.b(mem), n):
   (_, k1) = h
   (_, k2) = k1
   (a, _) = k2
   a
 
-def in(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Sa.InMem(m, 0n, pages):
+def in(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Sa.Within(m, pages, max, mem, n):
   (_, k1) = h
   (_, k2) = k1
   (_, k3) = k2
   (a, _) = k3
   a
 
-def most(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) ->
+def in.first(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Sa.InMem(m, 0n, pages):
+  K.p2.fst(Sa.InMem(m, 0n, pages), K.P2(A.Has(pages, Nt.Flat.at()), Sa.Arrays(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n)), in(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h))
+
+def most(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) ->
   K.P2({Nat.is_le(pages, max) == True{} : Bool}, {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}):
   (_, k1) = h
   (_, k2) = k1
@@ -196,7 +199,7 @@ def most(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Val
   (c, _) = b
   (a, c)
 
-def fixed(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Do.Fixed(fx, gs, max):
+def fixed(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Do.Fixed(fx, gs, max):
   (_, k1) = h
   (_, k2) = k1
   (_, k3) = k2
@@ -206,11 +209,11 @@ def fixed(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Va
   a
 
 # the state after a change, from its parts
-def make(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat,
-  a: Sa.Locs(ws, ls, n), b: Sa.Regs(hp, gs, gl, ls, n), c: Sa.Mems(m, 0n, mem, n), d: Sa.InMem(m, 0n, pages), e: {Nat.is_le(pages, max) == True{} : Bool}, f: Do.Fixed(fx, gs, max), s: Shape(hp, ws, ls, t)) -> Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max):
+def make(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat,
+  a: Sa.Locs(ws, ls, n), b: Sa.Regs(hp, gs, gl, ls, n), c: Sa.Mems(m, 0n, Ms.Two.b(mem), n), d: Sa.Within(m, pages, max, mem, n), e: {Nat.is_le(pages, max) == True{} : Bool}, f: Do.Fixed(fx, gs, max), s: Shape(hp, ws, ls, t)) -> Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max):
   (a, (b, (c, (d, (e, (f, s))))))
 
-def shape(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Shape(hp, ws, ls, t):
+def shape(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Shape(hp, ws, ls, t):
   (_, k1) = h
   (_, k2) = k1
   (_, k3) = k2
@@ -233,7 +236,7 @@ def shape.hp(-hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, h: Shape(hp, 
   (_, a) = b
   a
 
-def ready(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Fg.InLocals(t, ls):
+def ready(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Fg.InLocals(t, ls):
   shape.ready(hp, ws, ls, t, shape(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h))
 
 # a memory never has too many pages
@@ -241,11 +244,11 @@ def few.pages(-fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, h: K.P2({Nat.is_le(pag
   (a, b) = h
   few(fx, pages, max, lim, el, a, b)
 
-def is_few(+fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), +pages: Nat, +max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> A.Few(pages):
+def is_few(+fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), +pages: Nat, +max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> A.Few(pages):
   few.pages(fx, pages, max, most(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h), Ex.Wasm.Fixed.pages(fx), {==})
 
 # what an expression sees at this point, whatever is around its code
-def sees(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Values(), +t: U32, -gl: Pc.Values(), -mem: Mm.Wasm.Bytes, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, -o: Ms.Out, -z: Nat, -e: S.Env, -base: Pc.Values(), -oks: List<&2, Bool>,
+def sees(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Values(), +t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, -o: Ms.Out, -z: Nat, -e: S.Env, -base: Pc.Values(), -oks: List<&2, Bool>,
   +h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Sa.Sees(Pc.Pl{fx, o, n, z, e, base, ls, t, gl, pages, mem, oks}, hp, ws, m, gs, pages):
   +s = shape(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h)
   ({==}, (locs(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h), (regs(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h), (mems(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h),

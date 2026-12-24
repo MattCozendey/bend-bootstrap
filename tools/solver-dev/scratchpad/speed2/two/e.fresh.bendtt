@@ -1,0 +1,2 @@
+fresh : Nat =
+  (.S, (other, ()))

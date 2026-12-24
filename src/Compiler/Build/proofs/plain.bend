@@ -212,7 +212,7 @@ def Homes(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> List<&2, Nt.Home>:
 
 # rt with the functions that start the book ds
 def Start(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> Ob.Obj:
-  Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))))
+  Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))))
 
 def Walk(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> Bd.Walk<Bd.Book>:
   Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), Homes(rt, ds), Bd.Book{Bd.Defs.of(ds), Bd.Known.of(0n, ds)})
@@ -222,8 +222,8 @@ def module.is(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, e: {Lk
   +kn = Bd.Known.of(0n, ds)
   +t = Bd.Defs.of(ds)
   %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Bd.Book.module(rt, t, kn), Lk.Linked.module(Bd.Walk.linked(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, Bd.Start.funs(kn)))), Wp.book.same(rt, t, kn)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
-  %Equal.sym(List<&2, Nt.Fun>, Bd.Start.funs(kn), Sl.Blocks.funs(Bp.Start.blocks(kn)), Wp.start.same(kn)) : {Lk.Linked.module(Bd.Walk.linked(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, _), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, _))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
-  %Equal.sym(List<&2, Nt.Home>, Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(kn))), Nil{}), Wp.Start.homes(rt, kn), Wp.homes.is(rt, kn)) : {Lk.Linked.module(Bd.Walk.linked(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, t, _, Bd.Book{t, kn}), Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(kn))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  %Equal.sym(List<&2, Nt.Fun>, Bd.Start.funs(kn), Sl.Home.funs(Bp.Start.blocks(kn)), Wp.start.same(kn)) : {Lk.Linked.module(Bd.Walk.linked(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, t, Ob.Obj.homes(Lk.Runtime.with(rt, _), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, _))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  %Equal.sym(List<&2, Nt.Home>, Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn))), Nil{}), Wp.Start.homes(rt, kn), Wp.homes.is(rt, kn)) : {Lk.Linked.module(Bd.Walk.linked(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, t, _, Bd.Book{t, kn}), Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   e
 
 def walked(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> O.Walked(Bd.Book, Walk(rt, ds), Homes(rt, ds), g => Wp.The.obj(0n, ds, g), y => q => Same(ds, y)):

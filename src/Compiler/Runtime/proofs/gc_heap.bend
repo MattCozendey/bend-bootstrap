@@ -396,7 +396,7 @@ law free.le:
   for +live: Live(y, Sp.Lim.most{l, k}, max, r, g, new, old)
   Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(l, Regs.free(y, r))), Nat.mul(max, Nt.Page.words()))
 
-# LAW: a store of a word below the end of the memory
+# LAW: a store of a word below the end of the memory, not in the word for the memory of arrays
 law store:
   for +y: Rt.Layout
   for +q: Sp.Lim
@@ -410,6 +410,7 @@ law store:
   for +a: Nat
   for +w: Nt.Wd
   for +le: Sp.Lt(a, Sp.Regs.end(r))
+  for +no: {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}
   {Nt.State.store(State.of(m, r, g), a, w) == Some{State.of(Nt.Mem.put([w], m, a), r, g)} : Maybe<&2, Nt.State>}
 
 # Laws: registers
@@ -583,12 +584,12 @@ type Turned is Data:
   Turned.full{s: Nt.State}
 
 # the function f of n words and of the code c goes on: its words hold the trees xs,
-# and there is room for a words
-def Turned.is(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +xs: Sp.Tree, +n: Nat, +a: Nat, e: Turned) -> Data:
+# and there is room for a words. fl is the memory of arrays
+def Turned.is(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +fl: Nt.Wd, +xs: Sp.Tree, +n: Nat, +a: Nat, e: Turned) -> Data:
   match e:
     case Turned.goes{+ws, +m, +r, +g, +new, +old}:
       Sp.And(Live(y, q, max, r, g, new, old), Sp.And(Sp.Holds.all(xs, m, new, old, ws),
-        Sp.And({List.length(&2, Nt.Wd, ws) == n : Nat}, Sp.Regs.room(r, a))))
+        Sp.And({List.length(&2, Nt.Wd, ws) == n : Nat}, Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.Regs.room(r, a)))))
     case Turned.full{_}:
       {Lim.is_none(q) == True{} : Bool}
 
@@ -628,7 +629,7 @@ law enter:
   for +asks: Sp.Lim.asks(q, xs, 1n+a)
   exs e: Turned
   exs k: Nat
-  Turned.is(y, q, max, xs, n, 1n+a, e) & Sp.Le(k, 2n) &
+  Turned.is(y, q, max, Nt.Mem.get(m, Nt.Flat.at()), xs, n, 1n+a, e) & Sp.Le(k, 2n) &
     (@+p: Nat -> Sp.Runs(p, max, Sp.Fn.run(Nat.add(k, p), f, ws, State.of(m, r, g), fs), Turned.code(e, p, c, fs))) &
     (@+p: Nat -> Sp.Lt(p, k) -> {Sp.Fn.run(p, f, ws, State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res})
 
@@ -658,13 +659,13 @@ law ensure:
 
 # the state of m, r and g has the input bs of the host at the address a, below the next
 # new cell and past the bottom frame, room for the cells of the list of its bytes, and x in
-# Reg.next
-def Input.is(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +a: Nat, e: Turned) -> Data:
+# Reg.next. fl is the memory of arrays
+def Input.is(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +fl: Nt.Wd, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +a: Nat, e: Turned) -> Data:
   match e:
     case Turned.goes{ws, +m, +r, +g, +new, +old}:
       +b = List.length(&2, Word(8n), bs)
       Sp.And(Live(y, q, max, r, g, new, old), Sp.And(Sp.Holds(x, m, new, old, Sp.Regs.next(r)), Sp.And({ws == [Nt.Wd.adr{a}] : List<&2, Nt.Wd>},
-        Sp.And({Mem.words(Nt.Byte.words(b), m, a) == Nt.Bytes.words(bs) : List<&2, Nt.Wd>}, Sp.And(Sp.Regs.room(r, Nat.add(b, b)), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), a), Sp.Regs.hp(r)), Sp.Le(Nat.add(2n, Rt.Bottom.frame()), a)))))))
+        Sp.And({Mem.words(Nt.Byte.words(b), m, a) == Nt.Bytes.words(bs) : List<&2, Nt.Wd>}, Sp.And(Sp.Regs.room(r, Nat.add(b, b)), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), a), Sp.Regs.hp(r)), Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.Le(Nat.add(2n, Rt.Bottom.frame()), a))))))))
     case Turned.full{_}:
       {Lim.is_none(q) == True{} : Bool}
 
@@ -706,7 +707,7 @@ law input:
   exs e: Turned
   exs a: Nat
   exs t: Nt.State
-  Input.is(y, q, max, x, bs, a, e) & Input.run(e, bs, a, t) &
+  Input.is(y, q, max, Nt.Mem.get(m, Nt.Flat.at()), x, bs, a, e) & Input.run(e, bs, a, t) &
     (@+p: Nat -> Sp.Runs(p, max, Sp.Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), bs)}], State.of(m, r, g), fs),
       Nt.Res.ret{Input.word(e, a), t}))
 

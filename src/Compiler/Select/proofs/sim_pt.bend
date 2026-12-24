@@ -102,7 +102,7 @@ def frames.value(fs: List<&2, Fl.Frame>) -> Ss.T(Sh.Is.value(Re.Frames.tree(fs))
 def leaf.here(h: Ss.Here, +w: Nt.Wd, plain: Ss.T(Gc.Wd.is_plain(w))) -> Ss.Here.holds(h, Gc.Tree.leaf{w}, w):
   match h:
     case Ss.Here{_, _, _, _, _}:
-      ({==}, plain)
+      Inl{({==}, plain)}
 
 # a value with no cell is held by its word
 def flat.holds(v: Fl.Val, +h: Ss.Here, flat: Ss.T(Fl.Val.is_flat(v))) -> Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)):

@@ -1,0 +1,2 @@
+Bl253.arms : ∀x0 : Bl778 -> ∀-x1 : Bl778 -> {(add (blen778 x0) (blen778 x1)) == (blen778 (bcat778 x0 x1)) : Nat} =
+  λ{.Bn253: <()>; λ{.Bc253: Σx0 : Nat -> Σx1 : Bl253 -> <()>; λ{}}}

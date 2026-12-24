@@ -154,13 +154,21 @@ def side.ok(s: Nt.Side, n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) 
 # -------------------
 
 def Blocks.obj(bs: List<&2, Fl.Block>) -> Ob.Obj:
-  Ob.Obj.of(Sl.Blocks.funs(bs))
+  Ob.Obj.of(Sl.Home.funs(bs))
+
+def funs.same(bs: List<&2, Fl.Block>) -> {Sl.Blocks.funs(bs) == Sl.Home.funs(bs) : List<&2, Nt.Fun>}:
+  match bs:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
 
 def out.ok(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>, -s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -i: Fc.Info, -d: Cd.Def, e: Told.right(s, o, ns, i, d)) ->
   {Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)), Sp.Side.replay(s, Bd.Out.log(Bd.Out.of(o, ks)), ns, i, d)) == Some{Bd.Out.obj(Bd.Out.of(o, ks))} : Maybe<&2, Ob.Obj>}:
   match o:
     case Dr.Opt{+bs, +lg}:
-      %Equal.sym(Maybe<&2, List<&2, Fl.Block>>, Sp.Side.replay(s, lg, ns, i, d), Some{bs}, e) : {Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)), _) == Some{Ob.Obj.of(Sl.Blocks.funs(bs))} : Maybe<&2, Ob.Obj>}
+      %Equal.sym(Maybe<&2, List<&2, Fl.Block>>, Sp.Side.replay(s, lg, ns, i, d), Some{bs}, e) : {Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)), _) == Some{Ob.Obj.of(Sl.Home.funs(bs))} : Maybe<&2, Ob.Obj>}
+      %Equal.sym(List<&2, Nt.Fun>, Sl.Blocks.funs(bs), Sl.Home.funs(bs), funs.same(bs)) : {Some{Ob.Obj.of(_)} == Some{Ob.Obj.of(Sl.Home.funs(bs))} : Maybe<&2, Ob.Obj>}
       {==}
 
 # FACT: the same for all that is known of a book

@@ -129,10 +129,10 @@ def keep.state(c: Ss.Here, +w: Nt.Wd) -> {Nt.State.set(Ss.Here.state(c), Nt.Reg.
     case Ss.Here{+m, +r, +g, _, _}:
       Hp.set.next(m, r, g, w)
 
-def keep.live(x: Ss.Fix, c: Ss.Here, +w: Nt.Wd, live: Ss.Here.live(x, c)) -> Ss.Here.live(x, Here.keep(c, w)):
+def keep.live(x: Ss.Fix, c: Ss.Here, +w: Nt.Wd, +live: Ss.Here.live(x, c)) -> Ss.Here.live(x, Here.keep(c, w)):
   match x c:
     case Ss.Fix{+y, +q, +max, +st, +ps} Ss.Here{+m, +r, +g, +new, +old}:
-      Sh.live.in(y, q, max, st, ps, m, Hp.Regs.keep(r, w), g, new, old, Hp.next(y, q, max, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), w))
+      Sh.live.in(y, q, max, st, ps, m, Hp.Regs.keep(r, w), g, new, old, Hp.next(y, q, max, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), w), Sh.live.flats(y, q, max, st, ps, m, r, g, new, old, live))
 
 def keep.holds(c: Ss.Here, -w: Nt.Wd, +z: Gc.Tree, +u: Nt.Wd, h: Ss.Here.holds(c, z, u)) -> Ss.Here.holds(Here.keep(c, w), z, u):
   match c:
@@ -181,8 +181,8 @@ def steps.next(+a: Nat, +b: Nat, +n: Nat, +s: Nat, le: Gc.Le(a, b), lt: Gc.Lt(n,
   K.le.lt(1n+n, Nat.add(b, Nat.add(256n, s)), L.lin([a, b, n, s], L.P{L.C{2n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.V{0n}, L.P{L.C{255n}, L.V{3n}}}}],
     (le, (K.lt.le(n, Nat.add(a, Nat.add(255n, s)), lt), Unit{})), {==}))
 
-def steps.few(+n: Nat, +b: Nat, +s: Nat, lt: Gc.Lt(n, 65n)) -> Gc.Lt(n, Nat.add(b, Nat.add(256n, s))):
-  K.le.lt(n, Nat.add(b, Nat.add(256n, s)), L.lin([n, b, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{2n}}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.C{65n}}], (K.lt.le(n, 65n, lt), Unit{}), {==}))
+def steps.few(+n: Nat, +b: Nat, +s: Nat, lt: Gc.Lt(n, 1n+s)) -> Gc.Lt(n, Nat.add(b, Nat.add(256n, s))):
+  K.le.lt(n, Nat.add(b, Nat.add(256n, s)), L.lin([n, b, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{2n}}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}], (K.lt.le(n, 1n+s, lt), Unit{}), {==}))
 
 # u: the list that Rt.output takes, v itself or its request
 def goal.up(+x: Ss.Fix, +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +s: Nt.Wd, +u: Fl.Val, +n: Nat, +r: Nt.Res, le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), g: Dn.Goal(x, z, s, Nil{}, u, n, r), ends: (Dn.Out(x, z, s, Nil{}, Fs.Val.bytes(u), r) -> Ds.Ended(x, Fs.Val.turn(v), r))) -> Goal(x, v, 1n+n, r):
@@ -283,14 +283,14 @@ def ask.first(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.
   match s:
     case Tuple{+w3, Tuple{e3, h3}}:
       ask.second(x, fine, n, v, good, c, live, a, frame, need, w, v0, u, k, f0, f1, ec, ek, w3, e3, h3, Do.fields.at(v, K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), k, f0, f1, ec, do.known(k, ek)),
-        Co.open.field(Dr.Val.read(v), 1n, x, fine, c, live, [w, v0, u, w3], Rt.L(2n), Sn.Session.name.do(), f1, u, Rk.exp.loc(c, 2n, [w, v0, u, w3], u, {==}), label, at1, opn))
+        Co.open.field(Dr.Val.read(v), 1n, x, fine, c, live, [w, v0, u, w3], Rt.L(2n), Sn.Session.name.do(), f1, u, Rk.exp.loc(c, 2n, [w, v0, u, w3], u, {==}), label, at1, {==}, opn))
 
 # LEMMA: a request
 def ask.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +frame: Dl.Frame(x, c, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +opn: Co.Opened(c, Dr.Val.read(v), u), +k: List<&2, Word(8n)>, +f0: Fl.Val, +f1: Fl.Val, +ec: {Dr.Read(v) == Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}) -> Goal(x, v, n, Rf.Runs(x, n, Ask.code(Layout.of(x)), [w, v0, u], c)):
   +label = {(%Equal.sym(Maybe<&2, Fl.View>, Dr.Read(v), Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}}, ec) : Ss.T(Nt.Label.is(Sv.View.label(_), Sn.Session.name.do())); ek) : Ss.T(Nt.Label.is(Sv.View.label(Dr.Read(v)), Sn.Session.name.do()))}
   +at0 = {(%Equal.sym(Maybe<&2, Fl.View>, Dr.Read(v), Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}}, ec) : {Fl.Val.at(Sm.View.fields(_), 0n) == Some{f0} : Maybe<&2, Fl.Val>}; {==}) : {Fl.Val.at(Sm.View.fields(Dr.Read(v)), 0n) == Some{f0} : Maybe<&2, Fl.Val>}}
   +at1 = {(%Equal.sym(Maybe<&2, Fl.View>, Dr.Read(v), Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}}, ec) : {Fl.Val.at(Sm.View.fields(_), 1n) == Some{f1} : Maybe<&2, Fl.Val>}; {==}) : {Fl.Val.at(Sm.View.fields(Dr.Read(v)), 1n) == Some{f1} : Maybe<&2, Fl.Val>}}
-  ask.first(x, fine, n, v, good, c, live, a, frame, need, w, v0, u, opn, k, f0, f1, ec, ek, label, at1, Co.open.field(Dr.Val.read(v), 0n, x, fine, c, live, [w, v0, u], Rt.L(2n), Sn.Session.name.do(), f0, u, Rk.exp.loc(c, 2n, [w, v0, u], u, {==}), label, at0, opn))
+  ask.first(x, fine, n, v, good, c, live, a, frame, need, w, v0, u, opn, k, f0, f1, ec, ek, label, at1, Co.open.field(Dr.Val.read(v), 0n, x, fine, c, live, [w, v0, u], Rt.L(2n), Sn.Session.name.do(), f0, u, Rk.exp.loc(c, 2n, [w, v0, u], u, {==}), label, at0, {==}, opn))
 
 # Both cases
 # ----------
@@ -298,7 +298,7 @@ def ask.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T
 def open.eq(+x: Ss.Fix, +n: Nat, -b: Bool, +v: Fl.Val, +c: Ss.Here, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, opn: Co.Opened(c, Dr.Val.read(v), u), e: {Co.Is.exact(Dr.Read(v), Sn.Session.name.do(), 2n) == b : Bool}) ->
   {Rf.Runs(x, n, Open.code(Layout.of(x)), [w, v0, u], c) == Rf.Runs(x, n, Sr.Pick(b, Ask.code(Layout.of(x)), Out.code(Layout.of(x), Rt.L(0n), Nt.Status.ok())), [w, v0, u], c) : Nt.Res}:
   %e : {Rf.Runs(x, n, Open.code(Layout.of(x)), [w, v0, u], c) == Rf.Runs(x, n, Sr.Pick(_, Ask.code(Layout.of(x)), Out.code(Layout.of(x), Rt.L(0n), Nt.Status.ok())), [w, v0, u], c) : Nt.Res}
-  Bt.exact.if(x, n, Sn.Session.name.do(), 2n, 2n, Ask.code(Layout.of(x)), Out.code(Layout.of(x), Rt.L(0n), Nt.Status.ok()), [w, v0, u], c, Dr.Val.read(v), u, {==}, opn)
+  Bt.exact.if(x, n, Sn.Session.name.do(), 2n, 2n, Ask.code(Layout.of(x)), Out.code(Layout.of(x), Rt.L(0n), Nt.Status.ok()), [w, v0, u], c, Dr.Val.read(v), u, {==}, {==}, opn)
 
 def case.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +frame: Dl.Frame(x, c, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +holds: Ss.Here.holds(c, Re.Tree.of(v), w), +opn: Co.Opened(c, Dr.Val.read(v), u), s: Dc.Ask.case(Dr.Read(v))) -> Goal(x, v, n, Rf.Runs(x, n, Open.code(Layout.of(x)), [w, v0, u], c)):
   match s:
@@ -318,7 +318,7 @@ def open.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.
     case Inr{Tuple{+m, Tuple{+u, Tuple{e, Tuple{+keeps, opn}}}}}:
       +c = Ds.Here.with(h, m)
       +later = {Dl.later.same(h, m, a, 0n, keeps) : Dl.Later(h, c)}
-      goal.eq(x, v, n, r, Rf.Runs(x, n, Open.code(Layout.of(x)), [w, v0, u], c), e, case.goal(x, fine, n, v, good, c, Dl.live.with(x, h, m, live), a, Dl.later.frame(x, h, c, a, None{}, later, frame), need, w, v0, u,
+      goal.eq(x, v, n, r, Rf.Runs(x, n, Open.code(Layout.of(x)), [w, v0, u], c), e, case.goal(x, fine, n, v, good, c, Dl.live.with(x, h, m, a, 0n, keeps, live), a, Dl.later.frame(x, h, c, a, None{}, later, frame), need, w, v0, u,
         Dl.later.holds(h, c, Re.Tree.of(v), w, later, holds), opn, Dc.ask.case(Dr.Read(v), Dc.read.good(v, K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good)))))
 
 # LEMMA: the run of Rt.done

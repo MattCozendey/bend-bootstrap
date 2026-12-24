@@ -1,0 +1,2 @@
+sw830 : ∀x0 : (Opt -Nat) -> (Opt -K830) =
+  λx0 => (swp -K830 -Nat x0)

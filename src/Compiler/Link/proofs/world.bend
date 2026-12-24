@@ -71,6 +71,12 @@ def Ins.labs(c: Nt.Ins, +n: Nu.Nums) -> Data:
       La.Labs(e, n)
     case Nt.Ins.trap{}:
       Unit
+    case Nt.Ins.flat_grow{e, c2}:
+      K.P2(La.Labs(e, n), Ins.labs(c2, n))
+    case Nt.Ins.flat_set{a, e, c2}:
+      K.P2(La.Labs(a, n), K.P2(La.Labs(e, n), Ins.labs(c2, n)))
+    case Nt.Ins.flat_get{e, c2}:
+      K.P2(La.Labs(e, n), Ins.labs(c2, n))
 
 # Functions
 # ---------

@@ -12,6 +12,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_keep.bend as Hk
 import ../../Runtime/proofs/gc_lin.bend as L
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
@@ -163,7 +164,7 @@ def sum.le(+a: Nat, +b: Nat, +hp: Nat, +c: Nat, +d: Nat, +h1: Gc.Le(c, Nat.add(a
 def after.join(+a: Nat, +b: Nat, h: Ss.Here, k: Ss.Here, j: Ss.Here, one: Ss.Here.after(a, h, k), two: Ss.Here.after(b, k, j)) -> Ss.Here.after(Nat.add(a, b), h, j):
   match h k j one two:
     case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2} Ss.Here{+o, +t, +u, +new3, +old3} Tuple{ka, Tuple{ga, Tuple{+c, Tuple{+ra, la}}}} Tuple{kb, Tuple{gb, Tuple{+d, Tuple{rb, lb}}}}:
-      (Hp.keeps.trans(m, new, old, n, new2, old2, o, new3, old3, ka, kb), (Equal.trans(Hp.Eng, u, i, g, gb, ga), (d,
+      (Ah.keeps.trans(m, new, old, n, new2, old2, o, new3, old3, ka, kb), (Ah.asked.trans(g, i, u, ga, gb), (d,
         (Equal.trans(Gc.Regs, t, Hp.Regs.at(s, d), Hp.Regs.at(r, d), rb, (%Equal.sym(Gc.Regs, s, Hp.Regs.at(r, c), ra) : {Hp.Regs.at(_, d) == Hp.Regs.at(r, d) : Gc.Regs}; at.twice(r, c, d) : {Hp.Regs.at(s, d) == Hp.Regs.at(r, d) : Gc.Regs})),
           sum.le(a, b, Gc.Regs.hp(r), c, d, la, (%at.hp(r, c) : Gc.Le(d, Nat.add(b, _)); %ra : Gc.Le(d, Nat.add(b, Gc.Regs.hp(_))); lb : Gc.Le(d, Nat.add(b, c))))))))
 
@@ -283,3 +284,34 @@ def held.of(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> S
       K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f0, vs0}, Re.Place.held{})), good)
     case Fl.Val.exp{+f0, +vs0}:
       K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f0, vs0}, Re.Place.held{})), good)
+
+# A cell by its pointer
+# ---------------------
+
+def Is.ptr(w: Nt.Wd) -> Bool:
+  match w:
+    case Nt.Wd.ptr{_, _, _}:
+      True{}
+    case _:
+      False{}
+
+def ptr.alt(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +j: Nat, o: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, Nt.Wd.ptr{t, d, j}), Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j}))) -> Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j}):
+  match o:
+    case Inl{Tuple{_, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{e, _}}}}}}:
+      K.ft(Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j}), Equal.cong(Nt.Wd, Bool, w => Is.ptr(w), Nt.Wd.ptr{t, d, j}, Nt.Wd.arr{a, s, k}, e))
+    case Inr{c}:
+      c
+
+# a pointer holds its tree as a cell
+def ptr.cell(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +j: Nat, h: Ah.Holds(Gc.Tree.cell{t, d, zs}, m, new, old, Nt.Wd.ptr{t, d, j})) -> Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j}):
+  ptr.alt(t, d, zs, m, new, old, j, Ah.open(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j}, h))
+
+# the word of the directory is below the heap
+def not.flat(a: Nat, low: Gc.Le(4n, a)) -> {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}:
+  match a:
+    case 0n:
+      {==}
+    case 1n:
+      K.ff({Nat.is_eq(1n, Nt.Flat.at()) == False{} : Bool}, low)
+    case 2n+_:
+      {==}

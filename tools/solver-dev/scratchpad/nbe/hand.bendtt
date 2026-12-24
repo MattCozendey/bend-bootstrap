@@ -1,0 +1,203 @@
+Bool : *(.Q2) =
+  <T, F>
+
+One : *(.Q2) =
+  <()>
+
+not : ∀x0 : Bool -> Bool =
+  λ{.T: .F; λ{.F: .T; λ{}}}
+
+id : ∀-x0 : *(.Q1) -> ∀x1 : x0 -> x0 =
+  λ-x0 => λx1 => x1
+
+BoolPair : *(.Q2) =
+  Σx0 : Bool -> Bool
+
+Dep : ∀x0 : Bool -> *(.Q2) =
+  λ{.T: <()>; λ{.F: Bool; λ{}}}
+
+DepPair : *(.Q2) =
+  Σx0 : Bool -> (Dep x0)
+
+let_ok : Bool =
+  !x0 = {.T : Bool}; (not x0)
+
+let_data : Bool =
+  !+x0 = {.T : Bool}; x0
+
+let_data_bad : ∀x0 : Bool -> Bool =
+  !+x0 = not; x0
+
+let_eq : {(not .T) == .F : Bool} =
+  !x0 = {.T : Bool}; {{==} : {(not x0) == .F : Bool}}
+
+let_eq_bad : {(not .T) == .T : Bool} =
+  !x0 = {.T : Bool}; {{==} : {(not x0) == .T : Bool}}
+
+pick_ok : ∀x0 : Bool -> {(not (not x0)) == x0 : Bool} =
+  λx0 => (λ{.T: {==}; λ{.F: {==}; λ{}}} x0)
+
+pick_bad : ∀x0 : Bool -> {(not x0) == x0 : Bool} =
+  λx0 => (λ{.T: {==}; λ{.F: {==}; λ{}}} x0)
+
+pick_two : ∀x0 : Bool -> ∀x1 : Bool -> {(not (not x0)) == x0 : Bool} =
+  λx0 => λx1 => (λ{.T: λ{.T: {==}; λ{.F: {==}; λ{}}}; λ{.F: λx2 => {==}; λ{}}} x0 x1)
+
+pick_pair : ∀x0 : BoolPair -> BoolPair =
+  λx0 => (λ{(,): λx1 => λx2 => (x2, x1)} x0)
+
+pick_let : {(not .T) == .F : Bool} =
+  !x0 = {.T : Bool}; {(λ{.T: {==}; λ{.F: {==}; λ{}}} x0) : {(not x0) == .F : Bool}}
+
+pick_under_let : ∀x0 : Bool -> Bool =
+  λx0 => !x1 = (not x0); (λ{.T: x1; λ{.F: .T; λ{}}} x0)
+
+let_match : ∀x0 : Bool -> Bool =
+  λx0 => !+x1 = (not x0); (λ{.T: .F; λ{.F: .T; λ{}}} x1)
+
+dep_ok : DepPair =
+  (.T, ())
+
+dep_ok2 : DepPair =
+  (.F, .T)
+
+dep_bad : DepPair =
+  (.T, .T)
+
+dep_fn : ∀x0 : DepPair -> Bool =
+  λ{(,): λ{.T: λ{(): .T; λ{}}; λ{.F: λx0 => x0; λ{}}}}
+
+dep_fn_bad : ∀x0 : DepPair -> Bool =
+  λ{(,): λ{.T: λx0 => x0; λ{.F: λx0 => x0; λ{}}}}
+
+dep_fn_lam : ∀x0 : DepPair -> Bool =
+  λ{(,): λx0 => λx1 => x0}
+
+dep_fn_id : ∀x0 : DepPair -> DepPair =
+  λ{(,): λx0 => λx1 => (x0, x1)}
+
+dep_fn_swap_bad : ∀x0 : BoolPair -> DepPair =
+  λ{(,): λx0 => λx1 => (x1, x0)}
+
+dep_fn_let : ∀x0 : DepPair -> DepPair =
+  λ{(,): !x0 = {.T : Bool}; λx1 => λx2 => (x1, x2)}
+
+dep_fn_pick : ∀x0 : DepPair -> DepPair =
+  λ{(,): λx0 => (λ{.T: λx1 => (.T, x1); λ{.F: λx1 => (.F, x1); λ{}}} x0)}
+
+dep_fn_ref : ∀x0 : BoolPair -> Bool =
+  λ{(,): first}
+
+first : ∀x0 : Bool -> ∀x1 : Bool -> Bool =
+  λx0 => λx1 => x0
+
+nested : ∀x0 : Σx0 : Bool -> BoolPair -> {x0 == x0 : Σx0 : Bool -> BoolPair} =
+  λ{(,): λx0 => λ{(,): λx1 => λx2 => {==}}}
+
+nested_ref : ∀x0 : Σx0 : Bool -> BoolPair -> Bool =
+  λ{(,): λx0 => λ{(,): first}}
+
+nested_bad : ∀x0 : Σx0 : Bool -> BoolPair -> {x0 == (.T, (.T, .T)) : Σx0 : Bool -> BoolPair} =
+  λ{(,): λx0 => λ{(,): λx1 => λx2 => {==}}}
+
+quan_bad : ∀x0 : Bool -> Bool =
+  λ-x0 => .T
+
+quan_data : ∀+x0 : Bool -> Bool =
+  λ+x0 => x0
+
+quan_data_bad : ∀+x0 : ∀x0 : Bool -> Bool -> Bool =
+  λ+x0 => .T
+
+quan_data_fn : ∀x0 : ∀x0 : Bool -> Bool -> Bool =
+  λ+x0 => .T
+
+app_quan_bad : Bool =
+  (not -.T)
+
+id_use : Bool =
+  (id -Bool .T)
+
+id_use_bad : Bool =
+  (id -One .T)
+
+min_ok : <Q0, Q1, Q2> =
+  (.Q1 <&> .Q2)
+
+typ_ok : *1 =
+  *((.Q1 <&> .Q2))
+
+typ_fit : *1 =
+  *2
+
+typ_fit_bad : *2 =
+  *1
+
+enu_fit : ∀x0 : <T> -> Bool =
+  λx0 => x0
+
+enu_fit_bad : ∀x0 : Bool -> <T> =
+  λx0 => x0
+
+fn_fit : ∀x0 : ∀x0 : Bool -> <T> -> ∀x1 : <T> -> Bool =
+  λx0 => x0
+
+fn_fit_bad : ∀x0 : ∀x0 : <T> -> Bool -> ∀x1 : Bool -> Bool =
+  λx0 => x0
+
+sig_bad : *(.Q2) =
+  Σx0 : *(.Q1) -> x0
+
+sig_ok : *(.Q1) =
+  Σx0 : *(.Q1) -> x0
+
+sig_dead : *(.Q2) =
+  Σ-x0 : *(.Q1) -> Bool
+
+rwt_ok : ∀x0 : Bool -> ∀x1 : Bool -> ∀x2 : {x0 == x1 : Bool} -> {(not x0) == (not x1) : Bool} =
+  λx0 => λx1 => λx2 => %x2 : x3, x4 => {(not x0) == (not x3) : Bool}; {==}
+
+rwt_bad : ∀x0 : Bool -> ∀x1 : Bool -> ∀x2 : {x0 == x1 : Bool} -> {(not x0) == x1 : Bool} =
+  λx0 => λx1 => λx2 => %x2 : x3, x4 => {(not x0) == (not x3) : Bool}; {==}
+
+rwt_motive_bad : ∀x0 : Bool -> ∀x1 : Bool -> ∀x2 : {x0 == x1 : Bool} -> {(not x0) == (not x1) : Bool} =
+  λx0 => λx1 => λx2 => %x2 : x3, x4 => (not x3); {==}
+
+rwt_use_h : ∀x0 : Bool -> ∀x1 : Bool -> ∀x2 : {x0 == x1 : Bool} -> {x1 == x0 : Bool} =
+  λx0 => λx1 => λx2 => %x2 : x3, x4 => {x3 == x0 : Bool}; {==}
+
+efq_ok : ∀x0 : <> -> Bool =
+  λ{}
+
+efq_bad : ∀x0 : One -> Bool =
+  λ{}
+
+mat_more_bad : ∀x0 : Bool -> Bool =
+  λ{.T: .F; λ{.F: .T; λ{.G: .T; λ{}}}}
+
+mat_less_bad : ∀x0 : Bool -> Bool =
+  λ{.T: .F; λ{}}
+
+mat_lam : ∀x0 : Bool -> Bool =
+  λ{.T: .F; λx0 => .T}
+
+ann_bad : Bool =
+  {.T : One}
+
+eql_ty : *(.Q2) =
+  {.T == (not .F) : Bool}
+
+unbound_bad : Bool =
+  (not missing)
+
+compute : {(not (not (not .T))) == .F : Bool} =
+  {==}
+
+compute_bad : {(not (not (not .T))) == .T : Bool} =
+  {==}
+
+lam_eq : {(λx0 => (not x0)) == (λx0 => (not x0)) : ∀x0 : Bool -> Bool} =
+  {==}
+
+lam_eq_eta_bad : {(λx0 => (not x0)) == not : ∀x0 : Bool -> Bool} =
+  {==}

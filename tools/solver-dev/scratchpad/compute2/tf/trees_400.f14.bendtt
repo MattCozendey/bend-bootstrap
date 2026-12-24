@@ -1,0 +1,2 @@
+xf14 : {(alltrue (full +n12)) == (.F, ()) : Bool} =
+  {==}

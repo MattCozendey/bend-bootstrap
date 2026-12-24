@@ -131,6 +131,12 @@ def As.typed(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, vs: List<&2, Bool>) -> Mayb
       As.typed(rest, n, w, us)
     case Con{C.As.grow{}, rest} Con{False{}, us}:
       As.typed(rest, n, w, Con{False{}, us})
+    case Con{C.As.far_load{}, rest} Con{False{}, us}:
+      As.typed(rest, n, w, Con{True{}, us})
+    case Con{C.As.far_store{}, rest} Con{True{}, Con{False{}, us}}:
+      As.typed(rest, n, w, us)
+    case Con{C.As.far_grow{}, rest} Con{False{}, us}:
+      As.typed(rest, n, w, Con{False{}, us})
     case Con{C.As.get{_}, rest} us:
       As.typed(rest, n, w, Con{w, us})
     case Con{C.As.set{_}, rest} Con{b, us}:
@@ -521,6 +527,28 @@ def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bo
       K.none.some(Out, Sound(Con{C.As.grow{}, rest}, n, w, lb, Nil{}, k, t), t, e)
     case Con{C.As.grow{}, +rest} Con{True{}, +us}:
       K.none.some(Out, Sound(Con{C.As.grow{}, rest}, n, w, lb, Con{True{}, us}, k, t), t, e)
+    case Con{C.As.far_load{}, +rest} Con{False{}, +us}:
+      step(Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, n, w, lb, Con{False{}, us}, Con{True{}, us}, k, t, Con{C.As.far_load{}, rest}, {==}, V.far_load(n, w, lb, us, k, C.As.code(rest, Nil{})), sound(rest, n, w, lb, Con{True{}, us}, k, t, hs, e))
+    case Con{C.As.far_load{}, +rest} Nil{}:
+      K.none.some(Out, Sound(Con{C.As.far_load{}, rest}, n, w, lb, Nil{}, k, t), t, e)
+    case Con{C.As.far_load{}, +rest} Con{True{}, +us}:
+      K.none.some(Out, Sound(Con{C.As.far_load{}, rest}, n, w, lb, Con{True{}, us}, k, t), t, e)
+    case Con{C.As.far_store{}, +rest} Con{True{}, Con{False{}, +us}}:
+      step(Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, n, w, lb, Con{True{}, Con{False{}, us}}, us, k, t, Con{C.As.far_store{}, rest}, {==}, V.far_store(n, w, lb, us, k, C.As.code(rest, Nil{})), sound(rest, n, w, lb, us, k, t, hs, e))
+    case Con{C.As.far_store{}, +rest} Nil{}:
+      K.none.some(Out, Sound(Con{C.As.far_store{}, rest}, n, w, lb, Nil{}, k, t), t, e)
+    case Con{C.As.far_store{}, +rest} Con{False{}, +us}:
+      K.none.some(Out, Sound(Con{C.As.far_store{}, rest}, n, w, lb, Con{False{}, us}, k, t), t, e)
+    case Con{C.As.far_store{}, +rest} Con{True{}, Nil{}}:
+      K.none.some(Out, Sound(Con{C.As.far_store{}, rest}, n, w, lb, Con{True{}, Nil{}}, k, t), t, e)
+    case Con{C.As.far_store{}, +rest} Con{True{}, Con{True{}, +us}}:
+      K.none.some(Out, Sound(Con{C.As.far_store{}, rest}, n, w, lb, Con{True{}, Con{True{}, us}}, k, t), t, e)
+    case Con{C.As.far_grow{}, +rest} Con{False{}, +us}:
+      step(Sx.Wasm.Instr.memory_grow{1}, rest, n, w, lb, Con{False{}, us}, Con{False{}, us}, k, t, Con{C.As.far_grow{}, rest}, {==}, V.far_grow(n, w, lb, us, k, C.As.code(rest, Nil{})), sound(rest, n, w, lb, Con{False{}, us}, k, t, hs, e))
+    case Con{C.As.far_grow{}, +rest} Nil{}:
+      K.none.some(Out, Sound(Con{C.As.far_grow{}, rest}, n, w, lb, Nil{}, k, t), t, e)
+    case Con{C.As.far_grow{}, +rest} Con{True{}, +us}:
+      K.none.some(Out, Sound(Con{C.As.far_grow{}, rest}, n, w, lb, Con{True{}, us}, k, t), t, e)
     case Con{C.As.set{+i}, +rest} Con{+b, +us}:
       step(Sx.Wasm.Instr.local_set{i}, rest, n, w, lb, Con{b, us}, us, k, t, Con{C.As.set{i}, rest}, {==}, set(b, n, w, lb, us, k, C.As.code(rest, Nil{}), i, K.and.l(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), when.ok(V.same(b, w), As.typed(rest, n, w, us), t, e)),
         sound(rest, n, w, lb, us, k, t, K.and.r(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), when.r(V.same(b, w), As.typed(rest, n, w, us), t, e)))

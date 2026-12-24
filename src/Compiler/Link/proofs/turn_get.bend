@@ -188,6 +188,10 @@ def joined(x: Maybe<&2, Nt.Wd>, +y: Maybe<&2, Re.Bs()>, -bs: Re.Bs(), e: {Nt.Byt
       K.none.some(Re.Bs(), Joined(Some{Nt.Wd.slot{a, b}}, y, bs), bs, e)
     case Some{Nt.Wd.raw{+a}}:
       K.none.some(Re.Bs(), Joined(Some{Nt.Wd.raw{a}}, y, bs), bs, e)
+    case Some{Nt.Wd.flat{+ws, +pg}}:
+      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.flat{ws, pg}}, y, bs), bs, e)
+    case Some{Nt.Wd.arr{+ax, +sx, +kx}}:
+      K.none.some(Re.Bs(), Joined(Some{Nt.Wd.arr{ax, sx, kx}}, y, bs), bs, e)
 
 # k bytes, from the byte x after the address a on
 def bytes.of(+k: Nat, +x: Nat, +a: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, -bs: Re.Bs(), +h: Sa.Mems(m, 0n, mem, n), j: Joined(Nt.Mem.byte(m, p, Nt.Place.of(x, a)), Nt.Mem.bytes(k, 1n+x, a, m, p), bs),
@@ -314,6 +318,10 @@ def word0(g: Nt.Wd, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +bs
     case Nt.Wd.slot{+a, +k}:
       slot(a, k, m, p, mem, n, bs, few, h, eg, iv, e)
     case Nt.Wd.raw{_}:
+      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}, bs, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}, bs, e)
+    case Nt.Wd.arr{_, _, _}:
       K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}, bs, e)
 
 def output(+m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes, +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +e: {Nt.Mem.read(m, p, Nt.Mem.get(m, 0n)) == Some{bs} : Maybe<&2, Re.Bs()>}) ->

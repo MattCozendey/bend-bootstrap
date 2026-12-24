@@ -120,6 +120,10 @@ def eq.nat(y: Nt.Wd, +c: Nat, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U3
       K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs_2}:
       K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
+      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
 
 def eq.word(y: Nt.Wd, +c: Nat, +x0: Word(c), +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.word{c, x0}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.word{c, x0}, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
   match y:
@@ -168,6 +172,10 @@ def eq.word(y: Nt.Wd, +c: Nat, +x0: Word(c), +n: Nu.Nums, +hx: U32, +lx: U32, +h
     case Nt.Wd.slot{+a_2, +c_2}:
       K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs_2}:
+      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
       K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
 
 def eq.u32(y: Nt.Wd, +x0: Word(32n), +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.u32{x0}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Wd.u32{x0}, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
@@ -218,6 +226,10 @@ def eq.u32(y: Nt.Wd, +x0: Word(32n), +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, 
       K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs_2}:
       K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
+      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
 
 # two numbers of one kind are the same
 def eq(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.eq{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}:
@@ -259,6 +271,10 @@ def eq(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32,
     case Nt.Wd.slot{+a, +c}:
       K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
+      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
       K.none.some(Bool, {Bool.and(U32.is_eq(hx, hy), U32.is_eq(lx, ly)) == b : Bool}, b, e)
 
 def lt.nat(y: Nt.Wd, +c: Nat, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.nat{c}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.nat{c}, y) == Some{b} : Maybe<&2, Bool>}) -> {Fg.Lt(hx, lx, hy, ly) == b : Bool}:
@@ -309,6 +325,10 @@ def lt.nat(y: Nt.Wd, +c: Nat, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U3
       K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs_2}:
       K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
+      K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
 
 def lt.word(y: Nt.Wd, +c: Nat, +x0: Word(c), +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.word{c, x0}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.word{c, x0}, y) == Some{b} : Maybe<&2, Bool>}) -> {Fg.Lt(hx, lx, hy, ly) == b : Bool}:
   match y:
@@ -357,6 +377,10 @@ def lt.word(y: Nt.Wd, +c: Nat, +x0: Word(c), +n: Nu.Nums, +hx: U32, +lx: U32, +h
     case Nt.Wd.slot{+a_2, +c_2}:
       K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs_2}:
+      K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
       K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
 
 def lt.u32(y: Nt.Wd, +x0: Word(32n), +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, Nt.Wd.u32{x0}, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, Nt.Wd.u32{x0}, y) == Some{b} : Maybe<&2, Bool>}) -> {Fg.Lt(hx, lx, hy, ly) == b : Bool}:
@@ -407,6 +431,10 @@ def lt.u32(y: Nt.Wd, +x0: Word(32n), +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, 
       K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs_2}:
       K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
+      K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
 
 # of two numbers of one kind, the first one is less
 def lt(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -b: Bool, +m: Nu.Made(n), rx: Re.Is(n, x, hx, lx), ry: Re.Is(n, y, hy, ly), e: {Nt.Test.run(Nt.Test.rel{Nt.Rel.lt{}}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Fg.Lt(hx, lx, hy, ly) == b : Bool}:
@@ -448,6 +476,10 @@ def lt(x: Nt.Wd, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +hy: U32, +ly: U32,
     case Nt.Wd.slot{+a, +c}:
       K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
+      K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
       K.none.some(Bool, {Fg.Lt(hx, lx, hy, ly) == b : Bool}, b, e)
 
 # the first bit of a Word is set
@@ -498,4 +530,8 @@ def bit(x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, -y: Nt.Wd, -b: Bool, rx: Re.I
     case Nt.Wd.slot{+a, +c}:
       K.none.some(Bool, {Fg.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
+      K.none.some(Bool, {Fg.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {Fg.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
       K.none.some(Bool, {Fg.Bit(H.lo(H.W64(hx, lx))) == b : Bool}, b, e)

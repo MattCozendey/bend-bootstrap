@@ -1,0 +1,2 @@
+mt52 : {(mirror (full +n7)) == (full +n10) : Tree} =
+  {==}

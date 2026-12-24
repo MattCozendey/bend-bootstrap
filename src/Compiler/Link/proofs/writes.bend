@@ -13,6 +13,7 @@ import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/access.bend as A
 import ../../shared/wasm/memw.bend as Mw
 import ../../shared/wasm/cost.bend as Co
+import ../../shared/wasm/memstep.bend as Ms
 import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./state.bend as Sa
@@ -47,6 +48,56 @@ def grown(+ms: Sa.Wds(), +p: Nat, +q: Nat, h: Sa.InMem(ms, 0n, p), +l: {Nat.is_l
      %Equal.sym(Nat, A.Pages.words(q), Q.times2(13n, q), A.pages.words(q)) : {Nat.is_le(Q.times2(13n, p), _) == True{} : Bool};
      A.times2.le(13n, p, q, l)
      : {Nat.is_le(A.Pages.words(p), A.Pages.words(q)) == True{} : Bool}))
+
+# The memory of arrays
+# --------------------
+
+def not.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      K.ff({True{} == False{} : Bool}, h)
+
+def get.other(ms: Sa.Wds(), i: Nat, j: Nat, +w: Nt.Wd, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {Nt.Mem.get(Nt.Wds.set(ms, i, w), j) == Nt.Mem.get(ms, j) : Nt.Wd}:
+  match ms i j:
+    case Nil{} 0n 0n:
+      K.ft({Nt.Mem.get(Nt.Wds.set(Nil{}, 0n, w), 0n) == Nt.Mem.get(Nil{}, 0n) : Nt.Wd}, ne)
+    case Nil{} 0n 1n+_:
+      {==}
+    case Nil{} 1n+_ 0n:
+      {==}
+    case Nil{} 1n+k 1n+q:
+      get.other(Nil{}, k, q, w, ne)
+    case Con{+x, +rest} 0n 0n:
+      K.ft({Nt.Mem.get(Nt.Wds.set(Con{x, rest}, 0n, w), 0n) == Nt.Mem.get(Con{x, rest}, 0n) : Nt.Wd}, ne)
+    case Con{_, _} 0n 1n+_:
+      {==}
+    case Con{_, _} 1n+_ 0n:
+      {==}
+    case Con{_, rest} 1n+k 1n+q:
+      get.other(rest, k, q, w, ne)
+
+# after a write of another word, whatever the bytes of the first memory are
+def within.set(+m: Sa.Wds(), +i: Nat, +w: Nt.Wd, +pages: Nat, +max: Nat, +mem: Ms.Two, +b: Mm.Wasm.Bytes, +n: Nu.Nums, g: A.Has(pages, i), ne: {Nat.is_eq(i, Nt.Flat.at()) == False{} : Bool}, h: Sa.Within(m, pages, max, mem, n)) ->
+  Sa.Within(Nt.Wds.set(m, i, w), pages, max, Ms.Two.with(mem, b), n):
+  (a, r) = h
+  (c, d) = r
+  (set.in(m, i, w, pages, a, g), (c, (%Equal.sym(Nt.Wd, Nt.Mem.get(Nt.Wds.set(m, i, w), Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), get.other(m, i, Nt.Flat.at(), w, ne)) : Sa.Arrays(_, max, Ms.Two.with(mem, b), n);
+    d : Sa.Arrays(Nt.Mem.get(Nt.Wds.set(m, i, w), Nt.Flat.at()), max, Ms.Two.with(mem, b), n))))
+
+def has.grown(+i: Nat, +p: Nat, +q: Nat, h: A.Has(p, i), +l: {Nat.is_le(p, q) == True{} : Bool}) -> A.Has(q, i):
+  K.lt.le.lt(i, A.Pages.words(p), A.Pages.words(q), h,
+    (%Equal.sym(Nat, A.Pages.words(p), Q.times2(13n, p), A.pages.words(p)) : {Nat.is_le(_, A.Pages.words(q)) == True{} : Bool};
+     %Equal.sym(Nat, A.Pages.words(q), Q.times2(13n, q), A.pages.words(q)) : {Nat.is_le(Q.times2(13n, p), _) == True{} : Bool};
+     A.times2.le(13n, p, q, l)
+     : {Nat.is_le(A.Pages.words(p), A.Pages.words(q)) == True{} : Bool}))
+
+# with more pages of the first memory
+def within.grown(+m: Sa.Wds(), +p: Nat, +q: Nat, -max: Nat, -mem: Ms.Two, -n: Nu.Nums, h: Sa.Within(m, p, max, mem, n), +l: {Nat.is_le(p, q) == True{} : Bool}) -> Sa.Within(m, q, max, mem, n):
+  (a, r) = h
+  (c, d) = r
+  (grown(m, p, q, a, l), (has.grown(Nt.Flat.at(), p, q, c, l), d))
 
 # Bytes of a word
 # ---------------

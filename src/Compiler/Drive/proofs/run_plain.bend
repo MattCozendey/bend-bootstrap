@@ -94,9 +94,9 @@ def one.tree(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)
   +a2 = {(%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j), Some{t}, a) : {D.Tpl.or(D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u), z => _) == Some{t} : Maybe<&2, Dr.Tpl>}; v) : {D.Spec.at(D.Env{ds, ts}, j) == Some{t} : Maybe<&2, Dr.Tpl>}}
   (a2, (b, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(D.Env{ds, ts}, j), Some{t}, a2) : {N.Tpl.gives(_, z => N.Specs.gives(ts, j)) == g : Bool}; gives.of(t, z => N.Specs.gives(ts, j), g, c, f))))
 
-def one.start(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +u: Nat, +t: Dr.Tpl, -l: D.Fit, -g: Bool, h: F.At(ts, Nt.Fn.rt{72n+u}, t, l, g), f: Li.Flag(R.Tpl.way(t), g)) -> One(D.Env{ds, ts}, Nt.Fn.rt{72n+u}, t, l, g):
+def one.start(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +u: Nat, +t: Dr.Tpl, -l: D.Fit, -g: Bool, h: F.At(ts, Nt.Fn.rt{84n+u}, t, l, g), f: Li.Flag(R.Tpl.way(t), g)) -> One(D.Env{ds, ts}, Nt.Fn.rt{84n+u}, t, l, g):
   (+a, (b, c)) = h
-  +j = {Nt.Fn.rt{72n+u} : Nt.Fn}
+  +j = {Nt.Fn.rt{84n+u} : Nt.Fn}
   (a, (b, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j), Some{t}, a) : {N.Tpl.gives(_, z => N.Specs.gives(ts, j)) == g : Bool}; gives.of(t, z => N.Specs.gives(ts, j), g, c, f))))
 
 # but for the first three entries
@@ -172,7 +172,7 @@ def has.tree(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>,
         one.tree(ds, ts, k, 3n+m, t, l, g, (%e : F.At(ts, _, t, l, g); a1), f1, tree.none(Fc.Info.args(D.Info.of(ds, k)), k, m, t))), has.tree(rest, ds, ts, k, 1n+m, a2, n2, f2))
 
 # the blocks that start a program
-def has.start(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +m: Nat, a: Li.All(ss, ts), n: Li.Up(ss, Nt.Home.rt{}, 72n+m), f: Li.Flags(ss)) -> Pr.Has(ss, D.Env{ds, ts}):
+def has.start(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +m: Nat, a: Li.All(ss, ts), n: Li.Up(ss, Nt.Home.rt{}, 84n+m), f: Li.Flags(ss)) -> Pr.Has(ss, D.Env{ds, ts}):
   match ss:
     case Nil{}:
       Unit{}
@@ -180,7 +180,7 @@ def has.start(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>
       (a1, a2) = a
       (+e, n2) = n
       (f1, f2) = f
-      ((%Equal.sym(Nt.Fn, j, Nt.Fn.rt{72n+m}, e) : One(D.Env{ds, ts}, _, t, l, g);
+      ((%Equal.sym(Nt.Fn, j, Nt.Fn.rt{84n+m}, e) : One(D.Env{ds, ts}, _, t, l, g);
         one.start(ds, ts, m, t, l, g, (%e : F.At(ts, _, t, l, g); a1), f1)), has.start(rest, ds, ts, 1n+m, a2, n2, f2))
 
 # each entry of the list of a side is what the program says

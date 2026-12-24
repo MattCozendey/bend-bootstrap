@@ -77,6 +77,10 @@ def ctor.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt
       K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.zero{}, Nt.Wd.slot{a, c}), Ct.Lab(Nt.Wd.slot{a, c}, Nt.Name.zero())) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.zero{}, Nt.Wd.raw{bs}), Ct.Lab(Nt.Wd.raw{bs}, Nt.Name.zero())) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.zero{}, Nt.Wd.flat{ws, pg}), Ct.Lab(Nt.Wd.flat{ws, pg}, Nt.Name.zero())) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Bool.or(Ct.Is(Nt.Special.zero{}, Nt.Wd.arr{a, s, k}), Ct.Lab(Nt.Wd.arr{a, s, k}, Nt.Name.zero())), b, e)
 
 def ctor.succ(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.ctor{Nt.Name.succ()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.succ{}, x), Ct.Lab(x, Nt.Name.succ())) == b : Bool}:
   match x:
@@ -136,6 +140,10 @@ def ctor.succ(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt
       K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.succ{}, Nt.Wd.slot{a, c}), Ct.Lab(Nt.Wd.slot{a, c}, Nt.Name.succ())) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.succ{}, Nt.Wd.raw{bs}), Ct.Lab(Nt.Wd.raw{bs}, Nt.Name.succ())) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.succ{}, Nt.Wd.flat{ws, pg}), Ct.Lab(Nt.Wd.flat{ws, pg}, Nt.Name.succ())) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Bool.or(Ct.Is(Nt.Special.succ{}, Nt.Wd.arr{a, s, k}), Ct.Lab(Nt.Wd.arr{a, s, k}, Nt.Name.succ())), b, e)
 
 def ctor.wnil(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.ctor{Pg.Program.name.wnil()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.wnil{}, x), Ct.Lab(x, Pg.Program.name.wnil())) == b : Bool}:
   match x:
@@ -195,6 +203,10 @@ def ctor.wnil(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt
       K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.wnil{}, Nt.Wd.slot{a, c}), Ct.Lab(Nt.Wd.slot{a, c}, Pg.Program.name.wnil())) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.wnil{}, Nt.Wd.raw{bs}), Ct.Lab(Nt.Wd.raw{bs}, Pg.Program.name.wnil())) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.wnil{}, Nt.Wd.flat{ws, pg}), Ct.Lab(Nt.Wd.flat{ws, pg}, Pg.Program.name.wnil())) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Bool.or(Ct.Is(Nt.Special.wnil{}, Nt.Wd.arr{a, s, k}), Ct.Lab(Nt.Wd.arr{a, s, k}, Pg.Program.name.wnil())), b, e)
 
 def ctor.wcon(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.ctor{Pg.Program.name.wcon()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.wcon{}, x), Ct.Lab(x, Pg.Program.name.wcon())) == b : Bool}:
   match x:
@@ -254,6 +266,10 @@ def ctor.wcon(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt
       K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.wcon{}, Nt.Wd.slot{a, c}), Ct.Lab(Nt.Wd.slot{a, c}, Pg.Program.name.wcon())) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.wcon{}, Nt.Wd.raw{bs}), Ct.Lab(Nt.Wd.raw{bs}, Pg.Program.name.wcon())) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.wcon{}, Nt.Wd.flat{ws, pg}), Ct.Lab(Nt.Wd.flat{ws, pg}, Pg.Program.name.wcon())) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Bool.or(Ct.Is(Nt.Special.wcon{}, Nt.Wd.arr{a, s, k}), Ct.Lab(Nt.Wd.arr{a, s, k}, Pg.Program.name.wcon())), b, e)
 
 def ctor.u32(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.ctor{Nt.Name.u32()}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Ct.Is(Nt.Special.u32{}, x), Ct.Lab(x, Nt.Name.u32())) == b : Bool}:
   match x:
@@ -313,6 +329,10 @@ def ctor.u32(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.
       K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.u32{}, Nt.Wd.slot{a, c}), Ct.Lab(Nt.Wd.slot{a, c}, Nt.Name.u32())) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.u32{}, Nt.Wd.raw{bs}), Ct.Lab(Nt.Wd.raw{bs}, Nt.Name.u32())) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Bool.or(Ct.Is(Nt.Special.u32{}, Nt.Wd.flat{ws, pg}), Ct.Lab(Nt.Wd.flat{ws, pg}, Nt.Name.u32())) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Bool.or(Ct.Is(Nt.Special.u32{}, Nt.Wd.arr{a, s, k}), Ct.Lab(Nt.Wd.arr{a, s, k}, Nt.Name.u32())), b, e)
 
 def none(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +j: Tb.Key(), +s: Sp.Other(j), e: {Nt.Test.run(Nt.Test.ctor{j}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Lab(x, j) == b : Bool}:
   match x:
@@ -372,3 +392,7 @@ def none(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +j: Tb.Key(
       K.none.some(Bool, {Ct.Lab(Nt.Wd.slot{a, c}, j) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Lab(Nt.Wd.raw{bs}, j) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Lab(Nt.Wd.flat{ws, pg}, j) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Lab(Nt.Wd.arr{a, s, k}, j), b, e)

@@ -13,6 +13,7 @@ import ../../../Wasm/shared/decode.bend as Dc
 import ../leb.bend as Lb
 import ./kit.bend as K
 import ./num.bend as N
+import ./half.bend as H
 import ./leb.bend as L
 import ./code.bend as C
 import ./read.bend as R
@@ -187,6 +188,10 @@ def Tys.bytes(ts: List<&2, Ty>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
       r
     case Con{t, rest}:
       Ty.bytes(t, Tys.bytes(rest, r))
+
+# the second memory: of 1 page at first
+def Far() -> Sx.Wasm.Memtype:
+  Sx.Wasm.Memtype{Sx.Wasm.Addrtype.i32{}, Sx.Wasm.Limits{H.W64(0, 1), None{}}}
 
 def Tys.types(ts: List<&2, Ty>) -> List<&2, Sx.Wasm.Functype>:
   match ts:

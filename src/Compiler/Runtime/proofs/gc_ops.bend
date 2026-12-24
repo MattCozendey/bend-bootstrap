@@ -74,10 +74,22 @@ def load.ptr(+m: List<&2, Nt.Wd>, +pages: Nat, +end: Nat, +t: Nt.Cell, +d: Bool,
     {Nt.Mem.load.if(_, m, Nat.add(i, a)) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}
   {==}
 
-def store(+m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +end: Nat, +a: Nat, +w: Nt.Wd, e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, h: Sp.Le(1n+a, end)) ->
+# an address of a cell is not that of the memory of arrays
+def not.flat(a: Nat, h: Sp.Le(2n, a)) -> {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}:
+  match a:
+    case 0n:
+      K.ff({Nat.is_eq(0n, Nt.Flat.at()) == False{} : Bool}, h)
+    case 1n:
+      K.ff({Nat.is_eq(1n, Nt.Flat.at()) == False{} : Bool}, h)
+    case 2n+_:
+      {==}
+
+def store(+m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +end: Nat, +a: Nat, +w: Nt.Wd, e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, h: Sp.Le(1n+a, end), two: Sp.Le(2n, a)) ->
   {Nt.State.store(Hp.State.of(m, r, g), a, w) == Some{Hp.State.of(Nt.Wds.set(m, a, w), r, g)} : Maybe<&2, Nt.State>}:
   %Equal.sym(Bool, Nt.Mem.has(a, Hp.Eng.pages(g)), True{}, K.le.lt(a, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), (%e : Sp.Le(1n+a, _); h : Sp.Le(1n+a, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()))))) :
-    {Nt.State.store.if(_, a, w, m, Sp.Regs.words(r), Hp.Eng.pages(g), Hp.Eng.max(g), Hp.Eng.oks(g)) == Some{Hp.State.of(Nt.Wds.set(m, a, w), r, g)} : Maybe<&2, Nt.State>}
+    {Nt.State.store.if(_ && Bool.not(Nat.is_eq(a, Nt.Flat.at())), a, w, m, Sp.Regs.words(r), Hp.Eng.pages(g), Hp.Eng.max(g), Hp.Eng.oks(g)) == Some{Hp.State.of(Nt.Wds.set(m, a, w), r, g)} : Maybe<&2, Nt.State>}
+  %Equal.sym(Bool, Nat.is_eq(a, Nt.Flat.at()), False{}, not.flat(a, two)) :
+    {Nt.State.store.if(Bool.not(_), a, w, m, Sp.Regs.words(r), Hp.Eng.pages(g), Hp.Eng.max(g), Hp.Eng.oks(g)) == Some{Hp.State.of(Nt.Wds.set(m, a, w), r, g)} : Maybe<&2, Nt.State>}
   {==}
 
 # Tests

@@ -367,7 +367,7 @@ def Made(+o: Ob.Obj) -> Data:
 def made.opt(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Bd.Got{Some{Bd.Out.of(o, ks)}, b}) == Some{ob} : G.Obj()}) -> Made(ob):
   match o:
     case Dr.Opt{+bs, _}:
-      (Sl.Blocks.funs(bs), Equal.sym(Ob.Obj, Ob.Obj.of(Sl.Blocks.funs(bs)), ob, K.some.inj(Ob.Obj, Ob.Obj.of(Sl.Blocks.funs(bs)), ob, e)))
+      (Sl.Home.funs(bs), Equal.sym(Ob.Obj, Ob.Obj.of(Sl.Home.funs(bs)), ob, K.some.inj(Ob.Obj, Ob.Obj.of(Sl.Home.funs(bs)), ob, e)))
 
 def made.known(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Bd.Got{Some{Bd.Known.out(kn, s, d)}, b}) == Some{ob} : G.Obj()}) -> Made(ob):
   match kn:

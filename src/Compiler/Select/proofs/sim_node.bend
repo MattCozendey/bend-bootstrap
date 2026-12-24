@@ -1,0 +1,462 @@
+# selection: Rt.node and Rt.leaf
+# ==============================
+
+import Base
+import ../../shared/wasm/kit.bend as K
+import ../../Native/impl.bend as Nt
+import ../../Runtime/impl.bend as Rt
+import ../../Flow/impl.bend as Fl
+import ../../Flow/spec.bend as Fs
+import ../impl.bend as Sl
+import ../../Runtime/proofs/gc_spec.bend as Gc
+import ../../Runtime/proofs/gc_heap.bend as Hp
+import ../../Runtime/proofs/gc_lin.bend as L
+import ../../Runtime/proofs/gc_new.bend as Gn
+import ../../Runtime/proofs/gc_steps.bend as Gt
+import ../../Runtime/proofs/gc_size.bend as Gz
+import ../../Runtime/proofs/gc_num.bend as Nu
+import ../../Runtime/proofs/arr_spec.bend as A
+import ../../Runtime/proofs/arr_state.bend as As
+import ../../Runtime/proofs/arr_dir.bend as Ad
+import ../../Runtime/proofs/arr_made.bend as Am
+import ../../Runtime/proofs/arr_copy.bend as Ac
+import ../../Runtime/proofs/arr_join.bend as Aj
+import ../../Runtime/proofs/arr_node.bend as An
+import ../../Runtime/proofs/arr_hold.bend as Ah
+import ./find.bend as F
+import ./sim_spec.bend as Ss
+import ./sim_heap.bend as Sh
+import ./sim_flat.bend as Sf
+import ./sim_funs.bend as Sd
+import ./sim_array.bend as Sy
+
+# Heaps
+# -----
+
+def regs.trans(r: Gc.Regs, +s: Gc.Regs, +t: Gc.Regs, +b: Nat, +c: Nat, e: {s == Hp.Regs.at(r, b) : Gc.Regs}, f: {t == Hp.Regs.at(s, c) : Gc.Regs}) -> {t == Hp.Regs.at(r, c) : Gc.Regs}:
+  match r:
+    case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
+      Equal.trans(Gc.Regs, t, Hp.Regs.at(s, c), Gc.Regs{c, lim, from, to, top, full, end, next}, f, Equal.cong(Gc.Regs, Gc.Regs, q => Hp.Regs.at(q, c), s, Gc.Regs{b, lim, from, to, top, full, end, next}, e))
+
+def hp.at(r: Gc.Regs, +s: Gc.Regs, +b: Nat, e: {s == Hp.Regs.at(r, b) : Gc.Regs}) -> {Gc.Regs.hp(s) == b : Nat}:
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}:
+      Equal.cong(Gc.Regs, Nat, q => Gc.Regs.hp(q), s, Hp.Regs.at(r, b), e)
+
+def after.more(+a: Nat, h: Ss.Here, k: Ss.Here, i: Ss.Here, one: Ss.Here.after(0n, h, k), two: Ss.Here.after(a, k, i)) -> Ss.Here.after(a, h, i):
+  match h k i one two:
+    case Ss.Here{+m1, +r1, +g1, +n1, +o1} Ss.Here{+m2, +r2, +g2, +n2, +o2} Ss.Here{+m3, +r3, +g3, +n3, +o3} Tuple{ka, Tuple{aa, Tuple{+b, Tuple{+ea, la}}}} Tuple{kb, Tuple{ab, Tuple{+c, Tuple{eb, lb}}}}:
+      (Ah.keeps.trans(m1, n1, o1, m2, n2, o2, m3, n3, o3, ka, kb), (Ah.asked.trans(g1, g2, g3, aa, ab), (c, (regs.trans(r1, r2, r3, b, c, ea, eb),
+        K.le.trans(c, Nat.add(a, Gc.Regs.hp(r2)), Nat.add(a, Gc.Regs.hp(r1)), lb, (%Equal.sym(Nat, Gc.Regs.hp(r2), b, hp.at(r1, r2, b, ea)) : Gc.Le(Nat.add(a, _), Nat.add(a, Gc.Regs.hp(r1))); K.le.mono(a, b, Gc.Regs.hp(r1), la)))))))
+
+# Steps
+# -----
+
+# enough steps for a function of arrays, less 3
+def Few(+x: Ss.Fix) -> Nat:
+  Nat.add(61n, Nat.double(Nat.mul(Ss.Fix.max(x), Nt.Page.words())))
+
+def Enough(+x: Ss.Fix) -> Nat:
+  Gc.Steps(Ss.Fix.max(x))
+
+def few.most(+m: Nat) -> Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, Nat.double(m)))):
+  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, _)))
+  L.lin([m], L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.P{L.C{2n}, L.P{L.C{61n}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+
+def few.steps(+x: Ss.Fix) -> Gc.Le(Ac.Steps(Ss.Fix.max(x)), 2n+Few(x)):
+  few.most(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))
+
+def leaf.most(+m: Nat) -> Gc.Le(1n+m, 2n+Nat.add(61n, Nat.double(m))):
+  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(1n+m, 2n+Nat.add(61n, _))
+  L.lin([m], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.P{L.C{61n}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+
+def leaf.steps(+x: Ss.Fix) -> Gc.Le(1n+Am.Most(Ss.Fix.max(x)), 2n+Few(x)):
+  leaf.most(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))
+
+# the run r of n steps, where N steps give the tree z
+def Ends(+x: Ss.Fix, +a: Nat, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res) -> Data:
+  Gc.Alt(Ss.Ends.more(Enough(x), n, r), Ss.Gives(x, a, h, z, r))
+
+def ends.of(+x: Ss.Fix, +a: Nat, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res, +w: Nt.Wd, +k: Ss.Here, live: Ss.Here.live(x, k), after: Ss.Here.after(a, h, k), holds: Ss.Here.holds(k, z, w), l: Gt.Later(n, Enough(x), r, Nt.Res.ret{w, Ss.Here.state(k)})) -> Ends(x, a, h, z, n, r):
+  match l:
+    case Inl{e}:
+      Inr{(w, (k, (e, (live, (after, holds)))))}
+    case Inr{m}:
+      Inl{m}
+
+# a function that gives the tree z with enough steps
+def ends(+x: Ss.Fix, +a: Nat, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +u: Nat, +ws: List<&2, Nt.Wd>, g: Ss.Gives(x, a, h, z, Ss.Helper.run(x, Enough(x), u, ws, h))) -> Ends(x, a, h, z, n, Ss.Helper.run(x, n, u, ws, h)):
+  (+w, (+k, (e, (live, (after, holds))))) = g
+  ends.of(x, a, h, z, n, Ss.Helper.run(x, n, u, ws, h), w, k, live, after, holds, Gt.later(n, Enough(x), Nt.Fn.rt{u}, ws, Ss.Here.state(h), Ss.Fix.fs(x), w, Ss.Here.state(k), e))
+
+# Words
+# -----
+
+def ptr.no(+w: Nt.Wd, +t: Nt.Cell, +d: Bool, e: Hp.Ex(Nat, a => {w == Nt.Wd.ptr{t, d, a} : Nt.Wd})) -> {Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}:
+  (+a, q) = e
+  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a}, q) : {Nt.Exp.test.run(Nt.Test.arr{}, Some{_}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}
+  {==}
+
+def Wd.is_whole(w: Nt.Wd) -> Bool:
+  match w:
+    case Nt.Wd.arr{_, _, _}:
+      False{}
+    case Nt.Wd.none{}:
+      False{}
+    case Nt.Wd.hdr{_, _}:
+      False{}
+    case Nt.Wd.fwd{_}:
+      False{}
+    case Nt.Wd.adr{_}:
+      False{}
+    case Nt.Wd.num{_}:
+      False{}
+    case Nt.Wd.slot{_, _}:
+      False{}
+    case Nt.Wd.raw{_}:
+      False{}
+    case Nt.Wd.flat{_, _}:
+      False{}
+    case _:
+      True{}
+
+# a tree that is no list, and that no array says as its word
+def Is.whole(z: Gc.Tree) -> Bool:
+  match z:
+    case Gc.Tree.leaf{w}:
+      Wd.is_whole(w)
+    case Gc.Tree.cell{_, _, _}:
+      True{}
+    case _:
+      False{}
+
+def whole.no(w: Nt.Wd, whole: Ss.T(Wd.is_whole(w))) -> {Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}:
+  match w:
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.arr{a, s, k}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.none{}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.none{}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.hdr{+n, +f}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.hdr{n, f}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.fwd{+a}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.fwd{a}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.adr{+a}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.adr{a}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.num{+n}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.num{n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.slot{+a, +n}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.slot{a, n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.raw{+bs}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.raw{bs}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.flat{+ws, +p}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.flat{ws, p}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+
+def shape.cell(+m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +ds: List<&2, A.Blk>, +dir: Ah.Dir.of(m, ds), h: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w), Ah.Cell(t, d, zs, m, new, old, w))) -> An.Shape(ds, w, Gc.Tree.cell{t, d, zs}):
+  match h:
+    case Inl{Tuple{+es, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{e, Tuple{di, r}}}}}}}:
+      Inr{(a, (s, (k, (e, (%Ah.dir.of.same(m, es, ds, di, dir) : A.Arr(_, a, s, k, Gc.Tree.cell{t, d, zs}); r)))))}
+    case Inr{+c}:
+      Inl{ptr.no(w, t, d, Ah.pointer(t, d, zs, m, new, old, w, c))}
+
+def shape.leaf(-m: List<&2, Nt.Wd>, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, +w: Nt.Wd, +v: Nt.Wd, +ds: List<&2, A.Blk>, whole: Ss.T(Is.whole(Gc.Tree.leaf{v})), h: Gc.Holds(Gc.Tree.leaf{v}, m, new, old, w)) -> An.Shape(ds, w, Gc.Tree.leaf{v}):
+  (e, _) = h
+  Inl{(%e : {Nt.Exp.test.run(Nt.Test.arr{}, Some{_}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}; whole.no(v, whole))}
+
+# a word is no array, or an array of the tree that it holds
+def shape(z: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd, +ds: List<&2, A.Blk>, +dir: Ah.Dir.of(m, ds), whole: Ss.T(Is.whole(z)), +h: Ah.Holds(z, m, new, old, w)) -> An.Shape(ds, w, z):
+  match z:
+    case Gc.Tree.cell{+t, +d, +zs}:
+      shape.cell(m, new, old, w, t, d, zs, ds, dir, Ah.open(t, d, zs, m, new, old, w, h))
+    case Gc.Tree.leaf{+v}:
+      shape.leaf(m, new, old, w, v, ds, whole, Ah.leaf(v, m, new, old, w, h))
+    case Gc.Tree.nil{}:
+      K.ff(An.Shape(ds, w, Gc.Tree.nil{}), whole)
+    case Gc.Tree.con{+x, +y}:
+      K.ff(An.Shape(ds, w, Gc.Tree.con{x, y}), whole)
+
+# LAW: Rt.node
+# ------------
+
+def Node.trees(z1: Gc.Tree, z2: Gc.Tree) -> Gc.Tree:
+  Gc.Tree.con{z1, Gc.Tree.con{z2, Gc.Tree.nil{}}}
+
+# the node of two words
+def Node.tree(+v: Nt.Wd, +w: Nt.Wd, z1: Gc.Tree, z2: Gc.Tree) -> Gc.Tree:
+  Gc.Tree.cell{Aj.Node(), Nt.Cell.is_data(Aj.Node(), [v, w]), Node.trees(z1, z2)}
+
+def space.regs(+m: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, h: {Gn.Cell.test(r, g, t, ws) == True{} : Bool}) -> Aj.Space(Hp.State.of(m, r, g), t, ws):
+  match r:
+    case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
+      (hp, ([Nt.Wd.adr{lim}, from, to, Nt.Wd.adr{top}, Nt.Wd.adr{full}, Nt.Wd.adr{end}, next], ({==}, h)))
+
+def space.each(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old),
+  +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +shape: Hp.Cell.shape(t, ws), +room: Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), h: Ah.Holds.each(zs, m, new, old, ws)) -> Aj.Space(Hp.State.of(m, r, g), t, ws):
+  match h:
+    case Inl{p}:
+      space.regs(m, r, g, t, ws, Gn.cell.test(y, fine, q, max, m, r, g, new, old, live, t, ws, zs, p, shape, room))
+    case Inr{Tuple{+ds, Tuple{_, Tuple{+ys, Tuple{_, p}}}}}:
+      space.regs(m, r, g, t, ws, Gn.cell.test(y, fine, q, max, m, r, g, new, old, live, t, ws, ys, p, shape, room))
+
+def space(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +holds: Ss.Here.all(h, zs, ws), +shape: Hp.Cell.shape(t, ws), +room: Ss.Here.room(h, List.length(&2, Nt.Wd, ws))) -> Aj.Space(Ss.Here.state(h), t, ws):
+  match x fine h:
+    case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
+      space.each(y, layout, q, max, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), t, ws, zs, shape, Sh.cell.most(y, r, List.length(&2, Nt.Wd, ws), room), Ah.all.each(zs, m, new, old, ws, holds))
+
+# the flat arrays of the heap
+def Flats(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>) -> Data:
+  Gc.And(Gc.Le(Ss.Fix.max(x), U32.to_nat(Gc.Pages.most())), Gc.And({Gc.State.max(Ss.Here.state(h)) == Ss.Fix.max(x) : Nat}, A.Flat.is(Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), ds, Ss.Fix.max(x))))
+
+def flats.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, live: Hp.Live(y, q, max, r, g, new, old), +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), f: Ah.Flats(m, max)) ->
+  Hp.Ex(List<&2, A.Blk>, ds => Flats(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}, ds)):
+  (_, (_, e)) = live
+  (+ds, isf) = f
+  (ds, (most, (e, isf)))
+
+def flats(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h)) -> Hp.Ex(List<&2, A.Blk>, ds => Flats(x, h, ds)):
+  match x h:
+    case Ss.Fix{+y, +q, +max, +st, +ps} Ss.Here{+m, +r, +g, +new, +old}:
+      flats.of(y, q, max, st, ps, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), Sy.live.most(y, q, max, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live)), Sh.live.flats(y, q, max, st, ps, m, r, g, new, old, live))
+
+def flats.is(-x: Ss.Fix, -h: Ss.Here, -ds: List<&2, A.Blk>, f: Flats(x, h, ds)) -> A.Flat.is(Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), ds, Ss.Fix.max(x)):
+  (_, (_, isf)) = f
+  isf
+
+def flats.most(-x: Ss.Fix, -h: Ss.Here, -ds: List<&2, A.Blk>, f: Flats(x, h, ds)) -> Gc.Le(Ss.Fix.max(x), U32.to_nat(Gc.Pages.most())):
+  (most, _) = f
+  most
+
+def flat.eq(h: Ss.Here) -> {Nt.State.flat(Ss.Here.state(h)) == Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()) : Nt.Wd}:
+  match h:
+    case Ss.Here{_, _, _, _, _}:
+      {==}
+
+def env(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, f: Flats(x, h, ds)) -> An.Env(Few(x), ds, Ss.Fix.max(x), Ss.Here.state(h), Ss.Fix.fs(x)):
+  (most, (e, isf)) = f
+  (Sd.found(x), (most, (e, ((%Equal.sym(Nt.Wd, Nt.State.flat(Ss.Here.state(h)), Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), flat.eq(h)) : A.Flat.is(_, ds, Ss.Fix.max(x)); isf), few.steps(x)))))
+
+def shape.here(h: Ss.Here, +z: Gc.Tree, +w: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +isf: A.Flat.is(Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), ds, max), +whole: Ss.T(Is.whole(z)), +holds: Ss.Here.holds(h, z, w)) -> An.Shape(ds, w, z):
+  match h:
+    case Ss.Here{+m, _, _, +new, +old}:
+      shape(z, m, new, old, w, ds, (max, isf), whole, holds)
+
+# a new cell in the state t, which is the heap k
+def Made(+x: Ss.Fix, +h: Ss.Here, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +r: Nt.Res) -> Data:
+  Ss.Gives(x, 2n, h, Node.tree(v, w, z1, z2), r)
+
+def made.wd(m: Nt.Made) -> Nt.Wd:
+  match m:
+    case Nt.Made{w, _}:
+      w
+    case Nt.Made.wrong{}:
+      Nt.Wd.none{}
+
+def made.state(m: Nt.Made) -> Nt.State:
+  match m:
+    case Nt.Made{_, s}:
+      s
+    case Nt.Made.wrong{}:
+      Nt.State{Nil{}, Nil{}, 0n, 0n, Nil{}}
+
+def cell.gives(+x: Ss.Fix, +h: Ss.Here, +k: Ss.Here, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +r: Nt.Res, +a: Nt.Wd, +u: Nt.State, after: Ss.Here.after(0n, h, k), +c: {Nt.State.cell(Ss.Here.state(k), Aj.Node(), [v, w]) == Nt.Made{a, u} : Nt.Made}, er: {r == Nt.Res.ret{a, u} : Nt.Res},
+  m: Sh.Made.here(x, k, Aj.Node(), [v, w], Node.trees(z1, z2))) -> Made(x, h, v, w, z1, z2, r):
+  (+b, (+i, (d, (live, (more, holds))))) = m
+  +e = {Equal.trans(Nt.Made, Nt.Made{a, u}, Nt.State.cell(Ss.Here.state(k), Aj.Node(), [v, w]), Nt.Made{b, Ss.Here.state(i)}, Equal.sym(Nt.Made, Nt.State.cell(Ss.Here.state(k), Aj.Node(), [v, w]), Nt.Made{a, u}, c), d) : {Nt.Made{a, u} == Nt.Made{b, Ss.Here.state(i)} : Nt.Made}}
+  (b, (i, (Equal.trans(Nt.Res, r, Nt.Res.ret{a, u}, Nt.Res.ret{b, Ss.Here.state(i)}, er, Equal.cong(Nt.Made, Nt.Res, q => Nt.Res.ret{made.wd(q), made.state(q)}, Nt.Made{a, u}, Nt.Made{b, Ss.Here.state(i)}, e)),
+    (live, (after.more(2n, h, k, i, after, more), holds)))))
+
+def noded(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +t: Nt.State, +ds: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +r: Nt.Res, +room: Ss.Here.room(h, 2n), +holds: Ss.Here.all(h, Node.trees(z1, z2), [v, w]), a: Sf.After(x, h, t, ds), n: Aj.Noded(t, v, w, r)) -> Made(x, h, v, w, z1, z2, r):
+  (+k, (et, (+live, (+after, _)))) = a
+  (+b, (+u, (c, er))) = n
+  cell.gives(x, h, k, v, w, z1, z2, r, b, u, after, (%et : {Nt.State.cell(_, Aj.Node(), [v, w]) == Nt.Made{b, u} : Nt.Made}; c), er,
+    Sh.cell(x, fine, k, live, Aj.Node(), [v, w], Node.trees(z1, z2), Sh.keep.all(0n, h, k, after, Node.trees(z1, z2), [v, w], holds), ({==}, ({==}, {==})), Sh.room.after(0n, h, k, after, 2n, room)))
+
+def arr.holds(k: Ss.Here, +z: Gc.Tree, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +j: Nat, +dir: Ah.Dir.of(Sf.Here.mem(k), ds), +h: A.Arr(ds, a, s, j, z)) -> Ss.Here.holds(k, z, Nt.Wd.arr{a, s, j}):
+  match k:
+    case Ss.Here{+m, _, _, +new, +old}:
+      Ah.arr.in(z, m, new, old, ds, a, s, j, dir, h)
+
+def after.two(h: Ss.Here, k: Ss.Here, a: Ss.Here.after(0n, h, k)) -> Ss.Here.after(2n, h, k):
+  match h k a:
+    case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2} Tuple{b, Tuple{c, Tuple{+d, Tuple{e, le}}}}:
+      (b, (c, (d, (e, K.le.trans(d, Gc.Regs.hp(r), 2n+Gc.Regs.hp(r), le, Sh.le.up(2n, Gc.Regs.hp(r)))))))
+
+def arr.gives(+x: Ss.Fix, +h: Ss.Here, +t: Nt.State, +xs: List<&2, A.Blk>, +z: Gc.Tree, +r: Nt.Res, +a: Nat, +j: Nat, er: {r == Nt.Res.ret{Nt.Wd.arr{a, 0n, j}, t} : Nt.Res}, +arr: A.Arr(xs, a, 0n, j, z), f: Sf.After(x, h, t, xs)) -> Ss.Gives(x, 2n, h, z, r):
+  (+k, (et, (live, (after, dir)))) = f
+  (Nt.Wd.arr{a, 0n, j}, (k, ((%et : {r == Nt.Res.ret{Nt.Wd.arr{a, 0n, j}, _} : Nt.Res}; er), (live, (after.two(h, k, after), arr.holds(k, z, xs, a, 0n, j, dir, arr))))))
+
+def joins(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ds: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +r: Nt.Res, +isf: A.Flat.is(Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), ds, Ss.Fix.max(x)), +room: Ss.Here.room(h, 2n), +holds: Ss.Here.all(h, Node.trees(z1, z2), [v, w]),
+  n: An.Nodes(ds, Ss.Fix.max(x), Ss.Here.state(h), r, v, w, Node.tree(v, w, z1, z2))) -> Made(x, h, v, w, z1, z2, r):
+  match n:
+    case Tuple{_, Inl{Tuple{+t, Tuple{mv, Tuple{to, noded0}}}}}:
+      noded(x, fine, h, t, ds, v, w, z1, z2, r, room, holds, Sf.goes(x, fine, h, live, t, ds, ds, isf, mv, to, Ad.after.refl(ds)), noded0)
+    case Tuple{+j, Inr{Tuple{+a, Tuple{+t, Tuple{+xs, Tuple{er, Tuple{mv, Tuple{to, Tuple{more, arr}}}}}}}}}:
+      arr.gives(x, h, t, xs, Node.tree(v, w, z1, z2), r, a, j, er, arr, Sf.goes(x, fine, h, live, t, ds, xs, isf, mv, to, more))
+
+# the run of Rt.node
+def nodes(+x: Ss.Fix, +s: Nt.State, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +ds: List<&2, A.Blk>, +env: An.Env(Few(x), ds, Ss.Fix.max(x), s, Ss.Fix.fs(x)), +sp: Aj.Space(s, Aj.Node(), [v, w]), h: An.Shape(ds, v, z1), g: An.Shape(ds, w, z2)) ->
+  An.Nodes(ds, Ss.Fix.max(x), s, An.Node.run(3n+Few(x), v, w, s, Ss.Fix.fs(x)), v, w, Node.tree(v, w, z1, z2)):
+  match h g:
+    case Inl{e} _:
+      An.cell.run(Few(x), v, w, Node.tree(v, w, z1, z2), ds, Ss.Fix.max(x), s, Ss.Fix.fs(x), env, sp, An.test.first(s, v, w, e))
+    case Inr{Tuple{+a, Tuple{+o, Tuple{+k, Tuple{+ex, _}}}}} Inl{e}:
+      An.cell.run(Few(x), v, w, Node.tree(v, w, z1, z2), ds, Ss.Fix.max(x), s, Ss.Fix.fs(x), env, sp, (%Equal.sym(Nt.Wd, v, Nt.Wd.arr{a, o, k}, ex) : An.T(s, _, w, False{}); An.test.second(s, a, o, k, w, e)))
+    case Inr{Tuple{+a, Tuple{+o, Tuple{+k, Tuple{+ex, +ha}}}}} Inr{Tuple{+a2, Tuple{+o2, Tuple{+k2, Tuple{+ey, +hb}}}}}:
+      +p = {Nt.Wd.arr{a, o, k} : Nt.Wd}
+      +q = {Nt.Wd.arr{a2, o2, k2} : Nt.Wd}
+      %Equal.sym(Nt.Wd, v, p, ex) : An.Nodes(ds, Ss.Fix.max(x), s, An.Node.run(3n+Few(x), _, w, s, Ss.Fix.fs(x)), _, w, Node.tree(_, w, z1, z2))
+      %Equal.sym(Nt.Wd, w, q, ey) : An.Nodes(ds, Ss.Fix.max(x), s, An.Node.run(3n+Few(x), p, _, s, Ss.Fix.fs(x)), p, _, Node.tree(p, _, z1, z2))
+      An.node.run(Few(x), p, q, z1, z2, ds, Ss.Fix.max(x), s, Ss.Fix.fs(x), env, (%ey : Aj.Space(s, Aj.Node(), [p, _]); %ex : Aj.Space(s, Aj.Node(), [_, w]); sp), Inr{(a, (o, (k, ({==}, ha))))}, Inr{(a2, (o2, (k2, ({==}, hb))))})
+
+def node.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 2n), +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +v1: Ss.T(Is.whole(z1)), +v2: Ss.T(Is.whole(z2)), +one: Ss.Here.holds(h, z1, v), +two: Ss.Here.holds(h, z2, w), +all: Ss.Here.all(h, Node.trees(z1, z2), [v, w]), +ds: List<&2, A.Blk>, +g: Flats(x, h, ds)) ->
+  Made(x, h, v, w, z1, z2, Ss.Helper.run(x, Enough(x), Sl.Rt.node(), [v, w], h)):
+  +isf = flats.is(x, h, ds, g)
+  joins(x, fine, h, live, ds, v, w, z1, z2, An.Node.run(3n+Few(x), v, w, Ss.Here.state(h), Ss.Fix.fs(x)), isf, room, all,
+    nodes(x, Ss.Here.state(h), v, w, z1, z2, ds, env(x, h, ds, g), space(x, fine, h, live, Aj.Node(), [v, w], Node.trees(z1, z2), all, ({==}, ({==}, {==})), room), shape.here(h, z1, v, ds, Ss.Fix.max(x), isf, v1, one), shape.here(h, z2, w, ds, Ss.Fix.max(x), isf, v2, two)))
+
+def node.with(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 2n), +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +v1: Ss.T(Is.whole(z1)), +v2: Ss.T(Is.whole(z2)), +one: Ss.Here.holds(h, z1, v), +two: Ss.Here.holds(h, z2, w), +all: Ss.Here.all(h, Node.trees(z1, z2), [v, w]), f: Hp.Ex(List<&2, A.Blk>, ds => Flats(x, h, ds))) ->
+  Made(x, h, v, w, z1, z2, Ss.Helper.run(x, Enough(x), Sl.Rt.node(), [v, w], h)):
+  (+ds, g) = f
+  node.of(x, fine, h, live, room, v, w, z1, z2, v1, v2, one, two, all, ds, g)
+
+def both(h: Ss.Here, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, one: Ss.Here.holds(h, z1, v), two: Ss.Here.holds(h, z2, w)) -> Ss.Here.all(h, Node.trees(z1, z2), [v, w]):
+  match h:
+    case Ss.Here{_, _, _, _, _}:
+      (one, (two, Unit{}))
+
+# LAW: Rt.node gives the node of two words, or it takes more steps
+def node(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 2n), +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +v1: Ss.T(Is.whole(z1)), +v2: Ss.T(Is.whole(z2)), +one: Ss.Here.holds(h, z1, v), +two: Ss.Here.holds(h, z2, w), +n: Nat) ->
+  Ends(x, 2n, h, Node.tree(v, w, z1, z2), n, Ss.Helper.run(x, n, Sl.Rt.node(), [v, w], h)):
+  ends(x, 2n, h, Node.tree(v, w, z1, z2), n, Sl.Rt.node(), [v, w], node.with(x, fine, h, live, room, v, w, z1, z2, v1, v2, one, two, both(h, v, w, z1, z2, one, two), flats(x, h, live)))
+
+# LAW: Rt.leaf
+# ------------
+
+def Leaf() -> Nt.Cell:
+  Nt.Cell.ctor{Sl.Name.leaf(), 1n}
+
+def One(z: Gc.Tree) -> Gc.Tree:
+  Gc.Tree.con{z, Gc.Tree.nil{}}
+
+def Tree.one(z: Gc.Tree) -> Gc.Tree:
+  match z:
+    case Gc.Tree.cell{_, _, Gc.Tree.con{x, _}}:
+      x
+    case _:
+      Gc.Tree.nil{}
+
+def scalar.plain(+v: Nt.Wd, h: Ss.T(A.Wd.is_scalar(v))) -> Ss.T(Gc.Wd.is_plain(v)):
+  K.and.l(Gc.Wd.is_plain(v), Bool.not(A.Wd.is_arr(v)), K.and.r(Nt.Wd.is_data(v), Gc.Wd.is_plain(v) && Bool.not(A.Wd.is_arr(v)), h))
+
+def leaf.holds(h: Ss.Here, +v: Nt.Wd, plain: Ss.T(Gc.Wd.is_plain(v))) -> Ss.Here.holds(h, Gc.Tree.leaf{v}, v):
+  match h:
+    case Ss.Here{_, _, _, _, _}:
+      Inl{({==}, plain)}
+
+def leaf.gives(+x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +d: Bool, +z: Gc.Tree, +r: Nt.Res, l: An.Leafs(Ss.Here.state(h), r, Gc.Tree.cell{Leaf(), d, One(z)})) -> Ss.Gives(x, 0n, h, z, r):
+  (+v, (e, (q, scalar))) = l
+  (v, (h, (e, (live, (Sh.after.refl(h), (%Equal.sym(Gc.Tree, z, Gc.Tree.leaf{v}, Equal.cong(Gc.Tree, Gc.Tree, y => Tree.one(y), Gc.Tree.cell{Leaf(), d, One(z)}, A.Leaf.tree(v), q)) : Ss.Here.holds(h, _, v); leaf.holds(h, v, scalar.plain(v, scalar))))))))
+
+# an array that is a leaf has one element
+def leaf.zero(k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +d: Bool, +z: Gc.Tree, +h: A.Arr(ds, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)})) -> {k == 0n : Nat}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      K.zero.succ({1n+p == 0n : Nat}, 0n, K.succ.inj(0n, 1n, Equal.cong(Nt.Cell, Nat, t => Sy.Cell.count(t), Leaf(), Ah.Cell.flat(1n+p), Ah.arr.kind(ds, a, s, 1n+p, Leaf(), d, One(z), h))))
+
+def leaf.at(+x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +ds: List<&2, A.Blk>, +f: Flats(x, h, ds), +d: Bool, +z: Gc.Tree, +a: Nat, +s: Nat, +k: Nat, +e: {k == 0n : Nat}, +r: A.Arr(ds, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)})) ->
+  Ss.Gives(x, 0n, h, z, Ss.Helper.run(x, Enough(x), Sl.Rt.leaf(), [Nt.Wd.arr{a, s, k}], h)):
+  %Equal.sym(Nat, k, 0n, e) : Ss.Gives(x, 0n, h, z, Ss.Helper.run(x, Enough(x), Sl.Rt.leaf(), [Nt.Wd.arr{a, s, _}], h))
+  leaf.gives(x, h, live, d, z, An.Leaf.run(1n+(2n+Few(x)), Nt.Wd.arr{a, s, 0n}, Ss.Here.state(h), Ss.Fix.fs(x)),
+    An.leaf.run(2n+Few(x), a, s, Gc.Tree.cell{Leaf(), d, One(z)}, ds, Ss.Fix.max(x), Ss.Here.state(h), Ss.Fix.fs(x), Sd.leaf.found(x), flats.most(x, h, ds, f),
+      (%Equal.sym(Nt.Wd, Nt.State.flat(Ss.Here.state(h)), Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), flat.eq(h)) : A.Flat.is(_, ds, Ss.Fix.max(x)); flats.is(x, h, ds, f)), leaf.steps(x), (%e : A.Arr(ds, a, s, _, Gc.Tree.cell{Leaf(), d, One(z)}); r)))
+
+def leaf.in(+x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +ds: List<&2, A.Blk>, +f: Flats(x, h, ds), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Leaf(), d, One(z)}, Sf.Here.mem(h), w)) -> Ss.Gives(x, 0n, h, z, Ss.Helper.run(x, Enough(x), Sl.Rt.leaf(), [w], h)):
+  (+es, (+a, (+s, (+k, (e, (di, r)))))) = i
+  +q = {(%Ah.dir.of.same(Sf.Here.mem(h), es, ds, di, (Ss.Fix.max(x), flats.is(x, h, ds, f))) : A.Arr(_, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)}); r) : A.Arr(ds, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)})}
+  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k}, e) : Ss.Gives(x, 0n, h, z, Ss.Helper.run(x, Enough(x), Sl.Rt.leaf(), [_], h))
+  leaf.at(x, h, live, ds, f, d, z, a, s, k, leaf.zero(k, ds, a, s, d, z, q), q)
+
+def leaf.with(+x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Leaf(), d, One(z)}, Sf.Here.mem(h), w), f: Hp.Ex(List<&2, A.Blk>, ds => Flats(x, h, ds))) -> Ss.Gives(x, 0n, h, z, Ss.Helper.run(x, Enough(x), Sl.Rt.leaf(), [w], h)):
+  (+ds, g) = f
+  leaf.in(x, h, live, ds, g, d, z, w, i)
+
+# LAW: Rt.leaf gives the word of a flat array that is a leaf, or it takes more steps
+def leaf(+x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Leaf(), d, One(z)}, Sf.Here.mem(h), w), +n: Nat) -> Ends(x, 0n, h, z, n, Ss.Helper.run(x, n, Sl.Rt.leaf(), [w], h)):
+  ends(x, 0n, h, z, n, Sl.Rt.leaf(), [w], leaf.with(x, h, live, d, z, w, i, flats(x, h, live)))
+
+# Rt.leaf, with the heap as it was
+# --------------------------------
+
+# enough steps for Rt.leaf
+def Leaf.steps(+x: Ss.Fix) -> Nat:
+  Nat.add(9n, Ss.Far(x))
+
+# the run r of n steps, where N steps give the word of the tree z and change nothing
+def Same(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res) -> Data:
+  Gc.Alt(Ss.Ends.more(Leaf.steps(x), n, r), Hp.Ex(Nt.Wd, v => Gc.And({r == Nt.Res.ret{v, Ss.Here.state(h)} : Nt.Res}, Ss.Here.holds(h, z, v))))
+
+def same.less(+m: Nat) -> Gc.Le(1n+m, Nat.add(8n, Nat.double(m))):
+  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(1n+m, Nat.add(8n, _))
+  L.lin([m], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{8n}, L.P{L.V{0n}, L.V{0n}}}, Nil{}, Unit{}, {==})
+
+def same.steps(+x: Ss.Fix) -> Gc.Le(1n+Am.Most(Ss.Fix.max(x)), Nat.add(8n, Ss.Far(x))):
+  same.less(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))
+
+def same.later(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res, +v: Nt.Wd, holds: Ss.Here.holds(h, z, v), l: Gt.Later(n, Leaf.steps(x), r, Nt.Res.ret{v, Ss.Here.state(h)})) -> Same(x, h, z, n, r):
+  match l:
+    case Inl{e}:
+      Inr{(v, (e, holds))}
+    case Inr{m}:
+      Inl{m}
+
+def same.gives(+x: Ss.Fix, +h: Ss.Here, +d: Bool, +z: Gc.Tree, +ws: List<&2, Nt.Wd>, +n: Nat, l: An.Leafs(Ss.Here.state(h), Ss.Helper.run(x, Leaf.steps(x), Sl.Rt.leaf(), ws, h), Gc.Tree.cell{Leaf(), d, One(z)})) -> Same(x, h, z, n, Ss.Helper.run(x, n, Sl.Rt.leaf(), ws, h)):
+  (+v, (+e, (q, scalar))) = l
+  same.later(x, h, z, n, Ss.Helper.run(x, n, Sl.Rt.leaf(), ws, h), v,
+    (%Equal.sym(Gc.Tree, z, Gc.Tree.leaf{v}, Equal.cong(Gc.Tree, Gc.Tree, y => Tree.one(y), Gc.Tree.cell{Leaf(), d, One(z)}, A.Leaf.tree(v), q)) : Ss.Here.holds(h, _, v); leaf.holds(h, v, scalar.plain(v, scalar))),
+    Gt.later(n, Leaf.steps(x), Nt.Fn.rt{Sl.Rt.leaf()}, ws, Ss.Here.state(h), Ss.Fix.fs(x), v, Ss.Here.state(h), e))
+
+def same.at(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Flats(x, h, ds), +d: Bool, +z: Gc.Tree, +a: Nat, +s: Nat, +k: Nat, +n: Nat, +e: {k == 0n : Nat}, +r: A.Arr(ds, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)})) ->
+  Same(x, h, z, n, Ss.Helper.run(x, n, Sl.Rt.leaf(), [Nt.Wd.arr{a, s, k}], h)):
+  %Equal.sym(Nat, k, 0n, e) : Same(x, h, z, n, Ss.Helper.run(x, n, Sl.Rt.leaf(), [Nt.Wd.arr{a, s, _}], h))
+  same.gives(x, h, d, z, [Nt.Wd.arr{a, s, 0n}], n,
+    An.leaf.run(Nat.add(8n, Ss.Far(x)), a, s, Gc.Tree.cell{Leaf(), d, One(z)}, ds, Ss.Fix.max(x), Ss.Here.state(h), Ss.Fix.fs(x), Sd.leaf.found(x), flats.most(x, h, ds, f),
+      (%Equal.sym(Nt.Wd, Nt.State.flat(Ss.Here.state(h)), Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), flat.eq(h)) : A.Flat.is(_, ds, Ss.Fix.max(x)); flats.is(x, h, ds, f)), same.steps(x), (%e : A.Arr(ds, a, s, _, Gc.Tree.cell{Leaf(), d, One(z)}); r)))
+
+def same.in(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Flats(x, h, ds), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, +n: Nat, i: Ah.Flat(Gc.Tree.cell{Leaf(), d, One(z)}, Sf.Here.mem(h), w)) -> Same(x, h, z, n, Ss.Helper.run(x, n, Sl.Rt.leaf(), [w], h)):
+  (+es, (+a, (+s, (+k, (e, (di, r)))))) = i
+  +q = {(%Ah.dir.of.same(Sf.Here.mem(h), es, ds, di, (Ss.Fix.max(x), flats.is(x, h, ds, f))) : A.Arr(_, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)}); r) : A.Arr(ds, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)})}
+  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k}, e) : Same(x, h, z, n, Ss.Helper.run(x, n, Sl.Rt.leaf(), [_], h))
+  same.at(x, h, ds, f, d, z, a, s, k, n, leaf.zero(k, ds, a, s, d, z, q), q)
+
+def same.with(+x: Ss.Fix, +h: Ss.Here, +d: Bool, +z: Gc.Tree, +w: Nt.Wd, +n: Nat, i: Ah.Flat(Gc.Tree.cell{Leaf(), d, One(z)}, Sf.Here.mem(h), w), f: Hp.Ex(List<&2, A.Blk>, ds => Flats(x, h, ds))) -> Same(x, h, z, n, Ss.Helper.run(x, n, Sl.Rt.leaf(), [w], h)):
+  (+ds, g) = f
+  same.in(x, h, ds, g, d, z, w, n, i)
+
+# LAW: Rt.leaf changes nothing
+def leaf.same(+x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Leaf(), d, One(z)}, Sf.Here.mem(h), w), +n: Nat) -> Same(x, h, z, n, Ss.Helper.run(x, n, Sl.Rt.leaf(), [w], h)):
+  same.with(x, h, d, z, w, n, i, flats(x, h, live))

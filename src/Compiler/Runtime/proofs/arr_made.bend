@@ -1,0 +1,227 @@
+# arrays: what a function that makes an array gives
+# ================================================
+
+import Base
+import ../../shared/wasm/kit.bend as K
+import ../../Native/impl.bend as Nt
+import ../../Select/impl.bend as Sl
+import ../impl.bend as Rt
+import ./gc_spec.bend as Sp
+import ./gc_heap.bend as Hp
+import ./gc_lin.bend as L
+import ./gc_mem.bend as M
+import ./gc_does.bend as D
+import ./gc_ops.bend as O
+import ./gc_fits.bend as Ft
+import ./arr_spec.bend as A
+import ./arr_mem.bend as Am
+import ./arr_els.bend as Ae
+import ./arr_ops.bend as Ao
+import ./arr_look.bend as Al
+import ./arr_get.bend as Ag
+import ./arr_push.bend as Au
+import ./arr_dir.bend as Ad
+import ./arr_num.bend as An
+import ./arr_state.bend as As
+import ./arr_fill.bend as Af
+
+import ./gc_num.bend as Gn
+import ../../shared/wasm/half.bend as H
+import ./arr_tree.bend as At
+import ./arr_room.bend as Ar
+import ./arr_seal.bend as Ase
+
+# The results
+# -----------
+
+# the run r gives a new array of 2^k elements, which stands for z
+def Gives(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
+  Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, t} : Nt.Res},
+    Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(A.Dir.after(ds, xs), A.Arr(xs, a, 0n, k, z))))))))
+
+# there is no array
+def Gives.none(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res) -> Data:
+  Hp.Ex(Nt.State, t => Sp.And({r == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, Sp.And(As.Moves(s, t), A.Flat.is(Nt.State.flat(t), ds, max))))
+
+def Tries(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
+  Sp.Alt(Gives.none(ds, max, s, r), Gives(ds, max, s, r, k, z))
+
+# a run that goes on as r from the state t
+def tries.of(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +t: Nt.State, +r: Nt.Res, +u: Nt.Res, +k: Nat, +z: Sp.Tree, mv: As.Moves(s, t), h: Tries(ds, max, t, r, k, z), g: @+x: Nt.Res -> {r == x : Nt.Res} -> {u == x : Nt.Res}) -> Tries(ds, max, s, u, k, z):
+  match h:
+    case Inl{Tuple{+v, Tuple{e, Tuple{m2, is2}}}}:
+      Inl{(v, (g(Nt.Res.ret{Nt.Wd.none{}, v}, e), (As.moves.trans(s, t, v, mv, m2), is2)))}
+    case Inr{Tuple{+a, Tuple{+v, Tuple{+xs, Tuple{e, Tuple{m2, rest}}}}}}:
+      Inr{(a, (v, (xs, (g(Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, v}, e), (As.moves.trans(s, t, v, mv, m2), rest)))))}
+
+def sees.new(+k: Nat, +es: List<&2, A.El>, +ds: List<&2, A.Blk>) -> A.Dir.sees(Con{A.Blk{k, es, Nil{}}, ds}, A.Block.first(Nt.Flat.size(k), A.Dir.end(ds)), es):
+  +p = A.Block.first(Nt.Flat.size(k), A.Dir.end(ds))
+  (A.Dir.end(ds), (A.Blk{k, es, Nil{}}, (Inl{({==}, {==})}, (%Equal.sym(Bool, Nat.is_eq(p, p), True{}, K.eq.refl(p)) : {A.Pick(_, es, None{}) == Some{es} : Maybe<&2, List<&2, A.El>>}; {==}))))
+
+# the most words in the memory of arrays
+def Most(+max: Nat) -> Nat:
+  Nat.mul(max, Nt.Page.words())
+
+def end.most(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, h: A.Flat.is(f, ds, max)) -> Sp.Le(A.Flat.end(f), Most(max)):
+  L.le.mul(Nt.Flat.pages(f), max, Nt.Page.words(), Ar.flat.max(f, ds, max, h))
+
+# LAW: Rt.array.seal gives the array of the elements that the loops put behind the directory
+def seal.run(+q: Nat, +k: Nat, +es: List<&2, A.El>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
+  +flat: A.Flat.is(f, ds, max), fresh: Ase.Fresh(k, es, A.Dir.end(ds)), els: A.Els.in(es, Nt.Flat.ws(f), 2n+A.Dir.end(ds)), +hi: Sp.Le(Nat.add(A.Block.size(Nt.Flat.size(k)), A.Dir.end(ds)), A.Flat.end(f)), ez: {z == A.Els.tree(k, 0n, es) : Sp.Tree}) ->
+  Gives(ds, max, s, Ase.Seal.run(1n+q, A.Dir.end(ds), Nt.Flat.size(k), s, fs), k, z):
+  (+deep, (+len, more)) = fresh
+  +n = Nt.Flat.size(k)
+  +b = A.Dir.end(ds)
+  +t = Ase.Seal.end(s, f, n, b)
+  (A.Block.first(n, b), (t, (Con{A.Blk{k, es, Nil{}}, ds}, (Ase.seal.goes(s, q, k, b, f, fs, found, hf, c, deep, hi), (Ase.seal.moves(s, f, n, b),
+    ((%Equal.sym(Nt.Wd, Nt.State.flat(t), Ase.Sealed(f, n, b), Ao.flat.with(Ase.Seal.s3(s, f, n, b), Ase.Sealed(f, n, b))) : A.Flat.is(_, Con{A.Blk{k, es, Nil{}}, ds}, max); Ase.sealed.is(k, es, ds, max, f, (deep, (len, more)), els, hi, flat)),
+      (Ad.after.new(ds, A.Blk{k, es, Nil{}}, ds, Ad.after.refl(ds)),
+        (es, (sees.new(k, es, ds), ((%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(Nat.add(n, 0n), _); L.le.eq(Nat.add(n, 0n), n, K.add.zero(n))), (An.at.zero(k), ez)))))))))))
+
+# Elements
+# --------
+
+def mark.same(+w: Nt.Wd, +x: Nt.Wd, +y: Nat, +m: Nat, e: {Some{A.El{x, y}} == Some{A.El{w, m}} : Maybe<&2, A.El>}) -> {y == m : Nat}:
+  Ae.mark.inj(x, y, w, m, e)
+
+# one element, whose mark stays
+def els.one(es: List<&2, A.El>, +ws: List<&2, Nt.Wd>, +a: Nat, j: Nat, +v: Nt.Wd, +w: Nt.Wd, +m: Nat, +get: Al.Same(es, j, A.El{w, m}), in: A.Els.in(es, ws, a)) -> A.Els.in(A.Els.set(es, j, A.El{v, m}), Nt.Flat.sets(ws, Nat.add(Nat.mul(2n, j), a), v), a):
+  match es j in:
+    case Nil{} _ _:
+      Unit{}
+    case Con{A.El{+x0, +y}, +rest} 0n Tuple{_, Tuple{k, more}}:
+      +ps = {[Am.Put{a, v}] : List<&2, Am.Put>}
+      (Am.sets.same(ws, a, v), (Am.is.out(ps, ws, 1n+a, 2n+a, 1n+a, Nt.Wd.num{m}, K.le.refl(1n+a), K.le.refl(2n+a), (Inl{K.le.refl(1n+a)}, Unit{}), (%mark.same(w, x0, y, m, get) : A.Is(ws, 1n+a, Nt.Wd.num{_}); k)),
+        Am.els.out(rest, ps, ws, 2n+a, Nat.add(Nat.mul(2n, A.Els.len(rest)), 2n+a), 2n+a, K.le.refl(2n+a), K.le.refl(Nat.add(Nat.mul(2n, A.Els.len(rest)), 2n+a)), (Inl{L.lin([a], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, [], Unit{}, {==})}, Unit{}), more)))
+    case Con{A.El{+x, +y}, +rest} 1n+(+p) Tuple{i, Tuple{k, more}}:
+      %L.ring([p, a], L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.C{2n}, L.V{1n}}}, L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.C{0n}}}, L.V{1n}}, {==}, {==}) : Sp.And(A.Is(Nt.Flat.sets(ws, _, v), a, x), Sp.And(A.Is(Nt.Flat.sets(ws, _, v), 1n+a, Nt.Wd.num{y}), A.Els.in(A.Els.set(rest, p, A.El{v, m}), Nt.Flat.sets(ws, _, v), 2n+a)))
+      +at = Nat.add(Nat.mul(2n, p), 2n+a)
+      +ps = {[Am.Put{at, v}] : List<&2, Am.Put>}
+      +o = {(Inr{L.lin([a, p], L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.P{L.C{2n}, L.V{0n}}}, [], Unit{}, {==})}, Unit{}) : Am.Out(ps, a, 2n+a)}
+      (Am.is.out(ps, ws, a, 2n+a, a, x, K.le.refl(a), L.lin([a], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, [], Unit{}, {==}), o, i),
+        (Am.is.out(ps, ws, a, 2n+a, 1n+a, Nt.Wd.num{y}, L.lin([a], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, [], Unit{}, {==}), K.le.refl(2n+a), o, k), els.one(rest, ws, 2n+a, p, v, w, m, get, more)))
+
+def cut.marked(n: Nat, +s: Nat, +es: List<&2, A.El>, +p: Nat) -> A.Els.marked(At.Els.cut(n, s, es, p), p):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n+q:
+      ({==}, cut.marked(q, 1n+s, es, p))
+
+def all.marked(n: Nat, +v: Nt.Wd, +p: Nat) -> A.Els.marked(At.Els.all(n, v, p), p):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n+q:
+      ({==}, all.marked(q, v, p))
+
+def app.marked(xs: List<&2, A.El>, +ys: List<&2, A.El>, +p: Nat, h: A.Els.marked(xs, p), g: A.Els.marked(ys, p)) -> A.Els.marked(At.Els.app(xs, ys), p):
+  match xs h:
+    case Nil{} _:
+      g
+    case Con{A.El{_, _}, +rest} Tuple{e, more}:
+      (e, app.marked(rest, ys, p, more, g))
+
+def set.marked(es: List<&2, A.El>, j: Nat, +v: Nt.Wd, +p: Nat, h: A.Els.marked(es, p)) -> A.Els.marked(A.Els.set(es, j, A.El{v, p}), p):
+  match es j h:
+    case Nil{} _ _:
+      Unit{}
+    case Con{A.El{_, _}, _} 0n Tuple{_, more}:
+      ({==}, more)
+    case Con{A.El{_, _}, +rest} 1n+q Tuple{e, more}:
+      (e, set.marked(rest, q, v, p, more))
+
+def all.fine(n: Nat, +v: Nt.Wd, +p: Nat, +sc: {A.Wd.is_scalar(v) == True{} : Bool}) -> A.Els.fine(At.Els.all(n, v, p)):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n+q:
+      (sc, all.fine(q, v, p, sc))
+
+def app.fine(xs: List<&2, A.El>, +ys: List<&2, A.El>, h: A.Els.fine(xs), g: A.Els.fine(ys)) -> A.Els.fine(At.Els.app(xs, ys)):
+  match xs h:
+    case Nil{} _:
+      g
+    case Con{A.El{_, _}, +rest} Tuple{e, more}:
+      (e, app.fine(rest, ys, more, g))
+
+def wd.fine(+es: List<&2, A.El>, +j: Nat, +f: A.Els.fine(es), x: Hp.Ex(A.El, e => {A.Els.get(es, j) == Some{e} : Maybe<&2, A.El>})) -> {A.Wd.is_scalar(A.El.wd(A.Els.get(es, j))) == True{} : Bool}:
+  match x:
+    case Tuple{A.El{+w, +m}, e0}:
+      +e = {e0 : {A.Els.get(es, j) == Some{A.El{w, m}} : Maybe<&2, A.El>}}
+      %Equal.sym(Maybe<&2, A.El>, A.Els.get(es, j), Some{A.El{w, m}}, e) : {A.Wd.is_scalar(A.El.wd(_)) == True{} : Bool}
+      Ae.fine.get(es, j, w, m, f, e)
+
+def cut.fine(n: Nat, +s: Nat, +es: List<&2, A.El>, +p: Nat, +f: A.Els.fine(es), +le: Sp.Le(Nat.add(n, s), A.Els.len(es))) -> A.Els.fine(At.Els.cut(n, s, es, p)):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n+(+q):
+      +len = A.Els.len(es)
+      (wd.fine(es, s, f, Ae.get.some(es, s, L.lin([s, len, q], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.P{L.C{1n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (le, Unit{}), {==}))), cut.fine(q, 1n+s, es, p, f, L.lin([q, s, len], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==})))
+
+def blk.fine(x: A.Blk, +b: Nat, +ws: List<&2, Nt.Wd>, +a: Nat, +ea: List<&2, A.El>, +end: Nat, h: Ag.Block.is(x, b, ws, end), at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}) -> A.Els.fine(ea):
+  match x h:
+    case A.Blk{+k, +es, +us} Tuple{Tuple{Tuple{_, Tuple{_, Tuple{fe, fu}}}, _}, _}:
+      Ae.vers.fine(us, es, A.Block.first(Nt.Flat.size(k), b), a, ea, fe, fu, at)
+
+def dir.fine(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +a: Nat, +ea: List<&2, A.El>, in: A.Dir.in(ds, ws), sees: A.Dir.sees(ds, a, ea)) -> A.Els.fine(ea):
+  (+b, (+x, (has, at))) = sees
+  blk.fine(x, b, ws, a, ea, A.Dir.end(ds), Ag.dir.block(ds, ws, b, x, in, has), at)
+
+# Numbers
+# -------
+
+def size.mono(k: Nat, j: Nat, h: Sp.Le(k, j)) -> Sp.Le(Nt.Flat.size(k), Nt.Flat.size(j)):
+  match k j:
+    case 0n +j0:
+      At.size.some(j0)
+    case 1n+(+k0) 0n:
+      K.ff(Sp.Le(Nt.Flat.size(1n+k0), 1n), h)
+    case 1n+(+p) 1n+(+q):
+      Ft.le.double(Nt.Flat.size(p), Nt.Flat.size(q), size.mono(p, q, h))
+
+def double.two(+x: Nat) -> {Nat.double(x) == Nat.add(x, x) : Nat}:
+  At.double.add(x)
+
+def eight(+n: Nat, +x: Nat, +h: Sp.Le(1n+n, x)) -> Sp.Le(A.Block.size(n), Gn.Nat.twice(3n, x)):
+  %Equal.sym(Nat, Nat.double(x), Nat.add(x, x), double.two(x)) : Sp.Le(A.Block.size(n), Nat.double(Nat.double(_)))
+  %Equal.sym(Nat, Nat.double(Nat.add(x, x)), Nat.add(Nat.add(x, x), Nat.add(x, x)), double.two(Nat.add(x, x))) : Sp.Le(A.Block.size(n), Nat.double(_))
+  %Equal.sym(Nat, Nat.double(Nat.add(Nat.add(x, x), Nat.add(x, x))), Nat.add(Nat.add(Nat.add(x, x), Nat.add(x, x)), Nat.add(Nat.add(x, x), Nat.add(x, x))), double.two(Nat.add(Nat.add(x, x), Nat.add(x, x)))) : Sp.Le(A.Block.size(n), _)
+  L.lin([n, x], L.P{L.C{5n}, L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}}}}, L.P{L.P{L.P{L.V{1n}, L.V{1n}}, L.P{L.V{1n}, L.V{1n}}}, L.P{L.P{L.V{1n}, L.V{1n}}, L.P{L.V{1n}, L.V{1n}}}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.C{0n}, L.V{1n}}, L.F{L.C{0n}, L.V{1n}}, L.F{L.C{0n}, L.V{1n}}], (h, (h, (h, (h, (h, (K.le.of_zero(x), (K.le.of_zero(x), (K.le.of_zero(x), Unit{})))))))), {==})
+
+def small(+k: Nat, +d: Nat, +x: U32, +y: U32, h: Sp.Le(k, d), e: {U32.to_nat(x) == Nt.Flat.size(d) : Nat}, c: {H.carry(1, x) == False{} : Bool}, g: {U32.add(1, x) == y : U32}) -> Sp.Le(1n+Nt.Flat.size(k), U32.to_nat(y)):
+  %g : Sp.Le(1n+Nt.Flat.size(k), U32.to_nat(_))
+  %Gn.lit.add(1, x, c) : Sp.Le(1n+Nt.Flat.size(k), _)
+  %Equal.sym(Nat, U32.to_nat(x), Nt.Flat.size(d), e) : Sp.Le(Nt.Flat.size(k), _)
+  size.mono(k, d, h)
+
+# the words of a block of the largest array are not many
+def ask.of(+n: Nat, +a: U32, +b: U32, +f: {Gn.Twice.fits(3n, a) == True{} : Bool}, +t: {U32.is_le(Gn.Twice(3n, a), b) == True{} : Bool}, +h: Sp.Le(1n+n, U32.to_nat(a))) -> Sp.Le(A.Block.size(n), U32.to_nat(b)):
+  +x = U32.to_nat(a)
+  K.le.trans(A.Block.size(n), Gn.Nat.twice(3n, x), U32.to_nat(b), eight(n, x, h), (%Gn.lit.twice(3n, a, f) : Sp.Le(_, U32.to_nat(b)); Gn.lit.le(Gn.Twice(3n, a), b, t)))
+
+def four() -> {An.Pow(22n) == 4194304 : U32}:
+  {==}
+
+def four.nat() -> {U32.to_nat(4194304) == Nt.Flat.size(22n) : Nat}:
+  %four() : {U32.to_nat(_) == Nt.Flat.size(22n) : Nat}
+  An.pow.nat(22n, {==})
+
+def five.carry() -> {H.carry(1, 4194304) == False{} : Bool}:
+  {==}
+
+def five() -> {U32.add(1, 4194304) == 4194305 : U32}:
+  {==}
+
+def ask.fits() -> {Gn.Twice.fits(3n, 4194305) == True{} : Bool}:
+  {==}
+
+def ask.most() -> {U32.is_le(Gn.Twice(3n, 4194305), Sp.Ask.most()) == True{} : Bool}:
+  {==}
+
+def ask(+k: Nat, +deep: Sp.Le(k, Nt.Flat.depth())) -> Sp.Le(A.Block.size(Nt.Flat.size(k)), U32.to_nat(Sp.Ask.most())):
+  ask.of(Nt.Flat.size(k), 4194305, Sp.Ask.most(), ask.fits(), ask.most(), small(k, 22n, 4194304, 4194305, deep, four.nat(), five.carry(), five()))
+
+def fits.less(+a: Nat, +b: Nat, h: Sp.Le(a, b), f: {Nt.Nat.fits(b) == True{} : Bool}) -> {Nt.Nat.fits(a) == True{} : Bool}:
+  Ft.fits.le(a, U32.from_nat(b), (%Equal.sym(Nat, U32.to_nat(U32.from_nat(b)), b, K.eq.nat(U32.to_nat(U32.from_nat(b)), b, f)) : Sp.Le(a, _); h))

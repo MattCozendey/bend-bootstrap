@@ -114,7 +114,7 @@ def second.some(m: Maybe<&2, Nt.Number>, -z: Maybe<&2, Nt.Number>, h: Ss.T(Maybe
       K.ff({z == Some{Fl.Number.or(None{})} : Maybe<&2, Nt.Number>}, h)
 
 # the word of a number has this number
-def number.word(v: Fl.Val, +a: Nat, h: Ss.T(Maybe.is_some(&2, Nt.Number, Fl.Val.number(v)))) -> {Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}:
+def number.word(v: Fl.Val, +a: Sv.Ad, h: Ss.T(Maybe.is_some(&2, Nt.Number, Fl.Val.number(v)))) -> {Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}:
   match v:
     case Fl.Val.lab{+k1}:
       K.ff({Nt.Wd.number(Sv.Val.word(Fl.Val.lab{k1}, a)) == Fl.Val.number(Fl.Val.lab{k1}) : Maybe<&2, Nt.Number>}, h)
@@ -143,7 +143,7 @@ def number.word(v: Fl.Val, +a: Nat, h: Ss.T(Maybe.is_some(&2, Nt.Number, Fl.Val.
     case Fl.Val.con{+a1, +b1}:
       K.ff({Nt.Wd.number(Sv.Val.word(Fl.Val.con{a1, b1}, a)) == Fl.Val.number(Fl.Val.con{a1, b1}) : Maybe<&2, Nt.Number>}, h)
 
-def second.word(two: Bool, +v: Fl.Val, +a: Nat, h: Ss.T(Second.ok(two, v))) -> Second(two, Fl.Number.or(Fl.Val.number(v)), Nt.Wd.number(Sv.Val.word(v, a))):
+def second.word(two: Bool, +v: Fl.Val, +a: Sv.Ad, h: Ss.T(Second.ok(two, v))) -> Second(two, Fl.Number.or(Fl.Val.number(v)), Nt.Wd.number(Sv.Val.word(v, a))):
   match two:
     case True{}:
       +g = h
@@ -152,7 +152,7 @@ def second.word(two: Bool, +v: Fl.Val, +a: Nat, h: Ss.T(Second.ok(two, v))) -> S
       Unit{}
 
 # the test of the words of two values says what the relation says of the values
-def test.rel(v: Fl.Val, +r: Nt.Rel, +w: Fl.Val, +a: Nat, +c: Nat, +b: Bool, second: Ss.T(Second.ok(Nt.Rel.is_two(r), w)), e: {Fl.Rel.run(r, v, w) == Some{b} : Maybe<&2, Bool>}) ->
+def test.rel(v: Fl.Val, +r: Nt.Rel, +w: Fl.Val, +a: Sv.Ad, +c: Sv.Ad, +b: Bool, second: Ss.T(Second.ok(Nt.Rel.is_two(r), w)), e: {Fl.Rel.run(r, v, w) == Some{b} : Maybe<&2, Bool>}) ->
   {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}:
   match v:
     case Fl.Val.lab{+k1}:

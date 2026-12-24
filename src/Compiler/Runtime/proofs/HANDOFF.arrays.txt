@@ -1,0 +1,41 @@
+PACKAGE "arrays": ARRAYS THAT LIE FLAT IN A MEMORY OF THEIR OWN
+===============================================================
+An array of Bend is a tree (ANode, ALeaf). The backend can also keep it flat: the word of such an array (Wd.arr{a, s, k})
+says that it is the 2^k elements from the element s on, of the version a. Each function of arrays has two ways: the flat
+one, and the one with the tree. Where the flat way cannot go on, it gives none, and the tree way runs. So no result
+depends on the memory of arrays, and no frozen law speaks of it.
+
+The memory (memory 1, which each module exports as "flat"): word 0 is the number of the first free word, word 1 the number
+of words that the memory has (0 in either: not used yet). After them come blocks, and in a block versions. The newest
+version of a block is a plain row of elements; an older one is the row with the later changes undone. Only elements that
+are no pointers lie there (array.set gives none for a pointer), so the collector never reads this memory.
+src/Session/host.ts saves both memories in a snapshot.
+
+The files, each with what the next ones use:
+
+../impl.bend        "Arrays": the functions of the runtime (Fun.array.*, Fun.node, Fun.leaf)
+arr_spec            the directory that the words stand for, and what a version holds
+arr_mem arr_els arr_look arr_num arr_tree    words that stay, elements, their numbers, their trees
+arr_ops arr_state arr_dir arr_one arr_push   what the instructions give; a directory with one block or version more
+arr_room arr_fill arr_seal                   memory for a block; the loops that fill it; the block becomes part of the directory
+arr_get arr_set arr_copy arr_new arr_half arr_join arr_node arr_made    one function of the runtime each
+arr_hold            Holds: what a word stands for, when parts of it can be flat. All proofs of ../../Select use it, not the
+                    one of gc_spec, which is for trees only
+../../Select/proofs sim_* (one step), walk_* (a function of arrays from its start to its end), found and walks (which
+                    function a call finds), valid_fast (the instructions are valid)
+../../Link/proofs   flat, flat_*, ins_flat, ops_arr: the second memory and the instructions of arrays in WASM
+
+- The cost of the test for an array function is paid by the bytes of the constructor's name in the laws weight of Flat.
+- The two halves of an array stay in locals, and not in a cell: a cell would break the law of 64 bytes for each node.
+- A dead block stays in the memory of arrays until the module ends. When that memory is full, new arrays are trees.
+
+What makes a checker slow here, and what cures it:
+- A large Nat in code. Room.more once had N(128 x Page.words()): each time that Bend compared the code, it counted to a
+  million, 12 s. The program now multiplies. With that, bend -o went from 19 minutes to 4, and from 12.7 GB to 8.
+- Two ways to write one state (Hp.State.of(m, r, g) and Ss.Here.state(h)), or the functions of a whole program in a type.
+  The proof then takes the state or the list as a parameter (+fs) with an equation (+fe), and never looks inside.
+- A closed evaluation in a def with parameters: the Lean kernel has values only for closed terms, and without them it
+  doubles its work at each step (arr_made:ask needed more than 13 GB). Give each {==} of that kind a def with no
+  parameters (goods.all, ask.fits).
+- A function as an argument, applied in the body of a type (Stand): the kernel meets the bare function at the head of a
+  term and gives it no type. Stand.of also takes the applied claim.

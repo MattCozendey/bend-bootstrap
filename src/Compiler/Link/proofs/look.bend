@@ -65,6 +65,8 @@ def Wd.kind(+n: Nu.Nums, w: Nt.Wd) -> U32:
       Em.Kind.hdr(m)
     case Nt.Wd.fwd{_}:
       13
+    case Nt.Wd.arr{_, s, k}:
+      Em.Flat.kind(s, k)
     case _:
       67108863
 
@@ -98,6 +100,8 @@ def Wd.flags(w: Nt.Wd) -> U32:
       16
     case Nt.Wd.none{}:
       63
+    case Nt.Wd.arr{_, _, _}:
+      16
     case _:
       0
 
@@ -111,6 +115,8 @@ def Wd.is_tagged(w: Nt.Wd) -> Bool:
     case Nt.Wd.slot{_, _}:
       False{}
     case Nt.Wd.raw{_}:
+      False{}
+    case Nt.Wd.flat{_, _}:
       False{}
     case _:
       True{}
@@ -182,6 +188,10 @@ def hi(w: Nt.Wd, +n: Nu.Nums, h: {Wd.is_tagged(w) == True{} : Bool}) -> {Re.Hi(n
       K.ff({Re.Hi(n, Nt.Wd.slot{a, m}) == Em.Hi(Wd.kind(n, Nt.Wd.slot{a, m}), Wd.flags(Nt.Wd.slot{a, m})) : U32}, h)
     case Nt.Wd.raw{+bs}:
       K.ff({Re.Hi(n, Nt.Wd.raw{bs}) == Em.Hi(Wd.kind(n, Nt.Wd.raw{bs}), Wd.flags(Nt.Wd.raw{bs})) : U32}, h)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({Re.Hi(n, Nt.Wd.flat{ws, pg}) == Em.Hi(Wd.kind(n, Nt.Wd.flat{ws, pg}), Wd.flags(Nt.Wd.flat{ws, pg})) : U32}, h)
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 # Kinds are small
 # ---------------
@@ -321,6 +331,8 @@ def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(
     case Nt.Wd.hdr{+j, _}:
       (_, h) = o
       hdr.few(j, h)
+    case Nt.Wd.arr{+a, +s, +k}:
+      Re.arr.few(n, a, s, k, o)
     case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
@@ -348,6 +360,8 @@ def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(
     case Nt.Wd.slot{_, _}:
       {==}
     case Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _}:
       {==}
 
 def six(w: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, w)) -> Tg.Six(Wd.flags(w)):
@@ -390,4 +404,8 @@ def six(w: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, w)) -> Tg.Six(Wd.flags(w)):
     case Nt.Wd.slot{_, _}:
       {==}
     case Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
       {==}

@@ -46,7 +46,7 @@ def Refused(+cs: Do.Asks(), -v: Wm.Wasm.Invoked) -> Data:
 
 # the low half of the word w, and the instance in the state s
 def Value(+w: Nt.Wd, +s: Nt.State, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, -o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), -v: Wm.Wasm.Invoked) -> Data:
-  Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => Sigma<&2, &2, Pc.Values(), gl => Sigma<&2, &2, Mm.Wasm.Bytes, mem => Sigma<&2, &2, Do.Asks(), ds => Sigma<&2, &2, Nat, used =>
+  Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => Sigma<&2, &2, Pc.Values(), gl => Sigma<&2, &2, Ms.Two, mem => Sigma<&2, &2, Do.Asks(), ds => Sigma<&2, &2, Nat, used =>
     K.P2({v == Wm.Wasm.Invoked.values{[S.I(lo)], Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), ds}, used} : Wm.Wasm.Invoked},
       K.P2(Re.Is(n, w, hi, lo), K.P2(Do.Glob(fx, n, gl, mem, s), K.P2(Do.Keeps(cs, ds), K.P2({Nat.is_le(used, g) == True{} : Bool}, {Nat.is_le(used, b) == True{} : Bool})))))>>>>>>
 
@@ -153,7 +153,7 @@ def trap(+g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +cs: Do.Asks(), +hc: {
   (+ds, h2) = h1
   trap.of(g, b, fx, s, ds, cs, R.resume(g, 0n, fx, c), ended(g, fx, c, R.End.trap{}, s, ds, b, hc, h2))
 
-def value.of(+w: Nt.Wd, +s: Nt.State, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +hi: U32, +lo: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +ds: Do.Asks(), -v: Wm.Wasm.Call, ri: Re.Is(n, w, hi, lo), hg: Do.Glob(fx, n, gl, mem, s), hk: Do.Keeps(cs, ds),
+def value.of(+w: Nt.Wd, +s: Nt.State, +g: Nat, +b: Nat, -fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +hi: U32, +lo: U32, +gl: Pc.Values(), +mem: Ms.Two, +ds: Do.Asks(), -v: Wm.Wasm.Call, ri: Re.Is(n, w, hi, lo), hg: Do.Glob(fx, n, gl, mem, s), hk: Do.Keeps(cs, ds),
   h: Ended(R.End.done{[S.I(lo)]}, Do.Store(o, gl, mem, s), ds, g, b, v)) -> Either<&2, &2, Early(g, b, Wm.Wasm.invoked(v, fx)), Either<&2, &2, Refused(cs, Wm.Wasm.invoked(v, fx)), Value(w, s, g, b, fx, o, n, cs, Wm.Wasm.invoked(v, fx))>>:
   match h:
     case Inl{x}:
@@ -311,7 +311,7 @@ def run.pre(+fx: Ex.Wasm.Fixed, +cs: Do.Asks(), +x: U32, +y: U32, +s: Ex.Wasm.St
         R.one(fx, Tc.Pos(cs, k3, [S.I(y), v], ls, s), fin, b, S.extend(fx, e, y, k4, [v], ls, s)))))
 
 # the host asks for k bytes
-def alloc(+p: Nat, +g: Nat, +k: Nat, +s: Nt.State, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +cs: Do.Asks(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, ds), +gb: Do.Glob(fx, n, gl, mem, s),
+def alloc(+p: Nat, +g: Nat, +k: Nat, +s: Nt.State, +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, ds), +gb: Do.Glob(fx, n, gl, mem, s),
   +fk: {N.fits(32n, k) == True{} : Bool}, cal: Ic.Calls(p, fx, o, n, fs, ds)) ->
   Seen(Tc.Native(p, Rt.Rt.alloc(), [Nt.Wd.num{k}], s, fs), p, g, Alloc.cost(p, fs, n), fx, o, n, cs, Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, Wm.Wasm.name.alloc(), [S.I(U.U(k))])):
   +st = Do.Store(o, gl, mem, s)
@@ -324,7 +324,7 @@ def alloc(+p: Nat, +g: Nat, +k: Nat, +s: Nt.State, +gl: Pc.Values(), +mem: Mm.Wa
       alloc.pre(fx, cs1, x, st, 1n+Nat.add(Wl.Most(1n+p, fs, n), 2n)), cal))
 
 # the host runs the program with the k bytes at the word c
-def run(+p: Nat, +g: Nat, +c: Nat, +k: Nat, +s: Nt.State, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +cs: Do.Asks(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, ds), +gb: Do.Glob(fx, n, gl, mem, s),
+def run(+p: Nat, +g: Nat, +c: Nat, +k: Nat, +s: Nt.State, +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, ds), +gb: Do.Glob(fx, n, gl, mem, s),
   +fc: {N.fits(32n, Q.times2(3n, c)) == True{} : Bool}, +fk: {N.fits(32n, k) == True{} : Bool}, cal: Ic.Calls(p, fx, o, n, fs, ds)) ->
   Seen(Tc.Native(p, Rt.Rt.run(), [Nt.Wd.adr{c}, Nt.Wd.num{k}], s, fs), p, g, Run.cost(p, fs, n), fx, o, n, cs, Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, Wm.Wasm.name.run(), [S.I(U.U(Q.times2(3n, c))), S.I(U.U(k))])):
   +st = Do.Store(o, gl, mem, s)

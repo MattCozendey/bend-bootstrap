@@ -37,7 +37,7 @@ type Pl is Data:
     # word that is used twice
     e: S.Env, base: Values(), ls: Values(), t: U32,
     # the registers, the pages and the bytes of the memory, and the answers to grows
-    gl: Values(), pages: Nat, mem: Mm.Wasm.Bytes, gr: List<&2, Bool>}
+    gl: Values(), pages: Nat, mem: Ms.Two, gr: List<&2, Bool>}
 
 def Pl.n(p: Pl) -> Nu.Nums:
   match p:

@@ -229,7 +229,7 @@ def Weight.add(a: Weight, b: Weight) -> Weight:
       Weight{Nat.add(f, g), Nat.add(x, y), Nat.add(l, m)}
 
 def Plain.weight(s: Nt.Side, sg: Nm.Trie<Nv.Sig>, ns: Nm.Trie<Fc.Info>, d: Bk.Def) -> Weight:
-  Obj.weight(Ob.Obj.of(Sl.Blocks.funs(Plain.blocks(s, sg, ns, d))))
+  Obj.weight(Ob.Obj.of(Sl.Home.funs(Plain.blocks(s, sg, ns, d))))
 
 # that of the three objects of d
 def Def.weight(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Weight:
@@ -256,7 +256,7 @@ def Obj.load(o: Ob.Obj) -> Nat:
       Bodies.load(bs)
 
 def Plain.load(s: Nt.Side, sg: Nm.Trie<Nv.Sig>, ns: Nm.Trie<Fc.Info>, d: Bk.Def) -> Nat:
-  Obj.load(Ob.Obj.of(Sl.Blocks.funs(Plain.blocks(s, sg, ns, d))))
+  Obj.load(Ob.Obj.of(Sl.Home.funs(Plain.blocks(s, sg, ns, d))))
 
 # that of the three objects of d
 def Def.load(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Nat:

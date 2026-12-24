@@ -726,6 +726,7 @@ type Fr is Data:
   # the local t, as a word
   Fr.get{}
   Fr.tee{}
+  Fr.set{}
   # if with one result
   Fr.if{a: List<&2, Fr>, b: List<&2, Fr>}
 
@@ -740,6 +741,8 @@ def Fr.put(+t: U32, fs: List<&2, Fr>, ws: List<&2, C.As>) -> List<&2, C.As>:
       Con{C.As.get{t}, Fr.put(t, rest, ws)}
     case Con{Fr.tee{}, rest}:
       Con{C.As.tee{t}, Fr.put(t, rest, ws)}
+    case Con{Fr.set{}, rest}:
+      Con{C.As.set{t}, Fr.put(t, rest, ws)}
     case Con{Fr.if{a, b}, rest}:
       Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}
 
@@ -801,6 +804,8 @@ def Fr.exec(fs: List<&2, Fr>, +st: Els(), +hi: U32, +lo: U32) -> Maybe<&2, Mc>:
       Fr.exec(rest, Con{El.w{hi, lo}, st0}, hi, lo)
     case Con{Fr.tee{}, rest} Con{El.w{+h, +l}, st0}:
       Fr.exec(rest, Con{El.w{h, l}, st0}, h, l)
+    case Con{Fr.set{}, rest} Con{El.w{+h, +l}, st0}:
+      Fr.exec(rest, st0, h, l)
     case Con{Fr.if{a, b}, rest} Con{El.t{c}, +st0}:
       Then.mc(Bool.pick(Maybe<&2, Mc>, c, Fr.exec(a, st0, hi, lo), Fr.exec(b, st0, hi, lo)), st1 => h => l => Fr.exec(rest, st1, h, l))
     case _ _:
@@ -968,6 +973,12 @@ def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, 
          S.tee(fx, e, t, S.V(H.W64(h, l)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s)
          : {R.Cfg.step(fx, Pos(e, Con{C.As.tee{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == Pos(e, Fr.put(t, rest, ws), Con{El.w{h, l}, st0}, base, ls, t, h, l, s) : R.Cfg}),
         run(rest, fx, e, t, ws, Con{El.w{h, l}, st0}, base, ls, h, l, s, m2, z, ht, eq))
+    case Con{Fr.set{}, +rest} Con{El.w{+h, +l}, +st0}:
+      R.then(fx, Pos(e, Con{C.As.set{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), st0, base, ls, t, h, l, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
+        (%put.put(ls, t, S.V(H.W64(hi, lo)), S.V(H.W64(h, l))) : {R.Cfg.step(fx, Pos(e, Con{C.As.set{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), _, s) : R.Cfg};
+         S.set(fx, e, t, S.V(H.W64(h, l)), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s)
+         : {R.Cfg.step(fx, Pos(e, Con{C.As.set{t}, Fr.put(t, rest, ws)}, Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s)) == Pos(e, Fr.put(t, rest, ws), st0, base, ls, t, h, l, s) : R.Cfg}),
+        run(rest, fx, e, t, ws, st0, base, ls, h, l, s, m2, z, ht, eq))
     case Con{Fr.if{+a, +b}, +rest} Con{El.t{+c}, +st0}:
       +d = Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base))
       if.run(Bool.pick(Maybe<&2, Mc>, c, Fr.exec(a, st0, hi, lo), Fr.exec(b, st0, hi, lo)), c, a, b, rest, fx, e, t, ws, st0, base, ls, hi, lo, s, m2, z, {==}, eq,
@@ -979,6 +990,12 @@ def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, 
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.tee{}, rest}, ws), Con{El.u{x}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.tee{}, +rest} Con{El.t{+b}, +st0}:
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.tee{}, rest}, ws), Con{El.t{b}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.set{}, +rest} Nil{}:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.set{}, rest}, ws), Nil{}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.set{}, +rest} Con{El.u{+x}, +st0}:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.set{}, rest}, ws), Con{El.u{x}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.set{}, +rest} Con{El.t{+b}, +st0}:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.set{}, rest}, ws), Con{El.t{b}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.if{+a, +b}, +rest} Nil{}:
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.if{a, b}, rest}, ws), Nil{}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.if{+a, +b}, +rest} Con{El.u{+x}, +st0}:
@@ -1005,6 +1022,12 @@ def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, 
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.store8{}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.grow{}}, +rest} +st0:
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.grow{}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.as{C.As.far_load{}}, +rest} +st0:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.far_load{}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.as{C.As.far_store{}}, +rest} +st0:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.far_store{}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.as{C.As.far_grow{}}, +rest} +st0:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.far_grow{}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.call{+f}}, +rest} +st0:
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.call{f}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.tail{+y, +f}}, +rest} +st0:

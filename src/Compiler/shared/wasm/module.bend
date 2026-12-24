@@ -68,7 +68,7 @@ def Mod.module(m: Mod) -> Sx.Wasm.Module:
   match m:
     case Mod{ts, +fs, pages, gs, xs, _}:
       +n = List.length(&2, F.Fn, fs)
-      Sx.Wasm.Module{It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], It.Gls.globals(gs), Nil{}, [Sc.Elem.of(Upto(n, 0n))], Nil{}, None{}, It.Xps.exports(xs)}
+      Sx.Wasm.Module{It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), Nil{}, [Sc.Elem.of(Upto(n, 0n))], Nil{}, None{}, It.Xps.exports(xs)}
 
 # whether its numbers fit their forms
 def Mod.ok(m: Mod) -> Bool:
@@ -145,6 +145,12 @@ def code.no_data(xs: List<&2, C.As>) -> {Dc.Wasm.instrs.has_data(C.As.code(xs, N
     case Con{C.As.store8{}, rest}:
       code.no_data(rest)
     case Con{C.As.grow{}, rest}:
+      code.no_data(rest)
+    case Con{C.As.far_load{}, rest}:
+      code.no_data(rest)
+    case Con{C.As.far_store{}, rest}:
+      code.no_data(rest)
+    case Con{C.As.far_grow{}, rest}:
       code.no_data(rest)
     case Con{C.As.call{_}, rest}:
       code.no_data(rest)
@@ -367,7 +373,7 @@ def read(m: Mod, +h: {Mod.ok(m) == True{} : Bool}, +e: {Sc.Secs.fit(Mod.secs(m))
       Equal.trans(Maybe<&2, Sx.Wasm.Module>, Dc.Wasm.decode.module(Header(b)), Dc.Wasm.decode.module.sections(Some{Sc.Secs.values(ss)}), Some{Mod.module(Mod{ts, fs, pages, gs, xs, ns})},
         header(b, Sc.Secs.values(ss), Sc.secs(ss, F.len(b), e, K.le.refl(F.len(b)))),
         sorted(c1, c3, c4, c5, c6, c7, c9, c10, ns, Mod.module(Mod{ts, fs, pages, gs, xs, ns}),
-          parts(c1, c3, c4, c5, c6, c7, c9, c10, It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], It.Gls.globals(gs), It.Xps.exports(xs), [Sc.Elem.of(Upto(n, 0n))], F.Fns.codes(fs),
+          parts(c1, c3, c4, c5, c6, c7, c9, c10, It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), It.Xps.exports(xs), [Sc.Elem.of(Upto(n, 0n))], F.Fns.codes(fs),
             Mod.module(Mod{ts, fs, pages, gs, xs, ns}),
             Sc.types(ts, h1, list.fits(List.length(&2, It.Ty, ts), It.Tys.bytes(ts, Nil{}), It.tys.le(ts, Nil{}), k1)),
             funcs.nums(fs, fn),
@@ -377,4 +383,4 @@ def read(m: Mod, +h: {Mod.ok(m) == True{} : Bool}, +e: {Sc.Secs.fit(Mod.secs(m))
             Sc.exports(xs, hx, list.fits(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{}), It.xps.le(xs, Nil{}), k7)),
             Sc.elem(Upto(n, 0n), upto.fits(n, fn)),
             Sc.codes(fs, F.len(c10), hf, k10, K.le.refl(F.len(c10)), Sc.fns.le(fs, Nil{})),
-            joined(fs, It.Tys.types(ts), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], It.Gls.globals(gs), It.Xps.exports(xs), [Sc.Elem.of(Upto(n, 0n))]))))
+            joined(fs, It.Tys.types(ts), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), It.Xps.exports(xs), [Sc.Elem.of(Upto(n, 0n))]))))

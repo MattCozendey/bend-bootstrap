@@ -15,7 +15,7 @@ import ./plain.bend as Pl
 
 # the load of the functions of some blocks: m + 7 for one of m bytes
 def Blocks.load(bs: List<&2, Fl.Block>) -> Nat:
-  Pl.Obj.load(Ob.Obj.of(Sl.Blocks.funs(bs)))
+  Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(bs)))
 
 # The main block of a def
 # -----------------------

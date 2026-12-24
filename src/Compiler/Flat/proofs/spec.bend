@@ -82,4 +82,4 @@ law few:
 law start:
   for +sg: Nm.Trie<Nv.Sig>
   for +ns: Nm.Trie<Fc.Info>
-  {Pl.Start.is_light(Ob.Obj.of(Sl.Blocks.funs(Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(sg, Pg.Program.name.main()))))) == True{} : Bool}
+  {Pl.Start.is_light(Ob.Obj.of(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(sg, Pg.Program.name.main()))))) == True{} : Bool}

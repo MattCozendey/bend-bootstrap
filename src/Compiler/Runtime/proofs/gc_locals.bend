@@ -77,7 +77,7 @@ def gets.app(ws: List<&2, Nt.Wd>, +xs: List<&2, Nt.Wd>) -> Gets(app(ws, xs), 0n,
 
 # the words vs, which are the locals from i on, go to the address in the local j
 def saves(vs: List<&2, Nt.Wd>, +q: Nat, +j: Nat, +i: Nat, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +a: Nat, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat},
-  +at: {Nt.Wds.get(ls, j) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}, h: Gets(ls, i, vs), +le: Sp.Le(Nat.add(List.length(&2, Nt.Wd, vs), Nat.add(i, a)), end)) ->
+  +at: {Nt.Wds.get(ls, j) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}, h: Gets(ls, i, vs), +le: Sp.Le(Nat.add(List.length(&2, Nt.Wd, vs), Nat.add(i, a)), end), +two: Sp.Le(2n, a)) ->
   {Nt.Ins.run(1n+q, Rt.Ins.save(List.length(&2, Nt.Wd, vs), Rt.L(j), i, c), ls, Hp.State.of(m, r, g), fs) == Nt.Ins.run(1n+q, c, ls, Hp.State.of(Nt.Mem.put(vs, m, Nat.add(i, a)), r, g), fs) : Nt.Res}:
   match vs h:
     case Nil{} _:
@@ -91,8 +91,8 @@ def saves(vs: List<&2, Nt.Wd>, +q: Nat, +j: Nat, +i: Nat, +c: Nt.Ins, +ls: List<
       D.adr.to(Nt.Wd.plus(Nt.Wds.get(ls, j), i), b, b0 => Nt.Res.word(Nt.Wds.get(ls, i), w0 => Nt.Res.state(Nt.State.store(Hp.State.of(m, r, g), b0, w0), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs))), res,
         (%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Wds.get(ls, j), Some{Nt.Wd.adr{a}}, at) : {Nt.Wd.plus(_, i) == Some{b} : Maybe<&2, Nat>}; {==} : {Nt.Wd.plus(Nt.Wds.get(ls, j), i) == Some{b} : Maybe<&2, Nat>}),
         D.word.to(Nt.Wds.get(ls, i), w, w0 => Nt.Res.state(Nt.State.store(Hp.State.of(m, r, g), b, w0), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs)), res, e,
-          D.state.to(Nt.State.store(Hp.State.of(m, r, g), b, w), Hp.State.of(m2, r, g), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs), res, O.store(m, r, g, end, b, w, pg, L.lin([n, b, end], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==})),
-            saves(rest, q, j, 1n+i, c, ls, m2, r, g, fs, a, end, pg, at, t, L.lin([n, b, end], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==})))))
+          D.state.to(Nt.State.store(Hp.State.of(m, r, g), b, w), Hp.State.of(m2, r, g), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs), res, O.store(m, r, g, end, b, w, pg, L.lin([n, b, end], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==}), K.le.trans(2n, a, b, two, L.le.up(i, a))),
+            saves(rest, q, j, 1n+i, c, ls, m2, r, g, fs, a, end, pg, at, t, L.lin([n, b, end], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==}), two))))
 
 # Loads
 # -----

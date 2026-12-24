@@ -18,6 +18,7 @@ import ../../Runtime/proofs/gc_num.bend as Nu
 import ../../Runtime/proofs/gc_fits.bend as Ft
 import ../../Runtime/proofs/gc_write.bend as Wr
 import ../../Runtime/proofs/gc_free.bend as Fr
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./sim_spec.bend as Ss
 import ./sim_run.bend as Sr
 import ./sim_good.bend as Sg
@@ -25,6 +26,8 @@ import ./rt_fields.bend as Rf
 import ./turn_bytes.bend as By
 import ./done_bytes.bend as Db
 import ./done_later.bend as Dl
+import ./sim_heap.bend as Sh
+import ./rt_kit.bend as Rk
 
 # Addresses
 # ---------
@@ -155,12 +158,12 @@ def put.run(p0: Nat, +x: Ss.Fix, +w: Nt.Wd, +a: Nat, +n: Nat, +st1: Nt.Wd, +w4: 
     case 1n+(+p) Ss.Here{+m, +r, +g, _, _}:
       res.state(Nt.State.put(Hp.State.of(m, r, g), Nt.Place.of(n, a), b), Ss.Here.state(k), s2 => Nt.Ins.run(1n+p, Go.ins(), Args(w, a, n, st1, w4, w5, w6, b, tl), s2, Ss.Fix.fs(x)), e)
 
-def put.state(p: Nt.Place, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +m: List<&2, Nt.Wd>, +b: Word(8n), +v: Nt.Wd, raw: {Nt.Raw.put(Db.Place.i(p), Nt.Mem.get(m, Db.Place.a(p)), b) == Some{v} : Maybe<&2, Nt.Wd>}, +lt: Gc.Le(1n+Db.Place.a(p), Gc.Regs.end(r))) ->
+def put.state(p: Nt.Place, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +m: List<&2, Nt.Wd>, +b: Word(8n), +v: Nt.Wd, raw: {Nt.Raw.put(Db.Place.i(p), Nt.Mem.get(m, Db.Place.a(p)), b) == Some{v} : Maybe<&2, Nt.Wd>}, +lt: Gc.Le(1n+Db.Place.a(p), Gc.Regs.end(r)), +low: Gc.Le(4n, Db.Place.a(p))) ->
   {Nt.State.put(Hp.State.of(m, r, g), p, b) == Some{Hp.State.of(Nt.Wds.set(m, Db.Place.a(p), v), r, g)} : Maybe<&2, Nt.State>}:
   match p:
     case Nt.Place{+c, +i}:
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Raw.put(i, Nt.Mem.get(m, c), b), Some{v}, raw) : {Nt.State.put.of(_, Hp.State.of(m, r, g), c) == Some{Hp.State.of(Nt.Wds.set(m, c, v), r, g)} : Maybe<&2, Nt.State>}
-      Hp.store(y, q, max, m, r, g, new, old, live, c, v, M.lt.of(c, Gc.Regs.end(r), lt))
+      Hp.store(y, q, max, m, r, g, new, old, live, c, v, M.lt.of(c, Gc.Regs.end(r), lt), Rk.not.flat(c, low))
 
 def bound.snoc(bs: List<&2, Word(8n)>, +b: Word(8n), +a: Nat, +end: Nat, h: Gc.Le(Nat.add(Nt.Byte.words(1n+By.len(bs)), a), end)) -> Dl.Bound(Db.snoc(bs, b), a, end):
   match bs:
@@ -174,7 +177,7 @@ def bound.snoc(bs: List<&2, Word(8n)>, +b: Word(8n), +a: Nat, +end: Nat, h: Gc.L
 def Done(+x: Ss.Fix, +h: Ss.Here, +a: Nat, +bs: List<&2, Word(8n)>, +b: Word(8n), +n: Nat, +w6: Nt.Wd, +st1: Nt.Wd, +r0: Nt.Res) -> Data:
   Hp.Ex(Ss.Here, k => Gc.And({r0 == Round(x, n, Next(w6, a, 1n+By.len(bs), st1), k) : Nt.Res}, Gc.And(Ss.Here.live(x, k), Gc.And(Dl.Later(h, k), Dl.Here.bytes(k, a, Db.snoc(bs, b))))))
 
-def put.done(+p0: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +a: Nat, +free: {Hp.Regs.free(y, r) == a : Nat}, +bs: List<&2, Word(8n)>, +ws: By.words(bs, m, a), +lt: Gc.Le(1n+To(By.len(bs), a), Gc.Regs.end(r)), +w: Nt.Wd, +st1: Nt.Wd, +w4: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +b: Word(8n), +tl: List<&2, Nt.Wd>,
+def put.done(+p0: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +flats: Ah.Flats(m, max), +a: Nat, +free: {Hp.Regs.free(y, r) == a : Nat}, +bs: List<&2, Word(8n)>, +ws: By.words(bs, m, a), +lt: Gc.Le(1n+To(By.len(bs), a), Gc.Regs.end(r)), +w: Nt.Wd, +st1: Nt.Wd, +w4: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +b: Word(8n), +tl: List<&2, Nt.Wd>,
   put: Db.Put(Nt.Place.of(By.len(bs), a), b, m, Db.snoc(bs, b), a)) -> Done(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}, a, bs, b, p0, w6, st1, Rf.Runs(Ss.Fix{y, q, max, st, ps}, p0, Rt.Output.put(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), Ss.Here{m, r, g, new, old})):
   match put:
     case Tuple{+v, Tuple{+raw, words}}:
@@ -184,13 +187,14 @@ def put.done(+p0: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max
       +from = {(%Equal.sym(Nat, Hp.Regs.free(y, r), a, free) : Gc.Le(_, c); Db.place.low(n, a)) : Gc.Le(Hp.Regs.free(y, r), c)}
       +low = {L.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 1n), Hp.Spots.apart(old, a, 1n)), Hp.apart.free(y, fine, r, new, old, fit, a, 1n, (%Equal.sym(Nat, Hp.Regs.free(y, r), a, free) : Gc.Le(_, a); K.le.refl(a)))) : Gc.Le(4n, a)}
       +ap = Hp.apart.free(y, fine, r, new, old, fit, c, 1n, from)
+      +c4 = {L.fst(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap) : Gc.Le(4n, c)}
       +ab = L.snd(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap)
       +n2 = Nt.Wds.set(m, c, v)
       +fits = count.fits(y, q, max, r, g, new, old, live, n, a, K.le.trans(1n, 4n, a, {==}, low), lt)
       +k = {Ss.Here{n2, r, g, new, old} : Ss.Here}
       (k, (Equal.trans(Nt.Res, Rf.Runs(Ss.Fix{y, q, max, st, ps}, p0, Rt.Output.put(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), Ss.Here{m, r, g, new, old}), Rf.Runs(Ss.Fix{y, q, max, st, ps}, p0, Go.ins(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), k), Round(Ss.Fix{y, q, max, st, ps}, p0, Next(w6, a, 1n+By.len(bs), st1), k),
-          put.run(p0, Ss.Fix{y, q, max, st, ps}, w, a, By.len(bs), st1, w4, w5, w6, b, tl, Ss.Here{m, r, g, new, old}, k, put.state(Nt.Place.of(n, a), y, q, max, r, g, new, old, live, m, b, v, raw, lt)),
+          put.run(p0, Ss.Fix{y, q, max, st, ps}, w, a, By.len(bs), st1, w4, w5, w6, b, tl, Ss.Here{m, r, g, new, old}, k, put.state(Nt.Place.of(n, a), y, q, max, r, g, new, old, live, m, b, v, raw, lt, c4)),
           go.run(p0, Ss.Fix{y, q, max, st, ps}, w, a, By.len(bs), st1, w4, w5, w6, b, tl, k, fits)),
-        (live, ((n2, (Gc.Regs.end(r), (g, (Equal.cong(Gc.Regs, Ss.Here, s => Ss.Here{n2, s, g, new, old}, r, Hp.Regs.ended(r, Gc.Regs.end(r)), Dl.ended.self(r)),
-          Hp.put(m, new, old, [v], c, L.fst(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap), L.fst(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n), ab), L.snd(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n), ab)))))),
+        (Sh.live.in(y, q, max, st, ps, n2, r, g, new, old, live, Ah.flats.put([v], m, c, max, c4, flats)), ((n2, (Gc.Regs.end(r), (g, (Equal.cong(Gc.Regs, Ss.Here, s => Ss.Here{n2, s, g, new, old}, r, Hp.Regs.ended(r, Gc.Regs.end(r)), Dl.ended.self(r)),
+          Ah.put(m, new, old, [v], c, L.fst(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap), L.fst(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n), ab), L.snd(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n), ab)))))),
           (words, bound.snoc(bs, b, a, Gc.Regs.end(r), (%Db.place.next(n, a) : Gc.Le(_, Gc.Regs.end(r)); lt)))))))

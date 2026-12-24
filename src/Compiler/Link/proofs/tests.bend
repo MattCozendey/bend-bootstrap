@@ -37,6 +37,9 @@ def t1(+t: U32, +c: Ad.Cx, -b: Bool, h: Ok(t, c)) -> {Bool.and(L(t, c), b) == b 
 def t2(+t: U32, +c: Ad.Cx, -b: Bool, +h: Ok(t, c)) -> {Bool.and(L(t, c), Bool.and(L(t, c), b)) == b : Bool}:
   Equal.trans(Bool, Bool.and(L(t, c), Bool.and(L(t, c), b)), Bool.and(L(t, c), b), b, t1(t, c, Bool.and(L(t, c), b), h), t1(t, c, b, h))
 
+def t3(+t: U32, +c: Ad.Cx, -b: Bool, +h: Ok(t, c)) -> {Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b))) == b : Bool}:
+  Equal.trans(Bool, Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b))), Bool.and(L(t, c), b), b, t2(t, c, Bool.and(L(t, c), b), h), t1(t, c, b, h))
+
 def t4(+t: U32, +c: Ad.Cx, -b: Bool, +h: Ok(t, c)) -> {Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b)))) == b : Bool}:
   Equal.trans(Bool, Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b)))), Bool.and(L(t, c), Bool.and(L(t, c), b)), b, t2(t, c, Bool.and(L(t, c), Bool.and(L(t, c), b)), h), t2(t, c, b, h))
 
@@ -254,6 +257,8 @@ def test.mid(o: Nt.Test, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c))
       Ad.none(ps, Con{True{}, us}, c)
     case Nt.Test.fwd{}:
       Ad.none(ps, Con{True{}, us}, c)
+    case Nt.Test.arr{}:
+      Ad.none(ps, Con{True{}, us}, c)
 
 def rel(r: Nt.Rel, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Rel.fin(r, ps), ps, Two(Nt.Rel.is_two(r), True{}, us), Con{False{}, us}, c):
   match r:
@@ -315,4 +320,6 @@ def test.fin(o: Nt.Test, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c))
     case Nt.Test.data{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Test.fwd{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Test.arr{}:
       ({==}, ({==}, ({==}, (0n, {==}))))

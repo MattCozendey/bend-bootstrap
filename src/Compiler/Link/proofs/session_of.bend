@@ -76,7 +76,7 @@ def refused(+g: Nat, +m: M.Mod, +i: Bs(), +as: List<&2, Bs()>, +lim: Word(64n), 
 
 # the store at the start is that of the program's state
 def store(+w: Nat, +gs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +bits: List<&2, Bool>, +oks: List<&2, Bool>, +max: Nat) ->
-  {In.Start(Mp.Mod(w, gs, a, r, ns), oks, bits) == Do.Store(In.Out(Mp.Mod(w, gs, a, r, ns), bits), In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), Mm.Wasm.Bytes.zero{}, St.State(max, oks)) : Ex.Wasm.Store}:
+  {In.Start(Mp.Mod(w, gs, a, r, ns), oks, bits) == Do.Store(In.Out(Mp.Mod(w, gs, a, r, ns), bits), In.Gls.values(In.Mod.gs(Mp.Mod(w, gs, a, r, ns))), In.Zero(), St.State(max, oks)) : Ex.Wasm.Store}:
   {==}
 
 # an engine that accepts the module. l: whether it gives the pages
@@ -101,9 +101,9 @@ def accepted(l: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List
       %Equal.sym(Se.Out(), Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}), Wm.Wasm.run_session.turn(as, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, In.Start(m, oks, bits), cs}, i)),
         opened(g, m, i, as, lim, oks, cs, bits, U32.from_nat(a), U32.from_nat(r), h, hf, hn, ea)) :
         Se.Ended(Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, _)
-      %Equal.sym(Ex.Wasm.Store, In.Start(m, oks, bits), Do.Store(In.Out(m, bits), In.Gls.values(In.Mod.gs(m)), Mm.Wasm.Bytes.zero{}, St.State(max, oks)), store(w, gs, a, r, ns, bits, oks, max)) :
+      %Equal.sym(Ex.Wasm.Store, In.Start(m, oks, bits), Do.Store(In.Out(m, bits), In.Gls.values(In.Mod.gs(m)), In.Zero(), St.State(max, oks)), store(w, gs, a, r, ns, bits, oks, max)) :
         Se.Ended(Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(as, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, _, cs}, i)))
-      Se.session(k, g, i, as, ps, Ls.Start.regs(), Rt.Start.pages(), St.State(max, oks), fx, U32.from_nat(a), U32.from_nat(r), h, In.Out(m, bits), n, ds, wo, In.Gls.values(In.Mod.gs(m)), Mm.Wasm.Bytes.zero{}, cs, St.glob(w, gs, a, r, ns, lim, bits, n, max, oks, em, el), md)
+      Se.session(k, g, i, as, ps, Ls.Start.regs(), Rt.Start.pages(), St.State(max, oks), fx, U32.from_nat(a), U32.from_nat(r), h, In.Out(m, bits), n, ds, wo, In.Gls.values(In.Mod.gs(m)), In.Zero(), cs, St.glob(w, gs, a, r, ns, lim, bits, n, max, oks, em, el), md)
 
 # The laws
 # --------

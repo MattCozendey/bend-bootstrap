@@ -30,7 +30,7 @@ import ./typed.bend as T
 def Outer(n: V.Cn) -> Vd.Wasm.Ctx:
   match n:
     case V.Cn{ts, canon, fs, tl, ml, g, refs}:
-      Vd.Wasm.Ctx{It.Tys.types(ts), canon, fs, [Sx.Wasm.Tabletype{Sx.Wasm.Addrtype.i32{}, tl, True{}, Sx.Wasm.Heaptype.func{}}], [Sx.Wasm.Memtype{Sx.Wasm.Addrtype.i32{}, ml}],
+      Vd.Wasm.Ctx{It.Tys.types(ts), canon, fs, [Sx.Wasm.Tabletype{Sx.Wasm.Addrtype.i32{}, tl, True{}, Sx.Wasm.Heaptype.func{}}], [Sx.Wasm.Memtype{Sx.Wasm.Addrtype.i32{}, ml}, It.Far()],
         List.replicate(Sx.Wasm.Globaltype, g, V.Global()), Nil{}, [Sx.Wasm.Valtype.ref{False{}, Sx.Wasm.Heaptype.func{}}], 0, refs, Nil{}, Nil{}}
 
 def rep.add(-A: Data, n: Nat, +m: Nat, +x: A) -> {List.append(&2, A, List.replicate(A, n, x), List.replicate(A, m, x)) == List.replicate(A, Nat.add(n, m), x) : List<&2, A>}:
@@ -286,6 +286,12 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.store8{}], Nil{})) == True{} : Bool}, h)
     case C.As.grow{}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.grow{}], Nil{})) == True{} : Bool}, h)
+    case C.As.far_load{}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.far_load{}], Nil{})) == True{} : Bool}, h)
+    case C.As.far_store{}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.far_store{}], Nil{})) == True{} : Bool}, h)
+    case C.As.far_grow{}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.far_grow{}], Nil{})) == True{} : Bool}, h)
     case C.As.call{+f}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.call{f}], Nil{})) == True{} : Bool}, h)
     case C.As.tail{+y, +f}:
@@ -322,7 +328,7 @@ def global.types(gs: List<&2, List<&2, C.As>>) -> {Vd.Wasm.valid.globals(It.Gls.
 def low.le(+p: U32, +q: U32) -> {Vd.Wasm.valid.is_le64(H.W64(0, p), H.W64(0, q)) == U32.is_le(p, q) : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_le(c), Word.cmp(64n, H.W64(0, p), H.W64(0, q)), U32.cmp(p, q), H.cmp(0, p, 0, q))
 
-def mem(+p: U32, h: {U32.is_le(p, 65536) == True{} : Bool}) -> {Vd.Wasm.valid.is_mems([Sc.Mem.of(p)]) == True{} : Bool}:
+def mem(+p: U32, h: {U32.is_le(p, 65536) == True{} : Bool}) -> {Vd.Wasm.valid.is_mems([Sc.Mem.of(p), It.Far()]) == True{} : Bool}:
   %Equal.sym(Bool, Vd.Wasm.valid.is_le64(H.W64(0, p), H.W64(0, 65536)), U32.is_le(p, 65536), low.le(p, 65536)) : {Bool.and(_, True{}) == True{} : Bool}
   %Equal.sym(Bool, U32.is_le(p, 65536), True{}, h) : {Bool.and(_, True{}) == True{} : Bool}
   {==}
@@ -469,11 +475,11 @@ def elems(+m: Nat, +n: V.Cn, +r: List<&2, U32>, +hr: {outer.refs(n) == Refs(m, 0
 # Exports
 # -------
 
-# the memory 0, or one of the m functions
-def Xp.has(mem: Bool, x: U32, m: Nat) -> Bool:
+# one of the two memories, or one of the m functions
+def Xp.has(mem: Bool, +x: U32, m: Nat) -> Bool:
   match mem:
     case True{}:
-      U32.is_zero(x)
+      U32.is_zero(x) || U32.is_zero(U32.sub(x, 1))
     case False{}:
       Nat.is_lt(U32.to_nat(x), m)
 
@@ -485,17 +491,20 @@ def Xps.valid(xs: List<&2, It.Xp>, +m: Nat) -> Bool:
     case Con{It.Xp{nm, mem, x}, +rest}:
       Xp.has(mem, x, m) && (Vd.Wasm.valid.is_new(nm, It.Xps.exports(rest)) && Xps.valid(rest, m))
 
-def export.if(z: Bool, x: Sx.Wasm.Memtype, h: {z == True{} : Bool}) -> {Maybe.is_some(&2, Sx.Wasm.Addrtype, Vd.Wasm.valid.mem.of(Vd.Wasm.at.if(Sx.Wasm.Memtype, z, x, u => None{}))) == True{} : Bool}:
-  match z x:
-    case True{} Sx.Wasm.Memtype{_, _}:
+def export.if(z: Bool, y: Bool, x: Sx.Wasm.Memtype, h: {Bool.or(z, y) == True{} : Bool}) ->
+  {Maybe.is_some(&2, Sx.Wasm.Addrtype, Vd.Wasm.valid.mem.of(Vd.Wasm.at.if(Sx.Wasm.Memtype, z, x, u => Vd.Wasm.at.if(Sx.Wasm.Memtype, y, It.Far(), v => None{})))) == True{} : Bool}:
+  match z y x:
+    case True{} _ Sx.Wasm.Memtype{_, _}:
       {==}
-    case False{} Sx.Wasm.Memtype{_, _}:
+    case False{} True{} Sx.Wasm.Memtype{_, _}:
+      {==}
+    case False{} False{} Sx.Wasm.Memtype{_, _}:
       K.ff({False{} == True{} : Bool}, h)
 
 def export.of(mem: Bool, +n: V.Cn, +x: U32, +m: Nat, +hf: {List.length(&2, U32, outer.fs(n)) == m : Nat}, h: {Xp.has(mem, x, m) == True{} : Bool}) -> {Vd.Wasm.valid.is_externidx(Outer(n), It.Kind.of(mem, x)) == True{} : Bool}:
   match mem n:
     case True{} V.Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
-      export.if(U32.is_zero(x), Sx.Wasm.Memtype{Sx.Wasm.Addrtype.i32{}, ml}, h)
+      export.if(U32.is_zero(x), U32.is_zero(U32.sub(x, 1)), Sx.Wasm.Memtype{Sx.Wasm.Addrtype.i32{}, ml}, h)
     case False{} V.Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
       %V.back(x) : {Maybe.is_some(&2, U32, Vd.Wasm.at(U32, fs, _)) == True{} : Bool}
       %Equal.sym(Maybe<&2, U32>, Vd.Wasm.at(U32, fs, U32.from_nat(U32.to_nat(x))), List.get(&2, U32, fs, U32.to_nat(x)), I.vat(U32, fs, U32.to_nat(x), A.fits.u32(x))) : {Maybe.is_some(&2, U32, _) == True{} : Bool}
@@ -574,6 +583,12 @@ def const.refs(x: C.As, -r: List<&2, U32>, h: {As.is_const(x) == True{} : Bool})
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.store8{}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.grow{}:
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.grow{}], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.far_load{}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.far_load{}], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.far_store{}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.far_store{}], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.far_grow{}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.far_grow{}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.call{+f}:
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.call{f}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.tail{+y, +f}:
@@ -620,19 +635,19 @@ def Made(+ts: List<&2, Sx.Wasm.Functype>, fs: List<&2, U32>, tabs: List<&2, Sx.W
   Vd.Wasm.Ctx{ts, Vd.Wasm.valid.canon(ts, ts, [], 0), fs, Vd.Wasm.valid.tables(tabs), mems, gs, Nil{}, Vd.Wasm.valid.elems(els), Vd.Wasm.valid.count(Sx.Wasm.Data, Nil{}), refs, [], []}
 
 def made(+ts: List<&2, It.Ty>, +fs: List<&2, F.Fn>, +pages: U32, +gs: List<&2, List<&2, C.As>>, +xs: List<&2, It.Xp>, -ns: Maybe<&2, List<&2, Word(8n)>>, +h: {Gls.const(gs) == True{} : Bool}) ->
-  {Made(It.Tys.types(ts), Vd.Wasm.valid.funcs(F.Fns.funcs(fs)), [Sc.Table.of(U32.from_nat(List.length(&2, F.Fn, fs)))], [Sc.Mem.of(pages)], Vd.Wasm.valid.globals(It.Gls.globals(gs)),
+  {Made(It.Tys.types(ts), Vd.Wasm.valid.funcs(F.Fns.funcs(fs)), [Sc.Table.of(U32.from_nat(List.length(&2, F.Fn, fs)))], [Sc.Mem.of(pages), It.Far()], Vd.Wasm.valid.globals(It.Gls.globals(gs)),
     Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), Refs(List.length(&2, F.Fn, fs), 0n, Vd.Wasm.valid.refs.exports(It.Xps.exports(xs)))), [Sc.Elem.of(M.Upto(List.length(&2, F.Fn, fs), 0n))]) ==
     Outer(Mod.cn(M.Mod{ts, fs, pages, gs, xs, ns})) : Vd.Wasm.Ctx}:
   +n = List.length(&2, F.Fn, fs)
   +r = Refs(n, 0n, Vd.Wasm.valid.refs.exports(It.Xps.exports(xs)))
   %Equal.sym(List<&2, U32>, Vd.Wasm.valid.funcs(F.Fns.funcs(fs)), F.Fns.types(fs), funcs.types(fs)) :
-    {Made(It.Tys.types(ts), _, [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], Vd.Wasm.valid.globals(It.Gls.globals(gs)), Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), r), [Sc.Elem.of(M.Upto(n, 0n))]) ==
+    {Made(It.Tys.types(ts), _, [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], Vd.Wasm.valid.globals(It.Gls.globals(gs)), Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), r), [Sc.Elem.of(M.Upto(n, 0n))]) ==
       Outer(Mod.cn(M.Mod{ts, fs, pages, gs, xs, ns})) : Vd.Wasm.Ctx}
   %Equal.sym(List<&2, Sx.Wasm.Globaltype>, Vd.Wasm.valid.globals(It.Gls.globals(gs)), List.replicate(Sx.Wasm.Globaltype, List.length(&2, List<&2, C.As>, gs), V.Global()), global.types(gs)) :
-    {Made(It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], _, Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), r), [Sc.Elem.of(M.Upto(n, 0n))]) ==
+    {Made(It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], _, Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), r), [Sc.Elem.of(M.Upto(n, 0n))]) ==
       Outer(Mod.cn(M.Mod{ts, fs, pages, gs, xs, ns})) : Vd.Wasm.Ctx}
   %Equal.sym(List<&2, U32>, Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), r), r, global.refs(gs, r, h)) :
-    {Made(It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], List.replicate(Sx.Wasm.Globaltype, List.length(&2, List<&2, C.As>, gs), V.Global()), _, [Sc.Elem.of(M.Upto(n, 0n))]) ==
+    {Made(It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], List.replicate(Sx.Wasm.Globaltype, List.length(&2, List<&2, C.As>, gs), V.Global()), _, [Sc.Elem.of(M.Upto(n, 0n))]) ==
       Outer(Mod.cn(M.Mod{ts, fs, pages, gs, xs, ns})) : Vd.Wasm.Ctx}
   {==}
 
@@ -654,11 +669,11 @@ def valid(m: M.Mod, +h: {Mod.valid(m) == True{} : Bool}, +e: {N.fits(32n, List.l
       +r = Vd.Wasm.valid.refs.exports(It.Xps.exports(xs))
       +hl = M.types.len(fs)
       Equal.trans(Bool, Vd.Wasm.valid.module(M.Mod.module(M.Mod{ts, fs, pages, gs, xs, ns})),
-        Whole(Outer(cn), It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], It.Gls.globals(gs), [Sc.Elem.of(M.Upto(n, 0n))], It.Xps.exports(xs)), True{},
-        Equal.cong(Vd.Wasm.Ctx, Bool, c => Whole(c, It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], It.Gls.globals(gs), [Sc.Elem.of(M.Upto(n, 0n))], It.Xps.exports(xs)),
-          Made(It.Tys.types(ts), Vd.Wasm.valid.funcs(F.Fns.funcs(fs)), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages)], Vd.Wasm.valid.globals(It.Gls.globals(gs)),
+        Whole(Outer(cn), It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), [Sc.Elem.of(M.Upto(n, 0n))], It.Xps.exports(xs)), True{},
+        Equal.cong(Vd.Wasm.Ctx, Bool, c => Whole(c, It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), [Sc.Elem.of(M.Upto(n, 0n))], It.Xps.exports(xs)),
+          Made(It.Tys.types(ts), Vd.Wasm.valid.funcs(F.Fns.funcs(fs)), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], Vd.Wasm.valid.globals(It.Gls.globals(gs)),
             Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), Refs(n, 0n, r)), [Sc.Elem.of(M.Upto(n, 0n))]), Outer(cn), made(ts, fs, pages, gs, xs, ns, hg)),
-        and7(Vd.Wasm.valid.is_types(It.Tys.types(ts), 0), Vd.Wasm.valid.is_globals(It.Gls.globals(gs), Outer(cn), []), Vd.Wasm.valid.is_mems([Sc.Mem.of(pages)]),
+        and7(Vd.Wasm.valid.is_types(It.Tys.types(ts), 0), Vd.Wasm.valid.is_globals(It.Gls.globals(gs), Outer(cn), []), Vd.Wasm.valid.is_mems([Sc.Mem.of(pages), It.Far()]),
           Vd.Wasm.valid.is_tables([Sc.Table.of(U32.from_nat(n))], Vd.Wasm.Ctx.with_globals(Outer(cn), [])), Vd.Wasm.valid.is_funcs(F.Fns.funcs(fs), Outer(cn)), Vd.Wasm.valid.is_elems([Sc.Elem.of(M.Upto(n, 0n))], Outer(cn)),
           Vd.Wasm.valid.is_exports(It.Xps.exports(xs), Outer(cn)),
           types(ts, 0), globals(gs, Outer(cn), [], hg), mem(pages, K.and.l(U32.is_le(pages, 65536), Xps.valid(xs, n), h3)), table(U32.from_nat(n), Vd.Wasm.Ctx.with_globals(Outer(cn), [])),

@@ -111,6 +111,12 @@ def Code.most(xs: List<&2, Em.Instr>) -> Nat:
       3n+Code.most(rest)
     case Con{Em.Instr.grow{}, rest}:
       2n+Code.most(rest)
+    case Con{Em.Instr.flat_load{}, rest}:
+      4n+Code.most(rest)
+    case Con{Em.Instr.flat_store{}, rest}:
+      4n+Code.most(rest)
+    case Con{Em.Instr.flat_grow{}, rest}:
+      2n+Code.most(rest)
 
 # FACT
 def code.le(xs: List<&2, Em.Instr>) -> {Nat.is_le(Sc.Code.size(xs), Code.most(xs)) == True{} : Bool}:
@@ -162,6 +168,12 @@ def code.le(xs: List<&2, Em.Instr>) -> {Nat.is_le(Sc.Code.size(xs), Code.most(xs
     case Con{Em.Instr.store8{}, +rest}:
       code.le(rest)
     case Con{Em.Instr.grow{}, +rest}:
+      code.le(rest)
+    case Con{Em.Instr.flat_load{}, +rest}:
+      code.le(rest)
+    case Con{Em.Instr.flat_store{}, +rest}:
+      code.le(rest)
+    case Con{Em.Instr.flat_grow{}, +rest}:
       code.le(rest)
 
 # Functions

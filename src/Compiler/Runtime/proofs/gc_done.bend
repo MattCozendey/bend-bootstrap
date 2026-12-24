@@ -71,10 +71,10 @@ def places.of(ps: List<&2, Sp.Spot>, +lo0: Nat, +hi0: Nat, +lo: Nat, +hi: Nat, +
 # the cells of m; the roots at at; and all words from at to top, which hold the trees zs
 def Heap.new(z: In.Zone, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +zs: Sp.Tree) -> Data:
   match z:
-    case In.Zone{_, _, +at, +base, +ens, _, +old, +xs}:
+    case In.Zone{_, _, +at, +base, +ens, _, +old, +xs, +fl}:
       +cs = Kp.app(ns, old)
-      Sp.And(Sp.Holds.list(xs, m, Nil{}, cs, at), Sp.And(Sp.Holds.list(zs, m, Nil{}, cs, at), Sp.And(Sp.Spots.fit(ns, base, top),
-        Sp.And({Nat.add(Sp.Tree.count(zs), at) == top : Nat}, Sp.Le(top, ens)))))
+      Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Sp.Holds.list(xs, m, Nil{}, cs, at), Sp.And(Sp.Holds.list(zs, m, Nil{}, cs, at), Sp.And(Sp.Spots.fit(ns, base, top),
+        Sp.And({Nat.add(Sp.Tree.count(zs), at) == top : Nat}, Sp.Le(top, ens))))))
 
 def keeps.wide(+ns: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, keeps: Hp.Keeps(h, Nil{}, old, m, Nil{}, old)) -> Hp.Keeps(h, Nil{}, old, m, Nil{}, Kp.app(ns, old)):
   (_, (o, (_, (_, b)))) = keeps
@@ -82,7 +82,7 @@ def keeps.wide(+ns: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +h: List<&2, Nt.
 
 def scan.end(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +j: Nat, +zs: Sp.Tree, +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, top, j, Sp.Tree.nil{}, zs})) -> Heap.new(z, m, top, ns, zs):
   match z fine inv:
-    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs} Tuple{four, Tuple{fn, Tuple{Tuple{_, fo}, ab}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{_, Tuple{fit, Tuple{left, Tuple{e, Tuple{_, Tuple{all, Tuple{r, Tuple{_, Tuple{hz, hx}}}}}}}}}}}}:
+    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{four, Tuple{fn, Tuple{Tuple{_, fo}, ab}}} Tuple{cells, Tuple{Tuple{keeps, fk}, Tuple{mv, Tuple{_, Tuple{fit, Tuple{left, Tuple{e, Tuple{_, Tuple{all, Tuple{r, Tuple{_, Tuple{hz, hx}}}}}}}}}}}}:
       +cs = Kp.app(ns, old)
       +sim = {(four, (fn, (fo, (places.of(new, lo, hi, lo, hi, h, m, at, base, top, j, ns, old, fn, fo, ab, fit, mv, e, cells), keeps.wide(ns, old, h, m, keeps))))) : Sm.Sim(lo, hi, at, m, h, m, new, old, cs)}
       +bt = Wr.fit.le(ns, base, top, fit)
@@ -90,8 +90,8 @@ def scan.end(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +n
       +tj = L.eq.le(top, Nat.add(j, at), e)
       +cx = Sp.Tree.count(xs)
       +cz = Sp.Tree.count(zs)
-      (Sm.sim.at(xs, lo, hi, at, m, h, m, new, old, cs, sim, Sp.At.list{at}, Sp.At.list{at}, W.moves.take(j, cx, lo, hi, m, h, at, m, at,
+      (fk, (Sm.sim.at(xs, lo, hi, at, m, h, m, new, old, cs, sim, Sp.At.list{at}, Sp.At.list{at}, W.moves.take(j, cx, lo, hi, m, h, at, m, at,
           L.le.less(at, cx, j, L.lin([at, cx, j, base, top], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}, L.F{L.V{4n}, L.P{L.V{2n}, L.V{0n}}}], (r, (bt, (tj, Unit{}))), {==})), mv), hx),
         (Sm.sim.at(zs, lo, hi, at, m, h, m, new, old, cs, sim, Sp.At.list{at}, Sp.At.list{at}, W.moves.take(j, cz, lo, hi, m, h, at, m, at,
             L.le.less(at, cz, j, L.lin([at, cz, j, top], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{3n}}, L.F{L.V{3n}, L.P{L.V{2n}, L.V{0n}}}], (L.le.eq(Nat.add(cz, at), top, all), (tj, Unit{})), {==})), mv), hz),
-          (fit, (all, K.le.trans(top, Nat.add(Mk.Left(new, m), top), ens, L.le.up(Mk.Left(new, m), top), left)))))
+          (fit, (all, K.le.trans(top, Nat.add(Mk.Left(new, m), top), ens, L.le.up(Mk.Left(new, m), top), left))))))

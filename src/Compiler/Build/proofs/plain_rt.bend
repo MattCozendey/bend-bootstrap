@@ -87,7 +87,7 @@ def both(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {St.Few(fs) == True
 
 # the functions that start a program, for what is known of main (g), and the two exports
 def Start.of(+ns: Nm.Trie<Fc.Info>, +g: Maybe<&2, Nv.Sig>) -> List<&2, Em.Body>:
-  List.append(&2, Em.Body, Oj.Funs.put(Sl.Blocks.funs(Fa.Start.flat(Rt.Rt.start(), ns, Fs.Start.code(g)))), Ws.Ends())
+  List.append(&2, Em.Body, Oj.Funs.put(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Fs.Start.code(g)))), Ws.Ends())
 
 def start.little(+ns: Nm.Trie<Fc.Info>, g: Maybe<&2, Nv.Sig>) -> {Little(Start.of(ns, g)) == True{} : Bool}:
   match g:

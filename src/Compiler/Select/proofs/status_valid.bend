@@ -99,6 +99,15 @@ def ins.names(c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d:
     case Nt.Ins.grow{+e, +c2}:
       %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.grow{e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
       {==}
+    case Nt.Ins.flat_get{+e, +c2}:
+      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.flat_get{e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
+      {==}
+    case Nt.Ins.flat_set{+a, +e, +c2}:
+      %ins.names(c2, n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.flat_set{a, e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n) && _) : Bool}
+      {==}
+    case Nt.Ins.flat_grow{+e, +c2}:
+      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.flat_grow{e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
+      {==}
     case Nt.Ins.jump{+f, +es}:
       %names.in(fs, f, List.length(&2, Nt.Exp, es)) : {Nt.Ins.is_valid(Nt.Ins.jump{f, es}, n, fs, ds, d) == (Nt.Exp.all_valid(es, n) && _ && Nat.is_le(Nt.Fn.depth(f, ds), d)) : Bool}
       {==}

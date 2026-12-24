@@ -46,6 +46,8 @@ def is_value(x: Nt.Wd) -> Bool:
       False{}
     case Nt.Wd.raw{_}:
       False{}
+    case Nt.Wd.flat{_, _}:
+      False{}
     case _:
       True{}
 
@@ -97,6 +99,10 @@ def seen(x: Nt.Wd, h: {is_value(x) == True{} : Bool}) -> {is_seen(x) == True{} :
       h
     case Nt.Wd.raw{_}:
       h
+    case Nt.Wd.flat{_, _}:
+      h
+    case Nt.Wd.arr{_, _, _}:
+      h
 
 # x has the label j
 def Lab(x: Nt.Wd, +j: Tb.Key()) -> Bool:
@@ -119,6 +125,8 @@ def Packed(x: Nt.Wd) -> Bool:
       False{}
     case Nt.Wd.odd{_}:
       False{}
+    case Nt.Wd.arr{_, _, _}:
+      False{}
     case _:
       True{}
 
@@ -136,6 +144,8 @@ def Plain(x: Nt.Wd) -> Bool:
     case Nt.Wd.word{_, _}:
       True{}
     case Nt.Wd.u32{_}:
+      True{}
+    case Nt.Wd.arr{_, _, _}:
       True{}
     case _:
       False{}
@@ -244,6 +254,10 @@ def label(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x)
       K.ff({U32.is_eq(Lk.Wd.kind(n, Nt.Wd.slot{a, c}), Nu.Lab(n, j)) == Lab(Nt.Wd.slot{a, c}, j) : Bool}, v)
     case Nt.Wd.raw{+bs}:
       K.ff({U32.is_eq(Lk.Wd.kind(n, Nt.Wd.raw{bs}), Nu.Lab(n, j)) == Lab(Nt.Wd.raw{bs}, j) : Bool}, v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({U32.is_eq(Lk.Wd.kind(n, Nt.Wd.flat{ws, pg}), Nu.Lab(n, j)) == Lab(Nt.Wd.flat{ws, pg}, j) : Bool}, v)
+    case Nt.Wd.arr{+a, +s, +k}:
+      Re.arr.lab(n, a, s, k, j, m, o)
 
 def packed(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(x) == True{} : Bool}) -> {U32.is_lt(Lk.Wd.kind(n, x), 64) == Packed(x) : Bool}:
   match x:
@@ -307,6 +321,10 @@ def packed(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(
       K.ff({U32.is_lt(Lk.Wd.kind(n, Nt.Wd.slot{a, c}), 64) == Packed(Nt.Wd.slot{a, c}) : Bool}, v)
     case Nt.Wd.raw{+bs}:
       K.ff({U32.is_lt(Lk.Wd.kind(n, Nt.Wd.raw{bs}), 64) == Packed(Nt.Wd.raw{bs}) : Bool}, v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({U32.is_lt(Lk.Wd.kind(n, Nt.Wd.flat{ws, pg}), 64) == Packed(Nt.Wd.flat{ws, pg}) : Bool}, v)
+    case Nt.Wd.arr{+a, +s, +k}:
+      Q.le.not(64, Em.Flat.kind(s, k), Re.arr.big(n, a, s, k, o))
 
 def plain(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(x) == True{} : Bool}) -> {U32.is_eq(U32.and(Lk.Wd.flags(x), 63), 16) == Plain(x) : Bool}:
   match x:
@@ -369,6 +387,10 @@ def plain(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(x
       K.ff({U32.is_eq(U32.and(Lk.Wd.flags(Nt.Wd.slot{a, c}), 63), 16) == Plain(Nt.Wd.slot{a, c}) : Bool}, v)
     case Nt.Wd.raw{+bs}:
       K.ff({U32.is_eq(U32.and(Lk.Wd.flags(Nt.Wd.raw{bs}), 63), 16) == Plain(Nt.Wd.raw{bs}) : Bool}, v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({U32.is_eq(U32.and(Lk.Wd.flags(Nt.Wd.flat{ws, pg}), 63), 16) == Plain(Nt.Wd.flat{ws, pg}) : Bool}, v)
+    case Nt.Wd.arr{+a, +s, +k}:
+      {==}
 
 def counts(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(x) == True{} : Bool}, +i: Nat, +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) -> {U32.is_eq(U32.and(Lk.Wd.flags(x), 47), Tg.Count(i)) == Counts(x, i) : Bool}:
   match x:
@@ -439,6 +461,10 @@ def counts(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(
       K.ff({U32.is_eq(U32.and(Lk.Wd.flags(Nt.Wd.slot{a, c}), 47), Tg.Count(i)) == Counts(Nt.Wd.slot{a, c}, i) : Bool}, v)
     case Nt.Wd.raw{+bs}:
       K.ff({U32.is_eq(U32.and(Lk.Wd.flags(Nt.Wd.raw{bs}), 47), Tg.Count(i)) == Counts(Nt.Wd.raw{bs}, i) : Bool}, v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({U32.is_eq(U32.and(Lk.Wd.flags(Nt.Wd.flat{ws, pg}), 47), Tg.Count(i)) == Counts(Nt.Wd.flat{ws, pg}, i) : Bool}, v)
+    case Nt.Wd.arr{+a, +s, +k}:
+      Tg.count.some(i, hi)
 
 def and.twice(a: Bool) -> {Bool.and(Bool.and(a, True{}), True{}) == a : Bool}:
   match a:
@@ -532,6 +558,10 @@ def bare(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(x)
       K.ff({Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), Em.Hi(Nu.Lab(n, j), 16)), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), 0)) == Bare(Nt.Wd.slot{a, c}, j) : Bool}, v)
     case Nt.Wd.raw{+bs}:
       K.ff({Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.raw{bs}), Em.Hi(Nu.Lab(n, j), 16)), U32.is_eq(Re.Lw(n, Nt.Wd.raw{bs}), 0)) == Bare(Nt.Wd.raw{bs}, j) : Bool}, v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.flat{ws, pg}), Em.Hi(Nu.Lab(n, j), 16)), U32.is_eq(Re.Lw(n, Nt.Wd.flat{ws, pg}), 0)) == Bare(Nt.Wd.flat{ws, pg}, j) : Bool}, v)
+    case Nt.Wd.arr{+a, +s, +k}:
+      Eq.no(Nt.Wd.arr{a, s, k}, n, Nu.Lab(n, j), 16, m, o, {==}, Re.few(n, j, m), {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k}), 0), Re.arr.lab(n, a, s, k, j, m, o))
 
 def celled.and(x: Nt.Wd, +j: Tb.Key(), +i: Nat) -> {Bool.and(Lab(x, j), Counts(x, i)) == Celled(x, j, i) : Bool}:
   match x:
@@ -590,6 +620,10 @@ def celled.and(x: Nt.Wd, +j: Tb.Key(), +i: Nat) -> {Bool.and(Lab(x, j), Counts(x
     case Nt.Wd.slot{+a, +c}:
       {==}
     case Nt.Wd.raw{+bs}:
+      {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
       {==}
 
 def celled(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +v: {is_value(x) == True{} : Bool}, +t: {Lk.Wd.is_tagged(x) == True{} : Bool}, +j: Tb.Key(), +uj: Nu.Used(n, j), +i: Nat, +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) ->
@@ -667,6 +701,10 @@ def zero(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) 
       K.ff({Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), 1040), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), 0)) == Is(Nt.Special.zero{}, Nt.Wd.slot{a, c}) : Bool}, v)
     case Nt.Wd.raw{+bs}:
       K.ff({Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.raw{bs}), 1040), U32.is_eq(Re.Lw(n, Nt.Wd.raw{bs}), 0)) == Is(Nt.Special.zero{}, Nt.Wd.raw{bs}) : Bool}, v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.flat{ws, pg}), 1040), U32.is_eq(Re.Lw(n, Nt.Wd.flat{ws, pg}), 0)) == Is(Nt.Special.zero{}, Nt.Wd.flat{ws, pg}) : Bool}, v)
+    case Nt.Wd.arr{+a, +s, +k}:
+      Eq.no(Nt.Wd.arr{a, s, k}, n, 16, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k}), 0), Re.arr.ne(n, a, s, k, 16, o, {==}))
 
 def wnil(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) == True{} : Bool}) -> {Bool.and(U32.is_eq(Re.Hi(n, x), 1168), U32.is_eq(Re.Lw(n, x), 0)) == Is(Nt.Special.wnil{}, x) : Bool}:
   match x:
@@ -730,6 +768,10 @@ def wnil(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) 
       K.ff({Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), 1168), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), 0)) == Is(Nt.Special.wnil{}, Nt.Wd.slot{a, c}) : Bool}, v)
     case Nt.Wd.raw{+bs}:
       K.ff({Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.raw{bs}), 1168), U32.is_eq(Re.Lw(n, Nt.Wd.raw{bs}), 0)) == Is(Nt.Special.wnil{}, Nt.Wd.raw{bs}) : Bool}, v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.flat{ws, pg}), 1168), U32.is_eq(Re.Lw(n, Nt.Wd.flat{ws, pg}), 0)) == Is(Nt.Special.wnil{}, Nt.Wd.flat{ws, pg}) : Bool}, v)
+    case Nt.Wd.arr{+a, +s, +k}:
+      Eq.no(Nt.Wd.arr{a, s, k}, n, 18, 16, m, o, {==}, {==}, {==}, U32.is_eq(Re.Lw(n, Nt.Wd.arr{a, s, k}), 0), Re.arr.ne(n, a, s, k, 18, o, {==}))
 
 def wcon(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) == True{} : Bool}) -> {Ra.Range(Lk.Wd.kind(n, x), 19, 32) == Is(Nt.Special.wcon{}, x) : Bool}:
   match x:
@@ -793,6 +835,10 @@ def wcon(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) 
       K.ff({Ra.Range(Lk.Wd.kind(n, Nt.Wd.slot{a, c}), 19, 32) == Is(Nt.Special.wcon{}, Nt.Wd.slot{a, c}) : Bool}, v)
     case Nt.Wd.raw{+bs}:
       K.ff({Ra.Range(Lk.Wd.kind(n, Nt.Wd.raw{bs}), 19, 32) == Is(Nt.Special.wcon{}, Nt.Wd.raw{bs}) : Bool}, v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({Ra.Range(Lk.Wd.kind(n, Nt.Wd.flat{ws, pg}), 19, 32) == Is(Nt.Special.wcon{}, Nt.Wd.flat{ws, pg}) : Bool}, v)
+    case Nt.Wd.arr{+a, +s, +k}:
+      Ra.past(Em.Flat.kind(s, k), 19n, 32n, Re.arr.big(n, a, s, k, o), {==}, {==}, r => {==})
 
 def u32(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) == True{} : Bool}) -> {U32.is_eq(Lk.Wd.kind(n, x), 17) == Is(Nt.Special.u32{}, x) : Bool}:
   match x:
@@ -856,6 +902,10 @@ def u32(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) =
       K.ff({U32.is_eq(Lk.Wd.kind(n, Nt.Wd.slot{a, c}), 17) == Is(Nt.Special.u32{}, Nt.Wd.slot{a, c}) : Bool}, v)
     case Nt.Wd.raw{+bs}:
       K.ff({U32.is_eq(Lk.Wd.kind(n, Nt.Wd.raw{bs}), 17) == Is(Nt.Special.u32{}, Nt.Wd.raw{bs}) : Bool}, v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({U32.is_eq(Lk.Wd.kind(n, Nt.Wd.flat{ws, pg}), 17) == Is(Nt.Special.u32{}, Nt.Wd.flat{ws, pg}) : Bool}, v)
+    case Nt.Wd.arr{+a, +s, +k}:
+      Re.arr.ne(n, a, s, k, 17, o, {==})
 
 # what the code of a Nat that is not 0 looks for
 def Next(+h: U32, +l: U32) -> Bool:
@@ -954,3 +1004,7 @@ def succ(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) 
       K.ff({Next(Re.Hi(n, Nt.Wd.slot{a, c}), Re.Lw(n, Nt.Wd.slot{a, c})) == Is(Nt.Special.succ{}, Nt.Wd.slot{a, c}) : Bool}, v)
     case Nt.Wd.raw{+bs}:
       K.ff({Next(Re.Hi(n, Nt.Wd.raw{bs}), Re.Lw(n, Nt.Wd.raw{bs})) == Is(Nt.Special.succ{}, Nt.Wd.raw{bs}) : Bool}, v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({Next(Re.Hi(n, Nt.Wd.flat{ws, pg}), Re.Lw(n, Nt.Wd.flat{ws, pg})) == Is(Nt.Special.succ{}, Nt.Wd.flat{ws, pg}) : Bool}, v)
+    case Nt.Wd.arr{+a, +s, +k}:
+      next.no(Nt.Wd.arr{a, s, k}, n, m, o, {==}, Re.arr.ne(n, a, s, k, 16, o, {==}))

@@ -20,7 +20,7 @@ import ./gc_fits.bend as Ft
 
 def Cell.test(+r: Sp.Regs, +g: Hp.Eng, +t: Nt.Cell, +ws: List<&2, Nt.Wd>) -> Bool:
   +n = List.length(&2, Nt.Wd, ws)
-  Bool.and(Bool.and(Nat.is_lt(0n, Sp.Regs.hp(r)), Nat.is_le(Nat.add(n, Sp.Regs.hp(r)), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()))), Nt.Cell.fits(t, n, ws))
+  Bool.and(Bool.and(Nat.is_lt(Nt.Flat.at(), Sp.Regs.hp(r)), Nat.is_le(Nat.add(n, Sp.Regs.hp(r)), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()))), Nt.Cell.fits(t, n, ws))
 
 def cell.run(+m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +h: {Cell.test(r, g, t, ws) == True{} : Bool}) ->
   {Nt.State.cell(Hp.State.of(m, r, g), t, ws) ==
@@ -54,10 +54,10 @@ def cell.test(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m
   {Cell.test(r, g, t, ws) == True{} : Bool}:
   +n = List.length(&2, Nt.Wd, ws)
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live)
-  +a = Nat.is_lt(0n, Sp.Regs.hp(r))
+  +a = Nat.is_lt(Nt.Flat.at(), Sp.Regs.hp(r))
   +b = Nat.is_le(Nat.add(n, Sp.Regs.hp(r)), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()))
   K.and.i(Bool.and(a, b), Nt.Cell.fits(t, n, ws),
-    K.and.i(a, b, K.le.lt(0n, Sp.Regs.hp(r), K.le.trans(1n, 4n, Sp.Regs.hp(r), {==}, Ce.low.of(y, fine, r, new, old, fit))),
+    K.and.i(a, b, K.le.lt(Nt.Flat.at(), Sp.Regs.hp(r), K.le.trans(2n, 4n, Sp.Regs.hp(r), {==}, Ce.low.of(y, fine, r, new, old, fit))),
       (%Ce.ended(y, q, max, r, g, new, old, live) : {Nat.is_le(Nat.add(n, Sp.Regs.hp(r)), _) == True{} : Bool};
         K.le.trans(Nat.add(n, Sp.Regs.hp(r)), Hp.Regs.most(y, r), Sp.Regs.end(r), room, L.snd(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r)), Ce.end.of(y, fine, r, new, old, fit)))
         : {b == True{} : Bool})),

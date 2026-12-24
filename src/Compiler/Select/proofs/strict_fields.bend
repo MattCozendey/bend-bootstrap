@@ -25,6 +25,7 @@ import ../../Runtime/proofs/gc_write.bend as Wr
 import ../../Runtime/proofs/gc_cells.bend as Ce
 import ../../Runtime/proofs/gc_ensure.bend as En
 import ../../Runtime/proofs/gc_grow.bend as Gr
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
@@ -71,18 +72,18 @@ def Ok(+x: Ss.Fix, h: Given) -> Data:
 def Same(h: Given, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>) -> Data:
   match h:
     case Given{Ss.Here{_, _, _, +new, +old}, +a, +k}:
-      Gc.And(Hp.Keeps(m, new, old, n, new, old), {Hp.Mem.words(k, n, a) == Hp.Mem.words(k, m, a) : List<&2, Nt.Wd>})
+      Gc.And(Ah.Keeps(m, new, old, n, new, old), {Hp.Mem.words(k, n, a) == Hp.Mem.words(k, m, a) : List<&2, Nt.Wd>})
 
 # the words from Place on hold the fields vs; the rest of h is as it was
 def Filled(+x: Ss.Fix, +h: Given, +m: List<&2, Nt.Wd>, +e: Nat, +vs: Fl.Val) -> Data:
   match h:
     case Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +k}:
-      Gc.And(Ss.Here.live(x, Ss.Here{m, Hp.Regs.at(r, e), g, new, old}), Gc.And(Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), Gc.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place())))
+      Gc.And(Ss.Here.live(x, Ss.Here{m, Hp.Regs.at(r, e), g, new, old}), Gc.And(Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place())))
 
 def same.trans(h: Given, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +o: List<&2, Nt.Wd>, one: Same(h, m, n), two: Same(h, n, o)) -> Same(h, m, o):
   match h one two:
     case Given{Ss.Here{_, _, _, +new, +old}, +a, +k} Tuple{ka, wa} Tuple{kb, wb}:
-      (Hp.keeps.trans(m, new, old, n, new, old, o, new, old, ka, kb), Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, o, a), Hp.Mem.words(k, n, a), Hp.Mem.words(k, m, a), wb, wa))
+      (Ah.keeps.trans(m, new, old, n, new, old, o, new, old, ka, kb), Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, o, a), Hp.Mem.words(k, n, a), Hp.Mem.words(k, m, a), wb, wa))
 
 # the word v goes to the next place, and holds the field u there
 def Fill(+x: Ss.Fix, +h: Given, +m: List<&2, Nt.Wd>, +e: Nat, +vs: Fl.Val, +u: Fl.Val, +v: Nt.Wd) -> Data:
@@ -137,8 +138,8 @@ def at.end(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r:
   end.low(y, layout, q, max, r, g, new, old, live0, spare)
 
 def fill.at(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m0: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +a: Nat, +k: Nat, +live0: Hp.Live(y, q, max, r, g, new, old),
-  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), +m: List<&2, Nt.Wd>, +e: Nat, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(1n+Fl.Val.length(vs), 15n), +u: Fl.Val, +v: Nt.Wd, +hv: Gc.Holds(Re.Tree.of(u), m, new, old, v),
-  +live: Hp.Live(y, q, max, Hp.Regs.at(r, e), g, new, old), +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +hl: Gc.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place())) -> Fill(Ss.Fix{y, q, max, st, ps}, Given{Ss.Here{m0, r, g, new, old}, a, k}, m, e, vs, u, v):
+  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), +m: List<&2, Nt.Wd>, +e: Nat, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(1n+Fl.Val.length(vs), 15n), +u: Fl.Val, +v: Nt.Wd, +hv: Ah.Holds(Re.Tree.of(u), m, new, old, v),
+  +live: Hp.Live(y, q, max, Hp.Regs.at(r, e), g, new, old), +flats: Ah.Flats(m, max), +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +hl: Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place())) -> Fill(Ss.Fix{y, q, max, st, ps}, Given{Ss.Here{m0, r, g, new, old}, a, k}, m, e, vs, u, v):
   +h = {Given{Ss.Here{m0, r, g, new, old}, a, k} : Given}
   +l = Fl.Val.length(vs)
   +b = Nat.add(l, Place())
@@ -148,21 +149,21 @@ def fill.at(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +s
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live0)
   +low = place.low(l, few)
   +ap = cells.low(y, layout, r, new, old, b, low, fit)
-  +own = Hp.put(m, new, old, [v], b, place.four(l), L.fst(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n), ap), L.snd(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n), ap))
+  +own = Ah.put(m, new, old, [v], b, place.four(l), L.fst(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n), ap), L.snd(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n), ap))
   +hp1 = K.le.trans(24n, Gc.Regs.hp(r), a, hp.low(y, layout, r, new, old, fit), past.of(Gc.Regs.hp(r), a, far))
   +own2 = {(own, M.put.high([v], k, m, b, a, K.le.trans(1n+b, 24n, a, low, hp1))) : Same(h, m, n)}
   +same = M.put.low([v], Gc.Tree.count(xs), m, b, Place(), (%Equal.sym(Nat, Gc.Tree.count(xs), l, Rf.tree.count(vs, good)) : Gc.Le(Nat.add(_, Place()), b); K.le.refl(b)))
-  (Hp.store(y, q, max, m, r1, g, new, old, live, b, v, M.lt.of(b, Gc.Regs.end(r1), K.le.trans(1n+b, 24n, Gc.Regs.end(r1), low, at.end(y, layout, q, max, r, e, g, new, old, live0, spare, live)))),
-    ((Sh.live.in(y, q, max, st, ps, n, r1, g, new, old, live), (same.trans(h, m0, m, n, same0, own2),
-      Rf.list.snoc(vs, u, n, new, old, Place(), good, Hp.keep.list(xs, m, new, old, n, new, old, own, Place(), same, hl),
-        (%Equal.sym(Nt.Wd, Nt.Mem.get(n, b), v, M.get.same(m, b, v)) : Gc.Holds(Re.Tree.of(u), n, new, old, _); Hp.keep(Re.Tree.of(u), m, new, old, n, new, old, own, v, hv))))), own2))
+  (Hp.store(y, q, max, m, r1, g, new, old, live, b, v, M.lt.of(b, Gc.Regs.end(r1), K.le.trans(1n+b, 24n, Gc.Regs.end(r1), low, at.end(y, layout, q, max, r, e, g, new, old, live0, spare, live))), Rk.not.flat(b, place.four(l))),
+    ((Sh.live.in(y, q, max, st, ps, n, r1, g, new, old, live, Ah.flats.put([v], m, b, max, place.four(l), flats)), (same.trans(h, m0, m, n, same0, own2),
+      Rf.list.snoc(vs, u, n, new, old, Place(), good, Ah.keep.list(xs, m, new, old, n, new, old, own, Place(), same, hl),
+        (%Equal.sym(Nt.Wd, Nt.Mem.get(n, b), v, M.get.same(m, b, v)) : Ah.Holds(Re.Tree.of(u), n, new, old, _); Ah.keep(Re.Tree.of(u), m, new, old, n, new, old, own, v, hv))))), own2))
 
 # LAW: the next field goes to its place
 def fill(x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +m: List<&2, Nt.Wd>, +e: Nat, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(1n+Fl.Val.length(vs), 15n), +u: Fl.Val, +v: Nt.Wd,
   +hv: Ss.Here.holds(At(h, m, e), Re.Tree.of(u), v), fl: Filled(x, h, m, e, vs)) -> Fill(x, h, m, e, vs, u, v):
   match x fine h live0 fl:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +k} Tuple{+lv, Tuple{+spare, +far}} Tuple{+live, Tuple{+same, hl}}:
-      fill.at(y, layout, q, max, st, ps, m0, r, g, new, old, a, k, Sh.live.out(y, q, max, st, ps, m0, r, g, new, old, lv), spare, far, m, e, vs, good, few, u, v, hv, Sh.live.out(y, q, max, st, ps, m, Hp.Regs.at(r, e), g, new, old, live), same, hl)
+      fill.at(y, layout, q, max, st, ps, m0, r, g, new, old, a, k, Sh.live.out(y, q, max, st, ps, m0, r, g, new, old, lv), spare, far, m, e, vs, good, few, u, v, hv, Sh.live.out(y, q, max, st, ps, m, Hp.Regs.at(r, e), g, new, old, live), Sh.live.flats(y, q, max, st, ps, m, Hp.Regs.at(r, e), g, new, old, live), same, hl)
 
 # the places are addresses that a pointer can have
 def place.fits(-x: Ss.Fix, -fine: Ss.Fix.fine(x), -h: Given, -live0: Ok(x, h), -room: Gc.Le(24n, Here.top(h))) -> {Nt.Nat.fits8(Place()) == True{} : Bool}:
@@ -494,11 +495,11 @@ def fields.low(+l: Nat, +few: Gc.Le(l, 15n), +hp: Nat, +low: Gc.Le(24n, hp)) -> 
   L.lin([l, hp], L.P{L.V{0n}, L.C{8n}}, L.V{1n}, [L.F{L.V{0n}, L.C{15n}}, L.F{L.C{24n}, L.V{1n}}], (few, (low, Unit{})), {==})
 
 def gone.pair(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m0: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +a: Nat, +k: Nat, +live0: Hp.Live(y, q, max, r, g, new, old),
-  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), +m: List<&2, Nt.Wd>, +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +hl: Gc.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place()),
+  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), +m: List<&2, Nt.Wd>, +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +hl: Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place()),
   +k2: List<&2, Word(8n)>, +vs2: Fl.Val, +n: Nat, +r0: Nt.Res, +t: Nt.Wd, c: Ss.Here, +e1: {r0 == Nt.Res.ret{t, Ss.Here.state(c)} : Nt.Res}, +ln1: Rl.Linked(Ss.Fix{y, q, max, st, ps}, 0n, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}, c, Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k2}, Fl.Val.chain(vs2)}, t)) ->
-  Gone(Ss.Fix{y, q, max, st, ps}, Given{Ss.Here{m0, r, g, new, old}, a, k}, vs, k2, vs2, 16n, n, r0):
+  Gone(Ss.Fix{y, q, max, st, ps}, Given{Ss.Here{m0, r, g, new, old}, a, k}, vs, k2, vs2, Rs.Split.steps(Ss.Fix{y, q, max, st, ps}), n, r0):
   match c ln1:
-    case Ss.Here{+mc, +rc, +gc, +nc, +oc} Tuple{_, Tuple{Tuple{+ka, Tuple{+eg, Tuple{+b, Tuple{+er, _}}}}, Tuple{Tuple{+low, +nd}, Tuple{Tuple{+wr, _}, +links}}}}:
+    case Ss.Here{+mc, +rc, +gc, +nc, +oc} Tuple{+lc, Tuple{Tuple{+ka, Tuple{+eg, Tuple{+b, Tuple{+er, _}}}}, Tuple{Tuple{+low, +nd}, Tuple{Tuple{+wr, _}, +links}}}}:
       +h = {Given{Ss.Here{m0, r, g, new, old}, a, k} : Given}
       +hp = Gc.Regs.hp(r)
       +hc = Gc.Regs.hp(rc)
@@ -515,12 +516,12 @@ def gone.pair(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, 
       +same = Rl.wrote.words(m, mc, hp, hc, wr2, Place(), Gc.Tree.count(xs), Inl{(%Equal.sym(Nat, Gc.Tree.count(xs), Fl.Val.length(vs), Rf.tree.count(vs, good)) : Gc.Le(Nat.add(_, Place()), hp); fields.low(Fl.Val.length(vs), few, hp, hp.low(y, layout, r, new, old, fit)))})
       +end = L.snd(Gc.Le(4n, Gc.Regs.end(r)), Gc.Le(Hp.Regs.most(y, r), Gc.Regs.end(r)), Ce.end.of(y, layout, r, new, old, fit))
       Inr{(t, (mc, (hc, (Equal.trans(Nt.Res, r0, Nt.Res.ret{t, Hp.State.of(mc, rc, gc)}, Nt.Res.ret{t, Hp.State.of(mc, Hp.Regs.at(r, hc), g)}, e1, Rf.state.at(t, mc, rc, gc, Hp.Regs.at(r, hc), g, e4, eg)),
-        ((Sh.live.in(y, q, max, st, ps, mc, Hp.Regs.at(r, hc), g, new, old, live3), (same.trans(h, m0, m, mc, same0, own), Hp.keep.list(xs, m, new, old, mc, new, old, kn, Place(), same, hl))),
+        ((Sh.live.in(y, q, max, st, ps, mc, Hp.Regs.at(r, hc), g, new, old, live3, Sh.live.flats(y, q, max, st, ps, mc, rc, gc, nc, oc, lc)), (same.trans(h, m0, m, mc, same0, own), Ah.keep.list(xs, m, new, old, mc, new, old, kn, Place(), same, hl))),
           ((%Rk.at.hp(r, hp) : Rl.Links(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k2}, Fl.Val.chain(vs2)}, t, mc, new, old, _, hc); links), (%Gr.live.pages(y, q, max, r, g, new, old, live0) : Gc.Le(hc, _); K.le.trans(hc, Hp.Regs.most(y, r), Gc.Regs.end(r), most, end))))))))}
 
 def gone.at(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m0: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +a: Nat, +k: Nat, +live0: Hp.Live(y, q, max, r, g, new, old),
-  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), +m: List<&2, Nt.Wd>, +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +hl: Gc.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place()),
-  +k2: List<&2, Word(8n)>, +vs2: Fl.Val, +n: Nat, +r0: Nt.Res, c1: Rs.Chained(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}, k2, vs2, 16n, n, r0)) -> Gone(Ss.Fix{y, q, max, st, ps}, Given{Ss.Here{m0, r, g, new, old}, a, k}, vs, k2, vs2, 16n, n, r0):
+  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), +m: List<&2, Nt.Wd>, +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +hl: Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place()),
+  +k2: List<&2, Word(8n)>, +vs2: Fl.Val, +n: Nat, +r0: Nt.Res, c1: Rs.Chained(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}, k2, vs2, Rs.Split.steps(Ss.Fix{y, q, max, st, ps}), n, r0)) -> Gone(Ss.Fix{y, q, max, st, ps}, Given{Ss.Here{m0, r, g, new, old}, a, k}, vs, k2, vs2, Rs.Split.steps(Ss.Fix{y, q, max, st, ps}), n, r0):
   match c1:
     case Inl{s}:
       Inl{s}
@@ -528,15 +529,20 @@ def gone.at(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +s
       gone.pair(y, layout, q, max, st, ps, m0, r, g, new, old, a, k, live0, spare, far, m, same0, vs, good, few, hl, k2, vs2, n, r0, t, c, e1, ln1)
 
 # Rt.split makes the pairs of the constructor v
-def gone.run(x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +fl: Filled(x, h, m, Here.top(h), vs), +v: Fl.Val, +a: Nat, +term: Ss.T(Fl.Val.is_term(v)), +gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
+def split.top(+x: Ss.Fix, +n: Nat, +w: Nt.Wd, +m0: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +a: Nat, +k: Nat, +m: List<&2, Nt.Wd>) -> {Rs.Split(x, n, w, At(Given{Ss.Here{m0, r, g, new, old}, a, k}, m, Here.top(Given{Ss.Here{m0, r, g, new, old}, a, k}))) == Rs.Split(x, n, w, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}) : Nt.Res}:
+  {==}
+
+def gone.run(x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +fl: Filled(x, h, m, Here.top(h), vs), +v: Fl.Val, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v)), +gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
   +other: {Ss.Is.pair(v) == False{} : Bool}, +hw: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(v), Sv.Val.word(v, a)), +k2: List<&2, Word(8n)>, +vs2: Fl.Val, +ev: {Fl.Val.view(v) == Some{Fl.View{k2, vs2}} : Maybe<&2, Fl.View>}, +n: Nat) ->
-  Gone(x, h, vs, k2, vs2, 16n, n, Rs.Split(x, n, Sv.Val.word(v, a), At(h, m, Here.top(h)))):
+  Gone(x, h, vs, k2, vs2, Rs.Split.steps(x), n, Rs.Split(x, n, Sv.Val.word(v, a), At(h, m, Here.top(h)))):
   match x fine h live0 fl:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, +named} Given{Ss.Here{+m0, +r, +g, +new, +old}, +a0, +k0} Tuple{+lv, Tuple{+spare, +far}} Tuple{+live, Tuple{+same, +hl}}:
-      +w = Sv.Val.word(v, a)
-      +one = {(%ev : Rs.Says(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}, _, n, Rs.Split(Ss.Fix{y, q, max, st, ps}, n, w, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}));
-        Rs.split.value(v, a, Ss.Fix{y, q, max, st, ps}, (layout, named), n, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}, live, at.fits(y, r, spare), term, gv, other, hw)) : Rs.Chained(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}, k2, vs2, 16n, n, Rs.Split(Ss.Fix{y, q, max, st, ps}, n, w, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}))}
-      gone.at(y, layout, q, max, st, ps, m0, r, g, new, old, a0, k0, Sh.live.out(y, q, max, st, ps, m0, r, g, new, old, lv), spare, far, m, same, vs, good, few, hl, k2, vs2, n, Rs.Split(Ss.Fix{y, q, max, st, ps}, n, w, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}), one)
+      +x1 = {Ss.Fix{y, q, max, st, ps} : Ss.Fix}
+      +h1 = {Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old} : Ss.Here}
+      +one = Rf.says.some(x1, h1, k2, vs2, n, Rs.Split(x1, n, Sv.Val.word(v, a), h1), Fl.Val.view(v), ev,
+        Rs.split.value(v, a, x1, (layout, named), n, h1, live, at.fits(y, r, spare), term, gv, other, hw))
+      %Equal.sym(Nt.Res, Rs.Split(x1, n, Sv.Val.word(v, a), At(Given{Ss.Here{m0, r, g, new, old}, a0, k0}, m, Here.top(Given{Ss.Here{m0, r, g, new, old}, a0, k0}))), Rs.Split(x1, n, Sv.Val.word(v, a), h1), split.top(x1, n, Sv.Val.word(v, a), m0, r, g, new, old, a0, k0, m)) : Gone(x1, Given{Ss.Here{m0, r, g, new, old}, a0, k0}, vs, k2, vs2, Rs.Split.steps(x1), n, _)
+      gone.at(y, layout, q, max, st, ps, m0, r, g, new, old, a0, k0, Sh.live.out(y, q, max, st, ps, m0, r, g, new, old, lv), spare, far, m, same, vs, good, few, hl, k2, vs2, n, Rs.Split(x1, n, Sv.Val.word(v, a), h1), one)
 
 # A pair
 # ------
@@ -549,7 +555,7 @@ def filled.live(-x: Ss.Fix, h: Given, -m: List<&2, Nt.Wd>, -e: Nat, -vs: Fl.Val,
 def holds.same(h: Given, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +e: Nat, +z: Gc.Tree, +w: Nt.Wd, same: Same(h, m, n), +hw: Ss.Here.holds(At(h, m, e), z, w)) -> Ss.Here.holds(At(h, n, e), z, w):
   match h same:
     case Given{Ss.Here{_, _, _, +new, +old}, _, _} Tuple{+keeps, _}:
-      Hp.keep(z, m, new, old, n, new, old, keeps, w, hw)
+      Ah.keep(z, m, new, old, n, new, old, keeps, w, hw)
 
 # the second component comes after the first one went to its place
 def pair.last(+n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(1n+Fl.Val.length(vs), 15n), +q0: Bk.Quan, +u: Fl.Val, +b: Fl.Val, +tu: Ss.T(Fl.Val.is_term(u)), +gu: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +t: Nt.Wd, +v: Nt.Wd, +ld: {Nt.State.exp(Ss.Here.state(At(h, m, Here.top(h))), Nt.Exp.load{Rt.L(0n), 0n}, Con{t, [Nt.Wd.adr{Place()}, Nt.Wd.num{Fl.Val.length(vs)}, Nt.Wd.lab{k}, Nt.Wd.num{Rf.Flag(Fl.Val.is_data.go(vs, True{}))}, Nt.Wd.num{1n}]}) == Some{v} : Maybe<&2, Nt.Wd>}, +hv: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(u), v),
@@ -564,8 +570,7 @@ def pair.first.go(+n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0:
   +ls = {Con{t, [Nt.Wd.adr{Place()}, Nt.Wd.num{Fl.Val.length(vs)}, Nt.Wd.lab{k}, Nt.Wd.num{Rf.Flag(Fl.Val.is_data.go(vs, True{}))}, Nt.Wd.num{1n}, v]} : List<&2, Nt.Wd>}
   +c2 = At(h, Nt.Mem.put([v], m, Nat.add(Fl.Val.length(vs), Place())), Here.top(h))
   pair.last(n, x, fine, h, live0, room, k, m, vs, good, few, q0, u, b, tu, gu, t, v, ld, hv, st, fl2, bd, c, way,
-    Sh.load(x, fine, c2, filled.live(x, h, Nt.Mem.put([v], m, Nat.add(Fl.Val.length(vs), Place())), Here.top(h), Fl.Val.snoc(vs, u), fl2), Nt.Cell.pair{q0}, Fl.Val.is_data(Fl.Val.tup{q0, u, b}), Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(b)), t, holds.same(h, m, Nt.Mem.put([v], m, Nat.add(Fl.Val.length(vs), Place())), Here.top(h), Re.Tree.of(Fl.Val.tup{q0, u, b}), t, same, hw),
-      1n, Re.Tree.of(b), {==}, Sp.tree.value(b), Rt.L(0n), ls, Rk.exp.loc(c2, 0n, ls, t, {==})), ih)
+    Sh.load(x, fine, c2, filled.live(x, h, Nt.Mem.put([v], m, Nat.add(Fl.Val.length(vs), Place())), Here.top(h), Fl.Val.snoc(vs, u), fl2), Nt.Cell.pair{q0}, {==}, Fl.Val.is_data(Fl.Val.tup{q0, u, b}), Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(b)), t, holds.same(h, m, Nt.Mem.put([v], m, Nat.add(Fl.Val.length(vs), Place())), Here.top(h), Re.Tree.of(Fl.Val.tup{q0, u, b}), t, same, hw), 1n, Re.Tree.of(b), {==}, Sp.tree.value(b), Rt.L(0n), ls, Rk.exp.loc(c2, 0n, ls, t, {==})), ih)
 
 def pair.open(+n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +few: Gc.Le(1n+Fl.Val.length(vs), 15n), +q0: Bk.Quan, +u: Fl.Val, +b: Fl.Val, +tu: Ss.T(Fl.Val.is_term(u)), +gu: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +t: Nt.Wd, +hw: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(Fl.Val.tup{q0, u, b}), t), +bd: Nat, -c: Maybe<&2, Fl.Val>, way: {Fields(x, n, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))) == Rf.Runs(x, n, Rf.Fields.take(), Args(t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{})), At(h, m, Here.top(h))) : Nt.Res},
   o: Hp.Ex(Nt.Wd, y => Gc.And({Nt.State.exp(Ss.Here.state(At(h, m, Here.top(h))), Nt.Exp.load{Rt.L(0n), 0n}, Con{t, [Nt.Wd.adr{Place()}, Nt.Wd.num{Fl.Val.length(vs)}, Nt.Wd.lab{k}, Nt.Wd.num{Rf.Flag(Fl.Val.is_data.go(vs, True{}))}, Nt.Wd.num{1n}]}) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(u), y))), ih: @+q: Nat -> @+m2: List<&2, Nt.Wd> -> @+t2: Nt.Wd -> Ss.Here.holds(At(h, m2, Here.top(h)), Re.Tree.of(b), t2) -> Filled(x, h, m2, Here.top(h), Fl.Val.snoc(vs, u)) -> Packed(x, h, k, c, bd, q, Fields(x, q, t2, Place(), Fl.Val.length(Fl.Val.snoc(vs, u)), k, Fl.Val.is_data.go(Fl.Val.snoc(vs, u), True{}), At(h, m2, Here.top(h))))) -> Packed(x, h, k, c, 1n+bd, n, Fields(x, n, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
@@ -576,7 +581,7 @@ def pair.step(+n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(
   Packed(x, h, k, c, 1n+bd, n, Fields(x, n, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
   +ls = {Con{t, [Nt.Wd.adr{Place()}, Nt.Wd.num{Fl.Val.length(vs)}, Nt.Wd.lab{k}, Nt.Wd.num{Rf.Flag(Fl.Val.is_data.go(vs, True{}))}, Nt.Wd.num{1n}]} : List<&2, Nt.Wd>}
   pair.open(n, x, fine, h, live0, room, k, m, vs, good, fl, few, q0, u, b, tu, gu, t, hw, bd, c, way,
-    Sh.load(x, fine, At(h, m, Here.top(h)), filled.live(x, h, m, Here.top(h), vs, fl), Nt.Cell.pair{q0}, Fl.Val.is_data(Fl.Val.tup{q0, u, b}), Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(b)), t, hw, 0n, Re.Tree.of(u), {==}, Sp.tree.value(u), Rt.L(0n), ls, Rk.exp.loc(At(h, m, Here.top(h)), 0n, ls, t, {==})), ih)
+    Sh.load(x, fine, At(h, m, Here.top(h)), filled.live(x, h, m, Here.top(h), vs, fl), Nt.Cell.pair{q0}, {==}, Fl.Val.is_data(Fl.Val.tup{q0, u, b}), Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(b)), t, hw, 0n, Re.Tree.of(u), {==}, Sp.tree.value(u), Rt.L(0n), ls, Rk.exp.loc(At(h, m, Here.top(h)), 0n, ls, t, {==})), ih)
 
 # A constructor
 # -------------
@@ -594,23 +599,17 @@ def call.run(+q: Nat, +x: Ss.Fix, +t: Nt.Wd, +a: Nat, +i: Nat, +k: List<&2, Word
   Sr.run.call(q, Sl.Rt.split(), [Rt.L(0n)], Rf.Fields.back(), ls, Ss.Here.state(c), Ss.Fix.fs(x), [t], r, Rk.exps.con(c, Rt.L(0n), Nil{}, ls, t, Nil{}, Rk.exp.loc(c, 0n, ls, t, {==}), Rk.exps.nil(c, ls)), e)
 
 # the sums for the steps
-def steps.more(+q: Nat, +p: Nat, lt: Gc.Lt(q, 16n)) -> Gc.Lt(1n+q, Nat.add(17n, p)):
-  K.lt.le.lt(1n+q, 17n, Nat.add(17n, p), lt, K.le.add(17n, p))
-
-def steps.le(+p: Nat) -> Gc.Le(2n+p, 18n+p):
-  L.lin([p], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{18n}, L.V{0n}}, Nil{}, Unit{}, {==})
-
 def ctor.after(+q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +some: Gc.Le(Fl.Val.length(vs), 15n), +k2: List<&2, Word(8n)>, +vs2: Fl.Val, +g2: Ss.T(Re.Val.is_good(vs2, Re.Place.fields{})), +p2: Nat, +sum: {Nat.add(Fl.Val.length(vs), 1n+p2) == 15n : Nat}, +t: Nt.Wd, +way: {Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))) == Rf.Runs(x, 1n+q, Nt.Ins.call{Sl.Rt.split(), [Rt.L(0n)], Rf.Fields.back()}, Args(t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{})), At(h, m, Here.top(h))) : Nt.Res},
-  gone: Gone(x, h, vs, k2, vs2, 16n, q, Rs.Split(x, q, t, At(h, m, Here.top(h))))) -> Packed(x, h, k, Rf.Total(vs, Fl.Fields.ctor(Nat.is_le(Fl.Val.length(Fl.Val.con{Fl.Val.lab{k2}, vs2}), 1n+p2), Fl.Val.con{Fl.Val.lab{k2}, vs2})), 18n+p2, 1n+q, Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
+  gone: Gone(x, h, vs, k2, vs2, Rs.Split.steps(x), q, Rs.Split(x, q, t, At(h, m, Here.top(h))))) -> Packed(x, h, k, Rf.Total(vs, Fl.Fields.ctor(Nat.is_le(Fl.Val.length(Fl.Val.con{Fl.Val.lab{k2}, vs2}), 1n+p2), Fl.Val.con{Fl.Val.lab{k2}, vs2})), Rf.Bound(x, 1n+p2), 1n+q, Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
   match gone:
     case Inl{Tuple{+e, lt}}:
-      Inl{(Equal.trans(Nt.Res, Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), Rf.Runs(x, 1n+q, Nt.Ins.call{Sl.Rt.split(), [Rt.L(0n)], Rf.Fields.back()}, Args(t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{})), At(h, m, Here.top(h))), Nt.Res.more{}, way, call.run(q, x, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), Nt.Res.more{}, e)), steps.more(q, 1n+p2, lt))}
+      Inl{(Equal.trans(Nt.Res, Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), Rf.Runs(x, 1n+q, Nt.Ins.call{Sl.Rt.split(), [Rt.L(0n)], Rf.Fields.back()}, Args(t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{})), At(h, m, Here.top(h))), Nt.Res.more{}, way, call.run(q, x, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), Nt.Res.more{}, e)), Rf.steps.more(x, q, 1n+p2, lt))}
     case Inr{Tuple{+t2, Tuple{+m2, Tuple{+e2, Tuple{+e, Tuple{+fl2, Tuple{+links, up}}}}}}}:
       +r = {Nt.Res.ret{t2, Ss.Here.state(At(h, m2, e2))} : Nt.Res}
       +next = Fields(x, q, t2, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m2, e2))
       +one = {Equal.trans(Nt.Res, Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), Rf.Runs(x, 1n+q, Nt.Ins.call{Sl.Rt.split(), [Rt.L(0n)], Rf.Fields.back()}, Args(t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{})), At(h, m, Here.top(h))), next, way, Equal.trans(Nt.Res, Rf.Runs(x, 1n+q, Nt.Ins.call{Sl.Rt.split(), [Rt.L(0n)], Rf.Fields.back()}, Args(t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{})), At(h, m, Here.top(h))), After(x, 1n+q, Args(t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{})), r), next,
         call.run(q, x, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), r, e), back.run(x, q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m2, e2), t2))) : {Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))) == next : Nt.Res}}
-      packed.more(x, h, k, Rf.Total(vs, Fl.Fields.ctor(Nat.is_le(Fl.Val.length(Fl.Val.con{Fl.Val.lab{k2}, vs2}), 1n+p2), Fl.Val.con{Fl.Val.lab{k2}, vs2})), 2n+p2, 18n+p2, steps.le(p2), 1n+q, Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), packed.step(x, h, k, Rf.Total(vs, Fl.Fields.ctor(Nat.is_le(Fl.Val.length(Fl.Val.con{Fl.Val.lab{k2}, vs2}), 1n+p2), Fl.Val.con{Fl.Val.lab{k2}, vs2})), 1n+p2, q, Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), next, one,
+      packed.more(x, h, k, Rf.Total(vs, Fl.Fields.ctor(Nat.is_le(Fl.Val.length(Fl.Val.con{Fl.Val.lab{k2}, vs2}), 1n+p2), Fl.Val.con{Fl.Val.lab{k2}, vs2})), 2n+p2, Rf.Bound(x, 1n+p2), Rf.steps.le(x, p2), 1n+q, Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), packed.step(x, h, k, Rf.Total(vs, Fl.Fields.ctor(Nat.is_le(Fl.Val.length(Fl.Val.con{Fl.Val.lab{k2}, vs2}), 1n+p2), Fl.Val.con{Fl.Val.lab{k2}, vs2})), 1n+p2, q, Fields(x, 1n+q, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), next, one,
         made.run(Fl.Val.con{Fl.Val.lab{k2}, vs2}, 1n+p2, q, x, fine, h, live0, room, k, m2, e2, vs, good, fl2, sum, g2, Here.top(h), e2, room, up, t2, links)))
 
 # The rest of a list of fields
@@ -672,8 +671,8 @@ def strict.view(p: Nat, v: Fl.Val, label: {Sv.Is.label(v) == False{} : Bool}, ot
     case 1n+(+p1) Fl.Val.con{+a0, +b0}:
       {==}
 
-def ctor.run(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +p2: Nat, +sum: {Nat.add(Fl.Val.length(vs), 1n+p2) == 15n : Nat}, +v: Fl.Val, +a: Nat, +term: Ss.T(Fl.Val.is_term(v)), +gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +label: {Sv.Is.label(v) == False{} : Bool}, +other: {Ss.Is.pair(v) == False{} : Bool}, +hw: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(v), Sv.Val.word(v, a)), +k2: List<&2, Word(8n)>, +vs2: Fl.Val, +ev: {Fl.Val.view(v) == Some{Fl.View{k2, vs2}} : Maybe<&2, Fl.View>},
-  way: {Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))) == Rf.Runs(x, n, Nt.Ins.call{Sl.Rt.split(), [Rt.L(0n)], Rf.Fields.back()}, Args(Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{})), At(h, m, Here.top(h))) : Nt.Res}) -> Packed(x, h, k, Rf.Total(vs, Fl.Fields.ctor(Nat.is_le(Fl.Val.length(Fl.Val.con{Fl.Val.lab{k2}, vs2}), 1n+p2), Fl.Val.con{Fl.Val.lab{k2}, vs2})), 18n+p2, n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
+def ctor.run(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +p2: Nat, +sum: {Nat.add(Fl.Val.length(vs), 1n+p2) == 15n : Nat}, +v: Fl.Val, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v)), +gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +label: {Sv.Is.label(v) == False{} : Bool}, +other: {Ss.Is.pair(v) == False{} : Bool}, +hw: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(v), Sv.Val.word(v, a)), +k2: List<&2, Word(8n)>, +vs2: Fl.Val, +ev: {Fl.Val.view(v) == Some{Fl.View{k2, vs2}} : Maybe<&2, Fl.View>},
+  way: {Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))) == Rf.Runs(x, n, Nt.Ins.call{Sl.Rt.split(), [Rt.L(0n)], Rf.Fields.back()}, Args(Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{})), At(h, m, Here.top(h))) : Nt.Res}) -> Packed(x, h, k, Rf.Total(vs, Fl.Fields.ctor(Nat.is_le(Fl.Val.length(Fl.Val.con{Fl.Val.lab{k2}, vs2}), 1n+p2), Fl.Val.con{Fl.Val.lab{k2}, vs2})), Rf.Bound(x, 1n+p2), n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
   match n way:
     case 0n w0:
       Inl{(w0, {==})}
@@ -681,24 +680,24 @@ def ctor.run(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x,
       +some = K.le.trans(Fl.Val.length(vs), 1n+Fl.Val.length(vs), 15n, K.le.succ(Fl.Val.length(vs), Fl.Val.length(vs), K.le.refl(Fl.Val.length(vs))), Rf.few.of(Fl.Val.length(vs), p2, sum))
       ctor.after(q, x, fine, h, live0, room, k, m, vs, good, some, k2, vs2, (%ev : Ss.T(Sg.Fields.good(_)); Sg.view.good(v, gv)), p2, sum, Sv.Val.word(v, a), w1, gone.run(x, fine, h, live0, room, m, vs, good, some, fl, v, a, term, gv, other, hw, k2, vs2, ev, q))
 
-def other.more(c: Maybe<&2, Fl.View>, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +p2: Nat, +sum: {Nat.add(Fl.Val.length(vs), 1n+p2) == 15n : Nat}, +v: Fl.Val, +a: Nat, +term: Ss.T(Fl.Val.is_term(v)), +gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +label: {Sv.Is.label(v) == False{} : Bool}, +other: {Ss.Is.pair(v) == False{} : Bool}, +hw: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(v), Sv.Val.word(v, a)), +ev: {Fl.Val.view(v) == c : Maybe<&2, Fl.View>}, +h1: {Nt.Test.run(Nt.Test.lab{Rf.Unit.name()}, Sv.Val.word(v, a), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>},
-  h5: {Nt.Test.run(Nt.Test.is_ctor{}, Sv.Val.word(v, a), Nt.Wd.none{}) == Some{Rf.Is.some(c)} : Maybe<&2, Bool>}) -> Packed(x, h, k, Rf.Total(vs, Fl.Fields.view(c, 1n+p2)), Nat.add(17n, 1n+p2), n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
+def other.more(c: Maybe<&2, Fl.View>, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +p2: Nat, +sum: {Nat.add(Fl.Val.length(vs), 1n+p2) == 15n : Nat}, +v: Fl.Val, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v)), +gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +label: {Sv.Is.label(v) == False{} : Bool}, +other: {Ss.Is.pair(v) == False{} : Bool}, +hw: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(v), Sv.Val.word(v, a)), +ev: {Fl.Val.view(v) == c : Maybe<&2, Fl.View>}, +h1: {Nt.Test.run(Nt.Test.lab{Rf.Unit.name()}, Sv.Val.word(v, a), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>},
+  h5: {Nt.Test.run(Nt.Test.is_ctor{}, Sv.Val.word(v, a), Nt.Wd.none{}) == Some{Rf.Is.some(c)} : Maybe<&2, Bool>}) -> Packed(x, h, k, Rf.Total(vs, Fl.Fields.view(c, 1n+p2)), Rf.Bound(x, 1n+p2), n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
   match c h5:
     case None{} g5:
-      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, 18n+p2, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.none(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), h1, M.ne.lt(Fl.Val.length(vs), 15n, Rf.few.of(Fl.Val.length(vs), p2, sum)), Rf.quan.no(v, Bk.Quan.Q1{}, a, term, other), Rf.quan.no(v, Bk.Quan.Q2{}, a, term, other), g5))
+      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, Rf.Bound(x, 1n+p2), Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.none(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), h1, M.ne.lt(Fl.Val.length(vs), 15n, Rf.few.of(Fl.Val.length(vs), p2, sum)), Rf.quan.no(v, Bk.Quan.Q1{}, a, term, other), Rf.quan.no(v, Bk.Quan.Q2{}, a, term, other), g5))
     case Some{Fl.View{+k2, +vs2}} g5:
-      %Equal.sym(Bool, Nat.is_lt(Fl.Val.length(vs2), 1n+p2), Nat.is_le(1n+Fl.Val.length(vs2), 1n+p2), Rf.lt.is(Fl.Val.length(vs2), 1n+p2)) : Packed(x, h, k, Rf.Total(vs, Fl.Fields.ctor(_, Fl.Val.con{Fl.Val.lab{k2}, vs2})), 18n+p2, n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      %Equal.sym(Bool, Nat.is_lt(Fl.Val.length(vs2), 1n+p2), Nat.is_le(1n+Fl.Val.length(vs2), 1n+p2), Rf.lt.is(Fl.Val.length(vs2), 1n+p2)) : Packed(x, h, k, Rf.Total(vs, Fl.Fields.ctor(_, Fl.Val.con{Fl.Val.lab{k2}, vs2})), Rf.Bound(x, 1n+p2), n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
       ctor.run(n, x, fine, h, live0, room, k, m, vs, good, fl, p2, sum, v, a, term, gv, label, other, hw, k2, vs2, ev, fields.ctor(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), h1, M.ne.lt(Fl.Val.length(vs), 15n, Rf.few.of(Fl.Val.length(vs), p2, sum)), Rf.quan.no(v, Bk.Quan.Q1{}, a, term, other), Rf.quan.no(v, Bk.Quan.Q2{}, a, term, other), g5))
 
-def other.at(p: Nat, c: Maybe<&2, Fl.View>, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +sum: {Nat.add(Fl.Val.length(vs), p) == 15n : Nat}, +v: Fl.Val, +a: Nat, +term: Ss.T(Fl.Val.is_term(v)), +gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +label: {Sv.Is.label(v) == False{} : Bool}, +other: {Ss.Is.pair(v) == False{} : Bool}, +hw: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(v), Sv.Val.word(v, a)), +ev: {Fl.Val.view(v) == c : Maybe<&2, Fl.View>}) -> Packed(x, h, k, Rf.Total(vs, Fl.Fields.view(c, p)), Nat.add(17n, p), n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
+def other.at(p: Nat, c: Maybe<&2, Fl.View>, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +sum: {Nat.add(Fl.Val.length(vs), p) == 15n : Nat}, +v: Fl.Val, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v)), +gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +label: {Sv.Is.label(v) == False{} : Bool}, +other: {Ss.Is.pair(v) == False{} : Bool}, +hw: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(v), Sv.Val.word(v, a)), +ev: {Fl.Val.view(v) == c : Maybe<&2, Fl.View>}) -> Packed(x, h, k, Rf.Total(vs, Fl.Fields.view(c, p)), Rf.Bound(x, p), n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
   match p c:
     case 0n Some{Fl.View{+k2, +vs2}}:
       +h1 = Equal.trans(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.lab{Rf.Unit.name()}, Sv.Val.word(v, a), Nt.Wd.none{}), Some{Sv.Is.lab(v, Rf.Unit.name())}, Some{False{}}, Sv.test.lab(v, Rf.Unit.name(), a, Nt.Wd.none{}, term), Equal.cong(Bool, Maybe<&2, Bool>, b => Some{b}, Sv.Is.lab(v, Rf.Unit.name()), False{}, Rf.lab.no(v, Rf.Unit.name(), label)))
-      %Equal.sym(Bool, Nat.is_lt(Fl.Val.length(vs2), 0n), False{}, Rf.lt.zero(Fl.Val.length(vs2))) : Packed(x, h, k, Rf.Total(vs, Fl.Fields.ctor(_, Fl.Val.con{Fl.Val.lab{k2}, vs2})), 17n, n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
-      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, 17n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.full(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), h1, Rf.full.of(Fl.Val.length(vs), sum)))
+      %Equal.sym(Bool, Nat.is_lt(Fl.Val.length(vs2), 0n), False{}, Rf.lt.zero(Fl.Val.length(vs2))) : Packed(x, h, k, Rf.Total(vs, Fl.Fields.ctor(_, Fl.Val.con{Fl.Val.lab{k2}, vs2})), Rf.Bound(x, 0n), n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, Rf.Bound(x, 0n), Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.full(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), h1, Rf.full.of(Fl.Val.length(vs), sum)))
     case 0n None{}:
       +h1 = Equal.trans(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.lab{Rf.Unit.name()}, Sv.Val.word(v, a), Nt.Wd.none{}), Some{Sv.Is.lab(v, Rf.Unit.name())}, Some{False{}}, Sv.test.lab(v, Rf.Unit.name(), a, Nt.Wd.none{}, term), Equal.cong(Bool, Maybe<&2, Bool>, b => Some{b}, Sv.Is.lab(v, Rf.Unit.name()), False{}, Rf.lab.no(v, Rf.Unit.name(), label)))
-      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, 17n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.full(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), h1, Rf.full.of(Fl.Val.length(vs), sum)))
+      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, Rf.Bound(x, 0n), Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.full(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), h1, Rf.full.of(Fl.Val.length(vs), sum)))
     case 1n+(+p2) +c1:
       +h1 = Equal.trans(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.lab{Rf.Unit.name()}, Sv.Val.word(v, a), Nt.Wd.none{}), Some{Sv.Is.lab(v, Rf.Unit.name())}, Some{False{}}, Sv.test.lab(v, Rf.Unit.name(), a, Nt.Wd.none{}, term), Equal.cong(Bool, Maybe<&2, Bool>, b => Some{b}, Sv.Is.lab(v, Rf.Unit.name()), False{}, Rf.lab.no(v, Rf.Unit.name(), label)))
       +h5 = Equal.trans(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.is_ctor{}, Sv.Val.word(v, a), Nt.Wd.none{}), Some{Sv.Is.ctor(v)}, Some{Rf.Is.some(c1)}, Sv.test.is_ctor(v, a, Nt.Wd.none{}, term),
@@ -706,61 +705,61 @@ def other.at(p: Nat, c: Maybe<&2, Fl.View>, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.f
       other.more(c1, n, x, fine, h, live0, room, k, m, vs, good, fl, p2, sum, v, a, term, gv, label, other, hw, ev, h1, h5)
 
 # the label at the end of the pairs
-def lab.run(b: Bool, p: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +sum: {Nat.add(Fl.Val.length(vs), p) == 15n : Nat}, +k0: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(k0, Rf.Unit.name()) == b : Bool}) -> Packed(x, h, k, Rf.Total(vs, Fl.Fields.end(b)), Nat.add(17n, p), n, Fields(x, n, Nt.Wd.lab{k0}, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
+def lab.run(b: Bool, p: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +sum: {Nat.add(Fl.Val.length(vs), p) == 15n : Nat}, +k0: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(k0, Rf.Unit.name()) == b : Bool}) -> Packed(x, h, k, Rf.Total(vs, Fl.Fields.end(b)), Rf.Bound(x, p), n, Fields(x, n, Nt.Wd.lab{k0}, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
   match b p:
     case True{} +p0:
-      end.run(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, Rf.all.of(Fl.Val.length(vs), p0, sum), Nat.add(17n, p0), Nt.Wd.lab{k0}, Equal.cong(Bool, Maybe<&2, Bool>, o => Some{o}, Sd.Name.is_eq(k0, Rf.Unit.name()), True{}, e))
+      end.run(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, Rf.all.of(Fl.Val.length(vs), p0, sum), Rf.Bound(x, p0), Nt.Wd.lab{k0}, Equal.cong(Bool, Maybe<&2, Bool>, o => Some{o}, Sd.Name.is_eq(k0, Rf.Unit.name()), True{}, e))
     case False{} 0n:
-      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, 17n, Fields(x, n, Nt.Wd.lab{k0}, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.full(x, n, Nt.Wd.lab{k0}, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), Equal.cong(Bool, Maybe<&2, Bool>, o => Some{o}, Sd.Name.is_eq(k0, Rf.Unit.name()), False{}, e), Rf.full.of(Fl.Val.length(vs), sum)))
+      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, Rf.Bound(x, 0n), Fields(x, n, Nt.Wd.lab{k0}, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.full(x, n, Nt.Wd.lab{k0}, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), Equal.cong(Bool, Maybe<&2, Bool>, o => Some{o}, Sd.Name.is_eq(k0, Rf.Unit.name()), False{}, e), Rf.full.of(Fl.Val.length(vs), sum)))
     case False{} 1n+(+p2):
-      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, 18n+p2, Fields(x, n, Nt.Wd.lab{k0}, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.none(x, n, Nt.Wd.lab{k0}, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), Equal.cong(Bool, Maybe<&2, Bool>, o => Some{o}, Sd.Name.is_eq(k0, Rf.Unit.name()), False{}, e), M.ne.lt(Fl.Val.length(vs), 15n, Rf.few.of(Fl.Val.length(vs), p2, sum)), {==}, {==}, {==}))
+      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, Rf.Bound(x, 1n+p2), Fields(x, n, Nt.Wd.lab{k0}, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.none(x, n, Nt.Wd.lab{k0}, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), Equal.cong(Bool, Maybe<&2, Bool>, o => Some{o}, Sd.Name.is_eq(k0, Rf.Unit.name()), False{}, e), M.ne.lt(Fl.Val.length(vs), 15n, Rf.few.of(Fl.Val.length(vs), p2, sum)), {==}, {==}, {==}))
 
 # LAW: Rt.fields gives the constructor of the fields vs and of those that the pairs of v hold
-def fields.at(p: Nat, v: Fl.Val, +a: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +sum: {Nat.add(Fl.Val.length(vs), p) == 15n : Nat}, +term: Ss.T(Fl.Val.is_term(v)), +gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +hw: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(v), Sv.Val.word(v, a))) -> Packed(x, h, k, Rf.Total(vs, Ds.Strict.fields(p, v)), Nat.add(17n, p), n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
+def fields.at(p: Nat, v: Fl.Val, +a: Sv.Ad, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(x, h), +room: Gc.Le(24n, Here.top(h)), +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +fl: Filled(x, h, m, Here.top(h), vs), +sum: {Nat.add(Fl.Val.length(vs), p) == 15n : Nat}, +term: Ss.T(Fl.Val.is_term(v)), +gv: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +hw: Ss.Here.holds(At(h, m, Here.top(h)), Re.Tree.of(v), Sv.Val.word(v, a))) -> Packed(x, h, k, Rf.Total(vs, Ds.Strict.fields(p, v)), Rf.Bound(x, p), n, Fields(x, n, Sv.Val.word(v, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))):
   match p v:
     case 0n Fl.Val.lab{+k0}:
       lab.run(Sd.Name.is_eq(k0, Rf.Unit.name()), 0n, n, x, fine, h, live0, room, k, m, vs, good, fl, sum, k0, {==})
     case 1n+(+p1) Fl.Val.lab{+k0}:
       lab.run(Sd.Name.is_eq(k0, Rf.Unit.name()), 1n+p1, n, x, fine, h, live0, room, k, m, vs, good, fl, sum, k0, {==})
     case 0n Fl.Val.tup{+q0, +a0, +b0}:
-      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, 17n, Fields(x, n, Sv.Val.word(Fl.Val.tup{q0, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.full(x, n, Sv.Val.word(Fl.Val.tup{q0, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), {==}, Rf.full.of(Fl.Val.length(vs), sum)))
+      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, Rf.Bound(x, 0n), Fields(x, n, Sv.Val.word(Fl.Val.tup{q0, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.full(x, n, Sv.Val.word(Fl.Val.tup{q0, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), {==}, Rf.full.of(Fl.Val.length(vs), sum)))
     case 1n+(+p1) Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
-      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, 18n+p1, Fields(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.none(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), {==}, M.ne.lt(Fl.Val.length(vs), 15n, Rf.few.of(Fl.Val.length(vs), p1, sum)), {==}, {==}, {==}))
+      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, Rf.Bound(x, 1n+p1), Fields(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.none(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), {==}, M.ne.lt(Fl.Val.length(vs), 15n, Rf.few.of(Fl.Val.length(vs), p1, sum)), {==}, {==}, {==}))
     case 1n+(+p1) Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
-      %Rf.total.map(Ds.Strict.fields(p1, b0), vs, a0, good) : Packed(x, h, k, _, 18n+p1, n, Fields(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
-      pair.step(n, x, fine, h, live0, room, k, m, vs, good, fl, Rf.few.of(Fl.Val.length(vs), p1, sum), Bk.Quan.Q1{}, a0, b0, Rf.tup.a(a0, b0, gv), Rf.tup.ga(a0, b0, gv), Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, a), hw, Nat.add(17n, p1), Rf.Total(Fl.Val.snoc(vs, a0), Ds.Strict.fields(p1, b0)),
+      %Rf.total.map(Ds.Strict.fields(p1, b0), vs, a0, good) : Packed(x, h, k, _, Rf.Bound(x, 1n+p1), n, Fields(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      pair.step(n, x, fine, h, live0, room, k, m, vs, good, fl, Rf.few.of(Fl.Val.length(vs), p1, sum), Bk.Quan.Q1{}, a0, b0, Rf.tup.a(a0, b0, gv), Rf.tup.ga(a0, b0, gv), Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, a), hw, Rf.Bound(x, p1), Rf.Total(Fl.Val.snoc(vs, a0), Ds.Strict.fields(p1, b0)),
         fields.one(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), {==}, M.ne.lt(Fl.Val.length(vs), 15n, Rf.few.of(Fl.Val.length(vs), p1, sum)), {==}),
-        +q => +m2 => +t2 => +h2 => +fl2 => Rf.by.word(b0, t2, At(h, m2, Here.top(h)), w => Packed(x, h, k, Rf.Total(Fl.Val.snoc(vs, a0), Ds.Strict.fields(p1, b0)), Nat.add(17n, p1), q, Fields(x, q, w, Place(), Fl.Val.length(Fl.Val.snoc(vs, a0)), k, Fl.Val.is_data.go(Fl.Val.snoc(vs, a0), True{}), At(h, m2, Here.top(h)))), Sv.tree.word(Re.Tree.of(b0), At(h, m2, Here.top(h)), t2, Sp.tree.value(b0), h2), h2,
+        +q => +m2 => +t2 => +h2 => +fl2 => Rf.by.word(b0, t2, At(h, m2, Here.top(h)), w => Packed(x, h, k, Rf.Total(Fl.Val.snoc(vs, a0), Ds.Strict.fields(p1, b0)), Rf.Bound(x, p1), q, Fields(x, q, w, Place(), Fl.Val.length(Fl.Val.snoc(vs, a0)), k, Fl.Val.is_data.go(Fl.Val.snoc(vs, a0), True{}), At(h, m2, Here.top(h)))), Sv.tree.word(Re.Tree.of(b0), At(h, m2, Here.top(h)), t2, Sp.tree.value(b0), h2), h2,
           +j => +hj => fields.at(p1, b0, j, q, x, fine, h, live0, room, k, m2, Fl.Val.snoc(vs, a0), Rf.snoc.good(vs, a0, good, K.and.i(Fl.Val.is_term(a0) && Re.Val.is_good(a0, Re.Place.value{}), True{}, K.and.i(Fl.Val.is_term(a0), Re.Val.is_good(a0, Re.Place.value{}), Rf.tup.a(a0, b0, gv), Rf.tup.ga(a0, b0, gv)), {==})), fl2, Rf.sum.next(vs, a0, good, p1, sum), Rf.tup.b(a0, b0, gv), Rf.tup.gb(a0, b0, gv), hj)))
     case 1n+(+p1) Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
-      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, 18n+p1, Fields(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.two(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), {==}, M.ne.lt(Fl.Val.length(vs), 15n, Rf.few.of(Fl.Val.length(vs), p1, sum)), {==}, {==}, {==}))
+      odd.packed(n, x, fine, h, live0, room, k, m, Here.top(h), vs, good, fl, Rf.Bound(x, 1n+p1), Fields(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))), fields.two(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)), {==}, M.ne.lt(Fl.Val.length(vs), 15n, Rf.few.of(Fl.Val.length(vs), p1, sum)), {==}, {==}, {==}))
     case +p0 Fl.Val.rfl{}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.rfl{}), Fl.Fields.view(Fl.Val.view(Fl.Val.rfl{}), p0), strict.view(p0, Fl.Val.rfl{}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.rfl{}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.rfl{}), Fl.Fields.view(Fl.Val.view(Fl.Val.rfl{}), p0), strict.view(p0, Fl.Val.rfl{}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.rfl{}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
       other.at(p0, Fl.Val.view(Fl.Val.rfl{}), n, x, fine, h, live0, room, k, m, vs, good, fl, sum, Fl.Val.rfl{}, a, term, gv, {==}, {==}, hw, {==})
     case +p0 Fl.Val.opq{}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.opq{}), Fl.Fields.view(Fl.Val.view(Fl.Val.opq{}), p0), strict.view(p0, Fl.Val.opq{}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.opq{}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.opq{}), Fl.Fields.view(Fl.Val.view(Fl.Val.opq{}), p0), strict.view(p0, Fl.Val.opq{}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.opq{}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
       other.at(p0, Fl.Val.view(Fl.Val.opq{}), n, x, fine, h, live0, room, k, m, vs, good, fl, sum, Fl.Val.opq{}, a, term, gv, {==}, {==}, hw, {==})
     case +p0 Fl.Val.ctor{+k0, +vs0}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.ctor{k0, vs0}), Fl.Fields.view(Fl.Val.view(Fl.Val.ctor{k0, vs0}), p0), strict.view(p0, Fl.Val.ctor{k0, vs0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.ctor{k0, vs0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.ctor{k0, vs0}), Fl.Fields.view(Fl.Val.view(Fl.Val.ctor{k0, vs0}), p0), strict.view(p0, Fl.Val.ctor{k0, vs0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.ctor{k0, vs0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
       other.at(p0, Fl.Val.view(Fl.Val.ctor{k0, vs0}), n, x, fine, h, live0, room, k, m, vs, good, fl, sum, Fl.Val.ctor{k0, vs0}, a, term, gv, {==}, {==}, hw, {==})
     case +p0 Fl.Val.nat{+n0}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.nat{n0}), Fl.Fields.view(Fl.Val.view(Fl.Val.nat{n0}), p0), strict.view(p0, Fl.Val.nat{n0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.nat{n0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.nat{n0}), Fl.Fields.view(Fl.Val.view(Fl.Val.nat{n0}), p0), strict.view(p0, Fl.Val.nat{n0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.nat{n0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
       other.at(p0, Fl.Val.view(Fl.Val.nat{n0}), n, x, fine, h, live0, room, k, m, vs, good, fl, sum, Fl.Val.nat{n0}, a, term, gv, {==}, {==}, hw, {==})
     case +p0 Fl.Val.u32{+u0}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.u32{u0}), Fl.Fields.view(Fl.Val.view(Fl.Val.u32{u0}), p0), strict.view(p0, Fl.Val.u32{u0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.u32{u0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.u32{u0}), Fl.Fields.view(Fl.Val.view(Fl.Val.u32{u0}), p0), strict.view(p0, Fl.Val.u32{u0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.u32{u0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
       other.at(p0, Fl.Val.view(Fl.Val.u32{u0}), n, x, fine, h, live0, room, k, m, vs, good, fl, sum, Fl.Val.u32{u0}, a, term, gv, {==}, {==}, hw, {==})
     case +p0 Fl.Val.word{+n0, +w0}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.word{n0, w0}), Fl.Fields.view(Fl.Val.view(Fl.Val.word{n0, w0}), p0), strict.view(p0, Fl.Val.word{n0, w0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.word{n0, w0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.word{n0, w0}), Fl.Fields.view(Fl.Val.view(Fl.Val.word{n0, w0}), p0), strict.view(p0, Fl.Val.word{n0, w0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.word{n0, w0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
       other.at(p0, Fl.Val.view(Fl.Val.word{n0, w0}), n, x, fine, h, live0, room, k, m, vs, good, fl, sum, Fl.Val.word{n0, w0}, a, term, gv, {==}, {==}, hw, {==})
     case +p0 Fl.Val.odd{+k0}:
-      K.ff(Packed(x, h, k, Rf.Total(vs, Ds.Strict.fields(p0, Fl.Val.odd{k0})), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.odd{k0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))), term)
+      K.ff(Packed(x, h, k, Rf.Total(vs, Ds.Strict.fields(p0, Fl.Val.odd{k0})), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.odd{k0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))), term)
     case +p0 Fl.Val.fun{+f0, +vs0}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.fun{f0, vs0}), Fl.Fields.view(Fl.Val.view(Fl.Val.fun{f0, vs0}), p0), strict.view(p0, Fl.Val.fun{f0, vs0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.fun{f0, vs0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.fun{f0, vs0}), Fl.Fields.view(Fl.Val.view(Fl.Val.fun{f0, vs0}), p0), strict.view(p0, Fl.Val.fun{f0, vs0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.fun{f0, vs0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
       other.at(p0, Fl.Val.view(Fl.Val.fun{f0, vs0}), n, x, fine, h, live0, room, k, m, vs, good, fl, sum, Fl.Val.fun{f0, vs0}, a, term, gv, {==}, {==}, hw, {==})
     case +p0 Fl.Val.exp{+f0, +vs0}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.exp{f0, vs0}), Fl.Fields.view(Fl.Val.view(Fl.Val.exp{f0, vs0}), p0), strict.view(p0, Fl.Val.exp{f0, vs0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.exp{f0, vs0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
+      %Equal.sym(Maybe<&2, Fl.Val>, Ds.Strict.fields(p0, Fl.Val.exp{f0, vs0}), Fl.Fields.view(Fl.Val.view(Fl.Val.exp{f0, vs0}), p0), strict.view(p0, Fl.Val.exp{f0, vs0}, {==}, {==})) : Packed(x, h, k, Rf.Total(vs, _), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.exp{f0, vs0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h))))
       other.at(p0, Fl.Val.view(Fl.Val.exp{f0, vs0}), n, x, fine, h, live0, room, k, m, vs, good, fl, sum, Fl.Val.exp{f0, vs0}, a, term, gv, {==}, {==}, hw, {==})
     case +p0 Fl.Val.nil{}:
-      K.ff(Packed(x, h, k, Rf.Total(vs, Ds.Strict.fields(p0, Fl.Val.nil{})), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.nil{}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))), term)
+      K.ff(Packed(x, h, k, Rf.Total(vs, Ds.Strict.fields(p0, Fl.Val.nil{})), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.nil{}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))), term)
     case +p0 Fl.Val.con{+a0, +b0}:
-      K.ff(Packed(x, h, k, Rf.Total(vs, Ds.Strict.fields(p0, Fl.Val.con{a0, b0})), Nat.add(17n, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.con{a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))), term)
+      K.ff(Packed(x, h, k, Rf.Total(vs, Ds.Strict.fields(p0, Fl.Val.con{a0, b0})), Rf.Bound(x, p0), n, Fields(x, n, Sv.Val.word(Fl.Val.con{a0, b0}, a), Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, Here.top(h)))), term)

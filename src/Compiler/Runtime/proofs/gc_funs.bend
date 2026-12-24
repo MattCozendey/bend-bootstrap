@@ -88,7 +88,7 @@ def at.collect(k: Nat, +i: Nat, j: Nat, lt: Sp.Le(1n+j, k)) -> {Fun.at(Rt.Funs.c
 
 # the functions after Rt.collect
 def Funs.last() -> List<&2, Nt.Fun>:
-  List.append(&2, Nt.Fun, Sl.Blocks.funs(Fl.Rt.lists()), [Rt.Fun.head(), Rt.Fun.tail(), Rt.Fun.cons()])
+  List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Rt.Fun.head(), Con{Rt.Fun.tail(), Con{Rt.Fun.cons(), Rt.Funs.array()}}})
 
 def collect(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, few: Sp.Le(n, 24n)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}:
   find(Rt.Runtime.funs.of(y), Nat.add(42n, n), Rt.Fun.collect(n), fs, linked, at.left(Rt.Funs.collect(25n, 0n), n, Funs.last(), Rt.Fun.collect(n),

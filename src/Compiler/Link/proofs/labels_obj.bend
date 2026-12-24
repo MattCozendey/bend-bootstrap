@@ -176,6 +176,22 @@ def later(xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), h: Lo.Tok
       (_, h1) = h
       (_, h2) = h1
       later(rest, ts, u, tail(Tk.Tok.byte{11}, Tk.toks(rest, ts), u, later(a, Tk.B(11, Tk.toks(rest, ts)), u, h2)))
+    case Con{Em.Instr.flat_grow{}, +rest}:
+      (_, a) = h
+      (_, r) = a
+      later(rest, ts, u, r)
+    case Con{Em.Instr.flat_store{}, +rest}:
+      (_, a) = h
+      (_, b) = a
+      (_, c) = b
+      (_, r) = c
+      later(rest, ts, u, r)
+    case Con{Em.Instr.flat_load{}, +rest}:
+      (_, a) = h
+      (_, b) = a
+      (_, c) = b
+      (_, r) = c
+      later(rest, ts, u, r)
 
 # the labels of a code are those of its tokens
 def names(xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), +h: Lo.Toks.in(Tk.toks(xs, ts), u)) -> Names(xs, u):
@@ -282,6 +298,22 @@ def names(xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), +h: Lo.To
       +t3 = Tk.toks(a, t1)
       +h2 = {tail(Tk.Tok.byte{64}, t3, u, tail(Tk.Tok.byte{4}, Tk.B(64, t3), u, h)) : Lo.Toks.in(t3, u)}
       (names(a, t1, u, h2), names(rest, ts, u, tail(Tk.Tok.byte{11}, Tk.toks(rest, ts), u, later(a, t1, u, h2))))
+    case Con{Em.Instr.flat_grow{}, +rest}:
+      (_, a) = h
+      (_, r) = a
+      names(rest, ts, u, r)
+    case Con{Em.Instr.flat_store{}, +rest}:
+      (_, a) = h
+      (_, b) = a
+      (_, c) = b
+      (_, r) = c
+      names(rest, ts, u, r)
+    case Con{Em.Instr.flat_load{}, +rest}:
+      (_, a) = h
+      (_, b) = a
+      (_, c) = b
+      (_, r) = c
+      names(rest, ts, u, r)
 
 def locals(ls: Maybe<&2, U32>, -ts: List<&2, Tk.Tok>, -u: Tb.Tab(), h: Lo.Toks.in(Oj.toks.locals(ls, ts), u)) -> Lo.Toks.in(ts, u):
   match ls:

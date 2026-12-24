@@ -82,6 +82,12 @@ def knows(xs: List<&2, Em.Instr>, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Li
       knows(rest, rt, ps, l, h, o, there, g)
     case Con{Em.Instr.goto{_}, +rest}:
       knows(rest, rt, ps, l, h, o, there, g)
+    case Con{Em.Instr.flat_grow{}, +rest}:
+      knows(rest, rt, ps, l, h, o, there, g)
+    case Con{Em.Instr.flat_store{}, +rest}:
+      knows(rest, rt, ps, l, h, o, there, g)
+    case Con{Em.Instr.flat_load{}, +rest}:
+      knows(rest, rt, ps, l, h, o, there, g)
 
 def codes(fs: List<&2, Nt.Fun>, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +h: Nt.Home, +o: Ob.Obj, +there: {Nb.Parts.find(Nu.Homes(rt, ps), h) == Some{o} : Maybe<&2, Ob.Obj>}, g: Lb.Codes(Oj.Funs.put(fs), Lk.Obj.labels(o))) -> Wo.Labs(fs, Nu.Nums{rt, ps, l}):
   match fs:

@@ -181,6 +181,10 @@ def word.flag(w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), ri: Re
       K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(Nt.Wd.slot{a, c})) : U32}, f)
     case Nt.Wd.raw{+bs}:
       K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(Nt.Wd.raw{bs})) : U32}, f)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(Nt.Wd.flat{ws, pg})) : U32}, f)
+    case Nt.Wd.arr{+ax, +sx, +kx}:
+      tagged(Nt.Wd.arr{ax, sx, kx}, n, hi, lo, md, ri, {==}, True{}, {==})
 
 # the flag so far, b, and that of the word w
 def flag.and(b: Bool, +w: Nt.Wd, +hi: U32, e: {U32.and(16, hi) == Flag(Nt.Wd.is_data(w)) : U32}) -> {U32.and(Flag(b), hi) == Flag(Bool.and(b, Nt.Wd.is_data(w))) : U32}:

@@ -239,6 +239,18 @@ def reads(xs: List<&2, C.As>, +r: List<&2, Word(8n)>, +f: Nat, +ys: List<&2, Sx.
       R.then(f, C.As.bytes(Con{C.As.grow{}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.memory_grow{0}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.grow{}, rest}, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(64), L.Put(0, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.memory_grow{0}, ys, st, f, R.skip.one(Sd.Byte.from_u32(0), C.As.bytes(rest, r)), {==}),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.memory_grow{0}, ys}, st, h))
+    case Con{C.As.far_load{}, +rest}:
+      R.then(f, C.As.bytes(Con{C.As.far_load{}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.far_load{}, rest}, Nil{}), ys), st,
+        R.tok(Sd.Byte.from_u32(41), L.Put(67, L.Put(1, L.Put(0, C.As.bytes(rest, r)))), C.As.bytes(rest, r), Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys, st, f, R.skip.put(Sd.Byte.from_u32(67), L.Put(1, L.Put(0, C.As.bytes(rest, r))), C.As.bytes(rest, r), R.skip.put(Sd.Byte.from_u32(1), L.Put(0, C.As.bytes(rest, r)), C.As.bytes(rest, r), R.skip.one(Sd.Byte.from_u32(0), C.As.bytes(rest, r)))), {==}),
+        +g => reads(rest, r, g, Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys}, st, h))
+    case Con{C.As.far_store{}, +rest}:
+      R.then(f, C.As.bytes(Con{C.As.far_store{}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.far_store{}, rest}, Nil{}), ys), st,
+        R.tok(Sd.Byte.from_u32(55), L.Put(67, L.Put(1, L.Put(0, C.As.bytes(rest, r)))), C.As.bytes(rest, r), Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys, st, f, R.skip.put(Sd.Byte.from_u32(67), L.Put(1, L.Put(0, C.As.bytes(rest, r))), C.As.bytes(rest, r), R.skip.put(Sd.Byte.from_u32(1), L.Put(0, C.As.bytes(rest, r)), C.As.bytes(rest, r), R.skip.one(Sd.Byte.from_u32(0), C.As.bytes(rest, r)))), {==}),
+        +g => reads(rest, r, g, Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys}, st, h))
+    case Con{C.As.far_grow{}, +rest}:
+      R.then(f, C.As.bytes(Con{C.As.far_grow{}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.memory_grow{1}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.far_grow{}, rest}, Nil{}), ys), st,
+        R.tok(Sd.Byte.from_u32(64), L.Put(1, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.memory_grow{1}, ys, st, f, R.skip.one(Sd.Byte.from_u32(1), C.As.bytes(rest, r)), {==}),
+        +g => reads(rest, r, g, Con{Sx.Wasm.Instr.memory_grow{1}, ys}, st, h))
     case Con{C.As.call{+i}, +rest}:
       R.then(f, C.As.bytes(Con{C.As.call{i}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.call{i}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.call{i}, rest}, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(16), L.Uleb(i, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.call{i}, ys, st, f, R.skip.uleb(i, C.As.bytes(rest, r)), index(j => Sx.Wasm.Instr.call{j}, L.Uleb(i, C.As.bytes(rest, r)), i, C.As.bytes(rest, r), L.u32(i, C.As.bytes(rest, r)))),

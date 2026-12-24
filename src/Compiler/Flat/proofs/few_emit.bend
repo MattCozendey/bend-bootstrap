@@ -61,6 +61,8 @@ def Test.only(o: Nt.Test, +xs: N.Keys()) -> Data:
       N.In(xs, k)
     case Nt.Test.bits{}:
       No()
+    case Nt.Test.rel{Nt.Rel.eq{}}:
+      Unit
     case Nt.Test.rel{_}:
       No()
     case _:
@@ -80,6 +82,12 @@ def Exp.only(e: Nt.Exp, +xs: N.Keys()) -> Data:
       K.P2(Field.only(Nt.Special.of(k), xs), Exp.only(x, xs))
     case Nt.Exp.byte{_, _}:
       No()
+    case Nt.Exp.op{Nt.Op.left{}, x, _}:
+      Exp.only(x, xs)
+    case Nt.Exp.op{Nt.Op.right{}, x, _}:
+      Exp.only(x, xs)
+    case Nt.Exp.op{Nt.Op.count{}, x, _}:
+      Exp.only(x, xs)
     case Nt.Exp.op{_, _, _}:
       No()
     case Nt.Exp.if{o, x, y, a, b}:
@@ -119,6 +127,12 @@ def Ins.only(c: Nt.Ins, +xs: N.Keys()) -> Data:
     case Nt.Ins.put{_, _, _, _}:
       No()
     case Nt.Ins.grow{_, _}:
+      No()
+    case Nt.Ins.flat_grow{_, _}:
+      No()
+    case Nt.Ins.flat_set{_, _, _}:
+      No()
+    case Nt.Ins.flat_get{_, _}:
       No()
 
 # Words
@@ -185,6 +199,10 @@ def wd(w: Nt.Wd, -ps: Is(), -xs: N.Keys(), h: Wd.only(w, xs), g: O.Only(ps, xs))
     case Nt.Wd.slot{_, _}:
       g
     case Nt.Wd.raw{_}:
+      g
+    case Nt.Wd.flat{_, _}:
+      g
+    case Nt.Wd.arr{_, _, _}:
       g
 
 # Constructors
@@ -365,6 +383,8 @@ def mid(o: Nt.Test, -t: U32, -ps: Is(), -xs: N.Keys(), h: Test.only(o, xs), g: O
       g
     case Nt.Test.fwd{}:
       g
+    case Nt.Test.arr{}:
+      g
 
 def fin(o: Nt.Test, -t: U32, -ps: Is(), -xs: N.Keys(), h: Test.only(o, xs), g: O.Only(ps, xs)) -> O.Only(Em.Test.fin(o, t, ps), xs):
   match o:
@@ -410,13 +430,19 @@ def fin(o: Nt.Test, -t: U32, -ps: Is(), -xs: N.Keys(), h: Test.only(o, xs), g: O
       K.ff(O.Only(Em.Test.fin(Nt.Test.bits{}, t, ps), xs), h)
     case Nt.Test.num{_}:
       g
-    case Nt.Test.rel{r}:
-      K.ff(O.Only(Em.Test.fin(Nt.Test.rel{r}, t, ps), xs), h)
+    case Nt.Test.rel{Nt.Rel.eq{}}:
+      g
+    case Nt.Test.rel{Nt.Rel.lt{}}:
+      K.ff(O.Only(Em.Test.fin(Nt.Test.rel{Nt.Rel.lt{}}, t, ps), xs), h)
+    case Nt.Test.rel{Nt.Rel.bit{}}:
+      K.ff(O.Only(Em.Test.fin(Nt.Test.rel{Nt.Rel.bit{}}, t, ps), xs), h)
     case Nt.Test.ptr{}:
       g
     case Nt.Test.data{}:
       g
     case Nt.Test.fwd{}:
+      g
+    case Nt.Test.arr{}:
       g
 
 def second(two: Bool, -y: Is() -> Is(), -ps: Is(), -xs: N.Keys(), h: O.Only(ps, xs) -> O.Only(y(ps), xs), g: O.Only(ps, xs)) -> O.Only(Em.Second.put(two, y, ps), xs):
@@ -512,8 +538,66 @@ def exp(e: Nt.Exp, +at: Em.At, +ps: Is(), +xs: N.Keys(), +h: Exp.only(e, xs), g:
       exp(x, at, Em.Field.put(Nt.Special.of(k), i, t, ps), xs, b, field(Nt.Special.of(k), i, t, ps, xs, a, g))
     case Nt.Exp.byte{+x, +y}:
       K.ff(O.Only(Em.Exp.put(Nt.Exp.byte{x, y}, at, ps), xs), h)
-    case Nt.Exp.op{+o, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{o, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.q1{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.q1{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.succ{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.succ{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.cons{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.cons{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.snoc{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.snoc{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.to_u32{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.to_u32{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.label{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.label{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.build{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.build{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.odd{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.odd{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.data{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.data{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.prim{+p9}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.prim{p9}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.move{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.move{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.adr{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.adr{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.fwd{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.fwd{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.size{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.size{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.plus{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.plus{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.minus{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.minus{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.at{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.at{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.span{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.span{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.add{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.add{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.sub{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.sub{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.half{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.half{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.words{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.words{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.slot{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.slot{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.left{}, +x, +y}:
+      exp(x, at, Em.Op.fin(Nt.Op.left{}, Em.At.tmp(at), ps), xs, h, g)
+    case Nt.Exp.op{Nt.Op.right{}, +x, +y}:
+      exp(x, at, Em.Op.fin(Nt.Op.right{}, Em.At.tmp(at), ps), xs, h, g)
+    case Nt.Exp.op{Nt.Op.from{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.from{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.count{}, +x, +y}:
+      exp(x, at, Em.Op.fin(Nt.Op.count{}, Em.At.tmp(at), ps), xs, h, g)
+    case Nt.Exp.op{Nt.Op.arr{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.arr{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.num{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.num{}, x, y}, at, ps), xs), h)
+    case Nt.Exp.op{Nt.Op.mul{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.mul{}, x, y}, at, ps), xs), h)
     case Nt.Exp.if{+o, +x, +y, +a, +b}:
       (ho, h2) = h
       (hx, h3) = h2
@@ -666,6 +750,12 @@ def ins(c: Nt.Ins, +n: U32, +at: Em.At, +xs: N.Keys(), h: Ins.only(c, xs)) -> O.
       K.ff(O.Only(Em.Ins.put(Nt.Ins.put{a, x, e, d}, n, at), xs), h)
     case Nt.Ins.grow{+e, +d}:
       K.ff(O.Only(Em.Ins.put(Nt.Ins.grow{e, d}, n, at), xs), h)
+    case Nt.Ins.flat_grow{+e, +d}:
+      K.ff(O.Only(Em.Ins.put(Nt.Ins.flat_grow{e, d}, n, at), xs), h)
+    case Nt.Ins.flat_set{+a, +e, +d}:
+      K.ff(O.Only(Em.Ins.put(Nt.Ins.flat_set{a, e, d}, n, at), xs), h)
+    case Nt.Ins.flat_get{+e, +d}:
+      K.ff(O.Only(Em.Ins.put(Nt.Ins.flat_get{e, d}, n, at), xs), h)
 
 # the test at the start of a function that makes cells: whether there is room for them
 def Room(+r: Nat, +q: Nat, +m: Nat, +a: Nt.Ins, +c: Nt.Ins) -> Nt.Ins:

@@ -250,6 +250,17 @@ def ins(c: Nt.Ins, +k: U32, +at: Em.At, +n: Nu.Nums, +b: Bool, +g: {Lc.Imp(Lc.Ce
     case Nt.Ins.grow{+e, +c2}:
       +qs = Em.Ins.put(c2, U32.inc(k), at)
       Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, Em.Put.wrap(Con{Em.Instr.grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(k, qs))}), n, h), a => ins(c2, U32.inc(k), at, n, b, g, a))
+    case Nt.Ins.flat_get{+e, +c2}:
+      +qs = Em.Ins.put(c2, U32.inc(k), at)
+      Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, Em.Put.wrap(Con{Em.Instr.flat_load{}, Em.Put.set(k, qs)}), n, h), a => ins(c2, U32.inc(k), at, n, b, g, a))
+    case Nt.Ins.flat_set{+a0, +e, +c2}:
+      +qs = Em.Ins.put(c2, k, at)
+      +rs = {Con{Em.Instr.flat_store{}, qs} : Is()}
+      Le.then(La.Labs(a0, n), Us.Knows(Em.Exp.put(e, at, rs), n), K.P2(La.Labs(e, n), Wl.Ins.labs(c2, n)), Le.exp(a0, at, Em.Put.wrap(Em.Exp.put(e, at, rs)), n, h), a =>
+        Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, rs, n, a), d => ins(c2, k, at, n, b, g, d)))
+    case Nt.Ins.flat_grow{+e, +c2}:
+      +qs = Em.Ins.put(c2, U32.inc(k), at)
+      Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(k, qs))}), n, h), a => ins(c2, U32.inc(k), at, n, b, g, a))
     case Nt.Ins.jump{+f, +es}:
       +qs = {[Em.Instr.jump{f}] : Is()}
       K.p2.fst(Wl.Exps.labs(es, n), Us.Knows(qs, n), puts(es, at, qs, n, save(Em.At.hp(at), Em.Exp.puts(es, at, qs), n, h)))
@@ -261,6 +272,17 @@ def ins(c: Nt.Ins, +k: U32, +at: Em.At, +n: Nu.Nums, +b: Bool, +g: {Lc.Imp(Lc.Ce
       K.p2.fst(La.Labs(e, n), Unit, Le.exp(e, at, Nil{}, n, save(Em.At.hp(at), Em.Exp.put(e, at, Nil{}), n, h)))
     case Nt.Ins.trap{}:
       Unit{}
+    case Nt.Ins.flat_grow{+e, +c2}:
+      +qs = Em.Ins.put(c2, U32.inc(k), at)
+      Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, Em.Put.wrap(Con{Em.Instr.grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(k, qs))}), n, h), a => ins(c2, U32.inc(k), at, n, b, g, a))
+    case Nt.Ins.flat_set{+a0, +e, +c2}:
+      +qs = Em.Ins.put(c2, k, at)
+      +rs = {Con{Em.Instr.store{Em.Eight(i)}, qs} : Is()}
+      Le.then(La.Labs(a0, n), Us.Knows(Em.Exp.put(e, at, rs), n), K.P2(La.Labs(e, n), Wl.Ins.labs(c2, n)), Le.exp(a0, at, Em.Put.wrap(Em.Exp.put(e, at, rs)), n, h), a =>
+        Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, rs, n, a), d => ins(c2, k, at, n, b, g, d)))
+    case Nt.Ins.flat_get{+e, +c2}:
+      +qs = Em.Ins.put(c2, U32.inc(k), at)
+      Le.then(La.Labs(e, n), Us.Knows(qs, n), Wl.Ins.labs(c2, n), Le.exp(e, at, Em.Put.wrap(Con{Em.Instr.grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(k, qs))}), n, h), a => ins(c2, U32.inc(k), at, n, b, g, a))
 
 # Functions
 # ---------

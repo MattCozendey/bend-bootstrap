@@ -15,6 +15,7 @@ import ./walk_homes.bend as H
 import ./walk_bare.bend as B
 import ./walk_names.bend as N
 import ./walk_obj.bend as Wo
+import ../../Select/proofs/walks.bend as Ws
 
 # Names in Flow
 # -------------
@@ -379,6 +380,24 @@ def special.has(sp: Nt.Special, es: List<&2, Nt.Exp>, +j: N.Name(), +c: Nt.Ins, 
     case Nt.Special.none{} +es0:
       H.or.l(N.Exps.has(es0, s, k), N.Ins.has(c, s, k), g)
 
+def ctor.keep(t: Sl.Tree, +es: List<&2, Nt.Exp>, +j: N.Name(), +c: Nt.Ins, +s: Nt.Side, +k: N.Name(), h: H.True(N.Ins.has(c, s, k))) -> H.True(N.Ins.has(Sl.Ctor.ins(t, j, es, c), s, k)):
+  match t:
+    case Sl.Tree.node{}:
+      H.or.r(N.Exps.has(es, s, k), N.Ins.has(c, s, k), h)
+    case Sl.Tree.leaf{}:
+      special.keep(Nt.Special.of(j), es, j, c, s, k, h)
+    case Sl.Tree.none{}:
+      special.keep(Nt.Special.of(j), es, j, c, s, k, h)
+
+def ctor.has(t: Sl.Tree, +es: List<&2, Nt.Exp>, +j: N.Name(), +c: Nt.Ins, +s: Nt.Side, +k: N.Name(), g: H.True(N.Exps.has(es, s, k))) -> H.True(N.Ins.has(Sl.Ctor.ins(t, j, es, c), s, k)):
+  match t:
+    case Sl.Tree.node{}:
+      H.or.l(N.Exps.has(es, s, k), N.Ins.has(c, s, k), g)
+    case Sl.Tree.leaf{}:
+      special.has(Nt.Special.of(j), es, j, c, s, k, g)
+    case Sl.Tree.none{}:
+      special.has(Nt.Special.of(j), es, j, c, s, k, g)
+
 def Hold.words(es: List<&2, Nt.Exp>, f: Nt.Fn) -> List<&2, Nt.Exp>:
   match es:
     case Nil{}:
@@ -414,7 +433,7 @@ def op.keep(o: Fl.Op, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: N.Name
     case Fl.Op.con{+a, +b}:
       H.or.r(N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], s, k), N.Ins.has(c, s, k), h)
     case Fl.Op.ctor{+j, +as}:
-      special.keep(Nt.Special.of(j), Sl.Atom.exps(env, as), j, c, s, k, h)
+      ctor.keep(Sl.Tree.of(j, List.length(&2, Nt.Exp, Sl.Atom.exps(env, as))), Sl.Atom.exps(env, as), j, c, s, k, h)
     case Fl.Op.fun{+f, +as}:
       hold.keep(Sl.Atom.exps(env, as), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, c, s, k, h)
     case Fl.Op.exp{+f, +as}:
@@ -431,7 +450,7 @@ def op.has(o: Fl.Op, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: N.Name(
     case Fl.Op.con{+a, +b}:
       H.or.l(N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], s, k), N.Ins.has(c, s, k), two.exps(env, a, b, s, k, g))
     case Fl.Op.ctor{+j, +as}:
-      special.has(Nt.Special.of(j), Sl.Atom.exps(env, as), j, c, s, k, atoms.exps(as, env, s, k, g))
+      ctor.has(Sl.Tree.of(j, List.length(&2, Nt.Exp, Sl.Atom.exps(env, as))), Sl.Atom.exps(env, as), j, c, s, k, atoms.exps(as, env, s, k, g))
     case Fl.Op.fun{+f, +as}:
       hold.has(Sl.Atom.exps(env, as), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, c, s, k, {==}, N.or.map(N.Fn.is(f, s, k), Atoms.has(as, s, k), N.Fn.is(f, s, k), N.Exps.has(Sl.Atom.exps(env, as), s, k), g, q => q, q => atoms.exps(as, env, s, k, q)))
     case Fl.Op.exp{+f, +as}:
@@ -495,6 +514,10 @@ def app.has(e: Nt.Exp, +d: Bool, +x: Nt.Exp, +fr: Nt.Exp, +s: Nt.Side, +k: N.Nam
       app.else(Nt.Exp.imm{Nt.Wd.slot{a, b}}, d, x, fr, s, k, g)
     case Nt.Exp.imm{Nt.Wd.raw{+a}}:
       app.else(Nt.Exp.imm{Nt.Wd.raw{a}}, d, x, fr, s, k, g)
+    case Nt.Exp.imm{Nt.Wd.arr{+a, +b, +c}}:
+      app.else(Nt.Exp.imm{Nt.Wd.arr{a, b, c}}, d, x, fr, s, k, g)
+    case Nt.Exp.imm{Nt.Wd.flat{+a, +b}}:
+      app.else(Nt.Exp.imm{Nt.Wd.flat{a, b}}, d, x, fr, s, k, g)
     case Nt.Exp.loc{+a}:
       app.else(Nt.Exp.loc{a}, d, x, fr, s, k, g)
     case Nt.Exp.reg{+a}:
@@ -545,26 +568,76 @@ def fields.keep(n: Nat, +j: N.Name(), +e: Nt.Exp, +i: Nat, +c: Nt.Ins, +s: Nt.Si
       fields.keep(p, j, e, 1n+i, c, s, k, h)
 
 # the case of a constructor
-def arm.gen(f: Sl.Fields, e: Nt.Exp, +r: Nat, +j: N.Name(), +n: Nat, +env: Sl.Env, go: Sl.Env -> Nat -> Sl.Gen, +s: Nt.Side, +k: N.Name(), w: @+e2: Sl.Env -> @+n2: Nat -> H.True(N.Ins.has(Gen.ins(go(e2, n2)), s, k))) -> H.True(N.Ins.has(Gen.ins(Sl.Arm.gen(f, r, j, e, n, env, go)), s, k)):
-  match f e:
-    case Sl.Fields.load{} Nt.Exp.loc{+l}:
+def arm.else(+e0: Nt.Exp, +r: Nat, +j: N.Name(), +n: Nat, +env: Sl.Env, go: Sl.Env -> Nat -> Sl.Gen, +s: Nt.Side, +k: N.Name(), w: @+e2: Sl.Env -> @+n2: Nat -> H.True(N.Ins.has(Gen.ins(go(e2, n2)), s, k))) -> H.True(N.Ins.has(Gen.ins(Sl.Gen.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, j, e0, 0n, c))), s, k)):
+  with.or(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, z => Sl.Ins.fields(r, j, e0, 0n, z), False{}, s, k, w(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), +z => q => fields.keep(r, j, e0, 0n, z, s, k, q))
+
+def with.two(g0: Sl.Gen, f: Nt.Ins -> Nt.Ins, -g: Nt.Ins -> Nt.Ins, -s: Nt.Side, -k: N.Name(), h: H.True(N.Ins.has(Gen.ins(g0), s, k)), u: @+z: Nt.Ins -> H.True(N.Ins.has(z, s, k)) -> H.True(N.Ins.has(f(z), s, k)), w: @+z: Nt.Ins -> H.True(N.Ins.has(z, s, k)) -> H.True(N.Ins.has(g(z), s, k))) ->
+  H.True(N.Ins.has(Gen.ins(Sl.Gen.with(Sl.Gen.with(g0, 0n, f), 0n, g)), s, k)):
+  match g0:
+    case Sl.Gen{+c, _}:
+      w(f(c), u(c, h))
+
+def bind.has(e: Nt.Exp, +n: Nat, go: Nat -> Nat -> Sl.Gen, f: Nat -> Nat -> Nt.Ins -> Nt.Ins, +s: Nt.Side, +k: N.Name(), w: @+l: Nat -> @+n2: Nat -> H.True(N.Ins.has(Gen.ins(go(l, n2)), s, k)),
+  up: @+l: Nat -> @+n2: Nat -> @+z: Nt.Ins -> H.True(N.Ins.has(z, s, k)) -> H.True(N.Ins.has(f(l, n2, z), s, k))) -> H.True(N.Ins.has(Gen.ins(Sl.Exp.bind(e, n, l => n2 => Sl.Gen.with(go(l, n2), 0n, z => f(l, n2, z)))), s, k)):
+  match e:
+    case Nt.Exp.loc{+l}:
+      with.or(go(l, n), 0n, z => f(l, n, z), False{}, s, k, w(l, n), +z => q => up(l, n, z, q))
+    case Nt.Exp.imm{+a}:
+      with.two(go(n, 1n+n), z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.imm{a}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => H.or.r(N.Exp.has(Nt.Exp.imm{a}, s, k), N.Ins.has(z, s, k), q))
+    case Nt.Exp.reg{+a}:
+      with.two(go(n, 1n+n), z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.reg{a}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => H.or.r(N.Exp.has(Nt.Exp.reg{a}, s, k), N.Ins.has(z, s, k), q))
+    case Nt.Exp.load{+a, +b}:
+      with.two(go(n, 1n+n), z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.load{a, b}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => H.or.r(N.Exp.has(Nt.Exp.load{a, b}, s, k), N.Ins.has(z, s, k), q))
+    case Nt.Exp.field{+a, +b, +c}:
+      with.two(go(n, 1n+n), z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.field{a, b, c}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => H.or.r(N.Exp.has(Nt.Exp.field{a, b, c}, s, k), N.Ins.has(z, s, k), q))
+    case Nt.Exp.byte{+a, +b}:
+      with.two(go(n, 1n+n), z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.byte{a, b}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => H.or.r(N.Exp.has(Nt.Exp.byte{a, b}, s, k), N.Ins.has(z, s, k), q))
+    case Nt.Exp.op{+a, +b, +c}:
+      with.two(go(n, 1n+n), z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.op{a, b, c}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => H.or.r(N.Exp.has(Nt.Exp.op{a, b, c}, s, k), N.Ins.has(z, s, k), q))
+    case Nt.Exp.if{+a, +b, +c, +p, +o}:
+      with.two(go(n, 1n+n), z => f(n, 1n+n, z), z => Nt.Ins.let{Nt.Exp.if{a, b, c, p, o}, z}, s, k, w(n, 1n+n), +z => q => up(n, 1n+n, z, q), +z => q => H.or.r(N.Exp.has(Nt.Exp.if{a, b, c, p, o}, s, k), N.Ins.has(z, s, k), q))
+
+def arm.gen(f: Sl.Fields, t: Sl.Tree, e: Nt.Exp, +r: Nat, +j: N.Name(), +n: Nat, +env: Sl.Env, go: Sl.Env -> Nat -> Sl.Gen, +s: Nt.Side, +k: N.Name(), w: @+e2: Sl.Env -> @+n2: Nat -> H.True(N.Ins.has(Gen.ins(go(e2, n2)), s, k))) -> H.True(N.Ins.has(Gen.ins(Sl.Arm.gen(f, t, r, j, e, n, env, go)), s, k)):
+  match f t e:
+    case Sl.Fields.load{} Sl.Tree.node{} +e0:
+      bind.has(e0, n, +l => +n2 => go(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), +l => +n2 => c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}}, s, k,
+        +l => +n2 => w(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), +l => +n2 => +z => q => q)
+    case Sl.Fields.load{} Sl.Tree.leaf{} +e0:
+      bind.has(e0, n, +l => +n2 => go(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), +l => +n2 => c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c}, s, k,
+        +l => +n2 => w(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), +l => +n2 => +z => q => q)
+    case Sl.Fields.let{} Sl.Tree.node{} +e0:
+      bind.has(e0, n, +l => +n2 => go(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), +l => +n2 => c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}}, s, k,
+        +l => +n2 => w(Sl.Env.with([Nt.Exp.loc{n2}, Nt.Exp.loc{1n+n2}], env), 2n+n2), +l => +n2 => +z => q => q)
+    case Sl.Fields.let{} Sl.Tree.leaf{} +e0:
+      bind.has(e0, n, +l => +n2 => go(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), +l => +n2 => c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], c}, s, k,
+        +l => +n2 => w(Sl.Env.snoc(env, Nt.Exp.loc{n2}), 1n+n2), +l => +n2 => +z => q => q)
+    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.loc{+l}:
       w(Sl.Env.with(Sl.Exp.loads(r, l, 0n), env), n)
-    case Sl.Fields.load{} Nt.Exp.imm{+a}:
-      with.or(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, z => Sl.Ins.fields(r, j, Nt.Exp.imm{a}, 0n, z), False{}, s, k, w(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), +z => q => fields.keep(r, j, Nt.Exp.imm{a}, 0n, z, s, k, q))
-    case Sl.Fields.load{} Nt.Exp.reg{+a}:
-      with.or(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, z => Sl.Ins.fields(r, j, Nt.Exp.reg{a}, 0n, z), False{}, s, k, w(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), +z => q => fields.keep(r, j, Nt.Exp.reg{a}, 0n, z, s, k, q))
-    case Sl.Fields.load{} Nt.Exp.load{+a, +b}:
-      with.or(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, z => Sl.Ins.fields(r, j, Nt.Exp.load{a, b}, 0n, z), False{}, s, k, w(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), +z => q => fields.keep(r, j, Nt.Exp.load{a, b}, 0n, z, s, k, q))
-    case Sl.Fields.load{} Nt.Exp.field{+a, +b, +c}:
-      with.or(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, z => Sl.Ins.fields(r, j, Nt.Exp.field{a, b, c}, 0n, z), False{}, s, k, w(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), +z => q => fields.keep(r, j, Nt.Exp.field{a, b, c}, 0n, z, s, k, q))
-    case Sl.Fields.load{} Nt.Exp.byte{+a, +b}:
-      with.or(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, z => Sl.Ins.fields(r, j, Nt.Exp.byte{a, b}, 0n, z), False{}, s, k, w(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), +z => q => fields.keep(r, j, Nt.Exp.byte{a, b}, 0n, z, s, k, q))
-    case Sl.Fields.load{} Nt.Exp.op{+a, +b, +c}:
-      with.or(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, z => Sl.Ins.fields(r, j, Nt.Exp.op{a, b, c}, 0n, z), False{}, s, k, w(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), +z => q => fields.keep(r, j, Nt.Exp.op{a, b, c}, 0n, z, s, k, q))
-    case Sl.Fields.load{} Nt.Exp.if{+a, +b, +c, +p, +o}:
-      with.or(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, z => Sl.Ins.fields(r, j, Nt.Exp.if{a, b, c, p, o}, 0n, z), False{}, s, k, w(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), +z => q => fields.keep(r, j, Nt.Exp.if{a, b, c, p, o}, 0n, z, s, k, q))
-    case Sl.Fields.let{} +e0:
-      with.or(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, z => Sl.Ins.fields(r, j, e0, 0n, z), False{}, s, k, w(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), +z => q => fields.keep(r, j, e0, 0n, z, s, k, q))
+    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.imm{+a}:
+      arm.else(Nt.Exp.imm{a}, r, j, n, env, go, s, k, w)
+    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.reg{+a}:
+      arm.else(Nt.Exp.reg{a}, r, j, n, env, go, s, k, w)
+    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.load{+a, +b}:
+      arm.else(Nt.Exp.load{a, b}, r, j, n, env, go, s, k, w)
+    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.field{+a, +b, +c}:
+      arm.else(Nt.Exp.field{a, b, c}, r, j, n, env, go, s, k, w)
+    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.byte{+a, +b}:
+      arm.else(Nt.Exp.byte{a, b}, r, j, n, env, go, s, k, w)
+    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.op{+a, +b, +c}:
+      arm.else(Nt.Exp.op{a, b, c}, r, j, n, env, go, s, k, w)
+    case Sl.Fields.load{} Sl.Tree.none{} Nt.Exp.if{+a, +b, +c, +p, +o}:
+      arm.else(Nt.Exp.if{a, b, c, p, o}, r, j, n, env, go, s, k, w)
+    case Sl.Fields.let{} Sl.Tree.none{} +e0:
+      arm.else(e0, r, j, n, env, go, s, k, w)
+
+def exp.seen(t: Sl.Tree, +e: Nt.Exp, +s: Nt.Side, +k: N.Name(), h: H.True(N.Exp.has(e, s, k))) -> H.True(N.Exp.has(Sl.Exp.seen(t, e), s, k)):
+  match t:
+    case Sl.Tree.none{}:
+      h
+    case Sl.Tree.leaf{}:
+      h
+    case Sl.Tree.node{}:
+      h
 
 # a code with a name is not stuck
 def stuck.no(o: Fl.Code, -b: Bool, -x: Bool, +s: Nt.Side, +k: N.Name(), h: H.True(Code.has(o, s, k)), i: H.True(x)) -> H.True(Bool.and(Bool.not(Bool.and(Sl.Code.is_stuck(o), b)), x)):
@@ -690,9 +763,9 @@ def gen.has(c: Fl.Code, +env: Sl.Env, +fr: Nt.Exp, +n: Nat, +s: Nt.Side, +k: N.N
         +e => +env2 => +n2 => x => or.or(Sl.Code.gen(h, env2, fr, n2), Sl.Code.gen(m, env2, fr, n2), c1 => c2 => Nt.Ins.if{Nt.Test.num{t}, e, Sl.Exp.any(), c1, c2}, N.Exp.has(e, s, k), s, k, N.or.map(Atom.has(a, s, k), Bool.or(Code.has(h, s, k), Code.has(m, s, k)), N.Exp.has(e, s, k), Bool.or(N.Ins.has(Gen.ins(Sl.Code.gen(h, env2, fr, n2)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env2, fr, n2)), s, k)), g, x, q => N.or.map(Code.has(h, s, k), Code.has(m, s, k), N.Ins.has(Gen.ins(Sl.Code.gen(h, env2, fr, n2)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env2, fr, n2)), s, k), q, y => gen.has(h, env2, fr, n2, s, k, y), y => gen.has(m, env2, fr, n2, s, k, y))),
         +c1 => +c2 => q => q))
     case Fl.Code.arm{+a, +j, +r, +h, +o, +m}:
-      or3.any(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), r, j, Sl.Atom.exp(env, a), n, env, e2 => n2 => Sl.Code.gen(h, e2, fr, n2)), Sl.Code.gen(o, env, fr, n), Sl.Code.gen(m, env, fr, n), c1 => c2 => c3 => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r), j, r, Sl.Atom.exp(env, a), c1, c2, c3), x => y => z => Bool.or(N.Exp.has(Sl.Atom.exp(env, a), s, k), Bool.or(x, Bool.or(Bool.and(Bool.not(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r)), y), z))), s, k,
-        N.or.map(Atom.has(a, s, k), Bool.or(Code.has(h, s, k), Bool.or(Code.has(o, s, k), Code.has(m, s, k))), N.Exp.has(Sl.Atom.exp(env, a), s, k), Bool.or(N.Ins.has(Gen.ins(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), r, j, Sl.Atom.exp(env, a), n, env, e2 => n2 => Sl.Code.gen(h, e2, fr, n2))), s, k), Bool.or(Bool.and(Bool.not(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r)), N.Ins.has(Gen.ins(Sl.Code.gen(o, env, fr, n)), s, k)), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, n)), s, k))), g, q => atom.exp(a, env, s, k, q), q => N.or.map(Code.has(h, s, k), Bool.or(Code.has(o, s, k), Code.has(m, s, k)), N.Ins.has(Gen.ins(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), r, j, Sl.Atom.exp(env, a), n, env, e2 => n2 => Sl.Code.gen(h, e2, fr, n2))), s, k), Bool.or(Bool.and(Bool.not(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r)), N.Ins.has(Gen.ins(Sl.Code.gen(o, env, fr, n)), s, k)), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, n)), s, k)), q, y => arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Atom.exp(env, a), r, j, n, env, e2 => n2 => Sl.Code.gen(h, e2, fr, n2), s, k, +e2 => +n2 => gen.has(h, e2, fr, n2, s, k, y)), y => N.or.map(Code.has(o, s, k), Code.has(m, s, k), Bool.and(Bool.not(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r)), N.Ins.has(Gen.ins(Sl.Code.gen(o, env, fr, n)), s, k)), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, n)), s, k), y, +x => stuck.no(o, Sl.Code.is_without(Sl.Arm.reach(Sl.Fields.of(Nt.Special.of(j))), m, a, j, r), N.Ins.has(Gen.ins(Sl.Code.gen(o, env, fr, n)), s, k), s, k, x, gen.has(o, env, fr, n, s, k, x)), x => gen.has(m, env, fr, n, s, k, x)))),
-        +c1 => +c2 => +c3 => q => arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r), j, r, Sl.Atom.exp(env, a), c1, c2, c3, s, k, q))
+      or3.any(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, Sl.Atom.exp(env, a), n, env, e2 => n2 => Sl.Code.gen(h, e2, fr, n2)), Sl.Code.gen(o, env, fr, n), Sl.Code.gen(m, env, fr, n), c1 => c2 => c3 => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r), j, r, Sl.Exp.seen(Sl.Tree.named(j), Sl.Atom.exp(env, a)), c1, c2, c3), x => y => z => Bool.or(N.Exp.has(Sl.Exp.seen(Sl.Tree.named(j), Sl.Atom.exp(env, a)), s, k), Bool.or(x, Bool.or(Bool.and(Bool.not(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r)), y), z))), s, k,
+        N.or.map(Atom.has(a, s, k), Bool.or(Code.has(h, s, k), Bool.or(Code.has(o, s, k), Code.has(m, s, k))), N.Exp.has(Sl.Exp.seen(Sl.Tree.named(j), Sl.Atom.exp(env, a)), s, k), Bool.or(N.Ins.has(Gen.ins(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, Sl.Atom.exp(env, a), n, env, e2 => n2 => Sl.Code.gen(h, e2, fr, n2))), s, k), Bool.or(Bool.and(Bool.not(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r)), N.Ins.has(Gen.ins(Sl.Code.gen(o, env, fr, n)), s, k)), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, n)), s, k))), g, q => exp.seen(Sl.Tree.named(j), Sl.Atom.exp(env, a), s, k, atom.exp(a, env, s, k, q)), q => N.or.map(Code.has(h, s, k), Bool.or(Code.has(o, s, k), Code.has(m, s, k)), N.Ins.has(Gen.ins(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), r, j, Sl.Atom.exp(env, a), n, env, e2 => n2 => Sl.Code.gen(h, e2, fr, n2))), s, k), Bool.or(Bool.and(Bool.not(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r)), N.Ins.has(Gen.ins(Sl.Code.gen(o, env, fr, n)), s, k)), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, n)), s, k)), q, y => arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, r), Sl.Atom.exp(env, a), r, j, n, env, e2 => n2 => Sl.Code.gen(h, e2, fr, n2), s, k, +e2 => +n2 => gen.has(h, e2, fr, n2, s, k, y)), y => N.or.map(Code.has(o, s, k), Code.has(m, s, k), Bool.and(Bool.not(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r)), N.Ins.has(Gen.ins(Sl.Code.gen(o, env, fr, n)), s, k)), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, n)), s, k), y, +x => stuck.no(o, Sl.Code.is_without(Sl.Arm.reach(Sl.Fields.of(Nt.Special.of(j))), m, a, j, r), N.Ins.has(Gen.ins(Sl.Code.gen(o, env, fr, n)), s, k), s, k, x, gen.has(o, env, fr, n, s, k, x)), x => gen.has(m, env, fr, n, s, k, x)))),
+        +c1 => +c2 => +c3 => q => arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), o, m, a, j, r), j, r, Sl.Exp.seen(Sl.Tree.named(j), Sl.Atom.exp(env, a)), c1, c2, c3, s, k, q))
     case Fl.Code.ret{+a}:
       H.or.l(N.Exp.has(Sl.Atom.exp(env, a), s, k), Bool.or(N.Exp.has(fr, s, k), False{}), atom.exp(a, env, s, k, g))
     case Fl.Code.eval{+a}:
@@ -738,13 +811,73 @@ def way.has(w: Fl.Way, +f: Nt.Fn, +n: Nat, +c: Fl.Code, +s: Nt.Side, +k: N.Name(
       +env = Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{0n}, 1n, 2n))
       gen.fun(Sl.Code.gen(c, env, Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n), f, 2n, s, k, gen.has(c, env, Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, s, k, h))
 
-def blocks.has(bs: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), h: H.True(Blocks.has(bs, s, k))) -> H.True(N.Funs.has(Sl.Blocks.funs(bs), s, k)):
-  match bs:
-    case Nil{}:
+# the step for flat arrays keeps the names of the code after it
+def walk.has(t: Sl.Walk, +c: Nt.Ins, +d: Nt.Ins, +s: Nt.Side, +k: N.Name(), h: H.True(N.Ins.has(c, s, k)), g: H.True(N.Ins.has(d, s, k))) -> H.True(N.Ins.has(Sl.Walk.fast(t, c, d), s, k)):
+  match t:
+    case Sl.Walk.none{}:
       h
-    case Con{Fl.Block{+f, +w, +n, +c}, +rest}:
-      N.or.map(Code.has(c, s, k), Blocks.has(rest, s, k), N.Fun.has(Sl.Block.fun(Fl.Block{f, w, n, c}), s, k), N.Funs.has(Sl.Blocks.funs(rest), s, k), h, q => way.has(w, f, n, c, s, k, q), q => blocks.has(rest, s, k, q))
+    case Sl.Walk.size{}:
+      h
+    case Sl.Walk.get{}:
+      h
+    case Sl.Walk.set{}:
+      H.or.r(Bool.or(N.Ins.has(d, s, k), False{}), N.Ins.has(c, s, k), h)
+    case Sl.Walk.new{}:
+      H.or.l(N.Ins.has(c, s, k), Bool.or(N.Ins.has(d, s, k), False{}), h)
+
+def gen.two(g1: Sl.Gen, g2: Sl.Gen, +t: Sl.Walk, +f: Nt.Fn, +n: Nat, +s: Nt.Side, +k: N.Name(), h: H.True(N.Ins.has(Gen.ins(g1), s, k)), g: H.True(N.Ins.has(Gen.ins(g2), s, k))) -> H.True(N.Fun.has(Sl.Gen.fun(Sl.Gen.or(g1, g2, i => j => Sl.Walk.fast(t, i, j)), f, n), s, k)):
+  match g1 g2:
+    case Sl.Gen{+c, +m} Sl.Gen{+d, +l}:
+      fun.of(Nat.max(m, l), f, n, Sl.Walk.fast(t, c, d), s, k, walk.has(t, c, d, s, k, h, g))
+
+def or.none(a: Bool, h: H.True(Bool.or(a, False{}))) -> H.True(a):
+  match a:
+    case True{}:
+      h
+    case False{}:
+      h
+
+def fast.has(+t: Sl.Walk, b: Fl.Block, +s: Nt.Side, +k: N.Name(), +h: H.True(Blocks.has([b], s, k))) -> H.True(N.Fun.has(Sl.Fun.fast(t, b), s, k)):
+  match b:
+    case Fl.Block{+f, _, +n, +c}:
+      +env = Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{}))
+      +g = or.none(Code.has(c, s, k), h)
+      gen.two(Sl.Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, env, Nt.Exp.loc{n}, Nat.add(Sl.Walk.binds(t), 1n+n)), t, f, 1n+n, s, k, gen.has(c, env, Nt.Exp.loc{n}, 1n+n, s, k, g), gen.has(c, env, Nt.Exp.loc{n}, Nat.add(Sl.Walk.binds(t), 1n+n), s, k, g))
+
+def block.has(b: Fl.Block, +s: Nt.Side, +k: N.Name(), h: H.True(Blocks.has([b], s, k))) -> H.True(N.Fun.has(Sl.Block.fun(b), s, k)):
+  match b:
+    case Fl.Block{+f, +w, +n, +c}:
+      way.has(w, f, n, c, s, k, or.none(Code.has(c, s, k), h))
+
+def made.has(+t: Sl.Walk, -h: Nt.Home, -all: List<&2, Fl.Block>, +b: Fl.Block, -f: Nt.Fun, m: Ws.Made(t, h, all, b, f), +s: Nt.Side, +k: N.Name(), g: H.True(Blocks.has([b], s, k))) -> H.True(N.Fun.has(f, s, k)):
+  match m:
+    case Inl{e}:
+      %Equal.sym(Nt.Fun, f, Sl.Block.fun(b), e) : H.True(N.Fun.has(_, s, k))
+      block.has(b, s, k, g)
+    case Inr{(_, (_, e))}:
+      %Equal.sym(Nt.Fun, f, Sl.Fun.fast(t, b), e) : H.True(N.Fun.has(_, s, k))
+      fast.has(t, b, s, k, g)
+
+def one.has(b: Fl.Block, +rest: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), h: H.True(Blocks.has(Con{b, rest}, s, k))) -> H.True(Bool.or(Blocks.has([b], s, k), Blocks.has(rest, s, k))):
+  match b:
+    case Fl.Block{_, _, _, +c}:
+      N.or.map(Code.has(c, s, k), Blocks.has(rest, s, k), Bool.or(Code.has(c, s, k), False{}), Blocks.has(rest, s, k), h, q => H.or.l(Code.has(c, s, k), False{}, q), q => q)
+
+def each.has(bs: List<&2, Fl.Block>, fs: List<&2, Nt.Fun>, +t: Sl.Walk, -h: Nt.Home, -all: List<&2, Fl.Block>, m: Ws.Each(t, h, all, bs, fs), +s: Nt.Side, +k: N.Name(), g: H.True(Blocks.has(bs, s, k))) -> H.True(N.Funs.has(fs, s, k)):
+  match bs fs:
+    case Nil{} Nil{}:
+      g
+    case Con{+b, +r} Con{+f, +q}:
+      (x, y) = m
+      N.or.map(Blocks.has([b], s, k), Blocks.has(r, s, k), N.Fun.has(f, s, k), N.Funs.has(q, s, k), one.has(b, r, s, k, g), z => made.has(t, h, all, b, f, x, s, k, z), z => each.has(r, q, t, h, all, y, s, k, z))
+    case Nil{} Con{+f, +q}:
+      Empty.absurd(H.True(N.Funs.has(Con{f, q}, s, k)), m)
+    case Con{+b, +r} Nil{}:
+      Empty.absurd(H.True(N.Funs.has(Nil{}, s, k)), m)
+
+def blocks.has(+bs: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), h: H.True(Blocks.has(bs, s, k))) -> H.True(N.Funs.has(Sl.Home.funs(bs), s, k)):
+  each.has(bs, Sl.Home.funs(bs), Sl.Home.walk(Sl.Blocks.home(bs)), Sl.Blocks.home(bs), bs, Ws.funs.are(bs), s, k, h)
 
 # FACT: a home that blocks name is one that their object names
-def obj.has(+bs: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), +b: H.True(B.Blocks.are_bare(bs)), h: H.True(Bp.Homes.has(Bp.Blocks.homes(bs), Nt.Home.def{s, k}))) -> H.True(N.Funs.has(Sl.Blocks.funs(bs), s, k)):
+def obj.has(+bs: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), +b: H.True(B.Blocks.are_bare(bs)), h: H.True(Bp.Homes.has(Bp.Blocks.homes(bs), Nt.Home.def{s, k}))) -> H.True(N.Funs.has(Sl.Home.funs(bs), s, k)):
   blocks.has(bs, s, k, (%blocks.homes(bs, s, k, b) : H.True(_); h))

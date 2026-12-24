@@ -137,8 +137,10 @@ def Hp.up.holds(y, fine, q, max, m, r, g, new, old, live, t, d, xs, holds, size,
 # Stores and states
 # -----------------
 
-def Hp.store(y, q, max, m, r, g, new, old, live, a, w, le):
-  %Equal.sym(Bool, Nt.Mem.has(a, Hp.Eng.pages(g)), True{}, has.end(a, Sp.Regs.end(r), Hp.Eng.pages(g), ended(y, q, max, r, g, new, old, live), K.lt.le(a, Sp.Regs.end(r), le))) :
+def Hp.store(y, q, max, m, r, g, new, old, live, a, w, le, no):
+  %Equal.sym(Bool, Bool.and(Nt.Mem.has(a, Hp.Eng.pages(g)), Bool.not(Nat.is_eq(a, Nt.Flat.at()))), True{},
+    K.and.i(Nt.Mem.has(a, Hp.Eng.pages(g)), Bool.not(Nat.is_eq(a, Nt.Flat.at())), has.end(a, Sp.Regs.end(r), Hp.Eng.pages(g), ended(y, q, max, r, g, new, old, live), K.lt.le(a, Sp.Regs.end(r), le)),
+      (%Equal.sym(Bool, Nat.is_eq(a, Nt.Flat.at()), False{}, no) : {Bool.not(_) == True{} : Bool}; {==} : {Bool.not(Nat.is_eq(a, Nt.Flat.at())) == True{} : Bool}))) :
     {Nt.State.store.if(_, a, w, m, Sp.Regs.words(r), Hp.Eng.pages(g), Hp.Eng.max(g), Hp.Eng.oks(g)) == Some{Hp.State.of(Nt.Mem.put([w], m, a), r, g)} : Maybe<&2, Nt.State>}
   {==}
 

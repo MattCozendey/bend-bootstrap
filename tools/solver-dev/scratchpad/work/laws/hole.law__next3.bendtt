@@ -1,0 +1,2 @@
+law__next3 : ∀x0 : Color -> {(Color.next (Color.next (Color.next x0))) == x0 : Color} =
+  λ{}

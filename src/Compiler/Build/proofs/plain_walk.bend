@@ -52,7 +52,7 @@ def Blocks(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> List<&2, Fl.Block>
       Pl.Plain.blocks(s, Nv.Sigs.of(all), Tab(s, all, k, v), Cf.core(k, v))
 
 def Obj(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> Ob.Obj:
-  Ob.Obj.of(Sl.Blocks.funs(Blocks(all, s, d)))
+  Ob.Obj.of(Sl.Home.funs(Blocks(all, s, d)))
 
 # Sums
 # ----

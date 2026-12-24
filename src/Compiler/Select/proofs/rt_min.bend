@@ -53,14 +53,14 @@ def Tested(+v: Fl.Val, +w: Nt.Wd, qs: List<&2, Bk.Quan>) -> Data:
     case Con{+q, rest}:
       Gc.And({Nt.Test.run(Nt.Test.lab{El.Quan.name(q)}, w, Nt.Wd.none{}) == Some{Sv.Is.lab(v, El.Quan.name(q))} : Maybe<&2, Bool>}, Tested(v, w, rest))
 
-def tested.at(qs: List<&2, Bk.Quan>, +v: Fl.Val, +j: Nat, +term: Ss.T(Fl.Val.is_term(v))) -> Tested(v, Sv.Tree.word(Re.Tree.of(v), j), qs):
+def tested.at(qs: List<&2, Bk.Quan>, +v: Fl.Val, +j: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v))) -> Tested(v, Sv.Tree.word(Re.Tree.of(v), j), qs):
   match qs:
     case Nil{}:
       Unit{}
     case Con{+q, +rest}:
       (Sv.test.lab(v, El.Quan.name(q), j, Nt.Wd.none{}, term), tested.at(rest, v, j, term))
 
-def tested(+qs: List<&2, Bk.Quan>, +v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), e: Hp.Ex(Nat, j => {w == Sv.Tree.word(Re.Tree.of(v), j) : Nt.Wd})) -> Tested(v, w, qs):
+def tested(+qs: List<&2, Bk.Quan>, +v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), e: Hp.Ex(Sv.Ad, j => {w == Sv.Tree.word(Re.Tree.of(v), j) : Nt.Wd})) -> Tested(v, w, qs):
   (+j, ew) = e
   %Equal.sym(Nt.Wd, w, Sv.Tree.word(Re.Tree.of(v), j), ew) : Tested(v, _, qs)
   tested.at(qs, v, j, term)

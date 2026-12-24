@@ -161,8 +161,8 @@ def parts.read(-m: Sp.Made, -t: Nm.Trie<Bk.Def>, +own: Ob.Obj, +ps: List<&2, Nu.
 def made.sized(m: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Ob.Obj, e: {Sp.Def.obj(kn, s, m) == Some{o} : Maybe<&2, Ob.Obj>}) -> So.Bodies.sized(Lk.Obj.bodies(o)):
   match m:
     case Some{+d}:
-      %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Blocks.funs(Bp.Def.blocks(kn, s, d))), Wp.obj.blocks(kn, s, d, o, e)) : So.Bodies.sized(Lk.Obj.bodies(_))
-      So.bodies.sized(Ob.Obj.of(Sl.Blocks.funs(Bp.Def.blocks(kn, s, d))), So.of.sized(Sl.Blocks.funs(Bp.Def.blocks(kn, s, d))))
+      %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), Wp.obj.blocks(kn, s, d, o, e)) : So.Bodies.sized(Lk.Obj.bodies(_))
+      So.bodies.sized(Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), So.of.sized(Sl.Home.funs(Bp.Def.blocks(kn, s, d))))
     case None{}:
       Wp.none.some(So.Bodies.sized(Lk.Obj.bodies(o)), o, e)
 

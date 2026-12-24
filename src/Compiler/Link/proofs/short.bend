@@ -54,3 +54,6 @@ def small(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +
 
 def bit(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Fin(p, Em.Is.set(0, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Fg.Bit(H.lo(H.W64(hx, lx))), st):
   Pc.frag(p, Em.Is.set(0, ps), ps, [Fg.Fr.as{C.As.i64{0, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.op{C.Op.wrap{}}}, Fg.Fr.as{C.As.i32{1}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Fg.Bit(H.lo(H.W64(hx, lx)))}, st}, h, l, r, {==}, {==})
+
+def arr(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Fin(p, Em.Is.arr(ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, U32.is_eq(U32.shrn(hx, 29n), 6), st):
+  Pc.frag(p, Em.Is.arr(ps), ps, [Fg.Fr.as{C.As.i64{0, 61}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.i64{0, 6}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{U32.is_eq(U32.shrn(hx, 29n), 6)}, st}, h, l, r, {==}, {==})

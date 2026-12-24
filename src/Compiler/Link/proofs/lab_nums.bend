@@ -67,6 +67,13 @@ def first.small(+h: U32) -> {U32.is_lt(First(h), 67108863) == True{} : Bool}:
       W.cmp.cat(24n, 8n, low(h), W.ones(24n), Mark(), WCon{True{}, WCon{True{}, Word.zero(6n)}})) : {Cmp.is_lt(_) == True{} : Bool}
   {==}
 
+# FACT: it is less than 3 * 2^24, the least kind of a flat array
+def first.flat(+h: U32) -> {U32.is_lt(First(h), 50331648) == True{} : Bool}:
+  %Equal.sym(U32, First(h), Two(low(h), Mark()), first.is(h)) : {U32.is_lt(_, 50331648) == True{} : Bool}
+  %Equal.sym(Cmp, Word.cmp(32n, W.cat(24n, 8n, low(h), Mark()), W.cat(24n, 8n, Word.zero(24n), WCon{True{}, WCon{True{}, Word.zero(6n)}})), W.seq(Word.cmp(8n, Mark(), WCon{True{}, WCon{True{}, Word.zero(6n)}}), Word.cmp(24n, low(h), Word.zero(24n))),
+      W.cmp.cat(24n, 8n, low(h), Word.zero(24n), Mark(), WCon{True{}, WCon{True{}, Word.zero(6n)}})) : {Cmp.is_lt(_) == True{} : Bool}
+  {==}
+
 # FACT: it is not one of the 64 of the runtime
 def first.big(+h: U32) -> {U32.is_le(64, First(h)) == True{} : Bool}:
   %Equal.sym(U32, First(h), Two(low(h), Mark()), first.is(h)) : {U32.is_le(64, _) == True{} : Bool}
@@ -153,6 +160,10 @@ def second.low(+j: Nat, +h: {N.fits(24n, j) == True{} : Bool}) -> {U32.is_lt(Sec
   %Equal.sym(Cmp, Word.cmp(32n, W.cat(25n, 7n, a, Word.zero(7n)), W.cat(25n, 7n, Word.zero(25n), WCon{True{}, Word.zero(6n)})), W.seq(Word.cmp(7n, Word.zero(7n), WCon{True{}, Word.zero(6n)}), Word.cmp(25n, a, Word.zero(25n))),
       W.cmp.cat(25n, 7n, a, Word.zero(25n), Word.zero(7n), WCon{True{}, Word.zero(6n)})) : {Cmp.is_lt(_) == True{} : Bool}
   {==}
+
+# FACT: it is less than the least kind of a flat array
+def second.flat(+j: Nat, h: {N.fits(24n, j) == True{} : Bool}) -> {U32.is_lt(Second(j), 50331648) == True{} : Bool}:
+  Q.lt.trans(Second(j), 33554432, 50331648, second.low(j, h), {==})
 
 # FACT: it is less than 2^26 - 1
 def second.small(+j: Nat, +h: {N.fits(24n, j) == True{} : Bool}) -> {U32.is_lt(Second(j), 67108863) == True{} : Bool}:

@@ -65,6 +65,12 @@ def seen(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +x: Nat, +e: Le(Lc.Last(c, n, m)
     case Nt.Ins.trap{}:
       Equal.cong(U32, Em.Seen, z => Em.Seen{z, b}, U32.max(U32.from_nat(n), U32.from_nat(m)), U32.from_nat(Nat.max(n, m)),
         Lc.max(n, m, N.fits.le(32n, n, x, K.le.trans(n, Nat.max(n, m), x, Lc.max.l(n, m), e), f), N.fits.le(32n, m, x, K.le.trans(m, Nat.max(n, m), x, Lc.max.r(n, m), e), f)))
+    case Nt.Ins.flat_grow{_, +c2}:
+      seen(c2, 1n+n, m, b, x, e, f)
+    case Nt.Ins.flat_set{_, _, +c2}:
+      seen(c2, n, m, b, x, e, f)
+    case Nt.Ins.flat_get{_, +c2}:
+      seen(c2, 1n+n, m, b, x, e, f)
 
 # Constants
 # ---------

@@ -312,6 +312,25 @@ def small.if(b: Bool, +ls: Lk.Labels, +k: List<&2, Word(8n)>, +f: Few(ls)) -> {U
     case False{}:
       small.other(La.Mem(Lk.Labels.others(ls), k), ls, k, f, {==})
 
+# Not one of a flat array
+# -----------------------
+
+def flat.other(b: Bool, +ls: Lk.Labels, +k: List<&2, Word(8n)>, +f: Few(ls), +e: {La.Mem(Lk.Labels.others(ls), k) == b : Bool}) -> {U32.is_lt(Lk.Label.index(Lk.Labels.others(ls), k, 64), 50331648) == True{} : Bool}:
+  match b:
+    case True{}:
+      %Equal.sym(U32, Lk.Label.index(Lk.Labels.others(ls), k, 64), Ln.Second(At(Lk.Labels.others(ls), k)), second.is(ls, k, e)) : {U32.is_lt(_, 50331648) == True{} : Bool}
+      Ln.second.flat(At(Lk.Labels.others(ls), k), at.fits(Lk.Labels.others(ls), k, e, f))
+    case False{}:
+      %Equal.sym(U32, Lk.Label.index(Lk.Labels.others(ls), k, 64), 0, index.none(Lk.Labels.others(ls), k, 64, e)) : {U32.is_lt(_, 50331648) == True{} : Bool}
+      {==}
+
+def flat.if(b: Bool, +ls: Lk.Labels, +k: List<&2, Word(8n)>, +f: Few(ls)) -> {U32.is_lt(Number(b, ls, k), 50331648) == True{} : Bool}:
+  match b:
+    case True{}:
+      Ln.first.flat(Nm.Name.hash(k))
+    case False{}:
+      flat.other(La.Mem(Lk.Labels.others(ls), k), ls, k, f, {==})
+
 # Not one of the runtime's
 # ------------------------
 
@@ -379,6 +398,9 @@ def few.run(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, fits: {Lk.Linked.fits(Nb.Parts.
 
 def Nb.a_label_has_a_small_number(rt, ps, new, fits, k):
   small.if(Is(Kinds(rt, ps), k), Kinds(rt, ps), k, few(rt, ps, fits))
+
+def below(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +k: List<&2, Word(8n)>) -> {U32.is_lt(Nb.Num.label(Nb.Parts.linked(rt, ps), k), 50331648) == True{} : Bool}:
+  flat.if(Is(Kinds(rt, ps), k), Kinds(rt, ps), k, few(rt, ps, fits))
 
 def Nb.a_used_label_has_its_number(rt, ps, new, fits, h, o, k, there, uses):
   %Equal.sym(Lk.Labels, Kinds(rt, ps), La.Run(Fi.Program.ops(rt, ps)), Fi.first.labels(rt, ps)) : {U32.is_le(64, Lk.Label.number(Nm.Name.hash(k), k, _)) == True{} : Bool}

@@ -1,0 +1,2 @@
+ln3149 : ∀x0 : (Opt -Nat) -> (Opt -K3149) =
+  λx0 => (llen -(Pr -K3149 -Nat) x0)

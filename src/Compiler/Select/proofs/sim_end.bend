@@ -183,9 +183,9 @@ def Pt.run(x: Ss.Fix, p: Sp.Pt, n: Nat, i: Nt.Ins) -> Nt.Res:
       Nt.Ins.run(n, i, ls, Ss.Here.state(h), Ss.Fix.fs(x))
 
 # enough steps for a code that calls a helper
-def Code.steps() -> Nat:
-  1n+Ss.Helper.steps()
+def Code.steps(+x: Ss.Fix) -> Nat:
+  1n+Gc.Steps(Ss.Fix.max(x))
 
 # the code c does at the point p what Flow does
 def Sim(+x: Ss.Fix, +n: Nat, +c: Fl.Code, +p: Sp.Pt) -> Data:
-  Ss.Ends(x, Code.steps(), 1n, n, Pt.step(p, c), Pt.run(x, p, n, Pt.code(p, c)))
+  Ss.Ends(x, Code.steps(x), 1n, n, Pt.step(p, c), Pt.run(x, p, n, Pt.code(p, c)))

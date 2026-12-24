@@ -20,6 +20,10 @@ import ./bytes.bend as By
 import ./bytes_spec.bend as Bs
 import ./slim.bend as Sm
 import ./spec.bend as Sp
+import ./plain.bend as Pl
+import ./plain_each.bend as Pe
+import ../../Object/impl.bend as Ob
+import ../../Select/impl.bend as Sl
 import ./weight_place.bend as Pc
 import ./weight_spec.bend as Ws
 import ./weight_kit.bend as Kt
@@ -310,7 +314,18 @@ def total.le(takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<
     case False{} _:
       run.le(sg, ns, k, T, v)
 
+# each block gives one function of its own
+def funs.load(+a: List<&2, Fl.Block>, +b: List<&2, Fl.Block>, +c: List<&2, Fl.Block>, +n: Nat, +ea: Pe.Same(a), +eb: Pe.Same(b), +ec: Pe.Same(c), h: Le(Nat.add(Load(a), Nat.add(Load(b), Load(c))), n)) ->
+  Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n):
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(a), Sl.Blocks.each(a), ea) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(_)), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n)
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(b), Sl.Blocks.each(b), eb) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(_)), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n)
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(c), Sl.Blocks.each(c), ec) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(b))), Pl.Obj.load(Ob.Obj.of(_)))), n)
+  h
+
 def Sp.weight(sg, ns, d):
   match d:
-    case Bk.Def{+k, +T, +v, _}:
-      total.le(Nv.Term.is_fun(v), Nv.Term.arity(v), sg, ns, ns, k, T, v)
+    case Bk.Def{+k, +T, +v, +o}:
+      +d0 = {Bk.Def{k, T, v, o} : Bk.Def}
+      funs.load(Pl.Plain.blocks(Nt.Side.call{}, sg, ns, d0), Pl.Plain.blocks(Nt.Side.value{}, sg, ns, d0), Pl.Plain.blocks(Nt.Side.tree{}, sg, ns, d0), Nat.mul(64n, Pl.Def.nodes(d0)),
+        Pe.plain(Nt.Side.call{}, sg, ns, d0), Pe.plain(Nt.Side.value{}, sg, ns, d0), Pe.plain(Nt.Side.tree{}, sg, ns, d0),
+        total.le(Nv.Term.is_fun(v), Nv.Term.arity(v), sg, ns, ns, k, T, v))

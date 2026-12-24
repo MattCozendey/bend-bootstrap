@@ -325,12 +325,12 @@ def mat.fit(-n: Nat, +k: N.Key(), +c: Cd.Code, +d: Cd.Code, -xs: N.Keys(), +m1: 
   (d1, d2) = g
   ((hk, (c1, d1)), L.le.both(F.Code.funs(c), m1, F.Code.funs(d), m2, c2, d2))
 
-def case.fit(-n: Nat, +k: N.Key(), -r: Nat, +c: Cd.Code, +d: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, hk: N.In(xs, k), hf: E.Field.only(Nt.Special.of(k), xs), h: Fit(c, xs, m1), g: Fit(d, xs, m2)) -> Fit(Cd.Code.case{Cd.Atom.loc{n}, k, r, c, d}, xs, Nat.add(m1, m2)):
+def case.fit(-n: Nat, +k: N.Key(), -r: Nat, +c: Cd.Code, +d: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, hk: N.In(xs, k), hf: S.Arm.only(k, xs), h: Fit(c, xs, m1), g: Fit(d, xs, m2)) -> Fit(Cd.Code.case{Cd.Atom.loc{n}, k, r, c, d}, xs, Nat.add(m1, m2)):
   (c1, c2) = h
   (d1, d2) = g
   ((hk, (hf, (c1, d1))), L.le.both(F.Code.funs(c), m1, F.Code.funs(d), m2, c2, d2))
 
-def mat.code(+me: Me(), o: Nv.Mode, +k: N.Key(), +ds: Pends(), +sh: Mask(), +ch: Cd.Code, +sm: Mask(), +cm: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, +q: S.Quans(xs), hk: N.In(xs, k), hf: E.Field.only(Nt.Special.of(k), xs), h: Fit(ch, xs, m1), g: Fit(cm, xs, m2)) ->
+def mat.code(+me: Me(), o: Nv.Mode, +k: N.Key(), +ds: Pends(), +sh: Mask(), +ch: Cd.Code, +sm: Mask(), +cm: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, +q: S.Quans(xs), hk: N.In(xs, k), hf: S.Arm.only(k, xs), h: Fit(ch, xs, m1), g: Fit(cm, xs, m2)) ->
   Fit(Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), xs, Nat.add(m1, m2)):
   match o:
     case Nv.Mode.one{}:

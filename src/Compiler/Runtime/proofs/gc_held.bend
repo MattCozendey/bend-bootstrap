@@ -76,6 +76,10 @@ def plain.quiet(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Quiet(w):
       K.ff(Quiet(Nt.Wd.slot{x, z}), h)
     case Nt.Wd.raw{+x}:
       K.ff(Quiet(Nt.Wd.raw{x}), h)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff(Quiet(Nt.Wd.flat{ws, pg}), h)
+    case Nt.Wd.arr{+ax, +sx, +kx}:
+      ({==}, {==})
 
 def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Plain(lo, hi, w):
   match w:
@@ -117,6 +121,10 @@ def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : 
       K.ff(Plain(lo, hi, Nt.Wd.slot{x, z}), h)
     case Nt.Wd.raw{+x}:
       K.ff(Plain(lo, hi, Nt.Wd.raw{x}), h)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff(Plain(lo, hi, Nt.Wd.flat{ws, pg}), h)
+    case Nt.Wd.arr{+ax, +sx, +kx}:
+      ({==}, Unit{})
 
 def ptr.quiet(-t: Nt.Cell, -d: Bool, -w: Nt.Wd, h: Sigma<Nat, a => {w == Nt.Wd.ptr{t, d, a} : Nt.Wd}>) -> Quiet(w):
   (a, e) = h

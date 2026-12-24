@@ -11,6 +11,8 @@ import ../../Flow/impl.bend as Fl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_keep.bend as Hk
+import ../../Runtime/proofs/arr_spec.bend as A
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./turn_spec.bend as Ts
@@ -177,6 +179,54 @@ def stays.at(x: Gc.Tree, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +m: L
         stays.at(z, new, old, m, n, stay, K.and.l(Ts.Tree.is_free(z), Ts.Tree.is_free(xs), no), Gc.At.word{Nt.Mem.get(m, a)}, Unit{}, hz) : Gc.Holds(z, n, new, old, Nt.Mem.get(n, a))),
         stays.at(xs, new, old, m, n, stay, K.and.r(Ts.Tree.is_free(z), Ts.Tree.is_free(xs), no), Gc.At.list{1n+a}, Hk.words.rest(k, m, n, a, s), ht))
 
-# LAW: a word holds a tree without a frame still when the words of the cells stay
-def stays(+x: Gc.Tree, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, stay: Stay(new, old, m, n), no: Free(x), +w: Nt.Wd, h: Gc.Holds(x, m, new, old, w)) -> Gc.Holds(x, n, new, old, w):
-  stays.at(x, new, old, m, n, stay, no, Gc.At.word{w}, Unit{}, h)
+def cell.other(t: Nt.Cell, -d: Bool, -e: Bool, -xs: Gc.Tree, -ys: Gc.Tree, f: Free(xs) -> Free(ys), h: Free(Gc.Tree.cell{t, d, xs})) -> Free(Gc.Tree.cell{t, e, ys}):
+  match t:
+    case Nt.Cell.ctor{_, _}:
+      f(h)
+    case Nt.Cell.pair{_}:
+      f(h)
+    case Nt.Cell.con{}:
+      f(h)
+    case Nt.Cell.fun{}:
+      f(h)
+    case Nt.Cell.exp{}:
+      f(h)
+    case Nt.Cell.frame{}:
+      K.ff(Free(Gc.Tree.cell{Nt.Cell.frame{}, e, ys}), h)
+
+# a tree with a flat array in the place of a cell has no frame either
+def rep.free(+ds: List<&2, A.Blk>, x: Gc.Tree, y: Gc.Tree, h: Free(x), r: A.Rep(ds, x, y)) -> Free(y):
+  match x y:
+    case _ Gc.Tree.leaf{_}:
+      {==}
+    case _ Gc.Tree.nil{}:
+      {==}
+    case Gc.Tree.con{+z, +xs} Gc.Tree.con{+w, +ys}:
+      (r1, r2) = r
+      +no = {h : Free(Gc.Tree.con{z, xs})}
+      K.and.i(Ts.Tree.is_free(w), Ts.Tree.is_free(ys), rep.free(ds, z, w, K.and.l(Ts.Tree.is_free(z), Ts.Tree.is_free(xs), no), r1), rep.free(ds, xs, ys, K.and.r(Ts.Tree.is_free(z), Ts.Tree.is_free(xs), no), r2))
+    case Gc.Tree.leaf{_} Gc.Tree.con{_, _}:
+      match r:
+    case Gc.Tree.cell{_, _, _} Gc.Tree.con{_, _}:
+      match r:
+    case Gc.Tree.nil{} Gc.Tree.con{_, _}:
+      match r:
+    case Gc.Tree.cell{+t, +d, +xs} Gc.Tree.cell{+u, +e, +ys}:
+      (a, (_, r2)) = r
+      %a : Free(Gc.Tree.cell{_, e, ys})
+      cell.other(t, d, e, xs, ys, no => rep.free(ds, xs, ys, no, r2), h)
+    case Gc.Tree.leaf{_} Gc.Tree.cell{_, _, _}:
+      match r:
+    case Gc.Tree.con{_, _} Gc.Tree.cell{_, _, _}:
+      match r:
+    case Gc.Tree.nil{} Gc.Tree.cell{_, _, _}:
+      match r:
+
+# LAW: a word holds a tree without a frame still when the words of the cells stay, and so do the
+# flat arrays
+def stays(+x: Gc.Tree, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +stay: Stay(new, old, m, n), +flat: {Nt.Mem.get(n, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, +no: Free(x), +w: Nt.Wd, h: Ah.Holds(x, m, new, old, w)) -> Ah.Holds(x, n, new, old, w):
+  match h:
+    case Inl{p}:
+      Inl{stays.at(x, new, old, m, n, stay, no, Gc.At.word{w}, Unit{}, p)}
+    case Inr{Tuple{+ds, Tuple{dir, Tuple{+y, Tuple{+r, p}}}}}:
+      Inr{(ds, (Ah.dir.of.move(m, n, ds, flat, dir), (y, (r, stays.at(y, new, old, m, n, stay, rep.free(ds, x, y, no, r), Gc.At.word{w}, Unit{}, p)))))}

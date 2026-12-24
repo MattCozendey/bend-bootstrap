@@ -74,23 +74,32 @@ def fix.none(-x: Ss.Fix, -y: Nat, -k: Nat, +p: Nat, +o: Nt.Test, +ex: Nt.Exp, +u
       Inr{Inl{((0n, {==}), Inl{(s,
         Sr.run.fix.call(p, o, ex, Sl.Exp.any(), ex, u, [ex], d, ls, Ss.Here.state(h), fs, [w], Nt.Res.ret{Nt.Wd.none{}, s}, Sn.test.one(h, o, ex, ls, w, False{}, g, q), exps.one(h, ex, ls, w, g), r))})}}
 
-def short.lt(+p: Nat, l: Gc.Lt(p, Ss.Helper.steps())) -> Gc.Lt(1n+p, Sn.Code.steps()):
+def lt.more(a: Nat, b: Nat, +c: Nat, h: Gc.Lt(a, b)) -> Gc.Lt(a, Nat.add(b, c)):
+  match a b:
+    case 0n +b0:
+      K.le.lt(0n, Nat.add(b0, c), K.le.trans(1n, b0, Nat.add(b0, c), K.lt.le(0n, b0, h), K.le.add(b0, c)))
+    case 1n+(+p) 1n+q:
+      lt.more(p, q, c, h)
+    case 1n+(+p) 0n:
+      K.lt.zero(Gc.Lt(1n+p, Nat.add(0n, c)), 1n+p, h)
+
+def short.lt(+x: Ss.Fix, +p: Nat, l: Gc.Lt(p, Ss.Helper.steps(x))) -> Gc.Lt(1n+p, Sn.Code.steps(x)):
   l
 
 # there are not enough steps for the function u
-def fix.more(-x: Ss.Fix, -k: Nat, +p: Nat, -t: Fl.Step, +o: Nt.Test, +ex: Nt.Exp, +u: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>, +w: Nt.Wd,
+def fix.more(+x: Ss.Fix, -k: Nat, +p: Nat, -t: Fl.Step, +o: Nt.Test, +ex: Nt.Exp, +u: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>, +w: Nt.Wd,
   +g: {Nt.State.exp(Ss.Here.state(h), ex, ls) == Some{w} : Maybe<&2, Nt.Wd>}, q: {Nt.Test.run(o, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>},
-  b: Ss.Ends.more(Ss.Helper.steps(), p, Gc.Fn.run(p, Nt.Fn.rt{u}, [w], Ss.Here.state(h), fs))) ->
-  Ss.Ends(x, Sn.Code.steps(), k, 1n+p, t, Nt.Ins.run(1n+p, Nt.Ins.fix{o, ex, Sl.Exp.any(), ex, u, [ex], d}, ls, Ss.Here.state(h), fs)):
+  b: Ss.Ends.more(Ss.Helper.steps(x), p, Gc.Fn.run(p, Nt.Fn.rt{u}, [w], Ss.Here.state(h), fs))) ->
+  Ss.Ends(x, Sn.Code.steps(x), k, 1n+p, t, Nt.Ins.run(1n+p, Nt.Ins.fix{o, ex, Sl.Exp.any(), ex, u, [ex], d}, ls, Ss.Here.state(h), fs)):
   match b:
     case Tuple{r, l}:
-      Sn.ends.more(x, Sn.Code.steps(), k, 1n+p, t, Nt.Ins.run(1n+p, Nt.Ins.fix{o, ex, Sl.Exp.any(), ex, u, [ex], d}, ls, Ss.Here.state(h), fs),
-        Sr.run.fix.call(p, o, ex, Sl.Exp.any(), ex, u, [ex], d, ls, Ss.Here.state(h), fs, [w], Nt.Res.more{}, Sn.test.one(h, o, ex, ls, w, False{}, g, q), exps.one(h, ex, ls, w, g), r), short.lt(p, l))
+      Sn.ends.more(x, Sn.Code.steps(x), k, 1n+p, t, Nt.Ins.run(1n+p, Nt.Ins.fix{o, ex, Sl.Exp.any(), ex, u, [ex], d}, ls, Ss.Here.state(h), fs),
+        Sr.run.fix.call(p, o, ex, Sl.Exp.any(), ex, u, [ex], d, ls, Ss.Here.state(h), fs, [w], Nt.Res.more{}, Sn.test.one(h, o, ex, ls, w, False{}, g, q), exps.one(h, ex, ls, w, g), r), short.lt(x, p, l))
 
 # the test that needs a call has no steps for it
-def fix.zero(-x: Ss.Fix, -k: Nat, -t: Fl.Step, +o: Nt.Test, +ex: Nt.Exp, +u: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>, +w: Nt.Wd,
+def fix.zero(+x: Ss.Fix, -k: Nat, -t: Fl.Step, +o: Nt.Test, +ex: Nt.Exp, +u: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>, +w: Nt.Wd,
   +g: {Nt.State.exp(Ss.Here.state(h), ex, ls) == Some{w} : Maybe<&2, Nt.Wd>}, q: {Nt.Test.run(o, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) ->
-  Ss.Ends(x, Sn.Code.steps(), k, 0n, t, Nt.Ins.run(0n, Nt.Ins.fix{o, ex, Sl.Exp.any(), ex, u, [ex], d}, ls, Ss.Here.state(h), fs)):
-  Sn.ends.more(x, Sn.Code.steps(), k, 0n, t, Nt.Ins.run(0n, Nt.Ins.fix{o, ex, Sl.Exp.any(), ex, u, [ex], d}, ls, Ss.Here.state(h), fs),
+  Ss.Ends(x, Sn.Code.steps(x), k, 0n, t, Nt.Ins.run(0n, Nt.Ins.fix{o, ex, Sl.Exp.any(), ex, u, [ex], d}, ls, Ss.Here.state(h), fs)):
+  Sn.ends.more(x, Sn.Code.steps(x), k, 0n, t, Nt.Ins.run(0n, Nt.Ins.fix{o, ex, Sl.Exp.any(), ex, u, [ex], d}, ls, Ss.Here.state(h), fs),
     Sr.res.fix(Nt.State.test(Ss.Here.state(h), o, ex, Sl.Exp.any(), ls), False{}, Nt.State.exp(Ss.Here.state(h), ex, ls), w => Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), Ss.Here.state(h), fs), u => Nt.Res.more{},
       Sn.test.one(h, o, ex, ls, w, False{}, g, q)), {==})

@@ -28,16 +28,16 @@ def fuel.one(+n: Nat, +p: Nat, np: {n == 1n+p : Nat}) -> Rd.Fuel(n, 1n, p):
   %Equal.sym(Nat, n, 1n+p, np) : Rd.Fuel(_, 1n, p)
   (K.le.lt(p, 1n+p, K.le.refl(p)), K.le.refl(1n+p))
 
-def few.steps(+n: Nat, e: {n == 0n : Nat}) -> Gc.Lt(n, Sn.Code.steps()):
-  %Equal.sym(Nat, n, 0n, e) : Gc.Lt(_, Sn.Code.steps())
+def few.steps(+x: Ss.Fix, +n: Nat, e: {n == 0n : Nat}) -> Gc.Lt(n, Sn.Code.steps(x)):
+  %Equal.sym(Nat, n, 0n, e) : Gc.Lt(_, Sn.Code.steps(x))
   {==}
 
 # c goes over into the call d
 def pass(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +d: Ss.Call, +r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, rank: Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)),
-  words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), Nat.add(17n, Rd.Call.words(c))), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(), 1n, n, c, r):
+  words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), Nat.add(17n, Rd.Call.words(c))), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   match mk:
     case Inl{Tuple{+n0, more}}:
-      Inr{Inr{Inl{(more, few.steps(n, n0))}}}
+      Inr{Inr{Inl{(more, few.steps(x, n, n0))}}}
     case Inr{Tuple{+p, Tuple{+np, +is2}}}:
       Inr{Inr{Inr{Inr{Inr{(d, (p, (e, (rank, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2))))))}}}}}
 
@@ -47,27 +47,27 @@ def run.none(+bs: List<&2, Fl.Block>, +t: Fl.Step, +s: Fl.State, e: {t == Fl.Ste
 
 # Flow goes from c to the state s, which calls d
 def next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, +d: Ss.Call, +r: Nt.Res, e1: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
-  words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(), 1n, n, c, r):
+  words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   match mk:
     case Inl{Tuple{+n0, more}}:
-      Inr{Inr{Inl{(more, few.steps(n, n0))}}}
+      Inr{Inr{Inl{(more, few.steps(x, n, n0))}}}
     case Inr{Tuple{+p, Tuple{+np, +is2}}}:
       Inr{Inr{Inr{Inr{Inl{(0n, (s, (d, (p, (run.none(Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s, e1), (e2, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2))))))))}}}}}
 
 # both are stuck
-def halt(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +r: Nt.Res, +s: Nt.State, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.stuck{} : Fl.Step}, g: {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}) -> Rd.Round(x, Sn.Code.steps(), 1n, n, c, r):
+def halt(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +r: Nt.Res, +s: Nt.State, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.stuck{} : Fl.Step}, g: {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   Inr{Inl{((0n, (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.stuck{}, e) : {Fl.State.run(0n, Ss.Fix.bs(x), _) == Fl.Step.stuck{} : Fl.Step}; {==})), Inl{(s, g)})}}
 
 # Flow is wrong at once, or after one step
-def wrong(+x: Ss.Fix, +n: Nat, +c: Ss.Call, -r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.wrong{} : Fl.Step}) -> Rd.Round(x, Sn.Code.steps(), 1n, n, c, r):
+def wrong(+x: Ss.Fix, +n: Nat, +c: Ss.Call, -r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.wrong{} : Fl.Step}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   Inl{(0n, (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.wrong{}, e) : {Fl.State.run(0n, Ss.Fix.bs(x), _) == Fl.Step.wrong{} : Fl.Step}; {==}))}
 
-def wrong.next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, -r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, g: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Rd.Round(x, Sn.Code.steps(), 1n, n, c, r):
+def wrong.next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, -r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, g: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   Inl{(1n, (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.next{s}, e) : {Fl.State.run(1n, Ss.Fix.bs(x), _) == Fl.Step.wrong{} : Fl.Step};
     %Equal.sym(Fl.Step, Fl.State.step(Ss.Fix.bs(x), s), Fl.Step.wrong{}, g) : {Fl.State.run(0n, Ss.Fix.bs(x), _) == Fl.Step.wrong{} : Fl.Step}; {==}))}
 
-def same(+x: Ss.Fix, +n: Nat, +c: Ss.Call, -r: Nt.Res, -q: Nt.Res, g: {r == q : Nt.Res}, h: Rd.Round(x, Sn.Code.steps(), 1n, n, c, q)) -> Rd.Round(x, Sn.Code.steps(), 1n, n, c, r):
-  %Equal.sym(Nt.Res, r, q, g) : Rd.Round(x, Sn.Code.steps(), 1n, n, c, _)
+def same(+x: Ss.Fix, +n: Nat, +c: Ss.Call, -r: Nt.Res, -q: Nt.Res, g: {r == q : Nt.Res}, h: Rd.Round(x, Sn.Code.steps(x), 1n, n, c, q)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
+  %Equal.sym(Nt.Res, r, q, g) : Rd.Round(x, Sn.Code.steps(x), 1n, n, c, _)
   h
 
 # What Flow does

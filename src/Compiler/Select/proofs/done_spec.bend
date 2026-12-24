@@ -18,6 +18,7 @@ import ../../Flow/spec.bend as Fs
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_val.bend as Sv
@@ -76,17 +77,18 @@ def Here.past(h: Ss.Here, a: Nat) -> Data:
     case Ss.Here{_, r, _, _, _}:
       Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a)
 
-# in the memory m the cells of h are as they were, and so are the k words at the address a
+# in the memory m the cells of h are as they were, and so are the k words at the address a; the
+# flat arrays are good
 def Here.keeps(h: Ss.Here, +m: List<&2, Nt.Wd>, +a: Nat, +k: Nat) -> Data:
   match h:
-    case Ss.Here{+m0, _, _, +new, +old}:
-      Gc.And(Hp.Keeps(m0, new, old, m, new, old), {Hp.Mem.words(k, m, a) == Hp.Mem.words(k, m0, a) : List<&2, Nt.Wd>})
+    case Ss.Here{+m0, _, +g, +new, +old}:
+      Gc.And(Ah.Keeps(m0, new, old, m, new, old), Gc.And({Hp.Mem.words(k, m, a) == Hp.Mem.words(k, m0, a) : List<&2, Nt.Wd>}, Ah.Flats(m, Hp.Eng.max(g))))
 
 # the fields of the constructor v are in the words from the address a on
 def Here.fields(h: Ss.Here, v: Fl.Val, +m: List<&2, Nt.Wd>, a: Nat) -> Data:
   match h v:
     case Ss.Here{_, _, _, +new, +old} Fl.Val.ctor{_, vs}:
-      Gc.Holds.list(Re.Val.tree(vs, True{}), m, new, old, a)
+      Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, a)
     case _ _:
       Unit
 
@@ -111,13 +113,13 @@ law strict:
   for +past: Here.past(h, a)
   for +k: Nat
   for +n: Nat
-  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(), n, Ss.Helper.run(x, n, Rt.Rt.strict(), [w], h)),
-    Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({Ss.Helper.run(x, n, Rt.Rt.strict(), [w], h) == Nt.Res.ret{Sv.Val.word(Val.strict(v), Rt.Strict.fields()), Ss.Here.state(Here.with(h, m))} : Nt.Res},
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Rt.Rt.strict(), [w], h)),
+    Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({Ss.Helper.run(x, n, Rt.Rt.strict(), [w], h) == Nt.Res.ret{Sv.Val.cell(Val.strict(v), Rt.Strict.fields()), Ss.Here.state(Here.with(h, m))} : Nt.Res},
       Gc.And(Here.keeps(h, m, a, k), Here.fields(h, Val.strict(v), m, Rt.Strict.fields())))))
 
 # enough steps for Rt.byte
-def Byte.steps() -> Nat:
-  128n
+def Byte.steps(+x: Ss.Fix) -> Nat:
+  Nat.add(64n, Ss.Helper.steps(x))
 
 # LAW: Rt.byte gives the byte that v is, or none
 law byte:
@@ -135,7 +137,7 @@ law byte:
   for +past: Here.past(h, a)
   for +k: Nat
   for +n: Nat
-  Gc.Alt(Ss.Ends.more(Byte.steps(), n, Ss.Helper.run(x, n, Rt.Rt.byte(), [w], h)),
+  Gc.Alt(Ss.Ends.more(Byte.steps(x), n, Ss.Helper.run(x, n, Rt.Rt.byte(), [w], h)),
     Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({Ss.Helper.run(x, n, Rt.Rt.byte(), [w], h) == Nt.Res.ret{Byte.word(Val.byte(v)), Ss.Here.state(Here.with(h, m))} : Nt.Res}, Here.keeps(h, m, a, k))))
 
 # The end
@@ -161,7 +163,7 @@ def Done.steps(max: Nat, v: Fl.Val) -> Nat:
 def Here.next(h: Ss.Here, z: Gc.Tree) -> Data:
   match h:
     case Ss.Here{+m, r, _, +new, +old}:
-      Gc.Holds(z, m, new, old, Gc.Regs.next(r))
+      Ah.Holds(z, m, new, old, Gc.Regs.next(r))
 
 # the run r ends the turn as Flow does, with t. After a request the heap is there for the next
 # turn, and Reg.next holds the function that takes the answer

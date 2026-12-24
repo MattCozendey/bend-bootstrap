@@ -58,6 +58,12 @@ def Ins.room(c: Nt.Ins, +n: Nat, +l: Ad.Lim, +hp: Bool) -> Bool:
       Ins.room(c2, n, l, hp)
     case Nt.Ins.grow{_, c2}:
       Lim.at(l, n) && Ins.room(c2, 1n+n, l, hp)
+    case Nt.Ins.flat_get{_, c2}:
+      Lim.at(l, n) && Ins.room(c2, 1n+n, l, hp)
+    case Nt.Ins.flat_set{_, _, c2}:
+      Ins.room(c2, n, l, hp)
+    case Nt.Ins.flat_grow{_, c2}:
+      Lim.at(l, n) && Ins.room(c2, 1n+n, l, hp)
     case _:
       True{}
 
@@ -81,6 +87,12 @@ def Ins.binds(c: Nt.Ins) -> Nat:
     case Nt.Ins.put{_, _, _, c2}:
       Ins.binds(c2)
     case Nt.Ins.grow{_, c2}:
+      1n+Ins.binds(c2)
+    case Nt.Ins.flat_get{_, c2}:
+      1n+Ins.binds(c2)
+    case Nt.Ins.flat_set{_, _, c2}:
+      Ins.binds(c2)
+    case Nt.Ins.flat_grow{_, c2}:
       1n+Ins.binds(c2)
     case _:
       0n
@@ -352,3 +364,35 @@ def code(c: Nt.Ins, +t: U32, +hp: Em.Hp, +n: Nat, +cx: Ad.Cx, +fs: List<&2, Nt.F
       Ad.whole.of(Em.Hp.save(hp, s), cx, Ad.then(Em.Hp.save(hp, s), s, Nil{}, Nil{}, Nil{}, [True{}], cx, Ce.save(hp, s, Nil{}, cx, Ex.ok.hp(at, cx, n, h), Ex.ok.regs(at, cx, n, h)), Ex.put(e, at, Nil{}, Nil{}, cx, n, h, v)))
     case Nt.Ins.trap{}:
       ({==}, ({==}, ({==}, {==})))
+    case Nt.Ins.flat_grow{+e, +c2}:
+      +at = {Em.At{t, hp} : Em.At}
+      +k = Ad.Cx.l(cx)
+      +l = Ce.Hp.is_local(hp)
+      +lc = Ex.ok.locals(at, cx, n, h)
+      +q = Em.Ins.put(c2, U32.from_nat(1n+n), at)
+      +s = Em.Put.set(U32.from_nat(n), q)
+      +z = Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, s)})
+      +lt = K.and.l(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)
+      Ad.whole.bind(Em.Exp.put(e, at, z), U32.from_nat(n), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(e, at, z), z, s, Nil{}, [True{}], [True{}], cx, Ex.put(e, at, z, Nil{}, cx, n, h, K.and.l(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)), ({==}, ({==}, ({==}, (0n, {==}))))), new(n, cx, lc, lt),
+        code(c2, t, hp, 1n+n, cx, fs, ds, d, w, step(t, hp, hp, cx, n, 1n+n, h, Ex.ok.hp(at, cx, n, h), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)))
+    case Nt.Ins.flat_set{+a, +e, +c2}:
+      +at = {Em.At{t, hp} : Em.At}
+      +k = Ad.Cx.l(cx)
+      +l = Ce.Hp.is_local(hp)
+      +lc = Ex.ok.locals(at, cx, n, h)
+      +q = Em.Ins.put(c2, U32.from_nat(n), at)
+      +s = {Con{Em.Instr.flat_store{}, q} : Is()}
+      +z = Em.Exp.put(e, at, s)
+      Ad.whole.add(Em.Exp.put(a, at, Em.Put.wrap(z)), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(a, at, Em.Put.wrap(z)), Em.Put.wrap(z), q, Nil{}, [True{}], Nil{}, cx, Ex.put(a, at, Em.Put.wrap(z), Nil{}, cx, n, h, K.and.l(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v))), Ad.then(Em.Put.wrap(z), z, q, [True{}], [False{}], Nil{}, cx, ({==}, ({==}, ({==}, (0n, {==})))), Ad.then(z, s, q, [False{}], [True{}, False{}], Nil{}, cx, Ex.put(e, at, s, [False{}], cx, n, h, K.and.r(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v))), ({==}, ({==}, ({==}, (0n, {==}))))))),
+        code(c2, t, hp, n, cx, fs, ds, d, w, h, g, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), r))
+    case Nt.Ins.flat_get{+e, +c2}:
+      +at = {Em.At{t, hp} : Em.At}
+      +k = Ad.Cx.l(cx)
+      +l = Ce.Hp.is_local(hp)
+      +lc = Ex.ok.locals(at, cx, n, h)
+      +q = Em.Ins.put(c2, U32.from_nat(1n+n), at)
+      +s = Em.Put.set(U32.from_nat(n), q)
+      +z = Em.Put.wrap(Con{Em.Instr.flat_load{}, s})
+      +lt = K.and.l(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)
+      Ad.whole.bind(Em.Exp.put(e, at, z), U32.from_nat(n), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(e, at, z), z, s, Nil{}, [True{}], [True{}], cx, Ex.put(e, at, z, Nil{}, cx, n, h, K.and.l(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)), ({==}, ({==}, ({==}, (0n, {==}))))), new(n, cx, lc, lt),
+        code(c2, t, hp, 1n+n, cx, fs, ds, d, w, step(t, hp, hp, cx, n, 1n+n, h, Ex.ok.hp(at, cx, n, h), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)))

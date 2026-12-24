@@ -283,6 +283,10 @@ type As is Data:
   As.load8{}
   As.store8{}
   As.grow{}
+  # 8 bytes of the second memory, the arrays', at the address on the stack; its growth
+  As.far_load{}
+  As.far_store{}
+  As.far_grow{}
   # call the function f; go on with it: its number is below 2^27 and takes 4 bytes
   # when long; go on with the function whose number is on the stack, of the type t
   As.call{f: U32}
@@ -353,6 +357,12 @@ def As.bytes(xs: List<&2, As>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
       L.Put(60, L.Put(0, L.Put(0, As.bytes(rest, r))))
     case Con{As.grow{}, rest}:
       L.Put(64, L.Put(0, As.bytes(rest, r)))
+    case Con{As.far_load{}, rest}:
+      L.Put(41, L.Put(67, L.Put(1, L.Put(0, As.bytes(rest, r)))))
+    case Con{As.far_store{}, rest}:
+      L.Put(55, L.Put(67, L.Put(1, L.Put(0, As.bytes(rest, r)))))
+    case Con{As.far_grow{}, rest}:
+      L.Put(64, L.Put(1, As.bytes(rest, r)))
     case Con{As.call{f}, rest}:
       L.Put(16, L.Uleb(f, As.bytes(rest, r)))
     case Con{As.tail{long, f}, rest}:
@@ -373,6 +383,10 @@ def arg8(o: U32) -> Sx.Wasm.Memarg:
 
 def arg1() -> Sx.Wasm.Memarg:
   Sx.Wasm.Memarg{0, 0, H.W64(0, 0)}
+
+# 8 bytes of the second memory
+def arg.far() -> Sx.Wasm.Memarg:
+  Sx.Wasm.Memarg{1, 3, H.W64(0, 0)}
 
 # the instructions of the code xs, then k
 def As.code(xs: List<&2, As>, k: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
@@ -413,6 +427,12 @@ def As.code(xs: List<&2, As>, k: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.In
       Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, arg1()}, As.code(rest, k)}
     case Con{As.grow{}, rest}:
       Con{Sx.Wasm.Instr.memory_grow{0}, As.code(rest, k)}
+    case Con{As.far_load{}, rest}:
+      Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, arg.far()}, As.code(rest, k)}
+    case Con{As.far_store{}, rest}:
+      Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, arg.far()}, As.code(rest, k)}
+    case Con{As.far_grow{}, rest}:
+      Con{Sx.Wasm.Instr.memory_grow{1}, As.code(rest, k)}
     case Con{As.call{f}, rest}:
       Con{Sx.Wasm.Instr.call{f}, As.code(rest, k)}
     case Con{As.tail{_, f}, rest}:

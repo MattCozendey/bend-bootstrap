@@ -21,6 +21,7 @@ import ./table.bend as Tb
 import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./tag.bend as Tg
+import ./flat.bend as Ft
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -84,8 +85,10 @@ def Sound(+n: Nu.Nums, w: Nt.Wd) -> Data:
       Nu.Used(n, k)
     case Nt.Wd.hdr{+m, _}:
       {N.fits(18n, m) == True{} : Bool}
-    # bytes of the host are not a word that a code makes
+    # bytes of the host are not a word that a code makes, and neither is the memory of arrays
     case Nt.Wd.raw{_}:
+      {False{} == True{} : Bool}
+    case Nt.Wd.flat{_, _}:
       {False{} == True{} : Bool}
     case _:
       Unit
@@ -109,6 +112,8 @@ def Is(+n: Nu.Nums, w: Nt.Wd, +hi: U32, +lo: U32) -> Data:
   match w:
     case Nt.Wd.raw{+bs}:
       K.P2({Nat.is_le(List.length(&2, Word(8n), bs), 8n) == True{} : Bool}, Bytes(bs, 0n, H.W64(hi, lo)))
+    case Nt.Wd.flat{_, _}:
+      Unit
     case +w0:
       Whole(n, w0, hi, lo)
 
@@ -151,9 +156,18 @@ def own(+n: Nu.Nums, w: Nt.Wd, h: Ok(n, w)) -> Is(n, w, Hi(n, w), Lw(n, w)):
       (h, ({==}, {==}))
     case Nt.Wd.slot{_, _}:
       (h, ({==}, {==}))
+    case Nt.Wd.arr{_, _, _}:
+      (h, ({==}, {==}))
+    case Nt.Wd.flat{_, _}:
+      Unit{}
     case Nt.Wd.raw{+bs}:
       (_, x) = h
       K.ff(Is(n, Nt.Wd.raw{bs}, Hi(n, Nt.Wd.raw{bs}), Lw(n, Nt.Wd.raw{bs})), x)
+    case Nt.Wd.flat{+ws, +pg}:
+      (_, x) = h
+      K.ff(Is(n, Nt.Wd.flat{ws, pg}, Hi(n, Nt.Wd.flat{ws, pg}), Lw(n, Nt.Wd.flat{ws, pg})), x)
+    case Nt.Wd.arr{_, _, _}:
+      (h, ({==}, {==}))
 
 # What fits
 # ---------
@@ -204,3 +218,30 @@ def lab.eq.of(b: Bool, c: Bool, +n: Nu.Nums, +j: Tb.Key(), +k: Tb.Key(), m: Nu.M
 # two labels have the same number when they are the same
 def lab.eq(+n: Nu.Nums, +j: Tb.Key(), +k: Tb.Key(), m: Nu.Made(n), uj: Nu.Used(n, j), uk: Nu.Used(n, k)) -> {U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, k)) == Sd.Name.is_eq(j, k) : Bool}:
   lab.eq.of(Sd.Name.is_eq(j, k), U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, k)), n, j, k, m, uj, uk, {==}, {==})
+
+# Flat arrays
+# -----------
+
+def arr.fits(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, o: Ok(n, Nt.Wd.arr{a, s, k})) -> {Nt.Flat.fits(s, k) == True{} : Bool}:
+  (e, _) = o
+  K.and.r(Nt.Nat.fits8(a), Nt.Flat.fits(s, k), fit.if(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k}, Nt.Wd.arr{a, s, k}, e))
+
+def arr.few(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, o: Ok(n, Nt.Wd.arr{a, s, k})) -> Tg.Few(Em.Flat.kind(s, k)):
+  Ft.few(s, k, arr.fits(n, a, s, k, o))
+
+# its kind is none of the first 64, and not that of none{}
+def arr.past(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +j: U32, o: Ok(n, Nt.Wd.arr{a, s, k}), hj: {U32.is_lt(j, 64) == True{} : Bool}) -> {U32.is_lt(j, Em.Flat.kind(s, k)) == True{} : Bool}:
+  Ft.past(j, s, k, arr.fits(n, a, s, k, o), Q.lt.trans(j, 64, 50331648, hj, {==}))
+
+def arr.ne(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +j: U32, o: Ok(n, Nt.Wd.arr{a, s, k}), hj: {U32.is_lt(j, 64) == True{} : Bool}) -> {U32.is_eq(Em.Flat.kind(s, k), j) == False{} : Bool}:
+  Ft.ne(s, k, j, arr.fits(n, a, s, k, o), Q.lt.trans(j, 64, 50331648, hj, {==}))
+
+def arr.some(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, o: Ok(n, Nt.Wd.arr{a, s, k})) -> {U32.is_eq(Em.Flat.kind(s, k), 67108863) == False{} : Bool}:
+  Q.lt.ne(Em.Flat.kind(s, k), 67108863, Ft.some(s, k, arr.fits(n, a, s, k, o)))
+
+def arr.big(-n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, o: Ok(n, Nt.Wd.arr{a, s, k})) -> {U32.is_le(64, Em.Flat.kind(s, k)) == True{} : Bool}:
+  Ft.not.lt(Em.Flat.kind(s, k), 64, Q.lt.not(64, Em.Flat.kind(s, k), Ft.past(64, s, k, arr.fits(n, a, s, k, o), {==})))
+
+# it is not the number of a label
+def arr.lab(+n: Nu.Nums, +a: Nat, +s: Nat, +k: Nat, +j: Tb.Key(), m: Nu.Made(n), o: Ok(n, Nt.Wd.arr{a, s, k})) -> {U32.is_eq(Em.Flat.kind(s, k), Nu.Lab(n, j)) == False{} : Bool}:
+  Ft.ne(s, k, Nu.Lab(n, j), arr.fits(n, a, s, k, o), Nu.below(n, j, m))

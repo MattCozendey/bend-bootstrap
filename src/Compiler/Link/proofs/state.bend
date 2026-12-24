@@ -16,6 +16,7 @@ import ../../shared/wasm/half.bend as H
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/access.bend as A
+import ../../shared/wasm/memstep.bend as Ms
 import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./place.bend as Pc
@@ -273,6 +274,29 @@ def mems.set(ms: Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +w: Nt.Wd
          mems.set(rest, k, 1n+j, p, mem, w, v, n, few, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : A.Has(p, _); hk : A.Has(p, Nat.add(k, 1n+j))), in.rest(x, rest, j, p, q), b, hw)
          : Mems(Nt.Wds.set(rest, k, w), 1n+j, A.Mem.set(1n+Nat.add(k, j), mem, v), n)))
 
+# The memory of arrays
+# --------------------
+
+# the k words of mem from the word j on are ws, and Flat.word after them
+def Cells(k: Nat, +j: Nat, ws: Wds(), +mem: Mm.Wasm.Bytes, +n: Nu.Nums) -> Data:
+  match k ws:
+    case 0n _:
+      Unit
+    case 1n+p Nil{}:
+      +v = A.Mem.word(j, mem)
+      K.P2(Re.Is(n, Nt.Flat.word(), H.hi(v), H.lo(v)), Cells(p, 1n+j, Nil{}, mem, n))
+    case 1n+p Con{+w, rest}:
+      +v = A.Mem.word(j, mem)
+      K.P2(Re.Is(n, w, H.hi(v), H.lo(v)), Cells(p, 1n+j, rest, mem, n))
+
+# the second memory is the word w of Native
+def Arrays(+w: Nt.Wd, +max: Nat, +mem: Ms.Two, +n: Nu.Nums) -> Data:
+  K.P2({Nt.Flat.pages(w) == Ms.Two.q(mem) : Nat}, K.P2({Nat.is_le(Ms.Two.q(mem), max) == True{} : Bool}, Cells(A.Pages.words(max), 0n, Nt.Flat.ws(w), Ms.Two.f(mem), n)))
+
+# all the words of Native are in the two memories
+def Within(+m: Wds(), +pages: Nat, +max: Nat, +mem: Ms.Two, +n: Nu.Nums) -> Data:
+  K.P2(InMem(m, 0n, pages), K.P2(A.Has(pages, Nt.Flat.at()), Arrays(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n)))
+
 # What an expression sees
 # -----------------------
 
@@ -288,7 +312,7 @@ def Hp.apart(hp: Em.Hp, +t: U32) -> Data:
 def Sees(p: Pc.Pl, +hp: Em.Hp, +ws: Wds(), +m: Wds(), +gs: Wds(), +pages: Nat) -> Data:
   match p:
     case Pc.Pl{_, _, +n, _, _, _, +ls, +t, +gl, +pg, +mem, _}:
-      K.P2({pg == pages : Nat}, K.P2(Locs(ws, ls, n), K.P2(Regs(hp, gs, gl, ls, n), K.P2(Mems(m, 0n, mem, n), K.P2({Nat.is_le(Len(ws), U32.to_nat(t)) == True{} : Bool}, Hp.apart(hp, t))))))
+      K.P2({pg == pages : Nat}, K.P2(Locs(ws, ls, n), K.P2(Regs(hp, gs, gl, ls, n), K.P2(Mems(m, 0n, Ms.Two.b(mem), n), K.P2({Nat.is_le(Len(ws), U32.to_nat(t)) == True{} : Bool}, Hp.apart(hp, t))))))
 
 def sees.pages(p: Pc.Pl, -hp: Em.Hp, -ws: Wds(), -m: Wds(), -gs: Wds(), -pages: Nat, h: Sees(p, hp, ws, m, gs, pages)) -> {Ps.Pl.pages(p) == pages : Nat}:
   match p:
@@ -338,8 +362,8 @@ def sees.word(p: Pc.Pl, -hp: Em.Hp, -ws: Wds(), +m: Wds(), -gs: Wds(), -pages: N
       (_, h2) = h1
       (_, h3) = h2
       (x, _) = h3
-      %K.add.zero(j) : Re.Is(Pc.Pl.n(p), Nt.Mem.get(m, j), H.hi(A.Mem.word(_, mem)), H.lo(A.Mem.word(_, mem)))
-      mems.get(m, j, 0n, mem, Pc.Pl.n(p), x)
+      %K.add.zero(j) : Re.Is(Pc.Pl.n(p), Nt.Mem.get(m, j), H.hi(A.Mem.word(_, Ms.Two.b(mem))), H.lo(A.Mem.word(_, Ms.Two.b(mem))))
+      mems.get(m, j, 0n, Ms.Two.b(mem), Pc.Pl.n(p), x)
 
 # the same in a block
 def sees.in(p: Pc.Pl, -ps: Pc.Is(), -st: Pc.Els(), -hp: Em.Hp, -ws: Wds(), -m: Wds(), -gs: Wds(), -pages: Nat, h: Sees(p, hp, ws, m, gs, pages)) -> Sees(Ps.In(p, ps, st), hp, ws, m, gs, pages):

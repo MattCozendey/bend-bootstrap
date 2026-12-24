@@ -12,10 +12,12 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
 import ../../Face/impl.bend as Fc
+import ../../Select/impl.bend as Sl
 import ../../Runtime/proofs/gc_lin.bend as L
 import ./plain.bend as Pl
 import ./few_names.bend as N
 import ./few_emit.bend as E
+import ./few_select.bend as S
 import ./few_terms.bend as T
 
 def Size(t: Bk.Term) -> Nat:
@@ -72,13 +74,14 @@ def size.least(t: Bk.Term) -> N.Le(3n, Size(t)):
 # ------
 
 # the names that the label k of a match needs, then r. The code of its fields may name True
-# and False when k is WCon, so not when it is empty
+# and False when k is WCon, and its test ALeaf and ANode when k is one of them, so not when it is
+# empty
 def Mat.names(k: N.Key(), r: N.Keys()) -> N.Keys():
   match k:
     case Nil{}:
       Con{Nil{}, r}
     case Con{b, rest}:
-      Con{Con{b, rest}, Con{Nt.Name.bool(True{}), Con{Nt.Name.bool(False{}), r}}}
+      Con{Con{b, rest}, Con{Nt.Name.bool(True{}), Con{Nt.Name.bool(False{}), Con{Sl.Name.leaf(), Con{Sl.Name.node(), r}}}}}
 
 # those of the parts of t that run
 def Term.names(t: Bk.Term, r: N.Keys()) -> N.Keys():
@@ -121,16 +124,27 @@ def field.any(s: Nt.Special, +xs: N.Keys(), t: N.In(xs, Nt.Name.bool(True{})), f
     case Nt.Special.none{}:
       Unit{}
 
+def seen.any(t: Sl.Tree, +xs: N.Keys(), l: N.In(xs, Sl.Name.leaf()), n: N.In(xs, Sl.Name.node())) -> S.Seen.only(t, xs):
+  match t:
+    case Sl.Tree.none{}:
+      Unit{}
+    case Sl.Tree.leaf{}:
+      Tuple{l, n}
+    case Sl.Tree.node{}:
+      Tuple{l, n}
+
 def mat.only(k: N.Key(), +r: N.Keys(), +xs: N.Keys(), h: N.Sub(Mat.names(k, r), xs)) -> K.P2(T.Label(k, xs), N.Sub(r, xs)):
   match k:
     case Nil{}:
       (a, b) = h
-      ((a, Unit{}), b)
+      ((a, (Unit{}, Unit{})), b)
     case Con{+b, +rest}:
       (a, h2) = h
       (t, h3) = h2
-      (f, s) = h3
-      ((a, field.any(Nt.Special.of(Con{b, rest}), xs, t, f)), s)
+      (f, h4) = h3
+      (l, h5) = h4
+      (n, s) = h5
+      ((a, (field.any(Nt.Special.of(Con{b, rest}), xs, t, f), seen.any(Sl.Tree.named(Con{b, rest}), xs, l, n))), s)
 
 def pair(-A: Data, -B: Data, -S: Data, a: A, y: K.P2(B, S)) -> K.P2(K.P2(A, B), S):
   (b, s) = y
@@ -202,6 +216,10 @@ def room.up(+j: Nat, +l: Nat, +n: Nat, +s: Nat, h: N.Le(l, Nat.add(n, s))) -> N.
 def room.two(+j: Nat, +l: Nat, +a: Nat, +m: Nat, +b: Nat, +s: Nat, h: N.Le(3n+l, Nat.add(a, m)), g: N.Le(3n+m, Nat.add(b, s))) -> N.Le(3n+l, Nat.add(Nat.add(j, Nat.add(a, b)), s)):
   L.lin([j, l, a, m, b, s], L.P{L.C{3n}, L.V{1n}}, L.P{L.P{L.V{0n}, L.P{L.V{2n}, L.V{4n}}}, L.V{5n}}, [L.F{L.P{L.C{3n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.P{L.C{3n}, L.V{3n}}, L.P{L.V{4n}, L.V{5n}}}], (h, (g, Unit{})), {==})
 
+# a byte of a name has 72 nodes
+def name.least(+l: Nat) -> N.Le(8n, Nat.add(l, Nat.mul(71n, 1n+l))):
+  L.lin([l, Nat.mul(63n, 1n+l)], L.C{8n}, L.P{L.V{0n}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}}}}}}}}}, [], Unit{}, {==})
+
 def mat.room(k: N.Key(), +r: N.Keys(), +a: Nat, +b: Nat, +s: Nat, h: N.Le(6n+Four(Len(r)), Nat.add(Nat.add(a, b), s))) -> N.Le(3n+Four(Len(Mat.names(k, r))), Nat.add(6n+Nat.add(Pg.Form.size.name(k), Nat.add(a, b)), s)):
   match k:
     case Nil{}:
@@ -210,7 +228,7 @@ def mat.room(k: N.Key(), +r: N.Keys(), +a: Nat, +b: Nat, +s: Nat, h: N.Le(6n+Fou
     case Con{+c, +rest}:
       +l = Len(r)
       +w = Nat.add(List.length(&2, Word(8n), rest), Nat.mul(71n, 1n+List.length(&2, Word(8n), rest)))
-      L.lin([l, a, b, s, w], L.P{L.C{3n}, L.P{L.P{L.P{L.C{3n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}}}}, L.P{L.P{L.C{6n}, L.P{L.P{L.C{4n}, L.V{4n}}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}, [L.F{L.P{L.C{6n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}}], (h, Unit{}), {==})
+      L.lin([l, a, b, s, w], L.P{L.C{3n}, L.P{L.P{L.P{L.C{5n}, L.V{0n}}, L.P{L.C{5n}, L.V{0n}}}, L.P{L.P{L.C{5n}, L.V{0n}}, L.P{L.C{5n}, L.V{0n}}}}}, L.P{L.P{L.C{6n}, L.P{L.P{L.C{4n}, L.V{4n}}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}, [L.F{L.P{L.C{6n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}}, L.F{L.C{8n}, L.V{4n}}], (h, (name.least(List.length(&2, Word(8n), rest)), Unit{})), {==})
 
 # FACT: a term has four nodes for each of its names
 def room(t: Bk.Term, +r: N.Keys()) -> Room(t, r):

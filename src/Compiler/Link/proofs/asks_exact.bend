@@ -111,6 +111,10 @@ def none.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +j: Tb
       K.none.some(Bool, {Ct.Bare(Nt.Wd.slot{a, c}, j) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Bare(Nt.Wd.raw{bs}, j) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Bare(Nt.Wd.flat{ws, pg}, j) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Bare(Nt.Wd.arr{a, s, k}, j), b, e)
 
 def none.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +j: Tb.Key(), +s: Sp.Other(j), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{j, 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, j, 1n+p) == b : Bool}:
   match x:
@@ -170,6 +174,10 @@ def none.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +j: Tb
       K.none.some(Bool, {Ct.Celled(Nt.Wd.slot{a, c}, j, 1n+p) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Celled(Nt.Wd.raw{bs}, j, 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Celled(Nt.Wd.flat{ws, pg}, j, 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Celled(Nt.Wd.arr{a, s, k}, j, 1n+p), b, e)
 
 def none.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +j: Tb.Key(), +s: Sp.Other(j), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{j, 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
   match x:
@@ -232,6 +240,10 @@ def none.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +j: Tb
       K.none.some(Bool, {False{} == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, False{}, b, e)
 
 # The names of numbers
 # --------------------
@@ -297,6 +309,10 @@ def zero.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt
       K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.zero{}, Nt.Wd.slot{a, c}), Ct.Lab(Nt.Wd.slot{a, c}, Nt.Name.zero())), Bool.or(Ct.Packed(Nt.Wd.slot{a, c}), Ct.Bare(Nt.Wd.slot{a, c}, Nt.Name.zero()))) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.zero{}, Nt.Wd.raw{bs}), Ct.Lab(Nt.Wd.raw{bs}, Nt.Name.zero())), Bool.or(Ct.Packed(Nt.Wd.raw{bs}), Ct.Bare(Nt.Wd.raw{bs}, Nt.Name.zero()))) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.zero{}, Nt.Wd.flat{ws, pg}), Ct.Lab(Nt.Wd.flat{ws, pg}, Nt.Name.zero())), Bool.or(Ct.Packed(Nt.Wd.flat{ws, pg}), Ct.Bare(Nt.Wd.flat{ws, pg}, Nt.Name.zero()))) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Bool.and(Bool.or(Ct.Is(Nt.Special.zero{}, Nt.Wd.arr{a, s, k}), Ct.Lab(Nt.Wd.arr{a, s, k}, Nt.Name.zero())), Bool.or(Ct.Packed(Nt.Wd.arr{a, s, k}), Ct.Bare(Nt.Wd.arr{a, s, k}, Nt.Name.zero()))), b, e)
 
 def zero.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Nat.is_eq(0n, 0n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.zero(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Bare(x, Nt.Name.zero()) == b : Bool}:
   match x:
@@ -359,6 +375,10 @@ def zero.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {N
       K.none.some(Bool, {Ct.Bare(Nt.Wd.slot{a, c}, Nt.Name.zero()) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Bare(Nt.Wd.raw{bs}, Nt.Name.zero()) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Bare(Nt.Wd.flat{ws, pg}, Nt.Name.zero()) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Bare(Nt.Wd.arr{a, s, k}, Nt.Name.zero()), b, e)
 
 def zero.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, +d: {Nat.is_eq(0n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.zero(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, Nt.Name.zero(), 1n+p) == b : Bool}:
   match x:
@@ -418,6 +438,10 @@ def zero.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Na
       K.none.some(Bool, {Ct.Celled(Nt.Wd.slot{a, c}, Nt.Name.zero(), 1n+p) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Celled(Nt.Wd.raw{bs}, Nt.Name.zero(), 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Celled(Nt.Wd.flat{ws, pg}, Nt.Name.zero(), 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Celled(Nt.Wd.arr{a, s, k}, Nt.Name.zero(), 1n+p), b, e)
 
 def zero.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, +d: {Nat.is_eq(0n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.zero(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
   match x:
@@ -480,6 +504,10 @@ def zero.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Na
       K.none.some(Bool, {False{} == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, False{}, b, e)
 
 def succ.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.exact{Nt.Name.succ(), 1n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(Bool.or(Ct.Is(Nt.Special.succ{}, x), Ct.Lab(x, Nt.Name.succ())), Bool.or(Ct.Packed(x), Ct.Celled(x, Nt.Name.succ(), 1n))) == b : Bool}:
   match x:
@@ -539,6 +567,10 @@ def succ.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt
       K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.succ{}, Nt.Wd.slot{a, c}), Ct.Lab(Nt.Wd.slot{a, c}, Nt.Name.succ())), Bool.or(Ct.Packed(Nt.Wd.slot{a, c}), Ct.Celled(Nt.Wd.slot{a, c}, Nt.Name.succ(), 1n))) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.succ{}, Nt.Wd.raw{bs}), Ct.Lab(Nt.Wd.raw{bs}, Nt.Name.succ())), Bool.or(Ct.Packed(Nt.Wd.raw{bs}), Ct.Celled(Nt.Wd.raw{bs}, Nt.Name.succ(), 1n))) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.succ{}, Nt.Wd.flat{ws, pg}), Ct.Lab(Nt.Wd.flat{ws, pg}, Nt.Name.succ())), Bool.or(Ct.Packed(Nt.Wd.flat{ws, pg}), Ct.Celled(Nt.Wd.flat{ws, pg}, Nt.Name.succ(), 1n))) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Bool.and(Bool.or(Ct.Is(Nt.Special.succ{}, Nt.Wd.arr{a, s, k}), Ct.Lab(Nt.Wd.arr{a, s, k}, Nt.Name.succ())), Bool.or(Ct.Packed(Nt.Wd.arr{a, s, k}), Ct.Celled(Nt.Wd.arr{a, s, k}, Nt.Name.succ(), 1n))), b, e)
 
 def succ.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Nat.is_eq(1n, 0n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.succ(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Bare(x, Nt.Name.succ()) == b : Bool}:
   match x:
@@ -601,6 +633,10 @@ def succ.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {N
       K.none.some(Bool, {Ct.Bare(Nt.Wd.slot{a, c}, Nt.Name.succ()) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Bare(Nt.Wd.raw{bs}, Nt.Name.succ()) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Bare(Nt.Wd.flat{ws, pg}, Nt.Name.succ()) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Bare(Nt.Wd.arr{a, s, k}, Nt.Name.succ()), b, e)
 
 def succ.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, +d: {Nat.is_eq(1n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.succ(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, Nt.Name.succ(), 1n+p) == b : Bool}:
   match x:
@@ -660,6 +696,10 @@ def succ.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Na
       K.none.some(Bool, {Ct.Celled(Nt.Wd.slot{a, c}, Nt.Name.succ(), 1n+p) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Celled(Nt.Wd.raw{bs}, Nt.Name.succ(), 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Celled(Nt.Wd.flat{ws, pg}, Nt.Name.succ(), 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Celled(Nt.Wd.arr{a, s, k}, Nt.Name.succ(), 1n+p), b, e)
 
 def succ.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, +d: {Nat.is_eq(1n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.succ(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
   match x:
@@ -722,6 +762,10 @@ def succ.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Na
       K.none.some(Bool, {False{} == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, False{}, b, e)
 
 def wnil.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wnil(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(Bool.or(Ct.Is(Nt.Special.wnil{}, x), Ct.Lab(x, Pg.Program.name.wnil())), Bool.or(Ct.Packed(x), Ct.Bare(x, Pg.Program.name.wnil()))) == b : Bool}:
   match x:
@@ -784,6 +828,10 @@ def wnil.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt
       K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.wnil{}, Nt.Wd.slot{a, c}), Ct.Lab(Nt.Wd.slot{a, c}, Pg.Program.name.wnil())), Bool.or(Ct.Packed(Nt.Wd.slot{a, c}), Ct.Bare(Nt.Wd.slot{a, c}, Pg.Program.name.wnil()))) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.wnil{}, Nt.Wd.raw{bs}), Ct.Lab(Nt.Wd.raw{bs}, Pg.Program.name.wnil())), Bool.or(Ct.Packed(Nt.Wd.raw{bs}), Ct.Bare(Nt.Wd.raw{bs}, Pg.Program.name.wnil()))) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.wnil{}, Nt.Wd.flat{ws, pg}), Ct.Lab(Nt.Wd.flat{ws, pg}, Pg.Program.name.wnil())), Bool.or(Ct.Packed(Nt.Wd.flat{ws, pg}), Ct.Bare(Nt.Wd.flat{ws, pg}, Pg.Program.name.wnil()))) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Bool.and(Bool.or(Ct.Is(Nt.Special.wnil{}, Nt.Wd.arr{a, s, k}), Ct.Lab(Nt.Wd.arr{a, s, k}, Pg.Program.name.wnil())), Bool.or(Ct.Packed(Nt.Wd.arr{a, s, k}), Ct.Bare(Nt.Wd.arr{a, s, k}, Pg.Program.name.wnil()))), b, e)
 
 def wnil.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Nat.is_eq(0n, 0n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wnil(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Bare(x, Pg.Program.name.wnil()) == b : Bool}:
   match x:
@@ -846,6 +894,10 @@ def wnil.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {N
       K.none.some(Bool, {Ct.Bare(Nt.Wd.slot{a, c}, Pg.Program.name.wnil()) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Bare(Nt.Wd.raw{bs}, Pg.Program.name.wnil()) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Bare(Nt.Wd.flat{ws, pg}, Pg.Program.name.wnil()) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Bare(Nt.Wd.arr{a, s, k}, Pg.Program.name.wnil()), b, e)
 
 def wnil.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, +d: {Nat.is_eq(0n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wnil(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, Pg.Program.name.wnil(), 1n+p) == b : Bool}:
   match x:
@@ -905,6 +957,10 @@ def wnil.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Na
       K.none.some(Bool, {Ct.Celled(Nt.Wd.slot{a, c}, Pg.Program.name.wnil(), 1n+p) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Celled(Nt.Wd.raw{bs}, Pg.Program.name.wnil(), 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Celled(Nt.Wd.flat{ws, pg}, Pg.Program.name.wnil(), 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Celled(Nt.Wd.arr{a, s, k}, Pg.Program.name.wnil(), 1n+p), b, e)
 
 def wnil.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, +d: {Nat.is_eq(0n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wnil(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
   match x:
@@ -967,6 +1023,10 @@ def wnil.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Na
       K.none.some(Bool, {False{} == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, False{}, b, e)
 
 def wcon.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wcon(), 2n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(Bool.or(Ct.Is(Nt.Special.wcon{}, x), Ct.Lab(x, Pg.Program.name.wcon())), Bool.or(Ct.Packed(x), Ct.Celled(x, Pg.Program.name.wcon(), 2n))) == b : Bool}:
   match x:
@@ -1026,6 +1086,10 @@ def wcon.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt
       K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.wcon{}, Nt.Wd.slot{a, c}), Ct.Lab(Nt.Wd.slot{a, c}, Pg.Program.name.wcon())), Bool.or(Ct.Packed(Nt.Wd.slot{a, c}), Ct.Celled(Nt.Wd.slot{a, c}, Pg.Program.name.wcon(), 2n))) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.wcon{}, Nt.Wd.raw{bs}), Ct.Lab(Nt.Wd.raw{bs}, Pg.Program.name.wcon())), Bool.or(Ct.Packed(Nt.Wd.raw{bs}), Ct.Celled(Nt.Wd.raw{bs}, Pg.Program.name.wcon(), 2n))) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.wcon{}, Nt.Wd.flat{ws, pg}), Ct.Lab(Nt.Wd.flat{ws, pg}, Pg.Program.name.wcon())), Bool.or(Ct.Packed(Nt.Wd.flat{ws, pg}), Ct.Celled(Nt.Wd.flat{ws, pg}, Pg.Program.name.wcon(), 2n))) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Bool.and(Bool.or(Ct.Is(Nt.Special.wcon{}, Nt.Wd.arr{a, s, k}), Ct.Lab(Nt.Wd.arr{a, s, k}, Pg.Program.name.wcon())), Bool.or(Ct.Packed(Nt.Wd.arr{a, s, k}), Ct.Celled(Nt.Wd.arr{a, s, k}, Pg.Program.name.wcon(), 2n))), b, e)
 
 def wcon.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Nat.is_eq(2n, 0n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wcon(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Bare(x, Pg.Program.name.wcon()) == b : Bool}:
   match x:
@@ -1088,6 +1152,10 @@ def wcon.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {N
       K.none.some(Bool, {Ct.Bare(Nt.Wd.slot{a, c}, Pg.Program.name.wcon()) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Bare(Nt.Wd.raw{bs}, Pg.Program.name.wcon()) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Bare(Nt.Wd.flat{ws, pg}, Pg.Program.name.wcon()) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Bare(Nt.Wd.arr{a, s, k}, Pg.Program.name.wcon()), b, e)
 
 def wcon.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, +d: {Nat.is_eq(2n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wcon(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, Pg.Program.name.wcon(), 1n+p) == b : Bool}:
   match x:
@@ -1147,6 +1215,10 @@ def wcon.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Na
       K.none.some(Bool, {Ct.Celled(Nt.Wd.slot{a, c}, Pg.Program.name.wcon(), 1n+p) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Celled(Nt.Wd.raw{bs}, Pg.Program.name.wcon(), 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Celled(Nt.Wd.flat{ws, pg}, Pg.Program.name.wcon(), 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Celled(Nt.Wd.arr{a, s, k}, Pg.Program.name.wcon(), 1n+p), b, e)
 
 def wcon.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, +d: {Nat.is_eq(2n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Pg.Program.name.wcon(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
   match x:
@@ -1209,6 +1281,10 @@ def wcon.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Na
       K.none.some(Bool, {False{} == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, False{}, b, e)
 
 def u32.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.Test.run(Nt.Test.exact{Nt.Name.u32(), 1n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Bool.and(Bool.or(Ct.Is(Nt.Special.u32{}, x), Ct.Lab(x, Nt.Name.u32())), Bool.or(Ct.Packed(x), Ct.Celled(x, Nt.Name.u32(), 1n))) == b : Bool}:
   match x:
@@ -1268,6 +1344,10 @@ def u32.same(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), e: {Nt.
       K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.u32{}, Nt.Wd.slot{a, c}), Ct.Lab(Nt.Wd.slot{a, c}, Nt.Name.u32())), Bool.or(Ct.Packed(Nt.Wd.slot{a, c}), Ct.Celled(Nt.Wd.slot{a, c}, Nt.Name.u32(), 1n))) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.u32{}, Nt.Wd.raw{bs}), Ct.Lab(Nt.Wd.raw{bs}, Nt.Name.u32())), Bool.or(Ct.Packed(Nt.Wd.raw{bs}), Ct.Celled(Nt.Wd.raw{bs}, Nt.Name.u32(), 1n))) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Bool.and(Bool.or(Ct.Is(Nt.Special.u32{}, Nt.Wd.flat{ws, pg}), Ct.Lab(Nt.Wd.flat{ws, pg}, Nt.Name.u32())), Bool.or(Ct.Packed(Nt.Wd.flat{ws, pg}), Ct.Celled(Nt.Wd.flat{ws, pg}, Nt.Name.u32(), 1n))) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Bool.and(Bool.or(Ct.Is(Nt.Special.u32{}, Nt.Wd.arr{a, s, k}), Ct.Lab(Nt.Wd.arr{a, s, k}, Nt.Name.u32())), Bool.or(Ct.Packed(Nt.Wd.arr{a, s, k}), Ct.Celled(Nt.Wd.arr{a, s, k}, Nt.Name.u32(), 1n))), b, e)
 
 def u32.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Nat.is_eq(1n, 0n) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.u32(), 0n}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Bare(x, Nt.Name.u32()) == b : Bool}:
   match x:
@@ -1330,6 +1410,10 @@ def u32.zero(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +d: {Na
       K.none.some(Bool, {Ct.Bare(Nt.Wd.slot{a, c}, Nt.Name.u32()) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Bare(Nt.Wd.raw{bs}, Nt.Name.u32()) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Bare(Nt.Wd.flat{ws, pg}, Nt.Name.u32()) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Bare(Nt.Wd.arr{a, s, k}, Nt.Name.u32()), b, e)
 
 def u32.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == True{} : Bool}, +d: {Nat.is_eq(1n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.u32(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.Celled(x, Nt.Name.u32(), 1n+p) == b : Bool}:
   match x:
@@ -1389,6 +1473,10 @@ def u32.some(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat
       K.none.some(Bool, {Ct.Celled(Nt.Wd.slot{a, c}, Nt.Name.u32(), 1n+p) == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Ct.Celled(Nt.Wd.raw{bs}, Nt.Name.u32(), 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Bool, {Ct.Celled(Nt.Wd.flat{ws, pg}, Nt.Name.u32(), 1n+p) == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, Ct.Celled(Nt.Wd.arr{a, s, k}, Nt.Name.u32(), 1n+p), b, e)
 
 def u32.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat, +hp: {Nat.is_lt(p, 15n) == False{} : Bool}, +d: {Nat.is_eq(1n, 1n+p) == False{} : Bool}, e: {Nt.Test.run(Nt.Test.exact{Nt.Name.u32(), 1n+p}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {False{} == b : Bool}:
   match x:
@@ -1451,3 +1539,7 @@ def u32.many(x: Nt.Wd, -y: Nt.Wd, -b: Bool, +n: Nu.Nums, o: Re.Ok(n, x), +p: Nat
       K.none.some(Bool, {False{} == b : Bool}, b, e)
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {False{} == b : Bool}, b, e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.some.inj(Bool, False{}, b, e)

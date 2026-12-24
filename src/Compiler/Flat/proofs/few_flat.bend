@@ -100,7 +100,7 @@ def Code.only(c: Cd.Code, +xs: N.Keys()) -> Data:
     case Cd.Code.mat{a, +k, h, m}:
       And(a, xs, K.P2(N.In(xs, k), K.P2(Code.only(h, xs), Code.only(m, xs))))
     case Cd.Code.case{a, +k, _, h, m}:
-      And(a, xs, K.P2(N.In(xs, k), K.P2(E.Field.only(Nt.Special.of(k), xs), K.P2(Code.only(h, xs), Code.only(m, xs)))))
+      And(a, xs, K.P2(N.In(xs, k), K.P2(S.Arm.only(k, xs), K.P2(Code.only(h, xs), Code.only(m, xs)))))
     case Cd.Code.more{a, h, m}:
       And(a, xs, K.P2(Code.only(h, xs), Code.only(m, xs)))
     case Cd.Code.stuck{}:

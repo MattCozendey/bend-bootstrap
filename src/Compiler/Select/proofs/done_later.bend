@@ -10,7 +10,9 @@ import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./sim_spec.bend as Ss
+import ./sim_heap.bend as Sh
 import ./turn_bytes.bend as By
 import ./done_spec.bend as Ds
 
@@ -44,18 +46,18 @@ def ended.free(+y: Rt.Layout, r: Gc.Regs, -a: Nat) -> {Hp.Regs.free(y, Hp.Regs.e
 def Later(h: Ss.Here, +k: Ss.Here) -> Data:
   match h:
     case Ss.Here{+m, +r, _, +new, +old}:
-      Hp.Ex(List<&2, Nt.Wd>, n => Hp.Ex(Nat, e => Hp.Ex(Hp.Eng, i => Gc.And({k == Ss.Here{n, Hp.Regs.ended(r, e), i, new, old} : Ss.Here}, Hp.Keeps(m, new, old, n, new, old)))))
+      Hp.Ex(List<&2, Nt.Wd>, n => Hp.Ex(Nat, e => Hp.Ex(Hp.Eng, i => Gc.And({k == Ss.Here{n, Hp.Regs.ended(r, e), i, new, old} : Ss.Here}, Ah.Keeps(m, new, old, n, new, old)))))
 
 def later.same(h: Ss.Here, +m: List<&2, Nt.Wd>, -a: Nat, -k: Nat, keeps: Ds.Here.keeps(h, m, a, k)) -> Later(h, Ds.Here.with(h, m)):
   match h keeps:
     case Ss.Here{+m0, +r, +g, +new, +old} Tuple{keep, _}:
       (m, (Gc.Regs.end(r), (g, (Equal.cong(Gc.Regs, Ss.Here, s => Ss.Here{m, s, g, new, old}, r, Hp.Regs.ended(r, Gc.Regs.end(r)), ended.self(r)), keep))))
 
-def later.on(+m: List<&2, Nt.Wd>, +r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +e: Nat, +i: Hp.Eng, +j: Ss.Here, +g: Hp.Eng, +keep: Hp.Keeps(m, new, old, n, new, old), two: Later(Ss.Here{n, Hp.Regs.ended(r, e), i, new, old}, j)) ->
+def later.on(+m: List<&2, Nt.Wd>, +r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +e: Nat, +i: Hp.Eng, +j: Ss.Here, +g: Hp.Eng, +keep: Ah.Keeps(m, new, old, n, new, old), two: Later(Ss.Here{n, Hp.Regs.ended(r, e), i, new, old}, j)) ->
   Later(Ss.Here{m, r, g, new, old}, j):
   match two:
     case Tuple{+n2, Tuple{+e2, Tuple{+i2, Tuple{ej, +keep2}}}}:
-      (n2, (e2, (i2, ((%ended.twice(r, e, e2) : {j == Ss.Here{n2, _, i2, new, old} : Ss.Here}; ej), Hp.keeps.trans(m, new, old, n, new, old, n2, new, old, keep, keep2)))))
+      (n2, (e2, (i2, ((%ended.twice(r, e, e2) : {j == Ss.Here{n2, _, i2, new, old} : Ss.Here}; ej), Ah.keeps.trans(m, new, old, n, new, old, n2, new, old, keep, keep2)))))
 
 def later.trans(h: Ss.Here, +k: Ss.Here, +j: Ss.Here, one: Later(h, k), two: Later(k, j)) -> Later(h, j):
   match h one:
@@ -67,7 +69,7 @@ def later.holds(h: Ss.Here, +k: Ss.Here, +z: Gc.Tree, +w: Nt.Wd, later: Later(h,
   match h later:
     case Ss.Here{+m, +r, _, +new, +old} Tuple{+n, Tuple{+e, Tuple{+i, Tuple{ek, +keep}}}}:
       %Equal.sym(Ss.Here, k, Ss.Here{n, Hp.Regs.ended(r, e), i, new, old}, ek) : Ss.Here.holds(_, z, w)
-      Hp.keep(z, m, new, old, n, new, old, keep, w, holds)
+      Ah.keep(z, m, new, old, n, new, old, keep, w, holds)
 
 # What stays
 # ----------
@@ -101,11 +103,11 @@ def frame.free(-x: Ss.Fix, -h: Ss.Here, -a: Nat, -z: Maybe<&2, Gc.Tree>, f: Fram
   (_, (_, (e, _))) = f
   e
 
-def next.keep(z: Maybe<&2, Gc.Tree>, +m: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +e: Nat, +i: Hp.Eng, +keep: Hp.Keeps(m, new, old, n, new, old), h: Here.next(Ss.Here{m, r, g, new, old}, z)) ->
+def next.keep(z: Maybe<&2, Gc.Tree>, +m: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +e: Nat, +i: Hp.Eng, +keep: Ah.Keeps(m, new, old, n, new, old), h: Here.next(Ss.Here{m, r, g, new, old}, z)) ->
   Here.next(Ss.Here{n, Hp.Regs.ended(r, e), i, new, old}, z):
   match z r:
     case Some{+t} Gc.Regs{_, _, _, _, _, _, _, +next}:
-      Hp.keep(t, m, new, old, n, new, old, keep, next, h)
+      Ah.keep(t, m, new, old, n, new, old, keep, next, h)
     case None{} Gc.Regs{_, _, _, _, _, _, _, _}:
       Unit{}
 
@@ -145,10 +147,10 @@ def Here.bytes(h: Ss.Here, +a: Nat, +bs: List<&2, Word(8n)>) -> Data:
 
 def bytes.with(h: Ss.Here, +m: List<&2, Nt.Wd>, +a: Nat, +bs: List<&2, Word(8n)>, keeps: Ds.Here.keeps(h, m, a, Nt.Byte.words(By.len(bs))), b: Here.bytes(h, a, bs)) -> Here.bytes(Ds.Here.with(h, m), a, bs):
   match h keeps b:
-    case Ss.Here{+m0, +r, _, _, _} Tuple{_, same} Tuple{ws, bound}:
+    case Ss.Here{+m0, +r, _, _, _} Tuple{_, Tuple{same, _}} Tuple{ws, bound}:
       (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(Nt.Byte.words(By.len(bs)), m, a), Hp.Mem.words(Nt.Byte.words(By.len(bs)), m0, a), Nt.Bytes.words(bs), same, ws), bound)
 
-def live.with(x: Ss.Fix, h: Ss.Here, -m: List<&2, Nt.Wd>, live: Ss.Here.live(x, h)) -> Ss.Here.live(x, Ds.Here.with(h, m)):
-  match x h:
-    case Ss.Fix{_, _, _, _, _} Ss.Here{_, _, _, _, _}:
-      live
+def live.with(x: Ss.Fix, h: Ss.Here, +m: List<&2, Nt.Wd>, -a: Nat, -k: Nat, keeps: Ds.Here.keeps(h, m, a, k), live: Ss.Here.live(x, h)) -> Ss.Here.live(x, Ds.Here.with(h, m)):
+  match h keeps:
+    case Ss.Here{m0, r, g, new, old} Tuple{_, Tuple{_, flats}}:
+      Sh.flats.in(x, m0, m, r, g, new, old, live, flats)
