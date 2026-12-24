@@ -161,7 +161,7 @@ def status.linked(+rt: Ob.Obj, +s: Nt.Wd) -> {Bd.Status.linked(rt, s) == Nu.Part
   Wb.linked.eq(Bd.Status.linked(rt, s), Nu.Parts.linked(Bd.Status.runtime(rt, s), Nil{}), ({==}, ({==}, ({==}, ({==}, {==})))))
 
 def status.bytes(+rt: Ob.Obj, +s: Nt.Wd) -> {Bd.Status.module(rt, s) == Lk.Linked.bytes(Bd.Status.linked(rt, s)) : List<&2, Word(8n)>}:
-  {==}
+  Kt.heads.eq(Word(8n), Bd.Status.module(rt, s), Lk.Linked.bytes(Bd.Status.linked(rt, s)), {==})
 
 # the runtime is small, for each layout y of the memory. With a variable for y no checker
 # evaluates its addresses: the kernel in Lean would count up to each of them

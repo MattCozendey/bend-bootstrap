@@ -74,7 +74,7 @@ def text.is(+ss: List<&2, Nu.Slot>, +l: Lk.Linked) -> {Text(ss, l) == By.Uleb.na
 
 def module.is(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked) -> {Nu.Slots.module(ss, rt, ps, l) ==
   Md.Module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))) : List<&2, Word(8n)>}:
-  {==}
+  Kt.heads.eq(Word(8n), Nu.Slots.module(ss, rt, ps, l), Md.Module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))), {==})
 
 def slots.bytes(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +h: Cd.All.sized(ss)) -> {Nu.Slots.module(ss, rt, ps, l) == M.Header(Sc.Secs.bytes(Se.Secs(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nu.Slots.code(ss, rt, ps, l, Nil{}), Text(ss, l)), Nil{})) : List<&2, Word(8n)>}:
   %Equal.sym(List<&2, Word(8n)>, Nu.Slots.module(ss, rt, ps, l), Md.Module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))), module.is(ss, rt, ps, l)) :

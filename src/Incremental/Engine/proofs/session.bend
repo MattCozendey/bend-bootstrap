@@ -16,6 +16,7 @@ import ../../../Compiler/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Link/proofs/num_made.bend as Mk
 import ../../../Compiler/Build/impl.bend as Bd
+import ../../../Compiler/Build/proofs/walk_orig.bend as Wo
 import ../../impl.bend as Inc
 import ../impl.bend as En
 import ../spec.bend as Sp
@@ -277,6 +278,8 @@ def plain.is(+f: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.plain(Op.Fresh(f, ds))
 # the module of the first program that fits
 def build.is(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) ->
   {Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(f, ds)), u => Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(f, ds))), v => Bd.Status.module(rt, Nt.Status.memory()))) == Bd.Book.build(rt, f, ds) : Bytes()}:
+  %Equal.sym(@rt: Ob.Obj -> @n: Nat -> @+ds: List<&2, Bk.Def> -> List<&2, Word(8n)>, Bd.Book.build, (r => m => +es => Bd.Book.build.of(r, Bd.Defs.of(es), Bd.Known.of(m, es))), Wo.build.fun()) : {Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(f, ds)), u => Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(f, ds))), v => Bd.Status.module(rt, Nt.Status.memory()))) == _(rt, f, ds) : Bytes()}
+  %Equal.sym(@+rt: Ob.Obj -> @+t: Nm.Trie<Bk.Def> -> @+kn: Bd.Known -> List<&2, Word(8n)>, Bd.Book.build.of, (+r => +t => +k => Bd.Module.first(Bd.Book.module(r, t, k), u => Bd.Module.first(Bd.Book.module(r, t, Bd.Known.plain(k)), v => Bd.Status.module(r, Nt.Status.memory())))), Wo.build.of()) : {Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(f, ds)), u => Bd.Module.first(Bd.Book.module(rt, Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(f, ds))), v => Bd.Status.module(rt, Nt.Status.memory()))) == _(rt, Bd.Defs.of(ds), Bd.Known.of(f, ds)) : Bytes()}
   {==}
 
 def build.fresh(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) ->

@@ -126,8 +126,8 @@ def status.step(+rt: Ob.Obj, +s: Nt.Wd) -> {Bd.Status.step(rt, s) == Lk.Linked.s
 def status.linked(+rt: Ob.Obj, +s: Nt.Wd) -> {Bd.Status.linked(rt, s) == Lk.Step.linked(Bd.Status.step(rt, s)) : Lk.Linked}:
   {==}
 
-def status.module(+rt: Ob.Obj, +s: Nt.Wd) -> {Bd.Status.module(rt, s) == Lk.Linked.bytes(Bd.Status.linked(rt, s)) : Se.Bytes()}:
-  {==}
+def status.module(+rt: Ob.Obj, +s: Nt.Wd) -> {Bd.Status.module(rt, s) == Lk.Linked.bytes(Bd.Status.linked(rt, s)) : List<&2, Word(8n)>}:
+  K.heads.eq(Word(8n), Bd.Status.module(rt, s), Lk.Linked.bytes(Bd.Status.linked(rt, s)), {==})
 
 # The plain program
 # -----------------

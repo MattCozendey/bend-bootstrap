@@ -9,6 +9,7 @@ import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../../Session/impl.bend as Sn
 import ../Naive/proofs/kit.bend as K
+import ../shared/wasm/kit.bend as Wk
 import ../Naive/proofs/lin.bend as Li
 import ../Naive/proofs/size.bend as Si
 import ../Native/impl.bend as Nt
@@ -92,7 +93,7 @@ def form.big(+o: Bd.Own, +n: Nat, -r: Maybe<List<&2, Bk.Def>>) -> {Bd.Status.mod
 
 def form.none(+o: Bd.Own, +n: Nat) -> {Bd.Status.module(Ob.Obj.of(Bd.Own.funs(o)), Nt.Status.none()) == Bd.Bytes.build.of(o, True{}, n, None{}) : List<&2, Word(8n)>}:
   %form.rt(o) : {Bd.Status.module(_, Nt.Status.none()) == Bd.Bytes.build.of(o, True{}, n, None{}) : List<&2, Word(8n)>}
-  {==}
+  Wk.heads.eq(Word(8n), Bd.Status.module(Bd.Own.runtime(o), Nt.Status.none()), Bd.Bytes.build.of(o, True{}, n, None{}), {==})
 
 def form.book(+o: Bd.Own, +n: Nat, +ds: List<&2, Bk.Def>) ->
   {Bd.Module.first(Bd.Book.module(Ob.Obj.of(Bd.Own.funs(o)), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bd.Book.module(Ob.Obj.of(Bd.Own.funs(o)), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bd.Status.module(Ob.Obj.of(Bd.Own.funs(o)), Nt.Status.memory()))) ==

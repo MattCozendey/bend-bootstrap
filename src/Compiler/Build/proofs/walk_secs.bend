@@ -54,7 +54,7 @@ def five.bytes(+b: Bs(), +c: Bs(), +d: Bs(), +e: Bs(), +f: Bs(), +s: Bs()) -> {L
 def mid.text(+n: Nat, +a: Nat, +r: Nat) -> {[Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))},
   Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))},
   Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}] == Mid(n, a, r) : List<&2, Sc.Sec>}:
-  {==}
+  Kt.heads.eq(Sc.Sec, [Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))}, Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))}, Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}], Mid(n, a, r), {==})
 
 def mid.bytes(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {Mp.Tables(n, a, r, s) == Sc.Secs.bytes(Mid(n, a, r), s) : Bs()}:
   %mid.text(n, a, r) : {Mp.Tables(n, a, r, s) == Sc.Secs.bytes(_, s) : Bs()}
@@ -78,7 +78,7 @@ def codes.raw(+n: Nat, +c: Bs(), +r: Bs()) -> {By.Put(10, By.Uleb.nat(Nat.add(Ob
 # Secs is opened once here. The rest rewrites with it, over any middle: Bend would evaluate
 # the numbers of the registers each time to compare two forms of a module
 def secs.is(+top: Nat, +n: Nat, +ts: Bs(), +a: Nat, +r: Nat, +c: Bs(), +ns: Bs()) -> {Con{Sc.Sec{1, Md.Types.content(top)}, Con{Sc.Sec{3, Sc.List.of(n, ts)}, List.append(&2, Sc.Sec, Mid(n, a, r), Ends(n, c, ns))}} == Secs(top, n, ts, a, r, c, ns) : List<&2, Sc.Sec>}:
-  {==}
+  Kt.heads.eq(Sc.Sec, Con{Sc.Sec{1, Md.Types.content(top)}, Con{Sc.Sec{3, Sc.List.of(n, ts)}, List.append(&2, Sc.Sec, Mid(n, a, r), Ends(n, c, ns))}}, Secs(top, n, ts, a, r, c, ns), {==})
 
 def two.bytes(+b: Bs(), +c: Bs(), +m: List<&2, Sc.Sec>, +e: List<&2, Sc.Sec>) -> {L.Put(1, F.Sized(b, L.Put(3, F.Sized(c, Sc.Secs.bytes(List.append(&2, Sc.Sec, m, e), Nil{}))))) == Sc.Secs.bytes(Con{Sc.Sec{1, b}, Con{Sc.Sec{3, c}, List.append(&2, Sc.Sec, m, e)}}, Nil{}) : Bs()}:
   {==}
