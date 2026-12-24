@@ -195,15 +195,30 @@ def five.count(b: Bool, fns: Bool, +n: U32, +p: U32, +xs: Bs(), +xt: Bs(), +xc: 
     case False{} False{}:
       {==}
 
-# the pieces after the heads and the start, which stays when b
-def heads.pieces(t: Lk.Total, b: Bool, +n: Nat, +p: U32, +k: Nat, +a: Nat, +qs: A.Patches(), +ps: A.Pieces()) ->
-  {Sp.Host.patches(Lk.Heads.patches(t, n, p, k, a, Lk.Start.patch(b, Lk.Total.sum(t), n, qs)), ps) ==
-    Sp.Host.patches(qs, Five(b, U32.from_nat(n), p, J.Head(A.Head.start{}, t, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), ps)) : A.Pieces()}:
+# the pieces after the heads, but for the start. This opens the heads, whose normal form is
+# long: so it does it once, for both cases of b
+def heads.on(t: Lk.Total, +n: Nat, +p: U32, +k: Nat, +a: Nat, +r: A.Patches(), +ps: A.Pieces()) ->
+  {Sp.Host.patches(Lk.Heads.patches(t, n, p, k, a, r), ps) ==
+    Sp.Host.patches(r, Five(True{}, U32.from_nat(n), p, J.Head(A.Head.start{}, t, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), ps)) : A.Pieces()}:
+  match t:
+    case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _}:
+      {==}
+
+# the start comes after them
+def start.on(t: Lk.Total, b: Bool, +n: Nat, +m: U32, +p: U32, +k: Nat, +a: Nat, +xt: Bs(), +xc: Bs(), +xn: Bs(), +qs: A.Patches(), +ps: A.Pieces()) ->
+  {Sp.Host.patches(Lk.Start.patch(b, Lk.Total.sum(t), n, qs), Five(True{}, m, p, J.Head(A.Head.start{}, t, n, a, k), xt, xc, xn, ps)) == Sp.Host.patches(qs, Five(b, m, p, J.Head(A.Head.start{}, t, n, a, k), xt, xc, xn, ps)) : A.Pieces()}:
   match t b:
     case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _} True{}:
       {==}
     case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _} False{}:
       {==}
+
+# the pieces after the heads and the start, which stays when b
+def heads.pieces(+t: Lk.Total, +b: Bool, +n: Nat, +p: U32, +k: Nat, +a: Nat, +qs: A.Patches(), +ps: A.Pieces()) ->
+  {Sp.Host.patches(Lk.Heads.patches(t, n, p, k, a, Lk.Start.patch(b, Lk.Total.sum(t), n, qs)), ps) ==
+    Sp.Host.patches(qs, Five(b, U32.from_nat(n), p, J.Head(A.Head.start{}, t, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), ps)) : A.Pieces()}:
+  %start.on(t, b, n, U32.from_nat(n), p, k, a, J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), qs, ps) : {Sp.Host.patches(Lk.Heads.patches(t, n, p, k, a, Lk.Start.patch(b, Lk.Total.sum(t), n, qs)), ps) == _ : A.Pieces()}
+  heads.on(t, n, p, k, a, Lk.Start.patch(b, Lk.Total.sum(t), n, qs), ps)
 
 # the pieces after the patches of a step, before the parts
 def Headed(+o: Lk.Linked, +l: Lk.Linked, +ps: A.Pieces()) -> A.Pieces():
