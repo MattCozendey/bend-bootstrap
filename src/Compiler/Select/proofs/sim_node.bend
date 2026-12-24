@@ -257,7 +257,7 @@ def env(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, f: Flats(x, h, ds)) -> An
 def shape.here(h: Ss.Here, +z: Gc.Tree, +w: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +isf: A.Flat.is(Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), ds, max), +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +whole: Ss.T(Is.whole(z)), +holds: Ss.Here.holds(h, z, w)) -> An.Shape(ds, w, z):
   match h:
     case Ss.Here{+m, _, _, +new, +old}:
-      shape(z, m, new, old, w, ds, (max, (most, isf)), whole, holds)
+      shape(z, m, new, old, w, ds, Ah.dir.in(m, ds, max, most, isf), whole, holds)
 
 # a new cell in the state t, which is the heap k
 def Made(+x: Ss.Fix, +h: Ss.Here, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +r: Nt.Res) -> Data:
@@ -398,7 +398,7 @@ def leaf.at(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(
 
 def leaf.in(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Flats(x, h, ds), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Leaf(), d, One(z)}, Sf.Here.mem(h), w), -G: @-r: Nt.Res -> Data, f1: @+r: Nt.Res -> An.Leafs(Ss.Here.state(h), r, Gc.Tree.cell{Leaf(), d, One(z)}) -> G(r)) -> G(Ss.Helper.run(x, Leaf.steps(x), Sl.Rt.leaf(), [w], h)):
   (+es, (+a, (+s, (+k, (e, (di, r)))))) = i
-  +q = {(%Ah.dir.of.same(Sf.Here.mem(h), es, ds, di, (Ss.Fix.max(x), (flats.most(x, h, ds, f), flats.is(x, h, ds, f)))) : A.Arr(_, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)}); r) : A.Arr(ds, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)})}
+  +q = {(%Ah.dir.of.same(Sf.Here.mem(h), es, ds, di, Ah.dir.in(Sf.Here.mem(h), ds, Ss.Fix.max(x), flats.most(x, h, ds, f), flats.is(x, h, ds, f))) : A.Arr(_, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)}); r) : A.Arr(ds, a, s, k, Gc.Tree.cell{Leaf(), d, One(z)})}
   %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k}, e) : G(Ss.Helper.run(x, Leaf.steps(x), Sl.Rt.leaf(), [_], h))
   leaf.at(x, fine, h, live, room, ds, f, d, z, a, s, k, leaf.zero(k, ds, a, s, d, z, q), q, G, f1)
 

@@ -102,8 +102,8 @@ def goes.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: 
   +g = {Hp.Eng{p, a, ans} : Hp.Eng}
   (Ss.Here{n, r, g, new, old}, (state.eq(n, Gc.Regs.words(r), hs, p, p2, a, a2, ans, e1, e2, e3),
     (Sh.live.in(y, q, max, st, ps, n, r, g, new, old, live.after(y, q, max, r, p, a, oks, ans, new, old, live, d), (xs, to)),
-      (((keeps(m, n, new, old, low(y, fine, r, new, old, Wr.live.fit(y, q, max, r, Hp.Eng{p, a, oks}, new, old, live)), only), Inr{(ds, (xs, ((max, (most, from)), ((max, (most, to)), more))))}),
-        (({==}, ({==}, d)), (Gc.Regs.hp(r), (Sh.regs.same(r), K.le.refl(Gc.Regs.hp(r)))))), (max, (most, to))))))
+      (((keeps(m, n, new, old, low(y, fine, r, new, old, Wr.live.fit(y, q, max, r, Hp.Eng{p, a, oks}, new, old, live)), only), Inr{(ds, (xs, (Ah.dir.in(m, ds, max, most, from), (Ah.dir.in(n, xs, max, most, to), more))))}),
+        (({==}, ({==}, d)), (Gc.Regs.hp(r), (Sh.regs.same(r), K.le.refl(Gc.Regs.hp(r)))))), Ah.dir.in(n, xs, max, most, to)))))
 
 def goes.at(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Gc.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +p: Nat, +a: Nat, +oks: List<&2, Bool>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
   +live: Hp.Live(y, q, max, r, Hp.Eng{p, a, oks}, new, old), t: Nt.State, +ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +from: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max),

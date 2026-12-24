@@ -34,6 +34,7 @@ import ./arr_kept.bend as Ak
 import ./gc_input.bend as Gin
 import ./gc_bytes.bend as By
 import ../../Names/impl.bend as Nm
+import ./gc_num.bend as Nu
 
 # A word holds a tree as in gc_spec.bend, where flat arrays can stand for some parts of the
 # tree. The names and the laws are those of gc_spec.bend and gc_heap.bend.
@@ -41,9 +42,28 @@ import ../../Names/impl.bend as Nm
 # Directories
 # -----------
 
+# n is at most l, a word. Bend compares two such types by the 32 bits of l, but would count up
+# to it in Sp.Le(n, U32.to_nat(l)): these types stand in each Holds
+def Upto(+n: Nat, +l: U32) -> Data:
+  Sp.And({Nt.Nat.fits(n) == True{} : Bool}, {U32.is_le(U32.from_nat(n), l) == True{} : Bool})
+
+def upto.le(+n: Nat, +l: U32, h: Upto(n, l)) -> Sp.Le(n, U32.to_nat(l)):
+  (+f, e) = h
+  %K.eq.nat(U32.to_nat(U32.from_nat(n)), n, f) : Sp.Le(_, U32.to_nat(l))
+  Nu.lit.le(U32.from_nat(n), l, e)
+
+def upto.of(+n: Nat, +l: U32, +h: Sp.Le(n, U32.to_nat(l))) -> Upto(n, l):
+  +f = Ft.fits.le(n, l, h)
+  (f, (%Equal.sym(Cmp, U32.cmp(U32.from_nat(n), l), Nat.cmp(U32.to_nat(U32.from_nat(n)), U32.to_nat(l)), Nu.lit.cmp(U32.from_nat(n), l)) : {Cmp.is_le(_) == True{} : Bool};
+    %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, K.eq.nat(U32.to_nat(U32.from_nat(n)), n, f)) : Sp.Le(_, U32.to_nat(l));
+    h))
+
 # the memory m has the flat arrays of ds
 def Dir.of(+m: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>) -> Data:
-  Hp.Ex(Nat, max => Sp.And(Sp.Le(max, U32.to_nat(Sp.Pages.most())), A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max)))
+  Hp.Ex(Nat, max => Sp.And(Upto(max, Sp.Pages.most()), A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max)))
+
+def dir.in(+m: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +max: Nat, +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max)) -> Dir.of(m, ds):
+  (max, (upto.of(max, Sp.Pages.most(), most), flat))
 
 # the flat arrays of m are still in n
 def Grows(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>) -> Data:
@@ -59,7 +79,7 @@ def dir.of.same(+m: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>,
   An1.dir.same(Nt.Mem.get(m, Nt.Flat.at()), ds, es, a, b, fa, fb)
 
 def dir.of.move(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +e: {Nt.Mem.get(n, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, h: Dir.of(m, ds)) -> Dir.of(n, ds):
-  %Equal.sym(Nt.Wd, Nt.Mem.get(n, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), e) : Hp.Ex(Nat, max => Sp.And(Sp.Le(max, U32.to_nat(Sp.Pages.most())), A.Flat.is(_, ds, max)))
+  %Equal.sym(Nt.Wd, Nt.Mem.get(n, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), e) : Hp.Ex(Nat, max => Sp.And(Upto(max, Sp.Pages.most()), A.Flat.is(_, ds, max)))
   h
 
 def grows.dir(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, g: Grows(m, n), h: Dir.of(m, ds)) -> Grown(n, ds):
@@ -746,7 +766,7 @@ def fit.eight(b: Bool, -c: Bool, -w: Nt.Wd, h: {Nt.Op.fit(b && c, w) == Some{w} 
 # a flat array is at an address of the memory of arrays
 def arr.fits(+m: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, dir: Dir.of(m, ds), h: A.Arr(ds, a, s, k, z)) -> {Nt.Nat.fits8(a) == True{} : Bool}:
   (+max, (+most, +flat)) = dir
-  fit.eight(Nt.Nat.fits8(a), Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k}, Afh.fit(Nt.Mem.get(m, Nt.Flat.at()), ds, max, a, s, k, z, most, flat, h))
+  fit.eight(Nt.Nat.fits8(a), Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k}, Afh.fit(Nt.Mem.get(m, Nt.Flat.at()), ds, max, a, s, k, z, upto.le(max, Sp.Pages.most(), most), flat, h))
 
 def Raw(+l: Maybe<&2, Nt.Wd>, +t: Nt.Cell, +x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>) -> Data:
   Hp.Ex(Nt.Wd, v => Sp.And({l == Some{v} : Maybe<&2, Nt.Wd>}, Sp.Alt(Sp.Holds(x, m, new, old, v), Sp.And({t == Nt.Cell.frame{} : Nt.Cell}, {x == Sp.Tree.leaf{v} : Sp.Tree}))))
@@ -1071,7 +1091,7 @@ def turned.rep(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +most: Sp.Le(max, U32.to_nat
   match e h:
     case Hp.Turned.goes{+ws, +m, +r1, +g, +new, +old} Tuple{live, Tuple{p, Tuple{len, Tuple{Tuple{+es, Tuple{+flat, kept}}, room}}}}:
       +f0 = Nt.Mem.get(m0, Nt.Flat.at())
-      (live, (rep.all(xs, ys, es, m, new, old, ws, (max, (most, flat)), Ak.rep.kept(ds, es, xs, ys, Nt.Flat.ws(f0), flat.dir(f0, ds, max, flat0), kept, r), p), (len, ((es, flat), room))))
+      (live, (rep.all(xs, ys, es, m, new, old, ws, dir.in(m, es, max, most, flat), Ak.rep.kept(ds, es, xs, ys, Nt.Flat.ws(f0), flat.dir(f0, ds, max, flat0), kept, r), p), (len, ((es, flat), room))))
     case Hp.Turned.full{_} h0:
       h0
 
@@ -1115,7 +1135,7 @@ def enter.raw(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +l
 
 # the arrays that the trees speak of are those of the memory
 def arrays.same(+m: List<&2, Nt.Wd>, +max: Nat, +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), d: Dir.of(m, es)) -> A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), es, max):
-  %dir.of.same(m, ds, es, (max, (most, flat)), d) : A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), _, max)
+  %dir.of.same(m, ds, es, dir.in(m, ds, max, most, flat), d) : A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), _, max)
   flat
 
 def live.most(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Sp.Le(max, U32.to_nat(Sp.Pages.most())):
