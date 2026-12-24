@@ -1,7 +1,7 @@
 // The search: open defs (programs and proofs together), one checker. Scratch prototype
 import { readFileSync } from "node:fs";
-import { Full, setRoom, T, R, mk, suc, nm, names, defs, freeze, lab, isTup, fst, snd, qt, UL, RFL, EFQ, T1 } from "./store.ts";
-import { load, clear, clearKeep, limit, begin, count, isLive, check, body, index, hole, S, uni, setOf, elems, untaint, tainted, forget, whnf, spend, abst, env1, ins1, fv, conv, fits, No, Stop, body as B0 } from "./core.ts";
+import { Full, setRoom, T, T2, R, mk, suc, nm, names, defs, freeze, lab, isTup, fst, snd, qt, UL, RFL, EFQ, T1 } from "./store.ts";
+import { load, clear, clearKeep, limit, begin, count, isLive, usesOf, check, body, index, hole, S, uni, setOf, elems, untaint, tainted, forget, whnf, spend, abst, env1, inst, ins1, fv, conv, fits, No, Stop, body as B0 } from "./core.ts";
 const tg = (x: number) => R[x << 3]! & 255, qu = (x: number) => R[x << 3]! >> 8, a1 = (x: number) => R[(x << 3) + 1]!, a2 = (x: number) => R[(x << 3) + 2]!, a3 = (x: number) => R[(x << 3) + 3]!, loose = (x: number) => R[(x << 3) + 4]!, top = (x: number) => R[(x << 3) + 5]!;
 const ref = (k: number) => mk(T.REF, 0, k), app = (q: number, f: number, x: number) => mk(T.APP, q, f, x);
 export const nice = (k: number) => names[k]!.replaceAll("_2f_", "/").replaceAll("_3a_", ":").replaceAll("__", "_");
@@ -34,21 +34,54 @@ const norm = (t: number, d = 40): number => {
   if (d) { if (k === T.TUP || k === T.SUC) r = kids(h, (x) => norm(x, d - 1)); else if (k === T.APP) { const f = a1(h); r = app(qu(h), tg(f) === T.APP ? norm(f, d - 1) : f, norm(a2(h), d - 1)); } }
   nfm.set(t, r); return r;
 };
-// the variable that a stuck call waits for; -1 none
-const waits = (t: number): number => {
-  const h = whnf(t); if (tg(h) === T.FVAR) return h; if (tg(h) !== T.APP) return -1;
+// the argument on which a stuck call is stopped; -1 none
+const scrut = (t: number): number => {
+  const h = whnf(t); if (tg(h) !== T.APP) return -1;
   const ys: number[] = []; let f = h; while (tg(f) === T.APP) { ys.push(qu(f), a2(f)); f = a1(f); }
-  if (tg(f) !== T.REF) return tg(f) === T.FVAR ? f : -1; let u = body[a1(f)]!; if (u < 0) return -1;
+  if (tg(f) !== T.REF) return -1; let u = body[a1(f)]!; if (u < 0) return -1;
   let e = 0;
   for (;;) switch (tg(u)) {
     case T.LAM: if (!ys.length) return -1; e = env1(ys.pop()!, e); ys.pop(); u = a1(u); break;
-    case T.PRJ: { if (!ys.length) return -1; const x = whnf(ys.pop()!), q = ys.pop()!; if (!isTup(x)) return waits(x); ys.push(q, snd(x), q, fst(x)); u = a1(u); break; }
-    case T.MAT: { if (!ys.length) return -1; const x = whnf(ys.pop()!), q = ys.pop()!; if (tg(x) !== T.LAB) return waits(x); if (a1(x) === a1(u)) u = a2(u); else { ys.push(q, x); u = a3(u); } break; }
+    case T.PRJ: { if (!ys.length) return -1; const x = whnf(ys.pop()!), q = ys.pop()!; if (!isTup(x)) return x; ys.push(q, snd(x), q, fst(x)); u = a1(u); break; }
+    case T.MAT: { if (!ys.length) return -1; const x = whnf(ys.pop()!), q = ys.pop()!; if (tg(x) !== T.LAB) return x; if (a1(x) === a1(u)) u = a2(u); else { ys.push(q, x); u = a3(u); } break; }
     case T.APP: { if (tg(a2(u)) !== T.VAR) return -1; let i = a1(a2(u)), g = e; while (i-- > 0) g = a2(g); ys.push(qu(u), a1(g)); u = a1(u); break; }
     default: return -1;
   }
 };
 
+// One call unfolded: its result, and whether a case in it was decided; null when it is stuck on the way
+const once = (t: number): { t: number; hit: boolean } | null => {
+  const ys: number[] = []; let f = t; while (tg(f) === T.APP) { ys.push(qu(f), a2(f)); f = a1(f); }
+  if (tg(f) !== T.REF) return null; let u = body[a1(f)]!, e = 0, hit = false; if (u < 0) return null; spend(1);
+  for (;;) switch (tg(u)) {
+    case T.LAM: if (!ys.length) return null; e = env1(ys.pop()!, e); ys.pop(); u = a1(u); break;
+    case T.PRJ: { if (!ys.length) return null; const x = whnf(ys.pop()!), q = ys.pop()!; if (!isTup(x)) return null; ys.push(q, snd(x), FLD(qt(x), q), fst(x)); u = a1(u); break; }
+    case T.MAT: { if (!ys.length) return null; const x = whnf(ys.pop()!), q = ys.pop()!; if (tg(x) !== T.LAB) return null; hit = true; if (a1(x) === a1(u)) u = a2(u); else { ys.push(q, x); u = a3(u); } break; }
+    case T.APP: if (tg(a2(u)) === T.VAR) { let i = a1(a2(u)), g = e; while (i-- > 0) g = a2(g); ys.push(qu(u), a1(g)); u = a1(u); break; }
+    default: { let r = inst(u, e, 0); while (ys.length) { const x = ys.pop()!; r = app(ys.pop()!, r, x); } return { t: r, hit }; }
+    case T.EFQ: return null;
+  }
+};
+// Calls unfolded only where that decides a case, so that the names that laws speak of stay
+let sfm = new Map<number, number>();
+const soft = (t: number, d = 40): number => {
+  const m = sfm.get(t); if (m !== undefined) return m; const n = soft0(t, d); sfm.set(t, n); sfm.set(n, n); return n;
+};
+const softKids = (h: number, d: number): number => { const k = tg(h); if (!d) return h; if (k === T.TUP || k === T.SUC) return kids(h, (x) => soft(x, d - 1)); if (k !== T.APP) return h; const f = a1(h); return app(qu(h), tg(f) === T.APP ? softKids(f, d) : f, soft(a2(h), d - 1)); };
+const soft0 = (t: number, d: number): number => {
+  spend(1); const k0 = tg(t); if (k0 === T.TUP || k0 === T.SUC) return softKids(t, d); if (k0 !== T.APP && k0 !== T.REF && k0 !== T.ANN && k0 !== T.LET && k0 !== T.RWT) return whnf(t); if (top(t) === 0 && loose(t) === 0) return norm(t, d);
+  const w = whnf(t), k = tg(w); if (k !== T.APP) return softKids(w, d);
+  if (headRef(t) < 0 || headRef(w) < 0 || headRef(w) === headRef(t) && w === t) return softKids(w, d);
+  if (FAST.has(headRef(t))) return softKids(w, d);
+  let best = t; for (let c: number = t, i = 0; i < 200; i++) { const o = once(c); if (!o) break; c = o.t; if (headRef(c) < 0) { if (o.hit) best = w; break; } if (o.hit) best = c; if (FAST.has(headRef(c))) { if (o.hit) best = w; break; } }
+  return softKids(best, d);
+};
+const FAST = new Set<number>();
+// all that a call waits for, each for the next; the last one is a variable, most times
+const chain = (t: number): number[] => { const r: number[] = []; for (let x = scrut(t); x >= 0 && r.length < 12; x = tg(x) === T.APP ? scrut(x) : -1) r.push(x); return r; };
+const waits = (t: number): number => { const h = whnf(t); if (tg(h) === T.FVAR) return h; const c = chain(h), x = c[c.length - 1]; return x !== undefined && tg(x) === T.FVAR ? x : -1; };
+// the type of a call
+const typeAt = (t: number): number => { const k = tg(t); if (k === T.REF) return typeOf.get(a1(t)) ?? -1; if (k === T.FVAR) return a2(t); if (k !== T.APP) return -1; const f = typeAt(a1(t)); if (f < 0) return -1; const w = whnf(f); return tg(w) === T.ALL ? ins1(a2(w), a2(t)) : -1; };
 // Holes. org: the argument of the def that the variable came from; sub: it is a part of it
 type V = { v: number; q: number; org: number; sub: boolean };
 type H = { k: number; root: number; ctx: V[]; G: number; args: number[]; nx: number; d: number; par: H | null; from: number; era: boolean; ch: Choice | null };
@@ -61,6 +94,9 @@ const sub = (h: H, tag: string, i: number, d: Partial<H>): H => {
   const k = nm(`?${h.k}.${tag}.${i}`); hole[k] = 1; body[k] = -1; return { ...h, k, par: h, ch: null, ...d };
 };
 const FLD = (r: number, q: number) => r === 1 ? q : r;
+// A variable of plain data may be used at will: its λ may say + where its binder does not
+let plain = new Map<number, boolean>();
+const many = (q: number, A: number): number => { if (q !== 1) return q; let o = plain.get(A); if (o === undefined) { try { check(whnf(A), 0, top(A), T2); o = true; } catch (e) { if (!(e instanceof No)) throw e; o = false; } if (loose(A) === 0) plain.set(A, o); } return o ? 2 : 1; };
 
 // the constructors of a datatype: label, and the fields (quantity, type at the fields before)
 const labels = (y: number): number[] | null => { const w = whnf(y); if (tg(w) !== T.SIG) return null; const e = whnf(a1(w)); if (tg(e) !== T.ENU) return null; const r: number[] = []; for (let k = a1(e); k; k = a2(k)) r.push(a1(k)); return r; };
@@ -79,13 +115,13 @@ const split = (h: { ctx: V[]; G: number; args: number[]; nx: number }, x: V): { 
       wraps.push((t) => { for (let i = ds.length - 1; i >= 0; i--) t = mk(T.LAM, ds[i]!.q, abst(t, ds[i]!.v, 0)); return wr(t); });
     };
     if (isUnit(E)) { last(val(lab(a1(a1(E)))), fs, nx, (t) => wrap(mk(T.MAT, 0, a1(a1(E)), t, EFQ))); return; }
-    if (tg(E) !== T.SIG) { const v: V = { v: fv(nx, F), q: x.q, org: x.org, sub: true }; last(val(v.v), [...fs, v], nx + 1, (t) => wrap(mk(T.LAM, x.q, abst(t, v.v, 0)))); return; }
-    const q = FLD(qu(E), x.q), v: V = { v: fv(nx, a1(E)), q, org: x.org, sub: x.org >= 0 };
+    if (tg(E) !== T.SIG) { const v: V = { v: fv(nx, F), q: many(x.q, F), org: x.org, sub: true }; last(val(v.v), [...fs, v], nx + 1, (t) => wrap(mk(T.LAM, v.q, abst(t, v.v, 0)))); return; }
+    const q = many(FLD(qu(E), x.q), a1(E)), v: V = { v: fv(nx, a1(E)), q, org: x.org, sub: x.org >= 0 };
     one((r) => val(mk(T.TUP, qu(E), v.v, r)), ins1(a2(E), v.v), nx + 1, [...fs, v], tag, (t) => wrap(mk(T.PRJ, 0, mk(T.LAM, q, abst(t, v.v, 0)))));
   };
   const ls = labels(ty(x));
   if (ls) for (const l of ls) one((r) => mk(T.TUP, qu(w), lab(l), r), ins1(a2(w), lab(l)), h.nx, [], names[l]!, (t) => t);
-  else { const q = FLD(qu(w), x.q), v: V = { v: fv(h.nx, a1(w)), q, org: x.org, sub: x.org >= 0 }, B = ins1(a2(w), v.v), u: V = { v: fv(h.nx + 1, B), q: x.q, org: x.org, sub: x.org >= 0 };
+  else { const q = many(FLD(qu(w), x.q), a1(w)), v: V = { v: fv(h.nx, a1(w)), q, org: x.org, sub: x.org >= 0 }, B = ins1(a2(w), v.v), u: V = { v: fv(h.nx + 1, B), q: x.q, org: x.org, sub: x.org >= 0 };
     if (isUnit(whnf(B))) one((r) => mk(T.TUP, qu(w), v.v, r), B, h.nx + 1, [v], "pair", (t) => mk(T.LAM, q, abst(t, v.v, 0)));
     else { one((r) => mk(T.TUP, qu(w), v.v, u.v), UL, h.nx + 2, [v, u], "pair", (t) => t); arms.length = 0; wraps.length = 0; const at = (t: number) => repl(t, x.v, mk(T.TUP, qu(w), v.v, u.v)); if (dep.some((v) => occurs(ty(v), x.v))) return null; arms.push({ ctx: [...keep, ...dep, v, u], G: at(h.G), args: h.args.map(at), nx: h.nx + 2, tag: "pair" }); wraps.push((t) => mk(T.LAM, q, mk(T.LAM, x.q, 0, 0) && abst(mk(T.LAM, x.q, abst(t, u.v, 0)), v.v, 0))); } }
   return { arms, build: (ts) => {
@@ -102,8 +138,14 @@ const openRule = (e: number, A: number, self: boolean, name: string, most = 99):
   for (; ps.length < most;) { const w = tg(t) === T.ALL ? t : whnf(t); if (tg(w) !== T.ALL) break; const v = fv(PL + ps.length, a1(w)); ps.push({ v, q: qu(w) }); t = ins1(a2(w), v); }
   return { e, ps, C: t, self, name };
 };
+// the heads of a call, as its names are opened one by one
+let vhm = new Map<number, number[]>();
+const heads = (t: number): number[] => { const m = vhm.get(t); if (m) return m; const r: number[] = []; for (let c = t, i = 0; i < 6; i++) { const h = headRef(c); if (h < 0) break; r.push(h); if (FAST.has(h)) break; const o = once(c); if (!o) break; c = o.t; } vhm.set(t, r); return r; };
+const meet = (x: number[], y: number[]): boolean => x.some((h) => y.includes(h));
 const matchT = (p: number, t: number, s: Map<number, number>): boolean => {
   spend(1);
+  // two names for one call: the later one is opened
+  for (let i = 0; i < 6 && top(p) > PL && tg(p) === T.APP && tg(t) === T.APP; i++) { const x = headRef(p), y = headRef(t); if (x < 0 || y < 0 || x === y || !meet(heads(p), heads(t))) break; const o = index[x]! > index[y]! ? once(p) : once(t); if (!o) break; if (index[x]! > index[y]!) p = o.t; else t = o.t; }
   if (p === t && top(p) <= PL) return true;
   if (tg(p) === T.FVAR && a1(p) >= PL) { const o = s.get(p); if (o === undefined) { if (top(t) > PL) return false; s.set(p, t); return true; } return o === t || conv(o, t); }
   if (top(p) <= PL) return conv(p, t);
@@ -208,8 +250,26 @@ const runTest = (t: Test): number => { S.dep = 0; S.blk = -1; for (const [a, b] 
 
 // Proofs
 type Fact = { t: number; A: number };
-type P = { root: number; ctx: V[]; G: number; args: number[]; nx: number };
+type P = { root: number; ctx: V[]; G: number; args: number[]; nx: number; low?: boolean };
+// Only the cases at the top of a body show the kernel that an argument got smaller. low: this goal is under a step
+const GONE = lab(nm("#gone"));
+const splitP = (p: P, x: V): ReturnType<typeof split> => { const s = split(p, x); if (s && p.low) for (const a of s.arms) { a.args = a.args.map((t, i) => t === p.args[i] ? t : GONE); a.ctx = a.ctx.map((v) => p.ctx.includes(v) ? v : { ...v, org: -1, sub: false }); } return s; };
 const byHead = new Map<number, number[]>(), fwd = new Map<number, number[]>();
+// The likeness of statements: rare names in common, and those one step into their bodies. A law scores by its own likeness, and by that of the proofs that used it
+const kidsOf = (t: number): number[] => { const k = tg(t); return k === T.ANN || k === T.MIN || k === T.APP || k === T.TUP || k === T.ALL || k === T.SIG || k === T.LET ? [a1(t), a2(t)] : k === T.LAM || k === T.TYP || k === T.PRJ ? [a1(t)] : k === T.MAT ? [a2(t), a3(t)] : k === T.EQL || k === T.RWT ? [a1(t), a2(t), a3(t)] : k === T.SUC ? [a2(t)] : []; };
+const bags = new Map<number, number[]>();
+const bag = (t: number): number[] => { const o = bags.get(t); if (o) return o; const m = new Set<number>(), seen = new Set<number>(); const go = (t: number): void => { if (seen.has(t)) return; seen.add(t); if (tg(t) === T.REF || tg(t) === T.LAB) m.add(a1(t)); kidsOf(t).forEach(go); }; go(t); const r = [...m]; bags.set(t, r); return r; };
+const vecs = new Map<number, Map<number, number>>(), rare = new Map<number, number>(), usedBy = new Map<number, number[]>(), inLaws = new Map<number, [number, number][]>(); let likes = new Map<number, number>(), likeFor = -1;
+const vecOf = (T0: number): Map<number, number> => { const v = new Map<number, number>(), w = (k: number) => Math.log(vecs.size / (rare.get(k) ?? 0.5)) || 0; for (const k of bag(T0)) { v.set(k, (v.get(k) ?? 0) + w(k)); const d = defs[index[k]!]; if (index[k]! >= 0 && d && !d.o && !hole[k]) for (const j of bag(d.v)) v.set(j, (v.get(j) ?? 0) + 0.3 * w(j)); } let n = 0; for (const x of v.values()) n += x * x; n = Math.sqrt(n) || 1; for (const [k, x] of v) v.set(k, x / n); return v; };
+const learn = (ks: number[]): void => { for (const k of ks) { const d = defs[index[k]!]!; vecs.set(k, new Map()); for (const j of bag(d.T)) rare.set(j, (rare.get(j) ?? 0) + 1); } for (const k of ks) { const d = defs[index[k]!]!, v = vecOf(d.T); vecs.set(k, v); for (const [j, x] of v) { const l = inLaws.get(j); if (l) l.push([k, x]); else inLaws.set(j, [[k, x]]); } usedBy.set(k, bag(d.v).filter((j) => vecs.has(j) && j !== k)); } };
+// the laws before root, each with its score
+const likeOf = (root: number): Map<number, number> => { if (likeFor === root) return likes; likeFor = root; const s = new Map<number, number>(); for (const [j, x] of vecOf(typeOf.get(root)!)) for (const [k, y] of inLaws.get(j) ?? []) if (index[k]! < index[root]!) s.set(k, (s.get(k) ?? 0) + x * y);
+  const near = [...s].filter(([k]) => !shut[k]).sort((a, b) => b[1] - a[1]).slice(0, 24); likes = new Map(s); for (const [k, x] of near) for (const u of usedBy.get(k)!) likes.set(u, (likes.get(u) ?? 0) + x * x); return likes; };
+const topOf = (root: number): number[] => { const s = likeOf(root); if (topFor !== root) { topFor = root; tops = [...s].sort((a, b) => b[1] - a[1]).slice(0, 16).map((x) => x[0]); } return tops; }; let topFor = -1, tops: number[] = [];
+// the conclusion after evaluation
+let normCs = new Map<number, number>();
+const normC = (r: Rule): number => { const o = normCs.get(r.C); if (o !== undefined) return o; const n = tg(r.C) === T.EQL ? mk(T.EQL, 0, soft(a1(r.C)), soft(a2(r.C)), a3(r.C)) : soft(r.C); normCs.set(r.C, n); return n; };
+const best40 = (ls: Iterable<number>, root: number, n: number): number[] => { const s = likeOf(root); return [...ls].sort((x, y) => (s.get(y) ?? 0) - (s.get(x) ?? 0)).slice(0, n); };
 // a law that is open in the book counts for nobody; asked: the heads whose laws the question looked up
 export const shut = new Uint8Array(1 << 20); export let asked = new Set<number>();
 const lawsOf = (m: Map<number, number[]>, h: number, root: number): number[] => { if (h < 0) return []; asked.add(h); return (m.get(h) ?? []).filter((l) => index[l]! < index[root]! && !shut[l]); };
@@ -218,25 +278,33 @@ const ruleFor = (k: number): Rule => { let r = rulesOf.get(k); if (!r) { r = ope
 let failed = new Map<string, number>(), proven = new Map<string, number>(), stuck: { p: P; d: number }[] = [];
 export const stat = { goals: 0, hits: 0, fills: 0, cuts: 0, jumps: 0, tests: 0, cands: 0 };
 const symm = (e: number, a: number, b: number, D: number) => mk(T.ANN, 0, mk(T.RWT, 0, e, mk(T.EQL, 0, mk(T.VAR, 0, 1), a, D), RFL), mk(T.EQL, 0, b, a, D));
+let circle = 0;
+// The passes of a proof search, each with its share of the fuel. 0: cases, facts and the def itself; 1: also laws that give a whole goal; 2: also rewrites with laws
+let deep = false; // the depth has cut something off
+const SKIP = process.env.SKIP ?? "", SHARE = Number(process.env.SHARE ?? 0.1);
+let pass = 2, until = Infinity; const late = (): boolean => count().steps > until;
+// a proof that uses a variable more often than its binder allows is none; the first one of a question makes a hint
+let greedy: { v: V; t: number; p: P } | null = null;
+const fine = (p: P, t: number): number => { if (!t) return 0; for (const v of p.ctx) if (v.q < 2 && occurs(t, v.v)) { spend(1); if (usesOf(abst(t, v.v, 0), 0) > v.q) { greedy ??= { v, t, p }; return 0; } } return t; };
 const prove = (p: P, d: number, path: string[]): number => {
-  const w = whnf(p.G);
-  if (tg(w) === T.ALL) { const v: V = { v: fv(p.nx, a1(w)), q: qu(w), org: p.args.length, sub: false }; const t = prove({ ...p, ctx: [...p.ctx, v], G: ins1(a2(w), v.v), args: [...p.args, v.v], nx: p.nx + 1 }, d, path); return t ? mk(T.LAM, v.q, abst(t, v.v, 0)) : 0; }
-  const G = tg(w) === T.EQL ? mk(T.EQL, 0, norm(a1(w)), norm(a2(w)), a3(w)) : norm(w);
+  if (late()) return 0; const w = whnf(p.G);
+  if (tg(w) === T.ALL) { const v: V = { v: fv(p.nx, a1(w)), q: many(qu(w), a1(w)), org: p.args.length, sub: false }; const t = prove({ ...p, ctx: [...p.ctx, v], G: ins1(a2(w), v.v), args: [...p.args, v.v], nx: p.nx + 1 }, d, path); return t ? mk(T.LAM, v.q, abst(t, v.v, 0)) : 0; }
+  const G = tg(w) === T.EQL ? mk(T.EQL, 0, soft(a1(w)), soft(a2(w)), a3(w)) : soft(p.G);
   // the key has no level of its own: the variables are the same rows in each def that has the same goal
-  const vs = p.ctx.filter((v) => tg(whnf(ty(v))) === T.EQL || occurs(G, v.v) || p.args.includes(v.v)); const key = G + "|" + vs.map((v) => v.v + ":" + v.q + (v.sub ? "s" : "")).join() + "|" + p.args.join() + "|" + (vs.some((v) => v.sub) ? p.root : "");
-  const ok = proven.get(key); if (ok) { stat.hits++; return ok; } if ((failed.get(key) ?? -1) >= d) { stat.hits++; return 0; } if (path.includes(key)) return 0;
-  stat.goals++; const t = step(p, w, G, d, [...path, key]);
-  if (t) proven.set(key, t); else { failed.set(key, d); stuck.push({ p: { ...p, G }, d }); } return t;
+  const vs = p.ctx.filter((v) => tg(whnf(ty(v))) === T.EQL || occurs(G, v.v) || p.args.includes(v.v)); const key = G + "|" + vs.map((v) => v.v + ":" + v.q + (v.sub ? "s" : "")).join() + "|" + p.args.join() + "|" + (vs.some((v) => v.sub) ? p.root : "") + (p.low ? "|low" : "");
+  const ok = proven.get(key); if (ok) { stat.hits++; return ok; } if ((failed.get(key) ?? -1) >= d) { stat.hits++; return 0; } if (path.includes(key)) { circle++; return 0; }
+  const c0 = circle; stat.goals++; const t = step(p, w, G, d, [...path, key]);
+  if (t) proven.set(key, t); else { if (circle === c0 || path.length === 0) failed.set(key, d); else failed.set(key, Math.max(failed.get(key) ?? -1, d - 1)); stuck.push({ p: { ...p, G }, d }); } return t;
 };
 const args = (p: P, r: Rule, s: Map<number, number>, d: number, path: string[], facts: Fact[] = []): number => { // the call of the rule, its open premises filled
   // a premise with parameters that nothing gave yet: a fact of its shape gives them
-  for (const x of r.ps) { if (s.has(x.v)) continue; const A = at(a2(x.v), s); if (top(A) <= PL) continue; const hits: Map<number, number>[] = []; for (const f of facts) { const z = new Map(s); if (matchT(A, f.A, z)) { z.set(x.v, f.t); hits.push(z); } } if (hits.length) { s = hits[0]!; } }
+  for (const x of r.ps) { if (s.has(x.v)) continue; const A = at(a2(x.v), s); if (top(A) <= PL) continue; const hits: Map<number, number>[] = []; for (const f of facts) { const z = new Map(s); if (matchT(A, f.A, z)) { z.set(x.v, f.t); hits.push(z); } } if (hits.length > 1) { for (const z of hits.slice(0, 6)) { const t = args(p, r, z, d, path, facts); if (t) return t; } return 0; } if (hits.length) s = hits[0]!; }
   let f = r.e; const vals: number[] = [];
   for (const x of r.ps) {
     let t = s.get(x.v);
     if (t === undefined) {
       const A = at(a2(x.v), s); if (top(A) > PL) return 0; const h = facts.find((v) => v.A === A) ?? facts.find((v) => fits(v.A, A)); if (h) t = h.t;
-      else { const w = whnf(A); if (d <= 0 && tg(w) !== T.EQL || top(A) === 0 && tg(w) !== T.EQL) return 0; t = prove({ ...p, G: A }, d - 1, path); }
+      else { const w = whnf(A); if (d <= 0 && tg(w) !== T.EQL) { deep = true; return 0; } if (top(A) === 0 && tg(w) !== T.EQL) return 0; t = prove({ ...p, low: true, G: A }, d - 1, path); }
       if (!t) return 0; s.set(x.v, t);
     }
     vals.push(t); f = app(x.q, f, t);
@@ -246,56 +314,78 @@ const args = (p: P, r: Rule, s: Map<number, number>, d: number, path: string[], 
 // what the hypotheses give at once: laws whose conclusion says nothing of its shape, by the head of a premise
 
 const factsOf = (p: P): Fact[] => {
-  const fs: Fact[] = []; for (const v of p.ctx) { if (!v.q) continue; const A = ty(v), w = whnf(A); if (tg(w) === T.EQL) fs.push({ t: v.v, A: mk(T.EQL, 0, norm(a1(w)), norm(a2(w)), a3(w)) }); if (A !== fs[fs.length - 1]?.A) fs.push({ t: v.v, A }); }
+  const fs: Fact[] = []; for (const v of p.ctx) { if (!v.q) continue; const A = ty(v), w = whnf(A); if (tg(w) === T.EQL) fs.push({ t: v.v, A: mk(T.EQL, 0, soft(a1(w)), soft(a2(w)), a3(w)) }); if (A !== fs[fs.length - 1]?.A) fs.push({ t: v.v, A }); }
   for (let i = 0; i < fs.length && fs.length < 40; i++) {
     const w = fs[i]!.A; if (tg(w) !== T.EQL) continue;
-    for (const l of new Set([...lawsOf(fwd, headRef(a1(w)), p.root), ...lawsOf(fwd, headRef(a2(w)), p.root)])) {
+    for (const l of new Set([...heads(a1(w)), ...heads(a2(w))].flatMap((h) => lawsOf(fwd, h, p.root)))) {
       if (fs.length > 40) break; const r = ruleFor(l);
-      for (const x of r.ps) { const X = a2(x.v); if (tg(X) !== T.EQL) continue; const s = new Map<number, number>(); if (!matchT(X, w, s)) continue; s.set(x.v, fs[i]!.t); if (r.ps.some((y) => !s.has(y.v))) continue; const A = at(r.C, s); if (!fs.some((f) => f.A === A)) fs.push({ t: r.ps.reduce((f, y) => app(y.q, f, s.get(y.v)!), r.e), A }); }
+      for (const x of r.ps) { const X = a2(x.v); if (tg(X) !== T.EQL) continue; let s = new Map<number, number>(); if (!matchT(X, w, s)) { s = new Map(); if (!matchT(mk(T.EQL, 0, soft(a1(X)), soft(a2(X)), a3(X)), w, s)) continue; } s.set(x.v, fs[i]!.t); if (r.ps.some((y) => !s.has(y.v))) continue; const A = at(r.C, s); if (!fs.some((f) => f.A === A)) fs.push({ t: r.ps.reduce((f, y) => app(y.q, f, s.get(y.v)!), r.e), A }); }
     }
   }
   return fs;
 };
 const step = (p: P, w: number, G: number, d: number, path: string[]): number => {
-  const facts = factsOf(p); for (const f of facts) if (f.A === G || fits(f.A, w)) return f.t;
-  for (const f of facts) { const s = clash(f, w); if (s) return s; }
+  const facts = factsOf(p); for (const f of facts) if ((f.A === G || fits(f.A, w)) && fine(p, f.t)) return f.t;
+  for (const f of facts) { const A = whnf(f.A); if (tg(A) === T.ENU && a1(A) === 0) return tg(f.t) === T.FVAR && p.ctx.some((v) => v.v === f.t && v.q === 1) ? app(1, EFQ, f.t) : app(1, mk(T.ANN, 0, EFQ, mk(T.ALL, 1, f.A, w)), f.t); }
+  if (tg(w) === T.EQL && conv(a1(G), a2(G))) return RFL;
+  if (process.env.NOEG ? false : tg(w) === T.EQL || facts.length) { const t = together(p, tg(w) === T.EQL ? w : p.G, facts, tg(w) === T.EQL ? pass ? Math.min(d, 3) : Math.min(d, 1) : 0); if (fine(p, t)) return t; }
+  const splitOn = (v: V): number => { const s = splitP(p, v); if (!s) return 0; const d1 = s.arms.length < 2 ? d : d - 1; const ts: number[] = []; for (const a of s.arms) { const t = prove({ root: p.root, ctx: a.ctx, G: a.G, args: a.args, nx: a.nx, low: p.low }, d1, path); if (!t) return 0; ts.push(t); } return fine(p, s.build(ts)); };
+  // a record that the goal or a fact waits for is opened at once: that loses nothing
+  if (!d) deep = true; else { const vs = new Set<number>(); for (const t of tg(w) === T.EQL ? [a1(G), a2(G)] : [G]) vs.add(waits(t)); for (const f of facts) for (const t of tg(f.A) === T.EQL ? [a1(f.A), a2(f.A)] : [f.A]) if (tg(t) === T.APP) vs.add(waits(t));
+    for (const v of p.ctx) if (vs.has(v.v) && v.q && labels(ty(v))?.length === 1) return splitOn(v); }
   const rules = (): Rule[] => [openRule(ref(p.root), typeOf.get(p.root)!, true, ""), ...p.ctx.filter((v) => { const u = whnf(ty(v)); return v.q && (tg(u) === T.EQL || tg(u) === T.ALL); }).map((v) => openRule(v.v, ty(v), false, ""))];
-  const splitOn = (v: V): number => { const s = split(p, v); if (!s) return 0; const d1 = s.arms.length < 2 ? d : d - 1; const ts: number[] = []; for (const a of s.arms) { const t = prove({ root: p.root, ctx: a.ctx, G: a.G, args: a.args, nx: a.nx }, d1, path); if (!t) return 0; ts.push(t); } return s.build(ts); };
   const waitsOf = (ts: number[]): V[] => { const wt = new Set<number>(); for (const u of ts) { const v = waits(u); if (v >= 0) wt.add(v); } return [...wt].flatMap((x) => p.ctx.filter((z) => z.v === x)); };
+  const recursive = (D: number): boolean => { const w = whnf(D), ls = labels(D); if (!ls) return true; const h = headRef(D); for (const l of ls) { let F = whnf(ins1(a2(w), lab(l))); for (let i = 0; tg(F) === T.SIG && i < 20; i++) { if (headRef(a1(F)) === h && h >= 0) return true; F = whnf(ins1(a2(F), fv(p.nx + 900 + i, a1(F)))); } } return false; };
+  // a match on the value of a call, with the equation that says which value it has
+  const cases = (ts: number[]): number => {
+    const us = new Set<number>(); for (const t of ts) for (const x of chain(t)) if (tg(x) === T.APP && headRef(x) >= 0 && loose(x) === 0) us.add(x);
+    let n = 0; for (const u of us) { const D = typeAt(u); if (D < 0 || recursive(D) || ++n > 4) continue;
+      if (facts.some((f) => tg(f.A) === T.EQL && (a1(f.A) === u && isTup(whnf(a2(f.A))) || a2(f.A) === u && isTup(whnf(a1(f.A)))))) continue;
+      const full = tg(w) === T.EQL ? mk(T.EQL, 0, norm(a1(w)), norm(a2(w)), a3(w)) : norm(p.G), G1 = occurs(G, u) ? G : full, x: V = { v: fv(p.nx, D), q: 1, org: -1, sub: false }, E = mk(T.EQL, 0, u, x.v, D), e: V = { v: fv(p.nx + 1, E), q: 2, org: -1, sub: false }, H = repl(G1, u, x.v);
+      const s = splitP({ root: p.root, ctx: [...p.ctx, x, e], G: H, args: p.args, nx: p.nx + 2, low: true }, x); if (!s) continue; const out: number[] = [];
+      for (const a of s.arms) { const t = prove({ root: p.root, ctx: a.ctx, G: a.G, args: a.args, nx: a.nx, low: true }, d - 1, path); if (!t) break; out.push(t); }
+      if (out.length < s.arms.length) continue;
+      const body = mk(T.LAM, 1, abst(mk(T.LAM, 2, abst(s.build(out), e.v, 0)), x.v, 0)), A = mk(T.ALL, 1, D, abst(mk(T.ALL, 2, E, abst(H, e.v, 0)), x.v, 0));
+      const all = fine(p, app(2, app(1, mk(T.ANN, 0, body, A), u), RFL)); if (all) return all; }
+    return 0; };
   const sidesOf = (fs: Fact[]) => fs.flatMap((f) => tg(f.A) === T.EQL ? [a1(f.A), a2(f.A)] : [f.A]).filter((t) => tg(t) === T.APP);
-  const splits = (ts: number[]): number => { const vs = waitsOf(ts), one = vs.find((v) => labels(ty(v))?.length === 1 || !labels(ty(v)) && tg(whnf(ty(v))) === T.SIG); if (one) return splitOn(one); for (const v of vs) { const t = splitOn(v); if (t) return t; } return 0; };
+  // whole: only the arguments of the def that are not taken apart yet
+  const splits = (ts: number[], whole = false): number => { const vs = waitsOf(ts).filter((v) => !whole || v.org >= 0 && !v.sub), one = vs.find((v) => labels(ty(v))?.length === 1 || !labels(ty(v)) && tg(whnf(ty(v))) === T.SIG); if (one) return splitOn(one); for (const v of vs) { const t = splitOn(v); if (t) return t; } return 0; };
   if (tg(w) === T.EQL) {
     const a = a1(G), b = a2(G), D = a3(w); if (conv(a, b)) return RFL;
-    if (d <= 0) return 0;
+    if (d <= 0) { deep = true; return 0; }
     const subs: number[] = [], met = new Set<number>(); const col = (t: number) => { if (met.has(t) || subs.length > 200) return; met.add(t); spend(1); const k = tg(t); if (k === T.FVAR) subs.push(t); else if (k === T.APP) { subs.push(t); for (let f = t; tg(f) === T.APP; f = a1(f)) col(a2(f)); } else if (k === T.TUP || k === T.SUC) { if (k === T.TUP) col(a1(t)); col(a2(t)); } }; col(a); col(b);
-    const hs = new Set(subs.map(headRef)); const ls = new Set<number>(); for (const h of hs) for (const l of lawsOf(byHead, h, p.root)) ls.add(l);
-    const all = [...rules(), ...facts.filter((f) => tg(f.t) !== T.FVAR).map((f) => ({ e: f.t, ps: [], C: f.A, self: false, name: "" })), ...[...ls].map(ruleFor).sort((x, y) => size(y.C) - size(x.C)).slice(0, 40)]; const seen = new Set<number>();
+    const hs = new Set(subs.flatMap(heads)); const ls = new Set<number>(); if (pass) { for (const h of hs) for (const l of lawsOf(byHead, h, p.root)) ls.add(l); for (const l of topOf(p.root)) if (!shut[l]) ls.add(l); }
+    const all = [...rules(), ...facts.filter((f) => tg(f.t) !== T.FVAR).map((f) => ({ e: f.t, ps: [], C: f.A, self: false, name: "" })), ...best40(ls, p.root, 40).map(ruleFor)]; const seen = new Set<number>();
     const rw = (only: boolean): number => { let cnt = 0;
       for (const r of all) { if (r.self !== only) continue; const C = tg(r.C) === T.EQL ? r.C : whnf(r.C); if (tg(C) !== T.EQL) continue;
-        for (const left of [true, false]) { const pat = left ? a1(C) : a2(C); for (const pt of new Set([pat, norm(pat)])) { if (tg(pt) === T.FVAR && a1(pt) >= PL) continue; const hp = headRef(pt);
-          for (const u of subs) { if (tg(pt) === T.FVAR ? u !== pt : hp >= 0 ? headRef(u) !== hp : tg(u) !== tg(pt)) continue; const s = new Map<number, number>(); if (!matchT(pt, u, s)) continue; const e = args(p, r, s, d - 1, path, facts); if (!e) continue;
-            const x = at(a1(C), s), y = at(a2(C), s), E = at(a3(C), s), to = left ? y : x, na = repl(a, u, to), nb = repl(b, u, to), n = mk(T.EQL, 0, norm(na), norm(nb), D); if (n === G || seen.has(n)) continue; seen.add(n);
-            const d1 = d - 1 - (cnt < 3 ? 0 : cnt < 9 ? 1 : 2); cnt++; if (d1 < 0) continue; const t = prove({ ...p, G: mk(T.EQL, 0, na, nb, D) }, d1, path); if (!t) continue;
-            return mk(T.RWT, 0, left ? symm(e, x, y, E) : e, mk(T.EQL, 0, motive(a, u, 1), motive(b, u, 1), D), t);
+        for (const left of [true, false]) { const pat = left ? a1(C) : a2(C); for (const pt of new Set([pat, soft(pat)])) { if (tg(pt) === T.FVAR && a1(pt) >= PL) continue; const hp = headRef(pt);
+          for (const u of subs) { if (tg(pt) === T.FVAR ? u !== pt : hp >= 0 ? headRef(u) !== hp && !meet(heads(u), heads(pt)) : tg(u) !== tg(pt)) continue; const s = new Map<number, number>(); if (!matchT(pt, u, s)) continue; const e = fine(p, args(p, r, s, d - 1, path, facts)); if (!e) continue;
+            const x = at(a1(C), s), y = at(a2(C), s), E = at(a3(C), s), to = left ? y : x, na = repl(a, u, to), nb = repl(b, u, to), n = mk(T.EQL, 0, soft(na), soft(nb), D); if (n === G || seen.has(n)) continue; seen.add(n);
+            const d1 = d - 1 - (cnt < 3 ? 0 : cnt < 9 ? 1 : 2); cnt++; if (d1 < 0) { deep = true; continue; } const t = prove({ ...p, low: true, G: mk(T.EQL, 0, na, nb, D) }, d1, path); if (!t) continue;
+            const all = fine(p, mk(T.RWT, 0, left ? symm(e, x, y, E) : e, mk(T.EQL, 0, motive(a, u, 1), motive(b, u, 1), D), t)); if (all) return all;
           } } } }
       return 0;
     };
     const g0 = mk(T.EQL, 0, a1(w), a2(w), D);
-    for (const r of all) { if (tg(r.C) !== T.EQL || !r.ps.length) continue; for (const g of G === g0 ? [G] : [G, g0]) { const s = new Map<number, number>(); if (tg(a1(r.C)) === T.FVAR && tg(a2(r.C)) === T.FVAR || !matchT(r.C, g, s)) continue; const t = args(p, r, s, d, path, facts); if (t) return t; } }
+    for (const r of all) { if (tg(r.C) !== T.EQL || !r.ps.length) continue; for (const g of G === g0 ? [G] : [G, g0]) { const s = new Map<number, number>(); if (tg(a1(r.C)) === T.FVAR && tg(a2(r.C)) === T.FVAR || !matchT(r.C, g, s)) continue; const t = fine(p, args(p, r, s, d, path, facts)); if (t) return t; }
+      const n = normC(r); if (n !== r.C) { const s = new Map<number, number>(); if (matchT(n, G, s)) { const t = fine(p, args(p, r, s, d, path, facts)); if (t) return t; } } }
     const t0 = rw(true); if (t0) return t0;
-    const t2 = splits([a, b, ...subs]); if (t2) return t2;
-    const t1 = rw(false); if (t1) return t1;
-    return splits(sidesOf(facts));
+    const t2 = splits([a, b], true) || cases([a, b]) || splits([a, b, ...subs]) || cases(subs); if (t2) return t2;
+    const t1 = pass === 2 ? rw(false) : 0; if (t1) return t1;
+    const t3 = splits(sidesOf(facts), true) || cases(sidesOf(facts)) || splits(sidesOf(facts)); if (t3) return t3;
+    // the same goal with all calls unfolded, where that stays small
+    const u = mk(T.EQL, 0, norm(a), norm(b), D); return u !== G && size(u, 150) < 150 ? fine(p, prove({ ...p, G: u }, d - 1, path)) : 0;
   }
   if (tg(w) === T.ENU) return a1(w) ? lab(a1(a1(w))) : 0;
-  if (d <= 0) return 0;
-  const hd = headRef(G);
-  const back = [...rules(), ...lawsOf(byHead, hd, p.root).map(ruleFor).slice(0, 40)];
-  for (const r of back) { const s = new Map<number, number>(); if (matchT(r.C, G, s) || (s.clear(), matchT(r.C, p.G, s))) { const t = args(p, r, s, d, path, facts); if (t) return t; } }
+  if (d <= 0) { deep = true; return 0; }
+  
+  const back = [...rules(), ...(pass ? best40(new Set(heads(G).flatMap((h) => lawsOf(byHead, h, p.root))), p.root, 40).map(ruleFor) : [])];
+  for (const r of back) { const s = new Map<number, number>(); if (matchT(r.C, G, s) || (s.clear(), matchT(r.C, p.G, s)) || (s.clear(), matchT(normC(r), G, s))) { const t = fine(p, args(p, r, s, d, path, facts)); if (t) return t; } }
   if (tg(w) === T.SIG) {
-    const ls = labels(w); for (const l of ls ?? [-1]) { const x = l < 0 ? prove({ ...p, G: a1(w) }, d - 1, path) : lab(l); if (!x) continue; const y = prove({ ...p, G: ins1(a2(w), x) }, d - (l < 0 ? 1 : 0), path); if (y) return mk(T.TUP, qu(w), x, y); }
+    const ls = labels(w); for (const l of ls ?? [-1]) { const x = l < 0 ? prove({ ...p, low: true, G: a1(w) }, d - 1, path) : lab(l); if (!x) continue; const y = prove({ ...p, low: true, G: ins1(a2(w), x) }, d - (l < 0 ? 1 : 0), path); const all = y && fine(p, mk(T.TUP, qu(w), x, y)); if (all) return all; }
   }
-  return splits([p.G]) || splits(sidesOf(facts));
+  return splits([p.G], true) || cases([p.G]) || splits([p.G]) || cases(sidesOf(facts)) || splits(sidesOf(facts));
 };
 // a fact {x == y} of two constructors proves each type w: rewrite with a match that gives w at y, and a unit at x
 const clash = (f: Fact, w: number): number => {
@@ -304,6 +394,122 @@ const clash = (f: Fact, w: number): number => {
   const D = whnf(a3(f.A)); if (tg(D) !== T.SIG) return 0; const u = nm("()"), U = mk(T.ENU, 0, mk(T.KS, 0, u, 0));
   const J = mk(T.PRJ, 0, mk(T.MAT, 0, a1(fst(y)), mk(T.LAM, 1, w), mk(T.LAM, 1, mk(T.LAM, 1, U))));
   return mk(T.RWT, 0, f.t, app(1, J, mk(T.VAR, 0, 1)), lab(u));
+};
+
+// All equations in reach at once: classes of equal terms, closed under calls and evaluation. Each link knows why
+type Why = { k: 0 } | { k: 1 } | { k: 2; e: number; E: number }; // the same by evaluation; the same parts; e : {x == y : E}
+type Link = { to: number; w: Why; fwd: boolean };
+class Eg {
+  par = new Map<number, number>(); mem = new Map<number, number[]>(); link = new Map<number, Link>(); sig = new Map<string, number>(); nodes: number[] = []; dirty = true;
+  constructor(readonly most: number) {}
+  find(t: number): number { let x = t; for (;;) { const p = this.par.get(x); if (p === undefined || p === x) return x; x = p; } }
+  add(t: number): number {
+    if (this.par.has(t)) return t; if (this.nodes.length >= this.most) return t; spend(2);
+    this.par.set(t, t); this.mem.set(t, [t]); this.nodes.push(t); this.dirty = true; const k = tg(t);
+    if (k === T.APP) { let f = t; while (tg(f) === T.APP) { this.add(a2(f)); f = a1(f); if (tg(f) === T.APP && !this.par.has(f)) { this.par.set(f, f); this.mem.set(f, [f]); this.nodes.push(f); } } if (!this.par.has(f)) { this.par.set(f, f); this.mem.set(f, [f]); } }
+    else if (k === T.TUP) { this.add(a1(t)); this.add(a2(t)); } else if (k === T.SUC) this.add(a2(t));
+    return t;
+  }
+  // t with its normal form beside it
+  put(t: number): number { this.add(t); for (const n of [soft(t), norm(t)]) if (n !== t && (n === soft(t) || size(n, 150) < 150)) { this.add(n); this.join(t, n, { k: 0 }); }
+    for (let c = soft(t), i = 0; i < 3 && headRef(c) >= 0; i++) { const o = once(c); if (!o || o.hit || size(o.t, 100) >= 100) break; c = softKids(o.t, 40); this.add(c); this.join(t, c, { k: 0 }); } return t; }
+  join(x: number, y: number, w: Why): boolean {
+    if (!this.par.has(x) || !this.par.has(y)) return false; const a = this.find(x), b = this.find(y); if (a === b) return false;
+    let c = x, l = this.link.get(c); this.link.delete(x); const back: [number, Link][] = []; while (l) { back.push([l.to, { to: c, w: l.w, fwd: !l.fwd }]); c = l.to; l = this.link.get(c); } for (const [n, m] of back) this.link.set(n, m);
+    this.link.set(x, { to: y, w, fwd: true }); this.par.set(a, b); this.mem.get(b)!.push(...this.mem.get(a)!); this.mem.delete(a); this.dirty = true; return true;
+  }
+  close(): void {
+    while (this.dirty) { this.dirty = false; this.sig.clear();
+      for (const t of this.nodes) { const k = tg(t); if (k !== T.APP && k !== T.TUP && k !== T.SUC) continue; spend(1);
+        const s = k + "," + qu(t) + "," + (k === T.SUC ? a1(t) : this.find(a1(t))) + "," + this.find(a2(t)), o = this.sig.get(s); if (o === undefined) this.sig.set(s, t); else this.join(o, t, { k: 1 }); } }
+  }
+  same(x: number, y: number): boolean { return x === y || this.par.has(x) && this.par.has(y) && this.find(x) === this.find(y); }
+  // the links from x to y
+  path(x: number, y: number): { from: number; l: Link }[] {
+    const up = (z: number) => { const r: { from: number; l: Link }[] = []; for (let l = this.link.get(z); l; l = this.link.get(z)) { r.push({ from: z, l }); z = l.to; } return r; };
+    const p = up(x), q = up(y); while (p.length && q.length && p[p.length - 1]!.from === q[q.length - 1]!.from) { p.pop(); q.pop(); }
+    return [...p, ...q.reverse().map(({ from, l }) => ({ from: l.to, l: { to: from, w: l.w, fwd: !l.fwd } }))];
+  }
+  // a proof of {ctx(x) == b : D}, when rest proves {ctx(y) == b : D}
+  proof(x: number, y: number, D: number): number {
+    const steps: { ctx: (z: number) => number; x: number; y: number; l: Link }[] = []; let n = 0;
+    const go = (x: number, y: number, ctx: (z: number) => number): void => {
+      if (x === y) return; if (++n > 3000) throw new Stop(); spend(1);
+      for (const { from, l } of this.path(x, y)) {
+        if (l.w.k === 0) continue; if (l.w.k === 2) { steps.push({ ctx, x: from, y: l.to, l }); continue; }
+        const f = from, g = l.to, q = qu(f); if (tg(f) === T.SUC) go(a2(f), a2(g), (z) => ctx(suc(a1(f), z))); else { const k = tg(f), g1 = a1(g), f2 = a2(f); go(a1(f), g1, (z) => ctx(mk(k, q, z, f2))); go(f2, a2(g), (z) => ctx(mk(k, q, g1, z))); }
+      }
+    };
+    go(x, y, (z) => z); let p = RFL;
+    for (const s of steps.reverse()) { const w = s.l.w as { k: 2; e: number; E: number }; p = mk(T.RWT, 0, s.l.fwd ? symm(w.e, s.x, s.y, w.E) : w.e, mk(T.EQL, 0, s.ctx(mk(T.VAR, 0, 1)), y, D), p); }
+    return p;
+  }
+  // the ways in which the pattern p is the term t, up to the classes
+  match(p: number, t: number, s: Map<number, number>, out: Map<number, number>[], most = 6): void {
+    spend(1); if (out.length >= most) return;
+    if (top(p) <= PL) { if (p === t || this.same(p, t) || this.same(norm(p), t)) out.push(s); return; }
+    if (tg(p) === T.FVAR && a1(p) >= PL) { const o = s.get(p); if (o !== undefined) { if (o === t || this.same(o, t)) out.push(s); } else out.push(new Map(s).set(p, t)); return; }
+    for (const m of [t, ...(this.mem.get(this.find(t)) ?? []).filter((z) => z !== t && tg(z) === tg(p)).slice(0, 8)]) {
+      if (tg(m) !== tg(p) || qu(m) !== qu(p)) continue; const mid: Map<number, number>[] = [];
+      if (tg(p) === T.APP || tg(p) === T.TUP) { this.match(a1(p), a1(m), s, mid, most); for (const z of mid) this.match(a2(p), a2(m), z, out, most); }
+      else if (tg(p) === T.SUC && a1(m) >= a1(p)) { const u = suc(a1(m) - a1(p), a2(m)); if (a1(m) > a1(p)) this.add(u); this.match(a2(p), u, s, out, most); }
+    }
+  }
+}
+const eqOf = (A: number): number => { const w = tg(A) === T.EQL ? A : whnf(A); return tg(w) === T.EQL ? w : 0; };
+// a proof of w, which is {a == b} when it is an equation, from the facts and the laws, with that many rounds
+const together = (p: P, w: number, facts: Fact[], rounds: number): number => {
+  const g = new Eg(rounds ? 300 : 120), eq = tg(w) === T.EQL; if (eq) { g.put(a1(w)); g.put(a2(w)); }
+  const say = (e: number, A: number): boolean => { const q = eqOf(A); if (!q) return false; g.put(a1(q)); g.put(a2(q)); return g.join(a1(q), a2(q), { k: 2, e, E: a3(q) }); };
+  for (const f of facts) say(f.t, f.A);
+  // calls at the values that their arguments have, and constructors that are equal
+  const run = (): number => {
+    for (let more = true, i = 0; more && i < 4; i++) { more = false; g.close();
+      if (eq && g.same(a1(w), a2(w))) return g.proof(a1(w), a2(w), a3(w));
+      for (const ms of [...g.mem.values()]) { const cs = ms.filter((m) => isTup(m) && tg(fst(m)) === T.LAB || tg(m) === T.LAB); if (cs.length < 2) continue; const x = cs[0]!;
+        for (const y of cs.slice(1)) { if (!isTup(x) || !isTup(y)) continue; const D = conType(g, x, y); if (!D) continue;
+          if (fst(x) !== fst(y)) return clash({ t: mk(T.ANN, 0, g.proof(x, y, D), mk(T.EQL, 0, x, y, D)), A: mk(T.EQL, 0, x, y, D) }, w);
+          for (const [e, A] of fields(() => g.proof(x, y, D), x, y, D, (u, v) => g.same(u, v))) if (say(e, A)) more = true; } }
+      for (const t of [...g.nodes]) { if (tg(t) !== T.APP || headRef(t) < 0) continue; for (let f = t, c = (z: number) => z; tg(f) === T.APP;) { const h = f, x = a2(h), k = c; if (!isTup(x)) { const v = (g.mem.get(g.find(x)) ?? []).find((m) => isTup(m) && tg(fst(m)) === T.LAB); if (v) { const u = k(app(qu(h), a1(h), v)); if (!g.par.has(u)) { g.put(u); more = true; } } } c = (z) => k(app(qu(h), z, a2(h))); f = a1(h); } }
+    }
+    g.close(); return eq && g.same(a1(w), a2(w)) ? g.proof(a1(w), a2(w), a3(w)) : 0;
+  };
+  let t = run(); if (t || !rounds) return t;
+  const own = [openRule(ref(p.root), typeOf.get(p.root)!, true, ""), ...facts.filter((f) => tg(whnf(f.A)) === T.ALL).map((f) => openRule(f.t, f.A, false, ""))]; const did = new Set<number>();
+  for (let i = 0; i < rounds; i++) {
+    const hs = new Set(g.nodes.map(headRef)), ls = new Set<number>(); if (pass === 2) for (const h of hs) for (const l of lawsOf(byHead, h, p.root)) ls.add(l);
+    const rs = [...own, ...best40(ls, p.root, 80).map(ruleFor).filter((r) => tg(r.C) === T.EQL)], now = [...g.nodes]; let hit = false;
+    for (const r of rs) { const C = eqOf(r.C); if (!C) continue;
+      for (const side of [a1(C), a2(C)]) for (const pt of new Set([side, soft(side)])) { const h = headRef(pt); if (h < 0) continue; let n = 0;
+        for (const u of now) { if (n > 12) break; if (tg(u) !== T.APP || headRef(u) !== h) continue; const ss: Map<number, number>[] = []; g.match(pt, u, new Map(), ss);
+          for (const s of ss) { const e = fill(p, r, s, facts, g); if (!e || did.has(e)) continue; did.add(e); n++; const q = at(C, s); if (size(q, 400) >= 400) continue; if (say(e, q)) hit = true; } } } }
+    if (!hit) return 0; t = run(); if (t) return t; if (g.nodes.length >= g.most) return 0;
+  }
+  return 0;
+};
+// the call of a rule whose premises are in the classes or in the facts
+const fill = (p: P, r: Rule, s: Map<number, number>, facts: Fact[], g: Eg): number => {
+  for (const x of r.ps) if (!s.has(x.v)) { const A = at(a2(x.v), s); if (top(A) <= PL) continue; const f = facts.find((f) => { const z = new Map(s); if (!matchT(A, f.A, z)) return false; for (const [k, v] of z) s.set(k, v); s.set(x.v, f.t); return true; }); if (!f) { /* a later premise may give it */ } }
+  let f = r.e; const vs: number[] = [];
+  for (const x of r.ps) { let t = s.get(x.v); if (t === undefined) { const A = at(a2(x.v), s); if (top(A) > PL) return 0; const w = eqOf(A); if (w) { if (g.par.has(a1(w)) || size(w, 200) < 200) { g.put(a1(w)); g.put(a2(w)); g.close(); if (g.same(a1(w), a2(w))) t = mk(T.ANN, 0, g.proof(a1(w), a2(w), a3(w)), A); } } t ??= facts.find((f) => f.A === A || fits(f.A, A))?.t; if (t === undefined) return 0; s.set(x.v, t); } vs.push(t); f = app(x.q, f, t); }
+  return r.self && !down(p, vs, r.ps.map((x) => x.q)) ? 0 : f;
+};
+// the type of two equal constructors: that of a link between them
+const conType = (g: Eg, x: number, y: number): number => { for (const { from, l } of g.path(x, y)) { if (l.w.k === 2) { const D = whnf(l.w.E); if (tg(D) === T.SIG && labels(D)?.includes(a1(fst(x)))) return l.w.E; } void from; } return 0; };
+// from {c x.. == c y..}: {x == y} for the fields that differ, when the type of a field names no other field
+const fields = (e: () => number, x: number, y: number, D: number, eq: (u: number, v: number) => boolean): [number, number][] => {
+  const out: [number, number][] = [], w = whnf(D), l = a1(fst(x)); let F = whnf(ins1(a2(w), fst(x))), u = snd(x), v = snd(y), n = 0, pf = 0;
+  while (tg(F) === T.SIG && isTup(u) && isTup(v)) {
+    const a = fst(u), b = fst(v), A = a1(F);
+    if (qu(F) && !eq(a, b)) {
+      let t = mk(T.LAM, 1, mk(T.LAM, 1, mk(T.VAR, 0, 1))); const ls: number[] = []; for (let i = 0; i < n; i++) { ls.push(0); }
+      for (const _ of ls) t = mk(T.PRJ, 0, mk(T.LAM, 1, t)); t = mk(T.PRJ, 0, t); // the field n, of the pair after the label
+      const J = mk(T.PRJ, 0, mk(T.MAT, 0, l, t, mk(T.LAM, 1, mk(T.LAM, 1, a)))); pf ||= mk(T.ANN, 0, e(), mk(T.EQL, 0, x, y, D));
+      out.push([mk(T.ANN, 0, mk(T.RWT, 0, pf, mk(T.EQL, 0, a, mk(T.APP, 1, mk(T.ANN, 0, J, mk(T.ALL, 1, D, A)), mk(T.VAR, 0, 1)), A), RFL), mk(T.EQL, 0, a, b, A)), mk(T.EQL, 0, a, b, A)]);
+    }
+    F = whnf(ins1(a2(F), a)); u = snd(u); v = snd(v); n++;
+  }
+  return out;
 };
 
 // The search over all open defs
@@ -374,11 +580,14 @@ export const solve = (q: Q, laws: number[], show: (t: number) => string): A => {
     try {
       for (const [k, t] of done) body[k] = t; clearSoft(); S.fixed = true;
       for (const [k, t] of done) { const why = verify(k, t); if (why) { notes.push(`${nice(k)} = ${show(t)}: refused, ${why}`); return { s: setOf(filled(roots.get(k)!).sort((a, b) => a - b)), cut: false }; } }
-      failed = new Map(); proven = new Map(); rulesOf = new Map();
+      failed = new Map(); proven = new Map(); rulesOf = new Map(); normCs = new Map();
       const got: [number, number][] = [];
       for (const k of proofs) {
-        let t = 0; stuck = []; const top0 = progs.length ? 5 : 12;
-        for (let d = 0; d <= top0 && !t; d++) { lastD = d; stuck = []; t = prove({ root: k, ctx: [], G: typeOf.get(k)!, args: [], nx: 0 }, d, []); }
+        let t = 0; greedy = null; stuck = []; const top0 = progs.length ? 5 : 12;
+        const room = Math.max(3000, q.fuel - count().steps), from = count().steps;
+        for (pass = 0; pass < 3 && !t; pass++) { if (SKIP.includes(String(pass))) continue; failed = new Map(); until = pass === 2 ? Infinity : from + room * (pass ? 0.25 : SHARE);
+          deep = true; for (let d = 0; d <= top0 && !t && deep && !late(); d++) { lastD = d; deep = false; stuck = []; t = prove({ root: k, ctx: [], G: typeOf.get(k)!, args: [], nx: 0 }, d, []); } }
+        if (!t && greedy) { const g = greedy as { v: V; t: number; p: P }; notes.push(`${nice(k)}: a step of a proof uses ${show(g.v.v)} : ${show(ty(g.v))} ${g.v.q ? "more than once" : "though it is erased"}: ${show(g.t)}. It would pass with ${g.v.q ? "+" : "no -"} on it`); }
         if (!t) { near.push(done.map(([k, t]) => `${nice(k)} = ${show(t)}`).join("; ") + ` passes all ${tests.length} tests, but no proof of ${nice(k)} was found`); return { s: setOf(all), cut: true }; }
         const why = verify(k, t); if (why) { notes.push(`${nice(k)}: the found proof was refused: ${why}: ${show(t)}`); return { s: setOf(all), cut: true }; }
         got.push([k, t]);
@@ -401,8 +610,8 @@ export const solve = (q: Q, laws: number[], show: (t: number) => string): A => {
   return { kind: "unknown", bodies: best, why: near[0] ?? `the best partial passes ${Math.max(0, bestDepth)} of ${tests.length} tests`, notes };
 };
 // drops what a weak head of the book remembers of the filled bodies
-const clear0 = () => { nfm = new Map(); };
-const clearSoft = () => { nfm = new Map(); forget(); };
+const clear0 = () => { nfm = new Map(); sfm = new Map(); vhm = new Map(); plain = new Map(); };
+const clearSoft = () => { nfm = new Map(); sfm = new Map(); vhm = new Map(); plain = new Map(); forget(); };
 
 // To read
 export const pretty = (t0: number): string => {
@@ -432,9 +641,20 @@ export const pretty = (t0: number): string => {
 };
 
 // A question on a book: open these defs, and find them again
+export const valsAt = (y: number, d: number) => vals(y, d), normal = (t: number) => norm(t);
 export const setup = (file: string): void => {
   load(readFileSync(file)); for (const d of defs) if (!typeOf.has(d.k)) typeOf.set(d.k, d.T);
-  freeze(); for (const d of defs) { let t = d.T; while (tg(t) === T.ALL) t = a2(t); const put = (h: number) => { if (h < 0) return; const l = byHead.get(h) ?? []; if (l[l.length - 1] !== d.k) l.push(d.k); byHead.set(h, l); }; if (tg(t) === T.EQL) { put(headRef(a1(t))); put(headRef(a2(t))); } else put(headRef(t)); if (tg(t) === T.EQL && (tg(a1(t)) === T.VAR || tg(a2(t)) === T.VAR)) { const hs = new Set<number>(); for (let z = d.T; tg(z) === T.ALL; z = a2(z)) { const X = a1(z); if (tg(X) === T.EQL) for (const h of [headRef(a1(X)), headRef(a2(X))]) if (h >= 0) hs.add(h); } for (const h of hs) { const l = fwd.get(h) ?? []; l.push(d.k); fwd.set(h, l); } } }
+  freeze(); let n = 0; for (const s of ["add", "sub", "mul", "double", "cmp"]) for (const d of defs) if (nice(d.k).endsWith("Nat." + s)) FAST.add(d.k);
+  for (const d of defs) {
+    let z = d.T, eq = false; while (tg(z) === T.ALL) { eq ||= tg(a1(z)) === T.EQL; z = a2(z); }
+    const put = (m: Map<number, number[]>, hs: number[]) => { for (const h of new Set(hs)) if (h >= 0) { const l = m.get(h) ?? []; l.push(d.k); m.set(h, l); } };
+    if (tg(z) !== T.EQL && headRef(z) < 0) continue; begin(); limit(3000); setRoom(100000); const two = (f: () => number[]): number[] => { try { return f(); } catch { return []; } };
+    if (tg(z) !== T.EQL) { put(byHead, [headRef(z)]); continue; }
+    const r = openRule(ref(d.k), d.T, false, ""), C = r.C, raw = [headRef(a1(z)), headRef(a2(z))]; put(byHead, [...raw, ...two(() => [headRef(soft(a1(C))), headRef(soft(a2(C))), ...heads(a1(C)), ...heads(a2(C))])]);
+    if (eq && (tg(a1(z)) === T.VAR || tg(a2(z)) === T.VAR)) put(fwd, r.ps.flatMap((x) => { const X = a2(x.v); return tg(X) === T.EQL ? [headRef(a1(X)), headRef(a2(X)), ...two(() => [headRef(soft(a1(X))), headRef(soft(a2(X))), ...heads(a1(X)), ...heads(a2(X))])] : []; }));
+    if (++n % 500 === 0) { clear(); clearSoft(); rulesOf = new Map(); normCs = new Map(); }
+  }
+  begin(); limit(1e9); setRoom(1e9); clear(); clearSoft(); rulesOf = new Map(); normCs = new Map(); learn(defs.filter((d) => { let z = d.T; while (tg(z) === T.ALL) z = a2(z); return tg(z) === T.EQL; }).map((d) => d.k));
 };
 export const ask = (open: string[], use: string[], laws: string[], fuel: number): A & { ms: number } => {
   const by = (s: string) => { const d = defs.find((d) => nice(d.k) === s || nice(d.k).endsWith(":" + s)); if (!d) throw new Error("no def " + s); return d.k; };
@@ -443,7 +663,7 @@ export const ask = (open: string[], use: string[], laws: string[], fuel: number)
 export const eqProofs = () => defs.filter((d) => !d.o && isProof(d.k) && body[d.k]! >= 0 && typeOf.get(d.k) === d.T).map((d) => d.k);
 export const askK = (ks: number[], use: number[], laws: number[], fuel: number): A & { ms: number } => {
   begin(); limit(1e9); asked = new Set();
-  const old = ks.map((k) => body[k]!); clear(); clearSoft(); valm = new Map(); rulesOf = new Map(); proven = new Map(); failed = new Map(); stuck = []; valm = new Map();
+  const old = ks.map((k) => body[k]!); clear(); clearSoft(); valm = new Map(); rulesOf = new Map(); normCs = new Map(); proven = new Map(); failed = new Map(); stuck = []; valm = new Map();
   for (const k of Object.keys(stat) as (keyof typeof stat)[]) stat[k] = 0; const t0 = performance.now();
   const r = solve({ open: ks, use, fuel }, laws, pretty); const ms = performance.now() - t0; ks.forEach((k, i) => { hole[k] = 0; body[k] = old[i]!; });
   if (r.kind === "found") { S.fixed = false; forget(); clearKeep(); for (const [k, t] of r.bodies) body[k] = t; limit(1e9); try { for (const [k, t] of r.bodies) { check(t, 0, 0, typeOf.get(k)!); if (!isLive(k, t)) throw new Error("live"); } } catch (e) { r.why = "WRONG ANSWER " + (e as Error).message; } ks.forEach((k, i) => { body[k] = old[i]!; }); clearKeep(); }

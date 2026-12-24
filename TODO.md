@@ -120,13 +120,20 @@ What the trial showed:
 
 | Fuel, in steps | Asked | Found | A found one, half within | A failed one, half within |
 | --- | --- | --- | --- | --- |
-| 30,000 | 485 | 26% | 1 ms | 5 ms |
-| 1,000,000 | 243 | 37% | 2 ms | 65 ms |
-| 10,000,000 | 122 | 35% | 4 to 9 ms | 0.7 s |
+| 30,000 | 484 | 29% | 3 ms | 9 ms |
+| 1,000,000 | 242 | 48% | 5 ms | 79 ms |
 
-More fuel does not help past a million steps, so the search lacks moves, not time. (The samples differ, so 37 and 35 are the same.)
+Both samples hold defs that the search was not tuned on. The first version found 31% of the same 242. What made the difference:
 
-- **Work in chunks until nothing changes** (the owner's idea of 2026-12-24; `rounds.ts` is a first trial). Each open def is asked with little fuel. A proven law wakes only the questions that looked up one of its heads. When none is awake, the book is stable at that fuel, and only then the fuel rises. With 400 proofs open at once it proves 121, the same as rounds that ask all again, with 1,119 questions in place of 1,943, in 7.6 s in place of 12.6 s. Not tried yet: chunks of several defs that split when a part is solved, and join when they come to share a law.
+- **A call is unfolded only where that decides a case.** Full evaluation turned `Trie.set` into a page of hash bits, and then no law about it fits.
+- **A λ may say `+` where its binder does not, when the type is plain data.** Before, the search refused good proofs that use a variable twice.
+- **Two names for one call match:** the later one is opened first.
+- **Order of the moves:** a record that something waits for is opened first, then the arguments of the def, then cases on the value of a call.
+- **All equations in reach go into one set of classes** (an e-graph), so that their order and direction do not matter.
+- **Likeness orders the laws, without training** (`rank.ts`). A law scores by the rare names that it shares with the goal, and by the proofs of the most alike statements that used it. The law that a proof needs is then in the first 40 of all in 89% of cases, and in 9% by size. By itself this found no more proofs here: most times the law was already among those tried.
+- **Likeness by behaviour** (`like.ts`): defs of one type, run on the same inputs. It takes 83 ms for the 1,606 defs that could run, and gives 61 pairs that act the same. With so few inputs some are by chance (`Bool.all` and `Bool.any`), so a pair is only a law to test and prove. The search does not use it yet.
+
+- **Work in chunks until nothing changes** (the owner's idea of 2026-12-24; `rounds.ts` is a first trial). Each open def is asked with little fuel. A proven law wakes only the questions that looked up one of its heads. When none is awake, the book is stable at that fuel, and only then the fuel rises. With 400 proofs open at once, waking proved as many as rounds that ask all again, with 1,119 questions in place of 1,943. The present search proves 158 of the 400 in 11 s. Not tried yet: chunks of several defs that split when a part is solved, and join when they come to share a law.
 
 **The order:**
 
