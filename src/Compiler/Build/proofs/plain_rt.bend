@@ -1,7 +1,7 @@
 # Build: the runtime of a program, with the functions that start it
 # =================================================================
 #
-# Bend evaluates four numbers of the runtime (status.bend) and one more here: its functions
+# Bend evaluates four numbers of the runtime (status.bend). One of them says that its functions
 # have fewer than 2^16 bytes. The start of a program depends on the kind of main only.
 
 import Base
@@ -64,7 +64,7 @@ def both(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {St.Few(fs) == True
   +a1 = Nat.is_le(8n+List.length(&2, Em.Body, fs), 255n)
   +a2 = So.Funs.low(fs, 32768)
   +a3 = Nat.is_le(8n+So.Funs.labs(fs), 127n)
-  +a4 = Nt.Nat.fits(465n+Sm.Funs.most(fs))
+  +a4 = N.fits(16n, Sm.Funs.most(fs))
   +b1 = Nat.is_le(List.length(&2, Em.Body, gs), 8n)
   +b2 = So.Funs.low(gs, 32768)
   +b3 = Nat.is_le(So.Funs.labs(gs), 8n)
@@ -101,13 +101,8 @@ def start.little(+ns: Nm.Trie<Fc.Info>, g: Maybe<&2, Nv.Sig>) -> {Little(Start.o
 # The runtime
 # -----------
 
-# for each layout y of the memory, as in status.bend
-def layout.small(+y: Rt.Layout) -> {N.fits(16n, Sm.Funs.most(Oj.Funs.put(Rt.Runtime.funs.of(y)))) == True{} : Bool}:
-  {==}
-
 def runtime.small() -> {N.fits(16n, Sm.Funs.most(Oj.Funs.put(Rt.Runtime.funs()))) == True{} : Bool}:
-  %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), Se.runtime.eq()) : {N.fits(16n, Sm.Funs.most(Oj.Funs.put(_))) == True{} : Bool}
-  layout.small(Rt.Layout.main())
+  St.few.small(Oj.Funs.put(Rt.Runtime.funs()), St.runtime.few())
 
 # One by one
 # ----------
