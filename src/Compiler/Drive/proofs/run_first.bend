@@ -29,6 +29,7 @@ import ./run_spec.bend as S
 import ./run_book.bend as B
 import ./run_lists.bend as Li
 import ./run_sides.bend as Sx
+import ./run_ctx.bend as Cx
 import ./run_homes.bend as H
 import ./run_look.bend as Lo
 import ./run_blocks.bend as Bs
@@ -202,9 +203,9 @@ def value.part(m: Nat, +n: Nat, +en: {m == n : Nat}, +ds: List<&2, Bk.Def>, +hs:
       +ns = B.Def.own(ds, d)
       +ow = B.Def.infos(ds, d)
       +xs = Dr.Info.ds(i)
-      %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, ow, i, c), Dr.Blocks.opt(Dr.Def.values(c, i, Dr.Ctx{Dr.Val.home(c), c, ow}, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), x => Fa.Def.value(xs, c)), O.value.eq(p, ow, i, c)) : There(Bp.Opt.blocks(_), Nt.Fn.value(Ow.Name(ds, d), u), t)
+      %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d)), Dr.Blocks.opt(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), x => Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), Cx.value.opt(p, ds, d)) : There(Bp.Opt.blocks(_), Nt.Fn.value(Ow.Name(ds, d), u), t)
       value.made(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), n, ds, hs, d, at, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), x => Ps.Side.specs(Nt.Side.value{}, ns, xs, c), {==},
-        Sx.values.kept(i, c, ns, B.Def.loop(ds, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), H.own.info(ds, d)), a, u, t, get.less(xs, u, past.if(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, e)), s, part.at(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, {==}, e))
+        Cx.kept.to(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Nt.Home.def{Nt.Side.value{}, Cd.Def.name(S.Def.code(ds, d))}, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, S.Def.code(ds, d), B.Def.own(ds, d), B.Def.own(ds, d), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))), {==}, {==}, Cx.value.kept(p, ds, d, H.own.info(ds, d))), (%Cx.specs.value(p, ds, d) : Li.All(_, H.Tpls(n, ds, hs)); a), u, t, get.less(xs, u, past.if(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, e)), s, part.at(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, {==}, e))
 
 # The two functions of a def that takes a list
 # --------------------------------------------
