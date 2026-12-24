@@ -396,18 +396,18 @@ def charge.up(s: Pc.Mask()) -> {Nat.is_le(Nat.mul(256n, Pc.Len(s)), Nat.add(256n
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Li.lin([Pc.Len(rest)], Nil{}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{0n}}}, {==}, {==})
+      Li.lin([Pc.Len(rest)], Nil{}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, {==}, {==})
 
 def charge.of(s: Pc.Mask(), i: Nat) -> {Nat.is_le(Nat.add(256n, Pc.Charge(Nv.Mask.or(s, Nv.Mask.one(i)))), Nat.mul(256n, Pc.Len(Nv.Mask.or(s, Nv.Mask.one(i))))) == True{} : Bool}:
   match s i:
     case Nil{} 0n:
       {==}
     case Nil{} 1n+(+p):
-      Li.lin([Pc.Len(Nv.Mask.one(p))], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+      Li.lin([Pc.Len(Nv.Mask.one(p))], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
     case Con{+x, +xs} 0n:
-      Li.lin([Pc.Len(Nv.Mask.or(xs, Nil{}))], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+      Li.lin([Pc.Len(Nv.Mask.or(xs, Nil{}))], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
     case Con{+x, +xs} 1n+(+p):
-      Li.lin([Pc.Len(Nv.Mask.or(xs, Nv.Mask.one(p)))], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.mul{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+      Li.lin([Pc.Len(Nv.Mask.or(xs, Nv.Mask.one(p)))], Nil{}, Li.Ex.add{Li.Ex.k{Nu.n256()}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n256(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
 
 def first.small(z: Pc.Size) -> {Nat.is_le(Pc.Size.pick(z, 55n, 64n, 90n), 90n) == True{} : Bool}:
   match z:

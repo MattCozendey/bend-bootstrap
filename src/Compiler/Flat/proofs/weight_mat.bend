@@ -77,12 +77,12 @@ def cuts(a: Pc.Mask(), b: Pc.Mask(), +z: Pc.Size) -> {Nat.is_le(Nat.add(Nat.add(
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{_, +ys}:
-      Li.lin([Pc.Len(ys)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.mul{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.k{0n}}, {==}, {==})
+      Li.lin([Pc.Len(ys)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.k{0n}}, {==}, {==})
     case Con{_, +xs} Nil{}:
-      Li.lin([Pc.Len(xs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.k{0n}}, {==}, {==})
+      Li.lin([Pc.Len(xs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.by{Nu.n256(), Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.k{0n}}, {==}, {==})
     case Con{+x, +xs} Con{+y, +ys}:
-      %min.comm(Pc.Len(xs), Pc.Len(ys)) : {Nat.is_le(Nat.add(Nat.add(Nat.add(First(z), Nat.mul(128n, Nat.min(Pc.Len(xs), Pc.Len(ys)))), Nat.add(First(z), Nat.mul(128n, _))), Nat.mul(256n, Pc.Len(Nv.Mask.or(xs, ys)))), Nat.add(Nat.add(Nat.mul(256n, Pc.Len(xs)), Nat.mul(256n, Pc.Len(ys))), Nat.mul(2n, First(z)))) == True{} : Bool}
-      Li.lin([Nat.min(Pc.Len(xs), Pc.Len(ys)), Pc.Len(Nv.Mask.or(xs, ys)), Pc.Len(xs), Pc.Len(ys), First(z)], [Li.Hy{Nu.n256(), Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{0n}}}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nu.n256(), Li.Ex.v{2n}}, Li.Ex.mul{Nu.n256(), Li.Ex.v{3n}}}, Li.Ex.mul{2n, Li.Ex.v{4n}}}, {==}, (or.len(xs, ys), {==}))
+      %min.comm(Pc.Len(xs), Pc.Len(ys)) : {Nat.is_le(Nat.add(Nat.add(Nat.add(First(z), Nat.mul(128n, Nat.min(Pc.Len(xs), Pc.Len(ys)))), Nat.add(First(z), Nat.mul(128n, _))), Nat.mul(Pc.Len(Nv.Mask.or(xs, ys)), 256n)), Nat.add(Nat.add(Nat.mul(Pc.Len(xs), 256n), Nat.mul(Pc.Len(ys), 256n)), Nat.mul(2n, First(z)))) == True{} : Bool}
+      Li.lin([Nat.min(Pc.Len(xs), Pc.Len(ys)), Pc.Len(Nv.Mask.or(xs, ys)), Pc.Len(xs), Pc.Len(ys), First(z)], [Li.Hy{Nu.n256(), Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{0n}}}}, Li.Ex.by{Nu.n256(), Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.by{Nu.n256(), Li.Ex.v{2n}}, Li.Ex.by{Nu.n256(), Li.Ex.v{3n}}}, Li.Ex.mul{2n, Li.Ex.v{4n}}}, {==}, (or.len(xs, ys), {==}))
 
 # One part
 # --------

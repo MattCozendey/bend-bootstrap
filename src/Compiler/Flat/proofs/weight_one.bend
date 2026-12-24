@@ -165,7 +165,8 @@ def one.charge(i: Nat) -> {Nat.is_le(Pc.Charge(Nv.Mask.one(i)), Nat.mul(256n, i)
     case 0n:
       {==}
     case 1n+(+p):
-      %Equal.sym(Nat, Pc.Len(Nv.Mask.one(p)), 1n+p, one.len(p)) : {Nat.is_le(Nat.mul(256n, _), Nat.mul(256n, 1n+p)) == True{} : Bool}
+      %Equal.sym(Nat, Pc.Len(Nv.Mask.one(p)), 1n+p, one.len(p)) : {Nat.is_le(Nat.mul(_, 256n), Nat.mul(256n, 1n+p)) == True{} : Bool}
+      %Li.mul.flip(256n, 1n+p) : {Nat.is_le(_, Nat.mul(256n, 1n+p)) == True{} : Bool}
       K.le.refl(Nat.mul(256n, 1n+p))
 
 # the code of a variable: it opens the list, and gives its head back or runs it

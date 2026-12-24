@@ -54,6 +54,17 @@ def mul.add.r(n: Nat, +a: Nat, +b: Nat) -> {Nat.mul(n, Nat.add(a, b)) == Nat.add
       Equal.trans(Nat, Nat.add(Nat.add(a, b), Nat.mul(p, Nat.add(a, b))), Nat.add(Nat.add(a, b), Nat.add(Nat.mul(p, a), Nat.mul(p, b))), Nat.add(Nat.add(a, Nat.mul(p, a)), Nat.add(b, Nat.mul(p, b))),
         Equal.cong(Nat, Nat, m => Nat.add(Nat.add(a, b), m), Nat.mul(p, Nat.add(a, b)), Nat.add(Nat.mul(p, a), Nat.mul(p, b)), mul.add.r(p, a, b)), swap(a, b, Nat.mul(p, a), Nat.mul(p, b)))
 
+def mul.succ(+n: Nat, +a: Nat) -> {Nat.mul(n, 1n+a) == Nat.add(n, Nat.mul(n, a)) : Nat}:
+  Equal.trans(Nat, Nat.mul(n, 1n+a), Nat.add(Nat.mul(n, 1n), Nat.mul(n, a)), Nat.add(n, Nat.mul(n, a)), mul.add.r(n, 1n, a),
+    Equal.cong(Nat, Nat, m => Nat.add(m, Nat.mul(n, a)), Nat.mul(n, 1n), n, mul.one(n)))
+
+def mul.flip(+n: Nat, a: Nat) -> {Nat.mul(n, a) == Nat.mul(a, n) : Nat}:
+  match a:
+    case 0n:
+      mul.zero(n)
+    case 1n++p:
+      Equal.trans(Nat, Nat.mul(n, 1n+p), Nat.add(n, Nat.mul(n, p)), Nat.add(n, Nat.mul(p, n)), mul.succ(n, p), Equal.cong(Nat, Nat, m => Nat.add(n, m), Nat.mul(n, p), Nat.mul(p, n), mul.flip(n, p)))
+
 def mul.mul(n: Nat, +c: Nat, +x: Nat) -> {Nat.mul(n, Nat.mul(c, x)) == Nat.mul(Nat.mul(n, c), x) : Nat}:
   match n:
     case 0n:
@@ -259,6 +270,8 @@ type Ex is Data:
   Ex.k{n: Nat}
   Ex.add{a: Ex, b: Ex}
   Ex.mul{n: Nat, a: Ex}
+  # the same with n on the right: over a number that is not known, Bend does not count to n
+  Ex.by{n: Nat, a: Ex}
 
 def ev(e: Ex, +env: List<&2, Nat>) -> Nat:
   match e:
@@ -270,6 +283,8 @@ def ev(e: Ex, +env: List<&2, Nat>) -> Nat:
       Nat.add(ev(a, env), ev(b, env))
     case Ex.mul{n, a}:
       Nat.mul(n, ev(a, env))
+    case Ex.by{n, a}:
+      Nat.mul(ev(a, env), n)
 
 # the first coefficient is the constant
 def nf(e: Ex) -> List<&2, Nat>:
@@ -281,6 +296,8 @@ def nf(e: Ex) -> List<&2, Nat>:
     case Ex.add{a, b}:
       vadd(nf(a), nf(b))
     case Ex.mul{n, a}:
+      vmul(n, nf(a))
+    case Ex.by{n, a}:
       vmul(n, nf(a))
 
 def nf.ok(e: Ex, +env: List<&2, Nat>) -> {dot(nf(e), Con{1n, env}) == ev(e, env) : Nat}:
@@ -296,6 +313,9 @@ def nf.ok(e: Ex, +env: List<&2, Nat>) -> {dot(nf(e), Con{1n, env}) == ev(e, env)
             : {Nat.add(dot(nf(a), Con{1n, env}), dot(nf(b), Con{1n, env})) == Nat.add(dot(nf(a), Con{1n, env}), ev(b, env)) : Nat})
           : {Nat.add(dot(nf(a), Con{1n, env}), dot(nf(b), Con{1n, env})) == Nat.add(ev(a, env), ev(b, env)) : Nat}))
     case Ex.mul{+n, +a}:
+      Equal.trans(Nat, dot(vmul(n, nf(a)), Con{1n, env}), Nat.mul(n, dot(nf(a), Con{1n, env})), Nat.mul(n, ev(a, env)), dot.mul(nf(a), n, Con{1n, env}), Equal.cong(Nat, Nat, m => Nat.mul(n, m), dot(nf(a), Con{1n, env}), ev(a, env), nf.ok(a, env)))
+    case Ex.by{+n, +a}:
+      %mul.flip(n, ev(a, env)) : {dot(vmul(n, nf(a)), Con{1n, env}) == _ : Nat}
       Equal.trans(Nat, dot(vmul(n, nf(a)), Con{1n, env}), Nat.mul(n, dot(nf(a), Con{1n, env})), Nat.mul(n, ev(a, env)), dot.mul(nf(a), n, Con{1n, env}), Equal.cong(Nat, Nat, m => Nat.mul(n, m), dot(nf(a), Con{1n, env}), ev(a, env), nf.ok(a, env)))
 
 # Constants
@@ -463,6 +483,8 @@ def consts(e: Ex) -> List<&2, Nat>:
       List.append(&2, Nat, consts(a), consts(b))
     case Ex.mul{n, a}:
       copies(n, consts(a))
+    case Ex.by{n, a}:
+      copies(n, consts(a))
 
 # the coefficients of the variables
 def vars(e: Ex) -> List<&2, Nat>:
@@ -474,6 +496,8 @@ def vars(e: Ex) -> List<&2, Nat>:
     case Ex.add{a, b}:
       vadd(vars(a), vars(b))
     case Ex.mul{n, a}:
+      vmul(n, vars(a))
+    case Ex.by{n, a}:
       vmul(n, vars(a))
 
 def Parts(+e: Ex, +env: List<&2, Nat>) -> Nat:
@@ -503,6 +527,15 @@ def parts(e: Ex, +env: List<&2, Nat>) -> {Parts(e, env) == ev(e, env) : Nat}:
       %Equal.sym(Nat, Nat.mul(n, Nat.add(p, x)), Nat.add(Nat.mul(n, p), Nat.mul(n, x)), mul.add.r(n, p, x)) : {Parts(Ex.mul{n, a}, env) == _ : Nat}
       %copies.is(n, consts(a)) : {Parts(Ex.mul{n, a}, env) == Nat.add(_, Nat.mul(n, x)) : Nat}
       %dot.mul(vars(a), n, env) : {Parts(Ex.mul{n, a}, env) == Nat.add(total(copies(n, consts(a))), _) : Nat}
+      {==}
+    case Ex.by{+n, +a}:
+      %mul.flip(n, ev(a, env)) : {Parts(Ex.by{n, a}, env) == _ : Nat}
+      +p = total(consts(a))
+      +x = dot(vars(a), env)
+      %parts(a, env) : {Parts(Ex.by{n, a}, env) == Nat.mul(n, _) : Nat}
+      %Equal.sym(Nat, Nat.mul(n, Nat.add(p, x)), Nat.add(Nat.mul(n, p), Nat.mul(n, x)), mul.add.r(n, p, x)) : {Parts(Ex.by{n, a}, env) == _ : Nat}
+      %copies.is(n, consts(a)) : {Parts(Ex.by{n, a}, env) == Nat.add(_, Nat.mul(n, x)) : Nat}
+      %dot.mul(vars(a), n, env) : {Parts(Ex.by{n, a}, env) == Nat.add(total(copies(n, consts(a))), _) : Nat}
       {==}
 
 def le(+l: Ex, +r: Ex) -> Bool:

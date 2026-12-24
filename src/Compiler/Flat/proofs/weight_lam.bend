@@ -1653,7 +1653,7 @@ def charge.tail(s: List<&2, Bool>) -> {Nat.is_le(Pc.Charge(Nv.Mask.tail(s)), Pc.
       {==}
     case Con{_, Con{_, +r}}:
       +l = Pc.Len(r)
-      Li.lin([l], Nil{}, Li.Ex.mul{256n, Li.Ex.v{0n}}, Li.Ex.mul{256n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
+      Li.lin([l], Nil{}, Li.Ex.by{256n, Li.Ex.v{0n}}, Li.Ex.by{256n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==})
 
 def pay.more(path: Bool, +n: Nat, z: Pc.Size) -> {Pc.Path.pay(path, 1n+n, z) == Nat.add(Pc.Path.pay(path, 1n, z), Pc.Path.pay(path, n, z)) : Nat}:
   match path z:

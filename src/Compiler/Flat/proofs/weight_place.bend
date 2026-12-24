@@ -66,7 +66,7 @@ def Charge(s: List<&2, Bool>) -> Nat:
     case Nil{}:
       0n
     case Con{_, rest}:
-      Nat.mul(256n, Len(rest))
+      Nat.mul(Len(rest), 256n)
 
 # what it costs at most to cut the list of the variables of a and b down to those of a, when
 # the shorter of both masks goes up to its m-th variable
