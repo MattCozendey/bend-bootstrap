@@ -50,8 +50,8 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
-| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** "What is left of item 1" below | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
-| 2 | **One solver that replaces the verdict,** without incremental checking at first: on the store of 1.1, one function under the Solver Contract. A check is a question with no holes, and the synth is the same question with holes, so there is no separate checker | it reads the text of `bend -o`, answers `found` for each def of our own book in less time than the verdict from scratch (51 s on 4 cores, 2026-12-24), and `Law.Meets` and the law of 1.6 are proven and frozen, the last also for the whole book | approve the statements, before the code |
+| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** arrays of plain numbers, and of rows of up to 8 plain numbers, are flat and proven, and dead ones give their memory back. **The rest waits for item 2** (the owner, 2026-12-24); "What is left of item 1" below has it | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
+| 2 | **In progress. One solver that replaces the verdict,** made from the one in `src/Solver/` ("Item 2, the plan" below), without incremental checking at first: on the store of 1.1, one function under the Solver Contract. A check is a question with no holes, and the synth is the same question with holes, so there is no separate checker | it reads the text of `bend -o`, answers `found` for each def of our own book in less time than the verdict from scratch (51 s on 4 cores, 2026-12-24), and `Law.Meets` and the law of 1.6 are proven and frozen, the last also for the whole book | the two laws of 1.6 are approved (2026-12-24); still to approve: the bytes of a question and of an answer |
 | 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver, which gives it the type of each node | its book means the same as the one of `bend -o` (1.4), and an edit of one def works on that def alone | what the law of a front end says |
 | 4 | **The solver for the whole workflow:** incremental checking, tactics, and the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2) | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, the yardstick of 1.7 is met, and `Law.Keeps` and `Law.Reads` are proven | approve the statements |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
@@ -69,7 +69,51 @@ What "Done when" names is a proposal until the owner approves it as a check.
 2. **Loops that know the shape of a record.**
 3. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
 
-**Arrays with pointers in them stay trees.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. A write in place would need a list of the arrays that were written. Plain numbers have no such problem.
+**The numbers.** The trial of the store (`src/Solver/Store/bench/`, 20,000 small defs), the least of 3 to 6 runs, in a cloud container on 2026-12-24. The noise is about 10%. "Prototype" has no proofs, and is the commit `3768cf42` of the branch `claude/flat-arrays-prototype`. The last two columns were measured in the same minutes; the first two earlier, on another run of the container.
+
+| | Before flat arrays | Prototype | Plain numbers flat (PR #14) | Rows flat too |
+| --- | --- | --- | --- | --- |
+| Open the book | 1448 ms | 226 ms | 646 ms | 391 ms |
+| All phases | 1587 ms | 265 ms | 827 ms | 467 ms |
+| Memory, both memories together | 129 MiB | 73 MiB | 145 MiB | 169 MiB |
+
+With 100,000 defs (one run), the open went from 4013 to 2278 ms, and the memory at the end from 617 to 705 MiB.
+
+One program that uses arrays heavily, a reader of real books for the store, got 8 to 10 times faster (3338 to 397 ms on the book `bench`). Compile time is the same as before: the compiler hardly uses arrays.
+
+**Item 2, the plan** (2026-12-24). We adapt the solver that exists, and do not write a new one.
+
+- **Kept:** the contract, the domain, the theory, the typing rules, the evaluator, the comparison, the searches for a body and for a counterexample, and their proofs.
+- **Ready for the synth from the first day:** a question can have holes, and an answer has room for their bodies. At first a question with holes may always get `unknown`. The search for a body exists as the separate commands F, G and S; it is to become a tactic of the one function.
+- **`none` needs a counterexample or another refutation.** A body that the check refuses gives `unknown` with a hint, since that does not show that no body exists.
+
+The order:
+
+1. **The defs that do not end.** Of the 712 defs of the book `arr_get` below, two give no answer in 3 to 4 s, and 15 more wait only for them: `Compiler/Runtime/proofs/gc_does:does.ok` and `gc_fits:near`. The second has the numbers 536870912 and 4294967295 in it. The cause is not known; the first guess is that a call is unfolded before its arguments are compared.
+2. **The other hard groups:** the same for `Incremental`, where the first 2,500 defs are found and none of the later parts of 500 defs ended in 9 s, or they ran out of memory.
+3. **Our whole book:** 36,069 defs, 113 MiB of text. `book.ts` ran out of memory (about 9 GB) while it wrote this book. Then the tables and the terms go to the store of 1.1.
+4. **The proofs:** what is open in "The solver: state of the proofs", then the laws of 1.6.
+
+The evaluator and the comparison are proven, so a faster way goes beside them, or changes with its proof.
+
+**The solver against the verdict** (2026-12-24, one thread each, no compiled answers, one run of the kernel, the median of three of the solver where it ended, with other work on the machine). The kernel's times have about 1.1 s of start in them.
+
+| Book: the defs of | Defs | Kernel | Solver |
+| --- | --- | --- | --- |
+| `src/supersolver.bend` | 1,344 | 5.2 s | 2.2 s |
+| `Compiler/Names`, and what they use | 117 | 1.3 s | 0.12 s |
+| `Compiler/Emit`, and what they use | 323 | 1.2 s | 0.16 s |
+| `Compiler/Runtime/proofs/arr_get`, and what they use | 712 | 1.5 s | does not end in 25 s |
+| `Incremental`, and what they use | 7,462 | 16.5 s | out of memory |
+
+**What is left of item 1,** after item 2, in the proposed order. The solver's source does not change with it, so it can come at any time. The speed that was lost before the proofs of PR #14 (355 ms to about 600 ms for the open) did not come back when the old commit was measured again, so its cause is not known; with rows the open takes about 390 ms.
+
+1. **Win back the time that the sweep costs.** The memory of dead arrays is freed (PR #17), but opening a book takes 8% longer with 20,000 defs and 14 to 17% with 100,000. Ideas, not tried: sweep only when the words that copies left behind are worth it; learn from what the last sweep freed; never force a collection when growing is cheaper; find room faster. Measure the variants without proofs, and prove only the winner.
+2. **Fewer words for each element.** An element of r fields takes 3 + 2r words of 8 bytes, with its mark and the room for its versions. This is why the memory grew. Tried, not taken: room for half as many versions gave 96 MiB of arrays in place of 120, and took about 5% more time.
+3. **One step for a whole read or write.** Today it is a chain of calls (`Array.get`, its size, and the search for the place). They are about 17% of the time of the trial, so the gain is less than that.
+4. **Writes in place for one owner, and loops that know the shape of a record.** The prototype has both. Tried without proofs: with 100,000 defs, writes in place took the open from 2400 to 2214 ms and the memory from 352 to 160 MiB.
+5. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
+6. **Flat names.** A name as one row of 12 bytes, tried without proofs: the open went from 414 to 362 ms with 20,000 defs. With writes in place too, from 2400 to 1787 ms with 100,000.
 
 **How to measure a change of the compiler:**
 
@@ -171,12 +215,19 @@ Before the first of them: profile `gameoflife` and `kmeans`, which are 52 and 84
 
 ### 1.6 The end-to-end law
 
-> If the compiled solver replies `found` for the def `k` of the book `ds`, then some part of `ds`
-> that holds `k` is `WellTyped` and `Live` in the kernel.
+Two laws, approved by the owner on 2026-12-24. The exact text is in `src/Solver/scripts/Laws.lean`; no proof of them is written.
+
+> **A def** (`found_def_statement`). If the compiled solver replies `found` for some names of a book, with bodies for its holes, then for each of these names some part of the filled book that holds it is `WellTyped` and `Live` in the kernel.
+
+> **The whole book** (`found_book_statement`). If it replies `found` for the whole book, then the filled book has no name twice, and is `WellTyped` and `Live`.
+
+With no holes, the filled book is the book itself. "No name twice" is there because the kernel's check asks for it, and `WellTyped` and `Live` do not say it.
+
+**The bytes of a question and of an answer are still open** (`Protocol` in the file). The owner sees them before the laws are frozen: two different questions must never have the same bytes, and neither must two answers.
 
 **An implication, and not an equality** (2026-12-24). `WellTyped` and `Live` are what the kernel's own soundness theorem gives when `Book.check` accepts a book, so the solver promises the same as the verdict. The kernel also refuses when its fuel ends, and there a better solver may answer `found`. That the solver answers `found` for each def that the verdict accepts is a test on our own book, and no law.
 
-**To replace the verdict, the law must also speak of a whole book.** The text above speaks of one def and the part that holds it. Still to write, for the owner to approve.
+**What the law of the whole book needs:**
 
 - **The bridge is proven:** `read_write` (`src/Book/Read.lean`) says that the Bend reader gives back exactly the book that the Lean writer wrote. Give the solver the whole book, and not the one of `prune`, which drops the laws that `main` never reaches.
 - **From a part to the whole:** one lemma, that a def that is well typed and live in a part of a book is so in the whole book. `Eval.sub` and `Value.sub` (`src/Book/Prune.lean`) say the same of evaluation. `Live` also depends on the place of a def, and only the order of the defs stays the same.
@@ -464,7 +515,7 @@ None of these is proven whole. The files have the exact statements.
 
 | Law | Where | It says |
 | --- | --- | --- |
-| **`found` is true** (not written) | Lean | Section 1.6. The one to freeze. |
+| `found_def`, `found_book` | `src/Solver/scripts/Laws.lean` | `found` is true, for a def and for the whole book (1.6). The ones to freeze. |
 | `proven_is_well_typed` | `src/Solver/scripts/Laws.lean` | A proven def is well typed and live in Lean's theory. A step of the law above. |
 | `counter_has_no_proof` | same file | A counterexample means that no proof exists. **In doubt** for books larger than the kept one: prove it, or state it for the kept book. |
 | `Law.Meets` | `src/Solver/laws.bend` | Each verdict of the solver is true. |
@@ -503,10 +554,7 @@ library file that is not imported. It takes the book of the solver's version as 
 
 **Statements that do not exist yet:**
 
-- In Lean, the one to freeze: for the supersolver's compiled module in a session, a reply
-  "found" for the def `k` of the book `ds` means that the kernel's theory has a well typed
-  and live book that holds `k`. It joins the backend's law of sessions, `Law.Meets`, and the
-  first Lean law.
+- In Lean: the laws of 1.6 for a module in a session. They speak of one run of the module.
 - In Lean: the Bend copy of the theory IS the kernel's theory, in both directions, for `Par`,
   `Pars`, `Conv`, `Fits`, `Typed`, `Def.Typed`, and the live check, on the data forms of the
   reader and writer. `version_steps` in `src/Eval/EvalSteps.lean` is exactly this for
