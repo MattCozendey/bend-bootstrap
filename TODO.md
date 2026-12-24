@@ -83,7 +83,7 @@ One program that uses arrays heavily, a reader of real books for the store, got 
 
 **Item 2, the plan** (2026-12-24). The owner's words: "radically reimagine it for speed at scale", under the Solver Contract, as long as it checks and synthesizes Bend. **Do not delete today's solver.** Its ideas for the synth lead the design: a synth over many defs in combination, at scale.
 
-**The design** (proposed, not built):
+**The design** (the owner agreed on 2026-12-24; a trial of points 1, 2 and 7 is built, see below):
 
 1. **Each term is stored once, under a number,** in flat rows. "Is it the same text?" is then one compare of two numbers, at each level of a comparison. Counted: the first 20,251 defs of our own book have 7.0 million terms, and 1.3 million different ones; the 1,344 defs of the solver have 1.7 million and 42 thousand.
 2. **A term with the values of its variables has a number too,** and holds only the values that it uses. Its weak head is computed at most once, only when something needs it, and then serves each def and each candidate.
@@ -91,10 +91,29 @@ One program that uses arrays heavily, a reader of real books for the store, got 
 4. **One table of goals for all defs.** A goal has a number, so two defs with the same goal share one search. A question can have holes in many defs, and they are one search.
 5. **A failure names the holes and the defs that it read.** It then cuts each combination that agrees on them, also across defs. This is the lever for a synth of several defs at once.
 6. **Tactics only propose,** and one checker decides, as in "The solver: read this before you touch it". A check is the search with no hole.
+7. **Each stored result records what it used:** the defs whose body it unfolded, and the defs whose type it read. An edit then checks again only what used the changed part.
+
+**The trial of the core** (2026-12-24, `tools/solver-dev/scratchpad/core/`, TypeScript, no proofs). It finds all 36,069 defs of our own book. On 1,214 damaged defs of three books it gave the kernel's answer each time, 1,068 of them a refusal.
+
+| | Kernel | The trial |
+| --- | --- | --- |
+| Our own book, 36,069 defs | 51 s on 4 cores | 11 s on 1 thread, with another program running; 7 s as 3 parts at once |
+| `src/supersolver.bend`, 1,344 defs | 5.2 s | 0.06 s |
+| `Compiler/Runtime/proofs/arr_get`, 712 defs | 1.5 s | 0.13 s |
+| `Incremental`, 7,462 defs | 16.5 s | 1.25 s |
+
+The kernel's times include the start and the reading of the text. The trial's do not: it reads the whole book (113 MiB of text) in 2 to 3 s more. It holds one parsed book, and its times vary by up to a half between runs.
+
+What the trial showed:
+
+- **A run of n successors is one row** (`n` and what is under it), and `Nat.add`, `Nat.double`, `Nat.cmp`, `Nat.sub` and `Nat.mul` take a whole run in one step. Before this, 5 defs that count to large numbers did not end within the limit of steps.
+- **The terms made while checking go into a small store of their own, which is emptied after each def.** This changes point 2: a weak head serves all candidates of one question, and not other defs. Reuse between defs saved less time than the larger tables cost. It also makes each def independent, so parts of a book run at once, and the list of what a def used is exact.
+- **The cost of an edit,** when only what used the changed def is checked again: a new body costs 0.2 ms for half of the defs, 8 ms or less for 90%, and 0.44 s or less for 99%. A new type costs 0.6 ms, 7 ms and 0.11 s. The worst is the body of `Nat`: 22,902 defs, 9 s. This was counted from the lists, on one thread; the reuse itself is not built.
+- **46 defs take about 40% of the time.** They count numbers in ways that the five fast functions do not cover yet.
 
 **The order:**
 
-1. The core (points 1 to 3), as a check only, with no proofs, until it finds each def of our own book. Compare it with the kernel and with today's solver.
+1. The core as a check only, with no proofs: first the trial above (done), then the same in Bend.
 2. Goals, holes in many defs, and the cuts (points 4 and 5), with the tactics of `src/Solver/Terms/synth.bend`.
 3. The proofs, up to the laws of 1.6. The domain, the theory and its metatheory stay as they are.
 
@@ -104,7 +123,7 @@ One program that uses arrays heavily, a reader of real books for the store, got 
 - **Write out only what a type uses.** A match in the middle of a body wrote the values of all variables in scope into the type, again at each such match.
 - **Compare as the two sides stand, with no small limit, before any def unfolds.** The kernel does the same. With this, 5 of 18 tried defs that were still at fault are found.
 
-Still open: 30 defs of `Incremental` were at fault before the third change, and 200 more wait for them. Three of the 30 are refused at once, where the kernel accepts them: `prog_one:over`, `host_nums:is.same` and `host_nums:slots.some`. The cause is not known, and the new check must not have it. The sum over the defs was 71 s, each asked alone, so the hard defs are found and not yet fast.
+Still open: 30 defs of `Incremental` were at fault before the third change, and 200 more wait for them. Three of the 30 are refused at once, where the kernel accepts them: `prog_one:over`, `host_nums:is.same` and `host_nums:slots.some`. The cause is not known; the trial of the new core finds all three. The sum over the defs was 71 s, each asked alone, so the hard defs are found and not yet fast.
 
 **The solver against the verdict** (2026-12-24, one thread each, no compiled answers, one run of the kernel, the median of three of the solver before these changes, with other work on the machine). The kernel's times have about 1.1 s of start in them.
 
