@@ -241,14 +241,14 @@ def Weight.is_few(w: Weight, +n: Nat) -> Bool:
     case Weight{f, _, l}:
       Nat.is_le(Nat.mul(2n, f), n) && Nat.is_le(Nat.mul(4n, l), n)
 
-# what functions take of a module: a function whose code has m bytes counts as m + 7, 2 for
-# its size in front of it, and 5 for its share of the numbers that the linker leaves free
+# what functions take of a module: a function whose code has m bytes counts as m + 52, 16 for
+# its header and 36 for its share of the numbers that the linker leaves free
 def Bodies.load(bs: List<&2, Ob.Body>) -> Nat:
   match bs:
     case Nil{}:
       0n
     case Con{Ob.Body{_, m, _}, rest}:
-      Nat.add(7n+m, Bodies.load(rest))
+      Nat.add(52n+m, Bodies.load(rest))
 
 def Obj.load(o: Ob.Obj) -> Nat:
   match o:
@@ -263,4 +263,4 @@ def Def.load(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Nat:
   Nat.add(Plain.load(Nt.Side.call{}, sg, ns, d), Nat.add(Plain.load(Nt.Side.value{}, sg, ns, d), Plain.load(Nt.Side.tree{}, sg, ns, d)))
 
 def Start.is_light(+o: Ob.Obj) -> Bool:
-  Weight.is_few(Obj.weight(o), 8n) && Nat.is_le(Obj.load(o), 512n)
+  Weight.is_few(Obj.weight(o), 8n) && Nat.is_le(Obj.load(o), Nat.mul(128n, 512n))

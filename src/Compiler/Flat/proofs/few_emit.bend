@@ -698,7 +698,7 @@ def cell.of(hp: Em.Hp, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is()
 
 def call(+u: Nat, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is(), +xs: N.Keys(), a: Exps.only(es, xs), g: O.Only(ps, xs)) -> O.Only(Em.Call.put(u, es, at, ps), xs):
   +hp = Em.At.hp(at)
-  +p = {Con{Em.Instr.call{U32.from_nat(u)}, Em.Hp.load(hp, ps)} : Is()}
+  +p = {Con{Em.Instr.call{U32.from_nat(u), U32.from_nat(List.length(&2, Nt.Exp, es))}, Em.Hp.load(hp, ps)} : Is()}
   save(hp, Em.Exp.puts(es, at, p), xs, exps(es, at, p, xs, a, load(hp, ps, xs, g)))
 
 def ins(c: Nt.Ins, +n: U32, +at: Em.At, +xs: N.Keys(), h: Ins.only(c, xs)) -> O.Only(Em.Ins.put(c, n, at), xs):
@@ -731,7 +731,7 @@ def ins(c: Nt.Ins, +n: U32, +at: Em.At, +xs: N.Keys(), h: Ins.only(c, xs)) -> O.
       test(o, x, y, at, Em.Put.if(Em.Exp.put(a, at, f), Em.Call.put(u, es, at, w), Em.Put.set(n, Em.Ins.put(d, U32.inc(n), Em.At.whole(at)))), xs, ho, hx, hy,
         (exp(a, at, f, xs, ha, fill(Em.At.hp(at), Nil{}, xs, Unit{})), (call(u, es, at, w, xs, he, (Unit{}, Unit{})), ins(d, U32.inc(n), Em.At.whole(at), xs, hd))))
     case Nt.Ins.jump{+f, +es}:
-      +p = {Con{Em.Instr.jump{f}, Nil{}} : Is()}
+      +p = {Con{Em.Instr.jump{f, U32.from_nat(List.length(&2, Nt.Exp, es))}, Nil{}} : Is()}
       save(Em.At.hp(at), Em.Exp.puts(es, at, p), xs, exps(es, at, p, xs, h, Unit{}))
     case Nt.Ins.goto{+e, +es}:
       (i, j) = h

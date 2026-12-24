@@ -16,7 +16,7 @@ import ../../Face/impl.bend as Fc
 import ../../Select/impl.bend as Sl
 import ../../Emit/impl.bend as Em
 import ../../Naive/proofs/lin.bend as Li
-import ../../Build/proofs/status_code.bend as Sc
+import ./wasm_size.bend as Sc
 import ../../Build/proofs/status_most.bend as Sm
 import ../impl.bend as Fa
 import ./bytes.bend as By
@@ -147,11 +147,11 @@ def Most(m: Maybe<&2, Fl.Val>) -> Data:
 def flat.most(v: Fl.Val) -> Most(Fc.Val.flat(v)):
   match v:
     case Fl.Val.nat{+n}:
-      Li.lin([Sc.Sleb.room(10n, Em.Hi(Em.Kind.nat(), Em.Flag.data()), U32.from_nat(n))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{10n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.k{11n}, {==}, (Sm.sleb.le(10n, Em.Hi(Em.Kind.nat(), Em.Flag.data()), U32.from_nat(n)), {==}))
+      Li.lin([Sc.Sleb.room(10n, Em.Hi(Em.Kind.nat(), Em.Flag.data()), U32.from_nat(n))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{10n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.k{11n}, {==}, (Sc.sleb.le(10n, Em.Hi(Em.Kind.nat(), Em.Flag.data()), U32.from_nat(n)), {==}))
     case Fl.Val.word{+n, +w}:
-      Li.lin([Sc.Sleb.room(10n, Em.Hi(Em.Kind.word(n), Em.Flag.data()), U32{Sd.Word.resize(n, 32n, w)})], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{10n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.k{11n}, {==}, (Sm.sleb.le(10n, Em.Hi(Em.Kind.word(n), Em.Flag.data()), U32{Sd.Word.resize(n, 32n, w)}), {==}))
+      Li.lin([Sc.Sleb.room(10n, Em.Hi(Em.Kind.word(n), Em.Flag.data()), U32{Sd.Word.resize(n, 32n, w)})], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{10n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.k{11n}, {==}, (Sc.sleb.le(10n, Em.Hi(Em.Kind.word(n), Em.Flag.data()), U32{Sd.Word.resize(n, 32n, w)}), {==}))
     case Fl.Val.u32{U32{+w}}:
-      Li.lin([Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), U32{w})], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{10n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.k{11n}, {==}, (Sm.sleb.le(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), U32{w}), {==}))
+      Li.lin([Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), U32{w})], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{10n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.k{11n}, {==}, (Sc.sleb.le(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), U32{w}), {==}))
     case Fl.Val.ctor{_, Fl.Val.nil{}}:
       {==}
     case Fl.Val.ctor{_, Fl.Val.lab{_}}:
@@ -462,7 +462,7 @@ def jump.le(+z: Fi.Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +j: 
   (_, c1) = cx
   (reg, c2) = c1
   (some, pend) = c2
-  +xs = {Con{Em.Instr.jump{Nt.Fn.call(j)}, Nil{}} : Pi.Is()}
+  +xs = {Con{Em.Instr.jump{Nt.Fn.call(j), U32.from_nat(List.length(&2, Nt.Exp, Sl.Atom.exps.then(Sl.Env{n, es}, as, [k])))}, Nil{}} : Pi.Is()}
   +ps = Em.Exp.puts(Sl.Atom.exps.then(Sl.Env{n, es}, as, [k]), Pi.Here(t, w, p), xs)
   jump.sum(In.Z(Em.Hp.save(Pi.Reg.hp(w, p), ps)), In.Z(ps), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), c, nk, Pi.save.put(w, Fi.Cls.r(z), Fi.Cls.o(z), late, p, ps, reg, some, pend),
     puts.le(as, c, n, es, z, l, t, w, p, k, nk, xs, g, En.real(k, nk, l, z, l, t, w, g, K.le.refl(l), hk), h))

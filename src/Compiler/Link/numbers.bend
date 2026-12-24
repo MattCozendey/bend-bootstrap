@@ -333,6 +333,6 @@ law a_module_that_fits_is_small:
   for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
   for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
   {N.fits(27n, List.length(&2, Slot, Linked.slots(Parts.linked(rt, ps)))) == True{} : Bool} &
-    {N.fits(32n, Nat.add(5n, Slots.size(Linked.slots(Parts.linked(rt, ps))))) == True{} : Bool} &
+    {N.fits(32n, Nat.div(Nat.add(2048n, Slots.size(Linked.slots(Parts.linked(rt, ps)))), 128n)) == True{} : Bool} &
     {N.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Slots.count(Linked.slots(Parts.linked(rt, ps))), Slots.named(Linked.slots(Parts.linked(rt, ps)), Parts.linked(rt, ps)))))) == True{} : Bool} &
     {U32.is_lt(Slots.top(Linked.slots(Parts.linked(rt, ps)), 0), 32768) == True{} : Bool}

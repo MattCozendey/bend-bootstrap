@@ -13,7 +13,7 @@ import ../../Face/impl.bend as Fc
 import ../../Select/impl.bend as Sl
 import ../../Emit/impl.bend as Em
 import ../../Naive/proofs/lin.bend as Li
-import ../../Build/proofs/status_code.bend as Sc
+import ./wasm_size.bend as Sc
 import ../impl.bend as Fa
 import ./bytes.bend as By
 import ./bytes_spec.bend as Sp

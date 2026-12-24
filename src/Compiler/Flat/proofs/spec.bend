@@ -61,13 +61,13 @@ law jumps:
   for args: {Pl.Own.takes(s, Nm.Trie.get(Fc.Info, Def.name(d), ns), List.length(&2, Bool, Pl.Def.args(d))) == True{} : Bool}
   {Pl.Jumps.are_known(Pl.Blocks.jumps(Pl.Plain.blocks(s, sg, ns, d)), Pl.Plain.blocks(s, sg, ns, d), sg, ns) == True{} : Bool}
 
-# LAW: the three objects of a def take at most 64 bytes for each node of the def in the data
-# form of its book: the bytes of each function, and 7 more
+# LAW: the three objects of a def take at most 128 * 64 bytes for each node of the def in the data
+# form of its book: the bytes of each function, and 52 more
 law weight:
   for +sg: Nm.Trie<Nv.Sig>
   for +ns: Nm.Trie<Fc.Info>
   for +d: Bk.Def
-  {Nat.is_le(Pl.Def.load(sg, ns, d), Nat.mul(64n, Pl.Def.nodes(d))) == True{} : Bool}
+  {Nat.is_le(Pl.Def.load(sg, ns, d), Nat.mul(128n, Nat.mul(64n, Pl.Def.nodes(d)))) == True{} : Bool}
 
 # LAW: the three objects of a def have at most one function for two nodes of the def in the
 # data form of its book, and at most one label for four

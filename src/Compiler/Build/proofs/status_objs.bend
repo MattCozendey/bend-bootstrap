@@ -40,7 +40,7 @@ def Funs.room(fs: List<&2, Em.Body>) -> Nat:
     case Nil{}:
       0n
     case Con{f, rest}:
-      Nat.add(8n+Sc.Fun.size(f), Funs.room(rest))
+      Nat.add(16n+Sc.Fun.size(f), Funs.room(rest))
 
 def Funs.low(fs: List<&2, Em.Body>, +n: U32) -> Bool:
   match fs:
@@ -59,7 +59,7 @@ def Funs.labs(fs: List<&2, Em.Body>) -> Nat:
 # One function more
 # -----------------
 
-def with.room(o: Ob.Out, +t: U32, +n: Nat, +z: Nat, +bs: List<&2, Ob.Body>) -> {Bodies.room(Oj.Obj.bs(Ob.Obj.with(o, t, n, z, bs))) == Nat.add(8n+Ou.size(o), Bodies.room(bs)) : Nat}:
+def with.room(o: Ob.Out, +t: U32, +n: Nat, +z: Nat, +bs: List<&2, Ob.Body>) -> {Bodies.room(Oj.Obj.bs(Ob.Obj.with(o, t, n, z, bs))) == Nat.add(16n+Ou.size(o), Bodies.room(bs)) : Nat}:
   match o:
     case Ob.Out{_, _, _, _, _}:
       {==}
@@ -74,13 +74,13 @@ def with.low(o: Ob.Out, +t: U32, +n: Nat, +z: Nat, +bs: List<&2, Ob.Body>, +m: U
     case Ob.Out{_, _, _, _, _}:
       {==}
 
-def add.room(b: Em.Body, o: Ob.Obj) -> Ou.Le(Bodies.room(Oj.Obj.bs(Ob.Obj.add(b, o))), Nat.add(8n+Sc.Fun.size(b), Bodies.room(Oj.Obj.bs(o)))):
+def add.room(b: Em.Body, o: Ob.Obj) -> Ou.Le(Bodies.room(Oj.Obj.bs(Ob.Obj.add(b, o))), Nat.add(16n+Sc.Fun.size(b), Bodies.room(Oj.Obj.bs(o)))):
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
       +b0 = {Em.Body{t, ls, xs} : Em.Body}
       +out = Sc.Fun.out(b0, tb)
-      %Equal.sym(Nat, Bodies.room(Oj.Obj.bs(Ob.Obj.with(out, t, n, z, bs))), Nat.add(8n+Ou.size(out), Bodies.room(bs)), with.room(out, t, n, z, bs)) : Ou.Le(_, Nat.add(8n+Sc.Fun.size(b0), Bodies.room(bs)))
-      Sc.le.mono.l(8n+Ou.size(out), 8n+Sc.Fun.size(b0), Bodies.room(bs), Sc.fun.size(b0, tb))
+      %Equal.sym(Nat, Bodies.room(Oj.Obj.bs(Ob.Obj.with(out, t, n, z, bs))), Nat.add(16n+Ou.size(out), Bodies.room(bs)), with.room(out, t, n, z, bs)) : Ou.Le(_, Nat.add(16n+Sc.Fun.size(b0), Bodies.room(bs)))
+      Sc.le.mono.l(16n+Ou.size(out), 16n+Sc.Fun.size(b0), Bodies.room(bs), Sc.fun.size(b0, tb))
 
 def add.count(b: Em.Body, o: Ob.Obj) -> {List.length(&2, Ob.Body, Oj.Obj.bs(Ob.Obj.add(b, o))) == 1n+List.length(&2, Ob.Body, Oj.Obj.bs(o)) : Nat}:
   match b o:
@@ -103,7 +103,7 @@ def adds.room(fs: List<&2, Em.Body>, +o: Ob.Obj) -> Ou.Le(Bodies.room(Oj.Obj.bs(
     case Nil{}:
       Kt.le.refl(Bodies.room(Oj.Obj.bs(o)))
     case Con{+f, +rest}:
-      +n = {8n+Sc.Fun.size(f) : Nat}
+      +n = {16n+Sc.Fun.size(f) : Nat}
       +m = Funs.room(rest)
       +a = Bodies.room(Oj.Obj.bs(o))
       +b = Bodies.room(Oj.Obj.bs(Ob.Obj.add(f, o)))

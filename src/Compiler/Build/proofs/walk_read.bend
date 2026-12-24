@@ -10,16 +10,13 @@ import ../../shared/bytes.bend as By
 import ../../shared/wasm/kit.bend as Kt
 import ../../shared/wasm/num.bend as Nw
 import ../../shared/wasm/numop.bend as Q
-import ../../shared/wasm/index.bend as Ix
 import ../../shared/wasm/leb.bend as L
 import ../../shared/wasm/parts.bend as Pt
 import ../../shared/wasm/func.bend as F
 import ../../shared/wasm/items.bend as It
-import ../../shared/wasm/sections.bend as Sc
-import ../../shared/wasm/module.bend as M
 import ../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
-import ../../Module/proof.bend as Mp
+import ../../Module/impl.bend as Md
 import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
 import ../spec.bend as Sp
@@ -90,41 +87,27 @@ def names.list(+ns: List<&2, Sp.Named>, +n: {Nw.fits(32n, Len(ns)) == True{} : B
   +c = Nameds.bytes(ns)
   It.listed(Sp.Named, k => r => items(0n, k, r), Len(ns), c, ns, n, names.count(ns), names.read(ns, 0n, F.len(c), e, Kt.le.refl(F.len(c))))
 
-# Sections
-# --------
+# ELF64 trailing names section
+# ----------------------------
 
-def sections.read(+cs: List<&2, Sc.Sec>, +h: {Sc.Secs.fit(cs) == True{} : Bool}) -> {Sp.Bytes.sections(Sc.Secs.bytes(cs, Nil{})) == Some{Sc.Secs.values(cs)} : Maybe<&2, List<&2, Dc.Wasm.Section>>}:
-  Sc.secs(cs, F.len(Sc.Secs.bytes(cs, Nil{})), h, Kt.le.refl(F.len(Sc.Secs.bytes(cs, Nil{}))))
+def take.all(+c: Bs()) -> {Sp.Read.take(F.len(c), c) == Some{Dc.Wasm.Decoded{c, Nil{}}} : Maybe<&2, Dc.Wasm.Decoded<Bs()>>}:
+  %Kt.app.nil(Word(8n), c) : {Sp.Read.take(F.len(c), _) == Some{Dc.Wasm.Decoded{c, Nil{}}} : Maybe<&2, Dc.Wasm.Decoded<Bs()>>}
+  Cd.read.take(c, Nil{})
 
-def Find(cs: List<&2, Sc.Sec>, +id: Nat) -> Maybe<&2, Bs()>:
-  Dc.Wasm.sections.find(Sc.Secs.values(cs), id)
+def u32.nat(+m: Nat, +h: {Nw.fits(32n, m) == True{} : Bool}) -> {U32.to_nat(U32.from_nat(m)) == m : Nat}:
+  %Equal.sym(U32, U32.from_nat(m), U32{Nw.from(32n, m)}, Nw.u32.from(m)) : {U32.to_nat(_) == m : Nat}
+  Nw.fits.eq(32n, m, h)
 
-# the content of the section id among the sections cs
-def section.read(+cs: List<&2, Sc.Sec>, +id: Nat, +h: {Sc.Secs.fit(cs) == True{} : Bool}) -> {Sp.Bytes.section(Sc.Secs.bytes(cs, Nil{}), id) == Dc.Wasm.sections.find(Sc.Secs.values(cs), id) : Maybe<&2, Bs()>}:
-  Equal.cong(Maybe<&2, List<&2, Dc.Wasm.Section>>, Maybe<&2, Bs()>, m => Maybe.bind(&2, List<&2, Dc.Wasm.Section>, Bs(), m, ss => Dc.Wasm.sections.find(ss, id)), Sp.Bytes.sections(Sc.Secs.bytes(cs, Nil{})), Some{Sc.Secs.values(cs)}, sections.read(cs, h))
-
-def one.find(+c: Bs()) -> {Dc.Wasm.sections.find(Sc.Secs.values([Sc.Sec{1, c}]), 1n) == Some{c} : Maybe<&2, Bs()>}:
-  {==}
-
-# the names of functions are the part 1 of the section
-def part.read(+c: Bs(), +h: {Nw.fits(32n, F.len(c)) == True{} : Bool}) -> {Sp.Bytes.section(Mp.Names(c), 1n) == Some{c} : Maybe<&2, Bs()>}:
-  Equal.trans(Maybe<&2, Bs()>, Sp.Bytes.section(Mp.Names(c), 1n), Dc.Wasm.sections.find(Sc.Secs.values([Sc.Sec{1, c}]), 1n), Some{c}, section.read([Sc.Sec{1, c}], 1n, Kt.and.i(Nw.fits(32n, F.len(c)), True{}, h, {==})), one.find(c))
-
-# what the section "name" says, from the names c
-def Names.read(m: Maybe<&2, Bs()>) -> Maybe<&2, List<&2, Sp.Named>>:
-  Maybe.bind(&2, Bs(), List<&2, Sp.Named>, m, c => Dc.Wasm.decode.done(List<&2, Sp.Named>, Dc.Wasm.decode.list(~Sp.Named, ~(f => b => Sp.Named.read(b)), 0n, c)))
-
-def names.head(+c: Bs()) -> {Sp.Names.section.of(Dc.Wasm.Decoded{M.Name.names(), Mp.Names(c)}) == Names.read(Sp.Bytes.section(Mp.Names(c), 1n)) : Maybe<&2, List<&2, Sp.Named>>}:
-  {==}
-
-# FACT: the content of the section "name", read back
+# FACT: the trailing debug names section, read back
 def names.section(+ns: List<&2, Sp.Named>, +n: {Nw.fits(32n, Len(ns)) == True{} : Bool}, +e: {Nw.fits(32n, F.len(Nameds.bytes(ns))) == True{} : Bool}, +g: {Nw.fits(32n, F.len(Names.content(ns))) == True{} : Bool}) ->
-  {Sp.Names.section(F.Sized(M.Name.names(), Mp.Names(Names.content(ns)))) == Some{ns} : Maybe<&2, List<&2, Sp.Named>>}:
+  {Sp.Names.section(Md.Names.section(Names.content(ns))) == Some{ns} : Maybe<&2, List<&2, Sp.Named>>}:
   +c = Names.content(ns)
-  %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Bs()>>, Dc.Wasm.decode.bytes(F.Sized(M.Name.names(), Mp.Names(c))), L.Got(Bs(), M.Name.names(), Mp.Names(c)), It.bytes(M.Name.names(), Mp.Names(c), {==})) :
-    {Maybe.bind(&2, Dc.Wasm.Decoded<Bs()>, List<&2, Sp.Named>, _, r => Sp.Names.section.of(r)) == Some{ns} : Maybe<&2, List<&2, Sp.Named>>}
-  %Equal.sym(Maybe<&2, List<&2, Sp.Named>>, Sp.Names.section.of(Dc.Wasm.Decoded{M.Name.names(), Mp.Names(c)}), Names.read(Sp.Bytes.section(Mp.Names(c), 1n)), names.head(c)) : {_ == Some{ns} : Maybe<&2, List<&2, Sp.Named>>}
-  %Equal.sym(Maybe<&2, Bs()>, Sp.Bytes.section(Mp.Names(c), 1n), Some{c}, part.read(c, g)) : {Names.read(_) == Some{ns} : Maybe<&2, List<&2, Sp.Named>>}
+  %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<U32>>, Sp.Read.u32(Md.Put.u32(U32.from_nat(F.len(c)), c)), Some{Dc.Wasm.Decoded{U32.from_nat(F.len(c)), c}}, Cd.read.u32(U32.from_nat(F.len(c)), c)) :
+    {Maybe.bind(&2, Dc.Wasm.Decoded<U32>, List<&2, Sp.Named>, _, r => Sp.Names.section.of(r)) == Some{ns} : Maybe<&2, List<&2, Sp.Named>>}
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(F.len(c))), F.len(c), u32.nat(F.len(c), g)) :
+    {Maybe.bind(&2, Bs(), List<&2, Sp.Named>, Dc.Wasm.decode.done(Bs(), Sp.Read.take(_, c)), x => Dc.Wasm.decode.done(List<&2, Sp.Named>, Dc.Wasm.decode.list(~Sp.Named, ~(f => b => Sp.Named.read(b)), 0n, x))) == Some{ns} : Maybe<&2, List<&2, Sp.Named>>}
+  %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Bs()>>, Sp.Read.take(F.len(c), c), Some{Dc.Wasm.Decoded{c, Nil{}}}, take.all(c)) :
+    {Maybe.bind(&2, Bs(), List<&2, Sp.Named>, Dc.Wasm.decode.done(Bs(), _), x => Dc.Wasm.decode.done(List<&2, Sp.Named>, Dc.Wasm.decode.list(~Sp.Named, ~(f => b => Sp.Named.read(b)), 0n, x))) == Some{ns} : Maybe<&2, List<&2, Sp.Named>>}
   names.list(ns, n, e)
 
 # The names of a program

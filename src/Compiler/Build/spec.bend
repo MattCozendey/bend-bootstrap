@@ -162,36 +162,60 @@ def Names.full(ms: List<&2, Named>, +ns: List<&2, Named>) -> List<&2, Named>:
     case Con{Named{i, k}, rest}:
       Con{Named{i, Name.full(k, ns)}, Names.full(rest, ns)}
 
-# Sections
-# --------
+# ELF64 decoding
+# --------------
 
-def Bytes.sections(+bs: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Dc.Wasm.Section>>:
-  Dc.Wasm.decode.sections(List.length(&2, Word(8n), bs), bs)
+def Read.u32(bs: List<&2, Word(8n)>) -> Maybe<&2, Dc.Wasm.Decoded<U32>>:
+  match bs:
+    case Con{b0, Con{b1, Con{b2, Con{b3, rest}}}}:
+      Some{Dc.Wasm.Decoded{U32{Sd.Word.cat(8n, 24n, b0, Sd.Word.cat(8n, 16n, b1, Sd.Word.cat(8n, 8n, b2, b3)))}, rest}}
+    case _:
+      None{}
 
-# the content of the section id among the bytes bs of some sections
-def Bytes.section(bs: List<&2, Word(8n)>, +id: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.bind(&2, List<&2, Dc.Wasm.Section>, List<&2, Word(8n)>, Bytes.sections(bs), ss => Dc.Wasm.sections.find(ss, id))
+def Read.take(n: Nat, bs: List<&2, Word(8n)>) -> Maybe<&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>>:
+  match n bs:
+    case 0n r:
+      Some{Dc.Wasm.Decoded{Nil{}, r}}
+    case 1n+p Con{b, rest}:
+      Dc.Wasm.decode.map(List<&2, Word(8n)>, List<&2, Word(8n)>, xs => Con{b, xs}, Read.take(p, rest))
+    case 1n+_ Nil{}:
+      None{}
+
+def Read.body(bs: List<&2, Word(8n)>) -> Maybe<&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>>:
+  Dc.Wasm.decode.bind(U32, List<&2, Word(8n)>, Read.u32(bs), lo => r1 =>
+    Dc.Wasm.decode.bind(U32, List<&2, Word(8n)>, Read.u32(r1), hi => r2 =>
+      Dc.Wasm.decode.bind(U32, List<&2, Word(8n)>, Read.u32(r2), _ => r3 =>
+        Dc.Wasm.decode.bind(U32, List<&2, Word(8n)>, Read.u32(r3), _ => r4 =>
+          Read.take(Nat.add(U32.to_nat(lo), Lk.Nat.twice(32n, U32.to_nat(hi))), r4)))))
+
+def Read.bodies(n: Nat, bs: List<&2, Word(8n)>) -> Maybe<&2, Dc.Wasm.Decoded<List<&2, List<&2, Word(8n)>>>>:
+  match n:
+    case 0n:
+      Some{Dc.Wasm.Decoded{Nil{}, bs}}
+    case 1n+p:
+      Dc.Wasm.decode.bind(List<&2, Word(8n)>, List<&2, List<&2, Word(8n)>>, Read.body(bs), c => r =>
+        Dc.Wasm.decode.map(List<&2, List<&2, Word(8n)>>, List<&2, List<&2, Word(8n)>>, cs => Con{c, cs}, Read.bodies(p, r)))
+
+def Names.section.of(r: Dc.Wasm.Decoded<U32>) -> Maybe<&2, List<&2, Named>>:
+  match r:
+    case Dc.Wasm.Decoded{z, payload}:
+      Maybe.bind(&2, List<&2, Word(8n)>, List<&2, Named>, Dc.Wasm.decode.done(List<&2, Word(8n)>, Read.take(U32.to_nat(z), payload)), c =>
+        Dc.Wasm.decode.done(List<&2, Named>, Dc.Wasm.decode.list(~Named, ~(f => b => Named.read(b)), 0n, c)))
 
 def Names.section.if(ok: Bool, rest: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Named>>:
   match ok:
     case True{}:
-      Maybe.bind(&2, List<&2, Word(8n)>, List<&2, Named>, Bytes.section(rest, 1n), c =>
-        Dc.Wasm.decode.done(List<&2, Named>, Dc.Wasm.decode.list(~Named, ~(f => b => Named.read(b)), 0n, c)))
+      Maybe.bind(&2, Dc.Wasm.Decoded<U32>, List<&2, Named>, Read.u32(rest), r => Names.section.of(r))
     case False{}:
       None{}
 
-def Names.section.of(r: Dc.Wasm.Decoded<List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Named>>:
-  match r:
-    case Dc.Wasm.Decoded{k, rest}:
-      Names.section.if(Sd.Name.is_eq(k, [Sd.Byte.from_u32(110), Sd.Byte.from_u32(97), Sd.Byte.from_u32(109), Sd.Byte.from_u32(101)]), rest)
-
-# the names of functions in the content c of the custom section "name"
+# the names of functions in the trailing debug section [0x00, u32 len, uleb(count), ...]
 def Names.section(c: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Named>>:
-  Maybe.bind(&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>, List<&2, Named>, Dc.Wasm.decode.bytes(c), r => Names.section.of(r))
-
-# the codes of the functions, from the content c of the code section
-def Codes.section(c: List<&2, Word(8n)>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
-  Dc.Wasm.decode.done(List<&2, List<&2, Word(8n)>>, Dc.Wasm.decode.list(~List<&2, Word(8n)>, ~(f => b => Dc.Wasm.decode.bytes(b)), 0n, c))
+  match c:
+    case Con{b, rest}:
+      Names.section.if(U32.is_zero(Sd.Byte.to_u32(b)), rest)
+    case Nil{}:
+      None{}
 
 def Functions.con(h: Nt.Home, c: List<&2, Word(8n)>, r: Maybe<&2, List<&2, Function>>) -> Maybe<&2, List<&2, Function>>:
   match r:
@@ -228,14 +252,20 @@ def Functions.zip(cs: List<&2, List<&2, Word(8n)>>, ns: List<&2, Named>, +i: U32
     case Nil{} Con{_, _}:
       None{}
 
-def Module.functions.of(+p: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Function>>:
-  Maybe.bind(&2, List<&2, Named>, List<&2, Function>, Maybe.bind(&2, List<&2, Word(8n)>, List<&2, Named>, Bytes.section(p, 0n), c => Names.section(c)), +ns =>
-    Maybe.bind(&2, List<&2, List<&2, Word(8n)>>, List<&2, Function>, Maybe.bind(&2, List<&2, Word(8n)>, List<&2, List<&2, Word(8n)>>, Bytes.section(p, 10n), c => Codes.section(c)), cs =>
-      Functions.zip(cs, Names.full(ns, ns), 0)))
+def Module.functions.of(r: Dc.Wasm.Decoded<List<&2, List<&2, Word(8n)>>>) -> Maybe<&2, List<&2, Function>>:
+  match r:
+    case Dc.Wasm.Decoded{cs, tail}:
+      Maybe.bind(&2, List<&2, Named>, List<&2, Function>, Names.section(tail), +ns =>
+        Functions.zip(cs, Names.full(ns, ns), 0))
 
-# the functions of the module with the bytes p, in the order of their numbers
-def Module.functions(p: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Function>>:
-  Module.functions.of(List.drop(&2, Word(8n), p, 8n))
+def Module.functions.go(r: Dc.Wasm.Decoded<U32>, body: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Function>>:
+  match r:
+    case Dc.Wasm.Decoded{n, _}:
+      Maybe.bind(&2, Dc.Wasm.Decoded<List<&2, List<&2, Word(8n)>>>, List<&2, Function>, Read.bodies(U32.to_nat(n), body), x => Module.functions.of(x))
+
+# the functions of the ELF64 module with the bytes p, in the order of their numbers
+def Module.functions(+p: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Function>>:
+  Maybe.bind(&2, Dc.Wasm.Decoded<U32>, List<&2, Function>, Read.u32(List.drop(&2, Word(8n), p, 206n)), r => Module.functions.go(r, List.drop(&2, Word(8n), p, 2048n)))
 
 # Functions of a book
 # -------------------

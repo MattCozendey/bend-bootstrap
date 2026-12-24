@@ -62,7 +62,7 @@ def Least(+l: Nat, +v: Bk.Term) -> Nat:
 def Len(+k: Wa.Key()) -> Nat:
   List.length(&2, Word(8n), k)
 
-def load(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> Le(Wa.Three(~Load, all, Cf.core(k, v)), Nat.mul(64n, Least(Len(k), v))):
+def load(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> Le(Wa.Three(~Load, all, Cf.core(k, v)), Nat.mul(128n, Nat.mul(64n, Least(Len(k), v)))):
   Wd.funs.load(Pl.Plain.blocks(Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Pl.Plain.blocks(Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Pl.Plain.blocks(Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)), Nat.mul(64n, Least(Len(k), v)),
     Pe.plain(Nt.Side.call{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Cf.core(k, v)), Pe.plain(Nt.Side.value{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.value{}, all, k, v), Cf.core(k, v)), Pe.plain(Nt.Side.tree{}, Nv.Sigs.of(all), Wa.Tab(Nt.Side.tree{}, all, k, v), Cf.core(k, v)),
     Wd.total.le(Nv.Term.is_fun(v), Nv.Term.arity(v), Nv.Sigs.of(all), Wa.Tab(Nt.Side.call{}, all, k, v), Wa.Tab(Nt.Side.tree{}, all, k, v), k, Bk.Term.Efq{}, v))
@@ -137,12 +137,46 @@ def long(+all: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term) -> Le(Wa.Three(~Long
 # A book
 # ------
 
-def load.all(ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>) -> Le(Wa.Defs(~Load, all, ds), Nat.mul(64n, Pg.Form.size.defs(ds))):
+def mul.add(k: Nat, +a: Nat, +b: Nat) -> {Nat.add(Nat.mul(k, a), Nat.mul(k, b)) == Nat.mul(k, Nat.add(a, b)) : Nat}:
+  match k:
+    case 0n:
+      {==}
+    case 1n++j:
+      %mul.add(j, a, b) :
+        {Nat.add(Nat.add(a, Nat.mul(j, a)), Nat.add(b, Nat.mul(j, b))) == Nat.add(Nat.add(a, b), _) : Nat}
+      +ma = Nat.mul(j, a)
+      +mb = Nat.mul(j, b)
+      Equal.trans(Nat, Nat.add(Nat.add(a, ma), Nat.add(b, mb)), Nat.add(a, Nat.add(ma, Nat.add(b, mb))), Nat.add(Nat.add(a, b), Nat.add(ma, mb)), K.add.assoc(a, ma, Nat.add(b, mb)),
+        Equal.trans(Nat, Nat.add(a, Nat.add(ma, Nat.add(b, mb))), Nat.add(a, Nat.add(b, Nat.add(ma, mb))), Nat.add(Nat.add(a, b), Nat.add(ma, mb)),
+          Equal.cong(Nat, Nat, x => Nat.add(a, x), Nat.add(ma, Nat.add(b, mb)), Nat.add(b, Nat.add(ma, mb)),
+            Equal.trans(Nat, Nat.add(ma, Nat.add(b, mb)), Nat.add(Nat.add(ma, b), mb), Nat.add(b, Nat.add(ma, mb)), Equal.sym(Nat, Nat.add(Nat.add(ma, b), mb), Nat.add(ma, Nat.add(b, mb)), K.add.assoc(ma, b, mb)),
+              Equal.trans(Nat, Nat.add(Nat.add(ma, b), mb), Nat.add(Nat.add(b, ma), mb), Nat.add(b, Nat.add(ma, mb)), Equal.cong(Nat, Nat, x => Nat.add(x, mb), Nat.add(ma, b), Nat.add(b, ma), K.add.comm(ma, b)), K.add.assoc(b, ma, mb)))),
+          Equal.sym(Nat, Nat.add(Nat.add(a, b), Nat.add(ma, mb)), Nat.add(a, Nat.add(b, Nat.add(ma, mb))), K.add.assoc(a, b, Nat.add(ma, mb)))))
+
+def le.two(+a: Nat, +b: Nat, +c: Nat, +d: Nat, ha: Le(a, b), hc: Le(c, d)) -> Le(Nat.add(a, c), Nat.add(b, d)):
+  Li.lin([a, b, c, d], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (ha, (hc, {==})))
+
+def mul.mono(k: Nat, +a: Nat, +b: Nat, +h: Le(a, b)) -> Le(Nat.mul(k, a), Nat.mul(k, b)):
+  match k:
+    case 0n:
+      {==}
+    case 1n++j:
+      le.two(a, b, Nat.mul(j, a), Nat.mul(j, b), h, mul.mono(j, a, b, h))
+
+def load.all(ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>) -> Le(Wa.Defs(~Load, all, ds), Nat.mul(128n, Nat.mul(64n, Pg.Form.size.defs(ds)))):
   match ds:
     case Nil{}:
       {==}
-    case Con{Bk.Def{+k, +T, +v, _}, +rest}:
-      Li.lin([Wa.Three(~Load, all, Cf.core(k, v)), Len(k), Pg.Form.size.term(v), Wa.Defs(~Load, all, rest), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.mul{64n, Li.Ex.v{4n}}}, Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{4n}}}}, {==}, (load(all, k, v), (load.all(rest, all), (Te.size.three(T), {==}))))
+    case Con{Bk.Def{+k, +T, +v, +pub}, +rest}:
+      +a = Wa.Three(~Load, all, Cf.core(k, v))
+      +b = Nat.mul(64n, Least(Len(k), v))
+      +c = Wa.Defs(~Load, all, rest)
+      +d = Nat.mul(64n, Pg.Form.size.defs(rest))
+      +e = Nat.mul(64n, Pg.Form.size.defs(Con{Bk.Def{k, T, v, pub}, rest}))
+      +s1 = le.two(a, Nat.mul(128n, b), c, Nat.mul(128n, d), load(all, k, v), load.all(rest, all))
+      +s2 = {(%mul.add(128n, b, d) : Le(Nat.add(a, c), _); s1) : Le(Nat.add(a, c), Nat.mul(128n, Nat.add(b, d)))}
+      +s3 = Li.lin([Len(k), Pg.Form.size.term(v), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, Li.Ex.mul{64n, Li.Ex.v{2n}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}}}, Li.Ex.v{2n}}}}, {==}, (Te.size.three(T), {==}))
+      K.le.trans(Nat.add(a, c), Nat.mul(128n, Nat.add(b, d)), Nat.mul(128n, e), s2, mul.mono(128n, Nat.add(b, d), e, s3))
 
 def funs.all(ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>) -> Le(Nat.mul(2n, Wa.Defs(~Funs, all, ds)), Pg.Form.size.defs(ds)):
   match ds:

@@ -241,7 +241,7 @@ def Page.round4k(x: Word(64n)) -> Word(64n):
 
 # Initial mmap arena at 0x1000000000 (64 GiB), stride 0x100000000 (4 GiB) per mapping
 def Mmap.start() -> Word(64n):
-  Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.zero()), W.U64.lo32(W.U64.of_u32(16)))
+  Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.zero()), W.U64.lo32(W.U64.of_u32(512)))
 
 def Mmap.stride() -> Word(64n):
   Sd.Word.cat(32n, 32n, W.U64.lo32(W.U64.zero()), W.U64.lo32(W.U64.of_u32(1)))

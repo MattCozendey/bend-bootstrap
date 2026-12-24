@@ -11,7 +11,6 @@ import ../../shared/wasm/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Object/impl.bend as Ob
-import ../../Link/proofs/labels_out.bend as Lo
 import ../../Runtime/proofs/gc_lin.bend as L
 import ./plain.bend as Pl
 
@@ -193,11 +192,16 @@ def size.put(t: Tab(), +b: U32, +h: U32, +k: Key(), +v: Maybe<&2, Ob.Place>) -> 
         x => Nm.Trie.node{i, j, u, lo, Nm.Trie.put(Ob.Place, hi, U32.shr(b), h, k, v)}, K.le.succ(1n+Nat.add(a, c), 1n+Nat.add(a, c), K.le.refl(1n+Nat.add(a, c))),
         size.lo(a, Pl.Table.size(Nm.Trie.put(Ob.Place, lo, U32.shr(b), h, k, v)), c, size.put(lo, U32.shr(b), h, k, v)), size.hi(a, c, Pl.Table.size(Nm.Trie.put(Ob.Place, hi, U32.shr(b), h, k, v)), size.put(hi, U32.shr(b), h, k, v)))
 
+def Added.t(a: Ob.Added) -> Tab():
+  match a:
+    case Ob.Added{t, _}:
+      t
+
 # t has no more names than it hits entries of xs
 def Fit(+t: Tab(), +xs: Keys()) -> Data:
   Le(Pl.Table.size(t), hits(xs, t))
 
-def add.if(p: Maybe<&2, Ob.Place>, +k: Key(), +t: Tab(), +xs: Keys(), e: {Nm.Trie.get(Ob.Place, k, t) == p : Maybe<&2, Ob.Place>}, h: In(xs, k), g: Fit(t, xs)) -> Fit(Lo.Added.t(Ob.Table.add.if(p, Nm.Name.hash(k), k, t)), xs):
+def add.if(p: Maybe<&2, Ob.Place>, +k: Key(), +t: Tab(), +xs: Keys(), e: {Nm.Trie.get(Ob.Place, k, t) == p : Maybe<&2, Ob.Place>}, h: In(xs, k), g: Fit(t, xs)) -> Fit(Added.t(Ob.Table.add.if(p, Nm.Name.hash(k), k, t)), xs):
   match p:
     case Some{_}:
       g
@@ -208,7 +212,7 @@ def add.if(p: Maybe<&2, Ob.Place>, +k: Key(), +t: Tab(), +xs: Keys(), e: {Nm.Tri
         K.le.trans(1n+Pl.Table.size(t), 1n+hits(xs, t), hits(xs, With(k, q, t)), g, hits.new(xs, k, q, t, h, no)))
 
 # FACT: so it is after one more name of xs
-def add(+k: Key(), +t: Tab(), +xs: Keys(), h: In(xs, k), g: Fit(t, xs)) -> Fit(Lo.Added.t(Ob.Table.add(k, t)), xs):
+def add(+k: Key(), +t: Tab(), +xs: Keys(), h: In(xs, k), g: Fit(t, xs)) -> Fit(Added.t(Ob.Table.add(k, t)), xs):
   add.if(Nm.Trie.get(Ob.Place, k, t), k, t, xs, {==}, h, g)
 
 # FACT: and then it has at most as many as xs

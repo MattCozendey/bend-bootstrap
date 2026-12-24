@@ -41,7 +41,7 @@ def Code.most(xs: List<&2, Em.Instr>) -> Nat:
 
 # at most how many bytes the function b is, with its 8-byte header
 def Fun.most(b: Em.Body) -> Nat:
-  8n+Sc.Fun.size(b)
+  16n+Sc.Fun.size(b)
 
 def Funs.most(fs: List<&2, Em.Body>) -> Nat:
   match fs:
@@ -50,5 +50,5 @@ def Funs.most(fs: List<&2, Em.Body>) -> Nat:
     case Con{f, rest}:
       Nat.add(Fun.most(f), Funs.most(rest))
 
-def fun.le(+b: Em.Body) -> {Nat.is_le(8n+Sc.Fun.size(b), Fun.most(b)) == True{} : Bool}:
+def fun.le(+b: Em.Body) -> {Nat.is_le(16n+Sc.Fun.size(b), Fun.most(b)) == True{} : Bool}:
   Kt.le.refl(Fun.most(b))

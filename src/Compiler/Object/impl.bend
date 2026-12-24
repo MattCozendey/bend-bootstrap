@@ -587,16 +587,12 @@ def Emit.extend_s(+ctx: Ctx, +d: U32, o: Out) -> Out:
     o1 => X.movsxd(Slot.reg(a), Slot.reg(a), o1),
     o1 => Store.slot(ctx, a, R.r11(), X.movsxd(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o1))), o)
 
-def Copy.overflow(n: Nat, +i: U32, +base: U32, +ctx: Ctx, o: Out) -> Out:
-  match n:
-    case 0n:
-      o
-    case 1n+p:
-      +disp = U32.add(128, U32.shln(U32.sub(i, 8), 3n))
-      Copy.overflow(p, U32.inc(i), base, ctx, X.store_base(R.r15(), disp, R.rbx(), Load.slot(ctx, U32.add(base, i), R.rbx(), o)))
-
 def Copy.args.over(+k: U32, +base: U32, +ctx: Ctx, o: Out) -> Out:
-  If.out(U32.is_lt(8, k), o1 => Copy.overflow(U32.to_nat(U32.sub(k, 8)), 8, base, ctx, o1), o1 => o1, o)
+  If.out(U32.is_lt(8, k),
+    o1 => Out.bytes([72, 139, 25, 72, 137, 26, 72, 131, 233, 8, 72, 131, 194, 8, 73, 131, 235, 1, 117, 236, 90, 89],
+      Out.u32(U32.sub(k, 8), Out.bytes([73, 141, 151, 128, 0, 0, 0, 65, 187],
+        Out.u32(Spill.disp(ctx, U32.add(base, 8)), Out.bytes([81, 82, 72, 141, 141], o1))))),
+    o1 => o1, o)
 
 def Shift.args(n: Nat, +i: U32, +base: U32, +ctx: Ctx, o: Out) -> Out:
   match n:
@@ -661,8 +657,9 @@ def Emit.goto(+t: U32, +ctx: Ctx, +d: U32, o: Out) -> Out:
   +base = U32.sub(U32.sub(d, 1), k)
   Out.bytes([116, 2, 15, 11, 72, 137, 236, 93, 67, 255, 36, 30],
     Out.u32(k, Out.bytes([77, 59, 95, 80, 114, 2, 15, 11, 73, 193, 227, 4, 75, 129, 124, 30, 8],
-      Shift.if(base, k, ctx, Copy.args.over(k, base, ctx,
-        X.mov32(R.r11(), R.r11(), Load.slot(ctx, U32.sub(d, 1), R.r11(), o)))))))
+      Shift.if(base, k, ctx,
+        X.mov32(R.r11(), R.r11(), Load.slot(ctx, U32.sub(d, 1), R.r11(),
+          Copy.args.over(k, base, ctx, o)))))))
 
 def Emit.mask(m: Em.Mask, dst: U32, o: Out) -> Out:
   match m:
@@ -872,20 +869,21 @@ def Out.code(xs: List<&2, Em.Instr>, +ctx: Ctx, +d: U32, o: Out) -> Out:
       Out.code(rest, ctx, d0, Out.when.join(o_t, oa))
 
 # Prologue: save rbp, allocate 16B-aligned frame, spill incoming params 0..p-1 into locals
-def Prologue.param(+i: U32, o: Out) -> Out:
-  If.out(U32.is_lt(i, 8),
-    o1 => X.store_base(R.rbp(), Local.disp(i), Slot.reg(i), o1),
-    o1 => X.store_base(R.rbp(), Local.disp(i), R.r11(), X.load_base(R.r11(), R.r15(), U32.add(128, U32.shln(U32.sub(i, 8), 3n)), o1)), o)
-
-def Prologue.params(n: Nat, +i: U32, o: Out) -> Out:
+def Prologue.regs(n: Nat, +i: U32, o: Out) -> Out:
   match n:
     case 0n:
       o
     case 1n+q:
-      Prologue.params(q, U32.inc(i), Prologue.param(i, o))
+      Prologue.regs(q, U32.inc(i), X.store_base(R.rbp(), Local.disp(i), Slot.reg(i), o))
+
+def Prologue.over(+p: U32, o: Out) -> Out:
+  If.out(U32.is_lt(8, p),
+    o1 => Out.bytes([73, 139, 26, 73, 137, 25, 73, 131, 194, 8, 73, 131, 233, 8, 73, 131, 235, 1, 117, 236],
+      Out.u32(U32.sub(p, 8), Out.bytes([77, 141, 151, 128, 0, 0, 0, 76, 141, 77, 184, 65, 187], o1))),
+    o1 => o1, o)
 
 def Out.prologue(+p: U32, ctx: Ctx, o: Out) -> Out:
-  Prologue.params(U32.to_nat(p), 0, Out.u32(Frame.bytes(ctx), Out.bytes([85, 72, 137, 229, 72, 129, 236], o)))
+  Prologue.over(p, Prologue.regs(U32.to_nat(U32.min(p, 8)), 0, Out.u32(Frame.bytes(ctx), Out.bytes([85, 72, 137, 229, 72, 129, 236], o))))
 
 # Objects
 # -------
@@ -918,7 +916,7 @@ def Spills.of(+peak: U32) -> U32:
 def Obj.with(o: Out, t: U32, n: Nat, size: Nat, bs: List<&2, Body>) -> Obj:
   match o:
     case Out{i, w, ps, +m, tb}:
-      Obj{1n+n, Nat.add(Nat.add(8n, m), size), Con{Body{t, m, Seq.flat(Wait.seq(i, w, ps), Nil{})}, bs}, tb}
+      Obj{1n+n, Nat.add(Nat.add(16n, m), size), Con{Body{t, m, Seq.flat(Wait.seq(i, w, ps), Nil{})}, bs}, tb}
 
 def Obj.add(b: Em.Body, o: Obj) -> Obj:
   match b o:
@@ -1021,20 +1019,23 @@ def Parts.bytes(ps: List<&2, Part>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2,
     case Con{Part.ctor{p, flags, lo}, rest}:
       Parts.bytes(rest, t, Four(lo, Four(Em.Hi(Rows.kind(p, t), flags), r)))
 
-# Each function piece is [u32 code_size, u32 arity, code_bytes...]
+def Nat.hi32(x: Nat) -> U32:
+  U32.from_nat(Nat.div(Nat.div(Nat.div(Nat.div(x, 256n), 256n), 256n), 256n))
+
+# Each function piece is [u64 code_size, u32 arity, u32 0, code_bytes...]
 def Body.bytes(b: Body, +t: Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match b:
-    case Body{ty, size, ps}:
-      Four(U32.from_nat(size), Four(Body.arity(ty), Parts.bytes(ps, t, r)))
+    case Body{ty, +size, ps}:
+      Four(U32.from_nat(size), Four(Nat.hi32(size), Four(Body.arity(ty), Four(0, Parts.bytes(ps, t, r)))))
 
 def Body.room(b: Body) -> Nat:
   match b:
     case Body{_, size, _}:
-      Nat.add(8n, size)
+      Nat.add(16n, size)
 
-# Free slot filler: 2-byte ud2 (0F 0B) with arity = 0xFFFFFFFF (total 10 bytes)
+# Free slot filler: 2-byte ud2 (0F 0B) with arity = 0 (total 18 bytes)
 def Body.filler() -> Body:
-  Body{4294967295, 2n, [Part.byte{11}, Part.byte{15}]}
+  Body{0, 2n, [Part.byte{11}, Part.byte{15}]}
 
 # Homes
 # -----

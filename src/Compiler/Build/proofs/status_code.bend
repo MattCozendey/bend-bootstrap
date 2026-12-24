@@ -150,9 +150,6 @@ def def.more(s: Nt.Side, +k: List<&2, Word(8n)>, -f: Ob.Place -> Ob.Part, +c: Na
 # Jumps
 # -----
 
-def Jump.bound(+k: U32) -> Nat:
-  Nat.add(18n, Nat.add(Nat.mul(14n, Ou.Over.count(k)), Nat.mul(7n, U32.to_nat(U32.min(k, 8)))))
-
 def jump.fn.more(f: Nt.Fn, +o: Ob.Out) -> More(o, Ob.Emit.jump.fn(f, o), 6n, 0n):
   match f:
     case Nt.Fn.rt{+u}:
@@ -162,20 +159,16 @@ def jump.fn.more(f: Nt.Fn, +o: Ob.Out) -> More(o, Ob.Emit.jump.fn(f, o), 6n, 0n)
       more.next(o, o1, Ob.Out.def(s, k, p => Ob.Part.fn{s, p, u}, o1), 2n, 0n, 4n, 0n,
         pure.more(o, o1, 2n, Ou.pure.bytes([65, 187], o)), def.more(s, k, p => Ob.Part.fn{s, p, u}, 4n, p => {==}, o1))
 
-def jump.more(+f: Nt.Fn, +k: U32, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out) -> More(o, Ob.Emit.jump(f, k, ctx, d, o), Jump.bound(k), 0n):
+def jump.more(+f: Nt.Fn, +k: U32, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out) -> More(o, Ob.Emit.jump(f, k, ctx, d, o), 118n, 0n):
   +base = U32.sub(d, k)
-  +m1 = Nat.mul(14n, Ou.Over.count(k))
-  +m2 = Nat.mul(7n, U32.to_nat(U32.min(k, 8)))
   +o1 = Ob.Copy.args.over(k, base, ctx, o)
   +o2 = Ob.Shift.if(base, k, ctx, o1)
   +o3 = Ob.Emit.jump.fn(f, o2)
   +o4 = Ob.Out.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30], o3)
-  p12 = Ou.pure.then(o, o1, o2, m1, m2, Ou.pure.copy_args_over(k, base, ctx, o), Ou.pure.shift_if(base, k, ctx, o1))
-  p_all = more.next(o, o2, o4, Nat.add(m1, m2), 0n, 18n, 0n,
-    pure.more(o, o2, Nat.add(m1, m2), p12),
+  p12 = Ou.pure.then(o, o1, o2, 44n, 56n, Ou.pure.copy_args_over(k, base, ctx, o), Ou.pure.shift_if(base, k, ctx, o1))
+  more.next(o, o2, o4, 100n, 0n, 18n, 0n,
+    pure.more(o, o2, 100n, p12),
     more.next(o2, o3, o4, 6n, 0n, 12n, 0n, jump.fn.more(f, o2), pure.more(o3, o4, 12n, Ou.pure.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30], o3))))
-  %Kt.add.comm(Nat.add(m1, m2), 18n) : More(o, o4, _, 0n)
-  p_all
 
 # Code
 # ----
@@ -227,12 +220,12 @@ def Code.size(xs: List<&2, Em.Instr>) -> Nat:
       25n+Code.size(rest)
     case Con{Em.Instr.flat_grow{}, rest}:
       18n+Code.size(rest)
-    case Con{Em.Instr.call{_, k}, rest}:
-      Nat.add(Ou.Call.bound(k), Code.size(rest))
-    case Con{Em.Instr.jump{_, k}, rest}:
-      Nat.add(Jump.bound(k), Code.size(rest))
-    case Con{Em.Instr.goto{t}, rest}:
-      Nat.add(Ou.Goto.bound(t), Code.size(rest))
+    case Con{Em.Instr.call{_, _}, rest}:
+      164n+Code.size(rest)
+    case Con{Em.Instr.jump{_, _}, rest}:
+      118n+Code.size(rest)
+    case Con{Em.Instr.goto{_}, rest}:
+      143n+Code.size(rest)
     case Con{Em.Instr.if{a, b}, rest}:
       21n+Nat.add(Code.size(a), Nat.add(Code.size(b), Code.size(rest)))
     case Con{Em.Instr.when{a}, rest}:
@@ -411,13 +404,13 @@ def code.more(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out) -> More
       more.next(o, o2, Ob.Out.code(rest, ctx, d, o2), 18n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 18n, Ou.pure.flat_grow(ctx, a, o)), code.more(rest, ctx, d, o2))
     case Con{Em.Instr.call{+u, +k}, +rest}:
       +o2 = Ob.Emit.call(u, k, ctx, d, o)
-      more.next(o, o2, Ob.Out.code(rest, ctx, U32.inc(U32.sub(d, k)), o2), Ou.Call.bound(k), 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, Ou.Call.bound(k), Ou.pure.call(u, k, ctx, d, o)), code.more(rest, ctx, U32.inc(U32.sub(d, k)), o2))
+      more.next(o, o2, Ob.Out.code(rest, ctx, U32.inc(U32.sub(d, k)), o2), 164n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 164n, Ou.pure.call(u, k, ctx, d, o)), code.more(rest, ctx, U32.inc(U32.sub(d, k)), o2))
     case Con{Em.Instr.jump{+f, +k}, +rest}:
       +o2 = Ob.Emit.jump(f, k, ctx, d, o)
-      more.next(o, o2, Ob.Out.code(rest, ctx, 0, o2), Jump.bound(k), 0n, Code.size(rest), Code.labs(rest), jump.more(f, k, ctx, d, o), code.more(rest, ctx, 0, o2))
+      more.next(o, o2, Ob.Out.code(rest, ctx, 0, o2), 118n, 0n, Code.size(rest), Code.labs(rest), jump.more(f, k, ctx, d, o), code.more(rest, ctx, 0, o2))
     case Con{Em.Instr.goto{+t}, +rest}:
       +o2 = Ob.Emit.goto(t, ctx, d, o)
-      more.next(o, o2, Ob.Out.code(rest, ctx, 0, o2), Ou.Goto.bound(t), 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, Ou.Goto.bound(t), Ou.pure.goto(t, ctx, d, o)), code.more(rest, ctx, 0, o2))
+      more.next(o, o2, Ob.Out.code(rest, ctx, 0, o2), 143n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 143n, Ou.pure.goto(t, ctx, d, o)), code.more(rest, ctx, 0, o2))
     case Con{Em.Instr.if{+a, +b}, +rest}:
       +d0 = U32.sub(d, 1)
       +o_t = Ob.X.rr32(133, Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, d0, Ob.R.r11(), o))
@@ -448,8 +441,8 @@ def code.more(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out) -> More
 # upper bound on how many bytes the code of the function b is, with prologue and epilogue
 def Fun.size(b: Em.Body) -> Nat:
   match b:
-    case Em.Body{t, _, xs}:
-      Nat.add(Nat.add(11n, Nat.mul(14n, U32.to_nat(Ob.Body.arity(t)))), Nat.add(Code.size(xs), 5n))
+    case Em.Body{_, _, xs}:
+      104n+Nat.add(Code.size(xs), 5n)
 
 def Fun.labs(b: Em.Body) -> Nat:
   match b:
@@ -470,8 +463,8 @@ def fun.more(b: Em.Body, +t: Ob.Tables) -> More(Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, 
       +o = {Ob.Out{0n, 0, Ob.Seq.nil{}, 0n, t} : Ob.Out}
       +o1 = Ob.Out.prologue(p, ctx, o)
       +o2 = Ob.Out.code(xs, ctx, 0, o1)
-      more.next(o, o1, Ob.X.epilogue(o2), Nat.add(11n, Nat.mul(14n, U32.to_nat(p))), 0n, Nat.add(Code.size(xs), 5n), Code.labs(xs),
-        pure.more(o, o1, Nat.add(11n, Nat.mul(14n, U32.to_nat(p))), Ou.pure.prologue(p, ctx, o)),
+      more.next(o, o1, Ob.X.epilogue(o2), 104n, 0n, Nat.add(Code.size(xs), 5n), Code.labs(xs),
+        pure.more(o, o1, 104n, Ou.pure.prologue(p, ctx, o)),
         (%Kt.add.zero(Code.labs(xs)) : More(o1, Ob.X.epilogue(o2), Nat.add(Code.size(xs), 5n), _);
           more.next(o1, o2, Ob.X.epilogue(o2), Code.size(xs), Code.labs(xs), 5n, 0n, code.more(xs, ctx, 0, o1), pure.more(o2, Ob.X.epilogue(o2), 5n, Ou.pure.epilogue(o2)))))
 

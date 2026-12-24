@@ -13,7 +13,7 @@ import ../../Emit/impl.bend as Em
 import ../../Select/impl.bend as Sl
 import ../../Link/impl.bend as Lk
 import ../../Naive/proofs/lin.bend as Li
-import ../../Build/proofs/status_code.bend as Sc
+import ./wasm_size.bend as Sc
 import ../../Build/proofs/status_most.bend as Sm
 import ./bytes.bend as By
 
@@ -117,8 +117,8 @@ type Pc is Data:
   # the offset a has at most n bytes; as many as an offset has
   Pc.load{a: U32, n: Nat}
   Pc.store{a: U32}
-  Pc.call{u: U32}
-  Pc.jump{f: Nt.Fn, n: Nat}
+  Pc.call{u: U32, k: U32}
+  Pc.jump{f: Nt.Fn, k: U32, n: Nat}
   Pc.goto{t: U32}
   Pc.if{a: List<&2, Pc>, b: List<&2, Pc>}
   Pc.when{a: List<&2, Pc>}
@@ -167,10 +167,10 @@ def Put.all(ps: List<&2, Pc>, +t: U32, +w: Reg, +p: Nat, x: Is()) -> Is():
       Con{Em.Instr.load{a}, Put.all(rest, t, w, p, x)}
     case Con{Pc.store{a}, rest}:
       Con{Em.Instr.store{a}, Put.all(rest, t, w, p, x)}
-    case Con{Pc.call{u}, rest}:
-      Con{Em.Instr.call{u}, Put.all(rest, t, w, p, x)}
-    case Con{Pc.jump{f, _}, rest}:
-      Con{Em.Instr.jump{f}, Put.all(rest, t, w, p, x)}
+    case Con{Pc.call{u, k}, rest}:
+      Con{Em.Instr.call{u, k}, Put.all(rest, t, w, p, x)}
+    case Con{Pc.jump{f, k, _}, rest}:
+      Con{Em.Instr.jump{f, k}, Put.all(rest, t, w, p, x)}
     case Con{Pc.goto{y}, rest}:
       Con{Em.Instr.goto{y}, Put.all(rest, t, w, p, x)}
     case Con{Pc.if{a, b}, rest}:
@@ -223,9 +223,9 @@ def Cost.all(ps: List<&2, Pc>) -> Li.Ex:
       Li.Ex.add{Li.Ex.k{2n+n}, Cost.all(rest)}
     case Con{Pc.store{_}, rest}:
       Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Cost.all(rest)}
-    case Con{Pc.call{u}, rest}:
+    case Con{Pc.call{u, _}, rest}:
       Li.Ex.add{Li.Ex.k{1n+Lk.Uleb.room(u)}, Cost.all(rest)}
-    case Con{Pc.jump{_, n}, rest}:
+    case Con{Pc.jump{_, _, n}, rest}:
       Li.Ex.add{Li.Ex.k{1n+n}, Cost.all(rest)}
     case Con{Pc.goto{y}, rest}:
       Li.Ex.add{Li.Ex.k{2n+Lk.Uleb.room(y)}, Cost.all(rest)}
@@ -263,7 +263,7 @@ def All.ok(ps: List<&2, Pc>, +r: Nat, +o: Nat, +env: List<&2, Nat>) -> Data:
       K.P2(Le(Lk.Uleb.room(a), n), All.ok(rest, r, o, env))
     case Con{Pc.store{a}, rest}:
       K.P2(Le(Lk.Uleb.room(a), o), All.ok(rest, r, o, env))
-    case Con{Pc.jump{f, n}, rest}:
+    case Con{Pc.jump{f, _, n}, rest}:
       K.P2(Le(Sc.Fn.size(f), n), All.ok(rest, r, o, env))
     case Con{Pc.if{a, b}, rest}:
       K.P2(All.ok(a, r, o, env), K.P2(All.ok(b, r, o, env), All.ok(rest, r, o, env)))
@@ -590,9 +590,9 @@ def all(ps: List<&2, Pc>, +r: Nat, +o: Nat, +late: Bool, +t: U32, +w: Reg, +p: N
     case Con{Pc.store{+a}, +rest}:
       (g, ok2) = ok
       lead(2n+Lk.Uleb.room(a), 2n+o, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
-    case Con{Pc.call{+u}, +rest}:
+    case Con{Pc.call{+u, _}, +rest}:
       lead(1n+Lk.Uleb.room(u), 1n+Lk.Uleb.room(u), Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), K.le.refl(1n+Lk.Uleb.room(u)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
-    case Con{Pc.jump{+f, +n}, +rest}:
+    case Con{Pc.jump{+f, _, +n}, +rest}:
       (g, ok2) = ok
       lead(1n+Sc.Fn.size(f), 1n+n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.goto{+y}, +rest}:

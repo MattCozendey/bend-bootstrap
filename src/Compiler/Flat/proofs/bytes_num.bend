@@ -12,7 +12,7 @@ import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/eight.bend as Ei
 import ../../Link/impl.bend as Lk
-import ../../Build/proofs/status_code.bend as Sc
+import ./wasm_size.bend as Sc
 
 def Le(a: Nat, b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}

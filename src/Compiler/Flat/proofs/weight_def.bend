@@ -28,6 +28,7 @@ import ./weight_place.bend as Pc
 import ./weight_spec.bend as Ws
 import ./weight_kit.bend as Kt
 import ./weight_term.bend as Te
+import ./weight_load.bend as Wl
 # the proofs of the laws that are used here
 import ./weight_sides.bend as Q1
 import ./bytes_real.bend as Q2
@@ -314,13 +315,16 @@ def total.le(takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<
     case False{} _:
       run.le(sg, ns, k, T, v)
 
-# each block gives one function of its own
+# each block gives one function of its own; x86-64 load is at most 128 * WASM load
 def funs.load(+a: List<&2, Fl.Block>, +b: List<&2, Fl.Block>, +c: List<&2, Fl.Block>, +n: Nat, +ea: Pe.Same(a), +eb: Pe.Same(b), +ec: Pe.Same(c), h: Le(Nat.add(Load(a), Nat.add(Load(b), Load(c))), n)) ->
-  Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n):
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(a), Sl.Blocks.each(a), ea) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(_)), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n)
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(b), Sl.Blocks.each(b), eb) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(_)), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), n)
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(c), Sl.Blocks.each(c), ec) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(b))), Pl.Obj.load(Ob.Obj.of(_)))), n)
-  h
+  Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), Nat.mul(128n, n)):
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(a), Sl.Blocks.each(a), ea) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(_)), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(b))), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), Nat.mul(128n, n))
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(b), Sl.Blocks.each(b), eb) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(_)), Pl.Obj.load(Ob.Obj.of(Sl.Home.funs(c))))), Nat.mul(128n, n))
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(c), Sl.Blocks.each(c), ec) : Le(Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Nat.add(Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(b))), Pl.Obj.load(Ob.Obj.of(_)))), Nat.mul(128n, n))
+  Li.lin([Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(a))), Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(b))), Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(c))), Load(a), Load(b), Load(c), n],
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{128n, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.mul{128n, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{128n, Li.Ex.v{5n}}}, Li.Hy{128n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{6n}}],
+    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.mul{128n, Li.Ex.v{6n}}, {==},
+    (Wl.x86.load(a), (Wl.x86.load(b), (Wl.x86.load(c), (h, {==})))))
 
 def Sp.weight(sg, ns, d):
   match d:

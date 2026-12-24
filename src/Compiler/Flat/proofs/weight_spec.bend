@@ -23,9 +23,10 @@ import ../impl.bend as Fa
 import ./bytes.bend as By
 import ./plain.bend as Pl
 import ./weight_place.bend as Pc
+import ./wasm_size.bend as Wz
 
 def Blocks.load(bs: List<&2, Fl.Block>) -> Nat:
-  Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(bs)))
+  Wz.Sum(bs)
 
 # the blocks of a function besides its main one: two for a call with too few arguments, and
 # the frame that goes on with its case tree

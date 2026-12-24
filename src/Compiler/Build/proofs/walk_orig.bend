@@ -41,7 +41,7 @@ import ../../Link/proofs/fn_laws.bend as FnLaws
 # -------------------
 
 # what the laws of the numbers say of the size, for any functions ss of a program l
-def small.of(+ss: List<&2, Nu.Slot>, +l: Lk.Linked, h: {Nw.fits(27n, List.length(&2, Nu.Slot, ss)) == True{} : Bool} & {Nw.fits(32n, Nat.add(5n, Nu.Slots.size(ss))) == True{} : Bool} &
+def small.of(+ss: List<&2, Nu.Slot>, +l: Lk.Linked, h: {Nw.fits(27n, List.length(&2, Nu.Slot, ss)) == True{} : Bool} & {Nw.fits(32n, Nat.div(Nat.add(2048n, Nu.Slots.size(ss)), 128n)) == True{} : Bool} &
   {Nw.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))) == True{} : Bool} & {U32.is_lt(Nu.Slots.top(ss, 0), 32768) == True{} : Bool}) -> Mo.Small(ss, l):
   (a, (b, (c, d))) = h
   (a, (b, (c, d)))

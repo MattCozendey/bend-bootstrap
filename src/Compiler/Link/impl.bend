@@ -64,7 +64,7 @@ def Sized.room(+n: Nat) -> Nat:
 def Body.room(b: Ob.Body) -> Nat:
   match b:
     case Ob.Body{_, size, _}:
-      Nat.add(8n, size)
+      Nat.add(16n, size)
 
 def Hash.mix(+h: U32) -> U32:
   +a = U32.mul(U32.xor(h, U32.shrn(h, 16n)), 2246822507)
@@ -588,7 +588,7 @@ def Slots.size(ss: List<&2, Slot>) -> Nat:
     case Con{Slot.fn{Func{_, _, _, _, _, _, w, _}}, rest}:
       Nat.add(w, Slots.size(rest))
     case Con{Slot.free{}, rest}:
-      Nat.add(10n, Slots.size(rest))
+      Nat.add(18n, Slots.size(rest))
 
 def Slots.types.size(ss: List<&2, Slot>) -> Nat:
   0n
@@ -2273,11 +2273,11 @@ def Step.patches(s: Step, hs: List<&2, Nt.Home>) -> List<&2, Patch>:
             Pages.patches(Pages.depth(), Linked.pages(o), Linked.pages(l), cs, 0, Linked.layout(l), names,
               Part.patch(Part.old(Linked.over(o), q), q, names, Homes.patches(Con{Nt.Home.rt{}, hs}, o, l, Nil{}))))))
 
-# the section of the types has about n^2 / 2 bytes for functions that take up to n words
+# the ELF64 code segment fits below 1 TiB (< 2^39 bytes)
 def Total.fits(t: Total) -> Bool:
   match t:
     case Total{Sum{size, _, _, _, top, _, _}, z}:
-      Bool.and(U32.is_lt(top, 32768), Bool.and(Nt.Nat.fits(Nat.add(5n, size)), Nt.Nat.fits(Nat.add(32n, z))))
+      Bool.and(U32.is_lt(top, 32768), Bool.and(Nt.Nat.fits(Nat.div(Nat.add(2048n, size), 128n)), Nt.Nat.fits(Nat.add(32n, z))))
 
 # n doubled k times
 def Nat.twice(k: Nat, n: Nat) -> Nat:

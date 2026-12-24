@@ -15,7 +15,7 @@ import ../../Link/impl.bend as Lk
 import ../../Link/proofs/locals.bend as Lc
 import ../../Select/impl.bend as Sl
 import ../../Naive/proofs/lin.bend as Li
-import ../../Build/proofs/status_code.bend as Sc
+import ./wasm_size.bend as Sc
 import ./bytes.bend as By
 import ./bytes_num.bend as Nu
 import ./bytes_piece.bend as Pi

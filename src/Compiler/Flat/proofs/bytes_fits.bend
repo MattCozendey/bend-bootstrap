@@ -14,7 +14,7 @@ import ../../Emit/impl.bend as Em
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/locals.bend as Lc
 import ../../Naive/proofs/lin.bend as Li
-import ../../Build/proofs/status_code.bend as Sc
+import ./wasm_size.bend as Sc
 import ../impl.bend as Fa
 import ./bytes.bend as By
 import ./bytes_num.bend as Nu

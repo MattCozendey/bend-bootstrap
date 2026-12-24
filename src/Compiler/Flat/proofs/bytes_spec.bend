@@ -11,11 +11,11 @@ import ../../Select/impl.bend as Sl
 import ../../Object/impl.bend as Ob
 import ../impl.bend as Fa
 import ./bytes.bend as By
-import ./plain.bend as Pl
+import ./wasm_size.bend as Wz
 
-# the load of the functions of some blocks: m + 7 for one of m bytes
+# the WASM-measure load of the functions of some blocks: m + 7 for one of m bytes
 def Blocks.load(bs: List<&2, Fl.Block>) -> Nat:
-  Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(bs)))
+  Wz.Sum(bs)
 
 # The main block of a def
 # -----------------------

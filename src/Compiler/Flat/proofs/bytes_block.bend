@@ -15,7 +15,7 @@ import ../../Emit/impl.bend as Em
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/locals.bend as Lc
 import ../../Naive/proofs/lin.bend as Li
-import ../../Build/proofs/status_code.bend as Sc
+import ./wasm_size.bend as Sc
 import ../impl.bend as Fa
 import ./bytes.bend as By
 import ./bytes_env.bend as En
@@ -108,7 +108,7 @@ def app.dead(+a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, 
 # the label that two labels meet at
 def least.call(+r: Nat, +o: Nat, +l: Nat, +t: U32, +a: Nt.Exp, +b: Nt.Exp, +k: Nt.Exp, +na: Nat, +nb: Nat, +cx: In.Ctx(r, o, False{}, t, Pi.Reg.global{}, 0n), +ha: Pi.Cheap(a, na), +hb: Pi.Cheap(b, nb)) ->
   Le(In.Z(Em.Ins.put(Nt.Ins.call{3n, [a, b], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, 0n))), Nat.add(3n, Nat.add(na, Nat.add(nb, Nat.add(In.Dx(l), In.Z(Em.Ins.put(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, 0n)))))))):
-  In.node([Pi.Pc.exp{a, 3n}, Pi.Pc.exp{b, 4n}, Pi.Pc.call{U32.from_nat(3n)}, Pi.Pc.bind{l, 5n}, Pi.Pc.code{Em.Ins.put(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), Em.At.whole(Pi.Here(t, Pi.Reg.global{}, 0n))), 6n}], r, o, False{}, t, Pi.Reg.global{}, 0n, [na, nb, In.Dx(l), In.Z(Em.Ins.put(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, 0n)))], cx, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}}, (ha, (hb, ({==}, In.whole(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), t, Pi.Reg.global{}, 0n)))), {==})
+  In.node([Pi.Pc.exp{a, 3n}, Pi.Pc.exp{b, 4n}, Pi.Pc.call{U32.from_nat(3n), 2}, Pi.Pc.bind{l, 5n}, Pi.Pc.code{Em.Ins.put(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), Em.At.whole(Pi.Here(t, Pi.Reg.global{}, 0n))), 6n}], r, o, False{}, t, Pi.Reg.global{}, 0n, [na, nb, In.Dx(l), In.Z(Em.Ins.put(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, 0n)))], cx, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}}, (ha, (hb, ({==}, In.whole(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, U32.from_nat(1n+l), t, Pi.Reg.global{}, 0n)))), {==})
 
 def ge.least(+nw: Nat) -> Le(1n+nw, Nat.max(1n+nw, Nat.max(1n+nw, 0n))):
   Lc.max.l(1n+nw, Nat.max(1n+nw, 0n))

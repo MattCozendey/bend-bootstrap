@@ -13,7 +13,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Fa
-import ../../Build/proofs/status_code.bend as Sc
+import ./wasm_size.bend as Sc
 import ./weight_spec.bend as Ws
 import ./weight_load.bend as Lo
 
