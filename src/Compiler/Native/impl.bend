@@ -1290,7 +1290,7 @@ def Mem.put(ws: List<&2, Wd>, m: List<&2, Wd>, +a: Nat) -> List<&2, Wd>:
 
 # the words of a page
 def Page.words() -> Nat:
-  U32.to_nat(8192)
+  8192n
 
 # a is the address of a word of a memory of so many pages
 def Mem.has(+a: Nat, pages: Nat) -> Bool:
@@ -1470,7 +1470,7 @@ type Made is Data:
 
 # the most words that the first word of a cell can count
 def Cell.limit() -> Nat:
-  U32.to_nat(262143)
+  262143n
 
 # the bit of the word w that says that a value is Data says whether w is
 def Wd.is_flagged(w: Wd) -> Bool:
@@ -2339,7 +2339,7 @@ def Ins.is_valid(c: Ins, +n: Nat, +fs: List<&2, Fun>, +ds: List<&2, Nat>, +d: Na
 # each function takes fewer words than this: a module has a type for each number of
 # words up to the largest one, and all of them together take its square in bytes
 def Fun.limit() -> Nat:
-  U32.to_nat(32768)
+  32768n
 
 # the functions gs of the program fs
 def Fun.all_valid(gs: List<&2, Fun>, +fs: List<&2, Fun>, +ds: List<&2, Nat>) -> Bool:

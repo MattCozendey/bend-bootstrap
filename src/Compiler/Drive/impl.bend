@@ -1480,7 +1480,7 @@ def Abs.syms(n: Nat, +t: Tab, +bd: Bool, ss: List<&2, Sym>, +b: Abs) -> AbsSyms:
       Visit.end(Abs.fail(b), b2 => AbsSyms{Nil{}, b2})
 
 def Abs.fuel() -> Nat:
-  U32.to_nat(100000)
+  100000n
 
 type AbsFrs is Data:
   AbsFrs{fs: List<&2, Fr>, b: Abs}

@@ -87,7 +87,7 @@ def mul.times2(k: Nat, +p: Nat) -> {Nat.mul(p, Q.times2(k, 1n)) == Q.times2(k, p
 
 # the words of p pages
 def Pages.words(p: Nat) -> Nat:
-  Nat.mul(p, U32.to_nat(8192))
+  Nat.mul(p, 8192n)
 
 # the memory of p pages has the word j
 def Has(p: Nat, j: Nat) -> Data:
