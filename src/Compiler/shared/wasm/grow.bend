@@ -103,7 +103,7 @@ def in(+n: Nat, +p: Nat, +l: U32, +hn: {N.fits(32n, n) == True{} : Bool}, +hp: {
 
 # what a grow by n pages does to the stack and the store. in: the pages are
 # within the limit; ok: the engine grants them
-def Grown(in: Bool, ok: Bool, st: List<&2, Sx.Wasm.Value>, o: Ms.Out, gs: List<&2, Sx.Wasm.Value>, n: Nat, +p: Nat, m: Mm.Wasm.Bytes, gr: List<&2, Bool>) -> Ex.Wasm.Plain:
+def Grown(in: Bool, ok: Bool, st: List<&2, Sx.Wasm.Value>, o: Ms.Out, gs: List<&2, Sx.Wasm.Value>, n: Nat, +p: Nat, m: Ms.Two, gr: List<&2, Bool>) -> Ex.Wasm.Plain:
   match in ok:
     case True{} True{}:
       Ex.Wasm.Plain.ok{Con{Ms.Num(p), st}, Ms.St(o, gs, Nat.add(n, p), m, List.drop(&2, Bool, gr, 1n))}
@@ -112,47 +112,47 @@ def Grown(in: Bool, ok: Bool, st: List<&2, Sx.Wasm.Value>, o: Ms.Out, gs: List<&
     case False{} _:
       Ex.Wasm.Plain.ok{Con{S.I(4294967295), st}, Ms.St(o, gs, p, m, gr)}
 
-def grown.of(in: Bool, gr: List<&2, Bool>, -st: List<&2, Sx.Wasm.Value>, o: Ms.Out, -gs: List<&2, Sx.Wasm.Value>, +n: Nat, +p: Nat, -m: Mm.Wasm.Bytes,
+def grown.of(in: Bool, gr: List<&2, Bool>, -st: List<&2, Sx.Wasm.Value>, o: Ms.Out, -gs: List<&2, Sx.Wasm.Value>, +n: Nat, +p: Nat, +m: Ms.Two,
   +hp: {N.fits(32n, p) == True{} : Bool}, hn: @e: {in == True{} : Bool} -> {N.fits(32n, Nat.add(n, p)) == True{} : Bool}) ->
-  {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in, Ms.St(o, gs, p, m, gr)), 0, U.U(p), U.U(Nat.add(n, p)), None{}, m, st) == Grown(in, Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain}:
+  {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in, Ms.St(o, gs, p, m, gr)), 0, U.U(p), U.U(Nat.add(n, p)), None{}, Ms.Two.b(m), st) == Grown(in, Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain}:
   match in gr o:
     case True{} Nil{} Ms.Out{+ts, +es, +ds, +xs, +bits}:
-      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{Ms.Num(p), st}, Ex.Wasm.Store{ts, [Mm.Wasm.Mem{False{}, w, None{}, m}], gs, es, ds, xs, Nil{}, bits}},
+      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{Ms.Num(p), st}, Ex.Wasm.Store{ts, [Mm.Wasm.Mem{False{}, w, None{}, Ms.Two.b(m)}, A.Pages(Ms.Two.q(m), Ms.Two.f(m))], gs, es, ds, xs, Nil{}, bits}},
         Ex.Wasm.w64(U.U(Nat.add(n, p))), N.from(64n, Nat.add(n, p)), wide(Nat.add(n, p), hn({==})))
     case True{} Con{True{}, +rest} Ms.Out{+ts, +es, +ds, +xs, +bits}:
-      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{Ms.Num(p), st}, Ex.Wasm.Store{ts, [Mm.Wasm.Mem{False{}, w, None{}, m}], gs, es, ds, xs, List.drop(&2, Bool, Con{True{}, rest}, 1n), bits}},
+      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{Ms.Num(p), st}, Ex.Wasm.Store{ts, [Mm.Wasm.Mem{False{}, w, None{}, Ms.Two.b(m)}, A.Pages(Ms.Two.q(m), Ms.Two.f(m))], gs, es, ds, xs, List.drop(&2, Bool, Con{True{}, rest}, 1n), bits}},
         Ex.Wasm.w64(U.U(Nat.add(n, p))), N.from(64n, Nat.add(n, p)), wide(Nat.add(n, p), hn({==})))
     case True{} Con{False{}, +rest} Ms.Out{+ts, +es, +ds, +xs, +bits}:
-      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{S.I(4294967295), st}, Ex.Wasm.Store{ts, [Mm.Wasm.Mem{False{}, w, None{}, m}], gs, es, ds, xs, List.drop(&2, Bool, Con{False{}, rest}, 1n), bits}},
+      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{S.I(4294967295), st}, Ex.Wasm.Store{ts, [Mm.Wasm.Mem{False{}, w, None{}, Ms.Two.b(m)}, A.Pages(Ms.Two.q(m), Ms.Two.f(m))], gs, es, ds, xs, List.drop(&2, Bool, Con{False{}, rest}, 1n), bits}},
         Ex.Wasm.w64(U.U(p)), N.from(64n, p), wide(p, hp))
     case False{} +gr0 Ms.Out{+ts, +es, +ds, +xs, +bits}:
-      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{S.I(4294967295), st}, Ex.Wasm.Store{ts, [Mm.Wasm.Mem{False{}, w, None{}, m}], gs, es, ds, xs, gr0, bits}},
+      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{S.I(4294967295), st}, Ex.Wasm.Store{ts, [Mm.Wasm.Mem{False{}, w, None{}, Ms.Two.b(m)}, A.Pages(Ms.Two.q(m), Ms.Two.f(m))], gs, es, ds, xs, gr0, bits}},
         Ex.Wasm.w64(U.U(p)), N.from(64n, p), wide(p, hp))
 
-def begin(+lim: Word(64n), o: Ms.Out, -gs: List<&2, Sx.Wasm.Value>, -p: Nat, -m: Mm.Wasm.Bytes, -gr: List<&2, Bool>, -n: Nat, -st: List<&2, Sx.Wasm.Value>) ->
+def begin(+lim: Word(64n), o: Ms.Out, -gs: List<&2, Sx.Wasm.Value>, -p: Nat, +m: Ms.Two, -gr: List<&2, Bool>, -n: Nat, -st: List<&2, Sx.Wasm.Value>) ->
   {Ex.Wasm.exec.memory_grow(lim, 0, Con{Ms.Num(n), st}, Ms.St(o, gs, p, m, gr)) ==
-    Ex.Wasm.grow32(0, Ex.Wasm.u32(N.from(64n, p)), Ex.Wasm.limit32(lim, None{}), None{}, m, U.U(n), st, Ms.St(o, gs, p, m, gr)) : Ex.Wasm.Plain}:
+    Ex.Wasm.grow32(0, Ex.Wasm.u32(N.from(64n, p)), Ex.Wasm.limit32(lim, None{}), None{}, Ms.Two.b(m), U.U(n), st, Ms.St(o, gs, p, m, gr)) : Ex.Wasm.Plain}:
   match o:
     case Ms.Out{_, _, _, _, _}:
       {==}
 
-def exec.grow(+lim: Word(64n), +o: Ms.Out, -gs: List<&2, Sx.Wasm.Value>, +p: Nat, -m: Mm.Wasm.Bytes, +gr: List<&2, Bool>, +n: Nat, -st: List<&2, Sx.Wasm.Value>, +hp: A.Few(p), +hn: {N.fits(32n, n) == True{} : Bool}) ->
+def exec.grow(+lim: Word(64n), +o: Ms.Out, -gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Ms.Two, +gr: List<&2, Bool>, +n: Nat, -st: List<&2, Sx.Wasm.Value>, +hp: A.Few(p), +hn: {N.fits(32n, n) == True{} : Bool}) ->
   {Ex.Wasm.exec.memory_grow(lim, 0, Con{Ms.Num(n), st}, Ms.St(o, gs, p, m, gr)) == Grown(Nat.is_le(Nat.add(n, p), Limit(lim)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain}:
   +f = A.pages.fit(p, hp)
   +l = Ex.Wasm.limit32(lim, None{})
   Equal.trans(Ex.Wasm.Plain, Ex.Wasm.exec.memory_grow(lim, 0, Con{Ms.Num(n), st}, Ms.St(o, gs, p, m, gr)),
-    Ex.Wasm.grow32(0, Ex.Wasm.u32(N.from(64n, p)), l, None{}, m, U.U(n), st, Ms.St(o, gs, p, m, gr)),
+    Ex.Wasm.grow32(0, Ex.Wasm.u32(N.from(64n, p)), l, None{}, Ms.Two.b(m), U.U(n), st, Ms.St(o, gs, p, m, gr)),
     Grown(Nat.is_le(Nat.add(n, p), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr),
     begin(lim, o, gs, p, m, gr, n, st),
-    (%Equal.sym(U32, Ex.Wasm.u32(N.from(64n, p)), U.U(p), low(p)) : {Ex.Wasm.grow32(0, _, l, None{}, m, U.U(n), st, Ms.St(o, gs, p, m, gr)) == Grown(Nat.is_le(Nat.add(n, p), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain};
+    (%Equal.sym(U32, Ex.Wasm.u32(N.from(64n, p)), U.U(p), low(p)) : {Ex.Wasm.grow32(0, _, l, None{}, Ms.Two.b(m), U.U(n), st, Ms.St(o, gs, p, m, gr)) == Grown(Nat.is_le(Nat.add(n, p), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain};
      %Equal.sym(U32, U32.add(U.U(p), U.U(n)), U.U(Nat.add(n, p)), Equal.trans(U32, U32.add(U.U(p), U.U(n)), U32.add(U.U(n), U.U(p)), U.U(Nat.add(n, p)), U32.add_comm(U.U(p), U.U(n)), U.add(n, p))) :
-       {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(Bool.and(U32.is_ge(_, U.U(p)), U32.is_le(_, l)), Ms.St(o, gs, p, m, gr)), 0, U.U(p), _, None{}, m, st) ==
+       {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(Bool.and(U32.is_ge(_, U.U(p)), U32.is_le(_, l)), Ms.St(o, gs, p, m, gr)), 0, U.U(p), _, None{}, Ms.Two.b(m), st) ==
          Grown(Nat.is_le(Nat.add(n, p), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain};
      %Equal.sym(Bool, Bool.and(U32.is_ge(U.U(Nat.add(n, p)), U.U(p)), U32.is_le(U.U(Nat.add(n, p)), l)), Nat.is_le(Nat.add(n, p), U32.to_nat(l)), in(n, p, l, hn, f)) :
-       {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(_, Ms.St(o, gs, p, m, gr)), 0, U.U(p), U.U(Nat.add(n, p)), None{}, m, st) ==
+       {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(_, Ms.St(o, gs, p, m, gr)), 0, U.U(p), U.U(Nat.add(n, p)), None{}, Ms.Two.b(m), st) ==
          Grown(Nat.is_le(Nat.add(n, p), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain};
      grown.of(Nat.is_le(Nat.add(n, p), U32.to_nat(l)), gr, st, o, gs, n, p, m, f, e => N.fits.le(32n, Nat.add(n, p), U32.to_nat(l), e, A.fits.u32(l)))
-     : {Ex.Wasm.grow32(0, Ex.Wasm.u32(N.from(64n, p)), l, None{}, m, U.U(n), st, Ms.St(o, gs, p, m, gr)) == Grown(Nat.is_le(Nat.add(n, p), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain}))
+     : {Ex.Wasm.grow32(0, Ex.Wasm.u32(N.from(64n, p)), l, None{}, Ms.Two.b(m), U.U(n), st, Ms.St(o, gs, p, m, gr)) == Grown(Nat.is_le(Nat.add(n, p), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain}))
 
 # the result of a grow, then the code k
 def Grown.at(e: S.Env, k: List<&2, Sx.Wasm.Instr>, ls: List<&2, Sx.Wasm.Value>, r: Ex.Wasm.Plain) -> R.Cfg:
@@ -171,7 +171,7 @@ def grown.step(-labels: List<&2, Ex.Wasm.Label>, -results: Nat, -callers: List<&
       {==}
 
 # memory.grow by n pages
-def grow(+fx: Ex.Wasm.Fixed, e: S.Env, +o: Ms.Out, +gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Mm.Wasm.Bytes, +gr: List<&2, Bool>, +n: Nat,
+def grow(+fx: Ex.Wasm.Fixed, e: S.Env, +o: Ms.Out, +gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Ms.Two, +gr: List<&2, Bool>, +n: Nat,
   -k: List<&2, Sx.Wasm.Instr>, +st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +hp: A.Few(p), +hn: {N.fits(32n, n) == True{} : Bool}) ->
   {R.Cfg.step(fx, S.At(e, Con{Sx.Wasm.Instr.memory_grow{0}, k}, Con{Ms.Num(n), st}, ls, Ms.St(o, gs, p, m, gr))) ==
     Grown.at(e, k, ls, Grown(Nat.is_le(Nat.add(n, p), Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr)) : R.Cfg}:
@@ -185,3 +185,72 @@ def grow(+fx: Ex.Wasm.Fixed, e: S.Env, +o: Ms.Out, +gs: List<&2, Sx.Wasm.Value>,
           Grown(Nat.is_le(Nat.add(n, p), Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr),
           exec.grow(Ex.Wasm.Fixed.pages(fx), o, gs, p, m, gr, n, st, hp, hn)),
         grown.step(labels, results, callers, cs, k, ls, Grown(Nat.is_le(Nat.add(n, p), Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr)))
+
+# The second memory
+# -----------------
+
+def Far(in: Bool, ok: Bool, st: List<&2, Sx.Wasm.Value>, o: Ms.Out, gs: List<&2, Sx.Wasm.Value>, n: Nat, p: Nat, +m: Ms.Two, gr: List<&2, Bool>) -> Ex.Wasm.Plain:
+  match in ok:
+    case True{} True{}:
+      Ex.Wasm.Plain.ok{Con{Ms.Num(Ms.Two.q(m)), st}, Ms.St(o, gs, p, Ms.Two{Ms.Two.b(m), Nat.add(n, Ms.Two.q(m)), Ms.Two.f(m)}, List.drop(&2, Bool, gr, 1n))}
+    case True{} False{}:
+      Ex.Wasm.Plain.ok{Con{S.I(4294967295), st}, Ms.St(o, gs, p, m, List.drop(&2, Bool, gr, 1n))}
+    case False{} _:
+      Ex.Wasm.Plain.ok{Con{S.I(4294967295), st}, Ms.St(o, gs, p, m, gr)}
+
+def far.of(in: Bool, gr: List<&2, Bool>, -st: List<&2, Sx.Wasm.Value>, o: Ms.Out, -gs: List<&2, Sx.Wasm.Value>, +n: Nat, +p: Nat, +m: Ms.Two,
+  +hp: {N.fits(32n, Ms.Two.q(m)) == True{} : Bool}, hn: @e: {in == True{} : Bool} -> {N.fits(32n, Nat.add(n, Ms.Two.q(m))) == True{} : Bool}) ->
+  {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in, Ms.St(o, gs, p, m, gr)), 1, U.U(Ms.Two.q(m)), U.U(Nat.add(n, Ms.Two.q(m))), None{}, Ms.Two.f(m), st) == Far(in, Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain}:
+  match in gr o:
+    case True{} Nil{} Ms.Out{+ts, +es, +ds, +xs, +bits}:
+      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{Ms.Num(Ms.Two.q(m)), st}, Ex.Wasm.Store{ts, [A.Pages(p, Ms.Two.b(m)), Mm.Wasm.Mem{False{}, w, None{}, Ms.Two.f(m)}], gs, es, ds, xs, Nil{}, bits}},
+        Ex.Wasm.w64(U.U(Nat.add(n, Ms.Two.q(m)))), N.from(64n, Nat.add(n, Ms.Two.q(m))), wide(Nat.add(n, Ms.Two.q(m)), hn({==})))
+    case True{} Con{True{}, +rest} Ms.Out{+ts, +es, +ds, +xs, +bits}:
+      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{Ms.Num(Ms.Two.q(m)), st}, Ex.Wasm.Store{ts, [A.Pages(p, Ms.Two.b(m)), Mm.Wasm.Mem{False{}, w, None{}, Ms.Two.f(m)}], gs, es, ds, xs, List.drop(&2, Bool, Con{True{}, rest}, 1n), bits}},
+        Ex.Wasm.w64(U.U(Nat.add(n, Ms.Two.q(m)))), N.from(64n, Nat.add(n, Ms.Two.q(m))), wide(Nat.add(n, Ms.Two.q(m)), hn({==})))
+    case True{} Con{False{}, +rest} Ms.Out{+ts, +es, +ds, +xs, +bits}:
+      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{S.I(4294967295), st}, Ex.Wasm.Store{ts, [A.Pages(p, Ms.Two.b(m)), Mm.Wasm.Mem{False{}, w, None{}, Ms.Two.f(m)}], gs, es, ds, xs, List.drop(&2, Bool, Con{False{}, rest}, 1n), bits}},
+        Ex.Wasm.w64(U.U(Ms.Two.q(m))), N.from(64n, Ms.Two.q(m)), wide(Ms.Two.q(m), hp))
+    case False{} +gr0 Ms.Out{+ts, +es, +ds, +xs, +bits}:
+      Equal.cong(Word(64n), Ex.Wasm.Plain, w => Ex.Wasm.Plain.ok{Con{S.I(4294967295), st}, Ex.Wasm.Store{ts, [A.Pages(p, Ms.Two.b(m)), Mm.Wasm.Mem{False{}, w, None{}, Ms.Two.f(m)}], gs, es, ds, xs, gr0, bits}},
+        Ex.Wasm.w64(U.U(Ms.Two.q(m))), N.from(64n, Ms.Two.q(m)), wide(Ms.Two.q(m), hp))
+
+def far.begin(+lim: Word(64n), o: Ms.Out, -gs: List<&2, Sx.Wasm.Value>, -p: Nat, +m: Ms.Two, -gr: List<&2, Bool>, -n: Nat, -st: List<&2, Sx.Wasm.Value>) ->
+  {Ex.Wasm.exec.memory_grow(lim, 1, Con{Ms.Num(n), st}, Ms.St(o, gs, p, m, gr)) ==
+    Ex.Wasm.grow32(1, Ex.Wasm.u32(N.from(64n, Ms.Two.q(m))), Ex.Wasm.limit32(lim, None{}), None{}, Ms.Two.f(m), U.U(n), st, Ms.St(o, gs, p, m, gr)) : Ex.Wasm.Plain}:
+  match o:
+    case Ms.Out{_, _, _, _, _}:
+      {==}
+
+def exec.far(+lim: Word(64n), +o: Ms.Out, -gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Ms.Two, +gr: List<&2, Bool>, +n: Nat, -st: List<&2, Sx.Wasm.Value>, +hp: A.Few(Ms.Two.q(m)), +hn: {N.fits(32n, n) == True{} : Bool}) ->
+  {Ex.Wasm.exec.memory_grow(lim, 1, Con{Ms.Num(n), st}, Ms.St(o, gs, p, m, gr)) == Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), Limit(lim)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain}:
+  +f = A.pages.fit(Ms.Two.q(m), hp)
+  +l = Ex.Wasm.limit32(lim, None{})
+  Equal.trans(Ex.Wasm.Plain, Ex.Wasm.exec.memory_grow(lim, 1, Con{Ms.Num(n), st}, Ms.St(o, gs, p, m, gr)),
+    Ex.Wasm.grow32(1, Ex.Wasm.u32(N.from(64n, Ms.Two.q(m))), l, None{}, Ms.Two.f(m), U.U(n), st, Ms.St(o, gs, p, m, gr)),
+    Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr),
+    far.begin(lim, o, gs, p, m, gr, n, st),
+    (%Equal.sym(U32, Ex.Wasm.u32(N.from(64n, Ms.Two.q(m))), U.U(Ms.Two.q(m)), low(Ms.Two.q(m))) : {Ex.Wasm.grow32(1, _, l, None{}, Ms.Two.f(m), U.U(n), st, Ms.St(o, gs, p, m, gr)) == Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain};
+     %Equal.sym(U32, U32.add(U.U(Ms.Two.q(m)), U.U(n)), U.U(Nat.add(n, Ms.Two.q(m))), Equal.trans(U32, U32.add(U.U(Ms.Two.q(m)), U.U(n)), U32.add(U.U(n), U.U(Ms.Two.q(m))), U.U(Nat.add(n, Ms.Two.q(m))), U32.add_comm(U.U(Ms.Two.q(m)), U.U(n)), U.add(n, Ms.Two.q(m)))) :
+       {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(Bool.and(U32.is_ge(_, U.U(Ms.Two.q(m))), U32.is_le(_, l)), Ms.St(o, gs, p, m, gr)), 1, U.U(Ms.Two.q(m)), _, None{}, Ms.Two.f(m), st) ==
+         Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain};
+     %Equal.sym(Bool, Bool.and(U32.is_ge(U.U(Nat.add(n, Ms.Two.q(m))), U.U(Ms.Two.q(m))), U32.is_le(U.U(Nat.add(n, Ms.Two.q(m))), l)), Nat.is_le(Nat.add(n, Ms.Two.q(m)), U32.to_nat(l)), in(n, Ms.Two.q(m), l, hn, f)) :
+       {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(_, Ms.St(o, gs, p, m, gr)), 1, U.U(Ms.Two.q(m)), U.U(Nat.add(n, Ms.Two.q(m))), None{}, Ms.Two.f(m), st) ==
+         Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain};
+     far.of(Nat.is_le(Nat.add(n, Ms.Two.q(m)), U32.to_nat(l)), gr, st, o, gs, n, p, m, f, e => N.fits.le(32n, Nat.add(n, Ms.Two.q(m)), U32.to_nat(l), e, A.fits.u32(l)))
+     : {Ex.Wasm.grow32(1, Ex.Wasm.u32(N.from(64n, Ms.Two.q(m))), l, None{}, Ms.Two.f(m), U.U(n), st, Ms.St(o, gs, p, m, gr)) == Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), U32.to_nat(l)), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr) : Ex.Wasm.Plain}))
+
+def far_grow(+fx: Ex.Wasm.Fixed, e: S.Env, +o: Ms.Out, +gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Ms.Two, +gr: List<&2, Bool>, +n: Nat,
+  -k: List<&2, Sx.Wasm.Instr>, +st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +hp: A.Few(Ms.Two.q(m)), +hn: {N.fits(32n, n) == True{} : Bool}) ->
+  {R.Cfg.step(fx, S.At(e, Con{Sx.Wasm.Instr.memory_grow{1}, k}, Con{Ms.Num(n), st}, ls, Ms.St(o, gs, p, m, gr))) ==
+    Grown.at(e, k, ls, Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr)) : R.Cfg}:
+  match e:
+    case S.Env{+labels, +results, +callers, +cs}:
+      Equal.trans(R.Cfg, R.Cfg.step(fx, S.At(S.Env{labels, results, callers, cs}, Con{Sx.Wasm.Instr.memory_grow{1}, k}, Con{Ms.Num(n), st}, ls, Ms.St(o, gs, p, m, gr))),
+        R.Cfg.stepped(Ex.Wasm.step.plain(Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr), k, labels, results, ls), callers, cs),
+        Grown.at(S.Env{labels, results, callers, cs}, k, ls, Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr)),
+        Equal.cong(Ex.Wasm.Plain, R.Cfg, r => R.Cfg.stepped(Ex.Wasm.step.plain(r, k, labels, results, ls), callers, cs),
+          Ex.Wasm.exec.memory_grow(Ex.Wasm.Fixed.pages(fx), 1, Con{Ms.Num(n), st}, Ms.St(o, gs, p, m, gr)),
+          Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr),
+          exec.far(Ex.Wasm.Fixed.pages(fx), o, gs, p, m, gr, n, st, hp, hn)),
+        grown.step(labels, results, callers, cs, k, ls, Far(Nat.is_le(Nat.add(n, Ms.Two.q(m)), Limit(Ex.Wasm.Fixed.pages(fx))), Ex.Wasm.grants(gr), st, o, gs, n, p, m, gr)))

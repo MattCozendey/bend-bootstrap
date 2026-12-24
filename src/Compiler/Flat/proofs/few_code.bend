@@ -292,12 +292,12 @@ def flat(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat
         (Unit{}, few.le(bs, xs, m, m2, b, rest.le(Nat.add(f1, f2), m, m2, g))), flat(c1, h, ns, env, n, bs, u, xs, m, m2, k1, e, b, two.fst(f1, f2, m, m2, g)), flat(c2, h, ns, env, n, bs, u, xs, m, m2, k2, e, b, two.snd(f1, f2, m, m2, g)),
         or(r, bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, env, n, bs2, u2), ch => cm => Fl.Code.mat{Fa.Atom.flat(env, a), j, ch, cm}, xs, m1, m2, flat(c1, h, ns, env, n, bs, u, xs, m, m1, k1, e, b, K.le.refl(m1)), +bs2 => +u2 => +w => flat(c2, h, ns, env, n, bs2, u2, xs, m1, m2, k2, e, w, gb), +ch => +cm => p => q => (F.atom(env, a, xs, e, ka), (kj, (p, q)))))
     case Cd.Code.case{+a, +j, +l, +c1, +c2}:
-      +ka = F.and.fst(a, xs, K.P2(N.In(xs, j), K.P2(E.Field.only(Nt.Special.of(j), xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs)))), k)
-      +kr = F.and.snd(a, xs, K.P2(N.In(xs, j), K.P2(E.Field.only(Nt.Special.of(j), xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs)))), k)
-      +kj = K.p2.fst(N.In(xs, j), K.P2(E.Field.only(Nt.Special.of(j), xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs))), kr)
-      +ks = K.p2.snd(N.In(xs, j), K.P2(E.Field.only(Nt.Special.of(j), xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs))), kr)
-      +kf = K.p2.fst(E.Field.only(Nt.Special.of(j), xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs)), ks)
-      +kh = K.p2.snd(E.Field.only(Nt.Special.of(j), xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs)), ks)
+      +ka = F.and.fst(a, xs, K.P2(N.In(xs, j), K.P2(S.Arm.only(j, xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs)))), k)
+      +kr = F.and.snd(a, xs, K.P2(N.In(xs, j), K.P2(S.Arm.only(j, xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs)))), k)
+      +kj = K.p2.fst(N.In(xs, j), K.P2(S.Arm.only(j, xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs))), kr)
+      +ks = K.p2.snd(N.In(xs, j), K.P2(S.Arm.only(j, xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs))), kr)
+      +kf = K.p2.fst(S.Arm.only(j, xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs)), ks)
+      +kh = K.p2.snd(S.Arm.only(j, xs), K.P2(F.Code.only(c1, xs), F.Code.only(c2, xs)), ks)
       +k1 = K.p2.fst(F.Code.only(c1, xs), F.Code.only(c2, xs), kh)
       +k2 = K.p2.snd(F.Code.only(c1, xs), F.Code.only(c2, xs), kh)
       +f1 = F.Code.funs(c1)

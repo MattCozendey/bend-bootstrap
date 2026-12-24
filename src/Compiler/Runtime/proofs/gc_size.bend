@@ -52,6 +52,10 @@ def test.ctor(+k: List<&2, Word(8n)>, +m: Nat, +n: Nat, w: Nt.Wd, +rest: List<&2
       {==}
     case Nt.Wd.raw{_}:
       {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def test.pair0(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{w, rest}) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest)) : Bool}:
   match w:
@@ -92,6 +96,10 @@ def test.pair0(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Ce
     case Nt.Wd.slot{_, _}:
       {==}
     case Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
       {==}
 
 def test.pair1(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, n, Con{w, rest}) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w, rest})) : Bool}:
@@ -134,6 +142,10 @@ def test.pair1(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Ce
       {==}
     case Nt.Wd.raw{_}:
       {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def test.pair2(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, n, Con{w, rest}) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w, rest})) : Bool}:
   match w:
@@ -175,6 +187,10 @@ def test.pair2(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Ce
       {==}
     case Nt.Wd.raw{_}:
       {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def test.con(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.con{}, n, Con{w, rest}) == Nat.is_eq(n, 2n) : Bool}:
   match w:
@@ -215,6 +231,10 @@ def test.con(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell
     case Nt.Wd.slot{_, _}:
       {==}
     case Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
       {==}
 
 # Words that hold trees
@@ -274,6 +294,12 @@ def held.flagged(x: Sp.Tree, -m: List<&2, Nt.Wd>, -new: List<&2, Sp.Spot>, -old:
     case _ Nt.Wd.adr{_}:
       {==}
     case _ Nt.Wd.num{_}:
+      {==}
+    case Sp.Tree.cell{_, _, _} Nt.Wd.flat{_, _}:
+      match h:
+    case Sp.Tree.leaf{+v} Nt.Wd.flat{+ws, +pg}:
+      K.ff({False{} == True{} : Bool}, leaf.plain(v, Nt.Wd.flat{ws, pg}, h))
+    case _ Nt.Wd.arr{_, _, _}:
       {==}
 
 def all.flagged(xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, ws: List<&2, Nt.Wd>, h: Sp.Holds.all(xs, m, new, old, ws)) ->
@@ -339,6 +365,10 @@ def head.inv(ws: List<&2, Nt.Wd>, h: Hp.Head.shape(ws)) -> Hp.Ex(Nat, m => Hp.Ex
       match h0:
     case Con{Nt.Wd.raw{_}, _} h0:
       match h0:
+    case Con{Nt.Wd.flat{_, _}, _} h0:
+      match h0:
+    case Con{Nt.Wd.arr{_, _, _}, _} h0:
+      match h0:
 
 # a cell of the kind t, whose first word is w, has n words, one at least
 def Sized(+t: Nt.Cell, +n: Nat, +w: Nt.Wd) -> Data:
@@ -392,6 +422,10 @@ def size.ctor(+k: List<&2, Word(8n)>, +m: Nat, w: Nt.Wd) -> {Nt.Op.size.of(Nt.Ce
       {==}
     case Nt.Wd.raw{_}:
       {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def size.pair(+q: Bk.Quan, w: Nt.Wd) -> {Nt.Op.size.of(Nt.Cell.pair{q}, w) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}:
   match w:
@@ -433,6 +467,10 @@ def size.pair(+q: Bk.Quan, w: Nt.Wd) -> {Nt.Op.size.of(Nt.Cell.pair{q}, w) == So
       {==}
     case Nt.Wd.raw{_}:
       {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def size.con(w: Nt.Wd) -> {Nt.Op.size.of(Nt.Cell.con{}, w) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}:
   match w:
@@ -473,6 +511,10 @@ def size.con(w: Nt.Wd) -> {Nt.Op.size.of(Nt.Cell.con{}, w) == Some{Nt.Wd.num{2n}
     case Nt.Wd.slot{_, _}:
       {==}
     case Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
       {==}
 
 def two.size(-t: Nt.Cell, +n: Nat, -w: Nt.Wd, e: {n == 2n : Nat}, h: {Nt.Op.size.of(t, w) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}) -> Sized(t, n, w):

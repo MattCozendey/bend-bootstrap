@@ -138,6 +138,12 @@ def toks.only(ps: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +xs: N.Keys(), h: O
     case Con{Em.Instr.when{+a}, +rest}:
       (i, k) = h
       toks.only(a, Tk.B(11, Tk.toks(rest, ts)), xs, i, toks.only(rest, ts, xs, k, g))
+    case Con{Em.Instr.flat_grow{}, +rest}:
+      toks.only(rest, ts, xs, h, g)
+    case Con{Em.Instr.flat_store{}, +rest}:
+      toks.only(rest, ts, xs, h, g)
+    case Con{Em.Instr.flat_load{}, +rest}:
+      toks.only(rest, ts, xs, h, g)
 
 def locals.only(ls: Maybe<&2, U32>, -ts: List<&2, Tk.Tok>, -xs: N.Keys(), g: Toks.only(ts, xs)) -> Toks.only(Oj.toks.locals(ls, ts), xs):
   match ls:

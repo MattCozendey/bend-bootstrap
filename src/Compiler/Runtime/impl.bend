@@ -260,9 +260,31 @@ def Rt.bit() -> Nat:
 def Rt.strict() -> Nat:
   31n
 
+# those of arrays, from 72 on; the others are in Select
+def Rt.array.old() -> Nat:
+  74n
+
+def Rt.array.room() -> Nat:
+  76n
+
+def Rt.array.copy() -> Nat:
+  77n
+
+def Rt.array.all() -> Nat:
+  78n
+
+def Rt.array.seal() -> Nat:
+  79n
+
+def Rt.array.join() -> Nat:
+  82n
+
+def Rt.array.fill() -> Nat:
+  83n
+
 # the function that starts the program: the first one after those of the runtime
 def Rt.start() -> Nat:
-  72n
+  84n
 
 # The collector
 # -------------
@@ -477,7 +499,12 @@ def Fun.split() -> Nt.Fun:
   +succ = Nt.Name.succ()
   +wcon = Pg.Program.name.wcon()
   +u32 = Nt.Name.u32()
-  Def(Sl.Rt.split(), 1n, If1(Nt.Test.is_ctor{}, L(0n),
+  +node = Sl.Name.node()
+  Def(Sl.Rt.split(), 1n, If1(Nt.Test.arr{}, L(0n),
+    If1(Nt.Test.exact{node, 2n}, Sl.Exp.tree(L(0n)),
+      Two(Op1(Nt.Op.right{}, L(0n)), unit, Two(Op1(Nt.Op.left{}, L(0n)), L(1n), Two(Lab(node), L(2n), Nt.Ins.ret{L(3n)}))),
+      Nt.Ins.call{Sl.Rt.leaf(), [L(0n)], Two(L(1n), unit, Two(Lab(Sl.Name.leaf()), L(2n), Nt.Ins.ret{L(3n)}))}),
+    If1(Nt.Test.is_ctor{}, L(0n),
     If1(Nt.Test.ptr{}, L(0n),
       Go(Rt.chain(), [Op1(Nt.Op.adr{}, L(0n)), Nt.Exp.op{Nt.Op.size{}, Nt.Exp.load{L(0n), 0n}, L(0n)}, L(0n), unit]),
       If1(Nt.Test.exact{succ, 1n}, L(0n),
@@ -489,7 +516,7 @@ def Fun.split() -> Nt.Fun:
             If1(Nt.Test.ctor{Nt.Name.zero()}, L(0n), Two.label(Nt.Name.zero()),
               If1(Nt.Test.ctor{Pg.Program.name.wnil()}, L(0n), Two.label(Pg.Program.name.wnil()),
                 Two(Op1(Nt.Op.label{}, L(0n)), unit, Nt.Ins.ret{L(1n)}))))))),
-    Ret(Nt.Wd.none{})))
+    Ret(Nt.Wd.none{}))))
 
 # a, i, w, t: the pairs of the label of w, of its first i fields, which are at
 # a, and t
@@ -584,6 +611,177 @@ def Fun.call(+t: Bool) -> Nt.Fun:
 
 def Fun.stuck() -> Nt.Fun:
   Nt.Fun{Fl.Rt.stuck(), 2n, Sl.Ins.stuck()}
+
+# Arrays
+# ------
+#
+# The memory of arrays, in words: where its free room starts (the word 0) and its end (1), both
+# 0 at first; and from 8 on the blocks. The block of n elements starts with two words: the
+# address of its newest version, and n. Then there are the elements as the newest version has
+# them, each one with its mark after it: the address of the version that put it there. Past
+# these are the versions, n + 1 of them, each one three words: the block, and the mark and the
+# element that it replaced. So the newest version finds an element at once, and an older one
+# goes back from there. An element is a scalar.
+
+def Block.first() -> Nat:
+  8n
+
+# the address that the number e is, and i words past it
+def Adr(i: Nat, e: Nt.Exp) -> Nt.Exp:
+  Plus(A(i), e)
+
+def Num(e: Nt.Exp) -> Nt.Exp:
+  Span(A(0n), e)
+
+def Add(x: Nt.Exp, y: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.add{}, x, y}
+
+def Mul(x: Nt.Exp, y: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.mul{}, x, y}
+
+def Get(e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.flat_get{e, c}
+
+def Put(a: Nt.Exp, e: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.flat_set{a, e, c}
+
+def Block.count(e: Nt.Exp) -> Nt.Exp:
+  Op1(Nt.Op.num{}, Sl.Exp.count(e))
+
+# the address of the element j of the block at b. That of the element n is the first version
+def Block.at(b: Nt.Exp, j: Nt.Exp) -> Nt.Exp:
+  Plus(Adr(2n, b), Mul(j, N(2n)))
+
+# the last version of the block at b of n elements
+def Block.last(b: Nt.Exp, n: Nt.Exp) -> Nt.Exp:
+  Plus(Adr(2n, b), Mul(n, N(5n)))
+
+def Block.size(n: Nt.Exp) -> Nt.Exp:
+  Add(Mul(n, N(5n)), N(5n))
+
+# w: its value; w has one element
+def Fun.leaf() -> Nt.Fun:
+  Def(Sl.Rt.leaf(), 1n, Go(Sl.Rt.array.get(), [L(0n), N(0n)]))
+
+# w, i: the element i of w
+def Fun.array.get() -> Nt.Fun:
+  Def(Sl.Rt.array.get(), 2n, Nt.Ins.let{Op1(Nt.Op.adr{}, L(0n)), Get(L(2n), Nt.Ins.let{Block.at(L(3n), Add(Op1(Nt.Op.from{}, L(0n)), L(1n))),
+    Get(Plus(L(4n), N(1n)), Lt(L(2n), Adr(0n, L(5n)), Go(Rt.array.old(), [L(2n), L(5n)]), Get(L(4n), Nt.Ins.ret{L(6n)})))})})
+
+# p, q: an element as the version p had it. The later version q replaced it
+def Fun.array.old() -> Nt.Fun:
+  Def(Rt.array.old(), 2n, Get(Adr(1n, L(1n)), Lt(L(0n), Adr(0n, L(2n)), Go(Rt.array.old(), [L(0n), L(2n)]), Get(Adr(2n, L(1n)), Nt.Ins.ret{L(3n)}))))
+
+# w, i, v: w with v in place of the element i. The newest version of a whole block gets one
+# more, when the block has room for it. Else the elements of w move to a block of their own;
+# but when they are many, and the block has room or is older, a tree is better
+def Fun.array.set() -> Nt.Fun:
+  +w = L(0n)
+  +p = L(3n)
+  +b = L(4n)
+  +q = L(8n)
+  +copy = Go(Rt.array.copy(), [w, L(1n), L(2n)])
+  +some = Lt(N(64n), Block.count(w), Ret(Nt.Wd.none{}), copy)
+  Def(Sl.Rt.array.set(), 3n, If1(Nt.Test.ptr{}, L(2n), Ret(Nt.Wd.none{}), Nt.Ins.let{Op1(Nt.Op.adr{}, w), Get(p, Get(Adr(0n, b), Eq(Adr(0n, L(5n)),
+    p, Get(Adr(1n, b), Eq(Block.count(w), L(6n), Lt(p, Block.last(b, L(6n)), Nt.Ins.let{Block.at(b, L(1n)), Nt.Ins.let{Plus(p, N(3n)),
+    Get(Plus(L(7n), N(1n)), Get(L(7n), Put(q, b, Put(Plus(q, N(1n)), L(9n), Put(Plus(q, N(2n)), L(10n), Put(L(7n), L(2n), Put(Plus(L(7n), N(1n)),
+    Num(q), Put(Adr(0n, b), Num(q), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, q, Block.count(w)}}))))))))}}, copy), some)), some)))}))
+
+# there are n pages more: try again. The program multiplies: Bend would compare the words of the
+# pages one by one, 12 s for 128 pages, each time that it compares this code
+def Room.more(n: Nat) -> Nt.Ins:
+  Put(A(1n), Add(L(4n), Mul(N(Nt.Page.words()), N(n))), Go(Rt.array.room(), [L(0n)]))
+
+# after a grow of n pages, which gave the local i: the code no when there is no memory
+def Room.then(n: Nat, i: Nat, no: Nt.Ins) -> Nt.Ins:
+  If1(Nt.Test.none{}, L(i), no, Room.more(n))
+
+def Room.no(+n: Nat) -> Nt.Ins:
+  Nt.Ins.flat_grow{N(n), Room.then(n, 6n, Ret(Nt.Wd.none{}))}
+
+def Room.test() -> Nt.Ins:
+  Lt(L(4n), Add(L(2n), L(0n)), Nt.Ins.flat_grow{N(128n), Room.then(128n, 5n, Room.no(16n))}, Nt.Ins.ret{L(2n)})
+
+# the number in the local i, or n when it is 0
+def Room.or(i: Nat, n: Nat) -> Nt.Exp:
+  +e = L(i)
+  Nt.Exp.if{Nt.Test.eq{}, e, N(0n), N(n), e}
+
+def Room.code(page: Nat, test: Nt.Ins) -> Nt.Ins:
+  Get(A(0n), Nt.Ins.let{Room.or(1n, Block.first()), Get(A(1n), Nt.Ins.let{Room.or(3n, page), test})})
+
+# n: the address of n words, a number; or none
+def Fun.array.room() -> Nt.Fun:
+  Def(Rt.array.room(), 1n, Room.code(Nt.Page.words(), Room.test()))
+
+# w, i, v: the elements of w in a block of their own, with v in place of the element i
+def Fun.array.copy() -> Nt.Fun:
+  +w = L(0n)
+  +n = L(3n)
+  +b = L(4n)
+  Def(Rt.array.copy(), 3n, Nt.Ins.let{Block.count(w), Nt.Ins.call{Rt.array.room(), [Block.size(n)], If1(Nt.Test.none{}, L(4n), Ret(Nt.Wd.none{}),
+    Nt.Ins.call{Rt.array.all(), [w, N(0n), n, Block.at(b, N(0n)), Block.at(b, n)], Put(Block.at(b, L(1n)), L(2n), Go(Rt.array.seal(), [b, n]))})}})
+
+# w, i, n, a, p: put the elements of w from i to n at a, with the mark p
+def Fun.array.all() -> Nt.Fun:
+  +a = L(3n)
+  +p = L(4n)
+  Def(Rt.array.all(), 5n, Eq(L(1n), L(2n), Ret(Nt.Wd.num{0n}), Nt.Ins.call{Sl.Rt.array.get(), [L(0n), L(1n)], Put(a, L(5n), Put(Plus(a, N(1n)),
+    Num(p), Go(Rt.array.all(), [L(0n), Add(L(1n), N(1n)), L(2n), Plus(a, N(2n)), p])))}))
+
+# v, a, e, p: put the elements v from a to e, with the mark p
+def Fun.array.fill() -> Nt.Fun:
+  +a = L(1n)
+  Def(Rt.array.fill(), 4n, Eq(a, L(2n), Ret(Nt.Wd.num{0n}), Put(a, L(0n), Put(Plus(a, N(1n)), L(3n), Go(Rt.array.fill(), [L(0n), Plus(a, N(2n)),
+    L(2n), L(3n)])))))
+
+# b, n: the block at b of n elements, which it has. Its first version put them all there
+def Fun.array.seal() -> Nt.Fun:
+  +b = L(0n)
+  +n = L(1n)
+  +p = L(2n)
+  Def(Rt.array.seal(), 2n, Nt.Ins.let{Block.at(b, n), Put(Adr(0n, b), Num(p), Put(Adr(1n, b), n, Put(p, b, Put(A(0n), Add(b, Block.size(n)),
+    Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, p, n}}))))})
+
+# k, v: 2^k elements that are v; or none
+def Fun.array.new() -> Nt.Fun:
+  +n = L(2n)
+  +b = L(3n)
+  Def(Sl.Rt.array.new(), 2n, If1(Nt.Test.ptr{}, L(1n), Ret(Nt.Wd.none{}), Nt.Ins.let{Op1(Nt.Op.num{}, Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}},
+    Sl.Exp.u32(1), L(0n)}), Nt.Ins.call{Rt.array.room(), [Block.size(n)], If1(Nt.Test.none{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.call{Rt.array.fill(),
+    [L(1n), Block.at(b, N(0n)), Block.at(b, n), Num(Block.at(b, n))], Go(Rt.array.seal(), [b, n])})}}))
+
+# h when the array w is the newest version of a whole block, else m. i: the next local, which
+# is then followed by three more: the block is at 1 + i
+def If.whole(+w: Nt.Exp, +i: Nat, h: Nt.Ins, +m: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.let{Op1(Nt.Op.adr{}, w), Get(L(i), Get(Adr(0n, L(1n+i)), Get(Adr(1n, L(1n+i)), Eq(Adr(0n, L(2n+i)), L(i), Eq(L(3n+i), Block.count(w), h, m),
+    m))))}
+
+def Ins.node(i: Nat) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [L(0n), L(1n)], Nt.Ins.ret{L(i)}}
+
+# x, y: the array whose halves are x and y. It is flat when they are, and can still grow
+def Fun.node() -> Nt.Fun:
+  +x = L(0n)
+  +y = L(1n)
+  Def(Sl.Rt.node(), 2n, If1(Nt.Test.arr{}, Sl.Exp.when(Nt.Test.arr{}, x, Sl.Exp.any(), Sl.Exp.when(Nt.Test.arr{}, y, Sl.Exp.any(),
+    Sl.Exp.when(Nt.Test.rel{Nt.Rel.eq{}}, Sl.Exp.count(x), Sl.Exp.count(y), Sl.Exp.when(Sl.Test.less(), Sl.Exp.count(x), Sl.Exp.u32(4194304), x)))),
+    Go(Rt.array.join(), [x, y]), Ins.node(2n)))
+
+# x, y: the same for two flat arrays of the same size
+def Fun.array.join() -> Nt.Fun:
+  +x = L(0n)
+  +y = L(1n)
+  +n = L(5n)
+  +b = L(10n)
+  +two = Add(n, n)
+  Def(Rt.array.join(), 2n, If.whole(x, 2n, If.whole(y, 6n, Nt.Ins.call{Rt.array.room(), [Block.size(two)], If1(Nt.Test.none{}, L(10n), Ins.node(11n),
+    Nt.Ins.call{Rt.array.all(), [x, N(0n), n, Block.at(b, N(0n)), Block.at(b, two)], Nt.Ins.call{Rt.array.all(), [y, N(0n), n, Block.at(b, n),
+    Block.at(b, two)], Go(Rt.array.seal(), [b, two])}})}, Ins.node(10n)), Ins.node(6n)))
+
+def Funs.array() -> List<&2, Nt.Fun>:
+  [Fun.leaf(), Fun.array.get(), Fun.array.old(), Fun.array.set(), Fun.array.room(), Fun.array.copy(), Fun.array.all(), Fun.array.seal(), Fun.array.new(), Fun.node(),
+    Fun.array.join(), Fun.array.fill()]
 
 # The host
 # --------
@@ -711,9 +909,9 @@ def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
     Fun.room(y), Fun.major(y), Fun.box(Nt.Special.succ{}, Nt.Name.succ(), 1n), Fun.fields(), Fun.chain(), Fun.call(False{}), Fun.call(True{}), Fun.alloc(y),
     Fun.run(), Fun.input(), Fun.turn(), Fun.output(), Fun.byte(), Fun.bits(), Fun.bit(),
     Norm.of(Rt.strict(), 1n, A(Strict.fields()), 0n, Nt.Wd.odd{Pg.Program.name.unit()})],
-    List.append(&2, Nt.Fun, Sl.Blocks.funs(Fl.Rt.blocks()),
+    List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.blocks()),
       Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n),
-        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Blocks.funs(Fl.Rt.lists()), [Fun.head(), Fun.tail(), Fun.cons()]))}}))
+        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), Funs.array()}}}))}}))
 
 def Runtime.funs() -> List<&2, Nt.Fun>:
   Runtime.funs.of(Layout.main())

@@ -41,7 +41,7 @@ def Instrs() -> Data:
 
 # it gives the low half of the word w, in the state s
 def Gives(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +w: Nt.Wd, +s: Nt.State) -> Data:
-  Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => Sigma<&2, &2, Pc.Values(), gl => Sigma<&2, &2, Mm.Wasm.Bytes, mem => Sigma<&2, &2, Do.Asks(), ds =>
+  Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => Sigma<&2, &2, Pc.Values(), gl => Sigma<&2, &2, Ms.Two, mem => Sigma<&2, &2, Do.Asks(), ds =>
     K.P2(Re.Is(n, w, hi, lo), K.P2(Do.Glob(fx, n, gl, mem, s), K.P2(Do.Keeps(cs, ds), R.Goes(fx, c, R.Cfg.off{R.End.done{[S.I(lo)]}, Do.Store(o, gl, mem, s), ds}, a, 0n))))>>>>>
 
 def Gets(r: Nt.Res, +k: Nat, -fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks()) -> Data:
@@ -89,7 +89,7 @@ def last(+fx: Ex.Wasm.Fixed, +ds: Do.Asks(), +hi: U32, +lo: U32, +ls: Pc.Values(
   R.then(fx, Pos(ds, Rest(), [Ps.Value(hi, lo)], ls, s), Pos(ds, Nil{}, [S.I(lo)], ls, s), R.Cfg.off{R.End.done{[S.I(lo)]}, s, ds}, 1n, 0n, wrapped(fx, ds, hi, lo, ls, s),
     R.one(fx, Pos(ds, Nil{}, [S.I(lo)], ls, s), R.Cfg.off{R.End.done{[S.I(lo)]}, s, ds}, 0n, S.last(fx, Nil{}, ds, S.I(lo), Nil{}, ls, s)))
 
-def word.of(+fx: Ex.Wasm.Fixed, +c: R.Cfg, +a: Nat, +o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +w: Nt.Wd, +s: Nt.State, +ls: Pc.Values(), +v: Sx.Wasm.Value, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +ds: Do.Asks(), hv: Sa.Val(n, w, v), hg: Do.Glob(fx, n, gl, mem, s), hk: Do.Keeps(cs, ds),
+def word.of(+fx: Ex.Wasm.Fixed, +c: R.Cfg, +a: Nat, +o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +w: Nt.Wd, +s: Nt.State, +ls: Pc.Values(), +v: Sx.Wasm.Value, +gl: Pc.Values(), +mem: Ms.Two, +ds: Do.Asks(), hv: Sa.Val(n, w, v), hg: Do.Glob(fx, n, gl, mem, s), hk: Do.Keeps(cs, ds),
   g: R.Goes(fx, c, R.Cfg.returned([v], [Waits(ls)], Do.Store(o, gl, mem, s), ds), a, 2n)) -> Gives(fx, c, a, o, n, cs, w, s):
   (+hi, h1) = hv
   (+lo, h2) = h1
@@ -178,7 +178,7 @@ def Native(p: Nat, u: Nat, +us: Sa.Wds(), s: Nt.State, +fs: List<&2, Nt.Fun>) ->
 def Before(+u: Nat, +xs: Pc.Els(), +cs: Do.Asks(), ls: Pc.Values(), s: Ex.Wasm.Store) -> R.Cfg:
   Pos(cs, Con{Sx.Wasm.Instr.call{U32.from_nat(u)}, Rest()}, Ca.Args(Ie.Values(xs), Nil{}), ls, s)
 
-def fn.at(+k0: Nat, +c: Nt.Ins, +p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +cs: Do.Asks(), +ls: Pc.Values(), +c0: R.Cfg, +a: Nat,
+def fn.at(+k0: Nat, +c: Nt.Ins, +p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +ls: Pc.Values(), +c0: R.Cfg, +a: Nat,
   +eb: {Nat.is_eq(k0, Sa.Len(us)) == True{} : Bool}, +ef: {Nt.Fun.find(fs, Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, k0, c}} : Maybe<&2, Nt.Fun>}, +h: Wl.Here(Nt.Fun{Nt.Fn.rt{u}, k0, c}, fx, o, n, fs, ds), +row: Ie.Row(n, us, xs), +gb: Do.Glob(fx, n, gl, mem, s),
   pre: R.Goes(fx, c0, Before(u, xs, cs, ls, Do.Store(o, gl, mem, s)), a, 1n+Nat.add(Wl.Most(1n+p, fs, n), 2n)), cal: Ic.Calls(p, fx, o, n, fs, ds)) -> Gets(Nt.Ins.run(p, c, us, s, fs), p, fx, c0, a, o, n, cs):
   (+h1, _) = h
@@ -193,7 +193,7 @@ def fn.at(+k0: Nat, +c: Nt.Ins, +p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), 
     Ca.call(fx, S.Env.top(Nil{}, cs), U32.from_nat(u), Em.Type.words(k0), Wl.Words(k0), vts, body, Ie.Values(xs), Rest(), Nil{}, ls, st, h1, hn),
     cal(Nt.Fn.rt{u}, k0, c, us, xs, s, gl, mem, [Waits(ls)], List.drop(&2, Nat, cs, 1n), h, row, Equal.sym(Nat, k0, Sa.Len(us), ek), gb, depth(u, ds)))
 
-def fn.if(b: Bool, +f: Nt.Fn, +k0: Nat, +c: Nt.Ins, +p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +cs: Do.Asks(), +ls: Pc.Values(), +c0: R.Cfg, +a: Nat,
+def fn.if(b: Bool, +f: Nt.Fn, +k0: Nat, +c: Nt.Ins, +p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +ls: Pc.Values(), +c0: R.Cfg, +a: Nat,
   +eb: {Nat.is_eq(k0, Sa.Len(us)) == b : Bool}, +ef: {Nt.Fun.find(fs, Nt.Fn.rt{u}) == Some{Nt.Fun{f, k0, c}} : Maybe<&2, Nt.Fun>}, +h: K.P2({f == Nt.Fn.rt{u} : Nt.Fn}, Wl.Here(Nt.Fun{f, k0, c}, fx, o, n, fs, ds)), +row: Ie.Row(n, us, xs), +gb: Do.Glob(fx, n, gl, mem, s),
   pre: R.Goes(fx, c0, Before(u, xs, cs, ls, Do.Store(o, gl, mem, s)), a, 1n+Nat.add(Wl.Most(1n+p, fs, n), 2n)), cal: Ic.Calls(p, fx, o, n, fs, ds)) -> Gets(Nt.Res.code(Nt.Fun.code.if(b, c), c => Nt.Ins.run(p, c, us, s, fs)), p, fx, c0, a, o, n, cs):
   match b:
@@ -204,7 +204,7 @@ def fn.if(b: Bool, +f: Nt.Fn, +k0: Nat, +c: Nt.Ins, +p: Nat, +u: Nat, +us: Sa.Wd
     case False{}:
       Unit{}
 
-def fn.of(m: Maybe<&2, Nt.Fun>, +p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +cs: Do.Asks(), +ls: Pc.Values(), +c0: R.Cfg, +a: Nat,
+def fn.of(m: Maybe<&2, Nt.Fun>, +p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +ls: Pc.Values(), +c0: R.Cfg, +a: Nat,
   +em: {Nt.Fun.find(fs, Nt.Fn.rt{u}) == m : Maybe<&2, Nt.Fun>}, +w: Wl.World(fs, fx, o, n, fs, ds), +row: Ie.Row(n, us, xs), +gb: Do.Glob(fx, n, gl, mem, s),
   pre: R.Goes(fx, c0, Before(u, xs, cs, ls, Do.Store(o, gl, mem, s)), a, 1n+Nat.add(Wl.Most(1n+p, fs, n), 2n)), cal: Ic.Calls(p, fx, o, n, fs, ds)) -> Gets(Nt.Res.code(Nt.Fun.code(m, Sa.Len(us)), c => Nt.Ins.run(p, c, us, s, fs)), p, fx, c0, a, o, n, cs):
   match m:
@@ -214,6 +214,6 @@ def fn.of(m: Maybe<&2, Nt.Fun>, +p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), 
       fn.if(Nat.is_eq(k0, Sa.Len(us)), f, k0, c, p, u, us, xs, s, fs, ds, fx, o, n, gl, mem, cs, ls, c0, a, {==}, em, Wl.find(fs, Nt.Fn.rt{u}, Nt.Fun{f, k0, c}, fx, o, n, fs, ds, w, em), row, gb, pre, cal)
 
 # the export from its start, when pre is what it does before the call
-def export(+p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +cs: Do.Asks(), +ls: Pc.Values(), +c0: R.Cfg, +a: Nat, +w: Wl.World(fs, fx, o, n, fs, ds), +row: Ie.Row(n, us, xs), +gb: Do.Glob(fx, n, gl, mem, s),
+def export(+p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +ls: Pc.Values(), +c0: R.Cfg, +a: Nat, +w: Wl.World(fs, fx, o, n, fs, ds), +row: Ie.Row(n, us, xs), +gb: Do.Glob(fx, n, gl, mem, s),
   pre: R.Goes(fx, c0, Before(u, xs, cs, ls, Do.Store(o, gl, mem, s)), a, 1n+Nat.add(Wl.Most(1n+p, fs, n), 2n)), cal: Ic.Calls(p, fx, o, n, fs, ds)) -> Gets(Native(p, u, us, s, fs), p, fx, c0, a, o, n, cs):
   fn.of(Nt.Fun.find(fs, Nt.Fn.rt{u}), p, u, us, xs, s, fs, ds, fx, o, n, gl, mem, cs, ls, c0, a, {==}, w, row, gb, pre, cal)

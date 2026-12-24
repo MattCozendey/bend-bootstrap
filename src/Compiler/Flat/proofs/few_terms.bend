@@ -26,7 +26,7 @@ import ./few_naive.bend as R
 
 # the label k of a match: the code of its fields may name True and False too
 def Label(+k: N.Key(), +xs: N.Keys()) -> Data:
-  K.P2(N.In(xs, k), E.Field.only(Nt.Special.of(k), xs))
+  K.P2(N.In(xs, k), S.Arm.only(k, xs))
 
 # the labels of the parts of t that run
 def Term.only(t: Bk.Term, +xs: N.Keys()) -> Data:

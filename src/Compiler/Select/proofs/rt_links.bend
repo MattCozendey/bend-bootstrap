@@ -22,6 +22,7 @@ import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_lin.bend as L
 import ../../Runtime/proofs/gc_write.bend as Wr
 import ../../Runtime/proofs/gc_cells.bend as Ce
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
@@ -39,7 +40,7 @@ def Links(v: Fl.Val, +t: Nt.Wd, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +o
   match v:
     case Fl.Val.tup{_, +a, +b}:
       Hp.Ex(Bool, d => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, wa => Hp.Ex(Nt.Wd, wb => Gc.And({t == Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, j} : Nt.Wd},
-        Gc.And({Hp.Mem.words(2n, m, j) == [wa, wb] : List<&2, Nt.Wd>}, Gc.And(Gc.And(Gc.Le(lo, j), Gc.Le(2n+j, hi)), Gc.And(Gc.Holds(Re.Tree.of(a), m, new, old, wa), Links(b, wb, m, new, old, lo, hi)))))))))
+        Gc.And({Hp.Mem.words(2n, m, j) == [wa, wb] : List<&2, Nt.Wd>}, Gc.And(Gc.And(Gc.Le(lo, j), Gc.Le(2n+j, hi)), Gc.And(Ah.Holds(Re.Tree.of(a), m, new, old, wa), Links(b, wb, m, new, old, lo, hi)))))))))
     case v0:
       {t == Sl.Wd.of(v0) : Nt.Wd}
 
@@ -57,13 +58,13 @@ def far.words(+vs: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +a: Nat, +lo: Nat, +hi:
 
 # such a write leaves the chain as it is
 def links.put(v: Fl.Val, +t: Nt.Wd, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +lo: Nat, +hi: Nat, +hi2: Nat, +vs: List<&2, Nt.Wd>, +a: Nat, +far: Far(vs, a, lo, hi), +up: Gc.Le(hi, hi2),
-  +keeps: Hp.Keeps(m, new, old, Nt.Mem.put(vs, m, a), new, old), h: Links(v, t, m, new, old, lo, hi)) -> Links(v, t, Nt.Mem.put(vs, m, a), new, old, lo, hi2):
+  +keeps: Ah.Keeps(m, new, old, Nt.Mem.put(vs, m, a), new, old), h: Links(v, t, m, new, old, lo, hi)) -> Links(v, t, Nt.Mem.put(vs, m, a), new, old, lo, hi2):
   match v h:
     case Fl.Val.tup{_, +c, +b} Tuple{d, Tuple{+j, Tuple{+wa, Tuple{+wb, Tuple{e, Tuple{w, Tuple{+range, Tuple{+ha, more}}}}}}}}:
       +low = L.fst(Gc.Le(lo, j), Gc.Le(2n+j, hi), range)
       +high = L.snd(Gc.Le(lo, j), Gc.Le(2n+j, hi), range)
       (d, (j, (wa, (wb, (e, (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(2n, Nt.Mem.put(vs, m, a), j), Hp.Mem.words(2n, m, j), [wa, wb], far.words(vs, m, a, lo, hi, j, far, low, high), w),
-        ((low, K.le.trans(2n+j, hi, hi2, high, up)), (Hp.keep(Re.Tree.of(c), m, new, old, Nt.Mem.put(vs, m, a), new, old, keeps, wa, ha), links.put(b, wb, m, new, old, lo, hi, hi2, vs, a, far, up, keeps, more)))))))))
+        ((low, K.le.trans(2n+j, hi, hi2, high, up)), (Ah.keep(Re.Tree.of(c), m, new, old, Nt.Mem.put(vs, m, a), new, old, keeps, wa, ha), links.put(b, wb, m, new, old, lo, hi, hi2, vs, a, far, up, keeps, more)))))))))
     case Fl.Val.lab{_} g:
       g
     case Fl.Val.rfl{} g:
@@ -93,14 +94,14 @@ def links.put(v: Fl.Val, +t: Nt.Wd, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>
 # ------------------------------
 
 # what is kept with more cells is kept with the same ones too
-def keeps.narrow(+m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +new2: List<&2, Gc.Spot>, +old2: List<&2, Gc.Spot>, h: Hp.Keeps(m, new, old, n, new2, old2)) -> Hp.Keeps(m, new, old, n, new, old):
-  (sn, (so, (_, (_, sb)))) = h
-  (sn, (so, (Hk.more.refl(new), (Hk.more.refl(old), sb))))
+def keeps.narrow(+m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +new2: List<&2, Gc.Spot>, +old2: List<&2, Gc.Spot>, h: Ah.Keeps(m, new, old, n, new2, old2)) -> Ah.Keeps(m, new, old, n, new, old):
+  ((sn, (so, (_, (_, sb)))), g) = h
+  ((sn, (so, (Hk.more.refl(new), (Hk.more.refl(old), sb)))), g)
 
 # and what the old cells hold in the new memory, all cells hold there
-def keeps.wide(+m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +new2: List<&2, Gc.Spot>, +old2: List<&2, Gc.Spot>, h: Hp.Keeps(m, new, old, n, new2, old2)) -> Hp.Keeps(n, new, old, n, new2, old2):
-  (_, (_, (mn, (mo, _)))) = h
-  (Hk.same.refl(new, n), (Hk.same.refl(old, n), (mn, (mo, {==}))))
+def keeps.wide(+m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +new2: List<&2, Gc.Spot>, +old2: List<&2, Gc.Spot>, h: Ah.Keeps(m, new, old, n, new2, old2)) -> Ah.Keeps(n, new, old, n, new2, old2):
+  ((_, (_, (mn, (mo, _)))), _) = h
+  ((Hk.same.refl(new, n), (Hk.same.refl(old, n), (mn, (mo, {==})))), Ah.grows.refl(n))
 
 # The words that are written
 # --------------------------
@@ -167,16 +168,27 @@ def wrote.words(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +lo: Nat, +hi: Nat, w:
 def Old.holds(h: Ss.Here, c: Ss.Here, +z: Gc.Tree, +w: Nt.Wd) -> Data:
   match h c:
     case Ss.Here{_, _, _, +new, +old} Ss.Here{+m, _, _, _, _}:
-      Gc.Holds(z, m, new, old, w)
+      Ah.Holds(z, m, new, old, w)
+
+# the heap k has at most a new words more than h, and nothing was asked of the engine
+def Cells.after(+a: Nat, h: Ss.Here, k: Ss.Here) -> Data:
+  match h k:
+    case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2}:
+      Gc.And(Ah.Keeps(m, new, old, n, new2, old2), Gc.And({i == g : Hp.Eng}, Hp.Ex(Nat, b => Gc.And({s == Hp.Regs.at(r, b) : Gc.Regs}, Gc.Le(b, Nat.add(a, Gc.Regs.hp(r)))))))
+
+def cells.after(-a: Nat, h: Ss.Here, k: Ss.Here, c: Cells.after(a, h, k)) -> Ss.Here.after(a, h, k):
+  match h k c:
+    case Ss.Here{_, _, +g, _, _} Ss.Here{_, _, +i, _, _} Tuple{keeps, Tuple{e, more}}:
+      (keeps, ((%e : Ah.Asked(_, i); Ah.asked.refl(i)), more))
 
 # after some new pairs the heap h is c, where t holds their value v. Only the words of the
 # pairs are written, and there are need words left of those that Rt.split may take
 def Linked(+x: Ss.Fix, +need: Nat, h: Ss.Here, c: Ss.Here, +v: Fl.Val, +t: Nt.Wd) -> Data:
   match h c:
     case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+mc, +rc, +gc, +nc, +oc}:
-      Gc.And(Ss.Here.live(x, Ss.Here{mc, rc, gc, nc, oc}), Gc.And(Ss.Here.after(Fl.Split.room(), Ss.Here{m, r, g, new, old}, Ss.Here{mc, rc, gc, nc, oc}),
+      Gc.And(Ss.Here.live(x, Ss.Here{mc, rc, gc, nc, oc}), Gc.And(Cells.after(Fl.Split.room(), Ss.Here{m, r, g, new, old}, Ss.Here{mc, rc, gc, nc, oc}),
         Gc.And(Gc.And(Gc.Le(Gc.Regs.hp(r), Gc.Regs.hp(rc)), Gc.Le(Nat.add(need, Gc.Regs.hp(rc)), Nat.add(Fl.Split.room(), Gc.Regs.hp(r)))),
-          Gc.And(Gc.And(Wrote(m, mc, Gc.Regs.hp(r), Gc.Regs.hp(rc)), Gc.Holds(Re.Tree.of(v), mc, nc, oc, t)), Links(v, t, mc, new, old, Gc.Regs.hp(r), Gc.Regs.hp(rc))))))
+          Gc.And(Gc.And(Wrote(m, mc, Gc.Regs.hp(r), Gc.Regs.hp(rc)), Ah.Holds(Re.Tree.of(v), mc, nc, oc, t)), Links(v, t, mc, new, old, Gc.Regs.hp(r), Gc.Regs.hp(rc))))))
 
 # Rt.split can take its words, some of them past the room for cells
 def Split.fits(x: Ss.Fix, h: Ss.Here) -> Data:
@@ -187,7 +199,7 @@ def Split.fits(x: Ss.Fix, h: Ss.Here) -> Data:
 def Link.made(+x: Ss.Fix, +need: Nat, +h: Ss.Here, +c: Ss.Here, +u: Fl.Val, +rest: Fl.Val, +v: Nt.Wd, +t: Nt.Wd) -> Data:
   Hp.Ex(Nt.Wd, t2 => Hp.Ex(Ss.Here, c2 => Gc.And({Nt.State.cell(Ss.Here.state(c), Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t]) == Nt.Made{t2, Ss.Here.state(c2)} : Nt.Made}, Linked(x, need, h, c2, Fl.Val.tup{Bk.Quan.Q1{}, u, rest}, t2))))
 
-def data.at(+u: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(u)), +good: Ss.T(Re.Val.is_good(u, Re.Place.value{})), e: Hp.Ex(Nat, j => {w == Sv.Tree.word(Re.Tree.of(u), j) : Nt.Wd})) -> {Nt.Wd.is_data(w) == Fl.Val.is_data(u) : Bool}:
+def data.at(+u: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(u)), +good: Ss.T(Re.Val.is_good(u, Re.Place.value{})), e: Hp.Ex(Sv.Ad, j => {w == Sv.Tree.word(Re.Tree.of(u), j) : Nt.Wd})) -> {Nt.Wd.is_data(w) == Fl.Val.is_data(u) : Bool}:
   (+j, ew) = e
   %Equal.sym(Nt.Wd, w, Sv.Tree.word(Re.Tree.of(u), j), ew) : {Nt.Wd.is_data(_) == Fl.Val.is_data(u) : Bool}
   Sv.word.data(u, j, term, good)
@@ -219,10 +231,10 @@ def le.two(+n: Nat) -> Gc.Le(n, 2n+n):
 
 # the new memory and registers after the pair [v, t] at the next free address
 def link.new(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +need: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live0: Hp.Live(y, q, max, r, g, new, old),
-  +mc: List<&2, Nt.Wd>, +rc: Gc.Regs, +gc: Hp.Eng, +nc: List<&2, Gc.Spot>, +oc: List<&2, Gc.Spot>, +keeps: Hp.Keeps(m, new, old, mc, nc, oc), +eg: {gc == g : Hp.Eng}, +b: Nat, +er: {rc == Hp.Regs.at(r, b) : Gc.Regs},
+  +mc: List<&2, Nt.Wd>, +rc: Gc.Regs, +gc: Hp.Eng, +nc: List<&2, Gc.Spot>, +oc: List<&2, Gc.Spot>, +keeps: Ah.Keeps(m, new, old, mc, nc, oc), +eg: {gc == g : Hp.Eng}, +b: Nat, +er: {rc == Hp.Regs.at(r, b) : Gc.Regs},
   +low: Gc.Le(Gc.Regs.hp(r), Gc.Regs.hp(rc)), +nd: Gc.Le(Nat.add(2n+need, Gc.Regs.hp(rc)), Nat.add(Fl.Split.room(), Gc.Regs.hp(r))), +room: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)),
-  +u: Fl.Val, +rest: Fl.Val, +v: Nt.Wd, +t: Nt.Wd, +hv: Gc.Holds(Re.Tree.of(u), mc, new, old, v), +wr: Wrote(m, mc, Gc.Regs.hp(r), Gc.Regs.hp(rc)), +links: Links(rest, t, mc, new, old, Gc.Regs.hp(r), Gc.Regs.hp(rc)), +tree: {Gc.Tree.cell{Nt.Cell.pair{Bk.Quan.Q1{}}, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t]), Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest))} == Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, u, rest}) : Gc.Tree},
-  made: Hp.Cell.made(y, q, max, mc, rc, gc, nc, oc, Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t], Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest)))) ->
+  +u: Fl.Val, +rest: Fl.Val, +v: Nt.Wd, +t: Nt.Wd, +hv: Ah.Holds(Re.Tree.of(u), mc, new, old, v), +wr: Wrote(m, mc, Gc.Regs.hp(r), Gc.Regs.hp(rc)), +links: Links(rest, t, mc, new, old, Gc.Regs.hp(r), Gc.Regs.hp(rc)), +tree: {Gc.Tree.cell{Nt.Cell.pair{Bk.Quan.Q1{}}, Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t]), Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest))} == Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, u, rest}) : Gc.Tree},
+  +fl: Ah.Flats(mc, max), made: Ah.Cell.made(y, q, max, mc, rc, gc, nc, oc, Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t], Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest)))) ->
   Link.made(Ss.Fix{y, q, max, st, ps}, need, Ss.Here{m, r, g, new, old}, Ss.Here{mc, rc, gc, nc, oc}, u, rest, v, t):
   (e, (live2, (keeps2, holds2))) = made
   +a = Gc.Regs.hp(rc)
@@ -239,15 +251,15 @@ def link.new(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live0)
   +ap = Hp.apart.hp(y, layout, r, new, old, fit, a, 2n, low, Inl{K.le.trans(2n+a, Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r), two, room)})
   +ap2 = L.snd(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n)), ap)
-  +own = Hp.put(mc, new, old, ws, a, L.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n)), ap), L.fst(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n), ap2), L.snd(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n), ap2))
+  +own = Ah.put(mc, new, old, ws, a, L.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n)), ap), L.fst(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n), ap2), L.snd(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n), ap2))
   +up = {(%Equal.sym(Nat, Gc.Regs.hp(r2), 2n+a, hp2) : Gc.Le(a, _); le.two(a)) : Gc.Le(a, Gc.Regs.hp(r2))}
   +high = {(%Equal.sym(Nat, Gc.Regs.hp(r2), 2n+a, hp2) : Gc.Le(2n+a, _); K.le.refl(2n+a)) : Gc.Le(2n+a, Gc.Regs.hp(r2))}
-  (Nt.Wd.ptr{pq, d, a}, (Ss.Here{m2, r2, gc, n2, o2}, (e, (Sh.made.live(y, q, max, st, ps, mc, rc, gc, nc, oc, ws, live2),
-    ((Hp.keeps.trans(m, new, old, mc, nc, oc, m2, n2, o2, keeps, keeps2), (eg, (2n+a, ((%Equal.sym(Gc.Regs, rc, Hp.Regs.at(r, b), er) : {Hp.Regs.at(_, 2n+a) == Hp.Regs.at(r, 2n+a) : Gc.Regs}; Rk.at.twice(r, b, 2n+a) : {r2 == Hp.Regs.at(r, 2n+a) : Gc.Regs}), two)))),
+  (Nt.Wd.ptr{pq, d, a}, (Ss.Here{m2, r2, gc, n2, o2}, (e, (Sh.made.live(y, q, max, st, ps, mc, rc, gc, nc, oc, ws, live2, Ah.flats.put(ws, mc, a, max, L.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n)), ap), fl)),
+    ((Ah.keeps.trans(m, new, old, mc, nc, oc, m2, n2, o2, keeps, keeps2), (eg, (2n+a, ((%Equal.sym(Gc.Regs, rc, Hp.Regs.at(r, b), er) : {Hp.Regs.at(_, 2n+a) == Hp.Regs.at(r, 2n+a) : Gc.Regs}; Rk.at.twice(r, b, 2n+a) : {r2 == Hp.Regs.at(r, 2n+a) : Gc.Regs}), two)))),
       ((K.le.trans(Gc.Regs.hp(r), a, Gc.Regs.hp(r2), low, up), (%Equal.sym(Nat, Gc.Regs.hp(r2), 2n+a, hp2) : Gc.Le(Nat.add(need, _), Nat.add(Fl.Split.room(), Gc.Regs.hp(r))); two.need(need, Fl.Split.room(), Gc.Regs.hp(r), a, nd))),
-        ((wrote.more(m, mc, Gc.Regs.hp(r), a, Gc.Regs.hp(r2), ws, a, wr, low, high, up), (%tree : Gc.Holds(_, m2, n2, o2, Nt.Wd.ptr{pq, d, a}); holds2 : Gc.Holds(Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, u, rest}), m2, n2, o2, Nt.Wd.ptr{pq, d, a}))),
+        ((wrote.more(m, mc, Gc.Regs.hp(r), a, Gc.Regs.hp(r2), ws, a, wr, low, high, up), (%tree : Ah.Holds(_, m2, n2, o2, Nt.Wd.ptr{pq, d, a}); holds2 : Ah.Holds(Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, u, rest}), m2, n2, o2, Nt.Wd.ptr{pq, d, a}))),
           (d, (a, (v, (t, ({==}, (Hp.put.words(ws, mc, a), ((low, high),
-            (Hp.keep(Re.Tree.of(u), mc, new, old, m2, new, old, own, v, hv), links.put(rest, t, mc, new, old, Gc.Regs.hp(r), a, Gc.Regs.hp(r2), ws, a, Inl{K.le.refl(a)}, up, own, links))))))))))))))))
+            (Ah.keep(Re.Tree.of(u), mc, new, old, m2, new, old, own, v, hv), links.put(rest, t, mc, new, old, Gc.Regs.hp(r), a, Gc.Regs.hp(r2), ws, a, Inl{K.le.refl(a)}, up, own, links))))))))))))))))
 
 def link.room(+y: Rt.Layout, +need: Nat, +hp: Nat, +rc: Gc.Regs, +r: Gc.Regs, +b: Nat, +er: {rc == Hp.Regs.at(r, b) : Gc.Regs}, +nd: Gc.Le(Nat.add(2n+need, Gc.Regs.hp(rc)), Nat.add(Fl.Split.room(), hp)), +room: Gc.Le(Nat.add(Fl.Split.room(), hp), Hp.Regs.most(y, r))) ->
   Gc.Le(2n+Gc.Regs.hp(rc), Hp.Regs.most(y, rc)):
@@ -260,14 +272,14 @@ def link.step(x: Ss.Fix, +fine: Ss.Fix.fine(x), +need: Nat, h: Ss.Here, +live0: 
   +t1: Ss.T(Fl.Val.is_term(u)), +g1: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +t2: Ss.T(Fl.Val.is_term(rest)), +g2: Ss.T(Re.Val.is_good(rest, Re.Place.value{}))) -> Link.made(x, need, h, c, u, rest, v, t):
   match x fine h c ln:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+mc, +rc, +gc, +nc, +oc} Tuple{+live, Tuple{Tuple{+keeps, Tuple{eg, Tuple{+b, Tuple{+er, _}}}}, Tuple{Tuple{low, +nd}, Tuple{Tuple{wr, +ht}, links}}}}:
-      +hf = Hp.keep(Re.Tree.of(u), mc, new, old, mc, nc, oc, keeps.wide(m, new, old, mc, nc, oc, keeps), v, hv)
+      +hf = Ah.keep(Re.Tree.of(u), mc, new, old, mc, nc, oc, keeps.wide(m, new, old, mc, nc, oc, keeps), v, hv)
       +k = {Ss.Here{mc, rc, gc, nc, oc} : Ss.Here}
       link.new(y, layout, q, max, st, ps, need, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live0), mc, rc, gc, nc, oc, keeps, eg, b, er, low, nd, room, u, rest, v, t, hv, wr, links,
         pair.tree(u, rest, v, t, data.of(k, u, v, hf, t1, g1), data.of(k, rest, t, ht, t2, g2)),
-        Hp.cell(y, layout, q, max, mc, rc, gc, nc, oc, Sh.live.out(y, q, max, st, ps, mc, rc, gc, nc, oc, live), Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t], Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest)), (hf, (ht, Unit{})), {==}, link.room(y, need, Gc.Regs.hp(r), rc, r, b, er, nd, room)))
+        Sh.live.flats(y, q, max, st, ps, mc, rc, gc, nc, oc, live), Ah.cell(y, layout, q, max, mc, rc, gc, nc, oc, Sh.live.out(y, q, max, st, ps, mc, rc, gc, nc, oc, live), Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t], Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest)), (hf, (ht, Unit{})), {==}, link.room(y, need, Gc.Regs.hp(r), rc, r, b, er, nd, room)))
 
 # where a chain starts: at the label () for no fields
 def link.none(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h)) -> Linked(x, Fl.Split.room(), h, h, Fl.Val.lab{Pg.Program.name.unit()}, Nt.Wd.lab{Pg.Program.name.unit()}):
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      (live, (Rk.after.up(Fl.Split.room(), Ss.Here{m, r, g, new, old}, Ss.Here{m, r, g, new, old}, Sh.after.refl(Ss.Here{m, r, g, new, old})), ((K.le.refl(Gc.Regs.hp(r)), K.le.refl(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)))), ((wrote.none(m, Gc.Regs.hp(r), Gc.Regs.hp(r)), ({==}, {==})), {==}))))
+      (live, ((Ah.keeps.refl(m, new, old), ({==}, (Gc.Regs.hp(r), (Sh.regs.same(r), K.le.trans(Gc.Regs.hp(r), Gc.Regs.hp(r), Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), K.le.refl(Gc.Regs.hp(r)), L.lin([Gc.Regs.hp(r)], L.V{0n}, L.P{L.C{32n}, L.V{0n}}, Nil{}, Unit{}, {==})))))), ((K.le.refl(Gc.Regs.hp(r)), K.le.refl(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)))), ((wrote.none(m, Gc.Regs.hp(r), Gc.Regs.hp(r)), Inl{({==}, {==})}), {==}))))

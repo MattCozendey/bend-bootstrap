@@ -46,7 +46,7 @@ def past(-fx: Ex.Wasm.Fixed, -c0: R.Cfg, -c1: R.Cfg, -c2: R.Cfg, -c3: R.Cfg, +a:
 
 def give(+r: Nt.Res, +p: Nat, +fx: Ex.Wasm.Fixed, +c0: R.Cfg, +c1: R.Cfg, +c2: R.Cfg, +a: Nat, +b: Nat, +z: Nat, +q: Nat, +o: Ms.Out, +n: Nu.Nums, +fr: Do.Frames(), +callers: Do.Frames(), +cs: Do.Asks(), +cs1: Do.Asks(), +w: Nt.Wd, +s: Nt.State,
   lq: {Nat.is_le(q, z) == True{} : Bool}, pre: R.Goes(fx, c0, c1, a, 1n+Nat.add(z, b)), st: {R.Cfg.step(fx, c1) == c2 : R.Cfg}, kp: Do.Keeps(cs, cs1), x: Do.Gives(fx, c2, q, o, n, fr, cs1, w, s),
-  rest: @+v: Sx.Wasm.Value -> @+gl: Pc.Values() -> @+mem: Mm.Wasm.Bytes -> @+ds: Do.Asks() -> Sa.Val(n, w, v) -> Do.Glob(fx, n, gl, mem, s) -> Do.Does(r, 1n+p, fx, R.Cfg.returned([v], fr, Do.Store(o, gl, mem, s), ds), b, o, n, callers, ds)) ->
+  rest: @+v: Sx.Wasm.Value -> @+gl: Pc.Values() -> @+mem: Ms.Two -> @+ds: Do.Asks() -> Sa.Val(n, w, v) -> Do.Glob(fx, n, gl, mem, s) -> Do.Does(r, 1n+p, fx, R.Cfg.returned([v], fr, Do.Store(o, gl, mem, s), ds), b, o, n, callers, ds)) ->
   Do.Does(r, 1n+p, fx, c0, a, o, n, callers, cs):
   (+v, x1) = x
   (+gl, x2) = x1
@@ -61,7 +61,7 @@ def give(+r: Nt.Res, +p: Nat, +fx: Ex.Wasm.Fixed, +c0: R.Cfg, +c1: R.Cfg, +c2: R
 
 def done.of(r1: Nt.Res, f: Nt.Wd -> Nt.State -> Nt.Res, +p: Nat, +fx: Ex.Wasm.Fixed, +c0: R.Cfg, +c1: R.Cfg, +c2: R.Cfg, +a: Nat, +b: Nat, +z: Nat, +q: Nat, +o: Ms.Out, +n: Nu.Nums, +fr: Do.Frames(), +callers: Do.Frames(), +cs: Do.Asks(), +cs1: Do.Asks(),
   +lq: {Nat.is_le(q, z) == True{} : Bool}, +pre: R.Goes(fx, c0, c1, a, 1n+Nat.add(z, b)), +st: {R.Cfg.step(fx, c1) == c2 : R.Cfg}, +kp: Do.Keeps(cs, cs1), +i: R.Goes(fx, c0, c2, a, q), h: Do.Does(r1, p, fx, c2, q, o, n, fr, cs1),
-  rest: @+w: Nt.Wd -> @+s: Nt.State -> @+v: Sx.Wasm.Value -> @+gl: Pc.Values() -> @+mem: Mm.Wasm.Bytes -> @+ds: Do.Asks() -> Sa.Val(n, w, v) -> Do.Glob(fx, n, gl, mem, s) -> Do.Does(f(w, s), 1n+p, fx, R.Cfg.returned([v], fr, Do.Store(o, gl, mem, s), ds), b, o, n, callers, ds)) ->
+  rest: @+w: Nt.Wd -> @+s: Nt.State -> @+v: Sx.Wasm.Value -> @+gl: Pc.Values() -> @+mem: Ms.Two -> @+ds: Do.Asks() -> Sa.Val(n, w, v) -> Do.Glob(fx, n, gl, mem, s) -> Do.Does(f(w, s), 1n+p, fx, R.Cfg.returned([v], fr, Do.Store(o, gl, mem, s), ds), b, o, n, callers, ds)) ->
   Do.Does(Nt.Res.then(r1, f), 1n+p, fx, c0, a, o, n, callers, cs):
   match r1:
     case Nt.Res.ret{+w, +s}:
@@ -87,7 +87,7 @@ def done.of(r1: Nt.Res, f: Nt.Wd -> Nt.State -> Nt.Res, +p: Nat, +fx: Ex.Wasm.Fi
 
 def done(+r1: Nt.Res, f: Nt.Wd -> Nt.State -> Nt.Res, +p: Nat, +fx: Ex.Wasm.Fixed, +c0: R.Cfg, +c1: R.Cfg, +c2: R.Cfg, +a: Nat, +b: Nat, +z: Nat, +q: Nat, +o: Ms.Out, +n: Nu.Nums, +fr: Do.Frames(), +callers: Do.Frames(), +cs: Do.Asks(), +cs1: Do.Asks(),
   +lq: {Nat.is_le(q, z) == True{} : Bool}, +pre: R.Goes(fx, c0, c1, a, 1n+Nat.add(z, b)), +st: {R.Cfg.step(fx, c1) == c2 : R.Cfg}, +kp: Do.Keeps(cs, cs1), h: Do.Does(r1, p, fx, c2, q, o, n, fr, cs1),
-  rest: @+w: Nt.Wd -> @+s: Nt.State -> @+v: Sx.Wasm.Value -> @+gl: Pc.Values() -> @+mem: Mm.Wasm.Bytes -> @+ds: Do.Asks() -> Sa.Val(n, w, v) -> Do.Glob(fx, n, gl, mem, s) -> Do.Does(f(w, s), 1n+p, fx, R.Cfg.returned([v], fr, Do.Store(o, gl, mem, s), ds), b, o, n, callers, ds)) ->
+  rest: @+w: Nt.Wd -> @+s: Nt.State -> @+v: Sx.Wasm.Value -> @+gl: Pc.Values() -> @+mem: Ms.Two -> @+ds: Do.Asks() -> Sa.Val(n, w, v) -> Do.Glob(fx, n, gl, mem, s) -> Do.Does(f(w, s), 1n+p, fx, R.Cfg.returned([v], fr, Do.Store(o, gl, mem, s), ds), b, o, n, callers, ds)) ->
   Do.Does(Nt.Res.then(r1, f), 1n+p, fx, c0, a, o, n, callers, cs):
   done.of(r1, f, p, fx, c0, c1, c2, a, b, z, q, o, n, fr, callers, cs, cs1, lq, pre, st, kp, into(fx, c0, c1, c2, a, Nat.add(z, b), q, pre, st, K.le.trans(q, z, Nat.add(z, b), lq, K.le.add(z, b))), h, rest)
 

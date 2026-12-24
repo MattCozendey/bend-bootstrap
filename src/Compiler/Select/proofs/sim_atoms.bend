@@ -10,6 +10,7 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
@@ -164,7 +165,7 @@ def vals.length(as: List<&2, Fl.Atom>, +e: Fl.Val, +vs: Fl.Val, h: {Fl.Atom.vals
       vals.length.of(Fl.Atom.val(e, a), Fl.Atom.vals(e, rest), vs, List.length(&2, Fl.Atom, rest), vals.con(Fl.Atom.val(e, a), Fl.Atom.vals(e, rest), vs, h), +us => e2 => vals.length(rest, e, us, e2))
 
 # the words that hold the trees of the list vs are as many
-def all.length.of(vs: Fl.Val, ws: List<&2, Nt.Wd>, +ms: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), all: Gc.Holds.all(Re.Val.tree(vs, True{}), ms, new, old, ws)) -> {List.length(&2, Nt.Wd, ws) == Fl.Val.length(vs) : Nat}:
+def all.length.of(vs: Fl.Val, ws: List<&2, Nt.Wd>, +ms: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), all: Ah.Holds.all(Re.Val.tree(vs, True{}), ms, new, old, ws)) -> {List.length(&2, Nt.Wd, ws) == Fl.Val.length(vs) : Nat}:
   match vs ws all:
     case Fl.Val.con{+a, +b} Con{_, +more} Tuple{_, r}:
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Wd, more), Fl.Val.length(b), all.length.of(b, more, ms, new, old, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), good), r))
@@ -230,7 +231,7 @@ def vals.fields(as: List<&2, Fl.Atom>, +e: Fl.Val, +vs: Fl.Val, h: {Fl.Atom.vals
 # Data
 # ----
 
-def word.data.of(+v: Fl.Val, +w: Nt.Wd, term: Ss.T(Fl.Val.is_term(v)), good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), i: Hp.Ex(Nat, a => {w == Sv.Tree.word(Re.Tree.of(v), a) : Nt.Wd})) -> {Nt.Wd.is_data(w) == Fl.Val.is_data(v) : Bool}:
+def word.data.of(+v: Fl.Val, +w: Nt.Wd, term: Ss.T(Fl.Val.is_term(v)), good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), i: Hp.Ex(Sv.Ad, a => {w == Sv.Tree.word(Re.Tree.of(v), a) : Nt.Wd})) -> {Nt.Wd.is_data(w) == Fl.Val.is_data(v) : Bool}:
   match i:
     case Tuple{+a, e}:
       %Equal.sym(Nt.Wd, w, Sv.Tree.word(Re.Tree.of(v), a), e) : {Nt.Wd.is_data(_) == Fl.Val.is_data(v) : Bool}
@@ -245,7 +246,7 @@ def and.eq(+a: Bool, +b: Bool, +c: Bool, +d: Bool, e: {a == b : Bool}, g: {c == 
   %Equal.sym(Bool, c, d, g) : {Bool.and(b, _) == Bool.and(b, d) : Bool}
   {==}
 
-def all.data.of(vs: Fl.Val, ws: List<&2, Nt.Wd>, +ms: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), all: Gc.Holds.all(Re.Val.tree(vs, True{}), ms, new, old, ws)) ->
+def all.data.of(vs: Fl.Val, ws: List<&2, Nt.Wd>, +ms: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), all: Ah.Holds.all(Re.Val.tree(vs, True{}), ms, new, old, ws)) ->
   {Nt.Wd.all_data(ws) == Fl.Val.is_data.go(vs, True{}) : Bool}:
   match vs ws all:
     case Fl.Val.con{+a, +b} Con{+w, +more} Tuple{one, rest}:

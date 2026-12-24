@@ -117,6 +117,12 @@ def toks.has(xs: List<&2, Em.Instr>, +ts: Toks(), +s: Nt.Side, +k: N.Name(), h: 
       toks.has(a, To.B(5, To.toks(b, To.B(11, To.toks(rest, ts)))), s, k, N.or.map(N.Code.has(a, s, k), Bool.or(Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Toks.has(ts, s, k)), N.Code.has(a, s, k), Toks.has(To.toks(b, To.B(11, To.toks(rest, ts))), s, k), or.assoc(N.Code.has(a, s, k), Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Toks.has(ts, s, k), h), z => z, q => toks.has(b, To.B(11, To.toks(rest, ts)), s, k, N.or.map(N.Code.has(b, s, k), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), N.Code.has(b, s, k), Toks.has(To.toks(rest, ts), s, k), or.assoc(N.Code.has(b, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), q), z => z, z => toks.has(rest, ts, s, k, z)))))
     case Con{Em.Instr.when{+a}, +rest}:
       toks.has(a, To.B(11, To.toks(rest, ts)), s, k, H.or.r(N.Code.has(a, s, k), Toks.has(To.toks(rest, ts), s, k), toks.has(rest, ts, s, k, h)))
+    case Con{Em.Instr.flat_load{}, +rest}:
+      toks.has(rest, ts, s, k, h)
+    case Con{Em.Instr.flat_store{}, +rest}:
+      toks.has(rest, ts, s, k, h)
+    case Con{Em.Instr.flat_grow{}, +rest}:
+      toks.has(rest, ts, s, k, h)
 
 # Tables
 # ------

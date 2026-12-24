@@ -37,6 +37,12 @@ def Last(c: Nt.Ins, +n: Nat, +m: Nat) -> Nat:
       Last(c2, n, m)
     case Nt.Ins.grow{_, c2}:
       Last(c2, 1n+n, m)
+    case Nt.Ins.flat_get{_, c2}:
+      Last(c2, 1n+n, m)
+    case Nt.Ins.flat_set{_, _, c2}:
+      Last(c2, n, m)
+    case Nt.Ins.flat_grow{_, c2}:
+      Last(c2, 1n+n, m)
     case _:
       Nat.max(n, m)
 
@@ -60,6 +66,12 @@ def Cells(c: Nt.Ins, b: Bool) -> Bool:
     case Nt.Ins.put{_, _, _, c2}:
       Cells(c2, b)
     case Nt.Ins.grow{_, c2}:
+      Cells(c2, b)
+    case Nt.Ins.flat_get{_, c2}:
+      Cells(c2, b)
+    case Nt.Ins.flat_set{_, _, c2}:
+      Cells(c2, b)
+    case Nt.Ins.flat_grow{_, c2}:
       Cells(c2, b)
     case _:
       b
@@ -110,6 +122,12 @@ def seen.cells(c: Nt.Ins, +n: U32, +r: Em.Seen) -> {Seen.cells(Em.Ins.seen(c, n,
       with.cells(r, n)
     case Nt.Ins.trap{}:
       with.cells(r, n)
+    case Nt.Ins.flat_grow{_, +c2}:
+      seen.cells(c2, U32.inc(n), r)
+    case Nt.Ins.flat_set{_, _, +c2}:
+      seen.cells(c2, n, r)
+    case Nt.Ins.flat_get{_, +c2}:
+      seen.cells(c2, U32.inc(n), r)
 
 # Bounds
 # ------
@@ -172,6 +190,12 @@ def last.n(c: Nt.Ins, +n: Nat, +m: Nat) -> {Nat.is_le(n, Last(c, n, m)) == True{
       max.l(n, m)
     case Nt.Ins.trap{}:
       max.l(n, m)
+    case Nt.Ins.flat_grow{_, +c2}:
+      K.le.trans(n, 1n+n, Last(c2, 1n+n, m), K.le.succ(n, n, K.le.refl(n)), last.n(c2, 1n+n, m))
+    case Nt.Ins.flat_set{_, _, +c2}:
+      last.n(c2, n, m)
+    case Nt.Ins.flat_get{_, +c2}:
+      K.le.trans(n, 1n+n, Last(c2, 1n+n, m), K.le.succ(n, n, K.le.refl(n)), last.n(c2, 1n+n, m))
 
 def last.m(c: Nt.Ins, +n: Nat, +m: Nat) -> {Nat.is_le(m, Last(c, n, m)) == True{} : Bool}:
   match c:
@@ -201,6 +225,12 @@ def last.m(c: Nt.Ins, +n: Nat, +m: Nat) -> {Nat.is_le(m, Last(c, n, m)) == True{
       max.r(n, m)
     case Nt.Ins.trap{}:
       max.r(n, m)
+    case Nt.Ins.flat_grow{_, +c2}:
+      last.m(c2, 1n+n, m)
+    case Nt.Ins.flat_set{_, _, +c2}:
+      last.m(c2, n, m)
+    case Nt.Ins.flat_get{_, +c2}:
+      last.m(c2, 1n+n, m)
 
 # it is no more than x, when n with the locals that c binds is, and m
 def bind.le(-c: Nt.Ins, +b: Nat, +n: Nat, +x: Nat, h: {Nat.is_le(Nat.add(1n+b, n), x) == True{} : Bool}) -> {Nat.is_le(Nat.add(b, 1n+n), x) == True{} : Bool}:
@@ -242,6 +272,12 @@ def last.le(c: Nt.Ins, +n: Nat, +m: Nat, +x: Nat, +e: {Nat.is_le(Nat.add(Co.Ins.
       max.le(n, m, x, e, g)
     case Nt.Ins.trap{}:
       max.le(n, m, x, e, g)
+    case Nt.Ins.flat_grow{_, +c2}:
+      last.le(c2, 1n+n, m, x, bind.le(c2, Co.Ins.binds(c2), n, x, e), g)
+    case Nt.Ins.flat_set{_, _, +c2}:
+      last.le(c2, n, m, x, e, g)
+    case Nt.Ins.flat_get{_, +c2}:
+      last.le(c2, 1n+n, m, x, bind.le(c2, Co.Ins.binds(c2), n, x, e), g)
 
 # Numbers
 # -------
@@ -313,6 +349,12 @@ def count(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +x: Nat, +e: {Nat.is_le(Nat.add
       Equal.cong(U32, Em.Seen, z => Em.Seen{z, b}, U32.max(U32.from_nat(n), U32.from_nat(m)), U32.from_nat(Nat.max(n, m)), max(n, m, N.fits.le(32n, n, x, e, f), N.fits.le(32n, m, x, g, f)))
     case Nt.Ins.trap{}:
       Equal.cong(U32, Em.Seen, z => Em.Seen{z, b}, U32.max(U32.from_nat(n), U32.from_nat(m)), U32.from_nat(Nat.max(n, m)), max(n, m, N.fits.le(32n, n, x, e, f), N.fits.le(32n, m, x, g, f)))
+    case Nt.Ins.flat_grow{_, +c2}:
+      count(c2, 1n+n, m, b, x, bind.le(c2, Co.Ins.binds(c2), n, x, e), g, f)
+    case Nt.Ins.flat_set{_, _, +c2}:
+      count(c2, n, m, b, x, e, g, f)
+    case Nt.Ins.flat_get{_, +c2}:
+      count(c2, 1n+n, m, b, x, bind.le(c2, Co.Ins.binds(c2), n, x, e), g, f)
 
 # Room
 # ----
@@ -349,6 +391,12 @@ def cells.t(c: Nt.Ins) -> {Cells(c, True{}) == True{} : Bool}:
       {==}
     case Nt.Ins.trap{}:
       {==}
+    case Nt.Ins.flat_grow{_, +c2}:
+      cells.t(c2)
+    case Nt.Ins.flat_set{_, _, +c2}:
+      cells.t(c2)
+    case Nt.Ins.flat_get{_, +c2}:
+      cells.t(c2)
 
 def imp.first(b: Bool, +c: Nt.Ins, -l: Bool, h: {Imp(Cells(c, b), l) == True{} : Bool}) -> {Imp(b, l) == True{} : Bool}:
   match b:
@@ -393,6 +441,12 @@ def room(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +k: Nat, +l: Bool, +e: {Nat.is_l
       {==}
     case Nt.Ins.trap{}:
       {==}
+    case Nt.Ins.flat_grow{_, +c2}:
+      K.and.i(Nat.is_lt(n, k), Co.Ins.room(c2, 1n+n, Ad.Lim.at{k}, l), below(n, Last(c2, 1n+n, m), k, last.n(c2, 1n+n, m), e), room(c2, 1n+n, m, b, k, l, e, g))
+    case Nt.Ins.flat_set{_, _, +c2}:
+      room(c2, n, m, b, k, l, e, g)
+    case Nt.Ins.flat_get{_, +c2}:
+      K.and.i(Nat.is_lt(n, k), Co.Ins.room(c2, 1n+n, Ad.Lim.at{k}, l), below(n, Last(c2, 1n+n, m), k, last.n(c2, 1n+n, m), e), room(c2, 1n+n, m, b, k, l, e, g))
 
 # while nothing is known of their number
 def free(c: Nt.Ins, +n: Nat, +b: Bool, +l: Bool, +g: {Imp(Cells(c, b), l) == True{} : Bool}) -> {Co.Ins.room(c, n, Ad.Lim.none{}, l) == True{} : Bool}:
@@ -423,3 +477,9 @@ def free(c: Nt.Ins, +n: Nat, +b: Bool, +l: Bool, +g: {Imp(Cells(c, b), l) == Tru
       {==}
     case Nt.Ins.trap{}:
       {==}
+    case Nt.Ins.flat_grow{_, +c2}:
+      free(c2, 1n+n, b, l, g)
+    case Nt.Ins.flat_set{_, _, +c2}:
+      free(c2, n, b, l, g)
+    case Nt.Ins.flat_get{_, +c2}:
+      free(c2, 1n+n, b, l, g)

@@ -333,6 +333,12 @@ def Out.code(xs: List<&2, Em.Instr>, o: Out) -> Out:
       Out.code(rest, Out.byte(0, Out.byte(0, Out.byte(60, o))))
     case Con{Em.Instr.grow{}, rest}:
       Out.code(rest, Out.byte(0, Out.byte(64, o)))
+    case Con{Em.Instr.flat_load{}, rest}:
+      Out.code(rest, Out.byte(0, Out.byte(1, Out.byte(67, Out.byte(41, o)))))
+    case Con{Em.Instr.flat_store{}, rest}:
+      Out.code(rest, Out.byte(0, Out.byte(1, Out.byte(67, Out.byte(55, o)))))
+    case Con{Em.Instr.flat_grow{}, rest}:
+      Out.code(rest, Out.byte(1, Out.byte(64, o)))
 
 # o with the types and numbers of the locals of a function
 def Out.locals(ls: Maybe<&2, U32>, o: Out) -> Out:

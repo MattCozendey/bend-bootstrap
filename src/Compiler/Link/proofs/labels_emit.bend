@@ -97,6 +97,10 @@ def word(w: Nt.Wd, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Wd.put(w, ps), n)) -> 
       (Unit{}, h)
     case Nt.Wd.raw{_}:
       (Unit{}, h)
+    case Nt.Wd.flat{_, _}:
+      (Unit{}, h)
+    case Nt.Wd.arr{_, _, _}:
+      (Unit{}, h)
 
 # Fields
 # ------
@@ -341,6 +345,8 @@ def test.mid(o: Nt.Test, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Test.mi
       (Unit{}, h)
     case Nt.Test.fwd{}:
       (Unit{}, h)
+    case Nt.Test.arr{}:
+      (Unit{}, h)
 
 def test.fin(o: Nt.Test, +t: U32, +ps: Is(), +n: Nu.Nums, +h: Us.Knows(Em.Test.fin(o, t, ps), n)) -> K.P2(Us.Knows(Em.Test.fin(o, 0, Nil{}), n), Us.Knows(ps, n)):
   match o:
@@ -398,6 +404,8 @@ def test.fin(o: Nt.Test, +t: U32, +ps: Is(), +n: Nu.Nums, +h: Us.Knows(Em.Test.f
     case Nt.Test.data{}:
       (Unit{}, h)
     case Nt.Test.fwd{}:
+      (Unit{}, h)
+    case Nt.Test.arr{}:
       (Unit{}, h)
 
 # Operations
@@ -512,6 +520,20 @@ def op.mid(o: Nt.Op, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Op.mid(o, ps), n)) -
       (Unit{}, h)
     case Nt.Op.slot{}:
       (Unit{}, h)
+    case Nt.Op.mul{}:
+      (Unit{}, h)
+    case Nt.Op.num{}:
+      (Unit{}, h)
+    case Nt.Op.arr{}:
+      (Unit{}, h)
+    case Nt.Op.count{}:
+      (Unit{}, h)
+    case Nt.Op.from{}:
+      (Unit{}, h)
+    case Nt.Op.right{}:
+      (Unit{}, h)
+    case Nt.Op.left{}:
+      (Unit{}, h)
 
 def prim.fin(p: Nt.Prim, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Prim.fin(p, t, ps), n)) -> Us.Knows(ps, n):
   match p:
@@ -619,6 +641,20 @@ def op.fin(o: Nt.Op, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Op.fin(o, t
     case Nt.Op.words{}:
       h
     case Nt.Op.slot{}:
+      h
+    case Nt.Op.mul{}:
+      h
+    case Nt.Op.num{}:
+      h
+    case Nt.Op.arr{}:
+      h
+    case Nt.Op.count{}:
+      h
+    case Nt.Op.from{}:
+      h
+    case Nt.Op.right{}:
+      h
+    case Nt.Op.left{}:
       h
 
 def shift.by(b: Bool, -o: Em.Opcode, -c: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Shift.by(b, o, c, ps), n)) -> Us.Knows(ps, n):
@@ -993,6 +1029,36 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.words{}, x, y0, at, ps, n, ix(After(Nt.Op.words{}, y0, at, ps), h), iy)
     case Nt.Op.slot{} +y0:
       plain(Nt.Op.slot{}, x, y0, at, ps, n, ix(After(Nt.Op.slot{}, y0, at, ps), h), iy)
+    case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.flat{+ws, +pg}}:
+      plain(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps, n, ix(After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps), h), iy)
+    case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.flat{+ws, +pg}}:
+      plain(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps, n, ix(After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.flat{+ws, +pg}}:
+      plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.flat{+ws, +pg}}:
+      plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, at, ps), h), iy)
+    case Nt.Op.minus{} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
+      plain(Nt.Op.minus{}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps, n, ix(After(Nt.Op.minus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps), h), iy)
+    case Nt.Op.plus{} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
+      plain(Nt.Op.plus{}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps, n, ix(After(Nt.Op.plus{}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_shrn{}} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
+      plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_shln{}} Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx}}:
+      plain(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shln{}}, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, at, ps), h), iy)
+    case Nt.Op.mul{} +y0:
+      plain(Nt.Op.mul{}, x, y0, at, ps, n, ix(After(Nt.Op.mul{}, y0, at, ps), h), iy)
+    case Nt.Op.num{} +y0:
+      plain(Nt.Op.num{}, x, y0, at, ps, n, ix(After(Nt.Op.num{}, y0, at, ps), h), iy)
+    case Nt.Op.arr{} +y0:
+      plain(Nt.Op.arr{}, x, y0, at, ps, n, ix(After(Nt.Op.arr{}, y0, at, ps), h), iy)
+    case Nt.Op.count{} +y0:
+      plain(Nt.Op.count{}, x, y0, at, ps, n, ix(After(Nt.Op.count{}, y0, at, ps), h), iy)
+    case Nt.Op.from{} +y0:
+      plain(Nt.Op.from{}, x, y0, at, ps, n, ix(After(Nt.Op.from{}, y0, at, ps), h), iy)
+    case Nt.Op.right{} +y0:
+      plain(Nt.Op.right{}, x, y0, at, ps, n, ix(After(Nt.Op.right{}, y0, at, ps), h), iy)
+    case Nt.Op.left{} +y0:
+      plain(Nt.Op.left{}, x, y0, at, ps, n, ix(After(Nt.Op.left{}, y0, at, ps), h), iy)
 
 # the labels of a test
 def Asks(+o: Nt.Test, x: Nt.Exp, y: Nt.Exp, +n: Nu.Nums) -> Data:

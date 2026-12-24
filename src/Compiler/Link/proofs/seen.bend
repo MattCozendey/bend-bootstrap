@@ -77,6 +77,8 @@ def raw.no(o: Nt.Test) -> {Nt.Test.is_ok(o, Nt.Sort.raw{}) == False{} : Bool}:
       {==}
     case Nt.Test.fwd{}:
       {==}
+    case Nt.Test.arr{}:
+      {==}
 
 def other.no(o: Nt.Test, h: {Test.is_kind(o) == True{} : Bool}) -> {Nt.Test.is_ok(o, Nt.Sort.other{}) == False{} : Bool}:
   match o:
@@ -130,6 +132,8 @@ def other.no(o: Nt.Test, h: {Test.is_kind(o) == True{} : Bool}) -> {Nt.Test.is_o
       {==}
     case Nt.Test.fwd{}:
       {==}
+    case Nt.Test.arr{}:
+      {==}
 
 def not_ok(-G: Type, b: Bool, -r: Maybe<&2, Bool>, -c: Bool, h: {b == False{} : Bool}, e: {Nt.Test.run.if(b, r) == Some{c} : Maybe<&2, Bool>}) -> G:
   match b:
@@ -179,6 +183,10 @@ def whole(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +b:
       r
     case Nt.Wd.raw{+bs}:
       not_ok(Re.Whole(n, Nt.Wd.raw{bs}, hx, lx), Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, Nt.Wd.raw{bs}, y), b, raw.no(o), e)
+    case Nt.Wd.flat{+ws, +pg}:
+      not_ok(Re.Whole(n, Nt.Wd.flat{ws, pg}, hx, lx), Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, Nt.Wd.flat{ws, pg}, y), b, raw.no(o), e)
+    case Nt.Wd.arr{_, _, _}:
+      r
 
 def tagged(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +b: Bool, +h: {Test.is_kind(o) == True{} : Bool}, e: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Lk.Wd.is_tagged(x) == True{} : Bool}:
   match x:
@@ -220,6 +228,10 @@ def tagged(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +b: Bool, +h: {Test.is_kind(o) == T
       not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, Nt.Wd.slot{a, c}, y), b, other.no(o, h), e)
     case Nt.Wd.raw{+bs}:
       not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, Nt.Wd.raw{bs}, y), b, raw.no(o), e)
+    case Nt.Wd.flat{+ws, +pg}:
+      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, Nt.Wd.flat{ws, pg}, y), b, raw.no(o), e)
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 # Its halves
 # ----------

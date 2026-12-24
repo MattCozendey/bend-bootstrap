@@ -13,6 +13,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 
@@ -48,12 +49,12 @@ def Tree.is_free(z: Gc.Tree) -> Bool:
       True{}
 
 # the heap h where Rt.turn begins: w holds the list of the bytes i, the bottom frame is
-# there, Reg.next holds the tree z still, and hp is not past lim
-def Begun(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +z: Gc.Tree, +i: List<&2, Word(8n)>, h: Ss.Here, +w: Nt.Wd) -> Data:
+# there, Reg.next holds the tree z still, hp is not past lim, and fl says which flat arrays there are
+def Begun(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +i: List<&2, Word(8n)>, h: Ss.Here, +w: Nt.Wd) -> Data:
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      Gc.And(Hp.Live(y, q, max, r, g, new, old), Gc.And(Gc.Regs.room(r, 0n), Gc.And(Gc.Holds(z, m, new, old, Gc.Regs.next(r)),
-        Gc.Holds.all(Re.Pair.trees(Re.Tree.of(Fs.Bytes.val(i)), Re.Frames.tree(Nil{})), m, new, old, [w, Turn.frame()]))))
+      Gc.And(Gc.And(Hp.Live(y, q, max, r, g, new, old), {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}), Gc.And(Gc.Regs.room(r, 0n), Gc.And(Ah.Holds(z, m, new, old, Gc.Regs.next(r)),
+        Ah.Holds.all(Re.Pair.trees(Re.Tree.of(Fs.Bytes.val(i)), Re.Frames.tree(Nil{})), m, new, old, [w, Turn.frame()]))))
 
 # LAW: from the input that law input leaves, Rt.run takes 2 steps, and one for each byte, to
 # get to the code of Rt.turn. It writes the bottom frame, so Reg.next may hold no frame
@@ -73,10 +74,11 @@ law begins:
   for +i: List<&2, Word(8n)>
   for +a: Nat
   for +ws: List<&2, Nt.Wd>
-  for +input: Hp.Input.is(y, q, max, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old})
+  for +fl: Nt.Wd
+  for +input: Ah.Input.is(y, q, max, fl, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old})
   for +free: Ss.T(Tree.is_free(z))
   exs w: Nt.Wd
   exs h: Ss.Here
-  Begun(y, q, max, z, i, h, w) &
+  Begun(y, q, max, fl, z, i, h, w) &
     (@+p: Nat -> {Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), Hp.State.of(m, r, g), fs) == Nt.Ins.run(p, Turn.code(), [w], Ss.Here.state(h), fs) : Nt.Res}) &
     (@+p: Nat -> Gc.Lt(p, 2n+List.length(&2, Word(8n), i)) -> {Turn.run(p, a, List.length(&2, Word(8n), i), Hp.State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res})

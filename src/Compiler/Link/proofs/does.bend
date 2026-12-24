@@ -73,14 +73,14 @@ def Fixed(-fx: Ex.Wasm.Fixed, -gs: Sa.Wds(), -max: Nat) -> Data:
   K.P2({max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}, {Sa.Len(gs) == 8n : Nat})
 
 # the registers are the globals, and the words of the memory are there
-def Glob(-fx: Ex.Wasm.Fixed, +n: Nu.Nums, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, s: Nt.State) -> Data:
+def Glob(-fx: Ex.Wasm.Fixed, +n: Nu.Nums, +gl: Pc.Values(), +mem: Ms.Two, s: Nt.State) -> Data:
   match s:
     case Nt.State{+m, +gs, +pages, +max, _}:
-      K.P2(Sa.Regs(Em.Hp.global{}, gs, gl, Nil{}, n), K.P2(Sa.Mems(m, 0n, mem, n), K.P2(Sa.InMem(m, 0n, pages),
+      K.P2(Sa.Regs(Em.Hp.global{}, gs, gl, Nil{}, n), K.P2(Sa.Mems(m, 0n, Ms.Two.b(mem), n), K.P2(Sa.Within(m, pages, max, mem, n),
         K.P2({Nat.is_le(pages, max) == True{} : Bool}, Fixed(fx, gs, max)))))
 
 # the store of the module, with the globals gl and the memory mem
-def Store(o: Ms.Out, gl: Pc.Values(), mem: Mm.Wasm.Bytes, s: Nt.State) -> Ex.Wasm.Store:
+def Store(o: Ms.Out, gl: Pc.Values(), mem: Ms.Two, s: Nt.State) -> Ex.Wasm.Store:
   match s:
     case Nt.State{_, _, pages, _, oks}:
       Ms.St(o, gl, pages, mem, oks)
@@ -97,7 +97,7 @@ def Trap(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat) -> Data:
 
 # the caller gets the word w, in the state s
 def Gives(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Out, +n: Nu.Nums, -callers: Frames(), +cs: Asks(), +w: Nt.Wd, +s: Nt.State) -> Data:
-  Sigma<&2, &2, Sx.Wasm.Value, v => Sigma<&2, &2, Pc.Values(), gl => Sigma<&2, &2, Mm.Wasm.Bytes, mem => Sigma<&2, &2, Asks(), ds =>
+  Sigma<&2, &2, Sx.Wasm.Value, v => Sigma<&2, &2, Pc.Values(), gl => Sigma<&2, &2, Ms.Two, mem => Sigma<&2, &2, Asks(), ds =>
     K.P2(Sa.Val(n, w, v), K.P2(Glob(fx, n, gl, mem, s), K.P2(Keeps(cs, ds), R.Goes(fx, c, R.Cfg.returned([v], callers, Store(o, gl, mem, s), ds), a, 0n))))>>>>
 
 def Does(r: Nt.Res, +k: Nat, -fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Out, +n: Nu.Nums, -callers: Frames(), +cs: Asks()) -> Data:

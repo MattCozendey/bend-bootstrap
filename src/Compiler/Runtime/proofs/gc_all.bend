@@ -17,19 +17,19 @@ import ./gc_done.bend as Dn
 # at first the scan is at the roots, and there are no new cells
 def Zone.base(z: In.Zone) -> Nat:
   match z:
-    case In.Zone{_, _, _, base, _, _, _, _}:
+    case In.Zone{_, _, _, base, _, _, _, _, _}:
       base
 
 def Zone.roots(z: In.Zone) -> Sp.Tree:
   match z:
-    case In.Zone{_, _, _, _, _, _, _, xs}:
+    case In.Zone{_, _, _, _, _, _, _, xs, _}:
       xs
 
 # the roots are there, and there is room for all cells that move
 def Ready(z: In.Zone, +m: List<&2, Nt.Wd>) -> Data:
   match z:
-    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs}:
-      Sp.And({Nat.add(Sp.Tree.count(xs), at) == base : Nat}, Sp.And(Sp.Holds.list(xs, m, new, old, at), Sp.Le(Nat.add(Mk.Size(new), base), ens)))
+    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl}:
+      Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And({Nat.add(Sp.Tree.count(xs), at) == base : Nat}, Sp.And(Sp.Holds.list(xs, m, new, old, at), Sp.Le(Nat.add(Mk.Size(new), base), ens))))
 
 # it is when there is room for the whole region
 def left.start(+x: Nat, +lo: Nat, +hi: Nat, +base: Nat, +ens: Nat, +h: Sp.Le(Nat.add(x, lo), hi), +g: Sp.Le(Nat.add(Nat.sub(hi, lo), base), ens)) -> Sp.Le(Nat.add(x, base), ens):
@@ -38,8 +38,8 @@ def left.start(+x: Nat, +lo: Nat, +hi: Nat, +base: Nat, +ens: Nat, +h: Sp.Le(Nat
 
 def start(z: In.Zone, +m: List<&2, Nt.Wd>, +fine: In.Zone.fine(z), +ready: Ready(z, m)) -> In.Inv(z, In.Phase{m, m, Zone.base(z), Nil{}, In.Zone.at(z), 0n, Zone.roots(z), Zone.roots(z)}):
   match z fine ready:
-    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs} _ Tuple{e, Tuple{h, r}}:
-      (Mk.cells.start(new, m, Nil{}), (Hp.keeps.refl(m, Nil{}, old), (Unit{}, ({==}, (K.le.refl(base), (K.le.trans(Nat.add(Mk.Left(new, m), base), Nat.add(Mk.Size(new), base), ens, L.le.right(Mk.Left(new, m), Mk.Size(new), base, Mk.left.size(new, m)), r),
+    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} _ Tuple{f, Tuple{e, Tuple{h, r}}}:
+      (Mk.cells.start(new, m, Nil{}), ((Hp.keeps.refl(m, Nil{}, old), f), (Unit{}, ({==}, (K.le.refl(base), (K.le.trans(Nat.add(Mk.Left(new, m), base), Nat.add(Mk.Size(new), base), ens, L.le.right(Mk.Left(new, m), Mk.Size(new), base, Mk.left.size(new, m)), r),
         ({==}, (e, (e, (L.le.eq(Nat.add(Sp.Tree.count(xs), at), base, e), (h, (h, h))))))))))))
 
 # the whole scan: with k steps it ends with the new heap, whose words are at most those

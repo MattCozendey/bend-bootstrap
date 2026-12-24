@@ -89,7 +89,7 @@ def fun(+m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +i: Nat, +t: U32, -ls
 # ---------
 
 # the function i is in the table of each store of the instance
-def entry(+m: M.Mod, -bits: List<&2, Bool>, -gs: List<&2, Sx.Wasm.Value>, -p: Nat, -b: Mm.Wasm.Bytes, -gr: List<&2, Bool>, +i: Nat, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool}, +h: {Nat.is_lt(i, In.Mod.count(m)) == True{} : Bool}) ->
+def entry(+m: M.Mod, -bits: List<&2, Bool>, -gs: List<&2, Sx.Wasm.Value>, -p: Nat, +b: Ms.Two, -gr: List<&2, Bool>, +i: Nat, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool}, +h: {Nat.is_lt(i, In.Mod.count(m)) == True{} : Bool}) ->
   Ca.Entry(Ms.St(In.Out(m, bits), gs, p, b, gr), U32.from_nat(i), U32.from_nat(i)):
   Tb.entry(In.Mod.count(m), i, hn, h)
 

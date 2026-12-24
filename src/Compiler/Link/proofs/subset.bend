@@ -327,13 +327,21 @@ def looked(+f: Nat, +m: M.Mod, +e: Wm.Wasm.Engine, +h: {In.Mod.fine(m) == True{}
   %Equal.sym(Bool, Vd.Wasm.valid.module(M.Mod.module(m)), True{}, Mv.valid(m, K.and.l(va, le, h2), In.fs.fits(m, hn))) : {Wm.Wasm.instantiate.valid(_, f, M.Mod.module(m), e) == Wm.Wasm.instantiate.valid(True{}, f, M.Mod.module(m), e) : Wm.Wasm.Made}
   {==}
 
+def crowded.if(a: Bool, b: Bool, -f: Nat, -m: Sx.Wasm.Module, -x: Mm.Wasm.Mem, -y: Mm.Wasm.Mem, -lim: Word(64n), -gr: List<&2, Bool>, -cs: List<&2, Nat>, -rb: Ex.Wasm.Relaxed & List<&2, Bool>, h: {Bool.and(a, b) == False{} : Bool}) ->
+  {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.if(a, x, u => Wm.Wasm.mems.if(b, y, v => Some{Nil{}})), f, m, lim, gr, cs, rb) == Wm.Wasm.Made.out_of_memory{} : Wm.Wasm.Made}:
+  match a b:
+    case True{} True{}:
+      K.ft({Wm.Wasm.instantiate.sized(Wm.Wasm.mems.if(True{}, x, u => Wm.Wasm.mems.if(True{}, y, v => Some{Nil{}})), f, m, lim, gr, cs, rb) == Wm.Wasm.Made.out_of_memory{} : Wm.Wasm.Made}, h)
+    case True{} False{}:
+      {==}
+    case False{} _:
+      {==}
+
 def crowded(+f: Nat, m: M.Mod, +lim: Word(64n), -gr: List<&2, Bool>, -cs: List<&2, Nat>, -bits: List<&2, Bool>, h: {In.Allows(lim, m) == False{} : Bool}) ->
   {Wm.Wasm.instantiate.accepted(True{}, f, M.Mod.module(m), lim, gr, cs, bits) == Wm.Wasm.Made.out_of_memory{} : Wm.Wasm.Made}:
   match m:
     case M.Mod{+ts, +fs, +p, +gs, +xs, +ns}:
-      %Equal.sym(Bool, Cmp.is_le(Word.cmp(64n, H.W64(0, p), lim)), False{}, h) :
-        {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.if(_, Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}, u => Some{Nil{}}), f, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs, In.Bits(bits)) == Wm.Wasm.Made.out_of_memory{} : Wm.Wasm.Made}
-      {==}
+      crowded.if(Cmp.is_le(Word.cmp(64n, H.W64(0, p), lim)), Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim)), f, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero{}}, lim, gr, cs, In.Bits(bits), h)
 
 # an engine that lets the memory start: the session is that of the instance
 def open(+f: Nat, +m: M.Mod, +i: Bs(), +rs: List<&2, Bs()>, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool},

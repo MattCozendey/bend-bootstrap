@@ -169,7 +169,7 @@ def set.step(+q: Nat, +i: Nat, +x: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s:
   D.word.to(Nt.State.exp(s, x, ls), w, v => Nt.Ins.run(1n+q, d, ls, Nt.State.set(s, i, v), fs), Nt.Ins.run(1n+q, d, ls, Nt.State.set(s, i, w), fs), e, {==})
 
 # the word in Reg.next goes to the address at
-def alloc.store(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +at: Nat, +m: List<&2, Nt.Wd>, r1: Sp.Regs, +h: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +le: Sp.Le(1n+at, end)) ->
+def alloc.store(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +at: Nat, +m: List<&2, Nt.Wd>, r1: Sp.Regs, +h: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +le: Sp.Le(1n+at, end), +two: Sp.Le(2n, at)) ->
   {Nt.Ins.run(1n+p, Code.stored(y), Ls(b, [Nt.Wd.adr{at}]), Hp.State.of(m, r1, h), fs) ==
     Nt.Ins.run(1n+p, Code.staled(y), Ls(b, [Nt.Wd.adr{at}]), Hp.State.of(Nt.Mem.put([Sp.Regs.next(r1)], m, at), r1, h), fs) : Nt.Res}:
   match r1:
@@ -178,7 +178,7 @@ def alloc.store(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +at: Nat
       +ls = Ls(b, [Nt.Wd.adr{at}])
       +t = Hp.State.of(Nt.Wds.set(m, at, next), r0, h)
       D.adr.to(Some{at}, at, a => Nt.Res.word(Some{next}, w => Nt.Res.state(Nt.State.store(Hp.State.of(m, r0, h), a, w), s2 => Nt.Ins.run(1n+p, Code.staled(y), ls, s2, fs))), Nt.Ins.run(1n+p, Code.staled(y), ls, t, fs), {==},
-        D.state.to(Nt.State.store(Hp.State.of(m, r0, h), at, next), t, s2 => Nt.Ins.run(1n+p, Code.staled(y), ls, s2, fs), Nt.Ins.run(1n+p, Code.staled(y), ls, t, fs), O.store(m, r0, h, end, at, next, pg, le), {==}))
+        D.state.to(Nt.State.store(Hp.State.of(m, r0, h), at, next), t, s2 => Nt.Ins.run(1n+p, Code.staled(y), ls, s2, fs), Nt.Ins.run(1n+p, Code.staled(y), ls, t, fs), O.store(m, r0, h, end, at, next, pg, le, two), {==}))
 
 # where the young cells start for this collection: at f as before, or at the start of the
 # old space. n: the size of the input
@@ -242,7 +242,7 @@ def alloc.stale(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +at: Nat
     set.step(p, Nt.Reg.from(), Rt.Exp.stale(y, Rt.L(0n)), d, ls, s1, fs, Nt.Wd.adr{b2}, stale.exp(y, b, [Nt.Wd.num{Nt.Byte.words(b)}, Nt.Wd.adr{at}], m, hp, lim, f, to, top, full, en, next, h, end, c, fe, oe)),
     set.step(p, Nt.Reg.to(), Rt.A(0n), Code.gather(y), ls, s2, fs, Nt.Wd.adr{0n}, {==}))
 
-def alloc.goes(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +at: Nat, +hp: Nat, +lim: Nat, +f: Nat, +to: Nt.Wd, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +h: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +le: Sp.Le(1n+at, end),
+def alloc.goes(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +at: Nat, +hp: Nat, +lim: Nat, +f: Nat, +to: Nt.Wd, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +h: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +le: Sp.Le(1n+at, end), +two: Sp.Le(2n, at),
   +c: Ft.Cap(Sp.Pages.most(), end), +fe: Sp.Le(f, end), +oe: Sp.Le(Rt.Layout.old(y), end),
   run: {Rs.Reserve(p, 1n, m, r, g, fs) == Nt.Res.ret{Nt.Wd.adr{at}, Hp.State.of(m, Sp.Regs{hp, lim, Nt.Wd.adr{f}, to, top, full, en, next}, h)} : Nt.Res}) ->
   {Nt.Ins.run(1n+p, Code.reserve(y), Ls(b, []), Hp.State.of(m, r, g), fs) ==
@@ -255,7 +255,7 @@ def alloc.goes(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +m: List<
   Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Code.reserve(y), Ls(b, []), Hp.State.of(m, r, g), fs), Nt.Ins.run(1n+p, Code.saved(y), ls, t, fs), res,
     St.call.step(p, Rt.Rt.reserve(), [Rt.N(1n)], Code.saved(y), Ls(b, []), Hp.State.of(m, r, g), fs, [Nt.Wd.num{1n}], Nt.Wd.adr{at}, t, {==}, run),
     Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Code.saved(y), ls, t, fs), Nt.Ins.run(1n+p, Code.stored(y), ls, t, fs), res, Co.adr.goes(p, ls, 2n, Nt.Wd.none{}, Code.stored(y), m, r1, h, fs, at, {==}),
-      Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Code.stored(y), ls, t, fs), Nt.Ins.run(1n+p, Code.staled(y), ls, Hp.State.of(m1, r1, h), fs), res, alloc.store(p, y, fs, b, at, m, r1, h, end, pg, le),
+      Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Code.stored(y), ls, t, fs), Nt.Ins.run(1n+p, Code.staled(y), ls, Hp.State.of(m1, r1, h), fs), res, alloc.store(p, y, fs, b, at, m, r1, h, end, pg, le, two),
         alloc.stale(p, y, fs, b, at, m1, hp, lim, f, to, top, full, en, next, h, end, c, fe, oe))))
 
 # The second call

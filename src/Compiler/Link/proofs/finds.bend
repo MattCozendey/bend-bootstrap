@@ -63,6 +63,10 @@ def seen.tagged(x: Nt.Wd, h: {Ct.is_seen(x) == True{} : Bool}) -> {Lk.Wd.is_tagg
       h
     case Nt.Wd.raw{_}:
       h
+    case Nt.Wd.flat{_, _}:
+      h
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def hx.eq(-x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, w: Re.Whole(n, x, hx, lx)) -> {hx == Re.Hi(n, x) : U32}:
   (_, r) = w

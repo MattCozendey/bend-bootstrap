@@ -149,6 +149,12 @@ def Low.code(xs: List<&2, Em.Instr>, +n: Nu.Nums) -> List<&2, C.As>:
       Con{C.As.if{Low.code(a, n), Low.code(b, n)}, Low.code(rest, n)}
     case Con{Em.Instr.when{a}, rest}:
       Con{C.As.when{Low.code(a, n)}, Low.code(rest, n)}
+    case Con{Em.Instr.flat_grow{}, rest}:
+      Con{C.As.far_grow{}, Low.code(rest, n)}
+    case Con{Em.Instr.flat_store{}, rest}:
+      Con{C.As.far_store{}, Low.code(rest, n)}
+    case Con{Em.Instr.flat_load{}, rest}:
+      Con{C.As.far_load{}, Low.code(rest, n)}
 
 # Functions
 # ---------

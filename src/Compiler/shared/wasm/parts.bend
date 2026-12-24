@@ -142,6 +142,15 @@ def code(xs: List<&2, C.As>, +s: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> 
     case Con{C.As.grow{}, +rest}:
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {L.Put(64, L.Put(0, _)) == app(L.Put(64, L.Put(0, C.As.bytes(rest, s))), r) : List<&2, Word(8n)>}
       {==}
+    case Con{C.As.far_load{}, +rest}:
+      %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {L.Put(41, L.Put(67, L.Put(1, L.Put(0, _)))) == app(L.Put(41, L.Put(67, L.Put(1, L.Put(0, C.As.bytes(rest, s))))), r) : List<&2, Word(8n)>}
+      {==}
+    case Con{C.As.far_store{}, +rest}:
+      %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {L.Put(55, L.Put(67, L.Put(1, L.Put(0, _)))) == app(L.Put(55, L.Put(67, L.Put(1, L.Put(0, C.As.bytes(rest, s))))), r) : List<&2, Word(8n)>}
+      {==}
+    case Con{C.As.far_grow{}, +rest}:
+      %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {L.Put(64, L.Put(1, _)) == app(L.Put(64, L.Put(1, C.As.bytes(rest, s))), r) : List<&2, Word(8n)>}
+      {==}
     case Con{C.As.call{+i}, +rest}:
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {L.Put(16, L.Uleb(i, _)) == app(L.Put(16, L.Uleb(i, C.As.bytes(rest, s))), r) : List<&2, Word(8n)>}
       con.eq(Sd.Byte.from_u32(16), L.Uleb(i, app(C.As.bytes(rest, s), r)), app(L.Uleb(i, C.As.bytes(rest, s)), r), uleb(i, C.As.bytes(rest, s), r))

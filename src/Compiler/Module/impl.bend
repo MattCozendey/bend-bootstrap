@@ -96,12 +96,13 @@ def Regs.start(y: Rt.Layout) -> List<&2, U32>:
 def Globals.content(+as: List<&2, U32>) -> List<&2, Word(8n)>:
   By.Uleb.nat(1n+List.length(&2, U32, as), Globals(as, By.Puts([126, 1, 66], By.Sleb(Em.Hi(Em.Kind.nil(), 0), 0, By.Put(11, Nil{})))))
 
-# the memory, and the functions alloc, run, save and load, the last two right after run
+# the memory, and the functions alloc, run, save and load, the last two right after run;
+# then the memory of arrays
 def Exports.content(alloc: Nat, +run: Nat) -> List<&2, Word(8n)>:
-  By.Puts([5, 6, 109, 101, 109, 111, 114, 121, 2, 0, 5, 97, 108, 108, 111, 99, 0], By.Uleb.nat(alloc,
+  By.Puts([6, 6, 109, 101, 109, 111, 114, 121, 2, 0, 5, 97, 108, 108, 111, 99, 0], By.Uleb.nat(alloc,
     By.Puts([3, 114, 117, 110, 0], By.Uleb.nat(run,
       By.Puts([4, 115, 97, 118, 101, 0], By.Uleb.nat(1n+run,
-        By.Puts([4, 108, 111, 97, 100, 0], By.Uleb.nat(2n+run, Nil{}))))))))
+        By.Puts([4, 108, 111, 97, 100, 0], By.Uleb.nat(2n+run, By.Puts([4, 102, 108, 97, 116, 2, 1], Nil{})))))))))
 
 # the numbers below n, then r
 def Counts(n: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
@@ -127,7 +128,7 @@ def Module.start(top: Nat, +n: Nat, tz: Nat, r: List<&2, Word(8n)>) -> List<&2, 
 # entries of the table, which take z bytes. alloc and run: the numbers of the exports
 def Module.table(+n: Nat, alloc: Nat, run: Nat, z: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})),
-    Section(5, By.Puts([1, 0], By.Uleb.nat(Rt.Start.pages(), Nil{})),
+    Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))),
     Section(6, Globals.content(Regs.start(Rt.Layout.main())),
     Section(7, Exports.content(alloc, run),
     By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, r))))))))

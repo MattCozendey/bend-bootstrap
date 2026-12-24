@@ -240,6 +240,20 @@ def op.mid(o: Nt.Op, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Op.mid(o, ps
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.slot{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.mul{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.num{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.arr{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.count{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.from{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.right{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.left{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
 
 def prim.valid(p: Nt.Prim, h: {Nt.Op.is_valid(Nt.Op.prim{p}) == True{} : Bool}) -> {Prim.is_valid(p) == True{} : Bool}:
   match p:
@@ -348,6 +362,20 @@ def op.fin(o: Nt.Op, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), 
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Op.slot{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.mul{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.num{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.arr{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Op.count{}:
+      ({==}, (Te.t4(t, c, Ad.Seen(ps, c), h), ({==}, (1n, {==}))))
+    case Nt.Op.from{}:
+      ({==}, (Te.t3(t, c, Ad.Seen(ps, c), h), ({==}, (1n, {==}))))
+    case Nt.Op.right{}:
+      ({==}, (Te.t4(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
+    case Nt.Op.left{}:
+      ({==}, (Te.t4(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
 
 def Shift.small(n: Nat) -> Bool:
   U32.is_lt(U32.from_nat(n), 64)

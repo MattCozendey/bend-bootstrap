@@ -16,6 +16,7 @@ import ./rel.bend as Re
 import ./look.bend as Lk
 import ./range.bend as Ra
 import ./kinds.bend as Kd
+import ./flat.bend as Ft
 import ./place.bend as Pc
 import ./short.bend as Sh
 import ./seen.bend as Se
@@ -177,3 +178,11 @@ def is_ctor(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +
   %Equal.trans(Bool, Bool.not(Fg.Lt(hx, lx, 1024, 0)), Bool.not(U32.is_lt(Lk.Wd.kind(n, x), 16)), b, Equal.cong(Bool, Bool, c => Bool.not(c), Fg.Lt(hx, lx, 1024, 0), U32.is_lt(Lk.Wd.kind(n, x), 16), below(n, x, hx, lx, 16, m, w, t, {==})), Kd.is_ctor(x, n, y, b, m, Se.Whole.ok(n, x, hx, lx, w), e)) :
     Sh.Fin(p, Em.Test.fin(Nt.Test.is_ctor{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
   Sh.is_ctor(p, ps, hx, lx, st, h, l, r)
+
+def arr(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.arr{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.arr{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
+  +n = Pc.Pl.n(p)
+  +w = Se.whole(x, Nt.Test.arr{}, y, n, hx, lx, b, rx, e)
+  +t = Se.tagged(x, Nt.Test.arr{}, y, b, {==}, e)
+  %Equal.trans(Bool, Ft.Has(U32.shrn(hx, 6n)), Ft.Has(Lk.Wd.kind(n, x)), b, Equal.cong(U32, Bool, k => Ft.Has(k), U32.shrn(hx, 6n), Lk.Wd.kind(n, x), Se.kind(n, x, hx, lx, m, w, t)), Kd.arr(x, n, y, b, m, Se.Whole.ok(n, x, hx, lx, w), e)) :
+    Sh.Fin(p, Em.Test.fin(Nt.Test.arr{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
+  Sh.arr(p, ps, hx, lx, st, h, l, r)

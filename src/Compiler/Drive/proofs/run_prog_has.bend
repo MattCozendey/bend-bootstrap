@@ -168,9 +168,9 @@ def start.there(-bs: List<&2, Fl.Block>, +u: Nat, -t: Dr.Tpl, h: &c: Fl.Code -> 
   (c, e)
 
 # the runtime has the numbers below the start
-def start.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: Nat, -t: Dr.Tpl, h: Fi.There(Start(ds), Nt.Fn.rt{72n+i}, t)) -> Fi.There(Blocks(n, ds, hs), Nt.Fn.rt{72n+i}, t):
+def start.prog(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: Nat, -t: Dr.Tpl, h: Fi.There(Start(ds), Nt.Fn.rt{84n+i}, t)) -> Fi.There(Blocks(n, ds, hs), Nt.Fn.rt{84n+i}, t):
   (+c, e) = h
-  +f = {Nt.Fn.rt{72n+i} : Nt.Fn}
+  +f = {Nt.Fn.rt{84n+i} : Nt.Fn}
   +ps = Fs.Parts.blocks(W.Parts.of(hs, n, ds))
   (c, (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(List.append(&2, Fl.Block, Start(ds), ps), f), P.Find.or(Fl.Block.find(Start(ds), f), Fl.Block.find(ps, f)), P.find.append(Start(ds), ps, f)) : {_ == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>};
     (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Start(ds), f), Some{Dr.Tpl.block(t, f, c)}, e) : {P.Find.or(_, Fl.Block.find(ps, f)) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}; {==})))
@@ -205,14 +205,14 @@ def le.split(a: Nat, b: Nat, l: T.Le(a, b)) -> Sigma<&2, &2, Nat, i => {Nat.add(
     case 1n+(+a2) 1n+(+b2):
       le.up(a2, b2, le.split(a2, b2, l))
 
-def start.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, e: Lo.Found(B.Start.specs(ds), Nt.Fn.rt{u}, t), s: Sigma<&2, &2, Nat, i => {Nat.add(72n, i) == u : Nat}>) -> Fi.There(Blocks(n, ds, hs), Nt.Fn.rt{u}, t):
+def start.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, e: Lo.Found(B.Start.specs(ds), Nt.Fn.rt{u}, t), s: Sigma<&2, &2, Nat, i => {Nat.add(84n, i) == u : Nat}>) -> Fi.There(Blocks(n, ds, hs), Nt.Fn.rt{u}, t):
   (+i, g0) = s
-  +g = {g0 : {Nat.add(72n, i) == u : Nat}}
+  +g = {g0 : {Nat.add(84n, i) == u : Nat}}
   %g : Fi.There(Blocks(n, ds, hs), Nt.Fn.rt{_}, t)
-  start.prog(n, ds, hs, i, t, start.there(Start(ds), 72n+i, t, Pr.start.has(ds, Pg.Program.name.main(), W.Start.infos(ds), Nt.Fn.rt{72n+i}, t, (%Equal.sym(Nat, Nat.add(72n, i), u, g) : Lo.Found(B.Start.specs(ds), Nt.Fn.rt{_}, t); e))))
+  start.prog(n, ds, hs, i, t, start.there(Start(ds), 84n+i, t, Pr.start.has(ds, Pg.Program.name.main(), W.Start.infos(ds), Nt.Fn.rt{84n+i}, t, (%Equal.sym(Nat, Nat.add(84n, i), u, g) : Lo.Found(B.Start.specs(ds), Nt.Fn.rt{_}, t); e))))
 
 def start.case(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, +e: Lo.Found(B.Start.specs(ds), Nt.Fn.rt{u}, t)) -> Fi.There(Blocks(n, ds, hs), Nt.Fn.rt{u}, t):
-  start.at(n, ds, hs, u, t, e, le.split(72n, u, found.from(B.Start.specs(ds), Nt.Home.rt{}, 72n, u, t, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, 72n, H.start.fine(ds)), e)))
+  start.at(n, ds, hs, u, t, e, le.split(84n, u, found.from(B.Start.specs(ds), Nt.Home.rt{}, 84n, u, t, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, 84n, H.start.fine(ds)), e)))
 
 # Each template
 # -------------

@@ -22,13 +22,13 @@ def Parts.native(ps: List<&2, Fs.Part>) -> List<&2, Nt.Part>:
     case Nil{}:
       Nil{}
     case Con{Fs.Part{h, bs}, rest}:
-      Con{Nt.Part{h, Sl.Blocks.funs(bs)}, Parts.native(rest)}
+      Con{Nt.Part{h, Sl.Home.funs(bs)}, Parts.native(rest)}
 
 # the functions that Select and Runtime make of p, as the linker takes them
 def Prog.source(p: Fs.Prog) -> Ls.Source:
   match p:
     case Fs.Prog{st, ps}:
-      Ls.Source{Rt.Runtime.funs(), Sl.Blocks.funs(st), Parts.native(ps)}
+      Ls.Source{Rt.Runtime.funs(), Sl.Home.funs(st), Parts.native(ps)}
 
 # Ends
 # ----

@@ -52,12 +52,12 @@ def Items.old(qs: List<&2, H.Item>, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
     case Con{H.Item{s, k, _}, rest}:
       Items.old(rest, Con{Nt.Home.def{s, k}, r})
 
-def opt.blocks(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> {Bd.Out.obj(Bd.Out.of(o, ks)) == Ob.Obj.of(Sl.Blocks.funs(Bp.Opt.blocks(o))) : Ob.Obj}:
+def opt.blocks(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> {Bd.Out.obj(Bd.Out.of(o, ks)) == Ob.Obj.of(Sl.Home.funs(Bp.Opt.blocks(o))) : Ob.Obj}:
   match o:
     case Dr.Opt{_, _}:
       {==}
 
-def out.blocks(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> {Bd.Out.obj(Bd.Known.out(kn, s, d)) == Ob.Obj.of(Sl.Blocks.funs(Bp.Def.blocks(kn, s, d))) : Ob.Obj}:
+def out.blocks(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> {Bd.Out.obj(Bd.Known.out(kn, s, d)) == Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))) : Ob.Obj}:
   match kn:
     case Bd.Known{+n, +sg, +ifs}:
       opt.blocks(Bd.Def.opt(s, n, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)))
@@ -70,8 +70,8 @@ def obj.or(m: Maybe<&2, Ob.Obj>, d: Ob.Obj) -> Ob.Obj:
       d
 
 # the object o of a home is made of the blocks of its def
-def obj.blocks(+kn: Bd.Known, +s: Nt.Side, +d: Bk.Def, +o: Ob.Obj, e: {Sp.Def.obj(kn, s, Some{d}) == Some{o} : Maybe<&2, Ob.Obj>}) -> {o == Ob.Obj.of(Sl.Blocks.funs(Bp.Def.blocks(kn, s, d))) : Ob.Obj}:
-  Equal.trans(Ob.Obj, o, Bd.Out.obj(Bd.Known.out(kn, s, d)), Ob.Obj.of(Sl.Blocks.funs(Bp.Def.blocks(kn, s, d))),
+def obj.blocks(+kn: Bd.Known, +s: Nt.Side, +d: Bk.Def, +o: Ob.Obj, e: {Sp.Def.obj(kn, s, Some{d}) == Some{o} : Maybe<&2, Ob.Obj>}) -> {o == Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))) : Ob.Obj}:
+  Equal.trans(Ob.Obj, o, Bd.Out.obj(Bd.Known.out(kn, s, d)), Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))),
     Equal.sym(Ob.Obj, Bd.Out.obj(Bd.Known.out(kn, s, d)), o, Equal.cong(Maybe<&2, Ob.Obj>, Ob.Obj, m => obj.or(m, o), Some{Bd.Out.obj(Bd.Known.out(kn, s, d))}, Some{o}, e)), out.blocks(kn, s, d))
 
 def none.some(-G: Type, -o: Ob.Obj, e: {None{} == Some{o} : Maybe<&2, Ob.Obj>}) -> G:
@@ -81,7 +81,7 @@ def part.same(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +kn: Bd
   {Objs(Bp.Part.con(m, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}:
   match m:
     case Some{+d}:
-      %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Blocks.funs(Bp.Def.blocks(kn, s, d))), obj.blocks(kn, s, d, o, e)) : {Objs(Bp.Part.con(Some{d}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, _}, Objs(ps)} : List<&2, Nu.Part>}
+      %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), obj.blocks(kn, s, d, o, e)) : {Objs(Bp.Part.con(Some{d}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, _}, Objs(ps)} : List<&2, Nu.Part>}
       {==}
     case None{}:
       none.some({Objs(Bp.Part.con(None{}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}, o, e)
@@ -235,25 +235,25 @@ def within.of(gs: List<&2, Nt.Home>, +hs: List<&2, Nt.Home>, +qs: List<&2, H.Ite
       within.of(rest, hs, qs, n, ds, m, c)
 
 # what blocks name, their object names
-def blocks.named(gs: List<&2, Nt.Home>, +bs: List<&2, Fl.Block>, +b: H.True(B.Blocks.are_bare(bs)), q: S.Sub(gs, Bp.Blocks.homes(bs))) -> Named.in(gs, Ob.Obj.homes(Ob.Obj.of(Sl.Blocks.funs(bs)), Nil{})):
+def blocks.named(gs: List<&2, Nt.Home>, +bs: List<&2, Fl.Block>, +b: H.True(B.Blocks.are_bare(bs)), q: S.Sub(gs, Bp.Blocks.homes(bs))) -> Named.in(gs, Ob.Obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), Nil{})):
   match gs:
     case Nil{}:
       Unit{}
     case Con{Nt.Home.def{+s, +k}, +rest}:
       (x, y) = q
-      (Wo.obj.homes(Ob.Obj.of(Sl.Blocks.funs(bs)), s, k, Wo.funs.has(Sl.Blocks.funs(bs), Ob.Obj.empty(), s, k, H.or.l(N.Funs.has(Sl.Blocks.funs(bs), s, k), Wo.Obj.has(Ob.Obj.empty(), s, k), Se.obj.has(bs, s, k, b, x)))), blocks.named(rest, bs, b, y))
+      (Wo.obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), s, k, Wo.funs.has(Sl.Home.funs(bs), Ob.Obj.empty(), s, k, H.or.l(N.Funs.has(Sl.Home.funs(bs), s, k), Wo.Obj.has(Ob.Obj.empty(), s, k), Se.obj.has(bs, s, k, b, x)))), blocks.named(rest, bs, b, y))
     case Con{Nt.Home.rt{}, +rest}:
       (_, y) = q
       blocks.named(rest, bs, b, y)
 
 # the same for the blocks that start the program: rt has the functions of the runtime
-def start.named(gs: List<&2, Nt.Home>, +rt: Ob.Obj, +bs: List<&2, Fl.Block>, +b: H.True(B.Blocks.are_bare(bs)), q: S.Sub(gs, Bp.Blocks.homes(bs))) -> Named.in(gs, Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Blocks.funs(bs)), Nil{})):
+def start.named(gs: List<&2, Nt.Home>, +rt: Ob.Obj, +bs: List<&2, Fl.Block>, +b: H.True(B.Blocks.are_bare(bs)), q: S.Sub(gs, Bp.Blocks.homes(bs))) -> Named.in(gs, Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(bs)), Nil{})):
   match gs:
     case Nil{}:
       Unit{}
     case Con{Nt.Home.def{+s, +k}, +rest}:
       (x, y) = q
-      (Wo.obj.homes(Lk.Runtime.with(rt, Sl.Blocks.funs(bs)), s, k, Wo.with.start(rt, Sl.Blocks.funs(bs), s, k, Se.obj.has(bs, s, k, b, x))), start.named(rest, rt, bs, b, y))
+      (Wo.obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(bs)), s, k, Wo.with.start(rt, Sl.Home.funs(bs), s, k, Se.obj.has(bs, s, k, b, x))), start.named(rest, rt, bs, b, y))
     case Con{Nt.Home.rt{}, +rest}:
       (_, y) = q
       start.named(rest, rt, bs, b, y)
@@ -286,7 +286,7 @@ def part.in(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +o: Ob.Ob
       +bs = Bp.Def.blocks(Bd.Known.of(n, ds), s, d)
       +b = {(%g : H.True(B.Blocks.are_bare(W.Side.blocks(_, s, Bd.Known.of(n, ds)))); Ba.home.bare(Nt.Home.def{s, k}, n, ds)) : H.True(B.Blocks.are_bare(bs))}
       in.app(bs, Fs.Parts.blocks(ps), Bd.Defs.of(ds), Parts(qs, n, ds),
-        blocks.within(bs, Ob.Obj.homes(Ob.Obj.of(Sl.Blocks.funs(bs)), Nil{}), qs, n, ds, blocks.named(Bp.Blocks.homes(bs), bs, b, S.sub.refl(Bp.Blocks.homes(bs))),
+        blocks.within(bs, Ob.Obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), Nil{}), qs, n, ds, blocks.named(Bp.Blocks.homes(bs), bs, b, S.sub.refl(Bp.Blocks.homes(bs))),
           (%obj.blocks(Bd.Known.of(n, ds), s, d, o, e) : S.Covers(Ob.Obj.homes(_, Nil{}), Nil{}, Nil{}, qs, x => The.obj(n, ds, x)); c)), a)
     case None{}:
       a
@@ -304,7 +304,7 @@ def items.in(ms: List<&2, H.Item>, +r: List<&2, Nt.Home>, +qs: List<&2, H.Item>,
 
 # the homes that start the walk: those of the runtime, with the functions that start the program
 def Start.homes(+rt: Ob.Obj, +kn: Bd.Known) -> List<&2, Nt.Home>:
-  Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(kn))), Nil{})
+  Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn))), Nil{})
 
 # FACT: the homes of the walk are a program of the book
 def homes.ok(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +qs: List<&2, H.Item>, f: O.Facts(qs, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g))) -> Bp.Homes.are_ok(n, ds, Items.old(qs, Nil{})):
@@ -321,23 +321,23 @@ def homes.ok(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +qs: List<&2, H.Item>,
 # The module
 # ----------
 
-def start.same(kn: Bd.Known) -> {Bd.Start.funs(kn) == Sl.Blocks.funs(Bp.Start.blocks(kn)) : List<&2, Nt.Fun>}:
+def start.same(kn: Bd.Known) -> {Bd.Start.funs(kn) == Sl.Home.funs(Bp.Start.blocks(kn)) : List<&2, Nt.Fun>}:
   match kn:
     case Bd.Known{_, _, _}:
       {==}
 
 # the program that Build links for the book ds
 def linked.prog(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +qs: List<&2, H.Item>, +w: Bd.Walk<Bd.Book>, h: O.Ended(Bd.Book, w, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g), y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)} : Bd.Book}, qs), io: S.Items.ok(qs, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g))) ->
-  {Bd.Walk.linked(w, Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds))))) == Nu.Parts.linked(Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))), Ls.Parts.objs(Ss.Parts.native(Bp.Homes.parts(Items.old(qs, Nil{}), Bd.Defs.of(ds), Bd.Known.of(n, ds))))) : Lk.Linked}:
+  {Bd.Walk.linked(w, Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(n, ds))))) == Nu.Parts.linked(Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))), Ls.Parts.objs(Ss.Parts.native(Bp.Homes.parts(Items.old(qs, Nil{}), Bd.Defs.of(ds), Bd.Known.of(n, ds))))) : Lk.Linked}:
   +kn = Bd.Known.of(n, ds)
-  +r2 = Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(kn)))
+  +r2 = Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn)))
   %Equal.sym(List<&2, Nu.Part>, Ls.Parts.objs(Ss.Parts.native(Bp.Homes.parts(Items.old(qs, Nil{}), Bd.Defs.of(ds), kn))), Wb.Items.parts(qs, Nil{}), parts.same(qs, Nil{}, Bd.Defs.of(ds), kn, Start.homes(rt, kn), io)) : {Bd.Walk.linked(w, r2) == Nu.Parts.linked(r2, _) : Lk.Linked}
   Wb.linked.same(w, r2, qs, Start.homes(rt, kn), g => The.obj(n, ds, g), y => q => {y == Bd.Book{Bd.Defs.of(ds), kn} : Bd.Book}, h)
 
 # w is the module of the program of the book ds with some homes. rt: the object of the runtime
 def Module.from(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>) -> Data:
   Sigma<&2, &2, List<&2, Nt.Home>, hs => Sigma<&2, &2, Bp.Homes.are_ok(n, ds, hs), _ =>
-    {Lk.Linked.module(Nu.Parts.linked(Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))), Ls.Parts.objs(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(n, ds)))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>>
+    {Lk.Linked.module(Nu.Parts.linked(Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))), Ls.Parts.objs(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(n, ds)))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>>
 
 def walk.facts(w: Bd.Walk<Bd.Book>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: Bd.Book -> List<&2, H.Item> -> Data, -qs: List<&2, H.Item>, h: O.Ended(Bd.Book, w, ss, obj, I, qs)) -> O.Facts(qs, ss, obj):
   match w:
@@ -351,7 +351,7 @@ def facts.items(+qs: List<&2, H.Item>, +ss: List<&2, Nt.Home>, -obj: Nt.Home -> 
 
 # a walk k of the book ds that starts with the homes of rt, and the module w of what it links
 def module.from(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, +k: Bd.Walk<Bd.Book>, h: O.Walked(Bd.Book, k, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g), y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)} : Bd.Book}),
-  e: {Lk.Linked.module(Bd.Walk.linked(k, Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Module.from(rt, n, ds, w):
+  e: {Lk.Linked.module(Bd.Walk.linked(k, Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> Module.from(rt, n, ds, w):
   (+qs, +x) = h
   +f = {walk.facts(k, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g), y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)} : Bd.Book}, qs, x) : O.Facts(qs, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g))}
   (Items.old(qs, Nil{}), (homes.ok(rt, n, ds, qs, f),
@@ -365,8 +365,8 @@ def source.linked(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt
   Wb.linked.eq(Nu.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps)), Ls.Source.linked(Ls.Source{rs, ss, ps}), ({==}, ({==}, ({==}, ({==}, {==})))))
 
 def prog.source(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) ->
-  {Ls.Source{Rt.Runtime.funs(), Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(n, ds)))} == Ss.Prog.source(Bp.Book.prog(n, ds, hs)) : Ls.Source}:
-  So.source.same(Ls.Source{Rt.Runtime.funs(), Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(n, ds)))}, Ss.Prog.source(Bp.Book.prog(n, ds, hs)), ({==}, ({==}, {==})))
+  {Ls.Source{Rt.Runtime.funs(), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(n, ds)))} == Ss.Prog.source(Bp.Book.prog(n, ds, hs)) : Ls.Source}:
+  So.source.same(Ls.Source{Rt.Runtime.funs(), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(n, ds)))}, Ss.Prog.source(Bp.Book.prog(n, ds, hs)), ({==}, ({==}, {==})))
 
 # what the walk of the book links
 def book.same(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) ->
@@ -376,13 +376,13 @@ def book.same(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) ->
 # the law, for a module of Module.from
 def from.law(+n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)>, h: Module.from(Ob.Obj.of(Rt.Runtime.funs()), n, ds, w)) -> Bp.Module.of(n, ds, w):
   (+hs, (ok, e)) = h
-  +fs = Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))
+  +fs = Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))
   +ps = Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(n, ds)))
   (hs, (ok, (%prog.source(n, ds, hs) : {Ls.Source.module(_) == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
     (%source.module(Ls.Source{Rt.Runtime.funs(), fs, ps}) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
       (%source.linked(Rt.Runtime.funs(), fs, ps) : {Lk.Linked.module(_) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e)))))
 
-def homes.is(+rt: Ob.Obj, +kn: Bd.Known) -> {Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(kn))), Nil{}) == Start.homes(rt, kn) : List<&2, Nt.Home>}:
+def homes.is(+rt: Ob.Obj, +kn: Bd.Known) -> {Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(kn))), Nil{}) == Start.homes(rt, kn) : List<&2, Nt.Home>}:
   {==}
 
 def obj.is(+n: Nat, +ds: List<&2, Bk.Def>) -> {(g => Wb.Obj(Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)}, g)) == (g => The.obj(n, ds, g)) : @g: Nt.Home -> Maybe<&2, Ob.Obj>}:
@@ -393,7 +393,7 @@ def book.from(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +w: List<&2, Word(8n)
   module.from(rt, n, ds, w, Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), Start.homes(rt, Bd.Known.of(n, ds)), Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)}),
     (%obj.is(n, ds) : O.Walked(Bd.Book, Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), Start.homes(rt, Bd.Known.of(n, ds)), Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)}), Start.homes(rt, Bd.Known.of(n, ds)), g => _(g), y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)} : Bd.Book});
       Wb.defs.walk(Bd.Defs.of(ds), Bd.Known.of(n, ds), Start.homes(rt, Bd.Known.of(n, ds)))),
-    (%homes.is(rt, Bd.Known.of(n, ds)) : {Lk.Linked.module(Bd.Walk.linked(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), _, Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)}), Lk.Runtime.with(rt, Sl.Blocks.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
+    (%homes.is(rt, Bd.Known.of(n, ds)) : {Lk.Linked.module(Bd.Walk.linked(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), _, Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)}), Lk.Runtime.with(rt, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(n, ds)))))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
       %start.same(Bd.Known.of(n, ds)) : {Lk.Linked.module(Bd.Walk.linked(Bd.Program.walk(~Bd.Book, ~Bd.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, _), Nil{}), Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)}), Lk.Runtime.with(rt, _))) == Some{w} : Maybe<&2, List<&2, Word(8n)>>};
       %book.same(rt, Bd.Defs.of(ds), Bd.Known.of(n, ds)) : {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>}; e))
 

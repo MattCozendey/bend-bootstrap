@@ -53,7 +53,7 @@ def Part(+i: Nat, +c: Nt.Exp) -> Nt.Exp:
   Nt.Exp.if{Nt.Test.con{}, Rt.L(0n), Sl.Exp.any(), Nt.Exp.load{Rt.L(0n), i}, c}
 
 # a list of one value is this value, and no cell of a list
-def one.part(+h: Ss.Here, +a: Fl.Val, +w: Nt.Wd, term: Ss.T(Fl.Val.is_term(a)), +i: Nat, +c: Nt.Exp, e: Hp.Ex(Nat, j => {w == Sv.Tree.word(Re.Tree.of(a), j) : Nt.Wd})) ->
+def one.part(+h: Ss.Here, +a: Fl.Val, +w: Nt.Wd, term: Ss.T(Fl.Val.is_term(a)), +i: Nat, +c: Nt.Exp, e: Hp.Ex(Sv.Ad, j => {w == Sv.Tree.word(Re.Tree.of(a), j) : Nt.Wd})) ->
   {Nt.State.exp(Ss.Here.state(h), Part(i, c), [w]) == Nt.State.exp(Ss.Here.state(h), c, [w]) : Maybe<&2, Nt.Wd>}:
   (+j, ew) = e
   Rk.exp.pick(h, False{}, Nt.Test.con{}, Rt.L(0n), Nt.Exp.load{Rt.L(0n), i}, c, [w], Rk.test.one(h, Nt.Test.con{}, Rt.L(0n), [w], w, False{}, Rk.exp.loc(h, 0n, [w], w, {==}),
@@ -77,8 +77,8 @@ def more.load(+h: Ss.Here, +w: Nt.Wd, +i: Nat, +c: Nt.Exp, -z: Gc.Tree, e: Hp.Ex
 
 def more.got(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +zs: Gc.Tree, +w: Nt.Wd, +i: Nat, +c: Nt.Exp, +holds: Ss.Here.holds(h, Gc.Tree.cell{Nt.Cell.con{}, False{}, zs}, w), +u: Fl.Val, at: {Hp.Tree.at(zs, i) == Some{Re.Tree.of(u)} : Maybe<&2, Gc.Tree>}) ->
   Got(h, i, c, w, Re.Tree.of(u)):
-  more.load(h, w, i, c, Re.Tree.of(u), Sh.pointer(h, Nt.Cell.con{}, False{}, zs, w, holds),
-    Sh.load(x, fine, h, live, Nt.Cell.con{}, False{}, zs, w, holds, i, Re.Tree.of(u), at, Sp.tree.value(u), Rt.L(0n), [w], Rk.exp.loc(h, 0n, [w], w, {==})))
+  more.load(h, w, i, c, Re.Tree.of(u), Sh.pointer(h, Nt.Cell.con{}, {==}, False{}, zs, w, holds),
+    Sh.load(x, fine, h, live, Nt.Cell.con{}, {==}, False{}, zs, w, holds, i, Re.Tree.of(u), at, Sp.tree.value(u), Rt.L(0n), [w], Rk.exp.loc(h, 0n, [w], w, {==})))
 
 # both cases of the list of a and b
 def head.got(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +a: Fl.Val, +b: Fl.Val, +term: Ss.T(Fl.Val.is_term(a)), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.List.tree(b, Re.Tree.of(a), Re.Tree.of(b)), w),
@@ -93,7 +93,7 @@ def head.got(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live
 def nil.holds(h: Ss.Here) -> Ss.Here.holds(h, Re.Tree.of(Fl.Val.nil{}), Nt.Wd.nil{}):
   match h:
     case Ss.Here{_, _, _, _, _}:
-      ({==}, {==})
+      Inl{({==}, {==})}
 
 def tail.got(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +a: Fl.Val, +b: Fl.Val, +term: Ss.T(Fl.Val.is_term(a)), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.List.tree(b, Re.Tree.of(a), Re.Tree.of(b)), w),
   o: Gc.Alt({b == Fl.Val.nil{} : Fl.Val}, {Re.List.tree(b, Re.Tree.of(a), Re.Tree.of(b)) == Rk.List.cell(Re.Tree.of(a), Re.Tree.of(b)) : Gc.Tree})) -> Got(h, 1n, Rt.W(Nt.Wd.nil{}), w, Re.Tree.of(b)):
@@ -121,10 +121,10 @@ def Ss.tail(x, fine, h, live, a, b, term, w, holds, n):
 # ------------------------------
 
 # the test whether the list b is the end; if not, a list with b has a cell
-def End.is(+b: Fl.Val, +j: Nat, +x: Gc.Tree, +y: Gc.Tree) -> Data:
+def End.is(+b: Fl.Val, +j: Sv.Ad, +x: Gc.Tree, +y: Gc.Tree) -> Data:
   Gc.Alt({b == Fl.Val.nil{} : Fl.Val}, Gc.And({Nt.Test.run(Nt.Test.nil{}, Sv.Val.word(b, j), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, {Re.List.tree(b, x, y) == Rk.List.cell(x, y) : Gc.Tree}))
 
-def end.con(+c: Fl.Val, +d: Fl.Val, +j: Nat, term: Ss.T(Fl.Val.is_term(c)), o: Gc.Alt({d == Fl.Val.nil{} : Fl.Val}, {Re.List.tree(d, Re.Tree.of(c), Re.Tree.of(d)) == Rk.List.cell(Re.Tree.of(c), Re.Tree.of(d)) : Gc.Tree})) ->
+def end.con(+c: Fl.Val, +d: Fl.Val, +j: Sv.Ad, term: Ss.T(Fl.Val.is_term(c)), o: Gc.Alt({d == Fl.Val.nil{} : Fl.Val}, {Re.List.tree(d, Re.Tree.of(c), Re.Tree.of(d)) == Rk.List.cell(Re.Tree.of(c), Re.Tree.of(d)) : Gc.Tree})) ->
   {Nt.Test.run(Nt.Test.nil{}, Sv.Tree.word(Re.List.tree(d, Re.Tree.of(c), Re.Tree.of(d)), j), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
   match o:
     case Inl{e}:
@@ -134,7 +134,7 @@ def end.con(+c: Fl.Val, +d: Fl.Val, +j: Nat, term: Ss.T(Fl.Val.is_term(c)), o: G
       %Equal.sym(Gc.Tree, Re.List.tree(d, Re.Tree.of(c), Re.Tree.of(d)), Rk.List.cell(Re.Tree.of(c), Re.Tree.of(d)), e) : {Nt.Test.run(Nt.Test.nil{}, Sv.Tree.word(_, j), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}
       {==}
 
-def end.case(b: Fl.Val, +j: Nat, +x: Gc.Tree, +y: Gc.Tree, +good: Ss.T(Re.Val.is_good(b, Re.Place.value{}))) -> End.is(b, j, x, y):
+def end.case(b: Fl.Val, +j: Sv.Ad, +x: Gc.Tree, +y: Gc.Tree, +good: Ss.T(Re.Val.is_good(b, Re.Place.value{}))) -> End.is(b, j, x, y):
   match b:
     case Fl.Val.nil{}:
       Inl{{==}}
@@ -177,7 +177,7 @@ def cons.test(+n: Nat, +b: Bool, +h: Ss.Here, +v: Nt.Wd, +w: Nt.Wd, +fs: List<&2
   {Nt.Ins.run(n, Cons.code(), [v, w], Ss.Here.state(h), fs) == Nt.Ins.run(n, Sr.Pick(b, Nt.Ins.ret{Rt.L(0n)}, Cons.cell()), [v, w], Ss.Here.state(h), fs) : Nt.Res}:
   Sr.run.if(n, b, Nt.Test.nil{}, Rt.L(1n), Sl.Exp.any(), Nt.Ins.ret{Rt.L(0n)}, Cons.cell(), [v, w], Ss.Here.state(h), fs, Rk.test.one(h, Nt.Test.nil{}, Rt.L(1n), [v, w], w, b, Rk.exp.loc(h, 1n, [v, w], w, {==}), t))
 
-def cons.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 2n), +a: Fl.Val, +b: Fl.Val, +v: Nt.Wd, +w: Nt.Wd, +one: Ss.Here.holds(h, Re.Tree.of(a), v), +two: Ss.Here.holds(h, Re.Tree.of(b), w), +n: Nat, +j: Nat,
+def cons.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 2n), +a: Fl.Val, +b: Fl.Val, +v: Nt.Wd, +w: Nt.Wd, +one: Ss.Here.holds(h, Re.Tree.of(a), v), +two: Ss.Here.holds(h, Re.Tree.of(b), w), +n: Nat, +j: Sv.Ad,
   +ew: {w == Sv.Tree.word(Re.Tree.of(b), j) : Nt.Wd}, o: End.is(b, j, Re.Tree.of(a), Re.Tree.of(b))) -> Ss.Gives(x, 2n, h, Re.List.tree(b, Re.Tree.of(a), Re.Tree.of(b)), Nt.Ins.run(n, Cons.code(), [v, w], Ss.Here.state(h), Ss.Fix.fs(x))):
   match o:
     case Inl{+e}:
@@ -195,7 +195,7 @@ def cons.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(
           Equal.sym(Gc.Tree, Re.List.tree(b, Re.Tree.of(a), Re.Tree.of(b)), Rk.List.cell(Re.Tree.of(a), Re.Tree.of(b)), tree), +w2 => {==}))
 
 def cons.run(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 2n), +a: Fl.Val, +b: Fl.Val, +v: Nt.Wd, +w: Nt.Wd, +one: Ss.Here.holds(h, Re.Tree.of(a), v), +two: Ss.Here.holds(h, Re.Tree.of(b), w), +n: Nat,
-  +good: Ss.T(Re.Val.is_good(b, Re.Place.value{})), e: Hp.Ex(Nat, j => {w == Sv.Tree.word(Re.Tree.of(b), j) : Nt.Wd})) -> Ss.Gives(x, 2n, h, Re.Tree.of(Fl.Val.con{a, b}), Ss.Helper.run(x, n, Sl.Rt.cons(), [v, w], h)):
+  +good: Ss.T(Re.Val.is_good(b, Re.Place.value{})), e: Hp.Ex(Sv.Ad, j => {w == Sv.Tree.word(Re.Tree.of(b), j) : Nt.Wd})) -> Ss.Gives(x, 2n, h, Re.Tree.of(Fl.Val.con{a, b}), Ss.Helper.run(x, n, Sl.Rt.cons(), [v, w], h)):
   (+j, ew) = e
   Rk.gives.eq(x, 2n, h, Re.Tree.of(Fl.Val.con{a, b}), Ss.Helper.run(x, n, Sl.Rt.cons(), [v, w], h), Nt.Ins.run(n, Cons.code(), [v, w], Ss.Here.state(h), Ss.Fix.fs(x)),
     Rk.fn.run(n, Nt.Fn.rt{Sl.Rt.cons()}, 2n, Cons.code(), [v, w], Ss.Here.state(h), Ss.Fix.fs(x), cons.found(x), {==}), cons.of(x, fine, h, live, room, a, b, v, w, one, two, n, j, ew, end.case(b, j, Re.Tree.of(a), Re.Tree.of(b), good)))

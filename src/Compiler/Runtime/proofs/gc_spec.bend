@@ -141,6 +141,8 @@ def Wd.is_plain(w: Nt.Wd) -> Bool:
       False{}
     case Nt.Wd.raw{_}:
       False{}
+    case Nt.Wd.flat{_, _}:
+      False{}
     case _:
       True{}
 
@@ -419,12 +421,12 @@ def Regs.room(r: Regs, a: Nat) -> Data:
       Le(Nat.add(a, hp), lim)
 
 # e is an end of a collection from the state s, for the trees xs and a words of
-# room: the words hold these trees, and there is the room
+# room: the words hold these trees, and there is the room. The memory of arrays stays
 def End.is(+y: Rt.Layout, e: End, +xs: Tree, +a: Nat, +q: Lim, +s: Nt.State) -> Data:
   match e:
     case End.goes{ws, +t, +r, +new, +old}:
       And(Heap(y, t, r, new, old), And(Holds.all(xs, State.mem(t), new, old, ws), And(Regs.room(r, a),
-        And({State.max(t) == State.max(s) : Nat}, Lim.fits(y, q, t, r)))))
+        And({State.max(t) == State.max(s) : Nat}, And({Nt.Mem.get(State.mem(t), Nt.Flat.at()) == Nt.Mem.get(State.mem(s), Nt.Flat.at()) : Nt.Wd}, Lim.fits(y, q, t, r))))))
     case End.full{t}:
       Lim.passed(y, q, s, t)
 

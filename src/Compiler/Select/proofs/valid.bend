@@ -19,9 +19,10 @@ def Le(a: Nat, b: Nat) -> Data:
 
 # how many calls each function of the runtime may be in
 def Depths() -> List<&2, Nat>:
-  [5n, 2n, 0n, 0n, 14n, 14n, 14n, 0n, 0n, 0n, 1n, 2n, 0n, 1n, 1n, 3n, 1n, 3n, 0n, 1n, 0n, 14n, 14n, 4n, 14n, 14n, 14n, 5n, 4n, 4n, 3n, 2n,
+  [6n, 3n, 1n, 0n, 14n, 14n, 14n, 0n, 0n, 0n, 1n, 2n, 0n, 1n, 1n, 3n, 1n, 3n, 0n, 2n, 0n, 14n, 14n, 4n, 14n, 14n, 14n, 6n, 5n, 5n, 4n, 3n,
     14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 0n, 0n,
-    14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 0n, 0n, 0n]
+    14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n, 14n,
+    0n, 0n, 0n, 0n, 0n, 0n, 2n, 0n, 2n, 1n, 0n, 1n, 2n, 2n, 0n]
 
 # the expression e, in a code that has bound n locals
 def Exp.ok(e: Nt.Exp, +n: Nat) -> Data:
@@ -75,6 +76,12 @@ def Ins.ok(c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>) -> Data:
     case Nt.Ins.put{a, x, e, d}:
       K.P2(Exp.ok(a, n), K.P2(Exp.ok(x, n), K.P2(Exp.ok(e, n), Ins.ok(d, n, fs))))
     case Nt.Ins.grow{e, d}:
+      K.P2(Exp.ok(e, n), Ins.ok(d, 1n+n, fs))
+    case Nt.Ins.flat_get{e, d}:
+      K.P2(Exp.ok(e, n), Ins.ok(d, 1n+n, fs))
+    case Nt.Ins.flat_set{a, e, d}:
+      K.P2(Exp.ok(a, n), K.P2(Exp.ok(e, n), Ins.ok(d, n, fs)))
+    case Nt.Ins.flat_grow{e, d}:
       K.P2(Exp.ok(e, n), Ins.ok(d, 1n+n, fs))
     case Nt.Ins.jump{f, +es}:
       K.P2(Exps.ok(es, n), T(Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es))))
@@ -184,6 +191,16 @@ def ins.valid(c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, h: Ins.ok(c, n, fs)) ->
       both(t1 && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(d, n, fs, Depths(), Nt.Call.limit()),
         both(t1, Nt.Exp.is_valid(e, n), both(Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(y, n), exp.valid(x, n, a), exp.valid(y, n, b)), exp.valid(e, n, c2)), ins.valid(d, n, fs, d2))
     case Nt.Ins.grow{+e, +d}:
+      (a, b) = h
+      both(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(d, 1n+n, fs, Depths(), Nt.Call.limit()), exp.valid(e, n, a), ins.valid(d, 1n+n, fs, b))
+    case Nt.Ins.flat_get{+e, +d}:
+      (a, b) = h
+      both(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(d, 1n+n, fs, Depths(), Nt.Call.limit()), exp.valid(e, n, a), ins.valid(d, 1n+n, fs, b))
+    case Nt.Ins.flat_set{+x, +e, +d}:
+      (a, (b, c2)) = h
+      both(Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(d, n, fs, Depths(), Nt.Call.limit()),
+        both(Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(e, n), exp.valid(x, n, a), exp.valid(e, n, b)), ins.valid(d, n, fs, c2))
+    case Nt.Ins.flat_grow{+e, +d}:
       (a, b) = h
       both(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(d, 1n+n, fs, Depths(), Nt.Call.limit()), exp.valid(e, n, a), ins.valid(d, 1n+n, fs, b))
     case Nt.Ins.jump{+f, +es}:

@@ -60,41 +60,17 @@ def fn.eq(f: Nt.Fn, g: Nt.Fn, h: T(Nt.Fn.is_eq(f, g))) -> {f == g : Nt.Fn}:
 # Lists of functions and of blocks
 # --------------------------------
 
-def funs.app(as: List<&2, Fl.Block>, +bs: List<&2, Fl.Block>) ->
-  {Sl.Blocks.funs(List.append(&2, Fl.Block, as, bs)) == List.append(&2, Nt.Fun, Sl.Blocks.funs(as), Sl.Blocks.funs(bs)) : List<&2, Nt.Fun>}:
-  match as:
-    case Nil{}:
-      {==}
-    case Con{+a, +rest}:
-      Equal.cong(List<&2, Nt.Fun>, List<&2, Nt.Fun>, l => Con{Sl.Block.fun(a), l}, Sl.Blocks.funs(List.append(&2, Fl.Block, rest, bs)),
-        List.append(&2, Nt.Fun, Sl.Blocks.funs(rest), Sl.Blocks.funs(bs)), funs.app(rest, bs))
-
-def native.funs(ps: List<&2, Fs.Part>) -> {Nt.Parts.funs(Sp.Parts.native(ps)) == Sl.Blocks.funs(Fs.Parts.blocks(ps)) : List<&2, Nt.Fun>}:
-  match ps:
-    case Nil{}:
-      {==}
-    case Con{Fs.Part{_, +bs}, +rest}:
-      %Equal.sym(List<&2, Nt.Fun>, Sl.Blocks.funs(List.append(&2, Fl.Block, bs, Fs.Parts.blocks(rest))),
-        List.append(&2, Nt.Fun, Sl.Blocks.funs(bs), Sl.Blocks.funs(Fs.Parts.blocks(rest))), funs.app(bs, Fs.Parts.blocks(rest))) :
-        {List.append(&2, Nt.Fun, Sl.Blocks.funs(bs), Nt.Parts.funs(Sp.Parts.native(rest))) == _ : List<&2, Nt.Fun>}
-      Equal.cong(List<&2, Nt.Fun>, List<&2, Nt.Fun>, l => List.append(&2, Nt.Fun, Sl.Blocks.funs(bs), l), Nt.Parts.funs(Sp.Parts.native(rest)),
-        Sl.Blocks.funs(Fs.Parts.blocks(rest)), native.funs(rest))
+def Prog.whole(r: List<&2, Nt.Fun>, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> List<&2, Nt.Fun>:
+  List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, r, Sl.Home.funs(st)), Nt.Parts.funs(Sp.Parts.native(ps)))
 
 # the functions of the program that starts with the blocks st and has the parts ps, for
 # any layout y of the memory
 def Prog.funs(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> List<&2, Nt.Fun>:
-  List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.funs(st)), Nt.Parts.funs(Sp.Parts.native(ps)))
+  Prog.whole(Rt.Runtime.funs.of(y), st, ps)
 
 # the blocks that the program does not have from the runtime
 def Prog.own(st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> List<&2, Fl.Block>:
   List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps))
-
-def prog.funs(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) ->
-  {Prog.funs(y, st, ps) == List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.funs(Prog.own(st, ps))) : List<&2, Nt.Fun>}:
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Blocks.funs(Prog.own(st, ps)), List.append(&2, Nt.Fun, Sl.Blocks.funs(st), Sl.Blocks.funs(Fs.Parts.blocks(ps))), funs.app(st, Fs.Parts.blocks(ps))) :
-    {Prog.funs(y, st, ps) == List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), _) : List<&2, Nt.Fun>}
-  %native.funs(ps) : {Prog.funs(y, st, ps) == List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), List.append(&2, Nt.Fun, Sl.Blocks.funs(st), _)) : List<&2, Nt.Fun>}
-  K.app.assoc(Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.funs(st), Nt.Parts.funs(Sp.Parts.native(ps)))
 
 # Finding
 # -------
@@ -155,30 +131,6 @@ def block.at(b: Fl.Block, +g: Nt.Fn) -> {Nt.Fun.is_at(Sl.Block.fun(b), g) == Fl.
     case Fl.Block{+f, Fl.Way.frame{}, +n, +c}:
       gen.at(Sl.Code.gen(c, Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n), f, 2n, g)
 
-def Maybe.fun(b: Maybe<&2, Fl.Block>) -> Maybe<&2, Nt.Fun>:
-  match b:
-    case Some{x}:
-      Some{Sl.Block.fun(x)}
-    case None{}:
-      None{}
-
-def find.map.if(hit: Bool, +b: Fl.Block, +x: Maybe<&2, Fl.Block>, +z: Maybe<&2, Nt.Fun>, e: {z == Maybe.fun(x) : Maybe<&2, Nt.Fun>}) ->
-  {Nt.Fun.find.if(hit, Sl.Block.fun(b), _ => z) == Maybe.fun(Fl.Block.find.if(hit, b, _ => x)) : Maybe<&2, Nt.Fun>}:
-  match hit:
-    case True{}:
-      {==}
-    case False{}:
-      e
-
-def find.map(bs: List<&2, Fl.Block>, +f: Nt.Fn) -> {Nt.Fun.find(Sl.Blocks.funs(bs), f) == Maybe.fun(Fl.Block.find(bs, f)) : Maybe<&2, Nt.Fun>}:
-  match bs:
-    case Nil{}:
-      {==}
-    case Con{+b, +rest}:
-      %Equal.sym(Bool, Nt.Fun.is_at(Sl.Block.fun(b), f), Fl.Block.is_at(b, f), block.at(b, f)) :
-        {Nt.Fun.find.if(_, Sl.Block.fun(b), _ => Nt.Fun.find(Sl.Blocks.funs(rest), f)) == Maybe.fun(Fl.Block.find.if(Fl.Block.is_at(b, f), b, _ => Fl.Block.find(rest, f))) : Maybe<&2, Nt.Fun>}
-      find.map.if(Fl.Block.is_at(b, f), b, Fl.Block.find(rest, f), Nt.Fun.find(Sl.Blocks.funs(rest), f), find.map(rest, f))
-
 # The names of the program's own blocks
 # -------------------------------------
 
@@ -188,14 +140,14 @@ def Fn.is_own(f: Nt.Fn) -> Bool:
     case Nt.Fn.def{_, _, _}:
       True{}
     case Nt.Fn.rt{u}:
-      Nat.is_le(72n, u)
+      Nat.is_le(84n, u)
 
 def own.next(h: Nt.Home, +u: Nat, l: T(Fn.is_own(Nt.Home.fn(h, u)))) -> T(Fn.is_own(Nt.Home.fn(h, 1n+u))):
   match h:
     case Nt.Home.def{_, _}:
       {==}
     case Nt.Home.rt{}:
-      K.le.succ(72n, u, l)
+      K.le.succ(84n, u, l)
 
 def Name.of(b: Fl.Block) -> Nt.Fn:
   match b:
@@ -307,7 +259,7 @@ def in.find(bs: List<&2, Fl.Block>, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +x: Fl.Blo
 def rt.in(+y: Rt.Layout) -> All.in(Prog.rt(), Rt.Runtime.funs.of(y)):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))
 
-def rt.none.of(+j: Nat, +y: Rt.Layout) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{Nat.add(72n, j)}) == None{} : Maybe<&2, Nt.Fun>}:
+def rt.none.of(+j: Nat, +y: Rt.Layout) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{Nat.add(84n, j)}) == None{} : Maybe<&2, Nt.Fun>}:
   {==}
 
 def rt.none(f: Nt.Fn, +y: Rt.Layout, h: T(Fn.is_own(f))) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), f) == None{} : Maybe<&2, Nt.Fun>}:
@@ -315,43 +267,9 @@ def rt.none(f: Nt.Fn, +y: Rt.Layout, h: T(Fn.is_own(f))) -> {Nt.Fun.find(Rt.Runt
     case Nt.Fn.def{_, _, _}:
       {==}
     case Nt.Fn.rt{+u}:
-      %K.le.sub(72n, u, h) : {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{_}) == None{} : Maybe<&2, Nt.Fun>}
-      rt.none.of(Nat.sub(u, 72n), y)
+      %K.le.sub(84n, u, h) : {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{_}) == None{} : Maybe<&2, Nt.Fun>}
+      rt.none.of(Nat.sub(u, 84n), y)
 
-# All blocks
-# ----------
-
-def found.by(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +f: Nt.Fn, +z: Maybe<&2, Nt.Fun>,
-  h: {Maybe.or(&2, Nt.Fun, Nt.Fun.find(Rt.Runtime.funs.of(y), f), Maybe.fun(Fl.Block.find(Prog.own(st, ps), f))) == z : Maybe<&2, Nt.Fun>}) ->
-  {Nt.Fun.find(Prog.funs(y, st, ps), f) == z : Maybe<&2, Nt.Fun>}:
-  +r = Rt.Runtime.funs.of(y)
-  +own = Sl.Blocks.funs(Prog.own(st, ps))
-  %Equal.sym(List<&2, Nt.Fun>, Prog.funs(y, st, ps), List.append(&2, Nt.Fun, r, own), prog.funs(y, st, ps)) : {Nt.Fun.find(_, f) == z : Maybe<&2, Nt.Fun>}
-  %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(List.append(&2, Nt.Fun, r, own), f), Maybe.or(&2, Nt.Fun, Nt.Fun.find(r, f), Nt.Fun.find(own, f)), fun.app(r, own, f)) :
-    {_ == z : Maybe<&2, Nt.Fun>}
-  %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(own, f), Maybe.fun(Fl.Block.find(Prog.own(st, ps), f)), find.map(Prog.own(st, ps), f)) :
-    {Maybe.or(&2, Nt.Fun, Nt.Fun.find(r, f), _) == z : Maybe<&2, Nt.Fun>}
-  h
-
-def found.if(m: Maybe<&2, Fl.Block>, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, named: Named(st, ps), +f: Nt.Fn, +x: Fl.Block,
-  e: {Fl.Block.find(Prog.rt(), f) == m : Maybe<&2, Fl.Block>}, +g: {Maybe.or(&2, Fl.Block, m, Fl.Block.find(Prog.own(st, ps), f)) == Some{x} : Maybe<&2, Fl.Block>}) ->
-  {Maybe.or(&2, Nt.Fun, Nt.Fun.find(Rt.Runtime.funs.of(y), f), Maybe.fun(Fl.Block.find(Prog.own(st, ps), f))) == Some{Sl.Block.fun(x)} : Maybe<&2, Nt.Fun>}:
-  match m:
-    case Some{+b}:
-      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(Rt.Runtime.funs.of(y), f), Some{Sl.Block.fun(b)}, in.find(Prog.rt(), Rt.Runtime.funs.of(y), f, b, rt.in(y), e)) :
-        {Maybe.or(&2, Nt.Fun, _, Maybe.fun(Fl.Block.find(Prog.own(st, ps), f))) == Some{Sl.Block.fun(x)} : Maybe<&2, Nt.Fun>}
-      Equal.cong(Fl.Block, Maybe<&2, Nt.Fun>, c => Some{Sl.Block.fun(c)}, b, x, K.some.inj(Fl.Block, b, x, g))
-    case None{}:
-      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(Rt.Runtime.funs.of(y), f), None{}, rt.none(f, y, own.found(st, ps, named, f, x, g))) :
-        {Maybe.or(&2, Nt.Fun, _, Maybe.fun(Fl.Block.find(Prog.own(st, ps), f))) == Some{Sl.Block.fun(x)} : Maybe<&2, Nt.Fun>}
-      Equal.cong(Maybe<&2, Fl.Block>, Maybe<&2, Nt.Fun>, c => Maybe.fun(c), Fl.Block.find(Prog.own(st, ps), f), Some{x}, g)
-
-# the function of a block of the program is in the program
-def found(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, named: Named(st, ps), +f: Nt.Fn, +x: Fl.Block,
-  g: {Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), f) == Some{x} : Maybe<&2, Fl.Block>}) -> {Nt.Fun.find(Prog.funs(y, st, ps), f) == Some{Sl.Block.fun(x)} : Maybe<&2, Nt.Fun>}:
-  found.by(y, st, ps, f, Some{Sl.Block.fun(x)}, found.if(Fl.Block.find(Prog.rt(), f), y, st, ps, named, f, x, {==},
-    (%block.app(Prog.rt(), Prog.own(st, ps), f) : {_ == Some{x} : Maybe<&2, Fl.Block>};
-     %prog.blocks(st, ps) : {Fl.Block.find(_, f) == Some{x} : Maybe<&2, Fl.Block>}; g)))
 
 # a jump to a block of the program finds a function that takes its words
 def fun.takes(b: Bool, c: Nt.Ins, h: T(b)) -> T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code.if(b, c))):
@@ -384,17 +302,3 @@ def block.takes(b: Fl.Block, +m: Nat, h: T(Fs.Block.takes(Some{b}, m))) -> T(May
       K.ff(T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Block.fun(Fl.Block{f, Fl.Way.exp{}, n, c})}, 1n+m))), h)
     case Fl.Block{+f, Fl.Way.frame{}, +n, +c}:
       K.ff(T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Block.fun(Fl.Block{f, Fl.Way.frame{}, n, c})}, 1n+m))), h)
-
-def jump.if(b: Maybe<&2, Fl.Block>, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, named: Named(st, ps), +f: Nt.Fn, +m: Nat,
-  e: {Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), f) == b : Maybe<&2, Fl.Block>}, h: T(Fs.Block.takes(b, m))) -> T(Nt.Fun.is_in(Prog.funs(y, st, ps), f, 1n+m)):
-  match b:
-    case Some{+x}:
-      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(Prog.funs(y, st, ps), f), Some{Sl.Block.fun(x)}, found(y, st, ps, named, f, x, e)) : T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(_, 1n+m)))
-      block.takes(x, m, h)
-    case None{}:
-      K.ff(T(Nt.Fun.is_in(Prog.funs(y, st, ps), f, 1n+m)), h)
-
-# LAW: a jump of a block names a function that takes its values and the frame
-def jump.in(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, named: Named(st, ps), +f: Nt.Fn, +m: Nat,
-  h: T(Fs.Block.takes(Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), f), m))) -> T(Nt.Fun.is_in(Prog.funs(y, st, ps), f, 1n+m)):
-  jump.if(Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), f), y, st, ps, named, f, m, {==}, h)

@@ -87,6 +87,10 @@ def same(v: Nt.Wd, -w: Nt.Wd, e: {Nt.Wd.fit(v) == Some{w} : Maybe<&2, Nt.Wd>}) -
       it(Nt.Nat.fits8(a) && Nt.Nat.fits(c), Nt.Wd.slot{a, c}, w, take(Nt.Nat.fits8(a) && Nt.Nat.fits(c), Nt.Wd.slot{a, c}, w, e))
     case Nt.Wd.raw{_}:
       e
+    case Nt.Wd.flat{_, _}:
+      e
+    case Nt.Wd.arr{+ax, +sx, +kx}:
+      it(Nt.Nat.fits8(ax) && Nt.Flat.fits(sx, kx), Nt.Wd.arr{ax, sx, kx}, w, take(Nt.Nat.fits8(ax) && Nt.Flat.fits(sx, kx), Nt.Wd.arr{ax, sx, kx}, w, e))
 
 def calc.if(c: Maybe<&2, Nt.Wd>, +w: Nt.Wd, e: {Maybe.bind(&2, Nt.Wd, Nt.Wd, c, x => Nt.Wd.fit(x)) == Some{w} : Maybe<&2, Nt.Wd>}) -> K.P2({c == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}):
   match c:

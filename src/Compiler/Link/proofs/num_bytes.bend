@@ -119,7 +119,7 @@ def four.app(+a: Bs(), +b: Bs(), +c: Bs(), +d: Bs(), +x: Bs(), +y: Bs(), +s: Bs(
 # FACT: the sections up to the entries of the table, then s
 def table.app(+n: Nat, +alloc: Nat, +run: Nat, +z: Nat, +s: Bs()) -> {Then(Md.Module.table(n, alloc, run, z, Nil{}), s) == Md.Module.table(n, alloc, run, z, s) : Bs()}:
   +m = Nat.add(5n, Nat.add(Ob.Uleb.size(n), z))
-  four.app(By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), By.Puts([1, 0], By.Uleb.nat(Rt.Start.pages(), Nil{})), Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Exports.content(alloc, run),
+  four.app(By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Exports.content(alloc, run),
     By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, Nil{})))), By.Put(9, By.Uleb.nat(m, By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, s)))), s, last.app(m, n, s))
 
 # Sizes of numbers

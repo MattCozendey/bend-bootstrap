@@ -290,6 +290,12 @@ def Code.size(xs: List<&2, Em.Instr>) -> Nat:
       3n+Code.size(rest)
     case Con{Em.Instr.grow{}, rest}:
       2n+Code.size(rest)
+    case Con{Em.Instr.flat_load{}, rest}:
+      4n+Code.size(rest)
+    case Con{Em.Instr.flat_store{}, rest}:
+      4n+Code.size(rest)
+    case Con{Em.Instr.flat_grow{}, rest}:
+      2n+Code.size(rest)
 
 # how often it names a label
 def Code.labs(xs: List<&2, Em.Instr>) -> Nat:
@@ -475,6 +481,32 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
       +o2 = Ob.Out.byte(0, o1)
       more.next(o, o1, Ob.Out.code(rest, o2), 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(64, o),
         more.next(o1, o2, Ob.Out.code(rest, o2), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o1),
+        code.more(rest, o2)))
+    case Con{Em.Instr.flat_load{}, +rest}:
+      +o1 = Ob.Out.byte(41, o)
+      +o2 = Ob.Out.byte(67, o1)
+      +o3 = Ob.Out.byte(1, o2)
+      +o4 = Ob.Out.byte(0, o3)
+      more.next(o, o1, Ob.Out.code(rest, o4), 1n, 0n, 3n+Code.size(rest), Code.labs(rest), byte.more(41, o),
+        more.next(o1, o2, Ob.Out.code(rest, o4), 1n, 0n, 2n+Code.size(rest), Code.labs(rest), byte.more(67, o1),
+        more.next(o2, o3, Ob.Out.code(rest, o4), 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(1, o2),
+        more.next(o3, o4, Ob.Out.code(rest, o4), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o3),
+        code.more(rest, o4)))))
+    case Con{Em.Instr.flat_store{}, +rest}:
+      +o1 = Ob.Out.byte(55, o)
+      +o2 = Ob.Out.byte(67, o1)
+      +o3 = Ob.Out.byte(1, o2)
+      +o4 = Ob.Out.byte(0, o3)
+      more.next(o, o1, Ob.Out.code(rest, o4), 1n, 0n, 3n+Code.size(rest), Code.labs(rest), byte.more(55, o),
+        more.next(o1, o2, Ob.Out.code(rest, o4), 1n, 0n, 2n+Code.size(rest), Code.labs(rest), byte.more(67, o1),
+        more.next(o2, o3, Ob.Out.code(rest, o4), 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(1, o2),
+        more.next(o3, o4, Ob.Out.code(rest, o4), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o3),
+        code.more(rest, o4)))))
+    case Con{Em.Instr.flat_grow{}, +rest}:
+      +o1 = Ob.Out.byte(64, o)
+      +o2 = Ob.Out.byte(1, o1)
+      more.next(o, o1, Ob.Out.code(rest, o2), 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(64, o),
+        more.next(o1, o2, Ob.Out.code(rest, o2), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(1, o1),
         code.more(rest, o2)))
 
 # Functions

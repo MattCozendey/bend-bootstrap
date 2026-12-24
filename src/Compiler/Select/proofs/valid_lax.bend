@@ -138,6 +138,10 @@ def wd.num(w: Nt.Wd, e: V.T(Wd.is_num(w)), g: Nums.fit(Wd.nums(w))) -> V.T(Nt.Wd
       K.ff(V.T(Nt.Wd.is_const(Nt.Wd.opq{})), e)
     case Nt.Wd.nil{}:
       K.ff(V.T(Nt.Wd.is_const(Nt.Wd.nil{})), e)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.arr{a, s, k})), e)
+    case Nt.Wd.flat{+ws, +pages}:
+      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.flat{ws, pages})), e)
     case Nt.Wd.nat{+n}:
       K.ff(V.T(Nt.Wd.is_const(Nt.Wd.nat{n})), e)
     case Nt.Wd.word{+n, +x}:
@@ -239,6 +243,12 @@ def Ins.lax(c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: N
       Exp.lax(a, n) && Exp.lax(x, n) && Exp.lax(e, n) && Ins.lax(c, n, fs, ds, d)
     case Nt.Ins.grow{e, c}:
       Exp.lax(e, n) && Ins.lax(c, 1n+n, fs, ds, d)
+    case Nt.Ins.flat_get{e, c}:
+      Exp.lax(e, n) && Ins.lax(c, 1n+n, fs, ds, d)
+    case Nt.Ins.flat_set{a, e, c}:
+      Exp.lax(a, n) && Exp.lax(e, n) && Ins.lax(c, n, fs, ds, d)
+    case Nt.Ins.flat_grow{e, c}:
+      Exp.lax(e, n) && Ins.lax(c, 1n+n, fs, ds, d)
     case Nt.Ins.jump{+f, +es}:
       Exps.lax(es, n) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)) && Nat.is_le(Nt.Fn.depth(f, ds), d)
     case Nt.Ins.goto{e, +es}:
@@ -267,6 +277,12 @@ def Ins.nums(c: Nt.Ins) -> List<&2, Nat>:
     case Nt.Ins.put{a, x, e, c}:
       List.append(&2, Nat, Exp.nums(a), List.append(&2, Nat, Exp.nums(x), List.append(&2, Nat, Exp.nums(e), Ins.nums(c))))
     case Nt.Ins.grow{e, c}:
+      List.append(&2, Nat, Exp.nums(e), Ins.nums(c))
+    case Nt.Ins.flat_get{e, c}:
+      List.append(&2, Nat, Exp.nums(e), Ins.nums(c))
+    case Nt.Ins.flat_set{a, e, c}:
+      List.append(&2, Nat, Exp.nums(a), List.append(&2, Nat, Exp.nums(e), Ins.nums(c)))
+    case Nt.Ins.flat_grow{e, c}:
       List.append(&2, Nat, Exp.nums(e), Ins.nums(c))
     case Nt.Ins.jump{_, es}:
       Exps.nums(es)
@@ -367,6 +383,25 @@ def ins.strict(c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d
       +s3 = s2 && Nt.Exp.is_valid(e, n)
       V.both(s3, Nt.Ins.is_valid(c, n, fs, ds, d), V.both(s2, Nt.Exp.is_valid(e, n), V.both(s1, Nt.Exp.is_valid(x, n), exp.strict(a, n, K.and.l(a1, Exp.lax(x, n), h2), nums.fst(Exp.nums(a), List.append(&2, Nat, Exp.nums(x), List.append(&2, Nat, Exp.nums(e), Ins.nums(c))), g)), exp.strict(x, n, K.and.r(a1, Exp.lax(x, n), h2), nums.fst(Exp.nums(x), List.append(&2, Nat, Exp.nums(e), Ins.nums(c)), g1))), exp.strict(e, n, K.and.r(a2, Exp.lax(e, n), h3), nums.fst(Exp.nums(e), Ins.nums(c), g2))), ins.strict(c, n, fs, ds, d, K.and.r(a3, Ins.lax(c, n, fs, ds, d), h), g3))
     case Nt.Ins.grow{+e, +c}:
+      +a1 = Exp.lax(e, n)
+      +g1 = nums.snd(Exp.nums(e), Ins.nums(c), g)
+      +s1 = Nt.Exp.is_valid(e, n)
+      V.both(s1, Nt.Ins.is_valid(c, 1n+n, fs, ds, d), exp.strict(e, n, K.and.l(a1, Ins.lax(c, 1n+n, fs, ds, d), h), nums.fst(Exp.nums(e), Ins.nums(c), g)), ins.strict(c, 1n+n, fs, ds, d, K.and.r(a1, Ins.lax(c, 1n+n, fs, ds, d), h), g1))
+    case Nt.Ins.flat_get{+e, +c}:
+      +a1 = Exp.lax(e, n)
+      +g1 = nums.snd(Exp.nums(e), Ins.nums(c), g)
+      +s1 = Nt.Exp.is_valid(e, n)
+      V.both(s1, Nt.Ins.is_valid(c, 1n+n, fs, ds, d), exp.strict(e, n, K.and.l(a1, Ins.lax(c, 1n+n, fs, ds, d), h), nums.fst(Exp.nums(e), Ins.nums(c), g)), ins.strict(c, 1n+n, fs, ds, d, K.and.r(a1, Ins.lax(c, 1n+n, fs, ds, d), h), g1))
+    case Nt.Ins.flat_set{+a, +e, +c}:
+      +a1 = Exp.lax(a, n)
+      +a2 = a1 && Exp.lax(e, n)
+      +h2 = K.and.l(a2, Ins.lax(c, n, fs, ds, d), h)
+      +g1 = nums.snd(Exp.nums(a), List.append(&2, Nat, Exp.nums(e), Ins.nums(c)), g)
+      +g2 = nums.snd(Exp.nums(e), Ins.nums(c), g1)
+      +s1 = Nt.Exp.is_valid(a, n)
+      +s2 = s1 && Nt.Exp.is_valid(e, n)
+      V.both(s2, Nt.Ins.is_valid(c, n, fs, ds, d), V.both(s1, Nt.Exp.is_valid(e, n), exp.strict(a, n, K.and.l(a1, Exp.lax(e, n), h2), nums.fst(Exp.nums(a), List.append(&2, Nat, Exp.nums(e), Ins.nums(c)), g)), exp.strict(e, n, K.and.r(a1, Exp.lax(e, n), h2), nums.fst(Exp.nums(e), Ins.nums(c), g1))), ins.strict(c, n, fs, ds, d, K.and.r(a2, Ins.lax(c, n, fs, ds, d), h), g2))
+    case Nt.Ins.flat_grow{+e, +c}:
       +a1 = Exp.lax(e, n)
       +g1 = nums.snd(Exp.nums(e), Ins.nums(c), g)
       +s1 = Nt.Exp.is_valid(e, n)

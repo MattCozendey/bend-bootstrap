@@ -161,6 +161,11 @@ type Wd is Data:
   # an address and a number
   Wd.adr{a: Nat}
   Wd.num{n: Nat}
+  # 2^k elements of a flat array from the element s on, as the version at the address a of
+  # the memory of arrays has them; and that memory, with its pages, which only the word 1 of
+  # the memory can be
+  Wd.arr{a: Nat, s: Nat, k: Nat}
+  Wd.flat{ws: List<&2, Wd>, pages: Nat}
   # an address of bytes and how many there are: what a run gives the host
   Wd.slot{a: Nat, n: Nat}
   # eight bytes of the host, of which these are the first ones; with none, any
@@ -182,6 +187,8 @@ def Wd.is_data(w: Wd) -> Bool:
     case Wd.word{_, _}:
       True{}
     case Wd.u32{_}:
+      True{}
+    case Wd.arr{_, _, _}:
       True{}
     case _:
       False{}
@@ -253,6 +260,8 @@ type Test is Data:
   Test.ptr{}
   Test.data{}
   Test.fwd{}
+  # x is a flat array
+  Test.arr{}
 
 # an operation on the words x and y; some use only x
 type Op is Data:
@@ -294,6 +303,16 @@ type Op is Data:
   Op.words{}
   # the address x of y bytes
   Op.slot{}
+  # the two halves of the flat array x; its first element; how many it has, a U32
+  Op.left{}
+  Op.right{}
+  Op.from{}
+  Op.count{}
+  # the version at the address x, of y elements; the number that the U32 x is; x * y of
+  # two numbers
+  Op.arr{}
+  Op.num{}
+  Op.mul{}
 
 # an expression: it changes nothing
 type Exp is Data:
@@ -329,6 +348,10 @@ type Ins is Data:
   Ins.put{a: Exp, x: Exp, e: Exp, c: Ins}
   # add so many pages to the memory; bind the number of pages before, or none
   Ins.grow{e: Exp, c: Ins}
+  # the same for the memory of arrays: bind the word at the address e; put e at the address a
+  Ins.flat_get{e: Exp, c: Ins}
+  Ins.flat_set{a: Exp, e: Exp, c: Ins}
+  Ins.flat_grow{e: Exp, c: Ins}
   # go on with the function f, or with the one that the word i names, which
   # traps when it takes another number of words
   Ins.jump{f: Fn, es: List<&2, Exp>}
@@ -596,6 +619,8 @@ def Wd.sort(w: Wd) -> Sort:
     case Wd.slot{_, _}:
       Sort.other{}
     case Wd.raw{_}:
+      Sort.raw{}
+    case Wd.flat{_, _}:
       Sort.raw{}
     case _:
       Sort.value{}
@@ -906,6 +931,8 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{Nat.is_lt(a, b)}
     case Test.lt{} _ _:
       None{}
+    case Test.is_ctor{} Wd.arr{_, _, _} _:
+      Some{True{}}
     case Test.is_ctor{} w _:
       Some{Maybe.is_some(&2, List<&2, Word(8n)>, Wd.label(w))}
     case Test.ctor{k} w _:
@@ -964,8 +991,67 @@ def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
       Some{Wd.is_data(w)}
     case Test.fwd{} Wd.fwd{_} _:
       Some{True{}}
+    case Test.arr{} Wd.arr{_, _, _} _:
+      Some{True{}}
     case _ _ _:
       Some{False{}}
+
+def Nat.half(n: Nat) -> Nat:
+  match n:
+    case 2n+m:
+      1n+Nat.half(m)
+    case _:
+      0n
+
+# 2^k
+def Flat.size(k: Nat) -> Nat:
+  match k:
+    case 0n:
+      1n
+    case 1n+p:
+      Nat.double(Flat.size(p))
+
+# the exponent of the largest flat array
+def Flat.depth() -> Nat:
+  22n
+
+# the number that says that there are 2^k elements from the element s on, when s is a multiple
+# of 2^k: 2 * s + 2^k. Its last bit that is set is 2^k
+def Flat.code(s: Nat, k: Nat) -> Nat:
+  Nat.add(Flat.size(k), Nat.double(s))
+
+# whether s is a multiple of 2^k
+def Flat.is_at(k: Nat, +s: Nat) -> Bool:
+  match k:
+    case 0n:
+      True{}
+    case 1n+p:
+      Nat.is_eq(Nat.double(Nat.half(s)), s) && Flat.is_at(p, Nat.half(s))
+
+# whether a word holds 2^k elements from the element s on
+def Flat.fits(+s: Nat, +k: Nat) -> Bool:
+  Nat.is_le(k, Flat.depth()) && Flat.is_at(k, s) && U32.is_lt(U32.from_nat(Flat.code(s, k)), 8388608) && Nat.fits(Flat.code(s, k))
+
+def Flat.log.if(one: Bool, even: Bool, rest: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
+  match one even:
+    case True{} _:
+      Some{0n}
+    case False{} True{}:
+      Maybe.map(&2, Nat, Nat, k => 1n+k, rest)
+    case False{} False{}:
+      None{}
+
+# the exponent of n, when it is one of the first m powers of 2
+def Flat.log(m: Nat, +n: Nat) -> Maybe<&2, Nat>:
+  match m:
+    case 0n:
+      None{}
+    case 1n+p:
+      Flat.log.if(Nat.is_eq(n, 1n), Nat.is_eq(Nat.double(Nat.half(n)), n), Flat.log(p, Nat.half(n)))
+
+# the array of n elements in the block at a
+def Flat.whole(a: Nat, n: Nat) -> Maybe<&2, Wd>:
+  Maybe.map(&2, Nat, Wd, k => Wd.arr{a, 0n, k}, Flat.log(1n+Flat.depth(), n))
 
 def Op.fit(ok: Bool, w: Wd) -> Maybe<&2, Wd>:
   match ok:
@@ -1035,13 +1121,6 @@ def Op.to_u32.if(ok: Bool, w: Word(32n)) -> Maybe<&2, Wd>:
     case False{}:
       None{}
 
-def Nat.half(n: Nat) -> Nat:
-  match n:
-    case 2n+m:
-      1n+Nat.half(m)
-    case _:
-      0n
-
 # the byte i of the word at the address a
 type Place is Data:
   Place{a: Nat, i: Nat}
@@ -1086,6 +1165,8 @@ def Wd.fit(+w: Wd) -> Maybe<&2, Wd>:
       Op.fit(Nat.fits8(a) && Nat.fits(n), Wd.slot{a, n})
     case Wd.fwd{+a}:
       Op.fit(Nat.fits8(a), Wd.fwd{a})
+    case Wd.arr{+a, +s, +k}:
+      Op.fit(Nat.fits8(a) && Flat.fits(s, k), Wd.arr{a, s, k})
     case w0:
       Some{w0}
 
@@ -1133,6 +1214,8 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Op.fit(Nat.is_le(b, a), Wd.num{Nat.sub(a, b)})
     case Op.add{} Wd.num{a} Wd.num{n}:
       Some{Wd.num{Nat.add(n, a)}}
+    case Op.mul{} Wd.num{a} Wd.num{n}:
+      Some{Wd.num{Nat.mul(n, a)}}
     case Op.sub{} Wd.num{+a} Wd.num{+n}:
       Op.fit(Nat.is_le(n, a), Wd.num{Nat.sub(a, n)})
     case Op.half{} Wd.num{a} _:
@@ -1141,6 +1224,20 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Some{Wd.num{Byte.words(a)}}
     case Op.slot{} Wd.adr{a} Wd.num{n}:
       Some{Wd.slot{a, n}}
+    case Op.adr{} Wd.arr{a, _, _} _:
+      Some{Wd.adr{a}}
+    case Op.left{} Wd.arr{a, s, 1n+k} _:
+      Some{Wd.arr{a, s, k}}
+    case Op.right{} Wd.arr{a, s, 1n+(+k)} _:
+      Some{Wd.arr{a, Nat.add(Flat.size(k), s), k}}
+    case Op.from{} Wd.arr{_, s, _} _:
+      Some{Wd.num{s}}
+    case Op.count{} Wd.arr{_, _, k} _:
+      Some{Number.wd(Number.u32{U32.from_nat(Flat.size(k))})}
+    case Op.arr{} Wd.adr{a} Wd.num{n}:
+      Flat.whole(a, n)
+    case Op.num{} Wd.u32{w} _:
+      Some{Wd.num{U32.to_nat(U32{w})}}
     case _ _ _:
       None{}
 
@@ -1360,6 +1457,10 @@ def State.exps(s: State, es: List<&2, Exp>, ls: List<&2, Wd>) -> Maybe<&2, List<
 def State.test(+s: State, o: Test, x: Exp, y: Exp, +ls: List<&2, Wd>) -> Maybe<&2, Bool>:
   Exp.test.run(o, State.exp(s, x, ls), State.exp(s, y, ls))
 
+# the word that is the memory of arrays
+def Flat.at() -> Nat:
+  1n
+
 # a word and the state after it
 type Made is Data:
   Made{w: Wd, s: State}
@@ -1377,6 +1478,8 @@ def Wd.is_flagged(w: Wd) -> Bool:
     case Wd.slot{_, _}:
       False{}
     case Wd.raw{_}:
+      False{}
+    case Wd.flat{_, _}:
       False{}
     case _:
       True{}
@@ -1412,12 +1515,12 @@ def State.cell.if(ok: Bool, +t: Cell, +ws: List<&2, Wd>, +h: Nat, m: List<&2, Wd
     case False{}:
       Made.wrong{}
 
-# a new cell of the words ws. No cell is at the address 0
+# a new cell of the words ws. No cell is at the address 0 or Flat.at
 def State.cell(s: State, +t: Cell, +ws: List<&2, Wd>) -> Made:
   match s:
     case State{m, Con{Wd.adr{+h}, gs}, +pages, max, oks}:
       +n = List.length(&2, Wd, ws)
-      State.cell.if(Nat.is_lt(0n, h) && Nat.is_le(Nat.add(n, h), Nat.mul(pages, Page.words())) && Cell.fits(t, n, ws), t, ws, h, m, gs, pages, max, oks)
+      State.cell.if(Nat.is_lt(Flat.at(), h) && Nat.is_le(Nat.add(n, h), Nat.mul(pages, Page.words())) && Cell.fits(t, n, ws), t, ws, h, m, gs, pages, max, oks)
     case _:
       Made.wrong{}
 
@@ -1432,7 +1535,7 @@ def State.store.if(ok: Bool, a: Nat, w: Wd, m: List<&2, Wd>, gs: List<&2, Wd>, p
 def State.store(s: State, +a: Nat, w: Wd) -> Maybe<&2, State>:
   match s:
     case State{m, gs, +pages, max, oks}:
-      State.store.if(Mem.has(a, pages), a, w, m, gs, pages, max, oks)
+      State.store.if(Mem.has(a, pages) && Bool.not(Nat.is_eq(a, Flat.at())), a, w, m, gs, pages, max, oks)
 
 def State.get(s: State, a: Nat) -> Wd:
   match s:
@@ -1478,6 +1581,102 @@ def State.grow(s: State, +n: Nat) -> Made:
   match s:
     case State{m, gs, +pages, +max, oks}:
       State.grow.if(Nat.is_le(Nat.add(n, pages), max), n, m, gs, pages, max, oks)
+
+# The memory of arrays
+# --------------------
+
+# its words are 0 at first
+def Flat.word() -> Wd:
+  Wd.num{0n}
+
+# its words and its pages. It starts with one page
+def Flat.ws(w: Wd) -> List<&2, Wd>:
+  match w:
+    case Wd.flat{ws, _}:
+      ws
+    case _:
+      Nil{}
+
+def Flat.pages(w: Wd) -> Nat:
+  match w:
+    case Wd.flat{_, pages}:
+      pages
+    case _:
+      1n
+
+def Flat.sets(ws: List<&2, Wd>, i: Nat, w: Wd) -> List<&2, Wd>:
+  match ws i:
+    case Nil{} 0n:
+      [w]
+    case Nil{} 1n+p:
+      Con{Flat.word(), Flat.sets(Nil{}, p, w)}
+    case Con{_, rest} 0n:
+      Con{w, rest}
+    case Con{x, rest} 1n+p:
+      Con{x, Flat.sets(rest, p, w)}
+
+def Flat.get.if(ok: Bool, m: Wd, a: Nat) -> Maybe<&2, Wd>:
+  match ok:
+    case True{}:
+      Some{Maybe.default(&2, Wd, Wds.get(Flat.ws(m), a), Flat.word())}
+    case False{}:
+      None{}
+
+def Flat.get(+m: Wd, a: Maybe<&2, Wd>) -> Maybe<&2, Wd>:
+  match a:
+    case Some{Wd.adr{+b}}:
+      Flat.get.if(Mem.has(b, Flat.pages(m)), m, b)
+    case _:
+      None{}
+
+def Flat.set.if(ok: Bool, +m: Wd, a: Nat, w: Wd) -> Maybe<&2, Wd>:
+  match ok:
+    case True{}:
+      Some{Wd.flat{Flat.sets(Flat.ws(m), a, w), Flat.pages(m)}}
+    case False{}:
+      None{}
+
+def Flat.set(+m: Wd, a: Maybe<&2, Wd>, w: Wd) -> Maybe<&2, Wd>:
+  match a:
+    case Some{Wd.adr{+b}}:
+      Flat.set.if(Mem.has(b, Flat.pages(m)), m, b, w)
+    case _:
+      None{}
+
+def State.flat(s: State) -> Wd:
+  match s:
+    case State{m, _, _, _, _}:
+      Mem.get(m, Flat.at())
+
+def State.flat.of(w: Maybe<&2, Wd>, s: State) -> Maybe<&2, State>:
+  match w s:
+    case Some{x} State{m, gs, pages, max, oks}:
+      Some{State{Wds.set(m, Flat.at(), x), gs, pages, max, oks}}
+    case None{} _:
+      None{}
+
+def State.flat.grow.ok(ok: Bool, n: Nat, +f: Wd, m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>) -> Made:
+  match ok:
+    case True{}:
+      +p = Flat.pages(f)
+      Made{Wd.num{p}, State{Wds.set(m, Flat.at(), Wd.flat{Flat.ws(f), Nat.add(n, p)}), gs, pages, max, oks}}
+    case False{}:
+      Made{Wd.none{}, State{m, gs, pages, max, oks}}
+
+def State.flat.grow.if(in: Bool, n: Nat, f: Wd, m: List<&2, Wd>, gs: List<&2, Wd>, pages: Nat, max: Nat, oks: List<&2, Bool>) -> Made:
+  match in oks:
+    case True{} Con{ok, rest}:
+      State.flat.grow.ok(ok, n, f, m, gs, pages, max, rest)
+    case True{} Nil{}:
+      State.flat.grow.ok(True{}, n, f, m, gs, pages, max, Nil{})
+    case False{} oks0:
+      Made{Wd.none{}, State{m, gs, pages, max, oks0}}
+
+def State.flat.grow(s: State, +n: Nat) -> Made:
+  match s:
+    case State{+m, gs, pages, +max, oks}:
+      +f = Mem.get(m, Flat.at())
+      State.flat.grow.if(Nat.is_le(Nat.add(n, Flat.pages(f)), max), n, f, m, gs, pages, max, oks)
 
 # Runs
 # ----
@@ -1724,6 +1923,12 @@ def Ins.run(n: Nat, c: Ins, +ls: List<&2, Wd>, +s: State, +fs: List<&2, Fun>) ->
         Res.state(State.put(s, p, b), s2 => Ins.run(n0, d, ls, s2, fs))))
     case +n0 Ins.grow{e, d}:
       Res.num(State.exp(s, e, ls), k => Res.made(State.grow(s, k), w => s2 => Ins.run(n0, d, Wds.snoc(ls, w), s2, fs)))
+    case +n0 Ins.flat_get{e, d}:
+      Res.word(Flat.get(State.flat(s), State.exp(s, e, ls)), w => Ins.run(n0, d, Wds.snoc(ls, w), s, fs))
+    case +n0 Ins.flat_set{a, e, d}:
+      Res.word(State.exp(s, e, ls), w => Res.state(State.flat.of(Flat.set(State.flat(s), State.exp(s, a, ls), w), s), s2 => Ins.run(n0, d, ls, s2, fs)))
+    case +n0 Ins.flat_grow{e, d}:
+      Res.num(State.exp(s, e, ls), k => Res.made(State.flat.grow(s, k), w => s2 => Ins.run(n0, d, Wds.snoc(ls, w), s2, fs)))
     case 0n Ins.call{_, _, _}:
       Res.more{}
     case 1n+(+p) Ins.call{f, es, +d}:
@@ -1829,11 +2034,11 @@ def State.write.if(ok: Bool, s: State) -> Maybe<&2, State>:
     case False{}:
       None{}
 
-# s with the bytes bs from the address a on
+# s with the bytes bs from the address a on, which is after Flat.at
 def State.write(s: State, +a: Nat, +bs: List<&2, Word(8n)>) -> Maybe<&2, State>:
   match s:
     case State{m, gs, +pages, max, oks}:
-      State.write.if(Mem.has_bytes(a, List.length(&2, Word(8n), bs), pages), State{Mem.put(Bytes.words(bs), m, a), gs, pages, max, oks})
+      State.write.if(Nat.is_lt(Flat.at(), a) && Mem.has_bytes(a, List.length(&2, Word(8n), bs), pages), State{Mem.put(Bytes.words(bs), m, a), gs, pages, max, oks})
 
 def State.read.if(ok: Bool, bs: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
   match ok:
@@ -1999,6 +2204,10 @@ def Wd.is_const(w: Wd) -> Bool:
       False{}
     case Wd.raw{_}:
       False{}
+    case Wd.arr{_, _, _}:
+      False{}
+    case Wd.flat{_, _}:
+      False{}
     case w0:
       Maybe.is_some(&2, Wd, Wd.fit(w0))
 
@@ -2109,6 +2318,12 @@ def Ins.is_valid(c: Ins, +n: Nat, +fs: List<&2, Fun>, +ds: List<&2, Nat>, +d: Na
     case Ins.put{a, x, e, c2}:
       Exp.is_valid(a, n) && Exp.is_valid(x, n) && Exp.is_valid(e, n) && Ins.is_valid(c2, n, fs, ds, d)
     case Ins.grow{e, c2}:
+      Exp.is_valid(e, n) && Ins.is_valid(c2, 1n+n, fs, ds, d)
+    case Ins.flat_get{e, c2}:
+      Exp.is_valid(e, n) && Ins.is_valid(c2, 1n+n, fs, ds, d)
+    case Ins.flat_set{a, e, c2}:
+      Exp.is_valid(a, n) && Exp.is_valid(e, n) && Ins.is_valid(c2, n, fs, ds, d)
+    case Ins.flat_grow{e, c2}:
       Exp.is_valid(e, n) && Ins.is_valid(c2, 1n+n, fs, ds, d)
     case Ins.jump{+f, +es}:
       Exp.all_valid(es, n) && Fun.is_in(fs, f, List.length(&2, Exp, es)) && Nat.is_le(Fn.depth(f, ds), d)

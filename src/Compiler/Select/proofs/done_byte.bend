@@ -40,7 +40,7 @@ def word.back(n: Nat, w: Word(n)) -> {Pg.Program.unword(n, Pg.Program.word(n, w)
 def Is.byte(+v: Fl.Val, +w: Nt.Wd) -> Data:
   Hp.Ex(Word(8n), b => Gc.And({w == Nt.Wd.word{8n, b} : Nt.Wd}, {Ds.Val.byte(v) == Some{b} : Maybe<&2, Word(8n)>}))
 
-def num.byte(v: Fl.Val, +j: Nat, yes: {Fl.Val.is_num(Nt.Num.word{8n}, v) == True{} : Bool}) -> Is.byte(v, Sv.Val.word(v, j)):
+def num.byte(v: Fl.Val, +j: Sv.Ad, yes: {Fl.Val.is_num(Nt.Num.word{8n}, v) == True{} : Bool}) -> Is.byte(v, Sv.Val.word(v, j)):
   match v:
     case Fl.Val.lab{+c0}:
       K.ff(Is.byte(Fl.Val.lab{c0}, Sv.Val.word(Fl.Val.lab{c0}, j)), yes)
@@ -108,7 +108,7 @@ def Then(b: Maybe<&2, Word(8n)>, +x: Ss.Fix, +n: Nat, +d: Nt.Ins, +ls: List<&2, 
       {r == Nt.Res.ret{Nt.Status.none(), Ss.Here.state(h)} : Nt.Res}
 
 def Goes(+x: Ss.Fix, +h: Ss.Here, +a: Nat, +k: Nat, +n: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +v: Fl.Val, +r: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.more(129n, n, r), Hp.Ex(List<&2, Nt.Wd>, m => Gc.And(Ds.Here.keeps(h, m, a, k), Then(Ds.Val.byte(v), x, n, d, ls, Ds.Here.with(h, m), r))))
+  Gc.Alt(Ss.Ends.more(1n+Ds.Byte.steps(x), n, r), Hp.Ex(List<&2, Nt.Wd>, m => Gc.And(Ds.Here.keeps(h, m, a, k), Then(Ds.Val.byte(v), x, n, d, ls, Ds.Here.with(h, m), r))))
 
 # the byte is there
 def own.goes(+x: Ss.Fix, +h: Ss.Here, +a: Nat, +k: Nat, +n: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +v: Fl.Val, +w: Nt.Wd, +r: Nt.Res, +e: {r == Rf.Runs(x, n, d, Nt.Wds.snoc(ls, w), h) : Nt.Res}, one: Is.byte(v, w), s: Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({Ds.Here.with(h, m) == h : Ss.Here}, Ds.Here.keeps(h, m, a, k)))) ->
@@ -132,7 +132,7 @@ def next.then(b: Maybe<&2, Word(8n)>, +x: Ss.Fix, +n: Nat, +d: Nt.Ins, +ls: List
       {==}
 
 def call.goes(+x: Ss.Fix, +h: Ss.Here, +a: Nat, +k: Nat, +n: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +v: Fl.Val, +r1: Nt.Res,
-  s: Gc.Alt(Ss.Ends.more(128n, n, r1), Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({r1 == Nt.Res.ret{Ds.Byte.word(Ds.Val.byte(v)), Ss.Here.state(Ds.Here.with(h, m))} : Nt.Res}, Ds.Here.keeps(h, m, a, k))))) -> Goes(x, h, a, k, 1n+n, d, ls, v, Next(x, 1n+n, d, ls, r1)):
+  s: Gc.Alt(Ss.Ends.more(Ds.Byte.steps(x), n, r1), Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({r1 == Nt.Res.ret{Ds.Byte.word(Ds.Val.byte(v)), Ss.Here.state(Ds.Here.with(h, m))} : Nt.Res}, Ds.Here.keeps(h, m, a, k))))) -> Goes(x, h, a, k, 1n+n, d, ls, v, Next(x, 1n+n, d, ls, r1)):
   match s:
     case Inl{Tuple{e, lt}}:
       %Equal.sym(Nt.Res, r1, Nt.Res.more{}, e) : Goes(x, h, a, k, 1n+n, d, ls, v, Next(x, 1n+n, d, ls, _))
@@ -153,19 +153,19 @@ def none.goes(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.
       call.goes(x, h, a, k, p, d, ls, v, r1, Ds.byte(x, fine, h, live, spare, v, term, good, w, holds, a, past, k, p))
 
 # yes: v is a byte itself
-def goes.if(yes: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +j: Nat, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, j)), +a: Nat, +past: Ds.Here.past(h, a), +k: Nat, +n: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>,
+def goes.if(yes: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +j: Sv.Ad, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, j)), +a: Nat, +past: Ds.Here.past(h, a), +k: Nat, +n: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>,
   +ev: {Nt.State.exp(Ss.Here.state(h), Rt.L(5n), ls) == Some{Sv.Val.word(v, j)} : Maybe<&2, Nt.Wd>}, +num: {Fl.Val.is_num(Nt.Num.word{8n}, v) == yes : Bool}, +test: {Nt.State.test(Ss.Here.state(h), Nt.Test.num{Nt.Num.word{8n}}, Rt.L(5n), Sl.Exp.any(), ls) == Some{yes} : Maybe<&2, Bool>}) ->
   Goes(x, h, a, k, n, d, ls, v, Rf.Runs(x, n, Byte.ins(d), ls, h)):
   match yes:
     case True{}:
       +w = Sv.Val.word(v, j)
-      own.goes(x, h, a, k, n, d, ls, v, w, Rf.Runs(x, n, Byte.ins(d), ls, h), Sr.run.fix.has(n, Nt.Test.num{Nt.Num.word{8n}}, Rt.L(5n), Sl.Exp.any(), Rt.L(5n), Rt.Rt.byte(), [Rt.L(5n)], d, ls, Ss.Here.state(h), Ss.Fix.fs(x), w, test, ev), num.byte(v, j, num), Co.with.self(h, a, k))
+      own.goes(x, h, a, k, n, d, ls, v, w, Rf.Runs(x, n, Byte.ins(d), ls, h), Sr.run.fix.has(n, Nt.Test.num{Nt.Num.word{8n}}, Rt.L(5n), Sl.Exp.any(), Rt.L(5n), Rt.Rt.byte(), [Rt.L(5n)], d, ls, Ss.Here.state(h), Ss.Fix.fs(x), w, test, ev), num.byte(v, j, num), Co.with.self(x, h, live, a, k))
     case False{}:
       none.goes(n, x, fine, h, live, spare, v, term, good, Sv.Val.word(v, j), holds, a, past, k, d, ls, ev, test)
 
 # LEMMA: the local 5 has the word w of the value v: the code d gets the byte that v is
 def goes(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +a: Nat, +past: Ds.Here.past(h, a), +k: Nat, +n: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w),
-  +ev: {Nt.State.exp(Ss.Here.state(h), Rt.L(5n), ls) == Some{w} : Maybe<&2, Nt.Wd>}, o: Hp.Ex(Nat, j => {w == Sv.Tree.word(Re.Tree.of(v), j) : Nt.Wd})) -> Goes(x, h, a, k, n, d, ls, v, Rf.Runs(x, n, Byte.ins(d), ls, h)):
+  +ev: {Nt.State.exp(Ss.Here.state(h), Rt.L(5n), ls) == Some{w} : Maybe<&2, Nt.Wd>}, o: Hp.Ex(Sv.Ad, j => {w == Sv.Tree.word(Re.Tree.of(v), j) : Nt.Wd})) -> Goes(x, h, a, k, n, d, ls, v, Rf.Runs(x, n, Byte.ins(d), ls, h)):
   (+j, ew1) = o
   +ew = {ew1 : {w == Sv.Tree.word(Re.Tree.of(v), j) : Nt.Wd}}
   +hj = {(%ew : Ss.Here.holds(h, Re.Tree.of(v), _); holds) : Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, j))}

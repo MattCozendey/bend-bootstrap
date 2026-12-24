@@ -45,14 +45,14 @@ def runtime.same() -> Same(Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main(
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
-    Unit{}))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 
 def runtime.eq() -> {Rt.Runtime.funs() == Rt.Runtime.funs.of(Rt.Layout.main()) : List<&2, Nt.Fun>}:
   same.eq(Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), runtime.same())
 
 # what Select and Runtime make of a program, with the layout y
 def Source.of(+y: Rt.Layout, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> Ls.Source:
-  Ls.Source{Rt.Runtime.funs.of(y), Sl.Blocks.funs(st), Sp.Parts.native(ps)}
+  Ls.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(st), Sp.Parts.native(ps)}
 
 # the sources c and d have the same parts
 def Source.same(c: Ls.Source, d: Ls.Source) -> Data:

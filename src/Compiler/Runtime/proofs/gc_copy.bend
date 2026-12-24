@@ -71,7 +71,7 @@ def copy.jump(+p: Nat, +q: Nat, +all: Nat, +sum: {4n+p == all : Nat}, +m: List<&
       next(p, m, sum, fine)))
 
 def words.run(j: Nat, +i: Nat, p: Nat, +q: Nat, +all: Nat, +sum: {Nat.add(i, p) == all : Nat}, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +a: Nat, +b: Nat, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat},
-  +c: Ft.Cap(Sp.Pages.most(), end), +fine: Fine(p, Nat.add(i, a), Nat.add(i, b), end), +four: {Nat.add(j, i) == 4n : Nat}, next: Next(q, all, r, g, fs, a, b, end)) -> Rest(j, i, p, q, m, r, g, fs, a, b, Nat.add(i, p)):
+  +c: Ft.Cap(Sp.Pages.most(), end), +fine: Fine(p, Nat.add(i, a), Nat.add(i, b), end), +two: Sp.Le(2n, b), +four: {Nat.add(j, i) == 4n : Nat}, next: Next(q, all, r, g, fs, a, b, end)) -> Rest(j, i, p, q, m, r, g, fs, a, b, Nat.add(i, p)):
   match j p:
     case 0n +p0:
       %Equal.sym(Nat, i, 4n, four) : Rest(0n, _, p0, q, m, r, g, fs, a, b, Nat.add(_, p0))
@@ -90,14 +90,14 @@ def words.run(j: Nat, +i: Nat, p: Nat, +q: Nat, +all: Nat, +sum: {Nat.add(i, p) 
       +ls = {[Nt.Wd.adr{a}, Nt.Wd.adr{b}, Nt.Wd.num{1n+Nat.add(i, p0)}] : List<&2, Nt.Wd>}
       +rest = words.run(j0, 1n+i, p0, q, all, (%K.add.succ(i, p0) : {_ == all : Nat}; sum : {1n+Nat.add(i, p0) == all : Nat}), m2, r, g, fs, a, b, end, e, c,
         (L.lin([p0, a1, b1], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==}),
-          L.lin([p0, b1, end], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hi, Unit{}), {==})),
+          L.lin([p0, b1, end], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hi, Unit{}), {==})), two,
         Equal.trans(Nat, Nat.add(j0, 1n+i), 1n+Nat.add(j0, i), 4n, K.add.succ(j0, i), four), next)
       %Equal.sym(Nat, Nat.add(i, 1n+p0), 1n+Nat.add(i, p0), K.add.succ(i, p0)) : Rest(1n+j0, i, 1n+p0, q, m, r, g, fs, a, b, _)
       Inr{(O.some(Bool, Nat.is_eq(1n+Nat.add(i, p0), i), False{}, M.ne.gt(1n+Nat.add(i, p0), i, K.le.add(i, p0))),
         (b1, (w, (Hp.State.of(m2, r, g), ({==},
           (O.load(m, Hp.Eng.pages(g), end, a, i, e, L.lin([p0, a1, b1, end], L.P{L.C{1n}, L.V{1n}}, L.V{3n},
               [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.V{3n}}], (le, (hi, Unit{})), {==})),
-            (O.store(m, r, g, end, b1, w, e, hi1),
+            (O.store(m, r, g, end, b1, w, e, hi1, K.le.trans(2n, b, b1, two, L.le.up(i, b))),
               (%step(p0, m, a1, b1, le) : D.Does(Rt.Copy.words(j0, 1n+i, Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.Ret(Nt.Wd.num{0n}), Go()), q, ls, Hp.State.of(m2, r, g), fs, Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(_, r, g)}); rest
                 : D.Does(Rt.Copy.words(j0, 1n+i, Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.Ret(Nt.Wd.num{0n}), Go()), q, ls, Hp.State.of(m2, r, g), fs, Done(1n+p0, m, r, g, a1, b1))))))))))}
 
@@ -105,13 +105,13 @@ def words.run(j: Nat, +i: Nat, p: Nat, +q: Nat, +all: Nat, +sum: {Nat.add(i, p) 
 # ------------
 
 def copy.run(k: Nat, +n: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.copy()}) == Some{Rt.Fun.copy()} : Maybe<&2, Nt.Fun>},
-  +a: Nat, +b: Nat, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +fine: Fine(n, a, b, end), +h: Sp.Le(1n+n, k)) ->
+  +a: Nat, +b: Nat, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +fine: Fine(n, a, b, end), +two: Sp.Le(2n, b), +h: Sp.Le(1n+n, k)) ->
   {Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.copy()}, [Nt.Wd.adr{a}, Nt.Wd.adr{b}, Nt.Wd.num{n}], Hp.State.of(m, r, g), fs) == Done(n, m, r, g, a, b) : Nt.Res}:
   match k:
     case 0n:
       K.ff({Sp.Fn.run(0n, Nt.Fn.rt{Rt.Rt.copy()}, [Nt.Wd.adr{a}, Nt.Wd.adr{b}, Nt.Wd.num{n}], Hp.State.of(m, r, g), fs) == Done(n, m, r, g, a, b) : Nt.Res}, h)
     case 1n+(+q):
       D.fun.run(Rt.Fun.copy(), q, [Nt.Wd.adr{a}, Nt.Wd.adr{b}, Nt.Wd.num{n}], Hp.State.of(m, r, g), fs, Done(n, m, r, g, a, b), found, {==},
-        words.run(4n, 0n, n, q, n, {==}, m, r, g, fs, a, b, end, e, c, fine, {==},
-          +p => +m2 => sum => f2 => copy.run(q, p, m2, r, g, fs, found, 4n+a, 4n+b, end, e, c, f2,
+        words.run(4n, 0n, n, q, n, {==}, m, r, g, fs, a, b, end, e, c, fine, two, {==},
+          +p => +m2 => sum => f2 => copy.run(q, p, m2, r, g, fs, found, 4n+a, 4n+b, end, e, c, f2, K.le.trans(2n, b, 4n+b, two, L.le.up(4n, b)),
             K.le.trans(1n+p, 4n+p, q, L.le.up(3n, 1n+p), (%Equal.sym(Nat, 4n+p, n, sum) : Sp.Le(_, q); h : Sp.Le(4n+p, q))))))

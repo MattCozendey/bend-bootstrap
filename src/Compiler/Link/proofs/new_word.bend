@@ -51,7 +51,7 @@ def or.low(+t: Nt.Cell, +b: Bool, +h: Nat, +n: Nu.Nums) -> {U32.or(Re.Lw(n, Nt.W
     Equal.trans(U32, Re.Lw(n, Nt.Wd.ptr{t, False{}, h}), Op.Al(h), Re.Lw(n, Nt.Wd.ptr{t, b, h}), Ot.cell.lo(t, False{}, h, n), Equal.sym(U32, Re.Lw(n, Nt.Wd.ptr{t, b, h}), Op.Al(h), Ot.cell.lo(t, b, h, n))))
 
 # a run finds the flag b: fs is the code that does
-def part(+y: Nt.Cell, +b: Bool, +i: Nat, +fs: Pc.Is(), +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +pages: Nat, +oks: List<&2, Bool>, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +f: {N.fits(32n, Q.times2(3n, Nat.add(i, a))) == True{} : Bool}, +md: Nu.Made(n), +held: Re.Held(n, y), q: @+st2: Pc.Els() -> @+h2: U32 -> @+l2: U32 -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, fs, Con{Fg.El.w{16, 0}, st2}, h2, l2, Em.Put.or(ps), Con{Fg.El.w{Nl.Flag(b), 0}, st2})) ->
+def part(+y: Nt.Cell, +b: Bool, +i: Nat, +fs: Pc.Is(), +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +f: {N.fits(32n, Q.times2(3n, Nat.add(i, a))) == True{} : Bool}, +md: Nu.Made(n), +held: Re.Held(n, y), q: @+st2: Pc.Els() -> @+h2: U32 -> @+l2: U32 -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, fs, Con{Fg.El.w{16, 0}, st2}, h2, l2, Em.Put.or(ps), Con{Fg.El.w{Nl.Flag(b), 0}, st2})) ->
   Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.get(j, Em.Ptr.put(y, False{}, Ar.Off(i), Em.Put.add(Em.I64(16, 0, fs)))), st, h, l, ps, Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, b, Nat.add(i, a)}), Re.Lw(n, Nt.Wd.ptr{y, b, Nat.add(i, a)})}, st}):
   +p = {Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks} : Pc.Pl}
   +su = {Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a)}), Re.Lw(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a)})}, st} : Pc.Els()}
@@ -179,6 +179,10 @@ def fits.ctor(us: Sa.Wds(), -k: List<&2, Word(8n)>, -m0: Nat, -k1: Nat, h: {Nt.C
       h
     case Con{Nt.Wd.raw{+bs}, +rest}:
       h
+    case Con{Nt.Wd.flat{_, _}, +rest}:
+      h
+    case Con{Nt.Wd.arr{_, _, _}, +rest}:
+      h
 
 def fits.q1(us: Sa.Wds(), -k1: Nat, h: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, k1, us) == True{} : Bool}) -> {(Nat.is_eq(k1, 2n) && Nt.Wd.all_flagged(us)) == True{} : Bool}:
   match us:
@@ -221,6 +225,10 @@ def fits.q1(us: Sa.Wds(), -k1: Nat, h: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}},
     case Con{Nt.Wd.slot{+a, +c}, +rest}:
       h
     case Con{Nt.Wd.raw{+bs}, +rest}:
+      h
+    case Con{Nt.Wd.flat{_, _}, +rest}:
+      h
+    case Con{Nt.Wd.arr{_, _, _}, +rest}:
       h
 
 def fits.q2(us: Sa.Wds(), -k1: Nat, h: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, k1, us) == True{} : Bool}) -> {(Nat.is_eq(k1, 2n) && Nt.Wd.all_flagged(us)) == True{} : Bool}:
@@ -265,6 +273,10 @@ def fits.q2(us: Sa.Wds(), -k1: Nat, h: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}},
       h
     case Con{Nt.Wd.raw{+bs}, +rest}:
       h
+    case Con{Nt.Wd.flat{_, _}, +rest}:
+      h
+    case Con{Nt.Wd.arr{_, _, _}, +rest}:
+      h
 
 def fits.q0(w: Nt.Wd, -rest: Sa.Wds(), -k1: Nat, h: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, k1, Con{w, rest}) == True{} : Bool}) -> {(Nat.is_eq(k1, 2n) && Nt.Wd.all_flagged(rest)) == True{} : Bool}:
   match w:
@@ -306,8 +318,12 @@ def fits.q0(w: Nt.Wd, -rest: Sa.Wds(), -k1: Nat, h: {Nt.Cell.fits(Nt.Cell.pair{B
       h
     case Nt.Wd.raw{+bs}:
       h
+    case Nt.Wd.flat{_, _}:
+      h
+    case Nt.Wd.arr{_, _, _}:
+      h
 
-def flag.q0(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +i: Nat, +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +few: A.Few(pages), +md: Nu.Made(n), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +m2: Sa.Wds(), +gs: Sa.Wds(), +s: Sa.Sees(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, hp, ws, m2, gs, pages), fit: Nm.Fit(n, es, us, xs), sd: Ns.Stored(xs, a, i, mem), +bd: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}, +ft: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, Sa.Len(us), us) == True{} : Bool}, +nn: {Nk.is_no(Em.Cell.seen(Nt.Cell.pair{Bk.Quan.Q0{}}, es)) == False{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}):
+def flag.q0(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +i: Nat, +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +few: A.Few(pages), +md: Nu.Made(n), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +m2: Sa.Wds(), +gs: Sa.Wds(), +s: Sa.Sees(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, hp, ws, m2, gs, pages), fit: Nm.Fit(n, es, us, xs), sd: Ns.Stored(xs, a, i, Ms.Two.b(mem)), +bd: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}, +ft: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, Sa.Len(us), us) == True{} : Bool}, +nn: {Nk.is_no(Em.Cell.seen(Nt.Cell.pair{Bk.Quan.Q0{}}, es)) == False{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}):
   match es us xs:
     case Nil{} Nil{} Nil{}:
       Pc.none(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, qs, Con{Fg.El.w{16, 0}, st}, h, l)
@@ -330,7 +346,7 @@ def flag.q0(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +i: Nat, +a: Nat, 
       K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, Con{e, er}, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, Con{w, ur})), 0}, st}), fit)
 
 # the code finds the flag of the cell, when Emit does not know it
-def flag(y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +xs: Pc.Els(), +i: Nat, +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +few: A.Few(pages), +md: Nu.Made(n), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +m2: Sa.Wds(), +gs: Sa.Wds(), +s: Sa.Sees(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, hp, ws, m2, gs, pages), fit: Nm.Fit(n, es, us, xs), sd: Ns.Stored(xs, a, i, mem), +bd: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}, +ft: {Nt.Cell.fits(y, Sa.Len(us), us) == True{} : Bool}, +nn: {Nk.is_no(Em.Cell.seen(y, es)) == False{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(y, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(y, us)), 0}, st}):
+def flag(y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +xs: Pc.Els(), +i: Nat, +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +few: A.Few(pages), +md: Nu.Made(n), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +m2: Sa.Wds(), +gs: Sa.Wds(), +s: Sa.Sees(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, hp, ws, m2, gs, pages), fit: Nm.Fit(n, es, us, xs), sd: Ns.Stored(xs, a, i, Ms.Two.b(mem)), +bd: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}, +ft: {Nt.Cell.fits(y, Sa.Len(us), us) == True{} : Bool}, +nn: {Nk.is_no(Em.Cell.seen(y, es)) == False{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(y, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(y, us)), 0}, st}):
   match y:
     case Nt.Cell.ctor{+k, +m0}:
       Nf.flags(es, us, xs, True{}, i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, st, h, l, rd, at, ap, few, md, hp, ws, m, m2, gs, s, fit, sd, bd, K.and.r(Nat.is_eq(m0, Sa.Len(us)) && Nat.is_lt(0n, Sa.Len(us)) && Nat.is_lt(Sa.Len(us), 16n), Nt.Wd.all_flagged(us), fits.ctor(us, k, m0, Sa.Len(us), ft)), nn, eu)
@@ -350,7 +366,7 @@ def flag(y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +xs: Pc.Els(), +i: Na
       K.ft(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.frame{}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.frame{}, us)), 0}, st}), nn)
 
 # the code Em.New.put. k: what Emit knows of the flag
-def made(k: Em.Known, +y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +xs: Pc.Els(), +i: Nat, +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Mm.Wasm.Bytes, +pages: Nat, +oks: List<&2, Bool>, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +few: A.Few(pages), +md: Nu.Made(n), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +m2: Sa.Wds(), +gs: Sa.Wds(), +s: Sa.Sees(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, hp, ws, m2, gs, pages), +f: {N.fits(32n, Q.times2(3n, Nat.add(i, a))) == True{} : Bool}, fit: Nm.Fit(n, es, us, xs), sd: Ns.Stored(xs, a, i, mem), +bd: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}, +ft: {Nt.Cell.fits(y, Sa.Len(us), us) == True{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}, +held: Re.Held(n, y), +ek: {Em.Cell.seen(y, es) == k : Em.Known}) -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.New.put(k, y, es, j, Ar.Off(i), ps), st, h, l, ps, Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, Nt.Cell.is_data(y, us), Nat.add(i, a)}), Re.Lw(n, Nt.Wd.ptr{y, Nt.Cell.is_data(y, us), Nat.add(i, a)})}, st}):
+def made(k: Em.Known, +y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +xs: Pc.Els(), +i: Nat, +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +few: A.Few(pages), +md: Nu.Made(n), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +m2: Sa.Wds(), +gs: Sa.Wds(), +s: Sa.Sees(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, hp, ws, m2, gs, pages), +f: {N.fits(32n, Q.times2(3n, Nat.add(i, a))) == True{} : Bool}, fit: Nm.Fit(n, es, us, xs), sd: Ns.Stored(xs, a, i, Ms.Two.b(mem)), +bd: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}, +ft: {Nt.Cell.fits(y, Sa.Len(us), us) == True{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}, +held: Re.Held(n, y), +ek: {Em.Cell.seen(y, es) == k : Em.Known}) -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.New.put(k, y, es, j, Ar.Off(i), ps), st, h, l, ps, Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, Nt.Cell.is_data(y, us), Nat.add(i, a)}), Re.Lw(n, Nt.Wd.ptr{y, Nt.Cell.is_data(y, us), Nat.add(i, a)})}, st}):
   match k:
     case Em.Known.no{}:
       %Equal.sym(Bool, Nt.Cell.is_data(y, us), False{}, seen.no(y, es, us, ws, m, gs, pages, eu, (%Equal.sym(Em.Known, Em.Cell.seen(y, es), Em.Known.no{}, ek) : {Nk.is_no(_) == True{} : Bool}; {==} : {Nk.is_no(Em.Cell.seen(y, es)) == True{} : Bool}))) : Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Put.get(j, Em.Ptr.put(y, False{}, Ar.Off(i), Em.Put.add(ps))), st, h, l, ps, Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, _, Nat.add(i, a)}), Re.Lw(n, Nt.Wd.ptr{y, _, Nat.add(i, a)})}, st})

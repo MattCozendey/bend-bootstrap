@@ -61,6 +61,15 @@ def keeps.move(+lo: Nat, +hi: Nat, +at: Nat, +old: List<&2, Sp.Spot>, +h: List<&
       Hp.keeps.trans(m, Nil{}, old, m1, Nil{}, old, Mv.Mem.moved(k, m, a, top), Nil{}, old, In.keeps.past(lo, hi, at, m, old, Hp.Mem.words(k, m, a), top, fo, f4, le),
         Hp.put(m1, Nil{}, old, [Nt.Wd.fwd{top}], a, four, Unit{}, Sm.out.mark(old, lo, hi, at, L.snd(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo), a, from, lt)))))
 
+def kept.move(+lo: Nat, +hi: Nat, +at: Nat, +old: List<&2, Sp.Spot>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +fl: Nt.Wd, +a: Nat, +k: Nat, +top: Nat, +fo: Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), +four: Sp.Le(4n, a), +from: Sp.Le(lo, a), +lt: Sp.Le(1n+a, hi), +le: Sp.Le(at, top), +ha: Sp.Le(hi, at),
+  s: In.Kept(h, old, m, fl)) -> In.Kept(Cp.Copied(k, h, a, top), old, Mv.Mem.moved(k, m, a, top), fl):
+  (keeps, f) = s
+  +m1 = Cp.Copied(k, m, a, top)
+  +t2 = K.le.trans(2n, 4n, a, {==}, four)
+  (keeps.move(lo, hi, at, old, h, m, a, k, top, fo, four, from, lt, le, ha, keeps),
+    Equal.trans(Nt.Wd, Nt.Mem.get(Mv.Mem.moved(k, m, a, top), Nt.Flat.at()), Nt.Mem.get(m1, Nt.Flat.at()), fl, M.get.low([Nt.Wd.fwd{top}], m1, a, Nt.Flat.at(), t2),
+      Equal.trans(Nt.Wd, Nt.Mem.get(m1, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, M.get.low(Hp.Mem.words(k, m, a), m, top, Nt.Flat.at(), K.le.trans(2n, a, top, t2, K.le.trans(a, hi, top, K.le.trans(a, 1n+a, hi, K.le.succ(a, a, K.le.refl(a)), lt), K.le.trans(hi, at, top, ha, le)))), f)))
+
 # Parts of the invariant
 # ----------------------
 
@@ -121,7 +130,7 @@ def keeps.shadow(+lo: Nat, +hi: Nat, +at: Nat, +new: List<&2, Sp.Spot>, +old: Li
 # a cell of the trees ks that has not moved
 def Cell.fine(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +a: Nat, +ks: Sp.Tree) -> Data:
   match z:
-    case In.Zone{_, _, _, _, _, +new, +old, _}:
+    case In.Zone{_, _, _, _, _, +new, +old, _, _}:
       +k = Sp.Tree.count(ks)
       Sp.And(Sp.Spots.has(new, a, k), Sp.And(Sp.Le(1n, k), Sp.And({Hp.Mem.words(k, m, a) == Hp.Mem.words(k, h, a) : List<&2, Nt.Wd>},
         Sp.And({Hd.Wd.is_fwd(Nt.Mem.get(m, a)) == False{} : Bool}, Sp.Holds.list(ks, h, new, old, a)))))
@@ -137,7 +146,7 @@ def fresh(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: 
   +a: Nat, +ks: Sp.Tree, +cell: Cell.fine(z, h, m, a, ks)) ->
   In.Inv(z, In.Phase{Cp.Copied(Sp.Tree.count(ks), h, a, top), Mv.Mem.moved(Sp.Tree.count(ks), m, a, top), Nat.add(Sp.Tree.count(ks), top), Con{Sp.Spot{top, Sp.Tree.count(ks)}, ns}, i, j, Sp.Tree.con{x, Li.Tree.app(q, ks)}, Li.Tree.app(zs, ks)}):
   match z fine inv cell:
-    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, Tuple{all, Tuple{r, Tuple{hq, Tuple{hz, hx}}}}}}}}}}}}
+    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, Tuple{all, Tuple{r, Tuple{hq, Tuple{hz, hx}}}}}}}}}}}}
       Tuple{has, Tuple{some, Tuple{ws, Tuple{quiet, kids}}}}:
       +k = Sp.Tree.count(ks)
       +us = Hp.Mem.words(k, h, a)
@@ -159,7 +168,7 @@ def fresh(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: 
       +lz = {(%Equal.sym(Nat, Nat.add(Sp.Tree.count(zs), at), top, all) : Sp.Le(_, top); K.le.refl(top)) : Sp.Le(Nat.add(Sp.Tree.count(zs), at), top)}
       +lx = K.le.trans(Nat.add(Sp.Tree.count(xs), at), base, top, r, Wr.fit.le(ns, base, top, fit))
       (cells.move(new, lo, hi, m, h, ns, base, top, a, k, fn, fit, ht, has, some, cells),
-        (keeps.move(lo, hi, at, old, h, m, a, k, top, fo, la, Wr.has.start(new, lo, hi, a, k, fn, has), lt, K.le.trans(at, i, top, o3, it), ha, keeps),
+        (kept.move(lo, hi, at, old, h, m, fl, a, k, top, fo, la, Wr.has.start(new, lo, hi, a, k, fn, has), lt, K.le.trans(at, i, top, o3, it), ha, keeps),
           (moves.move(j, lo, hi, at, h, m, a, k, top, lt, ha, (%Equal.sym(Nat, Nat.add(j, at), i, e) : Sp.Le(_, top); it : Sp.Le(Nat.add(j, at), top)), quiet, mv),
             ((%Equal.sym(Nat, Sp.Tree.count(Li.Tree.app(q, ks)), Nat.add(cq, k), Li.count.app(q, ks)) : {Hp.Mem.words(1n+_, Mv.Mem.moved(k, m, a, top), i) == Hp.Mem.words(1n+_, h2, i) : List<&2, Nt.Wd>};
                 same.move(1n+cq, i, h, m, a, k, top, K.le.trans(1n+a, hi, i, lt, o2), n, same, ws)

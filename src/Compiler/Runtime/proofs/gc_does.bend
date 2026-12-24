@@ -52,6 +52,14 @@ def Does(c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, N
       Hp.Ex(Nt.Wd, w => Sp.And({Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Res.ret{w, s} == r : Nt.Res}))
     case Nt.Ins.trap{}:
       {Nt.Res.trap{} == r : Nt.Res}
+    case Nt.Ins.flat_get{+e, +d}:
+      Hp.Ex(Nt.Wd, w => Sp.And({Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, e, ls)) == Some{w} : Maybe<&2, Nt.Wd>}, Does(d, q, Nt.Wds.snoc(ls, w), s, fs, r)))
+    case Nt.Ins.flat_set{+a, +e, +d}:
+      Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => Sp.And({Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
+        Sp.And({Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s) == Some{t} : Maybe<&2, Nt.State>}, Does(d, q, ls, t, fs, r)))))
+    case Nt.Ins.flat_grow{+e, +d}:
+      Hp.Ex(Nat, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => Sp.And({Nt.State.exp(s, e, ls) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>},
+        Sp.And({Nt.State.flat.grow(s, k) == Nt.Made{w, t} : Nt.Made}, Does(d, q, Nt.Wds.snoc(ls, w), t, fs, r))))))
 
 # Parts of a run
 # --------------
@@ -189,6 +197,14 @@ def does.ok(c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2
       word.to(Nt.State.exp(s, e, ls), w, w => Nt.Res.ret{w, s}, r, g, k)
     case Nt.Ins.trap{} +h0:
       h0
+    case Nt.Ins.flat_get{+e, +d} Tuple{+w, Tuple{g, k}}:
+      word.to(Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, e, ls)), w, w => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s, fs), r, g, does.ok(d, q, Nt.Wds.snoc(ls, w), s, fs, r, k))
+    case Nt.Ins.flat_set{+a, +e, +d} Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, k}}}}:
+      word.to(Nt.State.exp(s, e, ls), w, w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs)), r, g1,
+        state.to(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), t, s2 => Nt.Ins.run(1n+q, d, ls, s2, fs), r, g2, does.ok(d, q, ls, t, fs, r, k)))
+    case Nt.Ins.flat_grow{+e, +d} Tuple{+n, Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, k}}}}}:
+      num.to(Nt.State.exp(s, e, ls), n, n => Nt.Res.made(Nt.State.flat.grow(s, n), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs)), r, g1,
+        made.to(Nt.State.flat.grow(s, n), w, t, w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), t, fs, r, k)))
 
 # the code of a function
 def Fun.body(d: Nt.Fun) -> Nt.Ins:

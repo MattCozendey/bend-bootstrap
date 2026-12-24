@@ -110,6 +110,10 @@ def same.num(w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Res, h: @+x: 
       same.refl(Nt.Res.wrong{})
     case Some{Nt.Wd.word{_, _}}:
       same.refl(Nt.Res.wrong{})
+    case Some{Nt.Wd.flat{_, _}}:
+      same.refl(Nt.Res.wrong{})
+    case Some{Nt.Wd.arr{_, _, _}}:
+      same.refl(Nt.Res.wrong{})
 
 def same.byte(w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Res, h: @+x: Word(8n) -> Same(f(x), g(x))) -> Same(Nt.Res.byte(w, f), Nt.Res.byte(w, g)):
   match w:
@@ -170,6 +174,10 @@ def same.byte(w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -g: Word(8n) -> Nt.Re
     case Some{Nt.Wd.raw{_}}:
       same.refl(Nt.Res.wrong{})
     case Some{Nt.Wd.num{_}}:
+      same.refl(Nt.Res.wrong{})
+    case Some{Nt.Wd.flat{_, _}}:
+      same.refl(Nt.Res.wrong{})
+    case Some{Nt.Wd.arr{_, _, _}}:
       same.refl(Nt.Res.wrong{})
 
 def same.goto.if(b: Bool, +c: Nt.Ins, -f: Nt.Ins -> Nt.Res, -g: Nt.Ins -> Nt.Res, h: @+x: Nt.Ins -> Same(f(x), g(x))) -> Same(Nt.Res.goto.if(b, c, f), Nt.Res.goto.if(b, c, g)):
@@ -309,6 +317,12 @@ def more.go(n: Nat, c: Nt.Ins, k: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: 
       same.place(Nt.Wd.place(Nt.State.exp(s, a, ls), Nt.State.exp(s, x, ls)), q => Nt.Res.byte(Nt.State.exp(s, e, ls), b => Nt.Res.state(Nt.State.put(s, q, b), s2 => Nt.Ins.run(0n, d, ls, s2, fs))), q => Nt.Res.byte(Nt.State.exp(s, e, ls), b => Nt.Res.state(Nt.State.put(s, q, b), s2 => Nt.Ins.run(1n+j, d, ls, s2, fs))), +q => same.byte(Nt.State.exp(s, e, ls), b => Nt.Res.state(Nt.State.put(s, q, b), s2 => Nt.Ins.run(0n, d, ls, s2, fs)), b => Nt.Res.state(Nt.State.put(s, q, b), s2 => Nt.Ins.run(1n+j, d, ls, s2, fs)), +b => same.state(Nt.State.put(s, q, b), s2 => Nt.Ins.run(0n, d, ls, s2, fs), s2 => Nt.Ins.run(1n+j, d, ls, s2, fs), +s2 => more.go(0n, d, 1n+j, ls, s2, fs))))
     case 0n Nt.Ins.grow{+e, +d} 1n+(+j):
       same.num(Nt.State.exp(s, e, ls), i => Nt.Res.made(Nt.State.grow(s, i), w => s2 => Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), s2, fs)), i => Nt.Res.made(Nt.State.grow(s, i), w => s2 => Nt.Ins.run(1n+j, d, Nt.Wds.snoc(ls, w), s2, fs)), +i => same.made(Nt.State.grow(s, i), w => s2 => Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => Nt.Ins.run(1n+j, d, Nt.Wds.snoc(ls, w), s2, fs), +w => +s2 => more.go(0n, d, 1n+j, Nt.Wds.snoc(ls, w), s2, fs)))
+    case 0n Nt.Ins.flat_get{+e, +d} 1n+(+j):
+      same.word(Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, e, ls)), w => Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), s, fs), w => Nt.Ins.run(1n+j, d, Nt.Wds.snoc(ls, w), s, fs), +w => more.go(0n, d, 1n+j, Nt.Wds.snoc(ls, w), s, fs))
+    case 0n Nt.Ins.flat_set{+a, +e, +d} 1n+(+j):
+      same.word(Nt.State.exp(s, e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(0n, d, ls, s2, fs)), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(1n+j, d, ls, s2, fs)), +w => same.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(0n, d, ls, s2, fs), s2 => Nt.Ins.run(1n+j, d, ls, s2, fs), +s2 => more.go(0n, d, 1n+j, ls, s2, fs)))
+    case 0n Nt.Ins.flat_grow{+e, +d} 1n+(+j):
+      same.num(Nt.State.exp(s, e, ls), i => Nt.Res.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), s2, fs)), i => Nt.Res.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(1n+j, d, Nt.Wds.snoc(ls, w), s2, fs)), +i => same.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => Nt.Ins.run(1n+j, d, Nt.Wds.snoc(ls, w), s2, fs), +w => +s2 => more.go(0n, d, 1n+j, Nt.Wds.snoc(ls, w), s2, fs)))
     case 0n Nt.Ins.ret{+e} 1n+(+j):
       same.refl(Nt.Res.word(Nt.State.exp(s, e, ls), w => Nt.Res.ret{w, s}))
     case 0n Nt.Ins.trap{} 1n+(+j):
@@ -337,6 +351,12 @@ def more.go(n: Nat, c: Nt.Ins, k: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: 
       same.place(Nt.Wd.place(Nt.State.exp(s, a, ls), Nt.State.exp(s, x, ls)), q => Nt.Res.byte(Nt.State.exp(s, e, ls), b => Nt.Res.state(Nt.State.put(s, q, b), s2 => Nt.Ins.run(1n+p, d, ls, s2, fs))), q => Nt.Res.byte(Nt.State.exp(s, e, ls), b => Nt.Res.state(Nt.State.put(s, q, b), s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, ls, s2, fs))), +q => same.byte(Nt.State.exp(s, e, ls), b => Nt.Res.state(Nt.State.put(s, q, b), s2 => Nt.Ins.run(1n+p, d, ls, s2, fs)), b => Nt.Res.state(Nt.State.put(s, q, b), s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, ls, s2, fs)), +b => same.state(Nt.State.put(s, q, b), s2 => Nt.Ins.run(1n+p, d, ls, s2, fs), s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, ls, s2, fs), +s2 => more.go(1n+p, d, k0, ls, s2, fs))))
     case 1n+(+p) Nt.Ins.grow{+e, +d} +k0:
       same.num(Nt.State.exp(s, e, ls), i => Nt.Res.made(Nt.State.grow(s, i), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), i => Nt.Res.made(Nt.State.grow(s, i), w => s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, Nt.Wds.snoc(ls, w), s2, fs)), +i => same.made(Nt.State.grow(s, i), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, Nt.Wds.snoc(ls, w), s2, fs), +w => +s2 => more.go(1n+p, d, k0, Nt.Wds.snoc(ls, w), s2, fs)))
+    case 1n+(+p) Nt.Ins.flat_get{+e, +d} +k0:
+      same.word(Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, e, ls)), w => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s, fs), w => Nt.Ins.run(1n+Nat.add(p, k0), d, Nt.Wds.snoc(ls, w), s, fs), +w => more.go(1n+p, d, k0, Nt.Wds.snoc(ls, w), s, fs))
+    case 1n+(+p) Nt.Ins.flat_set{+a, +e, +d} +k0:
+      same.word(Nt.State.exp(s, e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(1n+p, d, ls, s2, fs)), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, ls, s2, fs)), +w => same.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(1n+p, d, ls, s2, fs), s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, ls, s2, fs), +s2 => more.go(1n+p, d, k0, ls, s2, fs)))
+    case 1n+(+p) Nt.Ins.flat_grow{+e, +d} +k0:
+      same.num(Nt.State.exp(s, e, ls), i => Nt.Res.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), i => Nt.Res.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, Nt.Wds.snoc(ls, w), s2, fs)), +i => same.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, Nt.Wds.snoc(ls, w), s2, fs), +w => +s2 => more.go(1n+p, d, k0, Nt.Wds.snoc(ls, w), s2, fs)))
     case 1n+(+p) Nt.Ins.ret{+e} +k0:
       same.refl(Nt.Res.word(Nt.State.exp(s, e, ls), w => Nt.Res.ret{w, s}))
     case 1n+(+p) Nt.Ins.trap{} +k0:

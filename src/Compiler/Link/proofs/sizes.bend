@@ -203,13 +203,14 @@ def names.fit(+ns: Bs(), +h: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {
 
 # the exports
 def exports.fit(+a: Nat, +r: Nat) -> {N.fits(32n, F.len(Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})))) == True{} : Bool}:
-  +l = F.Sized(Mp.Name.load(), L.Put(0, L.Uleb(U32.from_nat(2n+r), Nil{})))
+  +t = F.Sized(Mp.Name.flat(), L.Put(2, L.Put(1, Nil{})))
+  +l = F.Sized(Mp.Name.load(), L.Put(0, L.Uleb(U32.from_nat(2n+r), t)))
   +s = F.Sized(Mp.Name.save(), L.Put(0, L.Uleb(U32.from_nat(1n+r), l)))
   +y = F.Sized(Mp.Name.run(), L.Put(0, L.Uleb(U32.from_nat(r), s)))
-  N.fits.le(32n, F.len(Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))), 54n,
-    K.le.trans(17n+F.len(L.Uleb(U32.from_nat(a), y)), 22n+F.len(y), 54n, uleb.size(U32.from_nat(a), y),
-      K.le.trans(27n+F.len(L.Uleb(U32.from_nat(r), s)), 32n+F.len(s), 54n, uleb.size(U32.from_nat(r), s),
-        K.le.trans(38n+F.len(L.Uleb(U32.from_nat(1n+r), l)), 43n+F.len(l), 54n, uleb.size(U32.from_nat(1n+r), l), uleb.size(U32.from_nat(2n+r), Nil{})))), {==})
+  N.fits.le(32n, F.len(Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))), 61n,
+    K.le.trans(17n+F.len(L.Uleb(U32.from_nat(a), y)), 22n+F.len(y), 61n, uleb.size(U32.from_nat(a), y),
+      K.le.trans(27n+F.len(L.Uleb(U32.from_nat(r), s)), 32n+F.len(s), 61n, uleb.size(U32.from_nat(r), s),
+        K.le.trans(38n+F.len(L.Uleb(U32.from_nat(1n+r), l)), 43n+F.len(l), 61n, uleb.size(U32.from_nat(1n+r), l), uleb.size(U32.from_nat(2n+r), t)))), {==})
 
 # A closed fact, a module of any parts, and the parts of one: each stands alone, since the kernel
 # in Lean computes a part anew at each place where it is not the same text on both sides

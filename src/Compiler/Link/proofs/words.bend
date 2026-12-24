@@ -188,3 +188,7 @@ def put(w: Nt.Wd, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) =
       K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.slot{a, n}, ps), ps, vs, Con{True{}, vs}, c), h)
     case Nt.Wd.raw{+bs}:
       K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.raw{bs}, ps), ps, vs, Con{True{}, vs}, c), h)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.flat{ws, pg}, ps), ps, vs, Con{True{}, vs}, c), h)
+    case Nt.Wd.arr{+a, +s, +k}:
+      K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.arr{a, s, k}, ps), ps, vs, Con{True{}, vs}, c), h)

@@ -25,7 +25,7 @@ import ./plain.bend as Pl
 import ./weight_place.bend as Pc
 
 def Blocks.load(bs: List<&2, Fl.Block>) -> Nat:
-  Pl.Obj.load(Ob.Obj.of(Sl.Blocks.funs(bs)))
+  Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(bs)))
 
 # the blocks of a function besides its main one: two for a call with too few arguments, and
 # the frame that goes on with its case tree
@@ -209,7 +209,7 @@ def Mat.pays(path: Bool, h: Bool, i: Nat, d: Bool, j: Nat, m: Nat) -> Bool:
     case _ _ _:
       False{}
 
-# LAW: a match that takes a label
+# LAW: a match that takes a label, which pays more when it is that of an array
 law mat:
   for +z: Pc.Size
   for +ds: List<&2, Nv.Pend>
@@ -233,7 +233,7 @@ law mat:
   for least: K.P2(Pc.Le(192n, v), Pc.Le(192n, w))
   for hit: Pc.Claims(Nv.Mat.hit(Nv.Mat.mode(Nv.Pend.some(ds), fs), Nv.Pend.some(ds)), me, oh, i, Pc.Out.needs(h), Pc.Out.of(False{}, h), v)
   for miss: Pc.Claims(Nv.Mat.miss(Nv.Mat.mode(Nv.Pend.some(ds), fs), Nv.Pend.some(ds)), me, od, j, Pc.Out.needs(d), Pc.Out.of(False{}, d), w)
-  Pc.Claim(ds, me, path, m, Pc.Out.needs(Nv.Mat.out(me, ds, Nv.Mat.mode(Nv.Pend.some(ds), fs), k, h, d)), Pc.Out.of(raw, Nv.Mat.out(me, ds, Nv.Mat.mode(Nv.Pend.some(ds), fs), k, h, d)), Nat.add(576n, Nat.add(v, w)), z)
+  Pc.Claim(ds, me, path, m, Pc.Out.needs(Nv.Mat.out(me, ds, Nv.Mat.mode(Nv.Pend.some(ds), fs), k, h, d)), Pc.Out.of(raw, Nv.Mat.out(me, ds, Nv.Mat.mode(Nv.Pend.some(ds), fs), k, h, d)), Nat.add(576n, Nat.add(v, Nat.add(By.Tree.cost(Sl.Tree.named(k)), w))), z)
 
 # LAW: the match behind the fields of a constructor, whose label the code knows
 law unit:

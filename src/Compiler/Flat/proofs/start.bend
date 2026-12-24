@@ -12,16 +12,19 @@ import ../../Naive/impl.bend as Nv
 import ../../Face/impl.bend as Fc
 import ../../Runtime/impl.bend as Rt
 import ../../Select/impl.bend as Sl
+import ../../Native/impl.bend as Nt
+import ../../Flow/impl.bend as Fl
 import ../../Object/impl.bend as Ob
 import ../impl.bend as Fa
 import ./plain.bend as Pl
+import ./plain_each.bend as Pe
 import ./spec.bend as Sp
 
 # Nv.Book.start, with what the book says of main
 def Start.code(g: Maybe<&2, Nv.Sig>) -> Cd.Code:
   Cd.Code.push{Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Cd.Atom.loc{0n}], Cd.Code.cut{[Cd.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}}
 
-def start.of(+ns: Nm.Trie<Fc.Info>, g: Maybe<&2, Nv.Sig>) -> {Pl.Start.is_light(Ob.Obj.of(Sl.Blocks.funs(Fa.Start.flat(Rt.Rt.start(), ns, Start.code(g))))) == True{} : Bool}:
+def start.of(+ns: Nm.Trie<Fc.Info>, g: Maybe<&2, Nv.Sig>) -> {Pl.Start.is_light(Ob.Obj.of(Sl.Blocks.each(Fa.Start.flat(Rt.Rt.start(), ns, Start.code(g))))) == True{} : Bool}:
   match g:
     case Some{Nv.Sig.fun{_}}:
       {==}
@@ -30,5 +33,10 @@ def start.of(+ns: Nm.Trie<Fc.Info>, g: Maybe<&2, Nv.Sig>) -> {Pl.Start.is_light(
     case None{}:
       {==}
 
+def funs(+bs: List<&2, Fl.Block>, +e: Pe.Same(bs), h: {Pl.Start.is_light(Ob.Obj.of(Sl.Blocks.each(bs))) == True{} : Bool}) -> {Pl.Start.is_light(Ob.Obj.of(Sl.Home.funs(bs))) == True{} : Bool}:
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), e) : {Pl.Start.is_light(Ob.Obj.of(_)) == True{} : Bool}
+  h
+
 def Sp.start(sg, ns):
-  start.of(ns, Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), sg))
+  +g = Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), sg)
+  funs(Fa.Start.flat(Rt.Rt.start(), ns, Start.code(g)), Pe.start(Rt.Rt.start(), ns, Start.code(g)), start.of(ns, g))

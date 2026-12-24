@@ -19,6 +19,7 @@ import ../../Runtime/proofs/gc_ops.bend as O
 import ../../Runtime/proofs/gc_write.bend as Wr
 import ../../Runtime/proofs/gc_cells.bend as Ce
 import ../../Runtime/proofs/gc_grow.bend as Gr
+import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./sim_spec.bend as Ss
 import ./sim_run.bend as Sr
 import ./rt_kit.bend as Rk
@@ -28,6 +29,7 @@ import ./strict_fields.bend as Sf
 import ./done_bytes.bend as Db
 import ./done_later.bend as Dl
 import ./done_put.bend as P
+import ./sim_heap.bend as Sh
 
 # The slot
 # --------
@@ -98,11 +100,18 @@ def nil.run(+x: Ss.Fix, +p0: Nat, +ls: List<&2, Nt.Wd>, h: Ss.Here, k: Ss.Here, 
 # The address 0
 # -------------
 
+def two.same(m: List<&2, Nt.Wd>, +v: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(m, 0n, v), Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}:
+  match m:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
 # a word at the address 0 changes no cell
-def zero.keeps(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fit: Gc.Regs.fit(y, r, new, old), +m: List<&2, Nt.Wd>, +v: Nt.Wd) -> Hp.Keeps(m, new, old, Nt.Wds.set(m, 0n, v), new, old):
+def zero.keeps(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fit: Gc.Regs.fit(y, r, new, old), +m: List<&2, Nt.Wd>, +v: Nt.Wd) -> Ah.Keeps(m, new, old, Nt.Wds.set(m, 0n, v), new, old):
   +ap = Sf.cells.low(y, fine, r, new, old, 0n, {==}, fit)
-  (Wr.same.put(new, m, [v], 0n, L.fst(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)), (Wr.same.put(old, m, [v], 0n, L.snd(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)),
-    (Hk.more.refl(new), (Hk.more.refl(old), M.words.high(2n, m, 0n, v, Rt.Bottom.frame(), {==})))))
+  ((Wr.same.put(new, m, [v], 0n, L.fst(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)), (Wr.same.put(old, m, [v], 0n, L.snd(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)),
+    (Hk.more.refl(new), (Hk.more.refl(old), M.words.high(2n, m, 0n, v, Rt.Bottom.frame(), {==}))))), Inl{two.same(m, v)})
 
 # The bytes that the host reads
 # -----------------------------
@@ -122,15 +131,15 @@ def at.bound(bs: List<&2, Word(8n)>, +a: Nat, +end: Nat, bound: Dl.Bound(bs, a, 
     case Con{_, _}:
       bound
 
-def next.zero(z: Maybe<&2, Gc.Tree>, +m: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +keep: Hp.Keeps(m, new, old, n, new, old), h: Dl.Here.next(Ss.Here{m, r, g, new, old}, z)) -> Dl.Here.next(Ss.Here{n, r, g, new, old}, z):
+def next.zero(z: Maybe<&2, Gc.Tree>, +m: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +keep: Ah.Keeps(m, new, old, n, new, old), h: Dl.Here.next(Ss.Here{m, r, g, new, old}, z)) -> Dl.Here.next(Ss.Here{n, r, g, new, old}, z):
   match z r:
     case Some{+t} Gc.Regs{_, _, _, _, _, _, _, +next}:
-      Hp.keep(t, m, new, old, n, new, old, keep, next, h)
+      Ah.keep(t, m, new, old, n, new, old, keep, next, h)
     case None{} Gc.Regs{_, _, _, _, _, _, _, _}:
       Unit{}
 
 # LEMMA: the end of an output, with the status st1
-def nil.goes(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +a: Nat, +free: {Hp.Regs.free(y, r) == a : Nat}, +bs: List<&2, Word(8n)>, +ws: By.words(bs, m, a), +bound: Dl.Bound(bs, a, Gc.Regs.end(r)), +z: Maybe<&2, Gc.Tree>, +next: Dl.Here.next(Ss.Here{m, r, g, new, old}, z), +w: Nt.Wd, +st1: Nt.Wd, +w4: Nt.Wd) ->
+def nil.goes(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +flats: Ah.Flats(m, max), +a: Nat, +free: {Hp.Regs.free(y, r) == a : Nat}, +bs: List<&2, Word(8n)>, +ws: By.words(bs, m, a), +bound: Dl.Bound(bs, a, Gc.Regs.end(r)), +z: Maybe<&2, Gc.Tree>, +next: Dl.Here.next(Ss.Here{m, r, g, new, old}, z), +w: Nt.Wd, +st1: Nt.Wd, +w4: Nt.Wd) ->
   Hp.Ex(Ss.Here, k => Gc.And({Rf.Runs(Ss.Fix{y, q, max, st, ps}, n, Nil.code(), Args(w, a, By.len(bs), st1, w4), Ss.Here{m, r, g, new, old}) == Nt.Res.ret{st1, Ss.Here.state(k)} : Nt.Res}, Gc.And({Nt.State.read(Ss.Here.state(k)) == Some{bs} : Maybe<&2, List<&2, Word(8n)>>}, Gc.And(Ss.Here.live(Ss.Fix{y, q, max, st, ps}, k), Dl.Here.next(k, z))))):
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live)
   +end = Gc.Regs.end(r)
@@ -142,6 +151,6 @@ def nil.goes(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max:
   +ee = L.fst(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, fine, r, new, old, fit))
   +k = {Ss.Here{m2, r, g, new, old} : Ss.Here}
   (k, (nil.run(Ss.Fix{y, q, max, st, ps}, n, Args(w, a, By.len(bs), st1, w4), Ss.Here{m, r, g, new, old}, k, sw, st1, slot.run(bs, Ss.Here{m, r, g, new, old}, w, a, st1, w4, f8, len.fits(bs, y, q, max, r, g, new, old, live, a, one, bound), at.exp(bs, m, r, g, w, a, st1, w4)),
-      Hp.store(y, q, max, m, r, g, new, old, live, 0n, sw, M.lt.of(0n, end, K.le.trans(1n, 4n, end, {==}, ee))), {==}),
+      Hp.store(y, q, max, m, r, g, new, old, live, 0n, sw, M.lt.of(0n, end, K.le.trans(1n, 4n, end, {==}, ee)), {==}), {==}),
     (Db.read.all(m2, Hp.Eng.pages(g), end, At(bs, a), bs, Gr.live.pages(y, q, max, r, g, new, old, live), M.get.same(m, 0n, sw), f8, at.bound(bs, a, end, bound), at.words(bs, m, sw, a, one, ws)),
-      (live, next.zero(z, m, r, g, new, old, m2, zero.keeps(y, fine, r, new, old, fit, m, sw), next)))))
+      (Sh.live.in(y, q, max, st, ps, m2, r, g, new, old, live, Ah.flats.move(m, m2, max, two.same(m, sw), flats)), next.zero(z, m, r, g, new, old, m2, zero.keeps(y, fine, r, new, old, fit, m, sw), next)))))

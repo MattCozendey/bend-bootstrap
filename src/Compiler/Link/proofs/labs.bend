@@ -139,6 +139,10 @@ def const.ok(w: Nt.Wd, +n: Nu.Nums, h: {Nt.Wd.is_const(w) == True{} : Bool}, g: 
       K.ff(Re.Ok(n, Nt.Wd.slot{a, c}), h)
     case Nt.Wd.raw{+bs}:
       K.ff(Re.Ok(n, Nt.Wd.raw{bs}), h)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff(Re.Ok(n, Nt.Wd.flat{ws, pg}), h)
+    case Nt.Wd.arr{+ax, +sx, +kx}:
+      K.ff(Re.Ok(n, Nt.Wd.arr{ax, sx, kx}), h)
 
 # the code of the function f, in a word of the high half hi
 def ref(f: Nt.Fn, +hi: U32, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
@@ -204,3 +208,7 @@ def const(w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r
       Pc.frag(p, Em.Wd.put(Nt.Wd.slot{a, c}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.slot{a, c}), Re.Lw(Pc.Pl.n(p), Nt.Wd.slot{a, c})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.slot{a, c}), Re.Lw(Pc.Pl.n(p), Nt.Wd.slot{a, c})}, st}, h, l, r, {==}, {==})
     case Nt.Wd.raw{+bs}:
       Pc.frag(p, Em.Wd.put(Nt.Wd.raw{bs}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.raw{bs}), Re.Lw(Pc.Pl.n(p), Nt.Wd.raw{bs})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.raw{bs}), Re.Lw(Pc.Pl.n(p), Nt.Wd.raw{bs})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.flat{+ws, +pg}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.flat{ws, pg}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.flat{ws, pg}), Re.Lw(Pc.Pl.n(p), Nt.Wd.flat{ws, pg})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.flat{ws, pg}), Re.Lw(Pc.Pl.n(p), Nt.Wd.flat{ws, pg})}, st}, h, l, r, {==}, {==})
+    case Nt.Wd.arr{+ax, +sx, +kx}:
+      Pc.frag(p, Em.Wd.put(Nt.Wd.arr{ax, sx, kx}, ps), ps, [Fg.Fr.as{C.As.i64{Re.Hi(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx}), Re.Lw(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx})}}], st, h, l, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx}), Re.Lw(Pc.Pl.n(p), Nt.Wd.arr{ax, sx, kx})}, st}, h, l, r, {==}, {==})

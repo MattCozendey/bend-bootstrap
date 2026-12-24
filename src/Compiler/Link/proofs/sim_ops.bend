@@ -19,6 +19,7 @@ import ./good.bend as Go
 import ./ops_word.bend as Wo
 import ./ops_none.bend as No
 import ./ops_adr.bend as Oa
+import ./ops_arr.bend as Oy
 import ./ops_tag.bend as Ot
 import ./ops_nat.bend as On
 import ./ops_u32.bend as Ou
@@ -84,6 +85,10 @@ def bit.of(x: Nt.Wd) -> {Ct.Bare(x, Nt.Name.bool(True{})) == Wo.Bit(x) : Bool}:
       {==}
     case Nt.Wd.raw{_}:
       {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def bit.value(x: Nt.Wd, h: {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}) -> {Ct.is_value(x) == True{} : Bool}:
   match x:
@@ -125,6 +130,10 @@ def bit.value(x: Nt.Wd, h: {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bo
       h
     case Nt.Wd.raw{_}:
       h
+    case Nt.Wd.flat{_, _}:
+      h
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def cons.some(u: Maybe<&2, Bool>, -c: Nat, -x0: Word(c), -w: Nt.Wd, e: {Nt.Op.cons.of(u, c, x0) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Maybe.is_some(&2, Bool, u) == True{} : Bool}:
   match u:
@@ -173,6 +182,10 @@ def cons.bit(y: Nt.Wd, +x: Nt.Wd, -w: Nt.Wd, +e: {Nt.Op.calc(Nt.Op.cons{}, x, y)
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.slot{a, c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.raw{+bs}:
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.raw{bs}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.flat{ws, pg}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+    case Nt.Wd.arr{+ax, +sx, +kx}:
+      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.cons.no(x, Nt.Wd.arr{ax, sx, kx}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
 
 def snoc.some(u: Maybe<&2, Bool>, -c: Nat, -x0: Word(c), -w: Nt.Wd, e: {Nt.Op.snoc.of(u, c, x0) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Maybe.is_some(&2, Bool, u) == True{} : Bool}:
   match u:
@@ -221,6 +234,10 @@ def snoc.bit(y: Nt.Wd, +x: Nt.Wd, -w: Nt.Wd, +e: {Nt.Op.calc(Nt.Op.snoc{}, x, y)
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.slot{a, c}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
     case Nt.Wd.raw{+bs}:
       K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.raw{bs}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+    case Nt.Wd.flat{+ws, +pg}:
+      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.flat{ws, pg}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+    case Nt.Wd.arr{+ax, +sx, +kx}:
+      K.none.some(Nt.Wd, {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}, w, (%No.snoc.no(x, Nt.Wd.arr{ax, sx, kx}, {==}) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
 
 # a value is no bytes of the host
 def whole(x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, v: {Ct.is_value(x) == True{} : Bool}, w: Re.Is(n, x, hx, lx)) -> Re.Whole(n, x, hx, lx):
@@ -263,6 +280,10 @@ def whole(x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, v: {Ct.is_value(x) == True{
       w
     case Nt.Wd.raw{+bs}:
       K.ff(Re.Whole(n, Nt.Wd.raw{bs}, hx, lx), v)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff(Re.Whole(n, Nt.Wd.flat{ws, pg}, hx, lx), v)
+    case Nt.Wd.arr{_, _, _}:
+      w
 
 def bit.mid(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ut: Nu.Used(Pc.Pl.n(p), Nt.Name.bool(True{})), +s: {Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) == True{} : Bool}) ->
   Pc.Runs(p, Em.Put.bit(ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Con{Fg.El.w{0, Bool.to_u32(Wo.Bit(x))}, st}):
@@ -427,6 +448,20 @@ def mid(o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: 
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Op.words{}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.mul{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.num{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.arr{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.count{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.from{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.right{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Op.left{}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
 
 def prim.fin(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +ry: Se.Second(Em.Op.is_two(Nt.Op.prim{q}), Pc.Pl.n(p), y, hy, ly),
   +e: {Nt.Op.calc(Nt.Op.prim{q}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.prim{q}, Pc.Pl.t(p), ps), Se.Opnds(Em.Op.is_two(Nt.Op.prim{q}), hy, ly, Mid(Nt.Op.prim{q}, x, hx, lx), st), h, l, ps, w, st):
@@ -537,3 +572,17 @@ def fin(o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: 
       Wo.to_u32(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Op.size{}:
       Wo.size(y, x, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Op.mul{}:
+      Oy.mul(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Op.num{}:
+      Oy.num(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
+    case Nt.Op.arr{}:
+      Oy.arr(x, y, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f)
+    case Nt.Op.count{}:
+      Oy.count(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
+    case Nt.Op.from{}:
+      Oy.from(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
+    case Nt.Op.right{}:
+      Oy.right(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
+    case Nt.Op.left{}:
+      Oy.left(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)

@@ -16,6 +16,9 @@ import ../Native/impl.bend as Nt
 # 64 times the number of the word's kind, and flags: how many words the cell of
 # a constructor, a pair or a list has (0..15), Flag.data() and Flag.ptr(). The
 # kind of a constructor is the number of its label. Wd.none{} is -1.
+#
+# A flat array has the address of its version in the low half. Its kind is larger than that
+# of any label: its first three bits are 110, and the 23 others Flat.code of its elements.
 
 # Instructions
 # ------------
@@ -93,6 +96,10 @@ type Instr is Data:
   Instr.load8{}
   Instr.store8{}
   Instr.grow{}
+  # the same for the memory of arrays
+  Instr.flat_load{}
+  Instr.flat_store{}
+  Instr.flat_grow{}
   # call the function u of the runtime; go on with the function f, or with the one
   # whose number is on the stack, of the type t
   Instr.call{u: U32}
@@ -211,6 +218,10 @@ def Flag.ptr() -> U32:
 def Hi(kind: U32, flags: U32) -> U32:
   U32.or(U32.shln(kind, 6n), flags)
 
+# the kind of a flat array
+def Flat.kind(s: Nat, k: Nat) -> U32:
+  U32.or(50331648, U32.from_nat(Nt.Flat.code(s, k)))
+
 # Words
 # -----
 
@@ -286,6 +297,10 @@ def Wd.put(w: Nt.Wd, ps: List<&2, Instr>) -> List<&2, Instr>:
     case Nt.Wd.slot{a, n}:
       I64(U32.from_nat(n), Eight(a), ps)
     case Nt.Wd.raw{_}:
+      I64(0, 0, ps)
+    case Nt.Wd.arr{a, s, k}:
+      I64(Hi(Flat.kind(s, k), Flag.data()), Eight(a), ps)
+    case Nt.Wd.flat{_, _}:
       I64(0, 0, ps)
 
 # Short codes
@@ -403,6 +418,10 @@ def Is.count(n: Nat, ps: List<&2, Instr>) -> List<&2, Instr>:
 # whether it is a constructor with no cell that has fields: a number or a Word
 def Is.packed(ps: List<&2, Instr>) -> List<&2, Instr>:
   I64(Hi(Kind.label(), 0), 0, Put.lt(ps))
+
+# whether it is a flat array. The first bits of Wd.none{} are 111
+def Is.arr(ps: List<&2, Instr>) -> List<&2, Instr>:
+  Put.shr(61, I64(0, 6, Put.eq(ps)))
 
 # Special constructors
 # --------------------
@@ -601,6 +620,8 @@ def Test.fin(o: Nt.Test, t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
       Is.set(36, ps)
     case Nt.Test.fwd{}:
       Is.kind(Kind.fwd(), ps)
+    case Nt.Test.arr{}:
+      Is.arr(ps)
 
 # Arithmetic
 # ----------
@@ -763,6 +784,10 @@ def Op.is_two(o: Nt.Op) -> Bool:
       True{}
     case Nt.Op.slot{}:
       True{}
+    case Nt.Op.arr{}:
+      True{}
+    case Nt.Op.mul{}:
+      True{}
     case _:
       False{}
 
@@ -786,6 +811,17 @@ def Op.mid(o: Nt.Op, ps: List<&2, Instr>) -> List<&2, Instr>:
       Put.shr(45, ps)
     case _:
       ps
+
+# Flat.code of the flat array in the local t, with bits before it that do not matter
+def Flat.code(t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+  Put.get(t, Put.shr(38, ps))
+
+# the same without its last bit that is set; and only this bit
+def Flat.rest(+t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+  Flat.code(t, Flat.code(t, I64(0, 1, Put.sub(Put.and(ps)))))
+
+def Flat.last(+t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
+  Flat.code(t, Flat.rest(t, Put.sub(ps)))
 
 def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
   match o:
@@ -835,6 +871,20 @@ def Op.fin(o: Nt.Op, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
       I64(0, 7, Put.add(Put.shr(3, ps)))
     case Nt.Op.slot{}:
       Put.shl(32, Put.or(ps))
+    case Nt.Op.left{}:
+      Put.tee(t, Flat.last(t, Put.shl(37, Put.sub(ps))))
+    case Nt.Op.right{}:
+      Put.tee(t, Flat.last(t, Put.shl(37, Put.add(ps))))
+    case Nt.Op.from{}:
+      Put.set(t, Flat.rest(t, Put.shr(1, I64(0, 4194303, Put.and(ps)))))
+    case Nt.Op.count{}:
+      Put.set(t, Flat.last(t, I64(Hi(Kind.u32(), Flag.data()), 0, Put.or(ps))))
+    case Nt.Op.arr{}:
+      I64(0, 50331648, Put.or(Put.shl(38, Put.or(I64(Flag.data(), 0, Put.or(ps))))))
+    case Nt.Op.num{}:
+      Put.low(ps)
+    case Nt.Op.mul{}:
+      Put.op(Opcode.mul{}, ps)
 
 # Expressions
 # -----------
@@ -1160,6 +1210,12 @@ def Ins.put(c: Nt.Ins, +n: U32, +at: At) -> List<&2, Instr>:
       Exp.put(a, at, Exp.put(x, at, Put.add(Put.wrap(Exp.put(e, at, Con{Instr.store8{}, Ins.put(c2, n, at)})))))
     case Nt.Ins.grow{e, c2}:
       Exp.put(e, at, Put.wrap(Con{Instr.grow{}, Put.op(Opcode.extend_s{}, Put.set(n, Ins.put(c2, U32.inc(n), at)))}))
+    case Nt.Ins.flat_get{e, c2}:
+      Exp.put(e, at, Put.wrap(Con{Instr.flat_load{}, Put.set(n, Ins.put(c2, U32.inc(n), at))}))
+    case Nt.Ins.flat_set{a, e, c2}:
+      Exp.put(a, at, Put.wrap(Exp.put(e, at, Con{Instr.flat_store{}, Ins.put(c2, n, at)})))
+    case Nt.Ins.flat_grow{e, c2}:
+      Exp.put(e, at, Put.wrap(Con{Instr.flat_grow{}, Put.op(Opcode.extend_s{}, Put.set(n, Ins.put(c2, U32.inc(n), at)))}))
     case Nt.Ins.jump{f, es}:
       Hp.save(At.hp(at), Exp.puts(es, at, Con{Instr.jump{f}, Nil{}}))
     case Nt.Ins.goto{e, +es}:
@@ -1204,6 +1260,12 @@ def Ins.seen(c: Nt.Ins, +n: U32, r: Seen) -> Seen:
     case Nt.Ins.put{_, _, _, c2}:
       Ins.seen(c2, n, r)
     case Nt.Ins.grow{_, c2}:
+      Ins.seen(c2, U32.inc(n), r)
+    case Nt.Ins.flat_get{_, c2}:
+      Ins.seen(c2, U32.inc(n), r)
+    case Nt.Ins.flat_set{_, _, c2}:
+      Ins.seen(c2, n, r)
+    case Nt.Ins.flat_grow{_, c2}:
       Ins.seen(c2, U32.inc(n), r)
     case _:
       Seen.with(r, n)

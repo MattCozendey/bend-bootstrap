@@ -51,16 +51,16 @@ def four(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +z3: Gc.Tree, +z4: Gc.Tree, +w
   take(h, z1, Gc.Tree.con{z2, Re.Pair.trees(z3, z4)}, ws, g, all, +w1 => +m1 => a1 => r1 => three(h, z2, z3, z4, m1, m => g(Con{w1, m}), r1, +w2 => +w3 => +w4 => a2 => a3 => a4 => go(w1, w2, w3, w4, a1, a2, a3, a4)))
 
 # the word of the value v
-def word.is(+h: Ss.Here, +v: Fl.Val, -g: Nt.Wd -> Data, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), go: @+i: Nat -> Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)) -> g(Sv.Val.word(v, i)), +a: Nat, +e: {w == Sv.Val.word(v, a) : Nt.Wd}) -> g(w):
+def word.is(+h: Ss.Here, +v: Fl.Val, -g: Nt.Wd -> Data, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), go: @+i: Sv.Ad -> Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)) -> g(Sv.Val.word(v, i)), +a: Sv.Ad, +e: {w == Sv.Val.word(v, a) : Nt.Wd}) -> g(w):
   %Equal.sym(Nt.Wd, w, Sv.Val.word(v, a), e) : g(_)
   go(a, (%e : Ss.Here.holds(h, Re.Tree.of(v), _); holds))
 
-def word.of(+h: Ss.Here, +v: Fl.Val, -g: Nt.Wd -> Data, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), go: @+i: Nat -> Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)) -> g(Sv.Val.word(v, i)), e: Hp.Ex(Nat, a => {w == Sv.Val.word(v, a) : Nt.Wd})) -> g(w):
+def word.of(+h: Ss.Here, +v: Fl.Val, -g: Nt.Wd -> Data, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), go: @+i: Sv.Ad -> Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)) -> g(Sv.Val.word(v, i)), e: Hp.Ex(Sv.Ad, a => {w == Sv.Val.word(v, a) : Nt.Wd})) -> g(w):
   match e:
     case Tuple{+a, q}:
       word.is(h, v, g, w, holds, go, a, q)
 
-def word(+h: Ss.Here, +v: Fl.Val, -g: Nt.Wd -> Data, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), go: @+i: Nat -> Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)) -> g(Sv.Val.word(v, i))) -> g(w):
+def word(+h: Ss.Here, +v: Fl.Val, -g: Nt.Wd -> Data, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), go: @+i: Sv.Ad -> Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)) -> g(Sv.Val.word(v, i))) -> g(w):
   word.of(h, v, g, w, holds, go, Sv.tree.word(Re.Tree.of(v), h, w, Sp.tree.value(v), holds))
 
 # the word of a leaf
@@ -80,7 +80,7 @@ def cell.any(+x: Ss.Fix, +n: Nat, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +c: Nt.Ins
       go(w, j, live, after, holds)
 
 # LAW: the function f waits for a value, and keeps v; the code c goes on with the frame w
-def frame(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +f: Nt.Fn, +k: Nt.Exp, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +wk: Nt.Wd, +gk: {Nt.State.exp(Ss.Here.state(h), k, ls) == Some{wk} : Maybe<&2, Nt.Wd>}, +fs: List<&2, Fl.Frame>, +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +v: Fl.Val, +ea: Nt.Exp, +i: Nat, +g: {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{Sv.Val.word(v, i)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)), -p: Nt.Res -> Data,
+def frame(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +f: Nt.Fn, +k: Nt.Exp, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +wk: Nt.Wd, +gk: {Nt.State.exp(Ss.Here.state(h), k, ls) == Some{wk} : Maybe<&2, Nt.Wd>}, +fs: List<&2, Fl.Frame>, +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +v: Fl.Val, +ea: Nt.Exp, +i: Sv.Ad, +g: {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{Sv.Val.word(v, i)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)), -p: Nt.Res -> Data,
   go: @+w: Nt.Wd -> @+j: Ss.Here -> Ss.Here.live(x, j) -> Ss.Here.after(3n, h, j) -> Ss.Here.holds(j, Re.Frames.tree(Con{Fl.Frame{f, Fl.Val.con{v, Fl.Val.nil{}}}, fs}), w) -> p(Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(j), Ss.Fix.fs(x)))) -> p(Nt.Ins.run(n, Rt.Frame(f, k, ea, c), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   cell.any(x, n, Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{3n, f}), k, ea], c, ls, h, [Nt.Wd.hdr{3n, f}, wk, Sv.Val.word(v, i)], Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{3n, f}}, Gc.Tree.con{Re.Frames.tree(fs), Gc.Tree.con{Re.Tree.of(v), Gc.Tree.nil{}}}}, p,
     Sc.exps.con(h, Rt.W(Nt.Wd.hdr{3n, f}), [k, ea], ls, Nt.Wd.hdr{3n, f}, [wk, Sv.Val.word(v, i)], Se.exp.imm(h, Nt.Wd.hdr{3n, f}, ls), Sc.exps.con(h, k, [ea], ls, wk, [Sv.Val.word(v, i)], gk, Sc.exps.one(h, ea, ls, Sv.Val.word(v, i), g))),

@@ -87,6 +87,10 @@ def app.any(-P: Nt.Ins -> Data, f: Nt.Exp, -d: Bool, -x: Nt.Exp, -k: Nt.Exp, a: 
       a
     case Nt.Exp.imm{Nt.Wd.raw{_}}:
       a
+    case Nt.Exp.imm{Nt.Wd.flat{_, _}}:
+      a
+    case Nt.Exp.imm{Nt.Wd.arr{_, _, _}}:
+      a
 
 def app.put(+f: Nt.Exp, d: Bool, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +x: Nt.Exp, +k: Nt.Exp, +a: Nat, +b: Nat, +c: Nat, +cx: In.Ctx(r, o, late, t, w, p), +hf: Pi.Cheap(f, a), +hx: Pi.Cheap(x, c), +hk: Pi.Cheap(k, b)) ->
   Le(In.Z(Em.Ins.put(Sl.Ins.app(d, f, x, k), U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(By.Two(d, 31n, 38n), Nat.add(Nat.mul(2n, By.Late(late, r, o)), Nat.add(b, Nat.add(Nat.mul(5n, a), c))))):
@@ -151,6 +155,10 @@ def app.top(f: Nt.Exp, -d: Bool, -x: Nt.Exp, -k: Nt.Exp, +l: Nat) -> {Fi.Top(Sl.
     case Nt.Exp.imm{Nt.Wd.slot{_, _}}:
       max.same(l)
     case Nt.Exp.imm{Nt.Wd.raw{_}}:
+      max.same(l)
+    case Nt.Exp.imm{Nt.Wd.flat{_, _}}:
+      max.same(l)
+    case Nt.Exp.imm{Nt.Wd.arr{_, _, _}}:
       max.same(l)
 
 # In Select

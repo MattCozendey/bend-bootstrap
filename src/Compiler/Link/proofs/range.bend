@@ -58,13 +58,17 @@ def range(+a: Nat, +c: Nat, +m: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hc
   %Equal.sym(Bool, Cmp.is_ge(Nat.cmp(a, c)), Nat.is_le(c, a), ge.le(a, c)) : {Bool.and(_, U32.is_lt(U32.sub(U.U(a), U.U(c)), U.U(m))) == Bool.and(Nat.is_le(c, a), Nat.is_lt(Nat.sub(a, c), m)) : Bool}
   range.if(Nat.is_le(c, a), a, c, m, ha, hm, {==})
 
-# a label is past each range of kinds that ends before 64
-def lab(+n: Nu.Nums, +k: Tb.Key(), +c: Nat, +m: Nat, md: Nu.Made(n), u: Nu.Used(n, k), +hc: {N.fits(32n, c) == True{} : Bool}, +hm: {N.fits(32n, m) == True{} : Bool}, h: @r: Nat -> {Bool.and(Nat.is_le(c, 64n+r), Nat.is_lt(Nat.sub(64n+r, c), m)) == False{} : Bool}) ->
-  {Range(Nu.Lab(n, k), U.U(c), U.U(m)) == False{} : Bool}:
-  +x = Nu.Lab(n, k)
+# a kind from 64 on is past each range of kinds that ends before 64
+def past(+x: U32, +c: Nat, +m: Nat, big: {U32.is_le(64, x) == True{} : Bool}, +hc: {N.fits(32n, c) == True{} : Bool}, +hm: {N.fits(32n, m) == True{} : Bool}, h: @r: Nat -> {Bool.and(Nat.is_le(c, 64n+r), Nat.is_lt(Nat.sub(64n+r, c), m)) == False{} : Bool}) ->
+  {Range(x, U.U(c), U.U(m)) == False{} : Bool}:
   +a = U32.to_nat(x)
   +r = Nat.sub(a, 64n)
   %V.back(x) : {Range(_, U.U(c), U.U(m)) == False{} : Bool}
   %Equal.sym(Bool, Range(U.U(a), U.U(c), U.U(m)), Bool.and(Nat.is_le(c, a), Nat.is_lt(Nat.sub(a, c), m)), range(a, c, m, A.fits.u32(x), hc, hm)) : {_ == False{} : Bool}
-  %K.le.sub(64n, a, Q.le.nat(64, x, Nu.used(n, k, md, u))) : {Bool.and(Nat.is_le(c, _), Nat.is_lt(Nat.sub(_, c), m)) == False{} : Bool}
+  %K.le.sub(64n, a, Q.le.nat(64, x, big)) : {Bool.and(Nat.is_le(c, _), Nat.is_lt(Nat.sub(_, c), m)) == False{} : Bool}
   h(r)
+
+# so is a label
+def lab(+n: Nu.Nums, +k: Tb.Key(), +c: Nat, +m: Nat, md: Nu.Made(n), u: Nu.Used(n, k), +hc: {N.fits(32n, c) == True{} : Bool}, +hm: {N.fits(32n, m) == True{} : Bool}, h: @r: Nat -> {Bool.and(Nat.is_le(c, 64n+r), Nat.is_lt(Nat.sub(64n+r, c), m)) == False{} : Bool}) ->
+  {Range(Nu.Lab(n, k), U.U(c), U.U(m)) == False{} : Bool}:
+  past(Nu.Lab(n, k), c, m, Nu.used(n, k, md, u), hc, hm, h)

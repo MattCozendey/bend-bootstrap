@@ -10,9 +10,11 @@ import ../../../Shared/shared.bend as Sd
 import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
+import ../../Select/impl.bend as Sl
 import ../../Link/impl.bend as Lk
 import ../../Naive/proofs/lin.bend as Li
 import ../../Build/proofs/status_code.bend as Sc
+import ../../Build/proofs/status_most.bend as Sm
 import ./bytes.bend as By
 
 def Is() -> Data:
@@ -70,6 +72,14 @@ def Pend(+o: Nat, +p: Nat) -> Data:
 def Idx(j: Nat) -> Nat:
   Lk.Uleb.room(U32.from_nat(j))
 
+# x is a local, and it takes at most n bytes to push its array as a tree
+def Tree.cheap(x: Nt.Exp, +n: Nat) -> Data:
+  match x:
+    case Nt.Exp.loc{j}:
+      Le(100n+Nat.mul(3n, Idx(j)), n)
+    case _:
+      Empty
+
 # it takes at most n bytes to push e
 def Cheap(e: Nt.Exp, +n: Nat) -> Data:
   match e:
@@ -79,6 +89,8 @@ def Cheap(e: Nt.Exp, +n: Nat) -> Data:
       K.P2({Nat.is_lt(i, 16n) == True{} : Bool}, Le(5n+Idx(j), n))
     case Nt.Exp.imm{v}:
       Le(Z(Em.Wd.put(v, Nil{})), n)
+    case Nt.Exp.if{o, +x, y, a, b}:
+      K.P2({Nt.Exp.if{o, x, y, a, b} == Sl.Exp.tree(x) : Nt.Exp}, Tree.cheap(x, n))
     case _:
       Empty
 
@@ -364,6 +376,10 @@ def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: Le(Z(Em.Wd.put(v, Nil{})), n)) -> Le(
       const.put(U32.from_nat(m), Em.Eight(a), x, n, h)
     case Nt.Wd.raw{_}:
       const.put(0, 0, x, n, h)
+    case Nt.Wd.flat{_, _}:
+      const.put(0, 0, x, n, h)
+    case Nt.Wd.arr{+ax, +sx, +kx}:
+      const.put(Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data()), Em.Eight(ax), x, n, h)
 
 def no.less(-G: Type, j: Nat, h: {Nat.is_lt(j, 0n) == True{} : Bool}) -> G:
   match j:
@@ -419,8 +435,33 @@ def loc.put(+r: Nat, +n: Nat, +z: Nat, h: Le(1n+r, n)) -> Le(1n+Nat.add(r, z), N
 def load.put(+r: Nat, +o: Nat, +n: Nat, +z: Nat, k: Le(o, 1n), g: Le(5n+r, n)) -> Le(1n+Nat.add(r, 3n+Nat.add(o, z)), Nat.add(n, z)):
   Li.lin([r, o, n, z], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==}, (k, (g, {==})))
 
+# an array as a tree
+def five(+x: U32) -> Le(Lk.Uleb.room(x), 5n):
+  Sm.room.le(5n, x)
+
+def tree.put(x: Nt.Exp, +n: Nat, at: Em.At, +c: Is(), h: Tree.cheap(x, n)) -> Le(Z(Em.Exp.put(Sl.Exp.tree(x), at, c)), Nat.add(n, Z(c))):
+  match x at:
+    case Nt.Exp.loc{+j} Em.At{+t, _}:
+      +i = Idx(j)
+      +u = Lk.Uleb.room(t)
+      Li.lin([i, u, Z(c), n], [Li.Hy{4n, Li.Ex.v{1n}, Li.Ex.k{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.k{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 0)}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 1)}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{11n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{11n}, Li.Ex.k{1n}}}}}}}}}}}}}}}}}}}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}}}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (five(t), (h, {==})))
+    case Nt.Exp.imm{_} _:
+      match h:
+    case Nt.Exp.reg{_} _:
+      match h:
+    case Nt.Exp.load{_, _} _:
+      match h:
+    case Nt.Exp.field{_, _, _} _:
+      match h:
+    case Nt.Exp.byte{_, _} _:
+      match h:
+    case Nt.Exp.op{_, _, _} _:
+      match h:
+    case Nt.Exp.if{_, _, _, _, _} _:
+      match h:
+
 # a cheap word
-def exp.put(e: Nt.Exp, +n: Nat, -at: Em.At, +x: Is(), h: Cheap(e, n)) -> Le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))):
+def exp.put(e: Nt.Exp, +n: Nat, +at: Em.At, +x: Is(), h: Cheap(e, n)) -> Le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))):
   match e:
     case Nt.Exp.loc{+j}:
       loc.put(Idx(j), n, Z(x), h)
@@ -452,7 +493,9 @@ def exp.put(e: Nt.Exp, +n: Nat, -at: Em.At, +x: Is(), h: Cheap(e, n)) -> Le(Z(Em
     case Nt.Exp.op{+o, +y, +z}:
       none(Le(Z(Em.Exp.put(Nt.Exp.op{o, y, z}, at, x)), Nat.add(n, Z(x))), h)
     case Nt.Exp.if{+o, +y, +z, +a, +b}:
-      none(Le(Z(Em.Exp.put(Nt.Exp.if{o, y, z, a, b}, at, x)), Nat.add(n, Z(x))), h)
+      (+e2, g) = h
+      %Equal.sym(Nt.Exp, Nt.Exp.if{o, y, z, a, b}, Sl.Exp.tree(y), e2) : Le(Z(Em.Exp.put(_, at, x)), Nat.add(n, Z(x)))
+      tree.put(y, n, at, x, g)
 
 def over(+a: Nat, +x: Nat) -> Le(x, Nat.add(a, x)):
   Li.lin([a, x], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})

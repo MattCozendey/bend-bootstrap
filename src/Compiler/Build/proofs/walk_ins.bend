@@ -37,6 +37,12 @@ def cells.true(c: Nt.Ins) -> {Lc.Cells(c, True{}) == True{} : Bool}:
       cells.true(c2)
     case Nt.Ins.grow{_, +c2}:
       cells.true(c2)
+    case Nt.Ins.flat_get{_, +c2}:
+      cells.true(c2)
+    case Nt.Ins.flat_set{_, _, +c2}:
+      cells.true(c2)
+    case Nt.Ins.flat_grow{_, +c2}:
+      cells.true(c2)
     case Nt.Ins.jump{_, _}:
       {==}
     case Nt.Ins.goto{_, _}:
@@ -124,6 +130,12 @@ def ins.has(c: Nt.Ins, +n: U32, +at: Em.At, +s: Nt.Side, +k: N.Name(), +r: Ready
       K.ff(N.Has(Em.Ins.put(Nt.Ins.put{a, x, e, c2}, n, at), s, k), g)
     case Nt.Ins.grow{+e, +c2}:
       K.ff(N.Has(Em.Ins.put(Nt.Ins.grow{e, c2}, n, at), s, k), g)
+    case Nt.Ins.flat_get{+e, +c2}:
+      K.ff(N.Has(Em.Ins.put(Nt.Ins.flat_get{e, c2}, n, at), s, k), g)
+    case Nt.Ins.flat_set{+a, +e, +c2}:
+      K.ff(N.Has(Em.Ins.put(Nt.Ins.flat_set{a, e, c2}, n, at), s, k), g)
+    case Nt.Ins.flat_grow{+e, +c2}:
+      K.ff(N.Has(Em.Ins.put(Nt.Ins.flat_grow{e, c2}, n, at), s, k), g)
     case Nt.Ins.ret{+e}:
       K.ff(N.Has(Em.Ins.put(Nt.Ins.ret{e}, n, at), s, k), g)
     case Nt.Ins.trap{}:

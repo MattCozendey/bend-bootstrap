@@ -65,6 +65,10 @@ def cons(x: Nt.Wd, +c: Nat, +x0: Word(c)) -> {Nt.Op.calc(Nt.Op.cons{}, x, Nt.Wd.
       {==}
     case Nt.Wd.raw{_}:
       {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def snoc(x: Nt.Wd, +c: Nat, +x0: Word(c)) -> {Nt.Op.calc(Nt.Op.snoc{}, x, Nt.Wd.word{c, x0}) == Nt.Op.snoc.of(Nt.Wd.bit(x), c, x0) : Maybe<&2, Nt.Wd>}:
   match x:
@@ -105,6 +109,10 @@ def snoc(x: Nt.Wd, +c: Nat, +x0: Word(c)) -> {Nt.Op.calc(Nt.Op.snoc{}, x, Nt.Wd.
     case Nt.Wd.slot{_, _}:
       {==}
     case Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
       {==}
 
 def size(x: Nt.Wd, +t: Nt.Cell, +d: Bool, +a: Nat) -> {Nt.Op.calc(Nt.Op.size{}, x, Nt.Wd.ptr{t, d, a}) == Nt.Op.size.of(t, x) : Maybe<&2, Nt.Wd>}:
@@ -147,6 +155,10 @@ def size(x: Nt.Wd, +t: Nt.Cell, +d: Bool, +a: Nat) -> {Nt.Op.calc(Nt.Op.size{}, 
       {==}
     case Nt.Wd.raw{_}:
       {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def size.ctor(x: Nt.Wd, +k: List<&2, Word(8n)>, +c: Nat) -> {Nt.Op.size.of(Nt.Cell.ctor{k, c}, x) == Some{Nt.Wd.num{c}} : Maybe<&2, Nt.Wd>}:
   match x:
@@ -187,6 +199,10 @@ def size.ctor(x: Nt.Wd, +k: List<&2, Word(8n)>, +c: Nat) -> {Nt.Op.size.of(Nt.Ce
     case Nt.Wd.slot{_, _}:
       {==}
     case Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
       {==}
 
 def size.pair(x: Nt.Wd, +q: Bk.Quan) -> {Nt.Op.size.of(Nt.Cell.pair{q}, x) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}:
@@ -229,6 +245,10 @@ def size.pair(x: Nt.Wd, +q: Bk.Quan) -> {Nt.Op.size.of(Nt.Cell.pair{q}, x) == So
       {==}
     case Nt.Wd.raw{_}:
       {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def size.con(x: Nt.Wd) -> {Nt.Op.size.of(Nt.Cell.con{}, x) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}:
   match x:
@@ -270,6 +290,10 @@ def size.con(x: Nt.Wd) -> {Nt.Op.size.of(Nt.Cell.con{}, x) == Some{Nt.Wd.num{2n}
       {==}
     case Nt.Wd.raw{_}:
       {==}
+    case Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 # With another word
 # -----------------
@@ -305,6 +329,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.ptr{_, _, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.ptr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.ptr{_, _, _} Nt.Wd.adr{_}:
       {==}
@@ -344,6 +372,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.ctor{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.ctor{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.ctor{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.ctor{_} Nt.Wd.num{_}:
@@ -381,6 +413,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.odd{_} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.odd{_} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.odd{_} Nt.Wd.adr{_}:
       {==}
@@ -420,6 +456,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.lab{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.lab{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.lab{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.lab{_} Nt.Wd.num{_}:
@@ -457,6 +497,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.rfl{} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.rfl{} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.rfl{} Nt.Wd.adr{_}:
       {==}
@@ -496,6 +540,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.opq{} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.opq{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.opq{} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.opq{} Nt.Wd.num{_}:
@@ -533,6 +581,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.nil{} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.nil{} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.nil{} Nt.Wd.adr{_}:
       {==}
@@ -572,6 +624,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.nat{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.nat{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.nat{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.nat{_} Nt.Wd.num{_}:
@@ -609,6 +665,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.word{_, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.word{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.word{_, _} Nt.Wd.adr{_}:
       {==}
@@ -648,6 +708,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.u32{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.u32{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.u32{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.u32{_} Nt.Wd.num{_}:
@@ -685,6 +749,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.fun{_} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.fun{_} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.fun{_} Nt.Wd.adr{_}:
       {==}
@@ -724,6 +792,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.exp{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.exp{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.exp{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.exp{_} Nt.Wd.num{_}:
@@ -761,6 +833,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.none{} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.none{} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.none{} Nt.Wd.adr{_}:
       {==}
@@ -800,6 +876,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.hdr{_, _} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.hdr{_, _} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.hdr{_, _} Nt.Wd.num{_}:
@@ -810,41 +890,129 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.ptr{_, _, _}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ptr{_, _, _}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.odd{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.rfl{}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.nil{}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
       {==}
     case Nt.Wd.fwd{+a} Nt.Wd.word{+c1, +x01}:
       K.ft({Nt.Op.calc(Nt.Op.cons{}, Nt.Wd.fwd{a}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.arr{+a0, +s0, +k0} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.cons{}, Nt.Wd.arr{a0, s0, k0}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{+f0, +g0} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.cons{}, Nt.Wd.flat{f0, g0}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
     case Nt.Wd.fwd{_} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.fun{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.none{}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.fwd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fwd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.num{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.slot{_, _}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
       {==}
     case Nt.Wd.adr{_} Nt.Wd.ptr{_, _, _}:
       {==}
@@ -875,6 +1043,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.adr{_} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.adr{_} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.adr{_} Nt.Wd.adr{_}:
       {==}
@@ -914,6 +1086,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.num{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.num{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.num{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.num{_} Nt.Wd.num{_}:
@@ -951,6 +1127,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.slot{_, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.slot{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.slot{_, _} Nt.Wd.adr{_}:
       {==}
@@ -990,6 +1170,10 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.raw{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.raw{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.raw{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.raw{_} Nt.Wd.num{_}:
@@ -997,6 +1181,417 @@ def cons.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.raw{_} Nt.Wd.slot{_, _}:
       {==}
     case Nt.Wd.raw{_} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{+ws, +pg} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.cons{}, Nt.Wd.flat{ws, pg}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fwd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.arr{+ax, +sx, +kx} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.cons{}, Nt.Wd.arr{ax, sx, kx}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{+f0, +g0} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.cons{}, Nt.Wd.flat{f0, g0}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.arr{+ax, +sx, +kx} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.cons{}, Nt.Wd.arr{ax, sx, kx}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{+f0, +g0} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.cons{}, Nt.Wd.flat{f0, g0}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
       {==}
 
 def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.calc(Nt.Op.snoc{}, x, y) == None{} : Maybe<&2, Nt.Wd>}:
@@ -1030,6 +1625,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.ptr{_, _, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.ptr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.ptr{_, _, _} Nt.Wd.adr{_}:
       {==}
@@ -1069,6 +1668,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.ctor{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.ctor{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.ctor{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.ctor{_} Nt.Wd.num{_}:
@@ -1106,6 +1709,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.odd{_} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.odd{_} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.odd{_} Nt.Wd.adr{_}:
       {==}
@@ -1145,6 +1752,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.lab{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.lab{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.lab{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.lab{_} Nt.Wd.num{_}:
@@ -1182,6 +1793,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.rfl{} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.rfl{} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.rfl{} Nt.Wd.adr{_}:
       {==}
@@ -1221,6 +1836,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.opq{} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.opq{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.opq{} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.opq{} Nt.Wd.num{_}:
@@ -1258,6 +1877,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.nil{} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.nil{} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.nil{} Nt.Wd.adr{_}:
       {==}
@@ -1297,6 +1920,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.nat{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.nat{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.nat{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.nat{_} Nt.Wd.num{_}:
@@ -1334,6 +1961,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.word{_, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.word{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.word{_, _} Nt.Wd.adr{_}:
       {==}
@@ -1373,6 +2004,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.u32{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.u32{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.u32{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.u32{_} Nt.Wd.num{_}:
@@ -1410,6 +2045,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.fun{_} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.fun{_} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.fun{_} Nt.Wd.adr{_}:
       {==}
@@ -1449,6 +2088,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.exp{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.exp{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.exp{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.exp{_} Nt.Wd.num{_}:
@@ -1486,6 +2129,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.none{} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.none{} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.none{} Nt.Wd.adr{_}:
       {==}
@@ -1525,6 +2172,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.hdr{_, _} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.hdr{_, _} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.hdr{_, _} Nt.Wd.num{_}:
@@ -1535,41 +2186,129 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.ptr{_, _, _}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ptr{_, _, _}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.odd{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.rfl{}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.nil{}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
       {==}
     case Nt.Wd.fwd{+a} Nt.Wd.word{+c1, +x01}:
       K.ft({Nt.Op.calc(Nt.Op.snoc{}, Nt.Wd.fwd{a}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.arr{+a0, +s0, +k0} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.snoc{}, Nt.Wd.arr{a0, s0, k0}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{+f0, +g0} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.snoc{}, Nt.Wd.flat{f0, g0}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
     case Nt.Wd.fwd{_} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.fun{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.none{}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.fwd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fwd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.num{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.slot{_, _}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
       {==}
     case Nt.Wd.adr{_} Nt.Wd.ptr{_, _, _}:
       {==}
@@ -1600,6 +2339,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.adr{_} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.adr{_} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.adr{_} Nt.Wd.adr{_}:
       {==}
@@ -1639,6 +2382,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.num{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.num{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.num{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.num{_} Nt.Wd.num{_}:
@@ -1676,6 +2423,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.slot{_, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.slot{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.slot{_, _} Nt.Wd.adr{_}:
       {==}
@@ -1715,6 +2466,10 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
       {==}
     case Nt.Wd.raw{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.raw{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.raw{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.raw{_} Nt.Wd.num{_}:
@@ -1722,6 +2477,417 @@ def snoc.no(x: Nt.Wd, y: Nt.Wd, h: {is_word(y) == False{} : Bool}) -> {Nt.Op.cal
     case Nt.Wd.raw{_} Nt.Wd.slot{_, _}:
       {==}
     case Nt.Wd.raw{_} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{+ws, +pg} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.snoc{}, Nt.Wd.flat{ws, pg}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fwd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.arr{+ax, +sx, +kx} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.snoc{}, Nt.Wd.arr{ax, sx, kx}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{+f0, +g0} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.snoc{}, Nt.Wd.flat{f0, g0}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.arr{+ax, +sx, +kx} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.snoc{}, Nt.Wd.arr{ax, sx, kx}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{+f0, +g0} Nt.Wd.word{+c1, +x01}:
+      K.ft({Nt.Op.calc(Nt.Op.snoc{}, Nt.Wd.flat{f0, g0}, Nt.Wd.word{c1, x01}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ptr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
       {==}
 
 def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc(Nt.Op.size{}, x, y) == None{} : Maybe<&2, Nt.Wd>}:
@@ -1755,6 +2921,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
     case Nt.Wd.ptr{_, _, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.ptr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.ptr{_, _, _} Nt.Wd.adr{_}:
       {==}
@@ -1794,6 +2964,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
       {==}
     case Nt.Wd.ctor{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.ctor{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.ctor{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.ctor{_} Nt.Wd.num{_}:
@@ -1831,6 +3005,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
     case Nt.Wd.odd{_} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.odd{_} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.odd{_} Nt.Wd.adr{_}:
       {==}
@@ -1870,6 +3048,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
       {==}
     case Nt.Wd.lab{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.lab{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.lab{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.lab{_} Nt.Wd.num{_}:
@@ -1907,6 +3089,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
     case Nt.Wd.rfl{} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.rfl{} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.rfl{} Nt.Wd.adr{_}:
       {==}
@@ -1946,6 +3132,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
       {==}
     case Nt.Wd.opq{} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.opq{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.opq{} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.opq{} Nt.Wd.num{_}:
@@ -1983,6 +3173,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
     case Nt.Wd.nil{} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.nil{} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.nil{} Nt.Wd.adr{_}:
       {==}
@@ -2022,6 +3216,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
       {==}
     case Nt.Wd.nat{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.nat{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.nat{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.nat{_} Nt.Wd.num{_}:
@@ -2059,6 +3257,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
     case Nt.Wd.word{_, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.word{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.word{_, _} Nt.Wd.adr{_}:
       {==}
@@ -2098,6 +3300,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
       {==}
     case Nt.Wd.u32{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.u32{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.u32{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.u32{_} Nt.Wd.num{_}:
@@ -2135,6 +3341,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
     case Nt.Wd.fun{_} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.fun{_} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.fun{_} Nt.Wd.adr{_}:
       {==}
@@ -2174,6 +3384,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
       {==}
     case Nt.Wd.exp{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.exp{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.exp{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.exp{_} Nt.Wd.num{_}:
@@ -2211,6 +3425,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
     case Nt.Wd.none{} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.none{} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.none{} Nt.Wd.adr{_}:
       {==}
@@ -2250,6 +3468,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
       {==}
     case Nt.Wd.hdr{_, _} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.hdr{_, _} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.hdr{_, _} Nt.Wd.num{_}:
@@ -2260,41 +3482,129 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
       {==}
     case Nt.Wd.fwd{+a} Nt.Wd.ptr{+t1, +d1, +a1}:
       K.ft({Nt.Op.calc(Nt.Op.size{}, Nt.Wd.fwd{a}, Nt.Wd.ptr{t1, d1, a1}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.arr{+a0, +s0, +k0} Nt.Wd.ptr{+t1, +d1, +a1}:
+      K.ft({Nt.Op.calc(Nt.Op.size{}, Nt.Wd.arr{a0, s0, k0}, Nt.Wd.ptr{t1, d1, a1}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{+f0, +g0} Nt.Wd.ptr{+t1, +d1, +a1}:
+      K.ft({Nt.Op.calc(Nt.Op.size{}, Nt.Wd.flat{f0, g0}, Nt.Wd.ptr{t1, d1, a1}) == None{} : Maybe<&2, Nt.Wd>}, h)
     case Nt.Wd.fwd{_} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.odd{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.rfl{}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.nil{}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.word{_, _}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.word{_, _}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.fun{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.none{}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.fwd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fwd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.fwd{_} Nt.Wd.num{_}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.slot{_, _}:
       {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
     case Nt.Wd.fwd{_} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
       {==}
     case Nt.Wd.adr{+a} Nt.Wd.ptr{+t1, +d1, +a1}:
       K.ft({Nt.Op.calc(Nt.Op.size{}, Nt.Wd.adr{a}, Nt.Wd.ptr{t1, d1, a1}) == None{} : Maybe<&2, Nt.Wd>}, h)
@@ -2325,6 +3635,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
     case Nt.Wd.adr{_} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.adr{_} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.adr{_} Nt.Wd.adr{_}:
       {==}
@@ -2364,6 +3678,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
       {==}
     case Nt.Wd.num{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.num{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.num{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.num{_} Nt.Wd.num{_}:
@@ -2401,6 +3719,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
     case Nt.Wd.slot{_, _} Nt.Wd.hdr{_, _}:
       {==}
     case Nt.Wd.slot{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
       {==}
     case Nt.Wd.slot{_, _} Nt.Wd.adr{_}:
       {==}
@@ -2440,6 +3762,10 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
       {==}
     case Nt.Wd.raw{_} Nt.Wd.fwd{_}:
       {==}
+    case Nt.Wd.raw{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.flat{_, _}:
+      {==}
     case Nt.Wd.raw{_} Nt.Wd.adr{_}:
       {==}
     case Nt.Wd.raw{_} Nt.Wd.num{_}:
@@ -2447,4 +3773,414 @@ def size.no(x: Nt.Wd, y: Nt.Wd, h: {is_ptr(y) == False{} : Bool}) -> {Nt.Op.calc
     case Nt.Wd.raw{_} Nt.Wd.slot{_, _}:
       {==}
     case Nt.Wd.raw{_} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{+ws, +pg} Nt.Wd.ptr{+t1, +d1, +a1}:
+      K.ft({Nt.Op.calc(Nt.Op.size{}, Nt.Wd.flat{ws, pg}, Nt.Wd.ptr{t1, d1, a1}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fwd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.arr{+ax, +sx, +kx} Nt.Wd.ptr{+t1, +d1, +a1}:
+      K.ft({Nt.Op.calc(Nt.Op.size{}, Nt.Wd.arr{ax, sx, kx}, Nt.Wd.ptr{t1, d1, a1}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{+f0, +g0} Nt.Wd.ptr{+t1, +d1, +a1}:
+      K.ft({Nt.Op.calc(Nt.Op.size{}, Nt.Wd.flat{f0, g0}, Nt.Wd.ptr{t1, d1, a1}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.hdr{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.raw{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.num{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.adr{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.raw{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.flat{_, _} Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.arr{+ax, +sx, +kx} Nt.Wd.ptr{+t1, +d1, +a1}:
+      K.ft({Nt.Op.calc(Nt.Op.size{}, Nt.Wd.arr{ax, sx, kx}, Nt.Wd.ptr{t1, d1, a1}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.flat{+f0, +g0} Nt.Wd.ptr{+t1, +d1, +a1}:
+      K.ft({Nt.Op.calc(Nt.Op.size{}, Nt.Wd.flat{f0, g0}, Nt.Wd.ptr{t1, d1, a1}) == None{} : Maybe<&2, Nt.Wd>}, h)
+    case Nt.Wd.hdr{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.hdr{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.none{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.exp{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.fun{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.u32{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.word{_, _} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nat{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.nil{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.opq{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.rfl{} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.lab{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.odd{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ctor{_} Nt.Wd.flat{_, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.arr{_, _, _}:
+      {==}
+    case Nt.Wd.ptr{_, _, _} Nt.Wd.flat{_, _}:
       {==}

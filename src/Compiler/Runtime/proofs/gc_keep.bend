@@ -73,6 +73,10 @@ def cell.inv(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: Lis
       match h:
     case Nt.Wd.raw{_}:
       match h:
+    case Nt.Wd.flat{_, _}:
+      match h:
+    case Nt.Wd.arr{_, _, _}:
+      match h:
 
 def cell.out(-t: Nt.Cell, -d: Bool, -xs: Sp.Tree, -m: List<&2, Nt.Wd>, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, -a: Nat, c: Cell.in(t, xs, m, new, old, a)) ->
   Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, old, Nt.Wd.ptr{t, d, a}):

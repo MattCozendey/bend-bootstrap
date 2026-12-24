@@ -41,7 +41,7 @@ def Pl.pages(p: Pc.Pl) -> Nat:
 def Pl.word(p: Pc.Pl, j: Nat) -> Word(64n):
   match p:
     case Pc.Pl{_, _, _, _, _, _, _, _, _, _, mem, _}:
-      A.Mem.word(j, mem)
+      Ms.Mem.word(j, mem)
 
 def Value(hi: U32, lo: U32) -> Sx.Wasm.Value:
   S.V(H.W64(hi, lo))
@@ -136,7 +136,7 @@ def load(+p: Pc.Pl, +a: Nat, +i: Nat, +w: Word(64n), +ps: Pc.Is(), +st: Pc.Els()
 def Byte.at(p: Pc.Pl, b0: Bool, b1: Bool, b2: Bool, j: Nat) -> Word(8n):
   match p:
     case Pc.Pl{_, _, _, _, _, _, _, _, _, _, mem, _}:
-      A.Mem.byte(b0, b1, b2, j, mem)
+      Ms.Mem.byte(b0, b1, b2, j, mem)
 
 def pos.load8(-en: S.Env, -b0: Bool, -b1: Bool, -b2: Bool, -j: Nat, -k: List<&2, C.As>, -st: Pc.Els(), -base: Pc.Values(), -vs: Pc.Values(), -s: Ex.Wasm.Store) ->
   {S.At(en, Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, C.As.code(k, Nil{})}, Con{Ms.Num(A.Addr(b0, b1, b2, j)), Fg.Vals(st, base)}, vs, s) ==

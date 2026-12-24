@@ -16,6 +16,7 @@ import ../../Runtime/proofs/gc_fits.bend as Fit
 import ../../Runtime/proofs/gc_layout.bend as Gl
 import ../../Runtime/proofs/gc_lin.bend as Ln
 import ./find.bend as F
+import ./found.bend as Fo
 import ./valid.bend as V
 import ./valid_lax.bend as X
 import ./valid_fun.bend as U
@@ -248,8 +249,8 @@ def turn.ok(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, name
   +k = Rt.W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame()})
   U.fun.ok(Nt.Fn.rt{Rt.Rt.turn()}, 1n,
     Rt.If1(Nt.Test.nil{}, Rt.Reg(Nt.Reg.next()), Rt.Go(Rt.Rt.start(), [Rt.L(0n), k]), Sl.Ins.app(False{}, Rt.Reg(Nt.Reg.next()), Rt.L(0n), k)), F.Prog.funs(y, st, ps), {==}, {==},
-    ({==}, ({==}, ({==}, ((({==}, ({==}, Unit{})), F.jump.in(y, st, ps, named, Nt.Fn.rt{Fs.Prog.start()}, 1n, start)),
-      C.app.ok(Rt.Reg(Nt.Reg.next()), False{}, Rt.L(0n), k, 1n, y, st, ps, {==}, {==}, {==}))))))
+    ({==}, ({==}, ({==}, ((({==}, ({==}, Unit{})), Fo.jump.in(y, st, ps, named, Nt.Fn.rt{Fs.Prog.start()}, 1n, start)),
+      C.app.ok(Rt.Reg(Nt.Reg.next()), False{}, Rt.L(0n), k, 1n, y, st, ps, F.Prog.funs(y, st, ps), {==}, {==}, {==}, {==}))))))
 
 # All of them
 # -----------
@@ -273,9 +274,10 @@ def funs.valid(ds: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, h: Funs.ok(ds, fs)) 
 def rt.ok(+y: Rt.Layout, +h: V.T(Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, named: F.Named(st, ps), start: Start(st, ps)) ->
   Funs.ok(Rt.Runtime.funs.of(y), F.Prog.funs(y, st, ps)):
   +s = {K.and.l(Layout.sums(y), Gl.Again.test(y, 4294967295), h) : V.T(Layout.sums(y))}
-  (done.ok(y, s, st, ps), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (ensure.ok(y, s, st, ps), ({==}, ({==}, ({==}, ({==}, (reserve.ok(y, s,
-    st, ps), (reserve.from.ok(y, st, ps), (gather.ok(y, h, st, ps), (make.ok(y, st, ps), (major.ok(y, s, st, ps), ({==}, ({==}, ({==}, ({==}, ({==},
-    (alloc.ok(y, s, st, ps), ({==}, ({==}, (turn.ok(y, st, ps, named, start), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
+  (done.ok(y, s, st, ps), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, (ensure.ok(y, s, st, ps), ({==}, ({==}, ({==}, ({==},
+    (reserve.ok(y, s, st, ps), (reserve.from.ok(y, st, ps), (gather.ok(y, h, st, ps), (make.ok(y, st, ps), (major.ok(y, s, st, ps), ({==}, ({==},
+    ({==}, ({==}, ({==}, (alloc.ok(y, s, st, ps), ({==}, ({==}, (turn.ok(y, st, ps, named, start), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
-    Unit{}))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
+    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
+    Unit{}))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))

@@ -94,7 +94,7 @@ def Funs.sure(fs: List<&2, Nt.Fun>) -> List<&2, Nt.Fun>:
 def Out.of(o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Bd.Out:
   match o:
     case Dr.Opt{bs, lg}:
-      Bd.Out{Ob.Obj.of(Funs.sure(Sl.Blocks.funs(bs))), lg, ks}
+      Bd.Out{Ob.Obj.of(Funs.sure(Sl.Home.funs(bs))), lg, ks}
 
 def Known.out(kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> Bd.Out:
   match kn:

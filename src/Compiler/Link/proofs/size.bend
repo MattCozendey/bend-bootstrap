@@ -84,6 +84,12 @@ def seen(xs: List<&2, Em.Instr>, +cn: V.Cn, +n: Nu.Nums, +k: Nat) -> {T.As.seen(
       +cx = {Ad.Cx{cn, n, Ad.Lim.at{k}} : Ad.Cx}
       %Equal.sym(Bool, T.As.seen(Lo.Low.code(a, n), cn, k), Ad.Seen(a, cx), seen(a, cn, n, k)) : {Bool.and(_, T.As.seen(Lo.Low.code(rest, n), cn, k)) == Bool.and(Ad.Seen(a, cx), Ad.Seen(rest, cx)) : Bool}
       Equal.cong(Bool, Bool, x => Bool.and(Ad.Seen(a, cx), x), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, cx), seen(rest, cn, n, k))
+    case Con{Em.Instr.flat_grow{}, +rest}:
+      seen(rest, cn, n, k)
+    case Con{Em.Instr.flat_store{}, +rest}:
+      seen(rest, cn, n, k)
+    case Con{Em.Instr.flat_load{}, +rest}:
+      seen(rest, cn, n, k)
 
 # Sizes
 # -----
@@ -179,3 +185,9 @@ def sets(xs: List<&2, Em.Instr>, +n: Nu.Nums, +r: Bs()) -> Room(Ad.Sets(xs), r, 
       +ha = room.sum(Ad.Sets(a), Ad.Sets(rest), r, L.Put(11, m), sa, sets(a, n, L.Put(11, m)), room.put(11, Ad.Sets(rest), r, m, sets(rest, n, r)))
       +t = Nat.add(Ad.Sets(a), Ad.Sets(rest))
       room.put(4, t, r, L.Put(64, sa), room.put(64, t, r, sa, ha))
+    case Con{Em.Instr.flat_grow{}, +rest}:
+      room.one(C.As.far_grow{}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
+    case Con{Em.Instr.flat_store{}, +rest}:
+      room.one(C.As.far_store{}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
+    case Con{Em.Instr.flat_load{}, +rest}:
+      room.one(C.As.far_load{}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))

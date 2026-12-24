@@ -63,6 +63,10 @@ def plain.shift(+x: Nat, +to: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : B
       K.ff({Sl.Shift.word(x, to, Nt.Wd.slot{x1, x2}) == Nt.Wd.slot{x1, x2} : Nt.Wd}, h)
     case Nt.Wd.raw{+x1}:
       K.ff({Sl.Shift.word(x, to, Nt.Wd.raw{x1}) == Nt.Wd.raw{x1} : Nt.Wd}, h)
+    case Nt.Wd.flat{+ws, +pg}:
+      K.ff({Sl.Shift.word(x, to, Nt.Wd.flat{ws, pg}) == Nt.Wd.flat{ws, pg} : Nt.Wd}, h)
+    case Nt.Wd.arr{+ax, +sx, +kx}:
+      {==}
 
 def side.out(-to: Nat, +top: Nat, +a: Nat, h: Sp.Alt(Sp.Le(1n+a, to), Sp.Le(top, a)), +e: Sp.Le(1n+a, top)) -> Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top))):
   match h:

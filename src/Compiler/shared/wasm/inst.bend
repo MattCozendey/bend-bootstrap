@@ -90,6 +90,12 @@ def eval.const(x: C.As, -s: Ex.Wasm.Store, h: {Mv.As.is_const(x) == True{} : Boo
       K.ff({Wm.Wasm.eval(C.As.code([C.As.store8{}], Nil{}), s) == Some{S.V(As.value(C.As.store8{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
     case C.As.grow{}:
       K.ff({Wm.Wasm.eval(C.As.code([C.As.grow{}], Nil{}), s) == Some{S.V(As.value(C.As.grow{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
+    case C.As.far_load{}:
+      K.ff({Wm.Wasm.eval(C.As.code([C.As.far_load{}], Nil{}), s) == Some{S.V(As.value(C.As.far_load{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
+    case C.As.far_store{}:
+      K.ff({Wm.Wasm.eval(C.As.code([C.As.far_store{}], Nil{}), s) == Some{S.V(As.value(C.As.far_store{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
+    case C.As.far_grow{}:
+      K.ff({Wm.Wasm.eval(C.As.code([C.As.far_grow{}], Nil{}), s) == Some{S.V(As.value(C.As.far_grow{}))} : Maybe<&2, Sx.Wasm.Value>}, h)
     case C.As.call{+f}:
       K.ff({Wm.Wasm.eval(C.As.code([C.As.call{f}], Nil{}), s) == Some{S.V(As.value(C.As.call{f}))} : Maybe<&2, Sx.Wasm.Value>}, h)
     case C.As.tail{+y, +f}:
@@ -263,20 +269,27 @@ def Fx(+m: M.Mod, lim: Word(64n), bits: List<&2, Bool>) -> Ex.Wasm.Fixed:
 def Out(m: M.Mod, bits: List<&2, Bool>) -> Ms.Out:
   Ms.Out{[Tb.Table(Mod.count(m))], [Nil{}], Nil{}, Nil{}, Rest(Bits(bits))}
 
+# the memory and the arrays' memory at the start
+def Zero() -> Ms.Two:
+  Ms.Two{Mm.Wasm.Bytes.zero{}, 1n, Mm.Wasm.Bytes.zero{}}
+
+def Mems(m: M.Mod) -> List<&2, Mm.Wasm.Mem>:
+  [A.Pages(Mod.pages(m), Mm.Wasm.Bytes.zero{}), A.Pages(1n, Mm.Wasm.Bytes.zero{})]
+
 # the store at the start, on an engine with the answers gr to grows
 def Start(+m: M.Mod, gr: List<&2, Bool>, bits: List<&2, Bool>) -> Ex.Wasm.Store:
-  Ms.St(Out(m, bits), Gls.values(Mod.gs(m)), Mod.pages(m), Mm.Wasm.Bytes.zero{}, gr)
+  Ms.St(Out(m, bits), Gls.values(Mod.gs(m)), Mod.pages(m), Zero(), gr)
 
-def pages(+u: U32) -> {[Mm.Wasm.Mem{False{}, H.W64(0, u), None{}, Mm.Wasm.Bytes.zero{}}] == [A.Pages(U32.to_nat(u), Mm.Wasm.Bytes.zero{})] : List<&2, Mm.Wasm.Mem>}:
-  Equal.cong(Word(64n), List<&2, Mm.Wasm.Mem>, w => [Mm.Wasm.Mem{False{}, w, None{}, Mm.Wasm.Bytes.zero{}}], H.W64(0, u), N.from(64n, U32.to_nat(u)),
+def pages(+u: U32) -> {[Mm.Wasm.Mem{False{}, H.W64(0, u), None{}, Mm.Wasm.Bytes.zero{}}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero{}}] == [A.Pages(U32.to_nat(u), Mm.Wasm.Bytes.zero{}), A.Pages(1n, Mm.Wasm.Bytes.zero{})] : List<&2, Mm.Wasm.Mem>}:
+  Equal.cong(Word(64n), List<&2, Mm.Wasm.Mem>, w => [Mm.Wasm.Mem{False{}, w, None{}, Mm.Wasm.Bytes.zero{}}, A.Pages(1n, Mm.Wasm.Bytes.zero{})], H.W64(0, u), N.from(64n, U32.to_nat(u)),
     (%V.back(u) : {H.W64(0, _) == N.from(64n, U32.to_nat(u)) : Word(64n)}; Q.wide(U32.to_nat(u), A.fits.u32(u)) : {H.W64(0, u) == N.from(64n, U32.to_nat(u)) : Word(64n)}))
 
 def relaxed(rb: Ex.Wasm.Relaxed & List<&2, Bool>, -fuel: Nat, +m: M.Mod, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +hg: {Mv.Gls.const(Mod.gs(m)) == True{} : Bool}, +hn: {N.fits(32n, Mod.count(m)) == True{} : Bool}) ->
-  {Wm.Wasm.instantiate.relaxed(rb, fuel, M.Mod.module(m), [A.Pages(Mod.pages(m), Mm.Wasm.Bytes.zero{})], lim, gr, cs) ==
+  {Wm.Wasm.instantiate.relaxed(rb, fuel, M.Mod.module(m), Mems(m), lim, gr, cs) ==
     Wm.Wasm.Made.instance{Wm.Wasm.Instance{Ex.Wasm.Fixed{M.Mod.module(m), Vd.Wasm.valid.canon(Wm.Wasm.module.types(M.Mod.module(m)), Wm.Wasm.module.types(M.Mod.module(m)), Nil{}, 0), lim, Rel(rb)},
-      Late(Mod.count(m), [A.Pages(Mod.pages(m), Mm.Wasm.Bytes.zero{})], Gls.values(Mod.gs(m)), gr, Rest(rb)), cs}, 0n} : Wm.Wasm.Made}:
+      Late(Mod.count(m), Mems(m), Gls.values(Mod.gs(m)), gr, Rest(rb)), cs}, 0n} : Wm.Wasm.Made}:
   (+r, +bits) = rb
-  +ms = {[A.Pages(Mod.pages(m), Mm.Wasm.Bytes.zero{})] : List<&2, Mm.Wasm.Mem>}
+  +ms = {Mems(m) : List<&2, Mm.Wasm.Mem>}
   +fx = {Ex.Wasm.Fixed{M.Mod.module(m), Vd.Wasm.valid.canon(Wm.Wasm.module.types(M.Mod.module(m)), Wm.Wasm.module.types(M.Mod.module(m)), Nil{}, 0), lim, r} : Ex.Wasm.Fixed}
   %Equal.sym(Maybe<&2, Ex.Wasm.Store>, Wm.Wasm.instantiate.store(M.Mod.module(m), ms, gr, bits), Some{Late(Mod.count(m), ms, Gls.values(Mod.gs(m)), gr, bits)}, store(m, ms, gr, bits, hg, hn)) :
     {Wm.Wasm.instantiate.stored(_, fuel, fx, Wm.Wasm.module.start(M.Mod.module(m)), cs) == Wm.Wasm.Made.instance{Wm.Wasm.Instance{fx, Late(Mod.count(m), ms, Gls.values(Mod.gs(m)), gr, bits), cs}, 0n} : Wm.Wasm.Made}
@@ -284,20 +297,25 @@ def relaxed(rb: Ex.Wasm.Relaxed & List<&2, Bool>, -fuel: Nat, +m: M.Mod, +lim: W
     {Wm.Wasm.instantiate.stored(Some{Late(Mod.count(m), ms, Gls.values(Mod.gs(m)), gr, bits)}, fuel, fx, _, cs) == Wm.Wasm.Made.instance{Wm.Wasm.Instance{fx, Late(Mod.count(m), ms, Gls.values(Mod.gs(m)), gr, bits), cs}, 0n} : Wm.Wasm.Made}
   {==}
 
-# the engine lets the memory start with its pages
-def Allows(lim: Word(64n), m: M.Mod) -> Bool:
-  Cmp.is_le(Word.cmp(64n, H.W64(0, Mod.page(m)), lim))
+# the engine lets the memories start with their pages
+def Allows(+lim: Word(64n), m: M.Mod) -> Bool:
+  Cmp.is_le(Word.cmp(64n, H.W64(0, Mod.page(m)), lim)) && Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim))
 
 def accepted(-fuel: Nat, m: M.Mod, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +hl: {Allows(lim, m) == True{} : Bool}) ->
   {Wm.Wasm.instantiate.accepted(True{}, fuel, M.Mod.module(m), lim, gr, cs, bits) ==
-    Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(m), [A.Pages(Mod.pages(m), Mm.Wasm.Bytes.zero{})], lim, gr, cs) : Wm.Wasm.Made}:
+    Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(m), Mems(m), lim, gr, cs) : Wm.Wasm.Made}:
   match m:
     case M.Mod{+ts, +fs, +p, +gs, +xs, +ns}:
-      %Equal.sym(Bool, Cmp.is_le(Word.cmp(64n, H.W64(0, p), lim)), True{}, hl) :
-        {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.if(_, Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}, u => Some{Nil{}}), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs, Bits(bits)) ==
-          Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), [A.Pages(U32.to_nat(p), Mm.Wasm.Bytes.zero{})], lim, gr, cs) : Wm.Wasm.Made}
+      +a = Cmp.is_le(Word.cmp(64n, H.W64(0, p), lim))
+      +b = Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim))
+      %Equal.sym(Bool, a, True{}, K.and.l(a, b, hl)) :
+        {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.if(_, Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}, u => Wm.Wasm.mems([It.Far()], lim)), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs, Bits(bits)) ==
+          Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), Mems(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs) : Wm.Wasm.Made}
+      %Equal.sym(Bool, b, True{}, K.and.r(a, b, hl)) :
+        {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.con(Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}, Wm.Wasm.mems.if(_, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero{}}, u => Some{Nil{}})), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs, Bits(bits)) ==
+          Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), Mems(M.Mod{ts, fs, p, gs, xs, ns}), lim, gr, cs) : Wm.Wasm.Made}
       Equal.cong(List<&2, Mm.Wasm.Mem>, Wm.Wasm.Made, ms => Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), ms, lim, gr, cs),
-        [Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}], [A.Pages(U32.to_nat(p), Mm.Wasm.Bytes.zero{})], pages(p))
+        [Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero{}}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero{}}], [A.Pages(U32.to_nat(p), Mm.Wasm.Bytes.zero{}), A.Pages(1n, Mm.Wasm.Bytes.zero{})], pages(p))
 
 # all that a module of ours must fulfil
 def Mod.fine(+m: M.Mod) -> Bool:
@@ -316,6 +334,6 @@ def started(+fuel: Nat, +m: M.Mod, +lim: Word(64n), +gr: List<&2, Bool>, +cs: Li
   %Equal.sym(Bool, Vd.Wasm.valid.module(M.Mod.module(m)), True{}, Mv.valid(m, hv, fs.fits(m, hn))) :
     {Wm.Wasm.instantiate.valid(_, fuel, M.Mod.module(m), Wm.Wasm.Engine{lim, gr, True{}, cs, bits}) == Wm.Wasm.Made.instance{Wm.Wasm.Instance{Fx(m, lim, bits), Start(m, gr, bits), cs}, 0n} : Wm.Wasm.Made}
   Equal.trans(Wm.Wasm.Made, Wm.Wasm.instantiate.accepted(True{}, fuel, M.Mod.module(m), lim, gr, cs, bits),
-    Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(m), [A.Pages(Mod.pages(m), Mm.Wasm.Bytes.zero{})], lim, gr, cs),
+    Wm.Wasm.instantiate.relaxed(Bits(bits), fuel, M.Mod.module(m), Mems(m), lim, gr, cs),
     Wm.Wasm.Made.instance{Wm.Wasm.Instance{Fx(m, lim, bits), Start(m, gr, bits), cs}, 0n},
     accepted(fuel, m, lim, gr, cs, bits, hl), relaxed(Bits(bits), fuel, m, lim, gr, cs, const.of(m, hv), hn))

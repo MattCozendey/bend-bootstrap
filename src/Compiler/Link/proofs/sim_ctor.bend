@@ -71,6 +71,10 @@ def vis.ctor(x: Nt.Wd, -k: Tb.Key(), -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Tes
       K.none.some(Bool, {False{} == True{} : Bool}, b, e)
     case Nt.Wd.raw{_}:
       K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def vis.count(x: Nt.Wd, -k: Tb.Key(), -i: Nat, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.count{k, i}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.is_value(x) == True{} : Bool}:
   match x:
@@ -112,6 +116,10 @@ def vis.count(x: Nt.Wd, -k: Tb.Key(), -i: Nat, -y: Nt.Wd, -b: Bool, e: {Nt.Test.
       K.none.some(Bool, {False{} == True{} : Bool}, b, e)
     case Nt.Wd.raw{_}:
       K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 def vis.exact(x: Nt.Wd, -k: Tb.Key(), -i: Nat, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.exact{k, i}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.is_value(x) == True{} : Bool}:
   match x:
@@ -153,6 +161,10 @@ def vis.exact(x: Nt.Wd, -k: Tb.Key(), -i: Nat, -y: Nt.Wd, -b: Bool, e: {Nt.Test.
       K.none.some(Bool, {False{} == True{} : Bool}, b, e)
     case Nt.Wd.raw{_}:
       K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+    case Nt.Wd.flat{_, _}:
+      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+    case Nt.Wd.arr{_, _, _}:
+      {==}
 
 # The label
 # ---------

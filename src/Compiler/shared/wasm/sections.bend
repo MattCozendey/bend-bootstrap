@@ -157,24 +157,30 @@ def table(+n: U32) -> {Dc.Wasm.decode.part(~Sx.Wasm.Table, ~Dc.Wasm.decode.table
       x => r => Dc.Wasm.decode.cons(Sx.Wasm.Table, x, Some{Dc.Wasm.Decoded{Nil{}, r}}))) == Some{[Table.of(n)]} : Maybe<&2, List<&2, Sx.Wasm.Table>>}
   {==}
 
-# a memory of p pages at first
+# a memory of p pages at first, and one of 1 page
 def Mem.bytes(p: U32) -> List<&2, Word(8n)>:
-  L.Put(1, L.Put(0, L.Uleb(p, Nil{})))
+  L.Put(2, L.Put(0, L.Uleb(p, L.Put(0, L.Put(1, Nil{})))))
 
 def Mem.of(p: U32) -> Sx.Wasm.Memtype:
   Sx.Wasm.Memtype{Sx.Wasm.Addrtype.i32{}, Sx.Wasm.Limits{H.W64(0, p), None{}}}
 
-def mem.item(+p: U32, +f: Nat) -> {Dc.Wasm.decode.items(~Sx.Wasm.Memtype, ~(f => b => Dc.Wasm.decode.memtype(b)), f, 1n, L.Put(0, L.Uleb(p, Nil{}))) == L.Got(List<&2, Sx.Wasm.Memtype>, [Mem.of(p)], Nil{}) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Memtype>>>}:
-  %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Word(64n)>>, Dc.Wasm.decode.u64(L.Uleb(p, Nil{})), L.Got(Word(64n), H.W64(0, p), Nil{}), L.u64(p, Nil{})) :
+def mem.item(+p: U32, +f: Nat) -> {Dc.Wasm.decode.items(~Sx.Wasm.Memtype, ~(f => b => Dc.Wasm.decode.memtype(b)), 1n+f, 2n, L.Put(0, L.Uleb(p, L.Put(0, L.Put(1, Nil{}))))) == L.Got(List<&2, Sx.Wasm.Memtype>, [Mem.of(p), It.Far()], Nil{}) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Memtype>>>}:
+  %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Word(64n)>>, Dc.Wasm.decode.u64(L.Uleb(p, L.Put(0, L.Put(1, Nil{})))), L.Got(Word(64n), H.W64(0, p), L.Put(0, L.Put(1, Nil{}))), L.u64(p, L.Put(0, L.Put(1, Nil{})))) :
     {Dc.Wasm.decode.bind(Sx.Wasm.Memtype, List<&2, Sx.Wasm.Memtype>,
       Dc.Wasm.decode.bind(Word(64n), Sx.Wasm.Memtype, _, m => r => Dc.Wasm.decode.limits.max(False{}, Sx.Wasm.Addrtype.i32{}, m, r)),
-      x => r => Dc.Wasm.decode.cons(Sx.Wasm.Memtype, x, Some{Dc.Wasm.Decoded{Nil{}, r}})) == L.Got(List<&2, Sx.Wasm.Memtype>, [Mem.of(p)], Nil{}) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Memtype>>>}
+      x => r => Dc.Wasm.decode.cons(Sx.Wasm.Memtype, x, Dc.Wasm.decode.items(~Sx.Wasm.Memtype, ~(f => b => Dc.Wasm.decode.memtype(b)), f, 1n, r))) == L.Got(List<&2, Sx.Wasm.Memtype>, [Mem.of(p), It.Far()], Nil{}) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Memtype>>>}
   {==}
 
-def mem(+p: U32) -> {Dc.Wasm.decode.part(~Sx.Wasm.Memtype, ~(f => b => Dc.Wasm.decode.memtype(b)), Some{Mem.bytes(p)}) == Some{[Mem.of(p)]} : Maybe<&2, List<&2, Sx.Wasm.Memtype>>}:
-  +f: Nat = 1n+F.len(Mem.bytes(p))
-  It.listed(Sx.Wasm.Memtype, n => r => Dc.Wasm.decode.items(~Sx.Wasm.Memtype, ~(f => b => Dc.Wasm.decode.memtype(b)), f, n, r), 1n, L.Put(0, L.Uleb(p, Nil{})), [Mem.of(p)],
-    {==}, K.le.of_zero(F.len(L.Uleb(p, Nil{}))), mem.item(p, f))
+def room(-n: Nat, h: Sigma<&2, &2, Nat, j => {n == Nat.add(2n, j) : Nat}>) -> {Nat.is_le(2n, 1n+n) == True{} : Bool}:
+  (+j, e) = h
+  %Equal.sym(Nat, n, 2n+j, e) : {Nat.is_le(2n, 1n+_) == True{} : Bool}
+  {==}
+
+def mem(+p: U32) -> {Dc.Wasm.decode.part(~Sx.Wasm.Memtype, ~(f => b => Dc.Wasm.decode.memtype(b)), Some{Mem.bytes(p)}) == Some{[Mem.of(p), It.Far()]} : Maybe<&2, List<&2, Sx.Wasm.Memtype>>}:
+  +f: Nat = F.len(Mem.bytes(p))
+  +e = {L.Put(0, L.Put(1, Nil{})) : List<&2, Word(8n)>}
+  It.listed(Sx.Wasm.Memtype, n => r => Dc.Wasm.decode.items(~Sx.Wasm.Memtype, ~(f => b => Dc.Wasm.decode.memtype(b)), 1n+f, n, r), 2n, L.Put(0, L.Uleb(p, L.Put(0, L.Put(1, Nil{})))), [Mem.of(p), It.Far()],
+    {==}, room(F.len(L.Uleb(p, e)), R.skip.uleb(p, e)), mem.item(p, f))
 
 # the functions ys, from the start of table 0 on
 def Elem.bytes(+ys: List<&2, U32>) -> List<&2, Word(8n)>:

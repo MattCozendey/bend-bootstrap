@@ -277,7 +277,7 @@ def Out.names(o: Out) -> List<&2, List<&2, Word(8n)>>:
 def Out.of(o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out:
   match o:
     case Dr.Opt{bs, lg}:
-      Out{Ob.Obj.of(Sl.Blocks.funs(bs)), lg, ks}
+      Out{Ob.Obj.of(Sl.Home.funs(bs)), lg, ks}
 
 def Def.out(s: Nt.Side, n: Nat, sg: Nm.Trie<Nv.Sig>, +r: Scope, i: Fc.Info, d: Bk.Def) -> Out:
   Out.of(Def.opt(s, n, sg, r, i, d), Scope.names(r))
@@ -374,7 +374,7 @@ def Program.walk(~S: Data, ~get: S -> Nt.Home -> Got<S>, ds: Nm.Trie<Bk.Def>, ss
 def Start.funs(kn: Known) -> List<&2, Nt.Fun>:
   match kn:
     case Known{_, sg, ifs}:
-      Sl.Blocks.funs(Fa.Start.flat(Rt.Rt.start(), Scope.infos(Scope.of([Pg.Program.name.main()], ifs)), Nv.Book.start(sg, Pg.Program.name.main())))
+      Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), Scope.infos(Scope.of([Pg.Program.name.main()], ifs)), Nv.Book.start(sg, Pg.Program.name.main())))
 
 # the same without the optimizer
 def Known.plain(kn: Known) -> Known:
