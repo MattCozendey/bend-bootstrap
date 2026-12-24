@@ -1,4 +1,4 @@
-// The time and memory of the store in a module of our backend (TODO.md, "How item 1 starts").
+// The time and memory of the store in a module of our backend (TODO.md, "How to measure a change of the compiler").
 //
 //   bun trial.ts <module.wasm> [defs, 20000] [runs, 5]
 //

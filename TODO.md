@@ -50,7 +50,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
-| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. First a prototype with no proofs, measured on the new store with 20,000 defs | the store's tables and texts are flat in a module, with all frozen laws proven again | look at the prototype's numbers, and decide if the proven backend changes |
+| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** arrays of plain numbers are flat and proven (PR #14); "What is left of item 1" below has the rest | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
 | 2 | **The solver in its final shape:** a new solver on the store of 1.1, built beside the old one; tactics under the Solver Contract, the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2), and the type of each node for the front end | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, and the yardstick of 1.7 is met | the statements of new laws |
 | 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver | its book means the same as the one of `bend -o` (1.4), and an edit of one def works on that def alone | what the law of a front end says |
 | 4 | **Prove the solver** from end to end | `Law.Meets` and the Lean laws of section 4 are proven and frozen | approve the statements |
@@ -63,42 +63,46 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 What "Done when" names is a proposal until the owner approves it as a check.
 
-**How item 1 starts** (in progress):
+**Item 1, what is done** (2026-12-24, PR #14):
 
-1. **The test program is the store of 1.1,** in `src/Solver/Store/`. Its types, array, finders, and the opening and editing of a book are written and pass Bend's check. They are not proven.
-2. **"Before":** compile a trial of that store with our own backend (`src/main.wasm`), and take time and memory. The numbers of the untrusted Bend do not count here, since its C writes an array in place already. The trial makes 20,000 small defs, opens them as one book, makes 100 mixed edits, 20 inserts at one place, and 2,000 holes, then adds 1,000 temporary defs and drops them. "Mixed" is: put before, keep and at the end, remove, open a hole, close a hole. A hole is a def whose body is open. The trial is `src/Solver/Store/bench/`: the top of `trial.ts` says how to build and run it. Measure both modules the same way, in the same minute, the least of five runs. **Done once** (2026-12-23, `src/main.wasm`, Bun on Windows; WSL took 10 to 20% longer; the machine was not fully quiet): the open takes 755 ms of about 790 ms, and the instance grows from 17 to 129 MiB. All checks pass. The book of the Lean writer gives the same module, byte for byte. The phases after the open are too short for this method: `trial.bend` needs an input for more edits, and you may change it for that. The live data is not measured, and there is no method for it yet.
-3. **"After":** build the prototype in a separate copy of the repository, with no proofs, and run the same trial. Make the copy with a `git clone` of the local folder, since the branch may not be pushed, and put it outside the repository. The prototype has only arrays of 32-bit numbers and of small rows of fixed size (new, size, read, write, swap, grow), with the bit of 1.2. How the backend finds the array's functions, and where the bit lies, is for the prototype to try. **Done on 2026-12-23:** see "What the prototype gives" below.
-   - **To build a changed compiler** (9 seconds; tested with no change, which gave the same trial module byte for byte): `src/Compiler/tests/compile.bend` is the compiler as a program, without the proofs. Make its book with `bend -o` and `book.ts`, as `trial.ts` says for the trial. With `src/Compiler/tests/host.ts`, `src/main.wasm` compiles that book, and the result compiles it again. This second module then compiles the trial's book.
-   - **Out of the prototype:** the arrays with pointers in them (the texts of names, the books, the answers) stay trees.
-   - **The width of a row** comes from the first value that fills the array, at run time, since Base's `Array.new` does not get the type.
-   - **How the backend finds the functions:** by their full names. `Arr.grow` used a bare `ANode`, so the prototype gives it a function of its own, `Arr.raw_grow`.
-   - **The bit** is the Data flag that each pointer already has. An array with one owner is not Data, a shared one is.
+- **An array of plain numbers is flat,** in a second memory of the module. A read, and a write to the newest version, take one step each and not one for each level of the tree. All other arrays are trees, as before.
+- **It is right for every program,** also one that nobody has checked. A write keeps what it replaced, so an older version of the array still reads its own values. It needs no bit for a shared value.
+- **No frozen law changed.** The kernel accepts all of `src/main.bend` with no cache, and `src/main.wasm` is the new binary.
+- **How it works,** and what makes a proof about it slow: `src/Compiler/Runtime/proofs/HANDOFF.arrays.txt`.
 
-   What a profile of the open and the code of the runtime say:
-   - **Where the time of the open goes:** about 67% in Base's `Array` (a tree: each read or write walks it once for its size and once for the element), about 10% in the collector, about 23% in all else. From this we expected at most four times; the prototype gives about eight.
-   - **The hard part is the collector** (`src/Compiler/Runtime/impl.bend`). It moves the young cells and does not look in the old ones, which is right only because a cell never changes, so no old cell points to a younger one. A write in place breaks this for an array with pointers in it: the collector then needs a list of the arrays that were written. An array of plain numbers has no such problem, so begin with those and with rows of numbers.
+**The numbers.** The trial of the store (`src/Solver/Store/bench/`, 20,000 small defs), the least of 3 to 5 runs, in a cloud container on 2026-12-24. The noise is about 10%. "Prototype" has no proofs, and is the commit `3768cf42` of the branch `claude/flat-arrays-prototype`.
 
-   **What the prototype gives.** The trial with 20,000 defs, the least of five runs, in a cloud container (slower than the machine of step 2). "Tree functions" is a second variant: arrays stay trees, but the runtime has its own functions for them, with no write in place and no change to the collector.
+| | Backend before | Proven now | Prototype |
+| --- | --- | --- | --- |
+| Open the book | 1448 ms | 603 ms | 226 ms |
+| All phases | 1587 ms | 705 ms | 265 ms |
+| Memory, both memories together | 129 MiB | 145 MiB | 73 MiB |
 
-   | | Before | Tree functions | Flat arrays |
-   | --- | --- | --- | --- |
-   | Open the book | 1571 ms | 779 ms | 198 ms |
-   | All phases | 1643 ms | 903 ms | 254 ms |
-   | Memory | 129 MiB | 81 MiB | 57 MiB |
-   | Open 100,000 defs (another run, the least of two) | 12.4 s | 6.6 s | 1.5 s |
+One program that uses arrays heavily, a reader of real books for the store, got 8 to 10 times faster (3338 to 397 ms on the book `bench`). Compile time is the same as before: the compiler hardly uses arrays.
 
-   In that other run, a def costs flat arrays 14.0 µs with 20,000 defs and 14.8 µs with 100,000. The code of both variants is on the branch `claude/flat-arrays-prototype`, a commit for each. It has no proofs and is not for merge. Random writes, clones and grows gave the answers of today's backend on 30 seeds of 30, and wrong ones on all 30 with the bit switched off.
+**What is left of item 1,** in the proposed order:
 
-   **What the proven version must still solve:**
-   - **A wrong guess from the first value:** an array of lists that is filled with `[1]` becomes flat, and then a longer list traps. Such an array must change back to a tree.
-   - **A direct match** on `ANode` or `ALeaf` does not work on a flat array.
-   - **A block that starts again** after a failed test of a number (`Act.guard`) could repeat a write. This should happen only in a program that nobody has checked.
-   - **A turn that fails** halfway can leave a half-written array in the session.
-   - **The name of the grow function** depends on the path of the import, so the match by name can miss it.
-   - **No more memory:** a flat array that does not fit traps, and must give the status instead.
-4. **Stop.** The owner looks at the two and decides. Only then does the proven backend change, with its proofs. **Waits for the owner:** flat arrays (proposed), tree functions, or tree functions first.
+1. **Free the memory of dead arrays.** Nothing frees it today. When it is full, new arrays are trees: right, but slow. So a long session gets slower with time, and needs too much memory. Idea, not tried: after a full collection the live words lie in one row, so one pass over them finds the last block that is still used, and the free room starts after it. That pass is a function of its own, so the proofs of the collector can stay.
+2. **Find the speed that was lost before the proofs.** The commit `a66374df` (same layout, no proofs) opened the trial's book in about 355 ms; an hour later, and in the proven version, it takes 600 to 660 ms. The proofs did not cost this. The cause is in what changed in `src/Compiler/Runtime/impl.bend` and `src/Compiler/Select/impl.bend` after that commit, about 230 lines.
+3. **Rows of a few numbers as flat arrays.** Most tables of the store hold rows (`TermRow`, `LabelRow`, `DefRow`), and those are trees still. The prototype has them flat.
+4. **Fewer words for each element.** An element takes 5 words of 8 bytes, with its mark and the room for its versions. This is why the memory did not get smaller.
+5. **One step for a whole read or write.** Today it is a chain of calls (`Array.get`, its size, and the search for the place).
+6. **Writes in place for one owner, and loops that know the shape of a record.** The prototype has both.
+7. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
 
-Lists of bytes (1.2) are a later part of item 1, not of the prototype.
+**How to measure a change of the compiler:**
+
+- **To build a changed compiler** without the proofs: `src/Compiler/tests/compile.bend` is the compiler as a program. Make its book with `bend -o` and `book.ts`, as the top of `src/Solver/Store/bench/trial.ts` says for the trial. With `src/Compiler/tests/host.ts`, `src/main.wasm` compiles that book, and the result compiles it again. This second module then compiles the trial's book.
+- **The trial counts one memory only.** `trial.ts` reads `memory`; a module now has `flat` too. Add its size, or the number is too low.
+- **Measure both modules the same way,** in the same minute, the least of five runs.
+- **The phases after the open are too short** for this method: `trial.bend` needs an input for more edits, and you may change it for that.
+- **Full proof, about 10 minutes and 8 GB:** `FRESH=1 bun src/selfhost.ts WORK`. It also builds `src/main.wasm`.
+
+**What the first prototypes showed** (2026-12-23), and still counts for the points above:
+
+- **Trees with functions of the runtime,** and no flat memory, gave half of the time (1571 to 779 ms) and 81 MiB.
+- **The cost of a def stays level** with flat arrays: 14.0 µs with 20,000 defs, 14.8 µs with 100,000. This is the prototype; the proven version is not measured at that size.
+- **A write in place to an array with pointers in it is the hard part.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. It would need a list of the arrays that were written. Plain numbers have no such problem.
 
 **Why items 5 to 10 are in this order:** 5 needs the solver and the front end; 6 needs 5; 7 needs 6; 8 needs the proofs of 4. Items 9 and 10 come last because the goal at the top of this file needs all the others first.
 
@@ -109,7 +113,7 @@ Lists of bytes (1.2) are a later part of item 1, not of the prototype.
 ### 1.1 The shared store: layout first
 
 Today the backend's server and the solver each keep one book, each in its own form, and the
-server takes one command at a time. The rest of the solver and the server rest on this. It needs flat memory (item 1) to be fast.
+server takes one command at a time. The rest of the solver and the server rest on this. It needs flat memory (item 1) to be fast, also for its rows.
 
 **What the layout must fix.** Measured, on different books and commits:
 
@@ -146,21 +150,22 @@ server takes one command at a time. The rest of the solver and the server rest o
 6. **The type of a node,** for the front end, is a column beside the terms. It needs no law: the solver checks what the front end writes.
 7. **A tactic** gets the store, a goal and fuel, and proposes a world, a counterexample, or nothing. Only the proven checker makes a proposal count. Each feature of the synth is a tactic, and the body that it finds is the witness of `found`.
 8. **An edit** puts a def at a place, or removes one. Today's edit cannot remove a def, and puts a new one last, where a def before it cannot call it live. A book has an index of its defs by place, so that an edit does not walk the book.
-9. **The store is an array with one owner.** All of `src` imports Base today, but only one file of ours uses its `Array` (`src/Solver/Store/array.bend`), and only that file changes when `std://` replaces Base. The array is a tree until item 1 of the queue: about 25 times more memory for each new term (estimate), so do not judge speed before that.
+9. **The store is an array with one owner.** All of `src` imports Base today, but only one file of ours uses its `Array` (`src/Solver/Store/array.bend`), and only that file changes when `std://` replaces Base. An array of rows is a tree until item 1 of the queue is done: about 25 times more memory for each new term (estimate), so do not judge speed before that.
 
 **Measured on this repository's own kernel book** (105 MB of text, 20,838 defs): 19.3 million terms, 2.0 million different ones; without labels and tuples, which are mostly literals, 6.4 and 1.9 million. That is about 32 MB of terms and 16 MB for the finder. Two versions of the book had 99.2% of their defs equal.
 
 ### 1.2 Flat memory in the backend
 
-Bend2 has no flat memory in our backend: an array is a tree, and a cell never changes. The layout
-of 1.1 cannot be fast without this. The parts, each with its notes in "Todos":
+An array of plain numbers is flat (PR #14). All else is cells that never change: a text, a row, an
+array of rows. The layout of 1.1 cannot be fast without the rest. The parts, each with its notes in
+"Todos":
 
 - **Lists of bytes in cells of seven bytes and a link:** a compile takes 23% less time and half the memory, in a prototype.
 - **Update in place what has one owner:** 4 to 5 times on updates of a table, in one test.
 - **Who says that a value has one owner, decided on 2026-12-23: a bit in the pointer,** set when the value is shared. A write to a shared array copies it first. It is right for each program, also for one that nobody has checked, and the laws of the compiler cover those. Types alone are not enough, for the same reason.
 - **Facts come on top later** (item 8): where the solver has proven one owner, the test goes away. The bit stays for all other code.
 - **The bad case of the bit:** a program that shares an array and writes to it, again and again, copies all of it each time. The trace is to show where.
-- **Arrays as flat memory:** this is the 540 times of `editdist` too. It needs the update in place.
+- **Arrays as flat memory:** done for plain numbers, without the bit; the bit is for the update in place. `editdist`, 540 times slower than C before, is not measured again.
 
 ### 1.3 The server and its root
 
@@ -255,7 +260,7 @@ No order here, except where a line says so. An item enters the queue when the ow
 
 - [ ] **The final table of times**, from the reference build on a quiet machine.
 - [ ] **Keep a book in fewer passes:** `keys`, `tt` and `all` in one pass of `Tables.go`; labels and names in one pass over a def's terms. `meets.bend` changes with it.
-- [ ] **Flat arrays for the tables**, with the backend.
+- [ ] **Flat arrays for the tables**, with the backend: possible now for tables of plain numbers.
 - [ ] **Defs of one shape:** do not check a near copy again. It needs a sound key: one renaming of all that the two defs rest on.
 - [ ] **The checker refuses a let whose variable shows in a type**, where the theory types it.
 - [ ] **A failed check keeps its reads**, so that it is a user of each def that it unfolded.
@@ -331,7 +336,7 @@ How it was measured: each benchmark got a `main` of README 1.3 that does not rea
 - [ ] **Calls on the machine's stack.** The owner said yes to the full version. Written by hand: 2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore; an estimate of 8 to 13% of a compile; modules 10 to 15% larger (estimate). Find out first why JavaScriptCore gains less. The law `layout` has only 128 words of room. (`handover/stack.md`)
 - [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
 - [ ] **Update in place what has one owner.** One test gave about 4 to 5 times for updates of a table. A bit in the pointer says that a value is shared (1.2). It changes the runtime's inner proofs.
-- [ ] **Arrays.** In the book, an array is a binary tree (`ALeaf`, `ANode`), and each read or write walks it from the root. The untrusted compiler writes an array in place. This is the 540 times of `editdist`. It needs the update in place.
+- [ ] **Arrays.** Those of plain numbers are flat and proven (PR #14). Left: see "What is left of item 1" in section 1. Measure `editdist` again: it was 540 times slower than the untrusted C, which writes an array in place.
 - [ ] **The longest pause** is one full collection. Each module has the collector that the backend has. The only number is from the backend in a session: one collection moves 5.5 million words, in the most expensive edit of a book of 11,690 defs. No time is known for a module. No design yet.
 - [ ] **Floats and SIMD.** Not measured: no program with `F32` went through the backend.
 - More ideas for the speed of a module are under "Tentative": a self-call as a loop, and loops that build a list in order.
@@ -694,10 +699,10 @@ Where PR #12 differs from the decisions below:
 
 - One optimizer for one def at a time, with one fuel and fixed limits. Not two tiers for each group of defs, and no generalization of states.
 - Loops are tail calls, not structured loops. Each call that is not a tail call makes a frame in the heap.
-- A copying collector, not reference counts. Cells never change.
+- A copying collector, not reference counts. Cells never change. The memory of arrays has no collector yet.
 - Names are lists of bytes in binary tries, by a 32-bit hash. No interned numbers, no SIMD, no wide tries.
 - Fuel 0 is no quick tier, and no tiers are swapped while a program runs.
-- A module has five exports: `memory`, `alloc`, `run`, `save`, `load`.
+- A module has six exports: `memory`, `alloc`, `run`, `save`, `load`, and since PR #14 `flat`, the memory of arrays.
 - The log is the list of the optimizer's choices for a def. It is not a table of events with origins.
 
 Choices that someone may question:
@@ -946,7 +951,7 @@ def and its proofs together. `meets.bend` fixes the shape of `Solver.compile`, `
 
 ```sh
 git clone <the repository> && cd bend-bootstrap
-git checkout supersolver
+git checkout main                        # it has all of this once PR #14 is merged
 git submodule update --init bend        # the pinned commit; never change it
 bun install                              # if node_modules is missing
 curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
@@ -1062,7 +1067,7 @@ Quotes, older than the queue. The queue gives the order.
 
 ### Locked Architectural Decisions, from before PR #12
 
-Old. Its step numbers are those of an older plan, and some facts have changed: a module has five exports today, not three.
+Old. Its step numbers are those of an older plan, and some facts have changed: a module has six exports today, not three.
 
 These are the plans from before PR #12, word for word. They keep the words of their time: in them "supercompiler" names the optimizer, and "backend" a code generator that no longer exists. "What Exists" above says what PR #12 built of each.
 
