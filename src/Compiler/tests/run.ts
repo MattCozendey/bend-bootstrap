@@ -41,7 +41,6 @@ type Answer =
 
 // constants
 
-const BUN = "1.4.4";
 const HERE = import.meta.dir;
 const RUN = "src/Interpreter/scripts/Run.lean";
 const CACHE = join(REPO, ".cache", "interp");
@@ -100,10 +99,6 @@ const tryAnswer = (output: string): Answer | undefined => {
 // side effects
 
 const [workArg] = getArgs("WORK");
-if (Bun.version !== BUN) {
-  console.error(`run.ts needs bun ${BUN}, not ${Bun.version}`);
-  process.exit(1);
-}
 const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
@@ -116,7 +111,7 @@ writeBooks(
   progs.map((n) => join(HERE, "progs", `${n}.bend`)),
   work,
 );
-progs.forEach((n) => runModule(MAIN, at(`${n}.book`), at(`${n}.wasm`)));
+progs.forEach((n) => runModule(MAIN, at(`${n}.book`), at(`${n}.elf`)));
 
 // each program on each of its inputs, and where the interpreter's answer goes and is cached
 const fuel = process.env.FUEL ?? "";
@@ -173,19 +168,19 @@ const fails = cases.filter(({ n, name, input, output, cache, isCached }) => {
   };
   if (!isCached && answer.kind === "result") copyFileSync(output, cache);
   if (!isCached && answer.kind === "none") copyFileSync(`${output}.none`, `${cache}.none`);
-  const says = getOutcome(at(`${n}.wasm`), input, `${output}.bun`);
+  const says = getOutcome(at(`${n}.elf`), input, `${output}.native`);
   const want = answer.kind === "result" ? answer.bytes : undefined;
-  const got = says === "result" ? readFileSync(`${output}.bun`) : undefined;
+  const got = says === "result" ? readFileSync(`${output}.native`) : undefined;
   const isSame = want === undefined ? got === undefined : got !== undefined && want.equals(got);
   const ok = answer.kind !== "unknown" && isSame;
   const text =
     answer.kind === "unknown"
       ? `the interpreter gives no answer: ${answer.why}`
       : !isSame
-        ? `bun ${says}, the interpreter ${want ? "a" : "no"} result`
+        ? `native ${says}, the interpreter ${want ? "a" : "no"} result`
         : want
           ? `the same ${want.length} bytes`
-          : `no result (bun ${says})`;
+          : `no result (native ${says})`;
   console.log(`${ok ? "ok  " : "FAIL"} ${n} ${name}: ${text}`);
   return !ok;
 }).length;

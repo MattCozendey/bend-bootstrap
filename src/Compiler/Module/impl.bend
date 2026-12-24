@@ -3,28 +3,28 @@ import ../shared/bytes.bend as By
 import ../Native/impl.bend as Nt
 import ../Emit/impl.bend as Em
 import ../Runtime/impl.bend as Rt
-import ../Object/impl.bend as Ob
 
-# Module
-# ======
+# Module (x86-64 Linux ELF64)
+# ===========================
 #
-# The layout of a module: the sections around the functions that the linker gives. A
-# list of bytes grows at its front, so all is written from the last byte on.
+# Static x86-64 Linux ELF64 executable layout:
+#   0x000..0x03F (64B)  : ELF64 header (e_entry = 0x4000B0)
+#   0x040..0x0AF (112B) : 2 PT_LOAD headers (RX at 0x400000, RW BSS at 0x200000000)
+#   0x0B0..0x574 (1221B): _start + batch/session I/O + __write_all + __grow + __flat_grow
+#   0x575..0x7FF (651B) : zero padding to 0x800 (2048B)
+#   0x800..             : F[0] ++ F[1] ++ ... ++ F[n-1], each [u32 size, u32 arity, x86 code]
+#   after code          : optional trailing debug names (not mapped by PT_LOAD 0)
 
 # Exports
 # -------
+# Retained as minimal stub functions so Link's runtime object structure stays intact.
 
-# what the host calls: they call the functions of the runtime with 64-bit words
 def Export.alloc() -> Em.Body:
-  Em.Body{0, None{}, Em.Put.get(0, Em.Put.extend(Con{Em.Instr.call{U32.from_nat(Rt.Rt.alloc())}, Em.Put.wrap(Nil{})}))}
+  Em.Body{0, None{}, Em.Put.get(0, Em.Put.extend(Con{Em.Instr.call{U32.from_nat(Rt.Rt.alloc()), 1}, Em.Put.wrap(Nil{})}))}
 
 def Export.run() -> Em.Body:
-  Em.Body{1, None{}, Em.Put.get(0, Em.Put.extend(Em.Put.get(1, Em.Put.extend(Con{Em.Instr.call{U32.from_nat(Rt.Rt.run())}, Em.Put.wrap(Nil{})}))))}
+  Em.Body{1, None{}, Em.Put.get(0, Em.Put.extend(Em.Put.get(1, Em.Put.extend(Con{Em.Instr.call{U32.from_nat(Rt.Rt.run()), 2}, Em.Put.wrap(Nil{})}))))}
 
-# The registers are not in the memory, and a host cannot see them. So these two put the n
-# registers from the register i on into the words from the address in the local 0 on, and
-# take them back from there. A host that keeps the memory of an instance after a save can
-# go on in a new instance of the same module: it gives it this memory and calls load
 def Regs.save(n: Nat, +i: Nat, ps: List<&2, Em.Instr>) -> List<&2, Em.Instr>:
   match n:
     case 0n:
@@ -39,24 +39,24 @@ def Regs.load(n: Nat, +i: Nat, ps: List<&2, Em.Instr>) -> List<&2, Em.Instr>:
     case 1n+p:
       Em.Put.get(0, Con{Em.Instr.load{Em.Eight(i)}, Con{Em.Instr.reg_set{U32.from_nat(i)}, Regs.load(p, 1n+i, ps)}})
 
-# both give the address
 def Export.save() -> Em.Body:
   Em.Body{0, None{}, Regs.save(8n, 0n, Em.Put.get(0, Nil{}))}
 
 def Export.load() -> Em.Body:
   Em.Body{0, None{}, Regs.load(8n, 0n, Em.Put.get(0, Nil{}))}
 
-# Sections
-# --------
+# Little-endian writers
+# ---------------------
 
-def Bytes.size(c: List<&2, Word(8n)>) -> Nat:
-  List.length(&2, Word(8n), c)
+def Put.u16(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Put(x, By.Put(U32.shrn(x, 8n), r))
 
-# the section of the number id with the content c, then r
-def Section(id: U32, +c: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  By.Put(id, By.Uleb.nat(Bytes.size(c), List.append(&2, Word(8n), c, r)))
+def Put.u32(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Put(x, By.Put(U32.shrn(x, 8n), By.Put(U32.shrn(x, 16n), By.Put(U32.shrn(x, 24n), r))))
 
-# n times the byte b, then r
+def Put.u64(lo: U32, hi: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put.u32(lo, Put.u32(hi, r))
+
 def Puts.times(n: Nat, +b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match n:
     case 0n:
@@ -64,97 +64,127 @@ def Puts.times(n: Nat, +b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
     case 1n+p:
       By.Put(b, Puts.times(p, b, r))
 
-# the types of the functions that take i words, and up to n - 1 more
-def Types.words(n: Nat, +i: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match n:
-    case 0n:
-      r
-    case 1n+p:
-      By.Put(96, By.Uleb.nat(i, Puts.times(i, 126, By.Puts([1, 126], Types.words(p, 1n+i, r)))))
+# Runtime _start + syscall stubs (1221 bytes, num_funcs u32 patched at offset 30)
+# ------------------------------------------------------------------------------
 
-# the types: those of alloc and run, then one for each number of words (Emit);
-# top: the last one
-def Types.content(+top: Nat) -> List<&2, Word(8n)>:
-  By.Uleb.nat(1n+top, By.Puts([96, 1, 127, 1, 127, 96, 2, 127, 127, 1, 127], Types.words(Nat.sub(top, 1n), 0n, Nil{})))
+def Stub.pre(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([72, 139, 28, 36, 73, 191, 0, 0, 0, 0, 2, 0, 0, 0, 72, 188, 0, 0, 16, 0, 2, 0, 0, 0, 73, 137, 95, 88, 65, 186], r)
 
-# registers that start at the addresses as, then r
-def Globals(as: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match as:
-    case Nil{}:
-      r
-    case Con{a, rest}:
-      By.Puts([126, 1, 66], By.Sleb(0, U32.shln(a, 3n), By.Put(11, Globals(rest, r))))
+def Stub.post.p0(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([77, 137, 87, 80, 72, 141, 5, 174, 3, 0, 0, 73, 137, 71, 96, 72, 141, 5, 24, 4, 0, 0, 73, 137, 71, 104, 73, 199, 7, 0, 32, 0, 0, 73, 199, 71, 8, 0, 30, 16, 0, 73, 199, 71, 16, 0, 32, 16, 0, 73, 199, 71, 24, 0, 32, 48, 0, 73, 199, 71, 32, 0, 32, 16], r)
 
-# where the registers (Native) start in the memory y, in the order of their numbers,
-# but for the last one, next, which starts as the empty list
-def Regs.start(y: Rt.Layout) -> List<&2, U32>:
-  match y:
-    case Rt.Layout{+start, nursery, spare, +slack, pages, _, _}:
-      +old = U32.add(start, nursery)
-      [start, U32.sub(old, spare), old, U32.add(slack, old), old, U32.add(slack, old), U32.mul(pages, U32.from_nat(Nt.Page.words()))]
+def Stub.post.p1(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([0, 73, 199, 71, 40, 0, 32, 48, 0, 73, 199, 71, 48, 0, 0, 17, 0, 72, 184, 0, 0, 0, 0, 0, 1, 0, 0, 73, 137, 71, 56, 73, 199, 71, 64, 17, 0, 0, 0, 73, 199, 71, 72, 1, 0, 0, 0, 76, 137, 214, 72, 193, 230, 4, 72, 129, 198, 255, 15, 0, 0, 72, 129, 230], r)
 
-def Globals.content(+as: List<&2, U32>) -> List<&2, Word(8n)>:
-  By.Uleb.nat(1n+List.length(&2, U32, as), Globals(as, By.Puts([126, 1, 66], By.Sleb(Em.Hi(Em.Kind.nil(), 0), 0, By.Put(11, Nil{})))))
+def Stub.post.p2(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([0, 240, 255, 255, 72, 133, 246, 117, 5, 190, 0, 16, 0, 0, 49, 255, 186, 3, 0, 0, 0, 65, 186, 34, 0, 0, 0, 73, 199, 192, 255, 255, 255, 255, 69, 49, 201, 184, 9, 0, 0, 0, 15, 5, 72, 61, 1, 240, 255, 255, 15, 131, 198, 2, 0, 0, 73, 137, 198, 190, 0, 8, 64, 0], r)
 
-# the memory, and the functions alloc, run, save and load, the last two right after run;
-# then the memory of arrays
-def Exports.content(alloc: Nat, +run: Nat) -> List<&2, Word(8n)>:
-  By.Puts([6, 6, 109, 101, 109, 111, 114, 121, 2, 0, 5, 97, 108, 108, 111, 99, 0], By.Uleb.nat(alloc,
-    By.Puts([3, 114, 117, 110, 0], By.Uleb.nat(run,
-      By.Puts([4, 115, 97, 118, 101, 0], By.Uleb.nat(1n+run,
-        By.Puts([4, 108, 111, 97, 100, 0], By.Uleb.nat(2n+run, By.Puts([4, 102, 108, 97, 116, 2, 1], Nil{})))))))))
+def Stub.post.p3(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([49, 255, 77, 139, 71, 80, 76, 57, 199, 115, 35, 139, 6, 139, 86, 4, 72, 141, 78, 8, 73, 137, 249, 73, 193, 225, 4, 75, 137, 12, 14, 75, 137, 84, 14, 8, 72, 141, 116, 6, 8, 72, 255, 199, 235, 216, 49, 255, 190, 0, 0, 17, 0, 186, 3, 0, 0, 0, 65, 186, 34, 0, 0, 0], r)
 
-# the numbers below n, then r
-def Counts(n: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match n:
-    case 0n:
-      r
-    case 1n+(+p):
-      Counts(p, By.Uleb.nat(p, r))
+def Stub.post.p4(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([73, 199, 192, 255, 255, 255, 255, 69, 49, 201, 184, 9, 0, 0, 0, 15, 5, 72, 61, 1, 240, 255, 255, 15, 131, 97, 2, 0, 0, 73, 137, 196, 49, 255, 190, 0, 0, 1, 0, 186, 3, 0, 0, 0, 65, 186, 34, 0, 0, 0, 73, 199, 192, 255, 255, 255, 255, 69, 49, 201, 184, 9, 0, 0], r)
 
-# Pieces
-# ------
-#
-# A module is these pieces, one after the other, with lists between them that only the
-# linker knows. So a server can send only the pieces that an edit changes.
+def Stub.post.p5(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([0, 15, 5, 72, 61, 1, 240, 255, 255, 15, 131, 47, 2, 0, 0, 73, 137, 197, 73, 131, 127, 88, 1, 15, 135, 20, 1, 0, 0, 49, 255, 190, 0, 0, 1, 0, 186, 3, 0, 0, 0, 65, 186, 34, 0, 0, 0, 73, 199, 192, 255, 255, 255, 255, 69, 49, 201, 184, 9, 0, 0, 0, 15, 5], r)
 
-# all up to the types of the n functions, which take tz bytes. top: the largest type
-def Module.start(top: Nat, +n: Nat, tz: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  By.Puts([0, 97, 115, 109, 1, 0, 0, 0],
-    Section(1, Types.content(top),
-    By.Put(3, By.Uleb.nat(Nat.add(Ob.Uleb.size(n), tz), By.Uleb.nat(n, r)))))
+def Stub.post.p6(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([72, 61, 1, 240, 255, 255, 15, 131, 242, 1, 0, 0, 72, 137, 197, 187, 0, 0, 1, 0, 69, 49, 192, 73, 57, 216, 114, 41, 72, 137, 239, 72, 137, 222, 72, 141, 20, 27, 65, 186, 1, 0, 0, 0, 184, 25, 0, 0, 0, 15, 5, 72, 61, 1, 240, 255, 255, 15, 131, 191, 1, 0, 0, 72], r)
 
-# the table, the memory, the registers and the exports, then all that comes before the
-# entries of the table, which take z bytes. alloc and run: the numbers of the exports
-def Module.table(+n: Nat, alloc: Nat, run: Nat, z: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})),
-    Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))),
-    Section(6, Globals.content(Regs.start(Rt.Layout.main())),
-    Section(7, Exports.content(alloc, run),
-    By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, r))))))))
+def Stub.post.p7(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([137, 197, 72, 1, 219, 49, 255, 74, 141, 116, 5, 0, 72, 137, 218, 76, 41, 194, 49, 192, 15, 5, 72, 133, 192, 116, 23, 72, 131, 248, 252, 116, 228, 72, 61, 1, 240, 255, 255, 15, 131, 145, 1, 0, 0, 73, 1, 192, 235, 165, 85, 83, 65, 80, 72, 131, 236, 8, 76, 137, 192, 65, 187, 112], r)
 
-# the same with the entries: the function i at the place i
-def Module.tables(+n: Nat, alloc: Nat, run: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  +es = Counts(n, Nil{})
-  Module.table(n, alloc, run, Bytes.size(es), List.append(&2, Word(8n), es, r))
+def Stub.post.p8(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([1, 0, 0, 67, 255, 20, 30, 72, 131, 196, 8, 65, 88, 91, 93, 72, 131, 248, 255, 15, 132, 101, 1, 0, 0, 65, 137, 193, 75, 141, 60, 12, 49, 201, 76, 57, 193, 115, 12, 138, 84, 13, 0, 136, 20, 15, 72, 255, 193, 235, 239, 72, 137, 239, 72, 137, 222, 184, 11, 0, 0, 0, 15, 5], r)
 
-# what comes before the functions, which take size bytes, each one with its size
-def Module.code(+n: Nat, size: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  By.Put(10, By.Uleb.nat(Nat.add(Ob.Uleb.size(n), size), By.Uleb.nat(n, r)))
+def Stub.post.p9(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([76, 137, 200, 76, 137, 193, 65, 187, 128, 1, 0, 0, 67, 255, 20, 30, 72, 133, 192, 15, 133, 49, 1, 0, 0, 65, 139, 52, 36, 65, 139, 84, 36, 4, 76, 1, 230, 232, 42, 1, 0, 0, 49, 255, 233, 28, 1, 0, 0, 72, 131, 236, 16, 72, 137, 229, 69, 49, 192, 73, 131, 248, 4, 115], r)
 
-# what comes before the names of the functions in the custom section "name", which
-# engines and their tools read (WASM spec, appendix 7.4.1). The names are: how many
-# functions have one, then for each of these its number and its name. They take z bytes
-def Names.head(+z: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  By.Put(0, By.Uleb.nat(Nat.add(6n, Nat.add(Ob.Uleb.size(z), z)), By.Puts([4, 110, 97, 109, 101, 1], By.Uleb.nat(z, r))))
+def Stub.post.p10(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([63, 49, 255, 74, 141, 116, 5, 0, 72, 199, 194, 4, 0, 0, 0, 76, 41, 194, 49, 192, 15, 5, 72, 133, 192, 116, 23, 72, 131, 248, 252, 116, 218, 72, 61, 1, 240, 255, 255, 15, 131, 209, 0, 0, 0, 73, 1, 192, 235, 201, 77, 133, 192, 15, 132, 191, 0, 0, 0, 233, 190, 0, 0, 0], r)
 
-# Modules
-# -------
+def Stub.post.p11(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([68, 139, 69, 0, 72, 131, 196, 16, 65, 80, 72, 131, 236, 8, 76, 137, 192, 65, 187, 112, 1, 0, 0, 67, 255, 20, 30, 72, 131, 196, 8, 65, 88, 72, 131, 248, 255, 15, 132, 147, 0, 0, 0, 65, 137, 193, 49, 219, 76, 57, 195, 115, 43, 49, 255, 75, 141, 52, 12, 72, 1, 222, 76, 137], r)
+
+def Stub.post.p12(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([194, 72, 41, 218, 49, 192, 15, 5, 72, 133, 192, 116, 113, 72, 131, 248, 252, 116, 221, 72, 61, 1, 240, 255, 255, 115, 99, 72, 1, 195, 235, 208, 76, 137, 200, 76, 137, 193, 65, 187, 128, 1, 0, 0, 67, 255, 20, 30, 72, 137, 195, 72, 133, 219, 116, 6, 72, 131, 251, 3, 117, 71, 72, 131], r)
+
+def Stub.post.p13(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([236, 16, 136, 28, 36, 65, 139, 84, 36, 4, 137, 84, 36, 1, 72, 137, 230, 186, 5, 0, 0, 0, 232, 57, 0, 0, 0, 72, 131, 196, 16, 65, 139, 52, 36, 65, 139, 84, 36, 4, 76, 1, 230, 232, 36, 0, 0, 0, 72, 133, 219, 116, 5, 233, 247, 254, 255, 255, 49, 255, 235, 15, 191, 1], r)
+
+def Stub.post.p14(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([0, 0, 0, 235, 8, 72, 137, 223, 235, 3, 72, 137, 199, 184, 231, 0, 0, 0, 15, 5, 72, 133, 210, 116, 31, 191, 1, 0, 0, 0, 184, 1, 0, 0, 0, 15, 5, 72, 131, 248, 252, 116, 238, 72, 133, 192, 126, 206, 72, 1, 198, 72, 41, 194, 117, 225, 195, 80, 81, 82, 86, 87, 65, 80], r)
+
+def Stub.post.p15(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([65, 81, 65, 82, 65, 83, 137, 216, 73, 139, 127, 64, 72, 133, 192, 116, 69, 72, 141, 20, 7, 72, 129, 250, 0, 0, 1, 0, 119, 61, 72, 137, 254, 72, 193, 230, 16, 72, 193, 226, 16, 76, 137, 231, 65, 186, 1, 0, 0, 0, 184, 25, 0, 0, 0, 15, 5, 72, 61, 1, 240, 255, 255, 115], r)
+
+def Stub.post.p16(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([26, 73, 137, 196, 73, 139, 71, 64, 137, 218, 72, 1, 194, 73, 137, 87, 64, 72, 137, 195, 235, 10, 72, 137, 251, 235, 5, 187, 255, 255, 255, 255, 65, 91, 65, 90, 65, 89, 65, 88, 95, 94, 90, 89, 88, 195, 80, 81, 82, 86, 87, 65, 80, 65, 81, 65, 82, 65, 83, 137, 216, 73, 139, 127], r)
+
+def Stub.post.p17(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([72, 72, 133, 192, 116, 69, 72, 141, 20, 7, 72, 129, 250, 0, 0, 1, 0, 119, 61, 72, 137, 254, 72, 193, 230, 16, 72, 193, 226, 16, 76, 137, 239, 65, 186, 1, 0, 0, 0, 184, 25, 0, 0, 0, 15, 5, 72, 61, 1, 240, 255, 255, 115, 26, 73, 137, 197, 73, 139, 71, 72, 137, 218, 72], r)
+
+def Stub.post.p18(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([1, 194, 73, 137, 87, 72, 72, 137, 195, 235, 10, 72, 137, 251, 235, 5, 187, 255, 255, 255, 255, 65, 91, 65, 90, 65, 89, 65, 88, 95, 94, 90, 89, 88, 195], r)
+
+def Stub.post(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Stub.post.p0(Stub.post.p1(Stub.post.p2(Stub.post.p3(Stub.post.p4(Stub.post.p5(Stub.post.p6(Stub.post.p7(Stub.post.p8(Stub.post.p9(Stub.post.p10(Stub.post.p11(Stub.post.p12(Stub.post.p13(Stub.post.p14(Stub.post.p15(Stub.post.p16(Stub.post.p17(Stub.post.p18(r)))))))))))))))))))
+
+# ELF64 Header (64B) + 2 PT_LOAD headers (112B) + Stub (1221B) + pad (651B) = 2048B (0x800)
+def Elf.ehdr(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Puts([127, 69, 76, 70, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    Put.u16(2, Put.u16(62, Put.u32(1,
+      Put.u64(4194480, 0, Put.u64(64, 0, Put.u64(0, 0, Put.u32(0,
+        Put.u16(64, Put.u16(56, Put.u16(2, Put.u16(0, Put.u16(0, Put.u16(0, r))))))))))))))
+
+# PT_LOAD 0: RX at 0x400000, filesz = memsz = 2048 + size (64-bit)
+def Elf.ph0(+lo: U32, +hi: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put.u32(1, Put.u32(5,
+    Put.u64(0, 0, Put.u64(4194304, 0, Put.u64(4194304, 0,
+      Put.u64(lo, hi, Put.u64(lo, hi, Put.u64(4096, 0, r))))))))
+
+# PT_LOAD 1: RW BSS at 0x200000000 (8 GiB), filesz = 0, memsz = 0x100000 (1 MiB)
+def Elf.ph1(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put.u32(1, Put.u32(6,
+    Put.u64(0, 0, Put.u64(0, 2, Put.u64(0, 2,
+      Put.u64(0, 0, Put.u64(1048576, 0, Put.u64(4096, 0, r))))))))
+
+def Elf.pad(r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Puts.times(651n, 0, r)
+
+# Pieces (preserving Link's piece structure)
+# ------------------------------------------
+
+def Module.start(top: Nat, n: Nat, tz: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  r
+
+def Module.table(n: Nat, alloc: Nat, run: Nat, z: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  r
+
+def Module.tables(n: Nat, alloc: Nat, run: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  r
+
+def Carry.u32(b: Bool) -> U32:
+  match b:
+    case True{}:
+      1
+    case False{}:
+      0
+
+def Module.code(n: Nat, size: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  +lo = U32.add(2048, U32.from_nat(size))
+  +hi = Carry.u32(U32.is_lt(lo, 2048))
+  Elf.ehdr(Elf.ph0(lo, hi, Elf.ph1(Stub.pre(Put.u32(U32.from_nat(n), Stub.post(Elf.pad(r)))))))
+
+# Optional trailing debug names (outside PT_LOAD 0 p_filesz)
+def Names.head(z: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  By.Put(0, Put.u32(U32.from_nat(z), r))
+
+def Bytes.size(c: List<&2, Word(8n)>) -> Nat:
+  List.length(&2, Word(8n), c)
 
 def Names.section(+ns: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Names.head(Bytes.size(ns), ns)
 
-# the module of n functions. ts: the type of each one; code: the functions, then the
-# sections after them
-def Module.bytes(top: Nat, +n: Nat, +ts: List<&2, Word(8n)>, alloc: Nat, run: Nat, size: Nat, code: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Module.start(top, n, Bytes.size(ts), List.append(&2, Word(8n), ts, Module.tables(n, alloc, run, Module.code(n, size, code))))
+def Module.bytes(top: Nat, n: Nat, ts: List<&2, Word(8n)>, alloc: Nat, run: Nat, size: Nat, code: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Module.code(n, size, code)

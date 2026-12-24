@@ -100,10 +100,10 @@ type Instr is Data:
   Instr.flat_load{}
   Instr.flat_store{}
   Instr.flat_grow{}
-  # call the function u of the runtime; go on with the function f, or with the one
+  # call the function u of the runtime with k args; go on with the function f with k args, or with the one
   # whose number is on the stack, of the type t
-  Instr.call{u: U32}
-  Instr.jump{f: Nt.Fn}
+  Instr.call{u: U32, k: U32}
+  Instr.jump{f: Nt.Fn, k: U32}
   Instr.goto{t: U32}
   # a when the i32 on the stack is not 0, else b: they leave a word; a when it is
   # not 0: it leaves none
@@ -1174,9 +1174,9 @@ def Hp.fill(hp: Hp, ps: List<&2, Instr>) -> List<&2, Instr>:
       Hp.fill.if(U32.is_zero(n), h, n, ps)
 
 # call the function u of the runtime with the words es; push what it gives
-def Call.put(u: Nat, es: List<&2, Nt.Exp>, +at: At, ps: List<&2, Instr>) -> List<&2, Instr>:
+def Call.put(u: Nat, +es: List<&2, Nt.Exp>, +at: At, ps: List<&2, Instr>) -> List<&2, Instr>:
   +hp = At.hp(at)
-  Hp.save(hp, Exp.puts(es, at, Con{Instr.call{U32.from_nat(u)}, Hp.load(hp, ps)}))
+  Hp.save(hp, Exp.puts(es, at, Con{Instr.call{U32.from_nat(u), U32.from_nat(List.length(&2, Nt.Exp, es))}, Hp.load(hp, ps)}))
 
 # the type of the functions of n words, after those of the two exports
 def Type.words(n: Nat) -> U32:
@@ -1216,8 +1216,8 @@ def Ins.put(c: Nt.Ins, +n: U32, +at: At) -> List<&2, Instr>:
       Exp.put(a, at, Put.wrap(Exp.put(e, at, Con{Instr.flat_store{}, Ins.put(c2, n, at)})))
     case Nt.Ins.flat_grow{e, c2}:
       Exp.put(e, at, Put.wrap(Con{Instr.flat_grow{}, Put.op(Opcode.extend_s{}, Put.set(n, Ins.put(c2, U32.inc(n), at)))}))
-    case Nt.Ins.jump{f, es}:
-      Hp.save(At.hp(at), Exp.puts(es, at, Con{Instr.jump{f}, Nil{}}))
+    case Nt.Ins.jump{f, +es}:
+      Hp.save(At.hp(at), Exp.puts(es, at, Con{Instr.jump{f, U32.from_nat(List.length(&2, Nt.Exp, es))}, Nil{}}))
     case Nt.Ins.goto{e, +es}:
       Hp.save(At.hp(at), Exp.puts(es, at, Exp.put(e, at, Put.wrap(Con{Instr.goto{Type.words(List.length(&2, Nt.Exp, es))}, Nil{}}))))
     case Nt.Ins.ret{e}:

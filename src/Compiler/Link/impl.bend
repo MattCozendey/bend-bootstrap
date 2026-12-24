@@ -64,7 +64,7 @@ def Sized.room(+n: Nat) -> Nat:
 def Body.room(b: Ob.Body) -> Nat:
   match b:
     case Ob.Body{_, size, _}:
-      Sized.room(size)
+      Nat.add(8n, size)
 
 def Hash.mix(+h: U32) -> U32:
   +a = U32.mul(U32.xor(h, U32.shrn(h, 16n)), 2246822507)
@@ -580,7 +580,7 @@ def Sum.add(a: Sum, b: Sum) -> Sum:
     case Sum{z, t, e, m, p, x, o} Sum{y, u, f, n, q, v, w}:
       Sum{Nat.add(z, y), Nat.add(t, u), Nat.add(e, f), Long.add(m, n), U32.max(p, q), U32.min(x, v), Nat.add(o, w)}
 
-# how many bytes the functions ss are, each one with its size; a free number has 4
+# how many bytes the functions ss are, each one with its 8-byte header; a free slot has 10
 def Slots.size(ss: List<&2, Slot>) -> Nat:
   match ss:
     case Nil{}:
@@ -588,24 +588,14 @@ def Slots.size(ss: List<&2, Slot>) -> Nat:
     case Con{Slot.fn{Func{_, _, _, _, _, _, w, _}}, rest}:
       Nat.add(w, Slots.size(rest))
     case Con{Slot.free{}, rest}:
-      Nat.add(4n, Slots.size(rest))
+      Nat.add(10n, Slots.size(rest))
 
 def Slots.types.size(ss: List<&2, Slot>) -> Nat:
-  match ss:
-    case Nil{}:
-      0n
-    case Con{Slot.fn{f}, rest}:
-      Nat.add(Uleb.room(Func.type(f)), Slots.types.size(rest))
-    case Con{Slot.free{}, rest}:
-      1n+Slots.types.size(rest)
+  0n
 
 # i: the first number
-def Slots.entries.size(ss: List<&2, Slot>, +i: U32) -> Nat:
-  match ss:
-    case Nil{}:
-      0n
-    case Con{_, rest}:
-      Nat.add(Uleb.room(i), Slots.entries.size(rest, U32.inc(i)))
+def Slots.entries.size(ss: List<&2, Slot>, i: U32) -> Nat:
+  0n
 
 def Slots.names.size(ss: List<&2, Slot>, +i: U32) -> U32:
   match ss:
@@ -1309,8 +1299,6 @@ def Parts.keep(ps: List<&2, Ob.Part>, +q: Maybe<&2, Ob.Place>) -> Bool:
       True{}
     case Con{Ob.Part.fn{s, p, u}, +rest}:
       Bool.and(Place.may(s, u, p, q), Parts.keep(rest, q))
-    case Con{Ob.Part.fn_low{s, p, u}, +rest}:
-      Bool.and(Place.may(s, u, p, q), Parts.keep(rest, q))
     case Con{_, rest}:
       Parts.keep(rest, q)
 
@@ -1413,11 +1401,7 @@ def Part.is_eq(p: Ob.Part, q: Ob.Part) -> Bool:
       U32.is_eq(a, b)
     case Ob.Part.fn{s, a, u} Ob.Part.fn{t, b, v}:
       Same.if(Place.is_eq(a, b), x => Same.if(Nt.Side.is_eq(s, t), y => Nat.is_eq(u, v)))
-    case Ob.Part.fn_low{s, a, u} Ob.Part.fn_low{t, b, v}:
-      Same.if(Place.is_eq(a, b), x => Same.if(Nt.Side.is_eq(s, t), y => Nat.is_eq(u, v)))
     case Ob.Part.kind{a} Ob.Part.kind{b}:
-      Place.is_eq(a, b)
-    case Ob.Part.kind_low{a} Ob.Part.kind_low{b}:
       Place.is_eq(a, b)
     case Ob.Part.ctor{a, f, l} Ob.Part.ctor{b, g, m}:
       Same.if(Place.is_eq(a, b), x => Same.if(U32.is_eq(f, g), y => U32.is_eq(l, m)))
@@ -1918,21 +1902,11 @@ def Slots.named(ss: List<&2, Slot>, i: U32, n: Naming, r: List<&2, Word(8n)>) ->
       Slots.short(ss, i, ms, r)
 
 def Slots.types(ss: List<&2, Slot>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match ss:
-    case Nil{}:
-      r
-    case Con{Slot.fn{f}, rest}:
-      By.Uleb(Func.type(f), Slots.types(rest, r))
-    case Con{Slot.free{}, rest}:
-      By.Uleb(0, Slots.types(rest, r))
+  r
 
 # their numbers
-def Slots.entries(ss: List<&2, Slot>, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match ss:
-    case Nil{}:
-      r
-    case Con{_, rest}:
-      By.Uleb(i, Slots.entries(rest, U32.inc(i), r))
+def Slots.entries(ss: List<&2, Slot>, i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  r
 
 # Patches
 # -------
@@ -2108,11 +2082,7 @@ def Parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
       Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.fn{r, p, x}, +ps2} Con{Ob.Part.fn{s, q, y}, +qs2}:
       Same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
-    case Con{Ob.Part.fn_low{r, p, x}, +ps2} Con{Ob.Part.fn_low{s, q, y}, +qs2}:
-      Same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.kind{p}, +ps2} Con{Ob.Part.kind{q}, +qs2}:
-      Same.if(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), y => Parts.same(ps2, qs2, t, u))
-    case Con{Ob.Part.kind_low{p}, +ps2} Con{Ob.Part.kind_low{q}, +qs2}:
       Same.if(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.ctor{p, f, a}, +ps2} Con{Ob.Part.ctor{q, g, b}, +qs2}:
       Same.if(Bool.and(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), Bool.and(U32.is_eq(f, g), U32.is_eq(a, b))), y => Parts.same(ps2, qs2, t, u))

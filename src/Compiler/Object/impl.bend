@@ -5,26 +5,27 @@ import ../Names/impl.bend as Nm
 import ../Native/impl.bend as Nt
 import ../Emit/impl.bend as Em
 
-# Objects
-# =======
+# Objects (x86-64 machine code)
+# =============================
 #
-# The functions that come from one place, in the form that the linker takes. It
-# writes a module from the last byte to the first one, so here the last function
-# and the last part of its code come first. A part names no label and no def: it
-# has the place of the name in a table of the object. The linker looks up each name
-# once for all the parts of an object, so an engine links again fast at each edit.
+# Lowers Emit.Body (64-bit stack IR) to position-independent baseline x86-64 machine code.
+#
+# Register assignment:
+#   Virtual stack slots 0..7 & args 0..7 : rax(0), rcx(1), rdx(2), rsi(6), rdi(7), r8(8), r9(9), r10(10)
+#   Virtual stack slots >= 8             : [rbp - 8*(m + (d - 8) + 1)]
+#   Overflow args >= 8                   : [r15 + 128 + 8*(i - 8)]
+#   Scratch (never live stack slots)     : r11(11), rbx(3)
+#   Pinned machine registers             : rsp(4)=stack, rbp(5)=frame, r12(12)=mem, r13(13)=flat,
+#                                          r14(14)=fn_table, r15(15)=state_base
 
 # Tables
 # ------
 
-# where a name is in a table: the way to it from the root
 type Place is Data:
   Place.here{}
   Place.lo{p: Place}
   Place.hi{p: Place}
 
-# the names that the code uses, each with its place: the labels, and the defs, for
-# each of their sets of functions
 type Tables is Data:
   Tables{ls: Nm.Trie<Place>, cs: Nm.Trie<Place>, vs: Nm.Trie<Place>, ts: Nm.Trie<Place>}
 
@@ -35,7 +36,6 @@ def Place.if(zero: Bool, lo: Unit -> Place, hi: Unit -> Place) -> Place:
     case False{}:
       Place.hi{hi(Unit{})}
 
-# the place that a new name gets in t; b: its hash
 def Table.free(t: Nm.Trie<Place>, +b: U32) -> Place:
   match t:
     case Nm.Trie.empty{}:
@@ -43,11 +43,9 @@ def Table.free(t: Nm.Trie<Place>, +b: U32) -> Place:
     case Nm.Trie.node{_, _, _, lo, hi}:
       Place.if(Nm.Bit.is_zero(b), u => Table.free(lo, U32.shr(b)), u => Table.free(hi, U32.shr(b)))
 
-# a table, and the place of a name in it
 type Added is Data:
   Added{t: Nm.Trie<Place>, p: Place}
 
-# p: the place of k in t; h: its hash
 def Table.add.if(p: Maybe<&2, Place>, +h: U32, +k: List<&2, Word(8n)>, +t: Nm.Trie<Place>) -> Added:
   match p:
     case Some{p0}:
@@ -56,26 +54,22 @@ def Table.add.if(p: Maybe<&2, Place>, +h: U32, +k: List<&2, Word(8n)>, +t: Nm.Tr
       +q = Table.free(t, h)
       Added{Nm.Trie.put(Place, t, h, h, k, Some{q}), q}
 
-# t with the name k
 def Table.add(+k: List<&2, Word(8n)>, +t: Nm.Trie<Place>) -> Added:
   +h = Nm.Name.hash(k)
   Table.add.if(Nm.Trie.find(Place, t, h, h, k), h, k, t)
 
-# Parts
-# -----
+# Parts & O(1)-concat rope
+# ------------------------
 
-# a part of the code
 type Part is Data:
   Part.byte{b: U32}
-  # four bytes, the first one lowest
+  # four bytes, little-endian
   Part.four{w: U32}
-  # the number of the function u of the set s of the def at p, or of the label at p, in
-  # 4 bytes; the same number as the first 4 bytes of a longer one
+  # 4-byte LE function index
   Part.fn{s: Nt.Side, p: Place, u: Nat}
+  # 4-byte LE label kind
   Part.kind{p: Place}
-  Part.fn_low{s: Nt.Side, p: Place, u: Nat}
-  Part.kind_low{p: Place}
-  # the word of the constructor at p (Em.Instr), in 10 bytes
+  # 8-byte LE constructor word: lo (4B) then Hi(kind, flags) (4B)
   Part.ctor{p: Place, flags: U32, lo: U32}
 
 def Part.size(p: Part) -> Nat:
@@ -83,11 +77,25 @@ def Part.size(p: Part) -> Nat:
     case Part.byte{_}:
       1n
     case Part.ctor{_, _, _}:
-      10n
+      8n
     case _:
       4n
 
-# a part, and the tables that have its name
+type Seq is Data:
+  Seq.nil{}
+  Seq.snoc{s: Seq, p: Part}
+  Seq.cat{a: Seq, b: Seq}
+
+# Flatten Seq into reversed List<Part> (last part at head, as Parts.bytes expects)
+def Seq.flat(s: Seq, r: List<&2, Part>) -> List<&2, Part>:
+  match s:
+    case Seq.nil{}:
+      r
+    case Seq.snoc{a, p}:
+      Con{p, Seq.flat(a, r)}
+    case Seq.cat{a, b}:
+      Seq.flat(b, Seq.flat(a, r))
+
 type Named is Data:
   Named{p: Part, t: Tables}
 
@@ -110,49 +118,76 @@ def Tables.def(s: Nt.Side, k: List<&2, Word(8n)>, t: Tables, f: Place -> Part) -
     case Nt.Side.tree{} Tables{ls, cs, vs, ts}:
       Added.named(Table.add(k, ts), ts2 => Tables{ls, cs, vs, ts2}, f)
 
-# Bytes
-# -----
+# Byte output buffer
+# ------------------
 
-# the parts so far
 type Out is Data:
-  Out{
-    # the last n bytes, 0 to 3 of them, wait in w for more; the first one is lowest
-    n: Nat, w: U32,
-    # the parts before them, the last one first
-    ps: List<&2, Part>,
-    # how many bytes all this is
-    size: Nat, t: Tables}
+  Out{n: Nat, w: U32, ps: Seq, size: Nat, t: Tables}
 
-# o with the byte b
+def Out.tables(o: Out) -> Tables:
+  match o:
+    case Out{_, _, _, _, t}:
+      t
+
+def Out.size(o: Out) -> Nat:
+  match o:
+    case Out{_, _, _, size, _}:
+      size
+
+def If.u32(c: Bool, a: Unit -> U32, b: Unit -> U32) -> U32:
+  match c:
+    case True{}:
+      a(Unit{})
+    case False{}:
+      b(Unit{})
+
+def If.out(c: Bool, a: Out -> Out, b: Out -> Out, o: Out) -> Out:
+  match c:
+    case True{}:
+      a(o)
+    case False{}:
+      b(o)
+
+def Wait.seq(n: Nat, +w: U32, s: Seq) -> Seq:
+  match n:
+    case 0n:
+      s
+    case 1n:
+      Seq.snoc{s, Part.byte{w}}
+    case 2n:
+      Seq.snoc{Seq.snoc{s, Part.byte{w}}, Part.byte{U32.shrn(w, 8n)}}
+    case _:
+      Seq.snoc{Seq.snoc{Seq.snoc{s, Part.byte{w}}, Part.byte{U32.shrn(w, 8n)}}, Part.byte{U32.shrn(w, 16n)}}
+
 def Out.byte(b: U32, o: Out) -> Out:
   match o:
     case Out{0n, _, ps, size, t}:
-      Out{1n, b, ps, 1n+size, t}
+      Out{1n, U32.and(b, 255), ps, 1n+size, t}
     case Out{1n, w, ps, size, t}:
-      Out{2n, U32.or(U32.and(w, 255), U32.shln(b, 8n)), ps, 1n+size, t}
+      Out{2n, U32.or(w, U32.shln(U32.and(b, 255), 8n)), ps, 1n+size, t}
     case Out{2n, w, ps, size, t}:
-      Out{3n, U32.or(U32.and(w, 65535), U32.shln(b, 16n)), ps, 1n+size, t}
+      Out{3n, U32.or(w, U32.shln(U32.and(b, 255), 16n)), ps, 1n+size, t}
     case Out{_, w, ps, size, t}:
-      Out{0n, 0, Con{Part.four{U32.or(U32.and(w, 16777215), U32.shln(b, 24n))}, ps}, 1n+size, t}
+      Out{0n, 0, Seq.snoc{ps, Part.four{U32.or(w, U32.shln(U32.and(b, 255), 24n))}}, 1n+size, t}
 
-# the parts ps, and after them n bytes that wait in w
-def Wait.parts(n: Nat, +w: U32, ps: List<&2, Part>) -> List<&2, Part>:
-  match n:
-    case 0n:
-      ps
-    case 1n:
-      Con{Part.byte{w}, ps}
-    case 2n:
-      Con{Part.byte{U32.shrn(w, 8n)}, Con{Part.byte{w}, ps}}
-    case _:
-      Con{Part.byte{U32.shrn(w, 16n)}, Con{Part.byte{U32.shrn(w, 8n)}, Con{Part.byte{w}, ps}}}
+def Out.u32(+x: U32, o: Out) -> Out:
+  Out.byte(U32.shrn(x, 24n), Out.byte(U32.shrn(x, 16n), Out.byte(U32.shrn(x, 8n), Out.byte(x, o))))
 
-def Out.part(r: Named, n: Nat, w: U32, ps: List<&2, Part>, size: Nat) -> Out:
+def Out.u64(lo: U32, hi: U32, o: Out) -> Out:
+  Out.u32(hi, Out.u32(lo, o))
+
+def Out.bytes(bs: List<&2, U32>, o: Out) -> Out:
+  match bs:
+    case Nil{}:
+      o
+    case Con{b, rest}:
+      Out.bytes(rest, Out.byte(b, o))
+
+def Out.part(r: Named, n: Nat, w: U32, ps: Seq, size: Nat) -> Out:
   match r:
     case Named{+p, t}:
-      Out{0n, 0, Con{p, Wait.parts(n, w, ps)}, Nat.add(Part.size(p), size), t}
+      Out{0n, 0, Seq.snoc{Wait.seq(n, w, ps), p}, Nat.add(Part.size(p), size), t}
 
-# o with a part that names the label k; the def k, for its set s
 def Out.label(k: List<&2, Word(8n)>, f: Place -> Part, o: Out) -> Out:
   match o:
     case Out{n, w, ps, size, t}:
@@ -163,204 +198,703 @@ def Out.def(s: Nt.Side, k: List<&2, Word(8n)>, f: Place -> Part, o: Out) -> Out:
     case Out{n, w, ps, size, t}:
       Out.part(Tables.def(s, k, t, f), n, w, ps, size)
 
-def Out.leb.if(last: Bool, +x: U32, more: Out -> Out, o: Out) -> Out:
-  match last:
+def Out.cat(a: Out, b: Out) -> Out:
+  match a b:
+    case Out{na, wa, psa, sa, _} Out{nb, wb, psb, sb, tb}:
+      Out{0n, 0, Seq.cat{Wait.seq(na, wa, psa), Wait.seq(nb, wb, psb)}, Nat.add(sa, sb), tb}
+
+# x86-64 low-level instruction encoders
+# -------------------------------------
+
+def Reg.lo(r: U32) -> U32:
+  U32.and(r, 7)
+
+def Reg.hi(r: U32) -> U32:
+  U32.shrn(r, 3n)
+
+def Rex(w: U32, r: U32, x: U32, b: U32) -> U32:
+  U32.or(64, U32.or(U32.shln(w, 3n), U32.or(U32.shln(r, 2n), U32.or(U32.shln(x, 1n), b))))
+
+def ModRM(m: U32, reg: U32, rm: U32) -> U32:
+  U32.or(U32.shln(m, 6n), U32.or(U32.shln(Reg.lo(reg), 3n), Reg.lo(rm)))
+
+def Sib(s: U32, idx: U32, base: U32) -> U32:
+  U32.or(U32.shln(s, 6n), U32.or(U32.shln(Reg.lo(idx), 3n), Reg.lo(base)))
+
+def Rex.opt(r: U32, x: U32, b: U32, o: Out) -> Out:
+  +v = Rex(0, r, x, b)
+  If.out(U32.is_eq(v, 64), o1 => o1, o1 => Out.byte(v, o1), o)
+
+def R.rax() -> U32:
+  0
+
+def R.rcx() -> U32:
+  1
+
+def R.rdx() -> U32:
+  2
+
+def R.rbx() -> U32:
+  3
+
+def R.rbp() -> U32:
+  5
+
+def R.r11() -> U32:
+  11
+
+def R.r12() -> U32:
+  12
+
+def R.r13() -> U32:
+  13
+
+def R.r15() -> U32:
+  15
+
+# Virtual stack slot 0..7 -> hardware register
+def Slot.reg(+d: U32) -> U32:
+  If.u32(U32.is_lt(d, 3), u => d, u => U32.add(d, 3))
+
+# 64-bit reg-reg op: dst = dst op src (add=1, or=9, and=33, sub=41, xor=49, cmp=57, test=133, mov=137)
+def X.rr64(op: U32, +dst: U32, +src: U32, o: Out) -> Out:
+  Out.byte(ModRM(3, src, dst), Out.byte(op, Out.byte(Rex(1, Reg.hi(src), 0, Reg.hi(dst)), o)))
+
+# 32-bit reg-reg op (zero-extends to 64 bits)
+def X.rr32(op: U32, +dst: U32, +src: U32, o: Out) -> Out:
+  Out.byte(ModRM(3, src, dst), Out.byte(op, Rex.opt(Reg.hi(src), 0, Reg.hi(dst), o)))
+
+def X.mov64(+dst: U32, +src: U32, o: Out) -> Out:
+  If.out(U32.is_eq(dst, src), o1 => o1, o1 => X.rr64(137, dst, src, o1), o)
+
+def X.mov32(+dst: U32, +src: U32, o: Out) -> Out:
+  X.rr32(137, dst, src, o)
+
+def X.movsxd(+dst: U32, +src: U32, o: Out) -> Out:
+  Out.byte(ModRM(3, dst, src), Out.byte(99, Out.byte(Rex(1, Reg.hi(dst), 0, Reg.hi(src)), o)))
+
+def X.imul64(+dst: U32, +src: U32, o: Out) -> Out:
+  Out.byte(ModRM(3, dst, src), Out.byte(175, Out.byte(15, Out.byte(Rex(1, Reg.hi(dst), 0, Reg.hi(src)), o))))
+
+def X.imul32(+dst: U32, +src: U32, o: Out) -> Out:
+  Out.byte(ModRM(3, dst, src), Out.byte(175, Out.byte(15, Rex.opt(Reg.hi(dst), 0, Reg.hi(src), o))))
+
+def X.cmove(+dst: U32, +src: U32, o: Out) -> Out:
+  Out.byte(ModRM(3, dst, src), Out.byte(68, Out.byte(15, Out.byte(Rex(1, Reg.hi(dst), 0, Reg.hi(src)), o))))
+
+# setcc r11b; movzx dst32, r11b (sete=148, setb=146, setae=147, setge=157)
+def X.setcc(cc: U32, +dst: U32, o: Out) -> Out:
+  Out.byte(ModRM(3, dst, 3), Out.byte(182, Out.byte(15, Out.byte(Rex(0, Reg.hi(dst), 0, 1),
+    Out.byte(195, Out.byte(cc, Out.byte(15, Out.byte(65, o))))))))
+
+def X.div64(+src: U32, o: Out) -> Out:
+  Out.byte(ModRM(3, 6, src), Out.byte(247, Out.byte(Rex(1, 0, 0, Reg.hi(src)), o)))
+
+def X.shift64(ext: U32, +dst: U32, o: Out) -> Out:
+  Out.byte(ModRM(3, ext, dst), Out.byte(211, Out.byte(Rex(1, 0, 0, Reg.hi(dst)), o)))
+
+def X.shift32(ext: U32, +dst: U32, o: Out) -> Out:
+  Out.byte(ModRM(3, ext, dst), Out.byte(211, Rex.opt(0, 0, Reg.hi(dst), o)))
+
+def X.shift.sz(is64: Bool, +ext: U32, +dst: U32, o: Out) -> Out:
+  If.out(is64, o1 => X.shift64(ext, dst, o1), o1 => X.shift32(ext, dst, o1), o)
+
+def X.imm32(+dst: U32, lo: U32, o: Out) -> Out:
+  Out.u32(lo, Out.byte(U32.add(184, Reg.lo(dst)), Rex.opt(0, 0, Reg.hi(dst), o)))
+
+def X.imm64(+dst: U32, lo: U32, hi: U32, o: Out) -> Out:
+  Out.u64(lo, hi, Out.byte(U32.add(184, Reg.lo(dst)), Out.byte(Rex(1, 0, 0, Reg.hi(dst)), o)))
+
+def X.imm(+dst: U32, +hi: U32, +lo: U32, o: Out) -> Out:
+  If.out(U32.is_zero(hi), o1 => X.imm32(dst, lo, o1), o1 => X.imm64(dst, lo, hi, o1), o)
+
+def X.load_base(+dst: U32, +base: U32, disp: U32, o: Out) -> Out:
+  Out.u32(disp, Out.byte(ModRM(2, dst, base), Out.byte(139, Out.byte(Rex(1, Reg.hi(dst), 0, Reg.hi(base)), o))))
+
+def X.store_base(+base: U32, disp: U32, +src: U32, o: Out) -> Out:
+  Out.u32(disp, Out.byte(ModRM(2, src, base), Out.byte(137, Out.byte(Rex(1, Reg.hi(src), 0, Reg.hi(base)), o))))
+
+def X.load_idx(+dst: U32, +base: U32, +idx: U32, disp: U32, o: Out) -> Out:
+  Out.u32(disp, Out.byte(Sib(0, idx, base), Out.byte(ModRM(2, dst, 4), Out.byte(139, Out.byte(Rex(1, Reg.hi(dst), Reg.hi(idx), Reg.hi(base)), o)))))
+
+def X.store_idx(+base: U32, +idx: U32, disp: U32, +src: U32, o: Out) -> Out:
+  Out.u32(disp, Out.byte(Sib(0, idx, base), Out.byte(ModRM(2, src, 4), Out.byte(137, Out.byte(Rex(1, Reg.hi(src), Reg.hi(idx), Reg.hi(base)), o)))))
+
+def X.load8_r11(o: Out) -> Out:
+  Out.bytes([79, 15, 182, 28, 28], o)
+
+def X.store8_r11_bl(o: Out) -> Out:
+  Out.bytes([67, 136, 28, 28], o)
+
+def X.push(+r: U32, o: Out) -> Out:
+  Out.byte(U32.add(80, Reg.lo(r)), Rex.opt(0, 0, Reg.hi(r), o))
+
+def X.pop(+r: U32, o: Out) -> Out:
+  Out.byte(U32.add(88, Reg.lo(r)), Rex.opt(0, 0, Reg.hi(r), o))
+
+def X.epilogue(o: Out) -> Out:
+  Out.bytes([72, 137, 236, 93, 195], o)
+
+def X.ud2(o: Out) -> Out:
+  Out.bytes([15, 11], o)
+
+# Virtual stack & frame context
+# -----------------------------
+
+type Ctx is Data:
+  Ctx{m: U32, spills: U32}
+
+def Local.disp(i: U32) -> U32:
+  U32.sub(0, U32.shln(U32.inc(i), 3n))
+
+def Spill.disp(ctx: Ctx, d: U32) -> U32:
+  match ctx:
+    case Ctx{m, _}:
+      U32.sub(0, U32.shln(U32.inc(U32.add(m, U32.sub(d, 8))), 3n))
+
+def Sc0.disp(ctx: Ctx) -> U32:
+  match ctx:
+    case Ctx{m, sp}:
+      U32.sub(0, U32.shln(U32.inc(U32.add(m, sp)), 3n))
+
+def Sc1.disp(ctx: Ctx) -> U32:
+  match ctx:
+    case Ctx{m, sp}:
+      U32.sub(0, U32.shln(U32.add(2, U32.add(m, sp)), 3n))
+
+def Frame.bytes(ctx: Ctx) -> U32:
+  match ctx:
+    case Ctx{m, sp}:
+      +slots = U32.add(2, U32.add(m, sp))
+      U32.shln(U32.and(U32.inc(slots), 4294967294), 3n)
+
+def Load.slot(+ctx: Ctx, +d: U32, +dst: U32, o: Out) -> Out:
+  If.out(U32.is_lt(d, 8), o1 => X.mov64(dst, Slot.reg(d), o1), o1 => X.load_base(dst, R.rbp(), Spill.disp(ctx, d), o1), o)
+
+def Store.slot(+ctx: Ctx, +d: U32, +src: U32, o: Out) -> Out:
+  If.out(U32.is_lt(d, 8), o1 => X.mov64(Slot.reg(d), src, o1), o1 => X.store_base(R.rbp(), Spill.disp(ctx, d), src, o1), o)
+
+def Push.with.if(in_reg: Bool, ctx: Ctx, d: U32, f: U32 -> Out -> Out, o: Out) -> Out:
+  match in_reg:
     case True{}:
-      Out.byte(x, o)
+      f(Slot.reg(d), o)
     case False{}:
-      more(Out.byte(Lb.Leb.more(x), o))
+      Store.slot(ctx, d, R.r11(), f(R.r11(), o))
 
-# o with the unsigned LEB128 of x, in at most n bytes
-def Out.uleb.go(n: Nat, +x: U32, o: Out) -> Out:
-  match n:
-    case 0n:
-      o
-    case 1n+p:
-      Out.leb.if(U32.is_lt(x, 128), x, u => Out.uleb.go(p, U32.shrn(x, 7n), u), o)
+def Push.with(ctx: Ctx, +d: U32, f: U32 -> Out -> Out, o: Out) -> Out:
+  Push.with.if(U32.is_lt(d, 8), ctx, d, f, o)
 
-def Out.uleb(x: U32, o: Out) -> Out:
-  Out.uleb.go(5n, x, o)
+# Stack depth prepass
+# -------------------
 
-# o with the signed LEB128 of the number with the halves hi and lo, which is not
-# negative, in at most n bytes
-def Out.sleb.go(n: Nat, +hi: U32, +lo: U32, o: Out) -> Out:
-  match n:
-    case 0n:
-      o
-    case 1n+p:
-      Out.leb.if(U32.is_zero(hi) && U32.is_lt(lo, 64), lo, u => Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o)
+type Depth is Data:
+  Depth{cur: U32, peak: U32}
 
-def Out.sleb(hi: U32, lo: U32, o: Out) -> Out:
-  Out.sleb.go(10n, hi, lo, o)
+def Depth.peak(st: Depth) -> U32:
+  match st:
+    case Depth{_, pk}:
+      pk
 
-# the same after 4 bytes, which have a low half below 2^28, for a high half whose 3
-# lowest bits are 0
-def Out.high(hi: U32, o: Out) -> Out:
-  Out.sleb.go(5n, 0, U32.shrn(hi, 3n), Out.byte(128, o))
+def Depth.set(+cur: U32, peak: U32) -> Depth:
+  Depth{cur, U32.max(cur, peak)}
 
-# Code
-# ----
-
-def Opcode.byte(o: Em.Opcode) -> U32:
-  match o:
-    case Em.Opcode.or{}:
-      132
-    case Em.Opcode.add{}:
-      124
-    case Em.Opcode.wrap{}:
-      167
-    case Em.Opcode.eq{}:
-      81
-    case Em.Opcode.shr{}:
-      136
-    case Em.Opcode.and{}:
-      131
-    case Em.Opcode.lt{}:
-      84
-    case Em.Opcode.sub{}:
-      125
-    case Em.Opcode.select{}:
-      27
-    case Em.Opcode.or32{}:
-      114
-    case Em.Opcode.and32{}:
-      113
-    case Em.Opcode.extend{}:
-      173
-    case Em.Opcode.shl{}:
-      134
-    case Em.Opcode.xor{}:
-      133
-    case Em.Opcode.mul{}:
-      126
-    case Em.Opcode.div{}:
-      128
-    case Em.Opcode.rem{}:
-      130
-    case Em.Opcode.ge{}:
-      90
-    case Em.Opcode.ge_s{}:
-      89
-    case Em.Opcode.eqz{}:
-      80
-    case Em.Opcode.add32{}:
-      106
-    case Em.Opcode.sub32{}:
-      107
-    case Em.Opcode.mul32{}:
-      108
-    case Em.Opcode.shl32{}:
-      116
-    case Em.Opcode.shr32{}:
-      118
-    case Em.Opcode.eqz32{}:
-      69
-    case Em.Opcode.return{}:
-      15
-    case Em.Opcode.extend_s{}:
-      172
+def Opcode.depth(op: Em.Opcode, +d: U32, peak: U32) -> Depth:
+  match op:
     case Em.Opcode.unreachable{}:
-      0
+      Depth{0, peak}
+    case Em.Opcode.return{}:
+      Depth{0, peak}
+    case Em.Opcode.select{}:
+      Depth{U32.sub(d, 2), peak}
+    case Em.Opcode.eqz{}:
+      Depth{d, peak}
+    case Em.Opcode.eqz32{}:
+      Depth{d, peak}
+    case Em.Opcode.wrap{}:
+      Depth{d, peak}
+    case Em.Opcode.extend{}:
+      Depth{d, peak}
+    case Em.Opcode.extend_s{}:
+      Depth{d, peak}
+    case _:
+      Depth{U32.sub(d, 1), peak}
 
-# the signed LEB128 of the constant m
-def Out.mask(m: Em.Mask, o: Out) -> Out:
+def Body.arity(+t: U32) -> U32:
+  If.u32(U32.is_eq(t, 4294967295), u => 4294967295,
+    u => If.u32(U32.is_zero(t), v => 1,
+      v => If.u32(U32.is_eq(t, 1), w => 2, w => U32.sub(t, 2))))
+
+def Code.depth(xs: List<&2, Em.Instr>, st: Depth) -> Depth:
+  match xs st:
+    case Nil{} s:
+      s
+    case Con{Em.Instr.op{op}, rest} Depth{d, p}:
+      Code.depth(rest, Opcode.depth(op, d, p))
+    case Con{Em.Instr.i64{_, _}, rest} Depth{d, p}:
+      Code.depth(rest, Depth.set(U32.inc(d), p))
+    case Con{Em.Instr.mask{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth.set(U32.inc(d), p))
+    case Con{Em.Instr.ctor{_, _, _}, rest} Depth{d, p}:
+      Code.depth(rest, Depth.set(U32.inc(d), p))
+    case Con{Em.Instr.kind{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth.set(U32.inc(d), p))
+    case Con{Em.Instr.lab{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth.set(U32.inc(d), p))
+    case Con{Em.Instr.ref{_, _, _, _}, rest} Depth{d, p}:
+      Code.depth(rest, Depth.set(U32.inc(d), p))
+    case Con{Em.Instr.i32{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth.set(U32.inc(d), p))
+    case Con{Em.Instr.get{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth.set(U32.inc(d), p))
+    case Con{Em.Instr.set{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{U32.sub(d, 1), p})
+    case Con{Em.Instr.tee{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{d, p})
+    case Con{Em.Instr.reg{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth.set(U32.inc(d), p))
+    case Con{Em.Instr.reg_set{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{U32.sub(d, 1), p})
+    case Con{Em.Instr.load{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{d, p})
+    case Con{Em.Instr.store{_}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{U32.sub(d, 2), p})
+    case Con{Em.Instr.load8{}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{d, p})
+    case Con{Em.Instr.store8{}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{U32.sub(d, 2), p})
+    case Con{Em.Instr.grow{}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{d, p})
+    case Con{Em.Instr.flat_load{}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{d, p})
+    case Con{Em.Instr.flat_store{}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{U32.sub(d, 2), p})
+    case Con{Em.Instr.flat_grow{}, rest} Depth{d, p}:
+      Code.depth(rest, Depth{d, p})
+    case Con{Em.Instr.call{_, k}, rest} Depth{+d, p}:
+      Code.depth(rest, Depth.set(U32.inc(U32.sub(d, k)), p))
+    case Con{Em.Instr.jump{_, _}, rest} Depth{_, p}:
+      Code.depth(rest, Depth{0, p})
+    case Con{Em.Instr.goto{_}, rest} Depth{_, p}:
+      Code.depth(rest, Depth{0, p})
+    case Con{Em.Instr.if{a, b}, rest} Depth{+d, p}:
+      +d0 = U32.sub(d, 1)
+      +p1 = Depth.peak(Code.depth(a, Depth{d0, p}))
+      +p2 = Depth.peak(Code.depth(b, Depth{d0, p1}))
+      Code.depth(rest, Depth.set(d, p2))
+    case Con{Em.Instr.when{a}, rest} Depth{+d, p}:
+      +d0 = U32.sub(d, 1)
+      +p1 = Depth.peak(Code.depth(a, Depth{d0, p}))
+      Code.depth(rest, Depth{d0, p1})
+
+# Arithmetic & opcode lowering
+# ----------------------------
+
+def Emit.bin64(+op: U32, +ctx: Ctx, +d: U32, o: Out) -> Out:
+  +a = U32.sub(d, 2)
+  +b = U32.sub(d, 1)
+  If.out(U32.is_lt(b, 8),
+    o1 => X.rr64(op, Slot.reg(a), Slot.reg(b), o1),
+    o1 => If.out(U32.is_lt(a, 8),
+      o2 => X.rr64(op, Slot.reg(a), R.r11(), Load.slot(ctx, b, R.r11(), o2)),
+      o2 => Store.slot(ctx, a, R.rbx(), X.rr64(op, R.rbx(), R.r11(), Load.slot(ctx, a, R.rbx(), Load.slot(ctx, b, R.r11(), o2)))), o1), o)
+
+def Emit.bin32(+op: U32, +ctx: Ctx, +d: U32, o: Out) -> Out:
+  +a = U32.sub(d, 2)
+  +b = U32.sub(d, 1)
+  If.out(U32.is_lt(b, 8),
+    o1 => X.rr32(op, Slot.reg(a), Slot.reg(b), o1),
+    o1 => If.out(U32.is_lt(a, 8),
+      o2 => X.rr32(op, Slot.reg(a), R.r11(), Load.slot(ctx, b, R.r11(), o2)),
+      o2 => Store.slot(ctx, a, R.rbx(), X.rr32(op, R.rbx(), R.r11(), Load.slot(ctx, a, R.rbx(), Load.slot(ctx, b, R.r11(), o2)))), o1), o)
+
+def Emit.mul64(+ctx: Ctx, +d: U32, o: Out) -> Out:
+  +a = U32.sub(d, 2)
+  +b = U32.sub(d, 1)
+  If.out(U32.is_lt(b, 8),
+    o1 => X.imul64(Slot.reg(a), Slot.reg(b), o1),
+    o1 => If.out(U32.is_lt(a, 8),
+      o2 => X.imul64(Slot.reg(a), R.r11(), Load.slot(ctx, b, R.r11(), o2)),
+      o2 => Store.slot(ctx, a, R.rbx(), X.imul64(R.rbx(), R.r11(), Load.slot(ctx, a, R.rbx(), Load.slot(ctx, b, R.r11(), o2)))), o1), o)
+
+def Emit.mul32(+ctx: Ctx, +d: U32, o: Out) -> Out:
+  +a = U32.sub(d, 2)
+  +b = U32.sub(d, 1)
+  If.out(U32.is_lt(b, 8),
+    o1 => X.imul32(Slot.reg(a), Slot.reg(b), o1),
+    o1 => If.out(U32.is_lt(a, 8),
+      o2 => X.imul32(Slot.reg(a), R.r11(), Load.slot(ctx, b, R.r11(), o2)),
+      o2 => Store.slot(ctx, a, R.rbx(), X.imul32(R.rbx(), R.r11(), Load.slot(ctx, a, R.rbx(), Load.slot(ctx, b, R.r11(), o2)))), o1), o)
+
+def Emit.cmp(+cc: U32, +ctx: Ctx, +d: U32, o: Out) -> Out:
+  +a = U32.sub(d, 2)
+  +b = U32.sub(d, 1)
+  If.out(U32.is_lt(b, 8),
+    o1 => X.setcc(cc, Slot.reg(a), X.rr64(57, Slot.reg(a), Slot.reg(b), o1)),
+    o1 => If.out(U32.is_lt(a, 8),
+      o2 => X.setcc(cc, Slot.reg(a), X.rr64(57, Slot.reg(a), R.r11(), Load.slot(ctx, b, R.r11(), o2))),
+      o2 => Store.slot(ctx, a, R.rbx(), X.setcc(cc, R.rbx(), X.rr64(57, R.rbx(), R.r11(), Load.slot(ctx, a, R.rbx(), Load.slot(ctx, b, R.r11(), o2))))), o1), o)
+
+def Emit.shift(+is64: Bool, +ext: U32, +ctx: Ctx, +d: U32, o: Out) -> Out:
+  +a = U32.sub(d, 2)
+  +b = U32.sub(d, 1)
+  If.out(U32.is_eq(d, 2),
+    o1 => X.shift.sz(is64, ext, R.rax(), o1),
+    o1 => Store.slot(ctx, a, R.rbx(), X.mov64(R.rcx(), R.r11(),
+      X.shift.sz(is64, ext, R.rbx(), Load.slot(ctx, b, R.rcx(), Load.slot(ctx, a, R.rbx(), X.mov64(R.r11(), R.rcx(), o1)))))), o)
+
+def Emit.div.fast(is_rem: Bool, o: Out) -> Out:
+  If.out(is_rem, o1 => X.mov64(R.rax(), R.rdx(), o1), o1 => o1,
+    X.div64(R.rcx(), X.rr32(49, R.rdx(), R.rdx(), Out.bytes([117, 2, 15, 11], X.rr64(133, R.rcx(), R.rcx(), o)))))
+
+def Emit.div.slow(is_rem: Bool, +ctx: Ctx, +a: U32, b: U32, o: Out) -> Out:
+  +o1 = Load.slot(ctx, a, R.rbx(), Load.slot(ctx, b, R.r11(),
+    X.store_base(R.rbp(), Sc1.disp(ctx), R.rdx(), X.store_base(R.rbp(), Sc0.disp(ctx), R.rax(), o))))
+  +o2 = X.div64(R.r11(), X.rr32(49, R.rdx(), R.rdx(), X.mov64(R.rax(), R.rbx(),
+    Out.bytes([117, 2, 15, 11], X.rr64(133, R.r11(), R.r11(), o1)))))
+  Store.slot(ctx, a, R.rbx(), X.load_base(R.rdx(), R.rbp(), Sc1.disp(ctx), X.load_base(R.rax(), R.rbp(), Sc0.disp(ctx),
+    If.out(is_rem, o3 => X.mov64(R.rbx(), R.rdx(), o3), o3 => X.mov64(R.rbx(), R.rax(), o3), o2))))
+
+def Emit.div(+is_rem: Bool, +ctx: Ctx, +d: U32, o: Out) -> Out:
+  If.out(U32.is_eq(d, 2), o1 => Emit.div.fast(is_rem, o1), o1 => Emit.div.slow(is_rem, ctx, U32.sub(d, 2), U32.sub(d, 1), o1), o)
+
+def Emit.select(+ctx: Ctx, +d: U32, o: Out) -> Out:
+  +x = U32.sub(d, 3)
+  +y = U32.sub(d, 2)
+  +c = U32.sub(d, 1)
+  If.out(U32.is_lt(c, 8),
+    o1 => X.cmove(Slot.reg(x), Slot.reg(y), X.rr32(133, Slot.reg(c), Slot.reg(c), o1)),
+    o1 => Store.slot(ctx, x, R.rbx(), X.cmove(R.rbx(), R.r11(), Load.slot(ctx, x, R.rbx(), Load.slot(ctx, y, R.r11(),
+      X.rr32(133, R.r11(), R.r11(), Load.slot(ctx, c, R.r11(), o1)))))), o)
+
+def X.test.sz(is64: Bool, +r: U32, o: Out) -> Out:
+  If.out(is64, o1 => X.rr64(133, r, r, o1), o1 => X.rr32(133, r, r, o1), o)
+
+def Emit.eqz(+is64: Bool, +ctx: Ctx, +d: U32, o: Out) -> Out:
+  +a = U32.sub(d, 1)
+  If.out(U32.is_lt(a, 8),
+    o1 => X.setcc(148, Slot.reg(a), X.test.sz(is64, Slot.reg(a), o1)),
+    o1 => Store.slot(ctx, a, R.rbx(), X.setcc(148, R.rbx(), X.test.sz(is64, R.rbx(), Load.slot(ctx, a, R.rbx(), o1)))), o)
+
+def Emit.wrap(+ctx: Ctx, +d: U32, o: Out) -> Out:
+  +a = U32.sub(d, 1)
+  If.out(U32.is_lt(a, 8),
+    o1 => X.mov32(Slot.reg(a), Slot.reg(a), o1),
+    o1 => Store.slot(ctx, a, R.r11(), X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o1))), o)
+
+def Emit.extend_s(+ctx: Ctx, +d: U32, o: Out) -> Out:
+  +a = U32.sub(d, 1)
+  If.out(U32.is_lt(a, 8),
+    o1 => X.movsxd(Slot.reg(a), Slot.reg(a), o1),
+    o1 => Store.slot(ctx, a, R.r11(), X.movsxd(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o1))), o)
+
+def Copy.overflow(n: Nat, +i: U32, +base: U32, +ctx: Ctx, o: Out) -> Out:
+  match n:
+    case 0n:
+      o
+    case 1n+p:
+      +disp = U32.add(128, U32.shln(U32.sub(i, 8), 3n))
+      Copy.overflow(p, U32.inc(i), base, ctx, X.store_base(R.r15(), disp, R.rbx(), Load.slot(ctx, U32.add(base, i), R.rbx(), o)))
+
+def Copy.args.over(+k: U32, +base: U32, +ctx: Ctx, o: Out) -> Out:
+  If.out(U32.is_lt(8, k), o1 => Copy.overflow(U32.to_nat(U32.sub(k, 8)), 8, base, ctx, o1), o1 => o1, o)
+
+def Shift.args(n: Nat, +i: U32, +base: U32, +ctx: Ctx, o: Out) -> Out:
+  match n:
+    case 0n:
+      o
+    case 1n+p:
+      Shift.args(p, U32.inc(i), base, ctx, Load.slot(ctx, U32.add(base, i), Slot.reg(i), o))
+
+def Save.regs(n: Nat, +i: U32, o: Out) -> Out:
+  match n:
+    case 0n:
+      o
+    case 1n+p:
+      Save.regs(p, U32.inc(i), X.push(Slot.reg(i), o))
+
+def Restore.regs(n: Nat, +i: U32, o: Out) -> Out:
+  match n:
+    case 0n:
+      o
+    case 1n+p:
+      +j = U32.sub(i, 1)
+      Restore.regs(p, j, X.pop(Slot.reg(j), o))
+
+def Pad.push(odd: Bool, o: Out) -> Out:
+  If.out(odd, o1 => Out.bytes([72, 131, 236, 8], o1), o1 => o1, o)
+
+def Pad.pop(odd: Bool, o: Out) -> Out:
+  If.out(odd, o1 => Out.bytes([72, 131, 196, 8], o1), o1 => o1, o)
+
+def Emit.call.slow(u: U32, +k: U32, +base: U32, +ctx: Ctx, o: Out) -> Out:
+  +save_n = U32.min(base, 8)
+  +odd = U32.is_eq(U32.and(save_n, 1), 1)
+  Store.slot(ctx, base, R.rbx(),
+    Restore.regs(U32.to_nat(save_n), save_n, Pad.pop(odd, X.mov64(R.rbx(), R.rax(),
+      Out.bytes([73, 193, 227, 4, 67, 255, 20, 30], X.imm32(R.r11(), u,
+        Shift.args(U32.to_nat(U32.min(k, 8)), 0, base, ctx,
+          Copy.args.over(k, base, ctx, Pad.push(odd, Save.regs(U32.to_nat(save_n), 0, o))))))))))
+
+def Emit.call(+u: U32, +k: U32, +ctx: Ctx, +d: U32, o: Out) -> Out:
+  +base = U32.sub(d, k)
+  If.out(U32.is_zero(base),
+    o1 => Out.bytes([73, 193, 227, 4, 67, 255, 20, 30], X.imm32(R.r11(), u, Copy.args.over(k, 0, ctx, o1))),
+    o1 => Emit.call.slow(u, k, base, ctx, o1), o)
+
+def Emit.jump.fn(f: Nt.Fn, o: Out) -> Out:
+  match f:
+    case Nt.Fn.rt{u}:
+      X.imm32(R.r11(), U32.from_nat(u), o)
+    case Nt.Fn.def{+s, name, u}:
+      Out.def(s, name, p => Part.fn{s, p, u}, Out.bytes([65, 187], o))
+
+def Shift.if(+base: U32, +k: U32, +ctx: Ctx, o: Out) -> Out:
+  If.out(U32.is_zero(base), o1 => o1, o1 => Shift.args(U32.to_nat(U32.min(k, 8)), 0, base, ctx, o1), o)
+
+def Emit.jump(f: Nt.Fn, +k: U32, +ctx: Ctx, +d: U32, o: Out) -> Out:
+  +base = U32.sub(d, k)
+  Out.bytes([73, 193, 227, 4, 72, 137, 236, 93, 67, 255, 36, 30],
+    Emit.jump.fn(f, Shift.if(base, k, ctx, Copy.args.over(k, base, ctx, o))))
+
+def Emit.goto(+t: U32, +ctx: Ctx, +d: U32, o: Out) -> Out:
+  +k = U32.sub(t, 2)
+  +base = U32.sub(U32.sub(d, 1), k)
+  Out.bytes([116, 2, 15, 11, 72, 137, 236, 93, 67, 255, 36, 30],
+    Out.u32(k, Out.bytes([77, 59, 95, 80, 114, 2, 15, 11, 73, 193, 227, 4, 75, 129, 124, 30, 8],
+      Shift.if(base, k, ctx, Copy.args.over(k, base, ctx,
+        X.mov32(R.r11(), R.r11(), Load.slot(ctx, U32.sub(d, 1), R.r11(), o)))))))
+
+def Emit.mask(m: Em.Mask, dst: U32, o: Out) -> Out:
   match m:
     case Em.Mask.none{}:
-      Out.byte(127, o)
+      X.imm64(dst, 4294967295, 4294967295, o)
     case Em.Mask.aligned{}:
-      Out.byte(120, o)
+      X.imm64(dst, 4294967288, 4294967295, o)
     case Em.Mask.high{}:
-      Out.byte(112, Out.byte(128, Out.byte(128, Out.byte(128, Out.byte(128, o)))))
+      X.imm64(dst, 0, 4294967295, o)
     case Em.Mask.no_data{}:
-      Out.byte(125, Out.byte(240, Out.byte(128, Out.byte(128, Out.byte(128, Out.byte(128, o))))))
+      X.imm64(dst, 0, 4294967279, o)
 
-# the number of the function f
-def Out.fn(f: Nt.Fn, o: Out) -> Out:
-  match f:
-    case Nt.Fn.def{+s, k, u}:
-      Out.def(s, k, p => Part.fn{s, p, u}, o)
-    case Nt.Fn.rt{u}:
-      Out.uleb(U32.from_nat(u), o)
+def Emit.op(op: Em.Opcode, +ctx: Ctx, +d: U32, o: Out) -> Out:
+  match op:
+    case Em.Opcode.unreachable{}:
+      X.ud2(o)
+    case Em.Opcode.return{}:
+      X.epilogue(Load.slot(ctx, U32.sub(d, 1), R.rax(), o))
+    case Em.Opcode.select{}:
+      Emit.select(ctx, d, o)
+    case Em.Opcode.add{}:
+      Emit.bin64(1, ctx, d, o)
+    case Em.Opcode.sub{}:
+      Emit.bin64(41, ctx, d, o)
+    case Em.Opcode.mul{}:
+      Emit.mul64(ctx, d, o)
+    case Em.Opcode.div{}:
+      Emit.div(False{}, ctx, d, o)
+    case Em.Opcode.rem{}:
+      Emit.div(True{}, ctx, d, o)
+    case Em.Opcode.and{}:
+      Emit.bin64(33, ctx, d, o)
+    case Em.Opcode.or{}:
+      Emit.bin64(9, ctx, d, o)
+    case Em.Opcode.xor{}:
+      Emit.bin64(49, ctx, d, o)
+    case Em.Opcode.shl{}:
+      Emit.shift(True{}, 4, ctx, d, o)
+    case Em.Opcode.shr{}:
+      Emit.shift(True{}, 5, ctx, d, o)
+    case Em.Opcode.eq{}:
+      Emit.cmp(148, ctx, d, o)
+    case Em.Opcode.lt{}:
+      Emit.cmp(146, ctx, d, o)
+    case Em.Opcode.ge{}:
+      Emit.cmp(147, ctx, d, o)
+    case Em.Opcode.ge_s{}:
+      Emit.cmp(157, ctx, d, o)
+    case Em.Opcode.eqz{}:
+      Emit.eqz(True{}, ctx, d, o)
+    case Em.Opcode.add32{}:
+      Emit.bin32(1, ctx, d, o)
+    case Em.Opcode.sub32{}:
+      Emit.bin32(41, ctx, d, o)
+    case Em.Opcode.mul32{}:
+      Emit.mul32(ctx, d, o)
+    case Em.Opcode.and32{}:
+      Emit.bin32(33, ctx, d, o)
+    case Em.Opcode.or32{}:
+      Emit.bin32(9, ctx, d, o)
+    case Em.Opcode.shl32{}:
+      Emit.shift(False{}, 4, ctx, d, o)
+    case Em.Opcode.shr32{}:
+      Emit.shift(False{}, 5, ctx, d, o)
+    case Em.Opcode.eqz32{}:
+      Emit.eqz(False{}, ctx, d, o)
+    case Em.Opcode.wrap{}:
+      Emit.wrap(ctx, d, o)
+    case Em.Opcode.extend{}:
+      Emit.wrap(ctx, d, o)
+    case Em.Opcode.extend_s{}:
+      Emit.extend_s(ctx, d, o)
 
-# o with the code xs
-def Out.code(xs: List<&2, Em.Instr>, o: Out) -> Out:
+def Op.next_d(op: Em.Opcode, +d: U32) -> U32:
+  match op:
+    case Em.Opcode.unreachable{}:
+      0
+    case Em.Opcode.return{}:
+      0
+    case Em.Opcode.select{}:
+      U32.sub(d, 2)
+    case Em.Opcode.eqz{}:
+      d
+    case Em.Opcode.eqz32{}:
+      d
+    case Em.Opcode.wrap{}:
+      d
+    case Em.Opcode.extend{}:
+      d
+    case Em.Opcode.extend_s{}:
+      d
+    case _:
+      U32.sub(d, 1)
+
+def Store.local(+ctx: Ctx, +a: U32, +i: U32, o: Out) -> Out:
+  If.out(U32.is_lt(a, 8),
+    o1 => X.store_base(R.rbp(), Local.disp(i), Slot.reg(a), o1),
+    o1 => X.store_base(R.rbp(), Local.disp(i), R.r11(), Load.slot(ctx, a, R.r11(), o1)), o)
+
+def Store.reg(+ctx: Ctx, +a: U32, +i: U32, o: Out) -> Out:
+  If.out(U32.is_lt(a, 8),
+    o1 => X.store_base(R.r15(), U32.shln(i, 3n), Slot.reg(a), o1),
+    o1 => X.store_base(R.r15(), U32.shln(i, 3n), R.r11(), Load.slot(ctx, a, R.r11(), o1)), o)
+
+# Helpers for branches (preserving linear Out)
+def Out.if.join(o_t: Out, oa: Out, ob: Out) -> Out:
+  match oa ob:
+    case Out{na, wa, psa, +sa, ta} Out{nb, wb, psb, +sb, tb}:
+      +la = U32.from_nat(sa)
+      +lb = U32.from_nat(sb)
+      +o1 = Out.u32(U32.add(la, 5), Out.bytes([15, 132], o_t))
+      +o2 = Out.cat(o1, Out{na, wa, psa, sa, ta})
+      +o3 = Out.u32(lb, Out.byte(233, o2))
+      Out.cat(o3, Out{nb, wb, psb, sb, tb})
+
+def Out.when.join(o_t: Out, oa: Out) -> Out:
+  match oa:
+    case Out{na, wa, psa, +sa, ta}:
+      +la = U32.from_nat(sa)
+      +o1 = Out.u32(la, Out.bytes([15, 132], o_t))
+      Out.cat(o1, Out{na, wa, psa, sa, ta})
+
+# Instruction stream lowering
+# ---------------------------
+
+def Out.code(xs: List<&2, Em.Instr>, +ctx: Ctx, +d: U32, o: Out) -> Out:
   match xs:
     case Nil{}:
       o
-    case Con{Em.Instr.get{i}, rest}:
-      Out.code(rest, Out.uleb(i, Out.byte(32, o)))
-    case Con{Em.Instr.op{x}, rest}:
-      Out.code(rest, Out.byte(Opcode.byte(x), o))
+    case Con{Em.Instr.op{+op}, rest}:
+      Out.code(rest, ctx, Op.next_d(op, d), Emit.op(op, ctx, d, o))
     case Con{Em.Instr.i64{hi, lo}, rest}:
-      Out.code(rest, Out.sleb(hi, lo, Out.byte(66, o)))
-    case Con{Em.Instr.load{a}, rest}:
-      Out.code(rest, Out.uleb(a, Out.byte(3, Out.byte(41, o))))
-    case Con{Em.Instr.set{i}, rest}:
-      Out.code(rest, Out.uleb(i, Out.byte(33, o)))
-    case Con{Em.Instr.tee{i}, rest}:
-      Out.code(rest, Out.uleb(i, Out.byte(34, o)))
-    case Con{Em.Instr.store{a}, rest}:
-      Out.code(rest, Out.uleb(a, Out.byte(3, Out.byte(55, o))))
-    case Con{Em.Instr.if{a, b}, rest}:
-      Out.code(rest, Out.byte(11, Out.code(b, Out.byte(5, Out.code(a, Out.byte(126, Out.byte(4, o)))))))
-    case Con{Em.Instr.ctor{k, flags, lo}, rest}:
-      Out.code(rest, Out.label(k, p => Part.ctor{p, flags, lo}, Out.byte(66, o)))
-    case Con{Em.Instr.kind{k}, rest}:
-      Out.code(rest, Out.label(k, p => Part.kind{p}, Out.byte(66, o)))
-    case Con{Em.Instr.reg{i}, rest}:
-      Out.code(rest, Out.byte(i, Out.byte(35, o)))
-    case Con{Em.Instr.reg_set{i}, rest}:
-      Out.code(rest, Out.byte(i, Out.byte(36, o)))
-    case Con{Em.Instr.ref{hi, +s, k, u}, rest}:
-      Out.code(rest, Out.high(hi, Out.def(s, k, p => Part.fn_low{s, p, u}, Out.byte(66, o))))
-    case Con{Em.Instr.call{u}, rest}:
-      Out.code(rest, Out.uleb(u, Out.byte(16, o)))
-    case Con{Em.Instr.jump{f}, rest}:
-      Out.code(rest, Out.fn(f, Out.byte(18, o)))
-    case Con{Em.Instr.goto{y}, rest}:
-      Out.code(rest, Out.byte(0, Out.uleb(y, Out.byte(19, o))))
+      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, r => o1 => X.imm(r, hi, lo, o1), o))
     case Con{Em.Instr.mask{m}, rest}:
-      Out.code(rest, Out.mask(m, Out.byte(66, o)))
+      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, r => o1 => Emit.mask(m, r, o1), o))
     case Con{Em.Instr.i32{x}, rest}:
-      Out.code(rest, Out.byte(x, Out.byte(65, o)))
+      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, r => o1 => X.imm32(r, x, o1), o))
+    case Con{Em.Instr.ctor{k, flags, lo}, rest}:
+      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, +r => o1 =>
+        Out.label(k, p => Part.ctor{p, flags, lo}, Out.byte(U32.add(184, Reg.lo(r)), Out.byte(Rex(1, 0, 0, Reg.hi(r)), o1))), o))
+    case Con{Em.Instr.kind{k}, rest}:
+      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, +r => o1 =>
+        Out.label(k, p => Part.kind{p}, Out.byte(U32.add(184, Reg.lo(r)), Rex.opt(0, 0, Reg.hi(r), o1))), o))
     case Con{Em.Instr.lab{k}, rest}:
-      Out.code(rest, Out.high(Em.Hi(Em.Kind.lab(), Em.Flag.data()), Out.label(k, p => Part.kind_low{p}, Out.byte(66, o))))
-    case Con{Em.Instr.when{a}, rest}:
-      Out.code(rest, Out.byte(11, Out.code(a, Out.byte(64, Out.byte(4, o)))))
+      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, +r => o1 =>
+        Out.u32(Em.Hi(Em.Kind.lab(), Em.Flag.data()),
+          Out.label(k, p => Part.kind{p}, Out.byte(U32.add(184, Reg.lo(r)), Out.byte(Rex(1, 0, 0, Reg.hi(r)), o1)))), o))
+    case Con{Em.Instr.ref{hi, +s, k, u}, rest}:
+      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, +r => o1 =>
+        Out.u32(hi, Out.def(s, k, p => Part.fn{s, p, u}, Out.byte(U32.add(184, Reg.lo(r)), Out.byte(Rex(1, 0, 0, Reg.hi(r)), o1)))), o))
+    case Con{Em.Instr.get{i}, rest}:
+      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, r => o1 => X.load_base(r, R.rbp(), Local.disp(i), o1), o))
+    case Con{Em.Instr.set{i}, rest}:
+      +a = U32.sub(d, 1)
+      Out.code(rest, ctx, a, Store.local(ctx, a, i, o))
+    case Con{Em.Instr.tee{i}, rest}:
+      +a = U32.sub(d, 1)
+      Out.code(rest, ctx, d, Store.local(ctx, a, i, o))
+    case Con{Em.Instr.reg{i}, rest}:
+      Out.code(rest, ctx, U32.inc(d), Push.with(ctx, d, r => o1 => X.load_base(r, R.r15(), U32.shln(i, 3n), o1), o))
+    case Con{Em.Instr.reg_set{i}, rest}:
+      +a = U32.sub(d, 1)
+      Out.code(rest, ctx, a, Store.reg(ctx, a, i, o))
+    case Con{Em.Instr.load{off}, rest}:
+      +a = U32.sub(d, 1)
+      Out.code(rest, ctx, d, Store.slot(ctx, a, R.r11(), X.load_idx(R.r11(), R.r12(), R.r11(), off, X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
+    case Con{Em.Instr.store{off}, rest}:
+      +a = U32.sub(d, 2)
+      +b = U32.sub(d, 1)
+      Out.code(rest, ctx, a, X.store_idx(R.r12(), R.r11(), off, R.rbx(), Load.slot(ctx, b, R.rbx(), X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
     case Con{Em.Instr.load8{}, rest}:
-      Out.code(rest, Out.byte(0, Out.byte(0, Out.byte(49, o))))
+      +a = U32.sub(d, 1)
+      Out.code(rest, ctx, d, Store.slot(ctx, a, R.r11(), X.load8_r11(X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
     case Con{Em.Instr.store8{}, rest}:
-      Out.code(rest, Out.byte(0, Out.byte(0, Out.byte(60, o))))
+      +a = U32.sub(d, 2)
+      +b = U32.sub(d, 1)
+      Out.code(rest, ctx, a, X.store8_r11_bl(Load.slot(ctx, b, R.rbx(), X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
     case Con{Em.Instr.grow{}, rest}:
-      Out.code(rest, Out.byte(0, Out.byte(64, o)))
+      +a = U32.sub(d, 1)
+      Out.code(rest, ctx, d, Store.slot(ctx, a, R.rbx(), Out.bytes([65, 255, 87, 96], Load.slot(ctx, a, R.rbx(), o))))
     case Con{Em.Instr.flat_load{}, rest}:
-      Out.code(rest, Out.byte(0, Out.byte(1, Out.byte(67, Out.byte(41, o)))))
+      +a = U32.sub(d, 1)
+      Out.code(rest, ctx, d, Store.slot(ctx, a, R.r11(), X.load_idx(R.r11(), R.r13(), R.r11(), 0, X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
     case Con{Em.Instr.flat_store{}, rest}:
-      Out.code(rest, Out.byte(0, Out.byte(1, Out.byte(67, Out.byte(55, o)))))
+      +a = U32.sub(d, 2)
+      +b = U32.sub(d, 1)
+      Out.code(rest, ctx, a, X.store_idx(R.r13(), R.r11(), 0, R.rbx(), Load.slot(ctx, b, R.rbx(), X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
     case Con{Em.Instr.flat_grow{}, rest}:
-      Out.code(rest, Out.byte(1, Out.byte(64, o)))
+      +a = U32.sub(d, 1)
+      Out.code(rest, ctx, d, Store.slot(ctx, a, R.rbx(), Out.bytes([65, 255, 87, 104], Load.slot(ctx, a, R.rbx(), o))))
+    case Con{Em.Instr.call{u, +k}, rest}:
+      Out.code(rest, ctx, U32.inc(U32.sub(d, k)), Emit.call(u, k, ctx, d, o))
+    case Con{Em.Instr.jump{f, k}, rest}:
+      Out.code(rest, ctx, 0, Emit.jump(f, k, ctx, d, o))
+    case Con{Em.Instr.goto{t}, rest}:
+      Out.code(rest, ctx, 0, Emit.goto(t, ctx, d, o))
+    case Con{Em.Instr.if{a, b}, rest}:
+      +d0 = U32.sub(d, 1)
+      +o_t = X.rr32(133, R.r11(), R.r11(), Load.slot(ctx, d0, R.r11(), o))
+      +oa = Out.code(a, ctx, d0, Out{0n, 0, Seq.nil{}, 0n, Out.tables(o_t)})
+      +ob = Out.code(b, ctx, d0, Out{0n, 0, Seq.nil{}, 0n, Out.tables(oa)})
+      Out.code(rest, ctx, d, Out.if.join(o_t, oa, ob))
+    case Con{Em.Instr.when{a}, rest}:
+      +d0 = U32.sub(d, 1)
+      +o_t = X.rr32(133, R.r11(), R.r11(), Load.slot(ctx, d0, R.r11(), o))
+      +oa = Out.code(a, ctx, d0, Out{0n, 0, Seq.nil{}, 0n, Out.tables(o_t)})
+      Out.code(rest, ctx, d0, Out.when.join(o_t, oa))
 
-# o with the types and numbers of the locals of a function
-def Out.locals(ls: Maybe<&2, U32>, o: Out) -> Out:
-  match ls:
-    case None{}:
-      Out.byte(0, o)
-    case Some{n}:
-      Out.byte(126, Out.uleb(n, Out.byte(1, o)))
+# Prologue: save rbp, allocate 16B-aligned frame, spill incoming params 0..p-1 into locals
+def Prologue.param(+i: U32, o: Out) -> Out:
+  If.out(U32.is_lt(i, 8),
+    o1 => X.store_base(R.rbp(), Local.disp(i), Slot.reg(i), o1),
+    o1 => X.store_base(R.rbp(), Local.disp(i), R.r11(), X.load_base(R.r11(), R.r15(), U32.add(128, U32.shln(U32.sub(i, 8), 3n)), o1)), o)
+
+def Prologue.params(n: Nat, +i: U32, o: Out) -> Out:
+  match n:
+    case 0n:
+      o
+    case 1n+q:
+      Prologue.params(q, U32.inc(i), Prologue.param(i, o))
+
+def Out.prologue(+p: U32, ctx: Ctx, o: Out) -> Out:
+  Prologue.params(U32.to_nat(p), 0, Out.u32(Frame.bytes(ctx), Out.bytes([85, 72, 137, 229, 72, 129, 236], o)))
 
 # Objects
 # -------
 
-# a function: the number of its type, how many bytes its code has, and the code
 type Body is Data:
   Body{t: U32, size: Nat, ps: List<&2, Part>}
 
 type Obj is Data:
-  Obj{
-    # how many functions, and how many bytes they are, each one with its size
-    n: Nat, size: Nat,
-    # the functions, the last one first
-    bs: List<&2, Body>, t: Tables}
+  Obj{n: Nat, size: Nat, bs: List<&2, Body>, t: Tables}
 
 def Obj.empty() -> Obj:
   Obj{0n, 0n, Nil{}, Tables{Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}}
@@ -368,22 +902,33 @@ def Obj.empty() -> Obj:
 def Byte.put(b: U32, r: List<&2, U32>) -> List<&2, U32>:
   Con{b, r}
 
-# how many bytes the unsigned LEB128 of x has
 def Uleb.size(x: Nat) -> Nat:
   List.length(&2, U32, Lb.Leb.unsigned(~U32, ~Byte.put, U32.from_nat(x), Nil{}))
+
+def Locals.total(+p: U32, ls: Maybe<&2, U32>) -> U32:
+  match ls:
+    case None{}:
+      p
+    case Some{extra}:
+      U32.add(p, extra)
+
+def Spills.of(+peak: U32) -> U32:
+  If.u32(U32.is_lt(8, peak), u => U32.sub(peak, 8), u => 0)
 
 def Obj.with(o: Out, t: U32, n: Nat, size: Nat, bs: List<&2, Body>) -> Obj:
   match o:
     case Out{i, w, ps, +m, tb}:
-      Obj{1n+n, Nat.add(Nat.add(Uleb.size(m), m), size), Con{Body{t, m, Wait.parts(i, w, ps)}, bs}, tb}
+      Obj{1n+n, Nat.add(Nat.add(8n, m), size), Con{Body{t, m, Seq.flat(Wait.seq(i, w, ps), Nil{})}, bs}, tb}
 
-# o with one more function
 def Obj.add(b: Em.Body, o: Obj) -> Obj:
   match b o:
-    case Em.Body{t, ls, xs} Obj{n, size, bs, tb}:
-      Obj.with(Out.byte(11, Out.code(xs, Out.locals(ls, Out{0n, 0, Nil{}, 0n, tb}))), t, n, size, bs)
+    case Em.Body{+t, ls, +xs} Obj{n, size, bs, tb}:
+      +p = Body.arity(t)
+      +m = Locals.total(p, ls)
+      +peak = Depth.peak(Code.depth(xs, Depth{0, 0}))
+      +ctx: Ctx = Ctx{m, Spills.of(peak)}
+      Obj.with(X.epilogue(Out.code(xs, ctx, 0, Out.prologue(p, ctx, Out{0n, 0, Seq.nil{}, 0n, tb}))), t, n, size, bs)
 
-# o with the functions fs
 def Obj.funs(fs: List<&2, Nt.Fun>, o: Obj) -> Obj:
   match fs:
     case Nil{}:
@@ -396,12 +941,7 @@ def Obj.of(fs: List<&2, Nt.Fun>) -> Obj:
 
 # Numbers
 # -------
-#
-# A linker gives a number to each function and to each label of a program. For the
-# names of an object it has these numbers at their places.
 
-# the numbers of the functions of a home. The function u is where the bits of u + 1 say,
-# from the lowest one on: 0 for lo, 1 for hi, and the highest one ends the way
 type Fns is Data:
   Fns.none{}
   Fns.node{n: U32, lo: Fns, hi: Fns}
@@ -415,7 +955,6 @@ def Fns.if(here: Bool, zero: Bool, n: U32, lo: Unit -> U32, hi: Unit -> U32) -> 
     case False{} False{}:
       hi(Unit{})
 
-# the number at the end of the way x
 def Fns.go(t: Fns, +x: U32) -> U32:
   match t:
     case Fns.none{}:
@@ -423,16 +962,13 @@ def Fns.go(t: Fns, +x: U32) -> U32:
     case Fns.node{n, lo, hi}:
       Fns.if(U32.is_eq(x, 1), Nm.Bit.is_zero(x), n, y => Fns.go(lo, U32.shr(x)), y => Fns.go(hi, U32.shr(x)))
 
-# that of the function u, or 0
 def Fns.at(t: Fns, u: Nat) -> U32:
   Fns.go(t, U32.inc(U32.from_nat(u)))
 
-# what a linker knows of the names of a table, by their places
 type Row<-A: Data> is Data:
   Row.none{}
   Row.node{x: A, lo: Row<A>, hi: Row<A>}
 
-# what it knows of the name at p, or d
 def Row.at(-A: Data, p: Place, r: Row<A>, d: A) -> A:
   match p r:
     case Place.here{} Row.node{x, _, _}:
@@ -444,8 +980,6 @@ def Row.at(-A: Data, p: Place, r: Row<A>, d: A) -> A:
     case _ _:
       d
 
-# the same for the tables of an object: the numbers of the labels, and of the functions
-# of the defs
 type Rows is Data:
   Rows{ls: Row<U32>, cs: Row<Fns>, vs: Row<Fns>, ts: Row<Fns>}
 
@@ -458,11 +992,9 @@ def Rows.side(s: Nt.Side, r: Rows) -> Row<Fns>:
     case Nt.Side.tree{} Rows{_, _, _, ts}:
       ts
 
-# the number of the function u of the set s of the def at the place p
 def Rows.fn(s: Nt.Side, p: Place, u: Nat, r: Rows) -> U32:
   Fns.at(Row.at(Fns, p, Rows.side(s, r), Fns.none{}), u)
 
-# the number of the label at the place p
 def Rows.kind(p: Place, r: Rows) -> U32:
   match r:
     case Rows{ls, _, _, _}:
@@ -471,39 +1003,9 @@ def Rows.kind(p: Place, r: Rows) -> U32:
 # Bytes of functions
 # ------------------
 
-# the four bytes in w, the lowest one first
 def Four(+w: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   By.Put(w, By.Put(U32.shrn(w, 8n), By.Put(U32.shrn(w, 16n), By.Put(U32.shrn(w, 24n), r))))
 
-# the LEB128 of x in 4 bytes, for x < 2^27
-def Leb4(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  By.Put(Lb.Leb.more(x), By.Put(Lb.Leb.more(U32.shrn(x, 7n)), By.Put(Lb.Leb.more(U32.shrn(x, 14n)), By.Put(U32.shrn(x, 21n), r))))
-
-# the first 4 bytes of the LEB128 of a number with the low half x < 2^28, when there are
-# more
-def Low4(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  By.Put(Lb.Leb.more(x), By.Put(Lb.Leb.more(U32.shrn(x, 7n)), By.Put(Lb.Leb.more(U32.shrn(x, 14n)), By.Put(Lb.Leb.more(U32.shrn(x, 21n)), r))))
-
-def Sign.byte(is_neg: Bool) -> U32:
-  match is_neg:
-    case False{}:
-      0
-    case True{}:
-      127
-
-# the signed LEB128 of a number of 64 bits, in n bytes and one more, which holds the
-# sign
-def Leb10(n: Nat, +hi: U32, +lo: U32, is_neg: Bool, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match n:
-    case 0n:
-      By.Put(Sign.byte(is_neg), r)
-    case 1n+p:
-      By.Put(Lb.Leb.more(lo), Leb10(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), is_neg, r))
-
-def Ctor.bytes(+hi: U32, lo: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Leb10(9n, hi, lo, U32.is_ge(hi, 2147483648), r)
-
-# the bytes of the parts ps, the last one of which comes first, then r
 def Parts.bytes(ps: List<&2, Part>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match ps:
     case Nil{}:
@@ -513,31 +1015,26 @@ def Parts.bytes(ps: List<&2, Part>, +t: Rows, r: List<&2, Word(8n)>) -> List<&2,
     case Con{Part.byte{b}, rest}:
       Parts.bytes(rest, t, By.Put(b, r))
     case Con{Part.fn{s, p, u}, rest}:
-      Parts.bytes(rest, t, Leb4(Rows.fn(s, p, u, t), r))
+      Parts.bytes(rest, t, Four(Rows.fn(s, p, u, t), r))
     case Con{Part.kind{p}, rest}:
-      Parts.bytes(rest, t, Leb4(Rows.kind(p, t), r))
-    case Con{Part.fn_low{s, p, u}, rest}:
-      Parts.bytes(rest, t, Low4(Rows.fn(s, p, u, t), r))
-    case Con{Part.kind_low{p}, rest}:
-      Parts.bytes(rest, t, Low4(Rows.kind(p, t), r))
+      Parts.bytes(rest, t, Four(Rows.kind(p, t), r))
     case Con{Part.ctor{p, flags, lo}, rest}:
-      Parts.bytes(rest, t, Ctor.bytes(Em.Hi(Rows.kind(p, t), flags), lo, r))
+      Parts.bytes(rest, t, Four(lo, Four(Em.Hi(Rows.kind(p, t), flags), r)))
 
-# the function b after its size, then r
+# Each function piece is [u32 code_size, u32 arity, code_bytes...]
 def Body.bytes(b: Body, +t: Rows, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match b:
-    case Body{_, size, ps}:
-      By.Uleb.nat(size, Parts.bytes(ps, t, r))
+    case Body{ty, size, ps}:
+      Four(U32.from_nat(size), Four(Body.arity(ty), Parts.bytes(ps, t, r)))
 
-# how many bytes this is
 def Body.room(b: Body) -> Nat:
   match b:
-    case Body{_, +size, _}:
-      Nat.add(Uleb.size(size), size)
+    case Body{_, size, _}:
+      Nat.add(8n, size)
 
-# a function for a number that no function has: it traps
+# Free slot filler: 2-byte ud2 (0F 0B) with arity = 0xFFFFFFFF (total 10 bytes)
 def Body.filler() -> Body:
-  Body{0, 3n, [Part.byte{11}, Part.byte{0}, Part.byte{0}]}
+  Body{4294967295, 2n, [Part.byte{11}, Part.byte{15}]}
 
 # Homes
 # -----
@@ -549,7 +1046,6 @@ def Table.homes(+s: Nt.Side, t: Nm.Trie<Place>, r: List<&2, Nt.Home>) -> List<&2
     case Nm.Trie.node{_, k, _, lo, hi}:
       Con{Nt.Home.def{s, k}, Table.homes(s, lo, Table.homes(s, hi, r))}
 
-# the homes of the functions that o uses, each of them once, then r
 def Obj.homes(o: Obj, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match o:
     case Obj{_, _, _, Tables{_, cs, vs, ts}}:

@@ -21,7 +21,7 @@ type Command = Bun.SpawnOptions.SpawnSyncOptions<
 export const REPO = resolve(import.meta.dirname, "../..");
 // the last trusted binary of our compiler (README 2.5), and the script that runs a compiled module
 // on the bytes of a file, in the engine that runs the script
-export const MAIN = join(REPO, "src/main.wasm");
+export const MAIN = join(REPO, "src/main.elf");
 export const HOST = join(REPO, "src/Compiler/tests/host.ts");
 
 // what `bend -o` reads for src/main.bend: bend2, and the source that src/main.bend can import

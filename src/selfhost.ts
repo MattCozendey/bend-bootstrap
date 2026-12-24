@@ -1,12 +1,10 @@
-// selfhost.ts WORK: README 2.5, from the proofs to the binary, in one run. src/verdict.ts checks
-// the proofs of src/main.bend, and leaves its book in WORK; nothing checks them a second time. On
-// that book, src/Joining/scripts/Trusted.lean checks that it holds what the theorems are about,
-// also of the program of src/server.bend, and src/Book/scripts/Write.lean writes its pruned book. Then src/main.wasm, the last trusted
-// binary, compiles that, and the result compiles it again, so that our compiler's own
-// optimizations apply to it. By next_binary (src/Joining/SelfHost.lean), this gives the binary
-// that the interpreter would write. Each of the two compiles runs in two engines, bun's
-// JavaScriptCore and node's V8, which must write the same bytes. On success, they become
-// src/main.wasm.
+// selfhost.ts WORK: README 2.5, from the proofs to the native ELF64 binary, in one run.
+// src/verdict.ts checks the proofs of src/main.bend, and leaves its book in WORK; nothing checks
+// them a second time. On that book, src/Joining/scripts/Trusted.lean checks that it holds what
+// the theorems are about, also of the program of src/server.bend, and src/Book/scripts/Write.lean
+// writes its pruned book. Then src/main.elf, the last trusted native binary, compiles that, and
+// the result compiles it again, so that our compiler's own optimizations apply to it. On success,
+// it becomes src/main.elf.
 //
 //   [FRESH=1] bun src/selfhost.ts WORK
 //
@@ -15,16 +13,9 @@
 
 // imports
 
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { getArgs, getBend, getFileHash, getLake, HOST, MAIN, REPO, run } from "./Shared/shared.ts";
-
-// constants
-
-const ENGINES = [
-  ["bun", process.execPath],
-  ["node", "node"],
-] as const;
 
 // functions
 
@@ -57,25 +48,26 @@ run(
   }),
 );
 
-// the file of what a module writes for the pruned book, in each engine at once
-const getBinary = async (module: string, name: string): Promise<string> => {
+// the native ELF64 binary that a compiler module writes for the pruned book
+const getBinary = (module: string, name: string): string => {
   const start = performance.now();
-  const outputs = await Promise.all(
-    ENGINES.map(async ([engine, cmd]) => {
-      const output = at(`${name}.${engine}.wasm`);
-      const child = Bun.spawn([cmd, HOST, module, at("main.book"), output], { stdout: "ignore", stderr: "inherit" });
-      if ((await child.exited) !== 0) stop(`${engine}: ${module} has no result`);
-      return output;
-    }),
-  );
-  if (new Set(outputs.map(getFileHash)).size > 1) stop(`the engines differ: ${outputs.join(", ")}`);
-  console.log(`${name}: the same bytes in each engine, ${Math.round(performance.now() - start)} ms`);
-  return outputs[0] ?? stop("no engine");
+  const output = at(`${name}.elf`);
+  const { exitCode } = Bun.spawnSync([process.execPath, HOST, module, at("main.book"), output], {
+    stdout: "ignore",
+    stderr: "inherit",
+  });
+  if (exitCode !== 0) stop(`native: ${module} has no result`);
+  chmodSync(output, 0o755);
+  console.log(`${name}: ${readFileSync(output).length} bytes, ${Math.round(performance.now() - start)} ms`);
+  return output;
 };
-const next = await getBinary(await getBinary(MAIN, "first"), "second");
+
+const first = getBinary(MAIN, "first");
+const next = getBinary(first, "second");
 if (getFileHash(at("main.bendtt")) !== hash) stop("the book changed during the run");
 const kept = getFileHash(next) === getFileHash(MAIN);
 copyFileSync(next, MAIN);
+chmodSync(MAIN, 0o755);
 console.log(
-  `src/main.wasm: ${readFileSync(MAIN).length} bytes${kept ? ", as before" : ""}, from the book ${hash}`,
+  `src/main.elf: ${readFileSync(MAIN).length} bytes${kept ? ", as before" : ""}, from the book ${hash}`,
 );
