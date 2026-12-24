@@ -211,6 +211,10 @@ Before the first of them: profile `gameoflife` and `kmeans`, which are 52 and 84
 
 **To replace the verdict, the law must also speak of a whole book.** The text above speaks of one def and the part that holds it. Still to write, for the owner to approve.
 
+- **The bridge is proven:** `read_write` (`src/Book/Read.lean`) says that the Bend reader gives back exactly the book that the Lean writer wrote. Give the solver the whole book, and not the one of `prune`, which drops the laws that `main` never reaches.
+- **From a part to the whole:** one lemma, that a def that is well typed and live in a part of a book is so in the whole book. `Eval.sub` and `Value.sub` (`src/Book/Prune.lean`) say the same of evaluation. `Live` also depends on the place of a def, and only the order of the defs stays the same.
+- **Our Lean theorems start from `Book.check B = .ok ()`,** but use it nearly only through `book_check`, for `WellTyped` and `Live`. So state them from these two, beside the frozen ones, which then follow. `adequate` of `bendtt.lean`, used once (`src/Joining/Proved.lean`), needs a version of our own.
+
 Order of the proofs: the Bend copy of the theory is the kernel's; the lemmas on typing; the typing
 rules on values; a check reads only what it logs; then the tables give `Tied`; `Prove.Sound`;
 `Law.Meets`; `Law.Keeps`; `Law.Reads`; `Law.Settle`; then the Lean law. Until then each answer of
