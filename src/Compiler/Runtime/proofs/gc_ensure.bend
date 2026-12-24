@@ -56,6 +56,14 @@ def engine.split(h: Hp.Eng, ok: Engine(h)) -> Sp.And(Sp.Le(Hp.Eng.pages(h), Hp.E
       +g = {Hp.Eng{p, m, a} : Hp.Eng}
       engine.named(p, m, Hp.Eng.pages(g), Hp.Eng.max(g), {==}, {==}, (le, most))
 
+def most.heap(+p: Nat, +m: Nat, h: Sp.And(Sp.Le(p, m), Sp.Le(m, U32.to_nat(Sp.Pages.most())))) -> Sp.And(Sp.Le(p, m), Sp.Upto(m, Sp.Pages.most())):
+  (le, most) = h
+  (le, Ft.upto.of(m, Sp.Pages.most(), most))
+
+# the same, as Sp.Heap has it
+def engine.heap(+h: Hp.Eng, ok: Engine(h)) -> Sp.And(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Upto(Hp.Eng.max(h), Sp.Pages.most())):
+  most.heap(Hp.Eng.pages(h), Hp.Eng.max(h), engine.split(h, ok))
+
 def engine.pack(+p: Nat, +m: Nat, +a: List<&2, Bool>, h: Sp.And(Sp.Le(p, m), Sp.Le(m, U32.to_nat(Sp.Pages.most())))) -> Engine(Hp.Eng{p, m, a}):
   (le, most) = h
   (le, most)

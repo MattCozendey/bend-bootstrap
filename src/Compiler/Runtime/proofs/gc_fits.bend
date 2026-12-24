@@ -21,6 +21,18 @@ def fits.of(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {Nt.Nat.fits(n) ==
 def fits.le(+n: Nat, +k: U32, +h: Sp.Le(n, U32.to_nat(k))) -> {Nt.Nat.fits(n) == True{} : Bool}:
   fits.of(n, N.fits.le(32n, n, U32.to_nat(k), h, M.lit.fits(k)))
 
+# the two ways to say that n is at most l
+def upto.le(+n: Nat, +l: U32, h: Sp.Upto(n, l)) -> Sp.Le(n, U32.to_nat(l)):
+  (+f, e) = h
+  %K.eq.nat(U32.to_nat(U32.from_nat(n)), n, f) : Sp.Le(_, U32.to_nat(l))
+  M.lit.le(U32.from_nat(n), l, e)
+
+def upto.of(+n: Nat, +l: U32, +h: Sp.Le(n, U32.to_nat(l))) -> Sp.Upto(n, l):
+  +f = fits.le(n, l, h)
+  (f, (%Equal.sym(Cmp, U32.cmp(U32.from_nat(n), l), Nat.cmp(U32.to_nat(U32.from_nat(n)), U32.to_nat(l)), M.lit.cmp(U32.from_nat(n), l)) : {Cmp.is_le(_) == True{} : Bool};
+    %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, K.eq.nat(U32.to_nat(U32.from_nat(n)), n, f)) : Sp.Le(_, U32.to_nat(l));
+    h))
+
 # The largest memory
 # ------------------
 #

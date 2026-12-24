@@ -10,6 +10,7 @@ import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_sim.bend as Se
+import ./gc_fits.bend as Ft
 import ./gc_ensure.bend as En
 import ./gc_reach.bend as Re
 import ./gc_room.bend as Rm
@@ -38,9 +39,9 @@ def bounds.ended(+y: Rt.Layout, lq: Sp.Lim, r: Sp.Regs, +end: Nat, +up: Sp.Le(Sp
     case Sp.Lim.most{_, _} Sp.Regs{_, +lim, _, _, +top, _, +en, _} +u Tuple{f, Inr{Tuple{a, b}}}:
       (f, Inr{(Rm.ready.le(y, top, top, en, end, a, K.le.refl(top), u), Rm.ready.le(y, lim, lim, en, end, b, K.le.refl(lim), u))})
 
-def pages.later(+g: Hp.Eng, +h: Hp.Eng, gr: En.Grown(g, h), most: Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most()))) -> Sp.And(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most()))):
+def pages.later(+g: Hp.Eng, +h: Hp.Eng, gr: En.Grown(g, h), most: Sp.Upto(Hp.Eng.max(g), Sp.Pages.most())) -> Sp.And(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Upto(Hp.Eng.max(h), Sp.Pages.most())):
   (e, (_, (le, _))) = gr
-  (le, (%Equal.sym(Nat, Hp.Eng.max(h), Hp.Eng.max(g), e) : Sp.Le(_, U32.to_nat(Sp.Pages.most())); most : Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most()))))
+  (le, (%Equal.sym(Nat, Hp.Eng.max(h), Hp.Eng.max(g), e) : Sp.Upto(_, Sp.Pages.most()); most : Sp.Upto(Hp.Eng.max(h), Sp.Pages.most())))
 
 def live.ended(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, lq, max, r, g, new, old), +h: Hp.Eng, +end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +gr: En.Grown(g, h),
   +up: Sp.Le(Sp.Regs.end(r), end)) -> Hp.Live(y, lq, max, Hp.Regs.ended(r, end), h, new, old):
@@ -56,7 +57,7 @@ def engine.of(g: Hp.Eng, le: Sp.Le(Hp.Eng.pages(g), Hp.Eng.max(g)), most: Sp.Le(
 
 def live.engine(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, lq, max, r, g, new, old)) -> En.Engine(g):
   ((_, (_, (_, (le, most)))), _) = live
-  engine.of(g, le, most)
+  engine.of(g, le, Ft.upto.le(Hp.Eng.max(g), Sp.Pages.most(), most))
 
 def live.pages(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, lq, max, r, g, new, old)) -> {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}:
   ((_, (_, (pg, _))), _) = live

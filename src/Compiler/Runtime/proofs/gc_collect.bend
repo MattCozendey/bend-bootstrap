@@ -13,6 +13,7 @@ import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
 import ./gc_free.bend as Fe
+import ./gc_fits.bend as Ft
 import ./gc_ensure.bend as En
 import ./gc_need.bend as Nd
 import ./gc_reach.bend as Re
@@ -138,7 +139,7 @@ def ended.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.
       +n = Sp.Tree.count(xs)
       +vs = Hp.Mem.words(n, m2, b)
       +t = Hp.State.of(m2, rg, h2)
-      (Sp.End.goes{vs, t, rg, Nil{}, cs}, ((({==}, (f1, (f2, En.engine.split(h2, f3)))), (Hp.words.hold(xs, m2, Nil{}, cs, b, f5), (f6, (Re.max.later(g, h2, f4), ((%Equal.sym(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), fl, fm) : Ke.Flat.kept(_, Hp.Eng.max(g), ds, xs); kp), (grants.later(y, lq, g, h2, f4, grants), f7)))))),
+      (Sp.End.goes{vs, t, rg, Nil{}, cs}, ((({==}, (f1, (f2, En.engine.heap(h2, f3)))), (Hp.words.hold(xs, m2, Nil{}, cs, b, f5), (f6, (Re.max.later(g, h2, f4), ((%Equal.sym(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), fl, fm) : Ke.Flat.kept(_, Hp.Eng.max(g), ds, xs); kp), (grants.later(y, lq, g, h2, f4, grants), f7)))))),
         +p => runs(p, 4n+k, Hp.Eng.max(g), Co.Collect(1n+p, n, ws, a, f, Hp.State.of(m, r, g), fs), Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, vs, t, fs), steps,
           two.calls(p, 2n+k, 4n+k, y, fs, linked, n, few, ws, len, a, f, m, r, g, L.le.up(2n, 2n+k), at, r1, h, end, pg, fit, two, Nt.Wd.adr{b}, t, Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, vs, t, fs),
             St.later(p, 2n+k, Nt.Fn.rt{Rt.Rt.reserve()}, [Nt.Wd.num{n}], Hp.State.of(m, r, g), fs, Nt.Wd.adr{at}, Hp.State.of(m, r1, h), res1),
@@ -258,7 +259,7 @@ def law.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +link
   +ec = Equal.trans(Nat, n, List.length(&2, Nt.Wd, ws), Sp.Tree.count(xs), Equal.sym(Nat, List.length(&2, Nt.Wd, ws), n, len), Hp.holds.count(xs, m, new, old, ws, holds))
   %Equal.sym(List<&2, Nt.Wd>, gs, Sp.Regs.words(r), e) : Law(y, fs, m, _, pages, max, oks, n, ws, xs, a, f, q, ds)
   %Equal.sym(Nat, n, Sp.Tree.count(xs), ec) : Law(y, fs, m, Sp.Regs.words(r), pages, max, oks, _, ws, xs, a, f, q, ds)
-  ended.all(y, fine, q, fs, linked, m, r, g, ws, xs, a, f, new, old, ds, flat, (%ec : Sp.Le(_, 24n); few : Sp.Le(Sp.Tree.count(xs), 24n)), asks, small, holds, (le, most), pg, fit, fits)
+  ended.all(y, fine, q, fs, linked, m, r, g, ws, xs, a, f, new, old, ds, flat, (%ec : Sp.Le(_, 24n); few : Sp.Le(Sp.Tree.count(xs), 24n)), asks, small, holds, (le, Ft.upto.le(max, Sp.Pages.most(), most)), pg, fit, fits)
 
 def Ke.collect(y, fine, fs, linked, s, r, new, old, heap, ds, flat, n, few, ws, all, xs, holds, a, small, f, q, fits, asks):
   match s heap flat holds fits:

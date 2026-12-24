@@ -269,6 +269,11 @@ def Regs.in_room(+y: Rt.Layout, r: Regs, new: List<&2, Spot>, +old: List<&2, Spo
 def Regs.fit(+y: Rt.Layout, +r: Regs, +new: List<&2, Spot>, +old: List<&2, Spot>) -> Data:
   Alt(Regs.in_nursery(y, r, new, old), Regs.in_room(y, r, new, old))
 
+# n is at most l, a word: Le(n, U32.to_nat(l)) (gc_fits.bend: upto.le, upto.of). Bend compares
+# two such types by the 32 bits of l, and does not count up to l
+def Upto(+n: Nat, +l: U32) -> Data:
+  And({Nt.Nat.fits(n) == True{} : Bool}, {U32.is_le(U32.from_nat(n), l) == True{} : Bool})
+
 # the most pages of a memory: its addresses have 32 bits
 def Pages.most() -> U32:
   65536
@@ -279,7 +284,7 @@ def Heap(+y: Rt.Layout, s: Nt.State, +r: Regs, +new: List<&2, Spot>, +old: List<
   match s:
     case Nt.State{_, gs, +pages, +max, _}:
       And({gs == Regs.words(r) : List<&2, Nt.Wd>}, And(Regs.fit(y, r, new, old),
-        And({Regs.end(r) == Nat.mul(pages, Nt.Page.words()) : Nat}, And(Le(pages, max), Le(max, U32.to_nat(Pages.most()))))))
+        And({Regs.end(r) == Nat.mul(pages, Nt.Page.words()) : Nat}, And(Le(pages, max), Upto(max, Pages.most())))))
 
 def State.mem(s: Nt.State) -> List<&2, Nt.Wd>:
   match s:

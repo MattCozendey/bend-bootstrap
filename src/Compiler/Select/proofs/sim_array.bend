@@ -16,6 +16,7 @@ import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Runtime/proofs/arr_one.bend as Ao
 import ../../Runtime/proofs/arr_half.bend as Af
+import ../../Runtime/proofs/gc_fits.bend as Ft
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
@@ -43,7 +44,7 @@ def Here.pages(h: Ss.Here) -> Nat:
 # the pages that a memory can have
 def heap.most(-y: Rt.Layout, -r: Gc.Regs, +g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, h: Gc.Heap(y, Hp.State.of(Nil{}, r, g), r, new, old)) -> Gc.Le(Hp.Eng.max(g), U32.to_nat(Gc.Pages.most())):
   (_, (_, (_, (_, m)))) = h
-  m
+  Ft.upto.le(Hp.Eng.max(g), Gc.Pages.most(), m)
 
 def live.most(-y: Rt.Layout, -q: Gc.Lim, +max: Nat, -r: Gc.Regs, +g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Gc.Le(max, U32.to_nat(Gc.Pages.most())):
   (h, (_, e)) = live

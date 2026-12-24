@@ -597,7 +597,7 @@ def val.inner(v: Fl.Val) -> Inner(Re.Tree.of(v)):
 # the memory ends where a word can say
 def end.cap(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -r: Gc.Regs, +g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Ft.Cap(Gc.Pages.most(), Nat.mul(Hp.Eng.pages(g), Nt.Page.words())):
   ((_, (_, (_, (le, h)))), _) = live
-  Ft.cap.of(Gc.Pages.most(), Hp.Eng.pages(g), L.tr(Hp.Eng.pages(g), Hp.Eng.max(g), U32.to_nat(Gc.Pages.most()), le, h))
+  Ft.cap.of(Gc.Pages.most(), Hp.Eng.pages(g), L.tr(Hp.Eng.pages(g), Hp.Eng.max(g), U32.to_nat(Gc.Pages.most()), le, Ft.upto.le(Hp.Eng.max(g), Gc.Pages.most(), h)))
 
 def Whole.cell(z: Gc.Tree, +k: List<&2, Word(8n)>, +n: Nat) -> Data:
   match z:
