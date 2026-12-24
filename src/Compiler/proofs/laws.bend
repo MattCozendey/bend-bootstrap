@@ -207,6 +207,12 @@ def inside.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e:
 # The laws
 # --------
 
+# the bytes a are in y, and b is another name for a. y is a variable: else Bend goes through
+# all the 2^16 pages of Program.memory to compare two forms of a claim on it
+def big.as(-a: Nat, -b: Nat, -y: Nat, e: {a == b : Nat}, h: {Nat.is_le(a, y) == True{} : Bool}) -> {Nat.is_le(b, y) == True{} : Bool}:
+  %e : {Nat.is_le(_, y) == True{} : Bool}
+  h
+
 def right(+n: Nat, +p: Mo.Bytes()) -> Mo.Right(Bd.Bytes.build(n, p), Bk.Book.read(p)):
   %Bu.form.build(n, p) : Mo.Right(_, Bk.Book.read(p))
   right.of(n, p, Bd.Bytes.are_few(p, 0), Bk.Book.read(p), {==}, {==})
@@ -229,8 +235,12 @@ def no_wrong_trace(+n: Nat) -> Sp.Session.NoWrongTrace(p => Bd.Bytes.build(n, p)
 def no_other_failure(+n: Nat) -> Sp.Session.NoOtherFailure(p => Bd.Bytes.build(n, p)):
   +p => +i => +rs => +ns => +tr => +m => h => fine(n, p, i, rs, ns, tr, m, h)
 
+def gives.is(+p: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +ns: List<&2, Nat>, -t: Maybe<&2, Sn.Session.Trace>, h: {Sn.Session.gives(p, i, rs, ns) == t : Maybe<&2, Sn.Session.Trace>}) -> {Sn.Session.gives.of(Bk.Book.read(p), ns, i, rs) == t : Maybe<&2, Sn.Session.Trace>}:
+  h
+
 def enough_memory(+n: Nat) -> Sp.Session.EnoughMemory(p => Bd.Bytes.build(n, p)):
-  +p => +i => +rs => +ns => +tr => +m => h => big => holds(n, p, i, rs, ns, tr, m, h, big)
+  +p => +i => +rs => +ns => +tr => +m => h => big => holds(n, p, i, rs, ns, tr, m, gives.is(p, i, rs, ns, Some{tr}, h),
+    big.as(Sn.Session.need(p, i, rs, ns), Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), 16777216n), Pg.Program.memory(m), {==}, big))
 
 def in_subset(+n: Nat) -> Sp.Session.InSubset(p => Bd.Bytes.build(n, p)):
   +f => +p => +i => +rs => +eng => inside(n, p, f, i, rs, eng)
@@ -248,7 +258,8 @@ def run.fine(+n: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +k: Nat, +o: Mo.Bytes(), +
 
 def run.holds(+n: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +k: Nat, +o: Mo.Bytes(), +m: Word(64n), e: {Pg.Program.gives(p, i, k) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, big: {Nat.is_le(Pg.Program.need(p, i, k), Pg.Program.memory(m)) == True{} : Bool}) ->
   &f: Nat -> @+cs: List<&2, Nat> -> @deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x: List<&2, Bool> -> {Wa.Wasm.run(f, Bd.Bytes.build(n, p), i, Wa.Wasm.Engine{m, Nil{}, True{}, cs, x}) == Wa.Wasm.Outcome.result{o} : Wa.Wasm.Outcome}:
-  Ba.holds(Bd.Bytes.build(n, p), Bk.Book.read(p), holds(n, p), i, k, o, m, e, Pf.SPr.session_largest_eq_program_largest.of(Bk.Book.read(p), i, k), big)
+  Ba.holds(Bd.Bytes.build(n, p), Bk.Book.read(p), holds(n, p), i, k, o, m, e, Pf.SPr.session_largest_eq_program_largest.of(Bk.Book.read(p), i, k),
+    big.as(Pg.Program.need(p, i, k), Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Pg.Program.largest.of(Bk.Book.read(p), i, k))), 16777216n), Pg.Program.memory(m), {==}, big))
 
 def run.inside(+n: Nat, +f: Nat, +p: Mo.Bytes(), +i: Mo.Bytes(), +eng: Wa.Wasm.Engine) -> {Wa.Wasm.run(f, Bd.Bytes.build(n, p), i, eng) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
   Ba.inside(Bd.Bytes.build(n, p), inside(n, p), f, i, eng)
