@@ -262,12 +262,21 @@ def join.of(+qs: A.Pieces(), +x1: Bs(), +x2: Bs(), +x3: Bs(), +x4: Bs(), +ps: L.
       row.entries(ps, 0n, qs, names, n5, pl, pa))),
     row.types(ps, 0n, qs, names, n3, pl, pa)))
 
+# the same text around any four heads: no head is opened
+def heads.around(+x: Bs(), +y: Bs(), +c: Bs(), +d: Bs(), +ps: L.Parts(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows) -> {List.append(&2, Word(8n), x, Lk.Parts.types(ps, List.append(&2, Word(8n), y, Lk.Parts.entries(ps, List.append(&2, Word(8n), c, Lk.Parts.code(ps, ts, t0, List.append(&2, Word(8n), d, Lk.Parts.names(ps, names, Nil{})))))))) == B.Then(x, Lk.Parts.types(ps, B.Then(y, Lk.Parts.entries(ps, B.Then(c, Lk.Parts.code(ps, ts, t0, B.Then(d, Lk.Parts.names(ps, names, Nil{})))))))) : List<&2, Word(8n)>}:
+  {==}
+
 # the module in the words of Head. This opens the head of the table, and no other proof here does
 def module.heads(t: Lk.Total, +n: Nat, +a: Nat, +k: Nat, +ps: L.Parts(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows) ->
-  {B.Then(Head(A.Head.start{}, t, n, a, k), Lk.Parts.types(ps, B.Then(Head(A.Head.table{}, t, n, a, k), Lk.Parts.entries(ps, B.Then(Head(A.Head.code{}, t, n, a, k), Lk.Parts.code(ps, ts, t0, B.Then(Head(A.Head.names{}, t, n, a, k), Lk.Parts.names(ps, names, Nil{})))))))) == Lk.Module.of(t, n, a, k, ps, names, ts, t0) : Bs()}:
+  {B.Then(Head(A.Head.start{}, t, n, a, k), Lk.Parts.types(ps, B.Then(Head(A.Head.table{}, t, n, a, k), Lk.Parts.entries(ps, B.Then(Head(A.Head.code{}, t, n, a, k), Lk.Parts.code(ps, ts, t0, B.Then(Head(A.Head.names{}, t, n, a, k), Lk.Parts.names(ps, names, Nil{})))))))) == Lk.Module.of(t, n, a, k, ps, names, ts, t0) : List<&2, Word(8n)>}:
   match t:
-    case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _}:
-      {==}
+    case Lk.Total{Lk.Sum{+s0, +s1, +s2, +s3, +s4, +s5, +s6}, +z}:
+      %K.heads.eq(Word(8n), Lk.Head.start(s4, n, s1), Head(A.Head.start{}, Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k), {==}) : {B.Then(_, Lk.Parts.types(ps, B.Then(Head(A.Head.table{}, Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k), Lk.Parts.entries(ps, B.Then(Head(A.Head.code{}, Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k), Lk.Parts.code(ps, ts, t0, B.Then(Head(A.Head.names{}, Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k), Lk.Parts.names(ps, names, Nil{})))))))) == Lk.Module.of(Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k, ps, names, ts, t0) : List<&2, Word(8n)>}
+      %K.heads.eq(Word(8n), Lk.Head.table(n, a, s2), Head(A.Head.table{}, Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k), {==}) : {B.Then(Lk.Head.start(s4, n, s1), Lk.Parts.types(ps, B.Then(_, Lk.Parts.entries(ps, B.Then(Head(A.Head.code{}, Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k), Lk.Parts.code(ps, ts, t0, B.Then(Head(A.Head.names{}, Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k), Lk.Parts.names(ps, names, Nil{})))))))) == Lk.Module.of(Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k, ps, names, ts, t0) : List<&2, Word(8n)>}
+      %K.heads.eq(Word(8n), Lk.Head.code(n, s0), Head(A.Head.code{}, Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k), {==}) : {B.Then(Lk.Head.start(s4, n, s1), Lk.Parts.types(ps, B.Then(Lk.Head.table(n, a, s2), Lk.Parts.entries(ps, B.Then(_, Lk.Parts.code(ps, ts, t0, B.Then(Head(A.Head.names{}, Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k), Lk.Parts.names(ps, names, Nil{})))))))) == Lk.Module.of(Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k, ps, names, ts, t0) : List<&2, Word(8n)>}
+      %K.heads.eq(Word(8n), Lk.Head.names(k, z), Head(A.Head.names{}, Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k), {==}) : {B.Then(Lk.Head.start(s4, n, s1), Lk.Parts.types(ps, B.Then(Lk.Head.table(n, a, s2), Lk.Parts.entries(ps, B.Then(Lk.Head.code(n, s0), Lk.Parts.code(ps, ts, t0, B.Then(_, Lk.Parts.names(ps, names, Nil{})))))))) == Lk.Module.of(Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k, ps, names, ts, t0) : List<&2, Word(8n)>}
+      %heads.around(Lk.Head.start(s4, n, s1), Lk.Head.table(n, a, s2), Lk.Head.code(n, s0), Lk.Head.names(k, z), ps, names, ts, t0) : {_ == Lk.Module.of(Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k, ps, names, ts, t0) : List<&2, Word(8n)>}
+      K.heads.eq(Word(8n), List.append(&2, Word(8n), Lk.Head.start(s4, n, s1), Lk.Parts.types(ps, List.append(&2, Word(8n), Lk.Head.table(n, a, s2), Lk.Parts.entries(ps, List.append(&2, Word(8n), Lk.Head.code(n, s0), Lk.Parts.code(ps, ts, t0, List.append(&2, Word(8n), Lk.Head.names(k, z), Lk.Parts.names(ps, names, Nil{})))))))), Lk.Module.of(Lk.Total{Lk.Sum{s0, s1, s2, s3, s4, s5, s6}, z}, n, a, k, ps, names, ts, t0), {==})
 
 def head.is(+qs: A.Pieces(), +h: A.Head, +j: U32, +x: Bs(), e: {A.Head.kind(h) == j : U32}, g: {Sp.Host.at(qs, A.Head.kind(h), 0) == x : Bs()}) -> {Sp.Host.at(qs, j, 0) == x : Bs()}:
   %e : {Sp.Host.at(qs, _, 0) == x : Bs()}

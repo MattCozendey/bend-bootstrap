@@ -216,12 +216,30 @@ def Fun(+ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +d
 def tree.sum(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, Nat.add(b, c)) == True{} : Bool}, g: {Nat.is_le(c, 330n) == True{} : Bool}) -> {Nat.is_le(a, Nat.add(b, 330n)) == True{} : Bool}:
   Li.lin([a, b, c], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{330n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{330n}}, {==}, (h, (g, {==})))
 
+# the load of the count is the same
+def load.same(+bs: List<&2, Fl.Block>) -> {Bs.Blocks.load(bs) == Load(bs) : Nat}:
+  {==}
+
+def load.fixed(+bs: List<&2, Fl.Block>, h: {Nat.is_le(Ws.Blocks.load(bs), 330n) == True{} : Bool}) -> {Nat.is_le(Bs.Blocks.load(bs), 330n) == True{} : Bool}:
+  %Equal.sym(Nat, Bs.Blocks.load(bs), Ws.Blocks.load(bs), load.same(bs)) : {Nat.is_le(_, 330n) == True{} : Bool}
+  h
+
+# the cost of its main block in the words of the count
+def tree.cost(+c: Cd.Code) -> {By.Main.cost(c, Bs.Main.know(True{}), 1n+Bs.Main.count(True{})) == By.Main.cost(c, Two(), 2n) : Nat}:
+  {==}
+
+# its blocks in the words of the count
+def tree.blocks(+ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code) -> {Fa.Flat.blocks(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k)) == Fa.Def.tree(ns, Cd.Def.fun{k, dead, c}) : List<&2, Fl.Block>}:
+  {==}
+
 # the tree side: the main block and the fixed ones
 def tree.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool) -> {Nat.is_le(Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)})), Nat.add(By.Main.cost(Def.fun(sg, k, v), Two(), 2n), 330n)) == True{} : Bool}:
-  +a = Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)}))
-  +b = By.Main.cost(Def.fun(sg, k, v), Two(), 2n)
-  +c = Ws.Blocks.load(Ws.Fixed.blocks(k))
-  tree.sum(a, b, c, Bs.count(Def.fun(sg, k, v), Sm.def.of(Nv.Sig.fun{1n}, sg, k, v), True{}, Nt.Home.def{Nt.Side.tree{}, k}, ns, Nt.Fn.tree(k), 4n, Ws.Fixed.blocks(k)), Ws.fixed(k))
+  +b = By.Main.cost(Def.fun(sg, k, v), Bs.Main.know(True{}), 1n+Bs.Main.count(True{}))
+  +c = Bs.Blocks.load(Ws.Fixed.blocks(k))
+  %tree.cost(Def.fun(sg, k, v)) : {Nat.is_le(Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)})), Nat.add(_, 330n)) == True{} : Bool}
+  %tree.blocks(ns, k, dead, Def.fun(sg, k, v)) : {Nat.is_le(Load(_), Nat.add(b, 330n)) == True{} : Bool}
+  %load.same(Fa.Flat.blocks(Fa.Code.flat(Def.fun(sg, k, v), Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k))) : {Nat.is_le(_, Nat.add(b, 330n)) == True{} : Bool}
+  tree.sum(Bs.Blocks.load(Fa.Flat.blocks(Fa.Code.flat(Def.fun(sg, k, v), Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k))), b, c, Bs.count(Def.fun(sg, k, v), Sm.def.of(Nv.Sig.fun{1n}, sg, k, v), True{}, Nt.Home.def{Nt.Side.tree{}, k}, ns, Nt.Fn.tree(k), 4n, Ws.Fixed.blocks(k)), load.fixed(Ws.Fixed.blocks(k), Ws.fixed(k)))
 
 def fun.some(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, qs), 15n) == True{} : Bool}, +some: {Nat.is_le(1n+List.length(&2, Bool, qs), Te.count(v)) == True{} : Bool}) -> {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, qs}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   +l = List.length(&2, Word(8n), k)
@@ -266,6 +284,9 @@ def fun.none(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>,
     fun.main(sg, k, v, False{}, Pc.Size.large{}), zero) : {Nat.is_le(Nat.add(q, f), m) == True{} : Bool}}
   Li.lin([j, f, m, a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{613n}, Li.Ex.mul{273n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{283n}, Li.Ex.mul{273n, Li.Ex.v{0n}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{330n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{2n}, {==}, (hf, (Ws.sides(ns, k, dead, Def.fun(sg, k, v), dead, qs, few), (tree.le(sg, nt, k, v, dead), {==}))))
 
+def rest.none(+r: Maybe<&2, List<&2, Bool>>, h: {Nil{} == Rest(r) : List<&2, Bool>}) -> {Nil{} == Rest(r) : List<&2, Bool>}:
+  h
+
 def fun.of(r: Maybe<&2, List<&2, Bool>>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, e: {Fc.Term.flags(v) == r : Maybe<&2, List<&2, Bool>>}) ->
   {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, Rest(r)}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   match r:
@@ -275,8 +296,10 @@ def fun.of(r: Maybe<&2, List<&2, Bool>>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.I
       fun.some(sg, ns, nt, k, T, v, dead, Fc.Flags.take(15n, ds), K.p2.fst({Nat.is_le(n, 15n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h),
         %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e) : {Nat.is_le(1n+n, Te.Flags.count(_)) == True{} : Bool}; K.p2.snd({Nat.is_le(n, 15n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h))
     case Some{Nil{}}:
+      %rest.none(Some{Nil{}}, {==}) : {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, _}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
       fun.none(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
     case None{}:
+      %rest.none(None{}, {==}) : {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, _}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
       fun.none(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
 
 def fun.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->
