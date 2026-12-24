@@ -11,6 +11,7 @@ import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
 import ./tab_nat.bend as W
+import ./tab_fuel.bend as Fu
 import ./tab_abs.bend as A
 import ./tab_syms.bend as S
 
@@ -77,6 +78,7 @@ def frs.ok(fs: List<&2, Dr.Fr>, +t: Dr.Tab, +mk: Dr.Mark, +b: Dr.Abs, +x: R.Cx, 
     case Con{Dr.Fr{+f, +vs, +mk0}, +rest}:
       cons.use(f, D.Syms.den(R.Cx.defs(x), r, vs), D.Frs.den(R.Cx.defs(x), r, rest, kf), z => FrsOut(Dr.Abs.frs(t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), x, env, r, hole, q, kf, z, Nat.add(cost(Con{Dr.Fr{f, vs, mk0}, rest}, R.Cx.defs(x), r), w)), hs, d,
         xs => js => +i => j => (%cost.con(f, vs, mk0, rest, R.Cx.defs(x), r, xs, w, i) : FrsOut(Dr.Abs.frs(t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), x, env, r, hole, q, kf, Con{Cd.Frame{f, xs}, js}, _);
+          %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(t, f, vs, mk0, rest, mk, b)) : FrsOut(_, x, env, r, hole, q, kf, Con{Cd.Frame{f, xs}, js}, Nat.add(cost(rest, R.Cx.defs(x), r), Nat.add(W.cost(xs), w)));
           frs.next(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), b2 => Dr.Abs.frs(t, rest, Dr.Mark.some{}, b2), f, mk, x, env, r, hole, q, Nat.add(W.cost(xs), w), Nat.add(cost(rest, R.Cx.defs(x), r), Nat.add(W.cost(xs), w)), kf, xs, js,
             S.syms.ok(Dr.Abs.fuel(), t, False{}, vs, b, x, env, r, hole, tk, q, w, xs, i, h),
             b2 => q2 => o => frs.ok(rest, t, Dr.Mark.some{}, b2, x, env, r, hole, tk, q2, Nat.add(W.cost(xs), w), kf, js, j, o))))

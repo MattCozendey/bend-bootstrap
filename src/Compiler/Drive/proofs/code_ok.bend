@@ -12,6 +12,7 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
+import ./tab_fuel.bend as Fu
 import ./act_spec.bend as A
 import ./code_kit.bend as Ki
 import ./code_st.bend as St
@@ -147,7 +148,7 @@ def miss.named(u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.C
   m: {Dr.St.made(Dr.St.topped(Dr.St{u, fs, t, o})) == Dr.Made.miss{i, g} : Dr.Made}) -> R.Named(r, i):
   match u:
     case Dr.Run.code{+c, +e}:
-      miss.code(c, e, fs, t, o, x, env, r, n, h, i, g, m)
+      miss.code(c, e, fs, t, o, x, env, r, n, h, i, g, (%Fu.top.is(c, e, fs, t, o) : {_ == Dr.Made.miss{i, g} : Dr.Made}; m))
     case Dr.Run.val{_}:
       no.miss(R.Named(r, i), i, g, m)
     case Dr.Run.app{_, _, _}:

@@ -10,6 +10,7 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
+import ./tab_fuel.bend as Fu
 import ./act_spec.bend as A
 import ./run_spec.bend as W
 import ./code_kit.bend as Ki
@@ -102,7 +103,7 @@ def made.ok(m: Dr.Made, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>,
     case Dr.Made.ok{+g, +as}:
       few.ok(Nat.is_le(List.length(&2, Fl.Atom, as), Dr.Jump.limit()), Dr.St{Dr.Run.code{c, e}, fs, t, o}, g, as, w, x, env, (r, (n, h)), Ou.leave.run(Dr.Run.code{c, e}, fs, t, o, x, env, r, n, h, g, as, q))
     case Dr.Made.miss{+i, +g}:
-      Ac.task.act(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n, h, i, code.miss(c, e, fs, t, o, x, env, r, n, h, i, g, q))
+      Ac.task.act(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n, h, i, code.miss(c, e, fs, t, o, x, env, r, n, h, i, g, (%Fu.top.is(c, e, fs, t, o) : {_ == Dr.Made.miss{i, g} : Dr.Made}; q)))
     case Dr.Made.no{}:
       on.ok(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, (r, (n, h)))
 
@@ -117,6 +118,7 @@ def recall.of(there: Bool, s: Dr.St, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.
     case True{} Dr.St{Dr.Run.code{+c, +e}, +fs, +t, +o}:
       (+r, q) = h
       (+n, +ok) = q
+      %Equal.sym(Dr.Acted, Dr.Recall.of(True{}, Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o}), w), Dr.Recall.made(Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})), Dr.St{Dr.Run.code{c, e}, fs, t, o}, w), Fu.recall.is(Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o}), w)) : Acted.right(_, x, env)
       made.ok(Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})), c, e, fs, t, o, w, x, env, r, n, ok, {==})
     case True{} Dr.St{Dr.Run.val{+y}, +fs, +t, +o}:
       on.ok(Dr.St{Dr.Run.val{y}, fs, t, o}, x, env, h)

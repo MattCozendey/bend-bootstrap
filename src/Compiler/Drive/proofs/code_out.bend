@@ -9,6 +9,7 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
+import ./tab_fuel.bend as Fu
 import ./act_spec.bend as A
 import ./code_st.bend as St
 import ./code_leave.bend as Le
@@ -33,6 +34,11 @@ def leave.if(few: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>,
     case True{}:
       j
     case False{}:
+      %Equal.sym(Maybe<&2, Dr.Act>, Dr.St.leave.if(False{}, Dr.St{Dr.Run.code{c, e}, fs, t, o}, g, as), Dr.St.box.of(Dr.Frs.count(Dr.St.frames(Dr.St{Dr.Run.code{c, e}, fs, t, o}), False{}, Nat.sub(Dr.Frs.room(), Dr.St.weight(Dr.St{Dr.Run.code{c, e}, fs, t, o}))), Dr.St{Dr.Run.code{c, e}, fs, t, o}), Fu.box.is(Dr.St{Dr.Run.code{c, e}, fs, t, o}, g, as)) : A.Maybe.right(_, x, env)
+      %Equal.sym(Nat, Dr.Frs.count(Dr.St.frames(Dr.St{Dr.Run.code{c, e}, fs, t, o}), False{}, Nat.sub(Dr.Frs.room(), Dr.St.weight(Dr.St{Dr.Run.code{c, e}, fs, t, o}))), Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e))), Fu.room.is(c, e, fs, t, o)) : A.Maybe.right(Dr.St.box.of(_, Dr.St{Dr.Run.code{c, e}, fs, t, o}), x, env)
+      %Equal.sym(Maybe<&2, Dr.Act>, Dr.St.box.of(Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e))), Dr.St{Dr.Run.code{c, e}, fs, t, o}), Dr.St.box.made(Dr.St.tpl(Dr.St.with(Dr.St{Dr.Run.code{c, e}, fs, t, o}, List.take(&2, Dr.Fr, Dr.St.frames(Dr.St{Dr.Run.code{c, e}, fs, t, o}), Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e))))), Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{})), Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e)))), Fu.box.of.is(Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e))), Dr.St{Dr.Run.code{c, e}, fs, t, o})) : A.Maybe.right(_, x, env)
+      %Equal.sym(Dr.St, Dr.St.with(Dr.St{Dr.Run.code{c, e}, fs, t, o}, List.take(&2, Dr.Fr, Dr.St.frames(Dr.St{Dr.Run.code{c, e}, fs, t, o}), Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e))))), Dr.St{Dr.Run.code{c, e}, List.take(&2, Dr.Fr, fs, Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e)))), t, o}, Fu.with.is(Dr.Run.code{c, e}, fs, t, o, Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e))))) : A.Maybe.right(Dr.St.box.made(Dr.St.tpl(_, Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{})), Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e)))), x, env)
+      %Equal.sym(Dr.Made, Dr.St.tpl(Dr.St{Dr.Run.code{c, e}, List.take(&2, Dr.Fr, fs, Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e)))), t, o}, Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{})), Dr.Go.tpl(t, Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{}), c, e, List.take(&2, Dr.Fr, fs, Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e)))), Dr.Mode.is_slow(o)), Fu.tpl.is(Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{}), c, e, List.take(&2, Dr.Fr, fs, Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e)))), t, o)) : A.Maybe.right(Dr.St.box.made(_, Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e)))), x, env)
       b(Dr.Frs.count(fs, False{}, Nat.sub(Dr.Frs.room(), Dr.Syms.weight(e))))
 
 # a state with the code c goes on in the block of its template g
@@ -48,7 +54,7 @@ def leave.run(u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx
   m: {Dr.St.made(Dr.St.topped(Dr.St{u, fs, t, o})) == Dr.Made.ok{g, as} : Dr.Made}) -> A.Maybe.right(Dr.St.leave(Dr.St{u, fs, t, o}, g, as), x, env):
   match u:
     case Dr.Run.code{+c, +e}:
-      leave.code(c, e, fs, t, o, x, env, r, n, h, g, as, m)
+      leave.code(c, e, fs, t, o, x, env, r, n, h, g, as, (%Fu.top.is(c, e, fs, t, o) : {_ == Dr.Made.ok{g, as} : Dr.Made}; m))
     case Dr.Run.val{+y}:
       no.ok(A.Maybe.right(Dr.St.leave(Dr.St{Dr.Run.val{y}, fs, t, o}, g, as), x, env), g, as, m)
     case Dr.Run.app{+d, +f, +y}:

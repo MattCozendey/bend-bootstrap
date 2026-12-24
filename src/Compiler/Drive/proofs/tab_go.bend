@@ -14,6 +14,7 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
+import ./tab_fuel.bend as Fu
 import ./tab_kit.bend as K
 import ./tab_less.bend as L
 import ./tab_names.bend as N
@@ -270,6 +271,9 @@ def first.le(+k: List<&2, Fl.Atom>, +as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Ato
         (%Equal.sym(Nat, n, List.length(&2, Fl.Atom, cs), en) : {Wi.size(List.take(&2, Fl.Atom, List.reverse(&2, Fl.Atom, List.append(&2, Fl.Atom, bs, cs)), _), E, env) == Wi.size(cs, E, env) : Nat}; Wi.first.size(bs, cs, E, env)))),
     W.le.trans(Wi.size(List.take(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as), n), E, env), Wi.size(k, E, env), W.cost(y0), Wi.within.size(List.take(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as), n), k, E, env, h), l))
 
+def env.is(+w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +n: Nat, +t: Dr.Tab, +sl: Bool, +as: List<&2, Fl.Atom>) -> {Dr.Tpl.env(Dr.Tpl{w, Dr.Body.go{c, e, fs, n}, t, sl}, as) == List.take(&2, Fl.Atom, as, n) : List<&2, Fl.Atom>}:
+  {==}
+
 # when no name is missing
 def go.full(+fs: List<&2, Dr.Fr>, +sn: List<&2, Dr.Seen>, +as: List<&2, Fl.Atom>, +t: Dr.Tab, +b: Dr.Abs, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +sl: Bool, +t0: Dr.Tab, +e0: List<&2, Dr.Sym>, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, +xs: Cd.Val, +y0: Cd.Val, +fc: Nat,
   +us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), ha: R.Atoms.are(R.Cx.env(x), env, List.reverse(&2, Fl.Atom, as), us, ys), ht: R.True(Ks.Val.are_terms(ys)), l2: W.Le(D.Held.size(ys), Nat.add(fc, held(b, x, env))), k: P.TabIs(t, T.Way.is_first(w), R.Cx.defs(x), us, ys, p),
@@ -277,10 +281,17 @@ def go.full(+fs: List<&2, Dr.Fr>, +sn: List<&2, Dr.Seen>, +as: List<&2, Fl.Atom>
   g: G.Grew(b, Dr.Abs{sn, as, t, None{}, True{}}, Lo(T.Way.is_first(w)), Hi(T.Way.is_first(w), Dr.Abs.count(b))), l0: W.Le(Wi.size(Dr.Env.atoms(t0, e0), R.Cx.env(x), env), W.cost(y0)), l3: W.Le(Nat.add(fc, Sp.Frames.words(gs)), Sp.Frames.words(hs))) ->
   T.Made.jumps(T.Made.kept(Dr.Made.ok{Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as)}, t0, e0), T.Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(y0, hs)):
   ((+bs, ea), (_, en)) = g
+  %Equal.sym(Dr.Made, T.Made.kept(Dr.Made.ok{Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as)}, t0, e0), T.Kept.if(Dr.Atoms.within(Dr.Tpl.env(Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as)), Dr.Env.atoms(t0, e0)), Dr.Made.ok{Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as)}), Fu.kept.is(Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as), t0, e0)) : T.Made.jumps(_, T.Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(y0, hs))
+  %Equal.sym(List<&2, Fl.Atom>, Dr.Tpl.env(Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as)), List.take(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as), Dr.Abs.count(b)), env.is(w, c, e, fs, Dr.Abs.count(b), t, sl, List.reverse(&2, Fl.Atom, as))) : T.Made.jumps(T.Kept.if(Dr.Atoms.within(_, Dr.Env.atoms(t0, e0)), Dr.Made.ok{Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as)}), T.Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(y0, hs))
   kept.if(Dr.Atoms.within(List.take(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as), Dr.Abs.count(b)), Dr.Env.atoms(t0, e0)), Dr.Made.ok{Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as)}, T.Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(y0, hs),
     m => go.at(w, c, e, fs, Dr.Abs.count(b), t, sl, List.reverse(&2, Fl.Atom, as), x, env, gs, hs, xs, us, ys, p, y0, held(b, x, env), fc, ha, ht, k, de, df,
       (%Equal.sym(List<&2, Dr.Sym>, G.Names(t, Lo(T.Way.is_first(w)), Hi(T.Way.is_first(w), Dr.Abs.count(b))), G.Names(Dr.Abs.tab(b), Lo(T.Way.is_first(w)), Hi(T.Way.is_first(w), Dr.Abs.count(b))), en) : Fi.Few(R.Cx.defs(x), p, _, held(b, x, env)); fw),
       first.le(Dr.Env.atoms(t0, e0), as, bs, G.atoms(b), Dr.Abs.count(b), R.Cx.env(x), env, y0, ea, count.of(b), m, l0), l2, l3))
+
+# a template with no name missing. All the parts are variables, so that nothing visits e0
+def made.is(+fs: List<&2, Dr.Fr>, +sn: List<&2, Dr.Seen>, +as: List<&2, Fl.Atom>, +t: Dr.Tab, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +n: Nat, +sl: Bool) ->
+  {Dr.Go.made(Dr.AbsFrs{fs, Dr.Abs{sn, as, t, None{}, True{}}}, w, c, e, n, sl) == Dr.Made.ok{Dr.Tpl{w, Dr.Body.go{c, e, fs, n}, t, sl}, List.reverse(&2, Fl.Atom, as)} : Dr.Made}:
+  {==}
 
 def go.made(a: Dr.AbsFrs, +b: Dr.Abs, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +sl: Bool, +t0: Dr.Tab, +e0: List<&2, Dr.Sym>, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), -q: Maybe<&2, D.Rho()>, +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, +xs: Cd.Val, +y0: Cd.Val, +fc: Nat,
   h: WholeOut(a, b, T.Way.is_first(w), x, env, r, q, gs, hs, xs, e, Nat.add(fc, held(b, x, env))),
@@ -290,6 +301,7 @@ def go.made(a: Dr.AbsFrs, +b: Dr.Abs, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.S
   match a:
     case Dr.AbsFrs{+fs, Dr.Abs{+sn, +as, +t, None{}, True{}}}:
       (+us, (+ys, ((ha, (ht, l2)), (+p, (_, (k, (_, (de, (df, (fw, lv)))))))))) = h
+      %Equal.sym(Dr.Made, Dr.Go.made(Dr.AbsFrs{fs, Dr.Abs{sn, as, t, None{}, True{}}}, w, c, e, Dr.Abs.count(b), sl), Dr.Made.ok{Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as)}, made.is(fs, sn, as, t, w, c, e, Dr.Abs.count(b), sl)) : T.Made.jumps(T.Made.kept(_, t0, e0), T.Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(y0, hs))
       go.full(fs, sn, as, t, b, w, c, e, sl, t0, e0, x, env, r, gs, hs, xs, y0, fc, us, ys, p, ha, ht, l2, k, de, df, fw, g(lv), l0, l3)
     case Dr.AbsFrs{_, Dr.Abs{_, _, _, Some{_}, True{}}}:
       (_, (_, (_, d))) = h
@@ -325,7 +337,8 @@ def go.env(a: Dr.AbsSyms, +t: Dr.Tab, +w: Fl.Way, +c: Cd.Code, +fs: List<&2, Dr.
 
 # the words of the values that K held, by those of the list that they make
 def env.size(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +e0: List<&2, Dr.Sym>, +ys: Cd.Val, h0: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)) -> W.Le(Wi.size(Dr.Env.atoms(t, e0), R.Cx.env(x), env), W.cost(ys)):
-  %Equal.sym(Nat, Wi.size(Dr.Env.atoms(t, e0), R.Cx.env(x), env), Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Wi.size.rev(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env)) : W.Le(_, W.cost(ys))
+  %Equal.sym(List<&2, Fl.Atom>, Dr.Env.atoms(t, e0), List.reverse(&2, Fl.Atom, Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start()))), Fu.atoms.is(t, e0)) : W.Le(Wi.size(_, R.Cx.env(x), env), W.cost(ys))
+  %Equal.sym(Nat, Wi.size(List.reverse(&2, Fl.Atom, Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start()))), R.Cx.env(x), env), Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Wi.size.rev(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env)) : W.Le(_, W.cost(ys))
   W.le.to(Wi.size(Dr.AbsSyms.atoms(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start())), R.Cx.env(x), env), Nat.add(W.cost(ys), 0n), W.cost(ys),
     atoms.size(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start()), x, env, r, False{}, Some{Nil{}}, ys, Nat.add(W.cost(ys), 0n),
       S.syms.ok(Dr.Abs.fuel(), t, False{}, e0, Dr.Abs.start(), x, env, r, False{}, h, Some{Nil{}}, 0n, ys, h0, M.start.none(x, env, r))), W.add.zero(W.cost(ys)))
@@ -339,4 +352,6 @@ def go.any(+n: Nat, +t: Dr.Tab, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +
 
 def T.go.ok(t, x, env, r, h, w, c, e, xs, he, sl, fs, gs, hs, hf, e0, ys, h0):
   +tk = {h : R.TabOk(t, x, env, r)}
+  %Equal.sym(Dr.Made, Dr.Go.tpl(t, w, T.Way.abs(w), c, e, fs, sl), Dr.Go.made.env(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e, T.Way.abs(w)), t, w, c, fs, sl), Fu.go.is(t, w, T.Way.abs(w), c, e, fs, sl)) :
+    T.Made.jumps(T.Made.kept(_, t, e0), T.Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs))
   go.any(Dr.Abs.fuel(), t, w, c, e, fs, sl, e0, x, env, r, tk, gs, hs, xs, ys, he, hf, env.size(t, x, env, r, tk, e0, ys, h0))
