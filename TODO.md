@@ -50,7 +50,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
-| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** arrays of plain numbers are flat and proven (PR #14); "What is left of item 1" below has the rest | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
+| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** arrays of plain numbers, and of rows of up to 8 plain numbers, are flat and proven; "What is left of item 1" below has the rest | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
 | 2 | **The solver in its final shape:** a new solver on the store of 1.1, built beside the old one; tactics under the Solver Contract, the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2), and the type of each node for the front end | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, and the yardstick of 1.7 is met | the statements of new laws |
 | 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver | its book means the same as the one of `bend -o` (1.4), and an edit of one def works on that def alone | what the law of a front end says |
 | 4 | **Prove the solver** from end to end | `Law.Meets` and the Lean laws of section 4 are proven and frozen | approve the statements |
@@ -63,37 +63,37 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 What "Done when" names is a proposal until the owner approves it as a check.
 
-**Item 1, what is done** (2026-12-24, PR #14):
+**Item 1, what is done** (2026-12-24, PR #14 and the one after it):
 
-- **An array of plain numbers is flat,** in a second memory of the module. A read, and a write to the newest version, take one step each and not one for each level of the tree. All other arrays are trees, as before.
+- **An array of plain numbers is flat,** in a second memory of the module. A read, and a write to the newest version, take one step each and not one for each level of the tree.
+- **An array of rows is flat too:** a row is a constructor of at most 8 fields that are all plain numbers, such as `TermRow`, `LabelRow` and `DefRow`. All other arrays are trees, as before.
 - **It is right for every program,** also one that nobody has checked. A write keeps what it replaced, so an older version of the array still reads its own values. It needs no bit for a shared value.
 - **No frozen law changed.** The kernel accepts all of `src/main.bend` with no cache, and `src/main.wasm` is the new binary.
 - **How it works,** and what makes a proof about it slow: `src/Compiler/Runtime/proofs/HANDOFF.arrays.txt`.
 
-**The numbers.** The trial of the store (`src/Solver/Store/bench/`, 20,000 small defs), the least of 3 to 5 runs, in a cloud container on 2026-12-24. The noise is about 10%. "Prototype" has no proofs, and is the commit `3768cf42` of the branch `claude/flat-arrays-prototype`.
+**The numbers.** The trial of the store (`src/Solver/Store/bench/`, 20,000 small defs), the least of 3 to 6 runs, in a cloud container on 2026-12-24. The noise is about 10%. "Prototype" has no proofs, and is the commit `3768cf42` of the branch `claude/flat-arrays-prototype`. The last two columns were measured in the same minutes; the first two earlier, on another run of the container.
 
-| | Backend before | Proven now | Prototype |
-| --- | --- | --- | --- |
-| Open the book | 1448 ms | 603 ms | 226 ms |
-| All phases | 1587 ms | 705 ms | 265 ms |
-| Memory, both memories together | 129 MiB | 145 MiB | 73 MiB |
+| | Before flat arrays | Prototype | Plain numbers flat (PR #14) | Rows flat too |
+| --- | --- | --- | --- | --- |
+| Open the book | 1448 ms | 226 ms | 646 ms | 391 ms |
+| All phases | 1587 ms | 265 ms | 827 ms | 467 ms |
+| Memory, both memories together | 129 MiB | 73 MiB | 145 MiB | 169 MiB |
+
+With 100,000 defs (one run), the open went from 4013 to 2278 ms, and the memory at the end from 617 to 705 MiB.
 
 One program that uses arrays heavily, a reader of real books for the store, got 8 to 10 times faster (3338 to 397 ms on the book `bench`). Compile time is the same as before: the compiler hardly uses arrays.
 
-**What is left of item 1,** in the proposed order:
+**What is left of item 1,** in the proposed order. The speed that was lost before the proofs of PR #14 (355 ms to about 600 ms for the open) did not come back when the old commit was measured again, so its cause is not known; with rows the open takes about 390 ms.
 
 1. **Free the memory of dead arrays.** Nothing frees it today. When it is full, new arrays are trees: right, but slow. So a long session gets slower with time, and needs too much memory. Idea, not tried: after a full collection the live words lie in one row, so one pass over them finds the last block that is still used, and the free room starts after it. That pass is a function of its own, so the proofs of the collector can stay.
-2. **Find the speed that was lost before the proofs.** The commit `a66374df` (same layout, no proofs) opened the trial's book in about 355 ms; an hour later, and in the proven version, it takes 600 to 660 ms. The proofs did not cost this. The cause is in what changed in `src/Compiler/Runtime/impl.bend` and `src/Compiler/Select/impl.bend` after that commit, about 230 lines.
-3. **Rows of a few numbers as flat arrays.** Most tables of the store hold rows (`TermRow`, `LabelRow`, `DefRow`), and those are trees still. The prototype has them flat.
-4. **Fewer words for each element.** An element takes 5 words of 8 bytes, with its mark and the room for its versions. This is why the memory did not get smaller.
-5. **One step for a whole read or write.** Today it is a chain of calls (`Array.get`, its size, and the search for the place).
-6. **Writes in place for one owner, and loops that know the shape of a record.** The prototype has both.
-7. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
+2. **Fewer words for each element.** An element of r fields takes 3 + 2r words of 8 bytes, with its mark and the room for its versions. This is why the memory grew. Tried, not taken: room for half as many versions gave 96 MiB of arrays in place of 120, and took about 5% more time.
+3. **One step for a whole read or write.** Today it is a chain of calls (`Array.get`, its size, and the search for the place). They are about 17% of the time of the trial, so the gain is less than that.
+4. **Writes in place for one owner, and loops that know the shape of a record.** The prototype has both.
+5. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
 
 **How to measure a change of the compiler:**
 
 - **To build a changed compiler** without the proofs: `src/Compiler/tests/compile.bend` is the compiler as a program. Make its book with `bend -o` and `book.ts`, as the top of `src/Solver/Store/bench/trial.ts` says for the trial. With `src/Compiler/tests/host.ts`, `src/main.wasm` compiles that book, and the result compiles it again. This second module then compiles the trial's book.
-- **The trial counts one memory only.** `trial.ts` reads `memory`; a module now has `flat` too. Add its size, or the number is too low.
 - **Measure both modules the same way,** in the same minute, the least of five runs.
 - **The phases after the open are too short** for this method: `trial.bend` needs an input for more edits, and you may change it for that.
 - **Full proof, about 10 minutes and 8 GB:** `FRESH=1 bun src/selfhost.ts WORK`. It also builds `src/main.wasm`.
@@ -101,7 +101,7 @@ One program that uses arrays heavily, a reader of real books for the store, got 
 **What the first prototypes showed** (2026-12-23), and still counts for the points above:
 
 - **Trees with functions of the runtime,** and no flat memory, gave half of the time (1571 to 779 ms) and 81 MiB.
-- **The cost of a def stays level** with flat arrays: 14.0 µs with 20,000 defs, 14.8 µs with 100,000. This is the prototype; the proven version is not measured at that size.
+- **The cost of a def stays level** with flat arrays: 14.0 µs with 20,000 defs, 14.8 µs with 100,000. This is the prototype.
 - **A write in place to an array with pointers in it is the hard part.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. It would need a list of the arrays that were written. Plain numbers have no such problem.
 
 **Why items 5 to 10 are in this order:** 5 needs the solver and the front end; 6 needs 5; 7 needs 6; 8 needs the proofs of 4. Items 9 and 10 come last because the goal at the top of this file needs all the others first.
@@ -336,7 +336,7 @@ How it was measured: each benchmark got a `main` of README 1.3 that does not rea
 - [ ] **Calls on the machine's stack.** The owner said yes to the full version. Written by hand: 2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore; an estimate of 8 to 13% of a compile; modules 10 to 15% larger (estimate). Find out first why JavaScriptCore gains less. The law `layout` has only 128 words of room. (`handover/stack.md`)
 - [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
 - [ ] **Update in place what has one owner.** One test gave about 4 to 5 times for updates of a table. A bit in the pointer says that a value is shared (1.2). It changes the runtime's inner proofs.
-- [ ] **Arrays.** Those of plain numbers are flat and proven (PR #14). Left: see "What is left of item 1" in section 1. Measure `editdist` again: it was 540 times slower than the untrusted C, which writes an array in place.
+- [ ] **Arrays.** Those of plain numbers, and of rows of them, are flat and proven. Left: see "What is left of item 1" in section 1. Measure `editdist` again: it was 540 times slower than the untrusted C, which writes an array in place.
 - [ ] **The longest pause** is one full collection. Each module has the collector that the backend has. The only number is from the backend in a session: one collection moves 5.5 million words, in the most expensive edit of a book of 11,690 defs. No time is known for a module. No design yet.
 - [ ] **Floats and SIMD.** Not measured: no program with `F32` went through the backend.
 - More ideas for the speed of a module are under "Tentative": a self-call as a loop, and loops that build a list in order.

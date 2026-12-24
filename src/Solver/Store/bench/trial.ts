@@ -20,11 +20,14 @@ import { readFileSync } from "node:fs";
 // what the module exports to its host
 type Exports = {
   readonly memory: WebAssembly.Memory;
+  // the memory of arrays
+  readonly flat: WebAssembly.Memory;
   readonly alloc: (size: number) => number;
   readonly run: (at: number, size: number) => number;
 };
 
-type Run = { readonly ms: number; readonly mib: number };
+// flat: the part of mib that is the memory of arrays
+type Run = { readonly ms: number; readonly mib: number; readonly flat: number };
 
 type Row = Run & { readonly name: string };
 
@@ -50,7 +53,7 @@ const MIB = 2 ** 20;
 const getRun = (module: WebAssembly.Module, defs: number, phase: number, bits: number): Run => {
   Bun.gc(true);
   const start = performance.now();
-  const { memory, alloc, run } = new WebAssembly.Instance(module).exports as Exports;
+  const { memory, flat, alloc, run } = new WebAssembly.Instance(module).exports as Exports;
   const at = alloc(5) >>> 0;
   const input = new DataView(memory.buffer, at, 5);
   input.setUint32(0, defs, true);
@@ -63,7 +66,8 @@ const getRun = (module: WebAssembly.Module, defs: number, phase: number, bits: n
   const output = new DataView(memory.buffer, from, size);
   const got = output.getUint32(BITS_AT, true);
   if (output.getUint32(0, true) !== 1 || got !== bits) throw Error(`phase ${phase}: the checks give ${got}, not ${bits}`);
-  return { ms, mib: memory.buffer.byteLength / MIB };
+  const flatMib = flat.buffer.byteLength / MIB;
+  return { ms, mib: memory.buffer.byteLength / MIB + flatMib, flat: flatMib };
 };
 
 // side effects
@@ -77,9 +81,14 @@ const rounds = Array.from({ length: 1 + Number(runs) }, () =>
 ).slice(1);
 const rows: readonly Row[] = PHASES.map(({ name }, phase) => {
   const all = rounds.flatMap((round) => round[phase] ?? []);
-  return { name, ms: Math.min(...all.map(({ ms }) => ms)), mib: Math.max(...all.map(({ mib }) => mib)) };
+  return {
+    name,
+    ms: Math.min(...all.map(({ ms }) => ms)),
+    mib: Math.max(...all.map(({ mib }) => mib)),
+    flat: Math.max(...all.map(({ flat }) => flat)),
+  };
 });
 console.log(`${defs} defs, the least of ${runs} runs; every check passes`);
-rows.forEach(({ name, ms, mib }) =>
-  console.log(`up to: ${name.padEnd(28)}${ms.toFixed(1).padStart(8)} ms${mib.toFixed(1).padStart(8)} MiB`),
+rows.forEach(({ name, ms, mib, flat }) =>
+  console.log(`up to: ${name.padEnd(28)}${ms.toFixed(1).padStart(8)} ms${mib.toFixed(1).padStart(8)} MiB, ${flat.toFixed(1)} of them for arrays`),
 );
