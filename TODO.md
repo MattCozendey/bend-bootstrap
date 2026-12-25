@@ -239,7 +239,7 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 - A question before the whole book was there, and then the rest of the book, let a check write over the rows of the book.
 - After 2^31 checks in one session, old entries of the tables would count as new.
 
-**`Law.Book` needs other words, and the owner's word for them.** Its premise is a function that gives the answer for each index, and Bend lets a proof use a function once, so only for one index. The same premise as a list of the answers means the same and can be used. `Law.Book` stays as it is; the version with the list is proven beside it under its own name. The Lean statements do not change.
+**`Law.Book` takes a list of the answers** (the owner agreed, 2026-12-25). Its premise was a function that gives the answer for each index, and Bend lets a proof use a function once, so only for one index. The conclusion is the same, and so are `Law.Def` and the Lean statements.
 
 **The order:**
 
