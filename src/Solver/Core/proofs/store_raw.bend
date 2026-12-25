@@ -56,7 +56,7 @@ def raw_some(
     case Ch.Got.some{nz2, in, km, lm, nw, ol}:
       Raw{
         w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, U32.sub(left, 1), v}, i, {==}, Gr.fewer(c, w, rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v, ok, U32.sub(left, 1), Mk.pred_le(left, nz), Mk.dead_nz(left, U32.is_zero(U32.sub(left, 1)), nz)),
-        St.Later{Mg.Ext.same{{==}}, St.kept(U32.is_zero(left), U32.is_zero(U32.sub(left, 1)), Mk.dead_nz(left, U32.is_zero(U32.sub(left, 1)), nz)), {==}, {==}}, ol,
+        St.Later{Mg.Ext.same{{==}}, St.kept(U32.is_zero(left), U32.is_zero(U32.sub(left, 1)), Mk.dead_nz(left, U32.is_zero(U32.sub(left, 1)), nz)), {==}, {==}, {==}}, ol,
         Gave.yes{
           nz2, in, Equal.trans(U32, S.Ref.kind(i), U32.shrn(m, 27n), k, Equal.sym(U32, U32.shrn(m, 27n), S.Ref.kind(i), km), ek),
           (%el : {S.Ref.loose(i) == U32.min(_, 3) : U32}; lm), nw}}
@@ -147,7 +147,7 @@ def raw_row(
   %Equal.sym(Array<S.Row>, Array.set(S.Row, Ar.arr(S.Row, rows), U.U(1n+Kp.Len(w)), y), Ar.arr(S.Row, P.With(S.Row, rows, U.U(1n+Kp.Len(w)), y)), P.set_is(S.Row, rows, U.U(1n+Kp.Len(w)), y)) : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Finder.grow(full, _, Array.set(S.Head, Ar.arr(S.Head, heads), h, x), mask, Ar.arr(S.Weak, weak), U32.inc(U.U(1n+Kp.Len(w))), g, new, U32.sub(left, 1), St.wo(v), t), m, k, l, a, b, c3>
   %Equal.sym(Array<S.Head>, Array.set(S.Head, Ar.arr(S.Head, heads), h, x), Ar.arr(S.Head, P.With(S.Head, heads, h, x)), P.set_is(S.Head, heads, h, x)) : Raw<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, S.Finder.grow(full, Ar.arr(S.Row, P.With(S.Row, rows, U.U(1n+Kp.Len(w)), y)), _, mask, Ar.arr(S.Weak, weak), U32.inc(U.U(1n+Kp.Len(w))), g, new, U32.sub(left, 1), St.wo(v), t), m, k, l, a, b, c3>
   grown_raw(c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, w2, St.M{P.With(S.Row, rows, U.U(1n+Kp.Len(w)), S.Row{m, a, b, c3, first}), P.With(S.Head, heads, h, S.Head{g, t}), mask, weak, U32.inc(U.U(1n+Kp.Len(w))), g, new, U32.sub(left, 1), v}, S.Finder.grow(full, Ar.arr(S.Row, P.With(S.Row, rows, U.U(1n+Kp.Len(w)), y)), Ar.arr(S.Head, P.With(S.Head, heads, h, x)), mask, Ar.arr(S.Weak, weak), U32.inc(U.U(1n+Kp.Len(w))), g, new, U32.sub(left, 1), St.wo(v), t), t,
-    St.Later{Mg.Ext.more{Mg.Ent{U.U(1n+Kp.Len(w)), m, a, b, c3}, w, Mg.Ext.same{{==}}, {==}}, St.kept(U32.is_zero(left), U32.is_zero(U32.sub(left, 1)), Mk.dead_nz(left, U32.is_zero(U32.sub(left, 1)), nz)), {==}, {==}},
+    St.Later{Mg.Ext.more{Mg.Ent{U.U(1n+Kp.Len(w)), m, a, b, c3}, w, Mg.Ext.same{{==}}, {==}}, St.kept(U32.is_zero(left), U32.is_zero(U32.sub(left, 1)), Mk.dead_nz(left, U32.is_zero(U32.sub(left, 1)), nz)), {==}, {==}, {==}},
     Gr.grow_ok(c, w2, P.With(S.Row, rows, U.U(1n+Kp.Len(w)), y), P.With(S.Head, heads, h, x), mask, weak, U32.inc(U.U(1n+Kp.Len(w))), g, new, U32.sub(left, 1), v, t, ok2, full, Mk.full_small(U32.is_eq(mask, S.Mask.small()), U32.is_eq(U32.and(U.U(1n+Kp.Len(w)), 8191), 8191)),
       len_ext(St.Ctx.w0(c), w, ext_ok(c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, ok))),
     m, k, l, a, b, c3, ek, el, gt, nz3)
@@ -239,7 +239,7 @@ def raw_dead(
   +dd = Mk.or_true(Bool.not(U32.is_zero(left)))
   Raw{
     w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, 0, v}, S.RFL(), {==}, Gr.fewer(c, w, rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v, ok, 0, K.le.of_zero(U32.to_nat(left)), dd),
-    St.Later{Mg.Ext.same{{==}}, St.Kept.none{{==}}, {==}, {==}}, older_rfl(c, Mk.knows(c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, ok)), Gave.dead{{==}, {==}}}
+    St.Later{Mg.Ext.same{{==}}, St.Kept.none{{==}}, {==}, {==}, {==}}, older_rfl(c, Mk.knows(c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}, ok)), Gave.dead{{==}, {==}}}
 
 def raw_go(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +g: U32, +new: U32, +left: U32, +v: St.World, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>, z: Bool, +nz: {U32.is_zero(left) == z : Bool}, far: Bool, +m: U32, +a: U32, +b: U32, +c3: U32, +k: U32, +l: U32,

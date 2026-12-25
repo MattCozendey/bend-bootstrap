@@ -218,10 +218,10 @@ type WeakGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T: Bk.Term, -r: S.St & U32> is 
 type Kept<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St> is Data:
   Kept{
     m2: St.M, e: {r == St.st(m2) : S.St}, ok: St.Ok<c, w, m2>, el: {St.M.left(m) == St.M.left(m2) : U32},
-    em: {St.World.mark(St.M.w(m2)) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(St.M.w(m2)) == St.World.open(St.M.w(m)) : Bool}}
+    em: {St.World.mark(St.M.w(m2)) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(St.M.w(m2)) == St.World.open(St.M.w(m)) : Bool}, ed: {St.World.defs(St.M.w(m2)) == St.World.defs(St.M.w(m)) : Ar.Tree<S.Def>}}
 
-def same_later(-w: Mg.Rows, +m: St.M, -m2: St.M, el: {St.M.left(m) == St.M.left(m2) : U32}, em: {St.World.mark(St.M.w(m2)) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(St.M.w(m2)) == St.World.open(St.M.w(m)) : Bool}) -> St.Later<w, m, w, m2>:
-  St.Later{Mg.Ext.same{{==}}, St.Kept.same{(%el : {U32.is_zero(_) == U32.is_zero(St.M.left(m)) : Bool}; {==})}, em, eo}
+def same_later(-w: Mg.Rows, +m: St.M, -m2: St.M, el: {St.M.left(m) == St.M.left(m2) : U32}, em: {St.World.mark(St.M.w(m2)) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(St.M.w(m2)) == St.World.open(St.M.w(m)) : Bool}, ed: {St.World.defs(St.M.w(m2)) == St.World.defs(St.M.w(m)) : Ar.Tree<S.Def>}) -> St.Later<w, m, w, m2>:
+  St.Later{Mg.Ext.same{{==}}, St.Kept.same{(%el : {U32.is_zero(_) == U32.is_zero(St.M.left(m)) : Bool}; {==})}, em, eo, ed}
 
 def hit_no(b: Bool, +g2: U32, +g: U32, +t: U32, +t2: U32, -r: U32, e: {U32.is_zero(U32.or(U32.xor(g, g2), U32.xor(t, t2))) == b : Bool}, no: {g == g2 : U32} -> Empty) -> {Bool.pick(U32, b, r, 0) == 0 : U32}:
   match b:
@@ -274,7 +274,7 @@ def weak_keep(
                 weak_all(c, w, g, m1, m2, weak, {==}, ok_weak(c, w, m1, ok)),
                 St.WeakOk.now{t, r, {==}, T, R, pt, pr, may_same(m1, m2, MF.Run<St.Ctx.ds(c), T, R>, {==}, q), tr}),
               e => zw => Kt.ft(None(weak2), Equal.trans(Bool, True{}, St.Ctx.checks(c), False{}, Equal.sym(Bool, St.Ctx.checks(c), True{}, hc), e))),
-            {==}, {==}, {==}}
+            {==}, {==}, {==}, {==}}
 
 # Defs
 # ----
@@ -358,7 +358,7 @@ def logged_world(
 type Logged<
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, -r: S.World> is Data:
   Logged{x: St.World, e: {r == St.wo(x) : S.World}, ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}>,
-    em: {St.World.mark(x) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(x) == St.World.open(St.M.w(m)) : Bool}}
+    em: {St.World.mark(x) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(x) == St.World.open(St.M.w(m)) : Bool}, ed: {St.World.defs(x) == St.World.defs(St.M.w(m)) : Ar.Tree<S.Def>}}
 
 def log_if(
   -c: St.Ctx, -w: Mg.Rows, old: Bool, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
@@ -368,7 +368,7 @@ def log_if(
   E.Log.if(old, Ar.arr(U32, seen), Ar.arr(U32, log), logged, k, turn, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), mark, open)>:
   match old:
     case True{}:
-      Logged{St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}, {==}, ok, {==}, {==}}
+      Logged{St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}, {==}, ok, {==}, {==}, {==}}
     case False{}:
       +seen2 = P.With(U32, seen, k, turn)
       +log2 = P.With(U32, log, logged, k)
@@ -381,7 +381,7 @@ def log_if(
          {==}),
         touch(c, w, rows, heads, mask, weak, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, open, seen2, log2, logged2, ok,
           weak_all(c, w, g, m1, m2, weak, {==}, ok_weak(c, w, m1, ok)), e => zw => zw),
-        {==}, {==}}
+        {==}, {==}, {==}}
 
 # What a def gives
 # ----------------
@@ -408,11 +408,11 @@ def viewed_log(
   E.Got{S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, r},
     Bool.pick(U32, body, Bool.pick(U32, Bool.and(Bool.not(open), U32.is_eq(U32.and(f, 1), 1)), 0, v), ty), U32.shr(f)}>:
   match l:
-    case Logged{+x, e, ok, em, eo}:
+    case Logged{+x, e, ok, em, eo, ed}:
       Viewed{S.Def{i, ty, v, f}, d, St.M{rows, heads, mask, weak, n, g, new, left, x}, open,
         Equal.cong(S.World, E.Got, a => E.Got{S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, a},
           Bool.pick(U32, body, Bool.pick(U32, Bool.and(Bool.not(open), U32.is_eq(U32.and(f, 1), 1)), 0, v), ty), U32.shr(f)}, r, St.wo(x), e),
-        ok, same_later(w, St.M{rows, heads, mask, weak, n, g, new, left, x0}, St.M{rows, heads, mask, weak, n, g, new, left, x}, {==}, em, eo)}
+        ok, same_later(w, St.M{rows, heads, mask, weak, n, g, new, left, x0}, St.M{rows, heads, mask, weak, n, g, new, left, x}, {==}, em, eo, ed)}
 
 def viewed_at(
   -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
