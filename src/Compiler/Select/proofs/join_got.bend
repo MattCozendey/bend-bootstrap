@@ -555,10 +555,14 @@ def first.of(o: Maybe<&2, Fl.Op>, +ks: List<&2, Sl.Known>, +z: Fl.Atom, +i: Nat,
     case None{}:
       K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
 
-def fine.go(+z: Fl.Atom, +i: Nat, +j: Nat, +g: Fl.Val, +ks: List<&2, Sl.Known>, k: Y.Knowns(ks, g), h: E.T(Sl.Op.is_first(Sl.Known.at(ks, z), Fl.Atom.loc{i}, Fl.Atom.loc{j}, ks)), a: U32.at(j, g), b: U32.at(i, g)) -> Fine(Fl.Atom.loc{j}, Fl.Atom.loc{i}, z, g):
-  (+x, +p) = a
-  (+y, +q) = b
+def fine.of(+z: Fl.Atom, +i: Nat, +j: Nat, +g: Fl.Val, +ks: List<&2, Sl.Known>, k: Y.Knowns(ks, g), h: E.T(Sl.Op.is_first(Sl.Known.at(ks, z), Fl.Atom.loc{i}, Fl.Atom.loc{j}, ks)), +x: U32, +y: U32,
+  +p: {Fl.Val.at(g, j) == Some{Fl.Val.u32{x}} : E.Mv()}, +q: {Fl.Val.at(g, i) == Some{Fl.Val.u32{y}} : E.Mv()}) -> Fine(Fl.Atom.loc{j}, Fl.Atom.loc{i}, z, g):
   (x, (y, (p, (q, first.of(Sl.Known.at(ks, z), ks, z, i, j, g, x, y, k, {==}, p, q, h)))))
+
+def fine.go(+z: Fl.Atom, +i: Nat, +j: Nat, +g: Fl.Val, +ks: List<&2, Sl.Known>, k: Y.Knowns(ks, g), h: E.T(Sl.Op.is_first(Sl.Known.at(ks, z), Fl.Atom.loc{i}, Fl.Atom.loc{j}, ks)), a: U32.at(j, g), b: U32.at(i, g)) -> Fine(Fl.Atom.loc{j}, Fl.Atom.loc{i}, z, g):
+  (+x, p) = a
+  (+y, q) = b
+  fine.of(z, i, j, g, ks, k, h, x, y, p, q)
 
 # LAW: the arguments are what the join looks for
 def fine(n: Fl.Atom, i: Fl.Atom, +z: Fl.Atom, +g: Fl.Val, +ks: List<&2, Sl.Known>, +k: Y.Knowns(ks, g), +h: E.T(Sl.Args.are_fine(n, i, z, ks))) -> Fine(n, i, z, g):

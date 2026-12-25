@@ -1233,16 +1233,17 @@ def Frame.code(b: Maybe<&2, Fl.Block>, n: Nat) -> Maybe<&2, Fl.Code>:
 def Sym.pair(a: Fl.Atom, b: Fl.Atom) -> Sym:
   Sym.ctor{Name.tuple(), [a, b]}
 
-def Next.code(x: Next, +n: Nat, +m: Fl.Code, go: Known -> Sym -> Nat -> Fl.Code) -> Fl.Code:
+# go gets what is known of the new levels
+def Next.code(x: Next, +n: Nat, +m: Fl.Code, go: List<&2, Known> -> Sym -> Nat -> Fl.Code) -> Fl.Code:
   match x:
     case Next.jump{}:
       m
     case Next.size{+a}:
-      Fl.Code.len{a, go(Known.u32{n}, Sym.pair(a, Loc(n)), 1n+n), m}
+      Fl.Code.len{a, go([Known.u32{n}], Sym.pair(a, Loc(n)), 1n+n), m}
     case Next.get{+a, k, i}:
-      Fl.Code.at{a, k, i, go(Known.u32{1n+n}, Sym.pair(a, Loc(n)), 1n+n), m}
+      Fl.Code.at{a, k, i, go(Nil{}, Sym.pair(a, Loc(n)), 1n+n), m}
     case Next.set{+a, +k, +i, v}:
-      Fl.Code.at{a, k, i, Fl.Code.put{a, k, i, v, go(Known.u32{2n+n}, Sym.pair(Loc(1n+n), Loc(n)), 2n+n), m}, m}
+      Fl.Code.at{a, k, i, Fl.Code.put{a, k, i, v, go(Nil{}, Sym.pair(Loc(1n+n), Loc(n)), 2n+n), m}, m}
 
 def Ret.code(c: Maybe<&2, Fl.Code>, old: Fl.Code, go: Fl.Code -> Fl.Code) -> Fl.Code:
   match c:
@@ -1354,7 +1355,7 @@ def Code.join(z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sym>, +ks: List<&2, Kn
       Got.code(Gots.of(as, env, n), bs => m => Helds.code(ws, Fl.Code.jump{f, bs}))
     case 1n+p Fl.Code.jump{+f, as}:
       Got.code(Gots.of(as, env, n), +bs => +m => Next.code(Next.of(Walk.at(Block.at(all, f, h), h, all), bs, ks), m, Helds.code(ws, Fl.Code.jump{f, bs}),
-        k => s => +i => Code.join(p, Fl.Code.ret{Loc(0n)}, i, [s], Con{k, ks}, ws, h, all)))
+        js => s => +i => Code.join(p, Fl.Code.ret{Loc(0n)}, i, [s], List.append(&2, Known, js, ks), ws, h, all)))
     case _ Fl.Code.eval{a}:
       Got.code(Gots.of([a], env, n), +as => m => Helds.code(ws, Fl.Code.eval{Atoms.nth(as, 0n)}))
     case _ Fl.Code.app{d, f, x}:
