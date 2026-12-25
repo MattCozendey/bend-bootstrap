@@ -10,14 +10,15 @@ import ./meaning.bend as Mg
 import ./known_terms.bend as K
 import ./array.bend as Ar
 import ./state.bend as St
+import ./store_two.bend as Tw
 import ./store_mat.bend as Ma
 import ./store_suc.bend as Uc
+import ./store_ops.bend as Op
 import ./store_bits.bend as B
 import ./store_fill.bend as Fi
 import ./store_grow.bend as Gr
 import ./store_is.bend as Si
-import ./store_two.bend as Tw
-import ./store_ops.bend as Op
+import ./store_name.bend as Nm
 import ./store_labels.bend as La
 import ./store_mk.bend as Mk
 import ./store_parts.bend as Pr
@@ -76,6 +77,10 @@ type Leafed<-c: St.Ctx, -t: U32, -T: Bk.Term> is Data:
 # numbers of names that differ are of names that differ
 def name_ne(-c: St.Ctx, no: St.NamesOk<St.Ctx.N(c)>, +i: U32, +j: U32, hi: {Mg.Names.has(St.Ctx.N(c), i) == True{} : Bool}, hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, h: {Mg.Names.get(St.Ctx.N(c), i) == Mg.Names.get(St.Ctx.N(c), j) : Mg.Name}) -> {i == j : U32}:
   Si.differ(St.Ctx.N(c), no, i, j, hi, hj, h)
+
+# the number of a name has 24 bits, for the table of the defs has a place for each
+def name_small(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, +k: U32, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}) -> {U32.is_lt(k, 16777216) == True{} : Bool}:
+  Nm.name_small(c, w, m, ok, k, hk)
 
 # Steps
 # -----

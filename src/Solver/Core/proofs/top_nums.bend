@@ -12,6 +12,7 @@ import ../../../Compiler/shared/wasm/index.bend as Ix
 import ./array.bend as Ar
 import ./places.bend as P
 import ./state.bend as St
+import ./store_loose.bend as Lo
 
 # Numbers of 32 bits as naturals, for the top of the proof
 # ========================================================
@@ -337,3 +338,67 @@ def index_is(+d: U32, +m: U32, +n: Nat, +i: U32, +j: Nat, em: {U32.add(d, 1) == 
         Equal.trans(U32, U32.sub(U32.add(i, m), m), U32.sub(U32.add(U.U(j), m), m), U.U(j),
           Equal.cong(U32, U32, z => U32.sub(z, m), U32.add(i, m), U32.add(U.U(j), m), Equal.sym(U32, U32.add(U.U(j), m), U32.add(i, m), e)), add_sub(U.U(j), m)))),
     nat_u(j, hj))
+
+# The sizes of a book
+# -------------------
+
+def size_top(x: U32) -> {Nat.is_le(U32.to_nat(U32.min(x, 24)), 24n) == True{} : Bool}:
+  min_le(x, 24)
+
+def low_min(b: Bool, +x: Word(32n), h: {Nat.is_le(13n, U32.to_nat(U32{x})) == True{} : Bool}, e: {U32.is_lt(U32{x}, 24) == b : Bool}) -> {Nat.is_le(13n, U32.to_nat(Bool.pick(U32, b, U32{x}, 24))) == True{} : Bool}:
+  match b:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+def low_of(x: U32, h: {Nat.is_le(13n, U32.to_nat(x)) == True{} : Bool}) -> {Nat.is_le(13n, U32.to_nat(U32.min(x, 24))) == True{} : Bool}:
+  match x:
+    case U32{+w}:
+      low_min(U32.is_lt(U32{w}, 24), w, h, {==})
+
+def low_max(b: Bool, +x: Word(32n), e: {U32.is_lt(U32{x}, 13) == b : Bool}) -> {Nat.is_le(13n, U32.to_nat(Bool.pick(U32, b, 13, U32{x}))) == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      K.lt.not(U32.to_nat(U32{x}), 13n, (%Lo.lt_nat(U32{x}, 13) : {_ == False{} : Bool}; e))
+
+def max_low(x: U32) -> {Nat.is_le(13n, U32.to_nat(U32.max(x, 13))) == True{} : Bool}:
+  match x:
+    case U32{+w}:
+      low_max(U32.is_lt(U32{w}, 13), w, {==})
+
+def not_12(n: Nat, h: {Nat.is_le(13n, n) == True{} : Bool}) -> {Nat.is_eq(n, 12n) == False{} : Bool}:
+  match n:
+    case 13n+p:
+      {==}
+    case 0n:
+      K.ff({Nat.is_eq(0n, 12n) == False{} : Bool}, h)
+    case 1n:
+      K.ff({Nat.is_eq(1n, 12n) == False{} : Bool}, h)
+    case 2n:
+      K.ff({Nat.is_eq(2n, 12n) == False{} : Bool}, h)
+    case 3n:
+      K.ff({Nat.is_eq(3n, 12n) == False{} : Bool}, h)
+    case 4n:
+      K.ff({Nat.is_eq(4n, 12n) == False{} : Bool}, h)
+    case 5n:
+      K.ff({Nat.is_eq(5n, 12n) == False{} : Bool}, h)
+    case 6n:
+      K.ff({Nat.is_eq(6n, 12n) == False{} : Bool}, h)
+    case 7n:
+      K.ff({Nat.is_eq(7n, 12n) == False{} : Bool}, h)
+    case 8n:
+      K.ff({Nat.is_eq(8n, 12n) == False{} : Bool}, h)
+    case 9n:
+      K.ff({Nat.is_eq(9n, 12n) == False{} : Bool}, h)
+    case 10n:
+      K.ff({Nat.is_eq(10n, 12n) == False{} : Bool}, h)
+    case 11n:
+      K.ff({Nat.is_eq(11n, 12n) == False{} : Bool}, h)
+    case 12n:
+      K.ff({Nat.is_eq(12n, 12n) == False{} : Bool}, h)
+
+def book_size(+x: U32) -> {Nat.is_eq(U32.to_nat(U32.min(U32.max(x, 13), 24)), 12n) == False{} : Bool}:
+  not_12(U32.to_nat(U32.min(U32.max(x, 13), 24)), low_of(U32.max(x, 13), max_low(x)))
