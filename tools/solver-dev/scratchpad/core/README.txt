@@ -1,5 +1,5 @@
 A trial of the core of the new solver, with no proofs: 2026-12-24. TODO.md, "Item 2, the plan", has its results.
-It is TypeScript only to try the design fast; the solver itself will be Bend.
+It is TypeScript only to try the design fast. The core in Bend is src/Solver/Core/, and its bench/run.ts checks the same books.
 
 store.ts    the terms, each once, in rows of 8 words, and the parser of the text of bend -o
 core.ts     the check: weak heads, equality, the rules, and the live check of bendtt.lean

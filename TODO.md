@@ -197,9 +197,28 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 
 **The order:**
 
-1. The core as a check only, with no proofs, in Bend. The trial above is done, and **this is the next step**. `tools/solver-dev/scratchpad/core/README.txt` says how to make the books and run the trial against them. The layout needs, for each def, the list of what its question looked for, since waking depends on it; shared stuck goals need no place of their own.
-2. Goals, holes in many defs, and the cuts (points 4 and 5), with the tactics of `src/Solver/Terms/synth.bend` and those of the trial of the synth, which is done too.
+1. **Done** (2026-12-25, "The core in Bend" below): the core as a check only, with no proofs, in Bend. It keeps, for each def, the list of what its question looked for, since waking depends on it; shared stuck goals need no place of their own.
+2. **The next step.** Goals, holes in many defs, and the cuts (points 4 and 5), with the tactics of `src/Solver/Terms/synth.bend` and those of the trial of the synth, which is done too.
 3. The proofs, up to the laws of 1.6. The domain, the theory and its metatheory stay as they are.
+
+**The core in Bend** (2026-12-25, `src/Solver/Core/`, no proofs). It reads the text of `bend -o` and finds all 36,069 defs of our own book. On 22,630 damaged defs of four books, the kernel, the trial and this core gave the same verdict each time. The lists of what each check read have as many entries as those of the trial, on the four small books.
+
+Times with the reading of the text, one thread but where it says 4 cores, in a cloud container whose speed varies by up to a half:
+
+| Book: the defs of | Defs | Kernel | The trial | The core in Bend |
+| --- | --- | --- | --- | --- |
+| `Compiler/Names`, and what they use | 117 | 1.1 s | 0.07 s | 0.3 s |
+| `Compiler/Emit`, and what they use | 323 | 1.2 s | 0.12 s | 0.4 s |
+| `Compiler/Runtime/proofs/arr_get`, and what they use | 712 | 1.3 s | 0.3 s | 0.8 s |
+| `Incremental`, and what they use | 7,462 | 11.3 s | 2.5 s | 6 to 9 s |
+| Our own book, 4 cores | 36,069 | 48 and 55 s | not measured | 41 s |
+| Our own book, 1 core | 36,069 | not measured | 16 s | 103 s |
+
+- **Of the 41 s, 18 s is one core that reads the text,** and about 2 s copies its store to the others. From a snapshot of the store that was read, the check takes 20 to 23 s on 4 cores.
+- **It takes 4 to 5 times the time of the trial, for about as many steps.** The factor is much the same for small and large defs, so no few defs cause it. Three changes of the core gave no gain that shows above the noise: fewer words to copy at each step, a read of a row without its size, and short names without the table of names. Node ran the module no faster than Bun. So the cost is probably in the code that our compiler makes, which is not proven; points 3 and 4 of "What is left of item 1" are about that code.
+- **Not explained:** in one run on 4 cores, one worker took 89 s and the others 20 s, with right verdicts. 15 later runs did not show it.
+- **The five fast functions of numbers are known by their names,** as in the trial. The proofs need more than that.
+- **The core uses Base's `Array` itself,** and has tables of its own. So point 9 of 1.1 does not hold for it yet.
 
 **What the check needs, learned from today's solver.** On the book `arr_get` below it gave no answer for 17 of 712 defs. With three changes, tried without proofs (`tools/solver-dev/scratchpad/lazy/`), it finds all 712 in 0.42 s, and 7,232 of the 7,462 defs of `Incremental`, where it found about 2,500 before:
 
