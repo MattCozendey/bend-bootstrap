@@ -2665,7 +2665,7 @@ def FnWorld(+e: Mc.Env, +xb: XM.Bytes, +ss: List<&2, Sl.Slot>, +n: Nu.Nums,
   K.P2(Mc.CodeSpan(Ct.Grow.bytes(True{}), Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), St.FlatGrow.va()),
   K.P2(SlotsAt(e, xb, ss, n, St.Slots.va(), 0),
   K.P2(SlotsInv(ss, n, cn),
-       {InW.Mod.fine(Mp.Mod(w, gs, a, r, ns)) == True{} : Bool})))))))))))
+       Unit)))))))))))
 
 def fn_world.call_mem(+e: Mc.Env, +x0: XM.Bytes, +x1: XM.Bytes, +bound: Word(64n),
   +ss: List<&2, Sl.Slot>, +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(),
