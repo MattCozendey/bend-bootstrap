@@ -165,17 +165,10 @@ def Placed(m: St.M, i: U32, x: S.Same) -> St.M:
     case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}:
       St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, P.With(S.Same, same, i, x), seen, log, logged, turn, mark, open}}
 
-def not_or(b: Bool) -> {Bool.or(Bool.not(b), b) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def set_later(-w: Mg.Rows, m: St.M, -i: U32, -x: S.Same) -> St.Later<w, m, w, Placed(m, i, x)>:
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
-      St.Later{Mg.Ext.same{{==}}, not_or(U32.is_zero(left)), {==}, {==}}
+      St.Later{Mg.Ext.same{{==}}, St.Kept.same{{==}}, {==}, {==}}
 
 def set_based(-c: St.Ctx, hc: {St.Ctx.checks(c) == True{} : Bool}, m: St.M, -i: U32, -x: S.Same, p: St.Based<c, m>) -> St.Based<c, Placed(m, i, x)>:
   match m p:
