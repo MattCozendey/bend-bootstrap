@@ -41,7 +41,7 @@ type Answer =
 
 // constants
 
-const BUN = "1.4.4";
+const BUN = "1.5.0";
 const HERE = import.meta.dir;
 const RUN = "src/Interpreter/scripts/Run.lean";
 const CACHE = join(REPO, ".cache", "interp");
