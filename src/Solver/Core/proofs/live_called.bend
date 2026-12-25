@@ -343,4 +343,4 @@ def down(n: Nat, way: Nat, xs: E.Args, cols: Bools, -c: St.Ctx, -i: Nat, +hc: Su
         X => px => arg_is(c, i, hc, no, g, k, l, hu, ho, j, w, m, ok, q, x, X, px, col, more, hd),
         ys2 => p2 => w2 => +m2 => ok2 => la => way =>
           (%inc_to(j, down_fits(U32.to_nat(j), L.Guard.cols(g), col, more, hd, fa)) : St.Said<c, w2, m2, L.Down.go(p, L.Down{way, St.st(m2), rest, more}, g, l, U32.inc(j)), Dq(way, ys2, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), _)>;
-            down(p, way, rest, more, c, i, hc, no, g, k, l, hu, ho, fa, U32.inc(j), w2, m2, ok2, ys2, Sp.args_later(rest, c, w, m, w2, m2, la, False{}, ys2, p2), down_next(j, L.Guard.cols(g), col, more, hd, fa))))
+            down(p, way, rest, more, c, i, hc, no, g, k, l, hu, ho, fa, U32.inc(j), w2, m2, ok2, ys2, Sp.args_later(c, w, m, w2, m2, la, False{}, rest, ys2, p2), down_next(j, L.Guard.cols(g), col, more, hd, fa))))
