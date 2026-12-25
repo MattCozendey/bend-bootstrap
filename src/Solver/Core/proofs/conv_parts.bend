@@ -12,6 +12,7 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/numop.bend as Nq
 import ../../../Compiler/shared/wasm/sums.bend as Us
 import ../../../Compiler/Link/proofs/num_nat.bend as Nn
+import ../../../Compiler/Link/proofs/num_long.bend as Nl
 import ../store.bend as S
 import ../eval.bend as E
 import ../conv.bend as Cv
@@ -175,6 +176,43 @@ def goals_two(
   +x: U32, +y: U32, +X: Bk.Term, +Y: Bk.Term, ox: Ca.One<c, w, m, l, x, X>, oy: Ca.One<c, w, m, l, y, Y>
 ) -> Ca.Goals.Of<c, w, m, l, Cv.Goals.eq{a, b, Cv.Ask.one(x, y)}, Con{Ca.Eq{A, B}, Con{Ca.Eq{X, Y}, Nil{}}}>:
   goals_eq(c, w, m, l, a, b, A, B, oa, ob, Cv.Ask.one(x, y), Con{Ca.Eq{X, Y}, Nil{}}, goals_eq(c, w, m, l, x, y, X, Y, ox, oy, Cv.Goals.nil{}, Nil{}, goals_nil(c, w, m, l)))
+
+# The smaller number
+# ------------------
+
+def nmin_lt(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.min(a, b) == a : Nat}:
+  match a b:
+    case 0n b:
+      {==}
+    case 1n++a 0n:
+      K.ff({0n == 1n+a : Nat}, h)
+    case 1n++a 1n++b:
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.min(a, b), a, nmin_lt(a, b, h))
+
+def nmin_no(a: Nat, b: Nat, h: {Nat.is_le(b, a) == True{} : Bool}) -> {Nat.min(a, b) == b : Nat}:
+  match a b:
+    case +a 0n:
+      Nn.min.zero(a)
+    case 0n 1n++b:
+      K.ff({0n == 1n+b : Nat}, h)
+    case 1n++a 1n++b:
+      Equal.cong(Nat, Nat, x => 1n+x, Nat.min(a, b), b, nmin_no(a, b, h))
+
+def lt_nat(+a: U32, +b: U32, -y: Bool, e: {U32.is_lt(a, b) == y : Bool}) -> {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == y : Bool}:
+  %Nn.lt.to(a, b) : {_ == y : Bool}
+  e
+
+def min_if(+a: U32, +b: U32, y: Bool, +e: {U32.is_lt(a, b) == y : Bool}) -> {U32.to_nat(U32.min(a, b)) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}:
+  match y:
+    case True{}:
+      %Equal.sym(U32, U32.min(a, b), a, Nl.min.lt(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
+      Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(a), nmin_lt(U32.to_nat(a), U32.to_nat(b), K.lt.weak(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, True{}, e))))
+    case False{}:
+      %Equal.sym(U32, U32.min(a, b), b, Nl.min.no(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
+      Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(b), nmin_no(U32.to_nat(a), U32.to_nat(b), K.lt.not(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, False{}, e))))
+
+def min_to(+a: U32, +b: U32) -> {U32.to_nat(U32.min(a, b)) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}:
+  min_if(a, b, U32.is_lt(a, b), {==})
 
 # Quantities
 # ----------

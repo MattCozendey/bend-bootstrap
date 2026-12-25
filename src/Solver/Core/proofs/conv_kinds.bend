@@ -12,6 +12,7 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/numop.bend as Nq
 import ../../../Compiler/shared/wasm/sums.bend as Us
 import ../../../Compiler/Link/proofs/num_nat.bend as Nn
+import ../../../Compiler/Link/proofs/num_long.bend as Nl
 import ../store.bend as S
 import ../eval.bend as E
 import ../conv.bend as Cv
@@ -271,8 +272,14 @@ def quan_lin(+n: Nat) -> {Th.Quan.lin(Mg.Quan.up(n)) == Mg.Quan.up(Nat.min(n, 1n
     case 2n+p:
       {==}
 
+def lin_at(+p: U32) -> {Th.Quan.lin(Mg.Quan.of(p)) == Mg.Quan.up(U32.to_nat(U32.min(S.Quan.of(p), 1))) : Bk.Quan}:
+  %Equal.sym(Nat, U32.to_nat(U32.min(S.Quan.of(p), 1)), Nat.min(U32.to_nat(S.Quan.of(p)), 1n), Cp.min_to(S.Quan.of(p), 1)) : {Th.Quan.lin(Mg.Quan.of(p)) == Mg.Quan.up(_) : Bk.Quan}
+  quan_lin(U32.to_nat(S.Quan.of(p)))
+
 def lin_eq(+p: U32, +q: U32, h: {U32.is_eq(U32.min(S.Quan.of(p), 1), U32.min(S.Quan.of(q), 1)) == True{} : Bool}) -> {Th.Quan.lin(Mg.Quan.of(p)) == Th.Quan.lin(Mg.Quan.of(q)) : Bk.Quan}:
-  {==}
+  %Equal.sym(Bk.Quan, Th.Quan.lin(Mg.Quan.of(p)), Mg.Quan.up(U32.to_nat(U32.min(S.Quan.of(p), 1))), lin_at(p)) : {_ == Th.Quan.lin(Mg.Quan.of(q)) : Bk.Quan}
+  %Equal.sym(Bk.Quan, Th.Quan.lin(Mg.Quan.of(q)), Mg.Quan.up(U32.to_nat(U32.min(S.Quan.of(q), 1))), lin_at(q)) : {Mg.Quan.up(U32.to_nat(U32.min(S.Quan.of(p), 1))) == _ : Bk.Quan}
+  Equal.cong(U32, Bk.Quan, x => Mg.Quan.up(U32.to_nat(x)), U32.min(S.Quan.of(p), 1), U32.min(S.Quan.of(q), 1), Nq.eq.of(U32.min(S.Quan.of(p), 1), U32.min(S.Quan.of(q), 1), h))
 
 def k_lam(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
