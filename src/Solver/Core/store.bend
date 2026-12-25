@@ -330,10 +330,8 @@ def Hash.of(m: U32, a: U32, b: U32, c: U32) -> U32:
 def Row.is(m: U32, a: U32, b: U32, c: U32, m2: U32, a2: U32, b2: U32, c2: U32) -> Bool:
   U32.is_zero(U32.or(U32.or(U32.xor(m, m2), U32.xor(a, a2)), U32.or(U32.xor(b, b2), U32.xor(c, c2))))
 
-def STEPS() -> Nat:
-  U32.to_nat(4294967295)
-
-# the same number, whatever x is. A proof about a run has a variable there, so its check never counts the steps
+# more steps than any walk has, whatever x is. A proof has a variable for x: with a literal alone, two equal
+# calls would be compared number by number, 2^32 times
 def Steps.of(x: U32) -> Nat:
   U32.to_nat(U32.or(x, 4294967295))
 

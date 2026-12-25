@@ -359,7 +359,7 @@ def Down.arg(same: Bool, live: Bool, s: S.St, x: U32, g: Guard, l: U32, +j: U32)
       Order{s, 0n, Path.nil{}}
     case True{} True{}:
       +h = g
-      Comp.run(S.STEPS(), Comp.piece{s, Guard.pat(h, j), Path.nil{}, x}, h, l, j)
+      Comp.run(S.Steps.of(j), Comp.piece{s, Guard.pat(h, j), Path.nil{}, x}, h, l, j)
 
 def Down.go(n: Nat, d: Down, +g: Guard, +l: U32, +j: U32) -> S.St & Bool:
   match n d:
@@ -425,12 +425,12 @@ def Place.of(s: S.St, k: U32) -> Place:
 # ------------------------------------------------------------------------------------------------
 
 # way: 0 an earlier def, 1 the def itself, 2 neither
-def Called.go(way: Nat, s: S.St, xs: E.Args, +g: Guard, l: U32) -> S.St & Bool:
+def Called.go(way: Nat, s: S.St, xs: E.Args, +g: Guard, +l: U32) -> S.St & Bool:
   match way:
     case 0n:
       (s, True{})
     case 1n:
-      Down.go(S.STEPS(), Down{0n, s, xs, Guard.cols(g)}, g, l, 0)
+      Down.go(S.Steps.of(l), Down{0n, s, xs, Guard.cols(g)}, g, l, 0)
     case _:
       (s, False{})
 
@@ -458,10 +458,10 @@ def Called.spine(sp: E.Spine, g: Guard, l: U32, self: U32) -> S.St & Bool:
       Called.head(
         Bool.pick(Nat, S.Ref.is(h, S.K.REF()), 0n, Bool.pick(Nat, S.Ref.is(h, S.K.FLT()), 2n, 1n)), s, h, xs, g, l, self)
 
-def Called.of(asks: Bool, s: S.St, t: U32, g: Guard, l: U32, self: U32) -> S.St & Bool:
+def Called.of(asks: Bool, s: S.St, +t: U32, g: Guard, l: U32, self: U32) -> S.St & Bool:
   match asks:
     case True{}:
-      Called.spine(E.Spine.open(S.STEPS(), E.Spine.of(s, t, E.Args.nil{})), g, l, self)
+      Called.spine(E.Spine.open(S.Steps.of(t), E.Spine.of(s, t, E.Args.nil{})), g, l, self)
     case False{}:
       (s, True{})
 
@@ -705,6 +705,6 @@ def Walk.go(n: Nat, w: Walk, +self: U32) -> Lived:
       Lived{s, uses, False{}}
 
 # whether the live check holds for the body v of the def whose place is self - 1
-def Live.of(s: S.St, uses: Array<U32>, self: U32, v: U32) -> Lived:
+def Live.of(s: S.St, uses: Array<U32>, self: U32, +v: U32) -> Lived:
   Walk.go(
-    S.STEPS(), Walk.on(s, uses, Todo.tree{0, Guard{0, Nil{}, Nil{}, 0, Hits.nil{}}, Nil{}, v, Todo.nil{}}), self)
+    S.Steps.of(v), Walk.on(s, uses, Todo.tree{0, Guard{0, Nil{}, Nil{}, 0, Hits.nil{}}, Nil{}, v, Todo.nil{}}), self)
