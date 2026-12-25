@@ -150,12 +150,10 @@ def Term.names(t: Bk.Term, +m: Part, ks: List<&2, List<&2, Word(8n)>>) -> List<&
       ks
 
 # the names that run in a def
-def Def.runs(d: Maybe<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+def Def.runs(d: Bk.Def) -> List<&2, List<&2, Word(8n)>>:
   match d:
-    case Some{Bk.Def{_, _, v, _}}:
+    case Bk.Def{_, _, v, _}:
       Term.names(v, Part.runs{}, Nil{})
-    case None{}:
-      Nil{}
 
 # its other names, then ks
 def Def.rest(d: Bk.Def, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
@@ -164,58 +162,97 @@ def Def.rest(d: Bk.Def, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, W
       Term.names(T, Part.all{}, Term.names(v, Part.rest{}, ks))
 
 # seen: the names that the walk went into. out: the defs that it put down, the last one first.
-# more: names for later
+# more: names for later. ok: each name had a def, and the walk came to its end
 type Walk is Data:
-  Walk{seen: Nm.Trie<Unit>, out: List<&2, Bk.Def>, more: List<&2, List<&2, Word(8n)>>}
+  Walk{seen: Nm.Trie<Unit>, out: List<&2, Bk.Def>, more: List<&2, List<&2, Word(8n)>>, ok: Bool}
 
-def Look.if(seen: Bool, k: List<&2, Word(8n)>, t: Nm.Trie<Bk.Def>) -> Maybe<&2, Bk.Def>:
+# what the walk finds at a name
+type Look is Data:
+  # it was there before
+  Look.old{}
+  # the book has no def of the name
+  Look.none{}
+  Look.new{d: Bk.Def}
+
+def Look.of(d: Maybe<&2, Bk.Def>) -> Look:
+  match d:
+    case Some{d0}:
+      Look.new{d0}
+    case None{}:
+      Look.none{}
+
+def Look.if(seen: Bool, k: List<&2, Word(8n)>, t: Nm.Trie<Bk.Def>) -> Look:
   match seen:
     case True{}:
-      None{}
+      Look.old{}
     case False{}:
-      Nm.Trie.get(Bk.Def, k, t)
+      Look.of(Nm.Trie.get(Bk.Def, k, t))
 
-# the def k, when the walk was not there yet
-def Walk.look(w: Walk, +k: List<&2, Word(8n)>, t: Nm.Trie<Bk.Def>) -> Maybe<&2, Bk.Def>:
+def Walk.seen(w: Walk, k: List<&2, Word(8n)>) -> Bool:
   match w:
-    case Walk{seen, _, _}:
-      Look.if(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, seen)), k, t)
+    case Walk{seen, _, _, _}:
+      Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, seen))
 
-def Walk.enter(d: Maybe<&2, Bk.Def>, w: Walk) -> Walk:
-  match d w:
-    case Some{+d0} Walk{seen, out, more}:
-      Walk{Nm.Trie.set(Unit, Def.name(d0), Some{Unit{}}, seen), out, Def.rest(d0, more)}
-    case None{} w0:
+def Walk.look(w: Walk, +k: List<&2, Word(8n)>, t: Nm.Trie<Bk.Def>) -> Look:
+  Look.if(Walk.seen(w, k), k, t)
+
+# the names that the walk goes into before it puts the def down
+def Look.names(l: Look) -> List<&2, List<&2, Word(8n)>>:
+  match l:
+    case Look.new{d}:
+      Def.runs(d)
+    case _:
+      Nil{}
+
+def Walk.fail(w: Walk) -> Walk:
+  match w:
+    case Walk{seen, out, more, _}:
+      Walk{seen, out, more, False{}}
+
+def Walk.enter(l: Look, k: List<&2, Word(8n)>, w: Walk) -> Walk:
+  match l w:
+    case Look.new{d} Walk{seen, out, more, ok}:
+      Walk{Nm.Trie.set(Unit, k, Some{Unit{}}, seen), out, Def.rest(d, more), ok}
+    case Look.old{} w0:
       w0
+    case Look.none{} w0:
+      Walk.fail(w0)
 
-def Walk.leave(d: Maybe<&2, Bk.Def>, w: Walk) -> Walk:
-  match d w:
-    case Some{d0} Walk{seen, out, more}:
-      Walk{seen, Con{d0, out}, more}
-    case None{} w0:
+def Walk.leave(l: Look, w: Walk) -> Walk:
+  match l w:
+    case Look.new{d} Walk{seen, out, more, ok}:
+      Walk{seen, Con{d, out}, more, ok}
+    case _ w0:
       w0
 
 # w after the names ks. n: how deep a call may be
 def Walk.go(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +t: Nm.Trie<Bk.Def>, +w: Walk) -> Walk:
   match n ks:
-    case 1n++p Con{+k, rest}:
-      +d = Walk.look(w, k, t)
-      Walk.go(1n+p, rest, t, Walk.leave(d, Walk.go(p, Def.runs(d), t, Walk.enter(d, w))))
-    case _ _:
+    case _ Nil{}:
       w
+    case 0n Con{_, _}:
+      Walk.fail(w)
+    case 1n++p Con{+k, rest}:
+      +l = Walk.look(w, k, t)
+      Walk.go(1n+p, rest, t, Walk.leave(l, Walk.go(p, Look.names(l), t, Walk.enter(l, k, w))))
 
 # a round goes into the names that the last one left
-def Walk.rounds(m: Nat, +n: Nat, +t: Nm.Trie<Bk.Def>, w: Walk) -> List<&2, Bk.Def>:
+def Walk.rounds(m: Nat, +n: Nat, +t: Nm.Trie<Bk.Def>, w: Walk) -> Walk:
   match m w:
-    case 1n+l Walk{seen, out, Con{k, ks}}:
-      Walk.rounds(l, n, t, Walk.go(n, Con{k, ks}, t, Walk{seen, out, Nil{}}))
-    case _ Walk{_, out, _}:
-      out
+    case _ Walk{seen, out, Nil{}, ok}:
+      Walk{seen, out, Nil{}, ok}
+    case 0n Walk{seen, out, Con{k, ks}, _}:
+      Walk{seen, out, Con{k, ks}, False{}}
+    case 1n+l Walk{seen, out, Con{k, ks}, ok}:
+      Walk.rounds(l, n, t, Walk.go(n, Con{k, ks}, t, Walk{seen, out, Nil{}, ok}))
 
-# how deep a call, and how many rounds, a book may have. Past it, the solver gets a part of
-# the book, and does not find it
+# how deep a call, and how many rounds, a book may have. Past it, no question is asked
 def Walk.room() -> Nat:
   U32.to_nat(65536)
+
+# the walk from main. n: its room
+def Used.walk(+n: Nat, t: Nm.Trie<Bk.Def>) -> Walk:
+  Walk.rounds(n, n, t, Walk{Nm.Trie.empty{}, Nil{}, [Pg.Program.name.main()], True{}})
 
 # Defs of the start
 # -----------------
@@ -318,10 +355,9 @@ def Defs.back(rs: List<&2, Bk.Def>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
     case Con{d, rest}:
       Defs.back(rest, Con{d, ds})
 
-# the book that the solver gets, for the defs t and a main of the type T
-def Used.book(T: Bk.Term, t: Nm.Trie<Bk.Def>) -> List<&2, Bk.Def>:
-  +n = Walk.room()
-  Defs.back(Walk.rounds(n, n, t, Walk{Nm.Trie.empty{}, Nil{}, [Pg.Program.name.main()]}), Start.defs(T))
+# the book that the solver gets. out: the defs that main uses, the last one first; T: its type
+def Used.book(T: Bk.Term, out: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  Defs.back(out, Start.defs(T))
 
 # Writer
 # ------
@@ -474,10 +510,17 @@ def Defs.are_found(k: U32, +ds: List<&2, Bk.Def>) -> Bool:
 # Facts
 # -----
 
+def Walk.is_found(k: U32, T: Bk.Term, w: Walk) -> Bool:
+  match w:
+    case Walk{_, out, _, True{}}:
+      Defs.are_found(k, Used.book(T, out))
+    case Walk{_, _, _, False{}}:
+      False{}
+
 def Main.is_found(k: U32, m: Maybe<&2, Bk.Def>, t: Nm.Trie<Bk.Def>) -> Bool:
   match m:
     case Some{Bk.Def{_, T, _, _}}:
-      Defs.are_found(k, Used.book(T, t))
+      Walk.is_found(k, T, Used.walk(Walk.room(), t))
     case None{}:
       False{}
 
