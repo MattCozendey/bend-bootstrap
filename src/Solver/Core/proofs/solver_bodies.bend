@@ -157,7 +157,7 @@ def with_page(+c: V.Compiled, +again: Bool, +next: Nat, +i: S.Instance, +batch: 
 def bodies(+i: S.Instance, +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, s: V.Session, h: Sp.Serves(s, i, batch, implied), +fuel: U32, +limits: Contract.Limits,
   +allowed: Sl.Some.Allowed(Contract.Limits.max_witnesses_per_answer(limits))) -> Sl.Bodies.Of(Sp.solver(), i, batch, V.Solver.page(s, fuel, limits)):
   Rw.page_is(s, i, batch, implied, h, fuel, limits, x => Sl.Bodies.Of(Sp.solver(), i, batch, x),
-    c => again => next => r => s2 => done => nx => at => g => with_page(c, again, next, i, batch, fuel, limits, allowed, r, at, g))
+    c => again => next => r => _ => s2 => done => nx => at => g => with_page(c, again, next, i, batch, fuel, limits, allowed, r, at, g))
 
 # Law.Bodies, whole
 def law_bodies() -> Sl.Law.Bodies(Sp.solver()):
