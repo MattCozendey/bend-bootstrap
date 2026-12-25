@@ -161,6 +161,12 @@ def Code.homes(c: Fl.Code, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
       Atom.homes(a, Code.homes(h, Code.homes(m, r)))
     case Fl.Code.test{_, _, _, h, m}:
       Code.homes(h, Code.homes(m, r))
+    case Fl.Code.len{a, h, m}:
+      Atom.homes(a, Code.homes(h, Code.homes(m, r)))
+    case Fl.Code.at{a, _, _, h, m}:
+      Atom.homes(a, Code.homes(h, Code.homes(m, r)))
+    case Fl.Code.put{a, _, _, x, h, m}:
+      Atom.homes(a, Atom.homes(x, Code.homes(h, Code.homes(m, r))))
     case Fl.Code.ret{a}:
       Atom.homes(a, r)
     case Fl.Code.eval{a}:

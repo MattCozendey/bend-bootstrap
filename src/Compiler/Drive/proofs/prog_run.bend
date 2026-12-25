@@ -57,6 +57,12 @@ def Code.to(c: Fl.Code, -cx: Dr.Ctx, -td: List<&2, Dr.Todo>) -> Data:
       R.P2(Code.to(h, cx, td), Code.to(m, cx, td))
     case Fl.Code.test{_, _, _, h, m}:
       R.P2(Code.to(h, cx, td), Code.to(m, cx, td))
+    case Fl.Code.len{_, h, m}:
+      R.P2(Code.to(h, cx, td), Code.to(m, cx, td))
+    case Fl.Code.at{_, _, _, h, m}:
+      R.P2(Code.to(h, cx, td), Code.to(m, cx, td))
+    case Fl.Code.put{_, _, _, _, h, m}:
+      R.P2(Code.to(h, cx, td), Code.to(m, cx, td))
     case Fl.Code.jump{f, as}:
       Jump.to(f, as, cx, td)
     case _:
@@ -111,6 +117,15 @@ def code.more(c: Fl.Code, +w: Dr.World, +w2: Dr.World, +lo: Nat, +m: More(w, w2,
       (i, j) = h
       (code.more(a, w, w2, lo, m, cx, i), code.more(b, w, w2, lo, m, cx, j))
     case Fl.Code.test{_, _, _, a, b}:
+      (i, j) = h
+      (code.more(a, w, w2, lo, m, cx, i), code.more(b, w, w2, lo, m, cx, j))
+    case Fl.Code.len{_, a, b}:
+      (i, j) = h
+      (code.more(a, w, w2, lo, m, cx, i), code.more(b, w, w2, lo, m, cx, j))
+    case Fl.Code.at{_, _, _, a, b}:
+      (i, j) = h
+      (code.more(a, w, w2, lo, m, cx, i), code.more(b, w, w2, lo, m, cx, j))
+    case Fl.Code.put{_, _, _, _, a, b}:
       (i, j) = h
       (code.more(a, w, w2, lo, m, cx, i), code.more(b, w, w2, lo, m, cx, j))
     case Fl.Code.arm{_, _, _, a, o, b}:

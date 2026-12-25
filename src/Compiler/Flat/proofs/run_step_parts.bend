@@ -97,6 +97,12 @@ def with.in(c: Fl.Code, -f: Fl.Code -> Fl.Code, -p: Fs.Prog, -E: D.Env, h: In(Fa
       k(h)
     case Fl.Code.test{_, _, _, _, _}:
       k(h)
+    case Fl.Code.len{_, _, _}:
+      k(h)
+    case Fl.Code.at{_, _, _, _, _}:
+      k(h)
+    case Fl.Code.put{_, _, _, _, _, _}:
+      k(h)
     case Fl.Code.ret{_}:
       k(h)
     case Fl.Code.eval{_}:
@@ -141,6 +147,12 @@ def or.first(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -p: Fs.P
     case Fl.Code.num{_, _, _, _} _:
       k(h)
     case Fl.Code.test{_, _, _, _, _} _:
+      k(h)
+    case Fl.Code.len{_, _, _} _:
+      k(h)
+    case Fl.Code.at{_, _, _, _, _} _:
+      k(h)
+    case Fl.Code.put{_, _, _, _, _, _} _:
       k(h)
     case Fl.Code.ret{_} _:
       k(h)
@@ -187,6 +199,12 @@ def or.second(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -p: Fs.
       k(h)
     case Fl.Code.stuck{} Fl.Code.test{_, _, _, _, _}:
       k(h)
+    case Fl.Code.stuck{} Fl.Code.len{_, _, _}:
+      k(h)
+    case Fl.Code.stuck{} Fl.Code.at{_, _, _, _, _}:
+      k(h)
+    case Fl.Code.stuck{} Fl.Code.put{_, _, _, _, _, _}:
+      k(h)
     case Fl.Code.stuck{} Fl.Code.ret{_}:
       k(h)
     case Fl.Code.stuck{} Fl.Code.eval{_}:
@@ -226,6 +244,12 @@ def or.second(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -p: Fs.
     case Fl.Code.num{_, _, _, _} _:
       k(h)
     case Fl.Code.test{_, _, _, _, _} _:
+      k(h)
+    case Fl.Code.len{_, _, _} _:
+      k(h)
+    case Fl.Code.at{_, _, _, _, _} _:
+      k(h)
+    case Fl.Code.put{_, _, _, _, _, _} _:
       k(h)
     case Fl.Code.ret{_} _:
       k(h)

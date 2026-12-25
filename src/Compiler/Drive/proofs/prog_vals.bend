@@ -1037,3 +1037,245 @@ def op.in(o: Fl.Op, +e: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h
       pick.in(Fl.Rel.maybe(l, Fl.Atom.val(e, a), Fl.Atom.val(e, b)), e, x, y, bk, ps,
         atom.in(e, x, bk, ps, h, K.and.l(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps), g)),
         atom.in(e, y, bk, ps, h, K.and.r(H.Atom.in(x, bk, ps), H.Atom.in(y, bk, ps), g)))
+
+# Arrays
+# ------
+
+def when.in(b: Bool, +m: Maybe<&2, Fl.Val>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, bk, ps))) -> R.True(May.in(Fl.Val.when(b, m), bk, ps)):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+def size.in(m: Maybe<&2, Nat>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> R.True(May.in(Fl.Size.of(m), bk, ps)):
+  match m:
+    case Some{+d}:
+      when.in(Nat.is_lt(d, 32n), Some{Fl.Val.u32{U32.from_nat(Nt.Flat.size(d))}}, bk, ps, {==})
+    case None{}:
+      {==}
+
+def half.in(b: Bool, +x: Maybe<&2, Fl.Val>, +y: Maybe<&2, Fl.Val>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(x, bk, ps)), g: R.True(May.in(y, bk, ps))) -> R.True(May.in(Fl.Pick.val(b, x, y), bk, ps)):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      g
+
+# an element of an array
+def look.in(v: Fl.Val, +n: Nat, +i: Nat, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps)) -> R.True(May.in(Fl.Val.look(v, n, i), bk, ps)):
+  match v:
+    case Fl.Val.ctor{+k, Fl.Val.con{+x, Fl.Val.nil{}}}:
+      when.in(Bool.and(Bool.and(Bool.and(Sd.Name.is_eq(k, Fl.Name.leaf()), Nat.is_eq(n, 1n)), Nat.is_eq(i, 0n)), Fl.Val.is_data(x)), Some{x}, bk, ps, K.and.l(H.Val.in(x, bk, ps), True{}, h))
+    case Fl.Val.ctor{+k, Fl.Val.con{+a, Fl.Val.con{+b, Fl.Val.nil{}}}}:
+      +m = Nt.Nat.half(n)
+      when.in(Bool.and(Sd.Name.is_eq(k, Fl.Name.node()), Fl.Half.is(n, m)), Fl.Pick.val(Nat.is_lt(i, m), Fl.Val.look(a, m, i), Fl.Val.look(b, m, Nat.sub(i, m))), bk, ps,
+        half.in(Nat.is_lt(i, m), Fl.Val.look(a, m, i), Fl.Val.look(b, m, Nat.sub(i, m)), bk, ps, look.in(a, m, i, bk, ps, K.and.l(H.Val.in(a, bk, ps), Bool.and(H.Val.in(b, bk, ps), True{}), h)),
+          look.in(b, m, Nat.sub(i, m), bk, ps, K.and.l(H.Val.in(b, bk, ps), True{}, K.and.r(H.Val.in(a, bk, ps), Bool.and(H.Val.in(b, bk, ps), True{}), h)))))
+    case Fl.Val.lab{_}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.opq{}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.nil{}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.lab{_}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.rfl{}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.opq{}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.tup{_, _, _}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.ctor{_, _}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.nat{_}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.u32{_}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.word{_, _}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.odd{_}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.fun{_, _}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.exp{_, _}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.lab{_}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.rfl{}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.opq{}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.tup{_, _, _}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.ctor{_, _}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.nat{_}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.u32{_}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.word{_, _}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.odd{_}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.fun{_, _}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.exp{_, _}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.con{_, _}}}}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{_, _}:
+      {==}
+
+def node.in(+a: Fl.Val, +b: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(a, bk, ps), g: Ok(b, bk, ps)) -> Ok(Fl.Node.val(a, b), bk, ps):
+  K.and.i(H.Val.in(a, bk, ps), Bool.and(H.Val.in(b, bk, ps), True{}), h, K.and.i(H.Val.in(b, bk, ps), True{}, g, {==}))
+
+# an array with another element
+def write.in(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps), +g: Ok(x, bk, ps)) -> R.True(May.in(Fl.Val.write(v, n, i, x), bk, ps)):
+  match v:
+    case Fl.Val.ctor{+k, Fl.Val.con{_, Fl.Val.nil{}}}:
+      when.in(Bool.and(Bool.and(Sd.Name.is_eq(k, Fl.Name.leaf()), Nat.is_eq(n, 1n)), Nat.is_eq(i, 0n)), Some{Fl.Val.ctor{Fl.Name.leaf(), Fl.Val.con{x, Fl.Val.nil{}}}}, bk, ps, K.and.i(H.Val.in(x, bk, ps), True{}, g, {==}))
+    case Fl.Val.ctor{+k, Fl.Val.con{+a, Fl.Val.con{+b, Fl.Val.nil{}}}}:
+      +m = Nt.Nat.half(n)
+      +ha = {K.and.l(H.Val.in(a, bk, ps), Bool.and(H.Val.in(b, bk, ps), True{}), h) : Ok(a, bk, ps)}
+      +hb = {K.and.l(H.Val.in(b, bk, ps), True{}, K.and.r(H.Val.in(a, bk, ps), Bool.and(H.Val.in(b, bk, ps), True{}), h)) : Ok(b, bk, ps)}
+      +l = Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, m, i, x))
+      +r = Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, m, Nat.sub(i, m), x))
+      when.in(Bool.and(Sd.Name.is_eq(k, Fl.Name.node()), Fl.Half.is(n, m)), Fl.Pick.val(Nat.is_lt(i, m), l, r), bk, ps,
+        half.in(Nat.is_lt(i, m), l, r, bk, ps,
+          map.in(Fl.Val.write(a, m, i, x), a1 => Fl.Node.val(a1, b), bk, ps, write.in(a, m, i, x, bk, ps, ha, g), a1 => j => node.in(a1, b, bk, ps, j, hb)),
+          map.in(Fl.Val.write(b, m, Nat.sub(i, m), x), b1 => Fl.Node.val(a, b1), bk, ps, write.in(b, m, Nat.sub(i, m), x, bk, ps, hb, g), b1 => j => node.in(a, b1, bk, ps, ha, j))))
+    case Fl.Val.lab{_}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.opq{}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.nil{}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.lab{_}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.rfl{}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.opq{}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.tup{_, _, _}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.ctor{_, _}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.nat{_}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.u32{_}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.word{_, _}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.odd{_}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.fun{_, _}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.exp{_, _}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.lab{_}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.rfl{}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.opq{}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.tup{_, _, _}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.ctor{_, _}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.nat{_}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.u32{_}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.word{_, _}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.odd{_}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.fun{_, _}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.exp{_, _}}}}:
+      {==}
+    case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.con{_, _}}}}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{_, _}:
+      {==}

@@ -157,7 +157,7 @@ def when.or(ok: Bool, +b: Fc.Body, -G: Maybe<&2, Fc.Body> -> Type, g: G(Some{b})
 def fit.or(b: Maybe<&2, Fc.Body>, +num: Bool, -G: Maybe<&2, Fc.Body> -> Type, g: G(b), h: G(None{})) -> G(Dr.Body.fit(b, u => num)):
   match b:
     case Some{Fc.Body{+z, +d}}:
-      when.or(Bool.or(Nat.is_le(z, Dr.Body.short()), num), Fc.Body{z, d}, G, g, h)
+      when.or(Bool.or(Nat.is_le(z, Dr.Body.short()), Dr.Bool.all(Nat.is_le(z, Fc.Body.limit()), u => num)), Fc.Body{z, d}, G, g, h)
     case Some{Fc.Body.val{_}}:
       g
     case None{}:
