@@ -245,3 +245,132 @@ def run_go(
       %Equal.sym(E.Run, r, E.Run{way, St.st(m), u0, u, U.U(n)}, e) : Rounds<c, w, m, q, R, Z, ES, YS, mx, E.Run.go(1n+p, _, max)>
       %Equal.sym(Nat, way, 3n, ew) : Rounds<c, w, m, q, R, Z, ES, YS, mx, E.Run.go(1n+p, E.Run{_, St.st(m), u0, u, U.U(n)}, max)>
       Rounds{3n, u0, u, n, g, U0, {==}, pu, cv, em, run, Way.over{{==}}}
+# A pair on arguments
+# -------------------
+
+# the parts of X, none of which needs an index
+type Halves<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.Parts, -X: Bk.Term> is Data:
+  Halves{
+    -w2: Mg.Rows, m2: St.M, q2: U32, a: U32, b: U32, A: Bk.Term, B: Bk.Term, e: {r == S.Parts{St.st(m2), q2, a, b} : S.Parts}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
+    hq: {S.Quan.of(q2) == q2 : U32}, pa: St.Is(c, w2, a, A), pb: St.Is(c, w2, b, B), ta: Sl.Tight(A), tb: Sl.Tight(B), h: St.May<m2, {X == Bk.Term.Tup{Mg.Quan.of(q2), A, B} : Bk.Term}>}
+
+def halves_tup(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, -X: Bk.Term, tx: Sl.Tight(X), eb: {S.Ref.is(x, S.K.TUP()) == True{} : Bool}, v: Mg.View2<St.Ctx.N(c), w, x, 13n, X>) -> Halves<c, w, m, S.Parts.of(St.st(m), x), X>:
+  match v:
+    case Mg.View2{+mm, +a, +b, +cc, +A, +B, r, pa, pb, o1, +eq}:
+      %Equal.sym(Bool, S.Ref.is(x, S.K.TUP()), True{}, eb) : Halves<c, w, m, S.Parts.go(Bool.pick(Nat, _, 0n, Bool.pick(Nat, S.Ref.is(x, S.K.SUC()), 1n, 2n)), St.st(m), x), X>
+      %Equal.sym(S.View, S.Row.view(St.st(m), x), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, x, mm, a, b, cc, X, r)) : Halves<c, w, m, S.Parts.tup(_), X>
+      +tt: Sl.Tight(Bk.Term.Tup{Mg.Quan.of(mm), A, B}) = (%eq : Sl.Tight(_); tx)
+      Halves{w, m, S.Quan.of(mm), a, b, A, B, {==}, ok, Sl.later_refl(w, m), Bi.quan_quan(mm), pa, pb, A.tight_l(Mg.Term.loose(A), Mg.Term.loose(B), tt), A.tight_r(Mg.Term.loose(A), Mg.Term.loose(B), tt),
+        St.May.yes{(%Equal.sym(Bk.Quan, Mg.Quan.of(S.Quan.of(mm)), Mg.Quan.of(mm), T.quan_row(mm)) : {X == Bk.Term.Tup{_, A, B} : Bk.Term}; eq)}}
+
+def parts_q(r: S.Parts) -> U32:
+  match r:
+    case S.Parts{_, q, _, _}:
+      q
+
+def suc_q_b(r: S.St & U32) -> {parts_q(S.Parts.suc.b(r)) == 1 : U32}:
+  (s, b) = r
+  {==}
+
+def suc_q_a(r: S.St & U32) -> {parts_q(S.Parts.suc.a(r)) == 1 : U32}:
+  (s, x) = r
+  suc_q_b(S.Mk.two(s, 13, 1, x, S.Lab.unit(), 0))
+
+def suc_q(v: S.View) -> {parts_q(S.Parts.suc(v)) == 1 : U32}:
+  match v:
+    case S.View{s, m, n, x, c}:
+      suc_q_a(S.Mk.suc(s, U32.sub(n, 1), x))
+
+def suc_parts(-s: S.St, +x: U32, ek: {Mg.Knd(x) == 14n : Nat}) -> {S.Parts.of(s, x) == S.Parts.suc(S.Row.view(s, x)) : S.Parts}:
+  +ek = ek
+  %Equal.sym(Bool, S.Ref.is(x, S.K.TUP()), False{}, Bi.is_kind(x, 14n, S.K.TUP(), ek)) : {S.Parts.go(Bool.pick(Nat, _, 0n, Bool.pick(Nat, S.Ref.is(x, S.K.SUC()), 1n, 2n)), s, x) == S.Parts.suc(S.Row.view(s, x)) : S.Parts}
+  %Equal.sym(Bool, S.Ref.is(x, S.K.SUC()), True{}, Bi.is_kind(x, 14n, S.K.SUC(), ek)) : {S.Parts.go(Bool.pick(Nat, False{}, 0n, Bool.pick(Nat, _, 1n, 2n)), s, x) == S.Parts.suc(S.Row.view(s, x)) : S.Parts}
+  {==}
+
+def three(n: Nat, hf: {N.fits(32n, n) == True{} : Bool}, h: {U32.is_lt(U.U(n), 3) == True{} : Bool}) -> {S.Quan.of(U.U(n)) == U.U(n) : U32}:
+  match n:
+    case 0n:
+      {==}
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n++p:
+      Kt.lt.zero({S.Quan.of(U.U(3n+p)) == U.U(3n+p) : U32}, p, lt_u(3n+p, 3n, h, hf, {==}))
+
+def quan_three(+q: U32, h: {U32.is_lt(q, 3) == True{} : Bool}) -> {S.Quan.of(q) == q : U32}:
+  %Bi.u_of(q) : {S.Quan.of(_) == _ : U32}
+  three(U32.to_nat(q), Ac.fits.u32(q), (%Equal.sym(U32, U.U(U32.to_nat(q)), q, Bi.u_of(q)) : {U32.is_lt(_, 3) == True{} : Bool}; h))
+
+def le_tight(-a: Nat, -b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, e: {b == 0n : Nat}) -> {Nat.is_le(a, 0n) == True{} : Bool}:
+  %e : {Nat.is_le(a, _) == True{} : Bool}
+  h
+
+def halves_suc_go(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -X: Bk.Term, +tx: Sl.Tight(X), -r: S.Parts, eq: {parts_q(r) == 1 : U32}, p: Sl.Parted<c, w, m, r, X>) -> Halves<c, w, m, r, X>:
+  match p:
+    case Sl.Parted.no{q, a, b, e, h}:
+      Kt.ft(Halves<c, w, m, r, X>, (%Equal.trans(U32, q, parts_q(r), 1, Equal.sym(U32, parts_q(r), q, Equal.cong(S.Parts, U32, x => parts_q(x), r, S.Parts{St.st(m), q, a, b}, e)), eq) : {U32.is_lt(_, 3) == False{} : Bool}; h))
+    case Sl.Parted.yes{w2, m2, +q, a, b, +A, +B, e, ok, la, hq, pa, pb, ta, tb, h}:
+      Halves{w2, m2, q, a, b, A, B, e, ok, la, quan_three(q, hq), pa, pb,
+        Kt.le.zero(Mg.Term.loose(A), le_tight(Mg.Term.loose(A), Mg.Term.loose(X), ta, tx)), Kt.le.zero(Mg.Term.loose(B), le_tight(Mg.Term.loose(B), Mg.Term.loose(X), tb, tx)), h}
+
+def halves_suc(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), +x: U32, +X: Bk.Term, px: St.Is(c, w, x, X), tx: Sl.Tight(X), ek: {Mg.Knd(x) == 14n : Nat}) -> Halves<c, w, m, S.Parts.of(St.st(m), x), X>:
+  halves_suc_go(c, w, m, X, tx, S.Parts.of(St.st(m), x), (%Equal.sym(S.Parts, S.Parts.of(St.st(m), x), S.Parts.suc(S.Row.view(St.st(m), x)), suc_parts(St.st(m), x, ek)) : {parts_q(_) == 1 : U32}; suc_q(S.Row.view(St.st(m), x))),
+    Sl.parts(c, w, m, ok, x, X, px, J.older(c, x, hc)))
+
+# the quantity of the first field
+
+def one_of(+x: U32, e: {U32.to_nat(x) == 1n : Nat}) -> {x == 1 : U32}:
+  %Bi.u_of(x) : {_ == 1 : U32}
+  Equal.cong(Nat, U32, n => U.U(n), U32.to_nat(x), 1n, e)
+
+def fld_up(n: Nat, +r: U32, -q: Bk.Quan, +e: {U32.to_nat(S.Quan.of(r)) == n : Nat}, +hr: {S.Quan.of(r) == r : U32}, eb: {U32.is_eq(r, 1) == False{} : Bool}) -> {Mg.Quan.up(n) == Ev.Quan.fld(Mg.Quan.up(n), q) : Bk.Quan}:
+  match n:
+    case 0n:
+      {==}
+    case 1n:
+      Kt.ft({Bk.Quan.Q1{} == q : Bk.Quan}, (%Equal.trans(U32, r, S.Quan.of(r), 1, Equal.sym(U32, S.Quan.of(r), r, hr), one_of(S.Quan.of(r), e)) : {U32.is_eq(_, 1) == False{} : Bool}; eb))
+    case 2n+_:
+      {==}
+
+def fld_quan(b: Bool, +r: U32, +q: U32, eb: {U32.is_eq(r, 1) == b : Bool}, hr: {S.Quan.of(r) == r : U32}) -> {Mg.Quan.of(Bool.pick(U32, b, q, r)) == Ev.Quan.fld(Mg.Quan.of(r), Mg.Quan.of(q)) : Bk.Quan}:
+  match b:
+    case True{}:
+      %Equal.sym(U32, r, 1, Q.eq.of(r, 1, eb)) : {Mg.Quan.of(q) == Ev.Quan.fld(Mg.Quan.of(_), Mg.Quan.of(q)) : Bk.Quan}
+      {==}
+    case False{}:
+      fld_up(U32.to_nat(S.Quan.of(r)), r, Mg.Quan.of(q), {==}, hr, eb)
+
+def fld_keep(b: Bool, +r: U32, +q: U32, hr: {S.Quan.of(r) == r : U32}, hq: {S.Mask.keep(q) == q : U32}) -> {S.Mask.keep(Bool.pick(U32, b, q, r)) == Bool.pick(U32, b, q, r) : U32}:
+  match b:
+    case True{}:
+      hq
+    case False{}:
+      %hr : {S.Mask.keep(_) == _ : U32}
+      Bi.keep_quan(r)
+
+def pair_run(-c: St.Ctx, +r: U32, +q: U32, +A: Bk.Term, +B: Bk.Term, +G: Bk.Term, +YS: List<&2, Sp.Call>, hr: {S.Quan.of(r) == r : U32}) -> J.Runs(c, Sp.Calls(J.Con1(q, Bk.Term.Tup{Mg.Quan.of(r), A, B}, YS), Bk.Term.Prj{G}), Sp.Calls(J.Con1(S.Quan.fld(r, q), A, J.Con1(q, B, YS)), G)):
+  %Equal.sym(Bk.Quan, Mg.Quan.of(S.Quan.fld(r, q)), Ev.Quan.fld(Mg.Quan.of(r), Mg.Quan.of(q)), fld_quan(U32.is_eq(r, 1), r, q, {==}, hr)) : J.Runs(c, Sp.Calls(J.Con1(q, Bk.Term.Tup{Mg.Quan.of(r), A, B}, YS), Bk.Term.Prj{G}), Sp.Calls(YS, Bk.Term.App{Mg.Quan.of(q), Bk.Term.App{_, G, A}, B}))
+  J.run_calls(St.Ctx.ds(c), YS, Bk.Term.App{Mg.Quan.of(q), Bk.Term.Prj{G}, Bk.Term.Tup{Mg.Quan.of(r), A, B}}, Bk.Term.App{Mg.Quan.of(q), Bk.Term.App{Ev.Quan.fld(Mg.Quan.of(r), Mg.Quan.of(q)), G, A}, B},
+    Rn.split(St.Ctx.ds(c), Mg.Quan.of(q), Mg.Quan.of(r), G, A, B))
+
+# the λ-match T on a pair goes on with its parts
+def need_pair(
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +t: U32, +l: List<&2, U32>, +ys: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, +Tt: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, +q: U32,
+  he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +X: Bk.Term, wa: J.Walk<c, w, m, H, XS, t, l, Tt, ES, J.Con1(q, X, YS)>, +hq: {S.Mask.keep(q) == q : U32}, ps: Sp.Args.Is(c, w, ys, YS),
+  +a: U32, +G: Bk.Term, pa: St.Is(c, w, a, G), +eT: {Tt == Bk.Term.Prj{G} : Bk.Term}, -r: S.Parts, hv: Halves<c, w, m, r, X>
+) -> J.Stepped<c, w, m, T0, E.Need.pair(r, t0, h, xs, a, l, q, ys)>:
+  match wa hv:
+    case J.Walk{pt, pl, cv, qw} Halves{w2, +m2, +q2, +x1, +x2, +A, +B, e, ok, +la, +hr, p1, p2, t1, t2, hx}:
+      %Equal.sym(S.Parts, r, S.Parts{St.st(m2), q2, x1, x2}, e) : J.Stepped<c, w, m, T0, E.Need.pair(_, t0, h, xs, a, l, q, ys)>
+      +G2 = Ev.Term.subst(G, ES, 0n)
+      J.Stepped{w2, m2, ok, la, J.Jobs.tree{t0, h, xs, a, l, E.Args.arg{S.Quan.fld(q2, q), x1, E.Args.arg{q, x2, ys}}, H, XS, G, ES, J.Con1(S.Quan.fld(q2, q), A, J.Con1(q, B, YS)), {==},
+        J.here_later(c, w, m, w2, m2, T0, t0, h, xs, H, XS, la, he),
+        J.Walk{Sl.is_later(c, w, m, w2, m2, la, a, G, pa), Su.env_later(c, w, m, w2, m2, la, l, ES, pl), (%eT : Su.Covers(_, ES); cv),
+          J.may_both(m2, J.Runs(c, Sp.Calls(XS, H), Sp.Calls(J.Con1(q, X, YS), Ev.Term.subst(Tt, ES, 0n))), {X == Bk.Term.Tup{Mg.Quan.of(q2), A, B} : Bk.Term}, J.Runs(c, Sp.Calls(XS, H), Sp.Calls(J.Con1(S.Quan.fld(q2, q), A, J.Con1(q, B, YS)), G2)),
+            Sl.may_later(w, m, w2, m2, J.Runs(c, Sp.Calls(XS, H), Sp.Calls(J.Con1(q, X, YS), Ev.Term.subst(Tt, ES, 0n))), la, qw), hx,
+            u => v => Rn.trans(St.Ctx.ds(c), Sp.Calls(XS, H), Sp.Calls(J.Con1(q, Bk.Term.Tup{Mg.Quan.of(q2), A, B}, YS), Bk.Term.Prj{G2}), Sp.Calls(J.Con1(S.Quan.fld(q2, q), A, J.Con1(q, B, YS)), G2),
+              (%v : J.Runs(c, Sp.Calls(XS, H), Sp.Calls(J.Con1(q, _, YS), Bk.Term.Prj{G2})); (%eT : J.Runs(c, Sp.Calls(XS, H), Sp.Calls(J.Con1(q, X, YS), Ev.Term.subst(_, ES, 0n))); u)),
+              pair_run(c, q2, q, A, B, G2, YS, hr)))},
+        Sp.Args.arg{S.Quan.fld(q2, q), x1, E.Args.arg{q, x2, ys}, A, J.Con1(q, B, YS), {==}, p1, t1, fld_keep(U32.is_eq(q2, 1), q2, q, hr, hq),
+          Sp.Args.arg{q, x2, ys, B, YS, {==}, p2, t2, hq, Sp.args_later(c, w, m, w2, m2, la, True{}, ys, YS, ps), {==}}, {==}}}}
