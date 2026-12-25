@@ -1263,19 +1263,41 @@ def Job.heard(j: Job, x: Sh.Shelf) -> Heard:
 # --------------------
 #
 # After a run the same core is asked once more for each def that it accepted, and for the bodies that this check read.
-# It has the book already, so this costs little. The next check of the def then gets these bodies (Ones.small).
+# It has the book already, so this costs little. The next check of the def then gets these bodies (Ones.small). In a small
+# book it is asked for the others too: which bodies did the check want that are heads there?
 
-# the def k was accepted, and its check read the bodies of ks
+# one: the def k was accepted, and its check read the bodies of ks. Else the check wanted the bodies of ks, and they are
+# closed
 type Shown is Data:
-  Shown{k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>}
+  Shown{one: Bool, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>}
 
-# The names of the defs from the index i on, each by the four bytes with which a reply to R tells of its body: 2 * i + 1
-def Reads.names(ds: List<&2, Bk.Def>, +i: U32) -> Nm.Trie<List<&2, Word(8n)>>:
+# The names of the defs from the index i on, each by the four bytes with which a reply to R tells of its body: 2 * i + 1,
+# or 2 * i + 2 ^ 31 when the body is closed (bit)
+def Reads.names(ds: List<&2, Bk.Def>, +bit: U32, +i: U32) -> Nm.Trie<List<&2, Word(8n)>>:
   match ds:
     case Nil{}:
       Nm.Trie.empty{}
     case Con{d, rest}:
-      Nm.Trie.set(List<&2, Word(8n)>, C.Bytes.four(U32.add(U32.add(i, i), 1), Nil{}), Some{L.Def.name(d)}, Reads.names(rest, U32.add(i, 1)))
+      Nm.Trie.set(List<&2, Word(8n)>, C.Bytes.four(U32.or(U32.add(i, i), bit), Nil{}), Some{L.Def.name(d)}, Reads.names(rest, bit, U32.add(i, 1)))
+
+# read, wants: the names by the bytes that tell of a body that was read, and of one that was wanted
+type Tells is Data:
+  Tells{read: Nm.Trie<List<&2, Word(8n)>>, wants: Nm.Trie<List<&2, Word(8n)>>}
+
+# small: in a book with heads
+def Tells.of(small: Bool, +ds: List<&2, Bk.Def>) -> Tells:
+  match small:
+    case True{}:
+      Tells{Reads.names(ds, 1, 0), Reads.names(ds, 2147483648, 0)}
+    case False{}:
+      Tells{Reads.names(ds, 1, 0), Nm.Trie.empty{}}
+
+def Tells.at(one: Bool, at: Tells) -> Nm.Trie<List<&2, Word(8n)>>:
+  match one at:
+    case True{} Tells{read, _}:
+      read
+    case False{} Tells{_, wants}:
+      wants
 
 def Reads.put(m: Maybe<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match m:
@@ -1292,17 +1314,10 @@ def Reads.of(bs: List<&2, Word(8n)>, +at: Nm.Trie<List<&2, Word(8n)>>) -> List<&
     case _:
       Nil{}
 
-def Shown.put(one: Bool, x: Shown, rest: List<&2, Shown>) -> List<&2, Shown>:
-  match one:
-    case True{}:
-      Con{x, rest}
-    case False{}:
-      rest
-
-def Shown.read(r: C.Reply, one: Bool, k: List<&2, Word(8n)>, at: Nm.Trie<List<&2, Word(8n)>>, rest: C.Core -> List<&2, Shown>) -> List<&2, Shown>:
+def Shown.read(r: C.Reply, +one: Bool, k: List<&2, Word(8n)>, at: Tells, rest: C.Core -> List<&2, Shown>) -> List<&2, Shown>:
   match r:
     case C.Reply{bs, c}:
-      Shown.put(one, Shown{k, Reads.of(bs, at)}, rest(c))
+      Con{Shown{one, k, Reads.of(bs, Tells.at(one, at))}, rest(c)}
 
 def Letter.is_one(b: Maybe<&2, Word(8n)>) -> Bool:
   match b:
@@ -1311,12 +1326,12 @@ def Letter.is_one(b: Maybe<&2, Word(8n)>) -> Bool:
     case None{}:
       False{}
 
-def Shown.asked(r: C.Reply, k: List<&2, Word(8n)>, at: Nm.Trie<List<&2, Word(8n)>>, rest: C.Core -> List<&2, Shown>) -> List<&2, Shown>:
+def Shown.asked(r: C.Reply, k: List<&2, Word(8n)>, at: Tells, rest: C.Core -> List<&2, Shown>) -> List<&2, Shown>:
   match r:
     case C.Reply{bs, c}:
       Shown.read(C.Core.run([Sd.Byte.from_u32(82)], c), Letter.is_one(L.Bytes.at(bs, 12n)), k, at, rest)
 
-def Shown.next(skip: Bool, k: List<&2, Word(8n)>, j: U32, c: C.Core, at: Nm.Trie<List<&2, Word(8n)>>, rest: C.Core -> List<&2, Shown>) -> List<&2, Shown>:
+def Shown.next(skip: Bool, k: List<&2, Word(8n)>, j: U32, c: C.Core, at: Tells, rest: C.Core -> List<&2, Shown>) -> List<&2, Shown>:
   match skip:
     case True{}:
       rest(c)
@@ -1324,7 +1339,7 @@ def Shown.next(skip: Bool, k: List<&2, Word(8n)>, j: U32, c: C.Core, at: Nm.Trie
       Shown.asked(C.Core.run(L.Command.ask(j, 1), c), k, at, rest)
 
 # the defs from the index j on, but the ones of skip. c: the core with the book
-def Core.shown(ds: List<&2, Bk.Def>, +skip: Nm.Trie<Bool>, +at: Nm.Trie<List<&2, Word(8n)>>, +j: U32, c: C.Core) -> List<&2, Shown>:
+def Core.shown(ds: List<&2, Bk.Def>, +skip: Nm.Trie<Bool>, +at: Tells, +j: U32, c: C.Core) -> List<&2, Shown>:
   match ds:
     case Nil{}:
       Nil{}
@@ -1362,28 +1377,29 @@ def Ran.next(r: Maybe<&2, Word(8n)> & C.Core, k: List<&2, Word(8n)>, skip: Nm.Tr
   (+b, c) = r
   Ran.put(b, rest(Skip.put(b, k, skip), c))
 
-# as Core.each, and then what was read. all: the whole part. skip: old, and the defs before j that were not accepted
-def Ran.each(ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>, +old: Nm.Trie<Bool>, skip: Nm.Trie<Bool>, +j: U32, c: C.Core) -> Ran:
+# as Core.each, and then what was read. all: the whole part. skip: old, and the defs before j that were not accepted.
+# small: as in Tells.of
+def Ran.each(ds: List<&2, Bk.Def>, +small: Bool, +all: List<&2, Bk.Def>, +old: Nm.Trie<Bool>, skip: Nm.Trie<Bool>, +j: U32, c: C.Core) -> Ran:
   match ds:
     case Nil{}:
-      Ran{Nil{}, Core.shown(all, skip, Reads.names(all, 0), 0, c)}
+      Ran{Nil{}, Core.shown(all, Bool.pick(Nm.Trie<Bool>, small, old, skip), Tells.of(small, all), 0, c)}
     case Con{d, rest}:
       +k = L.Def.name(d)
-      Ran.next(Core.next(Y.Marks.has(k, old), j, c), k, skip, skip => c => Ran.each(rest, all, old, skip, U32.add(j, 1), c))
+      Ran.next(Core.next(Y.Marks.has(k, old), j, c), k, skip, skip => c => Ran.each(rest, small, all, old, skip, U32.add(j, 1), c))
 
-def Ran.all(r: C.Reply, +ds: List<&2, Bk.Def>) -> Ran:
+def Ran.all(r: C.Reply, +small: Bool, +ds: List<&2, Bk.Def>) -> Ran:
   match r:
     case C.Reply{bs, c}:
       +bs = Bytes.drop(12n, bs)
-      Ran{bs, Core.shown(ds, Skip.of(ds, bs, Nm.Trie.empty{}), Reads.names(ds, 0), 0, c)}
+      Ran{bs, Core.shown(ds, Bool.pick(Nm.Trie<Bool>, small, Nm.Trie.empty{}, Skip.of(ds, bs, Nm.Trie.empty{})), Tells.of(small, ds), 0, c)}
 
 # the letters of the part, and what was read for the ones that it asked for
-def Part.ran(n: Sl.Sizes, +ds: List<&2, Bk.Def>, old: Part) -> Ran:
+def Part.ran(small: Bool, n: Sl.Sizes, +ds: List<&2, Bk.Def>, old: Part) -> Ran:
   match old:
     case Part{Nil{}, _}:
-      Ran.all(C.Core.run(L.Command.ask(0, Defs.count(ds)), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())), ds)
+      Ran.all(C.Core.run(L.Command.ask(0, Defs.count(ds)), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())), small, ds)
     case Part{Con{_, _}, +s}:
-      Ran.each(ds, ds, s, s, 0, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()))
+      Ran.each(ds, small, ds, s, s, 0, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()))
 
 # what a job heard (Job.heard), and what was read
 type Told is Data:
@@ -1400,7 +1416,7 @@ def Job.told.if(all: Bool, p: Part, old: Part, step: Nat, x: Sh.Shelf) -> Told:
       Told{Heard{Nil{}, True{}}, Nil{}}
     case False{}:
       +part = Part.book(p, x)
-      Told.ran(Part.ran(Sizes.of(step, part), part, old), part)
+      Told.ran(Part.ran(False{}, Sizes.of(step, part), part, old), part)
 
 def Job.told(j: Job, x: Sh.Shelf) -> Told:
   match j:
@@ -1617,8 +1633,10 @@ def Ones.read(xs: List<&2, Shown>, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
   match xs:
     case Nil{}:
       ones
-    case Con{Shown{k, ks}, rest}:
+    case Con{Shown{True{}, k, ks}, rest}:
       Ones.read(rest, O.Ones.read(ones, k, ks))
+    case Con{Shown{False{}, _, _}, rest}:
+      Ones.read(rest, ones)
 
 def Defs.refs(ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
   match ds:
@@ -1692,14 +1710,77 @@ def Names.out(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> List<&2, L
     case Con{+k, rest}:
       Names.left.if(Y.Marks.has(k, s), k, Names.out(rest, s))
 
-# one small book for the defs ks. js: its names
-def Ones.try(js: Maybe<&2, List<&2, List<&2, Word(8n)>>>, +ks: List<&2, List<&2, Word(8n)>>, +real: Nm.Trie<Bool>, +x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
+# The sizes for a small book. Each run makes new arrays, and a check that lacks a body can take all steps that there are,
+# so these are not larger than what most need
+def Small.sizes.if(few: Bool, some: Bool, many: Bool) -> Sl.Sizes:
+  match few some many:
+    case True{} _ _:
+      Sl.Sizes{14, 13, 10, 14}
+    case False{} True{} _:
+      Sl.Sizes{15, 13, 11, 15}
+    case False{} False{} True{}:
+      Sl.Sizes{16, 14, 12, 16}
+    case False{} False{} False{}:
+      Sl.Sizes{20, 18, 16, 18}
+
+def Small.sizes(ds: List<&2, Bk.Def>) -> Sl.Sizes:
+  +n = List.length(&2, Bk.Def, ds)
+  Small.sizes.if(Nat.is_le(n, 64n), Nat.is_le(n, 256n), Nat.is_le(n, 1024n))
+
+# what the core says of the defs ks in one small book. js: its names
+def Small.told(js: Maybe<&2, List<&2, List<&2, Word(8n)>>>, ks: List<&2, List<&2, Word(8n)>>, real: Nm.Trie<Bool>, x: Sh.Shelf) -> Told:
   match js:
     case None{}:
-      ones
+      Told{Heard{Nil{}, False{}}, Nil{}}
     case Some{+js}:
       +ds = Q.Small.book(js, real, x)
-      Ones.told(Told.ran(Part.ran(Sizes.of(0n, ds), ds, Part.of(Names.out(js, Marks.of(ks)))), ds), ks, real, x, ones)
+      Told.ran(Part.ran(True{}, Small.sizes(ds), ds, Part.of(Names.out(js, Marks.of(ks)))), ds)
+
+# ks: defs that got no 1 in a small book, and whose checks wanted a body that is not in real. real: with these bodies
+type Miss is Data:
+  Miss{ks: List<&2, List<&2, Word(8n)>>, real: Nm.Trie<Bool>}
+
+def Miss.ks(x: Miss) -> List<&2, List<&2, Word(8n)>>:
+  match x:
+    case Miss{ks, _}:
+      ks
+
+def Miss.real(x: Miss) -> Nm.Trie<Bool>:
+  match x:
+    case Miss{_, real}:
+      real
+
+def Miss.put(js: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, x: Miss) -> Miss:
+  match js x:
+    case Nil{} x:
+      x
+    case Con{j, js} Miss{ks, real}:
+      Miss{Con{k, ks}, Q.Names.all(Con{j, js}, real)}
+
+def Miss.of(xs: List<&2, Shown>, +real: Nm.Trie<Bool>) -> Miss:
+  match xs:
+    case Nil{}:
+      Miss{Nil{}, real}
+    case Con{Shown{True{}, _, _}, rest}:
+      Miss.of(rest, real)
+    case Con{Shown{False{}, k, js}, rest}:
+      Miss.put(Names.out(js, real), k, Miss.of(rest, real))
+
+def Told.miss(y: Told, real: Nm.Trie<Bool>) -> Miss:
+  match y:
+    case Told{_, shown}:
+      Miss.of(shown, real)
+
+# Small books for the defs ks. When a check wants a body that is a head, the next book has that body. n: at most so many
+def Ones.try(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +real: Nm.Trie<Bool>, +x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
+  match n ks:
+    case 1n+m Con{k, rest}:
+      +ks : List<&2, List<&2, Word(8n)>> = Con{k, rest}
+      +y = Small.told(Q.Small.names(ks, real, x), ks, real, x)
+      +miss = Told.miss(y, real)
+      Ones.try(m, Miss.ks(miss), Miss.real(miss), x, Ones.told(y, ks, real, x, ones))
+    case _ _:
+      ones
 
 # the names of ks for which no check is known
 def Names.unread(ks: List<&2, List<&2, Word(8n)>>, +ones: Nm.Trie<O.One>) -> List<&2, List<&2, Word(8n)>>:
@@ -1719,6 +1800,13 @@ def Term.is_kind(T: Bk.Term) -> Bool:
     case _:
       False{}
 
+def Defs.is_kind(ds: List<&2, Bk.Def>) -> Bool:
+  match ds:
+    case Con{Bk.Def{_, T, _, _}, _}:
+      Term.is_kind(T)
+    case Nil{}:
+      False{}
+
 def Real.kind(is_kind: Bool, k: List<&2, Word(8n)>, real: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
   match is_kind:
     case True{}:
@@ -1726,19 +1814,15 @@ def Real.kind(is_kind: Bool, k: List<&2, Word(8n)>, real: Nm.Trie<Bool>) -> Nm.T
     case False{}:
       real
 
-def Real.kinds(ds: List<&2, Bk.Def>, real: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
-  match ds:
-    case Nil{}:
+# real, and each def that makes types among the names of x and all that they need (Q.Needs.go). n: at most so many looks
+def Real.kinds(n: Nat, x: Y.Seen, real: Nm.Trie<Bool>, +book: Sh.Shelf) -> Nm.Trie<Bool>:
+  match n x:
+    case 1n+m Y.Seen{Con{+k, ks}, s}:
+      +ds = Q.Shelf.names(book, [k])
+      +real = Real.kind(Defs.is_kind(ds), k, real)
+      Real.kinds(m, Q.Defs.seen(ds, Y.Marks.has(k, real), Y.Seen{ks, s}), real, book)
+    case _ _:
       real
-    case Con{Bk.Def{k, T, _, _}, rest}:
-      Real.kind(Term.is_kind(T), k, Real.kinds(rest, real))
-
-def Real.types.of(js: Maybe<&2, List<&2, List<&2, Word(8n)>>>, x: Sh.Shelf, real: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
-  match js:
-    case None{}:
-      real
-    case Some{js}:
-      Real.kinds(Q.Shelf.names(x, js), real)
 
 # Of the defs ks no check is known. A check unfolds the defs that make types, so real gets the bodies of the ones near ks
 def Real.types(ks: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf, +real: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
@@ -1746,11 +1830,16 @@ def Real.types(ks: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf, +real: Nm.Trie<Bo
     case Nil{}:
       real
     case Con{k, rest}:
-      Real.types.of(Q.Small.names(Con{k, rest}, real, x), x, real)
+      +ks : List<&2, List<&2, Word(8n)>> = Con{k, rest}
+      Real.kinds(Nat.add(List.length(&2, List<&2, Word(8n)>, ks), Q.Index.n(Sh.Shelf.x(x))), Y.Seen{ks, Q.Names.all(ks, Nm.Trie.empty{})}, real, x)
+
+# how many small books a group of defs gets at most
+def TRIES() -> Nat:
+  32n
 
 def Ones.group(+ks: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf, +ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
   +real = Real.types(Names.unread(ks, ones), x, Real.of(ks, x, ones, Nm.Trie.empty{}))
-  Ones.try(Q.Small.names(ks, real, x), ks, real, x, ones)
+  Ones.try(TRIES(), ks, real, x, ones)
 
 def Names.first(n: Nat, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match n ks:

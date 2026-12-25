@@ -263,6 +263,7 @@ type Shelf.For<-x: Sh.Shelf, -ds: List<&2, Bk.Def>> is Data:
     hc: {Th.Names.within(Sh.Choices.names(cs), Sl.Defs.names(ds0)) == True{} : Bool},
     hn: {Th.Names.within(Sh.News.places(new), Sl.Defs.names(ds0)) == True{} : Bool},
     ex: {x == Sh.Shelf.with(x0, cs, new) : Sh.Shelf}, ed: {ds == Sh.Defs.with(ds0, cs, new) : List<&2, Bk.Def>}}
+  For.users{x0: Sh.Shelf, p: Shelf.For<x0, ds>, ex: {x == Sh.Shelf.users(x0) : Sh.Shelf}}
 
 # the run for just these names, that does not ask for the defs old
 def Job.over(+asked: List<&2, List<&2, Word(8n)>>, old: V.Part, step: Nat, i: S.Instance, +x: Sh.Shelf) -> V.Job:

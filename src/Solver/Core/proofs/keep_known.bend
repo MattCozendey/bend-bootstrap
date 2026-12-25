@@ -67,17 +67,19 @@ def after(a: Bool, +j: S.Instance, +w: World(), +ks: R.Names(), +b: Bool, ha: {a
 def world_step(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +c: Sl.Change, +js: R.Names(), +ks: R.Names(), +hj: {Th.Names.within(js, ks) == True{} : Bool}, hb: {Th.Names.within(js, Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, +hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool}, ok: Sp.Tried.Ok(i, t), +h: {Holds.at(t, i, js, ks) == True{} : Bool}) ->
   {Holds.at(E.Tried.change(t, i, Sl.Instance.change(i, c), names, c), Sl.Instance.change(i, c), js, ks) == True{} : Bool}:
   match t ok:
-    case V.Tried{+w, +x, +parts, +ones, +fs, _, _} Sp.Tried.Of{+en, +ex, +ps, _, +ok2, _, _}:
+    case V.Tried{+w, +x0, +parts, +ones, +fs, _, _} Sp.Tried.Of{+en, +ex0, +ps, _, +ok2, _, _}:
       +f = D.Instance.fill(i, w)
+      +x = Sh.Shelf.users(x0)
+      +ex : Sp.Shelf.For<x, f> = Sp.For.users{x0, ex0, {==}}
       +n = Sl.Change.name(c)
-      +hc = K.and.r(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h)
-      +hp = Fk.in_parts(i, w, x, ex, parts, fs, js, (%Equal.sym(R.Names(), Sl.Defs.names(f), Sl.Defs.names(Old.Instance.book(i)), Fk.names_filled(i, w)) : {Th.Names.within(js, _) == True{} : Bool}; hb), ok2,
-        K.and.l(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h))
+      +hc = K.and.r(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x0))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h)
+      +hp = Fk.in_parts(i, w, x0, ex0, parts, fs, js, (%Equal.sym(R.Names(), Sl.Defs.names(f), Sl.Defs.names(Old.Instance.book(i)), Fk.names_filled(i, w)) : {Th.Names.within(js, _) == True{} : Bool}; hb), ok2,
+        K.and.l(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x0))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h))
       +ps2 = E.Fails.parts(fs, f, parts)
-      +hs = Kp.all_stay(js, ps2, f, n, ks, hc, hn, hj, marks_of(ps2, i, w, Fa.fails_parts(fs, parts, i, w, x, ex, ok2, ps)), hp)
+      +hs = Kp.all_out(Sh.Shelf.gone(x, n), js, ps2, f, n, x, ex, {==}, ks, hc, hn, hj, marks_of(ps2, i, w, Fa.fails_parts(fs, parts, i, w, x0, ex0, ok2, ps)), hp)
       %Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) :
-        {Holds.at(E.Tried.with(Fl.Next(i, w, c), x, E.Parts.change(E.Fails.parts(fs, _, parts), _, n), ones), Sl.Instance.change(i, c), js, ks) == True{} : Bool}
-      after(V.Parts.all(js, E.Parts.change(ps2, f, n)), Sl.Instance.change(i, c), Fl.Next(i, w, c), ks, False{}, hs,
+        {Holds.at(E.Tried.with(Fl.Next(i, w, c), x, E.Parts.out(Sh.Shelf.gone(x, n), E.Fails.parts(fs, _, parts), _, n), ones), Sl.Instance.change(i, c), js, ks) == True{} : Bool}
+      after(V.Parts.all(js, E.Parts.out(Sh.Shelf.gone(x, n), ps2, f, n)), Sl.Instance.change(i, c), Fl.Next(i, w, c), ks, False{}, hs,
         (%Equal.sym(Defs(), D.Defs.keep(El.BookAt(i, w, c), ks), D.Defs.keep(f, ks), Fl.change_keep(i, w, c, ks, hn, en)) : {Sl.Defs.within(_, ks) == True{} : Bool}; hc))
 
 # All worlds
