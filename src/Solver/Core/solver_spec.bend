@@ -4,6 +4,7 @@ import ../../Book/impl.bend as Bk
 import ../../Theory/impl.bend as Th
 import ../../Compiler/Names/impl.bend as Nm
 import ../../solver_contract/spec.bend as Contract
+import ../../Compiler/shared/wasm/num.bend as N
 import ../impl.bend as S
 import ../spec.bend as D
 import ../laws.bend as Old
@@ -112,7 +113,7 @@ def Defs.name_it(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Bool:
 type Said.Of<-i: S.Instance, -choices: List<&2, Sl.Choice>, -k: List<&2, Word(8n)>, -b: Word(8n)> is Data:
   Said.Of{
     world: List<&2, Bk.Term>, ks: List<&2, List<&2, Word(8n)>>, j: Nat,
-    closed: {V.Defs.closed(D.Defs.keep(D.Instance.fill(i, world), ks), V.Marks.of(ks)) == True{} : Bool},
+    closed: {Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, world), ks), ks) == True{} : Bool},
     ec: {choices == V.Choices.of(D.Defs.keep(D.Instance.fill(i, world), ks), Sl.Instance.open(i)) : List<&2, Sl.Choice>},
     fit: {Sl.Choices.fit(choices, Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool},
     at: Def.At<D.Defs.keep(D.Instance.fill(i, world), ks), j, k>, told: Sl.Told<D.Defs.keep(D.Instance.fill(i, world), ks), j, b>}
@@ -148,8 +149,8 @@ def Failed.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +f: V.Failed) -> Data:
 
 def Run.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, r: V.Run) -> Data:
   match r:
-    case V.Run{+asked, p, _, _}:
-      {p == V.Names.part(asked, i, world) : V.Part}
+    case V.Run{+asked, p, _, +left}:
+      And<{p == V.Names.part(asked, i, world) : V.Part}, {N.fits(32n, left) == True{} : Bool}>
 
 type Tried.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -parts: List<&2, V.Part>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>> is Data:
   Tried.Of{
