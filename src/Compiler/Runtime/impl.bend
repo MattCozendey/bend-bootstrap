@@ -1141,7 +1141,7 @@ def Fun.tree.at() -> Nt.Fun:
       If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 3n, If.rel(Nt.Rel.lt{}, i, L(3n), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 0n}, L(3n), i]), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 1n}, L(3n), Op.u32(Nt.Prim.u32_sub{}, i, L(3n))]))), none))))
 
 # The path from an array down to a part of it: a cell for each array on the way, with its other half
-# and the rest of the path. It has the name of a node when the part is in the first half, and that
+# and the rest of the path. It has the name of a tuple when the part is in the first half, and that
 # of a leaf when it is in the second one. No function of the runtime can call itself, since the
 # stack has few frames, so the way back needs this path.
 def Tree.path(k: List<&2, Word(8n)>, a: Nt.Exp, p: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
@@ -1153,7 +1153,7 @@ def Tree.push(+l: Nat, +x: Nt.Exp, +y: Nt.Exp) -> Nt.Ins:
   +i = L(2n)
   +v = L(3n)
   +p = L(4n)
-  If.rel(Nt.Rel.lt{}, i, L(l), Tree.path(Sl.Name.node(), y, p, Go(Rt.tree.down(), [x, L(l), i, v, L(1n+l)])),
+  If.rel(Nt.Rel.lt{}, i, L(l), Tree.path(Sl.Name.tuple(), y, p, Go(Rt.tree.down(), [x, L(l), i, v, L(1n+l)])),
     Tree.path(Sl.Name.leaf(), x, p, Go(Rt.tree.down(), [y, L(l), Op.u32(Nt.Prim.u32_sub{}, i, L(l)), v, L(1n+l)])))
 
 # the array of one element, v, in the path. l: the next local
@@ -1208,7 +1208,7 @@ def Fun.tree.up() -> Nt.Fun:
   +p = L(1n)
   +b = {Nt.Exp.load{p, 0n} : Nt.Exp}
   +next = Go(Rt.tree.up(), [L(2n), Nt.Exp.load{p, 1n}])
-  Def(Rt.tree.up(), 2n, If1(Nt.Test.exact{Sl.Name.node(), 2n}, p, Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [a, b], next},
+  Def(Rt.tree.up(), 2n, If1(Nt.Test.exact{Sl.Name.tuple(), 2n}, p, Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [a, b], next},
     If1(Nt.Test.exact{Sl.Name.leaf(), 2n}, p, Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [b, a], next}, Nt.Ins.ret{a})))
 
 def Funs.array(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
