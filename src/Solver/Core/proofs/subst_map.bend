@@ -3,6 +3,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as N
+import ../../../Compiler/shared/wasm/numop.bend as Q
 import ../../../Compiler/shared/wasm/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
@@ -503,3 +504,64 @@ def map_go(n: Nat, +c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St
           map_go(p, c, hc, w2, m2, ok2, sub, sb, d2, r2, X2, E.Peek.of(sub, St.st(m2), t2, U.U(d2)), y2, z2, peek_of(c, w2, m2, ok2, t2, X2, d2, room_here(d2, p, r2), pt2, sub, sb, su2, nd2), su2, nd2)),
         (w2 => m2 => ok2 => t2 => X2 => d2 => r2 => pt2 => su2 => nd2 => y2 => z2 =>
           map_go(p, c, hc, w2, m2, ok2, sub, sb, d2, r2, X2, E.Peek.of(sub, St.st(m2), t2, U.U(d2)), y2, z2, peek_of(c, w2, m2, ok2, t2, X2, d2, room_here(d2, p, r2), pt2, sub, sb, su2, nd2), su2, nd2)))
+
+# The most steps
+# --------------
+
+# a number with no last bit is one of a bit less
+def less_bits(n: Nat, a: Word(1n+n), h: {Bi.Last(n, a) == False{} : Bool}) -> {N.fits(n, Word.to_nat(1n+n, a)) == True{} : Bool}:
+  match n:
+    case 0n:
+      match a:
+        case WCon{b, t}:
+          match b t:
+            case True{} _:
+              Tm.no({N.fits(0n, Word.to_nat(1n, WCon{True{}, t})) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, h))
+            case False{} WNil{}:
+              {==}
+    case 1n++p:
+      match a:
+        case WCon{+b, +t}:
+          %Equal.sym(Nat, Word.to_nat(2n+p, WCon{b, t}), Q.bit(b, Word.to_nat(1n+p, t)), Q.to.bit(1n+p, b, t)) : {N.fits(1n+p, _) == True{} : Bool}
+          Q.fits.bit(b, Word.to_nat(1n+p, t), p, less_bits(p, t, h))
+
+def last_pad(n: Nat, w: Word(n)) -> {Bi.Last(n, Word.shr.pad(n, w)) == False{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+p:
+      match w:
+        case WCon{b, t}:
+          last_pad(p, t)
+
+def last_shr(x: U32) -> {Bi.ULast(U32.shr(x)) == False{} : Bool}:
+  match x:
+    case U32{WCon{b, t}}:
+      last_pad(31n, t)
+
+def room_if(x: U32, h: {Bi.ULast(x) == False{} : Bool}) -> Room(0n, U32.to_nat(x)):
+  match x:
+    case U32{+w}:
+      Q.fits.double(Word.to_nat(32n, w), 31n, less_bits(31n, w, h))
+
+# The map of a term
+# -----------------
+
+def map_term(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, -sb: Pa.Sb, -X: Bk.Term, -o: E.Out, -P: Bk.Term -> Data, -G: Bk.Term -> Data,
+  f: @-R: Bk.Term -> @s: Pa.Shape<sb, 0n, X, R> -> P(R), g: @-R: Bk.Term -> @s: Pa.Good<sb, 0n, X, R> -> G(R), r: Jo.Mapped<c, w, m, sb, 0n, X, S.RFL(), S.RFL(), o>
+) -> St.Ran<c, w, m, E.Out.term(o), P, G>:
+  match r:
+    case Jo.Mapped{w2, +m2, +x, e, ok, la, pa}:
+      Jo.Part{+R, pr, sh, go} = pa
+      St.Ran{w2, m2, x, R, Equal.cong(E.Out, S.St & U32, v => E.Out.term(v), o, E.Out{St.st(m2), x, S.RFL(), S.RFL()}, e), ok, la, pr, Jo.old(c, hc, x), f(R, sh), Jo.may_one(m2, Pa.Good<sb, 0n, X, R>, G(R), p => g(R, p), go)}
+
+def map_at(+c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +n: Nat, +rm: Room(0n, n), +t: U32, +X: Bk.Term, +pt: St.Is(c, w, t, X), +su: Pe.Subs<c, w, sub, sb>, +nd: Pa.Needs(X, 0n, Pa.Sb.in(sb)),
+  -P: Bk.Term -> Data, -G: Bk.Term -> Data, f: @-R: Bk.Term -> @s: Pa.Shape<sb, 0n, X, R> -> P(R), g: @-R: Bk.Term -> @s: Pa.Good<sb, 0n, X, R> -> G(R)
+) -> St.Ran<c, w, m, E.Out.term(E.Map.go(n, E.Kept{E.Peek.of(sub, St.st(m), t, 0), S.RFL(), S.RFL()}, 0, sub)), P, G>:
+  map_term(c, hc, w, m, sb, X, E.Map.go(n, E.Kept{E.Peek.of(sub, St.st(m), t, 0), S.RFL(), S.RFL()}, 0, sub), P, G, f, g,
+    map_go(n, c, hc, w, m, ok, sub, sb, 0n, rm, X, E.Peek.of(sub, St.st(m), t, 0), S.RFL(), S.RFL(), peek_of(c, w, m, ok, t, X, 0n, {==}, pt, sub, sb, su, nd), su, nd))
+
+def map_of(+c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +t: U32, +X: Bk.Term, +pt: St.Is(c, w, t, X), +su: Pe.Subs<c, w, sub, sb>, +nd: Pa.Needs(X, 0n, Pa.Sb.in(sb)),
+  -P: Bk.Term -> Data, -G: Bk.Term -> Data, f: @-R: Bk.Term -> @s: Pa.Shape<sb, 0n, X, R> -> P(R), g: @-R: Bk.Term -> @s: Pa.Good<sb, 0n, X, R> -> G(R)
+) -> St.Ran<c, w, m, E.Map.of(sub, St.st(m), t), P, G>:
+  map_at(c, hc, w, m, ok, sub, sb, U32.to_nat(U32.shr(U32.or(t, 4294967295))), room_if(U32.shr(U32.or(t, 4294967295)), last_shr(U32.or(t, 4294967295))), t, X, pt, su, nd, P, G, f, g)

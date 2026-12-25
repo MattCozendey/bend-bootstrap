@@ -228,6 +228,11 @@ def Last(n: Nat, a: Word(1n+n)) -> Bool:
         case WCon{_, t}:
           Last(p, t)
 
+def ULast(x: U32) -> Bool:
+  match x:
+    case U32{w}:
+      Last(31n, w)
+
 def last_is(n: Nat, a: Word(1n+n), h: {Cmp.is_eq(Word.cmp(1n+n, Word.and(1n+n, a, Top(n)), Word.zero(1n+n))) == False{} : Bool}) -> {Last(n, a) == True{} : Bool}:
   match n:
     case 0n:
