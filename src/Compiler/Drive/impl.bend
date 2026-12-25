@@ -4862,11 +4862,20 @@ def Chooser.log(same: Bool, u: Bool, cs: List<&2, Choice>, k: List<&2, Word(8n)>
     case False{}:
       Chosen.of(False{}, Oracle.bad{}, k, lg)
 
+# whether the oracle lets the code of the def k in: there is room for it, or it is in a copy of a walk
+# down an array, which costs far more than its code when it has a call in it
+def Oracle.lets(room: Bool, k: List<&2, Word(8n)>) -> Bool:
+  match room:
+    case True{}:
+      True{}
+    case False{}:
+      Fc.Copy.back(k)
+
 # whether the code of the def k, of the size z, goes in place of a call
 def Chooser.ask(h: Chooser, +z: Nat, +k: List<&2, Word(8n)>) -> Chosen:
   match h:
     case Chooser{Oracle.fuel{+n, +g}, lg}:
-      Chooser.fuel(Bool.and(Nat.is_lt(0n, n), Nat.is_le(z, g)), n, g, z, k, lg)
+      Chooser.fuel(Oracle.lets(Bool.and(Nat.is_lt(0n, n), Nat.is_le(z, g)), k), n, g, z, k, lg)
     case Chooser{Oracle.log{Con{Choice{j, u}, cs}}, lg}:
       Chooser.log(Sd.Name.is_eq(j, k), u, cs, k, lg)
     case Chooser{_, lg}:

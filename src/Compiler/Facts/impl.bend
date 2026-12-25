@@ -412,13 +412,31 @@ def Command.sizes(+rows: U32, +e: U32) -> List<&2, Word(8n)>:
   Con{Sd.Byte.from_u32(73),
     So.Bytes.four(rows, So.Bytes.four(U32.sub(rows, 2), So.Bytes.four(U32.sub(U32.max(e, 14), 4), So.Bytes.four(U32.sub(U32.max(e, 14), 2), Nil{}))))}
 
-# the commands that give the solver the book with the bytes bs
-def Commands.book(rows: U32, e: U32, bs: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
-  [Command.sizes(rows, e), Con{Sd.Byte.from_u32(66), bs}]
+# a command that gives the solver the next bytes of the book
+def Command.more(bs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Con{Sd.Byte.from_u32(66), bs}
+
+# the command that gives the solver a def
+def Command.def(d: Bk.Def) -> List<&2, Word(8n)>:
+  Command.more(Wr.Write.def(d, Wr.Write.token(12, Nil{})))
+
+# c after it got the defs rs. The solver reads the bytes of a def before the next ones are there, so
+# the bytes of the whole book are never in memory at once
+def Defs.feed(rs: List<&2, Bk.Def>, c: So.Core) -> So.Core:
+  match rs:
+    case Nil{}:
+      c
+    case Con{d, rest}:
+      Defs.feed(rest, La.Reply.core(So.Core.run(Command.def(d), c)))
+
+# the solver c with the book ds. The bytes of a book begin with its last def
+def Book.core(rows: U32, e: U32, ds: List<&2, Bk.Def>, c: So.Core) -> So.Core:
+  Defs.feed(Defs.back(ds, Nil{}),
+    La.Reply.core(So.Core.run(Command.more(Wr.Write.token(11, Nil{})), La.Reply.core(So.Core.run(Command.sizes(rows, e), c)))))
 
 # what the solver says of the count defs of that book, a byte for each: in the words of its laws
-def Book.marks(rows: U32, e: U32, bs: List<&2, Word(8n)>, count: U32) -> List<&2, Word(8n)>:
-  List.drop(&2, Word(8n), La.Reply.bytes(So.Core.run(La.Command.ask(0, count), La.Core.after(Commands.book(rows, e, bs), So.Core.first()))), 12n)
+def Book.marks(rows: U32, e: U32, ds: List<&2, Bk.Def>, count: U32) -> List<&2, Word(8n)>:
+  List.drop(&2, Word(8n), La.Reply.bytes(So.Core.run(La.Command.ask(0, count), Book.core(rows, e, ds, So.Core.first()))), 12n)
 
 # whether bs begins with n bytes 1: each one says that the solver found a def
 def Marks.are_found(n: Nat, bs: List<&2, Word(8n)>) -> Bool:
@@ -448,14 +466,13 @@ def Try.if(found: Bool, short: Bool, next: Unit -> Bool) -> Bool:
       False{}
 
 # whether the solver finds all n defs of the book ds. When it had too few steps, it may try again
-# with 4 times the store, m times. The bytes are written again for this: when the solver has the
-# only copy, each one is free as soon as it is read
+# with 4 times the store, m times
 def Book.try(m: Nat, +rows: U32, +e: U32, +ds: List<&2, Bk.Def>, +n: Nat) -> Bool:
   match m:
     case 0n:
-      Marks.are_found(n, Book.marks(rows, e, Wr.Write.book(ds), U32.from_nat(n)))
+      Marks.are_found(n, Book.marks(rows, e, ds, U32.from_nat(n)))
     case 1n+p:
-      +r = Book.marks(rows, e, Wr.Write.book(ds), U32.from_nat(n))
+      +r = Book.marks(rows, e, ds, U32.from_nat(n))
       Try.if(Marks.are_found(n, r), Marks.are_short(r), u => Book.try(p, U32.add(rows, 2), e, ds, n))
 
 # the first store has room for the terms of each book that we measured. The parameter k says how
