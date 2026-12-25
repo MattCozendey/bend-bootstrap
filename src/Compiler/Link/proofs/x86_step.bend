@@ -69,6 +69,26 @@ def env.calls(e: Mc.Env) -> List<&2, Nat>:
   match e:
     case Mc.Env{_, _, _, _, _, _, _, _, _, _, _, calls, _, _, _}: calls
 
+def env.batch(e: Mc.Env) -> Maybe<&2, Word(64n)>:
+  match e:
+    case Mc.Env{_, _, _, _, batch, _, _, _, _, _, _, _, _, _, _}: batch
+
+def env.nxt(e: Mc.Env) -> Word(64n):
+  match e:
+    case Mc.Env{_, _, _, _, _, _, _, nxt, _, _, _, _, _, _, _}: nxt
+
+def env.stdin(e: Mc.Env) -> Bs():
+  match e:
+    case Mc.Env{_, _, _, _, _, _, _, _, _, _, _, _, stdin, _, _}: stdin
+
+def env.stdout(e: Mc.Env) -> Bs():
+  match e:
+    case Mc.Env{_, _, _, _, _, _, _, _, _, _, _, _, _, stdout, _}: stdout
+
+def env.mode(e: Mc.Env) -> XE.Mode:
+  match e:
+    case Mc.Env{_, _, _, _, _, _, _, _, _, _, _, _, _, _, mode}: mode
+
 # CodeSpan split for Xe.Pure.bytes(f, r)
 def code_span.pure(f: Ob.Out -> Ob.Out, pf: Xe.Pure(f), +r: Bs(),
   +bss: U32, +lo: U32, +hi: U32, +m0: XM.Bytes, +va: Word(64n),
@@ -864,10 +884,15 @@ def EnvSame(+e1: Mc.Env, +e2: Mc.Env) -> Data:
   K.P2({Mc.Env.m0(e2) == Mc.Env.m0(e1) : XM.Bytes},
   K.P2({Mc.Env.depth(e2) == Mc.Env.depth(e1) : Nat},
   K.P2({env.calls(e2) == env.calls(e1) : List<&2, Nat>},
-       {Ct.Env.pages(e2) == Ct.Env.pages(e1) : Word(64n)}))))))
+  K.P2({Ct.Env.pages(e2) == Ct.Env.pages(e1) : Word(64n)},
+  K.P2({env.batch(e2) == env.batch(e1) : Maybe<&2, Word(64n)>},
+  K.P2({env.nxt(e2) == env.nxt(e1) : Word(64n)},
+  K.P2({env.stdin(e2) == env.stdin(e1) : Bs()},
+  K.P2({env.stdout(e2) == env.stdout(e1) : Bs()},
+       {env.mode(e2) == env.mode(e1) : XE.Mode})))))))))))
 
 def env_same.refl(+e: Mc.Env) -> EnvSame(e, e):
-  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))))))))
 
 def PlainNext(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
   +rsp: Word(64n), +rbp: Word(64n), +m: U32, +peak0: U32,
@@ -3122,14 +3147,32 @@ def grow_env.calls.if(gr: Bool, +is_flat: Bool, +e: Mc.Env, +p: U32, +d: U32,
         {env.calls(Bool.pick(Mc.Env, _, Ct.Env.with_grow(e, True{}, H.W64(0, U32.add(p, d)), Ct.Grow.grows_next(e, p, d)), Ct.Env.with_grows(e, Ct.Grow.grows_next(e, p, d)))) == env.calls(e) : List<&2, Nat>}
       {==}
 
+def grow_env.same.if(gr: Bool, is_flat: Bool, e: Mc.Env, +p: U32, +d: U32,
+  +egr: {Ct.Grow.granted(e, p, d) == gr : Bool}) -> EnvSame(e, Ct.Grow.env_next(is_flat, e, p, d)):
+  match gr is_flat e egr:
+    case True{} False{} Mc.Env{+bss, +lo, +hi, +m0, +batch, +p0, +p1, +nxt, +dep, +pages, +gs, +calls, +stdin, +stdout, +mode} e0:
+      +e1: Mc.Env = Mc.Env{bss, lo, hi, m0, batch, p0, p1, nxt, dep, pages, gs, calls, stdin, stdout, mode}
+      %Equal.sym(Bool, Ct.Grow.granted(e1, p, d), True{}, e0) :
+        EnvSame(e1, Bool.pick(Mc.Env, _, Ct.Env.with_grow(e1, False{}, H.W64(0, U32.add(p, d)), Ct.Grow.grows_next(e1, p, d)), Ct.Env.with_grows(e1, Ct.Grow.grows_next(e1, p, d))))
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))))))))
+    case True{} True{} Mc.Env{+bss, +lo, +hi, +m0, +batch, +p0, +p1, +nxt, +dep, +pages, +gs, +calls, +stdin, +stdout, +mode} e0:
+      +e1: Mc.Env = Mc.Env{bss, lo, hi, m0, batch, p0, p1, nxt, dep, pages, gs, calls, stdin, stdout, mode}
+      %Equal.sym(Bool, Ct.Grow.granted(e1, p, d), True{}, e0) :
+        EnvSame(e1, Bool.pick(Mc.Env, _, Ct.Env.with_grow(e1, True{}, H.W64(0, U32.add(p, d)), Ct.Grow.grows_next(e1, p, d)), Ct.Env.with_grows(e1, Ct.Grow.grows_next(e1, p, d))))
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))))))))
+    case False{} False{} Mc.Env{+bss, +lo, +hi, +m0, +batch, +p0, +p1, +nxt, +dep, +pages, +gs, +calls, +stdin, +stdout, +mode} e0:
+      +e1: Mc.Env = Mc.Env{bss, lo, hi, m0, batch, p0, p1, nxt, dep, pages, gs, calls, stdin, stdout, mode}
+      %Equal.sym(Bool, Ct.Grow.granted(e1, p, d), False{}, e0) :
+        EnvSame(e1, Bool.pick(Mc.Env, _, Ct.Env.with_grow(e1, False{}, H.W64(0, U32.add(p, d)), Ct.Grow.grows_next(e1, p, d)), Ct.Env.with_grows(e1, Ct.Grow.grows_next(e1, p, d))))
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))))))))
+    case False{} True{} Mc.Env{+bss, +lo, +hi, +m0, +batch, +p0, +p1, +nxt, +dep, +pages, +gs, +calls, +stdin, +stdout, +mode} e0:
+      +e1: Mc.Env = Mc.Env{bss, lo, hi, m0, batch, p0, p1, nxt, dep, pages, gs, calls, stdin, stdout, mode}
+      %Equal.sym(Bool, Ct.Grow.granted(e1, p, d), False{}, e0) :
+        EnvSame(e1, Bool.pick(Mc.Env, _, Ct.Env.with_grow(e1, True{}, H.W64(0, U32.add(p, d)), Ct.Grow.grows_next(e1, p, d)), Ct.Env.with_grows(e1, Ct.Grow.grows_next(e1, p, d))))
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))))))))
+
 def grow_env.same(+is_flat: Bool, +e: Mc.Env, +p: U32, +d: U32) -> EnvSame(e, Ct.Grow.env_next(is_flat, e, p, d)):
-  (Wd.grow_env.bss(is_flat, e, p, d),
-  (grow_env.lo.if(Ct.Grow.granted(e, p, d), is_flat, e, p, d, {==}),
-  (grow_env.hi.if(Ct.Grow.granted(e, p, d), is_flat, e, p, d, {==}),
-  (Ct.grow_env.m0(is_flat, e, p, d),
-  (Wd.grow_env.depth(is_flat, e, p, d),
-  (grow_env.calls.if(Ct.Grow.granted(e, p, d), is_flat, e, p, d, {==}),
-   Wd.grow_env.pages(is_flat, e, p, d)))))))
+  grow_env.same.if(Ct.Grow.granted(e, p, d), is_flat, e, p, d, {==})
 
 def wasm.w64.eq(u: U32) -> {Ex.Wasm.w64(u) == H.W64(0, u) : Word(64n)}:
   match u:
@@ -3206,7 +3249,7 @@ def StepNext(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
   +fx: Ex.Wasm.Fixed, +ws: Ex.Wasm.Store,
   +wx: Sx.Wasm.Instr, +rest: List<&2, Em.Instr>, +tail_bs: Bs(),
   +w_rest: List<&2, Sx.Wasm.Instr>, +labels: List<&2, Ex.Wasm.Label>, +results: Nat,
-  +stk: List<&2, Sx.Wasm.Value>, +locs: List<&2, Sx.Wasm.Value>,
+  +stk: List<&2, Sx.Wasm.Value>, +locs: List<&2, Sx.Wasm.Value>, +mask: Wd.InitMask,
   +tw: Bool, +tout: T.Out) -> Data:
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   Sigma<&2, &2, Nat, k =>
@@ -3246,7 +3289,8 @@ def StepNext(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
     K.P2({T.As.typed(Lo.Low.code(rest, n), cn, tw, vs2) == Some{tout} : Maybe<&2, T.Out>},
     K.P2({T.As.seen(Lo.Low.code(rest, n), cn, U32.to_nat(m)) == True{} : Bool},
     K.P2({Wd.DefInit(rest, mask2) == True{} : Bool},
-         {Wd.CallArityOk(rest, n, cn) == True{} : Bool})))))))))))))))))))))))>>>>>>>>>>>>>
+    K.P2({Wd.CallArityOk(rest, n, cn) == True{} : Bool},
+         Wd.MaskLe(mask, mask2)))))))))))))))))))))))))>>>>>>>>>>>>>
 
 def StepRes(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
   +rsp: Word(64n), +rbp: Word(64n), +m: U32, +peak0: U32,
@@ -3254,10 +3298,10 @@ def StepRes(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
   +fx: Ex.Wasm.Fixed, +ws: Ex.Wasm.Store,
   +wx: Sx.Wasm.Instr, +rest: List<&2, Em.Instr>, +tail_bs: Bs(),
   +w_rest: List<&2, Sx.Wasm.Instr>, +labels: List<&2, Ex.Wasm.Label>, +results: Nat,
-  +stk: List<&2, Sx.Wasm.Value>, +locs: List<&2, Sx.Wasm.Value>,
+  +stk: List<&2, Sx.Wasm.Value>, +locs: List<&2, Sx.Wasm.Value>, +mask: Wd.InitMask,
   +tw: Bool, +tout: T.Out) -> Data:
   Either<&2, &2,
-    StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, tw, tout),
+    StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, mask, tw, tout),
     Either<&2, &2,
       PlainTrap(e, rs, xb, bits, fx, ws, wx, w_rest, labels, results, stk, locs),
       PlainRet(e, rs, xb, bits, rbp, fx, ws, wx, w_rest, labels, results, stk, locs, tw)>>
@@ -3277,7 +3321,7 @@ def lift.plain_to_step(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
   +hloc_len: {List.length(&2, Sx.Wasm.Value, locs) == U32.to_nat(m) : Nat},
   +hmn_le: {U32.is_le(Wd.InitMask.n(mask), m) == True{} : Bool},
   pr: PlainRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, mask, tw, tout)) ->
-  StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, tw, tout):
+  StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, mask, tw, tout):
   match pr:
     case Inr{tr}: Inr{tr}
     case Inl{pn}:
@@ -3285,7 +3329,7 @@ def lift.plain_to_step(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
         (hge, (hle, (hsteps, (hw, (hc2, (hp2, (hcm, (hsr2, (hlm2, (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, hca2)))))))))))))))))))))))))) = pn
       Inl{(k, (e, (rs2, (xb2, (bits2, (stk2, (locs, (ws, (d2, (p2, (ps2, (vs2, (mask,
         (hge, (hle, (hsteps, (hw, (hc2, (hp2, (hcm, (env_same.refl(e), (hsr2, (hgl_t,
-        (hlm2, (hfl, (hloc_t, (hloc_len, (hmn_le, (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, hca2))))))))))))))))))))))))))))))))))))}
+        (hlm2, (hfl, (hloc_t, (hloc_len, (hmn_le, (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, (hca2, Wd.mask_le.refl(mask))))))))))))))))))))))))))))))))))))))}
 
 # Lifter 2: Op.OpOk -> StepNext (for push, get, reg, load, load8, flat_load)
 def lift.step_op_ok(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
@@ -3320,7 +3364,7 @@ def lift.step_op_ok(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Boo
   +hdef2: {Wd.DefInit(rest, mask) == True{} : Bool},
   +hca2: {Wd.CallArityOk(rest, n, cn) == True{} : Bool},
   q: Op.OpOk(e, rs, xb, bits, rsp, rbp, Ob.Ctx{m, Ob.Spills.of(peak0)}, bs_x, stk2)) ->
-  StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, tw, tout):
+  StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, mask, tw, tout):
   (+hal, (+hhi, _)) = hfs
   (+k, (+rs2, (+xb2, (+bits2, (hge, (hle24, (hsteps, (+erip, (hp2, (+hb, hstk2)))))))))) = q
   +hcm = call_mem.of_below_m1(xb, xb2, rbp, m, hhi, hm, hb)
@@ -3333,7 +3377,7 @@ def lift.step_op_ok(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Boo
       (Wd.store_rel.below(e, xb, xb2, Iv.SlotAddr(rbp, U32.inc(m)), ws, nf, argc, tab, hsr, hb),
       (hgl_t,
       (Wd.locals_match.below(xb, xb2, rbp, m, locs, mask, 0, hal, hhi, Q.lt.trans(m, 4294967294, 4294967295, hm, {==}), hfl, hlm, hb),
-      (hfl, (hloc_t, (hloc_len, (hmn_le, (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, hca2))))))))))))))))))))))))))))))))))))
+      (hfl, (hloc_t, (hloc_len, (hmn_le, (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, (hca2, Wd.mask_le.refl(mask))))))))))))))))))))))))))))))))))))))
 
 # Lifter 3: In.StoreLocalOk (on GhostLocals) -> StepNext (for set and tee)
 def lift.store_local(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
@@ -3368,7 +3412,7 @@ def lift.store_local(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bo
   +hdef2: {Wd.DefInit(rest, Wd.InitMask.set(mask, i)) == True{} : Bool},
   +hca2: {Wd.CallArityOk(rest, n, cn) == True{} : Bool},
   q: In.StoreLocalOk(e, rs, xb, bits, rsp, rbp, Ob.Ctx{m, Ob.Spills.of(peak0)}, bs_x, i, Wd.GhostLocals(xb, rbp, locs, mask, 0), v, stk2)) ->
-  StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, tw, tout):
+  StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, mask, tw, tout):
   (+k, (+rs2, (+xb2, (hge, (hle4, (hsteps, (+erip, (hp2, (+hb1, (hloc_rel2, hstk2)))))))))) = q
   +hm_nc: {U32.is_lt(m, 4294967295) == True{} : Bool} = Q.lt.trans(m, 4294967294, 4294967295, hm, {==})
   +hmn_lt: {U32.is_lt(Wd.InitMask.n(mask), 4294967295) == True{} : Bool} = Op.u32.le_lt_lt(Wd.InitMask.n(mask), m, 4294967295, hmn_le, hm_nc)
@@ -3389,7 +3433,7 @@ def lift.store_local(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bo
       (all_typed.put(locs, i, v, tw, hloc_t, hv),
       (Equal.trans(Nat, List.length(&2, Sx.Wasm.Value, locs2), List.length(&2, Sx.Wasm.Value, locs), U32.to_nat(m), Wd.wasm_put.len(Sx.Wasm.Value, locs, i, v), hloc_len),
       (Wd.init_mask.set_n_le(mask, i, m, hmn_le, hi_lt_m, hm_nc),
-      (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, hca2))))))))))))))))))))))))))))))))))))
+      (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, (hca2, Wd.mask_le.set(mask, i, hmn_lt))))))))))))))))))))))))))))))))))))))
 
 # Lifter 4: In.StoreRegOk -> StepNext (for reg_set{i})
 def lift.store_reg(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
@@ -3429,7 +3473,7 @@ def lift.store_reg(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
   +hdef2: {Wd.DefInit(rest, mask) == True{} : Bool},
   +hca2: {Wd.CallArityOk(rest, n, cn) == True{} : Bool},
   q: In.StoreRegOk(e, rs, xb, bits, rsp, rbp, Ob.Ctx{m, Ob.Spills.of(peak0)}, bs_x, i, v, stk2)) ->
-  StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, tw, tout):
+  StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, mask, tw, tout):
   (+hal, (+hhi, (_, +ersp))) = hfs
   (+k, (+rs2, (hge, (hle3, (hsteps, (+erip, (hp2, heq_regs))))))) = q
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -3455,7 +3499,7 @@ def lift.store_reg(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
   (k, (e, (rs2, (xb2, (bits, (stk2, (locs, (ws2, (d2, (p2, (ps2, (vs2, (mask,
     (hge, (K.le.trans(k, 3n, 46n, hle3, {==}), (hsteps, (hw, (hc_r2, (hp2, (hcm1, (env_same.refl(e),
       (Wd.store_rel.glob_put(e, xb, ws, nf, argc, tab, i, v, hi8, hsr),
-      (hgl_t2, (hlm2, (hfl, (hloc_t, (hloc_len, (hmn_le, (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, hca2))))))))))))))))))))))))))))))))))))
+      (hgl_t2, (hlm2, (hfl, (hloc_t, (hloc_len, (hmn_le, (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, (hca2, Wd.mask_le.refl(mask))))))))))))))))))))))))))))))))))))))
 
 # Lifter 5: In.MemStoreOk -> StepNext (for store{off}, store8{}, flat_store{})
 def lift.mem_store(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +xb2: XM.Bytes, +bits: List<&2, Bool>,
@@ -3494,7 +3538,7 @@ def lift.mem_store(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +xb2: XM.Bytes, +bit
   +hdef2: {Wd.DefInit(rest, mask) == True{} : Bool},
   +hca2: {Wd.CallArityOk(rest, n, cn) == True{} : Bool},
   q: In.MemStoreOk(e, rs, xb, bits, rsp, rbp, Ob.Ctx{m, Ob.Spills.of(peak0)}, bs_x, xb2, stk2)) ->
-  StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, tw, tout):
+  StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, stk, locs, mask, tw, tout):
   (+hal, (+hhi, (_, +ersp))) = hfs
   (+k, (+rs2, (hge, (hle6, (hsteps, (+erip, (hp2, hstk_old))))))) = q
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -3512,7 +3556,7 @@ def lift.mem_store(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +xb2: XM.Bytes, +bit
       Mc.CodeSpan(Xe.Code.bytes(rest, ctx, d2, n, tail_bs), Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc_rest)
   (k, (e, (rs2, (xb2, (bits, (stk2, (locs, (ws2, (d2, (p2, (ps2, (vs2, (mask,
     (hge, (K.le.trans(k, 6n, 46n, hle6, {==}), (hsteps, (hw, (hc_r2, (hp2, (hcm1, (env_same.refl(e),
-      (hsr2, (hgl_t2, (hlm2, (hfl, (hloc_t, (hloc_len, (hmn_le, (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, hca2))))))))))))))))))))))))))))))))))))
+      (hsr2, (hgl_t2, (hlm2, (hfl, (hloc_t, (hloc_len, (hmn_le, (hstk2, (hst2, (hd2_len, (hd2_le, (hp2_le, (htyp2, (hseen2, (hdef2, (hca2, Wd.mask_le.refl(mask))))))))))))))))))))))))))))))))))))))
 
 # Lifter 6: Ct.GrowInstrOk -> StepNext (for grow{} and flat_grow{})
 def lift.grow(+is_flat: Bool, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
@@ -3563,7 +3607,7 @@ def lift.grow(+is_flat: Bool, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: Li
               U32.add(Bool.pick(U32, is_flat, p1, p0), dg), Bool.pick(U32, is_flat, p1, p0))), None{},
               Bool.pick(WmM.Wasm.Bytes, is_flat, wb1, wb0)})} : Ex.Wasm.Step},
   q: Ct.GrowInstrOk(is_flat, e, rs, xb, bits, rsp, rbp, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.sub(d_stk, 1), Bool.pick(U32, is_flat, p1, p0), dg, r1)) ->
-  StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, Con{Sx.Wasm.Value.i32{dg}, r1}, locs, tw, tout):
+  StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, wx, rest, tail_bs, w_rest, labels, results, Con{Sx.Wasm.Value.i32{dg}, r1}, locs, mask, tw, tout):
   (+hal, (+hhi, _)) = hfs
   (+k, (+rs2, (+xb2, (+bits2, (hge, (hle46, (hsteps, (+erip, (hp2, (+hrel, hstk2)))))))))) = q
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -3593,7 +3637,7 @@ def lift.grow(+is_flat: Bool, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: Li
   +stk2: List<&2, Sx.Wasm.Value> = Con{Sx.Wasm.Value.i32{Ct.Grow.res_u32(e, p, dg)}, r1}
   (k, (e2, (rs2, (xb2, (bits2, (stk2, (locs, (ws2, (d_stk, (p_dep, (ps, (Con{False{}, us}, (mask,
     (hge, (hle46, (hsteps, (hw, (hc_r2, (hp2, (hcm1, (grow_env.same(is_flat, e, p, dg),
-      (hsr2, (hgl_t2, (hlm2, (hfl, (hloc_t, (hloc_len, (hmn_le, (hstk2, ((Unit{}, hst_r), (hd_len, (hd_le, (hp_le, (htyp2, (hseen2, (hdef2, hca2))))))))))))))))))))))))))))))))))))
+      (hsr2, (hgl_t2, (hlm2, (hfl, (hloc_t, (hloc_len, (hmn_le, (hstk2, ((Unit{}, hst_r), (hd_len, (hd_le, (hp_le, (htyp2, (hseen2, (hdef2, (hca2, Wd.mask_le.refl(mask))))))))))))))))))))))))))))))))))))))
 
 # ---------------------------------------------------------------------------
 # 4. Section 3B: All 20 plain instructions + step.one_plain dispatcher
@@ -3761,7 +3805,7 @@ def step.plain.i64(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.inc(d), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   +bs_x = Xe.pure.bs(o => Ob.Push.with(ctx, d, r0 => o1 => Ob.X.imm(r0, hi, lo, o1), o), Xe.pure.push_with(ctx, d, r0 => o1 => Ob.X.imm(r0, hi, lo, o1), +r0 => Xe.pure.imm(r0, hi, lo)))
   +hc_x = code_span.pure.fst(o => Ob.Push.with(ctx, d, r0 => o1 => Ob.X.imm(r0, hi, lo, o1), o), Xe.pure.push_with(ctx, d, r0 => o1 => Ob.X.imm(r0, hi, lo, o1), +r0 => Xe.pure.imm(r0, hi, lo)), Xe.Code.bytes(rest, ctx, U32.inc(d), n, tail_bs),
@@ -3807,7 +3851,7 @@ def step.plain.mask(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Boo
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.inc(d), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{C.Mask.word(Lo.Low.mask(mk))}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{C.Mask.word(Lo.Low.mask(mk))}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   +bs_x = Xe.pure.bs(o => Ob.Push.with(ctx, d, r0 => o1 => Ob.Emit.mask(mk, r0, o1), o), Xe.pure.push_with(ctx, d, r0 => o1 => Ob.Emit.mask(mk, r0, o1), +r0 => Xe.pure.mask(mk, r0)))
   +hc_x = code_span.pure.fst(o => Ob.Push.with(ctx, d, r0 => o1 => Ob.Emit.mask(mk, r0, o1), o), Xe.pure.push_with(ctx, d, r0 => o1 => Ob.Emit.mask(mk, r0, o1), +r0 => Xe.pure.mask(mk, r0)), Xe.Code.bytes(rest, ctx, U32.inc(d), n, tail_bs),
@@ -3853,7 +3897,7 @@ def step.plain.i32(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.inc(d), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.const{Sx.Wasm.Value.i32{x0}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.const{Sx.Wasm.Value.i32{x0}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   +bs_x = Xe.pure.bs(o => Ob.Push.with(ctx, d, r0 => o1 => Ob.X.imm32(r0, x0, o1), o), Xe.pure.push_with(ctx, d, r0 => o1 => Ob.X.imm32(r0, x0, o1), +r0 => Xe.pure.imm32(r0, x0)))
   +hc_x = code_span.pure.fst(o => Ob.Push.with(ctx, d, r0 => o1 => Ob.X.imm32(r0, x0, o1), o), Xe.pure.push_with(ctx, d, r0 => o1 => Ob.X.imm32(r0, x0, o1), +r0 => Xe.pure.imm32(r0, x0)), Xe.Code.bytes(rest, ctx, U32.inc(d), n, tail_bs),
@@ -3901,7 +3945,7 @@ def step.plain.push_imm64(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.inc(d), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo_w)}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo_w)}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   +bs_x = Xe.pure.bs(o => Ob.Push.with(ctx, d, r0 => o1 => Ob.X.imm64(r0, lo, hi, o1), o), Xe.pure.push_with(ctx, d, r0 => o1 => Ob.X.imm64(r0, lo, hi, o1), +r0 => Xe.pure.imm64(r0, lo, hi)))
   +r_bs = Xe.Code.bytes(rest, ctx, U32.inc(d), n, tail_bs)
@@ -3957,7 +4001,7 @@ def step.plain.kind(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Boo
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.inc(d), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(0, lo)}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(0, lo)}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   +bs_x = Xe.pure.bs(o => Ob.Push.with(ctx, d, r0 => o1 => Ob.X.imm32(r0, lo, o1), o), Xe.pure.push_with(ctx, d, r0 => o1 => Ob.X.imm32(r0, lo, o1), +r0 => Xe.pure.imm32(r0, lo)))
   +r_bs = Xe.Code.bytes(rest, ctx, U32.inc(d), n, tail_bs)
@@ -4011,7 +4055,7 @@ def step.plain.get(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.inc(d), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.local_get{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.local_get{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   +hm_nc: {U32.is_lt(m, 4294967295) == True{} : Bool} = Q.lt.trans(m, 4294967294, 4294967295, hm, {==})
   +hlt_len: {Nat.is_lt(U32.to_nat(i), List.length(&2, Sx.Wasm.Value, locs)) == True{} : Bool} =
@@ -4025,7 +4069,7 @@ def step.plain.get(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
   +hd2_len = push_depth.d2_len(m, peak0, d, p, ps, rest, stk, hnc, hlt, hd_len, hd_le, hp_le, hpk_lt)
   +hd2_le = push_depth.d2_le(m, peak0, d, p, ps, rest, stk, hnc, hlt, hd_len, hd_le, hp_le, hpk_lt)
   wasm_at.of_lt(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-      Sx.Wasm.Instr.local_get{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout),
+      Sx.Wasm.Instr.local_get{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout),
     locs, i, tw, hlt_len, hloc_t,
     +v => +eat => hv =>
       +eat_g: {Ex.Wasm.at(Sx.Wasm.Value, Wd.GhostLocals(xb, rbp, locs, mask, 0), i) == Some{v} : Maybe<&2, Sx.Wasm.Value>} =
@@ -4077,7 +4121,7 @@ def step.plain.set(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.sub(d, 1), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.local_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.local_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   +a = U32.sub(d, 1)
   +hm_nc: {U32.is_lt(m, 4294967295) == True{} : Bool} = Q.lt.trans(m, 4294967294, 4294967295, hm, {==})
@@ -4147,7 +4191,7 @@ def step.plain.tee(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, d, n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.local_tee{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.local_tee{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   +a = U32.sub(d, 1)
   +hm_nc: {U32.is_lt(m, 4294967295) == True{} : Bool} = Q.lt.trans(m, 4294967294, 4294967295, hm, {==})
@@ -4216,7 +4260,7 @@ def step.plain.reg(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.inc(d), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.global_get{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.global_get{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   (+p0, (+p1, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (+hgl_len, (+hg, +cs))))))))))))))))) = hsr
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   +hi8 = u32.lt8_of_reg_seen(i, cn, hi_seen, hg_cn)
@@ -4232,7 +4276,7 @@ def step.plain.reg(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
   +hd2_len = push_depth.d2_len(m, peak0, d, p, ps, rest, stk, hnc, hlt, hd_len, hd_le, hp_le, hpk_lt)
   +hd2_le = push_depth.d2_le(m, peak0, d, p, ps, rest, stk, hnc, hlt, hd_len, hd_le, hp_le, hpk_lt)
   wasm_at.of_lt(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-      Sx.Wasm.Instr.global_get{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout),
+      Sx.Wasm.Instr.global_get{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout),
     Ex.Wasm.Store.globals(ws), i, True{}, hi_lt_gl, hgl_t,
     +v => +eat => hv =>
       +q = In.step.instr.reg(e, rs, xb, bits, ctx, d, rsp, rbp, i, Ex.Wasm.Store.globals(ws), H.W64(0, p0), H.W64(0, p1), nf, argc, v, stk,
@@ -4281,7 +4325,7 @@ def step.plain.reg_set(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.sub(d, 1), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.global_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.global_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
   +a = U32.sub(d, 1)
   +v: Sx.Wasm.Value = Sx.Wasm.Value.i64{w}
@@ -4353,7 +4397,7 @@ def step.plain.load.go(fits: Bool, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bit
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, d, n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   match fits:
     case True{}:
       +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -4456,7 +4500,7 @@ def step.plain.load(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Boo
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, d, n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   (+p0, (+p1, (+wb0, (+wb1, (+em, (+ep0_c, (_, (_, (+h0l, (_, (_, (+mb0, (_, (_, (_, (_, (_, +cs))))))))))))))))) = hsr
   +ep0 = Equal.trans(Word(64n), In.env.p0(e), Ct.Env.p0(e), H.W64(0, p0), in_env.p0_eq(e), ep0_c)
   +hp0: XMm.PagesOk(In.env.p0(e)) = (%Equal.sym(Word(64n), In.env.p0(e), H.W64(0, p0), ep0) : XMm.PagesOk(_); pages_ok.of_le(p0, h0l))
@@ -4502,7 +4546,7 @@ def step.plain.load8.go(fits: Bool, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bi
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, d, n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   match fits:
     case True{}:
       +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -4604,7 +4648,7 @@ def step.plain.load8(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bo
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, d, n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   (+p0, (+p1, (+wb0, (+wb1, (+em, (+ep0_c, (_, (_, (+h0l, (_, (_, (+mb0, (_, (_, (_, (_, (_, +cs))))))))))))))))) = hsr
   +ep0 = Equal.trans(Word(64n), In.env.p0(e), Ct.Env.p0(e), H.W64(0, p0), in_env.p0_eq(e), ep0_c)
   +hp0: XMm.PagesOk(In.env.p0(e)) = (%Equal.sym(Word(64n), In.env.p0(e), H.W64(0, p0), ep0) : XMm.PagesOk(_); pages_ok.of_le(p0, h0l))
@@ -4650,7 +4694,7 @@ def step.plain.flat_load.go(fits: Bool, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes,
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, d, n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   match fits:
     case True{}:
       +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -4752,7 +4796,7 @@ def step.plain.flat_load(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, d, n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   (+p0, (+p1, (+wb0, (+wb1, (+em, (+ep0_c, (+ep1_c, (_, (+h0l, (_, (+h1l, (_, (+mb1, (_, (_, (_, (_, +cs))))))))))))))))) = hsr
   +ep0 = Equal.trans(Word(64n), In.env.p0(e), Ct.Env.p0(e), H.W64(0, p0), in_env.p0_eq(e), ep0_c)
   +ep1 = Equal.trans(Word(64n), In.env.p1(e), Ct.Env.p1(e), H.W64(0, p1), in_env.p1_eq(e), ep1_c)
@@ -4809,7 +4853,7 @@ def step.plain.store.go(fits: Bool, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bi
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.sub(d, 2), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   match fits:
     case True{}:
       +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -4933,7 +4977,7 @@ def step.plain.store(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bo
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.sub(d, 2), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   (+p0, (+p1, (+wb0, (+wb1, (+em, (+ep0_c, (+ep1_c, (+h0g, (+h0l, (+h1g, (+h1l, (+mb0, (+mb1, (+et, (+eg, (+hgl, (+hg, +cs))))))))))))))))) = hsr
   step.plain.store.go(WmM.Wasm.Mem.fits(H.W64(0, p0), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, U32{wx})), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)),
     e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, off, rest, tail_bs, w_rest, labels,
@@ -4985,7 +5029,7 @@ def step.plain.store8.go(fits: Bool, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +b
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.sub(d, 2), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   match fits:
     case True{}:
       +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -5106,7 +5150,7 @@ def step.plain.store8(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, B
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.sub(d, 2), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   (+p0, (+p1, (+wb0, (+wb1, (+em, (+ep0_c, (+ep1_c, (+h0g, (+h0l, (+h1g, (+h1l, (+mb0, (+mb1, (+et, (+eg, (+hgl, (+hg, +cs))))))))))))))))) = hsr
   step.plain.store8.go(WmM.Wasm.Mem.fits(H.W64(0, p0), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, U32{wx})), WmM.Wasm.Mem.wide(H.W64(0, 0))), H.W64(0, 1)),
     e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, rest, tail_bs, w_rest, labels,
@@ -5158,7 +5202,7 @@ def step.plain.flat_store.go(fits: Bool, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.sub(d, 2), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   match fits:
     case True{}:
       +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -5284,7 +5328,7 @@ def step.plain.flat_store(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, U32.sub(d, 2), n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   (+p0, (+p1, (+wb0, (+wb1, (+em, (+ep0_c, (+ep1_c, (+h0g, (+h0l, (+h1g, (+h1l, (+mb0, (+mb1, (+et, (+eg, (+hgl, (+hg, +cs))))))))))))))))) = hsr
   step.plain.flat_store.go(WmM.Wasm.Mem.fits(H.W64(0, p1), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, U32{wx})), WmM.Wasm.Mem.wide(H.W64(0, 0))), H.W64(0, 8)),
     e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, rest, tail_bs, w_rest, labels,
@@ -5328,7 +5372,7 @@ def step.plain.grow(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Boo
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, d, n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   (+p0, (+p1, (+wb0, (+wb1, (+em, (+ep0_c, (+ep1_c, (+h0g, (+h0l, (+h1g, (+h1l, (+mb0, (+mb1, (+et, (+eg, (+hgl, (+hg, +cs))))))))))))))))) = hsr
   (_, (_, (_, (_, (_, (_, (_, (_, (+hp0_mem, (_, (_, (_, (+hptr0, _))))))))))))) = hg
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -5369,14 +5413,14 @@ def step.plain.grow(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Boo
         Bool.pick(Ex.Wasm.Store, Ct.Grow.in_lim(e, p0, dg), Ex.Wasm.Store.with_grows(ws, List.drop(&2, Bool, Ex.Wasm.Store.grows(ws), 1n)), ws),
         0, WmM.Wasm.Mem{False{}, H.W64(0, Bool.pick(U32, Ct.Grow.granted(e, p0, dg), U32.add(p0, dg), p0)), None{}, wb0})}, hw_p)
   +res: StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, Con{Sx.Wasm.Value.i32{dg}, r1}, locs, tw, tout) =
+    Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, Con{Sx.Wasm.Value.i32{dg}, r1}, locs, mask, tw, tout) =
     lift.grow(False{}, e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
       Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, d, p, ps, dg, r1, locs, mask, us, tw, tout,
       p0, p1, wb0, wb1, em, ep0_c, ep1_c, h0g, h0l, h1g, h1l, mb0, mb1, et, eg, hgl, hg, cs,
       hfs, hm, hgl_t, hlm, hfl, hloc_t, hloc_len, hmn_le, hst_r, hd_len1, hd_le, hp_le, htyp, hseen, hdef, hca, hc_rest, hw, q)
   Inl{(%Equal.sym(List<&2, Sx.Wasm.Value>, stk, Con{Sx.Wasm.Value.i32{dg}, r1}, estk) :
     StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-      Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, _, locs, tw, tout); res)}
+      Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, _, locs, mask, tw, tout); res)}
 
 def step.plain.flat_grow(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
   +rsp: Word(64n), +rbp: Word(64n), +m: U32, +peak0: U32,
@@ -5413,7 +5457,7 @@ def step.plain.flat_grow(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2
     Xe.Code.bytes(rest, Ob.Ctx{m, Ob.Spills.of(peak0)}, d, n, tail_bs)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   (+p0, (+p1, (+wb0, (+wb1, (+em, (+ep0_c, (+ep1_c, (+h0g, (+h0l, (+h1g, (+h1l, (+mb0, (+mb1, (+et, (+eg, (+hgl, (+hg, +cs))))))))))))))))) = hsr
   (_, (_, (_, (_, (_, (_, (_, (_, (_, (+hp1_mem, (_, (_, (_, +hptr1))))))))))))) = hg
   +ctx: Ob.Ctx = Ob.Ctx{m, Ob.Spills.of(peak0)}
@@ -5454,14 +5498,14 @@ def step.plain.flat_grow(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2
         Bool.pick(Ex.Wasm.Store, Ct.Grow.in_lim(e, p1, dg), Ex.Wasm.Store.with_grows(ws, List.drop(&2, Bool, Ex.Wasm.Store.grows(ws), 1n)), ws),
         1, WmM.Wasm.Mem{False{}, H.W64(0, Bool.pick(U32, Ct.Grow.granted(e, p1, dg), U32.add(p1, dg), p1)), None{}, wb1})}, hw_p)
   +res: StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, Con{Sx.Wasm.Value.i32{dg}, r1}, locs, tw, tout) =
+    Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, Con{Sx.Wasm.Value.i32{dg}, r1}, locs, mask, tw, tout) =
     lift.grow(True{}, e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
       Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, d, p, ps, dg, r1, locs, mask, us, tw, tout,
       p0, p1, wb0, wb1, em, ep0_c, ep1_c, h0g, h0l, h1g, h1l, mb0, mb1, et, eg, hgl, hg, cs,
       hfs, hm, hgl_t, hlm, hfl, hloc_t, hloc_len, hmn_le, hst_r, hd_len1, hd_le, hp_le, htyp, hseen, hdef, hca, hc_rest, hw, q)
   Inl{(%Equal.sym(List<&2, Sx.Wasm.Value>, stk, Con{Sx.Wasm.Value.i32{dg}, r1}, estk) :
     StepNext(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-      Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, _, locs, tw, tout); res)}
+      Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, _, locs, mask, tw, tout); res)}
 
 # 4F. PlainInstr predicate, PlainWasm head, and step.one_plain dispatcher
 def PlainInstr(x: Em.Instr) -> Bool:
@@ -5540,7 +5584,7 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
   hc: Mc.CodeSpan(Xe.Code.bytes(Con{x, rest}, Ob.Ctx{m, Ob.Spills.of(peak0)}, d, n, tail_bs),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-    PlainWasm(x, n), rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout):
+    PlainWasm(x, n), rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout):
   match x hplain hp_le htyp hseen hdef hca hc:
     case Em.Instr.op{+op} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       lift.plain_to_step(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
@@ -5599,7 +5643,7 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
           +eb: {b == tw : Bool} = v_same.eq(b, tw, T.when.ok(V.same(b, tw), T.As.typed(Lo.Low.code(rest, n), cn, tw, us), tout, ht1))
           +ht2 = T.when.r(V.same(b, tw), T.As.typed(Lo.Low.code(rest, n), cn, tw, us), tout, ht1)
           pop1_any(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.local_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout),
+              Sx.Wasm.Instr.local_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout),
             stk, tw, us, (%eb : Wd.StackTyped(stk, Con{_, us}); hst0),
             v => r1 => estk => hv => hst_r =>
               step.plain.set(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, i, rest, tail_bs, w_rest, labels,
@@ -5610,14 +5654,14 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 hd0, hca0, hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.local_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.local_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.tee{+i} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       match vs hst ht0:
         case Con{+b, +us} hst0 +ht1:
           +eb: {b == tw : Bool} = v_same.eq(b, tw, T.when.ok(V.same(b, tw), T.As.typed(Lo.Low.code(rest, n), cn, tw, Con{tw, us}), tout, ht1))
           +ht2 = T.when.r(V.same(b, tw), T.As.typed(Lo.Low.code(rest, n), cn, tw, Con{tw, us}), tout, ht1)
           pop1_any(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.local_tee{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout),
+              Sx.Wasm.Instr.local_tee{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout),
             stk, tw, us, (%eb : Wd.StackTyped(stk, Con{_, us}); hst0),
             v => r1 => estk => hv => hst_r =>
               step.plain.tee(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, i, rest, tail_bs, w_rest, labels,
@@ -5628,7 +5672,7 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 hd0, hca0, hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.local_tee{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.local_tee{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.reg{+i} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       step.plain.reg(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, i, rest, tail_bs, w_rest, labels,
         d, p, ps, stk, locs, mask, vs, tw, tout, hfs, hnc, hlt, hm, hpk_lt, hg_cn, hbss, hp_reg, hsr, hgl_t, hlm, hfl, hloc_t, hloc_len, hmn_le,
@@ -5640,7 +5684,7 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
       match vs hst ht0:
         case Con{True{}, +us} hst0 +ht1:
           pop1_i64(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.global_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), stk, us, hst0,
+              Sx.Wasm.Instr.global_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), stk, us, hst0,
             w => r1 => estk => hst_r =>
               step.plain.reg_set(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, i, rest, tail_bs, w_rest, labels,
                 d, p, ps, stk, w, r1, locs, mask, us, tw, tout, estk, hst_r, hfs, hnc, hlt, hm, hg_cn, hbss, hp_reg, hsr, hgl_t, hlm, hfl, hloc_t, hloc_len, hmn_le,
@@ -5650,15 +5694,15 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 hd0, hca0, hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.global_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.global_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{False{}, _} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.global_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.global_set{i}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.load{+off} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       match vs hst ht0:
         case Con{False{}, +us} hst0 +ht1:
           pop1_i32(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), stk, us, hst0,
+              Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), stk, us, hst0,
             wx => r1 => estk => hst_r =>
               step.plain.load(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, off, rest, tail_bs, w_rest, labels,
                 d, p, ps, stk, wx, r1, locs, mask, us, tw, tout, estk, hst_r,
@@ -5668,15 +5712,15 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 bool.and_snd(U32.is_lt(off, 2147483648), Wd.CallArityOk(rest, n, cn), hca0), hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, _} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.load8{} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       match vs hst ht0:
         case Con{False{}, +us} hst0 +ht1:
           pop1_i32(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), stk, us, hst0,
+              Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), stk, us, hst0,
             wx => r1 => estk => hst_r =>
               step.plain.load8(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, rest, tail_bs, w_rest, labels,
                 d, p, ps, stk, wx, r1, locs, mask, us, tw, tout, estk, hst_r,
@@ -5684,15 +5728,15 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 hstk, hd_len, hd_le, hp0, ht1, hs0, hd0, hca0, hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, _} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.flat_load{} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       match vs hst ht0:
         case Con{False{}, +us} hst0 +ht1:
           pop1_i32(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), stk, us, hst0,
+              Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), stk, us, hst0,
             wx => r1 => estk => hst_r =>
               step.plain.flat_load(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, rest, tail_bs, w_rest, labels,
                 d, p, ps, stk, wx, r1, locs, mask, us, tw, tout, estk, hst_r,
@@ -5700,15 +5744,15 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 hstk, hd_len, hd_le, hp0, ht1, hs0, hd0, hca0, hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, _} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.store{+off} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       match vs hst ht0:
         case Con{True{}, Con{False{}, +us}} hst0 +ht1:
           pop_i32_i64(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), stk, us, hst0,
+              Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), stk, us, hst0,
             wx => w => r2 => estk => hst_r =>
               step.plain.store(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, off, rest, tail_bs, w_rest, labels,
                 d, p, ps, stk, wx, w, r2, locs, mask, us, tw, tout, estk, hst_r,
@@ -5718,21 +5762,21 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 bool.and_snd(U32.is_lt(off, 2147483648), Wd.CallArityOk(rest, n, cn), hca0), hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{False{}, _} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, Nil{}} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, Con{True{}, _}} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(off)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.store8{} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       match vs hst ht0:
         case Con{True{}, Con{False{}, +us}} hst0 +ht1:
           pop_i32_i64(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), stk, us, hst0,
+              Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), stk, us, hst0,
             wx => w => r2 => estk => hst_r =>
               step.plain.store8(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, rest, tail_bs, w_rest, labels,
                 d, p, ps, stk, wx, w, r2, locs, mask, us, tw, tout, estk, hst_r,
@@ -5740,21 +5784,21 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 hstk, hd_len, hd_le, hp0, ht1, hs0, hd0, hca0, hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{False{}, _} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, Nil{}} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, Con{True{}, _}} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.flat_store{} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       match vs hst ht0:
         case Con{True{}, Con{False{}, +us}} hst0 +ht1:
           pop_i32_i64(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), stk, us, hst0,
+              Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), stk, us, hst0,
             wx => w => r2 => estk => hst_r =>
               step.plain.flat_store(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, rest, tail_bs, w_rest, labels,
                 d, p, ps, stk, wx, w, r2, locs, mask, us, tw, tout, estk, hst_r,
@@ -5762,21 +5806,21 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 hstk, hd_len, hd_le, hp0, ht1, hs0, hd0, hca0, hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{False{}, _} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, Nil{}} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, Con{True{}, _}} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.grow{} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       match vs hst ht0:
         case Con{False{}, +us} hst0 +ht1:
           pop1_i32(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), stk, us, hst0,
+              Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), stk, us, hst0,
             wx => r1 => estk => hst_r =>
               step.plain.grow(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, rest, tail_bs, w_rest, labels,
                 d, p, ps, stk, U32{wx}, r1, locs, mask, us, tw, tout, estk, hst_r, hbss, epages, hc_grow0,
@@ -5784,15 +5828,15 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 hstk, hd_len, hd_le, hp0, ht1, hs0, hd0, hca0, hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, _} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.memory_grow{0}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.flat_grow{} _ hp0 +ht0 +hs0 +hd0 +hca0 hc0:
       match vs hst ht0:
         case Con{False{}, +us} hst0 +ht1:
           pop1_i32(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-              Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), stk, us, hst0,
+              Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), stk, us, hst0,
             wx => r1 => estk => hst_r =>
               step.plain.flat_grow(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws, rest, tail_bs, w_rest, labels,
                 d, p, ps, stk, U32{wx}, r1, locs, mask, us, tw, tout, estk, hst_r, hbss, epages, hc_grow1,
@@ -5800,22 +5844,22 @@ def step.one_plain(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool
                 hstk, hd_len, hd_le, hp0, ht1, hs0, hd0, hca0, hc0))
         case Nil{} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
         case Con{True{}, _} _ ht1:
           K.none.some(T.Out, StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-            Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), tout, ht1)
+            Sx.Wasm.Instr.memory_grow{1}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), tout, ht1)
     case Em.Instr.call{u, _} h0 _ _ _ _ _ _:
       K.ff(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-        Sx.Wasm.Instr.call{u}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), h0)
+        Sx.Wasm.Instr.call{u}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), h0)
     case Em.Instr.jump{f, _} h0 _ _ _ _ _ _:
       K.ff(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-        Sx.Wasm.Instr.return_call{Wd.Jump.idx(f, n)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), h0)
+        Sx.Wasm.Instr.return_call{Wd.Jump.idx(f, n)}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), h0)
     case Em.Instr.goto{t} h0 _ _ _ _ _ _:
       K.ff(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-        Sx.Wasm.Instr.return_call_indirect{0, t}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), h0)
+        Sx.Wasm.Instr.return_call_indirect{0, t}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), h0)
     case Em.Instr.if{a, b} h0 _ _ _ _ _ _:
       K.ff(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-        Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.value{C.i64()}, C.As.code(Lo.Low.code(a, n), Nil{}), C.As.code(Lo.Low.code(b, n), Nil{})}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), h0)
+        Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.value{C.i64()}, C.As.code(Lo.Low.code(a, n), Nil{}), C.As.code(Lo.Low.code(b, n), Nil{})}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), h0)
     case Em.Instr.when{a} h0 _ _ _ _ _ _:
       K.ff(StepRes(e, rs, xb, bits, rsp, rbp, m, peak0, n, cn, nf, argc, tab, fx, ws,
-        Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, C.As.code(Lo.Low.code(a, n), Nil{}), Nil{}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, tw, tout), h0)
+        Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, C.As.code(Lo.Low.code(a, n), Nil{}), Nil{}}, rest, tail_bs, w_rest, labels, 1n, stk, locs, mask, tw, tout), h0)

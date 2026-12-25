@@ -1898,6 +1898,126 @@ def DefInit(xs: List<&2, Em.Instr>, +m: InitMask) -> Bool:
     case Con{_, rest}:
       DefInit(rest, m)
 
+def bool.impl(a: Bool, b: Bool) -> Bool:
+  match a:
+    case False{}: True{}
+    case True{}: b
+
+def bool.impl.refl(a: Bool) -> {bool.impl(a, a) == True{} : Bool}:
+  match a:
+    case False{}: {==}
+    case True{}: {==}
+
+def bool.impl.trans(a: Bool, b: Bool, c: Bool, hab: {bool.impl(a, b) == True{} : Bool}, hbc: {bool.impl(b, c) == True{} : Bool}) ->
+  {bool.impl(a, c) == True{} : Bool}:
+  match a b c hab hbc:
+    case False{} _ _ _ _: {==}
+    case True{} True{} _ _ h: h
+    case True{} False{} _ hf _: K.ff({c == True{} : Bool}, hf)
+
+def bool.impl.or_r(a: Bool, b: Bool) -> {bool.impl(a, Bool.or(a, b)) == True{} : Bool}:
+  match a:
+    case False{}: {==}
+    case True{}: {==}
+
+def MaskLe(m1: InitMask, m2: InitMask) -> Data:
+  match m1 m2:
+    case InitMask{n1, t1, ht1, hh1} InitMask{n2, t2, ht2, hh2}:
+      K.P2({t1 == t2 : U32},
+      K.P2({U32.is_le(n1, n2) == True{} : Bool},
+      K.P2({bool.impl(ht1, ht2) == True{} : Bool},
+           {bool.impl(hh1, hh2) == True{} : Bool})))
+
+def mask_le.refl(m: InitMask) -> MaskLe(m, m):
+  match m:
+    case InitMask{+n, _, +ht, +hh}:
+      ({==}, (Op.u32.le.refl(n), (bool.impl.refl(ht), bool.impl.refl(hh))))
+
+def mask_le.trans(m1: InitMask, m2: InitMask, m3: InitMask, h12: MaskLe(m1, m2), h23: MaskLe(m2, m3)) -> MaskLe(m1, m3):
+  match m1 m2 m3 h12 h23:
+    case InitMask{+n1, +t1, +ht1, +hh1} InitMask{+n2, +t2, +ht2, +hh2} InitMask{+n3, +t3, +ht3, +hh3} p12 p23:
+      (et12, (en12, (eht12, ehh12))) = p12
+      (et23, (en23, (eht23, ehh23))) = p23
+      (Equal.trans(U32, t1, t2, t3, et12, et23),
+       (Op.u32.le.trans(n1, n2, n3, en12, en23),
+        (bool.impl.trans(ht1, ht2, ht3, eht12, eht23),
+         bool.impl.trans(hh1, hh2, hh3, ehh12, ehh23))))
+
+def mask_le.set.if(eq: Bool, +n: U32, +hn: {U32.is_lt(n, 4294967295) == True{} : Bool}) ->
+  {U32.is_le(n, Bool.pick(U32, eq, U32.inc(n), n)) == True{} : Bool}:
+  match eq:
+    case True{}: u32.lt.to_le(n, U32.inc(n), u32.lt.inc(n, hn))
+    case False{}: Op.u32.le.refl(n)
+
+def mask_le.set(m: InitMask, +i: U32, +hn: {U32.is_lt(InitMask.n(m), 4294967295) == True{} : Bool}) ->
+  MaskLe(m, InitMask.set(m, i)):
+  match m hn:
+    case InitMask{+n, +t, +ht, +hh} hn0:
+      ({==}, (mask_le.set.if(U32.is_eq(i, n), n, hn0), (bool.impl.or_r(ht, U32.is_eq(i, t)), bool.impl.or_r(hh, U32.is_eq(i, U32.inc(t))))))
+
+def bool.or_true_of(a: Bool, b: Bool, c: Bool, d: Bool,
+  hac: {a == True{} : Bool} -> {c == True{} : Bool},
+  hbd: {b == True{} : Bool} -> {d == True{} : Bool},
+  hab: {Bool.or(a, b) == True{} : Bool}) -> {Bool.or(c, d) == True{} : Bool}:
+  match a c hab:
+    case True{} _ _:
+      %Equal.sym(Bool, c, True{}, hac({==})) : {Bool.or(_, d) == True{} : Bool}
+      {==}
+    case False{} True{} _: {==}
+    case False{} False{} hb: hbd(hb)
+
+def bool.and_impl(a: Bool, b: Bool, +x: Bool, hi: {bool.impl(a, b) == True{} : Bool}, h: {Bool.and(a, x) == True{} : Bool}) ->
+  {Bool.and(b, x) == True{} : Bool}:
+  match a hi h:
+    case False{} _ hf: K.ff({Bool.and(b, x) == True{} : Bool}, hf)
+    case True{} hb hx:
+      %Equal.sym(Bool, b, True{}, hb) : {Bool.and(_, x) == True{} : Bool}
+      hx
+
+def mask_le.has.go(+n1: U32, +t1: U32, +ht1: Bool, +hh1: Bool, +n2: U32, +t2: U32, +ht2: Bool, +hh2: Bool, +i: U32,
+  +et: {t1 == t2 : U32}, +en: {U32.is_le(n1, n2) == True{} : Bool},
+  +eht: {bool.impl(ht1, ht2) == True{} : Bool}, +ehh: {bool.impl(hh1, hh2) == True{} : Bool},
+  h0: {InitMask.has(InitMask{n1, t1, ht1, hh1}, i) == True{} : Bool}) ->
+  {InitMask.has(InitMask{n2, t2, ht2, hh2}, i) == True{} : Bool}:
+  bool.or_true_of(U32.is_lt(i, n1), Bool.or(Bool.and(ht1, U32.is_eq(i, t1)), Bool.and(hh1, U32.is_eq(i, U32.inc(t1)))),
+    U32.is_lt(i, n2), Bool.or(Bool.and(ht2, U32.is_eq(i, t2)), Bool.and(hh2, U32.is_eq(i, U32.inc(t2)))),
+    hlt => Op.u32.lt_le_lt(i, n1, n2, hlt, en),
+    hrest => bool.or_true_of(Bool.and(ht1, U32.is_eq(i, t1)), Bool.and(hh1, U32.is_eq(i, U32.inc(t1))),
+      Bool.and(ht2, U32.is_eq(i, t2)), Bool.and(hh2, U32.is_eq(i, U32.inc(t2))),
+      h1 => (%et : {Bool.and(ht2, U32.is_eq(i, _)) == True{} : Bool}; bool.and_impl(ht1, ht2, U32.is_eq(i, t1), eht, h1)),
+      h2 => (%et : {Bool.and(hh2, U32.is_eq(i, U32.inc(_))) == True{} : Bool}; bool.and_impl(hh1, hh2, U32.is_eq(i, U32.inc(t1)), ehh, h2)),
+      hrest),
+    h0)
+
+def mask_le.has(m1: InitMask, m2: InitMask, +i: U32, hm: MaskLe(m1, m2), h: {InitMask.has(m1, i) == True{} : Bool}) ->
+  {InitMask.has(m2, i) == True{} : Bool}:
+  match m1 m2 hm h:
+    case InitMask{+n1, +t1, +ht1, +hh1} InitMask{+n2, +t2, +ht2, +hh2} p h0:
+      (et, (en, (eht, ehh))) = p
+      mask_le.has.go(n1, t1, ht1, hh1, n2, t2, ht2, hh2, i, et, en, eht, ehh, h0)
+
+def locals_match.weaken.one(b: Bool, +xb: XM.Bytes, +rbp: Word(64n), +v: Sx.Wasm.Value,
+  +m1: InitMask, +m2: InitMask, +idx: U32,
+  eb: {InitMask.has(m1, idx) == b : Bool}, hm: MaskLe(m1, m2),
+  h0: Bool.pick(Data, InitMask.has(m2, idx), {St.Bytes.load64(xb, Iv.SlotAddr(rbp, Ob.Local.slot(idx))) == St.Val64(v) : Word(64n)}, Unit)) ->
+  Bool.pick(Data, b, {St.Bytes.load64(xb, Iv.SlotAddr(rbp, Ob.Local.slot(idx))) == St.Val64(v) : Word(64n)}, Unit):
+  match b eb:
+    case False{} _: Unit{}
+    case True{} eb1:
+      %mask_le.has(m1, m2, idx, hm, eb1) : Bool.pick(Data, _, {St.Bytes.load64(xb, Iv.SlotAddr(rbp, Ob.Local.slot(idx))) == St.Val64(v) : Word(64n)}, Unit)
+      h0
+
+def locals_match.weaken(+xb: XM.Bytes, +rbp: Word(64n), locs: List<&2, Sx.Wasm.Value>,
+  +m1: InitMask, +m2: InitMask, +idx: U32, +hm: MaskLe(m1, m2),
+  hl: LocalsMatch(xb, rbp, locs, m2, idx)) -> LocalsMatch(xb, rbp, locs, m1, idx):
+  match locs hl:
+    case Nil{} _: Unit{}
+    case Con{+v, +rest} p:
+      (h0, hr) = p
+      (locals_match.weaken.one(InitMask.has(m1, idx), xb, rbp, v, m1, m2, idx, {==}, hm, h0),
+       locals_match.weaken(xb, rbp, rest, m1, m2, U32.inc(idx), hm, hr))
+
+
 def Jump.idx(f: Nt.Fn, +n: Nu.Nums) -> U32:
   match f:
     case Nt.Fn.def{s, k, u}: Nu.Fun(n, s, k, u)
@@ -1923,6 +2043,8 @@ def CallArityOk(xs: List<&2, Em.Instr>, +n: Nu.Nums, +cn: V.Cn) -> Bool:
       Ty.arity_eq(V.Cn.sig(cn, f), k) && CallArityOk(rest, n, cn)
     case Con{Em.Instr.jump{f, k}, rest}:
       Ty.arity_eq(V.Cn.sig(cn, Jump.idx(f, n)), k) && CallArityOk(rest, n, cn)
+    case Con{Em.Instr.goto{t}, rest}:
+      U32.is_le(2, t) && CallArityOk(rest, n, cn)
     case Con{Em.Instr.if{a, b}, rest}:
       CallArityOk(a, n, cn) && (CallArityOk(b, n, cn) && CallArityOk(rest, n, cn))
     case Con{Em.Instr.when{a}, rest}:

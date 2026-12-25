@@ -6278,11 +6278,12 @@ def CallFastEnterOk(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Boo
     K.P2(OverEq(xb1, xb2),
          OverArgs(St.Bytes.store64(xb2, Word.sub(64n, rsp, XW.U64.from_nat(8n)), rip_ret), 128, over_vs))))))))))))))>>>>>
 
-def CallOosOk(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>) -> Data:
+def CallOosOk(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>, +bound: Nat) -> Data:
   Sigma<&2, &2, Nat, steps =>
   Sigma<&2, &2, XE.State, s_pre =>
+    K.P2({Nat.is_le(steps, bound) == True{} : Bool},
     K.P2(XSt.Steps(steps, Mc.StateOf(e, rs, xb, bits), s_pre),
-         {XE.Exec.step(s_pre) == XE.Step.out_of_stack{} : XE.Step})>>
+         {XE.Exec.step(s_pre) == XE.Step.out_of_stack{} : XE.Step}))>>
 
 def call_fast.p_body(+u: U32, +k: U32, +ctx: Ob.Ctx) ->
   Xe.Pure(o1 => Ob.Out.bytes([73, 193, 227, 4, 67, 255, 20, 30], Ob.X.imm32(Ob.R.r11(), u, Ob.Copy.args.over(k, 0, ctx, o1)))):
@@ -6559,7 +6560,8 @@ def step.call_fast_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
   +cs: St.CodeSame(xb, Mc.Env.m0(e)),
   hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.call(u, k, ctx, d, o), Xe.pure.call(u, k, ctx, d)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
-  CallOosOk(e, rs, xb, bits):
+  CallOosOk(e, rs, xb, bits, Nat.add(11n, Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs)))):
+  +bnd = Nat.add(11n, Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs)))
   +rip0 = XE.Regs.rip(rs)
   +rsp = XE.Regs.get(rs, 4)
   +off = U32.shln(u, 4n)
@@ -6582,8 +6584,8 @@ def step.call_fast_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
   +rip3 = Word.add(64n, rip2, XW.U64.from_nat(4n))
   +p1 = step.copy_args_over(e, rs, xb, bits, k, 0, ctx, lim, over_vs, er15,
     hsp_al, hsp_hi, hsp_le, hbp_al, hbp_hi, hbp_le, hbss, hsp_below, evlen, hfit, hov_fit, hsp_args, cs, hc1)
-  use_copy_args_over(e, rs, xb, bits, k, 0, ctx, over_vs, p1, CallOosOk(e, rs, xb, bits),
-    +k1 => +rs1 => +xb1 => +xb2 => _ => hs1 => +erip1 => +hb1 => +ho2 => _ => _ => _ => _ => _ => +e1_14 => _ => _ =>
+  use_copy_args_over(e, rs, xb, bits, k, 0, ctx, over_vs, p1, CallOosOk(e, rs, xb, bits, bnd),
+    +k1 => +rs1 => +xb1 => +xb2 => hk1_le => hs1 => +erip1 => +hb1 => +ho2 => _ => _ => _ => _ => _ => +e1_14 => _ => _ =>
       +cs1 = Op.below.code_same(xb, xb1, Mc.Env.m0(e), Word.sub(64n, rsp, XW.U64.from_nat(8n)), cs, hb1)
       +cs2 = over.code_same(xb1, xb2, Mc.Env.m0(e), ho2, cs1)
       +hc2_1: Mc.CodeSpan(bs_i, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs1)) =
@@ -6596,7 +6598,7 @@ def step.call_fast_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
           Equal.cong(Word(64n), Word(64n), z => Word.add(64n, z, XW.U64.from_nat(6n)), XE.Regs.rip(rs1), rip1, erip1))
       +hc3_2: Mc.CodeSpan(bs_shl, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs2)) =
         (%Equal.sym(Word(64n), XE.Regs.rip(rs2), rip2, erip2) : Mc.CodeSpan(bs_shl, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc3)
-      use_shl_r11_4(e, rs2, xb2, bits, step.shl_r11_4(e, rs2, xb2, bits, cs2, hc3_2), CallOosOk(e, rs, xb, bits),
+      use_shl_r11_4(e, rs2, xb2, bits, step.shl_r11_4(e, rs2, xb2, bits, cs2, hc3_2), CallOosOk(e, rs, xb, bits, bnd),
         +fl => +bits2 => hs3 =>
           +rip3_r = Word.add(64n, XE.Regs.rip(rs2), XW.U64.from_nat(4n))
           +v11 = XW.U64.shl6(XE.Regs.get(rs2, 11), XW.U64.from_nat(4n))
@@ -6618,9 +6620,14 @@ def step.call_fast_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
           +hc4_3: Mc.CodeSpan(bs_call, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs3)) =
             (%Equal.sym(Word(64n), XE.Regs.rip(rs3), rip3, erip3) : Mc.CodeSpan(bs_call, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc4)
           +hoos = step.call_fn.oos(e, rs3, xb2, bits2, off, e3_14, e3_11, hnc, hnc8, hle_bss, hgr, cs2, hc4_3)
-          +hs_pre = XSt.steps.trans(k1, 2n, Mc.StateOf(e, rs, xb, bits), Mc.StateOf(e, rs1, xb2, bits), Mc.StateOf(e, rs3, xb2, bits2), hs1,
+          +hs_pre_raw = XSt.steps.trans(k1, 2n, Mc.StateOf(e, rs, xb, bits), Mc.StateOf(e, rs1, xb2, bits), Mc.StateOf(e, rs3, xb2, bits2), hs1,
             XSt.steps.trans(1n, 1n, Mc.StateOf(e, rs1, xb2, bits), Mc.StateOf(e, rs2, xb2, bits), Mc.StateOf(e, rs3, xb2, bits2), hs2, hs3))
-          (Nat.add(k1, 2n), (Mc.StateOf(e, rs3, xb2, bits2), (hs_pre, hoos)))))
+          +hs_pre: XSt.Steps(Nat.add(2n, k1), Mc.StateOf(e, rs, xb, bits), Mc.StateOf(e, rs3, xb2, bits2)) =
+            (%K.add.comm(k1, 2n) : XSt.Steps(_, Mc.StateOf(e, rs, xb, bits), Mc.StateOf(e, rs3, xb2, bits2)); hs_pre_raw)
+          +hbound: {Nat.is_le(Nat.add(2n, k1), bnd) == True{} : Bool} =
+            (%K.add.assoc(2n, 9n, Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs))) : {Nat.is_le(Nat.add(2n, k1), _) == True{} : Bool};
+             nat.le.add_both(2n, 2n, k1, Nat.add(9n, Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs))), {==}, hk1_le))
+          (Nat.add(2n, k1), (Mc.StateOf(e, rs3, xb2, bits2), (hbound, (hs_pre, hoos))))))
 
 # 4.2. Emit.call slow path (base > 0): enter, oos, and resume
 # -----------------------------------------------------------
@@ -7499,7 +7506,8 @@ def step.call_slow_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
   +cs: St.CodeSame(xb, Mc.Env.m0(e)),
   +hc: Mc.CodeSpan(CallSlow.enter_bs(u, k, base, ctx),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
-  CallOosOk(e, rs, xb, bits):
+  CallOosOk(e, rs, xb, bits, Nat.add(21n, Nat.add(Nat.mul(2n, List.length(&2, Sx.Wasm.Value, reg_vs)), Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs))))):
+  +bnd = Nat.add(21n, Nat.add(Nat.mul(2n, List.length(&2, Sx.Wasm.Value, reg_vs)), Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs))))
   +rip0 = XE.Regs.rip(rs)
   +rsp = XE.Regs.get(rs, 4)
   +rbp = XE.Regs.get(rs, 5)
@@ -7560,14 +7568,14 @@ def step.call_slow_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
   +hc7 = Mc.code_span.r(b6, b7, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip5, hct6)
   +rip6 = Word.add(64n, rip5, XW.U64.from_nat(4n))
   +p1 = step.save_regs(e, rs, xb, bits, sn, hle8, hsp_al, hsp_hi73, hsp_le, cs, hc1)
-  use_save_regs(e, rs, xb, bits, sn, p1, CallOosOk(e, rs, xb, bits),
+  use_save_regs(e, rs, xb, bits, sn, p1, CallOosOk(e, rs, xb, bits, bnd),
     +rs1 => +xb1 => hs1 => +erip1 => +ersp1 => +hb1 => _ => +er15_1 =>
       +cs1 = Op.below.code_same(xb, xb1, Mc.Env.m0(e), Word.sub(64n, rsp, XW.U64.from_nat(8n)), cs, hb1)
       +hc2_1: Mc.CodeSpan(b2, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs1)) =
         (%Equal.sym(Word(64n), XE.Regs.rip(rs1), rip1, erip1) : Mc.CodeSpan(b2, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc2)
       +p2 = step.pad_push(e, rs1, xb1, bits, odd, cs1, hc2_1)
-      use_pad_push(e, rs1, xb1, bits, odd, p2, CallOosOk(e, rs, xb, bits),
-        +k2 => +rs2 => _ => hs2 => +erip2_r => +ersp2_r => +e2_5 => _ => _ => +e2_14 => +e2_15 => +hsl2 =>
+      use_pad_push(e, rs1, xb1, bits, odd, p2, CallOosOk(e, rs, xb, bits, bnd),
+        +k2 => +rs2 => hk2_le => hs2 => +erip2_r => +ersp2_r => +e2_5 => _ => _ => +e2_14 => +e2_15 => +hsl2 =>
           +erip2: {XE.Regs.rip(rs2) == rip2 : Word(64n)} =
             Equal.trans(Word(64n), XE.Regs.rip(rs2), Word.add(64n, XE.Regs.rip(rs1), XW.U64.from_nat(List.length(&2, Word(8n), b2))), rip2, erip2_r,
               Equal.cong(Word(64n), Word(64n), z => Word.add(64n, z, XW.U64.from_nat(List.length(&2, Word(8n), b2))), XE.Regs.rip(rs1), rip1, erip1))
@@ -7598,8 +7606,8 @@ def step.call_slow_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
             (%Equal.sym(Word(64n), XE.Regs.rip(rs2), rip2, erip2) : Mc.CodeSpan(b3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc3)
           +p3 = step.copy_args_over(e, rs2, xb1, bits, k, base, ctx, lim, over_vs, er2_15,
             hsp2_al, hsp2_hi, hsp2_le, hbp2_al, hbp2_hi, hbp2_le, hbss, hsp2_below, evlen, hfit_ov, hov_fit, hsp_args1, cs1, hc3_2)
-          use_copy_args_over(e, rs2, xb1, bits, k, base, ctx, over_vs, p3, CallOosOk(e, rs, xb, bits),
-            +k3 => +rs3 => +xb2 => +xb3 => _ => hs3 => +erip3_r => +hb2_raw => +ho3 => _ => _ => +e3_5 => _ => _ => +e3_14 => _ => +hsl3 =>
+          use_copy_args_over(e, rs2, xb1, bits, k, base, ctx, over_vs, p3, CallOosOk(e, rs, xb, bits, bnd),
+            +k3 => +rs3 => +xb2 => +xb3 => hk3_le => hs3 => +erip3_r => +hb2_raw => +ho3 => _ => _ => +e3_5 => _ => _ => +e3_14 => _ => +hsl3 =>
               +hb2_call: Op.BelowEq(xb1, xb2, rsp_call) =
                 (%Equal.trans(Word(64n), Word.sub(64n, XE.Regs.get(rs2, 4), XW.U64.from_nat(8n)), Word.sub(64n, rsp_pad, XW.U64.from_nat(8n)), rsp_call,
                    Equal.cong(Word(64n), Word(64n), z => Word.sub(64n, z, XW.U64.from_nat(8n)), XE.Regs.get(rs2, 4), rsp_pad, ersp2), ersp_call_eq) : Op.BelowEq(xb1, xb2, _); hb2_raw)
@@ -7625,8 +7633,8 @@ def step.call_slow_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
                 (%Equal.sym(Bs(), b4_r, b4, eb4) : Mc.CodeSpan(_, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs3));
                  %Equal.sym(Word(64n), XE.Regs.rip(rs3), rip3, erip3) : Mc.CodeSpan(b4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc4)
               +p4 = step.shift_args(reg_vs, e, rs3, xb3, bits, 0, base, ctx, hpos, hlt2g, hbp3_hi, hbp3_le, hfit_reg, hsa3, cs3, hc4_3)
-              use_shift_args(e, rs3, xb3, bits, 0, base, ctx, reg_vs, p4, CallOosOk(e, rs, xb, bits),
-                +k4 => +rs4 => _ => hs4 => +erip4_r => _ => _ => _ => _ => _ => _ => +e4_14 => _ => _ =>
+              use_shift_args(e, rs3, xb3, bits, 0, base, ctx, reg_vs, p4, CallOosOk(e, rs, xb, bits, bnd),
+                +k4 => +rs4 => hk4_le => hs4 => +erip4_r => _ => _ => _ => _ => _ => _ => +e4_14 => _ => _ =>
                   +erip4: {XE.Regs.rip(rs4) == rip4 : Word(64n)} =
                     Equal.trans(Word(64n), XE.Regs.rip(rs4), Word.add(64n, XE.Regs.rip(rs3), XW.U64.from_nat(List.length(&2, Word(8n), b4_r))), rip4, erip4_r,
                       Equal.trans(Word(64n), Word.add(64n, XE.Regs.rip(rs3), XW.U64.from_nat(List.length(&2, Word(8n), b4_r))),
@@ -7643,7 +7651,7 @@ def step.call_slow_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
                       Equal.cong(Word(64n), Word(64n), z => Word.add(64n, z, XW.U64.from_nat(6n)), XE.Regs.rip(rs4), rip4, erip4))
                   +hc6_5: Mc.CodeSpan(b6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs5)) =
                     (%Equal.sym(Word(64n), XE.Regs.rip(rs5), rip5, erip5) : Mc.CodeSpan(b6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc6)
-                  use_shl_r11_4(e, rs5, xb3, bits, step.shl_r11_4(e, rs5, xb3, bits, cs3, hc6_5), CallOosOk(e, rs, xb, bits),
+                  use_shl_r11_4(e, rs5, xb3, bits, step.shl_r11_4(e, rs5, xb3, bits, cs3, hc6_5), CallOosOk(e, rs, xb, bits, bnd),
                     +fl => +bits2 => hs6 =>
                       +rip6_r = Word.add(64n, XE.Regs.rip(rs5), XW.U64.from_nat(4n))
                       +v11 = XW.U64.shl6(XE.Regs.get(rs5, 11), XW.U64.from_nat(4n))
@@ -7673,7 +7681,16 @@ def step.call_slow_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
                             Mc.StateOf(e, rs2, xb1, bits), Mc.StateOf(e, rs3, xb3, bits), Mc.StateOf(e, rs6, xb3, bits2), hs3,
                             XSt.steps.trans(k4, 2n, Mc.StateOf(e, rs3, xb3, bits), Mc.StateOf(e, rs4, xb3, bits), Mc.StateOf(e, rs6, xb3, bits2), hs4,
                               XSt.steps.trans(1n, 1n, Mc.StateOf(e, rs4, xb3, bits), Mc.StateOf(e, rs5, xb3, bits), Mc.StateOf(e, rs6, xb3, bits2), hs5, hs6)))))
-                      (Nat.add(n_sav, Nat.add(k2, Nat.add(k3, Nat.add(k4, 2n)))), (Mc.StateOf(e, rs6, xb3, bits2), (hs_pre, hoos))))))))
+                      +hbound3 = call_slow.step_bound(n_sav, k2, k4, k3, Nat.mul(2n, List.length(&2, Sx.Wasm.Value, reg_vs)), Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs)),
+                        save_n.to_nat_le8(sn, hle8), hk2_le, hk4_le, hk3_le)
+                      +h_lt3: {Nat.is_le(Nat.add(n_sav, Nat.add(k2, Nat.add(k3, Nat.add(k4, 2n)))), Nat.add(n_sav, Nat.add(k2, Nat.add(k3, Nat.add(k4, 3n))))) == True{} : Bool} =
+                        K.le.mono(n_sav, Nat.add(k2, Nat.add(k3, Nat.add(k4, 2n))), Nat.add(k2, Nat.add(k3, Nat.add(k4, 3n))),
+                          K.le.mono(k2, Nat.add(k3, Nat.add(k4, 2n)), Nat.add(k3, Nat.add(k4, 3n)),
+                            K.le.mono(k3, Nat.add(k4, 2n), Nat.add(k4, 3n), K.le.mono(k4, 2n, 3n, {==}))))
+                      +hbound: {Nat.is_le(Nat.add(n_sav, Nat.add(k2, Nat.add(k3, Nat.add(k4, 2n)))), bnd) == True{} : Bool} =
+                        K.le.trans(Nat.add(n_sav, Nat.add(k2, Nat.add(k3, Nat.add(k4, 2n)))), Nat.add(n_sav, Nat.add(k2, Nat.add(k3, Nat.add(k4, 3n)))), bnd,
+                          h_lt3, (%Equal.sym(Nat, Nat.add(n_sav, Nat.add(k2, Nat.add(k3, Nat.add(k4, 3n)))), Nat.add(3n, Nat.add(n_sav, Nat.add(k2, Nat.add(k4, k3)))), call_slow.step_sum_eq(n_sav, k2, k3, k4)) : {Nat.is_le(_, bnd) == True{} : Bool}; hbound3))
+                      (Nat.add(n_sav, Nat.add(k2, Nat.add(k3, Nat.add(k4, 2n)))), (Mc.StateOf(e, rs6, xb3, bits2), (hbound, (hs_pre, hoos)))))))))
 
 # Emit.call.slow resume (after callee returns to rip_ret with result in rax)
 def CallSlowResumeOk(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
@@ -8630,11 +8647,12 @@ def step.goto_prefix(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bo
               +hbound = goto.pre_bound(k1, k2, k4, List.length(&2, Sx.Wasm.Value, reg_vs), List.length(&2, Sx.Wasm.Value, over_vs), hk1_le, hk2_le, hk4_le)
               (ktot, (rs5, (xb1, (xb2, (hbound, (hs_all, (erip5, (er5_4, (er5_5, (er5_11, (er5_12, (er5_13, (er5_14, (er5_15, (efl5, (hreg5, (hb1, (ho2, hov2)))))))))))))))))))))
 
-def GotoTrapOk(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>) -> Data:
+def GotoTrapOk(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>, +bound: Nat) -> Data:
   Sigma<&2, &2, Nat, steps =>
   Sigma<&2, &2, XE.State, s_pre =>
+    K.P2({Nat.is_le(steps, bound) == True{} : Bool},
     K.P2(XSt.Steps(steps, Mc.StateOf(e, rs, xb, bits), s_pre),
-         {XE.Exec.step(s_pre) == XE.Step.trap{} : XE.Step})>>
+         {XE.Exec.step(s_pre) == XE.Step.trap{} : XE.Step}))>>
 
 def GotoEnterOk(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
   +idx: U32, +reg_vs: List<&2, Sx.Wasm.Value>, +over_vs: List<&2, Sx.Wasm.Value>) -> Data:
@@ -8687,7 +8705,8 @@ def step.goto_enter.bad_idx(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List
   +cs: St.CodeSame(xb, Mc.Env.m0(e)),
   +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.goto(t, ctx, d, o), Xe.pure.goto(t, ctx, d)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
-  GotoTrapOk(e, rs, xb, bits):
+  GotoTrapOk(e, rs, xb, bits, Nat.add(20n, Nat.add(Nat.mul(2n, List.length(&2, Sx.Wasm.Value, reg_vs)), Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs))))):
+  +bnd = Nat.add(20n, Nat.add(Nat.mul(2n, List.length(&2, Sx.Wasm.Value, reg_vs)), Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs))))
   +rip0 = XE.Regs.rip(rs)
   +rsp = XE.Regs.get(rs, 4)
   +hc_eq: Mc.CodeSpan(K.app(Word(8n), Goto.pre_bs(t, ctx, d), Goto.post_bs(t)), Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip0) =
@@ -8710,8 +8729,8 @@ def step.goto_enter.bad_idx(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List
   +hc7 = Mc.code_span.l(b7, t8, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip5, XW.U64.from_nat(2n)), hct7)
   +p_pre = step.goto_prefix(e, rs, xb, bits, t, ctx, d, lim, idx, reg_vs, over_vs, hlt2g, er14, er15,
     hsp_al, hsp_hi, hsp_le, hbp_al, hbp_hi, hbp_le, hbss, hsp_below, eidx, hfit_idx, evlen, hfit_ov, hov_fit, hsp_args, elen_reg, hfit_reg, hfit_sh, hsa0, cs, hc_pre)
-  use_goto_prefix(e, rs, xb, bits, t, ctx, d, idx, reg_vs, over_vs, p_pre, GotoTrapOk(e, rs, xb, bits),
-    +k_pre => +rs5 => +xb1 => +xb2 => _ => hs_pre => +erip5 => _ => _ => _ => _ => _ => _ => _ => +efl5 => _ => +hb1 => +ho2 => _ =>
+  use_goto_prefix(e, rs, xb, bits, t, ctx, d, idx, reg_vs, over_vs, p_pre, GotoTrapOk(e, rs, xb, bits, bnd),
+    +k_pre => +rs5 => +xb1 => +xb2 => hk_le => hs_pre => +erip5 => _ => _ => _ => _ => _ => _ => _ => +efl5 => _ => +hb1 => +ho2 => _ =>
       +cs1 = Op.below.code_same(xb, xb1, Mc.Env.m0(e), Word.sub(64n, rsp, XW.U64.from_nat(8n)), cs, hb1)
       +cs2 = over.code_same(xb1, xb2, Mc.Env.m0(e), ho2, cs1)
       +hc6_5: Mc.CodeSpan(b6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs5)) =
@@ -8742,8 +8761,14 @@ def step.goto_enter.bad_idx(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List
         (%Equal.sym(Word(64n), XE.Regs.rip(rs6), Word.add(64n, rip5, XW.U64.from_nat(2n)), erip6) :
           Mc.CodeSpan(b7, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc7)
       +htrap = Mc.step.ud2(e, rs6, xb2, bits, cs2, hc7_6)
-      (Nat.add(k_pre, 1n), (Mc.StateOf(e, rs6, xb2, bits),
-        (XSt.steps.trans(k_pre, 1n, Mc.StateOf(e, rs, xb, bits), Mc.StateOf(e, rs5, xb2, bits), Mc.StateOf(e, rs6, xb2, bits), hs_pre, hs6), htrap))))
+      +h_sum = Nat.add(Nat.mul(2n, List.length(&2, Sx.Wasm.Value, reg_vs)), Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs)))
+      +hbnd: {Nat.is_le(Nat.add(k_pre, 1n), bnd) == True{} : Bool} =
+        (%Equal.sym(Nat, Nat.add(k_pre, 1n), Nat.add(1n, k_pre), K.add.comm(k_pre, 1n)) : {Nat.is_le(_, bnd) == True{} : Bool};
+         %K.add.assoc(1n, 19n, h_sum) : {Nat.is_le(Nat.add(1n, k_pre), _) == True{} : Bool};
+         nat.le.add_both(1n, 1n, k_pre, Nat.add(19n, h_sum), {==},
+           K.le.trans(k_pre, Nat.add(13n, h_sum), Nat.add(19n, h_sum), hk_le, nat.le.add_both(13n, 19n, h_sum, h_sum, {==}, K.le.refl(h_sum)))))
+      (Nat.add(k_pre, 1n), (Mc.StateOf(e, rs6, xb2, bits), (hbnd,
+        (XSt.steps.trans(k_pre, 1n, Mc.StateOf(e, rs, xb, bits), Mc.StateOf(e, rs5, xb2, bits), Mc.StateOf(e, rs6, xb2, bits), hs_pre, hs6), htrap)))))
 
 # Shared post-bounds helper: jb +2 (taken) -> shl r11, 4 -> cmp [r14+r11+8], t
 def GotoArityOk(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
@@ -9116,7 +9141,8 @@ def step.goto_enter.bad_arity(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: Li
   +cs: St.CodeSame(xb, Mc.Env.m0(e)),
   +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.goto(t, ctx, d, o), Xe.pure.goto(t, ctx, d)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
-  GotoTrapOk(e, rs, xb, bits):
+  GotoTrapOk(e, rs, xb, bits, Nat.add(20n, Nat.add(Nat.mul(2n, List.length(&2, Sx.Wasm.Value, reg_vs)), Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs))))):
+  +bnd = Nat.add(20n, Nat.add(Nat.mul(2n, List.length(&2, Sx.Wasm.Value, reg_vs)), Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs))))
   +rip0 = XE.Regs.rip(rs)
   +rsp = XE.Regs.get(rs, 4)
   +hc_eq: Mc.CodeSpan(K.app(Word(8n), Goto.pre_bs(t, ctx, d), Goto.post_bs(t)), Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip0) =
@@ -9124,13 +9150,13 @@ def step.goto_enter.bad_arity(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: Li
   +hc_pre = Mc.code_span.l(Goto.pre_bs(t, ctx, d), Goto.post_bs(t), Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip0, hc_eq)
   +hc_post = Mc.code_span.r(Goto.pre_bs(t, ctx, d), Goto.post_bs(t), Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip0, hc_eq)
   +rip5 = Word.add(64n, rip0, XW.U64.from_nat(List.length(&2, Word(8n), Goto.pre_bs(t, ctx, d))))
-  use_goto_post_tail(e, t, rip5, goto.post_tail(e, t, rip5, hc_post), GotoTrapOk(e, rs, xb, bits),
+  use_goto_post_tail(e, t, rip5, goto.post_tail(e, t, rip5, hc_post), GotoTrapOk(e, rs, xb, bits, bnd),
     hc10 => hc11 => _ =>
       +p_ar = step.goto_arity_check(e, rs, xb, bits, t, ctx, d, lim, idx, nf, reg_vs, over_vs, hlt2g, er14, er15,
         hsp_al, hsp_hi, hsp_le, hbp_al, hbp_hi, hbp_le, hbss, hsp_below, eidx, hfit_idx, enf, hlt_nf, hidx_lt, hnc, hnc8, hnc16, hle_bss16,
         evlen, hfit_ov, hov_fit, hsp_args, elen_reg, hfit_reg, hfit_sh, hsa0, cs, hc_pre, hc_post)
-      use_goto_arity(e, rs, xb, bits, t, ctx, d, idx, reg_vs, over_vs, p_ar, GotoTrapOk(e, rs, xb, bits),
-        +k_ar => +rs9 => +xb1 => +xb2 => +bits2 => _ => hs_ar => +erip9 => _ => _ => _ => _ => _ => _ => +efl9 => _ => +hb1 => +ho2 => _ =>
+      use_goto_arity(e, rs, xb, bits, t, ctx, d, idx, reg_vs, over_vs, p_ar, GotoTrapOk(e, rs, xb, bits, bnd),
+        +k_ar => +rs9 => +xb1 => +xb2 => +bits2 => hk_le => hs_ar => +erip9 => _ => _ => _ => _ => _ => _ => +efl9 => _ => +hb1 => +ho2 => _ =>
           +cs1 = Op.below.code_same(xb, xb1, Mc.Env.m0(e), Word.sub(64n, rsp, XW.U64.from_nat(8n)), cs, hb1)
           +cs2 = over.code_same(xb1, xb2, Mc.Env.m0(e), ho2, cs1)
           +rip9 = Word.add(64n, rip5, XW.U64.from_nat(17n))
@@ -9167,8 +9193,14 @@ def step.goto_enter.bad_arity(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: Li
             (%Equal.sym(Word(64n), XE.Regs.rip(rs10), Word.add(64n, rip5, XW.U64.from_nat(19n)), erip10) :
               Mc.CodeSpan([Sd.Byte.from_u32(15), Sd.Byte.from_u32(11)], Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc11)
           +htrap = Mc.step.ud2(e, rs10, xb2, bits2, cs2, hc11_10)
-          (Nat.add(k_ar, 1n), (Mc.StateOf(e, rs10, xb2, bits2),
-            (XSt.steps.trans(k_ar, 1n, Mc.StateOf(e, rs, xb, bits), Mc.StateOf(e, rs9, xb2, bits2), Mc.StateOf(e, rs10, xb2, bits2), hs_ar, hs10), htrap)))))
+          +h_sum = Nat.add(Nat.mul(2n, List.length(&2, Sx.Wasm.Value, reg_vs)), Nat.mul(6n, List.length(&2, Sx.Wasm.Value, over_vs)))
+          +hbnd: {Nat.is_le(Nat.add(k_ar, 1n), bnd) == True{} : Bool} =
+            (%Equal.sym(Nat, Nat.add(k_ar, 1n), Nat.add(1n, k_ar), K.add.comm(k_ar, 1n)) : {Nat.is_le(_, bnd) == True{} : Bool};
+             %K.add.assoc(1n, 19n, h_sum) : {Nat.is_le(Nat.add(1n, k_ar), _) == True{} : Bool};
+             nat.le.add_both(1n, 1n, k_ar, Nat.add(19n, h_sum), {==},
+               K.le.trans(k_ar, Nat.add(16n, h_sum), Nat.add(19n, h_sum), hk_le, nat.le.add_both(16n, 19n, h_sum, h_sum, {==}, K.le.refl(h_sum)))))
+          (Nat.add(k_ar, 1n), (Mc.StateOf(e, rs10, xb2, bits2), (hbnd,
+            (XSt.steps.trans(k_ar, 1n, Mc.StateOf(e, rs, xb, bits), Mc.StateOf(e, rs9, xb2, bits2), Mc.StateOf(e, rs10, xb2, bits2), hs_ar, hs10), htrap))))))
 
 # OK case: idx < nf, ar == t (je +2 jumps to tail_epilogue)
 def step.goto_enter.ok(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bool>,
