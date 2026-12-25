@@ -208,3 +208,184 @@ def efq(
       %Equal.sym(Ch.Fun, r, Ch.Fun{St.st(m2), q, d, e, k}, er) : J.Stepped<c, w, m, Ch.Efq.fun(_), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Efq.got(Ch.Got.type(St.st(m2), d, e), q), Q,
         efq_got(c, ba, w2, m2, cx, cs, xs, Q, q, k, D, Ch.Got.type(St.st(m2), d, e), T.got_type(c, w2, m2, ok, hc, ba, d, e, D, pd), u))
+
+# λ{k: h; m}
+# ----------
+
+type Arms<-c: St.Ctx, -D: Bk.Term, -P0: Bk.Term, -nm: Mg.Name, -ks: List<&2, Mg.Name>, -Y2: Bk.Term, -E2: Bk.Term> is Data:
+  Arms{r: MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, h: {Th.Names.has(ks, nm) == True{} : Bool}, e: {Y2 == Ev.Term.inst(P0, Bk.Term.Lab{nm}) : Bk.Term}, f: {E2 == Bk.Term.Enu{Th.Names.erase(ks, nm)} : Bk.Term}}
+
+def arm_soft_h(+c: St.Ctx, +cs: FT.Cells(), +nm: Mg.Name, +H: Bk.Term, +M: Bk.Term, +q: Bk.Quan, +D: Bk.Term, +P0: Bk.Term, -ks: List<&2, Mg.Name>, +Y2: Bk.Term, -E2: Bk.Term, s: J.Soft<c, cs, Bk.Term.Mat{nm, H, M}, Bk.Term.All{q, D, P0}>, a: Arms<c, D, P0, nm, ks, Y2, E2>) -> J.Soft<c, cs, H, Y2>:
+  match s a:
+    case J.Soft{g, x, y} Arms{_, _, e, _}:
+      J.Soft{g, K.and.l(Mg.Term.below(H, FT.Cells.len(cs)), Mg.Term.below(M, FT.Cells.len(cs)), x),
+        %Equal.sym(Bk.Term, Y2, Ev.Term.inst(P0, Bk.Term.Lab{nm}), e) : FT.Below(FT.Cells.len(cs), _)
+        Fr.below_inst(P0, Bk.Term.Lab{nm}, FT.Cells.len(cs), Lm.all_cod(FT.Cells.len(cs), q, D, P0, y), {==})}
+
+def arm_soft_m(+c: St.Ctx, +cs: FT.Cells(), +nm: Mg.Name, +H: Bk.Term, +M: Bk.Term, +q: Bk.Quan, +D: Bk.Term, +P0: Bk.Term, +ks: List<&2, Mg.Name>, -Y2: Bk.Term, +E2: Bk.Term, s: J.Soft<c, cs, Bk.Term.Mat{nm, H, M}, Bk.Term.All{q, D, P0}>, a: Arms<c, D, P0, nm, ks, Y2, E2>) -> J.Soft<c, cs, M, Bk.Term.All{q, E2, P0}>:
+  match s a:
+    case J.Soft{g, x, y} Arms{_, _, _, f}:
+      J.Soft{g, K.and.r(Mg.Term.below(H, FT.Cells.len(cs)), Mg.Term.below(M, FT.Cells.len(cs)), x),
+        %Equal.sym(Bk.Term, E2, Bk.Term.Enu{Th.Names.erase(ks, nm)}, f) : FT.Below(FT.Cells.len(cs), Bk.Term.All{q, _, P0})
+        Lm.all_cod(FT.Cells.len(cs), q, D, P0, y)}
+
+def arms_is(
+  +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +nm: Mg.Name, +H: Bk.Term, +M: Bk.Term, +q: Bk.Quan, el: {Ev.Quan.live(q) == True{} : Bool}, +D: Bk.Term, +P0: Bk.Term, +ks: List<&2, Mg.Name>, +Y2: Bk.Term, +E2: Bk.Term, a: Arms<c, D, P0, nm, ks, Y2, E2>,
+  p: Su.Both<J.Holds(c, cs, H, Y2), J.Holds(c, cs, M, Bk.Term.All{q, E2, P0})>
+) -> J.Holds(c, cs, Bk.Term.Mat{nm, H, M}, Bk.Term.All{q, D, P0}):
+  match a p:
+    case Arms{r, h, e, f} Su.Both{p1, p2}:
+      R.mat(c, so, cs, q, nm, ks, H, M, D, P0, el, h, r, (%e : J.Holds(c, cs, H, _); p1), (%f : J.Holds(c, cs, M, Bk.Term.All{q, _, P0}); p2))
+
+def mat_both(
+  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +nm: Mg.Name, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +hq: B.IsQuan(q), +hl: {Ch.Quan.is_live(q) == True{} : Bool}, +k: Ch.Cod, +D: Bk.Term, +P0: Bk.Term, pk: B.CodIs(c, w, k, P0),
+  +ks: List<&2, Mg.Name>, +y2: Ch.Ex, +Y2: Bk.Term, py: B.ExIs(c, w, y2, Y2), +e2: U32, +E2: Bk.Term, pe: St.Is(c, w, e2, E2), te: Sl.Tight(E2), +am: St.May<m, Arms<c, D, P0, nm, ks, Y2, E2>>,
+  u: Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Mat{nm, H, M}, Bk.Term.All{Mg.Quan.of(q), D, P0}, Q>
+) -> J.Stepped<c, w, m, Ch.Job.both{St.st(m), cx, h, y2, cx, b, Ch.Ex.fun{q, e2, Nil{}, k}}, Q>:
+  match u:
+    case Lm.Headed{+px, +cv, +so, back}:
+      J.step(c, w, m, ok, Ch.Job.both{St.st(m), cx, h, y2, cx, b, Ch.Ex.fun{q, e2, Nil{}, k}}, Q,
+        J.JobIs.both{cx, h, y2, cs, xs, H, Y2, cx, b, Ch.Ex.fun{q, e2, Nil{}, k}, cs, xs, M, Bk.Term.All{Mg.Quan.of(q), E2, P0}, {==},
+          J.Asks{px, ph, Fr.most_l(Mg.Term.loose(H), Mg.Term.loose(M), P.len(xs), cv), py,
+            B.may_two(m, J.Soft<c, cs, J.At(Bk.Term.Mat{nm, H, M}, xs), Bk.Term.All{Mg.Quan.of(q), D, P0}>, Arms<c, D, P0, nm, ks, Y2, E2>, J.Soft<c, cs, J.At(H, xs), Y2>,
+              s => a => arm_soft_h(c, cs, nm, J.At(H, xs), J.At(M, xs), Mg.Quan.of(q), D, P0, ks, Y2, E2, s, a), so, am)},
+          J.Asks{px, pm, Fr.most_r(Mg.Term.loose(H), Mg.Term.loose(M), P.len(xs), cv), B.FunIs{E2, P0, hq, T.valued_tight(c, w, e2, E2, pe, te), pk, {==}},
+            B.may_two(m, J.Soft<c, cs, J.At(Bk.Term.Mat{nm, H, M}, xs), Bk.Term.All{Mg.Quan.of(q), D, P0}>, Arms<c, D, P0, nm, ks, Y2, E2>, J.Soft<c, cs, J.At(M, xs), Bk.Term.All{Mg.Quan.of(q), E2, P0}>,
+              s => a => arm_soft_m(c, cs, nm, J.At(H, xs), J.At(M, xs), Mg.Quan.of(q), D, P0, ks, Y2, E2, s, a), so, am)},
+          P.shown(w, m, J.Holds(c, cs, J.At(Bk.Term.Mat{nm, H, M}, xs), Bk.Term.All{Mg.Quan.of(q), D, P0}), Q, back, Arms<c, D, P0, nm, ks, Y2, E2>, am,
+            Su.Both<J.Holds(c, cs, J.At(H, xs), Y2), J.Holds(c, cs, J.At(M, xs), Bk.Term.All{Mg.Quan.of(q), E2, P0})>,
+            a => p => arms_is(c, P.solid(c, ba), cs, nm, J.At(H, xs), J.At(M, xs), Mg.Quan.of(q), Qn.live(q, hq, hl), D, P0, ks, Y2, E2, a, p))})
+
+# what is known before the type of the first arm
+type Arms1<-c: St.Ctx, -D: Bk.Term, -nm: Mg.Name, -ks: List<&2, Mg.Name>, -E2: Bk.Term> is Data:
+  Arms1{r: MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, h: {Th.Names.has(ks, nm) == True{} : Bool}, f: {E2 == Bk.Term.Enu{Th.Names.erase(ks, nm)} : Bk.Term}}
+
+def arms_of(-c: St.Ctx, -D: Bk.Term, -P0: Bk.Term, -nm: Mg.Name, -ks: List<&2, Mg.Name>, -Y2: Bk.Term, -E2: Bk.Term, a: Arms1<c, D, nm, ks, E2>, e: {Y2 == Ev.Term.inst(P0, Bk.Term.Lab{nm}) : Bk.Term}) -> Arms<c, D, P0, nm, ks, Y2, E2>:
+  match a:
+    case Arms1{r, h, f}:
+      Arms{r, h, e, f}
+
+def arms_one(-c: St.Ctx, -D: Bk.Term, -nm: Mg.Name, -ks: List<&2, Mg.Name>, -E2: Bk.Term, a: Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, nm) == True{} : Bool}>, f: {E2 == Bk.Term.Enu{Th.Names.erase(ks, nm)} : Bk.Term}) -> Arms1<c, D, nm, ks, E2>:
+  match a:
+    case Su.Both{r, h}:
+      Arms1{r, h, f}
+
+def mat_arms(
+  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +nm: Mg.Name, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +hq: B.IsQuan(q), +hl: {Ch.Quan.is_live(q) == True{} : Bool}, +k: Ch.Cod, +D: Bk.Term, +P0: Bk.Term, pk: B.CodIs(c, w, k, P0),
+  +ks: List<&2, Mg.Name>, +e2: U32, +E2: Bk.Term, pe: St.Is(c, w, e2, E2), te: Sl.Tight(E2), +am: St.May<m, Arms1<c, D, nm, ks, E2>>, -r: Ch.Want, z: Cd.Went<c, w, m, r, Ev.Term.inst(P0, Bk.Term.Lab{nm})>,
+  u: Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Mat{nm, H, M}, Bk.Term.All{Mg.Quan.of(q), D, P0}, Q>
+) -> J.Stepped<c, w, m, Ch.Mat.arms(r, e2, q, cx, h, b, k), Q>:
+  match z:
+    case Cd.Went{w2, +m2, +y2, +Y2, er, +ok, +la, py, eY}:
+      %Equal.sym(Ch.Want, r, Ch.Want{St.st(m2), y2}, er) : J.Stepped<c, w, m, Ch.Mat.arms(_, e2, q, cx, h, b, k), Q>
+      J.step_from(c, w, m, w2, m2, la, Ch.Job.both{St.st(m2), cx, h, y2, cx, b, Ch.Ex.fun{q, e2, Nil{}, k}}, Q,
+        mat_both(c, ba, w2, m2, ok, cx, cs, xs, Q, nm, h, b, H, M, Sl.is_later(c, w, m, w2, m2, la, h, H, ph), Sl.is_later(c, w, m, w2, m2, la, b, M, pm), q, hq, hl, k, D, P0, B.cod_later(c, w, m, w2, m2, la, k, P0, pk),
+          ks, y2, Y2, py, e2, E2, Sl.is_later(c, w, m, w2, m2, la, e2, E2, pe), te,
+          B.may_two(m2, Arms1<c, D, nm, ks, E2>, {Y2 == Ev.Term.inst(P0, Bk.Term.Lab{nm}) : Bk.Term}, Arms<c, D, P0, nm, ks, Y2, E2>, a => e => arms_of(c, D, P0, nm, ks, Y2, E2, a, e), Sl.may_later(w, m, w2, m2, Arms1<c, D, nm, ks, E2>, la, am), eY),
+          Lm.headed_later(c, w, m, w2, m2, la, cx, cs, xs, Bk.Term.Mat{nm, H, M}, Bk.Term.All{Mg.Quan.of(q), D, P0}, Q, u)))
+
+# the label j of the names
+def Nm(c: St.Ctx, j: U32) -> Mg.Name:
+  Mg.Names.get(St.Ctx.N(c), j)
+
+def mat_rest(
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +hq: B.IsQuan(q), +hl: {Ch.Quan.is_live(q) == True{} : Bool}, +k: Ch.Cod, +D: Bk.Term, +P0: Bk.Term, +pk: B.CodIs(c, w, k, P0),
+  +ks: List<&2, Mg.Name>, +rd: St.May<m, Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>>, -r: S.St & U32, z: St.Ran<c, w, m, r, X0 => Sl.Tight(X0), X0 => {X0 == Bk.Term.Enu{Th.Names.erase(ks, Nm(c, j))} : Bk.Term}>,
+  u: Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, Bk.Term.All{Mg.Quan.of(q), D, P0}, Q>
+) -> J.Stepped<c, w, m, Ch.Mat.rest(r, j, q, cx, h, b, k), Q>:
+  match z:
+    case St.Ran{w2, +m2, +e2, +E2, er, +ok, +la, pe, _, te, eE}:
+      %Equal.sym(S.St & U32, r, (St.st(m2), e2), er) : J.Stepped<c, w, m, Ch.Mat.rest(_, j, q, cx, h, b, k), Q>
+      J.step_from(c, w, m, w2, m2, la, Ch.Mat.arms(Ch.Cod.of(St.st(m2), k, S.Ref.lab(j)), e2, q, cx, h, b, k), Q,
+        mat_arms(c, ba, w2, m2, cx, cs, xs, Q, Nm(c, j), h, b, H, M, Sl.is_later(c, w, m, w2, m2, la, h, H, ph), Sl.is_later(c, w, m, w2, m2, la, b, M, pm), q, hq, hl, k, D, P0, B.cod_later(c, w, m, w2, m2, la, k, P0, pk), ks, e2, E2, pe, te,
+          B.may_two(m2, Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>, {E2 == Bk.Term.Enu{Th.Names.erase(ks, Nm(c, j))} : Bk.Term}, Arms1<c, D, Nm(c, j), ks, E2>,
+            a => f => arms_one(c, D, Nm(c, j), ks, E2, a, f), Sl.may_later(w, m, w2, m2, Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>, la, rd), eE),
+          Ch.Cod.of(St.st(m2), k, S.Ref.lab(j)),
+          Cd.cod_go(c, hc, k, w2, m2, ok, P0, B.cod_later(c, w, m, w2, m2, la, k, P0, pk), S.Ref.lab(j), Bk.Term.Lab{Nm(c, j)}, Sl.is_lab(c, w2, j, hj, Sl.name_small(c, w2, m2, ok, j, hj)), {==}),
+          Lm.headed_later(c, w, m, w2, m2, la, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, Bk.Term.All{Mg.Quan.of(q), D, P0}, Q, u)))
+
+def mat_live(
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +hl: {Ch.Quan.is_live(q) == True{} : Bool}, +k: Ch.Cod, +D: Bk.Term, +t: U32,
+  +ks: List<&2, Mg.Name>, pt: St.Is(c, w, t, Bk.Term.Enu{ks}), rd: St.May<m, Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>>,
+  u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
+) -> J.Stepped<c, w, m, Ch.Mat.rest(S.Labels.erase(St.st(m), t, j), j, q, cx, h, b, k), Q>:
+  match u:
+    case Ready.no{e}:
+      Cd.bool_ft(J.Stepped<c, w, m, Ch.Mat.rest(S.Labels.erase(St.st(m), t, j), j, q, cx, h, b, k), Q>, Ch.Quan.is_live(q), e, hl)
+    case Ready.yes{+P0, hq, pk, u}:
+      mat_rest(c, hc, ba, w, m, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, hq, hl, k, D, P0, pk, ks, rd, S.Labels.erase(St.st(m), t, j), Sl.labels_erase(c, w, m, ok, t, j, ks, pt, hj, Cd.older(c, hc, t), hc), u)
+
+def mat_if(
+  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +k: Ch.Cod, +D: Bk.Term, +t: U32,
+  +ks: List<&2, Mg.Name>, pt: St.Is(c, w, t, Bk.Term.Enu{ks}), rd: St.May<m, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>>,
+  +v: Bool, x: St.If<v, St.May<m, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>>, +eb: {Bool.and(v, Ch.Quan.is_live(q)) == b0 : Bool}, u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
+) -> J.Stepped<c, w, m, Ch.Mat.if(b0, St.st(m), t, j, q, cx, h, b, k), Q>:
+  match b0:
+    case False{}:
+      J.no(c, w, m, ok, Q)
+    case True{}:
+      mat_live(c, hc, ba, w, m, ok, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, K.and.r(v, Ch.Quan.is_live(q), eb), k, D, t, ks, pt,
+        B.may_two(m, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}, Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>, a => h => Su.Both{a, h}, rd,
+          P.if_get(St.May<m, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>, (%K.and.l(v, Ch.Quan.is_live(q), eb) : St.If<_, St.May<m, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>>; x))), u)
+
+def mat_has(
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +k: Ch.Cod, +D: Bk.Term, +t: U32,
+  +ks: List<&2, Mg.Name>, pt: St.Is(c, w, t, Bk.Term.Enu{ks}), rd: St.May<m, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>>,
+  -r: S.St & Bool, x: St.Said<c, w, m, r, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>, u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
+) -> J.Stepped<c, w, m, Ch.Mat.has(r, t, j, q, cx, h, b, k), Q>:
+  match x:
+    case St.Said{w2, +m2, +v, er, +ok, +la, x}:
+      %Equal.sym(S.St & Bool, r, (St.st(m2), v), er) : J.Stepped<c, w, m, Ch.Mat.has(_, t, j, q, cx, h, b, k), Q>
+      J.step_from(c, w, m, w2, m2, la, Ch.Mat.if(Bool.and(v, Ch.Quan.is_live(q)), St.st(m2), t, j, q, cx, h, b, k), Q,
+        mat_if(Bool.and(v, Ch.Quan.is_live(q)), c, hc, ba, w2, m2, ok, cx, cs, xs, Q, j, hj, h, b, H, M, Sl.is_later(c, w, m, w2, m2, la, h, H, ph), Sl.is_later(c, w, m, w2, m2, la, b, M, pm), q, k, D, t, ks,
+          Sl.is_later(c, w, m, w2, m2, la, t, Bk.Term.Enu{ks}, pt), Sl.may_later(w, m, w2, m2, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, la, rd), v, x, {==},
+          ready_later(c, w, m, w2, m2, la, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q, u)))
+
+def mat_enum(
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +k: Ch.Cod, +D: Bk.Term, +R0: Bk.Term, +t: U32,
+  p: Wt.Enumed<c, w, t, R0>, rd: St.May<m, MF.Run<St.Ctx.ds(c), D, R0>>, u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
+) -> J.Stepped<c, w, m, Ch.Mat.has(S.Labels.has(St.st(m), t, j), t, j, q, cx, h, b, k), Q>:
+  match p:
+    case Wt.Enumed{+ks, +pt, eR}:
+      mat_has(c, hc, ba, w, m, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, k, D, t, ks, pt, (%eR : St.May<m, MF.Run<St.Ctx.ds(c), D, _>>; rd), S.Labels.has(St.st(m), t, j), Sl.labels_has(c, w, m, ok, t, j, ks, pt), u)
+
+def mat_is(
+  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +k: Ch.Cod, +D: Bk.Term, +R0: Bk.Term, +t: U32, eb: {S.Ref.is(t, 20) == b0 : Bool}, +e: List<&2, U32>,
+  pt: B.Valued<c, w, t, e, R0>, rd: St.May<m, MF.Run<St.Ctx.ds(c), D, R0>>, u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
+) -> J.Stepped<c, w, m, Ch.Mat.has(Ch.Has.enum(b0, St.st(m), t, j), t, j, q, cx, h, b, k), Q>:
+  match b0:
+    case False{}:
+      J.no(c, w, m, ok, Q)
+    case True{}:
+      mat_enum(c, hc, ba, w, m, ok, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, k, D, R0, t, Wt.enum_of(c, w, t, e, R0, eb, pt), rd, u)
+
+def mat_got(
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +k: Ch.Cod, +D: Bk.Term,
+  -g: Ch.Got, p: T.GotIs<c, w, m, g, D>, u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
+) -> J.Stepped<c, w, m, Ch.Mat.got(g, j, q, cx, h, b, k), Q>:
+  match p:
+    case T.GotIs{w2, +m2, +t, +e, +R0, er, +ok, +la, pv, so}:
+      %Equal.sym(Ch.Got, g, Ch.Got{St.st(m2), t, e}, er) : J.Stepped<c, w, m, Ch.Mat.got(_, j, q, cx, h, b, k), Q>
+      J.step_from(c, w, m, w2, m2, la, Ch.Mat.has(Ch.Has.enum(S.Ref.is(t, 20), St.st(m2), t, j), t, j, q, cx, h, b, k), Q,
+        mat_is(S.Ref.is(t, 20), c, hc, ba, w2, m2, ok, cx, cs, xs, Q, j, hj, h, b, H, M, Sl.is_later(c, w, m, w2, m2, la, h, H, ph), Sl.is_later(c, w, m, w2, m2, la, b, M, pm), q, k, D, R0, t, {==}, e, pv, so,
+          ready_later(c, w, m, w2, m2, la, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q, u)))
+
+def mat(
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), -r: Ch.Fun, u: Funned<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, r, Q>
+) -> J.Stepped<c, w, m, Ch.Mat.fun(r, j, cx, h, b), Q>:
+  match u:
+    case Funned{w2, +m2, +q, +d, +e, +k, +D, er, +ok, +la, pd, u}:
+      %Equal.sym(Ch.Fun, r, Ch.Fun{St.st(m2), q, d, e, k}, er) : J.Stepped<c, w, m, Ch.Mat.fun(_, j, cx, h, b), Q>
+      J.step_from(c, w, m, w2, m2, la, Ch.Mat.got(Ch.Got.type(St.st(m2), d, e), j, q, cx, h, b, k), Q,
+        mat_got(c, hc, ba, w2, m2, cx, cs, xs, Q, j, hj, h, b, H, M, Sl.is_later(c, w, m, w2, m2, la, h, H, ph), Sl.is_later(c, w, m, w2, m2, la, b, M, pm), q, k, D, Ch.Got.type(St.st(m2), d, e),
+          T.got_type(c, w2, m2, ok, hc, ba, d, e, D, pd), u))
