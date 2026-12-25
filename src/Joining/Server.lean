@@ -420,9 +420,9 @@ namespace Server
 variable {B S : Book}
 
 -- what the compiler gives for the bytes of the book bk is Book.build of it, with Compiler.fuel
-theorem compiled (hc : Book.check B = .ok ()) (hB : Trusted B) (hb : Contains B baseVersion) (h : compileLaw.missing B = [])
+theorem compiled (hc : Book.Sound B) (hB : Trusted B) (hb : Contains B baseVersion) (h : compileLaw.missing B = [])
     (hw : interp B fuel (write bk) = some (x, k)) (l : (write bk).length < 2 ^ 26) : Pars B (freshOf serverFuel (bookForm bk)) (bytes x) := by
-  have cl := (book_check B hc).2.1
+  have cl := hc.2.1
   have hC : Contains B compileVersion := Law.holds h
   have h1 := hC «compileVersion.Compiler_2f_impl_3a_Compiler.compile» (by simp [compileVersion])
   have h2 := hC «compileVersion.Compiler_2f_Build_2f_impl_3a_Bytes.build» (by simp [compileVersion])
@@ -483,7 +483,7 @@ def moduleOf (rs : List (List UInt8)) : Term := App Q1 (Ref "Session_2f_Server_2
 --    The host has sent any requests before but H, then C, then any edits but H, then C again, and then W; and while it sent
 --    edits, the def of each name of ks stayed the same, m. The last reply tells the sides ms that the last compile asked the
 --    optimizer for, and none of them is a side of a def of ks that the program had at the first C.
-theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
     (hL : ∀ l ∈ serverLaws, l.missing B = []) (hS : Server.missing B (prune S) = [])
     (hs : interp B fuel (write (prune B)) = some (wc, k))
     (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w)) :
@@ -506,7 +506,7 @@ theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.m
       Serves B w (before ++ [letter 'C'] :: (edits ++ [[letter 'C'], [letter 'W']])) rs →
       ∃ r ∈ rs.getLast?, ∃ ms, Runs B (madeReply ms) (bytes r) ∧ Runs B (newOf serverFuel ms ks (bookAfter before)) (Form.bool true)) := by
   have hB' := Trusted.of_missing hB
-  have ⟨wt, lv⟩ := book_check B hc
+  have ⟨wt, lv⟩ := hc
   have cl := lv.1
   have hT := hB'.types
   have h1 := hL compileLaw (by simp [serverLaws])
@@ -528,11 +528,11 @@ theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.m
   have ht := Server.has_turns hb hV
   -- the module of the program, and what its runs give
   obtain ⟨_, hi⟩ := self_host hc hB hs hw
-  obtain ⟨m, hm⟩ := compiles_build hc hB' h1 hi
+  obtain ⟨m, hm⟩ := hc.compiles_build hB' h1 hi
   have talks {qs rs} (h : Serves B w qs rs) : ∃ q more, qs = q :: more ∧
       Server.Talk B "Session_2f_Server_2f_impl_3a_Do" (Server.sessionAt "Session_2f_Server_2f_impl_3a_Server.session.qvvv_1" q) more rs := by
     obtain ⟨f, e, q, more, rfl, r⟩ := h
-    obtain ⟨ns, t⟩ := no_wrong_trace hc hB' h2 hm r
+    obtain ⟨ns, t⟩ := hc.no_wrong_trace hB' h2 hm r
     exact ⟨q, more, rfl, Server.talk_start hS (Server.talk_of_trace (trace_in hB' cl hb hE t))⟩
   have key {qs rs} (h : Serves B w qs rs) : Pars B (Server.serverReplies (Form.texts qs)) (Form.texts rs) := by
     obtain ⟨q, more, rfl, t⟩ := talks h

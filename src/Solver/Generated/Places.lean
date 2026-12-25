@@ -3,7 +3,7 @@
 
 def theoryPlaces : List (String × List String) :=
   [("Shared_2f_shared_3a_", [
-    "Byte.from__u32", "Byte.is__eq", "Name.is__eq", "Word.low"]),
+    "Byte.from__u32", "Byte.is__eq", "Byte.to__u32", "Name.is__eq", "Word.low", "Word.pad"]),
    ("Book_2f_impl_3a_", [
     "Book.read", "Book.read.all", "Book.read.ann", "Book.read.app", "Book.read.byte",
     "Book.read.def", "Book.read.defs", "Book.read.done", "Book.read.enu", "Book.read.eql",
@@ -49,8 +49,13 @@ def theoryPlaces : List (String × List String) :=
    ("Solver_2f_spec_3a_", [
     "Def.Good", "Defs.Good", "Defs.fill", "Defs.keep", "Defs.keep.if", "Proven", "Proven.arms",
     "World.body", "World.body.if"]),
+   ("Solver_2f_Core_2f_impl_3a_", [
+    "Bytes.four"]),
    ("Solver_2f_Core_2f_laws_3a_", [
-    "Def.name", "Defs.Distinct", "Good", "Good.arms"]),
+    "Bytes.at", "Command.ask", "Command.book", "Command.book.if", "Commands.book", "Def.name",
+    "Defs.Distinct", "Good", "Good.arms"]),
+   ("Solver_2f_Core_2f_serve_3a_", [
+    "Do", "End", "Live"]),
    ("Solver_2f_Core_2f_run__law_3a_", [
-    "Answer.Claim", "Defs.bodies", "Found.Claim", "Goals.Proven", "Law.Run", "Tagged.book",
-    "Tagged.book.if"])]
+    "Answer.Claim", "Defs.bodies", "Found.Claim", "Goals.Proven", "Law.Run", "Law.Session",
+    "Live.reply", "Live.said", "Session.reply", "Tagged.book", "Tagged.book.if"])]

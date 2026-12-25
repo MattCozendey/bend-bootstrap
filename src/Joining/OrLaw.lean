@@ -148,21 +148,21 @@ private theorem tup_closed_live (hc : Term.Closed (Tup Q1 a b)) (hl : Term.Live 
   exact ⟨⟨fun σ => (h σ).2.1, hl.1⟩, ⟨fun σ => (h σ).2.2, hl.2⟩⟩
 
 -- a closed, live term of type A runs to a value of type A
-theorem runs_value (hc : Book.check B = .ok ()) (hcl : Term.Closed t) (hl : Term.Live B t)
+theorem runs_value (hc : Book.Sound B) (hcl : Term.Closed t) (hl : Term.Live B t)
     (ht : Typed B [] t A) : ∃ v, Value B v ∧ Typed B [] v A ∧ Runs B t v := by
-  obtain ⟨wt, lv⟩ := book_check B hc
+  obtain ⟨wt, lv⟩ := hc
   obtain ⟨v, r, pv⟩ := runs_acc' wt lv (halts B t lv hcl hl) ht
   have vv : Value B v := by obtain ⟨_, _, vv⟩ := r; exact vv
   exact ⟨v, vv, pars_sr wt ht pv, r⟩
 
--- in a book that --verdict accepts and that holds Base's Exists, a closed,
+-- in a sound book that holds Base's Exists, a closed,
 -- live proof that there is a y : A such that P, for a Data type A, has a
 -- witness w: a Data value of type A, with a closed, live proof of P at w
-theorem exists_proof (hc : Book.check B = .ok ()) (hk : Contains B existsVersion)
+theorem exists_proof (hc : Book.Sound B) (hk : Contains B existsVersion)
     (hcl : Term.Closed e) (hl : Term.Live B e)
     (ht : Typed B [] e (App Q0 (App Q0 (Ref "Exists") A) (Lam Q0 P))) (hA : Typed B [] A T2) :
     ∃ w q, Data w ∧ Typed B [] w A ∧ Term.Closed q ∧ Term.Live B q ∧ Typed B [] q (Term.inst P w) := by
-  obtain ⟨wt, lv⟩ := book_check B hc
+  obtain ⟨wt, lv⟩ := hc
   have hE := hk «existsVersion.Exists» (by simp [existsVersion])
   have hS := hk «existsVersion.Sigma» (by simp [existsVersion])
   have hR := hk «existsVersion.Sigma.arms» (by simp [existsVersion])
@@ -249,9 +249,9 @@ theorem typed_outcome (hB : Trusted B) : Typed B [] (Ref (impl "Wasm.Outcome")) 
   simpa [sub_var, Rename.defn, Rename.term, «trustedVersion.Wasm.Outcome»] using this
 
 -- the run of WASM on Compiler.compile(p) runs to a plain term that it converts to
-theorem wasm_runs (hc : Book.check B = .ok ()) (hB : Trusted B) (pr : Plain r)
+theorem wasm_runs (hc : Book.Sound B) (hB : Trusted B) (pr : Plain r)
     (c : Conv B (wasmOf f (compileOf p) i e) r) : Runs B (wasmOf f (compileOf p) i e) r := by
-  have ⟨_, lv⟩ := book_check B hc
+  have ⟨_, lv⟩ := hc
   have cl := lv.1
   have hk : Book.get B (impl "Wasm.run") = _ := hB.get (d := «trustedVersion.Wasm.run») (by simp [trustedVersion])
   obtain ⟨_, hcmp, -⟩ := hB.declares compiler (by simp [laws])
@@ -275,12 +275,12 @@ theorem eql_conv (wt : Book.WellTyped B) (v : Value B q) (h : Typed B [] q (Eql 
 
 -- the law no_other_failure: in one fuel f for all of the engine's other
 -- choices, gs, a, cs and x
-theorem law_no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
+theorem law_no_other_failure (hc : Book.Sound B) (hB : Trusted B)
     (hg : Runs B (givesOf p i n) (Form.some (bytes o))) :
     ∃ f, ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
       Runs B (wasmOf f (compileOf p) i ⟨m, gs, a, cs, x⟩) r := by
   have hT := hB.types
-  have ⟨wt, lv⟩ := book_check B hc
+  have ⟨wt, lv⟩ := hc
   have cl := lv.1
   have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_no__other__failure») (by simp [laws])
   simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_no__other__failure»] at h0
@@ -335,9 +335,9 @@ theorem law_no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
   · exact ⟨refused, by simp, run refused (plain_ctor nofun) (by simpa [refused, ctor] using eql_conv wt v3 h3)⟩
 
 -- a closed, live term has no type Base's Empty, a Σ over no label
-theorem not_empty (hc : Book.check B = .ok ()) (hB : Trusted B) (hcl : Term.Closed t) (hl : Term.Live B t)
+theorem not_empty (hc : Book.Sound B) (hB : Trusted B) (hcl : Term.Closed t) (hl : Term.Live B t)
     (ht : Typed B [] t (Ref "Empty")) : False := by
-  have ⟨wt, lv⟩ := book_check B hc
+  have ⟨wt, lv⟩ := hc
   have hE : Book.get B "Empty" = some «trustedVersion.Empty» := by
     simpa [Rename.defn, Rename.term, «trustedVersion.Empty»] using
       hB.get (d := «trustedVersion.Empty») (by simp [trustedVersion])
@@ -348,10 +348,10 @@ theorem not_empty (hc : Book.check B = .ok ()) (hB : Trusted B) (hcl : Term.Clos
   simp at hk
 
 -- the law in_subset: no run of the compiled program is unsupported
-theorem law_in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
+theorem law_in_subset (hc : Book.Sound B) (hB : Trusted B)
     (hr : Runs B (wasmOf f (compileOf p) i e) unsupported) : False := by
   have hT := hB.types
-  have ⟨wt, lv⟩ := book_check B hc
+  have ⟨wt, lv⟩ := hc
   have cl := lv.1
   have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_in__subset») (by simp [laws])
   simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_in__subset»] at h0
@@ -380,12 +380,12 @@ def holdsOf (cs : List Nat) : Term :=
 
 -- the law enough_memory: in one fuel f for all of the engine's answers cs
 -- to calls that hold Program.frames() frames, and all its bits x
-theorem law_enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
+theorem law_enough_memory (hc : Book.Sound B) (hB : Trusted B)
     (hg : Runs B (givesOf p i n) (Form.some (bytes o))) (hb : Runs B (bigOf p i n m) (Form.bool true)) :
     ∃ f, ∀ cs, Runs B (holdsOf cs) (Form.bool true) → ∀ x,
       Runs B (wasmOf f (compileOf p) i ⟨m, [], true, cs, x⟩) (resultOf o) := by
   have hT := hB.types
-  have ⟨wt, lv⟩ := book_check B hc
+  have ⟨wt, lv⟩ := hc
   have cl := lv.1
   have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_enough__memory») (by simp [laws])
   simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_enough__memory»] at h0

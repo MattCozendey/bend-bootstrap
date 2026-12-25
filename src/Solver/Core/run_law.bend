@@ -3,6 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../spec.bend as D
 import ./laws.bend as L
+import ./serve.bend as Sv
 
 # The law of one run
 # ==================
@@ -68,3 +69,42 @@ def Answer.Claim(answer: Maybe<List<&2, Bk.Def>>, question: Maybe<List<&2, Bk.De
 
 def Law.Run(run: @+i: List<&2, Word(8n)> -> List<&2, Word(8n)>) -> Type:
   @+i: List<&2, Word(8n)> -> Answer.Claim(Tagged.book(run(i), 49), Tagged.book(i, 81))
+
+# The law of a session
+# ====================
+#
+# What the program with commands owes (serve.bend): the host sent the book ds in any commands, and then asked for
+# some defs. When the reply has the byte 1 for a def, this def is typed in ds and live, and is the first of its
+# name. So a book is whole when each of its defs has a 1, from any number of sessions. n: how many requests a
+# session takes at most. The law holds for each n: nothing can walk through the number that main gives.
+
+def Live.said(x: Sv.Live) -> List<&2, Word(8n)>:
+  match x:
+    case Sv.Do{r, _}:
+      r
+    case Sv.End{}:
+      Nil{}
+
+# the reply to the command a, after the commands cs, of the session x, which waits for the first of them
+def Live.reply(cs: List<&2, List<&2, Word(8n)>>, x: Sv.Live, a: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match cs x:
+    case _ Sv.End{}:
+      Nil{}
+    case Nil{} Sv.Do{_, k}:
+      Live.said(k(a))
+    case Con{q, rest} Sv.Do{_, k}:
+      Live.reply(rest, k(q), a)
+
+# the same for the session that begins with its first command, as k says
+def Session.reply(cs: List<&2, List<&2, Word(8n)>>, a: List<&2, Word(8n)>, k: @i: List<&2, Word(8n)> -> Sv.Live) -> List<&2, Word(8n)>:
+  match cs:
+    case Nil{}:
+      Live.said(k(a))
+    case Con{q, rest}:
+      Live.reply(rest, k(q), a)
+
+def Law.Session(start: @n: Nat -> @i: List<&2, Word(8n)> -> Sv.Live) -> Type:
+  @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+cs: List<&2, List<&2, Word(8n)>> -> @+from: U32 -> @+count: U32 -> @+j: Nat ->
+    {Bk.Book.read(L.Commands.book(cs, Nil{})) == Some{ds} : Maybe<List<&2, Bk.Def>>} ->
+    {L.Bytes.at(Session.reply(cs, L.Command.ask(from, count), start(n)), Nat.add(12n, j)) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>} ->
+      L.Good<ds, U32.to_nat(U32.add(from, U32.from_nat(j)))>
