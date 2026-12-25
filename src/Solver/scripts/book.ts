@@ -5,278 +5,386 @@
 //
 //   bun src/Solver/scripts/book.ts prog.bendtt prog.book
 //
-// The grammar is the one of the kernel's parser (Term.parse of bend/bend2/bendtt.lean).
+// The grammar is the one of the kernel's parser (Term.parse of bend/bend2/bendtt.lean). For speed the
+// parser writes the bytes as it reads, in one array: our own book has 125 MB of text.
 
 // Imports
-import { readFileSync, writeFileSync } from "node:fs";
-
-// Types
-// the bytes of a part of a book: one byte, or parts in their order
-type Out = number | readonly Out[];
-// the names of the bound variables, the innermost first
-type Vars = { readonly name: string; readonly rest: Vars } | undefined;
-// what a parser gives: what it wrote, and the position after what it read
-type Got<A> = { readonly got: A; readonly at: number };
-type Parser<A> = (text: Uint8Array, at: number, vars: Vars) => Got<A>;
+import { closeSync, openSync, readFileSync, writeSync } from "node:fs";
 
 // Constants
-const [BENDTT_PATH = "", BOOK_PATH = ""] = process.argv.slice(2);
-const ENCODER = new TextEncoder();
-const DECODER = new TextDecoder();
 const HASH = 35;
 const NEWLINE = 10;
+const ENCODER = new TextEncoder();
+const [ALL, SIG, LAM] = [ENCODER.encode("∀"), ENCODER.encode("Σ"), ENCODER.encode("λ")];
+const [ARROW, BIND, EQUAL, UNIT, MIN, PAIR] = [
+  ENCODER.encode("->"),
+  ENCODER.encode("=>"),
+  ENCODER.encode("=="),
+  ENCODER.encode("()"),
+  ENCODER.encode("<&>"),
+  ENCODER.encode("(,)"),
+];
+// for each byte whether a name can have it
+const IS_NAME = Uint8Array.from({ length: 256 }, (_, byte) =>
+  /[0-9A-Za-z_.]/.test(String.fromCharCode(byte)) && byte < 128 ? 1 : 0);
+// how many bytes go to the file at once
+const PIECE = 1 << 26;
+
+// State: the text and the place in it, the names of the bound variables, the innermost last, and
+// what was written
+let text = Buffer.alloc(0);
+let at = 0;
+let vars: string[] = [];
+let out = new Uint8Array(1 << 20);
+let size = 0;
+// the tokens of each name that was written
+const names = new Map<string, Uint8Array>();
 
 // Functions
-const getToken = (tag: number, arg = 0): Out => [tag, arg];
-
-const getName = (name: string): Out => [getToken(5), [...ENCODER.encode(name)].reverse().map((b) => getToken(6, b))];
-
-const getNat = (n: number): Out => [getToken(3), Array.from({ length: n }, () => getToken(4))];
-
-const getNames = (names: readonly string[]): Out => [
-  getToken(7),
-  [...names].reverse().map((name) => [getName(name), getToken(8)]),
-];
-
-const isSpace = (byte: number): boolean => byte === 32 || (byte >= 9 && byte <= 13);
-
-const isNameByte = (byte: number): boolean =>
-  (byte >= 48 && byte <= 57) || (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122) || byte === 95 || byte === 46;
-
-// the first position at or after at that is not a space and not in a comment
-const getGap = (text: Uint8Array, at: number): number => {
-  const byte = text[at];
-  if (byte === undefined) return at;
-  if (byte === HASH) return getGap(text, text.indexOf(NEWLINE, at) === -1 ? text.length : text.indexOf(NEWLINE, at));
-  return isSpace(byte) ? getGap(text, at + 1) : at;
+const reserve = (room: number): void => {
+  if (size + room <= out.length) return;
+  const more = new Uint8Array(Math.max(out.length * 2, size + room));
+  more.set(out.subarray(0, size));
+  out = more;
 };
 
-const hasWord = (text: Uint8Array, at: number, word: Uint8Array): boolean =>
-  word.every((byte, j) => text[at + j] === byte);
-
-// the position after the word when it comes next, else undefined
-const tryWord = (text: Uint8Array, at: number, word: string): number | undefined => {
-  const start = getGap(text, at);
-  const bytes = ENCODER.encode(word);
-  return hasWord(text, start, bytes) ? start + bytes.length : undefined;
+const put = (tag: number, arg = 0): void => {
+  if (size + 2 > out.length) reserve(2);
+  out[size] = tag;
+  out[size + 1] = arg;
+  size += 2;
 };
 
-const getAfter = (text: Uint8Array, at: number, word: string): number => {
-  const after = tryWord(text, at, word);
-  if (after === undefined) {
-    throw new Error(`expected '${word}' at '${DECODER.decode(text.subarray(at, at + 40))}'`);
+const getNameTokens = (name: string): Uint8Array => {
+  const known = names.get(name);
+  if (known !== undefined) return known;
+  const tokens = Uint8Array.from([5, 0, ...[...ENCODER.encode(name)].reverse().flatMap((byte) => [6, byte])]);
+  names.set(name, tokens);
+  return tokens;
+};
+
+const putName = (name: string): void => {
+  const tokens = getNameTokens(name);
+  reserve(tokens.length);
+  out.set(tokens, size);
+  size += tokens.length;
+};
+
+const putNat = (n: number): void => {
+  put(3);
+  for (let i = 0; i < n; i++) put(4);
+};
+
+// goes over spaces and comments, and gives the next byte
+const getNext = (): number => {
+  for (;;) {
+    const byte = text[at] ?? 0;
+    if (byte === HASH) {
+      const end = text.indexOf(NEWLINE, at);
+      at = end === -1 ? text.length : end;
+    } else if (byte === 32 || (byte >= 9 && byte <= 13)) at++;
+    else return byte;
   }
-  return after;
 };
 
-const getNameEnd = (text: Uint8Array, at: number): number =>
-  isNameByte(text[at] ?? 0) ? getNameEnd(text, at + 1) : at;
+// whether the word comes next, and then goes over it
+const takesWord = (word: Uint8Array): boolean => {
+  getNext();
+  for (let i = 0; i < word.length; i++) if (text[at + i] !== word[i]) return false;
+  at += word.length;
+  return true;
+};
 
-const getNameAt = (text: Uint8Array, at: number): Got<string> => {
-  const start = getGap(text, at);
-  const end = getNameEnd(text, start);
-  if (end === start) throw new Error(`expected a name at '${DECODER.decode(text.subarray(at, at + 40))}'`);
-  return { got: DECODER.decode(text.subarray(start, end)), at: end };
+const takes = (mark: string): boolean => {
+  if (getNext() !== mark.charCodeAt(0)) return false;
+  at++;
+  return true;
+};
+
+const fail = (what: string): never => {
+  throw Error(`expected ${what} at '${text.toString("utf8", at, at + 40)}'`);
+};
+
+const expect = (mark: string): void => {
+  if (!takes(mark)) fail(`'${mark}'`);
+};
+
+const expectWord = (word: Uint8Array): void => {
+  if (!takesWord(word)) fail(`'${new TextDecoder().decode(word)}'`);
+};
+
+const readName = (): string => {
+  getNext();
+  const start = at;
+  while (IS_NAME[text[at] ?? 0] === 1) at++;
+  return at === start ? fail("a name") : text.toString("latin1", start, at);
 };
 
 // a label: a name, or (); as a key, .k or ()
-const getLabel = (text: Uint8Array, at: number, isKey: boolean): Got<string> => {
-  const unit = tryWord(text, at, "()");
-  if (unit !== undefined) return { got: "()", at: unit };
-  return getNameAt(text, isKey ? getAfter(text, at, ".") : at);
+const readLabel = (isKey: boolean): string => {
+  if (takesWord(UNIT)) return "()";
+  if (isKey) expect(".");
+  return readName();
 };
 
-const getQuan = (text: Uint8Array, at: number): Got<Out> => {
-  const dead = tryWord(text, at, "-");
-  if (dead !== undefined) return { got: getToken(0), at: dead };
-  const many = tryWord(text, at, "+");
-  return many !== undefined ? { got: getToken(2), at: many } : { got: getToken(1), at };
+// the tag of a quantity
+const readQuan = (): number => (takes("-") ? 0 : takes("+") ? 2 : 1);
+
+// a term under one more variable
+const writeUnder = (name: string): void => {
+  vars.push(name);
+  writeTerm();
+  vars.pop();
 };
 
-const isLinear = (quan: Out): boolean => Array.isArray(quan) && quan[0] === 1;
-
-const getIndex = (vars: Vars, name: string, i = 0): number | undefined =>
-  vars === undefined ? undefined : vars.name === name ? i : getIndex(vars.rest, name, i + 1);
-
-const getBind = (text: Uint8Array, at: number, vars: Vars, tag: number): Got<Out> => {
-  const quan = getQuan(text, at);
-  const name = getNameAt(text, quan.at);
-  const domain = getTerm(text, getAfter(text, name.at, ":"), vars);
-  const body = getTerm(text, getAfter(text, domain.at, "->"), { name: name.got, rest: vars });
-  return { got: [quan.got, domain.got, body.got, getToken(tag)], at: body.at };
+const writeBind = (tag: number): void => {
+  put(readQuan());
+  const name = readName();
+  expect(":");
+  writeTerm();
+  expectWord(ARROW);
+  writeUnder(name);
+  put(tag);
 };
 
-const getMatch: Parser<Out> = (text, at, vars) => {
-  const none = tryWord(text, at, "}");
-  if (none !== undefined) return { got: getToken(29), at: none };
-  const pair = tryWord(text, at, "(,)");
-  if (pair !== undefined) {
-    const hit = getTerm(text, getAfter(text, pair, ":"), vars);
-    return { got: [hit.got, getToken(25)], at: getAfter(text, hit.at, "}") };
+const writeMatch = (): void => {
+  if (takes("}")) return put(29);
+  if (takesWord(PAIR)) {
+    expect(":");
+    writeTerm();
+    put(25);
+  } else {
+    putName(readLabel(true));
+    expect(":");
+    writeTerm();
+    expect(";");
+    writeTerm();
+    put(28);
   }
-  const label = getLabel(text, at, true);
-  const hit = getTerm(text, getAfter(text, label.at, ":"), vars);
-  const miss = getTerm(text, getAfter(text, hit.at, ";"), vars);
-  return { got: [getName(label.got), hit.got, miss.got, getToken(28)], at: getAfter(text, miss.at, "}") };
+  expect("}");
 };
 
-const getLam: Parser<Out> = (text, at, vars) => {
-  const brace = tryWord(text, at, "{");
-  if (brace !== undefined) return getMatch(text, brace, vars);
-  const quan = getQuan(text, at);
-  const name = getNameAt(text, quan.at);
-  const body = getTerm(text, getAfter(text, name.at, "=>"), { name: name.got, rest: vars });
-  return { got: [quan.got, body.got, getToken(21)], at: body.at };
+const writeLam = (): void => {
+  if (takes("{")) return writeMatch();
+  put(readQuan());
+  const name = readName();
+  expectWord(BIND);
+  writeUnder(name);
+  put(21);
 };
 
-const getBrace: Parser<Out> = (text, at, vars) => {
-  const rfl = tryWord(text, at, "==");
-  if (rfl !== undefined) return { got: getToken(31), at: getAfter(text, rfl, "}") };
-  const left = getTerm(text, at, vars);
-  const equal = tryWord(text, left.at, "==");
-  if (equal !== undefined) {
-    const right = getTerm(text, equal, vars);
-    const type = getTerm(text, getAfter(text, right.at, ":"), vars);
-    return { got: [left.got, right.got, type.got, getToken(30)], at: getAfter(text, type.at, "}") };
+const writeBrace = (): void => {
+  if (takesWord(EQUAL)) put(31);
+  else {
+    writeTerm();
+    if (takesWord(EQUAL)) {
+      writeTerm();
+      expect(":");
+      writeTerm();
+      put(30);
+    } else {
+      expect(":");
+      writeTerm();
+      put(16);
+    }
   }
-  const type = getTerm(text, getAfter(text, left.at, ":"), vars);
-  return { got: [left.got, type.got, getToken(16)], at: getAfter(text, type.at, "}") };
+  expect("}");
 };
 
-const getTyp: Parser<Out> = (text, at, vars) => {
-  const open = tryWord(text, at, "(");
-  if (open !== undefined) {
-    const quan = getTerm(text, open, vars);
-    return { got: [quan.got, getToken(18)], at: getAfter(text, quan.at, ")") };
+const writeTyp = (): void => {
+  if (takes("(")) {
+    writeTerm();
+    expect(")");
+  } else {
+    const isTwo = takes("2");
+    if (!isTwo) expect("1");
+    putName(isTwo ? "Q2" : "Q1");
+    put(27);
   }
-  const two = tryWord(text, at, "2");
-  return two !== undefined
-    ? { got: [getName("Q2"), getToken(27), getToken(18)], at: two }
-    : { got: [getName("Q1"), getToken(27), getToken(18)], at: getAfter(text, at, "1") };
+  put(18);
 };
 
-const getLet: Parser<Out> = (text, at, vars) => {
-  const quan = getQuan(text, at);
-  const name = getNameAt(text, quan.at);
-  const value = getTerm(text, getAfter(text, name.at, "="), vars);
-  const body = getTerm(text, getAfter(text, value.at, ";"), { name: name.got, rest: vars });
-  return { got: [quan.got, value.got, body.got, getToken(17)], at: body.at };
+const writeLet = (): void => {
+  put(readQuan());
+  const name = readName();
+  expect("=");
+  writeTerm();
+  expect(";");
+  writeUnder(name);
+  put(17);
 };
 
-// the arguments of a call of the function fun, up to the ")"
-const getArgs = (text: Uint8Array, at: number, vars: Vars, fun: Out): Got<Out> => {
-  const close = tryWord(text, at, ")");
-  if (close !== undefined) return { got: fun, at: close };
-  const quan = getQuan(text, at);
-  const arg = getTerm(text, quan.at, vars);
-  return getArgs(text, arg.at, vars, [quan.got, fun, arg.got, getToken(22)]);
-};
-
-// the rest of a parenthesis (isTop), or of a tuple after a ","
-const getTuple = (text: Uint8Array, at: number, vars: Vars, isTop: boolean): Got<Out> => {
-  const quan = getQuan(text, at);
-  const first = getTerm(text, quan.at, vars);
-  const comma = tryWord(text, first.at, ",");
-  if (comma !== undefined) {
-    const second = getTuple(text, comma, vars, false);
-    return { got: [quan.got, first.got, second.got, getToken(24)], at: second.at };
+// the arguments of the function that was written from start on. The quantities of all of them come
+// before it, the last one first
+const writeArgs = (start: number): void => {
+  const quans: number[] = [];
+  while (!takes(")")) {
+    quans.push(readQuan());
+    writeTerm();
+    put(22);
   }
-  if (!isLinear(quan.got)) throw new Error("expected a pair after a quantity mark");
-  if (!isTop) return { got: first.got, at: getAfter(text, first.at, ")") };
-  const min = tryWord(text, first.at, "<&>");
-  if (min !== undefined) {
-    const second = getTerm(text, min, vars);
-    return { got: [first.got, second.got, getToken(19)], at: getAfter(text, second.at, ")") };
-  }
-  return getArgs(text, first.at, vars, first.got);
-};
-
-const getParen: Parser<Out> = (text, at, vars) => {
-  const unit = tryWord(text, at, ")");
-  return unit !== undefined ? { got: [getName("()"), getToken(27)], at: unit } : getTuple(text, at, vars, true);
-};
-
-const getEnum = (text: Uint8Array, at: number, names: readonly string[]): Got<Out> => {
-  const close = tryWord(text, at, ">");
-  if (close !== undefined) return { got: [getNames(names), getToken(26)], at: close };
-  const label = getLabel(text, at, false);
-  return getEnum(text, tryWord(text, label.at, ",") ?? label.at, [...names, label.got]);
-};
-
-const getRewrite: Parser<Out> = (text, at, vars) => {
-  const proof = getTerm(text, at, vars);
-  const value = getNameAt(text, getAfter(text, proof.at, ":"));
-  const evidence = getNameAt(text, getAfter(text, value.at, ","));
-  const motive = getTerm(text, getAfter(text, evidence.at, "=>"), {
-    name: evidence.got,
-    rest: { name: value.got, rest: vars },
+  const room = 2 * quans.length;
+  reserve(room);
+  out.copyWithin(start + room, start, size);
+  quans.forEach((quan, i) => {
+    out[start + room - 2 * i - 2] = quan;
+    out[start + room - 2 * i - 1] = 0;
   });
-  const body = getTerm(text, getAfter(text, motive.at, ";"), vars);
-  return { got: [proof.got, motive.got, body.got, getToken(32)], at: body.at };
+  size += room;
 };
 
-const getVarOrRef: Parser<Out> = (text, at, vars) => {
-  const name = getNameAt(text, at);
-  const index = getIndex(vars, name.got);
-  return {
-    got: index === undefined ? [getName(name.got), getToken(15)] : [getNat(index), getToken(14)],
-    at: name.at,
-  };
-};
-
-const getTerm: Parser<Out> = (text, at, vars) => {
-  const all = tryWord(text, at, "∀");
-  if (all !== undefined) return getBind(text, all, vars, 20);
-  const sig = tryWord(text, at, "Σ");
-  if (sig !== undefined) return getBind(text, sig, vars, 23);
-  const lam = tryWord(text, at, "λ");
-  if (lam !== undefined) return getLam(text, lam, vars);
-  const start = getGap(text, at);
-  const mark = String.fromCharCode(text[start] ?? 32);
-  if (mark === "{") return getBrace(text, start + 1, vars);
-  if (mark === "*") return getTyp(text, start + 1, vars);
-  if (mark === "!") return getLet(text, start + 1, vars);
-  if (mark === "(") return getParen(text, start + 1, vars);
-  if (mark === "<") return getEnum(text, start + 1, []);
-  if (mark === "%") return getRewrite(text, start + 1, vars);
-  if (mark === ".") {
-    const label = getLabel(text, start, true);
-    return { got: [getName(label.got), getToken(27)], at: label.at };
+// the rest of a tuple after a ","
+const writeTuple = (): void => {
+  const start = size;
+  const quan = readQuan();
+  put(quan);
+  writeTerm();
+  if (takes(",")) {
+    writeTuple();
+    return put(24);
   }
-  return getVarOrRef(text, start, vars);
+  if (quan !== 1) fail("a pair after a quantity mark");
+  expect(")");
+  out.copyWithin(start, start + 2, size);
+  size -= 2;
 };
 
-// the def at the position at, and the position after it
-const getDef = (text: Uint8Array, at: number): Got<Out> => {
-  const first = getNameAt(text, at);
-  const isOpaque = first.got === "opaque" && text[getGap(text, first.at)] !== 58;
-  const name = isOpaque ? getNameAt(text, first.at) : first;
-  const type = getTerm(text, getAfter(text, name.at, ":"), undefined);
-  const body = getTerm(text, getAfter(text, type.at, "="), undefined);
-  return {
-    got: [getName(name.got), type.got, body.got, getToken(isOpaque ? 10 : 9), getToken(13)],
-    at: body.at,
-  };
+const writeParen = (): void => {
+  if (takes(")")) {
+    putName("()");
+    return put(27);
+  }
+  const start = size;
+  const quan = readQuan();
+  writeTerm();
+  if (takes(",")) {
+    reserve(2);
+    out.copyWithin(start + 2, start, size);
+    out[start] = quan;
+    out[start + 1] = 0;
+    size += 2;
+    writeTuple();
+    return put(24);
+  }
+  if (quan !== 1) fail("a pair after a quantity mark");
+  if (takesWord(MIN)) {
+    writeTerm();
+    expect(")");
+    return put(19);
+  }
+  writeArgs(start);
 };
 
-// the defs of the text, the first one first. It is a loop, and it changes its two variables:
-// a book has more defs than the stack has frames
-const getDefs = (text: Uint8Array): readonly Out[] => {
-  const defs: Out[] = [];
-  let at = getGap(text, 0);
+const writeEnum = (): void => {
+  const labels: string[] = [];
+  while (!takes(">")) {
+    labels.push(readLabel(false));
+    takes(",");
+  }
+  put(7);
+  labels.reverse().forEach((label) => {
+    putName(label);
+    put(8);
+  });
+  put(26);
+};
+
+const writeRewrite = (): void => {
+  writeTerm();
+  expect(":");
+  const value = readName();
+  expect(",");
+  const evidence = readName();
+  expectWord(BIND);
+  vars.push(value);
+  writeUnder(evidence);
+  vars.pop();
+  expect(";");
+  writeTerm();
+  put(32);
+};
+
+const writeVarOrRef = (): void => {
+  const name = readName();
+  const place = vars.lastIndexOf(name);
+  if (place === -1) {
+    putName(name);
+    put(15);
+  } else {
+    putNat(vars.length - 1 - place);
+    put(14);
+  }
+};
+
+const writeTerm = (): void => {
+  const byte = getNext();
+  if (byte >= 128) {
+    if (takesWord(LAM)) return writeLam();
+    if (takesWord(ALL)) return writeBind(20);
+    if (takesWord(SIG)) return writeBind(23);
+  }
+  if (byte === 46) {
+    putName(readLabel(true));
+    return put(27);
+  }
+  if (IS_NAME[byte] === 1) return writeVarOrRef();
+  at++;
+  if (byte === 40) return writeParen();
+  if (byte === 123) return writeBrace();
+  if (byte === 42) return writeTyp();
+  if (byte === 33) return writeLet();
+  if (byte === 60) return writeEnum();
+  if (byte === 37) return writeRewrite();
+  at--;
+  fail("a term");
+};
+
+const writeDef = (): void => {
+  const first = readName();
+  const isOpaque = first === "opaque" && getNext() !== 58;
+  putName(isOpaque ? readName() : first);
+  expect(":");
+  writeTerm();
+  expect("=");
+  writeTerm();
+  put(isOpaque ? 10 : 9);
+  put(13);
+  put(12);
+};
+
+// the bytes of the book of a text, in pieces: the last def comes first
+export const getBook = (source: typeof text): readonly Uint8Array[] => {
+  text = source;
+  [at, size, vars] = [0, 0, []];
+  const starts: number[] = [];
+  getNext();
   while (at < text.length) {
-    const def = getDef(text, at);
-    defs.push(def.got);
-    at = getGap(text, def.at);
+    starts.push(size);
+    writeDef();
+    getNext();
   }
-  return defs;
-};
-
-export const getBook = (text: Uint8Array): Uint8Array => {
-  // unknown: the type of a flat of parts in parts is too deep for the type checker
-  const parts: unknown[] = [getToken(11), [...getDefs(text)].reverse().map((def) => [def, getToken(12)])];
-  return Uint8Array.from(parts.flat(Infinity) as number[]);
+  const ends = [...starts.slice(1), size];
+  return [Uint8Array.of(11, 0), ...starts.map((start, i) => out.subarray(start, ends[i])).reverse()];
 };
 
 // Side effects
-if (import.meta.main) writeFileSync(BOOK_PATH, getBook(readFileSync(BENDTT_PATH)));
+if (import.meta.main) {
+  const [source = "", target = ""] = process.argv.slice(2);
+  const file = openSync(target, "w");
+  const piece = new Uint8Array(PIECE);
+  let used = 0;
+  const flush = (): void => {
+    for (let done = 0; done < used; ) done += writeSync(file, piece, done, used - done);
+    used = 0;
+  };
+  for (const part of getBook(readFileSync(source)))
+    for (let from = 0; from < part.length; ) {
+      if (used === PIECE) flush();
+      const taken = part.subarray(from, from + PIECE - used);
+      piece.set(taken, used);
+      used += taken.length;
+      from += taken.length;
+    }
+  flush();
+  closeSync(file);
+}
