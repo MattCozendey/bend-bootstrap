@@ -22,8 +22,8 @@ import ./check_base.bend as B
 # Contexts
 # ========
 
-def inc_nat(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> {U32.to_nat(U32.inc(l)) == 1n+U32.to_nat(l) : Nat}:
-  Nn.inc.to(l, S.LEVELS(), h)
+def inc_nat(+l: U32, h: {U32.is_lt(l, 16777216) == True{} : Bool}) -> {U32.to_nat(U32.inc(l)) == 1n+U32.to_nat(l) : Nat}:
+  Nn.inc.to(l, 16777216, h)
 
 def pred_go(n: Nat, -l: U32, +e: {U.U(n) == l : U32}, f: {N.fits(32n, n) == True{} : Bool}, nz: {U32.is_zero(l) == False{} : Bool}) -> {n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
   match n:
@@ -74,15 +74,25 @@ def cx_closed(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2,
 
 # room for one binder more
 def Room(-cx: Ch.Cx) -> Data:
+  {U32.is_lt(Ch.Cx.l(cx), 16777216) == True{} : Bool}
+
+# there is room for two
+def Roomy(-cx: Ch.Cx) -> Data:
   {U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}
 
 def room_most(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> {U32.is_lt(l, 16777216) == True{} : Bool}:
   Q.lt.trans(l, S.LEVELS(), 16777216, h, {==})
 
+def room_inc(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> {U32.is_lt(U32.inc(l), 16777216) == True{} : Bool}:
+  Q.le.lt.trans(U32.inc(l), S.LEVELS(), 16777216, Nn.inc.le(l, S.LEVELS(), h), {==})
+
+def room(+cx: Ch.Cx, h: Roomy(cx)) -> Room(cx):
+  room_most(Ch.Cx.l(cx), h)
+
 # the variable of the level l
-def free_is(-c: St.Ctx, -w: Mg.Rows, +l: U32, -n: Nat, e: {U32.to_nat(l) == n : Nat}, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> St.Is(c, w, S.Ref.free(l), Fr.Term.free(n)):
+def free_is(-c: St.Ctx, -w: Mg.Rows, +l: U32, -n: Nat, e: {U32.to_nat(l) == n : Nat}, h: {U32.is_lt(l, 16777216) == True{} : Bool}) -> St.Is(c, w, S.Ref.free(l), Fr.Term.free(n)):
   %e : St.Is(c, w, S.Ref.free(l), Fr.Term.free(_))
-  Sl.is_free(c, w, l, room_most(l, h))
+  Sl.is_free(c, w, l, h)
 
 def cx_free(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs), h: Room(cx)) -> St.Is(c, w, S.Ref.free(Ch.Cx.l(cx)), Fr.Term.free(FT.Cells.len(cs))):
   match cx p:

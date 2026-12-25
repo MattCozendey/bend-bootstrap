@@ -72,6 +72,26 @@ def not_four.go(+q: U32, s: Two<q>) -> {False{} == U32.is_eq(q, 4) : Bool}:
 def not_four(+q: U32, hq: B.IsQuan(q)) -> {False{} == U32.is_eq(q, 4) : Bool}:
   not_four.go(q, two(q, hq))
 
+def four_not.at(b0: Bool, b1: Bool) -> {False{} == U32.is_eq(4, V2(b0, b1)) : Bool}:
+  match b0 b1:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+
+def four_not.go(+q: U32, s: Two<q>) -> {False{} == U32.is_eq(4, q) : Bool}:
+  match s:
+    case Two{+b0, +b1, +e}:
+      %Equal.sym(U32, q, V2(b0, b1), e) : {False{} == U32.is_eq(4, _) : Bool}
+      four_not.at(b0, b1)
+
+def four_not(+q: U32, hq: B.IsQuan(q)) -> {False{} == U32.is_eq(4, q) : Bool}:
+  four_not.go(q, two(q, hq))
+
 # λ at q for a ∀ at p
 def lives.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool, h: {Bool.and(U32.is_lt(V2(a0, a1), 3), U32.is_eq(U32.min(V2(a0, a1), 1), U32.min(V2(b0, b1), 1))) == True{} : Bool}) -> {Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(V2(b0, b1))) == True{} : Bool}:
   match a0 a1 b0 b1:
