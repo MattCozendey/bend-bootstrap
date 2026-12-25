@@ -28,7 +28,7 @@ type Part<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -x: U32, -sb: Pa.Sb, -d: Nat, -X: B
   Part{R: Bk.Term, pr: St.Is(c, w, x, R), sh: Pa.Shape<sb, d, X, R>, go: St.May<m, Pa.Good<sb, d, X, R>>}
 
 type Mapped<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -sb: Pa.Sb, -d: Nat, -X: Bk.Term, -y: U32, -z: U32, -o: E.Out> is Data:
-  Mapped{w2: Mg.Rows, m2: St.M, x: U32, e: {o == E.Out{St.st(m2), x, y, z} : E.Out}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>, pa: Part<c, w2, m2, x, sb, d, X>}
+  Mapped{-w2: Mg.Rows, m2: St.M, x: U32, e: {o == E.Out{St.st(m2), x, y, z} : E.Out}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>, pa: Part<c, w2, m2, x, sb, d, X>}
 
 def part_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, -x: U32, -sb: Pa.Sb, -d: Nat, -X: Bk.Term, p: Part<c, w, m, x, sb, d, X>) -> Part<c, w2, m2, x, sb, d, X>:
   match p:
@@ -39,7 +39,7 @@ def made_out(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St
   sh: Pa.Shape<sb, d, X, R>, go: St.May<m2, Pa.Good<sb, d, X, R>>, g: Sl.made(c, w2, m2, r, R)
 ) -> Mapped<c, w, m, sb, d, X, y, z, E.Out.of(r, y, z)>:
   match g:
-    case St.Ran{+w3, +m3, +t, +T, e, ok, +la2, pt, ol, p, q}:
+    case St.Ran{w3, +m3, +t, +T, e, ok, +la2, pt, ol, p, q}:
       Mapped{w3, m3, t, Equal.cong(S.St & U32, E.Out, v => E.Out.of(v, y, z), r, (St.st(m3), t), e), ok, Sl.later_trans(w, m, w2, m2, w3, m3, la, la2),
         Part{T, pt, Pa.shape_made(sb, d, X, R, T, sh, p), Pa.good_made(m3, sb, d, X, R, T, Sl.may_later(w2, m2, w3, m3, Pa.Good<sb, d, X, R>, la2, go), q)}}
 
