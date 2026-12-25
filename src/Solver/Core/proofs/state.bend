@@ -361,11 +361,25 @@ type Ok<-c: Ctx, -w: Mg.Rows, -m: M> is Data:
 # Steps
 # -----
 
+# a: no step is left. When a holds, so does b, which comes after it
+type Kept<-a: Bool, -b: Bool> is Data:
+  Kept.same{e: {b == a : Bool}}
+  Kept.none{e: {b == True{} : Bool}}
+
+def kept(a: Bool, b: Bool, h: {Bool.or(Bool.not(a), b) == True{} : Bool}) -> Kept<a, b>:
+  match a b:
+    case False{} False{}:
+      Kept.same{{==}}
+    case _ True{}:
+      Kept.none{{==}}
+    case True{} False{}:
+      Kept.none{h}
+
 # m2 comes after m: more rows, no step comes back, and it is the check of the same def
 type Later<-w: Mg.Rows, -m: M, -w2: Mg.Rows, -m2: M> is Data:
   Later{
     x: Mg.Ext<w, w2>,
-    dd: {Bool.or(Bool.not(U32.is_zero(M.left(m))), U32.is_zero(M.left(m2))) == True{} : Bool},
+    dd: Kept<U32.is_zero(M.left(m)), U32.is_zero(M.left(m2))>,
     em: {World.mark(M.w(m2)) == World.mark(M.w(m)) : U32},
     eo: {World.open(M.w(m2)) == World.open(M.w(m)) : Bool}}
 
