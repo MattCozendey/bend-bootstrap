@@ -220,30 +220,30 @@ def held(js: Tr.Names(), +ds: Tr.Defs(), +ks: Tr.Names(), +real: Nm.Trie<Bool>, 
       (f, at) = x
       (Sm.law_made()(ds, ks, real, k, i, f, at), held(rest, ds, ks, real, p))
 
-def need.good(need: F.Need, +k: U32, +ds: Tr.Defs(), +js: Tr.Names(), h: {F.Need.is_found(k, Sh.Shelf.of(ds), js, need) == True{} : Bool}) -> G.All(js, ds):
+def need.good(need: F.Need, +k: U32, +ds: Tr.Defs(), +js: Tr.Names(), h: {F.Need.is_found(k, F.Defs.shelf(ds), js, need) == True{} : Bool}) -> G.All(js, ds):
   match need:
     case F.Need{+ks, +real, _}:
       held(js, ds, ks, real, asked(F.Defs.at(Kept(ds, ks, real), js, 0n), k, Kept(ds, ks, real), js, {==},
         (%Sm.book_is(ds, ks, real) : {F.Small.is_found(k, js, _) == True{} : Bool}; h)))
 
 # in one of its two small books
-def group.good(+js: Tr.Names(), +k: U32, +ds: Tr.Defs(), +a: F.Need, +b: F.Need, h: {F.Or.else(F.Need.is_found(k, Sh.Shelf.of(ds), js, a), u => F.Need.is_found(k, Sh.Shelf.of(ds), js, b)) == True{} : Bool}) -> G.All(js, ds):
-  G.or.else(F.Need.is_found(k, Sh.Shelf.of(ds), js, a), u => F.Need.is_found(k, Sh.Shelf.of(ds), js, b), G.All(js, ds), y => need.good(a, k, ds, js, y), z => need.good(b, k, ds, js, z), h)
+def group.good(+js: Tr.Names(), +k: U32, +ds: Tr.Defs(), +a: F.Need, +b: F.Need, h: {F.Or.else(F.Need.is_found(k, F.Defs.shelf(ds), js, a), u => F.Need.is_found(k, F.Defs.shelf(ds), js, b)) == True{} : Bool}) -> G.All(js, ds):
+  G.or.else(F.Need.is_found(k, F.Defs.shelf(ds), js, a), u => F.Need.is_found(k, F.Defs.shelf(ds), js, b), G.All(js, ds), y => need.good(a, k, ds, js, y), z => need.good(b, k, ds, js, z), h)
 
-def groups.good(gs: List<&2, F.Group>, +k: U32, +ds: Tr.Defs(), +ls: F.Links, h: {F.Groups.are_found(k, gs, Sh.Shelf.of(ds), ls) == True{} : Bool}) -> G.All(G.Named(gs), ds):
+def groups.good(gs: List<&2, F.Group>, +k: U32, +ds: Tr.Defs(), +ls: F.Links, h: {F.Groups.are_found(k, gs, F.Defs.shelf(ds), ls) == True{} : Bool}) -> G.All(G.Named(gs), ds):
   match gs:
     case Nil{}:
       Unit{}
     case Con{F.Group{_, +js}, +rest}:
-      G.and.then(F.Group.is_found(k, Sh.Shelf.of(ds), js, ls), u => F.Groups.are_found(k, rest, Sh.Shelf.of(ds), ls), G.All(List.append(&2, Tr.Name(), js, G.Named(rest)), ds),
+      G.and.then(F.Group.is_found(k, F.Defs.shelf(ds), js, ls), u => F.Groups.are_found(k, rest, F.Defs.shelf(ds), ls), G.All(List.append(&2, Tr.Name(), js, G.Named(rest)), ds),
         g => r => G.all.join(js, G.Named(rest), ds, group.good(js, k, ds, F.Need.of(js, ls, False{}), F.Need.of(js, ls, True{}), g), groups.good(rest, k, ds, ls, r)), h)
 
 def Good(+ds: Tr.Defs()) -> Type:
   G.Good(ds)
 
-def shelf.good(+ds: Tr.Defs(), +k: U32, +n: {F.Defs.are_new(ds, Nm.Trie.empty{}) == True{} : Bool}, h: {F.Shelf.is_found(k, Sh.Shelf.of(ds), ds) == True{} : Bool}) -> Good(ds):
-  G.book.good(ds, n, groups.good(F.Groups.of(ds), k, ds, F.Links.on(Sh.Shelf.x(Sh.Shelf.of(ds)), F.Links.of(ds)), h))
+def shelf.good(+ds: Tr.Defs(), +k: U32, +ls: F.Links, +n: {F.Defs.are_new(ds, Nm.Trie.empty{}) == True{} : Bool}, h: {F.Groups.are_found(k, F.Groups.of(ds), F.Defs.shelf(ds), ls) == True{} : Bool}) -> Good(ds):
+  G.book.good(ds, n, groups.good(F.Groups.of(ds), k, ds, ls, h))
 
 # FACT: when the solver finds each def of ds, each one is typed and live, and no name is there twice
-def found.good(+ds: List<&2, Bk.Def>, +k: U32, +h: {F.Defs.are_found(k, ds) == True{} : Bool}) -> Good(ds):
-  G.and.then(F.Defs.are_new(ds, Nm.Trie.empty{}), u => F.Shelf.is_found(k, Sh.Shelf.of(ds), ds), Good(ds), n => s => shelf.good(ds, k, n, s), h)
+def found.good(+ds: List<&2, Bk.Def>, +k: U32, +ls: F.Links, h: {F.Defs.are_found(k, ds, ls) == True{} : Bool}) -> Good(ds):
+  G.and.then(F.Defs.are_new(ds, Nm.Trie.empty{}), u => F.Groups.are_found(k, F.Groups.of(ds), F.Defs.shelf(ds), ls), Good(ds), n => s => shelf.good(ds, k, ls, n, s), h)
