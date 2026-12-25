@@ -2,6 +2,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
+import ../../../Theory/proofs/free.bend as Fr
 import ../store.bend as S
 import ./meaning.bend as Mg
 import ./known_terms.bend as K
@@ -237,8 +238,10 @@ def mk_label(
 # The terms that each book has first
 # ----------------------------------
 
+# so: no def has the name of a free variable, or one in its body. The table does not say it, for ds may have more defs
 type Base<-c: St.Ctx> is Data:
   Base{
+    so: Fr.Solid(St.Ctx.ds(c)),
     t1: St.Is(c, St.Ctx.w0(c), S.T1(), Bk.Term.Typ{Bk.Term.Lab{Ev.Quan.name(Bk.Quan.Q1{})}}),
     t2: St.Is(c, St.Ctx.w0(c), S.T2(), Bk.Term.Typ{Bk.Term.Lab{Ev.Quan.name(Bk.Quan.Q2{})}}),
     qs: St.Is(c, St.Ctx.w0(c), S.QS(), Bk.Term.Enu{Th.Names.quans()}),
