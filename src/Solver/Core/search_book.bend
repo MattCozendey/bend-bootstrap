@@ -473,6 +473,80 @@ def Kept.drop(kept: Kept, k: List<&2, Word(8n)>) -> Kept:
     case Kept{q, uses, x, room, top, _, _}:
       Kept.drop.at(O.Names.number(x, k), q, uses, room, top)
 
+def Def.moved(r: C.Found, +k: U32, +from: U32) -> S.St:
+  match r:
+    case C.Found{s, S.Def{+i, ty, v, f}}:
+      R.Def.store(s, k, S.Def{U32.add(i, Bool.pick(U32, U32.is_le(from, i), 1, 0)), ty, v, f})
+
+# all defs from this place on go one place up. n: how many names there are
+def Defs.move(n: Nat, s: S.St, +from: U32) -> S.St:
+  match n:
+    case 0n:
+      s
+    case 1n++p:
+      +k = U32.from_nat(1n+p)
+      Defs.move(p, Def.moved(C.Def.of(s, k), k, from), from)
+
+# the places in the index of laws go up too. The highest number is that of a law that is gone
+def Index.move(n: Nat, q: K.Q, +from: U32) -> K.Q:
+  match n:
+    case 0n:
+      q
+    case 1n++p:
+      +e = Lw.Entry(U32.from_nat(1n+p), 4)
+      K.On(K.Q, K.Q.get(q, e), q => +i =>
+      q = K.Q.set(q, e, Bool.pick(U32, Bool.and(U32.is_le(from, i), U32.is_lt(i, 4294967295)), U32.inc(i), i))
+      Index.move(p, q, from))
+
+# the new def k with this place, before a def that had it
+def Gap.moved(q: K.Q, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, k: U32, +place: U32) -> Kept:
+  match q x:
+    case K.Q{s, m} O.Names{R.Names{rows, heads, mask, count, left, dense, +used, most}, inv}:
+      Kept{
+        K.Q{R.Def.store(Defs.move(U32.to_nat(used), s, place), k, S.Def{place, 0, 0, 0}), m}, uses,
+        O.Names{R.Names{rows, heads, mask, count, left, dense, used, most}, inv}, room, U32.inc(top), fits, At.none{}}
+
+def Gap.made(q: K.Q, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, k: U32, +place: U32) -> Kept:
+  K.On(Kept, K.Q.get(q, K.Reg.laws()), q => +n =>
+  Gap.moved(Index.move(U32.to_nat(n), q, place), uses, x, room, top, fits, k, place))
+
+# at: the place of the def k, 0 when it is new. A new def goes to the end when no def is there to be before
+def Gap.if(new: Bool, q: K.Q, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, k: U32, place: U32) -> Kept:
+  match new:
+    case True{}:
+      Gap.made(q, uses, x, room, top, fits, k, place)
+    case False{}:
+      Kept{q, uses, x, room, top, fits, At.none{}}
+
+def Gap.before(r: C.Found, m: Array<U32>, i: U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, k: U32) -> Kept:
+  match r:
+    case C.Found{s, S.Def{+place, _, _, _}}:
+      Gap.if(Bool.and(U32.is_zero(i), U32.is_lt(0, place)), K.Q{s, m}, uses, x, room, top, fits, k, place)
+
+def Gap.at(r: C.Found, m: Array<U32>, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, k: U32, b: U32) -> Kept:
+  match r:
+    case C.Found{s, S.Def{i, _, _, _}}:
+      Gap.before(C.Def.of(s, b), m, i, uses, x, room, top, fits, k)
+
+def Gap.named(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32, fits: Bool, b: U32) -> Kept:
+  match r q:
+    case (x, +k) K.Q{s, m}:
+      Gap.at(C.Def.of(s, k), m, uses, x, room, top, fits, k, b)
+
+def Gap.of(r: O.Names & U32, k: List<&2, Word(8n)>, q: K.Q, uses: Array<U32>, room: U32, top: U32, fits: Bool) -> Kept:
+  (x, b) = r
+  Gap.named(O.Names.number(x, k), q, uses, room, top, fits, b)
+
+# a place for the new def k, right before the def b
+def Kept.gap(kept: Kept, k: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Kept:
+  match kept:
+    case Kept{q, uses, x, room, top, fits, _}:
+      Gap.of(O.Names.number(x, b), k, q, uses, room, top, fits)
+
+def Kept.before(kept: Kept, d: Bk.Def, b: List<&2, Word(8n)>, open: Bool) -> Kept:
+  match d:
+    case Bk.Def{+k, T, v, o}:
+      Kept.put(Kept.gap(kept, k, b), Bk.Def{k, T, v, o}, open)
 # when the change did not fit, the book is made again
 def Kept.fit(kept: Kept, ds: List<&2, Bk.Def>) -> Kept:
   match kept:
@@ -486,5 +560,7 @@ def Kept.change(kept: Kept, c: Sl.Change, ds: List<&2, Bk.Def>) -> Kept:
   match c:
     case Sl.Change.put{d, open}:
       Kept.fit(Kept.put(kept, d, open), ds)
+    case Sl.Change.before{d, k, open}:
+      Kept.fit(Kept.before(kept, d, k, open), ds)
     case Sl.Change.drop{k}:
       Kept.fit(Kept.drop(kept, k), ds)

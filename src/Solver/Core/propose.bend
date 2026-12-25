@@ -540,25 +540,16 @@ def Asked.program(x: Tell, +k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, all:
     case Tell{kept, None{}, _, _, _, _, _}:
       Asked{kept, cs, False{}}
 
-# with no other body, one that does nothing, when it is late
-def Tell.idle(x: Tell, late: Bool, k: List<&2, Word(8n)>, ls: List<&2, List<&2, Word(8n)>>, steps: U32) -> Tell:
-  match x late:
-    case Tell{kept, None{}, _, _, _, _, _} True{}:
-      Program(kept, k, ls, steps, 0, 0)
-    case x _:
-      x
-
-def Asked.tested(x: Named, +k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, +steps: U32, +skip: U32, late: Bool) -> Asked:
+def Asked.tested(x: Named, +k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, steps: U32, skip: U32, busy: U32) -> Asked:
   match x:
     case Named{kept, ls}:
-      +ls = List.reverse(&2, List<&2, Word(8n)>, ls)
-      Asked.program(Tell.idle(Program(kept, k, ls, steps, skip, 1), Bool.and(late, U32.is_zero(skip)), k, ls, steps), k, cs, True{})
+      Asked.program(Program(kept, k, List.reverse(&2, List<&2, Word(8n)>, ls), steps, skip, busy), k, cs, True{})
 
 # a body for each program, the first one with skip, until one gets none
-def Programs.go(ps: List<&2, List<&2, Word(8n)>>, x: Asked, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32, skip: U32, +late: Bool) -> Asked:
+def Programs.go(ps: List<&2, List<&2, Word(8n)>>, x: Asked, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32, skip: U32, +busy: U32) -> Asked:
   match ps x:
     case Con{+k, +rest} Asked{kept, cs, True{}}:
-      Programs.go(rest, Asked.tested(Laws.for(laws, Named{kept, Nil{}}, k, rest), k, cs, steps, skip, late), laws, steps, 0, late)
+      Programs.go(rest, Asked.tested(Laws.for(laws, Named{kept, Nil{}}, k, rest), k, cs, steps, skip, busy), laws, steps, 0, busy)
     case _ x:
       x
 
@@ -604,12 +595,28 @@ def Best.laws(x: Asked, ps: List<&2, List<&2, Word(8n)>>, laws: List<&2, List<&2
 
 # at most n tries, each one with the next body of the first program. A try has steps for its programs, and as many for
 # its laws
-def Best.go(n: Nat, x: Best, +ps: List<&2, List<&2, Word(8n)>>, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32, +skip: U32, +late: Bool) -> Best:
+def Best.go(n: Nat, x: Best, +ps: List<&2, List<&2, Word(8n)>>, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32, +skip: U32) -> Best:
   match n x:
     case 1n+p Best{kept, old, m, _, True{}}:
       Best.go(p,
-        Best.laws(Programs.go(ps, Asked{kept, Nil{}, True{}}, laws, Steps.each(steps, ps), skip, late), ps, laws, Steps.each(steps, laws), old, m),
-        ps, laws, steps, U32.inc(skip), late)
+        Best.laws(Programs.go(ps, Asked{kept, Nil{}, True{}}, laws, Steps.each(steps, ps), skip, 1), ps, laws, Steps.each(steps, laws), old, m),
+        ps, laws, steps, U32.inc(skip))
+    case _ x:
+      x
+
+# x: the try with programs that do nothing. It counts when it leaves no hole, or when there is no other body
+def Best.over(x: Best, old: List<&2, Sl.Choice>, +m: Nat) -> Best:
+  match x:
+    case Best{kept, cs, n, +whole, _}:
+      Best.pick(Bool.or(whole, Nat.is_eq(m, 0n)), kept, cs, n, old, m, whole)
+
+# the last try of a late turn: a program that does nothing is a body too
+def Best.late(late: Bool, x: Best, +ps: List<&2, List<&2, Word(8n)>>, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32) -> Best:
+  match late x:
+    case True{} Best{kept, old, m, False{}, _}:
+      Best.over(
+        Best.laws(Programs.go(ps, Asked{kept, Nil{}, True{}}, laws, Steps.each(steps, ps), 0, 0), ps, laws, Steps.each(steps, laws), Nil{}, 0n),
+        old, m)
     case _ x:
       x
 
@@ -634,7 +641,7 @@ def Best.end(x: Best) -> B.Kept & List<&2, P.Proposal>:
     case Best{kept, cs, _, _, _}:
       (kept, Fills.of(cs))
 
-# from this turn on a program that does nothing is a body too, when there is no other one
+# from this turn on a program that does nothing is tried too, after all others
 def LATE() -> U32:
   4
 
@@ -642,12 +649,18 @@ def LATE() -> U32:
 def Turn.tries(+turn: U32) -> U32:
   U32.min(8, U32.inc(U32.div(turn, 2)))
 
-def Propose.parted(x: Parted, +steps: U32, +tries: U32, late: Bool) -> B.Kept & List<&2, P.Proposal>:
+# late: there is one more try, of a program that does nothing
+def Propose.programs(x: Parted, +steps: U32, tries: U32, late: Bool) -> B.Kept & List<&2, P.Proposal>:
+  match x:
+    case Parted{kept, +laws, +ps}:
+      Best.end(Best.late(late, Best.go(U32.to_nat(tries), Best{kept, Nil{}, 0n, False{}, True{}}, ps, laws, steps, 0), ps, laws, steps))
+
+def Propose.parted(x: Parted, steps: U32, +tries: U32, +late: Bool) -> B.Kept & List<&2, P.Proposal>:
   match x:
     case Parted{kept, +laws, Nil{}}:
       Asked.end(Holes.go(laws, Asked{kept, Nil{}, True{}}, Steps.each(steps, laws)))
     case Parted{kept, laws, Con{p, ps}}:
-      Best.end(Best.go(U32.to_nat(tries), Best{kept, Nil{}, 0n, False{}, True{}}, Con{p, ps}, laws, U32.div(steps, U32.mul(2, tries)), 0, late))
+      Propose.programs(Parted{kept, laws, Con{p, ps}}, U32.div(steps, U32.mul(2, U32.add(tries, Bool.pick(U32, late, 1, 0)))), tries, late)
 
 # the steps of a turn
 def Propose.steps(turn: U32) -> U32:
