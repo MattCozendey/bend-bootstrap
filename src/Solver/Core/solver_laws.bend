@@ -906,7 +906,7 @@ def Said.Then(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2,
 
 # what the session gives back has the news of the question
 def Has(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, session: Contract.Solver.Session(D.domain(), s), q: S.Question, n: News) -> Type:
-  @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
+  @-c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
     {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, session) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, S.Question>} -> Free(s, rows, c, q, n)
 
 def Has.Next(
