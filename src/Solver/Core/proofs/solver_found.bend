@@ -194,7 +194,7 @@ def here(p: S.Position, t: Contract.Tag, +ks: Names(), +more: Names(), f: {Bool.
       Asks.none{{==}}
 
 def tag_step(b: Bool, +p: S.Position, +t0: Contract.Tag, -rest: Contract.Tag, +q: S.Question, +ks: Names(), +more: Names(), +at: S.Position, -t: Contract.Tag,
-  eb: {D.Position.is_eq(p, at) == b : Bool}, et: {D.Asked.tag.if(b, t0, rest) == t : Contract.Tag}, eq: {D.tag(q, at) == t : Contract.Tag},
+  eb: {D.Position.is_eq(p, at) == b : Bool}, +et: {D.Asked.tag.if(b, t0, rest) == t : Contract.Tag}, eq: {D.tag(q, at) == t : Contract.Tag},
   f: {Bool.and(V.Tag.is_hard(p, t0), V.Tag.is_hard(p, D.tag(q, p))) == False{} : Bool}, +es: {ks == Names.put(Tag.is_goal(p, t0), Position.k(p), more) : Names()},
   ih: {rest == t : Contract.Tag} -> {D.tag(q, at) == t : Contract.Tag} -> Asks<more, at, t>) -> Asks<ks, at, t>:
   match b:
