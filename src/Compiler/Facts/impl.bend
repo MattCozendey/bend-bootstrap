@@ -788,6 +788,21 @@ def Links.told(js: List<&2, List<&2, Word(8n)>>, +ls: Links, s: Nm.Trie<Bool>) -
     case Con{k, rest}:
       Sb.Names.all(Link.told(Links.get(k, ls)), Links.told(rest, ls, s))
 
+# s, and the names in the types of all that the defs js name
+def Links.near(js: List<&2, List<&2, Word(8n)>>, +ls: Links, s: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match js:
+    case Nil{}:
+      s
+    case Con{k, rest}:
+      Links.types(Link.refs(Links.get(k, ls)), ls, Links.near(rest, ls, s))
+
+def Near.if(wide: Bool, js: List<&2, List<&2, Word(8n)>>, ls: Links) -> Nm.Trie<Bool>:
+  match wide:
+    case True{}:
+      Links.near(js, ls, Nm.Trie.empty{})
+    case False{}:
+      Nm.Trie.empty{}
+
 # the labels in the defs js, and in the types of all that these name
 def Links.labels(js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Nm.Trie<Bool>:
   match js:
@@ -796,10 +811,11 @@ def Links.labels(js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Nm.Trie<Bool>:
     case Con{+k, rest}:
       Sb.Names.all(Link.own(Links.get(k, ls)), Links.told(Con{k, Link.refs(Links.get(k, ls))}, ls, Links.labels(rest, ls)))
 
-# what the group js needs. The defs that its types name keep their bodies
-def Need.of(+js: List<&2, List<&2, Word(8n)>>, +ls: Links, wide: Bool) -> Need:
+# what the group js needs. The defs that its types name keep their bodies. When it is wide, so do those that the types of
+# all that it names name: a Nat.add in the type of a function that a body calls
+def Need.of(+js: List<&2, List<&2, Word(8n)>>, +ls: Links, +wide: Bool) -> Need:
   Need.go(Links.room(ls), Next{Need{Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, js},
-    Rule{Sb.Names.all(js, Links.types(js, ls, Nm.Trie.empty{})), Links.labels(js, ls), wide}, ls)
+    Rule{Sb.Names.all(js, Links.types(js, ls, Near.if(wide, js, ls))), Links.labels(js, ls), wide}, ls)
 
 def And.then(a: Bool, b: Unit -> Bool) -> Bool:
   match a:

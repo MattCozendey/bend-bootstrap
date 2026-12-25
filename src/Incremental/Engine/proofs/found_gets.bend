@@ -153,6 +153,25 @@ def types.same(js: List<&2, List<&2, Word(8n)>>, +l: Links(), +m: Links(), +n: U
       %types.same(rest, l, m, n, s, a) : {z == Sb.Names.all(Fx.Link.types(At(l, k)), _) : Nm.Trie<Bool>}
       {==}
 
+def near.same(js: List<&2, List<&2, Word(8n)>>, +l: Links(), +m: Links(), +n: U32, +s: Nm.Trie<Bool>, +a: Alike(Fx.Link, l, m)) -> {Fx.Links.near(js, Fx.Links{l, n}, s) == Fx.Links.near(js, Fx.Links{m, n}, s) : Nm.Trie<Bool>}:
+  match js:
+    case Nil{}:
+      {==}
+    case Con{+k, +rest}:
+      +ks = Fx.Link.refs(At(l, k))
+      +y = Fx.Links.near(rest, Fx.Links{l, n}, s)
+      +z = Fx.Links.types(ks, Fx.Links{l, n}, y)
+      %alike.at(Fx.Link, l, m, a, k) : {z == Fx.Links.types(Fx.Link.refs(_), Fx.Links{m, n}, Fx.Links.near(rest, Fx.Links{m, n}, s)) : Nm.Trie<Bool>}
+      %near.same(rest, l, m, n, s, a) : {z == Fx.Links.types(ks, Fx.Links{m, n}, _) : Nm.Trie<Bool>}
+      types.same(ks, l, m, n, y, a)
+
+def near.if(w: Bool, +js: List<&2, List<&2, Word(8n)>>, +l: Links(), +m: Links(), +n: U32, +a: Alike(Fx.Link, l, m)) -> {Fx.Near.if(w, js, Fx.Links{l, n}) == Fx.Near.if(w, js, Fx.Links{m, n}) : Nm.Trie<Bool>}:
+  match w:
+    case True{}:
+      near.same(js, l, m, n, Nm.Trie.empty{}, a)
+    case False{}:
+      {==}
+
 def told.same(js: List<&2, List<&2, Word(8n)>>, +l: Links(), +m: Links(), +n: U32, +s: Nm.Trie<Bool>, +a: Alike(Fx.Link, l, m)) -> {Fx.Links.told(js, Fx.Links{l, n}, s) == Fx.Links.told(js, Fx.Links{m, n}, s) : Nm.Trie<Bool>}:
   match js:
     case Nil{}:
@@ -194,9 +213,12 @@ def Start(js: List<&2, List<&2, Word(8n)>>) -> Fx.Next:
 
 def need.of(+js: List<&2, List<&2, Word(8n)>>, +w: Bool, +l: Links(), +m: Links(), +n: U32, +a: Alike(Fx.Link, l, m)) -> {Fx.Need.of(js, Fx.Links{l, n}, w) == Fx.Need.of(js, Fx.Links{m, n}, w) : Fx.Need}:
   +x = Start(js)
-  +o = Fx.Links.types(js, Fx.Links{l, n}, Nm.Trie.empty{})
+  +q = Fx.Near.if(w, js, Fx.Links{l, n})
+  +o = Fx.Links.types(js, Fx.Links{l, n}, q)
   +b = Fx.Links.labels(js, Fx.Links{l, n})
-  %types.same(js, l, m, n, Nm.Trie.empty{}, a) : {Fx.Need.of(js, Fx.Links{l, n}, w) == Fx.Need.go(U32.to_nat(n), x, Fx.Rule{Sb.Names.all(js, _), Fx.Links.labels(js, Fx.Links{m, n}), w}, Fx.Links{m, n}) : Fx.Need}
+  %near.if(w, js, l, m, n, a) :
+    {Fx.Need.of(js, Fx.Links{l, n}, w) == Fx.Need.go(U32.to_nat(n), x, Fx.Rule{Sb.Names.all(js, Fx.Links.types(js, Fx.Links{m, n}, _)), Fx.Links.labels(js, Fx.Links{m, n}), w}, Fx.Links{m, n}) : Fx.Need}
+  %types.same(js, l, m, n, q, a) : {Fx.Need.of(js, Fx.Links{l, n}, w) == Fx.Need.go(U32.to_nat(n), x, Fx.Rule{Sb.Names.all(js, _), Fx.Links.labels(js, Fx.Links{m, n}), w}, Fx.Links{m, n}) : Fx.Need}
   %labels.same(js, l, m, n, a) : {Fx.Need.of(js, Fx.Links{l, n}, w) == Fx.Need.go(U32.to_nat(n), x, Fx.Rule{Sb.Names.all(js, o), _, w}, Fx.Links{m, n}) : Fx.Need}
   need.go(U32.to_nat(n), x, Fx.Rule{Sb.Names.all(js, o), b, w}, l, m, n, a)
 
