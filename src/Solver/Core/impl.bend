@@ -71,6 +71,7 @@ def Names.new(+letters: Nat, names: Nat) -> R.Names:
 def Core.start(r: Kn.Start, room: U32) -> Core:
   match r:
     case Kn.Start{r, known}:
+      # L.USES places
       Core{r, Array.new(U32, 18n, 0), room, known, False{}, 0, 0, 0}
 
 def Reader.new(r: S.St & U32, ns: R.Names, names: Nat) -> R.Reader:
