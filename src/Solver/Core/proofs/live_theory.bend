@@ -740,3 +740,282 @@ def allowed(-d: Nat, -us: Ar.Tree<U32>, -its: Items, t: Trace<d, us, its>, +d1: 
       (%sym(l, 1n+Nat.add(w, i), el) : Tr(Al(At(us, v), Nat.add(Opt(Ev.Quan.live(q), Nat.is_lt(v, _), Bk.Term.Var{i}, _, v), n)));
        take_al(d1, hd, us, us2, u, e, fu, w, v, i, n, (%Equal.sym(Nat, d1, d, ed) : Tr(Nat.is_lt(w, P.Pow(_))); hw : Tr(Nat.is_lt(w, P.Pow(d1)))), hv, q, p, allowed(d, us2, Con{It.tree{l, g, Con{Lv.Tags.at(Lv.Guard.tags(g), i), ps}, f}, rest}, t, d1, ed, hd, taken_u(q, us, us2, u, w, p), taken_e(q, us, us2, u, e, w, p), taken_fu(d1, q, us, us2, u, fu, w, p), v, hv))
        : Tr(Al(At(us, v), Nat.add(o, n))))
+
+# Each item is live
+# -----------------
+
+def ItemLive(it: Item) -> Bool:
+  match it:
+    case It.tree{l, g, ps, t}:
+      Lv.Term.tree(t, g, ps)
+    case It.term{l, g, top, t}:
+      Lv.Term.live(t, g, top)
+
+def AllLive(its: Items) -> Bool:
+  match its:
+    case Nil{}:
+      True{}
+    case Con{it, rest}:
+      Bool.and(ItemLive(it), AllLive(rest))
+
+def and3(a: Bool, -b: Bool, -c: Bool, ha: Tr(a), h: Tr(Bool.and(b, c))) -> Tr(Bool.and(Bool.and(a, b), c)):
+  match a:
+    case True{}:
+      h
+    case False{}:
+      K.ff(Tr(False{}), ha)
+
+def and_in(a: Bool, b: Bool, -c: Bool, h: Tr(Bool.and(a, Bool.and(b, c)))) -> Tr(Bool.and(Bool.and(a, b), c)):
+  match a b:
+    case True{} True{}:
+      h
+    case True{} False{}:
+      K.ff(Tr(False{}), h)
+    case False{} True{}:
+      K.ff(Tr(False{}), h)
+    case False{} False{}:
+      K.ff(Tr(False{}), h)
+
+def let_flip(a: Bool, b: Bool, -c: Bool, h: Tr(Bool.and(b, Bool.and(a, c)))) -> Tr(Bool.and(a, Bool.and(b, c))):
+  match a b:
+    case True{} True{}:
+      h
+    case True{} False{}:
+      K.ff(Tr(False{}), h)
+    case False{} True{}:
+      K.ff(Tr(False{}), h)
+    case False{} False{}:
+      K.ff(Tr(False{}), h)
+
+# x is live, when live says that it is there
+def Needed(live: Bool, x: Bk.Term, g: Lv.Guard) -> Bool:
+  Lv.Bool.or_else(Bool.not(live), u => Lv.Term.live(x, g, True{}))
+
+def needed(live: Bool, -l: Nat, +g: Lv.Guard, +x: Bk.Term, -rest: Items, h: Tr(AllLive(Live.if(live, l, g, x, rest)))) -> Tr(Bool.and(Needed(live, x, g), AllLive(rest))):
+  match live:
+    case True{}:
+      h
+    case False{}:
+      h
+
+def app_calls(top: Bool, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +g: Lv.Guard, hc: Calls(top, Bk.Term.App{q, f, x}, g)) -> Tr(Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(g, Bk.Term.App{q, f, x}))):
+  match top:
+    case True{}:
+      hc
+    case False{}:
+      {==}
+
+def ref_calls(top: Bool, +k: Mg.Name, +g: Lv.Guard, hc: Calls(top, Bk.Term.Ref{k}, g)) -> Tr(Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(g, Bk.Term.Ref{k}))):
+  match top:
+    case True{}:
+      hc
+    case False{}:
+      {==}
+
+def app_leaf(b: Bool, +q: Bk.Quan, +f: Bk.Term, +i: Nat, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.Piece>>, h: Tr(Bool.not(b))) -> {Lv.Term.tree.app(b, u => Lv.Term.tree(f, g, Con{Lv.Tags.at(Lv.Guard.tags(g), i), ps}), u => Lv.Term.live(Bk.Term.App{q, f, Bk.Term.Var{i}}, g, True{})) == Lv.Term.live(Bk.Term.App{q, f, Bk.Term.Var{i}}, g, True{}) : Bool}:
+  match b:
+    case True{}:
+      K.ff({Lv.Term.tree(f, g, Con{Lv.Tags.at(Lv.Guard.tags(g), i), ps}) == Lv.Term.live(Bk.Term.App{q, f, Bk.Term.Var{i}}, g, True{}) : Bool}, h)
+    case False{}:
+      {==}
+
+def app_live(+top: Bool, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +l: Nat, +g: Lv.Guard, +rest: Items, hc: Calls(top, Bk.Term.App{q, f, x}, g), +h: Tr(AllLive(Parts(Bk.Term.App{q, f, x}, l, g, rest)))) -> Tr(Bool.and(Lv.Term.live(Bk.Term.App{q, f, x}, g, top), AllLive(rest))):
+  +C = Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(g, Bk.Term.App{q, f, x}))
+  +F = Lv.Term.live(f, g, False{})
+  +N = Needed(Ev.Quan.live(q), x, g)
+  +R = AllLive(Live.if(Ev.Quan.live(q), l, g, x, rest))
+  and_in(Bool.and(C, F), N, AllLive(rest), and_in(C, F, Bool.and(N, AllLive(rest)),
+    K.and.i(C, Bool.and(F, Bool.and(N, AllLive(rest))), app_calls(top, q, f, x, g, hc),
+      K.and.i(F, Bool.and(N, AllLive(rest)), K.and.l(F, R, h), needed(Ev.Quan.live(q), l, g, x, rest, K.and.r(F, R, h))))))
+
+# the live parts of a term make it live
+def parts_live(T: Bk.Term, +top: Bool, +l: Nat, +g: Lv.Guard, +rest: Items, hp: Tr(Plain(T)), hc: Calls(top, T, g), +h: Tr(AllLive(Parts(T, l, g, rest)))) -> Tr(Bool.and(Lv.Term.live(T, g, top), AllLive(rest))):
+  match T:
+    case Bk.Term.Var{+i}:
+      h
+    case Bk.Term.Let{+q, +x, +f}:
+      K.ff(Tr(Bool.and(Lv.Term.live(Bk.Term.Let{q, x, f}, g, top), AllLive(rest))), hp)
+    case Bk.Term.Lam{+q, +f}:
+      K.ff(Tr(Bool.and(Lv.Term.live(Bk.Term.Lam{q, f}, g, top), AllLive(rest))), hp)
+    case Bk.Term.App{+q, +f, +x}:
+      app_live(top, q, f, x, l, g, rest, hc, h)
+    case Bk.Term.Ref{+k}:
+      K.and.i(Lv.Term.live(Bk.Term.Ref{k}, g, top), AllLive(rest), ref_calls(top, k, g, hc), h)
+    case Bk.Term.Tup{+q, +a, +b}:
+      and_in(Needed(Ev.Quan.live(q), a, g), Lv.Term.live(b, g, True{}), AllLive(rest), needed(Ev.Quan.live(q), l, g, a, Con{It.term{l, g, True{}, b}, rest}, h))
+    case Bk.Term.Mat{+k, +x, +m}:
+      and_in(Lv.Term.live(x, g, True{}), Lv.Term.live(m, g, True{}), AllLive(rest), h)
+    case Bk.Term.Rwt{+e, +Q, +f}:
+      and_in(Lv.Term.live(e, g, True{}), Lv.Term.live(f, g, True{}), AllLive(rest), h)
+    case Bk.Term.Min{+a, +b}:
+      and_in(Lv.Term.live(a, g, True{}), Lv.Term.live(b, g, True{}), AllLive(rest), h)
+    case Bk.Term.Ann{+a, +b}:
+      h
+    case Bk.Term.Typ{+a}:
+      h
+    case Bk.Term.All{+a, +b, +d}:
+      h
+    case Bk.Term.Sig{+a, +b, +d}:
+      h
+    case Bk.Term.Prj{+a}:
+      h
+    case Bk.Term.Enu{+a}:
+      h
+    case Bk.Term.Lab{+a}:
+      h
+    case Bk.Term.Efq{}:
+      h
+    case Bk.Term.Eql{+a, +b, +d}:
+      h
+    case Bk.Term.Rfl{}:
+      h
+
+def sucs_live(n: Nat, +s: Mg.Name, +u: Mg.Name, +X: Bk.Term, +g: Lv.Guard, h: Tr(Lv.Term.live(X, g, True{}))) -> Tr(Lv.Term.live(Mg.Sucs(n, s, u, X), g, True{})):
+  match n:
+    case 0n:
+      h
+    case 1n++p:
+      K.and.i(Lv.Term.live(Mg.Sucs(p, s, u, X), g, True{}), True{}, sucs_live(p, s, u, X, g, h), {==})
+
+def leaf_live(T: Bk.Term, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.Piece>>, h: Tr(Leafy(T))) -> {Lv.Term.tree(T, g, ps) == Lv.Term.live(T, g, True{}) : Bool}:
+  match T:
+    case Bk.Term.App{+q, +f, Bk.Term.Var{+i}}:
+      app_leaf(Ev.Term.takes(Ev.Term.head(f)), q, f, i, g, ps, h)
+    case Bk.Term.Lam{+q, +f}:
+      K.ff({Lv.Term.tree(Bk.Term.Lam{q, f}, g, ps) == Lv.Term.live(Bk.Term.Lam{q, f}, g, True{}) : Bool}, h)
+    case Bk.Term.Prj{+x}:
+      K.ff({Lv.Term.tree(Bk.Term.Prj{x}, g, ps) == Lv.Term.live(Bk.Term.Prj{x}, g, True{}) : Bool}, h)
+    case Bk.Term.Mat{+k, +x, +m}:
+      K.ff({Lv.Term.tree(Bk.Term.Mat{k, x, m}, g, ps) == Lv.Term.live(Bk.Term.Mat{k, x, m}, g, True{}) : Bool}, h)
+    case Bk.Term.App{+q, +f, Bk.Term.Ref{+a}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Ann{+a, +b}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Let{+a, +b, +d}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Typ{+a}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Min{+a, +b}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.All{+a, +b, +d}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Lam{+a, +b}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.App{+a, +b, +d}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Sig{+a, +b, +d}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Tup{+a, +b, +d}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Prj{+a}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Enu{+a}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Lab{+a}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Mat{+a, +b, +d}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Efq{}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Eql{+a, +b, +d}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Rfl{}}:
+      {==}
+    case Bk.Term.App{+q, +f, Bk.Term.Rwt{+a, +b, +d}}:
+      {==}
+    case Bk.Term.Efq{}:
+      K.ff({Lv.Term.tree(Bk.Term.Efq{}, g, ps) == Lv.Term.live(Bk.Term.Efq{}, g, True{}) : Bool}, h)
+    case Bk.Term.Var{+a}:
+      {==}
+    case Bk.Term.Ref{+a}:
+      {==}
+    case Bk.Term.Ann{+a, +b}:
+      {==}
+    case Bk.Term.Let{+a, +b, +d}:
+      {==}
+    case Bk.Term.Typ{+a}:
+      {==}
+    case Bk.Term.Min{+a, +b}:
+      {==}
+    case Bk.Term.All{+a, +b, +d}:
+      {==}
+    case Bk.Term.Sig{+a, +b, +d}:
+      {==}
+    case Bk.Term.Tup{+a, +b, +d}:
+      {==}
+    case Bk.Term.Enu{+a}:
+      {==}
+    case Bk.Term.Lab{+a}:
+      {==}
+    case Bk.Term.Eql{+a, +b, +d}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{+a, +b, +d}:
+      {==}
+
+# the uses of the variable of a binder are allowed
+def binds(+d: Nat, -us: Ar.Tree<U32>, +u: Ar.Tree<U32>, e: {u == us : Ar.Tree<U32>}, +l: Nat, +q: U32, +f: Bk.Term, +rest: Items, le: Tr(Its.le(rest, l)),
+  h: Tr(Al(At(P.With(U32, us, U.U(l), q), l), Nat.add(Uses(f, 1n+l, l), Cnt(rest, l))))
+) -> Tr(Lv.Quan.allows(Mg.Quan.up(U32.to_nat(q)), Lv.Term.uses(f, 0n))):
+  %P.with_same(U32, u, U.U(l), q) : Tr(Al(_, Lv.Term.uses(f, 0n)))
+  %Equal.sym(Ar.Tree<U32>, u, us, e) : Tr(Al(At(P.With(U32, _, U.U(l), q), l), Lv.Term.uses(f, 0n)))
+  %K.add.zero(Lv.Term.uses(f, 0n)) : Tr(Al(At(P.With(U32, us, U.U(l), q), l), _))
+  %here(f, l) : Tr(Al(At(P.With(U32, us, U.U(l), q), l), Nat.add(_, 0n)))
+  %cnt_none(rest, l, l, le, K.le.refl(l)) : Tr(Al(At(P.With(U32, us, U.U(l), q), l), Nat.add(Uses(f, 1n+l, l), _)))
+  h
+
+def lives(-d: Nat, -us: Ar.Tree<U32>, -its: Items, t: Trace<d, us, its>, +d1: Nat, +ed: {d1 == d : Nat}, +hd: Tr(N.fits(32n, P.Pow(d1))), +u: Ar.Tree<U32>, +e: {u == us : Ar.Tree<U32>}, +fu: P.Full(U32, d1, u)) -> Tr(AllLive(its)):
+  match t:
+    case Tr.nil{e2}:
+      %Equal.sym(Items, its, Nil{}, e2) : Tr(AllLive(_))
+      {==}
+    case Tr.var{+l, +g, +top, +i, +w, +rest, +us2, e2, el, hw, +p, t}:
+      %Equal.sym(Items, its, Con{It.term{l, g, top, Bk.Term.Var{i}}, rest}, e2) : Tr(AllLive(_))
+      lives(d, us2, rest, t, d1, ed, hd, spent_u(us, us2, u, w, p), spent_e(us, us2, u, e, w, p), spent_fu(d1, us, us2, u, fu, w, p))
+    case Tr.part{+l, +g, +top, +T, +rest, e2, hp, hc, t}:
+      %Equal.sym(Items, its, Con{It.term{l, g, top, T}, rest}, e2) : Tr(AllLive(_))
+      parts_live(T, top, l, g, rest, hp, hc, lives(d, us, Parts(T, l, g, rest), t, d1, ed, hd, u, e, fu))
+    case Tr.suc{+l, +g, +top, +n, +s, +y, +X, +rest, e2, +t}:
+      %Equal.sym(Items, its, Con{It.term{l, g, top, Mg.Sucs(1n+n, s, y, X)}, rest}, e2) : Tr(AllLive(_))
+      +h = lives(d, us, Con{It.term{l, g, True{}, X}, rest}, t, d1, ed, hd, u, e, fu)
+      K.and.i(Lv.Term.live(Mg.Sucs(1n+n, s, y, X), g, True{}), AllLive(rest),
+        sucs_live(1n+n, s, y, X, g, K.and.l(Lv.Term.live(X, g, True{}), AllLive(rest), h)),
+        K.and.r(Lv.Term.live(X, g, True{}), AllLive(rest), h))
+    case Tr.lam{+l, +g, +top, +q, +f, +rest, e2, hl, +le, +t}:
+      %Equal.sym(Items, its, Con{It.term{l, g, top, Bk.Term.Lam{Mg.Quan.up(U32.to_nat(q)), f}}, rest}, e2) : Tr(AllLive(_))
+      and3(Lv.Quan.allows(Mg.Quan.up(U32.to_nat(q)), Lv.Term.uses(f, 0n)), Lv.Term.live(f, Lv.Guard.bind(g, None{}), True{}), AllLive(rest),
+        binds(d1, us, u, e, l, q, f, rest, le, allowed(d, P.With(U32, us, U.U(l), q), Con{It.term{1n+l, Lv.Guard.bind(g, None{}), True{}, f}, rest}, t, d1, ed, hd, P.With(U32, u, U.U(l), q), with_eq(us, u, e, l, q), P.with_full(U32, d1, u, U.U(l), q, fu), l, (%Equal.sym(Nat, d1, d, ed) : Tr(Nat.is_lt(l, P.Pow(_))); hl : Tr(Nat.is_lt(l, P.Pow(d1)))))),
+        lives(d, P.With(U32, us, U.U(l), q), Con{It.term{1n+l, Lv.Guard.bind(g, None{}), True{}, f}, rest}, t, d1, ed, hd, P.With(U32, u, U.U(l), q), with_eq(us, u, e, l, q), P.with_full(U32, d1, u, U.U(l), q, fu)))
+    case Tr.let{+l, +g, +top, +q, +x, +f, +rest, e2, hl, +le, +t}:
+      %Equal.sym(Items, its, Con{It.term{l, g, top, Bk.Term.Let{Mg.Quan.up(U32.to_nat(q)), x, f}}, rest}, e2) : Tr(AllLive(_))
+      +h = lives(d, P.With(U32, us, U.U(l), q), Con{It.term{1n+l, Lv.Guard.bind(g, None{}), True{}, f}, Live.if(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), l, g, x, rest)}, t, d1, ed, hd, P.With(U32, u, U.U(l), q), with_eq(us, u, e, l, q), P.with_full(U32, d1, u, U.U(l), q, fu))
+      and_in(Bool.and(Lv.Quan.allows(Mg.Quan.up(U32.to_nat(q)), Lv.Term.uses(f, 0n)), Needed(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), x, g)), Lv.Term.live(f, Lv.Guard.bind(g, None{}), True{}), AllLive(rest), and3(Lv.Quan.allows(Mg.Quan.up(U32.to_nat(q)), Lv.Term.uses(f, 0n)), Needed(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), x, g), Bool.and(Lv.Term.live(f, Lv.Guard.bind(g, None{}), True{}), AllLive(rest)),
+        binds(d1, us, u, e, l, q, f, Live.if(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), l, g, x, rest), live_le(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), l, g, x, rest, le), allowed(d, P.With(U32, us, U.U(l), q), Con{It.term{1n+l, Lv.Guard.bind(g, None{}), True{}, f}, Live.if(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), l, g, x, rest)}, t, d1, ed, hd, P.With(U32, u, U.U(l), q), with_eq(us, u, e, l, q), P.with_full(U32, d1, u, U.U(l), q, fu), l, (%Equal.sym(Nat, d1, d, ed) : Tr(Nat.is_lt(l, P.Pow(_))); hl : Tr(Nat.is_lt(l, P.Pow(d1)))))),
+        let_flip(Needed(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), x, g), Lv.Term.live(f, Lv.Guard.bind(g, None{}), True{}), AllLive(rest),
+          K.and.i(Lv.Term.live(f, Lv.Guard.bind(g, None{}), True{}), Bool.and(Needed(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), x, g), AllLive(rest)), K.and.l(Lv.Term.live(f, Lv.Guard.bind(g, None{}), True{}), AllLive(Live.if(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), l, g, x, rest)), h), needed(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), l, g, x, rest, K.and.r(Lv.Term.live(f, Lv.Guard.bind(g, None{}), True{}), AllLive(Live.if(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), l, g, x, rest)), h))))))
+    case Tr.leaf{+l, +g, +ps, +T, +rest, e2, h, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, T}, rest}, e2) : Tr(AllLive(_))
+      %Equal.sym(Bool, Lv.Term.tree(T, g, ps), Lv.Term.live(T, g, True{}), leaf_live(T, g, ps, h)) : Tr(Bool.and(_, AllLive(rest)))
+      lives(d, us, Con{It.term{l, g, True{}, T}, rest}, t, d1, ed, hd, u, e, fu)
+    case Tr.efq{+l, +g, +ps, +rest, e2, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, Bk.Term.Efq{}}, rest}, e2) : Tr(AllLive(_))
+      lives(d, us, rest, t, d1, ed, hd, u, e, fu)
+    case Tr.tlam{+l, +g, +ps, +q, +f, +n, +rest, e2, en, hl, +le, +t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, Bk.Term.Lam{Mg.Quan.up(U32.to_nat(q)), f}}, rest}, e2) : Tr(AllLive(_))
+      %en : Tr(Bool.and(Bool.and(Lv.Quan.allows(Mg.Quan.up(U32.to_nat(q)), Lv.Term.uses(f, 0n)), Lv.Term.tree(f, Lv.Guard.bind(Lv.Next.guard(_), Lv.Next.tag(_)), Lv.Next.rest(_))), AllLive(rest)))
+      and3(Lv.Quan.allows(Mg.Quan.up(U32.to_nat(q)), Lv.Term.uses(f, 0n)), Lv.Term.tree(f, Lv.Guard.bind(Lv.Next.guard(n), Lv.Next.tag(n)), Lv.Next.rest(n)), AllLive(rest),
+        binds(d1, us, u, e, l, q, f, rest, le, allowed(d, P.With(U32, us, U.U(l), q), Con{It.tree{1n+l, Lv.Guard.bind(Lv.Next.guard(n), Lv.Next.tag(n)), Lv.Next.rest(n), f}, rest}, t, d1, ed, hd, P.With(U32, u, U.U(l), q), with_eq(us, u, e, l, q), P.with_full(U32, d1, u, U.U(l), q, fu), l, (%Equal.sym(Nat, d1, d, ed) : Tr(Nat.is_lt(l, P.Pow(_))); hl : Tr(Nat.is_lt(l, P.Pow(d1)))))),
+        lives(d, P.With(U32, us, U.U(l), q), Con{It.tree{1n+l, Lv.Guard.bind(Lv.Next.guard(n), Lv.Next.tag(n)), Lv.Next.rest(n), f}, rest}, t, d1, ed, hd, P.With(U32, u, U.U(l), q), with_eq(us, u, e, l, q), P.with_full(U32, d1, u, U.U(l), q, fu)))
+    case Tr.tprj{+l, +g, +ps, +h, +n, +rest, e2, en, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, Bk.Term.Prj{h}}, rest}, e2) : Tr(AllLive(_))
+      %en : Tr(Bool.and(Lv.Term.tree(h, Lv.Next.guard(_), Con{Lv.Piece.field(Lv.Next.tag(_), False{}), Con{Lv.Piece.field(Lv.Next.tag(_), True{}), Lv.Next.rest(_)}}), AllLive(rest)))
+      lives(d, us, Con{It.tree{l, Lv.Next.guard(n), Con{Lv.Piece.field(Lv.Next.tag(n), False{}), Con{Lv.Piece.field(Lv.Next.tag(n), True{}), Lv.Next.rest(n)}}, h}, rest}, t, d1, ed, hd, u, e, fu)
+    case Tr.tmat{+l, +g, +ps, +k, +h, +m, +n, +rest, e2, en, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, Bk.Term.Mat{k, h, m}}, rest}, e2) : Tr(AllLive(_))
+      %en : Tr(Bool.and(Bool.and(Lv.Term.tree(h, Lv.Guard.hit(Lv.Next.guard(_), Lv.Next.tag(_), k), Lv.Next.rest(_)), Lv.Term.tree(m, Lv.Next.guard(_), Con{Lv.Next.tag(_), Lv.Next.rest(_)})), AllLive(rest)))
+      and_in(Lv.Term.tree(h, Lv.Guard.hit(Lv.Next.guard(n), Lv.Next.tag(n), k), Lv.Next.rest(n)), Lv.Term.tree(m, Lv.Next.guard(n), Con{Lv.Next.tag(n), Lv.Next.rest(n)}), AllLive(rest), lives(d, us, Con{It.tree{l, Lv.Guard.hit(Lv.Next.guard(n), Lv.Next.tag(n), k), Lv.Next.rest(n), h}, Con{It.tree{l, Lv.Next.guard(n), Con{Lv.Next.tag(n), Lv.Next.rest(n)}, m}, rest}}, t, d1, ed, hd, u, e, fu))
+    case Tr.node{+l, +g, +ps, +q, +f, +i, +w, +rest, +us2, e2, h, +el, hw, +p, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, Bk.Term.App{q, f, Bk.Term.Var{i}}}, rest}, e2) : Tr(AllLive(_))
+      %Equal.sym(Bool, Ev.Term.takes(Ev.Term.head(f)), True{}, h) : Tr(Bool.and(Lv.Term.tree.app(_, u => Lv.Term.tree(f, g, Con{Lv.Tags.at(Lv.Guard.tags(g), i), ps}), u => Lv.Term.live(Bk.Term.App{q, f, Bk.Term.Var{i}}, g, True{})), AllLive(rest)))
+      lives(d, us2, Con{It.tree{l, g, Con{Lv.Tags.at(Lv.Guard.tags(g), i), ps}, f}, rest}, t, d1, ed, hd, taken_u(q, us, us2, u, w, p), taken_e(q, us, us2, u, e, w, p), taken_fu(d1, q, us, us2, u, fu, w, p))
