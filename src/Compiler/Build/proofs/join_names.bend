@@ -200,16 +200,16 @@ def last(a: Bool, +b: Bool, +c: Bool, h: H.True(c)) -> H.True(Bool.or(a, Bool.or
   H.or.r(a, Bool.or(b, c), H.or.r(b, c, h))
 
 # the long way of a walk stays
-def next.has(x: Sl.Next, +n: Nat, +m: Fl.Code, go: Sl.Known -> Sl.Sym -> Nat -> Fl.Code, +s: Nt.Side, +k: N.Name(), g: H.True(Code.has(m, s, k))) -> H.True(Code.has(Sl.Next.code(x, n, m, go), s, k)):
+def next.has(x: Sl.Next, +n: Nat, +m: Fl.Code, go: List<&2, Sl.Known> -> Sl.Sym -> Nat -> Fl.Code, +s: Nt.Side, +k: N.Name(), g: H.True(Code.has(m, s, k))) -> H.True(Code.has(Sl.Next.code(x, n, m, go), s, k)):
   match x:
     case Sl.Next.jump{}:
       g
     case Sl.Next.size{+a}:
-      last(Atom.has(a, s, k), Code.has(go(Sl.Known.u32{n}, Sl.Sym.pair(a, Sl.Loc(n)), 1n+n), s, k), Code.has(m, s, k), g)
+      last(Atom.has(a, s, k), Code.has(go([Sl.Known.u32{n}], Sl.Sym.pair(a, Sl.Loc(n)), 1n+n), s, k), Code.has(m, s, k), g)
     case Sl.Next.get{+a, _, _}:
-      last(Atom.has(a, s, k), Code.has(go(Sl.Known.u32{1n+n}, Sl.Sym.pair(a, Sl.Loc(n)), 1n+n), s, k), Code.has(m, s, k), g)
+      last(Atom.has(a, s, k), Code.has(go(Nil{}, Sl.Sym.pair(a, Sl.Loc(n)), 1n+n), s, k), Code.has(m, s, k), g)
     case Sl.Next.set{+a, +u, +i, +v}:
-      last(Atom.has(a, s, k), Code.has(Fl.Code.put{a, u, i, v, go(Sl.Known.u32{2n+n}, Sl.Sym.pair(Sl.Loc(1n+n), Sl.Loc(n)), 2n+n), m}, s, k), Code.has(m, s, k), g)
+      last(Atom.has(a, s, k), Code.has(Fl.Code.put{a, u, i, v, go(Nil{}, Sl.Sym.pair(Sl.Loc(1n+n), Sl.Loc(n)), 2n+n), m}, s, k), Code.has(m, s, k), g)
 
 # Codes
 # -----
@@ -262,7 +262,7 @@ def join.has(c: Fl.Code, +n: Nat, +env: List<&2, Sl.Sym>, +ks: List<&2, Sl.Known
     case Fl.Code.min{+a, +b}:
       got.has([a, b], env, n, +as => m => Sl.Helds.code(ws, Fl.Code.min{Sl.Atoms.nth(as, 0n), Sl.Atoms.nth(as, 1n)}), s, k, pl, helds.has(ws, Fl.Code.min{At(env, a), At(env, b)}, s, k, N.or.case(Bool.or(Atom.has(a, s, k), Atom.has(b, s, k)), Helds.has(ws, s, k), H.True(Bool.or(Code.has(Fl.Code.min{At(env, a), At(env, b)}, s, k), Helds.has(ws, s, k))), g, q53 => N.or.case(Atom.has(a, s, k), Atom.has(b, s, k), H.True(Bool.or(Code.has(Fl.Code.min{At(env, a), At(env, b)}, s, k), Helds.has(ws, s, k))), q53, q54 => H.or.l(Code.has(Fl.Code.min{At(env, a), At(env, b)}, s, k), Helds.has(ws, s, k), H.or.l(Atom.has(At(env, a), s, k), Atom.has(At(env, b), s, k), atom.keep(a, env, s, k, q54))), q54 => H.or.l(Code.has(Fl.Code.min{At(env, a), At(env, b)}, s, k), Helds.has(ws, s, k), H.or.r(Atom.has(At(env, a), s, k), Atom.has(At(env, b), s, k), atom.keep(b, env, s, k, q54)))), q53 => H.or.r(Code.has(Fl.Code.min{At(env, a), At(env, b)}, s, k), Helds.has(ws, s, k), q53))))
     case Fl.Code.jump{+f, +as}:
-      got.has(as, env, n, +bs => +m => Sl.Next.code(Sl.Next.of(Sl.Walk.at(Sl.Block.at(all, f, h), h, all), bs, ks), m, Sl.Helds.code(ws, Fl.Code.jump{f, bs}), j => z => +i => Sl.Code.join(23n, Fl.Code.ret{Sl.Loc(0n)}, i, [z], Con{j, ks}, ws, h, all)), s, k, pl, next.has(Sl.Next.of(Sl.Walk.at(Sl.Block.at(all, f, h), h, all), Ats(as, env), ks), n, Sl.Helds.code(ws, Fl.Code.jump{f, Ats(as, env)}), j => z => +i => Sl.Code.join(23n, Fl.Code.ret{Sl.Loc(0n)}, i, [z], Con{j, ks}, ws, h, all), s, k, helds.has(ws, Fl.Code.jump{f, Ats(as, env)}, s, k, N.or.case(Bool.or(N.Fn.is(f, s, k), Atoms.has(as, s, k)), Helds.has(ws, s, k), H.True(Bool.or(Code.has(Fl.Code.jump{f, Ats(as, env)}, s, k), Helds.has(ws, s, k))), g, q55 => N.or.case(N.Fn.is(f, s, k), Atoms.has(as, s, k), H.True(Bool.or(Code.has(Fl.Code.jump{f, Ats(as, env)}, s, k), Helds.has(ws, s, k))), q55, q56 => H.or.l(Code.has(Fl.Code.jump{f, Ats(as, env)}, s, k), Helds.has(ws, s, k), H.or.l(N.Fn.is(f, s, k), Atoms.has(Ats(as, env), s, k), q56)), q56 => H.or.l(Code.has(Fl.Code.jump{f, Ats(as, env)}, s, k), Helds.has(ws, s, k), H.or.r(N.Fn.is(f, s, k), Atoms.has(Ats(as, env), s, k), atoms.keep(as, env, s, k, q56)))), q55 => H.or.r(Code.has(Fl.Code.jump{f, Ats(as, env)}, s, k), Helds.has(ws, s, k), q55)))))
+      got.has(as, env, n, +bs => +m => Sl.Next.code(Sl.Next.of(Sl.Walk.at(Sl.Block.at(all, f, h), h, all), bs, ks), m, Sl.Helds.code(ws, Fl.Code.jump{f, bs}), j => z => +i => Sl.Code.join(23n, Fl.Code.ret{Sl.Loc(0n)}, i, [z], List.append(&2, Sl.Known, j, ks), ws, h, all)), s, k, pl, next.has(Sl.Next.of(Sl.Walk.at(Sl.Block.at(all, f, h), h, all), Ats(as, env), ks), n, Sl.Helds.code(ws, Fl.Code.jump{f, Ats(as, env)}), j => z => +i => Sl.Code.join(23n, Fl.Code.ret{Sl.Loc(0n)}, i, [z], List.append(&2, Sl.Known, j, ks), ws, h, all), s, k, helds.has(ws, Fl.Code.jump{f, Ats(as, env)}, s, k, N.or.case(Bool.or(N.Fn.is(f, s, k), Atoms.has(as, s, k)), Helds.has(ws, s, k), H.True(Bool.or(Code.has(Fl.Code.jump{f, Ats(as, env)}, s, k), Helds.has(ws, s, k))), g, q55 => N.or.case(N.Fn.is(f, s, k), Atoms.has(as, s, k), H.True(Bool.or(Code.has(Fl.Code.jump{f, Ats(as, env)}, s, k), Helds.has(ws, s, k))), q55, q56 => H.or.l(Code.has(Fl.Code.jump{f, Ats(as, env)}, s, k), Helds.has(ws, s, k), H.or.l(N.Fn.is(f, s, k), Atoms.has(Ats(as, env), s, k), q56)), q56 => H.or.l(Code.has(Fl.Code.jump{f, Ats(as, env)}, s, k), Helds.has(ws, s, k), H.or.r(N.Fn.is(f, s, k), Atoms.has(Ats(as, env), s, k), atoms.keep(as, env, s, k, q56)))), q55 => H.or.r(Code.has(Fl.Code.jump{f, Ats(as, env)}, s, k), Helds.has(ws, s, k), q55)))))
     case Fl.Code.stuck{}:
       helds.has(ws, Fl.Code.stuck{}, s, k, N.or.case(False{}, Helds.has(ws, s, k), H.True(Bool.or(Code.has(Fl.Code.stuck{}, s, k), Helds.has(ws, s, k))), g, q57 => K.ff(H.True(Bool.or(Code.has(Fl.Code.stuck{}, s, k), Helds.has(ws, s, k))), q57), q57 => H.or.r(Code.has(Fl.Code.stuck{}, s, k), Helds.has(ws, s, k), q57)))
 
