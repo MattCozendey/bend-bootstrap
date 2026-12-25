@@ -203,13 +203,6 @@ def ok_ext(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Mg.Ext<St.C
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
       x0
 
-def dead_refl(b: Bool) -> {Bool.or(Bool.not(b), b) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # Weak heads that are known
 # -------------------------
 
@@ -228,7 +221,7 @@ type Kept<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St> is Data:
     em: {St.World.mark(St.M.w(m2)) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(St.M.w(m2)) == St.World.open(St.M.w(m)) : Bool}}
 
 def same_later(-w: Mg.Rows, +m: St.M, -m2: St.M, el: {St.M.left(m) == St.M.left(m2) : U32}, em: {St.World.mark(St.M.w(m2)) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(St.M.w(m2)) == St.World.open(St.M.w(m)) : Bool}) -> St.Later<w, m, w, m2>:
-  St.Later{Mg.Ext.same{{==}}, (%el : {Bool.or(Bool.not(U32.is_zero(St.M.left(m))), U32.is_zero(_)) == True{} : Bool}; dead_refl(U32.is_zero(St.M.left(m)))), em, eo}
+  St.Later{Mg.Ext.same{{==}}, St.Kept.same{(%el : {U32.is_zero(_) == U32.is_zero(St.M.left(m)) : Bool}; {==})}, em, eo}
 
 def hit_no(b: Bool, +g2: U32, +g: U32, +t: U32, +t2: U32, -r: U32, e: {U32.is_zero(U32.or(U32.xor(g, g2), U32.xor(t, t2))) == b : Bool}, no: {g == g2 : U32} -> Empty) -> {Bool.pick(U32, b, r, 0) == 0 : U32}:
   match b:
