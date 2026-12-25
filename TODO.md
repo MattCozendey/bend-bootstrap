@@ -239,6 +239,8 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 - A question before the whole book was there, and then the rest of the book, let a check write over the rows of the book.
 - After 2^31 checks in one session, old entries of the tables would count as new.
 
+**Our whole book, with these fixes** (2026-12-25): the solver finds 38,631 of 38,632 defs. The other one, `layout.few`, runs out of steps and gets `?`. One thread took 43 s to read the book and 94 s to check it, with 12 other programs on the 4 cores, so the time says little; it is to be measured again on a machine at rest, against the kernel.
+
 **`Law.Book` takes a list of the answers** (the owner agreed, 2026-12-25). Its premise was a function that gives the answer for each index, and Bend lets a proof use a function once, so only for one index. The conclusion is the same, and so are `Law.Def` and the Lean statements.
 
 **The order:**
