@@ -529,6 +529,13 @@ def drop.zero(-A: Data, xs: List<&2, A>) -> {List.drop(&2, A, xs, 0n) == xs : Li
     case Con{_, _}:
       {==}
 
+def drop.all(-A: Data, xs: List<&2, A>) -> {List.drop(&2, A, xs, List.length(&2, A, xs)) == Nil{} : List<&2, A>}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{_, rest}:
+      drop.all(A, rest)
+
 # the first |xs| items of xs then ys, and the others
 def take.app(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) -> {List.take(&2, A, app(A, xs, ys), len(A, xs)) == xs : List<&2, A>}:
   match xs:

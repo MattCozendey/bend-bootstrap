@@ -265,6 +265,30 @@ def end(-fx: Ex.Wasm.Fixed, e: Env, -q: Nat, -h: Nat, -k: List<&2, Sx.Wasm.Instr
     case Env{_, _, _, _}:
       {==}
 
+# A loop
+# ------
+
+# the label of a loop of the code a, at the end of which nothing comes, on no stack
+def Round(a: List<&2, Sx.Wasm.Instr>) -> Ex.Wasm.Label:
+  Ex.Wasm.Label{0n, Some{a}, Nil{}, 0n, Nil{}}
+
+# loop (result i64): its code runs
+def loop(-fx: Ex.Wasm.Fixed, -a: List<&2, Sx.Wasm.Instr>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -callers: List<&2, Ex.Wasm.Frame>, -cs: List<&2, Nat>) ->
+  {R.Cfg.step(fx, At(Env{Nil{}, 1n, callers, cs}, Con{Sx.Wasm.Instr.loop{value(), a}, Nil{}}, Nil{}, ls, s)) == At(Env{[Round(a)], 1n, callers, cs}, a, Nil{}, ls, s) : R.Cfg}:
+  {==}
+
+def none.left(+st: List<&2, Sx.Wasm.Value>) -> {List.append(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, st, 0n), List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n))) == Nil{} : List<&2, Sx.Wasm.Value>}:
+  %Equal.sym(List<&2, Sx.Wasm.Value>, List.take(&2, Sx.Wasm.Value, st, 0n), Nil{}, K.take.zero(Sx.Wasm.Value, st)) : {List.append(&2, Sx.Wasm.Value, _, List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n))) == Nil{} : List<&2, Sx.Wasm.Value>}
+  %Equal.sym(Nat, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n), List.length(&2, Sx.Wasm.Value, st), K.sub.zero(List.length(&2, Sx.Wasm.Value, st))) : {List.drop(&2, Sx.Wasm.Value, st, _) == Nil{} : List<&2, Sx.Wasm.Value>}
+  K.drop.all(Sx.Wasm.Value, st)
+
+# br to it: its code runs again
+def br(-fx: Ex.Wasm.Fixed, +labels: List<&2, Ex.Wasm.Label>, +d: U32, +a: List<&2, Sx.Wasm.Instr>, -k: List<&2, Sx.Wasm.Instr>, +st: List<&2, Sx.Wasm.Value>, +ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store, +callers: List<&2, Ex.Wasm.Frame>, +cs: List<&2, Nat>,
+  e: {List.drop(&2, Ex.Wasm.Label, labels, U32.to_nat(d)) == [Round(a)] : List<&2, Ex.Wasm.Label>}) ->
+  {R.Cfg.step(fx, At(Env{labels, 1n, callers, cs}, Con{Sx.Wasm.Instr.br{d}, k}, st, ls, s)) == At(Env{[Round(a)], 1n, callers, cs}, a, Nil{}, ls, s) : R.Cfg}:
+  %Equal.sym(List<&2, Ex.Wasm.Label>, List.drop(&2, Ex.Wasm.Label, labels, U32.to_nat(d)), [Round(a)], e) : {R.Cfg.stepped(Ex.Wasm.step.br(_, 1n, st, ls, s), callers, cs) == At(Env{[Round(a)], 1n, callers, cs}, a, Nil{}, ls, s) : R.Cfg}
+  Equal.cong(List<&2, Sx.Wasm.Value>, R.Cfg, x => At(Env{[Round(a)], 1n, callers, cs}, a, x, ls, s), List.append(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, st, 0n), List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n))), Nil{}, none.left(st))
+
 # Ends
 # ----
 

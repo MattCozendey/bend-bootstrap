@@ -36,52 +36,71 @@ def Lim.has(l: Lim, i: U32) -> Bool:
 
 # where a code is: what the validator knows, the numbers of the module, and the locals
 type Cx is Data:
-  Cx{cn: V.Cn, n: Nu.Nums, l: Lim}
+  Cx{cn: V.Cn, n: Nu.Nums, l: Lim, b: T.Labels()}
 
 def Cx.cn(c: Cx) -> V.Cn:
   match c:
-    case Cx{cn, _, _}:
+    case Cx{cn, _, _, _}:
       cn
 
 def Cx.n(c: Cx) -> Nu.Nums:
   match c:
-    case Cx{_, n, _}:
+    case Cx{_, n, _, _}:
       n
 
 def Cx.l(c: Cx) -> Lim:
   match c:
-    case Cx{_, _, l}:
+    case Cx{_, _, l, _}:
       l
+
+# the blocks that the code is in: what a branch to each one takes
+def Cx.b(c: Cx) -> T.Labels():
+  match c:
+    case Cx{_, _, _, b}:
+      b
+
+# in a block more, which gives a word
+def Cx.in(+c: Cx) -> Cx:
+  Cx{Cx.cn(c), Cx.n(c), Cx.l(c), Con{[C.i64()], Cx.b(c)}}
+
+# in a loop
+def Cx.again(+c: Cx) -> Cx:
+  Cx{Cx.cn(c), Cx.n(c), Cx.l(c), Con{Nil{}, Cx.b(c)}}
 
 # Checks
 # ------
 
 def Typed(xs: Is(), +c: Cx, vs: Vs()) -> Maybe<&2, T.Out>:
-  T.As.typed(Lo.Low.code(xs, Cx.n(c)), Cx.cn(c), True{}, vs)
+  T.As.typed(Lo.Low.code(xs, Cx.n(c)), Cx.cn(c), True{}, Cx.b(c), vs)
 
 def Fits(xs: Is(), +c: Cx) -> Bool:
   C.As.ok(Lo.Low.code(xs, Cx.n(c)))
 
-def Seen(xs: Is(), +c: Cx) -> Bool:
+def Seen.at(xs: Is(), +cn: V.Cn, +l: Lim) -> Bool:
   match xs:
     case Nil{}:
       True{}
     case Con{Em.Instr.get{i}, rest}:
-      Lim.has(Cx.l(c), i) && Seen(rest, c)
+      Lim.has(l, i) && Seen.at(rest, cn, l)
     case Con{Em.Instr.set{i}, rest}:
-      Lim.has(Cx.l(c), i) && Seen(rest, c)
+      Lim.has(l, i) && Seen.at(rest, cn, l)
     case Con{Em.Instr.tee{i}, rest}:
-      Lim.has(Cx.l(c), i) && Seen(rest, c)
+      Lim.has(l, i) && Seen.at(rest, cn, l)
     case Con{Em.Instr.reg{i}, rest}:
-      T.Reg.seen(i, Cx.cn(c)) && Seen(rest, c)
+      T.Reg.seen(i, cn) && Seen.at(rest, cn, l)
     case Con{Em.Instr.reg_set{i}, rest}:
-      T.Reg.seen(i, Cx.cn(c)) && Seen(rest, c)
+      T.Reg.seen(i, cn) && Seen.at(rest, cn, l)
     case Con{Em.Instr.if{a, b}, rest}:
-      Seen(a, c) && (Seen(b, c) && Seen(rest, c))
+      Seen.at(a, cn, l) && (Seen.at(b, cn, l) && Seen.at(rest, cn, l))
     case Con{Em.Instr.when{a}, rest}:
-      Seen(a, c) && Seen(rest, c)
+      Seen.at(a, cn, l) && Seen.at(rest, cn, l)
+    case Con{Em.Instr.loop{a}, rest}:
+      Seen.at(a, cn, l) && Seen.at(rest, cn, l)
     case Con{_, rest}:
-      Seen(rest, c)
+      Seen.at(rest, cn, l)
+
+def Seen(xs: Is(), +c: Cx) -> Bool:
+  Seen.at(xs, Cx.cn(c), Cx.l(c))
 
 # how many times xs sets a local
 def Sets(xs: Is()) -> Nat:
@@ -93,6 +112,8 @@ def Sets(xs: Is()) -> Nat:
     case Con{Em.Instr.if{a, b}, rest}:
       Nat.add(Nat.add(Sets(a), Sets(b)), Sets(rest))
     case Con{Em.Instr.when{a}, rest}:
+      Nat.add(Sets(a), Sets(rest))
+    case Con{Em.Instr.loop{a}, rest}:
       Nat.add(Sets(a), Sets(rest))
     case Con{_, rest}:
       Sets(rest)
@@ -198,15 +219,15 @@ def when.t(ok: Bool, -r: Maybe<&2, T.Out>, -s: Maybe<&2, T.Out>, h: {ok == True{
       K.ff({T.when(False{}, r) == s : Maybe<&2, T.Out>}, h)
 
 # a or b
-def if(+a: Is(), +b: Is(), -ps: Is(), -us: Vs(), +c: Cx, -m: Nat, -n: Nat, ha: Whole(a, c, m), hb: Whole(b, c, n)) -> Adds(Em.Put.if(a, b, ps), ps, Con{False{}, us}, Con{True{}, us}, c):
+def if(+a: Is(), +b: Is(), -ps: Is(), -us: Vs(), +c: Cx, -m: Nat, -n: Nat, ha: Whole(a, Cx.in(c), m), hb: Whole(b, Cx.in(c), n)) -> Adds(Em.Put.if(a, b, ps), ps, Con{False{}, us}, Con{True{}, us}, c):
   (a1, a2) = ha
   (a3, a4) = a2
   (a5, _) = a4
   (b1, b2) = hb
   (b3, b4) = b2
   (b5, _) = b4
-  (when.t(T.Ends.one(Typed(a, c, Nil{}), True{}), T.when(T.Ends.one(Typed(b, c, Nil{}), True{}), Typed(ps, c, Con{True{}, us})), Typed(ps, c, Con{True{}, us}), a1,
-      when.t(T.Ends.one(Typed(b, c, Nil{}), True{}), Typed(ps, c, Con{True{}, us}), Typed(ps, c, Con{True{}, us}), b1, {==})),
+  (when.t(T.Ends.one(Typed(a, Cx.in(c), Nil{}), True{}), T.when(T.Ends.one(Typed(b, Cx.in(c), Nil{}), True{}), Typed(ps, c, Con{True{}, us})), Typed(ps, c, Con{True{}, us}), a1,
+      when.t(T.Ends.one(Typed(b, Cx.in(c), Nil{}), True{}), Typed(ps, c, Con{True{}, us}), Typed(ps, c, Con{True{}, us}), b1, {==})),
     (and(Seen(a, c), Bool.and(Seen(b, c), Seen(ps, c)), Seen(ps, c), a3, and(Seen(b, c), Seen(ps, c), Seen(ps, c), b3, {==})),
       (and(Bool.and(Fits(a, c), Fits(b, c)), Fits(ps, c), Fits(ps, c), K.and.i(Fits(a, c), Fits(b, c), a5, b5), {==}), (Nat.add(Sets(a), Sets(b)), {==}))))
 
@@ -219,7 +240,7 @@ def sum.le(a: Nat, +b: Nat, c: Nat, +d: Nat, h: {Nat.is_le(a, c) == True{} : Boo
     case 1n++p 1n++q:
       sum.le(p, b, q, d, h, g)
 
-def sum.sets(+a: Is(), +b: Is(), -c: Cx, +m: Nat, +n: Nat, ha: Whole(a, c, m), hb: Whole(b, c, n)) -> {Nat.is_le(Nat.add(m, n), Sets(Em.Put.if(a, b, Nil{}))) == True{} : Bool}:
+def sum.sets(+a: Is(), +b: Is(), -c: Cx, +m: Nat, +n: Nat, ha: Whole(a, Cx.in(c), m), hb: Whole(b, Cx.in(c), n)) -> {Nat.is_le(Nat.add(m, n), Sets(Em.Put.if(a, b, Nil{}))) == True{} : Bool}:
   (_, a2) = ha
   (_, a4) = a2
   (_, a6) = a4
@@ -241,5 +262,5 @@ def whole.join(-xs: Is(), +ps: Is(), -c: Cx, +m: Nat, p: Adds(xs, ps, Nil{}, [Fa
     (Equal.trans(Bool, Seen(xs, c), Seen(ps, c), True{}, p3, q3), (Equal.trans(Bool, Fits(xs, c), Fits(ps, c), True{}, p5, q5), more.le(xs, ps, m, p6, h))))
 
 # after the code xs, a or b, and nothing more
-def whole.if(-xs: Is(), +a: Is(), +b: Is(), +c: Cx, +m: Nat, +n: Nat, p: Adds(xs, Em.Put.if(a, b, Nil{}), Nil{}, [False{}], c), +ha: Whole(a, c, m), +hb: Whole(b, c, n)) -> Whole(xs, c, Nat.add(m, n)):
+def whole.if(-xs: Is(), +a: Is(), +b: Is(), +c: Cx, +m: Nat, +n: Nat, p: Adds(xs, Em.Put.if(a, b, Nil{}), Nil{}, [False{}], c), +ha: Whole(a, Cx.in(c), m), +hb: Whole(b, Cx.in(c), n)) -> Whole(xs, c, Nat.add(m, n)):
   whole.join(xs, Em.Put.if(a, b, Nil{}), c, Nat.add(m, n), p, if(a, b, Nil{}, Nil{}, c, m, n, ha, hb), sum.sets(a, b, c, m, n, ha, hb))

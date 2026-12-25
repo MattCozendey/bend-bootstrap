@@ -16,6 +16,7 @@ import ../../Link/proofs/locals.bend as Lc
 import ../../Naive/proofs/lin.bend as Li
 import ../../Build/proofs/status_code.bend as Sc
 import ../impl.bend as Fa
+import ./bare.bend as Ba
 import ./bytes.bend as By
 import ./bytes_num.bend as Nu
 import ./bytes_piece.bend as Pi
@@ -391,16 +392,11 @@ def ctx(z: Cls, -late: Bool, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, +p: Nat, h: 
 # Bounds
 # ------
 
-# what a new function takes: its code, 2 bytes for its size and 5 for the linker (bytes_spec.bend)
 def Block.load(b: Fl.Block) -> Nat:
-  7n+Sc.Fun.size(Em.Fun.put(Sl.Block.fun(b)))
+  Ba.Block.load(b)
 
 def Load(bs: List<&2, Fl.Block>) -> Nat:
-  match bs:
-    case Nil{}:
-      0n
-    case Con{b, rest}:
-      Nat.add(Block.load(b), Load(rest))
+  Ba.Load(bs)
 
 def Imp(a: Bool, b: Bool) -> Bool:
   Bool.or(Bool.not(a), b)

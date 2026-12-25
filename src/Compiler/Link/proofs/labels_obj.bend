@@ -35,6 +35,8 @@ def Names(xs: List<&2, Em.Instr>, +u: Tb.Tab()) -> Data:
       K.P2(Names(a, u), K.P2(Names(b, u), Names(rest, u)))
     case Con{Em.Instr.when{a}, rest}:
       K.P2(Names(a, u), Names(rest, u))
+    case Con{Em.Instr.loop{a}, rest}:
+      K.P2(Names(a, u), Names(rest, u))
     case Con{_, rest}:
       Names(rest, u)
 
@@ -160,6 +162,10 @@ def later(xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), h: Lo.Tok
       (_, a) = h
       (_, r) = a
       later(rest, ts, u, r)
+    case Con{Em.Instr.br{_}, +rest}:
+      (_, a) = h
+      (_, r) = a
+      later(rest, ts, u, r)
     case Con{Em.Instr.jump{+f}, +rest}:
       (_, a) = h
       later(rest, ts, u, fn(f, Tk.toks(rest, ts), u, a))
@@ -173,6 +179,10 @@ def later(xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), h: Lo.Tok
       (_, h2) = h1
       later(rest, ts, u, tail(Tk.Tok.byte{11}, Tk.toks(rest, ts), u, later(b, Tk.B(11, Tk.toks(rest, ts)), u, tail(Tk.Tok.byte{5}, Tk.toks(b, Tk.B(11, Tk.toks(rest, ts))), u, later(a, Tk.B(5, Tk.toks(b, Tk.B(11, Tk.toks(rest, ts)))), u, h2)))))
     case Con{Em.Instr.when{+a}, +rest}:
+      (_, h1) = h
+      (_, h2) = h1
+      later(rest, ts, u, tail(Tk.Tok.byte{11}, Tk.toks(rest, ts), u, later(a, Tk.B(11, Tk.toks(rest, ts)), u, h2)))
+    case Con{Em.Instr.loop{+a}, +rest}:
       (_, h1) = h
       (_, h2) = h1
       later(rest, ts, u, tail(Tk.Tok.byte{11}, Tk.toks(rest, ts), u, later(a, Tk.B(11, Tk.toks(rest, ts)), u, h2)))
@@ -278,6 +288,10 @@ def names(xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), +h: Lo.To
       (_, a) = h
       (_, r) = a
       names(rest, ts, u, r)
+    case Con{Em.Instr.br{_}, +rest}:
+      (_, a) = h
+      (_, r) = a
+      names(rest, ts, u, r)
     case Con{Em.Instr.jump{+f}, +rest}:
       (_, a) = h
       names(rest, ts, u, fn(f, Tk.toks(rest, ts), u, a))
@@ -297,6 +311,11 @@ def names(xs: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +u: Tb.Tab(), +h: Lo.To
       +t1 = Tk.B(11, Tk.toks(rest, ts))
       +t3 = Tk.toks(a, t1)
       +h2 = {tail(Tk.Tok.byte{64}, t3, u, tail(Tk.Tok.byte{4}, Tk.B(64, t3), u, h)) : Lo.Toks.in(t3, u)}
+      (names(a, t1, u, h2), names(rest, ts, u, tail(Tk.Tok.byte{11}, Tk.toks(rest, ts), u, later(a, t1, u, h2))))
+    case Con{Em.Instr.loop{+a}, +rest}:
+      +t1 = Tk.B(11, Tk.toks(rest, ts))
+      +t3 = Tk.toks(a, t1)
+      +h2 = {tail(Tk.Tok.byte{126}, t3, u, tail(Tk.Tok.byte{3}, Tk.B(126, t3), u, h)) : Lo.Toks.in(t3, u)}
       (names(a, t1, u, h2), names(rest, ts, u, tail(Tk.Tok.byte{11}, Tk.toks(rest, ts), u, later(a, t1, u, h2))))
     case Con{Em.Instr.flat_grow{}, +rest}:
       (_, a) = h

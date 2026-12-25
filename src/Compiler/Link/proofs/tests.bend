@@ -170,7 +170,7 @@ def field.of(+s: Nt.Special, +i: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, 
   +a = Em.Special.field(s, i, t, Nil{})
   +b = Em.Put.get(t, Em.Put.load(i, Nil{}))
   Ad.then(Em.Put.tee(t, Em.Is.packed(Em.Put.if(a, b, ps))), Em.Put.if(a, b, ps), ps, Con{True{}, us}, Con{False{}, us}, Con{True{}, us}, c, ({==}, (t1(t, c, Ad.Seen(Em.Put.if(a, b, ps), c), h), ({==}, (0n, {==})))),
-    Ad.if(a, b, ps, us, c, 0n, 0n, Ad.whole.of(a, c, special(s, i, Nil{}, Nil{}, t, c, h)), Ad.whole.of(b, c, ({==}, (t1(t, c, True{}, h), ({==}, (0n, {==})))))))
+    Ad.if(a, b, ps, us, c, 0n, 0n, Ad.whole.of(a, Ad.Cx.in(c), special(s, i, Nil{}, Nil{}, t, Ad.Cx.in(c), h)), Ad.whole.of(b, Ad.Cx.in(c), ({==}, (t1(t, c, True{}, h), ({==}, (0n, {==})))))))
 
 def field(s: Nt.Special, +i: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Field.put(s, i, t, ps), ps, Con{True{}, us}, Con{True{}, us}, c):
   match s:

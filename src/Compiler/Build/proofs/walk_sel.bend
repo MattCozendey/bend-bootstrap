@@ -16,6 +16,8 @@ import ./walk_bare.bend as B
 import ./walk_names.bend as N
 import ./walk_obj.bend as Wo
 import ../../Select/proofs/walks.bend as Ws
+import ../../Flow/spec.bend as Fs
+import ../../Link/proofs/fits.bend as Fi
 
 # Names in Flow
 # -------------
@@ -881,3 +883,81 @@ def blocks.has(+bs: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), h: H.True(Blo
 # FACT: a home that blocks name is one that their object names
 def obj.has(+bs: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), +b: H.True(B.Blocks.are_bare(bs)), h: H.True(Bp.Homes.has(Bp.Blocks.homes(bs), Nt.Home.def{s, k}))) -> H.True(N.Funs.has(Sl.Home.funs(bs), s, k)):
   blocks.has(bs, s, k, (%blocks.homes(bs, s, k, b) : H.True(_); h))
+
+# The functions themselves
+# ------------------------
+
+def of.is(m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +s: Nt.Side, +k: N.Name()) -> {N.Fun.is(Sl.Fun.of(m, f, n, c), s, k) == N.Fn.is(f, s, k) : Bool}:
+  match m:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def gen.is(g: Sl.Gen, +f: Nt.Fn, +n: Nat, +s: Nt.Side, +k: N.Name()) -> {N.Fun.is(Sl.Gen.fun(g, f, n), s, k) == N.Fn.is(f, s, k) : Bool}:
+  match g:
+    case Sl.Gen{+c, +m}:
+      of.is(m, f, n, c, s, k)
+
+def Block.is(b: Fl.Block, +s: Nt.Side, +k: N.Name()) -> Bool:
+  match b:
+    case Fl.Block{f, _, _, _}:
+      N.Fn.is(f, s, k)
+
+def block.is(b: Fl.Block, +s: Nt.Side, +k: N.Name()) -> {N.Fun.is(Sl.Block.fun(b), s, k) == Block.is(b, s, k) : Bool}:
+  match b:
+    case Fl.Block{+f, Fl.Way.run{}, +n, +c}:
+      gen.is(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), f, 1n+n, s, k)
+    case Fl.Block{+f, Fl.Way.fun{+d}, +n, +c}:
+      gen.is(Sl.Code.gen(c, Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d)), f, Sl.Fun.words(d), s, k)
+    case Fl.Block{+f, Fl.Way.exp{}, +n, +c}:
+      gen.is(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.loads(n, 0n, 1n)), Nt.Exp.loc{1n}, 2n), f, 2n, s, k)
+    case Fl.Block{+f, Fl.Way.frame{}, +n, +c}:
+      gen.is(Sl.Code.gen(c, Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n), f, 2n, s, k)
+
+def fast.is(+t: Sl.Walk, b: Fl.Block, +s: Nt.Side, +k: N.Name()) -> {N.Fun.is(Sl.Fun.fast(t, b), s, k) == Block.is(b, s, k) : Bool}:
+  match b:
+    case Fl.Block{+f, _, +n, +c}:
+      +env = Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{}))
+      gen.is(Sl.Gen.or(Sl.Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, env, Nt.Exp.loc{n}, 2n+n), i => j => Sl.Walk.fast(t, i, j)), f, 1n+n, s, k)
+
+def made.is(+t: Sl.Walk, -h: Nt.Home, -all: List<&2, Fl.Block>, +b: Fl.Block, -f: Nt.Fun, m: Ws.Made(t, h, all, b, f), +s: Nt.Side, +k: N.Name()) -> {N.Fun.is(f, s, k) == Block.is(b, s, k) : Bool}:
+  match m:
+    case Inl{e}:
+      %Equal.sym(Nt.Fun, f, Sl.Block.fun(b), e) : {N.Fun.is(_, s, k) == Block.is(b, s, k) : Bool}
+      block.is(b, s, k)
+    case Inr{(_, (_, e))}:
+      %Equal.sym(Nt.Fun, f, Sl.Fun.fast(t, b), e) : {N.Fun.is(_, s, k) == Block.is(b, s, k) : Bool}
+      fast.is(t, b, s, k)
+
+def home.is(h: Nt.Home, +u: Nat) -> {h == Bp.Fn.home(Nt.Home.fn(h, u)) : Nt.Home}:
+  match h:
+    case Nt.Home.def{_, _}:
+      {==}
+    case Nt.Home.rt{}:
+      {==}
+
+# a block of the home h is not one of another home
+def block.other(b: Fl.Block, +h: Nt.Home, +u: Nat, +s: Nt.Side, +k: N.Name(), e: H.True(Fl.Block.is_at(b, Nt.Home.fn(h, u))), ne: {Nt.Home.is_eq(h, Nt.Home.def{s, k}) == False{} : Bool}) -> {Block.is(b, s, k) == False{} : Bool}:
+  match b:
+    case Fl.Block{+f, _, _, _}:
+      %Equal.sym(Nt.Fn, f, Nt.Home.fn(h, u), Fi.fn.eq(f, Nt.Home.fn(h, u), e)) : {N.Fn.is(_, s, k) == False{} : Bool}
+      %home.is(h, u) : {Nt.Home.is_eq(_, Nt.Home.def{s, k}) == False{} : Bool}
+      ne
+
+def each.apart(bs: List<&2, Fl.Block>, fs: List<&2, Nt.Fun>, +t: Sl.Walk, -g: Nt.Home, -all: List<&2, Fl.Block>, m: Ws.Each(t, g, all, bs, fs), +h: Nt.Home, +u: Nat, +s: Nt.Side, +k: N.Name(), +e: H.True(Fs.Blocks.are_of(bs, h, u)), +ne: {Nt.Home.is_eq(h, Nt.Home.def{s, k}) == False{} : Bool}) -> N.Funs.apart(fs, s, k):
+  match bs fs:
+    case Nil{} Nil{}:
+      Unit{}
+    case Con{+b, +r} Con{+f, +q}:
+      (x, y) = m
+      (Equal.trans(Bool, N.Fun.is(f, s, k), Block.is(b, s, k), False{}, made.is(t, g, all, b, f, x, s, k), block.other(b, h, u, s, k, K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(r, h, 1n+u), e), ne)),
+        each.apart(r, q, t, g, all, y, h, 1n+u, s, k, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(r, h, 1n+u), e), ne))
+    case Nil{} Con{+f, +q}:
+      Empty.absurd(N.Funs.apart(Con{f, q}, s, k), m)
+    case Con{+b, +r} Nil{}:
+      Unit{}
+
+# FACT: no function of the home h is one of another home
+def blocks.apart(+bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +s: Nt.Side, +k: N.Name(), +e: H.True(Fs.Blocks.are_of(bs, h, u)), +ne: {Nt.Home.is_eq(h, Nt.Home.def{s, k}) == False{} : Bool}) -> N.Funs.apart(Sl.Home.funs(bs), s, k):
+  each.apart(bs, Sl.Home.funs(bs), Sl.Home.walk(Sl.Blocks.home(bs)), Sl.Blocks.home(bs), bs, Ws.funs.are(bs), h, u, s, k, e, ne)
