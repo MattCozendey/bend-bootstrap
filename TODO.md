@@ -65,8 +65,15 @@ What "Done when" names is a proposal until the owner approves it as a check.
 
 **What is left of item 1,** in this order (branch `feature/speedup`):
 
-1. **Loops that know the shape of a record.**
-2. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
+1. **Loops that know the shape of a record,** and small functions in place of their calls. In progress, with `kmeans` as the measure.
+2. **Texts:** 1 to 3 bytes of a list in one word (see "Lists of bytes" in section 2). In progress. The solver takes 16 bytes for each byte today; the prototype takes 2.7.
+3. **The cliffs of `cliffs.ts`,** in instructions for each round (2026-12-25, with whole reads and writes of arrays):
+   - A sum of two `Word`s of 36 bits or more: 17,737 and up, where 32 bits take 55.
+   - A read and a write of one number in an array: 635. The memory access is a few of them.
+   - A loop with 16 arguments or more: 222 and up, where 15 take 49. The same limit stops 15 values that stay alive over a call, and 15 fields of a record.
+   - A match with 7 cases, 14 constructors, or a body of 10 operations: 1.6 to 2.3 times the size before it.
+4. **`rev` got slower:** 17% in bun and 29% in node against `main` before loops. `Rt.follow` of the collector, which lays the cells of a list side by side, takes 12% more instructions there. It helps `tree` and `deep` little or not at all.
+5. **A new profile of the compiler** after these, then flat tables for what is still slow. Arrays of plain numbers are ready for that.
 
 **Arrays with pointers in them stay trees.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. A write in place would need a list of the arrays that were written. Plain numbers have no such problem.
 
@@ -163,10 +170,9 @@ By the gain that was measured, each on small programs:
 
 1. **A filter, a map and a fold in a row as one loop:** 16 times. No design yet.
 2. **Loops with known arguments:** 1.8 to 9.6 times. A prototype exists.
-3. **Calls on the machine's stack:** 2.4 to 2.6 times on recursion in V8. A design exists.
-4. **Threads, SIMD and the GPU.** Not measured.
+3. **Threads, SIMD and the GPU.** Not measured.
 
-Before the first of them: profile `kmeans`, which is 90 times slower than C, for a reason that nobody knows.
+Before the first of them: `kmeans`, which is 59 times slower than C, and the cliffs that `src/Compiler/bench/cliffs.ts` shows.
 
 ### 1.6 The end-to-end law
 
@@ -288,18 +294,18 @@ The measure is C of both kinds, by the owner's word: the C that the untrusted co
 
 | Benchmark | Call | Module | Untrusted JS | Untrusted C, 1 thread | Untrusted C, 4 threads |
 | --- | --- | --- | --- | --- | --- |
-| `tree-radix` | `gen(18n, 0)` | 737 | 1,187 | 1,071 | 291 |
-| `queens` | `run(17n, 17, 733)` | 292 | 565 | 157 | 56 |
-| `symreg` | `run(15n, 42, 32n, 110n)` | 1,244 | 1,401 | 820 | 246 |
-| `tree-bitonic` | `bsort(19n, False{}, 0)` | 1,845 | 8,230 | 987 | 559 |
-| `lexer` | `batch(20n, 0)` | 1,794 | 16,142 | 811 | 213 |
-| `merkle` | its `main` with `18n` for `22n` | 3,920 | 1,231 | 612 | 151 |
-| `mandelbrot` | `rend(14n, 51n)` | 585 | 1,754 | 446 | 132 |
-| `gameoflife` | `batch(14n, 0, 32n)` | 18,209 | 11,617 | 1,157 | 208 |
-| `kmeans` | `rbatch(6n, 0, 15n)` | 44,522 | 3,432 | 493 | 180 |
-| `editdist` | `batch(8n, 0)` | 2,133 | 2,602 | 53 | 18 |
+| `tree-radix` | `gen(18n, 0)` | 757 | 1,187 | 1,071 | 291 |
+| `queens` | `run(17n, 17, 733)` | 256 | 565 | 157 | 56 |
+| `symreg` | `run(15n, 42, 32n, 110n)` | 1,177 | 1,401 | 820 | 246 |
+| `tree-bitonic` | `bsort(19n, False{}, 0)` | 1,574 | 8,230 | 987 | 559 |
+| `lexer` | `batch(20n, 0)` | 1,714 | 16,142 | 811 | 213 |
+| `merkle` | its `main` with `18n` for `22n` | 3,133 | 1,231 | 612 | 151 |
+| `mandelbrot` | `rend(14n, 51n)` | 553 | 1,754 | 446 | 132 |
+| `gameoflife` | `batch(14n, 0, 32n)` | 15,181 | 11,617 | 1,157 | 208 |
+| `kmeans` | `rbatch(6n, 0, 15n)` | 29,240 | 3,432 | 493 | 180 |
+| `editdist` | `batch(8n, 0)` | 803 | 2,602 | 53 | 18 |
 
-Against the untrusted C on one thread, the module is 1.5 times faster on `tree-radix`. It is 1.3 to 2.2 times slower on `mandelbrot`, `symreg`, `queens`, `tree-bitonic` and `lexer`, 6 times slower on `merkle`, 16 on `gameoflife`, 40 on `editdist` and 90 on `kmeans`. On 4 threads the untrusted C is 1.8 to 5.6 times faster than on one. The 5.6 is `gameoflife`, and 4 cores cannot give it: the times have that much noise. Against the untrusted JS, the module is faster on 7 benchmarks and slower on `merkle`, `gameoflife` and `kmeans`. Each benchmark also has a C program that a person wrote (`main.c`); none was measured. Seven benchmarks were not tried, to keep the measurement short: `nbody` and `raytrace`, which use `F32`; `bfs`, `hashmap`, `histogram` and `terrain`, which use arrays, as `editdist` does; and `tree-matmul`.
+Against the untrusted C on one thread, the module is 1.4 times faster on `tree-radix`. It is 1.2 to 2.1 times slower on `mandelbrot`, `symreg`, `queens`, `tree-bitonic` and `lexer`, 5 times slower on `merkle`, 13 on `gameoflife`, 15 on `editdist` and 59 on `kmeans`. On 4 threads the untrusted C is 1.8 to 5.6 times faster than on one. The 5.6 is `gameoflife`, and 4 cores cannot give it: the times have that much noise. Against the untrusted JS, the module is faster on 7 benchmarks and slower on `merkle`, `gameoflife` and `kmeans`. Each benchmark also has a C program that a person wrote (`main.c`); none was measured. Seven benchmarks were not tried, to keep the measurement short: `nbody` and `raytrace`, which use `F32`; `bfs`, `hashmap`, `histogram` and `terrain`, which use arrays, as `editdist` does; and `tree-matmul`.
 
 On the programs of `src/Compiler/bench/progs/`, which work on bytes and were measured at the same time, the module is ahead of the untrusted C, on its 4 threads, on 6 of 8: 86 times on `word`, 11 on `sort`, 10 on `text`, 6.8 on `tree`, 1.7 on `deep` and 1.3 on `inc`. `rev` is equal, and on `count` the C is 2.7 times faster. The untrusted compiler does not keep a `Word(8n)` in a machine word, and the backend does.
 
@@ -307,16 +313,15 @@ How it was measured: each benchmark got a `main` of README 1.3 that does not rea
 
 - [ ] **Profile `kmeans`,** and then `gameoflife`, in the module. Why `kmeans` is so far behind is not known. Single `U32` operations are not the cause: 2,000,000 rounds of a loop with one add, mul, xor, shift, div or mod take 5 to 9 ms in the module.
 - [ ] **Measure the C that a person wrote:** the `main.c` of each benchmark, at the sizes of the table.
-- [ ] **Calls on the machine's stack.** The owner said yes to the full version. Written by hand: 2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore; an estimate of 8 to 13% of a compile; modules 10 to 15% larger (estimate). Find out first why JavaScriptCore gains less. The law `layout` has only 128 words of room. (`handover/stack.md`)
+- [ ] **Calls on the machine's stack: not now.** Measured on 2026-12-25 in a form that keeps the frames in memory for the collector, and uses the machine's stack only to come back from a call. The compiler: 3% slower in bun, 1% faster in node. `queens`: 24% and 7% slower. `fib`: 19% slower in bun, 28% faster in node. Modules 16% larger. The full version, with no frames in memory, was only written by hand (2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore). It needs a collector that finds pointers without those frames.
 - [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
-- [ ] **Arrays.** Left: see "What is left of item 1" in section 1.
 - [ ] **The longest pause** is one full collection. Each module has the collector that the backend has. The only number is from the backend in a session: one collection moves 5.5 million words, in the most expensive edit of a book of 11,690 defs. No time is known for a module. No design yet.
 - [ ] **Floats and SIMD.** A program with `F32` compiles, and gives wrong numbers with no warning. `bend -o` writes each operation of `F32` that Base leaves to the machine (`F32.add`, `F32.mul`, `U32.to_f32` and others) as an opaque def whose body is 0, and the backend does what the book says. So `raytrace` at its small size gives 0, where the right checksum is 402971, and `nbody` gives a wrong one too. The backend does not refuse such a program (the owner, 2026-12-25). Until floats work, the benchmarks leave both out (`src/Compiler/bench/real.ts`).
 - More ideas for the speed of a module are under "Tentative": loops that build a list in order.
 
 ### Backend: native code, threads and the GPU
 
-The owner moved this step up from the end of the plan. It belongs to the speed of compiled programs: a module has one thread and no GPU. Its place is point 4 of 1.5. The text of the step is from before PR #12 and keeps the words of its time.
+The owner moved this step up from the end of the plan. It belongs to the speed of compiled programs: a module has one thread and no GPU. Its place is point 3 of 1.5. The text of the step is from before PR #12 and keeps the words of its time.
 
 - **Step 9 (100% Proven Composite Native + GPU Backend — Zero Unproven Targets):**
   - **Formalized GPU (`src/Spirv/` + `src/Ptx/`):** formalize pure data-parallel subsets of **SPIR-V** (universal GPU target across Vulkan / Metal / DX12 / WebGPU — NVIDIA, AMD, Intel, Apple Silicon) and **PTX** (NVIDIA's CUDA ISA, backed by NVIDIA Research's formal PTX memory model, for direct CUDA execution with zero Vulkan translation) in Bend2 (disjoint buffers indexed by invocation/thread ID, zero locks/races — much smaller than `src/Wasm/`) and prove the same 4 `README.md` 2.5 laws for `on simt(gpu):` kernels. Large buffers stay GPU-resident behind opaque `GpuBuf` handles across `Do` turns to avoid copy overhead.
@@ -330,7 +335,8 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 - [ ] **Start from a saved session.** The idea: a host keeps a saved session for each project, restores it, and sends only the defs that differ. A restore took 0.09 s for the backend's own book, where its first compile took 2.1 to 2.4 s. `src/Session/host.ts` can save and restore a session; what is left is to keep one for each project. The laws allow any requests before a compile, so this needs no new law. That a restored session goes on as before is tested, not proven.
 - [ ] **A store of what the optimizer made, by content,** that can ship with the standard library. A first compile of known defs is then a lookup.
 - [ ] **One book on several cores.** Most of a first compile is work on one def at a time; two measurements put that share at 81% and at about half. Estimate: 2 to 3.4 times.
-- [ ] **Names as numbers.** Give each name a number once and compare numbers. Large, because proofs use names as keys. Short names inside the backend gave an upper bound of 11 to 22%. The table of names as trees gave 1.4 to 3.2%, and 2.7 times for a def with 500 rows. (`handover/prims.md`, `handover/optimizer.md`)
+- [ ] **Names as numbers.** Not a large gain in the backend alone: all work on names is 10.9% of a compile, 27% of an edit and 28% of what the solver keeps (counts of instructions, 2026-12-25). The best prototype, short names made from the hash, saves 10.5% of a compile and up to 24% of an edit, but its module differs, and its proof must say that no meaning depends on a name. The number must come from the name itself and not from the order in which names arrive, because of `incremental_equals_fresh`. Do it once for all parts, with the store (1.1).
+- [ ] **An edit compares all functions of the runtime again** (`Homes.patches`, `Parts.same` in `src/Compiler/Link/impl.bend`), and they never change: 6.6% of a small edit.
 - [ ] **Update in place** the backend's own tables.
 - [ ] **The backend's own tables as flat memory,** and **a reader that makes no cell for each byte of input** (a twin that is proven equal to the pinned reader). SIMD has nothing to work on until text is flat.
 - [ ] **Specialize the backend's own loops** for their known arguments (see "Loops with known arguments").
@@ -340,7 +346,7 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 ### Backend: other tasks with a decision or a design
 
 - [ ] **Scale: the memory of a session after an edit that makes nearly all sides again.** A session of 11,690 defs holds 673 MiB after its first compile, and 1,009 MiB after two such edits. A WASM memory never gets smaller, and it ends at 4 GiB: by a straight line that is about 70,000 small defs after a first compile, and about 47,000 after such edits. The second collector patch (`b42a1d4`: the old space may grow by half before its next large collection) gives 152 MiB of the rise. It saves about 7% of the time of each of those edits, which is 0.6 s of the 15.3 s that the 200 edits take, and nothing that shows elsewhere (one run each). The other 184 MiB come without it; where they come from is not known. Take the rule out or put a limit on it, and find the rest. A saved session has 558 MiB with the rule and 481 without. The owner kept the patch in PR #12 and put this task next; the queue is newer.
-- [ ] **Lists of bytes as cells of 7 bytes and a link.** Prototype: a compile takes 23% less time, a load 44% less, the memory is half, and the hash of the input is 8 to 16 times faster. An address and a count over shared blocks is ruled out by a counterexample: either the memory law becomes false, or a collection writes more than it reserved. Two losses are open: programs that make short texts and drop them, and 4 KB more runtime in each module. (`handover/bytes.md`)
+- [ ] **Lists of bytes.** In progress: one word holds 1 to 3 bytes, and the end of the list or the address of the word with the rest. A byte takes 2.7 bytes of memory where it took 16. The prototype against the tree without it, in ms: `rev` 295 to 94, `sort` 332 to 196, `deep` 163 to 86, `inc` 158 to 82, `tree` 742 to 598; the compiler about 5% faster, which is about the noise, and its module 9% larger. Cells of 7 bytes and a link were the first design. An address and a count over shared blocks is ruled out by a counterexample: either the memory law becomes false, or a collection writes more than it reserved.
 - [ ] **The binary's book in the order of the names.** The owner said yes. Then `src/main.wasm` depends on the backend's code alone, and a change of proofs never changes it. That holds as long as `src/main.bend` imports `Compiler/impl.bend` first, because Bend numbers the copies of a def as it meets them. The fingerprint of `prune_gives` changes. (`handover/prune.md`)
 - [ ] **Scale: an edit of a def that nearly all others use** makes them all again: 7,688 sides and 5.4 to 8.7 s in a book of 11,690 defs, which is as long as its first compile. No law covers it, because the group is touched.
 - [ ] **Edits.** A median edit takes 2 to 11 ms, and 95 of 100 edits take at most 0.11 s. The optimizer on the one edited def is about half of a median edit, and names 13 to 15%. To measure edits: `bun src/Compiler/bench/edits.ts COMPILER.wasm`, where `COMPILER.wasm` is a binary of the backend (`src/main.wasm` when it is left out); compile each server with the backend of its own tree; give the sum of the edits beside the median; use more than 20 different defs. (`handover/edits.md`, `handover/engine.md`)
@@ -419,8 +425,9 @@ The notes are on that branch, in `handover/`. Read the note before you start a t
 
 Ideas without a decision. Each needs a measurement, or a second one, before any proof.
 
-- The collector packs byte cells while it copies them: -10.8% of a compile in a prototype. It needs the cells of 7 bytes first. (`handover/runtime.md`)
+- The collector packs byte cells while it copies them: -10.8% of a compile in a prototype. It needs the lists of bytes first. (`handover/runtime.md`)
 - An address and a count for a text that no other list shares, as a later form of the lists of bytes. The counterexample above is only against shared blocks. (`handover/bytes/blocks.md`)
+- **The sizes of the collector's areas** (`Layout.main` in `src/Compiler/Runtime/impl.bend`). A nursery of 2 MiB with 8 MiB of slack makes a compile 5 to 9% faster in bun and 1% in node, for 17 MiB more memory. A nursery of 4 MiB does the same, and most small programs get 3 to 10% slower. More slack alone gives nothing. The second size of each program was not measured.
 - Branch hints: two measurements disagree. `fix` in the code generator: modules 1.0% smaller. (`handover/stack.md`, `handover/emit.md`)
 - In the optimizer: a pair of the two parts of one name as that name (-3.1%, the prototype is not exact); the hash of a template computed once (-0.4%); a smaller look for loops (it costs 80 KB of the module); `Body.limit` 20 or 24 (a faster compile, slower code); the hash of the code after a call, which is quadratic only for many equal calls in a row. (`handover/drive.md`, `handover/optimizer.md`)
 - Loops that build a list in order, such as map: a loop that fills the tail later could give 3 to 4 times (estimate).
