@@ -14,7 +14,7 @@ import ./proofs/typed_data.bend as TD
 # Laws as rewrites of a program
 # =============================
 #
-# A rule is a law that the user proved, slow(x1 .. xn) == b. Here any call of slow in a book may
+# A rule is a law that the user proved, slow(x1 .. xn) == b or b == slow(x1 .. xn). Here any call of slow in a book may
 # become b at the arguments of the call, or stay: es is ds with some calls swapped. es needs no
 # type, and has none in general: slow(x) and fast(x) are equal by a proof, and a type that names
 # one of them does not convert with the same type at the other.
@@ -32,10 +32,19 @@ import ./proofs/typed_data.bend as TD
 type Bind is Data:
   Bind{r: Bk.Quan, q: Bk.Quan, D: Bk.Term}
 
-# slow is the def k, and the law is the def n: for all the arguments bs, k(x1 .. xn) == b : A.
-# In b, A and R, the type of what slow gives, the last argument is the variable 0
+# slow is the def k, and the law is the def n: for all the arguments bs, k(x1 .. xn) == b : A when
+# first, and else b == k(x1 .. xn) : A. R is the type of what slow gives. In b, A and R, the last
+# argument is the variable 0
 type Rule is Data:
-  Rule{k: List<&2, Word(8n)>, n: List<&2, Word(8n)>, bs: List<&2, Bind>, b: Bk.Term, A: Bk.Term, R: Bk.Term}
+  Rule{first: Bool, k: List<&2, Word(8n)>, n: List<&2, Word(8n)>, bs: List<&2, Bind>, b: Bk.Term, A: Bk.Term, R: Bk.Term}
+
+# the equation of slow and b, with slow on the left when first
+def Rule.equation(first: Bool, slow: Bk.Term, b: Bk.Term, A: Bk.Term) -> Bk.Term:
+  match first:
+    case True{}:
+      Bk.Term.Eql{slow, b, A}
+    case False{}:
+      Bk.Term.Eql{b, slow, A}
 
 # the variables of the arguments bs, as arguments of slow
 def Binds.args(bs: List<&2, Bind>) -> List<&2, Ev.Arg>:
@@ -82,13 +91,14 @@ def Has(ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>, T: Bk.Term) -> Data:
   Sigma<&2, &2, List<&2, Word(8n)>, n => Sigma<&2, &2, Bk.Term, v => Sigma<&2, &2, Bool, o =>
     {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}>>>
 
-# the book ds has slow and the law, and b is live: it uses no argument more than slow may
+# the book ds has slow and the law, and b is live: it uses no argument more than slow may. The law
+# states its equation at the type of what slow gives: at a wider one b may not go where slow does
 def Rule.Holds(+ds: List<&2, Bk.Def>, r: Rule) -> Data:
   match r:
-    case Rule{+k, +n, +bs, +b, +A, +R}:
+    case Rule{+first, +k, +n, +bs, +b, +A, +R}:
       Sigma<&2, &2, Has(ds, k, Binds.fun(bs, R)), _ =>
-        Sigma<&2, &2, Has(ds, n, Binds.law(bs, Bk.Term.Eql{Ev.Term.spine(Binds.args(bs), Bk.Term.Ref{k}), b, A})), _ =>
-          Sigma<&2, &2, {Binds.fit(bs) == True{} : Bool}, _ => {Cl.Term.is_live(ds, Binds.lam(bs, b)) == True{} : Bool}>>>
+        Sigma<&2, &2, Has(ds, n, Binds.law(bs, Rule.equation(first, Ev.Term.spine(Binds.args(bs), Bk.Term.Ref{k}), b, A))), _ =>
+          Sigma<&2, &2, TD.ConvD<ds, A, R>, _ => Sigma<&2, &2, {Binds.fit(bs) == True{} : Bool}, _ => {Cl.Term.is_live(ds, Binds.lam(bs, b)) == True{} : Bool}>>>>
 
 def Rules.Hold(+ds: List<&2, Bk.Def>, rs: List<&2, Rule>) -> Data:
   match rs:
@@ -148,6 +158,7 @@ def Term.is_type(t: Bk.Term) -> Bool:
 type Swap<-rs: List<&2, Rule>, -t: Bk.Term, -u: Bk.Term> is Data:
   Swap.rule{
     i: Nat,
+    first: Bool,
     k: List<&2, Word(8n)>,
     n: List<&2, Word(8n)>,
     bs: List<&2, Bind>,
@@ -155,12 +166,12 @@ type Swap<-rs: List<&2, Rule>, -t: Bk.Term, -u: Bk.Term> is Data:
     A: Bk.Term,
     R: Bk.Term,
     xs: List<&2, Ev.Arg>,
-    at: {Rules.at(rs, i) == Some{Rule{k, n, bs, b, A, R}} : Maybe<&2, Rule>},
+    at: {Rules.at(rs, i) == Some{Rule{first, k, n, bs, b, A, R}} : Maybe<&2, Rule>},
     full: {Binds.take(bs, xs) == True{} : Bool},
     et: {t == Ev.Term.spine(xs, Bk.Term.Ref{k}) : Bk.Term},
     s: Swap<rs, Ev.Term.subst(b, Args.env(xs, Nil{}), 0n), u>
   }
-  Swap.type{ht: {Term.is_type(t) == True{} : Bool}, hu: {Term.is_type(u) == True{} : Bool}}
+  Swap.type{a: Bk.Term, b: Bk.Term, ha: {Term.is_type(a) == True{} : Bool}, hb: {Term.is_type(b) == True{} : Bool}, et: {t == a : Bk.Term}, eu: {u == b : Bk.Term}}
   Swap.var{i: Nat, et: {t == Bk.Term.Var{i} : Bk.Term}, eu: {u == Bk.Term.Var{i} : Bk.Term}}
   Swap.ref{k: List<&2, Word(8n)>, et: {t == Bk.Term.Ref{k} : Bk.Term}, eu: {u == Bk.Term.Ref{k} : Bk.Term}}
   Swap.lab{k: List<&2, Word(8n)>, et: {t == Bk.Term.Lab{k} : Bk.Term}, eu: {u == Bk.Term.Lab{k} : Bk.Term}}
@@ -259,7 +270,9 @@ def Claim.same_run() -> Type:
 # ---------------------
 #
 # In the forms that the laws of the compiler (src/Compiler/spec.bend) ask of a book. Program.start
-# is one term for both books.
+# is one term for both books. What the compiler must give besides Swapped: that the start term is
+# live in both books, and that it is typed. main takes the bytes of the input, so the type of main
+# must say so; the check of the book gives that main has its type.
 
 def Gives(-ds: List<&2, Bk.Def>, -i: List<&2, Word(8n)>, -o: List<&2, Word(8n)>) -> Type:
   Sigma<Nat, n => {Pg.Program.result(ds, Ev.Eval.steps(n, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>
@@ -279,7 +292,8 @@ def Turn.after(st: Maybe<&2, Ss.Session.Step>, next: @k: Bk.Term -> Data) -> Dat
     case _:
       Unit
 
-# each turn of the session from t on the answers rs starts from a typed term
+# each turn of the session from t on the answers rs starts from a typed term: the type of main must
+# say that what a turn hands on takes the bytes of an answer
 def Turns.Typed(+ds: List<&2, Bk.Def>, rs: List<&2, List<&2, Word(8n)>>, +t: Bk.Term) -> Data:
   match rs:
     case Nil{}:
