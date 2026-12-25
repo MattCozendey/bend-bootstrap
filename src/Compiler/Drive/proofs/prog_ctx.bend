@@ -17,6 +17,7 @@ import ../../Prims/impl.bend as Pm
 import ../../Native/impl.bend as Nt
 import ../../Face/impl.bend as Fc
 import ../../Build/impl.bend as Bd
+import ../../Build/proofs/scope_run.bend as Srn
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -119,6 +120,7 @@ def go.ok(n: Nat, js: List<&2, List<&2, Word(8n)>>, +r: Bd.Scope, +ds: List<&2, 
 
 # what a scope says is true
 def scope.ok(+js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> True.of(Bd.Scope.infos(Bd.Scope.of(js, S.Defs.ifaces(ds))), ds):
+  %Equal.sym(Bd.Scope, Bd.Scope.of(js, S.Defs.ifaces(ds)), Srn.Of(js, S.Defs.ifaces(ds)), Srn.of.is(js, S.Defs.ifaces(ds))) : True.of(Bd.Scope.infos(_), ds)
   go.ok(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room()), js, Bd.Scope.empty(), ds, +k => Unit{})
 
 # The law
