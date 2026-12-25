@@ -230,9 +230,16 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 
 - **The proof in Bend:** `Law.Def` and `Law.Book` of `src/Solver/Core/laws.bend`, unchanged. The statement of each part is in `src/Solver/Core/proofs/`; the parts are proven side by side. In progress.
 - **The proof in Lean:** `found_def` and `found_book` of `src/Solver/scripts/Laws.lean`, unchanged. In progress, from the Bend copy of the theory to the kernel's.
-- **In the backend:** the module holds the solver, the server asks it, and a def that it finds gives its facts to the compile (item 8). An added entry does this, so the frozen laws stay as they are. After that, a proven law is a rewrite.
+- **In the backend:** the solver is a module of its own beside the one of the compiler, and the proven compiler makes it, since `found_def` and `found_book` are about such a module. The host asks it, and a def that it finds gives its facts to the compile (item 8). An added entry does this, so the frozen laws stay as they are. After that, a proven law is a rewrite.
 
-The proof has found one hole so far: with 262,144 variables in scope, the count of uses wrote over the count of the first variable, and a def that used a linear value twice was found.
+**What the proof found so far,** each one closed in the code:
+
+- A closed term of the empty enum was found, in a book of 8 defs that the kernel refuses. A run of successors was checked once for all, also where the type of the last part of the pair names the field, and so differs at each successor.
+- With 262,144 variables in scope, the count of uses wrote over the count of the first variable, so a linear value could be used twice.
+- A question before the whole book was there, and then the rest of the book, let a check write over the rows of the book.
+- After 2^31 checks in one session, old entries of the tables would count as new.
+
+**`Law.Book` needs other words, and the owner's word for them.** Its premise is a function that gives the answer for each index, and Bend lets a proof use a function once, so only for one index. The same premise as a list of the answers means the same and can be used. `Law.Book` stays as it is; the version with the list is proven beside it under its own name. The Lean statements do not change.
 
 **The order:**
 
