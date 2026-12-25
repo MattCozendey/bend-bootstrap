@@ -19,6 +19,7 @@ import ./walk_homes.bend as H
 import ./walk_bare.bend as B
 import ./walk_names.bend as N
 import ./walk_sel.bend as S
+import ../../Flow/spec.bend as Fs
 
 def Atom.has(a: Fl.Atom, +s: Nt.Side, +k: N.Name()) -> Bool:
   S.Atom.has(a, s, k)
@@ -341,3 +342,34 @@ def open.bare(b: Bool, +bs: List<&2, Fl.Block>, h: H.True(B.Blocks.are_bare(bs))
 # FACT
 def home.bare(+bs: List<&2, Fl.Block>, h: H.True(B.Blocks.are_bare(bs))) -> H.True(B.Blocks.are_bare(Sl.Home.blocks(bs))):
   open.bare(Sl.Blocks.are_open(bs), bs, h)
+
+# The homes of joined blocks
+# --------------------------
+
+def go.of(bs: List<&2, Fl.Block>, +g: Nt.Home, +all: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +e: H.True(Fs.Blocks.are_of(bs, h, u))) -> H.True(Fs.Blocks.are_of(Sl.Blocks.join.go(bs, g, all), h, u)):
+  match bs:
+    case Nil{}:
+      e
+    case Con{Fl.Block{+f, +w, +n, +c}, +rest}:
+      +b = {Fl.Block{f, w, n, c} : Fl.Block}
+      H.and.i(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(Sl.Blocks.join.go(rest, g, all), h, 1n+u), K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), e),
+        go.of(rest, g, all, h, 1n+u, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), e)))
+
+def fit.of(fit: Bool, -js: List<&2, Fl.Block>, -bs: List<&2, Fl.Block>, -h: Nt.Home, -u: Nat, g: H.True(Fs.Blocks.are_of(js, h, u)), e: H.True(Fs.Blocks.are_of(bs, h, u))) -> H.True(Fs.Blocks.are_of(Sl.Joined.if(fit, js, bs), h, u)):
+  match fit:
+    case True{}:
+      g
+    case False{}:
+      e
+
+def open.of(b: Bool, +bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +e: H.True(Fs.Blocks.are_of(bs, h, u))) -> H.True(Fs.Blocks.are_of(Sl.Open.blocks(b, bs), h, u)):
+  match b:
+    case True{}:
+      +js = Sl.Blocks.join(bs)
+      fit.of(Sl.Blocks.fit(js), js, bs, h, u, go.of(bs, Sl.Blocks.home(bs), bs, h, u, e), e)
+    case False{}:
+      e
+
+# FACT: no function of the home h is one of another home
+def home.apart(+bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +s: Nt.Side, +k: N.Name(), +e: H.True(Fs.Blocks.are_of(bs, h, u)), +ne: {Nt.Home.is_eq(h, Nt.Home.def{s, k}) == False{} : Bool}) -> N.Funs.apart(Sl.Home.funs(bs), s, k):
+  S.sel.apart(Sl.Home.blocks(bs), h, u, s, k, open.of(Sl.Blocks.are_open(bs), bs, h, u, e), ne)

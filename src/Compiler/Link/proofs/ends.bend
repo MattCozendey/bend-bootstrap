@@ -26,24 +26,28 @@ def Labels() -> Data:
 # Blocks
 # ------
 
-# blocks of one result, after which nothing comes
+# blocks, and loops, after which nothing comes
+def Block(+b: Ex.Wasm.Label) -> Data:
+  Sigma<&2, &2, Nat, q => Sigma<&2, &2, Maybe<&2, List<&2, Sx.Wasm.Instr>>, m => Sigma<&2, &2, Nat, h => {b == Ex.Wasm.Label{q, m, Nil{}, h, Nil{}} : Ex.Wasm.Label}>>>
+
 def Blocks(bs: Labels()) -> Data:
   match bs:
     case Nil{}:
       Unit
     case Con{+b, rest}:
-      K.P2(Sigma<&2, &2, Nat, h => {b == Ex.Wasm.Label{1n, None{}, Nil{}, h, Nil{}} : Ex.Wasm.Label}>, Blocks(rest))
+      K.P2(Block(b), Blocks(rest))
 
 def Depth(bs: Labels()) -> Nat:
   List.length(&2, Ex.Wasm.Label, bs)
 
-def last.block(+b: Ex.Wasm.Label, +rest: Labels(), +fx: Ex.Wasm.Fixed, +callers: Do.Frames(), +cs: Do.Asks(), +v: Sx.Wasm.Value, +st: Pc.Values(), +ls: Pc.Values(), +s: Ex.Wasm.Store, h: Sigma<&2, &2, Nat, h => {b == Ex.Wasm.Label{1n, None{}, Nil{}, h, Nil{}} : Ex.Wasm.Label}>,
+def last.block(+b: Ex.Wasm.Label, +rest: Labels(), +fx: Ex.Wasm.Fixed, +callers: Do.Frames(), +cs: Do.Asks(), +v: Sx.Wasm.Value, +st: Pc.Values(), +ls: Pc.Values(), +s: Ex.Wasm.Store, h: Block(b),
   g: R.Goes(fx, S.At(S.Env{rest, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 1n+Depth(rest), 0n)) ->
   R.Goes(fx, S.At(S.Env{Con{b, rest}, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 2n+Depth(rest), 0n):
-  (+q, e) = h
-  %Equal.sym(Ex.Wasm.Label, b, Ex.Wasm.Label{1n, None{}, Nil{}, q, Nil{}}, e) : R.Goes(fx, S.At(S.Env{Con{_, rest}, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 2n+Depth(rest), 0n)
-  +en = {S.Env{rest, 1n, callers, cs} : S.Env}
-  R.then(fx, S.At(S.Env.in(en, 1n, Nil{}, q), Nil{}, Con{v, st}, ls, s), S.At(en, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 1n+Depth(rest), 0n, S.end(fx, en, 1n, q, Nil{}, Con{v, st}, ls, s), g)
+  (+q, h1) = h
+  (+m, h2) = h1
+  (+u, e) = h2
+  %Equal.sym(Ex.Wasm.Label, b, Ex.Wasm.Label{q, m, Nil{}, u, Nil{}}, e) : R.Goes(fx, S.At(S.Env{Con{_, rest}, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 2n+Depth(rest), 0n)
+  R.then(fx, S.At(S.Env{Con{Ex.Wasm.Label{q, m, Nil{}, u, Nil{}}, rest}, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), S.At(S.Env{rest, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 1n+Depth(rest), 0n, {==}, g)
 
 # the word v at the end is what the caller gets
 def last(bs: Labels(), +fx: Ex.Wasm.Fixed, +callers: Do.Frames(), +cs: Do.Asks(), +v: Sx.Wasm.Value, +st: Pc.Values(), +ls: Pc.Values(), +s: Ex.Wasm.Store, h: Blocks(bs)) ->

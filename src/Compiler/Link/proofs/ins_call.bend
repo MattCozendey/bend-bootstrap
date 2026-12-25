@@ -41,7 +41,7 @@ import ./called.bend as Cl
 # bounds of the calls
 def Calls(-p: Nat, -fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -fs: List<&2, Nt.Fun>, -ds: List<&2, Nat>) -> Kind(&1):
   @+f: Nt.Fn -> @+k0: Nat -> @+c: Nt.Ins -> @+us: Sa.Wds() -> @+xs: Pc.Els() -> @+s: Nt.State -> @+gl: Pc.Values() -> @+mem: Ms.Two -> @+fr: Do.Frames() -> @+cs: Do.Asks() ->
-    Wl.Here(Nt.Fun{f, k0, c}, fx, o, n, fs, ds) -> Ie.Row(n, us, xs) -> {Sa.Len(us) == k0 : Nat} -> Do.Glob(fx, n, gl, mem, s) -> {Nat.is_le(Nat.add(Nt.Fn.depth(f, ds), 1n+List.length(&2, Ex.Wasm.Frame, fr)), Pg.Program.frames()) == True{} : Bool} ->
+    {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, k0, c}} : Maybe<&2, Nt.Fun>} -> Wl.Here(Nt.Fun{f, k0, c}, fx, o, n, fs, ds) -> Ie.Row(n, us, xs) -> {Sa.Len(us) == k0 : Nat} -> Do.Glob(fx, n, gl, mem, s) -> {Nat.is_le(Nat.add(Nt.Fn.depth(f, ds), 1n+List.length(&2, Ex.Wasm.Frame, fr)), Pg.Program.frames()) == True{} : Bool} ->
     Do.Does(Nt.Ins.run(p, c, us, s, fs), p, fx, S.At(S.Env.top(fr, cs), C.As.code(Wl.Code(Nt.Fun{f, k0, c}, n), Nil{}), Nil{}, Ca.Locals(Ie.Values(xs), F.Locals.types(Wl.Body.ls(Em.Fun.put(Nt.Fun{f, k0, c})))), Do.Store(o, gl, mem, s)),
       Co.Cost(Wl.Code(Nt.Fun{f, k0, c}, n), Wl.Most(p, fs, n)), o, n, fr, cs)
 

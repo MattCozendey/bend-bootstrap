@@ -100,6 +100,19 @@ def Funs.has(fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: Name()) -> Bool:
     case Con{f, rest}:
       Bool.or(Fun.has(f, s, k), Funs.has(rest, s, k))
 
+def Fun.is(f: Nt.Fun, +s: Nt.Side, +k: Name()) -> Bool:
+  match f:
+    case Nt.Fun{f0, _, _}:
+      Fn.is(f0, s, k)
+
+# no function of fs is one of the def k
+def Funs.apart(fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: Name()) -> Data:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{f, rest}:
+      K.P2({Fun.is(f, s, k) == False{} : Bool}, Funs.apart(rest, s, k))
+
 # the instructions of Emit
 def Code.has(xs: List<&2, Em.Instr>, +s: Nt.Side, +k: Name()) -> Bool:
   match xs:
@@ -109,6 +122,8 @@ def Code.has(xs: List<&2, Em.Instr>, +s: Nt.Side, +k: Name()) -> Bool:
       Bool.or(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Code.has(rest, s, k))
     case Con{Em.Instr.jump{f}, rest}:
       Bool.or(Fn.is(f, s, k), Code.has(rest, s, k))
+    case Con{Em.Instr.loop{a}, rest}:
+      Bool.or(Code.has(a, s, k), Code.has(rest, s, k))
     case Con{Em.Instr.if{a, b}, rest}:
       Bool.or(Code.has(a, s, k), Bool.or(Code.has(b, s, k), Code.has(rest, s, k)))
     case Con{_, rest}:

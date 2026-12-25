@@ -69,16 +69,9 @@ def low.type(b: Em.Body, -n: Nu.Nums) -> {F.Fn.type(Lo.Low.fn(b, n)) == Body.t(b
     case Em.Body{_, _, _}:
       {==}
 
-def put.if(r: Em.Seen, -t: U32, -n: U32, -c: Nt.Ins) -> {Body.t(Em.Fun.body(r, t, n, c)) == t : U32}:
-  match r:
-    case Em.Seen{_, True{}}:
-      {==}
-    case Em.Seen{_, False{}}:
-      {==}
-
 # the type of a function of m words
 def put.type(+f: Nt.Fn, +m: Nat, +c: Nt.Ins) -> {Body.t(Em.Fun.put(Nt.Fun{f, m, c})) == Em.Type.words(m) : U32}:
-  put.if(Em.Ins.seen(c, U32.from_nat(m), Em.Seen{0, False{}}), Em.Type.words(m), U32.from_nat(m), c)
+  Equal.cong(Em.Body, U32, b => Body.t(b), Em.Fun.put(Nt.Fun{f, m, c}), Bo.Shape(Bo.IsLoop(f, m, c), Em.Ins.seen(c, U32.from_nat(m), Em.Seen{0, False{}}), f, m, U32.from_nat(m), c), Bo.shape(f, m, c))
 
 def get.type(ss: Ss(), i: Nat, +n: Nu.Nums, +s: Sl.Slot, e: {Sl.At(ss, i) == Some{s} : Maybe<&2, Sl.Slot>}) -> {List.get(&2, U32, F.Fns.types(Sl.Slots.fns(ss, n)), i) == Some{Body.t(Sl.Slot.body(s))} : Maybe<&2, U32>}:
   match ss i:
@@ -120,11 +113,11 @@ def limit.fits() -> {N.fits(32n, 2n+Nt.Fun.limit()) == True{} : Bool}:
   Nh.limit.fits.at(16n)
 
 # the types of a module, as a code sees them
-def types(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> Fi.Types(Ad.Cx{Cn(w, fs, a, r, ns), n, Ad.Lim.none{}}, w):
+def types(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> Fi.Types(Ad.Cx{Cn(w, fs, a, r, ns), n, Ad.Lim.none{}, Nil{}}, w):
   (cn.ts(w, fs, a, r, ns), N.fits.le(32n, 2n+w, 2n+Nt.Fun.limit(), K.le.both(1n+w, 1n+Nt.Fun.limit(), K.le.both(w, Nt.Fun.limit(), h)), limit.fits()))
 
 # x is the number of a function of m words
-def sig(+w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +x: U32, +f: Nt.Fn, +m: Nat, +c: Nt.Ins, ht: Fi.Types(Ad.Cx{Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, Ad.Lim.none{}}, w),
+def sig(+w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +x: U32, +f: Nt.Fn, +m: Nat, +c: Nt.Ins, ht: Fi.Types(Ad.Cx{Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, Ad.Lim.none{}, Nil{}}, w),
   +hm: {Nat.is_lt(m, w) == True{} : Bool}, +e: {Sl.At(ss, U32.to_nat(x)) == Some{Sl.Slot.fun{Nt.Fun{f, m, c}}} : Maybe<&2, Sl.Slot>}) ->
   {V.Cn.sig(Cn(w, Sl.Slots.fns(ss, n), a, r, ns), x) == Some{It.Ty{m, True{}}} : Maybe<&2, It.Ty>}:
   +fs = Sl.Slots.fns(ss, n)
@@ -137,11 +130,11 @@ def sig(+w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +x: U32, +
       : {Vd.Wasm.at(U32, ts, x) == Some{Em.Type.words(m)} : Maybe<&2, U32>}) : {Vd.Wasm.at(U32, ts, x) == Some{Em.Type.words(m)} : Maybe<&2, U32>}}
   %Equal.sym(Maybe<&2, U32>, Vd.Wasm.at(U32, ts, x), Some{Em.Type.words(m)}, q) : {V.Sig.of(Mp.Types(w), _) == Some{It.Ty{m, True{}}} : Maybe<&2, It.Ty>}
   Equal.trans(Maybe<&2, It.Ty>, Vd.Wasm.at(It.Ty, Mp.Types(w), Em.Type.words(m)), V.Cn.type(Cn(w, fs, a, r, ns), Em.Type.words(m)), Some{It.Ty{m, True{}}},
-    Equal.sym(Maybe<&2, It.Ty>, V.Cn.type(Cn(w, fs, a, r, ns), Em.Type.words(m)), Vd.Wasm.at(It.Ty, Mp.Types(w), Em.Type.words(m)), cn.type(w, fs, a, r, ns, Em.Type.words(m))), Fi.type.at(Ad.Cx{Cn(w, fs, a, r, ns), n, Ad.Lim.none{}}, w, m, ht, hm))
+    Equal.sym(Maybe<&2, It.Ty>, V.Cn.type(Cn(w, fs, a, r, ns), Em.Type.words(m)), Vd.Wasm.at(It.Ty, Mp.Types(w), Em.Type.words(m)), cn.type(w, fs, a, r, ns, Em.Type.words(m))), Fi.type.at(Ad.Cx{Cn(w, fs, a, r, ns), n, Ad.Lim.none{}, Nil{}}, w, m, ht, hm))
 
 # the code of a function finds each one of the program
-def placed(fs: List<&2, Nt.Fun>, +w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +ht: Fi.Types(Ad.Cx{Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, Ad.Lim.none{}}, w),
-  h: Sl.Placed(fs, ss, n), +b: {Fi.Below(fs, w) == True{} : Bool}, +l: {N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool}) -> Fi.Funs(fs, Ad.Cx{Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, Ad.Lim.none{}}):
+def placed(fs: List<&2, Nt.Fun>, +w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +ht: Fi.Types(Ad.Cx{Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, Ad.Lim.none{}, Nil{}}, w),
+  h: Sl.Placed(fs, ss, n), +b: {Fi.Below(fs, w) == True{} : Bool}, +l: {N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool}) -> Fi.Funs(fs, Ad.Cx{Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, Ad.Lim.none{}, Nil{}}):
   match fs:
     case Nil{}:
       Unit{}
@@ -181,11 +174,11 @@ def all.at(gs: List<&2, Nt.Fun>, i: Nat, +d: Nt.Fun, +fs: List<&2, Nt.Fun>, +ds:
 # the code of alloc and run
 def alloc.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, h: {V.Cn.sig(Cn(w, fs, a, r, ns), U32.from_nat(Rt.Rt.alloc())) == Some{It.Ty{1n, True{}}} : Maybe<&2, It.Ty>}) -> Bo.Fine(Lo.Low.fn(Md.Export.alloc(), n), Cn(w, fs, a, r, ns)):
   ((%Equal.sym(Maybe<&2, It.Ty>, V.Cn.sig(Cn(w, fs, a, r, ns), U32.from_nat(Rt.Rt.alloc())), Some{It.Ty{1n, True{}}}, h) :
-      {Bool.and(T.Ends.one(T.Call.typed(_, [True{}], us => T.As.typed([C.As.op{C.Op.wrap{}}], Cn(w, fs, a, r, ns), False{}, us)), False{}), True{}) == True{} : Bool}; {==} : {Mv.Fn.valid(Lo.Low.fn(Md.Export.alloc(), n), Cn(w, fs, a, r, ns)) == True{} : Bool}), {==})
+      {Bool.and(T.Ends.one(T.Call.typed(_, [True{}], us => T.As.typed([C.As.op{C.Op.wrap{}}], Cn(w, fs, a, r, ns), False{}, [[It.Width.type(False{})]], us)), False{}), True{}) == True{} : Bool}; {==} : {Mv.Fn.valid(Lo.Low.fn(Md.Export.alloc(), n), Cn(w, fs, a, r, ns)) == True{} : Bool}), {==})
 
 def run.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, h: {V.Cn.sig(Cn(w, fs, a, r, ns), U32.from_nat(Rt.Rt.run())) == Some{It.Ty{2n, True{}}} : Maybe<&2, It.Ty>}) -> Bo.Fine(Lo.Low.fn(Md.Export.run(), n), Cn(w, fs, a, r, ns)):
   ((%Equal.sym(Maybe<&2, It.Ty>, V.Cn.sig(Cn(w, fs, a, r, ns), U32.from_nat(Rt.Rt.run())), Some{It.Ty{2n, True{}}}, h) :
-      {Bool.and(T.Ends.one(T.Call.typed(_, [True{}, True{}], us => T.As.typed([C.As.op{C.Op.wrap{}}], Cn(w, fs, a, r, ns), False{}, us)), False{}), True{}) == True{} : Bool}; {==} : {Mv.Fn.valid(Lo.Low.fn(Md.Export.run(), n), Cn(w, fs, a, r, ns)) == True{} : Bool}), {==})
+      {Bool.and(T.Ends.one(T.Call.typed(_, [True{}, True{}], us => T.As.typed([C.As.op{C.Op.wrap{}}], Cn(w, fs, a, r, ns), False{}, [[It.Width.type(False{})]], us)), False{}), True{}) == True{} : Bool}; {==} : {Mv.Fn.valid(Lo.Low.fn(Md.Export.run(), n), Cn(w, fs, a, r, ns)) == True{} : Bool}), {==})
 
 # the code of save and load names no function
 def save.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums) -> Bo.Fine(Lo.Low.fn(Md.Export.save(), n), Cn(w, fs, a, r, ns)):

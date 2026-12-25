@@ -7,15 +7,13 @@ import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
-import ../../Select/impl.bend as Sl
-import ../../Object/impl.bend as Ob
 import ../impl.bend as Fa
+import ./bare.bend as Ba
 import ./bytes.bend as By
-import ./plain.bend as Pl
 
-# the load of the functions of some blocks: m + 7 for one of m bytes
+# the load of the functions of some blocks: m + 7 for one of m bytes, which has no loop
 def Blocks.load(bs: List<&2, Fl.Block>) -> Nat:
-  Pl.Obj.load(Ob.Obj.of(Sl.Blocks.each(bs)))
+  Ba.Load(bs)
 
 # The main block of a def
 # -----------------------

@@ -11,6 +11,7 @@ import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ../../Naive/impl.bend as Nv
 import ../../Drive/impl.bend as Dr
 import ../../Drive/proofs/prog_homes.bend as Hm
 import ../../Drive/proofs/prog_whole.bend as W
@@ -234,29 +235,36 @@ def within.of(gs: List<&2, Nt.Home>, +hs: List<&2, Nt.Home>, +qs: List<&2, H.Ite
     case Con{Nt.Home.rt{}, +rest}:
       within.of(rest, hs, qs, n, ds, m, c)
 
-# what blocks name, their object names
-def blocks.named(gs: List<&2, Nt.Home>, +bs: List<&2, Fl.Block>, +b: H.True(B.Blocks.are_bare(bs)), q: S.Sub(gs, Bp.Blocks.homes(bs))) -> Named.in(gs, Ob.Obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), Nil{})):
+def named.if(own: Bool, +h: Nt.Home, +bs: List<&2, Fl.Block>, +s: Nt.Side, +k: List<&2, Word(8n)>, +o: H.True(Fs.Blocks.are_of(bs, h, 0n)), +e: {Nt.Home.is_eq(h, Nt.Home.def{s, k}) == own : Bool}, x: H.True(N.Funs.has(Sl.Home.funs(bs), s, k))) -> H.True(Bool.or(own, Bp.Homes.has(Ob.Obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), Nil{}), Nt.Home.def{s, k}))):
+  match own:
+    case True{}:
+      {==}
+    case False{}:
+      Wo.obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), s, k, Wo.funs.has(Sl.Home.funs(bs), Ob.Obj.empty(), s, k, H.or.l(N.Funs.has(Sl.Home.funs(bs), s, k), Wo.Obj.has(Ob.Obj.empty(), s, k), x), Jn.home.apart(bs, h, 0n, s, k, o, e)))
+
+# what the blocks of the home h name, their object names, but for h
+def blocks.named(gs: List<&2, Nt.Home>, +h: Nt.Home, +bs: List<&2, Fl.Block>, +b: H.True(B.Blocks.are_bare(bs)), +o: H.True(Fs.Blocks.are_of(bs, h, 0n)), q: S.Sub(gs, Bp.Blocks.homes(bs))) -> Named.in(gs, Con{h, Ob.Obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), Nil{})}):
   match gs:
     case Nil{}:
       Unit{}
     case Con{Nt.Home.def{+s, +k}, +rest}:
       (x, y) = q
-      (Wo.obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), s, k, Wo.funs.has(Sl.Home.funs(bs), Ob.Obj.empty(), s, k, H.or.l(N.Funs.has(Sl.Home.funs(bs), s, k), Wo.Obj.has(Ob.Obj.empty(), s, k), Jn.obj.has(bs, s, k, b, x)))), blocks.named(rest, bs, b, y))
+      (named.if(Nt.Home.is_eq(h, Nt.Home.def{s, k}), h, bs, s, k, o, {==}, Jn.obj.has(bs, s, k, b, x)), blocks.named(rest, h, bs, b, o, y))
     case Con{Nt.Home.rt{}, +rest}:
       (_, y) = q
-      blocks.named(rest, bs, b, y)
+      blocks.named(rest, h, bs, b, o, y)
 
 # the same for the blocks that start the program: rt has the functions of the runtime
-def start.named(gs: List<&2, Nt.Home>, +rt: Ob.Obj, +bs: List<&2, Fl.Block>, +b: H.True(B.Blocks.are_bare(bs)), q: S.Sub(gs, Bp.Blocks.homes(bs))) -> Named.in(gs, Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(bs)), Nil{})):
+def start.named(gs: List<&2, Nt.Home>, +rt: Ob.Obj, +bs: List<&2, Fl.Block>, +b: H.True(B.Blocks.are_bare(bs)), +o: H.True(Fs.Blocks.are_of(bs, Nt.Home.rt{}, Fs.Prog.start())), q: S.Sub(gs, Bp.Blocks.homes(bs))) -> Named.in(gs, Ob.Obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(bs)), Nil{})):
   match gs:
     case Nil{}:
       Unit{}
     case Con{Nt.Home.def{+s, +k}, +rest}:
       (x, y) = q
-      (Wo.obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(bs)), s, k, Wo.with.start(rt, Sl.Home.funs(bs), s, k, Jn.obj.has(bs, s, k, b, x))), start.named(rest, rt, bs, b, y))
+      (Wo.obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(bs)), s, k, Wo.with.start(rt, Sl.Home.funs(bs), s, k, Jn.obj.has(bs, s, k, b, x), Jn.home.apart(bs, Nt.Home.rt{}, Fs.Prog.start(), s, k, o, {==}))), start.named(rest, rt, bs, b, o, y))
     case Con{Nt.Home.rt{}, +rest}:
       (_, y) = q
-      start.named(rest, rt, bs, b, y)
+      start.named(rest, rt, bs, b, o, y)
 
 # the blocks bs name only homes that the program has. hs: what their object names
 def blocks.within(+bs: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +qs: List<&2, H.Item>, +n: Nat, +ds: List<&2, Bk.Def>, m: Named.in(Bp.Blocks.homes(bs), hs), c: S.Covers(hs, Nil{}, Nil{}, qs, g => The.obj(n, ds, g))) -> H.True(Hm.Blocks.in(bs, Bd.Defs.of(ds), Parts(qs, n, ds))):
@@ -277,22 +285,54 @@ def in.app(xs: List<&2, Fl.Block>, +ys: List<&2, Fl.Block>, +t: Nm.Trie<Bk.Def>,
     case Con{Fl.Block{+f, +w, +n, +c}, +rest}:
       H.and.i(Hm.Code.in(c, t, ps), Hm.Blocks.in(List.append(&2, Fl.Block, rest, ys), t, ps), K.and.l(Hm.Code.in(c, t, ps), Hm.Blocks.in(rest, t, ps), a), in.app(rest, ys, t, ps, K.and.r(Hm.Code.in(c, t, ps), Hm.Blocks.in(rest, t, ps), a), b))
 
+# the items ms are some of qs
+def There(ms: List<&2, H.Item>, -qs: List<&2, H.Item>) -> Data:
+  match ms:
+    case Nil{}:
+      Unit
+    case Con{H.Item{s, k, _}, rest}:
+      K.P2(H.True(Maybe.is_some(&2, Bd.Seen, H.Items.find(qs, Nt.Home.def{s, k}))), There(rest, qs))
+
+def find.if(hit: Bool, +v: Bd.Seen, -m: Maybe<&2, Bd.Seen>, h: H.True(Maybe.is_some(&2, Bd.Seen, m))) -> H.True(Maybe.is_some(&2, Bd.Seen, H.Items.find.if(hit, v, u => m))):
+  match hit:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def there.weak(ms: List<&2, H.Item>, +t: Nt.Side, +j: List<&2, Word(8n)>, +w: Bd.Seen, +qs: List<&2, H.Item>, h: There(ms, qs)) -> There(ms, Con{H.Item{t, j, w}, qs}):
+  match ms:
+    case Nil{}:
+      Unit{}
+    case Con{H.Item{+s, +k, _}, +rest}:
+      (a, b) = h
+      (find.if(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), w, H.Items.find(qs, Nt.Home.def{s, k}), a), there.weak(rest, t, j, w, qs, b))
+
+def there.refl(qs: List<&2, H.Item>) -> There(qs, qs):
+  match qs:
+    case Nil{}:
+      Unit{}
+    case Con{H.Item{+s, +k, +v}, +rest}:
+      ((%Equal.sym(Bool, Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), True{}, H.home.refl(Nt.Home.def{s, k})) : H.True(Maybe.is_some(&2, Bd.Seen, H.Items.find.if(_, v, u => H.Items.find(rest, Nt.Home.def{s, k})))); {==}), there.weak(rest, s, k, v, rest, there.refl(rest)))
+
 # the part of one item, before the parts ps
 def part.in(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +o: Ob.Obj, +qs: List<&2, H.Item>, +n: Nat, +ds: List<&2, Bk.Def>, +ps: List<&2, Fs.Part>, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}, e: {Sp.Def.obj(Bd.Known.of(n, ds), s, m) == Some{o} : Maybe<&2, Ob.Obj>},
-  c: S.Covers(Ob.Obj.homes(o, Nil{}), Nil{}, Nil{}, qs, x => The.obj(n, ds, x)), a: H.True(Hm.Blocks.in(Fs.Parts.blocks(ps), Bd.Defs.of(ds), Parts(qs, n, ds)))) ->
+  i: H.True(Maybe.is_some(&2, Bd.Seen, H.Items.find(qs, Nt.Home.def{s, k}))), c: S.Covers(Ob.Obj.homes(o, Nil{}), Nil{}, Nil{}, qs, x => The.obj(n, ds, x)), a: H.True(Hm.Blocks.in(Fs.Parts.blocks(ps), Bd.Defs.of(ds), Parts(qs, n, ds)))) ->
   H.True(Hm.Blocks.in(Fs.Parts.blocks(Bp.Part.con(m, Nt.Home.def{s, k}, s, Bd.Known.of(n, ds), ps)), Bd.Defs.of(ds), Parts(qs, n, ds))):
   match m:
     case Some{+d}:
       +bs = Bp.Def.blocks(Bd.Known.of(n, ds), s, d)
       +b = {(%g : H.True(B.Blocks.are_bare(W.Side.blocks(_, s, Bd.Known.of(n, ds)))); Ba.home.bare(Nt.Home.def{s, k}, n, ds)) : H.True(B.Blocks.are_bare(bs))}
+      +w = {(%g : H.True(Fs.Blocks.are_of(W.Side.blocks(_, s, Bd.Known.of(n, ds)), Nt.Home.def{s, k}, 0n)); W.home.named(Nt.Home.def{s, k}, n, ds)) : H.True(Fs.Blocks.are_of(bs, Nt.Home.def{s, k}, 0n))}
       in.app(bs, Fs.Parts.blocks(ps), Bd.Defs.of(ds), Parts(qs, n, ds),
-        blocks.within(bs, Ob.Obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), Nil{}), qs, n, ds, blocks.named(Bp.Blocks.homes(bs), bs, b, S.sub.refl(Bp.Blocks.homes(bs))),
-          (%obj.blocks(Bd.Known.of(n, ds), s, d, o, e) : S.Covers(Ob.Obj.homes(_, Nil{}), Nil{}, Nil{}, qs, x => The.obj(n, ds, x)); c)), a)
+        blocks.within(bs, Con{Nt.Home.def{s, k}, Ob.Obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), Nil{})}, qs, n, ds, blocks.named(Bp.Blocks.homes(bs), Nt.Home.def{s, k}, bs, b, w, S.sub.refl(Bp.Blocks.homes(bs))),
+          (H.or.l(Maybe.is_some(&2, Bd.Seen, H.Items.find(qs, Nt.Home.def{s, k})), Bool.not(Maybe.is_some(&2, Ob.Obj, The.obj(n, ds, Nt.Home.def{s, k}))), i),
+            (%obj.blocks(Bd.Known.of(n, ds), s, d, o, e) : S.Covers(Ob.Obj.homes(_, Nil{}), Nil{}, Nil{}, qs, x => The.obj(n, ds, x)); c))), a)
     case None{}:
       a
 
 # the parts of the items ms, before those of r
-def items.in(ms: List<&2, H.Item>, +r: List<&2, Nt.Home>, +qs: List<&2, H.Item>, +n: Nat, +ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, h: S.Items.ok(ms, ss, g => The.obj(n, ds, g)), c: S.Closed(ms, Nil{}, Nil{}, qs, g => The.obj(n, ds, g)),
+def items.in(ms: List<&2, H.Item>, +r: List<&2, Nt.Home>, +qs: List<&2, H.Item>, +n: Nat, +ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, h: S.Items.ok(ms, ss, g => The.obj(n, ds, g)), c: S.Closed(ms, Nil{}, Nil{}, qs, g => The.obj(n, ds, g)), t: There(ms, qs),
   a: H.True(Hm.Blocks.in(Fs.Parts.blocks(W.Parts.of(r, n, ds)), Bd.Defs.of(ds), Parts(qs, n, ds)))) -> H.True(Hm.Blocks.in(Fs.Parts.blocks(W.Parts.of(Items.old(ms, r), n, ds)), Bd.Defs.of(ds), Parts(qs, n, ds))):
   match ms:
     case Nil{}:
@@ -300,7 +340,8 @@ def items.in(ms: List<&2, H.Item>, +r: List<&2, Nt.Home>, +qs: List<&2, H.Item>,
     case Con{H.Item{+s, +k, +v}, +rest}:
       (e, (_, (_, (_, o)))) = h
       (c1, c2) = c
-      items.in(rest, Con{Nt.Home.def{s, k}, r}, qs, n, ds, ss, o, c2, part.in(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), s, k, S.Seen.obj(v), qs, n, ds, W.Parts.of(r, n, ds), {==}, e, c1, a))
+      (t1, t2) = t
+      items.in(rest, Con{Nt.Home.def{s, k}, r}, qs, n, ds, ss, o, c2, t2, part.in(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), s, k, S.Seen.obj(v), qs, n, ds, W.Parts.of(r, n, ds), {==}, e, t1, c1, a))
 
 # the homes that start the walk: those of the runtime, with the functions that start the program
 def Start.homes(+rt: Ob.Obj, +kn: Bd.Known) -> List<&2, Nt.Home>:
@@ -316,7 +357,7 @@ def homes.ok(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +qs: List<&2, H.Item>,
   H.and.i(Bp.Homes.are_once(Items.old(qs, Nil{})), Bp.Prog.is_closed(Bp.Book.prog(n, ds, Items.old(qs, Nil{})), Bd.Defs.of(ds)),
     once.old(qs, Nil{}, E.ok.once(qs, Start.homes(rt, kn), g => The.obj(n, ds, g), io), apart.nil(qs), {==}),
     (%Equal.sym(Bool, Bp.Homes.within(Bp.Blocks.homes(bs), Bd.Defs.of(ds), ps), Hm.Blocks.in(bs, Bd.Defs.of(ds), ps), Hm.blocks.in(bs, Bd.Defs.of(ds), ps)) : H.True(_);
-      in.app(st, Fs.Parts.blocks(ps), Bd.Defs.of(ds), ps, blocks.within(st, Start.homes(rt, kn), qs, n, ds, start.named(Bp.Blocks.homes(st), rt, st, Ba.start.bare(n, ds), S.sub.refl(Bp.Blocks.homes(st))), cs), items.in(qs, Nil{}, qs, n, ds, Start.homes(rt, kn), io, cl, {==}))))
+      in.app(st, Fs.Parts.blocks(ps), Bd.Defs.of(ds), ps, blocks.within(st, Start.homes(rt, kn), qs, n, ds, start.named(Bp.Blocks.homes(st), rt, st, Ba.start.bare(n, ds), W.start.names(Nm.Trie.get(Nv.Sig, W.Main(), Nv.Sigs.of(ds)), W.Start.infos(ds)), S.sub.refl(Bp.Blocks.homes(st))), cs), items.in(qs, Nil{}, qs, n, ds, Start.homes(rt, kn), io, cl, there.refl(qs), {==}))))
 
 # The module
 # ----------

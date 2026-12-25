@@ -100,6 +100,14 @@ def Exps.only(es: List<&2, Nt.Exp>, +xs: N.Keys()) -> Data:
     case Con{e, rest}:
       K.P2(Exp.only(e, xs), Exps.only(rest, xs))
 
+# plain code goes to no block of the call side but a first one: so it has no loop (bare.bend)
+def Far(f: Nt.Fn) -> Data:
+  match f:
+    case Nt.Fn.def{Nt.Side.call{}, _, 1n+_}:
+      No()
+    case _:
+      Unit
+
 def Ins.only(c: Nt.Ins, +xs: N.Keys()) -> Data:
   match c:
     case Nt.Ins.let{e, d}:
@@ -112,8 +120,8 @@ def Ins.only(c: Nt.Ins, +xs: N.Keys()) -> Data:
       K.P2(Exps.only(es, xs), Ins.only(d, xs))
     case Nt.Ins.fix{o, x, y, a, _, es, d}:
       K.P2(Test.only(o, xs), K.P2(Exp.only(x, xs), K.P2(Exp.only(y, xs), K.P2(Exp.only(a, xs), K.P2(Exps.only(es, xs), Ins.only(d, xs))))))
-    case Nt.Ins.jump{_, es}:
-      Exps.only(es, xs)
+    case Nt.Ins.jump{f, es}:
+      K.P2(Far(f), Exps.only(es, xs))
     case Nt.Ins.goto{e, es}:
       K.P2(Exp.only(e, xs), Exps.only(es, xs))
     case Nt.Ins.ret{e}:
@@ -701,25 +709,69 @@ def call(+u: Nat, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is(), +xs: N.Keys(), a
   +p = {Con{Em.Instr.call{U32.from_nat(u)}, Em.Hp.load(hp, ps)} : Is()}
   save(hp, Em.Exp.puts(es, at, p), xs, exps(es, at, p, xs, a, load(hp, ps, xs, g)))
 
-def ins(c: Nt.Ins, +n: U32, +at: Em.At, +xs: N.Keys(), h: Ins.only(c, xs)) -> O.Only(Em.Ins.put(c, n, at), xs):
+def new.push(b: Bool, +e: Nt.Exp, +at: Em.At, +ps: Is(), +xs: N.Keys(), h: Exp.only(e, xs), g: O.Only(ps, xs)) -> O.Only(Em.New.push(b, e, at, ps), xs):
+  match b:
+    case True{}:
+      g
+    case False{}:
+      exp(e, at, ps, xs, h, g)
+
+def news.push(es: List<&2, Nt.Exp>, +i: Nat, +at: Em.At, +ps: Is(), +xs: N.Keys(), h: Exps.only(es, xs), g: O.Only(ps, xs)) -> O.Only(Em.News.push(es, i, at, ps), xs):
+  match es:
+    case Nil{}:
+      g
+    case Con{+e, +rest}:
+      (a, b) = h
+      new.push(Em.Loc.is(e, i), e, at, Em.News.push(rest, 1n+i, at, ps), xs, a, news.push(rest, 1n+i, at, ps, xs, b, g))
+
+def new.set(b: Bool, -i: Nat, -ps: Is(), -xs: N.Keys(), g: O.Only(ps, xs)) -> O.Only(Em.New.set(b, i, ps), xs):
+  match b:
+    case True{}:
+      g
+    case False{}:
+      g
+
+def news.set(es: List<&2, Nt.Exp>, +i: Nat, +ps: Is(), +xs: N.Keys(), g: O.Only(ps, xs)) -> O.Only(Em.News.set(es, i, ps), xs):
+  match es:
+    case Nil{}:
+      g
+    case Con{+e, +rest}:
+      news.set(rest, 1n+i, Em.New.set(Em.Loc.is(e, i), i, ps), xs, new.set(Em.Loc.is(e, i), i, ps, xs, g))
+
+def jump.if(b: Bool, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +d: Nat, +at: Em.At, +xs: N.Keys(), h: Exps.only(es, xs)) -> O.Only(Em.Jump.if(b, f, es, d, at), xs):
+  match b:
+    case True{}:
+      +p = {Con{Em.Instr.br{U32.from_nat(d)}, Nil{}} : Is()}
+      news.push(es, 0n, at, Em.News.set(es, 0n, p), xs, h, news.set(es, 0n, p, xs, Unit{}))
+    case False{}:
+      exps(es, at, Con{Em.Instr.jump{f}, Nil{}}, xs, h, Unit{})
+
+def jump(me: Em.Self, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +at: Em.At, +xs: N.Keys(), h: Exps.only(es, xs)) -> O.Only(Em.Jump.put(me, f, es, at), xs):
+  match me:
+    case Em.Self.none{}:
+      exps(es, at, Con{Em.Instr.jump{f}, Nil{}}, xs, h, Unit{})
+    case Em.Self.loop{+g, +k, +d}:
+      jump.if(Em.Self.is(g, k, f, List.length(&2, Nt.Exp, es)), f, es, d, at, xs, h)
+
+def ins(c: Nt.Ins, +n: U32, +at: Em.At, +me: Em.Self, +xs: N.Keys(), h: Ins.only(c, xs)) -> O.Only(Em.Ins.code(c, n, at, me), xs):
   match c:
     case Nt.Ins.let{+e, +d}:
       (i, j) = h
-      exp(e, at, Em.Put.set(n, Em.Ins.put(d, U32.inc(n), at)), xs, i, ins(d, U32.inc(n), at, xs, j))
+      exp(e, at, Em.Put.set(n, Em.Ins.code(d, U32.inc(n), at, me)), xs, i, ins(d, U32.inc(n), at, me, xs, j))
     case Nt.Ins.if{+o, +x, +y, +a, +b}:
       (ho, h2) = h
       (hx, h3) = h2
       (hy, h4) = h3
       (ha, hb) = h4
-      test(o, x, y, at, Em.Put.if(Em.Ins.put(a, n, at), Em.Ins.put(b, n, at), Nil{}), xs, ho, hx, hy, (ins(a, n, at, xs, ha), (ins(b, n, at, xs, hb), Unit{})))
+      test(o, x, y, at, Em.Put.if(Em.Ins.code(a, n, at, Em.Self.in(me)), Em.Ins.code(b, n, at, Em.Self.in(me)), Nil{}), xs, ho, hx, hy, (ins(a, n, at, Em.Self.in(me), xs, ha), (ins(b, n, at, Em.Self.in(me), xs, hb), Unit{})))
     case Nt.Ins.cell{+t, +es, +d}:
       (i, h2) = h
       (j, k) = h2
       +at2 = Em.At.past(at, List.length(&2, Nt.Exp, es))
-      cell.of(Em.At.hp(at), t, es, at, Em.Put.set(n, Em.Ins.put(d, U32.inc(n), at2)), xs, i, j, ins(d, U32.inc(n), at2, xs, k))
+      cell.of(Em.At.hp(at), t, es, at, Em.Put.set(n, Em.Ins.code(d, U32.inc(n), at2, me)), xs, i, j, ins(d, U32.inc(n), at2, me, xs, k))
     case Nt.Ins.call{+u, +es, +d}:
       (i, j) = h
-      call(u, es, at, Em.Put.set(n, Em.Ins.put(d, U32.inc(n), Em.At.whole(at))), xs, i, ins(d, U32.inc(n), Em.At.whole(at), xs, j))
+      call(u, es, at, Em.Put.set(n, Em.Ins.code(d, U32.inc(n), Em.At.whole(at), me)), xs, i, ins(d, U32.inc(n), Em.At.whole(at), me, xs, j))
     case Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +d}:
       (ho, h2) = h
       (hx, h3) = h2
@@ -728,11 +780,11 @@ def ins(c: Nt.Ins, +n: U32, +at: Em.At, +xs: N.Keys(), h: Ins.only(c, xs)) -> O.
       (he, hd) = h5
       +f = Em.Hp.fill(Em.At.hp(at), Nil{})
       +w = Em.Need.put(Em.At.tmp(at), Nil{})
-      test(o, x, y, at, Em.Put.if(Em.Exp.put(a, at, f), Em.Call.put(u, es, at, w), Em.Put.set(n, Em.Ins.put(d, U32.inc(n), Em.At.whole(at)))), xs, ho, hx, hy,
-        (exp(a, at, f, xs, ha, fill(Em.At.hp(at), Nil{}, xs, Unit{})), (call(u, es, at, w, xs, he, (Unit{}, Unit{})), ins(d, U32.inc(n), Em.At.whole(at), xs, hd))))
+      test(o, x, y, at, Em.Put.if(Em.Exp.put(a, at, f), Em.Call.put(u, es, at, w), Em.Put.set(n, Em.Ins.code(d, U32.inc(n), Em.At.whole(at), me))), xs, ho, hx, hy,
+        (exp(a, at, f, xs, ha, fill(Em.At.hp(at), Nil{}, xs, Unit{})), (call(u, es, at, w, xs, he, (Unit{}, Unit{})), ins(d, U32.inc(n), Em.At.whole(at), me, xs, hd))))
     case Nt.Ins.jump{+f, +es}:
-      +p = {Con{Em.Instr.jump{f}, Nil{}} : Is()}
-      save(Em.At.hp(at), Em.Exp.puts(es, at, p), xs, exps(es, at, p, xs, h, Unit{}))
+      (_, h2) = h
+      save(Em.At.hp(at), Em.Jump.put(me, f, es, at), xs, jump(me, f, es, at, xs, h2))
     case Nt.Ins.goto{+e, +es}:
       (i, j) = h
       +p = Em.Put.wrap(Con{Em.Instr.goto{Em.Type.words(List.length(&2, Nt.Exp, es))}, Nil{}})
@@ -743,28 +795,28 @@ def ins(c: Nt.Ins, +n: U32, +at: Em.At, +xs: N.Keys(), h: Ins.only(c, xs)) -> O.
     case Nt.Ins.trap{}:
       Unit{}
     case Nt.Ins.store{+a, +i, +e, +d}:
-      K.ff(O.Only(Em.Ins.put(Nt.Ins.store{a, i, e, d}, n, at), xs), h)
+      K.ff(O.Only(Em.Ins.code(Nt.Ins.store{a, i, e, d}, n, at, me), xs), h)
     case Nt.Ins.set{+i, +e, +d}:
-      K.ff(O.Only(Em.Ins.put(Nt.Ins.set{i, e, d}, n, at), xs), h)
+      K.ff(O.Only(Em.Ins.code(Nt.Ins.set{i, e, d}, n, at, me), xs), h)
     case Nt.Ins.put{+a, +x, +e, +d}:
-      K.ff(O.Only(Em.Ins.put(Nt.Ins.put{a, x, e, d}, n, at), xs), h)
+      K.ff(O.Only(Em.Ins.code(Nt.Ins.put{a, x, e, d}, n, at, me), xs), h)
     case Nt.Ins.grow{+e, +d}:
-      K.ff(O.Only(Em.Ins.put(Nt.Ins.grow{e, d}, n, at), xs), h)
+      K.ff(O.Only(Em.Ins.code(Nt.Ins.grow{e, d}, n, at, me), xs), h)
     case Nt.Ins.flat_grow{+e, +d}:
-      K.ff(O.Only(Em.Ins.put(Nt.Ins.flat_grow{e, d}, n, at), xs), h)
+      K.ff(O.Only(Em.Ins.code(Nt.Ins.flat_grow{e, d}, n, at, me), xs), h)
     case Nt.Ins.flat_set{+a, +e, +d}:
-      K.ff(O.Only(Em.Ins.put(Nt.Ins.flat_set{a, e, d}, n, at), xs), h)
+      K.ff(O.Only(Em.Ins.code(Nt.Ins.flat_set{a, e, d}, n, at, me), xs), h)
     case Nt.Ins.flat_get{+e, +d}:
-      K.ff(O.Only(Em.Ins.put(Nt.Ins.flat_get{e, d}, n, at), xs), h)
+      K.ff(O.Only(Em.Ins.code(Nt.Ins.flat_get{e, d}, n, at, me), xs), h)
 
 # the test at the start of a function that makes cells: whether there is room for them
 def Room(+r: Nat, +q: Nat, +m: Nat, +a: Nt.Ins, +c: Nt.Ins) -> Nt.Ins:
   Nt.Ins.if{Nt.Test.lt{}, Nt.Exp.reg{r}, Nt.Exp.op{Nt.Op.plus{}, Nt.Exp.reg{q}, Nt.Exp.imm{Nt.Wd.num{m}}}, a, c}
 
-def ins.room(+r: Nat, +q: Nat, +m: Nat, +a: Nt.Ins, +c: Nt.Ins, +n: U32, +at: Em.At, +xs: N.Keys(), h: Ins.only(a, xs), g: Ins.only(c, xs)) -> O.Only(Em.Ins.put(Room(r, q, m, a, c), n, at), xs):
+def ins.room(+r: Nat, +q: Nat, +m: Nat, +a: Nt.Ins, +c: Nt.Ins, +n: U32, +at: Em.At, +me: Em.Self, +xs: N.Keys(), h: Ins.only(a, xs), g: Ins.only(c, xs)) -> O.Only(Em.Ins.code(Room(r, q, m, a, c), n, at, me), xs):
   +hp = Em.At.hp(at)
-  +p = Em.Eight.put(m, Em.Put.add(Em.Put.lt(Em.Put.if(Em.Ins.put(a, n, at), Em.Ins.put(c, n, at), Nil{}))))
-  reg(r, hp, Em.Reg.put(q, hp, p), xs, reg(q, hp, p, xs, (ins(a, n, at, xs, h), (ins(c, n, at, xs, g), Unit{}))))
+  +p = Em.Eight.put(m, Em.Put.add(Em.Put.lt(Em.Put.if(Em.Ins.code(a, n, at, Em.Self.in(me)), Em.Ins.code(c, n, at, Em.Self.in(me)), Nil{}))))
+  reg(r, hp, Em.Reg.put(q, hp, p), xs, reg(q, hp, p, xs, (ins(a, n, at, Em.Self.in(me), xs, h), (ins(c, n, at, Em.Self.in(me), xs, g), Unit{}))))
 
 # Functions
 # ---------
@@ -776,12 +828,27 @@ def body(r: Em.Seen, -t: U32, +n: U32, +c: Nt.Ins, -xs: N.Keys(), h: @+at: Em.At
     case Em.Seen{+m, True{}}:
       (h(Em.At{m, Em.Hp.local{U32.inc(m), 0}}), Unit{})
 
+def loop(r: Em.Seen, -t: U32, +n: U32, +c: Nt.Ins, +me: Em.Self, -xs: N.Keys(), h: @+at: Em.At -> O.Only(Em.Ins.code(c, n, at, me), xs)) -> O.Bodies.only([Em.Loop.body(r, t, n, c, me)], xs):
+  match r:
+    case Em.Seen{+m, False{}}:
+      ((h(Em.At{m, Em.Hp.global{}}), Unit{}), Unit{})
+    case Em.Seen{+m, True{}}:
+      ((h(Em.At{m, Em.Hp.local{U32.inc(m), 0}}), Unit{}), Unit{})
+
+def of(b: Bool, +f: Nt.Fn, +k: Nat, +n: U32, +c: Nt.Ins, -xs: N.Keys(), h: @+at: Em.At -> @+me: Em.Self -> O.Only(Em.Ins.code(c, n, at, me), xs)) -> O.Bodies.only([Em.Fun.of(b, f, k, n, c)], xs):
+  match b:
+    case True{}:
+      +me = {Em.Self.loop{f, k, 0n} : Em.Self}
+      loop(Em.Ins.seen(c, n, Em.Seen{0, False{}}), Em.Type.words(k), n, c, me, xs, +at => h(at, me))
+    case False{}:
+      body(Em.Ins.seen(c, n, Em.Seen{0, False{}}), Em.Type.words(k), n, c, xs, +at => h(at, Em.Self.none{}))
+
 # FACT: the code of a function names only labels of xs when its instructions do
 def fun(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +xs: N.Keys(), +h: Ins.only(c, xs)) -> O.Bodies.only([Em.Fun.put(Nt.Fun{f, n, c})], xs):
   +w = U32.from_nat(n)
-  body(Em.Ins.seen(c, w, Em.Seen{0, False{}}), Em.Type.words(n), w, c, xs, +at => ins(c, w, at, xs, h))
+  of(Em.Fn.loops(f, n) && Em.Ins.again(c, f, n), f, n, w, c, xs, +at => +me => ins(c, w, at, me, xs, h))
 
 def fun.room(+f: Nt.Fn, +n: Nat, +r: Nat, +q: Nat, +m: Nat, +a: Nt.Ins, +c: Nt.Ins, +xs: N.Keys(), +h: Ins.only(a, xs), +g: Ins.only(c, xs)) -> O.Bodies.only([Em.Fun.put(Nt.Fun{f, n, Room(r, q, m, a, c)})], xs):
   +w = U32.from_nat(n)
   +d = Room(r, q, m, a, c)
-  body(Em.Ins.seen(d, w, Em.Seen{0, False{}}), Em.Type.words(n), w, d, xs, +at => ins.room(r, q, m, a, c, w, at, xs, h, g))
+  of(Em.Fn.loops(f, n) && Em.Ins.again(d, f, n), f, n, w, d, xs, +at => +me => ins.room(r, q, m, a, c, w, at, me, xs, h, g))

@@ -191,7 +191,7 @@ def fn.at(+k0: Nat, +c: Nt.Ins, +p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), 
     {List.length(&2, Sx.Wasm.Valtype, Wl.Words(k0)) == K.len(Sx.Wasm.Value, Ie.Values(xs)) : Nat}}
   asked(Wm.Wasm.grants.call(cs, 2n), Nt.Ins.run(p, c, us, s, fs), p, fx, c0, Before(u, xs, cs, ls, st), a, Wl.Most(1n+p, fs, n), Co.Cost(Wl.Code(d, n), Wl.Most(p, fs, n)), o, n, cs, ls, body, Ca.Locals(Ie.Values(xs), vts), st, {==}, Wl.cost(fs, Nt.Fn.rt{u}, d, n, Wl.Most(p, fs, n), ef), pre,
     Ca.call(fx, S.Env.top(Nil{}, cs), U32.from_nat(u), Em.Type.words(k0), Wl.Words(k0), vts, body, Ie.Values(xs), Rest(), Nil{}, ls, st, h1, hn),
-    cal(Nt.Fn.rt{u}, k0, c, us, xs, s, gl, mem, [Waits(ls)], List.drop(&2, Nat, cs, 1n), h, row, Equal.sym(Nat, k0, Sa.Len(us), ek), gb, depth(u, ds)))
+    cal(Nt.Fn.rt{u}, k0, c, us, xs, s, gl, mem, [Waits(ls)], List.drop(&2, Nat, cs, 1n), ef, h, row, Equal.sym(Nat, k0, Sa.Len(us), ek), gb, depth(u, ds)))
 
 def fn.if(b: Bool, +f: Nt.Fn, +k0: Nat, +c: Nt.Ins, +p: Nat, +u: Nat, +us: Sa.Wds(), +xs: Pc.Els(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +ls: Pc.Values(), +c0: R.Cfg, +a: Nat,
   +eb: {Nat.is_eq(k0, Sa.Len(us)) == b : Bool}, +ef: {Nt.Fun.find(fs, Nt.Fn.rt{u}) == Some{Nt.Fun{f, k0, c}} : Maybe<&2, Nt.Fun>}, +h: K.P2({f == Nt.Fn.rt{u} : Nt.Fn}, Wl.Here(Nt.Fun{f, k0, c}, fx, o, n, fs, ds)), +row: Ie.Row(n, us, xs), +gb: Do.Glob(fx, n, gl, mem, s),
