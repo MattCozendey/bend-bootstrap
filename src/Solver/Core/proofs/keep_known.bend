@@ -204,11 +204,11 @@ def ask_if(b: Bool, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hin
       goals_found(V.Glance.get(t, Sl.Instance.open(i), names, bad, js), t, i, names, whole, more, turns, room, js, ks, h, eb, look_is(t, i, Sl.Instance.open(i), names, bad, js, ok))
 
 # what is known is found, at each limit
-def known_found(c: V.Compiled, +i: S.Instance, +q: S.Question, +ks: R.Names(), +room: Bool, hq: {Sl.Question.within(q, ks) == True{} : Bool}, k: Known<c, i, Ka.Question.names(q), ks>) -> Found(V.Say.of(c, q, room)):
+def known_found(c: V.Compiled, +i: S.Instance, +q: S.Question, +ks: R.Names(), +room: Bool, hq: {Sl.Question.within(q, ks) == True{} : Bool}, hl: {Th.Names.within(Sl.Question.names(q), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, k: Known<c, i, Ka.Question.names(q), ks>) -> Found(V.Say.of(c, q, room)):
   match c k:
-    case V.Compiled{+j, +names, +bad, +whole, _, +t, +more, +turns} Known{Sp.Compiled.Of{ei, en, _, _, _, _, tt, _, _}, hb, h}:
+    case V.Compiled{+j, +names, +bad, +whole, _, +t, +more, +turns} Known{Sp.Compiled.Of{ei, en, _, _, _, _, tt, _, _}, _, h}:
       +ns = Sl.Defs.names(Old.Instance.book(i))
       %Equal.sym(S.Instance, j, i, ei) : Found(V.Ask.say(V.Question.ask(q, names), _, names, bad, whole, t, more, turns, room))
       %Equal.sym(Nm.Trie<Bool>, names, V.Names.of(ns), en) : Found(V.Ask.say(V.Question.ask(q, _), i, _, bad, whole, t, more, turns, room))
-      %Equal.sym(V.Ask, V.Question.ask(q, V.Names.of(ns)), V.Ask.goals{Ka.Question.names(q)}, Ka.question_asks(q, ks, ns, hq, hb)) : Found(V.Ask.say(_, i, V.Names.of(ns), bad, whole, t, more, turns, room))
+      %Equal.sym(V.Ask, V.Question.ask(q, V.Names.of(ns)), V.Ask.goals{Ka.Question.names(q)}, Ka.question_asks(q, ks, ns, hq, hl)) : Found(V.Ask.say(_, i, V.Names.of(ns), bad, whole, t, more, turns, room))
       ask_if(V.Parts.all(Ka.Question.names(q), V.Tried.parts(t)), i, V.Names.of(ns), bad, whole, t, more, turns, room, Ka.Question.names(q), ks, h, {==}, tt)

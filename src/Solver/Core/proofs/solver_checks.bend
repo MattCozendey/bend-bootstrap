@@ -178,6 +178,8 @@ def Asked.names(asked: List<&2, S.Asked>) -> Names():
   match asked:
     case Nil{}:
       Nil{}
+    case Con{S.Asked{S.Position{_, _}, Contract.Ignore{}}, more}:
+      Asked.names(more)
     case Con{S.Asked{S.Position{k, _}, _}, more}:
       Con{k, Asked.names(more)}
 
@@ -197,10 +199,14 @@ def asked_in(asked: List<&2, S.Asked>, +ks: Names(), +js: Names(), +names: Names
         asked_in(more, ks, js, names, K.and.r(Th.Names.has(ks, k), Sl.Asked.within(more, ks), h), K.and.r(Th.Names.has(names, k), Sl.Asked.Known(more, names), kn), all, K.and.r(Th.Names.has(all, k), Th.Names.within(Asked.names(more), all), ha), cv))
     case Con{S.Asked{S.Position{k, S.Claim.Proven{}}, Contract.Break{}}, more}:
       K.ff({False{} == True{} : Bool}, h)
-    case Con{S.Asked{S.Position{k, S.Claim.Proven{}}, Contract.Ignore{}}, more}:
+    case Con{S.Asked{S.Position{+k, S.Claim.Proven{}}, Contract.Ignore{}}, +more}:
+      asked_in(more, ks, js, names, h, K.and.r(Th.Names.has(names, k), Sl.Asked.Known(more, names), kn), all, ha, cv)
+    case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Ignore{}}, +more}:
+      asked_in(more, ks, js, names, h, K.and.r(Th.Names.has(names, k), Sl.Asked.Known(more, names), kn), all, ha, cv)
+    case Con{S.Asked{S.Position{k, S.Claim.True{}}, Contract.Obey{}}, more}:
       K.ff({False{} == True{} : Bool}, h)
-    case Con{S.Asked{S.Position{k, S.Claim.True{}}, t}, more}:
-      K.ff({Sl.Asked.within(Con{S.Asked{S.Position{k, S.Claim.True{}}, t}, more}, js) == True{} : Bool}, h)
+    case Con{S.Asked{S.Position{k, S.Claim.True{}}, Contract.Break{}}, more}:
+      K.ff({False{} == True{} : Bool}, h)
 
 def Asked.known(q: S.Question, +names: Names()) -> Bool:
   match q:
@@ -308,8 +314,12 @@ def asked_names(asked: List<&2, S.Asked>, +ks: Names(), +h: {Sl.Asked.within(ask
     case Con{S.Asked{S.Position{+k, S.Claim.Proven{}}, Contract.Break{}}, +more}:
       K.ff(O.In(Con{k, Asked.names(more)}, ks), h)
     case Con{S.Asked{S.Position{+k, S.Claim.Proven{}}, Contract.Ignore{}}, +more}:
+      asked_names(more, ks, h)
+    case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Ignore{}}, +more}:
+      asked_names(more, ks, h)
+    case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Obey{}}, +more}:
       K.ff(O.In(Con{k, Asked.names(more)}, ks), h)
-    case Con{S.Asked{S.Position{+k, S.Claim.True{}}, t}, +more}:
+    case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Break{}}, +more}:
       K.ff(O.In(Con{k, Asked.names(more)}, ks), h)
 
 def question_names(q: S.Question, +ks: Names(), h: {Sl.Question.within(q, ks) == True{} : Bool}) -> O.In(Question.names(q), ks):
