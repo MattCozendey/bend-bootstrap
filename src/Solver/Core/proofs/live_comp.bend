@@ -138,7 +138,7 @@ def bare_go(k: Nat, -c: St.Ctx, -w: Mg.Rows, -i: Nat, +g: L.Guard, -n: Nat, -j: 
       %Equal.sym(Bk.Term, X, Mg.Made2(St.Ctx.N(c), 2n, m, a, Y, Z), eq) : R.Fa(At(c, i, g, n, j, p, _))
       %open_is(St.Ctx.N(c), St.Ctx.ds(c), i, g, n) : R.Fa(Lv.Guard.at(_, U32.to_nat(j), R.pth(p), Mg.Made2(St.Ctx.N(c), 2n, m, a, Y, Z)))
       {==}
-    case 3n Mg.View0{ok, eq}:
+    case 3n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Mg.Leaf(St.Ctx.N(c), 3n, S.Ref.at(x)), eq) : R.Fa(At(c, i, g, n, j, p, _))
       %open_is(St.Ctx.N(c), St.Ctx.ds(c), i, g, n) : R.Fa(Lv.Guard.at(_, U32.to_nat(j), R.pth(p), Mg.Leaf(St.Ctx.N(c), 3n, S.Ref.at(x))))
       {==}
@@ -172,7 +172,7 @@ def bare_go(k: Nat, -c: St.Ctx, -w: Mg.Rows, -i: Nat, +g: L.Guard, -n: Nat, -j: 
       %Equal.sym(Bk.Term, X, Mg.Made2(St.Ctx.N(c), 11n, m, a, Y, Z), eq) : R.Fa(At(c, i, g, n, j, p, _))
       %open_is(St.Ctx.N(c), St.Ctx.ds(c), i, g, n) : R.Fa(Lv.Guard.at(_, U32.to_nat(j), R.pth(p), Mg.Made2(St.Ctx.N(c), 11n, m, a, Y, Z)))
       {==}
-    case 12n Mg.View0{ok, eq}:
+    case 12n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Mg.Leaf(St.Ctx.N(c), 12n, S.Ref.at(x)), eq) : R.Fa(At(c, i, g, n, j, p, _))
       %open_is(St.Ctx.N(c), St.Ctx.ds(c), i, g, n) : R.Fa(Lv.Guard.at(_, U32.to_nat(j), R.pth(p), Mg.Leaf(St.Ctx.N(c), 12n, S.Ref.at(x))))
       {==}
@@ -187,7 +187,7 @@ def bare_go(k: Nat, -c: St.Ctx, -w: Mg.Rows, -i: Nat, +g: L.Guard, -n: Nat, -j: 
       {==}
     case 15n v:
       K.ft(R.Fa(At(c, i, g, n, j, p, X)), h)
-    case 16n Mg.View0{ok, eq}:
+    case 16n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Mg.Leaf(St.Ctx.N(c), 16n, S.Ref.at(x)), eq) : R.Fa(At(c, i, g, n, j, p, _))
       %open_is(St.Ctx.N(c), St.Ctx.ds(c), i, g, n) : R.Fa(Lv.Guard.at(_, U32.to_nat(j), R.pth(p), Mg.Leaf(St.Ctx.N(c), 16n, S.Ref.at(x))))
       {==}
@@ -211,7 +211,7 @@ def bare_go(k: Nat, -c: St.Ctx, -w: Mg.Rows, -i: Nat, +g: L.Guard, -n: Nat, -j: 
       %Equal.sym(Bk.Term, X, Mg.Made3(21n, Y, Z, V), eq) : R.Fa(At(c, i, g, n, j, p, _))
       %open_is(St.Ctx.N(c), St.Ctx.ds(c), i, g, n) : R.Fa(Lv.Guard.at(_, U32.to_nat(j), R.pth(p), Mg.Made3(21n, Y, Z, V)))
       {==}
-    case 22n Mg.View0{ok, eq}:
+    case 22n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Mg.Leaf(St.Ctx.N(c), 22n, S.Ref.at(x)), eq) : R.Fa(At(c, i, g, n, j, p, _))
       %open_is(St.Ctx.N(c), St.Ctx.ds(c), i, g, n) : R.Fa(Lv.Guard.at(_, U32.to_nat(j), R.pth(p), Mg.Leaf(St.Ctx.N(c), 22n, S.Ref.at(x))))
       {==}
@@ -254,7 +254,7 @@ def piece_go(k: Nat, -c: St.Ctx, -w: Mg.Rows, -i: Nat, +no: St.NamesOk<St.Ctx.N(
       bare_go(13n, c, w, i, g, n, j, p, x, X, {==}, v)
     case 14n v:
       bare_go(14n, c, w, i, g, n, j, p, x, X, {==}, v)
-    case 15n Mg.View0{+ok, eq}:
+    case 15n Mg.View0{+ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), S.Ref.at(x))}, eq) : AtW(Way(15n, x, g, l, j, p), At(c, i, g, n, j, p, _))
       at_w(L.Is.go(1n, x, g, l, j, p), At(c, i, g, n, j, p, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), S.Ref.at(x))}),
         at_lab(c, i, no, g, n, l, x, j, p, ho,
@@ -273,7 +273,7 @@ def piece_go(k: Nat, -c: St.Ctx, -w: Mg.Rows, -i: Nat, +no: St.NamesOk<St.Ctx.N(
       bare_go(21n, c, w, i, g, n, j, p, x, X, {==}, v)
     case 22n v:
       bare_go(22n, c, w, i, g, n, j, p, x, X, {==}, v)
-    case 23n Mg.View0{ok, eq}:
+    case 23n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}, eq) : AtW(Way(23n, x, g, l, j, p), At(c, i, g, n, j, p, _))
       at_w(L.Tag.is(L.Guard.tag(g, l, S.Ref.at(x)), j, p), At(c, i, g, n, j, p, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}),
         (%at_var(St.Ctx.N(c), St.Ctx.ds(c), i, g, n, U32.to_nat(j), R.pth(p), U32.to_nat(S.Ref.at(x))) : R.Bl(L.Tag.is(L.Guard.tag(g, l, S.Ref.at(x)), j, p), _);
@@ -308,7 +308,7 @@ def notup_go(k: Nat, -c: St.Ctx, -w: Mg.Rows, -x: U32, -X: Bk.Term, h: R.Fa(Bool
     case 2n Mg.View2{m, a, b, c2, Y, Z, r, px, py, ok, eq}:
       %Equal.sym(Bk.Term, X, Mg.Made2(St.Ctx.N(c), 2n, m, a, Y, Z), eq) : R.Tr(NoTup(_))
       {==}
-    case 3n Mg.View0{ok, eq}:
+    case 3n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Mg.Leaf(St.Ctx.N(c), 3n, S.Ref.at(x)), eq) : R.Tr(NoTup(_))
       {==}
     case 4n v:
@@ -334,17 +334,17 @@ def notup_go(k: Nat, -c: St.Ctx, -w: Mg.Rows, -x: U32, -X: Bk.Term, h: R.Fa(Bool
     case 11n Mg.View2b{m, a, b, c2, Y, Z, r, px, py, ok, eq}:
       %Equal.sym(Bk.Term, X, Mg.Made2(St.Ctx.N(c), 11n, m, a, Y, Z), eq) : R.Tr(NoTup(_))
       {==}
-    case 12n Mg.View0{ok, eq}:
+    case 12n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Mg.Leaf(St.Ctx.N(c), 12n, S.Ref.at(x)), eq) : R.Tr(NoTup(_))
       {==}
     case 13n v:
       K.ft(R.Tr(NoTup(X)), h)
     case 14n v:
       K.ft(R.Tr(NoTup(X)), h)
-    case 15n Mg.View0{ok, eq}:
+    case 15n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Mg.Leaf(St.Ctx.N(c), 15n, S.Ref.at(x)), eq) : R.Tr(NoTup(_))
       {==}
-    case 16n Mg.View0{ok, eq}:
+    case 16n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Mg.Leaf(St.Ctx.N(c), 16n, S.Ref.at(x)), eq) : R.Tr(NoTup(_))
       {==}
     case 17n Mg.View2{m, a, b, c2, Y, Z, r, px, py, ok, eq}:
@@ -362,10 +362,10 @@ def notup_go(k: Nat, -c: St.Ctx, -w: Mg.Rows, -x: U32, -X: Bk.Term, h: R.Fa(Bool
     case 21n Mg.View3{m, a, b, c2, Y, Z, V, r, px, py, pz, eq}:
       %Equal.sym(Bk.Term, X, Mg.Made3(21n, Y, Z, V), eq) : R.Tr(NoTup(_))
       {==}
-    case 22n Mg.View0{ok, eq}:
+    case 22n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Mg.Leaf(St.Ctx.N(c), 22n, S.Ref.at(x)), eq) : R.Tr(NoTup(_))
       {==}
-    case 23n Mg.View0{ok, eq}:
+    case 23n Mg.View0{ok, eq, cu0}:
       %Equal.sym(Bk.Term, X, Mg.Leaf(St.Ctx.N(c), 23n, S.Ref.at(x)), eq) : R.Tr(NoTup(_))
       {==}
     case 24n+k v:

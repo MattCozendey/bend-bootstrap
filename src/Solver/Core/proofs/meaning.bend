@@ -374,6 +374,20 @@ def Dep(k: Nat) -> Nat:
 def Names.has(N: Names, +x: U32) -> Bool:
   Bool.and(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), List.length(&2, Name, N)))
 
+# the number 0 is the number of no name, so its entry in N is free. It says which numbers are cut: those with
+# a byte there that is not 0. A term of a proof with a cut (part_cut.bend) has no Ref of a cut name
+def Cut.at(k: Name, i: Nat) -> Bool:
+  match k i:
+    case Nil{} _:
+      False{}
+    case Con{b, _} 0n:
+      Bool.not(Nat.is_eq(Word.to_nat(8n, b), 0n))
+    case Con{_, rest} 1n+j:
+      Cut.at(rest, j)
+
+def Names.cut(N: Names, x: U32) -> Bool:
+  Cut.at(Names.go(N, 0n), U32.to_nat(x))
+
 def Ref.is_new(t: U32) -> Bool:
   Bool.not(U32.is_zero(U32.and(t, 2147483648)))
 
@@ -391,6 +405,14 @@ def Leaf.ok(N: Names, k: Nat, +t: U32) -> Bool:
       Bool.and(Bool.not(Ref.is_new(t)), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS())))
     case _:
       Bool.and(Bool.not(Ref.is_new(t)), S.Ref.is_closed(t))
+
+# a leaf is a Ref of a cut name
+def Leaf.cut(N: Names, k: Nat, t: U32) -> Bool:
+  match k:
+    case 3n:
+      Names.cut(N, S.Ref.at(t))
+    case _:
+      False{}
 
 # a run has one successor at least, and less than 2^31; the value of a variable needs no index, and has free
 # variables of lower levels only
@@ -442,7 +464,7 @@ def Knd(t: U32) -> Nat:
 
 # t stands for T
 type Is<-N: Names, -w: Rows, -t: U32, -T: Bk.Term> is Data:
-  Is.leaf{f: {Form(Knd(t)) == 0n : Nat}, ok: {Leaf.ok(N, Knd(t), t) == True{} : Bool}, eq: {T == Leaf(N, Knd(t), S.Ref.at(t)) : Bk.Term}}
+  Is.leaf{f: {Form(Knd(t)) == 0n : Nat}, ok: {Leaf.ok(N, Knd(t), t) == True{} : Bool}, eq: {T == Leaf(N, Knd(t), S.Ref.at(t)) : Bk.Term}, cu: {Leaf.cut(N, Knd(t), t) == False{} : Bool}}
   Is.a{
     m: U32, a: U32, b: U32, c: U32, X: Bk.Term,
     f: {Form(Knd(t)) == 1n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, eq: {T == Made1(N, Knd(t), m, a, X) : Bk.Term}}
@@ -485,8 +507,8 @@ def Rowed.up(-w: Rows, -w2: Rows, x: Ext<w, w2>, -t: U32, -m: U32, -a: U32, -b: 
 
 def Is.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>) -> Is<N, w2, t, T>:
   match p:
-    case Is.leaf{f, ok, eq}:
-      Is.leaf{f, ok, eq}
+    case Is.leaf{f, ok, eq, cu}:
+      Is.leaf{f, ok, eq, cu}
     case Is.a{+m, +a, +b, +c, +X, f, r, px, eq}:
       Is.a{m, a, b, c, X, f, Rowed.up(w, w2, x, t, m, a, b, c, T, r), Is.up(N, w, w2, x, a, X, px), eq}
     case Is.b{+m, +a, +b, +c, +X, f, r, px, ok, eq}:
@@ -504,7 +526,7 @@ def Is.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, -T: Bk.Term, 
 # ----------------
 
 type View0<-N: Names, -t: U32, -k: Nat, -T: Bk.Term> is Data:
-  View0{ok: {Leaf.ok(N, k, t) == True{} : Bool}, eq: {T == Leaf(N, k, S.Ref.at(t)) : Bk.Term}}
+  View0{ok: {Leaf.ok(N, k, t) == True{} : Bool}, eq: {T == Leaf(N, k, S.Ref.at(t)) : Bk.Term}, cu: {Leaf.cut(N, k, t) == False{} : Bool}}
 
 type View1<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   View1{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, eq: {T == Made1(N, k, m, a, X) : Bk.Term}}
@@ -546,9 +568,9 @@ def Viewed(-N: Names, -w: Rows, -t: U32, f: Nat, -k: Nat, -T: Bk.Term) -> Data:
 
 def Is.view.at(-N: Names, -w: Rows, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>) -> Viewed(N, w, t, Form(Knd(t)), Knd(t), T):
   match p:
-    case Is.leaf{f, ok, eq}:
+    case Is.leaf{f, ok, eq, cu}:
       %Equal.sym(Nat, Form(Knd(t)), 0n, f) : Viewed(N, w, t, _, Knd(t), T)
-      View0{ok, eq}
+      View0{ok, eq, cu}
     case Is.a{m, a, b, c, X, f, r, px, eq}:
       %Equal.sym(Nat, Form(Knd(t)), 1n, f) : Viewed(N, w, t, _, Knd(t), T)
       View1{m, a, b, c, X, r, px, eq}

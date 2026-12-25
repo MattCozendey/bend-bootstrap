@@ -259,7 +259,7 @@ def tight_leaf(-N: Mg.Names, +t: U32, k: Nat, f: {Mg.Form(k) == 0n : Nat}, +ok: 
 
 def tight(-N: Mg.Names, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, h: {S.Ref.is_closed(t) == True{} : Bool}) -> {Mg.Term.loose(T) == 0n : Nat}:
   match p:
-    case Mg.Is.leaf{f, ok, eq}:
+    case Mg.Is.leaf{f, ok, eq, cu}:
       %Equal.sym(Bk.Term, T, Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)), eq) : {Mg.Term.loose(_) == 0n : Nat}
       leaf_tight(N, t, Mg.Knd(t), f, ok, h)
     case Mg.Is.a{m, a, b, c, X, f, r, px, eq}:
@@ -278,7 +278,7 @@ def tight(-N: Mg.Names, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>,
 
 def closed(-N: Mg.Names, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, h: {Mg.Term.loose(T) == 0n : Nat}) -> {S.Ref.is_closed(t) == True{} : Bool}:
   match p:
-    case Mg.Is.leaf{f, ok, eq}:
+    case Mg.Is.leaf{f, ok, eq, cu}:
       tight_leaf(N, t, Mg.Knd(t), f, ok, (%eq : {Mg.Term.loose(_) == 0n : Nat}; h))
     case Mg.Is.a{m, a, b, c, X, f, r, px, eq}:
       tight_row(w, t, T, m, a, b, c, r, h)
@@ -442,7 +442,7 @@ def row_old(-w: Mg.Rows, -t: U32, -T: Bk.Term, -m: U32, -a: U32, -b: U32, -c: U3
 
 def old(-N: Mg.Names, no: St.NamesOk<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, h: {Mg.Ref.is_new(t) == False{} : Bool}) -> {Mg.Term.below(T, 0n) == True{} : Bool}:
   match p:
-    case Mg.Is.leaf{f, ok, eq}:
+    case Mg.Is.leaf{f, ok, eq, cu}:
       %Equal.sym(Bk.Term, T, Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)), eq) : {Mg.Term.below(_, 0n) == True{} : Bool}
       leaf_old(N, t, Mg.Knd(t), f, ok, no, h)
     case Mg.Is.a{m, a, b, c, X, f, r, px, eq}:
@@ -498,13 +498,14 @@ def not_new(-t: U32, h: {Mg.Ref.is_new(t) == False{} : Bool}) -> {Bool.not(Mg.Re
   {==}
 
 # t is a leaf of the kind k and the place x
-def leaf_made(-N: Mg.Names, -w: Mg.Rows, -t: U32, -x: U32, -k: U32, f: {Mg.Form(U32.to_nat(k)) == 0n : Nat}, +ek: {S.Ref.kind(t) == k : U32}, ea: {S.Ref.at(t) == x : U32}, ok: {Mg.Leaf.ok(N, U32.to_nat(k), t) == True{} : Bool}) -> Mg.Is<N, w, t, Mg.Leaf(N, U32.to_nat(k), x)>:
+def leaf_made(-N: Mg.Names, -w: Mg.Rows, -t: U32, -x: U32, -k: U32, f: {Mg.Form(U32.to_nat(k)) == 0n : Nat}, +ek: {S.Ref.kind(t) == k : U32}, ea: {S.Ref.at(t) == x : U32}, ok: {Mg.Leaf.ok(N, U32.to_nat(k), t) == True{} : Bool}, cu: {Mg.Leaf.cut(N, U32.to_nat(k), t) == False{} : Bool}) -> Mg.Is<N, w, t, Mg.Leaf(N, U32.to_nat(k), x)>:
   Mg.Is.leaf{
     (%Equal.sym(U32, S.Ref.kind(t), k, ek) : {Mg.Form(U32.to_nat(_)) == 0n : Nat}; f),
     (%Equal.sym(U32, S.Ref.kind(t), k, ek) : {Mg.Leaf.ok(N, U32.to_nat(_), t) == True{} : Bool}; ok),
     (%ea : {Mg.Leaf(N, U32.to_nat(k), _) == Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)) : Bk.Term};
      %ek : {Mg.Leaf(N, U32.to_nat(_), S.Ref.at(t)) == Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)) : Bk.Term};
-     {==})}
+     {==}),
+    (%Equal.sym(U32, S.Ref.kind(t), k, ek) : {Mg.Leaf.cut(N, U32.to_nat(_), t) == False{} : Bool}; cu)}
 
 # a name's number has these bits
 def name_ok(-N: Mg.Names, +t: U32, -x: U32, -k: U32, r: B.RefIs<t, k, x, 0, False{}>, h: {Mg.Names.has(N, x) == True{} : Bool}) -> {Bool.and(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)))) == True{} : Bool}:
@@ -513,20 +514,20 @@ def name_ok(-N: Mg.Names, +t: U32, -x: U32, -k: U32, r: B.RefIs<t, k, x, 0, Fals
       and_two(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), not_new(t, en),
         and_two(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), zero_closed(t, el), (%Equal.sym(U32, S.Ref.at(t), x, ea) : {Mg.Names.has(N, _) == True{} : Bool}; h)))
 
-def made_ref(-N: Mg.Names, -w: Mg.Rows, +t: U32, -x: U32, r: B.RefIs<t, 3, x, 0, False{}>, h: {Mg.Names.has(N, x) == True{} : Bool}) -> Mg.Is<N, w, t, Bk.Term.Ref{Mg.Names.get(N, x)}>:
+def made_ref(-N: Mg.Names, -w: Mg.Rows, +t: U32, -x: U32, r: B.RefIs<t, 3, x, 0, False{}>, h: {Mg.Names.has(N, x) == True{} : Bool}, cu: {Mg.Names.cut(N, x) == False{} : Bool}) -> Mg.Is<N, w, t, Bk.Term.Ref{Mg.Names.get(N, x)}>:
   match r:
     case B.RefIs{+ek, +ea, el, en}:
-      leaf_made(N, w, t, x, 3, {==}, ek, ea, name_ok(N, t, x, 3, B.RefIs{ek, ea, el, en}, h))
+      leaf_made(N, w, t, x, 3, {==}, ek, ea, name_ok(N, t, x, 3, B.RefIs{ek, ea, el, en}, h), (%Equal.sym(U32, S.Ref.at(t), x, ea) : {Mg.Names.cut(N, _) == False{} : Bool}; cu))
 
 def made_lab(-N: Mg.Names, -w: Mg.Rows, +t: U32, -x: U32, r: B.RefIs<t, 15, x, 0, False{}>, h: {Mg.Names.has(N, x) == True{} : Bool}) -> Mg.Is<N, w, t, Bk.Term.Lab{Mg.Names.get(N, x)}>:
   match r:
     case B.RefIs{+ek, +ea, el, en}:
-      leaf_made(N, w, t, x, 15, {==}, ek, ea, name_ok(N, t, x, 15, B.RefIs{ek, ea, el, en}, h))
+      leaf_made(N, w, t, x, 15, {==}, ek, ea, name_ok(N, t, x, 15, B.RefIs{ek, ea, el, en}, h), {==})
 
 def made_free(-N: Mg.Names, -w: Mg.Rows, +t: U32, -x: U32, r: B.RefIs<t, 16, x, 0, True{}>) -> Mg.Is<N, w, t, Bk.Term.Ref{Mg.Free.name(x)}>:
   match r:
     case B.RefIs{ek, ea, el, en}:
-      leaf_made(N, w, t, x, 16, {==}, ek, ea, and_two(S.Ref.is_closed(t), Mg.Ref.is_new(t), zero_closed(t, el), en))
+      leaf_made(N, w, t, x, 16, {==}, ek, ea, and_two(S.Ref.is_closed(t), Mg.Ref.is_new(t), zero_closed(t, el), en), {==})
 
 def made_var(-N: Mg.Names, -w: Mg.Rows, +t: U32, +x: U32, r: B.RefIs<t, 23, x, U32.min(U32.inc(x), 3), False{}>, h: {U32.is_lt(x, S.LEVELS()) == True{} : Bool}) -> Mg.Is<N, w, t, Bk.Term.Var{U32.to_nat(x)}>:
   match r:
@@ -535,7 +536,7 @@ def made_var(-N: Mg.Names, -w: Mg.Rows, +t: U32, +x: U32, r: B.RefIs<t, 23, x, U
         and_two(Bool.not(Mg.Ref.is_new(t)), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS())), not_new(t, en),
           (%Equal.sym(U32, S.Ref.at(t), x, ea) : {Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(_), 3)), U32.is_lt(_, S.LEVELS())) == True{} : Bool};
            %Equal.sym(U32, S.Ref.loose(t), U32.min(U32.inc(x), 3), el) : {Bool.and(U32.is_eq(_, U32.min(U32.inc(x), 3)), U32.is_lt(x, S.LEVELS())) == True{} : Bool};
-           and_two(U32.is_eq(U32.min(U32.inc(x), 3), U32.min(U32.inc(x), 3)), U32.is_lt(x, S.LEVELS()), Q.eq.same(U32.min(U32.inc(x), 3)), h))))
+           and_two(U32.is_eq(U32.min(U32.inc(x), 3), U32.min(U32.inc(x), 3)), U32.is_lt(x, S.LEVELS()), Q.eq.same(U32.min(U32.inc(x), 3)), h))), {==})
 
 # A number stands for one term
 # ----------------------------
@@ -720,7 +721,7 @@ def one_abc(
 
 def one_leaf(-N: Mg.Names, -t: U32, -k: Nat, -T: Bk.Term, -T2: Bk.Term, eq: {T == Mg.Leaf(N, k, S.Ref.at(t)) : Bk.Term}, v: Mg.View0<N, t, k, T2>) -> {T == T2 : Bk.Term}:
   match v:
-    case Mg.View0{ok, eq2}:
+    case Mg.View0{ok, eq2, cu0}:
       Equal.trans(Bk.Term, T, Mg.Leaf(N, k, S.Ref.at(t)), T2, eq, Equal.sym(Bk.Term, T2, Mg.Leaf(N, k, S.Ref.at(t)), eq2))
 
 def one_labs(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, w, w, rows), -t: U32, -T: Bk.Term, -T2: Bk.Term, +ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, S.Ref.at(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}, v: Mg.ViewL<N, w, t, T2>) -> {T == T2 : Bk.Term}:
@@ -733,7 +734,7 @@ def one_labs(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +ok: St
 
 def one(-N: Mg.Names, -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, w, w, rows), -t: U32, -T: Bk.Term, -T2: Bk.Term, p: Mg.Is<N, w, t, T>, q: Mg.Is<N, w, t, T2>) -> {T == T2 : Bk.Term}:
   match p:
-    case Mg.Is.leaf{f, lo, eq}:
+    case Mg.Is.leaf{f, lo, eq, cu}:
       one_leaf(N, t, Mg.Knd(t), T, T2, eq, (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))
     case Mg.Is.a{+m, +a, +b, +c, +X, f, r, px, eq}:
       one_a(N, k, w, rows, ok, t, Mg.Knd(t), T, T2, m, a, b, c, X, r, eq, X2 => q => one(N, k, w, rows, ok, a, X, X2, px, q), (%f : Mg.Viewed(N, w, t, _, Mg.Knd(t), T2); Mg.Is.view.at(N, w, t, T2, q)))

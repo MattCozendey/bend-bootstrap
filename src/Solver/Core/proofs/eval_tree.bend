@@ -57,7 +57,7 @@ def kind_of(+t: U32, +k: U32, h: {S.Ref.is(t, k) == True{} : Bool}) -> {Mg.Knd(t
 
 def leaf_tight(-c: St.Ctx, -x: U32, -X: Bk.Term, v: Mg.View0<St.Ctx.N(c), x, 16n, X>) -> Sl.Tight(X):
   match v:
-    case Mg.View0{lk, eq}:
+    case Mg.View0{lk, eq, cu0}:
       %Equal.sym(Bk.Term, X, Bk.Term.Ref{Mg.Free.name(S.Ref.at(x))}, eq) : Sl.Tight(_)
       {==}
 
@@ -77,7 +77,7 @@ def free_tight(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, px: St.Is(c, w, x,
 
 def var_at(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, +l: List<&2, U32>, +ES: List<&2, Bk.Term>, pl: Su.Env(c, w, l, ES), cv: Su.Covers(X, ES), v: Mg.View0<St.Ctx.N(c), x, 23n, X>) -> Good(c, w, E.Env.get(l, S.Ref.at(x)), Ev.Term.subst(X, ES, 0n)):
   match v:
-    case Mg.View0{lk, +eq}:
+    case Mg.View0{lk, +eq, cu0}:
       %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}, eq) : Good(c, w, E.Env.get(l, S.Ref.at(x)), Ev.Term.subst(_, ES, 0n))
       env_at(c, w, S.Ref.at(x), l, ES, Rn.le_lt(U32.to_nat(S.Ref.at(x)), List.length(&2, Bk.Term, ES), (%eq : Su.Covers(_, ES); cv)), pl)
 

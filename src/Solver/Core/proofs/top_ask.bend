@@ -116,7 +116,7 @@ def Ds(-bs: List<&2, Word(8n)>, -x: St.Ctx) -> Data:
 type ByteOk<-bs: List<&2, Word(8n)>, -b: Word(8n), -i: U32> is Data:
   ByteOk.no{e: {U32.is_eq(Sd.Byte.to_u32(b), 49) == False{} : Bool}}
   ByteOk.none{e: {Bk.Book.read(bs) == None{} : Maybe<List<&2, Bk.Def>>}}
-  ByteOk.yes{-x: St.Ctx, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool}, t: I.Told<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>}
+  ByteOk.yes{-x: St.Ctx, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool}, t: I.Run<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>}
 
 # the bytes l are for the defs from the index i + p on
 def Bytes(-bs: List<&2, Word(8n)>, l: List<&2, Word(8n)>, +i: U32, +p: Nat) -> Data:
@@ -146,7 +146,7 @@ def idle_one(-bs: List<&2, Word(8n)>, +bad: Bool, -t: C.Tell, -i: U32, h: AnyOne
       Asked{b, c, e, Asking.idle{bad, k, n}, ByteOk.none{n}}
 
 def good_byte(-bs: List<&2, Word(8n)>, -x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
-  q: St.If<I.Is1(b), I.Told<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>>) -> ByteOk<bs, Sd.Byte.from_u32(b), i>:
+  q: St.If<I.Is1(b), I.Run<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>>) -> ByteOk<bs, Sd.Byte.from_u32(b), i>:
   match q:
     case St.If.no{e}:
       ByteOk.no{e}

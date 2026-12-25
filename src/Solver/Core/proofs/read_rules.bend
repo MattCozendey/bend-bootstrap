@@ -143,12 +143,14 @@ type RuledIs<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.De
   RuledIs{d: St.DefOk<N, ds, w, k, x>, b: BodyIs<ds, Mg.Names.get(N, k), KT>}
 
 def ruled(
-  +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Ar.Tree<S.Row>, rk: St.Rows.Ok(q, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term, +F: U32, +fg: Flags<F>,
+  +N: Mg.Names, uc: St.Uncut(N), -ds: List<&2, Bk.Def>, -w: Mg.Rows, -q: Bool, -rows: Ar.Tree<S.Row>, rk: St.Rows.Ok(q, w, w, rows), +k: U32, -x: S.Def, +body: U32, -KT: Bk.Term, +F: U32, +fg: Flags<F>,
   pb: Mg.Is<N, w, body, KT>, ru: St.RuleOk<ds, Mg.Names.get(N, k), KT, F>, pl: {Rr.Def.rule(x) == 0 : U32}, +h: {Kn.Def.has(x, body) == True{} : Bool}, o: St.DefOk<N, ds, w, k, x>
 ) -> RuledIs<N, ds, w, k, Ruled(x, F), KT>:
   match o:
     case St.DefOk.none{e}:
       K.ff(RuledIs<N, ds, w, k, Ruled(x, F), KT>, (%e : {Kn.Def.has(_, body) == True{} : Bool}; h))
+    case St.DefOk.out{kc}:
+      St.cut_open(RuledIs<N, ds, w, k, Ruled(x, F), KT>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
     case St.DefOk.some{+i, +t, +b, +f, +e, j, +T, +v, +o, hk, nz, pl2, gi, +gb, gj, pt, +p, ct, cv, nt, nb, op, ru2}:
       +h2 : {Bool.and(Bool.not(U32.is_zero(i)), U32.is_eq(b, body)) == True{} : Bool} = (%e : {Kn.Def.has(_, body) == True{} : Bool}; h)
       +eb = Q.eq.of(b, body, Mk.and_r(Bool.not(U32.is_zero(i)), U32.is_eq(b, body), h2))
@@ -206,7 +208,7 @@ type Stage<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat, -js: List
 
 # what all steps know
 type Facts<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat> is Data:
-  Facts{q: Bool, -rows: Ar.Tree<S.Row>, rk: St.Rows.Ok(q, w, w, rows), hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, h12: {Nat.is_le(12n, P.Pow(dn)) == True{} : Bool}}
+  Facts{q: Bool, -rows: Ar.Tree<S.Row>, rk: St.Rows.Ok(q, w, w, rows), hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, h12: {Nat.is_le(12n, P.Pow(dn)) == True{} : Bool}, uc: St.Uncut(N)}
 
 def staged.yes(
   +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, +h12: {Nat.is_le(12n, P.Pow(dn)) == True{} : Bool}, js: List<&2, Nat>, +t: Ar.Tree<S.Def>, +fd: P.Full(S.Def, dn, t), de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
@@ -227,11 +229,11 @@ def staged(
   match c fa:
     case False{} _:
       Stage{t, False{}, {==}, fd, de, pe, When.no{{==}}}
-    case True{} Facts{+q, rows, +rk, +hf, +h12}:
+    case True{} Facts{+q, rows, +rk, +hf, +h12, uc}:
       +kp = K.lt.le.lt(k, 12n, P.Pow(dn), hk, h12)
       +hh = Mk.and_r(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec)
       staged.yes(N, ds, w, dn, hf, h12, js, t, fd, de, k, kp, cl, pe, KT, F,
-        ruled(N, ds, w, q, rows, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, F, fg, pb, ru(Mk.and_l(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec)), pl, hh, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de)))
+        ruled(N, uc, ds, w, q, rows, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, F, fg, pb, ru(Mk.and_l(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec)), pl, hh, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de)))
 
 def step(
   +N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +dn: Nat, fa: Facts<N, ds, w, dn>, js: List<&2, Nat>, +t: Ar.Tree<S.Def>, +ok: Bool, +fd: P.Full(S.Def, dn, t), +de: St.DefsOk(N, ds, w, t, P.Pow(dn)),
