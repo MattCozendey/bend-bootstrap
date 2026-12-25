@@ -9,7 +9,7 @@ import ./solver_laws.bend as Sl
 import ./proposal.bend as P
 import ./search_kit.bend as K
 import ./search_goal.bend as G
-import ./search.bend as Sr
+import ./search_run.bend as Sr
 import ./search_law.bend as Lw
 import ./search_make.bend as M
 import ./search_prog.bend as Pg
@@ -350,16 +350,89 @@ def Group.go(n: Nat, x: Group, +k: List<&2, Word(8n)>, +ks: List<&2, List<&2, Wo
 def Group.of(kept: B.Kept, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, proof: U32) -> Group:
   Group.go(8n, Group{Tell{kept, None{}, 0, 0, 0, 0, 0}, Nil{}, 0, 0, False{}}, k, ks, steps, proof)
 
-# The proposer
-# ------------
+# The holes of a question
+# -----------------------
 
-# one fill has all bodies that were found
-def Fills.of(cs: List<&2, Sl.Choice>) -> List<&2, P.Proposal>:
-  match cs:
+# the holes that are laws, and the ones that are programs
+type Parted is Type:
+  Parted{kept: B.Kept, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>}
+
+def Parted.put(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, at: B.At, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r:
+    case (q, 0):
+      Parted{B.Kept{q, uses, x, room, top, True{}, at}, laws, Con{k, progs}}
+    case (q, _):
+      Parted{B.Kept{q, uses, x, room, top, True{}, at}, Con{k, laws}, progs}
+
+def Law.look(r: C.Found, m: Array<U32>) -> K.Q & U32:
+  match r:
+    case C.Found{s, S.Def{+i, ty, _, _}}:
+      Is.law(Bool.pick(Nat, U32.is_zero(i), 0n, 64n), B.Q.begin(K.Q{s, m}, LOOK()), ty, 0)
+
+def Parted.number(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32, at: B.At, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r q:
+    case (x, n) K.Q{s, m}:
+      Parted.put(Law.look(C.Def.of(s, n), m), uses, x, room, top, at, k, laws, progs)
+
+# ks: the last hole first, so that both lists have the order of the question
+def Parted.of(ks: List<&2, List<&2, Word(8n)>>, x: Parted) -> Parted:
+  match ks x:
+    case Con{+k, rest} Parted{B.Kept{q, uses, x, room, top, True{}, at}, laws, progs}:
+      Parted.of(rest, Parted.number(O.Names.number(x, k), q, uses, room, top, at, k, laws, progs))
+    case _ x:
+      x
+
+# Which laws can test a program
+# -----------------------------
+
+def Refs.has(ks: List<&2, U32>, +k: U32) -> Bool:
+  match ks:
     case Nil{}:
-      Nil{}
-    case Con{c, rest}:
-      [P.Proposal.fill{Con{c, rest}, Nil{}}]
+      False{}
+    case Con{j, rest}:
+      Bool.or(U32.is_eq(j, k), Refs.has(rest, k))
+
+def Refs.any(ks: List<&2, U32>, +js: List<&2, U32>) -> Bool:
+  match ks:
+    case Nil{}:
+      False{}
+    case Con{k, rest}:
+      Bool.or(Refs.has(js, k), Refs.any(rest, js))
+
+# whether the type of the law l names the def k, and none of the defs open
+def Law.tests(q: K.Q, +l: U32, +k: U32, +open: List<&2, U32>) -> K.Q & U32:
+  K.Type.of(K.Q & U32, q, l, q => +t =>
+  G.Terms.on(K.Q & U32, Refs(256n, q, t, Nil{}), q => +ks =>
+  (q, Bool.pick(U32, Bool.and(Refs.has(ks, k), Bool.not(Refs.any(open, ks))), 1, 0))))
+
+# the names of a question with their numbers
+type Named is Type:
+  Named{kept: B.Kept, ls: List<&2, List<&2, Word(8n)>>}
+
+def Named.put(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, at: B.At, l: List<&2, Word(8n)>, ls: List<&2, List<&2, Word(8n)>>) -> Named:
+  match r:
+    case (q, 0):
+      Named{B.Kept{q, uses, x, room, top, fits, at}, ls}
+    case (q, _):
+      Named{B.Kept{q, uses, x, room, top, fits, at}, Con{l, ls}}
+
+def Named.law(r: Numbers, q: K.Q, uses: Array<U32>, room: U32, top: U32, fits: Bool, at: B.At, l: List<&2, Word(8n)>, ls: List<&2, List<&2, Word(8n)>>) -> Named:
+  match r:
+    case Numbers{x, Con{n, Con{k, open}}}:
+      Named.put(Law.tests(B.Q.begin(q, LOOK()), n, k, open), uses, x, room, top, fits, at, l, ls)
+    case Numbers{x, _}:
+      Named{B.Kept{q, uses, x, room, top, fits, at}, ls}
+
+# the laws of ls that test the program k while the programs open have no body. The last one first
+def Laws.for(ls: List<&2, List<&2, Word(8n)>>, x: Named, +k: List<&2, Word(8n)>, +open: List<&2, List<&2, Word(8n)>>) -> Named:
+  match ls x:
+    case Nil{} x:
+      x
+    case Con{+l, rest} Named{B.Kept{q, uses, x, room, top, fits, at}, out}:
+      Laws.for(rest, Named.law(Numbers.of(List.append(&2, List<&2, Word(8n)>, List.reverse(&2, List<&2, Word(8n)>, open), [k, l]), Numbers{x, Nil{}}), q, uses, room, top, fits, at, l, out), k, open)
+
+# The bodies of one try
+# ---------------------
 
 def Choices.put(v: Maybe<&2, Bk.Term>, k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>) -> List<&2, Sl.Choice>:
   match v:
@@ -368,26 +441,126 @@ def Choices.put(v: Maybe<&2, Bk.Term>, k: List<&2, Word(8n)>, cs: List<&2, Sl.Ch
     case Some{v}:
       Con{Sl.Choice{k, v}, cs}
 
+# the bodies cs. all: no hole is left of the ones that were looked at
 type Asked is Type:
-  Asked{kept: B.Kept, cs: List<&2, Sl.Choice>}
+  Asked{kept: B.Kept, cs: List<&2, Sl.Choice>, all: Bool}
 
-def Asked.told(x: Tell, k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>) -> Asked:
+def Asked.told(x: Tell, k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, all: Bool) -> Asked:
   match x:
-    case Tell{kept, v, _, _, _, _, _}:
-      Asked{kept, Choices.put(v, k, cs)}
+    case Tell{kept, +v, _, _, _, _, _}:
+      Asked{kept, Choices.put(v, k, cs), Bool.and(Maybe.is_some(&2, Bk.Term, v), all)}
 
-# each hole gets so many steps
+# each law gets so many steps
 def Holes.go(ks: List<&2, List<&2, Word(8n)>>, x: Asked, +steps: U32) -> Asked:
   match ks x:
     case Nil{} x:
       x
-    case Con{+k, rest} Asked{kept, cs}:
-      Holes.go(rest, Asked.told(Hole(kept, k, steps), k, cs), steps)
+    case Con{+k, rest} Asked{kept, cs, all}:
+      Holes.go(rest, Asked.told(Hole(kept, k, steps), k, cs, all), steps)
+
+# a program that was found has its body in the book from then on
+def Asked.program(x: Tell, +k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, all: Bool) -> Asked:
+  match x:
+    case Tell{kept, Some{+v}, _, _, _, _, _}:
+      Asked{B.Kept.body(kept, k, v), Con{Sl.Choice{k, v}, cs}, all}
+    case Tell{kept, None{}, _, _, _, _, _}:
+      Asked{kept, cs, False{}}
+
+def Asked.tested(x: Named, +k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, steps: U32, skip: U32) -> Asked:
+  match x:
+    case Named{kept, ls}:
+      Asked.program(Program(kept, k, List.reverse(&2, List<&2, Word(8n)>, ls), steps, skip), k, cs, True{})
+
+# a body for each program, the first one with skip, until one gets none
+def Programs.go(ps: List<&2, List<&2, Word(8n)>>, x: Asked, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32, skip: U32) -> Asked:
+  match ps x:
+    case Con{+k, +rest} Asked{kept, cs, True{}}:
+      Programs.go(rest, Asked.tested(Laws.for(laws, Named{kept, Nil{}}, k, rest), k, cs, steps, skip), laws, steps, 0)
+    case _ x:
+      x
+
+# the programs are holes again
+def Programs.open(ps: List<&2, List<&2, Word(8n)>>, kept: B.Kept) -> B.Kept:
+  match ps:
+    case Nil{}:
+      kept
+    case Con{k, rest}:
+      Programs.open(rest, B.Kept.open(kept, k))
+
+# The best of some tries
+# ----------------------
+
+# the part of the steps for each one of the holes
+def Steps.each(steps: U32, ks: List<&2, List<&2, Word(8n)>>) -> U32:
+  U32.div(steps, U32.max(1, U32.from_nat(List.length(&2, List<&2, Word(8n)>, ks))))
+
+# whole: the best one leaves no hole. more: there can be one more try
+type Best is Type:
+  Best{kept: B.Kept, cs: List<&2, Sl.Choice>, n: Nat, whole: Bool, more: Bool}
+
+def Best.pick(better: Bool, kept: B.Kept, cs: List<&2, Sl.Choice>, n: Nat, old: List<&2, Sl.Choice>, m: Nat, +whole: Bool) -> Best:
+  match better:
+    case True{}:
+      Best{kept, cs, n, whole, Bool.not(whole)}
+    case False{}:
+      Best{kept, old, m, False{}, True{}}
+
+def Best.with(x: Asked, +ps: List<&2, List<&2, Word(8n)>>, old: List<&2, Sl.Choice>, +m: Nat) -> Best:
+  match x:
+    case Asked{kept, +cs, whole}:
+      +n = List.length(&2, Sl.Choice, cs)
+      Best.pick(Nat.is_lt(m, n), Programs.open(ps, kept), cs, n, old, m, whole)
+
+# the proofs of the laws, when each program has a body. Else there is no other try
+def Best.laws(x: Asked, ps: List<&2, List<&2, Word(8n)>>, laws: List<&2, List<&2, Word(8n)>>, steps: U32, old: List<&2, Sl.Choice>, m: Nat) -> Best:
+  match x:
+    case Asked{kept, cs, True{}}:
+      Best.with(Holes.go(laws, Asked{kept, cs, True{}}, steps), ps, old, m)
+    case Asked{kept, _, False{}}:
+      Best{Programs.open(ps, kept), old, m, False{}, False{}}
+
+# at most n tries, each one with the next body of the first program. A try has steps for its programs, and as many for
+# its laws
+def Best.go(n: Nat, x: Best, +ps: List<&2, List<&2, Word(8n)>>, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32, +skip: U32) -> Best:
+  match n x:
+    case 1n+p Best{kept, old, m, _, True{}}:
+      Best.go(p,
+        Best.laws(Programs.go(ps, Asked{kept, Nil{}, True{}}, laws, Steps.each(steps, ps), skip), ps, laws, Steps.each(steps, laws), old, m),
+        ps, laws, steps, U32.inc(skip))
+    case _ x:
+      x
+
+# The proposer
+# ------------
+
+# one fill has all bodies of a try. When they leave a law open, the core says how much of it is right
+def Fills.of(cs: List<&2, Sl.Choice>) -> List<&2, P.Proposal>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{c, rest}:
+      [P.Proposal.fill{Con{c, rest}, Nil{}}]
 
 def Asked.end(x: Asked) -> B.Kept & List<&2, P.Proposal>:
   match x:
-    case Asked{kept, cs}:
+    case Asked{kept, cs, _}:
       (kept, Fills.of(cs))
+
+def Best.end(x: Best) -> B.Kept & List<&2, P.Proposal>:
+  match x:
+    case Best{kept, cs, _, _, _}:
+      (kept, Fills.of(cs))
+
+# how many programs a turn tries
+def Turn.tries(+turn: U32) -> U32:
+  U32.min(8, U32.inc(U32.div(turn, 2)))
+
+def Propose.parted(x: Parted, +steps: U32, +tries: U32) -> B.Kept & List<&2, P.Proposal>:
+  match x:
+    case Parted{kept, +laws, Nil{}}:
+      Asked.end(Holes.go(laws, Asked{kept, Nil{}, True{}}, Steps.each(steps, laws)))
+    case Parted{kept, laws, Con{p, ps}}:
+      Best.end(Best.go(U32.to_nat(tries), Best{kept, Nil{}, 0n, False{}, True{}}, Con{p, ps}, laws, U32.div(steps, U32.mul(2, tries)), 0))
 
 # the steps of a turn
 def Propose.steps(turn: U32) -> U32:
@@ -401,7 +574,7 @@ def Propose.make(ds: List<&2, Bk.Def>) -> B.Kept:
 def Propose.edit(kept: B.Kept, c: Sl.Change, ds: List<&2, Bk.Def>) -> B.Kept:
   B.Kept.change(kept, c, ds)
 
-# bodies for the holes ks, in the steps of this turn. When nothing changed since the last turn for the same hole, the
+# bodies for the holes ks, in the steps of this turn. When nothing changed since the last turn for the same law, the
 # search goes on where it stopped
-def Propose(kept: B.Kept, +ks: List<&2, List<&2, Word(8n)>>, turn: U32) -> B.Kept & List<&2, P.Proposal>:
-  Asked.end(Holes.go(ks, Asked{kept, Nil{}}, U32.div(Propose.steps(turn), U32.max(1, U32.from_nat(List.length(&2, List<&2, Word(8n)>, ks))))))
+def Propose(kept: B.Kept, ks: List<&2, List<&2, Word(8n)>>, +turn: U32) -> B.Kept & List<&2, P.Proposal>:
+  Propose.parted(Parted.of(List.reverse(&2, List<&2, Word(8n)>, ks), Parted{kept, Nil{}, Nil{}}), Propose.steps(turn), Turn.tries(turn))

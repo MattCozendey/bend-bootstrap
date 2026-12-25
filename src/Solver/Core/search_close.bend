@@ -368,6 +368,24 @@ def Hyps.goal(vs: List<&2, G.V>, q: K.Q, +g: G.Goal, +x: U32, +y: U32) -> K.Q:
             Lw.Ways.on(K.Q, Lw.Match(4096n, q, Lw.Work.at{b, x}, w3), q => +w4 =>
             Hyps.goal(rest, Use(w4, q, r, g), g, x, y))))))))))
 
+# the laws for the node x: in the first pass the hole alone
+def Laws.at(q: K.Q, +g: G.Goal, +x: U32, +h: U32, +root: U32, +place: U32) -> K.Q:
+  K.On(K.Q, K.Q.get(q, K.Reg.first()), q => +first =>
+  K.If(K.Q, U32.is_eq(first, 1), q,
+    q => K.On(K.Q, K.Q.get(q, K.Reg.self()), q => +c =>
+    K.If(K.Q, U32.is_zero(c), q,
+      q => q,
+      q => K.Type.of(K.Q, q, root, q => +t =>
+      K.On(K.Q, K.Q.get(q, U32.add(K.Reg.self(), 1)), q => +n =>
+      K.On(K.Q, K.Q.get(q, U32.add(K.Reg.self(), 2)), q => +a =>
+      K.On(K.Q, K.Q.get(q, U32.add(K.Reg.self(), 3)), q => +b =>
+      +r: Lw.Rule = Lw.Rule{S.Ref.ref(root), t, c, n, 1}
+      q = Try.head(Try(q, r, g, x, h), r, g, x, a, n, h)
+      Try.head(q, r, g, x, b, n, h))))))),
+    q => K.On(K.Q, K.Q.get(q, U32.add(262144, h)), q => +i =>
+    K.On(K.Q, K.Q.get(q, K.Reg.tries()), q => +tries =>
+    Laws(65536n, q, g, x, h, i, root, place, U32.to_nat(tries))))))
+
 # the laws for each node from x on
 def Round(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +most: U32, +root: U32, +place: U32) -> K.Q:
   match n:
@@ -380,10 +398,8 @@ def Round(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +most: U32, +root: U32, +place: U
         K.On(K.Q, Cl.Node.get(q, x, 9), q => +key =>
         K.If(K.Q, Bool.not(U32.is_eq(U32.shrn(key, 2n), 1)), q,
           q => Round(p, q, g, U32.inc(x), most, root, place),
-          q => K.On(K.Q, K.Q.get(q, U32.add(262144, h)), q => +i =>
-          K.On(K.Q, K.Q.get(q, K.Reg.tries()), q => +tries =>
-          q = Bool.pick(K.Q -> K.Q, U32.is_zero(h), q => q, q => Laws(65536n, q, g, x, h, i, root, place, U32.to_nat(tries)))(q)
-          Round(p, Hyps(Goal.vars(g), q, g, x, h), g, U32.inc(x), most, root, place)))))))
+          q => q = Bool.pick(K.Q -> K.Q, U32.is_zero(h), q => q, q => Laws.at(q, g, x, h, root, place))(q)
+          Round(p, Hyps(Goal.vars(g), q, g, x, h), g, U32.inc(x), most, root, place)))))
 
 # n rounds. A proof of the goal, or 0
 def Rounds(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +y: U32, +d: U32, +w: U32) -> K.Q & U32:

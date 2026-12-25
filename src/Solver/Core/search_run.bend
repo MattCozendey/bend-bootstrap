@@ -3,6 +3,7 @@ import ./store.bend as S
 import ./eval.bend as E
 import ./search_kit.bend as K
 import ./search_goal.bend as G
+import ./search_law.bend as Lw
 import ./search_close.bend as Cs
 
 # Search
@@ -236,6 +237,10 @@ def Arm.label(x: G.Arm) -> U32:
 def DEPTH() -> U32:
   12
 
+# the greatest depth of the first pass
+def FIRST() -> U32:
+  8
+
 def Search.at(q: K.Q, go: Go, fs: List<&2, Frame>, d: U32, t: U32) -> Told:
   Told{Search{q, go, fs, d, t}, 0, 0}
 
@@ -252,28 +257,92 @@ def Told.on(-R: Type, x: Told, k: Search -> U32 -> U32 -> R) -> R:
 def Tick.lam(q: K.Q, g: G.Goal, +w: U32, +d: U32, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
   match g:
     case G.Goal{+vs, _, +args, +new}:
-      K.Row(Told, q, w, q => +u => +a => +b => _ =>
+      K.Row(Told, q, w, q => +u => +a0 => +b => _ =>
+      K.On(Told, Lw.Type.eql(q, a0), q => +a =>
       K.On(Told, G.Many(q, vs, new, a, u), q => +many =>
       +y = S.Ref.free(new)
       +v: G.V = G.V{y, a, many, U32.inc(U32.from_nat(List.length(&2, U32, args))), 0}
       K.On(Told, K.Q.inst(q, b, Con{y, Nil{}}), q => +b2 =>
-      Search.at(q, Go.enter{G.Goal{Con{v, vs}, b2, Con{y, args}, U32.inc(new)}, d}, Con{Frame.lam{v}, fs}, max, t))))
+      Search.at(q, Go.enter{G.Goal{Con{v, vs}, b2, Con{y, args}, U32.inc(new)}, d}, Con{Frame.lam{v}, fs}, max, t)))))
+
+# whether the type t has one constructor and an equation in it, or a function that gives one: then a split loses nothing. l: the
+# level of the next variable
+def Has.proof(n: Nat, q: K.Q, +t: U32, +l: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, 0)
+    case 1n++p:
+      K.On(K.Q & U32, K.Q.left(q), q => +left =>
+      K.If(K.Q & U32, U32.is_zero(left), q,
+        q => (q, 0),
+        q => K.On(K.Q & U32, K.Q.weak(K.Q.tick(q), t), q => +w =>
+        K.If(K.Q & U32, S.Ref.is(w, S.K.EQL()), q,
+          q => (q, 1),
+          q => K.If(K.Q & U32, S.Ref.is(w, S.K.ALL()), q,
+            q => Lw.Under.on(K.Q & U32, Lw.Under.eql(q, w), q => +c => _ =>
+            (q, Bool.pick(U32, S.Ref.is(c, S.K.EQL()), 1, 0))),
+            q => K.If(K.Q & U32, Bool.not(S.Ref.is(w, S.K.SIG())), q,
+              q => (q, 0),
+              q => K.Row(K.Q & U32, q, w, q => _ => +a => +b => _ =>
+              K.On(K.Q & U32, K.Q.weak(q, a), q => +e =>
+              K.If(K.Q & U32, Bool.and(S.Ref.is(e, S.K.ENU()), U32.is_zero(S.Ref.at(e))), q,
+                q => (q, 0),
+                q => K.If(K.Q & U32, S.Ref.is(e, S.K.ENU()), q,
+                  q => K.Row(K.Q & U32, q, e, q => _ => +lab => +rest => _ =>
+                  K.If(K.Q & U32, K.is_some(S.Ref.at(rest)), q,
+                    q => (q, 0),
+                    q => K.On(K.Q & U32, K.Q.inst(q, b, Con{S.Ref.lab(lab), Nil{}}), q => +f =>
+                    Has.proof(p, q, f, l)))),
+                  q => K.On(K.Q & U32, Has.proof(p, q, a, l), q => +one =>
+                  K.If(K.Q & U32, U32.is_eq(one, 1), q,
+                    q => (q, 1),
+                    q => K.On(K.Q & U32, K.Q.inst(q, b, Con{S.Ref.free(l), Nil{}}), q => +r =>
+                    Has.proof(p, q, r, U32.inc(l)))))))))))))))
+
+# the steps to see this: a type may be a tree of types
+def LOOK() -> U32:
+  300
+
+# the first variable with such a type
+def Vars.proof(vs: List<&2, G.V>, q: K.Q, +l: U32) -> G.Vars:
+  match vs:
+    case Nil{}:
+      G.Vars{q, Nil{}}
+    case Con{G.V{+v, +t, +u, +org, +sub}, +rest}:
+      K.On(G.Vars, K.Q.weak(q, t), q => +w =>
+      K.If(G.Vars, Bool.or(U32.is_zero(u), Bool.not(S.Ref.is(w, S.K.SIG()))), q,
+        q => Vars.proof(rest, q, l),
+        q => K.On(G.Vars, K.Within(q, LOOK(), q => Has.proof(24n, q, w, l)), q => +has =>
+        K.If(G.Vars, U32.is_eq(has, 1), q,
+          q => G.Vars{q, [G.V{v, t, u, org, sub}]},
+          q => Vars.proof(rest, q, l)))))
+
+def Goal.level(g: G.Goal) -> U32:
+  match g:
+    case G.Goal{_, _, _, new}:
+      new
 
 # the goal g, by what is in reach, or else the variables to split it on
 def Tick.enter(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
   K.On(Told, K.Q.weak(q, Goal.type(g)), q => +w =>
   K.If(Told, S.Ref.is(w, S.K.ALL()), q,
     q => Tick.lam(q, g, w, d, fs, max, t),
-    q => K.On(Told, K.Q.get(q, K.Reg.rounds()), q => +rounds =>
-    K.On(Told, Cs.Goal.close(q, g, w, U32.to_nat(U32.min(d, rounds))), q => +pf =>
-    K.If(Told, K.is_some(pf), q,
-      q => Search.at(q, Go.give{pf}, fs, max, t),
-      q => K.If(Told, U32.is_zero(d), q,
-        q => Search.at(K.Q.set(q, K.Reg.deep(), 1), Go.fail{}, fs, max, t),
-        q => G.Terms.on(Told, Waits.type(q, w, Nil{}), q => +xs =>
-        G.Terms.on(Told, Waits.vars(Cs.Goal.vars(g), q, xs), q => +ys =>
-        G.Vars.on(Told, Order(ys, q, Cs.Goal.vars(g), Nil{}, Nil{}), q => +zs =>
-        Search.at(q, Go.split{g, d, zs}, fs, max, t))))))))))
+    q => G.Vars.on(Told, Vars.proof(Cs.Goal.vars(g), q, Goal.level(g)), q => +ps =>
+    K.If(Told, Bool.not(List.is_empty(&2, G.V, ps)), q,
+      q => Search.at(q, Go.split{g, d, ps}, fs, max, t),
+      q => K.On(Told, K.Q.get(q, K.Reg.first()), q => +first =>
+      K.On(Told, K.Q.get(q, K.Reg.rounds()), q => +most =>
+      +rounds = Bool.pick(U32, U32.is_eq(first, 1), 1, most)
+      K.On(Told, Cs.Goal.close(q, g, w, U32.to_nat(U32.min(d, rounds))), q => +pf =>
+      K.If(Told, K.is_some(pf), q,
+        q => Search.at(q, Go.give{pf}, fs, max, t),
+        q => K.If(Told, U32.is_zero(d), q,
+          q => Search.at(K.Q.set(q, K.Reg.deep(), 1), Go.fail{}, fs, max, t),
+          q => G.Terms.on(Told, Waits.type(q, w, Nil{}), q => +xs =>
+          G.Terms.on(Told, Waits.vars(Cs.Goal.vars(g), q, xs), q => +ys =>
+          G.Vars.on(Told, Order(ys, q, Cs.Goal.vars(g), Nil{}, Nil{}), q => +zs =>
+          K.On(Told, K.Q.get(q, K.Reg.wide()), q => +wide =>
+          Search.at(q, Go.split{g, d, Bool.pick(List<&2, G.V>, U32.is_eq(first, 1), List.take(&2, G.V, zs, U32.to_nat(wide)), zs)}, fs, max, t))))))))))))))
 
 # the cases of a split are the next goals. With one case the depth stays
 def Tick.arms(q: K.Q, arms: List<&2, G.Arm>, +g: G.Goal, +d: U32, +x: G.V, +ds: List<&2, G.V>, +rest: List<&2, G.V>, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
@@ -292,6 +361,10 @@ def Tick.split(q: K.Q, +g: G.Goal, +d: U32, +x: G.V, +rest: List<&2, G.V>, +fs: 
   K.If(Told, Bool.not(ok), q,
     q => Search.at(q, Go.split{g, d, rest}, fs, max, t),
     q => Tick.arms(q, arms, g, d, x, ds, rest, fs, max, t))))
+
+# the search with all laws, from the start
+def Second(q: K.Q, +t: U32) -> Told:
+  Search.at(K.Q.set(K.Q.set(q, K.Reg.deep(), 0), K.Reg.first(), 0), Start(t, 0), Nil{}, 0, t)
 
 # one move
 def Tick(x: Search) -> Told:
@@ -320,18 +393,29 @@ def Tick(x: Search) -> Told:
       Search.at(q, Go.split{g, d, others}, fs, max, t)
     case Search{q, Go.fail{}, Nil{}, +max, +t}:
       K.On(Told, K.Q.get(q, K.Reg.deep()), q => +deep =>
-      K.If(Told, Bool.or(U32.is_zero(deep), U32.is_le(DEPTH(), max)), q,
-        q => Told{Search{q, Go.fail{}, Nil{}, max, t}, 2, 0},
-        q => Search.at(K.Q.set(q, K.Reg.deep(), 0), Start(t, U32.inc(max)), Nil{}, U32.inc(max), t)))
+      K.On(Told, K.Q.get(q, K.Reg.first()), q => +first =>
+      K.If(Told, Bool.and(U32.is_eq(first, 1), Bool.or(U32.is_zero(deep), U32.is_le(FIRST(), max))), q,
+        q => Second(q, t),
+        q => K.If(Told, Bool.or(U32.is_zero(deep), U32.is_le(DEPTH(), max)), q,
+          q => Told{Search{q, Go.fail{}, Nil{}, max, t}, 2, 0},
+          q => Search.at(K.Q.set(q, K.Reg.deep(), 0), Start(t, U32.inc(max)), Nil{}, U32.inc(max), t)))))
 
 # after a move in which the steps ended, all that it says may be wrong: the search stands where it was before the move
-def Tick.whole(x: Told, go: Go, fs: List<&2, Frame>, d: U32) -> Told:
+def Tick.whole(x: Told, go: Go, fs: List<&2, Frame>, d: U32, +had: U32) -> Told:
   match x:
     case Told{Search{q, +go2, +fs2, +d2, +t}, +says, +b}:
       K.On(Told, K.Q.left(q), q => +left =>
       K.If(Told, U32.is_zero(left), q,
         q => Told{Search{q, go, fs, d, t}, 0, 0},
-        q => Told{Search{q, go2, fs2, d2, t}, says, b}))
+        q => K.On(Told, K.Q.get(q, K.Reg.first()), q => +first =>
+        K.If(Told, Bool.or(U32.is_zero(first), U32.is_eq(says, 1)), q,
+          q => Told{Search{q, go2, fs2, d2, t}, says, b},
+          q => K.On(Told, K.Q.get(q, K.Reg.took()), q => +took =>
+          K.On(Told, K.Q.get(q, K.Reg.pass()), q => +pass =>
+          +now = U32.add(took, U32.sub(had, left))
+          K.If(Told, U32.is_lt(now, pass), q,
+            q => Told{Search{K.Q.set(q, K.Reg.took(), now), go2, fs2, d2, t}, says, b},
+            q => Second(q, t))))))))
 
 # at most n moves
 def Search.go(n: Nat, x: Told) -> Told:
@@ -342,7 +426,7 @@ def Search.go(n: Nat, x: Told) -> Told:
       K.On(Told, K.Q.left(q), q => +left =>
       K.If(Told, U32.is_zero(left), q,
         q => Told{Search{q, go, fs, d, t}, 0, b},
-        q => Search.go(p, Tick.whole(Tick(Search{q, go, fs, d, t}), go, fs, d))))
+        q => Search.go(p, Tick.whole(Tick(Search{q, go, fs, d, t}), go, fs, d, left))))
     case 1n+_ x:
       x
 
@@ -361,7 +445,17 @@ def Search.run(x: Search) -> Told:
     case Search{q, go, fs, d, t}:
       Search.go(1000000n, Search.at(q, go, fs, d, t))
 
+# what the first pass knows of the hole
+def Self.set(q: K.Q, +t: U32) -> K.Q:
+  Lw.Under.on(K.Q, Lw.Under.eql(q, t), q => +c => +n =>
+  K.If(K.Q, Bool.not(S.Ref.is(c, S.K.EQL())), q,
+    q => K.Q.set(q, K.Reg.self(), 0),
+    q => K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
+    K.On(K.Q, Lw.Side.norm(q, a, n), q => +x =>
+    K.On(K.Q, Lw.Side.norm(q, b, n), q => +y =>
+    K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, K.Reg.self(), c), U32.add(K.Reg.self(), 1), n), U32.add(K.Reg.self(), 2), x), U32.add(K.Reg.self(), 3), y))))))
+
 # the search for a body of the def k, which is of the place place and has the type t
 def Search.new(q: K.Q, +k: U32, +place: U32, +t: U32) -> Search:
   K.On(Search, K.Q.get(q, K.Reg.ask()), q => +ask =>
-  Search{K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, K.Reg.ask(), U32.inc(ask)), K.Reg.root(), k), K.Reg.place(), place), K.Reg.deep(), 0), Start(t, 0), Nil{}, 0, t})
+  Search{K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(Self.set(q, t), K.Reg.took(), 0), K.Reg.ask(), U32.inc(ask)), K.Reg.root(), k), K.Reg.place(), place), K.Reg.deep(), 0), K.Reg.first(), 1), Start(t, 0), Nil{}, 0, t})

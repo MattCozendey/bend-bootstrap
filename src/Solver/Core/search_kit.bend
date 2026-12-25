@@ -283,8 +283,27 @@ def Reg.room() -> U32:
 def Reg.free() -> U32:
   24
 
+# 1 in the first pass: the depth is small, and of the laws only the hole itself is used
+def Reg.first() -> U32:
+  25
+
+# how many steps the first pass took, and how many it may take
+def Reg.took() -> U32:
+  26
+
+def Reg.pass() -> U32:
+  27
+
+# how many variables a goal is split on in the first pass, one after the other
+def Reg.wide() -> U32:
+  28
+
+# the equation of the hole, how many binders it is under, and its evaluated sides (Side.norm of search_law.bend)
+def Reg.self() -> U32:
+  32
+
 def Limits(q: Q) -> Q:
-  Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.most(), 420), Reg.tries(), 80), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000)
+  Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.wide(), 2), Reg.pass(), 5000), Reg.most(), 420), Reg.tries(), 80), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000)
 
 # Budgets
 # -------

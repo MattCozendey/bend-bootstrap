@@ -5,7 +5,7 @@ import ./impl.bend as C
 import ./search_kit.bend as K
 import ./search_goal.bend as G
 import ./search_law.bend as Lw
-import ./search.bend as Sr
+import ./search_run.bend as Sr
 
 # Search: programs, in the store
 # ==============================

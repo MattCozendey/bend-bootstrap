@@ -4,7 +4,7 @@ import ./read.bend as R
 import ./live.bend as L
 import ./search_kit.bend as K
 import ./search_goal.bend as G
-import ./search.bend as Sr
+import ./search_run.bend as Sr
 import ./search_make.bend as M
 
 # Search: a body for a program from its laws

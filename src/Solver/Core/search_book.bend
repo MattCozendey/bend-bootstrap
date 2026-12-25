@@ -8,7 +8,7 @@ import ./known.bend as Kn
 import ./solver_laws.bend as Sl
 import ./search_kit.bend as K
 import ./search_law.bend as Lw
-import ./search.bend as Sr
+import ./search_run.bend as Sr
 import ./search_out.bend as O
 
 # Search: the book that is kept

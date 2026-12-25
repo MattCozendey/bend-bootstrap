@@ -1,5 +1,6 @@
 import Base
 import ./store.bend as S
+import ./read.bend as R
 import ./search_kit.bend as K
 import ./search_class.bend as Cl
 import ./search_goal.bend as G
@@ -74,6 +75,55 @@ def Under.of(n: Nat, q: K.Q, +t: U32, +c: U32) -> Under:
         Under.of(p, q, b, U32.inc(c))),
         q => Under{q, t, c})
 
+# the free variables that Under.eql puts for n binders, the last one first
+def Under.vars(n: Nat) -> List<&2, U32>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n++p:
+      Con{S.Ref.free(U32.add(8000000, U32.from_nat(p))), Under.vars(p)}
+
+def Under.close(vs: List<&2, U32>, q: K.Q, +t: U32) -> K.Q & U32:
+  match vs:
+    case Nil{}:
+      (q, t)
+    case Con{+v, rest}:
+      K.On(K.Q & U32, K.Q.pick(q, t, v), q => +b =>
+      K.On(K.Q & U32, K.Q.two(q, S.K.ALL(), R.Bound.mask(1, b), S.EMPTY(), b, 1), q => +r =>
+      Under.close(rest, q, r)))
+
+# the same, and when a call is there that is an equation, the equation
+def Under.eql(q: K.Q, +t: U32) -> Under:
+  Under.on(Under, Under.of(1024n, q, t, 0), q => +c => +n =>
+  K.If(Under, Bool.not(Bool.or(K.is_call(c), S.Ref.is(c, S.K.REF()))), q,
+    q => Under{q, c, n},
+    q => +vs: List<&2, U32> = Under.vars(U32.to_nat(n))
+    K.On(Under, K.Q.inst(q, c, vs), q => +o =>
+    K.On(Under, K.Q.weak(q, o), q => +w =>
+    K.If(Under, Bool.not(S.Ref.is(w, S.K.EQL())), q,
+      q => Under{q, c, n},
+      q => K.On(Under, Under.close(vs, q, w), q => +r =>
+      Under.of(U32.to_nat(n), q, r, 0)))))))
+
+# the type t with c under its binders
+def Under.with(n: Nat, q: K.Q, +t: U32, +c: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, c)
+    case 1n+p:
+      K.If(K.Q & U32, Bool.not(S.Ref.is(t, S.K.ALL())), q,
+        q => (q, c),
+        q => K.Row(K.Q & U32, q, t, q => +u => +a => +b => _ =>
+        K.On(K.Q & U32, Under.with(p, q, b, c), q => +r =>
+        K.Q.two(q, S.K.ALL(), R.Bound.mask(S.Quan.of(u), r), a, r, 1))))
+
+# the type t of a hypothesis, with the equation that it gives
+def Type.eql(q: K.Q, +t: U32) -> K.Q & U32:
+  K.If(K.Q & U32, Bool.not(S.Ref.is(t, S.K.ALL())), q,
+    q => (q, t),
+    q => Under.on(K.Q & U32, Under.eql(q, t), q => +c => +n =>
+    Under.with(U32.to_nat(n), q, t, c)))
+
 def Entry(+i: U32, f: U32) -> U32:
   U32.add(U32.add(524288, U32.shln(i, 3n)), f)
 
@@ -104,15 +154,72 @@ def Index.when(m: Nat, q: K.Q, +t: U32, +k: U32, +place: U32, +c: U32, +n: U32, 
           K.On(K.Q, Head(1024n, q, b), q => +g =>
           Index.when(p, Index.put(Index.put(q, h, k, place, c, n, a, left), g, k, place, c, n, b, left), rest, k, place, c, n, U32.sub(left, 1))))))))
 
+# what is left of room nodes after the calls, pairs and successors of t, as a tree: a part that stands twice counts twice,
+# since a map of the core walks it twice, and a map costs no steps
+def Room(n: Nat, q: K.Q, +t: U32, +room: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, 0)
+    case 1n++p:
+      K.If(K.Q & U32, U32.is_le(room, 1), q,
+        q => (q, 0),
+        q => +left = U32.sub(room, 1)
+        K.If(K.Q & U32, K.is_call(t), q,
+          q => K.Row(K.Q & U32, q, t, q => _ => +f => +x => _ =>
+          K.On(K.Q & U32, Room(p, q, x, left), q => +more =>
+          Room(p, q, f, more))),
+          q => K.If(K.Q & U32, S.Ref.is(t, S.K.TUP()), q,
+            q => K.Row(K.Q & U32, q, t, q => _ => +x => +y => _ =>
+            K.On(K.Q & U32, Room(p, q, x, left), q => +more =>
+            Room(p, q, y, more))),
+            q => K.If(K.Q & U32, S.Ref.is(t, S.K.SUC()), q,
+              q => K.Row(K.Q & U32, q, t, q => _ => _ => +x => _ =>
+              Room(p, q, x, left)),
+              q => (q, left)))))
+
+# the most nodes of an evaluated side
+def SIDE() -> U32:
+  512
+
+# the side a of an equation under n binders, evaluated; 0 when this has the same head or is too large
+def Side.norm(q: K.Q, +a: U32, +n: U32) -> K.Q & U32:
+  K.If(K.Q & U32, Bool.not(K.is_call(a)), q,
+    q => (q, 0),
+    q => +vs: List<&2, U32> = Under.vars(U32.to_nat(n))
+    K.On(K.Q & U32, K.Q.inst(q, a, vs), q => +o =>
+    K.On(K.Q & U32, K.Q.norm(q, o), q => +w =>
+    K.On(K.Q & U32, Head(1024n, q, a), q => +h =>
+    K.On(K.Q & U32, Head(1024n, q, w), q => +g =>
+    K.If(K.Q & U32, Bool.or(U32.is_zero(g), U32.is_eq(g, h)), q,
+      q => (q, 0),
+      q => K.On(K.Q & U32, Room(4096n, q, w, SIDE()), q => +room =>
+      K.If(K.Q & U32, U32.is_zero(room), q,
+        q => (q, 0),
+        q => # the equation of w with itself, back under the binders
+        K.On(K.Q & U32, K.Q.eql(q, w, w, S.EMPTY()), q => +e =>
+        K.On(K.Q & U32, Under.close(vs, q, e), q => +r =>
+        Under.on(K.Q & U32, Under.of(U32.to_nat(n), q, r, 0), q => +c => _ =>
+        K.Row(K.Q & U32, q, c, q => _ => +x => _ => _ =>
+        (q, x)))))))))))))
+
+# the law also by its evaluated side a
+def Index.norm(q: K.Q, +k: U32, +place: U32, +c: U32, +n: U32, +a: U32) -> K.Q:
+  K.On(K.Q, Side.norm(q, a, n), q => +x =>
+  K.If(K.Q, U32.is_zero(x), q,
+    q => q,
+    q => K.On(K.Q, Head(1024n, q, x), q => +h =>
+    Index.put(q, h, k, place, c, n, x, 0))))
+
 # the def k, whose place is place, when its type ends in an equation. The defs come in the order of the book
 def Index.def(q: K.Q, +k: U32, +place: U32) -> K.Q:
   K.Type.of(K.Q, q, k, q => +t =>
-  Under.on(K.Q, Under.of(1024n, q, t, 0), q => +c => +n =>
+  Under.on(K.Q, Under.eql(q, t), q => +c => +n =>
   K.If(K.Q, Bool.not(S.Ref.is(c, S.K.EQL())), q,
     q => q,
     q => K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
     K.On(K.Q, Head(1024n, q, a), q => +h =>
     K.On(K.Q, Head(1024n, q, b), q => +g =>
+    q = Index.norm(Index.norm(q, k, place, c, n, b), k, place, c, n, a)
     q = Index.put(Index.put(q, h, k, place, c, n, a, 0), g, k, place, c, n, b, 0)
     K.If(K.Q, Bool.or(S.Ref.is(a, S.K.VAR()), S.Ref.is(b, S.K.VAR())), q,
       q => Index.when(1024n, q, t, k, place, c, n, n),
