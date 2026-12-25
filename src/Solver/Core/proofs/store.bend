@@ -197,7 +197,7 @@ type Parted<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.Parts, -X: Bk.Term> is Data
   # the term is no pair, as far as its number says
   Parted.no{q: U32, a: U32, b: U32, e: {r == S.Parts{St.st(m), q, a, b} : S.Parts}, h: {U32.is_lt(q, 3) == False{} : Bool}}
   Parted.yes{
-    w2: Mg.Rows, m2: St.M, q: U32, a: U32, b: U32, A: Bk.Term, B: Bk.Term, e: {r == S.Parts{St.st(m2), q, a, b} : S.Parts},
+    -w2: Mg.Rows, m2: St.M, q: U32, a: U32, b: U32, A: Bk.Term, B: Bk.Term, e: {r == S.Parts{St.st(m2), q, a, b} : S.Parts},
     ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>, hq: {U32.is_lt(q, 3) == True{} : Bool}, pa: St.Is(c, w2, a, A), pb: St.Is(c, w2, b, B),
     ta: {Nat.is_le(Mg.Term.loose(A), Mg.Term.loose(X)) == True{} : Bool}, tb: {Nat.is_le(Mg.Term.loose(B), Mg.Term.loose(X)) == True{} : Bool},
     h: St.May<m2, {X == Bk.Term.Tup{Mg.Quan.of(q), A, B} : Bk.Term}>}
@@ -225,7 +225,7 @@ def labels_erase(
 # the number that comes back is a list of labels: those of ks and one before them, while there are steps
 type Listed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -ks: List<&2, Mg.Name>> is Data:
   Listed{
-    w2: Mg.Rows, m2: St.M, t: U32, js: List<&2, Mg.Name>, e: {r == (St.st(m2), t) : S.St & U32}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
+    -w2: Mg.Rows, m2: St.M, t: U32, js: List<&2, Mg.Name>, e: {r == (St.st(m2), t) : S.St & U32}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
     p: Mg.Labs<St.Ctx.N(c), w2, S.Ref.at(t), js>, tt: {S.Ref.is_closed(t) == True{} : Bool}, ot: St.Older(c, t),
     q: St.May<m2, {js == ks : List<&2, Mg.Name>}>}
 
