@@ -376,13 +376,14 @@ def Leaf.ok(N: Names, k: Nat, +t: U32) -> Bool:
     case _:
       S.Ref.is_closed(t)
 
-# a run has one successor at least; and the value of a variable has free variables of lower levels only
-def Row.b.ok(k: Nat, a: U32, X: Bk.Term) -> Bool:
+# a run has one successor at least, and less than 2^31; and the value of a variable needs no index, and has free
+# variables of lower levels only
+def Row.b.ok(k: Nat, +a: U32, +X: Bk.Term) -> Bool:
   match k:
     case 4n:
-      Term.below(X, U32.to_nat(a))
+      Bool.and(Nat.is_eq(Term.loose(X), 0n), Term.below(X, U32.to_nat(a)))
     case _:
-      Bool.not(U32.is_zero(a))
+      Bool.and(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648))
 
 # a binder whose variable is not named: its second part lacks it
 def Row.ab.ok(k: Nat, m: U32, Y: Bk.Term) -> Bool:

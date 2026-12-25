@@ -626,20 +626,20 @@ def Fast.call2(r: S.St & U32, q: U32, y: U32) -> S.St & U32:
   (s, f) = r
   S.Mk.app(s, q, f, y)
 
-# n successors of h on x at q and y at q2
-def Fast.sum(s: S.St, t0: U32, h: U32, n: U32, q: U32, x: U32, q2: U32, y: U32, rest: Args) -> Job:
-  Fast.sum.of(Fast.call2(S.Mk.app(s, q, h, x), q2, y), t0, n, rest)
+# n successors of h on x at 1 and y at q. The calls that a body leaves have the quantities of the body
+def Fast.sum(s: S.St, t0: U32, h: U32, n: U32, x: U32, q: U32, y: U32, rest: Args) -> Job:
+  Fast.sum.of(Fast.call2(S.Mk.app(s, 1, h, x), q, y), t0, n, rest)
 
-def Fast.double.big(r: S.St & U32, t0: U32, h: U32, q: U32, rest: Args) -> Job:
+def Fast.double.big(r: S.St & U32, t0: U32, h: U32, rest: Args) -> Job:
   (s, x) = r
-  Fast.sum.of(S.Mk.app(s, q, h, x), t0, 2, rest)
+  Fast.sum.of(S.Mk.app(s, 1, h, x), t0, 2, rest)
 
-def Fast.double(small: Bool, s: S.St, t0: U32, h: U32, +k: U32, x: U32, q: U32, rest: Args) -> Job:
+def Fast.double(small: Bool, s: S.St, t0: U32, h: U32, +k: U32, x: U32, rest: Args) -> Job:
   match small:
     case True{}:
-      Fast.sum.of(S.Mk.app(s, q, h, x), t0, U32.shl(k), rest)
+      Fast.sum.of(S.Mk.app(s, 1, h, x), t0, U32.shl(k), rest)
     case False{}:
-      Fast.double.big(S.Mk.suc(s, U32.sub(k, 1), x), t0, h, q, rest)
+      Fast.double.big(S.Mk.suc(s, U32.sub(k, 1), x), t0, h, rest)
 
 # the def h with no fast rule
 def Fast.none(s: S.St, t0: U32, h: U32, +xs: Args, body: U32) -> Job:
@@ -648,10 +648,10 @@ def Fast.none(s: S.St, t0: U32, h: U32, +xs: Args, body: U32) -> Job:
 # the first argument is k successors of x
 def Fast.one.suc(f: Nat, s: S.St, t0: U32, +h: U32, xs: Args, body: U32, +k: U32, x: U32) -> Job:
   match f xs:
-    case 1n Args.arg{q, _, Args.arg{q2, y, rest}}:
-      Fast.sum(s, t0, h, k, q, x, q2, y, rest)
-    case 2n Args.arg{q, _, rest}:
-      Fast.double(U32.is_lt(k, 536870912), s, t0, h, k, x, q, rest)
+    case 1n Args.arg{_, _, Args.arg{_, y, rest}}:
+      Fast.sum(s, t0, h, k, x, 1, y, rest)
+    case 2n Args.arg{_, _, rest}:
+      Fast.double(U32.is_lt(k, 536870912), s, t0, h, k, x, rest)
     case 1n ys:
       Fast.none(s, t0, h, ys, body)
     case 2n ys:
@@ -673,19 +673,19 @@ def Fast.one(is_suc: Bool, s: S.St, x: U32, f: Nat, t0: U32, h: U32, xs: Args, b
     case False{}:
       Fast.none(s, t0, h, xs, body)
 
-def Fast.less.b(r: S.St & U32, t0: U32, h: U32, q: U32, x: U32, q2: U32, rest: Args) -> Job:
+def Fast.less.b(r: S.St & U32, t0: U32, h: U32, x: U32, rest: Args) -> Job:
   (s, y) = r
-  Job.at{s, t0, h, Args.arg{q, x, Args.arg{q2, y, rest}}}
+  Job.at{s, t0, h, Args.arg{1, x, Args.arg{1, y, rest}}}
 
-def Fast.less.a(r: S.St & U32, t0: U32, h: U32, q: U32, q2: U32, m: U32, y: U32, rest: Args) -> Job:
+def Fast.less.a(r: S.St & U32, t0: U32, h: U32, m: U32, y: U32, rest: Args) -> Job:
   (s, x) = r
-  Fast.less.b(S.Mk.suc(s, m, y), t0, h, q, x, q2, rest)
+  Fast.less.b(S.Mk.suc(s, m, y), t0, h, x, rest)
 
 # m successors of y, the weak head w, are the second argument of a product
 def Fast.mul(fits: Bool, s: S.St, t0: U32, h: U32, q: U32, z: U32, q2: U32, y0: U32, rest: Args, body: U32, k: U32, x: U32, m: U32, w: U32) -> Job:
   match fits:
     case True{}:
-      Fast.sum(s, t0, h, U32.mul(k, m), q, x, q2, w, rest)
+      Fast.sum(s, t0, h, U32.mul(k, m), x, 2, w, rest)
     case False{}:
       Fast.none(s, t0, h, Args.arg{q, z, Args.arg{q2, y0, rest}}, body)
 
@@ -699,9 +699,9 @@ def Fast.two.suc(f: Nat, s: S.St, t0: U32, h: U32, xs: Args, body: U32, +k: U32,
   match f xs:
     case 5n Args.arg{q, z, Args.arg{q2, y0, rest}}:
       Fast.mul(Bool.and(U32.is_eq(y, S.ZERO()), Fast.fits(k, m)), s, t0, h, q, z, q2, y0, rest, body, k, x, m, w)
-    case _ Args.arg{q, _, Args.arg{q2, _, rest}}:
+    case _ Args.arg{_, _, Args.arg{_, _, rest}}:
       +c = U32.min(k, m)
-      Fast.less.a(S.Mk.suc(s, U32.sub(k, c), x), t0, h, q, q2, U32.sub(m, c), y, rest)
+      Fast.less.a(S.Mk.suc(s, U32.sub(k, c), x), t0, h, U32.sub(m, c), y, rest)
     case _ ys:
       Fast.none(s, t0, h, ys, body)
 
