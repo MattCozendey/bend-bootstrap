@@ -2,7 +2,6 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/divide.bend as Dv
 import ../../../Compiler/shared/wasm/numop.bend as Nq
 import ../../impl.bend as S
 import ../../laws.bend as Old
