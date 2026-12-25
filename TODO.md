@@ -358,7 +358,7 @@ the rest:
 
 By the gain that was measured, each on small programs:
 
-1. **A filter, a map and a fold in a row as one loop:** 16 times. No design yet.
+1. **A filter, a map and a fold in a row as one loop:** 16 times. No design yet. Then SIMD on the loop, over numbers that lie packed in an array: a `U32` sum fits four to a WASM instruction. A sum of 32-bit numbers into 64 bits fits four too, when the low and the high halves are summed apart and a bound on the count says that no lane overflows. `lfglabs-dev/lean-native` (MIT) does both on this same shape, in a prototype. The bound is a fact that the solver can give.
 2. **Loops with known arguments:** 1.8 to 9.6 times. A prototype exists.
 3. **Threads, SIMD and the GPU.** Not measured.
 
@@ -373,6 +373,8 @@ Two laws, approved by the owner on 2026-12-24. The exact text is in `src/Solver/
 > **The whole book** (`found_book_statement`). If it replies `found` for the whole book, then the filled book has no name twice, and is `WellTyped` and `Live`.
 
 With no holes, the filled book is the book itself. "No name twice" is there because the kernel's check asks for it, and `WellTyped` and `Live` do not say it.
+
+**The same two laws in Bend, for the new core** (`src/Solver/Core/laws.bend`: `Law.Def` and `Law.Book`; no proof of them is written). The core gets the book as the bytes that the compiler reads, so what is checked is what is compiled. After any commands, each def that it answers `1` for is typed in the book, live, and the first of its name; and when each def has a `1`, from any number of sessions, so is the whole book. The statements do not change to make a proof easier.
 
 **The bytes of a question and of an answer are still open** (`Protocol` in the file). The owner sees them before the laws are frozen: two different questions must never have the same bytes, and neither must two answers.
 
@@ -448,7 +450,7 @@ No order here, except where a line says so. An item enters the queue when the ow
 - [ ] **Search:** a memo of goals; rounds until nothing changes or the work ends; tests that cut a candidate; rewrites under a binder; a goal made more general when an induction is stuck; the suggestion to put `+` on an argument.
 - [ ] **Learn from a session:** general code by anti-unification and erasure.
 - [ ] **Conversion:** compare the arguments of two calls of one def before the unfold; remember the pairs already compared.
-- [ ] **A checker that reasons about floats.**
+- [ ] **A checker that reasons about floats.** No new rules and no axioms: write the operations of `F32` in Bend, on its 32 bits, as IEEE 754 defines them. Then the kernel and the solver can prove facts of them, and today they cannot, since `bend -o` gives each one the body 0. The compiler puts the machine's instruction in their place, with a proof that both give the same bits (WASM may choose the bits of a NaN). Then the solver gets ranges and rounding errors, each answer still by the kernel's rules. After the proof of the solver.
 - [ ] **The Lean verdict as an option**, shown beside the solver's answer with the reason when they differ.
 - [ ] **Each solver checks the next one.** The check must also see that the next solver proves the same frozen law. It needs a step in `README.md`, which only the owner writes.
 - [ ] **Delete `tools/solver-dev/`** when its content has a proper place.

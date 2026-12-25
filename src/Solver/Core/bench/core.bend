@@ -16,6 +16,5 @@ def Live.turn(n: Nat, r: C.Reply) -> Live:
     case 1n+p C.Reply{bs, c}:
       Do{bs, i => Live.turn(p, C.Core.run(i, c))}
 
-# the first command makes the store: this one is small
 def main(i: List<&2, Word(8n)>) -> Live:
-  Live.turn(U32.to_nat(4294967295), C.Core.run(i, C.Core.new(4n, 4n, 4n)))
+  Live.turn(U32.to_nat(4294967295), C.Core.run(i, C.Core.first()))

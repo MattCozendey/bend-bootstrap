@@ -1,7 +1,9 @@
 // The check of a book by the core (core.bend) in a module of our backend, to compare it with the kernel
 // and with the TypeScript trial (tools/solver-dev/scratchpad/core).
 //
-//   bun run.ts <core.wasm> <book.bendtt> [parts, 1]
+//   bun run.ts <core.wasm> <book> [parts, 1]
+//
+// The book is the bytes that src/Solver/scripts/book.ts writes.
 //
 // A part is a worker with a store of its own, which takes the next block of defs until none is left. The
 // book is read once: each worker starts from a snapshot of that session. src/Solver/Store/bench/trial.ts
@@ -41,8 +43,11 @@ type Result = {
 const PIECE = 1 << 22;
 // how many defs a command checks
 const BLOCK = 16;
-const NEWLINE = 10;
-const SPACE = 32;
+// the tags of the tokens that getNames reads, and how many parts each tag from 0 to 32 pops
+const NIL = 5;
+const BYTE = 6;
+const DEF = 13;
+const POPS = [0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 0, 5, 1, 1, 2, 3, 1, 2, 3, 2, 3, 3, 3, 1, 1, 1, 3, 0, 3, 0, 3];
 const MIB = 2 ** 20;
 
 // functions
@@ -54,33 +59,32 @@ const getCommand = (letter: string, numbers: readonly number[]): Bytes => {
   return command;
 };
 
-// the first def that begins at the byte from or after it: no line in a def begins with a letter
-const getStart = (text: Uint8Array, from: number): number => {
-  if (from >= text.length) return text.length;
-  const line = text.indexOf(NEWLINE, from);
-  if (line < 0) return text.length;
-  const next = text[line + 1];
-  return next === undefined || (next !== NEWLINE && next !== SPACE) ? line + 1 : getStart(text, line + 1);
+// the names of the defs in the order of the book. The tokens are those of Bk.Book.read (src/Book/impl.bend):
+// two bytes each, in postfix order, the last def first. A def pops its type, body and flag after its name
+const getNames = (book: Uint8Array): readonly string[] => {
+  // the names that were read, and each part of the stack that is a name as its index there, or -1
+  const names: string[] = [];
+  const stack: number[] = [];
+  const defs: string[] = [];
+  for (let i = 0; i < book.length; i += 2) {
+    const tag = book[i] ?? 0;
+    const parts = stack.splice(stack.length - (POPS[tag] ?? 0));
+    if (tag === DEF) defs.push(names[parts[1] ?? -1] ?? "");
+    if (tag === NIL) names.push("");
+    if (tag === BYTE) names.push(String.fromCharCode(book[i + 1] ?? 0) + (names[parts[0] ?? -1] ?? ""));
+    stack.push(tag === NIL || tag === BYTE ? names.length - 1 : -1);
+  }
+  return defs.reverse();
 };
 
-// the text in pieces of whole defs
-const getPieces = (text: Uint8Array): readonly Uint8Array[] =>
-  Array.from({ length: Math.ceil(text.length / PIECE) }, (_, i) => [i === 0 ? 0 : getStart(text, i * PIECE - 1), getStart(text, (i + 1) * PIECE - 1)] as const)
-    .filter(([from, to]) => from < to)
-    .map(([from, to]) => text.subarray(from, to));
-
-const getNames = (text: Buffer): readonly string[] =>
-  Array.from(text.toString("latin1").matchAll(/^(?:opaque )?([\w.]+) : /gm), ([, name]) => name ?? "");
-
 // the session that has the book, and how many defs that has
-const getRead = (module: WebAssembly.Module, text: Uint8Array): readonly [Session, number] => {
+const getRead = (module: WebAssembly.Module, book: Uint8Array): readonly [Session, number] => {
   const session = getSession(module);
-  // 2^22 terms and 2^18 names are enough for the book of main.bend
-  getTurn(session, getCommand("I", text.length > PIECE * 4 ? [22, 21, 18] : [21, 19, 17]));
-  const reply = getPieces(text)
-    .map((piece) => Buffer.from(getTurn(session, Buffer.concat([Buffer.from("T"), piece]))))
-    .at(-1);
-  if (reply?.[0] !== "O".charCodeAt(0)) throw Error(`the text is bad after ${reply?.readUInt32BE(1) ?? 0} defs`);
+  // 2^22 terms, 2^18 names and 2^20 bytes of names are enough for the book of main.bend
+  getTurn(session, getCommand("I", book.length > PIECE * 4 ? [22, 21, 18, 20] : [21, 19, 17, 19]));
+  const reply = Array.from({ length: Math.ceil(book.length / PIECE) }, (_, i) =>
+    Buffer.from(getTurn(session, Buffer.concat([Buffer.from("B"), book.subarray(i * PIECE, (i + 1) * PIECE)])))).at(-1);
+  if (reply?.[0] !== "O".charCodeAt(0)) throw Error(`the bytes are bad after ${reply?.readUInt32BE(1) ?? 0} defs`);
   return [session, reply.readUInt32BE(1)];
 };
 
@@ -119,12 +123,12 @@ const getWorked = (task: Task): Promise<Result> =>
 
 if (isMainThread) {
   const [wasm, book, parts = "1"] = process.argv.slice(2);
-  if (wasm === undefined || book === undefined) throw Error("bun run.ts <core.wasm> <book.bendtt> [parts]");
+  if (wasm === undefined || book === undefined) throw Error("bun run.ts <core.wasm> <book> [parts]");
   const start = performance.now();
-  const text = readFileSync(book);
-  const [session, defs] = getRead(new WebAssembly.Module(readFileSync(wasm)), text);
+  const bytes = readFileSync(book);
+  const [session, defs] = getRead(new WebAssembly.Module(readFileSync(wasm)), bytes);
   const read = performance.now() - start;
-  const names = getNames(text);
+  const names = getNames(bytes);
   const { ONLY: only, SHOW: show = "25" } = process.env;
   const blocks: readonly Block[] = only === undefined
     ? Array.from({ length: Math.ceil(defs / BLOCK) }, (_, i) => [i * BLOCK, Math.min(BLOCK, defs - i * BLOCK)] as const)

@@ -1,11 +1,10 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ./store.bend as S
-import ./eval.bend as E
-import ./conv.bend as C
 import ./check.bend as Ch
 import ./live.bend as L
-import ./parse.bend as P
+import ./read.bend as R
+import ./known.bend as Kn
 
 # Core
 # ====
@@ -13,24 +12,25 @@ import ./parse.bend as P
 # The book in the store, and the check of each def. The host sends commands. One is a letter and its
 # bytes; a number has four bytes, the first one the highest:
 #
-#   I rows book names   a new book. The numbers say how many terms it may have with those that the check
-#                       of one def makes, how many heads the finder has, and how many names: each one is a
-#                       power of two, and here its exponent
-#   T text              more defs of the book: whole ones, as `bend -o` writes them
+#   I rows book names letters   a new book. The numbers say how many terms it may have with those that the
+#                       check of one def makes, how many heads the finder has, how many names its defs and
+#                       terms may have, and how many bytes all names, each end of a name once: each one is
+#                       a power of two, and here its exponent
+#   B tokens            more of the book, whole tokens (read.bend). The reply has how many defs were read
 #   C from count        checks count defs from the index from on. The reply has the steps that all took,
 #                       the most terms that there were, how many types and bodies of defs they read, and
 #                       then a byte for each def
 #
 # The byte of a def: 1 its check holds, T its type is no type, V its body has not the type, L the live
-# check does not hold, N an earlier def has its name, and ? the steps ran out.
+# check does not hold, N an earlier def has its name, and ? the steps ran out or the bytes are no book.
 
 # Types
 # -----
 
-# order: the names of the defs. count: how many there are. room: how many terms the
-# store has place for. steps, most and reads: what the last C took
+# room: how many terms the store has place for. whole: the bytes are one book, and no more come. steps,
+# most and reads: what the last C took
 type Core is Type:
-  Core{ns: P.Names, s: S.St, uses: Array<U32>, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, reads: U32}
+  Core{r: R.Reader, uses: Array<U32>, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32}
 
 type Reply is Type:
   Reply{r: List<&2, Word(8n)>, c: Core}
@@ -52,158 +52,37 @@ def St.first(s: S.St) -> S.St & U32:
       S.K.KS(), 0, 1, S.Ref.leaf(24, 4)),
     S.K.TUP(), 1, S.Lab.zero(), S.Lab.unit())
 
-def Named.names(r: P.Named) -> P.Names:
-  match r:
-    case P.Named{ns, _}:
-      ns
-
-def Known.bytes(w: P.Word3) -> P.Bytes:
-  match w:
-    case P.Word3{d, e, f}:
-      P.Bytes{0, 0, 0, 0, d, e, f, 0}
-
-# the names from the number i on that the rules know: n of them
-def Names.known(n: Nat, i: Nat, ns: P.Names) -> P.Names:
-  match n i:
-    case 0n _:
-      ns
-    case 1n+p +i:
-      Names.known(p, 1n+i, Named.names(P.Name.of(ns, Known.bytes(P.Known.of(i)))))
-
-def Names.new(+d: Nat) -> P.Names:
-  Names.known(
-    12n, 1n,
-    P.Names{
-      Array.new(P.Bytes, d, P.Bytes{0, 0, 0, 0, 0, 0, 0, 0}), Array.new(U32, 18n, 0), 1, Array.new(U32, 19n, 0)})
-
-# the finder of the book is the one that St has while the book is read
-def St.new(rows: Nat, +book: Nat, +names: Nat) -> S.St:
+# the store has 2^rows terms, 2^book heads and 2^names names. The finder of the book is the one that St
+# has while the book is read. Each step makes one term at most, so the steps are the terms that fit
+def St.new(rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
   S.St{
     Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1),
-    Array.new(S.Weak, 20n, S.Weak{0, 0, 0}), 1, 1, 0, 4294967295,
+    Array.new(S.Weak, 20n, S.Weak{0, 0, 0}), 1, 1, 0, left,
     S.World{
       Array.new(S.Head, 20n, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
       Array.new(S.Same, 16n, S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
       0, 0, 0, False{}}}
 
-def Core.start(r: S.St & U32, room: U32, +names: Nat) -> Core:
+def Names.new(+letters: Nat, names: Nat) -> R.Names:
+  R.Names{
+    Array.new(R.Letter, letters, R.Letter{0, 0, 0}), Array.new(U32, letters, 0), U32.sub(U32.shln(1, letters), 1), 1, U32.shln(1, letters),
+    Array.new(U32, letters, 0), 1, U32.shln(1, names)}
+
+def Core.start(r: Kn.Start, room: U32) -> Core:
+  match r:
+    case Kn.Start{r, known}:
+      Core{r, Array.new(U32, 18n, 0), room, known, False{}, 0, 0, 0}
+
+def Reader.new(r: S.St & U32, ns: R.Names, names: Nat) -> R.Reader:
   (s, _) = r
-  Core{Names.new(names), s, Array.new(U32, 18n, 0), Array.new(U32, names, 0), 0, room, False{}, 0, 0, 0}
+  R.Reader{s, ns, Nil{}, Array.new(U32, names, 0), 0, False{}}
 
-def Core.new(+rows: Nat, +book: Nat, +names: Nat) -> Core:
-  Core.start(St.first(St.new(rows, book, names)), U32.shln(1, rows), names)
-
-# The defs of a text
-# ------------------
-
-# i: the place of the def that is next
-type Defs is Type:
-  Defs{p: P.Src, order: Array<U32>, i: U32, end: Bool}
-
-type Head is Type:
-  Head{p: P.Src, k: U32, opaque: Bool}
-
-def Head.after(r: P.Got) -> Head:
-  match r:
-    case P.Got{p, k}:
-      Head{p, k, True{}}
-
-def Head.is(r: P.Is) -> Head:
-  match r:
-    # the def has the name opaque
-    case P.Is{p, True{}}:
-      Head{p, 12, False{}}
-    case P.Is{p, False{}}:
-      Head.after(P.Name.next(p))
-
-def World.put(w: S.World, +k: U32, x: S.Def, first: Bool) -> S.World:
-  match w first:
-    case w False{}:
-      w
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open} True{}:
-      S.World{book, bm, Array.set(S.Def, defs, k, x), same, seen, log, logged, turn, mark, open}
-
-def Def.is_none(x: S.Def) -> Bool:
-  match x:
-    case S.Def{i, _, _, _}:
-      U32.is_zero(i)
-
-# the first def of a name is the one that calls find
-def World.def.got(
-  r: Array<S.Def> & S.Def, k: U32, x: S.Def,
-  book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32, mark: U32, open: Bool
-) -> S.World:
-  (defs, y) = r
-  World.put(S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}, k, x, Def.is_none(y))
-
-def World.def(w: S.World, +k: U32, x: S.Def) -> S.World:
-  match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}:
-      World.def.got(Array.get(S.Def, defs, k), k, x, book, bm, same, seen, log, logged, turn, mark, open)
-
-def St.def(s: S.St, k: U32, x: S.Def) -> S.St:
-  match s:
-    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
-      S.St{rows, heads, mask, weak, n, g, new, left, World.def(w, k, x)}
-
-# twice the number of the fast rule of the name k, and 1 for an opaque def
-def Def.flags(+k: U32, opaque: Bool) -> U32:
-  U32.or(Bool.pick(U32, U32.is_lt(U32.sub(k, 7), 5), U32.shl(U32.sub(k, 6)), 0), Bool.pick(U32, opaque, 1, 0))
-
-def Defs.put(p: P.Src, order: Array<U32>, +i: U32, +k: U32, opaque: Bool, ty: U32, v: U32) -> Defs:
-  match p:
-    case P.Src{s, bs, c, bad, ns}:
-      Defs{
-        P.Src{St.def(s, k, S.Def{U32.inc(i), ty, v, Def.flags(k, opaque)}), bs, c, bad, ns},
-        Array.set(U32, order, i, k), U32.inc(i), False{}}
-
-def Defs.body(r: P.Got, order: Array<U32>, i: U32, k: U32, opaque: Bool, ty: U32) -> Defs:
-  match r:
-    case P.Got{p, v}:
-      Defs.put(p, order, i, k, opaque, ty, v)
-
-def Defs.type(r: P.Got, order: Array<U32>, i: U32, k: U32, opaque: Bool) -> Defs:
-  match r:
-    case P.Got{p, ty}:
-      Defs.body(P.Term.next(P.Src.eat(p, 61)), order, i, k, opaque, ty)
-
-def Defs.head(h: Head, order: Array<U32>, i: U32) -> Defs:
-  match h:
-    case Head{p, k, opaque}:
-      Defs.type(P.Term.next(P.Src.eat(p, 58)), order, i, k, opaque)
-
-def Head.if(is_opaque: Bool, p: P.Src, k: U32) -> Head:
-  match is_opaque:
-    case True{}:
-      Head.is(P.Is.look(p, 58))
-    case False{}:
-      Head{p, k, False{}}
-
-def Head.of(r: P.Got) -> Head:
-  match r:
-    case P.Got{p, +k}:
-      Head.if(U32.is_eq(k, 12), p, k)
-
-def Defs.if(end: Bool, p: P.Src, order: Array<U32>, i: U32) -> Defs:
-  match end:
-    case True{}:
-      Defs{p, order, i, True{}}
-    case False{}:
-      Defs.head(Head.of(P.Name.at(p)), order, i)
-
-def Defs.next(p: P.Src, order: Array<U32>, i: U32) -> Defs:
-  match p:
-    case P.Src{s, bs, +c, bad, ns}:
-      Defs.if(U32.is_zero(c), P.Src{s, bs, c, bad, ns}, order, i)
-
-def Defs.go(n: Nat, d: Defs) -> Defs:
-  match n d:
-    case 0n d:
-      d
-    case 1n+_ Defs{p, order, i, True{}}:
-      Defs{p, order, i, True{}}
-    case 1n+n Defs{p, order, i, False{}}:
-      Defs.go(n, Defs.next(P.Src.skip(p), order, i))
+def Core.new(+rows: Nat, +book: Nat, +names: Nat, letters: Nat) -> Core:
+  +room = U32.shln(1, rows)
+  Core.start(
+    Kn.Start.new(
+      Reader.new(St.first(St.new(rows, book, names, U32.sub(room, 1))), Kn.Names.add(Kn.Known.names(), Names.new(letters, names)), names)),
+    room)
 
 # The check of a def
 # ------------------
@@ -241,11 +120,13 @@ def St.begun(r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, weak: A
   (w, mark) = r
   S.St{rows, heads, S.Mask.small(), weak, mark, g, 2147483648, left, w}
 
-# the store for the check of the next def, with the steps left: a new even stamp forgets all
+# the store for the check of the next def, with the steps left: a new even stamp forgets all, and when
+# there is none, there is no step
 def St.begin(s: S.St, open: Bool, left: U32) -> S.St:
   match s:
-    case S.St{rows, heads, _, weak, _, g, _, _, w}:
-      St.begun(World.begin(w, open), rows, heads, weak, U32.and(U32.add(g, 2), 4294967294), left)
+    case S.St{rows, heads, _, weak, _, +g, _, _, w}:
+      St.begun(
+        World.begin(w, open), rows, heads, weak, U32.and(U32.add(g, 2), 4294967294), Bool.pick(U32, U32.is_lt(g, 4294967280), left, 0))
 
 type Found is Type:
   Found{s: S.St, x: S.Def}
@@ -312,11 +193,11 @@ def Def.mark(fresh: Bool, s: S.St, uses: Array<U32>, self: U32, +ty: U32, v: U32
     case False{}:
       Mark{s, uses, 78}
 
-# the def of the place self - 1, with at most so many steps
+# the def that has the number self as its place, with at most so many steps. No def has the place 0
 def Def.check(r: Found, uses: Array<U32>, +self: U32, steps: U32) -> Mark:
   match r:
     case Found{s, S.Def{i, ty, v, f}}:
-      Def.mark(U32.is_eq(i, self), St.begin(s, U32.is_eq(U32.and(f, 1), 1), steps), uses, self, ty, v)
+      Def.mark(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), St.begin(s, U32.is_eq(U32.and(f, 1), 1), steps), uses, self, ty, v)
 
 # n: the terms that there are. left: the steps. reads: how many reads the log has
 type Used is Type:
@@ -331,26 +212,27 @@ def St.used(s: S.St) -> Used:
 type Tell is Type:
   Tell{b: U32, c: Core}
 
-def Core.tell(u: Used, b: U32, ns: P.Names, uses: Array<U32>, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, reads: U32, +all: U32) -> Tell:
+def Core.tell(u: Used, b: U32, ns: R.Names, order: Array<U32>, count: U32, bad: Bool, uses: Array<U32>, room: U32, known: Kn.Known, +whole: Bool, steps: U32, most: U32, reads: U32, +all: U32) -> Tell:
   match u:
     case Used{s, n, +left, logged}:
       Tell{
-        Bool.pick(U32, U32.is_zero(left), 63, b),
-        Core{ns, s, uses, order, count, room, bad, U32.add(steps, U32.sub(all, left)), U32.max(most, n), U32.add(reads, logged)}}
+        Bool.pick(U32, Bool.or(U32.is_zero(left), Bool.not(whole)), 63, b),
+        Core{R.Reader{s, ns, Nil{}, order, count, bad}, uses, room, known, whole, U32.add(steps, U32.sub(all, left)), U32.max(most, n), U32.add(reads, logged)}}
 
-def Core.marked(m: Mark, ns: P.Names, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, reads: U32, all: U32) -> Tell:
+def Core.marked(m: Mark, ns: R.Names, order: Array<U32>, count: U32, bad: Bool, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32, all: U32) -> Tell:
   match m:
     case Mark{s, uses, b}:
-      Core.tell(St.used(s), b, ns, uses, order, count, room, bad, steps, most, reads, all)
+      Core.tell(St.used(s), b, ns, order, count, bad, uses, room, known, whole, steps, most, reads, all)
 
 # a def may take 2^23 steps, and no more than there is room for terms: each new term is one
 def Core.limit(room: U32, n: U32) -> U32:
   U32.min(8388608, U32.sub(room, n))
 
-def Core.one.at(r: Array<U32> & U32, ns: P.Names, s: S.St, uses: Array<U32>, count: U32, +room: U32, bad: Bool, steps: U32, most: U32, reads: U32, i: U32, +mark: U32) -> Tell:
+# j: how many defs were read before this one
+def Core.one.at(r: Array<U32> & U32, s: S.St, ns: R.Names, count: U32, bad: Bool, uses: Array<U32>, +room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32, j: U32, +mark: U32) -> Tell:
   (order, k) = r
   +all = Core.limit(room, mark)
-  Core.marked(Def.check(Def.of(s, k), uses, U32.inc(i), all), ns, order, count, room, bad, steps, most, reads, all)
+  Core.marked(Def.check(Def.of(s, k), uses, U32.sub(R.DEFS(), j), all), ns, order, count, bad, room, known, whole, steps, most, reads, all)
 
 def St.marked(r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32) -> S.St & U32:
   (w, mark) = r
@@ -362,15 +244,19 @@ def St.mark(s: S.St) -> S.St & U32:
     case S.St{rows, heads, mask, weak, n, g, new, left, w}:
       St.marked(S.World.mark(w), rows, heads, mask, weak, n, g, new, left)
 
-def Core.one.mark(r: S.St & U32, ns: P.Names, uses: Array<U32>, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, reads: U32, +i: U32) -> Tell:
+def Core.one.mark(r: S.St & U32, ns: R.Names, order: Array<U32>, +count: U32, bad: Bool, uses: Array<U32>, room: U32, known: Kn.Known, +whole: Bool, steps: U32, most: U32, reads: U32, +j: U32) -> Tell:
   (s, mark) = r
-  Core.one.at(Array.get(U32, order, i), ns, s, uses, count, room, bad, steps, most, reads, i, mark)
+  Core.one.at(Array.get(U32, order, j), s, ns, count, bad, uses, room, known, whole, steps, most, reads, j, mark)
 
-# the check of the def at the place i
+# the check of the def at the index i: the last def was read first
 def Core.one(c: Core, i: U32) -> Tell:
   match c:
-    case Core{ns, s, uses, order, count, room, bad, steps, most, reads}:
-      Core.one.mark(St.mark(s), ns, uses, order, count, room, bad, steps, most, reads, i)
+    case Core{R.Reader{s, ns, _, order, +count, bad}, uses, room, known, whole, steps, most, reads}:
+      Core.one.mark(St.mark(s), ns, order, count, bad, uses, room, known, whole, steps, most, reads, U32.sub(U32.sub(count, 1), i))
+
+# the core that a session begins with: it has room for no book
+def Core.first() -> Core:
+  Core.new(4n, 4n, 4n, 4n)
 
 def Reply.put(t: Tell, r: List<&2, Word(8n)>) -> Reply:
   match t:
@@ -409,27 +295,70 @@ def Num.next(bs: List<&2, Word(8n)>) -> Num:
     case _:
       Num{0, Nil{}}
 
-def Core.read(d: Defs, uses: Array<U32>, room: U32, steps: U32, most: U32, reads: U32) -> Reply:
-  match d:
-    case Defs{P.Src{s, _, _, +bad, ns}, order, +i, _}:
+def Core.read(r: R.Reader, uses: Array<U32>, room: U32, known: Kn.Known) -> Reply:
+  match r:
+    case R.Reader{s, ns, st, order, +count, +bad}:
       Reply{
-        Con{Sd.Byte.from_u32(Bool.pick(U32, bad, 63, 79)), Bytes.four(i, Nil{})},
-        Core{ns, s, uses, order, i, room, bad, steps, most, reads}}
+        Con{Sd.Byte.from_u32(Bool.pick(U32, bad, 63, 79)), Bytes.four(count, Nil{})},
+        Core{R.Reader{s, ns, st, order, count, bad}, uses, room, known, False{}, 0, 0, 0}}
 
+# whether the check of the defs has begun
+def Core.is_whole(c: Core) -> Core & Bool:
+  match c:
+    case Core{r, uses, room, known, +whole, steps, most, reads}:
+      (Core{r, uses, room, known, whole, steps, most, reads}, whole)
+
+# more bytes of the book. None may come when a def was checked: then no answer is certain any more
 def Core.text(c: Core, bs: List<&2, Word(8n)>) -> Reply:
   match c:
-    case Core{ns, s, uses, order, count, room, bad, steps, most, reads}:
-      Core.read(Defs.go(S.STEPS(), Defs{P.Src.new(s, bs, bad, ns), order, count, False{}}), uses, room, steps, most, reads)
+    case Core{r, uses, room, known, False{}, _, _, _}:
+      Core.read(R.Reader.bytes(bs, r), uses, room, known)
+    case Core{R.Reader{s, ns, _, order, count, _}, uses, room, known, True{}, _, _, _}:
+      Core.read(R.Reader.no(s, ns, order, count), uses, room, known)
+
+# the stack has the defs, and nothing else
+def Stack.is_whole(st: List<&2, U32>) -> Bool:
+  match st:
+    case Con{_, Nil{}}:
+      True{}
+    case _:
+      False{}
+
+def Names.fit(ns: R.Names) -> R.Names & Bool:
+  match ns:
+    case R.Names{rows, heads, mask, count, +room, dense, used, most}:
+      (R.Names{rows, heads, mask, count, room, dense, used, most}, Bool.not(U32.is_zero(room)))
+
+def St.known(s: S.St, k: Kn.Known) -> S.St:
+  match s:
+    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+      S.St{rows, heads, mask, weak, n, g, new, left, Kn.World.rules(w, k)}
+
+def Core.frozen(r: S.St & U32, fit: R.Names & Bool, st: List<&2, U32>, order: Array<U32>, count: U32, +bad: Bool, uses: Array<U32>, room: U32, +known: Kn.Known) -> Core:
+  (s, left) = r
+  (ns, fits) = fit
+  Core{
+    R.Reader{St.freeze(St.known(s, known)), ns, Nil{}, order, count, bad}, uses, room, known,
+    Bool.and(Bool.and(Bool.not(bad), fits), Bool.and(Bool.not(U32.is_zero(left)), Stack.is_whole(st))), 0, 0, 0}
+
+def Core.freeze.if(whole: Bool, c: Core) -> Core:
+  match whole c:
+    case True{} Core{r, uses, room, known, whole, _, _, _}:
+      Core{r, uses, room, known, whole, 0, 0, 0}
+    case False{} Core{R.Reader{s, ns, st, order, count, bad}, uses, room, known, _, _, _, _}:
+      Core.frozen(S.St.left(s), Names.fit(ns), st, order, count, bad, uses, room, known)
+
+def Core.freeze.at(r: Core & Bool) -> Core:
+  (c, whole) = r
+  Core.freeze.if(whole, c)
 
 def Core.freeze(c: Core) -> Core:
-  match c:
-    case Core{ns, s, uses, order, count, room, bad, _, _, _}:
-      Core{ns, St.freeze(s), uses, order, count, room, bad, 0, 0, 0}
+  Core.freeze.at(Core.is_whole(c))
 
 def Reply.stats(r: List<&2, Word(8n)>, c: Core) -> Reply:
   match c:
-    case Core{ns, s, uses, order, count, room, bad, +steps, +most, +reads}:
-      Reply{Bytes.four(steps, Bytes.four(most, Bytes.four(reads, r))), Core{ns, s, uses, order, count, room, bad, steps, most, reads}}
+    case Core{r2, uses, room, known, whole, +steps, +most, +reads}:
+      Reply{Bytes.four(steps, Bytes.four(most, Bytes.four(reads, r))), Core{r2, uses, room, known, whole, steps, most, reads}}
 
 def Reply.end(r: Reply) -> Reply:
   match r:
@@ -446,10 +375,19 @@ def Core.ask(c: Core, r: Num) -> Reply:
     case Num{from, rest}:
       Core.ask.count(c, from, Num.next(rest))
 
-def Core.sized.names(rows: U32, book: U32, r: Num, c: Core) -> Reply:
+# at most 24
+def Size.of(+x: U32) -> Nat:
+  U32.to_nat(U32.min(x, 24))
+
+def Core.sized.letters(rows: U32, book: U32, names: U32, r: Num, c: Core) -> Reply:
   match r c:
-    case Num{names, _} Core{_, _, _, _, _, _, _, _, _, _}:
-      Reply{Con{Sd.Byte.from_u32(79), Nil{}}, Core.new(U32.to_nat(rows), U32.to_nat(book), U32.to_nat(names))}
+    case Num{letters, _} Core{_, _, _, _, _, _, _, _}:
+      Reply{Con{Sd.Byte.from_u32(79), Nil{}}, Core.new(Size.of(rows), Size.of(book), Size.of(names), Size.of(letters))}
+
+def Core.sized.names(rows: U32, book: U32, r: Num, c: Core) -> Reply:
+  match r:
+    case Num{names, rest}:
+      Core.sized.letters(rows, book, names, Num.next(rest), c)
 
 def Core.sized.book(rows: U32, r: Num, c: Core) -> Reply:
   match r:
@@ -481,4 +419,4 @@ def Core.run(i: List<&2, Word(8n)>, c: Core) -> Reply:
     case Con{b, bs}:
       +x = Sd.Byte.to_u32(b)
       Core.go(
-        Bool.pick(Nat, U32.is_eq(x, 73), 0n, Bool.pick(Nat, U32.is_eq(x, 84), 1n, Bool.pick(Nat, U32.is_eq(x, 67), 2n, 3n))), bs, c)
+        Bool.pick(Nat, U32.is_eq(x, 73), 0n, Bool.pick(Nat, U32.is_eq(x, 66), 1n, Bool.pick(Nat, U32.is_eq(x, 67), 2n, 3n))), bs, c)

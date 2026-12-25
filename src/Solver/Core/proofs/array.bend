@@ -143,37 +143,37 @@ type Both<-A: Data, -B: Data> is Data:
   Both{l: A, r: B}
 
 # P holds of each element
-def All(~T: Data, ~P: T -> Data, a: Tree<T>) -> Data:
+def All(-T: Data, +P: T -> Data, a: Tree<T>) -> Data:
   match a:
     case Leaf{x}:
       P(x)
     case Node{xs, ys}:
-      Both<All(~T, ~P, xs), All(~T, ~P, ys)>
+      Both<All(T, P, xs), All(T, P, ys)>
 
-def look_all(~T: Data, ~P: T -> Data, a: Tree<T>, +n: U32, +i: U32, z: Bool, p: All(~T, ~P, a)) -> P(Look(T, a, n, i, z)):
+def look_all(-T: Data, -P: T -> Data, a: Tree<T>, +n: U32, +i: U32, z: Bool, p: All(T, P, a)) -> P(Look(T, a, n, i, z)):
   match a z:
     case Leaf{_} _:
       p
     case Node{xs, _} True{}:
       Both{l, _} = p
       +h = U32.shr(n)
-      look_all(~T, ~P, xs, h, i, U32.is_lt(i, U32.shr(h)), l)
+      look_all(T, P, xs, h, i, U32.is_lt(i, U32.shr(h)), l)
     case Node{_, ys} False{}:
       Both{_, r} = p
       +h = U32.shr(n)
       +j = U32.sub(i, h)
-      look_all(~T, ~P, ys, h, j, U32.is_lt(j, U32.shr(h)), r)
+      look_all(T, P, ys, h, j, U32.is_lt(j, U32.shr(h)), r)
 
-def put_all(~T: Data, ~P: T -> Data, a: Tree<T>, +n: U32, +i: U32, -v: T, z: Bool, p: All(~T, ~P, a), pv: P(v)) -> All(~T, ~P, Put(T, a, n, i, v, z)):
+def put_all(-T: Data, -P: T -> Data, a: Tree<T>, +n: U32, +i: U32, -v: T, z: Bool, p: All(T, P, a), pv: P(v)) -> All(T, P, Put(T, a, n, i, v, z)):
   match a z:
     case Leaf{_} _:
       pv
     case Node{xs, _} True{}:
       Both{l, r} = p
       +h = U32.shr(n)
-      Both{put_all(~T, ~P, xs, h, i, v, U32.is_lt(i, U32.shr(h)), l, pv), r}
+      Both{put_all(T, P, xs, h, i, v, U32.is_lt(i, U32.shr(h)), l, pv), r}
     case Node{_, ys} False{}:
       Both{l, r} = p
       +h = U32.shr(n)
       +j = U32.sub(i, h)
-      Both{l, put_all(~T, ~P, ys, h, j, v, U32.is_lt(j, U32.shr(h)), r, pv)}
+      Both{l, put_all(T, P, ys, h, j, v, U32.is_lt(j, U32.shr(h)), r, pv)}
