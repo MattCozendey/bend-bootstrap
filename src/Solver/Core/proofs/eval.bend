@@ -22,9 +22,18 @@ import ./spine.bend as Sp
 import ./eval_runs.bend as R
 import ./eval_num.bend as Nu
 import ./eval_store.bend as Es
+import ./eval_run.bend as Ru
 
 # The laws of the evaluator
 # =========================
+
+# Weak heads
+# ----------
+
+def weak(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +T: Bk.Term, pt: St.Is(c, w, t, T), tt: Sl.Tight(T)
+) -> St.Ran<c, w, m, E.Weak.of(St.st(m), t), R => Sl.Tight(R), R => MF.Run<St.Ctx.ds(c), T, R>>:
+  Ru.weak(c, w, m, ok, hc, ba, t, T, pt, tt)
 
 # Defs
 # ----
