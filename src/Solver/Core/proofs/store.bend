@@ -2,6 +2,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
+import ../../../Theory/proofs/free.bend as Fr
 import ../store.bend as S
 import ./meaning.bend as Mg
 import ./known_terms.bend as K
@@ -25,8 +26,8 @@ def is_tight(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T)
 def tight_is(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), h: Tight(T)) -> {S.Ref.is_closed(t) == True{} : Bool}:
   {==}
 
-# without bit 31, no free variable is in T
-def is_old(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), h: {Mg.Ref.is_new(t) == False{} : Bool}) -> {Mg.Term.below(T, 0n) == True{} : Bool}:
+# without bit 31, no free variable is in T: no name of N is the name of one
+def is_old(-c: St.Ctx, -w: Mg.Rows, no: St.NamesOk<St.Ctx.N(c)>, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), h: {Mg.Ref.is_new(t) == False{} : Bool}) -> {Mg.Term.below(T, 0n) == True{} : Bool}:
   {==}
 
 # a number stands for one term
@@ -135,7 +136,7 @@ def made(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -X: Bk.Term) -> Data
 def mk_two(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, -A: Bk.Term, -B: Bk.Term,
   f: {Mg.Form(k) == 3n : Nat}, hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B),
-  oa: St.Older(c, a), ob: St.Older(c, b), hb: {Mg.Row.ab.ok(k, q, B) == True{} : Bool}
+  oa: St.Older(c, a), ob: St.Older(c, b), hb: {Mg.Row.ab.ok(k, q, a, B) == True{} : Bool}
 ) -> made(c, w, m, S.Mk.two(St.st(m), U32.from_nat(k), q, a, b, U32.from_nat(Dep(k))), Mg.Made2(St.Ctx.N(c), k, q, a, A, B)):
   {==}
 
@@ -230,15 +231,17 @@ type Listed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -ks: List<&2, Mg.
 
 def mk_label(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +x: U32, -ks: List<&2, Mg.Name>, px: Mg.Labs<St.Ctx.N(c), w, S.Ref.at(x), ks>,
-  hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, ox: St.Older(c, x)
+  tx: {S.Ref.is_closed(x) == True{} : Bool}, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, ox: St.Older(c, x)
 ) -> Listed<c, w, m, S.Mk(St.st(m), 24, 0, k, x, 0, 0), Con{Mg.Names.get(St.Ctx.N(c), k), ks}>:
   {==}
 
 # The terms that each book has first
 # ----------------------------------
 
+# so: no def has the name of a free variable, or one in its body. The table does not say it, for ds may have more defs
 type Base<-c: St.Ctx> is Data:
   Base{
+    so: Fr.Solid(St.Ctx.ds(c)),
     t1: St.Is(c, St.Ctx.w0(c), S.T1(), Bk.Term.Typ{Bk.Term.Lab{Ev.Quan.name(Bk.Quan.Q1{})}}),
     t2: St.Is(c, St.Ctx.w0(c), S.T2(), Bk.Term.Typ{Bk.Term.Lab{Ev.Quan.name(Bk.Quan.Q2{})}}),
     qs: St.Is(c, St.Ctx.w0(c), S.QS(), Bk.Term.Enu{Th.Names.quans()}),
