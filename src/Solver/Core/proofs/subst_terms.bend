@@ -329,7 +329,7 @@ def Two(+k: Nat) -> Bool:
 def Three(k: Nat) -> Bool:
   Nat.is_eq(Mg.Form(k), 5n)
 
-def subst1(k: Nat, +N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -es: List<&2, Bk.Term>, -d: Nat, f: {One(k) == True{} : Bool}) -> {Ev.Term.subst(Mg.Made1(N, k, m, a, X), es, d) == Mg.Made1(N, k, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(k), d))) : Bk.Term}:
+def subst1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -es: List<&2, Bk.Term>, -d: Nat, f: {One(k) == True{} : Bool}) -> {Ev.Term.subst(Mg.Made1(N, k, m, a, X), es, d) == Mg.Made1(N, k, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(k), d))) : Bk.Term}:
   match k:
     case 0n:
       no({Ev.Term.subst(Mg.Made1(N, 0n, m, a, X), es, d) == Mg.Made1(N, 0n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(0n), d))) : Bk.Term}, f)
@@ -382,7 +382,7 @@ def subst1(k: Nat, +N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -es: List<&2, Bk
     case 24n+j:
       no({Ev.Term.subst(Mg.Made1(N, 24n+j, m, a, X), es, d) == Mg.Made1(N, 24n+j, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(24n+j), d))) : Bk.Term}, f)
 
-def loose1(k: Nat, +N: Mg.Names, -m: U32, -a: U32, +X: Bk.Term, f: {One(k) == True{} : Bool}) -> {Mg.Term.loose(Mg.Made1(N, k, m, a, X)) == Nat.sub(Mg.Term.loose(X), Sl.Dep(k)) : Nat}:
+def loose1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, +X: Bk.Term, f: {One(k) == True{} : Bool}) -> {Mg.Term.loose(Mg.Made1(N, k, m, a, X)) == Nat.sub(Mg.Term.loose(X), Sl.Dep(k)) : Nat}:
   match k:
     case 0n:
       no({Mg.Term.loose(Mg.Made1(N, 0n, m, a, X)) == Nat.sub(Mg.Term.loose(X), Sl.Dep(0n)) : Nat}, f)
@@ -435,7 +435,7 @@ def loose1(k: Nat, +N: Mg.Names, -m: U32, -a: U32, +X: Bk.Term, f: {One(k) == Tr
     case 24n+j:
       no({Mg.Term.loose(Mg.Made1(N, 24n+j, m, a, X)) == Nat.sub(Mg.Term.loose(X), Sl.Dep(24n+j)) : Nat}, f)
 
-def lacks1(k: Nat, +N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -i: Nat, f: {One(k) == True{} : Bool}) -> {Mg.Term.lacks(Mg.Made1(N, k, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(k), i)) : Bool}:
+def lacks1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -i: Nat, f: {One(k) == True{} : Bool}) -> {Mg.Term.lacks(Mg.Made1(N, k, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(k), i)) : Bool}:
   match k:
     case 0n:
       no({Mg.Term.lacks(Mg.Made1(N, 0n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(0n), i)) : Bool}, f)
@@ -488,7 +488,7 @@ def lacks1(k: Nat, +N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -i: Nat, f: {One
     case 24n+j:
       no({Mg.Term.lacks(Mg.Made1(N, 24n+j, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(24n+j), i)) : Bool}, f)
 
-def below1(k: Nat, +N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -l: Nat, f: {One(k) == True{} : Bool}) -> {Mg.Term.below(Mg.Made1(N, k, m, a, X), l) == Mg.Term.below(X, l) : Bool}:
+def below1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -l: Nat, f: {One(k) == True{} : Bool}) -> {Mg.Term.below(Mg.Made1(N, k, m, a, X), l) == Mg.Term.below(X, l) : Bool}:
   match k:
     case 0n:
       no({Mg.Term.below(Mg.Made1(N, 0n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)

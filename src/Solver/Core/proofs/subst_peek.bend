@@ -461,7 +461,7 @@ def env_way(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e:
     case False{}:
       env_open(c, w, m, ok, t, e, X, es, d, fd, pt, pe, nd, ez, l)
 
-def peek_env(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, +X: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +fd: Fits(d), +pt: St.Is(c, w, t, X), +pe: Env(c, w, e, es), +nd: Pa.Needs(X, d, List.length(&2, Bk.Term, es))) -> Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(E.Peek.env.way(t, U.U(d)), St.st(m), t, U.U(d))>:
+def peek_env(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, +X: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +fd: Fits(d), +pt: St.Is(c, w, t, X), +pe: Env(c, w, e, es), +nd: Pa.Needs(X, d, List.length(&2, Bk.Term, es))) -> Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(E.Peek.env.way(t, U.U(d)), St.st(m), t, U.U(d))>:
   env_way(c, w, m, ok, t, e, X, es, d, fd, pt, pe, nd, S.Ref.is_closed(t), {==}, Lk.look(c, w, t, X, pt))
 
 # The way of a variable
@@ -490,9 +490,9 @@ def zeros_len(n: Nat) -> {List.length(&2, Word(8n), Mg.Zeros(n)) == n : Nat}:
 def low_level(+n: Nat, +k: Nat, e: {Nat.is_eq(n, k) == False{} : Bool}, l: Bool, +el: {Nat.is_lt(n, 1n+k) == l : Bool}) -> {Pa.Imp(l, Nat.is_lt(n, k)) == True{} : Bool}:
   match l:
     case True{}:
-      Pa.lt_split(n, k, el, e)
+      Pa.imp_yes(True{}, Nat.is_lt(n, k), Pa.lt_split(n, k, el, e))
     case False{}:
-      {==}
+      Pa.imp_no(False{}, Nat.is_lt(n, k), {==})
 
 def eq_nat_no(b: Bool, +x: U32, +y: U32, +e: {Nat.is_eq(U32.to_nat(x), U32.to_nat(y)) == b : Bool}, ne: {U32.is_eq(x, y) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
@@ -618,5 +618,5 @@ def pick_way(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +v
     case False{}:
       pick_other(c, w, m, ok, t, v, top, X, V, d, fd, pt, pv, tv, nd, eb, l)
 
-def peek_pick(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +v: U32, +top: U32, +X: Bk.Term, +V: Bk.Term, +d: Nat, +fd: Fits(d), +pt: St.Is(c, w, t, X), +pv: St.Is(c, w, v, V), +tv: Sl.Tight(V), +nd: {Nat.is_le(Mg.Term.loose(X), d) == True{} : Bool}) -> Looked<c, w, m, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, d, X, E.Peek.pick(E.Peek.pick.way(t, v), St.st(m), t, U.U(d), top)>:
+def peek_pick(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +v: U32, +top: U32, +X: Bk.Term, +V: Bk.Term, +d: Nat, +fd: Fits(d), +pt: St.Is(c, w, t, X), +pv: St.Is(c, w, v, V), +tv: Sl.Tight(V), +nd: {Nat.is_le(Mg.Term.loose(X), d) == True{} : Bool}) -> Looked<c, w, m, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, d, X, E.Peek.pick(E.Peek.pick.way(t, v), St.st(m), t, U.U(d), top)>:
   pick_way(c, w, m, ok, t, v, top, X, V, d, fd, pt, pv, tv, nd, U32.is_eq(t, v), {==}, Lk.look(c, w, t, X, pt))

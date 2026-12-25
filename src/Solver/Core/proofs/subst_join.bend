@@ -35,7 +35,7 @@ def part_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: 
     case Part{+R, pr, sh, go}:
       Part{R, Sl.is_later(c, w, m, w2, m2, la, x, R, pr), sh, Sl.may_later(w, m, w2, m2, Pa.Good<sb, d, X, R>, la, go)}
 
-def made_out(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +sb: Pa.Sb, +d: Nat, +X: Bk.Term, +R: Bk.Term, -r: S.St & U32, -y: U32, -z: U32,
+def made_out(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +sb: Pa.Sb, +d: Nat, -X: Bk.Term, -R: Bk.Term, -r: S.St & U32, -y: U32, -z: U32,
   sh: Pa.Shape<sb, d, X, R>, go: St.May<m2, Pa.Good<sb, d, X, R>>, g: Sl.made(c, w2, m2, r, R)
 ) -> Mapped<c, w, m, sb, d, X, y, z, E.Out.of(r, y, z)>:
   match g:
@@ -129,7 +129,7 @@ def remask2(k: Nat, -N: Mg.Names, +q: U32, +m: U32, -a: U32, -b: U32, -R: Bk.Ter
 # Two parts
 # ---------
 
-def two(+c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +k: Nat, +f: {Tm.Two(k) == True{} : Bool}, f11: {Nat.is_eq(k, 11n) == False{} : Bool}, +mm: U32, +a: U32, +q: U32, +x: U32,
+def two(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +k: Nat, +f: {Tm.Two(k) == True{} : Bool}, f11: {Nat.is_eq(k, 11n) == False{} : Bool}, +mm: U32, +a: U32, +q: U32, +x: U32,
   +hq: {S.Quan.of(q) == S.Quan.of(mm) : U32}, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +R: Bk.Term, +S: Bk.Term, -r: S.St & U32, -y: U32, -z: U32,
   sa: Pa.Shape<sb, d, A, R>, sd: Pa.Shape<sb, Nat.add(Sl.Dep(k), d), B, S>, ga: St.May<m2, Pa.Good<sb, d, A, R>>, gb: St.May<m2, Pa.Good<sb, Nat.add(Sl.Dep(k), d), B, S>>,
   g: Sl.made(c, w2, m2, r, Mg.Made2(St.Ctx.N(c), k, q, x, R, S))
@@ -141,7 +141,7 @@ def two(+c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Late
       p => q => Pa.good2(k, f, St.Ctx.N(c), mm, a, sb, d, A, R, B, S, p, q), ga, gb),
     (%e : Sl.made(c, w2, m2, r, _); g))
 
-def join_two.at(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, f: {E.Shape.of(k) == 2n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +xa: U32, +xb: U32, -y: U32, -z: U32, -o: U32, +R: Bk.Term, +S: Bk.Term, +pr: St.Is(c, w2, xa, R), +ps: St.Is(c, w2, xb, S), +sa: Pa.Shape<sb, d, A, R>, +sd: Pa.Shape<sb, d, B, S>, ga: St.May<m2, Pa.Good<sb, d, A, R>>, gb: St.May<m2, Pa.Good<sb, d, B, S>>) ->
+def join_two.at(-c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, f: {E.Shape.of(k) == 2n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +xa: U32, +xb: U32, -y: U32, -z: U32, -o: U32, +R: Bk.Term, +S: Bk.Term, +pr: St.Is(c, w2, xa, R), +ps: St.Is(c, w2, xb, S), +sa: Pa.Shape<sb, d, A, R>, +sd: Pa.Shape<sb, d, B, S>, ga: St.May<m2, Pa.Good<sb, d, A, R>>, gb: St.May<m2, Pa.Good<sb, d, B, S>>) ->
   Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.two(E.Out{St.st(m2), xb, xa, o}, U.U(k), mm, y, z)>:
   match k:
     case 0n:
@@ -200,7 +200,7 @@ def join_two.at(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows,
     case 24n+j:
       Tm.no(Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), 24n+j, mm, a, A, B), y, z, E.Join.two(E.Out{St.st(m2), xb, xa, o}, U.U(24n+j), mm, y, z)>, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
 
-def join_two(+c: St.Ctx, hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, f: {E.Shape.of(k) == 2n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +xa: U32, +xb: U32, -y: U32, -z: U32, -o: U32,
+def join_two(-c: St.Ctx, hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, f: {E.Shape.of(k) == 2n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +xa: U32, +xb: U32, -y: U32, -z: U32, -o: U32,
   pa: Part<c, w2, m2, xa, sb, d, A>, pb: Part<c, w2, m2, xb, sb, d, B>
 ) -> Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.two(E.Out{St.st(m2), xb, xa, o}, U.U(k), mm, y, z)>:
   match pa pb:
@@ -215,7 +215,7 @@ def or_imp(n: Bool, b: Bool, s: Bool, h: {Bool.or(n, b) == True{} : Bool}, g: {P
     case True{} _:
       {==}
     case False{} True{}:
-      g
+      Pa.imp_get(True{}, s, g, {==})
     case False{} False{}:
       Tm.no({s == True{} : Bool}, h)
 
@@ -275,7 +275,7 @@ def bind_ok(k: Nat, +mm: U32, -a: U32, -x: U32, +B: Bk.Term, +S: Bk.Term, +d: Na
     case 24n+j:
       Tm.no({Mg.Row.ab.ok(24n+j, S.Mask.keep(mm), x, S) == True{} : Bool}, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
 
-def join_bind.at(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, +f: {E.Shape.of(k) == 3n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +xa: U32, +xb: U32, -y: U32, -z: U32, -o: U32,
+def join_bind.at(-c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, +f: {E.Shape.of(k) == 3n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +xa: U32, +xb: U32, -y: U32, -z: U32, -o: U32,
   +R: Bk.Term, +S: Bk.Term, +h: {Mg.Row.ab.ok(k, mm, a, B) == True{} : Bool}, +pr: St.Is(c, w2, xa, R), +ps: St.Is(c, w2, xb, S), +sa: Pa.Shape<sb, d, A, R>, +sd: Pa.Shape<sb, 1n+d, B, S>, ga: St.May<m2, Pa.Good<sb, d, A, R>>, gb: St.May<m2, Pa.Good<sb, 1n+d, B, S>>
 ) -> Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.bind(E.Out{St.st(m2), xb, xa, o}, U.U(k), mm, y, z)>:
   match k:
@@ -336,14 +336,14 @@ def join_bind.at(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows
     case 24n+j:
       Tm.no(Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), 24n+j, mm, a, A, B), y, z, E.Join.bind(E.Out{St.st(m2), xb, xa, o}, U.U(24n+j), mm, y, z)>, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
 
-def join_bind(+c: St.Ctx, hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, f: {E.Shape.of(k) == 3n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +xa: U32, +xb: U32, -y: U32, -z: U32, -o: U32,
+def join_bind(-c: St.Ctx, hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, f: {E.Shape.of(k) == 3n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +xa: U32, +xb: U32, -y: U32, -z: U32, -o: U32,
   h: {Mg.Row.ab.ok(k, mm, a, B) == True{} : Bool}, pa: Part<c, w2, m2, xa, sb, d, A>, pb: Part<c, w2, m2, xb, sb, 1n+d, B>
 ) -> Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.bind(E.Out{St.st(m2), xb, xa, o}, U.U(k), mm, y, z)>:
   match pa pb:
     case Part{+R, pr, sa, ga} Part{+S, ps, sd, gb}:
       join_bind.at(c, hc, w, m, w2, m2, la, ok, k, f, mm, a, sb, d, A, B, xa, xb, y, z, o, R, S, h, pr, ps, sa, sd, ga, gb)
 
-def join_mat(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +mm: U32, +a: U32, h: {Mg.Names.has(St.Ctx.N(c), a) == True{} : Bool}, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +xa: U32, +xb: U32, -y: U32, -z: U32, -o: U32,
+def join_mat(-c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +mm: U32, +a: U32, h: {Mg.Names.has(St.Ctx.N(c), a) == True{} : Bool}, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +xa: U32, +xb: U32, -y: U32, -z: U32, -o: U32,
   pa: Part<c, w2, m2, xa, sb, d, A>, pb: Part<c, w2, m2, xb, sb, d, B>
 ) -> Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B), y, z, E.Join.mat(E.Out{St.st(m2), xb, xa, o}, a, y, z)>:
   match pa pb:
@@ -357,14 +357,14 @@ def join_mat(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m
 # One part
 # --------
 
-def one(+c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +k: Nat, +f: {Tm.One(k) == True{} : Bool}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +R: Bk.Term, -r: S.St & U32, -y: U32, -z: U32,
+def one(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +k: Nat, +f: {Tm.One(k) == True{} : Bool}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +R: Bk.Term, -r: S.St & U32, -y: U32, -z: U32,
   sa: Pa.Shape<sb, Nat.add(Sl.Dep(k), d), A, R>, ga: St.May<m2, Pa.Good<sb, Nat.add(Sl.Dep(k), d), A, R>>, g: Sl.made(c, w2, m2, r, Mg.Made1(St.Ctx.N(c), k, mm, a, R))
 ) -> Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), k, mm, a, A), y, z, E.Out.of(r, y, z)>:
   made_out(c, w, m, w2, m2, la, sb, d, Mg.Made1(St.Ctx.N(c), k, mm, a, A), Mg.Made1(St.Ctx.N(c), k, mm, a, R), r, y, z,
     Pa.shape1(k, f, St.Ctx.N(c), mm, a, mm, a, sb, d, A, R, sa),
     may_one(m2, Pa.Good<sb, Nat.add(Sl.Dep(k), d), A, R>, Pa.Good<sb, d, Mg.Made1(St.Ctx.N(c), k, mm, a, A), Mg.Made1(St.Ctx.N(c), k, mm, a, R)>, p => Pa.good1(k, f, St.Ctx.N(c), mm, a, sb, d, A, R, p), ga), g)
 
-def join_lam(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +xa: U32, -y: U32, -z: U32, -o1: U32, -o2: U32,
+def join_lam(-c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +xa: U32, -y: U32, -z: U32, -o1: U32, -o2: U32,
   pa: Part<c, w2, m2, xa, sb, 1n+d, A>
 ) -> Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), 9n, mm, a, A), y, z, E.Join.one(E.Out{St.st(m2), xa, o1, o2}, U.U(9n), S.Mask.keep(mm), 1, y, z)>:
   match pa:
@@ -373,7 +373,7 @@ def join_lam(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m
         (%Equal.cong(U32, Bk.Term, x => Bk.Term.Lam{Mg.Quan.up(U32.to_nat(x)), R}, S.Quan.of(S.Mask.keep(mm)), S.Quan.of(mm), Bi.quan_keep(mm)) : Sl.made(c, w2, m2, S.Mk.one(St.st(m2), 9, S.Mask.keep(mm), xa, 1), _);
          Sl.mk_one(c, w2, m2, ok, 9n, S.Mask.keep(mm), xa, R, {==}, Bi.keep_keep(mm), pr, old(c, hc, xa))))
 
-def join_one.at(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, +f: {E.Shape.of(k) == 5n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +xa: U32, -y: U32, -z: U32, -o1: U32, -o2: U32,
+def join_one.at(-c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, +f: {E.Shape.of(k) == 5n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +xa: U32, -y: U32, -z: U32, -o1: U32, -o2: U32,
   +R: Bk.Term, +pr: St.Is(c, w2, xa, R), +sa: Pa.Shape<sb, d, A, R>, ga: St.May<m2, Pa.Good<sb, d, A, R>>
 ) -> Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), k, mm, a, A), y, z, E.Join.one(E.Out{St.st(m2), xa, o1, o2}, U.U(k), 0, 0, y, z)>:
   match k:
@@ -428,31 +428,31 @@ def join_one.at(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows,
     case 24n+j:
       Tm.no(Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), 24n+j, mm, a, A), y, z, E.Join.one(E.Out{St.st(m2), xa, o1, o2}, U.U(24n+j), 0, 0, y, z)>, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
 
-def join_one(+c: St.Ctx, hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, f: {E.Shape.of(k) == 5n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +xa: U32, -y: U32, -z: U32, -o1: U32, -o2: U32,
+def join_one(-c: St.Ctx, hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, f: {E.Shape.of(k) == 5n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +xa: U32, -y: U32, -z: U32, -o1: U32, -o2: U32,
   pa: Part<c, w2, m2, xa, sb, d, A>
 ) -> Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), k, mm, a, A), y, z, E.Join.one(E.Out{St.st(m2), xa, o1, o2}, U.U(k), 0, 0, y, z)>:
   match pa:
     case Part{+R, pr, sa, ga}:
       join_one.at(c, hc, w, m, w2, m2, la, ok, k, f, mm, a, sb, d, A, xa, y, z, o1, o2, R, pr, sa, ga)
 
-def join_suc(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +h: {Mg.Row.b.ok(14n, a, A) == True{} : Bool}, +xa: U32, -y: U32, -z: U32, -o1: U32, -o2: U32,
+def join_suc(-c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +h: {Mg.Row.b.ok(14n, a, A) == True{} : Bool}, +xa: U32, -y: U32, -z: U32, -o1: U32, -o2: U32,
   pa: Part<c, w2, m2, xa, sb, d, A>
 ) -> Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), 14n, mm, a, A), y, z, E.Join.suc(E.Out{St.st(m2), xa, o1, o2}, a, y, z)>:
   match pa:
     case Part{+R, pr, sa, ga}:
-      +N = St.Ctx.N(c)
+      -N = St.Ctx.N(c)
       +n = U32.to_nat(a)
-      +s = Mg.Names.get(N, 5)
-      +u = Mg.Names.get(N, 4)
+      -s = Mg.Names.get(N, 5)
+      -u = Mg.Names.get(N, 4)
       made_out(c, w, m, w2, m2, la, sb, d, Mg.Sucs(n, s, u, A), Mg.Sucs(n, s, u, R), S.Mk.suc(St.st(m2), a, xa), y, z,
-        Pa.shape_sucs(n, N, sb, d, s, u, A, R, sa),
-        may_one(m2, Pa.Good<sb, d, A, R>, Pa.Good<sb, d, Mg.Sucs(n, s, u, A), Mg.Sucs(n, s, u, R)>, p => Pa.good_sucs(n, N, sb, d, s, u, A, R, p), ga),
+        Pa.shape_sucs(n, sb, d, s, u, A, R, sa),
+        may_one(m2, Pa.Good<sb, d, A, R>, Pa.Good<sb, d, Mg.Sucs(n, s, u, A), Mg.Sucs(n, s, u, R)>, p => Pa.good_sucs(n, sb, d, s, u, A, R, p), ga),
         Sl.mk_suc(c, w2, m2, ok, a, xa, R, K.and.r(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), h), pr, old(c, hc, xa)))
 
 # Three parts
 # -----------
 
-def three(+c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, +f: {Tm.Three(k) == True{} : Bool}, +g: {Mg.Form(k) == 5n : Nat}, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +xa: U32, +xb: U32, +xc: U32, -y: U32, -z: U32,
+def three(-c: St.Ctx, +hc: Checks(c), -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, +m2: St.M, +la: St.Later<w, m, w2, m2>, +ok: St.Ok<c, w2, m2>, +k: Nat, +f: {Tm.Three(k) == True{} : Bool}, +g: {Mg.Form(k) == 5n : Nat}, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +xa: U32, +xb: U32, +xc: U32, -y: U32, -z: U32,
   pa: Part<c, w2, m2, xa, sb, d, A>, pb: Part<c, w2, m2, xb, sb, Nat.add(Sl.Dep(k), d), B>, pc: Part<c, w2, m2, xc, sb, d, C>
 ) -> Mapped<c, w, m, sb, d, Mg.Made3(k, A, B, C), y, z, E.Join.three(E.Out{St.st(m2), xc, xb, xa}, U32.from_nat(k), U32.from_nat(Sl.Dep(k)), y, z)>:
   match pa pb pc:

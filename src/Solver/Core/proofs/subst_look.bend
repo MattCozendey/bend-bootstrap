@@ -55,14 +55,14 @@ def look_var(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, ek: {Mg.Knd(t) == 23
   +r = U32.is_lt(S.Ref.at(t), S.LEVELS())
   Look.var{ek, K.not.t(Mg.Ref.is_new(t), K.and.l(p, Bool.and(q, r), ok)), K.and.l(q, r, K.and.r(p, Bool.and(q, r), ok)), K.and.r(q, r, K.and.r(p, Bool.and(q, r), ok)), eX}
 
-def look_name(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, +h: Bool, +ok: {Bool.and(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), h)) == True{} : Bool}) -> Look<c, w, t, X>:
+def look_name(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, -h: Bool, +ok: {Bool.and(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), h)) == True{} : Bool}) -> Look<c, w, t, X>:
   +p = Bool.not(Mg.Ref.is_new(t))
   Look.old{K.and.l(S.Ref.is_closed(t), h, K.and.r(p, Bool.and(S.Ref.is_closed(t), h), ok)), K.not.t(Mg.Ref.is_new(t), K.and.l(p, Bool.and(S.Ref.is_closed(t), h), ok))}
 
 def look_leaf(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, +ok: {Bool.and(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t)) == True{} : Bool}) -> Look<c, w, t, X>:
   Look.old{K.and.r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok), K.not.t(Mg.Ref.is_new(t), K.and.l(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok))}
 
-def look_at(+c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t) == k : Nat}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, X)) -> Look<c, w, t, X>:
+def look_at(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t) == k : Nat}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, X)) -> Look<c, w, t, X>:
   match k:
     case 0n:
       Empty.absurd(Look<c, w, t, X>, v)
@@ -139,5 +139,5 @@ def look_at(+c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t
     case 24n+j:
       Empty.absurd(Look<c, w, t, X>, v)
 
-def look(+c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, p: St.Is(c, w, t, X)) -> Look<c, w, t, X>:
+def look(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, p: St.Is(c, w, t, X)) -> Look<c, w, t, X>:
   look_at(c, w, t, X, Mg.Knd(t), {==}, Mg.Is.view.at(St.Ctx.N(c), w, t, X, p))
