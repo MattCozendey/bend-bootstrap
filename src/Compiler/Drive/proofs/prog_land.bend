@@ -152,6 +152,12 @@ def Code.land(c: Fl.Code, -cs: List<&2, Fl.Block>, -ds: List<&2, Bk.Def>) -> Dat
       R.P2(Code.land(h, cs, ds), Code.land(m, cs, ds))
     case Fl.Code.test{_, _, _, h, m}:
       R.P2(Code.land(h, cs, ds), Code.land(m, cs, ds))
+    case Fl.Code.len{_, h, m}:
+      R.P2(Code.land(h, cs, ds), Code.land(m, cs, ds))
+    case Fl.Code.at{_, _, _, h, m}:
+      R.P2(Code.land(h, cs, ds), Code.land(m, cs, ds))
+    case Fl.Code.put{_, _, _, _, h, m}:
+      R.P2(Code.land(h, cs, ds), Code.land(m, cs, ds))
     case Fl.Code.jump{f, as}:
       Lands(f, List.length(&2, Fl.Atom, as), cs, ds)
     case _:
@@ -382,6 +388,12 @@ def plain.code(c: Fl.Code, +r: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +ds: 
     case Fl.Code.num{_, _, +a, +b}:
       two.of(Code.land(a, cs, ds), Code.land(b, cs, ds), Told(r, cs, ds, o, js), Told(Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(b, r, cs, ds, o, js, h, z))
     case Fl.Code.test{_, _, _, +a, +b}:
+      two.of(Code.land(a, cs, ds), Code.land(b, cs, ds), Told(r, cs, ds, o, js), Told(Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(b, r, cs, ds, o, js, h, z))
+    case Fl.Code.len{_, +a, +b}:
+      two.of(Code.land(a, cs, ds), Code.land(b, cs, ds), Told(r, cs, ds, o, js), Told(Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(b, r, cs, ds, o, js, h, z))
+    case Fl.Code.at{_, _, _, +a, +b}:
+      two.of(Code.land(a, cs, ds), Code.land(b, cs, ds), Told(r, cs, ds, o, js), Told(Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(b, r, cs, ds, o, js, h, z))
+    case Fl.Code.put{_, _, _, _, +a, +b}:
       two.of(Code.land(a, cs, ds), Code.land(b, cs, ds), Told(r, cs, ds, o, js), Told(Pl.Code.jumps(b, r), cs, ds, o, js), plain.code(a, Pl.Code.jumps(b, r), cs, ds, o, js, h, e), z => plain.code(b, r, cs, ds, o, js, h, z))
     case Fl.Code.arm{_, _, _, +a, +l, +b}:
       two.of(Code.land(a, cs, ds), R.P2(Code.land(l, cs, ds), Code.land(b, cs, ds)), Told(r, cs, ds, o, js), Told(Pl.Code.jumps(l, Pl.Code.jumps(b, r)), cs, ds, o, js), plain.code(a, Pl.Code.jumps(l, Pl.Code.jumps(b, r)), cs, ds, o, js, h, e),

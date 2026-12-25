@@ -137,6 +137,12 @@ def Code.jumps(c: Fl.Code, r: List<&2, Jump>) -> List<&2, Jump>:
       Code.jumps(h, Code.jumps(m, r))
     case Fl.Code.test{_, _, _, h, m}:
       Code.jumps(h, Code.jumps(m, r))
+    case Fl.Code.len{_, h, m}:
+      Code.jumps(h, Code.jumps(m, r))
+    case Fl.Code.at{_, _, _, h, m}:
+      Code.jumps(h, Code.jumps(m, r))
+    case Fl.Code.put{_, _, _, _, h, m}:
+      Code.jumps(h, Code.jumps(m, r))
     case Fl.Code.jump{f, as}:
       Con{Jump{f, List.length(&2, Fl.Atom, as)}, r}
     case _:
