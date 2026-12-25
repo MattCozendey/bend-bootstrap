@@ -482,7 +482,8 @@ def Tup.sig(g: Sig, q: U32, c: Cx, a: U32, b: U32) -> Job:
       Tup.if(U32.is_eq(q, r), s, named, c, a, b, d, p, e)
 
 # n successors of x: (.Succ, (x, ())) many times. One round is enough when the type of the field is the
-# type of all, which is u, with no index
+# type of all, which is u, with no index, and the type of () does not name the field (named): else each round has
+# another type for its ()
 
 def Has.enum(is_enum: Bool, s: S.St, t: U32, k: U32) -> S.St & Bool:
   match is_enum:
@@ -508,36 +509,36 @@ def Suc.over(over: Bool, s: S.St, c: Cx, n: U32, x: U32, y: Ex) -> Job:
     case False{}:
       Suc.less(S.Mk.suc(s, U32.sub(n, 1), x), c, y)
 
-def Suc.field(g: Got, c: Cx, +n: U32, x: U32, u: U32) -> Job:
+def Suc.field(g: Got, c: Cx, named: Bool, +n: U32, x: U32, u: U32) -> Job:
   match g:
     case Got{s, +t, e}:
-      Suc.over(Bool.or(U32.is_eq(n, 1), Bool.and(U32.is_eq(t, u), S.Ref.is_closed(t))), s, c, n, x, Ex.ty{t, e})
+      Suc.over(Bool.or(U32.is_eq(n, 1), Bool.and(Bool.not(named), Bool.and(U32.is_eq(t, u), S.Ref.is_closed(t)))), s, c, n, x, Ex.ty{t, e})
 
-def Suc.unit.if(ok: Bool, s: S.St, c: Cx, n: U32, x: U32, u: U32, d: U32, e: List<&2, U32>) -> Job:
+def Suc.unit.if(ok: Bool, s: S.St, c: Cx, named: Bool, n: U32, x: U32, u: U32, d: U32, e: List<&2, U32>) -> Job:
   match ok:
     case True{}:
-      Suc.field(Got.type(s, d, e), c, n, x, u)
+      Suc.field(Got.type(s, d, e), c, named, n, x, u)
     case False{}:
       Job.no(s)
 
-def Suc.unit(r: S.St & Bool, c: Cx, n: U32, x: U32, u: U32, d: U32, e: List<&2, U32>) -> Job:
+def Suc.unit(r: S.St & Bool, c: Cx, named: Bool, n: U32, x: U32, u: U32, d: U32, e: List<&2, U32>) -> Job:
   (s, ok) = r
-  Suc.unit.if(ok, s, c, n, x, u, d, e)
+  Suc.unit.if(ok, s, c, named, n, x, u, d, e)
 
-def Suc.value(r: S.St & U32, c: Cx, n: U32, x: U32, u: U32, d: U32, p: U32, +e: List<&2, U32>) -> Job:
+def Suc.value(r: S.St & U32, c: Cx, named: Bool, n: U32, x: U32, u: U32, d: U32, p: U32, +e: List<&2, U32>) -> Job:
   (s, v) = r
   # the name of ()
-  Suc.unit(Has.label(Got.type(s, p, Con{v, e}), 4), c, n, x, u, d, e)
+  Suc.unit(Has.label(Got.type(s, p, Con{v, e}), 4), c, named, n, x, u, d, e)
 
 # the field: n - 1 successors of x
 def Suc.inner(r: S.St & U32, named: Bool, c: Cx) -> S.St & U32:
   (s, x) = r
   Cx.value(named, s, c, x)
 
-def Suc.rest.if(ok: Bool, s: S.St, named: Bool, +c: Cx, +n: U32, +x: U32, u: U32, d: U32, p: U32, e: List<&2, U32>) -> Job:
+def Suc.rest.if(ok: Bool, s: S.St, +named: Bool, +c: Cx, +n: U32, +x: U32, u: U32, d: U32, p: U32, e: List<&2, U32>) -> Job:
   match ok:
     case True{}:
-      Suc.value(Suc.inner(S.Mk.suc(s, U32.sub(n, 1), x), named, c), c, n, x, u, d, p, e)
+      Suc.value(Suc.inner(S.Mk.suc(s, U32.sub(n, 1), x), named, c), c, named, n, x, u, d, p, e)
     case False{}:
       Job.no(s)
 
