@@ -54,10 +54,10 @@ def Self(count: U32, i: U32) -> U32:
   U32.sub(R.DEFS(), U32.sub(U32.sub(count, 1), i))
 
 def ByteGood(-x: St.Ctx, -b: U32, -self: U32) -> Data:
-  St.If<I.Is1(b), I.Told<x, self>>
+  St.If<I.Is1(b), I.Run<x, self>>
 
 type One<-x: St.Ctx, -t: C.Tell, -self: U32> is Data:
-  One{b: U32, -c: C.Core, e: {t == C.Tell{b, c} : C.Tell}, ck: Checking<x, c>, q: St.If<I.Is1(b), I.Told<x, self>>}
+  One{b: U32, -c: C.Core, e: {t == C.Tell{b, c} : C.Tell}, ck: Checking<x, c>, q: St.If<I.Is1(b), I.Run<x, self>>}
 
 def mark_eq(m: St.M) -> {C.St.mark(St.st(m)) == (St.st(m), St.World.mark(St.M.w(m))) : S.St & U32}:
   match m:
@@ -111,7 +111,7 @@ def byte_if(z: Bool, -m: St.M, -b: U32, -Q: Data, ez: {U32.is_zero(St.M.left(m))
 def one_marked(
   -x: St.Ctx, -r: C.Mark, +order: Ar.Tree<U32>, +n: Da.NM, +count: U32, +bad: Bool, +room: U32, +known: Kn.Known, +steps: U32, +most: U32, +reads: U32, +all: U32, -self: U32,
   fx: I.Fixed<x>, ec: {count == U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))) : U32}, nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
-  er: {room == U.U(P.Pow(St.Ctx.d(x))) : U32}, q: I.Checked<x, r, I.Told<x, self>>
+  er: {room == U.U(P.Pow(St.Ctx.d(x))) : U32}, q: I.Checked<x, r, I.Run<x, self>>
 ) -> One<x, C.Core.marked(r, Da.na(n), Ar.arr(U32, order), count, bad, room, known, True{}, steps, most, reads, all), self>:
   match q:
     case I.Checked{w, +m, +us, +b, e, ok, fu, q}:
@@ -123,7 +123,7 @@ def one_marked(
           U32.add(steps, U32.sub(all, St.M.left(m))), U32.max(most, St.M.n(m)), U32.add(reads, World.logged(St.M.w(m)))},
         {==},
         Checking{w, m, us, order, n, count, bad, room, known, U32.add(steps, U32.sub(all, St.M.left(m))), U32.max(most, St.M.n(m)), U32.add(reads, World.logged(St.M.w(m))), {==}, fx, ok, fu, ec, nb, er},
-        byte_if(U32.is_zero(St.M.left(m)), m, b, I.Told<x, self>, {==}, q)}
+        byte_if(U32.is_zero(St.M.left(m)), m, b, I.Run<x, self>, {==}, q)}
 
 # the check of one def, in the core
 def one(+x: St.Ctx, -c: C.Core, k: Checking<x, c>, +i: U32) -> One<x, C.Core.one(c, i), Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>:
@@ -138,4 +138,4 @@ def one(+x: St.Ctx, -c: C.Core, k: Checking<x, c>, +i: U32) -> One<x, C.Core.one
         One<x, C.Core.one.at(_, St.st(m), Da.na(n), count, bad, Ar.arr(U32, us), room, known, True{}, steps, most, reads, j, mk), Self(count, i)>
       one_marked(x, C.Def.check(C.Def.of(St.st(m), P.At(U32, order, j)), Ar.arr(U32, us), Self(count, i), C.Core.limit(room, mk)), order, n, count, bad, room, known, steps, most, reads, C.Core.limit(room, mk), Self(count, i),
         I.Fixed{hc, hn, ba, uc}, ec, nb, er,
-        I.def_check(x, w, m, ok, hc, ba, uc, us, fu, Self(count, i), P.At(U32, order, j), C.Core.limit(room, mk), limit_of(x, w, m, ok, hc, hn, room, er)))
+        I.def_run(x, w, m, ok, I.Fixed{hc, hn, ba, uc}, us, fu, Self(count, i), P.At(U32, order, j), C.Core.limit(room, mk), limit_of(x, w, m, ok, hc, hn, room, er)))
