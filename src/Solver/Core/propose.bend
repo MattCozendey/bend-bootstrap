@@ -576,5 +576,6 @@ def Propose.edit(kept: B.Kept, c: Sl.Change, ds: List<&2, Bk.Def>) -> B.Kept:
 
 # bodies for the holes ks, in the steps of this turn. When nothing changed since the last turn for the same law, the
 # search goes on where it stopped
-def Propose(kept: B.Kept, ks: List<&2, List<&2, Word(8n)>>, +turn: U32) -> B.Kept & List<&2, P.Proposal>:
+def Propose(kept: B.Kept, ks: List<&2, List<&2, Word(8n)>>, turn: U32) -> B.Kept & List<&2, P.Proposal>:
+  +turn = turn
   Propose.parted(Parted.of(List.reverse(&2, List<&2, Word(8n)>, ks), Parted{kept, Nil{}, Nil{}}), Propose.steps(turn), Turn.tries(turn))
