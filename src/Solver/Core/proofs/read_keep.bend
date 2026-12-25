@@ -45,6 +45,7 @@ import ./top_shut.bend as Sh
 import ./read_freeze.bend as Fz
 import ./read_named.bend as Rn
 import ./read_def.bend as Rd
+import ./read_end.bend as Re
 
 # What the store keeps while the book is read
 # ===========================================
@@ -96,10 +97,10 @@ def ok_def(
 # -------------------------
 
 def freeze(
-  +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, ok: St.Ok<Rr.Cx(N, ds, d), w, m>, pl: Rr.Plain(m),
+  +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, pl: Rr.Plain(m),
   +known: Kn.Known, kn: Rr.KnownOk<N, w, known>, fi: Rr.Firsts<N, w>, so: Fr.Solid(ds)
 ) -> Rr.Frozen<N, ds, w, d, C.St.freeze(C.St.known(St.st(m), known))>:
-  {==}
+  Re.freeze(N, ds, w, d, m, ok, pl, known, kn, fi, so)
 
 def begin(
   +rows: Nat, +book: Nat, +names: Nat, hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool},
