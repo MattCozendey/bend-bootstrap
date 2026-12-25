@@ -170,7 +170,7 @@ def heads.fit() -> {N.fits(16n, Pt.Heads()) == True{} : Bool}:
 # rs: the functions of the runtime, which Bend must not evaluate
 def runtime(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +h: {Ss.Few(Oj.Funs.put(rs)) == True{} : Bool}, +m: {N.fits(16n, Sm.Funs.most(Oj.Funs.put(rs))) == True{} : Bool}) -> Pr.Small(Lk.Runtime.with(Ob.Obj.of(rs), Bd.Start.funs(Bd.Known.of(0n, ds)))):
   +kn = Bd.Known.of(0n, ds)
-  +ns = Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], Bd.Known.ifaces(kn)))
+  +ns = {Nm.Trie.empty{} : Nm.Trie<Fc.Info>}
   +g = Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Bd.Known.sigs(kn))
   %Ws.with.made(rs, Bd.Start.funs(kn)) : Pr.Small(_)
   Pr.both(Oj.Funs.put(rs), Pr.Start.of(ns, g), h, m, Pr.start.little(ns, g))

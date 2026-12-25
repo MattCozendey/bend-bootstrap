@@ -42,10 +42,7 @@ def out.same(+s: Nt.Side, +n: Nat, +d: Bk.Def, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<
   {==}
 
 # the functions that start a program come from the def main in the same way
-def start.same(+n: Nat, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, +a: Nm.Trie<Bd.Iface>, +b: Nm.Trie<Bd.Iface>, h: {Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), f) == Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), g) : Maybe<&2, Nv.Sig>},
-  e: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.of([Pg.Program.name.main()], a)), a, b)) -> {Bd.Start.funs(Bd.Known{n, f, a}) == Bd.Start.funs(Bd.Known{n, g, b}) : List<&2, Nt.Fun>}:
+def start.same(+n: Nat, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, +a: Nm.Trie<Bd.Iface>, +b: Nm.Trie<Bd.Iface>, h: {Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), f) == Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), g) : Maybe<&2, Nv.Sig>}) -> {Bd.Start.funs(Bd.Known{n, f, a}) == Bd.Start.funs(Bd.Known{n, g, b}) : List<&2, Nt.Fun>}:
   %Co.start.same(Pg.Program.name.main(), f, g, h) :
-    {Bd.Start.funs(Bd.Known{n, f, a}) == Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], b)), _)) : List<&2, Nt.Fun>}
-  %Sc.of.same([Pg.Program.name.main()], a, b, e) :
-    {Bd.Start.funs(Bd.Known{n, f, a}) == Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), Bd.Scope.infos(_), Nv.Book.start(f, Pg.Program.name.main()))) : List<&2, Nt.Fun>}
+    {Bd.Start.funs(Bd.Known{n, f, a}) == Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), Nm.Trie.empty{}, _)) : List<&2, Nt.Fun>}
   {==}

@@ -6,6 +6,7 @@
 import Base
 import ../../Names/impl.bend as Nm
 import ../impl.bend as Bd
+import ./scope_run.bend as Srn
 import ./kit.bend as K
 
 # Earlier names stay
@@ -68,4 +69,6 @@ def go.same(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +g:
 
 # FACT: two maps that say the same of the names of a scope give the same scope
 def of.same(+js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +g: Nm.Trie<Bd.Iface>, +e: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.of(js, f)), f, g)) -> {Bd.Scope.of(js, f) == Bd.Scope.of(js, g) : Bd.Scope}:
-  go.same(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room()), js, f, g, Bd.Scope.empty(), e)
+  %Equal.sym(Bd.Scope, Bd.Scope.of(js, f), Srn.Of(js, f), Srn.of.is(js, f)) : {_ == Bd.Scope.of(js, g) : Bd.Scope}
+  %Equal.sym(Bd.Scope, Bd.Scope.of(js, g), Srn.Of(js, g), Srn.of.is(js, g)) : {Srn.Of(js, f) == _ : Bd.Scope}
+  go.same(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room()), js, f, g, Bd.Scope.empty(), (%Srn.of.is(js, f) : K.Same(Bd.Iface, Bd.Scope.names(_), f, g); e))

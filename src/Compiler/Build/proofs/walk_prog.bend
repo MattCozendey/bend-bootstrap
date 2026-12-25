@@ -24,6 +24,7 @@ import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
 import ../../Link/spec.bend as Ls
 import ../impl.bend as Bd
+import ./start_funs.bend as Sf
 import ../spec.bend as Sp
 import ../program.bend as Bp
 import ./kit.bend as K
@@ -323,8 +324,8 @@ def homes.ok(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +qs: List<&2, H.Item>,
 
 def start.same(kn: Bd.Known) -> {Bd.Start.funs(kn) == Sl.Home.funs(Bp.Start.blocks(kn)) : List<&2, Nt.Fun>}:
   match kn:
-    case Bd.Known{_, _, _}:
-      {==}
+    case Bd.Known{+n, +sg, +ifs}:
+      Sf.funs.is(Bd.Known{n, sg, ifs}, Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], ifs)))
 
 # the program that Build links for the book ds
 def linked.prog(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +qs: List<&2, H.Item>, +w: Bd.Walk<Bd.Book>, h: O.Ended(Bd.Book, w, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g), y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)} : Bd.Book}, qs), io: S.Items.ok(qs, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g))) ->
