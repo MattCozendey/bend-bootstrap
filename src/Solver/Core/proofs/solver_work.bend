@@ -15,12 +15,14 @@ import ../solver_spec.bend as Sp
 import ../shelf.bend as Sh
 import ../rest.bend as Y
 import ../ones.bend as O
+import ../small.bend as Q
 import ./run_clear.bend as Rc
 import ./solver_index.bend as Ix
 import ./solver_jobs.bend as J
 import ./solver_out.bend as Ou
 import ./solver_part.bend as Pt
 import ./solver_run.bend as R
+import ./solver_small.bend as Sm
 
 # All work keeps what the compiled instance holds
 # ===============================================
@@ -184,8 +186,61 @@ def heard_ok(y: V.Heard, +j: V.Job, +i: S.Instance, t: V.Tried, +eh: {V.Job.hear
     case V.Heard{Con{+w, +why}, +sure} V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} h:
       failing(i, Con{w, why}, sure, j, V.Tried{world, x, parts, ones, fails, runs, glances}, eh, hj, h)
 
-def run_ok(+j: V.Job, +i: S.Instance, +t: V.Tried, hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.run(j, t)):
-  heard_ok(V.Job.heard(j, V.Tried.x(t)), j, i, t, {==}, hj, h)
+# What was read is only a guess, and the small books add only 1s that stand
+
+def shown_ok(shown: List<&2, V.Shown>, -i: S.Instance, t: V.Tried, h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.shown(shown, t)):
+  match t h:
+    case V.Tried{world, x, parts, +ones, fails, runs, glances} Sp.Tried.Of{en, ex, ps, os, fs, rs, gs}:
+      Sp.Tried.Of{en, ex, ps, Sm.reads_ok(shown, ones, D.Instance.fill(i, world), os), fs, rs, gs}
+
+def told_ok(y: V.Told, +j: V.Job, +i: S.Instance, t: V.Tried, e: {Sm.Told.h(y) == V.Job.heard(j, V.Tried.x(t)) : V.Heard}, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.told(y, j, t)):
+  match y:
+    case V.Told{+y, shown}:
+      +t = t
+      shown_ok(shown, i, V.Tried.heard(y, j, t), heard_ok(y, j, i, t, Equal.sym(V.Heard, y, V.Job.heard(j, V.Tried.x(t)), e), hj, h))
+
+def ask_ok(+j: V.Job, +i: S.Instance, +t: V.Tried, hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.ask(j, t)):
+  told_ok(V.Job.told(j, V.Tried.x(t)), j, i, t, Sm.job_told(j, V.Tried.x(t)), hj, h)
+
+def small_ok(+ks: Names(), +i: S.Instance, t: V.Tried, h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.small(ks, t)):
+  match t h:
+    case V.Tried{+world, +x, parts, +ones, fails, runs, glances} Sp.Tried.Of{en, +ex, ps, os, fs, rs, gs}:
+      Sp.Tried.Of{en, ex, ps, Sm.small_ok(List.length(&2, List<&2, Word(8n)>, ks), Sl.Defs.names(Q.Shelf.names(x, ks)), x, D.Instance.fill(i, world), ones, ex, os), fs, rs, gs}
+
+# the job with another list of what is known
+def Job.put(j: V.Job, old: V.Part) -> V.Job:
+  match j:
+    case V.Job{asked, p, _, step, choices, fit}:
+      V.Job{asked, p, old, step, choices, fit}
+
+def again_job(+asked: Names(), +p: V.Part, +old: V.Part, +step: Nat, +choices: List<&2, Sl.Choice>, +fit: Bool, +i: S.Instance, +world: World(), +x: Sh.Shelf, +old2: V.Part, ej: {V.Job{asked, p, old, step, choices, fit} == Sp.Job.over(asked, old, step, i, x) : V.Job}, o: J.OldOk(D.Instance.fill(i, world), p, step, old2)) ->
+  Sp.Job.Ok(i, world, x, V.Job{asked, p, old2, step, choices, fit}):
+  Sp.And{Equal.cong(V.Job, V.Job, j => Job.put(j, old2), V.Job{asked, p, old, step, choices, fit}, Sp.Job.over(asked, old, step, i, x), ej), o}
+
+def again_ok(j: V.Job, +i: S.Instance, t: V.Tried, hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), V.Job.again(j, t)):
+  match j t hj h:
+    case V.Job{+asked, +p, +old, +step, +choices, +fit} V.Tried{+world, +x, +parts, +ones, _, _, _} Sp.And{ej, _} Sp.Tried.Of{_, _, ps, os, _, _, _}:
+      again_job(asked, p, old, step, choices, fit, i, world, x, V.Part.known(step, parts, ones, p), ej, J.old_ok(step, p, parts, ones, D.Instance.fill(i, world), ps, os))
+
+def small_job(-ks: Names(), -i: S.Instance, t: V.Tried, -j: V.Job, h: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j)) -> Sp.Job.Ok(i, V.Tried.world(V.Tried.small(ks, t)), V.Tried.x(V.Tried.small(ks, t)), j):
+  match t:
+    case V.Tried{_, _, _, _, _, _, _}:
+      h
+
+def few_ok(few: Bool, +ks: Names(), +j: V.Job, +i: S.Instance, +t: V.Tried, +hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), +h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.few(few, ks, j, t)):
+  match few:
+    case True{}:
+      +t2 = V.Tried.small(ks, t)
+      +h2 : Sp.Tried.Ok(i, V.Tried.small(ks, t)) = small_ok(ks, i, t, h)
+      ask_ok(V.Job.again(j, t2), i, t2, again_ok(j, i, t2, small_job(ks, i, t, j, hj), h2), h2)
+    case False{}:
+      ask_ok(j, i, t, hj, h)
+
+def run_ok(j: V.Job, +i: S.Instance, +t: V.Tried, hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.run(j, t)):
+  match j:
+    case V.Job{+asked, +p, +old, +step, +choices, +fit}:
+      +ks = V.Names.out(V.Part.ks(p), V.Part.s(old))
+      few_ok(V.Names.few(ks, step, V.Part.ks(p)), ks, V.Job{asked, p, old, step, choices, fit}, i, t, hj, h)
 
 # One unit after the other
 # ------------------------
