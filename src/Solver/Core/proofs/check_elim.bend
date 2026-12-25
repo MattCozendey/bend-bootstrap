@@ -221,7 +221,7 @@ def elim_go(
   match cx u:
     case Ch.Cx{+l, +vs, +ts} P.ToCheck{+px, cv, +py, +so, back}:
       elim_real(c, hc, w, m, Ch.Cx{l, vs, ts}, y, cs, xs, Y, Q, q, hq, f, F, pf, V, v, pv, Ch.Real.term(St.st(m), l, y),
-        Rl.real(c, hc, ba, w, m, ok, l, y, Y, py, B.may_map(m, J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Y>, FT.Below(U32.to_nat(l), Y), s => Rw.at_level(c, w, Ch.Cx{l, vs, ts}, cs, xs, px, Y, Rw.soft_y(c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Y, s)), so)),
+        Rl.real(c, hc, w, m, ok, l, y, Y, py, B.may_map(m, J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Y>, FT.Below(U32.to_nat(l), Y), s => Rw.at_level(c, w, Ch.Cx{l, vs, ts}, cs, xs, px, Y, Rw.soft_y(c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Y, s)), so)),
         U32.to_nat(i), Ch.Types.get(ts, i), w2 => m2 => la => In.cx_get(c, w2, Ch.Cx{l, vs, ts}, cs, xs, B.cx_later(c, w, m, w2, m2, la, Ch.Cx{l, vs, ts}, cs, xs, px), i), P.ToCheck{px, cv, py, so, back})
 
 def elim_row(

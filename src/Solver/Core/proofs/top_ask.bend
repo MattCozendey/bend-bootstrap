@@ -155,7 +155,7 @@ def good_byte(-bs: List<&2, Word(8n)>, -x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, 
 
 def fits_of(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool}:
   match k:
-    case Co.Checking{w, m, us, order, ns, count, bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
+    case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
       nb
 
 def good_one(-bs: List<&2, Word(8n)>, -x: St.Ctx, -t: C.Tell, -i: U32, +er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
@@ -222,8 +222,8 @@ def shape(-bs: List<&2, Word(8n)>, -c: C.Core, k: Asking<bs, c>) -> Shape<c>:
       any_shape(False{}, True{}, c, k)
     case Asking.idle{bad, k, _}:
       any_shape(True{}, bad, c, k)
-    case Asking.good{x, _, Co.Checking{w, m, us, order, ns, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _}}:
-      Shape{R.Reader{St.st(m), ns, Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads, e}
+    case Asking.good{x, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _}}:
+      Shape{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads, e}
 
 def end_core(-l: List<&2, Word(8n)>, -c: C.Core, h: Shape<c>) -> {La.Reply.core(C.Reply.stats(l, c)) == c : C.Core}:
   match h:
