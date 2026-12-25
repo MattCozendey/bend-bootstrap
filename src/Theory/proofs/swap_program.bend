@@ -16,6 +16,8 @@ import ../../Solver/spec.bend as Sv
 import ../rewrites.bend as Rw
 import ./typed_data.bend as TD
 import ./swap_run.bend as SN
+import ./quans.bend as QN
+import ./run_live.bend as RL
 
 # What a program gives, with swapped calls
 # ========================================
@@ -811,10 +813,31 @@ def gives(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +t: Bk.Term, -o: List<&2
 def same(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, -T: Bk.Term, +t: Bk.Term, +p: TD.TypedD<ds, Nil{}, t, T>, +l: {Cl.Term.is_live(ds, t) == True{} : Bool}, l2: {Cl.Term.is_live(es, t) == True{} : Bool}) -> Sw.Same<ds, rs, es, T, t, t>:
   Sw.Same{t, TD.ConvD.refl(ds, t), p, p, l, l, l2, refl(rs, t)}
 
+# main at any live quantity runs as main at 1
+def start_nrm(+q: Bk.Quan, +i: List<&2, Word(8n)>, h: {Ev.Quan.live(q) == True{} : Bool}) -> {QN.nrm(Sw.Main.at(q, i)) == QN.nrm(Pg.Program.start(i)) : Bk.Term}:
+  QN.apps(q, Bk.Term.Ref{Pg.Program.name.main()}, Pg.Program.bytes(i), h)
+
+def start_live(q: Bk.Quan, +i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, h: {Ev.Quan.live(q) == True{} : Bool}, l: {Cl.Term.is_live(ds, Pg.Program.start(i)) == True{} : Bool}) -> {Cl.Term.is_live(ds, Sw.Main.at(q, i)) == True{} : Bool}:
+  match q:
+    case Bk.Quan.Q0{}:
+      K.ff({Cl.Term.is_live(ds, Sw.Main.at(Bk.Quan.Q0{}, i)) == True{} : Bool}, h)
+    case Bk.Quan.Q1{}:
+      l
+    case Bk.Quan.Q2{}:
+      RL.good.live(ds, Sw.Main.at(Bk.Quan.Q2{}, i), RL.live.good(ds, Pg.Program.start(i), l))
+
+def runs_as(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, -o: List<&2, Word(8n)>, +e: {QN.nrm(t) == QN.nrm(u) : Bk.Term}, h: Sigma<Nat, n => {Pg.Program.result(ds, Ev.Eval.steps(n, ds, t)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>) -> Sigma<Nat, n => {Pg.Program.result(ds, Ev.Eval.steps(n, ds, u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>:
+  match h:
+    case (+n, r):
+      (n, (%QN.results(n, ds, t, u, e) : {_ == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; r))
+
 # Claim.same_program
 def same_program() -> Sw.Claim.same_program():
-  +ds => +rs => +es => +book => +i => +T => +typed => +live => +live2 => +o =>
-    +t = {Pg.Program.start(i) : Bk.Term}
-    +s = {same(ds, rs, es, T, t, typed, live, live2) : Sw.Same<ds, rs, es, T, t, t>}
-    ((h => gives(ds, es, t, o, out(ds, t, o, h), (+u => +p => r => SN.forth(ds, rs, es, book, T, t, t, s, u, p, r)))),
-     (h => gives(es, ds, t, o, out(es, t, o, h), (+u => +p => r => SN.back(ds, rs, es, book, T, t, t, s, u, p, r)))))
+  +ds => +rs => +es => +book => +q => +lives => +i => +T => +typed => +live => +live2 => +o =>
+    +t = {Sw.Main.at(q, i) : Bk.Term}
+    +z = {Pg.Program.start(i) : Bk.Term}
+    +e = {start_nrm(q, i, lives) : {QN.nrm(t) == QN.nrm(z) : Bk.Term}}
+    +d = {Equal.sym(Bk.Term, QN.nrm(t), QN.nrm(z), e) : {QN.nrm(z) == QN.nrm(t) : Bk.Term}}
+    +s = {same(ds, rs, es, T, t, typed, start_live(q, i, ds, lives, live), start_live(q, i, es, lives, live2)) : Sw.Same<ds, rs, es, T, t, t>}
+    ((h => runs_as(es, t, z, o, e, gives(ds, es, t, o, out(ds, t, o, runs_as(ds, z, t, o, d, h)), (+u => +p => r => SN.forth(ds, rs, es, book, T, t, t, s, u, p, r))))),
+     (h => runs_as(ds, t, z, o, e, gives(es, ds, t, o, out(es, t, o, runs_as(es, z, t, o, d, h)), (+u => +p => r => SN.back(ds, rs, es, book, T, t, t, s, u, p, r))))))
