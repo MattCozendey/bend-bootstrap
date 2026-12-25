@@ -8,10 +8,13 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../spec.bend as D
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
+import ../solver_spec.bend as Sp
+import ../shelf.bend as Sh
 import ../rest.bend as Y
 import ./solver_check.bend as Ck
 import ./solver_out.bend as O
 import ./solver_reach.bend as Re
+import ./solver_shelf.bend as Sf
 
 # What Index.is_closed tests
 # ==========================
@@ -50,17 +53,17 @@ def are_in(m: Re.Found(), +ks: Names(), +h: {Y.Refs.are_in(m, V.Marks.of(ks)) ==
     case None{}:
       {==}
 
-def all_of(ls: Names(), +ds: Defs(), +ks: Names(), +h: {Y.Index.closed(ls, V.Marks.of(ks), Re.Ix.refs(Y.Index.of(ds))) == True{} : Bool}) -> {All(ls, ds, ks) == True{} : Bool}:
+def all_of(ls: Names(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names(), +h: {Y.Index.closed(ls, V.Marks.of(ks), Re.Ix.refs(Sh.Shelf.x(x))) == True{} : Bool}) -> {All(ls, ds, ks) == True{} : Bool}:
   match ls:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
       +s = V.Marks.of(ks)
-      +refs = Re.Ix.refs(Y.Index.of(ds))
+      +refs = Re.Ix.refs(Sh.Shelf.x(x))
       +a = Y.Refs.are_in(Nm.Trie.get(Names(), k, refs), s)
       K.and.i(Th.Names.within(Y.Refs.list(Re.Spec(ds, k)), ks), All(rest, ds, ks),
-        (%Re.spec_is(ds, k) : O.In(Y.Refs.list(_), ks); are_in(Nm.Trie.get(Names(), k, refs), ks, K.and.l(a, Y.Index.closed(rest, s, refs), h))),
-        all_of(rest, ds, ks, K.and.r(a, Y.Index.closed(rest, s, refs), h)))
+        (%Sf.serves(x, ds, sf, k) : O.In(Y.Refs.list(_), ks); are_in(Nm.Trie.get(Names(), k, refs), ks, K.and.l(a, Y.Index.closed(rest, s, refs), h))),
+        all_of(rest, x, ds, sf, ks, K.and.r(a, Y.Index.closed(rest, s, refs), h)))
 
 def all_rest(ls: Names(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +xs: Defs(), +ks: Names(), +h: {All(ls, Con{Bk.Def{n, T, v, o}, xs}, ks) == True{} : Bool}) -> {All(ls, xs, ks) == True{} : Bool}:
   match ls:
@@ -112,9 +115,9 @@ def kept(xs: Defs(), +ks: Names(), +h: {All(ks, xs, ks) == True{} : Bool}) -> {S
 
 def test_open(x: Y.Index, +ks: Names(), +s: Nm.Trie<Bool>) -> {Y.Index.is_closed(x, ks, s) == Y.Index.closed(ks, s, Re.Ix.refs(x)) : Bool}:
   match x:
-    case Y.Index{_, _, _}:
+    case Y.Index{_, _}:
       {==}
 
 # the defs of a list that the index calls closed name only what is in the list
-def is_closed(+ds: Defs(), +ks: Names(), h: {Y.Index.is_closed(Y.Index.of(ds), ks, V.Marks.of(ks)) == True{} : Bool}) -> {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}:
-  kept(ds, ks, all_of(ks, ds, ks, (%test_open(Y.Index.of(ds), ks, V.Marks.of(ks)) : {_ == True{} : Bool}; h)))
+def is_closed(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names(), h: {Y.Index.is_closed(Sh.Shelf.x(x), ks, V.Marks.of(ks)) == True{} : Bool}) -> {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}:
+  kept(ds, ks, all_of(ks, x, ds, sf, ks, (%test_open(Sh.Shelf.x(x), ks, V.Marks.of(ks)) : {_ == True{} : Bool}; h)))
