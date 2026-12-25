@@ -14,6 +14,7 @@ import ../shelf.bend as Sh
 import ../solver.bend as V
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
+import ./checks_price.bend as Pc
 import ./solver_every.bend as E
 import ./store_grow.bend as Gr
 import ./solver_out.bend as O
@@ -186,7 +187,7 @@ def Waits(-x: Sh.Shelf, r: V.Run) -> Data:
       Sp.And<{Job.part(j) == V.Names.part(Job.asked(j), x) : V.Part}, {N.fits(32n, left) == True{} : Bool}>
 
 def Fit(-x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, +r: V.Run) -> Data:
-  Sp.And<Waits(x, r), {V.Run.serves(r, step, ks, c, open) == True{} : Bool}>
+  Sp.And<Sp.And<Waits(x, r), Le(V.Run.left(r), Pc.Units(c))>, {V.Run.serves(r, step, ks, c, open) == True{} : Bool}>
 
 def Good(-x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, t: V.Taken) -> Data:
   match t:
@@ -200,15 +201,21 @@ def take_if(b: Bool, +r: V.Run, t: V.Taken, -x: Sh.Shelf, +ks: Names(), +c: V.Pa
     case False{} V.Taken{s, more, new}:
       g
 
+def good_cost(t: V.Taken, -x: Sh.Shelf, -ks: Names(), -c: V.Part, -open: Names(), -step: Nat, g: Good(x, ks, c, open, step, t)) -> Le(V.Run.left(V.Taken.r(t)), Pc.Units(c)):
+  match t g:
+    case V.Taken{r, _, _} Sp.And{Sp.And{_, l}, _}:
+      l
+
 def take_good(rs: List<&2, V.Run>, -x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, +new: V.Run, hs: Sp.Every(V.Run, rs, r => Waits(x, r)), hn: Fit(x, ks, c, open, step, new)) -> Good(x, ks, c, open, step, V.Runs.take(rs, step, ks, c, open, new)):
   match rs hs:
     case Nil{} _:
       hn
     case Con{+r, +rest} Sp.And{hr, hrest}:
       +t = V.Runs.take(rest, step, ks, c, open, new)
+      +g = {take_good(rest, x, ks, c, open, step, new, hrest, hn) : Good(x, ks, c, open, step, t)}
       take_if(V.Run.is_less(r, step, ks, c, open, V.Run.left(V.Taken.r(t))), r, t, x, ks, c, open, step,
-        e => Sp.And{hr, K.and.l(V.Run.serves(r, step, ks, c, open), Nat.is_le(V.Run.left(r), V.Run.left(V.Taken.r(t))), e)},
-        take_good(rest, x, ks, c, open, step, new, hrest, hn))
+        +e => (Sp.And{Sp.And{hr, K.le.trans(V.Run.left(r), V.Run.left(V.Taken.r(t)), Pc.Units(c), K.and.r(V.Run.serves(r, step, ks, c, open), Nat.is_le(V.Run.left(r), V.Run.left(V.Taken.r(t))), e), good_cost(t, x, ks, c, open, step, g))},
+          K.and.l(V.Run.serves(r, step, ks, c, open), Nat.is_le(V.Run.left(r), V.Run.left(V.Taken.r(t))), e)}), g)
 
 # For one question it is the run for its names, or one that waits and serves them
 # -------------------------------------------------------------------------------
@@ -285,7 +292,7 @@ def new_fit(+ks: Names(), +step: Nat, i: S.Instance, +x: Sh.Shelf, +ps: List<&2,
     case S.Instance{+book, +holes}:
       +c = V.Names.part(ks, x)
       +j = V.Job.of(ks, step, S.Instance{book, holes}, x, ps, os)
-      Sp.And{Sp.And{{==}, Gr.nat_ok(U32.add(V.Step.units(step), V.Part.units(c, V.Part.known(step, ps, os, c))))}, run_same(j, V.Job.units(j), ks, step, c, open, same_refl(ks), K.le.refl(step))}
+      Sp.And{Sp.And{Sp.And{{==}, Gr.nat_ok(U32.add(V.Step.units(step), V.Part.units(c, V.Part.known(step, ps, os, c))))}, Pc.run_less(step, c, V.Part.known(step, ps, os, c))}, run_same(j, V.Job.units(j), ks, step, c, open, same_refl(ks), K.le.refl(step))}
 
 def Runs(t: V.Tried, runs: List<&2, V.Run>) -> V.Tried:
   match t:
@@ -694,14 +701,15 @@ def serves_job(j: V.Job, -left: Nat, +step: Nat, +ks: Names(), +c: V.Part, +open
       +sv = V.Job.serves(V.Job{asked, p, old, b, choices, fit}, ks, c, open)
       Sp.And{K.and.l(Nat.is_le(step, b), sv, h), K.and.r(Nat.is_le(step, b), sv, h)}
 
-def Big(-n: Nat) -> Type:
-  @+m: Nat -> {N.fits(32n, m) == True{} : Bool} -> Le(m, n)
+# n pays for each run of the part c
+def Big(-n: Nat, -c: V.Part) -> Type:
+  @+m: Nat -> {N.fits(32n, m) == True{} : Bool} -> Le(m, Pc.Units(c)) -> Le(m, n)
 
 def run_paid(+n: Nat, r: V.Run, +t: V.Tried, +t2: V.Tried, +et: {V.Tried.x(t2) == V.Tried.x(t) : Sh.Shelf}, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Asks(q, names, ks), +s: Nat, +step: Nat, +le: Le(s, step),
-  hn: Le(1n, n), big: Big(n), +hk: Part.held(ks, V.Tried.x(t)), fit: Fit(V.Tried.x(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i), step, r)) ->
+  hn: Le(1n, n), big: Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Part.held(ks, V.Tried.x(t)), fit: Fit(V.Tried.x(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i), step, r)) ->
   After<ks, Sl.Instance.open(i), over, s, Worked.t(Go(n, V.Work.run{t2, r}, i, names, over, q))>:
   match r fit:
-    case V.Run{+j, +left} Sp.And{Sp.And{+ep, small}, sv}:
+    case V.Run{+j, +left} Sp.And{Sp.And{Sp.And{+ep, small}, cost}, sv}:
       +x = V.Tried.x(t)
       +open = Sl.Instance.open(i)
       +c = V.Names.part(ks, x)
@@ -709,7 +717,7 @@ def run_paid(+n: Nat, r: V.Run, +t: V.Tried, +t2: V.Tried, +et: {V.Tried.x(t2) =
       +hl = E.And.l(Le(step, Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}, two)
       +hs = E.And.r(Le(step, Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}, two)
       +ex = Equal.sym(Sh.Shelf, V.Tried.x(t2), V.Tried.x(t), et)
-      pay(n, left, j, t2, i, names, over, q, w => After<ks, open, over, s, Worked.t(w)>, hn, big(left, small),
+      pay(n, left, j, t2, i, names, over, q, w => After<ks, open, over, s, Worked.t(w)>, hn, big(left, small, cost),
         m => ran(m, V.Tried.run(j, t2), i, names, over, q, ks, ea, s,
           run_ends(j, t2, s, ks, open, over,
             (%ex : {V.Job.serves(j, ks, V.Names.part(ks, _), open) == True{} : Bool}; hs),
@@ -717,7 +725,7 @@ def run_paid(+n: Nat, r: V.Run, +t: V.Tried, +t2: V.Tried, +et: {V.Tried.x(t2) =
             (%ex : {Job.part(j) == V.Names.part(Job.asked(j), _) : V.Part}; ep),
             (%ex : {Y.Names.in(ks, V.Part.s(V.Names.part(ks, _))) == True{} : Bool}; hk))))
 
-def began(+n: Nat, w: V.Work, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Asks(q, names, ks), +s: Nat, hn: Le(1n, n), big: Big(n), +hk: Part.held(ks, V.Tried.x(t)),
+def began(+n: Nat, w: V.Work, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Asks(q, names, ks), +s: Nat, hn: Le(1n, n), big: Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Part.held(ks, V.Tried.x(t)),
   b: Began<w, t, ks, Sl.Instance.open(i), s, Settled(ks, Sl.Instance.open(i), over, t)>) -> After<ks, Sl.Instance.open(i), over, s, Worked.t(Go(n, w, i, names, over, q))>:
   match b:
     case Began.idle{e, done}:
@@ -731,7 +739,7 @@ def began(+n: Nat, w: V.Work, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>
 def All(n: Nat, t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question) -> V.Tried:
   Worked.t(V.Work.all(n, t, i, names, over, [q], True{}))
 
-def work(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Asks(q, names, ks), hn: Le(1n, n), big: Big(n), +hk: Part.held(ks, V.Tried.x(t)), hs: Rests(t)) ->
+def work(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Asks(q, names, ks), hn: Le(1n, n), big: Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Part.held(ks, V.Tried.x(t)), hs: Rests(t)) ->
   After<ks, Sl.Instance.open(i), over, Step(ks, Sl.Instance.open(i), t), All(n, t, i, names, over, q)>:
   match n:
     case 0n:
@@ -762,7 +770,7 @@ def later(+ks: Names(), +open: Names(), -over: Nm.Trie<Bool>, +s: Nat, +s0: Nat,
       Stage.at{K.le.trans(1n+s, 1n+s0, Step(ks, open, t2), le, h)}
 
 # one page takes it one step further
-def stage(+n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Asks(q, names, ks), hn: Le(1n, n), big: Big(n), +hk: Part.held(ks, V.Tried.x(t)), hs: Rests(t), +s: Nat,
+def stage(+n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Asks(q, names, ks), hn: Le(1n, n), big: Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Part.held(ks, V.Tried.x(t)), hs: Rests(t), +s: Nat,
   st: Stage<ks, Sl.Instance.open(i), over, s, t>) -> Stage<ks, Sl.Instance.open(i), over, 1n+s, All(n, t, i, names, over, q)>:
   match st:
     case Stage.done{+h}:
