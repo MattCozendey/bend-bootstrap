@@ -48,13 +48,6 @@ def Seg(+p: Js.Twin, +s: Fl.Step, +t: Fl.Step) -> Data:
 # Numbers
 # -------
 
-def max.zero(a: Nat) -> {Nat.max(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def le.max.l(a: Nat, b: Nat) -> E.T(Nat.is_le(a, Nat.max(a, b))):
   match a b:
     case 0n 0n:
@@ -237,4 +230,3 @@ def index.both(+p: Js.Twin, +a: Fl.Atom, +m: Maybe<&2, Fl.Val>, +m2: Maybe<&2, F
   h: E.Hold(m, g, b), h2: E.Hold(m2, g, b2), y: E.Kept(a, b), w: {s(None{}) == Fl.Step.wrong{} : Fl.Step}, k: @+v: Maybe<&2, Maybe<&2, Fl.Val>> -> Seg(p, s(v), t(v))) ->
   Seg(p, Fl.Step.with2(m, m2, u => u2 => s(Fl.Val.index(Fl.Atom.is_nil(a), x, u, u2, f))), Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(Fl.Atom.is_nil(b), x, u, u2, f)))):
   index.go(Fl.Atom.is_nil(a), Fl.Atom.is_nil(b), p, m, m2, g, b, b2, x, f, s, t, h, h2, {==}, y, w, k)
-

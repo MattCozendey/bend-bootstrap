@@ -1,0 +1,320 @@
+import Base
+import ../../Shared/shared.bend as Sd
+import ../../Book/impl.bend as Bk
+import ../../Theory/impl.bend as Th
+import ../../Compiler/Names/impl.bend as Nm
+import ../spec.bend as D
+import ./solver_laws.bend as Sl
+import ./rest.bend as Y
+
+# A book on a shelf
+# =================
+#
+# A book that is read once. To take some defs of it, or to put in other bodies, costs what these defs have, and the
+# rest of the book is not looked at (Shelf.take, Shelf.with). The defs are the leaves of a tree, in their order, and
+# each name has the ways to its leaves.
+
+type Tree is Data:
+  Tree.leaf{ds: List<&2, Bk.Def>}
+  Tree.node{l: Tree, r: Tree}
+
+# Some ways from the top of the tree. A way is a Bool for each step, True for the right. here: all that is below
+type Ways is Data:
+  Ways.none{}
+  Ways.here{}
+  Ways.node{l: Ways, r: Ways}
+
+# at: for each name of a def, the ways to the leaves that have it. x: what the defs name
+type Shelf is Data:
+  Shelf{t: Tree, at: Nm.Trie<List<&2, List<&2, Bool>>>, x: Y.Index}
+
+def Shelf.x(s: Shelf) -> Y.Index:
+  match s:
+    case Shelf{_, _, x}:
+      x
+
+# The tree of a book
+# ------------------
+
+type Split is Data:
+  Split{ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>}
+
+def Split.put(d: Bk.Def, x: Split) -> Split:
+  match x:
+    case Split{ds, rest}:
+      Split{Con{d, ds}, rest}
+
+# the first n defs
+def Defs.split(n: Nat, ds: List<&2, Bk.Def>) -> Split:
+  match n ds:
+    case 1n+m Con{d, rest}:
+      Split.put(d, Defs.split(m, rest))
+    case _ ds:
+      Split{Nil{}, ds}
+
+# a tree, and the defs that it has not
+type Built is Data:
+  Built{t: Tree, rest: List<&2, Bk.Def>}
+
+def Split.leaf(x: Split) -> Built:
+  match x:
+    case Split{ds, rest}:
+      Built{Tree.leaf{ds}, rest}
+
+def Built.right(l: Tree, x: Built) -> Built:
+  match x:
+    case Built{r, rest}:
+      Built{Tree.node{l, r}, rest}
+
+def Built.left(x: Built, right: List<&2, Bk.Def> -> Built) -> Built:
+  match x:
+    case Built{l, rest}:
+      Built.right(l, right(rest))
+
+# four defs for each leaf
+def Tree.build(n: Nat, ds: List<&2, Bk.Def>) -> Built:
+  match n ds:
+    case _ Nil{}:
+      Built{Tree.leaf{Nil{}}, Nil{}}
+    case 0n Con{d, rest}:
+      Split.leaf(Defs.split(4n, Con{d, rest}))
+    case 1n+(+m) Con{d, rest}:
+      Built.left(Tree.build(m, Con{d, rest}), ds => Tree.build(m, ds))
+
+def Built.whole(x: Built) -> Tree:
+  match x:
+    case Built{t, Nil{}}:
+      t
+    case Built{t, Con{d, rest}}:
+      Tree.node{t, Tree.leaf{Con{d, rest}}}
+
+# how deep the tree of n defs is, at most m. small: one leaf has them
+def Depth(m: Nat, small: Bool, +n: U32) -> Nat:
+  match m small:
+    case 1n+m False{}:
+      +half = U32.shr(U32.inc(n))
+      1n+Depth(m, U32.is_le(half, 4), half)
+    case _ _:
+      0n
+
+def Tree.of(+ds: List<&2, Bk.Def>) -> Tree:
+  +n = U32.from_nat(List.length(&2, Bk.Def, ds))
+  Built.whole(Tree.build(Depth(32n, U32.is_le(n, 4), n), ds))
+
+# all defs, and then more
+def Tree.defs(t: Tree, more: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match t:
+    case Tree.leaf{ds}:
+      List.append(&2, Bk.Def, ds, more)
+    case Tree.node{l, r}:
+      Tree.defs(l, Tree.defs(r, more))
+
+# Ways
+# ----
+
+def Way.back(back: List<&2, Bool>, way: List<&2, Bool>) -> List<&2, Bool>:
+  match back:
+    case Nil{}:
+      way
+    case Con{b, rest}:
+      Way.back(rest, Con{b, way})
+
+def At.list(m: Maybe<&2, List<&2, List<&2, Bool>>>) -> List<&2, List<&2, Bool>>:
+  match m:
+    case Some{ways}:
+      ways
+    case None{}:
+      Nil{}
+
+def At.get(at: Nm.Trie<List<&2, List<&2, Bool>>>, +k: List<&2, Word(8n)>) -> List<&2, List<&2, Bool>>:
+  At.list(Nm.Trie.get(List<&2, List<&2, Bool>>, k, at))
+
+def At.put(+at: Nm.Trie<List<&2, List<&2, Bool>>>, +k: List<&2, Word(8n)>, ways: List<&2, List<&2, Bool>>) -> Nm.Trie<List<&2, List<&2, Bool>>>:
+  Nm.Trie.set(List<&2, List<&2, Bool>>, k, Some{List.append(&2, List<&2, Bool>, ways, At.get(at, k))}, at)
+
+def At.defs(ds: List<&2, Bk.Def>, +way: List<&2, Bool>, at: Nm.Trie<List<&2, List<&2, Bool>>>) -> Nm.Trie<List<&2, List<&2, Bool>>>:
+  match ds:
+    case Nil{}:
+      at
+    case Con{Bk.Def{k, _, _, _}, rest}:
+      At.defs(rest, way, At.put(at, k, [way]))
+
+# back: the way to the tree, its last step first
+def At.of(t: Tree, +back: List<&2, Bool>, at: Nm.Trie<List<&2, List<&2, Bool>>>) -> Nm.Trie<List<&2, List<&2, Bool>>>:
+  match t:
+    case Tree.leaf{ds}:
+      At.defs(ds, Way.back(back, Nil{}), at)
+    case Tree.node{l, r}:
+      At.of(l, Con{False{}, back}, At.of(r, Con{True{}, back}, at))
+
+def Ways.put(way: List<&2, Bool>, w: Ways) -> Ways:
+  match way w:
+    case Nil{} _:
+      Ways.here{}
+    case Con{_, _} Ways.here{}:
+      Ways.here{}
+    case Con{False{}, rest} Ways.none{}:
+      Ways.node{Ways.put(rest, Ways.none{}), Ways.none{}}
+    case Con{True{}, rest} Ways.none{}:
+      Ways.node{Ways.none{}, Ways.put(rest, Ways.none{})}
+    case Con{False{}, rest} Ways.node{l, r}:
+      Ways.node{Ways.put(rest, l), r}
+    case Con{True{}, rest} Ways.node{l, r}:
+      Ways.node{l, Ways.put(rest, r)}
+
+def Ways.all(ways: List<&2, List<&2, Bool>>, w: Ways) -> Ways:
+  match ways:
+    case Nil{}:
+      w
+    case Con{way, rest}:
+      Ways.put(way, Ways.all(rest, w))
+
+def Ways.of(ks: List<&2, List<&2, Word(8n)>>, +at: Nm.Trie<List<&2, List<&2, Bool>>>) -> Ways:
+  match ks:
+    case Nil{}:
+      Ways.none{}
+    case Con{+k, rest}:
+      Ways.all(At.get(at, k), Ways.of(rest, at))
+
+# To take some defs
+# -----------------
+
+# D.Defs.keep, for the names of the set
+def Defs.part(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, T, v, o}, rest}:
+      D.Defs.keep.if(Y.Marks.has(k, s), Bk.Def{k, T, v, o}, Defs.part(rest, s))
+
+# the defs of the names s on the ways, and then more
+def Tree.take(t: Tree, w: Ways, +s: Nm.Trie<Bool>, more: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match t w:
+    case _ Ways.none{}:
+      more
+    case Tree.leaf{ds} _:
+      List.append(&2, Bk.Def, Defs.part(ds, s), more)
+    case Tree.node{l, r} Ways.here{}:
+      Tree.take(l, Ways.here{}, s, Tree.take(r, Ways.here{}, s, more))
+    case Tree.node{l, r} Ways.node{a, b}:
+      Tree.take(l, a, s, Tree.take(r, b, s, more))
+
+# the defs of the names ks, in the order of the book. s: the set of ks
+def Shelf.take(x: Shelf, ks: List<&2, List<&2, Word(8n)>>, s: Nm.Trie<Bool>) -> List<&2, Bk.Def>:
+  match x:
+    case Shelf{t, at, _}:
+      Tree.take(t, Ways.of(ks, at), s, Nil{})
+
+def Shelf.defs(x: Shelf) -> List<&2, Bk.Def>:
+  match x:
+    case Shelf{t, _, _}:
+      Tree.defs(t, Nil{})
+
+def Shelf.of(+ds: List<&2, Bk.Def>) -> Shelf:
+  +t = Tree.of(ds)
+  Shelf{t, At.of(t, Nil{}, Nm.Trie.empty{}), Y.Index.of(ds)}
+
+# To put in bodies and new defs
+# -----------------------------
+
+# a new def, which stands before the def of the name k
+type New is Data:
+  New{d: Bk.Def, k: List<&2, Word(8n)>}
+
+def Choice.get(cs: List<&2, Sl.Choice>, +k: List<&2, Word(8n)>, v: Bk.Term) -> Bk.Term:
+  match cs:
+    case Nil{}:
+      v
+    case Con{Sl.Choice{j, w}, rest}:
+      D.World.body.if(Sd.Name.is_eq(j, k), w, Choice.get(rest, k, v))
+
+def News.put.if(is_it: Bool, d: Bk.Def, rest: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match is_it:
+    case True{}:
+      Con{d, rest}
+    case False{}:
+      rest
+
+# the new ones that stand before the def k
+def News.put(new: List<&2, New>, +k: List<&2, Word(8n)>, rest: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match new:
+    case Nil{}:
+      rest
+    case Con{New{d, j}, more}:
+      News.put.if(Sd.Name.is_eq(j, k), d, News.put(more, k, rest))
+
+# the defs with the bodies of the choices, and with the new ones
+def Defs.with(ds: List<&2, Bk.Def>, +cs: List<&2, Sl.Choice>, +new: List<&2, New>) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, T, v, o}, rest}:
+      News.put(new, k, Con{Bk.Def{k, T, Choice.get(cs, k, v), o}, Defs.with(rest, cs, new)})
+
+# Defs.with for the leaves on the ways
+def Tree.with(t: Tree, w: Ways, +cs: List<&2, Sl.Choice>, +new: List<&2, New>) -> Tree:
+  match t w:
+    case t Ways.none{}:
+      t
+    case Tree.leaf{ds} _:
+      Tree.leaf{Defs.with(ds, cs, new)}
+    case Tree.node{l, r} Ways.here{}:
+      Tree.node{Tree.with(l, Ways.here{}, cs, new), Tree.with(r, Ways.here{}, cs, new)}
+    case Tree.node{l, r} Ways.node{a, b}:
+      Tree.node{Tree.with(l, a, cs, new), Tree.with(r, b, cs, new)}
+
+def Choices.names(cs: List<&2, Sl.Choice>) -> List<&2, List<&2, Word(8n)>>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{Sl.Choice{k, _}, rest}:
+      Con{k, Choices.names(rest)}
+
+def Def.name(d: Bk.Def) -> List<&2, Word(8n)>:
+  match d:
+    case Bk.Def{k, _, _, _}:
+      k
+
+def News.names(new: List<&2, New>) -> List<&2, List<&2, Word(8n)>>:
+  match new:
+    case Nil{}:
+      Nil{}
+    case Con{New{d, _}, rest}:
+      Con{Def.name(d), News.names(rest)}
+
+# the defs that the new ones stand before
+def News.places(new: List<&2, New>) -> List<&2, List<&2, Word(8n)>>:
+  match new:
+    case Nil{}:
+      Nil{}
+    case Con{New{_, k}, rest}:
+      Con{k, News.places(rest)}
+
+# a new def is at the ways of the one that it stands before
+def At.news(new: List<&2, New>, +old: Nm.Trie<List<&2, List<&2, Bool>>>, at: Nm.Trie<List<&2, List<&2, Bool>>>) -> Nm.Trie<List<&2, List<&2, Bool>>>:
+  match new:
+    case Nil{}:
+      at
+    case Con{New{d, k}, rest}:
+      At.news(rest, old, At.put(at, Def.name(d), At.get(old, k)))
+
+# what the defs of the names ks name, after a change of them
+def Index.again(ks: List<&2, List<&2, Word(8n)>>, +t: Tree, +at: Nm.Trie<List<&2, List<&2, Bool>>>, x: Y.Index) -> Y.Index:
+  match ks:
+    case Nil{}:
+      x
+    case Con{+k, rest}:
+      Index.again(rest, t, at, Y.Index.again(k, Tree.take(t, Ways.of([k], at), Y.Marks.put(k, Nm.Trie.empty{}), Nil{}), x))
+
+def Shelf.at(t: Tree, at: Nm.Trie<List<&2, List<&2, Bool>>>, x: Y.Index, ks: List<&2, List<&2, Word(8n)>>) -> Shelf:
+  +t = t
+  +at = at
+  Shelf{t, at, Index.again(ks, t, at, x)}
+
+# The book with the bodies of the choices, and with the new defs. The old book
+# stays as it is, and the new one shares with it all that did not change
+def Shelf.with(x: Shelf, +cs: List<&2, Sl.Choice>, +new: List<&2, New>) -> Shelf:
+  match x:
+    case Shelf{t, +at, x}:
+      +ks = Choices.names(cs)
+      Shelf.at(Tree.with(t, Ways.of(List.append(&2, List<&2, Word(8n)>, News.places(new), ks), at), cs, new), At.news(new, at, at), x, List.append(&2, List<&2, Word(8n)>, News.names(new), ks))

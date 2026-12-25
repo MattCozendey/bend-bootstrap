@@ -27,7 +27,8 @@ import ./write.bend as W
 #   Law.Reads     what a page gives is in rows that a caller can read
 #   Law.Answers   each question of a batch gets an answer, on one of as many pages as there are questions
 #   Law.Checks    when a question rests on no hole, all that one run of the core says of what it rests on comes out,
-#                 with enough fuel: a found, or each def that it refuses. The rest of the book may be bad or open
+#                 in three pages, with a unit of fuel on each for each def that it rests on, and 2048 more: a found,
+#                 or each def that it refuses. The rest of the book may be bad or open
 #   Law.Bodies    a found comes with a body for each hole, and is never said of a def that the book does not have
 #   Law.Hints     an unknown comes with a hint, and each hint is true: a partial result with the exact goals that
 #                 are left, a fix of the book, or bodies that are ruled out with all worlds that agree on them
@@ -734,36 +735,43 @@ def Part(+i: S.Instance, +q: S.Question, +ks: List<&2, List<&2, Word(8n)>>) -> T
     @js: List<&2, List<&2, Word(8n)>> -> Holds(i, q, js) -> {Th.Names.within(ks, js) == True{} : Bool},
     _ => {Names.apart(ks, Instance.open(i)) == True{} : Bool}>>>
 
-# with enough fuel, Q holds of a page of a new session for the one question
-def Enough(
+# The most that a page needs for n defs: one unit for each, and 2048 for the largest sizes. With more defs than a U32
+# can pay for, the most fuel is enough
+def Pays(fuel: U32, +n: Nat) -> Type:
+  +fuel = fuel
+  Either<{Nat.is_le(Nat.add(U32.to_nat(2048), n), U32.to_nat(fuel)) == True{} : Bool}, {fuel == 4294967295 : U32}>
+
+# Q holds of one of the first three pages of a new session for the one question: there is a page for each of the small,
+# the middle and the largest sizes
+def Soon(
   s: Solver(),
   c: Contract.Solver.CompiledInstance(D.domain(), s),
   q: S.Question,
+  fuel: U32,
   -Q: Contract.Solver.Page(D.domain(), s) -> Type
 ) -> Type:
   @limits: Contract.Limits -> Some.Allowed(Contract.Limits.max_answers_per_page(limits)) ->
-    Sigma<Nat, n => Sigma<U32, least => @fuel: U32 -> {U32.is_le(least, fuel) == True{} : Bool} ->
-      Pages.Say(
-        n,
-        s,
-        Contract.Solver.get_session_from_compiled_instance_and_question_batch_and_implied_verdict(
-          D.domain(), s, c, [q], Contract.ImpliedVerdict.Nothing{}
-        ),
-        fuel,
-        limits,
-        Q
-      )>>
+    Pages.Say(
+      3n,
+      s,
+      Contract.Solver.get_session_from_compiled_instance_and_question_batch_and_implied_verdict(
+        D.domain(), s, c, [q], Contract.ImpliedVerdict.Nothing{}
+      ),
+      fuel,
+      limits,
+      Q
+    )
 
 # the core of the sizes n accepts each def of the names ks in the book ds: a page says found
-def Comes.found(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
+def Comes.found(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, fuel: U32, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
   Letters(True{}, n, ds, ks, List.length(&2, Bk.Def, ds)) ->
-    Enough(s, c, q, page => Contract.Solver.Gives(D.domain(), s, page, 0n, Contract.Verdict.Found{}))
+    Soon(s, c, q, fuel, page => Contract.Solver.Gives(D.domain(), s, page, 0n, Contract.Verdict.Found{}))
 
 # it refuses one of them, k, with the letter b: a page says so, or has an answer
-def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
+def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, fuel: U32, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
   @j: Nat -> @+k: List<&2, Word(8n)> -> @b: Word(8n) -> {Th.Names.has(ks, k) == True{} : Bool} -> Def.at(ds, j, k) ->
     {Letter(n, ds, j) == Some{b} : Maybe<&2, Word(8n)>} -> {Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool} ->
-      Enough(s, c, q, page => Either<
+      Soon(s, c, q, fuel, page => Either<
         Sigma<Contract.Verdict, v => Sigma<Sure(v), _ => Contract.Solver.Gives(D.domain(), s, page, 0n, v)>>,
         Hinted(s, rows, page, 0n, Hint.refused{Nil{}, k, b})>)
 
@@ -773,17 +781,18 @@ def Holds.more(+i: S.Instance, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, 
     {Th.Names.within(ks, js) == True{} : Bool},
     _ => {Defs.within(D.Defs.keep(Old.Instance.book(i), js), js) == True{} : Bool}>
 
-# When the question rests on no hole, what the core says of all that it rests on comes out, with enough fuel, whatever
-# else the book has. The solver chooses the sizes, and the defs js that it gives to the core: so one run can serve many
-# questions
+# When the question rests on no hole, what the core says of all that it rests on comes out in three pages, whatever else
+# the book has. A page needs no more fuel than the defs that the question rests on. The solver chooses the sizes, and
+# the defs js that it gives to the core: so one run can serve many questions
 def Law.Checks(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
   @i: S.Instance -> @c: Contract.Solver.CompiledInstance(D.domain(), s) -> Contract.Solver.Represents(D.domain(), s, c, i) ->
     @q: S.Question -> @ks: List<&2, List<&2, Word(8n)>> -> Part(i, q, ks) ->
-      Sigma<List<&2, List<&2, Word(8n)>>, js => Sigma<Holds.more(i, ks, js), _ => Sigma<Sizes, n => Sigma<
-        Sizes.Fit(n, D.Defs.keep(Old.Instance.book(i), js), ks),
-        _ => Sigma<
-          Comes.found(s, c, q, n, D.Defs.keep(Old.Instance.book(i), js), ks),
-          _ => Comes.refused(s, rows, c, q, n, D.Defs.keep(Old.Instance.book(i), js), ks)>>>>>
+      @fuel: U32 -> Pays(fuel, List.length(&2, Bk.Def, D.Defs.keep(Old.Instance.book(i), ks))) ->
+        Sigma<List<&2, List<&2, Word(8n)>>, js => Sigma<Holds.more(i, ks, js), _ => Sigma<Sizes, n => Sigma<
+          Sizes.Fit(n, D.Defs.keep(Old.Instance.book(i), js), ks),
+          _ => Sigma<
+            Comes.found(s, c, q, fuel, n, D.Defs.keep(Old.Instance.book(i), js), ks),
+            _ => Comes.refused(s, rows, c, q, fuel, n, D.Defs.keep(Old.Instance.book(i), js), ks)>>>>>
 
 def Hints.Of(
   s: Solver(),
@@ -906,7 +915,7 @@ def Said.Then(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2,
 
 # what the session gives back has the news of the question
 def Has(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, session: Contract.Solver.Session(D.domain(), s), q: S.Question, n: News) -> Type:
-  @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
+  @-c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
     {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, session) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, S.Question>} -> Free(s, rows, c, q, n)
 
 def Has.Next(

@@ -120,9 +120,6 @@ def loosed(+m: St.M, +t: U32, -n: Nat, w: Weight<m, t, n>) -> Loosed<m, S.Loose.
     case Weight{+l, el, nl, fl, far}:
       loosed_if(m, t, n, U32.is_lt(l, 3), l, {==}, el, nl, fl, far)
 
-def zero_is(+x: U32, e: {U32.is_zero(x) == True{} : Bool}) -> {x == 0 : U32}:
-  U.zero.eq(x, e)
-
 def closed_zero(+t: U32, h: {S.Ref.is_closed(t) == True{} : Bool}) -> {S.Ref.loose(t) == 0 : U32}:
   U.zero.eq(S.Ref.loose(t), Equal.trans(Bool, U32.is_zero(S.Ref.loose(t)), S.Ref.is_closed(t), True{}, Equal.sym(Bool, S.Ref.is_closed(t), U32.is_zero(S.Ref.loose(t)), B.closed_loose(t)), h))
 

@@ -20,9 +20,6 @@ import ./subst.bend as Su
 # While there are steps
 # ---------------------
 
-def may_yes(-m: St.M, -P: Data, p: P) -> St.May<m, P>:
-  St.May.yes{p}
-
 def may_map(-m: St.M, -P: Data, -Q: Data, f: P -> Q, p: St.May<m, P>) -> St.May<m, Q>:
   match p:
     case St.May.dead{e}:

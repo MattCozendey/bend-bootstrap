@@ -45,16 +45,13 @@ type Checking<-x: St.Ctx, -c: C.Core> is Data:
   Checking{
     -w: Mg.Rows, m: St.M, us: Ar.Tree<U32>, order: Ar.Tree<U32>, n: Da.NM, count: U32, bad: Bool, room: U32, known: Kn.Known, steps: U32, most: U32, reads: U32,
     e: {c == C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads} : C.Core},
-    fx: I.Fixed<x>, ok: St.Ok<x, w, m>, fu: P.Full(U32, 18n, us),
+    fx: I.Fixed<x>, ok: St.Ok<x, w, m>, fu: P.Uses<us>,
     ec: {count == U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))) : U32}, nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
     er: {room == U.U(P.Pow(St.Ctx.d(x))) : U32}}
 
 # the place that the core gives the def at the index i
 def Self(count: U32, i: U32) -> U32:
   U32.sub(R.DEFS(), U32.sub(U32.sub(count, 1), i))
-
-def ByteGood(-x: St.Ctx, -b: U32, -self: U32) -> Data:
-  St.If<I.Is1(b), I.Run<x, self>>
 
 type One<-x: St.Ctx, -t: C.Tell, -self: U32> is Data:
   One{b: U32, -c: C.Core, e: {t == C.Tell{b, c} : C.Tell}, ck: Checking<x, c>, q: St.If<I.Is1(b), I.Run<x, self>>}

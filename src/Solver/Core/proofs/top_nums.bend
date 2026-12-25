@@ -52,9 +52,6 @@ def add_nat(+x: U32, +y: U32, h: {H.carry(x, y) == False{} : Bool}) -> K.P2({N.f
     %Equal.sym(U32, U32.add(U.U(a), U.U(b)), U.U(Nat.add(a, b)), U.add(a, b)) : {U32.to_nat(_) == Nat.add(a, b) : Nat};
     nat_u(Nat.add(a, b), f) : {U32.to_nat(U32.add(x, y)) == Nat.add(U32.to_nat(x), U32.to_nat(y)) : Nat}))
 
-def add_fits(+x: U32, +y: U32, h: {H.carry(x, y) == False{} : Bool}) -> {N.fits(32n, Nat.add(U32.to_nat(x), U32.to_nat(y))) == True{} : Bool}:
-  K.p2.fst({N.fits(32n, Nat.add(U32.to_nat(x), U32.to_nat(y))) == True{} : Bool}, {U32.to_nat(U32.add(x, y)) == Nat.add(U32.to_nat(x), U32.to_nat(y)) : Nat}, add_nat(x, y, h))
-
 def add_is(+x: U32, +y: U32, h: {H.carry(x, y) == False{} : Bool}) -> {U32.to_nat(U32.add(x, y)) == Nat.add(U32.to_nat(x), U32.to_nat(y)) : Nat}:
   K.p2.snd({N.fits(32n, Nat.add(U32.to_nat(x), U32.to_nat(y))) == True{} : Bool}, {U32.to_nat(U32.add(x, y)) == Nat.add(U32.to_nat(x), U32.to_nat(y)) : Nat}, add_nat(x, y, h))
 
@@ -62,13 +59,6 @@ def add_is(+x: U32, +y: U32, h: {H.carry(x, y) == False{} : Bool}) -> {U32.to_na
 def sum_is(+x: U32, +k: U32, +z: U32, h: {H.carry(x, k) == False{} : Bool}, e: {U32.add(x, k) == z : U32}) -> {U32.to_nat(z) == Nat.add(U32.to_nat(x), U32.to_nat(k)) : Nat}:
   %e : {U32.to_nat(_) == Nat.add(U32.to_nat(x), U32.to_nat(k)) : Nat}
   add_is(x, k, h)
-
-def lt_add(a: Nat, b: Nat, +k: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(Nat.add(k, a), Nat.add(k, b)) == True{} : Bool}:
-  match k:
-    case 0n:
-      h
-    case 1n++p:
-      lt_add(a, b, p, h)
 
 def le_lt(a: Nat, b: Nat, c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_lt(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
   match a b c:

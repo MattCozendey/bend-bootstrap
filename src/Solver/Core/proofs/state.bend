@@ -212,9 +212,6 @@ type Rows.Held<-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>> is Data:
 def Lt(a: U32, b: U32) -> Bool:
   Nat.is_lt(U32.to_nat(a), U32.to_nat(b))
 
-def Le(a: U32, b: U32) -> Bool:
-  Nat.is_le(U32.to_nat(a), U32.to_nat(b))
-
 type HeadOk<-k: Bool, -w: Mg.Rows, -g: U32, -x: S.Head> is Data:
   HeadOk.old{g2: U32, r: U32, e: {x == S.Head{g2, r} : S.Head}, lt: {Lt(g2, g) == True{} : Bool}}
   HeadOk.now{r: U32, e: {x == S.Head{g, r} : S.Head}, p: Num<k, w, r>}
@@ -249,6 +246,12 @@ type RuleOk<-ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term, -f: U32> is Data:
     ef: {f == 5 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 10n) : Mg.Name}, ev: {v == K.Kt.mul() : Bk.Term},
     n: Mg.Name, T: Bk.Term, o: Bool,
     ea: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 6n)) == Some{Bk.Def{n, T, K.Kt.add(), o}} : Maybe<Bk.Def>}}
+  # U32.from_nat calls U32.inc and has the literal 0, and U32.inc calls Word.inc
+  RuleOk.nat{
+    ef: {f == 6 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 11n) : Mg.Name}, ev: {v == K.Kt.nat() : Bk.Term},
+    n1: Mg.Name, T1: Bk.Term, o1: Bool, e1: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 12n)) == Some{Bk.Def{n1, T1, K.Kt.inc(), o1}} : Maybe<Bk.Def>},
+    n2: Mg.Name, T2: Bk.Term, o2: Bool, e2: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 13n)) == Some{Bk.Def{n2, T2, K.Kt.step(), o2}} : Maybe<Bk.Def>},
+    n3: Mg.Name, T3: Bk.Term, o3: Bool, e3: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 14n)) == Some{Bk.Def{n3, T3, K.Kt.u32(0n), o3}} : Maybe<Bk.Def>}}
 
 # a term that a def may have: no index and no free variable
 def Closed(+T: Bk.Term) -> Bool:
@@ -432,10 +435,6 @@ type If<-b: Bool, -Q: Data> is Data:
 type Said<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St & Bool, -Q: Data> is Data:
   Said{
     -w2: Mg.Rows, m2: M, b: Bool, e: {r == (st(m2), b) : S.St & Bool}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>, q: If<b, May<m2, Q>>}
-
-# a function that gives a state alone
-type Went<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St> is Data:
-  Went{-w2: Mg.Rows, m2: M, e: {r == st(m2) : S.St}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>}
 
 # Reading a row
 # -------------

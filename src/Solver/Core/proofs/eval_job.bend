@@ -13,6 +13,7 @@ import ./subst.bend as Su
 import ./spine.bend as Sp
 import ./eval_runs.bend as Rn
 import ./eval_store.bend as Es
+import ./eval_nat.bend as Cn
 
 # What a job of the evaluator means
 # =================================
@@ -52,6 +53,10 @@ type Fast<-c: St.Ctx, -w: Mg.Rows, -h: U32, -f: Nat, -body: U32, -H: Bk.Term> is
     g: {Ev.Book.get(St.Ctx.ds(c), k) == Some{Bk.Def{n, T, V, o}} : Maybe<Bk.Def>},
     pb: St.Is(c, w, body, V), tb: Sl.Tight(V), ef: {f == U32.to_nat(fw) : Nat}, nz: {U32.is_zero(fw) == False{} : Bool}, ru: St.RuleOk<St.Ctx.ds(c), k, V, fw>}
 
+# the rules that take two numbers
+def Two(+f: Nat) -> Bool:
+  Bool.and(Nat.is_lt(2n, f), Nat.is_lt(f, 6n))
+
 type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
   Jobs.done{t: U32, X: Bk.Term, e: {j == E.Job.done{St.st(m), t} : E.Job}, pt: St.Is(c, w, t, X), tt: Sl.Tight(X), q: St.May<m, Runs(c, T0, X)>}
   Jobs.at{t0: U32, h: U32, xs: E.Args, H: Bk.Term, XS: List<&2, Sp.Call>, e: {j == E.Job.at{St.st(m), t0, h, xs} : E.Job}, he: Here<c, w, m, T0, t0, h, xs, H, XS>}
@@ -85,10 +90,16 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
     q: U32, z: U32, q2: U32, y: U32, ys: E.Args, Z: Bk.Term, Y: Bk.Term, X: Bk.Term, YS: List<&2, Sp.Call>,
     e: {j == E.Job.fast2{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, f, body, k, r} : E.Job},
     he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>, fa: Fast<c, w, h, f, body, H>,
-    hf: {Nat.is_lt(2n, f) == True{} : Bool},
+    hf: {Two(f) == True{} : Bool},
     pz: St.Is(c, w, z, Z), tz: Sl.Tight(Z), hq: {S.Mask.keep(q) == q : U32}, py: St.Is(c, w, y, Y), ty: Sl.Tight(Y), hq2: {S.Mask.keep(q2) == q2 : U32}, ps: Sp.Args.Is(c, w, ys, YS),
     pr: St.Is(c, w, r, X), tr: Sl.Tight(X), hk: {U32.is_zero(k) == False{} : Bool}, lk: {U32.is_lt(k, 2147483648) == True{} : Bool},
     rz: St.May<m, Runs(c, Z, Sl.Suced(c, k, X))>}
+  # the argument of U32.from_nat is k successors of r
+  Jobs.count{
+    t0: U32, h: U32, body: U32, k: U32, r: U32, H: Bk.Term, q: U32, z: U32, ys: E.Args, Z: Bk.Term, X: Bk.Term, YS: List<&2, Sp.Call>,
+    e: {j == E.Job.count{St.st(m), t0, h, E.Args.arg{q, z, ys}, body, k, r} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, ys}, H, Con1(q, Z, YS)>,
+    fa: Fast<c, w, h, 6n, body, H>, eH: {H == Bk.Term.Ref{Cn.Fn()} : Bk.Term}, bs: Cn.Bodies<St.Ctx.ds(c)>, ps: Sp.Args.Is(c, w, ys, YS),
+    pr: St.Is(c, w, r, X), tr: Sl.Tight(X), rz: St.May<m, Runs(c, Z, Sl.Suced(c, k, X))>}
 
 # what a step of the machine gives
 type Stepped<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:

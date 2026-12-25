@@ -69,11 +69,6 @@ def is_free(-c: St.Ctx, -w: Mg.Rows, +l: U32, h: {U32.is_lt(l, 16777216) == True
 def is_var(-c: St.Ctx, -w: Mg.Rows, +i: U32, +h: {U32.is_lt(i, S.LEVELS()) == True{} : Bool}) -> St.Is(c, w, S.Ref.var(i), Bk.Term.Var{U32.to_nat(i)}):
   Si.made_var(St.Ctx.N(c), w, S.Ref.var(i), i, B.var_is(i, U32.min(U32.inc(i), 3), Si.shape_lt(i, Q.lt.trans(i, S.LEVELS(), 16777216, h, {==})), Fi.min_shape(U32.inc(i))), h)
 
-# the kind of a number says what its term is, with the parts of its row: Mg.Is.view. The names of its labels
-# and defs, and what a free variable is, by the bits
-type Leafed<-c: St.Ctx, -t: U32, -T: Bk.Term> is Data:
-  Leafed{ok: {Mg.Leaf.ok(St.Ctx.N(c), Mg.Knd(t), t) == True{} : Bool}, eq: {T == Mg.Leaf(St.Ctx.N(c), Mg.Knd(t), S.Ref.at(t)) : Bk.Term}}
-
 # numbers of names that differ are of names that differ
 def name_ne(-c: St.Ctx, no: St.NamesOk<St.Ctx.N(c)>, +i: U32, +j: U32, hi: {Mg.Names.has(St.Ctx.N(c), i) == True{} : Bool}, hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, h: {Mg.Names.get(St.Ctx.N(c), i) == Mg.Names.get(St.Ctx.N(c), j) : Mg.Name}) -> {i == j : U32}:
   Si.differ(St.Ctx.N(c), no, i, j, hi, hj, h)

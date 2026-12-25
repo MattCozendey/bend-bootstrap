@@ -51,30 +51,6 @@ def whole(-k: Bool, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, 
     case Mg.In.there{h, t, p, eq}:
       whole(k, t, all, rows, i, m, a, b, c, p, St.row_rest(k, h, t, all, rows, (%eq : St.Rows.Ok(k, _, all, rows); ok)))
 
-# the place of an entry
-type Place<-w: Mg.Rows, -i: U32> is Data:
-  Place{p: Nat, e: {i == U.U(1n+p) : U32}, h: {Nat.is_lt(p, Kp.Len(w)) == True{} : Bool}}
-
-def place_more(-h: Mg.Ent, +t: Mg.Rows, -i: U32, p: Place<t, i>) -> Place<Con{h, t}, i>:
-  match p:
-    case Place{+p, e, l}:
-      Place{p, e, K.lt.succ(p, Kp.Len(t), l)}
-
-def place_here(-k: Bool, +t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, ok: St.Rows.Ok(k, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows)) -> Place<Con{Mg.Ent{i, m, a, b, c}, t}, i>:
-  match ok:
-    case St.Row.Ok{i2, m2, a2, b2, c2, next, ee, ei, at, op, nx, r}:
-      +q = Kp.Len(t)
-      Place{q, Equal.trans(U32, i, i2, U.U(1n+q), Equal.cong(Mg.Ent, U32, St.ent_i, Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee), ei), K.le.lt(q, 1n+q, K.le.refl(1n+q))}
-
-def place(-k: Bool, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, in: Mg.In<w, Mg.Ent{i, m, a, b, c}>, ok: St.Rows.Ok(k, w, all, rows)) -> Place<w, i>:
-  match in:
-    case Mg.In.here{+t, +eq}:
-      %Equal.sym(Mg.Rows, w, Con{Mg.Ent{i, m, a, b, c}, t}, eq) : Place<_, i>
-      place_here(k, t, all, rows, i, m, a, b, c, (%eq : St.Rows.Ok(k, _, all, rows); ok))
-    case Mg.In.there{h, +t, p, +eq}:
-      %Equal.sym(Mg.Rows, w, Con{h, t}, eq) : Place<_, i>
-      place_more(h, t, i, place(k, t, all, rows, i, m, a, b, c, p, St.row_rest(k, h, t, all, rows, (%eq : St.Rows.Ok(k, _, all, rows); ok))))
-
 # the entry at a place
 type Entry<-k: Bool, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -p: Nat> is Data:
   Entry{

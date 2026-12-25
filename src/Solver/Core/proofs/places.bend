@@ -31,6 +31,10 @@ def Full(-T: Data, d: Nat, a: Ar.Tree<T>) -> Data:
     case _ _:
       Empty
 
+# a has 2^d elements for some d, and an U32 counts them
+type Uses<-a: Ar.Tree<U32>> is Data:
+  Uses{d: Nat, hd: {Nat.is_le(d, 24n) == True{} : Bool}, fu: Full(U32, d, a)}
+
 def le_double(n: Nat) -> {Nat.is_le(n, Nat.double(n)) == True{} : Bool}:
   match n:
     case 0n:

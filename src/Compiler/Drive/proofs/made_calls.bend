@@ -84,20 +84,20 @@ def first.start(+k: List<&2, Word(8n)>, +i: Fc.Info, +d: Cd.Def, +cx: Dr.Ctx, +z
 
 def worker.start(i: Fc.Info, +k: List<&2, Word(8n)>, +d: Cd.Def, +cx: Dr.Ctx, +z: Nat, +h: Dr.Chooser, +n: {Dr.Ctx.fn(cx, 1n) == Nt.Fn.def{Nt.Side.call{}, k, 1n} : Nt.Fn}) -> Start(Dr.Worker.run(i, Ma.entry(i, d), cx, Dr.Def.world(1n, z), h), k, i, d, cx):
   match i:
-    case Fc.Info{+ds, +w, +b, Some{Fc.Arith{+ts, +o}}}:
-      (Fl.Block{Dr.Ctx.fn(cx, 0n), Fl.Way.run{}, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d)),
-        Dr.Guards.code(ts, 0n, Fl.Code.jump{Dr.Ctx.fn(cx, 1n), Dr.Levels.of(Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d)), 0n)}, Dr.Does.code(o, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d))))},
-        ({==}, (({==}, ((({==}, Unit{}), (Unit{}, Unit{})), Unit{})), (False{}, (True{}, (ts, (o, ({==}, (Equal.cong(Nt.Fn, Fl.Block, g => Fl.Block{Dr.Ctx.fn(cx, 0n), Fl.Way.run{}, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d)),
-          Dr.Guards.code(ts, 0n, Fl.Code.jump{g, Dr.Levels.of(Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d)), 0n)}, Dr.Does.code(o, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}}, d))))},
+    case Fc.Info{+ds, +w, +b, Some{Fc.Arith{+ts, +o}}, +il}:
+      (Fl.Block{Dr.Ctx.fn(cx, 0n), Fl.Way.run{}, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}, il}, d)),
+        Dr.Guards.code(ts, 0n, Fl.Code.jump{Dr.Ctx.fn(cx, 1n), Dr.Levels.of(Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}, il}, d)), 0n)}, Dr.Does.code(o, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}, il}, d))))},
+        ({==}, (({==}, ((({==}, Unit{}), (Unit{}, Unit{})), Unit{})), (False{}, (True{}, (ts, (o, ({==}, (Equal.cong(Nt.Fn, Fl.Block, g => Fl.Block{Dr.Ctx.fn(cx, 0n), Fl.Way.run{}, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}, il}, d)),
+          Dr.Guards.code(ts, 0n, Fl.Code.jump{g, Dr.Levels.of(Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}, il}, d)), 0n)}, Dr.Does.code(o, Dr.Tpl.count(Ma.entry(Fc.Info{ds, w, b, Some{Fc.Arith{ts, o}}, il}, d))))},
           Dr.Ctx.fn(cx, 1n), Nt.Fn.def{Nt.Side.call{}, k, 1n}, n), {==})))))))))
-    case Fc.Info{+ds, +w, +b, Some{Fc.Arith.word{+o}}}:
-      first.start(k, Fc.Info{ds, w, b, Some{Fc.Arith.word{o}}}, d, cx, z, h)
-    case Fc.Info{+ds, +w, +b, Some{Fc.Arith.nat{}}}:
-      first.start(k, Fc.Info{ds, w, b, Some{Fc.Arith.nat{}}}, d, cx, z, h)
-    case Fc.Info{+ds, +w, +b, Some{Fc.Arith.form{+p0}}}:
-      first.start(k, Fc.Info{ds, w, b, Some{Fc.Arith.form{p0}}}, d, cx, z, h)
-    case Fc.Info{+ds, +w, +b, None{}}:
-      first.start(k, Fc.Info{ds, w, b, None{}}, d, cx, z, h)
+    case Fc.Info{+ds, +w, +b, Some{Fc.Arith.word{+o}}, +il}:
+      first.start(k, Fc.Info{ds, w, b, Some{Fc.Arith.word{o}}, il}, d, cx, z, h)
+    case Fc.Info{+ds, +w, +b, Some{Fc.Arith.nat{}}, +il}:
+      first.start(k, Fc.Info{ds, w, b, Some{Fc.Arith.nat{}}, il}, d, cx, z, h)
+    case Fc.Info{+ds, +w, +b, Some{Fc.Arith.form{+p0}}, +il}:
+      first.start(k, Fc.Info{ds, w, b, Some{Fc.Arith.form{p0}}, il}, d, cx, z, h)
+    case Fc.Info{+ds, +w, +b, None{}, +il}:
+      first.start(k, Fc.Info{ds, w, b, None{}, il}, d, cx, z, h)
 
 # what the first block needs of the last world w, and of E
 def Last(+ds: List<&2, Bk.Def>, +d: Bk.Def, -l: Dr.Loop, -w0: Dr.World, -w: Dr.World, -E: D.Env) -> Data:
