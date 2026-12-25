@@ -12,83 +12,29 @@ import ./shelf.bend as Sh
 #
 # To ask the core about some defs, it gets few defs, and a head in place of each body that the check does not need
 # (Small.book). A 1 then holds in each book that has these defs, with any bodies for the heads (./proofs/small_law.bend).
-# So the choice of the defs and of the real bodies can be a guess: a bad one can cost the 1, and never gives a wrong one.
-# What the last check of the defs read is a good guess (Said.of), or all that the real bodies and the types name
-# (Small.more).
+# So the choice of the real bodies can be a guess: a bad one can cost the 1, and never gives a wrong one. What the last
+# check of the defs read is a good guess (Said.of).
 
-# The book
-# --------
+# The names
+# ---------
 
-# s, with b for each of the names
-def Names.all(ks: List<&2, List<&2, Word(8n)>>, +b: Bool, s: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+# s, with True for each of the names
+def Names.all(ks: List<&2, List<&2, Word(8n)>>, s: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
   match ks:
     case Nil{}:
       s
     case Con{k, rest}:
-      Nm.Trie.set(Bool, k, Some{b}, Names.all(rest, b, s))
+      Nm.Trie.set(Bool, k, Some{True{}}, Names.all(rest, s))
 
-# The names of a small book: True for a def with its body, and False for a head. True where a name is in two of the lists
-def Small.marks(asked: List<&2, List<&2, Word(8n)>>, shown: List<&2, List<&2, Word(8n)>>, more: List<&2, List<&2, Word(8n)>>) -> Nm.Trie<Bool>:
-  Names.all(asked, True{}, Names.all(shown, True{}, Names.all(more, False{}, Nm.Trie.empty{})))
+# the names of the defs that have their bodies
+def Small.real(asked: List<&2, List<&2, Word(8n)>>, shown: List<&2, List<&2, Word(8n)>>) -> Nm.Trie<Bool>:
+  Names.all(asked, Names.all(shown, Nm.Trie.empty{}))
 
-def Mark.is_real(m: Maybe<&2, Bool>) -> Bool:
-  match m:
-    case Some{b}:
-      b
-    case None{}:
-      False{}
-
-def Marks.is_real(+k: List<&2, Word(8n)>, s: Nm.Trie<Bool>) -> Bool:
-  Mark.is_real(Nm.Trie.get(Bool, k, s))
-
-# Some def that has its body is opaque. The core unfolds such a def only when it checks an opaque one, and then it would
-# unfold the heads too
-def Defs.is_open(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Bool:
-  match ds:
-    case Nil{}:
-      False{}
-    case Con{Bk.Def{k, _, _, False{}}, rest}:
-      Defs.is_open(rest, s)
-    case Con{Bk.Def{k, _, _, True{}}, rest}:
-      Bool.or(Marks.is_real(k, s), Defs.is_open(rest, s))
-
-# plain: only the heads are opaque (Sl.Def.headed)
-def Defs.small(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>, +plain: Bool) -> List<&2, Bk.Def>:
-  match ds:
-    case Nil{}:
-      Nil{}
-    case Con{Bk.Def{+k, T, v, o}, rest}:
-      Con{Sl.Def.headed(Bool.not(Marks.is_real(k, s)), plain, k, T, v, o), Defs.small(rest, s, plain)}
-
-def Defs.made(+ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> List<&2, Bk.Def>:
-  Defs.small(ds, s, Defs.is_open(ds, s))
-
-# s: what the 1s of the book rest on (Small.marks)
-type Small is Data:
-  Small{s: Nm.Trie<Bool>, ds: List<&2, Bk.Def>}
-
-def Small.with(+ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Small:
-  Small{s, Defs.made(ds, s)}
-
-def Small.names(asked: List<&2, List<&2, Word(8n)>>, shown: List<&2, List<&2, Word(8n)>>, more: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  List.append(&2, List<&2, Word(8n)>, asked, List.append(&2, List<&2, Word(8n)>, shown, more))
-
+# the defs of these names, in the order of the book. Only these are looked at
 def Shelf.names(x: Sh.Shelf, +ks: List<&2, List<&2, Word(8n)>>) -> List<&2, Bk.Def>:
-  Sh.Shelf.take(x, ks, Names.all(ks, True{}, Nm.Trie.empty{}))
+  Sh.Shelf.take(x, ks, Names.all(ks, Nm.Trie.empty{}))
 
-# The defs asked and shown have their bodies, and the defs more have a head. All are in the order of the book x, and
-# only these are looked at
-def Small.book(x: Sh.Shelf, +asked: List<&2, List<&2, Word(8n)>>, +shown: List<&2, List<&2, Word(8n)>>, +more: List<&2, List<&2, Word(8n)>>) -> Small:
-  Small.with(Shelf.names(x, Small.names(asked, shown, more)), Small.marks(asked, shown, more))
-
-# where k is in a small book: the def to ask for
-def Small.at(small: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
-  Lv.Book.index(small, k)
-
-# All that a small book needs
-# ---------------------------
-
-# the names of the types, and of the bodies when these are real, that are not in x
+# x, and what the types name, and with is_real the bodies too
 def Defs.seen(ds: List<&2, Bk.Def>, +is_real: Bool, x: Y.Seen) -> Y.Seen:
   match ds is_real:
     case Nil{} _:
@@ -98,34 +44,68 @@ def Defs.seen(ds: List<&2, Bk.Def>, +is_real: Bool, x: Y.Seen) -> Y.Seen:
     case Con{Bk.Def{_, T, _, _}, rest} False{}:
       Defs.seen(rest, False{}, Y.Term.seen(T, x))
 
-# the same for the defs of the names ks
-def Names.seen(ks: List<&2, List<&2, Word(8n)>>, +book: Sh.Shelf, +s: Nm.Trie<Bool>, x: Y.Seen) -> Y.Seen:
-  match ks:
-    case Nil{}:
-      x
-    case Con{+k, rest}:
-      Names.seen(rest, book, s, Defs.seen(Shelf.names(book, [k]), Marks.is_real(k, s), x))
-
-# new: the names that were not looked at. out: the others
-def More.go(n: Nat, new: Y.Seen, +book: Sh.Shelf, +s: Nm.Trie<Bool>, out: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  match n new:
-    case 0n _:
-      out
-    case 1n+_ Y.Seen{Nil{}, _}:
-      out
-    case 1n+m Y.Seen{Con{k, ks}, seen}:
-      +new = {Con{k, ks} : List<&2, List<&2, Word(8n)>>}
-      More.go(m, Names.seen(new, book, s, Y.Seen{Nil{}, seen}), book, s, List.append(&2, List<&2, Word(8n)>, new, out))
+# x: the names to look at, and the set of all that were seen. out: the names that were looked at. n: at most so many looks
+def Needs.go(n: Nat, x: Y.Seen, +real: Nm.Trie<Bool>, +book: Sh.Shelf, out: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
+  match n x:
+    case _ Y.Seen{Nil{}, _}:
+      Some{out}
+    case 0n Y.Seen{Con{_, _}, _}:
+      None{}
+    case 1n+m Y.Seen{Con{+k, ks}, s}:
+      Needs.go(m, Defs.seen(Shelf.names(book, [k]), Y.Marks.has(k, real), Y.Seen{ks, s}), real, book, Con{k, out})
 
 def Index.n(x: Y.Index) -> Nat:
   match x:
     case Y.Index{_, n}:
       n
 
-# The defs asked, and all that they need when only these and the defs shown have bodies: what each type names, and what
-# each real body names. The cost is that of the small book
-def Small.more(+book: Sh.Shelf, +asked: List<&2, List<&2, Word(8n)>>, shown: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  More.go(1n+Index.n(Sh.Shelf.x(book)), Y.Seen{asked, Names.all(asked, True{}, Nm.Trie.empty{})}, book, Small.marks(asked, shown, Nil{}), Nil{})
+# These names and all that they need: what each type names, and what each real body names. The cost is that of the small
+# book. None: there were more looks than the book has defs
+def Small.names(+ks: List<&2, List<&2, Word(8n)>>, real: Nm.Trie<Bool>, +book: Sh.Shelf) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
+  Needs.go(
+    Nat.add(List.length(&2, List<&2, Word(8n)>, ks), Index.n(Sh.Shelf.x(book))), Y.Seen{ks, Names.all(ks, Nm.Trie.empty{})}, real, book,
+    Nil{})
+
+# what the 1s of a small book rest on: each of its names, with whether the def has its body there
+def Small.marks(ks: List<&2, List<&2, Word(8n)>>, +real: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match ks:
+    case Nil{}:
+      Nm.Trie.empty{}
+    case Con{+k, rest}:
+      Nm.Trie.set(Bool, k, Some{Y.Marks.has(k, real)}, Small.marks(rest, real))
+
+# The book
+# --------
+
+# Some def that has its body is opaque. The core unfolds such a def only when it checks an opaque one, and then it would
+# unfold the heads too
+def Defs.is_open(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>) -> Bool:
+  match ds:
+    case Nil{}:
+      False{}
+    case Con{Bk.Def{_, _, _, False{}}, rest}:
+      Defs.is_open(rest, real)
+    case Con{Bk.Def{k, _, _, True{}}, rest}:
+      Bool.or(Y.Marks.has(k, real), Defs.is_open(rest, real))
+
+# plain: only the heads are opaque (Sl.Def.headed)
+def Defs.small(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>, +plain: Bool) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, T, v, o}, rest}:
+      Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, o), Defs.small(rest, real, plain)}
+
+# the defs, each with its body or a head
+def Defs.made(+ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>) -> List<&2, Bk.Def>:
+  Defs.small(ds, real, Defs.is_open(ds, real))
+
+def Small.book(+ks: List<&2, List<&2, Word(8n)>>, +real: Nm.Trie<Bool>, x: Sh.Shelf) -> List<&2, Bk.Def>:
+  Defs.made(Shelf.names(x, ks), real)
+
+# where k is in a small book: the def to ask for
+def Small.at(small: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Nat>:
+  Lv.Book.index(small, k)
 
 # What a check read
 # -----------------
