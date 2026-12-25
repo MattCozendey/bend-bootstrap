@@ -174,10 +174,14 @@ def World.change(change: Sl.Change, open: List<&2, List<&2, Word(8n)>>, world: L
     case Sl.Change.drop{+n}:
       World.drop(open, world, n)
 
+# what is proven in a world, in the instance j after the change
+def Tried.with(+world: List<&2, Bk.Term>, parts: List<&2, V.Part>, j: S.Instance) -> V.Tried:
+  V.Tried{world, Y.Index.of(D.Instance.fill(j, world)), parts, Nil{}, Nil{}}
+
 def Tried.change(t: V.Tried, +i: S.Instance, +j: S.Instance, +change: Sl.Change) -> V.Tried:
   match t:
-    case V.Tried{+world, parts, _, _}:
-      V.Tried{World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j)), Parts.change(parts, D.Instance.fill(i, world), Sl.Change.name(change)), Nil{}, Nil{}}
+    case V.Tried{+world, _, parts, _, _}:
+      Tried.with(World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j)), Parts.change(parts, D.Instance.fill(i, world), Sl.Change.name(change)), j)
 
 def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +j: S.Instance, +change: Sl.Change) -> List<&2, V.Tried>:
   match ts:
@@ -208,11 +212,13 @@ def Names.change(change: Sl.Change, +names: Nm.Trie<Bool>, +j: S.Instance) -> Nm
 # --------
 
 def Edit.with(+i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
-  V.Compiled{j, names, V.Names.marked(Sl.Instance.open(j), names), Tried.change(t, i, j, change), Worlds.change(more, i, j, change)}
+  V.Compiled{
+    j, names, V.Hints.bad(Old.Instance.book(j), names), V.Names.marked(Sl.Instance.open(j), names), Tried.change(t, i, j, change),
+    Worlds.change(more, i, j, change), Nil{}}
 
 def Edit.of(c: V.Compiled, +change: Sl.Change) -> V.Compiled:
   match c:
-    case V.Compiled{+i, names, _, t, more}:
+    case V.Compiled{+i, names, _, _, t, more, _}:
       +j = Sl.Instance.change(i, change)
       Edit.with(i, j, Names.change(change, names, j), t, more, change)
 

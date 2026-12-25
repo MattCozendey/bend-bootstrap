@@ -11,9 +11,9 @@ import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
+import ./solver_grow.bend as G
 import ./part_piece.bend as Pc
 import ./solver_check.bend as Ck
-import ./solver_grow.bend as G
 import ./solver_run.bend as R
 import ./solver_whole.bend as Wh
 
