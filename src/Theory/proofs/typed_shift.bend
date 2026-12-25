@@ -8,6 +8,14 @@ import ./meta_subst.bend as MS
 import ./meta_bind.bend as MB
 import ./typed_data.bend as TD
 
+# Typing under more binders
+# =========================
+#
+# A typed term stays typed when its context gets more variables, at any place (typed_shift; Lean:
+# typed_gen at a renaming). A solver uses typed_weak and typed_up: for the value of a let, which is
+# typed outside the binders that come after it, and for a type that was read from a scope. The
+# cases of the rules are made by a script from the rules of ../impl.bend, as in typed_subst.bend.
+
 # Contexts
 # --------
 

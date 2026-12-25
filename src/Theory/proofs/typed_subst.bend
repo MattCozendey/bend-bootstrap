@@ -8,6 +8,14 @@ import ./meta_subst.bend as MS
 import ./typed_data.bend as TD
 import ./typed_shift.bend as TS
 
+# The substitution lemma for typing
+# =================================
+#
+# With typed terms put in for the variables of its context, a typed term is typed (typed_subst;
+# Lean: typed_sub). The evidence Sub is Data, so each place of a variable can use it. Its base has
+# three forms: no term (then the types of the context may be others that fit), one term more, and
+# a term with no context. The forms that the rules of a solver call are in typed_open.bend.
+
 # Contexts
 # --------
 
