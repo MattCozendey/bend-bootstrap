@@ -20,6 +20,41 @@ import ./known_terms.bend as K
 # good state with more rows (Later), and a number that stands for a term. What the term has to do with the
 # others holds only while there are steps left (May): a run that has none left gives any term.
 
+# What does not change
+# --------------------
+
+# checks: a def is checked; else the book is read, and then no number has bit 31. w0: rows that all w have
+type Ctx is Data:
+  Ctx{checks: Bool, N: Mg.Names, ds: List<&2, Bk.Def>, w0: Mg.Rows}
+
+def Ctx.checks(c: Ctx) -> Bool:
+  match c:
+    case Ctx{x, _, _, _}:
+      x
+
+def Ctx.N(c: Ctx) -> Mg.Names:
+  match c:
+    case Ctx{_, x, _, _}:
+      x
+
+def Ctx.ds(c: Ctx) -> List<&2, Bk.Def>:
+  match c:
+    case Ctx{_, _, x, _}:
+      x
+
+def Ctx.w0(c: Ctx) -> Mg.Rows:
+  match c:
+    case Ctx{_, _, _, x}:
+      x
+
+# t stands for T
+def Is(-c: Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term) -> Data:
+  Mg.Is<Ctx.N(c), w, t, T>
+
+# while the book is read, no number has bit 31
+def Older(-c: Ctx, -t: U32) -> Data:
+  {Bool.or(Ctx.checks(c), Bool.not(Mg.Ref.is_new(t))) == True{} : Bool}
+
 # The state as Data
 # -----------------
 
@@ -198,7 +233,7 @@ type RuleOk<-ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term, -f: U32> is Data:
 
 # a term that a def may have: no index and no free variable
 def Closed(+T: Bk.Term) -> Bool:
-  Bool.and(Th.Term.is_closed(T, 0n), Mg.Term.below(T, 0n))
+  Bool.and(Nat.is_eq(Mg.Term.loose(T), 0n), Mg.Term.below(T, 0n))
 
 # the place i of the def at the index j: the last def of ds has the place 2^24 - 1, and those before it lower ones
 def Placed(ds: List<&2, Bk.Def>, i: U32, j: Nat) -> Bool:
@@ -263,9 +298,9 @@ type WorldOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: M, -x: World>
     de: DefsOk(N, ds, w, World.defs(x), P.Pow(dn)),
     sa: Ar.All<S.Same, h => SameOk<N, ds, w, M.g(m), m, h>, World.same(x)>}
 
-type Ok<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: M> is Data:
+type Ok<-c: Ctx, -w: Mg.Rows, -m: M> is Data:
   Ok{
-    no: NamesOk<N>,
+    no: NamesOk<Ctx.N(c)>, x0: Mg.Ext<Ctx.w0(c), w>,
     # the rows
     d: Nat, hd: {Nat.is_le(d, 24n) == True{} : Bool}, fr: P.Full(S.Row, d, M.rows(m)),
     rk: Rows.Ok(w, w, M.rows(m)),
@@ -273,14 +308,14 @@ type Ok<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: M> is Data:
     # a new row for each step that is left
     ro: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w), U32.to_nat(M.left(m))), P.Pow(d)) == True{} : Bool},
     hs: Ar.All<S.Head, h => HeadOk<w, M.g(m), h>, M.heads(m)>,
-    ws: Ar.All<S.Weak, h => WeakOk<N, ds, w, M.g(m), m, h>, M.weak(m)>,
+    ws: Ar.All<S.Weak, h => WeakOk<Ctx.N(c), Ctx.ds(c), w, M.g(m), m, h>, M.weak(m)>,
     # bit 31, or nothing while the book is read
-    nw: {Bool.or(U32.is_zero(M.new(m)), U32.is_eq(M.new(m), 2147483648)) == True{} : Bool},
+    nw: {M.new(m) == Bool.pick(U32, Ctx.checks(c), 2147483648, 0) : U32},
     # the stamp of a small finder has one after it, and the rows that go to the large one are there
     gb: {Lt(M.g(m), 4294967290) == True{} : Bool},
     mk: {Bool.or(Bool.not(U32.is_eq(M.mask(m), S.Mask.small())), Bool.not(U32.is_zero(World.mark(M.w(m))))) == True{} : Bool},
     ml: {Le(World.mark(M.w(m)), M.n(m)) == True{} : Bool},
-    wk: WorldOk<N, ds, w, m, M.w(m)>}
+    wk: WorldOk<Ctx.N(c), Ctx.ds(c), w, m, M.w(m)>}
 
 # Steps
 # -----
@@ -290,25 +325,28 @@ type Later<-w: Mg.Rows, -m: M, -w2: Mg.Rows, -m2: M> is Data:
   Later{
     x: Mg.Ext<w, w2>,
     dd: {Bool.or(Bool.not(U32.is_zero(M.left(m))), U32.is_zero(M.left(m2))) == True{} : Bool},
-    en: {M.new(m2) == M.new(m) : U32},
     em: {World.mark(M.w(m2)) == World.mark(M.w(m)) : U32},
     eo: {World.open(M.w(m2)) == World.open(M.w(m)) : Bool}}
 
-# a function that gives a state and a number r: from the state m, r stands for T, of which Q holds
-type Ran<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: M, -r: S.St & U32, -Q: Bk.Term -> Data> is Data:
+# a function gives the state and the number r: from the state m, the number stands for a term T of which P holds,
+# and Q too while there are steps
+type Ran<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St & U32, -P: Bk.Term -> Data, -Q: Bk.Term -> Data> is Data:
   Ran{
-    w2: Mg.Rows, m2: M, t: U32, T: Bk.Term, e: {r == (st(m2), t) : S.St & U32}, ok: Ok<N, ds, w2, m2>, la: Later<w, m, w2, m2>,
-    pt: Mg.Is<N, w2, t, T>, q: May<m2, Q(T)>}
-
-# the same for an answer; when it is True, Q holds
-type Said<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: M, -r: S.St & Bool, -Q: Data> is Data:
-  Said{
-    w2: Mg.Rows, m2: M, b: Bool, e: {r == (st(m2), b) : S.St & Bool}, ok: Ok<N, ds, w2, m2>, la: Later<w, m, w2, m2>,
-    q: If<b, May<m2, Q>>}
+    w2: Mg.Rows, m2: M, t: U32, T: Bk.Term, e: {r == (st(m2), t) : S.St & U32}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>,
+    pt: Is(c, w2, t, T), ol: Older(c, t), p: P(T), q: May<m2, Q(T)>}
 
 type If<-b: Bool, -Q: Data> is Data:
   If.no{e: {b == False{} : Bool}}
   If.yes{q: Q}
+
+# the same for an answer: when it is True, Q holds, while there are steps
+type Said<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St & Bool, -Q: Data> is Data:
+  Said{
+    w2: Mg.Rows, m2: M, b: Bool, e: {r == (st(m2), b) : S.St & Bool}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>, q: If<b, May<m2, Q>>}
+
+# a function that gives a state alone
+type Went<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St> is Data:
+  Went{w2: Mg.Rows, m2: M, e: {r == st(m2) : S.St}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>}
 
 # Reading a row
 # -------------
@@ -366,13 +404,13 @@ def row_view(+m: M, +t: U32, -mm: U32, -a: U32, -b: U32, -c: U32, h: Held<M.rows
       %Equal.sym(S.Row, P.At(S.Row, M.rows(m), S.Ref.at(t)), S.Row{mm, a, b, c, next}, e) : {S.View.of((Ar.arr(S.Row, M.rows(m)), _), Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), M.left(m), wo(M.w(m))) == S.View{st(m), mm, a, b, c} : S.View}
       view_st(m, mm, a, b, c)
 
-def ok_rows(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: M, ok: Ok<N, ds, w, m>) -> Rows.Ok(w, w, M.rows(m)):
+def ok_rows(-c: Ctx, -w: Mg.Rows, -m: M, ok: Ok<c, w, m>) -> Rows.Ok(w, w, M.rows(m)):
   match ok:
-    case Ok{no, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
       rk
 
 # the row of a term, in a good state
-def view_is(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: M, ok: Ok<N, ds, w, m>, +t: U32, -mm: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term, r: Mg.Rowed<w, t, mm, a, b, c, T>) -> {S.Row.view(st(m), t) == S.View{st(m), mm, a, b, c} : S.View}:
+def view_is(-x: Ctx, -w: Mg.Rows, +m: M, ok: Ok<x, w, m>, +t: U32, -mm: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term, r: Mg.Rowed<w, t, mm, a, b, c, T>) -> {S.Row.view(st(m), t) == S.View{st(m), mm, a, b, c} : S.View}:
   match r:
     case Mg.Rowed{in, km, lm, cl, nf}:
-      row_view(m, t, mm, a, b, c, row_held(w, w, M.rows(m), S.Ref.at(t), mm, a, b, c, in, ok_rows(N, ds, w, m, ok)))
+      row_view(m, t, mm, a, b, c, row_held(w, w, M.rows(m), S.Ref.at(t), mm, a, b, c, in, ok_rows(x, w, m, ok)))

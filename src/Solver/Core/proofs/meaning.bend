@@ -1,6 +1,5 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Theory/impl.bend as Th
 import ../../../Eval/impl.bend as Ev
 import ../store.bend as S
 
@@ -259,6 +258,57 @@ def Term.below(T: Bk.Term, +l: Nat) -> Bool:
     case Bk.Term.Rwt{e, P, f}:
       Bool.and(Term.below(e, l), Bool.and(Term.below(P, l), Term.below(f, l)))
 
+def Most(a: Nat, b: Nat) -> Nat:
+  match a b:
+    case 0n b:
+      b
+    case 1n+a 0n:
+      1n+a
+    case 1n+a 1n+b:
+      1n+Most(a, b)
+
+# how many of the indexes around it T needs
+def Term.loose(T: Bk.Term) -> Nat:
+  match T:
+    case Bk.Term.Var{i}:
+      1n+i
+    case Bk.Term.Ref{_}:
+      0n
+    case Bk.Term.Ann{x, A}:
+      Most(Term.loose(x), Term.loose(A))
+    case Bk.Term.Let{_, v, f}:
+      Most(Term.loose(v), Nat.sub(Term.loose(f), 1n))
+    case Bk.Term.Typ{q}:
+      Term.loose(q)
+    case Bk.Term.Min{a, b}:
+      Most(Term.loose(a), Term.loose(b))
+    case Bk.Term.All{_, A, B}:
+      Most(Term.loose(A), Nat.sub(Term.loose(B), 1n))
+    case Bk.Term.Lam{_, f}:
+      Nat.sub(Term.loose(f), 1n)
+    case Bk.Term.App{_, f, x}:
+      Most(Term.loose(f), Term.loose(x))
+    case Bk.Term.Sig{_, A, B}:
+      Most(Term.loose(A), Nat.sub(Term.loose(B), 1n))
+    case Bk.Term.Tup{_, a, b}:
+      Most(Term.loose(a), Term.loose(b))
+    case Bk.Term.Prj{h}:
+      Term.loose(h)
+    case Bk.Term.Enu{_}:
+      0n
+    case Bk.Term.Lab{_}:
+      0n
+    case Bk.Term.Mat{_, h, m}:
+      Most(Term.loose(h), Term.loose(m))
+    case Bk.Term.Efq{}:
+      0n
+    case Bk.Term.Eql{a, b, A}:
+      Most(Most(Term.loose(a), Term.loose(b)), Term.loose(A))
+    case Bk.Term.Rfl{}:
+      0n
+    case Bk.Term.Rwt{e, P, f}:
+      Most(Most(Term.loose(e), Nat.sub(Term.loose(P), 2n)), Term.loose(f))
+
 # the index i is not in T
 def Term.lacks(T: Bk.Term, +i: Nat) -> Bool:
   match T:
@@ -354,14 +404,14 @@ type Labs<-N: Names, -w: Rows, -x: U32, -ks: List<&2, Name>> is Data:
     m: U32, a: U32, b: U32, c: U32, js: List<&2, Name>, in: In<w, Ent{x, m, a, b, c}>, km: {U32.shrn(m, 27n) == 24 : U32}, na: {Names.has(N, a) == True{} : Bool},
     ne: {U32.is_zero(x) == False{} : Bool}, p: Labs<N, w, S.Ref.at(b), js>, eq: {ks == Con{Names.get(N, a), js} : List<&2, Name>}}
 
-# w has the row m, a, b, c of t, whose mask says how many indexes T needs at most. With no bit 31, no free
+# w has the row m, a, b, c of t, whose mask says how many indexes T needs. With no bit 31, no free
 # variable is in T
 type Rowed<-w: Rows, -t: U32, -m: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term> is Data:
   Rowed{
     in: In<w, Ent{S.Ref.at(t), m, a, b, c}>,
     km: {U32.shrn(m, 27n) == S.Ref.kind(t) : U32},
     lm: {S.Ref.loose(t) == U32.min(S.Mask.loose(m), 3) : U32},
-    cl: {Th.Term.is_closed(T, U32.to_nat(S.Mask.loose(m))) == True{} : Bool},
+    cl: {U32.to_nat(S.Mask.loose(m)) == Term.loose(T) : Nat},
     nf: {Bool.or(Ref.is_new(t), Term.below(T, 0n)) == True{} : Bool}
   }
 
