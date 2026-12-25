@@ -1,9 +1,8 @@
 import Base
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/divide.bend as Dv
 import ../../../Compiler/shared/wasm/num.bend as N
+import ../../../Compiler/shared/wasm/numop.bend as Q
 import ../../../Compiler/shared/wasm/sums.bend as U
-import ../../../Compiler/Runtime/proofs/gc_num.bend as Nn
 import ../turns.bend as T
 import ./meaning.bend as Mg
 import ./conv_sucs.bend as Cs
@@ -12,6 +11,28 @@ import ./top_nums.bend as Tn
 
 # What is left of a price that is paid in two parts
 # =================================================
+
+# These three stand here, since the files that have them load laws that are not proven there
+def le.other(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> {Nat.is_le(b, a) == True{} : Bool}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+(+q):
+      K.ft({Nat.is_le(1n+q, 0n) == True{} : Bool}, h)
+    case 1n+_ 0n:
+      {==}
+    case 1n+p 1n+q:
+      le.other(p, q, h)
+
+def lit.cmp(a: U32, b: U32) -> {U32.cmp(a, b) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}:
+  match a b:
+    case U32{+x} U32{+y}:
+      Q.cmp.to(32n, x, y)
+
+def lit.fits(a: U32) -> {N.fits(32n, U32.to_nat(a)) == True{} : Bool}:
+  match a:
+    case U32{+x}:
+      N.eq.fits(32n, N.to(32n, x), Equal.cong(Word(32n), Nat, w => N.to(32n, w), N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x)))
 
 def Is(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -95,7 +116,7 @@ def paid_low(p: Nat, q: Nat, f: Nat, h: No(Nat.is_le(Need(p, q), f))) -> Is(Nat.
     case 0n 0n 1n+(+f):
       K.ft(Is(Nat.is_le(1n+f, 0n)), (%K.le.of_zero(f) : No(_); h))
     case 1n+(+p) 0n +f:
-      Dv.le.other(1n+p, f, h)
+      le.other(1n+p, f, h)
     case 0n 1n+(+q) 0n:
       %Equal.sym(Nat, Nat.add(q, 0n), q, add_zero(q)) : Is(Nat.is_le(_, q))
       K.le.refl(q)
@@ -132,7 +153,7 @@ def n(x: U32) -> Nat:
   U32.to_nat(x)
 
 def le_is(x: U32, y: U32) -> {U32.is_le(x, y) == Nat.is_le(n(x), n(y)) : Bool}:
-  Equal.cong(Cmp, Bool, c => Cmp.is_le(c), U32.cmp(x, y), Nat.cmp(n(x), n(y)), Nn.lit.cmp(x, y))
+  Equal.cong(Cmp, Bool, c => Cmp.is_le(c), U32.cmp(x, y), Nat.cmp(n(x), n(y)), lit.cmp(x, y))
 
 def add_is(+x: U32, +y: U32, +h: Is(N.fits(32n, Nat.add(n(x), n(y))))) -> {n(U32.add(x, y)) == Nat.add(n(x), n(y)) : Nat}:
   +s = Nat.add(n(x), n(y))
@@ -158,7 +179,7 @@ def no_need(+p: U32, +q: U32, +f: U32, h: No(U32.is_le(T.U32.less(p, q), f))) ->
 
 def paid_fits(+p: U32, +q: U32, +f: U32, h: No(U32.is_le(T.U32.less(p, q), f))) -> Is(N.fits(32n, Nat.add(n(q), n(f)))):
   N.fits.le(32n, Nat.add(n(q), n(f)), Mg.Most(n(p), n(q)), paid_low(n(p), n(q), n(f), no_need(p, q, f, h)),
-    (%Lo.max(p, q) : Is(N.fits(32n, _)); Nn.lit.fits(U32.max(p, q))))
+    (%Lo.max(p, q) : Is(N.fits(32n, _)); lit.fits(U32.max(p, q))))
 
 # the need before is f and the need after
 def need_after(+p: U32, +q: U32, +f: U32, +h: No(U32.is_le(T.U32.less(p, q), f))) -> {n(T.U32.less(p, q)) == Nat.add(n(f), n(T.U32.less(p, U32.add(q, f)))) : Nat}:

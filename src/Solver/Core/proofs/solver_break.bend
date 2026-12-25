@@ -4,7 +4,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/shared/wasm/divide.bend as Dv
 import ../../impl.bend as S
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
@@ -12,6 +11,7 @@ import ../solver_spec.bend as Sp
 import ../shelf.bend as Sh
 import ../ones.bend as O
 import ../rest.bend as Y
+import ./solver_fuel.bend as Fu
 import ./solver_grow.bend as G
 import ./solver_work.bend as W
 
@@ -74,7 +74,7 @@ def not_less(s: Bool, l: Bool, +x: Nat, +y: Nat, el: {Nat.is_le(x, y) == l : Boo
     case True{} True{}:
       K.ft(Is(Nat.is_le(y, x)), h)
     case True{} False{}:
-      Dv.le.other(x, y, el)
+      Fu.le.other(x, y, el)
     case False{} _:
       K.ff(Is(Nat.is_le(y, x)), hs)
 

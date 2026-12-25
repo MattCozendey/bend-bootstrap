@@ -4,7 +4,6 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as N
 import ../../../Compiler/shared/wasm/sums.bend as Us
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/Runtime/proofs/gc_num.bend as Nn
 import ../../../Book/impl.bend as Bk
 import ../../impl.bend as S
 import ../../spec.bend as D
@@ -89,7 +88,7 @@ def alike_after(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change ->
 # -------
 
 def paid_n(+n: Nat, +a: U32, +h: Is(Nat.is_le(n, U32.to_nat(a)))) -> {U32.to_nat(U32.min(U32.from_nat(n), a)) == n : Nat}:
-  +e : {U32.to_nat(U32.from_nat(n)) == n : Nat} = Tn.nat_u(n, N.fits.le(32n, n, U32.to_nat(a), h, Nn.lit.fits(a)))
+  +e : {U32.to_nat(U32.from_nat(n)) == n : Nat} = Tn.nat_u(n, N.fits.le(32n, n, U32.to_nat(a), h, Fu.lit.fits(a)))
   Equal.trans(Nat, U32.to_nat(U32.min(U32.from_nat(n), a)), Nat.min(U32.to_nat(U32.from_nat(n)), U32.to_nat(a)), n, Cp.min_to(U32.from_nat(n), a),
     (%Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, e) : {Nat.min(_, U32.to_nat(a)) == n : Nat}; Cp.nmin_lt(n, U32.to_nat(a), h)))
 
