@@ -109,6 +109,12 @@ def Code.only(c: Fl.Code, +xs: N.Keys()) -> Data:
       E.No()
     case Fl.Code.test{_, _, _, _, _}:
       E.No()
+    case Fl.Code.len{_, _, _}:
+      E.No()
+    case Fl.Code.at{_, _, _, _, _}:
+      E.No()
+    case Fl.Code.put{_, _, _, _, _, _}:
+      E.No()
     case Fl.Code.ret{a}:
       Atom.only(a, xs)
     case Fl.Code.eval{a}:
@@ -668,6 +674,12 @@ def code(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat, -xs: N.Keys(), +h: Env.o
       K.ff(Gen.only(Sl.Code.gen(Fl.Code.num{t, a, c1, c2}, env, k, n), xs), g)
     case Fl.Code.test{+r, +a, +b, +c1, +c2}:
       K.ff(Gen.only(Sl.Code.gen(Fl.Code.test{r, a, b, c1, c2}, env, k, n), xs), g)
+    case Fl.Code.len{+za, +zx, +zy}:
+      K.ff(Gen.only(Sl.Code.gen(Fl.Code.len{za, zx, zy}, env, k, n), xs), g)
+    case Fl.Code.at{+za, +zv, +zi, +zx, +zy}:
+      K.ff(Gen.only(Sl.Code.gen(Fl.Code.at{za, zv, zi, zx, zy}, env, k, n), xs), g)
+    case Fl.Code.put{+za, +zv, +zi, +zw, +zx, +zy}:
+      K.ff(Gen.only(Sl.Code.gen(Fl.Code.put{za, zv, zi, zw, zx, zy}, env, k, n), xs), g)
     case Fl.Code.ret{+a}:
       give(Sl.Atom.exp(env, a), k, xs, atom(env, a, xs, h, g), hk)
     case Fl.Code.eval{+a}:

@@ -29,7 +29,7 @@ type Prog is Data:
 
 # the first number that the runtime does not have (Runtime: Rt.start)
 def Prog.start() -> Nat:
-  104n
+  109n
 
 def Parts.blocks(ps: List<&2, Part>) -> List<&2, Fl.Block>:
   match ps:

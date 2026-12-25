@@ -428,6 +428,12 @@ def twin.code(c: Fl.Code, +q: Bool, +a: Fl.Atom, +m: Nat, +x1: Fl.Atom, +y1: Fl.
       saved(Fa.Code.needs_pair(Fl.Code.num{zt, za, zh, zm}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.num{zt, za, zh, zm}), 6n+k, h, w)
     case Fl.Code.test{+zr, +za, +zb, +zh, +zm}:
       saved(Fa.Code.needs_pair(Fl.Code.test{zr, za, zb, zh, zm}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.test{zr, za, zb, zh, zm}), 6n+k, h, w)
+    case Fl.Code.len{+za, +zx, +zy}:
+      saved(Fa.Code.needs_pair(Fl.Code.len{za, zx, zy}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.len{za, zx, zy}), 6n+k, h, w)
+    case Fl.Code.at{+za, +zv, +zi, +zx, +zy}:
+      saved(Fa.Code.needs_pair(Fl.Code.at{za, zv, zi, zx, zy}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.at{za, zv, zi, zx, zy}), 6n+k, h, w)
+    case Fl.Code.put{+za, +zv, +zi, +zw, +zx, +zy}:
+      saved(Fa.Code.needs_pair(Fl.Code.put{za, zv, zi, zw, zx, zy}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.put{za, zv, zi, zw, zx, zy}), 6n+k, h, w)
     case Fl.Code.ret{+za}:
       saved(Fa.Code.needs_pair(Fl.Code.ret{za}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.ret{za}), 6n+k, h, w)
     case Fl.Code.eval{+za}:

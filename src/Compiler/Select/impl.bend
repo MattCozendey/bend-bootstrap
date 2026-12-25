@@ -1469,9 +1469,46 @@ def Funs.if(b: Bool, +bs: List<&2, Fl.Block>) -> List<&2, Nt.Fun>:
     case False{}:
       Blocks.each(bs)
 
+# the functions of the blocks bs of a home
+def Blocks.sel(+bs: List<&2, Fl.Block>) -> List<&2, Nt.Fun>:
+  Funs.if(Blocks.are_open(bs), bs)
+
+# the most words that a joined block may ask for: as many as one of the optimizer (Drive: Room.limit)
+def Join.room() -> U32:
+  262144
+
+def Blocks.fit(bs: List<&2, Fl.Block>) -> Bool:
+  match bs:
+    case Nil{}:
+      True{}
+    case Con{b, rest}:
+      Bool.and(Fl.Block.fits(b, Join.room()), Blocks.fit(rest))
+
+# js when they fit, else bs
+def Joined.if(fit: Bool, js: List<&2, Fl.Block>, bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+  match fit:
+    case True{}:
+      js
+    case False{}:
+      bs
+
+def Joined.of(+js: List<&2, Fl.Block>, bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+  Joined.if(Blocks.fit(js), js, bs)
+
+def Open.blocks(b: Bool, +bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+  match b:
+    case True{}:
+      Joined.of(Blocks.join(bs), bs)
+    case False{}:
+      bs
+
+# the blocks of a home, joined when they can be
+def Home.blocks(+bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+  Open.blocks(Blocks.are_open(bs), bs)
+
 # the functions of a home, whose blocks are bs
 def Home.funs(+bs: List<&2, Fl.Block>) -> List<&2, Nt.Fun>:
-  Funs.if(Blocks.are_open(bs), Blocks.join(bs))
+  Blocks.sel(Home.blocks(bs))
 
 # the same, for one use of bs: the law of the log speaks of it
 def Blocks.funs(bs: List<&2, Fl.Block>) -> List<&2, Nt.Fun>:
