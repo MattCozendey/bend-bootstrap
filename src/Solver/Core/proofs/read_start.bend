@@ -212,7 +212,7 @@ def start_of(-r: R.Reader, -d: Nat, -dn: Nat, t: Rt.Tk<Some{Con{Bk.Item.term{Kt.
 # The state before the first token
 # --------------------------------
 
-def four(names: Nat, h: {Nat.is_le(12n, P.Pow(names)) == True{} : Bool}) -> {Nat.is_le(4n, names) == True{} : Bool}:
+def five(names: Nat, h: {Nat.is_le(21n, P.Pow(names)) == True{} : Bool}) -> {Nat.is_le(5n, names) == True{} : Bool}:
   match names:
     case 0n:
       h
@@ -222,13 +222,15 @@ def four(names: Nat, h: {Nat.is_le(12n, P.Pow(names)) == True{} : Bool}) -> {Nat
       h
     case 3n:
       h
-    case 4n+p:
+    case 4n:
+      h
+    case 5n+p:
       K.le.of_zero(p)
 
-def four_tb(+names: Nat, -n: Da.NM, -l: Se.Lts, t: Rn.Tb<n, l, Con{Nil{}, Kt.Kt.names()}, names>) -> {Nat.is_le(4n, names) == True{} : Bool}:
+def five_tb(+names: Nat, -n: Da.NM, -l: Se.Lts, t: Rn.Tb<n, l, Con{Nil{}, Kt.Kt.names()}, names>) -> {Nat.is_le(5n, names) == True{} : Bool}:
   match t:
     case Rn.Tb{rows, heads, dense, d, v, el, en, hd, he, fr, fh, fd, ok, lk, hv, de, cv, bl, ls, l1, m1, ms}:
-      four(names, K.le.trans(12n, List.length(&2, Mg.Name, Con{Nil{}, Kt.Kt.names()}), P.Pow(names), {==}, ms))
+      five(names, ms)
 
 def first_no(+rows: Nat, +book: Nat, +names: Nat, +n: Da.NM, z: {Ov.NM.room(n) == 0 : U32}, p: Da.PairOf<C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1)))>) -> Ov.Over<C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), Da.na(n), names)>:
   match p:
@@ -256,7 +258,7 @@ def first_tk(+rows: Nat, +book: Nat, +names: Nat, +hr: {Nat.is_le(rows, 24n) == 
       Rt.Tk.over{first_no(rows, book, names, n, z, Da.pair_of(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1)))))}
     case Rf.First.on{+n, +l, e, +tb}:
       %Equal.sym(R.Names, ns, Da.na(n), e) : Rt.Tk<Some{Nil{}}, C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), _, names), rows, names, None{}>
-      first_on(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), rows, names, n, l, tb, Rk.begin(rows, book, names, hr, hb, hs, hn, four_tb(names, n, l, tb)))
+      first_on(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), rows, names, n, l, tb, Rk.begin(rows, book, names, hr, hb, hs, hn, five_tb(names, n, l, tb)))
 
 def places_18(rows: Nat, +k: Nat) -> {C.Places.of(rows, k) == k : Nat}:
   match rows:

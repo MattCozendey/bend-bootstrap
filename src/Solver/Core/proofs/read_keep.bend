@@ -105,6 +105,6 @@ def freeze(
 
 def begin(
   +rows: Nat, +book: Nat, +names: Nat, +hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool},
-  hn: {Nat.is_le(names, 24n) == True{} : Bool}, +h4: {Nat.is_le(4n, names) == True{} : Bool}
+  hn: {Nat.is_le(names, 24n) == True{} : Bool}, +h4: {Nat.is_le(5n, names) == True{} : Bool}
 ) -> Rr.Begun<rows, names, C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1)))>:
   Rb.begin(rows, book, names, hr, hb, hs, hn, h4)
