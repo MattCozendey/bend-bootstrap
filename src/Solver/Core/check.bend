@@ -13,9 +13,9 @@ import ./conv.bend as C
 # Types
 # -----
 
-# a term, and the values of its variables
+# the type of the variable v: a term, and the values of its variables
 type Ty is Data:
-  Ty{t: U32, e: List<&2, U32>}
+  Ty{v: U32, t: U32, e: List<&2, U32>}
 
 # the binders around a term: how many there are, the value and the type of each variable, the
 # innermost first. The value is a free variable, or one with a value
@@ -41,7 +41,7 @@ type Got is Type:
   Got{s: S.St, t: U32, e: List<&2, U32>}
 
 type Fun is Type:
-  # q: 3 when the type is no ∀
+  # q: 4, no quantity of a row, when the type is no ∀
   Fun{s: S.St, q: U32, d: U32, e: List<&2, U32>, k: Cod}
 
 type Want is Type:
@@ -138,7 +138,7 @@ def Fun.if(is_all: Bool, s: S.St, t: U32, e: List<&2, U32>) -> Fun:
     case True{}:
       Fun.view(S.Row.view(s, t), e)
     case False{}:
-      Fun{s, 3, S.RFL(), Nil{}, Cod.at{False{}, S.RFL(), Nil{}}}
+      Fun{s, 4, S.RFL(), Nil{}, Cod.at{False{}, S.RFL(), Nil{}}}
 
 def Fun.got(g: Got) -> Fun:
   match g:
@@ -253,13 +253,14 @@ def Ex.of(t: U32) -> Ex:
 def Cx.bind(c: Cx, t: U32, e: List<&2, U32>) -> Cx:
   match c:
     case Cx{+l, vs, ts}:
-      Cx{U32.inc(l), Con{S.Ref.free(l), vs}, Con{Ty{t, e}, ts}}
+      +v = S.Ref.free(l)
+      Cx{U32.inc(l), Con{v, vs}, Con{Ty{v, t, e}, ts}}
 
 # the same with the value x
-def Cx.let(c: Cx, x: U32, t: U32, e: List<&2, U32>) -> Cx:
+def Cx.let(c: Cx, +x: U32, t: U32, e: List<&2, U32>) -> Cx:
   match c:
     case Cx{l, vs, ts}:
-      Cx{U32.inc(l), Con{x, vs}, Con{Ty{t, e}, ts}}
+      Cx{U32.inc(l), Con{x, vs}, Con{Ty{x, t, e}, ts}}
 
 def Cx.e(c: Cx) -> List<&2, U32>:
   match c:
@@ -286,7 +287,7 @@ def Cx.inst(s: S.St, c: Cx, t: U32) -> S.St & U32:
 def Types.get.go(ts: List<&2, Ty>, z: Bool, +i: U32) -> Ty:
   match ts z:
     case Nil{} _:
-      Ty{0, Nil{}}
+      Ty{0, 0, Nil{}}
     case Con{t, _} True{}:
       t
     case Con{_, rest} False{}:
@@ -298,14 +299,27 @@ def Types.get(ts: List<&2, Ty>, +i: U32) -> Ty:
 
 def Job.type(s: S.St, t: Ty) -> Job:
   match t:
-    case Ty{t, e}:
+    case Ty{_, t, e}:
       Job.done{s, t, e}
 
-# the type of the variable of the level v
-def Job.level(s: S.St, c: Cx, v: U32) -> Job:
+def Job.same.if(same: Bool, s: S.St, t: U32, e: List<&2, U32>) -> Job:
+  match same:
+    case True{}:
+      Job.done{s, t, e}
+    case False{}:
+      Job.no(s)
+
+def Job.same(s: S.St, y: Ty, x: U32) -> Job:
+  match y:
+    case Ty{v, t, e}:
+      Job.same.if(U32.is_eq(v, x), s, t, e)
+
+# the type of the variable x, which is of the level i. Another variable of that level, of a context that is
+# past, has none
+def Job.level(s: S.St, c: Cx, i: U32, x: U32) -> Job:
   match c:
     case Cx{l, _, ts}:
-      Job.type(s, Types.get(ts, U32.sub(l, U32.inc(v))))
+      Job.same(s, Types.get(ts, U32.sub(l, U32.inc(i))), x)
 
 def Job.index(s: S.St, c: Cx, i: U32) -> Job:
   match c:
@@ -318,14 +332,14 @@ def Infer.def(g: E.Got) -> Job:
       Job.done{s, x, Nil{}}
 
 # t of the kind k has a row
-def Infer.row(k: Nat, v: S.View, +c: Cx) -> Job:
+def Infer.row(k: Nat, v: S.View, +c: Cx, t0: U32) -> Job:
   match k v:
     case 1n S.View{s, m, f, x, _}:
       Job.call{s, c, S.Quan.of(m), f, x}
     case 2n S.View{s, m, f, x, _}:
       Job.call{s, c, S.Quan.of(m), f, x}
     case 4n S.View{s, _, l, _, _}:
-      Job.level(s, c, l)
+      Job.level(s, c, l, t0)
     case 5n S.View{s, _, x, +t, _}:
       +e = Cx.e(c)
       Job.give{s, c, t, Ex.of(S.T1()), c, x, Ex.ty{t, e}, t, e}
@@ -349,7 +363,7 @@ def Infer.go(k: Nat, s: S.St, +t: U32, +c: Cx) -> Job:
     case 3n:
       Infer.def(E.Def.type(s, S.Ref.at(t)))
     case 16n:
-      Job.level(s, c, S.Ref.at(t))
+      Job.level(s, c, S.Ref.at(t), t)
     # K.ENU
     case 20n:
       Job.done{s, S.T2(), Nil{}}
@@ -364,7 +378,7 @@ def Infer.go(k: Nat, s: S.St, +t: U32, +c: Cx) -> Job:
     case 22n:
       Job.no(s)
     case k:
-      Infer.row(k, S.Row.view(s, t), c)
+      Infer.row(k, S.Row.view(s, t), c, t)
 
 def Infer.if(over: Bool, s: S.St, c: Cx, +t: U32) -> Job:
   match over:
@@ -384,7 +398,7 @@ def Infer.of(r: S.St & Bool, +c: Cx, t: U32) -> Job:
 # Whether a term has a type
 # -------------------------
 
-# fields of the type of a pair, or of a λ-match on one. q: 3 when the type is no Σ
+# fields of the type of a pair, or of a λ-match on one. q: 4, no quantity of a row, when the type is no Σ
 type Sig is Type:
   Sig{s: S.St, q: U32, named: Bool, a: U32, b: U32, e: List<&2, U32>}
 
@@ -398,7 +412,7 @@ def Sig.if(is_sig: Bool, s: S.St, t: U32, e: List<&2, U32>) -> Sig:
     case True{}:
       Sig.view(S.Row.view(s, t), e)
     case False{}:
-      Sig{s, 3, False{}, S.RFL(), S.RFL(), Nil{}}
+      Sig{s, 4, False{}, S.RFL(), S.RFL(), Nil{}}
 
 def Sig.of(g: Got) -> Sig:
   match g:
@@ -418,7 +432,7 @@ def Job.bind.if(asks: Bool, s: S.St, c: Cx, d: U32, e: List<&2, U32>, c2: Cx, t:
       Job.check{s, c2, t, y}
 
 def Job.bind(s: S.St, q: U32, c: Cx, +d: U32, e: List<&2, U32>, c2: Cx, t: U32, y: Ex) -> Job:
-  Job.bind.if(Bool.and(U32.is_eq(q, 2), Bool.not(S.Ref.is(d, S.K.ENU()))), s, c, d, e, c2, t, y)
+  Job.bind.if(Bool.and(U32.is_gt(q, 1), Bool.not(S.Ref.is(d, S.K.ENU()))), s, c, d, e, c2, t, y)
 
 def Quan.is_live(+q: U32) -> Bool:
   Bool.and(U32.is_gt(q, 0), U32.is_lt(q, 3))
@@ -728,20 +742,28 @@ def Elim.at(r: S.St & U32, c: Cx, f: U32, q: U32, d: U32, e: List<&2, U32>) -> J
   (s, +p) = r
   Job.check{s, c, f, Ex.fun{q, d, e, Cod.at{Bool.not(S.Ref.is_closed(p)), p, Nil{}}}}
 
-def Elim.type(y: Ty, r: S.St & U32, c: Cx, f: U32, q: U32) -> Job:
-  match y:
-    case Ty{d, e}:
+def Elim.if(same: Bool, r: S.St & U32, c: Cx, f: U32, q: U32, d: U32, e: List<&2, U32>) -> Job:
+  match same r:
+    case True{} r:
       Elim.at(r, c, f, q, d, e)
+    case False{} r:
+      (s, _) = r
+      Job.no(s)
+
+def Elim.type(y: Ty, r: S.St & U32, c: Cx, f: U32, q: U32, v: U32) -> Job:
+  match y:
+    case Ty{x, d, e}:
+      Elim.if(U32.is_eq(x, v), r, c, f, q, d, e)
 
 def Elim.pick(r: S.St & U32, v: U32) -> S.St & U32:
   (s, t) = r
   E.Pick.of(s, t, v, 4294967295)
 
 # v: the variable, and i: its index
-def Elim.go(s: S.St, c: Cx, f: U32, q: U32, v: U32, +i: U32, y: Ex) -> Job:
+def Elim.go(s: S.St, c: Cx, f: U32, q: U32, +v: U32, +i: U32, y: Ex) -> Job:
   match c:
     case Cx{+l, +vs, +ts}:
-      Elim.type(Types.get(ts, i), Elim.pick(Real.term(s, l, y), v), Cx{l, vs, ts}, f, q)
+      Elim.type(Types.get(ts, i), Elim.pick(Real.term(s, l, y), v), Cx{l, vs, ts}, f, q, v)
 
 def Cx.nth(c: Cx, i: U32) -> U32:
   E.Env.get(Cx.e(c), i)
