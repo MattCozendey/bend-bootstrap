@@ -331,10 +331,10 @@ def with_full(-T: Data, +d: Nat, +a: Ar.Tree<T>, +i: U32, -v: T, f: Full(T, d, a
   put_full(T, d, a, n, Wrap(n, i), v, First(n, Wrap(n, i)), f)
 
 # what holds of each element holds of the one at i, and still holds after a write of one more
-def at_all(-T: Data, -P: T -> Data, +a: Ar.Tree<T>, +i: U32, p: Ar.All(T, P, a)) -> P(At(T, a, i)):
+def at_all(-T: Data, -P: T -> Data, +a: Ar.Tree<T>, +i: U32, p: Ar.All<T, P, a>) -> P(At(T, a, i)):
   +n = Size(T, a)
-  Ar.look_all(T, P, a, n, Wrap(n, i), First(n, Wrap(n, i)), p)
+  Ar.look_all(T, P, a, p, n, Wrap(n, i), First(n, Wrap(n, i)))
 
-def with_all(-T: Data, -P: T -> Data, +a: Ar.Tree<T>, +i: U32, -v: T, p: Ar.All(T, P, a), pv: P(v)) -> Ar.All(T, P, With(T, a, i, v)):
+def with_all(-T: Data, -P: T -> Data, +a: Ar.Tree<T>, +i: U32, +v: T, p: Ar.All<T, P, a>, pv: P(v)) -> Ar.All<T, P, With(T, a, i, v)>:
   +n = Size(T, a)
-  Ar.put_all(T, P, a, n, Wrap(n, i), v, First(n, Wrap(n, i)), p, pv)
+  Ar.put_all(T, P, a, p, n, Wrap(n, i), v, First(n, Wrap(n, i)), pv)
