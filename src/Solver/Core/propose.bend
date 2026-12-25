@@ -557,41 +557,59 @@ def Bodies.got(x: Got, ns: R.Names, names: Nat) -> List<&2, Bk.Term>:
     case Got{K.Q{s, _}, _, says, v, _, _, _, _}:
       Bodies.of(U32.is_eq(U32.and(says, 1), 1), s, v, ns, names)
 
+# whether the type t ends in an equation or in a type with no value: any body for it is as good as another one. A
+# body for a program may fit its type and break the laws about it
+def Is.law(n: Nat, q: K.Q, +t: U32, +l: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, 0)
+    case 1n+p:
+      K.On(K.Q & U32, K.Q.weak(q, t), q => +w =>
+      K.If(K.Q & U32, S.Ref.is(w, S.K.ALL()), q,
+        q => K.Row(K.Q & U32, q, w, q => _ => _ => +b => _ =>
+        K.On(K.Q & U32, K.Q.inst(q, b, Con{S.Ref.free(l), Nil{}}), q => +r =>
+        Is.law(p, q, r, U32.inc(l)))),
+        q => (q, Bool.pick(U32, Bool.or(S.Ref.is(w, S.K.EQL()), U32.is_eq(w, S.EMPTY())), 1, 0))))
+
+# the steps to see that a hole is a law
+def LOOK() -> U32:
+  256
+
+# the hole is opaque only as a head: its body may not unfold the opaque defs
+def Bodies.law(r: K.Q & U32, uses: Array<U32>, k: U32, i: U32, ty: U32, ns: R.Names, names: Nat, steps: U32) -> List<&2, Bk.Term>:
+  match r:
+    case (_, 0):
+      Nil{}
+    case (K.Q{s, m}, _):
+      Bodies.got(Search.def(s, m, uses, k, i, ty, 0, U32.sub(steps, LOOK())), ns, names)
+
 def Bodies.def(x: C.Found, m: Array<U32>, uses: Array<U32>, k: U32, ns: R.Names, names: Nat, steps: U32) -> List<&2, Bk.Term>:
   match x:
-    case C.Found{s, S.Def{i, ty, _, f}}:
-      Bodies.got(Search.def(s, m, uses, k, i, ty, f, steps), ns, names)
+    case C.Found{s, S.Def{i, +ty, _, _}}:
+      Bodies.law(Is.law(64n, K.Q{C.St.begin(s, False{}, LOOK()), m}, ty, 0), uses, k, i, ty, ns, names, steps)
 
 def Bodies.at(r: Array<U32> & U32, q: K.Q, uses: Array<U32>, ns: R.Names, names: Nat, steps: U32) -> List<&2, Bk.Term>:
   match r q:
     case (_, +k) K.Q{s, m}:
       Bodies.def(C.Def.of(s, k), m, uses, k, ns, names, steps)
 
-def Bodies.order(x: Order, uses: Array<U32>, ns: R.Names, names: Nat, steps: U32) -> List<&2, Bk.Term>:
+def Bodies.order(x: Order, at: U32, uses: Array<U32>, ns: R.Names, names: Nat, steps: U32) -> List<&2, Bk.Term>:
   match x:
     case Order{q, order}:
-      Bodies.at(Array.get(U32, order, 0), q, uses, ns, names, steps)
+      Bodies.at(Array.get(U32, order, at), q, uses, ns, names, steps)
 
-# for the def that was read first, in a book that is whole
-def Bodies.core(c: C.Core, names: Nat, steps: U32) -> List<&2, Bk.Term>:
+# for the def with so many defs after it, in a book that is whole
+def Bodies.core(c: C.Core, at: U32, names: Nat, steps: U32) -> List<&2, Bk.Term>:
   match c:
     case C.Core{R.Reader{s, ns, _, order, count, _}, uses, _, _, True{}, _, _, _}:
-      Bodies.order(Order.new(s, order, count), uses, ns, names, steps)
+      Bodies.order(Order.new(s, order, count), at, uses, ns, names, steps)
     case _:
       Nil{}
 
-def Bodies.sized(+z: Size, ds: List<&2, Bk.Def>, +steps: U32) -> List<&2, Bk.Term>:
+def Bodies.sized(+z: Size, ds: List<&2, Bk.Def>, at: U32, +steps: U32) -> List<&2, Bk.Term>:
   match z:
     case Size{nodes, letters, +names}:
-      Bodies.core(C.Core.freeze(Core.fill(Core.sized(Size{nodes, letters, names}, steps), ds)), Bits(32n, U32.add(names, 64), 0n), steps)
-
-# ds: the last def first, which is the hole
-def Bodies.book(+ds: List<&2, Bk.Def>, steps: U32) -> List<&2, Bk.Term>:
-  match ds:
-    case Nil{}:
-      Nil{}
-    case Con{d, rest}:
-      Bodies.sized(Size.defs(ds, Size{0, 0, 0}), ds, steps)
+      Bodies.core(C.Core.freeze(Core.fill(Core.sized(Size{nodes, letters, names}, steps), ds)), at, Bits(32n, U32.add(names, 64), 0n), steps)
 
 def Name.is(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
   match a b:
@@ -602,20 +620,31 @@ def Name.is(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
     case _ _:
       False{}
 
-# the defs up to the one of the name k, the last one first. found: the first one of acc is it
-def Defs.to(ds: List<&2, Bk.Def>, found: Bool, +k: List<&2, Word(8n)>, acc: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+# how many defs are before the one of the name k, the last one first, and whether there is one
+def Defs.at(ds: List<&2, Bk.Def>, found: Bool, +k: List<&2, Word(8n)>, i: U32) -> Maybe<U32>:
   match ds found:
     case _ True{}:
-      acc
+      Some{U32.sub(i, 1)}
     case Nil{} False{}:
+      None{}
+    case Con{Bk.Def{k2, _, _, _}, rest} False{}:
+      Defs.at(rest, Name.is(k2, k), k, U32.inc(i))
+
+def Bodies.found(at: Maybe<U32>, +ds: List<&2, Bk.Def>, steps: U32) -> List<&2, Bk.Term>:
+  match at:
+    case None{}:
       Nil{}
-    case Con{Bk.Def{+k2, T, v, o}, rest} False{}:
-      Defs.to(rest, Name.is(k2, k), k, Con{Bk.Def{k2, T, v, o}, acc})
+    case Some{at}:
+      Bodies.sized(Size.defs(ds, Size{0, 0, 0}), ds, at, steps)
+
+# ds: the last def first
+def Bodies.book(+ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>, steps: U32) -> List<&2, Bk.Term>:
+  Bodies.found(Defs.at(ds, False{}, k, 0), ds, steps)
 
 # the steps of a turn
 def Propose.steps(turn: U32) -> U32:
   U32.shln(1024, U32.to_nat(U32.min(turn, 10)))
 
-# bodies for the hole k of the book ds, the best one first. They name nothing that stands after k
+# bodies for the hole k of the book ds, the best one first. The laws that they use stand before k
 def Propose(ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>, turn: U32) -> List<&2, Bk.Term>:
-  Bodies.book(Defs.to(ds, False{}, k, Nil{}), Propose.steps(turn))
+  Bodies.book(List.reverse(&2, Bk.Def, ds), k, Propose.steps(turn))
