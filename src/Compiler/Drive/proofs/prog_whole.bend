@@ -444,6 +444,15 @@ def code.ok(c: Fl.Code, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat
     case Fl.Code.test{_, _, _, +x, +y}:
       (i, j) = h
       two.ok(H.Code.in(x, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(y, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Fs.Code.jumps(x, All.blocks(st, hs, n, ds)), Fs.Code.jumps(y, All.blocks(st, hs, n, ds)), w, z => code.ok(x, st, hs, n, ds, s, k, g, has, names, i, z), z => code.ok(y, st, hs, n, ds, s, k, g, has, names, j, z))
+    case Fl.Code.len{+a, +x, +y}:
+      (i, j) = h
+      two.ok(H.Code.in(x, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(y, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Fs.Code.jumps(x, All.blocks(st, hs, n, ds)), Fs.Code.jumps(y, All.blocks(st, hs, n, ds)), K.and.r(H.Atom.in(a, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Bool.and(H.Code.in(x, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(y, Bd.Defs.of(ds), Parts.of(hs, n, ds))), w), z => code.ok(x, st, hs, n, ds, s, k, g, has, names, i, z), z => code.ok(y, st, hs, n, ds, s, k, g, has, names, j, z))
+    case Fl.Code.at{+a, _, _, +x, +y}:
+      (i, j) = h
+      two.ok(H.Code.in(x, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(y, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Fs.Code.jumps(x, All.blocks(st, hs, n, ds)), Fs.Code.jumps(y, All.blocks(st, hs, n, ds)), K.and.r(H.Atom.in(a, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Bool.and(H.Code.in(x, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(y, Bd.Defs.of(ds), Parts.of(hs, n, ds))), w), z => code.ok(x, st, hs, n, ds, s, k, g, has, names, i, z), z => code.ok(y, st, hs, n, ds, s, k, g, has, names, j, z))
+    case Fl.Code.put{+a, _, _, +v, +x, +y}:
+      (i, j) = h
+      two.ok(H.Code.in(x, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(y, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Fs.Code.jumps(x, All.blocks(st, hs, n, ds)), Fs.Code.jumps(y, All.blocks(st, hs, n, ds)), K.and.r(H.Atom.in(v, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Bool.and(H.Code.in(x, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(y, Bd.Defs.of(ds), Parts.of(hs, n, ds))), K.and.r(H.Atom.in(a, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Bool.and(H.Atom.in(v, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Bool.and(H.Code.in(x, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(y, Bd.Defs.of(ds), Parts.of(hs, n, ds)))), w)), z => code.ok(x, st, hs, n, ds, s, k, g, has, names, i, z), z => code.ok(y, st, hs, n, ds, s, k, g, has, names, j, z))
     case Fl.Code.arm{+a, _, _, +x, +l, +y}:
       (i, (o, j)) = h
       arm.ok(H.Code.in(x, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(l, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(y, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Fs.Code.jumps(x, All.blocks(st, hs, n, ds)), Fs.Code.jumps(l, All.blocks(st, hs, n, ds)), Fs.Code.jumps(y, All.blocks(st, hs, n, ds)), K.and.r(H.Atom.in(a, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Bool.and(H.Code.in(x, Bd.Defs.of(ds), Parts.of(hs, n, ds)), Bool.and(H.Code.in(l, Bd.Defs.of(ds), Parts.of(hs, n, ds)), H.Code.in(y, Bd.Defs.of(ds), Parts.of(hs, n, ds)))), w), z => code.ok(x, st, hs, n, ds, s, k, g, has, names, i, z), z => code.ok(l, st, hs, n, ds, s, k, g, has, names, o, z), z => code.ok(y, st, hs, n, ds, s, k, g, has, names, j, z))

@@ -121,6 +121,8 @@ def Quick(xs: List<&2, Em.Instr>) -> Nat:
       5n+Nat.add(Sc.High.size(hi), Quick(rest))
     case Con{Em.Instr.call{u}, rest}:
       1n+Nat.add(Lk.Uleb.room(u), Quick(rest))
+    case Con{Em.Instr.br{u}, rest}:
+      1n+Nat.add(Lk.Uleb.room(u), Quick(rest))
     case Con{Em.Instr.jump{f}, rest}:
       1n+Nat.add(Sc.Fn.size(f), Quick(rest))
     case Con{Em.Instr.goto{y}, rest}:
@@ -132,6 +134,8 @@ def Quick(xs: List<&2, Em.Instr>) -> Nat:
     case Con{Em.Instr.lab{_}, rest}:
       5n+Nat.add(Sc.High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), Quick(rest))
     case Con{Em.Instr.when{a}, rest}:
+      2n+Nat.add(Quick(a), 1n+Quick(rest))
+    case Con{Em.Instr.loop{a}, rest}:
       2n+Nat.add(Quick(a), 1n+Quick(rest))
     case Con{Em.Instr.load8{}, rest}:
       3n+Quick(rest)
@@ -195,6 +199,9 @@ def quick(xs: List<&2, Em.Instr>) -> {Quick(xs) == Sc.Code.size(xs) : Nat}:
     case Con{Em.Instr.call{+u}, +rest}:
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(u), _) == Sc.Code.size(Con{Em.Instr.call{u}, rest}) : Nat}
       {==}
+    case Con{Em.Instr.br{+u}, +rest}:
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(u), _) == Sc.Code.size(Con{Em.Instr.br{u}, rest}) : Nat}
+      {==}
     case Con{Em.Instr.jump{+f}, +rest}:
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Sc.Fn.size(f), _) == Sc.Code.size(Con{Em.Instr.jump{f}, rest}) : Nat}
       {==}
@@ -213,6 +220,10 @@ def quick(xs: List<&2, Em.Instr>) -> {Quick(xs) == Sc.Code.size(xs) : Nat}:
     case Con{Em.Instr.when{+a}, +rest}:
       %Equal.sym(Nat, Quick(a), Sc.Code.size(a), quick(a)) : {2n+Nat.add(_, 1n+Quick(rest)) == Sc.Code.size(Con{Em.Instr.when{a}, rest}) : Nat}
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Sc.Code.size(a), 1n+_) == Sc.Code.size(Con{Em.Instr.when{a}, rest}) : Nat}
+      {==}
+    case Con{Em.Instr.loop{+a}, +rest}:
+      %Equal.sym(Nat, Quick(a), Sc.Code.size(a), quick(a)) : {2n+Nat.add(_, 1n+Quick(rest)) == Sc.Code.size(Con{Em.Instr.loop{a}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Sc.Code.size(a), 1n+_) == Sc.Code.size(Con{Em.Instr.loop{a}, rest}) : Nat}
       {==}
     case Con{Em.Instr.load8{}, +rest}:
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {3n+_ == Sc.Code.size(Con{Em.Instr.load8{}, rest}) : Nat}

@@ -37,6 +37,8 @@ def Only(ps: List<&2, Em.Instr>, +xs: N.Keys()) -> Data:
       K.P2(Only(a, xs), K.P2(Only(b, xs), Only(rest, xs)))
     case Con{Em.Instr.when{a}, rest}:
       K.P2(Only(a, xs), Only(rest, xs))
+    case Con{Em.Instr.loop{a}, rest}:
+      K.P2(Only(a, xs), Only(rest, xs))
     case Con{_, rest}:
       Only(rest, xs)
 
@@ -126,6 +128,8 @@ def toks.only(ps: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +xs: N.Keys(), h: O
       toks.only(rest, ts, xs, h, g)
     case Con{Em.Instr.call{_}, +rest}:
       toks.only(rest, ts, xs, h, g)
+    case Con{Em.Instr.br{_}, +rest}:
+      toks.only(rest, ts, xs, h, g)
     case Con{Em.Instr.jump{+f}, +rest}:
       jump.only(f, Tk.toks(rest, ts), xs, toks.only(rest, ts, xs, h, g))
     case Con{Em.Instr.goto{_}, +rest}:
@@ -136,6 +140,9 @@ def toks.only(ps: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +xs: N.Keys(), h: O
       +t2 = Tk.B(11, Tk.toks(rest, ts))
       toks.only(a, Tk.B(5, Tk.toks(b, t2)), xs, i, toks.only(b, t2, xs, j, toks.only(rest, ts, xs, k, g)))
     case Con{Em.Instr.when{+a}, +rest}:
+      (i, k) = h
+      toks.only(a, Tk.B(11, Tk.toks(rest, ts)), xs, i, toks.only(rest, ts, xs, k, g))
+    case Con{Em.Instr.loop{+a}, +rest}:
       (i, k) = h
       toks.only(a, Tk.B(11, Tk.toks(rest, ts)), xs, i, toks.only(rest, ts, xs, k, g))
     case Con{Em.Instr.flat_grow{}, +rest}:

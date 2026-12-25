@@ -107,9 +107,9 @@ def locals.ok(ls: Maybe<&2, U32>, -n: U32) -> {Vd.Wasm.valid.is_vals_ok(n, F.Loc
 
 # the code xs, in k locals of the width w, gives a word of that width
 def Code.valid(+xs: List<&2, C.As>, +n: V.Cn, +w: Bool, k: Nat) -> Bool:
-  T.Ends.one(T.As.typed(xs, n, w, Nil{}), w) && T.As.seen(xs, n, k)
+  T.Ends.one(T.As.typed(xs, n, w, [[It.Width.type(w)]], Nil{}), w) && T.As.seen(xs, n, k)
 
-def code.end(r: Maybe<&2, T.Out>, +xs: List<&2, C.As>, +n: V.Cn, w: Bool, -c: Vd.Wasm.Ctx, +k: Nat, h: {T.Ends.one(r, w) == True{} : Bool}, +hs: {T.As.seen(xs, n, k) == True{} : Bool}, +e: {T.As.typed(xs, n, w, Nil{}) == r : Maybe<&2, T.Out>}) ->
+def code.end(r: Maybe<&2, T.Out>, +xs: List<&2, C.As>, +n: V.Cn, w: Bool, -c: Vd.Wasm.Ctx, +k: Nat, h: {T.Ends.one(r, w) == True{} : Bool}, +hs: {T.As.seen(xs, n, k) == True{} : Bool}, +e: {T.As.typed(xs, n, w, [[It.Width.type(w)]], Nil{}) == r : Maybe<&2, T.Out>}) ->
   {Vd.Wasm.valid.is_end(c, V.go(C.As.code(xs, Nil{}), n, w, [[It.Width.type(w)]], V.St(w, Nil{}, k)), [It.Width.type(w)]) == True{} : Bool}:
   match r w:
     case Some{T.Out.live{Con{True{}, Nil{}}}} True{}:
@@ -177,7 +177,7 @@ def fn.of(+n: V.Cn, +p: Nat, +w: Bool, +ls: Maybe<&2, U32>, +xs: List<&2, C.As>,
     {Vd.Wasm.valid.is_end(Outer(n), Vd.Wasm.valid.go(C.As.code(xs, Nil{}), Vd.Wasm.Ctx.func(Outer(n), rs), Vd.Wasm.Stack{[], False{}, _}), rs) == True{} : Bool}
   %Equal.sym(Vd.Wasm.Ctx, Vd.Wasm.Ctx.func(Outer(n), rs), V.Cx(n, w, [rs]), outer.func(n, w)) :
     {Vd.Wasm.valid.is_end(Outer(n), Vd.Wasm.valid.go(C.As.code(xs, Nil{}), _, Vd.Wasm.Stack{[], False{}, V.Ls(w, k)}), rs) == True{} : Bool}
-  code.end(T.As.typed(xs, n, w, Nil{}), xs, n, w, Outer(n), k, K.and.l(T.Ends.one(T.As.typed(xs, n, w, Nil{}), w), T.As.seen(xs, n, k), hc), K.and.r(T.Ends.one(T.As.typed(xs, n, w, Nil{}), w), T.As.seen(xs, n, k), hc), {==})
+  code.end(T.As.typed(xs, n, w, [[It.Width.type(w)]], Nil{}), xs, n, w, Outer(n), k, K.and.l(T.Ends.one(T.As.typed(xs, n, w, [[It.Width.type(w)]], Nil{}), w), T.As.seen(xs, n, k), hc), K.and.r(T.Ends.one(T.As.typed(xs, n, w, [[It.Width.type(w)]], Nil{}), w), T.As.seen(xs, n, k), hc), {==})
 
 def fn.sig(s: Maybe<&2, It.Ty>, +n: V.Cn, +ls: Maybe<&2, U32>, +xs: List<&2, C.As>, +h: {Sig.valid(s, ls, xs, n) == True{} : Bool}) ->
   {Vd.Wasm.valid.is_func.of(Outer(n), V.Type.of(s), F.Locals.types(ls), C.As.code(xs, Nil{})) == True{} : Bool}:
@@ -302,6 +302,10 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.if{a, b}], Nil{})) == True{} : Bool}, h)
     case C.As.when{+a}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.when{a}], Nil{})) == True{} : Bool}, h)
+    case C.As.loop{+a}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.loop{a}], Nil{})) == True{} : Bool}, h)
+    case C.As.br{+d}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.br{d}], Nil{})) == True{} : Bool}, h)
 
 def globals(gs: List<&2, List<&2, C.As>>, +c: Vd.Wasm.Ctx, +hs: List<&2, Sx.Wasm.Globaltype>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.is_globals(It.Gls.globals(gs), c, hs) == True{} : Bool}:
   match gs:
@@ -599,6 +603,10 @@ def const.refs(x: C.As, -r: List<&2, U32>, h: {As.is_const(x) == True{} : Bool})
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.if{a, b}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.when{+a}:
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.when{a}], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.loop{+a}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.loop{a}], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.br{+d}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.br{d}], Nil{}), r) == r : List<&2, U32>}, h)
 
 def global.refs(gs: List<&2, List<&2, C.As>>, +r: List<&2, U32>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), r) == r : List<&2, U32>}:
   match gs:

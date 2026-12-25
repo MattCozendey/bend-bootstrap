@@ -13,6 +13,7 @@ import ../../Naive/proofs/lin.bend as Li
 import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -313,13 +314,35 @@ def if.use(ok: Bool, -t: Unit -> Dr.Tpl, -G: Maybe<&2, Dr.Tpl> -> Type, +b: Bool
     case False{}:
       no
 
-# LEMMA: what the optimizer says of a call that is a round of a loop
+# the block for calls of the def k by another def
+def copy.use(js: Maybe<&2, Dr.Kinds()>, +own: Bool, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ss: List<&2, Dr.Sym>, +t: Dr.Tab, -G: Maybe<&2, Dr.Tpl> -> Type, no: G(None{}), yes: @+ks: Dr.Kinds() -> @b: R.True(Dr.Syms.are(ks, ss, t)) -> G(Some{Dr.Loop.tpl(k, ds, ks)})) -> G(Dr.Loop.copy(js, own, k, ds, ss, t)):
+  match js:
+    case Some{+ks}:
+      if.use(Dr.Bool.all(Bool.not(own), u => Dr.Syms.are(ks, ss, t)), u => Dr.Loop.tpl(k, ds, ks), G, Dr.Bool.all(Bool.not(own), u => Dr.Syms.are(ks, ss, t)), {==}, no,
+        b => yes(ks)(Q.all.r(Bool.not(own), u => Dr.Syms.are(ks, ss, t), b)))
+    case None{}:
+      no
+
+def or.use(ok: Bool, +js: Maybe<&2, Dr.Kinds()>, +own: Bool, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ks: Dr.Kinds(), +ss: List<&2, Dr.Sym>, +t: Dr.Tab, -G: Maybe<&2, Dr.Tpl> -> Type, e: {Dr.Bool.all(own, u => Dr.Syms.are(ks, ss, t)) == ok : Bool}, no: G(None{}),
+  yes: @+ks: Dr.Kinds() -> @b: R.True(Dr.Syms.are(ks, ss, t)) -> G(Some{Dr.Loop.tpl(k, ds, ks)})) -> G(Dr.Loop.or(Dr.Loop.if(ok, u => Dr.Loop.tpl(k, ds, ks)), u => Dr.Loop.copy(js, own, k, ds, ss, t))):
+  match ok:
+    case True{}:
+      yes(ks)(Q.all.r(own, u => Dr.Syms.are(ks, ss, t), e))
+    case False{}:
+      copy.use(js, own, k, ds, ss, t, G, no, yes)
+
+def round.use(l: Dr.Loop, +own: Bool, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ss: List<&2, Dr.Sym>, +t: Dr.Tab, -G: Maybe<&2, Dr.Tpl> -> Type, no: G(None{}), yes: @+ks: Dr.Kinds() -> @b: R.True(Dr.Syms.are(ks, ss, t)) -> G(Some{Dr.Loop.tpl(k, ds, ks)})) -> G(Dr.Loop.round(l, own, k, ds, ss, t)):
+  match l:
+    case Dr.Loop.at{+ks}:
+      or.use(Dr.Bool.all(own, u => Dr.Syms.are(ks, ss, t)), Fc.Copy.kinds(k), own, k, ds, ks, ss, t, G, {==}, no, yes)
+    case Dr.Loop.may{}:
+      copy.use(Fc.Copy.kinds(k), own, k, ds, ss, t, G, no, yes)
+    case Dr.Loop.no{}:
+      copy.use(Fc.Copy.kinds(k), own, k, ds, ss, t, G, no, yes)
+
+# LEMMA: what the optimizer says of a call that is a round of a loop, or that gets a copy: the
+# block is one of the def k, whichever def calls it
 def loop.use(cx: Dr.Ctx, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ss: List<&2, Dr.Sym>, +t: Dr.Tab, -G: Maybe<&2, Dr.Tpl> -> Type, no: G(None{}), yes: @+ks: Dr.Kinds() -> @b: R.True(Dr.Syms.are(ks, ss, t)) -> G(Some{Dr.Loop.tpl(k, ds, ks)})) -> G(Dr.Ctx.loop(cx, k, ds, ss, t)):
   match cx:
-    case Dr.Ctx{_, +d, Dr.Infos{_, Dr.Loop.at{+ks}}}:
-      if.use(Dr.Bool.all(Nm.Name.same(Cd.Def.name(d), k), u => Dr.Syms.are(ks, ss, t)), u => Dr.Loop.tpl(k, ds, ks), G, Dr.Bool.all(Nm.Name.same(Cd.Def.name(d), k), u => Dr.Syms.are(ks, ss, t)), {==}, no,
-        b => yes(ks)(Q.all.r(Nm.Name.same(Cd.Def.name(d), k), u => Dr.Syms.are(ks, ss, t), b)))
-    case Dr.Ctx{_, _, Dr.Infos{_, Dr.Loop.may{}}}:
-      no
-    case Dr.Ctx{_, _, Dr.Infos{_, Dr.Loop.no{}}}:
-      no
+    case Dr.Ctx{_, +d, Dr.Infos{_, l}}:
+      round.use(l, Nm.Name.same(Cd.Def.name(d), k), k, ds, ss, t, G, no, yes)

@@ -125,8 +125,8 @@ def Code.only(c: Fl.Code, +xs: N.Keys()) -> Data:
       K.P2(Atom.only(f, xs), Atom.only(p, xs))
     case Fl.Code.min{a, b}:
       K.P2(Atom.only(a, xs), Atom.only(b, xs))
-    case Fl.Code.jump{_, as}:
-      Atoms.only(as, xs)
+    case Fl.Code.jump{f, as}:
+      K.P2(E.Far(f), Atoms.only(as, xs))
     case Fl.Code.stuck{}:
       Unit
 
@@ -371,7 +371,7 @@ def app(+d: Bool, f: Nt.Exp, -x: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), hf: E.Exp.on
       app.any(d, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx}}, x, k, xs, hf, hx, hk)
 
 def eval(-e: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), +h: E.Exp.only(e, xs), +g: E.Exp.only(k, xs)) -> E.Ins.only(Sl.Ins.eval(e, k), xs):
-  (Unit{}, (h, (Unit{}, (give(e, k, xs, h, g), (Unit{}, (h, (Unit{}, ((exp.code(e, xs, h), (h, (g, Unit{}))), (h, (g, Unit{}))))))))))
+  (Unit{}, (h, (Unit{}, (give(e, k, xs, h, g), (Unit{}, (h, (Unit{}, ((exp.code(e, xs, h), (h, (g, Unit{}))), (Unit{}, (h, (g, Unit{})))))))))))
 
 def pair(-e: Nt.Exp, -c: Nt.Ins, -xs: N.Keys(), +h: E.Exp.only(e, xs), g: E.Ins.only(c, xs)) -> E.Ins.only(Sl.Ins.pair(e, c), xs):
   (Unit{}, (h, (Unit{}, (h, ((h, Unit{}), g)))))
@@ -689,12 +689,13 @@ def code(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat, -xs: N.Keys(), +h: Env.o
       app(d, Sl.Atom.exp(env, f), Sl.Atom.exp(env, x), k, xs, atom(env, f, xs, h, i), atom(env, x, xs, h, j), hk)
     case Fl.Code.apply{_, +f, +p}:
       (i, j) = g
-      (atom(env, f, xs, h, i), (atom(env, p, xs, h, j), (hk, Unit{})))
+      (Unit{}, (atom(env, f, xs, h, i), (atom(env, p, xs, h, j), (hk, Unit{}))))
     case Fl.Code.min{+a, +b}:
       (i, j) = g
       ((atom(env, a, xs, h, i), (atom(env, b, xs, h, j), Unit{})), (Unit{}, (Unit{}, (Unit{}, (Unit{}, give(Nt.Exp.loc{n}, k, xs, Unit{}, hk))))))
     case Fl.Code.jump{_, +as}:
-      append(Sl.Atom.exps(env, as), [k], xs, atoms(env, as, xs, h, g), (hk, Unit{}))
+      (i, j) = g
+      (i, append(Sl.Atom.exps(env, as), [k], xs, atoms(env, as, xs, h, j), (hk, Unit{})))
     case Fl.Code.stuck{}:
       Unit{}
 
@@ -707,7 +708,7 @@ def fun.of(m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +xs: N.Keys(), h: E.Ins.only(
       E.fun(f, n, c, xs, h)
     case 1n+(+p):
       +ls = {[Nt.Exp.imm{Nt.Wd.num{1n+p}}, Nt.Exp.imm{Nt.Wd.hdr{0n, f}}] : List<&2, Nt.Exp>}
-      E.fun.room(f, n, Nt.Reg.lim(), Nt.Reg.hp(), 1n+p, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.collect(n)}, Sl.Exp.locs(n, 0n, ls)}, c, xs, locs(n, 0n, ls, xs, (Unit{}, (Unit{}, Unit{}))), h)
+      E.fun.room(f, n, Nt.Reg.lim(), Nt.Reg.hp(), 1n+p, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.collect(n)}, Sl.Exp.locs(n, 0n, ls)}, c, xs, (Unit{}, locs(n, 0n, ls, xs, (Unit{}, (Unit{}, Unit{})))), h)
 
 def gen.fun(g: Sl.Gen, +f: Nt.Fn, +n: Nat, +xs: N.Keys(), h: Gen.only(g, xs)) -> O.Bodies.only([Em.Fun.put(Sl.Gen.fun(g, f, n))], xs):
   match g:

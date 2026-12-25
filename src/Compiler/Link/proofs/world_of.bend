@@ -121,12 +121,12 @@ def here(+f: Nt.Fn, +k: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Na
   +j = List.length(&2, Sl.Slot, ss)
   +lt = {Va.at.lt(ss, i, s, e) : {Nat.is_lt(i, j) == True{} : Bool}}
   +fi = {Su.number.fits(ss, i, s, h1, e) : {N.fits(32n, i) == True{} : Bool}}
-  +ht = {Va.types(w, gs, a, r, ns, n, h3) : Fi.Types(Ad.Cx{cn, n, Ad.Lim.none{}}, w)}
+  +ht = {Va.types(w, gs, a, r, ns, n, h3) : Fi.Types(Ad.Cx{cn, n, Ad.Lim.none{}, Nil{}}, w)}
   +fw = {K.p2.snd({Fi.Cn.ts(cn) == Mp.Types(w) : List<&2, It.Ty>}, {N.fits(32n, 2n+w) == True{} : Bool}, ht) : {N.fits(32n, 2n+w) == True{} : Bool}}
-  (Fu.fun(m, lim, bits, i, Em.Type.words(k), Wl.Body.ls(Em.Fun.put(d)), Wl.Code(d, n), k, fi, has(f, k, c, ss, n, i, e), Fi.type.at(Ad.Cx{cn, n, Ad.Lim.none{}}, w, k, ht, hk)),
+  (Fu.fun(m, lim, bits, i, Em.Type.words(k), Wl.Body.ls(Em.Fun.put(d)), Wl.Code(d, n), k, fi, has(f, k, c, ss, n, i, e), Fi.type.at(Ad.Cx{cn, n, Ad.Lim.none{}, Nil{}}, w, k, ht, hk)),
     ((Fu.entry(m, bits, Nil{}, 0n, In.Zero(), Nil{}, i, Su.count(w, ss, n, a, r, ns, h1), (%Equal.sym(Nat, List.length(&2, F.Fn, gs), j, Fn.fns.len(ss, n)) : {Nat.is_lt(i, _) == True{} : Bool}; lt : {Nat.is_lt(i, In.Mod.count(m)) == True{} : Bool})),
       number(f, n, N.fits.le(27n, i, j, K.lt.weak(i, j, lt), h1))),
-      (Ar.kinds(fs, w, gs, a, r, ns, lim, bits, k, fw, hk, h2), (v, (Bo.fits.sum(Cd.Ins.binds(c), 2n+k, 31n, Bo.few(c, k, Em.Type.words(k), cn, n, fs, ds, Nt.Fn.depth(f, ds), w, h5, v, size(ss, i, s, n, e, h4)), Bo.words.fit(k, hl)), lb)))))
+      (Ar.kinds(fs, w, gs, a, r, ns, lim, bits, k, fw, hk, h2), (v, (Bo.fits.sum(Cd.Ins.binds(c), 2n+k, 31n, Bo.few(f, c, k, cn, n, fs, ds, Nt.Fn.depth(f, ds), w, h5, v, size(ss, i, s, n, e, h4)), Bo.words.fit(k, hl)), lb)))))
 
 # all of them
 def world(gs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), +bits: List<&2, Bool>, +h: Of(fs, ds, ss, n, w, a, r, ns), hp: Sl.Placed(gs, ss, n),
@@ -167,6 +167,6 @@ def linked(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, -lim: Word(6
       (v1, _) = v
       +gs = Sl.Slots.fns(ss, n)
       +cn = Va.Cn(w, gs, a, r, ns)
-      +ht = {Va.types(w, gs, a, r, ns, n, h8) : Fi.Types(Ad.Cx{cn, n, Ad.Lim.none{}}, w)}
+      +ht = {Va.types(w, gs, a, r, ns, n, h8) : Fi.Types(Ad.Cx{cn, n, Ad.Lim.none{}, Nil{}}, w)}
       +o = {(h6, (h7, (h8, (N.fits.part(5n, 32n, F.len(F.Fns.bytes(gs, Nil{})), h9), (h1, (Va.cn.regs(w, gs, a, r, ns), (Va.placed(fs, w, ss, a, r, ns, n, ht, h2, h7, h6), (ht, h7)))))))) : Of(fs, ds, ss, n, w, a, r, ns)}
       world(fs, fs, ds, ss, n, w, a, r, ns, lim, bits, o, h2, v1, h7, lb)

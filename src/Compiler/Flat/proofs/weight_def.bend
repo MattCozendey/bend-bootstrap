@@ -28,6 +28,12 @@ import ./weight_place.bend as Pc
 import ./weight_spec.bend as Ws
 import ./weight_kit.bend as Kt
 import ./weight_term.bend as Te
+import ./names.bend as Na
+import ./bare_once.bend as Bo
+import ./few.bend as Fe
+import ./few_flat.bend as F
+import ./few_code.bend as C
+import ./few_select.bend as S
 # the proofs of the laws that are used here
 import ./weight_sides.bend as Q1
 import ./bytes_real.bend as Q2
@@ -216,12 +222,12 @@ def Fun(+ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +d
 def tree.sum(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, Nat.add(b, c)) == True{} : Bool}, g: {Nat.is_le(c, 330n) == True{} : Bool}) -> {Nat.is_le(a, Nat.add(b, 330n)) == True{} : Bool}:
   Li.lin([a, b, c], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{330n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{330n}}, {==}, (h, (g, {==})))
 
-# the load of the count is the same
-def load.same(+bs: List<&2, Fl.Block>) -> {Bs.Blocks.load(bs) == Load(bs) : Nat}:
-  {==}
+# the load of the count is the same for blocks without a loop
+def load.same(+bs: List<&2, Fl.Block>, h: Bo.Onces(bs)) -> {Bs.Blocks.load(bs) == Load(bs) : Nat}:
+  Equal.sym(Nat, Load(bs), Bs.Blocks.load(bs), Bo.load(bs, h))
 
-def load.fixed(+bs: List<&2, Fl.Block>, h: {Nat.is_le(Ws.Blocks.load(bs), 330n) == True{} : Bool}) -> {Nat.is_le(Bs.Blocks.load(bs), 330n) == True{} : Bool}:
-  %Equal.sym(Nat, Bs.Blocks.load(bs), Ws.Blocks.load(bs), load.same(bs)) : {Nat.is_le(_, 330n) == True{} : Bool}
+def load.fixed(+bs: List<&2, Fl.Block>, o: Bo.Onces(bs), h: {Nat.is_le(Ws.Blocks.load(bs), 330n) == True{} : Bool}) -> {Nat.is_le(Bs.Blocks.load(bs), 330n) == True{} : Bool}:
+  %Equal.sym(Nat, Bs.Blocks.load(bs), Ws.Blocks.load(bs), load.same(bs, o)) : {Nat.is_le(_, 330n) == True{} : Bool}
   h
 
 # the cost of its main block in the words of the count
@@ -232,14 +238,17 @@ def tree.cost(+c: Cd.Code) -> {By.Main.cost(c, Bs.Main.know(True{}), 1n+Bs.Main.
 def tree.blocks(+ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code) -> {Fa.Flat.blocks(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k)) == Fa.Def.tree(ns, Cd.Def.fun{k, dead, c}) : List<&2, Fl.Block>}:
   {==}
 
+def fixed.once(+k: List<&2, Word(8n)>) -> Bo.Onces(Ws.Fixed.blocks(k)):
+  ({==}, ({==}, ({==}, Unit{})))
+
 # the tree side: the main block and the fixed ones
 def tree.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool) -> {Nat.is_le(Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)})), Nat.add(By.Main.cost(Def.fun(sg, k, v), Two(), 2n), 330n)) == True{} : Bool}:
   +b = By.Main.cost(Def.fun(sg, k, v), Bs.Main.know(True{}), 1n+Bs.Main.count(True{}))
   +c = Bs.Blocks.load(Ws.Fixed.blocks(k))
   %tree.cost(Def.fun(sg, k, v)) : {Nat.is_le(Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)})), Nat.add(_, 330n)) == True{} : Bool}
   %tree.blocks(ns, k, dead, Def.fun(sg, k, v)) : {Nat.is_le(Load(_), Nat.add(b, 330n)) == True{} : Bool}
-  %load.same(Fa.Flat.blocks(Fa.Code.flat(Def.fun(sg, k, v), Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k))) : {Nat.is_le(_, Nat.add(b, 330n)) == True{} : Bool}
-  tree.sum(Bs.Blocks.load(Fa.Flat.blocks(Fa.Code.flat(Def.fun(sg, k, v), Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k))), b, c, Bs.count(Def.fun(sg, k, v), Sm.def.of(Nv.Sig.fun{1n}, sg, k, v), True{}, Nt.Home.def{Nt.Side.tree{}, k}, ns, Nt.Fn.tree(k), 4n, Ws.Fixed.blocks(k)), load.fixed(Ws.Fixed.blocks(k), Ws.fixed(k)))
+  %load.same(Fa.Flat.blocks(Fa.Code.flat(Def.fun(sg, k, v), Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k)), Bo.tree(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Def.fun(sg, k, v)}), k, 0n, Na.side.is(Nt.Side.tree{}, ns, Nil{}, Cd.Def.fun{k, dead, Def.fun(sg, k, v)}))) : {Nat.is_le(_, Nat.add(b, 330n)) == True{} : Bool}
+  tree.sum(Bs.Blocks.load(Fa.Flat.blocks(Fa.Code.flat(Def.fun(sg, k, v), Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k))), b, c, Bs.count(Def.fun(sg, k, v), Sm.def.of(Nv.Sig.fun{1n}, sg, k, v), True{}, Nt.Home.def{Nt.Side.tree{}, k}, ns, Nt.Fn.tree(k), 4n, Ws.Fixed.blocks(k)), load.fixed(Ws.Fixed.blocks(k), fixed.once(k), Ws.fixed(k)))
 
 def fun.some(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, qs), 15n) == True{} : Bool}, +some: {Nat.is_le(1n+List.length(&2, Bool, qs), Te.count(v)) == True{} : Bool}) -> {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, qs}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   +l = List.length(&2, Word(8n), k)
@@ -309,6 +318,13 @@ def fun.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +
   %Equal.sym(List<&2, Bool>, Fc.Flags.first(d, r), Con{d, Rest(r)}, first(d, r)) : {Nat.is_le(Fun(ns, nt, k, d, Def.fun(sg, k, v), _), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
   fun.of(r, sg, ns, nt, k, T, v, d, {==})
 
+# what a def that is no function takes
+def run.load(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term) ->
+  {Nat.is_le(Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Def.run(sg, k, v)})), Nat.add(By.Main.cost(Def.run(sg, k, v), Bs.Main.know(False{}), 1n), 0n)) == True{} : Bool}:
+  +c = Def.run(sg, k, v)
+  %load.same(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, c}), Bo.run(ns, k, c, Fe.Names(v), K.p2.fst(S.Blocks.only(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, c}), Fe.Names(v)), {Nat.is_le(C.Len(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, c})), 1n+F.Code.funs(c)) == True{} : Bool}, Fe.run.only(sg, ns, k, v)))) : {Nat.is_le(_, Nat.add(By.Main.cost(c, Bs.Main.know(False{}), 1n), 0n)) == True{} : Bool}
+  Bs.count(c, Sm.def.of(Nv.Sig.run{}, sg, k, v), False{}, Nt.Home.def{Nt.Side.call{}, k}, ns, Nt.Fn.call(k), 1n, Nil{})
+
 def run.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->
   {Nat.is_le(Nat.add(Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Def.run(sg, k, v)})), 0n), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   +l = List.length(&2, Word(8n), k)
@@ -323,7 +339,7 @@ def run.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, 
   +hf = {run.sum(5000n, l, t, n, x1, x2, x3, run.main(sg, k, v, Pc.Size.small{}),
     run.main(sg, k, v, Pc.Size.mid{}),
     run.main(sg, k, v, Pc.Size.large{})) : {Nat.is_le(Nat.add(0n, f), m) == True{} : Bool}}
-  Li.lin([f, m, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Ex.v{1n}, {==}, (hf, (Bs.count(Def.run(sg, k, v), Sm.def.of(Nv.Sig.run{}, sg, k, v), False{}, Nt.Home.def{Nt.Side.call{}, k}, ns, Nt.Fn.call(k), 1n, Nil{}), {==})))
+  Li.lin([f, m, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Ex.v{1n}, {==}, (hf, (run.load(sg, ns, k, v), {==})))
 
 # FACT: whatever the two sides know of the other defs
 def total.le(takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) -> {Nat.is_le(Total(takes, n, sg, ns, nt, k, v), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:

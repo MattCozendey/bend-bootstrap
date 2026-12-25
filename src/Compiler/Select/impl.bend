@@ -1233,16 +1233,17 @@ def Frame.code(b: Maybe<&2, Fl.Block>, n: Nat) -> Maybe<&2, Fl.Code>:
 def Sym.pair(a: Fl.Atom, b: Fl.Atom) -> Sym:
   Sym.ctor{Name.tuple(), [a, b]}
 
-def Next.code(x: Next, +n: Nat, +m: Fl.Code, go: Known -> Sym -> Nat -> Fl.Code) -> Fl.Code:
+# go gets what is known of the new levels
+def Next.code(x: Next, +n: Nat, +m: Fl.Code, go: List<&2, Known> -> Sym -> Nat -> Fl.Code) -> Fl.Code:
   match x:
     case Next.jump{}:
       m
     case Next.size{+a}:
-      Fl.Code.len{a, go(Known.u32{n}, Sym.pair(a, Loc(n)), 1n+n), m}
+      Fl.Code.len{a, go([Known.u32{n}], Sym.pair(a, Loc(n)), 1n+n), m}
     case Next.get{+a, k, i}:
-      Fl.Code.at{a, k, i, go(Known.u32{1n+n}, Sym.pair(a, Loc(n)), 1n+n), m}
+      Fl.Code.at{a, k, i, go(Nil{}, Sym.pair(a, Loc(n)), 1n+n), m}
     case Next.set{+a, +k, +i, v}:
-      Fl.Code.at{a, k, i, Fl.Code.put{a, k, i, v, go(Known.u32{2n+n}, Sym.pair(Loc(1n+n), Loc(n)), 2n+n), m}, m}
+      Fl.Code.at{a, k, i, Fl.Code.put{a, k, i, v, go(Nil{}, Sym.pair(Loc(1n+n), Loc(n)), 2n+n), m}, m}
 
 def Ret.code(c: Maybe<&2, Fl.Code>, old: Fl.Code, go: Fl.Code -> Fl.Code) -> Fl.Code:
   match c:
@@ -1299,8 +1300,14 @@ def Held.code(ws: List<&2, Held>, old: Fl.Code, h: Nt.Home, all: List<&2, Fl.Blo
     case Con{Held{f, +as}, rest}:
       Ret.code(Frame.code(Block.at(all, f, h), 1n+List.length(&2, Fl.Atom, as)), old, c => go(c, as, rest))
 
+def Join.limit() -> Nat:
+  24n
+
 # c in the new code: env has what its levels are, ws the frames that wait, the newest first, ks
 # what is known, and n is the next level. z: how many walks and frames can come in place
+# The new code names each home that the old one names (Build finds the homes of a program by the
+# names in its functions): so the way of a test that has only one end stays in the code of the
+# block itself. It goes in the code of a frame, which is a block of its own too
 def Code.join(z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sym>, +ks: List<&2, Known>, +ws: List<&2, Held>, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Fl.Code:
   match z c:
     case +z0 Fl.Code.op{+o, d}:
@@ -1330,7 +1337,7 @@ def Code.join(z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sym>, +ks: List<&2, Kn
     case +z0 Fl.Code.more{a, x, y}:
       Got.code(Gots.of([a], env, n), +as => +m => Fl.Code.more{Atoms.nth(as, 0n), Code.join(z0, x, m, env, ks, ws, h, all), Code.join(z0, y, m, env, ks, ws, h, all)})
     case +z0 Fl.Code.num{+t, a, +x, y}:
-      Got.code(Gots.of([a], env, n), +as => +m => Bool.code(Num.is_u32(t) && Atom.is_u32(ks, Atoms.nth(as, 0n)), u => Code.join(z0, x, m, env, ks, ws, h, all), u => Fl.Code.num{t, Atoms.nth(as, 0n), Code.join(z0, x, m, env, Known.num(ks, t, Atoms.nth(as, 0n)), ws, h, all), Code.join(z0, y, m, env, ks, ws, h, all)}))
+      Got.code(Gots.of([a], env, n), +as => +m => Bool.code(Nat.is_lt(z0, Join.limit()) && (Num.is_u32(t) && Atom.is_u32(ks, Atoms.nth(as, 0n))), u => Code.join(z0, x, m, env, ks, ws, h, all), u => Fl.Code.num{t, Atoms.nth(as, 0n), Code.join(z0, x, m, env, Known.num(ks, t, Atoms.nth(as, 0n)), ws, h, all), Code.join(z0, y, m, env, ks, ws, h, all)}))
     case +z0 Fl.Code.test{r, a, b, x, y}:
       Got.code(Gots.of([a, b], env, n), +as => +m => Fl.Code.test{r, Atoms.nth(as, 0n), Atoms.nth(as, 1n), Code.join(z0, x, m, env, ks, ws, h, all), Code.join(z0, y, m, env, ks, ws, h, all)})
     case +z0 Fl.Code.len{a, x, y}:
@@ -1348,7 +1355,7 @@ def Code.join(z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sym>, +ks: List<&2, Kn
       Got.code(Gots.of(as, env, n), bs => m => Helds.code(ws, Fl.Code.jump{f, bs}))
     case 1n+p Fl.Code.jump{+f, as}:
       Got.code(Gots.of(as, env, n), +bs => +m => Next.code(Next.of(Walk.at(Block.at(all, f, h), h, all), bs, ks), m, Helds.code(ws, Fl.Code.jump{f, bs}),
-        k => s => +i => Code.join(p, Fl.Code.ret{Loc(0n)}, i, [s], Con{k, ks}, ws, h, all)))
+        js => s => +i => Code.join(p, Fl.Code.ret{Loc(0n)}, i, [s], List.append(&2, Known, js, ks), ws, h, all)))
     case _ Fl.Code.eval{a}:
       Got.code(Gots.of([a], env, n), +as => m => Helds.code(ws, Fl.Code.eval{Atoms.nth(as, 0n)}))
     case _ Fl.Code.app{d, f, x}:
@@ -1358,10 +1365,7 @@ def Code.join(z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sym>, +ks: List<&2, Kn
     case _ Fl.Code.min{a, b}:
       Got.code(Gots.of([a, b], env, n), +as => m => Helds.code(ws, Fl.Code.min{Atoms.nth(as, 0n), Atoms.nth(as, 1n)}))
     case _ Fl.Code.stuck{}:
-      Fl.Code.stuck{}
-
-def Join.limit() -> Nat:
-  24n
+      Helds.code(ws, Fl.Code.stuck{})
 
 # the first instruction of the walk itself
 def Walk.code(t: Walk, +c: Fl.Code) -> Fl.Code:

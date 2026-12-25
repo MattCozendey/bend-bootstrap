@@ -9,7 +9,11 @@
 import Base
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
+import ../../../Wasm/shared/shared/syntax.bend as Sx
+import ../../../Wasm/shared/valid.bend as Vd
 import ../../shared/wasm/kit.bend as K
+import ../../shared/wasm/num.bend as N
+import ../../shared/wasm/index.bend as I
 import ../../shared/wasm/fixed.bend as Fx
 import ../../shared/wasm/items.bend as It
 import ../../shared/wasm/valid.bend as V
@@ -206,6 +210,140 @@ def end.of(+xs: Is(), -ps: Is(), -vs: Ad.Vs(), -c: Ad.Cx, p: Ad.Adds(xs, ps, Nil
   (Equal.trans(Bool, T.Ends.one(Ad.Typed(xs, c, Nil{}), True{}), T.Ends.one(Ad.Typed(ps, c, vs), True{}), True{}, Equal.cong(Maybe<&2, T.Out>, Bool, m => T.Ends.one(m, True{}), Ad.Typed(xs, c, Nil{}), Ad.Typed(ps, c, vs), p1), h1),
     (Equal.trans(Bool, Ad.Seen(xs, c), Ad.Seen(ps, c), True{}, p3, h3), (Equal.trans(Bool, Ad.Fits(xs, c), Ad.Fits(ps, c), True{}, p5, h4), K.le.of_zero(Ad.Sets(xs)))))
 
+# Starting again
+# --------------
+
+# the function of me has its loop d blocks out, and its words in the first locals of n
+def Me(me: Em.Self, +cx: Ad.Cx, +n: Nat) -> Data:
+  match me:
+    case Em.Self.none{}:
+      Unit
+    case Em.Self.loop{_, +k, +d}:
+      K.P2({N.fits(32n, d) == True{} : Bool}, K.P2({List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(cx), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}, {Nat.is_le(k, n) == True{} : Bool}))
+
+def me.next(me: Em.Self, -cx: Ad.Cx, +n: Nat, h: Me(me, cx, n)) -> Me(me, cx, 1n+n):
+  match me:
+    case Em.Self.none{}:
+      Unit{}
+    case Em.Self.loop{_, +k, +d}:
+      (a, r) = h
+      (b, c) = r
+      (a, (b, K.le.succ(k, n, c)))
+
+def me.if(b: Bool, -f: Nt.Fn, -k: Nat, +d: Nat, -cx: Ad.Cx, -n: Nat, +e: {Nat.is_lt(d, 100n) == b : Bool}, g: {List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(cx), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}, l: {Nat.is_le(k, n) == True{} : Bool}) ->
+  Me(Em.Self.if(b, f, k, 1n+d), Ad.Cx.in(cx), n):
+  match b:
+    case True{}:
+      (N.fits.le(32n, 1n+d, 100n, K.lt.le(d, 100n, e), {==}), (g, l))
+    case False{}:
+      Unit{}
+
+def me.in(me: Em.Self, -cx: Ad.Cx, -n: Nat, h: Me(me, cx, n)) -> Me(Em.Self.in(me), Ad.Cx.in(cx), n):
+  match me:
+    case Em.Self.none{}:
+      Unit{}
+    case Em.Self.loop{+f, +k, +d}:
+      (_, r) = h
+      (b, c) = r
+      me.if(Nat.is_lt(d, 100n), f, k, d, cx, n, {==}, b, c)
+
+# the word of the local i
+def loc.is(e: Nt.Exp, +i: Nat, h: {Em.Loc.is(e, i) == True{} : Bool}) -> {e == Nt.Exp.loc{i} : Nt.Exp}:
+  match e:
+    case Nt.Exp.loc{+j}:
+      Equal.cong(Nat, Nt.Exp, x => Nt.Exp.loc{x}, j, i, K.eq.nat(j, i, h))
+    case Nt.Exp.imm{+w}:
+      K.ff({Nt.Exp.imm{w} == Nt.Exp.loc{i} : Nt.Exp}, h)
+    case Nt.Exp.reg{+j}:
+      K.ff({Nt.Exp.reg{j} == Nt.Exp.loc{i} : Nt.Exp}, h)
+    case Nt.Exp.load{+x, +j}:
+      K.ff({Nt.Exp.load{x, j} == Nt.Exp.loc{i} : Nt.Exp}, h)
+    case Nt.Exp.field{+k, +x, +j}:
+      K.ff({Nt.Exp.field{k, x, j} == Nt.Exp.loc{i} : Nt.Exp}, h)
+    case Nt.Exp.byte{+x, +y}:
+      K.ff({Nt.Exp.byte{x, y} == Nt.Exp.loc{i} : Nt.Exp}, h)
+    case Nt.Exp.op{+o, +x, +y}:
+      K.ff({Nt.Exp.op{o, x, y} == Nt.Exp.loc{i} : Nt.Exp}, h)
+    case Nt.Exp.if{+o, +x, +y, +a, +b}:
+      K.ff({Nt.Exp.if{o, x, y, a, b} == Nt.Exp.loc{i} : Nt.Exp}, h)
+
+# how many of the words es are not in the locals from i on
+def News(es: List<&2, Nt.Exp>, +i: Nat) -> Nat:
+  match es:
+    case Nil{}:
+      0n
+    case Con{+e, rest}:
+      +m = News(rest, 1n+i)
+      Bool.pick(Nat, Em.Loc.is(e, i), m, 1n+m)
+
+def news.push.if(b: Bool, +e: Nt.Exp, +m: Nat, +at: Em.At, +q: Is(), +ps: Is(), +us: Ad.Vs(), +c: Ad.Cx, p: Ad.Adds(Em.Exp.put(e, at, q), q, us, Con{True{}, us}, c), h: @+vs: Ad.Vs() -> Ad.Adds(q, ps, vs, Ce.Ones(m, vs), c)) ->
+  Ad.Adds(Em.New.push(b, e, at, q), ps, us, Ce.Ones(Bool.pick(Nat, b, m, 1n+m), us), c):
+  match b:
+    case True{}:
+      h(us)
+    case False{}:
+      Ad.then(Em.Exp.put(e, at, q), q, ps, us, Con{True{}, us}, Ce.Ones(m, Con{True{}, us}), c, p, h(Con{True{}, us}))
+
+def news.push(es: List<&2, Nt.Exp>, +i: Nat, +at: Em.At, +ps: Is(), +us: Ad.Vs(), +c: Ad.Cx, +n: Nat, +h: Ex.Ok(at, c, n), +v: {Nt.Exp.all_valid(es, n) == True{} : Bool}) -> Ad.Adds(Em.News.push(es, i, at, ps), ps, us, Ce.Ones(News(es, i), us), c):
+  match es:
+    case Nil{}:
+      Ad.none(ps, us, c)
+    case Con{+e, +rest}:
+      +q = Em.News.push(rest, 1n+i, at, ps)
+      news.push.if(Em.Loc.is(e, i), e, News(rest, 1n+i), at, q, ps, us, c, Ex.put(e, at, q, us, c, n, h, K.and.l(Nt.Exp.is_valid(e, n), Nt.Exp.all_valid(rest, n), v)),
+        +vs => news.push(rest, 1n+i, at, ps, vs, c, n, h, K.and.r(Nt.Exp.is_valid(e, n), Nt.Exp.all_valid(rest, n), v)))
+
+def news.set.if(b: Bool, +i: Nat, +m: Nat, -xs: Is(), +ps: Is(), +us: Ad.Vs(), +c: Ad.Cx, h: Ad.Has(U32.from_nat(i), c), g: @+vs: Ad.Vs() -> Ad.Adds(xs, Em.New.set(b, i, ps), Ce.Ones(m, vs), vs, c)) ->
+  Ad.Adds(xs, ps, Ce.Ones(Bool.pick(Nat, b, m, 1n+m), us), us, c):
+  match b:
+    case True{}:
+      g(us)
+    case False{}:
+      Ad.then(xs, Em.Put.set(U32.from_nat(i), ps), ps, Ce.Ones(m, Con{True{}, us}), Con{True{}, us}, us, c, g(Con{True{}, us}), Ex.set(U32.from_nat(i), ps, us, c, h))
+
+def news.set(es: List<&2, Nt.Exp>, +i: Nat, +ps: Is(), +us: Ad.Vs(), +c: Ad.Cx, +n: Nat, +l: Ex.Locals(n, Ad.Cx.l(c)), +h: {Nat.is_le(Nat.add(List.length(&2, Nt.Exp, es), i), n) == True{} : Bool}) ->
+  Ad.Adds(Em.News.set(es, i, ps), ps, Ce.Ones(News(es, i), us), us, c):
+  match es:
+    case Nil{}:
+      Ad.none(ps, us, c)
+    case Con{+e, +rest}:
+      +j = List.length(&2, Nt.Exp, rest)
+      +b = Em.Loc.is(e, i)
+      news.set.if(b, i, News(rest, 1n+i), Em.News.set(rest, 1n+i, Em.New.set(b, i, ps)), ps, us, c,
+        Ex.has(i, n, c, K.le.lt(i, n, K.le.trans(1n+i, 1n+Nat.add(j, i), n, (%K.add.comm(i, j) : {Nat.is_le(i, _) == True{} : Bool}; K.le.add(i, j) : {Nat.is_le(1n+i, 1n+Nat.add(j, i)) == True{} : Bool}), h)), l),
+        +vs => news.set(rest, 1n+i, Em.New.set(b, i, ps), vs, c, n, l, (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), K.add.succ(j, i)) : {Nat.is_le(_, n) == True{} : Bool}; h : {Nat.is_le(Nat.add(j, 1n+i), n) == True{} : Bool})))
+
+def br.end(+d: Nat, +c: Ad.Cx, +f: {N.fits(32n, d) == True{} : Bool}, g: {List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}) -> End([Em.Instr.br{U32.from_nat(d)}], Nil{}, c):
+  (Equal.cong(Maybe<&2, List<&2, Sx.Wasm.Valtype>>, Bool, m => T.Ends.one(T.Br.typed(m), True{}), Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), U32.from_nat(d)), Some{Nil{}},
+    Equal.trans(Maybe<&2, List<&2, Sx.Wasm.Valtype>>, Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), U32.from_nat(d)), List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d), Some{Nil{}}, I.vat(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d, f), g)), ({==}, {==}))
+
+def jump.all(+f: Nt.Fn, +es: List<&2, Nt.Exp>, +at: Em.At, +c: Ad.Cx, +n: Nat, +h: Ex.Ok(at, c, n), +v: {Nt.Exp.all_valid(es, n) == True{} : Bool}, g: Fi.Typed(f, List.length(&2, Nt.Exp, es), c)) -> Ad.Whole(Em.Exp.puts(es, at, [Em.Instr.jump{f}]), c, 0n):
+  +j = List.length(&2, Nt.Exp, es)
+  +s = {[Em.Instr.jump{f}] : Is()}
+  end.of(Em.Exp.puts(es, at, s), s, Ce.Ones(j, Nil{}), c, Ce.puts(es, at, s, Nil{}, c, n, h, v), jump.end(f, j, c, g))
+
+def jump.if(b: Bool, +g: Nt.Fn, +k: Nat, +d: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +at: Em.At, +c: Ad.Cx, +n: Nat, +e: {Em.Self.is(g, k, f, List.length(&2, Nt.Exp, es)) == b : Bool}, +hm: Me(Em.Self.loop{g, k, d}, c, n), +h: Ex.Ok(at, c, n), +v: {Nt.Exp.all_valid(es, n) == True{} : Bool},
+  t: Fi.Typed(f, List.length(&2, Nt.Exp, es), c)) -> Ad.Whole(Em.Jump.if(b, f, es, d, at), c, 0n):
+  match b:
+    case True{}:
+      (a, r) = hm
+      (l, q) = r
+      +j = List.length(&2, Nt.Exp, es)
+      +s = {[Em.Instr.br{U32.from_nat(d)}] : Is()}
+      +z = Em.News.set(es, 0n, s)
+      +us = Ce.Ones(News(es, 0n), Nil{})
+      end.of(Em.News.push(es, 0n, at, z), s, Nil{}, c, Ad.then(Em.News.push(es, 0n, at, z), z, s, Nil{}, us, Nil{}, c, news.push(es, 0n, at, z, Nil{}, c, n, h, v),
+        news.set(es, 0n, s, Nil{}, c, n, Ex.ok.locals(at, c, n, h), (%Equal.sym(Nat, Nat.add(j, 0n), j, K.add.zero(j)) : {Nat.is_le(_, n) == True{} : Bool}; %K.eq.nat(k, j, K.and.l(Nat.is_eq(k, j), Nt.Fn.is_eq(g, f), e)) : {Nat.is_le(_, n) == True{} : Bool}; q : {Nat.is_le(Nat.add(j, 0n), n) == True{} : Bool}))), br.end(d, c, a, l))
+    case False{}:
+      jump.all(f, es, at, c, n, h, v, t)
+
+def jump.put(me: Em.Self, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +at: Em.At, +c: Ad.Cx, +n: Nat, +hm: Me(me, c, n), +h: Ex.Ok(at, c, n), +v: {Nt.Exp.all_valid(es, n) == True{} : Bool}, g: Fi.Typed(f, List.length(&2, Nt.Exp, es), c)) -> Ad.Whole(Em.Jump.put(me, f, es, at), c, 0n):
+  match me:
+    case Em.Self.none{}:
+      jump.all(f, es, at, c, n, h, v, g)
+    case Em.Self.loop{+f0, +k, +d}:
+      jump.if(Em.Self.is(f0, k, f, List.length(&2, Nt.Exp, es)), f0, k, d, f, es, at, c, n, {==}, hm, h, v, g)
+
 # Codes
 # -----
 
@@ -221,59 +359,59 @@ def test(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is(), +c: Ad.Cx, 
   Ex.test(o, x, y, at, ps, Nil{}, c, Ex.ok.tmp(at, c, n, h), Ex.put(x, at, Em.Test.mid(o, t, Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(y, at, qs), fin)), Nil{}, c, n, h, K.and.r(vo, vx, K.and.l(vo && vx, vy, v))),
     Ex.put(y, at, fin, [Te.Test.wide(o)], c, n, h, K.and.r(vo && vx, vy, v)))
 # the code c, whose next local is n
-def code(c: Nt.Ins, +t: U32, +hp: Em.Hp, +n: Nat, +cx: Ad.Cx, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +h: Ex.Ok(Em.At{t, hp}, cx, n), +g: Good(fs, cx, w),
-  +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool}, +r: {Ins.room(c, n, Ad.Cx.l(cx), Ce.Hp.is_local(hp)) == True{} : Bool}) -> Ad.Whole(Em.Ins.put(c, U32.from_nat(n), Em.At{t, hp}), cx, Ins.binds(c)):
+def code(c: Nt.Ins, +t: U32, +hp: Em.Hp, +n: Nat, +cx: Ad.Cx, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +me: Em.Self, +hm: Me(me, cx, n), +h: Ex.Ok(Em.At{t, hp}, cx, n), +g: Good(fs, cx, w),
+  +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool}, +r: {Ins.room(c, n, Ad.Cx.l(cx), Ce.Hp.is_local(hp)) == True{} : Bool}) -> Ad.Whole(Em.Ins.code(c, U32.from_nat(n), Em.At{t, hp}, me), cx, Ins.binds(c)):
   match c:
     case Nt.Ins.let{+e, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
-      +q = Em.Ins.put(c2, U32.from_nat(1n+n), at)
+      +q = Em.Ins.code(c2, U32.from_nat(1n+n), at, me)
       +s = Em.Put.set(U32.from_nat(n), q)
       +lt = K.and.l(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)
       Ad.whole.bind(Em.Exp.put(e, at, s), U32.from_nat(n), q, cx, Ins.binds(c2), Ex.put(e, at, s, Nil{}, cx, n, h, K.and.l(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)), new(n, cx, lc, lt),
-        code(c2, t, hp, 1n+n, cx, fs, ds, d, w, step(t, hp, hp, cx, n, 1n+n, h, Ex.ok.hp(at, cx, n, h), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)))
+        code(c2, t, hp, 1n+n, cx, fs, ds, d, w, me, me.next(me, cx, n, hm), step(t, hp, hp, cx, n, 1n+n, h, Ex.ok.hp(at, cx, n, h), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)))
     case Nt.Ins.if{+o, +x, +y, +a, +b}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
-      +qa = Em.Ins.put(a, U32.from_nat(n), at)
-      +qb = Em.Ins.put(b, U32.from_nat(n), at)
+      +qa = Em.Ins.code(a, U32.from_nat(n), at, Em.Self.in(me))
+      +qb = Em.Ins.code(b, U32.from_nat(n), at, Em.Self.in(me))
       +s = Em.Put.if(qa, qb, Nil{})
       Ad.whole.if(Em.Test.put(o, x, y, at, s), qa, qb, cx, Ins.binds(a), Ins.binds(b), test(o, x, y, at, s, cx, n, h, K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n), Nt.Ins.is_valid(a, n, fs, ds, d), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Ins.is_valid(a, n, fs, ds, d), Nt.Ins.is_valid(b, n, fs, ds, d), v))),
-        code(a, t, hp, n, cx, fs, ds, d, w, h, g, K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n), Nt.Ins.is_valid(a, n, fs, ds, d), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Ins.is_valid(a, n, fs, ds, d), Nt.Ins.is_valid(b, n, fs, ds, d), v)), K.and.l(Ins.room(a, n, k, l), Ins.room(b, n, k, l), r)), code(b, t, hp, n, cx, fs, ds, d, w, h, g, K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Ins.is_valid(a, n, fs, ds, d), Nt.Ins.is_valid(b, n, fs, ds, d), v), K.and.r(Ins.room(a, n, k, l), Ins.room(b, n, k, l), r)))
+        code(a, t, hp, n, Ad.Cx.in(cx), fs, ds, d, w, Em.Self.in(me), me.in(me, cx, n, hm), h, g, K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n), Nt.Ins.is_valid(a, n, fs, ds, d), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Ins.is_valid(a, n, fs, ds, d), Nt.Ins.is_valid(b, n, fs, ds, d), v)), K.and.l(Ins.room(a, n, k, l), Ins.room(b, n, k, l), r)), code(b, t, hp, n, Ad.Cx.in(cx), fs, ds, d, w, Em.Self.in(me), me.in(me, cx, n, hm), h, g, K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Ins.is_valid(a, n, fs, ds, d), Nt.Ins.is_valid(b, n, fs, ds, d), v), K.and.r(Ins.room(a, n, k, l), Ins.room(b, n, k, l), r)))
     case Nt.Ins.cell{+ty, +es, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
       +hp2 = Em.Hp.past(hp, List.length(&2, Nt.Exp, es))
-      +q = Em.Ins.put(c2, U32.from_nat(1n+n), Em.At{t, hp2})
+      +q = Em.Ins.code(c2, U32.from_nat(1n+n), Em.At{t, hp2}, me)
       +s = Em.Put.set(U32.from_nat(n), q)
       +r2 = K.and.r(l, Lim.at(k, n) && Ins.room(c2, 1n+n, k, l), r)
       +lt = K.and.l(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r2)
       Ad.whole.bind(Em.Cell.put(ty, es, at, s), U32.from_nat(n), q, cx, Ins.binds(c2), Ce.cell(ty, es, at, s, Nil{}, cx, n, h, K.and.l(l, Lim.at(k, n) && Ins.room(c2, 1n+n, k, l), r), K.and.l(Nt.Exp.all_valid(es, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)), new(n, cx, lc, lt),
-        code(c2, t, hp2, 1n+n, cx, fs, ds, d, w, step(t, hp, hp2, cx, n, 1n+n, h, past.ok(hp, List.length(&2, Nt.Exp, es), cx, Ex.ok.hp(at, cx, n, h)), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.all_valid(es, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), (%Equal.sym(Bool, Ce.Hp.is_local(hp2), l, past.local(hp, List.length(&2, Nt.Exp, es))) : {Ins.room(c2, 1n+n, k, _) == True{} : Bool}; K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r2) : {Ins.room(c2, 1n+n, k, Ce.Hp.is_local(hp2)) == True{} : Bool})))
+        code(c2, t, hp2, 1n+n, cx, fs, ds, d, w, me, me.next(me, cx, n, hm), step(t, hp, hp2, cx, n, 1n+n, h, past.ok(hp, List.length(&2, Nt.Exp, es), cx, Ex.ok.hp(at, cx, n, h)), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.all_valid(es, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), (%Equal.sym(Bool, Ce.Hp.is_local(hp2), l, past.local(hp, List.length(&2, Nt.Exp, es))) : {Ins.room(c2, 1n+n, k, _) == True{} : Bool}; K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r2) : {Ins.room(c2, 1n+n, k, Ce.Hp.is_local(hp2)) == True{} : Bool})))
     case Nt.Ins.call{+u, +es, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
       +hp2 = Em.Hp.whole(hp)
-      +q = Em.Ins.put(c2, U32.from_nat(1n+n), Em.At{t, hp2})
+      +q = Em.Ins.code(c2, U32.from_nat(1n+n), Em.At{t, hp2}, me)
       +s = Em.Put.set(U32.from_nat(n), q)
       +lt = K.and.l(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)
       Ad.whole.bind(Em.Call.put(u, es, at, s), U32.from_nat(n), q, cx, Ins.binds(c2), Ce.call(u, es, at, s, Nil{}, cx, n, h, good.fn(fs, cx, w, Nt.Fn.rt{u}, List.length(&2, Nt.Exp, es), g, K.and.l(Nt.Fun.is_in(fs, Nt.Fn.rt{u}, List.length(&2, Nt.Exp, es)), Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, ds), d), K.and.r(Nt.Exp.all_valid(es, n), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), K.and.l(Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)))), K.and.l(Nt.Exp.all_valid(es, n), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), K.and.l(Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v))), new(n, cx, lc, lt),
-        code(c2, t, hp2, 1n+n, cx, fs, ds, d, w, step(t, hp, hp2, cx, n, 1n+n, h, whole.ok(hp, cx, Ex.ok.hp(at, cx, n, h)), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), (%Equal.sym(Bool, Ce.Hp.is_local(hp2), l, whole.local(hp)) : {Ins.room(c2, 1n+n, k, _) == True{} : Bool}; K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r) : {Ins.room(c2, 1n+n, k, Ce.Hp.is_local(hp2)) == True{} : Bool})))
+        code(c2, t, hp2, 1n+n, cx, fs, ds, d, w, me, me.next(me, cx, n, hm), step(t, hp, hp2, cx, n, 1n+n, h, whole.ok(hp, cx, Ex.ok.hp(at, cx, n, h)), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), (%Equal.sym(Bool, Ce.Hp.is_local(hp2), l, whole.local(hp)) : {Ins.room(c2, 1n+n, k, _) == True{} : Bool}; K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r) : {Ins.room(c2, 1n+n, k, Ce.Hp.is_local(hp2)) == True{} : Bool})))
     case Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
       +hp2 = Em.Hp.whole(hp)
-      +q = Em.Ins.put(c2, U32.from_nat(1n+n), Em.At{t, hp2})
+      +q = Em.Ins.code(c2, U32.from_nat(1n+n), Em.At{t, hp2}, me)
       +s = Em.Put.set(U32.from_nat(n), q)
       +lt = K.and.l(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)
       +fl = Em.Hp.fill(hp, Nil{})
@@ -281,71 +419,70 @@ def code(c: Nt.Ins, +t: U32, +hp: Em.Hp, +n: Nat, +cx: Ad.Cx, +fs: List<&2, Nt.F
       +qa = Em.Exp.put(a, at, fl)
       +qb = Em.Call.put(u, es, at, nd)
       +i = Em.Put.if(qa, qb, s)
-      +wa = Ad.whole.of(qa, cx, Ad.then(qa, fl, Nil{}, Nil{}, [True{}], [True{}], cx, Ex.put(a, at, fl, Nil{}, cx, n, h, K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n), Nt.Exp.is_valid(a, n), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n), Nt.Exp.all_valid(es, n), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v))))), Ce.fill(hp, Nil{}, [True{}], cx, Ex.ok.hp(at, cx, n, h), Ex.ok.regs(at, cx, n, h))))
-      +wb = Ad.whole.of(qb, cx, Ad.then(qb, nd, Nil{}, Nil{}, [True{}], [True{}], cx, Ce.call(u, es, at, nd, Nil{}, cx, n, h, good.fn(fs, cx, w, Nt.Fn.rt{u}, List.length(&2, Nt.Exp, es), g, K.and.l(Nt.Fun.is_in(fs, Nt.Fn.rt{u}, List.length(&2, Nt.Exp, es)), Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, ds), d), K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)))), K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n), Nt.Exp.all_valid(es, n), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)))), Ce.need(t, Nil{}, Nil{}, cx, Ex.ok.tmp(at, cx, n, h))))
+      +wa = Ad.whole.of(qa, Ad.Cx.in(cx), Ad.then(qa, fl, Nil{}, Nil{}, [True{}], [True{}], Ad.Cx.in(cx), Ex.put(a, at, fl, Nil{}, Ad.Cx.in(cx), n, h, K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n), Nt.Exp.is_valid(a, n), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n), Nt.Exp.all_valid(es, n), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v))))), Ce.fill(hp, Nil{}, [True{}], Ad.Cx.in(cx), Ex.ok.hp(at, cx, n, h), Ex.ok.regs(at, cx, n, h))))
+      +wb = Ad.whole.of(qb, Ad.Cx.in(cx), Ad.then(qb, nd, Nil{}, Nil{}, [True{}], [True{}], Ad.Cx.in(cx), Ce.call(u, es, at, nd, Nil{}, Ad.Cx.in(cx), n, h, good.fn(fs, cx, w, Nt.Fn.rt{u}, List.length(&2, Nt.Exp, es), g, K.and.l(Nt.Fun.is_in(fs, Nt.Fn.rt{u}, List.length(&2, Nt.Exp, es)), Nat.is_lt(Nt.Fn.depth(Nt.Fn.rt{u}, ds), d), K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)))), K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n), Nt.Exp.all_valid(es, n), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)))), Ce.need(t, Nil{}, Nil{}, Ad.Cx.in(cx), Ex.ok.tmp(at, cx, n, h))))
       Ad.whole.bind(Em.Test.put(o, x, y, at, i), U32.from_nat(n), q, cx, Ins.binds(c2), Ad.then(Em.Test.put(o, x, y, at, i), i, s, Nil{}, [False{}], [True{}], cx, test(o, x, y, at, i, cx, n, h, K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n), Nt.Exp.is_valid(a, n), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n), Nt.Exp.all_valid(es, n), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n), Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v))))), Ad.if(qa, qb, s, Nil{}, cx, 0n, 0n, wa, wb)), new(n, cx, lc, lt),
-        code(c2, t, hp2, 1n+n, cx, fs, ds, d, w, step(t, hp, hp2, cx, n, 1n+n, h, whole.ok(hp, cx, Ex.ok.hp(at, cx, n, h)), next(n, cx, lc, lt)), g, K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), (%Equal.sym(Bool, Ce.Hp.is_local(hp2), l, whole.local(hp)) : {Ins.room(c2, 1n+n, k, _) == True{} : Bool}; K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r) : {Ins.room(c2, 1n+n, k, Ce.Hp.is_local(hp2)) == True{} : Bool})))
+        code(c2, t, hp2, 1n+n, cx, fs, ds, d, w, me, me.next(me, cx, n, hm), step(t, hp, hp2, cx, n, 1n+n, h, whole.ok(hp, cx, Ex.ok.hp(at, cx, n, h)), next(n, cx, lc, lt)), g, K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, List.length(&2, Nt.Exp, es), fs, ds, d), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), (%Equal.sym(Bool, Ce.Hp.is_local(hp2), l, whole.local(hp)) : {Ins.room(c2, 1n+n, k, _) == True{} : Bool}; K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r) : {Ins.room(c2, 1n+n, k, Ce.Hp.is_local(hp2)) == True{} : Bool})))
     case Nt.Ins.store{+a, +i, +e, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
-      +q = Em.Ins.put(c2, U32.from_nat(n), at)
+      +q = Em.Ins.code(c2, U32.from_nat(n), at, me)
       +s = {Con{Em.Instr.store{Em.Eight(i)}, q} : Is()}
       +z = Em.Exp.put(e, at, s)
       Ad.whole.add(Em.Exp.put(a, at, Em.Put.wrap(z)), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(a, at, Em.Put.wrap(z)), Em.Put.wrap(z), q, Nil{}, [True{}], Nil{}, cx, Ex.put(a, at, Em.Put.wrap(z), Nil{}, cx, n, h, K.and.l(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v))), Ad.then(Em.Put.wrap(z), z, q, [True{}], [False{}], Nil{}, cx, ({==}, ({==}, ({==}, (0n, {==})))), Ad.then(z, s, q, [False{}], [True{}, False{}], Nil{}, cx, Ex.put(e, at, s, [False{}], cx, n, h, K.and.r(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v))), ({==}, ({==}, ({==}, (0n, {==}))))))),
-        code(c2, t, hp, n, cx, fs, ds, d, w, h, g, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), r))
+        code(c2, t, hp, n, cx, fs, ds, d, w, me, hm, h, g, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), r))
     case Nt.Ins.set{0n, +e, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
       +hp2 = Em.Hp.whole(hp)
-      +q = Em.Ins.put(c2, U32.from_nat(n), Em.At{t, hp2})
+      +q = Em.Ins.code(c2, U32.from_nat(n), Em.At{t, hp2}, me)
       +s = Em.Hp.set(hp, q)
       Ad.whole.add(Em.Exp.put(e, at, s), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(e, at, s), s, q, Nil{}, [True{}], Nil{}, cx, Ex.put(e, at, s, Nil{}, cx, n, h, K.and.r(Nat.is_lt(0n, 8n), Nt.Exp.is_valid(e, n), K.and.l(Nat.is_lt(0n, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v))), Ce.hp.set(hp, q, Nil{}, cx, Ex.ok.hp(at, cx, n, h), Ex.ok.regs(at, cx, n, h))),
-        code(c2, t, hp2, n, cx, fs, ds, d, w, step(t, hp, hp2, cx, n, n, h, whole.ok(hp, cx, Ex.ok.hp(at, cx, n, h)), lc), g, K.and.r(Nat.is_lt(0n, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), (%Equal.sym(Bool, Ce.Hp.is_local(hp2), l, whole.local(hp)) : {Ins.room(c2, n, k, _) == True{} : Bool}; r : {Ins.room(c2, n, k, Ce.Hp.is_local(hp2)) == True{} : Bool})))
+        code(c2, t, hp2, n, cx, fs, ds, d, w, me, hm, step(t, hp, hp2, cx, n, n, h, whole.ok(hp, cx, Ex.ok.hp(at, cx, n, h)), lc), g, K.and.r(Nat.is_lt(0n, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), (%Equal.sym(Bool, Ce.Hp.is_local(hp2), l, whole.local(hp)) : {Ins.room(c2, n, k, _) == True{} : Bool}; r : {Ins.room(c2, n, k, Ce.Hp.is_local(hp2)) == True{} : Bool})))
     case Nt.Ins.set{1n++i, +e, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
-      +q = Em.Ins.put(c2, U32.from_nat(n), at)
+      +q = Em.Ins.code(c2, U32.from_nat(n), at, me)
       +s = {Con{Em.Instr.reg_set{U32.from_nat(1n+i)}, q} : Is()}
       +li = K.lt.le(i, 7n, K.and.l(Nat.is_lt(1n+i, 8n), Nt.Exp.is_valid(e, n), K.and.l(Nat.is_lt(1n+i, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v)))
       Ad.whole.add(Em.Exp.put(e, at, s), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(e, at, s), s, q, Nil{}, [True{}], Nil{}, cx, Ex.put(e, at, s, Nil{}, cx, n, h, K.and.r(Nat.is_lt(1n+i, 8n), Nt.Exp.is_valid(e, n), K.and.l(Nat.is_lt(1n+i, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v))), Ex.reg_set(U32.from_nat(1n+i), q, Nil{}, cx, Wo.each(~Ex.Reg.low, 6n, i, {==}, li), Wo.each(~Ex.Reg.byte, 6n, i, {==}, li), Ex.ok.regs(at, cx, n, h))),
-        code(c2, t, hp, n, cx, fs, ds, d, w, h, g, K.and.r(Nat.is_lt(1n+i, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), r))
+        code(c2, t, hp, n, cx, fs, ds, d, w, me, hm, h, g, K.and.r(Nat.is_lt(1n+i, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), r))
     case Nt.Ins.put{+a, +x, +e, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
-      +q = Em.Ins.put(c2, U32.from_nat(n), at)
+      +q = Em.Ins.code(c2, U32.from_nat(n), at, me)
       +s = {Con{Em.Instr.store8{}, q} : Is()}
       +z = Em.Exp.put(e, at, s)
       +y = Em.Put.add(Em.Put.wrap(z))
       +b = Em.Exp.put(x, at, y)
       Ad.whole.add(Em.Exp.put(a, at, b), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(a, at, b), b, q, Nil{}, [True{}], Nil{}, cx, Ex.put(a, at, b, Nil{}, cx, n, h, K.and.l(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(x, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v)))), Ad.then(b, y, q, [True{}], [True{}, True{}], Nil{}, cx, Ex.put(x, at, y, [True{}], cx, n, h, K.and.r(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(x, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v)))), Ad.then(y, z, q, [True{}, True{}], [False{}], Nil{}, cx, ({==}, ({==}, ({==}, (0n, {==})))), Ad.then(z, s, q, [False{}], [True{}, False{}], Nil{}, cx, Ex.put(e, at, s, [False{}], cx, n, h, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v))), ({==}, ({==}, ({==}, (0n, {==})))))))),
-        code(c2, t, hp, n, cx, fs, ds, d, w, h, g, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), r))
+        code(c2, t, hp, n, cx, fs, ds, d, w, me, hm, h, g, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), r))
     case Nt.Ins.grow{+e, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
-      +q = Em.Ins.put(c2, U32.from_nat(1n+n), at)
+      +q = Em.Ins.code(c2, U32.from_nat(1n+n), at, me)
       +s = Em.Put.set(U32.from_nat(n), q)
       +z = Em.Put.wrap(Con{Em.Instr.grow{}, Em.Put.op(Em.Opcode.extend_s{}, s)})
       +lt = K.and.l(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)
       Ad.whole.bind(Em.Exp.put(e, at, z), U32.from_nat(n), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(e, at, z), z, s, Nil{}, [True{}], [True{}], cx, Ex.put(e, at, z, Nil{}, cx, n, h, K.and.l(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)), ({==}, ({==}, ({==}, (0n, {==}))))), new(n, cx, lc, lt),
-        code(c2, t, hp, 1n+n, cx, fs, ds, d, w, step(t, hp, hp, cx, n, 1n+n, h, Ex.ok.hp(at, cx, n, h), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)))
+        code(c2, t, hp, 1n+n, cx, fs, ds, d, w, me, me.next(me, cx, n, hm), step(t, hp, hp, cx, n, 1n+n, h, Ex.ok.hp(at, cx, n, h), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)))
     case Nt.Ins.jump{+f, +es}:
       +at = {Em.At{t, hp} : Em.At}
-      +k = Ad.Cx.l(cx)
-      +l = Ce.Hp.is_local(hp)
-      +lc = Ex.ok.locals(at, cx, n, h)
       +j = List.length(&2, Nt.Exp, es)
-      +s = {[Em.Instr.jump{f}] : Is()}
-      end.of(Em.Hp.save(hp, Em.Exp.puts(es, at, s)), s, Ce.Ones(j, Nil{}), cx, Ad.then(Em.Hp.save(hp, Em.Exp.puts(es, at, s)), Em.Exp.puts(es, at, s), s, Nil{}, Nil{}, Ce.Ones(j, Nil{}), cx, Ce.save(hp, Em.Exp.puts(es, at, s), Nil{}, cx, Ex.ok.hp(at, cx, n, h), Ex.ok.regs(at, cx, n, h)), Ce.puts(es, at, s, Nil{}, cx, n, h, K.and.l(Nt.Exp.all_valid(es, n), Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), K.and.l(Nt.Exp.all_valid(es, n) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Fn.depth(f, ds), d), v)))), jump.end(f, j, cx, good.fn(fs, cx, w, f, j, g, K.and.r(Nt.Exp.all_valid(es, n), Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), K.and.l(Nt.Exp.all_valid(es, n) && Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es)), Nat.is_le(Nt.Fn.depth(f, ds), d), v)))))
+      +vj = K.and.l(Nt.Exp.all_valid(es, n) && Nt.Fun.is_in(fs, f, j), Nat.is_le(Nt.Fn.depth(f, ds), d), v)
+      +s = Em.Jump.put(me, f, es, at)
+      Ad.whole.add(Em.Hp.save(hp, s), s, cx, 0n, Ce.save(hp, s, Nil{}, cx, Ex.ok.hp(at, cx, n, h), Ex.ok.regs(at, cx, n, h)),
+        jump.put(me, f, es, at, cx, n, hm, h, K.and.l(Nt.Exp.all_valid(es, n), Nt.Fun.is_in(fs, f, j), vj), good.fn(fs, cx, w, f, j, g, K.and.r(Nt.Exp.all_valid(es, n), Nt.Fun.is_in(fs, f, j), vj))))
     case Nt.Ins.goto{+e, +es}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
@@ -369,30 +506,30 @@ def code(c: Nt.Ins, +t: U32, +hp: Em.Hp, +n: Nat, +cx: Ad.Cx, +fs: List<&2, Nt.F
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
-      +q = Em.Ins.put(c2, U32.from_nat(1n+n), at)
+      +q = Em.Ins.code(c2, U32.from_nat(1n+n), at, me)
       +s = Em.Put.set(U32.from_nat(n), q)
       +z = Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, s)})
       +lt = K.and.l(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)
       Ad.whole.bind(Em.Exp.put(e, at, z), U32.from_nat(n), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(e, at, z), z, s, Nil{}, [True{}], [True{}], cx, Ex.put(e, at, z, Nil{}, cx, n, h, K.and.l(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)), ({==}, ({==}, ({==}, (0n, {==}))))), new(n, cx, lc, lt),
-        code(c2, t, hp, 1n+n, cx, fs, ds, d, w, step(t, hp, hp, cx, n, 1n+n, h, Ex.ok.hp(at, cx, n, h), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)))
+        code(c2, t, hp, 1n+n, cx, fs, ds, d, w, me, me.next(me, cx, n, hm), step(t, hp, hp, cx, n, 1n+n, h, Ex.ok.hp(at, cx, n, h), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)))
     case Nt.Ins.flat_set{+a, +e, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
-      +q = Em.Ins.put(c2, U32.from_nat(n), at)
+      +q = Em.Ins.code(c2, U32.from_nat(n), at, me)
       +s = {Con{Em.Instr.flat_store{}, q} : Is()}
       +z = Em.Exp.put(e, at, s)
       Ad.whole.add(Em.Exp.put(a, at, Em.Put.wrap(z)), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(a, at, Em.Put.wrap(z)), Em.Put.wrap(z), q, Nil{}, [True{}], Nil{}, cx, Ex.put(a, at, Em.Put.wrap(z), Nil{}, cx, n, h, K.and.l(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v))), Ad.then(Em.Put.wrap(z), z, q, [True{}], [False{}], Nil{}, cx, ({==}, ({==}, ({==}, (0n, {==})))), Ad.then(z, s, q, [False{}], [True{}, False{}], Nil{}, cx, Ex.put(e, at, s, [False{}], cx, n, h, K.and.r(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v))), ({==}, ({==}, ({==}, (0n, {==}))))))),
-        code(c2, t, hp, n, cx, fs, ds, d, w, h, g, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), r))
+        code(c2, t, hp, n, cx, fs, ds, d, w, me, hm, h, g, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), v), r))
     case Nt.Ins.flat_get{+e, +c2}:
       +at = {Em.At{t, hp} : Em.At}
       +k = Ad.Cx.l(cx)
       +l = Ce.Hp.is_local(hp)
       +lc = Ex.ok.locals(at, cx, n, h)
-      +q = Em.Ins.put(c2, U32.from_nat(1n+n), at)
+      +q = Em.Ins.code(c2, U32.from_nat(1n+n), at, me)
       +s = Em.Put.set(U32.from_nat(n), q)
       +z = Em.Put.wrap(Con{Em.Instr.flat_load{}, s})
       +lt = K.and.l(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)
       Ad.whole.bind(Em.Exp.put(e, at, z), U32.from_nat(n), q, cx, Ins.binds(c2), Ad.then(Em.Exp.put(e, at, z), z, s, Nil{}, [True{}], [True{}], cx, Ex.put(e, at, z, Nil{}, cx, n, h, K.and.l(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v)), ({==}, ({==}, ({==}, (0n, {==}))))), new(n, cx, lc, lt),
-        code(c2, t, hp, 1n+n, cx, fs, ds, d, w, step(t, hp, hp, cx, n, 1n+n, h, Ex.ok.hp(at, cx, n, h), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)))
+        code(c2, t, hp, 1n+n, cx, fs, ds, d, w, me, me.next(me, cx, n, hm), step(t, hp, hp, cx, n, 1n+n, h, Ex.ok.hp(at, cx, n, h), next(n, cx, lc, lt)), g, K.and.r(Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, 1n+n, fs, ds, d), v), K.and.r(Lim.at(k, n), Ins.room(c2, 1n+n, k, l), r)))

@@ -176,7 +176,7 @@ def flat(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat
       +ds = Fc.Info.args(Nm.Trie.get(Fc.Info, j, ns))
       (F.call(Fa.Atoms.fit(ds, ys), j, ys, n, xs, F.args(ds, ys, xs, hy), hy), few.le(bs, xs, m, m2, b, g))
     case Cd.Code.jump{+j}:
-      (Unit{}, few.le(bs, xs, m, m2, b, g))
+      ((Unit{}, Unit{}), few.le(bs, xs, m, m2, b, g))
     case Cd.Code.stuck{}:
       (Unit{}, few.le(bs, xs, m, m2, b, g))
     case Cd.Code.push{+f, +as, +d}:

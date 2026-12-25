@@ -106,6 +106,10 @@ def eval.const(x: C.As, -s: Ex.Wasm.Store, h: {Mv.As.is_const(x) == True{} : Boo
       K.ff({Wm.Wasm.eval(C.As.code([C.As.if{a, b}], Nil{}), s) == Some{S.V(As.value(C.As.if{a, b}))} : Maybe<&2, Sx.Wasm.Value>}, h)
     case C.As.when{+a}:
       K.ff({Wm.Wasm.eval(C.As.code([C.As.when{a}], Nil{}), s) == Some{S.V(As.value(C.As.when{a}))} : Maybe<&2, Sx.Wasm.Value>}, h)
+    case C.As.loop{+a}:
+      K.ff({Wm.Wasm.eval(C.As.code([C.As.loop{a}], Nil{}), s) == Some{S.V(As.value(C.As.loop{a}))} : Maybe<&2, Sx.Wasm.Value>}, h)
+    case C.As.br{+d}:
+      K.ff({Wm.Wasm.eval(C.As.code([C.As.br{d}], Nil{}), s) == Some{S.V(As.value(C.As.br{d}))} : Maybe<&2, Sx.Wasm.Value>}, h)
 
 def with.twice(s: Ex.Wasm.Store, -a: List<&2, Sx.Wasm.Value>, -b: List<&2, Sx.Wasm.Value>) ->
   {Ex.Wasm.Store.with_globals(Ex.Wasm.Store.with_globals(s, a), b) == Ex.Wasm.Store.with_globals(s, b) : Ex.Wasm.Store}:

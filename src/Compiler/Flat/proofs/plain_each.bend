@@ -1,8 +1,9 @@
 # flat: the functions of plain blocks
 # ===================================
 #
-# Select makes a fast function for some array functions of the optimizer. A plain def has no such
-# one: so the functions of its blocks are those of each block.
+# Select looks for functions that go down an array among the blocks of a def called with arguments,
+# with frames (Blocks.are_open). A plain def has no such blocks: so its functions are those of each
+# block.
 
 import Base
 import ../../../Shared/shared.bend as Sd
@@ -21,46 +22,45 @@ import ./plain.bend as Pl
 def Same(+bs: List<&2, Fl.Block>) -> Data:
   {Sl.Home.funs(bs) == Sl.Blocks.each(bs) : List<&2, Nt.Fun>}
 
-def by.false(b: Bool, +t: Sl.Walk, +bs: List<&2, Fl.Block>, e: {b == False{} : Bool}) -> {Sl.Funs.of(b, t, bs) == Sl.Blocks.each(bs) : List<&2, Nt.Fun>}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      K.ft({Sl.Funs.of(True{}, t, bs) == Sl.Blocks.each(bs) : List<&2, Nt.Fun>}, e)
+# blocks among which no function goes down an array: nothing is joined, and no walk is looked for
+def closed(+bs: List<&2, Fl.Block>, +e: {Sl.Blocks.are_open(bs) == False{} : Bool}) -> Same(bs):
+  %Equal.sym(Bool, Sl.Blocks.are_open(bs), False{}, e) : {Sl.Blocks.sel(Sl.Open.blocks(_, bs)) == Sl.Blocks.each(bs) : List<&2, Nt.Fun>}
+  %Equal.sym(Bool, Sl.Blocks.are_open(bs), False{}, e) : {Sl.Funs.if(_, bs) == Sl.Blocks.each(bs) : List<&2, Nt.Fun>}
+  {==}
 
-def and.no(b: Bool) -> {b && False{} == False{} : Bool}:
-  match b:
-    case True{}:
+def one.closed(f: Nt.Fn, -w: Fl.Way, n: Nat, -c: Fl.Code) -> {Sl.Blocks.are_open([Fl.Block{f, w, n, c}]) == False{} : Bool}:
+  match f n:
+    case Nt.Fn.def{Nt.Side.call{}, _, _} 0n:
       {==}
-    case False{}:
+    case Nt.Fn.def{Nt.Side.call{}, _, _} 1n+_:
+      {==}
+    case Nt.Fn.def{Nt.Side.value{}, _, _} _:
+      {==}
+    case Nt.Fn.def{Nt.Side.tree{}, _, _} _:
+      {==}
+    case Nt.Fn.rt{_} _:
       {==}
 
 # one block
-def walk.one(t: Sl.Walk, +h: Nt.Home, +b: Fl.Block) -> {Sl.Walk.is(t, h, [b]) == False{} : Bool}:
-  match t:
-    case Sl.Walk.none{}:
-      {==}
-    case Sl.Walk.size{}:
-      and.no(Sl.Blocks.has([b], 0n, Nt.Home.fn(h, 0n), Fl.Way.run{}, 2n, Sl.Code.size(Nt.Home.fn(h, 0n), Nt.Home.fn(h, 1n))))
-    case Sl.Walk.get{}:
-      {==}
-    case Sl.Walk.set{}:
-      {==}
-    case Sl.Walk.new{}:
-      {==}
+def one(b: Fl.Block) -> Same([b]):
+  match b:
+    case Fl.Block{+f, +w, +n, +c}:
+      closed([Fl.Block{f, w, n, c}], one.closed(f, w, n, c))
 
-def one(+b: Fl.Block) -> Same([b]):
-  +h = Sl.Blocks.home([b])
-  +t = Sl.Home.walk(h)
-  by.false(Sl.Walk.is(t, h, [b]) && Sl.Blocks.are_called([b]), t, [b],
-    (%Equal.sym(Bool, Sl.Walk.is(t, h, [b]), False{}, walk.one(t, h, b)) : {_ && Sl.Blocks.are_called([b]) == False{} : Bool}; {==}))
+def bare.closed(f: Nt.Fn, -w: Fl.Way, -c: Fl.Code, -rest: List<&2, Fl.Block>) -> {Sl.Blocks.are_open(Con{Fl.Block{f, w, 0n, c}, rest}) == False{} : Bool}:
+  match f:
+    case Nt.Fn.def{Nt.Side.call{}, _, _}:
+      {==}
+    case Nt.Fn.def{Nt.Side.value{}, _, _}:
+      {==}
+    case Nt.Fn.def{Nt.Side.tree{}, _, _}:
+      {==}
+    case Nt.Fn.rt{_}:
+      {==}
 
 # a first block that takes no argument
 def bare(+f: Nt.Fn, +w: Fl.Way, +c: Fl.Code, +rest: List<&2, Fl.Block>) -> Same(Con{Fl.Block{f, w, 0n, c}, rest}):
-  +bs = {Con{Fl.Block{f, w, 0n, c}, rest} : List<&2, Fl.Block>}
-  +h = Sl.Blocks.home(bs)
-  +t = Sl.Home.walk(h)
-  by.false(Sl.Walk.is(t, h, bs) && False{}, t, bs, and.no(Sl.Walk.is(t, h, bs)))
+  closed(Con{Fl.Block{f, w, 0n, c}, rest}, bare.closed(f, w, c, rest))
 
 def flat.bare(r: Fa.Flat, +f: Nt.Fn) -> Same(Fa.Flat.blocks(r, f, 0n, Nil{})):
   match r:

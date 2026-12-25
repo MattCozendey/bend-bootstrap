@@ -64,19 +64,25 @@ def fn.eq(f: Nt.Fn, g: Nt.Fn, +h: {Nt.Fn.is_eq(f, g) == True{} : Bool}) -> {f ==
 # ---------
 
 # the module has f, of n words, under its number
-def Typed(f: Nt.Fn, +n: Nat, +c: Ad.Cx) -> Data:
+def Typed.at(f: Nt.Fn, +n: Nat, +cn: V.Cn, +ns: Nu.Nums) -> Data:
   match f:
     case Nt.Fn.def{+s, +k, +u}:
-      K.P2({V.Cn.sig(Ad.Cx.cn(c), Nu.Fun(Ad.Cx.n(c), s, k, u)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}, {Fx.small(Nu.Fun(Ad.Cx.n(c), s, k, u)) == True{} : Bool})
+      K.P2({V.Cn.sig(cn, Nu.Fun(ns, s, k, u)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}, {Fx.small(Nu.Fun(ns, s, k, u)) == True{} : Bool})
     case Nt.Fn.rt{u}:
-      {V.Cn.sig(Ad.Cx.cn(c), U32.from_nat(u)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}
+      {V.Cn.sig(cn, U32.from_nat(u)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}
 
-def Funs(fs: List<&2, Nt.Fun>, +c: Ad.Cx) -> Data:
+def Typed(+f: Nt.Fn, +n: Nat, +c: Ad.Cx) -> Data:
+  Typed.at(f, n, Ad.Cx.cn(c), Ad.Cx.n(c))
+
+def Funs.at(fs: List<&2, Nt.Fun>, +cn: V.Cn, +ns: Nu.Nums) -> Data:
   match fs:
     case Nil{}:
       Unit
     case Con{Nt.Fun{f, n, _}, rest}:
-      K.P2(Typed(f, n, c), Funs(rest, c))
+      K.P2(Typed.at(f, n, cn, ns), Funs.at(rest, cn, ns))
+
+def Funs(+fs: List<&2, Nt.Fun>, +c: Ad.Cx) -> Data:
+  Funs.at(fs, Ad.Cx.cn(c), Ad.Cx.n(c))
 
 def in.if(ok: Bool, -c: Nt.Ins, h: {Maybe.is_some(&2, Nt.Ins, Nt.Fun.code.if(ok, c)) == True{} : Bool}) -> {ok == True{} : Bool}:
   match ok:

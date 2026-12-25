@@ -94,6 +94,8 @@ def Code.most(xs: List<&2, Em.Instr>) -> Nat:
       11n+Code.most(rest)
     case Con{Em.Instr.call{_}, rest}:
       6n+Code.most(rest)
+    case Con{Em.Instr.br{_}, rest}:
+      6n+Code.most(rest)
     case Con{Em.Instr.jump{_}, rest}:
       6n+Code.most(rest)
     case Con{Em.Instr.goto{_}, rest}:
@@ -105,6 +107,8 @@ def Code.most(xs: List<&2, Em.Instr>) -> Nat:
     case Con{Em.Instr.lab{_}, rest}:
       11n+Code.most(rest)
     case Con{Em.Instr.when{a}, rest}:
+      2n+Nat.add(Code.most(a), 1n+Code.most(rest))
+    case Con{Em.Instr.loop{a}, rest}:
       2n+Nat.add(Code.most(a), 1n+Code.most(rest))
     case Con{Em.Instr.load8{}, rest}:
       3n+Code.most(rest)
@@ -152,6 +156,8 @@ def code.le(xs: List<&2, Em.Instr>) -> {Nat.is_le(Sc.Code.size(xs), Code.most(xs
       le.two(Sc.High.size(hi), 6n, Sc.Code.size(rest), Code.most(rest), sleb.le(5n, 0, U32.shrn(hi, 3n)), code.le(rest))
     case Con{Em.Instr.call{+u}, +rest}:
       le.two(Lk.Uleb.room(u), 5n, Sc.Code.size(rest), Code.most(rest), room.le(5n, u), code.le(rest))
+    case Con{Em.Instr.br{+u}, +rest}:
+      le.two(Lk.Uleb.room(u), 5n, Sc.Code.size(rest), Code.most(rest), room.le(5n, u), code.le(rest))
     case Con{Em.Instr.jump{+f}, +rest}:
       le.two(Sc.Fn.size(f), 5n, Sc.Code.size(rest), Code.most(rest), fn.le(f), code.le(rest))
     case Con{Em.Instr.goto{+y}, +rest}:
@@ -163,6 +169,8 @@ def code.le(xs: List<&2, Em.Instr>) -> {Nat.is_le(Sc.Code.size(xs), Code.most(xs
     case Con{Em.Instr.lab{_}, +rest}:
       le.two(Sc.High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), 6n, Sc.Code.size(rest), Code.most(rest), sleb.le(5n, 0, U32.shrn(Em.Hi(Em.Kind.lab(), Em.Flag.data()), 3n)), code.le(rest))
     case Con{Em.Instr.when{+a}, +rest}:
+      le.two(Sc.Code.size(a), Code.most(a), 1n+Sc.Code.size(rest), 1n+Code.most(rest), code.le(a), code.le(rest))
+    case Con{Em.Instr.loop{+a}, +rest}:
       le.two(Sc.Code.size(a), Code.most(a), 1n+Sc.Code.size(rest), 1n+Code.most(rest), code.le(a), code.le(rest))
     case Con{Em.Instr.load8{}, +rest}:
       code.le(rest)

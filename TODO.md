@@ -313,7 +313,7 @@ How it was measured: each benchmark got a `main` of README 1.3 that does not rea
 - [ ] **Arrays.** Left: see "What is left of item 1" in section 1.
 - [ ] **The longest pause** is one full collection. Each module has the collector that the backend has. The only number is from the backend in a session: one collection moves 5.5 million words, in the most expensive edit of a book of 11,690 defs. No time is known for a module. No design yet.
 - [ ] **Floats and SIMD.** A program with `F32` compiles, and gives wrong numbers with no warning. `bend -o` writes each operation of `F32` that Base leaves to the machine (`F32.add`, `F32.mul`, `U32.to_f32` and others) as an opaque def whose body is 0, and the backend does what the book says. So `raytrace` at its small size gives 0, where the right checksum is 402971, and `nbody` gives a wrong one too. The backend does not refuse such a program (the owner, 2026-12-25). Until floats work, the benchmarks leave both out (`src/Compiler/bench/real.ts`).
-- More ideas for the speed of a module are under "Tentative": a self-call as a loop, and loops that build a list in order.
+- More ideas for the speed of a module are under "Tentative": loops that build a list in order.
 
 ### Backend: native code, threads and the GPU
 
@@ -422,7 +422,7 @@ Ideas without a decision. Each needs a measurement, or a second one, before any 
 
 - The collector packs byte cells while it copies them: -10.8% of a compile in a prototype. It needs the cells of 7 bytes first. (`handover/runtime.md`)
 - An address and a count for a text that no other list shares, as a later form of the lists of bytes. The counterexample above is only against shared blocks. (`handover/bytes/blocks.md`)
-- A self-call as a loop: 1.7 to 2.1 times on small loops; on a compile two measurements disagree (none, and 4 to 8% less). Branch hints: two measurements disagree. `fix` in the code generator: modules 1.0% smaller. (`handover/stack.md`, `handover/emit.md`)
+- Branch hints: two measurements disagree. `fix` in the code generator: modules 1.0% smaller. (`handover/stack.md`, `handover/emit.md`)
 - In the optimizer: a pair of the two parts of one name as that name (-3.1%, the prototype is not exact); the hash of a template computed once (-0.4%); a smaller look for loops (it costs 80 KB of the module); `Body.limit` 20 or 24 (a faster compile, slower code); the hash of the code after a call, which is quadratic only for many equal calls in a row. (`handover/drive.md`, `handover/optimizer.md`)
 - Loops that build a list in order, such as map: a loop that fills the tail later could give 3 to 4 times (estimate).
 - A search for better choices of the optimizer outside the compile. The laws hold for every log.
