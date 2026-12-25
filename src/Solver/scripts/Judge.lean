@@ -79,7 +79,9 @@ def judge : IO Unit := do
   let host ← IO.Process.spawn {
     cmd := ← Script.env "BUN"
     args := #["src/Solver/scripts/host.ts", ← Script.env "WASM", ← Script.env "BOOK", s!"{work}/solver.bytes",
-      s!"{work}/solver.log"] }
+      s!"{work}/solver.log"]
+    -- bun gives a fast memory to 8 memories, and a session has two. A session without them takes 1.5 times as long
+    env := #[("BUN_JSC_maxNumWasmFastMemories", some "1024")] }
   let (count, ps) ← try ask catch e => do
     host.kill
     let _ ← host.wait
