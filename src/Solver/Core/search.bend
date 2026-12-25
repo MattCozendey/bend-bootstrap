@@ -80,13 +80,13 @@ def Held.for(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> Li
 # The turns
 # ---------
 
-# fuel: what is left. more: there can be one more step
+# fuel: what is left. more: there can be one more step. With no fuel there is none, so a page break changes nothing
 type Step<-K: Type> is Type:
   Step{c: V.Compiled, held: Maybe<&1, Held<K>>, fuel: U32, more: Bool}
 
-def Step.asked(-K: Type, r: K & List<&2, Pr.Proposal>, c: V.Compiled, +ks: List<&2, List<&2, Word(8n)>>, filled: List<&2, Sl.Choice>, fuel: U32) -> Step<K>:
+def Step.asked(-K: Type, r: K & List<&2, Pr.Proposal>, c: V.Compiled, +ks: List<&2, List<&2, Word(8n)>>, filled: List<&2, Sl.Choice>, +fuel: U32) -> Step<K>:
   (k, ps) = r
-  Step{T.Compiled.give(c, ks, ps), Some{Held{k, ks, filled}}, fuel, True{}}
+  Step{T.Compiled.give(c, ks, ps), Some{Held{k, ks, filled}}, fuel, U32.is_lt(0, fuel)}
 
 def Step.of(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, next: T.Next, c: V.Compiled, held: Maybe<&1, Held<K>>, fuel: U32) -> Step<K>:
   match next:
@@ -94,8 +94,8 @@ def Step.of(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> Lis
       Step{c, held, fuel, False{}}
     case T.Next.wait{c}:
       Step{c, held, 0, False{}}
-    case T.Next.went{c, fuel}:
-      Step{c, held, fuel, True{}}
+    case T.Next.went{c, +fuel}:
+      Step{c, held, fuel, U32.is_lt(0, fuel)}
     case T.Next.ask{c, fuel, T.Order{+ks, +filled, holes, n, ds}}:
       Step.asked(K, propose(Held.for(~K, ~make, ~edit, held, ks, filled, ds), holes, n), c, ks, filled, fuel)
 
@@ -113,19 +113,36 @@ def Step.go(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> Lis
     case Some{h}:
       Step.of(~K, ~make, ~edit, ~propose, T.Compiled.turn(c, asks, fuel, n => Turn.price(~steps, 0, n)), c, Some{h}, fuel)
 
-# at most m steps. Each one has a price, so there are never more than units of fuel
-def Steps.go(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m: Nat, +asks: List<&2, List<&2, List<&2, Word(8n)>>>, s: Step<K>) -> Step<K>:
+# how many worlds the search found
+def Compiled.found(c: V.Compiled) -> Nat:
+  match c:
+    case V.Compiled{_, _, _, _, _, _, more, _}:
+      List.length(&2, V.Tried, more)
+
+# A new world can be the answer to more than one question, so then the ones that are still to be found are read again
+def Asks.now(same: Bool, asks: List<&2, List<&2, List<&2, Word(8n)>>>, c: V.Compiled, qs: List<&2, S.Question>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
+  match same:
+    case True{}:
+      asks
+    case False{}:
+      T.Compiled.asks(c, qs)
+
+# At most m steps. Each one costs at least one unit, so there are never more than units of fuel. asks: the questions of
+# qs that are still to be found, when the search had n worlds
+def Steps.go(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m: Nat, +qs: List<&2, S.Question>, asks: List<&2, List<&2, List<&2, Word(8n)>>>, n: Nat, s: Step<K>) -> Step<K>:
   match m s:
-    case 1n+m Step{c, held, fuel, True{}}:
-      Steps.go(~K, ~make, ~edit, ~propose, ~steps, m, asks, Step.go(~K, ~make, ~edit, ~propose, ~steps, c, held, asks, fuel))
+    case 1n+m Step{+c, held, fuel, True{}}:
+      +now = Compiled.found(c)
+      +asks = Asks.now(Nat.is_eq(n, now), asks, c, qs)
+      Steps.go(~K, ~make, ~edit, ~propose, ~steps, m, qs, asks, now, Step.go(~K, ~make, ~edit, ~propose, ~steps, c, held, asks, fuel))
     case _ s:
       s
 
 # The search begins after `done`, with the fuel that the core left
-def Steps.all(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, again: Bool, m: Nat, +c: V.Compiled, held: Maybe<&1, Held<K>>, qs: List<&2, S.Question>, fuel: U32) -> Step<K>:
+def Steps.all(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, again: Bool, m: Nat, +c: V.Compiled, held: Maybe<&1, Held<K>>, +qs: List<&2, S.Question>, fuel: U32) -> Step<K>:
   match again m:
     case True{} 1n+m:
-      Steps.go(~K, ~make, ~edit, ~propose, ~steps, 1n+m, T.Compiled.asks(c, qs), Step{c, held, fuel, True{}})
+      Steps.go(~K, ~make, ~edit, ~propose, ~steps, 1n+m, qs, T.Compiled.asks(c, qs), Compiled.found(c), Step{c, held, fuel, True{}})
     case _ _:
       Step{c, held, fuel, False{}}
 

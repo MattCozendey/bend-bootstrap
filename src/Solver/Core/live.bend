@@ -502,10 +502,6 @@ def Use.got(r: Array<U32> & U32, s: S.St, v: U32, todo: Todo) -> Walk:
 def Use.of(s: S.St, uses: Array<U32>, +v: U32, todo: Todo) -> Walk:
   Use.got(Array.get(U32, uses, v), s, v, todo)
 
-# how many places the array of the uses has (Core.start): a level from here on has none
-def USES() -> U32:
-  262144
-
 def Walk.bind.if(fits: Bool, s: S.St, uses: Array<U32>, l: U32, q: U32, todo: Todo) -> Walk:
   match fits:
     case True{}:
@@ -513,9 +509,13 @@ def Walk.bind.if(fits: Bool, s: S.St, uses: Array<U32>, l: U32, q: U32, todo: To
     case False{}:
       Walk.no(S.St.halt(s), uses)
 
+def Walk.bind.sized(r: Array<U32> & U32, s: S.St, +l: U32, q: U32, todo: Todo) -> Walk:
+  (uses, n) = r
+  Walk.bind.if(U32.is_lt(l, n), s, uses, l, q, todo)
+
 # a new variable of the level l with the quantity q. When the array has no place for it, no answer is certain
 def Walk.bind(s: S.St, uses: Array<U32>, +l: U32, q: U32, todo: Todo) -> Walk:
-  Walk.bind.if(U32.is_lt(l, USES()), s, uses, l, q, todo)
+  Walk.bind.sized(Array.size(U32, uses), s, l, q, todo)
 
 # t of the kind k has a row
 def Term.row(k: Nat, v: S.View, uses: Array<U32>, +l: U32, +g: Guard, rest: Todo) -> Walk:

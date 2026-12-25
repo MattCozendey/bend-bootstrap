@@ -244,4 +244,4 @@ def shut_first() -> Shut<C.Core.first()>:
   +m : St.M = St.M{Ar.Leaf{S.Row{0, 0, 0, 0, 0}}, h, 0, Ar.Leaf{S.Weak{0, 0, 0}}, 1, 1, 0, 0,
     St.World{h, 0, Ar.Leaf{S.Def{0, 0, 0, 0}}, Ar.Leaf{S.Same{0, 0, 0, 0}}, z, z, 0, 0, 0, False{}}}
   +n : Da.NM = Da.NM{Ar.Leaf{R.Letter{0, 0, 0}}, z, 0, 0, 0, z, 0, 0}
-  Shut{Da.RD{m, n, Nil{}, z, 0, True{}}, z, 0, Kn.Known{0, 0, 0, 0, 0}, 0, 0, 0, Ov.Over.bad{m, n, Nil{}, z, 0, {==}}, {==}}
+  Shut{Da.RD{m, n, Nil{}, z, 0, True{}}, z, 0, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0}, 0, 0, 0, Ov.Over.bad{m, n, Nil{}, z, 0, {==}}, {==}}

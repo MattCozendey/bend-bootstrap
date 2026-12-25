@@ -615,8 +615,9 @@ def Next.pay(enough: Bool, c: V.Compiled, t: V.Turn, need: U32, fuel: U32, act: 
     case False{}:
       Next.wait{Compiled.with(c, Turn.pay(t, fuel))}
 
+# what is left of the price, of which there is always one unit, so that each step costs something
 def U32.less(+a: U32, +b: U32) -> U32:
-  U32.sub(U32.max(a, b), b)
+  U32.max(1, U32.sub(U32.max(a, b), b))
 
 def Turn.paid(t: V.Turn) -> U32:
   match t:

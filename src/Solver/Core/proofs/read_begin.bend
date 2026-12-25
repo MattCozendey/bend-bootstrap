@@ -157,7 +157,7 @@ def begun_is(+rows: Nat, +book: Nat, +names: Nat, +left: U32) -> {C.St.new(rows,
   {==}
 
 def names0() -> St.NamesOk<Rr.N0()>:
-  St.NamesOk{Nil{}, Nil{}, {==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Unit{}}}}}}}}}}}}, {==}}
+  St.NamesOk{Nil{}, Nil{}, {==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Ar.Both{{==}, Unit{}}}}}}}}}}}}}}}}}}}}}, {==}}
 
 def defs0(n: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +t: Ar.Tree<S.Def>, +a: Ar.All<S.Def, x => {x == S.Def{0, 0, 0, 0} : S.Def}, t>) -> St.DefsOk(N, ds, w, t, n):
   match n:
@@ -168,7 +168,7 @@ def defs0(n: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +t: Ar.Tree<
 
 def ok0(
   +rows: Nat, +book: Nat, +names: Nat, +left: U32, +hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool},
-  hn: {Nat.is_le(names, 24n) == True{} : Bool}, h4: {Nat.is_le(12n, P.Pow(names)) == True{} : Bool}, hl: {Nat.is_le(Nat.add(1n, U32.to_nat(left)), P.Pow(rows)) == True{} : Bool}
+  hn: {Nat.is_le(names, 24n) == True{} : Bool}, h4: {Nat.is_le(21n, P.Pow(names)) == True{} : Bool}, hl: {Nat.is_le(Nat.add(1n, U32.to_nat(left)), P.Pow(rows)) == True{} : Bool}
 ) -> St.Ok<Rr.Cx(Rr.N0(), Nil{}, rows), Nil{}, M0(rows, book, names, left)>:
   +m = {M0(rows, book, names, left) : St.M}
   +ms = mask_no(book, hb, hs)
@@ -300,10 +300,10 @@ def run_begun(-d: Nat, -dn: Nat, -r: S.St & U32, u: Run<d, dn, r, W6()>) -> Rr.B
 
 def begin(
   +rows: Nat, +book: Nat, +names: Nat, +hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool},
-  hn: {Nat.is_le(names, 24n) == True{} : Bool}, +h4: {Nat.is_le(4n, names) == True{} : Bool}
+  hn: {Nat.is_le(names, 24n) == True{} : Bool}, +h4: {Nat.is_le(5n, names) == True{} : Bool}
 ) -> Rr.Begun<rows, names, C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1)))>:
   +left = U32.sub(U32.shln(1, rows), 1)
   %Equal.sym(S.St, C.St.new(rows, book, names, left), St.st(M0(rows, book, names, left)), begun_is(rows, book, names, left)) : Rr.Begun<rows, names, C.St.first(_)>
   run_begun(rows, names, C.St.first(St.st(M0(rows, book, names, left))),
-    firsts_run(rows, book, names, left, ok0(rows, book, names, left, hr, hb, hs, hn, K.le.trans(12n, P.Pow(4n), P.Pow(names), {==}, Sk.pow_le(4n, names, h4)), steps_fit(rows, hr)),
+    firsts_run(rows, book, names, left, ok0(rows, book, names, left, hr, hb, hs, hn, K.le.trans(21n, P.Pow(5n), P.Pow(names), {==}, Sk.pow_le(5n, names, h4)), steps_fit(rows, hr)),
       Ar.new_all(S.Def, x => {Rr.Def.rule(x) == 0 : U32}, names, S.Def{0, 0, 0, 0}, {==}), fill_full(S.Def, names, S.Def{0, 0, 0, 0})))

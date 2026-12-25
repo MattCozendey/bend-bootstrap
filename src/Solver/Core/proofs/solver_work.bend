@@ -255,7 +255,7 @@ def Work.Ok(+i: S.Instance, w: V.Work) -> Data:
 def taken(y: V.Taken, -i: S.Instance, -world: World(), -x: Sh.Shelf, -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>, h: Sp.Tried.Of<i, world, x, parts, ones, fails, runs, glances>, k: J.Taken.Ok(i, world, x, y)) ->
   Work.Ok(i, V.Work.taken(y, world, x, parts, ones, fails, glances)):
   match y h k:
-    case V.Taken{r, more, _} Sp.Tried.Of{en, ex, ps, os, fs, _, gs} Sp.And{a, b}:
+    case V.Taken{r, more} Sp.Tried.Of{en, ex, ps, os, fs, _, gs} Sp.And{a, b}:
       Sp.And{Sp.Tried.Of{en, ex, ps, os, fs, b, gs}, a}
 
 def job(+ws: List<&2, V.Want>, +ks: Names(), +step: Nat, +i: S.Instance, +over: Nm.Trie<Bool>, +world: World(), +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, -fails: List<&2, V.Failed>, +runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>, h: Sp.Tried.Of<i, world, x, parts, ones, fails, runs, glances>) ->
