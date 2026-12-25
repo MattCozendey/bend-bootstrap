@@ -9,7 +9,7 @@ import ../../../Compiler/shared/wasm/num.bend as N
 import ../../../Compiler/shared/wasm/access.bend as Ac
 import ../../../Compiler/shared/wasm/index.bend as Ix
 import ../../../Compiler/shared/wasm/valid.bend as Va
-import ../../../Compiler/Link/proofs/laid.bend as Ld
+import ../../../Compiler/Link/proofs/num_nat.bend as Nn
 import ../../impl.bend as S
 import ../../spec.bend as D
 import ../../laws.bend as Old
@@ -107,7 +107,7 @@ def known_in(q: S.Question, -i: S.Instance, kn: Sl.Question.Known(i, q)) -> Is(C
 def held_in(+q: S.Question, +i: S.Instance, +ks: Names(), +js: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, +h: Is(Sl.Question.within(q, js))) -> O.In(ks, js):
   +ns = Sl.Defs.names(Old.Instance.book(i))
   +kn = known_in(q, i, Bo.question_known(q, i, Sp.Names.marked(i), ks, {==}, ea))
-  +e = Ka.question_asks(q, js, ns, h, (%Equal.sym(Names(), Ka.Question.names(q), Cs.Question.names(q), En.same_names(q)) : O.In(_, ns); En.known_all(q, ns, kn)))
+  +e = Ka.question_asks(q, js, ns, h, En.listed_all(q, ns, kn))
   %Equal.cong(V.Ask, Names(), x => Fo.Ask.ks(x), V.Ask.goals{Ka.Question.names(q)}, V.Ask.goals{ks}, Equal.trans(V.Ask, V.Ask.goals{Ka.Question.names(q)}, V.Question.ask(q, Sp.Names.marked(i)), V.Ask.goals{ks}, Equal.sym(V.Ask, V.Question.ask(q, Sp.Names.marked(i)), V.Ask.goals{Ka.Question.names(q)}, e), ea)) : O.In(_, js)
   %Equal.sym(Names(), Ka.Question.names(q), Cs.Question.names(q), En.same_names(q)) : O.In(_, js)
   Cs.question_names(q, js, h)
@@ -135,7 +135,7 @@ def units_few(p: Nat, +n: Nat, h: Go.Le(p, n), h1: Go.Le(1n, n)) -> Go.Le(U32.to
     case 0n:
       h1
     case 1n++p:
-      K.le.trans(U32.to_nat(U32.from_nat(1n+p)), 1n+p, n, Ld.bits.le(1n+p), h)
+      K.le.trans(U32.to_nat(U32.from_nat(1n+p)), 1n+p, n, Nn.bits.le(1n+p), h)
 
 def Hint.units(h: Sl.Hint) -> U32:
   match h:

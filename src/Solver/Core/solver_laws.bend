@@ -632,13 +632,15 @@ def Law.Answers(s: Solver()) -> Type:
             ),
             Silence.True(i, q, implied)>
 
-# the question asks only that defs of the names ks are proven
+# the question asks only that defs of the names ks are proven. A position with the tag Ignore asks nothing
 def Asked.within(asked: List<&2, S.Asked>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match asked:
     case Nil{}:
       True{}
     case Con{S.Asked{S.Position{k, S.Claim.Proven{}}, Contract.Obey{}}, more}:
       Th.Names.has(ks, k) && Asked.within(more, ks)
+    case Con{S.Asked{_, Contract.Ignore{}}, more}:
+      Asked.within(more, ks)
     case _:
       False{}
 
@@ -1154,7 +1156,8 @@ def After(-C: Type, cs: List<&2, Change>, -c: C, -edit: C -> Change -> C, -P: C 
       @d: C -> {d == edit(c, x) : C} -> After(C, rest, d, edit, P)
 
 # ks holds the defs that the question asks for, and all that they rest on with the bodies that were found. After any
-# changes of other defs, whoever asks the same again has the answer at once
+# changes of other defs, that the question does not name, whoever asks the same again has the answer at once. A name that
+# it ignores counts too: when it asks for a and ignores b, and b is dropped, the answer is that b is missing
 def Law.Keeps(
   s: Solver(),
   rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>,
@@ -1165,7 +1168,8 @@ def Law.Keeps(
       {Question.within(q, ks) == True{} : Bool} ->
         {Defs.within(D.Defs.keep(D.Instance.fill(i, world), ks), ks) == True{} : Bool} ->
           {Changes.apart(changes, ks) == True{} : Bool} ->
-            After(Contract.Solver.CompiledInstance(D.domain(), s), changes, c, edit, d => Free(s, rows, d, q, News.verdict{Contract.Verdict.Found{}})))
+            {Changes.apart(changes, Question.names(q)) == True{} : Bool} ->
+              After(Contract.Solver.CompiledInstance(D.domain(), s), changes, c, edit, d => Free(s, rows, d, q, News.verdict{Contract.Verdict.Found{}})))
 
 # The solver
 # ----------
