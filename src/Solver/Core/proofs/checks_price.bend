@@ -4,7 +4,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/Link/proofs/laid.bend as Ld
+import ../../../Compiler/Link/proofs/num_nat.bend as Nn
 import ../../../Compiler/shared/wasm/numop.bend as Q
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../spec.bend as D
@@ -297,5 +297,5 @@ def run_less(+step: Nat, +p: V.Part, +old: V.Part) -> Le(U32.to_nat(U32.add(V.St
   +n = Nat.sub(V.Part.size(p), V.Part.size(old))
   +an = U32.to_nat(a)
   %Equal.sym(U32, U32.add(a, U32.from_nat(n)), U32.from_nat(Nat.add(n, an)), Co.add_nat(a, n)) : Le(U32.to_nat(_), Units(p))
-  K.le.trans(U32.to_nat(U32.from_nat(Nat.add(n, an))), Nat.add(n, an), Units(p), Ld.bits.le(Nat.add(n, an)),
+  K.le.trans(U32.to_nat(U32.from_nat(Nat.add(n, an))), Nat.add(n, an), Units(p), Nn.bits.le(Nat.add(n, an)),
     (%K.add.comm(an, n) : Le(_, Units(p)); two_less(an, n, U32.to_nat(V.Step.units(2n)), V.Part.size(p), Q.le.nat(a, V.Step.units(2n), step_less(step)), sub_less(V.Part.size(p), V.Part.size(old)))))

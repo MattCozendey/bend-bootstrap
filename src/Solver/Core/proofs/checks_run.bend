@@ -2,7 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
-import ../../../Compiler/Link/proofs/laid.bend as Ld
+import ../../../Compiler/Link/proofs/num_nat.bend as Nn
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
@@ -199,7 +199,7 @@ def last_none(+n: Sl.Sizes, +ds: Defs(), +m: Nat, +el: {Len(ds) == 1n+m : Nat}, 
   %Equal.sym(Maybe<&2, Word(8n)>, La.Bytes.at(Cs.Reply(n, ds, c), Nat.add(12n, m)), La.Bytes.at(V.Bytes.drop(12n, Cs.Reply(n, ds, c)), m), Ck.at_drop(12n, Cs.Reply(n, ds, c), m)) : {_ == None{} : Maybe<&2, Word(8n)>}
   none_at(V.Bytes.drop(12n, Cs.Reply(n, ds, c)), m,
     (%Equal.sym(Nat, List.length(&2, Word(8n), V.Bytes.drop(12n, Cs.Reply(n, ds, c))), U32.to_nat(c), Le.ask_letters(Sl.Commands.whole(n, ds), c)) : Le(_, m);
-     le_or(Nat.is_eq(U32.to_nat(c), 1n+m), U32.to_nat(c), m, {==}, (%el : Le(U32.to_nat(c), _); Ld.bits.le(Len(ds))), no, Gr.nat_ok(c))))
+     le_or(Nat.is_eq(U32.to_nat(c), 1n+m), U32.to_nat(c), m, {==}, (%el : Le(U32.to_nat(c), _); Nn.bits.le(Len(ds))), no, Gr.nat_ok(c))))
 
 def name_there(ds: Defs(), m: Nat, +r: Names(), h: Le(1n+m, Len(ds)), +hr: O.In(Sl.Defs.names(ds), r)) -> {Sl.Name.among(Sl.Name.at(ds, m), r) == True{} : Bool}:
   match ds m:
