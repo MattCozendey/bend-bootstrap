@@ -18,25 +18,26 @@ import ./search_make.bend as M
 # -----
 
 # t: the type of a hole under all the variables that it takes. marks: what is known of them, the first one first
-# (Mark.of of search_make.bend). deep: it may be split
+# (Mark.of of search_make.bend). call: as in New there; without one it may not be split
 type Hole is Data:
-  Hole{k: U32, t: U32, marks: List<&2, U32>, deep: Bool}
+  Hole{k: U32, t: U32, marks: List<&2, U32>, call: U32}
 
 # the hole h was filled. ms: the moves that are still to try. n: how many terms there were before. open: the other
-# holes that were open then. next: the name of the next hole then
+# holes that were open then. next: the name of the next hole then. ws: the cases then. free: 0 when a law gave its
+# only move, or else 1
 type Frame is Data:
-  Frame{h: Hole, g: G.Goal, ms: List<&2, M.Move>, n: U32, open: List<&2, Hole>, next: U32}
+  Frame{h: Hole, g: G.Goal, ms: List<&2, M.Move>, n: U32, open: List<&2, Hole>, next: U32, ws: List<&2, M.Due>, free: U32}
 
 # what stays the same. k: the program, t: its type, i: its place in the book, base: the name of its first hole, calls:
-# the defs that it may call, cs: the cases of its laws, all: more cases, for a program with no hole
+# the defs that it may call, laws: its laws, cs: the cases of these, all: more cases, for a program with no hole
 type Want is Data:
-  Want{k: U32, t: U32, i: U32, base: U32, calls: List<&2, U32>, cs: List<&2, M.Case>, all: List<&2, M.Case>}
+  Want{k: U32, t: U32, i: U32, base: U32, calls: List<&2, U32>, laws: List<&2, U32>, cs: List<&2, M.Due>, all: List<&2, M.Due>}
 
 # size: how many moves a program has now. skip: so many programs are given over, as they were found before. tries: the
-# moves so far. bad: the programs that the core refused. on: the last hole gets its next move, or else the cases are
+# moves so far. ws: the cases that are not decided. bad: the programs that the core refused. on: the last hole gets its next move, or else the cases are
 # tried
 type Prog is Type:
-  Prog{q: K.Q, open: List<&2, Hole>, fs: List<&2, Frame>, next: U32, size: U32, skip: U32, tries: U32, bad: U32, on: Bool}
+  Prog{q: K.Q, open: List<&2, Hole>, fs: List<&2, Frame>, next: U32, size: U32, skip: U32, tries: U32, bad: U32, ws: List<&2, M.Due>, on: Bool}
 
 # says: 0 the steps ended, 1 v is a body, 2 there is nothing more to try
 type Found is Type:
@@ -147,7 +148,7 @@ def Flat(n: Nat, q: K.Q, +base: U32, +t: U32, +l: U32) -> K.Q & U32:
 # -----
 
 def Hole.none() -> Hole:
-  Hole{0, 0, Nil{}, False{}}
+  Hole{0, 0, Nil{}, 0}
 
 def Hole.name(h: Hole) -> U32:
   match h:
@@ -158,8 +159,8 @@ def Holes.get(hs: List<&2, Hole>, +k: U32) -> Hole:
   match hs:
     case Nil{}:
       Hole.none()
-    case Con{Hole{+j, t, marks, deep}, rest}:
-      Bool.pick(Hole, U32.is_eq(j, k), Hole{j, t, marks, deep}, Holes.get(rest, k))
+    case Con{Hole{+j, t, marks, call}, rest}:
+      Bool.pick(Hole, U32.is_eq(j, k), Hole{j, t, marks, call}, Holes.get(rest, k))
 
 def Holes.first(hs: List<&2, Hole>) -> Hole:
   match hs:
@@ -172,8 +173,8 @@ def Holes.less(hs: List<&2, Hole>, +k: U32) -> List<&2, Hole>:
   match hs:
     case Nil{}:
       Nil{}
-    case Con{Hole{+j, +t, +marks, +deep}, +rest}:
-      Bool.pick(List<&2, Hole>, U32.is_eq(j, k), rest, Con{Hole{j, t, marks, deep}, Holes.less(rest, k)})
+    case Con{Hole{+j, +t, +marks, +call}, +rest}:
+      Bool.pick(List<&2, Hole>, U32.is_eq(j, k), rest, Con{Hole{j, t, marks, call}, Holes.less(rest, k)})
 
 # the new holes, which have the names from k down; they have no body yet
 type Opened is Type:
@@ -188,44 +189,63 @@ def Holes.open(ns: List<&2, M.New>, q: K.Q, +k: U32, +i: U32, +hs: List<&2, Hole
   match ns:
     case Nil{}:
       Opened{q, hs}
-    case Con{M.New{+t, +marks, +deep}, rest}:
-      Holes.open(rest, Q.put(q, k, i, t, 0), U32.sub(k, 1), i, Con{Hole{k, t, List.reverse(&2, U32, marks), deep}, hs})
+    case Con{M.New{+t, +marks, +call}, rest}:
+      Holes.open(rest, Q.put(q, k, i, t, 0), U32.sub(k, 1), i, Con{Hole{k, t, List.reverse(&2, U32, marks), call}, hs})
 
 # The search
 # ----------
 
 def Want.place(w: Want) -> U32:
   match w:
-    case Want{_, _, i, _, _, _, _}:
+    case Want{_, _, i, _, _, _, _, _}:
       i
 
 # the steps for one case
 def CASE() -> U32:
   2000
 
-def U32.len(hs: List<&2, Hole>) -> U32:
-  U32.from_nat(List.length(&2, Hole, hs))
+# how many of the holes take a move for sure: a law may give the others
+def Holes.cost(hs: List<&2, Hole>) -> U32:
+  match hs:
+    case Nil{}:
+      0
+    case Con{Hole{_, _, _, call}, rest}:
+      U32.add(Bool.pick(U32, U32.is_zero(call), 1, 0), Holes.cost(rest))
 
-# what comes next: 0 this way is over, 1 it is a program with no hole that holds, or else the hole that gets a body
-def Next(q: K.Q, +w: Want, +open: List<&2, Hole>, +some: U32, +size: U32) -> K.Q & U32:
+# what comes next: 0 this way is over, 1 it is a program with no hole that holds, or else the hole that gets a body. ws:
+# the cases that are not decided
+type Next is Type:
+  Next{q: K.Q, to: U32, ws: List<&2, M.Due>}
+
+def Next.on(-R: Type, x: Next, k: K.Q -> U32 -> List<&2, M.Due> -> R) -> R:
+  match x:
+    case Next{q, to, ws}:
+      k(q, to, ws)
+
+# the hole that the first case that waits for one waits for
+def Dues.first(ws: List<&2, M.Due>) -> U32:
+  match ws:
+    case Nil{}:
+      0
+    case Con{M.Due{_, _, +h}, rest}:
+      Bool.pick(U32, U32.is_lt(2, h), h, Dues.first(rest))
+
+# k: the hole that got a body last
+def Next.of(q: K.Q, +w: Want, +open: List<&2, Hole>, +ws: List<&2, M.Due>, +some: U32, +size: U32, +k: U32) -> Next:
   match w:
-    case Want{_, _, _, _, _, +cs, +all}:
-      +more = U32.len(open)
-      K.If(K.Q & U32, U32.is_lt(size, U32.add(some, more)), q,
-        q => (q, 0),
-        q => K.If(K.Q & U32, U32.is_zero(more), q,
-          q => K.If(K.Q & U32, U32.is_lt(some, size), q,
-            q => (q, 0),
-            q => K.On(K.Q & U32, M.Cases.say(cs, q, CASE(), 0), q => +says =>
-            K.If(K.Q & U32, U32.is_eq(says, 1), q,
-              q => (q, 0),
-              q => K.On(K.Q & U32, M.Cases.say(all, q, CASE(), 0), q => +says =>
-              (q, Bool.pick(U32, U32.is_eq(says, 1), 0, 1)))))),
-          q => K.On(K.Q & U32, M.Cases.say(cs, q, CASE(), 0), q => +says =>
-          K.If(K.Q & U32, U32.is_eq(says, 1), q,
-            q => (q, 0),
-            q => +k = Hole.name(Holes.get(open, S.Ref.at(says)))
-            (q, Bool.pick(U32, U32.is_zero(k), Hole.name(Holes.first(open)), k))))))
+    case Want{_, _, _, _, _, _, _, +all}:
+      +more = Holes.cost(open)
+      +none = List.is_empty(&2, Hole, open)
+      K.If(Next, Bool.or(U32.is_lt(size, U32.add(some, more)), Bool.and(none, U32.is_lt(some, size))), q,
+        q => Next{q, 0, Nil{}},
+        q => M.Dues.on(Next, M.Cases.say(ws, q, CASE(), k), q => +ok => +ws =>
+        K.If(Next, Bool.not(ok), q,
+          q => Next{q, 0, Nil{}},
+          q => K.If(Next, none, q,
+            q => M.Dues.on(Next, M.Cases.say(all, q, CASE(), k), q => +ok => _ =>
+            Next{q, Bool.pick(U32, ok, 1, 0), ws}),
+            q => +h = Hole.name(Holes.get(open, Dues.first(ws)))
+            Next{q, Bool.pick(U32, U32.is_zero(h), Hole.name(Holes.first(open)), h), ws}))))
 
 # a program that holds, with the check of the core
 type Tried is Type:
@@ -254,37 +274,44 @@ def Tried.is(r: K.Q & U32, uses: Array<U32>, i: U32, v: U32) -> Tried:
 
 def Tried.of(q: K.Q, uses: Array<U32>, w: Want) -> Tried:
   match w:
-    case Want{+k, +t, +i, +base, _, _, _}:
+    case Want{+k, +t, +i, +base, _, _, _, _}:
       K.Body(Tried, q, k, q => +b =>
       K.On(Tried, Flat(4096n, q, base, b, 0), q => +v =>
       Tried.on(Tried, Tried.is(K.Q.check(K.Q.forget(Q.put(q, k, i, t, 0)), v, t), uses, i, v), q => uses => +ok => +v =>
       Tried{Q.put(q, k, i, t, b), uses, ok, v})))
 
+def Moves.free(ms: List<&2, M.Move>) -> U32:
+  match ms:
+    case Con{M.Move.law{_, _}, _}:
+      0
+    case _:
+      1
+
 # the hole h with its moves on top of the others
-def Prog.turn(q: K.Q, +w: Want, +h: Hole, +open: List<&2, Hole>, fs: List<&2, Frame>, +next: U32, size: U32, skip: U32, tries: U32, bad: U32) -> Prog:
+def Prog.turn(q: K.Q, +w: Want, +h: Hole, +open: List<&2, Hole>, +fs: List<&2, Frame>, +next: U32, size: U32, skip: U32, tries: U32, bad: U32, +ws: List<&2, M.Due>) -> Prog:
   match w h:
-    case Want{_, _, _, _, +calls, _, _} Hole{+k, +t, +marks, +deep}:
-      M.Under.on(Prog, M.Goal.under(64n, q, G.Goal{Nil{}, t, Nil{}, 0}, marks, 0), q => +g =>
+    case Want{+root, _, _, _, +calls, +laws, _, _} Hole{+k, +t, +marks, +call}:
+      M.Under.on(Prog, M.Goal.hole(q, t, marks, call), q => +g =>
       K.On(Prog, Q.used(q), q => +n =>
-      M.Moves.on(Prog, M.Moves.of(q, g, calls, deep), q => +ms =>
-      Prog{q, open, Con{Frame{Hole{k, t, marks, deep}, g, ms, n, Holes.less(open, k), next}, fs}, next, size, skip, tries, bad, True{}})))
+      M.Moves.on(Prog, M.Moves.of(q, g, calls, laws, Bool.or(List.is_empty(&2, Frame, fs), Bool.not(U32.is_zero(call))), root), q => +ms =>
+      Prog{q, open, Con{Frame{Hole{k, t, marks, call}, g, ms, n, Holes.less(open, k), next, ws, Moves.free(ms)}, fs}, next, size, skip, tries, bad, ws, True{}})))
 
 # a new start with programs of this size
 def Prog.start(q: K.Q, w: Want, size: U32, skip: U32, tries: U32, bad: U32) -> Prog:
   match w:
-    case Want{+k, t, _, +base, _, _, _}:
-      Prog{q, [Hole{k, t, M.Marks.own(64n, 1), True{}}], Nil{}, base, size, skip, tries, bad, False{}}
+    case Want{+k, t, _, +base, _, _, +cs, _}:
+      Prog{q, [Hole{k, t, M.Marks.own(64n, 1), 0}], Nil{}, base, size, skip, tries, bad, cs, False{}}
 
 # the move m for the hole of the frame
-def Prog.move(q: K.Q, +w: Want, +h: Hole, +g: G.Goal, m: M.Move, +ms: List<&2, M.Move>, +n: U32, +rest: List<&2, Hole>, +fs: List<&2, Frame>, +next: U32, +size: U32, +skip: U32, +tries: U32, +bad: U32) -> Prog:
+def Prog.move(q: K.Q, +w: Want, +h: Hole, +g: G.Goal, m: M.Move, +ms: List<&2, M.Move>, +n: U32, +rest: List<&2, Hole>, +fs: List<&2, Frame>, +next: U32, +size: U32, +skip: U32, +tries: U32, +bad: U32, +ws: List<&2, M.Due>, +free: U32) -> Prog:
   match w h:
-    case Want{+root, +rt, +i, _, _, _, _} Hole{+k, +t, +marks, +deep}:
+    case Want{+root, +rt, +i, _, _, _, _, _} Hole{+k, +t, +marks, +call}:
       M.Made.on(Prog, M.Move.made(Q.back(Q.put(q, k, i, t, 0), n), m, g, root, rt, next), q => +b => +news => +next2 =>
-      +fs: List<&2, Frame> = Con{Frame{Hole{k, t, marks, deep}, g, ms, n, rest, next}, fs}
+      +fs: List<&2, Frame> = Con{Frame{Hole{k, t, marks, call}, g, ms, n, rest, next, ws, free}, fs}
       K.If(Prog, U32.is_zero(b), q,
-        q => Prog{q, rest, fs, next, size, skip, U32.inc(tries), bad, True{}},
+        q => Prog{q, rest, fs, next, size, skip, U32.inc(tries), bad, ws, True{}},
         q => Opened.on(Prog, Holes.open(news, Q.put(q, k, i, t, b), U32.sub(next2, 1), i, rest), q => +open =>
-        Prog{q, open, fs, next2, size, skip, U32.inc(tries), bad, False{}})))
+        Prog{q, open, fs, next2, size, skip, U32.inc(tries), bad, ws, False{}})))
 
 # the greatest size, and the most holes that a program under way has
 def SIZE() -> U32:
@@ -299,30 +326,46 @@ type Act is Type:
   Act.end{x: Prog, says: U32}
   Act.try{x: Prog}
 
+# how many moves there were a choice for
+def Frames.cost(fs: List<&2, Frame>) -> U32:
+  match fs:
+    case Nil{}:
+      0
+    case Con{Frame{_, _, _, _, _, _, _, free}, rest}:
+      U32.add(free, Frames.cost(rest))
+
+# the hole that was filled last
+def Frames.hole(fs: List<&2, Frame>) -> U32:
+  match fs:
+    case Con{Frame{h, _, _, _, _, _, _, _}, _}:
+      Hole.name(h)
+    case _:
+      0
+
 def Prog.step(x: Prog, +w: Want) -> Act:
   match x:
     # the next move of the last hole
-    case Prog{q, _, Nil{}, _, +size, +skip, +tries, +bad, True{}}:
+    case Prog{q, _, Nil{}, _, +size, +skip, +tries, +bad, +ws, True{}}:
       K.If(Act, U32.is_le(SIZE(), size), q,
-        q => Act.end{Prog{q, Nil{}, Nil{}, 0, size, skip, tries, bad, True{}}, 2},
+        q => Act.end{Prog{q, Nil{}, Nil{}, 0, size, skip, tries, bad, ws, True{}}, 2},
         q => Act.on{Prog.start(q, w, U32.inc(size), skip, tries, bad)})
-    case Prog{q, _, Con{Frame{h, g, Con{m, ms}, n, rest, next}, fs}, _, size, skip, tries, bad, True{}}:
-      Act.on{Prog.move(q, w, h, g, m, ms, n, rest, fs, next, size, skip, tries, bad)}
-    case Prog{q, _, Con{Frame{Hole{k, t, _, _}, _, Nil{}, _, _, next}, fs}, _, size, skip, tries, bad, True{}}:
-      Act.on{Prog{Q.put(q, k, Want.place(w), t, 0), Nil{}, fs, next, size, skip, tries, bad, True{}}}
+    case Prog{q, _, Con{Frame{h, g, Con{m, ms}, n, rest, next, ws, free}, fs}, _, size, skip, tries, bad, _, True{}}:
+      Act.on{Prog.move(q, w, h, g, m, ms, n, rest, fs, next, size, skip, tries, bad, ws, free)}
+    case Prog{q, _, Con{Frame{Hole{k, t, _, _}, _, Nil{}, _, _, next, _, _}, fs}, _, size, skip, tries, bad, ws, True{}}:
+      Act.on{Prog{Q.put(q, k, Want.place(w), t, 0), Nil{}, fs, next, size, skip, tries, bad, ws, True{}}}
     # the cases
-    case Prog{q, +open, +fs, +next, +size, +skip, +tries, +bad, False{}}:
-      K.On(Act, Next(K.Q.tick(q), w, open, U32.from_nat(List.length(&2, Frame, fs)), size), q => +to =>
+    case Prog{q, +open, +fs, +next, +size, +skip, +tries, +bad, +ws, False{}}:
+      Next.on(Act, Next.of(K.Q.tick(q), w, open, ws, Frames.cost(fs), size, Frames.hole(fs)), q => +to => +ws =>
       K.On(Act, K.Q.left(q), q => +left =>
       K.If(Act, U32.is_zero(left), q,
-        q => Act.end{Prog{q, open, fs, next, size, skip, tries, bad, False{}}, 0},
+        q => Act.end{Prog{q, open, fs, next, size, skip, tries, bad, ws, False{}}, 0},
         q => K.If(Act, U32.is_zero(to), q,
-          q => Act.on{Prog{q, open, fs, next, size, skip, tries, bad, True{}}},
+          q => Act.on{Prog{q, open, fs, next, size, skip, tries, bad, ws, True{}}},
           q => K.If(Act, U32.is_lt(1, to), q,
-            q => Act.on{Prog.turn(q, w, Holes.get(open, to), open, fs, next, size, skip, tries, bad)},
+            q => Act.on{Prog.turn(q, w, Holes.get(open, to), open, fs, next, size, skip, tries, bad, ws)},
             q => K.If(Act, U32.is_lt(0, skip), q,
-              q => Act.on{Prog{q, open, fs, next, size, U32.sub(skip, 1), tries, bad, True{}}},
-              q => Act.try{Prog{q, open, fs, next, size, skip, tries, bad, True{}}}))))))
+              q => Act.on{Prog{q, open, fs, next, size, U32.sub(skip, 1), tries, bad, ws, True{}}},
+              q => Act.try{Prog{q, open, fs, next, size, skip, tries, bad, ws, True{}}}))))))
 
 type Round is Type:
   Round.on{a: Act, uses: Array<U32>}
@@ -332,13 +375,13 @@ def Round.tried(ok: Bool, x: Prog, uses: Array<U32>, v: U32) -> Round:
   match ok x:
     case True{} x:
       Round.end{Found{x, uses, 1, v}}
-    case False{} Prog{q, open, fs, next, size, skip, tries, bad, on}:
-      Round.on{Act.on{Prog{q, open, fs, next, size, skip, tries, U32.inc(bad), on}}, uses}
+    case False{} Prog{q, open, fs, next, size, skip, tries, bad, ws, on}:
+      Round.on{Act.on{Prog{q, open, fs, next, size, skip, tries, U32.inc(bad), ws, on}}, uses}
 
-def Round.try(x: Tried, open: List<&2, Hole>, fs: List<&2, Frame>, next: U32, size: U32, skip: U32, tries: U32, bad: U32, on: Bool) -> Round:
+def Round.try(x: Tried, open: List<&2, Hole>, fs: List<&2, Frame>, next: U32, size: U32, skip: U32, tries: U32, bad: U32, ws: List<&2, M.Due>, on: Bool) -> Round:
   match x:
     case Tried{q, uses, ok, v}:
-      Round.tried(U32.is_eq(ok, 1), Prog{q, open, fs, next, size, skip, tries, bad, on}, uses, v)
+      Round.tried(U32.is_eq(ok, 1), Prog{q, open, fs, next, size, skip, tries, bad, ws, on}, uses, v)
 
 def Round.go(n: Nat, x: Round, +w: Want) -> Found:
   match n x:
@@ -352,25 +395,34 @@ def Round.go(n: Nat, x: Round, +w: Want) -> Found:
       Found{x, uses, 0, 0}
     case 1n+p Round.on{Act.on{x}, uses}:
       Round.go(p, Round.on{Prog.step(x, w), uses}, w)
-    case 1n+p Round.on{Act.try{Prog{q, open, fs, next, size, skip, tries, bad, on}}, uses}:
-      Round.go(p, Round.try(Tried.of(q, uses, w), open, fs, next, size, skip, tries, bad, on), w)
+    case 1n+p Round.on{Act.try{Prog{q, open, fs, next, size, skip, tries, bad, ws, on}}, uses}:
+      Round.go(p, Round.try(Tried.of(q, uses, w), open, fs, next, size, skip, tries, bad, ws, on), w)
 
 # What is asked
 # -------------
 
-# the cases of all laws, at most most for each
-def Laws.cases(ks: List<&2, U32>, q: K.Q, +most: U32, +nat: U32, +cs: List<&2, M.Case>) -> M.Cases:
+# the cases of all laws, at most most for each. low: no more when so few steps are left
+def Laws.cases(ks: List<&2, U32>, q: K.Q, +most: U32, +low: U32, +nat: U32, +cs: List<&2, M.Case>) -> M.Cases:
   match ks:
     case Nil{}:
       M.Cases{q, cs}
     case Con{k, +rest}:
-      K.Type.of(M.Cases, q, k, q => +t =>
-      M.Cases.on(M.Cases, M.Cases.of(Nat.mul(3n, U32.to_nat(most)), q, t, 0, most, nat, Nil{}), q => +cs2 =>
-      Laws.cases(rest, q, most, nat, List.append(&2, M.Case, List.reverse(&2, M.Case, cs2), cs))))
+      K.On(M.Cases, K.Q.left(q), q => +left =>
+      K.If(M.Cases, U32.is_lt(left, low), q,
+        q => M.Cases{q, cs},
+        q => K.Type.of(M.Cases, q, k, q => +t =>
+        M.Cases.on(M.Cases, M.Cases.of(Nat.mul(3n, U32.to_nat(most)), q, t, 0, most, nat, Nil{}), q => +cs2 =>
+        Laws.cases(rest, q, most, low, nat, List.append(&2, M.Case, List.reverse(&2, M.Case, cs2), cs))))))
+
+# how many cases each of n laws has
+def Laws.most(+n: U32, most: U32, all: U32) -> U32:
+  U32.max(2, U32.min(most, U32.div(all, U32.max(1, n))))
 
 # a body for the def k of the place i and the type t, from its laws. base: names from here on have no def
 def Prog.of(q: K.Q, uses: Array<U32>, +k: U32, +i: U32, +t: U32, +base: U32, +laws: List<&2, U32>, +calls: List<&2, U32>, +nat: U32, +skip: U32) -> Found:
-  M.Cases.on(Found, Laws.cases(laws, Q.put(q, k, i, t, 0), 8, nat, Nil{}), q => +cs =>
-  M.Cases.on(Found, Laws.cases(laws, q, 60, nat, Nil{}), q => +all =>
-  +w: Want = Want{k, t, i, base, calls, cs, all}
-  Round.go(4194304n, Round.on{Act.on{Prog.start(q, w, 1, skip, 0, 0)}, uses}, w)))
+  K.On(Found, K.Q.left(q), q => +left =>
+  +n = U32.from_nat(List.length(&2, U32, laws))
+  M.Cases.on(Found, Laws.cases(laws, Q.put(q, k, i, t, 0), Laws.most(n, 8, 64), U32.mul(U32.shrn(left, 2n), 3), nat, Nil{}), q => +cs =>
+  M.Cases.on(Found, Laws.cases(laws, q, Laws.most(n, 60, 400), U32.shrn(left, 1n), nat, Nil{}), q => +all =>
+  +w: Want = Want{k, t, i, base, calls, laws, M.Dues.of(cs), M.Dues.of(all)}
+  Round.go(4194304n, Round.on{Act.on{Prog.start(q, w, 1, skip, 0, 0)}, uses}, w))))

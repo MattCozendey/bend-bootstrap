@@ -296,7 +296,7 @@ def Prog.left(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, +
 
 def Prog.found(r: Pg.Found, x: O.Names, room: U32, top: U32) -> Tell:
   match r:
-    case Pg.Found{Pg.Prog{q, _, _, _, size, _, tries, bad, _}, uses, says, v}:
+    case Pg.Found{Pg.Prog{q, _, _, _, size, _, tries, bad, _, _}, uses, says, v}:
       Prog.left(K.Q.left(q), uses, x, room, top, says, v, bad, tries, size)
 
 type Numbers is Type:
