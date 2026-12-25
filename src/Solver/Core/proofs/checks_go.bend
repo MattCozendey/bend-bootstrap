@@ -445,6 +445,36 @@ def heard_keep(h: V.Heard, +j: V.Job, t: V.Tried, +k: Nat, +ks: Names(), +open: 
       +f = {V.Failed{j, Con{y, ys}, sure} : V.Failed}
       K.le.trans(k, V.Fails.step(fs, ks, c, open), V.Fails.step(V.Fails.add(fs, f), ks, c, open), h0, add_keep(fs, f, ks, c, open))
 
+def shown_keep(-xs: List<&2, V.Shown>, t: V.Tried, -k: Nat, -ks: Names(), -open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.shown(xs, t)):
+  match t:
+    case V.Tried{_, _, _, _, _, _, _}:
+      h
+
+def told_keep(x: V.Told, +j: V.Job, +t: V.Tried, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.told(x, j, t)):
+  match x:
+    case V.Told{+y, xs}:
+      shown_keep(xs, V.Tried.heard(y, j, t), k, ks, open, heard_keep(y, j, t, k, ks, open, h))
+
+def small_keep(-js: Names(), t: V.Tried, -k: Nat, -ks: Names(), -open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.small(js, t)):
+  match t:
+    case V.Tried{_, _, _, _, _, _, _}:
+      h
+
+def few_keep(few: Bool, +js: Names(), +j: V.Job, +t: V.Tried, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.few(few, js, j, t)):
+  match few:
+    case True{}:
+      +t2 = V.Tried.small(js, t)
+      +j2 = V.Job.again(j, t2)
+      told_keep(V.Job.told(j2, V.Tried.x(t2)), j2, t2, k, ks, open, small_keep(js, t, k, ks, open, h))
+    case False{}:
+      told_keep(V.Job.told(j, V.Tried.x(t)), j, t, k, ks, open, h)
+
+def run_keep(j: V.Job, +t: V.Tried, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.run(j, t)):
+  match j:
+    case V.Job{+asked, +p, +old, +step, +choices, +fit}:
+      +js = V.Names.out(V.Part.ks(p), V.Part.s(old))
+      few_keep(V.Names.few(js, step, V.Part.ks(p)), js, V.Job{asked, p, old, step, choices, fit}, t, k, ks, open, h)
+
 def Works(+k: Nat, +ks: Names(), +open: Names(), w: V.Work) -> Data:
   match w:
     case V.Work.idle{t}:
@@ -490,9 +520,9 @@ def Worked.t(w: V.Worked) -> V.Tried:
 def pay_keep(r: V.Run, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Works(k, ks, open, V.Work.pay(r, t, i, names, over, [q], True{})):
   match r:
     case V.Run{+j, 0n}:
-      of_keep(V.Tried.run(j, t), i, names, over, q, k, ks, open, heard_keep(V.Job.heard(j, V.Tried.x(t)), j, t, k, ks, open, h))
+      of_keep(V.Tried.run(j, t), i, names, over, q, k, ks, open, run_keep(j, t, k, ks, open, h))
     case V.Run{+j, 1n}:
-      of_keep(V.Tried.run(j, t), i, names, over, q, k, ks, open, heard_keep(V.Job.heard(j, V.Tried.x(t)), j, t, k, ks, open, h))
+      of_keep(V.Tried.run(j, t), i, names, over, q, k, ks, open, run_keep(j, t, k, ks, open, h))
     case V.Run{+j, 1n+(1n+_)}:
       h
 
@@ -593,6 +623,49 @@ def ends(h: V.Heard, +j: V.Job, t: V.Tried, +s: Nat, +ks: Names(), +open: Names(
     case V.Heard{Con{+y, +ys}, +sure} V.Tried{_, +x, _, _, +fs, _, _}:
       After.more{ends_more(j, Con{y, ys}, sure, fs, s, ks, V.Names.part(ks, x), open, hs, le)}
 
+def shown_after(-xs: List<&2, V.Shown>, t: V.Tried, -s: Nat, -ks: Names(), -open: Names(), -over: Nm.Trie<Bool>, h: After<ks, open, over, s, t>) -> After<ks, open, over, s, V.Tried.shown(xs, t)>:
+  match t h:
+    case V.Tried{_, _, _, _, _, _, _} After.done{x}:
+      After.done{x}
+    case V.Tried{_, _, _, _, _, _, _} After.more{x}:
+      After.more{x}
+
+# what the run of a job for the defs ks starts from
+type Starts<-j: V.Job, -t: V.Tried, -s: Nat, -ks: Names(), -open: Names()> is Data:
+  Starts{hs: {V.Job.serves(j, ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}, le: Le(s, Job.step(j)), ep: {Job.part(j) == V.Names.part(Job.asked(j), V.Tried.x(t)) : V.Part},
+    hk: {Y.Names.in(ks, V.Part.s(V.Names.part(ks, V.Tried.x(t)))) == True{} : Bool}}
+
+def told_ends(x: V.Told, +j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.told(x, j, t)>:
+  match x h:
+    case V.Told{+y, xs} Starts{+hs, +le, +ep, +hk}:
+      shown_after(xs, V.Tried.heard(y, j, t), s, ks, open, over, ends(y, j, t, s, ks, open, over, hs, le, ep, hk))
+
+def ask_ends(+j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.ask(j, t)>:
+  told_ends(V.Job.told(j, V.Tried.x(t)), j, t, s, ks, open, over, h)
+
+def small_starts(-js: Names(), j: V.Job, t: V.Tried, -s: Nat, -ks: Names(), -open: Names(), h: Starts<j, t, s, ks, open>) -> Starts<V.Job.again(j, V.Tried.small(js, t)), V.Tried.small(js, t), s, ks, open>:
+  match j t h:
+    case V.Job{_, _, _, _, _, _} V.Tried{_, _, _, _, _, _, _} Starts{hs, le, ep, hk}:
+      Starts{hs, le, ep, hk}
+
+def few_ends(few: Bool, +js: Names(), +j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.few(few, js, j, t)>:
+  match few:
+    case True{}:
+      +t2 = V.Tried.small(js, t)
+      ask_ends(V.Job.again(j, t2), t2, s, ks, open, over, small_starts(js, j, t, s, ks, open, h))
+    case False{}:
+      ask_ends(j, t, s, ks, open, over, h)
+
+def job_ends(j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.run(j, t)>:
+  match j:
+    case V.Job{+asked, +p, +old, +step, +choices, +fit}:
+      +js = V.Names.out(V.Part.ks(p), V.Part.s(old))
+      few_ends(V.Names.few(js, step, V.Part.ks(p)), js, V.Job{asked, p, old, step, choices, fit}, t, s, ks, open, over, h)
+
+def run_ends(+j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, hs: {V.Job.serves(j, ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}, le: Le(s, Job.step(j)), ep: {Job.part(j) == V.Names.part(Job.asked(j), V.Tried.x(t)) : V.Part},
+  hk: {Y.Names.in(ks, V.Part.s(V.Names.part(ks, V.Tried.x(t)))) == True{} : Bool}) -> After<ks, open, over, s, V.Tried.run(j, t)>:
+  job_ends(j, t, s, ks, open, over, Starts{hs, le, ep, hk})
+
 # The work of a page
 # ------------------
 
@@ -635,11 +708,10 @@ def run_paid(+n: Nat, r: V.Run, +t: V.Tried, +t2: V.Tried, +et: {V.Tried.x(t2) =
       +two = serves_job(j, left, step, ks, c, open, sv)
       +hl = E.And.l(Le(step, Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}, two)
       +hs = E.And.r(Le(step, Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}, two)
-      +xx = V.Tried.x(t2)
       +ex = Equal.sym(Sh.Shelf, V.Tried.x(t2), V.Tried.x(t), et)
       pay(n, left, j, t2, i, names, over, q, w => After<ks, open, over, s, Worked.t(w)>, hn, big(left, small),
         m => ran(m, V.Tried.run(j, t2), i, names, over, q, ks, ea, s,
-          ends(V.Job.heard(j, xx), j, t2, s, ks, open, over,
+          run_ends(j, t2, s, ks, open, over,
             (%ex : {V.Job.serves(j, ks, V.Names.part(ks, _), open) == True{} : Bool}; hs),
             K.le.trans(s, step, Job.step(j), le, hl),
             (%ex : {Job.part(j) == V.Names.part(Job.asked(j), _) : V.Part}; ep),
