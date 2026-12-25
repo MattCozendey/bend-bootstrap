@@ -10,6 +10,8 @@
 #   D  tab_laws.bend
 #   E  prog_one.bend, prog_laws.bend, prog_search.bend, prog_test.bend, turn_plain.bend
 #   F  turn_homes.bend, all_homes.bend, all_laws.bend
+#
+# And tab_types.bend: the answer of our solver that the engine keeps is that of a fresh compile.
 
 import Base
 import ../../Book/impl.bend as Bk
@@ -30,6 +32,7 @@ import ./proofs/turn_next.bend as Next
 import ./proofs/turn_move.bend as Move
 import ./proofs/turn_plain.bend as Plain
 import ./proofs/tab_laws.bend as Tab
+import ./proofs/tab_types.bend as Types
 import ./proofs/prog_one.bend as Prog
 import ./proofs/prog_laws.bend as Walk
 import ./proofs/prog_search.bend as Search

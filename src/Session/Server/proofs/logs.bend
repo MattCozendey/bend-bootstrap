@@ -49,7 +49,7 @@ def Quiet(c: En.Compiled) -> Data:
 
 def with.last(st: En.Engine, -la: En.Last) -> {En.Engine.last(En.Engine.with(st, la)) == la : En.Last}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _}:
+    case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def with.calm(+st: En.Engine, +la: En.Last, e: {En.Last.changes(la) == En.Picked.empty() : En.Picked}) -> Calm(En.Engine.with(st, la)):
@@ -118,7 +118,7 @@ def fits.none(+n: Op.Seed, +ds: Sp.Book(), +l: Lk.Linked, e: {Bd.Book.module(Op.
 
 def linked.plain(st: En.Engine, -pl: Bool) -> {En.Engine.is_plain(En.Engine.linked(st, pl)) == pl : Bool}:
   match st:
-    case En.Engine{_, _, _, _, _, _, En.Notes{_, _, _, _}, _}:
+    case En.Engine{_, _, _, _, _, _, En.Notes{_, _, _, _}, _, _}:
       {==}
 
 def plain.engine(b: Bool, +s: Lk.Step, +st: En.Engine) -> {Compiled.engine(En.Compiled.plain(b, s, st)) == En.Engine.linked(En.Engine.with(st, En.Last.none()), True{}) : En.Engine}:

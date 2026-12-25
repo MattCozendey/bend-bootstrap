@@ -453,7 +453,7 @@ def narrow.move(b: Bool, +m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +x
 
 def last.wide(st: Eg.Engine, -pl: Bool, -la: Eg.Last) -> {Eg.Engine.is_wide(Eg.Engine.linked(Eg.Engine.with(st, la), pl)) == Eg.Engine.is_wide(st) : Bool}:
   match st:
-    case Eg.Engine{_, _, _, _, _, _, Eg.Notes{_, _, _, _}, _}:
+    case Eg.Engine{_, _, _, _, _, _, Eg.Notes{_, _, _, _}, _, _}:
       {==}
 
 # FACT: when no object names another def that it does not come from, the names of an entry with
