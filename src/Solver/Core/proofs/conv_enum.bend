@@ -23,7 +23,6 @@ import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
-import ./store_labels.bend as La
 import ./subst.bend as Su
 import ./conv_ask.bend as Ca
 import ./conv_open.bend as Co
