@@ -76,7 +76,7 @@ def Name.found(w: Seek, heads: Array<U32>, mask: U32, +count: U32, +room: U32, d
 
 def Name.first(r: Array<U32> & U32, rows: Array<Letter>, mask: U32, count: U32, room: U32, dense: Array<U32>, used: U32, most: U32, h: U32, +b: U32, +prev: U32) -> Named:
   (heads, +first) = r
-  Name.found(Seek.go(S.STEPS(), Seek{rows, first, U32.is_zero(first)}, b, prev), heads, mask, count, room, dense, used, most, h, first, b, prev)
+  Name.found(Seek.go(S.STEPS(first), Seek{rows, first, U32.is_zero(first)}, b, prev), heads, mask, count, room, dense, used, most, h, first, b, prev)
 
 # the name with the byte b before the name prev
 def Name.byte(ns: Names, +b: U32, +prev: U32) -> Named:

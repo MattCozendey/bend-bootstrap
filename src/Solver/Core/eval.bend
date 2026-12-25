@@ -607,7 +607,7 @@ def At.if(over: Bool, s: S.St, t0: U32, +h: U32, xs: Args) -> Job:
     case True{}:
       Job.done{s, S.RFL()}
     case False{}:
-      At.spine(Spine.open(S.STEPS(), Spine.of(s, h, xs)), t0)
+      At.spine(Spine.open(S.STEPS(h), Spine.of(s, h, xs)), t0)
 
 def At.tick(r: S.St & Bool, t0: U32, h: U32, xs: Args) -> Job:
   (s, over) = r
@@ -746,7 +746,7 @@ def Leaf.open(n: Nat, l: Leaf, +e: List<&2, U32>, t0: U32) -> Job:
       Leaf.open(p, Leaf.next(S.Row.view(s, t), e, ys), e, t0)
 
 def Leaf.of(s: S.St, +t: U32, e: List<&2, U32>, t0: U32, ys: Args) -> Job:
-  Leaf.open(S.STEPS(), Leaf{s, t, ys, Ref.is_call(t)}, e, t0)
+  Leaf.open(S.STEPS(t), Leaf{s, t, ys, Ref.is_call(t)}, e, t0)
 
 def Tree.lam(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
   match v ys:
@@ -866,7 +866,7 @@ def Need.suc.run(run: Run, max: U32, r: U32, x: U32, t0: U32, h: U32, xs: Args, 
 def Need.suc(v: S.View, x: U32, t0: U32, h: U32, xs: Args, a: U32, e: List<&2, U32>, q: U32, ys: Args, +t: U32) -> Job:
   match v:
     case S.View{s, _, +max, r, _}:
-      Need.suc.run(Run.go(S.STEPS(), Run{0n, s, t, t, 0}, max), max, r, x, t0, h, xs, a, e, q, ys)
+      Need.suc.run(Run.go(S.STEPS(t), Run{0n, s, t, t, 0}, max), max, r, x, t0, h, xs, a, e, q, ys)
 
 def Need.lab(same: Bool, s: S.St, t0: U32, h: U32, xs: Args, a: U32, b: U32, e: List<&2, U32>, q: U32, x: U32, ys: Args) -> Job:
   match same:
@@ -1022,5 +1022,5 @@ def Eval.run(n: Nat, j: Job) -> S.St & U32:
       Eval.run(p, After.fast2(Eval.run(p, Want.of(s, Args.second(xs))), t0, h, xs, f, body, k, r))
 
 # the weak head of t, which needs no index
-def Weak.of(s: S.St, t: U32) -> S.St & U32:
-  Eval.run(S.STEPS(), Want.of(s, t))
+def Weak.of(s: S.St, +t: U32) -> S.St & U32:
+  Eval.run(S.STEPS(t), Want.of(s, t))
