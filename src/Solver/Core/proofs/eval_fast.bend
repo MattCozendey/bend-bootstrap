@@ -310,3 +310,151 @@ def double_go(
         gives_sucs(c, w, m, hc, f, U32.sub(k, 1), p, (%Equal.sym(U32, U32.sub(k, 1), U.U(p), el) : {U32.to_nat(_) == p : Nat}; Bi.nat_u(p, hp)),
           (%Equal.sym(U32, U32.sub(k, 1), U.U(p), el) : {U32.is_lt(_, 2147483648) == True{} : Bool}; Ne.less_u(p, 1n+p, 2147483648, hp, hk, Kt.le.succ(p, p, Kt.le.refl(p)), (%eu : {U32.is_lt(_, 2147483648) == True{} : Bool}; lk))),
           R, (St.st(m), rr), J.gives(c, w, m, ok, hc, rr, R, pr, tr)))
+# The weak head of the first argument is there
+# --------------------------------------------
+
+def here_at(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32, -xs: E.Args, -H: Bk.Term, -XS: List<&2, Sp.Call>, -xs2: E.Args, -H2: Bk.Term, -XS2: List<&2, Sp.Call>, e: {xs == xs2 : E.Args}, eH: {H == H2 : Bk.Term}, eX: {XS == XS2 : List<&2, Sp.Call>}, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>) -> J.Here<c, w, m, T0, t0, h, xs2, H2, XS2>:
+  %e : J.Here<c, w, m, T0, t0, h, _, H2, XS2>
+  %eH : J.Here<c, w, m, T0, t0, h, xs, _, XS2>
+  %eX : J.Here<c, w, m, T0, t0, h, xs, H, _>
+  he
+
+def ref_at(-H: Bk.Term, +k: Mg.Name, +j: Mg.Name, eH: {H == Bk.Term.Ref{k} : Bk.Term}, ek: {k == j : Mg.Name}) -> {H == Bk.Term.Ref{j} : Bk.Term}:
+  %ek : {H == Bk.Term.Ref{_} : Bk.Term}
+  eH
+
+def head_is(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32, -xs: E.Args, -H: Bk.Term, -XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>) -> St.Is(c, w, h, H):
+  match he:
+    case J.Here{p0, ph, th, px, q}:
+      ph
+
+def whole_is(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32, -xs: E.Args, -H: Bk.Term, -XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>) -> St.Is(c, w, t0, T0):
+  match he:
+    case J.Here{p0, ph, th, px, q}:
+      p0
+
+def whole_run(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32, -xs: E.Args, -H: Bk.Term, -XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>) -> St.May<m, J.Runs(c, T0, Sp.Calls(XS, H))>:
+  match he:
+    case J.Here{p0, ph, th, px, q}:
+      q
+
+def to_suced(-c: St.Ctx, f: Ne.Five<St.Ctx.N(c)>, -m: St.M, -Z: Bk.Term, +X: Bk.Term, +k: U32, +R: Bk.Term, +p: Nat, ek: {U32.to_nat(k) == 1n+p : Nat}, eX: {X == Nu.Sucs(1n+p, R) : Bk.Term}, qx: St.May<m, J.Runs(c, Z, X)>) -> St.May<m, J.Runs(c, Z, Sl.Suced(c, k, R))>:
+  %Equal.sym(Bk.Term, Sl.Suced(c, k, R), Nu.Sucs(U32.to_nat(k), R), Ne.suced(c, f, k, R)) : St.May<m, J.Runs(c, Z, _)>
+  %Equal.sym(Nat, U32.to_nat(k), 1n+p, ek) : St.May<m, J.Runs(c, Z, Nu.Sucs(_, R))>
+  %eX : St.May<m, J.Runs(c, Z, _)>
+  qx
+
+# a rule with two numbers asks for the second one
+def two_step(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
+  he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +f: Nat, +body: U32, fa: J.Fast<c, w, h, f, body, H>, hf: {Nat.is_lt(2n, f) == True{} : Bool},
+  pz: St.Is(c, w, z, Z), tz: Sl.Tight(Z), hq: {S.Mask.keep(q) == q : U32}, py: St.Is(c, w, y, Y), ty: Sl.Tight(Y), hq2: {S.Mask.keep(q2) == q2 : U32}, ps: Sp.Args.Is(c, w, rest, RS),
+  +X: Bk.Term, qx: St.May<m, J.Runs(c, Z, X)>, +k: U32, +rr: U32, +R: Bk.Term, su: Above<c, w, X, k, rr, R>
+) -> J.Stepped<c, w, m, T0, E.Job.fast2{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, f, body, k, rr}>:
+  match su:
+    case Above{+p, ek, lk, nz, eX, pr, tr}:
+      J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.fast2{t0, h, f, body, k, rr, H, q, z, q2, y, rest, Z, Y, R, RS, {==}, he, fa, hf, pz, tz, hq, py, ty, hq2, ps, pr, tr, nz, lk,
+        to_suced(c, Ne.five(St.Ctx.N(c), Es.ok_names(c, w, m, ok)), m, Z, X, k, R, p, ek, eX, qx)}}
+
+def one_suc(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +f: Nat, +body: U32, +fa: J.Fast<c, w, h, f, body, H>,
+  +Z: Bk.Term, +X: Bk.Term, +qx: St.May<m, J.Runs(c, Z, X)>, +k: U32, +rr: U32, +R: Bk.Term, +su: Above<c, w, X, k, rr, R>, ru: Ruled<c, f, H>, fi: Firsts<c, w, xs, XS, Z>
+) -> J.Stepped<c, w, m, T0, E.Fast.one.suc(f, St.st(m), t0, h, xs, body, k, rr)>:
+  match ru fi:
+    case Ruled{+kk, eH, Rule.add{+e, ek, ha}} Firsts.nil{+ex}:
+      %Equal.sym(Nat, f, 1n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.nil{}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(1n, St.st(m), t0, h, _, body, k, rr)>
+      (%ex : J.Stepped<c, w, m, T0, E.Fast.none(St.st(m), t0, h, _, body)>; none(c, w, m, ok, T0, t0, h, xs, H, XS, he, f, body, fa))
+    case Ruled{+kk, eH, Rule.add{+e, ek, ha}} Firsts.one{+q, +z, +ex, eX, hq, pz, tz}:
+      %Equal.sym(Nat, f, 1n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.arg{q, z, E.Args.nil{}}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(1n, St.st(m), t0, h, _, body, k, rr)>
+      (%ex : J.Stepped<c, w, m, T0, E.Fast.none(St.st(m), t0, h, _, body)>; none(c, w, m, ok, T0, t0, h, xs, H, XS, he, f, body, fa))
+    case Ruled{+kk, eH, Rule.add{+e, ek, ha}} Firsts.two{+q, +z, +q2, +y, +rest, +Y, +RS, +ex, +eX, hq, pz, tz, hq2, py, ty, ps}:
+      %Equal.sym(Nat, f, 1n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(1n, St.st(m), t0, h, _, body, k, rr)>
+      add_step(c, w, m, ok, hc, T0, t0, h, q, z, q2, y, rest, Z, Y, RS, here_at(c, w, m, T0, t0, h, xs, H, XS, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.An()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), ex, ref_at(H, kk, Nu.An(), eH, ek), eX, he), py, ty, ps, ha, X, qx, k, rr, R, su)
+    case Ruled{+kk, eH, Rule.double{+e, ek, ha}} Firsts.nil{+ex}:
+      %Equal.sym(Nat, f, 2n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.nil{}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(2n, St.st(m), t0, h, _, body, k, rr)>
+      (%ex : J.Stepped<c, w, m, T0, E.Fast.none(St.st(m), t0, h, _, body)>; none(c, w, m, ok, T0, t0, h, xs, H, XS, he, f, body, fa))
+    case Ruled{+kk, eH, Rule.double{+e, ek, ha}} Firsts.one{+q, +z, +ex, eX, hq, pz, tz}:
+      %Equal.sym(Nat, f, 2n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.arg{q, z, E.Args.nil{}}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(2n, St.st(m), t0, h, _, body, k, rr)>
+      +he2 = here_at(c, w, m, T0, t0, h, xs, H, XS, E.Args.arg{q, z, E.Args.nil{}}, Bk.Term.Ref{Nu.Dn()}, J.Con1(q, Z, Nil{}), ex, ref_at(H, kk, Nu.Dn(), eH, ek), eX, he)
+      double_go(c, w, U32.is_lt(k, 536870912), m, ok, hc, T0, t0, h, q, E.Args.nil{}, Z, Nil{}, whole_is(c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.nil{}}, Bk.Term.Ref{Nu.Dn()}, J.Con1(q, Z, Nil{}), he2), head_is(c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.nil{}}, Bk.Term.Ref{Nu.Dn()}, J.Con1(q, Z, Nil{}), he2),
+        whole_run(c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.nil{}}, Bk.Term.Ref{Nu.Dn()}, J.Con1(q, Z, Nil{}), he2), Sp.Args.nil{{==}, {==}}, ha, X, qx, k, rr, R, su, {==})
+    case Ruled{+kk, eH, Rule.double{+e, ek, ha}} Firsts.two{+q, +z, +q2, +y, +rest, +Y, +RS, +ex, +eX, hq, pz, tz, hq2, py, ty, ps}:
+      %Equal.sym(Nat, f, 2n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(2n, St.st(m), t0, h, _, body, k, rr)>
+      +he2 = here_at(c, w, m, T0, t0, h, xs, H, XS, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Dn()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), ex, ref_at(H, kk, Nu.Dn(), eH, ek), eX, he)
+      double_go(c, w, U32.is_lt(k, 536870912), m, ok, hc, T0, t0, h, q, E.Args.arg{q2, y, rest}, Z, J.Con1(q2, Y, RS), whole_is(c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Dn()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), he2), head_is(c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Dn()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), he2),
+        whole_run(c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Dn()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), he2), Sp.Args.arg{q2, y, rest, Y, RS, {==}, py, ty, hq2, ps, {==}}, ha, X, qx, k, rr, R, su, {==})
+    case Ruled{+kk, eH, Rule.cmp{+e, ek, ha}} Firsts.nil{+ex}:
+      %Equal.sym(Nat, f, 3n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.nil{}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(3n, St.st(m), t0, h, _, body, k, rr)>
+      (%ex : J.Stepped<c, w, m, T0, E.Fast.none(St.st(m), t0, h, _, body)>; none(c, w, m, ok, T0, t0, h, xs, H, XS, he, f, body, fa))
+    case Ruled{+kk, eH, Rule.cmp{+e, ek, ha}} Firsts.one{+q, +z, +ex, eX, hq, pz, tz}:
+      %Equal.sym(Nat, f, 3n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.arg{q, z, E.Args.nil{}}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(3n, St.st(m), t0, h, _, body, k, rr)>
+      (%ex : J.Stepped<c, w, m, T0, E.Fast.none(St.st(m), t0, h, _, body)>; none(c, w, m, ok, T0, t0, h, xs, H, XS, he, f, body, fa))
+    case Ruled{+kk, eH, Rule.cmp{+e, ek, ha}} Firsts.two{+q, +z, +q2, +y, +rest, +Y, +RS, +ex, +eX, hq, pz, tz, hq2, py, ty, ps}:
+      %Equal.sym(Nat, f, 3n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(3n, St.st(m), t0, h, _, body, k, rr)>
+      (%e : J.Stepped<c, w, m, T0, E.Job.fast2{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, _, body, k, rr}>;
+       two_step(c, w, m, ok, T0, t0, h, q, z, q2, y, rest, H, Z, Y, RS, here_at(c, w, m, T0, t0, h, xs, H, XS, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS)), ex, {==}, eX, he), f, body, fa, (%Equal.sym(Nat, f, 3n, e) : {Nat.is_lt(2n, _) == True{} : Bool}; {==}), pz, tz, hq, py, ty, hq2, ps, X, qx, k, rr, R, su))
+    case Ruled{+kk, eH, Rule.sub{+e, ek, ha}} Firsts.nil{+ex}:
+      %Equal.sym(Nat, f, 4n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.nil{}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(4n, St.st(m), t0, h, _, body, k, rr)>
+      (%ex : J.Stepped<c, w, m, T0, E.Fast.none(St.st(m), t0, h, _, body)>; none(c, w, m, ok, T0, t0, h, xs, H, XS, he, f, body, fa))
+    case Ruled{+kk, eH, Rule.sub{+e, ek, ha}} Firsts.one{+q, +z, +ex, eX, hq, pz, tz}:
+      %Equal.sym(Nat, f, 4n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.arg{q, z, E.Args.nil{}}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(4n, St.st(m), t0, h, _, body, k, rr)>
+      (%ex : J.Stepped<c, w, m, T0, E.Fast.none(St.st(m), t0, h, _, body)>; none(c, w, m, ok, T0, t0, h, xs, H, XS, he, f, body, fa))
+    case Ruled{+kk, eH, Rule.sub{+e, ek, ha}} Firsts.two{+q, +z, +q2, +y, +rest, +Y, +RS, +ex, +eX, hq, pz, tz, hq2, py, ty, ps}:
+      %Equal.sym(Nat, f, 4n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(4n, St.st(m), t0, h, _, body, k, rr)>
+      (%e : J.Stepped<c, w, m, T0, E.Job.fast2{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, _, body, k, rr}>;
+       two_step(c, w, m, ok, T0, t0, h, q, z, q2, y, rest, H, Z, Y, RS, here_at(c, w, m, T0, t0, h, xs, H, XS, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS)), ex, {==}, eX, he), f, body, fa, (%Equal.sym(Nat, f, 4n, e) : {Nat.is_lt(2n, _) == True{} : Bool}; {==}), pz, tz, hq, py, ty, hq2, ps, X, qx, k, rr, R, su))
+    case Ruled{+kk, eH, Rule.mul{+e, ek, ha, hb}} Firsts.nil{+ex}:
+      %Equal.sym(Nat, f, 5n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.nil{}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(5n, St.st(m), t0, h, _, body, k, rr)>
+      (%ex : J.Stepped<c, w, m, T0, E.Fast.none(St.st(m), t0, h, _, body)>; none(c, w, m, ok, T0, t0, h, xs, H, XS, he, f, body, fa))
+    case Ruled{+kk, eH, Rule.mul{+e, ek, ha, hb}} Firsts.one{+q, +z, +ex, eX, hq, pz, tz}:
+      %Equal.sym(Nat, f, 5n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.arg{q, z, E.Args.nil{}}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(5n, St.st(m), t0, h, _, body, k, rr)>
+      (%ex : J.Stepped<c, w, m, T0, E.Fast.none(St.st(m), t0, h, _, body)>; none(c, w, m, ok, T0, t0, h, xs, H, XS, he, f, body, fa))
+    case Ruled{+kk, eH, Rule.mul{+e, ek, ha, hb}} Firsts.two{+q, +z, +q2, +y, +rest, +Y, +RS, +ex, +eX, hq, pz, tz, hq2, py, ty, ps}:
+      %Equal.sym(Nat, f, 5n, e) : J.Stepped<c, w, m, T0, E.Fast.one.suc(_, St.st(m), t0, h, xs, body, k, rr)>
+      %Equal.sym(E.Args, xs, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, ex) : J.Stepped<c, w, m, T0, E.Fast.one.suc(5n, St.st(m), t0, h, _, body, k, rr)>
+      (%e : J.Stepped<c, w, m, T0, E.Job.fast2{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, _, body, k, rr}>;
+       two_step(c, w, m, ok, T0, t0, h, q, z, q2, y, rest, H, Z, Y, RS, here_at(c, w, m, T0, t0, h, xs, H, XS, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS)), ex, {==}, eX, he), f, body, fa, (%Equal.sym(Nat, f, 5n, e) : {Nat.is_lt(2n, _) == True{} : Bool}; {==}), pz, tz, hq, py, ty, hq2, ps, X, qx, k, rr, R, su))
+
+def one_rowd(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +f: Nat, +body: U32, +fa: J.Fast<c, w, h, f, body, H>,
+  +Z: Bk.Term, +x: U32, +X: Bk.Term, +qx: St.May<m, J.Runs(c, Z, X)>, fi: Firsts<c, w, xs, XS, Z>, rd: Rowd<c, w, m, x, X>
+) -> J.Stepped<c, w, m, T0, E.Fast.one.view(S.Row.view(St.st(m), x), f, t0, h, xs, body)>:
+  match rd:
+    case Rowd{mm, +k, +rr, cc, +R, ev, +su}:
+      %Equal.sym(S.View, S.Row.view(St.st(m), x), S.View{St.st(m), mm, k, rr, cc}, ev) : J.Stepped<c, w, m, T0, E.Fast.one.view(_, f, t0, h, xs, body)>
+      one_suc(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he, f, body, fa, Z, X, qx, k, rr, R, su, ruled(c, w, h, f, body, H, fa), fi)
+
+def one(
+  -c: St.Ctx, -w: Mg.Rows, b: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +f: Nat, +body: U32, +fa: J.Fast<c, w, h, f, body, H>,
+  +Z: Bk.Term, +x: U32, +X: Bk.Term, px: St.Is(c, w, x, X), tx: Sl.Tight(X), +qx: St.May<m, J.Runs(c, Z, X)>, fi: Firsts<c, w, xs, XS, Z>, eb: {S.Ref.is(x, S.K.SUC()) == b : Bool}
+) -> J.Stepped<c, w, m, T0, E.Fast.one(b, St.st(m), x, f, t0, h, xs, body)>:
+  match b:
+    case True{}:
+      one_rowd(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he, f, body, fa, Z, x, X, qx, fi, rowd(c, w, m, ok, x, X, px, tx, eb))
+    case False{}:
+      none(c, w, m, ok, T0, t0, h, xs, H, XS, he, f, body, fa)
+
+def after_fast(
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +f: Nat, +body: U32, fa: J.Fast<c, w, h, f, body, H>,
+  +Z: Bk.Term, fi: Firsts<c, w, xs, XS, Z>, -r: S.St & U32, g: J.Got(c, w, m, Z, r)
+) -> J.Stepped<c, w, m, T0, E.After.fast(r, t0, h, xs, f, body)>:
+  match g:
+    case St.Ran{w2, +m2, +x, +X, e, +ok, +la, +px, ol, +tx, +qx}:
+      %Equal.sym(S.St & U32, r, (St.st(m2), x), e) : J.Stepped<c, w, m, T0, E.After.fast(_, t0, h, xs, f, body)>
+      J.stepped_later(c, w, m, w2, m2, T0, E.After.fast((St.st(m2), x), t0, h, xs, f, body), la,
+        one(c, w2, S.Ref.is(x, S.K.SUC()), m2, ok, hc, T0, t0, h, xs, H, XS, J.here_later(c, w, m, w2, m2, T0, t0, h, xs, H, XS, la, he), f, body, fast_later(c, w, m, w2, m2, la, h, f, body, H, fa),
+          Z, x, X, px, tx, qx, firsts_later(c, w, m, w2, m2, la, xs, XS, Z, fi), {==}))
