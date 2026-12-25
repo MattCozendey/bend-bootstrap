@@ -1,4 +1,5 @@
 import Base
+import ../Shared/shared.bend as Sd
 import ../Book/impl.bend as Bk
 import ../Eval/impl.bend as Ev
 import ../Program/impl.bend as Pg
@@ -19,6 +20,7 @@ import ./proofs/typed_data.bend as TD
 # type, and has none in general: slow(x) and fast(x) are equal by a proof, and a type that names
 # one of them does not convert with the same type at the other.
 #
+#   Claim.held           a rule that passes the test holds
 #   Claim.same_end       a term and the same term with swapped calls both run to a value, and the
 #                        values are again the same up to swapped calls
 #   Claim.same_run       so they run to the same plain value
@@ -106,6 +108,91 @@ def Rules.Hold(+ds: List<&2, Bk.Def>, rs: List<&2, Rule>) -> Data:
       Unit
     case Con{r, rest}:
       Sigma<&2, &2, Rule.Holds(ds, r), _ => Rules.Hold(ds, rest)>
+
+# Tested rules
+# ------------
+#
+# Rule.Holds as a test: the types in the book are the types of the rule as written, and so is A
+# the type R. A conversion between them is not looked for.
+
+def Names.are_eq(ks: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match ks js:
+    case Nil{} Nil{}:
+      True{}
+    case Con{k, r} Con{j, s}:
+      Sd.Name.is_eq(k, j) && Names.are_eq(r, s)
+    case _ _:
+      False{}
+
+def Term.is_eq(t: Bk.Term, u: Bk.Term) -> Bool:
+  match t u:
+    case Bk.Term.Var{i} Bk.Term.Var{j}:
+      Nat.is_eq(i, j)
+    case Bk.Term.Ref{k} Bk.Term.Ref{j}:
+      Sd.Name.is_eq(k, j)
+    case Bk.Term.Ann{x, a} Bk.Term.Ann{y, b}:
+      Term.is_eq(x, y) && Term.is_eq(a, b)
+    case Bk.Term.Let{p, v, f} Bk.Term.Let{q, w, g}:
+      Th.Quan.is_eq(p, q) && Term.is_eq(v, w) && Term.is_eq(f, g)
+    case Bk.Term.Typ{x} Bk.Term.Typ{y}:
+      Term.is_eq(x, y)
+    case Bk.Term.Min{a, b} Bk.Term.Min{c, d}:
+      Term.is_eq(a, c) && Term.is_eq(b, d)
+    case Bk.Term.All{p, a, b} Bk.Term.All{q, c, d}:
+      Th.Quan.is_eq(p, q) && Term.is_eq(a, c) && Term.is_eq(b, d)
+    case Bk.Term.Lam{p, f} Bk.Term.Lam{q, g}:
+      Th.Quan.is_eq(p, q) && Term.is_eq(f, g)
+    case Bk.Term.App{p, f, x} Bk.Term.App{q, g, y}:
+      Th.Quan.is_eq(p, q) && Term.is_eq(f, g) && Term.is_eq(x, y)
+    case Bk.Term.Sig{p, a, b} Bk.Term.Sig{q, c, d}:
+      Th.Quan.is_eq(p, q) && Term.is_eq(a, c) && Term.is_eq(b, d)
+    case Bk.Term.Tup{p, a, b} Bk.Term.Tup{q, c, d}:
+      Th.Quan.is_eq(p, q) && Term.is_eq(a, c) && Term.is_eq(b, d)
+    case Bk.Term.Prj{h} Bk.Term.Prj{i}:
+      Term.is_eq(h, i)
+    case Bk.Term.Enu{ks} Bk.Term.Enu{js}:
+      Names.are_eq(ks, js)
+    case Bk.Term.Lab{k} Bk.Term.Lab{j}:
+      Sd.Name.is_eq(k, j)
+    case Bk.Term.Mat{k, h, m} Bk.Term.Mat{j, i, n}:
+      Sd.Name.is_eq(k, j) && Term.is_eq(h, i) && Term.is_eq(m, n)
+    case Bk.Term.Efq{} Bk.Term.Efq{}:
+      True{}
+    case Bk.Term.Eql{a, b, t2} Bk.Term.Eql{c, d, u2}:
+      Term.is_eq(a, c) && Term.is_eq(b, d) && Term.is_eq(t2, u2)
+    case Bk.Term.Rfl{} Bk.Term.Rfl{}:
+      True{}
+    case Bk.Term.Rwt{e, p, f} Bk.Term.Rwt{d, q, g}:
+      Term.is_eq(e, d) && Term.is_eq(p, q) && Term.is_eq(f, g)
+    case _ _:
+      False{}
+
+# the def d has the type T
+def Def.is_of(d: Maybe<Bk.Def>, T: Bk.Term) -> Bool:
+  match d:
+    case Some{Bk.Def{_, U, _, _}}:
+      Term.is_eq(U, T)
+    case None{}:
+      False{}
+
+def Rule.is_held(+ds: List<&2, Bk.Def>, r: Rule) -> Bool:
+  match r:
+    case Rule{+first, +k, +n, +bs, +b, +A, +R}:
+      Def.is_of(Ev.Book.get(ds, k), Binds.fun(bs, R))
+      && Def.is_of(Ev.Book.get(ds, n), Binds.law(bs, Rule.equation(first, Ev.Term.spine(Binds.args(bs), Bk.Term.Ref{k}), b, A)))
+      && Term.is_eq(A, R)
+      && Binds.fit(bs)
+      && Cl.Term.is_live(ds, Binds.lam(bs, b))
+
+def Rules.are_held(+ds: List<&2, Bk.Def>, rs: List<&2, Rule>) -> Bool:
+  match rs:
+    case Nil{}:
+      True{}
+    case Con{r, rest}:
+      Rule.is_held(ds, r) && Rules.are_held(ds, rest)
+
+def Claim.held() -> Type:
+  @+ds: List<&2, Bk.Def> -> @+rs: List<&2, Rule> -> @+held: {Rules.are_held(ds, rs) == True{} : Bool} -> Rules.Hold(ds, rs)
 
 # Swapped terms
 # -------------
