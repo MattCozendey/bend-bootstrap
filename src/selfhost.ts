@@ -41,7 +41,8 @@ const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 mkdirSync(work, { recursive: true });
 
-run({ cmd: [process.execPath, join(REPO, "src/verdict.ts"), work] });
+// the kernel's run also when the caller asks for the solver's
+run({ cmd: [process.execPath, join(REPO, "src/verdict.ts"), work], env: { ...process.env, SOLVER: "" } });
 const hash = getFileHash(at("main.bendtt"));
 run(getBend(join(REPO, "src/server.bend"), at("server.bendtt")));
 run(

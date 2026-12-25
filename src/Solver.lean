@@ -6,6 +6,7 @@ import Solver.Generated.Places
 import Solver.Generated.Version
 import Solver.Laws
 import Solver.Logs
+import Solver.Pieces
 import Solver.Protocol
 import Solver.Proved
 import Solver.Renamed

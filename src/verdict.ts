@@ -19,6 +19,16 @@
 // refuses a def that relies on @unsafe or foreign code. `bend -o` checks what `bend --check-only`
 // checks, and puts each def that relies on @unsafe out of scope, which stops the run; a foreign def
 // goes out with a model for its body, so FRESH=1 refuses a source that has one (FOREIGN).
+//
+//   SOLVER=1 [THREADS=n] [STRICT=1] [FRESH=1] bun src/verdict.ts WORK
+//
+// The same book, judged by the compiled solver of an accepted book in place of the kernel
+// (src/Solver/scripts/judge.ts, which says what its word rests on), with the same two refusals. It asks for
+// every def, with no cache of them. FRESH=1 is what it is for the kernel: without it, a yes is a forecast. It has
+// a last line of its own: the kernel is the authority, and its acceptance comes only from a run without SOLVER.
+//
+// A book that the kernel accepts with FRESH=1, or the solver with FRESH=1 STRICT=1, becomes an accepted book
+// (src/Solver/scripts/accepted.ts), whose solver can judge the next one. The first one comes from the kernel.
 
 // imports
 
@@ -35,9 +45,12 @@ import {
   getLake,
   getStamp,
   isKept,
+  MAIN,
   REPO,
   run,
 } from "./Shared/shared.ts";
+import { getJudge, tryAcceptBook } from "./Solver/scripts/accepted.ts";
+import { judgeBook } from "./Solver/scripts/judge.ts";
 
 // types
 
@@ -52,6 +65,7 @@ const STATUS_MS = 30_000;
 // the running defs that a status line names
 const SHOWN = 5;
 const FRESH = process.env.FRESH === "1";
+const SOLVER = process.env.SOLVER === "1";
 const THREADS = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
 // the body of a foreign def, comments between its words included
 const FOREIGN = /\bimport(?:\s|#.*\n)*"/;
@@ -167,8 +181,8 @@ const lowerBook = async (book: string, log: string): Promise<boolean> => {
 
 // runs Verdict.lean on the book: its events go to the log (and an ok def's key to the cache) as
 // they come, a failure also to the screen at once, and a status line every STATUS_MS; gives
-// whether it accepted the book
-const checkBook = async (book: string, log: string, keys: string): Promise<boolean> => {
+// the hash of the book, when it accepted it
+const checkBook = async (book: string, log: string, keys: string): Promise<string | undefined> => {
   const since = Date.now();
   writeFileSync(log, "");
   const bytes = getFileHash(book);
@@ -206,9 +220,10 @@ const checkBook = async (book: string, log: string, keys: string): Promise<boole
   await closeLog(passed);
   clearInterval(timer);
   console.log(getStatus(readFileSync(log, "utf8"), Date.now(), since));
-  if (code !== 0) return false;
+  if (code !== 0) return undefined;
   // checkAll_shards with n = 1, on the book as `bend -o` wrote it
-  return !FRESH || (/^SHARD 0\/1 BOOK \d+: ALL DEFS OF THE SHARD CHECK$/m.test(text) && getFileHash(book) === bytes);
+  const isAccepted = /^SHARD 0\/1 BOOK \d+: ALL DEFS OF THE SHARD CHECK$/m.test(text) && getFileHash(book) === bytes;
+  return !FRESH || isAccepted ? bytes : undefined;
 };
 
 // side effects
@@ -220,22 +235,29 @@ mkdirSync(work, { recursive: true });
 mkdirSync(join(REPO, ".cache", "verdict"), { recursive: true });
 
 const inputs = getInputsHash();
-const foreign = FRESH
+const foreign = FRESH || SOLVER
   ? globSync("src/**/*.bend", { cwd: REPO }).filter((file) => FOREIGN.test(readFileSync(join(REPO, file), "utf8")))
   : [];
 if (foreign.length > 0) {
   console.log(`foreign defs, so no verdict: ${foreign.join(", ")}`);
   process.exit(1);
 }
+const judge = SOLVER ? getJudge() : undefined;
 const kept = !FRESH && isKept(book, inputs);
 if (kept) console.log(`bend -o: kept ${book}, whose inputs are the same`);
 if (!kept) rmSync(getStamp(book), { force: true });
 if (!kept && !(await lowerBook(book, join(work, "bend2.log")))) process.exit(1);
 if (!kept) writeFileSync(getStamp(book), inputs);
 const keys = join(REPO, ".cache", "verdict", "keys");
-if (!(await checkBook(book, join(work, "verdict.log"), keys))) process.exit(1);
-if (FRESH && getInputsHash() !== inputs) {
+const judged = await (judge ? judgeBook(book, work, judge) : checkBook(book, join(work, "verdict.log"), keys));
+if (judged === undefined) process.exit(1);
+if ((FRESH || SOLVER) && getInputsHash() !== inputs) {
   console.log("the source changed during the run: no verdict");
   process.exit(1);
 }
-console.log(FRESH ? "VERDICT: ALL PROOFS CHECK" : "FORECAST: all defs check (some by the cache)");
+if (SOLVER) console.log(FRESH ? "SOLVER: ALL DEFS ARE FOUND. No verdict of the kernel" : "SOLVER FORECAST: all defs are found");
+else console.log(FRESH ? "VERDICT: ALL PROOFS CHECK" : "FORECAST: all defs check (some by the cache)");
+if (FRESH && (judge === undefined || process.env.STRICT === "1")) {
+  const why = tryAcceptBook(book, judged, judge ? join(judge.folder, "main.wasm") : MAIN, judge);
+  console.log(why === undefined ? "Its solver can judge the next book now (src/Solver/scripts/accepted.ts)" : `Its solver can not judge the next book: ${why}`);
+}
