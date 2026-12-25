@@ -12,8 +12,9 @@ import ./state.bend as St
 import ./store_bits.bend as B
 import ./store_fill.bend as Fi
 import ./store_is.bend as Si
-import ./store_labels.bend as La
 import ./store_two.bend as Tw
+import ./store_ops.bend as Op
+import ./store_labels.bend as La
 
 # The laws of the store
 # =====================
@@ -81,8 +82,22 @@ type Over<-m: St.M, -b: Bool> is Data:
 type Ticked<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & Bool> is Data:
   Ticked{m2: St.M, b: Bool, e: {r == (St.st(m2), b) : S.St & Bool}, ok: St.Ok<c, w, m2>, la: St.Later<w, m, w, m2>, o: Over<m2, b>}
 
+def over(-m: St.M, b: Bool, +e: {U32.is_zero(St.M.left(m)) == b : Bool}) -> Over<m, b>:
+  match b:
+    case True{}:
+      Over.yes{e}
+    case False{}:
+      Over.no{{==}}
+
 def tick(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>) -> Ticked<c, w, m, S.St.tick(St.st(m))>:
-  {==}
+  match m:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +v}:
+      +l = Bool.pick(U32, U32.is_zero(left), 0, U32.sub(left, 1))
+      +dd = Op.step_dead(U32.is_zero(left), left)
+      Ticked{St.M{rows, heads, mask, weak, n, g, new, l, v}, U32.is_zero(l), {==},
+        Gr.fewer(c, w, rows, heads, mask, weak, n, g, new, left, v, ok, l, Op.step_le(U32.is_zero(left), left, {==}), dd),
+        St.Later{Mg.Ext.same{{==}}, St.kept(U32.is_zero(left), U32.is_zero(l), dd), {==}, {==}},
+        over(St.M{rows, heads, mask, weak, n, g, new, l, v}, U32.is_zero(l), {==})}
 
 type Halted<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St> is Data:
   Halted{m2: St.M, e: {r == St.st(m2) : S.St}, ok: St.Ok<c, w, m2>, la: St.Later<w, m, w, m2>, o: {U32.is_zero(St.M.left(m2)) == True{} : Bool}}
@@ -161,23 +176,26 @@ def mk_two(
 
 def mk_app(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
-  hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
+  hq: {S.Mask.keep(q) == q : U32}, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
 ) -> made(c, w, m, S.Mk.app(St.st(m), q, a, b), Bk.Term.App{Mg.Quan.of(q), A, B}):
-  {==}
+  done(c, w, m, S.Mk.app(St.st(m), q, a, b), Bk.Term.App{Mg.Quan.of(q), A, B}, Tw.Term{Bk.Term.App{Mg.Quan.of(q), A, B}, {==}},
+    Op.app_if(Bool.or(S.Ref.takes(a), S.Ref.is(a, S.K.APL())), c, w, m, ok, q, a, b, A, B, hq, pa, pb, oa, ob, old(c, w, m, ok, a, A, pa), old(c, w, m, ok, b, B, pb), {==}))
 
 # one part a, at the kinds with Form 1
 def mk_one(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +A: Bk.Term,
-  f: {Mg.Form(k) == 1n : Nat}, hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), oa: St.Older(c, a)
+  f: {Mg.Form(k) == 1n : Nat}, hq: {S.Mask.keep(q) == q : U32}, +pa: St.Is(c, w, a, A), oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk.one(St.st(m), U32.from_nat(k), q, a, U32.from_nat(Dep(k))), Mg.Made1(St.Ctx.N(c), k, q, a, A)):
-  {==}
+  done(c, w, m, S.Mk.one(St.st(m), U32.from_nat(k), q, a, U32.from_nat(Dep(k))), Mg.Made1(St.Ctx.N(c), k, q, a, A),
+    Tw.term_one(St.Ctx.N(c), Tw.names(c, w, m, ok), k, q, a, A), Op.one(c, w, m, ok, k, q, a, A, f, hq, pa, oa, old(c, w, m, ok, a, A, pa)))
 
 # three parts, at the kinds with Form 5
 def mk_three(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +a: U32, +b: U32, +d: U32, +A: Bk.Term, +B: Bk.Term, +D: Bk.Term,
-  f: {Mg.Form(k) == 5n : Nat}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), oa: St.Older(c, a), ob: St.Older(c, b), od: St.Older(c, d)
+  f: {Mg.Form(k) == 5n : Nat}, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B), +pd: St.Is(c, w, d, D), oa: St.Older(c, a), ob: St.Older(c, b), od: St.Older(c, d)
 ) -> made(c, w, m, S.Mk.three(St.st(m), U32.from_nat(k), a, b, d, U32.from_nat(Dep(k))), Mg.Made3(k, A, B, D)):
-  {==}
+  done(c, w, m, S.Mk.three(St.st(m), U32.from_nat(k), a, b, d, U32.from_nat(Dep(k))), Mg.Made3(k, A, B, D), Tw.Term{Mg.Made3(k, A, B, D), {==}},
+    Op.three(c, w, m, ok, k, a, b, d, A, B, D, f, pa, pb, pd, oa, ob, od, old(c, w, m, ok, a, A, pa), old(c, w, m, ok, b, B, pb), old(c, w, m, ok, d, D, pd)))
 
 def mk_mat(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +j: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
