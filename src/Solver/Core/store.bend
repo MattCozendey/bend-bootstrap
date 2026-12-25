@@ -235,6 +235,22 @@ def Lab.succ() -> U32:
 def Lab.zero() -> U32:
   251658246
 
+# .U32, .WCon, .WNil, .False and .True
+def Lab.u32() -> U32:
+  251658256
+
+def Lab.wcon() -> U32:
+  251658257
+
+def Lab.wnil() -> U32:
+  251658258
+
+def Lab.false() -> U32:
+  251658259
+
+def Lab.true() -> U32:
+  251658260
+
 def EFQ() -> U32:
   201326592
 

@@ -279,7 +279,7 @@ def Core.first() -> Core:
           Array.new(U32, 0n, 0), Array.new(U32, 0n, 0), 0, 0, 0, False{}}},
       R.Names{Array.new(R.Letter, 0n, R.Letter{0, 0, 0}), Array.new(U32, 0n, 0), 0, 0, 0, Array.new(U32, 0n, 0), 0, 0},
       Nil{}, Array.new(U32, 0n, 0), 0, True{}},
-    Array.new(U32, 0n, 0), 0, Kn.Known{0, 0, 0, 0, 0}, False{}, 0, 0, 0}
+    Array.new(U32, 0n, 0), 0, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0}, False{}, 0, 0, 0}
 
 def Reply.put(t: Tell, r: List<&2, Word(8n)>) -> Reply:
   match t:
