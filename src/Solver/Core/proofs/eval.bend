@@ -18,6 +18,7 @@ import ./array.bend as Ar
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
+import ./spine.bend as Sp
 import ./eval_runs.bend as R
 import ./eval_num.bend as Nu
 import ./eval_store.bend as Es
@@ -52,24 +53,3 @@ def def_type(
 ) -> Typing<c, w, m, Mg.Names.get(St.Ctx.N(c), k), E.Def.type(St.st(m), k)>:
   %Es.ask_type(St.st(m), k) : Typing<c, w, m, Mg.Names.get(St.Ctx.N(c), k), _>
   type_of(c, w, m, k, Es.Def.ask(St.st(m), k, 0, False{}), Es.viewed(c, w, m, ok, k, 0, False{}, hk))
-
-# Calls
-# -----
-
-# the numbers xs stand for the arguments ys
-type Args.Is<-c: St.Ctx, -w: Mg.Rows, -xs: E.Args, -ys: List<&2, Call>> is Data:
-  Args.Is.nil{e: {xs == E.Args.nil{} : E.Args}, h: {ys == Nil{} : List<&2, Call>}}
-  Args.Is.arg{
-    q: U32, x: U32, rest: E.Args, X: Bk.Term, more: List<&2, Call>, e: {xs == E.Args.arg{q, x, rest} : E.Args},
-    px: St.Is(c, w, x, X), tx: Sl.Tight(X), hq: {S.Mask.keep(q) == q : U32}, p: Args.Is<c, w, rest, more>, h: {ys == Con{Call{Mg.Quan.of(q), X}, more} : List<&2, Call>}}
-
-type Call is Data:
-  Call{q: Bk.Quan, x: Bk.Term}
-
-# the calls of T on ys, the first one inside
-def Calls(ys: List<&2, Call>, T: Bk.Term) -> Bk.Term:
-  match ys:
-    case Nil{}:
-      T
-    case Con{Call{q, x}, rest}:
-      Calls(rest, Bk.Term.App{q, T, x})

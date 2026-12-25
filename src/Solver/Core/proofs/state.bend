@@ -24,27 +24,33 @@ import ./known_terms.bend as K
 # --------------------
 
 # checks: a def is checked; else the book is read, and then no number has bit 31. w0: rows that all w have
+# The store has room for 2^d rows
 type Ctx is Data:
-  Ctx{checks: Bool, N: Mg.Names, ds: List<&2, Bk.Def>, w0: Mg.Rows}
+  Ctx{checks: Bool, N: Mg.Names, ds: List<&2, Bk.Def>, w0: Mg.Rows, d: Nat}
 
 def Ctx.checks(c: Ctx) -> Bool:
   match c:
-    case Ctx{x, _, _, _}:
+    case Ctx{x, _, _, _, _}:
       x
 
 def Ctx.N(c: Ctx) -> Mg.Names:
   match c:
-    case Ctx{_, x, _, _}:
+    case Ctx{_, x, _, _, _}:
       x
 
 def Ctx.ds(c: Ctx) -> List<&2, Bk.Def>:
   match c:
-    case Ctx{_, _, x, _}:
+    case Ctx{_, _, x, _, _}:
       x
 
 def Ctx.w0(c: Ctx) -> Mg.Rows:
   match c:
-    case Ctx{_, _, _, x}:
+    case Ctx{_, _, _, x, _}:
+      x
+
+def Ctx.d(c: Ctx) -> Nat:
+  match c:
+    case Ctx{_, _, _, _, x}:
       x
 
 # t stands for T
@@ -213,7 +219,7 @@ type WeakOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -x
   WeakOk.old{g2: U32, t: U32, r: U32, e: {x == S.Weak{g2, t, r} : S.Weak}, lt: {Lt(g2, g) == True{} : Bool}}
   WeakOk.now{
     t: U32, r: U32, e: {x == S.Weak{g, t, r} : S.Weak}, T: Bk.Term, R: Bk.Term,
-    pt: Mg.Is<N, w, t, T>, pr: Mg.Is<N, w, r, R>, q: May<m, MF.Run<ds, T, R>>, tr: {Mg.Term.loose(R) == 0n : Nat}}
+    pt: Mg.Is<N, w, t, T>, pr: Mg.Is<N, w, r, R>, q: May<m, MF.Run<ds, T, R>>}
 
 # r is not 0 when a and b convert: a 0 says nothing
 type SameOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -x: S.Same> is Data:
@@ -252,7 +258,7 @@ type DefOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.Def>
   DefOk.none{e: {x == S.Def{0, 0, 0, 0} : S.Def}}
   DefOk.some{
     i: U32, t: U32, b: U32, f: U32, e: {x == S.Def{i, t, b, f} : S.Def}, j: Nat, T: Bk.Term, v: Bk.Term, o: Bool,
-    nz: {U32.is_zero(i) == False{} : Bool}, pl: {Placed(ds, i, j) == True{} : Bool},
+    hk: {Mg.Names.has(N, k) == True{} : Bool}, nz: {U32.is_zero(i) == False{} : Bool}, pl: {Placed(ds, i, j) == True{} : Bool},
     gi: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{Mg.Names.get(N, k), T, v, o}} : Maybe<&2, Bk.Def>},
     gb: {Ev.Book.get(ds, Mg.Names.get(N, k)) == Some{Bk.Def{Mg.Names.get(N, k), T, v, o}} : Maybe<Bk.Def>},
     gj: {Lv.Book.index(ds, Mg.Names.get(N, k)) == Some{j} : Maybe<&2, Nat>},
@@ -301,9 +307,14 @@ type NamesOk<-N: Mg.Names> is Data:
 # what the check of the next def finds again: the rows w0 of the book with chains in them, and its finder and
 # defs, which speak of those rows alone. No term of a check takes a place of them: they end before mark
 type Based<-c: Ctx, -m: M> is Data:
-  Based.read{e: {Ctx.checks(c) == False{} : Bool}}
+  # no table has an entry, so that ds may get more defs
+  Based.read{
+    e: {Ctx.checks(c) == False{} : Bool}, fr: P.Full(S.Row, Ctx.d(c), M.rows(m)), eg: {M.g(m) == 1 : U32},
+    zw: Ar.All<S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, M.weak(m)>,
+    zs: Ar.All<S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, World.same(M.w(m))>,
+    zb: Ar.All<S.Head, h => {h == S.Head{0, 0} : S.Head}, World.book(M.w(m))>}
   Based.check{
-    e: {Ctx.checks(c) == True{} : Bool},
+    e: {Ctx.checks(c) == True{} : Bool}, fr: P.Full(S.Row, Ctx.d(c), M.rows(m)),
     em: {World.mark(M.w(m)) == U.U(1n+List.length(&2, Mg.Ent, Ctx.w0(c))) : U32},
     rk: Rows.Ok(True{}, Ctx.w0(c), Ctx.w0(c), M.rows(m)),
     hb: Ar.All<S.Head, h => HeadOk<True{}, Ctx.w0(c), 1, h>, World.book(M.w(m))>,

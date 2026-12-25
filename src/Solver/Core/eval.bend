@@ -323,8 +323,9 @@ def Out.term(o: Out) -> S.St & U32:
     case Out{s, x, _, _}:
       (s, x)
 
+# 2^30 steps: more than a term has levels, as each has a row, and two binders for each still are below 2^32
 def Map.of(+sub: Sub, s: S.St, t: U32) -> S.St & U32:
-  Out.term(Map.go(S.STEPS(), Kept{Peek.of(sub, s, t, 0), S.RFL(), S.RFL()}, 0, sub))
+  Out.term(Map.go(U32.to_nat(1073741824), Kept{Peek.of(sub, s, t, 0), S.RFL(), S.RFL()}, 0, sub))
 
 def Inst.if(closed: Bool, s: S.St, t: U32, e: List<&2, U32>) -> S.St & U32:
   match closed:
