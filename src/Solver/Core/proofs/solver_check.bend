@@ -12,7 +12,6 @@ import ../laws.bend as L
 import ../search.bend as Y
 import ../write.bend as W
 import ../solver.bend as V
-import ../solver_laws.bend as Sl
 import ./write.bend as Wp
 
 # A book with no bad def is one that the core accepts
@@ -37,21 +36,6 @@ type Step<-r: C.Reply, -i: Nat, -rest: C.Core -> List<&2, Y.Bad>> is Data:
   Step{
     one: {V.Byte.is_one(L.Bytes.at(L.Reply.bytes(r), 12n)) == True{} : Bool}, fits: {V.Index.fits(i) == True{} : Bool},
     more: {rest(L.Reply.core(r)) == Nil{} : List<&2, Y.Bad>}}
-
-def Step.byte(-r: C.Reply, -i: Nat, -rest: C.Core -> List<&2, Y.Bad>, s: Step<r, i, rest>) -> {V.Byte.is_one(L.Bytes.at(L.Reply.bytes(r), 12n)) == True{} : Bool}:
-  match s:
-    case Step{one, _, _}:
-      one
-
-def Step.index(-r: C.Reply, -i: Nat, -rest: C.Core -> List<&2, Y.Bad>, s: Step<r, i, rest>) -> {V.Index.fits(i) == True{} : Bool}:
-  match s:
-    case Step{_, fits, _}:
-      fits
-
-def Step.rest(-r: C.Reply, -i: Nat, -rest: C.Core -> List<&2, Y.Bad>, s: Step<r, i, rest>) -> {rest(L.Reply.core(r)) == Nil{} : List<&2, Y.Bad>}:
-  match s:
-    case Step{_, _, more}:
-      more
 
 def step_and(-bs: List<&2, Word(8n)>, -c: C.Core, +i: Nat, -rest: C.Core -> List<&2, Y.Bad>, +one: Bool, eo: {V.Byte.is_one(L.Bytes.at(bs, 12n)) == one : Bool},
   p: And<{Bool.and(one, V.Index.fits(i)) == True{} : Bool}, {rest(c) == Nil{} : List<&2, Y.Bad>}>) -> Step<C.Reply{bs, c}, i, rest>:
@@ -112,23 +96,56 @@ def founds_step(-ds: List<&2, Bk.Def>, p: Nat, +i: Nat, h: L.Founds(ds, Nat.add(
   %K.add.succ(p, i) : L.Founds(ds, _)
   h
 
-def go_founds(n: Nat, +i: Nat, -ds: List<&2, Bk.Def>, +cs: List<&2, List<&2, Word(8n)>>, +read: Reads(ds, cs), fs: L.Founds(ds, i),
-  h: {V.Check.go(n, i, L.Core.after(cs, C.Core.first())) == Nil{} : List<&2, Y.Bad>}) -> L.Founds(ds, Nat.add(n, i)):
+# the core after the commands cs, which stays a name here: a check must not run it
+def Is.after(-c: C.Core, -cs: List<&2, List<&2, Word(8n)>>) -> Data:
+  {c == L.Core.after(cs, C.Core.first()) : C.Core}
+
+def after_next(+cs: List<&2, List<&2, Word(8n)>>, -x: List<&2, Word(8n)>, -c: C.Core, ec: Is.after(c, cs)) ->
+  Is.after(L.Reply.core(C.Core.run(x, c)), List.append(&2, List<&2, Word(8n)>, cs, [x])):
+  Equal.trans(C.Core, L.Reply.core(C.Core.run(x, c)), L.Reply.core(C.Core.run(x, L.Core.after(cs, C.Core.first()))),
+    L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), C.Core.first()),
+    Equal.cong(C.Core, C.Core, d => L.Reply.core(C.Core.run(x, d)), c, L.Core.after(cs, C.Core.first()), ec),
+    Equal.sym(C.Core, L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), C.Core.first()),
+      L.Reply.core(C.Core.run(x, L.Core.after(cs, C.Core.first()))), after_snoc(cs, x, C.Core.first())))
+
+def one_at(+i: Nat, d: C.Core, -c: C.Core, ec: {c == d : C.Core}, one: {V.Byte.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), c)), 12n)) == True{} : Bool}) ->
+  {L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), d)), 12n) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
+  one_some(L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), d)), 12n),
+    (%ec : {V.Byte.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), _)), 12n)) == True{} : Bool}
+    one))
+
+def next_at(+i: Nat, d: C.Core, -c: C.Core, +ec: {c == d : C.Core}, -rest: C.Core -> List<&2, Y.Bad>,
+  h: {V.Check.next(C.Core.run(Ask(i), c), i, rest) == Nil{} : List<&2, Y.Bad>}) -> Step<C.Core.run(Ask(i), c), i, rest>:
+  %Equal.sym(C.Core, c, d, ec) : Step<C.Core.run(Ask(i), _), i, rest>
+  next_nil(C.Core.run(Ask(i), d), i, rest,
+    (%ec : {V.Check.next(C.Core.run(Ask(i), _), i, rest) == Nil{} : List<&2, Y.Bad>}
+    h))
+
+def found_of(-ds: List<&2, Bk.Def>, +i: Nat, +cs: List<&2, List<&2, Word(8n)>>, -c: C.Core, ec: Is.after(c, cs), read: Reads(ds, cs),
+  fits: {V.Index.fits(i) == True{} : Bool}, one: {V.Byte.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), c)), 12n)) == True{} : Bool}) -> L.Found<ds, i>:
+  L.Found{
+    cs, U32.from_nat(i), 1, 0n, read, K.eq.nat(i, U32.to_nat(U32.add(U32.from_nat(i), U32.from_nat(0n))), fits),
+    one_at(i, L.Core.after(cs, C.Core.first()), c, ec, one)}
+
+def go_founds.step(-ds: List<&2, Bk.Def>, p: Nat, +i: Nat, +cs: List<&2, List<&2, Word(8n)>>, -c: C.Core, +ec: Is.after(c, cs), +read: Reads(ds, cs), fs: L.Founds(ds, i),
+  s: Step<C.Core.run(Ask(i), c), i, d => V.Check.go(p, 1n+i, d)>,
+  go: @-core: C.Core -> @cs2: List<&2, List<&2, Word(8n)>> -> Is.after(core, cs2) -> Reads(ds, cs2) -> L.Founds(ds, 1n+i) ->
+    {V.Check.go(p, 1n+i, core) == Nil{} : List<&2, Y.Bad>} -> L.Founds(ds, Nat.add(p, 1n+i))) -> L.Founds(ds, 1n+Nat.add(p, i)):
+  match s:
+    case Step{one, fits, more}:
+      founds_step(ds, p, i, go(
+        L.Reply.core(C.Core.run(Ask(i), c)), List.append(&2, List<&2, Word(8n)>, cs, [Ask(i)]), after_next(cs, Ask(i), c, ec),
+        reads_snoc(ds, cs, U32.from_nat(i), 1, read), Tuple{found_of(ds, i, cs, c, ec, read, fits, one), fs}, more))
+
+def go_founds(n: Nat, +i: Nat, -ds: List<&2, Bk.Def>, +cs: List<&2, List<&2, Word(8n)>>, -c: C.Core, +ec: Is.after(c, cs), +read: Reads(ds, cs), fs: L.Founds(ds, i),
+  h: {V.Check.go(n, i, c) == Nil{} : List<&2, Y.Bad>}) -> L.Founds(ds, Nat.add(n, i)):
   match n:
     case 0n:
       fs
     case 1n+(+p):
-      +s = next_nil(C.Core.run(Ask(i), L.Core.after(cs, C.Core.first())), i, d => V.Check.go(p, 1n+i, d), h)
-      founds_step(ds, p, i, go_founds(
-            p, 1n+i, ds, List.append(&2, List<&2, Word(8n)>, cs, [Ask(i)]), reads_snoc(ds, cs, U32.from_nat(i), 1, read),
-            Tuple{
-              L.Found{
-                cs, U32.from_nat(i), 1, 0n, read, K.eq.nat(i, U32.to_nat(U32.add(U32.from_nat(i), U32.from_nat(0n))), Step.index(C.Core.run(Ask(i), L.Core.after(cs, C.Core.first())), i, d => V.Check.go(p, 1n+i, d), s)),
-                one_some(L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), L.Core.after(cs, C.Core.first()))), 12n), Step.byte(C.Core.run(Ask(i), L.Core.after(cs, C.Core.first())), i, d => V.Check.go(p, 1n+i, d), s))},
-              fs},
-            (%Equal.sym(C.Core, L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [Ask(i)]), C.Core.first()), L.Reply.core(C.Core.run(Ask(i), L.Core.after(cs, C.Core.first()))), after_snoc(cs, Ask(i), C.Core.first())) :
-              {V.Check.go(p, 1n+i, _) == Nil{} : List<&2, Y.Bad>}
-            Step.rest(C.Core.run(Ask(i), L.Core.after(cs, C.Core.first())), i, d => V.Check.go(p, 1n+i, d), s))))
+      go_founds.step(
+        ds, p, i, cs, c, ec, read, fs, next_at(i, L.Core.after(cs, C.Core.first()), c, ec, d => V.Check.go(p, 1n+i, d), h),
+        core => cs2 => ec2 => read2 => fs2 => h2 => go_founds(p, 1n+i, ds, cs2, core, ec2, read2, fs2, h2))
 
 def size_book(big: Bool, -bs: List<&2, Word(8n)>) -> {L.Command.book(V.Size.command(big), bs) == Nil{} : List<&2, Word(8n)>}:
   match big:
@@ -147,9 +164,10 @@ def commands_read(+ds: List<&2, Bk.Def>) -> Reads(ds, V.Book.commands(W.Write.bo
     {Bk.Book.read(_) == Some{ds} : Maybe<List<&2, Bk.Def>>}
   Wp.read_write(ds)
 
-def accepted(+ds: List<&2, Bk.Def>, h: {V.Check.book(ds) == Nil{} : List<&2, Y.Bad>}) -> Sl.Accepted(ds):
+def accepted(+ds: List<&2, Bk.Def>, h: {V.Check.book(ds) == Nil{} : List<&2, Y.Bad>}) -> L.Founds(ds, List.length(&2, Bk.Def, ds)):
   %K.add.zero(List.length(&2, Bk.Def, ds)) : L.Founds(ds, _)
-  go_founds(List.length(&2, Bk.Def, ds), 0n, ds, V.Book.commands(W.Write.book(ds)), commands_read(ds), Unit{}, h)
+  go_founds(List.length(&2, Bk.Def, ds), 0n, ds, V.Book.commands(W.Write.book(ds)),
+    L.Core.after(V.Book.commands(W.Write.book(ds)), C.Core.first()), {==}, commands_read(ds), Unit{}, h)
 
 # Parts of a book
 # ===============
