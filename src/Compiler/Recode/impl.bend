@@ -128,13 +128,6 @@ def Atom.is_loc(a: Fl.Atom, i: Nat) -> Bool:
     case Fl.Atom.imm{_}:
       False{}
 
-def Atom.is_nil(a: Fl.Atom) -> Bool:
-  match a:
-    case Fl.Atom.imm{Fl.Val.nil{}}:
-      True{}
-    case _:
-      False{}
-
 def Atom.is_one(a: Fl.Atom) -> Bool:
   match a:
     case Fl.Atom.imm{Fl.Val.u32{x}}:
@@ -671,9 +664,9 @@ def Atom.is_there(a: Fl.Atom, m: Nat) -> Bool:
 def Mode.near(+ls: Levels(), +a: Fl.Atom, d: Fl.Code, +m: Nat) -> Maybe<&2, Wrap>:
   match d:
     case Fl.Code.at{+b, k, +x, _, Fl.Code.len{c, f, _}}:
-      Wrap.if(Atom.is(ls, a, b) && (Atom.is_nil(k) && (Atom.is(ls, a, c) && Atom.is_there(x, m))), Wrap.start(None{}, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Levels.more(ls, 1n, m), 1n+m))
+      Wrap.if(Atom.is(ls, a, b) && (Fl.Atom.is_nil(k) && (Atom.is(ls, a, c) && Atom.is_there(x, m))), Wrap.start(None{}, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Levels.more(ls, 1n, m), 1n+m))
     case Fl.Code.put{+b, k, +x, +v, _, Fl.Code.len{c, f, _}}:
-      Wrap.if(Atom.is(ls, a, b) && (Atom.is_nil(k) && (Atom.is(ls, a, c) && (Atom.is_there(x, m) && Atom.is_there(v, m)))), Wrap.start(Some{v}, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Levels.more(ls, 1n, m), 1n+m))
+      Wrap.if(Atom.is(ls, a, b) && (Fl.Atom.is_nil(k) && (Atom.is(ls, a, c) && (Atom.is_there(x, m) && Atom.is_there(v, m)))), Wrap.start(Some{v}, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Levels.more(ls, 1n, m), 1n+m))
     case _:
       None{}
 
