@@ -2,6 +2,7 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Theory/impl.bend as Th
+import ../../Theory/proofs/part_book.bend as Pb
 import ../../Compiler/Names/impl.bend as Nm
 import ../../solver_contract/spec.bend as Contract
 import ../../Compiler/shared/wasm/num.bend as N
@@ -16,6 +17,7 @@ import ./shelf.bend as Sh
 import ./proposal.bend as Pr
 import ./turns.bend as T
 import ./search.bend as F
+import ./proofs/heads_typed.bend as Hd
 
 # The solver of the contract
 # ==========================
@@ -88,15 +90,38 @@ def Founds.in(-ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +j: Nat,
     case Con{Bk.Def{k, _, _, _}, more}:
       And<Found.if(Th.Names.has(ks, k), ds, j), Founds.in(ds, ks, 1n+j, more)>
 
-# ds, which are the defs of the names ks, are a good book of their own: a book bs has them, in which the core says 1 of
-# each one, and they name nothing else of it (Law.Piece of proofs/part_law.bend)
+# The core said 1 once of the def at the index i of the book ds: it was the one at j in the book bs. Of all that this rests
+# on, which are the defs of the closed names ks there, ds has the same as its defs of the names js: the same names and types
+# in the same order, and the same bodies, but where bs had a head
+type Known<-ds: List<&2, Bk.Def>, -i: Nat> is Data:
+  Known{
+    bs: List<&2, Bk.Def>, j: Nat, ks: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>>, f: L.Found<bs, j>,
+    kb: {Pb.kept(bs, j, ks) == True{} : Bool}, kd: {Pb.kept(ds, i, js) == True{} : Bool}, er: {Pb.rank(bs, j, ks) == Pb.rank(ds, i, js) : Nat},
+    small: Hd.Heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js)), closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool}}
+
+# each of the defs rest, from the index i on, is known in the book ds
+def Knowns(-ds: List<&2, Bk.Def>, +i: Nat, rest: List<&2, Bk.Def>) -> Data:
+  match rest:
+    case Nil{}:
+      Unit
+    case Con{_, more}:
+      And<Known<ds, i>, Knowns(ds, 1n+i, more)>
+
+# ds, which are the defs of the names ks, are a good book of their own: they name nothing else, and the core said 1 of
+# each one, maybe in another run and another book (proofs/part_known.bend)
 type Piece<-ks: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>> is Data:
-  Piece{
-    bs: List<&2, Bk.Def>, fs: Founds.in(bs, ks, 0n, bs), eq: {ds == D.Defs.keep(bs, ks) : List<&2, Bk.Def>},
-    closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool}}
+  Piece{closed: {Sl.Defs.within(ds, ks) == True{} : Bool}, all: Knowns(ds, 0n, ds)}
+
+# the part is one of the book ds
+def Part.In(+ds: List<&2, Bk.Def>, +p: V.Part) -> Data:
+  And<Part.Marked(p), Piece<Part.ks(p), D.Defs.keep(ds, Part.ks(p))>>
 
 def Part.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +p: V.Part) -> Data:
-  And<Part.Marked(p), Piece<Part.ks(p), D.Defs.keep(D.Instance.fill(i, world), Part.ks(p))>>
+  Part.In(D.Instance.fill(i, world), p)
+
+# each of the names is in a part of the book that the core accepted
+type Held<-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>> is Data:
+  Held{ps: List<&2, V.Part>, os: Every(V.Part, ps, p => Part.In(ds, p)), all: {V.Parts.all(ks, ps) == True{} : Bool}}
 
 # the term names the def k
 def Term.names_it(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
@@ -184,24 +209,34 @@ type Shelf.For<-x: Sh.Shelf, -ds: List<&2, Bk.Def>> is Data:
   For.of{e: {x == Sh.Shelf.of(ds) : Sh.Shelf}}
   For.with{
     x0: Sh.Shelf, ds0: List<&2, Bk.Def>, cs: List<&2, Sl.Choice>, new: List<&2, Sh.New>, p: Shelf.For<x0, ds0>,
+    hc: {Th.Names.within(Sh.Choices.names(cs), Sl.Defs.names(ds0)) == True{} : Bool},
+    hn: {Th.Names.within(Sh.News.places(new), Sl.Defs.names(ds0)) == True{} : Bool},
     ex: {x == Sh.Shelf.with(x0, cs, new) : Sh.Shelf}, ed: {ds == Sh.Defs.with(ds0, cs, new) : List<&2, Bk.Def>}}
 
-# the job is the one for the names that it was asked for
-def Job.Ok(+i: S.Instance, +x: Sh.Shelf, j: V.Job) -> Data:
+# the run for just these names, that does not ask for the defs old
+def Job.over(+asked: List<&2, List<&2, Word(8n)>>, old: V.Part, step: Nat, i: S.Instance, +x: Sh.Shelf) -> V.Job:
+  +p = V.Names.part(asked, x)
+  V.Job.with(asked, old, step, p, V.Part.book(p, x), Sl.Instance.open(i))
+
+# The job is the one for the names that it was asked for. What it does not ask for is some of its defs, and was held when
+# the job was made
+def Job.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, j: V.Job) -> Data:
   match j:
-    case V.Job{+asked, p, +step, choices, fit}:
-      {V.Job{asked, p, step, choices, fit} == V.Job.of(asked, step, i, x) : V.Job}
+    case V.Job{+asked, +p, +old, +step, choices, fit}:
+      And<
+        {V.Job{asked, p, old, step, choices, fit} == Job.over(asked, old, step, i, x) : V.Job},
+        And<Part.Marked(old), And<{Th.Names.within(Part.ks(old), Part.ks(p)) == True{} : Bool}, Held<D.Instance.fill(i, world), Part.ks(old)>>>>
 
 # the failure is what the core said of all that the names of the job rest on
-def Failed.Ok(+i: S.Instance, +x: Sh.Shelf, f: V.Failed) -> Data:
+def Failed.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, f: V.Failed) -> Data:
   match f:
     case V.Failed{+j, why, sure}:
-      And<Job.Ok(i, x, j), {V.Job.heard(j, x) == V.Heard{why, sure} : V.Heard}>
+      And<Job.Ok(i, world, x, j), {V.Job.heard(j, x) == V.Heard{why, sure} : V.Heard}>
 
-def Run.Ok(+i: S.Instance, +x: Sh.Shelf, r: V.Run) -> Data:
+def Run.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, r: V.Run) -> Data:
   match r:
     case V.Run{j, +left}:
-      And<Job.Ok(i, x, j), {N.fits(32n, left) == True{} : Bool}>
+      And<Job.Ok(i, world, x, j), {N.fits(32n, left) == True{} : Bool}>
 
 # the names of the instance, each with whether two defs have it
 def Names.marked(i: S.Instance) -> Nm.Trie<Bool>:
@@ -218,8 +253,8 @@ def Glance.Ok(+i: S.Instance, +x: Sh.Shelf, +fails: List<&2, V.Failed>, g: V.Gla
 type Tried.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: List<&2, V.Part>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>> is Data:
   Tried.Of{
     en: {List.length(&2, Bk.Term, world) == List.length(&2, List<&2, Word(8n)>, Sl.Instance.open(i)) : Nat}, ex: Shelf.For<x, D.Instance.fill(i, world)>,
-    ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, x, f)),
-    rs: Every(V.Run, runs, r => Run.Ok(i, x, r)), gs: Trie.Every(V.Glance, glances, g => Glance.Ok(i, x, fails, g))}
+    ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, world, x, f)),
+    rs: Every(V.Run, runs, r => Run.Ok(i, world, x, r)), gs: Trie.Every(V.Glance, glances, g => Glance.Ok(i, x, fails, g))}
 
 def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
   match t:
@@ -231,20 +266,20 @@ def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
 
 def Trial.heads(x: T.Trial) -> List<&2, List<&2, Word(8n)>>:
   match x:
-    case T.Trial{_, _, _, _, heads, _}:
+    case T.Trial{_, _, _, _, _, heads, _}:
       heads
 
 # what the core gets: all that the question rests on, with the heads, and the types of the goals
 def Trial.book(x: T.Trial, plain: Bool) -> List<&2, Bk.Def>:
   match x:
-    case T.Trial{_, new, t, +p, heads, _}:
+    case T.Trial{_, new, t, +p, _, heads, _}:
       List.append(&2, Bk.Def, Sl.Defs.headed(V.Part.book(p, V.Tried.x(t)), heads, plain), T.Goals.types(new, 1n+T.Names.longest(V.Part.ks(p))))
 
-# the core says 1 of all of these defs but the heads
+# The core says 1 of all of these defs but the heads, now or in a part. old: the ones in a part
 type Whole<-x: T.Trial> is Data:
   Whole{
-    plain: Bool,
-    fs: Founds.in(Trial.book(x, plain), V.Names.left(Sl.Defs.names(Trial.book(x, plain)), Trial.heads(x)), 0n, Trial.book(x, plain))}
+    plain: Bool, old: List<&2, List<&2, Word(8n)>>, h: Held<Trial.book(x, plain), old>,
+    fs: Founds.in(Trial.book(x, plain), V.Names.left(V.Names.left(Sl.Defs.names(Trial.book(x, plain)), Trial.heads(x)), old), 0n, Trial.book(x, plain))}
 
 def News.defs(new: List<&2, Sh.New>) -> List<&2, Bk.Def>:
   match new:
@@ -278,19 +313,20 @@ def Turn.Ok(+i: S.Instance, t: V.Turn) -> Data:
         {Th.Names.within(Sh.Choices.names(filled), Sl.Instance.open(i)) == True{} : Bool},
         And<Best.Ok(i, ks, stay), And<Best.Ok(i, ks, split), Every(Sl.Hint, hints, h => Hint.Ok(i, h))>>>
 
-type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>, -whole: Bool, -t: V.Tried, -more: List<&2, V.Tried>, -turns: List<&2, V.Turn>> is Data:
+type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>, -whole: Bool, -over: Nm.Trie<Bool>, -t: V.Tried, -more: List<&2, V.Tried>, -turns: List<&2, V.Turn>> is Data:
   Compiled.Of{
     ei: {j == i : S.Instance}, en: {names == Names.marked(i) : Nm.Trie<Bool>},
     eb: {bad == V.Hints.bad(Old.Instance.book(i), names) : List<&2, Sl.Hint>},
     eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : List<&2, Bk.Term>},
-    ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool}, tt: Tried.Ok(i, t), ts: Every(V.Tried, more, t => Tried.Ok(i, t)),
+    ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool},
+    eo: {over == V.Open.over(Sl.Instance.open(i), V.Tried.x(t)) : Nm.Trie<Bool>}, tt: Tried.Ok(i, t), ts: Every(V.Tried, more, t => Tried.Ok(i, t)),
     us: Every(V.Turn, turns, u => Turn.Ok(i, u))}
 
 # all that the compiled instance holds is true of the instance
 def Represents(c: V.Compiled, i: S.Instance) -> Data:
   match c:
-    case V.Compiled{j, names, bad, whole, t, more, turns}:
-      Compiled.Of<i, j, names, bad, whole, t, more, turns>
+    case V.Compiled{j, names, bad, whole, over, t, more, turns}:
+      Compiled.Of<i, j, names, bad, whole, over, t, more, turns>
 
 # Sessions and pages
 # ------------------

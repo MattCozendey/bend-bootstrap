@@ -35,13 +35,15 @@ type Part is Data:
 type Why is Data:
   Why{j: Nat, k: List<&2, Word(8n)>, b: Word(8n)}
 
-# What a run asks the core about: p, all that the defs of the names asked rest on. step: how often the sizes of the core
-# grew, since it gave up with less. choices: the bodies of the holes in p. fit: each of these holes is there once, and
+# What a run asks the core about: p, all that the defs of the names asked rest on. The core gets all of p, but it is not
+# asked for the defs old: they are in parts that it accepted before. step: how often the sizes of the core grew, since it
+# gave up with less. The larger ones are asked for all of p. choices: the bodies of the holes in p. fit: each of these holes is there once, and
 # the number of the defs is a U32
 type Job is Data:
-  Job{asked: List<&2, List<&2, Word(8n)>>, p: Part, step: Nat, choices: List<&2, Sl.Choice>, fit: Bool}
+  Job{asked: List<&2, List<&2, Word(8n)>>, p: Part, old: Part, step: Nat, choices: List<&2, Sl.Choice>, fit: Bool}
 
-# A run in which the core did not accept each def. why: the defs that it did not accept. sure: it accepted all others
+# A run in which the core did not accept each def that it was asked for. why: the defs that it did not accept. sure: it
+# accepted all others
 type Failed is Data:
   Failed{j: Job, why: List<&2, Why>, sure: Bool}
 
@@ -80,10 +82,11 @@ type Turn is Data:
     stay: Best, split: Best}
 
 # names: the names of the defs of the instance, each with whether two defs have it. bad: a hint for each def that names
-# one that is not there or is there twice. whole: each hole has a def.
+# one that is not there or is there twice. whole: each hole has a def. over: the names that rest on a hole. They are
+# worked out once, so that no question has to look at all that it rests on for this.
 # t: the world of the bodies that the book has for its holes. more: other worlds
 type Compiled is Data:
-  Compiled{i: S.Instance, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, whole: Bool, t: Tried, more: List<&2, Tried>, turns: List<&2, Turn>}
+  Compiled{i: S.Instance, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, whole: Bool, over: Nm.Trie<Bool>, t: Tried, more: List<&2, Tried>, turns: List<&2, Turn>}
 
 # the answer to one question. told: the bodies, when the limits allow a witness
 type Say is Data:
@@ -121,6 +124,11 @@ def Part.size(p: Part) -> Nat:
   match p:
     case Part{ks, _}:
       List.length(&2, List<&2, Word(8n)>, ks)
+
+def Part.ks(p: Part) -> List<&2, List<&2, Word(8n)>>:
+  match p:
+    case Part{ks, _}:
+      ks
 
 def Part.has(p: Part, k: List<&2, Word(8n)>) -> Bool:
   match p:
@@ -319,7 +327,7 @@ def Part.meets(p: Part, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
 # a question that rests on no hole is not served by a part with holes
 def Job.serves(j: Job, +ks: List<&2, List<&2, Word(8n)>>, c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match j:
-    case Job{asked, p, _, +choices, fit}:
+    case Job{asked, p, _, _, +choices, fit}:
       Bool.or(Names.same(asked, ks), Bool.and(fit, Bool.and(Y.Names.in(ks, Part.s(p)), Bool.or(Bool.not(Choices.any(choices)), Part.meets(c, open)))))
 
 # the core accepted each def of c but the ones of why
@@ -333,7 +341,7 @@ def Whys.meet(why: List<&2, Why>, +s: Nm.Trie<Bool>) -> Bool:
 # the core accepted all of c
 def Failed.clears(f: Failed, ks: List<&2, List<&2, Word(8n)>>, c: Part) -> Bool:
   match f:
-    case Failed{Job{_, p, _, _, _}, why, sure}:
+    case Failed{Job{_, p, _, _, _, _}, why, sure}:
       Bool.and(sure, Bool.and(Y.Names.in(ks, Part.s(p)), Bool.not(Whys.meet(why, Part.s(c)))))
 
 def Fails.clear(fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +c: Part) -> Bool:
@@ -372,12 +380,25 @@ def Whys.refuse(why: List<&2, Why>, +s: Nm.Trie<Bool>) -> Bool:
     case Con{Why{_, k, b}, rest}:
       Bool.or(Bool.and(Y.Marks.has(k, s), Sl.Letter.refuses(Sd.Byte.to_u32(b))), Whys.refuse(rest, s))
 
-# The core decided on each def of c, or it had the largest sizes. When c has a hole, one refused def is enough: this
+def Job.old(j: Job) -> Part:
+  match j:
+    case Job{_, _, old, _, _, _}:
+      old
+
+# there is no def
+def Part.is_empty(p: Part) -> Bool:
+  match p:
+    case Part{Nil{}, _}:
+      True{}
+    case Part{Con{_, _}, _}:
+      False{}
+
+# The core decided on each def of c when it was asked for all defs, or it had the largest sizes. When c has a hole, one refused def is enough: this
 # world is no answer then, and what the others say changes with the body of the hole
 def Failed.is_last(f: Failed, ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match f:
-    case Failed{Job{asked, p, +step, choices, fit}, +why, _}:
-      Bool.and(Job.serves(Job{asked, p, step, choices, fit}, ks, c, open), Bool.or(Nat.is_le(2n, step), Bool.or(Bool.not(Whys.gave_up(why, Part.s(c))), Bool.and(Part.meets(c, open), Whys.refuse(why, Part.s(c))))))
+    case Failed{Job{asked, p, +old, +step, choices, fit}, +why, _}:
+      Bool.and(Job.serves(Job{asked, p, old, step, choices, fit}, ks, c, open), Bool.or(Nat.is_le(2n, step), Bool.or(Bool.and(Part.is_empty(old), Bool.not(Whys.gave_up(why, Part.s(c)))), Bool.and(Part.meets(c, open), Whys.refuse(why, Part.s(c))))))
 
 # larger sizes of the core can not help
 def Fails.are_last(fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
@@ -525,8 +546,8 @@ def Failed.hints.if(ok: Bool, choices: List<&2, Sl.Choice>, why: List<&2, Why>, 
 
 def Failed.hints(f: Failed, +ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> List<&2, Sl.Hint>:
   match f:
-    case Failed{Job{+asked, +p, +step, +choices, +fit}, why, _}:
-      Failed.hints.if(Bool.and(fit, Job.serves(Job{asked, p, step, choices, fit}, ks, c, open)), choices, why, c)
+    case Failed{Job{+asked, +p, +old, +step, +choices, +fit}, why, _}:
+      Failed.hints.if(Bool.and(fit, Job.serves(Job{asked, p, old, step, choices, fit}, ks, c, open)), choices, why, c)
 
 def Fails.said(fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> List<&2, Sl.Hint>:
   match fs:
@@ -587,23 +608,46 @@ def Choices.of(ds: List<&2, Bk.Def>, +open: List<&2, List<&2, Word(8n)>>) -> Lis
     case Con{Bk.Def{+k, _, v, _}, rest}:
       Choices.if(Th.Names.has(open, k), k, v, Choices.of(rest, open))
 
-def Job.with(asked: List<&2, List<&2, Word(8n)>>, step: Nat, p: Part, +ds: List<&2, Bk.Def>, +open: List<&2, List<&2, Word(8n)>>) -> Job:
-  +choices = Choices.of(ds, open)
-  Job{asked, p, step, choices, Bool.and(Index.fits(List.length(&2, Bk.Def, ds)), Sl.Choices.fit(choices, open, Sl.Defs.names(ds)))}
+def Names.known.if(known: Bool, k: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match known:
+    case True{}:
+      Con{k, rest}
+    case False{}:
+      rest
 
-# the run for just these names
-def Job.of(+asked: List<&2, List<&2, Word(8n)>>, step: Nat, i: S.Instance, +x: Sh.Shelf) -> Job:
+# the names that a part has
+def Names.known(ks: List<&2, List<&2, Word(8n)>>, +ps: List<&2, Part>) -> List<&2, List<&2, Word(8n)>>:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{+k, rest}:
+      Names.known.if(Parts.has(ps, k), k, Names.known(rest, ps))
+
+# What the core does not have to be asked for. Larger sizes come after a run that failed, and are asked for all
+def Part.known(step: Nat, ps: List<&2, Part>, p: Part) -> Part:
+  match step ps p:
+    case 0n Con{x, rest} Part{ks, _}:
+      Part.of(Names.known(ks, Con{x, rest}))
+    case _ _ _:
+      Part{Nil{}, Nm.Trie.empty{}}
+
+def Job.with(asked: List<&2, List<&2, Word(8n)>>, old: Part, step: Nat, p: Part, +ds: List<&2, Bk.Def>, +open: List<&2, List<&2, Word(8n)>>) -> Job:
+  +choices = Choices.of(ds, open)
+  Job{asked, p, old, step, choices, Bool.and(Index.fits(List.length(&2, Bk.Def, ds)), Sl.Choices.fit(choices, open, Sl.Defs.names(ds)))}
+
+# the run for just these names. ps: the parts that the core accepted
+def Job.of(+asked: List<&2, List<&2, Word(8n)>>, +step: Nat, i: S.Instance, +x: Sh.Shelf, ps: List<&2, Part>) -> Job:
   +p = Names.part(asked, x)
-  Job.with(asked, step, p, Part.book(p, x), Sl.Instance.open(i))
+  Job.with(asked, Part.known(step, ps, p), step, p, Part.book(p, x), Sl.Instance.open(i))
 
 def Job.p(j: Job) -> Part:
   match j:
-    case Job{_, p, _, _, _}:
+    case Job{_, p, _, _, _, _}:
       p
 
-# One unit for each name of a def
-def Part.units(p: Part) -> Nat:
-  U32.to_nat(U32.from_nat(Part.size(p)))
+# One unit for each def that the core is asked for: the ones of p that are not in old
+def Part.units(p: Part, old: Part) -> U32:
+  U32.from_nat(Nat.sub(Part.size(p), Part.size(old)))
 
 # large sizes cost by themselves, as so many defs do
 def Step.units(step: Nat) -> U32:
@@ -617,8 +661,8 @@ def Step.units(step: Nat) -> U32:
 
 def Job.units(j: Job) -> Nat:
   match j:
-    case Job{_, p, step, _, _}:
-      U32.to_nat(U32.add(Step.units(step), U32.from_nat(Part.size(p))))
+    case Job{_, p, old, step, _, _}:
+      U32.to_nat(U32.add(Step.units(step), Part.units(p, old)))
 
 def Run.of(+j: Job) -> Run:
   Run{j, Job.units(j)}
@@ -633,8 +677,8 @@ def Left.units(left: Nat) -> U32:
 # the run serves the names, with the largest sizes when these are wanted
 def Run.serves(r: Run, step: Nat, ks: List<&2, List<&2, Word(8n)>>, c: Part, open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match r:
-    case Run{Job{asked, p, +b, choices, fit}, _}:
-      Bool.and(Nat.is_le(step, b), Job.serves(Job{asked, p, b, choices, fit}, ks, c, open))
+    case Run{Job{asked, p, old, +b, choices, fit}, _}:
+      Bool.and(Nat.is_le(step, b), Job.serves(Job{asked, p, old, b, choices, fit}, ks, c, open))
 
 def Run.left(r: Run) -> Nat:
   match r:
@@ -710,9 +754,9 @@ def Fuel.if(told: Bool, hs: List<&2, Sl.Hint>, fuel: Unit -> Sl.Hint) -> List<&2
 # Why the defs are not all proven: what is known, and, when no run tells of them, what a run costs
 def Tried.hints(t: Tried, +open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +ks: List<&2, List<&2, Word(8n)>>, +c: Part) -> List<&2, Sl.Hint>:
   match t:
-    case Tried{_, _, _, +fs, runs, _}:
+    case Tried{_, _, ps, +fs, runs, _}:
       Fuel.if(Fails.told(fs, ks, c, open), Names.hints(ks, names, bad, fs, c, open),
-        u => Sl.Hint.fuel{Name.first(ks), Left.units(Runs.least(runs, 0n, ks, c, open, Part.units(c)))})
+        u => Sl.Hint.fuel{Name.first(ks), Left.units(Runs.least(runs, 0n, ks, c, open, U32.to_nat(Part.units(c, Part.known(0n, ps, c)))))})
 
 # Answers
 # -------
@@ -879,7 +923,7 @@ def Ask.say(ask: Ask, +i: S.Instance, +names: Nm.Trie<Bool>, bad: List<&2, Sl.Hi
 
 def Say.of(c: Compiled, q: S.Question, room: Bool) -> Say:
   match c:
-    case Compiled{i, +names, bad, whole, t, more, turns}:
+    case Compiled{i, +names, bad, whole, over, t, more, turns}:
       Ask.say(Question.ask(q, names), i, names, bad, whole, t, more, turns, room)
 
 # the answers to the first m questions
@@ -950,7 +994,7 @@ def Want.if(done: Bool, ks: List<&2, List<&2, Word(8n)>>, step: Nat, rest: List<
 
 def Failed.step(f: Failed) -> Nat:
   match f:
-    case Failed{Job{_, _, step, _, _}, _, _}:
+    case Failed{Job{_, _, _, step, _, _}, _, _}:
       step
 
 # larger than in each run that told something of the question
@@ -977,48 +1021,58 @@ def Whys.give_up(why: List<&2, Why>) -> Bool:
     case Con{Why{_, _, b}, rest}:
       Bool.or(Sl.Letter.gives_up(Sd.Byte.to_u32(b)), Whys.give_up(rest))
 
-# a run with no hole that tells enough of the question. This only saves the look at all that the question rests on
-def Fails.enough(+more: Bool, fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
+# A run that tells enough of the question. holed: it rests on a hole. This only saves the look at all that the question
+# rests on
+def Fails.enough(+more: Bool, fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +holed: Bool) -> Bool:
   match fs:
     case Nil{}:
       False{}
-    case Con{Failed{Job{_, p, _, choices, fit}, why, _}, rest}:
+    case Con{Failed{Job{_, p, old, _, choices, fit}, why, _}, rest}:
       Bool.or(
-        Bool.and(Bool.and(fit, Bool.not(Choices.any(choices))), Bool.and(Y.Names.in(ks, Part.s(p)), Bool.not(Bool.and(more, Whys.give_up(why))))),
-        Fails.enough(more, rest, ks))
+        Bool.and(
+          Bool.and(fit, Bool.or(holed, Bool.not(Choices.any(choices)))),
+          Bool.and(Y.Names.in(ks, Part.s(p)), Bool.not(Bool.and(more, Bool.or(Bool.not(Part.is_empty(old)), Whys.give_up(why)))))),
+        Fails.enough(more, rest, ks, holed))
 
-def Want.read(enough: Bool, more: Bool, x: Sh.Shelf, fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +open: List<&2, List<&2, Word(8n)>>, rest: List<&2, Want>) -> List<&2, Want>:
-  match enough fs:
+# one of the runs can tell something of the names
+def Fails.near(fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match fs:
+    case Nil{}:
+      False{}
+    case Con{Failed{Job{asked, p, _, _, _, _}, _, _}, rest}:
+      Bool.or(Bool.or(Names.same(asked, ks), Y.Names.in(ks, Part.s(p))), Fails.near(rest, ks))
+
+def Want.read(enough: Bool, near: Bool, more: Bool, x: Sh.Shelf, +fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +open: List<&2, List<&2, Word(8n)>>, rest: List<&2, Want>) -> List<&2, Want>:
+  match enough near:
     case True{} _:
       rest
-    case False{} Nil{}:
+    case False{} False{}:
       Con{Want{ks, 0n}, rest}
-    case False{} Con{f, fs}:
-      +fs : List<&2, Failed> = Con{f, fs}
+    case False{} True{}:
       +c = Names.part(ks, x)
       Want.if(Bool.or(Fails.clear(fs, ks, c), Fails.are_done(more, fs, ks, c, open)), ks, Fails.step(fs, ks, c, open), rest)
 
-def Want.look(proven: Bool, +more: Bool, x: Sh.Shelf, +fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, open: List<&2, List<&2, Word(8n)>>, rest: List<&2, Want>) -> List<&2, Want>:
+def Want.look(proven: Bool, +more: Bool, x: Sh.Shelf, +fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, open: List<&2, List<&2, Word(8n)>>, over: Nm.Trie<Bool>, rest: List<&2, Want>) -> List<&2, Want>:
   match proven:
     case True{}:
       rest
     case False{}:
-      Want.read(Fails.enough(more, fs, ks), more, x, fs, ks, open, rest)
+      Want.read(Fails.enough(more, fs, ks, Y.Names.meet(ks, over)), Fails.near(fs, ks), more, x, fs, ks, open, rest)
 
-def Want.ask(ask: Ask, more: Bool, x: Sh.Shelf, ps: List<&2, Part>, fs: List<&2, Failed>, open: List<&2, List<&2, Word(8n)>>, rest: List<&2, Want>) -> List<&2, Want>:
+def Want.ask(ask: Ask, more: Bool, x: Sh.Shelf, ps: List<&2, Part>, fs: List<&2, Failed>, open: List<&2, List<&2, Word(8n)>>, over: Nm.Trie<Bool>, rest: List<&2, Want>) -> List<&2, Want>:
   match ask:
     case Ask.goals{+ks}:
-      Want.look(Parts.all(ks, ps), more, x, fs, ks, open, rest)
+      Want.look(Parts.all(ks, ps), more, x, fs, ks, open, over, rest)
     case _:
       rest
 
 # the questions that want a run
-def Wants.of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +more: Bool, +x: Sh.Shelf, +ps: List<&2, Part>, +fs: List<&2, Failed>, +open: List<&2, List<&2, Word(8n)>>) -> List<&2, Want>:
+def Wants.of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +more: Bool, +x: Sh.Shelf, +ps: List<&2, Part>, +fs: List<&2, Failed>, +open: List<&2, List<&2, Word(8n)>>, +over: Nm.Trie<Bool>) -> List<&2, Want>:
   match qs:
     case Nil{}:
       Nil{}
     case Con{q, rest}:
-      Want.ask(Question.ask(q, names), more, x, ps, fs, open, Wants.of(rest, names, more, x, ps, fs, open))
+      Want.ask(Question.ask(q, names), more, x, ps, fs, open, over, Wants.of(rest, names, more, x, ps, fs, open, over))
 
 def Wants.names(ws: List<&2, Want>) -> List<&2, List<&2, Word(8n)>>:
   match ws:
@@ -1035,35 +1089,35 @@ def Wants.plain.if(holed: Bool, ks: List<&2, List<&2, Word(8n)>>, rest: List<&2,
       List.append(&2, List<&2, Word(8n)>, ks, rest)
 
 # the names of the questions that rest on no hole
-def Wants.plain(ws: List<&2, Want>, +open: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf) -> List<&2, List<&2, Word(8n)>>:
+def Wants.plain(ws: List<&2, Want>, +over: Nm.Trie<Bool>) -> List<&2, List<&2, Word(8n)>>:
   match ws:
     case Nil{}:
       Nil{}
     case Con{Want{+ks, _}, rest}:
-      Wants.plain.if(Part.meets(Names.part(ks, x), open), ks, Wants.plain(rest, open, x))
+      Wants.plain.if(Y.Names.meet(ks, over), ks, Wants.plain(rest, over))
 
-def Job.fit(j: Job, first: List<&2, List<&2, Word(8n)>>, step: Nat, i: S.Instance, x: Sh.Shelf) -> Job:
+def Job.fit(j: Job, first: List<&2, List<&2, Word(8n)>>, step: Nat, i: S.Instance, x: Sh.Shelf, ps: List<&2, Part>) -> Job:
   match j:
-    case Job{asked, p, b, choices, True{}}:
-      Job{asked, p, b, choices, True{}}
-    case Job{_, _, _, _, False{}}:
-      Job.of(first, step, i, x)
+    case Job{asked, p, old, b, choices, True{}}:
+      Job{asked, p, old, b, choices, True{}}
+    case Job{_, _, _, _, _, False{}}:
+      Job.of(first, step, i, x, ps)
 
 # One run for all of the questions, but not for some with holes and some without them. When the holes of it do not fit,
 # or it is too large, the first question comes alone
-def Job.plain(plain: List<&2, List<&2, Word(8n)>>, j: Job, first: List<&2, List<&2, Word(8n)>>, +step: Nat, +i: S.Instance, +x: Sh.Shelf) -> Job:
+def Job.plain(plain: List<&2, List<&2, Word(8n)>>, j: Job, first: List<&2, List<&2, Word(8n)>>, +step: Nat, +i: S.Instance, +x: Sh.Shelf, +ps: List<&2, Part>) -> Job:
   match plain:
     case Con{k, ks}:
-      Job.fit(Job.of(Con{k, ks}, step, i, x), first, step, i, x)
+      Job.fit(Job.of(Con{k, ks}, step, i, x, ps), first, step, i, x, ps)
     case Nil{}:
-      Job.fit(j, first, step, i, x)
+      Job.fit(j, first, step, i, x, ps)
 
-def Job.pick(j: Job, plain: Unit -> List<&2, List<&2, Word(8n)>>, first: List<&2, List<&2, Word(8n)>>, step: Nat, i: S.Instance, x: Sh.Shelf) -> Job:
+def Job.pick(j: Job, plain: Unit -> List<&2, List<&2, Word(8n)>>, first: List<&2, List<&2, Word(8n)>>, step: Nat, i: S.Instance, x: Sh.Shelf, ps: List<&2, Part>) -> Job:
   match j:
-    case Job{asked, p, b, Nil{}, True{}}:
-      Job{asked, p, b, Nil{}, True{}}
+    case Job{asked, p, old, b, Nil{}, True{}}:
+      Job{asked, p, old, b, Nil{}, True{}}
     case j:
-      Job.plain(plain(Unit{}), j, first, step, i, x)
+      Job.plain(plain(Unit{}), j, first, step, i, x, ps)
 
 # What the core says of a part
 # ---------------------------
@@ -1145,12 +1199,56 @@ def Heard.of(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +from: Nat, why: List
 def Core.heard(n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> Heard:
   Heard.of(ds, Core.letters(n, ds), 0n, Nil{}, True{})
 
+# the letter of a reply to a command for one def, and then the others
+def Letters.put(b: Maybe<&2, Word(8n)>, rest: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match b:
+    case Some{b}:
+      Con{b, rest}
+    case None{}:
+      Nil{}
+
+def Letters.next(r: Maybe<&2, Word(8n)> & C.Core, rest: C.Core -> List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  (b, c) = r
+  Letters.put(b, rest(c))
+
+def Reply.next(r: C.Reply) -> Maybe<&2, Word(8n)> & C.Core:
+  match r:
+    case C.Reply{bs, c}:
+      (L.Bytes.at(bs, 12n), c)
+
+# the letter of the def at the index j. known: the core accepted it before
+def Core.next(known: Bool, j: U32, c: C.Core) -> Maybe<&2, Word(8n)> & C.Core:
+  match known:
+    case True{}:
+      (Some{Sd.Byte.from_u32(49)}, c)
+    case False{}:
+      Reply.next(C.Core.run(L.Command.ask(j, 1), c))
+
+# The letters of the defs from the index j on, where the core is asked for one def at a time, and not for the ones that
+# old has: they are accepted already
+def Core.each(ds: List<&2, Bk.Def>, +old: Nm.Trie<Bool>, +j: U32, c: C.Core) -> List<&2, Word(8n)>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{d, rest}:
+      Letters.next(Core.next(Y.Marks.has(L.Def.name(d), old), j, c), c => Core.each(rest, old, U32.add(j, 1), c))
+
+def Part.letters(n: Sl.Sizes, +ds: List<&2, Bk.Def>, old: Part) -> List<&2, Word(8n)>:
+  match old:
+    case Part{Nil{}, _}:
+      Core.letters(n, ds)
+    case Part{Con{_, _}, s}:
+      Core.each(ds, s, 0, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()))
+
+def Part.heard(n: Sl.Sizes, +ds: List<&2, Bk.Def>, old: Part) -> Heard:
+  Heard.of(ds, Part.letters(n, ds, old), 0n, Nil{}, True{})
+
 # what the core says of the defs of the part
 def Job.heard(j: Job, x: Sh.Shelf) -> Heard:
   match j:
-    case Job{_, p, step, _, _}:
+    case Job{_, p, old, step, _, _}:
       +part = Part.book(p, x)
-      Core.heard(Sizes.of(step, part), part)
+      Part.heard(Sizes.of(step, part), part, old)
 
 # Defs that can not be proven
 # ---------------------------
@@ -1236,8 +1334,8 @@ def Work.taken(x: Taken, world: List<&2, Bk.Term>, at: Sh.Shelf, parts: List<&2,
 # the least of a new run and the ones that wait
 def Runs.best(runs: List<&2, Run>, step: Nat, +j: Job, open: List<&2, List<&2, Word(8n)>>) -> Taken:
   match j:
-    case Job{+asked, +p, b, choices, fit}:
-      Runs.take(runs, step, asked, p, open, Run.of(Job{asked, p, b, choices, fit}))
+    case Job{+asked, +p, old, b, choices, fit}:
+      Runs.take(runs, step, asked, p, open, Run.of(Job{asked, p, old, b, choices, fit}))
 
 def Wants.step(ws: List<&2, Want>) -> Nat:
   match ws:
@@ -1246,18 +1344,18 @@ def Wants.step(ws: List<&2, Want>) -> Nat:
     case Con{Want{_, step}, rest}:
       Nat.max(step, Wants.step(rest))
 
-def Work.job(ws: List<&2, Want>, ks: List<&2, List<&2, Word(8n)>>, +step: Nat, i: S.Instance, world: List<&2, Bk.Term>, +x: Sh.Shelf, parts: List<&2, Part>, fails: List<&2, Failed>, runs: List<&2, Run>, glances: Nm.Trie<Glance>) -> Work:
+def Work.job(ws: List<&2, Want>, ks: List<&2, List<&2, Word(8n)>>, +step: Nat, i: S.Instance, over: Nm.Trie<Bool>, world: List<&2, Bk.Term>, +x: Sh.Shelf, +parts: List<&2, Part>, fails: List<&2, Failed>, runs: List<&2, Run>, glances: Nm.Trie<Glance>) -> Work:
   +ws = ws
   +i = i
   +open = Sl.Instance.open(i)
-  Work.taken(Runs.best(runs, step, Job.pick(Job.of(Wants.names(ws), step, i, x), u => Wants.plain(ws, open, x), ks, step, i, x), open), world, x, parts, fails, glances)
+  Work.taken(Runs.best(runs, step, Job.pick(Job.of(Wants.names(ws), step, i, x, parts), u => Wants.plain(ws, over), ks, step, i, x, parts), open), world, x, parts, fails, glances)
 
-def Work.want(ws: List<&2, Want>, i: S.Instance, world: List<&2, Bk.Term>, x: Sh.Shelf, parts: List<&2, Part>, fails: List<&2, Failed>, runs: List<&2, Run>, glances: Nm.Trie<Glance>) -> Work:
+def Work.want(ws: List<&2, Want>, i: S.Instance, over: Nm.Trie<Bool>, world: List<&2, Bk.Term>, x: Sh.Shelf, parts: List<&2, Part>, fails: List<&2, Failed>, runs: List<&2, Run>, glances: Nm.Trie<Glance>) -> Work:
   match ws:
     case Nil{}:
       Work.idle{Tried{world, x, parts, fails, runs, glances}}
     case Con{Want{+ks, +step}, +rest}:
-      Work.job(Con{Want{ks, step}, rest}, ks, Nat.max(step, Wants.step(rest)), i, world, x, parts, fails, runs, glances)
+      Work.job(Con{Want{ks, step}, rest}, ks, Nat.max(step, Wants.step(rest)), i, over, world, x, parts, fails, runs, glances)
 
 def Wants.any(ws: List<&2, Want>) -> Bool:
   match ws:
@@ -1266,21 +1364,21 @@ def Wants.any(ws: List<&2, Want>) -> Bool:
     case Con{_, _}:
       True{}
 
-def Work.then(first: Bool, ws: List<&2, Want>, more: Unit -> List<&2, Want>, i: S.Instance, world: List<&2, Bk.Term>, x: Sh.Shelf, parts: List<&2, Part>, fails: List<&2, Failed>, runs: List<&2, Run>, glances: Nm.Trie<Glance>) -> Work:
+def Work.then(first: Bool, ws: List<&2, Want>, more: Unit -> List<&2, Want>, i: S.Instance, over: Nm.Trie<Bool>, world: List<&2, Bk.Term>, x: Sh.Shelf, parts: List<&2, Part>, fails: List<&2, Failed>, runs: List<&2, Run>, glances: Nm.Trie<Glance>) -> Work:
   match first:
     case True{}:
-      Work.want(ws, i, world, x, parts, fails, runs, glances)
+      Work.want(ws, i, over, world, x, parts, fails, runs, glances)
     case False{}:
-      Work.want(more(Unit{}), i, world, x, parts, fails, runs, glances)
+      Work.want(more(Unit{}), i, over, world, x, parts, fails, runs, glances)
 
 # first a run for the questions of which nothing is told. again: each question had an answer, so then comes one with
 # larger sizes for the ones where the core gave up
-def Work.of(t: Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +qs: List<&2, S.Question>, again: Bool) -> Work:
+def Work.of(t: Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, again: Bool) -> Work:
   match t:
     case Tried{world, +x, +parts, +fails, runs, glances}:
       +open = Sl.Instance.open(i)
-      +ws = Wants.of(qs, names, False{}, x, parts, fails, open)
-      Work.then(Bool.or(Wants.any(ws), Bool.not(again)), ws, u => Wants.of(qs, names, True{}, x, parts, fails, open), i, world, x, parts, fails, runs, glances)
+      +ws = Wants.of(qs, names, False{}, x, parts, fails, open, over)
+      Work.then(Bool.or(Wants.any(ws), Bool.not(again)), ws, u => Wants.of(qs, names, True{}, x, parts, fails, open, over), i, over, world, x, parts, fails, runs, glances)
 
 def Fails.add(fs: List<&2, Failed>, f: Failed) -> List<&2, Failed>:
   match fs:
@@ -1301,10 +1399,34 @@ def Whys.marks(why: List<&2, Why>) -> Nm.Trie<Bool>:
     case Con{Why{_, k, _}, rest}:
       Y.Marks.put(k, Whys.marks(rest))
 
+# a part that has nothing more than p
+def Part.is_less(x: Part, p: Part) -> Bool:
+  match x:
+    case Part{ks, _}:
+      Y.Names.in(ks, Part.s(p))
+
+def Parts.out.if(less: Bool, x: Part, rest: List<&2, Part>) -> List<&2, Part>:
+  match less:
+    case True{}:
+      rest
+    case False{}:
+      Con{x, rest}
+
+def Parts.out(ps: List<&2, Part>, +p: Part) -> List<&2, Part>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{+x, rest}:
+      Parts.out.if(Part.is_less(x, p), x, Parts.out(rest, p))
+
+# one part more. The ones that have nothing more go, so there are never many
+def Parts.add(+p: Part, ps: List<&2, Part>) -> List<&2, Part>:
+  Con{p, Parts.out(ps, p)}
+
 def Parts.put(ok: Bool, p: Part, parts: List<&2, Part>) -> List<&2, Part>:
   match ok:
     case True{}:
-      Con{p, parts}
+      Parts.add(p, parts)
     case False{}:
       parts
 
@@ -1318,16 +1440,11 @@ def Parts.fine(ks: List<&2, List<&2, Word(8n)>>, sure: Bool, +why: List<&2, Why>
       +p = Part.of(Con{k, rest})
       Parts.put(Bool.and(sure, Bool.and(Bool.not(Whys.meet(why, Part.s(p))), Y.Index.is_closed(Sh.Shelf.x(x), Con{k, rest}, Part.s(p)))), p, parts)
 
-def Part.ks(p: Part) -> List<&2, List<&2, Word(8n)>>:
-  match p:
-    case Part{ks, _}:
-      ks
-
 # The world after what the core said. A new failure is the last one, so that what a question was told stays
 def Tried.heard(h: Heard, +j: Job, t: Tried) -> Tried:
   match h t:
     case Heard{Nil{}, True{}} Tried{world, x, parts, fails, runs, glances}:
-      Tried{world, x, Con{Job.p(j), parts}, fails, runs, glances}
+      Tried{world, x, Parts.add(Job.p(j), parts), fails, runs, glances}
     case Heard{+why, +sure} Tried{world, +x, parts, fails, runs, _}:
       Tried{world, x, Parts.fine(Y.Index.free(Sh.Shelf.x(x), Part.ks(Job.p(j)), Whys.marks(why)), sure, why, x, parts), Fails.add(fails, Failed{j, why, sure}), runs, Nm.Trie.empty{}}
 
@@ -1335,32 +1452,32 @@ def Tried.run(+j: Job, +t: Tried) -> Tried:
   Tried.heard(Job.heard(j, Tried.x(t)), j, t)
 
 # one more unit is paid. The last one starts the core
-def Work.pay(r: Run, t: Tried, +i: S.Instance, +names: Nm.Trie<Bool>, qs: List<&2, S.Question>, again: Bool) -> Work:
+def Work.pay(r: Run, t: Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, qs: List<&2, S.Question>, again: Bool) -> Work:
   match r:
     case Run{j, 1n+(1n+left)}:
       Work.run{t, Run{j, 1n+left}}
     case Run{j, _}:
-      Work.of(Tried.run(j, t), i, names, qs, again)
+      Work.of(Tried.run(j, t), i, names, over, qs, again)
 
 type Worked is Data:
   Worked{n: Nat, t: Tried}
 
 # at most n units, and how many are left. The run that is not paid whole waits
-def Work.go(n: Nat, w: Work, +i: S.Instance, +names: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool) -> Worked:
+def Work.go(n: Nat, w: Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool) -> Worked:
   match n w:
     case n Work.idle{t}:
       Worked{n, t}
     case 0n Work.run{t, r}:
       Worked{0n, Tried.wait(t, r)}
     case 1n+m Work.run{t, r}:
-      Work.go(m, Work.pay(r, t, i, names, qs, again), i, names, qs, again)
+      Work.go(m, Work.pay(r, t, i, names, over, qs, again), i, names, over, qs, again)
 
-def Work.all(n: Nat, t: Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool) -> Worked:
+def Work.all(n: Nat, t: Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool) -> Worked:
   match n:
     case 0n:
       Worked{0n, t}
     case 1n+m:
-      Work.go(1n+m, Work.of(t, i, names, qs, again), i, names, qs, again)
+      Work.go(1n+m, Work.of(t, i, names, over, qs, again), i, names, over, qs, again)
 
 # The operations
 # --------------
@@ -1389,8 +1506,36 @@ def Names.marked(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> Bool:
     case Con{k, rest}:
       Bool.and(Y.Marks.has(k, s), Names.marked(rest, s))
 
-def Compiled.with(+i: S.Instance, +names: Nm.Trie<Bool>) -> Compiled:
-  Compiled{i, names, Hints.bad(Old.Instance.book(i), names), Names.marked(Sl.Instance.open(i), names), Instance.tried(i), Nil{}, Nil{}}
+def Names.over.if(free: Bool, k: List<&2, Word(8n)>, s: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match free:
+    case True{}:
+      s
+    case False{}:
+      Y.Marks.put(k, s)
+
+# the names that are not in free
+def Names.over(ks: List<&2, List<&2, Word(8n)>>, +free: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match ks:
+    case Nil{}:
+      Nm.Trie.empty{}
+    case Con{+k, rest}:
+      Names.over.if(Y.Marks.has(k, free), k, Names.over(rest, free))
+
+# the names of the book that rest on a hole
+def Open.over(open: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf) -> Nm.Trie<Bool>:
+  match open:
+    case Nil{}:
+      Nm.Trie.empty{}
+    case Con{k, rest}:
+      +ks = Sl.Defs.names(Sh.Shelf.defs(x))
+      Names.over(ks, Marks.of(Y.Index.free(Sh.Shelf.x(x), ks, Marks.of(Con{k, rest}))))
+
+def Compiled.at(+i: S.Instance, +names: Nm.Trie<Bool>, +t: Tried) -> Compiled:
+  +open = Sl.Instance.open(i)
+  Compiled{i, names, Hints.bad(Old.Instance.book(i), names), Names.marked(open, names), Open.over(open, Tried.x(t)), t, Nil{}, Nil{}}
+
+def Compiled.with(+i: S.Instance, names: Nm.Trie<Bool>) -> Compiled:
+  Compiled.at(i, names, Instance.tried(i))
 
 # operation 1 of the contract (./search.bend has them all, with the search)
 def Compiled.of(+i: S.Instance) -> Compiled:
@@ -1421,16 +1566,16 @@ def Solver.page.of(+c: Compiled, +fuel: U32, +m: Nat, room: Bool, batch: List<&2
 type Paid is Data:
   Paid{c: Compiled, fuel: U32}
 
-def Paid.of(w: Worked, i: S.Instance, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, whole: Bool, more: List<&2, Tried>, turns: List<&2, Turn>, fuel: U32) -> Paid:
+def Paid.of(w: Worked, i: S.Instance, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, whole: Bool, over: Nm.Trie<Bool>, more: List<&2, Tried>, turns: List<&2, Turn>, fuel: U32) -> Paid:
   match w:
     case Worked{n, t}:
-      Paid{Compiled{i, names, bad, whole, t, more, turns}, U32.min(U32.from_nat(n), fuel)}
+      Paid{Compiled{i, names, bad, whole, over, t, more, turns}, U32.min(U32.from_nat(n), fuel)}
 
 # all fuel goes to the world that the book gives
 def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, S.Question>, again: Bool) -> Paid:
   match c:
-    case Compiled{+i, +names, bad, whole, t, more, turns}:
-      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, qs, again), i, names, bad, whole, more, turns, fuel)
+    case Compiled{+i, +names, bad, whole, +over, t, more, turns}:
+      Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again), i, names, bad, whole, over, more, turns, fuel)
 
 def Tried.glance.put(told: Bool, k: Unit -> Glance, t: Tried, +ks: List<&2, List<&2, Word(8n)>>) -> Tried:
   match told t:
@@ -1486,8 +1631,8 @@ def Fails.any(fs: List<&2, Failed>) -> Bool:
 
 def Compiled.glance(c: Compiled, m: Nat, qs: List<&2, S.Question>) -> Compiled:
   match c:
-    case Compiled{+i, +names, +bad, whole, +t, more, turns}:
-      Compiled{i, names, bad, whole, Tried.glance.if(Fails.any(Tried.fails(t)), m, qs, t, Sl.Instance.open(i), names, bad), more, turns}
+    case Compiled{+i, +names, +bad, whole, over, +t, more, turns}:
+      Compiled{i, names, bad, whole, over, Tried.glance.if(Fails.any(Tried.fails(t)), m, qs, t, Sl.Instance.open(i), names, bad), more, turns}
 
 # operation 4 of the contract
 def Solver.end(s: Session) -> Compiled & List<&2, S.Question>:
@@ -1497,9 +1642,5 @@ def Solver.end(s: Session) -> Compiled & List<&2, S.Question>:
 
 def Compiled.i(c: Compiled) -> S.Instance:
   match c:
-    case Compiled{i, _, _, _, _, _, _}:
+    case Compiled{i, _, _, _, _, _, _, _}:
       i
-
-# the compiled instance after a change. Nothing of the old one stays yet
-def Solver.edit(c: Compiled, change: Sl.Change) -> Compiled:
-  Compiled.of(Sl.Instance.change(Compiled.i(c), change))

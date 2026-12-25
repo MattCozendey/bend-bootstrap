@@ -58,6 +58,7 @@ run(
 );
 
 // the file of what a module writes for the pruned book, in each engine at once
+// It has no def %steps, so the compiler does not ask the solver; a checked compile needs that def, and a book not pruned: with the defs that types name.
 const getBinary = async (module: string, name: string): Promise<string> => {
   const start = performance.now();
   const outputs = await Promise.all(

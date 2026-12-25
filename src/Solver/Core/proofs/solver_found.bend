@@ -15,9 +15,14 @@ import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
+import ../edit.bend as E
 import ./solver_every.bend as Se
 import ./solver_check.bend as Ck
 import ./part_piece.bend as Pc
+import ./solver_part.bend as Pt
+import ./edit_fails.bend as Fa
+import ./fails_known.bend as Fk
+import ./keep_parts.bend as Kp
 
 # A found is true
 # ===============
@@ -364,7 +369,30 @@ def part_proven(+i: S.Instance, +w: List<&2, Bk.Term>, +j: Name(), x: Home<i, w,
 
 # the question asks for the defs of some names, and each one is in a part that the core accepts in the world
 type Valid<-i: S.Instance, -q: S.Question, -w: List<&2, Bk.Term>> is Data:
-  Valid{names: Nm.Trie<Bool>, en: {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>}, ks: Names(), ps: List<&2, V.Part>, ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}, all: {V.Parts.all(ks, ps) == True{} : Bool}, ev: Sp.Every(V.Part, ps, p => Sp.Part.Ok(i, w, p))}
+  Valid{
+    names: Nm.Trie<Bool>, en: {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>}, ks: Names(), x: Y.Index, ps: List<&2, V.Part>, fs: List<&2, V.Failed>, runs: List<&2, V.Run>,
+    ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}, has: {V.Tried.has(V.Tried{w, x, ps, fs, runs}, ks) == True{} : Bool}, ok: Sp.Tried.Of<i, w, x, ps, fs, runs>}
+
+def home_if(b: Bool, +i: S.Instance, +w: List<&2, Bk.Term>, +ks: Names(), +ps: List<&2, V.Part>, +fs: List<&2, V.Failed>, +j: Name(), +hj: Has(ks, j), hb: {Th.Names.has(Sl.Defs.names(D.Instance.fill(i, w)), j) == True{} : Bool}, +ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, f)),
+  eb: {V.Parts.all(ks, ps) == b : Bool}, h: {Bool.or(b, V.Fails.clear(fs, ks, V.Part.of(Pt.C(D.Instance.fill(i, w), ks)))) == True{} : Bool}) -> {V.Parts.has(E.Fails.parts(fs, D.Instance.fill(i, w), ps), j) == True{} : Bool}:
+  match b:
+    case True{}:
+      Fk.fails_old(fs, D.Instance.fill(i, w), ps, j, all_has(ks, ps, j, eb, hj))
+    case False{}:
+      Fk.known(fs, i, w, ps, ks, j, hj, hb, ok, h)
+
+# a name that the question asks for is in a good part, when the book has it
+def home_of(+i: S.Instance, +w: List<&2, Bk.Term>, +x: Y.Index, +ps: List<&2, V.Part>, +fs: List<&2, V.Failed>, -runs: List<&2, V.Run>, +ks: Names(), +j: Name(), hj: Has(ks, j), hb: Named(D.Instance.fill(i, w), j), ok: Sp.Tried.Of<i, w, x, ps, fs, runs>,
+  h: {Bool.or(V.Parts.all(ks, ps), V.Fails.clear(fs, ks, V.Names.part(ks, x))) == True{} : Bool}) -> Home<i, w, j>:
+  match ok:
+    case Sp.Tried.Of{_, ex, +pe, +ok2, _}:
+      +f = D.Instance.fill(i, w)
+      home(E.Fails.parts(fs, f, ps), i, w, j,
+        home_if(V.Parts.all(ks, ps), i, w, ks, ps, fs, j, hj, (%Kp.get_named(f, j) : {_ == True{} : Bool}; hb), ok2, {==},
+          (%Pt.part_is(f, ks) : {Bool.or(V.Parts.all(ks, ps), V.Fails.clear(fs, ks, _)) == True{} : Bool}
+            %ex : {Bool.or(V.Parts.all(ks, ps), V.Fails.clear(fs, ks, V.Names.part(ks, _))) == True{} : Bool}
+            h)),
+        Fa.fails_parts(fs, ps, i, w, ok2, Fk.fails_marked(fs, i, w, ok2), pe))
 
 def Holds.some(m: Maybe<&1, D.Constraint>, w: List<&2, Bk.Term>) -> Type:
   match m:
@@ -382,12 +410,15 @@ def holds_if(-w: List<&2, Bk.Term>, -i: S.Instance, -k: Name(), m: Maybe<Bk.Def>
       %h : Holds.some(_, w)
       pr({==})
 
-def holds(i: S.Instance, +w: List<&2, Bk.Term>, +k: Name(), -constraint: D.Constraint, x: Home<i, w, k>, h: {D.constraint_at(i, S.Position{k, S.Claim.Proven{}}) == Some{constraint} : Maybe<&1, D.Constraint>}) -> D.Holds(constraint, w):
+def proven_there(+i: S.Instance, +w: List<&2, Bk.Term>, +k: Name(), x: Named(D.Instance.fill(i, w), k) -> Home<i, w, k>, +n: Named(D.Instance.fill(i, w), k)) -> D.Proven<D.Instance.fill(i, w), k>:
+  part_proven(i, w, k, x(n), n)
+
+def holds(i: S.Instance, +w: List<&2, Bk.Term>, +k: Name(), -constraint: D.Constraint, x: Named(D.Instance.fill(i, w), k) -> Home<i, w, k>, h: {D.constraint_at(i, S.Position{k, S.Claim.Proven{}}) == Some{constraint} : Maybe<&1, D.Constraint>}) -> D.Holds(constraint, w):
   match i:
     case S.Instance{+ds, +open}:
-      holds_if(w, S.Instance{ds, open}, k, Ev.Book.get(ds, k), constraint, h, n => part_proven(S.Instance{ds, open}, w, k, x, fill_named(ds, open, w, k, n)))
+      holds_if(w, S.Instance{ds, open}, k, Ev.Book.get(ds, k), constraint, h, n => proven_there(S.Instance{ds, open}, w, k, x, fill_named(ds, open, w, k, n)))
 
-def agrees(+i: S.Instance, +w: List<&2, Bk.Term>, +ks: Names(), +ps: List<&2, V.Part>, +all: {V.Parts.all(ks, ps) == True{} : Bool}, +ev: Sp.Every(V.Part, ps, p => Sp.Part.Ok(i, w, p)),
+def agrees(+i: S.Instance, +w: List<&2, Bk.Term>, +ks: Names(), +x: Y.Index, +ps: List<&2, V.Part>, +fs: List<&2, V.Failed>, -runs: List<&2, V.Run>, +all: {V.Tried.has(V.Tried{w, x, ps, fs, runs}, ks) == True{} : Bool}, +ev: Sp.Tried.Of<i, w, x, ps, fs, runs>,
   +at: S.Position, -t: Contract.Tag, a: Asks<ks, at, t>, -constraint: D.Constraint, h: {D.constraint_at(i, at) == Some{constraint} : Maybe<&1, D.Constraint>}) -> Contract.Agrees(t, D.Holds(constraint, w)):
   match a:
     case Asks.none{e}:
@@ -395,13 +426,13 @@ def agrees(+i: S.Instance, +w: List<&2, Bk.Term>, +ks: Names(), +ps: List<&2, V.
       Unit{}
     case Asks.goal{+k, ep, et, hk}:
       %et : Contract.Agrees(_, D.Holds(constraint, w))
-      holds(i, w, k, constraint, home(ps, i, w, k, all_has(ks, ps, k, all, hk), ev),
+      holds(i, w, k, constraint, n => home_of(i, w, x, ps, fs, runs, ks, k, hk, n, ev, all),
         (%Equal.sym(S.Position, S.Position{k, S.Claim.Proven{}}, at, ep) : {D.constraint_at(i, _) == Some{constraint} : Maybe<&1, D.Constraint>}; h))
 
 def valid_at(+i: S.Instance, +q: S.Question, +w: List<&2, Bk.Term>, v: Valid<i, q, w>, +at: S.Position) -> Contract.Matches.At(D.domain(), i, q, w, at):
   match v:
-    case Valid{+names, en, +ks, +ps, +ea, +all, +ev}:
-      constraint => h => agrees(i, w, ks, ps, all, ev, at, D.tag(q, at), question(q, names, ks, at, ea), constraint, h)
+    case Valid{+names, en, +ks, +x, +ps, +fs, runs, +ea, +all, +ev}:
+      constraint => h => agrees(i, w, ks, x, ps, fs, runs, all, ev, at, D.tag(q, at), question(q, names, ks, at, ea), constraint, h)
 
 def matches(+i: S.Instance, +q: S.Question, +w: List<&2, Bk.Term>, +v: Valid<i, q, w>, ats: List<&2, S.Position>) -> Contract.Every(&2, S.Position, at => Contract.Matches.At(D.domain(), i, q, w, at), ats):
   match ats:
@@ -441,26 +472,56 @@ def say_step(b: Bool, -i: S.Instance, -q: S.Question, +room: Bool, -told: Maybe<
     case False{}:
       ih(e)
 
-def tried_found(ts: List<&2, V.Tried>, -i: S.Instance, -q: S.Question, +names: Nm.Trie<Bool>, +en: {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>}, +ks: Names(), +room: Bool, -hs: List<&2, Sl.Hint>, -told: Maybe<&2, List<&2, Bk.Term>>, +ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask},
+def KnownNames(+names: Nm.Trie<Bool>, i: S.Instance) -> Data:
+  {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>}
+
+def valid(t: V.Tried, -i: S.Instance, -q: S.Question, +names: Nm.Trie<Bool>, +en: KnownNames(names, i), +ks: Names(), +ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}, ok: Sp.Tried.Ok(i, t), h: {V.Tried.has(t, ks) == True{} : Bool}) -> Valid<i, q, V.Tried.world(t)>:
+  match t:
+    case V.Tried{+w, +x, +ps, +fs, +runs}:
+      Valid{names, en, ks, x, ps, fs, runs, ea, h, ok}
+
+def fits(t: V.Tried, -i: S.Instance, ok: Sp.Tried.Ok(i, t)) -> {List.length(&2, Bk.Term, V.Tried.world(t)) == List.length(&2, List<&2, Word(8n)>, Sl.Instance.open(i)) : Nat}:
+  match t ok:
+    case V.Tried{_, _, _, _, _} Sp.Tried.Of{en, _, _, _, _}:
+      en
+
+def tried_found(ts: List<&2, V.Tried>, -i: S.Instance, -q: S.Question, +names: Nm.Trie<Bool>, +en: KnownNames(names, i), +ks: Names(), +room: Bool, -hs: List<&2, Sl.Hint>, -told: Maybe<&2, List<&2, Bk.Term>>, +ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask},
   e: {V.Tried.say(ts, ks, room, u => V.Say.unknown{hs}) == V.Say.found{told} : V.Say}, ev: Sp.Every(V.Tried, ts, t => Sp.Tried.Ok(i, t))) -> Found<i, q, room, told>:
   match ts ev:
     case Nil{} ev:
       not_found(Found<i, q, room, told>, hs, told, e)
-    case Con{V.Tried{+w, +ps, fails, runs}, +more} Sp.And{Sp.Tried.Of{el, pe, fe, re}, rest}:
-      say_step(V.Parts.all(ks, ps), i, q, room, told, w, V.Tried.say(more, ks, room, u => V.Say.unknown{hs}), el, e,
-        all => Valid{names, en, ks, ps, ea, all, pe}, e2 => tried_found(more, i, q, names, en, ks, room, hs, told, ea, e2, rest))
+    case Con{+t, +more} Sp.And{ok0, rest}:
+      +ok : Sp.Tried.Ok(i, t) = ok0
+      say_step(V.Tried.has(t, ks), i, q, room, told, V.Tried.world(t), V.Tried.say(more, ks, room, u => V.Say.unknown{hs}), fits(t, i, ok), e,
+        h => valid(t, i, q, names, en, ks, ea, ok, h), e2 => tried_found(more, i, q, names, en, ks, room, hs, told, ea, e2, rest))
 
-def ask_found(a: V.Ask, -i: S.Instance, -q: S.Question, +names: Nm.Trie<Bool>, +en: {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>}, -j: S.Instance, -whole: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +room: Bool, -told: Maybe<&2, List<&2, Bk.Term>>, ea: {V.Question.ask(q, names) == a : V.Ask},
-  e: {V.Ask.say(a, j, names, whole, t, more, room) == V.Say.found{told} : V.Say}, ev: Sp.Every(V.Tried, Con{t, more}, t => Sp.Tried.Ok(i, t))) -> Found<i, q, room, told>:
+def goals_found(t: V.Tried, -i: S.Instance, -q: S.Question, +names: Nm.Trie<Bool>, +en: KnownNames(names, i), +j: S.Instance, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +ks: Names(), +room: Bool, -told: Maybe<&2, List<&2, Bk.Term>>,
+  +ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}, e: {V.Goals.say(j, names, bad, whole, t, more, turns, room, ks, V.Names.part(ks, V.Tried.x(t))) == V.Say.found{told} : V.Say}, +ok: Sp.Tried.Ok(i, t), ev: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t))) -> Found<i, q, room, told>:
+  match t:
+    case V.Tried{+w, +x, +ps, +fs, +runs}:
+      +hs = V.Goals.put(Bool.and(whole, Bool.and(V.Names.are_once(ks, names), V.Names.within(ks, Sl.Instance.open(j)))), j,
+        V.Turns.hints(turns, ks, j, w, V.Tried.hints(V.Tried{w, x, ps, fs, runs}, Sl.Instance.open(j), names, bad, ks, V.Names.part(ks, x))))
+      say_step(V.Fails.clear(fs, ks, V.Names.part(ks, x)), i, q, room, told, w, V.Tried.say(more, ks, room, u => V.Say.unknown{hs}), fits(V.Tried{w, x, ps, fs, runs}, i, ok), e,
+        h => valid(V.Tried{w, x, ps, fs, runs}, i, q, names, en, ks, ea, ok, or_r(V.Parts.all(ks, ps), V.Fails.clear(fs, ks, V.Names.part(ks, x)), h)),
+        e2 => tried_found(more, i, q, names, en, ks, room, hs, told, ea, e2, ev))
+
+def parts_say(t: V.Tried, +ks: Names(), h: {V.Parts.all(ks, V.Tried.parts(t)) == True{} : Bool}) -> {V.Tried.has(t, ks) == True{} : Bool}:
+  match t:
+    case V.Tried{w, +x, +ps, +fs, runs}:
+      or_l(V.Parts.all(ks, ps), V.Fails.clear(fs, ks, V.Names.part(ks, x)), h)
+
+def ask_found(a: V.Ask, -i: S.Instance, -q: S.Question, +names: Nm.Trie<Bool>, +en: KnownNames(names, i), +j: S.Instance, +bad: List<&2, Sl.Hint>, +whole: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, -told: Maybe<&2, List<&2, Bk.Term>>, +ea: {V.Question.ask(q, names) == a : V.Ask},
+  e: {V.Ask.say(a, j, names, bad, whole, t, more, turns, room) == V.Say.found{told} : V.Say}, +ok: Sp.Tried.Ok(i, t), ev: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t))) -> Found<i, q, room, told>:
   match a:
     case V.Ask.bad{m}:
       not_found(Found<i, q, room, told>, [V.Misnamed.hint(m, None{})], told, e)
     case V.Ask.open{at, tag}:
       not_found(Found<i, q, room, told>, [Sl.Hint.open{at, tag}], told, e)
     case V.Ask.goals{+ks}:
-      tried_found(Con{t, more}, i, q, names, en, ks, room, V.Goals.put(Bool.and(whole, Bool.and(V.Names.are_once(ks, names), V.Names.within(ks, Sl.Instance.open(j)))), j, V.Tried.hints(t, j, names, ks)), told, ea, e, ev)
+      say_step(V.Parts.all(ks, V.Tried.parts(t)), i, q, room, told, V.Tried.world(t), V.Goals.say(j, names, bad, whole, t, more, turns, room, ks, V.Names.part(ks, V.Tried.x(t))), fits(t, i, ok), e,
+        h => valid(t, i, q, names, en, ks, ea, ok, parts_say(t, ks, h)), e2 => goals_found(t, i, q, names, en, j, bad, whole, more, turns, ks, room, told, ea, e2, ok, ev))
 
 def found(c: V.Compiled, -i: S.Instance, +q: S.Question, +room: Bool, -told: Maybe<&2, List<&2, Bk.Term>>, e: {V.Say.of(c, q, room) == V.Say.found{told} : V.Say}, r: Sp.Represents(c, i)) -> Found<i, q, room, told>:
   match c r:
-    case V.Compiled{+j, +names, +whole, +t, +more} Sp.Compiled.Of{ei, en, eg, ew, tt, ts}:
-      ask_found(V.Question.ask(q, names), i, q, names, en, j, whole, t, more, room, told, {==}, e, Sp.And{tt, ts})
+    case V.Compiled{+j, +names, +bad, +whole, +t, +more, +turns} Sp.Compiled.Of{ei, en, _, _, _, tt, ts, _}:
+      ask_found(V.Question.ask(q, names), i, q, names, en, j, bad, whole, t, more, turns, room, told, {==}, e, tt, ts)

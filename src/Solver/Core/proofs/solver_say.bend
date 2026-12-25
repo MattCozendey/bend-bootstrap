@@ -6,11 +6,11 @@ import ../../../Book/impl.bend as Bk
 import ../../impl.bend as S
 import ../../spec.bend as D
 import ../solver_laws.bend as Sl
+import ../proposal.bend as Pr
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
-import ./solver_once.bend as O
+import ./solver_last.bend as O
 import ./solver_reads.bend as Re
-import ./solver_names.bend as Na
 
 # What a page tells of a question, as a fact of its answer
 # ========================================================
@@ -58,6 +58,8 @@ def lasts(h: Sl.Hint, x: Sl.Hint.Lasts(h)) -> Is(V.Hint.lasts(h)):
       {==}
     case Sl.Hint.refused{_, _, _}:
       {==}
+    case Sl.Hint.headed{_, _, _, _}:
+      {==}
     case Sl.Hint.missing{_, _}:
       Empty.absurd(Is(False{}), x)
     case Sl.Hint.twice{_, _}:
@@ -79,6 +81,8 @@ def lasts_back(h: Sl.Hint, x: Is(V.Hint.lasts(h))) -> Sl.Hint.Lasts(h):
       Unit{}
     case Sl.Hint.refused{_, _, _}:
       Unit{}
+    case Sl.Hint.headed{_, _, _, _}:
+      Unit{}
     case Sl.Hint.missing{_, _}:
       K.ff(Empty, x)
     case Sl.Hint.twice{_, _}:
@@ -95,7 +99,7 @@ def last_in(hs: List<&2, Sl.Hint>, -h: Sl.Hint, +hl: Is(V.Hint.lasts(h)), l: Sl.
     case Nil{} l:
       Empty.absurd(Is(False{}), l)
     case Con{x, rest} Inl{e}:
-      Na.or.l(V.Hint.lasts(x), O.Last(rest), (%Equal.sym(Sl.Hint, x, h, e) : Is(V.Hint.lasts(_)); hl))
+      O.or_left(V.Hint.lasts(x), O.Last(rest), (%Equal.sym(Sl.Hint, x, h, e) : Is(V.Hint.lasts(_)); hl))
     case Con{x, +rest} Inr{l}:
       O.or_right(V.Hint.lasts(x), O.Last(rest), last_in(rest, h, hl, l))
 
@@ -141,7 +145,7 @@ def hint_of(-says: List<&2, V.Say>, +from: Nat, -r: Sl.Row, -at: Nat, -h: Sl.Hin
     case Re.Row.Of{j, +y, get, er}:
       hint_back(says, from, j, y, at, h, Re.spot_at(from, says, j, y, get), (%Equal.sym(Sl.Row, V.Say.row(y, Nat.add(from, j)), r, er) : Sl.Row.hint(_, at, h); g))
 
-def row_hint(p: V.Page, -at: Nat, -h: Sl.Hint, x: Sl.Hinted(Sp.solver(), V.Page.rows, p, at, h)) -> Hinting<p, at, h>:
+def row_hint(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Page, -at: Nat, -h: Sl.Hint, x: Sl.Hinted(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, p, at, h)) -> Hinting<p, at, h>:
   match p x:
     case V.Page{+from, says} Tuple{+r, Tuple{l, g}}:
       hint_of(says, from, r, at, h, Re.row_of(says, from, r, l), g)
@@ -153,7 +157,7 @@ def hint_says(y: V.Say, -at: Nat, -h: Sl.Hint, l: Sl.Lists(Sl.Hint, Say.hints(y)
     case V.Say.unknown{_}:
       Tuple{{==}, l}
 
-def hint_row(p: V.Page, +at: Nat, -h: Sl.Hint, +y: V.Say, e: {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}, l: Sl.Lists(Sl.Hint, Say.hints(y), h)) -> Sl.Hinted(Sp.solver(), V.Page.rows, p, at, h):
+def hint_row(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Page, +at: Nat, -h: Sl.Hint, +y: V.Say, e: {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}, l: Sl.Lists(Sl.Hint, Say.hints(y), h)) -> Sl.Hinted(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, p, at, h):
   match p:
     case V.Page{+from, +says}:
       Tuple{V.Say.row(y, at), Tuple{Re.page_row(says, from, at, y, Re.spot(from, says, at, y, e)), hint_says(y, at, h, l)}}
@@ -195,19 +199,19 @@ def on_cost(-p: V.Page, -at: Nat, -k: List<&2, Word(8n)>, -units: U32, g: Hintin
     case Hinting{y, e, l}:
       On{y, e, l}
 
-def News.On(p: V.Page, at: Nat, n: Sl.News) -> Type:
-  Sl.Tells(Sp.solver(), V.Page.rows, n, p, at)
+def News.On(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Page, at: Nat, n: Sl.News) -> Type:
+  Sl.Tells(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, n, p, at)
 
-def tells(n: Sl.News, +p: V.Page, +at: Nat, t: News.On(p, at, n)) -> On<p, at, n>:
+def tells(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, n: Sl.News, +p: V.Page, +at: Nat, t: News.On(~X, ~make, ~edit, ~propose, ~steps, p, at, n)) -> On<p, at, n>:
   match n t:
     case Sl.News.verdict{v} t:
       on_verdict(p, at, v, t)
     case Sl.News.hint{} Inl{Tuple{v, Tuple{s, g}}}:
       on_sure(p, at, v, s, g)
     case Sl.News.hint{} Inr{Tuple{+h, Tuple{hl, g}}}:
-      on_lasting(p, at, h, hl, row_hint(p, at, h, g))
+      on_lasting(p, at, h, hl, row_hint(~X, ~make, ~edit, ~propose, ~steps, p, at, h, g))
     case Sl.News.cost{k, units} t:
-      on_cost(p, at, k, units, row_hint(p, at, Sl.Hint.fuel{k, units}, t))
+      on_cost(p, at, k, units, row_hint(~X, ~make, ~edit, ~propose, ~steps, p, at, Sl.Hint.fuel{k, units}, t))
 
 def Verdict.unlike(v: Contract.Verdict) -> Type:
   match v:
@@ -219,23 +223,43 @@ def Verdict.unlike(v: Contract.Verdict) -> Type:
 def is_sure() -> Sl.Sure(Contract.Verdict.Found{}):
   e => (%Equal.sym(Contract.Verdict, Contract.Verdict.Found{}, Contract.Verdict.Unknown{}, e) : Verdict.unlike(_); Unit{})
 
-def tell_lasting(+p: V.Page, +at: Nat, +hs: List<&2, Sl.Hint>, e: {V.Page.at(p, at) == Some{V.Say.unknown{hs}} : Maybe<&2, V.Say>}, l: Lasting(hs)) -> News.On(p, at, Sl.News.hint{}):
+def tell_lasting(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +p: V.Page, +at: Nat, +hs: List<&2, Sl.Hint>, e: {V.Page.at(p, at) == Some{V.Say.unknown{hs}} : Maybe<&2, V.Say>}, l: Lasting(hs)) -> News.On(~X, ~make, ~edit, ~propose, ~steps, p, at, Sl.News.hint{}):
   match l:
     case Tuple{+h, Tuple{hl, l}}:
-      Inr{Tuple{h, Tuple{hl, hint_row(p, at, h, V.Say.unknown{hs}, e, l)}}}
+      Inr{Tuple{h, Tuple{hl, hint_row(~X, ~make, ~edit, ~propose, ~steps, p, at, h, V.Say.unknown{hs}, e, l)}}}
 
-def tell_good(y: V.Say, +p: V.Page, +at: Nat, e: {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}, g: Is(Good(y))) -> News.On(p, at, Sl.News.hint{}):
+def tell_good(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, y: V.Say, +p: V.Page, +at: Nat, e: {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}, g: Is(Good(y))) -> News.On(~X, ~make, ~edit, ~propose, ~steps, p, at, Sl.News.hint{}):
   match y:
     case V.Say.found{+told}:
       Inl{Tuple{Contract.Verdict.Found{}, Tuple{is_sure(), Sp.Gives{V.Say.found{told}, e, {==}}}}}
     case V.Say.unknown{+hs}:
-      tell_lasting(p, at, hs, e, lasting(hs, g))
+      tell_lasting(~X, ~make, ~edit, ~propose, ~steps, p, at, hs, e, lasting(hs, g))
 
-def tell(n: Sl.News, +p: V.Page, +at: Nat, +y: V.Say, e: {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}, t: Told(n, y)) -> News.On(p, at, n):
+def tell(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, n: Sl.News, +p: V.Page, +at: Nat, +y: V.Say, e: {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}, t: Told(n, y)) -> News.On(~X, ~make, ~edit, ~propose, ~steps, p, at, n):
   match n:
     case Sl.News.verdict{v}:
       Sp.Gives{y, e, t}
     case Sl.News.hint{}:
-      tell_good(y, p, at, e, t)
+      tell_good(~X, ~make, ~edit, ~propose, ~steps, y, p, at, e, t)
     case Sl.News.cost{k, units}:
-      hint_row(p, at, Sl.Hint.fuel{k, units}, y, e, t)
+      hint_row(~X, ~make, ~edit, ~propose, ~steps, p, at, Sl.Hint.fuel{k, units}, y, e, t)
+
+
+# An answer that is as good as another one
+# ----------------------------------------
+
+def Is.found(y: V.Say) -> Bool:
+  match y:
+    case V.Say.found{_}:
+      True{}
+    case V.Say.unknown{_}:
+      False{}
+
+# what y tells, y2 tells: a found, and a hint that lasts
+type More<-y: V.Say, -y2: V.Say> is Type:
+  More{f: Is(Is.found(y)) -> Is(Is.found(y2)), g: Is(Good(y)) -> Is(Good(y2))}
+
+def more_then(-x: V.Say, -y: V.Say, -z: V.Say, a: More<x, y>, b: More<y, z>) -> More<x, z>:
+  match a b:
+    case More{f, g} More{f2, g2}:
+      More{h => f2(f(h)), h => g2(g(h))}

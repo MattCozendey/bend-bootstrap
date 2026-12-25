@@ -414,9 +414,9 @@ def Bytes.all(ss: List<&2, List<&2, Word(8n)>>, n: U32) -> U32:
     case Con{s, rest}:
       Bytes.all(rest, Bytes.count(s, n))
 
-# at least 2^16 terms and at most 2^24, the most that the core takes: a fourth of the bytes, or more
+# at least 2^13 terms and at most 2^24, the most that the core takes: a fourth of the bytes, or more
 def Rows.of(n: U32) -> U32:
-  U32.min(24, U32.sub(U32.from_nat(U32.log2(U32.max(n, 131072))), 1))
+  U32.min(24, U32.sub(U32.from_nat(U32.log2(U32.max(n, 16384))), 1))
 
 def Judge.rows(+rows: U32, +ss: List<&2, List<&2, Word(8n)>>) -> Verdict:
   Judge.try(U32.to_nat(U32.sub(25, rows)), rows, List.length(&2, List<&2, Word(8n)>, ss), 0n, ss)

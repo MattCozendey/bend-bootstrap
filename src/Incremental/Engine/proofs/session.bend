@@ -41,27 +41,27 @@ def Pieces() -> Data:
 
 def with.last(st: En.Engine, -la: En.Last, -pl: Bool) -> {En.Engine.last(En.Engine.linked(En.Engine.with(st, la), pl)) == la : En.Last}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _}:
+    case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def with.with(st: En.Engine, -la: En.Last, -lb: En.Last) -> {En.Engine.with(En.Engine.with(st, la), lb) == En.Engine.with(st, lb) : En.Engine}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _}:
+    case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def with.runtime(st: En.Engine, -la: En.Last) -> {En.Engine.runtime(En.Engine.with(st, la)) == En.Engine.runtime(st) : Ob.Obj}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _}:
+    case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def with.defs(st: En.Engine, -la: En.Last) -> {En.Engine.defs(En.Engine.with(st, la)) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _}:
+    case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def with.known(st: En.Engine, -la: En.Last) -> {En.Engine.known(En.Engine.with(st, la)) == En.Engine.known(st) : Bd.Known}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _}:
+    case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 # the program without the optimizer

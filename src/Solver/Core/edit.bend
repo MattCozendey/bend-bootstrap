@@ -10,6 +10,7 @@ import ./laws.bend as L
 import ./solver_laws.bend as Sl
 import ./solver.bend as V
 import ./rest.bend as Y
+import ./shelf.bend as Sh
 
 # One change of a compiled instance
 # =================================
@@ -138,7 +139,7 @@ def Parts.put(ks: List<&2, List<&2, Word(8n)>>, rest: List<&2, V.Part>) -> List<
 def Part.change(has: Bool, p: V.Part, ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, rest: List<&2, V.Part>) -> List<&2, V.Part>:
   match has p:
     case True{} V.Part{ks, s}:
-      Parts.put(Names.out(ks, Left.gone(Left.of(V.Defs.part(ds, s), n))), rest)
+      Parts.put(Names.out(ks, Left.gone(Left.of(Sh.Defs.part(ds, s), n))), rest)
     case False{} p:
       Con{p, rest}
 
@@ -156,8 +157,8 @@ def Fails.parts(fs: List<&2, V.Failed>, +ds: List<&2, Bk.Def>, parts: List<&2, V
   match fs:
     case Nil{}:
       parts
-    case Con{V.Failed{V.Job{_, V.Part{ks, s}, _, _, _}, why, True{}}, rest}:
-      Parts.put(Names.out(ks, Left.gone(Left.from(V.Defs.part(ds, s), V.Whys.marks(why)))), Fails.parts(rest, ds, parts))
+    case Con{V.Failed{V.Job{_, V.Part{ks, s}, _, _, _, _}, why, True{}}, rest}:
+      Parts.put(Names.out(ks, Left.gone(Left.from(Sh.Defs.part(ds, s), V.Whys.marks(why)))), Fails.parts(rest, ds, parts))
     case Con{V.Failed{_, _, False{}}, rest}:
       Fails.parts(rest, ds, parts)
 
@@ -191,12 +192,12 @@ def World.change(change: Sl.Change, open: List<&2, List<&2, Word(8n)>>, world: L
 
 # what is proven in a world, in the instance j after the change
 def Tried.with(+world: List<&2, Bk.Term>, parts: List<&2, V.Part>, j: S.Instance) -> V.Tried:
-  V.Tried{world, Y.Index.of(D.Instance.fill(j, world)), parts, Nil{}, Nil{}}
+  V.Tried{world, Sh.Shelf.of(D.Instance.fill(j, world)), parts, Nil{}, Nil{}, Nm.Trie.empty{}}
 
 def Tried.change(t: V.Tried, +i: S.Instance, +j: S.Instance, +change: Sl.Change) -> V.Tried:
   match t:
-    case V.Tried{world, x, parts, fails, _}:
-      +ds = Y.Index.ds(x)
+    case V.Tried{world, x, parts, fails, _, _}:
+      +ds = Sh.Shelf.defs(x)
       Tried.with(World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j)), Parts.change(Fails.parts(fails, ds, parts), ds, Sl.Change.name(change)), j)
 
 def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +j: S.Instance, +change: Sl.Change) -> List<&2, V.Tried>:
@@ -227,14 +228,17 @@ def Names.change(change: Sl.Change, +names: Nm.Trie<Bool>, +j: S.Instance) -> Nm
 # The edit
 # --------
 
-def Edit.with(+i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
-  V.Compiled{
-    j, names, V.Hints.bad(Old.Instance.book(j), names), V.Names.marked(Sl.Instance.open(j), names), Tried.change(t, i, j, change),
-    Worlds.change(more, i, j, change), Nil{}}
+def Edit.at(j: S.Instance, +names: Nm.Trie<Bool>, +t: V.Tried, more: List<&2, V.Tried>) -> V.Compiled:
+  +j = j
+  +open = Sl.Instance.open(j)
+  V.Compiled{j, names, V.Hints.bad(Old.Instance.book(j), names), V.Names.marked(open, names), V.Open.over(open, V.Tried.x(t)), t, more, Nil{}}
+
+def Edit.with(+i: S.Instance, +j: S.Instance, names: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
+  Edit.at(j, names, Tried.change(t, i, j, change), Worlds.change(more, i, j, change))
 
 def Edit.of(c: V.Compiled, +change: Sl.Change) -> V.Compiled:
   match c:
-    case V.Compiled{+i, names, _, _, t, more, _}:
+    case V.Compiled{+i, names, _, _, _, t, more, _}:
       +j = Sl.Instance.change(i, change)
       Edit.with(i, j, Names.change(change, names, j), t, more, change)
 

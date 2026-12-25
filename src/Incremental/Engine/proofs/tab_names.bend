@@ -74,7 +74,7 @@ def Scoped(d: Bk.Def, kn: Bd.Known) -> List<&2, List<&2, Word(8n)>>:
 
 def known.names(+d: Bk.Def, kn: Bd.Known, +s: Nt.Side) -> {Bd.Out.names(Bd.Known.out(kn, s, d)) == Scoped(d, kn) : List<&2, List<&2, Word(8n)>>}:
   match kn:
-    case Bd.Known{+n, +sg, +ifs}:
+    case Bd.Known{+n, +sg, +ifs, _}:
       out.names(Bd.Def.opt(s, n, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), ifs)))
 
 def some.eq(-A: Data, +x: A, +y: A, e: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
