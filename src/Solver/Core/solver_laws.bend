@@ -38,6 +38,7 @@ import ./write.bend as W
 #                 paid in part counts
 #   Law.Adds      a search goes on where it stopped, in the same session or in a new one: fuel in two parts leaves the
 #                 news that the same fuel leaves at once
+#   Law.Takes     a new session takes over a search that another one paid in part, and pays only the rest
 #   Law.Keeps     a found costs no fuel again after changes of defs that it does not rest on
 #
 # No law says how fast, how good a hint is, or which holes are filled: these are measured. A goal can be false, a hint
@@ -1051,8 +1052,7 @@ def Adds.Told(
 # what the session gave back.
 #
 # This does not say that the state is the same: looks that are kept, and what is still to be paid, can differ. A new
-# session is compared for its first page only: what it does later can depend on the proposer, which can propose other
-# bodies when it begins again. In a session that goes on, the proposer goes on too.
+# session is compared for its first page only. Law.Takes is for the pages after it.
 def Law.Adds(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
   @i: S.Instance -> @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict -> @q: S.Question -> @n: News -> Sigma<
     @a: U32 -> @b: U32 -> @fuel: U32 -> {U32.to_nat(fuel) == Nat.add(U32.to_nat(a), U32.to_nat(b)) : Nat} ->
@@ -1137,6 +1137,67 @@ def Law.Adds(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, 
             n
           )>
 
+# P holds of the session after a page, when the page says that each question has its answer
+def Takes.Next(
+  -s: Solver(),
+  solved: Contract.Solved<Contract.Solver.Page(D.domain(), s), Contract.Solver.Session(D.domain(), s)>,
+  P: Contract.Solver.Session(D.domain(), s) -> Type
+) -> Type:
+  match solved:
+    case Contract.Solved{_, next, _, done}:
+      {done == True{} : Bool} -> P(next)
+
+# A new session takes over what the last one paid of the search. The last session has answered each question, and the
+# news that its next page with the fuel b would leave, the new one leaves with the same fuel b, after a first page
+# with no fuel that answers each question.
+#
+# The law does not cover:
+#   - a change of the book between the two sessions
+#   - a new session with other questions
+#   - a first page with limits that are too small to answer each question
+#   - two sessions at the same time from one compiled instance
+def Law.Takes(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
+  @i: S.Instance -> @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict -> @q: S.Question -> @n: News -> News.Counts(n) ->
+    @session: Contract.Solver.Session(D.domain(), s) -> Contract.Solver.Serves(D.domain(), s, session, i, batch, implied) ->
+      @a: U32 -> @b: U32 -> @l0: Contract.Limits -> @l1: Contract.Limits -> @l2: Contract.Limits -> @l3: Contract.Limits ->
+        Takes.Next(
+          s,
+          Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
+            D.domain(), s, session, a, l0
+          ),
+          next =>
+            Has.Next(
+              s,
+              rows,
+              Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
+                D.domain(), s, next, b, l1
+              ),
+              q,
+              n
+            ) ->
+              @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
+                {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, S.Question>} ->
+                  Takes.Next(
+                    s,
+                    Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
+                      D.domain(), s,
+                      Contract.Solver.get_session_from_compiled_instance_and_question_batch_and_implied_verdict(
+                        D.domain(), s, c, batch, implied
+                      ),
+                      0, l2
+                    ),
+                    next2 => Has.Next(
+                      s,
+                      rows,
+                      Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
+                        D.domain(), s, next2, b, l3
+                      ),
+                      q,
+                      n
+                    )
+                  )
+        )
+
 # no change is of a def of the names ks
 def Changes.apart(cs: List<&2, Change>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match cs:
@@ -1178,4 +1239,5 @@ def Law.Solver(
 ) -> Type:
   Sigma<Law.Meets(s), _ => Sigma<Law.Edit(s, edit), _ => Sigma<Law.Reads(s, rows), _ => Sigma<Law.Answers(s), _ => Sigma<
     Law.Bodies(s), _ => Sigma<Law.Hints(s, rows), _ => Sigma<Law.Checks(s, rows), _ => Sigma<Law.Once(s, rows), _ => Sigma<
-      Law.Costs(s, rows), _ => Sigma<Law.Adds(s, rows), _ => Law.Keeps(s, rows, edit)>>>>>>>>>>
+      Law.Costs(s, rows), _ => Sigma<Law.Adds(s, rows), _ => Sigma<
+        Law.Takes(s, rows), _ => Law.Keeps(s, rows, edit)>>>>>>>>>>>
