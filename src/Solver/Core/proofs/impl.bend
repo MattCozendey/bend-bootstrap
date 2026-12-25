@@ -193,10 +193,19 @@ type Checked<-c: St.Ctx, -r: C.Mark, -Q: Data> is Data:
     -w: Mg.Rows, m: St.M, us: Ar.Tree<U32>, b: U32, e: {r == C.Mark{St.st(m), Ar.arr(U32, us), b} : C.Mark}, ok: St.Ok<c, w, m>,
     fu: P.Full(U32, 18n, us), q: Marks<m, b, Q>}
 
-def later_dead(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, l: St.Later<w, m, w2, m2>) -> Sk.Dead(m, m2):
+def kept_dead(a: Bool, -b: Bool, k: St.Kept<a, b>) -> {Bool.or(Bool.not(a), b) == True{} : Bool}:
+  match a k:
+    case True{} St.Kept.same{e}:
+      e
+    case True{} St.Kept.none{e}:
+      e
+    case False{} _:
+      {==}
+
+def later_dead(-w: Mg.Rows, +m: St.M, -w2: Mg.Rows, -m2: St.M, l: St.Later<w, m, w2, m2>) -> Sk.Dead(m, m2):
   match l:
     case St.Later{_, dd, _, _}:
-      dd
+      kept_dead(U32.is_zero(St.M.left(m)), U32.is_zero(St.M.left(m2)), dd)
 
 # P held before the steps from m to m2, and Q after them
 def may_and(-m: St.M, -P: Data, -Q: Data, p: St.May<m, P>, q: St.May<m, Q>) -> St.May<m, Ar.Both<P, Q>>:
