@@ -120,7 +120,7 @@ def Empty.part(js: List<&2, List<&2, Word(8n)>>, h: Sl.Holds(S.Instance{Nil{}, N
 
 def lazy_none(
   -rows: Turn -> List<&2, Sl.Row>,
-  p: Sigma<U32, n => Sigma<Sl.Size.Fits(n, Nil{}), _ => Sigma<
+  p: Sigma<Sl.Sizes, n => Sigma<Sl.Sizes.Fit(n, Nil{}), _ => Sigma<
     Sl.Comes.found(Lazy(), S.Instance{Nil{}, Nil{}}, Ask(), n, Nil{}),
     _ => Sl.Comes.refused(Lazy(), rows, S.Instance{Nil{}, Nil{}}, Ask(), n, Nil{})>>>
 ) -> Empty:

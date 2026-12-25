@@ -114,12 +114,12 @@ def Has.if(must: Bool, ds2: List<&2, Bk.Def>, k: List<&2, Word(8n)>, T: Bk.Term,
       Unit
 
 # whether the check of the def at the index i read the body of Nat.mul, whose fast rule rests on Nat.add
-def Reads.mul(+cs: List<&2, List<&2, Word(8n)>>, +i: U32, +m: U32, ds: List<&2, Bk.Def>) -> Bool:
+def Reads.mul(ds: List<&2, Bk.Def>, +cs: List<&2, List<&2, Word(8n)>>, +i: U32, +m: U32) -> Bool:
   match ds:
     case Nil{}:
       False{}
     case Con{Bk.Def{k, _, _, _}, rest}:
-      Bool.or(Bool.and(Sd.Name.is_eq(k, Name.mul()), Core.has_read(L.Reply.core(Asked(cs, i)), 1, m)), Reads.mul(cs, i, U32.inc(m), rest))
+      Bool.or(Bool.and(Sd.Name.is_eq(k, Name.mul()), Core.has_read(L.Reply.core(Asked(cs, i)), 1, m)), Reads.mul(rest, cs, i, U32.inc(m)))
 
 # whether it read the part of the def k at the index m. mul: it read the body of Nat.mul
 def Reads(+cs: List<&2, List<&2, Word(8n)>>, +i: U32, +part: U32, +m: U32, k: List<&2, Word(8n)>, mul: Bool) -> Bool:
@@ -142,7 +142,7 @@ def Law.Typed() -> Type:
   @+cs: List<&2, List<&2, Word(8n)>> -> @+ds: List<&2, Bk.Def> -> @+ds2: List<&2, Bk.Def> -> @+i: U32 -> @+d: Bk.Def ->
     {Bk.Book.read(L.Commands.book(cs, Nil{})) == Some{ds} : Maybe<List<&2, Bk.Def>>} ->
       {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{d} : Maybe<&2, Bk.Def>} ->
-        Covers(cs, i, 0, Reads.mul(cs, i, 0, ds), ds, ds2) ->
+        Covers(cs, i, 0, Reads.mul(ds, cs, i, 0), ds, ds2) ->
           {L.Bytes.at(L.Reply.bytes(Asked(cs, i)), 12n) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>} -> Th.Def.Typed<ds2, d>
 
 def Letters.agree(+b: Word(8n), +b2: Word(8n)) -> Bool:
