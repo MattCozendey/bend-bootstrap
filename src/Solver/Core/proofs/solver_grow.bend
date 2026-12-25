@@ -31,19 +31,20 @@ def Tried.fails(t: V.Tried) -> List<&2, V.Failed>:
     case V.Tried{_, _, fs, _}:
       fs
 
-# what is known of the names stays: that all are proven, and a hint that lasts
+# what is known of the names stays: that all are proven, a hint that lasts, and that there is a hint
 type Grows<-t: V.Tried, -u: V.Tried> is Type:
   Grows{
     ps: @ks: Names() -> Is(V.Parts.all(ks, Tried.parts(t))) -> Is(V.Parts.all(ks, Tried.parts(u))),
-    fs: @ks: Names() -> Is(O.Last(V.Fails.hints(Tried.fails(t), ks))) -> Is(O.Last(V.Fails.hints(Tried.fails(u), ks)))}
+    fs: @ks: Names() -> Is(O.Last(V.Fails.hints(Tried.fails(t), ks))) -> Is(O.Last(V.Fails.hints(Tried.fails(u), ks))),
+    an: @ks: Names() -> Is(V.Hints.any(V.Fails.hints(Tried.fails(t), ks))) -> Is(V.Hints.any(V.Fails.hints(Tried.fails(u), ks)))}
 
 def same(-t: V.Tried) -> Grows<t, t>:
-  Grows{ks => h => h, ks => h => h}
+  Grows{ks => h => h, ks => h => h, ks => h => h}
 
 def then(-t: V.Tried, -u: V.Tried, -v: V.Tried, a: Grows<t, u>, b: Grows<u, v>) -> Grows<t, v>:
   match a b:
-    case Grows{p, f} Grows{q, g}:
-      Grows{+ks => h => q(ks, p(ks, h)), +ks => h => g(ks, f(ks, h))}
+    case Grows{p, f, a} Grows{q, g, b}:
+      Grows{+ks => h => q(ks, p(ks, h)), +ks => h => g(ks, f(ks, h)), +ks => h => b(ks, a(ks, h))}
 
 def both_in(a: Bool, -b: Bool, -c: Bool, -d: Bool, h: Is(Bool.and(a, b)), l: Is(a) -> Is(c), r: Is(b) -> Is(d)) -> Is(Bool.and(c, d)):
   match a:
@@ -63,9 +64,10 @@ def parts_more(ks: Names(), +p: V.Part, +ps: List<&2, V.Part>, h: Is(V.Parts.all
 def heard(x: V.Heard, +big: Bool, +asked: Names(), +p: V.Part, +ds: List<&2, Bk.Def>, +i: S.Instance, +names: Nm.Trie<Bool>, t: V.Tried) -> Grows<t, V.Tried.heard(x, big, asked, p, ds, i, names, t)>:
   match x t:
     case V.Heard{_, True{}, _} V.Tried{world, +parts, fails, runs}:
-      Grows{+ks => h => parts_more(ks, p, parts, h), ks => h => h}
+      Grows{+ks => h => parts_more(ks, p, parts, h), ks => h => h, ks => h => h}
     case V.Heard{+why, False{}, +gave_up} V.Tried{world, parts, +fails, runs}:
-      Grows{ks => h => h, +ks => h => O.fails_more(fails, V.Failed.of(asked, Bool.or(big, Bool.not(gave_up)), p, ds, i, names, why), ks, h)}
+      Grows{ks => h => h, +ks => h => O.fails_more(fails, V.Failed.of(asked, Bool.or(big, Bool.not(gave_up)), p, ds, i, names, why), ks, h),
+        +ks => h => O.fails_any(fails, V.Failed.of(asked, Bool.or(big, Bool.not(gave_up)), p, ds, i, names, why), ks, h)}
 
 # One unit after the other
 # ------------------------
@@ -80,12 +82,12 @@ def Work.t(w: V.Work) -> V.Tried:
 def taken(x: V.Taken, -world: List<&2, Bk.Term>, -parts: List<&2, V.Part>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>) -> Grows<V.Tried{world, parts, fails, runs}, Work.t(V.Work.taken(x, world, parts, fails))>:
   match x:
     case V.Taken{r, more}:
-      Grows{ks => h => h, ks => h => h}
+      Grows{ks => h => h, ks => h => h, ks => h => h}
 
 def want(ks: Names(), +i: S.Instance, +world: List<&2, Bk.Term>, -parts: List<&2, V.Part>, +fails: List<&2, V.Failed>, +runs: List<&2, V.Run>) -> Grows<V.Tried{world, parts, fails, runs}, Work.t(V.Work.want(ks, i, world, parts, fails, runs))>:
   match ks:
     case Nil{}:
-      Grows{ks => h => h, ks => h => h}
+      Grows{ks => h => h, ks => h => h, ks => h => h}
     case Con{+k, +rest}:
       taken(V.Runs.take(runs, Con{k, rest}, V.Run.new(Con{k, rest}, fails, i, world)), world, parts, fails, runs)
 
@@ -119,7 +121,7 @@ def Worked.t(x: V.Worked) -> V.Tried:
 def wait(t: V.Tried, -r: V.Run) -> Grows<t, V.Tried.wait(t, r)>:
   match t:
     case V.Tried{_, _, _, _}:
-      Grows{ks => h => h, ks => h => h}
+      Grows{ks => h => h, ks => h => h, ks => h => h}
 
 def go(n: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool) -> Grows<Work.t(w), Worked.t(V.Work.go(n, w, i, names, qs, again))>:
   match n w:
@@ -251,7 +253,7 @@ def is_eq(-a: Bool, -b: Bool, e: {a == b : Bool}, h: Is(a)) -> Is(b):
 def goals_found(+ok: Bool, +i: S.Instance, +names: Nm.Trie<Bool>, +ks: Names(), +t: V.Tried, +u: V.Tried, +more: List<&2, V.Tried>, +room: Bool, +room2: Bool, g: Grows<t, u>, h: Is(Is.found(Goals.say(ok, i, names, ks, t, more, room)))) ->
   Is(Is.found(Goals.say(ok, i, names, ks, u, more, room2))):
   match g:
-    case Grows{gp, _}:
+    case Grows{gp, _, _}:
       is_eq(Found.in(Con{u, more}, ks), Is.found(Goals.say(ok, i, names, ks, u, more, room2)),
         Equal.sym(Bool, Is.found(Goals.say(ok, i, names, ks, u, more, room2)), Found.in(Con{u, more}, ks), said_found(Con{u, more}, ks, room2, Hints.are(ok, i, names, ks, u))),
         found_more(t, u, more, ks, gp(ks), is_eq(Is.found(Goals.say(ok, i, names, ks, t, more, room)), Found.in(Con{t, more}, ks), said_found(Con{t, more}, ks, room, Hints.are(ok, i, names, ks, t)), h)))
@@ -259,7 +261,7 @@ def goals_found(+ok: Bool, +i: S.Instance, +names: Nm.Trie<Bool>, +ks: Names(), 
 def goals_good(+ok: Bool, +i: S.Instance, +names: Nm.Trie<Bool>, +ks: Names(), +t: V.Tried, +u: V.Tried, +more: List<&2, V.Tried>, +room: Bool, +room2: Bool, g: Grows<t, u>, h: Is(Y.Good(Goals.say(ok, i, names, ks, t, more, room)))) ->
   Is(Y.Good(Goals.say(ok, i, names, ks, u, more, room2))):
   match g:
-    case Grows{gp, gf}:
+    case Grows{gp, gf, _}:
       is_eq(Bool.or(Found.in(Con{u, more}, ks), Lasting(ok, u, ks)), Y.Good(Goals.say(ok, i, names, ks, u, more, room2)),
         Equal.sym(Bool, Y.Good(Goals.say(ok, i, names, ks, u, more, room2)), Bool.or(Found.in(Con{u, more}, ks), Lasting(ok, u, ks)), say_good(ok, i, names, ks, u, more, room2)),
         O.or_in(Found.in(Con{t, more}, ks), Lasting(ok, t, ks), Found.in(Con{u, more}, ks), Lasting(ok, u, ks),

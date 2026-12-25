@@ -217,6 +217,7 @@ def Cores(p: V.Page, at: Nat, core: Unit) -> Type:
 def Has(core: Unit, at: S.Position) -> Type:
   Empty
 
+# A session goes on after `done`: then the core is asked about each question's own part.
 def solver() -> Sl.Solver():
   Contract.Solver{
     V.Compiled, V.Session, V.Page, Unit,
