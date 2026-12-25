@@ -323,9 +323,10 @@ def Out.term(o: Out) -> S.St & U32:
     case Out{s, x, _, _}:
       (s, x)
 
-# 2^30 steps: more than a term has levels, as each has a row, and two binders for each still are below 2^32
-def Map.of(+sub: Sub, s: S.St, t: U32) -> S.St & U32:
-  Out.term(Map.go(U32.to_nat(1073741824), Kept{Peek.of(sub, s, t, 0), S.RFL(), S.RFL()}, 0, sub))
+# 2^31 - 1 steps, whatever t is: more than a term has levels, as each has a row, and two binders for each still
+# are below 2^32. For a proof's check it is no number that it can count (S.Steps.of)
+def Map.of(+sub: Sub, s: S.St, +t: U32) -> S.St & U32:
+  Out.term(Map.go(U32.to_nat(U32.shr(U32.or(t, 4294967295))), Kept{Peek.of(sub, s, t, 0), S.RFL(), S.RFL()}, 0, sub))
 
 def Inst.if(closed: Bool, s: S.St, t: U32, e: List<&2, U32>) -> S.St & U32:
   match closed:
