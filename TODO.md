@@ -98,14 +98,16 @@ Loops over plain numbers have little left: `mandelbrot` takes 553 ms and the unt
 
 **The general forms.** The points above are special cases of four ideas (2026-12-25). Build the general form when a special case needs a proof anyway:
 
-1. **Search for the cheapest equal program.** Any heuristic may propose code, with no proof. A small proven checker compares it with the old code, and accepts it only when it gives the same result with at most the same memory; else the old code stays. So a new heuristic needs no proof, and a bad one costs only time. Joining, unrolling, one loop for several passes, one step for an array and the limits behind the cliffs are proposers of this kind. Today a pass has its own proof: 7,500 lines for joining, 65,000 for `Drive`. The relation exists (`Seg` and `R` in `Select/proofs/join_run.bend`).
-   - First version, in progress with point 1: code with branches and no loops, and rules for equal operations, unused values and the wrapped index.
-   - Then jumps and loops: each round of the new loop must use up at least one step of the old one.
-   - Then a cost model that is measured, and a search over many equal codes in place of fixed limits.
-   - Not known: what the checker costs in compile time. Its limit: it accepts only what its rules can show.
+1. **The solver finds the cheapest equal program** (the owner, 2026-12-25: no checker of its own, but a solver under the Solver Contract, so it also synthesizes). The optimizer becomes a domain of the contract:
+   - A world is a code. The instance is the old code, with the constraints "the same result", "at most the same memory", "at most this size" and "cheaper than this". A question with a finished code is a check; a question with holes is synthesis, and the witness of `found` is the new code. With "break" on "the same result", a world is a code that differs, so the same question also refutes a wrong rewrite.
+   - The compiler takes a code only with a `found`. With `none` or `unknown` the old code stays. So no frozen law changes, and nothing new is trusted: the laws of the contract say that each `found` is true.
+   - Heuristics only say what to try and in what order. They need no proof, and a bad one costs only time. Joining, unrolling, one loop for several passes, one step for an array and the limits behind the cliffs become heuristics or rules. Today a pass has its own proof: 7,500 lines for joining, 65,000 for `Drive`. The relation exists (`Seg` and `R` in `Select/proofs/join_run.bend`).
+   - It is a second domain next to the one of the types, since the contract gives a solver one domain. What both share is the engine: the store, equality, the memo, the search and the fuel. So build these parts once, with item 2 of the queue.
+   - First version, in progress with point 1: questions with no holes, on code with branches and no loops, with rules for equal operations, unused values and the wrapped index. Then holes; then jumps and loops, where each round of the new loop must use up at least one step of the old one; then a measured cost.
+   - Not known: what it costs in compile time. It finds only what its rules can show; for the rest it answers `unknown`.
 2. **Choose how a value is stored.** Flat arrays, rows, texts of 1 to 3 bytes in a word, numbers in a word: each is a layout for the same tree, with a proof of its own. The general form is one description of a layout, one proof that reading gives back what was written, and a free choice for each type.
 3. **Know that nobody else sees a value.** One proof of "one owner" serves arrays with no log, cells that are used again, and work on several cores.
-4. **Never answer a question twice.** The incremental compile, the shared store, the checker and the solver each keep answers under a key. The general form is one store: the key is what was read, the value is the answer, and all agents share it (1.1 and item 5 of the queue).
+4. **Never answer a question twice.** The incremental compile, the shared store and the solver each keep answers under a key. The general form is one store: the key is what was read, the value is the answer, and all agents share it (1.1 and item 5 of the queue).
 
 **Arrays with pointers in them stay trees.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. A write in place would need a list of the arrays that were written. Plain numbers have no such problem.
 
