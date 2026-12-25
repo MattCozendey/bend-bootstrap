@@ -69,7 +69,7 @@ def left_next(-W: Bool, -y: Bool, -z: Bool, h: {W == Bool.and(y, z) : Bool}, e: 
 
 def labs_later(-N: Mg.Names, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, -x: U32, -ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, x, ks>) -> Mg.Labs<N, w2, x, ks>:
   match la:
-    case St.Later{x2, dd, em, eo}:
+    case St.Later{x2, dd, em, eo, ed}:
       Mg.Labs.up(N, w, w2, x2, x, ks, p)
 
 # after the search for the label k
