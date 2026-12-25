@@ -16,12 +16,14 @@ import ../solver_spec.bend as Sp
 import ../edit.bend as E
 import ./solver_check.bend as Ck
 import ./solver_hints.bend as H
-import ./solver_bodies.bend as Bo
+import ./solver_named.bend as Bo
 import ./part_piece.bend as Pi
 import ./edit_refs.bend as R
 import ./edit_left.bend as Lf
 import ./edit_fill.bend as Fl
 import ./edit_less.bend as Le
+import ./edit_fails.bend as Fa
+import ./solver_part.bend as Pt
 
 # Law.Edit, for the edit that keeps the parts
 # ===========================================
@@ -124,10 +126,39 @@ def parts_change(ps: List<&2, V.Part>, +i: S.Instance, +w: List<&2, Bk.Term>, +c
 # The compiled instance
 # ---------------------
 
+def job_p(i: S.Instance, +asked: R.Names(), +step: Nat, +p: V.Part, +ds: Defs()) -> {V.Job.p(V.Job.with(asked, step, p, ds, i)) == p : V.Part}:
+  match i:
+    case S.Instance{+book, +open}:
+      {==}
+
+def marked_same(+ds: Defs(), +asked: R.Names()) -> Sp.Part.Marked(V.Names.part(asked, Y.Index.of(ds))):
+  %Equal.sym(V.Part, Pt.P(ds, asked), V.Part.of(Pt.C(ds, asked)), Pt.part_is(ds, asked)) : Sp.Part.Marked(_)
+  {==}
+
+# the part of each run that failed is marked
+def fails_marked(fs: List<&2, V.Failed>, +i: S.Instance, +w: List<&2, Bk.Term>, ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, f))) -> Sp.Every(V.Failed, fs, Fa.Marked):
+  match fs ok:
+    case Nil{} _:
+      Unit{}
+    case Con{V.Failed{V.Job{+asked, +p, +step, +ch, +fit}, why, sure}, +rest} Sp.And{Sp.And{e, _}, b}:
+      +x = Sp.Book.index(i, w)
+      Sp.And{
+        (%Equal.sym(V.Part, p, V.Names.part(asked, x),
+          Equal.trans(V.Part, p, V.Job.p(V.Job.of(asked, step, i, x)), V.Names.part(asked, x),
+            Equal.cong(V.Job, V.Part, j => V.Job.p(j), V.Job{asked, p, step, ch, fit}, V.Job.of(asked, step, i, x), e),
+            job_p(i, asked, step, V.Names.part(asked, x), V.Part.book(V.Names.part(asked, x), Y.Index.ds(x))))) : Sp.Part.Marked(_)
+          marked_same(D.Instance.fill(i, w), asked)),
+        fails_marked(rest, i, w, b)}
+
 def tried_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, ok: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(Sl.Instance.change(i, c), E.Tried.change(t, i, Sl.Instance.change(i, c), c)):
   match t ok:
-    case V.Tried{+w, parts, _, _} Sp.Tried.Of{+en, ps, _, _}:
-      Sp.Tried.Of{Fl.change_fits(i, w, c, en), parts_change(parts, i, w, c, en, ps), Unit{}, Unit{}}
+    case V.Tried{+w, +x, +parts, +fails, _} Sp.Tried.Of{+en, +ex, ps, +fs, _}:
+      +f = D.Instance.fill(i, w)
+      Sp.Tried.Of{Fl.change_fits(i, w, c, en), {==},
+        (%Equal.sym(Y.Index, x, Sp.Book.index(i, w), ex) : Sp.Every(V.Part, E.Parts.change(E.Fails.parts(fails, Y.Index.ds(_), parts), Y.Index.ds(_), Sl.Change.name(c)), p => Good(i, w, c, p))
+          %Equal.sym(Defs(), Y.Index.ds(Y.Index.of(f)), f, Bo.index_ds(f)) : Sp.Every(V.Part, E.Parts.change(E.Fails.parts(fails, _, parts), _, Sl.Change.name(c)), p => Good(i, w, c, p))
+          parts_change(E.Fails.parts(fails, f, parts), i, w, c, en, Fa.fails_parts(fails, parts, i, w, fs, fails_marked(fails, i, w, fs), ps))),
+        Unit{}, Unit{}}
 
 def worlds_change(ts: List<&2, V.Tried>, +i: S.Instance, +c: Sl.Change, ok: Sp.Every(V.Tried, ts, t => Sp.Tried.Ok(i, t))) -> Sp.Every(V.Tried, E.Worlds.change(ts, i, Sl.Instance.change(i, c), c), t => Sp.Tried.Ok(Sl.Instance.change(i, c), t)):
   match ts ok:
@@ -197,7 +228,7 @@ def names_change(+i: S.Instance, c: Sl.Change) -> {E.Names.change(c, H.Known(Old
 def given_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : List<&2, Bk.Term>}) ->
   {V.Tried.world(E.Tried.change(t, i, Sl.Instance.change(i, c), c)) == V.World.given(Sl.Instance.open(Sl.Instance.change(i, c)), Old.Instance.book(Sl.Instance.change(i, c))) : List<&2, Bk.Term>}:
   match t:
-    case V.Tried{+w, _, _, _}:
+    case V.Tried{+w, _, _, _, _}:
       %Equal.sym(List<&2, Bk.Term>, w, V.World.given(Sl.Instance.open(i), Old.Instance.book(i)), eg) :
         {Fl.Next(i, _, c) == V.World.given(Sl.Instance.open(Sl.Instance.change(i, c)), Old.Instance.book(Sl.Instance.change(i, c))) : List<&2, Bk.Term>}
       Fl.change_given(i, c)
@@ -205,12 +236,12 @@ def given_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, eg: {V.Tried.world(t
 # Law.Edit: what the edit gives stands for the instance after the change
 def edited(c: V.Compiled, +i: S.Instance, +change: Sl.Change, r: Sp.Represents(c, i)) -> Sp.Represents(E.Edit.solver(c, change), Sl.Instance.change(i, change)):
   match c r:
-    case V.Compiled{+j, +names, _, +t, +more} Sp.Compiled.Of{+ei, +en, +eg, _, +tt, +ts}:
+    case V.Compiled{+j, +names, _, _, +t, +more, _} Sp.Compiled.Of{+ei, +en, _, +eg, _, +tt, +ts}:
       +i2 = Sl.Instance.change(i, change)
       %Equal.sym(S.Instance, j, i, ei) : Sp.Represents(E.Edit.with(_, Sl.Instance.change(_, change), E.Names.change(change, names, Sl.Instance.change(_, change)), t, more, change), i2)
       Sp.Compiled.Of{{==},
         (%Equal.sym(Nm.Trie<Bool>, names, H.Known(Old.Instance.book(i)), en) : {E.Names.change(change, _, i2) == H.Known(Old.Instance.book(i2)) : Nm.Trie<Bool>}; names_change(i, change)),
-        given_change(t, i, change, eg), {==}, tried_change(t, i, change, tt), worlds_change(more, i, change, ts)}
+        {==}, given_change(t, i, change, eg), {==}, tried_change(t, i, change, tt), worlds_change(more, i, change, ts)}
 
 def law_edit() -> Sl.Law.Edit(Sp.solver(), E.Edit.solver):
   c => i => change => r => edited(c, i, change, r)
