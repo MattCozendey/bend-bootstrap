@@ -7,6 +7,7 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl

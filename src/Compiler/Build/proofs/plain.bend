@@ -13,6 +13,7 @@ import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/half.bend as H32
 import ../../shared/wasm/access.bend as A
+import ../../Face/impl.bend as Fc
 import ../../Names/impl.bend as Nm
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/lin.bend as Li
