@@ -19,9 +19,6 @@ import ./solver_halves.bend as H
 def Asks() -> Data:
   List<&2, List<&2, List<&2, Word(8n)>>>
 
-def Held(X: Type) -> Type:
-  Maybe<&1, F.Held<X>>
-
 # with no look
 def bare(c: V.Compiled) -> V.Compiled:
   match c:
@@ -38,11 +35,6 @@ def Next.bare(x: T.Next) -> T.Next:
       T.Next.went{bare(c), fuel}
     case T.Next.ask{c, fuel, o}:
       T.Next.ask{bare(c), fuel, o}
-
-def Step.bare(-X: Type, s: F.Step<X>) -> F.Step<X>:
-  match s:
-    case F.Step{c, held, fuel, more}:
-      F.Step{bare(c), held, fuel, more}
 
 def with_bare(c: V.Compiled, -u: V.Turn) -> {T.Compiled.with(bare(c), u) == bare(T.Compiled.with(c, u)) : V.Compiled}:
   match c:
@@ -110,13 +102,6 @@ def goes_bare(left: List<&2, V.Try>, +t: V.Turn, +c: V.Compiled, -u: U32) -> {Se
     case Nil{}:
       Equal.cong(T.Order, T.Next, o => T.Next.ask{bare(c), u, o}, T.Turn.order(t, bare(c)), T.Turn.order(t, c), order_bare(t, c))
 
-def act_bare(b: Bool, +t: V.Turn, +c: V.Compiled, -need: U32, -u: U32) -> {Se.Act(b, t, bare(c), need, u) == Next.bare(Se.Act(b, t, c, need, u)) : T.Next}:
-  match b:
-    case True{}:
-      goes_bare(T.Turn.left(t), t, c, U32.sub(u, need))
-    case False{}:
-      Equal.cong(V.Compiled, T.Next, y => T.Next.wait{y}, T.Compiled.with(bare(c), T.Turn.pay(t, u)), bare(T.Compiled.with(c, T.Turn.pay(t, u))), with_bare(c, T.Turn.pay(t, u)))
-
 def price_bare(left: List<&2, V.Try>, +t: V.Turn, +c: V.Compiled, -price: U32 -> U32) -> {Se.Price(t, bare(c), left, price) == Se.Price(t, c, left, price) : U32}:
   match left:
     case Con{x, _}:
@@ -127,62 +112,10 @@ def price_bare(left: List<&2, V.Try>, +t: V.Turn, +c: V.Compiled, -price: U32 ->
 def need_bare(+t: V.Turn, +c: V.Compiled, -price: U32 -> U32) -> {Se.Need(t, bare(c), price) == Se.Need(t, c, price) : U32}:
   Equal.cong(U32, U32, x => T.U32.less(x, T.Turn.paid(t)), Se.Price(t, bare(c), T.Turn.left(t), price), Se.Price(t, c, T.Turn.left(t), price), price_bare(T.Turn.left(t), t, c, price))
 
-def of_bare(~steps: U32 -> U32, m: Maybe<&2, V.Turn>, +making: U32, +c: V.Compiled, +u: U32) ->
-  {T.Next.of(m, bare(c), u, n => F.Turn.price(~steps, making, n)) == Next.bare(T.Next.of(m, c, u, n => F.Turn.price(~steps, making, n))) : T.Next}:
-  match m:
-    case None{}:
-      {==}
-    case Some{+t}:
-      +a = H.Need(~steps, making, t, c)
-      %Equal.sym(T.Next, T.Next.turn(t, bare(c), u, n => F.Turn.price(~steps, making, n)), Se.Act(U32.is_le(H.Need(~steps, making, t, bare(c)), u), t, bare(c), H.Need(~steps, making, t, bare(c)), u), Se.turn_is(t, bare(c), u, n => F.Turn.price(~steps, making, n))) :
-        {_ == Next.bare(T.Next.turn(t, c, u, n => F.Turn.price(~steps, making, n))) : T.Next}
-      %Equal.sym(T.Next, T.Next.turn(t, c, u, n => F.Turn.price(~steps, making, n)), Se.Act(U32.is_le(a, u), t, c, a, u), Se.turn_is(t, c, u, n => F.Turn.price(~steps, making, n))) :
-        {Se.Act(U32.is_le(H.Need(~steps, making, t, bare(c)), u), t, bare(c), H.Need(~steps, making, t, bare(c)), u) == Next.bare(_) : T.Next}
-      %Equal.sym(U32, H.Need(~steps, making, t, bare(c)), a, need_bare(t, c, n => F.Turn.price(~steps, making, n))) : {Se.Act(U32.is_le(_, u), t, bare(c), _, u) == Next.bare(Se.Act(U32.is_le(a, u), t, c, a, u)) : T.Next}
-      act_bare(U32.is_le(a, u), t, c, a, u)
-
-def next_bare(~steps: U32 -> U32, +making: U32, +c: V.Compiled, +asks: Asks(), +u: U32) -> {H.Next(~steps, making, bare(c), asks, u) == Next.bare(H.Next(~steps, making, c, asks, u)) : T.Next}:
-  %Equal.sym(List<&2, V.Turn>, T.Compiled.turns(bare(c)), T.Compiled.turns(c), turns_bare(c)) :
-    {T.Next.of(T.Turns.pick(asks, _), bare(c), u, n => F.Turn.price(~steps, making, n)) == Next.bare(H.Next(~steps, making, c, asks, u)) : T.Next}
-  of_bare(~steps, T.Turns.pick(asks, T.Compiled.turns(c)), making, c, u)
-
 def give_bare(+c: V.Compiled, +ks: List<&2, List<&2, Word(8n)>>, -ps: List<&2, Pr.Proposal>) -> {T.Compiled.give(bare(c), ks, ps) == bare(T.Compiled.give(c, ks, ps)) : V.Compiled}:
   %Equal.sym(List<&2, V.Turn>, T.Compiled.turns(bare(c)), T.Compiled.turns(c), turns_bare(c)) :
     {T.Compiled.with(bare(c), T.Turn.give(T.Turn.is_kept(T.Turns.get(_, ks)), T.Turns.get(_, ks), ps)) == bare(T.Compiled.give(c, ks, ps)) : V.Compiled}
   with_bare(c, T.Turn.give(T.Turn.is_kept(T.Turns.get(T.Compiled.turns(c), ks)), T.Turns.get(T.Compiled.turns(c), ks), ps))
-
-# Q holds of a step with the looks and of one without
-def Both(-X: Type, -Q: F.Step<X> -> F.Step<X> -> Type) -> Type:
-  @c: V.Compiled -> @held: Held(X) -> @u: U32 -> @more: Bool -> Q(F.Step{c, held, u, more}, F.Step{bare(c), held, u, more})
-
-def asked_both(-X: Type, r: X & List<&2, Pr.Proposal>, +c: V.Compiled, +ks: List<&2, List<&2, Word(8n)>>, +filled: List<&2, Sl.Choice>, +u: U32, -Q: F.Step<X> -> F.Step<X> -> Type, k: Both(X, Q)) -> Q(F.Step.asked(X, r, c, ks, filled, u), F.Step.asked(X, r, bare(c), ks, filled, u)):
-  match r:
-    case Tuple{x, +ps}:
-      %Equal.sym(V.Compiled, T.Compiled.give(bare(c), ks, ps), bare(T.Compiled.give(c, ks, ps)), give_bare(c, ks, ps)) :
-        Q(F.Step{T.Compiled.give(c, ks, ps), Some{F.Held{x, ks, filled}}, u, U32.is_lt(0, u)}, F.Step{_, Some{F.Held{x, ks, filled}}, u, U32.is_lt(0, u)})
-      k(T.Compiled.give(c, ks, ps), Some{F.Held{x, ks, filled}}, u, U32.is_lt(0, u))
-
-def next_both(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, x: T.Next, +c: V.Compiled, held: Held(X), +u: U32, -Q: F.Step<X> -> F.Step<X> -> Type, k: Both(X, Q)) -> Q(H.Of(~X, ~make, ~edit, ~propose, ~steps, x, c, held, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, Next.bare(x), bare(c), held, u)):
-  match x:
-    case T.Next.done{}:
-      k(c, held, u, False{})
-    case T.Next.wait{+c2}:
-      k(c2, held, 0, False{})
-    case T.Next.went{+c2, +u2}:
-      k(c2, held, u2, U32.is_lt(0, u2))
-    case T.Next.ask{+c2, +u2, T.Order{+ks, +filled, holes, n, ds}}:
-      asked_both(X, propose(F.Held.for(~X, ~make, ~edit, held, ks, filled, ds), holes, n), c2, ks, filled, u2, Q, k)
-
-def step_both(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, held: Held(X), +asks: Asks(), +u: U32, -Q: F.Step<X> -> F.Step<X> -> Type, k: Both(X, Q)) -> Q(F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, asks, u), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, bare(c), held, asks, u)):
-  match held:
-    case None{}:
-      +m = F.Compiled.count(c)
-      %Equal.sym(U32, F.Compiled.count(bare(c)), m, count_bare(c)) : Q(H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, m, c, asks, u), c, None{}, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, _, bare(c), asks, u), bare(c), None{}, u))
-      %Equal.sym(T.Next, H.Next(~steps, m, bare(c), asks, u), Next.bare(H.Next(~steps, m, c, asks, u)), next_bare(~steps, m, c, asks, u)) : Q(H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, m, c, asks, u), c, None{}, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, _, bare(c), None{}, u))
-      next_both(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, m, c, asks, u), c, None{}, u, Q, k)
-    case Some{h}:
-      %Equal.sym(T.Next, H.Next(~steps, 0, bare(c), asks, u), Next.bare(H.Next(~steps, 0, c, asks, u)), next_bare(~steps, 0, c, asks, u)) : Q(H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, 0, c, asks, u), c, Some{h}, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, _, bare(c), Some{h}, u))
-      next_both(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, 0, c, asks, u), c, Some{h}, u, Q, k)
 
 # Two compiled instances that differ in the looks only
 # ----------------------------------------------------
