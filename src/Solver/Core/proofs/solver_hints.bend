@@ -22,8 +22,6 @@ import ./solver_check.bend as Ck
 import ./solver_every.bend as E
 import ./solver_names.bend as N
 import ./solver_out.bend as O
-import ./solver_run.bend as Rn
-import ./solver_whole.bend as Wh
 
 # A hint of a part is true
 # ========================
@@ -377,6 +375,8 @@ def hint_true(+i: S.Instance, h: Sl.Hint, -left: U32, -q: S.Question, ok: Sp.Hin
       K.ff(Sl.Hint.True(i, left, Sl.Hint.cut{choices}, q), no)
     case Sl.Hint.fuel{k, units} no:
       K.ff(Sl.Hint.True(i, left, Sl.Hint.fuel{k, units}, q), no)
+    case Sl.Hint.headed{choices, heads, k, b} no:
+      K.ff(Sl.Hint.True(i, left, Sl.Hint.headed{choices, heads, k, b}, q), no)
     case Sl.Hint.open{at, tag} no:
       K.ff(Sl.Hint.True(i, left, Sl.Hint.open{at, tag}, q), no)
 
@@ -538,14 +538,6 @@ def bad_hint(m: Maybe<&2, V.Misnamed>, +pre: Defs(), +rest: Defs(), +open: Names
       bad_some(pre, rest, open, k, T, v, o, m,
         bad_def(Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), T, v, m, N.term_bad(T, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), V.Term.bad(v, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), None{}), m, e)))
 
-def bad_one(is_in: Bool, +pre: Defs(), +rest: Defs(), +open: Names(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool) ->
-  Good(S.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, rest}), open}, V.Def.bad(is_in, k, T, v, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})))):
-  match is_in:
-    case True{}:
-      bad_hint(V.Term.bad(T, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), V.Term.bad(v, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), None{})), pre, rest, open, k, T, v, o, {==})
-    case False{}:
-      Unit{}
-
 def Listed(+i: S.Instance, hs: List<&2, Sl.Hint>) -> Data:
   Sp.Every(Sl.Hint, hs, h => Sp.Hint.Ok(i, h))
 
@@ -556,13 +548,45 @@ def cons_all(h: Maybe<&2, Sl.Hint>, +i: S.Instance, -rest: List<&2, Sl.Hint>, g:
     case Some{h}:
       Sp.And{g, a}
 
-def bad_all(rest: Defs(), +pre: Defs(), +open: Names(), +s: Nm.Trie<Bool>) -> Listed(S.Instance{Onto(pre, rest), open}, V.Hints.bad(rest, s, Known(Onto(pre, rest)))):
+def bad_all(rest: Defs(), +pre: Defs(), +open: Names()) -> Listed(S.Instance{Onto(pre, rest), open}, V.Hints.bad(rest, Known(Onto(pre, rest)))):
   match rest:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +more}:
-      cons_all(V.Def.bad(Y.Marks.has(k, s), k, T, v, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, more}))), S.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, more}), open}, V.Hints.bad(more, s, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, more}))),
-        bad_one(Y.Marks.has(k, s), pre, more, open, k, T, v, o), bad_all(more, Con{Bk.Def{k, T, v, o}, pre}, open, s))
+      +names = Known(Onto(pre, Con{Bk.Def{k, T, v, o}, more}))
+      cons_all(V.Hint.bad(V.Term.bad(T, names, V.Term.bad(v, names, None{})), k), S.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, more}), open}, V.Hints.bad(more, names),
+        bad_hint(V.Term.bad(T, names, V.Term.bad(v, names, None{})), pre, more, open, k, T, v, o, {==}), bad_all(more, Con{Bk.Def{k, T, v, o}, pre}, open))
+
+# Lists of true hints
+# -------------------
+
+def put_all(b: Bool, +i: S.Instance, -h: Sl.Hint, -rest: List<&2, Sl.Hint>, x: Sp.Hint.Ok(i, h), a: Listed(i, rest)) -> Listed(i, V.Hint.put(b, h, rest)):
+  match b:
+    case True{}:
+      a
+    case False{}:
+      Sp.And{x, a}
+
+def within_all(hs: List<&2, Sl.Hint>, +i: S.Instance, +s: Nm.Trie<Bool>, a: Listed(i, hs)) -> Listed(i, V.Hints.within(hs, s)):
+  match hs a:
+    case Nil{} _:
+      Unit{}
+    case Con{+h, +rest} Sp.And{x, b}:
+      put_all(Bool.not(Y.Marks.has(V.Hint.name(h), s)), i, h, V.Hints.within(rest, s), x, within_all(rest, i, s, b))
+
+def once_all(hs: List<&2, Sl.Hint>, +i: S.Instance, +seen: Nm.Trie<Bool>, a: Listed(i, hs)) -> Listed(i, V.Hints.once(hs, seen)):
+  match hs a:
+    case Nil{} _:
+      Unit{}
+    case Con{+h, +rest} Sp.And{x, b}:
+      put_all(Y.Marks.has(V.Hint.key(h), seen), i, h, V.Hints.once(rest, Y.Marks.put(V.Hint.key(h), seen)), x, once_all(rest, i, Y.Marks.put(V.Hint.key(h), seen), b))
+
+def append_all(hs: List<&2, Sl.Hint>, +i: S.Instance, +gs: List<&2, Sl.Hint>, a: Listed(i, hs), b: Listed(i, gs)) -> Listed(i, List.append(&2, Sl.Hint, hs, gs)):
+  match hs a:
+    case Nil{} _:
+      b
+    case Con{+h, +rest} Sp.And{x, c}:
+      Sp.And{x, append_all(rest, i, gs, c, b)}
 
 # What the core said, as hints
 # ----------------------------
@@ -603,22 +627,25 @@ def said_part(-i: S.Instance, +w: Terms(), +js: Names(), -ds: Defs(), -k: Name()
   Sp.Said.Of{w, js, j, (%ej : {Sl.Defs.within(_, js) == True{} : Bool}; closed), Equal.cong(Defs(), Choices(), x => Of(x, Sl.Instance.open(i)), ds, Kept(i, w, js), ej), fit,
     (%ej : Sp.Def.At<_, j, k>; at), (%ej : Sl.Told<_, j, b>; told)}
 
-def why_hint(y: V.Why, +i: S.Instance, +w: Terms(), +ks: Names(), +js: Names(), +ej: {Kept(i, w, ks) == Kept(i, w, js) : Defs()}, +closed: {Sl.Defs.within(Kept(i, w, ks), js) == True{} : Bool},
-  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Sp.Why.Ok(Kept(i, w, ks), y)) -> Sp.Hint.Ok(i, V.Why.hint(y, Chosen(i, w, ks))):
-  match y x:
-    case V.Why{+j, +k, +b} Sp.And{at, Sp.And{h, told}}:
-      said_if(Sl.Letter.refuses(Sd.Byte.to_u32(b)), i, Chosen(i, w, ks), k, b, {==}, h, said_part(i, w, js, Kept(i, w, ks), k, b, j, ej, closed, fit, at, told))
+def why_put(is_in: Bool, +j: Nat, +k: Name(), +b: Word(8n), -rest: List<&2, Sl.Hint>, +i: S.Instance, +w: Terms(), +ks: Names(), +js: Names(), +ej: {Kept(i, w, ks) == Kept(i, w, js) : Defs()}, +closed: {Sl.Defs.within(Kept(i, w, ks), js) == True{} : Bool},
+  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Sp.Why.Ok(Kept(i, w, ks), V.Why{j, k, b}), a: Listed(i, rest)) ->
+  Listed(i, V.Why.put.hint(is_in, Chosen(i, w, ks), k, b, rest)):
+  match is_in x:
+    case True{} Sp.And{at, Sp.And{h, told}}:
+      Sp.And{said_if(Sl.Letter.refuses(Sd.Byte.to_u32(b)), i, Chosen(i, w, ks), k, b, {==}, h, said_part(i, w, js, Kept(i, w, ks), k, b, j, ej, closed, fit, at, told)), a}
+    case False{} _:
+      a
 
 def Whys(-ds: Defs(), why: List<&2, V.Why>) -> Data:
   Sp.Every(V.Why, why, y => Sp.Why.Ok(ds, y))
 
-def said_all(why: List<&2, V.Why>, +rest: List<&2, Sl.Hint>, +i: S.Instance, +w: Terms(), +ks: Names(), +js: Names(), +ej: {Kept(i, w, ks) == Kept(i, w, js) : Defs()}, +closed: {Sl.Defs.within(Kept(i, w, ks), js) == True{} : Bool},
-  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Whys(Kept(i, w, ks), why), a: Listed(i, rest)) -> Listed(i, V.Hints.said(why, Chosen(i, w, ks), rest)):
+def said_all(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +rest: List<&2, Sl.Hint>, +i: S.Instance, +w: Terms(), +ks: Names(), +js: Names(), +ej: {Kept(i, w, ks) == Kept(i, w, js) : Defs()}, +closed: {Sl.Defs.within(Kept(i, w, ks), js) == True{} : Bool},
+  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Whys(Kept(i, w, ks), why), a: Listed(i, rest)) -> Listed(i, V.Whys.hints(why, Chosen(i, w, ks), s, rest)):
   match why x:
     case Nil{} _:
       a
-    case Con{+y, +more} Sp.And{b, c}:
-      said_all(more, Con{V.Why.hint(y, Chosen(i, w, ks)), rest}, i, w, ks, js, ej, closed, fit, c, Sp.And{why_hint(y, i, w, ks, js, ej, closed, fit, b), a})
+    case Con{V.Why{+j, +k, +b}, +more} Sp.And{y, z}:
+      said_all(more, s, V.Why.put.hint(Y.Marks.has(k, s), Chosen(i, w, ks), k, b, rest), i, w, ks, js, ej, closed, fit, z, why_put(Y.Marks.has(k, s), j, k, b, rest, i, w, ks, js, ej, closed, fit, y, a))
 
 def Closed(+i: S.Instance, w: Terms(), +ks: Names()) -> Bool:
   Cl.Defs.closed(Kept(i, w, ks), V.Marks.of(ks), Known(Old.Instance.book(i)))
@@ -671,93 +698,7 @@ def outer_keep(i: S.Instance, +w: Terms(), +ks: Names()) -> {Kept(i, w, ks) == K
 def outer_within(+i: S.Instance, +w: Terms(), +ks: Names(), c: {Closed(i, w, ks) == True{} : Bool}) -> {Sl.Defs.within(Kept(i, w, ks), Outer(i, w, ks)) == True{} : Bool}:
   O.defs_within(Kept(i, w, ks), ks, Known(Old.Instance.book(i)), ks, Outer(i, w, ks), O.defs_tail(Kept(i, w, ks), Known(Old.Instance.book(i)), ks, Outer(i, w, ks), O.in_self(Outer(i, w, ks))), c, O.in_self(Outer(i, w, ks)))
 
-def first_all(sure: Bool, +i: S.Instance, +w: Terms(), +ks: Names(), +why: List<&2, V.Why>, +bad: List<&2, Sl.Hint>, +e: {Bool.and(Closed(i, w, ks), Fits(i, w, ks)) == sure : Bool}, x: Whys(Kept(i, w, ks), why), a: Listed(i, bad)) ->
-  Listed(i, V.Hints.first(sure, Chosen(i, w, ks), why, bad)):
-  match sure:
-    case True{}:
-      said_all(why, bad, i, w, ks, Outer(i, w, ks), outer_keep(i, w, ks), outer_within(i, w, ks, K.and.l(Closed(i, w, ks), Fits(i, w, ks), e)), K.and.r(Closed(i, w, ks), Fits(i, w, ks), e), x, a)
-    case False{}:
-      a
-
-def of_part(i: S.Instance, +w: Terms(), +ks: Names(), +why: List<&2, V.Why>, x: Whys(Kept(i, w, ks), why)) -> Listed(i, V.Hints.of_part(V.Marks.of(ks), Kept(i, w, ks), i, Known(Old.Instance.book(i)), why)):
-  match i:
-    case S.Instance{+book, +open}:
-      first_all(Bool.and(Closed(S.Instance{book, open}, w, ks), Fits(S.Instance{book, open}, w, ks)), S.Instance{book, open}, w, ks, why, V.Hints.bad(book, V.Marks.of(ks), Known(book)), {==}, x, bad_all(book, Nil{}, open, V.Marks.of(ks)))
-
-# The defs that rest on one with a hint
-# -------------------------------------
-
-def AllPassed(+i: S.Instance, x: V.Passed) -> Data:
-  match x:
-    case V.Passed{hints, _}:
-      All(i, hints)
-
-def pass_put(known: Bool, h: Maybe<&2, Sl.Hint>, +i: S.Instance, +k: Name(), +hints: Nm.Trie<Sl.Hint>, -more: Bool, g: Good(i, h), a: All(i, hints)) -> AllPassed(i, V.Pass.put(known, h, k, hints, more)):
-  match known h:
-    case False{} Some{+h}:
-      E.set(Sl.Hint, k, h, hints, h => Sp.Hint.Ok(i, h), g, a)
-    case False{} None{}:
-      a
-    case True{} _:
-      a
-
-def pass_all(ds: Defs(), x: V.Passed, +i: S.Instance, a: AllPassed(i, x)) -> AllPassed(i, V.Hints.pass(ds, x)):
-  match ds x:
-    case Nil{} _:
-      a
-    case Con{Bk.Def{+k, +T, +v, _}, +rest} V.Passed{+hints, +more}:
-      +b = a
-      pass_all(rest, V.Pass.put(Maybe.is_some(&2, Sl.Hint, Nm.Trie.get(Sl.Hint, k, hints)), V.Term.hint(T, hints, V.Term.hint(v, hints, None{})), k, hints, more), i,
-        pass_put(Maybe.is_some(&2, Sl.Hint, Nm.Trie.get(Sl.Hint, k, hints)), V.Term.hint(T, hints, V.Term.hint(v, hints, None{})), i, k, hints, more,
-          N.term_hint(T, hints, V.Term.hint(v, hints, None{}), h => Sp.Hint.Ok(i, h), b, N.term_hint(v, hints, None{}, h => Sp.Hint.Ok(i, h), b, Unit{})), b))
-
-def close_all(n: Nat, +ds: Defs(), x: V.Passed, +i: S.Instance, a: AllPassed(i, x)) -> All(i, V.Hints.close(n, ds, x)):
-  match n x:
-    case 0n V.Passed{hints, _}:
-      a
-    case 1n+m V.Passed{+hints, True{}}:
-      close_all(m, ds, V.Hints.pass(ds, V.Passed{hints, False{}}), i, pass_all(ds, V.Passed{hints, False{}}, i, a))
-    case 1n+m V.Passed{hints, False{}}:
-      a
-
-def trie_all(hs: List<&2, Sl.Hint>, +i: S.Instance, a: Listed(i, hs)) -> All(i, V.Hints.trie(hs)):
-  match hs a:
-    case Nil{} _:
-      Unit{}
-    case Con{+h, +rest} Sp.And{x, b}:
-      E.set(Sl.Hint, V.Hint.name(h), h, V.Hints.trie(rest), h => Sp.Hint.Ok(i, h), x, trie_all(rest, i, b))
-
-# each hint of the failure is true
-def True.Failed(+i: S.Instance, f: V.Failed) -> Data:
-  match f:
-    case V.Failed{_, _, all, hints}:
-      Sp.And<Listed(i, all), All(i, hints)>
-
-def failed_kept(+i: S.Instance, +w: Terms(), +ks: Names(), -asked: Names(), -last: Bool, +why: List<&2, V.Why>, x: Whys(Kept(i, w, ks), why)) ->
-  True.Failed(i, V.Failed.of(asked, last, V.Part{ks, V.Marks.of(ks)}, Kept(i, w, ks), i, Known(Old.Instance.book(i)), why)):
-  +a = of_part(i, w, ks, why, x)
-  Sp.And{a, close_all(List.length(&2, Bk.Def, Kept(i, w, ks)), Kept(i, w, ks), V.Passed{V.Hints.trie(V.Hints.of_part(V.Marks.of(ks), Kept(i, w, ks), i, Known(Old.Instance.book(i)), why)), True{}}, i,
-    trie_all(V.Hints.of_part(V.Marks.of(ks), Kept(i, w, ks), i, Known(Old.Instance.book(i)), why), i, a))}
-
-def failed_part(+i: S.Instance, +w: Terms(), +ks: Names(), -asked: Names(), -last: Bool, +why: List<&2, V.Why>, x: Whys(V.Defs.part(D.Instance.fill(i, w), V.Marks.of(ks)), why)) ->
-  True.Failed(i, V.Failed.of(asked, last, V.Part{ks, V.Marks.of(ks)}, V.Defs.part(D.Instance.fill(i, w), V.Marks.of(ks)), i, Known(Old.Instance.book(i)), why)):
-  %Equal.sym(Defs(), V.Defs.part(D.Instance.fill(i, w), V.Marks.of(ks)), Kept(i, w, ks), Ck.part_keep(D.Instance.fill(i, w), ks)) : True.Failed(i, V.Failed.of(asked, last, V.Part{ks, V.Marks.of(ks)}, _, i, Known(Old.Instance.book(i)), why))
-  failed_kept(i, w, ks, asked, last, why, (%Ck.part_keep(D.Instance.fill(i, w), ks) : Whys(_, why); x))
-
-def heard_whys(-ds: Defs(), -why: List<&2, V.Why>, -clean: Bool, x: Rn.Heard.Of<ds, why, clean>) -> Whys(ds, why):
-  match x:
-    case Rn.Heard.Of{w, _}:
-      w
-
-# what is asked rests on these defs
-def Resting(i: S.Instance, w: Terms(), asked: Names()) -> Names():
-  Y.Rest.names(D.Instance.fill(i, w), V.Marks.of(asked))
-
-def failed_true(+i: S.Instance, +w: Terms(), +asked: Names(), -f: V.Failed, x: Sp.Failed.Of<i, w, asked, f>) -> True.Failed(i, f):
-  match x:
-    case Sp.Failed.Of{+big, +why, +gave_up, eh, ef}:
-      +ks = Resting(i, w, asked)
-      +ds = V.Defs.part(D.Instance.fill(i, w), V.Marks.of(ks))
-      %Equal.sym(V.Failed, f, V.Failed.of(asked, Bool.or(big, Bool.not(gave_up)), V.Part{ks, V.Marks.of(ks)}, ds, i, Known(Old.Instance.book(i)), why), ef) : True.Failed(i, _)
-      failed_part(i, w, ks, asked, Bool.or(big, Bool.not(gave_up)), why, heard_whys(ds, why, False{},
-        (%eh : Rn.Heard.Ok(ds, _); Rn.core_heard(V.Sizes.of(big, ds), ds, Wh.whole_read(V.Sizes.of(big, ds), ds)))))
+# what the core said of a closed part whose choices fit, as hints of the names in s
+def part_said(+i: S.Instance, +w: Terms(), +ks: Names(), +why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +c: {Closed(i, w, ks) == True{} : Bool}, +fit: {Fits(i, w, ks) == True{} : Bool}, x: Whys(Kept(i, w, ks), why)) ->
+  Listed(i, V.Whys.hints(why, Chosen(i, w, ks), s, Nil{})):
+  said_all(why, s, Nil{}, i, w, ks, Outer(i, w, ks), outer_keep(i, w, ks), outer_within(i, w, ks, c), fit, x, Unit{})
