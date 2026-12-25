@@ -1321,7 +1321,7 @@ def Names.marked(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> Bool:
 def Compiled.with(+i: S.Instance, +names: Nm.Trie<Bool>) -> Compiled:
   Compiled{i, names, Hints.bad(Old.Instance.book(i), names), Names.marked(Sl.Instance.open(i), names), Instance.tried(i), Nil{}, Nil{}}
 
-# operation 1 of the contract
+# operation 1 of the contract (./search.bend has them all, with the search)
 def Compiled.of(+i: S.Instance) -> Compiled:
   Compiled.with(i, Names.of(Sl.Defs.names(Old.Instance.book(i))))
 
@@ -1360,18 +1360,6 @@ def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, S.Question>, again: Bool
   match c:
     case Compiled{+i, +names, bad, whole, t, more, turns}:
       Paid.of(Work.all(U32.to_nat(fuel), t, i, names, qs, again), i, names, bad, whole, more, turns, fuel)
-
-def Solver.page.paid(p: Paid, m: Nat, room: Bool, batch: List<&2, S.Question>, left: List<&2, S.Question>, next: Nat, again: Bool) -> Contract.Solved<Page, Session>:
-  match p:
-    case Paid{c, fuel}:
-      Solver.page.of(c, fuel, m, room, batch, left, next, again)
-
-# operation 3 of the contract: the core is asked as far as the fuel pays, and then come as many answers as the limits
-# allow
-def Solver.page(s: Session, fuel: U32, limits: Contract.Limits) -> Contract.Solved<Page, Session>:
-  match s limits:
-    case Session{c, +batch, left, next, +again} Contract.Limits{answers, witnesses, _, _}:
-      Solver.page.paid(Compiled.work(c, fuel, batch, again), U32.to_nat(answers), Bool.not(U32.is_zero(witnesses)), batch, left, next, again)
 
 # operation 4 of the contract
 def Solver.end(s: Session) -> Compiled & List<&2, S.Question>:
