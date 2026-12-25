@@ -286,11 +286,200 @@ def part_same(
     case S.Instance{+ds, +open}:
       same(ds, cs, open, ks, w1, w2, h, facts(cs, ks, S.Instance{ds, open}, w1, w2, Sl.Defs.names(ds), a, b))
 
+# The choices of a world
+# ----------------------
+
+def Def.choice(a: Bool, k: Name(), v: Bk.Term, rest: List<&2, Sl.Choice>) -> List<&2, Sl.Choice>:
+  match a:
+    case True{}:
+      Con{Sl.Choice{k, v}, rest}
+    case False{}:
+      rest
+
+# the bodies that the filled defs have for the holes of the names ks
+def Defs.choices(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +open: List<&2, Name()>) -> List<&2, Sl.Choice>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, _, v, _}, rest}:
+      Def.choice(Bool.and(Th.Names.has(ks, k), Th.Names.has(open, k)), k, v, Defs.choices(rest, ks, open))
+
+# no name of the list is there twice
+def Names.once(names: List<&2, Name()>) -> Bool:
+  match names:
+    case Nil{}:
+      True{}
+    case Con{+k, +rest}:
+      Bool.and(Bool.not(Th.Names.has(rest, k)), Names.once(rest))
+
+def has_more(a: Bool, +k: Name(), -v: Bk.Term, -cs: List<&2, Sl.Choice>, +n: Name(), h: {Th.Names.has(Choices.names(cs), n) == True{} : Bool}) -> {Th.Names.has(Choices.names(Def.choice(a, k, v, cs)), n) == True{} : Bool}:
+  match a:
+    case False{}:
+      h
+    case True{}:
+      %Equal.sym(Bool, Th.Names.has(Choices.names(cs), n), True{}, h) : {Bool.or(Sd.Name.is_eq(k, n), _) == True{} : Bool}
+      K.or.t(Sd.Name.is_eq(k, n))
+
+# more choices cover no less
+def covered_more(b: Bool, d: Bool, a: Bool, +k: Name(), -v: Bk.Term, -cs: List<&2, Sl.Choice>, +n: Name(), -later: List<&2, Name()>, -ks: List<&2, Name()>, -open: List<&2, Name()>,
+  +eb: {Bool.and(Th.Names.has(ks, n), Th.Names.has(open, n)) == b : Bool}, +ed: {Th.Names.has(Choices.names(cs), n) == d : Bool}, h: {Name.covered(n, Choices.names(cs), later, ks, open) == True{} : Bool}) -> {Name.covered(n, Choices.names(Def.choice(a, k, v, cs)), later, ks, open) == True{} : Bool}:
+  match b d:
+    case False{} _:
+      %Equal.sym(Bool, Bool.and(Th.Names.has(ks, n), Th.Names.has(open, n)), False{}, eb) : {Bool.or(Bool.not(_), Bool.and(Th.Names.has(Choices.names(Def.choice(a, k, v, cs)), n), Bool.not(Th.Names.has(later, n)))) == True{} : Bool}
+      {==}
+    case True{} True{}:
+      %Equal.sym(Bool, Th.Names.has(Choices.names(Def.choice(a, k, v, cs)), n), True{}, has_more(a, k, v, cs, n, ed)) : {Bool.or(Bool.not(Bool.and(Th.Names.has(ks, n), Th.Names.has(open, n))), Bool.and(_, Bool.not(Th.Names.has(later, n)))) == True{} : Bool}
+      %ed : {Bool.or(Bool.not(Bool.and(Th.Names.has(ks, n), Th.Names.has(open, n))), Bool.and(_, Bool.not(Th.Names.has(later, n)))) == True{} : Bool}
+      h
+    case True{} False{}:
+      K.ff({Name.covered(n, Choices.names(Def.choice(a, k, v, cs)), later, ks, open) == True{} : Bool},
+        (%ed : {Bool.and(_, Bool.not(Th.Names.has(later, n))) == True{} : Bool};
+         %eb : {Bool.or(Bool.not(_), Bool.and(Th.Names.has(Choices.names(cs), n), Bool.not(Th.Names.has(later, n)))) == True{} : Bool};
+         h))
+
+def cover_more(names: List<&2, Name()>, +a: Bool, +k: Name(), -v: Bk.Term, +cs: List<&2, Sl.Choice>, +ks: List<&2, Name()>, +open: List<&2, Name()>, +h: {Names.cover(names, Choices.names(cs), ks, open) == True{} : Bool}) -> {Names.cover(names, Choices.names(Def.choice(a, k, v, cs)), ks, open) == True{} : Bool}:
+  match names:
+    case Nil{}:
+      {==}
+    case Con{+n, +later}:
+      +h1 = K.and.l(Name.covered(n, Choices.names(cs), later, ks, open), Names.cover(later, Choices.names(cs), ks, open), h)
+      +h2 = K.and.r(Name.covered(n, Choices.names(cs), later, ks, open), Names.cover(later, Choices.names(cs), ks, open), h)
+      Equal.trans(Bool, Bool.and(Name.covered(n, Choices.names(Def.choice(a, k, v, cs)), later, ks, open), Names.cover(later, Choices.names(Def.choice(a, k, v, cs)), ks, open)), Bool.and(True{}, Names.cover(later, Choices.names(Def.choice(a, k, v, cs)), ks, open)), True{},
+        Equal.cong(Bool, Bool, x => Bool.and(x, Names.cover(later, Choices.names(Def.choice(a, k, v, cs)), ks, open)), Name.covered(n, Choices.names(Def.choice(a, k, v, cs)), later, ks, open), True{},
+          covered_more(Bool.and(Th.Names.has(ks, n), Th.Names.has(open, n)), Th.Names.has(Choices.names(cs), n), a, k, v, cs, n, later, ks, open, {==}, {==}, h1)),
+        cover_more(later, a, k, v, cs, ks, open, h2))
+
+# the choice of the def itself
+def covered_here(a: Bool, +k: Name(), -v: Bk.Term, -cs: List<&2, Sl.Choice>, -later: List<&2, Name()>, -ks: List<&2, Name()>, -open: List<&2, Name()>,
+  ea: {Bool.and(Th.Names.has(ks, k), Th.Names.has(open, k)) == a : Bool}, h: {Bool.not(Th.Names.has(later, k)) == True{} : Bool}) -> {Name.covered(k, Choices.names(Def.choice(a, k, v, cs)), later, ks, open) == True{} : Bool}:
+  match a:
+    case False{}:
+      %Equal.sym(Bool, Bool.and(Th.Names.has(ks, k), Th.Names.has(open, k)), False{}, ea) : {Bool.or(Bool.not(_), Bool.and(Th.Names.has(Choices.names(cs), k), Bool.not(Th.Names.has(later, k)))) == True{} : Bool}
+      {==}
+    case True{}:
+      %Equal.sym(Bool, Bool.and(Th.Names.has(ks, k), Th.Names.has(open, k)), True{}, ea) : {Bool.or(Bool.not(_), Bool.and(Bool.or(Sd.Name.is_eq(k, k), Th.Names.has(Choices.names(cs), k)), Bool.not(Th.Names.has(later, k)))) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Nr.name.refl(k)) : {Bool.and(Bool.or(_, Th.Names.has(Choices.names(cs), k)), Bool.not(Th.Names.has(later, k))) == True{} : Bool}
+      h
+
+def choices_cover(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +open: List<&2, Name()>, +h: {Names.once(Sl.Defs.names(ds)) == True{} : Bool}) -> {Names.cover(Sl.Defs.names(ds), Choices.names(Defs.choices(ds, ks, open)), ks, open) == True{} : Bool}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, T, +v, o}, +rest}:
+      +a = Bool.and(Th.Names.has(ks, k), Th.Names.has(open, k))
+      +cs = Defs.choices(rest, ks, open)
+      +later = Sl.Defs.names(rest)
+      Equal.trans(Bool, Bool.and(Name.covered(k, Choices.names(Def.choice(a, k, v, cs)), later, ks, open), Names.cover(later, Choices.names(Def.choice(a, k, v, cs)), ks, open)), Bool.and(True{}, Names.cover(later, Choices.names(Def.choice(a, k, v, cs)), ks, open)), True{},
+        Equal.cong(Bool, Bool, x => Bool.and(x, Names.cover(later, Choices.names(Def.choice(a, k, v, cs)), ks, open)), Name.covered(k, Choices.names(Def.choice(a, k, v, cs)), later, ks, open), True{},
+          covered_here(a, k, v, cs, later, ks, open, {==}, K.and.l(Bool.not(Th.Names.has(later, k)), Names.once(later), h))),
+        cover_more(later, a, k, v, cs, ks, open, choices_cover(rest, ks, open, K.and.r(Bool.not(Th.Names.has(later, k)), Names.once(later), h))))
+
+# each choice of a world is one that the world has
+def Finds(-F: List<&2, Bk.Def>, ds: List<&2, Bk.Def>) -> Data:
+  match ds:
+    case Nil{}:
+      Unit
+    case Con{+d, rest}:
+      Sigma<&2, &2, {Ev.Book.get(F, L.Def.name(d)) == Some{d} : Maybe<Bk.Def>}, _ => Finds(F, rest)>
+
+def not_has(p: Bool, -q: Bool, h: {Bool.not(Bool.or(p, q)) == True{} : Bool}) -> {p == False{} : Bool}:
+  match p:
+    case True{}:
+      K.ff({True{} == False{} : Bool}, h)
+    case False{}:
+      {==}
+
+def not_has_r(p: Bool, -q: Bool, h: {Bool.not(Bool.or(p, q)) == True{} : Bool}) -> {Bool.not(q) == True{} : Bool}:
+  match p:
+    case True{}:
+      K.ff({Bool.not(q) == True{} : Bool}, h)
+    case False{}:
+      h
+
+def eq_swap(b: Bool, +a: Name(), +c: Name(), +e: {Sd.Name.is_eq(a, c) == b : Bool}, h: {Sd.Name.is_eq(c, a) == False{} : Bool}) -> {Sd.Name.is_eq(a, c) == False{} : Bool}:
+  match b:
+    case False{}:
+      e
+    case True{}:
+      K.ff({Sd.Name.is_eq(a, c) == False{} : Bool}, Equal.trans(Bool, False{}, Sd.Name.is_eq(c, a), True{}, Equal.sym(Bool, Sd.Name.is_eq(c, a), False{}, h), eq_back(a, c, e)))
+
+# one more def before them, of another name
+def finds_more(ds: List<&2, Bk.Def>, +n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -F: List<&2, Bk.Def>, +h: {Bool.not(Th.Names.has(Sl.Defs.names(ds), n)) == True{} : Bool}, f: Finds(F, ds)) -> Finds(Con{Bk.Def{n, T, v, o}, F}, ds):
+  match ds f:
+    case Nil{} _:
+      Unit{}
+    case Con{Bk.Def{+k, T2, v2, o2}, +rest} Tuple{e, f}:
+      ((%Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, eq_swap(Sd.Name.is_eq(n, k), n, k, {==}, not_has(Sd.Name.is_eq(k, n), Th.Names.has(Sl.Defs.names(rest), n), h))) : {Ev.Book.get.if(_, Bk.Def{n, T, v, o}, Ev.Book.get(F, k)) == Some{Bk.Def{k, T2, v2, o2}} : Maybe<Bk.Def>}; e),
+        finds_more(rest, n, T, v, o, F, not_has_r(Sd.Name.is_eq(k, n), Th.Names.has(Sl.Defs.names(rest), n), h), f))
+
+def finds(ds: List<&2, Bk.Def>, +h: {Names.once(Sl.Defs.names(ds)) == True{} : Bool}) -> Finds(ds, ds):
+  match ds:
+    case Nil{}:
+      Unit{}
+    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
+      +later = Sl.Defs.names(rest)
+      ((%Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Nr.name.refl(n)) : {Ev.Book.get.if(_, Bk.Def{n, T, v, o}, Ev.Book.get(rest, n)) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}; {==}),
+        finds_more(rest, n, T, v, o, rest, K.and.l(Bool.not(Th.Names.has(later, n)), Names.once(later), h), finds(rest, K.and.r(Bool.not(Th.Names.has(later, n)), Names.once(later), h))))
+
+def choice_in(a: Bool, +i: S.Instance, -w: List<&2, Bk.Term>, -k: Name(), +k2: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -cs: List<&2, Sl.Choice>, +ks: List<&2, Name()>, e: {Bool.and(Th.Names.has(ks, k2), Th.Names.has(Sl.Instance.open(i), k2)) == a : Bool},
+  f: {Ev.Book.get(D.Instance.fill(i, w), k2) == Some{Bk.Def{k2, T, v, o}} : Maybe<Bk.Def>}, r: Sl.Choices.In(i, w, cs)) -> Sl.Choices.In(i, w, Def.choice(a, k2, v, cs)):
+  match a:
+    case False{}:
+      r
+    case True{}:
+      ((K.and.r(Th.Names.has(ks, k2), Th.Names.has(Sl.Instance.open(i), k2), e), (Bk.Def{k2, T, v, o}, (f, {==}))), r)
+
+def choices_in(ds: List<&2, Bk.Def>, +i: S.Instance, -w: List<&2, Bk.Term>, +ks: List<&2, Name()>, +open: List<&2, Name()>, +eo: {open == Sl.Instance.open(i) : List<&2, Name()>}, f: Finds(D.Instance.fill(i, w), ds)) -> Sl.Choices.In(i, w, Defs.choices(ds, ks, open)):
+  match ds f:
+    case Nil{} _:
+      Unit{}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest} Tuple{e, f}:
+      choice_in(Bool.and(Th.Names.has(ks, k), Th.Names.has(open, k)), i, w, k, k, T, v, o, Defs.choices(rest, ks, open), ks,
+        (%eo : {Bool.and(Th.Names.has(ks, k), Th.Names.has(_, k)) == Bool.and(Th.Names.has(ks, k), Th.Names.has(open, k)) : Bool}; {==}), e, choices_in(rest, i, w, ks, open, eo, f))
+
+def names_fill(ds: List<&2, Bk.Def>, +open: List<&2, Name()>, +w: List<&2, Bk.Term>) -> {Sl.Defs.names(ds) == Sl.Defs.names(D.Defs.fill(ds, open, w)) : List<&2, Name()>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, T, v, o}, rest}:
+      Equal.cong(List<&2, Name()>, List<&2, Name()>, x => Con{k, x}, Sl.Defs.names(rest), Sl.Defs.names(D.Defs.fill(rest, open, w)), names_fill(rest, open, w))
+
+# The cut of a refusal
+# --------------------
+
 # one try that the core refused, in the part ks of the book, rules out each world with the same bodies for the
 # holes of that part
+def Rest(ds: List<&2, Bk.Def>, ks: List<&2, Name()>, k: Name(), b: Word(8n)) -> Type:
+  Sigma<{Sl.Defs.within(ds, ks) == True{} : Bool}, _ => Sigma<Nat, j => Sigma<Sl.Def.at(ds, j, k), _ => Sl.Told<ds, j, b>>>>
+
 def refused(
-  +i: S.Instance, +w1: List<&2, Bk.Term>, +cs: List<&2, Sl.Choice>, +ks: List<&2, Name()>, j: Nat, -k: Name(), b: Word(8n),
-  h: {Cut.covers(i, Choices.names(cs), ks) == True{} : Bool}, a: Sl.Choices.In(i, w1, cs),
-  lt: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, at: Sl.Def.at(D.Defs.keep(D.Instance.fill(i, w1), ks), j, k), told: Sl.Told<D.Defs.keep(D.Instance.fill(i, w1), ks), j, b>
+  +i: S.Instance, +w1: List<&2, Bk.Term>, +cs: List<&2, Sl.Choice>, +ks: List<&2, Name()>, -k: Name(), -b: Word(8n),
+  h: {Cut.covers(i, Choices.names(cs), ks) == True{} : Bool}, fit: Sl.Choices.Fit(i, cs), a: Sl.Choices.In(i, w1, cs),
+  lt: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, told: Rest(D.Defs.keep(D.Instance.fill(i, w1), ks), ks, k, b)
 ) -> Sl.Refused.True(i, cs, k, b):
-  +w2 => c => (lt, (D.Defs.keep(D.Instance.fill(i, w1), ks), (j, ((ks, Equal.sym(List<&2, Bk.Def>, D.Defs.keep(D.Instance.fill(i, w1), ks), D.Defs.keep(D.Instance.fill(i, w2), ks), part_same(i, cs, ks, w1, w2, h, a, c))), (at, told)))))
+  (fit, +w2 => c => (lt, (ks, (%part_same(i, cs, ks, w1, w2, h, a, c) : Rest(_, ks, k, b); told))))
+
+# the choices of the world w for the holes of ks
+def Cut.choices(i: S.Instance, w: List<&2, Bk.Term>, ks: List<&2, Name()>) -> List<&2, Sl.Choice>:
+  match i:
+    case S.Instance{ds, +open}:
+      Defs.choices(D.Defs.fill(ds, open, w), ks, open)
+
+def Cut.once(i: S.Instance) -> Bool:
+  match i:
+    case S.Instance{ds, _}:
+      Names.once(Sl.Defs.names(ds))
+
+# the same with these choices: all that a try has to give. No name may be twice in the book
+def tried(
+  i: S.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, Name()>, -k: Name(), -b: Word(8n), +h: {Cut.once(i) == True{} : Bool}, fit: Sl.Choices.Fit(i, Cut.choices(i, w, ks)),
+  lt: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, told: Rest(D.Defs.keep(D.Instance.fill(i, w), ks), ks, k, b)
+) -> Sl.Refused.True(i, Cut.choices(i, w, ks), k, b):
+  match i:
+    case S.Instance{+ds, +open}:
+      +F = D.Defs.fill(ds, open, w)
+      +en = names_fill(ds, open, w)
+      +once = {(%en : {Names.once(_) == True{} : Bool}; h) : {Names.once(Sl.Defs.names(F)) == True{} : Bool}}
+      refused(S.Instance{ds, open}, w, Defs.choices(F, ks, open), ks, k, b,
+        (%Equal.sym(List<&2, Name()>, Sl.Defs.names(ds), Sl.Defs.names(F), en) : {Names.cover(_, Choices.names(Defs.choices(F, ks, open)), ks, open) == True{} : Bool}; choices_cover(F, ks, open, once)),
+        fit, choices_in(F, S.Instance{ds, open}, w, ks, open, {==}, finds(F, once)), lt, told)
