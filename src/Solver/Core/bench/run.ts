@@ -62,17 +62,22 @@ const getCommand = (letter: string, numbers: readonly number[]): Bytes => {
 // the names of the defs in the order of the book. The tokens are those of Bk.Book.read (src/Book/impl.bend):
 // two bytes each, in postfix order, the last def first. A def pops its type, body and flag after its name
 const getNames = (book: Uint8Array): readonly string[] => {
-  // the names that were read, and each part of the stack that is a name as its index there, or -1
-  const names: string[] = [];
-  const stack: number[] = [];
+  // each part of the stack that is a name, with its bytes, the last one first
+  const stack: (readonly number[] | undefined)[] = [];
   const defs: string[] = [];
+  // a name is read in one go, from its end to its start: only the names of the stack are kept
   for (let i = 0; i < book.length; i += 2) {
     const tag = book[i] ?? 0;
-    const parts = stack.splice(stack.length - (POPS[tag] ?? 0));
-    if (tag === DEF) defs.push(names[parts[1] ?? -1] ?? "");
-    if (tag === NIL) names.push("");
-    if (tag === BYTE) names.push(String.fromCharCode(book[i + 1] ?? 0) + (names[parts[0] ?? -1] ?? ""));
-    stack.push(tag === NIL || tag === BYTE ? names.length - 1 : -1);
+    const size = stack.length - (POPS[tag] ?? 0);
+    if (tag === DEF) defs.push(String.fromCharCode(...(stack[size + 1] ?? [])));
+    if (tag !== NIL) {
+      stack.length = size;
+      stack.push(undefined);
+      continue;
+    }
+    const bytes: number[] = [];
+    while (book[i + 2] === BYTE) bytes.push(book[(i += 2) + 1] ?? 0);
+    stack.push(bytes.reverse());
   }
   return defs.reverse();
 };
