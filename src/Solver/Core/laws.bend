@@ -89,6 +89,15 @@ type Found<-ds: List<&2, Bk.Def>, -i: Nat> is Data:
     one: {Bytes.at(Reply.bytes(C.Core.run(Command.ask(from, count), Core.after(cs, C.Core.first()))), Nat.add(12n, j)) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}
   }
 
+# the same for each of the first n defs. It is a list and no function of the index, since a proof may use a
+# function once, and so for one def only
+def Founds(-ds: List<&2, Bk.Def>, n: Nat) -> Data:
+  match n:
+    case 0n:
+      Unit
+    case 1n++p:
+      Sigma<&2, &2, Found<ds, p>, _ => Founds(ds, p)>
+
 # What they say
 # -------------
 
@@ -119,5 +128,5 @@ def Law.Def() -> Type:
 
 def Law.Book() -> Type:
   @+ds: List<&2, Bk.Def> ->
-    (@+i: Nat -> {Nat.is_lt(i, List.length(&2, Bk.Def, ds)) == True{} : Bool} -> Found<ds, i>) ->
+    Founds(ds, List.length(&2, Bk.Def, ds)) ->
       Sigma<D.Defs.Good(ds, 0n, ds), _ => Defs.Distinct(ds)>
