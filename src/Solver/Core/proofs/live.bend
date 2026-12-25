@@ -8,6 +8,9 @@ import ./array.bend as Ar
 import ./places.bend as P
 import ./state.bend as St
 import ./subst.bend as Su
+import ./store_keep.bend as Sk
+import ./live_walk.bend as W
+import ./live_run.bend as Lr
 
 # The law of the live check
 # =========================
@@ -18,9 +21,15 @@ type Lived<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Lived, -Q: Data> is Data:
     -w2: Mg.Rows, m2: St.M, us2: Ar.Tree<U32>, b: Bool, e: {r == L.Lived{St.st(m2), Ar.arr(U32, us2), b} : L.Lived}, ok: St.Ok<c, w2, m2>,
     la: St.Later<w, m, w2, m2>, fu: P.Full(U32, 18n, us2), q: St.If<b, St.May<m2, Q>>}
 
+def lived(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Lived, -Q: Data, z: W.Run<c, 18n, w, m, r, Q>) -> Lived<c, w, m, r, Q>:
+  match z:
+    case W.Run{w2, m2, us2, b, e, ok, la, fu, q}:
+      Lived{w2, m2, us2, b, e, ok, la, fu, q}
+
 # v is the body of the def at the index i, whose place is self. us is the array of the uses, with any content
 def live(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +v: U32, +V: Bk.Term, +i: Nat,
   pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: St.Placed(St.Ctx.ds(c), self, i)
 ) -> Lived<c, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool}>:
-  {==}
+  lived(c, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool},
+    Lr.live_d(c, 18n, i, Sk.pow_fits(18n, {==}), Lr.uses_are(), hc, Lr.live_names(c, w, m, ok), self, ps, w, m, ok, us, fu, v, V, pv, cv))
