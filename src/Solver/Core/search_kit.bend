@@ -18,6 +18,7 @@ import ./check.bend as Ch
 #   16384   the finder of the nodes, by their terms: 4096 places of 2 numbers
 #   32768   the finder of calls with the same parts: 4096 places of 2 numbers
 #   65536   the normal forms: 16384 places of 3 numbers
+#   131072  values of closed types: 64 places of 16 numbers
 #   262144  for each name of the book its first entry in the laws
 #   524288  the laws by the head of a side: 4 numbers each
 
@@ -299,7 +300,8 @@ def Reg.pass() -> U32:
 def Reg.wide() -> U32:
   28
 
-# the equation of the hole, how many binders it is under, and its evaluated sides (Side.norm of search_law.bend)
+# four registers: the equation of the hole, how many binders it is under, and its evaluated sides (Side.norm of
+# search_law.bend)
 def Reg.self() -> U32:
   32
 
@@ -316,14 +318,14 @@ def Reg.busy() -> U32:
 
 # how many levels of depth a law takes that is not used as a rewrite, and the most of these for one goal
 def Reg.price() -> U32:
-  32
+  36
 
 def Reg.ways() -> U32:
-  33
+  37
 
 # the steps to compare a goal with one variable of the context, in the first pass
 def Reg.near() -> U32:
-  34
+  38
 
 def Limits(q: Q) -> Q:
   Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.wide(), 2), Reg.pass(), 5000), Reg.most(), 420), Reg.tries(), 80), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000), Reg.price(), 1), Reg.ways(), 24), Reg.near(), 300)

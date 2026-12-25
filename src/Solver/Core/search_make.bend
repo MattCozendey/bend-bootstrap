@@ -17,13 +17,9 @@ import ./search_run.bend as Sr
 # Values
 # ------
 
-# the terms of the list, as long as there is room for them
-def Terms.cap(n: Nat, ts: List<&2, U32>) -> List<&2, U32>:
-  List.take(&2, U32, ts, n)
-
 # how many values of a type there are at most
-def VALUES() -> Nat:
-  7n
+def VALUES() -> U32:
+  7
 
 # the labels of the list ks
 def Labels.go(n: Nat, q: K.Q, +ks: U32) -> G.Terms:
@@ -66,27 +62,25 @@ def Consts.go(ts: List<&2, U32>, q: K.Q, +u: U32) -> G.Terms:
       G.Terms.on(G.Terms, Consts.go(rest, q, u), q => +more =>
       G.Terms{q, Con{r, more}}))
 
-# what is to list: the values of the type t, or the pairs of each term of xs with the values of its type b
+# what is to list: most values of the type t, or most pairs of a term of xs with a value of its type b
 type Want is Data:
-  Want.type{t: U32}
-  Want.pairs{r: U32, b: U32, xs: List<&2, U32>}
+  Want.type{t: U32, most: U32}
+  Want.pairs{r: U32, b: U32, xs: List<&2, U32>, most: U32}
 
-# small closed values, the smaller ones first. n: how deep a value may be, and at most so many. nat: a type for a
-# variable that is one
+# small closed values, the smaller ones first. n: how deep a value may be. nat: a type for a variable that is one. The
+# terms of xs share the number of values, so that the work for a word goes with its length, not with its values
 def Values(n: Nat, q: K.Q, w: Want, +nat: U32) -> G.Terms:
   match n w:
     case 0n _:
       G.Terms{q, Nil{}}
-    case 1n++p Want.type{+t}:
+    case 1n++p Want.type{+t, +most}:
       K.On(G.Terms, K.Q.weak(q, t), q => +h =>
       K.If(G.Terms, S.Ref.is(h, S.K.ENU()), q,
-        q => G.Terms.on(G.Terms, Labels.go(VALUES(), q, S.Labels.list(h)), q => +ls =>
-        G.Terms{q, ls}),
+        q => Labels.go(U32.to_nat(most), q, S.Labels.list(h)),
         q => K.If(G.Terms, S.Ref.is(h, S.K.SIG()), q,
           q => K.Row(G.Terms, q, h, q => +r => +a => +b => _ =>
-          G.Terms.on(G.Terms, Values(p, q, Want.type{a}, nat), q => +xs =>
-          G.Terms.on(G.Terms, Values(p, q, Want.pairs{S.Quan.of(r), b, xs}, nat), q => +ts =>
-          G.Terms{q, Terms.cap(VALUES(), ts)}))),
+          G.Terms.on(G.Terms, Values(p, q, Want.type{a, most}, nat), q => +xs =>
+          Values(p, q, Want.pairs{S.Quan.of(r), b, xs, most}, nat))),
           q => K.If(G.Terms, S.Ref.is(h, S.K.EQL()), q,
             q => K.Row(G.Terms, q, h, q => _ => +a => +b => _ =>
             K.On(G.Terms, K.Q.conv(q, 0, a, b), q => +same =>
@@ -95,17 +89,53 @@ def Values(n: Nat, q: K.Q, w: Want, +nat: U32) -> G.Terms:
               q => K.Row(G.Terms, q, h, q => +r => _ => +b => _ =>
               K.If(G.Terms, Bool.not(S.Ref.is_closed(b)), q,
                 q => G.Terms{q, Nil{}},
-                q => G.Terms.on(G.Terms, Values(p, q, Want.type{b}, nat), q => +ts =>
-                Consts.go(Terms.cap(2n, ts), q, S.Quan.of(r))))),
+                q => G.Terms.on(G.Terms, Values(p, q, Want.type{b, U32.min(2, most)}, nat), q => +ts =>
+                Consts.go(ts, q, S.Quan.of(r))))),
               q => G.Terms{q, Bool.pick(List<&2, U32>, S.Ref.is(h, S.K.TYP()), Con{nat, Nil{}}, Nil{})})))))
-    case 1n++p Want.pairs{r, b, Nil{}}:
+    case 1n++p Want.pairs{r, b, Nil{}, _}:
       G.Terms{q, Nil{}}
-    case 1n++p Want.pairs{+r, +b, Con{+x, +rest}}:
-      K.On(G.Terms, K.Q.inst(q, b, Con{x, Nil{}}), q => +t =>
-      G.Terms.on(G.Terms, Values(p, q, Want.type{t}, nat), q => +ys =>
-      G.Terms.on(G.Terms, Pairs.go(List.reverse(&2, U32, ys), q, r, x, Nil{}), q => +ps =>
-      G.Terms.on(G.Terms, Values(p, q, Want.pairs{r, b, rest}, nat), q => +more =>
-      G.Terms{q, Terms.mix(64n, ps, more)}))))
+    case 1n++p Want.pairs{+r, +b, Con{+x, +rest}, +most}:
+      K.If(G.Terms, U32.is_zero(most), q,
+        q => G.Terms{q, Nil{}},
+        q => K.On(G.Terms, K.Q.inst(q, b, Con{x, Nil{}}), q => +t =>
+        G.Terms.on(G.Terms, Values(p, q, Want.type{t, Bool.pick(U32, List.is_empty(&2, U32, rest), most, U32.sub(most, U32.div(most, 2)))}, nat), q => +ys =>
+        G.Terms.on(G.Terms, Pairs.go(List.reverse(&2, U32, ys), q, r, x, Nil{}), q => +ps =>
+        G.Terms.on(G.Terms, Values(p, q, Want.pairs{r, b, rest, U32.sub(most, U32.min(most, U32.from_nat(List.length(&2, U32, ps))))}, nat), q => +more =>
+        G.Terms{q, Terms.mix(64n, ps, more)})))))
+
+# Each search keeps the values of a closed type: its number, the count of the check, how many there are, and the values
+def Slot(+t: U32) -> U32:
+  U32.add(131072, U32.shln(U32.and(U32.xor(t, U32.shrn(t, 6n)), 63), 4n))
+
+def Slot.read(n: Nat, q: K.Q, +i: U32) -> G.Terms:
+  match n:
+    case 0n:
+      G.Terms{q, Nil{}}
+    case 1n+p:
+      K.On(G.Terms, K.Q.get(q, i), q => +v =>
+      G.Terms.on(G.Terms, Slot.read(p, q, U32.inc(i)), q => +more =>
+      G.Terms{q, Con{v, more}}))
+
+def Slot.write(vs: List<&2, U32>, q: K.Q, +i: U32) -> K.Q:
+  match vs:
+    case Nil{}:
+      q
+    case Con{v, rest}:
+      Slot.write(rest, K.Q.set(q, i, v), U32.inc(i))
+
+def Values.of(q: K.Q, +t: U32, +nat: U32) -> G.Terms:
+  K.If(G.Terms, Bool.not(S.Ref.is_closed(t)), q,
+    q => Values(400n, q, Want.type{t, VALUES()}, nat),
+    q => +i = Slot(t)
+    K.On(G.Terms, K.Q.get(q, i), q => +key =>
+    K.On(G.Terms, K.Q.get(q, K.Reg.ask()), q => +ask =>
+    K.On(G.Terms, K.Q.get(q, U32.add(i, 1)), q => +at =>
+    K.On(G.Terms, K.Q.get(q, U32.add(i, 2)), q => +n =>
+    K.If(G.Terms, Bool.and(U32.is_eq(key, t), U32.is_eq(at, ask)), q,
+      q => Slot.read(U32.to_nat(n), q, U32.add(i, 3)),
+      q => G.Terms.on(G.Terms, Values(400n, q, Want.type{t, VALUES()}, nat), q => +vs =>
+      q = K.Q.set(K.Q.set(K.Q.set(q, i, t), U32.add(i, 1), ask), U32.add(i, 2), U32.from_nat(List.length(&2, U32, vs)))
+      G.Terms{Slot.write(vs, q, U32.add(i, 3)), vs})))))))
 
 # Cases of a law
 # --------------
@@ -142,7 +172,7 @@ def Case.of(n: Nat, q: K.Q, +t: U32, +h: U32, +nat: U32) -> Cases:
         q => K.If(Cases, Bool.not(S.Ref.is(w, S.K.ALL())), q,
           q => Cases{q, Nil{}},
           q => K.Row(Cases, q, w, q => _ => +a => +b => _ =>
-          G.Terms.on(Cases, Values(12n, q, Want.type{a}, nat), q => +vs =>
+          G.Terms.on(Cases, Values.of(q, a, nat), q => +vs =>
           +len = U32.from_nat(List.length(&2, U32, vs))
           K.If(Cases, U32.is_zero(len), q,
             q => Cases{q, Nil{}},
