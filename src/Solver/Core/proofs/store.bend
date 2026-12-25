@@ -11,8 +11,8 @@ import ./array.bend as Ar
 import ./state.bend as St
 import ./store_bits.bend as B
 import ./store_fill.bend as Fi
-import ./store_grow.bend as Gr
 import ./store_is.bend as Si
+import ./store_labels.bend as La
 import ./store_two.bend as Tw
 
 # The laws of the store
@@ -87,12 +87,13 @@ def tick(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>) -> Ticked<c, w,
 type Halted<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St> is Data:
   Halted{m2: St.M, e: {r == St.st(m2) : S.St}, ok: St.Ok<c, w, m2>, la: St.Later<w, m, w, m2>, o: {U32.is_zero(St.M.left(m2)) == True{} : Bool}}
 
+def halted(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St, h: Si.Halts<c, w, m, r>) -> Halted<c, w, m, r>:
+  match h:
+    case Si.Halts{m2, e, ok, la, o}:
+      Halted{m2, e, ok, la, o}
+
 def halt(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>) -> Halted<c, w, m, S.St.halt(St.st(m))>:
-  match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +v}:
-      Halted{
-        St.M{rows, heads, mask, weak, n, g, new, 0, v}, {==}, Gr.fewer(c, w, rows, heads, mask, weak, n, g, new, left, v, ok, 0, Si.zero_le(U32.to_nat(left)), Si.no_steps(U32.is_zero(left))),
-        St.Later{Mg.Ext.same{{==}}, St.Kept.none{{==}}, {==}, {==}}, {==}}
+  halted(c, w, m, S.St.halt(St.st(m)), Si.halts(c, w, m, ok))
 
 def left(+m: St.M) -> {S.St.left(St.st(m)) == (St.st(m), St.M.left(m)) : S.St & U32}:
   Si.left_is(m)
@@ -228,30 +229,26 @@ def parts(
 # Labels
 # ------
 
-# the enum x has the label of the name k, when the answer is True
+# the enum x has the label of the name k, when the answer is True. hx: the number of a variable with a value can be
+# one of an enum too, and its row is no list
 def labels_has(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, +k: U32, -ks: List<&2, Mg.Name>, px: St.Is(c, w, x, Bk.Term.Enu{ks})
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, +k: U32, -ks: List<&2, Mg.Name>, px: St.Is(c, w, x, Bk.Term.Enu{ks}), hx: {S.Ref.is(x, S.K.ENU()) == True{} : Bool}
 ) -> St.Said<c, w, m, S.Labels.has(St.st(m), x, k), {Th.Names.has(ks, Mg.Names.get(St.Ctx.N(c), k)) == True{} : Bool}>:
-  {==}
+  La.has_go(S.Steps.of(x), c, w, m, ok, x, k, ks, La.labs_of(St.Ctx.N(c), w, x, ks, px, hx))
 
 def labels_erase(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +x: U32, +k: U32, -ks: List<&2, Mg.Name>, px: St.Is(c, w, x, Bk.Term.Enu{ks}),
-  hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, ox: St.Older(c, x), hc: {St.Ctx.checks(c) == True{} : Bool}
+  hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, ox: St.Older(c, x), +hc: {St.Ctx.checks(c) == True{} : Bool}, hx: {S.Ref.is(x, S.K.ENU()) == True{} : Bool}
 ) -> St.Ran<c, w, m, S.Labels.erase(St.st(m), x, k), T => Tight(T), T => {T == Bk.Term.Enu{Th.Names.erase(ks, Mg.Names.get(St.Ctx.N(c), k))} : Bk.Term}>:
-  {==}
+  La.enum_ran(c, w, m, S.Labels.erase.go(S.Steps.of(x), S.Erase.at(S.Row.view(St.st(m), x), U32.is_zero(S.Ref.at(x)), k), k), Th.Names.erase(ks, Mg.Names.get(St.Ctx.N(c), k)), hc,
+    La.erase_go(S.Steps.of(x), c, w, m, ok, x, k, ks, La.labs_of(St.Ctx.N(c), w, x, ks, px, hx), hk, hc))
 
-# the number that comes back is a list of labels: those of ks and one before them, while there are steps
-type Listed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -ks: List<&2, Mg.Name>> is Data:
-  Listed{
-    -w2: Mg.Rows, m2: St.M, t: U32, js: List<&2, Mg.Name>, e: {r == (St.st(m2), t) : S.St & U32}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
-    p: Mg.Labs<St.Ctx.N(c), w2, S.Ref.at(t), js>, tt: {S.Ref.is_closed(t) == True{} : Bool}, ot: St.Older(c, t),
-    q: St.May<m2, {js == ks : List<&2, Mg.Name>}>}
-
+# k is the first label of a new list
 def mk_label(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +x: U32, +ks: List<&2, Mg.Name>, px: Mg.Labs<St.Ctx.N(c), w, S.Ref.at(x), ks>,
-  tx: {S.Ref.is_closed(x) == True{} : Bool}, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, ox: St.Older(c, x)
-) -> Listed<c, w, m, S.Mk(St.st(m), 24, 0, k, x, 0, 0), Con{Mg.Names.get(St.Ctx.N(c), k), ks}>:
-  {==}
+  tx: {S.Ref.is_closed(x) == True{} : Bool}, +hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, ox: St.Older(c, x)
+) -> La.Listed<c, w, m, S.Mk(St.st(m), 24, 0, k, x, 0, 0), Con{Mg.Names.get(St.Ctx.N(c), k), ks}>:
+  La.label(c, w, m, ok, k, x, ks, px, tx, hk, ox)
 
 # The terms that each book has first
 # ----------------------------------
