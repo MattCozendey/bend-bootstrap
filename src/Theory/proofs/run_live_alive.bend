@@ -90,14 +90,6 @@ def Flags.all(G: List<&2, Bool>) -> Bool:
     case Con{b, rest}:
       Bool.and(b, Flags.all(rest))
 
-# d flags that are on
-def Flags.on(d: Nat) -> List<&2, Bool>:
-  match d:
-    case 0n:
-      Nil{}
-    case 1n+p:
-      Con{True{}, Flags.on(p)}
-
 def all.at(G: List<&2, Bool>, i: Nat, h: {Flags.all(G) == True{} : Bool}) -> {Flags.at(G, i) == True{} : Bool}:
   match G i:
     case Nil{} _:
@@ -106,13 +98,6 @@ def all.at(G: List<&2, Bool>, i: Nat, h: {Flags.all(G) == True{} : Bool}) -> {Fl
       K.and.l(b, Flags.all(rest), h)
     case Con{+b, +rest} 1n+j:
       all.at(rest, j, K.and.r(b, Flags.all(rest), h))
-
-def on.all(d: Nat) -> {Flags.all(Flags.on(d)) == True{} : Bool}:
-  match d:
-    case 0n:
-      {==}
-    case 1n+p:
-      on.all(p)
 
 def off.at(G: List<&2, Bool>, i: Nat, j: Nat, n: {Lv.Term.uses.var(Nat.is_eq(i, j)) == 0n : Nat}, h: {Flags.at(G, j) == True{} : Bool}) -> {Flags.at(Flags.off(G, i), j) == True{} : Bool}:
   match G i j:
@@ -247,4 +232,3 @@ def alive_off(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +i: Nat, +
       {==}
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       K.and.i(Term.alive(z0, ds, Flags.off(G, i)), Term.alive(z2, ds, Flags.off(G, i)), alive_off(z0, ds, G, i, add.zero.l(Lv.Term.uses(z0, i), Lv.Term.uses(z2, i), n), K.and.l(Term.alive(z0, ds, G), Term.alive(z2, ds, G), h)), alive_off(z2, ds, G, i, add.zero.r(Lv.Term.uses(z0, i), Lv.Term.uses(z2, i), n), K.and.r(Term.alive(z0, ds, G), Term.alive(z2, ds, G), h)))
-

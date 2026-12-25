@@ -53,9 +53,6 @@ def drop.zero(xs: List<&2, Ev.Arg>) -> {Args.drop(xs, 0n) == xs : List<&2, Ev.Ar
     case Con{_, _}:
       {==}
 
-def bool.of(m: Maybe<&2, Bool>, d: Bool) -> Bool:
-  K.Maybe.or_else(Bool, m, d)
-
 def column.next(-ds: List<&2, Bk.Def>, -b: Bool, -cols: List<&2, Bool>, -p: Bk.Quan, -w: Bk.Term, -xs: List<&2, Ev.Arg>, -i: Nat, -l: Bool, r: Column<ds, cols, xs, i, l>) -> Column<ds, Con{b, cols}, Con{Ev.Arg{p, w}, xs}, 1n+i, l>:
   match r:
     case Column{+q, +x, ed, et, el, cx, vx, lt}:

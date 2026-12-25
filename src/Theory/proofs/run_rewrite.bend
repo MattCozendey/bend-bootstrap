@@ -61,13 +61,6 @@ def Tup.b(t: Bk.Term) -> Bk.Term:
     case _:
       Bk.Term.Rfl{}
 
-def Lab.k(t: Bk.Term) -> List<&2, Word(8n)>:
-  match t:
-    case Bk.Term.Lab{k}:
-      k
-    case _:
-      Nil{}
-
 type RunTup<-ds: List<&2, Bk.Def>, -q: Bk.Quan, -A: Bk.Term, -B: Bk.Term, -u: Bk.Term> is Data:
   RunTup{A2: Bk.Term, B2: Bk.Term, rA: MF.Run<ds, A, A2>, rB: MF.Run<ds, B, B2>, eu: {u == Bk.Term.Tup{q, A2, B2} : Bk.Term}}
 

@@ -225,23 +225,6 @@ def live_val(q: Bk.Quan, -v: Bool, l: {Ev.Quan.live(q) == True{} : Bool}, h: {Bo
     case Bk.Quan.Q2{}:
       h
 
-def two_live(p: Bk.Quan, q: Bk.Quan, e: {Ev.Quan.lives_as(p, q) == True{} : Bool}, l: {Ev.Quan.live(p) == True{} : Bool}) -> {Ev.Quan.live(q) == True{} : Bool}:
-  match p q:
-    case Bk.Quan.Q0{} _:
-      K.ff({Ev.Quan.live(q) == True{} : Bool}, l)
-    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      e
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      e
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      {==}
-
 # a typed value fits its quantity
 def fits(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, p: Bk.Quan, +x: Bk.Term, +A: Bk.Term, pd: TD.TypedD.data(ds, Nil{}, p, A), px: TD.TypedD<ds, Nil{}, x, A>, vx: {Bool.or(Bool.not(Ev.Quan.live(p)), Ev.Eval.vals(ds, x, False{})) == True{} : Bool}) -> {Ev.Quan.fits(p, x) == True{} : Bool}:
   match p:

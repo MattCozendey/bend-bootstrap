@@ -440,28 +440,6 @@ def labels.refl(+a: List<&2, List<&2, Nat>>) -> {Labels.cmp(a, a) == EQ{} : Cmp}
       %Equal.sym(Cmp, Z.Label.cmp(x, x), EQ{}, label.refl(x)) : {Z.Label.then(_, Labels.cmp(xs, xs)) == EQ{} : Cmp}
       labels.refl(xs)
 
-def labels.eq.at(p: Cmp, +x: List<&2, Nat>, -y: List<&2, Nat>, +xs: List<&2, List<&2, Nat>>, -ys: List<&2, List<&2, Nat>>, ep: {Z.Label.cmp(x, y) == p : Cmp}, h: {Z.Label.then(p, Labels.cmp(xs, ys)) == EQ{} : Cmp}, r: @z: {Labels.cmp(xs, ys) == EQ{} : Cmp} -> {xs == ys : List<&2, List<&2, Nat>>}, e: @z: {Z.Label.cmp(x, y) == EQ{} : Cmp} -> {x == y : List<&2, Nat>}) -> {Con{x, xs} == Con{y, ys} : List<&2, List<&2, Nat>>}:
-  match p:
-    case EQ{}:
-      %e(ep) : {Con{x, xs} == Con{_, ys} : List<&2, List<&2, Nat>>}
-      %r(h) : {Con{x, xs} == Con{x, _} : List<&2, List<&2, Nat>>}
-      {==}
-    case LT{}:
-      absurd({Con{x, xs} == Con{y, ys} : List<&2, List<&2, Nat>>}, LT{}, {==}, h)
-    case GT{}:
-      absurd({Con{x, xs} == Con{y, ys} : List<&2, List<&2, Nat>>}, GT{}, {==}, h)
-
-def labels.eq(+a: List<&2, List<&2, Nat>>, +b: List<&2, List<&2, Nat>>, h: {Labels.cmp(a, b) == EQ{} : Cmp}) -> {a == b : List<&2, List<&2, Nat>>}:
-  match a b:
-    case Nil{} Nil{}:
-      {==}
-    case Nil{} Con{+y, +ys}:
-      absurd({Nil{} == Con{y, ys} : List<&2, List<&2, Nat>>}, LT{}, {==}, h)
-    case Con{+x, +xs} Nil{}:
-      absurd({Con{x, xs} == Nil{} : List<&2, List<&2, Nat>>}, GT{}, {==}, h)
-    case Con{+x, +xs} Con{+y, +ys}:
-      labels.eq.at(Z.Label.cmp(x, y), x, y, xs, ys, {==}, h, z => labels.eq(xs, ys, z), z => label.eq(x, y, z))
-
 # Insertion
 # ---------
 
@@ -760,10 +738,6 @@ def le.lt(+a: List<&2, List<&2, Nat>>, +b: List<&2, List<&2, Nat>>, +c: List<&2,
 
 def lt.le(+a: List<&2, List<&2, Nat>>, +b: List<&2, List<&2, Nat>>, +c: List<&2, List<&2, Nat>>, h: Lt(a, b), g: Le(b, c)) -> Lt(a, c):
   is.lt.le(Labels.cmp(Labels.sort(a), Labels.sort(b)), Labels.cmp(Labels.sort(b), Labels.sort(c)), Labels.cmp(Labels.sort(a), Labels.sort(c)), labels.trans(Labels.sort(a), Labels.sort(b), Labels.sort(c)), h, g)
-
-def lt.weak(-a: List<&2, List<&2, Nat>>, -b: List<&2, List<&2, Nat>>, h: Lt(a, b)) -> Le(a, b):
-  %Equal.sym(Cmp, Labels.cmp(Labels.sort(a), Labels.sort(b)), LT{}, h) : {Cmp.is_le(_) == True{} : Bool}
-  {==}
 
 # lists that sort to the same are no larger
 def le.same(-a: List<&2, List<&2, Nat>>, +b: List<&2, List<&2, Nat>>, h: {Labels.sort(a) == Labels.sort(b) : List<&2, List<&2, Nat>>}) -> Le(a, b):

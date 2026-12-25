@@ -226,13 +226,6 @@ def nil.sizes(as: List<&2, Maybe<&2, Nat>>) -> Sizes.le(as, Nil{}):
     case Con{_, _}:
       Unit{}
 
-def sizes.more(as: List<&2, Maybe<&2, Nat>>, +bs: List<&2, Maybe<&2, Nat>>) -> Sizes.le(List.append(&2, Maybe<&2, Nat>, as, bs), as):
-  match as:
-    case Nil{}:
-      nil.sizes(bs)
-    case Con{+a, +as}:
-      (size.refl(a), sizes.more(as, bs))
-
 def then.is_le(o: Cmp, -r: Cmp, h: {o == EQ{} : Cmp}, g: {Cmp.is_le(r) == True{} : Bool}) -> {Cmp.is_le(Z.Label.then(o, r)) == True{} : Bool}:
   %Equal.sym(Cmp, o, EQ{}, h) : {Cmp.is_le(Z.Label.then(_, r)) == True{} : Bool}
   g
