@@ -23,8 +23,8 @@ import ./eval_job.bend as J
 
 def end_two(-c: St.Ctx, -w: Mg.Rows, +m: St.M, -T0: Bk.Term, +t: U32, +T: Bk.Term, -r: S.St, pt: St.Is(c, w, t, T), tt: Sl.Tight(T), q: St.May<m, J.Runs(c, T0, T)>, k: Es.Kept<c, w, m, r>) -> J.Stepped<c, w, m, T0, E.Job.done{r, t}>:
   match k:
-    case Es.Kept{m2, e, ok, el, em, eo}:
-      +la = Es.same_later(w, m, m2, el, em, eo)
+    case Es.Kept{m2, e, ok, el, em, eo, ed}:
+      +la = Es.same_later(w, m, m2, el, em, eo, ed)
       %Equal.sym(S.St, r, St.st(m2), e) : J.Stepped<c, w, m, T0, E.Job.done{_, t}>
       J.Stepped{w, m2, ok, la, J.Jobs.done{t, T, {==}, pt, tt, Sl.may_later(w, m, w, m2, J.Runs(c, T0, T), la, q)}}
 
@@ -32,12 +32,12 @@ def end_own(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, hc: Su.Checks(c), -T0: Bk.Term, +t: U32, +T: Bk.Term, b: Bool, -r: S.St, +pt: St.Is(c, w, t, T), +tt: Sl.Tight(T), q: St.May<m, J.Runs(c, T0, T)>, k: Es.Kept<c, w, m, r>
 ) -> J.Stepped<c, w, m, T0, E.End.own(b, r, t)>:
   match b k:
-    case False{} Es.Kept{m2, e, ok, el, em, eo}:
-      +la = Es.same_later(w, m, m2, el, em, eo)
+    case False{} Es.Kept{m2, e, ok, el, em, eo, ed}:
+      +la = Es.same_later(w, m, m2, el, em, eo, ed)
       %Equal.sym(S.St, r, St.st(m2), e) : J.Stepped<c, w, m, T0, E.Job.done{_, t}>
       J.Stepped{w, m2, ok, la, J.Jobs.done{t, T, {==}, pt, tt, Sl.may_later(w, m, w, m2, J.Runs(c, T0, T), la, q)}}
-    case True{} Es.Kept{+m2, e, +ok, el, em, eo}:
-      +la = Es.same_later(w, m, m2, el, em, eo)
+    case True{} Es.Kept{+m2, e, +ok, el, em, eo, ed}:
+      +la = Es.same_later(w, m, m2, el, em, eo, ed)
       %Equal.sym(S.St, r, St.st(m2), e) : J.Stepped<c, w, m, T0, E.Job.done{E.Weak.keep(_, t, t), t}>
       J.stepped_later(c, w, m, w, m2, T0, E.Job.done{E.Weak.keep(St.st(m2), t, t), t}, la,
         end_two(c, w, m2, T0, t, T, E.Weak.keep(St.st(m2), t, t), pt, tt, Sl.may_later(w, m, w, m2, J.Runs(c, T0, T), la, q),
