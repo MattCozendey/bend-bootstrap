@@ -378,15 +378,15 @@ def first.ok(+t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choic
 
 def worker.ok(i: Fc.Info, +t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +m: Nat, +z: Nat, +lg: Choices()) -> Builds(Dr.Worker.run(i, t, cx, w, With(m, z, lg)), lg, h => Dr.Worker.run(i, t, cx, w, h)):
   match i:
-    case Fc.Info{_, _, _, Some{Fc.Arith{+ts, +d}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith{+ts, +d}}, _}:
       arith.ok(Dr.World.place(w, t), ts, d, cx, Dr.Tpl.count(t), m, z, lg)
-    case Fc.Info{_, _, _, Some{Fc.Arith.word{_}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith.word{_}}, _}:
       first.ok(t, cx, w, m, z, lg)
-    case Fc.Info{_, _, _, Some{Fc.Arith.nat{}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith.nat{}}, _}:
       first.ok(t, cx, w, m, z, lg)
-    case Fc.Info{_, _, _, Some{Fc.Arith.form{_}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith.form{_}}, _}:
       first.ok(t, cx, w, m, z, lg)
-    case Fc.Info{_, _, _, None{}}:
+    case Fc.Info{_, _, _, None{}, _}:
       first.ok(t, cx, w, m, z, lg)
 
 # the first block of a loop

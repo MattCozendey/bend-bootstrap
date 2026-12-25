@@ -471,9 +471,9 @@ def Small.same(d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, ss: Picked) -> Bool:
 # edited, or is new, counts as another one
 def Iface.same(i: Maybe<&2, Bd.Iface>, j: Maybe<&2, Bd.Iface>, small: Unit -> Bool) -> Bool:
   match i j:
-    case Some{Bd.Iface{Fc.Info{ds, w, None{}, None{}}, Nil{}}} Some{Bd.Iface{Fc.Info{es, v, None{}, None{}}, Nil{}}}:
-      Flags.same(ds, es) && Nat.is_eq(w, v)
-    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}}, _}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}}, _}}:
+    case Some{Bd.Iface{Fc.Info{ds, w, None{}, None{}, b}, Nil{}}} Some{Bd.Iface{Fc.Info{es, v, None{}, None{}, c}, Nil{}}}:
+      Flags.same(ds, es) && Nat.is_eq(w, v) && Bool.same(b, c)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, _}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, _}}:
       small(Unit{})
     case None{} None{}:
       True{}

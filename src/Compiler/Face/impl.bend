@@ -82,7 +82,9 @@ type Info is Data:
     # what can go in place of a call
     b: Maybe<&2, Body>,
     # what it does with numbers
-    a: Maybe<&2, Arith>}
+    a: Maybe<&2, Arith>,
+    # for a def with a b: whether it is a chain. For another one: whether it calls itself
+    c: Bool}
 
 # Arguments
 # ---------
@@ -678,21 +680,83 @@ def Def.body(+d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&2, Body>:
       +c = Copy.is(k)
       Body.const(Term.const(v, False{}), u => Body.if(Bool.or(c, Nat.is_lt(0n, Term.left(v, k, Term.limit()))), c, z => code(Bk.Def{k, t, v, o})))
 
+# Chains
+#
+# A chain looks into none of its arguments: it goes straight into a call. When one of the defs
+# that it names is a loop, the work is in that def, and a chain in place of its call saves next
+# to nothing. Then the call stays, so that all calls of the chain share one code.
+
+def Term.is_call(t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Ref{_}:
+      True{}
+    case Bk.Term.App{_, f, _}:
+      Term.is_call(f)
+    case _:
+      False{}
+
+def Term.is_chain(t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.Lam{_, f}:
+      Term.is_chain(f)
+    case Bk.Term.Ann{x, _}:
+      Term.is_chain(x)
+    case Bk.Term.Let{_, _, f}:
+      Term.is_chain(f)
+    case Bk.Term.App{_, f, _}:
+      Term.is_call(f)
+    case _:
+      False{}
+
+# whether a part of t that runs names the def k
+def Term.has(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
+  match t:
+    case Bk.Term.Ref{j}:
+      Nm.Name.same(j, k)
+    case Bk.Term.Ann{x, _}:
+      Term.has(x, k)
+    case Bk.Term.Let{_, v, f}:
+      Term.has(v, k) || Term.has(f, k)
+    case Bk.Term.Min{a, b}:
+      Term.has(a, k) || Term.has(b, k)
+    case Bk.Term.Lam{_, f}:
+      Term.has(f, k)
+    case Bk.Term.App{_, f, x}:
+      Term.has(f, k) || Term.has(x, k)
+    case Bk.Term.Tup{_, a, b}:
+      Term.has(a, k) || Term.has(b, k)
+    case Bk.Term.Prj{h}:
+      Term.has(h, k)
+    case Bk.Term.Mat{_, h, m}:
+      Term.has(h, k) || Term.has(m, k)
+    case Bk.Term.Rwt{e, _, f}:
+      Term.has(e, k) || Term.has(f, k)
+    case _:
+      False{}
+
+# Info.c of the def k with the body v; b: what goes in place of its calls
+def Body.chain(b: Maybe<&2, Body>, v: Bk.Term, k: List<&2, Word(8n)>) -> Bool:
+  match b:
+    case Some{_}:
+      Term.is_chain(v)
+    case None{}:
+      Term.has(v, k)
+
 # Results
 # -------
 
-def Info.of(+ds: List<&2, Bool>, w: Nat, b: Maybe<&2, Body>, a: Maybe<&2, Arith>) -> Info:
-  Info{ds, Nat.min(w, List.length(&2, Bool, ds)), b, a}
+def Info.of(+ds: List<&2, Bool>, w: Nat, +b: Maybe<&2, Body>, a: Maybe<&2, Arith>, v: Bk.Term, k: List<&2, Word(8n)>) -> Info:
+  Info{ds, Nat.min(w, List.length(&2, Bool, ds)), b, a, Body.chain(b, v, k)}
 
 # what is known of the def d. code: its naive code; p: the primitive that it is
 def Def.info(+d: Bk.Def, code: Bk.Def -> Cd.Def, p: Maybe<&2, Pm.Prim>) -> Info:
   match d:
     case Bk.Def{+k, +t, +v, +o}:
-      Info.of(Def.args(Nv.Term.is_fun(v), v), Term.lams(v), Def.body(Bk.Def{k, t, v, o}, code), Maybe.bind(&2, Pm.Prim, Arith, p, q => Arith.of(q)))
+      Info.of(Def.args(Nv.Term.is_fun(v), v), Term.lams(v), Def.body(Bk.Def{k, t, v, o}, code), Maybe.bind(&2, Pm.Prim, Arith, p, q => Arith.of(q)), v, k)
 
 def Info.args(i: Maybe<&2, Info>) -> List<&2, Bool>:
   match i:
-    case Some{Info{ds, _, _, _}}:
+    case Some{Info{ds, _, _, _, _}}:
       ds
     case None{}:
       Nil{}

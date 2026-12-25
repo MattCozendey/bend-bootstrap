@@ -38,9 +38,9 @@ def Told(i: Maybe<&2, Bd.Iface>, -j: Maybe<&2, Fc.Info>) -> Data:
 
 def iface.told(i: Fc.Info, +d: Bk.Def) -> Told(Some{Bd.Iface.of(i, d)}, Some{i}):
   match i:
-    case Fc.Info{_, _, Some{_}, _}:
+    case Fc.Info{_, _, Some{_}, _, _}:
       {==}
-    case Fc.Info{_, _, None{}, _}:
+    case Fc.Info{_, _, None{}, _, _}:
       {==}
 
 # the defs of the list ls, a part of the book ds
@@ -131,7 +131,7 @@ def info.at(i: Maybe<&2, Bd.Iface>, -j: Maybe<&2, Fc.Info>, -x: Fc.Info, t: Told
     case Some{Bd.Iface{_, _}}:
       t
     case None{}:
-      K.none.some(Fc.Info, {j == Some{Fc.Info{Nil{}, 0n, None{}, None{}}} : Maybe<&2, Fc.Info>}, x, Equal.trans(Maybe<&2, Fc.Info>, None{}, j, Some{x}, Equal.sym(Maybe<&2, Fc.Info>, j, None{}, t), g))
+      K.none.some(Fc.Info, {j == Some{Fc.Info{Nil{}, 0n, None{}, None{}, False{}}} : Maybe<&2, Fc.Info>}, x, Equal.trans(Maybe<&2, Fc.Info>, None{}, j, Some{x}, Equal.sym(Maybe<&2, Fc.Info>, j, None{}, t), g))
 
 # the def k of the body v is the one that K finds
 def own.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> {Cd.Def.find(Nv.Book.code(ds), k) == Some{Cf.code(ds, k, v)} : Maybe<&2, Cd.Def>}:
