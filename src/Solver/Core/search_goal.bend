@@ -1,5 +1,6 @@
 import Base
 import ./store.bend as S
+import ./read.bend as R
 import ./check.bend as Ch
 import ./search_kit.bend as K
 
@@ -366,3 +367,16 @@ def Split.body(q: K.Q, x: V, ds: List<&2, V>, ts: List<&2, Made>) -> K.Q & U32:
       K.On(K.Q & U32, K.Q.prj(q, f), q => +h =>
       K.On(K.Q & U32, K.Q.app(q, u, h, v), q => +r =>
       Calls(List.reverse(&2, V, ds), q, r))))
+
+# The goal by itself
+# ------------------
+
+# for all variables vs, the last one first, t: a type with no free variable
+def Goal.whole(vs: List<&2, V>, q: K.Q, +t: U32) -> K.Q & U32:
+  match vs:
+    case Nil{}:
+      (q, t)
+    case Con{V{+v, +a, +u, _, _}, +rest}:
+      K.On(K.Q & U32, K.Q.pick(q, t, v), q => +b =>
+      K.On(K.Q & U32, K.Q.two(q, S.K.ALL(), R.Bound.mask(u, b), a, b, 1), q => +r =>
+      Goal.whole(rest, q, r)))

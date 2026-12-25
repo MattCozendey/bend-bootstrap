@@ -204,6 +204,49 @@ def Hole(kept: B.Kept, k: List<&2, Word(8n)>, steps: U32) -> Tell:
     case B.Kept{q, uses, x, room, top, True{}, at}:
       Hole.named(O.Names.number(x, k), at, q, uses, room, top, steps)
 
+# The goal in work
+# ----------------
+
+def Go.goal(go: Sr.Go) -> Maybe<&2, G.Goal>:
+  match go:
+    case Sr.Go.enter{g, _}:
+      Some{g}
+    case Sr.Go.ways{g, _, _}:
+      Some{g}
+    case Sr.Go.split{g, _, _}:
+      Some{g}
+    case _:
+      None{}
+
+def Goal.written(r: O.Out & Bk.Term, m: Array<U32>, uses: Array<U32>, room: U32, top: U32, at: B.At) -> B.Kept & Maybe<&2, Bk.Term>:
+  match r:
+    case (O.Out{s, ns, inv, nodes}, v):
+      (B.Kept{K.Q{s, m}, uses, O.Names{ns, inv}, room, top, True{}, at}, Body.of(nodes, v))
+
+def Goal.write(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, at: B.At) -> B.Kept & Maybe<&2, Bk.Term>:
+  match r x:
+    case (K.Q{s, m}, t) O.Names{ns, inv}:
+      Goal.written(O.Out.term(4096n, False{}, O.Out{s, ns, inv, O.NODES()}, t), m, uses, room, top, at)
+
+# the steps to write a goal: the search had none left
+def WRITE() -> U32:
+  20000
+
+def Goal.of(g: Maybe<&2, G.Goal>, q: K.Q, uses: Array<U32>, x: O.Names, room: U32, top: U32, at: B.At) -> B.Kept & Maybe<&2, Bk.Term>:
+  match g:
+    case None{}:
+      (B.Kept{q, uses, x, room, top, True{}, at}, None{})
+    case Some{G.Goal{vs, t, _, _}}:
+      Goal.write(G.Goal.whole(vs, K.Q.forget(K.Q.fuel(q, WRITE())), t), uses, x, room, top, at)
+
+# the goal that the last search stopped at, for all its variables
+def Hole.goal(kept: B.Kept) -> B.Kept & Maybe<&2, Bk.Term>:
+  match kept:
+    case B.Kept{q, uses, x, room, top, True{}, B.At.on{k, Sr.Rest{+go, fs, d, t}}}:
+      Goal.of(Go.goal(go), q, uses, x, room, top, B.At.on{k, Sr.Rest{go, fs, d, t}})
+    case kept:
+      (kept, None{})
+
 # One program
 # -----------
 

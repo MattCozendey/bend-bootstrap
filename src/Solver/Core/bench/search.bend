@@ -286,12 +286,18 @@ def Host.first(more: Bool, st: Maybe<List<&2, Bk.Item>>, b: U32, bs: List<&2, Wo
     case False{}:
       Host.make(b, Book.of(Bk.Book.read.done(st)), bs)
 
-# the letter G is 71
-def Host.next(group: Bool, b: U32, ds: List<&2, Bk.Def>, kept: B.Kept, bs: List<&2, Word(8n)>) -> Back:
-  match group:
-    case True{}:
+def Goal.back(r: B.Kept & Maybe<&2, Bk.Term>, ds: List<&2, Bk.Def>) -> Back:
+  (kept, v) = r
+  Back{Body.bytes(v), Host.book{ds, kept}}
+
+# the letters are G 71 and V 86
+def Host.next(group: Bool, goal: Bool, b: U32, ds: List<&2, Bk.Def>, kept: B.Kept, bs: List<&2, Word(8n)>) -> Back:
+  match group goal:
+    case True{} _:
       Host.group(Nums.of(bs), ds, kept)
-    case False{}:
+    case False{} True{}:
+      Goal.back(Pr.Hole.goal(kept), ds)
+    case False{} False{}:
       Host.one(b, ds, kept, C.Num.next(bs))
 
 def Host.run(h: Host, i: List<&2, Word(8n)>) -> Back:
@@ -303,7 +309,7 @@ def Host.run(h: Host, i: List<&2, Word(8n)>) -> Back:
       Host.first(U32.is_eq(b, 66), st, b, bs)
     case Host.book{ds, kept} Con{b, bs}:
       +b = Sd.Byte.to_u32(b)
-      Host.next(U32.is_eq(b, 71), b, ds, kept, bs)
+      Host.next(U32.is_eq(b, 71), U32.is_eq(b, 86), b, ds, kept, bs)
 
 def Live.turn(n: Nat, r: Back) -> Live:
   match n r:
