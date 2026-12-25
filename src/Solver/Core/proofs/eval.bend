@@ -16,6 +16,7 @@ import ./array.bend as Ar
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
+import ./spine.bend as Sp
 
 # The laws of the evaluator
 # =========================
@@ -45,24 +46,3 @@ def def_type(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}
 ) -> Typing<c, w, m, Mg.Names.get(St.Ctx.N(c), k), E.Def.type(St.st(m), k)>:
   {==}
-
-# Calls
-# -----
-
-# the numbers xs stand for the arguments ys
-type Args.Is<-c: St.Ctx, -w: Mg.Rows, -xs: E.Args, -ys: List<&2, Call>> is Data:
-  Args.Is.nil{e: {xs == E.Args.nil{} : E.Args}, h: {ys == Nil{} : List<&2, Call>}}
-  Args.Is.arg{
-    q: U32, x: U32, rest: E.Args, X: Bk.Term, more: List<&2, Call>, e: {xs == E.Args.arg{q, x, rest} : E.Args},
-    px: St.Is(c, w, x, X), tx: Sl.Tight(X), hq: {S.Mask.keep(q) == q : U32}, p: Args.Is<c, w, rest, more>, h: {ys == Con{Call{Mg.Quan.of(q), X}, more} : List<&2, Call>}}
-
-type Call is Data:
-  Call{q: Bk.Quan, x: Bk.Term}
-
-# the calls of T on ys, the first one inside
-def Calls(ys: List<&2, Call>, T: Bk.Term) -> Bk.Term:
-  match ys:
-    case Nil{}:
-      T
-    case Con{Call{q, x}, rest}:
-      Calls(rest, Bk.Term.App{q, T, x})
