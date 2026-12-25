@@ -645,6 +645,22 @@ def Val.write(v: Val, +n: Nat, +i: Nat, +x: Val) -> Maybe<&2, Val>:
     case _:
       None{}
 
+def Val.if(x: Maybe<&2, Val>, y: Maybe<&2, Val>) -> Maybe<&2, Val>:
+  match x:
+    case Some{_}:
+      y
+    case None{}:
+      None{}
+
+# f on the element x & (n - 1) of the array v, whose size is n; none when there is no such element
+def Val.wrap(n: Maybe<&2, Val>, v: Val, x: U32, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Val>:
+  match n:
+    case Some{Val.u32{+u}}:
+      +i = U32.to_nat(U32.and(x, U32.sub(u, 1)))
+      Val.if(Val.look(v, U32.to_nat(u), i), f(U32.to_nat(u), i))
+    case _:
+      None{}
+
 # f on the U32s n and i
 def Val.two_u32(n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
   match n i:
@@ -652,6 +668,49 @@ def Val.two_u32(n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Ma
       Some{f(U32.to_nat(x), U32.to_nat(y))}
     case _ _:
       None{}
+
+# whether the atom is no value: then an index goes to the size of its array
+def Atom.is_nil(a: Atom) -> Bool:
+  match a:
+    case Atom.imm{Val.nil{}}:
+      True{}
+    case _:
+      False{}
+
+# f on the element i & (n - 1) of the array v, whose size is n. No array has no element, for any i
+def Val.near(n: Maybe<&2, Val>, v: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
+  match n:
+    case Some{m}:
+      match i:
+        case Val.u32{y}:
+          Some{Val.wrap(Some{m}, v, y, f)}
+        case _:
+          None{}
+    case None{}:
+      Some{None{}}
+
+# f on the U32s n and i of the array v, or on the size of v and i when near is True
+def Val.index(near: Bool, +v: Val, n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
+  match near:
+    case False{}:
+      Val.two_u32(n, i, f)
+    case True{}:
+      Val.near(Val.size(v), v, i, f)
+
+def Found.is_none(m: Maybe<&2, Maybe<&2, Val>>) -> Bool:
+  match m:
+    case Some{None{}}:
+      True{}
+    case _:
+      False{}
+
+# whether the array v has no element at the index i that goes to its size
+def Val.skips(near: Bool, +v: Val, i: Maybe<&2, Val>) -> Bool:
+  match near i:
+    case True{} Some{y}:
+      Found.is_none(Val.near(Val.size(v), v, y, n0 => i0 => Val.look(v, n0, i0)))
+    case _ _:
+      False{}
 
 # Values as what they are
 # -----------------------
@@ -748,8 +807,8 @@ def State.is_fine(s: State) -> Bool:
           Atom.is_term(e, a)
         case Code.at{a, _, _, _, _}:
           Atom.is_term(e, a)
-        case Code.put{a, _, _, x, _, _}:
-          Atom.is_term(e, a) && Atom.is_term(e, x)
+        case Code.put{+a, n, +i, x, _, _}:
+          Atom.is_term(e, a) && (Atom.is_term(e, x) || Val.skips(Atom.is_nil(n), Maybe.default(&2, Val, Atom.val(e, a), Val.nil{}), Atom.val(e, i)))
         case Code.ret{a}:
           Ret.is_fine(e, a, fs)
         case Code.eval{a}:
@@ -1044,10 +1103,10 @@ def State.step.of(+bs: List<&2, Block>, s: State) -> Step:
           Step.with2(Atom.val(e, a), Atom.val(e, b), x => y => Step.test(Rel.run(r, x, y), h, m, e, fs))
         case Code.len{a, h, m}:
           Step.with(Atom.val(e, a), v => Step.found(Val.size(v), h, m, e, fs))
-        case Code.at{a, n, i, h, m}:
-          Step.with(Atom.val(e, a), v => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.two_u32(y, z, n0 => i0 => Val.look(v, n0, i0)), h, m, e, fs)))
-        case Code.put{a, n, i, x, h, m}:
-          Step.with2(Atom.val(e, a), Atom.val(e, x), v => w => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.two_u32(y, z, n0 => i0 => Val.write(v, n0, i0, w)), h, m, e, fs)))
+        case Code.at{a, +n, i, h, m}:
+          Step.with(Atom.val(e, a), +v => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.index(Atom.is_nil(n), v, y, z, n0 => i0 => Val.look(v, n0, i0)), h, m, e, fs)))
+        case Code.put{a, +n, i, x, h, m}:
+          Step.with2(Atom.val(e, a), Atom.val(e, x), +v => w => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.index(Atom.is_nil(n), v, y, z, n0 => i0 => Val.write(v, n0, i0, w)), h, m, e, fs)))
         case Code.ret{a}:
           Step.with(Atom.val(e, a), v => Step.ret(bs, v, fs))
         case Code.eval{a}:
@@ -1115,10 +1174,10 @@ def Split.room() -> Nat:
   32n
 
 # the words that the runtime may take for Code.put: a cell of 2 words for each half on the way down,
-# at most 31 of them, and one on the way back; the cell of a leaf, and 8 words for a new version of
-# a flat array
+# at most 31 of them, and one on the way back; the cell of a leaf, 8 words for a new version of
+# a flat array, and 8 for the old element
 def Put.room() -> Nat:
-  136n
+  144n
 
 # the words of the cell that the runtime may make for an element of a flat array
 def Row.room() -> Nat:

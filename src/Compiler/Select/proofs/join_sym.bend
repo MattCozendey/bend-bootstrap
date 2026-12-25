@@ -388,7 +388,7 @@ def nth(as: List<&2, Fl.Atom>, +e: Fl.Val, bs: List<&2, Fl.Atom>, +g: Fl.Val, i:
       {==}
     case Con{+a, +as1} Con{+b, +bs1} 0n:
       (p, _) = h
-      p
+      E.held.of(a, e, b, g, p)
     case Con{+a, +as1} Con{+b, +bs1} 1n+(+j):
       (_, q) = h
       nth(as1, e, bs1, g, j, q)
@@ -396,6 +396,25 @@ def nth(as: List<&2, Fl.Atom>, +e: Fl.Val, bs: List<&2, Fl.Atom>, +g: Fl.Val, i:
       Empty.absurd(E.Hold(Fl.Atom.val(e, Sl.Atoms.nth(Nil{}, j)), g, Sl.Atoms.nth(Con{b, bs1}, j)), h)
     case Con{+a, +as1} Nil{} +j:
       Empty.absurd(E.Hold(Fl.Atom.val(e, Sl.Atoms.nth(Con{a, as1}, j)), g, Sl.Atoms.nth(Nil{}, j)), h)
+
+# the second atom, which holds the size of an array
+def nth.kept(-e: Fl.Val, -g: Fl.Val, as: List<&2, Fl.Atom>, bs: List<&2, Fl.Atom>, i: Nat, h: E.Vals(as, e, bs, g)) -> E.Kept(Sl.Atoms.nth(as, i), Sl.Atoms.nth(bs, i)):
+  match as bs i:
+    case Nil{} Nil{} 0n:
+      {==}
+    case Nil{} Nil{} 1n+_:
+      {==}
+    case Con{+a, +as1} Con{+b, +bs1} 0n:
+      match h:
+        case Tuple{Tuple{_, k}, _}:
+          k
+    case Con{+a, +as1} Con{+b, +bs1} 1n+(+j):
+      (_, q) = h
+      nth.kept(e, g, as1, bs1, j, q)
+    case Nil{} Con{+b, +bs1} +j:
+      Empty.absurd(E.Kept(Sl.Atoms.nth(Nil{}, j), Sl.Atoms.nth(Con{b, bs1}, j)), h)
+    case Con{+a, +as1} Nil{} +j:
+      Empty.absurd(E.Kept(Sl.Atoms.nth(Con{a, as1}, j), Sl.Atoms.nth(Nil{}, j)), h)
 
 def two.hold(a: Maybe<&2, Fl.Val>, b: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val -> Maybe<&2, Fl.Val>, +g: Fl.Val, +b0: Fl.Atom, +b1: Fl.Atom, +v: Fl.Val, h0: E.Hold(a, g, b0), h1: E.Hold(b, g, b1),
   r: {Maybe.bind(&2, Fl.Val, Fl.Val, a, x => Maybe.bind(&2, Fl.Val, Fl.Val, b, y => f(x, y))) == Some{v} : E.Mv()}) -> {Fl.Atom.val2(g, b0, b1, f) == Some{v} : E.Mv()}:

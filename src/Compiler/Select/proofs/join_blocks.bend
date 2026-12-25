@@ -72,7 +72,7 @@ def start.shut(st: Bls(), +u: Nat, +n: T(Fs.Blocks.are_of(st, Nt.Home.rt{}, u)))
     case Con{Fl.Block{Nt.Fn.rt{_}, _, _, _}, _}:
       {==}
 
-def start.same(+st: Bls(), +u: Nat, n: T(Fs.Blocks.are_of(st, Nt.Home.rt{}, u))) -> {st == Sl.Home.blocks(st) : Bls()}:
+def start.same(+st: Bls(), +u: Nat, n: T(Fs.Blocks.are_of(st, Nt.Home.rt{}, u))) -> {st == Sl.Home.joined(st) : Bls()}:
   %Equal.sym(Bool, Sl.Blocks.are_open(st), False{}, start.shut(st, u, n)) : {st == Sl.Open.blocks(_, st) : Bls()}
   {==}
 
@@ -164,7 +164,7 @@ def open.if(o: Bool, +bs: Bls(), +p: Fs.Prog, +h: Nt.Home, +n: T(Fs.Blocks.are_o
     case False{}:
       each.refl(bs, p)
 
-def home.each(+bs: Bls(), +p: Fs.Prog, +h: Nt.Home, n: T(Fs.Blocks.are_of(bs, h, 0n)), i: J.In(p, h, bs)) -> Each(p, bs, Sl.Home.blocks(bs)):
+def home.each(+bs: Bls(), +p: Fs.Prog, +h: Nt.Home, n: T(Fs.Blocks.are_of(bs, h, 0n)), i: J.In(p, h, bs)) -> Each(p, bs, Sl.Home.joined(bs)):
   open.if(Sl.Blocks.are_open(bs), bs, p, h, n, {==}, i)
 
 def named.rest(+h: Nt.Home, +bs: Bls(), +rest: Pts(), n: T(Fs.Parts.are_named(Con{Fs.Part{h, bs}, rest}))) -> T(Fs.Parts.are_named(rest)):
@@ -185,25 +185,25 @@ def named.rt(+h: Nt.Home, +bs: Bls(), +rest: Pts(), n: T(Fs.Parts.are_named(Con{
 def named.new(+h: Nt.Home, +bs: Bls(), +rest: Pts(), n: T(Fs.Parts.are_named(Con{Fs.Part{h, bs}, rest}))) -> {Fs.Parts.has(rest, h) == False{} : Bool}:
   P.not.false(Fs.Parts.has(rest, h), K.and.r(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})), Bool.not(Fs.Parts.has(rest, h)), named.two(h, bs, rest, n)))
 
-def parts.each(ps: Pts(), +st: Bls(), +n: T(Fs.Parts.are_named(ps))) -> Each(Fs.Prog{st, ps}, Fs.Parts.blocks(ps), Fs.Parts.blocks(J.Parts.join(ps))):
+def parts.each(ps: Pts(), +st: Bls(), +n: T(Fs.Parts.are_named(ps))) -> Each(Fs.Prog{st, ps}, Fs.Parts.blocks(ps), Fs.Parts.blocks(J.Parts.mid(ps))):
   match ps:
     case Nil{}:
       Unit{}
     case Con{Fs.Part{+h, +bs}, +rest}:
-      each.app(bs, Sl.Home.blocks(bs), Fs.Parts.blocks(rest), Fs.Parts.blocks(J.Parts.join(rest)), Fs.Prog{st, Con{Fs.Part{h, bs}, rest}},
+      each.app(bs, Sl.Home.joined(bs), Fs.Parts.blocks(rest), Fs.Parts.blocks(J.Parts.mid(rest)), Fs.Prog{st, Con{Fs.Part{h, bs}, rest}},
         home.each(bs, Fs.Prog{st, Con{Fs.Part{h, bs}, rest}}, h, named.of(h, bs, rest, n), Inl{({==}, {==})}),
-        each.more(Fs.Parts.blocks(rest), Fs.Parts.blocks(J.Parts.join(rest)), st, Fs.Part{h, bs}, rest, parts.each(rest, st, named.rest(h, bs, rest, n))))
+        each.more(Fs.Parts.blocks(rest), Fs.Parts.blocks(J.Parts.mid(rest)), st, Fs.Part{h, bs}, rest, parts.each(rest, st, named.rest(h, bs, rest, n))))
 
 # all blocks of a program
-def whole(+st: Bls(), +ps: Pts(), +n: T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())), m: T(Fs.Parts.are_named(ps))) -> Each(Fs.Prog{st, ps}, J.Raw(Fs.Prog{st, ps}), J.New(Fs.Prog{st, ps})):
+def whole(+st: Bls(), +ps: Pts(), +n: T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())), m: T(Fs.Parts.are_named(ps))) -> Each(Fs.Prog{st, ps}, J.Raw(Fs.Prog{st, ps}), J.Mid(Fs.Prog{st, ps})):
   +p = {Fs.Prog{st, ps} : Fs.Prog}
   +a = List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps))
-  +b = List.append(&2, Fl.Block, Sl.Home.blocks(st), Fs.Parts.blocks(J.Parts.join(ps)))
+  +b = List.append(&2, Fl.Block, Sl.Home.joined(st), Fs.Parts.blocks(J.Parts.mid(ps)))
   +l = {Con{Fl.Rt.thunk(), Nil{}} : Bls()}
   each.app(Fl.Rt.blocks(), Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), a}), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), b}), p, each.refl(Fl.Rt.blocks(), p),
     each.app(Fl.Rt.lists(), Fl.Rt.lists(), Con{Fl.Rt.thunk(), a}, Con{Fl.Rt.thunk(), b}, p, each.refl(Fl.Rt.lists(), p),
       each.app(l, l, a, b, p, each.refl(l, p),
-        each.app(st, Sl.Home.blocks(st), Fs.Parts.blocks(ps), Fs.Parts.blocks(J.Parts.join(ps)), p, (%start.same(st, Fs.Prog.start(), n) : Each(p, st, _); each.refl(st, p)), parts.each(ps, st, m)))))
+        each.app(st, Sl.Home.joined(st), Fs.Parts.blocks(ps), Fs.Parts.blocks(J.Parts.mid(ps)), p, (%start.same(st, Fs.Prog.start(), n) : Each(p, st, _); each.refl(st, p)), parts.each(ps, st, m)))))
 
 # Finding
 # -------
@@ -263,9 +263,9 @@ def ok.first(+st: Bls(), +ps: Pts(), +bs: Bls(), ok: T(Fs.Prog.is_ok.of(st, ps, 
 def ok.all(+st: Bls(), +ps: Pts(), +bs: Bls(), ok: T(Fs.Prog.is_ok.of(st, ps, bs))) -> T(Ok.all(st, ps, bs)):
   K.and.r(Bool.and(Ok.names(st, ps), Ok.first(bs)), Ok.all(st, ps, bs), ok)
 
-def same(+st: Bls(), +ps: Pts(), +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +f: Nt.Fn) -> J.Pairs(Fs.Prog{st, ps}, Fl.Block.find(J.Raw(Fs.Prog{st, ps}), f), Fl.Block.find(J.New(Fs.Prog{st, ps}), f)):
+def same(+st: Bls(), +ps: Pts(), +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +f: Nt.Fn) -> J.Pairs(Fs.Prog{st, ps}, Fl.Block.find(J.Raw(Fs.Prog{st, ps}), f), Fl.Block.find(J.Mid(Fs.Prog{st, ps}), f)):
   +p0 = {Fs.Prog{st, ps} : Fs.Prog}
-  pairs(J.Raw(p0), J.New(p0), p0, f, whole(st, ps, ok.start(st, ps, J.Raw(p0), ok), ok.parts(st, ps, J.Raw(p0), ok)))
+  pairs(J.Raw(p0), J.Mid(p0), p0, f, whole(st, ps, ok.start(st, ps, J.Raw(p0), ok), ok.parts(st, ps, J.Raw(p0), ok)))
 
 def J.a_joined_block_is_the_block(p, ok, f):
   match p:

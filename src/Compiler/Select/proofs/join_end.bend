@@ -83,8 +83,8 @@ def enter.of(a: Mb(), b: Mb(), +p: Fs.Prog, +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, 
     case None{} Some{+y}:
       Empty.absurd(Rn.R(p, Fl.Step.enter(None{}, w, vs, F), Fl.Step.enter(Some{y}, w, vs, F)), h)
 
-def enter(+p: Fs.Prog, +ok: Ok(p), +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.enter(Fl.Block.find(Js.Raw(p), f), w, vs, F), Fl.Step.enter(Fl.Block.find(Js.New(p), f), w, vs, F)):
-  enter.of(Fl.Block.find(Js.Raw(p), f), Fl.Block.find(Js.New(p), f), p, f, w, vs, F, {==}, Js.a_joined_block_is_the_block(p, ok, f))
+def enter(+p: Fs.Prog, +ok: Ok(p), +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.enter(Fl.Block.find(Js.Raw(p), f), w, vs, F), Fl.Step.enter(Fl.Block.find(Js.Mid(p), f), w, vs, F)):
+  enter.of(Fl.Block.find(Js.Raw(p), f), Fl.Block.find(Js.Mid(p), f), p, f, w, vs, F, {==}, Js.a_joined_block_is_the_block(p, ok, f))
 
 def app.if(z: Bool, z2: Bool, +p: Fs.Prog, +h: Nt.Home, +all: Rn.Bs(), +g: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +vs: Fl.Val, +F: Y.Frs(), e: {Nat.is_eq(n, Fl.Val.length(vs)) == z2 : Bool}, i: Js.In(p, h, all),
   +f: {Fl.Block.find(Js.Raw(p), g) == Some{Fl.Block{g, w, n, c}} : Mb()}) -> Rn.R(p, Fl.Step.app.if(z, z2, c, vs, F), Fl.Step.app.if(z, z2, Rn.Block.joined(h, all, g, w, n, c), vs, F)):
@@ -136,21 +136,21 @@ def app.of(a: Mb(), b: Mb(), +p: Fs.Prog, +f: Nt.Fn, +d: Bool, +vs: Fl.Val, +F: 
 # Steps
 # -----
 
-def ret(F: Y.Frs(), +p: Fs.Prog, +ok: Ok(p), +v: Fl.Val) -> Rn.R(p, Fl.Step.ret(Js.Raw(p), v, F), Fl.Step.ret(Js.New(p), v, F)):
+def ret(F: Y.Frs(), +p: Fs.Prog, +ok: Ok(p), +v: Fl.Val) -> Rn.R(p, Fl.Step.ret(Js.Raw(p), v, F), Fl.Step.ret(Js.Mid(p), v, F)):
   match F:
     case Nil{}:
       Inl{{==}}
     case Con{Fl.Frame{+f, +vs}, +rest}:
       enter(p, ok, f, Fl.Way.frame{}, Fl.Val.con{v, vs}, rest)
 
-def two(t: Maybe<&2, Fl.Two>, +p: Fs.Prog, +ok: Ok(p), +v: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.eval.two(Js.Raw(p), t, v, F), Fl.Step.eval.two(Js.New(p), t, v, F)):
+def two(t: Maybe<&2, Fl.Two>, +p: Fs.Prog, +ok: Ok(p), +v: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.eval.two(Js.Raw(p), t, v, F), Fl.Step.eval.two(Js.Mid(p), t, v, F)):
   match t:
     case None{}:
       ret(F, p, ok, v)
     case Some{Fl.Two{+q, +a, +b}}:
       Inl{{==}}
 
-def eval.if(z: Bool, v: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.eval.if(z, Js.Raw(p), v, F), Fl.Step.eval.if(z, Js.New(p), v, F)):
+def eval.if(z: Bool, v: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.eval.if(z, Js.Raw(p), v, F), Fl.Step.eval.if(z, Js.Mid(p), v, F)):
   match z v:
     case True{} +v0:
       ret(F, p, ok, v0)
@@ -181,10 +181,10 @@ def eval.if(z: Bool, v: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p,
     case False{} Fl.Val.con{+a1, +a2}:
       two(Fl.Val.two(Fl.Val.con{a1, a2}), p, ok, Fl.Val.con{a1, a2}, F)
 
-def app(f: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +d: Bool, +x: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.app(Js.Raw(p), d, f, x, F), Fl.Step.app(Js.New(p), d, f, x, F)):
+def app(f: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +d: Bool, +x: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.app(Js.Raw(p), d, f, x, F), Fl.Step.app(Js.Mid(p), d, f, x, F)):
   match f:
     case Fl.Val.fun{+g, +vs}:
-      app.of(Fl.Block.find(Js.Raw(p), g), Fl.Block.find(Js.New(p), g), p, g, d, Fl.Val.con{x, vs}, F, {==}, Js.a_joined_block_is_the_block(p, ok, g))
+      app.of(Fl.Block.find(Js.Raw(p), g), Fl.Block.find(Js.Mid(p), g), p, g, d, Fl.Val.con{x, vs}, F, {==}, Js.a_joined_block_is_the_block(p, ok, g))
     case Fl.Val.lab{_}:
       Inl{{==}}
     case Fl.Val.rfl{}:
@@ -210,7 +210,7 @@ def app(f: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +d: Bool, +x: Fl.Val, +F: Y.Frs()) -
     case Fl.Val.con{_, _}:
       Inl{{==}}
 
-def apply.if(z: Bool, t: Bool, +p: Fs.Prog, +ok: Ok(p), +f: Fl.Val, +x: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.apply.if(z, t, Js.Raw(p), f, x, F), Fl.Step.apply.if(z, t, Js.New(p), f, x, F)):
+def apply.if(z: Bool, t: Bool, +p: Fs.Prog, +ok: Ok(p), +f: Fl.Val, +x: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.apply.if(z, t, Js.Raw(p), f, x, F), Fl.Step.apply.if(z, t, Js.Mid(p), f, x, F)):
   match z t:
     case True{} +t0:
       app(f, p, ok, True{}, x, F)
@@ -219,7 +219,7 @@ def apply.if(z: Bool, t: Bool, +p: Fs.Prog, +ok: Ok(p), +f: Fl.Val, +x: Fl.Val, 
     case False{} True{}:
       Inl{{==}}
 
-def min.of(m: Maybe<Bk.Term>, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.min.of(m, Js.Raw(p), F), Fl.Step.min.of(m, Js.New(p), F)):
+def min.of(m: Maybe<Bk.Term>, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.min.of(m, Js.Raw(p), F), Fl.Step.min.of(m, Js.Mid(p), F)):
   match m:
     case Some{Bk.Term.Lab{+k}}:
       ret(F, p, ok, Fl.Val.lab{k})
@@ -262,10 +262,10 @@ def min.of(m: Maybe<Bk.Term>, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, F
     case Some{Bk.Term.Rwt{_, _, _}}:
       Inl{{==}}
 
-def eval(+p: Fs.Prog, +ok: Ok(p), +v: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.eval(Js.Raw(p), v, F), Fl.Step.eval(Js.New(p), v, F)):
+def eval(+p: Fs.Prog, +ok: Ok(p), +v: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.eval(Js.Raw(p), v, F), Fl.Step.eval(Js.Mid(p), v, F)):
   eval.if(Fl.Val.is_data(v), v, p, ok, F)
 
-def apply(xs: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +t: Bool, +f: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.apply(Js.Raw(p), t, f, xs, F), Fl.Step.apply(Js.New(p), t, f, xs, F)):
+def apply(xs: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +t: Bool, +f: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.apply(Js.Raw(p), t, f, xs, F), Fl.Step.apply(Js.Mid(p), t, f, xs, F)):
   match xs:
     case Fl.Val.nil{}:
       ret(F, p, ok, f)
@@ -342,7 +342,7 @@ def apply(xs: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +t: Bool, +f: Fl.Val, +F: Y.Frs()
     case Fl.Val.exp{_, _}:
       Inl{{==}}
 
-def min(a: Fl.Val, b: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.min(a, b, Js.Raw(p), F), Fl.Step.min(a, b, Js.New(p), F)):
+def min(a: Fl.Val, b: Fl.Val, +p: Fs.Prog, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.min(a, b, Js.Raw(p), F), Fl.Step.min(a, b, Js.Mid(p), F)):
   match a b:
     case Fl.Val.lab{+i} Fl.Val.lab{+j}:
       min.of(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), p, ok, F)
