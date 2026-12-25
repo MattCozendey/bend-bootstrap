@@ -2,6 +2,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/shared/wasm/numop.bend as NO
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/subst.bend as Sb
 import ../../../Theory/proofs/free.bend as Fr
@@ -13,6 +14,7 @@ import ../eval.bend as E
 import ../check.bend as Ch
 import ./meaning.bend as Mg
 import ./state.bend as St
+import ./array.bend as Ar
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ./eval.bend as El
@@ -65,3 +67,26 @@ def cx_value(
 def low_inst(+l: Nat, +K0: Bk.Term, +X0: Bk.Term, +Z: Bk.Term, e: {Ev.Term.inst(K0, X0) == Ev.Term.inst(K0, Z) : Bk.Term}, hK: FT.Below(l, K0), hZ: FT.Below(l, Z)) -> FT.Below(l, Ev.Term.inst(K0, X0)):
   %Equal.sym(Bk.Term, Ev.Term.inst(K0, X0), Ev.Term.inst(K0, Z), e) : FT.Below(l, _)
   Fr.below_inst(K0, Z, l, hK, hZ)
+
+# A let's variable
+# ----------------
+
+def is_nil(+x: U32, h: {U32.is_zero(x) == True{} : Bool}) -> {x == 0 : U32}:
+  NO.eq.of(x, 0, h)
+
+# no step is left: there is no new row
+def flt_dead(+m: St.M, +l: U32, +a: U32, e: {U32.is_zero(St.M.left(m)) == True{} : Bool}) -> {S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0) == (St.st(m), S.RFL()) : S.St & U32}:
+  match m:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +v}:
+      %Equal.sym(U32, left, 0, is_nil(left, e)) : {S.Mk(S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, _, St.wo(v)}, S.K.FLT(), 0, l, a, 0, 0) == (S.St{Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, _, St.wo(v)}, S.RFL()) : S.St & U32}
+      {==}
+
+def flt(
+  -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +A: Bk.Term,
+  hl: {U32.is_lt(l, 16777216) == True{} : Bool}, pa: St.Is(c, w, a, A), ta: Sl.Tight(A), ba: St.May<m, FT.Below(U32.to_nat(l), A)>
+) -> Sl.made(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A):
+  match ba:
+    case St.May.yes{b}:
+      Sl.mk_flt(c, w, m, ok, l, a, A, hl, pa, ta, b, Cd.older(c, hc, a))
+    case St.May.dead{+e}:
+      St.Ran{w, m, S.RFL(), Bk.Term.Rfl{}, flt_dead(m, l, a, e), ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), Cd.older(c, hc, S.RFL()), Sl.Made.rfl{{==}}, St.May.dead{e}}
