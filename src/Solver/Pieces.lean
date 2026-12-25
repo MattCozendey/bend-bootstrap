@@ -60,10 +60,32 @@ end Pieces
 def pieces (bk : Book) : List (Task ByteArray) :=
   Task.spawn (fun _ => Pieces.tok .empty 11) :: bk.defs.reverse.map fun d => Task.spawn fun _ => Pieces.defn d
 
+-- whether two pieces are the same (same_eq). sameTo: up to the place n
+def Pieces.sameTo (a b : ByteArray) : (n : Nat) → n ≤ a.size → n ≤ b.size → Bool
+  | 0, _, _ => true
+  | n + 1, ha, hb => a[n] == b[n] && sameTo a b n (by omega) (by omega)
+
+def Pieces.same (a b : ByteArray) : Bool :=
+  if h : a.size = b.size then sameTo a b a.size (Nat.le_refl _) (Nat.le_of_eq h) else false
+
 -- Facts
 -- -----
 
 namespace Pieces
+
+theorem sameTo_eq {a b : ByteArray} : ∀ {n ha hb}, sameTo a b n ha hb = true → ∀ i (h : i < n), a[i] = b[i]
+  | n + 1, _, _, h, i, hi => by
+    simp only [sameTo, Bool.and_eq_true, beq_iff_eq] at h
+    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
+    · exact sameTo_eq h.2 i hi
+    · exact h.1
+
+theorem same_eq (h : same a b = true) : a = b := by
+  unfold same at h
+  split at h
+  · rename_i hs
+    exact ByteArray.ext_getElem hs fun i hi _ => sameTo_eq h i hi
+  · cases h
 
 theorem tok_eq : (tok bs t a).data.toList = bs.data.toList ++ [t, a] := by
   simp [tok, ByteArray.push]

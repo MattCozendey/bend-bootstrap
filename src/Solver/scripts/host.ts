@@ -1,7 +1,9 @@
 // The host of the solver's program src/Solver/Core/serve.bend: asks it for each def of a book, and writes down
 // what each session was sent and what it replied. Judge.lean starts it, and says yes or no from that log.
 //
-//   [THREADS=n] [STRICT=1] bun src/Solver/scripts/host.ts <serve.wasm> <book bytes> <names> <log>
+//   [THREADS=n] [STRICT=1] bun src/Solver/scripts/host.ts <serve.wasm> <BOOK.bendtt> <book bytes> <log>
+//
+// It writes the bytes of the book itself (bytes.ts), and sends them while it still does.
 //
 // Each session holds the whole book and checks a share of the defs, the next free BLOCK of them at a time.
 // The threads after the first one go on from a snapshot of the session that read the book
@@ -26,6 +28,7 @@ import { availableParallelism } from "node:os";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { type Session, getSession, getSnapshot, getTurn } from "../../Session/host.ts";
 import { getArgs } from "../../Shared/shared.ts";
+import { getHeads, getWritten, writeBook, type Writing } from "./bytes.ts";
 
 // types
 
@@ -45,7 +48,7 @@ type Task = {
   readonly wasm: string;
   readonly log: string;
   readonly bytes: string;
-  readonly defs: number;
+  readonly written: SharedArrayBuffer;
   readonly rooms: Rooms;
   readonly copy: Copy | undefined;
   readonly next: SharedArrayBuffer;
@@ -71,10 +74,10 @@ const BLOCK = 16;
 const PROBES = 4;
 const STATUS_MS = 30_000;
 const MIB = 2 ** 20;
-// the store has 2^LEAST to 2^MOST terms, and one for each BYTES_OF_TERM bytes of the book: our own has one
-// term in 89 bytes, and the check of a def takes as many steps as there is room for more terms
+// the store has 2^LEAST to 2^MOST terms, and one for each BYTES_OF_TERM bytes of the text: our own has one
+// term in 47 bytes, and the check of a def takes as many steps as there is room for more terms
 const [LEAST, MOST] = [16, 24];
-const BYTES_OF_TERM = 64;
+const BYTES_OF_TERM = 34;
 // the store has a row for each different end of a name. Those of the defs are most of them, 96 % in our own book
 const ROWS_OF_END = 1.1;
 // about what a session takes: 1,105 MiB with 2^23 terms, 665 with 2^22, 201 with 2^18
@@ -126,30 +129,37 @@ const getAnswer = (session: Session, { from, count }: Block, write: (line: strin
   return reply.toString("latin1", HEAD, HEAD + count);
 };
 
-// sends the whole book, of so many defs, to a new session with such a store. write takes each line of the log
-const getLoaded = (module: WebAssembly.Module, bytes: string, count: number, { rows, names, ends }: Rooms, write: (line: string) => void): Loaded => {
+// sends the whole book to a new session with such a store. write takes each line of the log
+const getLoaded = (module: WebAssembly.Module, bytes: string, written: SharedArrayBuffer, { rows, names, ends }: Rooms, write: (line: string) => void): Loaded => {
   const session = getSession(module);
   const numbers = [rows, rows - 1, names, ends];
   write(`I ${numbers.join(" ")}\n`);
   getTurn(session, getCommand("I", numbers));
-  const file = openSync(bytes, "r");
   const piece = 2 ** Math.min(MOST_PIECE, rows - 1);
   const command = Buffer.alloc(1 + piece, "B");
-  let isRead = false;
-  for (let at = 0, size = readSync(file, command, 1, piece, null); size > 0; size = readSync(file, command, 1, piece, null)) {
+  const getSize = (at: number): number => Math.min(piece, getWritten(written, at + piece) - at);
+  let size = getSize(0);
+  const file = openSync(bytes, "r");
+  let reply = Buffer.alloc(0);
+  for (let at = 0; size > 0; size = getSize(at)) {
+    if (readSync(file, command, 1, size, at) !== size) throw Error(`no ${size} bytes at ${at} of ${bytes}`);
     write(`B ${at} ${size}\n`);
-    isRead = getTurn(session, command.subarray(0, 1 + size))[0] === "O".charCodeAt(0);
+    reply = Buffer.from(getTurn(session, command.subarray(0, 1 + size)));
     at += size;
   }
   closeSync(file);
-  const probes = Array.from({ length: Math.min(PROBES, count) }, (_, i) => Math.floor(((i + 1) * count) / PROBES) - 1).filter((place) => place >= 0);
+  // O and the count of the defs, when the book is whole
+  const isRead = reply[0] === "O".charCodeAt(0);
+  const count = isRead ? reply.readUInt32BE(1) : 0;
+  const length = Math.min(PROBES, count);
+  const probes = Array.from({ length }, (_, i) => Math.floor(((i + 1) * count) / length) - 1);
   return { session, isRead: isRead && probes.some((place) => getAnswer(session, { from: place, count: 1 }, write) !== OPEN) };
 };
 
 // the session goes with the end of the call, so that its memory is free for the threads
-const getCopy = (module: WebAssembly.Module, bytes: string, count: number, rooms: Rooms): Copy => {
+const getCopy = (module: WebAssembly.Module, bytes: string, written: SharedArrayBuffer, rooms: Rooms): Copy => {
   const lines: string[] = [];
-  const { session, isRead } = getLoaded(module, bytes, count, rooms, (line) => lines.push(line));
+  const { session, isRead } = getLoaded(module, bytes, written, rooms, (line) => lines.push(line));
   const taken = getSnapshot(session);
   const snapshot = new SharedArrayBuffer(taken.length);
   new Uint8Array(snapshot).set(taken);
@@ -157,11 +167,11 @@ const getCopy = (module: WebAssembly.Module, bytes: string, count: number, rooms
 };
 
 // the thread: takes blocks until none is left. After a session that ended, it begins one again
-const answerBlocks = ({ wasm, log, bytes, defs, rooms, copy, next, blocks }: Task, tell: (answer: Answer) => void): void => {
+const answerBlocks = ({ wasm, log, bytes, written, rooms, copy, next, blocks }: Task, tell: (answer: Answer) => void): void => {
   const module = new WebAssembly.Module(readFileSync(wasm));
   const write = (line: string): void => appendFileSync(log, line);
   const getNew = (): Loaded => {
-    if (copy === undefined) return getLoaded(module, bytes, defs, rooms, write);
+    if (copy === undefined) return getLoaded(module, bytes, written, rooms, write);
     write(copy.lines);
     return { session: getSession(module, new Uint8Array(copy.snapshot)), isRead: copy.isRead };
   };
@@ -196,26 +206,48 @@ const runThreads = async (task: Task, first: number, threads: number, tell: (ans
 
 // side effects
 
-if (!isMainThread) answerBlocks(workerData as Task, (answer) => parentPort?.postMessage(answer));
-else {
-  const [wasm, bytes, list, target] = getArgs("<serve.wasm>", "<book bytes>", "<names>", "<log>");
+if (!isMainThread) {
+  if ("book" in workerData) writeBook(workerData as Writing);
+  else answerBlocks(workerData as Task, (answer) => parentPort?.postMessage(answer));
+} else {
+  const [wasm, book, bytes, target] = getArgs("<serve.wasm>", "<BOOK.bendtt>", "<book bytes>", "<log>");
   const isStrict = process.env.STRICT === "1";
   const threads = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
   const since = performance.now();
   const say = (text: string): void => console.error(`[${((performance.now() - since) / 1000).toFixed(0)} s] ${text}`);
-  const names = readFileSync(list, "utf8").split("\n").slice(0, -1);
-  const ends = getEnds(names);
-  const size = Bun.file(bytes).size;
+  const written = new SharedArrayBuffer(8);
+  const list = `${bytes}.names`;
+  new Worker(import.meta.path, { workerData: { book, bytes, names: list, written } satisfies Writing });
   const module = new WebAssembly.Module(readFileSync(wasm));
+  // the names are known only when the bytes are whole, so the first store has the size that the text says
+  const heads = getHeads(book);
+  const ends = getEnds(heads);
+  const first = Math.min(MOST, Math.max(LEAST, getExponent(Bun.file(book).size / BYTES_OF_TERM)));
+  const getRooms = (rows: number): Rooms => ({
+    rows,
+    names: Math.max(rows - 4, getExponent(2 * heads.length) + rows - first),
+    ends: Math.min(MOST, Math.max(rows - 1, getExponent(ROWS_OF_END * ends) + rows - first)),
+  });
+  // the copy that all threads share. The session that read the book and its first snapshot go now, and not when
+  // the threads need the room
+  const tryCopy = (rows: number): Copy | undefined => {
+    const rooms = getRooms(rows);
+    say(`the book goes into a store of 2^${rows} terms and 2^${rooms.ends} ends of names, ` + (isStrict ? "of each thread" : "for all threads (STRICT=1: for each one)"));
+    const copy = isStrict ? undefined : getCopy(module, bytes, written, rooms);
+    Bun.gc(true);
+    if (copy?.isRead) say("the book is read");
+    return copy;
+  };
+  const firstCopy = tryCopy(first);
+  getWritten(written, Number.POSITIVE_INFINITY);
+  const names = readFileSync(list, "utf8").split("\n").slice(0, -1);
   const marks = names.map(() => OPEN);
   const errors = new Map<number, string>();
   let logs = 0;
 
-  const first = Math.min(MOST, Math.max(LEAST, getExponent(size / BYTES_OF_TERM)));
-
   // asks for the defs at these places, in stores of 2^rows terms, and then again for those with no answer, with each
   // number of the store larger by one
-  const ask = async (places: readonly number[], rows: number): Promise<void> => {
+  const ask = async (places: readonly number[], rows: number, copy: Copy | undefined): Promise<void> => {
     const blocks =
       places.length === names.length
         ? Array.from({ length: Math.ceil(places.length / BLOCK) }, (_, i) => ({
@@ -223,28 +255,15 @@ else {
             count: Math.min(BLOCK, places.length - i * BLOCK),
           }))
         : places.map((from) => ({ from, count: 1 }));
-    // in a part of the memory that is there, with one more place for the copy that all threads share
+    // in a part of the memory that is there
     const mib = MIB_OF_SESSION + (BYTES_OF_ROW * 2 ** rows) / MIB;
-    const room = Math.floor((MEMORY_SHARE * process.availableMemory()) / MIB / mib) - (isStrict ? 0 : 1);
-    const count = Math.min(threads, blocks.length, Math.max(1, room));
-    const rooms = {
-      rows,
-      names: Math.max(rows - 4, getExponent(2 * names.length) + rows - first),
-      ends: Math.min(MOST, Math.max(rows - 1, getExponent(ROWS_OF_END * ends) + rows - first)),
-    };
-    say(
-      `${places.length} defs to check in stores of 2^${rows} terms and 2^${rooms.ends} ends of names: ${count} threads, ` +
-        (isStrict ? "each one reads the book" : "all from one reading of the book (STRICT=1: each one reads it)"),
-    );
-    const copy = isStrict ? undefined : getCopy(module, bytes, names.length, rooms);
-    // the session that read the book and its first snapshot go now, and not when the threads need the room
-    Bun.gc(true);
-    if (copy?.isRead) say(`the book is read; ${(process.availableMemory() / MIB).toFixed(0)} MiB of memory are free`);
+    const count = Math.min(threads, blocks.length, Math.max(1, Math.floor((MEMORY_SHARE * process.availableMemory()) / MIB / mib)));
+    say(`${places.length} defs to check in ${count} threads`);
     let isHeld = copy?.isRead !== false;
     if (isHeld) {
       let asked = 0;
       const timer = setInterval(() => say(`${asked}/${places.length} defs asked`), STATUS_MS);
-      await runThreads({ wasm, log: target, bytes, defs: names.length, rooms, copy, next: new SharedArrayBuffer(4), blocks }, logs, count, (answer) => {
+      await runThreads({ wasm, log: target, bytes, written, rooms: getRooms(rows), copy, next: new SharedArrayBuffer(4), blocks }, logs, count, (answer) => {
         isHeld &&= answer.count > 0;
         asked += answer.count;
         for (let i = 0; i < answer.count; i++) {
@@ -264,12 +283,13 @@ else {
     say(isHeld ? `${open.length} defs without an answer` : `a store of 2^${rows} terms does not hold the book`);
     if (rows === MOST) return;
     say("again with larger stores");
-    await ask(open, rows + 1);
+    await ask(open, rows + 1, tryCopy(rows + 1));
   };
 
   await ask(
     names.map((_, place) => place),
     first,
+    firstCopy,
   );
   const isAnswered = marks.some((mark) => mark !== OPEN);
   marks.forEach((mark, place) => {
