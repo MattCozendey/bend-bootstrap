@@ -90,7 +90,7 @@ def says.prog(p: Fs.Prog, ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +n: Nat, +i: 
     case Fs.Prog{+st, +ps}:
       says.main(st, ps, ok, n, i, rs, safe, max, few, oks, said)
 
-def Sp.a_run_says_what_flow_says(p, ok, i, rs, safe, n, max, few, oks, said):
+def Raw.a_run_says_what_flow_says(p, ok, i, rs, safe, n, max, few, oks, said):
   says.prog(p, ok, n, i, rs, safe, max, few, oks, said)
 
 # It is never wrong
@@ -151,7 +151,7 @@ def never.prog(p: Fs.Prog, ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +n: Nat, +i:
     case Fs.Prog{+st, +ps}:
       never.main(st, ps, ok, n, i, rs, safe, max, few, oks)
 
-def Sp.a_run_is_never_wrong(p, ok, i, rs, safe, n, max, few, oks):
+def Raw.a_run_is_never_wrong(p, ok, i, rs, safe, n, max, few, oks):
   wrong.no(Nt.Program.run(n, Ls.Source.program(Raw.Prog.sel(p)), i, rs, max, oks), never.prog(p, ok, n, i, rs, safe, max, few, oks))
 
 # What Flow says
@@ -251,7 +251,7 @@ def flow.all(p: Fs.Prog, ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: List<&2, W
     case Fs.Prog{+st, +ps} 1n+(+j):
       flow.pack(Fs.Prog{st, ps}, i, rs, 1n+j, Nat.add(An.Turn.bound(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, 65536n, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, 65536n, st, ps}), None{}, i), Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, 65536n, st, ps}, 1n+j)), flow.most(st, ps, ok, Nat.add(An.Turn.bound(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, 65536n, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, 65536n, st, ps}), None{}, i), Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, 65536n, st, ps}, 1n+j)), i, rs, j, said, le.same(Nat.add(An.Turn.bound(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, 65536n, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, 65536n, st, ps}), None{}, i), Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, 65536n, st, ps}, 1n+j)))))
 
-def Sp.flow_says_what_a_run_says(p, ok, i, rs, m, said):
+def Raw.flow_says_what_a_run_says(p, ok, i, rs, m, said):
   flow.all(p, ok, i, rs, m, said)
 
 # Enough memory
@@ -307,5 +307,5 @@ def memory.prog(p: Fs.Prog, ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: List<&2
     case Fs.Prog{+st, +ps} 1n+(+j):
       memory.run(st, ps, ok, n, i, rs, j, max, few, Fs.Flow.words(1n+j, Fs.Prog{st, ps}, i, rs), Fs.Prog.room(Fs.Prog{st, ps}, i, rs), run.said(Rt.Layout.main(), Rm.Bounds(Fs.Flow.words(1n+j, Fs.Prog{st, ps}, i, rs), Fs.Prog.room(Fs.Prog{st, ps}, i, rs)), max, st, ps, 1n+j, i, rs, said), le.in(Sp.Need.words(Fs.Flow.words(1n+j, Fs.Prog{st, ps}, i, rs), Fs.Prog.room(Fs.Prog{st, ps}, i, rs), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()), big), Rf.max.l(Fs.Turn.words(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, max, st, ps}), None{}, i), Fs.Flow.turns.words(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, max, st, ps}))), Rf.max.r(Fs.Turn.words(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, max, st, ps}), None{}, i), Fs.Flow.turns.words(rs, Fs.Flow.turn(1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, max, st, ps}), None{}, i), 1n+j, Ss.Fix.bs(Ss.Fix{Rt.Layout.main(), Gc.Lim.none{}, max, st, ps}))), Rf.max.l(Fs.Blocks.room(Fs.Prog.blocks(Fs.Prog{st, ps})), Fs.Inputs.room(Con{i, rs})), Rf.max.r(Fs.Blocks.room(Fs.Prog.blocks(Fs.Prog{st, ps})), Fs.Inputs.room(Con{i, rs})))
 
-def Sp.a_run_has_enough_memory(p, ok, i, rs, m, said, max, few, big, n):
+def Raw.a_run_has_enough_memory(p, ok, i, rs, m, said, max, few, big, n):
   memory.no(Nt.Program.run(n, Ls.Source.program(Raw.Prog.sel(p)), i, rs, max, Nil{}), memory.prog(p, ok, i, rs, m, said, max, few, big, n))
