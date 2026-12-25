@@ -23,7 +23,12 @@ import ./edit_left.bend as Lf
 import ./edit_fill.bend as Fl
 import ./edit_less.bend as Le
 import ./edit_fails.bend as Fa
-import ./fails_known.bend as Fk
+import ./ones_edit.bend as Oe
+import ./part_known.bend as Pk
+import ./solver_shelf.bend as Sf
+import ../../../Theory/proofs/part_book.bend as Pb
+import ../shelf.bend as Sh
+import ../ones.bend as O
 
 # Law.Edit, for the edit that keeps the parts
 # ===========================================
@@ -34,35 +39,16 @@ def Defs() -> Data:
 # The parts
 # ---------
 
-# less names, less to be said
-def found_less(b: Bool, m: Bool, -bs: Defs(), +ks: R.Names(), +gone: Lf.Gone(), +k: R.Name(), -j: Nat, eb: {Th.Names.has(ks, k) == b : Bool}, em: {Th.Names.has(E.Names.out(ks, gone), k) == m : Bool}, f: Sp.Found.if(b, bs, j)) -> Sp.Found.if(m, bs, j):
-  match b m:
-    case True{} True{}:
-      f
-    case False{} True{}:
-      K.ff(L.Found<bs, j>, (%eb : {_ == True{} : Bool}; Le.out_kept(ks, gone, k, Le.out_in(ks, gone, k, em))))
-    case _ False{}:
-      Unit{}
-
-def founds_less(-bs: Defs(), rest: Defs(), +ks: R.Names(), +gone: Lf.Gone(), +j: Nat, fs: Sp.Founds.in(bs, ks, j, rest)) -> Sp.Founds.in(bs, E.Names.out(ks, gone), j, rest):
-  match rest fs:
-    case Nil{} _:
-      Unit{}
-    case Con{Bk.Def{+k, T, v, o}, +more} Sp.And{f, r}:
-      Sp.And{found_less(Th.Names.has(ks, k), Th.Names.has(E.Names.out(ks, gone), k), bs, ks, gone, k, j, {==}, {==}, f), founds_less(bs, more, ks, gone, 1n+j, r)}
+def piece_closed(-ks: R.Names(), -ds: Defs(), x: Sp.Piece<ks, ds>) -> {Sl.Defs.within(ds, ks) == True{} : Bool}:
+  match x:
+    case Sp.Piece{closed, _}:
+      closed
 
 # what stays of a good part is one
-def piece_less(+f: Defs(), +ks: R.Names(), +n: R.Name(), x: Sp.Piece<ks, D.Defs.keep(f, ks)>) -> Sp.Piece<E.Names.out(ks, Lf.Went(D.Defs.keep(f, ks), n)), D.Defs.keep(f, E.Names.out(ks, Lf.Went(D.Defs.keep(f, ks), n)))>:
-  match x:
-    case Sp.Piece{+bs, fs, +eq, closed}:
-      +g = Lf.Went(D.Defs.keep(f, ks), n)
-      +js = E.Names.out(ks, g)
-      Sp.Piece{bs, founds_less(bs, bs, ks, g, 0n, fs),
-        Equal.trans(Defs(), D.Defs.keep(f, js), D.Defs.keep(D.Defs.keep(f, ks), js), D.Defs.keep(bs, js), Equal.sym(Defs(), D.Defs.keep(D.Defs.keep(f, ks), js), D.Defs.keep(f, js), Le.keep_less(f, ks, g)),
-          (%Equal.sym(Defs(), D.Defs.keep(f, ks), D.Defs.keep(bs, ks), eq) : {D.Defs.keep(_, js) == D.Defs.keep(bs, js) : Defs()}; Le.keep_less(bs, ks, g))),
-        (%Le.keep_less(bs, ks, g) : {Sl.Defs.within(_, js) == True{} : Bool}
-          %eq : {Sl.Defs.within(D.Defs.keep(_, js), js) == True{} : Bool}
-          Le.less_within(D.Defs.keep(f, ks), ks, g, (%Equal.sym(Defs(), D.Defs.keep(f, ks), D.Defs.keep(bs, ks), eq) : {Sl.Defs.within(_, ks) == True{} : Bool}; closed), Lf.settled(D.Defs.keep(f, ks), n)))}
+def piece_less(+f: Defs(), +ks: R.Names(), +n: R.Name(), +x: Sp.Piece<ks, D.Defs.keep(f, ks)>) -> Sp.Piece<E.Names.out(ks, Lf.Went(D.Defs.keep(f, ks), n)), D.Defs.keep(f, E.Names.out(ks, Lf.Went(D.Defs.keep(f, ks), n)))>:
+  +g = Lf.Went(D.Defs.keep(f, ks), n)
+  Pk.piece_less(f, ks, E.Names.out(ks, g), Fa.out_less(ks, ks, g, Pb.within_self(ks)),
+    (%Le.keep_less(f, ks, g) : {Sl.Defs.within(_, E.Names.out(ks, g)) == True{} : Bool}; Le.less_within(D.Defs.keep(f, ks), ks, g, piece_closed(ks, D.Defs.keep(f, ks), x), Lf.settled(D.Defs.keep(f, ks), n))), x)
 
 # Which parts are good after a change: all that was one, or a good rest
 def BookAt(+i: S.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change) -> Defs():
@@ -74,8 +60,7 @@ def Good(+i: S.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, p: V.Part) -> Dat
 # a part of the names ks, that are not the changed one, is good after the change when its defs were before
 def good_after(+i: S.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +ks: R.Names(), hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool}, e: Fl.Fits(Sl.Instance.open(i), w), g: Sp.Piece<ks, D.Defs.keep(D.Instance.fill(i, w), ks)>) -> Good(i, w, c, V.Part{ks, V.Marks.of(ks)}):
   Sp.And{{==},
-    (%Equal.sym(Defs(), V.Defs.part(BookAt(i, w, c), V.Marks.of(ks)), D.Defs.keep(BookAt(i, w, c), ks), Ck.part_keep(BookAt(i, w, c), ks)) : Sp.Piece<ks, _>
-      %Equal.sym(Defs(), D.Defs.keep(BookAt(i, w, c), ks), D.Defs.keep(D.Instance.fill(i, w), ks), Fl.change_keep(i, w, c, ks, hn, e)) : Sp.Piece<ks, _>
+    (%Equal.sym(Defs(), D.Defs.keep(BookAt(i, w, c), ks), D.Defs.keep(D.Instance.fill(i, w), ks), Fl.change_keep(i, w, c, ks, hn, e)) : Sp.Piece<ks, _>
       g)}
 
 def put_good(js: R.Names(), +i: S.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, -rest: List<&2, V.Part>, hn: {Th.Names.has(js, Sl.Change.name(c)) == False{} : Bool}, e: Fl.Fits(Sl.Instance.open(i), w), g: Sp.Piece<js, D.Defs.keep(D.Instance.fill(i, w), js)>,
@@ -104,16 +89,15 @@ def part_change(b: Bool, +ks: R.Names(), +s: Nm.Trie<Bool>, +i: S.Instance, +w: 
     case True{} Sp.And{+em, g}:
       +f = D.Instance.fill(i, w)
       +n = Sl.Change.name(c)
-      +ed : {V.Defs.part(f, s) == D.Defs.keep(f, ks) : Defs()} = (%Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks), em) : {V.Defs.part(f, _) == D.Defs.keep(f, ks) : Defs()}; Ck.part_keep(f, ks))
-      %Equal.sym(Defs(), V.Defs.part(f, s), D.Defs.keep(f, ks), ed) : Sp.Every(V.Part, E.Parts.put(E.Names.out(ks, Lf.Went(_, n)), rest), p => Good(i, w, c, p))
-      +g2 : Sp.Piece<ks, D.Defs.keep(f, ks)> = (%ed : Sp.Piece<ks, _>; g)
+      +ed : {Sh.Defs.part(f, s) == D.Defs.keep(f, ks) : Defs()} = (%Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks), em) : {Sh.Defs.part(f, _) == D.Defs.keep(f, ks) : Defs()}; Ck.part_keep(f, ks))
+      %Equal.sym(Defs(), Sh.Defs.part(f, s), D.Defs.keep(f, ks), ed) : Sp.Every(V.Part, E.Parts.put(E.Names.out(ks, Lf.Went(_, n)), rest), p => Good(i, w, c, p))
       +gone = Lf.Went(D.Defs.keep(f, ks), n)
-      put_good(E.Names.out(ks, gone), i, w, c, rest, not_there(Th.Names.has(E.Names.out(ks, gone), n), ks, gone, n, Lf.went_n(D.Defs.keep(f, ks), n), {==}, x => Le.out_in(ks, gone, n, x)), e, piece_less(f, ks, n, g2), r)
+      put_good(E.Names.out(ks, gone), i, w, c, rest, not_there(Th.Names.has(E.Names.out(ks, gone), n), ks, gone, n, Lf.went_n(D.Defs.keep(f, ks), n), {==}, x => Le.out_in(ks, gone, n, x)), e, piece_less(f, ks, n, g), r)
     case False{} Sp.And{+em, g}:
       +f = D.Instance.fill(i, w)
       +n = Sl.Change.name(c)
       %Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks), em) : Sp.And<Good(i, w, c, V.Part{ks, _}), Sp.Every(V.Part, rest, p => Good(i, w, c, p))>
-      Sp.And{good_after(i, w, c, ks, marked_if(False{}, ks, s, n, em, eb, Ck.marks(ks, n)), e, (%Ck.part_keep(f, ks) : Sp.Piece<ks, _>; %em : Sp.Piece<ks, V.Defs.part(f, _)>; g)), r}
+      Sp.And{good_after(i, w, c, ks, marked_if(False{}, ks, s, n, em, eb, Ck.marks(ks, n)), e, g), r}
 
 def parts_change(ps: List<&2, V.Part>, +i: S.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +e: Fl.Fits(Sl.Instance.open(i), w), ok: Sp.Every(V.Part, ps, p => Sp.Part.Ok(i, w, p))) ->
   Sp.Every(V.Part, E.Parts.change(ps, D.Instance.fill(i, w), Sl.Change.name(c)), p => Good(i, w, c, p)):
@@ -126,58 +110,25 @@ def parts_change(ps: List<&2, V.Part>, +i: S.Instance, +w: List<&2, Bk.Term>, +c
 # The compiled instance
 # ---------------------
 
-def tried_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, ok: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(Sl.Instance.change(i, c), E.Tried.change(t, i, Sl.Instance.change(i, c), c)):
+def tried_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, +names: Nm.Trie<Bool>, +en: {names == H.Known(Old.Instance.book(i)) : Nm.Trie<Bool>}, ok: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(Sl.Instance.change(i, c), E.Tried.change(t, i, Sl.Instance.change(i, c), names, c)):
   match t ok:
-    case V.Tried{+w, +x, +parts, +fails, _} Sp.Tried.Of{+en, +ex, ps, +fs, _}:
+    case V.Tried{+w, +x, +parts, +ones, +fails, _, _} Sp.Tried.Of{+el, +ex, ps, os, +fs, _, _}:
       +f = D.Instance.fill(i, w)
-      Sp.Tried.Of{Fl.change_fits(i, w, c, en), {==},
-        (%Equal.sym(Y.Index, x, Sp.Book.index(i, w), ex) : Sp.Every(V.Part, E.Parts.change(E.Fails.parts(fails, Y.Index.ds(_), parts), Y.Index.ds(_), Sl.Change.name(c)), p => Good(i, w, c, p))
-          %Equal.sym(Defs(), Y.Index.ds(Y.Index.of(f)), f, Bo.index_ds(f)) : Sp.Every(V.Part, E.Parts.change(E.Fails.parts(fails, _, parts), _, Sl.Change.name(c)), p => Good(i, w, c, p))
-          parts_change(E.Fails.parts(fails, f, parts), i, w, c, en, Fa.fails_parts(fails, parts, i, w, fs, Fk.fails_marked(fails, i, w, fs), ps))),
-        Unit{}, Unit{}}
+      +n = Sl.Change.name(c)
+      Sp.Tried.Of{Fl.change_fits(i, w, c, el), Sp.For.of{{==}},
+        (%Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) : Sp.Every(V.Part, E.Parts.change(E.Fails.parts(fails, _, parts), _, n), p => Good(i, w, c, p))
+          parts_change(E.Fails.parts(fails, f, parts), i, w, c, el, Fa.fails_parts(fails, parts, i, w, x, ex, fs, ps))),
+        (%Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) : Sp.Ones.Ok(BookAt(i, w, c), O.Ones.change(ones, n, E.Change.is_typed(Nm.Trie.get(Bool, n, names), c, _)))
+          %Equal.sym(Nm.Trie<Bool>, names, H.Known(Old.Instance.book(i)), en) : Sp.Ones.Ok(BookAt(i, w, c), O.Ones.change(ones, n, E.Change.is_typed(Nm.Trie.get(Bool, n, _), c, f)))
+          Oe.ones_after(ones, i, w, c, E.Change.is_typed(Nm.Trie.get(Bool, n, H.Known(Old.Instance.book(i))), c, f), {==}, el, os)),
+        Unit{}, Unit{}, Unit{}}
 
-def worlds_change(ts: List<&2, V.Tried>, +i: S.Instance, +c: Sl.Change, ok: Sp.Every(V.Tried, ts, t => Sp.Tried.Ok(i, t))) -> Sp.Every(V.Tried, E.Worlds.change(ts, i, Sl.Instance.change(i, c), c), t => Sp.Tried.Ok(Sl.Instance.change(i, c), t)):
+def worlds_change(ts: List<&2, V.Tried>, +i: S.Instance, +c: Sl.Change, +names: Nm.Trie<Bool>, +en: {names == H.Known(Old.Instance.book(i)) : Nm.Trie<Bool>}, ok: Sp.Every(V.Tried, ts, t => Sp.Tried.Ok(i, t))) -> Sp.Every(V.Tried, E.Worlds.change(ts, i, Sl.Instance.change(i, c), names, c), t => Sp.Tried.Ok(Sl.Instance.change(i, c), t)):
   match ts ok:
     case Nil{} _:
       Unit{}
     case Con{+t, +rest} Sp.And{a, b}:
-      Sp.And{tried_change(t, i, c, a), worlds_change(rest, i, c, b)}
-
-# a def in the place of the only one of its name leaves the names as they are
-def swap_names_step(b: Bool, +d: Bk.Def, +old: Bk.Def, +rest: Defs(), eb: {Sd.Name.is_eq(L.Def.name(old), L.Def.name(d)) == b : Bool}, h: {Bool.or(b, Th.Names.has(Sl.Defs.names(rest), L.Def.name(d))) == True{} : Bool},
-  ih: {Th.Names.has(Sl.Defs.names(rest), L.Def.name(d)) == True{} : Bool} -> {Sl.Defs.names(Old.Defs.swap(rest, d)) == Sl.Defs.names(rest) : R.Names()}) ->
-  {Sl.Defs.names(Old.Defs.put.if(b, d, old, u => Old.Defs.swap(rest, d), rest)) == Sl.Defs.names(Con{old, rest}) : R.Names()}:
-  match b d old:
-    case True{} Bk.Def{+n, T, v, o} Bk.Def{+m, T2, v2, o2}:
-      Equal.cong(R.Name(), R.Names(), x => Con{x, Sl.Defs.names(rest)}, n, m, Equal.sym(R.Name(), m, n, Np.name.eq(m, n, eb)))
-    case False{} +d Bk.Def{+m, T2, v2, o2}:
-      Equal.cong(R.Names(), R.Names(), x => Con{m, x}, Sl.Defs.names(Old.Defs.swap(rest, d)), Sl.Defs.names(rest), ih(h))
-
-def swap_names(ds: Defs(), +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, h: {Th.Names.has(Sl.Defs.names(ds), n) == True{} : Bool}) -> {Sl.Defs.names(Old.Defs.swap(ds, Bk.Def{n, T, v, o})) == Sl.Defs.names(ds) : R.Names()}:
-  match ds:
-    case Nil{}:
-      K.ff({[n] == Nil{} : R.Names()}, h)
-    case Con{Bk.Def{+m, +T2, +v2, +o2}, +rest}:
-      swap_names_step(Sd.Name.is_eq(m, n), Bk.Def{n, T, v, o}, Bk.Def{m, T2, v2, o2}, rest, {==}, h, x => swap_names(rest, n, T, v, o, x))
-
-def is_twice(m: Maybe<&2, Bool>) -> Bool:
-  match m:
-    case Some{b}:
-      b
-    case None{}:
-      False{}
-
-def once_not(-G: Type, -b: Bool, h: {Some{True{}} == Some{False{}} : Maybe<&2, Bool>}) -> G:
-  K.ft(G, Equal.cong(Maybe<&2, Bool>, Bool, m => is_twice(m), Some{True{}}, Some{False{}}, h))
-
-def once_count(c: Nat, h: {H.Counted(c) == Some{False{}} : Maybe<&2, Bool>}) -> {Nat.is_gt(c, 1n) == False{} : Bool}:
-  match c:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n+p:
-      once_not({Nat.is_gt(2n+p, 1n) == False{} : Bool}, True{}, h)
+      Sp.And{tried_change(t, i, c, names, en, a), worlds_change(rest, i, c, names, en, b)}
 
 # the names that the edit gives are the ones of the new book
 def names_same(m: Maybe<&2, Bool>, +ds: Defs(), +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, em: {Nm.Trie.get(Bool, n, H.Known(ds)) == m : Maybe<&2, Bool>}) ->
@@ -185,9 +136,9 @@ def names_same(m: Maybe<&2, Bool>, +ds: Defs(), +n: R.Name(), +T: Bk.Term, +v: B
   match m:
     case Some{False{}}:
       +em2 = em
-      %Equal.sym(Bool, Nat.is_gt(Old.Defs.count(ds, n), 1n), False{}, once_count(Old.Defs.count(ds, n), (%H.counted(ds, n) : {_ == Some{False{}} : Maybe<&2, Bool>}; em2))) : {H.Known(ds) == H.Known(Old.Defs.put.at(_, ds, Bk.Def{n, T, v, o})) : Nm.Trie<Bool>}
+      %Equal.sym(Bool, Nat.is_gt(Old.Defs.count(ds, n), 1n), False{}, Oe.once_of(ds, n, em2)) : {H.Known(ds) == H.Known(Old.Defs.put.at(_, ds, Bk.Def{n, T, v, o})) : Nm.Trie<Bool>}
       %Equal.sym(R.Names(), Sl.Defs.names(Old.Defs.swap(ds, Bk.Def{n, T, v, o})), Sl.Defs.names(ds),
-        swap_names(ds, n, T, v, o, (%Bo.named(Sl.Defs.names(ds), n) : {_ == True{} : Bool}; %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, n, H.Known(ds)), Some{False{}}, em2) : {Maybe.is_some(&2, Bool, _) == True{} : Bool}; {==}))) : {H.Known(ds) == V.Names.of(_) : Nm.Trie<Bool>}
+        Oe.swap_names(ds, n, T, v, o, Oe.there_of(ds, n, em2))) : {H.Known(ds) == V.Names.of(_) : Nm.Trie<Bool>}
       {==}
     case Some{True{}}:
       {==}
@@ -201,10 +152,10 @@ def names_change(+i: S.Instance, c: Sl.Change) -> {E.Names.change(c, H.Known(Old
     case S.Instance{+ds, open} Sl.Change.drop{+k}:
       {==}
 
-def given_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : List<&2, Bk.Term>}) ->
-  {V.Tried.world(E.Tried.change(t, i, Sl.Instance.change(i, c), c)) == V.World.given(Sl.Instance.open(Sl.Instance.change(i, c)), Old.Instance.book(Sl.Instance.change(i, c))) : List<&2, Bk.Term>}:
+def given_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, +names: Nm.Trie<Bool>, eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : List<&2, Bk.Term>}) ->
+  {V.Tried.world(E.Tried.change(t, i, Sl.Instance.change(i, c), names, c)) == V.World.given(Sl.Instance.open(Sl.Instance.change(i, c)), Old.Instance.book(Sl.Instance.change(i, c))) : List<&2, Bk.Term>}:
   match t:
-    case V.Tried{+w, _, _, _, _}:
+    case V.Tried{+w, _, _, _, _, _, _}:
       %Equal.sym(List<&2, Bk.Term>, w, V.World.given(Sl.Instance.open(i), Old.Instance.book(i)), eg) :
         {Fl.Next(i, _, c) == V.World.given(Sl.Instance.open(Sl.Instance.change(i, c)), Old.Instance.book(Sl.Instance.change(i, c))) : List<&2, Bk.Term>}
       Fl.change_given(i, c)
@@ -212,9 +163,9 @@ def given_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, eg: {V.Tried.world(t
 # Law.Edit: what the edit gives stands for the instance after the change
 def edited(c: V.Compiled, +i: S.Instance, +change: Sl.Change, r: Sp.Represents(c, i)) -> Sp.Represents(E.Edit.solver(c, change), Sl.Instance.change(i, change)):
   match c r:
-    case V.Compiled{+j, +names, _, _, +t, +more, _} Sp.Compiled.Of{+ei, +en, _, +eg, _, +tt, +ts, _}:
+    case V.Compiled{+j, +names, _, _, _, +t, +more, _} Sp.Compiled.Of{+ei, +en, _, +eg, _, _, +tt, +ts, _}:
       +i2 = Sl.Instance.change(i, change)
-      %Equal.sym(S.Instance, j, i, ei) : Sp.Represents(E.Edit.with(_, Sl.Instance.change(_, change), E.Names.change(change, names, Sl.Instance.change(_, change)), t, more, change), i2)
+      %Equal.sym(S.Instance, j, i, ei) : Sp.Represents(E.Edit.with(_, Sl.Instance.change(_, change), names, t, more, change), i2)
       Sp.Compiled.Of{{==},
         (%Equal.sym(Nm.Trie<Bool>, names, H.Known(Old.Instance.book(i)), en) : {E.Names.change(change, _, i2) == H.Known(Old.Instance.book(i2)) : Nm.Trie<Bool>}; names_change(i, change)),
-        {==}, given_change(t, i, change, eg), {==}, tried_change(t, i, change, tt), worlds_change(more, i, change, ts), Unit{}}
+        {==}, given_change(t, i, change, names, eg), {==}, {==}, tried_change(t, i, change, names, en, tt), worlds_change(more, i, change, names, en, ts), Unit{}}
