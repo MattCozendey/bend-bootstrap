@@ -66,7 +66,11 @@ def paged(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
 def The(c: V.Compiled, left: List<&2, S.Question>, next: Nat, +limits: Contract.Limits) -> V.Page:
   V.Page{next, V.Says.of(Limits.m(limits), left, c, Limits.room(limits))}
 
-# what a page and the session after it are, when c and held are what the work left
+# the compiled instance after the looks at the questions of a page
+def Seen(c: V.Compiled, left: List<&2, S.Question>, limits: Contract.Limits) -> V.Compiled:
+  V.Compiled.glance(c, Limits.m(limits), left)
+
+# what a page and the session after it are, when c and held are what the work and the looks left
 def Given(-X: Type, c: V.Compiled, held: Held(X), +batch: List<&2, S.Question>, +left: List<&2, S.Question>, +next: Nat, again: Bool, +limits: Contract.Limits, fuel: U32) -> Solved(X):
   +c = c
   F.Solved.held(X, V.Session.of(S.Questions.drop(Limits.m(limits), left), c, batch, Nat.add(next, Limits.m(limits)), again, The(c, left, next, limits), fuel), held)
@@ -79,7 +83,7 @@ def each(-X: Type, s: F.Step<X>, -R: F.Step<X> -> Type, go: @c: V.Compiled -> @h
 
 # the page after a step
 def after(-X: Type, -c: V.Compiled, -held: Held(X), -fuel: U32, -more: Bool, -batch: List<&2, S.Question>, -left: List<&2, S.Question>, -next: Nat, -again: Bool, limits: Contract.Limits, -R: Solved(X) -> Type,
-  h: R(Given(X, c, held, batch, left, next, again, limits, fuel))) -> R(After(X, F.Step{c, held, fuel, more}, batch, left, next, again, limits)):
+  h: R(Given(X, Seen(c, left, limits), held, batch, left, next, again, limits, fuel))) -> R(After(X, F.Step{c, held, fuel, more}, batch, left, next, again, limits)):
   match limits:
     case Contract.Limits{a, b, cs, ks}:
       h

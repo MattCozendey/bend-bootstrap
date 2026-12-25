@@ -61,8 +61,8 @@ def walk(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
         Sl.Solved.Say(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), _, y => P.Answered.On(~X, ~make, ~edit, ~propose, ~steps, at, y), s => Rest(~X, ~make, ~edit, ~propose, ~steps, p, fuel, limits, at, s))
       P.each(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again), held, batch, again), x => Sl.Solved.Say(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), P.After(X, x, batch, left, next, again, limits), y => P.Answered.On(~X, ~make, ~edit, ~propose, ~steps, at, y), s => Rest(~X, ~make, ~edit, ~propose, ~steps, p, fuel, limits, at, s)),
         +c2 => held2 => +spare => more => P.after(X, c2, held2, spare, more, batch, left, next, again, limits, x => Sl.Solved.Say(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), x, y => P.Answered.On(~X, ~make, ~edit, ~propose, ~steps, at, y), s => Rest(~X, ~make, ~edit, ~propose, ~steps, p, fuel, limits, at, s)),
-          step(~X, ~make, ~edit, ~propose, ~steps, p, c2, held2, spare, batch, left, next, again, fuel, limits, j, q, at, m0, em, lt, ea, P.turn(P.Limits.m(limits), left, j, q, c2, P.Limits.room(limits), h),
-            k => lt2 => h2 => ea2 => walk(~X, ~make, ~edit, ~propose, ~steps, p, c2, held2, batch, S.Questions.drop(P.Limits.m(limits), left), Nat.add(next, P.Limits.m(limits)), again, fuel, limits, k, q, at, m0, em, lt2, h2, ea2))))
+          step(~X, ~make, ~edit, ~propose, ~steps, p, P.Seen(c2, left, limits), held2, spare, batch, left, next, again, fuel, limits, j, q, at, m0, em, lt, ea, P.turn(P.Limits.m(limits), left, j, q, P.Seen(c2, left, limits), P.Limits.room(limits), h),
+            k => lt2 => h2 => ea2 => walk(~X, ~make, ~edit, ~propose, ~steps, p, P.Seen(c2, left, limits), held2, batch, S.Questions.drop(P.Limits.m(limits), left), Nat.add(next, P.Limits.m(limits)), again, fuel, limits, k, q, at, m0, em, lt2, h2, ea2))))
 
 def lt_length(qs: List<&2, S.Question>, j: Nat, -q: S.Question, h: P.At(qs, j, q)) -> {Nat.is_lt(j, List.length(&2, S.Question, qs)) == True{} : Bool}:
   match qs j:

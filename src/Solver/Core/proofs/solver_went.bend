@@ -29,7 +29,7 @@ def Asks() -> Data:
 def Proposals() -> Data:
   List<&2, Pr.Proposal>
 
-# TODO(solver_work, solver_grow): these three
+# TODO(solver_work, solver_grow): these four
 def core_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, S.Question>, +again: Bool) -> Rw.Went<i, c, fuel, P.Paid.c(V.Compiled.work(c, fuel, qs, again)), P.Paid.fuel(V.Compiled.work(c, fuel, qs, again))>:
   Unit{}
 
@@ -48,6 +48,10 @@ def turn_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +asks: Asks(
   Unit{}
 
 def give_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +ks: List<&2, List<&2, Word(8n)>>, +ps: Proposals()) -> Rw.Went<i, c, fuel, T.Compiled.give(c, ks, ps), fuel>:
+  Unit{}
+
+# a look that is kept says what a new one says
+def look_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +m: Nat, +qs: List<&2, S.Question>) -> Rw.Went<i, c, fuel, V.Compiled.glance(c, m, qs), fuel>:
   Unit{}
 
 # One after the other
@@ -82,13 +86,12 @@ def tried_more(ts: List<&2, V.Tried>, +js: List<&2, List<&2, Word(8n)>>, +room: 
     case Con{+t, +more}:
       if_more(V.Tried.has(t, js), room, room2, V.Tried.world(t), u => V.Tried.say(more, js, room, rest), u => V.Tried.say(more, js, room2, rest), tried_more(more, js, room, room2, rest))
 
-def goals_more(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool, +js: List<&2, List<&2, Word(8n)>>) ->
-  Y.More<V.Goals.say(i, names, bad, whole, t, more, turns, room, js, V.Names.part(js, V.Tried.x(t))), V.Goals.say(i, names, bad, whole, t, more, turns, room2, js, V.Names.part(js, V.Tried.x(t)))>:
-  match t:
-    case V.Tried{+w, +x, +ps, +fs, +runs}:
-      +hs = V.Goals.put(Bool.and(whole, Bool.and(V.Names.are_once(js, names), V.Names.within(js, Sl.Instance.open(i)))), i,
-        V.Turns.hints(turns, js, i, w, V.Tried.hints(V.Tried{w, x, ps, fs, runs}, Sl.Instance.open(i), names, bad, js, V.Names.part(js, x))))
-      if_more(V.Fails.clear(fs, js, V.Names.part(js, x)), room, room2, w, u => V.Tried.say(more, js, room, u => V.Say.unknown{hs}), u => V.Tried.say(more, js, room2, u => V.Say.unknown{hs}), tried_more(more, js, room, room2, u => V.Say.unknown{hs}))
+def glance_more(k: V.Glance, +i: S.Instance, +names: Nm.Trie<Bool>, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool, +js: List<&2, List<&2, Word(8n)>>) ->
+  Y.More<V.Goals.say(k, i, names, whole, world, more, turns, room, js), V.Goals.say(k, i, names, whole, world, more, turns, room2, js)>:
+  match k:
+    case V.Glance{_, +clear, +hints}:
+      +hs = V.Goals.put(Bool.and(whole, Bool.and(V.Names.are_once(js, names), V.Names.within(js, Sl.Instance.open(i)))), i, V.Turns.hints(turns, js, hints))
+      if_more(clear, room, room2, world, u => V.Tried.say(more, js, room, u => V.Say.unknown{hs}), u => V.Tried.say(more, js, room2, u => V.Say.unknown{hs}), tried_more(more, js, room, room2, u => V.Say.unknown{hs}))
 
 def ask_more(a: V.Ask, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool) ->
   Y.More<V.Ask.say(a, i, names, bad, whole, t, more, turns, room), V.Ask.say(a, i, names, bad, whole, t, more, turns, room2)>:
@@ -98,8 +101,9 @@ def ask_more(a: V.Ask, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad:
     case V.Ask.open{+at, +tag}:
       self_more(V.Say.unknown{[Sl.Hint.open{at, tag}]})
     case V.Ask.goals{+js}:
-      if_more(V.Parts.all(js, V.Tried.parts(t)), room, room2, V.Tried.world(t), u => V.Goals.say(i, names, bad, whole, t, more, turns, room, js, V.Names.part(js, V.Tried.x(t))), u => V.Goals.say(i, names, bad, whole, t, more, turns, room2, js, V.Names.part(js, V.Tried.x(t))),
-        goals_more(t, i, names, bad, whole, more, turns, room, room2, js))
+      +k = V.Glance.get(t, Sl.Instance.open(i), names, bad, js)
+      if_more(V.Parts.all(js, V.Tried.parts(t)), room, room2, V.Tried.world(t), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room, js), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room2, js),
+        glance_more(k, i, names, whole, V.Tried.world(t), more, turns, room, room2, js))
 
 def same_say(c: V.Compiled, +q: S.Question, +room: Bool, +room2: Bool) -> Y.More<V.Say.of(c, q, room), V.Say.of(c, q, room2)>:
   match c:
@@ -166,3 +170,16 @@ def work(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
 # the work of a page
 def went(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: S.Instance, +c: V.Compiled, +fuel: U32, +qs: List<&2, S.Question>, held: P.Held(X), +again: Bool, r: Sp.Represents(c, i)) -> Rw.Works(X, i, c, fuel, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, qs, again), held, qs, again)):
   R => k => work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, qs, again), again, i, c, fuel, held, qs, core_ok(i, c, r, fuel, qs, again), R, k)
+
+# with the looks at the questions of a page
+def look(+i: S.Instance, -c: V.Compiled, +fuel: U32, +limits: Contract.Limits, +left: List<&2, S.Question>, +c2: V.Compiled, +fuel2: U32, w: Rw.Went<i, c, fuel, c2, fuel2>) -> Rw.Went<i, c, fuel, P.Seen(c2, left, limits), fuel2>:
+  match w:
+    case Rw.Went{+rep, le, f}:
+      then(i, c, fuel, c2, fuel2, P.Seen(c2, left, limits), fuel2, Rw.Went{rep, le, f}, look_ok(i, c2, rep, fuel2, P.Limits.m(limits), left))
+
+# R holds of each page of a session of the instance, when it holds whatever the work comes to
+def page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: S.Instance, +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits, -R: P.Solved(X) -> Type,
+  go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> Rw.Next(X, batch, c, s) -> @c2: V.Compiled -> @fuel2: U32 -> Rw.Went<i, c, fuel, c2, fuel2> -> @s2: F.Session<X> -> @done: Bool -> Rw.Next(X, batch, c2, s2) ->
+    R(Contract.Solved{P.The(c2, S.Questions.drop(next, batch), next, limits), s2, fuel2, done})) -> R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
+  Rw.page_is(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, R, +c => held => +again => r => went(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, batch, held, again, r),
+    c => +left => +c2 => +fuel2 => w => look(i, c, fuel, limits, left, c2, fuel2, w), go)
