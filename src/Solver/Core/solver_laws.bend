@@ -112,7 +112,33 @@ def Defs.drop(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> List<&
 type Change is Data:
   # the def in the place of the one of its name, or at the end, as a hole or not
   Change.put{d: Bk.Def, is_open: Bool}
+  # the new def right before the first def of the name k, or at the end when no def has it. When the book has a def of
+  # the name of d, this is Change.put
+  Change.before{d: Bk.Def, k: List<&2, Word(8n)>, is_open: Bool}
   Change.drop{k: List<&2, Word(8n)>}
+
+def Defs.before.if(here: Bool, d: Bk.Def, +old: Bk.Def, rest: Unit -> List<&2, Bk.Def>, tail: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match here:
+    case True{}:
+      Con{d, Con{old, tail}}
+    case False{}:
+      Con{old, rest(Unit{})}
+
+# the defs with d before the first one of the name k
+def Defs.before(ds: List<&2, Bk.Def>, +d: Bk.Def, +k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      [d]
+    case Con{+old, +tail}:
+      Defs.before.if(Sd.Name.is_eq(L.Def.name(old), k), d, old, u => Defs.before(tail, d, k), tail)
+
+# there: how many defs have the name of d
+def Defs.insert(there: Nat, ds: List<&2, Bk.Def>, d: Bk.Def, k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
+  match there:
+    case 0n:
+      Defs.before(ds, d, k)
+    case 1n+_:
+      Old.Defs.put(ds, d)
 
 def Names.drop.if(gone: Bool, k: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match gone:
@@ -139,6 +165,8 @@ def Change.name(c: Change) -> List<&2, Word(8n)>:
   match c:
     case Change.put{d, _}:
       L.Def.name(d)
+    case Change.before{d, _, _}:
+      L.Def.name(d)
     case Change.drop{k}:
       k
 
@@ -146,6 +174,8 @@ def Instance.change(i: S.Instance, c: Change) -> S.Instance:
   match i c:
     case S.Instance{ds, open} Change.put{+d, is_open}:
       S.Instance{Old.Defs.put(ds, d), Names.put(open, L.Def.name(d), is_open)}
+    case S.Instance{+ds, open} Change.before{+d, k, is_open}:
+      S.Instance{Defs.insert(Old.Defs.count(ds, L.Def.name(d)), ds, d, k), Names.put(open, L.Def.name(d), is_open)}
     case S.Instance{ds, open} Change.drop{+k}:
       S.Instance{Defs.drop(ds, [k]), Names.drop(open, k)}
 
@@ -248,7 +278,14 @@ def Goal.type(d: Bk.Def) -> Bk.Term:
     case Bk.Def{_, T, _, _}:
       T
 
-# each goal is a def of next, and a new one has a type that is a type there
+# The kernel accepts T as a type in the book ds: with one def `n : Type = T` more, that def is good, where n is a name
+# that ds does not have
+def Is.type(ds: List<&2, Bk.Def>, T: Bk.Term) -> Type:
+  Sigma<List<&2, Word(8n)>, n => Sigma<
+    {Th.Names.has(Defs.names(ds), n) == False{} : Bool},
+    _ => L.Good<List.append(&2, Bk.Def, ds, Con{Bk.Def{n, Th.Term.T1(), T, False{}}, Nil{}}), List.length(&2, Bk.Def, ds)>>>
+
+# each goal is a def of next, and the type of a new one is a type there
 def Goals.Are(+old: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, goals: List<&2, List<&2, Word(8n)>>) -> Type:
   match goals:
     case Nil{}:
@@ -259,17 +296,23 @@ def Goals.Are(+old: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, goals: 
         d => Sigma<
           {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>},
           _ => Sigma<
-            Either<{Th.Names.has(old, k) == True{} : Bool}, Th.Typed<ds, Nil{}, Goal.type(d), Th.Term.T1()>>,
+            Either<{Th.Names.has(old, k) == True{} : Bool}, Is.type(ds, Goal.type(d))>,
             _ => Goals.Are(old, ds, rest)>>>
 
 # next is the instance but for the defs of the names changed, and the goals
 def Only(i: S.Instance, changed: List<&2, List<&2, Word(8n)>>, next: S.Instance) -> Type:
   {Defs.drop(Old.Instance.book(next), List.append(&2, List<&2, Word(8n)>, Instance.open(next), changed)) == Defs.drop(Old.Instance.book(i), List.append(&2, List<&2, Word(8n)>, Instance.open(next), changed)) : List<&2, Bk.Def>}
 
+# The proofs of the goals: for each list of goals, a proof of each one. A proof can be used once only, and a question can
+# need the same goal many times. The smallest case is a question that asks for one goal k, at the positions k and k. So
+# who uses the goals says how often it needs each one, as Contract.Matches does it with its positions
+def Goals.Given(ds: List<&2, Bk.Def>, goals: List<&2, List<&2, Word(8n)>>) -> Type:
+  @ks: List<&2, List<&2, Word(8n)>> -> {Th.Names.within(ks, goals) == True{} : Bool} -> Goals.Proven(ds, ks)
+
 # whoever proves each goal, in any order and with any help, has the answer to the whole question: nothing else is
-# left to check
+# left to check. That a found for the goals gives the proofs is Goals.found (./proofs/hint_goals.bend)
 def Goals.Suffice(q: S.Question, next: S.Instance) -> Type:
-  @world: List<&2, Bk.Term> -> Goals.Proven(D.Instance.fill(next, world), Instance.open(next)) ->
+  @world: List<&2, Bk.Term> -> Goals.Given(D.Instance.fill(next, world), Instance.open(next)) ->
     Contract.Matches(D.domain(), next, q, world)
 
 # The filled ones and the goals are holes of the instance or new, no hole is lost, and each def of the instance keeps

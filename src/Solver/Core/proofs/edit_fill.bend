@@ -229,6 +229,33 @@ def same_put(twice: Bool, +ds: Defs(), +n: R.Name(), +Tn: Bk.Term, +vn: Bk.Term,
     case False{}:
       same_swap(ds, n, Tn, vn, on, is_open, open, w, x, ks, hn, e)
 
+def before_step(b: Bool, +n: R.Name(), +Tn: Bk.Term, +vn: Bk.Term, +on: Bool, +k: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +at: R.Name(), +is_open: Bool, +open: R.Names(), +w: World(), +x: Bk.Term, +ks: R.Names(),
+  +hn: {Th.Names.has(ks, n) == False{} : Bool}, +e: Fits(open, w), ih: Same(is_open, open, w, n, x, ks, Sl.Defs.before(rest, Bk.Def{n, Tn, vn, on}, at), rest)) ->
+  Same(is_open, open, w, n, x, ks, Sl.Defs.before.if(b, Bk.Def{n, Tn, vn, on}, Bk.Def{k, T, v, o}, u => Sl.Defs.before(rest, Bk.Def{n, Tn, vn, on}, at), rest), Con{Bk.Def{k, T, v, o}, rest}):
+  match b:
+    case True{}:
+      +old = {Con{Bk.Def{k, T, v, o}, rest} : Defs()}
+      gone_l(ks, n, Tn, D.World.body(Sl.Names.put(open, n, is_open), After(is_open, open, w, n, x), n, vn), on, D.Defs.keep(D.Defs.fill(old, Sl.Names.put(open, n, is_open), After(is_open, open, w, n, x)), ks), D.Defs.keep(D.Defs.fill(old, open, w), ks), hn,
+        same_all(old, is_open, open, w, n, x, ks, hn, e))
+    case False{}:
+      cell(Th.Names.has(ks, k), is_open, open, w, n, x, ks, k, T, v, o, D.Defs.keep(D.Defs.fill(Sl.Defs.before(rest, Bk.Def{n, Tn, vn, on}, at), Sl.Names.put(open, n, is_open), After(is_open, open, w, n, x)), ks), D.Defs.keep(D.Defs.fill(rest, open, w), ks), hn, e, {==}, ih)
+
+def same_before(ds: Defs(), +n: R.Name(), +Tn: Bk.Term, +vn: Bk.Term, +on: Bool, +at: R.Name(), +is_open: Bool, +open: R.Names(), +w: World(), +x: Bk.Term, +ks: R.Names(), +hn: {Th.Names.has(ks, n) == False{} : Bool}, +e: Fits(open, w)) ->
+  Same(is_open, open, w, n, x, ks, Sl.Defs.before(ds, Bk.Def{n, Tn, vn, on}, at), ds):
+  match ds:
+    case Nil{}:
+      gone_l(ks, n, Tn, D.World.body(Sl.Names.put(open, n, is_open), After(is_open, open, w, n, x), n, vn), on, Nil{}, Nil{}, hn, {==})
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      before_step(Sd.Name.is_eq(k, at), n, Tn, vn, on, k, T, v, o, rest, at, is_open, open, w, x, ks, hn, e, same_before(rest, n, Tn, vn, on, at, is_open, open, w, x, ks, hn, e))
+
+def same_insert(there: Nat, +ds: Defs(), +n: R.Name(), +Tn: Bk.Term, +vn: Bk.Term, +on: Bool, +at: R.Name(), +is_open: Bool, +open: R.Names(), +w: World(), +x: Bk.Term, +ks: R.Names(), +hn: {Th.Names.has(ks, n) == False{} : Bool}, +e: Fits(open, w)) ->
+  Same(is_open, open, w, n, x, ks, Sl.Defs.insert(there, ds, Bk.Def{n, Tn, vn, on}, at), ds):
+  match there:
+    case 0n:
+      same_before(ds, n, Tn, vn, on, at, is_open, open, w, x, ks, hn, e)
+    case 1n+_:
+      same_put(Nat.is_gt(Old.Defs.count(ds, n), 1n), ds, n, Tn, vn, on, is_open, open, w, x, ks, hn, e)
+
 def drop_step(b: Bool, +n: R.Name(), +k: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +open: R.Names(), +w: World(), +x: Bk.Term, +ks: R.Names(), +hn: {Th.Names.has(ks, n) == False{} : Bool}, +e: Fits(open, w),
   eb: {Sd.Name.is_eq(n, k) == b : Bool}, ih: Same(False{}, open, w, n, x, ks, Sl.Defs.drop(rest, [n]), rest)) ->
   Same(False{}, open, w, n, x, ks, Sl.Defs.drop.if(Bool.or(b, False{}), Bk.Def{k, T, v, o}, Sl.Defs.drop(rest, [n])), Con{Bk.Def{k, T, v, o}, rest}):
@@ -260,6 +287,11 @@ def change_keep(+i: S.Instance, +w: World(), +change: Sl.Change, +ks: R.Names(),
       same_put(Nat.is_gt(Old.Defs.count(ds, n), 1n), ds, n, T, v, o, True{}, open, w, V.Given.body(Ev.Book.get(Old.Defs.put(ds, Bk.Def{n, T, v, o}), n)), ks, hn, e)
     case S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, False{}}:
       same_put(Nat.is_gt(Old.Defs.count(ds, n), 1n), ds, n, T, v, o, False{}, open, w, v, ks, hn, e)
+    case S.Instance{+ds, +open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, True{}}:
+      +c = Old.Defs.count(ds, n)
+      same_insert(c, ds, n, T, v, o, at, True{}, open, w, V.Given.body(Ev.Book.get(Sl.Defs.insert(c, ds, Bk.Def{n, T, v, o}, at), n)), ks, hn, e)
+    case S.Instance{+ds, +open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, False{}}:
+      same_insert(Old.Defs.count(ds, n), ds, n, T, v, o, at, False{}, open, w, v, ks, hn, e)
     case S.Instance{+ds, +open} Sl.Change.drop{+n}:
       same_drop(ds, n, open, w, Bk.Term.Efq{}, ks, hn, e)
 
@@ -269,6 +301,10 @@ def change_fits(+i: S.Instance, +w: World(), +change: Sl.Change, e: Fits(Sl.Inst
     case S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, True{}}:
       fits_after(True{}, open, w, n, V.Given.body(Ev.Book.get(Old.Defs.put(ds, Bk.Def{n, T, v, o}), n)), e)
     case S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, False{}}:
+      fits_after(False{}, open, w, n, v, e)
+    case S.Instance{+ds, +open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, True{}}:
+      fits_after(True{}, open, w, n, V.Given.body(Ev.Book.get(Sl.Defs.insert(Old.Defs.count(ds, n), ds, Bk.Def{n, T, v, o}, at), n)), e)
+    case S.Instance{+ds, +open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, False{}}:
       fits_after(False{}, open, w, n, v, e)
     case S.Instance{+ds, +open} Sl.Change.drop{+n}:
       fits_drop(open, w, n, e)
@@ -319,6 +355,28 @@ def alike_put(twice: Bool, +ds: Defs(), +n: R.Name(), +T: Bk.Term, +v: Bk.Term, 
     case False{}:
       alike_swap(ds, n, T, v, o, k, ne)
 
+def alike_before_step(b: Bool, +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +at: R.Name(), +m: R.Name(), +T2: Bk.Term, +v2: Bk.Term, +o2: Bool, +rest: Defs(), +k: R.Name(), +ne: {Sd.Name.is_eq(n, k) == False{} : Bool},
+  ih: Alike(Sl.Defs.before(rest, Bk.Def{n, T, v, o}, at), rest, k)) -> Alike(Sl.Defs.before.if(b, Bk.Def{n, T, v, o}, Bk.Def{m, T2, v2, o2}, u => Sl.Defs.before(rest, Bk.Def{n, T, v, o}, at), rest), Con{Bk.Def{m, T2, v2, o2}, rest}, k):
+  match b:
+    case True{}:
+      get_past(n, k, Bk.Def{n, T, v, o}, Ev.Book.get(Con{Bk.Def{m, T2, v2, o2}, rest}, k), ne)
+    case False{}:
+      get_cong(Sd.Name.is_eq(m, k), Bk.Def{m, T2, v2, o2}, Ev.Book.get(Sl.Defs.before(rest, Bk.Def{n, T, v, o}, at), k), Ev.Book.get(rest, k), ih)
+
+def alike_before(ds: Defs(), +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +at: R.Name(), +k: R.Name(), +ne: {Sd.Name.is_eq(n, k) == False{} : Bool}) -> Alike(Sl.Defs.before(ds, Bk.Def{n, T, v, o}, at), ds, k):
+  match ds:
+    case Nil{}:
+      get_past(n, k, Bk.Def{n, T, v, o}, None{}, ne)
+    case Con{Bk.Def{+m, +T2, +v2, +o2}, +rest}:
+      alike_before_step(Sd.Name.is_eq(m, at), n, T, v, o, at, m, T2, v2, o2, rest, k, ne, alike_before(rest, n, T, v, o, at, k, ne))
+
+def alike_insert(there: Nat, +ds: Defs(), +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +at: R.Name(), +k: R.Name(), +ne: {Sd.Name.is_eq(n, k) == False{} : Bool}) -> Alike(Sl.Defs.insert(there, ds, Bk.Def{n, T, v, o}, at), ds, k):
+  match there:
+    case 0n:
+      alike_before(ds, n, T, v, o, at, k, ne)
+    case 1n+_:
+      alike_put(Nat.is_gt(Old.Defs.count(ds, n), 1n), ds, n, T, v, o, k, ne)
+
 def alike_drop_step(b: Bool, +n: R.Name(), +m: R.Name(), +T2: Bk.Term, +v2: Bk.Term, +o2: Bool, +rest: Defs(), +k: R.Name(), +ne: {Sd.Name.is_eq(n, k) == False{} : Bool}, eb: {Sd.Name.is_eq(n, m) == b : Bool}, ih: Alike(Sl.Defs.drop(rest, [n]), rest, k)) ->
   Alike(Sl.Defs.drop.if(Bool.or(b, False{}), Bk.Def{m, T2, v2, o2}, Sl.Defs.drop(rest, [n])), Con{Bk.Def{m, T2, v2, o2}, rest}, k):
   match b:
@@ -339,6 +397,7 @@ def alike_drop(ds: Defs(), +n: R.Name(), +k: R.Name(), +ne: {Sd.Name.is_eq(n, k)
 # the defs after the change of the def n
 type Changed<-ds: Defs(), -n: R.Name(), -ds2: Defs()> is Data:
   Changed.put{T: Bk.Term, v: Bk.Term, o: Bool, e: {ds2 == Old.Defs.put(ds, Bk.Def{n, T, v, o}) : Defs()}}
+  Changed.before{T: Bk.Term, v: Bk.Term, o: Bool, at: R.Name(), e: {ds2 == Sl.Defs.insert(Old.Defs.count(ds, n), ds, Bk.Def{n, T, v, o}, at) : Defs()}}
   Changed.drop{e: {ds2 == Sl.Defs.drop(ds, [n]) : Defs()}}
 
 def alike(+ds: Defs(), +n: R.Name(), +ds2: Defs(), x: Changed<ds, n, ds2>, +k: R.Name(), ne: {Sd.Name.is_eq(n, k) == False{} : Bool}) -> Alike(ds2, ds, k):
@@ -346,6 +405,9 @@ def alike(+ds: Defs(), +n: R.Name(), +ds2: Defs(), x: Changed<ds, n, ds2>, +k: R
     case Changed.put{+T, +v, +o, e}:
       %Equal.sym(Defs(), ds2, Old.Defs.put(ds, Bk.Def{n, T, v, o}), e) : Alike(_, ds, k)
       alike_put(Nat.is_gt(Old.Defs.count(ds, n), 1n), ds, n, T, v, o, k, ne)
+    case Changed.before{+T, +v, +o, +at, e}:
+      %Equal.sym(Defs(), ds2, Sl.Defs.insert(Old.Defs.count(ds, n), ds, Bk.Def{n, T, v, o}, at), e) : Alike(_, ds, k)
+      alike_insert(Old.Defs.count(ds, n), ds, n, T, v, o, at, k, ne)
     case Changed.drop{e}:
       %Equal.sym(Defs(), ds2, Sl.Defs.drop(ds, [n]), e) : Alike(_, ds, k)
       alike_drop(ds, n, k, ne)
@@ -382,5 +444,12 @@ def change_given(+i: S.Instance, +change: Sl.Change) -> {Next(i, V.World.given(S
       Equal.sym(World(), V.World.given(List.append(&2, R.Name(), Sl.Names.drop(open, n), [n]), ds2), List.append(&2, Bk.Term, V.World.given(Sl.Names.drop(open, n), ds2), [V.Given.body(Ev.Book.get(ds2, n))]), given_end(Sl.Names.drop(open, n), n, ds2))
     case S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, False{}}:
       Equal.sym(World(), V.World.given(Sl.Names.drop(open, n), Old.Defs.put(ds, Bk.Def{n, T, v, o})), E.World.drop(open, V.World.given(open, ds), n), given_drop(open, n, ds, Old.Defs.put(ds, Bk.Def{n, T, v, o}), Changed.put{T, v, o, {==}}))
+    case S.Instance{+ds, +open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, True{}}:
+      +ds2 = Sl.Defs.insert(Old.Defs.count(ds, n), ds, Bk.Def{n, T, v, o}, at)
+      %given_drop(open, n, ds, ds2, Changed.before{T, v, o, at, {==}}) : {List.append(&2, Bk.Term, _, [V.Given.body(Ev.Book.get(ds2, n))]) == V.World.given(List.append(&2, R.Name(), Sl.Names.drop(open, n), [n]), ds2) : World()}
+      Equal.sym(World(), V.World.given(List.append(&2, R.Name(), Sl.Names.drop(open, n), [n]), ds2), List.append(&2, Bk.Term, V.World.given(Sl.Names.drop(open, n), ds2), [V.Given.body(Ev.Book.get(ds2, n))]), given_end(Sl.Names.drop(open, n), n, ds2))
+    case S.Instance{+ds, +open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, False{}}:
+      +ds2 = Sl.Defs.insert(Old.Defs.count(ds, n), ds, Bk.Def{n, T, v, o}, at)
+      Equal.sym(World(), V.World.given(Sl.Names.drop(open, n), ds2), E.World.drop(open, V.World.given(open, ds), n), given_drop(open, n, ds, ds2, Changed.before{T, v, o, at, {==}}))
     case S.Instance{+ds, +open} Sl.Change.drop{+n}:
       Equal.sym(World(), V.World.given(Sl.Names.drop(open, n), Sl.Defs.drop(ds, [n])), E.World.drop(open, V.World.given(open, ds), n), given_drop(open, n, ds, Sl.Defs.drop(ds, [n]), Changed.drop{{==}}))

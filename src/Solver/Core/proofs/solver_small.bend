@@ -332,40 +332,40 @@ def next_bs(r: Maybe<&2, Word(8n)> & C.Core, +k: Name(), +skip: Real(), -f: Real
     case (+b, c):
       put_bs(b, f(V.Skip.put(b, k, skip), c), g(c), e(V.Skip.put(b, k, skip), c))
 
-def each_bs(ds: Defs(), +all: Defs(), +old: Real(), +skip: Real(), +j: U32, c: C.Core) -> Tells<V.Ran.each(ds, all, old, skip, j, c), V.Core.each(ds, old, j, c)>:
+def each_bs(ds: Defs(), +small: Bool, +all: Defs(), +old: Real(), +skip: Real(), +j: U32, c: C.Core) -> Tells<V.Ran.each(ds, small, all, old, skip, j, c), V.Core.each(ds, old, j, c)>:
   match ds:
     case Nil{}:
-      Tells{V.Core.shown(all, skip, V.Reads.names(all, 0), 0, c), {==}}
+      Tells{V.Core.shown(all, Bool.pick(Real(), small, old, skip), V.Tells.of(small, all), 0, c), {==}}
     case Con{+d, +rest}:
       +k = L.Def.name(d)
-      next_bs(V.Core.next(Y.Marks.has(k, old), j, c), k, skip, s => c => V.Ran.each(rest, all, old, s, U32.add(j, 1), c), c => V.Core.each(rest, old, U32.add(j, 1), c), +s => c => each_bs(rest, all, old, s, U32.add(j, 1), c))
+      next_bs(V.Core.next(Y.Marks.has(k, old), j, c), k, skip, s => c => V.Ran.each(rest, small, all, old, s, U32.add(j, 1), c), c => V.Core.each(rest, old, U32.add(j, 1), c), +s => c => each_bs(rest, small, all, old, s, U32.add(j, 1), c))
 
-def all_bs(r: C.Reply, +ds: Defs()) -> Tells<V.Ran.all(r, ds), V.Bytes.drop(12n, L.Reply.bytes(r))>:
+def all_bs(r: C.Reply, +small: Bool, +ds: Defs()) -> Tells<V.Ran.all(r, small, ds), V.Bytes.drop(12n, L.Reply.bytes(r))>:
   match r:
     case C.Reply{+bs, c}:
       +more = V.Bytes.drop(12n, bs)
-      Tells{V.Core.shown(ds, V.Skip.of(ds, more, Nm.Trie.empty{}), V.Reads.names(ds, 0), 0, c), {==}}
+      Tells{V.Core.shown(ds, Bool.pick(Real(), small, Nm.Trie.empty{}, V.Skip.of(ds, more, Nm.Trie.empty{})), V.Tells.of(small, ds), 0, c), {==}}
 
 def tells_bs(-x: V.Ran, -bs: Bytes(), t: Tells<x, bs>) -> {Ran.bs(x) == bs : Bytes()}:
   match t:
     case Tells{shown, e}:
       Equal.cong(V.Ran, Bytes(), y => Ran.bs(y), x, V.Ran{bs, shown}, e)
 
-def ran_bs(+n: Sl.Sizes, +ds: Defs(), old: V.Part) -> {Ran.bs(V.Part.ran(n, ds, old)) == V.Part.letters(n, ds, old) : Bytes()}:
+def ran_bs(+small: Bool, +n: Sl.Sizes, +ds: Defs(), old: V.Part) -> {Ran.bs(V.Part.ran(small, n, ds, old)) == V.Part.letters(n, ds, old) : Bytes()}:
   match old:
     case V.Part{Nil{}, s}:
-      tells_bs(V.Part.ran(n, ds, V.Part{Nil{}, s}), V.Part.letters(n, ds, V.Part{Nil{}, s}), all_bs(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())), ds))
+      tells_bs(V.Part.ran(small, n, ds, V.Part{Nil{}, s}), V.Part.letters(n, ds, V.Part{Nil{}, s}), all_bs(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())), small, ds))
     case V.Part{Con{+k, +ks}, +s}:
-      tells_bs(V.Part.ran(n, ds, V.Part{Con{k, ks}, s}), V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), each_bs(ds, ds, s, s, 0, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())))
+      tells_bs(V.Part.ran(small, n, ds, V.Part{Con{k, ks}, s}), V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), each_bs(ds, small, ds, s, s, 0, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())))
 
 def told_ran(x: V.Ran, -ds: Defs()) -> {Told.h(V.Told.ran(x, ds)) == V.Heard.of(ds, Ran.bs(x), 0n, Nil{}, True{}) : V.Heard}:
   match x:
     case V.Ran{bs, shown}:
       {==}
 
-def part_told(+n: Sl.Sizes, +ds: Defs(), +old: V.Part) -> {Told.h(V.Told.ran(V.Part.ran(n, ds, old), ds)) == V.Part.heard(n, ds, old) : V.Heard}:
-  %ran_bs(n, ds, old) : {Told.h(V.Told.ran(V.Part.ran(n, ds, old), ds)) == V.Heard.of(ds, _, 0n, Nil{}, True{}) : V.Heard}
-  told_ran(V.Part.ran(n, ds, old), ds)
+def part_told(+small: Bool, +n: Sl.Sizes, +ds: Defs(), +old: V.Part) -> {Told.h(V.Told.ran(V.Part.ran(small, n, ds, old), ds)) == V.Part.heard(n, ds, old) : V.Heard}:
+  %ran_bs(small, n, ds, old) : {Told.h(V.Told.ran(V.Part.ran(small, n, ds, old), ds)) == V.Heard.of(ds, _, 0n, Nil{}, True{}) : V.Heard}
+  told_ran(V.Part.ran(small, n, ds, old), ds)
 
 def told_if(all: Bool, +p: V.Part, +old: V.Part, +step: Nat, +x: Sh.Shelf) -> {Told.h(V.Job.told.if(all, p, old, step, x)) == V.Job.heard.if(all, p, old, step, x) : V.Heard}:
   match all:
@@ -373,7 +373,7 @@ def told_if(all: Bool, +p: V.Part, +old: V.Part, +step: Nat, +x: Sh.Shelf) -> {T
       {==}
     case False{}:
       +part = V.Part.book(p, x)
-      part_told(V.Sizes.of(step, part), part, old)
+      part_told(False{}, V.Sizes.of(step, part), part, old)
 
 def job_told(j: V.Job, +x: Sh.Shelf) -> {Told.h(V.Job.told(j, x)) == V.Job.heard(j, x) : V.Heard}:
   match j:
@@ -387,7 +387,9 @@ def reads_ok(xs: List<&2, V.Shown>, +ones: Nm.Trie<One.One>, -ds: Defs(), ok: Sp
   match xs:
     case Nil{}:
       ok
-    case Con{V.Shown{+k, +ks}, rest}:
+    case Con{V.Shown{False{}, _, _}, rest}:
+      reads_ok(rest, ones, ds, ok)
+    case Con{V.Shown{True{}, +k, +ks}, rest}:
       +ok = ok
       reads_ok(rest, One.Ones.read(ones, k, ks), ds, Op.read_ok(ones, ds, k, ks, ok))
 
@@ -410,21 +412,33 @@ def fact_all(-l: Names(), -ds: Defs(), -real: Real(), -js: Names(), f: Sb.Fact<l
     case Sb.Fact{_, all}:
       all
 
-def try_ok(m: Maybe<&2, Names()>, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +ones: Nm.Trie<One.One>, +p: Sp.Shelf.For<x, ds>, ek: {Q.Small.names(asked, real, x) == m : Maybe<&2, Names()>}, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.Ones.try(m, asked, real, x, ones)):
+def one_ok(m: Maybe<&2, Names()>, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +ones: Nm.Trie<One.One>, +p: Sp.Shelf.For<x, ds>, ek: {Q.Small.names(asked, real, x) == m : Maybe<&2, Names()>}, ok: Sp.Ones.Ok(ds, ones)) ->
+  Sp.Ones.Ok(ds, V.Ones.told(V.Small.told(m, asked, real, x), asked, real, x, ones)):
   match m:
     case None{}:
       ok
     case Some{+js}:
       +ek = ek
       +S = Q.Small.book(js, real, x)
-      +n = V.Sizes.of(0n, S)
+      +n = V.Small.sizes(S)
       +o = V.Part.of(V.Names.out(js, V.Marks.of(asked)))
-      told_ok(V.Told.ran(V.Part.ran(n, S, o), S), x, ds, asked, real, js, ones, p, ek, fact_all(asked, ds, real, js, Sb.names_fact(x, ds, p, asked, real, js, ek)),
-        (%Equal.sym(V.Heard, Told.h(V.Told.ran(V.Part.ran(n, S, o), S)), V.Part.heard(n, S, o), part_told(n, S, o)) : Ru.Heard.Ok(S, V.Marks.of(V.Names.out(js, V.Marks.of(asked))), _); Ru.part_heard(n, S, o, Wh.whole_read(n, S))), ok)
+      told_ok(V.Told.ran(V.Part.ran(True{}, n, S, o), S), x, ds, asked, real, js, ones, p, ek, fact_all(asked, ds, real, js, Sb.names_fact(x, ds, p, asked, real, js, ek)),
+        (%Equal.sym(V.Heard, Told.h(V.Told.ran(V.Part.ran(True{}, n, S, o), S)), V.Part.heard(n, S, o), part_told(True{}, n, S, o)) : Ru.Heard.Ok(S, V.Marks.of(V.Names.out(js, V.Marks.of(asked))), _); Ru.part_heard(n, S, o, Wh.whole_read(n, S))), ok)
+
+def try_ok(n: Nat, ks: Names(), +real: Real(), +x: Sh.Shelf, +ds: Defs(), +ones: Nm.Trie<One.One>, +p: Sp.Shelf.For<x, ds>, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.Ones.try(n, ks, real, x, ones)):
+  match n ks:
+    case 1n+m Con{+k, +rest}:
+      +ks : Names() = Con{k, rest}
+      +y = V.Small.told(Q.Small.names(ks, real, x), ks, real, x)
+      +miss = V.Told.miss(y, real)
+      try_ok(m, V.Miss.ks(miss), V.Miss.real(miss), x, ds, V.Ones.told(y, ks, real, x, ones), p, one_ok(Q.Small.names(ks, real, x), x, ds, ks, real, ones, p, {==}, ok))
+    case 1n+m Nil{}:
+      ok
+    case 0n _:
+      ok
 
 def group_ok(+ks: Names(), +x: Sh.Shelf, +ds: Defs(), +ones: Nm.Trie<One.One>, p: Sp.Shelf.For<x, ds>, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.Ones.group(ks, x, ones)):
-  +real = V.Real.types(V.Names.unread(ks, ones), x, V.Real.of(ks, x, ones, Nm.Trie.empty{}))
-  try_ok(Q.Small.names(ks, real, x), x, ds, ks, real, ones, p, {==}, ok)
+  try_ok(V.TRIES(), ks, V.Real.types(V.Names.unread(ks, ones), x, V.Real.of(ks, x, ones, Nm.Trie.empty{})), x, ds, ones, p, ok)
 
 def small_ok(n: Nat, ks: Names(), +x: Sh.Shelf, +ds: Defs(), +ones: Nm.Trie<One.One>, +p: Sp.Shelf.For<x, ds>, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.Ones.small(n, ks, x, ones)):
   match n ks:
