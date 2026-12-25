@@ -209,9 +209,12 @@ def Names.change(change: Sl.Change, +names: Nm.Trie<Bool>, +j: S.Instance) -> Nm
 def Edit.with(+i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
   V.Compiled{j, names, V.Names.marked(Sl.Instance.open(j), names), Tried.change(t, i, change), Worlds.change(more, i, change)}
 
-# the compiled instance after the change
-def Edit.solver(c: V.Compiled, +change: Sl.Change) -> V.Compiled:
+def Edit.of(c: V.Compiled, +change: Sl.Change) -> V.Compiled:
   match c:
     case V.Compiled{+i, names, _, t, more}:
       +j = Sl.Instance.change(i, change)
       Edit.with(i, j, Names.change(change, names, j), t, more, change)
+
+# the compiled instance after the change
+def Edit.solver(c: V.Compiled, change: Sl.Change) -> V.Compiled:
+  Edit.of(c, change)
