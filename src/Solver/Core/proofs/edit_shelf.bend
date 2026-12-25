@@ -10,7 +10,6 @@ import ../../../Incremental/Engine/proofs/same.bend as Ps
 import ../../impl.bend as S
 import ../../spec.bend as D
 import ../../laws.bend as Old
-import ../laws.bend as L
 import ../shelf.bend as Sh
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
@@ -20,11 +19,11 @@ import ./edit_fill.bend as Fl
 import ./ones_edit.bend as Oe
 import ./solver_hints.bend as H
 
-# The shelf and the hints after an edit
-# =====================================
+# The shelf after an edit
+# =======================
 #
-# An edit that gives one def another body changes one place of the shelf (E.Shelf.change), and looks only at this def for
-# misnamed ones (E.Hints.change). Both give what a new look at the whole book gives.
+# An edit that gives one def another body or puts another def in its place, puts a new def before another one, or takes a
+# def out, changes one place of the shelf (E.Shelf.change). This gives what a new shelf of the whole book gives.
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -320,14 +319,252 @@ def get_new(ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +at: Nam
     case Con{Bk.Def{+k, +Tk, +u, +ok}, +r}:
       get_new_two(Sd.Name.is_eq(k, at), n, T, v, o, at, k, Tk, u, ok, r, count_zero(Sd.Name.is_eq(k, n), Old.Defs.count(r, n), h), y => get_new(r, n, T, v, o, at, y))
 
+# A def in the place of another one
+# ---------------------------------
+#
+# The old def goes, and the new one goes before the def that stood after the old one
+
+def less_none_two(+k: Name(), +T: Bk.Term, +u: Bk.Term, +o: Bool, +r: Defs(), +n: Name(), z: Sp.And<Not(Sd.Name.is_eq(k, n)), Count(n, r)>, go: Count(n, r) -> {Sl.Defs.drop(r, [n]) == r : Defs()}) -> {Sl.Defs.drop(Con{Bk.Def{k, T, u, o}, r}, [n]) == Con{Bk.Def{k, T, u, o}, r} : Defs()}:
+  match z:
+    case Sp.And{ne, c}:
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, Np.name.sym(k, n, ne)) : {Sl.Defs.drop.if(Bool.or(_, False{}), Bk.Def{k, T, u, o}, Sl.Defs.drop(r, [n])) == Con{Bk.Def{k, T, u, o}, r} : Defs()}
+      Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, u, o}, x}, Sl.Defs.drop(r, [n]), r, go(c))
+
+# no def has the name n
+def less_none(ds: Defs(), +n: Name(), h: Count(n, ds)) -> {Sl.Defs.drop(ds, [n]) == ds : Defs()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +u, +o}, +r}:
+      less_none_two(k, T, u, o, r, n, count_zero(Sd.Name.is_eq(k, n), Old.Defs.count(r, n), h), y => less_none(r, n, y))
+
+def Next(ds: Defs(), +n: Name()) -> Maybe<&2, Name()>:
+  E.Names.next(Sl.Defs.names(ds), n)
+
+# the first def of r has the name at
+def First(r: Defs(), +n: Name(), +at: Name()) -> Data:
+  +r = r
+  {E.Names.next.if(True{}, Sl.Defs.names(r), u => Next(r, n)) == Some{at} : Maybe<&2, Name()>}
+
+def none_next(-G: Type, -at: Name(), h: {None{} == Some{at} : Maybe<&2, Name()>}) -> G:
+  K.ff(G, Equal.cong(Maybe<&2, Name()>, Bool, m => Maybe.is_some(&2, Name(), m), None{}, Some{at}, h))
+
+def name_or(m: Maybe<&2, Name()>) -> Name():
+  match m:
+    case Some{k}:
+      k
+    case None{}:
+      Nil{}
+
+def is_name(+a: Name(), +b: Name(), h: {Some{a} == Some{b} : Maybe<&2, Name()>}) -> Is(Sd.Name.is_eq(a, b)):
+  %Equal.cong(Maybe<&2, Name()>, Name(), m => name_or(m), Some{a}, Some{b}, h) : Is(Sd.Name.is_eq(a, _))
+  Np.name.refl(a)
+
+def yes_no(-G: Type, -a: Bool, h: Is(a), n: Not(a)) -> G:
+  K.ft(G, Equal.trans(Bool, True{}, a, False{}, Equal.sym(Bool, a, True{}, h), n))
+
+def no_first(-G: Type, -b: Bool, -c: Nat, h: Is(b), z: Sp.And<Not(b), {c == 0n : Nat}>) -> G:
+  match z:
+    case Sp.And{ne, _}:
+      yes_no(G, b, h, ne)
+
+def first_there(-G: Type, r: Defs(), +n: Name(), +at: Name(), hx: First(r, n, at), c: Count(at, r)) -> G:
+  match r:
+    case Nil{}:
+      none_next(G, at, hx)
+    case Con{Bk.Def{+k, +T, +u, +o}, +r}:
+      no_first(G, Sd.Name.is_eq(k, at), Old.Defs.count(r, at), is_name(k, at, hx), count_zero(Sd.Name.is_eq(k, at), Old.Defs.count(r, at), c))
+
+def zero_tail(-b: Bool, -c: Nat, z: Sp.And<Not(b), {c == 0n : Nat}>) -> {c == 0n : Nat}:
+  match z:
+    case Sp.And{_, c}:
+      c
+
+def next_step(-G: Type, b: Bool, +r: Defs(), +n: Name(), +at: Name(), hx: {E.Names.next.if(b, Sl.Defs.names(r), u => Next(r, n)) == Some{at} : Maybe<&2, Name()>}, c: Count(at, r), go: {Next(r, n) == Some{at} : Maybe<&2, Name()>} -> Count(at, r) -> G) -> G:
+  match b:
+    case True{}:
+      first_there(G, r, n, at, hx, c)
+    case False{}:
+      go(hx, c)
+
+# the def after n is there
+def next_there(-G: Type, ds: Defs(), +n: Name(), +at: Name(), hx: {Next(ds, n) == Some{at} : Maybe<&2, Name()>}, c: Count(at, ds)) -> G:
+  match ds:
+    case Nil{}:
+      none_next(G, at, hx)
+    case Con{Bk.Def{+k, +T, +u, +o}, +r}:
+      next_step(G, Sd.Name.is_eq(k, n), r, n, at, hx, zero_tail(Sd.Name.is_eq(k, at), Old.Defs.count(r, at), count_zero(Sd.Name.is_eq(k, at), Old.Defs.count(r, at), c)), a => b => next_there(G, r, n, at, a, b))
+
+# a def that is there after the one of the name k: k is another name, and it is there once
+def once_after(b: Bool, -c: Nat, h: {Old.Defs.count.if(b, c) == 1n : Nat}, no: {c == 0n : Nat} -> Empty) -> Sp.And<Not(b), {c == 1n : Nat}>:
+  match b:
+    case True{}:
+      Empty.absurd(Sp.And<Not(True{}), {c == 1n : Nat}>, no(Equal.cong(Nat, Nat, Fl.pred, 1n+c, 1n, h)))
+    case False{}:
+      Sp.And{{==}, h}
+
+def one_first(b: Bool, -c: Nat, e: Is(b), h: {Old.Defs.count.if(b, c) == 1n : Nat}) -> {c == 0n : Nat}:
+  match b:
+    case True{}:
+      Equal.cong(Nat, Nat, Fl.pred, 1n+c, 1n, h)
+    case False{}:
+      K.ff({c == 0n : Nat}, e)
+
+def Moves(+is_open: Bool, +open: Names(), +w: World(), +n: Name(), +x: Bk.Term, +d: Bk.Def, +at: Name(), after: Defs(), ds: Defs()) -> Data:
+  {After(is_open, after, open, w, n, x) == Ins(Sl.Defs.drop(Fill(ds, open, w), [n]), d, at) : Defs()}
+
+def ins_first(r: Defs(), +open: Names(), +w: World(), +n: Name(), +at: Name(), +d: Bk.Def, +hx: First(r, n, at), hc: {Old.Defs.count(r, at) == 1n : Nat}) -> {Con{d, Fill(r, open, w)} == Ins(Fill(r, open, w), d, at) : Defs()}:
+  match r:
+    case Nil{}:
+      none_next({[d] == Nil{} : Defs()}, at, hx)
+    case Con{Bk.Def{+k, +T, +u, +o}, +r}:
+      +f = Fill(r, open, w)
+      +e = is_name(k, at, hx)
+      %Equal.sym(Bool, Sd.Name.is_eq(at, k), True{}, (%Np.name.eq(k, at, e) : Is(Sd.Name.is_eq(_, k)); Np.name.refl(k))) :
+        {Con{d, Con{Bk.Def{k, T, D.World.body(open, w, k, u), o}, f}} == Sh.News.put.if(_, d, Con{Bk.Def{k, T, D.World.body(open, w, k, u), o}, Ins(f, d, at)}) : Defs()}
+      %Equal.sym(Defs(), Ins(f, d, at), f, ins_none(f, d, at, fill_count(r, open, w, at, one_first(Sd.Name.is_eq(k, at), Old.Defs.count(r, at), e, hc)))) :
+        {Con{d, Con{Bk.Def{k, T, D.World.body(open, w, k, u), o}, f}} == Con{d, Con{Bk.Def{k, T, D.World.body(open, w, k, u), o}, _}} : Defs()}
+      {==}
+
+def move_two(b: Bool, +is_open: Bool, +open: Names(), +w: World(), +n: Name(), +Tn: Bk.Term, +v: Bk.Term, +on: Bool, +x: Bk.Term, +at: Name(), +k: Name(), +T: Bk.Term, +u: Bk.Term, +o: Bool, +r: Defs(), +e: Fl.Fits(open, w),
+  hb: {D.World.body(Sl.Names.put(open, n, is_open), Fl.After(is_open, open, w, n, x), n, v) == v : Bk.Term}, +eb: {Sd.Name.is_eq(k, n) == b : Bool}, hn: {Old.Defs.count.if(b, Old.Defs.count(r, n)) == 1n : Nat},
+  +hx: {E.Names.next.if(b, Sl.Defs.names(r), y => Next(r, n)) == Some{at} : Maybe<&2, Name()>}, z: Sp.And<Not(Sd.Name.is_eq(k, at)), {Old.Defs.count(r, at) == 1n : Nat}>,
+  go: {Old.Defs.count(r, n) == 1n : Nat} -> {Next(r, n) == Some{at} : Maybe<&2, Name()>} -> {Old.Defs.count(r, at) == 1n : Nat} -> Moves(is_open, open, w, n, x, Bk.Def{n, Tn, v, on}, at, Old.Defs.swap(r, Bk.Def{n, Tn, v, on}), r)) ->
+  Moves(is_open, open, w, n, x, Bk.Def{n, Tn, v, on}, at, Old.Defs.put.if(b, Bk.Def{n, Tn, v, on}, Bk.Def{k, T, u, o}, y => Old.Defs.swap(r, Bk.Def{n, Tn, v, on}), r), Con{Bk.Def{k, T, u, o}, r}):
+  match b z:
+    case True{} Sp.And{_, ca}:
+      +d = {Bk.Def{n, Tn, v, on} : Bk.Def}
+      +f = Fill(r, open, w)
+      +c0 = {Equal.cong(Nat, Nat, Fl.pred, 1n+Old.Defs.count(r, n), 1n, hn) : Count(n, r)}
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, (%Np.name.eq(k, n, eb) : Is(Sd.Name.is_eq(_, k)); Np.name.refl(k))) :
+        {After(is_open, Con{d, r}, open, w, n, x) == Ins(Sl.Defs.drop.if(Bool.or(_, False{}), Bk.Def{k, T, D.World.body(open, w, k, u), o}, Sl.Defs.drop(f, [n])), d, at) : Defs()}
+      %Equal.sym(Defs(), Sl.Defs.drop(f, [n]), f, less_none(f, n, fill_count(r, open, w, n, c0))) : {After(is_open, Con{d, r}, open, w, n, x) == Ins(_, d, at) : Defs()}
+      %Equal.sym(Bk.Term, D.World.body(Sl.Names.put(open, n, is_open), Fl.After(is_open, open, w, n, x), n, v), v, hb) : {Con{Bk.Def{n, Tn, _, on}, After(is_open, r, open, w, n, x)} == Ins(f, d, at) : Defs()}
+      %Equal.sym(Defs(), After(is_open, r, open, w, n, x), f, fill_same(r, is_open, open, w, n, x, e, c0)) : {Con{d, _} == Ins(f, d, at) : Defs()}
+      ins_first(r, open, w, n, at, d, hx, ca)
+    case False{} Sp.And{na, ca}:
+      +d = {Bk.Def{n, Tn, v, on} : Bk.Def}
+      +g = Sl.Defs.drop(Fill(r, open, w), [n])
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, Np.name.sym(k, n, eb)) :
+        {After(is_open, Con{Bk.Def{k, T, u, o}, Old.Defs.swap(r, d)}, open, w, n, x) == Ins(Sl.Defs.drop.if(Bool.or(_, False{}), Bk.Def{k, T, D.World.body(open, w, k, u), o}, g), d, at) : Defs()}
+      %Equal.sym(Bool, Sd.Name.is_eq(at, k), False{}, Np.name.sym(k, at, na)) :
+        {After(is_open, Con{Bk.Def{k, T, u, o}, Old.Defs.swap(r, d)}, open, w, n, x) == Sh.News.put.if(_, d, Con{Bk.Def{k, T, D.World.body(open, w, k, u), o}, Ins(g, d, at)}) : Defs()}
+      body_same(is_open, open, w, n, x, k, T, u, o, After(is_open, Old.Defs.swap(r, d), open, w, n, x), Ins(g, d, at), eb, e, go(hn, hx, ca))
+
+def after_if(-G: Data, b: Bool, +r: Defs(), +n: Name(), +at: Name(), hx: {E.Names.next.if(b, Sl.Defs.names(r), y => Next(r, n)) == Some{at} : Maybe<&2, Name()>}, c: Count(at, r)) -> G:
+  next_step(G, b, r, n, at, hx, c, x => y => next_there(G, r, n, at, x, y))
+
+def moves(ds: Defs(), +is_open: Bool, +open: Names(), +w: World(), +n: Name(), +Tn: Bk.Term, +v: Bk.Term, +on: Bool, +x: Bk.Term, +at: Name(), +e: Fl.Fits(open, w), +hb: {D.World.body(Sl.Names.put(open, n, is_open), Fl.After(is_open, open, w, n, x), n, v) == v : Bk.Term},
+  hn: {Old.Defs.count(ds, n) == 1n : Nat}, +hx: {Next(ds, n) == Some{at} : Maybe<&2, Name()>}, hc: {Old.Defs.count(ds, at) == 1n : Nat}) -> Moves(is_open, open, w, n, x, Bk.Def{n, Tn, v, on}, at, Old.Defs.swap(ds, Bk.Def{n, Tn, v, on}), ds):
+  match ds:
+    case Nil{}:
+      none_next(Moves(is_open, open, w, n, x, Bk.Def{n, Tn, v, on}, at, [Bk.Def{n, Tn, v, on}], Nil{}), at, hx)
+    case Con{Bk.Def{+k, +T, +u, +o}, +r}:
+      move_two(Sd.Name.is_eq(k, n), is_open, open, w, n, Tn, v, on, x, at, k, T, u, o, r, e, hb, {==}, hn, hx,
+        once_after(Sd.Name.is_eq(k, at), Old.Defs.count(r, at), hc, c => after_if(Empty, Sd.Name.is_eq(k, n), r, n, at, hx, c)), y => z => q => moves(r, is_open, open, w, n, Tn, v, on, x, at, e, hb, y, z, q))
+
+def Ends(+is_open: Bool, +open: Names(), +w: World(), +n: Name(), +x: Bk.Term, +d: Bk.Def, after: Defs(), ds: Defs()) -> Data:
+  {After(is_open, after, open, w, n, x) == Old.Defs.add(Sl.Defs.drop(Fill(ds, open, w), [n]), d) : Defs()}
+
+def some_none(-G: Type, -k: Name(), h: {Some{k} == None{} : Maybe<&2, Name()>}) -> G:
+  K.ft(G, Equal.cong(Maybe<&2, Name()>, Bool, m => Maybe.is_some(&2, Name(), m), Some{k}, None{}, h))
+
+def end_two(b: Bool, r: Defs(), +is_open: Bool, +open: Names(), +w: World(), +n: Name(), +Tn: Bk.Term, +v: Bk.Term, +on: Bool, +x: Bk.Term, +k: Name(), +T: Bk.Term, +u: Bk.Term, +o: Bool, +e: Fl.Fits(open, w),
+  hb: {D.World.body(Sl.Names.put(open, n, is_open), Fl.After(is_open, open, w, n, x), n, v) == v : Bk.Term}, +eb: {Sd.Name.is_eq(k, n) == b : Bool}, hx: {E.Names.next.if(b, Sl.Defs.names(r), y => Next(r, n)) == None{} : Maybe<&2, Name()>},
+  go: {Next(r, n) == None{} : Maybe<&2, Name()>} -> Ends(is_open, open, w, n, x, Bk.Def{n, Tn, v, on}, Old.Defs.swap(r, Bk.Def{n, Tn, v, on}), r)) ->
+  Ends(is_open, open, w, n, x, Bk.Def{n, Tn, v, on}, Old.Defs.put.if(b, Bk.Def{n, Tn, v, on}, Bk.Def{k, T, u, o}, y => Old.Defs.swap(r, Bk.Def{n, Tn, v, on}), r), Con{Bk.Def{k, T, u, o}, r}):
+  match b r:
+    case True{} Nil{}:
+      +d = {Bk.Def{n, Tn, v, on} : Bk.Def}
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, (%Np.name.eq(k, n, eb) : Is(Sd.Name.is_eq(_, k)); Np.name.refl(k))) :
+        {After(is_open, [d], open, w, n, x) == Old.Defs.add(Sl.Defs.drop.if(Bool.or(_, False{}), Bk.Def{k, T, D.World.body(open, w, k, u), o}, Nil{}), d) : Defs()}
+      %Equal.sym(Bk.Term, D.World.body(Sl.Names.put(open, n, is_open), Fl.After(is_open, open, w, n, x), n, v), v, hb) : {[Bk.Def{n, Tn, _, on}] == [d] : Defs()}
+      {==}
+    case True{} Con{Bk.Def{+j, +Tj, +uj, +oj}, +r}:
+      some_none(Ends(is_open, open, w, n, x, Bk.Def{n, Tn, v, on}, Con{Bk.Def{n, Tn, v, on}, Con{Bk.Def{j, Tj, uj, oj}, r}}, Con{Bk.Def{k, T, u, o}, Con{Bk.Def{j, Tj, uj, oj}, r}}), j, hx)
+    case False{} +r:
+      +d = {Bk.Def{n, Tn, v, on} : Bk.Def}
+      +g = Sl.Defs.drop(Fill(r, open, w), [n])
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, Np.name.sym(k, n, eb)) :
+        {After(is_open, Con{Bk.Def{k, T, u, o}, Old.Defs.swap(r, d)}, open, w, n, x) == Old.Defs.add(Sl.Defs.drop.if(Bool.or(_, False{}), Bk.Def{k, T, D.World.body(open, w, k, u), o}, g), d) : Defs()}
+      body_same(is_open, open, w, n, x, k, T, u, o, After(is_open, Old.Defs.swap(r, d), open, w, n, x), Old.Defs.add(g, d), eb, e, go(hx))
+
+# the book has no def n, or it is the last one
+def ends(ds: Defs(), +is_open: Bool, +open: Names(), +w: World(), +n: Name(), +Tn: Bk.Term, +v: Bk.Term, +on: Bool, +x: Bk.Term, +e: Fl.Fits(open, w), +hb: {D.World.body(Sl.Names.put(open, n, is_open), Fl.After(is_open, open, w, n, x), n, v) == v : Bk.Term},
+  hx: {Next(ds, n) == None{} : Maybe<&2, Name()>}) -> Ends(is_open, open, w, n, x, Bk.Def{n, Tn, v, on}, Old.Defs.swap(ds, Bk.Def{n, Tn, v, on}), ds):
+  match ds:
+    case Nil{}:
+      %Equal.sym(Bk.Term, D.World.body(Sl.Names.put(open, n, is_open), Fl.After(is_open, open, w, n, x), n, v), v, hb) : {[Bk.Def{n, Tn, _, on}] == [Bk.Def{n, Tn, v, on}] : Defs()}
+      {==}
+    case Con{Bk.Def{+k, +T, +u, +o}, +r}:
+      end_two(Sd.Name.is_eq(k, n), r, is_open, open, w, n, Tn, v, on, x, k, T, u, o, e, hb, {==}, hx, y => ends(r, is_open, open, w, n, Tn, v, on, x, e, hb, y))
+
+def get_swap_two(b: Bool, +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +k: Name(), +Tk: Bk.Term, +u: Bk.Term, +ok: Bool, +r: Defs(), eb: {Sd.Name.is_eq(k, n) == b : Bool}, ih: {Ev.Book.get(Old.Defs.swap(r, Bk.Def{n, T, v, o}), n) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) ->
+  {Ev.Book.get(Old.Defs.put.if(b, Bk.Def{n, T, v, o}, Bk.Def{k, Tk, u, ok}, y => Old.Defs.swap(r, Bk.Def{n, T, v, o}), r), n) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}:
+  match b:
+    case True{}:
+      get_first(n, Bk.Def{n, T, v, o}, Ev.Book.get(r, n))
+    case False{}:
+      %Equal.sym(Bool, Sd.Name.is_eq(k, n), False{}, eb) : {Ev.Book.get.if(_, Bk.Def{k, Tk, u, ok}, Ev.Book.get(Old.Defs.swap(r, Bk.Def{n, T, v, o}), n)) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}
+      ih
+
+def get_swap(ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool) -> {Ev.Book.get(Old.Defs.swap(ds, Bk.Def{n, T, v, o}), n) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}:
+  match ds:
+    case Nil{}:
+      get_first(n, Bk.Def{n, T, v, o}, None{})
+    case Con{Bk.Def{+k, +Tk, +u, +ok}, +r}:
+      get_swap_two(Sd.Name.is_eq(k, n), n, T, v, o, k, Tk, u, ok, r, {==}, get_swap(r, n, T, v, o))
+
+def next_own(-G: Type, b: Bool, +r: Defs(), +n: Name(), hx: {E.Names.next.if(b, Sl.Defs.names(r), u => Next(r, n)) == Some{n} : Maybe<&2, Name()>}, hn: {Old.Defs.count.if(b, Old.Defs.count(r, n)) == 1n : Nat}, go: {Next(r, n) == Some{n} : Maybe<&2, Name()>} -> {Old.Defs.count(r, n) == 1n : Nat} -> G) -> G:
+  match b:
+    case True{}:
+      first_there(G, r, n, n, hx, Equal.cong(Nat, Nat, Fl.pred, 1n+Old.Defs.count(r, n), 1n, hn))
+    case False{}:
+      go(hx, hn)
+
+# the def after the only one of its name has another name
+def next_twice(-G: Type, ds: Defs(), +n: Name(), hx: {Next(ds, n) == Some{n} : Maybe<&2, Name()>}, hn: {Old.Defs.count(ds, n) == 1n : Nat}) -> G:
+  match ds:
+    case Nil{}:
+      none_next(G, n, hx)
+    case Con{Bk.Def{+k, +T, +u, +o}, +r}:
+      next_own(G, Sd.Name.is_eq(k, n), r, n, hx, hn, a => b => next_twice(G, r, n, a, b))
+
+def or_go(a: Bool, -b: Bool, -c: Bool, h: Is(Bool.or(a, b)), go: Is(b) -> Is(c)) -> Is(Bool.or(a, c)):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      go(h)
+
+def stays_step(b: Bool, +k: Name(), +T: Bk.Term, +u: Bk.Term, +o: Bool, +r: Defs(), +n: Name(), +at: Name(), +ne: Not(Sd.Name.is_eq(n, at)), +eb: {Sd.Name.is_eq(n, k) == b : Bool}, h: Is(Bool.or(Sd.Name.is_eq(k, at), Th.Names.has(Sl.Defs.names(r), at))), go: Is(Th.Names.has(Sl.Defs.names(r), at)) -> Is(Th.Names.has(Sl.Defs.names(Sl.Defs.drop(r, [n])), at))) ->
+  Is(Th.Names.has(Sl.Defs.names(Sl.Defs.drop.if(Bool.or(b, False{}), Bk.Def{k, T, u, o}, Sl.Defs.drop(r, [n]))), at)):
+  match b:
+    case True{}:
+      +nk = {(%Np.name.eq(n, k, eb) : Not(Sd.Name.is_eq(_, at)); ne) : Not(Sd.Name.is_eq(k, at))}
+      go((%nk : Is(Bool.or(_, Th.Names.has(Sl.Defs.names(r), at))); h))
+    case False{}:
+      or_go(Sd.Name.is_eq(k, at), Th.Names.has(Sl.Defs.names(r), at), Th.Names.has(Sl.Defs.names(Sl.Defs.drop(r, [n])), at), h, go)
+
+# another name is still there when the def n goes
+def stays_there(ds: Defs(), +n: Name(), +at: Name(), +ne: Not(Sd.Name.is_eq(n, at)), h: Is(Th.Names.has(Sl.Defs.names(ds), at))) -> Is(Th.Names.has(Sl.Defs.names(Sl.Defs.drop(ds, [n])), at)):
+  match ds:
+    case Nil{}:
+      h
+    case Con{Bk.Def{+k, +T, +u, +o}, +r}:
+      stays_step(Sd.Name.is_eq(n, k), k, T, u, o, r, n, at, ne, {==}, h, y => stays_there(r, n, at, ne, y))
+
 # The shelf
 # ---------
 
-def BookAt(+i: S.Instance, +w: World(), +c: Sl.Change) -> Defs():
-  D.Instance.fill(Sl.Instance.change(i, c), Fl.Next(i, w, c))
-
 def Known(+i: S.Instance, k: Name()) -> Maybe<&2, Bool>:
   Nm.Trie.get(Bool, k, H.Known(Old.Instance.book(i)))
+
+def Spot(+i: S.Instance, +f: Defs(), +c: Sl.Change) -> Unit -> E.Spot:
+  u => E.Change.spot(E.Mark.is_twice(Known(i, Sl.Change.name(c))), Sl.Change.name(c), H.Known(Old.Instance.book(i)), f)
+
+def BookAt(+i: S.Instance, +w: World(), +c: Sl.Change) -> Defs():
+  D.Instance.fill(Sl.Instance.change(i, c), Fl.Next(i, w, c))
 
 # the one new body is all that the change does to the filled book
 def body_book(+ds: Defs(), +open: Names(), +w: World(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +hk: {Nm.Trie.get(Bool, n, H.Known(ds)) == Some{False{}} : Maybe<&2, Bool>}, +hn: Not(Th.Names.has(open, n)), +e: Fl.Fits(open, w),
@@ -367,37 +604,6 @@ def not_not(b: Bool, h: Is(Bool.not(b))) -> Not(b):
     case False{}:
       {==}
 
-# x: the shelf of the filled book before the change
-def shelf_if(b: Bool, typed: Bool, m: Maybe<&2, Bool>, i: S.Instance, c: Sl.Change, +w: World(), +x: Sh.Shelf, +e: Fl.Fits(Sl.Instance.open(i), w), +ex: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +em: {Known(i, Sl.Change.name(c)) == m : Maybe<&2, Bool>},
-  et: {E.Change.is_typed(m, c, D.Instance.fill(i, w)) == typed : Bool}, eb: {E.Change.is_body(typed, c, Sl.Instance.open(i), D.Instance.fill(i, w)) == b : Bool}) ->
-  Sp.Shelf.For<E.Shelf.change(b, False{}, c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>:
-  match b typed m i c:
-    case False{} _ _ +i Sl.Change.put{+d, +o}:
-      Sp.For.of{{==}}
-    case False{} _ _ +i Sl.Change.before{+d, +at, +o}:
-      Sp.For.of{{==}}
-    case False{} _ _ S.Instance{+ds, +open} Sl.Change.drop{+n}:
-      Sp.For.less{x, Fill(ds, open, w), n, ex, {==}, less_book(ds, n, open, w)}
-    case True{} False{} _ +i +c:
-      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>, eb)
-    case True{} True{} Some{False{}} S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, False{}}:
-      +f = Fill(ds, open, w)
-      +eb2 = {eb : Is(Bool.and(Bool.not(Th.Names.has(open, n)), E.Flag.is_same(Ev.Book.get(f, n), o)))}
-      Sp.For.with{x, f, [Sl.Choice{n, v}], Nil{}, ex,
-        and_both(Th.Names.has(Sl.Defs.names(f), n), True{}, (%Equal.sym(Names(), Sl.Defs.names(f), Sl.Defs.names(ds), Oe.fill_names(ds, open, w)) : Is(Th.Names.has(_, n)); Oe.there_of(ds, n, em)), {==}), {==}, {==},
-        body_book(ds, open, w, n, T, v, o, em, not_not(Th.Names.has(open, n), K.and.l(Bool.not(Th.Names.has(open, n)), E.Flag.is_same(Ev.Book.get(f, n), o), eb2)), e, et,
-          K.and.r(Bool.not(Th.Names.has(open, n)), E.Flag.is_same(Ev.Book.get(f, n), o), eb2))}
-    case True{} True{} m +i Sl.Change.put{Bk.Def{+n, +T, +v, +o}, True{}}:
-      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Sl.Change.put{Bk.Def{n, T, v, o}, True{}}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.put{Bk.Def{n, T, v, o}, True{}}))), BookAt(i, w, Sl.Change.put{Bk.Def{n, T, v, o}, True{}})>, eb)
-    case True{} True{} m +i Sl.Change.before{+d, +at, +o}:
-      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Sl.Change.before{d, at, o}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.before{d, at, o}))), BookAt(i, w, Sl.Change.before{d, at, o})>, eb)
-    case True{} True{} m +i Sl.Change.drop{+k}:
-      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Sl.Change.drop{k}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.drop{k}))), BookAt(i, w, Sl.Change.drop{k})>, eb)
-    case True{} True{} None{} +i Sl.Change.put{+d, False{}}:
-      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Sl.Change.put{d, False{}}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.put{d, False{}}))), BookAt(i, w, Sl.Change.put{d, False{}})>, et)
-    case True{} True{} Some{True{}} +i Sl.Change.put{+d, False{}}:
-      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Sl.Change.put{d, False{}}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.put{d, False{}}))), BookAt(i, w, Sl.Change.put{d, False{}})>, et)
-
 def none_zero(c: Nat, h: {H.Counted(c) == None{} : Maybe<&2, Bool>}) -> {c == 0n : Nat}:
   match c:
     case 0n:
@@ -416,6 +622,148 @@ def once_one(c: Nat, h: {H.Counted(c) == Some{False{}} : Maybe<&2, Bool>}) -> {c
     case 2n+p:
       Oe.once_not({2n+p == 1n : Nat}, True{}, h)
 
+# the edit tells the count of a def by its name
+def twice_gt(c: Nat) -> {E.Mark.is_twice(H.Counted(c)) == Nat.is_gt(c, 1n) : Bool}:
+  match c:
+    case 0n:
+      {==}
+    case 1n:
+      {==}
+    case 2n+_:
+      {==}
+
+def not_twice(+ds: Defs(), +n: Name(), h: {E.Mark.is_twice(Nm.Trie.get(Bool, n, H.Known(ds))) == False{} : Bool}) -> {Nat.is_gt(Old.Defs.count(ds, n), 1n) == False{} : Bool}:
+  %twice_gt(Old.Defs.count(ds, n)) : {_ == False{} : Bool}
+  %H.counted(ds, n) : {E.Mark.is_twice(_) == False{} : Bool}
+  h
+
+def next_zero_two(+k: Name(), +n: Name(), +r: Defs(), z: Sp.And<Not(Sd.Name.is_eq(k, n)), Count(n, r)>, go: Count(n, r) -> {Next(r, n) == None{} : Maybe<&2, Name()>}) -> {E.Names.next.if(Sd.Name.is_eq(k, n), Sl.Defs.names(r), u => Next(r, n)) == None{} : Maybe<&2, Name()>}:
+  match z:
+    case Sp.And{ne, c}:
+      %Equal.sym(Bool, Sd.Name.is_eq(k, n), False{}, ne) : {E.Names.next.if(_, Sl.Defs.names(r), u => Next(r, n)) == None{} : Maybe<&2, Name()>}
+      go(c)
+
+# nothing stands after a def that is not there
+def next_zero(ds: Defs(), +n: Name(), h: Count(n, ds)) -> {Next(ds, n) == None{} : Maybe<&2, Name()>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +r}:
+      next_zero_two(k, n, r, count_zero(Sd.Name.is_eq(k, n), Old.Defs.count(r, n), h), y => next_zero(r, n, y))
+
+def next_one(c: Nat, +ds: Defs(), +n: Name(), -at: Name(), hx: {Next(ds, n) == Some{at} : Maybe<&2, Name()>}, ec: {Old.Defs.count(ds, n) == c : Nat}, h: {Nat.is_gt(c, 1n) == False{} : Bool}) -> {c == 1n : Nat}:
+  match c:
+    case 0n:
+      none_next({0n == 1n : Nat}, at, Equal.trans(Maybe<&2, Name()>, None{}, Next(ds, n), Some{at}, Equal.sym(Maybe<&2, Name()>, Next(ds, n), None{}, next_zero(ds, n, ec)), hx))
+    case 1n:
+      {==}
+    case 2n+p:
+      K.ft({2n+p == 1n : Nat}, h)
+
+# the filled book after the change: the new def has its own body there
+def put_book(is_open: Bool, +ds: Defs(), +open: Names(), +w: World(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +at: Name(), +e: Fl.Fits(open, w), +hn: {Old.Defs.count(ds, n) == 1n : Nat}, +hx: {Next(ds, n) == Some{at} : Maybe<&2, Name()>}, +hc: {Old.Defs.count(ds, at) == 1n : Nat}) ->
+  {Fill(Old.Defs.swap(ds, Bk.Def{n, T, v, o}), Sl.Names.put(open, n, is_open), E.World.change(Sl.Change.put{Bk.Def{n, T, v, o}, is_open}, open, w, Old.Defs.swap(ds, Bk.Def{n, T, v, o}))) == Ins(Sl.Defs.drop(Fill(ds, open, w), [n]), Bk.Def{n, T, v, o}, at) : Defs()}:
+  match is_open:
+    case True{}:
+      +x = V.Given.body(Ev.Book.get(Old.Defs.swap(ds, Bk.Def{n, T, v, o}), n))
+      moves(ds, True{}, open, w, n, T, v, o, x, at, e, own_body(True{}, open, w, n, x, v, e, y => Equal.cong(Maybe<Bk.Def>, Bk.Term, m => V.Given.body(m), Ev.Book.get(Old.Defs.swap(ds, Bk.Def{n, T, v, o}), n), Some{Bk.Def{n, T, v, o}}, get_swap(ds, n, T, v, o))), hn, hx, hc)
+    case False{}:
+      moves(ds, False{}, open, w, n, T, v, o, v, at, e, own_body(False{}, open, w, n, v, v, e, y => {==}), hn, hx, hc)
+
+def other_there(b: Bool, +ds: Defs(), +n: Name(), +at: Name(), hx: {Next(ds, n) == Some{at} : Maybe<&2, Name()>}, hn: {Old.Defs.count(ds, n) == 1n : Nat}, eb: {Sd.Name.is_eq(n, at) == b : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      next_twice({True{} == False{} : Bool}, ds, n, (%Equal.sym(Name(), n, at, Np.name.eq(n, at, eb)) : {Next(ds, n) == Some{_} : Maybe<&2, Name()>}; hx), hn)
+    case False{}:
+      {==}
+
+# the filled book after the change, when the def goes to the end
+def put_last(is_open: Bool, +ds: Defs(), +open: Names(), +w: World(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +e: Fl.Fits(open, w), +hx: {Next(ds, n) == None{} : Maybe<&2, Name()>}) ->
+  {Fill(Old.Defs.swap(ds, Bk.Def{n, T, v, o}), Sl.Names.put(open, n, is_open), E.World.change(Sl.Change.put{Bk.Def{n, T, v, o}, is_open}, open, w, Old.Defs.swap(ds, Bk.Def{n, T, v, o}))) == Old.Defs.add(Sl.Defs.drop(Fill(ds, open, w), [n]), Bk.Def{n, T, v, o}) : Defs()}:
+  match is_open:
+    case True{}:
+      +x = V.Given.body(Ev.Book.get(Old.Defs.swap(ds, Bk.Def{n, T, v, o}), n))
+      ends(ds, True{}, open, w, n, T, v, o, x, e, own_body(True{}, open, w, n, x, v, e, y => Equal.cong(Maybe<Bk.Def>, Bk.Term, m => V.Given.body(m), Ev.Book.get(Old.Defs.swap(ds, Bk.Def{n, T, v, o}), n), Some{Bk.Def{n, T, v, o}}, get_swap(ds, n, T, v, o))), hx)
+    case False{}:
+      ends(ds, False{}, open, w, n, T, v, o, v, e, own_body(False{}, open, w, n, v, v, e, y => {==}), hx)
+
+def Put(+ds: Defs(), +open: Names(), +w: World(), +d: Bk.Def, +is_open: Bool) -> Defs():
+  BookAt(S.Instance{ds, open}, w, Sl.Change.put{d, is_open})
+
+# at: the name after the def, once in the book
+def put_with(+ds: Defs(), +open: Names(), +w: World(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +is_open: Bool, +x: Sh.Shelf, +at: Name(), +e: Fl.Fits(open, w), +ex: Sp.Shelf.For<x, Fill(ds, open, w)>, +hg: {Nat.is_gt(Old.Defs.count(ds, n), 1n) == False{} : Bool}, +hx: {Next(ds, n) == Some{at} : Maybe<&2, Name()>},
+  +ea: {Nm.Trie.get(Bool, at, H.Known(ds)) == Some{False{}} : Maybe<&2, Bool>}) -> Sp.Shelf.For<Sh.Shelf.with(Sh.Shelf.less(x, n), Nil{}, [Sh.New{Bk.Def{n, T, v, o}, at}]), Put(ds, open, w, Bk.Def{n, T, v, o}, is_open)>:
+  +g = Sl.Defs.drop(Fill(ds, open, w), [n])
+  +hn = next_one(Old.Defs.count(ds, n), ds, n, at, hx, {==}, hg)
+  +hc = once_one(Old.Defs.count(ds, at), (%H.counted(ds, at) : {_ == Some{False{}} : Maybe<&2, Bool>}; ea))
+  Sp.For.with{Sh.Shelf.less(x, n), g, Nil{}, [Sh.New{Bk.Def{n, T, v, o}, at}], Sp.For.less{x, Fill(ds, open, w), n, ex, {==}, {==}}, {==},
+    and_both(Th.Names.has(Sl.Defs.names(g), at), True{}, stays_there(Fill(ds, open, w), n, at, other_there(Sd.Name.is_eq(n, at), ds, n, at, hx, hn, {==}), (%Equal.sym(Names(), Sl.Defs.names(Fill(ds, open, w)), Sl.Defs.names(ds), Oe.fill_names(ds, open, w)) : Is(Th.Names.has(_, at)); Oe.there_of(ds, at, ea))), {==}), {==},
+    (%Equal.sym(Bool, Nat.is_gt(Old.Defs.count(ds, n), 1n), False{}, hg) :
+        {Fill(Old.Defs.put.at(_, ds, Bk.Def{n, T, v, o}), Sl.Names.put(open, n, is_open), E.World.change(Sl.Change.put{Bk.Def{n, T, v, o}, is_open}, open, w, Old.Defs.put.at(_, ds, Bk.Def{n, T, v, o}))) == Ins(g, Bk.Def{n, T, v, o}, at) : Defs()}
+      put_book(is_open, ds, open, w, n, T, v, o, at, e, hn, hx, hc))}
+
+def put_if(m: Maybe<&2, Bool>, +ds: Defs(), +open: Names(), +w: World(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +is_open: Bool, +x: Sh.Shelf, +at: Name(), +e: Fl.Fits(open, w), +ex: Sp.Shelf.For<x, Fill(ds, open, w)>, +hg: {Nat.is_gt(Old.Defs.count(ds, n), 1n) == False{} : Bool}, +hx: {Next(ds, n) == Some{at} : Maybe<&2, Name()>},
+  em: {Nm.Trie.get(Bool, at, H.Known(ds)) == m : Maybe<&2, Bool>}) -> Sp.Shelf.For<E.Shelf.put(E.Spot.if(m, at), Bk.Def{n, T, v, o}, x, u => Sh.Shelf.of(Put(ds, open, w, Bk.Def{n, T, v, o}, is_open))), Put(ds, open, w, Bk.Def{n, T, v, o}, is_open)>:
+  match m:
+    case Some{False{}}:
+      put_with(ds, open, w, n, T, v, o, is_open, x, at, e, ex, hg, hx, em)
+    case Some{True{}}:
+      Sp.For.of{{==}}
+    case None{}:
+      Sp.For.of{{==}}
+
+def put_next(m: Maybe<&2, Name()>, +ds: Defs(), +open: Names(), +w: World(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +is_open: Bool, +x: Sh.Shelf, +e: Fl.Fits(open, w), +ex: Sp.Shelf.For<x, Fill(ds, open, w)>, +hg: {Nat.is_gt(Old.Defs.count(ds, n), 1n) == False{} : Bool}, +em: {Next(ds, n) == m : Maybe<&2, Name()>}) ->
+  Sp.Shelf.For<E.Shelf.put(E.Spot.of(m, H.Known(ds)), Bk.Def{n, T, v, o}, x, u => Sh.Shelf.of(Put(ds, open, w, Bk.Def{n, T, v, o}, is_open))), Put(ds, open, w, Bk.Def{n, T, v, o}, is_open)>:
+  match m:
+    case Some{+at}:
+      put_if(Nm.Trie.get(Bool, at, H.Known(ds)), ds, open, w, n, T, v, o, is_open, x, at, e, ex, hg, em, {==})
+    case None{}:
+      Sp.For.end{Sh.Shelf.less(x, n), Sl.Defs.drop(Fill(ds, open, w), [n]), Bk.Def{n, T, v, o}, Sp.For.less{x, Fill(ds, open, w), n, ex, {==}, {==}}, {==},
+        (%Equal.sym(Bool, Nat.is_gt(Old.Defs.count(ds, n), 1n), False{}, hg) :
+            {Fill(Old.Defs.put.at(_, ds, Bk.Def{n, T, v, o}), Sl.Names.put(open, n, is_open), E.World.change(Sl.Change.put{Bk.Def{n, T, v, o}, is_open}, open, w, Old.Defs.put.at(_, ds, Bk.Def{n, T, v, o}))) == Old.Defs.add(Sl.Defs.drop(Fill(ds, open, w), [n]), Bk.Def{n, T, v, o}) : Defs()}
+          put_last(is_open, ds, open, w, n, T, v, o, e, em))}
+
+def put_for(twice: Bool, +ds: Defs(), +open: Names(), +w: World(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +is_open: Bool, +x: Sh.Shelf, +e: Fl.Fits(open, w), +ex: Sp.Shelf.For<x, Fill(ds, open, w)>, et: {E.Mark.is_twice(Known(S.Instance{ds, open}, n)) == twice : Bool}) ->
+  Sp.Shelf.For<E.Shelf.put(E.Change.spot(twice, n, H.Known(ds), Fill(ds, open, w)), Bk.Def{n, T, v, o}, x, u => Sh.Shelf.of(Put(ds, open, w, Bk.Def{n, T, v, o}, is_open))), Put(ds, open, w, Bk.Def{n, T, v, o}, is_open)>:
+  match twice:
+    case True{}:
+      Sp.For.of{{==}}
+    case False{}:
+      %Equal.sym(Names(), Sl.Defs.names(Fill(ds, open, w)), Sl.Defs.names(ds), Oe.fill_names(ds, open, w)) :
+        Sp.Shelf.For<E.Shelf.put(E.Spot.of(E.Names.next(_, n), H.Known(ds)), Bk.Def{n, T, v, o}, x, u => Sh.Shelf.of(Put(ds, open, w, Bk.Def{n, T, v, o}, is_open))), Put(ds, open, w, Bk.Def{n, T, v, o}, is_open)>
+      put_next(Next(ds, n), ds, open, w, n, T, v, o, is_open, x, e, ex, not_twice(ds, n, et), {==})
+
+# x: the shelf of the filled book before the change
+def shelf_if(b: Bool, typed: Bool, m: Maybe<&2, Bool>, i: S.Instance, c: Sl.Change, +w: World(), +x: Sh.Shelf, +e: Fl.Fits(Sl.Instance.open(i), w), +ex: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +em: {Known(i, Sl.Change.name(c)) == m : Maybe<&2, Bool>},
+  et: {E.Change.is_typed(m, c, D.Instance.fill(i, w)) == typed : Bool}, eb: {E.Change.is_body(typed, c, Sl.Instance.open(i), D.Instance.fill(i, w)) == b : Bool}) ->
+  Sp.Shelf.For<E.Shelf.change(b, False{}, Spot(i, D.Instance.fill(i, w), c), c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>:
+  match b typed m i c:
+    case False{} _ _ S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, +is_open}:
+      put_for(E.Mark.is_twice(Known(S.Instance{ds, open}, n)), ds, open, w, n, T, v, o, is_open, x, e, ex, {==})
+    case False{} _ _ +i Sl.Change.before{+d, +at, +o}:
+      Sp.For.of{{==}}
+    case False{} _ _ S.Instance{+ds, +open} Sl.Change.drop{+n}:
+      Sp.For.less{x, Fill(ds, open, w), n, ex, {==}, less_book(ds, n, open, w)}
+    case True{} False{} _ +i +c:
+      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Spot(i, D.Instance.fill(i, w), c), c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>, eb)
+    case True{} True{} Some{False{}} S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, False{}}:
+      +f = Fill(ds, open, w)
+      +eb2 = {eb : Is(Bool.and(Bool.not(Th.Names.has(open, n)), E.Flag.is_same(Ev.Book.get(f, n), o)))}
+      Sp.For.with{x, f, [Sl.Choice{n, v}], Nil{}, ex,
+        and_both(Th.Names.has(Sl.Defs.names(f), n), True{}, (%Equal.sym(Names(), Sl.Defs.names(f), Sl.Defs.names(ds), Oe.fill_names(ds, open, w)) : Is(Th.Names.has(_, n)); Oe.there_of(ds, n, em)), {==}), {==}, {==},
+        body_book(ds, open, w, n, T, v, o, em, not_not(Th.Names.has(open, n), K.and.l(Bool.not(Th.Names.has(open, n)), E.Flag.is_same(Ev.Book.get(f, n), o), eb2)), e, et,
+          K.and.r(Bool.not(Th.Names.has(open, n)), E.Flag.is_same(Ev.Book.get(f, n), o), eb2))}
+    case True{} True{} m +i Sl.Change.put{Bk.Def{+n, +T, +v, +o}, True{}}:
+      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Spot(i, D.Instance.fill(i, w), Sl.Change.put{Bk.Def{n, T, v, o}, True{}}), Sl.Change.put{Bk.Def{n, T, v, o}, True{}}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.put{Bk.Def{n, T, v, o}, True{}}))), BookAt(i, w, Sl.Change.put{Bk.Def{n, T, v, o}, True{}})>, eb)
+    case True{} True{} m +i Sl.Change.before{+d, +at, +o}:
+      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Spot(i, D.Instance.fill(i, w), Sl.Change.before{d, at, o}), Sl.Change.before{d, at, o}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.before{d, at, o}))), BookAt(i, w, Sl.Change.before{d, at, o})>, eb)
+    case True{} True{} m +i Sl.Change.drop{+k}:
+      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Spot(i, D.Instance.fill(i, w), Sl.Change.drop{k}), Sl.Change.drop{k}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.drop{k}))), BookAt(i, w, Sl.Change.drop{k})>, eb)
+    case True{} True{} None{} +i Sl.Change.put{+d, False{}}:
+      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Spot(i, D.Instance.fill(i, w), Sl.Change.put{d, False{}}), Sl.Change.put{d, False{}}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.put{d, False{}}))), BookAt(i, w, Sl.Change.put{d, False{}})>, et)
+    case True{} True{} Some{True{}} +i Sl.Change.put{+d, False{}}:
+      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, Spot(i, D.Instance.fill(i, w), Sl.Change.put{d, False{}}), Sl.Change.put{d, False{}}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.put{d, False{}}))), BookAt(i, w, Sl.Change.put{d, False{}})>, et)
+
 # the new def before another one is all that the change does to the filled book
 def new_book(there: Nat, +ds: Defs(), +open: Names(), +w: World(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +at: Name(), +is_open: Bool, +x: Bk.Term, +ez: {there == 0n : Nat}, +hn: Count(n, ds), hk: {Old.Defs.count(ds, at) == 1n : Nat}, +e: Fl.Fits(open, w),
   hx: {is_open == True{} : Bool} -> {x == V.Given.body(Ev.Book.get(Sl.Defs.insert(there, ds, Bk.Def{n, T, v, o}, at), n)) : Bk.Term}) -> {After(is_open, Sl.Defs.insert(there, ds, Bk.Def{n, T, v, o}, at), open, w, n, x) == Ins(Fill(ds, open, w), Bk.Def{n, T, v, o}, at) : Defs()}:
@@ -431,7 +779,7 @@ def Place(+i: S.Instance, c: Sl.Change) -> Maybe<&2, Bool>:
   E.Change.place(c, H.Known(Old.Instance.book(i)))
 
 def New(b: Bool, +i: S.Instance, +w: World(), +c: Sl.Change, x: Sh.Shelf) -> Data:
-  Sp.Shelf.For<E.Shelf.change(b, True{}, c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>
+  Sp.Shelf.For<E.Shelf.change(b, True{}, Spot(i, D.Instance.fill(i, w), c), c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>
 
 def new_for(is_open: Bool, +ds: Defs(), +open: Names(), +w: World(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +at: Name(), +x: Sh.Shelf, +e: Fl.Fits(open, w), +ex: Sp.Shelf.For<x, Fill(ds, open, w)>, +hz: Count(n, ds), +hk: {Old.Defs.count(ds, at) == 1n : Nat},
   +ht: Is(Bool.and(Th.Names.has(Sl.Defs.names(Fill(ds, open, w)), at), True{}))) -> New(False{}, S.Instance{ds, open}, w, Sl.Change.before{Bk.Def{n, T, v, o}, at, is_open}, x):
@@ -469,7 +817,7 @@ def shelf_new(m: Maybe<&2, Bool>, pl: Maybe<&2, Bool>, b: Bool, typed: Bool, c: 
       K.ff(New(b, i, w, c, x), en)
 
 def shelf_both(nw: Bool, +i: S.Instance, +c: Sl.Change, +w: World(), +x: Sh.Shelf, +e: Fl.Fits(Sl.Instance.open(i), w), +ex: Sp.Shelf.For<x, D.Instance.fill(i, w)>, en: {E.Change.is_new(Known(i, Sl.Change.name(c)), Place(i, c), c) == nw : Bool}) ->
-  Sp.Shelf.For<E.Shelf.change(E.Change.is_body(E.Change.is_typed(Known(i, Sl.Change.name(c)), c, D.Instance.fill(i, w)), c, Sl.Instance.open(i), D.Instance.fill(i, w)), nw, c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>:
+  Sp.Shelf.For<E.Shelf.change(E.Change.is_body(E.Change.is_typed(Known(i, Sl.Change.name(c)), c, D.Instance.fill(i, w)), c, Sl.Instance.open(i), D.Instance.fill(i, w)), nw, Spot(i, D.Instance.fill(i, w), c), c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>:
   match nw:
     case True{}:
       +t = E.Change.is_typed(Known(i, Sl.Change.name(c)), c, D.Instance.fill(i, w))
@@ -481,84 +829,5 @@ def shelf_both(nw: Bool, +i: S.Instance, +c: Sl.Change, +w: World(), +x: Sh.Shel
       shelf_if(b, t, Known(i, Sl.Change.name(c)), i, c, w, x, e, ex, {==}, {==}, {==})
 
 def shelf_ok(+i: S.Instance, +c: Sl.Change, +w: World(), +x: Sh.Shelf, e: Fl.Fits(Sl.Instance.open(i), w), ex: Sp.Shelf.For<x, D.Instance.fill(i, w)>) ->
-  Sp.Shelf.For<E.Shelf.change(E.Change.is_body(E.Change.is_typed(Known(i, Sl.Change.name(c)), c, D.Instance.fill(i, w)), c, Sl.Instance.open(i), D.Instance.fill(i, w)), E.Change.is_new(Known(i, Sl.Change.name(c)), Place(i, c), c), c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>:
+  Sp.Shelf.For<E.Shelf.change(E.Change.is_body(E.Change.is_typed(Known(i, Sl.Change.name(c)), c, D.Instance.fill(i, w)), c, Sl.Instance.open(i), D.Instance.fill(i, w)), E.Change.is_new(Known(i, Sl.Change.name(c)), Place(i, c), c), Spot(i, D.Instance.fill(i, w), c), c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>:
   shelf_both(E.Change.is_new(Known(i, Sl.Change.name(c)), Place(i, c), c), i, c, w, x, e, ex, {==})
-
-# The hints for the misnamed
-# --------------------------
-
-def Bad(ds: Defs(), +names: Nm.Trie<Bool>) -> List<&2, Sl.Hint>:
-  V.Hints.bad(ds, names)
-
-def none_first(m: Maybe<&2, Sl.Hint>, -rest: List<&2, Sl.Hint>, h: {V.Hint.cons(m, rest) == Nil{} : List<&2, Sl.Hint>}) -> Sp.And<{m == None{} : Maybe<&2, Sl.Hint>}, {rest == Nil{} : List<&2, Sl.Hint>}>:
-  match m:
-    case None{}:
-      Sp.And{{==}, h}
-    case Some{x}:
-      K.ff(Sp.And<{Some{x} == None{} : Maybe<&2, Sl.Hint>}, {rest == Nil{} : List<&2, Sl.Hint>}>, Equal.cong(List<&2, Sl.Hint>, Bool, l => List.is_empty(&2, Sl.Hint, l), Con{x, rest}, Nil{}, h))
-
-def bad_step(b: Bool, +d: Bk.Def, +k: Name(), +T: Bk.Term, +u: Bk.Term, +o: Bool, +r: Defs(), +names: Nm.Trie<Bool>, x: Sp.And<{V.Hint.bad(V.Term.bad(T, names, V.Term.bad(u, names, None{})), k) == None{} : Maybe<&2, Sl.Hint>}, {Bad(r, names) == Nil{} : List<&2, Sl.Hint>}>,
-  go: {Bad(r, names) == Nil{} : List<&2, Sl.Hint>} -> {Bad(Old.Defs.swap(r, d), names) == Bad([d], names) : List<&2, Sl.Hint>}) ->
-  {Bad(Old.Defs.put.if(b, d, Bk.Def{k, T, u, o}, y => Old.Defs.swap(r, d), r), names) == Bad([d], names) : List<&2, Sl.Hint>}:
-  match b d x:
-    case True{} Bk.Def{+n, +Tn, +v, +on} Sp.And{_, er}:
-      %Equal.sym(List<&2, Sl.Hint>, Bad(r, names), Nil{}, er) : {V.Hint.cons(V.Hint.bad(V.Term.bad(Tn, names, V.Term.bad(v, names, None{})), n), _) == Bad([Bk.Def{n, Tn, v, on}], names) : List<&2, Sl.Hint>}
-      {==}
-    case False{} +d Sp.And{ex, er}:
-      %Equal.sym(Maybe<&2, Sl.Hint>, V.Hint.bad(V.Term.bad(T, names, V.Term.bad(u, names, None{})), k), None{}, ex) : {V.Hint.cons(_, Bad(Old.Defs.swap(r, d), names)) == Bad([d], names) : List<&2, Sl.Hint>}
-      go(er)
-
-# when no def was misnamed, only the new one can be
-def bad_swap(ds: Defs(), +n: Name(), +Tn: Bk.Term, +v: Bk.Term, +on: Bool, +names: Nm.Trie<Bool>, h: {Bad(ds, names) == Nil{} : List<&2, Sl.Hint>}) ->
-  {Bad(Old.Defs.swap(ds, Bk.Def{n, Tn, v, on}), names) == Bad([Bk.Def{n, Tn, v, on}], names) : List<&2, Sl.Hint>}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +u, +o}, +r}:
-      bad_step(Sd.Name.is_eq(k, n), Bk.Def{n, Tn, v, on}, k, T, u, o, r, names, none_first(V.Hint.bad(V.Term.bad(T, names, V.Term.bad(u, names, None{})), k), Bad(r, names), h), y => bad_swap(r, n, Tn, v, on, names, y))
-
-def hints_put(m: Maybe<&2, Bool>, +ds: Defs(), +open: Names(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +is_open: Bool, bad: List<&2, Sl.Hint>, +names: Nm.Trie<Bool>, +names2: Nm.Trie<Bool>, +en: {names == H.Known(ds) : Nm.Trie<Bool>},
-  eb: {bad == Bad(ds, names) : List<&2, Sl.Hint>}, em: {Nm.Trie.get(Bool, n, names) == m : Maybe<&2, Bool>}, e2: {names2 == E.Names.same.if(m, names, u => V.Names.of(Sl.Defs.names(Old.Defs.put(ds, Bk.Def{n, T, v, o})))) : Nm.Trie<Bool>}) ->
-  {E.Hints.change(m, Sl.Change.put{Bk.Def{n, T, v, o}, is_open}, bad, names2, Sl.Instance.change(S.Instance{ds, open}, Sl.Change.put{Bk.Def{n, T, v, o}, is_open})) == Bad(Old.Defs.put(ds, Bk.Def{n, T, v, o}), names2) : List<&2, Sl.Hint>}:
-  match m bad:
-    case Some{False{}} Nil{}:
-      +d = {Bk.Def{n, T, v, o} : Bk.Def}
-      %Equal.sym(Nm.Trie<Bool>, names2, names, e2) : {Bad([d], _) == Bad(Old.Defs.put(ds, d), _) : List<&2, Sl.Hint>}
-      %Equal.sym(Bool, Nat.is_gt(Old.Defs.count(ds, n), 1n), False{}, Oe.once_of(ds, n, (%en : {Nm.Trie.get(Bool, n, _) == Some{False{}} : Maybe<&2, Bool>}; em))) : {Bad([d], names) == Bad(Old.Defs.put.at(_, ds, d), names) : List<&2, Sl.Hint>}
-      Equal.sym(List<&2, Sl.Hint>, Bad(Old.Defs.swap(ds, d), names), Bad([d], names), bad_swap(ds, n, T, v, o, names, Equal.sym(List<&2, Sl.Hint>, Nil{}, Bad(ds, names), eb)))
-    case Some{False{}} Con{_, _}:
-      {==}
-    case Some{True{}} _:
-      {==}
-    case None{} _:
-      {==}
-
-def hints_drop(m: Maybe<&2, Bool>, -k: Name(), -bad: List<&2, Sl.Hint>, -names: Nm.Trie<Bool>, -j: S.Instance) -> {E.Hints.change(m, Sl.Change.drop{k}, bad, names, j) == Bad(Old.Instance.book(j), names) : List<&2, Sl.Hint>}:
-  match m:
-    case Some{False{}}:
-      {==}
-    case Some{True{}}:
-      {==}
-    case None{}:
-      {==}
-
-def hints_before(m: Maybe<&2, Bool>, -d: Bk.Def, -at: Name(), -o: Bool, -bad: List<&2, Sl.Hint>, -names: Nm.Trie<Bool>, -j: S.Instance) -> {E.Hints.change(m, Sl.Change.before{d, at, o}, bad, names, j) == Bad(Old.Instance.book(j), names) : List<&2, Sl.Hint>}:
-  match m:
-    case Some{False{}}:
-      {==}
-    case Some{True{}}:
-      {==}
-    case None{}:
-      {==}
-
-# names, bad: before the change
-def hints_ok(i: S.Instance, c: Sl.Change, +bad: List<&2, Sl.Hint>, +names: Nm.Trie<Bool>, en: {names == H.Known(Old.Instance.book(i)) : Nm.Trie<Bool>}, eb: {bad == Bad(Old.Instance.book(i), names) : List<&2, Sl.Hint>}) ->
-  {E.Hints.change(Nm.Trie.get(Bool, Sl.Change.name(c), names), c, bad, E.Names.change(c, names, Sl.Instance.change(i, c)), Sl.Instance.change(i, c)) == Bad(Old.Instance.book(Sl.Instance.change(i, c)), E.Names.change(c, names, Sl.Instance.change(i, c))) : List<&2, Sl.Hint>}:
-  match i c:
-    case S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, +is_open}:
-      hints_put(Nm.Trie.get(Bool, n, names), ds, open, n, T, v, o, is_open, bad, names, E.Names.change(Sl.Change.put{Bk.Def{n, T, v, o}, is_open}, names, Sl.Instance.change(S.Instance{ds, open}, Sl.Change.put{Bk.Def{n, T, v, o}, is_open})), en, eb, {==}, {==})
-    case +i Sl.Change.before{+d, +at, +o}:
-      +c : Sl.Change = Sl.Change.before{d, at, o}
-      hints_before(Nm.Trie.get(Bool, Sl.Change.name(c), names), d, at, o, bad, E.Names.change(c, names, Sl.Instance.change(i, c)), Sl.Instance.change(i, c))
-    case +i Sl.Change.drop{+k}:
-      hints_drop(Nm.Trie.get(Bool, k, names), k, bad, E.Names.change(Sl.Change.drop{k}, names, Sl.Instance.change(i, Sl.Change.drop{k})), Sl.Instance.change(i, Sl.Change.drop{k}))

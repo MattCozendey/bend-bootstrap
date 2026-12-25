@@ -1,11 +1,9 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ../../Eval/impl.bend as Ev
 import ../../Theory/impl.bend as Th
 import ../../Compiler/Names/impl.bend as Nm
 import ../impl.bend as S
-import ../spec.bend as D
 import ../laws.bend as Old
 import ./impl.bend as C
 import ./laws.bend as L

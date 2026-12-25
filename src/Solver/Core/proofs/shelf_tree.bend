@@ -518,6 +518,91 @@ def tree_of(+ds: Defs()) -> {Sh.Tree.defs(Sh.Tree.of(ds), Nil{}) == ds : Defs()}
   +n = Sh.Depth(32n, U32.is_le(U32.from_nat(List.length(&2, Bk.Def, ds)), 4), U32.from_nat(List.length(&2, Bk.Def, ds)))
   Equal.trans(Defs(), Sh.Tree.defs(Sh.Built.whole(Sh.Tree.build(n, ds)), Nil{}), Built.defs(Sh.Tree.build(n, ds)), ds, whole_is(Sh.Tree.build(n, ds)), build_is(n, ds))
 
+# A def at the end
+# ----------------
+
+def Et(x: Sh.Ended) -> Sh.Tree:
+  match x:
+    case Sh.Ended{t, _}:
+      t
+
+def Ew(x: Sh.Ended) -> Way():
+  match x:
+    case Sh.Ended{_, way}:
+      way
+
+def app_one(ds: Defs(), +d: Bk.Def, +m: Defs()) -> {Onto(Onto(ds, [d]), m) == Onto(ds, Con{d, m}) : Defs()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{+e, +rest}:
+      Equal.cong(Defs(), Defs(), z => Con{e, z}, Onto(Onto(rest, [d]), m), Onto(rest, Con{d, m}), app_one(rest, d, m))
+
+def right_defs(x: Sh.Ended, +l: Sh.Tree, +m: Defs(), +all: Defs(), e: {Sh.Tree.defs(Et(x), m) == all : Defs()}) -> {Sh.Tree.defs(Et(Sh.Ended.right(l, x)), m) == Sh.Tree.defs(l, all) : Defs()}:
+  match x:
+    case Sh.Ended{+r, _}:
+      Equal.cong(Defs(), Defs(), z => Sh.Tree.defs(l, z), Sh.Tree.defs(r, m), all, e)
+
+def last_defs(b: Bool, +ds: Defs(), +d: Bk.Def, +m: Defs()) -> {Sh.Tree.defs(Et(Sh.Ended.last(b, ds, d)), m) == Onto(ds, Con{d, m}) : Defs()}:
+  match b:
+    case True{}:
+      app_one(ds, d, m)
+    case False{}:
+      {==}
+
+def end_defs(t: Sh.Tree, +d: Bk.Def, +m: Defs()) -> {Sh.Tree.defs(Et(Sh.Tree.end(t, d)), m) == Sh.Tree.defs(t, Con{d, m}) : Defs()}:
+  match t:
+    case Sh.Tree.leaf{Nil{}}:
+      {==}
+    case Sh.Tree.leaf{Con{+e, +rest}}:
+      app_one(Con{e, rest}, d, m)
+    case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Nil{}}}:
+      last_defs(Sh.Defs.are_less(64n, ds), ds, d, m)
+    case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Con{+e, +rest}}}:
+      Equal.cong(Defs(), Defs(), z => Onto(ds, z), Onto(Onto(Con{e, rest}, [d]), m), Onto(Con{e, rest}, Con{d, m}), app_one(Con{e, rest}, d, m))
+    case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.node{+a, +b}}:
+      right_defs(Sh.Tree.end(Sh.Tree.node{a, b}, d), Sh.Tree.leaf{ds}, m, Sh.Tree.defs(Sh.Tree.node{a, b}, Con{d, m}), end_defs(Sh.Tree.node{a, b}, d, m))
+    case Sh.Tree.node{Sh.Tree.node{+a, +b}, +r}:
+      right_defs(Sh.Tree.end(r, d), Sh.Tree.node{a, b}, m, Sh.Tree.defs(r, Con{d, m}), end_defs(r, d, m))
+
+def all_end(ds: Defs(), +d: Bk.Def, +at: Ats(), +p: Way(), h: AllIn(ds, at, p), i: In<Sh.At.get(at, Sh.Def.name(d)), p>) -> AllIn(Onto(ds, [d]), at, p):
+  match ds h:
+    case Nil{} _:
+      (i, Unit{})
+    case Con{_, +rest} Tuple{j, more}:
+      (j, all_end(rest, d, at, p, more, i))
+
+def Leads(x: Sh.Ended, +d: Bk.Def, +back: Way(), +at: Ats()) -> Data:
+  In<Sh.At.get(at, Sh.Def.name(d)), Sh.Way.back(back, Ew(x))>
+
+def right_inv(x: Sh.Ended, +l: Sh.Tree, +d: Bk.Def, +back: Way(), +at: Ats(), hl: Inv(l, Con{False{}, back}, at), i: Leads(Sh.Ended.right(l, x), d, back, at), go: Leads(x, d, Con{True{}, back}, at) -> Inv(Et(x), Con{True{}, back}, at)) -> Inv(Et(Sh.Ended.right(l, x)), back, at):
+  match x:
+    case Sh.Ended{r, way}:
+      (hl, go(i))
+
+def last_inv(b: Bool, +ds: Defs(), +d: Bk.Def, +back: Way(), +at: Ats(), h: AllIn(ds, at, Sh.Way.back(back, [False{}])), i: Leads(Sh.Ended.last(b, ds, d), d, back, at)) -> Inv(Et(Sh.Ended.last(b, ds, d)), back, at):
+  match b:
+    case True{}:
+      (all_end(ds, d, at, Sh.Way.back(back, [False{}]), h, i), Unit{})
+    case False{}:
+      (h, ((i, Unit{}), Unit{}))
+
+# all ways stay, and the new one leads to d
+def end_inv(t: Sh.Tree, +d: Bk.Def, +back: Way(), +at: Ats(), h: Inv(t, back, at), i: Leads(Sh.Tree.end(t, d), d, back, at)) -> Inv(Et(Sh.Tree.end(t, d)), back, at):
+  match t h:
+    case Sh.Tree.leaf{Nil{}} _:
+      ((i, Unit{}), Unit{})
+    case Sh.Tree.leaf{Con{+e, +rest}} h:
+      all_end(Con{e, rest}, d, at, Sh.Way.back(back, Nil{}), h, i)
+    case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Nil{}}} Tuple{a, _}:
+      last_inv(Sh.Defs.are_less(64n, ds), ds, d, back, at, a, i)
+    case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Con{+e, +rest}}} Tuple{a, h}:
+      (a, all_end(Con{e, rest}, d, at, Sh.Way.back(back, [True{}]), h, i))
+    case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.node{+a, +b}} Tuple{f, +g}:
+      right_inv(Sh.Tree.end(Sh.Tree.node{a, b}, d), Sh.Tree.leaf{ds}, d, back, at, f, i, y => end_inv(Sh.Tree.node{a, b}, d, Con{True{}, back}, at, g, y))
+    case Sh.Tree.node{Sh.Tree.node{+a, +b}, +r} Tuple{f, +g}:
+      right_inv(Sh.Tree.end(r, d), Sh.Tree.node{a, b}, d, back, at, f, i, y => end_inv(r, d, Con{True{}, back}, at, g, y))
+
 # FACT: the defs of any names, taken from the shelf of ds, are those of ds
 def taken(+ds: Defs(), +ks: Names()) -> {Sb.Shelf.names(Sh.Shelf.of(ds), ks) == D.Defs.keep(ds, ks) : Defs()}:
   +t = Sh.Tree.of(ds)

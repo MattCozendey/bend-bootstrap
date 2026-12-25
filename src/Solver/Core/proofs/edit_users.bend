@@ -9,6 +9,7 @@ import ../../spec.bend as D
 import ../rest.bend as Y
 import ../users.bend as U
 import ../shelf.bend as Sh
+import ../../laws.bend as Old
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
@@ -21,6 +22,7 @@ import ./solver_out.bend as O
 import ./solver_over.bend as Ov
 import ./solver_reach.bend as Re
 import ./solver_shelf.bend as Sf
+import ./shelf_tree.bend as Tr
 
 # The index of who names a name
 # =============================
@@ -238,6 +240,39 @@ def cut_has(b: Bool, -m: Re.Found(), +r: Name(), h: Has(Y.Refs.list(Sf.Cut(b, m)
     case False{}:
       h
 
+# after a def was put at the end
+def end_as_before(+x0: Sh.Shelf, +ds0: Defs(), +d: Bk.Def, h: Sf.Ok<x0, ds0>, +j: Name(), hj: {Th.Names.has([Sh.Def.name(d)], j) == False{} : Bool}) -> {Refs(Rf(Sh.Shelf.end(x0, d)), j) == Refs(Rf(x0), j) : Names()}:
+  +ks : Names() = [Sh.Def.name(d)]
+  +D0 = Old.Defs.add(ds0, d)
+  %Equal.sym(Y.Index, Sh.Shelf.x(Sh.Shelf.end(x0, d)), Sf.Again(ks, D0, Sh.Shelf.x(x0)), Sf.index_end(x0, ds0, d, h)) : {Refs(Re.Ix.refs(_), j) == Refs(Rf(x0), j) : Names()}
+  Equal.cong(Re.Found(), Names(), m => Y.Refs.list(m), Sf.At2(Sf.Again(ks, D0, Sh.Shelf.x(x0)), j), Sf.At2(Sh.Shelf.x(x0), j),
+    Equal.trans(Re.Found(), Sf.At2(Sf.Again(ks, D0, Sh.Shelf.x(x0)), j), Sf.Pick(Th.Names.has(ks, j), Sf.Spec2(D0, j, Some{Nil{}}), Sf.At2(Sh.Shelf.x(x0), j)), Sf.At2(Sh.Shelf.x(x0), j), Sf.again_all(ks, D0, Sh.Shelf.x(x0), j),
+      pick_no(Th.Names.has(ks, j), Sf.Spec2(D0, j, Some{Nil{}}), Sf.At2(Sh.Shelf.x(x0), j), hj)))
+
+def end_at(m: Maybe<&2, Index()>, +t2: Sh.Tree, +at2: Sf.Ats(), +ix: Y.Index, +ks: Names(), +by: Index(), +j: Name(), +r: Name(), e: {By(Sh.Shelf.at(t2, at2, ix, m, ks)) == Some{by} : Maybe<&2, Index()>},
+  hr: Has(Refs(Rf(Sh.Shelf.at(t2, at2, ix, m, ks)), j), r), eo: {Th.Names.has(ks, j) == False{} : Bool} -> {Refs(Rf(Sh.Shelf.at(t2, at2, ix, m, ks)), j) == Refs(Re.Ix.refs(ix), j) : Names()},
+  go: @+b0: Index() -> {m == Some{b0} : Maybe<&2, Index()>} -> Has(Refs(Re.Ix.refs(ix), j), r) -> Has(U.Users.get(r, b0), j)) -> Has(U.Users.get(r, by), j):
+  match m:
+    case None{}:
+      none_some(Has(U.Users.get(r, by), j), by, e)
+    case Some{+b0}:
+      +x2 = Sh.Index.again(ks, t2, at2, ix)
+      %by_with(b0, ks, x2, by, e) : Has(U.Users.get(r, _), j)
+      with_if(Th.Names.has(ks, j), ks, Re.Ix.refs(x2), Refs(Re.Ix.refs(ix), j), b0, j, r, {==}, hr, eo, y => go(b0, {==}, y))
+
+def end_shelf(+t: Sh.Tree, +at: Sf.Ats(), +ix: Y.Index, +m: Maybe<&2, Index()>, +d: Bk.Def) -> {Sh.Shelf.end(Sh.Shelf{t, at, ix, m}, d) == Sh.Shelf.at(Tr.Et(Sh.Tree.end(t, d)), Sf.EndAt(t, d, at), ix, m, [Sh.Def.name(d)]) : Sh.Shelf}:
+  Sf.ended_is(Sh.Tree.end(t, d), Sh.Def.name(d), at, ix, m)
+
+def full_end(+x0: Sh.Shelf, +ds0: Defs(), +d: Bk.Def, +h: Sf.Ok<x0, ds0>, +by: Index(), +j: Name(), +r: Name(), e: {By(Sh.Shelf.end(x0, d)) == Some{by} : Maybe<&2, Index()>}, hr: Has(Refs(Rf(Sh.Shelf.end(x0, d)), j), r),
+  go: @+b0: Index() -> {By(x0) == Some{b0} : Maybe<&2, Index()>} -> Has(Refs(Rf(x0), j), r) -> Has(U.Users.get(r, b0), j)) -> Has(U.Users.get(r, by), j):
+  match h:
+    case Sf.Ok{+t, +at, +ix, +m, +e0, ed, +inv}:
+      +es = end_shelf(t, at, ix, m, d)
+      end_at(m, Tr.Et(Sh.Tree.end(t, d)), Sf.EndAt(t, d, at), ix, [Sh.Def.name(d)], by, j, r, (%es : {By(_) == Some{by} : Maybe<&2, Index()>}; %e0 : {By(Sh.Shelf.end(_, d)) == Some{by} : Maybe<&2, Index()>}; e),
+        (%es : Has(Refs(Rf(_), j), r); %e0 : Has(Refs(Rf(Sh.Shelf.end(_, d)), j), r); hr),
+        y => (%es : {Refs(Rf(_), j) == Refs(Re.Ix.refs(ix), j) : Names()}; %e0 : {Refs(Rf(Sh.Shelf.end(_, d)), j) == Refs(Rf(_), j) : Names()}; end_as_before(x0, ds0, d, Sf.Ok{t, at, ix, m, e0, ed, inv}, j, y)),
+        +b0 => y => z => go(b0, (%Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, m}, e0) : {By(_) == Some{b0} : Maybe<&2, Index()>}; y), (%Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, m}, e0) : Has(Refs(Rf(_), j), r); z)))
+
 def full_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs(), +ea: {ds == ds0a : Defs()}, +by: Index(), +j: Name(), +r: Name(), e: {By(x) == Some{by} : Maybe<&2, Index()>}, hr: Has(Refs(Rf(x), j), r)) -> Has(U.Users.get(r, by), j):
   match p:
     case Sp.For.of{ex}:
@@ -247,6 +282,8 @@ def full_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs(), 
     case Sp.For.less{+x0, +ds0, +n, +p, +ex, _}:
       full_go(x0, ds0, p, ds0, {==}, by, j, r, (%by_less(x0, n) : {_ == Some{by} : Maybe<&2, Index()>}; %ex : {By(_) == Some{by} : Maybe<&2, Index()>}; e),
         cut_has(Sd.Name.is_eq(n, j), Sf.At2(Sh.Shelf.x(x0), j), r, (%Sf.x_less(x0, n, j) : Has(Y.Refs.list(_), r); %ex : Has(Refs(Rf(_), j), r); hr)))
+    case Sp.For.end{+x0, +ds0, +d, +p, +ex, _}:
+      full_end(x0, ds0, d, Sf.shelf_ok(x0, ds0, p), by, j, r, (%ex : {By(_) == Some{by} : Maybe<&2, Index()>}; e), (%ex : Has(Refs(Rf(_), j), r); hr), +b0 => y => z => full_go(x0, ds0, p, ds0, {==}, b0, j, r, y, z))
     case Sp.For.users{+x0, +p, +ex}:
       +p2 : Sp.Shelf.For<x0, ds> = (%Equal.sym(Defs(), ds, ds0a, ea) : Sp.Shelf.For<x0, _>; p)
       +hr = hr

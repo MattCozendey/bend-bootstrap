@@ -11,7 +11,6 @@ import ../laws.bend as Old
 import ./impl.bend as C
 import ./laws.bend as L
 import ./solver_laws.bend as Sl
-import ./write.bend as W
 import ./rest.bend as Y
 import ./shelf.bend as Sh
 import ./ones.bend as O

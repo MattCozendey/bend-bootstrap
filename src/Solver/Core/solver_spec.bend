@@ -12,7 +12,6 @@ import ../laws.bend as Old
 import ./laws.bend as L
 import ./solver_laws.bend as Sl
 import ./solver.bend as V
-import ./rest.bend as Y
 import ./shelf.bend as Sh
 import ./ones.bend as O
 import ./proposal.bend as Pr
@@ -260,6 +259,7 @@ type Shelf.For<-x: Sh.Shelf, -ds: List<&2, Bk.Def>> is Data:
     hn: {Th.Names.within(Sh.News.places(new), Sl.Defs.names(ds0)) == True{} : Bool},
     ex: {x == Sh.Shelf.with(x0, cs, new) : Sh.Shelf}, ed: {ds == Sh.Defs.with(ds0, cs, new) : List<&2, Bk.Def>}}
   For.less{x0: Sh.Shelf, ds0: List<&2, Bk.Def>, n: List<&2, Word(8n)>, p: Shelf.For<x0, ds0>, ex: {x == Sh.Shelf.less(x0, n) : Sh.Shelf}, ed: {ds == Sl.Defs.drop(ds0, [n]) : List<&2, Bk.Def>}}
+  For.end{x0: Sh.Shelf, ds0: List<&2, Bk.Def>, d: Bk.Def, p: Shelf.For<x0, ds0>, ex: {x == Sh.Shelf.end(x0, d) : Sh.Shelf}, ed: {ds == Old.Defs.add(ds0, d) : List<&2, Bk.Def>}}
   For.users{x0: Sh.Shelf, p: Shelf.For<x0, ds>, ex: {x == Sh.Shelf.users(x0) : Sh.Shelf}}
 
 # the run for just these names, that does not ask for the defs old

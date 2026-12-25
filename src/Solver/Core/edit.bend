@@ -286,11 +286,78 @@ def Change.is_new(once: Maybe<&2, Bool>, place: Maybe<&2, Bool>, change: Sl.Chan
     case _ _ _:
       False{}
 
-# The shelf after the change. new: made from all defs
-def Shelf.change(is_body: Bool, is_new: Bool, change: Sl.Change, x: Sh.Shelf, new: Unit -> Sh.Shelf) -> Sh.Shelf:
+# whether the book has two defs of a name (V.Names.of)
+def Mark.is_twice(m: Maybe<&2, Bool>) -> Bool:
+  match m:
+    case Some{b}:
+      b
+    case None{}:
+      False{}
+
+def Names.next.if(is_here: Bool, ks: List<&2, List<&2, Word(8n)>>, next: Unit -> Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match is_here ks:
+    case True{} Con{k, _}:
+      Some{k}
+    case True{} Nil{}:
+      None{}
+    case False{} _:
+      next(Unit{})
+
+# the name right after the first n
+def Names.next(ks: List<&2, List<&2, Word(8n)>>, +n: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match ks:
+    case Nil{}:
+      None{}
+    case Con{k, +rest}:
+      Names.next.if(Sd.Name.is_eq(k, n), rest, u => Names.next(rest, n))
+
+# where a def goes: before the only def k, or to the end. none: the place is not told by one name
+type Spot is Data:
+  Spot.before{k: List<&2, Word(8n)>}
+  Spot.end{}
+  Spot.none{}
+
+def Spot.if(once: Maybe<&2, Bool>, k: List<&2, Word(8n)>) -> Spot:
+  match once:
+    case Some{False{}}:
+      Spot.before{k}
+    case _:
+      Spot.none{}
+
+# next: the name after it
+def Spot.of(next: Maybe<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>) -> Spot:
+  match next:
+    case Some{+k}:
+      Spot.if(Nm.Trie.get(Bool, k, names), k)
+    case None{}:
+      Spot.end{}
+
+# Where the def n goes in the book without the one that it had of this name. twice: whether the book has two of them.
+# ds: the defs before the change
+def Change.spot(twice: Bool, n: List<&2, Word(8n)>, names: Nm.Trie<Bool>, ds: List<&2, Bk.Def>) -> Spot:
+  match twice:
+    case True{}:
+      Spot.none{}
+    case False{}:
+      Spot.of(Names.next(Sl.Defs.names(ds), n), names)
+
+# the shelf with the def d, as Old.Defs.put does it
+def Shelf.put(spot: Spot, +d: Bk.Def, x: Sh.Shelf, new: Unit -> Sh.Shelf) -> Sh.Shelf:
+  match spot:
+    case Spot.before{k}:
+      Sh.Shelf.with(Sh.Shelf.less(x, L.Def.name(d)), Nil{}, [Sh.New{d, k}])
+    case Spot.end{}:
+      Sh.Shelf.end(Sh.Shelf.less(x, L.Def.name(d)), d)
+    case Spot.none{}:
+      new(Unit{})
+
+# The shelf after the change. spot: Change.spot. new: made from all defs
+def Shelf.change(is_body: Bool, is_new: Bool, spot: Unit -> Spot, change: Sl.Change, x: Sh.Shelf, new: Unit -> Sh.Shelf) -> Sh.Shelf:
   match is_body is_new change:
     case True{} _ Sl.Change.put{Bk.Def{n, _, v, _}, _}:
       Sh.Shelf.with(x, [Sl.Choice{n, v}], Nil{})
+    case False{} _ Sl.Change.put{d, _}:
+      Shelf.put(spot(Unit{}), d, x, new)
     case _ True{} Sl.Change.before{d, k, _}:
       Sh.Shelf.with(x, Nil{}, [Sh.New{d, k}])
     case _ _ Sl.Change.drop{n}:
@@ -313,7 +380,7 @@ def Tried.change(t: V.Tried, +i: S.Instance, +j: S.Instance, +names: Nm.Trie<Boo
       +once = Nm.Trie.get(Bool, n, names)
       +typed = Change.is_typed(once, change, ds)
       Tried.with(
-        w, Shelf.change(Change.is_body(typed, change, Sl.Instance.open(i), ds), Change.is_new(once, Change.place(change, names), change), change, x, u => Sh.Shelf.of(D.Instance.fill(j, w))), Parts.out(Sh.Shelf.gone(x, n), Fails.parts(fails, ds, parts), ds, n),
+        w, Shelf.change(Change.is_body(typed, change, Sl.Instance.open(i), ds), Change.is_new(once, Change.place(change, names), change), u => Change.spot(Mark.is_twice(once), n, names, ds), change, x, u => Sh.Shelf.of(D.Instance.fill(j, w))), Parts.out(Sh.Shelf.gone(x, n), Fails.parts(fails, ds, parts), ds, n),
         O.Ones.more(O.Ones.change(ones, n, typed), n, Change.refs(change, ds)))
 
 def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> List<&2, V.Tried>:
@@ -343,14 +410,82 @@ def Names.change(change: Sl.Change, +names: Nm.Trie<Bool>, +j: S.Instance) -> Nm
     case Sl.Change.drop{_}:
       V.Names.of(Sl.Defs.names(Old.Instance.book(j)))
 
-# The hints for the misnamed (V.Hints.bad) after the change. bad: the ones before it. When the names stay and there were
-# none, only the new def can give one. names: after the change
-def Hints.change(once: Maybe<&2, Bool>, change: Sl.Change, bad: List<&2, Sl.Hint>, +names: Nm.Trie<Bool>, j: S.Instance) -> List<&2, Sl.Hint>:
-  match once change bad:
-    case Some{False{}} Sl.Change.put{d, _} Nil{}:
-      V.Hints.bad([d], names)
-    case _ _ _:
+# The hints for the misnamed
+# --------------------------
+
+# What is known of the hint of a def, before the change is looked at: it stays, or the def is to look at
+type Known is Data:
+  Known.stays{h: Sl.Hint}
+  Known.look{}
+
+def Known.if(is_known: Bool, h: Sl.Hint) -> Known:
+  match is_known:
+    case True{}:
+      Known.stays{h}
+    case False{}:
+      Known.look{}
+
+# A def that names no def keeps its hint, but for the name n. When a name has two defs, their hints are not told apart
+def Hint.known(+by: List<&2, Word(8n)>, k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +names: Nm.Trie<Bool>, h: Sl.Hint) -> Known:
+  Known.if(Bool.not(Bool.or(Sd.Name.is_eq(k, n), Mark.is_twice(Nm.Trie.get(Bool, by, names)))), h)
+
+# for each def with a hint, what is known of it. names: after the change
+def Hints.known(hs: List<&2, Sl.Hint>, +n: List<&2, Word(8n)>, +names: Nm.Trie<Bool>) -> Nm.Trie<Known>:
+  match hs:
+    case Nil{}:
+      Nm.Trie.empty{}
+    case Con{Sl.Hint.missing{Some{+by}, +k}, rest}:
+      Nm.Trie.set(Known, by, Some{Hint.known(by, k, n, names, Sl.Hint.missing{Some{by}, k})}, Hints.known(rest, n, names))
+    case Con{Sl.Hint.twice{Some{+by}, +k}, rest}:
+      Nm.Trie.set(Known, by, Some{Hint.known(by, k, n, names, Sl.Hint.twice{Some{by}, k})}, Hints.known(rest, n, names))
+    case Con{_, rest}:
+      Hints.known(rest, n, names)
+
+# the defs of the names ks are to look at too
+def Looks.put(ks: List<&2, List<&2, Word(8n)>>, known: Nm.Trie<Known>) -> Nm.Trie<Known>:
+  match ks:
+    case Nil{}:
+      known
+    case Con{k, rest}:
+      Nm.Trie.set(Known, k, Some{Known.look{}}, Looks.put(rest, known))
+
+def Def.hint(gone: Bool, known: Maybe<&2, Known>, look: Unit -> Maybe<&2, Sl.Hint>) -> Maybe<&2, Sl.Hint>:
+  match gone known:
+    case False{} None{}:
+      None{}
+    case False{} Some{Known.stays{h}}:
+      Some{h}
+    case _ _:
+      look(Unit{})
+
+# V.Hints.bad, but only the defs of the names gone, and those to look at, are looked at
+def Hints.again(ds: List<&2, Bk.Def>, +gone: Nm.Trie<Bool>, +ks: Nm.Trie<Known>, +names: Nm.Trie<Bool>) -> List<&2, Sl.Hint>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, T, v, _}, rest}:
+      V.Hint.cons(Def.hint(Y.Marks.has(k, gone), Nm.Trie.get(Known, k, ks), u => V.Hint.bad(V.Term.bad(T, names, V.Term.bad(v, names, None{})), k)), Hints.again(rest, gone, ks, names))
+
+def Hints.less(gone: Maybe<&2, Nm.Trie<Bool>>, +n: List<&2, Word(8n)>, bad: List<&2, Sl.Hint>, +names: Nm.Trie<Bool>, j: S.Instance) -> List<&2, Sl.Hint>:
+  match gone j:
+    case Some{gone} S.Instance{ds, open}:
+      Hints.again(ds, gone, Looks.put(open, Hints.known(bad, n, names)), names)
+    case None{} j:
       V.Hints.bad(Old.Instance.book(j), names)
+
+# V.Hints.bad after the change. once: as in Names.same.if. bad: the hints before it. gone: the changed def and all that
+# rests on it. names: after the change
+def Hints.change(once: Maybe<&2, Bool>, change: Sl.Change, bad: List<&2, Sl.Hint>, gone: Unit -> Maybe<&2, Nm.Trie<Bool>>, +names: Nm.Trie<Bool>, j: S.Instance) -> List<&2, Sl.Hint>:
+  match once change:
+    case Some{True{}} _:
+      V.Hints.bad(Old.Instance.book(j), names)
+    case Some{False{}} Sl.Change.drop{n}:
+      Hints.less(gone(Unit{}), n, bad, names, j)
+    case None{} Sl.Change.drop{_}:
+      bad
+    case _ change:
+      +n = Sl.Change.name(change)
+      Hints.again(Old.Instance.book(j), Nm.Trie.empty{}, Looks.put([n], Hints.known(bad, n, names)), names)
 
 # The edit
 # --------
@@ -361,9 +496,9 @@ def Edit.at(j: S.Instance, +names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +t: V.
   V.Compiled{j, names, bad, V.Names.marked(open, names), V.Open.over(open, V.Tried.x(t)), t, more, Nil{}}
 
 # names, bad: of the instance i before the change
-def Edit.with(+i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
+def Edit.with(+i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
   +names2 = Names.change(change, names, j)
-  Edit.at(j, names2, Hints.change(Nm.Trie.get(Bool, Sl.Change.name(change), names), change, bad, names2, j), Tried.change(t, i, j, names, change), Worlds.change(more, i, j, names, change))
+  Edit.at(j, names2, Hints.change(Nm.Trie.get(Bool, Sl.Change.name(change), names), change, bad, u => Sh.Shelf.gone(Sh.Shelf.users(V.Tried.x(t)), Sl.Change.name(change)), names2, j), Tried.change(t, i, j, names, change), Worlds.change(more, i, j, names, change))
 
 # a def that goes before another one, and that the book has, goes into its own place. once: as in Names.same.if
 def Change.seen(once: Maybe<&2, Bool>, change: Sl.Change) -> Sl.Change:

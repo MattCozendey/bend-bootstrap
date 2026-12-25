@@ -1,7 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ../../Theory/impl.bend as Th
 import ../../Compiler/Names/impl.bend as Nm
 import ../spec.bend as D
 import ./solver_laws.bend as Sl
@@ -99,9 +98,10 @@ def Depth(m: Nat, small: Bool, +n: U32) -> Nat:
     case _ _:
       0n
 
+# The last leaf is empty, and new defs at the end go there (Tree.end)
 def Tree.of(+ds: List<&2, Bk.Def>) -> Tree:
   +n = U32.from_nat(List.length(&2, Bk.Def, ds))
-  Built.whole(Tree.build(Depth(32n, U32.is_le(n, 4), n), ds))
+  Tree.node{Built.whole(Tree.build(Depth(32n, U32.is_le(n, 4), n), ds)), Tree.leaf{Nil{}}}
 
 # all defs, and then more
 def Tree.defs(t: Tree, more: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
@@ -328,6 +328,59 @@ def Shelf.with(x: Shelf, +cs: List<&2, Sl.Choice>, +new: List<&2, New>) -> Shelf
     case Shelf{t, +at, x, by}:
       +ks = Choices.names(cs)
       Shelf.at(Tree.with(t, Ways.of(List.append(&2, List<&2, Word(8n)>, News.places(new), ks), at), cs, new), At.news(new, at, at), x, by, List.append(&2, List<&2, Word(8n)>, News.names(new), ks))
+
+# To put in a def at the end
+# --------------------------
+
+# whether there are less than n defs
+def Defs.are_less(n: Nat, ds: List<&2, Bk.Def>) -> Bool:
+  match n ds:
+    case 0n _:
+      False{}
+    case 1n+_ Nil{}:
+      True{}
+    case 1n+m Con{_, rest}:
+      Defs.are_less(m, rest)
+
+# a tree, and the way to its new def
+type Ended is Data:
+  Ended{t: Tree, way: List<&2, Bool>}
+
+def Ended.right(l: Tree, x: Ended) -> Ended:
+  match x:
+    case Ended{r, way}:
+      Ended{Tree.node{l, r}, Con{True{}, way}}
+
+# has_room: whether the last leaf with defs, ds, can have one more. If not, then d gets a leaf of its own
+def Ended.last(has_room: Bool, ds: List<&2, Bk.Def>, d: Bk.Def) -> Ended:
+  match has_room:
+    case True{}:
+      Ended{Tree.node{Tree.leaf{List.append(&2, Bk.Def, ds, [d])}, Tree.leaf{Nil{}}}, [False{}]}
+    case False{}:
+      Ended{Tree.node{Tree.leaf{ds}, Tree.node{Tree.leaf{[d]}, Tree.leaf{Nil{}}}}, [True{}, False{}]}
+
+# The tree with the def d after all others. No other def gets another way, and the last leaf stays empty
+def Tree.end(t: Tree, +d: Bk.Def) -> Ended:
+  match t:
+    case Tree.leaf{Nil{}}:
+      Ended{Tree.node{Tree.leaf{[d]}, Tree.leaf{Nil{}}}, [False{}]}
+    case Tree.leaf{Con{e, rest}}:
+      Ended{Tree.leaf{List.append(&2, Bk.Def, Con{e, rest}, [d])}, Nil{}}
+    case Tree.node{Tree.leaf{+ds}, Tree.leaf{Nil{}}}:
+      Ended.last(Defs.are_less(64n, ds), ds, d)
+    case Tree.node{l, r}:
+      Ended.right(l, Tree.end(r, d))
+
+def Shelf.ended(x: Ended, +n: List<&2, Word(8n)>, +at: Nm.Trie<List<&2, List<&2, Bool>>>, ix: Y.Index, by: Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>) -> Shelf:
+  match x:
+    case Ended{t, way}:
+      Shelf.at(t, At.put(at, n, [way]), ix, by, [n])
+
+# the book with the def d after all others, also when the book has a def of its name
+def Shelf.end(x: Shelf, +d: Bk.Def) -> Shelf:
+  match x:
+    case Shelf{t, at, ix, by}:
+      Shelf.ended(Tree.end(t, d), Def.name(d), at, ix, by)
 
 # To take a def out
 # -----------------
