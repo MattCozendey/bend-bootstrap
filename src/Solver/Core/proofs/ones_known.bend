@@ -362,9 +362,9 @@ def one_known(m: Maybe<&2, O.One>, +ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def,
   match m:
     case None{}:
       K.ff(Sp.Known<ds, i>, h)
-    case Some{O.One{+s, False{}}}:
+    case Some{O.One{+s, _, False{}}}:
       K.ff(Sp.Known<ds, i>, h)
-    case Some{O.One{+s, True{}}}:
+    case Some{O.One{+s, _, True{}}}:
       stood_known(ds, i, k, d, s, nm, at, x)
 
 # a name with a 1 that stands is known

@@ -315,8 +315,8 @@ def stood(-a: Defs(), -b: Defs(), -k: Name(), -s: Small(), x: Sp.Stood<a, k, s>,
     case Sp.Stood{+bs, +j, +ks, f, at, hk, small, closed, once} Moved{es, ec}:
       Sp.Stood{bs, j, ks, f, at, hk, (%Equal.sym(Defs(), Sp.Small.defs(b, s), Sp.Small.defs(a, s), es) : Hd.Heads(D.Defs.keep(bs, ks), _); small), closed, Equal.trans(Nat, Old.Defs.count(b, k), Old.Defs.count(a, k), 1n, ec, once)}
 
-def one_step(b: Bool, +i: S.Instance, +w: World(), +c: Sl.Change, +s: Small(), +k: Name(), +typed: Bool, et: {Typed(i, w, c, Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Old.Instance.book(i)))) == typed : Bool}, e: Fl.Fits(Sl.Instance.open(i), w),
-  eb: {O.Small.stays(Nm.Trie.get(Bool, Sl.Change.name(c), s), typed) == b : Bool}, +x: Sp.Stood<D.Instance.fill(i, w), k, s>) -> Sp.One.Ok(After(i, w, c), k, Some{O.One{s, b}}):
+def one_step(b: Bool, +shown: List<&2, Name()>, +i: S.Instance, +w: World(), +c: Sl.Change, +s: Small(), +k: Name(), +typed: Bool, et: {Typed(i, w, c, Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Old.Instance.book(i)))) == typed : Bool}, e: Fl.Fits(Sl.Instance.open(i), w),
+  eb: {O.Small.stays(Nm.Trie.get(Bool, Sl.Change.name(c), s), typed) == b : Bool}, +x: Sp.Stood<D.Instance.fill(i, w), k, s>) -> Sp.One.Ok(After(i, w, c), k, Some{O.One{s, shown, b}}):
   match b:
     case True{}:
       stood(D.Instance.fill(i, w), After(i, w, c), k, s, x, moved(Nm.Trie.get(Bool, Sl.Change.name(c), s), typed, i, w, c, s, k, {==}, et, Ok.stood_marked(D.Instance.fill(i, w), k, s, x), e, eb))
@@ -328,9 +328,9 @@ def one_after(o: Maybe<&2, O.One>, +i: S.Instance, +w: World(), +c: Sl.Change, +
   match o:
     case None{}:
       Unit{}
-    case Some{O.One{+s, True{}}}:
-      one_step(O.Small.stays(Nm.Trie.get(Bool, Sl.Change.name(c), s), typed), i, w, c, s, k, typed, et, e, {==}, x)
-    case Some{O.One{+s, False{}}}:
+    case Some{O.One{+s, +shown, True{}}}:
+      one_step(O.Small.stays(Nm.Trie.get(Bool, Sl.Change.name(c), s), typed), shown, i, w, c, s, k, typed, et, e, {==}, x)
+    case Some{O.One{+s, _, False{}}}:
       Unit{}
 
 def ones_after(ones: Nm.Trie<O.One>, +i: S.Instance, +w: World(), +c: Sl.Change, +typed: Bool, +et: {Typed(i, w, c, Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Old.Instance.book(i)))) == typed : Bool}, +e: Fl.Fits(Sl.Instance.open(i), w), ok: Sp.Ones.Ok(D.Instance.fill(i, w), ones)) ->
