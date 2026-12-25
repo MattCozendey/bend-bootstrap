@@ -21,7 +21,7 @@ import ./subst_bits.bend as Bi
 # the parts of a row of the kind k, by the shape of the kind (E.Shape.of)
 type Node<-c: St.Ctx, -w: Mg.Rows, -k: Nat, -mm: U32, -a: U32, -b: U32, -cc: U32, -X: Bk.Term> is Data:
   Node.two{A: Bk.Term, B: Bk.Term, f: {E.Shape.of(k) == 2n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}}
-  Node.bind{A: Bk.Term, B: Bk.Term, f: {E.Shape.of(k) == 3n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), ok: {Mg.Row.ab.ok(k, mm, B) == True{} : Bool}, eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}}
+  Node.bind{A: Bk.Term, B: Bk.Term, f: {E.Shape.of(k) == 3n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), ok: {Mg.Row.ab.ok(k, mm, a, B) == True{} : Bool}, eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}}
   Node.lam{A: Bk.Term, f: {k == 9n : Nat}, px: St.Is(c, w, a, A), eX: {X == Mg.Made1(St.Ctx.N(c), 9n, mm, a, A) : Bk.Term}}
   Node.one{A: Bk.Term, f: {E.Shape.of(k) == 5n : Nat}, px: St.Is(c, w, a, A), eX: {X == Mg.Made1(St.Ctx.N(c), k, mm, a, A) : Bk.Term}}
   Node.suc{A: Bk.Term, f: {k == 14n : Nat}, px: St.Is(c, w, b, A), ok: {Mg.Row.b.ok(14n, a, A) == True{} : Bool}, eX: {X == Mg.Made1(St.Ctx.N(c), 14n, mm, a, A) : Bk.Term}}
