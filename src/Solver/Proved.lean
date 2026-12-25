@@ -1,5 +1,5 @@
-import Solver.scripts.Lean.Good
-import Solver.scripts.Laws
+import Solver.Sound.Good
+import Solver.Laws
 
 -- Proved
 -- ======
@@ -166,9 +166,3 @@ end Sound
 
 theorem proven_is_well_typed (h : ∀ d ∈ theoryVersion, d ∈ solverVersion) : proven_is_well_typed_statement solverVersion :=
   fun _ _ _ _ ⟨wt, lv⟩ c hp => have : Sound.Code _ := ⟨wt, lv, fun d hd => c d (h d hd)⟩; Sound.proven_sound hp
-
-#print axioms proven_is_well_typed
-#print axioms Sound.goods_sound
-#print axioms Sound.distinct_sound
-#print axioms Sound.book_sound
-#print axioms Sound.good_sound
