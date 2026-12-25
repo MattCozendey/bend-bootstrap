@@ -144,22 +144,24 @@ def step(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
     case Some{h}:
       next(~X, ~make, ~edit, ~propose, ~steps, T.Compiled.turn(c, asks, fuel, n => F.Turn.price(~steps, 0, n)), i, c, r, Some{h}, fuel, R, turn_ok(i, c, r, asks, fuel, n => F.Turn.price(~steps, 0, n)), k)
 
-def steps_go(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m: Nat, more: Bool, +i: S.Instance, -c0: V.Compiled, +fuel0: U32, +c: V.Compiled, +fuel: U32, held: P.Held(X), +asks: Asks(), w: Rw.Went<i, c0, fuel0, c, fuel>, -R: F.Step<X> -> Type, k: To(X, i, c0, fuel0, R)) ->
-  R(F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, asks, F.Step{c, held, fuel, more})):
+def steps_go(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m: Nat, more: Bool, +i: S.Instance, -c0: V.Compiled, +fuel0: U32, +c: V.Compiled, +fuel: U32, held: P.Held(X), +qs: List<&2, S.Question>, +asks: Asks(), +n: Nat, w: Rw.Went<i, c0, fuel0, c, fuel>, -R: F.Step<X> -> Type, k: To(X, i, c0, fuel0, R)) ->
+  R(F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, F.Step{c, held, fuel, more})):
   match m more w:
     case 0n more w:
       k(c, held, fuel, more, w)
     case 1n+m False{} w:
       k(c, held, fuel, False{}, w)
     case 1n+m True{} Rw.Went{+rep, le, f}:
-      step(~X, ~make, ~edit, ~propose, ~steps, i, c, rep, held, asks, fuel, x => R(F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, asks, x)),
-        +c2 => held2 => +fuel2 => more2 => w2 => steps_go(~X, ~make, ~edit, ~propose, ~steps, m, more2, i, c0, fuel0, c2, fuel2, held2, asks, then(i, c0, fuel0, c, fuel, c2, fuel2, Rw.Went{rep, le, f}, w2), R, k))
+      +now = F.Compiled.found(c)
+      +asks2 = F.Asks.now(Nat.is_eq(n, now), asks, c, qs)
+      step(~X, ~make, ~edit, ~propose, ~steps, i, c, rep, held, asks2, fuel, x => R(F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks2, now, x)),
+        +c2 => held2 => +fuel2 => more2 => w2 => steps_go(~X, ~make, ~edit, ~propose, ~steps, m, more2, i, c0, fuel0, c2, fuel2, held2, qs, asks2, now, then(i, c0, fuel0, c, fuel, c2, fuel2, Rw.Went{rep, le, f}, w2), R, k))
 
 def steps_all(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, again: Bool, m: Nat, +i: S.Instance, -c0: V.Compiled, +fuel0: U32, +c: V.Compiled, +fuel: U32, held: P.Held(X), +qs: List<&2, S.Question>, w: Rw.Went<i, c0, fuel0, c, fuel>, -R: F.Step<X> -> Type, k: To(X, i, c0, fuel0, R)) ->
   R(F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, again, m, c, held, qs, fuel)):
   match again m:
     case True{} 1n+m:
-      steps_go(~X, ~make, ~edit, ~propose, ~steps, 1n+m, True{}, i, c0, fuel0, c, fuel, held, T.Compiled.asks(c, qs), w, R, k)
+      steps_go(~X, ~make, ~edit, ~propose, ~steps, 1n+m, True{}, i, c0, fuel0, c, fuel, held, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), w, R, k)
     case True{} 0n:
       k(c, held, fuel, False{}, w)
     case False{} m:

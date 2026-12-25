@@ -162,7 +162,7 @@ type Stood<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -s: Nm.Trie<Bool>> is 
 
 def One.Ok(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, o: Maybe<&2, O.One>) -> Data:
   match o:
-    case Some{O.One{s, True{}}}:
+    case Some{O.One{s, _, True{}}}:
       Stood<ds, k, s>
     case _:
       Unit

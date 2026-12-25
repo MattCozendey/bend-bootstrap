@@ -203,7 +203,7 @@ def Work.t(w: V.Work) -> V.Tried:
 
 def taken(y: V.Taken, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: Parts(), -ones: Nm.Trie<Oo.One>, -fails: Fails(), -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>) -> Grows<V.Tried{world, x, parts, ones, fails, runs, glances}, Work.t(V.Work.taken(y, world, x, parts, ones, fails, glances))>:
   match y:
-    case V.Taken{r, more, _}:
+    case V.Taken{r, more}:
       Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h}
 
 def want(ws: List<&2, V.Want>, +i: S.Instance, +over: Nm.Trie<Bool>, -world: List<&2, Bk.Term>, +x: Sh.Shelf, +parts: Parts(), +ones: Nm.Trie<Oo.One>, -fails: Fails(), +runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>) ->
@@ -230,8 +230,45 @@ def work_of(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bo
       +ws = V.Wants.of(qs, names, False{}, x, parts, fails, Sl.Instance.open(i), over)
       first_if(Bool.or(V.Wants.any(ws), Bool.not(again)), ws, u => V.Wants.of(qs, names, True{}, x, parts, fails, Sl.Instance.open(i), over), i, over, world, x, parts, ones, fails, runs, glances)
 
+def shown(shown: List<&2, V.Shown>, t: V.Tried) -> Grows<t, V.Tried.shown(shown, t)>:
+  match t:
+    case V.Tried{world, x, parts, ones, fails, runs, glances}:
+      Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h}
+
+def told(y: V.Told, +j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried.told(y, j, t)>:
+  match y:
+    case V.Told{+h, +more}:
+      then(t, V.Tried.heard(h, j, t), V.Tried.shown(more, V.Tried.heard(h, j, t)), heard(h, j, t, m), shown(more, V.Tried.heard(h, j, t)))
+
+def ask(+j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried.ask(j, t)>:
+  told(V.Job.told(j, V.Tried.x(t)), j, t, m)
+
+def small(+ks: Names(), t: V.Tried) -> Grows<t, V.Tried.small(ks, t)>:
+  match t:
+    case V.Tried{world, x, parts, ones, fails, runs, glances}:
+      Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h}
+
+def small_marked(-ks: Names(), t: V.Tried, m: Marked(V.Tried.parts(t))) -> Marked(V.Tried.parts(V.Tried.small(ks, t))):
+  match t:
+    case V.Tried{_, _, _, _, _, _, _}:
+      m
+
+def few(few: Bool, +ks: Names(), +j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried.few(few, ks, j, t)>:
+  match few:
+    case True{}:
+      +u = V.Tried.small(ks, t)
+      then(t, V.Tried.small(ks, t), V.Tried.ask(V.Job.again(j, u), u), small(ks, t), ask(V.Job.again(j, u), u, small_marked(ks, t, m)))
+    case False{}:
+      ask(j, t, m)
+
+def run(j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried.run(j, t)>:
+  match j:
+    case V.Job{+asked, +p, +old, +step, +choices, +fit}:
+      +ks = V.Names.out(V.Part.ks(p), V.Part.s(old))
+      few(V.Names.few(ks, step, V.Part.ks(p)), ks, V.Job{asked, p, old, step, choices, fit}, t, m)
+
 def ran(+j: V.Job, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, m: Marked(V.Tried.parts(t))) -> Grows<t, Work.t(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again))>:
-  then(t, V.Tried.run(j, t), Work.t(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again)), heard(V.Job.heard(j, V.Tried.x(t)), j, t, m), work_of(V.Tried.run(j, t), i, names, over, qs, again))
+  then(t, V.Tried.run(j, t), Work.t(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again)), run(j, t, m), work_of(V.Tried.run(j, t), i, names, over, qs, again))
 
 def pay(r: V.Run, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, m: Marked(V.Tried.parts(t))) -> Grows<t, Work.t(V.Work.pay(r, t, i, names, over, qs, again))>:
   match r:
