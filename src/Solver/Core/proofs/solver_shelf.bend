@@ -653,36 +653,36 @@ def left_with(ds: Defs(), +cs: Choices(), +new: News(), +out: Names(), +hc: O.In
 def Less(ds: Defs(), +n: Name()) -> Defs():
   Sl.Defs.drop(ds, [n])
 
-def less_app_if(b: Bool, +d: Bk.Def, -a: Defs(), -m: Defs(), -y: Defs(), h: {Onto(a, m) == y : Defs()}) -> {Onto(Sl.Defs.drop.if(b, d, a), m) == Sl.Defs.drop.if(b, d, y) : Defs()}:
+def less_app_if(b: Bool, +d: Bk.Def, -a: Defs(), -m: Defs(), -y: Defs(), h: {Tr.Onto(a, m) == y : Defs()}) -> {Tr.Onto(Sl.Defs.drop.if(b, d, a), m) == Sl.Defs.drop.if(b, d, y) : Defs()}:
   match b:
     case True{}:
       h
     case False{}:
-      Equal.cong(Defs(), Defs(), z => Con{d, z}, Onto(a, m), y, h)
+      Equal.cong(Defs(), Defs(), z => Con{d, z}, Tr.Onto(a, m), y, h)
 
-def less_app(ds: Defs(), +n: Name(), +m: Defs()) -> {Onto(Less(ds, n), Less(m, n)) == Less(Onto(ds, m), n) : Defs()}:
+def less_app(ds: Defs(), +n: Name(), +m: Defs()) -> {Tr.Onto(Less(ds, n), Less(m, n)) == Less(Tr.Onto(ds, m), n) : Defs()}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      less_app_if(Th.Names.has([n], k), Bk.Def{k, T, v, o}, Less(rest, n), Less(m, n), Less(Onto(rest, m), n), less_app(rest, n, m))
+      less_app_if(Th.Names.has([n], k), Bk.Def{k, T, v, o}, Less(rest, n), Less(m, n), Less(Tr.Onto(rest, m), n), less_app(rest, n, m))
 
-def less_none(ds: Defs(), +n: Name(), +m: Defs(), +h: {NoneIn(ds, [n]) == True{} : Bool}) -> {Onto(ds, Less(m, n)) == Less(Onto(ds, m), n) : Defs()}:
+def less_none(ds: Defs(), +n: Name(), +m: Defs(), +h: {Tr.NoneIn(ds, [n]) == True{} : Bool}) -> {Tr.Onto(ds, Less(m, n)) == Less(Tr.Onto(ds, m), n) : Defs()}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %Equal.sym(Bool, Th.Names.has([n], k), False{}, not_true(Th.Names.has([n], k), K.and.l(Bool.not(Th.Names.has([n], k)), NoneIn(rest, [n]), h))) : {Con{Bk.Def{k, T, v, o}, Onto(rest, Less(m, n))} == Sl.Defs.drop.if(_, Bk.Def{k, T, v, o}, Less(Onto(rest, m), n)) : Defs()}
-      Equal.cong(Defs(), Defs(), z => Con{Bk.Def{k, T, v, o}, z}, Onto(rest, Less(m, n)), Less(Onto(rest, m), n), less_none(rest, n, m, K.and.r(Bool.not(Th.Names.has([n], k)), NoneIn(rest, [n]), h)))
+      %Equal.sym(Bool, Th.Names.has([n], k), False{}, not_true(Th.Names.has([n], k), K.and.l(Bool.not(Th.Names.has([n], k)), Tr.NoneIn(rest, [n]), h))) : {Con{Bk.Def{k, T, v, o}, Tr.Onto(rest, Less(m, n))} == Sl.Defs.drop.if(_, Bk.Def{k, T, v, o}, Less(Tr.Onto(rest, m), n)) : Defs()}
+      Equal.cong(Defs(), Defs(), z => Con{Bk.Def{k, T, v, o}, z}, Tr.Onto(rest, Less(m, n)), Less(Tr.Onto(rest, m), n), less_none(rest, n, m, K.and.r(Bool.not(Th.Names.has([n], k)), Tr.NoneIn(rest, [n]), h)))
 
-def less_no_tree(t: Sh.Tree, +n: Name(), +m: Defs(), h: Fit(t, Sh.Ways.none{}, [n])) -> {Sh.Tree.defs(t, Less(m, n)) == Less(Sh.Tree.defs(t, m), n) : Defs()}:
+def less_no_tree(t: Sh.Tree, +n: Name(), +m: Defs(), h: Tr.Fit(t, Sh.Ways.none{}, [n])) -> {Sh.Tree.defs(t, Less(m, n)) == Less(Sh.Tree.defs(t, m), n) : Defs()}:
   match t h:
     case Sh.Tree.leaf{ds} h:
       less_none(ds, n, m, h)
     case Sh.Tree.node{+l, +r} Tuple{a, b}:
-      take_two(Sh.Tree.defs(r, Less(m, n)), Less(Sh.Tree.defs(r, m), n), Less(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), n), x => Sh.Tree.defs(l, x), less_no_tree(r, n, m, b), less_no_tree(l, n, Sh.Tree.defs(r, m), a))
+      Tr.take_two(Sh.Tree.defs(r, Less(m, n)), Less(Sh.Tree.defs(r, m), n), Less(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), n), x => Sh.Tree.defs(l, x), less_no_tree(r, n, m, b), less_no_tree(l, n, Sh.Tree.defs(r, m), a))
 
-def tree_less(t: Sh.Tree, w: Sh.Ways, +n: Name(), +m: Defs(), h: Fit(t, w, [n])) -> {Sh.Tree.defs(Sh.Tree.less(t, w, n), Less(m, n)) == Less(Sh.Tree.defs(t, m), n) : Defs()}:
+def tree_less(t: Sh.Tree, w: Sh.Ways, +n: Name(), +m: Defs(), h: Tr.Fit(t, w, [n])) -> {Sh.Tree.defs(Sh.Tree.less(t, w, n), Less(m, n)) == Less(Sh.Tree.defs(t, m), n) : Defs()}:
   match t w h:
     case t Sh.Ways.none{} h:
       less_no_tree(t, n, m, h)
@@ -691,50 +691,50 @@ def tree_less(t: Sh.Tree, w: Sh.Ways, +n: Name(), +m: Defs(), h: Fit(t, w, [n]))
     case Sh.Tree.leaf{ds} Sh.Ways.node{_, _} _:
       less_app(ds, n, m)
     case Sh.Tree.node{+l, +r} Sh.Ways.here{} Tuple{a, b}:
-      take_two(Sh.Tree.defs(Sh.Tree.less(r, Sh.Ways.here{}, n), Less(m, n)), Less(Sh.Tree.defs(r, m), n), Less(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), n), x => Sh.Tree.defs(Sh.Tree.less(l, Sh.Ways.here{}, n), x),
+      Tr.take_two(Sh.Tree.defs(Sh.Tree.less(r, Sh.Ways.here{}, n), Less(m, n)), Less(Sh.Tree.defs(r, m), n), Less(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), n), x => Sh.Tree.defs(Sh.Tree.less(l, Sh.Ways.here{}, n), x),
         tree_less(r, Sh.Ways.here{}, n, m, b), tree_less(l, Sh.Ways.here{}, n, Sh.Tree.defs(r, m), a))
     case Sh.Tree.node{+l, +r} Sh.Ways.node{+u, +v} Tuple{a, b}:
-      take_two(Sh.Tree.defs(Sh.Tree.less(r, v, n), Less(m, n)), Less(Sh.Tree.defs(r, m), n), Less(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), n), x => Sh.Tree.defs(Sh.Tree.less(l, u, n), x),
+      Tr.take_two(Sh.Tree.defs(Sh.Tree.less(r, v, n), Less(m, n)), Less(Sh.Tree.defs(r, m), n), Less(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), n), x => Sh.Tree.defs(Sh.Tree.less(l, u, n), x),
         tree_less(r, v, n, m, b), tree_less(l, u, n, Sh.Tree.defs(r, m), a))
 
 # the ways of the other names stay
 def AtLess(+n: Name(), +at: Ats()) -> Ats():
   Nm.Trie.set(List<&2, List<&2, Bool>>, n, None{}, at)
 
-def in_less(+n: Name(), +at: Ats(), +k: Name(), +p: Way(), ne: {Th.Names.has([n], k) == False{} : Bool}, i: In<Sh.At.get(at, k), p>) -> In<Sh.At.get(AtLess(n, at), k), p>:
-  %Equal.sym(Maybe<&2, List<&2, Way()>>, Nm.Trie.get(List<&2, List<&2, Bool>>, k, AtLess(n, at)), Nm.Trie.get(List<&2, List<&2, Bool>>, k, at), Np.get.other(List<&2, List<&2, Bool>>, k, n, None{}, at, turn(n, k, or_no_l(Sd.Name.is_eq(n, k), False{}, ne)))) : In<Sh.At.list(_), p>
+def in_less(+n: Name(), +at: Ats(), +k: Name(), +p: Way(), ne: {Th.Names.has([n], k) == False{} : Bool}, i: Tr.In<Sh.At.get(at, k), p>) -> Tr.In<Sh.At.get(AtLess(n, at), k), p>:
+  %Equal.sym(Maybe<&2, List<&2, Way()>>, Nm.Trie.get(List<&2, List<&2, Bool>>, k, AtLess(n, at)), Nm.Trie.get(List<&2, List<&2, Bool>>, k, at), Np.get.other(List<&2, List<&2, Bool>>, k, n, None{}, at, turn(n, k, or_no_l(Sd.Name.is_eq(n, k), False{}, ne)))) : Tr.In<Sh.At.list(_), p>
   i
 
-def less_all_if(b: Bool, +d: Bk.Def, +n: Name(), -r: Defs(), +at: Ats(), +p: Way(), e: {Th.Names.has([n], Sh.Def.name(d)) == b : Bool}, i: In<Sh.At.get(at, Sh.Def.name(d)), p>, h: AllIn(r, AtLess(n, at), p)) -> AllIn(Sl.Defs.drop.if(b, d, r), AtLess(n, at), p):
+def less_all_if(b: Bool, +d: Bk.Def, +n: Name(), -r: Defs(), +at: Ats(), +p: Way(), e: {Th.Names.has([n], Sh.Def.name(d)) == b : Bool}, i: Tr.In<Sh.At.get(at, Sh.Def.name(d)), p>, h: Tr.AllIn(r, AtLess(n, at), p)) -> Tr.AllIn(Sl.Defs.drop.if(b, d, r), AtLess(n, at), p):
   match b:
     case True{}:
       h
     case False{}:
       (in_less(n, at, Sh.Def.name(d), p, e, i), h)
 
-def less_all(ds: Defs(), +n: Name(), +at: Ats(), +p: Way(), h: AllIn(ds, at, p)) -> AllIn(Less(ds, n), AtLess(n, at), p):
+def less_all(ds: Defs(), +n: Name(), +at: Ats(), +p: Way(), h: Tr.AllIn(ds, at, p)) -> Tr.AllIn(Less(ds, n), AtLess(n, at), p):
   match ds h:
     case Nil{} _:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest} Tuple{i, more}:
       less_all_if(Th.Names.has([n], k), Bk.Def{k, T, v, o}, n, Less(rest, n), at, p, {==}, i, less_all(rest, n, at, p, more))
 
-def none_all(ds: Defs(), +n: Name(), +at: Ats(), +p: Way(), +hn: {NoneIn(ds, [n]) == True{} : Bool}, h: AllIn(ds, at, p)) -> AllIn(ds, AtLess(n, at), p):
+def none_all(ds: Defs(), +n: Name(), +at: Ats(), +p: Way(), +hn: {Tr.NoneIn(ds, [n]) == True{} : Bool}, h: Tr.AllIn(ds, at, p)) -> Tr.AllIn(ds, AtLess(n, at), p):
   match ds h:
     case Nil{} _:
       Unit{}
     case Con{+d, +rest} Tuple{i, more}:
-      (in_less(n, at, Sh.Def.name(d), p, not_true(Th.Names.has([n], Sh.Def.name(d)), K.and.l(Bool.not(Th.Names.has([n], Sh.Def.name(d))), NoneIn(rest, [n]), hn)), i),
-        none_all(rest, n, at, p, K.and.r(Bool.not(Th.Names.has([n], Sh.Def.name(d))), NoneIn(rest, [n]), hn), more))
+      (in_less(n, at, Sh.Def.name(d), p, not_true(Th.Names.has([n], Sh.Def.name(d)), K.and.l(Bool.not(Th.Names.has([n], Sh.Def.name(d))), Tr.NoneIn(rest, [n]), hn)), i),
+        none_all(rest, n, at, p, K.and.r(Bool.not(Th.Names.has([n], Sh.Def.name(d))), Tr.NoneIn(rest, [n]), hn), more))
 
-def none_inv(t: Sh.Tree, +n: Name(), +back: Way(), +at: Ats(), f: Fit(t, Sh.Ways.none{}, [n]), h: Inv(t, back, at)) -> Inv(t, back, AtLess(n, at)):
+def none_inv(t: Sh.Tree, +n: Name(), +back: Way(), +at: Ats(), f: Tr.Fit(t, Sh.Ways.none{}, [n]), h: Tr.Inv(t, back, at)) -> Tr.Inv(t, back, AtLess(n, at)):
   match t f h:
     case Sh.Tree.leaf{ds} f h:
       none_all(ds, n, at, Sh.Way.back(back, Nil{}), f, h)
     case Sh.Tree.node{l, r} Tuple{f, g} Tuple{a, b}:
       (none_inv(l, n, Con{False{}, back}, at, f, a), none_inv(r, n, Con{True{}, back}, at, g, b))
 
-def less_inv(t: Sh.Tree, w: Sh.Ways, +n: Name(), +back: Way(), +at: Ats(), f: Fit(t, w, [n]), h: Inv(t, back, at)) -> Inv(Sh.Tree.less(t, w, n), back, AtLess(n, at)):
+def less_inv(t: Sh.Tree, w: Sh.Ways, +n: Name(), +back: Way(), +at: Ats(), f: Tr.Fit(t, w, [n]), h: Tr.Inv(t, back, at)) -> Tr.Inv(Sh.Tree.less(t, w, n), back, AtLess(n, at)):
   match t w f h:
     case t Sh.Ways.none{} f h:
       none_inv(t, n, back, at, f, h)
@@ -849,7 +849,7 @@ def ok_less(-x0: Sh.Shelf, +ds0: Defs(), +n: Name(), h: Ok<x0, ds0>) -> Ok<Sh.Sh
   match h:
     case Ok{+t, +at, Y.Index{+refs, +m}, +by, e, ed, +inv}:
       +w = Sh.Ways.of([n], at)
-      +f = fit(t, Nil{}, [n], at, inv)
+      +f = Tr.fit(t, Nil{}, [n], at, inv)
       %Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, Y.Index{refs, m}, by}, e) : Ok<Sh.Shelf.less(_, n), Less(ds0, n)>
       Ok{Sh.Tree.less(t, w, n), AtLess(n, at), Y.Index{Nm.Trie.set(Names(), n, None{}, refs), m}, by, {==}, (%ed : {Sh.Tree.defs(Sh.Tree.less(t, w, n), Nil{}) == Less(_, n) : Defs()}; tree_less(t, w, n, Nil{}, f)), less_inv(t, w, n, Nil{}, at, f, inv)}
 
