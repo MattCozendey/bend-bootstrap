@@ -355,12 +355,9 @@ def Prog.move(q: K.Q, +w: Want, +h: Hole, +g: G.Goal, m: M.Move, +ms: List<&2, M
         q => Opened.on(Prog, Holes.open(news, Q.put(q, k, i, t, b), U32.sub(next2, 1), i, rest), q => +open =>
         Prog{q, open, fs, next2, size, skip, U32.inc(tries), bad, ws, False{}})))
 
-# the greatest size, and the most holes that a program under way has
+# the greatest size
 def SIZE() -> U32:
   40
-
-def HOLES() -> U32:
-  448
 
 # what one step gave: the search goes on, or it is over (says is as in Found), or a program holds
 type Act is Type:

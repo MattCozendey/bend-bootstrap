@@ -204,49 +204,6 @@ def Hole(kept: B.Kept, k: List<&2, Word(8n)>, steps: U32) -> Tell:
     case B.Kept{q, uses, x, room, top, True{}, at}:
       Hole.named(O.Names.number(x, k), at, q, uses, room, top, steps)
 
-# The goal in work
-# ----------------
-
-def Go.goal(go: Sr.Go) -> Maybe<&2, G.Goal>:
-  match go:
-    case Sr.Go.enter{g, _}:
-      Some{g}
-    case Sr.Go.ways{g, _, _}:
-      Some{g}
-    case Sr.Go.split{g, _, _}:
-      Some{g}
-    case _:
-      None{}
-
-def Goal.written(r: O.Out & Bk.Term, m: Array<U32>, uses: Array<U32>, room: U32, top: U32, at: B.At) -> B.Kept & Maybe<&2, Bk.Term>:
-  match r:
-    case (O.Out{s, ns, inv, nodes}, v):
-      (B.Kept{K.Q{s, m}, uses, O.Names{ns, inv}, room, top, True{}, at}, Body.of(nodes, v))
-
-def Goal.write(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, at: B.At) -> B.Kept & Maybe<&2, Bk.Term>:
-  match r x:
-    case (K.Q{s, m}, t) O.Names{ns, inv}:
-      Goal.written(O.Out.term(4096n, False{}, O.Out{s, ns, inv, O.NODES()}, t), m, uses, room, top, at)
-
-# the steps to write a goal: the search had none left
-def WRITE() -> U32:
-  20000
-
-def Goal.of(g: Maybe<&2, G.Goal>, q: K.Q, uses: Array<U32>, x: O.Names, room: U32, top: U32, at: B.At) -> B.Kept & Maybe<&2, Bk.Term>:
-  match g:
-    case None{}:
-      (B.Kept{q, uses, x, room, top, True{}, at}, None{})
-    case Some{G.Goal{vs, t, _, _}}:
-      Goal.write(G.Goal.whole(vs, K.Q.forget(K.Q.fuel(q, WRITE())), t), uses, x, room, top, at)
-
-# the goal that the last search stopped at, for all its variables
-def Hole.goal(kept: B.Kept) -> B.Kept & Maybe<&2, Bk.Term>:
-  match kept:
-    case B.Kept{q, uses, x, room, top, True{}, B.At.on{k, Sr.Rest{+go, fs, d, t}}}:
-      Goal.of(Go.goal(go), q, uses, x, room, top, B.At.on{k, Sr.Rest{go, fs, d, t}})
-    case kept:
-      (kept, None{})
-
 # One program
 # -----------
 
@@ -345,55 +302,6 @@ def Program(kept: B.Kept, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>
       Tell.none(q, uses, x, room, top, False{}, 4)
     case B.Kept{q, uses, x, room, top, True{}, _}:
       Prog.named(Numbers.of(List.append(&2, List<&2, Word(8n)>, ks, [k, NAT()]), Numbers{x, Nil{}}), B.Q.begin(q, steps), uses, room, top, skip, busy)
-
-# A program with the proofs of its laws
-# ------------------------------------
-
-# cs: the bodies, that of the program last. tell: what the search for the program told last. shown: how many laws the
-# last program has a proof of. seen: how many programs there were
-type Group is Type:
-  Group{tell: Tell, cs: List<&2, Sl.Choice>, shown: U32, seen: U32, done: Bool}
-
-type Shown is Type:
-  Shown{kept: B.Kept, cs: List<&2, Sl.Choice>, n: U32, all: Bool}
-
-def Shown.told(x: Tell, k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, n: U32) -> Shown:
-  match x:
-    case Tell{kept, Some{v}, _, _, _, _, _}:
-      Shown{kept, Con{Sl.Choice{k, v}, cs}, U32.inc(n), True{}}
-    case Tell{kept, None{}, _, _, _, _, _}:
-      Shown{kept, cs, n, False{}}
-
-# proofs for the laws ks, until one is not found
-def Laws.show(ks: List<&2, List<&2, Word(8n)>>, x: Shown, +steps: U32) -> Shown:
-  match ks x:
-    case Con{+k, rest} Shown{kept, cs, n, True{}}:
-      Laws.show(rest, Shown.told(Hole(kept, k, steps), k, cs, n), steps)
-    case _ x:
-      x
-
-def Group.shown(x: Shown, k: List<&2, Word(8n)>, v: Maybe<&2, Bk.Term>, says: U32, bad: U32, tries: U32, size: U32, left: U32, seen: U32) -> Group:
-  match x:
-    case Shown{kept, cs, n, all}:
-      Group{Tell{B.Kept.open(kept, k), v, says, bad, tries, size, left}, cs, n, U32.inc(seen), all}
-
-def Group.told(x: Tell, +k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, shown: U32, seen: U32) -> Group:
-  match x:
-    case Tell{kept, None{}, says, bad, tries, size, left}:
-      Group{Tell{kept, None{}, says, bad, tries, size, left}, Nil{}, shown, seen, True{}}
-    case Tell{kept, Some{+v}, says, bad, tries, size, left}:
-      Group.shown(Laws.show(ks, Shown{B.Kept.body(kept, k, v), [Sl.Choice{k, v}], 0, True{}}, steps), k, Some{v}, says, bad, tries, size, left, seen)
-
-# the program k with the laws ks: steps for each search of a program, and proof for each law. n: at most so many programs
-def Group.go(n: Nat, x: Group, +k: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>, +steps: U32, +proof: U32) -> Group:
-  match n x:
-    case 1n+p Group{Tell{kept, _, _, _, _, _, _}, _, shown, +seen, False{}}:
-      Group.go(p, Group.told(Program(kept, k, ks, steps, seen, 0), k, ks, proof, shown, seen), k, ks, steps, proof)
-    case _ x:
-      x
-
-def Group.of(kept: B.Kept, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, proof: U32) -> Group:
-  Group.go(8n, Group{Tell{kept, None{}, 0, 0, 0, 0, 0}, Nil{}, 0, 0, False{}}, k, ks, steps, proof)
 
 # The holes of a question
 # -----------------------

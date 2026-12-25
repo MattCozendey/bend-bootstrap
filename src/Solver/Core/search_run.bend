@@ -263,11 +263,6 @@ def Search.at(q: K.Q, go: Go, fs: List<&2, Frame>, d: U32, t: U32) -> Told:
 def Start(+t: U32, +d: U32) -> Go:
   Go.enter{G.Goal{Nil{}, t, Nil{}, 0}, d}
 
-def Told.on(-R: Type, x: Told, k: Search -> U32 -> U32 -> R) -> R:
-  match x:
-    case Told{x, says, t}:
-      k(x, says, t)
-
 # a level of its own for the variables that a function takes
 def Tick.lam(q: K.Q, g: G.Goal, +w: U32, +d: U32, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
   match g:

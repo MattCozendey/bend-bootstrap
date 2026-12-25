@@ -91,6 +91,55 @@ def Names.at(ns: List<&2, U32>, +ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word
     case Con{i, rest}:
       Con{Def.name(List.get(&2, Bk.Def, ds, U32.to_nat(i))), Names.at(rest, ds)}
 
+# A program with the proofs of its laws
+# ------------------------------------
+
+# cs: the bodies, that of the program last. tell: what the search for the program told last. shown: how many laws the
+# last program has a proof of. seen: how many programs there were
+type Group is Type:
+  Group{tell: Pr.Tell, cs: List<&2, Sl.Choice>, shown: U32, seen: U32, done: Bool}
+
+type Shown is Type:
+  Shown{kept: B.Kept, cs: List<&2, Sl.Choice>, n: U32, all: Bool}
+
+def Shown.told(x: Pr.Tell, k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, n: U32) -> Shown:
+  match x:
+    case Pr.Tell{kept, Some{v}, _, _, _, _, _}:
+      Shown{kept, Con{Sl.Choice{k, v}, cs}, U32.inc(n), True{}}
+    case Pr.Tell{kept, None{}, _, _, _, _, _}:
+      Shown{kept, cs, n, False{}}
+
+# proofs for the laws ks, until one is not found
+def Laws.show(ks: List<&2, List<&2, Word(8n)>>, x: Shown, +steps: U32) -> Shown:
+  match ks x:
+    case Con{+k, rest} Shown{kept, cs, n, True{}}:
+      Laws.show(rest, Shown.told(Pr.Hole(kept, k, steps), k, cs, n), steps)
+    case _ x:
+      x
+
+def Group.shown(x: Shown, k: List<&2, Word(8n)>, v: Maybe<&2, Bk.Term>, says: U32, bad: U32, tries: U32, size: U32, left: U32, seen: U32) -> Group:
+  match x:
+    case Shown{kept, cs, n, all}:
+      Group{Pr.Tell{B.Kept.open(kept, k), v, says, bad, tries, size, left}, cs, n, U32.inc(seen), all}
+
+def Group.told(x: Pr.Tell, +k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, shown: U32, seen: U32) -> Group:
+  match x:
+    case Pr.Tell{kept, None{}, says, bad, tries, size, left}:
+      Group{Pr.Tell{kept, None{}, says, bad, tries, size, left}, Nil{}, shown, seen, True{}}
+    case Pr.Tell{kept, Some{+v}, says, bad, tries, size, left}:
+      Group.shown(Laws.show(ks, Shown{B.Kept.body(kept, k, v), [Sl.Choice{k, v}], 0, True{}}, steps), k, Some{v}, says, bad, tries, size, left, seen)
+
+# the program k with the laws ks: steps for each search of a program, and proof for each law. n: at most so many programs
+def Group.go(n: Nat, x: Group, +k: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>, +steps: U32, +proof: U32) -> Group:
+  match n x:
+    case 1n+p Group{Pr.Tell{kept, _, _, _, _, _, _}, _, shown, +seen, False{}}:
+      Group.go(p, Group.told(Pr.Program(kept, k, ks, steps, seen, 0), k, ks, proof, shown, seen), k, ks, steps, proof)
+    case _ x:
+      x
+
+def Group.of(kept: B.Kept, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, proof: U32) -> Group:
+  Group.go(8n, Group{Pr.Tell{kept, None{}, 0, 0, 0, 0, 0}, Nil{}, 0, 0, False{}}, k, ks, steps, proof)
+
 # Whether two programs are the same
 # ---------------------------------
 #
@@ -219,16 +268,16 @@ def Group.same(r: B.Kept & U32, v: Maybe<&2, Bk.Term>, says: U32, bad: U32, trie
         Con{Sd.Byte.from_u32(same), Con{Sd.Byte.from_u32(says), Con{Sd.Byte.from_u32(Bool.pick(U32, done, 1, 0)), C.Bytes.four(bad, C.Bytes.four(size, C.Bytes.four(tries, C.Bytes.four(left, C.Bytes.four(shown, C.Bytes.four(seen, Choices.bytes(Choices.or(cs, v))))))))}}},
         ds)
 
-def Group.back(x: Pr.Group, d: Maybe<&2, Bk.Def>, ds: List<&2, Bk.Def>) -> Back:
+def Group.back(x: Group, d: Maybe<&2, Bk.Def>, ds: List<&2, Bk.Def>) -> Back:
   match x:
-    case Pr.Group{Pr.Tell{kept, +v, says, bad, tries, size, left}, cs, shown, seen, done}:
+    case Group{Pr.Tell{kept, +v, says, bad, tries, size, left}, cs, shown, seen, done}:
       Group.same(Same.body(kept, d, v), v, says, bad, tries, size, left, cs, shown, seen, done, ds)
 
 def Host.group(ns: List<&2, U32>, +ds: List<&2, Bk.Def>, kept: B.Kept) -> Back:
   match ns:
     case Con{k, Con{steps, Con{proof, ls}}}:
       +d: Maybe<&2, Bk.Def> = List.get(&2, Bk.Def, ds, U32.to_nat(k))
-      Group.back(Pr.Group.of(kept, Def.name(d), Names.at(ls, ds), steps, proof), d, ds)
+      Group.back(Group.of(kept, Def.name(d), Names.at(ls, ds), steps, proof), d, ds)
     case _:
       Back{Nil{}, Host.book{ds, kept}}
 
@@ -286,18 +335,12 @@ def Host.first(more: Bool, st: Maybe<List<&2, Bk.Item>>, b: U32, bs: List<&2, Wo
     case False{}:
       Host.make(b, Book.of(Bk.Book.read.done(st)), bs)
 
-def Goal.back(r: B.Kept & Maybe<&2, Bk.Term>, ds: List<&2, Bk.Def>) -> Back:
-  (kept, v) = r
-  Back{Body.bytes(v), Host.book{ds, kept}}
-
-# the letters are G 71 and V 86
-def Host.next(group: Bool, goal: Bool, b: U32, ds: List<&2, Bk.Def>, kept: B.Kept, bs: List<&2, Word(8n)>) -> Back:
-  match group goal:
-    case True{} _:
+# the letter G is 71
+def Host.next(group: Bool, b: U32, ds: List<&2, Bk.Def>, kept: B.Kept, bs: List<&2, Word(8n)>) -> Back:
+  match group:
+    case True{}:
       Host.group(Nums.of(bs), ds, kept)
-    case False{} True{}:
-      Goal.back(Pr.Hole.goal(kept), ds)
-    case False{} False{}:
+    case False{}:
       Host.one(b, ds, kept, C.Num.next(bs))
 
 def Host.run(h: Host, i: List<&2, Word(8n)>) -> Back:
@@ -309,7 +352,7 @@ def Host.run(h: Host, i: List<&2, Word(8n)>) -> Back:
       Host.first(U32.is_eq(b, 66), st, b, bs)
     case Host.book{ds, kept} Con{b, bs}:
       +b = Sd.Byte.to_u32(b)
-      Host.next(U32.is_eq(b, 71), U32.is_eq(b, 86), b, ds, kept, bs)
+      Host.next(U32.is_eq(b, 71), b, ds, kept, bs)
 
 def Live.turn(n: Nat, r: Back) -> Live:
   match n r:
