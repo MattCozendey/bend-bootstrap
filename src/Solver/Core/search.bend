@@ -204,6 +204,8 @@ def Change.head(c: Sl.Change) -> Sl.Change:
   match c:
     case Sl.Change.put{d, True{}}:
       Sl.Change.put{Def.head(d), True{}}
+    case Sl.Change.before{d, k, True{}}:
+      Sl.Change.before{Def.head(d), k, True{}}
     case c:
       c
 

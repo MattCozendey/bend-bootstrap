@@ -7,6 +7,8 @@ import ../../Compiler/Names/impl.bend as Nm
 import ../impl.bend as S
 import ../spec.bend as D
 import ../laws.bend as Old
+import ./impl.bend as C
+import ./laws.bend as L
 import ./solver_laws.bend as Sl
 import ./rest.bend as Y
 import ./shelf.bend as Sh
@@ -354,16 +356,24 @@ def Judged.heads(h: V.Heard, +heads: List<&2, List<&2, Word(8n)>>, all: List<&2,
       +why = Whys.out(why, heads)
       Judged.heads.of(why, sure, heads, all, Whys.hints(why, heads, plain, ds, Sl.Instance.open(i)), step, i, was)
 
-# with goals: only a partial result counts
-def Judged.goals.of(+why: List<&2, V.Why>, sure: Bool, heads: List<&2, List<&2, Word(8n)>>, +all: List<&2, Sl.Choice>, +new: List<&2, Sh.New>, step: Nat, +i: S.Instance, was: V.Best) -> Judged:
+# typed: each goal has a type
+def Judged.split.if(typed: Bool, b: V.Best) -> Judged:
+  match typed:
+    case True{}:
+      Judged.split{b}
+    case False{}:
+      Judged.refused{Nil{}}
+
+# With goals: only a partial result counts. typed: whether each goal has a type. It is asked when all else is accepted
+def Judged.goals.of(+why: List<&2, V.Why>, sure: Bool, heads: List<&2, List<&2, Word(8n)>>, +all: List<&2, Sl.Choice>, +new: List<&2, Sh.New>, typed: Unit -> Bool, step: Nat, +i: S.Instance, was: V.Best) -> Judged:
   +n = Whys.count(why, heads)
-  Judged.if(Bool.and(sure, Bool.and(Whys.none(why), U32.is_le(n, Best.n(was)))), u => Judged.split{Best.of(True{}, n, i, all, new)},
+  Judged.if(Bool.and(sure, Bool.and(Whys.none(why), U32.is_le(n, Best.n(was)))), u => Judged.split.if(typed(u), Best.of(True{}, n, i, all, new)),
     Step.more(step, why, V.Marks.of(Sh.Choices.names(all))), Nil{})
 
-def Judged.goals(h: V.Heard, +heads: List<&2, List<&2, Word(8n)>>, all: List<&2, Sl.Choice>, new: List<&2, Sh.New>, step: Nat, i: S.Instance, was: V.Best) -> Judged:
+def Judged.goals(h: V.Heard, +heads: List<&2, List<&2, Word(8n)>>, all: List<&2, Sl.Choice>, new: List<&2, Sh.New>, typed: Unit -> Bool, step: Nat, i: S.Instance, was: V.Best) -> Judged:
   match h:
     case V.Heard{why, sure}:
-      Judged.goals.of(Whys.out(why, heads), sure, heads, all, new, step, i, was)
+      Judged.goals.of(Whys.out(why, heads), sure, heads, all, new, typed, step, i, was)
 
 def Choices.opaque(cs: List<&2, Sl.Choice>, ds: List<&2, Bk.Def>) -> Bool:
   match cs:
@@ -382,14 +392,45 @@ def Names.longest(ks: List<&2, List<&2, Word(8n)>>) -> Nat:
     case Con{k, rest}:
       V.Name.longer(k, Names.longest(rest))
 
-# For each goal a def with its type as the body, so that the core says whether that is a type. n: a length that no
-# other name has, nor a longer one
-def Goals.types(new: List<&2, Sh.New>, +n: Nat) -> List<&2, Bk.Def>:
+# The type of a goal
+# ------------------
+#
+# T is a type when the core accepts the def `k : Type = T` behind the defs that it accepted. Each goal gets a run of its
+# own with this one def more, so the answer says nothing of the other goals.
+
+def Goal.type(k: List<&2, Word(8n)>, T: Bk.Term) -> Bk.Def:
+  Bk.Def{k, Th.Term.T1(), T, False{}}
+
+def Letter.is_one(b: Maybe<&2, Word(8n)>) -> Bool:
+  match b:
+    case Some{b}:
+      V.Byte.is_one(b)
+    case None{}:
+      False{}
+
+# the core of the sizes n accepts d behind the defs ds. It is asked for d alone
+def Core.takes(n: Sl.Sizes, +ds: List<&2, Bk.Def>, d: Bk.Def) -> Bool:
+  +j = List.length(&2, Bk.Def, ds)
+  Bool.and(V.Index.fits(j),
+    Letter.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(L.Command.ask(U32.from_nat(j), 1), L.Core.after(Sl.Commands.whole(n, List.append(&2, Bk.Def, ds, Con{d, Nil{}})), C.Core.first()))), 12n)))
+
+def Goals.typed.if(ok: Bool, rest: Unit -> Bool) -> Bool:
+  match ok:
+    case True{}:
+      rest(Unit{})
+    case False{}:
+      False{}
+
+def Goals.typed(new: List<&2, Sh.New>, +n: Sl.Sizes, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Bool:
   match new:
     case Nil{}:
-      Nil{}
+      True{}
     case Con{Sh.New{Bk.Def{_, T, _, _}, _}, rest}:
-      Con{Bk.Def{V.Name.of(n), Th.Term.T1(), T, False{}}, Goals.types(rest, 1n+n)}
+      Goals.typed.if(Core.takes(n, ds, Goal.type(k, T)), u => Goals.typed(rest, n, ds, k))
+
+# a name that no def of the instance has, and no goal
+def Goals.free(i: S.Instance, new: List<&2, Sh.New>) -> List<&2, Word(8n)>:
+  V.Name.of(1n+Names.longest(List.append(&2, List<&2, Word(8n)>, Sl.Defs.names(Old.Instance.book(i)), Sh.News.names(new))))
 
 # stay, split: what the best bodies did
 def Trial.judge(x: Trial, +ks: List<&2, List<&2, Word(8n)>>, +i: S.Instance, stay: V.Best, split: V.Best) -> Judged:
@@ -400,11 +441,10 @@ def Trial.judge(x: Trial, +ks: List<&2, List<&2, Word(8n)>>, +i: S.Instance, sta
       +ds = V.Part.book(p, V.Tried.x(t))
       +plain = Choices.opaque(all, ds)
       Judged.heads(Core.sized(step, Sl.Defs.headed(ds, Con{h, hs}, plain), old), Con{h, hs}, all, plain, ds, step, i, stay)
-    case Trial{+all, Con{+g, +gs}, t, +p, old, +heads, +step}:
+    case Trial{+all, Con{+g, +gs}, t, p, old, +heads, +step}:
       +ds = V.Part.book(p, V.Tried.x(t))
-      Judged.goals(
-        Core.sized(step, List.append(&2, Bk.Def, Sl.Defs.headed(ds, heads, Choices.opaque(all, ds)), Goals.types(Con{g, gs}, 1n+Names.longest(V.Part.ks(p)))), old),
-        heads, all, Con{g, gs}, step, i, split)
+      +hd = Sl.Defs.headed(ds, heads, Choices.opaque(all, ds))
+      Judged.goals(Core.sized(step, hd, old), heads, all, Con{g, gs}, u => Goals.typed(Con{g, gs}, V.Sizes.of(step, hd), hd, Goals.free(i, Con{g, gs})), step, i, split)
 
 # The turn of a question
 # ----------------------
