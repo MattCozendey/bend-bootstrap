@@ -12,6 +12,8 @@ import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ./solver_grow.bend as G
+import ./part_piece.bend as Pc
+import ./solver_check.bend as Ck
 import ./solver_run.bend as R
 import ./solver_whole.bend as Wh
 
@@ -49,6 +51,12 @@ def accepted(+asked: Names(), +big: Bool, +i: S.Instance, +world: World(), -why:
     (%eh : R.Heard.Ok(Book(asked, i, world), _)
     core_said(big, Book(asked, i, world))))
 
+def own(+asked: Names(), +i: S.Instance, +world: World(), acc: Sp.Accepted(Book(asked, i, world))) -> Sp.Piece<Sp.Part.ks(V.Names.part(asked, i, world)), Book(asked, i, world)>:
+  +ks = Sp.Part.ks(V.Names.part(asked, i, world))
+  +e : {Book(asked, i, world) == D.Defs.keep(D.Instance.fill(i, world), ks) : List<&2, Bk.Def>} = Ck.part_keep(D.Instance.fill(i, world), ks)
+  %Equal.sym(List<&2, Bk.Def>, Book(asked, i, world), D.Defs.keep(D.Instance.fill(i, world), ks), e) : Sp.Piece<ks, _>
+  Pc.own(D.Instance.fill(i, world), ks, (%e : Sp.Accepted(_); acc))
+
 def fails_add(fs: List<&2, V.Failed>, -f: V.Failed, -P: V.Failed -> Data, e: Sp.Every(V.Failed, fs, P), p: P(f)) -> Sp.Every(V.Failed, V.Fails.add(fs, f), P):
   match fs e:
     case Nil{} _:
@@ -61,7 +69,7 @@ def heard_ok(x: V.Heard, +big: Bool, +asked: Names(), +i: S.Instance, t: V.Tried
   Sp.Tried.Ok(i, V.Tried.heard(x, big, asked, V.Names.part(asked, i, V.Tried.world(t)), Book(asked, i, V.Tried.world(t)), i, Marked(i), t)):
   match x t h:
     case V.Heard{why, True{}, gave_up} V.Tried{+world, parts, fails, runs} Sp.Tried.Of{en, ps, fs, rs}:
-      Sp.Tried.Of{en, Sp.And{Sp.And{{==}, accepted(asked, big, i, world, why, gave_up, eh)}, ps}, fs, rs}
+      Sp.Tried.Of{en, Sp.And{Sp.And{{==}, own(asked, i, world, accepted(asked, big, i, world, why, gave_up, eh))}, ps}, fs, rs}
     case V.Heard{+why, False{}, +gave_up} V.Tried{+world, parts, fails, runs} Sp.Tried.Of{en, ps, fs, rs}:
       Sp.Tried.Of{
         en, ps,

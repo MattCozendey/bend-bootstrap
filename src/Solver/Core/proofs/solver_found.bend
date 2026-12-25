@@ -17,12 +17,13 @@ import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ./solver_every.bend as Se
 import ./solver_check.bend as Ck
+import ./part_piece.bend as Pc
 
 # A found is true
 # ===============
 #
 # A question that gets a found asks only that some defs are proven, and each of them is in a part that the core accepts
-# in one world. Law.Book makes this part a good book.
+# in one world. Law.Piece makes this part a good book.
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -345,18 +346,18 @@ def some_def(m: Maybe<Bk.Def>, h: {Maybe.is_some(&1, Bk.Def, m) == True{} : Bool
     case Some{+d}:
       SomeDef{d, {==}}
 
-def proven_of(-ds: List<&2, Bk.Def>, +ks: Names(), +j: Name(), x: SomeDef<Ev.Book.get(D.Defs.keep(ds, ks), j)>, b: Sigma<D.Defs.Good(D.Defs.keep(ds, ks), 0n, D.Defs.keep(ds, ks)), _ => L.Defs.Distinct(D.Defs.keep(ds, ks))>) -> D.Proven<ds, j>:
-  match x b:
-    case SomeDef{d, e} Tuple{good, _}:
+def proven_of(-ds: List<&2, Bk.Def>, +ks: Names(), +j: Name(), x: SomeDef<Ev.Book.get(D.Defs.keep(ds, ks), j)>, good: D.Defs.Good(D.Defs.keep(ds, ks), 0n, D.Defs.keep(ds, ks))) -> D.Proven<ds, j>:
+  match x:
+    case SomeDef{d, e}:
       D.Proven{ks, d, e, good}
 
-def part_proven(~book: L.Law.Book(), +i: S.Instance, +w: List<&2, Bk.Term>, +j: Name(), x: Home<i, w, j>, h: Named(D.Instance.fill(i, w), j)) -> D.Proven<D.Instance.fill(i, w), j>:
+def part_proven(+i: S.Instance, +w: List<&2, Bk.Term>, +j: Name(), x: Home<i, w, j>, h: Named(D.Instance.fill(i, w), j)) -> D.Proven<D.Instance.fill(i, w), j>:
   match x:
-    case Home{V.Part{+ks, +s}, has, Sp.And{+em, acc}}:
+    case Home{V.Part{+ks, +s}, has, Sp.And{+em, good}}:
       +ds = D.Instance.fill(i, w)
       +hk : Has(ks, j) = (%Ck.marks(ks, j) : {_ == True{} : Bool}; %em : {Y.Marks.has(j, _) == True{} : Bool}; has)
-      +ac : Sp.Accepted(D.Defs.keep(ds, ks)) = (%Ck.part_keep(ds, ks) : Sp.Accepted(_); %em : Sp.Accepted(V.Defs.part(ds, _)); acc)
-      proven_of(ds, ks, j, some_def(Ev.Book.get(D.Defs.keep(ds, ks), j), keep_named(ds, ks, j, hk, h)), book(D.Defs.keep(ds, ks), ac))
+      +g : Sp.Piece<ks, D.Defs.keep(ds, ks)> = (%Ck.part_keep(ds, ks) : Sp.Piece<ks, _>; %em : Sp.Piece<ks, V.Defs.part(ds, _)>; good)
+      proven_of(ds, ks, j, some_def(Ev.Book.get(D.Defs.keep(ds, ks), j), keep_named(ds, ks, j, hk, h)), Pc.good(D.Defs.keep(ds, ks), ks, g))
 
 # The question in the world
 # -------------------------
@@ -381,12 +382,12 @@ def holds_if(-w: List<&2, Bk.Term>, -i: S.Instance, -k: Name(), m: Maybe<Bk.Def>
       %h : Holds.some(_, w)
       pr({==})
 
-def holds(~book: L.Law.Book(), i: S.Instance, +w: List<&2, Bk.Term>, +k: Name(), -constraint: D.Constraint, x: Home<i, w, k>, h: {D.constraint_at(i, S.Position{k, S.Claim.Proven{}}) == Some{constraint} : Maybe<&1, D.Constraint>}) -> D.Holds(constraint, w):
+def holds(i: S.Instance, +w: List<&2, Bk.Term>, +k: Name(), -constraint: D.Constraint, x: Home<i, w, k>, h: {D.constraint_at(i, S.Position{k, S.Claim.Proven{}}) == Some{constraint} : Maybe<&1, D.Constraint>}) -> D.Holds(constraint, w):
   match i:
     case S.Instance{+ds, +open}:
-      holds_if(w, S.Instance{ds, open}, k, Ev.Book.get(ds, k), constraint, h, n => part_proven(book, S.Instance{ds, open}, w, k, x, fill_named(ds, open, w, k, n)))
+      holds_if(w, S.Instance{ds, open}, k, Ev.Book.get(ds, k), constraint, h, n => part_proven(S.Instance{ds, open}, w, k, x, fill_named(ds, open, w, k, n)))
 
-def agrees(~book: L.Law.Book(), +i: S.Instance, +w: List<&2, Bk.Term>, +ks: Names(), +ps: List<&2, V.Part>, +all: {V.Parts.all(ks, ps) == True{} : Bool}, +ev: Sp.Every(V.Part, ps, p => Sp.Part.Ok(i, w, p)),
+def agrees(+i: S.Instance, +w: List<&2, Bk.Term>, +ks: Names(), +ps: List<&2, V.Part>, +all: {V.Parts.all(ks, ps) == True{} : Bool}, +ev: Sp.Every(V.Part, ps, p => Sp.Part.Ok(i, w, p)),
   +at: S.Position, -t: Contract.Tag, a: Asks<ks, at, t>, -constraint: D.Constraint, h: {D.constraint_at(i, at) == Some{constraint} : Maybe<&1, D.Constraint>}) -> Contract.Agrees(t, D.Holds(constraint, w)):
   match a:
     case Asks.none{e}:
@@ -394,20 +395,20 @@ def agrees(~book: L.Law.Book(), +i: S.Instance, +w: List<&2, Bk.Term>, +ks: Name
       Unit{}
     case Asks.goal{+k, ep, et, hk}:
       %et : Contract.Agrees(_, D.Holds(constraint, w))
-      holds(book, i, w, k, constraint, home(ps, i, w, k, all_has(ks, ps, k, all, hk), ev),
+      holds(i, w, k, constraint, home(ps, i, w, k, all_has(ks, ps, k, all, hk), ev),
         (%Equal.sym(S.Position, S.Position{k, S.Claim.Proven{}}, at, ep) : {D.constraint_at(i, _) == Some{constraint} : Maybe<&1, D.Constraint>}; h))
 
-def valid_at(~book: L.Law.Book(), +i: S.Instance, +q: S.Question, +w: List<&2, Bk.Term>, v: Valid<i, q, w>, +at: S.Position) -> Contract.Matches.At(D.domain(), i, q, w, at):
+def valid_at(+i: S.Instance, +q: S.Question, +w: List<&2, Bk.Term>, v: Valid<i, q, w>, +at: S.Position) -> Contract.Matches.At(D.domain(), i, q, w, at):
   match v:
     case Valid{+names, en, +ks, +ps, +ea, +all, +ev}:
-      constraint => h => agrees(book, i, w, ks, ps, all, ev, at, D.tag(q, at), question(q, names, ks, at, ea), constraint, h)
+      constraint => h => agrees(i, w, ks, ps, all, ev, at, D.tag(q, at), question(q, names, ks, at, ea), constraint, h)
 
-def matches(~book: L.Law.Book(), +i: S.Instance, +q: S.Question, +w: List<&2, Bk.Term>, +v: Valid<i, q, w>, ats: List<&2, S.Position>) -> Contract.Every(&2, S.Position, at => Contract.Matches.At(D.domain(), i, q, w, at), ats):
+def matches(+i: S.Instance, +q: S.Question, +w: List<&2, Bk.Term>, +v: Valid<i, q, w>, ats: List<&2, S.Position>) -> Contract.Every(&2, S.Position, at => Contract.Matches.At(D.domain(), i, q, w, at), ats):
   match ats:
     case Nil{}:
       Unit{}
     case Con{+at, more}:
-      Tuple{valid_at(book, i, q, w, v, at), matches(book, i, q, w, v, more)}
+      Tuple{valid_at(i, q, w, v, at), matches(i, q, w, v, more)}
 
 # What a found says
 # -----------------
