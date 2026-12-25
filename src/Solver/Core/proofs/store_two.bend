@@ -24,6 +24,7 @@ import ./store_grow.bend as Gr
 
 import ./store_mk.bend as Mk
 
+import ./known_terms.bend as KT
 import ./store_raw.bend as Rw
 import ./store_loose.bend as Lo
 
@@ -781,3 +782,28 @@ def two(
 ) -> Done<c, w, m, S.Mk.two(St.st(m), U.U(k), q, a, b, U.U(Mg.Dep(k))), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>:
   two_pair(c, w, m, ok, k, q, a, b, A, D, f, hq, pa, pb, oa, ob, na, nb, hb, S.Loose.pair(St.st(m), a, b, U.U(Mg.Dep(k))),
     Lo.pair(m, a, b, Mg.Dep(k), dep_fits(k), Mg.Term.loose(A), Mg.Term.loose(D), Lo.weigh(c, w, m, ok, a, A, pa), Lo.weigh(c, w, m, ok, b, D, pb)))
+
+# The names of a good state
+# -------------------------
+
+type Names<-N: Mg.Names> is Data:
+  Names{M: Mg.Names, e: {M == N : Mg.Names}}
+
+def names(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Names<St.Ctx.N(c)>:
+  match ok:
+    case St.Ok{St.NamesOk{k0, more, eq, df, so}, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+      Names{Con{k0, List.append(&2, Mg.Name, KT.Kt.names(), more)}, Equal.sym(Mg.Names, St.Ctx.N(c), Con{k0, List.append(&2, Mg.Name, KT.Kt.names(), more)}, eq)}
+
+# a term of these names
+type Term<-X: Bk.Term> is Data:
+  Term{T: Bk.Term, e: {T == X : Bk.Term}}
+
+def term_two(-N: Mg.Names, n: Names<N>, +k: Nat, +q: U32, +a: U32, +A: Bk.Term, +B: Bk.Term) -> Term<Mg.Made2(N, k, q, a, A, B)>:
+  match n:
+    case Names{+M, e}:
+      Term{Mg.Made2(M, k, q, a, A, B), Equal.cong(Mg.Names, Bk.Term, z => Mg.Made2(z, k, q, a, A, B), M, N, e)}
+
+def term_one(-N: Mg.Names, n: Names<N>, +k: Nat, +q: U32, +a: U32, +A: Bk.Term) -> Term<Mg.Made1(N, k, q, a, A)>:
+  match n:
+    case Names{+M, e}:
+      Term{Mg.Made1(M, k, q, a, A), Equal.cong(Mg.Names, Bk.Term, z => Mg.Made1(z, k, q, a, A), M, N, e)}

@@ -8,6 +8,7 @@ import ./meaning.bend as Mg
 import ./known_terms.bend as K
 import ./array.bend as Ar
 import ./state.bend as St
+import ./store_two.bend as Tw
 
 # The laws of the store
 # =====================
@@ -120,13 +121,33 @@ type Made<-T: Bk.Term, -X: Bk.Term> is Data:
 def made(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -X: Bk.Term) -> Data:
   St.Ran<c, w, m, r, T => Made<T, X>, T => {T == X : Bk.Term}>
 
+def done(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -X: Bk.Term, x: Tw.Term<X>, g: Tw.Done<c, w, m, r, X>) -> made(c, w, m, r, X):
+  match x g:
+    case _ Tw.Done.dead{w2, m2, e, ok, la, ol, el}:
+      St.Ran{w2, m2, S.RFL(), Bk.Term.Rfl{}, e, ok, la, is_rfl(c, w2), ol, Made.rfl{{==}}, St.May.dead{el}}
+    case Tw.Term{T, +eT} Tw.Done.yes{w2, m2, t, e, ok, la, ol, pt}:
+      St.Ran{w2, m2, t, T, e, ok, la, (%Equal.sym(Bk.Term, T, X, eT) : St.Is(c, w2, t, _); pt), ol, Made.is{eT}, St.May.yes{eT}}
+
+def old_if(b: Bool, -c: St.Ctx, -w: Mg.Rows, no: St.NamesOk<St.Ctx.N(c)>, +t: U32, +T: Bk.Term, p: St.Is(c, w, t, T), e: {Mg.Ref.is_new(t) == b : Bool}) -> {Bool.or(b, Mg.Term.below(T, 0n)) == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      is_old(c, w, no, t, T, p, e)
+
+def old(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +t: U32, +T: Bk.Term, p: St.Is(c, w, t, T)) -> Tw.Old(t, T):
+  match ok:
+    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+      old_if(Mg.Ref.is_new(t), c, w, no, t, T, p, {==})
+
 # two parts, a and b, at the kinds with Form 3
 def mk_two(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
-  f: {Mg.Form(k) == 3n : Nat}, hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B),
+  f: {Mg.Form(k) == 3n : Nat}, hq: {S.Mask.keep(q) == q : U32}, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B),
   oa: St.Older(c, a), ob: St.Older(c, b), hb: {Mg.Row.ab.ok(k, q, a, B) == True{} : Bool}
 ) -> made(c, w, m, S.Mk.two(St.st(m), U32.from_nat(k), q, a, b, U32.from_nat(Dep(k))), Mg.Made2(St.Ctx.N(c), k, q, a, A, B)):
-  {==}
+  done(c, w, m, S.Mk.two(St.st(m), U32.from_nat(k), q, a, b, U32.from_nat(Dep(k))), Mg.Made2(St.Ctx.N(c), k, q, a, A, B),
+    Tw.term_two(St.Ctx.N(c), Tw.names(c, w, m, ok), k, q, a, A, B), Tw.two(c, w, m, ok, k, q, a, b, A, B, f, hq, pa, pb, oa, ob, old(c, w, m, ok, a, A, pa), old(c, w, m, ok, b, B, pb), hb))
 
 def mk_app(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
