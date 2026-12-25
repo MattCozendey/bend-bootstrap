@@ -251,3 +251,7 @@ def keep(
         (%set_is(m, a, b, 1) : {(Cv.Same.keep(St.st(m), a, b, 1), True{}) == (_, True{}) : S.St & Bool}; {==}),
         set_ok(c, w, hc, m, ok, i, x, St.SameOk.now{a, b, 1, {==}, A, B, pa, pb, v}), set_later(w, m, i, x),
         St.If.yes{set_may(m, i, x, TD.ConvD<St.Ctx.ds(c), A, B>, v)}}
+
+def lt_no(+a: U32, -b: U32, -G: Type, h: {St.Lt(a, b) == True{} : Bool}, e: {b == a : U32}) -> G:
+  K.ff(G, Equal.trans(Bool, False{}, Nat.is_eq(U32.to_nat(a), U32.to_nat(a)), True{},
+    Equal.sym(Bool, Nat.is_eq(U32.to_nat(a), U32.to_nat(a)), False{}, K.lt.ne(U32.to_nat(a), U32.to_nat(a), (%e : {St.Lt(a, _) == True{} : Bool}; h))), K.eq.refl(U32.to_nat(a))))
