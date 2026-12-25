@@ -11,6 +11,7 @@ import ./array.bend as Ar
 import ./state.bend as St
 import ./store_two.bend as Tw
 import ./store_mat.bend as Ma
+import ./store_suc.bend as Uc
 import ./store_ops.bend as Op
 import ./store_bits.bend as B
 import ./store_fill.bend as Fi
@@ -224,13 +225,16 @@ def mk_suc(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +n: U32, +a: U32, +A: Bk.Term,
   hn: {U32.is_lt(n, 2147483648) == True{} : Bool}, pa: St.Is(c, w, a, A), oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk.suc(St.st(m), n, a), Suced(c, n, A)):
-  {==}
+  +p = pa
+  done(c, w, m, S.Mk.suc(St.st(m), n, a), Suced(c, n, A), Tw.term_one(St.Ctx.N(c), Tw.names(c, w, m, ok), 14n, 0, n, A),
+    Uc.suc(c, w, m, ok, n, a, A, hn, p, oa, old(c, w, m, ok, a, A, p)))
 
 def mk_tup(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
 ) -> made(c, w, m, S.Mk.tup(St.st(m), q, a, b), Bk.Term.Tup{Mg.Quan.of(q), A, B}):
-  {==}
+  done(c, w, m, S.Mk.tup(St.st(m), q, a, b), Bk.Term.Tup{Mg.Quan.of(q), A, B}, Tw.Term{Bk.Term.Tup{Mg.Quan.of(q), A, B}, {==}},
+    Uc.tup(c, w, m, ok, q, a, b, A, B, hq, pa, pb, oa, ob))
 
 # Pairs in parts
 # --------------
