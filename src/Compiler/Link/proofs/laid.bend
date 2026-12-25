@@ -12,6 +12,7 @@ import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/valid.bend as V
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
+import ./num_nat.bend as Nn
 import ./nums.bend as Nu
 import ./object.bend as Oj
 import ./slots.bend as Sl
@@ -112,27 +113,6 @@ def laid(+n: Nu.Nums, +hs: Hs(), +nb: Ns(), +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, 
 # The numbers of the runtime
 # --------------------------
 
-def bump.le(b: Bool, -a: Nat, -p: Nat, h: {Nat.is_le(a, p) == True{} : Bool}) -> {Nat.is_le(N.bump(b, a), 1n+p) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def low.le(u: Nat, +w: Nat) -> {Nat.is_le(N.to(w, N.from(w, u)), u) == True{} : Bool}:
-  match u:
-    case 0n:
-      %Equal.sym(Nat, N.to(w, Word.zero(w)), 0n, N.to.zero(w)) : {Nat.is_le(_, 0n) == True{} : Bool}
-      {==}
-    case 1n++p:
-      %Equal.sym(Nat, N.to(w, Word.inc(w, N.from(w, p))), N.bump(N.full(w, N.from(w, p)), N.to(w, N.from(w, p))), N.inc.nat(w, N.from(w, p))) : {Nat.is_le(_, 1n+p) == True{} : Bool}
-      bump.le(N.full(w, N.from(w, p)), N.to(w, N.from(w, p)), p, low.le(p, w))
-
-# 32 bits of u are no more than u
-def bits.le(+u: Nat) -> {Nat.is_le(U32.to_nat(U32.from_nat(u)), u) == True{} : Bool}:
-  %Equal.sym(U32, U32.from_nat(u), U32{N.from(32n, u)}, N.u32.from(u)) : {Nat.is_le(U32.to_nat(_), u) == True{} : Bool}
-  low.le(u, 32n)
-
 def Below(-ts: Hm.Ss(), -v: Nat) -> Data:
   Sigma<&2, &2, Sl.Slot, t => {List.get(&2, Sl.Slot, ts, v) == Some{t} : Maybe<&2, Sl.Slot>}>
 
@@ -183,4 +163,4 @@ def small.if(+n: Nu.Nums, +hs: Hs(), +nb: Ns(), +ts: Hm.Ss(), +u: Nat, +g: Given
 # a function of the runtime has its own number: the function with the number that 32 bits
 # make of u has the same place
 def small(+n: Nu.Nums, +hs: Hs(), +nb: Ns(), +ts: Hm.Ss(), +u: Nat, +g: Given(hs, n, nb), +f: {Fd.Find(hs, Nt.Home.rt{}) == Some{ts} : Maybe<&2, Hm.Ss()>}, +s: Sl.Slot, +e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}) -> {U32.to_nat(U32.from_nat(u)) == u : Nat}:
-  small.if(n, hs, nb, ts, u, g, f, s, e, U32.to_nat(U32.from_nat(u)), {==}, below(ts, u, U32.to_nat(U32.from_nat(u)), s, e, bits.le(u)))
+  small.if(n, hs, nb, ts, u, g, f, s, e, U32.to_nat(U32.from_nat(u)), {==}, below(ts, u, U32.to_nat(U32.from_nat(u)), s, e, Nn.bits.le(u)))

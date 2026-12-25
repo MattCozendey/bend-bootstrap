@@ -185,7 +185,7 @@ def snd(-A: Data, -B: Data, h: Ar.Both<A, B>) -> B:
     case Ar.Both{_, b}:
       b
 
-def alive_checked(+c: St.Ctx, -s: S.St, b: I.Begun<c, s>, +hc: Su.Checks(c), +ba: Sl.Base<c>, uc: St.Uncut(St.Ctx.N(c)), +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +x: S.Def, a: Tp.AnyDef<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), x>) ->
+def alive_checked(+c: St.Ctx, -s: S.St, b: I.Begun<c, s>, +hc: Su.Checks(c), +ba: Sl.Base<c>, uc: St.Uncut(St.Ctx.N(c)), +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +x: S.Def, a: Tp.AnyDef<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), x>) ->
   I.Checked<c, C.Def.mark(Bool.and(U32.is_eq(I.Def.i(x), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, I.Def.t(x), I.Def.b(x)), {U32.is_zero(Left(s)) == False{} : Bool}>:
   match b a:
     case I.Begun{w, +m, e, ok} Tp.AnyDef{k, o}:
@@ -197,7 +197,7 @@ def alive_checked(+c: St.Ctx, -s: S.St, b: I.Begun<c, s>, +hc: Su.Checks(c), +ba
 # The same check, in the part
 # ---------------------------
 
-def told_checked(+c: St.Ctx, -s: S.St, b: I.Begun<c, s>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +x: S.Def, -k: U32, o: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), k, x>, me: I.Meant<St.Ctx.N(c), k, x, self>) ->
+def told_checked(+c: St.Ctx, -s: S.St, b: I.Begun<c, s>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +x: S.Def, -k: U32, o: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), k, x>, me: I.Meant<St.Ctx.N(c), k, x, self>) ->
   I.Checked<c, C.Def.mark(Bool.and(U32.is_eq(I.Def.i(x), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, I.Def.t(x), I.Def.b(x)), I.Told<c, self>>:
   match b:
     case I.Begun{w, +m, e, ok}:
@@ -222,7 +222,7 @@ def cut_checks(x: St.Ctx, -ks: Pc.Ks()) -> Su.Checks(Cut(x, ks)):
     case St.Ctx{c, N, ds, w0, d}:
       {==}
 
-def told_go(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), ba: Sl.Base<x>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, a: Rc.Asked<St.Ctx.ds(x), ks, self>,
+def told_go(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), ba: Sl.Base<x>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, a: Rc.Asked<St.Ctx.ds(x), ks, self>,
   -s: S.St, +y: S.Def, d: Tp.AnyDef<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), y>, b: Restart<Cut(x, ks), s>, nz: {U32.is_zero(Left(s)) == False{} : Bool},
   +m2: St.M, -us2: Ar.Tree<U32>, -b1: U32, e: {C.Def.mark(Bool.and(U32.is_eq(I.Def.i(y), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, I.Def.t(y), I.Def.b(y)) == C.Mark{St.st(m2), Ar.arr(U32, us2), b1} : C.Mark},
   al: I.Alive(m2), h1: {I.Is1(b1) == True{} : Bool}) -> I.Told<Cut(x, ks), self>:
@@ -239,7 +239,7 @@ def names_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesO
       no
 
 def told_run(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +self: U32, a: Rc.Asked<St.Ctx.ds(x), ks, self>, -w: Mg.Rows, +m: St.M, +us: Ar.Tree<U32>, +k: U32, +steps: U32, +m2: St.M, -us2: Ar.Tree<U32>, -b: U32,
-  +ok: St.Ok<x, w, m>, +hc: Su.Checks(x), +ba: Sl.Base<x>, +uc: St.Uncut(St.Ctx.N(x)), +fu: P.Full(U32, 18n, us), +hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
+  +ok: St.Ok<x, w, m>, +hc: Su.Checks(x), +ba: Sl.Base<x>, +uc: St.Uncut(St.Ctx.N(x)), +fu: P.Uses<us>, +hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
   e: {C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps) == C.Mark{St.st(m2), Ar.arr(U32, us2), b} : C.Mark}, +al: I.Alive(m2), +h1: {I.Is1(b) == True{} : Bool}) -> I.Told<Cut(x, ks), self>:
   +y = P.At(S.Def, St.World.defs(St.M.w(m)), k)
   -s = C.St.begin(St.st(m), I.Def.open(y), steps)
