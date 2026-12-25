@@ -452,6 +452,9 @@ def never.of(+p: Fs.Prog, +i: In(), +rs: Rs(), +m: Nat, safe: Fs.Safe(p, i, rs),
       (y, _) = x2
       safe(a, Equal.trans(Nt.End, Fs.Flow.run(a, p, i, rs), Fs.Flow.run(m, J.Prog.join(p), i, rs), Nt.End.wrong{}, y, w))
 
+def never(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, s: Fs.Safe(p, i, rs), +w: {Fs.Flow.run(m, J.Prog.join(p), i, rs) == Nt.End.wrong{} : Nt.End}) -> Empty:
+  never.of(p, i, rs, m, s, w, whole.bwd(p, ok, i, rs, m, not.more(Fs.Flow.run(m, J.Prog.join(p), i, rs), Nt.End.wrong{}, w, {==})))
+
 # LAW: when no run of p is wrong, no run of p joined is
 def safe(+p: Fs.Prog, +ok: Jo.T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), s: Fs.Safe(p, i, rs)) -> Fs.Safe(J.Prog.join(p), i, rs):
-  +m => +w => never.of(p, i, rs, m, s, w, whole.bwd(p, ok, i, rs, m, not.more(Fs.Flow.run(m, J.Prog.join(p), i, rs), Nt.End.wrong{}, w, {==})))
+  +m => +w => never(p, ok, i, rs, m, s, w)
