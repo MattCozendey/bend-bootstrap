@@ -4,6 +4,7 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
 import ../solver_laws.bend as Sl
+import ../proposal.bend as Pr
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 
@@ -178,5 +179,5 @@ def reads(+page: V.Page, +at: Nat) -> Sigma<
     v => Tuple{g => gives_row(page, at, v, g), h => row_gives(page, at, v, h)},
     w => worlds(page, at, w)}
 
-def law_reads() -> Sl.Law.Reads(Sp.solver(), V.Page.rows):
+def law_reads(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Reads(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
   page => at => reads(page, at)
