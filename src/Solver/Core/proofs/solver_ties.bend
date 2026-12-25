@@ -1,6 +1,5 @@
 import Base
 import ../../../solver_contract/spec.bend as Contract
-import ../../../solver_contract/proofs/nums.bend as Nums
 import ../../../solver_contract/proofs/vacuous.bend as Vac
 import ../../impl.bend as S
 import ../../spec.bend as D
@@ -109,12 +108,6 @@ def lazy_pages(n: Nat, t: Turn, -fuel: U32, -l: Contract.Limits, p: Sl.Pages.Say
     case 1n+m Turn{i, b, at} Inr{r}:
       lazy_pages(m, Turn{i, b, 1n+at}, fuel, l, r)
 
-def lazy_never(p: Sigma<Nat, n => Sigma<U32, least => @fuel: U32 -> {U32.is_le(least, fuel) == True{} : Bool} ->
-  Sl.Pages.Say(n, Lazy(), Turn{S.Instance{Nil{}, Nil{}}, [Ask()], 0n}, fuel, Contract.Limits{1, 1, 1, 1}, x => Turn.gives(x, 0n, Contract.Verdict.Found{}))>>) -> Empty:
-  match p:
-    case Tuple{n, Tuple{+least, f}}:
-      lazy_pages(n, Turn{S.Instance{Nil{}, Nil{}}, [Ask()], 0n}, least, Contract.Limits{1, 1, 1, 1}, f(least, Nums.u32_le_refl(least)))
-
 def Empty.part(js: List<&2, List<&2, Word(8n)>>, h: Sl.Holds(S.Instance{Nil{}, Nil{}}, Ask(), js)) -> {Th.Names.within(Nil{}, js) == True{} : Bool}:
   {==}
 
@@ -123,16 +116,16 @@ def lazy_none(
   p: Sigma<List<&2, List<&2, Word(8n)>>, js => Sigma<Sl.Holds.more(S.Instance{Nil{}, Nil{}}, Nil{}, js), _ => Sigma<Sl.Sizes, n => Sigma<
     Sl.Sizes.Fit(n, Nil{}, Nil{}),
     _ => Sigma<
-      Sl.Comes.found(Lazy(), S.Instance{Nil{}, Nil{}}, Ask(), n, Nil{}, Nil{}),
-      _ => Sl.Comes.refused(Lazy(), rows, S.Instance{Nil{}, Nil{}}, Ask(), n, Nil{}, Nil{})>>>>>
+      Sl.Comes.found(Lazy(), S.Instance{Nil{}, Nil{}}, Ask(), 4294967295, n, Nil{}, Nil{}),
+      _ => Sl.Comes.refused(Lazy(), rows, S.Instance{Nil{}, Nil{}}, Ask(), 4294967295, n, Nil{}, Nil{})>>>>>
 ) -> Empty:
   match p:
     case Tuple{js, Tuple{_, Tuple{n, Tuple{_, Tuple{f, _}}}}}:
-      lazy_never(f(Unit{}, Contract.Limits{1, 1, 1, 1}, {==}))
+      lazy_pages(3n, Turn{S.Instance{Nil{}, Nil{}}, [Ask()], 0n}, 4294967295, Contract.Limits{1, 1, 1, 1}, f(Unit{}, Contract.Limits{1, 1, 1, 1}, {==}))
 
 # it breaks Law.Checks with the empty book
 def laziness_is_no_check(-rows: Turn -> List<&2, Sl.Row>, l: Sl.Law.Checks(Lazy(), rows)) -> Empty:
   lazy_none(
     rows,
-    l(S.Instance{Nil{}, Nil{}}, S.Instance{Nil{}, Nil{}}, {==}, Ask(), Nil{}, Tuple{{==}, Tuple{Tuple{{==}, {==}}, Tuple{Empty.part, {==}}}})
+    l(S.Instance{Nil{}, Nil{}}, S.Instance{Nil{}, Nil{}}, {==}, Ask(), Nil{}, Tuple{{==}, Tuple{Tuple{{==}, {==}}, Tuple{Empty.part, {==}}}}, 4294967295, Inr{{==}})
   )
