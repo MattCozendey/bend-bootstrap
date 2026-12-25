@@ -3,11 +3,17 @@ SELECTION: STATE OF THE WORK
 Brief: scratchpad/design/brief-select.txt. "scratchpad" is /tmp/claude-0/s/983920848563/scratchpad.
 
 STATE
-  Done: all laws of spec.bend are proven, and no law of this folder is open. a_program_is_valid is filled in proof.bend, the
-  four laws of the runs in run_proof.bend, the three laws of a module that only says a status in status_run.bend and
+  The laws of spec.bend speak of the functions of p with its homes joined. join_laws.bend fills the five of a program, from the
+  laws of raw_spec.bend: those speak of blocks as they are, and are filled in proof.bend (a_program_is_valid) and run_proof.bend
+  (the four laws of the runs). The three laws of a module that only says a status are filled in status_run.bend and
   status_valid.bend. A file that uses one of these laws imports the file that fills it.
+  The joining, in Flow alone: join_spec.bend (its laws), join_blocks.bend (the block of a name, before and after), join_jumps.bend
+  and join_ok.bend (p joined is well formed, and what it asks for), join_turns.bend (all turns, from the law of one turn) ->
+  join_laws.bend.
 
 STATEMENTS
+  raw_spec.bend          the laws of spec.bend, for the functions of blocks that are not joined
+  join_spec.bend         p joined, and the laws on its blocks and on a turn of it
   ../../Flow/spec.bend   programs, turns and sessions of Flow; Prog.is_ok, Safe; Flow.words and Prog.room (what a run needs)
   spec.bend              the laws, with Nt.Program.run (Native) on the other side
   sim_spec.bend          a heap that is live (Here), a call of a function and the step that Flow is about to do (Call);
