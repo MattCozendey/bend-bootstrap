@@ -477,9 +477,20 @@ def Use.got(r: Array<U32> & U32, s: S.St, v: U32, todo: Todo) -> Walk:
 def Use.of(s: S.St, uses: Array<U32>, +v: U32, todo: Todo) -> Walk:
   Use.got(Array.get(U32, uses, v), s, v, todo)
 
-# a new variable of the level l with the quantity q
-def Uses.bind(uses: Array<U32>, l: U32, q: U32) -> Array<U32>:
-  Array.set(U32, uses, l, q)
+# how many places the array of the uses has (Core.start): a level from here on has none
+def USES() -> U32:
+  262144
+
+def Walk.bind.if(fits: Bool, s: S.St, uses: Array<U32>, l: U32, q: U32, todo: Todo) -> Walk:
+  match fits:
+    case True{}:
+      Walk.on(s, Array.set(U32, uses, l, q), todo)
+    case False{}:
+      Walk.no(S.St.halt(s), uses)
+
+# a new variable of the level l with the quantity q. When the array has no place for it, no answer is certain
+def Walk.bind(s: S.St, uses: Array<U32>, +l: U32, q: U32, todo: Todo) -> Walk:
+  Walk.bind.if(U32.is_lt(l, USES()), s, uses, l, q, todo)
 
 # t of the kind k has a row
 def Term.row(k: Nat, v: S.View, uses: Array<U32>, +l: U32, +g: Guard, rest: Todo) -> Walk:
@@ -493,8 +504,8 @@ def Term.row(k: Nat, v: S.View, uses: Array<U32>, +l: U32, +g: Guard, rest: Todo
       Walk.on(s, uses, Todo.term{l, g, True{}, x, rest})
     # K.LET
     case 6n S.View{s, +m, x, f, _}:
-      Walk.on(
-        s, Uses.bind(uses, l, S.Quan.of(m)),
+      Walk.bind(
+        s, uses, l, S.Quan.of(m),
         # f first: a binder in x is of the level l too
         Todo.term{U32.inc(l), g, True{}, f, Todo.if(S.Quan.live(S.Quan.of(m)), l, g, x, rest)})
     # K.RWT
@@ -505,7 +516,7 @@ def Term.row(k: Nat, v: S.View, uses: Array<U32>, +l: U32, +g: Guard, rest: Todo
       Walk.on(s, uses, Todo.two(l, g, a, b, rest))
     # K.LAM
     case 9n S.View{s, m, f, _, _}:
-      Walk.on(s, Uses.bind(uses, l, S.Quan.of(m)), Todo.term{U32.inc(l), g, True{}, f, rest})
+      Walk.bind(s, uses, l, S.Quan.of(m), Todo.term{U32.inc(l), g, True{}, f, rest})
     # K.PRJ
     case 10n S.View{s, _, h, _, _}:
       Walk.on(s, uses, Todo.term{l, g, True{}, h, rest})
@@ -587,7 +598,7 @@ def Guard.bind(g: Guard, p: Tag) -> Guard:
 def Tree.lam(x: Next, s: S.St, uses: Array<U32>, +l: U32, q: U32, f: U32, rest: Todo) -> Walk:
   match x:
     case Next{p, g, ps}:
-      Walk.on(s, Uses.bind(uses, l, q), Todo.tree{U32.inc(l), Guard.bind(g, p), ps, f, rest})
+      Walk.bind(s, uses, l, q, Todo.tree{U32.inc(l), Guard.bind(g, p), ps, f, rest})
 
 def Tree.prj(x: Next, s: S.St, uses: Array<U32>, l: U32, h: U32, rest: Todo) -> Walk:
   match x:
