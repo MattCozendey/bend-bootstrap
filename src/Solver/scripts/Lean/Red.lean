@@ -40,22 +40,22 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
   induction s using Nat.strongRecOn generalizing w t u with
   | _ s ih =>
   subst hs
-  have g := (parV.iff (l := [mk B (defsF nm ds), mk B (termF nm t), mk B (termF nm u)])).1 h0
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  have g0 := (parV.iff (l := [mk B (defsF nm ds), mk B (termF nm t), mk B (termF nm u)])).1 h0
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨i, _, rfl, s1⟩ := fields_nat.1 s0
     obtain ⟨_, rfl, et, s2⟩ := fields_eql.1 s1
     obtain ⟨_, rfl, eu, s3⟩ := fields_eql.1 s2
     cases fields_end.1 s3
     cases tm nm (b := Var i) et; cases tm nm (b := Var i) eu
     exact .var
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨k, _, rfl, s1⟩ := (fields_name nm).1 s0
     obtain ⟨_, rfl, et, s2⟩ := fields_eql.1 s1
     obtain ⟨_, rfl, eu, s3⟩ := fields_eql.1 s2
     cases fields_end.1 s3
     cases tm nm (b := Ref k) et; cases tm nm (b := Ref k) eu
     exact .ref
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨x, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨x2, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨T, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -67,7 +67,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s8
     cases tm nm (b := Ann x T) et; cases tm nm (b := Ann x2 T2) eu
     exact .ann (ih _ (by sz) hpx rfl) (ih _ (by sz) hpT rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨v, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨v2, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -80,7 +80,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s9
     cases tm nm (b := Let q v f) et; cases tm nm (b := Let q v2 f2) eu
     exact .lett (ih _ (by sz) hpv rfl) (ih _ (by sz) hpf rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨q2, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨pq, _, rfl, hpq, s3⟩ := fields_val.1 s2
@@ -89,7 +89,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s5
     cases tm nm (b := Typ q) et; cases tm nm (b := Typ q2) eu
     exact .typ (ih _ (by sz) hpq rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨a, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨a2, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨b, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -101,7 +101,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s8
     cases tm nm (b := Term.Min a b) et; cases tm nm (b := Term.Min a2 b2) eu
     exact .min (ih _ (by sz) hpa rfl) (ih _ (by sz) hpb rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨A, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨A2, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -114,7 +114,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s9
     cases tm nm (b := All q A B) et; cases tm nm (b := All q A2 B2) eu
     exact .all (ih _ (by sz) hpA rfl) (ih _ (by sz) hpB rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨p, _, rfl, s2⟩ := fields_quan.1 s1
     obtain ⟨f, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -126,7 +126,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s8
     cases tm nm (b := Lam q f) et; cases tm nm (b := Lam p f2) eu
     exact .lam (ih _ (by sz) hpf rfl) (of_decide_eq_true (bl (b := true) (lams_as_q.symm.trans ep)))
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨f, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨f2, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -139,7 +139,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s9
     cases tm nm (b := App q f x) et; cases tm nm (b := App q f2 x2) eu
     exact .app (ih _ (by sz) hpf rfl) (ih _ (by sz) hpx rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨A, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨A2, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -152,7 +152,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s9
     cases tm nm (b := Sig q A B) et; cases tm nm (b := Sig q A2 B2) eu
     exact .sig (ih _ (by sz) hpA rfl) (ih _ (by sz) hpB rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨a, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨a2, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -165,7 +165,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s9
     cases tm nm (b := Tup q a b) et; cases tm nm (b := Tup q a2 b2) eu
     exact .tup (ih _ (by sz) hpa rfl) (ih _ (by sz) hpb rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨h, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨h2, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨ph, _, rfl, hph, s3⟩ := fields_val.1 s2
@@ -174,21 +174,21 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s5
     cases tm nm (b := Prj h) et; cases tm nm (b := Prj h2) eu
     exact .prj (ih _ (by sz) hph rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨ks, _, rfl, s1⟩ := (fields_names nm).1 s0
     obtain ⟨_, rfl, et, s2⟩ := fields_eql.1 s1
     obtain ⟨_, rfl, eu, s3⟩ := fields_eql.1 s2
     cases fields_end.1 s3
     cases tm nm (b := Enu ks) et; cases tm nm (b := Enu ks) eu
     exact .enu
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨k, _, rfl, s1⟩ := (fields_name nm).1 s0
     obtain ⟨_, rfl, et, s2⟩ := fields_eql.1 s1
     obtain ⟨_, rfl, eu, s3⟩ := fields_eql.1 s2
     cases fields_end.1 s3
     cases tm nm (b := Lab k) et; cases tm nm (b := Lab k) eu
     exact .lab
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨k, _, rfl, s1⟩ := (fields_name nm).1 s0
     obtain ⟨h, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨h2, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -201,13 +201,13 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s9
     cases tm nm (b := Mat k h m) et; cases tm nm (b := Mat k h2 m2) eu
     exact .mat (ih _ (by sz) hph rfl) (ih _ (by sz) hpm rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨_, rfl, et, s1⟩ := fields_eql.1 s0
     obtain ⟨_, rfl, eu, s2⟩ := fields_eql.1 s1
     cases fields_end.1 s2
     cases tm nm (b := Efq) et; cases tm nm (b := Efq) eu
     exact .efq
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨a, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨a2, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨b, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -222,13 +222,13 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s11
     cases tm nm (b := Eql a b T) et; cases tm nm (b := Eql a2 b2 T2) eu
     exact .eql (ih _ (by sz) hpa rfl) (ih _ (by sz) hpb rfl) (ih _ (by sz) hpT rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨_, rfl, et, s1⟩ := fields_eql.1 s0
     obtain ⟨_, rfl, eu, s2⟩ := fields_eql.1 s1
     cases fields_end.1 s2
     cases tm nm (b := Rfl) et; cases tm nm (b := Rfl) eu
     exact .rfl
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨e, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨e2, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨P, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -243,7 +243,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s11
     cases tm nm (b := Rwt e P f) et; cases tm nm (b := Rwt e2 P2 f2) eu
     exact .rwt (ih _ (by sz) hpe rfl) (ih _ (by sz) hpP rfl) (ih _ (by sz) hpf rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨k, _, rfl, s1⟩ := (fields_name nm).1 s0
     obtain ⟨n, _, rfl, s2⟩ := (fields_name nm).1 s1
     obtain ⟨T, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -255,7 +255,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases tm nm (b := Ref k) et
     have hg := md nm (b := some ⟨n, T, u, o⟩) ((book_get_q nm).symm.trans eg)
     exact .delta hg (below_closed (bl (b := true) ((is_closed_q nm (d := 0)).symm.trans ec)))
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨x, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨T, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨px, _, rfl, hpx, s3⟩ := fields_val.1 s2
@@ -263,7 +263,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s4
     cases tm nm (b := Ann x T) et
     exact .unann (ih _ (by sz) hpx rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨v, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨v2, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -276,7 +276,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s9
     cases tm nm (b := Let q v f) et; cases tm nm (eu.trans (inst_q nm))
     exact .unlet (ih _ (by sz) hpv rfl) (ih _ (by sz) hpf rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨p, _, rfl, s2⟩ := fields_quan.1 s1
     obtain ⟨f, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -290,7 +290,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s10
     cases tm nm (b := App q (Lam p f) x) et; cases tm nm (eu.trans (inst_q nm))
     exact .beta (ih _ (by sz) hpf rfl) (ih _ (by sz) hpx rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨r, _, rfl, s2⟩ := fields_quan.1 s1
     obtain ⟨h, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -308,7 +308,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases tm nm (b := App q (Prj h) (Tup r a b)) et
     cases tm nm (b := App q (App (Quan.fld r q) h2 a2) b2) (eu.trans (congrArg (fun y => qTup Q1 (mk B (Lab "Term.App")) (qTup Q1 (mk B (Form.quan q)) (qTup Q1 (qTup Q1 (mk B (Lab "Term.App")) (qTup Q1 y (qTup Q1 (mk B (termF nm h2)) (qTup Q1 (mk B (termF nm a2)) (mk B (Lab "()")))))) (qTup Q1 (mk B (termF nm b2)) (mk B (Lab "()")))))) quan_fld_q))
     exact .split (ih _ (by sz) hph rfl) (ih _ (by sz) hpa rfl) (ih _ (by sz) hpb rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨k, _, rfl, s2⟩ := (fields_name nm).1 s1
     obtain ⟨h, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -318,7 +318,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s6
     cases tm nm (b := App q (Mat k h m) (Lab k)) et
     exact .hit (ih _ (by sz) hph rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨q, _, rfl, s1⟩ := fields_quan.1 s0
     obtain ⟨j, _, rfl, s2⟩ := (fields_name nm).1 s1
     obtain ⟨k, _, rfl, s3⟩ := (fields_name nm).1 s2
@@ -332,7 +332,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s10
     cases tm nm (b := App q (Mat k h m) (Lab j)) et; cases tm nm (b := App q m2 (Lab j)) eu
     exact .miss (of_decide_eq_false (bl (b := false) ((name_is_eq_q nm).symm.trans ne))) (ih _ (by sz) hpm rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨P, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨f, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨pf, _, rfl, hpf, s3⟩ := fields_val.1 s2
@@ -340,7 +340,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s4
     cases tm nm (b := Rwt Rfl P f) et
     exact .cast (ih _ (by sz) hpf rfl)
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨a, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨a2, _, rfl, s2⟩ := (fields_term nm).1 s1
     obtain ⟨b, _, rfl, s3⟩ := (fields_term nm).1 s2
@@ -352,7 +352,7 @@ theorem par_of {w t u : Term} (h0 : Val w (relQ nm B "Par" ds t u)) : Par (Book.
     cases fields_end.1 s8
     cases tm nm (b := Term.Min a b) et; cases tm nm (eu.trans (qmin_q nm))
     exact .meet (ih _ (by sz) hpa rfl) (ih _ (by sz) hpb rfl)
-  exact (arms_nil.1 g).elim
+  exact (arms_nil.1 g0).elim
 
 theorem par_to {t u : Term} (h : Par (Book.of ds) t u) : ∃ w, Val w (relQ nm B "Par" ds t u) := by
   have mkv {t u w} (h : ∃ p ∈ parV.arms, ∃ b, w = Tup Q1 (Lab p.1) b ∧
@@ -392,18 +392,18 @@ theorem pars_of {w t u : Term} (h0 : Val w (relQ nm B "Pars" ds t u)) : Pars (Bo
   induction s using Nat.strongRecOn generalizing w t u with
   | _ s ih =>
   subst hs
-  have g := (parsV.iff (l := [mk B (defsF nm ds), mk B (termF nm t), mk B (termF nm u)])).1 h0
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  have g0 := (parsV.iff (l := [mk B (defsF nm ds), mk B (termF nm t), mk B (termF nm u)])).1 h0
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨_, rfl, e, s1⟩ := fields_eql.1 s0
     cases fields_end.1 s1
     cases tm nm e; exact .refl
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨m, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨p, _, rfl, hp, s2⟩ := fields_val.1 s1
     obtain ⟨rest, _, rfl, hrest, s3⟩ := fields_val.1 s2
     cases fields_end.1 s3
     exact .step (par_of nm hp) (ih _ (by sz) hrest rfl)
-  exact (arms_nil.1 g).elim
+  exact (arms_nil.1 g0).elim
 
 theorem pars_to {t u : Term} (h : Pars (Book.of ds) t u) : ∃ w, Val w (relQ nm B "Pars" ds t u) := by
   induction h with
@@ -413,14 +413,14 @@ theorem pars_to {t u : Term} (h : Pars (Book.of ds) t u) : ∃ w, Val w (relQ nm
     exact ⟨_, (parsV.iff (l := [mk B (defsF nm ds), mk B (termF nm t), mk B (termF nm u)])).2 (arm_at 1 rfl ((fields_term nm).2 ⟨_, _, rfl, fields_val.2 ⟨_, _, rfl, hp, fields_val.2 ⟨_, _, rfl, hr, fields_end.2 rfl⟩⟩⟩))⟩
 
 theorem conv_of {w t u : Term} (h0 : Val w (relQ nm B "Conv" ds t u)) : Conv (Book.of ds) t u := by
-  have g := (cnvV.iff (l := [mk B (defsF nm ds), mk B (termF nm t), mk B (termF nm u)])).1 h0
-  rcases arms_cons.1 g with ⟨_, rfl, s0⟩ | g
+  have g0 := (cnvV.iff (l := [mk B (defsF nm ds), mk B (termF nm t), mk B (termF nm u)])).1 h0
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
   · obtain ⟨c, _, rfl, s1⟩ := (fields_term nm).1 s0
     obtain ⟨pa, _, rfl, hpa, s2⟩ := fields_val.1 s1
     obtain ⟨pb, _, rfl, hpb, s3⟩ := fields_val.1 s2
     cases fields_end.1 s3
     exact ⟨c, pars_of nm hpa, pars_of nm hpb⟩
-  exact (arms_nil.1 g).elim
+  exact (arms_nil.1 g0).elim
 
 theorem conv_to {t u : Term} : Conv (Book.of ds) t u → ∃ w, Val w (relQ nm B "Conv" ds t u) := fun ⟨_, p, q⟩ => by
   obtain ⟨_, hp⟩ := pars_to nm (B := B) p; obtain ⟨_, hq⟩ := pars_to nm (B := B) q
