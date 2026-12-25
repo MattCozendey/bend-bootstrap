@@ -289,13 +289,24 @@ def Goals.if(here: Bool, ps: List<&2, Part>) -> Maybe<&2, List<&2, List<&2, Word
 def Goals.of(+ps: List<&2, Part>, goals: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   Goals.if(Names.in(goals, Marks.of(Parts.names(ps))), ps)
 
+def Bytes.count(bs: List<&2, Word(8n)>, n: U32) -> U32:
+  match bs:
+    case Nil{}:
+      n
+    case Con{_, rest}:
+      Bytes.count(rest, U32.inc(n))
+
+# as many turns as can be, whatever x is. A proof has a variable for x: a check does not count to 2^32 then
+def Reach.turns(x: U32) -> Nat:
+  U32.to_nat(U32.or(x, 4294967295))
+
 # the bytes of the defs that the core has to check
 def Chosen.of(+ps: List<&2, Part>, goals: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   match goals:
     case Nil{}:
       Some{Parts.bytes(ps)}
     case Con{+g, +rest}:
-      Goals.of(Parts.keep(ps, Marks.of(Reach.go(U32.to_nat(4294967295), Reach{Con{g, rest}, Nm.Trie.empty{}, Nil{}}, Parts.index(ps, Nm.Trie.empty{})))), Con{g, rest})
+      Goals.of(Parts.keep(ps, Marks.of(Reach.go(Reach.turns(Bytes.count(g, 0)), Reach{Con{g, rest}, Nm.Trie.empty{}, Nil{}}, Parts.index(ps, Nm.Trie.empty{})))), Con{g, rest})
 
 def Chosen.parts(ps: Maybe<&2, List<&2, Part>>, open: List<&2, List<&2, Word(8n)>>, goals: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   match ps:
@@ -395,13 +406,6 @@ def Judge.try(tries: Nat, +rows: U32, n: Nat, i: Nat, +ss: List<&2, List<&2, Wor
       Verdict.open{}
     case 1n+t:
       Judge.stop(Judge.go(n, i, L.Core.after(Run.commands(rows, ss), C.Core.first())), m => j => Judge.try(t, U32.inc(rows), m, j, ss))
-
-def Bytes.count(bs: List<&2, Word(8n)>, n: U32) -> U32:
-  match bs:
-    case Nil{}:
-      n
-    case Con{_, rest}:
-      Bytes.count(rest, U32.inc(n))
 
 def Bytes.all(ss: List<&2, List<&2, Word(8n)>>, n: U32) -> U32:
   match ss:
