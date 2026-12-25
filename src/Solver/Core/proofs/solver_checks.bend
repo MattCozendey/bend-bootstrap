@@ -18,6 +18,7 @@ import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../rest.bend as Y
+import ./solver_closed.bend as Cl
 import ./solver_check.bend as Ck
 import ./solver_every.bend as E
 import ./solver_hints.bend as H
@@ -246,7 +247,7 @@ type More<-i: S.Instance, -w: Terms(), -q: S.Question, -ks: Names(), -all: Names
     same: {H.Kept(i, w, H.Resting(i, w, all)) == D.Defs.keep(Old.Instance.book(i), Js(i, w, all)) : Defs()}}
 
 def rest_closed(+book: Defs(), +open: Names(), +w: Terms(), +all: Names()) -> {H.Closed(S.Instance{book, open}, w, H.Resting(S.Instance{book, open}, w, all)) == True{} : Bool}:
-  %H.fill_names(book, open, w) : {V.Defs.closed(H.Kept(S.Instance{book, open}, w, H.Resting(S.Instance{book, open}, w, all)), V.Marks.of(H.Resting(S.Instance{book, open}, w, all)), V.Names.of(_)) == True{} : Bool}
+  %H.fill_names(book, open, w) : {Cl.Defs.closed(H.Kept(S.Instance{book, open}, w, H.Resting(S.Instance{book, open}, w, all)), V.Marks.of(H.Resting(S.Instance{book, open}, w, all)), V.Names.of(_)) == True{} : Bool}
   R.names_closed(D.Defs.fill(book, open, w), all)
 
 def js_same(+book: Defs(), +open: Names(), +w: Terms(), +all: Names(), +no: {Shuts(book, H.Resting(S.Instance{book, open}, w, all), open) == True{} : Bool}) -> {H.Kept(S.Instance{book, open}, w, H.Resting(S.Instance{book, open}, w, all)) == D.Defs.keep(book, Js(S.Instance{book, open}, w, all)) : Defs()}:

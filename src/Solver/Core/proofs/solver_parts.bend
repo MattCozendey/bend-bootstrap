@@ -14,6 +14,7 @@ import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../rest.bend as Y
+import ./solver_closed.bend as Cl
 import ./solver_check.bend as Ck
 import ./solver_every.bend as E
 import ./solver_hints.bend as H
@@ -85,10 +86,10 @@ def there_if(b: Bool, +ds: Defs(), +ks: Names(), +r: Names(), +k: Name(), +e: {T
       {==}
 
 # js: the names in r, and the names ks. A name of js that a def has is in r
-def in_part(+ds: Defs(), +ks: Names(), +r: Names(), +hc: {V.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, +k: Name(), +hd: Has(Sl.Defs.names(ds), k), h: Has(To.Refs(D.Defs.keep(ds, r), ks), k)) -> Has(r, k):
+def in_part(+ds: Defs(), +ks: Names(), +r: Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, +k: Name(), +hd: Has(Sl.Defs.names(ds), k), h: Has(To.Refs(D.Defs.keep(ds, r), ks), k)) -> Has(r, k):
   To.defs_in(D.Defs.keep(ds, r), ks, r, H.Known(ds), k, hc, H.is_known(ds, k, hd), there_if(Th.Names.has(ks, k), ds, ks, r, k, {==}, cv, hd), h)
 
-def js_closed(xs: Defs(), +ds: Defs(), +ks: Names(), +r: Names(), +hc: {V.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +js: Names(), +ej: {js == To.Refs(D.Defs.keep(ds, r), ks) : Names()}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool},
+def js_closed(xs: Defs(), +ds: Defs(), +ks: Names(), +r: Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +js: Names(), +ej: {js == To.Refs(D.Defs.keep(ds, r), ks) : Names()}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool},
   +hn: O.In(Sl.Defs.names(xs), Sl.Defs.names(ds)), +h: O.In(To.Refs(D.Defs.keep(xs, r), ks), js)) -> {R.Closed(xs, js, js) == True{} : Bool}:
   match xs:
     case Nil{}:
@@ -103,7 +104,7 @@ def js_closed(xs: Defs(), +ds: Defs(), +ks: Names(), +r: Names(), +hc: {V.Defs.c
         js_closed(rest, ds, ks, r, hc, js, ej, cv, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(Sl.Defs.names(rest), Sl.Defs.names(ds)), hn),
           E.And.r({Bool.or(Bool.not(Th.Names.has(r, k)), W) == True{} : Bool}, O.In(To.Refs(D.Defs.keep(rest, r), ks), js), x)))
 
-def both_in(xs: Names(), +ds: Defs(), +ks: Names(), +r: Names(), +hc: {V.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, +hd: O.In(xs, Sl.Defs.names(ds)), +hj: O.In(xs, To.Refs(D.Defs.keep(ds, r), ks))) -> O.In(xs, r):
+def both_in(xs: Names(), +ds: Defs(), +ks: Names(), +r: Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, +hd: O.In(xs, Sl.Defs.names(ds)), +hj: O.In(xs, To.Refs(D.Defs.keep(ds, r), ks))) -> O.In(xs, r):
   match xs:
     case Nil{}:
       {==}
@@ -114,7 +115,7 @@ def both_in(xs: Names(), +ds: Defs(), +ks: Names(), +r: Names(), +hc: {V.Defs.cl
         both_in(rest, ds, ks, r, hc, cv, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), hd), K.and.r(Th.Names.has(js, k), Th.Names.within(rest, js), hj)))
 
 # the part of ks is in each list r that has the names of its defs, and the names ks, as far as defs have them
-def closed_less(+ds: Defs(), +ks: Names(), +r: Names(), +hc: {V.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}) -> O.In(R.Of(ds, ks), r):
+def closed_less(+ds: Defs(), +ks: Names(), +r: Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}) -> O.In(R.Of(ds, ks), r):
   +js = To.Refs(D.Defs.keep(ds, r), ks)
   both_in(R.Of(ds, ks), ds, ks, r, hc, cv, names_known(ds, ks),
     R.names_least(ds, ks, js, To.refs_low(D.Defs.keep(ds, r), ks, js, O.in_self(js)), js_closed(ds, ds, ks, r, hc, js, {==}, cv, O.in_self(Sl.Defs.names(ds)), O.in_self(js))))
