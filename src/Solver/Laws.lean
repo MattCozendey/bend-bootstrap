@@ -4,8 +4,10 @@ import Joining
 -- Laws
 -- ====
 --
--- The Lean laws of the supersolver, as statements: their proofs are not written. Each one is a
--- Prop with the name of its theorem and `_statement`, so no axiom and no sorry stands for a proof.
+-- The Lean laws of the supersolver, as statements. Each one is a Prop with the name of its theorem
+-- and `_statement`, so no axiom and no sorry stands for a proof. Proved.lean proves
+-- proven_is_well_typed, Verdict.lean proves found_def and found_book, for the protocol that
+-- Protocol.lean proposes; counter_has_no_proof has no proof.
 --
 -- B is a book that holds the Lean version of the defs that Proven and Counter of
 -- src/Solver/spec.bend need, under the names of one book (src/Shared/Code.lean). No Generated/ has
@@ -18,10 +20,6 @@ import Joining
 --
 -- A book that the supersolver takes as data is a Lean list of defs ds, a name is a String k and a
 -- statement is a Term T: the data is their form (src/Shared/DataForm.lean).
---
--- This file is no module of the library, which src/Bootstrap.lean's guard would ask for:
---
---   lake env lean src/Solver/scripts/Laws.lean
 
 open Quan Term
 

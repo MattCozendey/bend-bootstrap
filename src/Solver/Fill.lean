@@ -1,9 +1,9 @@
-import Solver.scripts.Lean.Proved
+import Solver.Proved
 
 -- Fill
 -- ====
 --
--- Defs.fill of src/Solver/spec.bend, on data, is fill of ../Laws.lean.
+-- Defs.fill of src/Solver/spec.bend, on data, is fill of Laws.lean.
 
 open Quan Term
 
@@ -48,7 +48,5 @@ theorem fill_q [Code B] : ∀ {ds : List Def}, ⟪"Defs.fill" Q1 (mk B (defsF nm
       (mk B (namesF nm holes)) (mk B (termsF nm bodies))).trans ?_
     rw [body_q, fill_q, List.map_cons, fillDef_eq]
     rfl
-
-#print axioms fill_q
 
 end Sound

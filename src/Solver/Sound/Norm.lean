@@ -1,6 +1,6 @@
 import Lean
 import Joining
-import Solver.scripts.Lean.Version
+import Solver.Generated.Version
 
 -- Norm
 -- ====
