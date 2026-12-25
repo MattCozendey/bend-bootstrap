@@ -10,7 +10,6 @@ import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
-import ./part_law.bend as Pl
 import ./solver_answers.bend as An
 import ./solver_found.bend as F
 import ./solver_page.bend as P
@@ -176,33 +175,33 @@ def range_all(+ys: List<&2, V.Say>, +from: Nat, +at: Nat, a: Answered(V.Page{fro
       range_spot(ys, from, at, y, Rd.spot(from, ys, at, y, e))
 
 # a found of the page, and the question that it is of
-def found_true(~book: L.Law.Book(), ~cut: Pl.Law.Part(), -c: V.Compiled, +i: S.Instance, +q: S.Question, -room: Bool, -told: Maybe<&2, World()>, x: F.Found<i, q, room, told>) -> Contract.Found(D.domain(), i, q):
+def found_true(-c: V.Compiled, +i: S.Instance, +q: S.Question, -room: Bool, -told: Maybe<&2, World()>, x: F.Found<i, q, room, told>) -> Contract.Found(D.domain(), i, q):
   match x:
     case F.Found{+w, +v, len, et}:
-      Tuple{w, ats => F.matches(book, cut, i, q, w, v, ats)}
+      Tuple{w, ats => F.matches(i, q, w, v, ats)}
 
-def say_true(~book: L.Law.Book(), ~cut: Pl.Law.Part(), y: V.Say, +c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, e: {V.Say.of(c, q, room) == y : V.Say}, r: Sp.Represents(c, i)) -> Contract.Verdict.True(D.domain(), i, q, Sp.Say.verdict(y)):
+def say_true(y: V.Say, +c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, e: {V.Say.of(c, q, room) == y : V.Say}, r: Sp.Represents(c, i)) -> Contract.Verdict.True(D.domain(), i, q, Sp.Say.verdict(y)):
   match y:
     case V.Say.found{+told}:
-      found_true(book, cut, c, i, q, room, told, F.found(c, i, q, room, told, e, r))
+      found_true(c, i, q, room, told, F.found(c, i, q, room, told, e, r))
     case V.Say.unknown{_}:
       Unit{}
 
-def gives_true(~book: L.Law.Book(), ~cut: Pl.Law.Part(), +c: V.Compiled, +i: S.Instance, -batch: Qs(), +room: Bool, -at: Nat, +y: V.Say, -v: Contract.Verdict, r: Sp.Represents(c, i), ev: {Sp.Say.verdict(y) == v : Contract.Verdict}, x: Rw.Of<batch, c, room, at, y>) ->
+def gives_true(+c: V.Compiled, +i: S.Instance, -batch: Qs(), +room: Bool, -at: Nat, +y: V.Say, -v: Contract.Verdict, r: Sp.Represents(c, i), ev: {Sp.Say.verdict(y) == v : Contract.Verdict}, x: Rw.Of<batch, c, room, at, y>) ->
   Contract.Asked(D.domain(), batch, at, q => Contract.Verdict.True(D.domain(), i, q, v)):
   match x:
     case Rw.Of{+q, eq, ey}:
       %ev : Contract.Asked(D.domain(), batch, at, q => Contract.Verdict.True(D.domain(), i, q, _))
-      Tuple{q, Tuple{eq, say_true(book, cut, y, c, i, q, room, ey, r)}}
+      Tuple{q, Tuple{eq, say_true(y, c, i, q, room, ey, r)}}
 
 def The(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +room: Bool) -> V.Page:
   V.Page{next, V.Says.of(m, S.Questions.drop(next, batch), c, room)}
 
-def gives(~book: L.Law.Book(), ~cut: Pl.Law.Part(), +m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: S.Instance, +room: Bool, r: Sp.Represents(c, i), +at: Nat, -v: Contract.Verdict, g: Sp.Gives<The(m, batch, next, c, room), at, v>) ->
+def gives(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: S.Instance, +room: Bool, r: Sp.Represents(c, i), +at: Nat, -v: Contract.Verdict, g: Sp.Gives<The(m, batch, next, c, room), at, v>) ->
   Contract.Asked(D.domain(), batch, at, q => Contract.Verdict.True(D.domain(), i, q, v)):
   match g:
     case Sp.Gives{+y, e, ev}:
-      gives_true(book, cut, c, i, batch, room, at, y, v, r, ev, Rw.of_page(m, batch, next, at, c, room, y, e))
+      gives_true(c, i, batch, room, at, y, v, r, ev, Rw.of_page(m, batch, next, at, c, room, y, e))
 
 # The witnesses
 # -------------
@@ -279,24 +278,24 @@ def list_in(-p: V.Page, -at: Nat, +w: World(), x: Sp.Witnesses<p, at, w>) -> Con
       %Equal.sym(Maybe<&2, V.Say>, V.Page.at(p, at), Some{V.Say.found{Some{w}}}, e) : Contract.In(World(), At.list(_), w)
       Inl{{==}}
 
-def valid_of(~book: L.Law.Book(), ~cut: Pl.Law.Part(), +i: S.Instance, +q: S.Question, -room: Bool, -told: Maybe<&2, World()>, +w: World(), x: F.Found<i, q, room, told>, same: @w0: World() -> {V.Told.of(room, w0) == told : Maybe<&2, World()>} -> {w0 == w : World()}) ->
+def valid_of(+i: S.Instance, +q: S.Question, -room: Bool, -told: Maybe<&2, World()>, +w: World(), x: F.Found<i, q, room, told>, same: @w0: World() -> {V.Told.of(room, w0) == told : Maybe<&2, World()>} -> {w0 == w : World()}) ->
   Contract.Witness.Valid(D.domain(), i, q, w):
   match x:
     case F.Found{+w0, +v, len, et}:
       +v2 : F.Valid<i, q, w> = (%same(w0, et) : F.Valid<i, q, _>; v)
-      Tuple{Tuple{w, {==}}, world => pm => ats => (%pm : Contract.Every(&2, S.Position, at => Contract.Matches.At(D.domain(), i, q, _, at), ats); F.matches(book, cut, i, q, w, v2, ats))}
+      Tuple{Tuple{w, {==}}, world => pm => ats => (%pm : Contract.Every(&2, S.Position, at => Contract.Matches.At(D.domain(), i, q, _, at), ats); F.matches(i, q, w, v2, ats))}
 
-def witness_of(~book: L.Law.Book(), ~cut: Pl.Law.Part(), -batch: Qs(), -at: Nat, +c: V.Compiled, +i: S.Instance, +room: Bool, +w: World(), r: Sp.Represents(c, i), x: Rw.Of<batch, c, room, at, V.Say.found{Some{w}}>) ->
+def witness_of(-batch: Qs(), -at: Nat, +c: V.Compiled, +i: S.Instance, +room: Bool, +w: World(), r: Sp.Represents(c, i), x: Rw.Of<batch, c, room, at, V.Say.found{Some{w}}>) ->
   Contract.Asked(D.domain(), batch, at, q => Contract.Witness.Valid(D.domain(), i, q, w)):
   match x:
     case Rw.Of{+q, eq, ey}:
-      Tuple{q, Tuple{eq, valid_of(book, cut, i, q, room, Some{w}, w, F.found(c, i, q, room, Some{w}, ey, r), w0 => e => (+x0 = w0; told_eq(room, x0, w, e)))}}
+      Tuple{q, Tuple{eq, valid_of(i, q, room, Some{w}, w, F.found(c, i, q, room, Some{w}, ey, r), w0 => e => (+x0 = w0; told_eq(room, x0, w, e)))}}
 
-def witness(~book: L.Law.Book(), ~cut: Pl.Law.Part(), +m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: S.Instance, +room: Bool, r: Sp.Represents(c, i), +at: Nat, +w: World(), x: Sp.Witnesses<The(m, batch, next, c, room), at, w>) ->
+def witness(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: S.Instance, +room: Bool, r: Sp.Represents(c, i), +at: Nat, +w: World(), x: Sp.Witnesses<The(m, batch, next, c, room), at, w>) ->
   Sigma<Sp.Gives<The(m, batch, next, c, room), at, Contract.Verdict.Found{}>, _ => Contract.Asked(D.domain(), batch, at, q => Contract.Witness.Valid(D.domain(), i, q, w))>:
   match x:
     case Sp.Witnesses{+e}:
-      Tuple{Sp.Gives{V.Say.found{Some{w}}, e, {==}}, witness_of(book, cut, batch, at, c, i, room, w, r, Rw.of_page(m, batch, next, at, c, room, V.Say.found{Some{w}}, e))}
+      Tuple{Sp.Gives{V.Say.found{Some{w}}, e, {==}}, witness_of(batch, at, c, i, room, w, r, Rw.of_page(m, batch, next, at, c, room, V.Say.found{Some{w}}, e))}
 
 def no_cores(-p: V.Page, -at: Nat, +max: U32) -> Contract.AtMost(Unit, core => Sp.Cores(p, at, core), max):
   Tuple{Nil{}, Tuple{Nums.zero_le(U32.to_nat(max)), core => h => h}}
@@ -306,7 +305,7 @@ def witnesses(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: S.Instance,
   +p = The(m, batch, next, c, Bool.not(U32.is_zero(a)))
   Tuple{Tuple{At.list(V.Page.at(p, at)), Tuple{list_le(V.Page.at(p, at), m, batch, next, c, i, a, r, at, {==}), w => x => list_in(p, at, w, x)}}, no_cores(p, at, cs)}
 
-def page(~book: L.Law.Book(), ~cut: Pl.Law.Part(), +batch: Qs(), +next: Nat, +c: V.Compiled, +i: S.Instance, limits: Contract.Limits, +r: Sp.Represents(c, i)) ->
+def page(+batch: Qs(), +next: Nat, +c: V.Compiled, +i: S.Instance, limits: Contract.Limits, +r: Sp.Represents(c, i)) ->
   Contract.Page.Sound(D.domain(), Sp.solver(), i, batch, limits, The(P.Limits.m(limits), batch, next, c, P.Limits.room(limits))):
   match limits:
     case Contract.Limits{+a, +b, +cs, +ks}:
@@ -315,11 +314,11 @@ def page(~book: L.Law.Book(), ~cut: Pl.Law.Part(), +batch: Qs(), +next: Nat, +c:
       Tuple{
         Tuple{Range(V.Says.of(m, S.Questions.drop(next, batch), c, room), next), Tuple{range_le(m, S.Questions.drop(next, batch), c, room, next), at => x => range_all(V.Says.of(m, S.Questions.drop(next, batch), c, room), next, at, x)}},
         Tuple{
-          at => v => g => gives(book, cut, m, batch, next, c, i, room, r, at, v, g),
+          at => v => g => gives(m, batch, next, c, i, room, r, at, v, g),
           Tuple{
             at => witnesses(m, batch, next, c, i, b, cs, r, at),
             Tuple{
-              at => w => x => witness(book, cut, m, batch, next, c, i, room, r, at, w, x),
+              at => w => x => witness(m, batch, next, c, i, room, r, at, w, x),
               at => core => x => Empty.absurd(Sigma<Sp.Gives<The(m, batch, next, c, room), at, Contract.Verdict.None{}>, _ => Contract.Asked(D.domain(), batch, at, q => Contract.Core.Valid(D.domain(), Sp.solver(), i, q, ks, core))>, x)}}}}
 
 # The session after the page
@@ -395,18 +394,18 @@ def cover_con(-c0: V.Compiled, +m: Nat, +batch: Qs(), +next: Nat, +again: Bool, 
     case Sp.And{+asks, +lt}:
       left(again, c0, m, batch, next, c, room, i, implied, at, asks, seen(m, batch, next, c, room, at, asks), eg => k => q => ea => e => no_past(again, m, next, at, k, ea, eg, lt))
 
-def session(~book: L.Law.Book(), ~cut: Pl.Law.Part(), rest: Qs(), -c0: V.Compiled, +batch: Qs(), +next: Nat, +again: Bool, +c: V.Compiled, +i: S.Instance, -implied: Contract.ImpliedVerdict, -fuel: U32, -spare: U32, +limits: Contract.Limits,
+def session(rest: Qs(), -c0: V.Compiled, +batch: Qs(), +next: Nat, +again: Bool, +c: V.Compiled, +i: S.Instance, -implied: Contract.ImpliedVerdict, -fuel: U32, -spare: U32, +limits: Contract.Limits,
   lf: {U32.is_le(spare, fuel) == True{} : Bool}, +r: Sp.Represents(c, i), +er: {rest == S.Questions.drop(P.Limits.m(limits), S.Questions.drop(next, batch)) : Qs()}) ->
   Contract.GetPageAndNextSessionAndRemainingFuelAndDoneFromSessionAndFuelAndLimits.Sound.Of(D.domain(), Sp.solver(), i, batch, implied, Old(c0, batch, next, again), fuel, limits,
     V.Session.of(rest, c, batch, Nat.add(next, P.Limits.m(limits)), again, The(P.Limits.m(limits), batch, next, c, P.Limits.room(limits)), spare)):
   match rest:
     case Nil{}:
-      Tuple{lf, Tuple{Sp.Serves.Of{r, {==}, Equal.sym(Qs(), S.Questions.drop(0n, batch), batch, P.drop_zero(batch))}, Tuple{page(book, cut, batch, next, c, i, limits, r), Tuple{
+      Tuple{lf, Tuple{Sp.Serves.Of{r, {==}, Equal.sym(Qs(), S.Questions.drop(0n, batch), batch, P.drop_zero(batch))}, Tuple{page(batch, next, c, i, limits, r), Tuple{
         at => h => cover_nil(c0, P.Limits.m(limits), batch, next, again, c, P.Limits.room(limits), i, implied, er, at, h),
         done => at => asks => Sp.And{asks, {==}}}}}}
     case Con{+q, +more}:
       Tuple{lf, Tuple{Sp.Serves.Of{r, {==}, Equal.trans(Qs(), Con{q, more}, S.Questions.drop(P.Limits.m(limits), S.Questions.drop(next, batch)), S.Questions.drop(Nat.add(next, P.Limits.m(limits)), batch), er, drop_add(next, P.Limits.m(limits), batch))},
-        Tuple{page(book, cut, batch, next, c, i, limits, r), Tuple{
+        Tuple{page(batch, next, c, i, limits, r), Tuple{
           at => h => cover_con(c0, P.Limits.m(limits), batch, next, again, c, P.Limits.room(limits), i, implied, Con{q, more}, at, h),
           done => at => asks => Sp.And{asks, F.or_l(again, Nat.is_lt(at, Nat.add(next, P.Limits.m(limits))), done)}}}}}
 
@@ -421,14 +420,14 @@ def paid_rep(p: V.Paid, -i: S.Instance, h: Wk.Paid.Ok(i, p)) -> Sp.Represents(P.
 def Out(i: S.Instance, batch: Qs(), implied: Contract.ImpliedVerdict, s: V.Session, fuel: U32, limits: Contract.Limits, x: P.Solved()) -> Type:
   Contract.GetPageAndNextSessionAndRemainingFuelAndDoneFromSessionAndFuelAndLimits.Sound.Of(D.domain(), Sp.solver(), i, batch, implied, s, fuel, limits, x)
 
-def page_law(~book: L.Law.Book(), ~cut: Pl.Law.Part(), +i: S.Instance, +batch: Qs(), -implied: Contract.ImpliedVerdict, s: V.Session, h: Sp.Serves(s, i, batch, implied), +fuel: U32, +limits: Contract.Limits) -> Out(i, batch, implied, s, fuel, limits, V.Solver.page(s, fuel, limits)):
+def page_law(+i: S.Instance, +batch: Qs(), -implied: Contract.ImpliedVerdict, s: V.Session, h: Sp.Serves(s, i, batch, implied), +fuel: U32, +limits: Contract.Limits) -> Out(i, batch, implied, s, fuel, limits, V.Solver.page(s, fuel, limits)):
   match s h:
     case V.Session{+c, +asked, +rest, +next, +again} Sp.Serves.Of{r, eb, +el}:
       %Equal.sym(P.Solved(), V.Solver.page(V.Session{c, asked, rest, next, again}, fuel, limits), P.After(Rw.Work(c, fuel, asked, again), asked, rest, next, again, limits), P.paged(c, asked, rest, next, again, fuel, limits)) :
         Out(i, batch, implied, V.Session{c, asked, rest, next, again}, fuel, limits, _)
       %Equal.sym(Qs(), rest, S.Questions.drop(next, asked), el) : Out(i, batch, implied, V.Session{c, asked, _, next, again}, fuel, limits, P.After(Rw.Work(c, fuel, asked, again), asked, _, next, again, limits))
       %Equal.sym(Qs(), asked, batch, eb) : Out(i, batch, implied, V.Session{c, _, S.Questions.drop(next, _), next, again}, fuel, limits, P.After(Rw.Work(c, fuel, _, again), _, S.Questions.drop(next, _), next, again, limits))
-      session(book, cut, S.Questions.drop(P.Limits.m(limits), S.Questions.drop(next, batch)), c, batch, next, again, P.Paid.c(Rw.Work(c, fuel, batch, again)), i, implied, fuel, P.Paid.fuel(Rw.Work(c, fuel, batch, again)), limits,
+      session(S.Questions.drop(P.Limits.m(limits), S.Questions.drop(next, batch)), c, batch, next, again, P.Paid.c(Rw.Work(c, fuel, batch, again)), i, implied, fuel, P.Paid.fuel(Rw.Work(c, fuel, batch, again)), limits,
         work_le(c, fuel, batch, again), paid_rep(Rw.Work(c, fuel, batch, again), i, Wk.keeps(c, fuel, batch, again, i, r)), {==})
 
 def start_none(-c: V.Compiled, -batch: Qs(), +at: Nat, h: Sp.Covers(V.Session{c, batch, batch, 0n, False{}}, at)) -> Empty:
@@ -449,7 +448,7 @@ def start_law(-i: S.Instance, c: V.Compiled, r: Sp.Represents(c, i), +batch: Qs(
   Contract.GetSessionFromCompiledInstanceAndQuestionBatchAndImpliedVerdict.Sound.Of(D.domain(), Sp.solver(), i, batch, implied, V.Solver.start(c, batch, implied)):
   Tuple{Sp.Serves.Of{r, {==}, Equal.sym(Qs(), S.Questions.drop(0n, batch), batch, P.drop_zero(batch))}, at => h => start_none(c, batch, at, h)}
 
-# Law.Meets, from Law.Book and Law.Part
-def meets(~book: L.Law.Book(), ~cut: Pl.Law.Part()) -> Sl.Law.Meets(Sp.solver()):
+# Law.Meets
+def law_meets() -> Sl.Law.Meets(Sp.solver()):
   Tuple{i => fuel => compile_law(i, fuel), Tuple{i => c => r => batch => implied => start_law(i, c, r, batch, implied),
-    Tuple{i => batch => implied => s => h => fuel => limits => page_law(book, cut, i, batch, implied, s, h, fuel, limits), i => batch => implied => s => h => end_law(i, batch, implied, s, h)}}}
+    Tuple{i => batch => implied => s => h => fuel => limits => page_law(i, batch, implied, s, h, fuel, limits), i => batch => implied => s => h => end_law(i, batch, implied, s, h)}}}

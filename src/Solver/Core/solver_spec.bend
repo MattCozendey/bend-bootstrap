@@ -68,16 +68,30 @@ def Part.ks(p: V.Part) -> List<&2, List<&2, Word(8n)>>:
     case V.Part{ks, _}:
       ks
 
-# ds, which are the defs of the names ks, are a good book of their own. own: the core accepts them. cut: the core accepted
-# a book bs that has them, and they name nothing else of it (Law.Part of proofs/part_law.bend)
-type Part.Good<-ks: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>> is Data:
-  Part.own{acc: Accepted(ds)}
-  Part.cut{
-    bs: List<&2, Bk.Def>, acc: Accepted(bs), eq: {ds == D.Defs.keep(bs, ks) : List<&2, Bk.Def>},
+def Found.if(h: Bool, -ds: List<&2, Bk.Def>, -j: Nat) -> Data:
+  match h:
+    case True{}:
+      L.Found<ds, j>
+    case False{}:
+      Unit
+
+# the core says 1 of each def of rest that has a name of ks, in the book ds, where rest begins at the index j
+def Founds.in(-ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +j: Nat, rest: List<&2, Bk.Def>) -> Data:
+  match rest:
+    case Nil{}:
+      Unit
+    case Con{Bk.Def{k, _, _, _}, more}:
+      And<Found.if(Th.Names.has(ks, k), ds, j), Founds.in(ds, ks, 1n+j, more)>
+
+# ds, which are the defs of the names ks, are a good book of their own: a book bs has them, in which the core says 1 of
+# each one, and they name nothing else of it (Law.Piece of proofs/part_law.bend)
+type Piece<-ks: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>> is Data:
+  Piece{
+    bs: List<&2, Bk.Def>, fs: Founds.in(bs, ks, 0n, bs), eq: {ds == D.Defs.keep(bs, ks) : List<&2, Bk.Def>},
     closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool}}
 
 def Part.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +p: V.Part) -> Data:
-  And<Part.Marked(p), Part.Good<Part.ks(p), V.Part.book(p, i, world)>>
+  And<Part.Marked(p), Piece<Part.ks(p), V.Part.book(p, i, world)>>
 
 # the term names the def k
 def Term.names_it(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
