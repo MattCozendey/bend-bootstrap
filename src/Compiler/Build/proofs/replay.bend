@@ -215,7 +215,7 @@ def ask.if(u: Bool, +k: List<&2, Word(8n)>, +y: Nat, +yes: Dr.St, +no: Dr.St, -n
 def ask.ok(+k: List<&2, Word(8n)>, +y: Nat, +yes: Dr.St, +no: Dr.St, -next: Dr.St -> Dr.Chooser -> Dr.Driven, +n: Nat, +z: Nat, +lg: Choices(),
   f: @+s: Dr.St -> @+m: Nat -> @+a: Nat -> @+l: Choices() -> Drives(next(s, With(m, a, l)), l, h => next(s, h))) ->
   Drives(Dr.Chosen.go(Dr.Chooser.ask(With(n, z, lg), y, k), yes, no, next), lg, h => Dr.Chosen.go(Dr.Chooser.ask(h, y, k), yes, no, next)):
-  ask.if(Bool.and(Nat.is_lt(0n, n), Nat.is_le(y, z)), k, y, yes, no, next, n, z, lg, f)
+  ask.if(Dr.Oracle.lets(Bool.and(Nat.is_lt(0n, n), Nat.is_le(y, z)), k), k, y, yes, no, next, n, z, lg, f)
 
 # The loop
 # --------

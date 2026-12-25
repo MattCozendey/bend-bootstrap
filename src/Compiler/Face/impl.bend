@@ -655,6 +655,12 @@ def Copy.kinds(+k: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Maybe<&2, Nt.Num>>>
     Copy.if(Nm.Name.same([Sd.Byte.from_u32(65), Sd.Byte.from_u32(114), Sd.Byte.from_u32(114), Sd.Byte.from_u32(97), Sd.Byte.from_u32(121), Sd.Byte.from_u32(46), Sd.Byte.from_u32(103), Sd.Byte.from_u32(101), Sd.Byte.from_u32(116), Sd.Byte.from_u32(46), Sd.Byte.from_u32(103), Sd.Byte.from_u32(111)], k), [None{}, None{}, Some{Nt.Num.u32{}}, Some{Nt.Num.u32{}}, None{}], u =>
       Copy.if(Nm.Name.same([Sd.Byte.from_u32(65), Sd.Byte.from_u32(114), Sd.Byte.from_u32(114), Sd.Byte.from_u32(97), Sd.Byte.from_u32(121), Sd.Byte.from_u32(46), Sd.Byte.from_u32(115), Sd.Byte.from_u32(119), Sd.Byte.from_u32(97), Sd.Byte.from_u32(112), Sd.Byte.from_u32(46), Sd.Byte.from_u32(103), Sd.Byte.from_u32(111)], k), [None{}, None{}, Some{Nt.Num.u32{}}, Some{Nt.Num.u32{}}, None{}, None{}], u => None{})))
 
+# whether k is what a walk does on its way back: its frame. A copy is a walk only with this code in it
+def Copy.back(+k: List<&2, Word(8n)>) -> Bool:
+  Nm.Name.same([Sd.Byte.from_u32(65), Sd.Byte.from_u32(114), Sd.Byte.from_u32(114), Sd.Byte.from_u32(97), Sd.Byte.from_u32(121), Sd.Byte.from_u32(46), Sd.Byte.from_u32(115), Sd.Byte.from_u32(105), Sd.Byte.from_u32(122), Sd.Byte.from_u32(101), Sd.Byte.from_u32(46), Sd.Byte.from_u32(110), Sd.Byte.from_u32(111), Sd.Byte.from_u32(100), Sd.Byte.from_u32(101)], k) ||
+    (Nm.Name.same([Sd.Byte.from_u32(65), Sd.Byte.from_u32(114), Sd.Byte.from_u32(114), Sd.Byte.from_u32(97), Sd.Byte.from_u32(121), Sd.Byte.from_u32(46), Sd.Byte.from_u32(115), Sd.Byte.from_u32(119), Sd.Byte.from_u32(97), Sd.Byte.from_u32(112), Sd.Byte.from_u32(46), Sd.Byte.from_u32(108), Sd.Byte.from_u32(111)], k) ||
+      Nm.Name.same([Sd.Byte.from_u32(65), Sd.Byte.from_u32(114), Sd.Byte.from_u32(114), Sd.Byte.from_u32(97), Sd.Byte.from_u32(121), Sd.Byte.from_u32(46), Sd.Byte.from_u32(115), Sd.Byte.from_u32(119), Sd.Byte.from_u32(97), Sd.Byte.from_u32(112), Sd.Byte.from_u32(46), Sd.Byte.from_u32(104), Sd.Byte.from_u32(105)], k))
+
 def Copy.is(k: List<&2, Word(8n)>) -> Bool:
   Maybe.is_some(&2, List<&2, Maybe<&2, Nt.Num>>, Copy.kinds(k))
 
