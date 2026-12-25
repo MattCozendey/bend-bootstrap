@@ -677,17 +677,40 @@ def Atom.is_nil(a: Atom) -> Bool:
     case _:
       False{}
 
+# f on the element i & (n - 1) of the array v, whose size is n. No array has no element, for any i
+def Val.near(n: Maybe<&2, Val>, v: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
+  match n:
+    case Some{m}:
+      match i:
+        case Val.u32{y}:
+          Some{Val.wrap(Some{m}, v, y, f)}
+        case _:
+          None{}
+    case None{}:
+      Some{None{}}
+
 # f on the U32s n and i of the array v, or on the size of v and i when near is True
 def Val.index(near: Bool, +v: Val, n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
   match near:
     case False{}:
       Val.two_u32(n, i, f)
     case True{}:
-      match i:
-        case Val.u32{y}:
-          Some{Val.wrap(Val.size(v), v, y, f)}
-        case _:
-          None{}
+      Val.near(Val.size(v), v, i, f)
+
+def Found.is_none(m: Maybe<&2, Maybe<&2, Val>>) -> Bool:
+  match m:
+    case Some{None{}}:
+      True{}
+    case _:
+      False{}
+
+# whether the array v has no element at the index i that goes to its size
+def Val.skips(near: Bool, +v: Val, i: Maybe<&2, Val>) -> Bool:
+  match near i:
+    case True{} Some{y}:
+      Found.is_none(Val.near(Val.size(v), v, y, n0 => i0 => Val.look(v, n0, i0)))
+    case _ _:
+      False{}
 
 # Values as what they are
 # -----------------------
@@ -784,8 +807,8 @@ def State.is_fine(s: State) -> Bool:
           Atom.is_term(e, a)
         case Code.at{a, _, _, _, _}:
           Atom.is_term(e, a)
-        case Code.put{a, _, _, x, _, _}:
-          Atom.is_term(e, a) && Atom.is_term(e, x)
+        case Code.put{+a, n, +i, x, _, _}:
+          Atom.is_term(e, a) && (Atom.is_term(e, x) || Val.skips(Atom.is_nil(n), Maybe.default(&2, Val, Atom.val(e, a), Val.nil{}), Atom.val(e, i)))
         case Code.ret{a}:
           Ret.is_fine(e, a, fs)
         case Code.eval{a}:

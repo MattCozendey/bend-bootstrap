@@ -512,10 +512,10 @@ def wrap.in(n: Maybe<&2, Fl.Val>, +v: Fl.Val, +x: U32, -f: Nat -> Nat -> Maybe<&
     case Some{Fl.Val.con{_, _}}:
       {==}
 
-def near.in(z: Fl.Val, -y: Fl.Val, +v: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hc: R.True(Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), i: @+a: Nat -> @+b: Nat -> R.True(V.May.in(f(a, b), bk, ps)), +b: V.Ok(e, bk, ps), +d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.array(Fl.Val.index(True{}, v, y, z, f), h, m, e, fs), bk, ps):
+def near.some(z: Fl.Val, +n: Fl.Val, +v: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hc: R.True(Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), i: @+a: Nat -> @+b: Nat -> R.True(V.May.in(f(a, b), bk, ps)), +b: V.Ok(e, bk, ps), +d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.array(Fl.Val.near(Some{n}, v, z, f), h, m, e, fs), bk, ps):
   match z:
     case Fl.Val.u32{+x}:
-      found.in(Fl.Val.wrap(Fl.Val.size(v), v, x, f), h, m, e, fs, bk, ps, hc, wrap.in(Fl.Val.size(v), v, x, f, bk, ps, i), b, d)
+      found.in(Fl.Val.wrap(Some{n}, v, x, f), h, m, e, fs, bk, ps, hc, wrap.in(Some{n}, v, x, f, bk, ps, i), b, d)
     case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
@@ -541,12 +541,19 @@ def near.in(z: Fl.Val, -y: Fl.Val, +v: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val
     case Fl.Val.con{_, _}:
       Unit{}
 
+def near.in(n: Maybe<&2, Fl.Val>, +z: Fl.Val, +v: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hc: R.True(Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), i: @+a: Nat -> @+b: Nat -> R.True(V.May.in(f(a, b), bk, ps)), +b: V.Ok(e, bk, ps), +d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.array(Fl.Val.near(n, v, z, f), h, m, e, fs), bk, ps):
+  match n:
+    case Some{+s}:
+      near.some(z, s, v, f, h, m, e, fs, bk, ps, hc, i, b, d)
+    case None{}:
+      found.in(None{}, h, m, e, fs, bk, ps, hc, {==}, b, d)
+
 def index.in(near: Bool, +v: Fl.Val, +y: Fl.Val, +z: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hc: R.True(Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), i: @+a: Nat -> @+b: Nat -> R.True(V.May.in(f(a, b), bk, ps)), +b: V.Ok(e, bk, ps), +d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.array(Fl.Val.index(near, v, y, z, f), h, m, e, fs), bk, ps):
   match near:
     case False{}:
       array.in(y, z, f, h, m, e, fs, bk, ps, hc, i, b, d)
     case True{}:
-      near.in(z, y, v, f, h, m, e, fs, bk, ps, hc, i, b, d)
+      near.in(Fl.Val.size(v), z, v, f, h, m, e, fs, bk, ps, hc, i, b, d)
 
 def more.in(v: Fl.Val, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hc: R.True(Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), b: V.Ok(e, bk, ps), d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.more(v, h, m, e, fs), bk, ps):
   match v:

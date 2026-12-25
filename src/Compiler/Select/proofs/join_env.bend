@@ -644,3 +644,65 @@ def vals.self(as: Atms(), +e: Fl.Val, +g: Fl.Val, +x: Ext(e, g)) -> Vals(as, e, 
       Unit{}
     case Con{+a, +as1}:
       ((self.go(Fl.Atom.val(e, a), e, g, a, x, {==}), kept.self(a)), vals.self(as1, e, g, x))
+
+# a write that is fine
+# --------------------
+
+def or.l(a: Bool, -b: Bool, h: T(a)) -> T(a || b):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      K.ff(T(False{} || b), h)
+
+def or.r(a: Bool, -b: Bool, h: T(b)) -> T(a || b):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def or.no(+a: Bool, +b: Bool, n: {a == False{} : Bool}, h: T(a || b)) -> T(b):
+  %n : T(_ || b)
+  h
+
+def Fine.put(+e: Fl.Val, +a: Fl.Atom, +n: Fl.Atom, +i: Fl.Atom, +x: Fl.Atom) -> Bool:
+  Fl.Atom.is_term(e, a) && (Fl.Atom.is_term(e, x) || Fl.Val.skips(Fl.Atom.is_nil(n), Maybe.default(&2, Fl.Val, Fl.Atom.val(e, a), Fl.Val.nil{}), Fl.Atom.val(e, i)))
+
+def fine.put(+e: Fl.Val, +a: Fl.Atom, +n: Fl.Atom, +i: Fl.Atom, +x: Fl.Atom, ta: T(Fl.Atom.is_term(e, a)), tx: T(Fl.Atom.is_term(e, x))) -> T(Fine.put(e, a, n, i, x)):
+  +s = Fl.Val.skips(Fl.Atom.is_nil(n), Maybe.default(&2, Fl.Val, Fl.Atom.val(e, a), Fl.Val.nil{}), Fl.Atom.val(e, i))
+  K.and.i(Fl.Atom.is_term(e, a), Fl.Atom.is_term(e, x) || s, ta, or.l(Fl.Atom.is_term(e, x), s, tx))
+
+def skips.if(z: Bool, z2: Bool, m: Maybe<&2, Fl.Val>, +v: Fl.Val, +g: Fl.Val, +b: Fl.Atom, k: T(Bool.or(Bool.not(z), z2)), h: Hold(m, g, b), t: T(Fl.Val.skips(z, v, m))) -> T(Fl.Val.skips(z2, v, Fl.Atom.val(g, b))):
+  match z z2 m:
+    case True{} True{} Some{+y}:
+      %Equal.sym(Mv(), Fl.Atom.val(g, b), Some{y}, h) : T(Fl.Val.skips(True{}, v, _))
+      t
+    case True{} True{} None{}:
+      K.ff(T(Fl.Val.skips(True{}, v, Fl.Atom.val(g, b))), t)
+    case True{} False{} _:
+      K.ff(T(Fl.Val.skips(False{}, v, Fl.Atom.val(g, b))), k)
+    case False{} +z3 _:
+      K.ff(T(Fl.Val.skips(z3, v, Fl.Atom.val(g, b))), t)
+
+def put.skips(+e: Fl.Val, +a: Fl.Atom, +n: Fl.Atom, +i: Fl.Atom, +g: Fl.Val, +a2: Fl.Atom, +n2: Fl.Atom, +i2: Fl.Atom, +v: Fl.Val, +ea: {Fl.Atom.val(e, a) == Some{v} : Mv()}, +ha: Hold(Fl.Atom.val(e, a), g, a2), kn: Kept(n, n2), hi: Hold(Fl.Atom.val(e, i), g, i2),
+  t: T(Fl.Val.skips(Fl.Atom.is_nil(n), Maybe.default(&2, Fl.Val, Fl.Atom.val(e, a), Fl.Val.nil{}), Fl.Atom.val(e, i)))) -> T(Fl.Val.skips(Fl.Atom.is_nil(n2), Maybe.default(&2, Fl.Val, Fl.Atom.val(g, a2), Fl.Val.nil{}), Fl.Atom.val(g, i2))):
+  %Equal.sym(Mv(), Fl.Atom.val(g, a2), Some{v}, hold.of(Fl.Atom.val(e, a), g, a2, v, ha, ea)) : T(Fl.Val.skips(Fl.Atom.is_nil(n2), Maybe.default(&2, Fl.Val, _, Fl.Val.nil{}), Fl.Atom.val(g, i2)))
+  skips.if(Fl.Atom.is_nil(n), Fl.Atom.is_nil(n2), Fl.Atom.val(e, i), v, g, i2, kn, hi, (%ea : T(Fl.Val.skips(Fl.Atom.is_nil(n), Maybe.default(&2, Fl.Val, _, Fl.Val.nil{}), Fl.Atom.val(e, i))); t))
+
+def or.case(a: Bool, +c: Bool, +b: Bool, -G: Type, q: {c == a : Bool}, h: T(a || b), l: T(c) -> G, r: T(b) -> G) -> G:
+  match a:
+    case True{}:
+      l(q)
+    case False{}:
+      r(h)
+
+def put.hold(+e: Fl.Val, +a: Fl.Atom, +n: Fl.Atom, +i: Fl.Atom, +x: Fl.Atom, +g: Fl.Val, +a2: Fl.Atom, +n2: Fl.Atom, +i2: Fl.Atom, +x2: Fl.Atom, +ha: Hold(Fl.Atom.val(e, a), g, a2), kn: Kept(n, n2), hi: Hold(Fl.Atom.val(e, i), g, i2), hx: Hold(Fl.Atom.val(e, x), g, x2), +t: T(Fine.put(e, a, n, i, x))) -> T(Fine.put(g, a2, n2, i2, x2)):
+  +s = Fl.Val.skips(Fl.Atom.is_nil(n), Maybe.default(&2, Fl.Val, Fl.Atom.val(e, a), Fl.Val.nil{}), Fl.Atom.val(e, i))
+  +s2 = Fl.Val.skips(Fl.Atom.is_nil(n2), Maybe.default(&2, Fl.Val, Fl.Atom.val(g, a2), Fl.Val.nil{}), Fl.Atom.val(g, i2))
+  +ta = {K.and.l(Fl.Atom.is_term(e, a), Fl.Atom.is_term(e, x) || s, t) : T(Fl.Atom.is_term(e, a))}
+  +tx = {K.and.r(Fl.Atom.is_term(e, a), Fl.Atom.is_term(e, x) || s, t) : T(Fl.Atom.is_term(e, x) || s)}
+  K.and.i(Fl.Atom.is_term(g, a2), Fl.Atom.is_term(g, x2) || s2, term.hold(e, a, g, a2, ha, ta),
+    or.case(Fl.Atom.is_term(e, x), Fl.Atom.is_term(e, x), s, T(Fl.Atom.is_term(g, x2) || s2), {==}, tx,
+      p => or.l(Fl.Atom.is_term(g, x2), s2, term.hold(e, x, g, x2, hx, p)),
+      p => term.get(e, a, T(Fl.Atom.is_term(g, x2) || s2), ta, v => ea => w => or.r(Fl.Atom.is_term(g, x2), s2, put.skips(e, a, n, i, g, a2, n2, i2, v, ea, ha, kn, hi, p)))))
