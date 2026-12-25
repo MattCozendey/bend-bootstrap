@@ -361,28 +361,29 @@ def Names.has(N: Names, +x: U32) -> Bool:
 def Ref.is_new(t: U32) -> Bool:
   Bool.not(U32.is_zero(U32.and(t, 2147483648)))
 
-# a leaf has the bits that its kind asks for: how many indexes it needs, a free variable bit 31, and the
-# number of a name is one
+# a leaf has the bits that its kind asks for: how many indexes it needs, bit 31 for a free variable alone,
+# and the number of a name is one
 def Leaf.ok(N: Names, k: Nat, +t: U32) -> Bool:
   match k:
     case 3n:
-      Bool.and(S.Ref.is_closed(t), Names.has(N, S.Ref.at(t)))
+      Bool.and(Bool.not(Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Names.has(N, S.Ref.at(t))))
     case 15n:
-      Bool.and(S.Ref.is_closed(t), Names.has(N, S.Ref.at(t)))
+      Bool.and(Bool.not(Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Names.has(N, S.Ref.at(t))))
     case 16n:
       Bool.and(S.Ref.is_closed(t), Ref.is_new(t))
     case 23n:
-      Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS()))
+      Bool.and(Bool.not(Ref.is_new(t)), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS())))
     case _:
-      S.Ref.is_closed(t)
+      Bool.and(Bool.not(Ref.is_new(t)), S.Ref.is_closed(t))
 
-# a run has one successor at least; and the value of a variable has free variables of lower levels only
-def Row.b.ok(k: Nat, a: U32, X: Bk.Term) -> Bool:
+# a run has one successor at least, and less than 2^31; the value of a variable needs no index, and has free
+# variables of lower levels only
+def Row.b.ok(k: Nat, +a: U32, +X: Bk.Term) -> Bool:
   match k:
     case 4n:
-      Term.below(X, U32.to_nat(a))
+      Bool.and(Nat.is_eq(Term.loose(X), 0n), Term.below(X, U32.to_nat(a)))
     case _:
-      Bool.not(U32.is_zero(a))
+      Bool.and(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648))
 
 # a binder whose variable is not named: its second part lacks it
 def Row.ab.ok(k: Nat, m: U32, Y: Bk.Term) -> Bool:
@@ -436,7 +437,7 @@ type Is<-N: Names, -w: Rows, -t: U32, -T: Bk.Term> is Data:
   Is.abc{
     m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, Z: Bk.Term,
     f: {Form(Knd(t)) == 5n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, pz: Is<N, w, c, Z>, eq: {T == Made3(Knd(t), X, Y, Z) : Bk.Term}}
-  Is.labs{ks: List<&2, Name>, f: {Form(Knd(t)) == 6n : Nat}, p: Labs<N, w, S.Ref.at(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
+  Is.labs{ks: List<&2, Name>, f: {Form(Knd(t)) == 6n : Nat}, ok: {S.Ref.is_closed(t) == True{} : Bool}, p: Labs<N, w, S.Ref.at(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
 
 # More rows
 # ---------
@@ -475,8 +476,8 @@ def Is.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, -T: Bk.Term, 
       Is.bc{m, a, b, c, X, Y, f, Rowed.up(w, w2, x, t, m, a, b, c, T, r), Is.up(N, w, w2, x, b, X, px), Is.up(N, w, w2, x, c, Y, py), ok, eq}
     case Is.abc{+m, +a, +b, +c, +X, +Y, +Z, f, r, px, py, pz, eq}:
       Is.abc{m, a, b, c, X, Y, Z, f, Rowed.up(w, w2, x, t, m, a, b, c, T, r), Is.up(N, w, w2, x, a, X, px), Is.up(N, w, w2, x, b, Y, py), Is.up(N, w, w2, x, c, Z, pz), eq}
-    case Is.labs{+ks, f, p, eq}:
-      Is.labs{ks, f, Labs.up(N, w, w2, x, S.Ref.at(t), ks, p), eq}
+    case Is.labs{+ks, f, ok, p, eq}:
+      Is.labs{ks, f, ok, Labs.up(N, w, w2, x, S.Ref.at(t), ks, p), eq}
 
 # What a kind says
 # ----------------
@@ -500,7 +501,7 @@ type View3<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   View3{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, Z: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, pz: Is<N, w, c, Z>, eq: {T == Made3(k, X, Y, Z) : Bk.Term}}
 
 type ViewL<-N: Names, -w: Rows, -t: U32, -T: Bk.Term> is Data:
-  ViewL{ks: List<&2, Name>, p: Labs<N, w, S.Ref.at(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
+  ViewL{ks: List<&2, Name>, ok: {S.Ref.is_closed(t) == True{} : Bool}, p: Labs<N, w, S.Ref.at(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
 
 # what a term of the form f and the kind k is
 def Viewed(-N: Names, -w: Rows, -t: U32, f: Nat, -k: Nat, -T: Bk.Term) -> Data:
@@ -542,9 +543,9 @@ def Is.view.at(-N: Names, -w: Rows, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>) -> 
     case Is.abc{m, a, b, c, X, Y, Z, f, r, px, py, pz, eq}:
       %Equal.sym(Nat, Form(Knd(t)), 5n, f) : Viewed(N, w, t, _, Knd(t), T)
       View3{m, a, b, c, X, Y, Z, r, px, py, pz, eq}
-    case Is.labs{ks, f, p, eq}:
+    case Is.labs{ks, f, ok, p, eq}:
       %Equal.sym(Nat, Form(Knd(t)), 6n, f) : Viewed(N, w, t, _, Knd(t), T)
-      ViewL{ks, p, eq}
+      ViewL{ks, ok, p, eq}
 
 # t is of the kind k
 def Is.view(-N: Names, -w: Rows, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>, -k: Nat, ek: {Knd(t) == k : Nat}) -> Viewed(N, w, t, Form(k), k, T):
