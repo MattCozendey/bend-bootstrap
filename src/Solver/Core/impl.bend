@@ -55,15 +55,6 @@ def St.first(s: S.St) -> S.St & U32:
       S.K.KS(), 0, 1, S.Ref.leaf(24, 4)),
     S.K.TUP(), 1, S.Lab.zero(), S.Lab.unit())
 
-# n, whatever x is. A proof has a variable for x: with a literal alone, two equal stores would be compared
-# place by place
-def Places.of(x: Nat, n: Nat) -> Nat:
-  match x:
-    case 0n:
-      n
-    case 1n+_:
-      n
-
 # the places of a table for a store of 2^rows terms: as many, and at most 2^n. A chain or a cache is right at
 # any size, and needs no mask of its own: an array wraps each place, and an entry names its term
 def Places.near(rows: Nat, n: Nat) -> Nat:
@@ -88,8 +79,8 @@ def Names.new(+letters: Nat, names: Nat) -> R.Names:
 def Core.start(r: Kn.Start, room: U32, rows: Nat) -> Core:
   match r:
     case Kn.Start{r, known}:
-      # L.USES places
-      Core{r, Array.new(U32, Places.of(rows, 18n), 0), room, known, False{}, 0, 0, 0}
+      # each of the binders around a term is a term too, so a small store needs few places
+      Core{r, Array.new(U32, Places.near(rows, 18n), 0), room, known, False{}, 0, 0, 0}
 
 def Reader.new(r: S.St & U32, ns: R.Names, names: Nat) -> R.Reader:
   (s, _) = r

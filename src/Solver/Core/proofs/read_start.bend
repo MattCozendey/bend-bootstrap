@@ -37,6 +37,7 @@ import ./top_over.bend as Ov
 import ./known_terms.bend as Kt
 import ./read_rel.bend as Rr
 import ./top_shut.bend as Sh
+import ./conv_sucs.bend as Cu
 import ./read_keep.bend as Rk
 import ./read_seek.bend as Se
 import ./read_names.bend as Rn
@@ -227,27 +228,18 @@ def first_tk(+rows: Nat, +book: Nat, +names: Nat, +hr: {Nat.is_le(rows, 24n) == 
       %Equal.sym(R.Names, ns, Da.na(n), e) : Rt.Tk<Some{Nil{}}, C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), _, names), rows, names, None{}>
       first_on(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), rows, names, n, l, tb, Rk.begin(rows, book, names, hr, hb, hs, hn, four_tb(names, n, l, tb)))
 
-def places_18(rows: Nat, +k: Nat) -> {C.Places.of(rows, k) == k : Nat}:
-  match rows:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def core_of(-s: Kn.Start, +rows: Nat, +names: Nat, b: Begun<s, rows, names>) -> Ro.Read<Nil{}, C.Core.start(s, U32.shln(1, rows), rows)>:
   match b:
     case Begun.over{r2, +known, o, e}:
-      +us = Ar.Fill(U32, 18n, 0)
+      +us = Ar.Fill(U32, C.Places.near(rows, 18n), 0)
       %Equal.sym(Kn.Start, s, Kn.Start{r2, known}, e) : Ro.Read<Nil{}, C.Core.start(_, U32.shln(1, rows), rows)>
-      %Equal.sym(Nat, C.Places.of(rows, 18n), 18n, places_18(rows, 18n)) : Ro.Read<Nil{}, C.Core{r2, Array.new(U32, _, 0), U32.shln(1, rows), known, False{}, 0, 0, 0}>
-      %Equal.sym(Array<U32>, Array.new(U32, 18n, 0), Ar.arr(U32, us), Nw.array_new(U32, 18n, 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
+      %Equal.sym(Array<U32>, Array.new(U32, C.Places.near(rows, 18n), 0), Ar.arr(U32, us), Nw.array_new(U32, C.Places.near(rows, 18n), 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
       Ro.Read.shut{Sh.shut_of(r2, us, U32.shln(1, rows), known, o)}
     case Begun.on{r2, +known, o, e}:
-      +us = Ar.Fill(U32, 18n, 0)
+      +us = Ar.Fill(U32, C.Places.near(rows, 18n), 0)
       %Equal.sym(Kn.Start, s, Kn.Start{r2, known}, e) : Ro.Read<Nil{}, C.Core.start(_, U32.shln(1, rows), rows)>
-      %Equal.sym(Nat, C.Places.of(rows, 18n), 18n, places_18(rows, 18n)) : Ro.Read<Nil{}, C.Core{r2, Array.new(U32, _, 0), U32.shln(1, rows), known, False{}, 0, 0, 0}>
-      %Equal.sym(Array<U32>, Array.new(U32, 18n, 0), Ar.arr(U32, us), Nw.array_new(U32, 18n, 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
-      Ro.Read.on{Ro.Reading{Nil{}, {==}, {==}, Nil{}, {==}, rows, names, r2, known, us, U32.shln(1, rows), o, Nw.shln_u(rows), Nw.fill_full(U32, 18n, 0), {==}}}
+      %Equal.sym(Array<U32>, Array.new(U32, C.Places.near(rows, 18n), 0), Ar.arr(U32, us), Nw.array_new(U32, C.Places.near(rows, 18n), 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
+      Ro.Read.on{Ro.Reading{Nil{}, {==}, {==}, Nil{}, {==}, rows, names, r2, known, us, U32.shln(1, rows), o, Nw.shln_u(rows), P.Uses{C.Places.near(rows, 18n), K.le.trans(C.Places.near(rows, 18n), 18n, 24n, Cu.nmin_r(rows, 18n), {==}), Nw.fill_full(U32, C.Places.near(rows, 18n), 0)}, {==}}}
 
 # a new book. The sizes are 2^24 at most, and the finder of the book is not the small one
 def start(+rows: Nat, +book: Nat, +names: Nat, +letters: Nat,
