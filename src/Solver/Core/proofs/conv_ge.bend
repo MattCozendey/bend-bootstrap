@@ -94,7 +94,7 @@ def quans(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Quans<St.Ctx
 
 def leaf_eq(-N: Mg.Names, -t: U32, -k: Nat, -T: Bk.Term, v: Mg.View0<N, t, k, T>) -> {T == Mg.Leaf(N, k, S.Ref.at(t)) : Bk.Term}:
   match v:
-    case Mg.View0{ok, eq}:
+    case Mg.View0{ok, eq, cu0}:
       eq
 
 def is_q0(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), +e: {t == S.Q0() : U32}, q: Quans<St.Ctx.N(c)>) -> {T == Th.Term.quan(Bk.Quan.Q0{}) : Bk.Term}:

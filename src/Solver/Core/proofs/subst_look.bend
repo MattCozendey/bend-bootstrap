@@ -73,7 +73,7 @@ def look_at(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t
       Mg.View2{mm, a, b, cc, A, B, r, px, py, ok, eq} = v
       Look.row{2n, mm, a, b, cc, ek, {==}, r, Node.two{A, B, {==}, px, py, eq}}
     case 3n:
-      Mg.View0{ok, eq} = v
+      Mg.View0{ok, eq, cu0} = v
       look_name(c, w, t, X, Mg.Names.has(St.Ctx.N(c), S.Ref.at(t)), ok)
     case 4n:
       Mg.View1b{mm, a, b, cc, A, r, px, ok, eq} = v
@@ -100,7 +100,7 @@ def look_at(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t
       Mg.View2b{mm, a, b, cc, A, B, r, px, py, ok, eq} = v
       Look.row{11n, mm, a, b, cc, ek, {==}, r, Node.mat{A, B, {==}, px, py, ok, eq}}
     case 12n:
-      Mg.View0{ok, eq} = v
+      Mg.View0{ok, eq, cu0} = v
       look_leaf(c, w, t, X, ok)
     case 13n:
       Mg.View2{mm, a, b, cc, A, B, r, px, py, ok, eq} = v
@@ -109,10 +109,10 @@ def look_at(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t
       Mg.View1b{mm, a, b, cc, A, r, px, ok, eq} = v
       Look.row{14n, mm, a, b, cc, ek, {==}, r, Node.suc{A, {==}, px, ok, eq}}
     case 15n:
-      Mg.View0{ok, eq} = v
+      Mg.View0{ok, eq, cu0} = v
       look_name(c, w, t, X, Mg.Names.has(St.Ctx.N(c), S.Ref.at(t)), ok)
     case 16n:
-      Mg.View0{ok, eq} = v
+      Mg.View0{ok, eq, cu0} = v
       +ok = ok
       Look.free{ek, K.and.l(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok), K.and.r(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok), eq}
     case 17n:
@@ -131,10 +131,10 @@ def look_at(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t
       Mg.View3{mm, a, b, cc, A, B, C, r, px, py, pz, eq} = v
       Look.row{21n, mm, a, b, cc, ek, {==}, r, Node.eql{A, B, C, {==}, px, py, pz, eq}}
     case 22n:
-      Mg.View0{ok, eq} = v
+      Mg.View0{ok, eq, cu0} = v
       look_leaf(c, w, t, X, ok)
     case 23n:
-      Mg.View0{ok, eq} = v
+      Mg.View0{ok, eq, cu0} = v
       look_var(c, w, t, X, ek, ok, eq)
     case 24n+j:
       Empty.absurd(Look<c, w, t, X>, v)

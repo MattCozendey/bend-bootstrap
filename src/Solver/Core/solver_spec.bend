@@ -11,6 +11,7 @@ import ../laws.bend as Old
 import ./laws.bend as L
 import ./solver_laws.bend as Sl
 import ./solver.bend as V
+import ./rest.bend as Y
 
 # The solver of the contract
 # ==========================
@@ -63,8 +64,35 @@ def Part.Marked(p: V.Part) -> Data:
     case V.Part{ks, s}:
       {s == V.Marks.of(ks) : Nm.Trie<Bool>}
 
+def Part.ks(p: V.Part) -> List<&2, List<&2, Word(8n)>>:
+  match p:
+    case V.Part{ks, _}:
+      ks
+
+def Found.if(h: Bool, -ds: List<&2, Bk.Def>, -j: Nat) -> Data:
+  match h:
+    case True{}:
+      L.Found<ds, j>
+    case False{}:
+      Unit
+
+# the core says 1 of each def of rest that has a name of ks, in the book ds, where rest begins at the index j
+def Founds.in(-ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +j: Nat, rest: List<&2, Bk.Def>) -> Data:
+  match rest:
+    case Nil{}:
+      Unit
+    case Con{Bk.Def{k, _, _, _}, more}:
+      And<Found.if(Th.Names.has(ks, k), ds, j), Founds.in(ds, ks, 1n+j, more)>
+
+# ds, which are the defs of the names ks, are a good book of their own: a book bs has them, in which the core says 1 of
+# each one, and they name nothing else of it (Law.Piece of proofs/part_law.bend)
+type Piece<-ks: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>> is Data:
+  Piece{
+    bs: List<&2, Bk.Def>, fs: Founds.in(bs, ks, 0n, bs), eq: {ds == D.Defs.keep(bs, ks) : List<&2, Bk.Def>},
+    closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool}}
+
 def Part.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +p: V.Part) -> Data:
-  And<Part.Marked(p), Accepted(V.Part.book(p, i, world))>
+  And<Part.Marked(p), Piece<Part.ks(p), V.Part.book(p, D.Instance.fill(i, world))>>
 
 # the term names the def k
 def Term.names_it(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
@@ -135,44 +163,50 @@ def Hint.Ok(+i: S.Instance, h: Sl.Hint) -> Data:
     case _:
       Never()
 
-# the failure is what the core said of all that the defs asked rest on
-type Failed.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -asked: List<&2, List<&2, Word(8n)>>, -f: V.Failed> is Data:
-  Failed.Of{
-    big: Bool, why: List<&2, V.Why>, gave_up: Bool,
-    eh: {V.Part.heard(V.Names.part(asked, i, world), big, i, world) == V.Heard{why, False{}, gave_up} : V.Heard},
-    ef: {f == V.Failed.of(
-      asked, Bool.or(big, Bool.not(gave_up)), V.Names.part(asked, i, world), V.Part.book(V.Names.part(asked, i, world), i, world), i,
-      V.Names.of(Sl.Defs.names(Old.Instance.book(i))), why) : V.Failed}}
+# the index of the filled book
+def Book.index(i: S.Instance, world: List<&2, Bk.Term>) -> Y.Index:
+  Y.Index.of(D.Instance.fill(i, world))
 
-def Failed.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +f: V.Failed) -> Data:
-  Failed.Of<i, world, V.Failed.asked(f), f>
+# the job is the one for the names that it was asked for
+def Job.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, j: V.Job) -> Data:
+  match j:
+    case V.Job{+asked, p, +big, choices, fit}:
+      {V.Job{asked, p, big, choices, fit} == V.Job.of(asked, big, i, Book.index(i, world)) : V.Job}
+
+# the failure is what the core said of all that the names of the job rest on
+def Failed.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, f: V.Failed) -> Data:
+  match f:
+    case V.Failed{+j, why, sure}:
+      And<Job.Ok(i, world, j), {V.Job.heard(j, D.Instance.fill(i, world)) == V.Heard{why, sure} : V.Heard}>
 
 def Run.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, r: V.Run) -> Data:
   match r:
-    case V.Run{+asked, p, _, +left}:
-      And<{p == V.Names.part(asked, i, world) : V.Part}, {N.fits(32n, left) == True{} : Bool}>
+    case V.Run{j, +left}:
+      And<Job.Ok(i, world, j), {N.fits(32n, left) == True{} : Bool}>
 
-type Tried.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -parts: List<&2, V.Part>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>> is Data:
+type Tried.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -x: Y.Index, -parts: List<&2, V.Part>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>> is Data:
   Tried.Of{
-    en: {List.length(&2, Bk.Term, world) == List.length(&2, List<&2, Word(8n)>, Sl.Instance.open(i)) : Nat},
+    en: {List.length(&2, Bk.Term, world) == List.length(&2, List<&2, Word(8n)>, Sl.Instance.open(i)) : Nat}, ex: {x == Book.index(i, world) : Y.Index},
     ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, world, f)),
     rs: Every(V.Run, runs, r => Run.Ok(i, world, r))}
 
 def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
   match t:
-    case V.Tried{world, parts, fails, runs}:
-      Tried.Of<i, world, parts, fails, runs>
+    case V.Tried{world, x, parts, fails, runs}:
+      Tried.Of<i, world, x, parts, fails, runs>
 
-type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -whole: Bool, -t: V.Tried, -more: List<&2, V.Tried>> is Data:
+type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>, -whole: Bool, -t: V.Tried, -more: List<&2, V.Tried>> is Data:
   Compiled.Of{
     ei: {j == i : S.Instance}, en: {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>},
+    eb: {bad == V.Hints.bad(Old.Instance.book(i), names) : List<&2, Sl.Hint>},
+    eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : List<&2, Bk.Term>},
     ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool}, tt: Tried.Ok(i, t), ts: Every(V.Tried, more, t => Tried.Ok(i, t))}
 
-# all that the compiled instance holds is true of the instance
+# all that the compiled instance holds is true of the instance. Of the search for bodies nothing is known
 def Represents(c: V.Compiled, i: S.Instance) -> Data:
   match c:
-    case V.Compiled{j, names, whole, t, more}:
-      Compiled.Of<i, j, names, whole, t, more>
+    case V.Compiled{j, names, bad, whole, t, more, _}:
+      Compiled.Of<i, j, names, bad, whole, t, more>
 
 # Sessions and pages
 # ------------------
@@ -217,6 +251,7 @@ def Cores(p: V.Page, at: Nat, core: Unit) -> Type:
 def Has(core: Unit, at: S.Position) -> Type:
   Empty
 
+# A session goes on after `done`: then the core is asked about each question's own part.
 def solver() -> Sl.Solver():
   Contract.Solver{
     V.Compiled, V.Session, V.Page, Unit,

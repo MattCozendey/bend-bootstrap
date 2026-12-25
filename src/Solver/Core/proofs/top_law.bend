@@ -44,6 +44,8 @@ import ./top_shut.bend as Sh
 import ./top_bytes.bend as By
 
 import ./read.bend as Re
+import ./read_on.bend as Ro
+import ./top_reads.bend as Rs
 
 # Laws
 # ====
@@ -117,6 +119,37 @@ def shape(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> As.Shape<c>:
     case CoreOk.ask{h}:
       As.shape(bs, c, h)
 
+# the core of each state as Data
+def ask_core(-bs: List<&2, Word(8n)>, -c: C.Core, k: As.Asking<bs, c>) -> Da.CoOf<c>:
+  match k:
+    case As.Asking.dull{As.Any{m, n, st, order, count, us, room, known, steps, most, reads, e}}:
+      Da.CoOf{Da.CD{Da.RD{m, n, st, order, count, True{}}, us, room, known, False{}, steps, most, reads}, e}
+    case As.Asking.idle{bad, As.Any{m, n, st, order, count, us, room, known, steps, most, reads, e}, _}:
+      Da.CoOf{Da.CD{Da.RD{m, n, st, order, count, bad}, us, room, known, True{}, steps, most, reads}, e}
+    case As.Asking.good{_, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _}}:
+      Da.CoOf{Da.CD{Da.RD{m, n, Nil{}, order, count, bad}, us, room, known, True{}, steps, most, reads}, e}
+
+def on_core(-c: C.Core, -r: R.Reader, us: Ar.Tree<U32>, room: U32, known: Kn.Known, e: {c == C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}, o: Da.ReOf<r>) -> Da.CoOf<c>:
+  match o:
+    case Da.ReOf{x, q}:
+      Da.CoOf{Da.CD{x, us, room, known, False{}, 0, 0, 0}, (%q : {c == C.Core{_, Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}; e)}
+
+def read_core(-bs: List<&2, Word(8n)>, -c: C.Core, h: Re.Read<bs, c>) -> Da.CoOf<c>:
+  match h:
+    case Re.Read.shut{Sh.Shut{r, us, room, known, steps, most, reads, _, e}}:
+      Da.CoOf{Da.CD{r, us, room, known, False{}, steps, most, reads}, e}
+    case Re.Read.lost{By.Open{r, us, room, known, steps, most, reads, e}, _}:
+      Da.CoOf{Da.CD{r, us, room, known, False{}, steps, most, reads}, e}
+    case Re.Read.on{Ro.Reading{_, _, _, its, _, d, dn, r, known, us, room, on, _, _, e}}:
+      on_core(c, r, us, room, known, e, Ro.on_of(its, r, d, dn, Some{known}, on))
+
+def core_of(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> Da.CoOf<c>:
+  match h:
+    case CoreOk.read{h}:
+      read_core(bs, c, h)
+    case CoreOk.ask{h}:
+      ask_core(bs, c, h)
+
 def NumX(n: C.Num) -> U32:
   match n:
     case C.Num{x, _}:
@@ -163,16 +196,19 @@ def ask(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>, r: C.Num) -> As.A
     case C.Num{+from, rest}:
       ask_count(bs, c, h, from, C.Num.next(rest))
 
-def go(z1: Bool, z2: Bool, z3: Bool, -bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>, +xs: List<&2, Word(8n)>) ->
-  CoreOk<La.Command.book.if(z1, z2, xs, bs), La.Reply.core(C.Core.go(Bool.pick(Nat, z1, 0n, Bool.pick(Nat, z2, 1n, Bool.pick(Nat, z3, 2n, 3n))), xs, c))>:
-  match z1 z2 z3:
-    case True{} _ _:
+def go(z1: Bool, z2: Bool, z3: Bool, z4: Bool, -bs: List<&2, Word(8n)>, -c: C.Core, +h: CoreOk<bs, c>, +xs: List<&2, Word(8n)>) ->
+  CoreOk<La.Command.book.if(z1, z2, xs, bs), La.Reply.core(C.Core.go(Bool.pick(Nat, z1, 0n, Bool.pick(Nat, z2, 1n, Bool.pick(Nat, z3, 2n, Bool.pick(Nat, z4, 3n, 4n)))), xs, c))>:
+  match z1 z2 z3 z4:
+    case True{} _ _ _:
       CoreOk.read{sized(C.Num.next(xs), c, shape(bs, c, h))}
-    case False{} True{} _:
+    case False{} True{} _ _:
       CoreOk.read{text(bs, c, h, xs)}
-    case False{} False{} True{}:
+    case False{} False{} True{} _:
       CoreOk.ask{ask(bs, c, h, C.Num.next(xs))}
-    case False{} False{} False{}:
+    case False{} False{} False{} True{}:
+      %Equal.sym(C.Core, La.Reply.core(C.Core.reads(c)), c, Rs.reads_same(c, core_of(bs, c, h))) : CoreOk<bs, _>
+      h
+    case False{} False{} False{} False{}:
       h
 
 def run(i: List<&2, Word(8n)>, -bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> CoreOk<La.Command.book(i, bs), La.Reply.core(C.Core.run(i, c))>:
@@ -181,7 +217,7 @@ def run(i: List<&2, Word(8n)>, -bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs
       h
     case Con{+b, +xs}:
       +x = Sd.Byte.to_u32(b)
-      go(U32.is_eq(x, 73), U32.is_eq(x, 66), U32.is_eq(x, 67), bs, c, h, xs)
+      go(U32.is_eq(x, 73), U32.is_eq(x, 66), U32.is_eq(x, 67), U32.is_eq(x, 82), bs, c, h, xs)
 
 def after(cs: List<&2, List<&2, Word(8n)>>, -bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> CoreOk<La.Commands.book(cs, bs), La.Core.after(cs, c)>:
   match cs:

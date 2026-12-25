@@ -206,11 +206,13 @@ def part_none(o: Bool) -> {Es.Part(True{}, o, S.Def{0, 0, 0, 0}) == 0 : U32}:
     case False{}:
       {==}
 
-def def_bodied(-c: St.Ctx, -w: Mg.Rows, -k: U32, +n: Mg.Name, +en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +o: Bool, -x: S.Def, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>) -> Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, x), Es.Rule(x)>:
+def def_bodied(-c: St.Ctx, -w: Mg.Rows, -k: U32, +n: Mg.Name, +en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +o: Bool, -x: S.Def, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>) -> Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, x), Es.Rule(x)>:
   match d:
     case St.DefOk.none{ex}:
       %Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, ex) : Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, _), Es.Rule(_)>
       Bodied.none{part_none(o)}
+    case St.DefOk.out{kc}:
+      St.cut_open(Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, x), Es.Rule(x)>, Mg.Names.cut(St.Ctx.N(c), k), kc, cu)
     case St.DefOk.some{+i, +t, +b, +f, ex, j, +T, +V, +o2, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       %Equal.sym(S.Def, x, S.Def{i, t, b, f}, ex) : Bodied<c, w, Bk.Term.Ref{n}, Es.Part(True{}, o, _), Es.Rule(_)>
       bodied(c, w, Bk.Term.Ref{n}, b, Es.Part(True{}, o, S.Def{i, t, b, f}), U32.shr(f), part_body(o, i, t, b, f),
@@ -219,7 +221,7 @@ def def_bodied(-c: St.Ctx, -w: Mg.Rows, -k: U32, +n: Mg.Name, +en: {n == Mg.Name
 
 def unfold_got(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, -k: U32, +n: Mg.Name, +en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +XS: List<&2, Sp.Call>,
-  he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Ref{n}, XS>, -r: E.Got, v: Es.Viewed<c, w, m, k, True{}, r>
+  he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Ref{n}, XS>, -r: E.Got, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}, v: Es.Viewed<c, w, m, k, True{}, r>
 ) -> J.Stepped<c, w, m, T0, E.Unfold.of(r, t0, h, xs)>:
   match v:
     case Es.Viewed{+x, d, +m2, +o, e, +ok, +la}:
@@ -228,14 +230,14 @@ def unfold_got(
       %Equal.sym(E.Got, r, E.Got{St.st(m2), body, fw}, e) : J.Stepped<c, w, m, T0, E.Unfold.of(_, t0, h, xs)>
       J.stepped_later(c, w, m, w, m2, T0, E.Unfold.of(E.Got{St.st(m2), body, fw}, t0, h, xs), la,
         unfold_if(c, w, Bool.not(U32.is_zero(body)), Bool.not(U32.is_zero(fw)), body, fw, {==}, {==}, m2, ok, hc, T0, t0, h, xs, Bk.Term.Ref{n}, XS,
-          J.here_later(c, w, m, w, m2, T0, t0, h, xs, Bk.Term.Ref{n}, XS, la, he), def_bodied(c, w, k, n, en, o, x, d)))
+          J.here_later(c, w, m, w, m2, T0, t0, h, xs, Bk.Term.Ref{n}, XS, la, he), def_bodied(c, w, k, n, en, o, x, cu, d)))
 
 def unfold(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +k: U32, +n: Mg.Name, en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +XS: List<&2, Sp.Call>, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool},
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +k: U32, +n: Mg.Name, en: {n == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}, +XS: List<&2, Sp.Call>, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool},
   he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Ref{n}, XS>
 ) -> J.Stepped<c, w, m, T0, E.Unfold.of(E.Def.body(St.st(m), k), t0, h, xs)>:
   %Es.ask_body(St.st(m), k) : J.Stepped<c, w, m, T0, E.Unfold.of(_, t0, h, xs)>
-  unfold_got(c, w, m, hc, T0, t0, h, xs, k, n, en, XS, he, Es.Def.ask(St.st(m), k, 1, True{}), Es.viewed(c, w, m, ok, k, 1, True{}, hk))
+  unfold_got(c, w, m, hc, T0, t0, h, xs, k, n, en, XS, he, Es.Def.ask(St.st(m), k, 1, True{}), cu, Es.viewed(c, w, m, ok, k, 1, True{}, hk))
 
 # The kinds of heads
 # ------------------
@@ -297,12 +299,12 @@ def name_of(H: Bk.Term) -> Mg.Name:
 
 def at_ref(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
-  lk: {Mg.Leaf.ok(St.Ctx.N(c), 3n, h) == True{} : Bool}, +eH: {H == Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(h))} : Bk.Term}
+  lk: {Mg.Leaf.ok(St.Ctx.N(c), 3n, h) == True{} : Bool}, +eH: {H == Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(h))} : Bk.Term}, cu: {Mg.Names.cut(St.Ctx.N(c), S.Ref.at(h)) == False{} : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Unfold.of(E.Def.body(St.st(m), S.Ref.at(h)), t0, h, xs)>:
   +n = name_of(H)
   +en: {n == Mg.Names.get(St.Ctx.N(c), S.Ref.at(h)) : Mg.Name} = Equal.cong(Bk.Term, Mg.Name, x => name_of(x), H, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(h))}, eH)
   unfold(c, w, m, ok, hc, T0, t0, h, xs, S.Ref.at(h), n, en, XS,
-    Kt.and.r(S.Ref.is_closed(h), Mg.Names.has(St.Ctx.N(c), S.Ref.at(h)), Kt.and.r(Bool.not(Mg.Ref.is_new(h)), Bool.and(S.Ref.is_closed(h), Mg.Names.has(St.Ctx.N(c), S.Ref.at(h))), lk)),
+    Kt.and.r(S.Ref.is_closed(h), Mg.Names.has(St.Ctx.N(c), S.Ref.at(h)), Kt.and.r(Bool.not(Mg.Ref.is_new(h)), Bool.and(S.Ref.is_closed(h), Mg.Names.has(St.Ctx.N(c), S.Ref.at(h))), lk)), cu,
     (%Equal.trans(Bk.Term, H, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(h))}, Bk.Term.Ref{n}, eH, Equal.cong(Mg.Name, Bk.Term, x => Bk.Term.Ref{x}, Mg.Names.get(St.Ctx.N(c), S.Ref.at(h)), n, Equal.sym(Mg.Name, n, Mg.Names.get(St.Ctx.N(c), S.Ref.at(h)), en))) : J.Here<c, w, m, T0, t0, h, xs, _, XS>; he))
 
 def at_kind(
@@ -317,8 +319,8 @@ def at_kind(
     case 2n:
       end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
     case 3n:
-      Mg.View0{lk, eq} = v
-      at_ref(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he, lk, eq)
+      Mg.View0{lk, eq, cu0} = v
+      at_ref(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he, lk, eq, cu0)
     case 4n:
       Mg.View1b{+mm, +a, +b, +cc, +A, r, pa, o1, +eq} = v
       %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, h, mm, a, b, cc, H, r)) : J.Stepped<c, w, m, T0, E.At.flt(_, t0, xs)>

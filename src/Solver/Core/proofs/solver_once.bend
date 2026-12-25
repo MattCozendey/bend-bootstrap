@@ -223,3 +223,70 @@ def Raw(+fs: Fails(), +ks: Names()) -> Hints():
 def fails_more(+fs: Fails(), +f: V.Failed, +ks: Names(), h: Is(Last(V.Fails.hints(fs, ks)))) -> Is(Last(V.Fails.hints(V.Fails.add(fs, f), ks))):
   once(Raw(V.Fails.add(fs, f), ks), Nm.Trie.empty{}, k => Ck.marks_empty(Con{V.Lasts.byte(True{}), k}),
     last_both(V.Fails.own(fs, ks), V.Hints.of(ks, fs), V.Fails.own(V.Fails.add(fs, f), ks), V.Hints.of(ks, V.Fails.add(fs, f)), back(Raw(fs, ks), Nm.Trie.empty{}, h), x => own_more(fs, f, ks, x), x => of_more(ks, fs, f, x)))
+
+# That there is a hint stays too
+# ------------------------------
+
+def any_append(as: Hints(), -bs: Hints()) -> {V.Hints.any(List.append(&2, Sl.Hint, as, bs)) == Bool.or(V.Hints.any(as), V.Hints.any(bs)) : Bool}:
+  match as:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
+def any_both(+as: Hints(), +bs: Hints(), +cs: Hints(), +ds: Hints(), h: Is(V.Hints.any(List.append(&2, Sl.Hint, as, bs))), l: Is(V.Hints.any(as)) -> Is(V.Hints.any(cs)), r: Is(V.Hints.any(bs)) -> Is(V.Hints.any(ds))) ->
+  Is(V.Hints.any(List.append(&2, Sl.Hint, cs, ds))):
+  %Equal.sym(Bool, V.Hints.any(List.append(&2, Sl.Hint, cs, ds)), Bool.or(V.Hints.any(cs), V.Hints.any(ds)), any_append(cs, ds)) : Is(_)
+  or_in(V.Hints.any(as), V.Hints.any(bs), V.Hints.any(cs), V.Hints.any(ds), (%any_append(as, bs) : Is(_)
+    h), l, r)
+
+def own_any_if(b: Bool, +all: Hints(), +as: Hints(), +bs: Hints(), h: Is(V.Hints.any(V.Failed.if(b, all, as))), go: Is(V.Hints.any(as)) -> Is(V.Hints.any(bs))) -> Is(V.Hints.any(V.Failed.if(b, all, bs))):
+  match b:
+    case True{}:
+      any_both(all, as, all, bs, h, x => x, go)
+    case False{}:
+      go(h)
+
+def own_any(fs: Fails(), +f: V.Failed, +ks: Names(), h: Is(V.Hints.any(V.Fails.own(fs, ks)))) -> Is(V.Hints.any(V.Fails.own(V.Fails.add(fs, f), ks))):
+  match fs:
+    case Nil{}:
+      K.ff(Is(V.Hints.any(V.Fails.own(V.Fails.add(Nil{}, f), ks))), h)
+    case Con{V.Failed{+asked, last, +all, hints}, +rest}:
+      own_any_if(V.Names.same(asked, ks), all, V.Fails.own(rest, ks), V.Fails.own(V.Fails.add(rest, f), ks), h, x => own_any(rest, f, ks, x))
+
+def any_cons(m: Maybe<&2, Sl.Hint>, -hs: Hints()) -> {V.Hints.any(V.Hint.cons(m, hs)) == Bool.or(Maybe.is_some(&2, Sl.Hint, m), V.Hints.any(hs)) : Bool}:
+  match m:
+    case Some{h}:
+      {==}
+    case None{}:
+      {==}
+
+def some_same(m: Maybe<&2, Sl.Hint>, +fs: Fails(), +f: V.Failed, +k: Name(), +em: {V.Fails.hint(fs, k) == m : Maybe<&2, Sl.Hint>}, h: Is(Maybe.is_some(&2, Sl.Hint, m))) -> Is(Maybe.is_some(&2, Sl.Hint, V.Fails.hint(V.Fails.add(fs, f), k))):
+  match m:
+    case Some{+x}:
+      %Equal.sym(Maybe<&2, Sl.Hint>, V.Fails.hint(V.Fails.add(fs, f), k), Some{x}, hint_same(fs, f, k, x, em)) : Is(Maybe.is_some(&2, Sl.Hint, _))
+      h
+    case None{}:
+      K.ff(Is(Maybe.is_some(&2, Sl.Hint, V.Fails.hint(V.Fails.add(fs, f), k))), h)
+
+def of_any(ks: Names(), +fs: Fails(), +f: V.Failed, h: Is(V.Hints.any(V.Hints.of(ks, fs)))) -> Is(V.Hints.any(V.Hints.of(ks, V.Fails.add(fs, f)))):
+  match ks:
+    case Nil{}:
+      h
+    case Con{+k, +rest}:
+      %Equal.sym(Bool, V.Hints.any(V.Hint.cons(V.Fails.hint(V.Fails.add(fs, f), k), V.Hints.of(rest, V.Fails.add(fs, f)))), Bool.or(Maybe.is_some(&2, Sl.Hint, V.Fails.hint(V.Fails.add(fs, f), k)), V.Hints.any(V.Hints.of(rest, V.Fails.add(fs, f)))),
+        any_cons(V.Fails.hint(V.Fails.add(fs, f), k), V.Hints.of(rest, V.Fails.add(fs, f)))) : Is(_)
+      or_in(Maybe.is_some(&2, Sl.Hint, V.Fails.hint(fs, k)), V.Hints.any(V.Hints.of(rest, fs)), Maybe.is_some(&2, Sl.Hint, V.Fails.hint(V.Fails.add(fs, f), k)), V.Hints.any(V.Hints.of(rest, V.Fails.add(fs, f))),
+        (%any_cons(V.Fails.hint(fs, k), V.Hints.of(rest, fs)) : Is(_)
+        h),
+        x => some_same(V.Fails.hint(fs, k), fs, f, k, {==}, x), x => of_any(rest, fs, f, x))
+
+def any_back(hs: Hints(), h: Is(V.Hints.any(V.Hints.once(hs, Nm.Trie.empty{})))) -> Is(V.Hints.any(hs)):
+  match hs:
+    case Nil{}:
+      h
+    case Con{_, _}:
+      {==}
+
+def fails_any(+fs: Fails(), +f: V.Failed, +ks: Names(), h: Is(V.Hints.any(V.Fails.hints(fs, ks)))) -> Is(V.Hints.any(V.Fails.hints(V.Fails.add(fs, f), ks))):
+  any(Raw(V.Fails.add(fs, f), ks), any_both(V.Fails.own(fs, ks), V.Hints.of(ks, fs), V.Fails.own(V.Fails.add(fs, f), ks), V.Hints.of(ks, V.Fails.add(fs, f)), any_back(Raw(fs, ks), h), x => own_any(fs, f, ks, x), x => of_any(ks, fs, f, x)))
