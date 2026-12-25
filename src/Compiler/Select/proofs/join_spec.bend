@@ -13,25 +13,25 @@ import ../impl.bend as Sl
 # Programs
 # --------
 
-def Parts.join(ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
+def Parts.mid(ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
   match ps:
     case Nil{}:
       Nil{}
     case Con{Fs.Part{h, +bs}, rest}:
-      Con{Fs.Part{h, Sl.Home.blocks(bs)}, Parts.join(rest)}
+      Con{Fs.Part{h, Sl.Home.joined(bs)}, Parts.mid(rest)}
 
 # p with its homes joined
-def Prog.join(p: Fs.Prog) -> Fs.Prog:
+def Prog.mid(p: Fs.Prog) -> Fs.Prog:
   match p:
     case Fs.Prog{+st, ps}:
-      Fs.Prog{Sl.Home.blocks(st), Parts.join(ps)}
+      Fs.Prog{Sl.Home.joined(st), Parts.mid(ps)}
 
 # the blocks of p, and those of p joined
 def Raw(p: Fs.Prog) -> List<&2, Fl.Block>:
   Fs.Prog.blocks(p)
 
-def New(p: Fs.Prog) -> List<&2, Fl.Block>:
-  Fs.Prog.blocks(Prog.join(p))
+def Mid(p: Fs.Prog) -> List<&2, Fl.Block>:
+  Fs.Prog.blocks(Prog.mid(p))
 
 # Blocks
 # ------
@@ -91,7 +91,7 @@ law a_joined_block_is_the_block:
   for +p: Fs.Prog
   for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
   for +f: Nt.Fn
-  Pairs(p, Fl.Block.find(Raw(p), f), Fl.Block.find(New(p), f))
+  Pairs(p, Fl.Block.find(Raw(p), f), Fl.Block.find(Mid(p), f))
 
 # LAW: the blocks that joining takes from a home are those of p
 law a_block_of_a_home_is_there:
@@ -114,5 +114,5 @@ law a_joined_turn_goes_the_same:
   for +i: List<&2, Word(8n)>
   for +n: Nat
   Either<&2, &2, Sigma<&2, &2, Nat, m => {Goes(m, Raw(p), k, i) == Fl.Step.wrong{} : Fl.Step}>,
-    Sigma<&2, &2, Nat, +a => Sigma<&2, &2, Nat, +b => Sigma<&2, &2, Ends(Goes(Nat.add(n, a), Raw(p), k, i), Goes(Nat.add(n, b), New(p), k, i)), _ =>
-      {Nat.is_le(Fs.Turn.words(Nat.add(n, b), New(p), k, i), Fs.Turn.words(Nat.add(n, a), Raw(p), k, i)) == True{} : Bool}>>>>
+    Sigma<&2, &2, Nat, +a => Sigma<&2, &2, Nat, +b => Sigma<&2, &2, Ends(Goes(Nat.add(n, a), Raw(p), k, i), Goes(Nat.add(n, b), Mid(p), k, i)), _ =>
+      {Nat.is_le(Fs.Turn.words(Nat.add(n, b), Mid(p), k, i), Fs.Turn.words(Nat.add(n, a), Raw(p), k, i)) == True{} : Bool}>>>>

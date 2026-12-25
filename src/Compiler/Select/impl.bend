@@ -1840,9 +1840,16 @@ def Open.recode(b: Bool, bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
     case False{}:
       bs
 
-# the blocks of a home, joined when they can be, with better codes where one is known
+# the blocks of a home, joined when they can be
+def Home.joined(+bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+  Open.blocks(Blocks.are_open(bs), bs)
+
+# the blocks of a home, with better codes where one is known
+def Home.recode(+bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+  Open.recode(Blocks.are_open(bs), bs)
+
 def Home.blocks(+bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
-  Open.recode(Blocks.are_open(bs), Open.blocks(Blocks.are_open(bs), bs))
+  Home.recode(Home.joined(bs))
 
 # the functions of a home, whose blocks are bs
 def Home.funs(+bs: List<&2, Fl.Block>) -> List<&2, Nt.Fun>:
