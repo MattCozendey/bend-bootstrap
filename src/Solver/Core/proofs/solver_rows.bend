@@ -122,6 +122,7 @@ def Works(-X: Type, i: S.Instance, c: V.Compiled, fuel: U32, s: F.Step<X>) -> Ty
 # R holds of each page of a session of the instance, when it holds whatever the work comes to
 def page_is(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: S.Instance, +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits, -R: P.Solved(X) -> Type,
   went: @c: V.Compiled -> @held: P.Held(X) -> @again: Bool -> Sp.Represents(c, i) -> Works(X, i, c, fuel, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, batch, again), held, batch, again)),
+  look: @-c: V.Compiled -> @+left: List<&2, S.Question> -> @+c2: V.Compiled -> @+fuel2: U32 -> Went<i, c, fuel, c2, fuel2> -> Went<i, c, fuel, P.Seen(c2, left, limits), fuel2>,
   go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> Next(X, batch, c, s) -> @c2: V.Compiled -> @fuel2: U32 -> Went<i, c, fuel, c2, fuel2> -> @s2: F.Session<X> -> @done: Bool -> Next(X, batch, c2, s2) ->
     R(Contract.Solved{P.The(c2, S.Questions.drop(next, batch), next, limits), s2, fuel2, done})) -> R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
   match s h:
@@ -132,5 +133,5 @@ def page_is(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
       %Equal.sym(List<&2, S.Question>, asked, batch, eb) : R(P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, _, again), held, _, again), _, S.Questions.drop(next, _), next, again, limits))
       went(c, held, again, r, x => R(P.After(X, x, batch, S.Questions.drop(next, batch), next, again, limits)),
         +c2 => held2 => +fuel2 => more => w => P.after(X, c2, held2, fuel2, more, batch, S.Questions.drop(next, batch), next, again, limits, R,
-          session_of(X, S.Questions.drop(P.Limits.m(limits), S.Questions.drop(next, batch)), c2, held2, batch, Nat.add(next, P.Limits.m(limits)), again, P.The(c2, S.Questions.drop(next, batch), next, limits), fuel2, R,
-            go(c, again, next, r, Equal.cong(List<&2, S.Question>, V.Compiled & List<&2, S.Question>, b => Tuple{c, b}, asked, batch, eb), c2, fuel2, w))))
+          session_of(X, S.Questions.drop(P.Limits.m(limits), S.Questions.drop(next, batch)), P.Seen(c2, S.Questions.drop(next, batch), limits), held2, batch, Nat.add(next, P.Limits.m(limits)), again, P.The(P.Seen(c2, S.Questions.drop(next, batch), limits), S.Questions.drop(next, batch), next, limits), fuel2, R,
+            go(c, again, next, r, Equal.cong(List<&2, S.Question>, V.Compiled & List<&2, S.Question>, b => Tuple{c, b}, asked, batch, eb), P.Seen(c2, S.Questions.drop(next, batch), limits), fuel2, look(c, S.Questions.drop(next, batch), c2, fuel2, w)))))

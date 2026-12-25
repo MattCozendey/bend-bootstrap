@@ -14,6 +14,7 @@ import ./solver_page.bend as P
 import ./solver_rows.bend as Rw
 import ./solver_say.bend as Y
 import ./solver_went.bend as Wt
+import ./solver_seen.bend as Se
 
 # Law.Once: what a page has told costs no fuel again
 # ==================================================
@@ -48,7 +49,7 @@ def First(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
 # without fuel the core does nothing
 def idle(c: V.Compiled, +q: S.Question) -> {V.Compiled.work(c, 0, [q], False{}) == V.Paid{c, 0} : V.Paid}:
   match c:
-    case V.Compiled{i, names, bad, whole, V.Tried{w, x, ps, fs, runs}, more, turns}:
+    case V.Compiled{i, names, bad, whole, V.Tried{w, x, ps, fs, runs, gs}, more, turns}:
       {==}
 
 def First.Of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, x: P.Solved(X), -Q: V.Page -> Type) -> Type:
@@ -60,10 +61,10 @@ def first_is(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
   %idle(c, q) : {F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, [q], [q], 0n, False{}}, held}, 0, limits) == P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, _, held, [q], False{}), [q], [q], 0n, False{}, limits) : P.Solved(X)}
   P.paged(~X, ~make, ~edit, ~propose, ~steps, c, held, [q], [q], 0n, False{}, 0, limits)
 
-def first(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: P.Held(X), +q: S.Question, +limits: Contract.Limits, -Q: V.Page -> Type, h: Q(P.The(c, [q], 0n, limits))) -> First(~X, ~make, ~edit, ~propose, ~steps, c, held, q, 0, limits, Q):
+def first(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: P.Held(X), +q: S.Question, +limits: Contract.Limits, -Q: V.Page -> Type, h: Q(P.The(P.Seen(c, [q], limits), [q], 0n, limits))) -> First(~X, ~make, ~edit, ~propose, ~steps, c, held, q, 0, limits, Q):
   %Equal.sym(P.Solved(X), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, [q], [q], 0n, False{}}, held}, 0, limits), P.After(X, F.Step{c, held, 0, False{}}, [q], [q], 0n, False{}, limits), first_is(~X, ~make, ~edit, ~propose, ~steps, c, held, q, limits)) : First.Of(~X, ~make, ~edit, ~propose, ~steps, _, Q)
   P.after(X, c, held, 0, False{}, [q], [q], 0n, False{}, limits, x => First.Of(~X, ~make, ~edit, ~propose, ~steps, x, Q),
-    P.on_page(~X, ~make, ~edit, ~propose, ~steps, S.Questions.drop(P.Limits.m(limits), [q]), c, held, [q], Nat.add(0n, P.Limits.m(limits)), False{}, P.The(c, [q], 0n, limits), 0, Q, s => Nothing(X, s), h))
+    P.on_page(~X, ~make, ~edit, ~propose, ~steps, S.Questions.drop(P.Limits.m(limits), [q]), P.Seen(c, [q], limits), held, [q], Nat.add(0n, P.Limits.m(limits)), False{}, P.The(P.Seen(c, [q], limits), [q], 0n, limits), 0, Q, s => Nothing(X, s), h))
 
 def page_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, rest: List<&2, S.Question>, -c: V.Compiled, -held: P.Held(X), -batch: List<&2, S.Question>, -next: Nat, -again: Bool, -page: V.Page, -fuel: U32, -Q: V.Page -> Type,
   h: First.Of(~X, ~make, ~edit, ~propose, ~steps, F.Solved.held(X, V.Session.of(rest, c, batch, next, again, page, fuel), held), Q)) -> Q(page):
@@ -77,12 +78,12 @@ def page_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> L
     case Con{_, _} Inr{x}:
       Empty.absurd(Q(page), x)
 
-def after_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: P.Held(X), +q: S.Question, limits: Contract.Limits, -Q: V.Page -> Type, h: First.Of(~X, ~make, ~edit, ~propose, ~steps, P.After(X, F.Step{c, held, 0, False{}}, [q], [q], 0n, False{}, limits), Q)) -> Q(P.The(c, [q], 0n, limits)):
+def after_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: P.Held(X), +q: S.Question, limits: Contract.Limits, -Q: V.Page -> Type, h: First.Of(~X, ~make, ~edit, ~propose, ~steps, P.After(X, F.Step{c, held, 0, False{}}, [q], [q], 0n, False{}, limits), Q)) -> Q(P.The(P.Seen(c, [q], limits), [q], 0n, limits)):
   match limits:
     case Contract.Limits{+a, +b, +cs, +ks}:
-      page_back(~X, ~make, ~edit, ~propose, ~steps, S.Questions.drop(U32.to_nat(a), [q]), c, held, [q], Nat.add(0n, U32.to_nat(a)), False{}, P.The(c, [q], 0n, Contract.Limits{a, b, cs, ks}), 0, Q, h)
+      page_back(~X, ~make, ~edit, ~propose, ~steps, S.Questions.drop(U32.to_nat(a), [q]), P.Seen(c, [q], Contract.Limits{a, b, cs, ks}), held, [q], Nat.add(0n, U32.to_nat(a)), False{}, P.The(P.Seen(c, [q], Contract.Limits{a, b, cs, ks}), [q], 0n, Contract.Limits{a, b, cs, ks}), 0, Q, h)
 
-def first_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: P.Held(X), +q: S.Question, +limits: Contract.Limits, -Q: V.Page -> Type, h: First(~X, ~make, ~edit, ~propose, ~steps, c, held, q, 0, limits, Q)) -> Q(P.The(c, [q], 0n, limits)):
+def first_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: P.Held(X), +q: S.Question, +limits: Contract.Limits, -Q: V.Page -> Type, h: First(~X, ~make, ~edit, ~propose, ~steps, c, held, q, 0, limits, Q)) -> Q(P.The(P.Seen(c, [q], limits), [q], 0n, limits)):
   after_back(~X, ~make, ~edit, ~propose, ~steps, c, held, q, limits, Q, (%first_is(~X, ~make, ~edit, ~propose, ~steps, c, held, q, limits) : First.Of(~X, ~make, ~edit, ~propose, ~steps, _, Q); h))
 
 # News that counts stays
@@ -117,8 +118,9 @@ def Free(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
 # who asks c has at once what c says, and what y tells when c says as much
 def free_by(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: P.Held(X), +q: S.Question, +n: Sl.News, s: Sl.News.Counts(n), +y: V.Say, m: @room: Bool -> Y.More<y, V.Say.of(c, q, room)>, t: Y.Told(n, y)) -> Free(~X, ~make, ~edit, ~propose, ~steps, F.Kept{c, held}, q, n):
   +limits => allowed => first(~X, ~make, ~edit, ~propose, ~steps, c, held, q, limits, p => Y.News.On(~X, ~make, ~edit, ~propose, ~steps, p, 0n, n),
-    Y.tell(~X, ~make, ~edit, ~propose, ~steps, n, P.The(c, [q], 0n, limits), 0n, V.Say.of(c, q, P.Limits.room(limits)), one_said(c, q, limits, allowed),
-      stays(n, s, y, V.Say.of(c, q, P.Limits.room(limits)), m(P.Limits.room(limits)), t)))
+    Y.tell(~X, ~make, ~edit, ~propose, ~steps, n, P.The(P.Seen(c, [q], limits), [q], 0n, limits), 0n, V.Say.of(P.Seen(c, [q], limits), q, P.Limits.room(limits)), one_said(P.Seen(c, [q], limits), q, limits, allowed),
+      (%Equal.sym(V.Say, V.Say.of(P.Seen(c, [q], limits), q, P.Limits.room(limits)), V.Say.of(c, q, P.Limits.room(limits)), Se.seen_same(c, P.Limits.m(limits), q, P.Limits.room(limits))) : Y.Told(n, _);
+       stays(n, s, y, V.Say.of(c, q, P.Limits.room(limits)), m(P.Limits.room(limits)), t))))
 
 def free(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: P.Held(X), +q: S.Question, +n: Sl.News, s: Sl.News.Counts(n), +room: Bool, t: Y.Told(n, V.Say.of(c, q, room))) -> Free(~X, ~make, ~edit, ~propose, ~steps, F.Kept{c, held}, q, n):
   free_by(~X, ~make, ~edit, ~propose, ~steps, c, held, q, n, s, V.Say.of(c, q, room), +room2 => Wt.same_say(c, q, room, room2), t)
@@ -134,8 +136,9 @@ def Some.limits() -> Contract.Limits:
 
 # what is free is what c says
 def free_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: P.Held(X), +q: S.Question, +n: Sl.News, h: Free(~X, ~make, ~edit, ~propose, ~steps, F.Kept{c, held}, q, n)) -> Y.Told(n, V.Say.of(c, q, True{})):
-  on_say(P.The(c, [q], 0n, Some.limits()), 0n, n, V.Say.of(c, q, True{}), one_said(c, q, Some.limits(), {==}),
-    Y.tells(~X, ~make, ~edit, ~propose, ~steps, n, P.The(c, [q], 0n, Some.limits()), 0n, first_back(~X, ~make, ~edit, ~propose, ~steps, c, held, q, Some.limits(), p => Y.News.On(~X, ~make, ~edit, ~propose, ~steps, p, 0n, n), h(Some.limits(), {==}))))
+  %Se.seen_same(c, P.Limits.m(Some.limits()), q, True{}) : Y.Told(n, _)
+  on_say(P.The(P.Seen(c, [q], Some.limits()), [q], 0n, Some.limits()), 0n, n, V.Say.of(P.Seen(c, [q], Some.limits()), q, True{}), one_said(P.Seen(c, [q], Some.limits()), q, Some.limits(), {==}),
+    Y.tells(~X, ~make, ~edit, ~propose, ~steps, n, P.The(P.Seen(c, [q], Some.limits()), [q], 0n, Some.limits()), 0n, first_back(~X, ~make, ~edit, ~propose, ~steps, c, held, q, Some.limits(), p => Y.News.On(~X, ~make, ~edit, ~propose, ~steps, p, 0n, n), h(Some.limits(), {==}))))
 
 # A page and what it gives back
 # -----------------------------
@@ -206,8 +209,7 @@ def once_then(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> L
 
 def once_told(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +n: Sl.News, k: Sl.News.Counts(n), +i: S.Instance, +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, s: F.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits) ->
   Sl.Said.Then.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, n, batch, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits), q => _ => c => Free(~X, ~make, ~edit, ~propose, ~steps, c, q, n)):
-  Rw.page_is(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, x => Sl.Said.Then.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, n, batch, x, q => _ => c => Free(~X, ~make, ~edit, ~propose, ~steps, c, q, n)),
-    +c => held => +again => r => Wt.went(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, batch, held, again, r),
+  Wt.page(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, x => Sl.Said.Then.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, n, batch, x, q => _ => c => Free(~X, ~make, ~edit, ~propose, ~steps, c, q, n)),
     c => again => +next => r => _ => +c2 => fuel2 => w => s2 => done => nx => +at => +q => eq => t => d => left => e => once_then(~X, ~make, ~edit, ~propose, ~steps, n, k, s2, batch, c2, nx, next, limits, at, q, eq, t, d, left, e))
 
 # And it stays
@@ -244,8 +246,7 @@ def then_has(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
 def stays_of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, held: P.Held(X), +asked: List<&2, S.Question>, +left: List<&2, S.Question>, +next: Nat, +again: Bool, +i: S.Instance, +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, +q: S.Question, +n: Sl.News, k: Sl.News.Counts(n),
   h: Sp.Session.Serves(X, F.Session{V.Session{c, asked, left, next, again}, held}, i, batch, implied), t: Y.Told(n, V.Say.of(c, q, True{})), +fuel: U32, +limits: Contract.Limits) ->
   Sl.Has.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held}, fuel, limits), q, n):
-  Rw.page_is(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held}, i, batch, implied, h, fuel, limits, x => Sl.Has.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, x, q, n),
-    +c => held => +again => r => Wt.went(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, batch, held, again, r),
+  Wt.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held}, i, batch, implied, h, fuel, limits, x => Sl.Has.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, x, q, n),
     +c1 => again => next => r => before => +c2 => +fuel2 => w => s2 => done => after => then_has(~X, ~make, ~edit, ~propose, ~steps, i, c1, fuel, c2, fuel2, w, s2, batch, after, q, n, k,
       (%Equal.cong(Ended(), V.Compiled, x => Ended.c(x), Tuple{c, asked}, Tuple{c1, batch}, before) : Y.Told(n, V.Say.of(_, q, True{})); t)))
 
