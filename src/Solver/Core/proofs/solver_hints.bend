@@ -20,6 +20,7 @@ import ./read_letter.bend as Rl
 import ./solver_check.bend as Ck
 import ./solver_every.bend as E
 import ./solver_names.bend as N
+import ./solver_out.bend as O
 import ./solver_run.bend as Rn
 import ./solver_whole.bend as Wh
 
@@ -322,14 +323,14 @@ def same_part(ds: Defs(), +ks: Names(), +open: Names(), +w: Terms(), +w2: Terms(
 def Heard(ds: Defs(), ks: Names(), k: Name(), b: Word(8n)) -> Type:
   Sigma<{Sl.Defs.within(ds, ks) == True{} : Bool}, _ => Sigma<Nat, j => Sigma<Sl.Def.at(ds, j, k), _ => Sl.Told<ds, j, b>>>>
 
-def heard(+ds: Defs(), +ks: Names(), -k: Name(), -b: Word(8n), j: Nat, closed: {V.Defs.closed(ds, V.Marks.of(ks)) == True{} : Bool}, at: Sp.Def.At<ds, j, k>, told: Sl.Told<ds, j, b>) -> Heard(ds, ks, k, b):
+def heard(+ds: Defs(), +ks: Names(), -k: Name(), -b: Word(8n), j: Nat, closed: {Sl.Defs.within(ds, ks) == True{} : Bool}, at: Sp.Def.At<ds, j, k>, told: Sl.Told<ds, j, b>) -> Heard(ds, ks, k, b):
   match at:
     case Sp.Def.At{d, get, name}:
-      ((%N.defs_closed(ds, ks) : {_ == True{} : Bool}; closed), (j, ((d, (get, name)), told)))
+      (closed, (j, ((d, (get, name)), told)))
 
 # book: the instance's. w: the world in which the core was asked. w2: another one
 def said_in(+book: Defs(), +open: Names(), +w: Terms(), +ks: Names(), +k: Name(), -b: Word(8n), +j: Nat,
-  +closed: {V.Defs.closed(D.Defs.keep(Fill(book, open, w), ks), V.Marks.of(ks)) == True{} : Bool},
+  +closed: {Sl.Defs.within(D.Defs.keep(Fill(book, open, w), ks), ks) == True{} : Bool},
   +fit: {Sl.Choices.fit(Of(D.Defs.keep(Fill(book, open, w), ks), open), open, Sl.Defs.names(book)) == True{} : Bool},
   +at: Sp.Def.At<D.Defs.keep(Fill(book, open, w), ks), j, k>, +told: Sl.Told<D.Defs.keep(Fill(book, open, w), ks), j, b>,
   w2: Terms(), x: Sl.Choices.In(S.Instance{book, open}, w2, Of(D.Defs.keep(Fill(book, open, w), ks), open))) -> Sl.Answered.In(S.Instance{book, open}, w2, k, b):
@@ -338,7 +339,7 @@ def said_in(+book: Defs(), +open: Names(), +w: Terms(), +ks: Names(), +k: Name()
     heard(D.Defs.keep(Fill(book, open, w), ks), ks, k, b, j, closed, at, told)))
 
 def said_all_in(+book: Defs(), +open: Names(), +w: Terms(), +ks: Names(), +k: Name(), -b: Word(8n), +j: Nat,
-  +closed: {V.Defs.closed(D.Defs.keep(Fill(book, open, w), ks), V.Marks.of(ks)) == True{} : Bool},
+  +closed: {Sl.Defs.within(D.Defs.keep(Fill(book, open, w), ks), ks) == True{} : Bool},
   +fit: {Sl.Choices.fit(Of(D.Defs.keep(Fill(book, open, w), ks), open), open, Sl.Defs.names(book)) == True{} : Bool},
   +at: Sp.Def.At<D.Defs.keep(Fill(book, open, w), ks), j, k>, +told: Sl.Told<D.Defs.keep(Fill(book, open, w), ks), j, b>) ->
   Sl.Answered.All(S.Instance{book, open}, Of(D.Defs.keep(Fill(book, open, w), ks), open), k, b):
@@ -595,40 +596,92 @@ def Kept(i: S.Instance, w: Terms(), ks: Names()) -> Defs():
 def Chosen(+i: S.Instance, w: Terms(), ks: Names()) -> Choices():
   Of(Kept(i, w, ks), Sl.Instance.open(i))
 
-def why_hint(y: V.Why, +i: S.Instance, +w: Terms(), +ks: Names(), +closed: {V.Defs.closed(Kept(i, w, ks), V.Marks.of(ks)) == True{} : Bool},
+# js: the names of a part, and the ones in it that no def of the book has
+def said_part(-i: S.Instance, +w: Terms(), +js: Names(), -ds: Defs(), -k: Name(), -b: Word(8n), +j: Nat, +ej: {ds == Kept(i, w, js) : Defs()}, closed: {Sl.Defs.within(ds, js) == True{} : Bool},
+  fit: {Sl.Choices.fit(Of(ds, Sl.Instance.open(i)), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, at: Sp.Def.At<ds, j, k>, told: Sl.Told<ds, j, b>) -> Sp.Said.Of<i, Of(ds, Sl.Instance.open(i)), k, b>:
+  Sp.Said.Of{w, js, j, (%ej : {Sl.Defs.within(_, js) == True{} : Bool}; closed), Equal.cong(Defs(), Choices(), x => Of(x, Sl.Instance.open(i)), ds, Kept(i, w, js), ej), fit,
+    (%ej : Sp.Def.At<_, j, k>; at), (%ej : Sl.Told<_, j, b>; told)}
+
+def why_hint(y: V.Why, +i: S.Instance, +w: Terms(), +ks: Names(), +js: Names(), +ej: {Kept(i, w, ks) == Kept(i, w, js) : Defs()}, +closed: {Sl.Defs.within(Kept(i, w, ks), js) == True{} : Bool},
   +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Sp.Why.Ok(Kept(i, w, ks), y)) -> Sp.Hint.Ok(i, V.Why.hint(y, Chosen(i, w, ks))):
   match y x:
     case V.Why{+j, +k, +b} Sp.And{at, Sp.And{h, told}}:
-      said_if(Sl.Letter.refuses(Sd.Byte.to_u32(b)), i, Chosen(i, w, ks), k, b, {==}, h, Sp.Said.Of{w, ks, j, closed, {==}, fit, at, told})
+      said_if(Sl.Letter.refuses(Sd.Byte.to_u32(b)), i, Chosen(i, w, ks), k, b, {==}, h, said_part(i, w, js, Kept(i, w, ks), k, b, j, ej, closed, fit, at, told))
 
 def Whys(-ds: Defs(), why: List<&2, V.Why>) -> Data:
   Sp.Every(V.Why, why, y => Sp.Why.Ok(ds, y))
 
-def said_all(why: List<&2, V.Why>, +rest: List<&2, Sl.Hint>, +i: S.Instance, +w: Terms(), +ks: Names(), +closed: {V.Defs.closed(Kept(i, w, ks), V.Marks.of(ks)) == True{} : Bool},
+def said_all(why: List<&2, V.Why>, +rest: List<&2, Sl.Hint>, +i: S.Instance, +w: Terms(), +ks: Names(), +js: Names(), +ej: {Kept(i, w, ks) == Kept(i, w, js) : Defs()}, +closed: {Sl.Defs.within(Kept(i, w, ks), js) == True{} : Bool},
   +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Whys(Kept(i, w, ks), why), a: Listed(i, rest)) -> Listed(i, V.Hints.said(why, Chosen(i, w, ks), rest)):
   match why x:
     case Nil{} _:
       a
     case Con{+y, +more} Sp.And{b, c}:
-      said_all(more, Con{V.Why.hint(y, Chosen(i, w, ks)), rest}, i, w, ks, closed, fit, c, Sp.And{why_hint(y, i, w, ks, closed, fit, b), a})
+      said_all(more, Con{V.Why.hint(y, Chosen(i, w, ks)), rest}, i, w, ks, js, ej, closed, fit, c, Sp.And{why_hint(y, i, w, ks, js, ej, closed, fit, b), a})
 
-def first_all(sure: Bool, +book: Defs(), +open: Names(), +w: Terms(), +ks: Names(), +why: List<&2, V.Why>,
-  +e: {Bool.and(V.Defs.closed(Kept(S.Instance{book, open}, w, ks), V.Marks.of(ks)), Sl.Choices.fit(Chosen(S.Instance{book, open}, w, ks), open, Sl.Defs.names(book))) == sure : Bool},
-  x: Whys(Kept(S.Instance{book, open}, w, ks), why)) ->
-  Listed(S.Instance{book, open}, V.Hints.first(sure, Chosen(S.Instance{book, open}, w, ks), V.Marks.of(ks), why, book, Known(book))):
-  match sure:
-    case True{}:
-      said_all(why, Nil{}, S.Instance{book, open}, w, ks,
-        K.and.l(V.Defs.closed(Kept(S.Instance{book, open}, w, ks), V.Marks.of(ks)), Sl.Choices.fit(Chosen(S.Instance{book, open}, w, ks), open, Sl.Defs.names(book)), e),
-        K.and.r(V.Defs.closed(Kept(S.Instance{book, open}, w, ks), V.Marks.of(ks)), Sl.Choices.fit(Chosen(S.Instance{book, open}, w, ks), open, Sl.Defs.names(book)), e), x, Unit{})
-    case False{}:
-      bad_all(book, Nil{}, open, V.Marks.of(ks))
+def Closed(+i: S.Instance, w: Terms(), +ks: Names()) -> Bool:
+  V.Defs.closed(Kept(i, w, ks), V.Marks.of(ks), Known(Old.Instance.book(i)))
 
-def of_part(i: S.Instance, +w: Terms(), +ks: Names(), +why: List<&2, V.Why>, x: Whys(Kept(i, w, ks), why)) ->
-  Listed(i, V.Hints.of_part(V.Marks.of(ks), Kept(i, w, ks), i, Known(Old.Instance.book(i)), why)):
+def Fits(+i: S.Instance, w: Terms(), ks: Names()) -> Bool:
+  Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i)))
+
+def true_not(-A: Type, -b: Bool, h: {b == True{} : Bool}, e: {b == False{} : Bool}) -> A:
+  K.ft(A, Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, h), e))
+
+def known_if(n: Nat, +ds: Defs(), +k: Name(), +e: {Old.Defs.count(ds, k) == n : Nat}, h: {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}) -> {Y.Marks.has(k, Known(ds)) == True{} : Bool}:
+  match n:
+    case 0n:
+      true_not({Y.Marks.has(k, Known(ds)) == True{} : Bool}, Th.Names.has(Sl.Defs.names(ds), k), h, none_there(ds, k, Equal.cong(Nat, Maybe<&2, Bool>, m => Counted(m), Old.Defs.count(ds, k), 0n, e)))
+    case 1n++p:
+      Equal.trans(Bool, Y.Marks.has(k, Known(ds)), Ck.is_marked(Counted(1n+p)), True{},
+        Equal.cong(Maybe<&2, Bool>, Bool, m => Ck.is_marked(m), Nm.Trie.get(Bool, k, Known(ds)), Counted(1n+p), Equal.trans(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, Known(ds)), Counted(Old.Defs.count(ds, k)), Counted(1n+p),
+          counted(ds, k), Equal.cong(Nat, Maybe<&2, Bool>, m => Counted(m), Old.Defs.count(ds, k), 1n+p, e))), next_marked(p))
+
+def is_known(+ds: Defs(), +k: Name(), h: {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}) -> {Y.Marks.has(k, Known(ds)) == True{} : Bool}:
+  known_if(Old.Defs.count(ds, k), ds, k, {==}, h)
+
+def marked_all(ds: Defs(), +names: Nm.Trie<Bool>, +all: Defs(), +en: {names == Known(all) : Nm.Trie<Bool>}, +h: {Th.Names.within(Sl.Defs.names(ds), Sl.Defs.names(all)) == True{} : Bool}) -> O.Marked(ds, names):
+  match ds:
+    case Nil{}:
+      Unit{}
+    case Con{Bk.Def{+k, T, v, o}, +more}:
+      Sp.And{
+        (%Equal.sym(Nm.Trie<Bool>, names, Known(all), en) : {Y.Marks.has(k, _) == True{} : Bool}; is_known(all, k, K.and.l(Th.Names.has(Sl.Defs.names(all), k), Th.Names.within(Sl.Defs.names(more), Sl.Defs.names(all)), h))),
+        marked_all(more, names, all, en, K.and.r(Th.Names.has(Sl.Defs.names(all), k), Th.Names.within(Sl.Defs.names(more), Sl.Defs.names(all)), h))}
+
+def fill_names(ds: Defs(), +open: Names(), +w: Terms()) -> {Sl.Defs.names(Fill(ds, open, w)) == Sl.Defs.names(ds) : Names()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, T, v, o}, +more}:
+      Equal.cong(Names(), Names(), x => Con{k, x}, Sl.Defs.names(Fill(more, open, w)), Sl.Defs.names(more), fill_names(more, open, w))
+
+def Outer(+i: S.Instance, w: Terms(), +ks: Names()) -> Names():
+  O.Defs.out(Kept(i, w, ks), Known(Old.Instance.book(i)), ks)
+
+def outer_keep(i: S.Instance, +w: Terms(), +ks: Names()) -> {Kept(i, w, ks) == Kept(i, w, Outer(i, w, ks)) : Defs()}:
   match i:
     case S.Instance{+book, +open}:
-      first_all(Bool.and(V.Defs.closed(Kept(S.Instance{book, open}, w, ks), V.Marks.of(ks)), Sl.Choices.fit(Chosen(S.Instance{book, open}, w, ks), open, Sl.Defs.names(book))), book, open, w, ks, why, {==}, x)
+      Equal.sym(Defs(), Kept(S.Instance{book, open}, w, Outer(S.Instance{book, open}, w, ks)), Kept(S.Instance{book, open}, w, ks),
+        O.keep_same(Fill(book, open, w), Kept(S.Instance{book, open}, w, ks), Known(book), ks,
+          marked_all(Fill(book, open, w), Known(book), book, {==},
+            (%Equal.sym(Names(), Sl.Defs.names(Fill(book, open, w)), Sl.Defs.names(book), fill_names(book, open, w)) : {Th.Names.within(_, Sl.Defs.names(book)) == True{} : Bool}; O.in_self(Sl.Defs.names(book))))))
+
+def outer_within(+i: S.Instance, +w: Terms(), +ks: Names(), c: {Closed(i, w, ks) == True{} : Bool}) -> {Sl.Defs.within(Kept(i, w, ks), Outer(i, w, ks)) == True{} : Bool}:
+  O.defs_within(Kept(i, w, ks), ks, Known(Old.Instance.book(i)), ks, Outer(i, w, ks), O.defs_tail(Kept(i, w, ks), Known(Old.Instance.book(i)), ks, Outer(i, w, ks), O.in_self(Outer(i, w, ks))), c, O.in_self(Outer(i, w, ks)))
+
+def first_all(sure: Bool, +i: S.Instance, +w: Terms(), +ks: Names(), +why: List<&2, V.Why>, +bad: List<&2, Sl.Hint>, +e: {Bool.and(Closed(i, w, ks), Fits(i, w, ks)) == sure : Bool}, x: Whys(Kept(i, w, ks), why), a: Listed(i, bad)) ->
+  Listed(i, V.Hints.first(sure, Chosen(i, w, ks), why, bad)):
+  match sure:
+    case True{}:
+      said_all(why, bad, i, w, ks, Outer(i, w, ks), outer_keep(i, w, ks), outer_within(i, w, ks, K.and.l(Closed(i, w, ks), Fits(i, w, ks), e)), K.and.r(Closed(i, w, ks), Fits(i, w, ks), e), x, a)
+    case False{}:
+      a
+
+def of_part(i: S.Instance, +w: Terms(), +ks: Names(), +why: List<&2, V.Why>, x: Whys(Kept(i, w, ks), why)) -> Listed(i, V.Hints.of_part(V.Marks.of(ks), Kept(i, w, ks), i, Known(Old.Instance.book(i)), why)):
+  match i:
+    case S.Instance{+book, +open}:
+      first_all(Bool.and(Closed(S.Instance{book, open}, w, ks), Fits(S.Instance{book, open}, w, ks)), S.Instance{book, open}, w, ks, why, V.Hints.bad(book, V.Marks.of(ks), Known(book)), {==}, x, bad_all(book, Nil{}, open, V.Marks.of(ks)))
 
 # The defs that rest on one with a hint
 # -------------------------------------
