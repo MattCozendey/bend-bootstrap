@@ -215,9 +215,13 @@ def Quiet(H: Bk.Term) -> Bool:
 def Head.way(+kd: U32) -> Nat:
   Bool.pick(Nat, Bool.or(U32.is_lt(U32.sub(kd, 1), 2), U32.is_eq(kd, S.K.FLT())), 2n, Bool.pick(Nat, U32.is_eq(kd, S.K.REF()), 0n, 1n))
 
-type Headed<-N: Mg.Names, -h: U32, -H: Bk.Term, -way: Nat> is Data:
-  Head.ref{ew: {way == 0n : Nat}, ha: {Mg.Names.has(N, S.Ref.at(h)) == True{} : Bool}, eq: {H == Bk.Term.Ref{Mg.Names.get(N, S.Ref.at(h))} : Bk.Term}}
-  Head.no{ew: {way == 1n : Nat}, hn: {Quiet(H) == True{} : Bool}}
+# a term of the kind kd takes an argument, or is a call whose head does
+def Head.takes(+kd: U32) -> Bool:
+  Bool.or(U32.is_lt(U32.sub(kd, 9), 4), U32.is_eq(kd, S.K.APL()))
+
+type Headed<-N: Mg.Names, -h: U32, -H: Bk.Term, -way: Nat, -tk: Bool> is Data:
+  Head.ref{ew: {way == 0n : Nat}, ht: {False{} == tk : Bool}, ha: {Mg.Names.has(N, S.Ref.at(h)) == True{} : Bool}, eq: {H == Bk.Term.Ref{Mg.Names.get(N, S.Ref.at(h))} : Bk.Term}}
+  Head.no{ew: {way == 1n : Nat}, hn: {Quiet(H) == True{} : Bool}, ht: {Ev.Term.takes(H) == tk : Bool}}
   Head.halt{ew: {way == 2n : Nat}}
 
 def free_no(x: U32, h: R.Tr(Mg.Name.below(Mg.Free.name(x), 0n)), -G: Type) -> G:
@@ -230,81 +234,88 @@ def quiet_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, -X: Bk.Term, z: R.Fa(Nat.is_eq(
     case 1n+p:
       {==}
 
-def head_of(k: Nat, -N: Mg.Names, -w: Mg.Rows, +h: U32, -H: Bk.Term, ek: {U.U(k) == S.Ref.kind(h) : U32}, v: Mg.Viewed(N, w, h, Mg.Form(k), k, H), nb: R.Tr(Mg.Term.below(H, 0n))) -> Headed<N, h, H, Head.way(S.Ref.kind(h))>:
+def takes_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, -X: Bk.Term, z: R.Fa(Nat.is_eq(n, 0n))) -> {Ev.Term.takes(Mg.Sucs(n, s, u, X)) == False{} : Bool}:
+  match n:
+    case 0n:
+      K.ft({Ev.Term.takes(X) == False{} : Bool}, z)
+    case 1n+p:
+      {==}
+
+def head_of(k: Nat, -N: Mg.Names, -w: Mg.Rows, +h: U32, -H: Bk.Term, ek: {U.U(k) == S.Ref.kind(h) : U32}, v: Mg.Viewed(N, w, h, Mg.Form(k), k, H), nb: R.Tr(Mg.Term.below(H, 0n))) -> Headed<N, h, H, Head.way(S.Ref.kind(h)), Head.takes(S.Ref.kind(h))>:
   match k v:
     case 0n v:
-      Empty.absurd(Headed<N, h, H, Head.way(S.Ref.kind(h))>, v)
-    case 1n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
+      Empty.absurd(Headed<N, h, H, Head.way(S.Ref.kind(h)), Head.takes(S.Ref.kind(h))>, v)
+    case 1n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
       Head.halt{{==}}
-    case 2n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
+    case 2n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
       Head.halt{{==}}
-    case 3n Mg.View0{ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.ref{{==}, K.and.r(S.Ref.is_closed(h), Mg.Names.has(N, S.Ref.at(h)), K.and.r(Bool.not(Mg.Ref.is_new(h)), Bool.and(S.Ref.is_closed(h), Mg.Names.has(N, S.Ref.at(h))), ok)), eq}
-    case 4n Mg.View1b{m, a, b, c, X, r, px, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
+    case 3n Mg.View0{ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.ref{{==}, {==}, K.and.r(S.Ref.is_closed(h), Mg.Names.has(N, S.Ref.at(h)), K.and.r(Bool.not(Mg.Ref.is_new(h)), Bool.and(S.Ref.is_closed(h), Mg.Names.has(N, S.Ref.at(h))), ok)), eq}
+    case 4n Mg.View1b{m, a, b, c, X, r, px, ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
       Head.halt{{==}}
-    case 5n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 5n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==})}
-    case 6n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 6n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==})}
-    case 7n Mg.View3{m, a, b, c, X, Y, Z, r, px, py, pz, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made3(7n, X, Y, Z), eq) : R.Tr(Quiet(_)); {==})}
-    case 8n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 8n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==})}
-    case 9n Mg.View1{m, a, b, c, X, r, px, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made1(N, 9n, m, a, X), eq) : R.Tr(Quiet(_)); {==})}
-    case 10n Mg.View1{m, a, b, c, X, r, px, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made1(N, 10n, m, a, X), eq) : R.Tr(Quiet(_)); {==})}
-    case 11n Mg.View2b{m, a, b, c, X, Y, r, px, py, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 11n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==})}
-    case 12n Mg.View0{ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 12n, S.Ref.at(h)), eq) : R.Tr(Quiet(_)); {==})}
-    case 13n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 13n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==})}
-    case 14n Mg.View1b{m, +a, b, c, X, r, px, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made1(N, 14n, m, a, X), eq) : R.Tr(Quiet(_)); quiet_sucs(U32.to_nat(a), Mg.Names.get(N, 5), Mg.Names.get(N, 4), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok)))))}
-    case 15n Mg.View0{ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 15n, S.Ref.at(h)), eq) : R.Tr(Quiet(_)); {==})}
-    case 16n Mg.View0{ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      free_no(S.Ref.at(h), (%eq : R.Tr(Mg.Term.below(_, 0n)); nb), Headed<N, h, H, Head.way(U.U(16n))>)
-    case 17n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 17n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==})}
-    case 18n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 18n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==})}
-    case 19n Mg.View1{m, a, b, c, X, r, px, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made1(N, 19n, m, a, X), eq) : R.Tr(Quiet(_)); {==})}
-    case 20n Mg.ViewL{ks, ok, p, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Bk.Term.Enu{ks}, eq) : R.Tr(Quiet(_)); {==})}
-    case 21n Mg.View3{m, a, b, c, X, Y, Z, r, px, py, pz, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made3(21n, X, Y, Z), eq) : R.Tr(Quiet(_)); {==})}
-    case 22n Mg.View0{ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 22n, S.Ref.at(h)), eq) : R.Tr(Quiet(_)); {==})}
-    case 23n Mg.View0{ok, eq}:
-      %ek : Headed<N, h, H, Head.way(_)>
-      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 23n, S.Ref.at(h)), eq) : R.Tr(Quiet(_)); {==})}
+    case 5n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 5n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made2(N, 5n, m, a, X, Y), eq) : {Ev.Term.takes(_) == Head.takes(U.U(5n)) : Bool}; {==})}
+    case 6n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 6n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made2(N, 6n, m, a, X, Y), eq) : {Ev.Term.takes(_) == Head.takes(U.U(6n)) : Bool}; {==})}
+    case 7n Mg.View3{m, a, b, c, X, Y, Z, r, px, py, pz, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made3(7n, X, Y, Z), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made3(7n, X, Y, Z), eq) : {Ev.Term.takes(_) == Head.takes(U.U(7n)) : Bool}; {==})}
+    case 8n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 8n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made2(N, 8n, m, a, X, Y), eq) : {Ev.Term.takes(_) == Head.takes(U.U(8n)) : Bool}; {==})}
+    case 9n Mg.View1{m, a, b, c, X, r, px, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made1(N, 9n, m, a, X), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made1(N, 9n, m, a, X), eq) : {Ev.Term.takes(_) == Head.takes(U.U(9n)) : Bool}; {==})}
+    case 10n Mg.View1{m, a, b, c, X, r, px, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made1(N, 10n, m, a, X), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made1(N, 10n, m, a, X), eq) : {Ev.Term.takes(_) == Head.takes(U.U(10n)) : Bool}; {==})}
+    case 11n Mg.View2b{m, a, b, c, X, Y, r, px, py, ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 11n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made2(N, 11n, m, a, X, Y), eq) : {Ev.Term.takes(_) == Head.takes(U.U(11n)) : Bool}; {==})}
+    case 12n Mg.View0{ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 12n, S.Ref.at(h)), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 12n, S.Ref.at(h)), eq) : {Ev.Term.takes(_) == Head.takes(U.U(12n)) : Bool}; {==})}
+    case 13n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 13n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made2(N, 13n, m, a, X, Y), eq) : {Ev.Term.takes(_) == Head.takes(U.U(13n)) : Bool}; {==})}
+    case 14n Mg.View1b{m, +a, b, c, X, r, px, +ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made1(N, 14n, m, a, X), eq) : R.Tr(Quiet(_)); quiet_sucs(U32.to_nat(a), Mg.Names.get(N, 5), Mg.Names.get(N, 4), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok))))), (%Equal.sym(Bk.Term, H, Mg.Made1(N, 14n, m, a, X), eq) : {Ev.Term.takes(_) == False{} : Bool}; takes_sucs(U32.to_nat(a), Mg.Names.get(N, 5), Mg.Names.get(N, 4), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok)))))}
+    case 15n Mg.View0{ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 15n, S.Ref.at(h)), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 15n, S.Ref.at(h)), eq) : {Ev.Term.takes(_) == Head.takes(U.U(15n)) : Bool}; {==})}
+    case 16n Mg.View0{ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      free_no(S.Ref.at(h), (%eq : R.Tr(Mg.Term.below(_, 0n)); nb), Headed<N, h, H, Head.way(U.U(16n)), Head.takes(U.U(16n))>)
+    case 17n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 17n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made2(N, 17n, m, a, X, Y), eq) : {Ev.Term.takes(_) == Head.takes(U.U(17n)) : Bool}; {==})}
+    case 18n Mg.View2{m, a, b, c, X, Y, r, px, py, ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made2(N, 18n, m, a, X, Y), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made2(N, 18n, m, a, X, Y), eq) : {Ev.Term.takes(_) == Head.takes(U.U(18n)) : Bool}; {==})}
+    case 19n Mg.View1{m, a, b, c, X, r, px, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made1(N, 19n, m, a, X), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made1(N, 19n, m, a, X), eq) : {Ev.Term.takes(_) == Head.takes(U.U(19n)) : Bool}; {==})}
+    case 20n Mg.ViewL{ks, ok, p, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Bk.Term.Enu{ks}, eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Bk.Term.Enu{ks}, eq) : {Ev.Term.takes(_) == Head.takes(U.U(20n)) : Bool}; {==})}
+    case 21n Mg.View3{m, a, b, c, X, Y, Z, r, px, py, pz, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Made3(21n, X, Y, Z), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Made3(21n, X, Y, Z), eq) : {Ev.Term.takes(_) == Head.takes(U.U(21n)) : Bool}; {==})}
+    case 22n Mg.View0{ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 22n, S.Ref.at(h)), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 22n, S.Ref.at(h)), eq) : {Ev.Term.takes(_) == Head.takes(U.U(22n)) : Bool}; {==})}
+    case 23n Mg.View0{ok, +eq}:
+      %ek : Headed<N, h, H, Head.way(_), Head.takes(_)>
+      Head.no{{==}, (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 23n, S.Ref.at(h)), eq) : R.Tr(Quiet(_)); {==}), (%Equal.sym(Bk.Term, H, Mg.Leaf(N, 23n, S.Ref.at(h)), eq) : {Ev.Term.takes(_) == Head.takes(U.U(23n)) : Bool}; {==})}
     case 24n+j v:
-      Empty.absurd(Headed<N, h, H, Head.way(S.Ref.kind(h))>, v)
+      Empty.absurd(Headed<N, h, H, Head.way(S.Ref.kind(h)), Head.takes(S.Ref.kind(h))>, v)
 
 def quiet_called(H: Bk.Term, -xs: List<&2, Ev.Arg>, -g: Lv.Guard, h: R.Tr(Quiet(H))) -> R.Tr(Lv.Term.called.head(Ev.Term.head(H), xs, g)):
   match H:
@@ -350,6 +361,108 @@ def quiet_called(H: Bk.Term, -xs: List<&2, Ev.Arg>, -g: Lv.Guard, h: R.Tr(Quiet(
 # Calls
 # -----
 
+# the number of the head of a spine
+def Spine.h(x: E.Spine) -> U32:
+  match x:
+    case E.Spine{s, h, xs, call}:
+      h
+
+def Tk(t: U32) -> Bool:
+  Head.takes(S.Ref.kind(t))
+
+type Called<-c: St.Ctx, -w: Mg.Rows, -h: U32, -tk: Bool> is Data:
+  Called{m: U32, a: U32, b: U32, e: U32, X: Bk.Term, -T: Bk.Term, r: Mg.Rowed<w, h, m, a, b, e, T>, px: St.Is(c, w, a, X), hk: {Tk(a) == tk : Bool}}
+
+def is_called(k: Nat, -c: St.Ctx, -w: Mg.Rows, -h: U32, -H: Bk.Term, +ek: {U.U(k) == S.Ref.kind(h) : U32}, v: Mg.Viewed(St.Ctx.N(c), w, h, Mg.Form(k), k, H), hc: R.Tr(E.Ref.is_call(h))) -> Called<c, w, h, Tk(h)>:
+  match k v:
+    case 0n v:
+      Empty.absurd(Called<c, w, h, Tk(h)>, v)
+    case 1n Mg.View2{m, +a, b, e, X, Y, r, px, py, ok, eq}:
+      %ek : Called<c, w, h, Head.takes(_)>
+      Called{m, a, b, e, X, H, r, px, K.not.t(Tk(a), ok)}
+    case 2n Mg.View2{m, +a, b, e, X, Y, r, px, py, ok, eq}:
+      %ek : Called<c, w, h, Head.takes(_)>
+      Called{m, a, b, e, X, H, r, px, ok}
+    case 3n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(3n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 4n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(4n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 5n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(5n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 6n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(6n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 7n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(7n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 8n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(8n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 9n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(9n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 10n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(10n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 11n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(11n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 12n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(12n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 13n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(13n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 14n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(14n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 15n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(15n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 16n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(16n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 17n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(17n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 18n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(18n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 19n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(19n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 20n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(20n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 21n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(21n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 22n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(22n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 23n v:
+      K.ff(Called<c, w, h, Tk(h)>, (%Equal.sym(U32, U.U(23n), S.Ref.kind(h), ek) : R.Tr(U32.is_lt(U32.sub(_, 1), 2)); hc))
+    case 24n+j v:
+      Empty.absurd(Called<c, w, h, Tk(h)>, v)
+
+def heads_row(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +h: U32, +xs: E.Args, -tk: Bool, z: Called<c, w, h, tk>, +p: Nat,
+  rec: @ok: St.Ok<c, w, m> -> @a: U32 -> @xs: E.Args -> @X: Bk.Term -> @px: St.Is(c, w, a, X) -> {Tk(Spine.h(E.Spine.open(p, E.Spine.of(St.st(m), a, xs)))) == Tk(a) : Bool}
+) -> {Tk(Spine.h(E.Spine.open(p, E.Spine.next(S.Row.view(St.st(m), h), xs)))) == tk : Bool}:
+  match z:
+    case Called{+q, +a, +b, +e, +X, T, r, px, hk}:
+      +ok = ok
+      %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), q, a, b, e}, St.view_is(c, w, m, ok, h, q, a, b, e, T, r)) : {Tk(Spine.h(E.Spine.open(p, E.Spine.next(_, xs)))) == tk : Bool}
+      %hk : {Tk(Spine.h(E.Spine.open(p, E.Spine.of(St.st(m), a, E.Args.arg{S.Quan.of(q), b, xs})))) == _ : Bool}
+      rec(ok, a, E.Args.arg{S.Quan.of(q), b, xs}, X, px)
+
+def heads_if(b: Bool, +h: U32, +eb: {E.Ref.is_call(h) == b : Bool}, +p: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +xs: E.Args, +H: Bk.Term, ph: St.Is(c, w, h, H),
+  rec: @ok: St.Ok<c, w, m> -> @a: U32 -> @xs: E.Args -> @X: Bk.Term -> @px: St.Is(c, w, a, X) -> {Tk(Spine.h(E.Spine.open(p, E.Spine.of(St.st(m), a, xs)))) == Tk(a) : Bool}
+) -> {Tk(Spine.h(E.Spine.open(1n+p, E.Spine{St.st(m), h, xs, b}))) == Tk(h) : Bool}:
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      heads_row(c, w, m, ok, h, xs, Tk(h), is_called(Mg.Knd(h), c, w, h, H, R.u_to(S.Ref.kind(h)), Mg.Is.view.at(St.Ctx.N(c), w, h, H, ph), eb), p, rec)
+
+# the head of a call takes an argument when the kind of the call says it
+def heads(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +h: U32, +xs: E.Args, +H: Bk.Term, ph: St.Is(c, w, h, H)) -> {Tk(Spine.h(E.Spine.open(n, E.Spine.of(St.st(m), h, xs)))) == Tk(h) : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n++p:
+      heads_if(E.Ref.is_call(h), h, {==}, p, c, w, m, ok, xs, H, ph, ok2 => +a => +ys => +X => px => heads(p, c, w, m, ok2, a, ys, X, px))
+
+# what the core has seen of a call T, with the number t, that it lets be there
+def Seen(-G: Lv.Guard, -T: Bk.Term, -tk: Bool) -> Data:
+  Ar.Both<R.Tr(Lv.Term.called(G, T)), {Ev.Term.takes(Ev.Term.head(T)) == tk : Bool}>
+
+def head_takes(+ys: List<&2, Sp.Call>, -H: Bk.Term, -tk: Bool, h: {Ev.Term.takes(Ev.Term.head(H)) == tk : Bool}) -> {Ev.Term.takes(Ev.Term.head(Sp.Calls(ys, H))) == tk : Bool}:
+  %Equal.sym(Bk.Term, Ev.Term.head(Sp.Calls(ys, H)), Ev.Term.head(H), Cl.calls_head(ys, H)) : {Ev.Term.takes(_) == tk : Bool}
+  h
+
 # what the kernel asks of a call, by its head and arguments
 def called_calls(-G: Lv.Guard, +ys: List<&2, Sp.Call>, -H: Bk.Term, h: R.Tr(Lv.Term.called.head(Ev.Term.head(H), Cl.Args(ys, Nil{}), G)), ea: {Ev.Term.args(H, Cl.Args(ys, Nil{})) == Cl.Args(ys, Nil{}) : List<&2, Ev.Arg>}) -> R.Tr(Lv.Term.called(G, Sp.Calls(ys, H))):
   %Equal.sym(Bk.Term, Ev.Term.head(Sp.Calls(ys, H)), Ev.Term.head(H), Cl.calls_head(ys, H)) : R.Tr(Lv.Term.called.head(_, Ev.Term.args(Sp.Calls(ys, H), Nil{}), G))
@@ -357,6 +470,46 @@ def called_calls(-G: Lv.Guard, +ys: List<&2, Sp.Call>, -H: Bk.Term, h: R.Tr(Lv.T
   %Equal.sym(List<&2, Ev.Arg>, Ev.Term.args(H, Cl.Args(ys, Nil{})), Cl.Args(ys, Nil{}), ea) : R.Tr(Lv.Term.called.head(Ev.Term.head(H), _, G))
   h
 
+def quiet_takes(H: Bk.Term, -tk: Bool, h: R.Tr(Quiet(H)), ht: {Ev.Term.takes(H) == tk : Bool}) -> {Ev.Term.takes(Ev.Term.head(H)) == tk : Bool}:
+  match H:
+    case Bk.Term.Var{a0}:
+      ht
+    case Bk.Term.Ref{a0}:
+      ht
+    case Bk.Term.Ann{a0, a1}:
+      ht
+    case Bk.Term.Let{a0, a1, a2}:
+      ht
+    case Bk.Term.Typ{a0}:
+      ht
+    case Bk.Term.Min{a0, a1}:
+      ht
+    case Bk.Term.All{a0, a1, a2}:
+      ht
+    case Bk.Term.Lam{a0, a1}:
+      ht
+    case Bk.Term.App{a0, a1, a2}:
+      K.ff({Ev.Term.takes(Ev.Term.head(Bk.Term.App{a0, a1, a2})) == tk : Bool}, h)
+    case Bk.Term.Sig{a0, a1, a2}:
+      ht
+    case Bk.Term.Tup{a0, a1, a2}:
+      ht
+    case Bk.Term.Prj{a0}:
+      ht
+    case Bk.Term.Enu{a0}:
+      ht
+    case Bk.Term.Lab{a0}:
+      ht
+    case Bk.Term.Mat{a0, a1, a2}:
+      ht
+    case Bk.Term.Efq{}:
+      ht
+    case Bk.Term.Eql{a0, a1, a2}:
+      ht
+    case Bk.Term.Rfl{}:
+      ht
+    case Bk.Term.Rwt{a0, a1, a2}:
+      ht
 def quiet_args(H: Bk.Term, -xs: List<&2, Ev.Arg>, h: R.Tr(Quiet(H))) -> {Ev.Term.args(H, xs) == xs : List<&2, Ev.Arg>}:
   match H:
     case Bk.Term.Var{a0}:
@@ -398,32 +551,38 @@ def quiet_args(H: Bk.Term, -xs: List<&2, Ev.Arg>, h: R.Tr(Quiet(H))) -> {Ev.Term
     case Bk.Term.Rwt{a0, a1, a2}:
       {==}
 
-def head_go(-way: Nat, -c: St.Ctx, +i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(32n, List.length(&2, Bool, L.Guard.cols(g)))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +xs: E.Args, +ys: List<&2, Sp.Call>, pa: Sp.Args.Of<c, w, False{}, xs, ys>, +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), +h: U32, +H: Bk.Term, z: Headed<St.Ctx.N(c), h, H, way>) -> St.Said<c, w, m, L.Called.head(way, St.st(m), h, xs, g, l, self), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, H)))>:
+def head_go(-way: Nat, -c: St.Ctx, +i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(32n, List.length(&2, Bool, L.Guard.cols(g)))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +xs: E.Args, +ys: List<&2, Sp.Call>, pa: Sp.Args.Of<c, w, False{}, xs, ys>, +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), +h: U32, +H: Bk.Term, -tk: Bool, z: Headed<St.Ctx.N(c), h, H, way, tk>) -> St.Said<c, w, m, L.Called.head(way, St.st(m), h, xs, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, H), tk)>:
   match z:
     case Head.halt{ew}:
-      %Equal.sym(Nat, way, 2n, ew) : St.Said<c, w, m, L.Called.head(_, St.st(m), h, xs, g, l, self), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, H)))>
-      Cl.down_dead(c, w, m, R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, H))), S.St.halt(St.st(m)), Sl.halt(c, w, m, ok))
-    case Head.no{ew, +hn}:
-      %Equal.sym(Nat, way, 1n, ew) : St.Said<c, w, m, L.Called.head(_, St.st(m), h, xs, g, l, self), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, H)))>
-      St.Said{w, m, True{}, {==}, ok, Sl.later_refl(w, m), St.If.yes{St.May.yes{called_calls(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), ys, H, quiet_called(H, Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), hn), quiet_args(H, Cl.Args(ys, Nil{}), hn))}}}
-    case Head.ref{ew, ha, eq}:
+      %Equal.sym(Nat, way, 2n, ew) : St.Said<c, w, m, L.Called.head(_, St.st(m), h, xs, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, H), tk)>
+      Cl.down_dead(c, w, m, Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, H), tk), S.St.halt(St.st(m)), Sl.halt(c, w, m, ok))
+    case Head.no{ew, +hn, ht}:
+      %Equal.sym(Nat, way, 1n, ew) : St.Said<c, w, m, L.Called.head(_, St.st(m), h, xs, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, H), tk)>
+      St.Said{w, m, True{}, {==}, ok, Sl.later_refl(w, m), St.If.yes{St.May.yes{Ar.Both{called_calls(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), ys, H, quiet_called(H, Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), hn), quiet_args(H, Cl.Args(ys, Nil{}), hn)), head_takes(ys, H, tk, quiet_takes(H, tk, hn, ht))}}}}
+    case Head.ref{ew, ht, ha, eq}:
       +k0 = S.Ref.at(h)
-      %Equal.sym(Nat, way, 0n, ew) : St.Said<c, w, m, L.Called.head(_, St.st(m), h, xs, g, l, self), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, H)))>
-      %Equal.sym(Bk.Term, H, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k0)}, eq) : St.Said<c, w, m, L.Called.head(0n, St.st(m), h, xs, g, l, self), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, _)))>
-      %Equal.sym(L.Place, L.Place.of(St.st(m), k0), L.Place{St.st(m), L.Def.place(P.At(S.Def, St.World.defs(St.M.w(m)), k0))}, place_is(m, k0)) : St.Said<c, w, m, L.Called.place(_, self, xs, g, l), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k0)})))>
-      said_map(c, w, m, L.Called.place(L.Place{St.st(m), L.Def.place(P.At(S.Def, St.World.defs(St.M.w(m)), k0))}, self, xs, g, l), R.Tr(Lv.Term.called.at(Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), k0)), i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n))), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k0)}))),
-        h => called_calls(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), ys, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k0)}, (%head_open(St.Ctx.N(c), St.Ctx.ds(c), i, g, k, Mg.Names.get(St.Ctx.N(c), k0), Cl.Args(ys, Nil{})) : R.Tr(_); h), {==}),
+      %Equal.sym(Nat, way, 0n, ew) : St.Said<c, w, m, L.Called.head(_, St.st(m), h, xs, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, H), tk)>
+      %Equal.sym(Bk.Term, H, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k0)}, eq) : St.Said<c, w, m, L.Called.head(0n, St.st(m), h, xs, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, _), tk)>
+      %Equal.sym(L.Place, L.Place.of(St.st(m), k0), L.Place{St.st(m), L.Def.place(P.At(S.Def, St.World.defs(St.M.w(m)), k0))}, place_is(m, k0)) : St.Said<c, w, m, L.Called.place(_, self, xs, g, l), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k0)}), tk)>
+      said_map(c, w, m, L.Called.place(L.Place{St.st(m), L.Def.place(P.At(S.Def, St.World.defs(St.M.w(m)), k0))}, self, xs, g, l), R.Tr(Lv.Term.called.at(Lv.Book.index(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), k0)), i, u => Lv.Arg.descend(Cl.Args(ys, Nil{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), 0n))), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), Sp.Calls(ys, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k0)}), tk),
+        h => Ar.Both{called_calls(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), ys, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k0)}, (%head_open(St.Ctx.N(c), St.Ctx.ds(c), i, g, k, Mg.Names.get(St.Ctx.N(c), k0), Cl.Args(ys, Nil{})) : R.Tr(_); h), {==}), head_takes(ys, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k0)}, tk, ht)},
         def_go(c, i, hc, no, g, k, l, hu, ho, fa, w, m, ok, xs, ys, pa, self, ps, k0, P.At(S.Def, St.World.defs(St.M.w(m)), k0), state_def(c, w, m, ok, k0, ha)))
 
-def called_spine(-c: St.Ctx, +i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(32n, List.length(&2, Bool, L.Guard.cols(g)))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), -T: Bk.Term, nb: R.Tr(Mg.Term.below(T, 0n)), -r: E.Spine, z: Sp.Opened<c, w, m, False{}, r, T>) -> St.Said<c, w, m, L.Called.spine(r, g, l, self), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), T))>:
+def tk_of(-r: E.Spine, -s: S.St, -h: U32, -xs: E.Args, -call: Bool, -tk: Bool, e: {r == E.Spine{s, h, xs, call} : E.Spine}, hk: {Tk(Spine.h(r)) == tk : Bool}) -> {Tk(h) == tk : Bool}:
+  %e : {Tk(Spine.h(_)) == tk : Bool}
+  hk
+
+def called_spine(-c: St.Ctx, +i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(32n, List.length(&2, Bool, L.Guard.cols(g)))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), -T: Bk.Term, nb: R.Tr(Mg.Term.below(T, 0n)), -r: E.Spine, -tk: Bool, hk: {Tk(Spine.h(r)) == tk : Bool}, z: Sp.Opened<c, w, m, False{}, r, T>) -> St.Said<c, w, m, L.Called.spine(r, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), T, tk)>:
   match z:
     case Sp.Opened{+h, +xs, call, +H, +ys, e, ec, ph, th, pa, +eq}:
-      %Equal.sym(E.Spine, r, E.Spine{St.st(m), h, xs, call}, e) : St.Said<c, w, m, L.Called.spine(_, g, l, self), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), T))>
-      %ec : St.Said<c, w, m, L.Called.spine(E.Spine{St.st(m), h, xs, _}, g, l, self), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), T))>
-      %eq : St.Said<c, w, m, L.Called.spine(E.Spine{St.st(m), h, xs, E.Ref.is_call(h)}, g, l, self), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), _))>
-      head_go(Head.way(S.Ref.kind(h)), c, i, hc, no, g, k, l, hu, ho, fa, w, m, ok, xs, ys, pa, self, ps, h, H,
+      +e = e
+      %tk_of(r, St.st(m), h, xs, call, tk, e, hk) : St.Said<c, w, m, L.Called.spine(r, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), T, _)>
+      %Equal.sym(E.Spine, r, E.Spine{St.st(m), h, xs, call}, e) : St.Said<c, w, m, L.Called.spine(_, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), T, Tk(h))>
+      %ec : St.Said<c, w, m, L.Called.spine(E.Spine{St.st(m), h, xs, _}, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), T, Tk(h))>
+      %eq : St.Said<c, w, m, L.Called.spine(E.Spine{St.st(m), h, xs, E.Ref.is_call(h)}, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), _, Tk(h))>
+      head_go(Head.way(S.Ref.kind(h)), c, i, hc, no, g, k, l, hu, ho, fa, w, m, ok, xs, ys, pa, self, ps, h, H, Tk(h),
         head_of(Mg.Knd(h), St.Ctx.N(c), w, h, H, R.u_to(S.Ref.kind(h)), Mg.Is.view.at(St.Ctx.N(c), w, h, H, ph), Cl.calls_below(ys, H, (%Equal.sym(Bk.Term, Sp.Calls(ys, H), T, eq) : R.Tr(Mg.Term.below(_, 0n)); nb))))
 
 # the core lets the call t be there only when the kernel does
-def called_of(-c: St.Ctx, +i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(32n, List.length(&2, Bool, L.Guard.cols(g)))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), +t: U32, +T: Bk.Term, pt: St.Is(c, w, t, T), nb: R.Tr(Mg.Term.below(T, 0n))) -> St.Said<c, w, m, L.Called.of(True{}, St.st(m), t, g, l, self), R.Tr(Lv.Term.called(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), T))>:
-  called_spine(c, i, hc, no, g, k, l, hu, ho, fa, w, m, ok, self, ps, T, nb, E.Spine.open(S.Steps.of(t), E.Spine.of(St.st(m), t, E.Args.nil{})), Sp.spine_open(S.Steps.of(t), c, w, m, ok, False{}, t, E.Args.nil{}, T, Nil{}, pt, Unit{}, Sp.Args.nil{{==}, {==}}))
+def called_of(-c: St.Ctx, +i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(32n, List.length(&2, Bool, L.Guard.cols(g)))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), +t: U32, +T: Bk.Term, +pt: St.Is(c, w, t, T), nb: R.Tr(Mg.Term.below(T, 0n))) -> St.Said<c, w, m, L.Called.of(True{}, St.st(m), t, g, l, self), Seen(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), T, Tk(t))>:
+  called_spine(c, i, hc, no, g, k, l, hu, ho, fa, w, m, ok, self, ps, T, nb, E.Spine.open(S.Steps.of(t), E.Spine.of(St.st(m), t, E.Args.nil{})), Tk(t), heads(S.Steps.of(t), c, w, m, ok, t, E.Args.nil{}, T, pt), Sp.spine_open(S.Steps.of(t), c, w, m, ok, False{}, t, E.Args.nil{}, T, Nil{}, pt, Unit{}, Sp.Args.nil{{==}, {==}}))

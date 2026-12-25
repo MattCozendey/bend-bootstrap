@@ -149,13 +149,13 @@ def view_enu(-N: Mg.Names, -w: Mg.Rows, -t: U32, -T: Bk.Term, -ks: List<&2, Mg.N
   %e : Mg.ViewL<N, w, t, _>
   v
 
-def enums(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +u: U32, +t: U32, +U: Bk.Term, +T: Bk.Term, +ou: Ca.One<c, w, m, l, u, U>, +ot: Ca.One<c, w, m, l, t, T>, -Q: Data, i: Ca.Mays<m, TD.FitsD<St.Ctx.ds(c), U, T> -> Q>, +vu: Mg.ViewL<St.Ctx.N(c), w, u, U>, vt: Mg.ViewL<St.Ctx.N(c), w, t, T>) -> Fitd<c, w, m, Cv.Fit.is(Cv.Enum.fits(St.st(m), u, t)), Q>:
+def enums(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +u: U32, +t: U32, +U: Bk.Term, +T: Bk.Term, +ou: Ca.One<c, w, m, l, u, U>, +ot: Ca.One<c, w, m, l, t, T>, -Q: Data, i: Ca.Mays<m, TD.FitsD<St.Ctx.ds(c), U, T> -> Q>, +vu: Mg.ViewL<St.Ctx.N(c), w, u, U>, vt: Mg.ViewL<St.Ctx.N(c), w, t, T>, ht: {S.Ref.is(t, S.K.ENU()) == True{} : Bool}) -> Fitd<c, w, m, Cv.Fit.is(Cv.Enum.fits(St.st(m), u, t)), Q>:
   match vu vt:
     case Mg.ViewL{+ks, +cl1, +p1, +eq1} Mg.ViewL{+js, +cl2, +p2, +eq2}:
       fit_is(c, w, m, Cv.Enum.fits(St.st(m), u, t), Q,
         Cr.said_by(c, w, m, Cv.Enum.fits(St.st(m), u, t), {Th.Names.within(ks, js) == True{} : Bool}, Q,
           Cp.mays_map(m, TD.FitsD<St.Ctx.ds(c), U, T> -> Q, {Th.Names.within(ks, js) == True{} : Bool} -> Q, i, f => p => f(TD.FitsD.enu{ks, js, p, eq1, eq2})),
-          Ce.enum_fits(c, w, m, ok, u, t, ks, js, Mg.ViewL{ks, cl1, p1, {==}}, p2)))
+          Ce.enum_fits(c, w, m, ok, u, t, ht, ks, js, Mg.ViewL{ks, cl1, p1, {==}}, (%eq2 : St.Is(c, w, t, _); Ca.one_p(c, w, m, l, t, T, ot)))))
 
 def fits_all(-ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, +p: U32, +q: U32, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +D: Bk.Term, h: {Cv.Quan.same(p, q) == True{} : Bool},
   eu: {U == Bk.Term.All{Mg.Quan.of(p), A, B} : Bk.Term}, et: {T == Bk.Term.All{Mg.Quan.of(q), C, D} : Bk.Term}, x: TD.FitsD<ds, C, A>, y: TD.FitsD<ds, B, D>
@@ -189,7 +189,7 @@ def alls(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(
 type Way<-u: U32, -t: U32, -n: Nat> is Data:
   Way.same{e: {n == 0n : Nat}, k: {u == t : U32}}
   Way.typ{e: {n == 1n : Nat}, ku: {Mg.Knd(u) == 19n : Nat}, kt: {Mg.Knd(t) == 19n : Nat}}
-  Way.enu{e: {n == 2n : Nat}, ku: {Mg.Knd(u) == 20n : Nat}, kt: {Mg.Knd(t) == 20n : Nat}}
+  Way.enu{e: {n == 2n : Nat}, ku: {Mg.Knd(u) == 20n : Nat}, kt: {Mg.Knd(t) == 20n : Nat}, ht: {S.Ref.is(t, S.K.ENU()) == True{} : Bool}}
   Way.all{e: {n == 3n : Nat}, ku: {Mg.Knd(u) == 17n : Nat}, kt: {Mg.Knd(t) == 17n : Nat}}
   Way.conv{e: {n == 4n : Nat}}
 
@@ -210,7 +210,7 @@ def way_at(+u: U32, +t: U32, a: Bool, +ea: {U32.is_eq(u, t) == a : Bool}, b: Boo
     case False{} True{} True{} _ _:
       Way.typ{{==}, knd_is(u, 19, ex), knd_too(u, t, 19, eb, ex)}
     case False{} True{} False{} True{} _:
-      Way.enu{{==}, knd_is(u, 20, ey), knd_too(u, t, 20, eb, ey)}
+      Way.enu{{==}, knd_is(u, 20, ey), knd_too(u, t, 20, eb, ey), (%Nq.eq.of(S.Ref.kind(u), S.Ref.kind(t), eb) : {U32.is_eq(_, S.K.ENU()) == True{} : Bool}; ey)}
     case False{} True{} False{} False{} True{}:
       Way.all{{==}, knd_is(u, 17, ez), knd_too(u, t, 17, eb, ez)}
     case False{} True{} False{} False{} False{}:
@@ -239,9 +239,9 @@ def go(
     case Way.typ{e, +ku, +kt}:
       %Equal.sym(Nat, n, 1n, e) : Fitd<c, w, m, Cv.Fit.go(_, St.st(m), l, x, y, u, t), Q>
       typs(c, w, m, ok, hc, ba, l, x, y, X, Y, ox, oy, Q, through(m, St.Ctx.ds(c), U, T, X, Y, Q, i, ru, rt), Mg.Is.view(St.Ctx.N(c), w, x, X, Ca.one_p(c, w, m, l, x, X, ox), 19n, ku), Mg.Is.view(St.Ctx.N(c), w, y, Y, Ca.one_p(c, w, m, l, y, Y, oy), 19n, kt))
-    case Way.enu{e, +ku, +kt}:
+    case Way.enu{e, +ku, +kt, +ht}:
       %Equal.sym(Nat, n, 2n, e) : Fitd<c, w, m, Cv.Fit.go(_, St.st(m), l, x, y, u, t), Q>
-      enums(c, w, m, ok, hc, ba, l, x, y, X, Y, ox, oy, Q, through(m, St.Ctx.ds(c), U, T, X, Y, Q, i, ru, rt), Mg.Is.view(St.Ctx.N(c), w, x, X, Ca.one_p(c, w, m, l, x, X, ox), 20n, ku), Mg.Is.view(St.Ctx.N(c), w, y, Y, Ca.one_p(c, w, m, l, y, Y, oy), 20n, kt))
+      enums(c, w, m, ok, hc, ba, l, x, y, X, Y, ox, oy, Q, through(m, St.Ctx.ds(c), U, T, X, Y, Q, i, ru, rt), Mg.Is.view(St.Ctx.N(c), w, x, X, Ca.one_p(c, w, m, l, x, X, ox), 20n, ku), Mg.Is.view(St.Ctx.N(c), w, y, Y, Ca.one_p(c, w, m, l, y, Y, oy), 20n, kt), ht)
     case Way.all{e, +ku, +kt}:
       %Equal.sym(Nat, n, 3n, e) : Fitd<c, w, m, Cv.Fit.go(_, St.st(m), l, x, y, u, t), Q>
       alls(c, w, m, ok, hc, ba, l, x, y, X, Y, ox, oy, Q, through(m, St.Ctx.ds(c), U, T, X, Y, Q, i, ru, rt), Mg.Is.view(St.Ctx.N(c), w, x, X, Ca.one_p(c, w, m, l, x, X, ox), 17n, ku), Mg.Is.view(St.Ctx.N(c), w, y, Y, Ca.one_p(c, w, m, l, y, Y, oy), 17n, kt))

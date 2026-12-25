@@ -23,7 +23,6 @@ import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
-import ./store_labels.bend as La
 import ./subst.bend as Su
 import ./conv_ask.bend as Ca
 import ./conv_open.bend as Co
@@ -116,7 +115,7 @@ def enu_eq(-ks: List<&2, Mg.Name>, -js: List<&2, Mg.Name>, e: {Bk.Term.Enu{ks} =
   Equal.cong(Bk.Term, List<&2, Mg.Name>, enu_of, Bk.Term.Enu{ks}, Bk.Term.Enu{js}, e)
 
 def go(
-  n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +j: U32, +js: List<&2, Mg.Name>, +pj: Mg.Labs<St.Ctx.N(c), w, S.Ref.at(j), js>, -x: Cv.Sub, -W: Bool, o: Look<c, w, m, x, W, js>
+  n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +j: U32, +hx: {S.Ref.is(j, S.K.ENU()) == True{} : Bool}, +js: List<&2, Mg.Name>, +pj: St.Is(c, w, j, Bk.Term.Enu{js}), -x: Cv.Sub, -W: Bool, o: Look<c, w, m, x, W, js>
 ) -> St.Said<c, w, m, Cv.Sub.go(n, x, j), {W == True{} : Bool}>:
   match n o:
     case 0n Look.at{+k, +rest, +ks, +e, +p, +h}:
@@ -131,8 +130,8 @@ def go(
     case 1n++p Look.at{+k, +rest, +ks, +e, +q, +h}:
       %Equal.sym(Cv.Sub, x, Cv.Sub{0n, St.st(m), k, rest}, e) : St.Said<c, w, m, Cv.Sub.go(1n+p, _, j), {W == True{} : Bool}>
       go_at(c, w, m, Cv.Sub.next(S.Labels.has(St.st(m), j, k), rest), W, js, {W == True{} : Bool}, z => Cv.Sub.go(p, z, j),
-        look_next(c, w, m, rest, Mg.Names.get(St.Ctx.N(c), k), ks, q, W, js, h, S.Labels.has(St.st(m), j, k), La.has_go(S.Steps.of(j), c, w, m, ok, j, k, js, pj)),
-        w2 => m2 => ok2 => la2 => o2 => go(p, c, w2, m2, ok2, j, js, La.labs_later(c, w, m, w2, m2, la2, S.Ref.at(j), js, pj), Cv.Sub.next(S.Labels.has(St.st(m), j, k), rest), W, o2))
+        look_next(c, w, m, rest, Mg.Names.get(St.Ctx.N(c), k), ks, q, W, js, h, S.Labels.has(St.st(m), j, k), Sl.labels_has(c, w, m, ok, j, k, js, pj, hx)),
+        w2 => m2 => ok2 => la2 => o2 => go(p, c, w2, m2, ok2, j, hx, js, Sl.is_later(c, w, m, w2, m2, la2, j, Bk.Term.Enu{js}, pj), Cv.Sub.next(S.Labels.has(St.st(m), j, k), rest), W, o2))
     case 1n+p Look.no{+e}:
       %Equal.sym(Cv.Sub, x, Cv.Sub{1n, St.st(m), 0, 0}, e) : St.Said<c, w, m, Cv.Sub.go(1n+p, _, j), {W == True{} : Bool}>
       St.Said{w, m, False{}, {==}, ok, Sl.later_refl(w, m), St.If.no{{==}}}
@@ -141,8 +140,8 @@ def go(
       St.Said{w, m, True{}, {==}, ok, Sl.later_refl(w, m), St.If.yes{h}}
 
 # whether each label of ks is one of js
-def enum_fits(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +j: U32, +ks: List<&2, Mg.Name>, +js: List<&2, Mg.Name>, pt: Mg.ViewL<St.Ctx.N(c), w, t, Bk.Term.Enu{ks}>, +pj: Mg.Labs<St.Ctx.N(c), w, S.Ref.at(j), js>) -> St.Said<c, w, m, Cv.Enum.fits(St.st(m), t, j), {Th.Names.within(ks, js) == True{} : Bool}>:
+def enum_fits(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +j: U32, +hx: {S.Ref.is(j, S.K.ENU()) == True{} : Bool}, +ks: List<&2, Mg.Name>, +js: List<&2, Mg.Name>, pt: Mg.ViewL<St.Ctx.N(c), w, t, Bk.Term.Enu{ks}>, +pj: St.Is(c, w, j, Bk.Term.Enu{js})) -> St.Said<c, w, m, Cv.Enum.fits(St.st(m), t, j), {Th.Names.within(ks, js) == True{} : Bool}>:
   match pt:
     case Mg.ViewL{+ls, +cl, +p, +eq}:
-      go(S.Steps.of(t), c, w, m, ok, j, js, pj, Cv.Sub.if(Bool.pick(Nat, U32.is_zero(S.Ref.at(t)), 2n, 0n), St.st(m), t), Th.Names.within(ks, js),
+      go(S.Steps.of(t), c, w, m, ok, j, hx, js, pj, Cv.Sub.if(Bool.pick(Nat, U32.is_zero(S.Ref.at(t)), 2n, 0n), St.st(m), t), Th.Names.within(ks, js),
         look(c, w, m, ok, t, ks, (%enu_eq(ls, ks, Equal.sym(Bk.Term, Bk.Term.Enu{ks}, Bk.Term.Enu{ls}, eq)) : Mg.Labs<St.Ctx.N(c), w, S.Ref.at(t), _>; p), Th.Names.within(ks, js), js, St.May.yes{{==}}))
