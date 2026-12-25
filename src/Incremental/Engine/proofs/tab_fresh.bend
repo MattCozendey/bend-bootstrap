@@ -86,8 +86,7 @@ def made.same(+f: Nat, +s: Nt.Side, +k: List<&2, Word(8n)>, +h: Op.Ops(), +n: Op
 
 # FACT: and the same functions that start the program
 def start.same(+f: Nat, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bd.Start.funs(Held(f, Op.run(h, n))) == Bd.Start.funs(Op.Fresh(f, ds)) : List<&2, Nt.Fun>}:
-  Kn.start.same(f, Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds)), sig.same(h, n, ds, e, Pg.Program.name.main()),
-    ifs.all(Bd.Scope.names(Bd.Scope.of([Pg.Program.name.main()], Ag.Ifs(Op.run(h, n)))), h, n, ds, e))
+  Kn.start.same(f, Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds)), sig.same(h, n, ds, e, Pg.Program.name.main()))
 
 # Fuel and runtime
 # ----------------
