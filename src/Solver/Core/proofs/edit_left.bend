@@ -350,25 +350,34 @@ def settle(n: Nat, +m: Nat, +x: E.Left, -Q: (Bk.Def -> Data), e: Sp.Every(Bk.Def
 # The end of all looks
 # --------------------
 
-def Start(+ds: Defs(), +n: R.Name()) -> E.Left:
-  E.Left.go(ds, E.Left{Nil{}, Y.Marks.put(n, Nm.Trie.empty{})})
+def Start(+ds: Defs(), +g: Gone()) -> E.Left:
+  E.Left.go(ds, E.Left{Nil{}, g})
 
-# the names that went from ds with n
-def Went(+ds: Defs(), +n: R.Name()) -> Gone():
-  E.Left.gone(E.Left.of(ds, n))
+# the names that went from ds with the names g
+def Out(+ds: Defs(), +g: Gone()) -> Gone():
+  E.Left.gone(E.Left.from(ds, g))
 
-def went_n(+ds: Defs(), +n: R.Name()) -> In(Went(ds, n), n):
-  more_in(Len(ds), Len(ds), Start(ds, n), n, go_in(ds, Nil{}, Y.Marks.put(n, Nm.Trie.empty{}), n, in_new(n, Nm.Trie.empty{})))
+def out_has(+ds: Defs(), +g: Gone(), +k: R.Name(), h: In(g, k)) -> In(Out(ds, g), k):
+  more_in(Len(ds), Len(ds), Start(ds, g), k, go_in(ds, Nil{}, g, k, h))
 
 # each def of ds went, or it names no def that went
-def settled(+ds: Defs(), +n: R.Name()) -> Sp.Every(Bk.Def, ds, d => Stay<Went(ds, n), d, Clean(Went(ds, n), d)>):
-  +g = Y.Marks.put(n, Nm.Trie.empty{})
+def out_settled(+ds: Defs(), +g: Gone()) -> Sp.Every(Bk.Def, ds, d => Stay<Out(ds, g), d, Clean(Out(ds, g), d)>):
   +l = Len(ds)
   +x = E.Left.go(ds, E.Left{Nil{}, g})
   all_flat(ds, l, l, x, d => Clean(E.Left.gone(E.Left.more(l, l, x)), d),
     left_of(Sp.Every(Bk.Def, ds, d => Stay<E.Left.gone(x), d, Stay<E.Left.gone(E.Left.more(l, l, x)), d, Clean(E.Left.gone(E.Left.more(l, l, x)), d)>>), Unit,
       go_cover(ds, Nil{}, g, d => Stay<E.Left.gone(E.Left.more(l, l, x)), d, Clean(E.Left.gone(E.Left.more(l, l, x)), d)>,
         settle(l, l, x, d => Clean(E.Left.gone(E.Left.more(l, l, x)), d), more_clean(l, l, x, fewer(ds, g), le_refl(l), look(ds, g))))))
+
+# the names that went from ds with n
+def Went(+ds: Defs(), +n: R.Name()) -> Gone():
+  E.Left.gone(E.Left.of(ds, n))
+
+def went_n(+ds: Defs(), +n: R.Name()) -> In(Went(ds, n), n):
+  out_has(ds, Y.Marks.put(n, Nm.Trie.empty{}), n, in_new(n, Nm.Trie.empty{}))
+
+def settled(+ds: Defs(), +n: R.Name()) -> Sp.Every(Bk.Def, ds, d => Stay<Went(ds, n), d, Clean(Went(ds, n), d)>):
+  out_settled(ds, Y.Marks.put(n, Nm.Trie.empty{}))
 
 # Names that nothing that went is among
 # -------------------------------------
@@ -461,7 +470,9 @@ def kept_apart(-ks: R.Names(), -y: E.Left, k: Kept<ks, y>) -> R.Apart(ks, E.Left
     case Kept{a, _}:
       a
 
-# when ks holds all that its defs name, and not n, no name of ks goes with n
+# when ks holds all that its defs name, and no name of g, no name of ks goes with g
+def out_apart(+ds: Defs(), +g: Gone(), +ks: R.Names(), a: R.Apart(ks, g), s: Sp.Every(Bk.Def, ds, d => Safe(ks, d))) -> R.Apart(ks, Out(ds, g)):
+  kept_apart(ks, E.Left.from(ds, g), more_kept(Len(ds), Len(ds), Start(ds, g), ks, go_kept(ds, Nil{}, g, ks, a, s, Unit{})))
+
 def went_apart(+ds: Defs(), +n: R.Name(), +ks: R.Names(), hn: {Th.Names.has(ks, n) == False{} : Bool}, s: Sp.Every(Bk.Def, ds, d => Safe(ks, d))) -> R.Apart(ks, Went(ds, n)):
-  kept_apart(ks, E.Left.of(ds, n),
-    more_kept(Len(ds), Len(ds), Start(ds, n), ks, go_kept(ds, Nil{}, Y.Marks.put(n, Nm.Trie.empty{}), ks, apart_put(ks, n, Nm.Trie.empty{}, apart_empty(ks), hn), s, Unit{})))
+  out_apart(ds, Y.Marks.put(n, Nm.Trie.empty{}), ks, apart_put(ks, n, Nm.Trie.empty{}, apart_empty(ks), hn), s)
