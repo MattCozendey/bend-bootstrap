@@ -13,6 +13,7 @@ namespace Sound
 
 vals defTypedV := cl "Def.Typed" [(Q0, Var 0), (Q0, Var 1)]
 vals sigmaV := cl "Sigma" [(Q0, Lab "Q1"), (Q0, Lab "Q1"), (Q0, Var 0), (Q0, Var 1)]
+vals goodV := cl "Good" [(Q0, Var 0), (Q0, Var 1)]
 reds! def_good ["Def.is__live", "Sigma"] := [("all", cl "Def.Good" [(Q1, Var 0), (Q1, Var 1), (Q1, ctor "Def" [Var 2, Var 3, Var 4, Var 5])])]
 reds! defs_good ["Def.Good", "Sigma"] := each Forms.list fun t => cl "Defs.Good" [(Q1, Var 10), (Q1, Var 11), (Q1, t)]
 reds! distinct ["List.get", "Book.index", "Def.name"] := [("all", cl "Defs.Distinct" [(Q1, Var 0)])]
@@ -98,5 +99,23 @@ theorem distinct_of (h : Val w (⟪"Defs.Distinct" Q1 (mk B (defsF nm ds))⟫)) 
   have h : ⟪"Book.index" Q1 (mk B (defsF nm ds)) Q2 ⟪"Def.name" Q1 (mk B (defF nm d))⟫⟫ = mk B (Form.maybe Form.nat (some i)) := h
   rw [n, index_q] at h
   exact maybe_inj nat_inj' (plain_eq (plain_maybe fun _ => plain_nat) (plain_maybe fun _ => plain_nat) h)
+
+
+-- Good<ds, i>, what the law of one def gives
+theorem good_of (h : Val w (⟪"Good" Q0 (mk B (defsF nm ds)) Q0 (mk B (Form.nat i))⟫)) :
+    ∃ d, ds[i]? = some d ∧ DefGood ds i d ∧ Book.index (Book.of ds) d.k = some i := by
+  have g0 := (goodV.iff (l := [mk B (defsF nm ds), mk B (Form.nat i)])).1 h
+  rcases arms_cons.1 g0 with ⟨_, rfl, s0⟩ | g0
+  · obtain ⟨d, _, rfl, s1⟩ := (fields_def nm).1 s0
+    obtain ⟨_, rfl, e1, s2⟩ := fields_eql.1 s1
+    obtain ⟨g, _, rfl, hg, s3⟩ := fields_val.1 s2
+    obtain ⟨_, rfl, e2, s4⟩ := fields_eql.1 s3
+    have n : ⟪"Def.name" Q1 (mk B (defF nm d))⟫ = mk B (nameF nm d.k) :=
+      def_name.all (mk B (nameF nm d.k)) (mk B (termF nm d.T)) (mk B (termF nm d.v)) (mk B (Form.bool d.o))
+    have e2 : ⟪"Book.index" Q1 (mk B (defsF nm ds)) Q2 ⟪"Def.name" Q1 (mk B (defF nm d))⟫⟫ = mk B (Form.maybe Form.nat (some i)) := e2
+    rw [n, index_q] at e2
+    exact ⟨d, md nm ((list_get_q nm (B := B) (A := mk B (Ref "Def")) (ds := ds) (i := i)).symm.trans e1), def_good_of nm hg,
+      maybe_inj nat_inj' (plain_eq (plain_maybe fun _ => plain_nat) (plain_maybe fun _ => plain_nat) e2)⟩
+  · exact (arms_nil.1 g0).elim
 
 end Sound

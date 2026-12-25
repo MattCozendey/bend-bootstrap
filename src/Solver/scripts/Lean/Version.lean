@@ -85,6 +85,18 @@ def «theoryVersion.Defs.Distinct» : Def :=
     (Term.Lam Quan.Q1 (Term.All Quan.Q2 (Term.Ref "Nat") (Term.All Quan.Q2 (Term.Ref "Def") (Term.All Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.get") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.Var 2)) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Def"))) (Term.Eql (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Book.index") (Term.Var 3)) (Term.App Quan.Q1 (Term.Ref "Def.name") (Term.Var 1))) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 2) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Nat"))))))),
     false⟩
 
+def «theoryVersion.Good» : Def :=
+  ⟨"Good",
+    (Term.All Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.All Quan.Q0 (Term.Ref "Nat") (Term.Typ (Term.Lab "Q1")))),
+    (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Sig Quan.Q1 (Term.Enu ["Good"]) (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Good.arms") (Term.Var 2)) (Term.Var 1)) (Term.Var 0))))),
+    false⟩
+
+def «theoryVersion.Good.arms» : Def :=
+  ⟨"Good.arms",
+    (Term.All Quan.Q0 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.All Quan.Q0 (Term.Ref "Nat") (Term.All Quan.Q1 (Term.Enu ["Good"]) (Term.Typ (Term.Lab "Q1"))))),
+    (Term.Lam Quan.Q0 (Term.Lam Quan.Q0 (Term.Mat "Good" (Term.Sig Quan.Q1 (Term.Ref "Def") (Term.Sig Quan.Q1 (Term.Eql (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "List.get") (Term.Lab "Q2")) (Term.Ref "Def")) (Term.Var 2)) (Term.Var 1)) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 0) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Def"))) (Term.Sig Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.App Quan.Q1 (Term.Ref "Def.Good") (Term.Var 3)) (Term.Var 2)) (Term.Var 1)) (Term.Sig Quan.Q1 (Term.Eql (Term.App Quan.Q2 (Term.App Quan.Q1 (Term.Ref "Book.index") (Term.Var 4)) (Term.App Quan.Q1 (Term.Ref "Def.name") (Term.Var 2))) (Term.Tup Quan.Q1 (Term.Lab "Some") (Term.Tup Quan.Q1 (Term.Var 3) (Term.Lab "()"))) (Term.App Quan.Q0 (Term.App Quan.Q0 (Term.Ref "Maybe") (Term.Lab "Q2")) (Term.Ref "Nat"))) (Term.Enu ["()"]))))) Term.Efq))),
+    false⟩
+
 def «theoryVersion.List» : Def :=
   ⟨"List",
     (Term.All Quan.Q0 (Term.Enu ["Q0", "Q1", "Q2"]) (Term.All Quan.Q0 (Term.Typ (Term.Var 0)) (Term.Typ (Term.Var 1)))),
@@ -1111,6 +1123,8 @@ def theoryVersion : List Def :=
    «theoryVersion.Cmp.is__lt»,
    «theoryVersion.Def.name»,
    «theoryVersion.Defs.Distinct»,
+   «theoryVersion.Good»,
+   «theoryVersion.Good.arms»,
    «theoryVersion.List»,
    «theoryVersion.List.arms»,
    «theoryVersion.List.get»,

@@ -59,16 +59,14 @@ theorem good_book {ds : List Def} (h : ∀ (n : Nat) (d : Def), ds[n]? = some d 
     have e2 : ds.find? (·.k == k) = some d := e2
     exact find_index e1 e2
 
-theorem goods_sound [Code B] (h : _root_.Has B p (defsGoodT ds)) : Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) := by
-  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
-  obtain ⟨v, h⟩ := Has.val h
+theorem defs_good_book [Code B] (nm : Naming) [Quans nm] (hn : ∀ s ∈ defsNames ds, nm.to s = utf s) (h : Val v (mk B (defsGoodT ds))) :
+    Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) := by
   unfold defsGoodT at h
   rw [← defsF_utf nm hn] at h
   exact good_book fun n d e => by have := defs_good_of nm (i := 0) h n d e; rwa [Nat.zero_add] at this
 
-theorem distinct_sound [Code B] (h : _root_.Has B p (distinctT ds)) : (ds.map (·.k)).Nodup := by
-  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
-  obtain ⟨v, h⟩ := Has.val h
+theorem distinct_nodup [Code B] (nm : Naming) (hn : ∀ s ∈ defsNames ds, nm.to s = utf s) (h : Val v (mk B (distinctT ds))) :
+    (ds.map (·.k)).Nodup := by
   unfold distinctT at h
   rw [← defsF_utf nm hn] at h
   rw [List.Nodup, List.pairwise_iff_getElem]
@@ -79,6 +77,41 @@ theorem distinct_sound [Code B] (h : _root_.Has B p (distinctT ds)) : (ds.map (�
   simp only [List.getElem_map] at e
   rw [e, e2] at e1
   simp at e1; omega
+
+theorem goods_sound [Code B] (h : _root_.Has B p (defsGoodT ds)) : Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) := by
+  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
+  obtain ⟨v, h⟩ := Has.val h
+  exact defs_good_book nm hn h
+
+theorem distinct_sound [Code B] (h : _root_.Has B p (distinctT ds)) : (ds.map (·.k)).Nodup := by
+  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
+  obtain ⟨v, h⟩ := Has.val h
+  exact distinct_nodup nm hn h
+
+-- what Law.Book and Law.Def of src/Solver/Core/laws.bend give
+def bookT (ds : List Def) : Term := cl "Sigma" [(Q0, Lab "Q1"), (Q0, Lab "Q1"), (Q0, defsGoodT ds), (Q0, Lam Q0 (distinctT ds))]
+def goodT (ds : List Def) (i : Nat) : Term := cl "Good" [(Q0, Form.defs ds), (Q0, Form.nat i)]
+
+theorem book_sound [Code B] (h : _root_.Has B p (bookT ds)) :
+    (ds.map (·.k)).Nodup ∧ Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) := by
+  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
+  obtain ⟨v, h⟩ := Has.val h
+  have c s : sub s (distinctT ds) = distinctT ds := by
+    have d : sub s (Form.defs ds) = Form.defs ds := by rw [← defsF_utf nm hn]; exact (plain_defs nm).sub
+    simp only [distinctT, Sound.cl, spine, sub, d]
+  have e : den [] (Lam Q0 (distinctT ds)) = mk B (Lam Q0 (distinctT ds)) := by rw [den_eq, sub, c]
+  have e : mk B (bookT ds) = ⟪"Sigma" Q0 (mk B (Lab "Q1")) Q0 (mk B (Lab "Q1")) Q0 (mk B (defsGoodT ds)) Q0 (den [] (Lam Q0 (distinctT ds)))⟫ := by
+    rw [e]; rfl
+  obtain ⟨a, b, ha, hb⟩ := val_sigma (h.to e)
+  exact ⟨distinct_nodup nm hn (hb.to (by rw [den_eq, c])), defs_good_book nm hn ha⟩
+
+theorem good_sound [Code B] (h : _root_.Has B p (goodT ds i)) :
+    ∃ d, ds[i]? = some d ∧ DefGood ds i d ∧ Book.index (Book.of ds) d.k = some i := by
+  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
+  obtain ⟨v, h⟩ := Has.val h
+  unfold goodT at h
+  rw [← defsF_utf nm hn] at h
+  exact good_of nm h
 
 -- Proven
 -- ------
@@ -131,3 +164,5 @@ theorem proven_is_well_typed (h : ∀ d ∈ theoryVersion, d ∈ solverVersion) 
 #print axioms proven_is_well_typed
 #print axioms Sound.goods_sound
 #print axioms Sound.distinct_sound
+#print axioms Sound.book_sound
+#print axioms Sound.good_sound
