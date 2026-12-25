@@ -230,7 +230,7 @@ def live_mark.go(-c: St.Ctx, -w: Mg.Rows, +m: St.M, -r: L.Lived, -Q: Data, -P: D
 
 def live_mark(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +v: U32, +V: Bk.Term, +i: Nat,
-  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool}, -P: Data, p: St.May<m, P>
+  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: St.Placed(St.Ctx.ds(c), self, i), -P: Data, p: St.May<m, P>
 ) -> Checked<c, C.Live.mark(L.Live.of(St.st(m), Ar.arr(U32, us), self, v)), Ar.Both<P, {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool}>>:
   live_mark.go(c, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool}, P, p,
     Ll.live(c, w, m, ok, hc, us, fu, self, v, V, i, pv, cv, ps))
@@ -251,7 +251,7 @@ def def_true(-s: S.St, -us: Array<U32>, -self: U32, -t: U32, -v: U32) -> {C.Type
 # the answer of the check, and what goes on after it. R: what held before
 def body_go(
   b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +v: U32, +V: Bk.Term, +i: Nat,
-  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool},
+  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: St.Placed(St.Ctx.ds(c), self, i),
   -R: Data, r: St.May<m, R>, -Q: Data, q: St.If<b, St.May<m, Q>>
 ) -> Checked<c, C.Body.mark(b, St.st(m), Ar.arr(U32, us), self, v), Ar.Both<Ar.Both<R, Q>, Live(c, i, V)>>:
   match b q:
@@ -268,7 +268,7 @@ def ext_of(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, l: St.Later<w, m, w2,
 
 def body_next(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, hc: Su.Checks(c), +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +v: U32, +V: Bk.Term, +i: Nat,
-  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool},
+  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: St.Placed(St.Ctx.ds(c), self, i),
   -R: Data, r: St.May<m, R>, -Q: Data, -z: S.St & Bool, q: St.Said<c, w, m, z, Q>
 ) -> Checked<c, C.Body.next(z, Ar.arr(U32, us), self, v), Ar.Both<Ar.Both<R, Q>, Live(c, i, V)>>:
   match q:
@@ -286,7 +286,7 @@ def Body(-c: St.Ctx, -T: Bk.Term, -V: Bk.Term) -> Data:
 def type_go(
   b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32,
   +t: U32, +T: Bk.Term, +v: U32, +V: Bk.Term, +i: Nat,
-  pt: St.Is(c, w, t, T), ct: {St.Closed(T) == True{} : Bool}, +pv: St.Is(c, w, v, V), +cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool},
+  pt: St.Is(c, w, t, T), ct: {St.Closed(T) == True{} : Bool}, +pv: St.Is(c, w, v, V), +cv: {St.Closed(V) == True{} : Bool}, ps: St.Placed(St.Ctx.ds(c), self, i),
   q: St.If<b, St.May<m, Typing(c, T)>>
 ) -> Checked<c, C.Type.mark(b, St.st(m), Ar.arr(U32, us), self, t, v), Ar.Both<Ar.Both<Typing(c, T), Body(c, T, V)>, Live(c, i, V)>>:
   match b q:
@@ -300,7 +300,7 @@ def type_go(
 def type_next(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +hc: Su.Checks(c), ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32,
   +t: U32, +T: Bk.Term, +v: U32, +V: Bk.Term, +i: Nat,
-  pt: St.Is(c, w, t, T), ct: {St.Closed(T) == True{} : Bool}, pv: St.Is(c, w, v, V), +cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool},
+  pt: St.Is(c, w, t, T), ct: {St.Closed(T) == True{} : Bool}, pv: St.Is(c, w, v, V), +cv: {St.Closed(V) == True{} : Bool}, ps: St.Placed(St.Ctx.ds(c), self, i),
   -z: S.St & Bool, q: St.Said<c, w, m, z, Typing(c, T)>
 ) -> Checked<c, C.Type.next(z, Ar.arr(U32, us), self, t, v), Ar.Both<Ar.Both<Typing(c, T), Body(c, T, V)>, Live(c, i, V)>>:
   match q:
@@ -324,7 +324,7 @@ def def_go(
   fresh: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32,
   +t: U32, +T: Bk.Term, +v: U32, +V: Bk.Term, +i: Nat,
   +pt: St.Is(c, St.Ctx.w0(c), t, T), +ct: {St.Closed(T) == True{} : Bool}, pv: St.Is(c, St.Ctx.w0(c), v, V), +cv: {St.Closed(V) == True{} : Bool},
-  ps: {fresh == True{} : Bool} -> {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool}
+  ps: {fresh == True{} : Bool} -> St.Placed(St.Ctx.ds(c), self, i)
 ) -> Checked<c, C.Def.mark(fresh, St.st(m), Ar.arr(U32, us), self, t, v), Ar.Both<Ar.Both<Typing(c, T), Body(c, T, V)>, Live(c, i, V)>>:
   match fresh:
     case False{}:
@@ -338,7 +338,7 @@ def def_go(
 
 # the def that has the place self in the book is good
 type Told<-c: St.Ctx, -self: U32> is Data:
-  Told{i: Nat, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool}, g: Good<St.Ctx.ds(c), i>}
+  Told{i: Nat, ps: St.Placed(St.Ctx.ds(c), self, i), g: Good<St.Ctx.ds(c), i>}
 
 def marks_map(-m: St.M, -b: U32, -P: Data, -Q: Data, f: P -> Q, q: Marks<m, b, P>) -> Marks<m, b, Q>:
   match q:
@@ -376,7 +376,7 @@ def no_place(+self: U32, z: Bool, e: {U32.is_zero(self) == z : Bool}) -> {Bool.a
     case False{}:
       no_place.go(self, U32.is_eq(0, self), {==}, e)
 
-def told(-c: St.Ctx, +i: Nat, -k: Mg.Name, +T: Bk.Term, +V: Bk.Term, +o: Bool, -self: U32, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool},
+def told(-c: St.Ctx, +i: Nat, -k: Mg.Name, +T: Bk.Term, +V: Bk.Term, +o: Bool, -self: U32, ps: St.Placed(St.Ctx.ds(c), self, i),
   at: {List.get(&2, Bk.Def, St.Ctx.ds(c), i) == Some{Bk.Def{k, T, V, o}} : Maybe<&2, Bk.Def>}, fi: {Lv.Book.index(St.Ctx.ds(c), k) == Some{i} : Maybe<&2, Nat>},
   ec: {Th.Term.is_closed(V, 0n) == True{} : Bool}, h: Ar.Both<Ar.Both<Typing(c, T), Body(c, T, V)>, Live(c, i, V)>
 ) -> Told<c, self>:
@@ -399,14 +399,14 @@ def Def.b(x: S.Def) -> U32:
     case S.Def{_, _, b, _}:
       b
 
-def place_here(-c: St.Ctx, +i: U32, +self: U32, -j: Nat, h: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == True{} : Bool}, p: {St.Placed(St.Ctx.ds(c), i, j) == True{} : Bool}) -> {St.Placed(St.Ctx.ds(c), self, j) == True{} : Bool}:
-  %Q.eq.of(i, self, K.and.l(U32.is_eq(i, self), Bool.not(U32.is_zero(self)), h)) : {St.Placed(St.Ctx.ds(c), _, j) == True{} : Bool}
+def place_here(-c: St.Ctx, +i: U32, +self: U32, -j: Nat, h: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == True{} : Bool}, p: St.Placed(St.Ctx.ds(c), i, j)) -> St.Placed(St.Ctx.ds(c), self, j):
+  %Q.eq.of(i, self, K.and.l(U32.is_eq(i, self), Bool.not(U32.is_zero(self)), h)) : St.Placed(St.Ctx.ds(c), _, j)
   p
 
 def def_some(
   y: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32,
   -k: Mg.Name, +pi: U32, +t: U32, +T: Bk.Term, +b: U32, +v: Bk.Term, +op: Bool, +j: Nat, ey: {Bool.and(U32.is_eq(pi, self), Bool.not(U32.is_zero(self))) == y : Bool},
-  pl: {St.Placed(St.Ctx.ds(c), pi, j) == True{} : Bool},
+  pl: St.Placed(St.Ctx.ds(c), pi, j),
   +at: {List.get(&2, Bk.Def, St.Ctx.ds(c), j) == Some{Bk.Def{k, T, v, op}} : Maybe<&2, Bk.Def>}, +fi: {Lv.Book.index(St.Ctx.ds(c), k) == Some{j} : Maybe<&2, Nat>},
   +pt: St.Is(c, St.Ctx.w0(c), t, T), +ct: {St.Closed(T) == True{} : Bool}, pb: St.Is(c, St.Ctx.w0(c), b, v), +cv: {St.Closed(v) == True{} : Bool}
 ) -> Checked<c, C.Def.mark(y, St.st(m), Ar.arr(U32, us), self, t, b), Told<c, self>>:
