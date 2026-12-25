@@ -1215,7 +1215,7 @@ def Fun.near.put() -> Nt.Fun:
   +a = L(0n)
   Def(Sl.Rt.near.put(), 3n, If1(Nt.Test.arr{}, a, Nt.Ins.let{Exp.wrap(L(1n), Sl.Exp.count(a)), Tree.set()},
     Tree.sized(a, 3n, Nt.Ins.call{Sl.Rt.tree.at(), [a, L(3n), Exp.wrap(L(1n), L(3n))], If1(Nt.Test.none{}, L(4n), Ret(Nt.Wd.none{}),
-      Go(Sl.Rt.tree.put(), [a, L(3n), L(2n), Exp.wrap(L(1n), L(3n))]))})))
+      Go(Rt.tree.down(), [a, L(3n), Exp.wrap(L(1n), L(3n)), L(2n), W(Nt.Wd.nil{})]))})))
 
 # a flat array that has the element i gets one version more, when it can hold v
 def Fun.tree.down() -> Nt.Fun:

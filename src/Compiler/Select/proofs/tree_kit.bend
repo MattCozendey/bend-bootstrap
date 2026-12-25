@@ -61,6 +61,16 @@ def up.found(x: Ss.Fix) -> {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{Rt.Rt.tree.up()})
     case Ss.Fix{+y, _, _, +st, +ps}:
       Sf.nth.found(108n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.tree.up()}, Rt.Fun.tree.up(), {==}, {==}, {==})
 
+def near.at.found(x: Ss.Fix) -> {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{Sl.Rt.near.at()}) == Some{Rt.Fun.near.at()} : Maybe<&2, Nt.Fun>}:
+  match x:
+    case Ss.Fix{+y, _, _, +st, +ps}:
+      Sf.nth.found(109n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.near.at()}, Rt.Fun.near.at(), {==}, {==}, {==})
+
+def near.put.found(x: Ss.Fix) -> {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{Sl.Rt.near.put()}) == Some{Rt.Fun.near.put()} : Maybe<&2, Nt.Fun>}:
+  match x:
+    case Ss.Fix{+y, _, _, +st, +ps}:
+      Sf.nth.found(110n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.near.put()}, Rt.Fun.near.put(), {==}, {==}, {==})
+
 def Run(+x: Ss.Fix, +n: Nat, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here) -> Nt.Res:
   Nt.Ins.run(n, c, ls, Ss.Here.state(h), Ss.Fix.fs(x))
 

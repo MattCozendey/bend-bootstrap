@@ -89,7 +89,7 @@ def Args(+w: Nt.Wd, +n: Nt.Wd, +i: Nat, +u: Nt.Wd) -> List<&2, Nt.Wd>:
   [w, n, u, Tn.Wn(i)]
 
 def Room() -> Nat:
-  136n
+  144n
 
 def G(a: All, +c: Nt.Ins) -> Data:
   match a:

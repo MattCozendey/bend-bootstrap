@@ -661,15 +661,33 @@ def Val.wrap(n: Maybe<&2, Val>, v: Val, x: U32, f: Nat -> Nat -> Maybe<&2, Val>)
     case _:
       None{}
 
-# f on the U32s n and i. When n is no value, i goes to the size of the array v
-def Val.index(+v: Val, n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
+# f on the U32s n and i
+def Val.two_u32(n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
   match n i:
     case Val.u32{x} Val.u32{y}:
       Some{f(U32.to_nat(x), U32.to_nat(y))}
-    case Val.nil{} Val.u32{y}:
-      Some{Val.wrap(Val.size(v), v, y, f)}
     case _ _:
       None{}
+
+# whether the atom is no value: then an index goes to the size of its array
+def Atom.is_nil(a: Atom) -> Bool:
+  match a:
+    case Atom.imm{Val.nil{}}:
+      True{}
+    case _:
+      False{}
+
+# f on the U32s n and i of the array v, or on the size of v and i when near is True
+def Val.index(near: Bool, +v: Val, n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
+  match near:
+    case False{}:
+      Val.two_u32(n, i, f)
+    case True{}:
+      match i:
+        case Val.u32{y}:
+          Some{Val.wrap(Val.size(v), v, y, f)}
+        case _:
+          None{}
 
 # Values as what they are
 # -----------------------
@@ -1062,10 +1080,10 @@ def State.step.of(+bs: List<&2, Block>, s: State) -> Step:
           Step.with2(Atom.val(e, a), Atom.val(e, b), x => y => Step.test(Rel.run(r, x, y), h, m, e, fs))
         case Code.len{a, h, m}:
           Step.with(Atom.val(e, a), v => Step.found(Val.size(v), h, m, e, fs))
-        case Code.at{a, n, i, h, m}:
-          Step.with(Atom.val(e, a), +v => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.index(v, y, z, n0 => i0 => Val.look(v, n0, i0)), h, m, e, fs)))
-        case Code.put{a, n, i, x, h, m}:
-          Step.with2(Atom.val(e, a), Atom.val(e, x), +v => w => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.index(v, y, z, n0 => i0 => Val.write(v, n0, i0, w)), h, m, e, fs)))
+        case Code.at{a, +n, i, h, m}:
+          Step.with(Atom.val(e, a), +v => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.index(Atom.is_nil(n), v, y, z, n0 => i0 => Val.look(v, n0, i0)), h, m, e, fs)))
+        case Code.put{a, +n, i, x, h, m}:
+          Step.with2(Atom.val(e, a), Atom.val(e, x), +v => w => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.index(Atom.is_nil(n), v, y, z, n0 => i0 => Val.write(v, n0, i0, w)), h, m, e, fs)))
         case Code.ret{a}:
           Step.with(Atom.val(e, a), v => Step.ret(bs, v, fs))
         case Code.eval{a}:
@@ -1133,10 +1151,10 @@ def Split.room() -> Nat:
   32n
 
 # the words that the runtime may take for Code.put: a cell of 2 words for each half on the way down,
-# at most 31 of them, and one on the way back; the cell of a leaf, and 8 words for a new version of
-# a flat array
+# at most 31 of them, and one on the way back; the cell of a leaf, 8 words for a new version of
+# a flat array, and 8 for the old element
 def Put.room() -> Nat:
-  136n
+  144n
 
 # the words of the cell that the runtime may make for an element of a flat array
 def Row.room() -> Nat:
