@@ -19,6 +19,7 @@ import ./subst.bend as Su
 import ./eval.bend as El
 import ./conv_ask.bend as Ca
 import ./conv_run.bend as Cr
+import ./conv_fit.bend as Cf
 
 # The laws of conversion and fitting
 # ==================================
@@ -40,4 +41,4 @@ def fits(
   pu: St.Is(c, w, u, A), pt: St.Is(c, w, t, B), tu: Sl.Tight(A), tt: Sl.Tight(B),
   lu: St.May<m, {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}>, lt: St.May<m, {Mg.Term.below(B, U32.to_nat(l)) == True{} : Bool}>
 ) -> St.Said<c, w, m, Cv.Fits.of(St.st(m), l, u, t), TD.FitsD<St.Ctx.ds(c), A, B>>:
-  {==}
+  Cf.fits_of(c, w, m, ok, hc, ba, l, u, t, A, B, Ca.One{pu, tu, lu}, Ca.One{pt, tt, lt})
