@@ -234,7 +234,7 @@ def ask_freeze(-bs: List<&2, Word(8n)>, -c: C.Core, k: As.Asking<bs, c>) -> As.A
       As.Asking.dull{dull_freeze(c, k)}
     case As.Asking.idle{bad, k, e}:
       As.Asking.idle{bad, any_freeze(bad, c, k), e}
-    case As.Asking.good{x, er, k}:
+    case As.Asking.good{+x, er, k}:
       As.Asking.good{x, er, good_freeze(x, c, k)}
 
 # the core that a session begins with
