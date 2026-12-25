@@ -82,6 +82,20 @@ What "Done when" names is a proposal until the owner approves it as a check.
 6. **`rev` got slower:** 17% in bun and 29% in node against `main` before loops. `Rt.follow` of the collector, which lays the cells of a list side by side, takes 12% more instructions there. It helps `tree` and `deep` little or not at all.
 7. **A new profile of the compiler** after these, then flat tables for what is still slow. Arrays of plain numbers are ready for that.
 
+**What Bend guarantees and compiled programs do not use yet,** the largest measured gap first (the owner, 2026-12-25: use this everywhere, and aim at 100 times). A guarantee that only accepted books have needs a cheap test with a slow way behind it, as in point 2, since the laws of 2.5 cover all books.
+
+| Guarantee | What it allows | Gap | State |
+| --- | --- | --- | --- |
+| The type of a `Word` has its size | machine arithmetic for more than 32 bits | 17,737 instructions against 55, about 300 times | not started; few programs use such numbers today |
+| An array has one owner | writes in place, no log, no versions | a loop of one read and one write: 21 ns, 2.8 by hand, under 1 with no tests | in progress (points 1 and 2) |
+| Each function is pure and ends | several passes over a list become one loop | 1,038 instructions for each element against 65 by hand, 16 times | not started |
+| The number of rounds, or the arguments, are known | the loop is unrolled, with no record in memory | `kmeans` 203 to 21 ms | in progress (point 3) |
+| Two halves of a value have no owner in common | work on several cores with no locks, then SIMD and the GPU | the untrusted C gains 1.8 to 5.6 times on 4 threads; the rest is not measured | needs the owner: a target with threads changes what the laws trust |
+| Any value of quantity 1 has one owner | a cell is used again in place, less work for the collector | the runtime, mostly the collector, is 34 to 40% of a compile, so at most about 1.6 times | after point 2, with the same proof |
+| Types and proofs | no tests of what is known | at most 19.7% of the cycles of a compile | item 8 of the queue |
+
+Loops over plain numbers have little left: `mandelbrot` takes 553 ms and the untrusted C 446.
+
 **Arrays with pointers in them stay trees.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. A write in place would need a list of the arrays that were written. Plain numbers have no such problem.
 
 **How to measure a change of the compiler:**
