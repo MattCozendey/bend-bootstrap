@@ -2,6 +2,8 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/shared/wasm/num.bend as N
+import ../../../Compiler/shared/wasm/access.bend as A
 import ../../impl.bend as S
 import ../../spec.bend as D
 import ../../laws.bend as Old
@@ -111,6 +113,9 @@ def taken(x: V.Taken, -i: S.Instance, -world: World(), -parts: List<&2, V.Part>,
     case V.Taken{r, runs} Sp.And{a, b}:
       Sp.And{Sp.Tried.Of{en, ps, fs, b}, a}
 
+def run_new(+ks: Names(), +fails: List<&2, V.Failed>, +i: S.Instance, +world: World()) -> Sp.Run.Ok(i, world, V.Run.new(ks, fails, i, world)):
+  Sp.And{{==}, A.fits.u32(U32.from_nat(V.Part.size(V.Names.part(ks, i, world))))}
+
 def want(ks: Names(), +i: S.Instance, +world: World(), -parts: List<&2, V.Part>, +fails: List<&2, V.Failed>, +runs: List<&2, V.Run>, h: Sp.Tried.Of<i, world, parts, fails, runs>) ->
   Work.Ok(i, V.Work.want(ks, i, world, parts, fails, runs)):
   match ks h:
@@ -118,7 +123,7 @@ def want(ks: Names(), +i: S.Instance, +world: World(), -parts: List<&2, V.Part>,
       h
     case Con{+k, +rest} Sp.Tried.Of{en, ps, fs, rs}:
       taken(V.Runs.take(runs, Con{k, rest}, V.Run.new(Con{k, rest}, fails, i, world)), i, world, parts, fails, en, ps, fs,
-        take(runs, Con{k, rest}, V.Run.new(Con{k, rest}, fails, i, world), i, world, rs, {==}))
+        take(runs, Con{k, rest}, V.Run.new(Con{k, rest}, fails, i, world), i, world, rs, run_new(Con{k, rest}, fails, i, world)))
 
 def work_of(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, h: Sp.Tried.Ok(i, t)) -> Work.Ok(i, V.Work.of(t, i, names, qs, again)):
   match t h:
@@ -127,11 +132,13 @@ def work_of(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +qs: List<&2, S.Q
 
 def pay(r: V.Run, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, en: {names == Marked(i) : Nm.Trie<Bool>}, h: Sp.Tried.Ok(i, t), hr: Sp.Run.Ok(i, V.Tried.world(t), r)) ->
   Work.Ok(i, V.Work.pay(r, t, i, names, qs, again)):
-  match r:
-    case V.Run{+asked, p, big, 1n+left}:
-      Sp.And{h, hr}
-    case V.Run{+asked, +p, +big, 0n}:
-      work_of(V.Tried.run(asked, p, big, t, i, names), i, names, qs, again, run_ok(asked, p, big, t, i, names, en, hr, h))
+  match r hr:
+    case V.Run{+asked, p, big, 1n+(1n+left)} Sp.And{ep, fits}:
+      Sp.And{h, Sp.And{ep, N.fits.pred(32n, 1n+left, fits)}}
+    case V.Run{+asked, +p, +big, 1n} Sp.And{ep, _}:
+      work_of(V.Tried.run(asked, p, big, t, i, names), i, names, qs, again, run_ok(asked, p, big, t, i, names, en, ep, h))
+    case V.Run{+asked, +p, +big, 0n} Sp.And{ep, _}:
+      work_of(V.Tried.run(asked, p, big, t, i, names), i, names, qs, again, run_ok(asked, p, big, t, i, names, en, ep, h))
 
 def wait(t: V.Tried, -r: V.Run, -i: S.Instance, h: Sp.Tried.Ok(i, t), hr: Sp.Run.Ok(i, V.Tried.world(t), r)) -> Sp.Tried.Ok(i, V.Tried.wait(t, r)):
   match t h:

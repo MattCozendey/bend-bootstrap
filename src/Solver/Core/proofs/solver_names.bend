@@ -8,77 +8,10 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
-import ./solver_check.bend as Ck
 import ./solver_every.bend as E
 
 # The names in a term and in a book
 # =================================
-
-# A set, and the list of its names
-# --------------------------------
-
-def and_eq(-a: Bool, -b: Bool, -c: Bool, -d: Bool, e: {a == b : Bool}, f: {c == d : Bool}) -> {Bool.and(a, c) == Bool.and(b, d) : Bool}:
-  %e : {Bool.and(a, c) == Bool.and(_, d) : Bool}
-  %f : {Bool.and(a, c) == Bool.and(a, _) : Bool}
-  {==}
-
-def and_eq_three(a: Bool, -b: Bool, -c: Bool, -x: Bool, -y: Bool, -z: Bool, e: {x == a : Bool}, f: {y == b : Bool}, g: {z == c : Bool}) ->
-  {Bool.and(x, Bool.and(y, z)) == Bool.and(Bool.and(a, b), c) : Bool}:
-  match a:
-    case True{}:
-      and_eq(x, True{}, Bool.and(y, z), Bool.and(b, c), e, and_eq(y, b, z, c, f, g))
-    case False{}:
-      %Equal.sym(Bool, x, False{}, e) : {Bool.and(_, Bool.and(y, z)) == False{} : Bool}
-      {==}
-
-def closed_within(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>) -> {V.Term.closed(t, V.Marks.of(ks)) == Sl.Term.within(t, ks) : Bool}:
-  match t:
-    case Bk.Term.Ref{+k}:
-      Ck.marks(ks, k)
-    case Bk.Term.Ann{+t1, +t2}:
-      and_eq(V.Term.closed(t1, V.Marks.of(ks)), Sl.Term.within(t1, ks), V.Term.closed(t2, V.Marks.of(ks)), Sl.Term.within(t2, ks), closed_within(t1, ks), closed_within(t2, ks))
-    case Bk.Term.Let{q, +t1, +t2}:
-      and_eq(V.Term.closed(t1, V.Marks.of(ks)), Sl.Term.within(t1, ks), V.Term.closed(t2, V.Marks.of(ks)), Sl.Term.within(t2, ks), closed_within(t1, ks), closed_within(t2, ks))
-    case Bk.Term.Typ{+t1}:
-      closed_within(t1, ks)
-    case Bk.Term.Min{+t1, +t2}:
-      and_eq(V.Term.closed(t1, V.Marks.of(ks)), Sl.Term.within(t1, ks), V.Term.closed(t2, V.Marks.of(ks)), Sl.Term.within(t2, ks), closed_within(t1, ks), closed_within(t2, ks))
-    case Bk.Term.All{q, +t1, +t2}:
-      and_eq(V.Term.closed(t1, V.Marks.of(ks)), Sl.Term.within(t1, ks), V.Term.closed(t2, V.Marks.of(ks)), Sl.Term.within(t2, ks), closed_within(t1, ks), closed_within(t2, ks))
-    case Bk.Term.Lam{q, +t1}:
-      closed_within(t1, ks)
-    case Bk.Term.App{q, +t1, +t2}:
-      and_eq(V.Term.closed(t1, V.Marks.of(ks)), Sl.Term.within(t1, ks), V.Term.closed(t2, V.Marks.of(ks)), Sl.Term.within(t2, ks), closed_within(t1, ks), closed_within(t2, ks))
-    case Bk.Term.Sig{q, +t1, +t2}:
-      and_eq(V.Term.closed(t1, V.Marks.of(ks)), Sl.Term.within(t1, ks), V.Term.closed(t2, V.Marks.of(ks)), Sl.Term.within(t2, ks), closed_within(t1, ks), closed_within(t2, ks))
-    case Bk.Term.Tup{q, +t1, +t2}:
-      and_eq(V.Term.closed(t1, V.Marks.of(ks)), Sl.Term.within(t1, ks), V.Term.closed(t2, V.Marks.of(ks)), Sl.Term.within(t2, ks), closed_within(t1, ks), closed_within(t2, ks))
-    case Bk.Term.Prj{+t1}:
-      closed_within(t1, ks)
-    case Bk.Term.Mat{q, +t1, +t2}:
-      and_eq(V.Term.closed(t1, V.Marks.of(ks)), Sl.Term.within(t1, ks), V.Term.closed(t2, V.Marks.of(ks)), Sl.Term.within(t2, ks), closed_within(t1, ks), closed_within(t2, ks))
-    case Bk.Term.Eql{+t1, +t2, +t3}:
-      and_eq_three(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), Sl.Term.within(t3, ks), V.Term.closed(t1, V.Marks.of(ks)), V.Term.closed(t2, V.Marks.of(ks)), V.Term.closed(t3, V.Marks.of(ks)), closed_within(t1, ks), closed_within(t2, ks), closed_within(t3, ks))
-    case Bk.Term.Rwt{+t1, +t2, +t3}:
-      and_eq_three(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), Sl.Term.within(t3, ks), V.Term.closed(t1, V.Marks.of(ks)), V.Term.closed(t2, V.Marks.of(ks)), V.Term.closed(t3, V.Marks.of(ks)), closed_within(t1, ks), closed_within(t2, ks), closed_within(t3, ks))
-    case Bk.Term.Var{i}:
-      {==}
-    case Bk.Term.Enu{ns}:
-      {==}
-    case Bk.Term.Lab{n}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-
-def defs_closed(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> {V.Defs.closed(ds, V.Marks.of(ks)) == Sl.Defs.within(ds, ks) : Bool}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{k, +T, +v, o}, +rest}:
-      and_eq_three(Sl.Term.within(T, ks), Sl.Term.within(v, ks), Sl.Defs.within(rest, ks), V.Term.closed(T, V.Marks.of(ks)), V.Term.closed(v, V.Marks.of(ks)), V.Defs.closed(rest, V.Marks.of(ks)),
-        closed_within(T, ks), closed_within(v, ks), defs_closed(rest, ks))
 
 # A term within some names, that names k
 # --------------------------------------

@@ -40,7 +40,7 @@ type Failed is Data:
   Failed{asked: List<&2, List<&2, Word(8n)>>, last: Bool, all: List<&2, Sl.Hint>, hints: Nm.Trie<Sl.Hint>}
 
 # The part that the defs of the names asked rest on, which the core is to be asked about. big: with the largest sizes
-# of the core, since it gave up with less. left: how many units of fuel are to be paid before the last one
+# of the core, since it gave up with less. left: how many units of fuel are not paid, of which there is always one
 type Run is Data:
   Run{asked: List<&2, List<&2, Word(8n)>>, p: Part, big: Bool, left: Nat}
 
@@ -124,7 +124,7 @@ def World.given(open: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> Li
 type Misnamed is Data:
   Misnamed{twice: Bool, k: List<&2, Word(8n)>}
 
-# what a question asks. bad: it has such a name. open: there is no way yet to establish the tag. goals: that each def
+# what a question asks. bad: it names a def that is not there. open: there is no way yet to establish the tag. goals: that each def
 # of the names is proven, and nothing else
 type Ask is Data:
   Ask.bad{m: Misnamed}
@@ -210,13 +210,20 @@ def Name.bad(m: Maybe<&2, Bool>, k: List<&2, Word(8n)>, rest: Maybe<&2, Misnamed
     case None{}:
       Some{Misnamed{False{}, k}}
 
-# the first misnamed one of the question
+def Name.missing(m: Maybe<&2, Bool>, k: List<&2, Word(8n)>, rest: Maybe<&2, Misnamed>) -> Maybe<&2, Misnamed>:
+  match m:
+    case Some{_}:
+      rest
+    case None{}:
+      Some{Misnamed{False{}, k}}
+
+# the first one that the question names and that no def of the book has
 def Asked.bad(asked: List<&2, S.Asked>, +names: Nm.Trie<Bool>) -> Maybe<&2, Misnamed>:
   match asked:
     case Nil{}:
       None{}
     case Con{S.Asked{S.Position{+k, _}, _}, rest}:
-      Name.bad(Nm.Trie.get(Bool, k, names), k, Asked.bad(rest, names))
+      Name.missing(Nm.Trie.get(Bool, k, names), k, Asked.bad(rest, names))
 
 def Ask.rest(m: Maybe<&2, Misnamed>, +asked: List<&2, S.Asked>, rest: Contract.Tag) -> Ask:
   match m rest:
@@ -274,6 +281,24 @@ def Names.within(ks: List<&2, List<&2, Word(8n)>>, +open: List<&2, List<&2, Word
     case Con{k, rest}:
       Bool.and(Th.Names.has(open, k), Names.within(rest, open))
 
+def Name.twice(m: Maybe<&2, Bool>, k: List<&2, Word(8n)>, rest: Maybe<&2, Misnamed>) -> Maybe<&2, Misnamed>:
+  match m:
+    case Some{True{}}:
+      Some{Misnamed{True{}, k}}
+    case _:
+      rest
+
+# the first one of the names that two defs have
+def Names.twice(ks: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>) -> Maybe<&2, Misnamed>:
+  match ks:
+    case Nil{}:
+      None{}
+    case Con{+k, rest}:
+      Name.twice(Nm.Trie.get(Bool, k, names), k, Names.twice(rest, names))
+
+def Names.are_once(ks: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>) -> Bool:
+  Bool.not(Maybe.is_some(&2, Misnamed, Names.twice(ks, names)))
+
 # when the question asks for holes only: each hole is a goal, and nothing else is left
 def Goals.put(ok: Bool, i: S.Instance, rest: List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
   match ok:
@@ -296,6 +321,17 @@ def Hint.name(h: Sl.Hint) -> List<&2, Word(8n)>:
     case _:
       Nil{}
 
+# What the hint says, so that it is listed once: the first byte is 1 for a refusal, which a question that has one never
+# loses (Sl.Hint.Lasts)
+def Hint.key(h: Sl.Hint) -> List<&2, Word(8n)>:
+  match h:
+    case Sl.Hint.refused{_, k, b}:
+      Con{Sd.Byte.from_u32(1), Con{b, k}}
+    case Sl.Hint.gave_up{_, k, b}:
+      Con{Sd.Byte.from_u32(0), Con{b, k}}
+    case h:
+      Con{Sd.Byte.from_u32(0), Hint.name(h)}
+
 def Hint.put(seen: Bool, h: Sl.Hint, rest: List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
   match seen:
     case True{}:
@@ -303,22 +339,29 @@ def Hint.put(seen: Bool, h: Sl.Hint, rest: List<&2, Sl.Hint>) -> List<&2, Sl.Hin
     case False{}:
       Con{h, rest}
 
-# the hint, unless one that speaks of the same def is listed already
-def Hint.once(m: Maybe<&2, Sl.Hint>, +seen: Nm.Trie<Bool>, go: Nm.Trie<Bool> -> List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
+# the hints, without the ones that say what is said already
+def Hints.once(hs: List<&2, Sl.Hint>, +seen: Nm.Trie<Bool>) -> List<&2, Sl.Hint>:
+  match hs:
+    case Nil{}:
+      Nil{}
+    case Con{+h, rest}:
+      +k = Hint.key(h)
+      Hint.put(Y.Marks.has(k, seen), h, Hints.once(rest, Y.Marks.put(k, seen)))
+
+def Hint.cons(m: Maybe<&2, Sl.Hint>, rest: List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
   match m:
     case None{}:
-      go(seen)
-    case Some{+h}:
-      +k = Hint.name(h)
-      Hint.put(Y.Marks.has(k, seen), h, go(Y.Marks.put(k, seen)))
+      rest
+    case Some{h}:
+      Con{h, rest}
 
 # why the defs can not be proven
-def Hints.of(ks: List<&2, List<&2, Word(8n)>>, +fs: List<&2, Failed>, seen: Nm.Trie<Bool>) -> List<&2, Sl.Hint>:
+def Hints.of(ks: List<&2, List<&2, Word(8n)>>, +fs: List<&2, Failed>) -> List<&2, Sl.Hint>:
   match ks:
     case Nil{}:
       Nil{}
     case Con{k, rest}:
-      Hint.once(Fails.hint(fs, k), seen, s => Hints.of(rest, fs, s))
+      Hint.cons(Fails.hint(fs, k), Hints.of(rest, fs))
 
 def Names.same(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>) -> Bool:
   match a b:
@@ -344,17 +387,9 @@ def Fails.own(fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>) -> List<&
     case Con{Failed{asked, _, all, _}, rest}:
       Failed.if(Names.same(asked, ks), all, Fails.own(rest, ks))
 
-# the hints, and then what comes of the names that they do not speak of
-def Hints.then(hs: List<&2, Sl.Hint>, seen: Nm.Trie<Bool>, go: Nm.Trie<Bool> -> List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
-  match hs:
-    case Nil{}:
-      go(seen)
-    case Con{+h, rest}:
-      Con{h, Hints.then(rest, Y.Marks.put(Hint.name(h), seen), go)}
-
-# what is known of why these defs are not all proven
+# what the failures say of why these defs are not all proven
 def Fails.hints(+fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>) -> List<&2, Sl.Hint>:
-  Hints.then(Fails.own(fs, ks), Nm.Trie.empty{}, s => Hints.of(ks, fs, s))
+  Hints.once(List.append(&2, Sl.Hint, Fails.own(fs, ks), Hints.of(ks, fs)), Nm.Trie.empty{})
 
 def Hints.any(hs: List<&2, Sl.Hint>) -> Bool:
   match hs:
@@ -363,11 +398,30 @@ def Hints.any(hs: List<&2, Sl.Hint>) -> Bool:
     case Con{_, _}:
       True{}
 
+def Misnamed.hint(m: Misnamed, by: Maybe<&2, List<&2, Word(8n)>>) -> Sl.Hint:
+  match m:
+    case Misnamed{True{}, k}:
+      Sl.Hint.twice{by, k}
+    case Misnamed{False{}, k}:
+      Sl.Hint.missing{by, k}
+
+def Twice.put(m: Maybe<&2, Misnamed>, hs: List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
+  match m:
+    case Some{m}:
+      Con{Misnamed.hint(m, None{}), hs}
+    case None{}:
+      hs
+
+# all that is known of why these defs are not all proven
+def Names.hints(+ks: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, fs: List<&2, Failed>) -> List<&2, Sl.Hint>:
+  Twice.put(Names.twice(ks, names), Fails.hints(fs, ks))
+
 # Fuel
 # ----
 
+# one unit for each def
 def Run.of(asked: List<&2, List<&2, Word(8n)>>, big: Bool, +p: Part) -> Run:
-  Run{asked, p, big, Part.size(p)}
+  Run{asked, p, big, U32.to_nat(U32.from_nat(Part.size(p)))}
 
 def Fails.have(fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match fs:
@@ -389,10 +443,11 @@ def Run.is_for(r: Run, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
     case Run{asked, _, _, _}:
       Names.same(asked, ks)
 
-# the units that the run still costs: one for each def, and one for the book
 def Run.units(r: Run) -> U32:
   match r:
-    case Run{_, _, _, left}:
+    case Run{_, _, _, 0n}:
+      1
+    case Run{_, _, _, 1n+left}:
       U32.from_nat(1n+left)
 
 # a run, and the ones that wait
@@ -434,17 +489,10 @@ def Fuel.if(hs: List<&2, Sl.Hint>, fuel: Unit -> Sl.Hint) -> List<&2, Sl.Hint>:
       [fuel(Unit{})]
 
 # why the defs are not all proven: what is known, or else what the core costs that is asked about all they rest on
-def Tried.hints(t: Tried, +i: S.Instance, +ks: List<&2, List<&2, Word(8n)>>) -> List<&2, Sl.Hint>:
+def Tried.hints(t: Tried, +i: S.Instance, names: Nm.Trie<Bool>, +ks: List<&2, List<&2, Word(8n)>>) -> List<&2, Sl.Hint>:
   match t:
     case Tried{+world, _, +fs, +runs}:
-      Fuel.if(Fails.hints(fs, ks), u => Sl.Hint.fuel{Name.first(ks), Run.units(Taken.r(Runs.take(runs, ks, Run.new(ks, fs, i, world))))})
-
-def Misnamed.hint(m: Misnamed, by: Maybe<&2, List<&2, Word(8n)>>) -> Sl.Hint:
-  match m:
-    case Misnamed{True{}, k}:
-      Sl.Hint.twice{by, k}
-    case Misnamed{False{}, k}:
-      Sl.Hint.missing{by, k}
+      Fuel.if(Names.hints(ks, names, fs), u => Sl.Hint.fuel{Name.first(ks), Run.units(Taken.r(Runs.take(runs, ks, Run.new(ks, fs, i, world))))})
 
 # Answers
 # -------
@@ -472,7 +520,7 @@ def Tried.say(ts: List<&2, Tried>, +ks: List<&2, List<&2, Word(8n)>>, +room: Boo
     case Con{Tried{world, ps, _, _}, more}:
       Say.if(Parts.all(ks, ps), room, world, Tried.say(more, ks, room, rest))
 
-def Ask.say(ask: Ask, +i: S.Instance, whole: Bool, +t: Tried, more: List<&2, Tried>, room: Bool) -> Say:
+def Ask.say(ask: Ask, +i: S.Instance, +names: Nm.Trie<Bool>, whole: Bool, +t: Tried, more: List<&2, Tried>, room: Bool) -> Say:
   match ask:
     case Ask.bad{m}:
       Say.unknown{[Misnamed.hint(m, None{})]}
@@ -480,12 +528,12 @@ def Ask.say(ask: Ask, +i: S.Instance, whole: Bool, +t: Tried, more: List<&2, Tri
       Say.unknown{[Sl.Hint.open{at, tag}]}
     case Ask.goals{+ks}:
       Tried.say(Con{t, more}, ks, room, Say.unknown{
-        Goals.put(Bool.and(whole, Names.within(ks, Sl.Instance.open(i))), i, Tried.hints(t, i, ks))})
+        Goals.put(Bool.and(whole, Bool.and(Names.are_once(ks, names), Names.within(ks, Sl.Instance.open(i)))), i, Tried.hints(t, i, names, ks))})
 
 def Say.of(c: Compiled, q: S.Question, room: Bool) -> Say:
   match c:
-    case Compiled{i, names, whole, t, more}:
-      Ask.say(Question.ask(q, names), i, whole, t, more, room)
+    case Compiled{i, +names, whole, t, more}:
+      Ask.say(Question.ask(q, names), i, names, whole, t, more, room)
 
 # the answers to the first m questions
 def Says.of(m: Nat, qs: List<&2, S.Question>, +c: Compiled, +room: Bool) -> List<&2, Say>:
@@ -543,8 +591,8 @@ def Page.rows(p: Page) -> List<&2, Sl.Row>:
 # --------------------
 
 # whether it is known of the defs that all are proven, or why not
-def Names.are_told(+ks: List<&2, List<&2, Word(8n)>>, ps: List<&2, Part>, fs: List<&2, Failed>) -> Bool:
-  Bool.or(Parts.all(ks, ps), Hints.any(Fails.hints(fs, ks)))
+def Names.are_told(+ks: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, ps: List<&2, Part>, fs: List<&2, Failed>) -> Bool:
+  Bool.or(Parts.all(ks, ps), Hints.any(Names.hints(ks, names, fs)))
 
 def Failed.asked(f: Failed) -> List<&2, List<&2, Word(8n)>>:
   match f:
@@ -574,10 +622,10 @@ def Wants.if(told: Bool, ks: List<&2, List<&2, Word(8n)>>, rest: List<&2, List<&
     case False{}:
       List.append(&2, List<&2, Word(8n)>, ks, rest)
 
-def Wants.ask(ask: Ask, ps: List<&2, Part>, fs: List<&2, Failed>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+def Wants.ask(ask: Ask, names: Nm.Trie<Bool>, ps: List<&2, Part>, fs: List<&2, Failed>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match ask:
     case Ask.goals{+ks}:
-      Wants.if(Names.are_told(ks, ps, fs), ks, rest)
+      Wants.if(Names.are_told(ks, names, ps, fs), ks, rest)
     case _:
       rest
 
@@ -587,7 +635,7 @@ def Wants.of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +ps: List<&2, Part
     case Nil{}:
       Nil{}
     case Con{q, rest}:
-      Wants.ask(Question.ask(q, names), ps, fs, Wants.of(rest, names, ps, fs))
+      Wants.ask(Question.ask(q, names), names, ps, fs, Wants.of(rest, names, ps, fs))
 
 def Own.if(done: Bool, ks: List<&2, List<&2, Word(8n)>>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match done:
@@ -653,10 +701,23 @@ def Bytes.drop(n: Nat, bs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
     case 1n+m Con{_, rest}:
       Bytes.drop(m, rest)
 
+def Count.if(zero: Bool, n: U32) -> U32:
+  match zero:
+    case True{}:
+      1
+    case False{}:
+      n
+
+# How many letters the core is asked for. It has none for a book of 2^32 defs, so it is asked for one of them, to have
+# something to tell
+def Defs.count(ds: List<&2, Bk.Def>) -> U32:
+  +n = U32.from_nat(List.length(&2, Bk.Def, ds))
+  Count.if(U32.is_zero(n), n)
+
 # the letters of the core of the sizes n for all defs of the book: they start at the byte 12 of its reply (Sl.Letter)
 def Core.letters(n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
   Bytes.drop(12n, L.Reply.bytes(
-    C.Core.run(L.Command.ask(0, U32.from_nat(List.length(&2, Bk.Def, ds))), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()))))
+    C.Core.run(L.Command.ask(0, Defs.count(ds)), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()))))
 
 # why: the defs that the core did not accept, the last one first. clean: it accepted all defs. gave_up: it gave up at one
 type Heard is Data:
@@ -709,46 +770,49 @@ def Choices.of(ds: List<&2, Bk.Def>, +open: List<&2, List<&2, Word(8n)>>) -> Lis
     case Con{Bk.Def{+k, _, v, _}, rest}:
       Choices.if(Th.Names.has(open, k), k, v, Choices.of(rest, open))
 
-# each name in the term is in s (Sl.Term.within)
-def Term.closed(t: Bk.Term, +s: Nm.Trie<Bool>) -> Bool:
+def Name.is_closed(+k: List<&2, Word(8n)>, s: Nm.Trie<Bool>, names: Nm.Trie<Bool>) -> Bool:
+  Bool.or(Y.Marks.has(k, s), Bool.not(Y.Marks.has(k, names)))
+
+# each name in the term is in s, or no def of the book has it
+def Term.closed(t: Bk.Term, +s: Nm.Trie<Bool>, +names: Nm.Trie<Bool>) -> Bool:
   match t:
     case Bk.Term.Ref{k}:
-      Y.Marks.has(k, s)
+      Name.is_closed(k, s, names)
     case Bk.Term.Ann{x, T}:
-      Bool.and(Term.closed(x, s), Term.closed(T, s))
+      Bool.and(Term.closed(x, s, names), Term.closed(T, s, names))
     case Bk.Term.Let{_, v, f}:
-      Bool.and(Term.closed(v, s), Term.closed(f, s))
+      Bool.and(Term.closed(v, s, names), Term.closed(f, s, names))
     case Bk.Term.Typ{q}:
-      Term.closed(q, s)
+      Term.closed(q, s, names)
     case Bk.Term.Min{a, b}:
-      Bool.and(Term.closed(a, s), Term.closed(b, s))
+      Bool.and(Term.closed(a, s, names), Term.closed(b, s, names))
     case Bk.Term.All{_, A, B}:
-      Bool.and(Term.closed(A, s), Term.closed(B, s))
+      Bool.and(Term.closed(A, s, names), Term.closed(B, s, names))
     case Bk.Term.Lam{_, f}:
-      Term.closed(f, s)
+      Term.closed(f, s, names)
     case Bk.Term.App{_, f, x}:
-      Bool.and(Term.closed(f, s), Term.closed(x, s))
+      Bool.and(Term.closed(f, s, names), Term.closed(x, s, names))
     case Bk.Term.Sig{_, A, B}:
-      Bool.and(Term.closed(A, s), Term.closed(B, s))
+      Bool.and(Term.closed(A, s, names), Term.closed(B, s, names))
     case Bk.Term.Tup{_, a, b}:
-      Bool.and(Term.closed(a, s), Term.closed(b, s))
+      Bool.and(Term.closed(a, s, names), Term.closed(b, s, names))
     case Bk.Term.Prj{h}:
-      Term.closed(h, s)
+      Term.closed(h, s, names)
     case Bk.Term.Mat{_, h, m}:
-      Bool.and(Term.closed(h, s), Term.closed(m, s))
+      Bool.and(Term.closed(h, s, names), Term.closed(m, s, names))
     case Bk.Term.Eql{a, b, T}:
-      Bool.and(Term.closed(a, s), Bool.and(Term.closed(b, s), Term.closed(T, s)))
+      Bool.and(Term.closed(a, s, names), Bool.and(Term.closed(b, s, names), Term.closed(T, s, names)))
     case Bk.Term.Rwt{e, P, f}:
-      Bool.and(Term.closed(e, s), Bool.and(Term.closed(P, s), Term.closed(f, s)))
+      Bool.and(Term.closed(e, s, names), Bool.and(Term.closed(P, s, names), Term.closed(f, s, names)))
     case _:
       True{}
 
-def Defs.closed(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Bool:
+def Defs.closed(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>, +names: Nm.Trie<Bool>) -> Bool:
   match ds:
     case Nil{}:
       True{}
     case Con{Bk.Def{_, T, v, _}, rest}:
-      Bool.and(Term.closed(T, s), Bool.and(Term.closed(v, s), Defs.closed(rest, s)))
+      Bool.and(Term.closed(T, s, names), Bool.and(Term.closed(v, s, names), Defs.closed(rest, s, names)))
 
 # the first misnamed one of the term, or else rest
 def Term.bad(t: Bk.Term, +names: Nm.Trie<Bool>, rest: Maybe<&2, Misnamed>) -> Maybe<&2, Misnamed>:
@@ -798,13 +862,6 @@ def Def.bad(is_in: Bool, k: List<&2, Word(8n)>, T: Bk.Term, v: Bk.Term, +names: 
     case False{}:
       None{}
 
-def Hint.cons(m: Maybe<&2, Sl.Hint>, rest: List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
-  match m:
-    case None{}:
-      rest
-    case Some{h}:
-      Con{h, rest}
-
 # a hint for each def with a name in s that names a misnamed one
 def Hints.bad(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>, +names: Nm.Trie<Bool>) -> List<&2, Sl.Hint>:
   match ds:
@@ -834,19 +891,19 @@ def Hints.said(why: List<&2, Why>, +choices: List<&2, Sl.Choice>, rest: List<&2,
       Hints.said(more, choices, Con{Why.hint(w, choices), rest})
 
 # What the core said of a part holds in each world with the same bodies in it, when the part has all defs that it
-# names, and no hole of it is there twice (sure)
-def Hints.first(sure: Bool, choices: List<&2, Sl.Choice>, s: Nm.Trie<Bool>, why: List<&2, Why>, book: List<&2, Bk.Def>, names: Nm.Trie<Bool>) -> List<&2, Sl.Hint>:
+# names, and no hole of it is there twice (sure). bad: what is known without the core
+def Hints.first(sure: Bool, choices: List<&2, Sl.Choice>, why: List<&2, Why>, bad: List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
   match sure:
     case True{}:
-      Hints.said(why, choices, Nil{})
+      Hints.said(why, choices, bad)
     case False{}:
-      Hints.bad(book, s, names)
+      bad
 
-def Hints.of_part(+s: Nm.Trie<Bool>, +ds: List<&2, Bk.Def>, i: S.Instance, names: Nm.Trie<Bool>, why: List<&2, Why>) -> List<&2, Sl.Hint>:
+def Hints.of_part(+s: Nm.Trie<Bool>, +ds: List<&2, Bk.Def>, i: S.Instance, +names: Nm.Trie<Bool>, why: List<&2, Why>) -> List<&2, Sl.Hint>:
   match i:
     case S.Instance{+book, +open}:
       +choices = Choices.of(ds, open)
-      Hints.first(Bool.and(Defs.closed(ds, s), Sl.Choices.fit(choices, open, Sl.Defs.names(book))), choices, s, why, book, names)
+      Hints.first(Bool.and(Defs.closed(ds, s, names), Sl.Choices.fit(choices, open, Sl.Defs.names(book))), choices, why, Hints.bad(book, s, names))
 
 def Hints.trie(hs: List<&2, Sl.Hint>) -> Nm.Trie<Sl.Hint>:
   match hs:
@@ -981,9 +1038,9 @@ def Tried.run(asked: List<&2, List<&2, Word(8n)>>, +p: Part, +big: Bool, +t: Tri
 # one more unit is paid. The last one starts the core
 def Work.pay(r: Run, t: Tried, +i: S.Instance, +names: Nm.Trie<Bool>, qs: List<&2, S.Question>, again: Bool) -> Work:
   match r:
-    case Run{asked, p, big, 1n+left}:
-      Work.run{t, Run{asked, p, big, left}}
-    case Run{asked, p, big, 0n}:
+    case Run{asked, p, big, 1n+(1n+left)}:
+      Work.run{t, Run{asked, p, big, 1n+left}}
+    case Run{asked, p, big, _}:
       Work.of(Tried.run(asked, p, big, t, i, names), i, names, qs, again)
 
 type Worked is Data:
