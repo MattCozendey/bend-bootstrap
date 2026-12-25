@@ -105,7 +105,7 @@ type JobIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -j: Ch.Job, -Q: Mg.Rows -> St.M ->
     so: St.May<m, Soft<c, cs, At(Bk.Term.Eql{A, D, T}, xs), Bk.Term.Rfl{}>>, back: FinT(c, w, m, cs, At(Bk.Term.Eql{A, D, T}, xs), Q)}
   JobIs.call{
     cx: Ch.Cx, q: U32, f: U32, x: U32, cs: FT.Cells(), xs: List<&2, Bk.Term>, F: Bk.Term, X: Bk.Term, ej: {j == Ch.Job.call{St.st(m), cx, q, f, x} : Ch.Job},
-    px: B.CxIs(c, w, cx, cs, xs), pf: St.Is(c, w, f, F), pa: St.Is(c, w, x, X), cv: Su.Covers(Bk.Term.App{Mg.Quan.of(q), F, X}, xs),
+    hq: B.IsQuan(q), px: B.CxIs(c, w, cx, cs, xs), pf: St.Is(c, w, f, F), pa: St.Is(c, w, x, X), cv: Su.Covers(Bk.Term.App{Mg.Quan.of(q), F, X}, xs),
     so: St.May<m, Soft<c, cs, At(Bk.Term.App{Mg.Quan.of(q), F, X}, xs), Bk.Term.Rfl{}>>, back: FinT(c, w, m, cs, At(Bk.Term.App{Mg.Quan.of(q), F, X}, xs), Q)}
   # F, on what x is, has the type K
   JobIs.arg{

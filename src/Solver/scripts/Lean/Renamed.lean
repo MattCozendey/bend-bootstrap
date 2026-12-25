@@ -289,7 +289,8 @@ end Rename
 -- a book that holds the defs of the theory under other names shows T, when it has a proof of T under them
 theorem Supersolver.Shown.of_renamed (h : Rename.Ok σ) (wt : Book.WellTyped B) (lv : Book.Live B)
     (hc : Contains B (theoryVersion.map (Rename.defn σ))) (hp : Has B p (Rename.term σ T)) : Shown T :=
-  ⟨Rename.book σ B, Rename.term σ p, ⟨Rename.typed_book h wt, Rename.live_book h lv, Rename.contains_book h hc⟩,
-    by have := Rename.has_term h hp; rwa [Rename.term_term h] at this⟩
+  have hC : Sound.Code (Rename.book σ B) := ⟨Rename.typed_book h wt, Rename.live_book h lv, Rename.contains_book h hc⟩
+  have hq : Has (Rename.book σ B) (Rename.term σ p) T := by have := Rename.has_term h hp; rwa [Rename.term_term h] at this
+  ⟨_, _, hC, (Sound.Has.val hq).choose_spec⟩
 
 #print axioms Supersolver.Shown.of_renamed
