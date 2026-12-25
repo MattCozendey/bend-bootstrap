@@ -1811,32 +1811,36 @@ def Code.or(ok: Bool, d: Fl.Code, c: Fl.Code) -> Fl.Code:
     case False{}:
       c
 
-def Code.recode(+c: Fl.Code, +n: Nat, +d: Fl.Code) -> Fl.Code:
-  Code.or(Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}) && Fl.Code.fits(d, U32.to_nat(Join.room())), d, c)
+# the code d fits in m words
+def Code.is_small(d: Fl.Code, m: U32) -> Bool:
+  Fl.Code.fits(d, U32.to_nat(m))
 
-def Code.near.if(b: Bool, +c: Fl.Code, +n: Nat) -> Fl.Code:
+def Code.recode(+c: Fl.Code, +n: Nat, +d: Fl.Code, m: U32) -> Fl.Code:
+  Code.or(Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}) && Code.is_small(d, m), d, c)
+
+def Code.near.if(b: Bool, +c: Fl.Code, +n: Nat, m: U32) -> Fl.Code:
   match b:
     case True{}:
-      Code.recode(c, n, Code.near(c, n))
+      Code.recode(c, n, Code.near(c, n), m)
     case False{}:
       c
 
-def Block.recode(b: Fl.Block) -> Fl.Block:
+def Block.recode(b: Fl.Block, m: U32) -> Fl.Block:
   match b:
     case Fl.Block{f, w, +n, +c}:
-      Fl.Block{f, w, n, Code.near.if(Code.wraps(c), c, n)}
+      Fl.Block{f, w, n, Code.near.if(Code.wraps(c), c, n, m)}
 
-def Blocks.recode(bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+def Blocks.recode(bs: List<&2, Fl.Block>, +m: U32) -> List<&2, Fl.Block>:
   match bs:
     case Nil{}:
       Nil{}
     case Con{b, rest}:
-      Con{Block.recode(b), Blocks.recode(rest)}
+      Con{Block.recode(b, m), Blocks.recode(rest, m)}
 
-def Open.recode(b: Bool, bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+def Open.recode(b: Bool, bs: List<&2, Fl.Block>, m: U32) -> List<&2, Fl.Block>:
   match b:
     case True{}:
-      Blocks.recode(bs)
+      Blocks.recode(bs, m)
     case False{}:
       bs
 
@@ -1846,7 +1850,7 @@ def Home.joined(+bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
 
 # the blocks of a home, with better codes where one is known
 def Home.recode(+bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
-  Open.recode(Blocks.are_open(bs), bs)
+  Open.recode(Blocks.are_open(bs), bs, Join.room())
 
 def Home.blocks(+bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
   Home.recode(Home.joined(bs))

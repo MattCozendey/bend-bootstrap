@@ -26,12 +26,35 @@ def Prog.mid(p: Fs.Prog) -> Fs.Prog:
     case Fs.Prog{+st, ps}:
       Fs.Prog{Sl.Home.joined(st), Parts.mid(ps)}
 
-# the blocks of p, and those of p joined
+def Parts.recode(ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Fs.Part{h, +bs}, rest}:
+      Con{Fs.Part{h, Sl.Home.recode(bs)}, Parts.recode(rest)}
+
+# p with better codes
+def Prog.recode(p: Fs.Prog) -> Fs.Prog:
+  match p:
+    case Fs.Prog{+st, ps}:
+      Fs.Prog{Sl.Home.recode(st), Parts.recode(ps)}
+
+# what Select compiles (Sl.Home.blocks)
+def Parts.join(ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
+  Parts.recode(Parts.mid(ps))
+
+def Prog.join(p: Fs.Prog) -> Fs.Prog:
+  Prog.recode(Prog.mid(p))
+
+# the blocks of p, those of p joined, and those that Select compiles
 def Raw(p: Fs.Prog) -> List<&2, Fl.Block>:
   Fs.Prog.blocks(p)
 
 def Mid(p: Fs.Prog) -> List<&2, Fl.Block>:
   Fs.Prog.blocks(Prog.mid(p))
+
+def New(p: Fs.Prog) -> List<&2, Fl.Block>:
+  Fs.Prog.blocks(Prog.join(p))
 
 # Blocks
 # ------
