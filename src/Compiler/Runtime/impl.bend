@@ -1179,16 +1179,43 @@ def Tree.write(+a: Nt.Exp, +i: Nt.Exp, +v: Nt.Exp, +l: Nat, +old: Nt.Ins) -> Nt.
   +whole = Get(Plus(b, N(1n)), Eq(Block.count(a), L(3n+l), Get(A(5n), Eq(L(4n+l), N(0n), old, Get(Plus(c, N(1n)), Get(Plus(c, N(2n)), Lt(Add(L(4n+l), L(5n+l)), Add(L(6n+l), N(4n)), old, Nt.Ins.let{Plus(Plus(b, N(3n)), Sl.Exp.num(i)), Get(e, Put(q, t, Put(Plus(q, N(1n)), Num(p), Put(Plus(q, N(2n)), Sl.Exp.num(i), Put(Plus(q, N(3n)), L(8n+l), Put(Plus(c, N(2n)), Add(L(6n+l), N(4n)), Put(e, v, Put(b, L(6n+l), Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(8n)), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, q, Block.count(a)}}}))))))))}))))), old))
   Nt.Ins.let{Op1(Nt.Op.adr{}, a), Get(p, Get(b, Eq(Adr(0n, L(2n+l)), p, If1(Nt.Test.data{}, t, old, whole), old)))}
 
-# a, n, i, v: a with v in place of the element i; or none. The caller has room for the cells
+# the flat array in the local 0 with the value of the local 2 in place of the element that the local 3
+# has. The local 1 is of no use
+def Tree.set() -> Nt.Ins:
+  +a = L(0n)
+  +v = L(2n)
+  +i = L(3n)
+  +down = Go(Rt.tree.down(), [a, Sl.Exp.count(a), i, v, W(Nt.Wd.nil{})])
+  If1(Nt.Test.nil{}, Sl.Exp.scalar(v, W(Nt.Wd.rfl{})), down, Tree.write(a, i, v, 4n, down))
+
+# a, n, v, i: a with v in place of the element i; or none. The caller has room for the cells
 def Fun.tree.put() -> Nt.Fun:
   +a = L(0n)
   +n = L(1n)
-  +i = L(2n)
-  +v = L(3n)
   +none = Ret(Nt.Wd.none{})
-  +down = Go(Rt.tree.down(), [a, n, i, v, W(Nt.Wd.nil{})])
-  Def(Sl.Rt.tree.put(), 4n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, Sl.Exp.count(a), If.rel(Nt.Rel.lt{}, i, n,
-      If1(Nt.Test.nil{}, Sl.Exp.scalar(v, W(Nt.Wd.rfl{})), down, Tree.write(a, i, v, 4n, down)), none), none), down))
+  Def(Sl.Rt.tree.put(), 4n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, Sl.Exp.count(a), If.rel(Nt.Rel.lt{}, L(3n), n, Tree.set(), none), none),
+    Go(Rt.tree.down(), [a, n, L(3n), L(2n), W(Nt.Wd.nil{})])))
+
+# x & (n - 1)
+def Exp.wrap(x: Nt.Exp, n: Nt.Exp) -> Nt.Exp:
+  Op.u32(Nt.Prim.u32_and{}, x, Op.u32(Nt.Prim.u32_sub{}, n, One()))
+
+# c, with the size of the array a in the local l; or none
+def Tree.sized(+a: Nt.Exp, +l: Nat, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.call{Sl.Rt.tree.size(), [a, One()], If1(Nt.Test.nil{}, L(l), Ret(Nt.Wd.none{}), c)}
+
+# a, x: the element x of the array a, wrapped to its size; or none. The caller has room for a row
+def Fun.near.at() -> Nt.Fun:
+  +a = L(0n)
+  Def(Sl.Rt.near.at(), 2n, If1(Nt.Test.arr{}, a, Nt.Ins.let{Exp.wrap(L(1n), Sl.Exp.count(a)), Tree.read(a, L(2n), 3n)},
+    Tree.sized(a, 2n, Go(Sl.Rt.tree.at(), [a, L(2n), Exp.wrap(L(1n), L(2n))]))))
+
+# a, x, v: a with v in place of the same element; or none. The caller has room for the cells
+def Fun.near.put() -> Nt.Fun:
+  +a = L(0n)
+  Def(Sl.Rt.near.put(), 3n, If1(Nt.Test.arr{}, a, Nt.Ins.let{Exp.wrap(L(1n), Sl.Exp.count(a)), Tree.set()},
+    Tree.sized(a, 3n, Nt.Ins.call{Sl.Rt.tree.at(), [a, L(3n), Exp.wrap(L(1n), L(3n))], If1(Nt.Test.none{}, L(4n), Ret(Nt.Wd.none{}),
+      Go(Sl.Rt.tree.put(), [a, L(3n), L(2n), Exp.wrap(L(1n), L(3n))]))})))
 
 # a flat array that has the element i gets one version more, when it can hold v
 def Fun.tree.down() -> Nt.Fun:
@@ -1210,25 +1237,6 @@ def Fun.tree.up() -> Nt.Fun:
   +next = Go(Rt.tree.up(), [L(2n), Nt.Exp.load{p, 1n}])
   Def(Rt.tree.up(), 2n, If1(Nt.Test.exact{Sl.Name.tuple(), 2n}, p, Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [a, b], next},
     If1(Nt.Test.exact{Sl.Name.leaf(), 2n}, p, Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [b, a], next}, Nt.Ins.ret{a})))
-
-# x & (n - 1)
-def Exp.wrap(x: Nt.Exp, n: Nt.Exp) -> Nt.Exp:
-  Op.u32(Nt.Prim.u32_and{}, x, Op.u32(Nt.Prim.u32_sub{}, n, One()))
-
-# a, x: the element x of the array a, wrapped to its size; or none. The caller has room for a row
-def Fun.near.at() -> Nt.Fun:
-  +a = L(0n)
-  Def(Sl.Rt.near.at(), 2n, If1(Nt.Test.arr{}, a, Nt.Ins.let{Exp.wrap(L(1n), Sl.Exp.count(a)), Tree.read(a, L(2n), 3n)},
-    Nt.Ins.call{Sl.Rt.tree.size(), [a, One()], If1(Nt.Test.nil{}, L(2n), Ret(Nt.Wd.none{}), Go(Sl.Rt.tree.at(), [a, L(2n), Exp.wrap(L(1n), L(2n))]))}))
-
-# a, x, v: a with v in place of the same element; or none
-def Fun.near.put() -> Nt.Fun:
-  +a = L(0n)
-  +v = L(2n)
-  +down = Go(Rt.tree.down(), [a, Sl.Exp.count(a), L(3n), v, W(Nt.Wd.nil{})])
-  Def(Sl.Rt.near.put(), 3n, If1(Nt.Test.arr{}, a, Nt.Ins.let{Exp.wrap(L(1n), Sl.Exp.count(a)), If1(Nt.Test.nil{}, Sl.Exp.scalar(v, W(Nt.Wd.rfl{})), down, Tree.write(a, L(3n), v, 4n, down))},
-    Nt.Ins.call{Sl.Rt.tree.size(), [a, One()], If1(Nt.Test.nil{}, L(3n), Ret(Nt.Wd.none{}), Nt.Ins.let{Exp.wrap(L(1n), L(3n)),
-      Nt.Ins.call{Sl.Rt.tree.at(), [a, L(3n), L(4n)], If1(Nt.Test.none{}, L(5n), Ret(Nt.Wd.none{}), Go(Sl.Rt.tree.put(), [a, L(3n), L(4n), v]))}})}))
 
 def Funs.array(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
   [Fun.leaf(), Fun.array.get(), Fun.array.old(), Fun.array.set(), Fun.array.room(), Fun.array.copy(), Fun.array.all(), Fun.array.seal(), Fun.array.new(), Fun.node(),

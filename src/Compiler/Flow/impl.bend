@@ -645,11 +645,29 @@ def Val.write(v: Val, +n: Nat, +i: Nat, +x: Val) -> Maybe<&2, Val>:
     case _:
       None{}
 
-# f on the U32s n and i
-def Val.two_u32(n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
+def Val.if(x: Maybe<&2, Val>, y: Maybe<&2, Val>) -> Maybe<&2, Val>:
+  match x:
+    case Some{_}:
+      y
+    case None{}:
+      None{}
+
+# f on the element x & (n - 1) of the array v, whose size is n; none when there is no such element
+def Val.wrap(n: Maybe<&2, Val>, v: Val, x: U32, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Val>:
+  match n:
+    case Some{Val.u32{+u}}:
+      +i = U32.to_nat(U32.and(x, U32.sub(u, 1)))
+      Val.if(Val.look(v, U32.to_nat(u), i), f(U32.to_nat(u), i))
+    case _:
+      None{}
+
+# f on the U32s n and i. When n is no value, i goes to the size of the array v
+def Val.index(+v: Val, n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
   match n i:
     case Val.u32{x} Val.u32{y}:
       Some{f(U32.to_nat(x), U32.to_nat(y))}
+    case Val.nil{} Val.u32{y}:
+      Some{Val.wrap(Val.size(v), v, y, f)}
     case _ _:
       None{}
 
@@ -1045,9 +1063,9 @@ def State.step.of(+bs: List<&2, Block>, s: State) -> Step:
         case Code.len{a, h, m}:
           Step.with(Atom.val(e, a), v => Step.found(Val.size(v), h, m, e, fs))
         case Code.at{a, n, i, h, m}:
-          Step.with(Atom.val(e, a), v => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.two_u32(y, z, n0 => i0 => Val.look(v, n0, i0)), h, m, e, fs)))
+          Step.with(Atom.val(e, a), +v => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.index(v, y, z, n0 => i0 => Val.look(v, n0, i0)), h, m, e, fs)))
         case Code.put{a, n, i, x, h, m}:
-          Step.with2(Atom.val(e, a), Atom.val(e, x), v => w => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.two_u32(y, z, n0 => i0 => Val.write(v, n0, i0, w)), h, m, e, fs)))
+          Step.with2(Atom.val(e, a), Atom.val(e, x), +v => w => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.index(v, y, z, n0 => i0 => Val.write(v, n0, i0, w)), h, m, e, fs)))
         case Code.ret{a}:
           Step.with(Atom.val(e, a), v => Step.ret(bs, v, fs))
         case Code.eval{a}:
