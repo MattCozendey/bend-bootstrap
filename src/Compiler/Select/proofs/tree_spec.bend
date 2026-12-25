@@ -90,5 +90,83 @@ law write:
   for +u: Nt.Wd
   for +holdsy: Ss.Here.holds(h, Re.Tree.of(y), u)
   for +n: Nat
-  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.tree.put(), [w, Wu(a), Wu(b), u], h)),
-    Finds(x, Fl.Put.room(), h, Fl.Val.write(v, U32.to_nat(a), U32.to_nat(b), y), Ss.Helper.run(x, n, Sl.Rt.tree.put(), [w, Wu(a), Wu(b), u], h)))
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.tree.put(), [w, Wu(a), u, Wu(b)], h)),
+    Finds(x, Fl.Put.room(), h, Fl.Val.write(v, U32.to_nat(a), U32.to_nat(b), y), Ss.Helper.run(x, n, Sl.Rt.tree.put(), [w, Wu(a), u, Wu(b)], h)))
+
+# LAW: the element b of the array v, wrapped to its size
+law near:
+  for +x: Ss.Fix
+  for +fine: Ss.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: Ss.Here.live(x, h)
+  for +room: Ss.Here.room(h, Sl.Row.most())
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +b: U32
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.near.at(), [w, Wu(b)], h)),
+    Finds(x, Sl.Row.most(), h, Fl.Val.wrap(Fl.Val.size(v), v, b, n0 => i0 => Fl.Val.look(v, n0, i0)), Ss.Helper.run(x, n, Sl.Rt.near.at(), [w, Wu(b)], h)))
+
+# LAW: a value that is no array has no element, for any index
+law near_none:
+  for +x: Ss.Fix
+  for +fine: Ss.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: Ss.Here.live(x, h)
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +no: {Fl.Val.size(v) == None{} : Maybe<&2, Fl.Val>}
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +z: Nt.Wd
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.near.at(), [w, z], h)),
+    Finds(x, Sl.Row.most(), h, None{}, Ss.Helper.run(x, n, Sl.Rt.near.at(), [w, z], h)))
+
+# LAW: and it takes none
+law near_put_none:
+  for +x: Ss.Fix
+  for +fine: Ss.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: Ss.Here.live(x, h)
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +no: {Fl.Val.size(v) == None{} : Maybe<&2, Fl.Val>}
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +z: Nt.Wd
+  for +u: Nt.Wd
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.near.put(), [w, z, u], h)),
+    Finds(x, Fl.Put.room(), h, None{}, Ss.Helper.run(x, n, Sl.Rt.near.put(), [w, z, u], h)))
+
+# whether v has no element at the index that b gives
+def Near.skips(+v: Fl.Val, +b: U32) -> Bool:
+  Maybe.is_none(&2, Fl.Val, Fl.Val.wrap(Fl.Val.size(v), v, b, n0 => i0 => Fl.Val.look(v, n0, i0)))
+
+# LAW: the array v with y in place of the same element
+law near_put:
+  for +x: Ss.Fix
+  for +fine: Ss.Fix.fine(x)
+  for +h: Ss.Here
+  for +live: Ss.Here.live(x, h)
+  for +room: Ss.Here.room(h, Fl.Put.room())
+  for +v: Fl.Val
+  for +term: Ss.T(Fl.Val.is_term(v))
+  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +b: U32
+  for +y: Fl.Val
+  for +termy: Ss.T(Fl.Val.is_term(y) || Near.skips(v, b))
+  for +goody: Ss.T(Re.Val.is_good(y, Re.Place.value{}))
+  for +w: Nt.Wd
+  for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
+  for +u: Nt.Wd
+  for +holdsy: Ss.Here.holds(h, Re.Tree.of(y), u)
+  for +n: Nat
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.near.put(), [w, Wu(b), u], h)),
+    Finds(x, Fl.Put.room(), h, Fl.Val.wrap(Fl.Val.size(v), v, b, n0 => i0 => Fl.Val.write(v, n0, i0, y)), Ss.Helper.run(x, n, Sl.Rt.near.put(), [w, Wu(b), u], h)))

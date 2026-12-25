@@ -33,7 +33,7 @@ def made.defs(+st: En.Engine, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {En.Engine
 
 def last.defs(st: En.Engine, -pl: Bool, -la: En.Last) -> {En.Engine.defs(En.Engine.linked(En.Engine.with(st, la), pl)) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _}:
+    case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def move.defs(m: Mv.Move, +st: En.Engine, +su: En.Engine, e: {En.Engine.defs(st) == En.Engine.defs(su) : Nm.Trie<Bk.Def>}) -> {Mv.Move.defs(m, st) == Mv.Move.defs(m, su) : Nm.Trie<Bk.Def>}:

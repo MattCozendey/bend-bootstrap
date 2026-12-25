@@ -371,7 +371,7 @@ def made.opt(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>, -b: Bd.Book, +ob: Ob.
 
 def made.known(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Bd.Got{Some{Bd.Known.out(kn, s, d)}, b}) == Some{ob} : G.Obj()}) -> Made(ob):
   match kn:
-    case Bd.Known{+n, +sg, +ifs}:
+    case Bd.Known{+n, +sg, +ifs, _}:
       +r = Bd.Scope.of(Bd.Def.names(d), ifs)
       made.opt(Bd.Def.opt(s, n, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r), b, ob, e)
 

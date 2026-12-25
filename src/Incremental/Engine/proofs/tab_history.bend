@@ -138,7 +138,7 @@ def last.case(-P: Ob.Obj -> Nm.Trie<Bk.Def> -> Bd.Known -> Nm.Trie<Eg.Entry> -> 
   P(Eg.Engine.runtime(Eg.Engine.linked(Eg.Engine.with(st, la), pl)), Eg.Engine.defs(Eg.Engine.linked(Eg.Engine.with(st, la), pl)), Eg.Engine.known(Eg.Engine.linked(Eg.Engine.with(st, la), pl)),
     Eg.Engine.entries(Eg.Engine.linked(Eg.Engine.with(st, la), pl)), Eg.Engine.users(Eg.Engine.linked(Eg.Engine.with(st, la), pl)), Eg.Engine.lookers(Eg.Engine.linked(Eg.Engine.with(st, la), pl))):
   match st:
-    case Eg.Engine{_, _, _, _, _, _, _, _}:
+    case Eg.Engine{_, _, _, _, _, _, _, _, _}:
       p
 
 # Signatures

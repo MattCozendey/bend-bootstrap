@@ -33,19 +33,19 @@ def After(+st: En.Engine, +la: En.Last) -> En.Engine:
 
 def after.last(st: En.Engine, -la: En.Last) -> {En.Engine.last(After(st, la)) == la : En.Last}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _}:
+    case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def after.defs(st: En.Engine, -la: En.Last) -> {En.Engine.defs(After(st, la)) == En.Engine.defs(st) : Nm.Trie<Bk.Def>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, _, _}:
+    case En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def after.object(h: Nt.Home, st: En.Engine, -la: En.Last) -> {En.Engine.object(h, After(st, la)) == En.Engine.object(h, st) : G.Obj()}:
   match h st:
-    case Nt.Home.def{_, _} En.Engine{_, _, _, _, _, _, _, _}:
+    case Nt.Home.def{_, _} En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
-    case Nt.Home.rt{} En.Engine{_, _, _, _, _, _, _, _}:
+    case Nt.Home.rt{} En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 # what La.Stays says, when the engine has the object m for the home and the defs es

@@ -55,8 +55,8 @@ def like(+p: Fs.Prog, +u: Fl.State, +u2: Fl.State, +t: Fl.Step, +s: {Fl.State.st
     case Inl{Tuple{+m, h}}:
       Inl{like.wrong(m, p, u, u2, s, h)}
     case Inr{Tuple{+i, Tuple{+j, Tuple{r, l}}}}:
-      Inr{(i, (j, ((%s : Rn.R(p, Fl.State.run(i, Js.Raw(p), _), Fl.State.run(1n+j, Js.New(p), t)); r),
-        (%s : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.New(p), t), Nat.max(Fs.State.words(u2), Fs.Run.words(i, Js.Raw(p), _)))); %w : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.New(p), t), Nat.max(_, Fs.Run.words(i, Js.Raw(p), Fl.State.step(Js.Raw(p), u))))); l))))}
+      Inr{(i, (j, ((%s : Rn.R(p, Fl.State.run(i, Js.Raw(p), _), Fl.State.run(1n+j, Js.Mid(p), t)); r),
+        (%s : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(p), t), Nat.max(Fs.State.words(u2), Fs.Run.words(i, Js.Raw(p), _)))); %w : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(p), t), Nat.max(_, Fs.Run.words(i, Js.Raw(p), Fl.State.step(Js.Raw(p), u))))); l))))}
 
 # the old side runs first
 def runs(k: Nat, +p: Fs.Prog, s: Fl.Step, +t: Fl.Step, h: Rn.Seg(p, Fl.State.run(k, Js.Raw(p), s), t)) -> Rn.Seg(p, s, t):
