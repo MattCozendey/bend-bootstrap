@@ -1276,36 +1276,36 @@ def Jump.put(me: Self, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +at: At) -> List<&2, In
     case Self.loop{g, k, d}:
       Jump.if(Self.is(g, k, f, List.length(&2, Nt.Exp, es)), f, es, d, at)
 
-# the code c, whose next local is n
-def Ins.put(c: Nt.Ins, +n: U32, +at: At, +me: Self) -> List<&2, Instr>:
+# the code c, whose next local is n; me: where a jump goes that starts the function again
+def Ins.code(c: Nt.Ins, +n: U32, +at: At, +me: Self) -> List<&2, Instr>:
   match c:
     case Nt.Ins.let{e, c2}:
-      Exp.put(e, at, Put.set(n, Ins.put(c2, U32.inc(n), at, me)))
+      Exp.put(e, at, Put.set(n, Ins.code(c2, U32.inc(n), at, me)))
     case Nt.Ins.if{o, x, y, h, m}:
-      Test.put(o, x, y, at, Put.if(Ins.put(h, n, at, Self.in(me)), Ins.put(m, n, at, Self.in(me)), Nil{}))
+      Test.put(o, x, y, at, Put.if(Ins.code(h, n, at, Self.in(me)), Ins.code(m, n, at, Self.in(me)), Nil{}))
     case Nt.Ins.cell{t, +es, c2}:
-      Cell.put(t, es, at, Put.set(n, Ins.put(c2, U32.inc(n), At.past(at, List.length(&2, Nt.Exp, es)), me)))
+      Cell.put(t, es, at, Put.set(n, Ins.code(c2, U32.inc(n), At.past(at, List.length(&2, Nt.Exp, es)), me)))
     case Nt.Ins.call{u, es, c2}:
-      Call.put(u, es, at, Put.set(n, Ins.put(c2, U32.inc(n), At.whole(at), me)))
+      Call.put(u, es, at, Put.set(n, Ins.code(c2, U32.inc(n), At.whole(at), me)))
     case Nt.Ins.fix{o, x, y, a, u, es, c2}:
       Test.put(o, x, y, at, Put.if(Exp.put(a, at, Hp.fill(At.hp(at), Nil{})), Call.put(u, es, at, Need.put(At.tmp(at), Nil{})),
-        Put.set(n, Ins.put(c2, U32.inc(n), At.whole(at), me))))
+        Put.set(n, Ins.code(c2, U32.inc(n), At.whole(at), me))))
     case Nt.Ins.store{a, i, e, c2}:
-      Exp.put(a, at, Put.wrap(Exp.put(e, at, Con{Instr.store{Eight(i)}, Ins.put(c2, n, at, me)})))
+      Exp.put(a, at, Put.wrap(Exp.put(e, at, Con{Instr.store{Eight(i)}, Ins.code(c2, n, at, me)})))
     case Nt.Ins.set{0n, e, c2}:
-      Exp.put(e, at, Hp.set(At.hp(at), Ins.put(c2, n, At.whole(at), me)))
+      Exp.put(e, at, Hp.set(At.hp(at), Ins.code(c2, n, At.whole(at), me)))
     case Nt.Ins.set{i, e, c2}:
-      Exp.put(e, at, Con{Instr.reg_set{U32.from_nat(i)}, Ins.put(c2, n, at, me)})
+      Exp.put(e, at, Con{Instr.reg_set{U32.from_nat(i)}, Ins.code(c2, n, at, me)})
     case Nt.Ins.put{a, x, e, c2}:
-      Exp.put(a, at, Exp.put(x, at, Put.add(Put.wrap(Exp.put(e, at, Con{Instr.store8{}, Ins.put(c2, n, at, me)})))))
+      Exp.put(a, at, Exp.put(x, at, Put.add(Put.wrap(Exp.put(e, at, Con{Instr.store8{}, Ins.code(c2, n, at, me)})))))
     case Nt.Ins.grow{e, c2}:
-      Exp.put(e, at, Put.wrap(Con{Instr.grow{}, Put.op(Opcode.extend_s{}, Put.set(n, Ins.put(c2, U32.inc(n), at, me)))}))
+      Exp.put(e, at, Put.wrap(Con{Instr.grow{}, Put.op(Opcode.extend_s{}, Put.set(n, Ins.code(c2, U32.inc(n), at, me)))}))
     case Nt.Ins.flat_get{e, c2}:
-      Exp.put(e, at, Put.wrap(Con{Instr.flat_load{}, Put.set(n, Ins.put(c2, U32.inc(n), at, me))}))
+      Exp.put(e, at, Put.wrap(Con{Instr.flat_load{}, Put.set(n, Ins.code(c2, U32.inc(n), at, me))}))
     case Nt.Ins.flat_set{a, e, c2}:
-      Exp.put(a, at, Put.wrap(Exp.put(e, at, Con{Instr.flat_store{}, Ins.put(c2, n, at, me)})))
+      Exp.put(a, at, Put.wrap(Exp.put(e, at, Con{Instr.flat_store{}, Ins.code(c2, n, at, me)})))
     case Nt.Ins.flat_grow{e, c2}:
-      Exp.put(e, at, Put.wrap(Con{Instr.flat_grow{}, Put.op(Opcode.extend_s{}, Put.set(n, Ins.put(c2, U32.inc(n), at, me)))}))
+      Exp.put(e, at, Put.wrap(Con{Instr.flat_grow{}, Put.op(Opcode.extend_s{}, Put.set(n, Ins.code(c2, U32.inc(n), at, me)))}))
     case Nt.Ins.jump{f, es}:
       Hp.save(At.hp(at), Jump.put(me, f, es, at))
     case Nt.Ins.goto{e, +es}:
@@ -1314,6 +1314,10 @@ def Ins.put(c: Nt.Ins, +n: U32, +at: At, +me: Self) -> List<&2, Instr>:
       Hp.save(At.hp(at), Exp.put(e, at, Nil{}))
     case Nt.Ins.trap{}:
       Put.op(Opcode.unreachable{}, Nil{})
+
+# the same where each jump is a call
+def Ins.put(c: Nt.Ins, n: U32, at: At) -> List<&2, Instr>:
+  Ins.code(c, n, at, Self.none{})
 
 # what the code of a function holds: how many locals, and whether it makes
 # cells
@@ -1392,42 +1396,51 @@ def Ins.again(c: Nt.Ins, +f: Nt.Fn, +k: Nat) -> Bool:
     case _:
       False{}
 
+# whether the function f of k words may be a loop. Plain code has none, so that few bytes are
+# enough for it (README 3.1); and one that has only a frame does not start itself again
+def Fn.loops(f: Nt.Fn, k: Nat) -> Bool:
+  match f k:
+    case Nt.Fn.def{Nt.Side.tree{}, _, _} _:
+      False{}
+    case Nt.Fn.def{_, _, _} 1n+(1n+_):
+      True{}
+    case Nt.Fn.rt{_} _:
+      True{}
+    case _ _:
+      False{}
+
 # a function: the number of its type; how many locals it has besides its words; and
 # its code
 type Body is Data:
   Body{t: U32, ls: Maybe<&2, U32>, xs: List<&2, Instr>}
 
-# the code c, whose next local is n, with the register hp in its local
-def Fun.start(hp: Hp, c: Nt.Ins, n: U32, m: U32, me: Self) -> List<&2, Instr>:
-  match hp:
-    case Hp.global{}:
-      Ins.put(c, n, At{m, Hp.global{}}, me)
-    case Hp.local{+h, i}:
-      Con{Instr.reg{0}, Put.set(h, Ins.put(c, n, At{m, Hp.local{h, i}}, me))}
+# the function whose code c holds r
+def Fun.body(r: Seen, t: U32, +n: U32, c: Nt.Ins) -> Body:
+  match r:
+    case Seen{+m, False{}}:
+      Body{t, Some{U32.add(2, U32.sub(m, n))}, Ins.put(c, n, At{m, Hp.global{}})}
+    case Seen{+m, True{}}:
+      +h = U32.inc(m)
+      Body{t, Some{U32.add(2, U32.sub(m, n))}, Con{Instr.reg{0}, Put.set(h, Ins.put(c, n, At{m, Hp.local{h, 0}}))}}
 
-# the same for the function f of k words, in a loop when it starts itself again
-def Fun.loop(is_loop: Bool, f: Nt.Fn, k: Nat, hp: Hp, c: Nt.Ins, n: U32, m: U32) -> List<&2, Instr>:
+# the same when the code is a loop. Each round takes the register hp from its global
+def Loop.body(r: Seen, t: U32, +n: U32, c: Nt.Ins, me: Self) -> Body:
+  match r:
+    case Seen{+m, False{}}:
+      Body{t, Some{U32.add(2, U32.sub(m, n))}, Con{Instr.loop{Ins.code(c, n, At{m, Hp.global{}}, me)}, Nil{}}}
+    case Seen{+m, True{}}:
+      +h = U32.inc(m)
+      Body{t, Some{U32.add(2, U32.sub(m, n))}, Con{Instr.loop{Con{Instr.reg{0}, Put.set(h, Ins.code(c, n, At{m, Hp.local{h, 0}}, me))}}, Nil{}}}
+
+# the function f of k words, which are the first n locals
+def Fun.of(is_loop: Bool, f: Nt.Fn, +k: Nat, +n: U32, +c: Nt.Ins) -> Body:
   match is_loop:
     case True{}:
-      Con{Instr.loop{Fun.start(hp, c, n, m, Self.loop{f, k, 0})}, Nil{}}
+      Loop.body(Ins.seen(c, n, Seen{0, False{}}), Type.words(k), n, c, Self.loop{f, k, 0})
     case False{}:
-      Fun.start(hp, c, n, m, Self.none{})
-
-def Fun.hp(cells: Bool, m: U32) -> Hp:
-  match cells:
-    case True{}:
-      Hp.local{U32.inc(m), 0}
-    case False{}:
-      Hp.global{}
-
-# the function f of k words and the code c, which holds r
-def Fun.body(r: Seen, +f: Nt.Fn, +k: Nat, +c: Nt.Ins) -> Body:
-  match r:
-    case Seen{+m, cells}:
-      +n = U32.from_nat(k)
-      Body{Type.words(k), Some{U32.add(2, U32.sub(m, n))}, Fun.loop(Ins.again(c, f, k), f, k, Fun.hp(cells, m), c, n, m)}
+      Fun.body(Ins.seen(c, n, Seen{0, False{}}), Type.words(k), n, c)
 
 def Fun.put(f: Nt.Fun) -> Body:
   match f:
-    case Nt.Fun{f0, +n, +c}:
-      Fun.body(Ins.seen(c, U32.from_nat(n), Seen{0, False{}}), f0, n, c)
+    case Nt.Fun{+f0, +n, +c}:
+      Fun.of(Fn.loops(f0, n) && Ins.again(c, f0, n), f0, n, U32.from_nat(n), c)
