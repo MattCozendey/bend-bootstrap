@@ -178,6 +178,13 @@ theorem type_iff (hy : Holds B ty) (hb : Holds B tb) (h : isArms ty tb T arms = 
 
 end Sound
 
+-- a term, computed when Lean elaborates
+open Lean Meta Elab in
+elab "lit% " t:term : term => do
+  let t ← Elab.Term.elabTermEnsuringType t (mkConst ``_root_.Term)
+  Elab.Term.synthesizeSyntheticMVarsNoPostponing
+  return toExpr (← evalTerm (← instantiateMVars t))
+
 -- vals name := T, a call of a type of the theory on variables: name.arms has its constructors, and
 -- name.iff says what its values are
 open Lean Meta Elab Command in
