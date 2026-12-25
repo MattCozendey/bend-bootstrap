@@ -50,7 +50,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
-| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** arrays of plain numbers, and of rows of up to 8 plain numbers, are flat and proven, and dead ones give their memory back. **The rest waits for item 2** (the owner, 2026-12-24); "What is left of item 1" below has it | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
+| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** "What is left of item 1" below | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
 | 2 | **In progress. One solver that replaces the verdict,** new, beside the one in `src/Solver/`, which stays ("Item 2, the plan" below), without incremental checking at first: on the store of 1.1, one function under the Solver Contract. A check is a question with no holes, and the synth is the same question with holes, so there is no separate checker | it reads the text of `bend -o`, answers `found` for each def of our own book in less time than the verdict from scratch (51 s on 4 cores, 2026-12-24), and `Law.Meets` and the law of 1.6 are proven and frozen, the last also for the whole book | the two laws of 1.6 are approved (2026-12-24); still to approve: the bytes of a question and of an answer |
 | 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver, which gives it the type of each node | its book means the same as the one of `bend -o` (1.4), and an edit of one def works on that def alone | what the law of a front end says |
 | 4 | **The solver for the whole workflow:** incremental checking, tactics, and the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2) | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, the yardstick of 1.7 is met, and `Law.Keeps` and `Law.Reads` are proven | approve the statements |
@@ -69,17 +69,7 @@ What "Done when" names is a proposal until the owner approves it as a check.
 2. **Loops that know the shape of a record.**
 3. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
 
-**The numbers.** The trial of the store (`src/Solver/Store/bench/`, 20,000 small defs), the least of 3 to 6 runs, in a cloud container on 2026-12-24. The noise is about 10%. "Prototype" has no proofs, and is the commit `3768cf42` of the branch `claude/flat-arrays-prototype`. The last two columns were measured in the same minutes; the first two earlier, on another run of the container.
-
-| | Before flat arrays | Prototype | Plain numbers flat (PR #14) | Rows flat too |
-| --- | --- | --- | --- | --- |
-| Open the book | 1448 ms | 226 ms | 646 ms | 391 ms |
-| All phases | 1587 ms | 265 ms | 827 ms | 467 ms |
-| Memory, both memories together | 129 MiB | 73 MiB | 145 MiB | 169 MiB |
-
-With 100,000 defs (one run), the open went from 4013 to 2278 ms, and the memory at the end from 617 to 705 MiB.
-
-One program that uses arrays heavily, a reader of real books for the store, got 8 to 10 times faster (3338 to 397 ms on the book `bench`). Compile time is the same as before: the compiler hardly uses arrays.
+**Arrays with pointers in them stay trees.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. A write in place would need a list of the arrays that were written. Plain numbers have no such problem.
 
 **Item 2, the plan** (2026-12-24). The owner's words: "radically reimagine it for speed at scale", under the Solver Contract, as long as it checks and synthesizes Bend. **Do not delete today's solver.** Its ideas for the synth lead the design: a synth over many defs in combination, at scale.
 
@@ -218,7 +208,6 @@ Times with the reading of the text, one thread but where it says 4 cores, in a c
 - **It takes 4 to 5 times the time of the trial, for about as many steps.** The factor is much the same for small and large defs, so no few defs cause it. Three changes of the core gave no gain that shows above the noise: fewer words to copy at each step, a read of a row without its size, and short names without the table of names. Node ran the module no faster than Bun. So the cost is probably in the code that our compiler makes, which is not proven; points 3 and 4 of "What is left of item 1" are about that code.
 - **Not explained:** in one run on 4 cores, one worker took 89 s and the others 20 s, with right verdicts. 15 later runs did not show it.
 - **The five fast functions of numbers are known by their names,** as in the trial. The proofs need more than that.
-- **The core uses Base's `Array` itself,** and has tables of its own. So point 9 of 1.1 does not hold for it yet.
 
 **What the check needs, learned from today's solver.** On the book `arr_get` below it gave no answer for 17 of 712 defs. With three changes, tried without proofs (`tools/solver-dev/scratchpad/lazy/`), it finds all 712 in 0.42 s, and 7,232 of the 7,462 defs of `Incremental`, where it found about 2,500 before:
 
@@ -237,15 +226,6 @@ Still open: 30 defs of `Incremental` were at fault before the third change, and 
 | `Compiler/Emit`, and what they use | 323 | 1.2 s | 0.16 s |
 | `Compiler/Runtime/proofs/arr_get`, and what they use | 712 | 1.5 s | does not end in 25 s |
 | `Incremental`, and what they use | 7,462 | 16.5 s | out of memory |
-
-**What is left of item 1,** after item 2, in the proposed order. The solver's source does not change with it, so it can come at any time. The speed that was lost before the proofs of PR #14 (355 ms to about 600 ms for the open) did not come back when the old commit was measured again, so its cause is not known; with rows the open takes about 390 ms.
-
-1. **Win back the time that the sweep costs.** The memory of dead arrays is freed (PR #17), but opening a book takes 8% longer with 20,000 defs and 14 to 17% with 100,000. Ideas, not tried: sweep only when the words that copies left behind are worth it; learn from what the last sweep freed; never force a collection when growing is cheaper; find room faster. Measure the variants without proofs, and prove only the winner.
-2. **Fewer words for each element.** An element of r fields takes 3 + 2r words of 8 bytes, with its mark and the room for its versions. This is why the memory grew. Tried, not taken: room for half as many versions gave 96 MiB of arrays in place of 120, and took about 5% more time.
-3. **One step for a whole read or write.** Today it is a chain of calls (`Array.get`, its size, and the search for the place). They are about 17% of the time of the trial, so the gain is less than that.
-4. **Writes in place for one owner, and loops that know the shape of a record.** The prototype has both. Tried without proofs: with 100,000 defs, writes in place took the open from 2400 to 2214 ms and the memory from 352 to 160 MiB.
-5. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
-6. **Flat names.** A name as one row of 12 bytes, tried without proofs: the open went from 414 to 362 ms with 20,000 defs. With writes in place too, from 2400 to 1787 ms with 100,000.
 
 **How to measure a change of the compiler:**
 
