@@ -270,12 +270,30 @@ def Change.is_body(typed: Bool, change: Sl.Change, open: List<&2, List<&2, Word(
     case _ _:
       False{}
 
+# whether the book has the def that the new one goes before, and once
+def Change.place(change: Sl.Change, names: Nm.Trie<Bool>) -> Maybe<&2, Bool>:
+  match change:
+    case Sl.Change.before{_, k, _}:
+      Nm.Trie.get(Bool, k, names)
+    case _:
+      None{}
+
+# The change is one new def before one that the book has once. once: whether the book had the new name twice
+def Change.is_new(once: Maybe<&2, Bool>, place: Maybe<&2, Bool>, change: Sl.Change) -> Bool:
+  match once place change:
+    case None{} Some{False{}} Sl.Change.before{_, _, _}:
+      True{}
+    case _ _ _:
+      False{}
+
 # The shelf after the change. new: made from all defs
-def Shelf.change(is_body: Bool, change: Sl.Change, x: Sh.Shelf, new: Unit -> Sh.Shelf) -> Sh.Shelf:
-  match is_body change:
-    case True{} Sl.Change.put{Bk.Def{n, _, v, _}, _}:
+def Shelf.change(is_body: Bool, is_new: Bool, change: Sl.Change, x: Sh.Shelf, new: Unit -> Sh.Shelf) -> Sh.Shelf:
+  match is_body is_new change:
+    case True{} _ Sl.Change.put{Bk.Def{n, _, v, _}, _}:
       Sh.Shelf.with(x, [Sl.Choice{n, v}], Nil{})
-    case _ _:
+    case _ True{} Sl.Change.before{d, k, _}:
+      Sh.Shelf.with(x, Nil{}, [Sh.New{d, k}])
+    case _ _ _:
       new(Unit{})
 
 # what is proven in a world after the change
@@ -290,9 +308,10 @@ def Tried.change(t: V.Tried, +i: S.Instance, +j: S.Instance, +names: Nm.Trie<Boo
       +ds = Sh.Shelf.defs(x)
       +n = Sl.Change.name(change)
       +w = World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j))
-      +typed = Change.is_typed(Nm.Trie.get(Bool, n, names), change, ds)
+      +once = Nm.Trie.get(Bool, n, names)
+      +typed = Change.is_typed(once, change, ds)
       Tried.with(
-        w, Shelf.change(Change.is_body(typed, change, Sl.Instance.open(i), ds), change, x, u => Sh.Shelf.of(D.Instance.fill(j, w))), Parts.out(Sh.Shelf.gone(x, n), Fails.parts(fails, ds, parts), ds, n),
+        w, Shelf.change(Change.is_body(typed, change, Sl.Instance.open(i), ds), Change.is_new(once, Change.place(change, names), change), change, x, u => Sh.Shelf.of(D.Instance.fill(j, w))), Parts.out(Sh.Shelf.gone(x, n), Fails.parts(fails, ds, parts), ds, n),
         O.Ones.more(O.Ones.change(ones, n, typed), n, Change.refs(change, ds)))
 
 def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> List<&2, V.Tried>:
