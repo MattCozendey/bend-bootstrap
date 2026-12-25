@@ -15,8 +15,8 @@ import ./rest.bend as Y
 # =================================
 #
 # A part that does not have the changed def stays as it is, and costs one look. From a part that has it go this def and
-# all that rests on it; what is left names no def that went, so the core does not have to read it again. What failed,
-# and what was paid for a part that the core did not read yet, does not stay.
+# all that rests on it; what is left names no def that went, so the core does not have to read it again. Of a run that
+# failed stays what the core accepted. What was paid for a part that the core did not read yet does not stay.
 
 # What stays of a part
 # --------------------
@@ -104,10 +104,14 @@ def Left.more(n: Nat, +m: Nat, +x: Left) -> Left:
       +l = List.length(&2, Bk.Def, Left.ds(x))
       Left.then(Nat.is_eq(l, m), x, u => Left.more(p, l, Left.go(Left.ds(x), Left{Nil{}, Left.gone(x)})))
 
+# ds without the defs of the names gone and all that rests on them
+def Left.from(+ds: List<&2, Bk.Def>, gone: Nm.Trie<Bool>) -> Left:
+  +l = List.length(&2, Bk.Def, ds)
+  Left.more(l, l, Left.go(ds, Left{Nil{}, gone}))
+
 # ds without the def n and all that rests on it
 def Left.of(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>) -> Left:
-  +l = List.length(&2, Bk.Def, ds)
-  Left.more(l, l, Left.go(ds, Left{Nil{}, Y.Marks.put(n, Nm.Trie.empty{})}))
+  Left.from(ds, Y.Marks.put(n, Nm.Trie.empty{}))
 
 def Names.out.if(gone: Bool, k: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match gone:
@@ -146,6 +150,17 @@ def Parts.change(ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +n: List<&2, Word(
     case Con{+p, rest}:
       Part.change(V.Part.has(p, n), p, ds, n, Parts.change(rest, ds, n))
 
+# The core accepted all that a failed run read, but for the defs that it told of and maybe what rests on them. When it
+# is sure of this, the others are a part. A question about them does not have to wait for the core again
+def Fails.parts(fs: List<&2, V.Failed>, +ds: List<&2, Bk.Def>, parts: List<&2, V.Part>) -> List<&2, V.Part>:
+  match fs:
+    case Nil{}:
+      parts
+    case Con{V.Failed{V.Job{_, V.Part{ks, s}, _, _, _}, why, True{}}, rest}:
+      Parts.put(Names.out(ks, Left.gone(Left.from(V.Defs.part(ds, s), V.Whys.marks(why)))), Fails.parts(rest, ds, parts))
+    case Con{V.Failed{_, _, False{}}, rest}:
+      Fails.parts(rest, ds, parts)
+
 # The worlds
 # ----------
 
@@ -180,8 +195,9 @@ def Tried.with(+world: List<&2, Bk.Term>, parts: List<&2, V.Part>, j: S.Instance
 
 def Tried.change(t: V.Tried, +i: S.Instance, +j: S.Instance, +change: Sl.Change) -> V.Tried:
   match t:
-    case V.Tried{+world, _, parts, _, _}:
-      Tried.with(World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j)), Parts.change(parts, D.Instance.fill(i, world), Sl.Change.name(change)), j)
+    case V.Tried{world, x, parts, fails, _}:
+      +ds = Y.Index.ds(x)
+      Tried.with(World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j)), Parts.change(Fails.parts(fails, ds, parts), ds, Sl.Change.name(change)), j)
 
 def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +j: S.Instance, +change: Sl.Change) -> List<&2, V.Tried>:
   match ts:
