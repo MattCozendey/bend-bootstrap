@@ -45,8 +45,8 @@ def Defs() -> Data:
 # The most fuel that a page can have
 # ----------------------------------
 
-def big(+mx: U32, +em: {mx == Lk.Page.never() : U32}) -> Go.Big(U32.to_nat(mx)):
-  +m => h => (%Ix.to.from(m, h) : Go.Le(_, U32.to_nat(mx)); Q.le.nat(U32.from_nat(m), mx, (%Equal.sym(U32, mx, Lk.Page.never(), em) : {U32.is_le(U32.from_nat(m), _) == True{} : Bool}; Nh.never.le(U32.from_nat(m)))))
+def big(+mx: U32, +em: {mx == Lk.Page.never() : U32}, -c: V.Part) -> Go.Big(U32.to_nat(mx), c):
+  +m => h => _ => (%Ix.to.from(m, h) : Go.Le(_, U32.to_nat(mx)); Q.le.nat(U32.from_nat(m), mx, (%Equal.sym(U32, mx, Lk.Page.never(), em) : {U32.is_le(U32.from_nat(m), _) == True{} : Bool}; Nh.never.le(U32.from_nat(m)))))
 
 def le_same(a: Nat, b: Nat, h: Go.Le(a, b), g: Go.Le(b, a)) -> {a == b : Nat}:
   match a b:
@@ -125,7 +125,8 @@ def plain(+book: Defs(), +open: Names(), +q: S.Question, +r: Names(), kw: Known<
            (%Equal.sym(Defs(), D.Defs.keep(D.Defs.fill(book, open, w), r), D.Defs.keep(book, r), Cs.fill_same(book, open, w, r, Cs.shuts_apart(book, r, open, ap))) : {Sl.Defs.within(_, r) == True{} : Bool}; hc)))}
 
 def one_le(+mx: U32, +em: {mx == Lk.Page.never() : U32}) -> Go.Le(1n, U32.to_nat(mx)):
-  big(mx, em)(1n, {==})
+
+  Q.le.nat(1, mx, (%Equal.sym(U32, mx, Lk.Page.never(), em) : {U32.is_le(1, _) == True{} : Bool}; Nh.never.le(1)))
 
 def next(+mx: U32, +em: {mx == Lk.Page.never() : U32}, +book: Defs(), +open: Names(), +q: S.Question, +r: Names(), +kw: Known<book, open, q, r>, c: V.Compiled, +rep: Sp.Represents(c, S.Instance{book, open}), +s: Nat, st: Stands(Cs.Question.names(q), open, s, c)) ->
   Stands(Cs.Question.names(q), open, 1n+s, B.Worked(c, mx, [q], True{})):
@@ -136,7 +137,7 @@ def next(+mx: U32, +em: {mx == Lk.Page.never() : U32}, +book: Defs(), +open: Nam
       +w = V.Tried.world(t)
       +x = V.Tried.x(t)
       %Equal.sym(S.Instance, j, i, ei) : Stands(ks, open, 1n+s, B.Worked(V.Compiled{_, names, bad, whole, over, t, more, turns}, mx, [q], True{}))
-      %Equal.sym(V.Compiled, B.Worked(V.Compiled{i, names, bad, whole, over, t, more, turns}, mx, [q], True{}), V.Compiled{i, names, bad, whole, over, Go.All(U32.to_nat(mx), t, i, names, over, q), more, turns},
+      %Equal.sym(V.Compiled, B.Worked(V.Compiled{i, names, bad, whole, over, t, more, turns}, mx, [q], True{}), V.Compiled{i, names, bad, whole, over, Go.All(U32.to_nat(mx), t, i, names, over, q, True{}), more, turns},
         paid_t(V.Work.all(U32.to_nat(mx), t, i, names, over, [q], True{}), i, names, bad, whole, over, more, turns, mx)) : Stands(ks, open, 1n+s, _)
-      Go.stage(U32.to_nat(mx), t, i, names, over, q, ks, (%Equal.sym(Nm.Trie<Bool>, names, V.Names.of(Sl.Defs.names(book)), en) : Go.Asks(q, _, ks); En.asks(q, r, Sl.Defs.names(book), hq, kn)), one_le(mx, em), big(mx, em),
+      Go.stage(U32.to_nat(mx), t, i, names, over, q, ks, (%Equal.sym(Nm.Trie<Bool>, names, V.Names.of(Sl.Defs.names(book)), en) : Go.Asks(q, _, ks); En.asks(q, r, Sl.Defs.names(book), hq, kn)), one_le(mx, em), big(mx, em, V.Names.part(ks, x)),
         En.held(book, open, w, x, tried_of(i, t, tt), ks, En.known_all(q, Sl.Defs.names(book), kn)), rests_of(i, t, tt), s, st)
