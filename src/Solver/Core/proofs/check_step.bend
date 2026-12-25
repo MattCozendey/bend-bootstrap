@@ -10,13 +10,16 @@ import ../../../Theory/proofs/free_typed.bend as FT
 import ../store.bend as S
 import ../check.bend as Ch
 import ./meaning.bend as Mg
+import ./store_bits.bend as SB
 import ./array.bend as Ar
 import ./places.bend as P
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ./check_base.bend as B
+import ./check_cod.bend as Cd
 import ./check_job.bend as J
+import ./check_rules.bend as R
 
 # What the steps share
 # ====================
@@ -138,3 +141,91 @@ def any_go(+m: St.M, -t: U32, x: S.Row, e: {S.Row.view(St.st(m), t) == S.View.of
 def any_row(+m: St.M, +t: U32) -> AnyRow<m, t>:
   any_go(m, t, P.At(S.Row, St.M.rows(m), S.Ref.at(t)), St.view_go(m, t))
 
+# Below a level, and the values that are there
+# --------------------------------------------
+
+def len(xs: List<&2, Bk.Term>) -> Nat:
+  List.length(&2, Bk.Term, xs)
+
+# the body F with the value x
+def low_body(+F: Bk.Term, +x: Bk.Term, +xs: List<&2, Bk.Term>, +l: Nat, hF: FT.Below(l, Ev.Term.subst(F, xs, 1n)), hx: FT.Below(1n+l, x)) -> FT.Below(1n+l, J.At(F, Con{x, xs})):
+  %Equal.sym(Bk.Term, J.At(F, Con{x, xs}), Ev.Term.inst(Ev.Term.subst(F, xs, 1n), x), R.body_is(F, x, xs)) : FT.Below(1n+l, _)
+  Fr.below_inst(Ev.Term.subst(F, xs, 1n), x, 1n+l, FT.below_more(l, Ev.Term.subst(F, xs, 1n), hF), hx)
+
+# the soft facts under a new variable of the type D
+def soft_bind(+c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +D: Bk.Term, +F: Bk.Term, +Y: Bk.Term, g: FT.Good(St.Ctx.ds(c), cs), bD: FT.Below(FT.Cells.len(cs), D), bF: FT.Below(FT.Cells.len(cs), Ev.Term.subst(F, xs, 1n)), bY: FT.Below(1n+FT.Cells.len(cs), Y)) ->
+  J.Soft<c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, J.At(F, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Y>:
+  J.Soft{FT.good_free(St.Ctx.ds(c), cs, FT.Cells.len(cs), {==}, D, bD, g), low_body(F, Fr.Term.free(FT.Cells.len(cs)), xs, FT.Cells.len(cs), bF, Fr.below_free(FT.Cells.len(cs))), bY}
+
+# The kind that a binder asks of its domain
+# -----------------------------------------
+
+def kind_ty.at(
+  b0: Bool, b1: Bool, -c: St.Ctx, -w: Mg.Rows, -k: U32, -G: Bk.Term, pk: B.Valued<c, w, k, Nil{}, G>, p1: B.Valued<c, w, S.T1(), Nil{}, Th.Term.T1()>, p2: B.Valued<c, w, S.T2(), Nil{}, Th.Term.T2()>
+) -> B.Valued<c, w, Ch.Kind.of(SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), k), Nil{},
+  Th.Term.kindof(Mg.Quan.of(SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})), G)>:
+  match b0 b1:
+    case False{} False{}:
+      p1
+    case True{} False{}:
+      pk
+    case False{} True{}:
+      p2
+    case True{} True{}:
+      p2
+
+def kind_ty.go(+q: U32, s: SB.Shape2<q>, -c: St.Ctx, -w: Mg.Rows, -k: U32, -G: Bk.Term, pk: B.Valued<c, w, k, Nil{}, G>, p1: B.Valued<c, w, S.T1(), Nil{}, Th.Term.T1()>, p2: B.Valued<c, w, S.T2(), Nil{}, Th.Term.T2()>) ->
+  B.Valued<c, w, Ch.Kind.of(q, k), Nil{}, Th.Term.kindof(Mg.Quan.of(q), G)>:
+  match s:
+    case SB.Shape2{+b0, +b1, +e}:
+      %Equal.sym(U32, q, SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : B.Valued<c, w, Ch.Kind.of(_, k), Nil{}, Th.Term.kindof(Mg.Quan.of(_), G)>
+      kind_ty.at(b0, b1, c, w, k, G, pk, p1, p2)
+
+def kind_ty(+q: U32, hq: B.IsQuan(q), -c: St.Ctx, -w: Mg.Rows, -k: U32, -G: Bk.Term, pk: B.Valued<c, w, k, Nil{}, G>, p1: B.Valued<c, w, S.T1(), Nil{}, Th.Term.T1()>, p2: B.Valued<c, w, S.T2(), Nil{}, Th.Term.T2()>) ->
+  B.Valued<c, w, Ch.Kind.of(q, k), Nil{}, Th.Term.kindof(Mg.Quan.of(q), G)>:
+  kind_ty.go(q, Cd.quan_shape(q, hq), c, w, k, G, pk, p1, p2)
+
+# and it has no variable of a higher level
+def kindof_low(q: Bk.Quan, -G: Bk.Term, -l: Nat, h: FT.Below(l, G)) -> FT.Below(l, Th.Term.kindof(q, G)):
+  match q:
+    case Bk.Quan.Q0{}:
+      {==}
+    case Bk.Quan.Q1{}:
+      h
+    case Bk.Quan.Q2{}:
+      {==}
+
+# After a tick
+# ------------
+
+def infer_later(
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  u: ToInfer<c, w, m, cx, cs, xs, T, Q>
+) -> ToInfer<c, w2, m2, cx, cs, xs, T, Q>:
+  match u:
+    case ToInfer{px, cv, so, back}:
+      ToInfer{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), cv, Sl.may_later(w, m, w2, m2, J.Soft<c, cs, J.At(T, xs), Bk.Term.Rfl{}>, la, so), J.fint_later(c, w, m, w2, m2, la, cs, J.At(T, xs), Q, back)}
+
+def check_later(
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  u: ToCheck<c, w, m, cx, y, cs, xs, T, Y, Q>
+) -> ToCheck<c, w2, m2, cx, y, cs, xs, T, Y, Q>:
+  match u:
+    case ToCheck{px, cv, py, so, back}:
+      ToCheck{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), cv, B.ex_later(c, w, m, w2, m2, la, y, Y, py), Sl.may_later(w, m, w2, m2, J.Soft<c, cs, J.At(T, xs), Y>, la, so),
+        J.fin_later(w, m, w2, m2, la, J.Holds(c, cs, J.At(T, xs), Y), Q, back)}
+
+def not_not(b: Bool, h: {Bool.not(b) == False{} : Bool}) -> {b == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      K.ft({False{} == True{} : Bool}, h)
+
+# a step that goes on has room for one binder more
+def not_deep(b: Bool, +cx: Ch.Cx, h: {Bool.or(b, Ch.Cx.is_deep(cx)) == False{} : Bool}) -> {U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}:
+  match b:
+    case True{}:
+      K.ft({U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}, h)
+    case False{}:
+      not_not(U32.is_lt(Ch.Cx.l(cx), S.LEVELS()), h)
