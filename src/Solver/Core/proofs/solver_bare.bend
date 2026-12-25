@@ -115,7 +115,7 @@ def few(b: Bool, +ks: Names(), +j: V.Job, +world: List<&2, Bk.Term>, +x: Sh.Shel
         {bare(V.Tried.ask(_, V.Tried{world, x, parts, o, fails, runs, g})) == bare(V.Tried.ask(j2, V.Tried{world, x, parts, o, fails, runs, k})) : V.Tried}
       told(V.Job.told(j2, x), j2, world, x, parts, o, fails, runs, g, k)
     case False{}:
-      told(V.Job.told(j, x), j, world, x, parts, ones, fails, runs, g, k)
+      heard(V.Job.heard(j, x), j, world, x, parts, ones, fails, runs, g, k)
 
 def run_bare(j: V.Job, t: V.Tried) -> {bare(V.Tried.run(j, t)) == bare(V.Tried.run(j, bare(t))) : V.Tried}:
   match j t:
