@@ -247,7 +247,14 @@ def Goal.type(d: Bk.Def) -> Bk.Term:
     case Bk.Def{_, T, _, _}:
       T
 
-# each goal is a def of next, and a new one has a type that is a type there
+# The kernel accepts T as a type in the book ds: with one def `n : Type = T` more, that def is good, where n is a name
+# that ds does not have
+def Is.type(ds: List<&2, Bk.Def>, T: Bk.Term) -> Type:
+  Sigma<List<&2, Word(8n)>, n => Sigma<
+    {Th.Names.has(Defs.names(ds), n) == False{} : Bool},
+    _ => L.Good<List.append(&2, Bk.Def, ds, Con{Bk.Def{n, Th.Term.T1(), T, False{}}, Nil{}}), List.length(&2, Bk.Def, ds)>>>
+
+# each goal is a def of next, and the type of a new one is a type there
 def Goals.Are(+old: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, goals: List<&2, List<&2, Word(8n)>>) -> Type:
   match goals:
     case Nil{}:
@@ -258,7 +265,7 @@ def Goals.Are(+old: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, goals: 
         d => Sigma<
           {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>},
           _ => Sigma<
-            Either<{Th.Names.has(old, k) == True{} : Bool}, Th.Typed<ds, Nil{}, Goal.type(d), Th.Term.T1()>>,
+            Either<{Th.Names.has(old, k) == True{} : Bool}, Is.type(ds, Goal.type(d))>,
             _ => Goals.Are(old, ds, rest)>>>
 
 # next is the instance but for the defs of the names changed, and the goals

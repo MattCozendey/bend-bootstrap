@@ -320,17 +320,25 @@ def Trial.heads(x: T.Trial) -> List<&2, List<&2, Word(8n)>>:
     case T.Trial{_, _, _, _, _, heads, _}:
       heads
 
-# what the core gets: all that the question rests on, with the heads, and the types of the goals
+# what the core gets: all that the question rests on, with the heads
 def Trial.book(x: T.Trial, plain: Bool) -> List<&2, Bk.Def>:
   match x:
-    case T.Trial{_, new, t, +p, _, heads, _}:
-      List.append(&2, Bk.Def, Sl.Defs.headed(V.Part.book(p, V.Tried.x(t)), heads, plain), T.Goals.types(new, 1n+T.Names.longest(V.Part.ks(p))))
+    case T.Trial{_, _, t, p, _, heads, _}:
+      Sl.Defs.headed(V.Part.book(p, V.Tried.x(t)), heads, plain)
 
 # The core says 1 of all of these defs but the heads, now or in an earlier run. old: the ones of earlier runs
-type Whole<-x: T.Trial> is Data:
+type Whole<-x: T.Trial, -plain: Bool> is Data:
   Whole{
-    plain: Bool, old: List<&2, List<&2, Word(8n)>>, h: KnownsIn(Trial.book(x, plain), old, 0n, Trial.book(x, plain)),
+    old: List<&2, List<&2, Word(8n)>>, h: KnownsIn(Trial.book(x, plain), old, 0n, Trial.book(x, plain)),
     fs: Founds.in(Trial.book(x, plain), V.Names.left(V.Names.left(Sl.Defs.names(Trial.book(x, plain)), Trial.heads(x)), old), 0n, Trial.book(x, plain))}
+
+# for each goal of the type T: the core says 1 of the def `k : Type = T` behind the defs ds, when it gets it with them
+def Goals.Typed(-ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, new: List<&2, Sh.New>) -> Data:
+  match new:
+    case Nil{}:
+      Unit
+    case Con{Sh.New{Bk.Def{_, T, _, _}, _}, rest}:
+      And<L.Found<List.append(&2, Bk.Def, ds, Con{T.Goal.type(k, T), Nil{}}), List.length(&2, Bk.Def, ds)>, Goals.Typed(ds, k, rest)>
 
 def News.defs(new: List<&2, Sh.New>) -> List<&2, Bk.Def>:
   match new:
@@ -339,15 +347,21 @@ def News.defs(new: List<&2, Sh.New>) -> List<&2, Bk.Def>:
     case Con{Sh.New{d, _}, rest}:
       Con{d, News.defs(rest)}
 
-# A partial result for the names ks: the bodies all are for holes, the names of the goals are new, and the core accepted
-# all but the goals. x: the shelf of the book with the bodies that it gives
+# the try of a partial result, in the world that the book gives. x: the shelf of that world
+def Partial.trial(+i: S.Instance, x: Sh.Shelf, +all: List<&2, Sl.Choice>, +new: List<&2, Sh.New>, ks: List<&2, List<&2, Word(8n)>>) -> T.Trial:
+  T.Trial.with(all, new, Sl.Instance.open(i), V.Tried{V.World.given(Sl.Instance.open(i), Old.Instance.book(i)), x, Nil{}, Nm.Trie.empty{}, Nil{}, Nil{}, Nm.Trie.empty{}}, ks, 0n)
+
+# A partial result for the names ks: the bodies all are for holes, the names of the goals are new, the core accepted all
+# but the goals, and each goal has a type
 type Partial.Of<-i: S.Instance, -ks: List<&2, List<&2, Word(8n)>>, -h: Sl.Hint> is Data:
   Partial.Of{
     x: Sh.Shelf, hx: Shelf.For<x, D.Instance.fill(i, V.World.given(Sl.Instance.open(i), Old.Instance.book(i)))>,
-    all: List<&2, Sl.Choice>, new: List<&2, Sh.New>,
+    all: List<&2, Sl.Choice>, new: List<&2, Sh.New>, plain: Bool,
     fa: {Th.Names.within(Sh.Choices.names(all), Sl.Instance.open(i)) == True{} : Bool},
+    fp: {Th.Names.within(Sh.News.places(new), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool},
     fg: {T.Goals.fit(News.defs(new), Names.marked(i)) == True{} : Bool}, eh: {h == T.Partial.of(i, all, new) : Sl.Hint},
-    whole: Whole<T.Trial.with(all, new, Sl.Instance.open(i), V.Tried{V.World.given(Sl.Instance.open(i), Old.Instance.book(i)), x, Nil{}, Nm.Trie.empty{}, Nil{}, Nil{}, Nm.Trie.empty{}}, ks, 0n)>}
+    whole: Whole<Partial.trial(i, x, all, new, ks), plain>,
+    typed: Goals.Typed(Trial.book(Partial.trial(i, x, all, new, ks), plain), T.Goals.free(i, new), new)}
 
 def Best.Ok(+i: S.Instance, +ks: List<&2, List<&2, Word(8n)>>, b: V.Best) -> Data:
   match b:
