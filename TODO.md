@@ -249,6 +249,8 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 
 **Our whole book, with these fixes** (2026-12-25): the solver finds 38,631 of 38,632 defs. The other one, `layout.few`, runs out of steps and gets `?`. One thread took 43 s to read the book and 94 s to check it, with 12 other programs on the 4 cores, so the time says little; it is to be measured again on a machine at rest, against the kernel.
 
+**Why that one def was missed** (2026-12-25): the core gives a def no more steps than its store has free rows, and `layout.few` counts to 54,000 to make a word from a number, 21 steps for each unit. Its statement now uses a comparison, and the core finds it on a small book; the run on the whole book is still to do. The general weakness: a small book gets `?` when a proof makes a `U32` from a `Nat` above about 84,000 (335,000 with the largest store). In work: a rule in the core for that number, with the proof. Later, only when a real book stops with free rows: count the steps and the rows apart, for about twice the work in the same memory; it needs a new field in `World` and changes in about 20 proof files.
+
 **`Law.Book` takes a list of the answers** (the owner agreed, 2026-12-25). Its premise was a function that gives the answer for each index, and Bend lets a proof use a function once, so only for one index. The conclusion is the same, and so are `Law.Def` and the Lean statements.
 
 **What is left, in PR #21** (the owner, 2026-12-25: the solver abides by the Solver Contract and synthesizes):
