@@ -339,9 +339,20 @@ def Rt.tidy.heal() -> Nat:
 def Rt.array.chunk() -> Nat:
   102n
 
+def Rt.follow() -> Nat:
+  103n
+
 # the function that starts the program: the first one after those of the runtime
 def Rt.start() -> Nat:
-  103n
+  109n
+
+# a, n, i, v, p: the array a with v in place of the element i, in the arrays of the path p
+def Rt.tree.down() -> Nat:
+  107n
+
+# a, p: the array a in the arrays of the path p
+def Rt.tree.up() -> Nat:
+  108n
 
 # The collector
 # -------------
@@ -383,16 +394,31 @@ def Fun.move() -> Nt.Fun:
         Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, w, to}, Copy.words(3n, 1n, w, to, L(2n), Nt.Ins.ret{L(4n)},
           Nt.Ins.call{Rt.copy(), [Plus(Op1(Nt.Op.adr{}, w), N(4n)), Plus(to, N(4n)), Sub(L(2n), N(4n))], Nt.Ins.ret{L(4n)}})}}}}}})})
 
+# the pointer L(1 + i) is the word i from the address L(0) on: move the cell that it points
+# to. Then do more when this has made the old space longer, else next
+def Scan.move(+i: Nat, +next: Nt.Ins, more: Nt.Ins) -> Nt.Ins:
+  +old = Nt.Reg.top()
+  Nt.Ins.let{Op1(Nt.Op.adr{}, L(1n+i)), Lt(L(2n+i), Reg(Nt.Reg.from()), next, Lt(L(2n+i), Reg(Nt.Reg.to()),
+    Nt.Ins.let{Reg(old), Nt.Ins.call{Rt.move(), [L(1n+i)], Nt.Ins.store{L(0n), i, L(4n+i), Lt(L(3n+i), Reg(old), more, next)}}},
+    next))}
+
+# the address of the last word of the old space
+def Scan.last() -> List<&2, Nt.Exp>:
+  [Nt.Exp.op{Nt.Op.minus{}, Reg(Nt.Reg.top()), N(1n)}]
+
+# a: move the cell that the word at a, the last one of the old space, points to; then go on
+# with the last word of that cell. So the cells of a list come to lie one after the other,
+# where a program that walks the list finds them in the cache
+def Fun.follow() -> Nt.Fun:
+  +end = {Ret(Nt.Wd.num{0n}) : Nt.Ins}
+  Def(Rt.follow(), 1n, Nt.Ins.let{Nt.Exp.load{L(0n), 0n}, If1(Nt.Test.ptr{}, L(1n), Scan.move(0n, end, Go(Rt.follow(), Scan.last())), end)})
+
 # the word i from the address L(0) on, which x is the address of: move the cell that it
 # points to, then go on at the next word; c: when it is no pointer
 def Scan.word(x: Nt.Exp, +i: Nat, c: Nt.Ins) -> Nt.Ins:
   +next = Go(Rt.scan(), [Plus(L(0n), N(1n+i))])
   Lt(x, Reg(Nt.Reg.top()),
-    Nt.Ins.let{Nt.Exp.load{L(0n), i}, If1(Nt.Test.ptr{}, L(1n+i),
-      Nt.Ins.let{Op1(Nt.Op.adr{}, L(1n+i)), Lt(L(2n+i), Reg(Nt.Reg.from()), next, Lt(L(2n+i), Reg(Nt.Reg.to()),
-        Nt.Ins.call{Rt.move(), [L(1n+i)], Nt.Ins.store{L(0n), i, L(3n+i), next}},
-        next))},
-      c)},
+    Nt.Ins.let{Nt.Exp.load{L(0n), i}, If1(Nt.Test.ptr{}, L(1n+i), Scan.move(i, next, Nt.Ins.call{Rt.follow(), Scan.last(), next}), c)},
     Ret(Nt.Wd.num{0n}))
 
 # i: move the cells that the words from i to the end of the old space point to. A word that
@@ -1068,10 +1094,127 @@ def Fun.tidy.walk(+y: Layout, +z: Nat) -> Nt.Fun:
     Eq(L(6n), N(0n), Go(Rt.tidy.walk(), [c, g, e, f, k]), Get(b, Put(b, Nt.Exp.if{Nt.Test.lt{}, L(7n), N(2n), L(7n), Num(Plus(b, N(2n)))}, Eq(g, b, Go(Rt.tidy.walk(), [c, c, e, f, k]),
       Put(g, N(0n), Put(Plus(g, N(1n)), Span(g, b), Go(Rt.tidy.walk(), [c, c, e, Nt.Exp.if{Nt.Test.eq{}, f, N(0n), Num(g), f}, Exp.most(k, Span(g, b))])))))))}}))
 
+# Trees
+# -----
+#
+# An array that is no flat one is a tree of cells, with a flat array wherever it can have one.
+
+def One() -> Nt.Exp:
+  W(Sl.Wd.of(Fl.Val.u32{1}))
+
+def Op.u32(p: Nt.Prim, x: Nt.Exp, y: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.prim{p}, x, y}
+
+def If.rel(r: Nt.Rel, x: Nt.Exp, y: Nt.Exp, h: Nt.Ins, m: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.if{Nt.Test.rel{r}, x, y, h, m}
+
+# a, n: n for each element of a; or none
+def Fun.tree.size() -> Nt.Fun:
+  +a = L(0n)
+  +n = L(1n)
+  +none = Ret(Nt.Wd.nil{})
+  +half = Go(Sl.Rt.tree.size(), [Sl.Exp.half(0n, True{}), Op.u32(Nt.Prim.u32_shl{}, n, n)])
+  +next = If.rel(Nt.Rel.lt{}, n, W(Sl.Wd.of(Fl.Val.u32{2147483648})), half, none)
+  Def(Sl.Rt.tree.size(), 2n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, One(), Nt.Ins.ret{Sl.Exp.count(a)}, If.rel(Nt.Rel.eq{}, Sl.Exp.count(a), One(), Nt.Ins.ret{n}, next)),
+    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, Nt.Ins.ret{n}, If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, next, none))))
+
+# h, with half of n in the local l, when n is even and not 0; else none
+def Tree.half(+n: Nt.Exp, +l: Nat, h: Nt.Ins) -> Nt.Ins:
+  +none = Ret(Nt.Wd.none{})
+  Nt.Ins.let{Op.u32(Nt.Prim.u32_shr{}, n, n), If.rel(Nt.Rel.eq{}, L(l), W(Sl.Wd.of(Fl.Val.u32{0})), none, If.rel(Nt.Rel.eq{}, Op.u32(Nt.Prim.u32_shl{}, L(l), L(l)), n, h, none))}
+
+# the element i of the flat array a. Most often a is the newest version of scalars. l: the next local
+def Tree.read(+a: Nt.Exp, +i: Nt.Exp, +l: Nat) -> Nt.Ins:
+  +t = L(1n+l)
+  +old = Go(Sl.Rt.array.get(), [a, Sl.Exp.num(i)])
+  Nt.Ins.let{Op1(Nt.Op.adr{}, a), Get(L(l), Get(Shape.block(t), Eq(Adr(0n, L(2n+l)), L(l),
+    If1(Nt.Test.data{}, t, old, Get(Plus(Plus(Shape.block(t), N(3n)), Add(Op1(Nt.Op.from{}, a), Sl.Exp.num(i))), Nt.Ins.ret{L(3n+l)})), old)))}
+
+# a, n, i: the element i of the array a of n elements; or none. The caller has room for a row
+def Fun.tree.at() -> Nt.Fun:
+  +a = L(0n)
+  +n = L(1n)
+  +i = L(2n)
+  +none = Ret(Nt.Wd.none{})
+  Def(Sl.Rt.tree.at(), 3n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, Sl.Exp.count(a), If.rel(Nt.Rel.lt{}, i, n, Tree.read(a, i, 3n), none), none),
+    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Nt.Ins.let{Nt.Exp.load{a, 0n}, If1(Nt.Test.data{}, L(3n), Nt.Ins.ret{L(3n)}, none)}, none), none),
+      If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 3n, If.rel(Nt.Rel.lt{}, i, L(3n), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 0n}, L(3n), i]), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 1n}, L(3n), Op.u32(Nt.Prim.u32_sub{}, i, L(3n))]))), none))))
+
+# The path from an array down to a part of it: a cell for each array on the way, with its other half
+# and the rest of the path. It has the name of a tuple when the part is in the first half, and that
+# of a leaf when it is in the second one. No function of the runtime can call itself, since the
+# stack has few frames, so the way back needs this path.
+def Tree.path(k: List<&2, Word(8n)>, a: Nt.Exp, p: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.ctor{k, 2n}, [a, p], c}
+
+# go on in the half of the array of the halves x and y that has the element i. l: the local that has
+# half of n
+def Tree.push(+l: Nat, +x: Nt.Exp, +y: Nt.Exp) -> Nt.Ins:
+  +i = L(2n)
+  +v = L(3n)
+  +p = L(4n)
+  If.rel(Nt.Rel.lt{}, i, L(l), Tree.path(Sl.Name.tuple(), y, p, Go(Rt.tree.down(), [x, L(l), i, v, L(1n+l)])),
+    Tree.path(Sl.Name.leaf(), x, p, Go(Rt.tree.down(), [y, L(l), Op.u32(Nt.Prim.u32_sub{}, i, L(l)), v, L(1n+l)])))
+
+# the array of one element, v, in the path. l: the next local
+def Tree.leaf(l: Nat) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, [L(3n)], Go(Rt.tree.up(), [L(l), L(4n)])}
+
+# the flat array a in halves
+def Tree.split(+l: Nat) -> Nt.Ins:
+  +a = L(0n)
+  +n = L(1n)
+  If.rel(Nt.Rel.eq{}, n, One(), Tree.leaf(l), Tree.half(n, l, Tree.push(l, Op1(Nt.Op.left{}, a), Op1(Nt.Op.right{}, a))))
+
+# the flat array a with v in place of the element i, in the same way: a is the newest version of a
+# whole block of scalars, and the log has room. The next collection comes nearer by 8 words, as if
+# the new version were a cell: else the log would grow. l: the next local; old: the code in all other cases
+def Tree.write(+a: Nt.Exp, +i: Nt.Exp, +v: Nt.Exp, +l: Nat, +old: Nt.Ins) -> Nt.Ins:
+  +p = L(l)
+  +t = L(1n+l)
+  +b = Shape.block(t)
+  +c = Adr(0n, L(4n+l))
+  +q = Adr(0n, L(6n+l))
+  +e = L(7n+l)
+  +whole = Get(Plus(b, N(1n)), Eq(Block.count(a), L(3n+l), Get(A(5n), Eq(L(4n+l), N(0n), old, Get(Plus(c, N(1n)), Get(Plus(c, N(2n)), Lt(Add(L(4n+l), L(5n+l)), Add(L(6n+l), N(4n)), old, Nt.Ins.let{Plus(Plus(b, N(3n)), Sl.Exp.num(i)), Get(e, Put(q, t, Put(Plus(q, N(1n)), Num(p), Put(Plus(q, N(2n)), Sl.Exp.num(i), Put(Plus(q, N(3n)), L(8n+l), Put(Plus(c, N(2n)), Add(L(6n+l), N(4n)), Put(e, v, Put(b, L(6n+l), Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(8n)), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, q, Block.count(a)}}}))))))))}))))), old))
+  Nt.Ins.let{Op1(Nt.Op.adr{}, a), Get(p, Get(b, Eq(Adr(0n, L(2n+l)), p, If1(Nt.Test.data{}, t, old, whole), old)))}
+
+# a, n, i, v: a with v in place of the element i; or none. The caller has room for the cells
+def Fun.tree.put() -> Nt.Fun:
+  +a = L(0n)
+  +n = L(1n)
+  +i = L(2n)
+  +v = L(3n)
+  +none = Ret(Nt.Wd.none{})
+  +down = Go(Rt.tree.down(), [a, n, i, v, W(Nt.Wd.nil{})])
+  Def(Sl.Rt.tree.put(), 4n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, Sl.Exp.count(a), If.rel(Nt.Rel.lt{}, i, n,
+      If1(Nt.Test.nil{}, Sl.Exp.scalar(v, W(Nt.Wd.rfl{})), down, Tree.write(a, i, v, 4n, down)), none), none), down))
+
+# a flat array that has the element i gets one version more, when it can hold v
+def Fun.tree.down() -> Nt.Fun:
+  +a = L(0n)
+  +n = L(1n)
+  +i = L(2n)
+  +v = L(3n)
+  +none = Ret(Nt.Wd.none{})
+  Def(Rt.tree.down(), 5n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, Sl.Exp.count(a), If.rel(Nt.Rel.lt{}, i, n,
+      If1(Nt.Test.nil{}, Sl.Exp.kept(v, W(Nt.Wd.rfl{})), Tree.split(5n), Nt.Ins.call{Sl.Rt.array.set(), [a, Sl.Exp.num(i), v], If1(Nt.Test.none{}, L(5n), Tree.split(6n),
+        Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(8n)), Go(Rt.tree.up(), [L(5n), L(4n)])})}), none), none),
+    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Tree.leaf(5n), none), none),
+      If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 5n, Tree.push(5n, Nt.Exp.load{a, 0n}, Nt.Exp.load{a, 1n})), none))))
+
+def Fun.tree.up() -> Nt.Fun:
+  +a = L(0n)
+  +p = L(1n)
+  +b = {Nt.Exp.load{p, 0n} : Nt.Exp}
+  +next = Go(Rt.tree.up(), [L(2n), Nt.Exp.load{p, 1n}])
+  Def(Rt.tree.up(), 2n, If1(Nt.Test.exact{Sl.Name.tuple(), 2n}, p, Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [a, b], next},
+    If1(Nt.Test.exact{Sl.Name.leaf(), 2n}, p, Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [b, a], next}, Nt.Ins.ret{a})))
+
 def Funs.array(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
   [Fun.leaf(), Fun.array.get(), Fun.array.old(), Fun.array.set(), Fun.array.room(), Fun.array.copy(), Fun.array.all(), Fun.array.seal(), Fun.array.new(), Fun.node(),
     Fun.array.join(), Fun.array.fill(), Fun.array.find(), Fun.array.cell(), Fun.array.fine(), Fun.array.put(), Fun.array.move(), Fun.array.shape(),
-    Fun.array.high(), Fun.array.find.gap(), Fun.tidy(y, z), Fun.tidy.sweep(y, z), Fun.tidy.clear(), Fun.tidy.scan(), Fun.tidy.next(), Fun.tidy.live(), Fun.tidy.walk(y, z), Fun.array.take(), Fun.array.log(), Fun.tidy.heal(), Fun.array.chunk()]
+    Fun.array.high(), Fun.array.find.gap(), Fun.tidy(y, z), Fun.tidy.sweep(y, z), Fun.tidy.clear(), Fun.tidy.scan(), Fun.tidy.next(), Fun.tidy.live(), Fun.tidy.walk(y, z), Fun.array.take(), Fun.array.log(), Fun.tidy.heal(), Fun.array.chunk(), Fun.follow(), Fun.tree.size(), Fun.tree.at(), Fun.tree.put(), Fun.tree.down(), Fun.tree.up()]
 
 # The host
 # --------

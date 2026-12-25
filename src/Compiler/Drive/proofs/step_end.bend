@@ -292,6 +292,12 @@ def ends(e: Fl.State, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), real: N
           stuck.end(p, x, Fl.State{Fl.Code.num{t, a, i, m}, env, fs}, n, q, {==}, r)
         case Fl.Code.test{+o, +a, +b, +i, +m}:
           stuck.end(p, x, Fl.State{Fl.Code.test{o, a, b, i, m}, env, fs}, n, q, {==}, r)
+        case Fl.Code.len{+a, +i, +m}:
+          stuck.end(p, x, Fl.State{Fl.Code.len{a, i, m}, env, fs}, n, q, {==}, r)
+        case Fl.Code.at{+a, +b, +o, +i, +m}:
+          stuck.end(p, x, Fl.State{Fl.Code.at{a, b, o, i, m}, env, fs}, n, q, {==}, r)
+        case Fl.Code.put{+a, +b, +o, +v, +i, +m}:
+          stuck.end(p, x, Fl.State{Fl.Code.put{a, b, o, v, i, m}, env, fs}, n, q, {==}, r)
         case Fl.Code.stuck{}:
           stuck.end(p, x, Fl.State{Fl.Code.stuck{}, env, fs}, n, q, {==}, r)
 

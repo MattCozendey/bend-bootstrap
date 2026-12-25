@@ -117,6 +117,12 @@ def all.size(p: Pm.Prim, -ns: List<&2, List<&2, Word(8n)>>) -> {Size.ok(Fc.Def.a
       {==}
     case Pm.Prim.u32_to_nat{}:
       {==}
+    case Pm.Prim.u32_popcount{}:
+      {==}
+    case Pm.Prim.u32_ctz{}:
+      {==}
+    case Pm.Prim.u32_log2{}:
+      {==}
     case Pm.Prim.u32_from_nat{}:
       {==}
     case Pm.Prim.byte_is_eq{}:
@@ -186,6 +192,20 @@ def all.size(p: Pm.Prim, -ns: List<&2, List<&2, Word(8n)>>) -> {Size.ok(Fc.Def.a
     case Pm.Prim.word_pad{}:
       {==}
     case Pm.Prim.u32_lit0{}:
+      {==}
+    case Pm.Prim.u32_lit1{}:
+      {==}
+    case Pm.Prim.u32_lit_5{}:
+      {==}
+    case Pm.Prim.u32_lit_3{}:
+      {==}
+    case Pm.Prim.u32_lit_f{}:
+      {==}
+    case Pm.Prim.u32_lit_01{}:
+      {==}
+    case Pm.Prim.bool_to_u32{}:
+      {==}
+    case Pm.Prim.u32_log2_go{}:
       {==}
     case Pm.Prim.word_shl_out_con{}:
       {==}

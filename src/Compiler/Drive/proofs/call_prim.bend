@@ -281,6 +281,15 @@ def k.u32_is_zero(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, C
 def k.u32_to_nat(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_to_nat{}), +a: U32) -> Calls(ds, k, kf, li(D.K.u32(a), nil()), D.K.nat(U32.to_nat(a))):
   one(Pm.Prim.u32_to_nat{}, ds, k, kf, h, ns => {==}, Ps.T.u32(a), Ps.T.nat(U32.to_nat(a)), D.K.u32(a), D.K.nat(U32.to_nat(a)), Nu.val.u32(a), Nu.val.nat(U32.to_nat(a)), Nu.dat.u32(a), Nu.dat.nat(U32.to_nat(a)), Ps.u32_to_nat(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.u32_to_nat{}, h), Bk.Quan.Q1{}, {==}, a))
 
+def k.u32_popcount(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_popcount{}), +a: U32) -> Calls(ds, k, kf, li(D.K.u32(a), nil()), D.K.nat(U32.popcount(a))):
+  one(Pm.Prim.u32_popcount{}, ds, k, kf, h, ns => {==}, Ps.T.u32(a), Ps.T.nat(U32.popcount(a)), D.K.u32(a), D.K.nat(U32.popcount(a)), Nu.val.u32(a), Nu.val.nat(U32.popcount(a)), Nu.dat.u32(a), Nu.dat.nat(U32.popcount(a)), Ps.u32_popcount(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.u32_popcount{}, h), Bk.Quan.Q1{}, {==}, a))
+
+def k.u32_ctz(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_ctz{}), +a: U32) -> Calls(ds, k, kf, li(D.K.u32(a), nil()), D.K.nat(U32.ctz(a))):
+  one(Pm.Prim.u32_ctz{}, ds, k, kf, h, ns => {==}, Ps.T.u32(a), Ps.T.nat(U32.ctz(a)), D.K.u32(a), D.K.nat(U32.ctz(a)), Nu.val.u32(a), Nu.val.nat(U32.ctz(a)), Nu.dat.u32(a), Nu.dat.nat(U32.ctz(a)), Ps.u32_ctz(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.u32_ctz{}, h), Bk.Quan.Q1{}, {==}, a))
+
+def k.u32_log2(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_log2{}), +a: U32) -> Calls(ds, k, kf, li(D.K.u32(a), nil()), D.K.nat(U32.log2(a))):
+  one(Pm.Prim.u32_log2{}, ds, k, kf, h, ns => {==}, Ps.T.u32(a), Ps.T.nat(U32.log2(a)), D.K.u32(a), D.K.nat(U32.log2(a)), Nu.val.u32(a), Nu.val.nat(U32.log2(a)), Nu.dat.u32(a), Nu.dat.nat(U32.log2(a)), Ps.u32_log2(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.u32_log2{}, h), Bk.Quan.Q1{}, {==}, a))
+
 def k.u32_from_nat(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_from_nat{}), +a: Nat) -> Calls(ds, k, kf, li(D.K.nat(a), nil()), D.K.u32(U32.from_nat(a))):
   one(Pm.Prim.u32_from_nat{}, ds, k, kf, h, ns => {==}, Ps.T.nat(a), Ps.T.u32(U32.from_nat(a)), D.K.nat(a), D.K.u32(U32.from_nat(a)), Nu.val.nat(a), Nu.val.u32(U32.from_nat(a)), Nu.dat.nat(a), Nu.dat.u32(U32.from_nat(a)), Ps.u32_from_nat(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.u32_from_nat{}, h), Bk.Quan.Q1{}, {==}, a))
 

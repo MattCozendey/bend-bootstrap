@@ -15,6 +15,7 @@ import ../../../Compiler/Prims/impl.bend as Pm
 import ../../../Program/impl.bend as Pg
 import ../../../Compiler/Face/impl.bend as Fc
 import ../../../Compiler/Build/impl.bend as Bd
+import ../../../Compiler/Build/proofs/scope_run.bend as Srn
 import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
 import ./sets.bend as St
@@ -446,7 +447,8 @@ def within.names(r: Bd.Scope, -ks: Names(), w: Within(r, ks)) -> St.Sub(Bd.Scope
 
 # FACT: the scope of a def of the group looks at names of the group alone
 def scoped.sub(+js: Names(), +ifs: Nm.Trie<Bd.Iface>, +ks: Names(), +c: Known(ks, ks, ifs), +s: St.Sub(js, ks)) -> St.Sub(Bd.Scope.names(Bd.Scope.of(js, ifs)), ks):
-  within.names(Bd.Scope.of(js, ifs), ks, scope.go(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room()), js, ifs, Bd.Scope.empty(), ks, c, s, Tuple{Unit{}, Unit{}}))
+  %Equal.sym(Bd.Scope, Bd.Scope.of(js, ifs), Srn.Of(js, ifs), Srn.of.is(js, ifs)) : St.Sub(Bd.Scope.names(_), ks)
+  within.names(Srn.Of(js, ifs), ks, scope.go(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room()), js, ifs, Bd.Scope.empty(), ks, c, s, Tuple{Unit{}, Unit{}}))
 
 def info.names(i: Fc.Info, +d: Bk.Def, +ks: Names(), s: St.Sub(Bd.Def.names(d), ks)) -> St.Sub(Iface.names(Some{Bd.Iface.of(i, d)}), ks):
   match i:

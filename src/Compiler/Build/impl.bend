@@ -193,9 +193,39 @@ def Scope.go(n: Nat, js: List<&2, List<&2, Word(8n)>>, +ifs: Nm.Trie<Iface>, +r:
     case _ _ r0:
       r0
 
+# Scope.go, but it hashes a name once, and the three walks for the name share the hash
+def Scope.put(+k: List<&2, Word(8n)>, +h: U32, i: Maybe<&2, Iface>, r: Scope) -> Scope:
+  match i r:
+    case Some{Iface{i0, js}} Scope{ns, ks, more}:
+      Scope{Nm.Trie.put(Fc.Info, ns, h, h, k, Some{i0}), Con{k, ks}, Con{js, more}}
+    case None{} Scope{ns, ks, more}:
+      Scope{ns, Con{k, ks}, more}
+
+def Scope.see(has: Bool, +k: List<&2, Word(8n)>, +h: U32, ifs: Nm.Trie<Iface>, r: Scope) -> Scope:
+  match has:
+    case True{}:
+      r
+    case False{}:
+      Scope.put(k, h, Nm.Trie.find(Iface, ifs, h, h, k), r)
+
+def Scope.seen(r: Scope, +k: List<&2, Word(8n)>, +h: U32) -> Bool:
+  match r:
+    case Scope{ns, _, _}:
+      Maybe.is_some(&2, Fc.Info, Nm.Trie.find(Fc.Info, ns, h, h, k))
+
+def Scope.run(n: Nat, js: List<&2, List<&2, Word(8n)>>, +ifs: Nm.Trie<Iface>, +r: Scope) -> Scope:
+  match n js r:
+    case 1n+p Con{+k, rest} _:
+      +h = Nm.Name.hash(k)
+      Scope.run(p, rest, ifs, Scope.see(Scope.seen(r, k, h), k, h, ifs, r))
+    case 1n+p Nil{} Scope{ns, ks, Con{l, ls}}:
+      Scope.run(p, Names.queue(Con{l, ls}, Nil{}), ifs, Scope{ns, ks, Nil{}})
+    case _ _ r0:
+      r0
+
 # the scope of a def with the names js in its term
 def Scope.of(+js: List<&2, List<&2, Word(8n)>>, ifs: Nm.Trie<Iface>) -> Scope:
-  Scope.go(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Scope.room()), js, ifs, Scope.empty())
+  Scope.run(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Scope.room()), js, ifs, Scope.empty())
 
 # Objects
 # -------
@@ -370,11 +400,12 @@ def Trie.size(-V: Data, t: Nm.Trie<V>, n: Nat) -> Nat:
 def Program.walk(~S: Data, ~get: S -> Nt.Home -> Got<S>, ds: Nm.Trie<Bk.Def>, ss: List<&2, Nt.Home>, st: S) -> Walk<S>:
   Walk.go(~S, ~get, 1n+Nat.mul(3n, Trie.size(Bk.Def, ds, 0n)), Walk{Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Seen), 0n, Nil{}, st})
 
-# the functions that start the program
+# the functions that start the program. Their code calls no def with its arguments, so nothing
+# that is known of the defs changes it
 def Start.funs(kn: Known) -> List<&2, Nt.Fun>:
   match kn:
-    case Known{_, sg, ifs}:
-      Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), Scope.infos(Scope.of([Pg.Program.name.main()], ifs)), Nv.Book.start(sg, Pg.Program.name.main())))
+    case Known{_, sg, _}:
+      Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), Nm.Trie.empty{}, Nv.Book.start(sg, Pg.Program.name.main())))
 
 # the same without the optimizer
 def Known.plain(kn: Known) -> Known:

@@ -239,6 +239,26 @@ def us.depth(p: Pm.Prim) -> {ranks(G.us(p), I.depth(p)) == True{} : Bool}:
       {==}
     case Pm.Prim.nat_divmod{}:
       {==}
+    case Pm.Prim.u32_lit1{}:
+      {==}
+    case Pm.Prim.u32_lit_5{}:
+      {==}
+    case Pm.Prim.u32_lit_3{}:
+      {==}
+    case Pm.Prim.u32_lit_f{}:
+      {==}
+    case Pm.Prim.u32_lit_01{}:
+      {==}
+    case Pm.Prim.bool_to_u32{}:
+      {==}
+    case Pm.Prim.u32_log2_go{}:
+      {==}
+    case Pm.Prim.u32_popcount{}:
+      {==}
+    case Pm.Prim.u32_ctz{}:
+      {==}
+    case Pm.Prim.u32_log2{}:
+      {==}
 
 def depth.top(p: Pm.Prim) -> {le(I.depth(p), Pm.Prims.depth()) == True{} : Bool}:
   match p:
@@ -415,6 +435,26 @@ def depth.top(p: Pm.Prim) -> {le(I.depth(p), Pm.Prims.depth()) == True{} : Bool}
     case Pm.Prim.nat_divmod_go{}:
       {==}
     case Pm.Prim.nat_divmod{}:
+      {==}
+    case Pm.Prim.u32_lit1{}:
+      {==}
+    case Pm.Prim.u32_lit_5{}:
+      {==}
+    case Pm.Prim.u32_lit_3{}:
+      {==}
+    case Pm.Prim.u32_lit_f{}:
+      {==}
+    case Pm.Prim.u32_lit_01{}:
+      {==}
+    case Pm.Prim.bool_to_u32{}:
+      {==}
+    case Pm.Prim.u32_log2_go{}:
+      {==}
+    case Pm.Prim.u32_popcount{}:
+      {==}
+    case Pm.Prim.u32_ctz{}:
+      {==}
+    case Pm.Prim.u32_log2{}:
       {==}
 
 def us.ranks(+p: Pm.Prim, +n: Nat, h: {le(I.depth(p), n) == True{} : Bool}) -> {ranks(G.us(p), n) == True{} : Bool}:

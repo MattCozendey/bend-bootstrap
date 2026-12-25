@@ -27,69 +27,75 @@ def Bs() -> Data:
 # --------------------
 
 # the check of the locals on the code with numbers says the same
-def seen(xs: List<&2, Em.Instr>, +cn: V.Cn, +n: Nu.Nums, +k: Nat) -> {T.As.seen(Lo.Low.code(xs, n), cn, k) == Ad.Seen(xs, Ad.Cx{cn, n, Ad.Lim.at{k}}) : Bool}:
+def seen(xs: List<&2, Em.Instr>, +cn: V.Cn, +n: Nu.Nums, +k: Nat, +lb: T.Labels()) -> {T.As.seen(Lo.Low.code(xs, n), cn, k) == Ad.Seen(xs, Ad.Cx{cn, n, Ad.Lim.at{k}, lb}) : Bool}:
   match xs:
     case Nil{}:
       {==}
     case Con{Em.Instr.op{_}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.i64{_, _}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.mask{_}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.ctor{_, _, _}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.kind{_}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.lab{_}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.ref{_, _, _, _}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.i32{_}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.get{+i}, +rest}:
-      Equal.cong(Bool, Bool, b => Bool.and(Nat.is_lt(U32.to_nat(i), k), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}}), seen(rest, cn, n, k))
+      Equal.cong(Bool, Bool, b => Bool.and(Nat.is_lt(U32.to_nat(i), k), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}, lb}), seen(rest, cn, n, k, lb))
     case Con{Em.Instr.set{+i}, +rest}:
-      Equal.cong(Bool, Bool, b => Bool.and(Nat.is_lt(U32.to_nat(i), k), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}}), seen(rest, cn, n, k))
+      Equal.cong(Bool, Bool, b => Bool.and(Nat.is_lt(U32.to_nat(i), k), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}, lb}), seen(rest, cn, n, k, lb))
     case Con{Em.Instr.tee{+i}, +rest}:
-      Equal.cong(Bool, Bool, b => Bool.and(Nat.is_lt(U32.to_nat(i), k), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}}), seen(rest, cn, n, k))
+      Equal.cong(Bool, Bool, b => Bool.and(Nat.is_lt(U32.to_nat(i), k), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}, lb}), seen(rest, cn, n, k, lb))
     case Con{Em.Instr.reg{+i}, +rest}:
-      Equal.cong(Bool, Bool, b => Bool.and(T.Reg.seen(i, cn), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}}), seen(rest, cn, n, k))
+      Equal.cong(Bool, Bool, b => Bool.and(T.Reg.seen(i, cn), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}, lb}), seen(rest, cn, n, k, lb))
     case Con{Em.Instr.reg_set{+i}, +rest}:
-      Equal.cong(Bool, Bool, b => Bool.and(T.Reg.seen(i, cn), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}}), seen(rest, cn, n, k))
+      Equal.cong(Bool, Bool, b => Bool.and(T.Reg.seen(i, cn), b), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, Ad.Cx{cn, n, Ad.Lim.at{k}, lb}), seen(rest, cn, n, k, lb))
     case Con{Em.Instr.load{_}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.store{_}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.load8{}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.store8{}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.grow{}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.call{_}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.jump{Nt.Fn.def{_, _, _}}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.jump{Nt.Fn.rt{_}}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.goto{_}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.if{+a, +b}, +rest}:
-      +cx = {Ad.Cx{cn, n, Ad.Lim.at{k}} : Ad.Cx}
-      %Equal.sym(Bool, T.As.seen(Lo.Low.code(a, n), cn, k), Ad.Seen(a, cx), seen(a, cn, n, k)) : {Bool.and(_, Bool.and(T.As.seen(Lo.Low.code(b, n), cn, k), T.As.seen(Lo.Low.code(rest, n), cn, k))) == Bool.and(Ad.Seen(a, cx), Bool.and(Ad.Seen(b, cx), Ad.Seen(rest, cx))) : Bool}
-      %Equal.sym(Bool, T.As.seen(Lo.Low.code(b, n), cn, k), Ad.Seen(b, cx), seen(b, cn, n, k)) : {Bool.and(Ad.Seen(a, cx), Bool.and(_, T.As.seen(Lo.Low.code(rest, n), cn, k))) == Bool.and(Ad.Seen(a, cx), Bool.and(Ad.Seen(b, cx), Ad.Seen(rest, cx))) : Bool}
-      Equal.cong(Bool, Bool, x => Bool.and(Ad.Seen(a, cx), Bool.and(Ad.Seen(b, cx), x)), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, cx), seen(rest, cn, n, k))
+      +cx = {Ad.Cx{cn, n, Ad.Lim.at{k}, lb} : Ad.Cx}
+      %Equal.sym(Bool, T.As.seen(Lo.Low.code(a, n), cn, k), Ad.Seen(a, cx), seen(a, cn, n, k, lb)) : {Bool.and(_, Bool.and(T.As.seen(Lo.Low.code(b, n), cn, k), T.As.seen(Lo.Low.code(rest, n), cn, k))) == Bool.and(Ad.Seen(a, cx), Bool.and(Ad.Seen(b, cx), Ad.Seen(rest, cx))) : Bool}
+      %Equal.sym(Bool, T.As.seen(Lo.Low.code(b, n), cn, k), Ad.Seen(b, cx), seen(b, cn, n, k, lb)) : {Bool.and(Ad.Seen(a, cx), Bool.and(_, T.As.seen(Lo.Low.code(rest, n), cn, k))) == Bool.and(Ad.Seen(a, cx), Bool.and(Ad.Seen(b, cx), Ad.Seen(rest, cx))) : Bool}
+      Equal.cong(Bool, Bool, x => Bool.and(Ad.Seen(a, cx), Bool.and(Ad.Seen(b, cx), x)), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, cx), seen(rest, cn, n, k, lb))
     case Con{Em.Instr.when{+a}, +rest}:
-      +cx = {Ad.Cx{cn, n, Ad.Lim.at{k}} : Ad.Cx}
-      %Equal.sym(Bool, T.As.seen(Lo.Low.code(a, n), cn, k), Ad.Seen(a, cx), seen(a, cn, n, k)) : {Bool.and(_, T.As.seen(Lo.Low.code(rest, n), cn, k)) == Bool.and(Ad.Seen(a, cx), Ad.Seen(rest, cx)) : Bool}
-      Equal.cong(Bool, Bool, x => Bool.and(Ad.Seen(a, cx), x), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, cx), seen(rest, cn, n, k))
+      +cx = {Ad.Cx{cn, n, Ad.Lim.at{k}, lb} : Ad.Cx}
+      %Equal.sym(Bool, T.As.seen(Lo.Low.code(a, n), cn, k), Ad.Seen(a, cx), seen(a, cn, n, k, lb)) : {Bool.and(_, T.As.seen(Lo.Low.code(rest, n), cn, k)) == Bool.and(Ad.Seen(a, cx), Ad.Seen(rest, cx)) : Bool}
+      Equal.cong(Bool, Bool, x => Bool.and(Ad.Seen(a, cx), x), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, cx), seen(rest, cn, n, k, lb))
+    case Con{Em.Instr.loop{+a}, +rest}:
+      +cx = {Ad.Cx{cn, n, Ad.Lim.at{k}, lb} : Ad.Cx}
+      %Equal.sym(Bool, T.As.seen(Lo.Low.code(a, n), cn, k), Ad.Seen(a, cx), seen(a, cn, n, k, lb)) : {Bool.and(_, T.As.seen(Lo.Low.code(rest, n), cn, k)) == Bool.and(Ad.Seen(a, cx), Ad.Seen(rest, cx)) : Bool}
+      Equal.cong(Bool, Bool, x => Bool.and(Ad.Seen(a, cx), x), T.As.seen(Lo.Low.code(rest, n), cn, k), Ad.Seen(rest, cx), seen(rest, cn, n, k, lb))
+    case Con{Em.Instr.br{_}, +rest}:
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.flat_grow{}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.flat_store{}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
     case Con{Em.Instr.flat_load{}, +rest}:
-      seen(rest, cn, n, k)
+      seen(rest, cn, n, k, lb)
 
 # Sizes
 # -----
@@ -185,6 +191,14 @@ def sets(xs: List<&2, Em.Instr>, +n: Nu.Nums, +r: Bs()) -> Room(Ad.Sets(xs), r, 
       +ha = room.sum(Ad.Sets(a), Ad.Sets(rest), r, L.Put(11, m), sa, sets(a, n, L.Put(11, m)), room.put(11, Ad.Sets(rest), r, m, sets(rest, n, r)))
       +t = Nat.add(Ad.Sets(a), Ad.Sets(rest))
       room.put(4, t, r, L.Put(64, sa), room.put(64, t, r, sa, ha))
+    case Con{Em.Instr.loop{+a}, +rest}:
+      +m = C.As.bytes(Lo.Low.code(rest, n), r)
+      +sa = C.As.bytes(Lo.Low.code(a, n), L.Put(11, m))
+      +ha = room.sum(Ad.Sets(a), Ad.Sets(rest), r, L.Put(11, m), sa, sets(a, n, L.Put(11, m)), room.put(11, Ad.Sets(rest), r, m, sets(rest, n, r)))
+      +t = Nat.add(Ad.Sets(a), Ad.Sets(rest))
+      room.put(3, t, r, L.Put(126, sa), room.put(126, t, r, sa, ha))
+    case Con{Em.Instr.br{+d}, +rest}:
+      room.one(C.As.br{d}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
     case Con{Em.Instr.flat_grow{}, +rest}:
       room.one(C.As.far_grow{}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
     case Con{Em.Instr.flat_store{}, +rest}:

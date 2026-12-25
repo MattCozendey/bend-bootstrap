@@ -457,6 +457,12 @@ def prim.mid(p: Nt.Prim, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Prim.mid(p, ps),
       (Unit{}, h)
     case Nt.Prim.u32_to_nat{}:
       (Unit{}, h)
+    case Nt.Prim.u32_count{Nt.Count.ones{}}:
+      (Unit{}, h)
+    case Nt.Prim.u32_count{Nt.Count.zeros{}}:
+      (Unit{}, h)
+    case Nt.Prim.u32_count{Nt.Count.log{}}:
+      (Unit{}, h)
     case Nt.Prim.u32_from_nat{}:
       (Unit{}, h)
     case Nt.Prim.u32_fit{_}:
@@ -580,6 +586,12 @@ def prim.fin(p: Nt.Prim, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Prim.fi
     case Nt.Prim.u32_shrn{}:
       h
     case Nt.Prim.u32_to_nat{}:
+      h
+    case Nt.Prim.u32_count{Nt.Count.ones{}}:
+      h
+    case Nt.Prim.u32_count{Nt.Count.zeros{}}:
+      h
+    case Nt.Prim.u32_count{Nt.Count.log{}}:
       h
     case Nt.Prim.u32_from_nat{}:
       h
@@ -873,6 +885,8 @@ def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: U
       plain(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.raw{bs2}}, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_shrn{}}, Nt.Exp.imm{Nt.Wd.raw{bs2}}, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_to_nat{}} +y0:
       plain(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, y0, at, ps), h), iy)
+    case Nt.Op.prim{Nt.Prim.u32_count{+c0}} +y0:
+      plain(Nt.Op.prim{Nt.Prim.u32_count{c0}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_count{c0}}, y0, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_from_nat{}} +y0:
       plain(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, x, y0, at, ps, n, ix(After(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, y0, at, ps), h), iy)
     case Nt.Op.prim{Nt.Prim.u32_fit{+q8}} +y0:

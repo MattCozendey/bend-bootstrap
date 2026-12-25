@@ -19,13 +19,12 @@ import ../Flow/spec.bend as Fs
 import ../Select/proofs/spec.bend as Ss
 import ../Select/proofs/status_run.bend as Sr
 import ../Select/proofs/status_valid.bend as Sv
-import ../Select/proofs/proof.bend as Sf
 import ../Link/spec.bend as Ls
 import ../Build/program.bend as Pr
 import ./answers.bend as An
 import ./core.bend as Co
 import ./memory.bend as Me
-import ../Select/proofs/run_proof.bend as RunsFill
+import ../Select/proofs/join_laws.bend as RunsFill
 import ../Link/proofs/laws.bend as LinkFill
 
 def Bytes() -> Data:

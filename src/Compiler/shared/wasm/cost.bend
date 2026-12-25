@@ -23,6 +23,10 @@ def Cost(xs: List<&2, C.As>, +z: Nat) -> Nat:
       1n+Nat.add(Cost(a, z), Nat.add(Cost(b, z), Cost(rest, z)))
     case Con{C.As.when{a}, rest}:
       1n+Nat.add(Cost(a, z), Cost(rest, z))
+    case Con{C.As.loop{a}, rest}:
+      1n+Nat.add(Cost(a, z), Cost(rest, z))
+    case Con{C.As.br{_}, rest}:
+      1n+Nat.add(z, Cost(rest, z))
     case Con{_, rest}:
       1n+Cost(rest, z)
 

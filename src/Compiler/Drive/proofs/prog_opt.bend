@@ -302,6 +302,15 @@ def opt.code(c: Fl.Code, +bs: List<&2, Fl.Block>, +td: List<&2, Dr.Todo>, +o: Nt
     case Fl.Code.test{_, _, _, a, b}:
       (x, y) = h
       (opt.code(a, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, x), opt.code(b, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, y))
+    case Fl.Code.len{_, a, b}:
+      (x, y) = h
+      (opt.code(a, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, x), opt.code(b, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, y))
+    case Fl.Code.at{_, _, _, a, b}:
+      (x, y) = h
+      (opt.code(a, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, x), opt.code(b, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, y))
+    case Fl.Code.put{_, _, _, _, a, b}:
+      (x, y) = h
+      (opt.code(a, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, x), opt.code(b, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, y))
     case Fl.Code.arm{_, _, _, a, l, b}:
       (x, (z, y)) = h
       (opt.code(a, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, x), (opt.code(l, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, z), opt.code(b, bs, td, o, d, ow, lp, js, ds, i, lo, w, bs0, n, k, y)))

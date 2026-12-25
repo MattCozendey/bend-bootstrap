@@ -75,10 +75,16 @@ def Good(c: Fl.Code, +sg: Sigs, +ns: Nm.Trie<Fc.Info>) -> Data:
       K.P2(Ok(Fl.Atom.fits(a)), K.P2(Good(h, sg, ns), Good(m, sg, ns)))
     case Fl.Code.arm{a, _, _, h, o, m}:
       K.P2(Ok(Fl.Atom.fits(a)), K.P2(Good(h, sg, ns), K.P2(Good(o, sg, ns), Good(m, sg, ns))))
-    # Flat makes none of these two
+    # Flat makes none of these
     case Fl.Code.num{_, _, _, _}:
       Ok(False{})
     case Fl.Code.test{_, _, _, _, _}:
+      Ok(False{})
+    case Fl.Code.len{_, _, _}:
+      Ok(False{})
+    case Fl.Code.at{_, _, _, _, _}:
+      Ok(False{})
+    case Fl.Code.put{_, _, _, _, _, _}:
       Ok(False{})
     case Fl.Code.ret{a}:
       Ok(Fl.Atom.fits(a))

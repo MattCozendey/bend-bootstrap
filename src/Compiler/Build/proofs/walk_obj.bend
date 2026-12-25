@@ -105,6 +105,8 @@ def toks.has(xs: List<&2, Em.Instr>, +ts: Toks(), +s: Nt.Side, +k: N.Name(), h: 
       toks.has(rest, ts, s, k, h)
     case Con{Em.Instr.call{_}, +rest}:
       toks.has(rest, ts, s, k, h)
+    case Con{Em.Instr.br{_}, +rest}:
+      toks.has(rest, ts, s, k, h)
     case Con{Em.Instr.goto{_}, +rest}:
       toks.has(rest, ts, s, k, h)
     case Con{Em.Instr.mask{+m}, +rest}:
@@ -115,6 +117,8 @@ def toks.has(xs: List<&2, Em.Instr>, +ts: Toks(), +s: Nt.Side, +k: N.Name(), h: 
       fn.has(f, To.toks(rest, ts), s, k, N.or.map(N.Fn.is(f, s, k), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), N.Fn.is(f, s, k), Toks.has(To.toks(rest, ts), s, k), or.assoc(N.Fn.is(f, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), h), q => q, q => toks.has(rest, ts, s, k, q)))
     case Con{Em.Instr.if{+a, +b}, +rest}:
       toks.has(a, To.B(5, To.toks(b, To.B(11, To.toks(rest, ts)))), s, k, N.or.map(N.Code.has(a, s, k), Bool.or(Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Toks.has(ts, s, k)), N.Code.has(a, s, k), Toks.has(To.toks(b, To.B(11, To.toks(rest, ts))), s, k), or.assoc(N.Code.has(a, s, k), Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Toks.has(ts, s, k), h), z => z, q => toks.has(b, To.B(11, To.toks(rest, ts)), s, k, N.or.map(N.Code.has(b, s, k), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), N.Code.has(b, s, k), Toks.has(To.toks(rest, ts), s, k), or.assoc(N.Code.has(b, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), q), z => z, z => toks.has(rest, ts, s, k, z)))))
+    case Con{Em.Instr.loop{+a}, +rest}:
+      toks.has(a, To.B(11, To.toks(rest, ts)), s, k, N.or.map(N.Code.has(a, s, k), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), N.Code.has(a, s, k), Toks.has(To.toks(rest, ts), s, k), or.assoc(N.Code.has(a, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), h), z => z, q => toks.has(rest, ts, s, k, q)))
     case Con{Em.Instr.when{+a}, +rest}:
       toks.has(a, To.B(11, To.toks(rest, ts)), s, k, H.or.r(N.Code.has(a, s, k), Toks.has(To.toks(rest, ts), s, k), toks.has(rest, ts, s, k, h)))
     case Con{Em.Instr.flat_load{}, +rest}:
@@ -448,31 +452,32 @@ def add.has(b: Em.Body, o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(
         code.out(xs, o1, s, k, N.or.map(N.Code.has(xs, s, k), Tables.has(tb, s, k), N.Code.has(xs, s, k), Out.has(o1, s, k), h, q => q, q => locals.keep(ls, o0, s, k, q)))))
 
 # f is written first, then rest
-def funs.step(+f: Nt.Fun, +rest: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(Bool.or(N.Fun.has(f, s, k), N.Funs.has(rest, s, k)), Obj.has(o, s, k)))) -> H.True(Bool.or(N.Funs.has(rest, s, k), Obj.has(Ob.Obj.add(Em.Fun.put(f), o), s, k))):
+def funs.step(+f: Nt.Fun, +rest: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(Bool.or(N.Fun.has(f, s, k), N.Funs.has(rest, s, k)), Obj.has(o, s, k))), no: {N.Fun.is(f, s, k) == False{} : Bool}) -> H.True(Bool.or(N.Funs.has(rest, s, k), Obj.has(Ob.Obj.add(Em.Fun.put(f), o), s, k))):
   +new = Obj.has(Ob.Obj.add(Em.Fun.put(f), o), s, k)
   +xs = N.Code.has(I.Body.xs(Em.Fun.put(f)), s, k)
   N.or.case(N.Fun.has(f, s, k), Bool.or(N.Funs.has(rest, s, k), Obj.has(o, s, k)), H.True(Bool.or(N.Funs.has(rest, s, k), new)), or.assoc(N.Fun.has(f, s, k), N.Funs.has(rest, s, k), Obj.has(o, s, k), h),
-    q => H.or.r(N.Funs.has(rest, s, k), new, add.has(Em.Fun.put(f), o, s, k, H.or.l(xs, Obj.has(o, s, k), I.fun.has(f, s, k, q)))),
+    q => H.or.r(N.Funs.has(rest, s, k), new, add.has(Em.Fun.put(f), o, s, k, H.or.l(xs, Obj.has(o, s, k), I.fun.has(f, s, k, no, q)))),
     q => N.or.map(N.Funs.has(rest, s, k), Obj.has(o, s, k), N.Funs.has(rest, s, k), new, q, z => z, z => add.has(Em.Fun.put(f), o, s, k, H.or.r(xs, Obj.has(o, s, k), z))))
 
-# FACT: an object names what its functions name, and what it named before
-def funs.has(fs: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(N.Funs.has(fs, s, k), Obj.has(o, s, k)))) -> H.True(Obj.has(Ob.Obj.funs(fs, o), s, k)):
+# FACT: an object names what its functions name, but for themselves, and what it named before
+def funs.has(fs: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Bool.or(N.Funs.has(fs, s, k), Obj.has(o, s, k))), no: N.Funs.apart(fs, s, k)) -> H.True(Obj.has(Ob.Obj.funs(fs, o), s, k)):
   match fs:
     case Nil{}:
       h
     case Con{+f, +rest}:
-      funs.has(rest, Ob.Obj.add(Em.Fun.put(f), o), s, k, funs.step(f, rest, o, s, k, h))
+      (n, no2) = no
+      funs.has(rest, Ob.Obj.add(Em.Fun.put(f), o), s, k, funs.step(f, rest, o, s, k, h, n), no2)
 
 # what an object names stays when a function comes to it
 def add.keeps(+b: Em.Body, +o: Ob.Obj, +s: Nt.Side, +k: N.Name(), h: H.True(Obj.has(o, s, k))) -> H.True(Obj.has(Ob.Obj.add(b, o), s, k)):
   add.has(b, o, s, k, H.or.r(N.Code.has(I.Body.xs(b), s, k), Obj.has(o, s, k), h))
 
-def with.start(+rt: Ob.Obj, +fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: N.Name(), h: H.True(N.Funs.has(fs, s, k))) -> H.True(Obj.has(Lk.Runtime.with(rt, fs), s, k)):
+def with.start(+rt: Ob.Obj, +fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: N.Name(), h: H.True(N.Funs.has(fs, s, k)), no: N.Funs.apart(fs, s, k)) -> H.True(Obj.has(Lk.Runtime.with(rt, fs), s, k)):
   +o0 = Ob.Obj.funs(fs, rt)
   +o1 = Ob.Obj.add(Md.Export.alloc(), o0)
   +o2 = Ob.Obj.add(Md.Export.run(), o1)
   +o3 = Ob.Obj.add(Md.Export.save(), o2)
-  add.keeps(Md.Export.load(), o3, s, k, add.keeps(Md.Export.save(), o2, s, k, add.keeps(Md.Export.run(), o1, s, k, add.keeps(Md.Export.alloc(), o0, s, k, funs.has(fs, rt, s, k, H.or.l(N.Funs.has(fs, s, k), Obj.has(rt, s, k), h))))))
+  add.keeps(Md.Export.load(), o3, s, k, add.keeps(Md.Export.save(), o2, s, k, add.keeps(Md.Export.run(), o1, s, k, add.keeps(Md.Export.alloc(), o0, s, k, funs.has(fs, rt, s, k, H.or.l(N.Funs.has(fs, s, k), Obj.has(rt, s, k), h), no)))))
 
 # Homes
 # -----

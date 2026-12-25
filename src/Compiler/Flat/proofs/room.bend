@@ -397,6 +397,12 @@ def code.fits(c: Fl.Code, +left: Nat, -sg: G.Sigs, -ns: Nm.Trie<Fc.Info>, h: G.G
       K.ff(Ok(Fl.Code.fits(Fl.Code.num{t, a, d, e}, left)), h)
     case Fl.Code.test{+t, +a, +b, +d, +e}:
       K.ff(Ok(Fl.Code.fits(Fl.Code.test{t, a, b, d, e}, left)), h)
+    case Fl.Code.len{+za, +zx, +zy}:
+      K.ff(Ok(Fl.Code.fits(Fl.Code.len{za, zx, zy}, left)), h)
+    case Fl.Code.at{+za, +zv, +zi, +zx, +zy}:
+      K.ff(Ok(Fl.Code.fits(Fl.Code.at{za, zv, zi, zx, zy}, left)), h)
+    case Fl.Code.put{+za, +zv, +zi, +zw, +zx, +zy}:
+      K.ff(Ok(Fl.Code.fits(Fl.Code.put{za, zv, zi, zw, zx, zy}, left)), h)
     case Fl.Code.ret{_}:
       h
     case Fl.Code.eval{_}:

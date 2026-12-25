@@ -70,6 +70,12 @@ def room.step(ok: Bool, +n: Nat, +r: Nat, +m: Nat, -rest: Bool, h: T(Bool.and(Bo
   +g = h
   le.then(n, r, m, snd(o, l, fst(Bool.and(o, l), rest, g)), next(snd(Bool.and(o, l), rest, g)))
 
+# an instruction that asks for n words, and then one of two ways to go on
+def room.two(+ok: Bool, +n: Nat, +r: Nat, +s: Nat, +m: Nat, +one: Bool, +two: Bool, +h: T(Bool.and(Bool.and(Bool.and(ok, Nat.is_le(n, m)), one), two)), f: T(one) -> Le(r, Nat.sub(m, n)), g: T(two) -> Le(s, Nat.sub(m, n))) -> Le(Nat.add(n, Nat.max(r, s)), m):
+  +o = Bool.and(ok, Nat.is_le(n, m))
+  le.then(n, Nat.max(r, s), m, snd(ok, Nat.is_le(n, m), fst(o, one, fst(Bool.and(o, one), two, h))),
+    max.le(r, s, Nat.sub(m, n), f(snd(o, one, fst(Bool.and(o, one), two, h))), g(snd(Bool.and(o, one), two, h))))
+
 def code.room(c: Fl.Code, +m: Nat, +h: T(Fl.Code.fits(c, m))) -> Le(Fl.Code.room(c), m):
   match c:
     case Fl.Code.op{+o, +d}:
@@ -105,6 +111,15 @@ def code.room(c: Fl.Code, +m: Nat, +h: T(Fl.Code.fits(c, m))) -> Le(Fl.Code.room
       +o = Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b))
       +t = Bool.and(o, Fl.Code.fits(x, m))
       max.le(Fl.Code.room(x), Fl.Code.room(y), m, code.room(x, m, snd(o, Fl.Code.fits(x, m), fst(t, Fl.Code.fits(y, m), h))), code.room(y, m, snd(t, Fl.Code.fits(y, m), h)))
+    case Fl.Code.len{+a, +x, +y}:
+      +t = Bool.and(Fl.Atom.fits(a), Fl.Code.fits(x, m))
+      max.le(Fl.Code.room(x), Fl.Code.room(y), m, code.room(x, m, snd(Fl.Atom.fits(a), Fl.Code.fits(x, m), fst(t, Fl.Code.fits(y, m), h))), code.room(y, m, snd(t, Fl.Code.fits(y, m), h)))
+    case Fl.Code.at{+a, +u, +i, +x, +y}:
+      +n = Fl.Row.room()
+      room.two(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(u)), Fl.Atom.fits(i)), n, Fl.Code.room(x), Fl.Code.room(y), m, Fl.Code.fits(x, Nat.sub(m, n)), Fl.Code.fits(y, Nat.sub(m, n)), h, g => code.room(x, Nat.sub(m, n), g), g => code.room(y, Nat.sub(m, n), g))
+    case Fl.Code.put{+a, +u, +i, +v, +x, +y}:
+      +n = Fl.Put.room()
+      room.two(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(u)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), n, Fl.Code.room(x), Fl.Code.room(y), m, Fl.Code.fits(x, Nat.sub(m, n)), Fl.Code.fits(y, Nat.sub(m, n)), h, g => code.room(x, Nat.sub(m, n), g), g => code.room(y, Nat.sub(m, n), g))
     case Fl.Code.arm{+a, +j, +r, +x, +y, +z}:
       +n = Fl.Arm.room(j, r)
       +t = Bool.and(Bool.and(Fl.Atom.fits(a), Nat.is_le(n, m)), Fl.Code.fits(x, Nat.sub(m, n)))
@@ -148,6 +163,10 @@ def more.one(+ok: Bool, +rest: Bool, -rest2: Bool, +h: T(Bool.and(ok, rest)), ne
 def more.two(+ok: Bool, +a: Bool, +b: Bool, +a2: Bool, -b2: Bool, +h: T(Bool.and(Bool.and(ok, a), b)), f: T(a) -> T(a2), g: T(b) -> T(b2)) -> T(Bool.and(Bool.and(ok, a2), b2)):
   both(Bool.and(ok, a2), b2, more.one(ok, a, a2, fst(Bool.and(ok, a), b, h), f), g(snd(Bool.and(ok, a), b, h)))
 
+def more.step2(+ok: Bool, +n: Nat, +m: Nat, +k: Nat, +a: Bool, +b: Bool, +a2: Bool, -b2: Bool, +h: T(Bool.and(Bool.and(Bool.and(ok, Nat.is_le(n, m)), a), b)), l: Le(m, k), f: T(a) -> T(a2), g: T(b) -> T(b2)) -> T(Bool.and(Bool.and(Bool.and(ok, Nat.is_le(n, k)), a2), b2)):
+  +t = Bool.and(Bool.and(ok, Nat.is_le(n, m)), a)
+  both(Bool.and(Bool.and(ok, Nat.is_le(n, k)), a2), b2, more.step(ok, n, m, k, a, a2, fst(t, b, h), l, f), g(snd(t, b, h)))
+
 def code.more(c: Fl.Code, +m: Nat, +k: Nat, +h: T(Fl.Code.fits(c, m)), +l: Le(m, k)) -> T(Fl.Code.fits(c, k)):
   match c:
     case Fl.Code.op{+o, +d}:
@@ -182,6 +201,18 @@ def code.more(c: Fl.Code, +m: Nat, +k: Nat, +h: T(Fl.Code.fits(c, m)), +l: Le(m,
       more.two(Bool.and(Nt.Num.is_valid(u), Fl.Atom.fits(a)), Fl.Code.fits(x, m), Fl.Code.fits(y, m), Fl.Code.fits(x, k), Fl.Code.fits(y, k), h, g => code.more(x, m, k, g, l), g => code.more(y, m, k, g, l))
     case Fl.Code.test{_, +a, +b, +x, +y}:
       more.two(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)), Fl.Code.fits(x, m), Fl.Code.fits(y, m), Fl.Code.fits(x, k), Fl.Code.fits(y, k), h, g => code.more(x, m, k, g, l), g => code.more(y, m, k, g, l))
+    case Fl.Code.len{+a, +x, +y}:
+      more.two(Fl.Atom.fits(a), Fl.Code.fits(x, m), Fl.Code.fits(y, m), Fl.Code.fits(x, k), Fl.Code.fits(y, k), h, g => code.more(x, m, k, g, l), g => code.more(y, m, k, g, l))
+    case Fl.Code.at{+a, +u, +i, +x, +y}:
+      +n = Fl.Row.room()
+      +ok = Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(u)), Fl.Atom.fits(i))
+      more.step2(ok, n, m, k, Fl.Code.fits(x, Nat.sub(m, n)), Fl.Code.fits(y, Nat.sub(m, n)), Fl.Code.fits(x, Nat.sub(k, n)), Fl.Code.fits(y, Nat.sub(k, n)), h, l,
+        g => code.more(x, Nat.sub(m, n), Nat.sub(k, n), g, left.more(n, m, k, l)), g => code.more(y, Nat.sub(m, n), Nat.sub(k, n), g, left.more(n, m, k, l)))
+    case Fl.Code.put{+a, +u, +i, +v, +x, +y}:
+      +n = Fl.Put.room()
+      +ok = Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(u)), Fl.Atom.fits(i)), Fl.Atom.fits(v))
+      more.step2(ok, n, m, k, Fl.Code.fits(x, Nat.sub(m, n)), Fl.Code.fits(y, Nat.sub(m, n)), Fl.Code.fits(x, Nat.sub(k, n)), Fl.Code.fits(y, Nat.sub(k, n)), h, l,
+        g => code.more(x, Nat.sub(m, n), Nat.sub(k, n), g, left.more(n, m, k, l)), g => code.more(y, Nat.sub(m, n), Nat.sub(k, n), g, left.more(n, m, k, l)))
     case Fl.Code.arm{+a, +j, +r, +x, +y, +z}:
       +n = Fl.Arm.room(j, r)
       +s = Bool.and(Bool.and(Fl.Atom.fits(a), Nat.is_le(n, m)), Fl.Code.fits(x, Nat.sub(m, n)))

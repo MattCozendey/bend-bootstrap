@@ -133,7 +133,7 @@ def zip(ds: List<&2, Bool>, as: List<&2, Fl.Atom>, -xs: N.Keys(), h: Quans(ds, x
           {\{Tuple: g1 => g2 => {\{Tuple: h1 => h2 => Tuple{h1, Tuple{g1, zip(tail, tail1, xs, h2, g2)}}} : Quans(head <> tail, xs) -> S.Atoms.only(Fa.Args.zip(head <> tail, head1 <> tail1), xs)}(h)} : S.Atoms.only(head1 <> tail1, xs) -> S.Atoms.only(Fa.Args.zip(head <> tail, head1 <> tail1), xs)}(g)
 
 def args.code(+k: N.Key(), +ds: List<&2, Bool>, +as: List<&2, Fl.Atom>, +n: Nat, -xs: N.Keys(), h: Quans(ds, xs), g: S.Atoms.only(as, xs)) -> S.Code.only(Fa.Args.code(k, ds, as, n), xs):
-  F.list(Fa.Args.zip(ds, as), n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, xs, zip(ds, as, xs, h, g), +p => +m => y => (y, Unit{}))
+  F.list(Fa.Args.zip(ds, as), n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, xs, zip(ds, as, xs, h, g), +p => +m => y => (Unit{}, (y, Unit{})))
 
 # The value of a function
 # -----------------------
@@ -141,7 +141,7 @@ def args.code(+k: N.Key(), +ds: List<&2, Bool>, +as: List<&2, Fl.Atom>, +n: Nat,
 def val.code(last: Bool, +k: N.Key(), +i: Nat, +all: List<&2, Bool>, -xs: N.Keys(), h: Quans(all, xs)) -> S.Code.only(Fa.Val.code(last, k, i, all), xs):
   match last:
     case True{}:
-      vals(i, xs)
+      (Unit{}, vals(i, xs))
     case False{}:
       args.code(k, all, Fa.Vals.atoms(i), 1n+i, xs, h, vals(i, xs))
 
@@ -163,7 +163,7 @@ def value.len(ds: List<&2, Bool>, +k: N.Key(), +i: Nat, +all: List<&2, Bool>) ->
 # ----------------------
 
 def pap(+k: N.Key(), +d: Bool, -xs: N.Keys(), h: N.In(xs, Cd.Name.quan(d))) -> S.Blocks.only([Fa.Block.pap(k, d)], xs):
-  Tuple{Tuple{Unit{}, Tuple{Tuple{Unit{}, Unit{}}, Tuple{Tuple{h, Unit{}}, Tuple{Unit{}, Tuple{Unit{}, Tuple{Unit{}, Unit{}}}}}}}, Unit{}}
+  Tuple{Tuple{Unit{}, Tuple{Tuple{Unit{}, Unit{}}, Tuple{Tuple{h, Unit{}}, Tuple{Unit{}, Tuple{Unit{}, Tuple{Unit{}, Tuple{Unit{}, Unit{}}}}}}}}, Unit{}}
 
 def tree(+ns: Nm.Trie<Fc.Info>, +k: N.Key(), +d: Bool, +c: Cd.Code, -xs: N.Keys(), +q: S.Quans(xs), +h: F.Code.only(c, xs)) -> C.Few(Fa.Def.tree(ns, Cd.Def.fun{k, d, c}), xs, Nat.add(4n, F.Code.funs(c))):
   +m = F.Code.funs(c)
@@ -171,7 +171,7 @@ def tree(+ns: Nm.Trie<Fc.Info>, +k: N.Key(), +d: Bool, +c: Cd.Code, -xs: N.Keys(
   +last = {[Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}] : C.Bks()}
   blocks(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of(e), 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n, Con{Fa.Block.pap(k, False{}), Con{Fa.Block.pap(k, True{}), last}}, xs, m, 3n,
     C.flat(c, Nt.Home.def{Nt.Side.tree{}, k}, ns, Fa.Env.of(e), 1n, Nil{}, 4n, xs, 0n, m, h, F.env.of(e, xs, (Unit{}, Unit{})), (Unit{}, {==}), L.le.eq(Nat.add(m, 0n), m, K.add.zero(m))),
-    (app.only([Fa.Block.pap(k, False{})], Con{Fa.Block.pap(k, True{}), last}, xs, pap(k, False{}, xs, quan(False{}, xs, q)), app.only([Fa.Block.pap(k, True{})], last, xs, pap(k, True{}, xs, quan(True{}, xs, q)), ((Unit{}, Unit{}), Unit{}))), {==}))
+    (app.only([Fa.Block.pap(k, False{})], Con{Fa.Block.pap(k, True{}), last}, xs, pap(k, False{}, xs, quan(False{}, xs, q)), app.only([Fa.Block.pap(k, True{})], last, xs, pap(k, True{}, xs, quan(True{}, xs, q)), ((Unit{}, (Unit{}, Unit{})), Unit{}))), {==}))
 
 # the code of a def that is no function
 def run(+ns: Nm.Trie<Fc.Info>, +k: N.Key(), +c: Cd.Code, -xs: N.Keys(), +h: F.Code.only(c, xs)) -> C.Few(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, c}), xs, 1n+F.Code.funs(c)):

@@ -18,7 +18,10 @@ walk_names.bend  which functions a code of Native, or of Emit, names.
 walk_put.bend    Emit writes each name (..keep: what comes after stays; ..has: the words themselves). Made by a script.
 walk_ins.bend    the same for a whole function (fun.has).
 walk_obj.bend    an object has in its tables, and so in its homes, what its functions name (funs.has, obj.homes).
-walk_sel.bend    Select names what the blocks name (obj.has).
+walk_sel.bend    Select names what the blocks that it gets name (sel.has).
+join_names.bend  a joined block names each home that the block names (join.has, on the code alone, at Sl.Join.limit), so the
+                 object of a home names what its raw blocks name (obj.has). And joined blocks have no constant with a cell
+                 (home.bare), as they fit Sl.Join.room.
 walk_book.bend   the walk with Book.get (book.walk), and that it links Nu.Parts.linked of its items (linked.same).
 walk_prog.bend   homes.ok: the homes are a program of the book. Bp.module.prog, the law.
 
@@ -60,8 +63,10 @@ GOOD TO KNOW
   runtime (rs, rt) and what is known of the book (kn) variables, and fill them in at the end. To unfold a def that gives a
   constructor, take both sides apart at the constructor: linked.eq in walk_book.bend. For a def that gives a Maybe that
   does not work: this is why Ls.Source.linked has its own name.
-- The operands of a primitive, and the first two of pick and test, are no homes of a code (number 41): Emit does not write
-  all of them.
+- The operands of a primitive, the first two of pick and test, and the depth and index of at and put, are no homes of a code
+  (number 41): Emit does not write all of them.
+- Sl.Code.join must keep each name of the block itself, or Bp.module.prog is false: so it keeps both ways of a test at
+  Sl.Join.limit, and the frames that wait before a stuck. In the code of a frame that comes in place names may fall out.
 - A type that is written in another way is enough to make Bend evaluate all: in a statement on a program, write
   List<&2, Word(8n)> and not a def like Bs(). In a law, exs and & are Exists and Pair, not Sigma<&2, &2, ..>.
 - For the kernel in Lean (the last word on each proof): it evaluates each closed argument that is used twice to its end,

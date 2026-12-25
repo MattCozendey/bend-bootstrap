@@ -77,6 +77,12 @@ def or.any(-A: Fl.Code -> Data, -B: Fl.Code -> Data, -P: Fl.Code -> Data, c: Fl.
       y
     case Fl.Code.stuck{} Fl.Code.test{_, _, _, _, _}:
       y
+    case Fl.Code.stuck{} Fl.Code.len{_, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.at{_, _, _, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.put{_, _, _, _, _, _}:
+      y
     case Fl.Code.stuck{} Fl.Code.ret{_}:
       y
     case Fl.Code.stuck{} Fl.Code.eval{_}:
@@ -116,6 +122,12 @@ def or.any(-A: Fl.Code -> Data, -B: Fl.Code -> Data, -P: Fl.Code -> Data, c: Fl.
     case Fl.Code.num{_, _, _, _} _:
       y
     case Fl.Code.test{_, _, _, _, _} _:
+      y
+    case Fl.Code.len{_, _, _} _:
+      y
+    case Fl.Code.at{_, _, _, _, _} _:
+      y
+    case Fl.Code.put{_, _, _, _, _, _} _:
       y
     case Fl.Code.ret{_} _:
       y

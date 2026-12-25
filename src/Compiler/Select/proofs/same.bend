@@ -302,6 +302,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.nat_pred{} == Nt.Prim.u32_shrn{} : Nt.Prim}, h)
     case Nt.Prim.nat_pred{} Nt.Prim.u32_to_nat{}:
       K.ff({Nt.Prim.nat_pred{} == Nt.Prim.u32_to_nat{} : Nt.Prim}, h)
+    case Nt.Prim.nat_pred{} Nt.Prim.u32_count{+c0}:
+      K.ff({Nt.Prim.nat_pred{} == Nt.Prim.u32_count{c0} : Nt.Prim}, h)
     case Nt.Prim.nat_pred{} Nt.Prim.u32_from_nat{}:
       K.ff({Nt.Prim.nat_pred{} == Nt.Prim.u32_from_nat{} : Nt.Prim}, h)
     case Nt.Prim.nat_pred{} Nt.Prim.u32_fit{+n2}:
@@ -364,6 +366,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_sub{} == Nt.Prim.u32_shrn{} : Nt.Prim}, h)
     case Nt.Prim.u32_sub{} Nt.Prim.u32_to_nat{}:
       K.ff({Nt.Prim.u32_sub{} == Nt.Prim.u32_to_nat{} : Nt.Prim}, h)
+    case Nt.Prim.u32_sub{} Nt.Prim.u32_count{+c0}:
+      K.ff({Nt.Prim.u32_sub{} == Nt.Prim.u32_count{c0} : Nt.Prim}, h)
     case Nt.Prim.u32_sub{} Nt.Prim.u32_from_nat{}:
       K.ff({Nt.Prim.u32_sub{} == Nt.Prim.u32_from_nat{} : Nt.Prim}, h)
     case Nt.Prim.u32_sub{} Nt.Prim.u32_fit{+n2}:
@@ -436,6 +440,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_shl{} == Nt.Prim.u32_shrn{} : Nt.Prim}, h)
     case Nt.Prim.u32_shl{} Nt.Prim.u32_to_nat{}:
       K.ff({Nt.Prim.u32_shl{} == Nt.Prim.u32_to_nat{} : Nt.Prim}, h)
+    case Nt.Prim.u32_shl{} Nt.Prim.u32_count{+c0}:
+      K.ff({Nt.Prim.u32_shl{} == Nt.Prim.u32_count{c0} : Nt.Prim}, h)
     case Nt.Prim.u32_shl{} Nt.Prim.u32_from_nat{}:
       K.ff({Nt.Prim.u32_shl{} == Nt.Prim.u32_from_nat{} : Nt.Prim}, h)
     case Nt.Prim.u32_shl{} Nt.Prim.u32_fit{+n2}:
@@ -492,6 +498,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_shr{} == Nt.Prim.u32_shrn{} : Nt.Prim}, h)
     case Nt.Prim.u32_shr{} Nt.Prim.u32_to_nat{}:
       K.ff({Nt.Prim.u32_shr{} == Nt.Prim.u32_to_nat{} : Nt.Prim}, h)
+    case Nt.Prim.u32_shr{} Nt.Prim.u32_count{+c0}:
+      K.ff({Nt.Prim.u32_shr{} == Nt.Prim.u32_count{c0} : Nt.Prim}, h)
     case Nt.Prim.u32_shr{} Nt.Prim.u32_from_nat{}:
       K.ff({Nt.Prim.u32_shr{} == Nt.Prim.u32_from_nat{} : Nt.Prim}, h)
     case Nt.Prim.u32_shr{} Nt.Prim.u32_fit{+n2}:
@@ -510,6 +518,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_shrn{} == q : Nt.Prim}, h)
     case Nt.Prim.u32_to_nat{} +q:
       K.ff({Nt.Prim.u32_to_nat{} == q : Nt.Prim}, h)
+    case Nt.Prim.u32_count{+c0} +q:
+      K.ff({Nt.Prim.u32_count{c0} == q : Nt.Prim}, h)
     case Nt.Prim.u32_from_nat{} +q:
       K.ff({Nt.Prim.u32_from_nat{} == q : Nt.Prim}, h)
     case Nt.Prim.u32_fit{+n1} +q:
@@ -1102,3 +1112,273 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
       K.ff({Fl.Code.stuck{} == Fl.Code.min{a2, b2} : Fl.Code}, h)
     case Fl.Code.stuck{} Fl.Code.stuck{}:
       {==}
+    case Fl.Code.op{+o1, +c1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.op{o1, c1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.op{+o1, +c1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.op{o1, c1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.op{+o1, +c1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.op{o1, c1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.push{+f1, +as1, +c1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.push{f1, as1, c1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.push{+f1, +as1, +c1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.push{f1, as1, c1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.push{+f1, +as1, +c1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.push{f1, as1, c1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.open{+a1, +c1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.open{a1, c1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.open{+a1, +c1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.open{a1, c1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.open{+a1, +c1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.open{a1, c1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.split{+d1, +a1, +c1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.split{d1, a1, c1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.split{+d1, +a1, +c1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.split{d1, a1, c1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.split{+d1, +a1, +c1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.split{d1, a1, c1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.unpair{+a1, +c1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.unpair{a1, c1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.unpair{+a1, +c1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.unpair{a1, c1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.unpair{+a1, +c1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.unpair{a1, c1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.pair{+d1, +a1, +c1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.pair{d1, a1, c1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.pair{+d1, +a1, +c1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.pair{d1, a1, c1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.pair{+d1, +a1, +c1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.pair{d1, a1, c1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.data{+a1, +c1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.data{a1, c1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.data{+a1, +c1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.data{a1, c1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.data{+a1, +c1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.data{a1, c1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.rfl{+a1, +c1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.rfl{a1, c1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.rfl{+a1, +c1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.rfl{a1, c1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.rfl{+a1, +c1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.rfl{a1, c1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.mat{+a1, +k1, +h1, +m1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.mat{a1, k1, h1, m1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.mat{+a1, +k1, +h1, +m1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.mat{a1, k1, h1, m1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.mat{+a1, +k1, +h1, +m1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.mat{a1, k1, h1, m1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.norm{+a1, +c1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.norm{a1, c1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.norm{+a1, +c1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.norm{a1, c1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.norm{+a1, +c1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.norm{a1, c1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.arm{+a1, +k1, +n1, +h1, +o1, +m1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.arm{+a1, +k1, +n1, +h1, +o1, +m1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.arm{+a1, +k1, +n1, +h1, +o1, +m1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.arm{a1, k1, n1, h1, o1, m1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.more{+a1, +h1, +m1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.more{a1, h1, m1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.more{+a1, +h1, +m1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.more{a1, h1, m1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.more{+a1, +h1, +m1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.more{a1, h1, m1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.num{+t1, +a1, +h1, +m1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.num{t1, a1, h1, m1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.num{+t1, +a1, +h1, +m1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.num{t1, a1, h1, m1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.num{+t1, +a1, +h1, +m1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.num{t1, a1, h1, m1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.test{+r1, +a1, +b1, +h1, +m1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.test{r1, a1, b1, h1, m1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.test{+r1, +a1, +b1, +h1, +m1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.test{r1, a1, b1, h1, m1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.test{+r1, +a1, +b1, +h1, +m1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.test{r1, a1, b1, h1, m1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.op{+o2, +c2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.op{o2, c2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.push{+f2, +as2, +c2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.push{f2, as2, c2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.open{+a2, +c2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.open{a2, c2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.split{+d2, +a2, +c2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.split{d2, a2, c2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.unpair{+a2, +c2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.unpair{a2, c2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.pair{+d2, +a2, +c2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.pair{d2, a2, c2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.data{+a2, +c2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.data{a2, c2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.rfl{+a2, +c2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.rfl{a2, c2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.mat{+a2, +k2, +h2, +m2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.mat{a2, k2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.norm{+a2, +c2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.norm{a2, c2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.arm{+a2, +k2, +n2, +h2, +o2, +m2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.arm{a2, k2, n2, h2, o2, m2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.more{+a2, +h2, +m2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.more{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.num{+t2, +a2, +h2, +m2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.num{t2, a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.test{+r2, +a2, +b2, +h2, +m2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.test{r2, a2, b2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.ret{+a2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.ret{a2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.eval{+a2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.eval{a2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.app{+d2, +f2, +x2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.app{d2, f2, x2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.apply{+t2, +f2, +p2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.apply{t2, f2, p2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.jump{+f2, +as2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.jump{f2, as2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.min{+a2, +b2}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.min{a2, b2} : Fl.Code}, h)
+    case Fl.Code.len{+a1, +h1, +m1} Fl.Code.stuck{}:
+      K.ff({Fl.Code.len{a1, h1, m1} == Fl.Code.stuck{} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.op{+o2, +c2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.op{o2, c2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.push{+f2, +as2, +c2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.push{f2, as2, c2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.open{+a2, +c2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.open{a2, c2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.split{+d2, +a2, +c2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.split{d2, a2, c2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.unpair{+a2, +c2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.unpair{a2, c2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.pair{+d2, +a2, +c2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.pair{d2, a2, c2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.data{+a2, +c2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.data{a2, c2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.rfl{+a2, +c2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.rfl{a2, c2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.mat{+a2, +k2, +h2, +m2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.mat{a2, k2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.norm{+a2, +c2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.norm{a2, c2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.arm{+a2, +k2, +n2, +h2, +o2, +m2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.arm{a2, k2, n2, h2, o2, m2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.more{+a2, +h2, +m2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.more{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.num{+t2, +a2, +h2, +m2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.num{t2, a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.test{+r2, +a2, +b2, +h2, +m2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.test{r2, a2, b2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.ret{+a2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.ret{a2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.eval{+a2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.eval{a2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.app{+d2, +f2, +x2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.app{d2, f2, x2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.apply{+t2, +f2, +p2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.apply{t2, f2, p2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.jump{+f2, +as2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.jump{f2, as2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.min{+a2, +b2}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.min{a2, b2} : Fl.Code}, h)
+    case Fl.Code.at{+a1, +n1, +i1, +h1, +m1} Fl.Code.stuck{}:
+      K.ff({Fl.Code.at{a1, n1, i1, h1, m1} == Fl.Code.stuck{} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.op{+o2, +c2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.op{o2, c2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.push{+f2, +as2, +c2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.push{f2, as2, c2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.open{+a2, +c2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.open{a2, c2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.split{+d2, +a2, +c2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.split{d2, a2, c2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.unpair{+a2, +c2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.unpair{a2, c2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.pair{+d2, +a2, +c2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.pair{d2, a2, c2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.data{+a2, +c2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.data{a2, c2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.rfl{+a2, +c2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.rfl{a2, c2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.mat{+a2, +k2, +h2, +m2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.mat{a2, k2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.norm{+a2, +c2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.norm{a2, c2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.arm{+a2, +k2, +n2, +h2, +o2, +m2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.arm{a2, k2, n2, h2, o2, m2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.more{+a2, +h2, +m2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.more{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.num{+t2, +a2, +h2, +m2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.num{t2, a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.test{+r2, +a2, +b2, +h2, +m2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.test{r2, a2, b2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.ret{+a2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.ret{a2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.eval{+a2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.eval{a2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.app{+d2, +f2, +x2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.app{d2, f2, x2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.apply{+t2, +f2, +p2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.apply{t2, f2, p2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.jump{+f2, +as2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.jump{f2, as2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.min{+a2, +b2}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.min{a2, b2} : Fl.Code}, h)
+    case Fl.Code.put{+a1, +n1, +i1, +x1, +h1, +m1} Fl.Code.stuck{}:
+      K.ff({Fl.Code.put{a1, n1, i1, x1, h1, m1} == Fl.Code.stuck{} : Fl.Code}, h)
+    case Fl.Code.ret{+a1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.ret{a1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.ret{+a1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.ret{a1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.ret{+a1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.ret{a1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.eval{+a1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.eval{a1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.eval{+a1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.eval{a1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.eval{+a1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.eval{a1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.app{+d1, +f1, +x1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.app{d1, f1, x1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.app{+d1, +f1, +x1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.app{d1, f1, x1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.app{+d1, +f1, +x1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.app{d1, f1, x1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.apply{+t1, +f1, +p1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.apply{t1, f1, p1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.apply{+t1, +f1, +p1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.apply{t1, f1, p1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.apply{+t1, +f1, +p1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.apply{t1, f1, p1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.jump{+f1, +as1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.jump{f1, as1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.jump{+f1, +as1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.jump{f1, as1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.jump{+f1, +as1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.jump{f1, as1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.min{+a1, +b1} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.min{a1, b1} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.min{+a1, +b1} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.min{a1, b1} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.min{+a1, +b1} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.min{a1, b1} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.stuck{} Fl.Code.len{+a2, +h2, +m2}:
+      K.ff({Fl.Code.stuck{} == Fl.Code.len{a2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.stuck{} Fl.Code.at{+a2, +n2, +i2, +h2, +m2}:
+      K.ff({Fl.Code.stuck{} == Fl.Code.at{a2, n2, i2, h2, m2} : Fl.Code}, h)
+    case Fl.Code.stuck{} Fl.Code.put{+a2, +n2, +i2, +x2, +h2, +m2}:
+      K.ff({Fl.Code.stuck{} == Fl.Code.put{a2, n2, i2, x2, h2, m2} : Fl.Code}, h)

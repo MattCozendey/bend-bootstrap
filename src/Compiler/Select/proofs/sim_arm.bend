@@ -1072,6 +1072,12 @@ def stuck.code(o: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +m: Nat, h: Ss.T(Sl.Code.is
       K.ff({Sn.Gen.code(Sl.Code.gen(Fl.Code.num{t1, a1, c1, d1}, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h)
     case Fl.Code.test{+r1, +a1, +b1, +c1, +d1}:
       K.ff({Sn.Gen.code(Sl.Code.gen(Fl.Code.test{r1, a1, b1, c1, d1}, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h)
+    case Fl.Code.len{+a1, +c1, +d1}:
+      K.ff({Sn.Gen.code(Sl.Code.gen(Fl.Code.len{a1, c1, d1}, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h)
+    case Fl.Code.at{+a1, +x1, +i1, +c1, +d1}:
+      K.ff({Sn.Gen.code(Sl.Code.gen(Fl.Code.at{a1, x1, i1, c1, d1}, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h)
+    case Fl.Code.put{+a1, +x1, +i1, +v1, +c1, +d1}:
+      K.ff({Sn.Gen.code(Sl.Code.gen(Fl.Code.put{a1, x1, i1, v1, c1, d1}, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h)
     case Fl.Code.ret{+a1}:
       K.ff({Sn.Gen.code(Sl.Code.gen(Fl.Code.ret{a1}, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h)
     case Fl.Code.eval{+a1}:
@@ -1295,6 +1301,18 @@ def without.run(l: Nat, c: Fl.Code, +a: Fl.Atom, +j: List<&2, Word(8n)>, +r: Nat
       K.ff({Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(Fl.Code.test{r1, a1, b1, c1, d1}, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t)
     case 1n+(+p) Fl.Code.test{+r1, +a1, +b1, +c1, +d1}:
       K.ff({Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(Fl.Code.test{r1, a1, b1, c1, d1}, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t)
+    case 0n Fl.Code.len{+a1, +c1, +d1}:
+      K.ff({Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(Fl.Code.len{a1, c1, d1}, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t)
+    case 1n+(+p) Fl.Code.len{+a1, +c1, +d1}:
+      K.ff({Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(Fl.Code.len{a1, c1, d1}, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t)
+    case 0n Fl.Code.at{+a1, +x1, +u1, +c1, +d1}:
+      K.ff({Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(Fl.Code.at{a1, x1, u1, c1, d1}, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t)
+    case 1n+(+p) Fl.Code.at{+a1, +x1, +u1, +c1, +d1}:
+      K.ff({Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(Fl.Code.at{a1, x1, u1, c1, d1}, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t)
+    case 0n Fl.Code.put{+a1, +x1, +u1, +v1, +c1, +d1}:
+      K.ff({Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(Fl.Code.put{a1, x1, u1, v1, c1, d1}, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t)
+    case 1n+(+p) Fl.Code.put{+a1, +x1, +u1, +v1, +c1, +d1}:
+      K.ff({Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(Fl.Code.put{a1, x1, u1, v1, c1, d1}, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t)
     case 0n Fl.Code.ret{+a1}:
       K.ff({Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(Fl.Code.ret{a1}, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t)
     case 1n+(+p) Fl.Code.ret{+a1}:

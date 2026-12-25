@@ -293,6 +293,20 @@ def code.room(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat) -> {Gen.room(Sl.Cod
         Nat.max(Fl.Code.room(u), Fl.Code.room(v)),
         +e => +env2 => +n2 => room.or(Sl.Code.gen(u, env2, k, n2), Sl.Code.gen(v, env2, k, n2), ch => cm => Nt.Ins.if{Nt.Test.num{w}, e, Sl.Exp.any(), ch, cm},
           Fl.Code.room(u), Fl.Code.room(v), code.room(u, env2, k, n2), code.room(v, env2, k, n2)))
+    case Fl.Code.len{+a, +u, +v}:
+      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
+      room.or(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Sl.Size.ins(Sl.Atom.exp(env, a), Nt.Ins.if{Nt.Test.nil{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}),
+        Fl.Code.room(u), Fl.Code.room(v), code.room(u, env2, k, 1n+n), code.room(v, env, k, 1n+n))
+    case Fl.Code.at{+a, +x, +i, +u, +v}:
+      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
+      room.with(Sl.Gen.or(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}}), Sl.Row.most(), d => d, Nat.max(Fl.Code.room(u), Fl.Code.room(v)),
+        room.or(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}},
+          Fl.Code.room(u), Fl.Code.room(v), code.room(u, env2, k, 1n+n), code.room(v, env, k, 1n+n)))
+    case Fl.Code.put{+a, +x, +i, +w, +u, +v}:
+      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
+      room.with(Sl.Gen.or(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i), Sl.Atom.exp(env, w)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}}), Fl.Put.room(), d => d, Nat.max(Fl.Code.room(u), Fl.Code.room(v)),
+        room.or(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i), Sl.Atom.exp(env, w)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}},
+          Fl.Code.room(u), Fl.Code.room(v), code.room(u, env2, k, 1n+n), code.room(v, env, k, 1n+n)))
     case Fl.Code.test{+r, +a, +b, +u, +v}:
       room.or(Sl.Code.gen(u, env, k, n), Sl.Code.gen(v, env, k, n), ch => cm => Nt.Ins.if{Nt.Test.rel{r}, Sl.Atom.exp(env, a), Sl.Atom.exp(env, b), ch, cm},
         Fl.Code.room(u), Fl.Code.room(v), code.room(u, env, k, n), code.room(v, env, k, n))

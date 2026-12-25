@@ -47,6 +47,12 @@ def Low.op(o: Em.Opcode) -> C.Op:
       C.Op.bin{Sx.Wasm.Binop.shl{}}
     case Em.Opcode.shr{}:
       C.Op.bin{Sx.Wasm.Binop.shr{False{}}}
+    case Em.Opcode.popcnt{}:
+      C.Op.un{Sx.Wasm.Unop.popcnt{}}
+    case Em.Opcode.ctz{}:
+      C.Op.un{Sx.Wasm.Unop.ctz{}}
+    case Em.Opcode.clz{}:
+      C.Op.un{Sx.Wasm.Unop.clz{}}
     case Em.Opcode.eq{}:
       C.Op.rel{Sx.Wasm.Relop.eq{}}
     case Em.Opcode.lt{}:
@@ -141,6 +147,10 @@ def Low.code(xs: List<&2, Em.Instr>, +n: Nu.Nums) -> List<&2, C.As>:
       Con{C.As.grow{}, Low.code(rest, n)}
     case Con{Em.Instr.call{u}, rest}:
       Con{C.As.call{u}, Low.code(rest, n)}
+    case Con{Em.Instr.loop{a}, rest}:
+      Con{C.As.loop{Low.code(a, n)}, Low.code(rest, n)}
+    case Con{Em.Instr.br{d}, rest}:
+      Con{C.As.br{d}, Low.code(rest, n)}
     case Con{Em.Instr.jump{f}, rest}:
       Con{Low.jump(f, n), Low.code(rest, n)}
     case Con{Em.Instr.goto{t}, rest}:

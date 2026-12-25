@@ -46,6 +46,9 @@ def knows(xs: List<&2, Em.Instr>, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Li
     case Con{Em.Instr.when{+c}, +rest}:
       (a, b) = g
       (knows(c, rt, ps, l, h, o, there, a), knows(rest, rt, ps, l, h, o, there, b))
+    case Con{Em.Instr.loop{+c}, +rest}:
+      (a, b) = g
+      (knows(c, rt, ps, l, h, o, there, a), knows(rest, rt, ps, l, h, o, there, b))
     case Con{Em.Instr.op{_}, +rest}:
       knows(rest, rt, ps, l, h, o, there, g)
     case Con{Em.Instr.i64{_, _}, +rest}:
@@ -77,6 +80,8 @@ def knows(xs: List<&2, Em.Instr>, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Li
     case Con{Em.Instr.grow{}, +rest}:
       knows(rest, rt, ps, l, h, o, there, g)
     case Con{Em.Instr.call{_}, +rest}:
+      knows(rest, rt, ps, l, h, o, there, g)
+    case Con{Em.Instr.br{_}, +rest}:
       knows(rest, rt, ps, l, h, o, there, g)
     case Con{Em.Instr.jump{_}, +rest}:
       knows(rest, rt, ps, l, h, o, there, g)

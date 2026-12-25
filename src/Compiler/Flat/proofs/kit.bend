@@ -139,6 +139,12 @@ def with.any(-P: Fl.Code -> Data, c: Fl.Code, -f: Fl.Code -> Fl.Code, x: P(Fl.Co
       y
     case Fl.Code.test{_, _, _, _, _}:
       y
+    case Fl.Code.len{_, _, _}:
+      y
+    case Fl.Code.at{_, _, _, _, _}:
+      y
+    case Fl.Code.put{_, _, _, _, _, _}:
+      y
     case Fl.Code.ret{_}:
       y
     case Fl.Code.eval{_}:
@@ -184,6 +190,12 @@ def or.any(-P: Fl.Code -> Data, c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -
       y
     case Fl.Code.stuck{} Fl.Code.test{_, _, _, _, _}:
       y
+    case Fl.Code.stuck{} Fl.Code.len{_, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.at{_, _, _, _, _}:
+      y
+    case Fl.Code.stuck{} Fl.Code.put{_, _, _, _, _, _}:
+      y
     case Fl.Code.stuck{} Fl.Code.ret{_}:
       y
     case Fl.Code.stuck{} Fl.Code.eval{_}:
@@ -223,6 +235,12 @@ def or.any(-P: Fl.Code -> Data, c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -
     case Fl.Code.num{_, _, _, _} _:
       y
     case Fl.Code.test{_, _, _, _, _} _:
+      y
+    case Fl.Code.len{_, _, _} _:
+      y
+    case Fl.Code.at{_, _, _, _, _} _:
+      y
+    case Fl.Code.put{_, _, _, _, _, _} _:
       y
     case Fl.Code.ret{_} _:
       y

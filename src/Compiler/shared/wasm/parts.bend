@@ -178,3 +178,12 @@ def code(xs: List<&2, C.As>, +s: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> 
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(a, app(L.Put(11, C.As.bytes(rest, s)), r)), app(C.As.bytes(a, L.Put(11, C.As.bytes(rest, s))), r), code(a, L.Put(11, C.As.bytes(rest, s)), r)) :
         {L.Put(4, L.Put(64, _)) == app(L.Put(4, L.Put(64, C.As.bytes(a, L.Put(11, C.As.bytes(rest, s))))), r) : List<&2, Word(8n)>}
       {==}
+    case Con{C.As.loop{+a}, +rest}:
+      %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) :
+        {L.Put(3, L.Put(126, C.As.bytes(a, L.Put(11, _)))) == app(L.Put(3, L.Put(126, C.As.bytes(a, L.Put(11, C.As.bytes(rest, s))))), r) : List<&2, Word(8n)>}
+      %Equal.sym(List<&2, Word(8n)>, C.As.bytes(a, app(L.Put(11, C.As.bytes(rest, s)), r)), app(C.As.bytes(a, L.Put(11, C.As.bytes(rest, s))), r), code(a, L.Put(11, C.As.bytes(rest, s)), r)) :
+        {L.Put(3, L.Put(126, _)) == app(L.Put(3, L.Put(126, C.As.bytes(a, L.Put(11, C.As.bytes(rest, s))))), r) : List<&2, Word(8n)>}
+      {==}
+    case Con{C.As.br{+i}, +rest}:
+      %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {L.Put(12, L.Uleb(i, _)) == app(L.Put(12, L.Uleb(i, C.As.bytes(rest, s))), r) : List<&2, Word(8n)>}
+      con.eq(Sd.Byte.from_u32(12), L.Uleb(i, app(C.As.bytes(rest, s), r)), app(L.Uleb(i, C.As.bytes(rest, s)), r), uleb(i, C.As.bytes(rest, s), r))

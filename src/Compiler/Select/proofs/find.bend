@@ -10,6 +10,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ./raw_spec.bend as Raw
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ./spec.bend as Sp
@@ -61,7 +62,7 @@ def fn.eq(f: Nt.Fn, g: Nt.Fn, h: T(Nt.Fn.is_eq(f, g))) -> {f == g : Nt.Fn}:
 # --------------------------------
 
 def Prog.whole(r: List<&2, Nt.Fun>, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> List<&2, Nt.Fun>:
-  List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, r, Sl.Home.funs(st)), Nt.Parts.funs(Sp.Parts.native(ps)))
+  List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, r, Sl.Blocks.sel(st)), Nt.Parts.funs(Raw.Parts.sel(ps)))
 
 # the functions of the program that starts with the blocks st and has the parts ps, for
 # any layout y of the memory
@@ -140,14 +141,14 @@ def Fn.is_own(f: Nt.Fn) -> Bool:
     case Nt.Fn.def{_, _, _}:
       True{}
     case Nt.Fn.rt{u}:
-      Nat.is_le(103n, u)
+      Nat.is_le(109n, u)
 
 def own.next(h: Nt.Home, +u: Nat, l: T(Fn.is_own(Nt.Home.fn(h, u)))) -> T(Fn.is_own(Nt.Home.fn(h, 1n+u))):
   match h:
     case Nt.Home.def{_, _}:
       {==}
     case Nt.Home.rt{}:
-      K.le.succ(103n, u, l)
+      K.le.succ(109n, u, l)
 
 def Name.of(b: Fl.Block) -> Nt.Fn:
   match b:
@@ -259,7 +260,7 @@ def in.find(bs: List<&2, Fl.Block>, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +x: Fl.Blo
 def rt.in(+y: Rt.Layout) -> All.in(Prog.rt(), Rt.Runtime.funs.of(y)):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))
 
-def rt.none.of(+j: Nat, +y: Rt.Layout) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{Nat.add(103n, j)}) == None{} : Maybe<&2, Nt.Fun>}:
+def rt.none.of(+j: Nat, +y: Rt.Layout) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{Nat.add(109n, j)}) == None{} : Maybe<&2, Nt.Fun>}:
   {==}
 
 def rt.none(f: Nt.Fn, +y: Rt.Layout, h: T(Fn.is_own(f))) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), f) == None{} : Maybe<&2, Nt.Fun>}:
@@ -267,8 +268,8 @@ def rt.none(f: Nt.Fn, +y: Rt.Layout, h: T(Fn.is_own(f))) -> {Nt.Fun.find(Rt.Runt
     case Nt.Fn.def{_, _, _}:
       {==}
     case Nt.Fn.rt{+u}:
-      %K.le.sub(103n, u, h) : {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{_}) == None{} : Maybe<&2, Nt.Fun>}
-      rt.none.of(Nat.sub(u, 103n), y)
+      %K.le.sub(109n, u, h) : {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{_}) == None{} : Maybe<&2, Nt.Fun>}
+      rt.none.of(Nat.sub(u, 109n), y)
 
 
 # a jump to a block of the program finds a function that takes its words

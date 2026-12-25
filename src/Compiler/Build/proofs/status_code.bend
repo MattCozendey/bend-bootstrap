@@ -292,6 +292,8 @@ def Code.size(xs: List<&2, Em.Instr>) -> Nat:
       5n+Nat.add(High.size(hi), Code.size(rest))
     case Con{Em.Instr.call{u}, rest}:
       1n+Nat.add(Lk.Uleb.room(u), Code.size(rest))
+    case Con{Em.Instr.br{u}, rest}:
+      1n+Nat.add(Lk.Uleb.room(u), Code.size(rest))
     case Con{Em.Instr.jump{f}, rest}:
       1n+Nat.add(Fn.size(f), Code.size(rest))
     case Con{Em.Instr.goto{y}, rest}:
@@ -303,6 +305,8 @@ def Code.size(xs: List<&2, Em.Instr>) -> Nat:
     case Con{Em.Instr.lab{_}, rest}:
       5n+Nat.add(High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), Code.size(rest))
     case Con{Em.Instr.when{a}, rest}:
+      2n+Nat.add(Code.size(a), 1n+Code.size(rest))
+    case Con{Em.Instr.loop{a}, rest}:
       2n+Nat.add(Code.size(a), 1n+Code.size(rest))
     case Con{Em.Instr.load8{}, rest}:
       3n+Code.size(rest)
@@ -331,6 +335,8 @@ def Code.labs(xs: List<&2, Em.Instr>) -> Nat:
     case Con{Em.Instr.lab{_}, rest}:
       1n+Code.labs(rest)
     case Con{Em.Instr.when{a}, rest}:
+      Nat.add(Code.labs(a), Code.labs(rest))
+    case Con{Em.Instr.loop{a}, rest}:
       Nat.add(Code.labs(a), Code.labs(rest))
     case Con{_, rest}:
       Code.labs(rest)
@@ -436,6 +442,12 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
       more.next(o, o1, Ob.Out.code(rest, o2), 1n, 0n, Nat.add(Lk.Uleb.room(u), Code.size(rest)), Code.labs(rest), byte.more(16, o),
         more.next(o1, o2, Ob.Out.code(rest, o2), Lk.Uleb.room(u), 0n, Code.size(rest), Code.labs(rest), uleb.more(5n, u, o1),
         code.more(rest, o2)))
+    case Con{Em.Instr.br{+u}, +rest}:
+      +o1 = Ob.Out.byte(12, o)
+      +o2 = Ob.Out.uleb(u, o1)
+      more.next(o, o1, Ob.Out.code(rest, o2), 1n, 0n, Nat.add(Lk.Uleb.room(u), Code.size(rest)), Code.labs(rest), byte.more(12, o),
+        more.next(o1, o2, Ob.Out.code(rest, o2), Lk.Uleb.room(u), 0n, Code.size(rest), Code.labs(rest), uleb.more(5n, u, o1),
+        code.more(rest, o2)))
     case Con{Em.Instr.jump{+f}, +rest}:
       +o1 = Ob.Out.byte(18, o)
       +o2 = Ob.Out.fn(f, o1)
@@ -477,6 +489,16 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
       +o4 = Ob.Out.byte(11, o3)
       more.next(o, o1, Ob.Out.code(rest, o4), 1n, 0n, 1n+Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(4, o),
         more.next(o1, o2, Ob.Out.code(rest, o4), 1n, 0n, Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(64, o1),
+        more.next(o2, o3, Ob.Out.code(rest, o4), Code.size(a), Code.labs(a), 1n+Code.size(rest), Code.labs(rest), code.more(a, o2),
+        more.next(o3, o4, Ob.Out.code(rest, o4), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(11, o3),
+        code.more(rest, o4)))))
+    case Con{Em.Instr.loop{+a}, +rest}:
+      +o1 = Ob.Out.byte(3, o)
+      +o2 = Ob.Out.byte(126, o1)
+      +o3 = Ob.Out.code(a, o2)
+      +o4 = Ob.Out.byte(11, o3)
+      more.next(o, o1, Ob.Out.code(rest, o4), 1n, 0n, 1n+Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(3, o),
+        more.next(o1, o2, Ob.Out.code(rest, o4), 1n, 0n, Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(126, o1),
         more.next(o2, o3, Ob.Out.code(rest, o4), Code.size(a), Code.labs(a), 1n+Code.size(rest), Code.labs(rest), code.more(a, o2),
         more.next(o3, o4, Ob.Out.code(rest, o4), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(11, o3),
         code.more(rest, o4)))))
