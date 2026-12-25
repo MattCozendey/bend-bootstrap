@@ -368,7 +368,7 @@ def Down.go(n: Nat, d: Down, +g: Guard, +l: U32, +j: U32) -> S.St & Bool:
     case 1n+_ Down{1n, s, _, _}:
       (s, True{})
     case 1n+p Down{0n, s, E.Args.arg{q, x, xs}, Con{c, cols}}:
-      +live = S.Quan.live(q)
+      +live = S.Quan.live(S.Quan.of(q))
       Down.go(p, Down.next(Down.arg(Bool.same(c, live), live, s, x, g, l, j), xs, cols), g, l, U32.inc(j))
     case 1n+_ Down{_, s, _, _}:
       (s, False{})
@@ -442,7 +442,7 @@ def Called.place(p: Place, self: U32, xs: E.Args, g: Guard, l: U32) -> S.St & Bo
         Bool.pick(Nat, U32.is_zero(i), 2n, Bool.pick(Nat, U32.is_lt(i, j), 0n, Bool.pick(Nat, U32.is_eq(i, j), 1n, 2n))),
         s, xs, g, l)
 
-# way: 0 the head h is a def, 1 it is none, 2 it is a variable with a value: no body has one
+# way: 0 the head h is a def, 1 it is none, 2 it is a variable with a value, which no body has, or still a call
 def Called.head(way: Nat, s: S.St, h: U32, xs: E.Args, g: Guard, l: U32, self: U32) -> S.St & Bool:
   match way:
     case 0n:
@@ -454,9 +454,9 @@ def Called.head(way: Nat, s: S.St, h: U32, xs: E.Args, g: Guard, l: U32, self: U
 
 def Called.spine(sp: E.Spine, g: Guard, l: U32, self: U32) -> S.St & Bool:
   match sp:
-    case E.Spine{s, +h, xs, _}:
+    case E.Spine{s, +h, xs, call}:
       Called.head(
-        Bool.pick(Nat, S.Ref.is(h, S.K.REF()), 0n, Bool.pick(Nat, S.Ref.is(h, S.K.FLT()), 2n, 1n)), s, h, xs, g, l, self)
+        Bool.pick(Nat, Bool.or(call, S.Ref.is(h, S.K.FLT())), 2n, Bool.pick(Nat, S.Ref.is(h, S.K.REF()), 0n, 1n)), s, h, xs, g, l, self)
 
 def Called.of(asks: Bool, s: S.St, +t: U32, g: Guard, l: U32, self: U32) -> S.St & Bool:
   match asks:
