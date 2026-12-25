@@ -207,6 +207,8 @@ type Shelf.For<-x: Sh.Shelf, -ds: List<&2, Bk.Def>> is Data:
   For.of{e: {x == Sh.Shelf.of(ds) : Sh.Shelf}}
   For.with{
     x0: Sh.Shelf, ds0: List<&2, Bk.Def>, cs: List<&2, Sl.Choice>, new: List<&2, Sh.New>, p: Shelf.For<x0, ds0>,
+    hc: {Th.Names.within(Sh.Choices.names(cs), Sl.Defs.names(ds0)) == True{} : Bool},
+    hn: {Th.Names.within(Sh.News.places(new), Sl.Defs.names(ds0)) == True{} : Bool},
     ex: {x == Sh.Shelf.with(x0, cs, new) : Sh.Shelf}, ed: {ds == Sh.Defs.with(ds0, cs, new) : List<&2, Bk.Def>}}
 
 # the run for just these names, that does not ask for the defs old
@@ -309,19 +311,20 @@ def Turn.Ok(+i: S.Instance, t: V.Turn) -> Data:
         {Th.Names.within(Sh.Choices.names(filled), Sl.Instance.open(i)) == True{} : Bool},
         And<Best.Ok(i, ks, stay), And<Best.Ok(i, ks, split), Every(Sl.Hint, hints, h => Hint.Ok(i, h))>>>
 
-type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>, -whole: Bool, -t: V.Tried, -more: List<&2, V.Tried>, -turns: List<&2, V.Turn>> is Data:
+type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>, -whole: Bool, -over: Nm.Trie<Bool>, -t: V.Tried, -more: List<&2, V.Tried>, -turns: List<&2, V.Turn>> is Data:
   Compiled.Of{
     ei: {j == i : S.Instance}, en: {names == Names.marked(i) : Nm.Trie<Bool>},
     eb: {bad == V.Hints.bad(Old.Instance.book(i), names) : List<&2, Sl.Hint>},
     eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : List<&2, Bk.Term>},
-    ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool}, tt: Tried.Ok(i, t), ts: Every(V.Tried, more, t => Tried.Ok(i, t)),
+    ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool},
+    eo: {over == V.Open.over(Sl.Instance.open(i), V.Tried.x(t)) : Nm.Trie<Bool>}, tt: Tried.Ok(i, t), ts: Every(V.Tried, more, t => Tried.Ok(i, t)),
     us: Every(V.Turn, turns, u => Turn.Ok(i, u))}
 
 # all that the compiled instance holds is true of the instance
 def Represents(c: V.Compiled, i: S.Instance) -> Data:
   match c:
-    case V.Compiled{j, names, bad, whole, t, more, turns}:
-      Compiled.Of<i, j, names, bad, whole, t, more, turns>
+    case V.Compiled{j, names, bad, whole, over, t, more, turns}:
+      Compiled.Of<i, j, names, bad, whole, over, t, more, turns>
 
 # Sessions and pages
 # ------------------

@@ -491,38 +491,47 @@ def Tried.any(ts: List<&2, V.Tried>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
     case Con{t, rest}:
       Bool.or(V.Tried.has(t, ks), Tried.any(rest, ks))
 
-# it rests on a hole, and no def of the part is there twice: else a hole could have two bodies
-def Part.is_open(+p: V.Part, open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>) -> Bool:
-  Bool.and(V.Part.meets(p, open), V.Names.are_once(V.Part.ks(p), names))
+def Bool.else(b: Bool, rest: Unit -> Bool) -> Bool:
+  match b:
+    case True{}:
+      True{}
+    case False{}:
+      rest(Unit{})
+
+# It rests on a hole, and no def that it rests on is there twice: else a hole could have two bodies. once: no def of the
+# book is there twice
+def Ask.is_open(ks: List<&2, List<&2, Word(8n)>>, over: Nm.Trie<Bool>, once: Bool, names: Nm.Trie<Bool>, t: V.Tried) -> Bool:
+  +ks = ks
+  Bool.and(Y.Names.meet(ks, over), Bool.else(once, u => V.Names.are_once(V.Part.ks(V.Names.part(ks, V.Tried.x(t))), names)))
 
 # not found, and a search can help
-def Ask.wants(ask: V.Ask, names: Nm.Trie<Bool>, +open: List<&2, List<&2, Word(8n)>>, +t: V.Tried, more: List<&2, V.Tried>, rest: List<&2, List<&2, List<&2, Word(8n)>>>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
+def Ask.wants(ask: V.Ask, names: Nm.Trie<Bool>, over: Nm.Trie<Bool>, once: Bool, +t: V.Tried, more: List<&2, V.Tried>, rest: List<&2, List<&2, List<&2, Word(8n)>>>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
   match ask:
     case V.Ask.goals{+ks}:
-      Asks.put(Bool.and(Part.is_open(V.Names.part(ks, V.Tried.x(t)), open, names), Bool.not(Tried.any(Con{t, more}, ks))), ks, rest)
+      Asks.put(Bool.and(Bool.not(Tried.any(Con{t, more}, ks)), Ask.is_open(ks, over, once, names, t)), ks, rest)
     case _:
       rest
 
-def Asks.of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +open: List<&2, List<&2, Word(8n)>>, +t: V.Tried, +more: List<&2, V.Tried>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
+def Asks.of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +once: Bool, +t: V.Tried, +more: List<&2, V.Tried>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
   match qs:
     case Nil{}:
       Nil{}
     case Con{q, rest}:
-      Ask.wants(V.Question.ask(q, names), names, open, t, more, Asks.of(rest, names, open, t, more))
+      Ask.wants(V.Question.ask(q, names), names, over, once, t, more, Asks.of(rest, names, over, once, t, more))
 
 # whole: each hole has a def
-def Asks.if(whole: Bool, open: List<&2, List<&2, Word(8n)>>, qs: List<&2, S.Question>, names: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
-  match whole open:
-    case True{} Con{k, rest}:
-      Asks.of(qs, names, Con{k, rest}, t, more)
+def Asks.if(whole: Bool, i: S.Instance, qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, over: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
+  match whole i:
+    case True{} S.Instance{ds, Con{_, _}}:
+      Asks.of(qs, names, over, V.Names.are_once(Sl.Defs.names(ds), names), t, more)
     case _ _:
       Nil{}
 
 # the names of the questions that the search is for. A book with no hole is not looked at
 def Compiled.asks(c: V.Compiled, qs: List<&2, S.Question>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
   match c:
-    case V.Compiled{i, names, _, whole, t, more, _}:
-      Asks.if(whole, Sl.Instance.open(i), qs, names, t, more)
+    case V.Compiled{i, names, _, whole, over, t, more, _}:
+      Asks.if(whole, i, qs, names, over, t, more)
 
 # how many turns the proposer had for the question, since the last bodies that stayed
 def Turn.n(t: V.Turn) -> U32:
@@ -577,14 +586,14 @@ type Next is Data:
 
 def Compiled.with(c: V.Compiled, t: V.Turn) -> V.Compiled:
   match c:
-    case V.Compiled{i, names, bad, whole, at, more, turns}:
-      V.Compiled{i, names, bad, whole, at, more, Turns.put(turns, t)}
+    case V.Compiled{i, names, bad, whole, over, at, more, turns}:
+      V.Compiled{i, names, bad, whole, over, at, more, Turns.put(turns, t)}
 
 # The world t comes last, so that what was found before stays the answer. The turn of the question is over
 def Compiled.found(c: V.Compiled, t: V.Tried, ks: List<&2, List<&2, Word(8n)>>) -> V.Compiled:
   match c:
-    case V.Compiled{i, names, bad, whole, at, more, turns}:
-      V.Compiled{i, names, bad, whole, at, List.append(&2, V.Tried, more, [t]), Turns.put(turns, V.Turn{ks, Nil{}, 0, U32.inc(LAST()), Nil{}, Nil{}, 0, Best.none(), Best.none()})}
+    case V.Compiled{i, names, bad, whole, over, at, more, turns}:
+      V.Compiled{i, names, bad, whole, over, at, List.append(&2, V.Tried, more, [t]), Turns.put(turns, V.Turn{ks, Nil{}, 0, U32.inc(LAST()), Nil{}, Nil{}, 0, Best.none(), Best.none()})}
 
 def Compiled.judged(j: Judged, c: V.Compiled, +t: V.Turn, cs: List<&2, Sl.Choice>, goals: List<&2, Bk.Def>, step: Nat) -> V.Compiled:
   match j:
@@ -640,7 +649,7 @@ def Next.try(+x: Trial, cs: List<&2, Sl.Choice>, goals: List<&2, Bk.Def>, step: 
 
 def Compiled.trial(c: V.Compiled, x: V.Try, filled: List<&2, Sl.Choice>, ks: List<&2, List<&2, Word(8n)>>) -> Trial:
   match c x:
-    case V.Compiled{i, names, _, _, t, _, _} V.Try{cs, goals, step}:
+    case V.Compiled{i, names, _, _, _, t, _, _} V.Try{cs, goals, step}:
       Trial.of(cs, goals, filled, Sl.Instance.open(i), names, t, ks, step)
 
 # The proposer has turns with the bodies that stay, and turns with none: a body that stays can be the wrong one for the
@@ -677,7 +686,7 @@ def Order.of(+ks: List<&2, List<&2, Word(8n)>>, w: With, +i: S.Instance, x: Sh.S
 
 def Turn.order(+t: V.Turn, c: V.Compiled) -> Order:
   match c:
-    case V.Compiled{i, _, _, _, at, _, _}:
+    case V.Compiled{i, _, _, _, _, at, _, _}:
       Order.of(Turn.ks(t), Turn.with(Turn.is_kept(t), t), i, V.Tried.x(at))
 
 def Next.asked(+c: V.Compiled, t: V.Turn, fuel: U32) -> Next:
@@ -713,7 +722,7 @@ def Next.of(t: Maybe<&2, V.Turn>, c: V.Compiled, fuel: U32, price: U32 -> U32) -
 
 def Compiled.turns(c: V.Compiled) -> List<&2, V.Turn>:
   match c:
-    case V.Compiled{_, _, _, _, _, _, turns}:
+    case V.Compiled{_, _, _, _, _, _, _, turns}:
       turns
 
 # asks: the questions of the batch that the search is for (Compiled.asks).
