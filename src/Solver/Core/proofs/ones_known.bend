@@ -68,6 +68,13 @@ def put_next(x: Bool, +j: Name(), +k: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool
       %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), k)) == c : Bool}
       h
 
+def and_right(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      K.ff({b == True{} : Bool}, h)
+
 def js_put(m: Maybe<&2, Bool>, b: Bool, +j: Name(), +k: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +r: Defs(), +a: Bool, +s: Small(), +eb: {Sd.Name.is_eq(j, k) == b : Bool}, +em: {Nm.Trie.get(Bool, j, s) == m : Maybe<&2, Bool>},
   ih: {Th.Names.has(Sl.Defs.names(r), k) == Bool.and(a, Y.Marks.has(k, s)) : Bool}) ->
   {Th.Names.has(Sl.Defs.names(Sp.Small.put(m, j, T, v, o, r)), k) == Bool.and(Bool.or(b, a), Y.Marks.has(k, s)) : Bool}:
@@ -304,6 +311,13 @@ def names_there(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) 
 def js_name(+bs: Defs(), +j: Nat, +ks: Names(), +js: Names(), +ds: Defs(), +k: Name(), -db: Bk.Def, +nb: {L.Def.name(db) == k : Name()}, +ab: {List.get(&2, Bk.Def, bs, j) == Some{db} : Maybe<&2, Bk.Def>}, +hk: {Th.Names.has(ks, k) == True{} : Bool}, hd: Hd.Heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js))) -> {Th.Names.has(js, k) == True{} : Bool}:
   keep_name(ds, js, k, (%heads_names(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), hd) : {Th.Names.has(_, k) == True{} : Bool};
     names_there(D.Defs.keep(bs, ks), Pb.rank(bs, j, ks), k, db, nb, (%Pk.get_sub(bs, j, ks, kept_name(bs, j, ks, k, db, nb, ab, hk)) : {_ == Some{db} : Maybe<&2, Bk.Def>}; ab))))
+
+# its def is one of the small book
+def stood_marked(+ds: Defs(), +k: Name(), +s: Small(), x: Sp.Stood<ds, k, s>) -> {Y.Marks.has(k, s) == True{} : Bool}:
+  match x:
+    case Sp.Stood{+bs, +j, +ks, _, Sp.Def.At{db, +ab, +nb}, +hk, small, _, _}:
+      +js = Js(ds, s)
+      and_right(Th.Names.has(Sl.Defs.names(ds), k), Y.Marks.has(k, s), (%js_has(ds, s, k) : {_ == True{} : Bool}; js_name(bs, j, ks, js, ds, k, db, nb, ab, hk, heads_kept(ds, D.Defs.keep(bs, ks), ds, s, Pb.within_self(Sl.Defs.names(ds)), small))))
 
 def stood_known(+ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def, +s: Small(), +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, x: Sp.Stood<ds, k, s>) -> Sp.Known<ds, i>:
   match x:
