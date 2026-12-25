@@ -227,3 +227,77 @@ def half.gives(+x: Ss.Fix, +j: Jb.Job, +b: Bool, +a: Fl.Val, +c: Fl.Val, +d: Boo
   %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.write(W.Node(a, c), Jb.J.n(j), Jb.J.i(j), Jb.J.y(j)), Fl.Pick.val(b, Lk.Fst(a, c, o), Lk.Snd(a, c, o)), write.side(b, a, c, Jb.J.n(j), Jb.J.i(j), Jb.J.y(j), e1, eb)) : Ts.Finds(x, Jb.J.room(j), Jb.J.h(j), Tup.Plug.maybe(ps, _), r)
   %Equal.sym(Maybe<&2, Fl.Val>, Tup.Plug.maybe(ps, Fl.Pick.val(b, Lk.Fst(a, c, o), Lk.Snd(a, c, o))), Tup.Plug.maybe(Con{Tup.Step{b, d, Tk.Side(Not(b), a, c)}, ps}, o), plug.side(b, a, c, d, ps, o)) : Ts.Finds(x, Jb.J.room(j), Jb.J.h(j), _, r)
   Jb.finds.after(x, 2n, Jb.Room(e, 2n+Tup.Path.room(ps)), Jb.J.room(j), Jb.J.h(j), k, Tup.Plug.maybe(Con{Tup.Step{b, d, Tk.Side(Not(b), a, c)}, ps}, o), r, after, room.half(Jb.J.e(j), e, Tup.Path.room(ps), ee), g)
+
+def next.steps(+e: Nat, +p: Nat, +l: Nat, +q: Nat, +ee: {e == 1n+p : Nat}, +s: Jb.Steps(e, l, 1n+q)) -> Jb.Steps(p, 1n+l, q):
+  L.lin([p, l, q], L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, L.V{1n}}, L.P{L.C{2n}, L.V{2n}}}], ((%ee : Jb.Steps(_, l, 1n+q); s), Unit{}), {==})
+
+def next.big(+x: Ss.Fix, +e: Nat, +p: Nat, +q: Nat, +ee: {e == 1n+p : Nat}, +s: Jb.Big(x, e, 1n+q)) -> Jb.Big(x, p, q):
+  L.lin([p, 2n+Ac.Steps(Ss.Fix.max(x)), q], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}], ((%ee : Jb.Big(x, _, 1n+q); s), Unit{}), {==})
+
+def half.ok(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +b: Bool, +a: Fl.Val, +c: Fl.Val, +fa: Tk.Fine(Tk.Side(b, a, c)), +fo: Tk.Fine(Tk.Side(Not(b), a, c)), +d: Bool, +wa: Nt.Wd, +p: Nt.Wd, +e: Nat, +q: Nat, +k: Ss.Here, +ee: {Jb.J.e(j) == 1n+e : Nat}, +eq: {Jb.J.q(j) == 1n+q : Nat}, +live: Ss.Here.live(x, k), +after: Ss.Here.after(2n, Jb.J.h(j), k), +ha: Ss.Here.holds(k, Re.Tree.of(Tk.Side(b, a, c)), wa), +hp: Ss.Here.holds(k, Tup.Path.tree(Con{Tup.Step{b, d, Tk.Side(Not(b), a, c)}, Jb.J.ps(j)}), p)) -> Jb.Ok(x, Half(j, b, a, c, d, wa, p, e, q, k)):
+  +n = Jb.J.n(j)
+  +h = Jb.J.h(j)
+  +r = Tup.Path.room(Jb.J.ps(j))
+  (live, (ha, (Sh.keep(2n, h, k, after, Re.Tree.of(Jb.J.y(j)), Jb.J.u(j), Jb.ok.y(x, j, ok)), (hp, (fa, (Jb.ok.fy(x, j, ok), ((fo, Jb.ok.fp(x, j, ok)),
+    (Tu.fits.next(e, n, (%ee : {N.fits(_, n) == True{} : Bool}; Jb.ok.fe(x, j, ok))), (Tn.fits.half(n, Jb.ok.fn(x, j, ok)), (Ta.place.fits(b, Jb.J.i(j), Nt.Nat.half(n), Jb.ok.fi(x, j, ok)),
+      (next.steps(Jb.J.e(j), e, Tup.Path.len(Jb.J.ps(j)), q, ee, (%eq : Jb.Steps(Jb.J.e(j), Tup.Path.len(Jb.J.ps(j)), _); Jb.ok.steps(x, j, ok))), (next.big(x, Jb.J.e(j), e, q, ee, (%eq : Jb.Big(x, Jb.J.e(j), _); Jb.ok.big(x, j, ok))),
+        Sh.room.after(2n, h, k, after, Jb.Room(e, 2n+r), Jb.room.le(h, Nat.add(2n, Jb.Room(e, 2n+r)), Jb.J.room(j), room.half(Jb.J.e(j), e, r, ee), Jb.ok.room(x, j, ok)))))))))))))))
+
+def at2.n(c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd) -> {Nt.Wds.get(At2(j, c, z, p), Lo(c)) == Some{Tn.Wn(Nt.Nat.half(Jb.J.n(j)))} : Maybe<&2, Nt.Wd>}:
+  match c:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def at2.i(c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd) -> {Nt.Wds.get(At2(j, c, z, p), 2n) == Some{Tn.Wn(Jb.J.i(j))} : Maybe<&2, Nt.Wd>}:
+  match c:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def at2.u(c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd) -> {Nt.Wds.get(At2(j, c, z, p), 3n) == Some{Jb.J.u(j)} : Maybe<&2, Nt.Wd>}:
+  match c:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def at2.p(c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd) -> {Nt.Wds.get(At2(j, c, z, p), 1n+Lo(c)) == Some{p} : Maybe<&2, Nt.Wd>}:
+  match c:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def num.is(b: Bool, +c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd, +k: Ss.Here, +eb: {Nat.is_lt(Jb.J.i(j), Nt.Nat.half(Jb.J.n(j))) == b : Bool}) -> Tk.Exp.is(k, Num(b, Lo(c)), At2(j, c, z, p), Tn.Wn(Ta.Place(b, Jb.J.i(j), Nt.Nat.half(Jb.J.n(j))))):
+  match b:
+    case True{}:
+      Tk.loc(k, 2n, At2(j, c, z, p), Tn.Wn(Jb.J.i(j)), at2.i(c, j, z, p))
+    case False{}:
+      +m = Nt.Nat.half(Jb.J.n(j))
+      Tk.sub(k, Rt.L(2n), Rt.L(Lo(c)), At2(j, c, z, p), Jb.J.i(j), m, K.lt.not(Jb.J.i(j), m, eb), Tk.loc(k, 2n, At2(j, c, z, p), Tn.Wn(Jb.J.i(j)), at2.i(c, j, z, p)), Tk.loc(k, Lo(c), At2(j, c, z, p), Tn.Wn(m), at2.n(c, j, z, p)))
+
+def side.exps(+b: Bool, +c: Bool, +j: Jb.Job, +z: Nt.Wd, +p: Nt.Wd, +k: Ss.Here, +eb: {Nat.is_lt(Jb.J.i(j), Nt.Nat.half(Jb.J.n(j))) == b : Bool}, +ep: Nt.Exp, +wa: Nt.Wd, +ga: Tk.Exp.is(k, ep, At2(j, c, z, p), wa)) ->
+  {Nt.State.exps(Ss.Here.state(k), Side.es(b, Lo(c), ep), At2(j, c, z, p)) == Some{[wa, Tn.Wn(Nt.Nat.half(Jb.J.n(j))), Tn.Wn(Ta.Place(b, Jb.J.i(j), Nt.Nat.half(Jb.J.n(j)))), Jb.J.u(j), p]} : Maybe<&2, List<&2, Nt.Wd>>}:
+  +ls = At2(j, c, z, p)
+  +m = Nt.Nat.half(Jb.J.n(j))
+  +l = Lo(c)
+  +o = Ta.Place(b, Jb.J.i(j), m)
+  Rk.exps.con(k, ep, [Rt.L(l), Num(b, l), Rt.L(3n), Rt.L(1n+l)], ls, wa, [Tn.Wn(m), Tn.Wn(o), Jb.J.u(j), p], ga,
+    Rk.exps.con(k, Rt.L(l), [Num(b, l), Rt.L(3n), Rt.L(1n+l)], ls, Tn.Wn(m), [Tn.Wn(o), Jb.J.u(j), p], Tk.loc(k, l, ls, Tn.Wn(m), at2.n(c, j, z, p)),
+      Rk.exps.con(k, Num(b, l), [Rt.L(3n), Rt.L(1n+l)], ls, Tn.Wn(o), [Jb.J.u(j), p], num.is(b, c, j, z, p, k, eb),
+        Rk.exps.two(k, Rt.L(3n), Rt.L(1n+l), ls, Jb.J.u(j), p, Tk.loc(k, 3n, ls, Jb.J.u(j), at2.u(c, j, z, p)), Tk.loc(k, 1n+l, ls, p, at2.p(c, j, z, p))))))
+
+# the call for the half b, after the new cell of the path
+def side.go(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +b: Bool, +a: Fl.Val, +c: Fl.Val, +fa: Tk.Fine(Tk.Side(b, a, c)), +fo: Tk.Fine(Tk.Side(Not(b), a, c)), +ev: {Jb.J.v(j) == W.Node(a, c) : Fl.Val}, +e1: {Fl.Half.is(Jb.J.n(j), Nt.Nat.half(Jb.J.n(j))) == True{} : Bool}, +eb: {Nat.is_lt(Jb.J.i(j), Nt.Nat.half(Jb.J.n(j))) == b : Bool},
+  +t: Bool, +z: Nt.Wd, +ep: Nt.Exp, +d: Bool, +p: Nt.Wd, +k: Ss.Here, +live: Ss.Here.live(x, k), +after: Ss.Here.after(2n, Jb.J.h(j), k), +hp: Ss.Here.holds(k, Tup.Path.tree(Con{Tup.Step{b, d, Tk.Side(Not(b), a, c)}, Jb.J.ps(j)}), p),
+  part: Tk.Part(k, ep, At2(j, t, z, p), Tk.Side(b, a, c)), +e: Nat, +ee: {Jb.J.e(j) == 1n+e : Nat}, q: Nat, +eq: {Jb.J.q(j) == q : Nat}, +sq: Gc.Le(1n, q), ih: Below(1n+e, x)) -> Jb.Want(x, j, Tk.Run(x, q, Rt.Go(Rt.Rt.tree.down(), Side.es(b, Lo(t), ep)), At2(j, t, z, p), k)):
+  match part q:
+    case _ 0n:
+      K.ff(Jb.Want(x, j, Tk.Run(x, 0n, Rt.Go(Rt.Rt.tree.down(), Side.es(b, Lo(t), ep)), At2(j, t, z, p), k)), sq)
+    case Tuple{+wa, Tuple{+ga, +ha}} 1n+(+q1):
+      +s = Half(j, b, a, c, d, wa, p, e, q1, k)
+      Tk.go(r => Jb.Want(x, j, r), x, q1, Rt.Rt.tree.down(), Side.es(b, Lo(t), ep), At2(j, t, z, p), k, Jb.Args(s), side.exps(b, t, j, z, p, k, eb, ep, wa, ga),
+        half.gives(x, j, b, a, c, d, wa, p, e, q1, k, Ss.Helper.run(x, q1, Rt.Rt.tree.down(), Jb.Args(s), k), ev, ee, e1, eb, after, ih(s)(half.ok(x, j, ok, b, a, c, fa, fo, d, wa, p, e, q1, k, ee, eq, live, after, ha, hp))({==})))
