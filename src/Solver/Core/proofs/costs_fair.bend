@@ -6,7 +6,7 @@ import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../../Compiler/Link/proofs/laid.bend as Ld
+import ../../../Compiler/Link/proofs/num_nat.bend as Nt
 import ../../impl.bend as S
 import ../../spec.bend as D
 import ../ones.bend as On
@@ -143,7 +143,7 @@ def least_low(rs: List<&2, V.Run>, +step: Nat, +ks: Names(), +c: V.Part, +open: 
 
 def size_low(+p: V.Part, +old: V.Part) -> Go.Le(U32.to_nat(V.Part.units(p, old)), V.Part.size(p)):
   +n = Nat.sub(V.Part.size(p), V.Part.size(old))
-  K.le.trans(U32.to_nat(U32.from_nat(n)), n, V.Part.size(p), Ld.bits.le(n), Pc.sub_less(V.Part.size(p), V.Part.size(old)))
+  K.le.trans(U32.to_nat(U32.from_nat(n)), n, V.Part.size(p), Nt.bits.le(n), Pc.sub_less(V.Part.size(p), V.Part.size(old)))
 
 def price_low(t: V.Tried, +ks: Names(), +open: Names()) -> Go.Le(Wo.Price(ks, open, t), V.Part.size(V.Names.part(ks, V.Tried.x(t)))):
   match t:
