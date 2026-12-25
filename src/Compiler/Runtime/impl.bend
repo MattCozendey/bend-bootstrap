@@ -887,16 +887,17 @@ def Fun.array.find.gap() -> Nt.Fun:
     Lt(L(4n), Gap.need(L(2n)), Find.next(5n), Put(A(2n), Num(b), Put(A(3n), Add(Num(b), L(4n)), Nt.Ins.ret{Num(b)})))), Find.next(4n)))))
 
 # w, i, v, t: the elements of w, whose shape is t, in a block of their own, with v in place of the
-# element i; or none
+# element i when v is a value; or none
 def Fun.array.copy() -> Nt.Fun:
   +w = L(0n)
+  +v = L(2n)
   +t = L(3n)
   +n = L(4n)
   +r = L(5n)
   +b = Adr(0n, L(6n))
+  +seal = Go(Rt.array.seal(), [b, n, t])
   Def(Rt.array.copy(), 4n, Nt.Ins.let{Block.count(w), Nt.Ins.let{Shape.width(t), Nt.Ins.call{Rt.array.room(), [Block.size(r, n)], If1(Nt.Test.none{}, L(6n), Ret(Nt.Wd.none{}),
-    Nt.Ins.call{Rt.array.all(), [w, N(0n), n, Block.at(b, r, N(0n)), t], Nt.Ins.call{Rt.array.put(), [L(2n), Block.at(b, r, L(1n)), N(0n), r],
-      Go(Rt.array.seal(), [b, n, t])}})}}})
+    Nt.Ins.call{Rt.array.all(), [w, N(0n), n, Block.at(b, r, N(0n)), t], If1(Nt.Test.none{}, v, seal, Nt.Ins.call{Rt.array.put(), [v, Block.at(b, r, L(1n)), N(0n), r], seal})})}}})
 
 # w, i, n, a, t: put the elements of w, whose shape is t, from i to n at a
 def Fun.array.all() -> Nt.Fun:
