@@ -15,6 +15,7 @@ import ../../Link/proofs/object.bend as Oj
 import ./walk_bare.bend as B
 import ./status_objs.bend as So
 import ../../Select/proofs/walks.bend as Ws
+import ../../Link/proofs/bodies.bend as Bo
 
 # Functions
 # ---------
@@ -32,17 +33,11 @@ def Words(f: Nt.Fun) -> Nat:
     case Nt.Fun{_, n, _}:
       n
 
-def body.type(r: Em.Seen, +t: U32, +n: U32, +c: Nt.Ins) -> {Type.of(Em.Fun.body(r, t, n, c)) == t : U32}:
-  match r:
-    case Em.Seen{_, False{}}:
-      {==}
-    case Em.Seen{_, True{}}:
-      {==}
-
 def put.type(f: Nt.Fun) -> {Type.of(Em.Fun.put(f)) == Em.Type.words(Words(f)) : U32}:
   match f:
-    case Nt.Fun{_, +n, +c}:
-      body.type(Em.Ins.seen(c, U32.from_nat(n), Em.Seen{0, False{}}), Em.Type.words(n), U32.from_nat(n), c)
+    case Nt.Fun{+f0, +n, +c}:
+      %Equal.sym(Em.Body, Em.Fun.put(Nt.Fun{f0, n, c}), Bo.Shape(Bo.IsLoop(f0, n, c), Em.Ins.seen(c, U32.from_nat(n), Em.Seen{0, False{}}), f0, n, U32.from_nat(n), c), Bo.shape(f0, n, c)) : {Type.of(_) == Em.Type.words(n) : U32}
+      {==}
 
 def gen.words(g: Sl.Gen, -f: Nt.Fn, +n: Nat) -> {Words(Sl.Gen.fun(g, f, n)) == n : Nat}:
   match g:
