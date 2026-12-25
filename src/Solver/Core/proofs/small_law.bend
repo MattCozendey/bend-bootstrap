@@ -1,14 +1,18 @@
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Compiler/Names/impl.bend as Nm
+import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/part_book.bend as Pb
 import ../../spec.bend as D
 import ../laws.bend as L
+import ../small.bend as Sb
 import ./heads_typed.bend as Hd
 
 # A small book for one def
 # ========================
 #
 #   Law.Small    a def that the core accepts in a small book is good in each book that has the defs of the small one
+#   Law.Made     what Small.of of ../small.bend makes is such a small book, for any choice of names and real bodies
 #   Law.Stands   when each def of a book was accepted so, at any time, the book is good, as in Law.Book
 #
 # The small book S of a book ds has the defs of the names ks, in their order. Each has the type that it has in ds, and
@@ -29,6 +33,12 @@ type Small<-S: List<&2, Bk.Def>, -j: Nat, -ds: List<&2, Bk.Def>, -i: Nat> is Dat
 
 def Law.Small() -> Type:
   @+S: List<&2, Bk.Def> -> @+j: Nat -> L.Found<S, j> -> @+ds: List<&2, Bk.Def> -> @+i: Nat -> Small<S, j, ds, i> -> L.Good<ds, i>
+
+# ks and reals can be any. The def k that the core is asked for in the small book is the first of its name in ds
+def Law.Made() -> Type:
+  @+ds: List<&2, Bk.Def> -> @+ks: List<&2, Name()> -> @+k: Name() -> @+reals: Nm.Trie<Bool> -> @+j: Nat ->
+    {Sb.Small.at(Sb.Small.of(D.Defs.keep(ds, ks), k, reals), k) == Some{j} : Maybe<&2, Nat>} ->
+    Sigma<&2, &2, Nat, i => Sigma<&2, &2, {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, _ => Small<Sb.Small.of(D.Defs.keep(ds, ks), k, reals), j, ds, i>>>
 
 # the core accepted the def i of ds in a small book of ds
 type Stands<-ds: List<&2, Bk.Def>, -i: Nat> is Data:
