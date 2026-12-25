@@ -25,6 +25,8 @@ import ./subst.bend as Su
 import ./check.bend as Cl
 import ./live.bend as Ll
 import ./top_nums.bend as T
+import ./top_places.bend as Tp
+import ../../../Theory/proofs/free.bend as Fr
 import ./store_keep.bend as Sk
 
 # The check of a def, and the defs one after the other
@@ -92,6 +94,12 @@ def room_less(+n: Nat, +l: Nat, +p: Nat, h: {Nat.is_le(Nat.add(1n+n, l), p) == T
   %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Nat.is_le(1n+_, p) == True{} : Bool}
   K.le.trans(1n+n, Nat.add(1n+n, l), p, K.le.add(1n+n, l), h)
 
+def room_held(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, r: St.Rows.Held<k, w, rows>, +l: Nat, +p: Nat, h: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w), l), p) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w), 0n), p) == True{} : Bool}:
+  match r:
+    case St.Rows.Held{+v, +e, _}:
+      %e : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, _), 0n), p) == True{} : Bool}
+      room_less(List.length(&2, Mg.Ent, v), l, p, (%Equal.sym(Mg.Rows, v, w, e) : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, _), l), p) == True{} : Bool}; h))
+
 def or_t(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
   match a:
     case True{}:
@@ -134,12 +142,12 @@ def begin_if(
           St.WorldOk{(%flip(c, hc) : Ar.All<S.Head, h => St.HeadOk<_, St.Ctx.w0(c), 1, h>, book>; hb), dn, fd, fn, ln, de, sames_old(St.Ctx.N(c), St.Ctx.ds(c), w, St.Ctx.w0(c), m, m2, g, g2, l, same, sa)}}}
     case _ St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _}, _}:
       tt_ff(Begun<c, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, left)>, St.Ctx.checks(c), hc, e)
-    case False{} St.Ok{no, x0, +d, hd2, fr2, rk2, en, ro, hs, ws, _, gb, mk, St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}, St.WorldOk{hb2, dn2, fd2, fn2, ln2, de2, sa}}:
+    case False{} St.Ok{no, x0, +d, hd2, fr2, +rk2, en, ro, hs, ws, _, gb, mk, St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}, St.WorldOk{hb2, dn2, fd2, fn2, ln2, de2, sa}}:
       +m : St.M = St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open0}}
       +w2 : St.World = St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}
       +m2 : St.M = St.M{rows, heads, mask, weak, n, g, 2147483648, 0, w2}
       Begun{w, m2, {==},
-        St.Ok{no, x0, d, hd2, fr2, rk2, en, room_less(List.length(&2, Mg.Ent, w), U32.to_nat(left0), P.Pow(d), ro), hs,
+        St.Ok{no, x0, d, hd2, fr2, rk2, en, room_held(St.Ctx.checks(c), w, rows, rk2, U32.to_nat(left0), P.Pow(d), ro), hs,
           Sk.weaks_up(St.Ctx.N(c), St.Ctx.ds(c), w, w, Mg.Ext.same{{==}}, g, g, Sk.Stamp.same{{==}}, m, m2, or_t(Bool.not(U32.is_zero(left0)), True{}, {==}), weak, ws),
           (%flip(c, hc) : {2147483648 == Bool.pick(U32, _, 2147483648, 0) : U32}; {==}), stamp_same(m, m2, 4294967290, {==}, {==}, gb), mk,
           St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de},
@@ -167,7 +175,7 @@ type Fixed<-c: St.Ctx> is Data:
 # the def at the index i is typed in the book ds and live, and the first of its name
 type Good<-ds: List<&2, Bk.Def>, -i: Nat> is Data:
   Good{
-    k: Mg.Name, T: Bk.Term, v: Bk.Term, o: Bool, at: {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>},
+    -k: Mg.Name, T: Bk.Term, v: Bk.Term, o: Bool, at: {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>},
     fi: {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, pT: TD.TypedD<ds, Nil{}, T, Th.Term.T1()>, pv: TD.TypedD<ds, Nil{}, v, T>,
     ec: {Th.Term.is_closed(v, 0n) == True{} : Bool}, lv: {Lv.Def.is_live(ds, i, v) == True{} : Bool}}
 
@@ -327,3 +335,101 @@ def def_go(
       type_next(c, w, m, hc, ba, us, fu, self, t, T, v, V, i, Mg.Is.up(St.Ctx.N(c), St.Ctx.w0(c), w, x, t, T, pt), ct, Mg.Is.up(St.Ctx.N(c), St.Ctx.w0(c), w, x, v, V, pv), cv, ps({==}),
         Ch.Check(St.st(m), t, S.T1()),
         Cl.check(c, w, m, ok, hc, ba, t, S.T1(), T, Th.Term.T1(), Mg.Is.up(St.Ctx.N(c), St.Ctx.w0(c), w, x, t, T, pt), Mg.Is.up(St.Ctx.N(c), St.Ctx.w0(c), w, x, S.T1(), Th.Term.T1(), base_t1(c, ba)), ct, {==}))
+
+# the def that has the place self in the book is good
+type Told<-c: St.Ctx, -self: U32> is Data:
+  Told{i: Nat, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool}, g: Good<St.Ctx.ds(c), i>}
+
+def marks_map(-m: St.M, -b: U32, -P: Data, -Q: Data, f: P -> Q, q: Marks<m, b, P>) -> Marks<m, b, Q>:
+  match q:
+    case Marks.no{e}:
+      Marks.no{e}
+    case Marks.yes{St.May.dead{e}}:
+      Marks.yes{St.May.dead{e}}
+    case Marks.yes{St.May.yes{p}}:
+      Marks.yes{St.May.yes{f(p)}}
+
+def checked_map(-c: St.Ctx, -r: C.Mark, -P: Data, -Q: Data, f: P -> Q, q: Checked<c, r, P>) -> Checked<c, r, Q>:
+  match q:
+    case Checked{w, m, us, b, e, ok, fu, q}:
+      Checked{w, m, us, b, e, ok, fu, marks_map(m, b, P, Q, f, q)}
+
+def closed_body(+V: Bk.Term, h: {St.Closed(V) == True{} : Bool}) -> {Th.Term.is_closed(V, 0n) == True{} : Bool}:
+  Fr.loose_closed(V, 0n,
+    (%Equal.sym(Nat, Mg.Term.loose(V), 0n, K.eq.nat(Mg.Term.loose(V), 0n, K.and.l(Nat.is_eq(Mg.Term.loose(V), 0n), Mg.Term.below(V, 0n), h))) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}))
+
+# no def has the place 0
+def no_place.go(+self: U32, b: Bool, +e: {U32.is_eq(0, self) == b : Bool}, h: {U32.is_zero(self) == False{} : Bool}) -> {Bool.and(U32.is_eq(0, self), Bool.not(U32.is_zero(self))) == False{} : Bool}:
+  match b:
+    case False{}:
+      %Equal.sym(Bool, U32.is_eq(0, self), False{}, e) : {Bool.and(_, Bool.not(U32.is_zero(self))) == False{} : Bool}
+      {==}
+    case True{}:
+      K.ff({Bool.and(U32.is_eq(0, self), Bool.not(U32.is_zero(self))) == False{} : Bool},
+        Equal.sym(Bool, True{}, False{}, (%Equal.sym(U32, 0, self, Q.eq.of(0, self, e)) : {U32.is_zero(_) == False{} : Bool}; h)))
+
+def no_place(+self: U32, z: Bool, e: {U32.is_zero(self) == z : Bool}) -> {Bool.and(U32.is_eq(0, self), Bool.not(U32.is_zero(self))) == False{} : Bool}:
+  match z:
+    case True{}:
+      %Equal.sym(Bool, U32.is_zero(self), True{}, e) : {Bool.and(U32.is_eq(0, self), Bool.not(_)) == False{} : Bool}
+      K.and.f(U32.is_eq(0, self))
+    case False{}:
+      no_place.go(self, U32.is_eq(0, self), {==}, e)
+
+def told(-c: St.Ctx, +i: Nat, -k: Mg.Name, +T: Bk.Term, +V: Bk.Term, +o: Bool, -self: U32, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool},
+  at: {List.get(&2, Bk.Def, St.Ctx.ds(c), i) == Some{Bk.Def{k, T, V, o}} : Maybe<&2, Bk.Def>}, fi: {Lv.Book.index(St.Ctx.ds(c), k) == Some{i} : Maybe<&2, Nat>},
+  ec: {Th.Term.is_closed(V, 0n) == True{} : Bool}, h: Ar.Both<Ar.Both<Typing(c, T), Body(c, T, V)>, Live(c, i, V)>
+) -> Told<c, self>:
+  match h:
+    case Ar.Both{Ar.Both{pT, pv}, lv}:
+      Told{i, ps, Good{k, T, V, o, at, fi, pT, pv, ec, lv}}
+
+def Def.i(x: S.Def) -> U32:
+  match x:
+    case S.Def{i, _, _, _}:
+      i
+
+def Def.t(x: S.Def) -> U32:
+  match x:
+    case S.Def{_, t, _, _}:
+      t
+
+def Def.b(x: S.Def) -> U32:
+  match x:
+    case S.Def{_, _, b, _}:
+      b
+
+def place_here(-c: St.Ctx, +i: U32, +self: U32, -j: Nat, h: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == True{} : Bool}, p: {St.Placed(St.Ctx.ds(c), i, j) == True{} : Bool}) -> {St.Placed(St.Ctx.ds(c), self, j) == True{} : Bool}:
+  %Q.eq.of(i, self, K.and.l(U32.is_eq(i, self), Bool.not(U32.is_zero(self)), h)) : {St.Placed(St.Ctx.ds(c), _, j) == True{} : Bool}
+  p
+
+def def_some(
+  y: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32,
+  -k: Mg.Name, +pi: U32, +t: U32, +T: Bk.Term, +b: U32, +v: Bk.Term, +op: Bool, +j: Nat, ey: {Bool.and(U32.is_eq(pi, self), Bool.not(U32.is_zero(self))) == y : Bool},
+  pl: {St.Placed(St.Ctx.ds(c), pi, j) == True{} : Bool},
+  +at: {List.get(&2, Bk.Def, St.Ctx.ds(c), j) == Some{Bk.Def{k, T, v, op}} : Maybe<&2, Bk.Def>}, +fi: {Lv.Book.index(St.Ctx.ds(c), k) == Some{j} : Maybe<&2, Nat>},
+  +pt: St.Is(c, St.Ctx.w0(c), t, T), +ct: {St.Closed(T) == True{} : Bool}, pb: St.Is(c, St.Ctx.w0(c), b, v), +cv: {St.Closed(v) == True{} : Bool}
+) -> Checked<c, C.Def.mark(y, St.st(m), Ar.arr(U32, us), self, t, b), Told<c, self>>:
+  match y:
+    case False{}:
+      Checked{w, m, us, 78, {==}, ok, fu, Marks.no{{==}}}
+    case True{}:
+      +ps = place_here(c, pi, self, j, ey, pl)
+      checked_map(c, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b), Ar.Both<Ar.Both<Typing(c, T), Body(c, T, v)>, Live(c, j, v)>, Told<c, self>,
+        h => told(c, j, k, T, v, op, self, ps, at, fi, closed_body(v, cv), h),
+        def_go(True{}, c, w, m, ok, hc, ba, us, fu, self, t, T, b, v, j, pt, ct, pb, cv, _ => ps))
+
+# the def x of the table, whose place is self
+def def_checked(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32,
+  -k: U32, +x: S.Def, o: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), k, x>
+) -> Checked<c, C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Told<c, self>>:
+  match o:
+    case St.DefOk.none{e}:
+      %Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, e) : Checked<c, C.Def.mark(Bool.and(U32.is_eq(Def.i(_), self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, Def.t(_), Def.b(_)), Told<c, self>>
+      %Equal.sym(Bool, Bool.and(U32.is_eq(0, self), Bool.not(U32.is_zero(self))), False{}, no_place(self, U32.is_zero(self), {==})) : Checked<c, C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, 0, 0), Told<c, self>>
+      Checked{w, m, us, 78, {==}, ok, fu, Marks.no{{==}}}
+    case St.DefOk.some{+i, +t, +b, f, e, +j, +T, +v, +op, hk, nz, +pl, +gi, gb, +gj, pt, pb, ct, +cv, nt, nb, of, ru}:
+      %Equal.sym(S.Def, x, S.Def{i, t, b, f}, e) : Checked<c, C.Def.mark(Bool.and(U32.is_eq(Def.i(_), self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, Def.t(_), Def.b(_)), Told<c, self>>
+      +y = Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self)))
+      def_some(y, c, w, m, ok, hc, ba, us, fu, self, Mg.Names.get(St.Ctx.N(c), k), i, t, T, b, v, op, j, {==}, pl, gi, gj, pt, ct, pb, cv)
