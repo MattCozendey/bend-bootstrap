@@ -321,16 +321,39 @@ def Hint.name(h: Sl.Hint) -> List<&2, Word(8n)>:
     case _:
       Nil{}
 
-# What the hint says, so that it is listed once: the first byte is 1 for a refusal, which a question that has one never
-# loses (Sl.Hint.Lasts)
-def Hint.key(h: Sl.Hint) -> List<&2, Word(8n)>:
+# a question that has such a hint never loses it (Sl.Hint.Lasts)
+def Hint.lasts(h: Sl.Hint) -> Bool:
+  match h:
+    case Sl.Hint.refused{_, _, _}:
+      True{}
+    case Sl.Hint.partial{_, _}:
+      True{}
+    case Sl.Hint.fix{_, _}:
+      True{}
+    case Sl.Hint.cut{_}:
+      True{}
+    case _:
+      False{}
+
+def Hint.said(h: Sl.Hint) -> List<&2, Word(8n)>:
   match h:
     case Sl.Hint.refused{_, k, b}:
-      Con{Sd.Byte.from_u32(1), Con{b, k}}
+      Con{b, k}
     case Sl.Hint.gave_up{_, k, b}:
-      Con{Sd.Byte.from_u32(0), Con{b, k}}
+      Con{b, k}
     case h:
-      Con{Sd.Byte.from_u32(0), Hint.name(h)}
+      Hint.name(h)
+
+def Lasts.byte(lasts: Bool) -> Word(8n):
+  match lasts:
+    case True{}:
+      Sd.Byte.from_u32(1)
+    case False{}:
+      Sd.Byte.from_u32(0)
+
+# what the hint says, so that it is listed once
+def Hint.key(+h: Sl.Hint) -> List<&2, Word(8n)>:
+  Con{Lasts.byte(Hint.lasts(h)), Hint.said(h)}
 
 def Hint.put(seen: Bool, h: Sl.Hint, rest: List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
   match seen:
