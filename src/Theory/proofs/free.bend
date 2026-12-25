@@ -746,6 +746,86 @@ def below_free(+l: Nat) -> {Mg.Term.below(Term.free(l), 1n+l) == True{} : Bool}:
   %zeros_len(l) : {Nat.is_lt(_, 1n+l) == True{} : Bool}
   Equal.sym(Bool, True{}, Nat.is_lt(l, 1n+l), MS.lt_self(l))
 
+# What needs no index
+# -------------------
+
+def most_l(a: Nat, b: Nat, d: Nat, h: {Nat.is_le(Mg.Most(a, b), d) == True{} : Bool}) -> {Nat.is_le(a, d) == True{} : Bool}:
+  match a b d:
+    case 0n b d:
+      K.le.of_zero(d)
+    case 1n+a 0n d:
+      h
+    case 1n+a 1n+b 0n:
+      h
+    case 1n+a 1n+b 1n+d:
+      most_l(a, b, d, h)
+
+def most_r(a: Nat, b: Nat, d: Nat, h: {Nat.is_le(Mg.Most(a, b), d) == True{} : Bool}) -> {Nat.is_le(b, d) == True{} : Bool}:
+  match a b d:
+    case 0n b d:
+      h
+    case 1n+a 0n d:
+      K.le.of_zero(d)
+    case 1n+a 1n+b 0n:
+      h
+    case 1n+a 1n+b 1n+d:
+      most_r(a, b, d, h)
+
+def under(k: Nat, a: Nat, +d: Nat, h: {Nat.is_le(Nat.sub(a, k), d) == True{} : Bool}) -> {Nat.is_le(a, Nat.add(k, d)) == True{} : Bool}:
+  match k a:
+    case 0n +a:
+      (%K.sub.zero(a) : {Nat.is_le(_, d) == True{} : Bool}; h)
+    case 1n+k 0n:
+      {==}
+    case 1n+k 1n+a:
+      under(k, a, d, h)
+
+# a term that needs d indexes at most is closed under d binders
+def loose_closed(+t: Bk.Term, +d: Nat, +h: {Nat.is_le(Mg.Term.loose(t), d) == True{} : Bool}) -> {Th.Term.is_closed(t, d) == True{} : Bool}:
+  match t:
+    case Bk.Term.Var{+p0}:
+      K.le.lt(p0, d, h)
+    case Bk.Term.Ref{+p0}:
+      {==}
+    case Bk.Term.Ann{+p0, +p1}:
+      K.and.i(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, d), loose_closed(p0, d, most_l(Mg.Term.loose(p0), Mg.Term.loose(p1), d, h)), loose_closed(p1, d, most_r(Mg.Term.loose(p0), Mg.Term.loose(p1), d, h)))
+    case Bk.Term.Let{+p0, +p1, +p2}:
+      K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, 1n+d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h)), loose_closed(p2, 1n+d, under(1n, Mg.Term.loose(p2), d, most_r(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h))))
+    case Bk.Term.Typ{+p0}:
+      loose_closed(p0, d, h)
+    case Bk.Term.Min{+p0, +p1}:
+      K.and.i(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, d), loose_closed(p0, d, most_l(Mg.Term.loose(p0), Mg.Term.loose(p1), d, h)), loose_closed(p1, d, most_r(Mg.Term.loose(p0), Mg.Term.loose(p1), d, h)))
+    case Bk.Term.All{+p0, +p1, +p2}:
+      K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, 1n+d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h)), loose_closed(p2, 1n+d, under(1n, Mg.Term.loose(p2), d, most_r(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h))))
+    case Bk.Term.Lam{+p0, +p1}:
+      loose_closed(p1, 1n+d, under(1n, Mg.Term.loose(p1), d, h))
+    case Bk.Term.App{+p0, +p1, +p2}:
+      K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)), loose_closed(p2, d, most_r(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)))
+    case Bk.Term.Sig{+p0, +p1, +p2}:
+      K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, 1n+d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h)), loose_closed(p2, 1n+d, under(1n, Mg.Term.loose(p2), d, most_r(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h))))
+    case Bk.Term.Tup{+p0, +p1, +p2}:
+      K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)), loose_closed(p2, d, most_r(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)))
+    case Bk.Term.Prj{+p0}:
+      loose_closed(p0, d, h)
+    case Bk.Term.Enu{+p0}:
+      {==}
+    case Bk.Term.Lab{+p0}:
+      {==}
+    case Bk.Term.Mat{+p0, +p1, +p2}:
+      K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)), loose_closed(p2, d, most_r(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)))
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{+p0, +p1, +p2}:
+      K.and.i(Bool.and(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, d)), Th.Term.is_closed(p2, d), K.and.i(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, d), loose_closed(p0, d, most_l(Mg.Term.loose(p0), Mg.Term.loose(p1), d, most_l(Mg.Most(Mg.Term.loose(p0), Mg.Term.loose(p1)), Mg.Term.loose(p2), d, h))), loose_closed(p1, d, most_r(Mg.Term.loose(p0), Mg.Term.loose(p1), d, most_l(Mg.Most(Mg.Term.loose(p0), Mg.Term.loose(p1)), Mg.Term.loose(p2), d, h)))), loose_closed(p2, d, most_r(Mg.Most(Mg.Term.loose(p0), Mg.Term.loose(p1)), Mg.Term.loose(p2), d, h)))
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{+p0, +p1, +p2}:
+      K.and.i(Bool.and(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, 2n+d)), Th.Term.is_closed(p2, d), K.and.i(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, 2n+d), loose_closed(p0, d, most_l(Mg.Term.loose(p0), Nat.sub(Mg.Term.loose(p1), 2n), d, most_l(Mg.Most(Mg.Term.loose(p0), Nat.sub(Mg.Term.loose(p1), 2n)), Mg.Term.loose(p2), d, h))), loose_closed(p1, 2n+d, under(2n, Mg.Term.loose(p1), d, most_r(Mg.Term.loose(p0), Nat.sub(Mg.Term.loose(p1), 2n), d, most_l(Mg.Most(Mg.Term.loose(p0), Nat.sub(Mg.Term.loose(p1), 2n)), Mg.Term.loose(p2), d, h))))), loose_closed(p2, d, most_r(Mg.Most(Mg.Term.loose(p0), Nat.sub(Mg.Term.loose(p1), 2n)), Mg.Term.loose(p2), d, h)))
+
+# a term without an index, and with levels below lo only
+def bound_tight(+t: Bk.Term, +lo: Nat, +n: Nat, +d: Nat, +ht: {Mg.Term.loose(t) == 0n : Nat}, +hb: {Mg.Term.below(t, lo) == True{} : Bool}) -> {t == Term.bound(t, lo, n, d) : Bk.Term}:
+  bound_same(t, lo, n, d, loose_closed(t, d, (%Equal.sym(Nat, Mg.Term.loose(t), 0n, ht) : {Nat.is_le(_, d) == True{} : Bool}; K.le.of_zero(d))), hb)
+
 # Two binders at once
 # -------------------
 
