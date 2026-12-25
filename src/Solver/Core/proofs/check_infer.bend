@@ -548,7 +548,7 @@ def step.at(
     case Sl.Ticked{+m2, +b, e, +ok, +la, _}:
       %Equal.sym(S.St & Bool, r, (St.st(m2), b), e) : J.Stepped<c, w, m, Ch.Infer.of(_, cx, t), Q>
       J.step_from(c, w, m, w, m2, la, Ch.Infer.if(Bool.or(b, Ch.Cx.is_deep(cx)), St.st(m2), cx, t), Q,
-        step_if(Bool.or(b, Ch.Cx.is_deep(cx)), c, ba, w, m2, ok, cx, b, {==}, h => P.not_deep(b, cx, h), cs, xs, Q, t, T0, pt, P.infer_later(c, w, m, w, m2, la, cx, cs, xs, T0, Q, u)))
+        step_if(Bool.or(b, Ch.Cx.is_deep(cx)), c, ba, w, m2, ok, cx, b, {==}, h => X.room(cx, P.not_deep(b, cx, h)), cs, xs, Q, t, T0, pt, P.infer_later(c, w, m, w, m2, la, cx, cs, xs, T0, Q, u)))
 
 def step(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,
