@@ -267,6 +267,12 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
    - **A search for a program shows laws that say too little.** By reading, no law excludes that `Place.may` and `Home.hides` (Link) are always False: the engine then does more work in an edit, and gives no wrong module. For the owner: a law, or only a measurement?
    - `Term.is_eq` of `src/Theory/swaps.bend` (with the rewrites) and `Term.same` of the engine are the same function; the engine imports the linker, so the linker cannot use the engine's.
 4. **The use in the backend** (above).
+5. **The program through which people and agents use the new solver.** Today only test programs do; `src/supersolver.bend` serves the old solver. The first page of a session gives only the word of the core and never searches, so the program must open each session with a page of 0 fuel.
+
+After PR #21:
+
+- **The worst question for the whole book after an edit:** 1,126 ms on `compile.book`, where the first run takes 1,274 ms; the median is 29 ms.
+- **Two agents that search at the same time from one saved state.** Only one session can go on with it.
 
 **Edits: the step that a swarm needs most** (2026-12-25). On `compile.book` (3,206 defs) a new run reads the book in 1,153 ms, checks all defs in 753 ms, and the one def that changed in 1 ms. Two ways to pay only for the last part:
 
