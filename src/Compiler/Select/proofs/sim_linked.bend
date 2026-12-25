@@ -10,6 +10,7 @@ import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ./raw_spec.bend as Raw
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
@@ -83,7 +84,7 @@ def in.program(+ds: List<&2, Nt.Fun>, +bs: List<&2, Nt.Fun>, +cs: List<&2, Nt.Fu
   in.first(ds, List.append(&2, Nt.Fun, bs, cs), 0n, t)
 
 def whole(+ds: List<&2, Nt.Fun>, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +t: {Funs.rise(ds, 0n) == True{} : Bool}) -> Gc.Funs.in(ds, F.Prog.whole(ds, st, ps)):
-  in.program(ds, Sl.Home.funs(st), Nt.Parts.funs(Sp.Parts.native(ps)), t)
+  in.program(ds, Sl.Blocks.sel(st), Nt.Parts.funs(Raw.Parts.sel(ps)), t)
 
 def linked(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> Gc.Funs.in(Rt.Runtime.funs.of(y), F.Prog.funs(y, st, ps)):
   %K.heads.eq(Nt.Fun, F.Prog.whole(Rt.Runtime.funs.of(y), st, ps), F.Prog.funs(y, st, ps), {==}) : Gc.Funs.in(Rt.Runtime.funs.of(y), _)

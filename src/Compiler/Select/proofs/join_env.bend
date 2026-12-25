@@ -22,7 +22,7 @@ def Mv() -> Data:
 # Cases
 # -----
 
-def opt.go(-A: Data, +m: Maybe<&2, A>, -G: Type, r: Maybe<&2, A>, e: {m == r : Maybe<&2, A>}, n: {m == None{} : Maybe<&2, A>} -> G, s: @+x: A -> @e: {m == Some{x} : Maybe<&2, A>} -> G) -> G:
+def opt.go(-A: Data, +m: Maybe<&2, A>, -G: Type, r: Maybe<&2, A>, e: {m == r : Maybe<&2, A>}, n: {m == None{} : Maybe<&2, A>} -> G, s: @+x: A -> @+e: {m == Some{x} : Maybe<&2, A>} -> G) -> G:
   match r:
     case None{}:
       n(e)
@@ -30,7 +30,7 @@ def opt.go(-A: Data, +m: Maybe<&2, A>, -G: Type, r: Maybe<&2, A>, e: {m == r : M
       s(x, e)
 
 # a value that is there or not
-def opt(-A: Data, +m: Maybe<&2, A>, -G: Type, n: {m == None{} : Maybe<&2, A>} -> G, s: @+x: A -> @e: {m == Some{x} : Maybe<&2, A>} -> G) -> G:
+def opt(-A: Data, +m: Maybe<&2, A>, -G: Type, n: {m == None{} : Maybe<&2, A>} -> G, s: @+x: A -> @+e: {m == Some{x} : Maybe<&2, A>} -> G) -> G:
   opt.go(A, m, G, m, {==}, n, s)
 
 def two.go(+b: Bool, -G: Type, r: Bool, e: {b == r : Bool}, t: {b == True{} : Bool} -> G, f: {b == False{} : Bool} -> G) -> G:
