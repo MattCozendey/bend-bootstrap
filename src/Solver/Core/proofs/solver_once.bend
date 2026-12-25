@@ -31,7 +31,7 @@ def or_right(c: Bool, -d: Bool, h: Is(d)) -> Is(Bool.or(c, d)):
   K.or.t(c)
 
 # a implies c, and b implies d
-def or_in(a: Bool, -b: Bool, -c: Bool, -d: Bool, h: Is(Bool.or(a, b)), l: Is(a) -> Is(c), r: Is(b) -> Is(d)) -> Is(Bool.or(c, d)):
+def or_in(a: Bool, -b: Bool, c: Bool, -d: Bool, h: Is(Bool.or(a, b)), l: Is(a) -> Is(c), r: Is(b) -> Is(d)) -> Is(Bool.or(c, d)):
   match a:
     case True{}:
       Na.or.l(c, d, l({==}))

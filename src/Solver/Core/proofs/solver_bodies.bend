@@ -50,12 +50,10 @@ def Good(bad: Maybe<&2, V.Misnamed>) -> Data:
 def not_good(-G: Type, -m: V.Misnamed, h: Good(Some{m})) -> G:
   K.ft(G, Equal.cong(Maybe<&2, V.Misnamed>, Bool, x => Maybe.is_some(&2, V.Misnamed, x), Some{m}, None{}, h))
 
-def name_good(m: Maybe<&2, Bool>, -k: F.Name(), -rest: Maybe<&2, V.Misnamed>, h: Good(V.Name.bad(m, k, rest))) -> Sp.And<{Ck.is_marked(m) == True{} : Bool}, Good(rest)>:
+def name_good(m: Maybe<&2, Bool>, -k: F.Name(), -rest: Maybe<&2, V.Misnamed>, h: Good(V.Name.missing(m, k, rest))) -> Sp.And<{Ck.is_marked(m) == True{} : Bool}, Good(rest)>:
   match m:
-    case Some{False{}}:
+    case Some{_}:
       Sp.And{{==}, h}
-    case Some{True{}}:
-      not_good(Sp.And<{True{} == True{} : Bool}, Good(rest)>, V.Misnamed{True{}, k}, h)
     case None{}:
       not_good(Sp.And<{False{} == True{} : Bool}, Good(rest)>, V.Misnamed{False{}, k}, h)
 
