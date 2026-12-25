@@ -258,6 +258,50 @@ def row_is(+l: Lts, -rows: Ar.Tree<R.Letter>, -e: Lt, ok: LtsOk(l, rows), p: In<
 # A chain
 # -------
 
+# the letter at a place, and its row
+type Letter.At<-l: Lts, -rows: Ar.Tree<R.Letter>, -i: U32> is Data:
+  Letter.At{b: U32, p: U32, n: U32, -k: Mg.Name, in: In<l, Lt{i, b, p, n, k}>, at: {P.At(R.Letter, rows, i) == R.Letter{b, p, n} : R.Letter}}
+
+def at_first(h: Lt, -t: Lts, -rows: Ar.Tree<R.Letter>, -i: U32, o: One<h, t, rows>, e: {i == U.U(Len(t)) : U32}) -> Letter.At<Con{h, t}, rows, i>:
+  match h o:
+    case Lt{i2, b, p, n, k} One{at, nx, ei}:
+      %Equal.trans(U32, i2, U.U(Len(t)), i, ei, Equal.sym(U32, i, U.U(Len(t)), e)) : Letter.At<Con{Lt{i2, b, p, n, k}, t}, rows, _>
+      Letter.At{b, p, n, k, In.here{t, {==}}, at}
+
+def at_more(-h: Lt, -t: Lts, -rows: Ar.Tree<R.Letter>, -i: U32, a: Letter.At<t, rows, i>) -> Letter.At<Con{h, t}, rows, i>:
+  match a:
+    case Letter.At{+b, +p, +n, k, in, at}:
+      Letter.At{b, p, n, k, in_more(h, t, Lt{i, b, p, n, k}, in), at}
+
+def lt_before(a: Nat, b: Nat, h: {Nat.is_lt(a, 1n+b) == True{} : Bool}, e: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nat.is_lt(a, b) == True{} : Bool}:
+  match a b:
+    case 0n 0n:
+      K.ff({False{} == True{} : Bool}, Equal.sym(Bool, True{}, False{}, e))
+    case 0n 1n+_:
+      {==}
+    case 1n+a 0n:
+      K.lt.zero({False{} == True{} : Bool}, a, h)
+    case 1n+a 1n+b:
+      lt_before(a, b, h, e)
+
+def at_if(z: Bool, +h: Lt, +t: Lts, -rows: Ar.Tree<R.Letter>, k: LtOk<h, t, rows, LtsOk(t, rows)>, +i: U32, +e: {Nat.is_eq(U32.to_nat(i), Len(t)) == z : Bool}, g: {Nat.is_lt(U32.to_nat(i), 1n+Len(t)) == True{} : Bool},
+  f: LtsOk(t, rows) -> @g: {Nat.is_lt(U32.to_nat(i), Len(t)) == True{} : Bool} -> Letter.At<t, rows, i>) -> Letter.At<Con{h, t}, rows, i>:
+  match z:
+    case True{}:
+      at_first(h, t, rows, i, one_of(h, t, rows, LtsOk(t, rows), k),
+        Equal.trans(U32, i, U.U(U32.to_nat(i)), U.U(Len(t)), Equal.sym(U32, U.U(U32.to_nat(i)), i, T.u_nat(i)),
+          Equal.cong(Nat, U32, x => U.U(x), U32.to_nat(i), Len(t), K.eq.nat(U32.to_nat(i), Len(t), e))))
+    case False{}:
+      at_more(h, t, rows, i, f(rest_of(h, t, rows, LtsOk(t, rows), k), lt_before(U32.to_nat(i), Len(t), g, e)))
+
+# each place below the count has a letter
+def letter_at(l: Lts, -rows: Ar.Tree<R.Letter>, ok: LtsOk(l, rows), +i: U32, g: {Nat.is_lt(U32.to_nat(i), Len(l)) == True{} : Bool}) -> Letter.At<l, rows, i>:
+  match l:
+    case Nil{}:
+      K.lt.zero(Letter.At<Nil{}, rows, i>, U32.to_nat(i), g)
+    case Con{+h, +t}:
+      at_if(Nat.is_eq(U32.to_nat(i), Len(t)), h, t, rows, ok, i, {==}, g, k => q => letter_at(t, rows, k, i, q))
+
 # the chain from the place i on has a letter with the parts b and p
 type Reach<-l: Lts, -i: U32, -b: U32, -p: U32> is Data:
   Reach.here{-n: U32, -k: Mg.Name, in: In<l, Lt{i, b, p, n, k}>}

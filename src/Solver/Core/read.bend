@@ -78,12 +78,31 @@ def Name.first(r: Array<U32> & U32, rows: Array<Letter>, mask: U32, count: U32, 
   (heads, +first) = r
   Name.found(Seek.go(S.Steps.of(first), Seek{rows, first, U32.is_zero(first)}, b, prev), heads, mask, count, room, dense, used, most, h, first, b, prev)
 
-# the name with the byte b before the name prev
-def Name.byte(ns: Names, +b: U32, +prev: U32) -> Named:
+# the name with the byte b before the name prev, by the finder
+def Name.look(rows: Array<Letter>, heads: Array<U32>, +mask: U32, count: U32, room: U32, dense: Array<U32>, used: U32, most: U32, +b: U32, +prev: U32) -> Named:
+  +h = U32.and(Letter.hash(b, prev), mask)
+  Name.first(Array.get(U32, heads, h), rows, mask, count, room, dense, used, most, h, b, prev)
+
+def Name.guessed(hit: Bool, rows: Array<Letter>, heads: Array<U32>, mask: U32, count: U32, room: U32, dense: Array<U32>, used: U32, most: U32, b: U32, prev: U32, i: U32) -> Named:
+  match hit:
+    case True{}:
+      Named{Names{rows, heads, mask, count, room, dense, used, most}, i}
+    case False{}:
+      Name.look(rows, heads, mask, count, room, dense, used, most, b, prev)
+
+def Name.guess(r: Array<Letter> & Letter, heads: Array<U32>, mask: U32, +count: U32, room: U32, dense: Array<U32>, used: U32, most: U32, +b: U32, +prev: U32, +i: U32) -> Named:
+  (rows, x) = r
+  Letter{b2, prev2, _} = x
+  Name.guessed(
+    Bool.and(U32.is_lt(i, count), U32.is_zero(U32.or(U32.xor(b, b2), U32.xor(prev, prev2)))), rows, heads, mask, count, room, dense, used, most, b, prev, i)
+
+# the name with the byte b before the name prev. Most often it is the row after prev, where the first
+# such name went, and that row is close: the finder reads two places that are far from each other
+def Name.byte(ns: Names, b: U32, +prev: U32) -> Named:
   match ns:
-    case Names{rows, heads, +mask, count, room, dense, used, most}:
-      +h = U32.and(Letter.hash(b, prev), mask)
-      Name.first(Array.get(U32, heads, h), rows, mask, count, room, dense, used, most, h, b, prev)
+    case Names{rows, heads, mask, count, room, dense, used, most}:
+      +i = U32.inc(prev)
+      Name.guess(Array.get(Letter, rows, i), heads, mask, count, room, dense, used, most, b, prev, i)
 
 # way: 0 the name k has a number, 1 it gets the next one, 2 there is no room
 def Name.number(way: Nat, dense: Array<U32>, k: U32, x: U32, rows: Array<Letter>, heads: Array<U32>, mask: U32, count: U32, room: U32, +used: U32, most: U32) -> Named:

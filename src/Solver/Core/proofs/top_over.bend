@@ -79,11 +79,26 @@ def first(r: Array<U32> & U32, rows: Array<R.Letter>, mask: U32, count: U32, roo
   (heads, +fi) = r
   found(R.Seek.go(S.Steps.of(fi), R.Seek{rows, fi, U32.is_zero(fi)}, b, prev), heads, mask, count, room, dense, used, most, h, fi, b, prev, d)
 
+def guessed(hit: Bool, rows: Array<R.Letter>, heads: Array<U32>, +mask: U32, count: U32, room: U32, dense: Array<U32>, used: U32, most: U32, +b: U32, +prev: U32, i: U32, d: {U32.is_zero(room) == True{} : Bool}) ->
+  {NoRoomN(R.Name.guessed(hit, rows, heads, mask, count, room, dense, used, most, b, prev, i)) == True{} : Bool}:
+  match hit:
+    case True{}:
+      d
+    case False{}:
+      +h = U32.and(R.Letter.hash(b, prev), mask)
+      first(Array.get(U32, heads, h), rows, mask, count, room, dense, used, most, h, b, prev, d)
+
+def guess(r: Array<R.Letter> & R.Letter, heads: Array<U32>, mask: U32, +count: U32, room: U32, dense: Array<U32>, used: U32, most: U32, +b: U32, +prev: U32, +i: U32, d: {U32.is_zero(room) == True{} : Bool}) ->
+  {NoRoomN(R.Name.guess(r, heads, mask, count, room, dense, used, most, b, prev, i)) == True{} : Bool}:
+  match r:
+    case (rows, R.Letter{b2, prev2, _}):
+      guessed(Bool.and(U32.is_lt(i, count), U32.is_zero(U32.or(U32.xor(b, b2), U32.xor(prev, prev2)))), rows, heads, mask, count, room, dense, used, most, b, prev, i, d)
+
 def byte(n: Da.NM, +b: U32, +prev: U32, d: {U32.is_zero(NM.room(n)) == True{} : Bool}) -> {NoRoomN(R.Name.byte(Da.na(n), b, prev)) == True{} : Bool}:
   match n:
-    case Da.NM{rows, heads, +mask, count, room, dense, used, most}:
-      +h = U32.and(R.Letter.hash(b, prev), mask)
-      first(Array.get(U32, Ar.arr(U32, heads), h), Ar.arr(R.Letter, rows), mask, count, room, Ar.arr(U32, dense), used, most, h, b, prev, d)
+    case Da.NM{rows, heads, mask, count, room, dense, used, most}:
+      +i = U32.inc(prev)
+      guess(Array.get(R.Letter, Ar.arr(R.Letter, rows), i), Ar.arr(U32, heads), mask, count, room, Ar.arr(U32, dense), used, most, b, prev, i, d)
 
 def number(way: Nat, dense: Array<U32>, k: U32, x: U32, rows: Array<R.Letter>, heads: Array<U32>, mask: U32, count: U32, room: U32, +used: U32, most: U32, d: {U32.is_zero(room) == True{} : Bool}) ->
   {NoRoomN(R.Name.number(way, dense, k, x, rows, heads, mask, count, room, used, most)) == True{} : Bool}:
