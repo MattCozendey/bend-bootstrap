@@ -252,7 +252,7 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 **The order:**
 
 1. **Done** (2026-12-25, "The core in Bend" below): the core as a check only, with no proofs, in Bend. It keeps, for each def, the list of what its question looked for, since waking depends on it; shared stuck goals need no place of their own.
-2. **The next step.** Goals, holes in many defs, and the cuts (points 4 and 5), with the tactics of `src/Solver/Terms/synth.bend` and those of the trial of the synth, which is done too.
+2. **The next step, in PR #21** (the owner, 2026-12-25: the solver abides by the Solver Contract and synthesizes; today the new core does neither). The four operations of the contract around the core, with their laws. Goals, holes in many defs, and the cuts (points 4 and 5), with the tactics of `src/Solver/Terms/synth.bend` and those of the trial of the synth, which is done too.
 3. The proofs, up to the laws of 1.6. The domain, the theory and its metatheory stay as they are.
 
 **The core in Bend** (2026-12-25, `src/Solver/Core/`, no proofs). It reads the text of `bend -o` and finds all 36,069 defs of our own book. On 22,630 damaged defs of four books, the kernel, the trial and this core gave the same verdict each time. The lists of what each check read have as many entries as those of the trial, on the four small books.
