@@ -14,6 +14,7 @@ import ./laws.bend as Lp
 import ./part_run.bend as Rc
 import ./part_law.bend as Pw
 import ./part_proof.bend as Pp
+import ./part_known.bend as Pk
 
 # The proof of Law.Piece
 # ======================
@@ -117,12 +118,6 @@ def own_closed(+f: Defs(), +ks: R.Names(), b: Sigma<D.Defs.Good(D.Defs.keep(f, k
 # the defs of the names ks, when the core accepts them as a book
 def own(+f: Defs(), +ks: R.Names(), +acc: Sp.Accepted(D.Defs.keep(f, ks))) -> Sp.Piece<ks, D.Defs.keep(f, ks)>:
   +bs = D.Defs.keep(f, ks)
-  Sp.Piece{bs, all_of(bs, bs, 0n, ks, Pa.drop_zero(bs), acc), Equal.sym(Defs(), D.Defs.keep(bs, ks), bs, keep_twice(f, ks)),
-    (%Equal.sym(Defs(), D.Defs.keep(bs, ks), bs, keep_twice(f, ks)) : {Sl.Defs.within(_, ks) == True{} : Bool}; own_closed(f, ks, Lp.Law.Book()(bs, acc)))}
-
-# the defs of a piece are a good book
-def good(+ds: Defs(), +ks: R.Names(), x: Sp.Piece<ks, ds>) -> D.Defs.Good(ds, 0n, ds):
-  match x:
-    case Sp.Piece{+bs, fs, eq, closed}:
-      %Equal.sym(Defs(), ds, D.Defs.keep(bs, ks), eq) : D.Defs.Good(_, 0n, _)
-      Law.Piece()(bs, ks, fs, closed)
+  %keep_twice(f, ks) : Sp.Piece<ks, _>
+  Pk.piece_founds(bs, ks, (%Equal.sym(Defs(), D.Defs.keep(bs, ks), bs, keep_twice(f, ks)) : {Sl.Defs.within(_, ks) == True{} : Bool}; own_closed(f, ks, Lp.Law.Book()(bs, acc))),
+    all_of(bs, bs, 0n, ks, Pa.drop_zero(bs), acc))

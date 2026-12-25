@@ -585,22 +585,7 @@ def good(+ds: Defs(), -ks: Names(), x: Sp.Piece<ks, ds>) -> D.Defs.Good(ds, 0n, 
 # Pieces
 # ------
 
-def Known.if(h: Bool, -ds: Defs(), -i: Nat) -> Data:
-  match h:
-    case True{}:
-      Sp.Known<ds, i>
-    case False{}:
-      Unit
-
-# each def of rest that has a name of ks is known in the book ds, where rest begins at the index i
-def KnownsIn(-ds: Defs(), +ks: Names(), +i: Nat, rest: Defs()) -> Data:
-  match rest:
-    case Nil{}:
-      Unit
-    case Con{Bk.Def{k, _, _, _}, more}:
-      Sp.And<Known.if(Th.Names.has(ks, k), ds, i), KnownsIn(ds, ks, 1n+i, more)>
-
-def into_step(h: Bool, +ds: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds, ks), -d: Bk.Def, -r: Defs(), eh: {Pb.kept(ds, i, ks) == h : Bool}, x: Known.if(h, ds, i),
+def into_step(h: Bool, +ds: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds, ks), -d: Bk.Def, -r: Defs(), eh: {Pb.kept(ds, i, ks) == h : Bool}, x: Sp.Known.if(h, ds, i),
   more: Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank.if(h, Pb.rank(ds, i, ks)), r)) -> Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), D.Defs.keep.if(h, d, r)):
   match h:
     case True{}:
@@ -608,7 +593,7 @@ def into_step(h: Bool, +ds: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds,
     case False{}:
       more
 
-def into_go(+ds: Defs(), rest: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds, ks), +e: {Pa.drop(ds, i) == rest : Defs()}, xs: KnownsIn(ds, ks, i, rest)) -> Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), D.Defs.keep(rest, ks)):
+def into_go(+ds: Defs(), rest: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds, ks), +e: {Pa.drop(ds, i) == rest : Defs()}, xs: Sp.KnownsIn(ds, ks, i, rest)) -> Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), D.Defs.keep(rest, ks)):
   match rest xs:
     case Nil{} _:
       Unit{}
@@ -618,11 +603,11 @@ def into_go(+ds: Defs(), rest: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(
          into_go(ds, r, ks, 1n+i, hw, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), more)))
 
 # closed names, of which each def is known, are a piece
-def piece(+ds: Defs(), +ks: Names(), +hw: Rc.Closed.in(ds, ks), xs: KnownsIn(ds, ks, 0n, ds)) -> Sp.Piece<ks, D.Defs.keep(ds, ks)>:
+def piece(+ds: Defs(), +ks: Names(), +hw: Rc.Closed.in(ds, ks), xs: Sp.KnownsIn(ds, ks, 0n, ds)) -> Sp.Piece<ks, D.Defs.keep(ds, ks)>:
   Sp.Piece{hw, (%Pa.rank_zero(ds, ks) : Sp.Knowns(D.Defs.keep(ds, ks), _, D.Defs.keep(ds, ks)); into_go(ds, ds, ks, 0n, hw, Pa.drop_zero(ds), xs))}
 
 type Onto<-h: Bool, -ds: Defs(), -ks: Names(), -i: Nat, -r: Defs()> is Data:
-  Onto{x: Known.if(h, ds, i), more: Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank.if(h, Pb.rank(ds, i, ks)), r)}
+  Onto{x: Sp.Known.if(h, ds, i), more: Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank.if(h, Pb.rank(ds, i, ks)), r)}
 
 def onto_step(h: Bool, +ds: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds, ks), -d: Bk.Def, -r: Defs(), eh: {Pb.kept(ds, i, ks) == h : Bool}, xs: Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), D.Defs.keep.if(h, d, r))) -> Onto<h, ds, ks, i, r>:
   match h xs:
@@ -631,28 +616,28 @@ def onto_step(h: Bool, +ds: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds,
     case False{} more:
       Onto{Unit{}, more}
 
-def onto_next(-h: Bool, -ds: Defs(), -ks: Names(), -i: Nat, -r: Defs(), -R: Data, x: Onto<h, ds, ks, i, r>, go: Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank.if(h, Pb.rank(ds, i, ks)), r) -> R) -> Sp.And<Known.if(h, ds, i), R>:
+def onto_next(-h: Bool, -ds: Defs(), -ks: Names(), -i: Nat, -r: Defs(), -R: Data, x: Onto<h, ds, ks, i, r>, go: Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank.if(h, Pb.rank(ds, i, ks)), r) -> R) -> Sp.And<Sp.Known.if(h, ds, i), R>:
   match x:
     case Onto{x, more}:
       Sp.And{x, go(more)}
 
-def onto_go(+ds: Defs(), rest: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds, ks), +e: {Pa.drop(ds, i) == rest : Defs()}, xs: Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), D.Defs.keep(rest, ks))) -> KnownsIn(ds, ks, i, rest):
+def onto_go(+ds: Defs(), rest: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds, ks), +e: {Pa.drop(ds, i) == rest : Defs()}, xs: Sp.Knowns(D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), D.Defs.keep(rest, ks))) -> Sp.KnownsIn(ds, ks, i, rest):
   match rest:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      onto_next(Th.Names.has(ks, n), ds, ks, i, D.Defs.keep(r, ks), KnownsIn(ds, ks, 1n+i, r),
+      onto_next(Th.Names.has(ks, n), ds, ks, i, D.Defs.keep(r, ks), Sp.KnownsIn(ds, ks, 1n+i, r),
         onto_step(Th.Names.has(ks, n), ds, ks, i, hw, Bk.Def{n, T, v, o}, D.Defs.keep(r, ks), Pa.kept_drop(ds, i, ks, n, T, v, o, r, e), xs),
         more => onto_go(ds, r, ks, 1n+i, hw, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e),
           (%Equal.sym(Nat, Pb.rank(ds, 1n+i, ks), Pb.rank.if(Th.Names.has(ks, n), Pb.rank(ds, i, ks)), Pa.rank_drop(ds, i, ks, n, T, v, o, r, e)) : Sp.Knowns(D.Defs.keep(ds, ks), _, D.Defs.keep(r, ks)); more)))
 
 # what a piece says in the book
-def knowns(+ds: Defs(), +ks: Names(), x: Sp.Piece<ks, D.Defs.keep(ds, ks)>) -> KnownsIn(ds, ks, 0n, ds):
+def knowns(+ds: Defs(), +ks: Names(), x: Sp.Piece<ks, D.Defs.keep(ds, ks)>) -> Sp.KnownsIn(ds, ks, 0n, ds):
   match x:
     case Sp.Piece{hw, all}:
       onto_go(ds, ds, ks, 0n, hw, Pa.drop_zero(ds), (%Equal.sym(Nat, Pb.rank(ds, 0n, ks), 0n, Pa.rank_zero(ds, ks)) : Sp.Knowns(D.Defs.keep(ds, ks), _, D.Defs.keep(ds, ks)); all))
 
-def pick_if(c: Bool, a: Bool, b: Bool, -ds: Defs(), -i: Nat, h: {c == True{} : Bool} -> {Bool.or(a, b) == True{} : Bool}, x: Known.if(a, ds, i), y: Known.if(b, ds, i)) -> Known.if(c, ds, i):
+def pick_if(c: Bool, a: Bool, b: Bool, -ds: Defs(), -i: Nat, h: {c == True{} : Bool} -> {Bool.or(a, b) == True{} : Bool}, x: Sp.Known.if(a, ds, i), y: Sp.Known.if(b, ds, i)) -> Sp.Known.if(c, ds, i):
   match c a b:
     case False{} _ _:
       Unit{}
@@ -687,14 +672,14 @@ def covered(cs: Names(), +ks: Names(), +js: Names(), +k: Name(), +h: {Covered(cs
     case Con{+j, +rest}:
       covered_step(Sd.Name.is_eq(j, k), j, rest, ks, js, k, {==}, h, hk, a => b => covered(rest, ks, js, k, a, b))
 
-def join(-ds: Defs(), rest: Defs(), +ks: Names(), +js: Names(), +cs: Names(), +i: Nat, +h: {Covered(cs, ks, js) == True{} : Bool}, xs: KnownsIn(ds, ks, i, rest), ys: KnownsIn(ds, js, i, rest)) -> KnownsIn(ds, cs, i, rest):
+def join(-ds: Defs(), rest: Defs(), +ks: Names(), +js: Names(), +cs: Names(), +i: Nat, +h: {Covered(cs, ks, js) == True{} : Bool}, xs: Sp.KnownsIn(ds, ks, i, rest), ys: Sp.KnownsIn(ds, js, i, rest)) -> Sp.KnownsIn(ds, cs, i, rest):
   match rest xs ys:
     case Nil{} _ _:
       Unit{}
     case Con{Bk.Def{+k, _, _, _}, +r} Sp.And{x, xs} Sp.And{y, ys}:
       Sp.And{pick_if(Th.Names.has(cs, k), Th.Names.has(ks, k), Th.Names.has(js, k), ds, i, a => covered(cs, ks, js, k, h, a), x, y), join(ds, r, ks, js, cs, 1n+i, h, xs, ys)}
 
-def less_if(c: Bool, a: Bool, -ds: Defs(), -i: Nat, h: {c == True{} : Bool} -> {a == True{} : Bool}, x: Known.if(a, ds, i)) -> Known.if(c, ds, i):
+def less_if(c: Bool, a: Bool, -ds: Defs(), -i: Nat, h: {c == True{} : Bool} -> {a == True{} : Bool}, x: Sp.Known.if(a, ds, i)) -> Sp.Known.if(c, ds, i):
   match c a:
     case False{} _:
       Unit{}
@@ -703,7 +688,7 @@ def less_if(c: Bool, a: Bool, -ds: Defs(), -i: Nat, h: {c == True{} : Bool} -> {
     case True{} False{}:
       K.ff(Sp.Known<ds, i>, h({==}))
 
-def less(-ds: Defs(), rest: Defs(), +ks: Names(), +cs: Names(), +i: Nat, +h: {Th.Names.within(cs, ks) == True{} : Bool}, xs: KnownsIn(ds, ks, i, rest)) -> KnownsIn(ds, cs, i, rest):
+def less(-ds: Defs(), rest: Defs(), +ks: Names(), +cs: Names(), +i: Nat, +h: {Th.Names.within(cs, ks) == True{} : Bool}, xs: Sp.KnownsIn(ds, ks, i, rest)) -> Sp.KnownsIn(ds, cs, i, rest):
   match rest xs:
     case Nil{} _:
       Unit{}
@@ -714,7 +699,7 @@ def less(-ds: Defs(), rest: Defs(), +ks: Names(), +cs: Names(), +i: Nat, +h: {Th
 def piece_less(+ds: Defs(), +ks: Names(), +cs: Names(), +h: {Th.Names.within(cs, ks) == True{} : Bool}, +hw: Rc.Closed.in(ds, cs), x: Sp.Piece<ks, D.Defs.keep(ds, ks)>) -> Sp.Piece<cs, D.Defs.keep(ds, cs)>:
   piece(ds, cs, hw, less(ds, ds, ks, cs, 0n, h, knowns(ds, ks, x)))
 
-def found_if(h: Bool, +ds: Defs(), +ks: Names(), +i: Nat, eh: {Pb.kept(ds, i, ks) == h : Bool}, +hw: Rc.Closed.in(ds, ks), f: Sp.Found.if(h, ds, i)) -> Known.if(h, ds, i):
+def found_if(h: Bool, +ds: Defs(), +ks: Names(), +i: Nat, eh: {Pb.kept(ds, i, ks) == h : Bool}, +hw: Rc.Closed.in(ds, ks), f: Sp.Found.if(h, ds, i)) -> Sp.Known.if(h, ds, i):
   match h:
     case True{}:
       known_found(ds, i, ks, f, eh, hw)
@@ -722,7 +707,7 @@ def found_if(h: Bool, +ds: Defs(), +ks: Names(), +i: Nat, eh: {Pb.kept(ds, i, ks
       Unit{}
 
 # what the core says 1 of, among closed names, is known
-def founds_go(+ds: Defs(), rest: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds, ks), +e: {Pa.drop(ds, i) == rest : Defs()}, fs: Sp.Founds.in(ds, ks, i, rest)) -> KnownsIn(ds, ks, i, rest):
+def founds_go(+ds: Defs(), rest: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds, ks), +e: {Pa.drop(ds, i) == rest : Defs()}, fs: Sp.Founds.in(ds, ks, i, rest)) -> Sp.KnownsIn(ds, ks, i, rest):
   match rest fs:
     case Nil{} _:
       Unit{}
