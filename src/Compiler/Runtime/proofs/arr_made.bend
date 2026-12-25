@@ -69,7 +69,7 @@ def seal.gives(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List
   h: Ase.Done(ds, max, s, r, k, b, Ase.New(t, k, es))) -> Gives(ds, max, s, r, k, z):
   (+u, (e, (mv, (+xs, (is0, (has, af)))))) = h
   +n = Nt.Flat.size(k)
-  (2n+b, (u, (xs, (e, (mv, (is0, (af, (t, (es, (sees.new(t, k, es, b, xs, has), ((%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(Nat.add(n, 0n), _); L.le.eq(Nat.add(n, 0n), n, K.add.zero(n))), (An.at.zero(k), ez))))))))))))
+  (2n+b, (u, (xs, (e, (mv, (is0, (Ad.stay.after(ds, xs, af), (t, (es, (sees.new(t, k, es, b, xs, has), ((%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(Nat.add(n, 0n), _); L.le.eq(Nat.add(n, 0n), n, K.add.zero(n))), (An.at.zero(k), ez))))))))))))
 
 # LAW: Rt.array.seal gives the array of the elements that the loops put in a free place
 def seal.run(+q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),

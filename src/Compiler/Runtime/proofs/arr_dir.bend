@@ -408,6 +408,55 @@ def chunk.up(+ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, a
       (+c, (+n, (+vs, (has, i)))) = g
       chunk.of(xs, ws, c, n, vs, i, dir.has(ds, xs, c, A.Log{n, vs}, af, has))
 
+# Blocks that stay
+# ----------------
+
+# the blocks of ds are in xs as they are, but for the gaps
+def Stay(ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>) -> Data:
+  match ds:
+    case Nil{}:
+      Unit
+    case Con{+x, +rest}:
+      Sp.And(Sp.Alt({A.Blk.is_gap(x) == True{} : Bool}, A.Dir.has(xs, A.Dir.end(rest), x)), Stay(rest, xs))
+
+def stay.up(ds: List<&2, A.Blk>, +y: A.Blk, +xs: List<&2, A.Blk>, h: Stay(ds, xs)) -> Stay(ds, Con{y, xs}):
+  match ds h:
+    case Nil{} _:
+      Unit{}
+    case Con{_, +rest} Tuple{Inl{g}, more}:
+      (Inl{g}, stay.up(rest, y, xs, more))
+    case Con{_, +rest} Tuple{Inr{l}, more}:
+      (Inr{Inr{l}}, stay.up(rest, y, xs, more))
+
+def stay.refl(ds: List<&2, A.Blk>) -> Stay(ds, ds):
+  match ds:
+    case Nil{}:
+      Unit{}
+    case Con{+x, +rest}:
+      (Inr{Inl{({==}, {==})}}, stay.up(rest, x, rest, stay.refl(rest)))
+
+def stay.after(ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, h: Stay(ds, xs)) -> A.Dir.after(ds, xs):
+  match ds h:
+    case Nil{} _:
+      Unit{}
+    case Con{_, +rest} Tuple{Inl{g}, more}:
+      (Inl{g}, stay.after(rest, xs, more))
+    case Con{+x, +rest} Tuple{Inr{l}, more}:
+      (Inr{(x, (l, blk.refl(x, A.Dir.end(rest))))}, stay.after(rest, xs, more))
+
+def stay.has(ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, no: {A.Blk.is_gap(x) == False{} : Bool}, h: Stay(ds, xs), has: A.Dir.has(ds, b, x)) -> A.Dir.has(xs, b, x):
+  match ds h has:
+    case Nil{} _ e:
+      Empty.absurd(A.Dir.has(xs, b, x), e)
+    case Con{+y, +rest} Tuple{Inl{g}, _} Inl{Tuple{_, e}}:
+      K.ff(A.Dir.has(xs, b, x), Equal.trans(Bool, False{}, A.Blk.is_gap(x), True{}, Equal.sym(Bool, A.Blk.is_gap(x), False{}, no), (%e : {A.Blk.is_gap(_) == True{} : Bool}; g)))
+    case Con{+y, +rest} Tuple{Inr{l}, _} Inl{Tuple{e1, e}}:
+      %e1 : A.Dir.has(xs, _, x)
+      %e : A.Dir.has(xs, A.Dir.end(rest), _)
+      l
+    case Con{_, +rest} Tuple{_, more} Inr{g}:
+      stay.has(rest, xs, b, x, no, more, g)
+
 # Blocks lie apart
 # ----------------
 

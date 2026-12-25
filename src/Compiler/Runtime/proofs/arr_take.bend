@@ -80,13 +80,13 @@ def split.ents(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, +b: Nat, +y: A.Blk, +c:
 
 # the block x is new in xs, at b
 def Added(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +b: Nat, +x: A.Blk, +c: Nat, +n: Nat, +xs: List<&2, A.Blk>) -> Data:
-  Sp.And(A.Dir.in(xs, ws), Sp.And({A.Dir.end(xs) == A.Dir.end(ds) : Nat}, Sp.And(A.Dir.has(xs, b, x), Sp.And(A.Dir.has(xs, Nat.add(A.Blk.size(x), b), A.Gap{c}), Sp.And(Split(ds, xs, b, x, c, n), A.Dir.after(ds, xs))))))
+  Sp.And(A.Dir.in(xs, ws), Sp.And({A.Dir.end(xs) == A.Dir.end(ds) : Nat}, Sp.And(A.Dir.has(xs, b, x), Sp.And(A.Dir.has(xs, Nat.add(A.Blk.size(x), b), A.Gap{c}), Sp.And(Split(ds, xs, b, x, c, n), Ad.Stay(ds, xs))))))
 
 def added.up(+y: A.Blk, +rest: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +b: Nat, +x: A.Blk, +c: Nat, +n: Nat, fine: A.Blk.fine(y, A.Dir.end(rest)), in: A.Blk.in(y, ws, A.Dir.end(rest)), h: Hp.Ex(List<&2, A.Blk>, xs => Added(rest, ws, b, x, c, n, xs))) -> Hp.Ex(List<&2, A.Blk>, xs => Added(Con{y, rest}, ws, b, x, c, n, xs)):
   (+xs, (d, (+e, (has, (gap, (sp, af)))))) = h
   +e2 = Equal.sym(Nat, A.Dir.end(xs), A.Dir.end(rest), e)
   (Con{y, xs}, (((((%e2 : A.Blk.fine(y, _); fine), (%e2 : A.Blk.in(y, ws, _); in)), d), (Equal.cong(Nat, Nat, z => Nat.add(A.Blk.size(y), z), A.Dir.end(xs), A.Dir.end(rest), e), (Inr{has}, (Inr{gap}, (Inr{({==}, (e2, sp))},
-    (Inr{(y, (Inl{(e, {==})}, Ad.blk.refl(y, A.Dir.end(rest))))}, Ad.after.new(rest, y, xs, af)))))))))
+    (Inr{Inl{(e, {==})}}, Ad.stay.up(rest, y, xs, af)))))))))
 
 # LAW: a new block at the start of a gap leaves a smaller gap, and all other blocks stay
 def gap.split(ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +ps: List<&2, Am.Put>, +top: Nat, +b: Nat, +x: A.Blk, +c: Nat, +n: Nat, +size: {2n+Nat.add(c, A.Blk.size(x)) == 2n+n : Nat}, +hi: Sp.Le(A.Dir.end(ds), top), +low: Am.Out(ps, 8n, b), +up: Am.Out(ps, 2n+Nat.add(n, b), top),
@@ -103,7 +103,7 @@ def gap.split(ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +ps: List<&2, Am.Put>, 
       (Con{A.Gap{c}, Con{x, rest}}, (((Unit{}, (%e2 : A.Blk.in(A.Gap{c}, ws2, Nat.add(z, _)); gap)), (((%e2 : A.Blk.fine(x, _); fine), (%e2 : A.Blk.in(x, ws2, _); new)), Am.dir.out(rest, ps, ws, (%e2 : Am.Out(ps, 8n, _); low), more))),
         ((%Equal.sym(A.Blk, y, A.Gap{n}, g) : {Nat.add(2n+c, Nat.add(z, d)) == Nat.add(A.Blk.size(_), d) : Nat}; %size : {Nat.add(2n+c, Nat.add(z, d)) == Nat.add(_, d) : Nat}; L.ring([c, z, d], L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, {==}, {==})),
           (Inr{Inl{(e, {==})}}, (Inl{(Equal.cong(Nat, Nat, q => Nat.add(z, q), d, b, e), {==})}, (Inl{(g, ({==}, {==}))},
-            (Inl{(%Equal.sym(A.Blk, y, A.Gap{n}, g) : {A.Blk.is_gap(_) == True{} : Bool}; {==})}, Ad.after.new(rest, A.Gap{c}, Con{x, rest}, Ad.after.new(rest, x, rest, Ad.after.refl(rest))))))))))
+            (Inl{(%Equal.sym(A.Blk, y, A.Gap{n}, g) : {A.Blk.is_gap(_) == True{} : Bool}; {==})}, Ad.stay.up(rest, A.Gap{c}, Con{x, rest}, Ad.stay.up(rest, x, rest, Ad.stay.refl(rest))))))))))
     case Con{+y, +rest} Tuple{Tuple{+f, i}, more} Inr{+h}:
       +d = A.Dir.end(rest)
       +far = {Al.has.low(rest, b, A.Gap{n}, h) : Sp.Le(2n+Nat.add(n, b), d)}
@@ -197,14 +197,14 @@ def high.is(+y: A.Blk, +m: Nat, +hs: List<&2, Am.Put>, +ds: List<&2, A.Blk>, +ma
 
 # the block x is new
 def Put.in(+ds: List<&2, A.Blk>, +max: Nat, +f: Nt.Wd, +b: Nat, +x: A.Blk) -> Data:
-  Hp.Ex(List<&2, A.Blk>, xs => Sp.And(A.Flat.is(f, xs, max), Sp.And(A.Dir.has(xs, b, x), A.Dir.after(ds, xs))))
+  Hp.Ex(List<&2, A.Blk>, xs => Sp.And(A.Flat.is(f, xs, max), Sp.And(A.Dir.has(xs, b, x), Ad.Stay(ds, xs))))
 
 def low.of(+ds: List<&2, A.Blk>, +max: Nat, +ws2: List<&2, Nt.Wd>, +pages: Nat, +x: A.Blk, +b: Nat, +c: Nat, +n: Nat, +e: Nat, new: @+a: Nat -> @+zs: List<&2, A.Blk> -> A.Blk.linked(x, a, zs), none: {A.Blk.vers(x) == 0n : Nat}, +ez: {Nat.add(A.Blk.size(x), b) == e : Nat}, w0: A.Is(ws2, 0n, Nt.Wd.num{A.Dir.end(ds)}), w2: A.Is(ws2, 2n, Nt.Wd.num{e}), w3: A.Is(ws2, 3n, Nt.Wd.num{2n+Nat.add(c, e)}), n4: A.Num.at(ws2, 4n), log: A.Log.is(ds, ws2), n6: A.Num.at(ws2, 6n),
   w1: Sp.Alt(Sp.And(A.Is(ws2, 1n, Nt.Wd.num{0n}), {pages == 1n : Nat}), A.Is(ws2, 1n, Nt.Wd.num{Nat.mul(pages, Nt.Page.words())})), top: Sp.Le(A.Dir.end(ds), Nat.mul(pages, Nt.Page.words())), one: Sp.Le(1n, pages), le: Sp.Le(pages, max), h: Hp.Ex(List<&2, A.Blk>, xs => Added(ds, ws2, b, x, c, n, xs))) ->
   Put.in(ds, max, Nt.Wd.flat{ws2, pages}, b, x):
   (+xs, (d, (+ee, (hx, (hg, (sp, af0)))))) = h
-  +af = {af0 : A.Dir.after(ds, xs)}
-  (xs, ((d, ((Inr{(%Equal.sym(Nat, A.Dir.end(xs), A.Dir.end(ds), ee) : A.Is(ws2, 0n, Nt.Wd.num{_}); w0)}, (Inr{(e, (c, ((%ez : A.Dir.has(xs, _, A.Gap{c}); hg), (w2, w3))))}, (n4, (log.split(ds, xs, ws2, b, x, c, n, new, none, sp, af, log), n6)))),
+  +af = {af0 : Ad.Stay(ds, xs)}
+  (xs, ((d, ((Inr{(%Equal.sym(Nat, A.Dir.end(xs), A.Dir.end(ds), ee) : A.Is(ws2, 0n, Nt.Wd.num{_}); w0)}, (Inr{(e, (c, ((%ez : A.Dir.has(xs, _, A.Gap{c}); hg), (w2, w3))))}, (n4, (log.split(ds, xs, ws2, b, x, c, n, new, none, sp, Ad.stay.after(ds, xs, af), log), n6)))),
       (w1, ((%Equal.sym(Nat, A.Dir.end(xs), A.Dir.end(ds), ee) : Sp.Le(_, Nat.mul(pages, Nt.Page.words())); top), (one, le))))), (hx, af)))
 
 # LAW: a block at the start of a gap is a block of the directory, and the rest of the gap is a gap
@@ -422,7 +422,7 @@ def take.high(+q: Nat, +y: A.Blk, +b: Nat, +m: Nat, +hs: List<&2, Am.Put>, +ds: 
     take.start(s, q, b, m, g, fs, found, hf, K.le.trans(5n, 8n, end, {==}, e8), a, v, i4, ev, Nt.Res.ret{Nt.Wd.num{0n}, u},
       tail.high(s4, f4, q, b, m, a, fs, w, Ao.flat.with(s, f4), cap.wrote(f, hs, v, c), K.le.trans(1n, 8n, end, {==}, e8), hi, wb, Am.is.out([Am.Put{4n, Nt.Wd.num{v}}], Am.Puts(hs, ws), 0n, 1n, 0n, Nt.Wd.num{w}, {==}, {==}, (Inr{{==}}, Unit{}), i1))),
     step.moves(s, s4, f5, As.moves.with(s, f4)), Ao.flat.with(s4, f5),
-    put.eq(ds, max, f, hs, High(e, v), b, y, (Con{y, ds}, (high.is(y, m, hs, ds, max, f, b, v, new, fv, eb, ins, rd, hi, flat), (Inl{(eb, {==})}, Ad.after.new(ds, y, ds, Ad.after.refl(ds)))))))
+    put.eq(ds, max, f, hs, High(e, v), b, y, (Con{y, ds}, (high.is(y, m, hs, ds, max, f, b, v, new, fv, eb, ins, rd, hi, flat), (Inl{(eb, {==})}, Ad.stay.up(ds, y, ds, Ad.stay.refl(ds)))))))
 
 def take.low(+q: Nat, +y: A.Blk, +b: Nat, +m: Nat, +hs: List<&2, Am.Put>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +c: Nat, +fs: List<&2, Nt.Fun>, +found: Take.found(fs), +hf: {Nt.State.flat(s) == Wrote(f, hs) : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), new: @+a: Nat -> @+zs: List<&2, A.Blk> -> A.Blk.linked(y, a, zs),
   +flat: A.Flat.is(f, ds, max), +ins: Au.Inside(hs, b, Nat.add(m, b)), +rd: Ready(y, b, m, Am.Puts(hs, Nt.Flat.ws(f))), +low: Sp.Le(8n, b), +has: A.Dir.has(ds, b, A.Gap{Nat.add(c, m)}), +i3: A.Is(Nt.Flat.ws(f), 3n, Nt.Wd.num{2n+Nat.add(Nat.add(c, m), b)}), +top: Sp.Le(A.Dir.end(ds), A.Flat.end(f)),

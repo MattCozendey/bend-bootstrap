@@ -32,7 +32,7 @@ import ./arr_gap.bend as Arg
 
 # the chunk at c has room for n words, in the memory g that has the versions of ds
 def Open(+ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +g: Nt.Wd, +c: Nat) -> Data:
-  Hp.Ex(List<&2, A.Blk>, xs => Hp.Ex(Nat, m => Hp.Ex(List<&2, A.Ent>, vs => Sp.And(A.Flat.is(g, xs, max), Sp.And(A.Dir.has(xs, c, A.Log{m, vs}), Sp.And(Sp.Le(Nat.add(n, A.Ents.end(vs, c)), 3n+Nat.add(m, c)), A.Dir.after(ds, xs)))))))
+  Hp.Ex(List<&2, A.Blk>, xs => Hp.Ex(Nat, m => Hp.Ex(List<&2, A.Ent>, vs => Sp.And(A.Flat.is(g, xs, max), Sp.And(A.Dir.has(xs, c, A.Log{m, vs}), Sp.And(Sp.Le(Nat.add(n, A.Ents.end(vs, c)), 3n+Nat.add(m, c)), Ad.Stay(ds, xs)))))))
 
 # the run r gives a chunk with room for n words, or none: there is no memory for it
 def Got(+ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +s: Nt.State, +r: Nt.Res) -> Data:
@@ -282,7 +282,7 @@ def log.pick(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f
   match cmp:
     case Inl{+room}:
       (s, (As.moves.refl(s), Inr{(c, (log.some(s, q, n, c, m, A.Ents.end(vs, c), f, fs, Nt.Res.ret{Nt.Wd.adr{c}, s}, found, hf, five, cap, i5, i1, i2, low, hi, fe, Inr{(O.less.no(Nat.add(3n+m, c), Nat.add(n, A.Ents.end(vs, c)), room), {==})}),
-        (ds, (m, (vs, ((%Equal.sym(Nt.Wd, Nt.State.flat(s), f, hf) : A.Flat.is(_, ds, max); flat), (has, (room, Ad.after.refl(ds)))))))))}))
+        (ds, (m, (vs, ((%Equal.sym(Nt.Wd, Nt.State.flat(s), f, hf) : A.Flat.is(_, ds, max); flat), (has, (room, Ad.stay.refl(ds)))))))))}))
     case Inr{+none}:
       got.of(ds, max, n, s, Chunk.run(q, s, fs), Log.run(1n+q, n, s, fs), new, +o => g => log.some(s, q, n, c, m, A.Ents.end(vs, c), f, fs, o, found, hf, five, cap, i5, i1, i2, low, hi, fe, Inl{(O.less.yes(Nat.add(3n+m, c), Nat.add(n, A.Ents.end(vs, c)), none), g)}))
 
