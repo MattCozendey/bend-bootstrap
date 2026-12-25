@@ -65,24 +65,6 @@ def some_if(b: Bool, +n: U32, +p: Nat, +e: {U32.is_zero(n) == b : Bool}, +h: {U3
     case False{}:
       h
 
-def zero_of(+n: U32, h: {U32.to_nat(n) == 0n : Nat}) -> {U32.is_zero(n) == True{} : Bool}:
-  %Equal.sym(U32, n, U32.from_nat(0n), Equal.trans(U32, n, U32.from_nat(U32.to_nat(n)), U32.from_nat(0n), Equal.sym(U32, U32.from_nat(U32.to_nat(n)), n, Va.back(n)), Equal.cong(Nat, U32, m => U32.from_nat(m), U32.to_nat(n), 0n, h))) : {U32.is_zero(_) == True{} : Bool}
-  {==}
-
-def is_some_nat(m: Nat, +n: U32, +em: {U32.to_nat(n) == m : Nat}, e: {U32.is_zero(n) == False{} : Bool}) -> {is_none(m) == False{} : Bool}:
-  match m:
-    case 0n:
-      H.true_not({True{} == False{} : Bool}, U32.is_zero(n), zero_of(n, em), e)
-    case 1n+_:
-      {==}
-
-def is_some_if(b: Bool, +n: U32, +e: {U32.is_zero(n) == b : Bool}) -> {is_none(U32.to_nat(V.Count.if(b, n))) == False{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      is_some_nat(U32.to_nat(n), n, {==}, e)
-
 def Letters(+n: Sl.Sizes, +ds: Defs()) -> List<&2, Word(8n)>:
   V.Core.letters(n, ds)
 
@@ -725,7 +707,3 @@ def fit_if(b: Bool, +book: Defs(), +open: Names(), +asked: Names(), +e: {Single(
       fit_all(book, open, V.World.given(open, book), Rests(book, open, asked), open, Sl.Defs.names(book), e, O.in_self(Sl.Defs.names(book)), left_self(book, Rests(book, open, asked), open))
     case False{}:
       no_dup(book, open, asked, Fit(H.Of(D.Defs.keep(Filled(book, open), Rests(book, open, asked)), open), open, Sl.Defs.names(book)), g, ht, dup(book, Rests(book, open, asked), e))
-
-def rests_closed(+book: Defs(), +open: Names(), +asked: Names()) -> {Cl.Defs.closed(D.Defs.keep(Filled(book, open), Rests(book, open, asked)), V.Marks.of(Rests(book, open, asked)), H.Known(book)) == True{} : Bool}:
-  %H.fill_names(book, open, V.World.given(open, book)) : {Cl.Defs.closed(D.Defs.keep(Filled(book, open), Rests(book, open, asked)), V.Marks.of(Rests(book, open, asked)), V.Names.of(_)) == True{} : Bool}
-  R.names_closed(Filled(book, open), asked)

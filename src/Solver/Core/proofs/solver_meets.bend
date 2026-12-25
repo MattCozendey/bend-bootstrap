@@ -32,15 +32,6 @@ def Qs() -> Data:
 # Numbers
 # -------
 
-def lt_le(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {Cmp.is_le(c) == True{} : Bool}:
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
-      h
-
 def lt_zero(n: Nat) -> {Nat.is_lt(n, 0n) == False{} : Bool}:
   match n:
     case 0n:

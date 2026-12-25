@@ -207,10 +207,6 @@ def within_in(t: Bk.Term, +a: Fi.Names(), +b: Fi.Names(), +h: In(a, b), +w: {Sl.
     case Bk.Term.Rfl{}:
       {==}
 
-# u: names that hold all that the term names. c: names that it names nothing else of the book ns with. ms: a smaller book
-type Two<-u: Fi.Names(), -c: Fi.Names(), -ns: Fi.Names(), -ms: Fi.Names()> is Data:
-  Two{h: In(ms, ns)}
-
 def Z(+ms: Fi.Names(), +u: Fi.Names(), +c: Fi.Names()) -> Fi.Names():
   Pk.Meet(ms, Pk.Meet(u, c))
 

@@ -120,20 +120,12 @@ def closed_less(+ds: Defs(), +ks: Names(), +r: Names(), +hc: {Cl.Defs.closed(D.D
   both_in(R.Of(ds, ks), ds, ks, r, hc, cv, names_known(ds, ks),
     R.names_least(ds, ks, js, To.refs_low(D.Defs.keep(ds, r), ks, js, O.in_self(js)), js_closed(ds, ds, ks, r, hc, js, {==}, cv, O.in_self(Sl.Defs.names(ds)), O.in_self(js))))
 
-# when each name of ks that a def has is in the part of all, the part of ks is in it
-def part_less(+ds: Defs(), +ks: Names(), +all: Names(), +cv: {R.Cover(ks, R.Of(ds, all), Sl.Defs.names(ds)) == True{} : Bool}) -> O.In(R.Of(ds, ks), R.Of(ds, all)):
-  closed_less(ds, ks, R.Of(ds, all), R.names_closed(ds, all), cv)
-
 def cover_sub(xs: Names(), +r: Names(), +ns: Names(), +h: O.In(xs, r)) -> {R.Cover(xs, r, ns) == True{} : Bool}:
   match xs:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
       K.and.i(R.Cover.one(k, r, ns), R.Cover(rest, r, ns), N.or.l(Th.Names.has(r, k), Bool.not(Th.Names.has(ns, k)), K.and.l(Th.Names.has(r, k), Th.Names.within(rest, r), h)), cover_sub(rest, r, ns, K.and.r(Th.Names.has(r, k), Th.Names.within(rest, r), h)))
-
-# so it is for names that are in the part
-def part_in(+ds: Defs(), +ks: Names(), +all: Names(), +h: O.In(ks, R.Of(ds, all))) -> O.In(R.Of(ds, ks), R.Of(ds, all)):
-  part_less(ds, ks, all, cover_sub(ks, R.Of(ds, all), Sl.Defs.names(ds), h))
 
 # The letters of a run
 # --------------------
@@ -145,92 +137,6 @@ def letters_all(+n: Sl.Sizes, +d: Bk.Def, +rest: Defs(), +h: {Nu.fits(32n, List.
 
 # A part with no bad name has all names of its defs
 # --------------------------------------------------
-
-def out_if(m: Maybe<&2, Bool>, -k: Name(), -rest: To.Bad(), -l: Names(), h: To.None_(V.Name.bad(m, k, rest))) -> {O.Out.if(Ck.is_marked(m), k, l) == l : Names()}:
-  match m:
-    case Some{False{}}:
-      {==}
-    case Some{True{}}:
-      {==}
-    case None{}:
-      To.no_some({Con{k, l} == l : Names()}, V.Misnamed{False{}, k}, h)
-
-def term_out(t: Bk.Term, +names: Nm.Trie<Bool>, +rest: To.Bad(), +l: Names(), +h: To.None_(V.Term.bad(t, names, rest))) -> {O.Term.out(t, names, l) == l : Names()}:
-  match t:
-    case Bk.Term.Ref{+k}:
-      out_if(Nm.Trie.get(Bool, k, names), k, rest, l, h)
-    case Bk.Term.Ann{+x0, +T0}:
-      Equal.trans(Names(), O.Term.out(x0, names, O.Term.out(T0, names, l)), O.Term.out(T0, names, l), l,
-        term_out(x0, names, V.Term.bad(T0, names, rest), O.Term.out(T0, names, l), h), term_out(T0, names, rest, l, To.bad_tail(x0, names, V.Term.bad(T0, names, rest), h)))
-    case Bk.Term.Let{_, +x0, +f0}:
-      Equal.trans(Names(), O.Term.out(x0, names, O.Term.out(f0, names, l)), O.Term.out(f0, names, l), l,
-        term_out(x0, names, V.Term.bad(f0, names, rest), O.Term.out(f0, names, l), h), term_out(f0, names, rest, l, To.bad_tail(x0, names, V.Term.bad(f0, names, rest), h)))
-    case Bk.Term.Typ{+q0}:
-      term_out(q0, names, rest, l, h)
-    case Bk.Term.Min{+a0, +b0}:
-      Equal.trans(Names(), O.Term.out(a0, names, O.Term.out(b0, names, l)), O.Term.out(b0, names, l), l,
-        term_out(a0, names, V.Term.bad(b0, names, rest), O.Term.out(b0, names, l), h), term_out(b0, names, rest, l, To.bad_tail(a0, names, V.Term.bad(b0, names, rest), h)))
-    case Bk.Term.All{_, +A0, +B0}:
-      Equal.trans(Names(), O.Term.out(A0, names, O.Term.out(B0, names, l)), O.Term.out(B0, names, l), l,
-        term_out(A0, names, V.Term.bad(B0, names, rest), O.Term.out(B0, names, l), h), term_out(B0, names, rest, l, To.bad_tail(A0, names, V.Term.bad(B0, names, rest), h)))
-    case Bk.Term.Lam{_, +f0}:
-      term_out(f0, names, rest, l, h)
-    case Bk.Term.App{_, +f0, +x0}:
-      Equal.trans(Names(), O.Term.out(f0, names, O.Term.out(x0, names, l)), O.Term.out(x0, names, l), l,
-        term_out(f0, names, V.Term.bad(x0, names, rest), O.Term.out(x0, names, l), h), term_out(x0, names, rest, l, To.bad_tail(f0, names, V.Term.bad(x0, names, rest), h)))
-    case Bk.Term.Sig{_, +A0, +B0}:
-      Equal.trans(Names(), O.Term.out(A0, names, O.Term.out(B0, names, l)), O.Term.out(B0, names, l), l,
-        term_out(A0, names, V.Term.bad(B0, names, rest), O.Term.out(B0, names, l), h), term_out(B0, names, rest, l, To.bad_tail(A0, names, V.Term.bad(B0, names, rest), h)))
-    case Bk.Term.Tup{_, +a0, +b0}:
-      Equal.trans(Names(), O.Term.out(a0, names, O.Term.out(b0, names, l)), O.Term.out(b0, names, l), l,
-        term_out(a0, names, V.Term.bad(b0, names, rest), O.Term.out(b0, names, l), h), term_out(b0, names, rest, l, To.bad_tail(a0, names, V.Term.bad(b0, names, rest), h)))
-    case Bk.Term.Prj{+h0}:
-      term_out(h0, names, rest, l, h)
-    case Bk.Term.Mat{_, +h0, +m0}:
-      Equal.trans(Names(), O.Term.out(h0, names, O.Term.out(m0, names, l)), O.Term.out(m0, names, l), l,
-        term_out(h0, names, V.Term.bad(m0, names, rest), O.Term.out(m0, names, l), h), term_out(m0, names, rest, l, To.bad_tail(h0, names, V.Term.bad(m0, names, rest), h)))
-    case Bk.Term.Eql{+a0, +b0, +T0}:
-      Equal.trans(Names(), O.Term.out(a0, names, O.Term.out(b0, names, O.Term.out(T0, names, l))), O.Term.out(b0, names, O.Term.out(T0, names, l)), l,
-        term_out(a0, names, V.Term.bad(b0, names, V.Term.bad(T0, names, rest)), O.Term.out(b0, names, O.Term.out(T0, names, l)), h), Equal.trans(Names(), O.Term.out(b0, names, O.Term.out(T0, names, l)), O.Term.out(T0, names, l), l,
-        term_out(b0, names, V.Term.bad(T0, names, rest), O.Term.out(T0, names, l), To.bad_tail(a0, names, V.Term.bad(b0, names, V.Term.bad(T0, names, rest)), h)), term_out(T0, names, rest, l, To.bad_tail(b0, names, V.Term.bad(T0, names, rest), To.bad_tail(a0, names, V.Term.bad(b0, names, V.Term.bad(T0, names, rest)), h)))))
-    case Bk.Term.Rwt{+e0, +P0, +f0}:
-      Equal.trans(Names(), O.Term.out(e0, names, O.Term.out(P0, names, O.Term.out(f0, names, l))), O.Term.out(P0, names, O.Term.out(f0, names, l)), l,
-        term_out(e0, names, V.Term.bad(P0, names, V.Term.bad(f0, names, rest)), O.Term.out(P0, names, O.Term.out(f0, names, l)), h), Equal.trans(Names(), O.Term.out(P0, names, O.Term.out(f0, names, l)), O.Term.out(f0, names, l), l,
-        term_out(P0, names, V.Term.bad(f0, names, rest), O.Term.out(f0, names, l), To.bad_tail(e0, names, V.Term.bad(P0, names, V.Term.bad(f0, names, rest)), h)), term_out(f0, names, rest, l, To.bad_tail(P0, names, V.Term.bad(f0, names, rest), To.bad_tail(e0, names, V.Term.bad(P0, names, V.Term.bad(f0, names, rest)), h)))))
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-
-def def_out(b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +u: Bk.Term, +o: Bool, +kept: Defs(), +names: Nm.Trie<Bool>, +l: Names(), hT: {b == True{} : Bool} -> To.None_(V.Term.bad(T, names, V.Term.bad(v, names, None{}))), hu: {b == True{} : Bool} -> To.None_(V.Term.bad(u, names, None{})),
-  +ih: {O.Defs.out(kept, names, l) == l : Names()}) -> {O.Defs.out(D.Defs.keep.if(b, Bk.Def{k, T, u, o}, kept), names, l) == l : Names()}:
-  match b:
-    case True{}:
-      Equal.trans(Names(), O.Term.out(T, names, O.Term.out(u, names, O.Defs.out(kept, names, l))), O.Term.out(u, names, O.Defs.out(kept, names, l)), l, term_out(T, names, V.Term.bad(v, names, None{}), O.Term.out(u, names, O.Defs.out(kept, names, l)), hT({==})),
-        Equal.trans(Names(), O.Term.out(u, names, O.Defs.out(kept, names, l)), O.Defs.out(kept, names, l), l, term_out(u, names, None{}, O.Defs.out(kept, names, l), hu({==})), ih))
-    case False{}:
-      ih
-
-def given_out(xs: Defs(), +open: Names(), +book: Defs(), +r: Names(), +names: Nm.Trie<Bool>, +l: Names(), +g: To.Good(xs, r, names), +gb: To.Good(book, r, names)) -> {O.Defs.out(D.Defs.keep(To.Given(open, book, xs), r), names, l) == l : Names()}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      def_out(Th.Names.has(r, k), k, T, v, D.World.body(open, V.World.given(open, book), k, v), o, D.Defs.keep(To.Given(open, book, rest), r), names, l,
-        y => To.good_here(k, T, v, o, rest, r, names, y, g), y => To.body_y(k, T, v, o, rest, open, book, r, names, y, g, gb),
-        given_out(rest, open, book, r, names, l, To.good_rest(k, T, v, o, rest, r, names, g), gb))
-
-# in the world of the book: with no missing or twice hint in it, the part has each name of its defs
-def part_strict(+book: Defs(), +open: Names(), +ks: Names(), +g: To.Good(book, To.Rests(book, open, ks), H.Known(book))) -> {Sl.Defs.within(D.Defs.keep(To.Filled(book, open), To.Rests(book, open, ks)), To.Rests(book, open, ks)) == True{} : Bool}:
-  +r = To.Rests(book, open, ks)
-  %given_out(book, open, book, r, H.Known(book), r, g, g) : {Sl.Defs.within(D.Defs.keep(To.Filled(book, open), r), _) == True{} : Bool}
-  H.outer_within(S.Instance{book, open}, V.World.given(open, book), r, To.rests_closed(book, open, ks))
 
 # Each letter that is not 1 is told of
 # ------------------------------------

@@ -625,9 +625,6 @@ def bad_some(+pre: Defs(), +rest: Defs(), +open: Names(), +k: Name(), +T: Bk.Ter
 def Good(+i: S.Instance, m: Maybe<&2, Sl.Hint>) -> Data:
   Sp.Maybe.Every(Sl.Hint, m, h => Sp.Hint.Ok(i, h))
 
-def All(+i: S.Instance, hints: Nm.Trie<Sl.Hint>) -> Data:
-  Sp.Trie.Every(Sl.Hint, hints, h => Sp.Hint.Ok(i, h))
-
 def bad_hint(m: Maybe<&2, V.Misnamed>, +pre: Defs(), +rest: Defs(), +open: Names(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool,
   e: {V.Term.bad(T, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), V.Term.bad(v, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), None{})) == m : Maybe<&2, V.Misnamed>}) ->
   Good(S.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, rest}), open}, V.Hint.bad(m, k)):

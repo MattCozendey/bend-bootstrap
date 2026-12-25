@@ -522,10 +522,6 @@ def known_into(+ds: Defs(), +i: Nat, +ks: Names(), +ek: {Pb.kept(ds, i, ks) == T
 def known_onto(+ds: Defs(), +i: Nat, +ks: Names(), +ek: {Pb.kept(ds, i, ks) == True{} : Bool}, +hw: Rc.Closed.in(ds, ks), x: Sp.Known<D.Defs.keep(ds, ks), Pb.rank(ds, i, ks)>) -> Sp.Known<ds, i>:
   onto(ds, i, ks, ek, small(D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), ks, (%kept_sub(ds, i, ks, ks, ek) : {_ == True{} : Bool}; ek), (%keep_twice(ds, ks) : {Sl.Defs.within(_, ks) == True{} : Bool}; hw), x))
 
-# a 1 of the book that holds the def
-def known_found(+ds: Defs(), +i: Nat, +ks: Names(), f: L.Found<ds, i>, +ek: {Pb.kept(ds, i, ks) == True{} : Bool}, hw: Rc.Closed.in(ds, ks)) -> Sp.Known<ds, i>:
-  Sp.Known{ds, i, ks, ks, f, ek, ek, {==}, heads_refl(D.Defs.keep(ds, ks)), hw}
-
 # What is known is good
 # ---------------------
 
@@ -698,22 +694,3 @@ def less(-ds: Defs(), rest: Defs(), +ks: Names(), +cs: Names(), +i: Nat, +h: {Th
 # a closed part of a piece is one
 def piece_less(+ds: Defs(), +ks: Names(), +cs: Names(), +h: {Th.Names.within(cs, ks) == True{} : Bool}, +hw: Rc.Closed.in(ds, cs), x: Sp.Piece<ks, D.Defs.keep(ds, ks)>) -> Sp.Piece<cs, D.Defs.keep(ds, cs)>:
   piece(ds, cs, hw, less(ds, ds, ks, cs, 0n, h, knowns(ds, ks, x)))
-
-def found_if(h: Bool, +ds: Defs(), +ks: Names(), +i: Nat, eh: {Pb.kept(ds, i, ks) == h : Bool}, +hw: Rc.Closed.in(ds, ks), f: Sp.Found.if(h, ds, i)) -> Sp.Known.if(h, ds, i):
-  match h:
-    case True{}:
-      known_found(ds, i, ks, f, eh, hw)
-    case False{}:
-      Unit{}
-
-# what the core says 1 of, among closed names, is known
-def founds_go(+ds: Defs(), rest: Defs(), +ks: Names(), +i: Nat, +hw: Rc.Closed.in(ds, ks), +e: {Pa.drop(ds, i) == rest : Defs()}, fs: Sp.Founds.in(ds, ks, i, rest)) -> Sp.KnownsIn(ds, ks, i, rest):
-  match rest fs:
-    case Nil{} _:
-      Unit{}
-    case Con{Bk.Def{+n, +T, +v, +o}, +r} Sp.And{f, fs}:
-      Sp.And{found_if(Th.Names.has(ks, n), ds, ks, i, Pa.kept_drop(ds, i, ks, n, T, v, o, r, e), hw, f), founds_go(ds, r, ks, 1n+i, hw, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), fs)}
-
-# the piece of one run
-def piece_founds(+ds: Defs(), +ks: Names(), +hw: Rc.Closed.in(ds, ks), fs: Sp.Founds.in(ds, ks, 0n, ds)) -> Sp.Piece<ks, D.Defs.keep(ds, ks)>:
-  piece(ds, ks, hw, founds_go(ds, ds, ks, 0n, hw, Pa.drop_zero(ds), fs))

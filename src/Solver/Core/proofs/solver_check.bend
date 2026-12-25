@@ -59,14 +59,6 @@ def told_of(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +j: Nat, +bs: List<&2, Word(8n)
     Sl.Commands.whole(n, ds), 0, V.Defs.count(ds), j, read,
     K.eq.nat(j, U32.to_nat(U32.add(0, U32.from_nat(j))), fits), letter(n, ds, j, bs, b, eb, said)}
 
-def found_of(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +j: Nat, +bs: List<&2, Word(8n)>, +b: Word(8n), read: Reads(ds, Sl.Commands.whole(n, ds)), eb: Is.reply(bs, n, ds),
-  fits: {V.Index.fits(j) == True{} : Bool}, one: {V.Byte.is_one(b) == True{} : Bool}, said: Letter(bs, j, b)) -> L.Found<ds, j>:
-  L.Found{
-    Sl.Commands.whole(n, ds), 0, V.Defs.count(ds), j, read,
-    K.eq.nat(j, U32.to_nat(U32.add(0, U32.from_nat(j))), fits),
-    (%one_some(b, one) : {L.Bytes.at(Reply(n, ds), Nat.add(12n, j)) == Some{_} : Maybe<&2, Word(8n)>}
-    letter(n, ds, j, bs, b, eb, said))}
-
 # Parts of a book
 # ===============
 

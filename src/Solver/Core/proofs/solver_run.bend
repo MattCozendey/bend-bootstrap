@@ -353,9 +353,6 @@ def part_heard(+n: Sl.Sizes, +ds: Defs(), old: V.Part, +read: Ck.Reads(ds, Sl.Co
     case V.Part{Con{k, ks}, +s}:
       heard(ds, V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), ds, s, 0n, Nil{}, True{}, tells_each(ds, ds, s, 0n, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()), Sl.Commands.whole(n, ds), {==}, read), start(ds, s))
 
-def core_heard(+n: Sl.Sizes, +ds: Defs(), -old: Nm.Trie<Bool>, +read: Ck.Reads(ds, Sl.Commands.whole(n, ds))) -> Heard.Ok(ds, old, V.Core.heard(n, ds)):
-  heard(ds, V.Core.letters(n, ds), ds, old, 0n, Nil{}, True{}, tells_whole(ds, V.Core.letters(n, ds), n, ds, old, 0n, Ck.Reply(n, ds), read, {==}, {==}), start(ds, old))
-
 # A run of which each def was accepted before asks for nothing
 # ------------------------------------------------------------
 

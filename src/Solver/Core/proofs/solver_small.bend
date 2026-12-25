@@ -92,13 +92,6 @@ def count_small(ds: Defs(), +real: Real(), +plain: Bool, +k: Name()) -> {Old.Def
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
       head_count(Bool.not(Y.Marks.has(n, real)), plain, n, T, v, o, Q.Defs.small(r, real, plain), r, k, count_small(r, real, plain, k))
 
-def N.pick(b: Bool, n: Nat) -> Nat:
-  match b:
-    case True{}:
-      1n+n
-    case False{}:
-      n
-
 def len_step(b: Bool, c: Bool, -d: Bk.Def, -a: Defs(), -m: Nat, e: {b == c : Bool}, ih: {List.length(&2, Bk.Def, a) == m : Nat}) -> {List.length(&2, Bk.Def, D.Defs.keep.if(b, d, a)) == Old.Defs.count.if(c, m) : Nat}:
   match b c:
     case True{} True{}:

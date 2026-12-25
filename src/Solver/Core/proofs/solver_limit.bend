@@ -74,10 +74,6 @@ def dull_one(-c: C.Core, k: As.Any<False{}, True{}, c>, +i: U32) -> Dull<C.Core.
 # The session
 # -----------
 
-# one command with all of the book, and no command I before it
-def Whole(ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
-  [Con{Sd.Byte.from_u32(66), W.Write.book(ds)}]
-
 def Session(ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
   [Con{Sd.Byte.from_u32(66), W.Write.book(ds)}]
 
@@ -90,9 +86,6 @@ def end_one(-t: C.Tell, h: Dull<t>) -> {La.Bytes.at(La.Reply.bytes(C.Reply.end(C
 def shut_one(-c: C.Core, h: Ts.Shut<c>) -> {La.Bytes.at(La.Reply.bytes(C.Core.run(La.Command.ask(0, 1), c)), 12n) == Some{Sd.Byte.from_u32(63)} : Maybe<&2, Word(8n)>}:
   %Equal.sym(C.Reply, C.Core.run(La.Command.ask(0, 1), c), Le.Said(0, 1, c), Le.ask_is(0, 1, c)) : {La.Bytes.at(La.Reply.bytes(_), 12n) == Some{Sd.Byte.from_u32(63)} : Maybe<&2, Word(8n)>}
   end_one(C.Core.one(C.Core.freeze(c), 0), dull_one(C.Core.freeze(c), Ts.shut_freeze(c, h), 0))
-
-def book_after(xs: List<&2, Word(8n)>) -> {La.Commands.book([Con{Sd.Byte.from_u32(66), xs}], Nil{}) == xs : List<&2, Word(8n)>}:
-  {==}
 
 # the core says `?` of the first def of each book
 def told(+ds: List<&2, Bk.Def>) -> Sl.Told<ds, 0n, Sd.Byte.from_u32(63)>:

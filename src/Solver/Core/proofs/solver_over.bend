@@ -188,13 +188,6 @@ def pass(ks: Names(), +x: Y.Free, +r: Names(), +refs: Refs(), +i: Inner(r, r, re
     case Con{+k, +rest}:
       pass(rest, Y.Free.if(Y.Free.hit(x, k, Y.Refs.list(Nm.Trie.get(Names(), k, refs))), k, x), r, refs, i, j, hj, step(x, k, r, refs, i, j, rest, hj, h))
 
-def or_false(a: Bool, h: {Bool.or(a, False{}) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def or_none(a: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, False{}) == True{} : Bool}:
   match a:
     case True{}:

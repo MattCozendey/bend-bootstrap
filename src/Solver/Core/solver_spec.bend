@@ -53,10 +53,6 @@ def Trie.Every(-A: Data, t: Nm.Trie<A>, -P: A -> Data) -> Data:
     case Nm.Trie.node{_, _, v, lo, hi}:
       And<Maybe.Every(A, v, P), And<Trie.Every(A, lo, P), Trie.Every(A, hi, P)>>
 
-# the core accepts the defs, as a book
-def Accepted(+ds: List<&2, Bk.Def>) -> Data:
-  L.Founds(ds, List.length(&2, Bk.Def, ds))
-
 type Def.At<-ds: List<&2, Bk.Def>, -j: Nat, -k: List<&2, Word(8n)>> is Data:
   Def.At{d: Bk.Def, get: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}, name: {L.Def.name(d) == k : List<&2, Word(8n)>}}
 
