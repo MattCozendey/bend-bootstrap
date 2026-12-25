@@ -150,12 +150,12 @@ def t_lab(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
     case Con{Bk.Item.defs{_}, _} _:
       Rt.Tk.lost{{==}}
 
-def t_ref(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
-  Rt.Tk<Bk.Book.read.ref(its), R.Token.of(15n, 0, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
+def t_ref(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+  Rt.Tk<Bk.Book.read.ref(its), R.Token.of(15n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   match its sk:
     case Con{Bk.Item.name{+I1}, +its} Ss.Top{+x1, +r1, e1, +a1, sk}:
       +en = en
-      %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Ref{I1}}, its}}, R.Token.of(15n, 0, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
+      %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Ref{I1}}, its}}, R.Token.of(15n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
       named_ref(R.Name.dense(Da.na(n), x1), ds, w, m, l, order, count, d, dn, kp, I1, its, r1, nd(N, ds, w, m, n, l, count, d, dn, kp, en, x1, I1, a1, its, r1, sk))
     case Nil{} _:
       Rt.Tk.lost{{==}}
