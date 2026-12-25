@@ -205,11 +205,20 @@ def Hints.kept(cs: List<&2, Sl.Choice>, hints: List<&2, Sl.Hint>, new: List<&2, 
     case Con{_, _}:
       hints
 
+# New bodies stay, but not when the core gives up at another def that it accepted before: what was whole stays whole, so
+# that a partial result that was told is never lost
+def Turn.stay(was: Bool, whole: Bool, t: V.Turn, all: List<&2, Sl.Choice>, hints: List<&2, Sl.Hint>) -> V.Turn:
+  match was whole t:
+    case True{} False{} V.Turn{ks, filled, _, n, left, old, _}:
+      V.Turn{ks, filled, True{}, n, left, old, 0}
+    case _ whole V.Turn{ks, _, _, _, _, _, _}:
+      V.Turn{ks, all, whole, 0, Nil{}, hints, 0}
+
 # the turn after a try. The first try has no bodies: it says what the core refuses while the holes are open
 def Judged.turn(j: Judged, t: V.Turn, +cs: List<&2, Sl.Choice>, step: Nat) -> V.Turn:
   match j t:
-    case Judged.stays{all, whole, new} V.Turn{ks, _, _, _, _, hints, _}:
-      V.Turn{ks, all, whole, 0, Nil{}, Hints.kept(cs, hints, new), 0}
+    case Judged.stays{all, whole, new} V.Turn{ks, filled, +was, n, left, +hints, paid}:
+      Turn.stay(was, whole, V.Turn{ks, filled, was, n, left, hints, paid}, all, Hints.kept(cs, hints, new))
     case Judged.more{} V.Turn{ks, filled, whole, n, left, hints, _}:
       V.Turn{ks, filled, whole, n, Con{V.Try{cs, 1n+step}, left}, hints, 0}
     case Judged.refused{new} V.Turn{ks, filled, whole, n, left, hints, _}:
@@ -271,11 +280,15 @@ def Tried.any(ts: List<&2, V.Tried>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
     case Con{t, rest}:
       Bool.or(V.Tried.has(t, ks), Tried.any(rest, ks))
 
-# not found, and it rests on a hole
-def Ask.wants(ask: V.Ask, +open: List<&2, List<&2, Word(8n)>>, +t: V.Tried, more: List<&2, V.Tried>, rest: List<&2, List<&2, List<&2, Word(8n)>>>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
+# it rests on a hole, and no def of the part is there twice: else a hole could have two bodies
+def Part.is_open(+p: V.Part, open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>) -> Bool:
+  Bool.and(V.Part.meets(p, open), V.Names.are_once(V.Part.ks(p), names))
+
+# not found, and a search can help
+def Ask.wants(ask: V.Ask, names: Nm.Trie<Bool>, +open: List<&2, List<&2, Word(8n)>>, +t: V.Tried, more: List<&2, V.Tried>, rest: List<&2, List<&2, List<&2, Word(8n)>>>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
   match ask:
     case V.Ask.goals{+ks}:
-      Asks.put(Bool.and(V.Part.meets(V.Names.part(ks, V.Tried.x(t)), open), Bool.not(Tried.any(Con{t, more}, ks))), ks, rest)
+      Asks.put(Bool.and(Part.is_open(V.Names.part(ks, V.Tried.x(t)), open, names), Bool.not(Tried.any(Con{t, more}, ks))), ks, rest)
     case _:
       rest
 
@@ -284,20 +297,21 @@ def Asks.of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +open: List<&2, Lis
     case Nil{}:
       Nil{}
     case Con{q, rest}:
-      Ask.wants(V.Question.ask(q, names), open, t, more, Asks.of(rest, names, open, t, more))
+      Ask.wants(V.Question.ask(q, names), names, open, t, more, Asks.of(rest, names, open, t, more))
 
-def Asks.if(open: List<&2, List<&2, Word(8n)>>, qs: List<&2, S.Question>, names: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
-  match open:
-    case Nil{}:
-      Nil{}
-    case Con{k, rest}:
+# whole: each hole has a def
+def Asks.if(whole: Bool, open: List<&2, List<&2, Word(8n)>>, qs: List<&2, S.Question>, names: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
+  match whole open:
+    case True{} Con{k, rest}:
       Asks.of(qs, names, Con{k, rest}, t, more)
+    case _ _:
+      Nil{}
 
 # the names of the questions that the search is for. A book with no hole is not looked at
 def Compiled.asks(c: V.Compiled, qs: List<&2, S.Question>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
   match c:
-    case V.Compiled{i, names, _, _, t, more, _}:
-      Asks.if(Sl.Instance.open(i), qs, names, t, more)
+    case V.Compiled{i, names, _, whole, t, more, _}:
+      Asks.if(whole, Sl.Instance.open(i), qs, names, t, more)
 
 def Turn.n(t: V.Turn) -> U32:
   match t:

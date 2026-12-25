@@ -360,10 +360,20 @@ def Whys.gave_up(why: List<&2, Why>, +s: Nm.Trie<Bool>) -> Bool:
     case Con{Why{_, k, b}, rest}:
       Bool.or(Bool.and(Y.Marks.has(k, s), Sl.Letter.gives_up(Sd.Byte.to_u32(b))), Whys.gave_up(rest, s))
 
-def Failed.is_last(f: Failed, ks: List<&2, List<&2, Word(8n)>>, +c: Part, open: List<&2, List<&2, Word(8n)>>) -> Bool:
+# the core refused a def of the set
+def Whys.refuse(why: List<&2, Why>, +s: Nm.Trie<Bool>) -> Bool:
+  match why:
+    case Nil{}:
+      False{}
+    case Con{Why{_, k, b}, rest}:
+      Bool.or(Bool.and(Y.Marks.has(k, s), Sl.Letter.refuses(Sd.Byte.to_u32(b))), Whys.refuse(rest, s))
+
+# The core decided on each def of c, or it had the largest sizes. When c has a hole, one refused def is enough: this
+# world is no answer then, and what the others say changes with the body of the hole
+def Failed.is_last(f: Failed, ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match f:
-    case Failed{Job{asked, p, +step, choices, fit}, why, _}:
-      Bool.and(Job.serves(Job{asked, p, step, choices, fit}, ks, c, open), Bool.or(Nat.is_le(2n, step), Bool.not(Whys.gave_up(why, Part.s(c)))))
+    case Failed{Job{asked, p, +step, choices, fit}, +why, _}:
+      Bool.and(Job.serves(Job{asked, p, step, choices, fit}, ks, c, open), Bool.or(Nat.is_le(2n, step), Bool.or(Bool.not(Whys.gave_up(why, Part.s(c))), Bool.and(Part.meets(c, open), Whys.refuse(why, Part.s(c))))))
 
 # larger sizes of the core can not help
 def Fails.are_last(fs: List<&2, Failed>, +ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
