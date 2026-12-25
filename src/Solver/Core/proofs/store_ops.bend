@@ -23,6 +23,7 @@ import ./store_fill.bend as Fi
 import ./store_grow.bend as Gr
 
 import ./store_mk.bend as Mk
+import ./store_is.bend as Si
 
 import ./store_raw.bend as Rw
 import ./store_loose.bend as Lo
@@ -174,6 +175,23 @@ def three(
   three_c(c, w, m, ok, k, a, b, d, A, D, E, f, pa, pb, pd, oa, ob, od, na, nb, nd, S.Loose.pair(St.st(m), a, b, U.U(Mg.Dep(k))), S.Loose.of(St.st(m), d),
     Lo.pair(m, a, b, Mg.Dep(k), Tw.dep_fits(k), Mg.Term.loose(A), Mg.Term.loose(D), Lo.weigh(c, w, m, ok, a, A, pa), Lo.weigh(c, w, m, ok, b, D, pb)),
     Lo.loosed(m, d, Mg.Term.loose(E), Lo.weigh(c, w, m, ok, d, E, pd)), {==})
+
+# One step less
+# -------------
+
+def step_le(b: Bool, +l: U32, e: {U32.is_zero(l) == b : Bool}) -> {Nat.is_le(U32.to_nat(Bool.pick(U32, b, 0, U32.sub(l, 1))), U32.to_nat(l)) == True{} : Bool}:
+  match b:
+    case True{}:
+      K.le.of_zero(U32.to_nat(l))
+    case False{}:
+      Mk.pred_le(l, e)
+
+def step_dead(b: Bool, -l: U32) -> {Bool.or(Bool.not(b), U32.is_zero(Bool.pick(U32, b, 0, U32.sub(l, 1)))) == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
 
 # A call
 # ------
