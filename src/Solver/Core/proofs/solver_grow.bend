@@ -203,7 +203,7 @@ def Work.t(w: V.Work) -> V.Tried:
 
 def taken(y: V.Taken, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: Parts(), -ones: Nm.Trie<Oo.One>, -fails: Fails(), -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>) -> Grows<V.Tried{world, x, parts, ones, fails, runs, glances}, Work.t(V.Work.taken(y, world, x, parts, ones, fails, glances))>:
   match y:
-    case V.Taken{r, more, _}:
+    case V.Taken{r, more}:
       Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h}
 
 def want(ws: List<&2, V.Want>, +i: S.Instance, +over: Nm.Trie<Bool>, -world: List<&2, Bk.Term>, +x: Sh.Shelf, +parts: Parts(), +ones: Nm.Trie<Oo.One>, -fails: Fails(), +runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>) ->

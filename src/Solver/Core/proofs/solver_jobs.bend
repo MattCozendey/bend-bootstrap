@@ -231,7 +231,7 @@ def Runs.Ok(+i: S.Instance, +world: World(), +x: Sh.Shelf, runs: List<&2, V.Run>
 
 def Taken.Ok(+i: S.Instance, +world: World(), +x: Sh.Shelf, t: V.Taken) -> Data:
   match t:
-    case V.Taken{r, runs, _}:
+    case V.Taken{r, runs}:
       Sp.And<Sp.Run.Ok(i, world, x, r), Runs.Ok(i, world, x, runs)>
 
 def run_of(+j: V.Job, +i: S.Instance, +world: World(), +x: Sh.Shelf, h: Sp.Job.Ok(i, world, x, j)) -> Sp.Run.Ok(i, world, x, V.Run.of(j)):
@@ -239,26 +239,19 @@ def run_of(+j: V.Job, +i: S.Instance, +world: World(), +x: Sh.Shelf, h: Sp.Job.O
     case V.Job{+asked, +p, +old, +step, +choices, +fit}:
       Sp.And{h, A.fits.u32(U32.add(V.Step.units(step), V.Part.units(p, old)))}
 
-def rest_ok(new: Bool, -r: V.Run, -runs: List<&2, V.Run>, -i: S.Instance, -world: World(), -x: Sh.Shelf, a: Sp.Run.Ok(i, world, x, r), b: Runs.Ok(i, world, x, runs)) -> Runs.Ok(i, world, x, V.Taken.rest(new, r, runs)):
-  match new:
-    case True{}:
-      b
-    case False{}:
-      Sp.And{a, b}
-
-def taken_if(less: Bool, -r: V.Run, t: V.Taken, -i: S.Instance, -world: World(), -x: Sh.Shelf, pr: Sp.Run.Ok(i, world, x, r), h: Taken.Ok(i, world, x, t)) -> Taken.Ok(i, world, x, V.Taken.if(less, r, t)):
+def taken_if(less: Bool, -r: V.Run, -rest: List<&2, V.Run>, t: V.Taken, -i: S.Instance, -world: World(), -x: Sh.Shelf, pr: Sp.Run.Ok(i, world, x, r), hr: Runs.Ok(i, world, x, rest), h: Taken.Ok(i, world, x, t)) -> Taken.Ok(i, world, x, V.Taken.if(less, r, rest, t)):
   match less t h:
-    case True{} V.Taken{s, more, new} Sp.And{a, b}:
-      Sp.And{pr, rest_ok(new, s, more, i, world, x, a, b)}
-    case False{} V.Taken{s, more, new} Sp.And{a, b}:
+    case True{} t _:
+      Sp.And{pr, hr}
+    case False{} V.Taken{s, more} Sp.And{a, b}:
       Sp.And{a, Sp.And{pr, b}}
 
 def take(runs: List<&2, V.Run>, +step: Nat, +ks: Names(), +c: V.Part, +open: Names(), +new: V.Run, -i: S.Instance, -world: World(), -x: Sh.Shelf, h: Runs.Ok(i, world, x, runs), n: Sp.Run.Ok(i, world, x, new)) -> Taken.Ok(i, world, x, V.Runs.take(runs, step, ks, c, open, new)):
   match runs h:
     case Nil{} _:
       Sp.And{n, Unit{}}
-    case Con{+r, +rest} Sp.And{pr, ps}:
-      taken_if(V.Run.is_less(r, step, ks, c, open, V.Run.left(V.Taken.r(V.Runs.take(rest, step, ks, c, open, new)))), r, V.Runs.take(rest, step, ks, c, open, new), i, world, x, pr, take(rest, step, ks, c, open, new, i, world, x, ps, n))
+    case Con{+r, +rest} Sp.And{pr, +ps}:
+      taken_if(V.Run.is_less(r, step, ks, c, open, V.Run.left(V.Taken.r(V.Runs.take(rest, step, ks, c, open, new)))), r, rest, V.Runs.take(rest, step, ks, c, open, new), i, world, x, pr, ps, take(rest, step, ks, c, open, new, i, world, x, ps, n))
 
 def best(+runs: List<&2, V.Run>, +step: Nat, j: V.Job, +open: Names(), +i: S.Instance, +world: World(), +x: Sh.Shelf, h: Runs.Ok(i, world, x, runs), n: Sp.Job.Ok(i, world, x, j)) -> Taken.Ok(i, world, x, V.Runs.best(runs, step, j, open)):
   match j:
