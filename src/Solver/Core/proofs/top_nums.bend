@@ -222,3 +222,118 @@ def limit_fits(+n: Nat, +p: Nat, +most: U32, +h: {Nat.is_le(n, p) == True{} : Bo
         nat_u(Nat.sub(p, n), N.fits.le(32n, Nat.sub(p, n), p, sub_le(p, n), hp))) : {U32.to_nat(U32.sub(U.U(p), U.U(n))) == Nat.sub(p, n) : Nat})
       : {Nat.is_le(U32.to_nat(U32.min(most, U32.sub(U.U(p), U.U(n)))), _) == True{} : Bool};
      min_le(most, U32.sub(U.U(p), U.U(n)))))
+
+# A sum and a difference
+# ----------------------
+
+def word_sub_add(n: Nat, a: Word(n), b: Word(n), c: Bool) -> {Word.adc(n, Word.adc(n, a, b, True{}, Bool.not(c)), b, False{}, c) == a : Word(n)}:
+  match n a b c:
+    case 0n WNil{} WNil{} _:
+      {==}
+    case 1n++p WCon{False{}, +at} WCon{False{}, +bt} False{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, False{}, False{}), at, word_sub_add(p, at, bt, False{}))
+    case 1n++p WCon{False{}, +at} WCon{False{}, +bt} True{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, False{}), bt, False{}, True{}), at, word_sub_add(p, at, bt, True{}))
+    case 1n++p WCon{False{}, +at} WCon{True{}, +bt} False{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, False{}), bt, False{}, True{}), at, word_sub_add(p, at, bt, True{}))
+    case 1n++p WCon{False{}, +at} WCon{True{}, +bt} True{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, False{}), bt, False{}, True{}), at, word_sub_add(p, at, bt, True{}))
+    case 1n++p WCon{True{}, +at} WCon{False{}, +bt} False{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, False{}, False{}), at, word_sub_add(p, at, bt, False{}))
+    case 1n++p WCon{True{}, +at} WCon{False{}, +bt} True{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, False{}, False{}), at, word_sub_add(p, at, bt, False{}))
+    case 1n++p WCon{True{}, +at} WCon{True{}, +bt} False{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, False{}, False{}), at, word_sub_add(p, at, bt, False{}))
+    case 1n++p WCon{True{}, +at} WCon{True{}, +bt} True{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, False{}), bt, False{}, True{}), at, word_sub_add(p, at, bt, True{}))
+
+def word_add_sub(n: Nat, a: Word(n), b: Word(n), c: Bool) -> {Word.adc(n, Word.adc(n, a, b, False{}, c), b, True{}, Bool.not(c)) == a : Word(n)}:
+  match n a b c:
+    case 0n WNil{} WNil{} _:
+      {==}
+    case 1n++p WCon{False{}, +at} WCon{False{}, +bt} False{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, False{}), bt, True{}, True{}), at, word_add_sub(p, at, bt, False{}))
+    case 1n++p WCon{False{}, +at} WCon{False{}, +bt} True{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, False{}), bt, True{}, True{}), at, word_add_sub(p, at, bt, False{}))
+    case 1n++p WCon{False{}, +at} WCon{True{}, +bt} False{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, False{}), bt, True{}, True{}), at, word_add_sub(p, at, bt, False{}))
+    case 1n++p WCon{False{}, +at} WCon{True{}, +bt} True{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, True{}), bt, True{}, False{}), at, word_add_sub(p, at, bt, True{}))
+    case 1n++p WCon{True{}, +at} WCon{False{}, +bt} False{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, False{}), bt, True{}, True{}), at, word_add_sub(p, at, bt, False{}))
+    case 1n++p WCon{True{}, +at} WCon{False{}, +bt} True{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, True{}), bt, True{}, False{}), at, word_add_sub(p, at, bt, True{}))
+    case 1n++p WCon{True{}, +at} WCon{True{}, +bt} False{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, True{}), bt, True{}, False{}), at, word_add_sub(p, at, bt, True{}))
+    case 1n++p WCon{True{}, +at} WCon{True{}, +bt} True{}:
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, True{}), bt, True{}, False{}), at, word_add_sub(p, at, bt, True{}))
+
+def sub_add(a: U32, b: U32) -> {U32.add(U32.sub(a, b), b) == a : U32}:
+  match a b:
+    case U32{+x} U32{+y}:
+      Equal.cong(Word(32n), U32, w => U32{w}, Word.add(32n, Word.sub(32n, x, y), y), x, word_sub_add(32n, x, y, False{}))
+
+def add_sub(a: U32, b: U32) -> {U32.sub(U32.add(a, b), b) == a : U32}:
+  match a b:
+    case U32{+x} U32{+y}:
+      Equal.cong(Word(32n), U32, w => U32{w}, Word.sub(32n, Word.add(32n, x, y), y), x, word_add_sub(32n, x, y, False{}))
+
+def add_go(+a: Nat, +b: Nat, +c: Nat) -> {U32.add(U32.add(U.U(a), U.U(b)), U.U(c)) == U32.add(U.U(a), U32.add(U.U(b), U.U(c))) : U32}:
+  %Equal.sym(U32, U32.add(U.U(a), U.U(b)), U.U(Nat.add(a, b)), U.add(a, b)) : {U32.add(_, U.U(c)) == U32.add(U.U(a), U32.add(U.U(b), U.U(c))) : U32}
+  %Equal.sym(U32, U32.add(U.U(b), U.U(c)), U.U(Nat.add(b, c)), U.add(b, c)) : {U32.add(U.U(Nat.add(a, b)), U.U(c)) == U32.add(U.U(a), _) : U32}
+  %Equal.sym(U32, U32.add(U.U(Nat.add(a, b)), U.U(c)), U.U(Nat.add(Nat.add(a, b), c)), U.add(Nat.add(a, b), c)) : {_ == U32.add(U.U(a), U.U(Nat.add(b, c))) : U32}
+  %Equal.sym(U32, U32.add(U.U(a), U.U(Nat.add(b, c))), U.U(Nat.add(a, Nat.add(b, c))), U.add(a, Nat.add(b, c))) : {U.U(Nat.add(Nat.add(a, b), c)) == _ : U32}
+  Equal.cong(Nat, U32, n => U.U(n), Nat.add(Nat.add(a, b), c), Nat.add(a, Nat.add(b, c)), K.add.assoc(a, b, c))
+
+def add_assoc(+a: U32, +b: U32, +c: U32) -> {U32.add(U32.add(a, b), c) == U32.add(a, U32.add(b, c)) : U32}:
+  %u_nat(a) : {U32.add(U32.add(_, b), c) == U32.add(_, U32.add(b, c)) : U32}
+  %u_nat(b) : {U32.add(U32.add(U.U(U32.to_nat(a)), _), c) == U32.add(U.U(U32.to_nat(a)), U32.add(_, c)) : U32}
+  %u_nat(c) : {U32.add(U32.add(U.U(U32.to_nat(a)), U.U(U32.to_nat(b))), _) == U32.add(U.U(U32.to_nat(a)), U32.add(U.U(U32.to_nat(b)), _)) : U32}
+  add_go(U32.to_nat(a), U32.to_nat(b), U32.to_nat(c))
+
+def add_comm(a: U32, b: U32) -> {U32.add(a, b) == U32.add(b, a) : U32}:
+  match a b:
+    case U32{x} U32{y}:
+      Equal.cong(Word(32n), U32, w => U32{w}, Word.add(32n, x, y), Word.add(32n, y, x), Word.add_comm(32n, x, y))
+
+# the place d - ((l - 1) - i) plus l is one more than d, plus i
+def place_sum(+d: U32, +m: U32, +l: U32, +i: U32, em: {U32.add(d, 1) == m : U32}) -> {U32.add(U32.sub(d, U32.sub(U32.sub(l, 1), i)), l) == U32.add(i, m) : U32}:
+  +l1 = U32.sub(l, 1)
+  +x = U32.sub(l1, i)
+  +s = U32.sub(d, x)
+  Equal.trans(U32, U32.add(s, l), U32.add(s, U32.add(l1, 1)), U32.add(i, m),
+    Equal.cong(U32, U32, z => U32.add(s, z), l, U32.add(l1, 1), Equal.sym(U32, U32.add(l1, 1), l, sub_add(l, 1))),
+    Equal.trans(U32, U32.add(s, U32.add(l1, 1)), U32.add(U32.add(s, l1), 1), U32.add(i, m),
+      Equal.sym(U32, U32.add(U32.add(s, l1), 1), U32.add(s, U32.add(l1, 1)), add_assoc(s, l1, 1)),
+      Equal.trans(U32, U32.add(U32.add(s, l1), 1), U32.add(U32.add(i, d), 1), U32.add(i, m),
+        Equal.cong(U32, U32, z => U32.add(z, 1), U32.add(s, l1), U32.add(i, d),
+          Equal.trans(U32, U32.add(s, l1), U32.add(s, U32.add(x, i)), U32.add(i, d),
+            Equal.cong(U32, U32, z => U32.add(s, z), l1, U32.add(x, i), Equal.sym(U32, U32.add(x, i), l1, sub_add(l1, i))),
+            Equal.trans(U32, U32.add(s, U32.add(x, i)), U32.add(U32.add(s, x), i), U32.add(i, d),
+              Equal.sym(U32, U32.add(U32.add(s, x), i), U32.add(s, U32.add(x, i)), add_assoc(s, x, i)),
+              Equal.trans(U32, U32.add(U32.add(s, x), i), U32.add(d, i), U32.add(i, d),
+                Equal.cong(U32, U32, z => U32.add(z, i), U32.add(s, x), d, sub_add(d, x)), add_comm(d, i))))),
+        Equal.trans(U32, U32.add(U32.add(i, d), 1), U32.add(i, U32.add(d, 1)), U32.add(i, m), add_assoc(i, d, 1),
+          Equal.cong(U32, U32, z => U32.add(i, z), U32.add(d, 1), m, em)))))
+
+# so the index j, whose place that is, is i
+def index_is(+d: U32, +m: U32, +n: Nat, +i: U32, +j: Nat, em: {U32.add(d, 1) == m : U32}, hj: {N.fits(32n, j) == True{} : Bool},
+  h: {Nat.is_eq(Nat.add(U32.to_nat(U32.sub(d, U32.sub(U32.sub(U.U(n), 1), i))), n), Nat.add(j, U32.to_nat(m))) == True{} : Bool}) -> {U32.to_nat(i) == j : Nat}:
+  +s = U32.sub(d, U32.sub(U32.sub(U.U(n), 1), i))
+  +e = Equal.trans(U32, U32.add(U.U(j), m), U.U(Nat.add(U32.to_nat(s), n)), U32.add(i, m),
+    Equal.trans(U32, U32.add(U.U(j), m), U.U(Nat.add(j, U32.to_nat(m))), U.U(Nat.add(U32.to_nat(s), n)),
+      Equal.trans(U32, U32.add(U.U(j), m), U32.add(U.U(j), U.U(U32.to_nat(m))), U.U(Nat.add(j, U32.to_nat(m))),
+        Equal.cong(U32, U32, z => U32.add(U.U(j), z), m, U.U(U32.to_nat(m)), Equal.sym(U32, U.U(U32.to_nat(m)), m, u_nat(m))), U.add(j, U32.to_nat(m))),
+      Equal.cong(Nat, U32, z => U.U(z), Nat.add(j, U32.to_nat(m)), Nat.add(U32.to_nat(s), n),
+        Equal.sym(Nat, Nat.add(U32.to_nat(s), n), Nat.add(j, U32.to_nat(m)), K.eq.nat(Nat.add(U32.to_nat(s), n), Nat.add(j, U32.to_nat(m)), h)))),
+    Equal.trans(U32, U.U(Nat.add(U32.to_nat(s), n)), U32.add(s, U.U(n)), U32.add(i, m),
+      Equal.trans(U32, U.U(Nat.add(U32.to_nat(s), n)), U32.add(U.U(U32.to_nat(s)), U.U(n)), U32.add(s, U.U(n)),
+        Equal.sym(U32, U32.add(U.U(U32.to_nat(s)), U.U(n)), U.U(Nat.add(U32.to_nat(s), n)), U.add(U32.to_nat(s), n)),
+        Equal.cong(U32, U32, z => U32.add(z, U.U(n)), U.U(U32.to_nat(s)), s, u_nat(s))),
+      place_sum(d, m, U.U(n), i, em)))
+  Equal.trans(Nat, U32.to_nat(i), U32.to_nat(U.U(j)), j,
+    Equal.cong(U32, Nat, z => U32.to_nat(z), i, U.U(j),
+      Equal.trans(U32, i, U32.sub(U32.add(i, m), m), U.U(j), Equal.sym(U32, U32.sub(U32.add(i, m), m), i, add_sub(i, m)),
+        Equal.trans(U32, U32.sub(U32.add(i, m), m), U32.sub(U32.add(U.U(j), m), m), U.U(j),
+          Equal.cong(U32, U32, z => U32.sub(z, m), U32.add(i, m), U32.add(U.U(j), m), Equal.sym(U32, U32.add(U.U(j), m), U32.add(i, m), e)), add_sub(U.U(j), m)))),
+    nat_u(j, hj))

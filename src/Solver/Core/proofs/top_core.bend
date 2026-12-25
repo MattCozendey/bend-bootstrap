@@ -138,3 +138,9 @@ def one(-x: St.Ctx, -c: C.Core, k: Checking<x, c>, +i: U32) -> One<x, C.Core.one
       one_marked(x, C.Def.check(C.Def.of(St.st(m), P.At(U32, order, j)), Ar.arr(U32, us), Self(count, i), C.Core.limit(room, mk)), order, ns, count, bad, room, known, steps, most, reads, C.Core.limit(room, mk), Self(count, i),
         I.Fixed{hc, hn, ba}, ec, nb, er,
         I.def_check(x, w, m, ok, hc, ba, us, fu, Self(count, i), P.At(U32, order, j), C.Core.limit(room, mk), limit_of(x, w, m, ok, hc, hn, room, er)))
+
+# The index of a def
+# ------------------
+
+def get_lt(-ds: List<&2, Bk.Def>, i: Nat, -d: Bk.Def, l: Nat, el: {l == List.length(&2, Bk.Def, ds) : Nat}, h: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}) -> {Nat.is_lt(i, List.length(&2, Bk.Def, ds)) == True{} : Bool}:
+  {==}
