@@ -60,15 +60,126 @@ type Ask<-book: Defs(), -open: Names(), -x: Sh.Shelf, -q: S.Question, -r: Names(
 def Least(book: Defs(), open: Names(), q: S.Question, r: Names()) -> Type:
   @js: Names() -> Sl.Holds(S.Instance{book, open}, q, js) -> {Th.Names.within(r, js) == True{} : Bool}
 
+# The set of a run holds the set of the question
+# ----------------------------------------------
+
+def ref_out(known: Bool, +k: Name(), +rest: Names(), +js: Names(), h: {Th.Names.has(js, k) == True{} : Bool}, r: O.In(rest, js)) -> O.In(O.Out.if(known, k, rest), js):
+  match known:
+    case True{}:
+      r
+    case False{}:
+      K.and.i(Th.Names.has(js, k), Th.Names.within(rest, js), h, r)
+
+def term_out(t: Bk.Term, +names: Nm.Trie<Bool>, +rest: Names(), +js: Names(), +h: {Sl.Term.within(t, js) == True{} : Bool}, r: O.In(rest, js)) -> O.In(O.Term.out(t, names, rest), js):
+  match t:
+    case Bk.Term.Ref{+k}:
+      ref_out(Y.Marks.has(k, names), k, rest, js, h, r)
+    case Bk.Term.Ann{+x0, +T0}:
+      term_out(x0, names, O.Term.out(T0, names, rest), js, K.and.l(Sl.Term.within(x0, js), Sl.Term.within(T0, js), h), term_out(T0, names, rest, js, K.and.r(Sl.Term.within(x0, js), Sl.Term.within(T0, js), h), r))
+    case Bk.Term.Let{_, +x0, +f0}:
+      term_out(x0, names, O.Term.out(f0, names, rest), js, K.and.l(Sl.Term.within(x0, js), Sl.Term.within(f0, js), h), term_out(f0, names, rest, js, K.and.r(Sl.Term.within(x0, js), Sl.Term.within(f0, js), h), r))
+    case Bk.Term.Typ{+q0}:
+      term_out(q0, names, rest, js, h, r)
+    case Bk.Term.Min{+a0, +b0}:
+      term_out(a0, names, O.Term.out(b0, names, rest), js, K.and.l(Sl.Term.within(a0, js), Sl.Term.within(b0, js), h), term_out(b0, names, rest, js, K.and.r(Sl.Term.within(a0, js), Sl.Term.within(b0, js), h), r))
+    case Bk.Term.All{_, +A0, +B0}:
+      term_out(A0, names, O.Term.out(B0, names, rest), js, K.and.l(Sl.Term.within(A0, js), Sl.Term.within(B0, js), h), term_out(B0, names, rest, js, K.and.r(Sl.Term.within(A0, js), Sl.Term.within(B0, js), h), r))
+    case Bk.Term.Lam{_, +f0}:
+      term_out(f0, names, rest, js, h, r)
+    case Bk.Term.App{_, +f0, +x0}:
+      term_out(f0, names, O.Term.out(x0, names, rest), js, K.and.l(Sl.Term.within(f0, js), Sl.Term.within(x0, js), h), term_out(x0, names, rest, js, K.and.r(Sl.Term.within(f0, js), Sl.Term.within(x0, js), h), r))
+    case Bk.Term.Sig{_, +A0, +B0}:
+      term_out(A0, names, O.Term.out(B0, names, rest), js, K.and.l(Sl.Term.within(A0, js), Sl.Term.within(B0, js), h), term_out(B0, names, rest, js, K.and.r(Sl.Term.within(A0, js), Sl.Term.within(B0, js), h), r))
+    case Bk.Term.Tup{_, +a0, +b0}:
+      term_out(a0, names, O.Term.out(b0, names, rest), js, K.and.l(Sl.Term.within(a0, js), Sl.Term.within(b0, js), h), term_out(b0, names, rest, js, K.and.r(Sl.Term.within(a0, js), Sl.Term.within(b0, js), h), r))
+    case Bk.Term.Prj{+h0}:
+      term_out(h0, names, rest, js, h, r)
+    case Bk.Term.Mat{_, +h0, +m0}:
+      term_out(h0, names, O.Term.out(m0, names, rest), js, K.and.l(Sl.Term.within(h0, js), Sl.Term.within(m0, js), h), term_out(m0, names, rest, js, K.and.r(Sl.Term.within(h0, js), Sl.Term.within(m0, js), h), r))
+    case Bk.Term.Eql{+a0, +b0, +T0}:
+      term_out(a0, names, O.Term.out(b0, names, O.Term.out(T0, names, rest)), js, K.and.l(Sl.Term.within(a0, js), Sl.Term.within(b0, js), K.and.l(Bool.and(Sl.Term.within(a0, js), Sl.Term.within(b0, js)), Sl.Term.within(T0, js), h)),
+        term_out(b0, names, O.Term.out(T0, names, rest), js, K.and.r(Sl.Term.within(a0, js), Sl.Term.within(b0, js), K.and.l(Bool.and(Sl.Term.within(a0, js), Sl.Term.within(b0, js)), Sl.Term.within(T0, js), h)), term_out(T0, names, rest, js, K.and.r(Bool.and(Sl.Term.within(a0, js), Sl.Term.within(b0, js)), Sl.Term.within(T0, js), h), r)))
+    case Bk.Term.Rwt{+e0, +P0, +f0}:
+      term_out(e0, names, O.Term.out(P0, names, O.Term.out(f0, names, rest)), js, K.and.l(Sl.Term.within(e0, js), Sl.Term.within(P0, js), K.and.l(Bool.and(Sl.Term.within(e0, js), Sl.Term.within(P0, js)), Sl.Term.within(f0, js), h)),
+        term_out(P0, names, O.Term.out(f0, names, rest), js, K.and.r(Sl.Term.within(e0, js), Sl.Term.within(P0, js), K.and.l(Bool.and(Sl.Term.within(e0, js), Sl.Term.within(P0, js)), Sl.Term.within(f0, js), h)), term_out(f0, names, rest, js, K.and.r(Bool.and(Sl.Term.within(e0, js), Sl.Term.within(P0, js)), Sl.Term.within(f0, js), h), r)))
+    case Bk.Term.Var{_}:
+      r
+    case Bk.Term.Enu{_}:
+      r
+    case Bk.Term.Lab{_}:
+      r
+    case Bk.Term.Efq{}:
+      r
+    case Bk.Term.Rfl{}:
+      r
+
+def defs_out(ds: Defs(), +names: Nm.Trie<Bool>, +rest: Names(), +js: Names(), +h: {Sl.Defs.within(ds, js) == True{} : Bool}, r: O.In(rest, js)) -> O.In(O.Defs.out(ds, names, rest), js):
+  match ds:
+    case Nil{}:
+      r
+    case Con{Bk.Def{_, +T, +v, _}, +more}:
+      +a = Sl.Term.within(T, js)
+      +b = Sl.Term.within(v, js)
+      +ab = K.and.l(Bool.and(a, b), Sl.Defs.within(more, js), h)
+      term_out(T, names, O.Term.out(v, names, O.Defs.out(more, names, rest)), js, K.and.l(a, b, ab), term_out(v, names, O.Defs.out(more, names, rest), js, K.and.r(a, b, ab), defs_out(more, names, rest, js, K.and.r(Bool.and(a, b), Sl.Defs.within(more, js), h), r)))
+
+def less_if(a: Bool, b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +small: Defs(), +big: Defs(), +js: Names(), ab: {a == True{} : Bool} -> {b == True{} : Bool}, +h: {Sl.Defs.within(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, big), js) == True{} : Bool},
+  go: {Sl.Defs.within(big, js) == True{} : Bool} -> {Sl.Defs.within(small, js) == True{} : Bool}) -> {Sl.Defs.within(D.Defs.keep.if(a, Bk.Def{k, T, v, o}, small), js) == True{} : Bool}:
+  match a b:
+    case True{} True{}:
+      +x = Bool.and(Sl.Term.within(T, js), Sl.Term.within(v, js))
+      K.and.i(x, Sl.Defs.within(small, js), K.and.l(x, Sl.Defs.within(big, js), h), go(K.and.r(x, Sl.Defs.within(big, js), h)))
+    case True{} False{}:
+      K.ff({Sl.Defs.within(Con{Bk.Def{k, T, v, o}, small}, js) == True{} : Bool}, ab({==}))
+    case False{} True{}:
+      go(K.and.r(Bool.and(Sl.Term.within(T, js), Sl.Term.within(v, js)), Sl.Defs.within(big, js), h))
+    case False{} False{}:
+      go(h)
+
+# the defs of fewer names are within too
+def keep_less(ds: Defs(), +c: Names(), +js: Names(), +hc: O.In(c, js), h: {Sl.Defs.within(D.Defs.keep(ds, js), js) == True{} : Bool}) -> {Sl.Defs.within(D.Defs.keep(ds, c), js) == True{} : Bool}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      less_if(Th.Names.has(c, k), Th.Names.has(js, k), k, T, v, o, D.Defs.keep(rest, c), D.Defs.keep(rest, js), js, y => O.has_in(c, js, k, hc, y), h, y => keep_less(rest, c, js, hc, y))
+
+def fill_none(ds: Defs()) -> {D.Defs.fill(ds, Nil{}, Nil{}) == ds : Defs()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      %Equal.sym(Defs(), D.Defs.fill(rest, Nil{}, Nil{}), rest, fill_none(rest)) : {Con{Bk.Def{k, T, v, o}, _} == Con{Bk.Def{k, T, v, o}, rest} : Defs()}
+      {==}
+
+def apart_none(ks: Names()) -> {Sl.Names.apart(ks, Nil{}) == True{} : Bool}:
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{_, rest}:
+      apart_none(rest)
+
+def set_closed(+ds: Defs(), +js: Names(), h: {Sl.Defs.within(D.Defs.keep(ds, js), js) == True{} : Bool}) -> {R.Closed(ds, js, js) == True{} : Bool}:
+  %fill_none(ds) : {R.Closed(_, js, js) == True{} : Bool}
+  Cs.fill_closed(ds, Nil{}, Nil{}, js, apart_none(js), h)
+
+def sets_less(+ds: Defs(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, ds>, +names: Nm.Trie<Bool>, +ks: Names(), +js: Names(), +hk: O.In(ks, js), +h: {Sl.Defs.within(D.Defs.keep(ds, js), js) == True{} : Bool}) -> O.In(O.Defs.out(D.Defs.keep(ds, Pt.C(x, ks)), names, Pt.C(x, ks)), js):
+  +hc = R.in_trans(Pt.C(x, ks), R.Of(ds, ks), js, Pt.less(x, ds, sf, ks), R.names_least(ds, ks, js, hk, set_closed(ds, js, h)))
+  defs_out(D.Defs.keep(ds, Pt.C(x, ks)), names, Pt.C(x, ks), js, keep_less(ds, Pt.C(x, ks), js, hc, h), hc)
+
 # the closed set of a run that has the names of the question, and no hole
-def run_more(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +q: S.Question, +r: Names(), +kn: {Cs.Asked.known(q, Sl.Defs.names(book)) == True{} : Bool}, +hq: {Sl.Question.within(q, r) == True{} : Bool},
-  least: Least(book, open, q, r), +asked: Names(), cl: Ru.Clean<book, open, w, x, Cs.Question.names(q), asked>) -> Cs.More<S.Instance{book, open}, w, x, q, r, asked>:
+def run_more(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +q: S.Question, +ks: Names(), +r: Names(), +hs: O.In(r, Cs.Js(S.Instance{book, open}, w, x, ks)), +asked: Names(), cl: Ru.Clean<book, open, w, x, ks, asked>) ->
+  Cs.More<S.Instance{book, open}, w, x, q, r, asked>:
   match cl:
-    case Ru.Clean{_, sh, inn}:
-      +js = Cs.Js(S.Instance{book, open}, w, x, asked)
-      Cs.more_in(book, open, w, x, sf, q, r, asked, kn, hq, least,
-        Ru.in_cover(Cs.Question.names(q), js, Sl.Defs.names(book), R.in_trans(Cs.Question.names(q), Pt.C(x, asked), js, inn,
-          O.defs_tail(H.Kept(S.Instance{book, open}, w, Pt.C(x, asked)), H.Known(book), Pt.C(x, asked), js, O.in_self(js)))), sh)
+    case Ru.Clean{_, +sh, +inn}:
+      +i = {S.Instance{book, open} : S.Instance}
+      +ds = D.Defs.fill(book, open, w)
+      +c = Pt.C(x, asked)
+      +js = Cs.Js(i, w, x, asked)
+      +kn = H.Known(book)
+      Cs.More{R.in_trans(r, Cs.Js(i, w, x, ks), js, hs, sets_less(ds, x, sf, kn, ks, js, R.in_trans(ks, c, js, inn, O.defs_tail(H.Kept(i, w, c), kn, c, js, O.in_self(js))),
+        (%H.outer_keep(i, w, c) : {Sl.Defs.within(_, js) == True{} : Bool}; H.outer_within(i, w, c, Cs.rest_closed(book, open, w, x, sf, asked))))),
+        Cs.js_within(book, open, w, x, sf, asked, sh), Cs.js_same(book, open, w, x, sf, asked, sh)}
 
 # a def of the least part is in the part of the question
 def own_has(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hs: O.In(r, Cs.Js(S.Instance{book, open}, w, x, ks)), +k: Name(), +hk: {Th.Names.has(r, k) == True{} : Bool},
@@ -284,3 +395,57 @@ def said_bares(fs: Go.Fs(), +book: Defs(), +open: Names(), +w: Terms(), +x: Sh.S
         bare_if(Bool.and(Bool.or(fit, Bool.not(V.Choices.any(choices))), V.Job.serves(j, ks, c, open)), choices, why, c,
           h => serves_none(book, open, w, x, sf, ks, r, hr, ap, hk, asked, p, old, step, choices, fit, ej, K.and.r(Bool.or(fit, Bool.not(V.Choices.any(choices))), V.Job.serves(j, ks, c, open), h))),
         said_bares(rest, book, open, w, x, sf, ks, r, hr, ap, hk, ok))
+
+# What the state says at the end
+# ------------------------------
+
+def pick(fs: Go.Fs(), -f: V.Failed, +i: S.Instance, +w: Terms(), +x: Sh.Shelf, ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x, f)), m: Ls.Among<f, fs>) -> Sp.Failed.Ok(i, w, x, f):
+  match fs ok m:
+    case Nil{} _ Ls.Among.here{more, e}:
+      Tl.no_fail(Sp.Failed.Ok(i, w, x, f), f, more, e)
+    case Nil{} _ Ls.Among.next{y, more, e, _}:
+      Tl.no_fail(Sp.Failed.Ok(i, w, x, f), y, more, e)
+    case Con{+g, +rest} Sp.And{a, _} Ls.Among.here{more, e}:
+      %Tl.fail_head(g, rest, f, more, e) : Sp.Failed.Ok(i, w, x, _)
+      a
+    case Con{+g, +rest} Sp.And{_, ok} Ls.Among.next{y, more, e, m}:
+      pick(rest, f, i, w, x, ok, (%Equal.sym(Go.Fs(), rest, more, Tl.fail_tail(g, rest, y, more, e)) : Ls.Among<f, _>; m))
+
+def own_part(+ds: Defs(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, ds>, +ks: Names()) -> {V.Names.part(ks, x) == V.Part.of(Pt.C(x, ks)) : V.Part}:
+  Pt.part_is(x, ds, sf, ks)
+
+def ref_row(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp.Shelf.For<V.Tried.x(t), D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hs: O.In(r, Cs.Js(S.Instance{book, open}, w, V.Tried.x(t), ks)), +hr: O.In(Pt.C(V.Tried.x(t), ks), r), +ap: {Sl.Names.apart(r, open) == True{} : Bool},
+  +hk: Go.Part.held(ks, V.Tried.x(t)), +ok: Sp.Every(V.Failed, V.Tried.fails(t), f => Sp.Failed.Ok(S.Instance{book, open}, w, V.Tried.x(t), f)), +f: V.Failed, +m: Ls.Among<f, V.Tried.fails(t)>,
+  +sv: {V.Job.serves(V.Failed.j(f), ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}, +ec: {Ru.Job.choices(V.Failed.j(f)) == Nil{} : List<&2, Sl.Choice>}, +n: Sl.Sizes, +asked: Names(),
+  +eh: {V.Core.heard(n, Ru.Ran(book, open, w, V.Tried.x(t), asked)) == V.Heard{Ls.Failed.why(f), Ls.Failed.sure(f)} : V.Heard}, +j: Nat, +k: Name(), +b: Word(8n), at: Sl.Def.at(Ru.Ran(book, open, w, V.Tried.x(t), asked), j, k),
+  +hl: {Sl.Letter(n, Ru.Ran(book, open, w, V.Tried.x(t), asked), j) == Some{b} : Maybe<&2, Word(8n)>}, +hb: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, +hn: {Th.Names.has(r, k) == True{} : Bool}) -> Row(t, open, ks, k, b):
+  match at:
+    case Tuple{+d, Tuple{+hd, +en}}:
+      +x = V.Tried.x(t)
+      +ds = Ru.Ran(book, open, w, x, asked)
+      last_refused(t, open, ks, f, m, sv, ec, n, ds, eh, said_bares(V.Tried.fails(t), book, open, w, x, sf, ks, r, hr, ap, hk, ok), j, k, b, Tuple{d, Tuple{hd, en}}, hl, hb,
+        own_has(book, open, w, x, sf, ks, r, hs, k, hn, ran_known(book, open, w, x, sf, asked, k, (%en : {Th.Names.has(Sl.Defs.names(ds), _) == True{} : Bool}; at_name(ds, j, d, hd)))))
+
+def more_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +ks: Names(), +r: Names(), -q: S.Question, +asked: Names(), +n: Sl.Sizes, m: Cs.More<S.Instance{book, open}, w, V.Tried.x(t), q, r, asked>,
+  fit: Sl.Sizes.Fit(n, Ru.Ran(book, open, w, V.Tried.x(t), asked), r), a: Found(t, ks, r, n, Ru.Ran(book, open, w, V.Tried.x(t), asked)), b: Refused(t, open, ks, r, n, Ru.Ran(book, open, w, V.Tried.x(t), asked))) -> Tells(book, open, t, ks, r):
+  match m:
+    case Cs.More{more, closed, +same}:
+      +js = Cs.Js(S.Instance{book, open}, w, V.Tried.x(t), asked)
+      Tuple{js, Tuple{Tuple{more, closed}, Tuple{n, Tuple{(%same : Sl.Sizes.Fit(n, _, r); fit), Tuple{(%same : Found(t, ks, r, n, _); a), (%same : Refused(t, open, ks, r, n, _); b)}}}}}
+
+def last_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp.Shelf.For<V.Tried.x(t), D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hr: O.In(Pt.C(V.Tried.x(t), ks), r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +hk: Go.Part.held(ks, V.Tried.x(t)),
+  +hs: O.In(r, Cs.Js(S.Instance{book, open}, w, V.Tried.x(t), ks)), +ok: Sp.Every(V.Failed, V.Tried.fails(t), f => Sp.Failed.Ok(S.Instance{book, open}, w, V.Tried.x(t), f)), +f: V.Failed, +m: Ls.Among<f, V.Tried.fails(t)>,
+  +sv: {V.Job.serves(V.Failed.j(f), ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}, z: Ru.Facts<book, open, w, V.Tried.x(t), ks, r, f>, +q: S.Question) -> Tells(book, open, t, ks, r):
+  match z:
+    case Ru.Facts{+asked, +step, cl, +room, +eh, +wk, size, +inn, +ec}:
+      +x = V.Tried.x(t)
+      +i = {S.Instance{book, open} : S.Instance}
+      +ds = Ru.Ran(book, open, w, x, asked)
+      +n = V.Sizes.of(step, ds)
+      +js = Cs.Js(i, w, x, asked)
+      +c = Pt.C(x, ks)
+      +why = Ls.Failed.why(f)
+      more_tells(book, open, w, t, ks, r, q, asked, n, run_more(book, open, w, x, sf, q, ks, r, hs, asked, cl),
+        size_fit(why, step, ds, r, V.Names.part(ks, x), Equal.cong(V.Heard, List<&2, V.Why>, z => Pa.Heard.why(z), V.Core.heard(n, ds), V.Heard{why, Ls.Failed.sure(f)}, eh), size, wk, en => wk => calm_all(why, book, open, w, x, sf, ks, r, hs, asked, wk, en)),
+        l => last_found(t, ks, r, c, hr, own_part(D.Defs.fill(book, open, w), x, sf, ks), f, m, n, ds, eh, room, inn, l),
+        j => k => b => hk2 => at => hl => hb => Inr{ref_row(book, open, w, t, sf, ks, r, hs, hr, ap, hk, ok, f, m, sv, ec, n, asked, eh, j, k, b, at, hl, hb, hk2)})
