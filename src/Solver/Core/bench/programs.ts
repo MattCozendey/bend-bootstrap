@@ -15,9 +15,9 @@ import { getCommand, getDefs, getJudged, sendBook } from "./book.ts";
 
 // types
 
-// same: a letter of SAME. shown: the laws of the last program that have a proof. seen: the programs whose
+// held: how many small cases the last program that was found holds. same: a letter of SAME. shown: the laws of the last program that have a proof. seen: the programs whose
 // cases hold. moves, bad: of the last search
-type Row = { readonly names: readonly string[]; readonly says: string; readonly same: string; readonly shown: number; readonly seen: number; readonly size: number; readonly moves: number; readonly bad: number; readonly ms: number; readonly bodies: readonly Buffer[]; readonly letters: string };
+type Row = { readonly held: number; readonly names: readonly string[]; readonly says: string; readonly same: string; readonly shown: number; readonly seen: number; readonly size: number; readonly moves: number; readonly bad: number; readonly ms: number; readonly bodies: readonly Buffer[]; readonly letters: string };
 
 // constants
 
@@ -38,7 +38,7 @@ const getBodies = (reply: Buffer): readonly Buffer[] => {
 
 const isFilled = ({ letters }: Row): boolean => letters !== "" && [...letters].every((x) => x === ACCEPTED);
 
-const getLine = (row: Row): string => `${isFilled(row) ? "F" : row.says === "F" ? "p" : "-"}${row.bodies.length > 0 ? row.same : " "} ${row.says} size ${row.size} moves ${row.moves} seen ${row.seen} bad ${row.bad} laws ${row.shown}/${row.names.length - 1} ${row.letters} ${row.ms.toFixed(1)} ms ${row.names[0]} ${row.bodies[0]?.toString("hex") ?? ""}`;
+const getLine = (row: Row): string => `${isFilled(row) ? "F" : row.says === "F" ? "p" : "-"}${row.bodies.length > 0 ? row.same : " "} ${row.says} size ${row.size} moves ${row.moves} seen ${row.seen} cases ${row.held} bad ${row.bad} laws ${row.shown}/${row.names.length - 1} ${row.letters} ${row.ms.toFixed(1)} ms ${row.names[0]} ${row.bodies[0]?.toString("hex") ?? ""}`;
 
 // side effects
 
@@ -59,13 +59,14 @@ const rows = readFileSync(list, "utf8").split("\n").filter((line, i) => line !==
   if (group.includes(-1)) throw Error(`no def ${names[group.indexOf(-1)]}`);
   group.forEach((place) => getTurn(session, getCommand("H", [place, 0])));
   const start = performance.now();
-  const reply = Buffer.from(getTurn(session, getCommand("G", [group[0] ?? 0, Number(steps), Number(proof), ...group.slice(1)])));
+  const said = Buffer.from(getTurn(session, getCommand("G", [group[0] ?? 0, Number(steps), Number(proof), ...group.slice(1)])));
   const ms = performance.now() - start;
+  const reply = said.subarray(4);
   group.forEach((place) => getTurn(session, getCommand("S", [place, 0])));
   const bodies = [...getBodies(reply)].reverse();
   const letters = bodies.length === group.length ? getJudged(judge, book, defs, new Map(group.map((place, i) => [place, bodies[i] ?? Buffer.alloc(0)]))) : new Map<number, string>();
   const row = {
-    names, bodies, ms, says: "UFDCBN"[reply[1] ?? 0] ?? "?", bad: reply.readUInt32BE(3), size: reply.readUInt32BE(7), moves: reply.readUInt32BE(11),
+    held: said.readUInt32BE(0), names, bodies, ms, says: "UFDCBN"[reply[1] ?? 0] ?? "?", bad: reply.readUInt32BE(3), size: reply.readUInt32BE(7), moves: reply.readUInt32BE(11),
     shown: reply.readUInt32BE(19), seen: reply.readUInt32BE(23), letters: group.map((place) => letters.get(place) ?? "").join(""),
     same: SAME[reply[0] ?? 0] ?? "?",
   };
@@ -74,4 +75,4 @@ const rows = readFileSync(list, "utf8").split("\n").filter((line, i) => line !==
 });
 const filled = rows.filter(isFilled);
 const getCount = (some: readonly Row[], letters: string): number => some.filter(({ same }) => letters.includes(same)).length;
-console.log(`${rows.length} programs: ${filled.length} filled: ${getCount(filled, "=")} convert with that of the book, ${getCount(filled, "~")} agree with it on all samples, ${getCount(filled, "o")} differ, ${getCount(filled, "?")} not known; ${rows.length - filled.length} not filled: ${rows.filter((row) => !isFilled(row) && row.seen > 0).length} of these had a body whose cases hold`);
+console.log(`${rows.length} programs: ${filled.length} filled: ${getCount(filled, "=")} convert with that of the book, ${getCount(filled, "~")} agree with it on all samples, ${getCount(filled, "o")} differ, ${getCount(filled, "?")} not known; ${rows.length - filled.length} not filled: ${rows.filter((row) => !isFilled(row) && row.seen > 0).length} of these had a body whose cases hold, ${rows.filter((row) => !isFilled(row) && row.seen > 0 && row.held === 0).length} of them with no case at all`);

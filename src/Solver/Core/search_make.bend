@@ -260,10 +260,12 @@ def Cases.say(ws: List<&2, Due>, q: K.Q, +most: U32, +k: U32) -> Dues:
         q => K.On(Dues, K.Within(q, most, q => Sides.one(q, a, b)), q => +one =>
         K.If(Dues, U32.is_eq(one, 2), q,
           q => Dues{q, False{}, Nil{}},
-          q => Dues.on(Dues, Cases.say(rest, q, most, k), q => +ok => +more =>
+          q => K.On(Dues, K.Q.get(q, K.Reg.count()), q => +had =>
+          q = K.Q.set(q, K.Reg.count(), U32.add(had, Bool.pick(U32, U32.is_eq(one, 1), 1, 0)))
+          Dues.on(Dues, Cases.say(rest, q, most, k), q => +ok => +more =>
           K.If(Dues, U32.is_lt(one, 2), q,
             q => Dues{q, ok, more},
-            q => Dues{q, ok, Con{Due{a, b, Bool.pick(U32, U32.is_lt(3, one), S.Ref.at(U32.sub(one, 1)), 2)}, more}})))))
+            q => Dues{q, ok, Con{Due{a, b, Bool.pick(U32, U32.is_lt(3, one), S.Ref.at(U32.sub(one, 1)), 2)}, more}}))))))
 
 # Moves
 # -----

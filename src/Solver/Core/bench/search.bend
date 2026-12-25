@@ -198,12 +198,26 @@ def Choices.or(cs: List<&2, Sl.Choice>, v: Maybe<&2, Bk.Term>) -> List<&2, Sl.Ch
       cs
 
 # the bodies, the last law first and the program last, after what the search told
+def Held.kept(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, at: B.At) -> B.Kept & U32:
+  (q, n) = r
+  (B.Kept{q, uses, x, room, top, fits, at}, n)
+
+# how many small cases the last program holds
+def Held.of(kept: B.Kept) -> B.Kept & U32:
+  match kept:
+    case B.Kept{q, uses, x, room, top, fits, at}:
+      Held.kept(K.Q.get(q, K.Reg.held()), uses, x, room, top, fits, at)
+
+def Group.held(r: B.Kept & U32, bs: List<&2, Word(8n)>, ds: List<&2, Bk.Def>) -> Back:
+  (kept, n) = r
+  Back{C.Bytes.four(n, bs), Host.book{ds, kept}}
+
 def Group.same(r: B.Kept & U32, v: Maybe<&2, Bk.Term>, says: U32, bad: U32, tries: U32, size: U32, left: U32, cs: List<&2, Sl.Choice>, shown: U32, seen: U32, done: Bool, ds: List<&2, Bk.Def>) -> Back:
   match r:
     case (kept, same):
-      Back{
+      Group.held(Held.of(kept),
         Con{Sd.Byte.from_u32(same), Con{Sd.Byte.from_u32(says), Con{Sd.Byte.from_u32(Bool.pick(U32, done, 1, 0)), C.Bytes.four(bad, C.Bytes.four(size, C.Bytes.four(tries, C.Bytes.four(left, C.Bytes.four(shown, C.Bytes.four(seen, Choices.bytes(Choices.or(cs, v))))))))}}},
-        Host.book{ds, kept}}
+        ds)
 
 def Group.back(x: Pr.Group, d: Maybe<&2, Bk.Def>, ds: List<&2, Bk.Def>) -> Back:
   match x:

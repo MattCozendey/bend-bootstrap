@@ -1,5 +1,6 @@
 import Base
 import ./store.bend as S
+import ./read.bend as R
 import ./eval.bend as E
 import ./conv.bend as C
 import ./check.bend as Ch
@@ -302,6 +303,13 @@ def Reg.wide() -> U32:
 def Reg.self() -> U32:
   32
 
+# how many small cases hold: those that were counted, and those of the last program that had no hole left
+def Reg.count() -> U32:
+  29
+
+def Reg.held() -> U32:
+  30
+
 def Limits(q: Q) -> Q:
   Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.wide(), 2), Reg.pass(), 5000), Reg.most(), 420), Reg.tries(), 80), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000)
 
@@ -393,3 +401,130 @@ def Q.norm(q: Q, +t: U32) -> Q & U32:
     q => (q, r),
     q => On(Q & U32, Q.get(q, Reg.ask()), q => +ask =>
     Norm.keep((q, t), Norm.slot(t), ask, t)))))
+
+# Terms that stay
+# ---------------
+
+# how many terms there are
+def Q.used(q: Q) -> Q & U32:
+  match q:
+    case Q{S.St{rows, heads, mask, weak, +n, g, new, left, w}, m}:
+      (Q{S.St{rows, heads, mask, weak, n, g, new, left, w}, m}, n)
+
+def Q.back.ask(r: Q & U32) -> Q:
+  (q, _) = r
+  On(Q, Q.get(q, Reg.ask()), q => +ask =>
+  Q.set(q, Reg.ask(), U32.inc(ask)))
+
+# only the first n terms stay, and nothing that was known of them: a hole may have another body now
+def Q.back(q: Q, n: U32) -> Q:
+  match q:
+    case Q{S.St{rows, heads, _, weak, _, g, new, left, w}, m}:
+      Q.back.ask(Q.of(St.forget(S.World.mark(w), rows, heads, weak, n, g, new, left), m))
+
+# the terms that there are now stay for all checks that come
+def Q.stay(q: Q) -> Q:
+  match q:
+    case Q{S.St{rows, heads, mask, weak, +n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, _, open}}, m}:
+      Q{S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, n, open}}, m}
+
+# a term outside of the store. old: one of the book, or a leaf
+type Copy is Data:
+  Copy.old{t: U32}
+  Copy.two{k: U32, u: U32, a: Copy, b: Copy, d: U32}
+  Copy.one{k: U32, u: U32, a: Copy, d: U32}
+  Copy.suc{n: U32, a: Copy}
+  Copy.mat{k: U32, a: Copy, b: Copy}
+  Copy.three{a: Copy, b: Copy, c: Copy}
+
+# room: how many more nodes there can be; 0 when the term had more, or has a part that is not copied
+type Copied is Type:
+  Copied{q: Q, x: Copy, room: U32}
+
+def Copied.on(-R: Type, r: Copied, k: Q -> Copy -> U32 -> R) -> R:
+  match r:
+    case Copied{q, x, room}:
+      k(q, x, room)
+
+def Copy.of(n: Nat, q: Q, +t: U32, +room: U32) -> Copied:
+  match n:
+    case 0n:
+      Copied{q, Copy.old{t}, 0}
+    case 1n++p:
+      If(Copied, U32.is_le(room, 1), q,
+        q => Copied{q, Copy.old{t}, 0},
+        q => +left = U32.sub(room, 1)
+        +k = S.Ref.kind(t)
+        If(Copied, Bool.or(U32.is_lt(t, 2147483648), Bool.or(S.Ref.is(t, S.K.LAB()), S.Ref.is(t, S.K.ENU()))), q,
+          q => Copied{q, Copy.old{t}, left},
+          q => If(Copied, Bool.or(is_call(t), S.Ref.is(t, S.K.TUP())), q,
+            q => Row(Copied, q, t, q => +u => +a => +b => _ =>
+            Copied.on(Copied, Copy.of(p, q, a, left), q => +x => +more =>
+            Copied.on(Copied, Copy.of(p, q, b, more), q => +y => +more =>
+            Copied{q, Copy.two{k, u, x, y, 0}, more}))),
+            q => If(Copied, Bool.or(S.Ref.is(t, S.K.ALL()), S.Ref.is(t, S.K.SIG())), q,
+              q => Row(Copied, q, t, q => +u => +a => +b => _ =>
+              Copied.on(Copied, Copy.of(p, q, a, left), q => +x => +more =>
+              Copied.on(Copied, Copy.of(p, q, b, more), q => +y => +more =>
+              Copied{q, Copy.two{k, R.Bound.mask(u, b), x, y, 1}, more}))),
+              q => If(Copied, Bool.or(S.Ref.is(t, S.K.LAM()), S.Ref.is(t, S.K.PRJ())), q,
+                q => Row(Copied, q, t, q => +u => +a => _ => _ =>
+                Copied.on(Copied, Copy.of(p, q, a, left), q => +x => +more =>
+                Copied{q, Copy.one{k, u, x, Bool.pick(U32, S.Ref.is(t, S.K.LAM()), 1, 0)}, more})),
+                q => If(Copied, S.Ref.is(t, S.K.SUC()), q,
+                  q => Row(Copied, q, t, q => _ => +i => +a => _ =>
+                  Copied.on(Copied, Copy.of(p, q, a, left), q => +x => +more =>
+                  Copied{q, Copy.suc{i, x}, more})),
+                  q => If(Copied, S.Ref.is(t, S.K.MAT()), q,
+                    q => Row(Copied, q, t, q => _ => +l => +a => +b =>
+                    Copied.on(Copied, Copy.of(p, q, a, left), q => +x => +more =>
+                    Copied.on(Copied, Copy.of(p, q, b, more), q => +y => +more =>
+                    Copied{q, Copy.mat{l, x, y}, more}))),
+                    q => If(Copied, S.Ref.is(t, S.K.EQL()), q,
+                      q => Row(Copied, q, t, q => _ => +a => +b => +c =>
+                      Copied.on(Copied, Copy.of(p, q, a, left), q => +x => +more =>
+                      Copied.on(Copied, Copy.of(p, q, b, more), q => +y => +more =>
+                      Copied.on(Copied, Copy.of(p, q, c, more), q => +z => +more =>
+                      Copied{q, Copy.three{x, y, z}, more})))),
+                      q => Copied{q, Copy.old{t}, 0}))))))))
+
+def Copy.put(x: Copy, q: Q) -> Q & U32:
+  match x:
+    case Copy.old{t}:
+      (q, t)
+    case Copy.two{+k, +u, a, b, +d}:
+      On(Q & U32, Copy.put(a, q), q => +x =>
+      On(Q & U32, Copy.put(b, q), q => +y =>
+      If(Q & U32, U32.is_eq(k, S.K.TUP()), q,
+        q => Q.tup(q, u, x, y),
+        q => If(Q & U32, U32.is_le(k, 2), q,
+          q => Q.app(q, u, x, y),
+          q => Q.two(q, k, u, x, y, d)))))
+    case Copy.one{k, u, a, d}:
+      On(Q & U32, Copy.put(a, q), q => +x =>
+      Q.one(q, k, u, x, d))
+    case Copy.suc{n, a}:
+      On(Q & U32, Copy.put(a, q), q => +x =>
+      Q.suc(q, n, x))
+    case Copy.mat{k, a, b}:
+      On(Q & U32, Copy.put(a, q), q => +x =>
+      On(Q & U32, Copy.put(b, q), q => +y =>
+      Q.mat(q, k, x, y)))
+    case Copy.three{a, b, c}:
+      On(Q & U32, Copy.put(a, q), q => +x =>
+      On(Q & U32, Copy.put(b, q), q => +y =>
+      On(Q & U32, Copy.put(c, q), q => +z =>
+      Q.eql(q, x, y, z))))
+
+# the most nodes of a term that stays
+def KEEP() -> U32:
+  512
+
+# of the terms from the n-th one on only those of t stay, which gets a new number. 0 when t is too large
+def Q.keep(q: Q, +t: U32, +n: U32) -> Q & U32:
+  If(Q & U32, U32.is_lt(t, 2147483648), q,
+    q => (Q.back(q, n), t),
+    q => Copied.on(Q & U32, Copy.of(4096n, q, t, KEEP()), q => +x => +room =>
+    If(Q & U32, U32.is_zero(room), q,
+      q => (Q.back(q, n), 0),
+      q => Copy.put(x, Q.back(q, n)))))

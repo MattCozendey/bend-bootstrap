@@ -174,17 +174,26 @@ def Side.norm(q: K.Q, +a: U32, +n: U32) -> K.Q & U32:
 
 # the law also by its evaluated side a
 def Index.norm(q: K.Q, +k: U32, +place: U32, +c: U32, +n: U32, +a: U32) -> K.Q:
-  K.On(K.Q, Side.norm(q, a, n), q => +x =>
+  K.On(K.Q, K.Q.used(q), q => +had =>
+  K.On(K.Q, Side.norm(q, a, n), q => +y =>
+  K.On(K.Q, K.Q.keep(q, y, had), q => +x =>
   K.If(K.Q, U32.is_zero(x), q,
     q => q,
     q => K.On(K.Q, Head(1024n, q, x), q => +h =>
-    Index.put(q, h, k, place, c, n, x, 0))))
+    Index.put(q, h, k, place, c, n, x, 0))))))
 
-# the def k, whose place is place, when its type ends in an equation. The defs come in the order of the book
+# the steps for the index of one law
+def STEPS() -> U32:
+  10000
+
+# the def k, whose place is place, when its type ends in an equation. The defs come in the order of the book. What the
+# index has of it stays when a new check begins, and the other terms go
 def Index.def(q: K.Q, +k: U32, +place: U32) -> K.Q:
+  K.On(K.Q, K.Q.used(K.Q.fuel(q, STEPS())), q => +had =>
   K.Type.of(K.Q, q, k, q => +t =>
-  Under.on(K.Q, Under.eql(q, t), q => +c => +n =>
-  K.If(K.Q, Bool.not(S.Ref.is(c, S.K.EQL())), q,
+  Under.on(K.Q, Under.eql(q, t), q => +d => +n =>
+  K.On(K.Q, K.Q.keep(q, Bool.pick(U32, S.Ref.is(d, S.K.EQL()), d, 0), had), q => +c =>
+  K.If(K.Q, U32.is_zero(c), q,
     q => q,
     q => K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
     K.On(K.Q, Head(1024n, q, a), q => +h =>
@@ -192,8 +201,8 @@ def Index.def(q: K.Q, +k: U32, +place: U32) -> K.Q:
     q = Index.norm(Index.norm(q, k, place, c, n, b), k, place, c, n, a)
     q = Index.put(Index.put(q, h, k, place, c, n, a, 0), g, k, place, c, n, b, 0)
     K.If(K.Q, Bool.or(S.Ref.is(a, S.K.VAR()), S.Ref.is(b, S.K.VAR())), q,
-      q => Index.when(1024n, q, t, k, place, c, n, n),
-      q => q)))))))
+      q => K.Q.stay(Index.when(1024n, q, t, k, place, c, n, n)),
+      q => K.Q.stay(q))))))))))
 
 # Matching
 # --------
@@ -247,7 +256,8 @@ def Ways.closed(q: K.Q, +p: U32, +x: U32, +ws: List<&2, List<&2, U32>>) -> Ways:
 def WAYS() -> Nat:
   6n
 
-# the ways ws that go on so that the pattern is the node, up to the classes
+# the ways ws that go on so that the pattern is the node, up to the classes. The work grows fast with the depth of the
+# pattern and the size of the classes, so it ends when no step is left
 def Match(n: Nat, q: K.Q, work: Work, +ws: List<&2, List<&2, U32>>) -> Ways:
   match n work:
     case 0n _:
@@ -263,12 +273,15 @@ def Match(n: Nat, q: K.Q, work: Work, +ws: List<&2, List<&2, U32>>) -> Ways:
     case 1n++p Work.ring{+t, +x, +end, +out, 0n}:
       Ways{q, out}
     case 1n++p Work.ring{+t, +x, +end, +out, 1n++m}:
-      Ways.on(Ways, Match(p, q, Work.node{t, x}, ws), q => +more =>
-      K.On(Ways, Cl.Node.get(K.Q.tick(q), x, 2), q => +next =>
-      +all = List.take(&2, List<&2, U32>, List.append(&2, List<&2, U32>, more, out), WAYS())
-      K.If(Ways, U32.is_eq(next, end), q,
-        q => Ways{q, all},
-        q => Match(p, q, Work.ring{t, next, end, all, m}, ws))))
+      K.On(Ways, K.Q.left(q), q => +left =>
+      K.If(Ways, U32.is_zero(left), q,
+        q => Ways{q, out},
+        q => Ways.on(Ways, Match(p, q, Work.node{t, x}, ws), q => +more =>
+        K.On(Ways, Cl.Node.get(K.Q.tick(q), x, 2), q => +next =>
+        +all = List.take(&2, List<&2, U32>, List.append(&2, List<&2, U32>, more, out), WAYS())
+        K.If(Ways, U32.is_eq(next, end), q,
+          q => Ways{q, all},
+          q => Match(p, q, Work.ring{t, next, end, all, m}, ws))))))
     case 1n++p Work.node{+t, +x}:
       K.On(Ways, Cl.Node.get(q, x, 9), q => +key =>
       +kind = U32.shrn(key, 2n)

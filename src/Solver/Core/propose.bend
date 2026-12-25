@@ -353,38 +353,6 @@ def Group.of(kept: B.Kept, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)
 # The holes of a question
 # -----------------------
 
-# the holes that are laws, and the ones that are programs
-type Parted is Type:
-  Parted{kept: B.Kept, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>}
-
-def Parted.put(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, at: B.At, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
-  match r:
-    case (q, 0):
-      Parted{B.Kept{q, uses, x, room, top, True{}, at}, laws, Con{k, progs}}
-    case (q, _):
-      Parted{B.Kept{q, uses, x, room, top, True{}, at}, Con{k, laws}, progs}
-
-def Law.look(r: C.Found, m: Array<U32>) -> K.Q & U32:
-  match r:
-    case C.Found{s, S.Def{+i, ty, _, _}}:
-      Is.law(Bool.pick(Nat, U32.is_zero(i), 0n, 64n), B.Q.begin(K.Q{s, m}, LOOK()), ty, 0)
-
-def Parted.number(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32, at: B.At, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
-  match r q:
-    case (x, n) K.Q{s, m}:
-      Parted.put(Law.look(C.Def.of(s, n), m), uses, x, room, top, at, k, laws, progs)
-
-# ks: the last hole first, so that both lists have the order of the question
-def Parted.of(ks: List<&2, List<&2, Word(8n)>>, x: Parted) -> Parted:
-  match ks x:
-    case Con{+k, rest} Parted{B.Kept{q, uses, x, room, top, True{}, at}, laws, progs}:
-      Parted.of(rest, Parted.number(O.Names.number(x, k), q, uses, room, top, at, k, laws, progs))
-    case _ x:
-      x
-
-# Which laws can test a program
-# -----------------------------
-
 def Refs.has(ks: List<&2, U32>, +k: U32) -> Bool:
   match ks:
     case Nil{}:
@@ -399,6 +367,67 @@ def Refs.any(ks: List<&2, U32>, +js: List<&2, U32>) -> Bool:
     case Con{k, rest}:
       Bool.or(Refs.has(js, k), Refs.any(rest, js))
 
+# the holes that are laws, and the ones that are programs
+type Parted is Type:
+  Parted{kept: B.Kept, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>}
+
+# the look began a new check, so that a search that stopped can not go on
+def Parted.put(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r:
+    case (q, 0):
+      Parted{B.Kept{q, uses, x, room, top, True{}, B.At.none{}}, laws, Con{k, progs}}
+    case (q, _):
+      Parted{B.Kept{q, uses, x, room, top, True{}, B.At.none{}}, Con{k, laws}, progs}
+
+# the types of the defs ns say what a program is, so a hole whose type names one of them is a law too, whatever it gives
+def Law.is(q: K.Q, +ty: U32, +ns: List<&2, U32>) -> K.Q & U32:
+  K.On(K.Q & U32, Is.law(64n, q, ty, 0), q => +ends =>
+  K.If(K.Q & U32, U32.is_eq(ends, 1), q,
+    q => (q, 1),
+    q => G.Terms.on(K.Q & U32, Refs(256n, q, ty, Nil{}), q => +ks =>
+    (q, Bool.pick(U32, Refs.any(ns, ks), 1, 0)))))
+
+def Law.look(r: C.Found, m: Array<U32>, ns: List<&2, U32>) -> K.Q & U32:
+  match r:
+    case C.Found{s, S.Def{+i, ty, _, _}}:
+      Law.is(B.Q.begin(K.Q{s, m}, Bool.pick(U32, U32.is_zero(i), 0, LOOK())), ty, ns)
+
+# the hole whose search stopped last is a law
+def Parted.at(same: Bool, rest: Sr.Rest, q: K.Q, uses: Array<U32>, x: O.Names, room: U32, top: U32, +n: U32, ns: List<&2, U32>, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match same q:
+    case True{} q:
+      Parted{B.Kept{q, uses, x, room, top, True{}, B.At.on{n, rest}}, Con{k, laws}, progs}
+    case False{} K.Q{s, m}:
+      Parted.put(Law.look(C.Def.of(s, n), m, ns), uses, x, room, top, k, laws, progs)
+
+def Parted.number(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32, at: B.At, ns: List<&2, U32>, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r q at:
+    case (x, +n) q B.At.on{+j, rest}:
+      Parted.at(U32.is_eq(j, n), rest, q, uses, x, room, top, n, ns, k, laws, progs)
+    case (x, n) K.Q{s, m} B.At.none{}:
+      Parted.put(Law.look(C.Def.of(s, n), m, ns), uses, x, room, top, k, laws, progs)
+
+# ks: the last hole first, so that both lists have the order of the question. ns: the numbers of all holes
+def Parted.of(ks: List<&2, List<&2, Word(8n)>>, x: Parted, +ns: List<&2, U32>) -> Parted:
+  match ks x:
+    case Con{+k, rest} Parted{B.Kept{q, uses, x, room, top, True{}, at}, laws, progs}:
+      Parted.of(rest, Parted.number(O.Names.number(x, k), q, uses, room, top, at, ns, k, laws, progs), ns)
+    case _ x:
+      x
+
+def Parted.numbered(r: Numbers, q: K.Q, uses: Array<U32>, room: U32, top: U32, fits: Bool, at: B.At, ks: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r:
+    case Numbers{x, ns}:
+      Parted.of(ks, Parted{B.Kept{q, uses, x, room, top, fits, at}, Nil{}, Nil{}}, ns)
+
+def Parted.start(kept: B.Kept, +ks: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match kept:
+    case B.Kept{q, uses, x, room, top, fits, at}:
+      Parted.numbered(Numbers.of(ks, Numbers{x, Nil{}}), q, uses, room, top, fits, at, ks)
+
+# Which laws can test a program
+# -----------------------------
+
 # whether the type of the law l names the def k, and none of the defs open
 def Law.tests(q: K.Q, +l: U32, +k: U32, +open: List<&2, U32>) -> K.Q & U32:
   K.Type.of(K.Q & U32, q, l, q => +t =>
@@ -409,27 +438,27 @@ def Law.tests(q: K.Q, +l: U32, +k: U32, +open: List<&2, U32>) -> K.Q & U32:
 type Named is Type:
   Named{kept: B.Kept, ls: List<&2, List<&2, Word(8n)>>}
 
-def Named.put(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, at: B.At, l: List<&2, Word(8n)>, ls: List<&2, List<&2, Word(8n)>>) -> Named:
+def Named.put(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, l: List<&2, Word(8n)>, ls: List<&2, List<&2, Word(8n)>>) -> Named:
   match r:
     case (q, 0):
-      Named{B.Kept{q, uses, x, room, top, fits, at}, ls}
+      Named{B.Kept{q, uses, x, room, top, fits, B.At.none{}}, ls}
     case (q, _):
-      Named{B.Kept{q, uses, x, room, top, fits, at}, Con{l, ls}}
+      Named{B.Kept{q, uses, x, room, top, fits, B.At.none{}}, Con{l, ls}}
 
-def Named.law(r: Numbers, q: K.Q, uses: Array<U32>, room: U32, top: U32, fits: Bool, at: B.At, l: List<&2, Word(8n)>, ls: List<&2, List<&2, Word(8n)>>) -> Named:
+def Named.law(r: Numbers, q: K.Q, uses: Array<U32>, room: U32, top: U32, fits: Bool, l: List<&2, Word(8n)>, ls: List<&2, List<&2, Word(8n)>>) -> Named:
   match r:
     case Numbers{x, Con{n, Con{k, open}}}:
-      Named.put(Law.tests(B.Q.begin(q, LOOK()), n, k, open), uses, x, room, top, fits, at, l, ls)
+      Named.put(Law.tests(B.Q.begin(q, LOOK()), n, k, open), uses, x, room, top, fits, l, ls)
     case Numbers{x, _}:
-      Named{B.Kept{q, uses, x, room, top, fits, at}, ls}
+      Named{B.Kept{q, uses, x, room, top, fits, B.At.none{}}, ls}
 
 # the laws of ls that test the program k while the programs open have no body. The last one first
 def Laws.for(ls: List<&2, List<&2, Word(8n)>>, x: Named, +k: List<&2, Word(8n)>, +open: List<&2, List<&2, Word(8n)>>) -> Named:
   match ls x:
     case Nil{} x:
       x
-    case Con{+l, rest} Named{B.Kept{q, uses, x, room, top, fits, at}, out}:
-      Laws.for(rest, Named.law(Numbers.of(List.append(&2, List<&2, Word(8n)>, List.reverse(&2, List<&2, Word(8n)>, open), [k, l]), Numbers{x, Nil{}}), q, uses, room, top, fits, at, l, out), k, open)
+    case Con{+l, rest} Named{B.Kept{q, uses, x, room, top, fits, _}, out}:
+      Laws.for(rest, Named.law(Numbers.of(List.append(&2, List<&2, Word(8n)>, List.reverse(&2, List<&2, Word(8n)>, open), [k, l]), Numbers{x, Nil{}}), q, uses, room, top, fits, l, out), k, open)
 
 # The bodies of one try
 # ---------------------
@@ -578,4 +607,4 @@ def Propose.edit(kept: B.Kept, c: Sl.Change, ds: List<&2, Bk.Def>) -> B.Kept:
 # search goes on where it stopped
 def Propose(kept: B.Kept, ks: List<&2, List<&2, Word(8n)>>, turn: U32) -> B.Kept & List<&2, P.Proposal>:
   +turn = turn
-  Propose.parted(Parted.of(List.reverse(&2, List<&2, Word(8n)>, ks), Parted{kept, Nil{}, Nil{}}), Propose.steps(turn), Turn.tries(turn))
+  Propose.parted(Parted.start(kept, List.reverse(&2, List<&2, Word(8n)>, ks)), Propose.steps(turn), Turn.tries(turn))

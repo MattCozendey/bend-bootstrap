@@ -46,22 +46,6 @@ type Found is Type:
 # Terms
 # -----
 
-def Q.used(q: K.Q) -> K.Q & U32:
-  match q:
-    case K.Q{S.St{rows, heads, mask, weak, +n, g, new, left, w}, m}:
-      (K.Q{S.St{rows, heads, mask, weak, n, g, new, left, w}, m}, n)
-
-def Q.back.ask(r: K.Q & U32) -> K.Q:
-  (q, _) = r
-  K.On(K.Q, K.Q.get(q, K.Reg.ask()), q => +ask =>
-  K.Q.set(q, K.Reg.ask(), U32.inc(ask)))
-
-# only the first n terms stay, and nothing that was known of them: a hole may have another body now
-def Q.back(q: K.Q, n: U32) -> K.Q:
-  match q:
-    case K.Q{S.St{rows, heads, _, weak, _, g, new, left, w}, m}:
-      Q.back.ask(K.Q.of(K.St.forget(S.World.mark(w), rows, heads, weak, n, g, new, left), m))
-
 # the def k gets the type t and the body v
 def Q.put(q: K.Q, k: U32, i: U32, t: U32, v: U32) -> K.Q:
   match q:
@@ -242,8 +226,10 @@ def Next.of(q: K.Q, +w: Want, +open: List<&2, Hole>, +ws: List<&2, M.Due>, +some
         K.If(Next, Bool.not(ok), q,
           q => Next{q, 0, Nil{}},
           q => K.If(Next, none, q,
-            q => M.Dues.on(Next, M.Cases.say(all, q, CASE(), k), q => +ok => _ =>
-            Next{q, Bool.pick(U32, ok, 1, 0), ws}),
+            q => M.Dues.on(Next, M.Cases.say(all, K.Q.set(q, K.Reg.count(), 0), CASE(), k), q => +ok => _ =>
+            K.On(Next, K.Q.get(q, K.Reg.count()), q => +held =>
+            q = Bool.pick(K.Q -> K.Q, ok, q => K.Q.set(q, K.Reg.held(), held), q => q)(q)
+            Next{q, Bool.pick(U32, ok, 1, 0), ws})),
             q => +h = Hole.name(Holes.get(open, Dues.first(ws)))
             Next{q, Bool.pick(U32, U32.is_zero(h), Hole.name(Holes.first(open)), h), ws}))))
 
@@ -292,7 +278,7 @@ def Prog.turn(q: K.Q, +w: Want, +h: Hole, +open: List<&2, Hole>, +fs: List<&2, F
   match w h:
     case Want{+root, _, _, _, +calls, +laws, _, _} Hole{+k, +t, +marks, +call}:
       M.Under.on(Prog, M.Goal.hole(q, t, marks, call), q => +g =>
-      K.On(Prog, Q.used(q), q => +n =>
+      K.On(Prog, K.Q.used(q), q => +n =>
       M.Moves.on(Prog, M.Moves.of(q, g, calls, laws, Bool.or(List.is_empty(&2, Frame, fs), Bool.not(U32.is_zero(call))), root), q => +ms =>
       Prog{q, open, Con{Frame{Hole{k, t, marks, call}, g, ms, n, Holes.less(open, k), next, ws, Moves.free(ms)}, fs}, next, size, skip, tries, bad, ws, True{}})))
 
@@ -306,7 +292,7 @@ def Prog.start(q: K.Q, w: Want, size: U32, skip: U32, tries: U32, bad: U32) -> P
 def Prog.move(q: K.Q, +w: Want, +h: Hole, +g: G.Goal, m: M.Move, +ms: List<&2, M.Move>, +n: U32, +rest: List<&2, Hole>, +fs: List<&2, Frame>, +next: U32, +size: U32, +skip: U32, +tries: U32, +bad: U32, +ws: List<&2, M.Due>, +free: U32) -> Prog:
   match w h:
     case Want{+root, +rt, +i, _, _, _, _, _} Hole{+k, +t, +marks, +call}:
-      M.Made.on(Prog, M.Move.made(Q.back(Q.put(q, k, i, t, 0), n), m, g, root, rt, next), q => +b => +news => +next2 =>
+      M.Made.on(Prog, M.Move.made(K.Q.back(Q.put(q, k, i, t, 0), n), m, g, root, rt, next), q => +b => +news => +next2 =>
       +fs: List<&2, Frame> = Con{Frame{Hole{k, t, marks, call}, g, ms, n, rest, next, ws, free}, fs}
       K.If(Prog, U32.is_zero(b), q,
         q => Prog{q, rest, fs, next, size, skip, U32.inc(tries), bad, ws, True{}},
