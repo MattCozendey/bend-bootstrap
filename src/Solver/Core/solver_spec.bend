@@ -119,9 +119,20 @@ def Part.In(+ds: List<&2, Bk.Def>, +p: V.Part) -> Data:
 def Part.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +p: V.Part) -> Data:
   Part.In(D.Instance.fill(i, world), p)
 
-# each of the names is in a part of the book that the core accepted
-type Held<-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>> is Data:
-  Held{ps: List<&2, V.Part>, os: Every(V.Part, ps, p => Part.In(ds, p)), all: {V.Parts.all(ks, ps) == True{} : Bool}}
+def Known.if(h: Bool, -ds: List<&2, Bk.Def>, -i: Nat) -> Data:
+  match h:
+    case True{}:
+      Known<ds, i>
+    case False{}:
+      Unit
+
+# each of the defs rest, from the index i on, that has a name of ks is known in the book ds
+def KnownsIn(-ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +i: Nat, rest: List<&2, Bk.Def>) -> Data:
+  match rest:
+    case Nil{}:
+      Unit
+    case Con{Bk.Def{k, _, _, _}, more}:
+      And<Known.if(Th.Names.has(ks, k), ds, i), KnownsIn(ds, ks, 1n+i, more)>
 
 # the term names the def k
 def Term.names_it(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
@@ -218,14 +229,14 @@ def Job.over(+asked: List<&2, List<&2, Word(8n)>>, old: V.Part, step: Nat, i: S.
   +p = V.Names.part(asked, x)
   V.Job.with(asked, old, step, p, V.Part.book(p, x), Sl.Instance.open(i))
 
-# The job is the one for the names that it was asked for. What it does not ask for is some of its defs, and was held when
-# the job was made
+# The job is the one for the names that it was asked for. What it does not ask for is some of its defs, and each one was
+# known when the job was made
 def Job.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, j: V.Job) -> Data:
   match j:
     case V.Job{+asked, +p, +old, +step, choices, fit}:
       And<
         {V.Job{asked, p, old, step, choices, fit} == Job.over(asked, old, step, i, x) : V.Job},
-        And<Part.Marked(old), And<{Th.Names.within(Part.ks(old), Part.ks(p)) == True{} : Bool}, Held<D.Instance.fill(i, world), Part.ks(old)>>>>
+        And<Part.Marked(old), And<{Th.Names.within(Part.ks(old), Part.ks(p)) == True{} : Bool}, KnownsIn(D.Instance.fill(i, world), Part.ks(old), 0n, D.Instance.fill(i, world))>>>
 
 # the failure is what the core said of all that the names of the job rest on
 def Failed.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, f: V.Failed) -> Data:
@@ -275,10 +286,10 @@ def Trial.book(x: T.Trial, plain: Bool) -> List<&2, Bk.Def>:
     case T.Trial{_, new, t, +p, _, heads, _}:
       List.append(&2, Bk.Def, Sl.Defs.headed(V.Part.book(p, V.Tried.x(t)), heads, plain), T.Goals.types(new, 1n+T.Names.longest(V.Part.ks(p))))
 
-# The core says 1 of all of these defs but the heads, now or in a part. old: the ones in a part
+# The core says 1 of all of these defs but the heads, now or in an earlier run. old: the ones of earlier runs
 type Whole<-x: T.Trial> is Data:
   Whole{
-    plain: Bool, old: List<&2, List<&2, Word(8n)>>, h: Held<Trial.book(x, plain), old>,
+    plain: Bool, old: List<&2, List<&2, Word(8n)>>, h: KnownsIn(Trial.book(x, plain), old, 0n, Trial.book(x, plain)),
     fs: Founds.in(Trial.book(x, plain), V.Names.left(V.Names.left(Sl.Defs.names(Trial.book(x, plain)), Trial.heads(x)), old), 0n, Trial.book(x, plain))}
 
 def News.defs(new: List<&2, Sh.New>) -> List<&2, Bk.Def>:
