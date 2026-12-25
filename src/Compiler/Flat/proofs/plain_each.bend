@@ -24,7 +24,8 @@ def Same(+bs: List<&2, Fl.Block>) -> Data:
 
 # blocks among which no function goes down an array: nothing is joined, and no walk is looked for
 def closed(+bs: List<&2, Fl.Block>, +e: {Sl.Blocks.are_open(bs) == False{} : Bool}) -> Same(bs):
-  %Equal.sym(Bool, Sl.Blocks.are_open(bs), False{}, e) : {Sl.Blocks.sel(Sl.Open.blocks(_, bs)) == Sl.Blocks.each(bs) : List<&2, Nt.Fun>}
+  %Equal.sym(Bool, Sl.Blocks.are_open(bs), False{}, e) : {Sl.Blocks.sel(Sl.Home.recode(Sl.Open.blocks(_, bs))) == Sl.Blocks.each(bs) : List<&2, Nt.Fun>}
+  %Equal.sym(Bool, Sl.Blocks.are_open(bs), False{}, e) : {Sl.Blocks.sel(Sl.Open.recode(_, bs, Sl.Join.room())) == Sl.Blocks.each(bs) : List<&2, Nt.Fun>}
   %Equal.sym(Bool, Sl.Blocks.are_open(bs), False{}, e) : {Sl.Funs.if(_, bs) == Sl.Blocks.each(bs) : List<&2, Nt.Fun>}
   {==}
 

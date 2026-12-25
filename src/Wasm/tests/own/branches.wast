@@ -82,6 +82,18 @@
         (local.set $x (i32.add (local.get $x) (i32.const 1)))
         (br 1)))
     (local.get $x))
+
+  ;; a loop that gives an i64: br 1 from the if in its body goes back to the
+  ;; loop's start, and the end of the body leaves the loop with the value on top
+  (func (export "loop_i64") (param $n i64) (result i64)
+    (local $x i64)
+    (loop (result i64)
+      (if (i32.eqz (i64.eqz (local.get $n)))
+        (then
+          (local.set $x (i64.add (local.get $x) (local.get $n)))
+          (local.set $n (i64.sub (local.get $n) (i64.const 1)))
+          (br 1)))
+      (local.get $x)))
 )
 
 ;; br 0 in a loop goes back to the loop's start: its body runs exactly n times.
@@ -104,3 +116,9 @@
 (assert_return (invoke "table" (i32.const 1)) (i32.const 1))
 (assert_return (invoke "table" (i32.const 2)) (i32.const 1))
 (assert_return (invoke "table" (i32.const 9)) (i32.const 1))
+
+;; br k with k > 0 to a loop of result i64 runs its body again, with no value;
+;; the loop gives the value that its last run leaves: n + ... + 1.
+(assert_return (invoke "loop_i64" (i64.const 0)) (i64.const 0))
+(assert_return (invoke "loop_i64" (i64.const 1)) (i64.const 1))
+(assert_return (invoke "loop_i64" (i64.const 5)) (i64.const 15))

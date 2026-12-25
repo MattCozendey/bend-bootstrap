@@ -9,6 +9,7 @@ import ../../Compiler/Face/impl.bend as Fc
 import ../../Compiler/Drive/impl.bend as Dr
 import ../../Compiler/Object/impl.bend as Ob
 import ../../Compiler/Link/impl.bend as Lk
+import ../../Compiler/Facts/impl.bend as Fx
 import ../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as Inc
 
@@ -295,7 +296,9 @@ type Engine is Data:
     # for each name, the defs that look at it to see whether they are primitives
     ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>,
     nt: Notes,
-    la: Last}
+    la: Last,
+    # the defs with their types, which only our solver reads
+    ts: Nm.Trie<Bk.Def>}
 
 def Last.none() -> Last:
   Last{Lk.Linked.empty(), Lk.Homes.none(Bd.Seen), 0n, Nil{}, Nil{}, Picked.empty()}
@@ -303,47 +306,52 @@ def Last.none() -> Last:
 # an engine with no defs. rt: the object of the runtime; n: how many defs the
 # optimizer may put in place of calls, in each object
 def Engine.open(rt: Ob.Obj, n: Nat) -> Engine:
-  Engine{rt, Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Notes{False{}, False{}, Nil{}, Nil{}}, Last.none()}
+  Engine{rt, Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}, False{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Notes{False{}, False{}, Nil{}, Nil{}}, Last.none(), Nm.Trie.empty{}}
 
 def Engine.runtime(st: Engine) -> Ob.Obj:
   match st:
-    case Engine{rt, _, _, _, _, _, _, _}:
+    case Engine{rt, _, _, _, _, _, _, _, _}:
       rt
 
 def Engine.defs(st: Engine) -> Nm.Trie<Bk.Def>:
   match st:
-    case Engine{_, ds, _, _, _, _, _, _}:
+    case Engine{_, ds, _, _, _, _, _, _, _}:
       ds
 
 def Engine.known(st: Engine) -> Bd.Known:
   match st:
-    case Engine{_, _, kn, _, _, _, _, _}:
+    case Engine{_, _, kn, _, _, _, _, _, _}:
       kn
 
 def Engine.entries(st: Engine) -> Nm.Trie<Entry>:
   match st:
-    case Engine{_, _, _, es, _, _, _, _}:
+    case Engine{_, _, _, es, _, _, _, _, _}:
       es
 
 def Engine.users(st: Engine) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   match st:
-    case Engine{_, _, _, _, us, _, _, _}:
+    case Engine{_, _, _, _, us, _, _, _, _}:
       us
 
 def Engine.lookers(st: Engine) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   match st:
-    case Engine{_, _, _, _, _, ws, _, _}:
+    case Engine{_, _, _, _, _, ws, _, _, _}:
       ws
 
 def Engine.notes(st: Engine) -> Notes:
   match st:
-    case Engine{_, _, _, _, _, _, nt, _}:
+    case Engine{_, _, _, _, _, _, nt, _, _}:
       nt
 
 def Engine.last(st: Engine) -> Last:
   match st:
-    case Engine{_, _, _, _, _, _, _, la}:
+    case Engine{_, _, _, _, _, _, _, la, _}:
       la
+
+def Engine.types(st: Engine) -> Nm.Trie<Bk.Def>:
+  match st:
+    case Engine{_, _, _, _, _, _, _, _, ts}:
+      ts
 
 def Notes.plain(nt: Notes) -> Bool:
   match nt:
@@ -682,24 +690,41 @@ def Last.changed(js: List<&2, List<&2, Word(8n)>>, la: Last) -> Last:
     case Last{l, hs, k, ss, os, ch}:
       Last{l, hs, k, ss, os, Picked.adds(js, ch)}
 
-def Engine.renew(+js: List<&2, List<&2, Word(8n)>>, +r: Ifaces, +st: Engine, +ds: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>) -> Engine:
+# whether each of the names js has the same def in t and u, with its type
+def Types.same(js: List<&2, List<&2, Word(8n)>>, +t: Nm.Trie<Bk.Def>, +u: Nm.Trie<Bk.Def>) -> Bool:
+  match js:
+    case Nil{}:
+      True{}
+    case Con{+k, rest}:
+      Def.same(Nm.Trie.get(Bk.Def, k, t), Nm.Trie.get(Bk.Def, k, u)) && Types.same(rest, t, u)
+
+# whether our solver finds the defs ts. fd: what it said of the defs before; the same defs are
+# not asked again
+def Types.found(same: Bool, fd: Bool, ts: Nm.Trie<Bk.Def>) -> Bool:
+  match same:
+    case True{}:
+      fd
+    case False{}:
+      Fx.Trie.found(ts)
+
+def Engine.renew(+js: List<&2, List<&2, Word(8n)>>, +r: Ifaces, +st: Engine, +ds: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>, ts: Nm.Trie<Bk.Def>, fd: Bool) -> Engine:
   +es = Engine.entries(st)
   +us = Engine.users(st)
   +cs = Ifaces.changed(r)
   +ks = Picked.names(Users.all(cs, us, Picked.empty()))
-  Engine{Engine.runtime(st), ds, Bd.Known{Bd.Known.fuel(Engine.known(st)), sg, Ifaces.trie(r)},
+  Engine{Engine.runtime(st), ds, Bd.Known{Bd.Known.fuel(Engine.known(st)), sg, Ifaces.trie(r), fd},
     Entries.renew(js, ds, Entries.drop(Names.dropped(Engine.is_wide(st), ks, cs, es), es)),
     Users.renew(js, ds, es, us),
-    Lookers.adds(js, ds, Engine.lookers(st)), Engine.notes(st), Last.changed(ks, Last.changed(js, Engine.last(st)))}
+    Lookers.adds(js, ds, Engine.lookers(st)), Engine.notes(st), Last.changed(ks, Last.changed(js, Engine.last(st))), ts}
 
-def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Engine:
-  Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg)
+def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, ts: Nm.Trie<Bk.Def>, fd: Bool) -> Engine:
+  Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg, ts, fd)
 
-# st with the defs ds, whose signatures are sg. js: the names that may have
-# another def than before, all of them
-def Engine.move(js: List<&2, List<&2, Word(8n)>>, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Engine:
+# st with the defs ds, whose signatures are sg; ts: these defs with their types. js: the names
+# that may have another def than before, all of them
+def Engine.move(+js: List<&2, List<&2, Word(8n)>>, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ts: Nm.Trie<Bk.Def>) -> Engine:
   +r = Diff.of(js, Engine.defs(st), Bd.Known.sigs(Engine.known(st)), ds, sg, Diff{Picked.empty(), Picked.empty()})
-  Engine.move.of(Engine.again(r, st), Diff.sigs(r), st, ds, sg)
+  Engine.move.of(Engine.again(r, st), Diff.sigs(r), st, ds, sg, ts, Types.found(Types.same(js, Engine.types(st), ts), Bd.Known.found(Engine.known(st)), ts))
 
 # Edits
 # -----
@@ -713,6 +738,16 @@ def Defs.edit(es: List<&2, Inc.DefDelta>, +ds: Nm.Trie<Bk.Def>) -> Nm.Trie<Bk.De
       Defs.edit(rest, Nm.Trie.set(Bk.Def, Bd.Def.name(d), Some{Bd.Def.core(d)}, ds))
     case Con{Inc.DefDelta.remove{k}, rest}:
       Defs.edit(rest, Nm.Trie.set(Bk.Def, k, None{}, ds))
+
+# the defs ts after the edits es, with their types
+def Types.edit(es: List<&2, Inc.DefDelta>, +ts: Nm.Trie<Bk.Def>) -> Nm.Trie<Bk.Def>:
+  match es:
+    case Nil{}:
+      ts
+    case Con{Inc.DefDelta.upsert{+d}, rest}:
+      Types.edit(rest, Nm.Trie.set(Bk.Def, Bd.Def.name(d), Some{d}, ts))
+    case Con{Inc.DefDelta.remove{k}, rest}:
+      Types.edit(rest, Nm.Trie.set(Bk.Def, k, None{}, ts))
 
 def Edits.names(es: List<&2, Inc.DefDelta>) -> List<&2, List<&2, Word(8n)>>:
   match es:
@@ -738,12 +773,12 @@ def Sigs.redo(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Tr
     case Con{+k, rest}:
       Sigs.redo(rest, ds, Nm.Trie.set(Nv.Sig, k, Sig.of(Nm.Trie.get(Bk.Def, k, ds)), sg))
 
-def Engine.edit.of(+js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +st: Engine) -> Engine:
-  Engine.move(js, st, ds, Sigs.redo(js, ds, Bd.Known.sigs(Engine.known(st))))
+def Engine.edit.of(+js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +st: Engine, ts: Nm.Trie<Bk.Def>) -> Engine:
+  Engine.move(js, st, ds, Sigs.redo(js, ds, Bd.Known.sigs(Engine.known(st))), ts)
 
 # st after the edits es
 def Engine.edit(+es: List<&2, Inc.DefDelta>, +st: Engine) -> Engine:
-  Engine.edit.of(Edits.names(es), Defs.edit(es, Engine.defs(st)), st)
+  Engine.edit.of(Edits.names(es), Defs.edit(es, Engine.defs(st)), st, Types.edit(es, Engine.types(st)))
 
 # the names of the defs ds, then js
 def Defs.names(ds: List<&2, Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
@@ -763,7 +798,7 @@ def Trie.names(-V: Data, t: Nm.Trie<V>, js: List<&2, List<&2, Word(8n)>>) -> Lis
 
 # st with the defs of the book ds, and no others
 def Engine.load(+ds: List<&2, Bk.Def>, +st: Engine) -> Engine:
-  Engine.move(Defs.names(ds, Trie.names(Bk.Def, Engine.defs(st), Nil{})), st, Bd.Defs.of(ds), Nv.Sigs.of(ds))
+  Engine.move(Defs.names(ds, Trie.names(Bk.Def, Engine.defs(st), Nil{})), st, Bd.Defs.of(ds), Nv.Sigs.of(ds), Fx.Defs.of(ds))
 
 # Results
 # -------
@@ -781,7 +816,7 @@ def Engine.keep.of(+new: Picked, wide: Bool, o: Bd.Out, +s: Nt.Side, +k: List<&2
   Engine{Engine.runtime(st), Engine.defs(st), Engine.known(st),
     Nm.Trie.set(Entry, k, Some{Entry.with(Maybe.default(&2, Entry, e, Entry.empty(Nil{})), s, o, Picked.names(new))}, Engine.entries(st)),
     Users.move(Picked.of(Entry.names(e)), new, k, Engine.users(st)),
-    Engine.lookers(st), Notes.made(Engine.notes(st), wide, Nt.Home.def{s, k}), Engine.last(st)}
+    Engine.lookers(st), Notes.made(Engine.notes(st), wide, Nt.Home.def{s, k}), Engine.last(st), Engine.types(st)}
 
 def Homes.names(hs: List<&2, Nt.Home>, r: Picked) -> Picked:
   match hs:
@@ -1417,8 +1452,8 @@ def Last.changes(la: Last) -> Picked:
 
 def Engine.with(st: Engine, la: Last) -> Engine:
   match st:
-    case Engine{rt, ds, kn, es, us, ws, nt, _}:
-      Engine{rt, ds, kn, es, us, ws, nt, la}
+    case Engine{rt, ds, kn, es, us, ws, nt, _, ts}:
+      Engine{rt, ds, kn, es, us, ws, nt, la, ts}
 
 # the engine st after the step s to a program with the homes hs, the next rank k and the
 # start ss. os: the homes that name hidden functions of others
@@ -1490,8 +1525,8 @@ def Notes.end(nt: Notes, pl: Bool) -> Notes:
 # the engine at the end of a compile
 def Engine.linked(st: Engine, pl: Bool) -> Engine:
   match st:
-    case Engine{rt, ds, kn, es, us, ws, nt, la}:
-      Engine{rt, ds, kn, es, us, ws, Notes.end(nt, pl), la}
+    case Engine{rt, ds, kn, es, us, ws, nt, la, ts}:
+      Engine{rt, ds, kn, es, us, ws, Notes.end(nt, pl), la, ts}
 
 # all that the host needs for the program of the step s, which starts from nothing
 def Step.whole(+s: Lk.Step) -> List<&2, Lk.Patch>:

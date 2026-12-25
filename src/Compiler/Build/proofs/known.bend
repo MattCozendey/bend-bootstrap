@@ -29,20 +29,21 @@ def iface.same(+d: Bk.Def, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, +t: Nm.Trie
   %p : {Bd.Def.iface(f, t, d) == Bd.Iface.of(Fc.Def.info(d, x => Nv.Def.code(f, d), _), d) : Bd.Iface}
   {==}
 
-# FACT: the same for an object. a, b: two maps with the Iface of the defs
-def out.same(+s: Nt.Side, +n: Nat, +d: Bk.Def, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, +a: Nm.Trie<Bd.Iface>, +b: Nm.Trie<Bd.Iface>, h: K.Same(Nv.Sig, Bd.Def.names(d), f, g),
+# FACT: the same for an object. a, b: two maps with the Iface of the defs. What our solver
+# found (fd, gd) changes no code
+def out.same(+s: Nt.Side, +n: Nat, +d: Bk.Def, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, +a: Nm.Trie<Bd.Iface>, +b: Nm.Trie<Bd.Iface>, +fd: Bool, +gd: Bool, h: K.Same(Nv.Sig, Bd.Def.names(d), f, g),
   e: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), a)), a, b), i: {Nm.Trie.get(Bd.Iface, Bd.Def.name(d), a) == Nm.Trie.get(Bd.Iface, Bd.Def.name(d), b) : Maybe<&2, Bd.Iface>}) ->
-  {Bd.Known.out(Bd.Known{n, f, a}, s, d) == Bd.Known.out(Bd.Known{n, g, b}, s, d) : Bd.Out}:
+  {Bd.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bd.Known.out(Bd.Known{n, g, b, gd}, s, d) : Bd.Out}:
   %Co.code.same(d, f, g, h) :
-    {Bd.Known.out(Bd.Known{n, f, a}, s, d) == Bd.Out.of(Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), b)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), b)), _), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), b))) : Bd.Out}
+    {Bd.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bd.Out.of(Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), b)), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), b)), _), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), b))) : Bd.Out}
   %i :
-    {Bd.Known.out(Bd.Known{n, f, a}, s, d) == Bd.Out.of(Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), b)), Bd.Iface.info(_), Nv.Def.code(f, d)), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), b))) : Bd.Out}
+    {Bd.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bd.Out.of(Bd.Side.opt(s, n, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), b)), Bd.Iface.info(_), Nv.Def.code(f, d)), Bd.Scope.names(Bd.Scope.of(Bd.Def.names(d), b))) : Bd.Out}
   %Sc.of.same(Bd.Def.names(d), a, b, e) :
-    {Bd.Known.out(Bd.Known{n, f, a}, s, d) == Bd.Out.of(Bd.Side.opt(s, n, Bd.Scope.infos(_), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), a)), Nv.Def.code(f, d)), Bd.Scope.names(_)) : Bd.Out}
+    {Bd.Known.out(Bd.Known{n, f, a, fd}, s, d) == Bd.Out.of(Bd.Side.opt(s, n, Bd.Scope.infos(_), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), a)), Nv.Def.code(f, d)), Bd.Scope.names(_)) : Bd.Out}
   {==}
 
 # the functions that start a program come from the def main in the same way
-def start.same(+n: Nat, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, +a: Nm.Trie<Bd.Iface>, +b: Nm.Trie<Bd.Iface>, h: {Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), f) == Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), g) : Maybe<&2, Nv.Sig>}) -> {Bd.Start.funs(Bd.Known{n, f, a}) == Bd.Start.funs(Bd.Known{n, g, b}) : List<&2, Nt.Fun>}:
+def start.same(+n: Nat, +f: Nm.Trie<Nv.Sig>, +g: Nm.Trie<Nv.Sig>, +a: Nm.Trie<Bd.Iface>, +b: Nm.Trie<Bd.Iface>, +fd: Bool, +gd: Bool, h: {Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), f) == Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), g) : Maybe<&2, Nv.Sig>}) -> {Bd.Start.funs(Bd.Known{n, f, a, fd}) == Bd.Start.funs(Bd.Known{n, g, b, gd}) : List<&2, Nt.Fun>}:
   %Co.start.same(Pg.Program.name.main(), f, g, h) :
-    {Bd.Start.funs(Bd.Known{n, f, a}) == Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), Nm.Trie.empty{}, _)) : List<&2, Nt.Fun>}
+    {Bd.Start.funs(Bd.Known{n, f, a, fd}) == Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), Nm.Trie.empty{}, _)) : List<&2, Nt.Fun>}
   {==}

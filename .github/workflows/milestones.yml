@@ -1,12 +1,21 @@
 # The checks of src/milestones.ts, the type check, and the promised statements
 # (src/statements.txt), on each pull request, with the tools that the repo pins: Lean by
 # lean-toolchain, bun by package.json, and OCaml, dune and menhir by src/Wasm/tests/spec.ts.
-# A merge starts no run of its own: the pull request's run has checked the same tree.
+# A pull request reads only its own caches and main's, so a merge also starts a run: what it keeps
+# (the Lean build, and the records of the WASM tests, src/milestones.ts) is where the first run of
+# the next pull request starts.
 
 name: milestones
 
 on:
   pull_request:
+  push:
+    branches: [main]
+
+# a push to a pull request stops the run of the commit that it replaces
+concurrency:
+  group: milestones-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   milestones:
@@ -24,8 +33,8 @@ jobs:
 
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            | sh -s -- -y --default-toolchain none
+          curl -sSfL --retry 5 -o "$RUNNER_TEMP/elan-init.sh" https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - uses: ocaml/setup-ocaml@v3
@@ -36,11 +45,19 @@ jobs:
         run: opam install --yes dune.3.24.2 menhir.20260209
 
       - name: Restore the Lean build
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: .lake
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
+
+      # a record's name is the hash of all that its script's run reads, so an old one is never wrong
+      - name: Restore the records of the WASM tests
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/work/kept
+          key: wasm-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: wasm-
 
       - name: Type check
         run: bun install --frozen-lockfile && bun run typecheck
@@ -49,7 +66,7 @@ jobs:
       # not changed or deleted
       - name: Statements
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           lake lean src/Joining/scripts/Statements.lean
           if git cat-file -e "$BASE:src/statements.txt" 2>/dev/null; then
@@ -66,3 +83,18 @@ jobs:
       - name: Milestones
         if: ${{ !cancelled() }}
         run: opam exec -- bun src/milestones.ts "$RUNNER_TEMP/work"
+
+      # also after a failure or a stop: the next run goes on from what this one did
+      - name: Save the records of the WASM tests
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/work/kept
+          key: wasm-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save the Lean build
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
