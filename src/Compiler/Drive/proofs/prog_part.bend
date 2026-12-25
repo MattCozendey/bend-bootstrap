@@ -107,7 +107,7 @@ def same.takes(+a: List<&2, Bool>, -b: List<&2, Bool>, e: {a == b : List<&2, Boo
 
 def info.takes(i: Fc.Info, -n: Nat, h: R.True(Nat.is_eq(List.length(&2, Bool, Dr.Info.ds(i)), n))) -> R.True(Pl.Info.takes(Some{i}, n)):
   match i:
-    case Fc.Info{_, _, _, _}:
+    case Fc.Info{_, _, _, _, _}:
       h
 
 # the blocks for the value know the def itself
