@@ -417,14 +417,15 @@ def Core.ask(c: Core, r: Num) -> Reply:
 type Reads is Type:
   Reads{log: Array<U32>, defs: Array<S.Def>, r: List<&2, Word(8n)>}
 
-# key: the number of a name, and whether its body was asked for. open: the check unfolded opaque defs too
+# Twice the index of the def, and 1 more when its body was read. 2 ^ 31 more when the check asked for the body, and the
+# def is opaque. key: the number of a name, and whether its body was asked for. open: the check unfolded opaque defs too
 def Read.of(+key: U32, x: S.Def, +count: U32, open: Bool) -> U32:
   match x:
     case S.Def{+i, _, _, f}:
       Bool.pick(U32, U32.is_zero(i), 4294967295,
         U32.or(
           U32.shln(U32.sub(U32.sub(count, 1), U32.sub(R.DEFS(), i)), 1n),
-          Bool.pick(U32, Bool.or(open, U32.is_zero(U32.and(f, 1))), U32.and(key, 1), 0)))
+          Bool.pick(U32, Bool.or(open, U32.is_zero(U32.and(f, 1))), U32.and(key, 1), U32.shln(U32.and(key, 1), 31n))))
 
 def Reads.def(r: Array<S.Def> & S.Def, log: Array<U32>, key: U32, count: U32, open: Bool, rest: List<&2, Word(8n)>) -> Reads:
   (defs, x) = r

@@ -243,20 +243,17 @@ def left_join(+i: S.Instance, +all: Fi.Choices(), +new: Fi.News()) -> Pl.In(Left
   join_in(l, Sh.News.names(new), Pl.Join(Sl.Instance.open(i), Sh.News.names(new)), Pl.in_two(l, Sl.Instance.open(i), Pl.Join(Sl.Instance.open(i), Sh.News.names(new)), left_in(Sl.Instance.open(i), Sh.Choices.names(all)), Pl.in_l(Sl.Instance.open(i), Sh.News.names(new))),
     Pl.in_r(Sl.Instance.open(i), Sh.News.names(new)))
 
-def N(+c: Fi.Names()) -> Nat:
-  1n+T.Names.longest(c)
-
 # what the core gets
 def Tb(+i: S.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool) -> Fi.Defs():
-  Pl.Book(Dw(i, w, all, new), Cs(x0, all, new, ks), Heads(i, all, new, Cs(x0, all, new, ks)), plain, new, N(Cs(x0, all, new, ks)))
+  Pl.Book(Dw(i, w, all, new), Cs(x0, all, new, ks), Heads(i, all, new, Cs(x0, all, new, ks)), plain)
 
 def try_ok(+i: S.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +b: Base<i, w, x0, all, new>) ->
-  Pl.Try<Filled(i, w), all, new, Sl.Instance.open(i), Cs(x0, all, new, ks), Heads(i, all, new, Cs(x0, all, new, ks)), N(Cs(x0, all, new, ks))>:
+  Pl.Try<Filled(i, w), all, new, Sl.Instance.open(i), Cs(x0, all, new, ks), Heads(i, all, new, Cs(x0, all, new, ks))>:
   match b:
     case Base{en, sf, ha, hw, hp, hn}:
       +c = Cs(x0, all, new, ks)
       Pl.Try{ha, (%Equal.sym(Fi.Names(), Sl.Defs.names(Filled(i, w)), Own(i), Fd.names_fill(i, w)) : Pl.Apart(Sh.News.names(new), _); hn), Pt.closed(X1(x0, all, new), Dw(i, w, all, new), Shelf.now(i, w, x0, all, new, b), Asked(ks, new)),
-        in_within(Left(i, all, new), V.Part.of(c), Pl.Join(Sl.Instance.open(i), Sh.News.names(new)), left_join(i, all, new)), K.le.lt(T.Names.longest(c), N(c), K.le.refl(N(c)))}
+        in_within(Left(i, all, new), V.Part.of(c), Pl.Join(Sl.Instance.open(i), Sh.News.names(new)), left_join(i, all, new))}
 
 # What was accepted before
 # ------------------------
@@ -330,11 +327,11 @@ def parts_now(+i: S.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(),
 def Tried(+i: S.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: List<&2, V.Part>, +plain: Bool, +step: Nat, h: V.Heard) -> Data:
   Rn.Heard.Ok(Tb(i, w, x0, all, new, ks, plain), V.Marks.of(Sp.Part.ks(Known(i, ps, Cs(x0, all, new, ks), step))), h)
 
-def Whole.In(+i: S.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names()) -> Data:
-  Sp.Whole<T.Trial.with(all, new, Sl.Instance.open(i), V.Tried{w, x0, Nil{}, Nm.Trie.empty{}, Nil{}, Nil{}, Nm.Trie.empty{}}, ks, 0n)>
+def Whole.In(+i: S.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool) -> Data:
+  Sp.Whole<T.Trial.with(all, new, Sl.Instance.open(i), V.Tried{w, x0, Nil{}, Nm.Trie.empty{}, Nil{}, Nil{}, Nm.Trie.empty{}}, ks, 0n), plain>
 
 def whole(+i: S.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: List<&2, V.Part>, +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +b: Base<i, w, x0, all, new>, +hp: Pl.Parts.In(Filled(i, w), ps),
-  h: Tried(i, w, x0, all, new, ks, ps, plain, step, V.Heard{why, True{}}), +hn: Is(T.Whys.none(T.Whys.out(why, Heads(i, all, new, Cs(x0, all, new, ks)))))) -> Whole.In(i, w, x0, all, new, ks):
+  h: Tried(i, w, x0, all, new, ks, ps, plain, step, V.Heard{why, True{}}), +hn: Is(T.Whys.none(T.Whys.out(why, Heads(i, all, new, Cs(x0, all, new, ks)))))) -> Whole.In(i, w, x0, all, new, ks, plain):
   match h:
     case Rn.Heard.Of{_, +js}:
       +c = Cs(x0, all, new, ks)
@@ -345,11 +342,11 @@ def whole(+i: S.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(), +ne
       +tb = Tb(i, w, x0, all, new, ks, plain)
       +open = Sl.Instance.open(i)
       %Equal.sym(V.Part, Pt.P(x1, Asked(ks, new)), V.Part.of(c), Pt.part_is(x1, Dw(i, w, all, new), sf, Asked(ks, new))) :
-        Sp.Whole<T.Trial{all, new, V.Tried{V.World.with(open, w, all), x1, Nil{}, Nm.Trie.empty{}, Nil{}, Nil{}, Nm.Trie.empty{}}, _, V.Part.known(0n, Nil{}, Nm.Trie.empty{}, _), T.Names.in(Left(i, all, new), _), 0n}>
-      Sp.Whole{plain, z,
+        Sp.Whole<T.Trial{all, new, V.Tried{V.World.with(open, w, all), x1, Nil{}, Nm.Trie.empty{}, Nil{}, Nil{}, Nm.Trie.empty{}}, _, V.Part.known(0n, Nil{}, Nm.Trie.empty{}, _), T.Names.in(Left(i, all, new), _), 0n}, plain>
+      Sp.Whole{z,
         (%Equal.sym(Fi.Defs(), Sh.Shelf.take(x1, c, V.Marks.of(c)), D.Defs.keep(Dw(i, w, all, new), c), Sf.take(x1, Dw(i, w, all, new), sf, c)) :
-            Sp.KnownsIn(List.append(&2, Bk.Def, Sl.Defs.headed(_, hs, plain), T.Goals.types(new, N(c))), z, 0n, List.append(&2, Bk.Def, Sl.Defs.headed(_, hs, plain), T.Goals.types(new, N(c))))
-          Pl.old_known(Filled(i, w), all, new, ps, open, c, hs, plain, N(c), try_ok(i, w, x0, all, new, ks, b), hp)),
+            Sp.KnownsIn(Sl.Defs.headed(_, hs, plain), z, 0n, Sl.Defs.headed(_, hs, plain))
+          Pl.old_known(Filled(i, w), all, new, ps, open, c, hs, plain, try_ok(i, w, x0, all, new, ks, b), hp)),
         (%Equal.sym(Fi.Defs(), Sh.Shelf.take(x1, c, V.Marks.of(c)), D.Defs.keep(Dw(i, w, all, new), c), Sf.take(x1, Dw(i, w, all, new), sf, c)) :
-            Sp.Founds.in(List.append(&2, Bk.Def, Sl.Defs.headed(_, hs, plain), T.Goals.types(new, N(c))), V.Names.left(V.Names.left(Sl.Defs.names(List.append(&2, Bk.Def, Sl.Defs.headed(_, hs, plain), T.Goals.types(new, N(c)))), hs), z), 0n, List.append(&2, Bk.Def, Sl.Defs.headed(_, hs, plain), T.Goals.types(new, N(c))))
+            Sp.Founds.in(Sl.Defs.headed(_, hs, plain), V.Names.left(V.Names.left(Sl.Defs.names(Sl.Defs.headed(_, hs, plain)), hs), z), 0n, Sl.Defs.headed(_, hs, plain))
           founds(tb, tb, Sp.Part.ks(Known(i, ps, c, step)), why, hs, z, Sl.Defs.names(tb), 0n, Pa.drop_zero(tb), old_in(step, i, w, all, new, ps, c, Pt.known(x1, Dw(i, w, all, new), sf, Asked(ks, new)), parts_now(i, w, x0, all, new, ps, b, hp)), hn, js))}

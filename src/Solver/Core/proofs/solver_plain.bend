@@ -555,13 +555,13 @@ def Old(+ds: Fi.Defs(), +ps: List<&2, V.Part>, +open: Fi.Names(), +c: Fi.Names()
   Z(Sl.Defs.names(ds), U(T.Parts.plain(ps, open)), c)
 
 # what the core gets for the try
-def Book(+dw: Fi.Defs(), +c: Fi.Names(), +heads: Fi.Names(), +plain: Bool, +new: Fi.News(), +n: Nat) -> Fi.Defs():
-  List.append(&2, Bk.Def, Sl.Defs.headed(D.Defs.keep(dw, c), heads, plain), T.Goals.types(new, n))
+def Book(+dw: Fi.Defs(), +c: Fi.Names(), +heads: Fi.Names(), +plain: Bool) -> Fi.Defs():
+  Sl.Defs.headed(D.Defs.keep(dw, c), heads, plain)
 
-type Try<-ds: Fi.Defs(), -cs: Fi.Choices(), -new: Fi.News(), -open: Fi.Names(), -c: Fi.Names(), -heads: Fi.Names(), -n: Nat> is Data:
+type Try<-ds: Fi.Defs(), -cs: Fi.Choices(), -new: Fi.News(), -open: Fi.Names(), -c: Fi.Names(), -heads: Fi.Names()> is Data:
   Try{
     hc: In(Sh.Choices.names(cs), open), hn: Apart(Sh.News.names(new), Sl.Defs.names(ds)), hk: Clo(D.Defs.keep(Sh.Defs.with(ds, cs, new), c), c, Sl.Defs.names(Sh.Defs.with(ds, cs, new))),
-    hh: In(heads, Join(open, Sh.News.names(new))), hl: {Nat.is_lt(T.Names.longest(c), n) == True{} : Bool}}
+    hh: In(heads, Join(open, Sh.News.names(new)))}
 
 def old_news(+ds: Fi.Defs(), +new: Fi.News(), +ps: List<&2, V.Part>, +open: Fi.Names(), +c: Fi.Names(), hn: Apart(Sh.News.names(new), Sl.Defs.names(ds))) -> Apart(Sh.News.names(new), Old(ds, ps, open, c)):
   apart_more(Sh.News.names(new), Old(ds, ps, open, c), Sl.Defs.names(ds), z_names(Sl.Defs.names(ds), U(T.Parts.plain(ps, open)), c), hn)
@@ -592,27 +592,24 @@ def old_piece(+ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +ps: List<&2, 
   +kn = Pk.less(d0, d0, u, z, 0n, z_u(Sl.Defs.names(ds), u, c), u_known(T.Parts.plain(ps, open), d0, hp))
   Pk.piece(d0, z, Cr.closed(d0, d0, z, 0n, z, Pb.within_self(z), Pa.drop_zero(d0), facts_old(d0, d0, z, z, 0n, kn), old_rests(ds, cs, new, ps, open, c, hn, hk, u_closed(T.Parts.plain(ps, open), d0, hp))), kn)
 
-def old_bare(+ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +ps: List<&2, V.Part>, +open: Fi.Names(), +c: Fi.Names(), +heads: Fi.Names(), +plain: Bool, +n: Nat, h: Try<ds, cs, new, open, c, heads, n>, hu: Apart(U(T.Parts.plain(ps, open)), open)) ->
-  {Fl.Bare(D.Defs.keep(Sh.Defs.with(ds, cs, Nil{}), Old(ds, ps, open, c))) == Fl.Bare(D.Defs.keep(Book(Sh.Defs.with(ds, cs, new), c, heads, plain, new, n), Old(ds, ps, open, c))) : Fi.Defs()}:
+def old_bare(+ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +ps: List<&2, V.Part>, +open: Fi.Names(), +c: Fi.Names(), +heads: Fi.Names(), +plain: Bool, h: Try<ds, cs, new, open, c, heads>, hu: Apart(U(T.Parts.plain(ps, open)), open)) ->
+  {Fl.Bare(D.Defs.keep(Sh.Defs.with(ds, cs, Nil{}), Old(ds, ps, open, c))) == Fl.Bare(D.Defs.keep(Book(Sh.Defs.with(ds, cs, new), c, heads, plain), Old(ds, ps, open, c))) : Fi.Defs()}:
   match h:
-    case Try{+hc, +hn, +hk, +hh, +hl}:
+    case Try{+hc, +hn, +hk, +hh}:
       +z = Old(ds, ps, open, c)
       +u = U(T.Parts.plain(ps, open))
       +dw = Sh.Defs.with(ds, cs, new)
       +d0 = Sh.Defs.with(ds, cs, Nil{})
       +hd = Sl.Defs.headed(D.Defs.keep(dw, c), heads, plain)
-      %Equal.sym(Fi.Defs(), D.Defs.keep(Book(dw, c, heads, plain, new, n), z), List.append(&2, Bk.Def, D.Defs.keep(hd, z), D.Defs.keep(T.Goals.types(new, n), z)), Fl.keep_app(hd, T.Goals.types(new, n), z)) : {Fl.Bare(D.Defs.keep(d0, z)) == Fl.Bare(_) : Fi.Defs()}
-      %Equal.sym(Fi.Defs(), D.Defs.keep(T.Goals.types(new, n), z), Nil{}, Fl.types_out(new, n, c, z, z_c(Sl.Defs.names(ds), u, c), hl)) : {Fl.Bare(D.Defs.keep(d0, z)) == Fl.Bare(List.append(&2, Bk.Def, D.Defs.keep(hd, z), _)) : Fi.Defs()}
-      %Equal.sym(Fi.Defs(), List.append(&2, Bk.Def, D.Defs.keep(hd, z), Nil{}), D.Defs.keep(hd, z), Fl.app_nil(D.Defs.keep(hd, z))) : {Fl.Bare(D.Defs.keep(d0, z)) == Fl.Bare(_) : Fi.Defs()}
       %old_same(ds, cs, new, ps, open, c, hn) : {Fl.Bare(_) == Fl.Bare(D.Defs.keep(hd, z)) : Fi.Defs()}
       Fl.keep_headed(D.Defs.keep(dw, c), heads, plain, z, apart_more(z, heads, Join(open, Sh.News.names(new)), hh,
         apart_join(z, open, Sh.News.names(new), apart_less(z, u, open, z_u(Sl.Defs.names(ds), u, c), hu), flip(Sh.News.names(new), z, old_news(ds, new, ps, open, c, hn)))))
 
 # Each of these names is known in the book of the try
-def old_known(+ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +ps: List<&2, V.Part>, +open: Fi.Names(), +c: Fi.Names(), +heads: Fi.Names(), +plain: Bool, +n: Nat, +h: Try<ds, cs, new, open, c, heads, n>, +hp: Parts.In(ds, ps)) ->
-  Sp.KnownsIn(Book(Sh.Defs.with(ds, cs, new), c, heads, plain, new, n), Old(ds, ps, open, c), 0n, Book(Sh.Defs.with(ds, cs, new), c, heads, plain, new, n)):
+def old_known(+ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +ps: List<&2, V.Part>, +open: Fi.Names(), +c: Fi.Names(), +heads: Fi.Names(), +plain: Bool, +h: Try<ds, cs, new, open, c, heads>, +hp: Parts.In(ds, ps)) ->
+  Sp.KnownsIn(Book(Sh.Defs.with(ds, cs, new), c, heads, plain), Old(ds, ps, open, c), 0n, Book(Sh.Defs.with(ds, cs, new), c, heads, plain)):
   match h:
-    case Try{+hc, +hn, +hk, +hh, +hl}:
+    case Try{+hc, +hn, +hk, +hh}:
       +z = Old(ds, ps, open, c)
-      +b = Book(Sh.Defs.with(ds, cs, new), c, heads, plain, new, n)
-      Pk.knowns(b, z, Fl.piece(D.Defs.keep(Sh.Defs.with(ds, cs, Nil{}), z), D.Defs.keep(b, z), z, old_bare(ds, cs, new, ps, open, c, heads, plain, n, Try{hc, hn, hk, hh, hl}, u_plain(ps, ds, open, hp)), old_piece(ds, cs, new, ps, open, c, hc, hn, hk, hp)))
+      +b = Book(Sh.Defs.with(ds, cs, new), c, heads, plain)
+      Pk.knowns(b, z, Fl.piece(D.Defs.keep(Sh.Defs.with(ds, cs, Nil{}), z), D.Defs.keep(b, z), z, old_bare(ds, cs, new, ps, open, c, heads, plain, Try{hc, hn, hk, hh}, u_plain(ps, ds, open, hp)), old_piece(ds, cs, new, ps, open, c, hc, hn, hk, hp)))

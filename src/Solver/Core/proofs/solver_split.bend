@@ -39,10 +39,6 @@ def No(b: Bool) -> Data:
 def same_refl(+ks: Names()) -> Is(V.Names.same(ks, ks)):
   Br.names_same(ks)
 
-def drop_same(+u: V.Turn, -ts: Turns(), -ks: Names(), h: Is(V.Names.same(T.Turn.ks(u), ks))) -> {T.Turns.drop(Con{u, ts}, ks) == T.Turns.drop(ts, ks) : Turns()}:
-  %Equal.sym(Bool, V.Names.same(T.Turn.ks(u), ks), True{}, h) : {T.Turns.drop.if(_, u, T.Turns.drop(ts, ks)) == T.Turns.drop(ts, ks) : Turns()}
-  {==}
-
 def twice_if(b: Bool, +u: V.Turn, +ts: Turns(), +ks: Names(), e: {V.Names.same(T.Turn.ks(u), ks) == b : Bool}, ih: {T.Turns.drop(T.Turns.drop(ts, ks), ks) == T.Turns.drop(ts, ks) : Turns()}) ->
   {T.Turns.drop(T.Turns.drop.if(b, u, T.Turns.drop(ts, ks)), ks) == T.Turns.drop.if(b, u, T.Turns.drop(ts, ks)) : Turns()}:
   match b:
@@ -59,11 +55,12 @@ def drop_twice(ts: Turns(), +ks: Names()) -> {T.Turns.drop(T.Turns.drop(ts, ks),
     case Con{+u, +rest}:
       twice_if(V.Names.same(T.Turn.ks(u), ks), u, rest, ks, {==}, drop_twice(rest, ks))
 
-# the last turn that is put for the names is the one that stays
-def put_put(+ts: Turns(), +u: V.Turn, +v: V.Turn, e: {T.Turn.ks(u) == T.Turn.ks(v) : Names()}) -> {T.Turns.put(T.Turns.put(ts, u), v) == T.Turns.put(ts, v) : Turns()}:
-  %Equal.sym(Names(), T.Turn.ks(u), T.Turn.ks(v), e) : {Con{v, T.Turns.drop.if(V.Names.same(_, T.Turn.ks(v)), u, T.Turns.drop(T.Turns.drop(ts, _), T.Turn.ks(v)))} == T.Turns.put(ts, v) : Turns()}
-  %Equal.sym(Bool, V.Names.same(T.Turn.ks(v), T.Turn.ks(v)), True{}, same_refl(T.Turn.ks(v))) : {Con{v, T.Turns.drop.if(_, u, T.Turns.drop(T.Turns.drop(ts, T.Turn.ks(v)), T.Turn.ks(v)))} == T.Turns.put(ts, v) : Turns()}
-  Equal.cong(Turns(), Turns(), x => Con{v, x}, T.Turns.drop(T.Turns.drop(ts, T.Turn.ks(v)), T.Turn.ks(v)), T.Turns.drop(ts, T.Turn.ks(v)), drop_twice(ts, T.Turn.ks(v)))
+# the same, where only the names are at hand
+def put_put_ks(+ts: Turns(), +ks: Names(), -u: V.Turn, -v: V.Turn, eu: {T.Turn.ks(u) == ks : Names()}, ev: {T.Turn.ks(v) == ks : Names()}) -> {T.Turns.put(T.Turns.put(ts, u), v) == T.Turns.put(ts, v) : Turns()}:
+  %Equal.sym(Names(), T.Turn.ks(u), ks, eu) : {Con{v, T.Turns.drop.if(V.Names.same(_, T.Turn.ks(v)), u, T.Turns.drop(T.Turns.drop(ts, _), T.Turn.ks(v)))} == T.Turns.put(ts, v) : Turns()}
+  %Equal.sym(Names(), T.Turn.ks(v), ks, ev) : {Con{v, T.Turns.drop.if(V.Names.same(ks, _), u, T.Turns.drop(T.Turns.drop(ts, ks), _))} == Con{v, T.Turns.drop(ts, _)} : Turns()}
+  %Equal.sym(Bool, V.Names.same(ks, ks), True{}, same_refl(ks)) : {Con{v, T.Turns.drop.if(_, u, T.Turns.drop(T.Turns.drop(ts, ks), ks))} == Con{v, T.Turns.drop(ts, ks)} : Turns()}
+  Equal.cong(Turns(), Turns(), x => Con{v, x}, T.Turns.drop(T.Turns.drop(ts, ks), ks), T.Turns.drop(ts, ks), drop_twice(ts, ks))
 
 def get_put_same(+ts: Turns(), +u: V.Turn, +ks: Names(), h: Is(V.Names.same(T.Turn.ks(u), ks))) -> {T.Turns.get(T.Turns.put(ts, u), ks) == u : V.Turn}:
   %Equal.sym(Bool, V.Names.same(T.Turn.ks(u), ks), True{}, h) : {T.Turns.get.if(_, u, T.Turns.get(T.Turns.drop(ts, T.Turn.ks(u)), ks)) == u : V.Turn}

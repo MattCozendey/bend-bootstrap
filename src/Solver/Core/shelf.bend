@@ -6,6 +6,7 @@ import ../../Compiler/Names/impl.bend as Nm
 import ../spec.bend as D
 import ./solver_laws.bend as Sl
 import ./rest.bend as Y
+import ./users.bend as U
 
 # A book on a shelf
 # =================
@@ -24,13 +25,14 @@ type Ways is Data:
   Ways.here{}
   Ways.node{l: Ways, r: Ways}
 
-# at: for each name of a def, the ways to the leaves that have it. x: what the defs name
+# at: for each name of a def, the ways to the leaves that have it. x: what the defs name. by: the
+# defs that name a name, once an edit has asked for them (Shelf.users)
 type Shelf is Data:
-  Shelf{t: Tree, at: Nm.Trie<List<&2, List<&2, Bool>>>, x: Y.Index}
+  Shelf{t: Tree, at: Nm.Trie<List<&2, List<&2, Bool>>>, x: Y.Index, by: Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>}
 
 def Shelf.x(s: Shelf) -> Y.Index:
   match s:
-    case Shelf{_, _, x}:
+    case Shelf{_, _, x, _}:
       x
 
 # The tree of a book
@@ -202,17 +204,17 @@ def Tree.take(t: Tree, w: Ways, +s: Nm.Trie<Bool>, more: List<&2, Bk.Def>) -> Li
 # the defs of the names ks, in the order of the book. s: the set of ks
 def Shelf.take(x: Shelf, ks: List<&2, List<&2, Word(8n)>>, s: Nm.Trie<Bool>) -> List<&2, Bk.Def>:
   match x:
-    case Shelf{t, at, _}:
+    case Shelf{t, at, _, _}:
       Tree.take(t, Ways.of(ks, at), s, Nil{})
 
 def Shelf.defs(x: Shelf) -> List<&2, Bk.Def>:
   match x:
-    case Shelf{t, _, _}:
+    case Shelf{t, _, _, _}:
       Tree.defs(t, Nil{})
 
 def Shelf.of(+ds: List<&2, Bk.Def>) -> Shelf:
   +t = Tree.of(ds)
-  Shelf{t, At.of(t, Nil{}, Nm.Trie.empty{}), Y.Index.of(ds)}
+  Shelf{t, At.of(t, Nil{}, Nm.Trie.empty{}), Y.Index.of(ds), None{}}
 
 # To put in bodies and new defs
 # -----------------------------
@@ -306,15 +308,66 @@ def Index.again(ks: List<&2, List<&2, Word(8n)>>, +t: Tree, +at: Nm.Trie<List<&2
     case Con{+k, rest}:
       Index.again(rest, t, at, Y.Index.again(k, Tree.take(t, Ways.of([k], at), Y.Marks.put(k, Nm.Trie.empty{}), Nil{}), x))
 
-def Shelf.at(t: Tree, at: Nm.Trie<List<&2, List<&2, Bool>>>, x: Y.Index, ks: List<&2, List<&2, Word(8n)>>) -> Shelf:
+def By.with(by: Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>, ks: List<&2, List<&2, Word(8n)>>, x: Y.Index) -> Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>:
+  match by x:
+    case Some{by} Y.Index{refs, _}:
+      Some{U.Users.add(False{}, ks, refs, by)}
+    case None{} _:
+      None{}
+
+def Shelf.at(t: Tree, at: Nm.Trie<List<&2, List<&2, Bool>>>, x: Y.Index, by: Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>, +ks: List<&2, List<&2, Word(8n)>>) -> Shelf:
   +t = t
   +at = at
-  Shelf{t, at, Index.again(ks, t, at, x)}
+  +x2 = Index.again(ks, t, at, x)
+  Shelf{t, at, x2, By.with(by, ks, x2)}
 
 # The book with the bodies of the choices, and with the new defs. The old book
 # stays as it is, and the new one shares with it all that did not change
 def Shelf.with(x: Shelf, +cs: List<&2, Sl.Choice>, +new: List<&2, New>) -> Shelf:
   match x:
-    case Shelf{t, +at, x}:
+    case Shelf{t, +at, x, by}:
       +ks = Choices.names(cs)
-      Shelf.at(Tree.with(t, Ways.of(List.append(&2, List<&2, Word(8n)>, News.places(new), ks), at), cs, new), At.news(new, at, at), x, List.append(&2, List<&2, Word(8n)>, News.names(new), ks))
+      Shelf.at(Tree.with(t, Ways.of(List.append(&2, List<&2, Word(8n)>, News.places(new), ks), at), cs, new), At.news(new, at, at), x, by, List.append(&2, List<&2, Word(8n)>, News.names(new), ks))
+
+# To take a def out
+# -----------------
+
+# the tree without the defs of the name n. w: the ways to them
+def Tree.less(t: Tree, w: Ways, +n: List<&2, Word(8n)>) -> Tree:
+  match t w:
+    case t Ways.none{}:
+      t
+    case Tree.leaf{ds} _:
+      Tree.leaf{Sl.Defs.drop(ds, [n])}
+    case Tree.node{l, r} Ways.here{}:
+      Tree.node{Tree.less(l, Ways.here{}, n), Tree.less(r, Ways.here{}, n)}
+    case Tree.node{l, r} Ways.node{a, b}:
+      Tree.node{Tree.less(l, a, n), Tree.less(r, b, n)}
+
+# by stays: a name can be in it that does not name the other one any more (Users.near looks)
+def Shelf.less(x: Shelf, +n: List<&2, Word(8n)>) -> Shelf:
+  match x:
+    case Shelf{t, +at, Y.Index{refs, m}, by}:
+      Shelf{Tree.less(t, Ways.of([n], at), n), Nm.Trie.set(List<&2, List<&2, Bool>>, n, None{}, at), Y.Index{Nm.Trie.set(List<&2, List<&2, Word(8n)>>, n, None{}, refs), m}, by}
+
+# What rests on a def
+# -------------------
+
+def Users.of(by: Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>, x: Y.Index, names: Unit -> List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>:
+  match by x:
+    case Some{by} _:
+      Some{by}
+    case None{} Y.Index{refs, _}:
+      Some{U.Users.add(True{}, names(Unit{}), refs, Nm.Trie.empty{})}
+
+# the same shelf, with the index of who names a name
+def Shelf.users(x: Shelf) -> Shelf:
+  match x:
+    case Shelf{+t, at, +x, by}:
+      Shelf{t, at, x, Users.of(by, x, u => Sl.Defs.names(Tree.defs(t, Nil{})))}
+
+# the name k, and the defs that rest on it
+def Shelf.gone(x: Shelf, k: List<&2, Word(8n)>) -> Maybe<&2, Nm.Trie<Bool>>:
+  match x:
+    case Shelf{_, _, x, by}:
+      U.Users.gone(by, x, k)

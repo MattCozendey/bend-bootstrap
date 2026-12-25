@@ -19,6 +19,7 @@ import ./edit_refs.bend as R
 import ./edit_left.bend as Lf
 import ./edit_fill.bend as Fl
 import ./edit_stay.bend as St
+import ./edit_users.bend as Eu
 
 # What is known stays known over a change
 # =======================================
@@ -92,6 +93,55 @@ def all_stay(js: R.Names(), +ps: Parts(), +f: Defs(), +n: R.Name(), +ks: R.Names
       K.and.i(V.Parts.has(E.Parts.change(ps, f, n), j), V.Parts.all(more, E.Parts.change(ps, f, n)),
         one_stays(ps, f, n, ks, j, hc, hn, K.and.l(Th.Names.has(ks, j), Th.Names.within(more, ks), hj), ms, K.and.l(V.Parts.has(ps, j), V.Parts.all(more, ps), h)),
         all_stay(more, ps, f, n, ks, hc, hn, K.and.r(Th.Names.has(ks, j), Th.Names.within(more, ks), hj), ms, K.and.r(V.Parts.has(ps, j), V.Parts.all(more, ps), h)))
+
+# the same, with the names g that go. No name of ks is one
+def less_first(b: Bool, +ks0: R.Names(), +s: Nm.Trie<Bool>, +g: Lf.Gone(), +rest: Parts(), +j: R.Name(), hg: {Y.Marks.has(j, g) == False{} : Bool}, +m: {s == V.Marks.of(ks0) : Nm.Trie<Bool>}, +h: {V.Part.has(V.Part{ks0, s}, j) == True{} : Bool}) -> {V.Parts.has(E.Part.less(b, V.Part{ks0, s}, g, rest), j) == True{} : Bool}:
+  match b:
+    case True{}:
+      St.put_new(E.Names.out(ks0, g), rest, j, R.out_has(ks0, g, j, (%Ck.marks(ks0, j) : {_ == True{} : Bool}; %m : {Y.Marks.has(j, _) == True{} : Bool}; h), hg))
+    case False{}:
+      %Equal.sym(Bool, V.Part.has(V.Part{ks0, s}, j), True{}, h) : {Bool.or(_, V.Parts.has(rest, j)) == True{} : Bool}
+      {==}
+
+def less_later(b: Bool, +ks0: R.Names(), +s: Nm.Trie<Bool>, +g: Lf.Gone(), +rest: Parts(), +j: R.Name(), h: {V.Parts.has(rest, j) == True{} : Bool}) -> {V.Parts.has(E.Part.less(b, V.Part{ks0, s}, g, rest), j) == True{} : Bool}:
+  match b:
+    case True{}:
+      St.put_old(E.Names.out(ks0, g), rest, j, h)
+    case False{}:
+      %Equal.sym(Bool, V.Parts.has(rest, j), True{}, h) : {Bool.or(V.Part.has(V.Part{ks0, s}, j), _) == True{} : Bool}
+      K.or.t(V.Part.has(V.Part{ks0, s}, j))
+
+def less_step(a: Bool, -b: Bool, +ks0: R.Names(), +s: Nm.Trie<Bool>, +g: Lf.Gone(), +n: R.Name(), -old: Parts(), +rest: Parts(), +j: R.Name(), hg: {Y.Marks.has(j, g) == False{} : Bool}, m: {s == V.Marks.of(ks0) : Nm.Trie<Bool>}, ea: {V.Part.has(V.Part{ks0, s}, j) == a : Bool},
+  h: {Bool.or(a, V.Parts.has(old, j)) == True{} : Bool}, go: {V.Parts.has(old, j) == True{} : Bool} -> {V.Parts.has(rest, j) == True{} : Bool}) -> {V.Parts.has(E.Part.less(Y.Marks.has(n, s), V.Part{ks0, s}, g, rest), j) == True{} : Bool}:
+  match a:
+    case True{}:
+      less_first(Y.Marks.has(n, s), ks0, s, g, rest, j, hg, m, ea)
+    case False{}:
+      less_later(Y.Marks.has(n, s), ks0, s, g, rest, j, go(h))
+
+def one_less(ps: Parts(), +n: R.Name(), +g: Lf.Gone(), +j: R.Name(), +hg: {Y.Marks.has(j, g) == False{} : Bool}, ms: Sp.Every(V.Part, ps, Sp.Part.Marked), h: {V.Parts.has(ps, j) == True{} : Bool}) -> {V.Parts.has(E.Parts.less(ps, n, g), j) == True{} : Bool}:
+  match ps ms:
+    case Nil{} _:
+      h
+    case Con{V.Part{+ks0, +s}, +more} Sp.And{m, mm}:
+      less_step(V.Part.has(V.Part{ks0, s}, j), True{}, ks0, s, g, n, more, E.Parts.less(more, n, g), j, hg, m, {==}, h, x => one_less(more, n, g, j, hg, mm, x))
+
+def all_less(js: R.Names(), +ps: Parts(), +n: R.Name(), +g: Lf.Gone(), +ks: R.Names(), +ha: R.Apart(ks, g), +hj: {Th.Names.within(js, ks) == True{} : Bool}, +ms: Sp.Every(V.Part, ps, Sp.Part.Marked), +h: {V.Parts.all(js, ps) == True{} : Bool}) -> {V.Parts.all(js, E.Parts.less(ps, n, g)) == True{} : Bool}:
+  match js:
+    case Nil{}:
+      {==}
+    case Con{+j, +more}:
+      K.and.i(V.Parts.has(E.Parts.less(ps, n, g), j), V.Parts.all(more, E.Parts.less(ps, n, g)),
+        one_less(ps, n, g, j, R.every_has(ks, j, k => {Y.Marks.has(k, g) == False{} : Bool}, ha, K.and.l(Th.Names.has(ks, j), Th.Names.within(more, ks), hj)), ms, K.and.l(V.Parts.has(ps, j), V.Parts.all(more, ps), h)),
+        all_less(more, ps, n, g, ks, ha, K.and.r(Th.Names.has(ks, j), Th.Names.within(more, ks), hj), ms, K.and.r(V.Parts.has(ps, j), V.Parts.all(more, ps), h)))
+
+def all_out(m: Maybe<&2, Lf.Gone()>, +js: R.Names(), +ps: Parts(), +f: Defs(), +n: R.Name(), +x: Sh.Shelf, +ex: Sp.Shelf.For<x, f>, em: {Sh.Shelf.gone(x, n) == m : Maybe<&2, Lf.Gone()>}, +ks: R.Names(), +hc: St.Closed(f, ks), +hn: {Th.Names.has(ks, n) == False{} : Bool}, +hj: {Th.Names.within(js, ks) == True{} : Bool},
+  +ms: Sp.Every(V.Part, ps, Sp.Part.Marked), +h: {V.Parts.all(js, ps) == True{} : Bool}) -> {V.Parts.all(js, E.Parts.out(m, ps, f, n)) == True{} : Bool}:
+  match m:
+    case Some{+g}:
+      all_less(js, ps, n, g, ks, Eu.apart(x, f, ex, ks, hc, n, hn, g, Eu.walk(x, n, g, em)), hj, ms, h)
+    case None{}:
+      all_stay(js, ps, f, n, ks, hc, hn, hj, ms, h)
 
 # The names of the book
 # ---------------------

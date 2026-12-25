@@ -67,17 +67,19 @@ def after(a: Bool, +j: S.Instance, +w: World(), +ks: R.Names(), +b: Bool, ha: {a
 def world_step(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +c: Sl.Change, +js: R.Names(), +ks: R.Names(), +hj: {Th.Names.within(js, ks) == True{} : Bool}, hb: {Th.Names.within(js, Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, +hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool}, ok: Sp.Tried.Ok(i, t), +h: {Holds.at(t, i, js, ks) == True{} : Bool}) ->
   {Holds.at(E.Tried.change(t, i, Sl.Instance.change(i, c), names, c), Sl.Instance.change(i, c), js, ks) == True{} : Bool}:
   match t ok:
-    case V.Tried{+w, +x, +parts, +ones, +fs, _, _} Sp.Tried.Of{+en, +ex, +ps, _, +ok2, _, _}:
+    case V.Tried{+w, +x0, +parts, +ones, +fs, _, _} Sp.Tried.Of{+en, +ex0, +ps, _, +ok2, _, _}:
       +f = D.Instance.fill(i, w)
+      +x = Sh.Shelf.users(x0)
+      +ex : Sp.Shelf.For<x, f> = Sp.For.users{x0, ex0, {==}}
       +n = Sl.Change.name(c)
-      +hc = K.and.r(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h)
-      +hp = Fk.in_parts(i, w, x, ex, parts, fs, js, (%Equal.sym(R.Names(), Sl.Defs.names(f), Sl.Defs.names(Old.Instance.book(i)), Fk.names_filled(i, w)) : {Th.Names.within(js, _) == True{} : Bool}; hb), ok2,
-        K.and.l(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h))
+      +hc = K.and.r(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x0))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h)
+      +hp = Fk.in_parts(i, w, x0, ex0, parts, fs, js, (%Equal.sym(R.Names(), Sl.Defs.names(f), Sl.Defs.names(Old.Instance.book(i)), Fk.names_filled(i, w)) : {Th.Names.within(js, _) == True{} : Bool}; hb), ok2,
+        K.and.l(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x0))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h))
       +ps2 = E.Fails.parts(fs, f, parts)
-      +hs = Kp.all_stay(js, ps2, f, n, ks, hc, hn, hj, marks_of(ps2, i, w, Fa.fails_parts(fs, parts, i, w, x, ex, ok2, ps)), hp)
+      +hs = Kp.all_out(Sh.Shelf.gone(x, n), js, ps2, f, n, x, ex, {==}, ks, hc, hn, hj, marks_of(ps2, i, w, Fa.fails_parts(fs, parts, i, w, x0, ex0, ok2, ps)), hp)
       %Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) :
-        {Holds.at(E.Tried.with(Fl.Next(i, w, c), x, E.Parts.change(E.Fails.parts(fs, _, parts), _, n), ones), Sl.Instance.change(i, c), js, ks) == True{} : Bool}
-      after(V.Parts.all(js, E.Parts.change(ps2, f, n)), Sl.Instance.change(i, c), Fl.Next(i, w, c), ks, False{}, hs,
+        {Holds.at(E.Tried.with(Fl.Next(i, w, c), x, E.Parts.out(Sh.Shelf.gone(x, n), E.Fails.parts(fs, _, parts), _, n), ones), Sl.Instance.change(i, c), js, ks) == True{} : Bool}
+      after(V.Parts.all(js, E.Parts.out(Sh.Shelf.gone(x, n), ps2, f, n)), Sl.Instance.change(i, c), Fl.Next(i, w, c), ks, False{}, hs,
         (%Equal.sym(Defs(), D.Defs.keep(El.BookAt(i, w, c), ks), D.Defs.keep(f, ks), Fl.change_keep(i, w, c, ks, hn, en)) : {Sl.Defs.within(_, ks) == True{} : Bool}; hc))
 
 # All worlds
@@ -123,15 +125,20 @@ def changed(i: S.Instance, c: Sl.Change) -> Fl.Changed<Old.Instance.book(i), Sl.
   match i c:
     case S.Instance{+ds, open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, is_open}:
       Fl.Changed.put{T, v, o, {==}}
+    case S.Instance{+ds, open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, is_open}:
+      Fl.Changed.before{T, v, o, at, {==}}
     case S.Instance{+ds, open} Sl.Change.drop{+k}:
       Fl.Changed.drop{{==}}
 
 def holds_step(c: V.Compiled, +i: S.Instance, +x: Sl.Change, +js: R.Names(), +ks: R.Names(), +hj: {Th.Names.within(js, ks) == True{} : Bool}, +hb: {Th.Names.within(js, Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, +hn: {Th.Names.has(ks, Sl.Change.name(x)) == False{} : Bool}, r: Sp.Represents(c, i),
   h: {Holds(Compiled.tried(c), i, js, ks) == True{} : Bool}) -> {Holds(Compiled.tried(E.Edit.solver(c, x)), Sl.Instance.change(i, x), js, ks) == True{} : Bool}:
   match c r:
-    case V.Compiled{+j, +names, +bad, _, _, +t, +more, _} Sp.Compiled.Of{+ei, _, _, _, _, _, +tt, +ts, _}:
-      %Equal.sym(S.Instance, j, i, ei) : {Holds(Compiled.tried(E.Edit.with(_, Sl.Instance.change(_, x), names, bad, t, more, x)), Sl.Instance.change(i, x), js, ks) == True{} : Bool}
-      worlds_step(Con{t, more}, i, names, x, js, ks, hj, hb, hn, Sp.And{tt, ts}, h)
+    case V.Compiled{+j, +names, +bad, _, _, +t, +more, _} Sp.Compiled.Of{+ei, +en, _, _, _, _, +tt, +ts, _}:
+      +m = Nm.Trie.get(Bool, Sl.Change.name(x), names)
+      +x2 = E.Change.seen(m, x)
+      %Equal.sym(S.Instance, j, i, ei) : {Holds(Compiled.tried(E.Edit.with(_, Sl.Instance.change(_, x), names, bad, t, more, x2)), Sl.Instance.change(i, x), js, ks) == True{} : Bool}
+      %El.seen_same(m, i, x, (%en : {Nm.Trie.get(Bool, Sl.Change.name(x), _) == m : Maybe<&2, Bool>}; {==})) : {Holds(Compiled.tried(E.Edit.with(i, _, names, bad, t, more, x2)), _, js, ks) == True{} : Bool}
+      worlds_step(Con{t, more}, i, names, x2, js, ks, hj, hb, (%Equal.sym(R.Name(), Sl.Change.name(x2), Sl.Change.name(x), El.seen_name(m, x)) : {Th.Names.has(ks, _) == False{} : Bool}; hn), Sp.And{tt, ts}, h)
 
 # one edit that is apart from ks
 def known_step(+c: V.Compiled, +i: S.Instance, +x: Sl.Change, +js: R.Names(), +ks: R.Names(), +hj: {Th.Names.within(js, ks) == True{} : Bool}, +hn: {Th.Names.has(ks, Sl.Change.name(x)) == False{} : Bool}, k: Known<c, i, js, ks>) -> Known<E.Edit.solver(c, x), Sl.Instance.change(i, x), js, ks>:
@@ -197,11 +204,11 @@ def ask_if(b: Bool, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hin
       goals_found(V.Glance.get(t, Sl.Instance.open(i), names, bad, js), t, i, names, whole, more, turns, room, js, ks, h, eb, look_is(t, i, Sl.Instance.open(i), names, bad, js, ok))
 
 # what is known is found, at each limit
-def known_found(c: V.Compiled, +i: S.Instance, +q: S.Question, +ks: R.Names(), +room: Bool, hq: {Sl.Question.within(q, ks) == True{} : Bool}, k: Known<c, i, Ka.Question.names(q), ks>) -> Found(V.Say.of(c, q, room)):
+def known_found(c: V.Compiled, +i: S.Instance, +q: S.Question, +ks: R.Names(), +room: Bool, hq: {Sl.Question.within(q, ks) == True{} : Bool}, hl: {Th.Names.within(Sl.Question.names(q), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, k: Known<c, i, Ka.Question.names(q), ks>) -> Found(V.Say.of(c, q, room)):
   match c k:
-    case V.Compiled{+j, +names, +bad, +whole, _, +t, +more, +turns} Known{Sp.Compiled.Of{ei, en, _, _, _, _, tt, _, _}, hb, h}:
+    case V.Compiled{+j, +names, +bad, +whole, _, +t, +more, +turns} Known{Sp.Compiled.Of{ei, en, _, _, _, _, tt, _, _}, _, h}:
       +ns = Sl.Defs.names(Old.Instance.book(i))
       %Equal.sym(S.Instance, j, i, ei) : Found(V.Ask.say(V.Question.ask(q, names), _, names, bad, whole, t, more, turns, room))
       %Equal.sym(Nm.Trie<Bool>, names, V.Names.of(ns), en) : Found(V.Ask.say(V.Question.ask(q, _), i, _, bad, whole, t, more, turns, room))
-      %Equal.sym(V.Ask, V.Question.ask(q, V.Names.of(ns)), V.Ask.goals{Ka.Question.names(q)}, Ka.question_asks(q, ks, ns, hq, hb)) : Found(V.Ask.say(_, i, V.Names.of(ns), bad, whole, t, more, turns, room))
+      %Equal.sym(V.Ask, V.Question.ask(q, V.Names.of(ns)), V.Ask.goals{Ka.Question.names(q)}, Ka.question_asks(q, ks, ns, hq, hl)) : Found(V.Ask.say(_, i, V.Names.of(ns), bad, whole, t, more, turns, room))
       ask_if(V.Parts.all(Ka.Question.names(q), V.Tried.parts(t)), i, V.Names.of(ns), bad, whole, t, more, turns, room, Ka.Question.names(q), ks, h, {==}, tt)
