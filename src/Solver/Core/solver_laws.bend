@@ -163,6 +163,8 @@ type Hint is Data:
   Hint.refused{choices: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)}
   # the book has no def k, and the question names it, or the def by does
   Hint.missing{by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>}
+  # two defs of the book have the name k, so nothing that rests on it is ever found. by as in missing
+  Hint.twice{by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>}
   # as refused, but the letter b says that the core came to a limit of its own, and not that the def is wrong
   Hint.gave_up{choices: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)}
   # the fuel ended at the def k
@@ -443,6 +445,8 @@ def Hint.True(i: S.Instance, left: U32, h: Hint, q: S.Question) -> Type:
       Sigma<{Letter.gives_up(Sd.Byte.to_u32(b)) == True{} : Bool}, _ => Answered.All(i, choices, k, b)>
     case Hint.missing{by, k}:
       Missing.True(i, q, by, k)
+    case Hint.twice{by, k}:
+      Sigma<Named(i, q, by, k), _ => {Nat.is_gt(Old.Defs.count(Old.Instance.book(i), k), 1n) == True{} : Bool}>
     case Hint.fuel{k}:
       Fuel.True(i, left, k)
     case Hint.open{at, tag}:
