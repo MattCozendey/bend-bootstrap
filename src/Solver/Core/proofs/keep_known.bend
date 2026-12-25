@@ -76,7 +76,7 @@ def world_step(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +c: Sl.Change,
       +ps2 = E.Fails.parts(fs, f, parts)
       +hs = Kp.all_stay(js, ps2, f, n, ks, hc, hn, hj, marks_of(ps2, i, w, Fa.fails_parts(fs, parts, i, w, x, ex, ok2, ps)), hp)
       %Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) :
-        {Holds.at(E.Tried.with(Fl.Next(i, w, c), E.Parts.change(E.Fails.parts(fs, _, parts), _, n), O.Ones.change(ones, n, E.Change.is_typed(Nm.Trie.get(Bool, n, names), c, _)), Sl.Instance.change(i, c)), Sl.Instance.change(i, c), js, ks) == True{} : Bool}
+        {Holds.at(E.Tried.with(Fl.Next(i, w, c), x, E.Parts.change(E.Fails.parts(fs, _, parts), _, n), ones), Sl.Instance.change(i, c), js, ks) == True{} : Bool}
       after(V.Parts.all(js, E.Parts.change(ps2, f, n)), Sl.Instance.change(i, c), Fl.Next(i, w, c), ks, False{}, hs,
         (%Equal.sym(Defs(), D.Defs.keep(El.BookAt(i, w, c), ks), D.Defs.keep(f, ks), Fl.change_keep(i, w, c, ks, hn, en)) : {Sl.Defs.within(_, ks) == True{} : Bool}; hc))
 
@@ -129,8 +129,8 @@ def changed(i: S.Instance, c: Sl.Change) -> Fl.Changed<Old.Instance.book(i), Sl.
 def holds_step(c: V.Compiled, +i: S.Instance, +x: Sl.Change, +js: R.Names(), +ks: R.Names(), +hj: {Th.Names.within(js, ks) == True{} : Bool}, +hb: {Th.Names.within(js, Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, +hn: {Th.Names.has(ks, Sl.Change.name(x)) == False{} : Bool}, r: Sp.Represents(c, i),
   h: {Holds(Compiled.tried(c), i, js, ks) == True{} : Bool}) -> {Holds(Compiled.tried(E.Edit.solver(c, x)), Sl.Instance.change(i, x), js, ks) == True{} : Bool}:
   match c r:
-    case V.Compiled{+j, +names, _, _, _, +t, +more, _} Sp.Compiled.Of{+ei, _, _, _, _, _, +tt, +ts, _}:
-      %Equal.sym(S.Instance, j, i, ei) : {Holds(Compiled.tried(E.Edit.with(_, Sl.Instance.change(_, x), names, t, more, x)), Sl.Instance.change(i, x), js, ks) == True{} : Bool}
+    case V.Compiled{+j, +names, +bad, _, _, +t, +more, _} Sp.Compiled.Of{+ei, _, _, _, _, _, +tt, +ts, _}:
+      %Equal.sym(S.Instance, j, i, ei) : {Holds(Compiled.tried(E.Edit.with(_, Sl.Instance.change(_, x), names, bad, t, more, x)), Sl.Instance.change(i, x), js, ks) == True{} : Bool}
       worlds_step(Con{t, more}, i, names, x, js, ks, hj, hb, hn, Sp.And{tt, ts}, h)
 
 # one edit that is apart from ks

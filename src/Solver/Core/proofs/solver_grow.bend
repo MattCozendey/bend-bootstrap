@@ -259,7 +259,7 @@ def few(few: Bool, +ks: Names(), +j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts
       +u = V.Tried.small(ks, t)
       then(t, V.Tried.small(ks, t), V.Tried.ask(V.Job.again(j, u), u), small(ks, t), ask(V.Job.again(j, u), u, small_marked(ks, t, m)))
     case False{}:
-      ask(j, t, m)
+      heard(V.Job.heard(j, V.Tried.x(t)), j, t, m)
 
 def run(j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried.run(j, t)>:
   match j:

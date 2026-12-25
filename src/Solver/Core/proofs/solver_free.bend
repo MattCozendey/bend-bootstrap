@@ -194,7 +194,7 @@ def told_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> L
   on_page(d, batch, next, limits, at, q, eq, n, Y.tells(~X, ~make, ~edit, ~propose, ~steps, n, P.The(d, S.Questions.drop(next, batch), next, limits), at, t))
 
 # the session gives back c, so what it gives back is c
-def back_c(-X: Type, s: F.Session<X>, -batch: List<&2, S.Question>, -c: V.Compiled, -k: V.Compiled, -held: P.Held(X), -left: List<&2, S.Question>, nx: Rw.Next(X, batch, c, s), e: {F.Solver.end(~X, s) == Tuple{F.Kept{k, held}, left} : F.Kept<X> & List<&2, S.Question>}) -> {c == k : V.Compiled}:
+def back_c(~X: Type, s: F.Session<X>, -batch: List<&2, S.Question>, -c: V.Compiled, -k: V.Compiled, -held: P.Held(X), -left: List<&2, S.Question>, nx: Rw.Next(X, batch, c, s), e: {F.Solver.end(~X, s) == Tuple{F.Kept{k, held}, left} : F.Kept<X> & List<&2, S.Question>}) -> {c == k : V.Compiled}:
   match s:
     case F.Session{V.Session{d, asked, rest, next, again}, held0}:
       Equal.trans(V.Compiled, c, d, k, Equal.sym(V.Compiled, d, c, Equal.cong(Ended(), V.Compiled, x => Ended.c(x), Tuple{d, asked}, Tuple{c, batch}, nx)),
@@ -205,7 +205,7 @@ def once_then(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> L
   t: Y.News.On(~X, ~make, ~edit, ~propose, ~steps, P.The(d, S.Questions.drop(next, batch), next, limits), at, n), c: F.Kept<X>, -left: List<&2, S.Question>, e: {F.Solver.end(~X, s2) == Tuple{c, left} : F.Kept<X> & List<&2, S.Question>}) -> Free(~X, ~make, ~edit, ~propose, ~steps, c, q, n):
   match c:
     case F.Kept{+k, held}:
-      free(~X, ~make, ~edit, ~propose, ~steps, k, held, q, n, s, P.Limits.room(limits), (%back_c(X, s2, batch, d, k, held, left, nx, e) : Y.Told(n, V.Say.of(_, q, P.Limits.room(limits))); told_back(~X, ~make, ~edit, ~propose, ~steps, d, batch, next, limits, at, q, eq, n, t)))
+      free(~X, ~make, ~edit, ~propose, ~steps, k, held, q, n, s, P.Limits.room(limits), (%back_c(~X, s2, batch, d, k, held, left, nx, e) : Y.Told(n, V.Say.of(_, q, P.Limits.room(limits))); told_back(~X, ~make, ~edit, ~propose, ~steps, d, batch, next, limits, at, q, eq, n, t)))
 
 def once_told(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +n: Sl.News, k: Sl.News.Counts(n), +i: S.Instance, +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, s: F.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits) ->
   Sl.Said.Then.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, n, batch, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits), q => _ => c => Free(~X, ~make, ~edit, ~propose, ~steps, c, q, n)):

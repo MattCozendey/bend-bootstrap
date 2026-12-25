@@ -174,8 +174,8 @@ def rep(-i: S.Instance, -c: V.Compiled, -fuel: U32, -c2: V.Compiled, -fuel2: U32
     case Rw.Went{r, _, _}:
       r
 
-def back_c(-X: Type, s2: F.Session<X>, -batch: List<&2, S.Question>, -d: V.Compiled, -c: V.Compiled, -held: P.Held(X), -left: List<&2, S.Question>, nx: Rw.Next(X, batch, d, s2), e: {F.Solver.end(~X, s2) == Tuple{F.Kept{c, held}, left} : F.Kept<X> & List<&2, S.Question>}, -i: S.Instance, -js: R.Names(), -ks: R.Names(), h: Kn.Known<d, i, js, ks>) -> Kn.Known<c, i, js, ks>:
-  %Fr.back_c(X, s2, batch, d, c, held, left, nx, e) : Kn.Known<_, i, js, ks>
+def back_c(~X: Type, s2: F.Session<X>, -batch: List<&2, S.Question>, -d: V.Compiled, -c: V.Compiled, -held: P.Held(X), -left: List<&2, S.Question>, nx: Rw.Next(X, batch, d, s2), e: {F.Solver.end(~X, s2) == Tuple{F.Kept{c, held}, left} : F.Kept<X> & List<&2, S.Question>}, -i: S.Instance, -js: R.Names(), -ks: R.Names(), h: Kn.Known<d, i, js, ks>) -> Kn.Known<c, i, js, ks>:
+  %Fr.back_c(~X, s2, batch, d, c, held, left, nx, e) : Kn.Known<_, i, js, ks>
   h
 
 def After(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, k: F.Kept<X>, +q: S.Question, +changes: List<&2, Sl.Change>) -> Type:
@@ -191,7 +191,7 @@ def keeps(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
   match k:
     case F.Kept{+c, held}:
       after(~X, ~make, ~edit, ~propose, ~steps, changes, F.Kept{c, held}, i, q, ks, hq, ha,
-        back_c(X, s2, batch, d, c, held, left, nx, e, i, Ka.Question.names(q), ks, known_at(i, d, r, q, ks, P.Limits.room(limits), world, hq, hc, listed(d, batch, next, limits, at, q, eq, world, l))))
+        back_c(~X, s2, batch, d, c, held, left, nx, e, i, Ka.Question.names(q), ks, known_at(i, d, r, q, ks, P.Limits.room(limits), world, hq, hc, listed(d, batch, next, limits, at, q, eq, world, l))))
 
 def page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: S.Instance, +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, s: F.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits) ->
   Sl.Said.Then.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, Sl.News.verdict{Contract.Verdict.Found{}}, batch, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits), q => Listed => k => Then(~X, ~make, ~edit, ~propose, ~steps, i, q, Listed, k)):
