@@ -444,20 +444,107 @@ def names_fill(ds: List<&2, Bk.Def>, +open: List<&2, Name()>, +w: List<&2, Bk.Te
     case Con{Bk.Def{+k, T, v, o}, rest}:
       Equal.cong(List<&2, Name()>, List<&2, Name()>, x => Con{k, x}, Sl.Defs.names(rest), Sl.Defs.names(D.Defs.fill(rest, open, w)), names_fill(rest, open, w))
 
+# each choice is of an open def of the book, and no hole is named twice
+def Opens(open: List<&2, Name()>, left: List<&2, Name()>, ds: List<&2, Bk.Def>) -> Data:
+  match ds:
+    case Nil{}:
+      Unit
+    case Con{+d, rest}:
+      Sigma<&2, &2, {Th.Names.has(open, L.Def.name(d)) == Th.Names.has(left, L.Def.name(d)) : Bool}, _ => Opens(open, left, rest)>
+
+def Named(names: List<&2, Name()>, ds: List<&2, Bk.Def>) -> Data:
+  match ds:
+    case Nil{}:
+      Unit
+    case Con{+d, rest}:
+      Sigma<&2, &2, {Th.Names.has(names, L.Def.name(d)) == True{} : Bool}, _ => Named(names, rest)>
+
+def opens(ds: List<&2, Bk.Def>, +open: List<&2, Name()>) -> Opens(open, open, ds):
+  match ds:
+    case Nil{}:
+      Unit{}
+    case Con{_, rest}:
+      ({==}, opens(rest, open))
+
+def named_more(ds: List<&2, Bk.Def>, +n: Name(), +names: List<&2, Name()>, f: Named(names, ds)) -> Named(Con{n, names}, ds):
+  match ds f:
+    case Nil{} _:
+      Unit{}
+    case Con{+d, rest} Tuple{e, f}:
+      ((%Equal.sym(Bool, Th.Names.has(names, L.Def.name(d)), True{}, e) : {Bool.or(Sd.Name.is_eq(n, L.Def.name(d)), _) == True{} : Bool}; K.or.t(Sd.Name.is_eq(n, L.Def.name(d)))), named_more(rest, n, names, f))
+
+def named(ds: List<&2, Bk.Def>) -> Named(Sl.Defs.names(ds), ds):
+  match ds:
+    case Nil{}:
+      Unit{}
+    case Con{Bk.Def{+n, T, v, o}, +rest}:
+      ((%Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Nr.name.refl(n)) : {Bool.or(_, Th.Names.has(Sl.Defs.names(rest), n)) == True{} : Bool}; {==}), named_more(rest, n, Sl.Defs.names(rest), named(rest)))
+
+# a name that is dropped is not another one
+def drop_if(b: Bool, +j: Name(), +n: Name(), +k: Name(), +rest: List<&2, Name()>, -left: List<&2, Name()>, +eb: {Sd.Name.is_eq(j, n) == b : Bool}, ne: {Sd.Name.is_eq(n, k) == False{} : Bool}, ih: {Th.Names.has(left, k) == Th.Names.has(rest, k) : Bool}) ->
+  {Bool.or(Sd.Name.is_eq(j, k), Th.Names.has(left, k)) == Th.Names.has(Sl.Names.drop.if(b, j, rest), k) : Bool}:
+  match b:
+    case False{}:
+      %ih : {Bool.or(Sd.Name.is_eq(j, k), Th.Names.has(left, k)) == Bool.or(Sd.Name.is_eq(j, k), _) : Bool}
+      {==}
+    case True{}:
+      %Equal.sym(Name(), j, n, Nr.name.eq(j, n, eb)) : {Bool.or(Sd.Name.is_eq(_, k), Th.Names.has(left, k)) == Th.Names.has(rest, k) : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, ne) : {Bool.or(_, Th.Names.has(left, k)) == Th.Names.has(rest, k) : Bool}
+      ih
+
+def drop_has(left: List<&2, Name()>, +n: Name(), +k: Name(), +ne: {Sd.Name.is_eq(n, k) == False{} : Bool}) -> {Th.Names.has(left, k) == Th.Names.has(Sl.Names.drop(left, n), k) : Bool}:
+  match left:
+    case Nil{}:
+      {==}
+    case Con{+j, +rest}:
+      drop_if(Sd.Name.is_eq(j, n), j, n, k, Sl.Names.drop(rest, n), rest, {==}, ne, drop_has(rest, n, k, ne))
+
+def opens_drop(ds: List<&2, Bk.Def>, +n: Name(), +open: List<&2, Name()>, +left: List<&2, Name()>, +h: {Bool.not(Th.Names.has(Sl.Defs.names(ds), n)) == True{} : Bool}, f: Opens(open, left, ds)) -> Opens(open, Sl.Names.drop(left, n), ds):
+  match ds f:
+    case Nil{} _:
+      Unit{}
+    case Con{Bk.Def{+k, T, v, o}, +rest} Tuple{e, f}:
+      (Equal.trans(Bool, Th.Names.has(open, k), Th.Names.has(left, k), Th.Names.has(Sl.Names.drop(left, n), k), e,
+          drop_has(left, n, k, eq_swap(Sd.Name.is_eq(n, k), n, k, {==}, not_has(Sd.Name.is_eq(k, n), Th.Names.has(Sl.Defs.names(rest), n), h)))),
+        opens_drop(rest, n, open, left, not_has_r(Sd.Name.is_eq(k, n), Th.Names.has(Sl.Defs.names(rest), n), h), f))
+
+def choice_fit(a: Bool, +k: Name(), +v: Bk.Term, -cs: List<&2, Sl.Choice>, +ks: List<&2, Name()>, +open: List<&2, Name()>, +left: List<&2, Name()>, +names: List<&2, Name()>, ea: {Bool.and(Th.Names.has(ks, k), Th.Names.has(open, k)) == a : Bool},
+  eo: {Th.Names.has(open, k) == Th.Names.has(left, k) : Bool}, en: {Th.Names.has(names, k) == True{} : Bool}, r1: {Sl.Choices.fit(cs, left, names) == True{} : Bool}, r2: {Sl.Choices.fit(cs, Sl.Names.drop(left, k), names) == True{} : Bool}) ->
+  {Sl.Choices.fit(Def.choice(a, k, v, cs), left, names) == True{} : Bool}:
+  match a:
+    case False{}:
+      r1
+    case True{}:
+      %Equal.sym(Bool, Th.Names.has(left, k), True{}, (%eo : {_ == True{} : Bool}; K.and.r(Th.Names.has(ks, k), Th.Names.has(open, k), ea))) : {Bool.and(Bool.and(_, Th.Names.has(names, k)), Sl.Choices.fit(cs, Sl.Names.drop(left, k), names)) == True{} : Bool}
+      %Equal.sym(Bool, Th.Names.has(names, k), True{}, en) : {Bool.and(_, Sl.Choices.fit(cs, Sl.Names.drop(left, k), names)) == True{} : Bool}
+      r2
+
+def choices_fit(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +open: List<&2, Name()>, +left: List<&2, Name()>, +names: List<&2, Name()>, +h: {Names.once(Sl.Defs.names(ds)) == True{} : Bool}, +f: Opens(open, left, ds), +g: Named(names, ds)) ->
+  {Sl.Choices.fit(Defs.choices(ds, ks, open), left, names) == True{} : Bool}:
+  match ds f g:
+    case Nil{} _ _:
+      {==}
+    case Con{Bk.Def{+k, T, +v, o}, +rest} Tuple{e, +f} Tuple{en, +g}:
+      +later = Sl.Defs.names(rest)
+      +h1 = K.and.l(Bool.not(Th.Names.has(later, k)), Names.once(later), h)
+      +h2 = K.and.r(Bool.not(Th.Names.has(later, k)), Names.once(later), h)
+      choice_fit(Bool.and(Th.Names.has(ks, k), Th.Names.has(open, k)), k, v, Defs.choices(rest, ks, open), ks, open, left, names, {==}, e, en,
+        choices_fit(rest, ks, open, left, names, h2, f, g), choices_fit(rest, ks, open, Sl.Names.drop(left, k), names, h2, opens_drop(rest, k, open, left, h1, f), g))
+
 # The cut of a refusal
 # --------------------
 
-# one try that the core refused, in the part ks of the book, rules out each world with the same bodies for the
-# holes of that part
+# the letter that the core gave in one try, in the closed part ks of the book, is that of each world with the
+# same bodies for the holes of that part
 def Rest(ds: List<&2, Bk.Def>, ks: List<&2, Name()>, k: Name(), b: Word(8n)) -> Type:
   Sigma<{Sl.Defs.within(ds, ks) == True{} : Bool}, _ => Sigma<Nat, j => Sigma<Sl.Def.at(ds, j, k), _ => Sl.Told<ds, j, b>>>>
 
 def refused(
   +i: S.Instance, +w1: List<&2, Bk.Term>, +cs: List<&2, Sl.Choice>, +ks: List<&2, Name()>, -k: Name(), -b: Word(8n),
   h: {Cut.covers(i, Choices.names(cs), ks) == True{} : Bool}, fit: Sl.Choices.Fit(i, cs), a: Sl.Choices.In(i, w1, cs),
-  lt: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, told: Rest(D.Defs.keep(D.Instance.fill(i, w1), ks), ks, k, b)
-) -> Sl.Refused.True(i, cs, k, b):
-  (fit, +w2 => c => (lt, (ks, (%part_same(i, cs, ks, w1, w2, h, a, c) : Rest(_, ks, k, b); told))))
+  told: Rest(D.Defs.keep(D.Instance.fill(i, w1), ks), ks, k, b)
+) -> Sl.Answered.All(i, cs, k, b):
+  (fit, +w2 => c => (ks, (%part_same(i, cs, ks, w1, w2, h, a, c) : Rest(_, ks, k, b); told)))
 
 # the choices of the world w for the holes of ks
 def Cut.choices(i: S.Instance, w: List<&2, Bk.Term>, ks: List<&2, Name()>) -> List<&2, Sl.Choice>:
@@ -472,9 +559,9 @@ def Cut.once(i: S.Instance) -> Bool:
 
 # the same with these choices: all that a try has to give. No name may be twice in the book
 def tried(
-  i: S.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, Name()>, -k: Name(), -b: Word(8n), +h: {Cut.once(i) == True{} : Bool}, fit: Sl.Choices.Fit(i, Cut.choices(i, w, ks)),
-  lt: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, told: Rest(D.Defs.keep(D.Instance.fill(i, w), ks), ks, k, b)
-) -> Sl.Refused.True(i, Cut.choices(i, w, ks), k, b):
+  i: S.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, Name()>, -k: Name(), -b: Word(8n), +h: {Cut.once(i) == True{} : Bool},
+  told: Rest(D.Defs.keep(D.Instance.fill(i, w), ks), ks, k, b)
+) -> Sl.Answered.All(i, Cut.choices(i, w, ks), k, b):
   match i:
     case S.Instance{+ds, +open}:
       +F = D.Defs.fill(ds, open, w)
@@ -482,4 +569,5 @@ def tried(
       +once = {(%en : {Names.once(_) == True{} : Bool}; h) : {Names.once(Sl.Defs.names(F)) == True{} : Bool}}
       refused(S.Instance{ds, open}, w, Defs.choices(F, ks, open), ks, k, b,
         (%Equal.sym(List<&2, Name()>, Sl.Defs.names(ds), Sl.Defs.names(F), en) : {Names.cover(_, Choices.names(Defs.choices(F, ks, open)), ks, open) == True{} : Bool}; choices_cover(F, ks, open, once)),
-        fit, choices_in(F, S.Instance{ds, open}, w, ks, open, {==}, finds(F, once)), lt, told)
+        (%Equal.sym(List<&2, Name()>, Sl.Defs.names(ds), Sl.Defs.names(F), en) : {Sl.Choices.fit(Defs.choices(F, ks, open), open, _) == True{} : Bool}; choices_fit(F, ks, open, open, Sl.Defs.names(F), once, opens(F, open), named(F))),
+        choices_in(F, S.Instance{ds, open}, w, ks, open, {==}, finds(F, once)), told)
