@@ -51,12 +51,6 @@ def Terms() -> Data:
 # What is known of the question
 # -----------------------------
 
-# ks: the names that the question asks for. r: the least part of the law
-type Ask<-book: Defs(), -open: Names(), -x: Sh.Shelf, -q: S.Question, -r: Names()> is Data:
-  Ask{
-    hr: O.In(Pt.C(x, Cs.Question.names(q)), r), ap: {Sl.Names.apart(r, open) == True{} : Bool}, hk: Go.Part.held(Cs.Question.names(q), x),
-    kn: {Cs.Asked.known(q, Sl.Defs.names(book)) == True{} : Bool}, hq: {Sl.Question.within(q, r) == True{} : Bool}, hc: {Sl.Defs.within(D.Defs.keep(book, r), r) == True{} : Bool}}
-
 def Least(book: Defs(), open: Names(), q: S.Question, r: Names()) -> Type:
   @js: Names() -> Sl.Holds(S.Instance{book, open}, q, js) -> {Th.Names.within(r, js) == True{} : Bool}
 

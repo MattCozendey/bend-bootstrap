@@ -113,16 +113,6 @@ def Parts(T: Bk.Term, +l: Nat, -g: Lv.Guard, rest: Items) -> Items:
     case _:
       rest
 
-# it may be a call
-def Asks(T: Bk.Term) -> Bool:
-  match T:
-    case Bk.Term.App{_, _, _}:
-      True{}
-    case Bk.Term.Ref{_}:
-      True{}
-    case _:
-      False{}
-
 # a call of a whole term is one that may be there
 def Calls(top: Bool, T: Bk.Term, -g: Lv.Guard) -> Data:
   match top T:

@@ -53,9 +53,6 @@ type Checking<-x: St.Ctx, -c: C.Core> is Data:
 def Self(count: U32, i: U32) -> U32:
   U32.sub(R.DEFS(), U32.sub(U32.sub(count, 1), i))
 
-def ByteGood(-x: St.Ctx, -b: U32, -self: U32) -> Data:
-  St.If<I.Is1(b), I.Run<x, self>>
-
 type One<-x: St.Ctx, -t: C.Tell, -self: U32> is Data:
   One{b: U32, -c: C.Core, e: {t == C.Tell{b, c} : C.Tell}, ck: Checking<x, c>, q: St.If<I.Is1(b), I.Run<x, self>>}
 

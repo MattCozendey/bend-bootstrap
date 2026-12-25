@@ -48,12 +48,19 @@ def twice_put(m: Maybe<&2, V.Misnamed>, -hs: Hints(), -h: Sl.Hint, l: Tl.Lists(h
     case None{}:
       l
 
+def or_limit(hs: Hints(), -limit: Unit -> Hints(), -fuel: Unit -> Sl.Hint, -h: Sl.Hint, l: Tl.Lists(hs, h)) -> Tl.Lists(V.Fuel.if(True{}, hs, limit, fuel), h):
+  match hs:
+    case Nil{}:
+      Empty.absurd(Tl.Lists(limit(Unit{}), h), l)
+    case Con{_, _}:
+      l
+
 def tried_lists(t: V.Tried, +open: Names(), +names: Nm.Trie<Bool>, +bad: Hints(), +ks: Names(), +c: V.Part, -h: Sl.Hint, +ht: {V.Fails.told(V.Tried.fails(t), ks, c, open) == True{} : Bool}, l: Tl.Lists(V.Fails.hints(V.Tried.fails(t), ks, c, open), h)) ->
   Tl.Lists(V.Tried.hints(t, open, names, bad, ks, c), h):
   match t:
-    case V.Tried{_, _, +ps, +ones, +fs, +runs, _}:
-      %Equal.sym(Bool, V.Fails.told(fs, ks, c, open), True{}, ht) : Tl.Lists(V.Fuel.if(_, V.Names.hints(ks, names, bad, fs, c, open), u => Sl.Hint.fuel{V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, open, U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, ones, c)))))}), h)
-      twice_put(V.Names.twice(ks, names), List.append(&2, Sl.Hint, V.Fails.hints(fs, ks, c, open), V.Hints.within(bad, V.Part.s(c))), h, Tl.app_l(V.Fails.hints(fs, ks, c, open), V.Hints.within(bad, V.Part.s(c)), h, l))
+    case V.Tried{_, +x, +ps, +ones, +fs, +runs, _}:
+      %Equal.sym(Bool, V.Fails.told(fs, ks, c, open), True{}, ht) : Tl.Lists(V.Fuel.if(_, V.Names.hints(ks, names, bad, fs, c, open), u => V.Limit.hints(V.Part.book(c, x), open), u => Sl.Hint.fuel{V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, open, U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, ones, c)))))}), h)
+      or_limit(V.Names.hints(ks, names, bad, fs, c, open), u => V.Limit.hints(V.Part.book(c, x), open), u => Sl.Hint.fuel{V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, open, U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, ones, c)))))}, h, twice_put(V.Names.twice(ks, names), List.append(&2, Sl.Hint, V.Fails.hints(fs, ks, c, open), V.Hints.within(bad, V.Part.s(c))), h, Tl.app_l(V.Fails.hints(fs, ks, c, open), V.Hints.within(bad, V.Part.s(c)), h, l)))
 
 def of_lists(+t: V.Tried, +open: Names(), +names: Nm.Trie<Bool>, +bad: Hints(), +ks: Names(), -h: Sl.Hint, +hc: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == False{} : Bool},
   +ht: {V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}, l: Tl.Lists(V.Fails.hints(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open), h)) -> Tl.Lists(Glance.hints(V.Glance.of(t, open, names, bad, ks)), h):

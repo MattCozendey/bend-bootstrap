@@ -740,18 +740,29 @@ def Name.first(ks: List<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
     case Nil{}:
       Nil{}
 
-def Fuel.if(told: Bool, hs: List<&2, Sl.Hint>, fuel: Unit -> Sl.Hint) -> List<&2, Sl.Hint>:
-  match told:
-    case True{}:
-      hs
-    case False{}:
+def Fuel.if(told: Bool, hs: List<&2, Sl.Hint>, limit: Unit -> List<&2, Sl.Hint>, fuel: Unit -> Sl.Hint) -> List<&2, Sl.Hint>:
+  match told hs:
+    case True{} Con{h, rest}:
+      Con{h, rest}
+    case True{} Nil{}:
+      limit(Unit{})
+    case False{} hs:
       Con{fuel(Unit{}), hs}
+
+# When the runs gave no letter to tell of, the defs are too many for the core. `?` is its letter for a limit, and it says
+# this of the first one
+def Limit.hints(ds: List<&2, Bk.Def>, +open: List<&2, List<&2, Word(8n)>>) -> List<&2, Sl.Hint>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, T, v, o}, rest}:
+      [Sl.Hint.gave_up{Choices.of(Con{Bk.Def{k, T, v, o}, rest}, open), k, Sd.Byte.from_u32(63)}]
 
 # Why the defs are not all proven: what is known, and, when no run tells of them, what a run costs
 def Tried.hints(t: Tried, +open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +ks: List<&2, List<&2, Word(8n)>>, +c: Part) -> List<&2, Sl.Hint>:
   match t:
-    case Tried{_, _, ps, ones, +fs, runs, _}:
-      Fuel.if(Fails.told(fs, ks, c, open), Names.hints(ks, names, bad, fs, c, open),
+    case Tried{_, x, ps, ones, +fs, runs, _}:
+      Fuel.if(Fails.told(fs, ks, c, open), Names.hints(ks, names, bad, fs, c, open), u => Limit.hints(Part.book(c, x), open),
         u => Sl.Hint.fuel{Name.first(ks), Left.units(Runs.least(runs, 0n, ks, c, open, U32.to_nat(Part.units(c, Part.known(0n, ps, ones, c)))))})
 
 # Answers
@@ -1897,14 +1908,28 @@ def Names.over(ks: List<&2, List<&2, Word(8n)>>, +free: Nm.Trie<Bool>) -> Nm.Tri
     case Con{+k, rest}:
       Names.over.if(Y.Marks.has(k, free), k, Names.over(rest, free))
 
-# the names of the book that rest on a hole
+# the book has a def k
+def Index.has(x: Y.Index, +k: List<&2, Word(8n)>) -> Bool:
+  match x:
+    case Y.Index{refs, _}:
+      Maybe.is_some(&2, List<&2, List<&2, Word(8n)>>, Nm.Trie.get(List<&2, List<&2, Word(8n)>>, k, refs))
+
+# the ones of the names that have a def in the book
+def Names.there(ks: List<&2, List<&2, Word(8n)>>, +x: Y.Index) -> List<&2, List<&2, Word(8n)>>:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{+k, rest}:
+      Names.known.if(Index.has(x, k), k, Names.there(rest, x))
+
+# The names of the book that rest on a hole. An open name with no def is no hole: it is a name that no book has
 def Open.over(open: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf) -> Nm.Trie<Bool>:
   match open:
     case Nil{}:
       Nm.Trie.empty{}
     case Con{k, rest}:
       +ks = Sl.Defs.names(Sh.Shelf.defs(x))
-      Names.over(ks, Marks.of(Y.Index.free(Sh.Shelf.x(x), ks, Marks.of(Con{k, rest}))))
+      Names.over(ks, Marks.of(Y.Index.free(Sh.Shelf.x(x), ks, Marks.of(Names.there(Con{k, rest}, Sh.Shelf.x(x))))))
 
 def Compiled.at(+i: S.Instance, +names: Nm.Trie<Bool>, +t: Tried) -> Compiled:
   +open = Sl.Instance.open(i)

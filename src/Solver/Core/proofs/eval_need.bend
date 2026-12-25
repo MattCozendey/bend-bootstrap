@@ -74,9 +74,6 @@ def units(n: Nat, -c: St.Ctx, -w: Mg.Rows, +f: Five<St.Ctx.N(c)>, +q: U32, +ys: 
     case 1n++k:
       Sp.Args.arg{q, S.Lab.unit(), E.Args.units(k, q, ys), Bk.Term.Lab{Nu.Un()}, Units(k, q, YS), {==}, is_unit(c, w, f), {==}, hq, units(k, c, w, f, q, ys, YS, hq, p), {==}}
 
-def units_out(n: Nat, +q: U32, +YS: List<&2, Sp.Call>, +F: Bk.Term) -> {Sp.Calls(Units(n, q, YS), Bk.Term.App{Mg.Quan.of(q), F, Bk.Term.Lab{Nu.Un()}}) == Sp.Calls(Units(1n+n, q, YS), F) : Bk.Term}:
-  {==}
-
 # One round
 # ---------
 

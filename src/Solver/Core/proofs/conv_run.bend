@@ -37,14 +37,6 @@ import ./conv_table.bend as Ct
 # The run of conversion
 # =====================
 
-def said_use(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & Bool, -Q: Data, -G: Type, x: St.Said<c, w, m, r, Q>,
-  k: @-w2: Mg.Rows -> @+m2: St.M -> @+b: Bool -> @+e: {r == (St.st(m2), b) : S.St & Bool} -> @+ok: St.Ok<c, w2, m2> -> @+la: St.Later<w, m, w2, m2> -> @+q: St.If<b, St.May<m2, Q>> -> G
-) -> G:
-  match x:
-    case St.Said{w2, +m2, +b, +e, +ok, +la, +q}:
-      k(w2, m2, b, e, ok, la, q)
-
 def said_from(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, -r: S.St & Bool, -Q: Data, x: St.Said<c, w2, m2, r, Q>) -> St.Said<c, w, m, r, Q>:
   match x:
     case St.Said{w3, +m3, +b, +e, +ok, +lb, +q}:

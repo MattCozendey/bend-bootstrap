@@ -681,10 +681,16 @@ def Links.get(+k: List<&2, Word(8n)>, ls: Links) -> Maybe<&2, Link>:
     case Links{ls, _}:
       Nm.Trie.get(Link, k, ls)
 
-# What opens a body: open, the names of defs that keep theirs; labels, those of the group; wide, that each def that makes
-# types keeps its own
+# how many bodies a small book has. few, wide: what a check may need, by two guesses. all: each one that the group reaches,
+# so that a group which the solver finds in the whole book is never lost to a guess
+type Width is Data:
+  Width.few{}
+  Width.wide{}
+  Width.all{}
+
+# What opens a body: open, the names of defs that keep theirs; labels, those of the group
 type Rule is Data:
-  Rule{open: Nm.Trie<Bool>, labels: Nm.Trie<Bool>, wide: Bool}
+  Rule{open: Nm.Trie<Bool>, labels: Nm.Trie<Bool>, w: Width}
 
 def Names.are_open(ks: List<&2, List<&2, Word(8n)>>, labels: Nm.Trie<Bool>) -> Bool:
   match ks:
@@ -700,12 +706,21 @@ def Or.else(a: Bool, b: Unit -> Bool) -> Bool:
     case False{}:
       b(Unit{})
 
-def Rule.is_open(r: Rule, is_type: Bool, own: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Bool:
-  match r is_type:
-    case Rule{open, _, _} False{}:
+def Width.is_open(w: Width, is_type: Bool, open: Nm.Trie<Bool>, labels: Nm.Trie<Bool>, own: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Bool:
+  match w is_type:
+    case Width.all{} _:
+      True{}
+    case Width.wide{} True{}:
+      True{}
+    case Width.few{} True{}:
+      Or.else(Names.are_open(own, labels), u => Y.Marks.has(k, open))
+    case _ False{}:
       Y.Marks.has(k, open)
-    case Rule{open, labels, wide} True{}:
-      Or.else(wide, u => Or.else(Names.are_open(own, labels), u => Y.Marks.has(k, open)))
+
+def Rule.is_open(r: Rule, is_type: Bool, own: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Bool:
+  match r:
+    case Rule{open, labels, w}:
+      Width.is_open(w, is_type, open, labels, own, k)
 
 # ks: the names of a small book. real: those that keep their bodies. seen: all names that were looked at
 type Need is Data:
@@ -788,6 +803,21 @@ def Links.told(js: List<&2, List<&2, Word(8n)>>, +ls: Links, s: Nm.Trie<Bool>) -
     case Con{k, rest}:
       Sb.Names.all(Link.told(Links.get(k, ls)), Links.told(rest, ls, s))
 
+# s, and the names in the types of all that the defs js name
+def Links.near(js: List<&2, List<&2, Word(8n)>>, +ls: Links, s: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match js:
+    case Nil{}:
+      s
+    case Con{k, rest}:
+      Links.types(Link.refs(Links.get(k, ls)), ls, Links.near(rest, ls, s))
+
+def Width.near(w: Width, js: List<&2, List<&2, Word(8n)>>, ls: Links) -> Nm.Trie<Bool>:
+  match w:
+    case Width.wide{}:
+      Links.near(js, ls, Nm.Trie.empty{})
+    case _:
+      Nm.Trie.empty{}
+
 # the labels in the defs js, and in the types of all that these name
 def Links.labels(js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Nm.Trie<Bool>:
   match js:
@@ -796,10 +826,11 @@ def Links.labels(js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Nm.Trie<Bool>:
     case Con{+k, rest}:
       Sb.Names.all(Link.own(Links.get(k, ls)), Links.told(Con{k, Link.refs(Links.get(k, ls))}, ls, Links.labels(rest, ls)))
 
-# what the group js needs. The defs that its types name keep their bodies
-def Need.of(+js: List<&2, List<&2, Word(8n)>>, +ls: Links, wide: Bool) -> Need:
+# what the group js needs. The defs that its types name keep their bodies. When it is wide, so do those that the types of
+# all that it names name: a Nat.add in the type of a function that a body calls
+def Need.of(+js: List<&2, List<&2, Word(8n)>>, +ls: Links, +w: Width) -> Need:
   Need.go(Links.room(ls), Next{Need{Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, js},
-    Rule{Sb.Names.all(js, Links.types(js, ls, Nm.Trie.empty{})), Links.labels(js, ls), wide}, ls)
+    Rule{Sb.Names.all(js, Links.types(js, ls, Width.near(w, js, ls))), Links.labels(js, ls), w}, ls)
 
 def And.then(a: Bool, b: Unit -> Bool) -> Bool:
   match a:
@@ -851,10 +882,20 @@ def Need.is_found(k: U32, x: Sh.Shelf, js: List<&2, List<&2, Word(8n)>>, need: N
     case Need{ks, real, _}:
       Small.is_found(k, js, Sb.Small.book(ks, real, x))
 
-# whether the solver finds the defs js of the book on the shelf x in a small book: in the one with few bodies, or
-# else in the one with the bodies of all types
+# the small books of a group, in the order in which the solver is asked
+def Widths() -> List<&2, Width>:
+  [Width.few{}, Width.wide{}, Width.all{}]
+
+# whether the solver finds the defs js of the book on the shelf x in one of their small books ws
+def Widths.are_found(ws: List<&2, Width>, +k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Bool:
+  match ws:
+    case Nil{}:
+      False{}
+    case Con{w, rest}:
+      Or.else(Need.is_found(k, x, js, Need.of(js, ls, w)), u => Widths.are_found(rest, k, x, js, ls))
+
 def Group.is_found(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Bool:
-  Or.else(Need.is_found(k, x, js, Need.of(js, ls, False{})), u => Need.is_found(k, x, js, Need.of(js, ls, True{})))
+  Widths.are_found(Widths(), k, x, js, ls)
 
 # Groups
 # ------

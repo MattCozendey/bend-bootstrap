@@ -688,17 +688,24 @@ def Need.ask(k: U32, x: Sh.Shelf, js: List<&2, List<&2, Word(8n)>>, need: Fx.Nee
     case Fx.Need{ks, real, _}:
       Ask.of(k, js, Sb.Small.book(ks, real, x), xs)
 
-# the answer, and the second one when it is no
-def Ask.then(a: Ask, next: Unit -> Ask) -> List<&2, Ask>:
+# done with the answer a, and when it is no, what comes next
+def Ask.then(a: Ask, done: List<&2, Ask>, next: List<&2, Ask> -> List<&2, Ask>) -> List<&2, Ask>:
   match a:
     case Ask{js, ds, True{}}:
-      [Ask{js, ds, True{}}]
+      Con{Ask{js, ds, True{}}, done}
     case Ask{js, ds, False{}}:
-      Con{next(Unit{}), [Ask{js, ds, False{}}]}
+      next(Con{Ask{js, ds, False{}}, done})
 
-# the answers for a group, the last one first
+# done with the answers for the small books ws of the group js, the last one first
+def Widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Fx.Links, +xs: List<&2, Ask>, done: List<&2, Ask>) -> List<&2, Ask>:
+  match ws:
+    case Nil{}:
+      done
+    case Con{w, rest}:
+      Ask.then(Need.ask(k, x, js, Fx.Need.of(js, ls, w), xs), done, done => Widths.ask(rest, k, x, js, ls, xs, done))
+
 def Group.ask(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Fx.Links, +xs: List<&2, Ask>) -> List<&2, Ask>:
-  Ask.then(Need.ask(k, x, js, Fx.Need.of(js, ls, False{}), xs), u => Need.ask(k, x, js, Fx.Need.of(js, ls, True{}), xs))
+  Widths.ask(Fx.Widths(), k, x, js, ls, xs, Nil{})
 
 def Asks.ok(xs: List<&2, Ask>) -> Bool:
   match xs:

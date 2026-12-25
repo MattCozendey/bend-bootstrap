@@ -42,13 +42,6 @@ def Token.val(t: Rc.Token) -> Fl.Val:
     case Rc.Token{_, _, _, _, f}:
       Fl.Val.exp{f, Fl.Val.nil{}}
 
-def Maybe.of(m: Maybe<&2, Rc.Token>) -> Fl.Val:
-  match m:
-    case Some{t}:
-      Token.val(t)
-    case None{}:
-      Fl.Val.nil{}
-
 def Got(m: Maybe<&2, Rc.Token>, +v: Fl.Val) -> Data:
   match m:
     case Some{t}:
@@ -414,4 +407,3 @@ def num.eq(a: Nt.Num, b: Nt.Num, h: T(Nt.Num.is_eq(a, b))) -> {a == b : Nt.Num}:
       K.ff({Nt.Num.word{m} == Nt.Num.nat{} : Nt.Num}, h)
     case Nt.Num.word{m} Nt.Num.u32{}:
       K.ff({Nt.Num.word{m} == Nt.Num.u32{} : Nt.Num}, h)
-

@@ -339,11 +339,20 @@ def view_if(c: Bool, -ks: Names(), -hs: Hints(), -told: Hints(), e: {Lt.Last(tol
     case False{}:
       View{{==}, e}
 
-def last_fuel(told: Bool, -hs: Hints(), -k: Name(), -n: U32) -> {Lt.Last(V.Fuel.if(told, hs, u => Sl.Hint.fuel{k, n})) == Lt.Last(hs) : Bool}:
-  match told:
-    case True{}:
+def last_limit(ds: List<&2, Bk.Def>, -open: Names()) -> {Lt.Last(V.Limit.hints(ds, open)) == False{} : Bool}:
+  match ds:
+    case Nil{}:
       {==}
-    case False{}:
+    case Con{Bk.Def{_, _, _, _}, _}:
+      {==}
+
+def last_fuel(told: Bool, hs: Hints(), +ds: List<&2, Bk.Def>, +open: Names(), -k: Name(), -n: U32) -> {Lt.Last(V.Fuel.if(told, hs, u => V.Limit.hints(ds, open), u => Sl.Hint.fuel{k, n})) == Lt.Last(hs) : Bool}:
+  match told hs:
+    case True{} Con{_, _}:
+      {==}
+    case True{} Nil{}:
+      last_limit(ds, open)
+    case False{} hs:
       {==}
 
 def view_of(t: V.Tried, +i: S.Instance, +ks: Names()) -> View<V.Glance.of(t, Sl.Instance.open(i), Sp.Names.marked(i), V.Hints.bad(Old.Instance.book(i), Sp.Names.marked(i)), ks), Of(V.Tried.fails(t), V.Tried.x(t), ks), Told(V.Tried.fails(t), V.Tried.x(t), i, ks)>:
@@ -353,7 +362,7 @@ def view_of(t: V.Tried, +i: S.Instance, +ks: Names()) -> View<V.Glance.of(t, Sl.
       +c = V.Names.part(ks, x)
       +bad = V.Hints.bad(Old.Instance.book(i), Sp.Names.marked(i))
       view_if(Of(fs, x, ks), ks, Told(fs, x, i, ks), V.Tried.hints(V.Tried{world, x, ps, ones, fs, runs, gs}, open, Sp.Names.marked(i), bad, ks, c),
-        last_fuel(V.Fails.told(fs, ks, c, open), Told(fs, x, i, ks), V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, open, U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, ones, c)))))))
+        last_fuel(V.Fails.told(fs, ks, c, open), Told(fs, x, i, ks), V.Part.book(c, x), open, V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, open, U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, ones, c)))))))
 
 def same_eq(a: Names(), b: Names(), +h: Is(V.Names.same(a, b))) -> {a == b : Names()}:
   match a b:

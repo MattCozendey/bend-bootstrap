@@ -26,9 +26,6 @@ def Names(asked: Asked()) -> R.Names():
     case Con{S.Asked{S.Position{k, _}, _}, rest}:
       Con{k, Names(rest)}
 
-def no_goals(-G: Type, h: {False{} == True{} : Bool}) -> G:
-  K.ff(G, h)
-
 def asks(asked: Asked(), +ks: R.Names(), +q: S.Question, +h: {Sl.Asked.within(asked, ks) == True{} : Bool}) -> {V.Asked.ask(asked, q) == V.Ask.goals{Names(asked)} : V.Ask}:
   match asked:
     case Nil{}:
