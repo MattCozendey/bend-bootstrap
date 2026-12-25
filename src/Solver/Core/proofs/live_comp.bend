@@ -1010,3 +1010,62 @@ def rest_then(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +less: Bool, -V: Lv.Walked, -r:
       %Equal.sym(L.Order, r, L.Order{St.st(m2), way, bad}, e) : Compd<c, w, m, L.Rest.next(less, _), Lv.Pat.walk.then(Less(less), V), Md.fields{}>
       rest_end(c, w, m, w2, m2, less, way, bad, Lv.Pat.walk.then(Less(less), V), ok, la, rest_ok(less, way, St.st(m2), bad, Lv.Pat.walk.then(Less(less), V), wl),
         may_map(m2, We(V, Fit(Md.fields{}, way, bad)), We(Lv.Pat.walk.then(Less(less), V), Fit(Md.fields{}, RestW(less, way), bad)), h => rest_val(less, way, bad, V, h), q))
+# The comparison
+# --------------
+
+def halt_end(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -V: Lv.Walked, -o: Md, -s: S.St, z: Sl.Halted<c, w, m, s>) -> Compd<c, w, m, L.Order{s, 2n, L.Path.nil{}}, V, o>:
+  match z:
+    case Sl.Halted{m2, e, ok, la, dead}:
+      %Equal.sym(S.St, s, St.st(m2), e) : Compd<c, w, m, L.Order{_, 2n, L.Path.nil{}}, V, o>
+      Compd{w, m2, 2n, L.Path.nil{}, {==}, {==}, ok, la, St.May.dead{dead}}
+
+# the comparison C, which is J
+def in_run(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Comp -> L.Order, -G: Lv.Guard, -j: Nat, -C: L.Comp, -J: Jb, z: Sure<c, w, m, C, J, Md.cmp{}>, k: JOk(c, w, J) -> Compd<c, w, m, r(co(m, J)), Val(G, j, J), Mode(J)>) -> Compd<c, w, m, r(C), Val(G, j, J), Md.cmp{}>:
+  match z:
+    case Sure{e, eo, jo}:
+      %Equal.sym(L.Comp, C, co(m, J), e) : Compd<c, w, m, r(_), Val(G, j, J), Md.cmp{}>
+      %eo : Compd<c, w, m, r(co(m, J)), Val(G, j, J), _>
+      k(jo)
+
+def comp(n: Nat, J: Jb, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +j: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, jo: JOk(c, w, J)) -> Compd<c, w, m, L.Comp.run(n, co(m, J), g, l, j), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), J), Mode(J)>:
+  match n J:
+    case 0n Jb.done{o, way, bad}:
+      halt_end(c, w, m, Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.done{o, way, bad}), Mode(Jb.done{o, way, bad}), S.St.halt(St.st(m)), Sl.halt(c, w, m, ok))
+    case 0n Jb.piece{q, at, x, X}:
+      halt_end(c, w, m, Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.piece{q, at, x, X}), Mode(Jb.piece{q, at, x, X}), S.St.halt(St.st(m)), Sl.halt(c, w, m, ok))
+    case 0n Jb.fields{q, at, x, X}:
+      halt_end(c, w, m, Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.fields{q, at, x, X}), Mode(Jb.fields{q, at, x, X}), S.St.halt(St.st(m)), Sl.halt(c, w, m, ok))
+    case 0n Jb.first{live, a, q, at, x, y, A, B}:
+      halt_end(c, w, m, Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.first{live, a, q, at, x, y, A, B}), Mode(Jb.first{live, a, q, at, x, y, A, B}), S.St.halt(St.st(m)), Sl.halt(c, w, m, ok))
+    case 0n Jb.rest{less, q, at, y, B}:
+      halt_end(c, w, m, Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.rest{less, q, at, y, B}), Mode(Jb.rest{less, q, at, y, B}), S.St.halt(St.st(m)), Sl.halt(c, w, m, ok))
+    case 0n Jb.visit{bad, q, at, x, X}:
+      halt_end(c, w, m, Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.visit{bad, q, at, x, X}), Mode(Jb.visit{bad, q, at, x, X}), S.St.halt(St.st(m)), Sl.halt(c, w, m, ok))
+    case 1n++p Jb.done{+o, +way, +bad}:
+      Compd{w, m, way, bad, {==}, jo, ok, Sl.later_refl(w, m), St.May.yes{{==}}}
+    case 1n++p Jb.piece{+q, +at, +x, +X}:
+      +px = jo
+      go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.Piece.next(L.Comp.run(p, L.Comp.fields{St.st(m), q, at, x}, g, l, j), q, at, x), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.piece{q, at, x, X}), Md.cmp{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2),
+              piece_then(c, w, m, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), q, at, x, X, px, L.Comp.run(p, L.Comp.fields{St.st(m), q, at, x}, g, l, j), comp(p, Jb.fields{q, at, x, X}, c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, px)))
+    case 1n++p Jb.fields{+q, +at, +x, +X}:
+      +jo = jo
+      go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.Fields.of(L.Piece.way(x, g, l, j, at), St.st(m), q, at, x), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.fields{q, at, x, X}), Md.fields{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2),
+        fields_step(L.Piece.way(x, g, l, j, at), c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, q, at, x, X, jo, piece(c, w, i, no, g, k, l, j, at, x, X, hu, ho, jo), {==}))
+    case 1n++p Jb.first{True{}, +a, +q, +at, +x, +y, +A, +B}:
+      +jo = jo
+      go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.First.next(L.Comp.run(p, L.Comp.piece{St.st(m), a, L.First(at), x}, g, l, j), q, at, y), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.first{True{}, a, q, at, x, y, A, B}), Md.fields{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2),
+              first_then(c, w, m, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), a, q, at, x, y, A, B, R.snd(St.Is(c, w, x, A), St.Is(c, w, y, B), jo), L.Comp.run(p, L.Comp.piece{St.st(m), a, L.First(at), x}, g, l, j), comp(p, Jb.piece{a, L.First(at), x, A}, c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, R.fst(St.Is(c, w, x, A), St.Is(c, w, y, B), jo))))
+    case 1n++p Jb.first{False{}, +a, +q, +at, +x, +y, +A, +B}:
+      +jo = jo
+      go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.First.dead(L.Piece.way(x, g, l, j, L.First(at)), St.st(m), q, at, y), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.first{False{}, a, q, at, x, y, A, B}), Md.fields{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2),
+              first_step(L.Piece.way(x, g, l, j, L.First(at)), c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, a, q, at, x, y, A, B, R.fst(St.Is(c, w, x, A), St.Is(c, w, y, B), jo), R.snd(St.Is(c, w, x, A), St.Is(c, w, y, B), jo), piece(c, w, i, no, g, k, l, j, L.First(at), x, A, hu, ho, R.fst(St.Is(c, w, x, A), St.Is(c, w, y, B), jo))))
+    case 1n++p Jb.rest{+less, +q, +at, +y, +B}:
+      rest_then(c, w, m, less, Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.fields{q, L.Second(at), y, B}), L.Comp.run(p, L.Comp.fields{St.st(m), q, L.Second(at), y}, g, l, j), comp(p, Jb.fields{q, L.Second(at), y, B}, c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, jo))
+    case 1n++p Jb.visit{+bad, L.Pat.hole{}, +at, +x, +X}:
+      Compd{w, m, 2n, bad, {==}, {==}, ok, Sl.later_refl(w, m), St.May.yes{{==}}}
+    case 1n++p Jb.visit{+bad, L.Pat.pair{+a, +q}, +at, +x, +X}:
+      +px = jo
+      +b = L.Path.same(bad, L.First(at))
+      go_next(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.Visit.next(L.Comp.run(p, L.Visit.first(b, St.st(m), a, L.First(at), x), g, l, j), bad, q, L.Second(at), x), Val(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), Jb.visit{bad, L.Pat.pair{a, q}, at, x, X}), Md.cmp{}, w2 => +m2 => ok2 => +J2 => jo2 => comp(p, J2, c, i, hc, no, g, k, l, j, hu, ho, w2, m2, ok2, jo2),
+        visit_then(c, w, m, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), a, q, bad, at, x, X, px, L.Comp.run(p, L.Visit.first(b, St.st(m), a, L.First(at), x), g, l, j), in_run(c, w, m, C => L.Comp.run(p, C, g, l, j), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), L.Visit.first(b, St.st(m), a, L.First(at), x), InJ(b, a, L.First(at), x, X), in_ok(b, c, w, m, a, L.First(at), x, X, px),
+          j2 => comp(p, InJ(b, a, L.First(at), x, X), c, i, hc, no, g, k, l, j, hu, ho, w, m, ok, j2))))
