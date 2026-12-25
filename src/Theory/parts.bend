@@ -3,6 +3,7 @@ import ../Book/impl.bend as Bk
 import ../Eval/impl.bend as Ev
 import ../Program/impl.bend as Pg
 import ../Session/impl.bend as Ss
+import ./swaps.bend as Sw
 
 # A part of a book
 # ================
@@ -11,6 +12,7 @@ import ../Session/impl.bend as Ss
 # from ps as from ds, in the same number of steps.
 #
 #   Claim.part   the program and the session of ps give what those of ds give
+#   Claim.whole  and so do those of es, which is ps with calls swapped by laws (swaps.bend)
 
 def Def.body(d: Maybe<Bk.Def>) -> Maybe<Bk.Term>:
   match d:
@@ -62,3 +64,10 @@ def Claim.part() -> Type:
   @+ds: List<&2, Bk.Def> -> @+ps: List<&2, Bk.Def> -> @+part: Book.Part(ds, ps) -> @+i: List<&2, Word(8n)> ->
   Sigma<(@+n: Nat -> {Pg.Program.result(ds, Ev.Eval.steps(n, ds, Pg.Program.start(i))) == Pg.Program.result(ps, Ev.Eval.steps(n, ps, Pg.Program.start(i))) : Maybe<&2, List<&2, Word(8n)>>}), _ =>
     (@+as: List<&2, List<&2, Word(8n)>> -> @+ns: List<&2, Nat> -> {Ss.Session.gives.of(Some{ds}, ns, i, as) == Ss.Session.gives.of(Some{ps}, ns, i, as) : Maybe<&2, Ss.Session.Trace>})>
+
+# ds is the user's program, ps the part that the compiler checks, and es the book that it compiles
+def Claim.whole() -> Type:
+  @+ds: List<&2, Bk.Def> -> @+ps: List<&2, Bk.Def> -> @+rs: List<&2, Sw.Rule> -> @+es: List<&2, Bk.Def> ->
+  @+part: Book.Part(ds, ps) -> @+book: Sw.Swapped<ps, rs, es> -> @+fits: {Sw.Main.fits(ps) == True{} : Bool} -> @+i: List<&2, Word(8n)> ->
+  Sigma<(@+o: List<&2, Word(8n)> -> Sw.Iff(Sw.Gives(ds, i, o), Sw.Gives(es, i, o))), _ =>
+    (@+as: List<&2, List<&2, Word(8n)>> -> @+tr: Ss.Session.Trace -> Sw.Iff(Sw.Traces(ds, i, as, tr), Sw.Traces(es, i, as, tr)))>
