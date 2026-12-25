@@ -11,6 +11,7 @@ import ./array.bend as Ar
 import ./state.bend as St
 import ./store_bits.bend as B
 import ./store_fill.bend as Fi
+import ./store_grow.bend as Gr
 import ./store_is.bend as Si
 import ./store_two.bend as Tw
 import ./store_ops.bend as Op
