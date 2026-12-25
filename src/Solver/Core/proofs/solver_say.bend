@@ -243,3 +243,23 @@ def tell(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
       tell_good(~X, ~make, ~edit, ~propose, ~steps, y, p, at, e, t)
     case Sl.News.cost{k, units}:
       hint_row(~X, ~make, ~edit, ~propose, ~steps, p, at, Sl.Hint.fuel{k, units}, y, e, t)
+
+
+# An answer that is as good as another one
+# ----------------------------------------
+
+def Is.found(y: V.Say) -> Bool:
+  match y:
+    case V.Say.found{_}:
+      True{}
+    case V.Say.unknown{_}:
+      False{}
+
+# what y tells, y2 tells: a found, and a hint that lasts
+type More<-y: V.Say, -y2: V.Say> is Type:
+  More{f: Is(Is.found(y)) -> Is(Is.found(y2)), g: Is(Good(y)) -> Is(Good(y2))}
+
+def more_then(-x: V.Say, -y: V.Say, -z: V.Say, a: More<x, y>, b: More<y, z>) -> More<x, z>:
+  match a b:
+    case More{f, g} More{f2, g2}:
+      More{h => f2(f(h)), h => g2(g(h))}

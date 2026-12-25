@@ -16,6 +16,16 @@ import ../solver_spec.bend as Sp
 # What a page is
 # --------------
 
+def Paid.c(p: V.Paid) -> V.Compiled:
+  match p:
+    case V.Paid{c, _}:
+      c
+
+def Paid.fuel(p: V.Paid) -> U32:
+  match p:
+    case V.Paid{_, fuel}:
+      fuel
+
 def Limits.room(l: Contract.Limits) -> Bool:
   Bool.not(U32.is_zero(Contract.Limits.max_witnesses_per_answer(l)))
 
