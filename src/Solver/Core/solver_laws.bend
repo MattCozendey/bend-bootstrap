@@ -1,6 +1,7 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
+import ../../Eval/impl.bend as Ev
 import ../../Theory/impl.bend as Th
 import ../../solver_contract/spec.bend as Contract
 import ../spec.bend as D
@@ -219,24 +220,33 @@ def Partial.True(i: S.Instance, q: S.Question, filled: List<&2, List<&2, Word(8n
       {Defs.heads(D.Defs.keep(Old.Instance.book(next), Defs.names(Old.Instance.book(i)))) == Defs.heads(Old.Instance.book(i)) : List<&2, Bk.Def>},
       _ => Goals.Suffice(q, next)>>>
 
-# the world gives the hole k the body v, by the name of the hole in the open names of the instance
-def Choice.In(open: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>, c: Choice) -> Type:
+def Def.body(d: Bk.Def) -> Bk.Term:
+  match d:
+    case Bk.Def{_, _, v, _}:
+      v
+
+# the hole k has the body v in the world
+def Choice.In(i: S.Instance, world: List<&2, Bk.Term>, c: Choice) -> Type:
   match c:
     case Choice{k, v}:
       Sigma<
-        {Th.Names.has(open, k) == True{} : Bool},
-        _ => {D.World.body(open, world, k, v) == v : Bk.Term}>
+        {Th.Names.has(Instance.open(i), k) == True{} : Bool},
+        _ => Sigma<
+          Bk.Def,
+          d => Sigma<
+            {Ev.Book.get(D.Instance.fill(i, world), k) == Some{d} : Maybe<Bk.Def>},
+            _ => {Def.body(d) == v : Bk.Term}>>>
 
-def Choices.In(open: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>, cs: List<&2, Choice>) -> Type:
+def Choices.In(i: S.Instance, world: List<&2, Bk.Term>, cs: List<&2, Choice>) -> Type:
   match cs:
     case Nil{}:
       Unit
     case Con{c, rest}:
-      Sigma<Choice.In(open, world, c), _ => Choices.In(open, world, rest)>
+      Sigma<Choice.In(i, world, c), _ => Choices.In(i, world, rest)>
 
 # no world that agrees with the choices matches the question. With no choice this is a none
 def Cut.True(i: S.Instance, q: S.Question, cs: List<&2, Choice>) -> Type:
-  @world: List<&2, Bk.Term> -> Choices.In(Instance.open(i), world, cs) -> Contract.Matches(D.domain(), i, q, world) -> Empty
+  @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Contract.Matches(D.domain(), i, q, world) -> Empty
 
 # b is a letter by which the core refuses a def: T, V, L or N (./impl.bend)
 def Letter.refuses(+b: U32) -> Bool:
@@ -272,14 +282,16 @@ def Refused.In(i: S.Instance, world: List<&2, Bk.Term>, k: List<&2, Word(8n)>, b
           _ => Sigma<Def.at(ds, j, k), _ => Told<ds, j, b>>>>>>
 
 def Refused.True(i: S.Instance, cs: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
-  @world: List<&2, Bk.Term> -> Choices.In(Instance.open(i), world, cs) -> Refused.In(i, world, k, b)
+  @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Refused.In(i, world, k, b)
 
-# the tags with no way yet: that a def is not proven, and that a statement is true
+# the tags with no way yet: that a def is not proven, that a statement is true, and that it is false
 def Tag.Hard(at: S.Position, tag: Contract.Tag) -> Type:
   match at tag:
     case S.Position{_, S.Claim.Proven{}} Contract.Break{}:
       Unit
     case S.Position{_, S.Claim.True{}} Contract.Obey{}:
+      Unit
+    case S.Position{_, S.Claim.True{}} Contract.Break{}:
       Unit
     case _ _:
       Empty
@@ -434,18 +446,18 @@ def Found.Then.Of(
   s: Solver(),
   batch: List<&2, S.Question>,
   solved: Contract.Solved<Contract.Solver.Page(D.domain(), s), Contract.Solver.Session(D.domain(), s)>,
-  -P: S.Question -> Contract.Solver.CompiledInstance(D.domain(), s) -> Type
+  -P: S.Question -> (List<&2, Bk.Term> -> Type) -> Contract.Solver.CompiledInstance(D.domain(), s) -> Type
 ) -> Type:
   match solved:
     case Contract.Solved{page, next, _, _}:
       @at: Nat -> @q: S.Question -> {D.question_at(batch, at) == Some{q} : Maybe<&1, S.Question>} ->
         Contract.Solver.Gives(D.domain(), s, page, at, Contract.Verdict.Found{}) ->
           @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
-            {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, S.Question>} -> P(q, c)
+            {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, next) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, S.Question>} -> P(q, world => Contract.Solver.Witnesses(D.domain(), s, page, at, world), c)
 
-# P holds of each question that a page of a session gives found, and of the compiled instance that the session gives
-# back
-def Found.Then(s: Solver(), -P: S.Instance -> S.Question -> Contract.Solver.CompiledInstance(D.domain(), s) -> Type) -> Type:
+# P holds of each question that a page of a session gives found, of what it is for a world to be a witness that the
+# page lists for it, and of the compiled instance that the session gives back
+def Found.Then(s: Solver(), -P: S.Instance -> S.Question -> (List<&2, Bk.Term> -> Type) -> Contract.Solver.CompiledInstance(D.domain(), s) -> Type) -> Type:
   @i: S.Instance -> @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict ->
     @session: Contract.Solver.Session(D.domain(), s) -> Contract.Solver.Serves(D.domain(), s, session, i, batch, implied) ->
       @fuel: U32 -> @limits: Contract.Limits ->
@@ -455,12 +467,12 @@ def Found.Then(s: Solver(), -P: S.Instance -> S.Question -> Contract.Solver.Comp
           Contract.Solver.get_page_and_next_session_and_remaining_fuel_and_done_from_session_and_fuel_and_limits(
             D.domain(), s, session, fuel, limits
           ),
-          q => c => P(i, q, c)
+          q => Listed => c => P(i, q, Listed, c)
         )
 
 # whoever asks the same again has the answer at once
 def Law.Once(s: Solver()) -> Type:
-  Found.Then(s, i => q => c => Free(s, c, q))
+  Found.Then(s, i => q => _ => c => Free(s, c, q))
 
 # each name in the term is in ks
 def Term.within(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
@@ -537,16 +549,16 @@ def After(-C: Type, cs: List<&2, Change>, -c: C, -edit: C -> Change -> C, -P: C 
     case Con{x, rest}:
       @d: C -> {d == edit(c, x) : C} -> After(C, rest, d, edit, P)
 
-# ks holds the defs that the question asks for, and all that they rest on. After any changes of other defs, whoever
+# ks holds the defs that the question asks for, and all that they rest on with the bodies that were found. After any changes of other defs, whoever
 # asks the same again has the answer at once
 def Law.Keeps(
   s: Solver(),
   edit: Contract.Solver.CompiledInstance(D.domain(), s) -> Change -> Contract.Solver.CompiledInstance(D.domain(), s)
 ) -> Type:
-  Found.Then(s, i => q => c =>
-    @ks: List<&2, List<&2, Word(8n)>> -> @changes: List<&2, Change> ->
+  Found.Then(s, i => q => Listed => c =>
+    @world: List<&2, Bk.Term> -> Listed(world) -> @ks: List<&2, List<&2, Word(8n)>> -> @changes: List<&2, Change> ->
       {Question.within(q, ks) == True{} : Bool} ->
-        {Defs.within(D.Defs.keep(Old.Instance.book(i), ks), ks) == True{} : Bool} ->
+        {Defs.within(D.Defs.keep(D.Instance.fill(i, world), ks), ks) == True{} : Bool} ->
           {Changes.apart(changes, ks) == True{} : Bool} ->
             After(Contract.Solver.CompiledInstance(D.domain(), s), changes, c, edit, d => Free(s, d, q)))
 
