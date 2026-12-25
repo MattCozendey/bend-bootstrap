@@ -135,12 +135,12 @@ def bytes_of(xs: List<&2, Word(8n)>, -r: R.Reader, h: Da.ReOf<r>) -> Da.ReOf<R.R
       %Equal.sym(R.Reader, r, Da.re(x), e) : Da.ReOf<R.Reader.bytes(xs, _)>
       Da.re_of(R.Reader.bytes(xs, Da.re(x)))
 
-def read_core(-r: R.Reader, +xs: List<&2, Word(8n)>, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, h: Da.ReOf<C.Reader.refill(r, room)>) ->
-  {La.Reply.core(C.Core.read(R.Reader.bytes(xs, C.Reader.refill(r, room)), Ar.arr(U32, us), room, known)) == C.Core{R.Reader.bytes(xs, C.Reader.refill(r, room)), Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}:
+def read_core(-r: R.Reader, +xs: List<&2, Word(8n)>, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, h: Da.ReOf<r>) ->
+  {La.Reply.core(C.Core.text(C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}, xs)) == C.Core{R.Reader.bytes(xs, C.Reader.refill(r, room)), Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}:
   match h:
-    case Da.ReOf{+x, e}:
-      %Equal.sym(R.Reader, C.Reader.refill(r, room), Da.re(x), e) : {La.Reply.core(C.Core.read(R.Reader.bytes(xs, _), Ar.arr(U32, us), room, known)) == C.Core{R.Reader.bytes(xs, _), Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}
-      Sh.read_core(R.Reader.bytes(xs, Da.re(x)), Ar.arr(U32, us), room, known)
+    case Da.ReOf{Da.RD{+m, +n, +st, +order, +count, +bad}, e}:
+      %Equal.sym(R.Reader, r, Da.re(Da.RD{m, n, st, order, count, bad}), e) : {La.Reply.core(C.Core.text(C.Core{_, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}, xs)) == C.Core{R.Reader.bytes(xs, C.Reader.refill(_, room)), Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}
+      By.open_text.eq(m, n, st, order, count, bad, us, room, known, 0, 0, 0, xs)
 
 def text_tk(+ys: List<&2, Word(8n)>, +xs: List<&2, Word(8n)>, +ev: {By.is_even(ys) == True{} : Bool}, +hx: {By.is_even(xs) == True{} : Bool}, -X: Maybe<List<&2, Bk.Item>>, +ei: {By.Items(ys, Some{Nil{}}) == X : Maybe<List<&2, Bk.Item>>},
   +d: Nat, +dn: Nat, -r: R.Reader, +known: Kn.Known, +us: Ar.Tree<U32>, +room: U32, er: {room == U.U(P.Pow(d)) : U32}, fu: P.Full(U32, 18n, us), o: Da.ReOf<r>, t: Rt.Tk<By.Items(xs, X), r, d, dn, Some{known}>) ->
@@ -155,12 +155,12 @@ def text_tk(+ys: List<&2, Word(8n)>, +xs: List<&2, Word(8n)>, +ev: {By.is_even(y
 
 def text_even(-bs: List<&2, Word(8n)>, -c: C.Core, h: Reading<bs, c>, +xs: List<&2, Word(8n)>, +hx: {By.is_even(xs) == True{} : Bool}) -> Read<List.append(&2, Word(8n), bs, xs), La.Reply.core(C.Core.text(c, xs))>:
   match h:
-    case Reading{+ys, eb, +ev, +its, +ei, +d, +dn, r, +known, +us, +room, on, +er, fu, e}:
+    case Reading{+ys, eb, +ev, +its, +ei, +d, +dn, r, +known, +us, +room, +on, +er, fu, e}:
       +on2 : Rt.On<its, C.Reader.refill(r, room), d, dn, Some{known}> = (%Equal.sym(U32, room, U.U(P.Pow(d)), er) : Rt.On<its, C.Reader.refill(r, _), d, dn, Some{known}>; fill_on(its, r, d, dn, Some{known}, on))
       %eb : Read<List.append(&2, Word(8n), _, xs), La.Reply.core(C.Core.text(c, xs))>
       %Equal.sym(C.Core, c, C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}, e) : Read<List.append(&2, Word(8n), ys, xs), La.Reply.core(C.Core.text(_, xs))>
-      %Equal.sym(C.Core, La.Reply.core(C.Core.read(R.Reader.bytes(xs, C.Reader.refill(r, room)), Ar.arr(U32, us), room, known)), C.Core{R.Reader.bytes(xs, C.Reader.refill(r, room)), Ar.arr(U32, us), room, known, False{}, 0, 0, 0},
-          read_core(r, xs, us, room, known, on_of(its, C.Reader.refill(r, room), d, dn, Some{known}, on2))) : Read<List.append(&2, Word(8n), ys, xs), _>
+      %Equal.sym(C.Core, La.Reply.core(C.Core.text(C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}, xs)), C.Core{R.Reader.bytes(xs, C.Reader.refill(r, room)), Ar.arr(U32, us), room, known, False{}, 0, 0, 0},
+          read_core(r, xs, us, room, known, on_of(its, r, d, dn, Some{known}, on))) : Read<List.append(&2, Word(8n), ys, xs), _>
       text_tk(ys, xs, ev, hx, Some{its}, ei, d, dn, R.Reader.bytes(xs, C.Reader.refill(r, room)), known, us, room, er, fu, bytes_of(xs, C.Reader.refill(r, room), on_of(its, C.Reader.refill(r, room), d, dn, Some{known}, on2)),
         Rp.bytes(xs, Some{its}, C.Reader.refill(r, room), d, dn, Some{known}, Rt.Tk.on{its, {==}, on2}, hx))
 
