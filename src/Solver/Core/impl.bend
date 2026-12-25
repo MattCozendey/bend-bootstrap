@@ -118,21 +118,21 @@ def World.begin(w: S.World, open: Bool) -> S.World & U32:
       (S.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}, mark)
 
 # stamps: there is a new stamp
-def St.begun(stamps: Bool, r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, weak: Array<S.Weak>, n: U32, g: U32, left: U32) -> S.St:
+def St.begun(stamps: Bool, r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, left: U32) -> S.St:
   match stamps:
     case True{}:
       (w, mark) = r
       S.St{rows, heads, S.Mask.small(), weak, mark, U32.and(U32.add(g, 2), 4294967294), 2147483648, left, w}
     case False{}:
       (w, _) = r
-      S.St{rows, heads, S.Mask.small(), weak, n, g, 2147483648, 0, w}
+      S.St{rows, heads, mask, weak, n, g, 2147483648, 0, w}
 
 # the store for the check of the next def, with the steps left: a new even stamp forgets all, and when
 # there is none, all stays and there is no step
 def St.begin(s: S.St, open: Bool, left: U32) -> S.St:
   match s:
-    case S.St{rows, heads, _, weak, n, +g, _, _, w}:
-      St.begun(U32.is_lt(g, 4294967280), World.begin(w, open), rows, heads, weak, n, g, left)
+    case S.St{rows, heads, mask, weak, n, +g, _, _, w}:
+      St.begun(U32.is_lt(g, 4294967280), World.begin(w, open), rows, heads, mask, weak, n, g, left)
 
 type Found is Type:
   Found{s: S.St, x: S.Def}

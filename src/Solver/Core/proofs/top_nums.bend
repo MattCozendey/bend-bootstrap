@@ -72,7 +72,7 @@ def lt_add(a: Nat, b: Nat, +k: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {N
 def le_lt(a: Nat, b: Nat, c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_lt(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
   match a b c:
     case a b 0n:
-      K.ff({Nat.is_lt(a, 0n) == True{} : Bool}, (%g : {False{} == _ : Bool}; K.lt.zero({False{} == Nat.is_lt(b, 0n) : Bool}, b, g)))
+      K.lt.zero({Nat.is_lt(a, 0n) == True{} : Bool}, b, g)
     case 0n _ 1n+_:
       {==}
     case 1n+a 0n 1n+c:
@@ -112,3 +112,113 @@ def even_le(n: Nat) -> {Nat.is_le(Nat.double(Q.half(n)), n) == True{} : Bool}:
       {==}
     case 2n++p:
       even_le(p)
+
+def le_up(k: Nat, +a: Nat) -> {Nat.is_le(a, Nat.add(k, a)) == True{} : Bool}:
+  match k:
+    case 0n:
+      K.le.refl(a)
+    case 1n++p:
+      K.le.succ(a, Nat.add(p, a), le_up(p, a))
+
+# lo is the last stamp that gets one after it, and hi is ten more
+type Ends<-lo: U32, -hi: U32> is Data:
+  Ends{e: {U32.to_nat(hi) == Nat.add(10n, U32.to_nat(lo)) : Nat}}
+
+def ends(+lo: U32, +hi: U32, h: {H.carry(lo, 10) == False{} : Bool}, e: {U32.add(lo, 10) == hi : U32}) -> Ends<lo, hi>:
+  Ends{Equal.trans(Nat, U32.to_nat(hi), Nat.add(U32.to_nat(lo), 10n), Nat.add(10n, U32.to_nat(lo)), sum_is(lo, 10, hi, h, e), K.add.comm(U32.to_nat(lo), 10n))}
+
+def below_top(+lo: U32, -hi: U32, +n: Nat, d: Ends<lo, hi>, h: {Nat.is_lt(n, U32.to_nat(lo)) == True{} : Bool}) -> {Nat.is_lt(2n+n, U32.to_nat(hi)) == True{} : Bool}:
+  match d:
+    case Ends{e}:
+      %Equal.sym(Nat, U32.to_nat(hi), Nat.add(10n, U32.to_nat(lo)), e) : {Nat.is_lt(2n+n, _) == True{} : Bool}
+      K.lt.le.lt(2n+n, 2n+U32.to_nat(lo), Nat.add(10n, U32.to_nat(lo)), h, le_up(8n, 2n+U32.to_nat(lo)))
+
+def Next(+g: U32) -> U32:
+  U32.and(U32.add(g, 2), 4294967294)
+
+def next_u(+g: U32) -> {Next(g) == U.U(Even2(U32.to_nat(g))) : U32}:
+  +n = U32.to_nat(g)
+  %u_nat(g) : {U32.and(U32.add(_, 2), 4294967294) == U.U(Even2(n)) : U32}
+  %Equal.sym(U32, U32.add(U.U(n), U.U(2n)), U.U(Nat.add(n, 2n)), U.add(n, 2n)) : {U32.and(_, 4294967294) == U.U(Even2(n)) : U32}
+  %Equal.sym(Nat, Nat.add(n, 2n), 2n+n, K.add.comm(n, 2n)) : {U32.and(U.U(_), 4294967294) == U.U(Even2(n)) : U32}
+  even_and(2n+n)
+
+def next_lt(+lo: U32, +hi: U32, +n: Nat, d: Ends<lo, hi>, h: {Nat.is_lt(n, U32.to_nat(lo)) == True{} : Bool}) -> {Nat.is_lt(Even2(n), U32.to_nat(hi)) == True{} : Bool}:
+  le_lt(Even2(n), 2n+n, U32.to_nat(hi), even_le(2n+n), below_top(lo, hi, n, d, h))
+
+def next_nat(+lo: U32, +hi: U32, +d: Ends<lo, hi>, +g: U32, h: {Nat.is_lt(U32.to_nat(g), U32.to_nat(lo)) == True{} : Bool}) -> {U32.to_nat(Next(g)) == Even2(U32.to_nat(g)) : Nat}:
+  +n = U32.to_nat(g)
+  %Equal.sym(U32, Next(g), U.U(Even2(n)), next_u(g)) : {U32.to_nat(_) == Even2(n) : Nat}
+  nat_u(Even2(n), N.fits.le(32n, Even2(n), U32.to_nat(hi), K.lt.weak(Even2(n), U32.to_nat(hi), next_lt(lo, hi, n, d, h)), A.fits.u32(hi)))
+
+def next_more.of(+lo: U32, +hi: U32, d: Ends<lo, hi>, +g: U32, h: {U32.is_lt(g, lo) == True{} : Bool}) -> {St.Lt(g, Next(g)) == True{} : Bool}:
+  %Equal.sym(Nat, U32.to_nat(Next(g)), Even2(U32.to_nat(g)), next_nat(lo, hi, d, g, Q.lt.nat(g, lo, h))) : {Nat.is_lt(U32.to_nat(g), _) == True{} : Bool}
+  lt_even(U32.to_nat(g))
+
+def next_top.of(+lo: U32, +hi: U32, +d: Ends<lo, hi>, +g: U32, +h: {U32.is_lt(g, lo) == True{} : Bool}) -> {St.Lt(Next(g), hi) == True{} : Bool}:
+  +n = U32.to_nat(g)
+  %Equal.sym(Nat, U32.to_nat(Next(g)), Even2(n), next_nat(lo, hi, d, g, Q.lt.nat(g, lo, h))) : {Nat.is_lt(_, U32.to_nat(hi)) == True{} : Bool}
+  next_lt(lo, hi, n, d, Q.lt.nat(g, lo, h))
+
+def stamps() -> Ends<4294967280, 4294967290>:
+  ends(4294967280, 4294967290, {==}, {==})
+
+def next_more(+g: U32, h: {U32.is_lt(g, 4294967280) == True{} : Bool}) -> {St.Lt(g, Next(g)) == True{} : Bool}:
+  next_more.of(4294967280, 4294967290, stamps(), g, h)
+
+def next_top(+g: U32, +h: {U32.is_lt(g, 4294967280) == True{} : Bool}) -> {St.Lt(Next(g), 4294967290) == True{} : Bool}:
+  next_top.of(4294967280, 4294967290, stamps(), g, h)
+
+# Room
+# ----
+
+def sub_le(a: Nat, b: Nat) -> {Nat.is_le(Nat.sub(a, b), a) == True{} : Bool}:
+  match a b:
+    case 0n _:
+      {==}
+    case 1n++p 0n:
+      K.le.refl(1n+p)
+    case 1n++p 1n++q:
+      K.le.succ(Nat.sub(p, q), p, sub_le(p, q))
+
+def pow_times(d: Nat) -> {P.Pow(d) == Q.times2(d, 1n) : Nat}:
+  match d:
+    case 0n:
+      {==}
+    case 1n++p:
+      Equal.trans(Nat, Nat.double(P.Pow(p)), Nat.double(Q.times2(p, 1n)), Q.times2(1n+p, 1n),
+        Equal.cong(Nat, Nat, n => Nat.double(n), P.Pow(p), Q.times2(p, 1n), pow_times(p)), Q.times2.out(p, 1n))
+
+def pow_fits(+d: Nat, +h: {Nat.is_le(d, 24n) == True{} : Bool}) -> {N.fits(32n, P.Pow(d)) == True{} : Bool}:
+  %Equal.sym(Nat, P.Pow(d), Q.times2(d, 1n), pow_times(d)) : {N.fits(32n, _) == True{} : Bool}
+  +r = Nat.sub(24n, d)
+  %(Equal.trans(Nat, Nat.add(Nat.add(d, 1n), Nat.add(r, 7n)), Nat.add(1n+d, Nat.add(r, 7n)), 32n,
+      Equal.cong(Nat, Nat, n => Nat.add(n, Nat.add(r, 7n)), Nat.add(d, 1n), 1n+d, K.add.comm(d, 1n)),
+      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(d, Nat.add(r, 7n)), 31n,
+        Equal.trans(Nat, Nat.add(d, Nat.add(r, 7n)), Nat.add(Nat.add(d, r), 7n), 31n,
+          Equal.sym(Nat, Nat.add(Nat.add(d, r), 7n), Nat.add(d, Nat.add(r, 7n)), K.add.assoc(d, r, 7n)),
+          Equal.cong(Nat, Nat, n => Nat.add(n, 7n), Nat.add(d, r), 24n, K.le.sub(d, 24n, h)))))
+    : {Nat.add(Nat.add(d, 1n), Nat.add(r, 7n)) == 32n : Nat}) : {N.fits(_, Q.times2(d, 1n)) == True{} : Bool}
+  N.fits.more(Nat.add(d, 1n), Nat.add(r, 7n), Q.times2(d, 1n), A.fits.times2(d, 1n, 1n, {==}))
+
+def min_le.if(b: Bool, +x: Word(32n), +y: Word(32n), e: {U32.is_lt(U32{x}, U32{y}) == b : Bool}) -> {Nat.is_le(U32.to_nat(Bool.pick(U32, b, U32{x}, U32{y})), U32.to_nat(U32{y})) == True{} : Bool}:
+  match b:
+    case True{}:
+      K.lt.weak(U32.to_nat(U32{x}), U32.to_nat(U32{y}), Q.lt.nat(U32{x}, U32{y}, e))
+    case False{}:
+      K.le.refl(U32.to_nat(U32{y}))
+
+def min_le(a: U32, b: U32) -> {Nat.is_le(U32.to_nat(U32.min(a, b)), U32.to_nat(b)) == True{} : Bool}:
+  match a b:
+    case U32{+x} U32{+y}:
+      min_le.if(U32.is_lt(U32{x}, U32{y}), x, y, {==})
+
+# the steps of a def and the rows of the book fit in the store
+def limit_fits(+n: Nat, +p: Nat, +most: U32, +h: {Nat.is_le(n, p) == True{} : Bool}, +hp: {N.fits(32n, p) == True{} : Bool}) -> {Nat.is_le(Nat.add(n, U32.to_nat(U32.min(most, U32.sub(U.U(p), U.U(n))))), p) == True{} : Bool}:
+  %K.le.sub(n, p, h) : {Nat.is_le(Nat.add(n, U32.to_nat(U32.min(most, U32.sub(U.U(p), U.U(n))))), _) == True{} : Bool}
+  K.le.mono(n, U32.to_nat(U32.min(most, U32.sub(U.U(p), U.U(n)))), Nat.sub(p, n),
+    (%(Equal.trans(Nat, U32.to_nat(U32.sub(U.U(p), U.U(n))), U32.to_nat(U.U(Nat.sub(p, n))), Nat.sub(p, n),
+        Equal.cong(U32, Nat, x => U32.to_nat(x), U32.sub(U.U(p), U.U(n)), U.U(Nat.sub(p, n)), U.sub(p, n, h)),
+        nat_u(Nat.sub(p, n), N.fits.le(32n, Nat.sub(p, n), p, sub_le(p, n), hp))) : {U32.to_nat(U32.sub(U.U(p), U.U(n))) == Nat.sub(p, n) : Nat})
+      : {Nat.is_le(U32.to_nat(U32.min(most, U32.sub(U.U(p), U.U(n)))), _) == True{} : Bool};
+     min_le(most, U32.sub(U.U(p), U.U(n)))))
