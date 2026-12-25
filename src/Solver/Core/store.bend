@@ -333,6 +333,10 @@ def Row.is(m: U32, a: U32, b: U32, c: U32, m2: U32, a2: U32, b2: U32, c2: U32) -
 def STEPS() -> Nat:
   U32.to_nat(4294967295)
 
+# the same number, whatever x is. A proof about a run has a variable there, so its check never counts the steps
+def Steps.of(x: U32) -> Nat:
+  U32.to_nat(U32.or(x, 4294967295))
+
 # the walk of a chain is at the term i. end: i is the result
 type Walk is Type:
   Walk{rows: Array<Row>, i: U32, end: Bool}
@@ -354,7 +358,7 @@ def Chain.find(n: Nat, w: Walk, +m: U32, +a: U32, +b: U32, +c: U32) -> Hit:
       Chain.find(p, Walk.next(Array.get(Row, rows, Ref.at(i)), i, m, a, b, c), m, a, b, c)
 
 def Chain.from(rows: Array<Row>, +i: U32, m: U32, a: U32, b: U32, c: U32) -> Hit:
-  Chain.find(STEPS(), Walk{rows, i, U32.is_zero(i)}, m, a, b, c)
+  Chain.find(Steps.of(i), Walk{rows, i, U32.is_zero(i)}, m, a, b, c)
 
 def Head.ref(h: Head, g: U32) -> U32:
   match h:
@@ -406,7 +410,7 @@ def World.mark(w: World) -> World & U32:
 def Finder.grow.at(mw: World & U32, rows: Array<Row>, heads: Array<Head>, weak: Array<Weak>, +n: U32, g: U32, new: U32, left: U32, t: U32) -> St & U32:
   (w, mark) = mw
   +g2 = U32.inc(g)
-  Finder.grown(Finder.fill(STEPS(), False{}, (rows, heads), mark, n, g2), weak, n, g2, new, left, w, t)
+  Finder.grown(Finder.fill(Steps.of(n), False{}, (rows, heads), mark, n, g2), weak, n, g2, new, left, w, t)
 
 # t: the term that was just made
 def Finder.grow(full: Bool, rows: Array<Row>, heads: Array<Head>, mask: U32, weak: Array<Weak>, n: U32, g: U32, new: U32, left: U32, w: World, t: U32) -> St & U32:
@@ -724,7 +728,7 @@ def Labels.has.go(n: Nat, x: Seek, +k: U32) -> St & Bool:
 
 # whether the enum ks has the label of the name k
 def Labels.has(s: St, +ks: U32, k: U32) -> St & Bool:
-  Labels.has.go(STEPS(), Seek{Bool.pick(Nat, U32.is_zero(Ref.at(ks)), 2n, 0n), s, ks}, k)
+  Labels.has.go(Steps.of(ks), Seek{Bool.pick(Nat, U32.is_zero(Ref.at(ks)), 2n, 0n), s, ks}, k)
 
 # the enum whose labels are those of the list
 def Labels.enum(ks: U32) -> U32:
@@ -765,4 +769,4 @@ def Labels.erase.enum(r: St & U32) -> St & U32:
 
 # the enum ks without its first label k
 def Labels.erase(s: St, +ks: U32, +k: U32) -> St & U32:
-  Labels.erase.enum(Labels.erase.go(STEPS(), Erase.at(Row.view(s, ks), U32.is_zero(Ref.at(ks)), k), k))
+  Labels.erase.enum(Labels.erase.go(Steps.of(ks), Erase.at(Row.view(s, ks), U32.is_zero(Ref.at(ks)), k), k))
