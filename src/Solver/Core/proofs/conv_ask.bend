@@ -109,6 +109,15 @@ def may_two(-m: St.M, -A: Data, -B: Data, p: St.May<m, A>, q: St.May<m, B>) -> S
     case St.May.yes{x} St.May.yes{y}:
       St.May.yes{Ar.Both{x, y}}
 
+def may_zip(-m: St.M, -A: Data, -B: Data, -D: Data, p: St.May<m, A>, q: St.May<m, B>, f: A -> B -> D) -> St.May<m, D>:
+  match p q:
+    case St.May.dead{e} _:
+      St.May.dead{e}
+    case St.May.yes{x} St.May.dead{e}:
+      St.May.dead{e}
+    case St.May.yes{x} St.May.yes{y}:
+      St.May.yes{f(x, y)}
+
 # Conversion as Data
 # ------------------
 
@@ -197,10 +206,10 @@ def asked_from(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: S
     case Asked{w3, m3, ok, lb, o}:
       Asked{w3, m3, ok, Sl.later_trans(w, m, w2, m2, w3, m3, la, lb), o}
 
-def ask_yes(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Data, q: St.May<m, Q>) -> Asked<c, w, m, Cv.Ask.done{St.st(m), True{}}, Q>:
+def ask_yes(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Data, q: St.May<m, Q>) -> Asked<c, w, m, Cv.Ask.done{St.st(m), True{}}, Q>:
   Asked{w, m, ok, Sl.later_refl(w, m), Ask.Of.done{True{}, {==}, St.If.yes{q}}}
 
-def ask_no(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Data) -> Asked<c, w, m, Cv.Ask.done{St.st(m), False{}}, Q>:
+def ask_no(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -Q: Data) -> Asked<c, w, m, Cv.Ask.done{St.st(m), False{}}, Q>:
   Asked{w, m, ok, Sl.later_refl(w, m), Ask.Of.done{False{}, {==}, St.If.no{{==}}}}
 
 # Results that are known
@@ -221,7 +230,7 @@ def one_conv(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, -a: U32, -b:
 
 # what the table has on the numbers of A and B
 def kept(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, +a2: U32, +b2: U32, +A2: Bk.Term, +B2: Bk.Term, pa: St.Is(c, w, a2, A2), pb: St.Is(c, w, b2, B2), q: St.May<m, TD.ConvD<St.Ctx.ds(c), A2, B2>>,
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, +a2: U32, +b2: U32, +A2: Bk.Term, +B2: Bk.Term, pa: St.Is(c, w, a2, A2), pb: St.Is(c, w, b2, B2), q: St.May<m, TD.ConvD<St.Ctx.ds(c), A2, B2>>,
   +h: {U32.is_zero(U32.or(U32.xor(a, a2), U32.xor(b, b2))) == True{} : Bool}
 ) -> St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>:
   %Sl.is_one(c, w, m, ok, a, A2, A, (%Equal.sym(U32, a, a2, Ct.u_xor(a, a2, Ct.u_or_l(U32.xor(a, a2), U32.xor(b, b2), h))) : St.Is(c, w, _, A2); pa), one_p(c, w, m, l, a, A, oa)) : St.May<m, TD.ConvD<St.Ctx.ds(c), _, B>>
@@ -234,7 +243,7 @@ def old_no(+m: St.M, +g2: U32, +x: U32, -P: Data, lt: {St.Lt(g2, St.M.g(m)) == T
 
 # h: the entry is of this question. z: it says no
 def known_pick(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, h: Bool, z: Bool,
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, h: Bool, z: Bool,
   y: {h == True{} : Bool} -> {z == False{} : Bool} -> St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>
 ) -> Asked<c, w, m, Cv.Ask.known(Cv.Known{St.st(m), Bool.pick(Nat, h, Bool.pick(Nat, z, 1n, 2n), 0n)}, l, a, b), Q>:
   match h z:
@@ -246,7 +255,7 @@ def known_pick(
       ask_yes(c, w, m, ok, Q, mays_use(m, TD.ConvD<St.Ctx.ds(c), A, B>, Q, i, y({==}, {==})))
 
 def known_at(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, +x: S.Same, px: St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, St.M.g(m), m, x>
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, +x: S.Same, px: St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, St.M.g(m), m, x>
 ) -> Asked<c, w, m, Cv.Ask.known(Cv.Known{St.st(m), Cv.Same.hit(x, St.M.g(m), a, b)}, l, a, b), Q>:
   match px:
     case St.SameOk.old{+g2, +a2, +b2, +r, e, lt}:
@@ -264,7 +273,7 @@ def known_at(
           Ct.u_or_r(U32.xor(St.M.g(m), St.M.g(m)), U32.or(U32.xor(a, a2), U32.xor(b, b2)), h)))
 
 def known(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>
 ) -> Asked<c, w, m, Cv.Ask.known(Cv.Same.get(St.st(m), a, b), l, a, b), Q>:
   +j = Cv.Same.slot(a, b)
   +t = St.World.same(St.M.w(m))
@@ -285,7 +294,7 @@ def max_is(a: U32, b: U32) -> {U32.max(a, b) == Bool.pick(U32, U32.is_lt(a, b), 
       {==}
 
 def known_sort(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, t: Bool
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, t: Bool
 ) -> Asked<c, w, m, Cv.Ask.known(Cv.Same.get(St.st(m), Bool.pick(U32, t, a, b), Bool.pick(U32, t, b, a)), l, Bool.pick(U32, t, a, b), Bool.pick(U32, t, b, a)), Q>:
   match t:
     case True{}:
@@ -294,7 +303,7 @@ def known_sort(
       known(c, w, m, ok, l, b, a, B, A, ob, oa, Q, mays_then(m, TD.ConvD<St.Ctx.ds(c), B, A>, TD.ConvD<St.Ctx.ds(c), A, B>, Q, i, Mays.yes{x => TD.ConvD.sym(St.Ctx.ds(c), B, A, x)}))
 
 def ask_if(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, y: Bool, e: {U32.is_eq(a, b) == y : Bool}
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, y: Bool, e: {U32.is_eq(a, b) == y : Bool}
 ) -> Asked<c, w, m, Cv.Ask.if(y, St.st(m), l, U32.min(a, b), U32.max(a, b)), Q>:
   match y:
     case True{}:
@@ -306,6 +315,6 @@ def ask_if(
 
 # whether a and b convert
 def ask_of(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>
 ) -> Asked<c, w, m, Cv.Ask.of(St.st(m), l, a, b), Q>:
   ask_if(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, U32.is_eq(a, b), {==})

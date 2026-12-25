@@ -25,7 +25,7 @@ import ./eval.bend as El
 # converts with one converts with an index in its place, and under a binder.
 
 def conv(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), ta: Sl.Tight(A), tb: Sl.Tight(B),
   la: St.May<m, {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}>, lb: St.May<m, {Mg.Term.below(B, U32.to_nat(l)) == True{} : Bool}>
 ) -> St.Said<c, w, m, Cv.Conv.of(St.st(m), l, a, b), TD.ConvD<St.Ctx.ds(c), A, B>>:
@@ -33,7 +33,7 @@ def conv(
 
 # u fits t
 def fits(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +l: U32, +u: U32, +t: U32, +A: Bk.Term, +B: Bk.Term,
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +l: U32, +u: U32, +t: U32, +A: Bk.Term, +B: Bk.Term,
   pu: St.Is(c, w, u, A), pt: St.Is(c, w, t, B), tu: Sl.Tight(A), tt: Sl.Tight(B),
   lu: St.May<m, {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}>, lt: St.May<m, {Mg.Term.below(B, U32.to_nat(l)) == True{} : Bool}>
 ) -> St.Said<c, w, m, Cv.Fits.of(St.st(m), l, u, t), TD.FitsD<St.Ctx.ds(c), A, B>>:
