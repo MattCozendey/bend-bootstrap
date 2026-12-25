@@ -226,9 +226,14 @@ def need.good(need: F.Need, +k: U32, +ds: Tr.Defs(), +js: Tr.Names(), h: {F.Need
       held(js, ds, ks, real, asked(F.Defs.at(Kept(ds, ks, real), js, 0n), k, Kept(ds, ks, real), js, {==},
         (%Sm.book_is(ds, ks, real) : {F.Small.is_found(k, js, _) == True{} : Bool}; h)))
 
-# in one of its two small books
-def group.good(+js: Tr.Names(), +k: U32, +ds: Tr.Defs(), +a: F.Need, +b: F.Need, h: {F.Or.else(F.Need.is_found(k, F.Defs.shelf(ds), js, a), u => F.Need.is_found(k, F.Defs.shelf(ds), js, b)) == True{} : Bool}) -> G.All(js, ds):
-  G.or.else(F.Need.is_found(k, F.Defs.shelf(ds), js, a), u => F.Need.is_found(k, F.Defs.shelf(ds), js, b), G.All(js, ds), y => need.good(a, k, ds, js, y), z => need.good(b, k, ds, js, z), h)
+# in one of its small books
+def widths.good(ws: List<&2, F.Width>, +js: Tr.Names(), +k: U32, +ds: Tr.Defs(), +ls: F.Links, h: {F.Widths.are_found(ws, k, F.Defs.shelf(ds), js, ls) == True{} : Bool}) -> G.All(js, ds):
+  match ws:
+    case Nil{}:
+      K.ff(G.All(js, ds), h)
+    case Con{+w, +rest}:
+      +n = F.Need.of(js, ls, w)
+      G.or.else(F.Need.is_found(k, F.Defs.shelf(ds), js, n), u => F.Widths.are_found(rest, k, F.Defs.shelf(ds), js, ls), G.All(js, ds), y => need.good(n, k, ds, js, y), z => widths.good(rest, js, k, ds, ls, z), h)
 
 def groups.good(gs: List<&2, F.Group>, +k: U32, +ds: Tr.Defs(), +ls: F.Links, h: {F.Groups.are_found(k, gs, F.Defs.shelf(ds), ls) == True{} : Bool}) -> G.All(G.Named(gs), ds):
   match gs:
@@ -236,7 +241,7 @@ def groups.good(gs: List<&2, F.Group>, +k: U32, +ds: Tr.Defs(), +ls: F.Links, h:
       Unit{}
     case Con{F.Group{_, +js}, +rest}:
       G.and.then(F.Group.is_found(k, F.Defs.shelf(ds), js, ls), u => F.Groups.are_found(k, rest, F.Defs.shelf(ds), ls), G.All(List.append(&2, Tr.Name(), js, G.Named(rest)), ds),
-        g => r => G.all.join(js, G.Named(rest), ds, group.good(js, k, ds, F.Need.of(js, ls, False{}), F.Need.of(js, ls, True{}), g), groups.good(rest, k, ds, ls, r)), h)
+        g => r => G.all.join(js, G.Named(rest), ds, widths.good(F.Widths(), js, k, ds, ls, g), groups.good(rest, k, ds, ls, r)), h)
 
 def Good(+ds: Tr.Defs()) -> Type:
   G.Good(ds)
