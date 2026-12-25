@@ -90,5 +90,5 @@ law write:
   for +u: Nt.Wd
   for +holdsy: Ss.Here.holds(h, Re.Tree.of(y), u)
   for +n: Nat
-  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.tree.put(), [w, Wu(a), Wu(b), u], h)),
-    Finds(x, Fl.Put.room(), h, Fl.Val.write(v, U32.to_nat(a), U32.to_nat(b), y), Ss.Helper.run(x, n, Sl.Rt.tree.put(), [w, Wu(a), Wu(b), u], h)))
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.tree.put(), [w, Wu(a), u, Wu(b)], h)),
+    Finds(x, Fl.Put.room(), h, Fl.Val.write(v, U32.to_nat(a), U32.to_nat(b), y), Ss.Helper.run(x, n, Sl.Rt.tree.put(), [w, Wu(a), u, Wu(b)], h)))
