@@ -614,18 +614,6 @@ law ensure:
     (@+p: Nat -> Sp.Runs(p, max, Sp.Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], State.of(m, r, g), fs),
       Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), State.of(m, Regs.ended(r, end), h)}))
 
-# the state of m, r and g has the input bs of the host at the address a, below the next
-# new cell and past the bottom frame, room for the cells of the list of its bytes, and x in
-# Reg.next. fl is the memory of arrays
-def Input.is(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +fl: Nt.Wd, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +a: Nat, e: Turned) -> Data:
-  match e:
-    case Turned.goes{ws, +m, +r, +g, +new, +old}:
-      +b = List.length(&2, Word(8n), bs)
-      Sp.And(Live(y, q, max, r, g, new, old), Sp.And(Sp.Holds(x, m, new, old, Sp.Regs.next(r)), Sp.And({ws == [Nt.Wd.adr{a}] : List<&2, Nt.Wd>},
-        Sp.And({Mem.words(Nt.Byte.words(b), m, a) == Nt.Bytes.words(bs) : List<&2, Nt.Wd>}, Sp.And(Sp.Regs.room(r, Nat.add(b, b)), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), a), Sp.Regs.hp(r)), Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.Le(Nat.add(2n, Rt.Bottom.frame()), a))))))))
-    case Turned.full{_}:
-      {Lim.is_none(q) == True{} : Bool}
-
 # how Rt.alloc ends, and what the host then does with its input
 def Input.run(e: Turned, +bs: List<&2, Word(8n)>, +a: Nat, +t: Nt.State) -> Data:
   match e:
@@ -640,33 +628,6 @@ def Input.word(e: Turned, a: Nat) -> Nt.Wd:
       Nt.Wd.adr{a}
     case Turned.full{_}:
       Nt.Wd.none{}
-
-# LAW: a turn starts with the host's input: Rt.alloc gives an address a and the state t,
-# and the host writes its bytes bs there; or Rt.alloc gives none
-law input:
-  for +y: Rt.Layout
-  for +fine: Sp.Layout.fine(y)
-  for +fs: List<&2, Nt.Fun>
-  for +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)
-  for +q: Sp.Lim
-  for +max: Nat
-  for +m: List<&2, Nt.Wd>
-  for +r: Sp.Regs
-  for +g: Eng
-  for +new: List<&2, Sp.Spot>
-  for +old: List<&2, Sp.Spot>
-  for +live: Live(y, q, max, r, g, new, old)
-  for +x: Sp.Tree
-  for +holds: Sp.Holds(x, m, new, old, Sp.Regs.next(r))
-  for +bs: List<&2, Word(8n)>
-  for +fits: {Nt.Nat.fits(List.length(&2, Word(8n), bs)) == True{} : Bool}
-  for +asks: Sp.Lim.asks(q, x, Sp.Alloc.words(List.length(&2, Word(8n), bs)))
-  exs e: Turned
-  exs a: Nat
-  exs t: Nt.State
-  Input.is(y, q, max, Nt.Mem.get(m, Nt.Flat.at()), x, bs, a, e) & Input.run(e, bs, a, t) &
-    (@+p: Nat -> Sp.Runs(p, max, Sp.Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), bs)}], State.of(m, r, g), fs),
-      Nt.Res.ret{Input.word(e, a), t}))
 
 # Laws: runs
 # ----------

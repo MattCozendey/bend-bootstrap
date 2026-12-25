@@ -23,6 +23,8 @@ import ./gc_bytes.bend as By
 import ./gc_alloc.bend as Al
 import ./gc_grow.bend as Gr
 import ./gc_enter.bend as Et
+import ./gc_kept.bend as Ke
+import ./arr_spec.bend as A
 
 # The bytes of the host
 # ---------------------
@@ -104,8 +106,8 @@ def large.run(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.fin
 # The law
 # -------
 
-def Inputs(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>) -> Type:
-  Sigma<&1, &1, Hp.Turned, e => Sigma<&1, &1, Nat, a => Sigma<&1, &1, Nt.State, t => Sigma<&1, &1, Hp.Input.is(y, q, max, Nt.Mem.get(m, Nt.Flat.at()), x, bs, a, e), u => Sigma<&1, &1, Hp.Input.run(e, bs, a, t), v =>
+def Inputs(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +ds: List<&2, A.Blk>) -> Type:
+  Sigma<&1, &1, Hp.Turned, e => Sigma<&1, &1, Nat, a => Sigma<&1, &1, Nt.State, t => Sigma<&1, &1, Ke.Input.is(y, q, max, ds, x, bs, a, e), u => Sigma<&1, &1, Hp.Input.run(e, bs, a, t), v =>
     (@+p: Nat -> Sp.Runs(p, max, By.Alloc(1n+p, List.length(&2, Word(8n), bs), Hp.State.of(m, r, g), fs), Nt.Res.ret{Hp.Input.word(e, a), t}))>>>>>
 
 def hp.at(r: Sp.Regs, +a: Nat) -> Sp.Le(a, Sp.Regs.hp(Hp.Regs.at(r, a))):
@@ -139,11 +141,15 @@ def state.at(+s: Nt.State, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +a: Nat
   %Equal.sym(Nt.State, s, Hp.State.of(m, r, g), e) : {Nt.State.set(_, Nt.Reg.hp(), Nt.Wd.adr{a}) == Hp.State.of(m, Hp.Regs.at(r, a), g) : Nt.State}
   Hp.set.hp(m, r, g, a)
 
-def input.parts(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +ws: List<&2, Nt.Wd>, +s2: Nt.State, +r2: Sp.Regs, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>,
-  +holds: Sp.Holds.all(Al.One(x), Sp.State.mem(s2), new2, old2, ws), +room: Sp.Regs.room(r2, Sp.Alloc.words(List.length(&2, Word(8n), bs))), +mt: {Sp.State.max(s2) == Hp.Eng.max(g) : Nat}, +mf: {Nt.Mem.get(Sp.State.mem(s2), Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, +nx: {ws == [Sp.Regs.next(r2)] : List<&2, Nt.Wd>},
+def kept.one(+f: Nt.Wd, +max: Nat, +ds: List<&2, A.Blk>, +x: Sp.Tree, +z: Sp.Tree, h: Ke.Flat.kept(f, max, ds, Al.One(x), Al.One(z))) -> Ke.Flat.kept(f, max, ds, x, z):
+  (+es, (flat, (s, _))) = h
+  (es, (flat, s))
+
+def input.parts(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +s2: Nt.State, +r2: Sp.Regs, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>,
+  +z: Sp.Tree, +holds: Sp.Holds.all(Al.One(z), Sp.State.mem(s2), new2, old2, ws), +room: Sp.Regs.room(r2, Sp.Alloc.words(List.length(&2, Word(8n), bs))), +mt: {Sp.State.max(s2) == Hp.Eng.max(g) : Nat}, +mf: Ke.Flat.kept(Nt.Mem.get(Sp.State.mem(s2), Nt.Flat.at()), Hp.Eng.max(g), ds, Al.One(x), Al.One(z)), +nx: {ws == [Sp.Regs.next(r2)] : List<&2, Nt.Wd>},
   +g2: Hp.Eng, +parts: Sp.And({s2 == Hp.State.of(Sp.State.mem(s2), r2, g2) : Nt.State}, Hp.Live(y, q, Sp.State.max(s2), r2, g2, new2, old2)),
   runs: @+p: Nat -> Sp.Runs(p, Hp.Eng.max(g), By.Alloc(1n+p, List.length(&2, Word(8n), bs), Hp.State.of(m, r, g), fs), Sp.End.alloced(Sp.End.goes{ws, s2, r2, new2, old2}, List.length(&2, Word(8n), bs)))) ->
-  Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs):
+  Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs, ds):
   (et, live0) = parts
   +b = List.length(&2, Word(8n), bs)
   +wb = Nt.Byte.words(b)
@@ -168,57 +174,71 @@ def input.parts(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, 
   +fo = L.fst(Sp.Le(4n, a), Sp.And(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n)), ap)
   +ap2 = L.snd(Sp.Le(4n, a), Sp.And(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n)), ap)
   +keeps = Hp.put(m2, new2, old2, vs, a, L.fst(Sp.Le(4n, a), Sp.And(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n)), ap), L.fst(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n), ap2), L.snd(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n), ap2))
-  +hw = {(%nx : Sp.Holds.all(Al.One(x), m2, new2, old2, _); holds) : Sp.Holds.all(Al.One(x), m2, new2, old2, [Sp.Regs.next(r2)])}
-  +hx = Hp.keep(x, m2, new2, old2, m3, new2, old2, keeps, Sp.Regs.next(r2), L.fst(Sp.Holds(x, m2, new2, old2, Sp.Regs.next(r2)), Unit, hw))
+  +hw = {(%nx : Sp.Holds.all(Al.One(z), m2, new2, old2, _); holds) : Sp.Holds.all(Al.One(z), m2, new2, old2, [Sp.Regs.next(r2)])}
+  +hx = Hp.keep(z, m2, new2, old2, m3, new2, old2, keeps, Sp.Regs.next(r2), L.fst(Sp.Holds(z, m2, new2, old2, Sp.Regs.next(r2)), Unit, hw))
   +t = Hp.State.of(m2, r3, g2)
   (Hp.Turned.goes{[Nt.Wd.adr{a}], m3, r3, g2, new2, old2}, (a, (t,
-    ((Hp.up(y, fine, q, max, r2, g2, new2, old2, live2, a2, L.le.up(wb, a), b1), ((%Equal.sym(Nt.Wd, Sp.Regs.next(r3), Sp.Regs.next(r2), next.at(r2, a2)) : Sp.Holds(x, m3, new2, old2, _); hx : Sp.Holds(x, m3, new2, old2, Sp.Regs.next(r3))),
-        ({==}, (bytes.at(m2, a, bs), (room.list(r2, wb, Nat.add(b, b), room), (hp.at(r2, a2), (Equal.trans(Nt.Wd, Nt.Mem.get(m3, Nt.Flat.at()), Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), M.get.low(vs, m2, a, Nt.Flat.at(), K.le.trans(2n, 4n, a, {==}, fo)), mf), fo))))))),
+    ((z, (Hp.up(y, fine, q, max, r2, g2, new2, old2, live2, a2, L.le.up(wb, a), b1), ((%Equal.sym(Nt.Wd, Sp.Regs.next(r3), Sp.Regs.next(r2), next.at(r2, a2)) : Sp.Holds(z, m3, new2, old2, _); hx : Sp.Holds(z, m3, new2, old2, Sp.Regs.next(r3))),
+        ({==}, (bytes.at(m2, a, bs), (room.list(r2, wb, Nat.add(b, b), room), (hp.at(r2, a2), ((%Equal.sym(Nt.Wd, Nt.Mem.get(m3, Nt.Flat.at()), Nt.Mem.get(m2, Nt.Flat.at()), M.get.low(vs, m2, a, Nt.Flat.at(), K.le.trans(2n, 4n, a, {==}, fo))) : Ke.Flat.kept(_, max, ds, x, z); kept.one(Nt.Mem.get(m2, Nt.Flat.at()), max, ds, x, z, mf)), fo)))))))),
       (write.ok(m2, r3, g2, a, bs, end, pg, En.cap.of(g2, end, Gr.live.engine(y, q, max, r2, g2, new2, old2, live2), pg), b2, fo, b3),
         +p => (%state.at(s2, m2, r2, g2, a2, et) : Sp.Runs(p, max, By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), Nt.Res.ret{Nt.Wd.adr{a}, _}); runs(p) : Sp.Runs(p, max, By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), Nt.Res.ret{Nt.Wd.adr{a}, t})))))))
 
 def Allocs(+fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +b: Nat, +e: Sp.End) -> Type:
   @+p: Nat -> Sp.Runs(p, Hp.Eng.max(g), By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), Sp.End.alloced(e, b))
 
-def input.goes(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +ws: List<&2, Nt.Wd>, +s2: Nt.State, +r2: Sp.Regs, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>,
-  +holds: Sp.Holds.all(Al.One(x), Sp.State.mem(s2), new2, old2, ws), +room: Sp.Regs.room(r2, Sp.Alloc.words(List.length(&2, Word(8n), bs))), +mt: {Sp.State.max(s2) == Hp.Eng.max(g) : Nat}, +mf: {Nt.Mem.get(Sp.State.mem(s2), Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, +nx: {ws == [Sp.Regs.next(r2)] : List<&2, Nt.Wd>},
+def input.goes(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +s2: Nt.State, +r2: Sp.Regs, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>,
+  +z: Sp.Tree, +holds: Sp.Holds.all(Al.One(z), Sp.State.mem(s2), new2, old2, ws), +room: Sp.Regs.room(r2, Sp.Alloc.words(List.length(&2, Word(8n), bs))), +mt: {Sp.State.max(s2) == Hp.Eng.max(g) : Nat}, +mf: Ke.Flat.kept(Nt.Mem.get(Sp.State.mem(s2), Nt.Flat.at()), Hp.Eng.max(g), ds, Al.One(x), Al.One(z)), +nx: {ws == [Sp.Regs.next(r2)] : List<&2, Nt.Wd>},
   st: &g2: Hp.Eng -> Sp.And({s2 == Hp.State.of(Sp.State.mem(s2), r2, g2) : Nt.State}, Hp.Live(y, q, Sp.State.max(s2), r2, g2, new2, old2)),
-  runs: Allocs(fs, m, r, g, List.length(&2, Word(8n), bs), Sp.End.goes{ws, s2, r2, new2, old2})) -> Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs):
+  runs: Allocs(fs, m, r, g, List.length(&2, Word(8n), bs), Sp.End.goes{ws, s2, r2, new2, old2})) -> Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs, ds):
   (+g2, parts) = st
-  input.parts(y, fine, fs, q, m, r, g, x, bs, ws, s2, r2, new2, old2, holds, room, mt, mf, nx, g2, parts, runs)
+  input.parts(y, fine, fs, q, m, r, g, x, bs, ds, ws, s2, r2, new2, old2, z, holds, room, mt, mf, nx, g2, parts, runs)
 
-def input.end(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, e: Sp.End,
-  +ends: Sp.End.is(y, e, Al.One(x), Sp.Alloc.words(List.length(&2, Word(8n), bs)), q, Hp.State.of(m, r, g)), +nx: Sp.End.next(e), runs: Allocs(fs, m, r, g, List.length(&2, Word(8n), bs), e)) -> Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs):
+def input.two(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +s2: Nt.State, +r2: Sp.Regs, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>, +ys: Sp.Tree, +more: Sp.And(Sp.Heap(y, s2, r2, new2, old2), Sp.And(Sp.Holds.all(ys, Sp.State.mem(s2), new2, old2, ws), Sp.And(Sp.Regs.room(r2, Sp.Alloc.words(List.length(&2, Word(8n), bs))),
+    Sp.And({Sp.State.max(s2) == Hp.Eng.max(g) : Nat}, Sp.And(Ke.Flat.kept(Nt.Mem.get(Sp.State.mem(s2), Nt.Flat.at()), Hp.Eng.max(g), ds, Al.One(x), ys), Sp.Lim.fits(y, q, s2, r2)))))),
+  o: Hp.Ex(Sp.Tree, z => {ys == Al.One(z) : Sp.Tree}), +nx: {ws == [Sp.Regs.next(r2)] : List<&2, Nt.Wd>}, runs: Allocs(fs, m, r, g, List.length(&2, Word(8n), bs), Sp.End.goes{ws, s2, r2, new2, old2})) -> Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs, ds):
+  (heap2, (hold2, (room2, (mt, (mf, fits2))))) = more
+  (+z, ey0) = o
+  +ey = {ey0 : {ys == Al.One(z) : Sp.Tree}}
+  input.goes(y, fine, fs, q, m, r, g, x, bs, ds, ws, s2, r2, new2, old2, z, (%ey : Sp.Holds.all(_, Sp.State.mem(s2), new2, old2, ws); hold2), room2, mt, (%ey : Ke.Flat.kept(Nt.Mem.get(Sp.State.mem(s2), Nt.Flat.at()), Hp.Eng.max(g), ds, Al.One(x), _); mf), nx, Hp.state(y, q, s2, r2, new2, old2, heap2, fits2), runs)
+
+def input.one(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +s2: Nt.State, +r2: Sp.Regs, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>, +ys: Sp.Tree, +more: Sp.And(Sp.Heap(y, s2, r2, new2, old2), Sp.And(Sp.Holds.all(ys, Sp.State.mem(s2), new2, old2, ws), Sp.And(Sp.Regs.room(r2, Sp.Alloc.words(List.length(&2, Word(8n), bs))),
+    Sp.And({Sp.State.max(s2) == Hp.Eng.max(g) : Nat}, Sp.And(Ke.Flat.kept(Nt.Mem.get(Sp.State.mem(s2), Nt.Flat.at()), Hp.Eng.max(g), ds, Al.One(x), ys), Sp.Lim.fits(y, q, s2, r2)))))),
+  +nx: {ws == [Sp.Regs.next(r2)] : List<&2, Nt.Wd>}, runs: Allocs(fs, m, r, g, List.length(&2, Word(8n), bs), Sp.End.goes{ws, s2, r2, new2, old2})) -> Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs, ds):
+  (_, (_, (_, (_, (mf, _))))) = more
+  input.two(y, fine, fs, q, m, r, g, x, bs, ds, ws, s2, r2, new2, old2, ys, more, Al.one.of(Nt.Mem.get(Sp.State.mem(s2), Nt.Flat.at()), Hp.Eng.max(g), x, ys, ds, mf), nx, runs)
+
+def input.end(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +ds: List<&2, A.Blk>, e: Sp.End,
+  +ends: Ke.End.is(y, e, Al.One(x), Sp.Alloc.words(List.length(&2, Word(8n), bs)), q, Hp.State.of(m, r, g), ds), +nx: Sp.End.next(e), runs: Allocs(fs, m, r, g, List.length(&2, Word(8n), bs), e)) -> Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs, ds):
   match e ends nx:
-    case Sp.End.goes{+ws, +s2, +r2, +new2, +old2} Tuple{heap2, Tuple{hold2, Tuple{room2, Tuple{mt, Tuple{mf, fits2}}}}} +nx0:
-      input.goes(y, fine, fs, q, m, r, g, x, bs, ws, s2, r2, new2, old2, hold2, room2, mt, mf, nx0, Hp.state(y, q, s2, r2, new2, old2, heap2, fits2), runs)
+    case Sp.End.goes{+ws, +s2, +r2, +new2, +old2} Tuple{+ys, more} +nx0:
+      input.one(y, fine, fs, q, m, r, g, x, bs, ds, ws, s2, r2, new2, old2, ys, more, nx0, runs)
     case Sp.End.full{+t} no _:
       (Hp.Turned.full{t}, (0n, (t, (Et.passed.none(y, q, Hp.State.of(m, r, g), t, no), ({==}, runs)))))
 
-def input.after(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>,
-  h: Sigma<&1, &1, Sp.End, e => Sigma<&1, &1, Sp.End.is(y, e, Al.One(x), Sp.Alloc.words(List.length(&2, Word(8n), bs)), q, Hp.State.of(m, r, g)), u => Sigma<&1, &1, Sp.End.next(e), v => Allocs(fs, m, r, g, List.length(&2, Word(8n), bs), e)>>>) ->
-  Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs):
+def input.after(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +bs: List<&2, Word(8n)>, +ds: List<&2, A.Blk>,
+  h: Sigma<&1, &1, Sp.End, e => Sigma<&1, &1, Ke.End.is(y, e, Al.One(x), Sp.Alloc.words(List.length(&2, Word(8n), bs)), q, Hp.State.of(m, r, g), ds), u => Sigma<&1, &1, Sp.End.next(e), v => Allocs(fs, m, r, g, List.length(&2, Word(8n), bs), e)>>>) ->
+  Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs, ds):
   (+e, (ends, (nx, runs))) = h
-  input.end(y, fine, fs, q, m, r, g, x, bs, e, ends, nx, runs)
+  input.end(y, fine, fs, q, m, r, g, x, bs, ds, e, ends, nx, runs)
 
 def live.most(+y: Rt.Layout, +q: Sp.Lim, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, q, Hp.Eng.max(g), r, g, new, old)) -> Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most())):
   ((_, (_, (_, (_, h)))), _) = live
   Ft.upto.le(Hp.Eng.max(g), Sp.Pages.most(), h)
 
 def input.or(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, Hp.Eng.max(g), r, g, new, old),
-  +x: Sp.Tree, +holds: Sp.Holds(x, m, new, old, Sp.Regs.next(r)), +bs: List<&2, Word(8n)>, +asks: Sp.Lim.asks(q, x, Sp.Alloc.words(List.length(&2, Word(8n), bs))),
-  o: Sp.Alt(Sp.Le(List.length(&2, Word(8n), bs), Rt.Layout.input(y)), Sp.Le(1n+Rt.Layout.input(y), List.length(&2, Word(8n), bs)))) -> Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs):
+  +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, Hp.Eng.max(g)), +x: Sp.Tree, +holds: Sp.Holds(x, m, new, old, Sp.Regs.next(r)), +valid: Ke.Valid(x, ds), +bs: List<&2, Word(8n)>, +asks: Sp.Lim.asks(q, x, Sp.Alloc.words(List.length(&2, Word(8n), bs))),
+  o: Sp.Alt(Sp.Le(List.length(&2, Word(8n), bs), Rt.Layout.input(y)), Sp.Le(1n+Rt.Layout.input(y), List.length(&2, Word(8n), bs)))) -> Inputs(y, fs, q, Hp.Eng.max(g), m, r, g, x, bs, ds):
   match o:
     case Inl{le}:
-      input.after(y, fine, fs, q, m, r, g, x, bs, Sp.alloc(y, fine, fs, linked, Hp.State.of(m, r, g), r, new, old, Et.live.heap(y, q, m, r, g, new, old, live), x, holds, List.length(&2, Word(8n), bs), le, q, Et.live.lim(y, q, m, r, g, new, old, live), asks))
+      input.after(y, fine, fs, q, m, r, g, x, bs, ds, Ke.alloc(y, fine, fs, linked, Hp.State.of(m, r, g), r, new, old, Et.live.heap(y, q, m, r, g, new, old, live), ds, flat, x, holds, valid, List.length(&2, Word(8n), bs), le, q, Et.live.lim(y, q, m, r, g, new, old, live), asks))
     case Inr{+lt}:
       +b = List.length(&2, Word(8n), bs)
       +s = Hp.State.of(m, r, g)
       (Hp.Turned.full{s}, (0n, (s, (large.none(y, fine, q, g, x, b, lt, live.most(y, q, r, g, new, old, live), Cl.grants.of(y, q, m, r, g, Et.live.lim(y, q, m, r, g, new, old, live)), asks),
         ({==}, +p => Inl{large.run(p, y, fs, Fu.alloc(y, fs, linked), b, lt, m, r, g)})))))
 
-def Hp.input(y, fine, fs, linked, q, max, m, r, g, new, old, live, x, holds, bs, fits, asks):
+def Ke.input(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds, flat, x, holds, valid, bs, fits, asks):
   +em = Gr.live.max(y, q, max, r, g, new, old, live)
-  %em : Inputs(y, fs, q, _, m, r, g, x, bs)
-  input.or(y, fine, fs, linked, q, m, r, g, new, old, (%Equal.sym(Nat, Hp.Eng.max(g), max, em) : Hp.Live(y, q, _, r, g, new, old); live : Hp.Live(y, q, Hp.Eng.max(g), r, g, new, old)), x, holds, bs, asks,
+  %em : Inputs(y, fs, q, _, m, r, g, x, bs, ds)
+  input.or(y, fine, fs, linked, q, m, r, g, new, old, (%Equal.sym(Nat, Hp.Eng.max(g), max, em) : Hp.Live(y, q, _, r, g, new, old); live : Hp.Live(y, q, Hp.Eng.max(g), r, g, new, old)), ds, (%Equal.sym(Nat, Hp.Eng.max(g), max, em) : A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, _); flat), x, holds, valid, bs, asks,
     M.le.or(List.length(&2, Word(8n), bs), Rt.Layout.input(y)))
