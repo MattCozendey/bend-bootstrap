@@ -163,9 +163,6 @@ type Byte<-l: Se.Lts, -M: Mg.Names, -e: Nat, -k: Mg.Name, -r: R.Named> is Data:
   Byte.no{n: Da.NM, eq: {r == R.Named{Da.na(n), 0} : R.Named}, z: {Ov.NM.room(n) == 0 : U32}}
   Byte.on{n: Da.NM, l2: Se.Lts, x: U32, eq: {r == R.Named{Da.na(n), x} : R.Named}, up: Se.Sub<l, l2>, tb: Rn.Tb<n, l2, M, e>, at: Rn.At<l2, x, k>}
 
-def Row.new(b: U32, p: U32, f: U32) -> R.Letter:
-  R.Letter{b, p, f}
-
 def heads_new(-v: Se.Lts, -h: Se.Lt, +c: U32, +b: U32, +p: U32, +n: U32, +k: Mg.Name, eh: {h == Se.Lt{c, b, p, n, k} : Se.Lt}, +heads: Ar.Tree<U32>, +g: U32, hv: Ar.All<U32, x => Se.Nx<v, x>, heads>) -> Ar.All<U32, x => Se.Nx<Con{h, v}, x>, P.With(U32, heads, g, c)>:
   P.with_all(U32, x => Se.Nx<Con{h, v}, x>, heads, g, c, Rn.firsts_up(h, v, heads, hv),
     Se.Nx.some{b, p, n, k, Se.In.here{v, Equal.cong(Se.Lt, Se.Lts, z => Con{z, v}, h, Se.Lt{c, b, p, n, k}, eh)}})
@@ -229,9 +226,6 @@ def steps_lt(+x: U32, +top: U32, et: {top == U32{Word.not(32n, Word.zero(32n))} 
 
 def place_u(+d: Nat, +x: U32) -> {U32.and(x, U32.sub(U.U(P.Pow(d)), 1)) == U.U(Tp.Place(d, x)) : U32}:
   Equal.sym(U32, U.U(Tp.Place(d, x)), P.Wrap(U.U(P.Pow(d)), x), T.u_nat(P.Wrap(U.U(P.Pow(d)), x)))
-
-def BF(-l: Se.Lts, -M: Mg.Names, -e: Nat, -k: Mg.Name, -rows: Ar.Tree<R.Letter>, -heads: Ar.Tree<U32>, -dense: Ar.Tree<U32>, -d: Nat, -c: U32, -g: U32, -first: U32, -b: U32, -p: U32, -w: R.Seek) -> Data:
-  Byte<l, M, e, k, R.Name.found(w, Ar.arr(U32, heads), U32.sub(U.U(P.Pow(d)), 1), c, U.U(P.Pow(d)), Ar.arr(U32, dense), U.U(len(M)), U.U(P.Pow(e)), g, first, b, p)>
 
 # the tables of the reader, with n as numbers
 def NMs(rows: Ar.Tree<R.Letter>, heads: Ar.Tree<U32>, dense: Ar.Tree<U32>, +d: Nat, c: Nat, M: Mg.Names, e: Nat) -> Da.NM:

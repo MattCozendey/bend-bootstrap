@@ -116,9 +116,6 @@ def then.r(a: Bool, -b: Unit -> Bool, h: {Fx.And.then(a, b) == True{} : Bool}) -
     case False{}:
       K.ff({b(Unit{}) == True{} : Bool}, h)
 
-def some.eq(-V: Data, -x: V, -y: V, e: {x == y : V}) -> {Some{x} == Some{y} : Maybe<&2, V>}:
-  Equal.cong(V, Maybe<&2, V>, z => Some{z}, x, y, e)
-
 def Some.or(d: Bk.Def, m: Maybe<&2, Bk.Def>) -> Bk.Def:
   match m:
     case Some{e}:

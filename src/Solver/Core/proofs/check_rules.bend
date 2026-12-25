@@ -17,9 +17,6 @@ import ./check_job.bend as J
 # The rules, on claims
 # ====================
 
-def T1() -> Bk.Term:
-  Th.Term.T1()
-
 # a term that needs no index is the same with any values
 def at_tight(+T: Bk.Term, +xs: List<&2, Bk.Term>, h: Sl.Tight(T)) -> {T == J.At(T, xs) : Bk.Term}:
   MS.closed_any(T, xs, 0n, Fr.loose_closed(T, 0n, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}; {==})))

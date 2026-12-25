@@ -122,17 +122,6 @@ def most_r(a: Nat, b: Nat, d: Nat, h: {Nat.is_le(Mg.Most(a, b), d) == True{} : B
     case 1n+a 1n+b 1n+d:
       most_r(a, b, d, h)
 
-def most_i(a: Nat, b: Nat, d: Nat, h: {Nat.is_le(a, d) == True{} : Bool}, g: {Nat.is_le(b, d) == True{} : Bool}) -> {Nat.is_le(Mg.Most(a, b), d) == True{} : Bool}:
-  match a b d:
-    case 0n b d:
-      g
-    case 1n+a 0n d:
-      h
-    case 1n+a 1n+b 0n:
-      h
-    case 1n+a 1n+b 1n+d:
-      most_i(a, b, d, h, g)
-
 def less_up(a: Nat, d: Nat, h: {Nat.is_le(Nat.sub(a, 1n), d) == True{} : Bool}) -> {Nat.is_le(a, 1n+d) == True{} : Bool}:
   match a:
     case 0n:

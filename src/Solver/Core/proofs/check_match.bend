@@ -39,14 +39,6 @@ def and_no(b: Bool) -> {False{} == Bool.and(b, False{}) : Bool}:
     case False{}:
       {==}
 
-# the soft facts of a match: Y is a ∀ from D
-def match_soft(+c: St.Ctx, +cs: FT.Cells(), +H: Bk.Term, +X0: Bk.Term, eb: {Mg.Term.below(H, FT.Cells.len(cs)) == Mg.Term.below(X0, FT.Cells.len(cs)) : Bool}, +r0: Bk.Quan, +D: Bk.Term, +P0: Bk.Term, s: J.Soft<c, cs, X0, Bk.Term.All{r0, D, P0}>) ->
-  Su.Both<J.Soft<c, cs, H, Bk.Term.Rfl{}>, Su.Both<FT.Below(FT.Cells.len(cs), D), FT.Below(FT.Cells.len(cs), P0)>>:
-  match s:
-    case J.Soft{g, x, +y}:
-      Su.Both{J.Soft{g, (%Equal.sym(Bool, Mg.Term.below(H, FT.Cells.len(cs)), Mg.Term.below(X0, FT.Cells.len(cs)), eb) : {_ == True{} : Bool}; x), {==}},
-        Su.Both{Lm.all_dom(FT.Cells.len(cs), r0, D, P0, y), Lm.all_cod(FT.Cells.len(cs), r0, D, P0, y)}}
-
 # the type of a match, as a ∀ from D at q. It has none when q is not live
 type Ready<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -T0: Bk.Term, -q: U32, -D: Bk.Term, -k: Ch.Cod, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   Ready.no{e: {Ch.Quan.is_live(q) == False{} : Bool}}

@@ -27,9 +27,6 @@ def Names() -> Data:
 def Fs() -> Data:
   List<&2, V.Failed>
 
-def none_true(-A: Type, h: {False{} == True{} : Bool}) -> A:
-  K.ff(A, h)
-
 def serves_one(b: Bool, +n: Nat, +r: Nat, h: {b == True{} : Bool}) -> Go.Le(1n, Nat.max(V.Nat.if(b, 1n+n, 0n), r)):
   match b:
     case True{}:

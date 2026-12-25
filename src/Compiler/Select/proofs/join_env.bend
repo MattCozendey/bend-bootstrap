@@ -662,10 +662,6 @@ def or.r(a: Bool, -b: Bool, h: T(b)) -> T(a || b):
     case False{}:
       h
 
-def or.no(+a: Bool, +b: Bool, n: {a == False{} : Bool}, h: T(a || b)) -> T(b):
-  %n : T(_ || b)
-  h
-
 def Fine.put(+e: Fl.Val, +a: Fl.Atom, +n: Fl.Atom, +i: Fl.Atom, +x: Fl.Atom) -> Bool:
   Fl.Atom.is_term(e, a) && (Fl.Atom.is_term(e, x) || Fl.Val.skips(Fl.Atom.is_nil(n), Maybe.default(&2, Fl.Val, Fl.Atom.val(e, a), Fl.Val.nil{}), Fl.Atom.val(e, i)))
 

@@ -951,9 +951,6 @@ def on_token(n: Nat, +us: List<&2, Bk.Item>, -b: Word(8n), -X: List<&2, Bk.Def>,
 # The bytes of a def
 # ------------------
 
-def Step(m: Maybe<List<&2, Bk.Item>>, t: Word(8n), b: Word(8n)) -> Maybe<List<&2, Bk.Item>>:
-  Bk.Book.read.step(m, t, b)
-
 # the stack after the tokens xs
 def Run(xs: List<&2, Word(8n)>, m: Maybe<List<&2, Bk.Item>>) -> Maybe<List<&2, Bk.Item>>:
   match xs:
