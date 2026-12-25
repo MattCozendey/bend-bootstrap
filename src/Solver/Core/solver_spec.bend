@@ -134,21 +134,28 @@ def Hint.Ok(+i: S.Instance, h: Sl.Hint) -> Data:
     case _:
       Never()
 
-def Failed.Ok(+i: S.Instance, f: V.Failed) -> Data:
-  match f:
-    case V.Failed{p, hints}:
-      And<Part.Marked(p), Trie.Every(Sl.Hint, hints, h => Hint.Ok(i, h))>
+# the failure is what the core said of all that the defs asked rest on
+type Failed.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -asked: List<&2, List<&2, Word(8n)>>, -f: V.Failed> is Data:
+  Failed.Of{
+    big: Bool, why: List<&2, V.Why>, gave_up: Bool,
+    eh: {V.Part.heard(V.Names.part(asked, i, world), big, i, world) == V.Heard{why, False{}, gave_up} : V.Heard},
+    ef: {f == V.Failed.of(
+      asked, Bool.or(big, Bool.not(gave_up)), V.Names.part(asked, i, world), V.Part.book(V.Names.part(asked, i, world), i, world), i,
+      V.Names.of(Sl.Defs.names(Old.Instance.book(i))), why) : V.Failed}}
 
-def Run.Marked(r: V.Run) -> Data:
+def Failed.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +f: V.Failed) -> Data:
+  Failed.Of<i, world, V.Failed.asked(f), f>
+
+def Run.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, r: V.Run) -> Data:
   match r:
-    case V.Run{p, _}:
-      Part.Marked(p)
+    case V.Run{+asked, p, _, _}:
+      {p == V.Names.part(asked, i, world) : V.Part}
 
 type Tried.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -parts: List<&2, V.Part>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>> is Data:
   Tried.Of{
     en: {List.length(&2, Bk.Term, world) == List.length(&2, List<&2, Word(8n)>, Sl.Instance.open(i)) : Nat},
-    ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, f)),
-    rs: Every(V.Run, runs, r => Run.Marked(r))}
+    ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, world, f)),
+    rs: Every(V.Run, runs, r => Run.Ok(i, world, r))}
 
 def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
   match t:
