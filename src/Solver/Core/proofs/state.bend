@@ -254,16 +254,31 @@ type RuleOk<-ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term, -f: U32> is Data:
 def Closed(+T: Bk.Term) -> Bool:
   Bool.and(Nat.is_eq(Mg.Term.loose(T), 0n), Mg.Term.below(T, 0n))
 
+# x, for all j. A check does not count to it while j is not known
+def Whole(x: U32, j: Nat) -> Nat:
+  match j:
+    case 0n:
+      U32.to_nat(x)
+    case 1n+p:
+      Whole(x, p)
+
+def whole_is(-x: U32, j: Nat) -> {Whole(x, j) == U32.to_nat(x) : Nat}:
+  match j:
+    case 0n:
+      {==}
+    case 1n+p:
+      whole_is(x, p)
+
 # the place i of the def at the index j: the last def of ds has the place 2^24 - 1, and those before it lower ones
-def Placed(ds: List<&2, Bk.Def>, i: U32, j: Nat) -> Bool:
-  Nat.is_eq(Nat.add(U32.to_nat(i), List.length(&2, Bk.Def, ds)), Nat.add(j, U32.to_nat(16777216)))
+def Placed(ds: List<&2, Bk.Def>, i: U32, +j: Nat) -> Data:
+  {Nat.add(U32.to_nat(i), List.length(&2, Bk.Def, ds)) == Nat.add(j, Whole(16777216, j)) : Nat}
 
 # x is what the table has under the name k
 type DefOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.Def> is Data:
   DefOk.none{e: {x == S.Def{0, 0, 0, 0} : S.Def}}
   DefOk.some{
     i: U32, t: U32, b: U32, f: U32, e: {x == S.Def{i, t, b, f} : S.Def}, j: Nat, T: Bk.Term, v: Bk.Term, o: Bool,
-    hk: {Mg.Names.has(N, k) == True{} : Bool}, nz: {U32.is_zero(i) == False{} : Bool}, pl: {Placed(ds, i, j) == True{} : Bool},
+    hk: {Mg.Names.has(N, k) == True{} : Bool}, nz: {U32.is_zero(i) == False{} : Bool}, pl: Placed(ds, i, j),
     gi: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{Mg.Names.get(N, k), T, v, o}} : Maybe<&2, Bk.Def>},
     gb: {Ev.Book.get(ds, Mg.Names.get(N, k)) == Some{Bk.Def{Mg.Names.get(N, k), T, v, o}} : Maybe<Bk.Def>},
     gj: {Lv.Book.index(ds, Mg.Names.get(N, k)) == Some{j} : Maybe<&2, Nat>},
