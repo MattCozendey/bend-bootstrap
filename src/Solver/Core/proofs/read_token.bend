@@ -86,11 +86,13 @@ type Tk<-X: Maybe<List<&2, Bk.Item>>, -r: R.Reader, -d: Nat, -dn: Nat, -kp: Mayb
 # --------------------
 
 def later_defs(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>) -> {St.World.defs(St.M.w(m2)) == St.World.defs(St.M.w(m)) : Ar.Tree<S.Def>}:
-  {==}
+  match a:
+    case St.Later{x, dd, em, eo, ed}:
+      ed
 
 def later_ext(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>) -> Mg.Ext<w, w2>:
   match a:
-    case St.Later{x, dd, em, eo}:
+    case St.Later{x, dd, em, eo, ed}:
       x
 
 def firsts_rows(-N: Mg.Names, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, f: Rr.Firsts<N, w>) -> Rr.Firsts<N, w2>:
