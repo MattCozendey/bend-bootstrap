@@ -25,6 +25,7 @@ import ./run_type_conv.bend as RC
 import ./run_type_fits.bend as RF
 import ./run_type_gen.bend as RG
 import ./run_type.bend as RT
+import ./run_ends.bend as RE
 import ./run_reduces.bend as RR
 import ./run_value_form.bend as VF
 import ./run_value.bend as V
@@ -624,8 +625,8 @@ def follows.at(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.B
     case (+n, e):
       follows.of(ds, book, live, a, b, A, u, plain, cab, ran(n, ds, book, live, a, u, A, pa, la, e), y)
 
-def follows(halts: En.Claim.halts(), +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, +pa: TD.TypedD<ds, Nil{}, a, A>, +pb: TD.TypedD<ds, Nil{}, b, A>, +la: {Cl.Term.is_live(ds, a) == True{} : Bool}, +lb: {Cl.Term.is_live(ds, b) == True{} : Bool}, +cab: TD.ConvD<ds, a, b>, +u: Bk.Term, +plain: {Sv.Term.is_plain(u) == True{} : Bool}) -> Rw.Follows(ds, a, b, u):
-  r => follows.at(ds, book, live, a, b, A, pa, la, cab, u, plain, ended(ds, book, live, b, A, pb, lb, halts(ds, live, short, b, lb)), r)
+def follows(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, +pa: TD.TypedD<ds, Nil{}, a, A>, +pb: TD.TypedD<ds, Nil{}, b, A>, +la: {Cl.Term.is_live(ds, a) == True{} : Bool}, +lb: {Cl.Term.is_live(ds, b) == True{} : Bool}, +cab: TD.ConvD<ds, a, b>, +u: Bk.Term, +plain: {Sv.Term.is_plain(u) == True{} : Bool}) -> Rw.Follows(ds, a, b, u):
+  r => follows.at(ds, book, live, a, b, A, pa, la, cab, u, plain, ended(ds, book, live, b, A, pb, lb, RE.halts()(ds, live, short, b, lb)), r)
 
 def conv_snd(-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -w: Bk.Term, x: Sigma<{w == Bk.Term.Rfl{} : Bk.Term}, _ => Th.Conv<ds, a, b>>) -> TD.ConvD<ds, a, b>:
   match x:
@@ -637,13 +638,13 @@ def sides_conv(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.B
     case Ended{n, +w, e, c, p, v}:
       conv_snd(ds, a, b, w, VF.equation()(ds, book, live, w, a, b, A, p, v))
 
-def one_result.of(h1: En.Claim.halts(), h2: En.Claim.halts(), h3: En.Claim.halts(), +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +t: Bk.Term, +lt: {Cl.Term.is_live(ds, t) == True{} : Bool}, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, +la: {Cl.Term.is_live(ds, a) == True{} : Bool}, +lb: {Cl.Term.is_live(ds, b) == True{} : Bool}, +u: Bk.Term, +plain: {Sv.Term.is_plain(u) == True{} : Bool}, x: Shown<ds, t, a, b, A>) -> Sigma<Rw.Follows(ds, a, b, u), _ => Rw.Follows(ds, b, a, u)>:
+def one_result.of(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +t: Bk.Term, +lt: {Cl.Term.is_live(ds, t) == True{} : Bool}, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, +la: {Cl.Term.is_live(ds, a) == True{} : Bool}, +lb: {Cl.Term.is_live(ds, b) == True{} : Bool}, +u: Bk.Term, +plain: {Sv.Term.is_plain(u) == True{} : Bool}, x: Shown<ds, t, a, b, A>) -> Sigma<Rw.Follows(ds, a, b, u), _ => Rw.Follows(ds, b, a, u)>:
   match x:
     case Shown{+p, s}:
       match s:
         case Sides{+pa, +pb}:
-          +cab = {sides_conv(ds, book, live, a, b, A, t, ended(ds, book, live, t, Bk.Term.Eql{a, b, A}, p, lt, h1(ds, live, short, t, lt))) : TD.ConvD<ds, a, b>}
-          (follows(h2, ds, book, live, short, a, b, A, pa, pb, la, lb, cab, u, plain), follows(h3, ds, book, live, short, b, a, A, pb, pa, lb, la, TD.ConvD.sym(ds, a, b, cab), u, plain))
+          +cab = {sides_conv(ds, book, live, a, b, A, t, ended(ds, book, live, t, Bk.Term.Eql{a, b, A}, p, lt, RE.halts()(ds, live, short, t, lt))) : TD.ConvD<ds, a, b>}
+          (follows(ds, book, live, short, a, b, A, pa, pb, la, lb, cab, u, plain), follows(ds, book, live, short, b, a, A, pb, pa, lb, la, TD.ConvD.sym(ds, a, b, cab), u, plain))
 
 def has_index.if(b: Bool, m: Maybe<&2, Nat>, -d0: Bk.Def, -g: Maybe<Bk.Def>, -d: Bk.Def, e: {Ev.Book.get.if(b, d0, g) == Some{d} : Maybe<Bk.Def>}, r: @e: {g == Some{d} : Maybe<Bk.Def>} -> {K.Maybe.is(Nat, m) == True{} : Bool}) -> {K.Maybe.is(Nat, Lv.Book.index.if(b, m)) == True{} : Bool}:
   match b m:
@@ -669,8 +670,8 @@ def def_shown(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Bo
     case RT.Both{+pT, pv}:
       shown(ds, xs, Bk.Term.Ref{k}, T, TD.TypedD.ref{k, n, T, v, o, has, shut(ds, Nil{}, T, Th.Term.T1(), pT, T, {==}, Nil{}, {==}, Th.Term.T1(), {==}), {==}, {==}}, pT, a, b, A, at)
 
-# Claim.one_result, from three copies of the claim that each run ends
-def one_result(h1: En.Claim.halts(), h2: En.Claim.halts(), h3: En.Claim.halts()) -> Rw.Claim.one_result():
+# Claim.one_result
+def one_result() -> Rw.Claim.one_result():
   +ds => +book => +live => +short => +k => +n => +T => +v => +o => +has => +xs => +args => +a => +b => +A => +at => +la => +lb => +u => +plain =>
-    one_result.of(h1, h2, h3, ds, book, live, short, Ev.Term.spine(xs, Bk.Term.Ref{k}), RL.good.live(ds, Ev.Term.spine(xs, Bk.Term.Ref{k}), RL.good.spine(xs, Bk.Term.Ref{k}, ds, call_good(ds, k, Bk.Def{n, T, v, o}, has), args_good(ds, xs, args))), a, b, A, la, lb, u, plain,
+    one_result.of(ds, book, live, short, Ev.Term.spine(xs, Bk.Term.Ref{k}), RL.good.live(ds, Ev.Term.spine(xs, Bk.Term.Ref{k}), RL.good.spine(xs, Bk.Term.Ref{k}, ds, call_good(ds, k, Bk.Def{n, T, v, o}, has), args_good(ds, xs, args))), a, b, A, la, lb, u, plain,
       def_shown(ds, book, live, k, n, T, v, o, has, xs, a, b, A, at, RT.looked(ds, ds, book, k, Bk.Def{n, T, v, o}, has)))
