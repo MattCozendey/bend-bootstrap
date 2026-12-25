@@ -7,7 +7,7 @@ import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../../Compiler/Prims/proofs/same.bend as Ps
+import ../../../Incremental/Engine/proofs/same.bend as Ps
 import ../../impl.bend as S
 import ../../spec.bend as D
 import ../../laws.bend as Old
