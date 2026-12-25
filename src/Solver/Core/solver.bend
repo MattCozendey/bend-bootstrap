@@ -707,37 +707,31 @@ def Runs.least(runs: List<&2, Run>, +step: Nat, +ks: List<&2, List<&2, Word(8n)>
       +left = Runs.least(rest, step, ks, c, open, own)
       Nat.if(Run.is_less(r, step, ks, c, open, left), Run.left(r), left)
 
-# a run, and the ones that wait. new: it did not wait
+# a run, and the ones that wait
 type Taken is Data:
-  Taken{r: Run, runs: List<&2, Run>, new: Bool}
+  Taken{r: Run, runs: List<&2, Run>}
 
 def Taken.r(x: Taken) -> Run:
   match x:
-    case Taken{r, _, _}:
+    case Taken{r, _}:
       r
 
-def Taken.rest(new: Bool, r: Run, runs: List<&2, Run>) -> List<&2, Run>:
-  match new:
-    case True{}:
-      runs
-    case False{}:
-      Con{r, runs}
-
-def Taken.if(less: Bool, r: Run, x: Taken) -> Taken:
+def Taken.if(less: Bool, r: Run, rest: List<&2, Run>, x: Taken) -> Taken:
   match less x:
-    case True{} Taken{s, more, new}:
-      Taken{r, Taken.rest(new, s, more), False{}}
-    case False{} Taken{s, more, new}:
-      Taken{s, Con{r, more}, new}
+    case True{} _:
+      Taken{r, rest}
+    case False{} Taken{s, more}:
+      Taken{s, Con{r, more}}
 
-# the run with the least left (Runs.least), or else a new one
+# The run with the least left (Runs.least), or else a new one. The others keep their order, so a run that is paid in two
+# parts leaves the same as one that is paid at once
 def Runs.take(runs: List<&2, Run>, +step: Nat, +ks: List<&2, List<&2, Word(8n)>>, +c: Part, +open: List<&2, List<&2, Word(8n)>>, new: Run) -> Taken:
   match runs:
     case Nil{}:
-      Taken{new, Nil{}, True{}}
-    case Con{+r, rest}:
+      Taken{new, Nil{}}
+    case Con{+r, +rest}:
       +x = Runs.take(rest, step, ks, c, open, new)
-      Taken.if(Run.is_less(r, step, ks, c, open, Run.left(Taken.r(x))), r, x)
+      Taken.if(Run.is_less(r, step, ks, c, open, Run.left(Taken.r(x))), r, rest, x)
 
 def Name.first(ks: List<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
   match ks:
@@ -1491,7 +1485,7 @@ type Work is Data:
 
 def Work.taken(x: Taken, world: List<&2, Bk.Term>, at: Sh.Shelf, parts: List<&2, Part>, ones: Nm.Trie<O.One>, fails: List<&2, Failed>, glances: Nm.Trie<Glance>) -> Work:
   match x:
-    case Taken{r, runs, _}:
+    case Taken{r, runs}:
       Work.run{Tried{world, at, parts, ones, fails, runs, glances}, r}
 
 # the least of a new run and the ones that wait

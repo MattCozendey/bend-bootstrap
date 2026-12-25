@@ -1,0 +1,13 @@
+The key of a kept 1, for the server
+
+A 1 of a def k in a small book S is good in each book that has k once and in which S is the same (Law.Made and Law.Own in
+proofs/small_book.bend).
+So the server can share it between agents, with this key:
+
+  hash(S) and the name k
+
+  S as bytes: for each def, in the order of the book, its name, its type, and its body or the mark of a head.
+  The flags `opaque` are not in it.
+
+A head stands for a body that the check did not read, so a change of that body leaves the key as it is. A change of a
+type, of a body that S has, or of the order gives another key. Only a 1 is kept: a refusal in S says nothing of the book.
