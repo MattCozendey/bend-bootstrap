@@ -26,7 +26,6 @@ import ./solver_letters.bend as Le
 import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./solver_rest.bend as R
-import ./solver_whole.bend as Wh
 
 # A failure has a hint
 # ====================
@@ -90,68 +89,14 @@ def Letters(+n: Sl.Sizes, +ds: Defs()) -> List<&2, Word(8n)>:
 def letters_len(+n: Sl.Sizes, +ds: Defs()) -> {List.length(&2, Word(8n), Letters(n, ds)) == U32.to_nat(V.Defs.count(ds)) : Nat}:
   Le.ask_letters(Sl.Commands.whole(n, ds), V.Defs.count(ds))
 
-def first_if(one: Bool, +n: Sl.Sizes, +d: Bk.Def, +rest: Defs(), +b: Word(8n), +more: List<&2, Word(8n)>, +e: {V.Byte.is_one(b) == one : Bool}, +eb: {Letters(n, Con{d, rest}) == Con{b, more} : List<&2, Word(8n)>},
-  no: {Nu.fits(32n, List.length(&2, Bk.Def, Con{d, rest})) == False{} : Bool}) -> {Le.Told(V.Heard.of(Con{d, rest}, Con{b, more}, 0n, Nil{}, True{}, False{})) == True{} : Bool}:
-  match one:
-    case True{}:
-      H.true_not({Le.Told(V.Heard.of(Con{d, rest}, Con{b, more}, 0n, Nil{}, True{}, False{})) == True{} : Bool}, Nu.fits(32n, List.length(&2, Bk.Def, Con{d, rest})),
-        Le.one_fits(Sl.Commands.whole(n, Con{d, rest}), V.Defs.count(Con{d, rest}), Con{d, rest}, 0n, b, Wh.whole_read(n, Con{d, rest}),
-          (%Equal.sym(List<&2, Word(8n)>, Letters(n, Con{d, rest}), Con{b, more}, eb) : {La.Bytes.at(_, 0n) == Some{b} : Maybe<&2, Word(8n)>}; {==}), e), no)
-    case False{}:
-      Le.any_heard(rest, more, 1n, V.Why.put(Bool.and(V.Index.fits(0n), Bool.not(V.Byte.is_one(b))), La.Def.name(d), 0n, b, Nil{}), Bool.and(True{}, Bool.and(V.Index.fits(0n), V.Byte.is_one(b))),
-        Bool.or(False{}, Sl.Letter.gives_up(Sd.Byte.to_u32(b))),
-        (%Equal.sym(Bool, V.Byte.is_one(b), False{}, e) : {Le.Any(V.Why.put(Bool.and(V.Index.fits(0n), Bool.not(_)), La.Def.name(d), 0n, b, Nil{})) == True{} : Bool}; {==}))
-
-def first_told(bs: List<&2, Word(8n)>, +n: Sl.Sizes, +d: Bk.Def, +rest: Defs(), +eb: {Letters(n, Con{d, rest}) == bs : List<&2, Word(8n)>}, no: {Nu.fits(32n, List.length(&2, Bk.Def, Con{d, rest})) == False{} : Bool}) ->
-  {Le.Told(V.Heard.of(Con{d, rest}, bs, 0n, Nil{}, True{}, False{})) == True{} : Bool}:
-  match bs:
-    case Nil{}:
-      K.ft({Le.Told(V.Heard{Nil{}, False{}, True{}}) == True{} : Bool},
-        (%Equal.sym(Nat, 0n, U32.to_nat(V.Defs.count(Con{d, rest})), (%eb : {List.length(&2, Word(8n), _) == U32.to_nat(V.Defs.count(Con{d, rest})) : Nat}; letters_len(n, Con{d, rest}))) : {is_none(_) == False{} : Bool};
-         is_some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), {==})))
-    case Con{+b, +more}:
-      first_if(V.Byte.is_one(b), n, d, rest, b, more, {==}, eb, no)
-
-def told_if(fits: Bool, +n: Sl.Sizes, +d: Bk.Def, +rest: Defs(), +e: {Nu.fits(32n, List.length(&2, Bk.Def, Con{d, rest})) == fits : Bool}) -> {Le.Told(V.Core.heard(n, Con{d, rest})) == True{} : Bool}:
-  match fits:
-    case True{}:
-      Le.told_heard(Con{d, rest}, Letters(n, Con{d, rest}), 0n, Nil{}, True{}, False{},
-        Equal.trans(Nat, List.length(&2, Word(8n), Letters(n, Con{d, rest})), U32.to_nat(V.Defs.count(Con{d, rest})), List.length(&2, Bk.Def, Con{d, rest}), letters_len(n, Con{d, rest}),
-          some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), List.length(&2, Bk.Def, rest), {==}, Ix.to.from(List.length(&2, Bk.Def, Con{d, rest}), e))), e, {==})
-    case False{}:
-      first_told(Letters(n, Con{d, rest}), n, d, rest, {==}, e)
-
-# it is clean, or a def is told of
-def told_core(+n: Sl.Sizes, ds: Defs()) -> {Le.Told(V.Core.heard(n, ds)) == True{} : Bool}:
+def sure_core(+n: Sl.Sizes, ds: Defs(), +hf: {Nu.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}) -> {Le.Sure(V.Core.heard(n, ds)) == True{} : Bool}:
   match ds:
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      told_if(Nu.fits(32n, List.length(&2, Bk.Def, Con{d, rest})), n, d, rest, {==})
-
-def or_left(a: Bool, h: {Bool.or(a, False{}) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def any_why(+n: Sl.Sizes, +ds: Defs(), +why: List<&2, V.Why>, -g: Bool, e: {V.Core.heard(n, ds) == V.Heard{why, False{}, g} : V.Heard}) -> {Le.Any(why) == True{} : Bool}:
-  or_left(Le.Any(why), (%e : {Le.Told(_) == True{} : Bool}; told_core(n, ds)))
-
-def said_keep(why: List<&2, V.Why>, +choices: List<&2, Sl.Choice>, +rest: List<&2, Sl.Hint>, h: {V.Hints.any(rest) == True{} : Bool}) -> {V.Hints.any(V.Hints.said(why, choices, rest)) == True{} : Bool}:
-  match why:
-    case Nil{}:
-      h
-    case Con{+w, more}:
-      said_keep(more, choices, Con{V.Why.hint(w, choices), rest}, {==})
-
-def said_any(why: List<&2, V.Why>, +choices: List<&2, Sl.Choice>, +rest: List<&2, Sl.Hint>, h: {Le.Any(why) == True{} : Bool}) -> {V.Hints.any(V.Hints.said(why, choices, rest)) == True{} : Bool}:
-  match why:
-    case Nil{}:
-      K.ff({V.Hints.any(rest) == True{} : Bool}, h)
-    case Con{+w, more}:
-      said_keep(more, choices, Con{V.Why.hint(w, choices), rest}, {==})
+      Le.sure_heard(Con{d, rest}, Letters(n, Con{d, rest}), 0n, Nil{}, True{},
+        Equal.trans(Nat, List.length(&2, Word(8n), Letters(n, Con{d, rest})), U32.to_nat(V.Defs.count(Con{d, rest})), List.length(&2, Bk.Def, Con{d, rest}), letters_len(n, Con{d, rest}),
+          some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), List.length(&2, Bk.Def, rest), {==}, Ix.to.from(List.length(&2, Bk.Def, Con{d, rest}), hf))), hf, {==})
 
 # A def with no bad name
 # ----------------------
@@ -275,31 +220,49 @@ def bad_ref(t: Bk.Term, +names: Nm.Trie<Bool>, +rest: Bad(), +l: Names(), +j: Na
       hr
 
 # The defs with names in r have no bad name
-def Good(ds: Defs(), r: Names(), +names: Nm.Trie<Bool>) -> Data:
-  {V.Hints.any(V.Hints.bad(ds, V.Marks.of(r), names)) == False{} : Bool}
+def Hinted(hs: List<&2, Sl.Hint>) -> Bool:
+  match hs:
+    case Nil{}:
+      False{}
+    case Con{_, _}:
+      True{}
 
-def cons_rest(m: Maybe<&2, Sl.Hint>, -hs: List<&2, Sl.Hint>, h: {V.Hints.any(V.Hint.cons(m, hs)) == False{} : Bool}) -> {V.Hints.any(hs) == False{} : Bool}:
+def Good(ds: Defs(), r: Names(), +names: Nm.Trie<Bool>) -> Data:
+  {Hinted(V.Hints.within(V.Hints.bad(ds, names), V.Marks.of(r))) == False{} : Bool}
+
+def put_rest(b: Bool, -h: Sl.Hint, -hs: List<&2, Sl.Hint>, g: {Hinted(V.Hint.put(b, h, hs)) == False{} : Bool}) -> {Hinted(hs) == False{} : Bool}:
+  match b:
+    case True{}:
+      g
+    case False{}:
+      K.ft({Hinted(hs) == False{} : Bool}, g)
+
+def cons_rest(m: Bad(), +k: Name(), +hs: List<&2, Sl.Hint>, +s: Nm.Trie<Bool>, g: {Hinted(V.Hints.within(V.Hint.cons(V.Hint.bad(m, k), hs), s)) == False{} : Bool}) -> {Hinted(V.Hints.within(hs, s)) == False{} : Bool}:
   match m:
     case None{}:
-      h
-    case Some{x}:
-      K.ft({V.Hints.any(hs) == False{} : Bool}, h)
+      g
+    case Some{V.Misnamed{True{}, +j}}:
+      put_rest(Bool.not(Y.Marks.has(k, s)), Sl.Hint.twice{Some{k}, j}, V.Hints.within(hs, s), g)
+    case Some{V.Misnamed{False{}, +j}}:
+      put_rest(Bool.not(Y.Marks.has(k, s)), Sl.Hint.missing{Some{k}, j}, V.Hints.within(hs, s), g)
 
 def good_rest(+k: Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, +rest: Defs(), +r: Names(), +names: Nm.Trie<Bool>, g: Good(Con{Bk.Def{k, T, v, o}, rest}, r, names)) -> Good(rest, r, names):
-  cons_rest(V.Def.bad(Y.Marks.has(k, V.Marks.of(r)), k, T, v, names), V.Hints.bad(rest, V.Marks.of(r), names), g)
+  cons_rest(V.Term.bad(T, names, V.Term.bad(v, names, None{})), k, V.Hints.bad(rest, names), V.Marks.of(r), g)
 
-def cons_none(m: Bad(), -k: Name(), -hs: List<&2, Sl.Hint>, h: {V.Hints.any(V.Hint.cons(V.Hint.bad(m, k), hs)) == False{} : Bool}) -> None_(m):
+def put_none(-A: Type, -b: Bool, -h: Sl.Hint, -hs: List<&2, Sl.Hint>, eb: {b == True{} : Bool}, g: {Hinted(V.Hint.put(Bool.not(b), h, hs)) == False{} : Bool}) -> A:
+  K.ft(A, (%eb : {Hinted(V.Hint.put(Bool.not(_), h, hs)) == False{} : Bool}; g))
+
+def cons_none(m: Bad(), +k: Name(), +hs: List<&2, Sl.Hint>, +s: Nm.Trie<Bool>, hk: {Y.Marks.has(k, s) == True{} : Bool}, g: {Hinted(V.Hints.within(V.Hint.cons(V.Hint.bad(m, k), hs), s)) == False{} : Bool}) -> None_(m):
   match m:
     case None{}:
       {==}
-    case Some{V.Misnamed{True{}, j}}:
-      K.ft(None_(Some{V.Misnamed{True{}, j}}), h)
-    case Some{V.Misnamed{False{}, j}}:
-      K.ft(None_(Some{V.Misnamed{False{}, j}}), h)
+    case Some{V.Misnamed{True{}, +j}}:
+      put_none(None_(Some{V.Misnamed{True{}, j}}), Y.Marks.has(k, s), Sl.Hint.twice{Some{k}, j}, V.Hints.within(hs, s), hk, g)
+    case Some{V.Misnamed{False{}, +j}}:
+      put_none(None_(Some{V.Misnamed{False{}, j}}), Y.Marks.has(k, s), Sl.Hint.missing{Some{k}, j}, V.Hints.within(hs, s), hk, g)
 
 def good_here(+k: Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, +rest: Defs(), +r: Names(), +names: Nm.Trie<Bool>, +hk: Has(r, k), g: Good(Con{Bk.Def{k, T, v, o}, rest}, r, names)) -> None_(V.Term.bad(T, names, V.Term.bad(v, names, None{}))):
-  cons_none(V.Term.bad(T, names, V.Term.bad(v, names, None{})), k, V.Hints.bad(rest, V.Marks.of(r), names),
-    (%Equal.trans(Bool, Y.Marks.has(k, V.Marks.of(r)), Th.Names.has(r, k), True{}, Ck.marks(r, k), hk) : {V.Hints.any(V.Hint.cons(V.Def.bad(_, k, T, v, names), V.Hints.bad(rest, V.Marks.of(r), names))) == False{} : Bool}; g))
+  cons_none(V.Term.bad(T, names, V.Term.bad(v, names, None{})), k, V.Hints.bad(rest, names), V.Marks.of(r), Equal.trans(Bool, Y.Marks.has(k, V.Marks.of(r)), Th.Names.has(r, k), True{}, Ck.marks(r, k), hk), g)
 
 def get_if(b: Bool, +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +r: Names(), +names: Nm.Trie<Bool>, +k: Name(), +e: {Sd.Name.is_eq(n, k) == b : Bool}, +hk: Has(r, k), g: Good(Con{Bk.Def{n, T, v, o}, rest}, r, names),
   go: None_(V.Term.bad(V.Given.body(Ev.Book.get(rest, k)), names, None{}))) -> None_(V.Term.bad(V.Given.body(Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(rest, k))), names, None{})):
@@ -763,57 +726,6 @@ def fit_if(b: Bool, +book: Defs(), +open: Names(), +asked: Names(), +e: {Single(
     case False{}:
       no_dup(book, open, asked, Fit(H.Of(D.Defs.keep(Filled(book, open), Rests(book, open, asked)), open), open, Sl.Defs.names(book)), g, ht, dup(book, Rests(book, open, asked), e))
 
-def bad_or(b: Bool, +bad: List<&2, Sl.Hint>, +e: {V.Hints.any(bad) == b : Bool}, go: {V.Hints.any(bad) == False{} : Bool} -> {False{} == True{} : Bool}) -> {V.Hints.any(bad) == True{} : Bool}:
-  match b:
-    case True{}:
-      e
-    case False{}:
-      K.ff({V.Hints.any(bad) == True{} : Bool}, go(e))
-
-def first_any(c: Bool, f: Bool, +choices: List<&2, Sl.Choice>, +why: List<&2, V.Why>, +bad: List<&2, Sl.Hint>, hc: {c == True{} : Bool}, hw: {Le.Any(why) == True{} : Bool}, go: {V.Hints.any(bad) == False{} : Bool} -> {f == True{} : Bool}) ->
-  {V.Hints.any(V.Hints.first(Bool.and(c, f), choices, why, bad)) == True{} : Bool}:
-  match c f:
-    case True{} True{}:
-      said_any(why, choices, bad, hw)
-    case True{} False{}:
-      bad_or(V.Hints.any(bad), bad, {==}, go)
-    case False{} _:
-      K.ff({V.Hints.any(bad) == True{} : Bool}, hc)
-
 def rests_closed(+book: Defs(), +open: Names(), +asked: Names()) -> {Cl.Defs.closed(D.Defs.keep(Filled(book, open), Rests(book, open, asked)), V.Marks.of(Rests(book, open, asked)), H.Known(book)) == True{} : Bool}:
   %H.fill_names(book, open, V.World.given(open, book)) : {Cl.Defs.closed(D.Defs.keep(Filled(book, open), Rests(book, open, asked)), V.Marks.of(Rests(book, open, asked)), V.Names.of(_)) == True{} : Bool}
   R.names_closed(Filled(book, open), asked)
-
-def part_any(+book: Defs(), +open: Names(), +asked: Names(), +why: List<&2, V.Why>, +hw: {Le.Any(why) == True{} : Bool}, +ht: None_(V.Names.twice(asked, H.Known(book)))) ->
-  {V.Hints.any(V.Hints.of_part(V.Marks.of(Rests(book, open, asked)), D.Defs.keep(Filled(book, open), Rests(book, open, asked)), S.Instance{book, open}, H.Known(book), why)) == True{} : Bool}:
-  +r = Rests(book, open, asked)
-  +ds = D.Defs.keep(Filled(book, open), r)
-  first_any(Cl.Defs.closed(ds, V.Marks.of(r), H.Known(book)), Sl.Choices.fit(H.Of(ds, open), open, Sl.Defs.names(book)), H.Of(ds, open), why, V.Hints.bad(book, V.Marks.of(r), H.Known(book)),
-    rests_closed(book, open, asked), hw, y => fit_if(Single(book, r), book, open, asked, {==}, y, ht))
-
-def Failed.all(f: V.Failed) -> List<&2, Sl.Hint>:
-  match f:
-    case V.Failed{_, _, all, _}:
-      all
-
-def told_given(i: S.Instance, +asked: Names(), -last: Bool, +why: List<&2, V.Why>, +hw: {Le.Any(why) == True{} : Bool}, +ht: None_(V.Names.twice(asked, H.Known(Old.Instance.book(i))))) ->
-  {V.Hints.any(V.Hints.of_part(V.Marks.of(H.Resting(i, V.World.given(Sl.Instance.open(i), Old.Instance.book(i)), asked)), V.Defs.part(D.Instance.fill(i, V.World.given(Sl.Instance.open(i), Old.Instance.book(i))), V.Marks.of(H.Resting(i, V.World.given(Sl.Instance.open(i), Old.Instance.book(i)), asked))), i, H.Known(Old.Instance.book(i)), why)) == True{} : Bool}:
-  match i:
-    case S.Instance{+book, +open}:
-      %Equal.sym(Defs(), V.Defs.part(Filled(book, open), V.Marks.of(Rests(book, open, asked))), D.Defs.keep(Filled(book, open), Rests(book, open, asked)), Ck.part_keep(Filled(book, open), Rests(book, open, asked))) :
-        {V.Hints.any(V.Hints.of_part(V.Marks.of(Rests(book, open, asked)), _, S.Instance{book, open}, H.Known(book), why)) == True{} : Bool}
-      part_any(book, open, asked, why, hw, ht)
-
-def told_in(+i: S.Instance, +asked: Names(), -f: V.Failed, x: Sp.Failed.Of<i, V.World.given(Sl.Instance.open(i), Old.Instance.book(i)), asked, f>, +ht: None_(V.Names.twice(asked, H.Known(Old.Instance.book(i))))) -> {V.Hints.any(Failed.all(f)) == True{} : Bool}:
-  match x:
-    case Sp.Failed.Of{+big, +why, +gave_up, eh, ef}:
-      +w = V.World.given(Sl.Instance.open(i), Old.Instance.book(i))
-      +ks = H.Resting(i, w, asked)
-      +ds = V.Defs.part(D.Instance.fill(i, w), V.Marks.of(ks))
-      %Equal.sym(V.Failed, f, V.Failed.of(asked, Bool.or(big, Bool.not(gave_up)), V.Part{ks, V.Marks.of(ks)}, ds, i, H.Known(Old.Instance.book(i)), why), ef) : {V.Hints.any(Failed.all(_)) == True{} : Bool}
-      told_given(i, asked, Bool.or(big, Bool.not(gave_up)), why, any_why(V.Sizes.of(big, ds), ds, why, gave_up, eh), ht)
-
-# in the world of the book, a failure of names with one def each has a hint
-def failed_told(+i: S.Instance, +w: Terms(), +asked: Names(), -f: V.Failed, x: Sp.Failed.Of<i, w, asked, f>, +ew: {w == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : Terms()},
-  +ht: {V.Names.twice(asked, V.Names.of(Sl.Defs.names(Old.Instance.book(i)))) == None{} : Maybe<&2, V.Misnamed>}) -> {V.Hints.any(Failed.all(f)) == True{} : Bool}:
-  told_in(i, asked, f, (%ew : Sp.Failed.Of<i, _, asked, f>; x), ht)
