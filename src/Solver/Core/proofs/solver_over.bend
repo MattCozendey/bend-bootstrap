@@ -338,14 +338,44 @@ def inner(ls: Names(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +r: 
       ((%Equal.sym(Re.Found(), Nm.Trie.get(Names(), k, Re.Ix.refs(Sh.Shelf.x(x))), Re.Spec(ds, k), Sf.serves(x, ds, sf, k)) : O.In(Y.Refs.list(_), r); spec_in(ds, r, k, K.and.l(Th.Names.has(r, k), Th.Names.within(rest, r), hl), h)),
         inner(rest, x, ds, sf, r, K.and.r(Th.Names.has(r, k), Th.Names.within(rest, r), hl), h))
 
-# no name of a closed list without holes rests on a hole
-def open_over(open: Names(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +r: Names(), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +h: {Sl.Defs.within(D.Defs.keep(ds, r), r) == True{} : Bool}) -> Off(r, V.Open.over(open, x)):
+def there_has_if(b: Bool, +k: Name(), +j: Name(), -rest: Names(), +there: Names(), go: {Th.Names.has(rest, j) == False{} : Bool} -> {Th.Names.has(there, j) == False{} : Bool}, h: Sp.And<{Sd.Name.is_eq(k, j) == False{} : Bool}, {Th.Names.has(rest, j) == False{} : Bool}>) ->
+  {Th.Names.has(V.Names.known.if(b, k, there), j) == False{} : Bool}:
+  match b h:
+    case True{} Sp.And{+a, h}:
+      %Equal.sym(Bool, Sd.Name.is_eq(k, j), False{}, a) : {Bool.or(_, Th.Names.has(there, j)) == False{} : Bool}
+      go(h)
+    case False{} Sp.And{_, h}:
+      go(h)
+
+# the open names with a def are some of the open names
+def there_has(open: Names(), +x: Y.Index, +j: Name(), h: {Th.Names.has(open, j) == False{} : Bool}) -> {Th.Names.has(V.Names.there(open, x), j) == False{} : Bool}:
+  match open:
+    case Nil{}:
+      {==}
+    case Con{+k, +rest}:
+      there_has_if(V.Index.has(x, k), k, j, rest, V.Names.there(rest, x), y => there_has(rest, x, j, y), or_no(Sd.Name.is_eq(k, j), Th.Names.has(rest, j), h))
+
+def there_apart(r: Names(), +open: Names(), +x: Y.Index, +h: {Sl.Names.apart(r, open) == True{} : Bool}) -> {Sl.Names.apart(r, V.Names.there(open, x)) == True{} : Bool}:
+  match r:
+    case Nil{}:
+      {==}
+    case Con{+k, +rest}:
+      %Equal.sym(Bool, Th.Names.has(V.Names.there(open, x), k), False{}, there_has(open, x, k, not_true(Th.Names.has(open, k), K.and.l(Bool.not(Th.Names.has(open, k)), Sl.Names.apart(rest, open), h)))) :
+        {Bool.and(Bool.not(_), Sl.Names.apart(rest, V.Names.there(open, x))) == True{} : Bool}
+      there_apart(rest, open, x, K.and.r(Bool.not(Th.Names.has(open, k)), Sl.Names.apart(rest, open), h))
+
+# no name of a closed list, in which each hole has no def, rests on a hole
+def over_there(open: Names(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +r: Names(), +ap: {Sl.Names.apart(r, V.Names.there(open, Sh.Shelf.x(x))) == True{} : Bool}, +h: {Sl.Defs.within(D.Defs.keep(ds, r), r) == True{} : Bool}) -> Off(r, V.Open.over(open, x)):
   match open:
     case Nil{}:
       off_empty(r)
     case Con{+k, +rest}:
       +all = Sl.Defs.names(Sh.Shelf.defs(x))
-      over_off(all, Sh.Shelf.x(x), all, V.Marks.of(Con{k, rest}), r, inner(r, x, ds, sf, r, O.in_self(r), h), O.in_self(all), off_marks(r, Con{k, rest}, ap))
+      over_off(all, Sh.Shelf.x(x), all, V.Marks.of(V.Names.there(Con{k, rest}, Sh.Shelf.x(x))), r, inner(r, x, ds, sf, r, O.in_self(r), h), O.in_self(all), off_marks(r, V.Names.there(Con{k, rest}, Sh.Shelf.x(x)), ap))
+
+# no name of a closed list without holes rests on a hole
+def open_over(+open: Names(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +r: Names(), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +h: {Sl.Defs.within(D.Defs.keep(ds, r), r) == True{} : Bool}) -> Off(r, V.Open.over(open, x)):
+  over_there(open, x, ds, sf, r, there_apart(r, open, Sh.Shelf.x(x), ap), h)
 
 # so a question for some of them rests on no hole
 def not_holed(+ks: Names(), +open: Names(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +r: Names(), +hk: O.In(ks, r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +h: {Sl.Defs.within(D.Defs.keep(ds, r), r) == True{} : Bool}) -> {Y.Names.meet(ks, V.Open.over(open, x)) == False{} : Bool}:
