@@ -230,11 +230,11 @@ def Dues.first(ws: List<&2, M.Due>) -> U32:
     case Con{M.Due{_, _, +h}, rest}:
       Bool.pick(U32, U32.is_lt(2, h), h, Dues.first(rest))
 
-# k: the hole that got a body last
+# k: the hole that got a body last, or 0 at the start
 def Next.of(q: K.Q, +w: Want, +open: List<&2, Hole>, +ws: List<&2, M.Due>, +some: U32, +size: U32, +k: U32) -> Next:
   match w:
     case Want{_, _, _, _, _, _, _, +all}:
-      +more = Holes.cost(open)
+      +more = Bool.pick(U32, U32.is_zero(k), 0, Holes.cost(open))
       +none = List.is_empty(&2, Hole, open)
       K.If(Next, Bool.or(U32.is_lt(size, U32.add(some, more)), Bool.and(none, U32.is_lt(some, size))), q,
         q => Next{q, 0, Nil{}},
@@ -425,4 +425,4 @@ def Prog.of(q: K.Q, uses: Array<U32>, +k: U32, +i: U32, +t: U32, +base: U32, +la
   M.Cases.on(Found, Laws.cases(laws, Q.put(q, k, i, t, 0), Laws.most(n, 8, 64), U32.mul(U32.shrn(left, 2n), 3), nat, Nil{}), q => +cs =>
   M.Cases.on(Found, Laws.cases(laws, q, Laws.most(n, 60, 400), U32.shrn(left, 1n), nat, Nil{}), q => +all =>
   +w: Want = Want{k, t, i, base, calls, laws, M.Dues.of(cs), M.Dues.of(all)}
-  Round.go(4194304n, Round.on{Act.on{Prog.start(q, w, 1, skip, 0, 0)}, uses}, w))))
+  Round.go(4194304n, Round.on{Act.on{Prog.start(q, w, 0, skip, 0, 0)}, uses}, w))))

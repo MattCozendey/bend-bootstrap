@@ -1,6 +1,7 @@
 import Base
 import ./store.bend as S
 import ./read.bend as R
+import ./impl.bend as C
 import ./search_kit.bend as K
 import ./search_goal.bend as G
 import ./search_law.bend as Lw
@@ -247,8 +248,7 @@ def Dues.of(cs: List<&2, Case>) -> List<&2, Due>:
       Con{Due{a, b, 0}, Dues.of(rest)}
 
 # the cases after the hole k got a body. most: the steps for one case. A case that waits for another hole
-# is as before. A case that needs more steps fails: a program that calls itself with no end does so. At the start,
-# where k is 0, it is left out
+# is as before. A case that needs more steps is left out
 def Cases.say(ws: List<&2, Due>, q: K.Q, +most: U32, +k: U32) -> Dues:
   match ws:
     case Nil{}:
@@ -258,7 +258,7 @@ def Cases.say(ws: List<&2, Due>, q: K.Q, +most: U32, +k: U32) -> Dues:
         q => Dues.on(Dues, Cases.say(rest, q, most, k), q => +ok => +more =>
         Dues{q, ok, Con{Due{a, b, h}, more}}),
         q => K.On(Dues, K.Within(q, most, q => Sides.one(q, a, b)), q => +one =>
-        K.If(Dues, Bool.or(U32.is_eq(one, 2), Bool.and(U32.is_zero(one), Bool.not(U32.is_zero(k)))), q,
+        K.If(Dues, U32.is_eq(one, 2), q,
           q => Dues{q, False{}, Nil{}},
           q => Dues.on(Dues, Cases.say(rest, q, most, k), q => +ok => +more =>
           K.If(Dues, U32.is_lt(one, 2), q,
@@ -539,6 +539,49 @@ def Call.of(q: K.Q, +vs: List<&2, G.V>, +t: U32, +k: U32, +next: U32) -> Made:
     q => Made{q, 0, Nil{}, next},
     q => Args.holes(32n, q, vs, S.Ref.ref(k), a, 1, 0, 0, List.reverse(&2, U32, env), t, next, Nil{})))))
 
+# Defs of the book
+# ----------------
+
+type Def is Type:
+  Def{q: K.Q, i: U32, t: U32, v: U32}
+
+def Def.on(-R: Type, x: Def, k: K.Q -> U32 -> U32 -> U32 -> R) -> R:
+  match x:
+    case Def{q, i, t, v}:
+      k(q, i, t, v)
+
+def Def.found(r: C.Found, m: Array<U32>) -> Def:
+  match r:
+    case C.Found{s, S.Def{i, t, v, _}}:
+      Def{K.Q{s, m}, i, t, v}
+
+def Def.of(q: K.Q, k: U32) -> Def:
+  match q:
+    case K.Q{s, m}:
+      Def.found(C.Def.of(s, k), m)
+
+# whether a program of the place i may call the def k: it stands before it, has a body, and is no type
+def Is.before(q: K.Q, +k: U32, +i: U32) -> K.Q & U32:
+  Def.on(K.Q & U32, Def.of(q, k), q => +j => +t => +v =>
+  Lw.Under.on(K.Q & U32, Lw.Under.of(64n, q, t, 0), q => +c => _ =>
+  (q, Bool.pick(U32, Bool.and(Bool.and(U32.is_lt(j, i), Bool.not(U32.is_zero(v))), Bool.not(Bool.or(S.Ref.is(c, S.K.TYP()), S.Ref.is(c, S.K.EQL())))), 1, 0))))
+
+# whether the def k is a type
+def Is.type(q: K.Q, +k: U32) -> K.Q & U32:
+  K.Type.of(K.Q & U32, q, k, q => +t =>
+  Lw.Under.on(K.Q & U32, Lw.Under.of(64n, q, t, 0), q => +c => _ =>
+  (q, Bool.pick(U32, S.Ref.is(c, S.K.TYP()), 1, 0))))
+
+# those of ks that a program of the place i may call
+def Calls.of(ks: List<&2, U32>, q: K.Q, +i: U32) -> G.Terms:
+  match ks:
+    case Nil{}:
+      G.Terms{q, Nil{}}
+    case Con{+k, rest}:
+      G.Terms.on(G.Terms, Calls.of(rest, q, i), q => +more =>
+      K.On(G.Terms, Is.before(q, k, i), q => +ok =>
+      G.Terms{q, Bool.pick(List<&2, U32>, U32.is_eq(ok, 1), Con{k, more}, more)}))
+
 # Laws as bodies
 # --------------
 
@@ -555,16 +598,13 @@ def Fits.args(ps: List<&2, U32>, ts: List<&2, U32>, q: K.Q, +env: List<&2, U32>)
     case _ _:
       Fit{q, False{}, env}
 
-# a variable that stands for all that is not known
-def UNKNOWN() -> U32:
-  S.Ref.free(1048575)
-
-def Env.fill(env: List<&2, U32>) -> List<&2, U32>:
+# no variable of the law is left open: a premise would be one
+def Env.whole(env: List<&2, U32>) -> Bool:
   match env:
     case Nil{}:
-      Nil{}
-    case Con{+x, rest}:
-      Con{Bool.pick(U32, U32.is_zero(x), UNKNOWN(), x), Env.fill(rest)}
+      True{}
+    case Con{x, rest}:
+      Bool.and(Bool.not(U32.is_zero(x)), Env.whole(rest))
 
 def Head(n: Nat, q: K.Q, +t: U32) -> K.Q & U32:
   match n:
@@ -583,11 +623,9 @@ def Law.side(q: K.Q, +a: U32, +b: U32, +args: List<&2, U32>, +root: U32, +n: U32
     q => (q, 0),
     q => G.Terms.on(K.Q & U32, Args.of(64n, q, a), q => +ps =>
     Fit.on(K.Q & U32, Fits.args(ps, args, q, List.replicate(U32, U32.to_nat(n), 0)), q => +ok => +env =>
-    K.If(K.Q & U32, Bool.not(ok), q,
+    K.If(K.Q & U32, Bool.not(Bool.and(ok, Env.whole(env))), q,
       q => (q, 0),
-      q => K.On(K.Q & U32, K.Q.inst(q, b, Env.fill(env)), q => +r =>
-      K.On(K.Q & U32, G.Has(q, r, UNKNOWN()), q => +has =>
-      (q, Bool.pick(U32, U32.is_eq(has, 1), 0, r)))))))))
+      q => K.Q.inst(q, b, env))))))
 
 # whether each call of the program root in t gets a variable for an argument that is a constructor in args: such a
 # program ends, most of the time
@@ -609,19 +647,25 @@ def Is.less(n: Nat, q: K.Q, +t: U32, +args: List<&2, U32>, +root: U32) -> K.Q & 
         K.If(K.Q & U32, Bool.and(U32.is_eq(f, S.Ref.ref(root)), Bool.not(Args.less(ys, args))), q,
           q => (q, 0),
           q => K.Row(K.Q & U32, q, t, q => _ => +g => +x => _ =>
-          K.If(K.Q & U32, Bool.and(K.is_call(g), Bool.not(U32.is_eq(f, S.Ref.ref(root)))), q,
+          K.If(K.Q & U32, Bool.or(U32.is_eq(g, S.Ref.ref(root)), Bool.and(K.is_call(g), U32.is_eq(f, S.Ref.ref(root)))), q,
+            q => Is.less(p, q, x, args, root),
             q => K.On(K.Q & U32, Is.less(p, q, g, args, root), q => +one =>
             K.If(K.Q & U32, U32.is_zero(one), q,
               q => (q, 0),
-              q => Is.less(p, q, x, args, root))),
-            q => Is.less(p, q, x, args, root)))))),
+              q => Is.less(p, q, x, args, root)))))))),
         q => K.If(K.Q & U32, S.Ref.is_pair(t), q,
           q => K.Parts(K.Q & U32, q, t, q => _ => +a => +b =>
           K.On(K.Q & U32, Is.less(p, q, a, args, root), q => +one =>
           K.If(K.Q & U32, U32.is_zero(one), q,
             q => (q, 0),
             q => Is.less(p, q, b, args, root)))),
-          q => (q, Bool.pick(U32, U32.is_eq(t, S.Ref.ref(root)), 0, 1))))
+          q => K.If(K.Q & U32, Bool.not(S.Ref.is(t, S.K.REF())), q,
+            q => (q, 1),
+            q => # a def that stands after the program may call it
+            K.On(K.Q & U32, Is.type(q, S.Ref.at(t)), q => +ty =>
+            Def.on(K.Q & U32, Def.of(q, root), q => +i => _ => _ =>
+            K.On(K.Q & U32, Is.before(q, S.Ref.at(t), i), q => +before =>
+            (q, U32.or(ty, before))))))))
 
 # the body that the law k gives for the program root on args, or 0
 def Law.body(q: K.Q, +k: U32, +flip: U32, +args: List<&2, U32>, +root: U32) -> K.Q & U32:

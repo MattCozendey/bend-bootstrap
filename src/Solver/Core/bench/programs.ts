@@ -9,20 +9,22 @@
 
 // imports
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { getSession, getTurn } from "../../../Session/host.ts";
 import { getCommand, getDefs, getJudged, sendBook } from "./book.ts";
 
 // types
 
-// same: the body is that of the book. shown: the laws of the last program that have a proof. seen: the programs whose
+// same: a letter of SAME. shown: the laws of the last program that have a proof. seen: the programs whose
 // cases hold. moves, bad: of the last search
-type Row = { readonly names: readonly string[]; readonly says: string; readonly same: boolean; readonly shown: number; readonly seen: number; readonly size: number; readonly moves: number; readonly bad: number; readonly ms: number; readonly bodies: readonly Buffer[]; readonly letters: string };
+type Row = { readonly names: readonly string[]; readonly says: string; readonly same: string; readonly shown: number; readonly seen: number; readonly size: number; readonly moves: number; readonly bad: number; readonly ms: number; readonly bodies: readonly Buffer[]; readonly letters: string };
 
 // constants
 
 const ACCEPTED = "1";
-const HEAD = 26;
+const HEAD = 27;
+// how a program stands to that of the book: ? not known, = they convert, ~ they agree on all samples, o they differ
+const SAME = "?=~o";
 const UNUSED = 63;
 
 // functions
@@ -33,6 +35,10 @@ const getBodies = (reply: Buffer): readonly Buffer[] => {
   for (let i = HEAD; i < reply.length; i += 4 + reply.readUInt32BE(i)) bodies.push(reply.subarray(i + 4, i + 4 + reply.readUInt32BE(i)));
   return bodies;
 };
+
+const isFilled = ({ letters }: Row): boolean => letters !== "" && [...letters].every((x) => x === ACCEPTED);
+
+const getLine = (row: Row): string => `${isFilled(row) ? "F" : row.says === "F" ? "p" : "-"}${row.bodies.length > 0 ? row.same : " "} ${row.says} size ${row.size} moves ${row.moves} seen ${row.seen} bad ${row.bad} laws ${row.shown}/${row.names.length - 1} ${row.letters} ${row.ms.toFixed(1)} ms ${row.names[0]} ${row.bodies[0]?.toString("hex") ?? ""}`;
 
 // side effects
 
@@ -45,6 +51,8 @@ const judge = new WebAssembly.Module(readFileSync(core));
 sendBook(session, book);
 const places = new Map(defs.map(({ name }, i) => [name, i]));
 getTurn(session, getCommand("P", [UNUSED, 0]));
+const writeLine = (line: string): void => (out === undefined ? console.log(line) : appendFileSync(out, `${line}\n`));
+if (out !== undefined) writeFileSync(out, "");
 const rows = readFileSync(list, "utf8").split("\n").filter((line, i) => line !== "" && i % Number(stride) === Number(shard)).map((line): Row => {
   const names = line.split(" ");
   const group = names.map((name) => places.get(name) ?? -1);
@@ -56,16 +64,14 @@ const rows = readFileSync(list, "utf8").split("\n").filter((line, i) => line !==
   group.forEach((place) => getTurn(session, getCommand("S", [place, 0])));
   const bodies = [...getBodies(reply)].reverse();
   const letters = bodies.length === group.length ? getJudged(judge, book, defs, new Map(group.map((place, i) => [place, bodies[i] ?? Buffer.alloc(0)]))) : new Map<number, string>();
-  const own = defs[group[0] ?? 0];
-  return {
-    names, bodies, ms, says: "UFDCBN"[reply[0] ?? 0] ?? "?", bad: reply.readUInt32BE(2), size: reply.readUInt32BE(6), moves: reply.readUInt32BE(10),
-    shown: reply.readUInt32BE(18), seen: reply.readUInt32BE(22), letters: group.map((place) => letters.get(place) ?? "").join(""),
-    same: own !== undefined && bodies[0] !== undefined && book.subarray(own.from, own.to).equals(bodies[0]),
+  const row = {
+    names, bodies, ms, says: "UFDCBN"[reply[1] ?? 0] ?? "?", bad: reply.readUInt32BE(3), size: reply.readUInt32BE(7), moves: reply.readUInt32BE(11),
+    shown: reply.readUInt32BE(19), seen: reply.readUInt32BE(23), letters: group.map((place) => letters.get(place) ?? "").join(""),
+    same: SAME[reply[0] ?? 0] ?? "?",
   };
+  writeLine(getLine(row));
+  return row;
 });
-const isFilled = ({ letters }: Row): boolean => letters !== "" && [...letters].every((x) => x === ACCEPTED);
 const filled = rows.filter(isFilled);
-console.log(`${rows.length} programs: ${filled.filter(({ same }) => same).length} filled with the body of the book, ${filled.filter(({ same }) => !same).length} with another body, ${rows.length - filled.length} not filled; ${rows.filter((row) => !isFilled(row) && row.seen > 0).length} of these have a body whose cases hold`);
-const lines = rows.map((row) => `${isFilled(row) ? (row.same ? "S" : "O") : row.says === "F" ? "p" : "-"} ${row.says} size ${row.size} moves ${row.moves} seen ${row.seen} bad ${row.bad} laws ${row.shown}/${row.names.length - 1} ${row.letters} ${row.ms.toFixed(1)} ms ${row.names[0]} ${row.bodies[0]?.toString("hex") ?? ""}`);
-if (out === undefined) lines.forEach((line) => console.log(line));
-else writeFileSync(out, `${lines.join("\n")}\n`);
+const getCount = (some: readonly Row[], letters: string): number => some.filter(({ same }) => letters.includes(same)).length;
+console.log(`${rows.length} programs: ${filled.length} filled: ${getCount(filled, "=")} convert with that of the book, ${getCount(filled, "~")} agree with it on all samples, ${getCount(filled, "o")} differ, ${getCount(filled, "?")} not known; ${rows.length - filled.length} not filled: ${rows.filter((row) => !isFilled(row) && row.seen > 0).length} of these had a body whose cases hold`);

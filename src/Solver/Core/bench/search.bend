@@ -7,7 +7,7 @@
 #                   proposals its own check refused, the depth, the steps that are left, and the tokens of the body
 #   T from turn     a call of Propose for this hole. The reply: the tokens of the first body, or nothing
 #   G from steps proof law..   a program from its laws, and the proofs of these: steps for each program, proof for each
-#                   law. The reply: what it says, whether that is all, how many programs the core refused, their size,
+#                   law. The reply: how it stands to the program of the book (Same), what it says, whether that is all, how many programs the core refused, their size,
 #                   the moves, the steps that are left, the laws that are shown, the programs that there were, and the
 #                   bodies, each after its number of bytes: the last law first, the program last
 #   P register x    sets a limit of ../search_kit.bend
@@ -18,7 +18,10 @@ import ../../../Book/impl.bend as Bk
 import ../impl.bend as C
 import ../solver_laws.bend as Sl
 import ../proposal.bend as P
+import ../store.bend as S
 import ../search_kit.bend as K
+import ../search_make.bend as M
+import ../search_out.bend as O
 import ../search_book.bend as B
 import ../propose.bend as Pr
 import ../write.bend as Wr
@@ -88,6 +91,96 @@ def Names.at(ns: List<&2, U32>, +ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word
     case Con{i, rest}:
       Con{Def.name(List.get(&2, Bk.Def, ds, U32.to_nat(i))), Names.at(rest, ds)}
 
+# Whether two programs are the same
+# ---------------------------------
+#
+# The program of the book is the body of its def, and the other one, which calls this def where it calls itself, is
+# the body of another def. When the two agree on all arguments, the program of the book does what the other one says,
+# and only one program that ends can do that.
+
+def SAMPLES() -> U32:
+  400
+
+def Name.other(k: List<&2, Word(8n)>, b: U32) -> List<&2, Word(8n)>:
+  Con{Sd.Byte.from_u32(b), k}
+
+def Calls.same(us: List<&2, Bk.Quan>, f: Bk.Term, i: Nat) -> Bk.Term:
+  match us i:
+    case Con{u, rest} 1n++p:
+      Calls.same(rest, Bk.Term.App{u, f, Bk.Term.Var{p}}, p)
+    case _ _:
+      f
+
+def Same.end(+n: Nat, +us: List<&2, Bk.Quan>, T: Bk.Term, f: Bk.Term, g: Bk.Term) -> Bk.Term:
+  Bk.Term.Eql{Calls.same(us, f, n), Calls.same(us, g, n), T}
+
+# for all arguments that the type T has, f and g give the same
+def Same.type(T: Bk.Term, +us: List<&2, Bk.Quan>, f: Bk.Term, g: Bk.Term) -> Bk.Term:
+  match T:
+    case Bk.Term.All{+u, A, B}:
+      Bk.Term.All{u, A, Same.type(B, Con{u, us}, f, g)}
+    case T:
+      Same.end(List.length(&2, Bk.Quan, us), List.reverse(&2, Bk.Quan, us), T, f, g)
+
+# says: 0 not known, 1 they convert, 2 they agree in all samples, and no sample is undecided, 3 they differ
+type Same is Type:
+  Same{q: K.Q, says: U32}
+
+def Same.of(ok: Bool, some: Bool, ws: List<&2, M.Due>) -> U32:
+  match ok some ws:
+    case False{} _ _:
+      3
+    case True{} True{} Nil{}:
+      2
+    case _ _ _:
+      0
+
+def Same.say(q: K.Q, +a: U32, +b: U32, +l: U32, +nat: U32) -> Same:
+  K.On(Same, K.Within(q, 20000, q => K.Q.conv(q, 0, S.Ref.ref(a), S.Ref.ref(b))), q => +one =>
+  K.If(Same, U32.is_eq(one, 1), q,
+    q => Same{q, 1},
+    q => K.Type.of(Same, q, l, q => +t =>
+    M.Cases.on(Same, M.Cases.of(1200n, q, t, 0, SAMPLES(), S.Ref.ref(nat), Nil{}), q => +cs =>
+    M.Dues.on(Same, M.Cases.say(M.Dues.of(cs), q, 20000, 1), q => +ok => +ws =>
+    Same{q, Same.of(ok, Bool.not(List.is_empty(&2, M.Case, cs)), ws)})))))
+
+def Same.told(x: Same, uses: Array<U32>, x2: O.Names, room: U32, top: U32) -> B.Kept & U32:
+  match x:
+    case Same{q, says}:
+      (B.Kept{q, uses, x2, room, top, True{}, B.At.none{}}, says)
+
+def Same.named(r: Pr.Numbers, q: K.Q, uses: Array<U32>, room: U32, top: U32) -> B.Kept & U32:
+  match r:
+    case Pr.Numbers{x, Con{nat, Con{l, Con{b, Con{a, _}}}}}:
+      Same.told(Same.say(B.Q.begin(q, 20000000), a, b, l, nat), uses, x, room, top)
+    case Pr.Numbers{x, _}:
+      (B.Kept{q, uses, x, room, top, True{}, B.At.none{}}, 0)
+
+def Same.kept(kept: B.Kept, ks: List<&2, List<&2, Word(8n)>>) -> B.Kept & U32:
+  match kept:
+    case B.Kept{q, uses, x, room, top, _, _}:
+      Same.named(Pr.Numbers.of(ks, Pr.Numbers{x, Nil{}}), q, uses, room, top)
+
+def Same.drop(r: B.Kept & U32, a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, c: List<&2, Word(8n)>) -> B.Kept & U32:
+  (kept, says) = r
+  (B.Kept.open(B.Kept.drop(B.Kept.drop(kept, a), b), c), says)
+
+# whether v is the program d of the book. d is a hole, and stays one
+def Same.body(kept: B.Kept, d: Maybe<&2, Bk.Def>, v: Maybe<&2, Bk.Term>) -> B.Kept & U32:
+  match d v:
+    case Some{Bk.Def{+k, +T, w, _}} Some{v}:
+      +b = Name.other(k, 39)
+      +l = Name.other(k, 34)
+      Same.drop(
+        Same.kept(
+          B.Kept.put(
+            B.Kept.put(B.Kept.body(kept, k, w), Bk.Def{b, T, v, False{}}, False{}),
+            Bk.Def{l, Same.type(T, Nil{}, Bk.Term.Ref{k}, Bk.Term.Ref{b}), Bk.Term.Ref{l}, True{}}, True{}),
+          [k, b, l, Pr.NAT()]),
+        l, b, k)
+    case _ _:
+      (kept, 0)
+
 # each body after the number of its bytes
 def Choices.bytes(cs: List<&2, Sl.Choice>) -> List<&2, Word(8n)>:
   match cs:
@@ -105,17 +198,23 @@ def Choices.or(cs: List<&2, Sl.Choice>, v: Maybe<&2, Bk.Term>) -> List<&2, Sl.Ch
       cs
 
 # the bodies, the last law first and the program last, after what the search told
-def Group.back(x: Pr.Group, ds: List<&2, Bk.Def>) -> Back:
-  match x:
-    case Pr.Group{Pr.Tell{kept, v, says, bad, tries, size, left}, cs, shown, seen, done}:
+def Group.same(r: B.Kept & U32, v: Maybe<&2, Bk.Term>, says: U32, bad: U32, tries: U32, size: U32, left: U32, cs: List<&2, Sl.Choice>, shown: U32, seen: U32, done: Bool, ds: List<&2, Bk.Def>) -> Back:
+  match r:
+    case (kept, same):
       Back{
-        Con{Sd.Byte.from_u32(says), Con{Sd.Byte.from_u32(Bool.pick(U32, done, 1, 0)), C.Bytes.four(bad, C.Bytes.four(size, C.Bytes.four(tries, C.Bytes.four(left, C.Bytes.four(shown, C.Bytes.four(seen, Choices.bytes(Choices.or(cs, v))))))))}},
+        Con{Sd.Byte.from_u32(same), Con{Sd.Byte.from_u32(says), Con{Sd.Byte.from_u32(Bool.pick(U32, done, 1, 0)), C.Bytes.four(bad, C.Bytes.four(size, C.Bytes.four(tries, C.Bytes.four(left, C.Bytes.four(shown, C.Bytes.four(seen, Choices.bytes(Choices.or(cs, v))))))))}}},
         Host.book{ds, kept}}
+
+def Group.back(x: Pr.Group, d: Maybe<&2, Bk.Def>, ds: List<&2, Bk.Def>) -> Back:
+  match x:
+    case Pr.Group{Pr.Tell{kept, +v, says, bad, tries, size, left}, cs, shown, seen, done}:
+      Group.same(Same.body(kept, d, v), v, says, bad, tries, size, left, cs, shown, seen, done, ds)
 
 def Host.group(ns: List<&2, U32>, +ds: List<&2, Bk.Def>, kept: B.Kept) -> Back:
   match ns:
     case Con{k, Con{steps, Con{proof, ls}}}:
-      Group.back(Pr.Group.of(kept, Def.name(List.get(&2, Bk.Def, ds, U32.to_nat(k))), Names.at(ls, ds), steps, proof), ds)
+      +d: Maybe<&2, Bk.Def> = List.get(&2, Bk.Def, ds, U32.to_nat(k))
+      Group.back(Pr.Group.of(kept, Def.name(d), Names.at(ls, ds), steps, proof), d, ds)
     case _:
       Back{Nil{}, Host.book{ds, kept}}
 

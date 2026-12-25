@@ -237,45 +237,15 @@ def Laws.refs(ls: List<&2, U32>, q: K.Q, +ks: List<&2, U32>) -> G.Terms:
       G.Terms.on(G.Terms, Refs(256n, q, t, ks), q => +ks =>
       Laws.refs(rest, q, ks)))
 
-type Def is Type:
-  Def{q: K.Q, i: U32, t: U32, v: U32}
-
-def Def.on(-R: Type, x: Def, k: K.Q -> U32 -> U32 -> U32 -> R) -> R:
-  match x:
-    case Def{q, i, t, v}:
-      k(q, i, t, v)
-
-def Def.found(r: C.Found, m: Array<U32>) -> Def:
-  match r:
-    case C.Found{s, S.Def{i, t, v, _}}:
-      Def{K.Q{s, m}, i, t, v}
-
-def Def.of(q: K.Q, k: U32) -> Def:
-  match q:
-    case K.Q{s, m}:
-      Def.found(C.Def.of(s, k), m)
-
-# those of ks that a program of the place i may call: they stand before it, have a body, and are no types
-def Calls.of(ks: List<&2, U32>, q: K.Q, +i: U32) -> G.Terms:
-  match ks:
-    case Nil{}:
-      G.Terms{q, Nil{}}
-    case Con{+k, rest}:
-      G.Terms.on(G.Terms, Calls.of(rest, q, i), q => +more =>
-      Def.on(G.Terms, Def.of(q, k), q => +j => +t => +v =>
-      Lw.Under.on(G.Terms, Lw.Under.of(64n, q, t, 0), q => +c => _ =>
-      +ok = Bool.and(Bool.and(U32.is_lt(j, i), Bool.not(U32.is_zero(v))), Bool.not(Bool.or(S.Ref.is(c, S.K.TYP()), S.Ref.is(c, S.K.EQL()))))
-      G.Terms{q, Bool.pick(List<&2, U32>, ok, Con{k, more}, more)})))
-
 # the type Nat, or 0
 def Q.nat(q: K.Q, +k: U32) -> K.Q & U32:
-  Def.on(K.Q & U32, Def.of(q, k), q => _ => _ => +v =>
+  M.Def.on(K.Q & U32, M.Def.of(q, k), q => _ => _ => +v =>
   (q, Bool.pick(U32, U32.is_zero(v), 0, S.Ref.ref(k))))
 
 def Prog.hole(q: K.Q, uses: Array<U32>, +k: U32, +ls: List<&2, U32>, +nat: U32, +skip: U32) -> Pg.Found:
-  Def.on(Pg.Found, Def.of(q, k), q => +i => +t => _ =>
+  M.Def.on(Pg.Found, M.Def.of(q, k), q => +i => +t => _ =>
   G.Terms.on(Pg.Found, Laws.refs(ls, q, Nil{}), q => +ks =>
-  G.Terms.on(Pg.Found, Calls.of(ks, q, i), q => +calls =>
+  G.Terms.on(Pg.Found, M.Calls.of(ks, q, i), q => +calls =>
   K.On(Pg.Found, Q.nat(q, nat), q => +nat =>
   K.On(Pg.Found, K.Q.get(q, K.Reg.free()), q => +base =>
   Pg.Prog.of(q, uses, k, i, t, base, ls, calls, nat, skip))))))
