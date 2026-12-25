@@ -296,10 +296,8 @@ def den (B : Expr) (xs : Array Expr) : _root_.Term → MetaM Expr
   | .Lab k => pure (mkApp2 (mkConst ``Sound.mk) B (toExpr (_root_.Term.Lab k)))
   | .Enu ks => pure (mkApp2 (mkConst ``Sound.mk) B (toExpr (_root_.Term.Enu ks)))
   | t => do
-    let l ← mkListLit (← mkAppM ``Sound.Qt #[B]) xs.toList
-    let o ← withLocalDeclD `x (← mkAppM ``Sound.Qt #[B]) fun x => do mkLambdaFVars #[x] (mkApp2 (mkConst ``Sound.out) B x)
-    let e ← mkAppM ``Sound.env #[← mkAppM ``List.map #[o, l]]
-    return mkApp2 (mkConst ``Sound.mk) B (← mkAppM ``_root_.Term.sub #[e, toExpr t])
+    let l ← mkListLit (mkApp (mkConst ``Sound.Qt) B) xs.toList
+    return mkApp3 (mkConst ``Sound.den) B l (toExpr t)
 
 initialize ext : SimpExtension ← registerSimpAttr `bend "unfoldings of the Bend theory's defs on constructors"
 
