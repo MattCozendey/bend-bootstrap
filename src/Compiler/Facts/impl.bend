@@ -4,6 +4,7 @@ import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../../Solver/Core/impl.bend as So
 import ../../Solver/Core/laws.bend as La
+import ../../Solver/Core/write.bend as Wr
 import ../Names/impl.bend as Nm
 
 # Facts
@@ -359,118 +360,6 @@ def Defs.back(rs: List<&2, Bk.Def>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
 def Used.book(T: Bk.Term, out: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   Defs.back(out, Start.defs(T))
 
-# Writer
-# ------
-#
-# The bytes of a book, which Bk.Book.read reads back. Each def here gives the bytes of a part,
-# and then the bytes r.
-
-def Tag.put(n: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Con{Sd.Byte.from_u32(n), Con{Sd.Byte.from_u32(0), r}}
-
-def Quan.put(q: Bk.Quan, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match q:
-    case Bk.Quan.Q0{}:
-      Tag.put(0, r)
-    case Bk.Quan.Q1{}:
-      Tag.put(1, r)
-    case Bk.Quan.Q2{}:
-      Tag.put(2, r)
-
-def Nat.succs(n: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match n:
-    case 0n:
-      r
-    case 1n+p:
-      Nat.succs(p, Tag.put(4, r))
-
-def Nat.put(n: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Tag.put(3, Nat.succs(n, r))
-
-# the bytes of k, the last one first
-def Name.bytes(k: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match k:
-    case Nil{}:
-      r
-    case Con{b, rest}:
-      Name.bytes(rest, Con{Sd.Byte.from_u32(6), Con{b, r}})
-
-def Name.put(k: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Tag.put(5, Name.bytes(k, r))
-
-def Names.cons(ks: List<&2, List<&2, Word(8n)>>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match ks:
-    case Nil{}:
-      r
-    case Con{k, rest}:
-      Names.cons(rest, Name.put(k, Tag.put(8, r)))
-
-def Names.put(ks: List<&2, List<&2, Word(8n)>>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Tag.put(7, Names.cons(ks, r))
-
-def Term.put(t: Bk.Term, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match t:
-    case Bk.Term.Var{i}:
-      Nat.put(i, Tag.put(14, r))
-    case Bk.Term.Ref{k}:
-      Name.put(k, Tag.put(15, r))
-    case Bk.Term.Ann{x, T}:
-      Term.put(x, Term.put(T, Tag.put(16, r)))
-    case Bk.Term.Let{q, v, f}:
-      Quan.put(q, Term.put(v, Term.put(f, Tag.put(17, r))))
-    case Bk.Term.Typ{q}:
-      Term.put(q, Tag.put(18, r))
-    case Bk.Term.Min{a, b}:
-      Term.put(a, Term.put(b, Tag.put(19, r)))
-    case Bk.Term.All{q, A, B}:
-      Quan.put(q, Term.put(A, Term.put(B, Tag.put(20, r))))
-    case Bk.Term.Lam{q, f}:
-      Quan.put(q, Term.put(f, Tag.put(21, r)))
-    case Bk.Term.App{q, f, x}:
-      Quan.put(q, Term.put(f, Term.put(x, Tag.put(22, r))))
-    case Bk.Term.Sig{q, A, B}:
-      Quan.put(q, Term.put(A, Term.put(B, Tag.put(23, r))))
-    case Bk.Term.Tup{q, a, b}:
-      Quan.put(q, Term.put(a, Term.put(b, Tag.put(24, r))))
-    case Bk.Term.Prj{h}:
-      Term.put(h, Tag.put(25, r))
-    case Bk.Term.Enu{ks}:
-      Names.put(ks, Tag.put(26, r))
-    case Bk.Term.Lab{k}:
-      Name.put(k, Tag.put(27, r))
-    case Bk.Term.Mat{k, h, m}:
-      Name.put(k, Term.put(h, Term.put(m, Tag.put(28, r))))
-    case Bk.Term.Efq{}:
-      Tag.put(29, r)
-    case Bk.Term.Eql{a, b, T}:
-      Term.put(a, Term.put(b, Term.put(T, Tag.put(30, r))))
-    case Bk.Term.Rfl{}:
-      Tag.put(31, r)
-    case Bk.Term.Rwt{e, P, f}:
-      Term.put(e, Term.put(P, Term.put(f, Tag.put(32, r))))
-
-def Bool.put(b: Bool, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match b:
-    case False{}:
-      Tag.put(9, r)
-    case True{}:
-      Tag.put(10, r)
-
-def Def.put(d: Bk.Def, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match d:
-    case Bk.Def{k, T, v, o}:
-      Name.put(k, Term.put(T, Term.put(v, Bool.put(o, Tag.put(13, r)))))
-
-def Defs.cons(ds: List<&2, Bk.Def>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match ds:
-    case Nil{}:
-      r
-    case Con{d, rest}:
-      Defs.cons(rest, Def.put(d, Tag.put(12, r)))
-
-def Book.write(ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
-  Tag.put(11, Defs.cons(ds, Nil{}))
-
 # The question
 # ------------
 
@@ -505,7 +394,7 @@ def Defs.are_found(k: U32, +ds: List<&2, Bk.Def>) -> Bool:
   +n = List.length(&2, Bk.Def, ds)
   # the question has the count as a U32
   Bool.and(Nat.is_eq(U32.to_nat(U32.from_nat(n)), n),
-    Marks.are_found(n, List.drop(&2, Word(8n), Book.ask(k, Book.write(ds), U32.from_nat(n)), 12n)))
+    Marks.are_found(n, List.drop(&2, Word(8n), Book.ask(k, Wr.Write.book(ds), U32.from_nat(n)), 12n)))
 
 # Facts
 # -----

@@ -2,8 +2,7 @@
 # ================================
 #
 # The answer True for the defs of t: main has a def, the walk from it came to its end, and the
-# book that the solver got is typed and live, with each name once. The law of the solver
-# (Law.Book of src/Solver/Core/laws.bend) is an argument.
+# book that the solver got is typed and live, with each name once.
 
 import Base
 import ../../Book/impl.bend as Bk
@@ -33,28 +32,28 @@ type Used<-t: Nm.Trie<Bk.Def>, -n: Nat> is Type:
     good: Good(F.Used.book(T, out))}
 
 def walk.good(w: F.Walk, +k: U32, +n: Nat, +t: Nm.Trie<Bk.Def>, +j: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
-  em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, ew: {F.Used.walk(n, t) == w : F.Walk}, h: {F.Walk.is_found(k, T, w) == True{} : Bool}, book: La.Law.Book()) -> Used<t, n>:
+  em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, ew: {F.Used.walk(n, t) == w : F.Walk}, h: {F.Walk.is_found(k, T, w) == True{} : Bool}) -> Used<t, n>:
   match w:
     case F.Walk{+seen, +out, +more, True{}}:
-      Used{j, T, v, o, seen, out, more, em, ew, As.found.good(F.Used.book(T, out), k, h, book)}
+      Used{j, T, v, o, seen, out, more, em, ew, As.found.good(F.Used.book(T, out), k, h)}
     case F.Walk{_, _, _, False{}}:
       K.ff(Used<t, n>, h)
 
-def main.good(m: Maybe<&2, Bk.Def>, +k: U32, +n: Nat, +t: Nm.Trie<Bk.Def>, em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t) == m : Maybe<&2, Bk.Def>}, en: {F.Walk.room() == n : Nat}, h: {F.Main.is_found(k, m, t) == True{} : Bool}, book: La.Law.Book()) -> Used<t, n>:
+def main.good(m: Maybe<&2, Bk.Def>, +k: U32, +n: Nat, +t: Nm.Trie<Bk.Def>, em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t) == m : Maybe<&2, Bk.Def>}, en: {F.Walk.room() == n : Nat}, h: {F.Main.is_found(k, m, t) == True{} : Bool}) -> Used<t, n>:
   match m:
     case None{}:
       K.ff(Used<t, n>, h)
     case Some{Bk.Def{+j, +T, +v, +o}}:
       walk.good(F.Used.walk(n, t), k, n, t, j, T, v, o, em, {==},
-        (%en : {F.Walk.is_found(k, T, F.Used.walk(_, t)) == True{} : Bool}; h : {F.Walk.is_found(k, T, F.Used.walk(n, t)) == True{} : Bool}), book)
+        (%en : {F.Walk.is_found(k, T, F.Used.walk(_, t)) == True{} : Bool}; h : {F.Walk.is_found(k, T, F.Used.walk(n, t)) == True{} : Bool}))
 
-def if.good(k: Nat, +t: Nm.Trie<Bk.Def>, +n: Nat, en: {F.Walk.room() == n : Nat}, h: {F.Found.if(k, u => t) == True{} : Bool}, book: La.Law.Book()) -> Used<t, n>:
+def if.good(k: Nat, +t: Nm.Trie<Bk.Def>, +n: Nat, en: {F.Walk.room() == n : Nat}, h: {F.Found.if(k, u => t) == True{} : Bool}) -> Used<t, n>:
   match k:
     case 0n:
       K.ff(Used<t, n>, h)
     case 1n++p:
-      main.good(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t), U32.from_nat(1n+p), n, t, {==}, en, h, book)
+      main.good(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t), U32.from_nat(1n+p), n, t, {==}, en, h)
 
 # FACT: when our solver finds the defs of t, the book that main uses is typed and live
-def found.good(+t: Nm.Trie<Bk.Def>, +n: Nat, en: {F.Walk.room() == n : Nat}, h: {F.Trie.found(t) == True{} : Bool}, book: La.Law.Book()) -> Used<t, n>:
-  if.good(F.Trie.steps(t), t, n, en, h, book)
+def found.good(+t: Nm.Trie<Bk.Def>, +n: Nat, en: {F.Walk.room() == n : Nat}, h: {F.Trie.found(t) == True{} : Bool}) -> Used<t, n>:
+  if.good(F.Trie.steps(t), t, n, en, h)
