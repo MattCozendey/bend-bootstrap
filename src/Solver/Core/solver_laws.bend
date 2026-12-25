@@ -33,7 +33,9 @@ import ./write.bend as W
 #   Law.Hints     an unknown comes with a hint, and each hint is true: a partial result with the exact goals that
 #                 are left, a fix of the book, or bodies that are ruled out with all worlds that agree on them
 #   Law.Once      what is found or refuted once costs no fuel again, and an unknown stays as useful as it was
-#   Law.Costs     when the fuel ended, the page says how much more brings an answer or another hint
+#   Law.Costs     when the fuel ended, the page says the exact price of what comes next: no more than one unit for each
+#                 def that the question rests on. Whoever pays it hears no more that the fuel ended, and what is
+#                 paid in part counts
 #   Law.Adds      a search goes on where it stopped: fuel in two parts does what the same fuel does at once
 #   Law.Keeps     a found costs no fuel again after changes of defs that it does not rest on
 #
@@ -1001,20 +1003,22 @@ def Law.Once(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, 
               n
             )>>
 
-def Hint.Ends(h: Hint) -> Type:
-  match h:
-    case Hint.fuel{_, _}:
-      Empty
-    case _:
-      Unit
+# no more than one unit for each def that the question rests on: ks holds the defs that it asks for, and all that they
+# name
+def Fair(+i: S.Instance, +q: S.Question, +units: U32) -> Type:
+  @ks: List<&2, List<&2, Word(8n)>> -> Holds(i, q, ks) ->
+    {Nat.is_le(U32.to_nat(units), List.length(&2, Bk.Def, D.Defs.keep(Old.Instance.book(i), ks))) == True{} : Bool}
 
-# When the fuel ended, the page says what is still to be paid: whoever asks the one question with so much fuel gets an
-# answer, or a hint that is not that the fuel ended
+# When the fuel ended, the page says what is still to be paid, and that is the exact price: whoever asks the one question
+# with so much fuel hears no more that the fuel ended, so then there is an answer (Law.Answers) or another hint
+# (Law.Hints). With less fuel, the price is less by what was paid
 def Law.Costs(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
-  @k: List<&2, Word(8n)> -> @units: U32 -> Said.Then(s, rows, News.cost{k, units}, i => q => _ => c =>
-    First(s, c, q, units, page => Either<
-      Sigma<Contract.Verdict, v => Sigma<Sure(v), _ => Contract.Solver.Gives(D.domain(), s, page, 0n, v)>>,
-      Sigma<Hint, h => Sigma<Hint.Ends(h), _ => Hinted(s, rows, page, 0n, h)>>>))
+  @k: List<&2, Word(8n)> -> @units: U32 -> Said.Then(s, rows, News.cost{k, units}, i => q => _ => c => Sigma<
+    Fair(i, q, units),
+    _ => Sigma<
+      First(s, c, q, units, page => @j: List<&2, Word(8n)> -> @more: U32 -> Hinted(s, rows, page, 0n, Hint.fuel{j, more}) -> Empty),
+      _ => @paid: U32 -> @left: U32 -> {U32.is_zero(left) == False{} : Bool} -> {U32.to_nat(units) == Nat.add(U32.to_nat(paid), U32.to_nat(left)) : Nat} ->
+        First(s, c, q, paid, page => Hinted(s, rows, page, 0n, Hint.fuel{k, left}))>>)
 
 def Adds.Of(
   s: Solver(),
