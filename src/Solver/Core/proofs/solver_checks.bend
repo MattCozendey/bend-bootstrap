@@ -18,6 +18,7 @@ import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../rest.bend as Y
+import ../shelf.bend as Sh
 import ./solver_closed.bend as Cl
 import ./solver_check.bend as Ck
 import ./solver_every.bend as E
@@ -217,14 +218,14 @@ def question_in(q: S.Question, +ks: Names(), +js: Names(), +names: Names(), +all
       h
 
 # each name of all that a def has is in js
-def cover_asked(xs: Names(), +all: Names(), +ds: Defs(), +js: Names(), +hx: O.In(xs, all), +hj: O.In(Pt.C(ds, all), js)) -> {R.Cover(xs, js, Sl.Defs.names(ds)) == True{} : Bool}:
+def cover_asked(xs: Names(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +all: Names(), +js: Names(), +hx: O.In(xs, all), +hj: O.In(Pt.C(x, all), js)) -> {R.Cover(xs, js, Sl.Defs.names(ds)) == True{} : Bool}:
   match xs:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
       K.and.i(R.Cover.one(k, js, Sl.Defs.names(ds)), R.Cover(rest, js, Sl.Defs.names(ds)),
-        R.cover_if(Th.Names.has(Sl.Defs.names(ds), k), k, js, Sl.Defs.names(ds), {==}, y => O.has_in(Pt.C(ds, all), js, k, hj, Pt.asked(ds, all, k, K.and.l(Th.Names.has(all, k), Th.Names.within(rest, all), hx), y))),
-        cover_asked(rest, all, ds, js, K.and.r(Th.Names.has(all, k), Th.Names.within(rest, all), hx), hj))
+        R.cover_if(Th.Names.has(Sl.Defs.names(ds), k), k, js, Sl.Defs.names(ds), {==}, y => O.has_in(Pt.C(x, all), js, k, hj, Pt.asked(x, ds, sf, all, k, K.and.l(Th.Names.has(all, k), Th.Names.within(rest, all), hx), y))),
+        cover_asked(rest, x, ds, sf, all, js, K.and.r(Th.Names.has(all, k), Th.Names.within(rest, all), hx), hj))
 
 # the names that no def has bring no hole in
 def outer_shut(xs: Defs(), +ds: Defs(), +names: Nm.Trie<Bool>, +r: Names(), +open: Names(), h: O.Marked(xs, names), +no: {Shuts(xs, r, open) == True{} : Bool}) -> {Shuts(xs, O.Defs.out(ds, names, r), open) == True{} : Bool}:
@@ -237,45 +238,41 @@ def outer_shut(xs: Defs(), +ds: Defs(), +names: Nm.Trie<Bool>, +r: Names(), +ope
         (%Equal.sym(Bool, Th.Names.has(O.Defs.out(ds, names, r), k), Th.Names.has(r, k), O.defs_same(ds, names, r, k, a)) : {Bool.not(Bool.and(_, Th.Names.has(open, k))) == True{} : Bool}; K.and.l(x, Shuts(rest, r, open), no)),
         outer_shut(rest, ds, names, r, open, b, K.and.r(x, Shuts(rest, r, open), no)))
 
-# the names of the part that the solver takes for the names asked, in the world w
-def Resting(+i: S.Instance, +w: Terms(), +asked: Names()) -> Names():
-  Pt.C(D.Instance.fill(i, w), asked)
-
 # js for the names all, in the world w
-def Js(+i: S.Instance, +w: Terms(), all: Names()) -> Names():
-  H.Outer(i, w, Resting(i, w, all))
+def Js(+i: S.Instance, +w: Terms(), x: Sh.Shelf, all: Names()) -> Names():
+  H.Outer(i, w, Pt.C(x, all))
 
 # What Law.Checks wants of js, when no def of the part is a hole
-type More<-i: S.Instance, -w: Terms(), -q: S.Question, -ks: Names(), -all: Names()> is Data:
+type More<-i: S.Instance, -w: Terms(), -x: Sh.Shelf, -q: S.Question, -ks: Names(), -all: Names()> is Data:
   More{
-    more: {Th.Names.within(ks, Js(i, w, all)) == True{} : Bool},
-    closed: {Sl.Defs.within(D.Defs.keep(Old.Instance.book(i), Js(i, w, all)), Js(i, w, all)) == True{} : Bool},
-    same: {H.Kept(i, w, Resting(i, w, all)) == D.Defs.keep(Old.Instance.book(i), Js(i, w, all)) : Defs()}}
+    more: {Th.Names.within(ks, Js(i, w, x, all)) == True{} : Bool},
+    closed: {Sl.Defs.within(D.Defs.keep(Old.Instance.book(i), Js(i, w, x, all)), Js(i, w, x, all)) == True{} : Bool},
+    same: {H.Kept(i, w, Pt.C(x, all)) == D.Defs.keep(Old.Instance.book(i), Js(i, w, x, all)) : Defs()}}
 
-def rest_closed(+book: Defs(), +open: Names(), +w: Terms(), +all: Names()) -> {H.Closed(S.Instance{book, open}, w, Resting(S.Instance{book, open}, w, all)) == True{} : Bool}:
-  %H.fill_names(book, open, w) : {Cl.Defs.closed(H.Kept(S.Instance{book, open}, w, Resting(S.Instance{book, open}, w, all)), V.Marks.of(Resting(S.Instance{book, open}, w, all)), V.Names.of(_)) == True{} : Bool}
-  Pt.closed(D.Defs.fill(book, open, w), all)
+def rest_closed(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +all: Names()) -> {H.Closed(S.Instance{book, open}, w, Pt.C(x, all)) == True{} : Bool}:
+  %H.fill_names(book, open, w) : {Cl.Defs.closed(H.Kept(S.Instance{book, open}, w, Pt.C(x, all)), V.Marks.of(Pt.C(x, all)), V.Names.of(_)) == True{} : Bool}
+  Pt.closed(x, D.Defs.fill(book, open, w), sf, all)
 
-def js_same(+book: Defs(), +open: Names(), +w: Terms(), +all: Names(), +no: {Shuts(book, Resting(S.Instance{book, open}, w, all), open) == True{} : Bool}) -> {H.Kept(S.Instance{book, open}, w, Resting(S.Instance{book, open}, w, all)) == D.Defs.keep(book, Js(S.Instance{book, open}, w, all)) : Defs()}:
-  +r = Resting(S.Instance{book, open}, w, all)
-  Equal.trans(Defs(), H.Kept(S.Instance{book, open}, w, r), H.Kept(S.Instance{book, open}, w, Js(S.Instance{book, open}, w, all)), D.Defs.keep(book, Js(S.Instance{book, open}, w, all)), H.outer_keep(S.Instance{book, open}, w, r),
-    fill_same(book, open, w, Js(S.Instance{book, open}, w, all), outer_shut(book, H.Kept(S.Instance{book, open}, w, r), H.Known(book), r, open, H.marked_all(book, H.Known(book), book, {==}, O.in_self(Sl.Defs.names(book))), no)))
+def js_same(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +all: Names(), +no: {Shuts(book, Pt.C(x, all), open) == True{} : Bool}) -> {H.Kept(S.Instance{book, open}, w, Pt.C(x, all)) == D.Defs.keep(book, Js(S.Instance{book, open}, w, x, all)) : Defs()}:
+  +r = Pt.C(x, all)
+  Equal.trans(Defs(), H.Kept(S.Instance{book, open}, w, r), H.Kept(S.Instance{book, open}, w, Js(S.Instance{book, open}, w, x, all)), D.Defs.keep(book, Js(S.Instance{book, open}, w, x, all)), H.outer_keep(S.Instance{book, open}, w, r),
+    fill_same(book, open, w, Js(S.Instance{book, open}, w, x, all), outer_shut(book, H.Kept(S.Instance{book, open}, w, r), H.Known(book), r, open, H.marked_all(book, H.Known(book), book, {==}, O.in_self(Sl.Defs.names(book))), no)))
 
-def js_within(+book: Defs(), +open: Names(), +w: Terms(), +all: Names(), +no: {Shuts(book, Resting(S.Instance{book, open}, w, all), open) == True{} : Bool}) -> {Sl.Defs.within(D.Defs.keep(book, Js(S.Instance{book, open}, w, all)), Js(S.Instance{book, open}, w, all)) == True{} : Bool}:
-  %js_same(book, open, w, all, no) : {Sl.Defs.within(_, Js(S.Instance{book, open}, w, all)) == True{} : Bool}
-  H.outer_within(S.Instance{book, open}, w, Resting(S.Instance{book, open}, w, all), rest_closed(book, open, w, all))
+def js_within(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +all: Names(), +no: {Shuts(book, Pt.C(x, all), open) == True{} : Bool}) -> {Sl.Defs.within(D.Defs.keep(book, Js(S.Instance{book, open}, w, x, all)), Js(S.Instance{book, open}, w, x, all)) == True{} : Bool}:
+  %js_same(book, open, w, x, sf, all, no) : {Sl.Defs.within(_, Js(S.Instance{book, open}, w, x, all)) == True{} : Bool}
+  H.outer_within(S.Instance{book, open}, w, Pt.C(x, all), rest_closed(book, open, w, x, sf, all))
 
-def js_cover(+book: Defs(), +open: Names(), +w: Terms(), +all: Names()) -> {R.Cover(all, Js(S.Instance{book, open}, w, all), Sl.Defs.names(book)) == True{} : Bool}:
-  %H.fill_names(book, open, w) : {R.Cover(all, Js(S.Instance{book, open}, w, all), _) == True{} : Bool}
-  cover_asked(all, all, D.Defs.fill(book, open, w), Js(S.Instance{book, open}, w, all), O.in_self(all),
-    O.defs_tail(H.Kept(S.Instance{book, open}, w, Resting(S.Instance{book, open}, w, all)), H.Known(book), Resting(S.Instance{book, open}, w, all), Js(S.Instance{book, open}, w, all), O.in_self(Js(S.Instance{book, open}, w, all))))
+def js_cover(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +all: Names()) -> {R.Cover(all, Js(S.Instance{book, open}, w, x, all), Sl.Defs.names(book)) == True{} : Bool}:
+  %H.fill_names(book, open, w) : {R.Cover(all, Js(S.Instance{book, open}, w, x, all), _) == True{} : Bool}
+  cover_asked(all, x, D.Defs.fill(book, open, w), sf, all, Js(S.Instance{book, open}, w, x, all), O.in_self(all),
+    O.defs_tail(H.Kept(S.Instance{book, open}, w, Pt.C(x, all)), H.Known(book), Pt.C(x, all), Js(S.Instance{book, open}, w, x, all), O.in_self(Js(S.Instance{book, open}, w, x, all))))
 
-# one run can serve many questions: js holds the least part ks of each question whose names are in all
-def more_in(+book: Defs(), +open: Names(), +w: Terms(), +q: S.Question, +ks: Names(), +all: Names(), +kn: {Asked.known(q, Sl.Defs.names(book)) == True{} : Bool}, +hq: {Sl.Question.within(q, ks) == True{} : Bool},
-  least: @js: Names() -> Sl.Holds(S.Instance{book, open}, q, js) -> {Th.Names.within(ks, js) == True{} : Bool}, +ha: O.In(Question.names(q), all), +no: {Shuts(book, Resting(S.Instance{book, open}, w, all), open) == True{} : Bool}) ->
-  More<S.Instance{book, open}, w, q, ks, all>:
-  +wi = js_within(book, open, w, all, no)
-  More{least(Js(S.Instance{book, open}, w, all), Tuple{question_in(q, ks, Js(S.Instance{book, open}, w, all), Sl.Defs.names(book), all, hq, kn, ha, js_cover(book, open, w, all)), wi}), wi, js_same(book, open, w, all, no)}
+# one run can serve many questions: js holds the least part ks of each question whose names it covers
+def more_in(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +q: S.Question, +ks: Names(), +all: Names(), +kn: {Asked.known(q, Sl.Defs.names(book)) == True{} : Bool}, +hq: {Sl.Question.within(q, ks) == True{} : Bool},
+  least: @js: Names() -> Sl.Holds(S.Instance{book, open}, q, js) -> {Th.Names.within(ks, js) == True{} : Bool}, +cv: {R.Cover(Question.names(q), Js(S.Instance{book, open}, w, x, all), Sl.Defs.names(book)) == True{} : Bool}, +no: {Shuts(book, Pt.C(x, all), open) == True{} : Bool}) ->
+  More<S.Instance{book, open}, w, x, q, ks, all>:
+  +wi = js_within(book, open, w, x, sf, all, no)
+  More{least(Js(S.Instance{book, open}, w, x, all), Tuple{question_in(q, ks, Js(S.Instance{book, open}, w, x, all), Sl.Defs.names(book), Question.names(q), hq, kn, O.in_self(Question.names(q)), cv), wi}), wi, js_same(book, open, w, x, sf, all, no)}
 
 # The solver's part of a question is in each closed list of the law
 # ------------------------------------------------------------------
@@ -324,9 +321,9 @@ def question_names(q: S.Question, +ks: Names(), h: {Sl.Question.within(q, ks) ==
     case S.Question{asked, Contract.Break{}}:
       K.ff(O.In(Asked.names(asked), ks), h)
 
-def own_in(+book: Defs(), +open: Names(), +w: Terms(), +q: S.Question, +ks: Names(), +hq: {Sl.Question.within(q, ks) == True{} : Bool}, +hc: {Sl.Defs.within(D.Defs.keep(book, ks), ks) == True{} : Bool}, +ap: {Sl.Names.apart(ks, open) == True{} : Bool}) ->
-  O.In(Resting(S.Instance{book, open}, w, Question.names(q)), ks):
-  Re.in_two(Resting(S.Instance{book, open}, w, Question.names(q)), R.Of(D.Defs.fill(book, open, w), Question.names(q)), ks, Pt.less(D.Defs.fill(book, open, w), Question.names(q)), R.names_least(D.Defs.fill(book, open, w), Question.names(q), ks, question_names(q, ks, hq), fill_closed(book, open, w, ks, ap, hc)))
+def own_in(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +q: S.Question, +ks: Names(), +hq: {Sl.Question.within(q, ks) == True{} : Bool}, +hc: {Sl.Defs.within(D.Defs.keep(book, ks), ks) == True{} : Bool}, +ap: {Sl.Names.apart(ks, open) == True{} : Bool}) ->
+  O.In(Pt.C(x, Question.names(q)), ks):
+  Re.in_two(Pt.C(x, Question.names(q)), R.Of(D.Defs.fill(book, open, w), Question.names(q)), ks, Pt.less(x, D.Defs.fill(book, open, w), sf, Question.names(q)), R.names_least(D.Defs.fill(book, open, w), Question.names(q), ks, question_names(q, ks, hq), fill_closed(book, open, w, ks, ap, hc)))
 
 def shuts_less(xs: Defs(), +r: Names(), +ks: Names(), +open: Names(), +h: O.In(r, ks), +ap: {Sl.Names.apart(ks, open) == True{} : Bool}) -> {Shuts(xs, r, open) == True{} : Bool}:
   match xs:
@@ -336,9 +333,9 @@ def shuts_less(xs: Defs(), +r: Names(), +ks: Names(), +open: Names(), +h: O.In(r
       K.and.i(Bool.not(Bool.and(Th.Names.has(r, k), Th.Names.has(open, k))), Shuts(rest, r, open), shut_if(Th.Names.has(r, k), k, open, y => apart_no(ks, open, k, ap, O.has_in(r, ks, k, h, y))), shuts_less(rest, r, ks, open, h, ap))
 
 # so it has no hole when the one of the law has none
-def own_shut(+book: Defs(), +open: Names(), +w: Terms(), +q: S.Question, +ks: Names(), +hq: {Sl.Question.within(q, ks) == True{} : Bool}, +hc: {Sl.Defs.within(D.Defs.keep(book, ks), ks) == True{} : Bool}, +ap: {Sl.Names.apart(ks, open) == True{} : Bool}) ->
-  {Shuts(book, Resting(S.Instance{book, open}, w, Question.names(q)), open) == True{} : Bool}:
-  shuts_less(book, Resting(S.Instance{book, open}, w, Question.names(q)), ks, open, own_in(book, open, w, q, ks, hq, hc, ap), ap)
+def own_shut(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +q: S.Question, +ks: Names(), +hq: {Sl.Question.within(q, ks) == True{} : Bool}, +hc: {Sl.Defs.within(D.Defs.keep(book, ks), ks) == True{} : Bool}, +ap: {Sl.Names.apart(ks, open) == True{} : Bool}) ->
+  {Shuts(book, Pt.C(x, Question.names(q)), open) == True{} : Bool}:
+  shuts_less(book, Pt.C(x, Question.names(q)), ks, open, own_in(book, open, w, x, sf, q, ks, hq, hc, ap), ap)
 
 # The letters of the law and what the solver hears
 # -------------------------------------------------
