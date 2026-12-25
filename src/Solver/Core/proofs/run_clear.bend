@@ -393,13 +393,28 @@ def marked_s(p: V.Part, m: Sp.Part.Marked(p)) -> {Ru.Part.s(p) == V.Marks.of(Sp.
     case V.Part{_, _}:
       m
 
+def in_marks(p: V.Part, old: V.Part, mo: Sp.Part.Marked(old), h: {Y.Names.in(V.Part.ks(p), V.Part.s(old)) == True{} : Bool}) -> {Y.Names.in(Sp.Part.ks(p), V.Marks.of(Sp.Part.ks(old))) == True{} : Bool}:
+  match p old:
+    case V.Part{+ks, _} V.Part{_, _}:
+      %mo : {Y.Names.in(ks, _) == True{} : Bool}
+      h
+
+def heard_if(all: Bool, +p: V.Part, +old: V.Part, +step: Nat, +ds: Defs(), +x: Sh.Shelf, +eb: {V.Part.book(p, x) == D.Defs.keep(ds, Sp.Part.ks(p)) : Defs()}, mo: Sp.Part.Marked(old), ea: {Y.Names.in(V.Part.ks(p), V.Part.s(old)) == all : Bool}) ->
+  Ru.Heard.Ok(D.Defs.keep(ds, Sp.Part.ks(p)), V.Marks.of(Sp.Part.ks(old)), V.Job.heard.if(all, p, old, step, x)):
+  match all:
+    case True{}:
+      +bs = D.Defs.keep(ds, Sp.Part.ks(p))
+      Ru.held_all(bs, bs, V.Marks.of(Sp.Part.ks(old)), Sp.Part.ks(p), 0n, in_marks(p, old, mo, ea), Pi.keep_names(ds, Sp.Part.ks(p)), Ru.start(bs, V.Marks.of(Sp.Part.ks(old))))
+    case False{}:
+      %eb : Ru.Heard.Ok(_, V.Marks.of(Sp.Part.ks(old)), V.Part.heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x), old))
+      %marked_s(old, mo) : Ru.Heard.Ok(V.Part.book(p, x), _, V.Part.heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x), old))
+      Ru.part_heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x), old, Wh.whole_read(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x)))
+
 # what a job of the part ps heard. eb: the shelf gives the defs of the part
 def job_heard(-asked: R.Names(), +p: V.Part, +old: V.Part, +step: Nat, -choices: List<&2, Sl.Choice>, -fit: Bool, +ds: Defs(), +x: Sh.Shelf, -y: V.Heard, eb: {V.Part.book(p, x) == D.Defs.keep(ds, Sp.Part.ks(p)) : Defs()}, mo: Sp.Part.Marked(old),
   h: {V.Job.heard(V.Job{asked, p, old, step, choices, fit}, x) == y : V.Heard}) -> Ru.Heard.Ok(D.Defs.keep(ds, Sp.Part.ks(p)), V.Marks.of(Sp.Part.ks(old)), y):
   %h : Ru.Heard.Ok(D.Defs.keep(ds, Sp.Part.ks(p)), V.Marks.of(Sp.Part.ks(old)), _)
-  %eb : Ru.Heard.Ok(_, V.Marks.of(Sp.Part.ks(old)), V.Part.heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x), old))
-  %marked_s(old, mo) : Ru.Heard.Ok(V.Part.book(p, x), _, V.Part.heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x), old))
-  Ru.part_heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x), old, Wh.whole_read(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x)))
+  heard_if(Y.Names.in(V.Part.ks(p), V.Part.s(old)), p, old, step, ds, x, eb, mo, {==})
 
 def not_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> Not(b):
   match b:
@@ -420,7 +435,7 @@ def cleared_if(sure: Bool, +ds: Defs(), +ps: R.Names(), +old: R.Names(), +why: W
 def failed_piece(+i: S.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, f: V.Failed, +ks: R.Names(), +cs: R.Names(), eb: {V.Part.book(Failed.p(f), x) == D.Defs.keep(D.Instance.fill(i, w), Sp.Part.ks(Failed.p(f))) : Defs()},
   hp: {Th.Names.within(cs, Sp.Part.ks(Failed.p(f))) == True{} : Bool}, hc: Rests(D.Instance.fill(i, w), cs, D.Defs.keep(D.Instance.fill(i, w), cs)), h: Sp.Failed.Ok(i, w, x, f), +e: {V.Failed.clears(f, ks, V.Part.of(cs)) == True{} : Bool}) -> Sp.Piece<cs, D.Defs.keep(D.Instance.fill(i, w), cs)>:
   match f h:
-    case V.Failed{V.Job{+asked, +p, +old, +step, +ch, +fit}, +why, +sure} Sp.And{Sp.And{_, Sp.And{mo, Sp.And{_, xs}}}, eh}:
+    case V.Failed{V.Job{+asked, +p, +old, +step, +ch, +fit}, +why, +sure} Sp.And{Sp.And{_, Sp.And{Sp.And{mo, _}, Sp.And{_, xs}}}, eh}:
       +ds = D.Instance.fill(i, w)
       +r = K.and.r(sure, Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.not(V.Whys.meet(why, V.Marks.of(cs)))), e)
       cleared_if(sure, ds, Sp.Part.ks(p), Sp.Part.ks(old), why, cs, hp, hc, K.and.l(sure, Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.not(V.Whys.meet(why, V.Marks.of(cs)))), e),

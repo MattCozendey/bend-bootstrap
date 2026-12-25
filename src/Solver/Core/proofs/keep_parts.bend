@@ -13,6 +13,7 @@ import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../edit.bend as E
+import ../shelf.bend as Sh
 import ./solver_check.bend as Ck
 import ./edit_refs.bend as R
 import ./edit_left.bend as Lf
@@ -48,8 +49,8 @@ def part_first(b: Bool, +ks0: R.Names(), +s: Nm.Trie<Bool>, +f: Defs(), +n: R.Na
   +m: {s == V.Marks.of(ks0) : Nm.Trie<Bool>}, +h: {V.Part.has(V.Part{ks0, s}, j) == True{} : Bool}) -> {V.Parts.has(E.Part.change(b, V.Part{ks0, s}, f, n, rest), j) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks0), m) : {V.Parts.has(E.Parts.put(E.Names.out(ks0, Lf.Went(V.Defs.part(f, _), n)), rest), j) == True{} : Bool}
-      %Equal.sym(Defs(), V.Defs.part(f, V.Marks.of(ks0)), D.Defs.keep(f, ks0), Ck.part_keep(f, ks0)) : {V.Parts.has(E.Parts.put(E.Names.out(ks0, Lf.Went(_, n)), rest), j) == True{} : Bool}
+      %Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks0), m) : {V.Parts.has(E.Parts.put(E.Names.out(ks0, Lf.Went(Sh.Defs.part(f, _), n)), rest), j) == True{} : Bool}
+      %Equal.sym(Defs(), Sh.Defs.part(f, V.Marks.of(ks0)), D.Defs.keep(f, ks0), Ck.part_keep(f, ks0)) : {V.Parts.has(E.Parts.put(E.Names.out(ks0, Lf.Went(_, n)), rest), j) == True{} : Bool}
       St.put_new(E.Names.out(ks0, Lf.Went(D.Defs.keep(f, ks0), n)), rest, j,
         St.stays(f, ks0, Y.Marks.put(n, Nm.Trie.empty{}), ks, j, hc, one_apart(ks, n, hn), hj, (%Ck.marks(ks0, j) : {_ == True{} : Bool}; %m : {Y.Marks.has(j, _) == True{} : Bool}; h)))
     case False{}:
@@ -59,7 +60,7 @@ def part_first(b: Bool, +ks0: R.Names(), +s: Nm.Trie<Bool>, +f: Defs(), +n: R.Na
 def part_later(b: Bool, +ks0: R.Names(), +s: Nm.Trie<Bool>, +f: Defs(), +n: R.Name(), +rest: Parts(), +j: R.Name(), h: {V.Parts.has(rest, j) == True{} : Bool}) -> {V.Parts.has(E.Part.change(b, V.Part{ks0, s}, f, n, rest), j) == True{} : Bool}:
   match b:
     case True{}:
-      St.put_old(E.Names.out(ks0, Lf.Went(V.Defs.part(f, s), n)), rest, j, h)
+      St.put_old(E.Names.out(ks0, Lf.Went(Sh.Defs.part(f, s), n)), rest, j, h)
     case False{}:
       %Equal.sym(Bool, V.Parts.has(rest, j), True{}, h) : {Bool.or(V.Part.has(V.Part{ks0, s}, j), _) == True{} : Bool}
       K.or.t(V.Part.has(V.Part{ks0, s}, j))

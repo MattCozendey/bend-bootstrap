@@ -13,6 +13,9 @@ import ../solver.bend as V
 import ../turns.bend as T
 import ../search.bend as F
 import ../solver_spec.bend as Sp
+import ./solver_core.bend as Co
+import ./solver_look.bend as Lk
+import ./solver_turns.bend as Tu
 import ./solver_page.bend as P
 import ./solver_say.bend as Y
 import ./solver_rows.bend as Rw
@@ -29,10 +32,11 @@ def Asks() -> Data:
 def Proposals() -> Data:
   List<&2, Pr.Proposal>
 
-# TODO(solver_work, solver_grow): these four
+# the work of the core (./solver_core.bend)
 def core_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, S.Question>, +again: Bool) -> Rw.Went<i, c, fuel, P.Paid.c(V.Compiled.work(c, fuel, qs, again)), P.Paid.fuel(V.Compiled.work(c, fuel, qs, again))>:
-  Unit{}
+  Co.core_ok(i, c, r, fuel, qs, again)
 
+# TODO: turn_ok, give_ok and look_ok
 def Turned(i: S.Instance, c: V.Compiled, fuel: U32, x: T.Next) -> Type:
   match x:
     case T.Next.done{}:
@@ -48,11 +52,11 @@ def turn_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +asks: Asks(
   Unit{}
 
 def give_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +ks: List<&2, List<&2, Word(8n)>>, +ps: Proposals()) -> Rw.Went<i, c, fuel, T.Compiled.give(c, ks, ps), fuel>:
-  Unit{}
+  Tu.give_ok(i, c, r, fuel, ks, ps)
 
 # a look that is kept says what a new one says
 def look_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +m: Nat, +qs: List<&2, S.Question>) -> Rw.Went<i, c, fuel, V.Compiled.glance(c, m, qs), fuel>:
-  Unit{}
+  Lk.look_ok(i, c, r, fuel, m, qs)
 
 # One after the other
 # -------------------

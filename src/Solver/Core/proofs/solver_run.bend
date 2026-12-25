@@ -10,6 +10,7 @@ import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
+import ../../../Theory/impl.bend as Th
 import ./solver_check.bend as Ck
 import ./solver_every.bend as E
 import ./run_judge.bend as J
@@ -354,3 +355,35 @@ def part_heard(+n: Sl.Sizes, +ds: Defs(), old: V.Part, +read: Ck.Reads(ds, Sl.Co
 
 def core_heard(+n: Sl.Sizes, +ds: Defs(), -old: Nm.Trie<Bool>, +read: Ck.Reads(ds, Sl.Commands.whole(n, ds))) -> Heard.Ok(ds, old, V.Core.heard(n, ds)):
   heard(ds, V.Core.letters(n, ds), ds, old, 0n, Nil{}, True{}, tells_whole(ds, V.Core.letters(n, ds), n, ds, old, 0n, Ck.Reply(n, ds), read, {==}, {==}), start(ds, old))
+
+# A run of which each def was accepted before asks for nothing
+# ------------------------------------------------------------
+
+def in_step(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, eb: {Sd.Name.is_eq(j, k) == b : Bool}, +h: {Bool.and(Y.Marks.has(j, s), Y.Names.in(rest, s)) == True{} : Bool}, hk: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool},
+  go: {Y.Names.in(rest, s) == True{} : Bool} -> {Th.Names.has(rest, k) == True{} : Bool} -> {Y.Marks.has(k, s) == True{} : Bool}) -> {Y.Marks.has(k, s) == True{} : Bool}:
+  match b:
+    case True{}:
+      %Np.name.eq(j, k, eb) : {Y.Marks.has(_, s) == True{} : Bool}
+      K.and.l(Y.Marks.has(j, s), Y.Names.in(rest, s), h)
+    case False{}:
+      go(K.and.r(Y.Marks.has(j, s), Y.Names.in(rest, s), h), hk)
+
+def in_has(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, +k: List<&2, Word(8n)>, +h: {Y.Names.in(ks, s) == True{} : Bool}, hk: {Th.Names.has(ks, k) == True{} : Bool}) -> {Y.Marks.has(k, s) == True{} : Bool}:
+  match ks:
+    case Nil{}:
+      K.ff({Y.Marks.has(k, s) == True{} : Bool}, hk)
+    case Con{+j, +rest}:
+      in_step(Sd.Name.is_eq(j, k), j, k, rest, s, {==}, h, hk, a => b => in_has(rest, s, k, a, b))
+
+def held_next(+ds: Defs(), +old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Defs(), +from: Nat, h: {Y.Marks.has(L.Def.name(d), old) == True{} : Bool}, o: Of<ds, old, Con{d, rest}, from, Nil{}, True{}>) -> Of<ds, old, rest, 1n+from, Nil{}, True{}>:
+  match o:
+    case Of{+er, en, _, ec}:
+      Of{after_succ(from, ds, d, rest, er), length_succ(ds, rest, from, en), Unit{}, Sp.And{Judged.held{d, after_get(from, ds, d, rest, er), h}, ec}}
+
+def held_all(rest: Defs(), +ds: Defs(), +old: Nm.Trie<Bool>, +ks: List<&2, List<&2, Word(8n)>>, +from: Nat, +hi: {Y.Names.in(ks, old) == True{} : Bool}, +hn: {Th.Names.within(Sl.Defs.names(rest), ks) == True{} : Bool}, o: Of<ds, old, rest, from, Nil{}, True{}>) -> Heard.Of<ds, old, Nil{}, True{}>:
+  match rest:
+    case Nil{}:
+      heard_end(ds, old, from, Nil{}, True{}, o)
+    case Con{Bk.Def{+k, +T, +v, +o1}, +rest}:
+      held_all(rest, ds, old, ks, 1n+from, hi, K.and.r(Th.Names.has(ks, k), Th.Names.within(Sl.Defs.names(rest), ks), hn),
+        held_next(ds, old, Bk.Def{k, T, v, o1}, rest, from, in_has(ks, old, k, hi, K.and.l(Th.Names.has(ks, k), Th.Names.within(Sl.Defs.names(rest), ks), hn)), o))
