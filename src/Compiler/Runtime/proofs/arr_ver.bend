@@ -112,8 +112,17 @@ def enter.go(+f: Nt.Wd, +g: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +c: Nat, +m:
     (da, (swap.other(ds, xs, c, x, y, {==}, b, A.Blk{t, k, es, us}, e => not.blk(m, vs, t, k, es, us, e), sw, hb), ((c, (m, (Con{e, vs}, (Ad.swap.has(ds, xs, c, x, y, sw), Inl{({==}, {==})})))), more)))))
 
 # LAW: the words of an entry in the free room of a chunk give one more version of the log
+def ents.fine(e: A.Ent, +vs: List<&2, A.Ent>, h: A.Ents.fine([e]), g: A.Ents.fine(vs)) -> A.Ents.fine(Con{e, vs}):
+  match e h:
+    case A.Ent{+t, +b, +p, +j, +w} Tuple{l, _}:
+      (l, g)
+
+def log.fine(+m: Nat, +c: Nat, +vs: List<&2, A.Ent>, h: A.Blk.fine(A.Log{m, vs}, c)) -> A.Ents.fine(vs):
+  (_, a) = h
+  a
+
 def enter.flat(+f: Nt.Wd, +g: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +b: Nat, +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +e: A.Ent, +has: Aw.Has(f, Au.Logged(c, e, A.Ents.end(vs, c)), g), +hc: A.Dir.has(ds, c, A.Log{m, vs}), +hb: A.Dir.has(ds, b, A.Blk{t, k, es, us}),
-  +room: Sp.Le(Nat.add(A.Ent.size(e), A.Ents.end(vs, c)), 3n+Nat.add(m, c)), +flat: A.Flat.is(f, ds, max)) -> Entered(ds, g, max, b, A.Blk{t, k, es, us}, A.Ents.end(vs, c), e):
+  +room: Sp.Le(Nat.add(A.Ent.size(e), A.Ents.end(vs, c)), 3n+Nat.add(m, c)), +fit: A.Ents.fine([e]), +flat: A.Flat.is(f, ds, max)) -> Entered(ds, g, max, b, A.Blk{t, k, es, us}, A.Ents.end(vs, c), e):
   +x = {A.Log{m, vs} : A.Blk}
   +ws = Nt.Flat.ws(f)
   +q = A.Ents.end(vs, c)
@@ -121,7 +130,7 @@ def enter.flat(+f: Nt.Wd, +g: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +c: Nat, +
   +is0 = {Al.dir.block(ds, ws, c, x, in, hc) : Al.Block.is(x, c, ws, A.Dir.end(ds))}
   +bi = {L.snd(A.Blk.fine(x, c), A.Blk.in(x, ws, c), L.fst(Sp.And(A.Blk.fine(x, c), A.Blk.in(x, ws, c)), Sp.And(Sp.Le(8n, c), Sp.Le(Nat.add(A.Blk.size(x), c), A.Dir.end(ds))), is0)) : A.Blk.in(x, ws, c)}
   enter.go(f, g, ds, max, c, m, vs, b, t, k, es, us, e, has, hc, hb, room, flat, flat.log(f, ds, max, flat),
-    Ad.dir.push(ds, ws, Au.Logged(c, e, q), c, x, A.Log{m, Con{e, vs}}, {==}, Au.logged.inside(c, m, e, q, Am.ents.low(vs, c), room), room, Au.log.push(c, m, vs, e, ws, bi), in, hc))
+    Ad.dir.push(ds, ws, Au.Logged(c, e, q), c, x, A.Log{m, Con{e, vs}}, {==}, Au.logged.inside(c, m, e, q, Am.ents.low(vs, c), room), (room, ents.fine(e, vs, fit, log.fine(m, c, vs, L.fst(A.Blk.fine(x, c), A.Blk.in(x, ws, c), L.fst(Sp.And(A.Blk.fine(x, c), A.Blk.in(x, ws, c)), Sp.And(Sp.Le(8n, c), Sp.Le(Nat.add(A.Blk.size(x), c), A.Dir.end(ds))), is0))))), Au.log.push(c, m, vs, e, ws, bi), in, hc))
 
 # The block
 # ---------

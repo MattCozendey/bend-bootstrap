@@ -228,6 +228,14 @@ def Ents.has(vs: List<&2, Ent>, +b: Nat, +a: Nat, +e: Ent) -> Data:
     case Con{x, +rest}:
       Sp.Alt(Sp.And({Ents.end(rest, b) == a : Nat}, {x == e : Ent}), Ents.has(rest, b, a, e))
 
+# the versions have as many fields as their shapes say
+def Ents.fine(vs: List<&2, Ent>) -> Data:
+  match vs:
+    case Nil{}:
+      Unit
+    case Con{Ent{t, _, _, _, w}, rest}:
+      Sp.And({List.length(&2, Nt.Wd, w) == Sh.r(t) : Nat}, Ents.fine(rest))
+
 # how many elements the block has
 def Blk.fits(b: Blk) -> Data:
   match b:
@@ -253,7 +261,7 @@ def Blk.fine(x: Blk, +b: Nat) -> Data:
     case Gap{_}:
       Unit
     case Log{+n, +vs}:
-      Sp.Le(Ents.end(vs, b), 3n+Nat.add(n, b))
+      Sp.And(Sp.Le(Ents.end(vs, b), 3n+Nat.add(n, b)), Ents.fine(vs))
 
 def Blk.size(x: Blk) -> Nat:
   match x:

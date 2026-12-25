@@ -648,7 +648,7 @@ def fresh.log.in(+ds: List<&2, A.Blk>, -ws: List<&2, Nt.Wd>, +n: Nat, +vs: List<
   fresh.log.go(n, vs, c, room, e, d, m, us, a, l, u, ent.pos(e), fine, apart(ds, c, A.Log{n, vs}, d, A.Log{m, us}, has, has2))
 
 def fresh.log.at(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +a: Nat, +e: A.Ent, +d: Nat, +m: Nat, +us: List<&2, A.Ent>, +has2: A.Dir.has(ds, d, A.Log{m, us}), g: A.Ents.has(us, d, a, e), b: Al.Block.is(A.Log{m, us}, d, ws, A.Dir.end(ds))) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}:
-  ((+fine, (_, (_, (_, in)))), _) = b
+  (((+fine, _), (_, (_, (_, in)))), _) = b
   fresh.log.in(ds, ws, n, vs, c, room, has, a, e, d, m, us, has2, fine, Al.ents.word(us, ws, d, a, e, in, g))
 
 def fresh.log(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in(ds, ws), +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +a: Nat, +e: A.Ent, h: A.Dir.logs(ds, a, e)) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}:

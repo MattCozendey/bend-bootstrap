@@ -82,7 +82,7 @@ def head.ready(+m: Nat, +c: Nat, +ws: List<&2, Nt.Wd>) -> Ak.Ready(New(m), c, 3n
   +w2 = Nt.Flat.sets(w1, 1n+c, Nt.Wd.num{3n+m})
   +p2 = {[Am.Put{2n+c, Nt.Wd.num{3n+c}}] : List<&2, Am.Put>}
   +p1 = {Con{Am.Put{1n+c, Nt.Wd.num{3n+m}}, p2} : List<&2, Am.Put>}
-  (L.lin([m, c], L.P{L.C{3n}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}, [], Unit{}, {==}), ((Am.is.out(p1, w1, c, 1n+c, c, Nt.Wd.num{1n}, K.le.refl(c), K.le.refl(1n+c), (Inr{K.le.refl(1n+c)}, (Inr{L.le.up(1n, 1n+c)}, Unit{})), Am.sets.same(ws, c, Nt.Wd.num{1n})),
+  ((L.lin([m, c], L.P{L.C{3n}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}, [], Unit{}, {==}), Unit{}), ((Am.is.out(p1, w1, c, 1n+c, c, Nt.Wd.num{1n}, K.le.refl(c), K.le.refl(1n+c), (Inr{K.le.refl(1n+c)}, (Inr{L.le.up(1n, 1n+c)}, Unit{})), Am.sets.same(ws, c, Nt.Wd.num{1n})),
     (Am.is.out(p2, w2, 1n+c, 2n+c, 1n+c, Nt.Wd.num{3n+m}, K.le.refl(1n+c), K.le.refl(2n+c), (Inr{K.le.refl(2n+c)}, Unit{}), Am.sets.same(w1, 1n+c, Nt.Wd.num{3n+m})), (Am.sets.same(w2, 2n+c, Nt.Wd.num{3n+c}), Unit{}))), ({==}, {==})))
 
 # the word 5 says that the chunk at c is the one that new versions use
@@ -304,7 +304,7 @@ def near.sum(+n: Nat, +e: Nat, +m: Nat, +c: Nat, +end: Nat, +ask: Nat, +few: Sp.
 def log.chunk(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Log.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +flat: A.Flat.is(f, ds, max), +le: Sp.Le(n, 4093n), +new: Got(ds, max, n, s, Chunk.run(q, s, fs)),
   +c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +has: A.Dir.has(ds, c, A.Log{m, vs}), +i5: A.Is(Nt.Flat.ws(f), 5n, Nt.Wd.num{c}), at: Al.Block.is(A.Log{m, vs}, c, Nt.Flat.ws(f), A.Flat.end(f)), cmp: Sp.Alt(Sp.Le(Nat.add(n, A.Ents.end(vs, c)), Nat.add(3n+m, c)), Sp.Le(1n+Nat.add(3n+m, c), Nat.add(n, A.Ents.end(vs, c))))) ->
   Got(ds, max, n, s, Log.run(1n+q, n, s, fs)):
-  ((fine0, (_, (i1, (i2, _)))), (low, hi0)) = at
+  (((fine0, _), (_, (i1, (i2, _)))), (low, hi0)) = at
   +fine = {fine0 : Sp.Le(A.Ents.end(vs, c), 3n+Nat.add(m, c))}
   +hi = {hi0 : Sp.Le(Nat.add(3n+m, c), A.Flat.end(f))}
   +e = A.Ents.end(vs, c)

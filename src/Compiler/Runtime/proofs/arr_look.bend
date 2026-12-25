@@ -99,7 +99,7 @@ def logs.word.of(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +a: Nat, +e: A.Ent,
   (i, (c, (A.Log{n, vs}, (has, ({==}, (L.lin([c, a], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (l, Unit{}), {==}), K.le.trans(Nat.add(A.Ent.size(e), a), A.Ents.end(vs, c), 3n+Nat.add(n, c), u, fine)))))))
 
 def logs.word.in(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +a: Nat, +e: A.Ent, +c: Nat, +n: Nat, +vs: List<&2, A.Ent>, has: A.Dir.has(ds, c, A.Log{n, vs}), h: A.Ents.has(vs, c, a, e), b: Block.is(A.Log{n, vs}, c, ws, A.Dir.end(ds))) -> Sp.And(A.Ent.in(e, ws, a), Held(ds, a, A.Ent.size(e))):
-  ((fine, (_, (_, (_, in)))), _) = b
+  (((fine, _), (_, (_, (_, in)))), _) = b
   logs.word.of(ds, ws, a, e, c, n, vs, has, fine, ents.word(vs, ws, c, a, e, in, h))
 
 def logs.word(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +a: Nat, +e: A.Ent, +in: A.Dir.in(ds, ws), h: A.Dir.logs(ds, a, e)) -> Sp.And(A.Ent.in(e, ws, a), Held(ds, a, A.Ent.size(e))):
