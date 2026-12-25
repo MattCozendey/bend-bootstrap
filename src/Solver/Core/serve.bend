@@ -1,8 +1,12 @@
-# The check of the core as a session (README 1.3), to compare it with the kernel: bench/run.ts is its
-# host. The commands are those of ../impl.bend.
+# core: the check of a book as a session (README 1.3)
+# ===================================================
+#
+# The program that Lean speaks of in found_sessions (../Sessions.lean): a host gives it the book in as many pieces as it
+# likes and asks for the byte of each def. The commands are those of ./impl.bend. run_law.bend says what a 1 owes
+# (Law.Session), and proofs/serve.bend proves it of main.
 
 import Base
-import ../impl.bend as C
+import ./impl.bend as C
 
 # A session asks its host with a constructor whose name is Do (Session/impl.bend)
 type Live is Type:
