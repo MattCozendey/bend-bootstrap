@@ -91,7 +91,7 @@ def open(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), 
     case Tuple{+sh, Tuple{+es, Tuple{+sees, Tuple{+len, Tuple{_, tree}}}}}:
       +flat = Rn.flat.now(x, h, ds, f)
       +fl = Nt.State.flat(Ss.Here.state(h))
-      (sh, (es, open.of(a, term, good, ds, p, s, k, sh, es, sees, len, An.deep.sees(fl, ds, Ss.Fix.max(x), p, sh, es, k, s, flat, len, sees), Ace.dir.fine(ds, Nt.Flat.ws(fl), p, sh, es, As2.flat.in(fl, ds, Ss.Fix.max(x), flat), sees), tree)))
+      (sh, (es, open.of(a, term, good, ds, p, s, k, sh, es, sees, len, An.deep.sees(fl, ds, Ss.Fix.max(x), p, sh, es, k, s, flat, len, sees), Ace.dir.fine(ds, Nt.Flat.ws(fl), p, sh, es, Ace.flat.in(fl, ds, Ss.Fix.max(x), flat), sees), tree)))
 
 # The element of an array
 # -----------------------
@@ -163,13 +163,13 @@ def get.exps(+h: Ss.Here, +ls: List<&2, Nt.Wd>, +w1: Nt.Wd, +j: Nat, +fj: W.Fits
 def Got(+x: Ss.Fix, +h: Ss.Here, +b: Fl.Val, +k: Ss.Here, +w: Nt.Wd) -> Data:
   K.P2(Ss.Here.live(x, k), K.P2(Ss.Here.after(Sl.Row.most(), h, k), Elem(k, b, w)))
 
-def get.back(+x: Ss.Fix, +h: Ss.Here, +t: Fl.Step, +q: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +j: Nat, +b: Fl.Val, +ws: List<&2, Nt.Wd>, +ls: List<&2, Nt.Wd>, +d: Nt.Ins, +ex: {Nt.State.exps(Ss.Here.state(h), Get.es(), ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, +at: Wt.At(b, A.Row.tree(sh, A.El.wd(A.Els.get(es, j)))),
+def get.back(+x: Ss.Fix, +h: Ss.Here, +t: Fl.Step, +q: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +j: Nat, +b: Fl.Val, +ws: List<&2, Nt.Wd>, +ls: List<&2, Nt.Wd>, +d: Nt.Ins, +ex: {Nt.State.exps(Ss.Here.state(h), Get.es(), ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, +at: Wt.At(b, A.Row.tree(sh, A.Row.or(A.Els.get(es, j)))),
   e: @+k: Ss.Here -> @+w: Nt.Wd -> Got(x, h, b, k, w) -> Ss.Ends(x, Sn.Code.steps(x), 1n, 1n+q, t, Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), Ss.Here.state(k), Ss.Fix.fs(x))), g: Rn.Gets(x, h, sh, es, j, q, Ss.Helper.run(x, q, Sl.Rt.array.get(), ws, h))) -> Ss.Ends(x, Sn.Code.steps(x), 1n, 1n+q, t, Nt.Ins.run(1n+q, Nt.Ins.call{Sl.Rt.array.get(), Get.es(), d}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match g:
     case Inl{more}:
       more.end(x, t, q, Sl.Rt.array.get(), Get.es(), d, ls, h, ws, ex, more)
     case Inr{Tuple{+w, Tuple{+k, Tuple{r, Tuple{live, Tuple{after, holds}}}}}}:
-      Sc.call.ret(x, Sn.Code.steps(x), 1n, q, t, Sl.Rt.array.get(), Get.es(), d, ls, h, Ss.Fix.fs(x), ws, w, k, ex, r, e(k)(w)((live, (after, elem.of(k, b, w, A.Row.tree(sh, A.El.wd(A.Els.get(es, j))), at, holds)))))
+      Sc.call.ret(x, Sn.Code.steps(x), 1n, q, t, Sl.Rt.array.get(), Get.es(), d, ls, h, Ss.Fix.fs(x), ws, w, k, ex, r, e(k)(w)((live, (after, elem.of(k, b, w, A.Row.tree(sh, A.Row.or(A.Els.get(es, j))), at, holds)))))
 
 # the call gives the element j, then the code d goes on with it
 def get.call(n0: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +t: Fl.Step, +a: Fl.Val, +ga: Ss.T(Re.Val.is_good(a, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +tr: W.Tr, o: Opened(a, ds, p, s, k, sh, es, tr), +j: Nat, +fj: W.Fits(j), +lt: Wf.Lt(j, W.Size(k)), +ls: List<&2, Nt.Wd>, +d: Nt.Ins,

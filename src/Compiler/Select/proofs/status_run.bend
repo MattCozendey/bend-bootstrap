@@ -459,7 +459,7 @@ def done.of(-none: Bool, -e: Nt.End, +n: Nat, +b: Nat, h: Ended(none, e, n, b), 
 def bound.le(+a: Nat, +c: Nat, +k: Nat, le: Gc.Le(a, c)) -> Gc.Le(Bound(a, k), Bound(c, k)):
   +x = Nat.mul(a, Nt.Page.words())
   +z = Nat.mul(c, Nt.Page.words())
-  K.le.mono(Run.steps(k), 1n+Gc.Steps(a), 1n+Gc.Steps(c), K.le.mono(65n, Nat.double(x), Nat.double(z), Ft.le.double(x, z, L.le.mul(a, c, Nt.Page.words(), le))))
+  K.le.mono(Run.steps(k), 1n+Gc.Steps(a), 1n+Gc.Steps(c), K.le.mono(65n, Nat.double(Nat.double(x)), Nat.double(Nat.double(z)), Ft.le.double(Nat.double(x), Nat.double(z), Ft.le.double(x, z, L.le.mul(a, c, Nt.Page.words(), le)))))
 
 def done.pages(+none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +few: Sp.Pages.fit(max), +oks: List<&2, Bool>) ->
   {Nt.Program.run(Bound(U32.to_nat(Gc.Pages.most()), Bytes.len(i)), Ls.Source.program(Sp.Status.source(none)), i, rs, max, oks) == Sp.Status.end(none) : Nt.End} |

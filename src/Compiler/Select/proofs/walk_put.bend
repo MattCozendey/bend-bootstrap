@@ -99,7 +99,7 @@ def still.arr(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, 
     case Tuple{+sh, Tuple{+es, Tuple{+sees, Tuple{+len, Tuple{_, tree}}}}}:
       +flat = Rn.flat.now(x, h, ds, f)
       +fl = Nt.State.flat(Ss.Here.state(h))
-      (ds, (f, (sh, (es, (sees, (len, (An.deep.sees(fl, ds, Ss.Fix.max(x), p, sh, es, k, s, flat, len, sees), (Ace.dir.fine(ds, Nt.Flat.ws(fl), p, sh, es, As2.flat.in(fl, ds, Ss.Fix.max(x), flat), sees), Fa.open.eq(a, tr, k, s, sh, es, ea, ist, tree)))))))))
+      (ds, (f, (sh, (es, (sees, (len, (An.deep.sees(fl, ds, Ss.Fix.max(x), p, sh, es, k, s, flat, len, sees), (Ace.dir.fine(ds, Nt.Flat.ws(fl), p, sh, es, Ace.flat.in(fl, ds, Ss.Fix.max(x), flat), sees), Fa.open.eq(a, tr, k, s, sh, es, ea, ist, tree)))))))))
 
 def still.of(+x: Ss.Fix, +h: Ss.Here, +a: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +tr: W.Tr, +ea: {a == W.Tr.val(tr) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, tr)), +holds: Ss.Here.holds(h, Re.Tree.of(a), Nt.Wd.arr{p, s, k}), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds)) -> Still(x, h, a, p, s, k, tr):
   still.arr(x, h, ds, f, a, p, s, k, tr, ea, ist, arr.now(ds, Re.Tree.of(a), p, s, k, Nd.shape.here(h, Re.Tree.of(a), Nt.Wd.arr{p, s, k}, ds, Ss.Fix.max(x), Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), Mk.tree.whole(a), holds)))

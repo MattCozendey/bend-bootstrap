@@ -120,10 +120,19 @@ def gap.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {N
 def next.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.tidy.next()}) == Some{Rt.Fun.tidy.next()} : Maybe<&2, Nt.Fun>}:
   nth.found(96n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.tidy.next()}, Rt.Fun.tidy.next(), {==}, {==}, {==})
 
+def chunk.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.chunk()}) == Some{Rt.Fun.array.chunk()} : Maybe<&2, Nt.Fun>}:
+  nth.found(102n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.chunk()}, Rt.Fun.array.chunk(), {==}, {==}, {==})
+
+def log.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.log()}) == Some{Rt.Fun.array.log()} : Maybe<&2, Nt.Fun>}:
+  nth.found(100n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.log()}, Rt.Fun.array.log(), {==}, {==}, {==})
+
+def take.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.take()}) == Some{Rt.Fun.array.take()} : Maybe<&2, Nt.Fun>}:
+  nth.found(99n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.take()}, Rt.Fun.array.take(), {==}, {==}, {==})
+
 def found(x: Ss.Fix) -> An.Node.found(Ss.Fix.fs(x)):
   match x:
     case Ss.Fix{+y, _, _, +st, +ps}:
-      (node.at(y, st, ps), (join.at(y, st, ps), ((room.at(y, st, ps), ((gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps))))), ((all.at(y, st, ps), ((find.at(y, st, ps), old.at(y, st, ps)), move.at(y, st, ps))), seal.at(y, st, ps)))))
+      (node.at(y, st, ps), (join.at(y, st, ps), ((room.at(y, st, ps), (gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps)))), ((all.at(y, st, ps), ((find.at(y, st, ps), old.at(y, st, ps)), move.at(y, st, ps))), (seal.at(y, st, ps), take.at(y, st, ps))))))
 
 def leaf.found(x: Ss.Fix) -> An.Leaf.found(Ss.Fix.fs(x)):
   match x:
@@ -138,9 +147,9 @@ def get.found(x: Ss.Fix) -> Ace.Get.found(Ss.Fix.fs(x)):
 def set.found(x: Ss.Fix) -> As2.Set.found(Ss.Fix.fs(x)):
   match x:
     case Ss.Fix{+y, _, _, +st, +ps}:
-      (set.at(y, st, ps), ((shape.at(y, st, ps), fine.at(y, st, ps)), (copy.at(y, st, ps), ((room.at(y, st, ps), ((gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps))))), ((all.at(y, st, ps), ((find.at(y, st, ps), old.at(y, st, ps)), move.at(y, st, ps))), (put.at(y, st, ps), seal.at(y, st, ps)))))))
+      (set.at(y, st, ps), ((shape.at(y, st, ps), fine.at(y, st, ps)), ((copy.at(y, st, ps), ((room.at(y, st, ps), (gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps)))), ((all.at(y, st, ps), ((find.at(y, st, ps), old.at(y, st, ps)), move.at(y, st, ps))), (put.at(y, st, ps), (seal.at(y, st, ps), take.at(y, st, ps)))))), (log.at(y, st, ps), (chunk.at(y, st, ps), ((room.at(y, st, ps), (gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps)))), take.at(y, st, ps)))))))
 
 def new.found(x: Ss.Fix) -> Aw.New.found(Ss.Fix.fs(x)):
   match x:
     case Ss.Fix{+y, _, _, +st, +ps}:
-      (new.at(y, st, ps), ((shape.at(y, st, ps), fine.at(y, st, ps)), ((room.at(y, st, ps), ((gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps))))), ((fill.at(y, st, ps), put.at(y, st, ps)), seal.at(y, st, ps)))))
+      (new.at(y, st, ps), ((shape.at(y, st, ps), fine.at(y, st, ps)), ((room.at(y, st, ps), (gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps)))), ((fill.at(y, st, ps), put.at(y, st, ps)), (seal.at(y, st, ps), take.at(y, st, ps))))))
