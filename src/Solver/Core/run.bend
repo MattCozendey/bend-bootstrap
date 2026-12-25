@@ -43,10 +43,10 @@ def Tag.way(n: Nat) -> Nat:
       0n
 
 # ts: the tokens of the def that is not at its end. out: the bytes of each def that is
-type Cut is Type:
-  Cut{ts: Toks, out: Maybe<List<&2, List<&2, Word(8n)>>>}
+type Cut is Data:
+  Cut{ts: Toks, out: Maybe<&2, List<&2, List<&2, Word(8n)>>>}
 
-def Cut.end(bs: List<&2, Word(8n)>, out: Maybe<List<&2, List<&2, Word(8n)>>>) -> Cut:
+def Cut.end(bs: List<&2, Word(8n)>, out: Maybe<&2, List<&2, List<&2, Word(8n)>>>) -> Cut:
   match out:
     case None{}:
       Cut{Toks.none{}, None{}}
@@ -62,13 +62,13 @@ def Cut.next(way: Nat, t: Word(8n), b: Word(8n), c: Cut) -> Cut:
     case _ _:
       Cut{Toks.none{}, None{}}
 
-def Cut.out(c: Cut) -> Maybe<List<&2, List<&2, Word(8n)>>>:
+def Cut.out(c: Cut) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   match c:
     case Cut{_, out}:
       out
 
 # the bytes of each def, the first def first: a book has its last def first
-def Cut.go(xs: List<&2, Word(8n)>, c: Cut) -> Maybe<List<&2, List<&2, Word(8n)>>>:
+def Cut.go(xs: List<&2, Word(8n)>, c: Cut) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   match xs:
     case Nil{}:
       Cut.out(c)
@@ -77,14 +77,14 @@ def Cut.go(xs: List<&2, Word(8n)>, c: Cut) -> Maybe<List<&2, List<&2, Word(8n)>>
     case Con{+t, Con{b, rest}}:
       Cut.go(rest, Cut.next(Tag.way(Word.to_nat(8n, t)), t, b, c))
 
-def Cut.start(first: Nat, rest: List<&2, Word(8n)>) -> Maybe<List<&2, List<&2, Word(8n)>>>:
+def Cut.start(first: Nat, rest: List<&2, Word(8n)>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   match first:
     case 2n:
       Cut.go(rest, Cut{Toks.none{}, Some{Nil{}}})
     case _:
       None{}
 
-def Cut.of(bs: List<&2, Word(8n)>) -> Maybe<List<&2, List<&2, Word(8n)>>>:
+def Cut.of(bs: List<&2, Word(8n)>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   match bs:
     case Con{t, Con{_, rest}}:
       Cut.start(Tag.way(Word.to_nat(8n, t)), rest)
@@ -95,24 +95,24 @@ def Cut.of(bs: List<&2, Word(8n)>) -> Maybe<List<&2, List<&2, Word(8n)>>>:
 type Part is Data:
   Part{d: Bk.Def, bs: List<&2, Word(8n)>}
 
-def Part.put(ds: Maybe<List<&2, Bk.Def>>, bs: List<&2, Word(8n)>) -> Maybe<Part>:
+def Part.put(ds: Maybe<List<&2, Bk.Def>>, bs: List<&2, Word(8n)>) -> Maybe<&2, Part>:
   match ds:
     case Some{Con{d, Nil{}}}:
       Some{Part{d, bs}}
     case _:
       None{}
 
-def Part.of(+bs: List<&2, Word(8n)>) -> Maybe<Part>:
+def Part.of(+bs: List<&2, Word(8n)>) -> Maybe<&2, Part>:
   Part.put(Bk.Book.read.go(bs, Some{Con{Bk.Item.defs{Nil{}}, Nil{}}}), bs)
 
-def Parts.put(p: Maybe<Part>, ps: Maybe<List<&2, Part>>) -> Maybe<List<&2, Part>>:
+def Parts.put(p: Maybe<&2, Part>, ps: Maybe<&2, List<&2, Part>>) -> Maybe<&2, List<&2, Part>>:
   match p ps:
     case Some{p} Some{ps}:
       Some{Con{p, ps}}
     case _ _:
       None{}
 
-def Parts.of(ss: List<&2, List<&2, Word(8n)>>) -> Maybe<List<&2, Part>>:
+def Parts.of(ss: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Part>>:
   match ss:
     case Nil{}:
       Some{Nil{}}
@@ -134,7 +134,7 @@ def Def.name(d: Bk.Def) -> List<&2, Word(8n)>:
 # The found bodies
 # ----------------
 
-def World.at.if(is_k: Bool, x: Bk.Term, rest: Maybe<Bk.Term>) -> Maybe<Bk.Term>:
+def World.at.if(is_k: Bool, x: Bk.Term, rest: Maybe<&2, Bk.Term>) -> Maybe<&2, Bk.Term>:
   match is_k:
     case True{}:
       Some{x}
@@ -142,7 +142,7 @@ def World.at.if(is_k: Bool, x: Bk.Term, rest: Maybe<Bk.Term>) -> Maybe<Bk.Term>:
       rest
 
 # the body for the def k, when it is open
-def World.at(open: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>, +k: List<&2, Word(8n)>) -> Maybe<Bk.Term>:
+def World.at(open: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>, +k: List<&2, Word(8n)>) -> Maybe<&2, Bk.Term>:
   match open world:
     case Con{n, names} Con{x, xs}:
       World.at.if(Sd.Name.is_eq(n, k), x, World.at(names, xs, k))
@@ -152,7 +152,7 @@ def World.at(open: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>, +k: L
 def Part.new(+d: Bk.Def) -> Part:
   Part{d, W.Write.def(d, W.Write.token(12, Nil{}))}
 
-def Part.fill(x: Maybe<Bk.Term>, p: Part) -> Part:
+def Part.fill(x: Maybe<&2, Bk.Term>, p: Part) -> Part:
   match x p:
     case None{} p:
       p
@@ -278,7 +278,7 @@ def Names.in(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> Bool:
     case Con{k, rest}:
       Bool.and(Marks.has(k, s), Names.in(rest, s))
 
-def Goals.if(here: Bool, ps: List<&2, Part>) -> Maybe<List<&2, List<&2, Word(8n)>>>:
+def Goals.if(here: Bool, ps: List<&2, Part>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   match here:
     case True{}:
       Some{Parts.bytes(ps)}
@@ -286,18 +286,18 @@ def Goals.if(here: Bool, ps: List<&2, Part>) -> Maybe<List<&2, List<&2, Word(8n)
       None{}
 
 # the bytes of the parts ps, when each goal is one of them
-def Goals.of(+ps: List<&2, Part>, goals: List<&2, List<&2, Word(8n)>>) -> Maybe<List<&2, List<&2, Word(8n)>>>:
+def Goals.of(+ps: List<&2, Part>, goals: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   Goals.if(Names.in(goals, Marks.of(Parts.names(ps))), ps)
 
 # the bytes of the defs that the core has to check
-def Chosen.of(+ps: List<&2, Part>, goals: List<&2, List<&2, Word(8n)>>) -> Maybe<List<&2, List<&2, Word(8n)>>>:
+def Chosen.of(+ps: List<&2, Part>, goals: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   match goals:
     case Nil{}:
       Some{Parts.bytes(ps)}
     case Con{+g, +rest}:
       Goals.of(Parts.keep(ps, Marks.of(Reach.go(U32.to_nat(4294967295), Reach{Con{g, rest}, Nm.Trie.empty{}, Nil{}}, Parts.index(ps, Nm.Trie.empty{})))), Con{g, rest})
 
-def Chosen.parts(ps: Maybe<List<&2, Part>>, open: List<&2, List<&2, Word(8n)>>, goals: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>) -> Maybe<List<&2, List<&2, Word(8n)>>>:
+def Chosen.parts(ps: Maybe<&2, List<&2, Part>>, open: List<&2, List<&2, Word(8n)>>, goals: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   match ps:
     case None{}:
       None{}
@@ -305,7 +305,7 @@ def Chosen.parts(ps: Maybe<List<&2, Part>>, open: List<&2, List<&2, Word(8n)>>, 
       Chosen.of(Parts.fill(ps, open, world), goals)
 
 # the same for the bytes ss of the defs of the book. The whole book, with no def open, is not read
-def Chosen(ss: List<&2, List<&2, Word(8n)>>, open: List<&2, List<&2, Word(8n)>>, goals: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>) -> Maybe<List<&2, List<&2, Word(8n)>>>:
+def Chosen(ss: List<&2, List<&2, Word(8n)>>, open: List<&2, List<&2, Word(8n)>>, goals: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>) -> Maybe<&2, List<&2, List<&2, Word(8n)>>>:
   match open goals:
     case Nil{} Nil{}:
       Some{ss}
@@ -421,7 +421,7 @@ def Judge.rows(+rows: U32, +ss: List<&2, List<&2, Word(8n)>>) -> Verdict:
 def Judge.of(+ss: List<&2, List<&2, Word(8n)>>) -> Verdict:
   Judge.rows(Rows.of(Bytes.all(ss, 0)), ss)
 
-def Judge.chosen(ss: Maybe<List<&2, List<&2, Word(8n)>>>) -> Verdict:
+def Judge.chosen(ss: Maybe<&2, List<&2, List<&2, Word(8n)>>>) -> Verdict:
   match ss:
     case None{}:
       Verdict.open{}
@@ -483,14 +483,14 @@ def Search.none(open: List<&2, List<&2, Word(8n)>>, goals: List<&2, List<&2, Wor
     case Con{_, _}:
       Nil{}
 
-def Run.ask(q: Maybe<Part>, +ss: List<&2, List<&2, Word(8n)>>, search: Search()) -> List<&2, Word(8n)>:
+def Run.ask(q: Maybe<&2, Part>, +ss: List<&2, List<&2, Word(8n)>>, search: Search()) -> List<&2, Word(8n)>:
   match q:
     case Some{Part{Bk.Def{_, Bk.Term.Enu{+open}, Bk.Term.Enu{+goals}, _}, _}}:
       Tries.of(search(open, goals, ss), False{}, ss, open, goals)
     case _:
       Answer.no(False{})
 
-def Run.cut(ss: Maybe<List<&2, List<&2, Word(8n)>>>, search: Search()) -> List<&2, Word(8n)>:
+def Run.cut(ss: Maybe<&2, List<&2, List<&2, Word(8n)>>>, search: Search()) -> List<&2, Word(8n)>:
   match ss:
     case Some{Con{q, rest}}:
       Run.ask(Part.of(q), rest, search)
