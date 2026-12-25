@@ -369,10 +369,15 @@ def Put.typed(w: Thawed, ns: R.Names, inv: Array<U32>, k: U32, ty: U32, v: Bk.Te
     case Thawed{s, g}:
       Put.alone(Rd.term(v, R.Reader{s, ns, Nil{}, Array.new(U32, 0n, 0), 0, False{}}), g, inv, k, ty, f, top)
 
+def Q.begun(q: K.Q) -> K.Q:
+  K.On(K.Q, K.Q.get(q, K.Reg.ask()), q => +ask =>
+  K.Q.set(q, K.Reg.ask(), U32.inc(ask)))
+
+# the store without the terms of the last check, and with new steps. The normal forms that are kept may be such terms
 def Q.begin(q: K.Q, steps: U32) -> K.Q:
   match q:
     case K.Q{s, m}:
-      K.Q{C.St.begin(s, False{}, steps), m}
+      Q.begun(K.Q{C.St.begin(s, False{}, steps), m})
 
 # the laws of the def k are no more in reach: no hole has so high a place
 def Index.drop(n: Nat, q: K.Q, +k: U32) -> K.Q:

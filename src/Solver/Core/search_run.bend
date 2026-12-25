@@ -457,5 +457,4 @@ def Self.set(q: K.Q, +t: U32) -> K.Q:
 
 # the search for a body of the def k, which is of the place place and has the type t
 def Search.new(q: K.Q, +k: U32, +place: U32, +t: U32) -> Search:
-  K.On(Search, K.Q.get(q, K.Reg.ask()), q => +ask =>
-  Search{K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(Self.set(q, t), K.Reg.took(), 0), K.Reg.ask(), U32.inc(ask)), K.Reg.root(), k), K.Reg.place(), place), K.Reg.deep(), 0), K.Reg.first(), 1), Start(t, 0), Nil{}, 0, t})
+  Search{K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(Self.set(q, t), K.Reg.took(), 0), K.Reg.root(), k), K.Reg.place(), place), K.Reg.deep(), 0), K.Reg.first(), 1), Start(t, 0), Nil{}, 0, t}

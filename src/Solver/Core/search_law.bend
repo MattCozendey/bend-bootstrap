@@ -154,34 +154,7 @@ def Index.when(m: Nat, q: K.Q, +t: U32, +k: U32, +place: U32, +c: U32, +n: U32, 
           K.On(K.Q, Head(1024n, q, b), q => +g =>
           Index.when(p, Index.put(Index.put(q, h, k, place, c, n, a, left), g, k, place, c, n, b, left), rest, k, place, c, n, U32.sub(left, 1))))))))
 
-# what is left of room nodes after the calls, pairs and successors of t, as a tree: a part that stands twice counts twice,
-# since a map of the core walks it twice, and a map costs no steps
-def Room(n: Nat, q: K.Q, +t: U32, +room: U32) -> K.Q & U32:
-  match n:
-    case 0n:
-      (q, 0)
-    case 1n++p:
-      K.If(K.Q & U32, U32.is_le(room, 1), q,
-        q => (q, 0),
-        q => +left = U32.sub(room, 1)
-        K.If(K.Q & U32, K.is_call(t), q,
-          q => K.Row(K.Q & U32, q, t, q => _ => +f => +x => _ =>
-          K.On(K.Q & U32, Room(p, q, x, left), q => +more =>
-          Room(p, q, f, more))),
-          q => K.If(K.Q & U32, S.Ref.is(t, S.K.TUP()), q,
-            q => K.Row(K.Q & U32, q, t, q => _ => +x => +y => _ =>
-            K.On(K.Q & U32, Room(p, q, x, left), q => +more =>
-            Room(p, q, y, more))),
-            q => K.If(K.Q & U32, S.Ref.is(t, S.K.SUC()), q,
-              q => K.Row(K.Q & U32, q, t, q => _ => _ => +x => _ =>
-              Room(p, q, x, left)),
-              q => (q, left)))))
-
-# the most nodes of an evaluated side
-def SIDE() -> U32:
-  512
-
-# the side a of an equation under n binders, evaluated; 0 when this has the same head or is too large
+# the side a of an equation under n binders, evaluated; 0 when this has the same head
 def Side.norm(q: K.Q, +a: U32, +n: U32) -> K.Q & U32:
   K.If(K.Q & U32, Bool.not(K.is_call(a)), q,
     q => (q, 0),
@@ -192,15 +165,12 @@ def Side.norm(q: K.Q, +a: U32, +n: U32) -> K.Q & U32:
     K.On(K.Q & U32, Head(1024n, q, w), q => +g =>
     K.If(K.Q & U32, Bool.or(U32.is_zero(g), U32.is_eq(g, h)), q,
       q => (q, 0),
-      q => K.On(K.Q & U32, Room(4096n, q, w, SIDE()), q => +room =>
-      K.If(K.Q & U32, U32.is_zero(room), q,
-        q => (q, 0),
-        q => # the equation of w with itself, back under the binders
-        K.On(K.Q & U32, K.Q.eql(q, w, w, S.EMPTY()), q => +e =>
-        K.On(K.Q & U32, Under.close(vs, q, e), q => +r =>
-        Under.on(K.Q & U32, Under.of(U32.to_nat(n), q, r, 0), q => +c => _ =>
-        K.Row(K.Q & U32, q, c, q => _ => +x => _ => _ =>
-        (q, x)))))))))))))
+      q => # the equation of w with itself, back under the binders
+      K.On(K.Q & U32, K.Q.eql(q, w, w, S.EMPTY()), q => +e =>
+      K.On(K.Q & U32, Under.close(vs, q, e), q => +r =>
+      Under.on(K.Q & U32, Under.of(U32.to_nat(n), q, r, 0), q => +c => _ =>
+      K.Row(K.Q & U32, q, c, q => _ => +x => _ => _ =>
+      (q, x)))))))))))
 
 # the law also by its evaluated side a
 def Index.norm(q: K.Q, +k: U32, +place: U32, +c: U32, +n: U32, +a: U32) -> K.Q:
