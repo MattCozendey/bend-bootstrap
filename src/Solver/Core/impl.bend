@@ -55,6 +55,15 @@ def St.first(s: S.St) -> S.St & U32:
       S.K.KS(), 0, 1, S.Ref.leaf(24, 4)),
     S.K.TUP(), 1, S.Lab.zero(), S.Lab.unit())
 
+# the smaller one of rows and n: a cache needs no more places than there are terms. It needs no mask of its own
+# either: an array wraps each place, and an entry names the term that it is of
+def Places.least(rows: Nat, n: Nat) -> Nat:
+  match rows n:
+    case 1n+a 1n+b:
+      1n+Places.least(a, b)
+    case _ _:
+      0n
+
 # n, whatever x is. A proof has a variable for x: with a literal alone, two equal stores would be compared
 # place by place
 def Places.of(x: Nat, n: Nat) -> Nat:
@@ -69,10 +78,10 @@ def Places.of(x: Nat, n: Nat) -> Nat:
 def St.new(+rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
   S.St{
     Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1),
-    Array.new(S.Weak, Places.of(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, left,
+    Array.new(S.Weak, Places.least(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, left,
     S.World{
-      Array.new(S.Head, Places.of(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
-      Array.new(S.Same, Places.of(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
+      Array.new(S.Head, Places.least(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
+      Array.new(S.Same, Places.least(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
       0, 0, 0, False{}}}
 
 def Names.new(+letters: Nat, names: Nat) -> R.Names:
