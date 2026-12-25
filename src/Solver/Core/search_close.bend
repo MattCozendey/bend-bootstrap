@@ -316,10 +316,10 @@ def Laws(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +h: U32, +i: U32, +root: U32, +pla
         q => q,
         q => K.On(K.Q, K.Q.get(q, Lw.Entry(i, 2)), q => +next =>
         K.On(K.Q, K.Q.get(q, Lw.Entry(i, 4)), q => +at =>
-        K.If(K.Q, U32.is_lt(place, at), q,
+        K.On(K.Q, K.Q.get(q, Lw.Entry(i, 1)), q => +c =>
+        K.If(K.Q, Bool.or(U32.is_lt(place, at), Bool.not(S.Ref.is(c, S.K.EQL()))), q,
           q => Laws(p, q, g, x, h, next, root, place, 1n+m),
           q => K.On(K.Q, K.Q.get(q, Lw.Entry(i, 0)), q => +k =>
-          K.On(K.Q, K.Q.get(q, Lw.Entry(i, 1)), q => +c =>
           K.On(K.Q, K.Q.get(q, Lw.Entry(i, 3)), q => +c2 =>
           K.Type.of(K.Q, q, k, q => +t =>
           K.On(K.Q, K.Q.get(K.Q.tick(q), Lw.Entry(i, 5)), q => +side =>
@@ -447,7 +447,7 @@ def Goal.close(q: K.Q, g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
     case G.Goal{+vs, +t, +args, +new}:
       q = Cl.Clear(q)
       K.If(K.Q & U32, Bool.not(S.Ref.is(w, S.K.EQL())), q,
-        q => K.On(K.Q & U32, Lw.Fact(vs, q, new, t), q => +v =>
+        q => K.On(K.Q & U32, Lw.Fact(q, vs, new, t), q => +v =>
         K.If(K.Q & U32, K.is_some(v), q,
           q => (q, v),
           q => K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
@@ -459,9 +459,12 @@ def Goal.close(q: K.Q, g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
         K.On(K.Q & U32, K.Within(q, most, q => K.Q.conv(q, new, a, b)), q => +same =>
         K.If(K.Q & U32, U32.is_eq(same, 1), q,
           q => (q, S.RFL()),
-          q => K.On(K.Q & U32, Cl.Put(q, a), q => +x =>
-          K.On(K.Q & U32, Cl.Put(q, b), q => +y =>
-          K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
-          K.If(K.Q & U32, K.is_some(pf), q,
-            q => (q, pf),
-            q => Rounds(n, q, G.Goal{vs, t, args, new}, x, y, d, w))))))))))
+          q => K.On(K.Q & U32, Lw.Fact(q, vs, new, w), q => +v =>
+          K.If(K.Q & U32, K.is_some(v), q,
+            q => (q, v),
+            q => K.On(K.Q & U32, Cl.Put(q, a), q => +x =>
+            K.On(K.Q & U32, Cl.Put(q, b), q => +y =>
+            K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
+            K.If(K.Q & U32, K.is_some(pf), q,
+              q => (q, pf),
+              q => Rounds(n, q, G.Goal{vs, t, args, new}, x, y, d, w))))))))))))

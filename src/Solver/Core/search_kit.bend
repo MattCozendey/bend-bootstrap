@@ -310,8 +310,23 @@ def Reg.count() -> U32:
 def Reg.held() -> U32:
   30
 
+# 1: a program that does nothing is passed over (Idle of search_prog.bend)
+def Reg.busy() -> U32:
+  31
+
+# how many levels of depth a law takes that is not used as a rewrite, and the most of these for one goal
+def Reg.price() -> U32:
+  32
+
+def Reg.ways() -> U32:
+  33
+
+# the steps to compare a goal with one variable of the context, in the first pass
+def Reg.near() -> U32:
+  34
+
 def Limits(q: Q) -> Q:
-  Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.wide(), 2), Reg.pass(), 5000), Reg.most(), 420), Reg.tries(), 80), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000)
+  Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.wide(), 2), Reg.pass(), 5000), Reg.most(), 420), Reg.tries(), 80), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000), Reg.price(), 1), Reg.ways(), 24), Reg.near(), 300)
 
 # Budgets
 # -------

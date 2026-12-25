@@ -258,13 +258,31 @@ def Tried.is(r: K.Q & U32, uses: Array<U32>, i: U32, v: U32) -> Tried:
   (q, ok) = r
   Tried.typed(q, U32.is_eq(ok, 1), uses, i, v)
 
+# whether the body v of the type t does nothing: it is one of its arguments, or a constant of them. under: it has one.
+# It fits nearly each type and often holds small laws, so it comes first, and says nothing
+def Idle(n: Nat, q: K.Q, +t: U32, +v: U32, +under: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, 0)
+    case 1n++p:
+      K.If(K.Q & U32, Bool.and(S.Ref.is(t, S.K.ALL()), S.Ref.is(v, S.K.LAM())), q,
+        q => K.Row(K.Q & U32, q, v, q => _ => +f => _ => _ =>
+        K.Row(K.Q & U32, q, t, q => _ => _ => +b => _ =>
+        Idle(p, q, b, f, 1))),
+        q => K.If(K.Q & U32, Bool.or(S.Ref.is(t, S.K.ALL()), U32.is_zero(under)), q,
+          q => (q, 0),
+          q => (q, Bool.pick(U32, Bool.or(S.Ref.is(v, S.K.VAR()), S.Ref.is_closed(v)), 1, 0))))
+
+# ok: 0 the core refuses it, 1 a body, 2 a body that does nothing, when these are passed over
 def Tried.of(q: K.Q, uses: Array<U32>, w: Want) -> Tried:
   match w:
     case Want{+k, +t, +i, +base, _, _, _, _}:
       K.Body(Tried, q, k, q => +b =>
       K.On(Tried, Flat(4096n, q, base, b, 0), q => +v =>
       Tried.on(Tried, Tried.is(K.Q.check(K.Q.forget(Q.put(q, k, i, t, 0)), v, t), uses, i, v), q => uses => +ok => +v =>
-      Tried{Q.put(q, k, i, t, b), uses, ok, v})))
+      K.On(Tried, Idle(64n, q, t, v, 0), q => +idle =>
+      K.On(Tried, K.Q.get(q, K.Reg.busy()), q => +busy =>
+      Tried{Q.put(q, k, i, t, b), uses, Bool.pick(U32, U32.is_eq(3, U32.add(ok, U32.add(idle, busy))), 2, ok), v})))))
 
 def Moves.free(ms: List<&2, M.Move>) -> U32:
   match ms:
@@ -349,25 +367,28 @@ def Prog.step(x: Prog, +w: Want) -> Act:
           q => Act.on{Prog{q, open, fs, next, size, skip, tries, bad, ws, True{}}},
           q => K.If(Act, U32.is_lt(1, to), q,
             q => Act.on{Prog.turn(q, w, Holes.get(open, to), open, fs, next, size, skip, tries, bad, ws)},
-            q => K.If(Act, U32.is_lt(0, skip), q,
-              q => Act.on{Prog{q, open, fs, next, size, U32.sub(skip, 1), tries, bad, ws, True{}}},
-              q => Act.try{Prog{q, open, fs, next, size, skip, tries, bad, ws, True{}}}))))))
+            q => Act.try{Prog{q, open, fs, next, size, skip, tries, bad, ws, True{}}})))))
 
 type Round is Type:
   Round.on{a: Act, uses: Array<U32>}
   Round.end{x: Found}
 
-def Round.tried(ok: Bool, x: Prog, uses: Array<U32>, v: U32) -> Round:
-  match ok x:
-    case True{} x:
+# ok: it is a body, last: no more are given over, idle: it is passed over
+def Round.tried(ok: Bool, last: Bool, idle: Bool, x: Prog, uses: Array<U32>, v: U32) -> Round:
+  match ok last idle x:
+    case True{} True{} _ x:
       Round.end{Found{x, uses, 1, v}}
-    case False{} Prog{q, open, fs, next, size, skip, tries, bad, ws, on}:
+    case True{} False{} _ Prog{q, open, fs, next, size, skip, tries, bad, ws, on}:
+      Round.on{Act.on{Prog{q, open, fs, next, size, U32.sub(skip, 1), tries, bad, ws, on}}, uses}
+    case False{} _ True{} x:
+      Round.on{Act.on{x}, uses}
+    case False{} _ False{} Prog{q, open, fs, next, size, skip, tries, bad, ws, on}:
       Round.on{Act.on{Prog{q, open, fs, next, size, skip, tries, U32.inc(bad), ws, on}}, uses}
 
-def Round.try(x: Tried, open: List<&2, Hole>, fs: List<&2, Frame>, next: U32, size: U32, skip: U32, tries: U32, bad: U32, ws: List<&2, M.Due>, on: Bool) -> Round:
+def Round.try(x: Tried, open: List<&2, Hole>, fs: List<&2, Frame>, next: U32, size: U32, +skip: U32, tries: U32, bad: U32, ws: List<&2, M.Due>, on: Bool) -> Round:
   match x:
-    case Tried{q, uses, ok, v}:
-      Round.tried(U32.is_eq(ok, 1), Prog{q, open, fs, next, size, skip, tries, bad, ws, on}, uses, v)
+    case Tried{q, uses, +ok, v}:
+      Round.tried(U32.is_eq(ok, 1), U32.is_zero(skip), U32.is_eq(ok, 2), Prog{q, open, fs, next, size, skip, tries, bad, ws, on}, uses, v)
 
 def Round.go(n: Nat, x: Round, +w: Want) -> Found:
   match n x:

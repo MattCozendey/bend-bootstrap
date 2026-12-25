@@ -10,6 +10,7 @@ import ./proposal.bend as P
 import ./search_kit.bend as K
 import ./search_goal.bend as G
 import ./search_run.bend as Sr
+import ./search_way.bend as Wy
 import ./search_law.bend as Lw
 import ./search_make.bend as M
 import ./search_prog.bend as Pg
@@ -100,7 +101,7 @@ def Search.checked(x: Sr.Search, uses: Array<U32>, self: U32) -> Got:
 # One hole
 # --------
 
-# what the search tells of one hole. says: as in Got, or 4 the book does not fit, 5 the hole is no law, or not there
+# what the search tells of one hole. says: as in Got, or 4 the book does not fit, 5 the values of the hole are types, or it is not there
 type Tell is Type:
   Tell{kept: B.Kept, v: Maybe<&2, Bk.Term>, says: U32, bad: U32, why: U32, d: U32, left: U32}
 
@@ -154,10 +155,10 @@ def Tell.got(r: Got, x: O.Names, room: U32, top: U32, k: U32) -> Tell:
 def Tell.none(q: K.Q, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, says: U32) -> Tell:
   Tell{B.Kept{q, uses, x, room, top, fits, B.At.none{}}, None{}, says, 0, 0, 0, 0}
 
-# a new search. The hole is opaque only as a head: its body may not unfold the opaque defs
+# a new search, for a hole whose values are no types. The hole is opaque only as a head: its body may not unfold the opaque defs
 def Hole.new(r: K.Q & U32, uses: Array<U32>, x: O.Names, +room: U32, top: U32, +k: U32, +place: U32, ty: U32, +steps: U32) -> Tell:
   match r:
-    case (q, 0):
+    case (q, 1):
       Tell.none(q, uses, x, room, top, True{}, 5)
     case (q, _):
       Tell.got(
@@ -168,7 +169,7 @@ def Hole.def(r: C.Found, m: Array<U32>, uses: Array<U32>, x: O.Names, room: U32,
   match r:
     case C.Found{s, S.Def{+i, +ty, _, _}}:
       Hole.new(
-        Is.law(Bool.pick(Nat, U32.is_zero(i), 0n, 64n), B.Q.begin(K.Q{R.Def.store(s, k, S.Def{i, ty, 0, 0}), m}, LOOK()), ty, 0),
+        Wy.Is.kind(Bool.pick(Nat, U32.is_zero(i), 0n, 64n), B.Q.begin(K.Q{R.Def.store(s, k, S.Def{i, ty, 0, 0}), m}, LOOK()), ty, 0),
         uses, x, room, top, k, i, ty, steps)
 
 # the search goes on where it stopped. What the store kept when the steps ended is forgotten
@@ -242,8 +243,8 @@ def Q.nat(q: K.Q, +k: U32) -> K.Q & U32:
   M.Def.on(K.Q & U32, M.Def.of(q, k), q => _ => _ => +v =>
   (q, Bool.pick(U32, U32.is_zero(v), 0, S.Ref.ref(k))))
 
-def Prog.hole(q: K.Q, uses: Array<U32>, +k: U32, +ls: List<&2, U32>, +nat: U32, +skip: U32) -> Pg.Found:
-  M.Def.on(Pg.Found, M.Def.of(q, k), q => +i => +t => _ =>
+def Prog.hole(q: K.Q, uses: Array<U32>, +k: U32, +ls: List<&2, U32>, +nat: U32, +skip: U32, +busy: U32) -> Pg.Found:
+  M.Def.on(Pg.Found, M.Def.of(K.Q.set(q, K.Reg.busy(), busy), k), q => +i => +t => _ =>
   G.Terms.on(Pg.Found, Laws.refs(ls, q, Nil{}), q => +ks =>
   G.Terms.on(Pg.Found, M.Calls.of(ks, q, i), q => +calls =>
   K.On(Pg.Found, Q.nat(q, nat), q => +nat =>
@@ -283,23 +284,24 @@ def Numbers.of(ks: List<&2, List<&2, Word(8n)>>, r: Numbers) -> Numbers:
     case Con{k, rest} Numbers{x, ls}:
       Numbers.of(rest, Numbers.put(O.Names.number(x, k), ls))
 
-def Prog.named(r: Numbers, q: K.Q, uses: Array<U32>, room: U32, top: U32, skip: U32) -> Tell:
+def Prog.named(r: Numbers, q: K.Q, uses: Array<U32>, room: U32, top: U32, skip: U32, busy: U32) -> Tell:
   match r:
     case Numbers{x, Con{nat, Con{k, ls}}}:
-      Prog.found(Prog.hole(q, uses, k, ls, nat, skip), x, room, top)
+      Prog.found(Prog.hole(q, uses, k, ls, nat, skip, busy), x, room, top)
     case Numbers{x, _}:
       Tell.none(q, uses, x, room, top, True{}, 5)
 
 def NAT() -> List<&2, Word(8n)>:
   [Sd.Byte.from_u32(78), Sd.Byte.from_u32(97), Sd.Byte.from_u32(116)]
 
-# a body for the program k, so that small cases of the laws ks hold: the one after so many others as skip says
-def Program(kept: B.Kept, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, skip: U32) -> Tell:
+# a body for the program k, so that small cases of the laws ks hold: the one after so many others as skip says. busy: 1
+# passes over the ones that do nothing
+def Program(kept: B.Kept, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, skip: U32, busy: U32) -> Tell:
   match kept:
     case B.Kept{q, uses, x, room, top, False{}, _}:
       Tell.none(q, uses, x, room, top, False{}, 4)
     case B.Kept{q, uses, x, room, top, True{}, _}:
-      Prog.named(Numbers.of(List.append(&2, List<&2, Word(8n)>, ks, [k, NAT()]), Numbers{x, Nil{}}), B.Q.begin(q, steps), uses, room, top, skip)
+      Prog.named(Numbers.of(List.append(&2, List<&2, Word(8n)>, ks, [k, NAT()]), Numbers{x, Nil{}}), B.Q.begin(q, steps), uses, room, top, skip, busy)
 
 # A program with the proofs of its laws
 # ------------------------------------
@@ -343,7 +345,7 @@ def Group.told(x: Tell, +k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>
 def Group.go(n: Nat, x: Group, +k: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>, +steps: U32, +proof: U32) -> Group:
   match n x:
     case 1n+p Group{Tell{kept, _, _, _, _, _, _}, _, shown, +seen, False{}}:
-      Group.go(p, Group.told(Program(kept, k, ks, steps, seen), k, ks, proof, shown, seen), k, ks, steps, proof)
+      Group.go(p, Group.told(Program(kept, k, ks, steps, seen, 0), k, ks, proof, shown, seen), k, ks, steps, proof)
     case _ x:
       x
 
@@ -495,16 +497,25 @@ def Asked.program(x: Tell, +k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, all:
     case Tell{kept, None{}, _, _, _, _, _}:
       Asked{kept, cs, False{}}
 
-def Asked.tested(x: Named, +k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, steps: U32, skip: U32) -> Asked:
+# with no other body, one that does nothing, when it is late
+def Tell.idle(x: Tell, late: Bool, k: List<&2, Word(8n)>, ls: List<&2, List<&2, Word(8n)>>, steps: U32) -> Tell:
+  match x late:
+    case Tell{kept, None{}, _, _, _, _, _} True{}:
+      Program(kept, k, ls, steps, 0, 0)
+    case x _:
+      x
+
+def Asked.tested(x: Named, +k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, +steps: U32, +skip: U32, late: Bool) -> Asked:
   match x:
     case Named{kept, ls}:
-      Asked.program(Program(kept, k, List.reverse(&2, List<&2, Word(8n)>, ls), steps, skip), k, cs, True{})
+      +ls = List.reverse(&2, List<&2, Word(8n)>, ls)
+      Asked.program(Tell.idle(Program(kept, k, ls, steps, skip, 1), Bool.and(late, U32.is_zero(skip)), k, ls, steps), k, cs, True{})
 
 # a body for each program, the first one with skip, until one gets none
-def Programs.go(ps: List<&2, List<&2, Word(8n)>>, x: Asked, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32, skip: U32) -> Asked:
+def Programs.go(ps: List<&2, List<&2, Word(8n)>>, x: Asked, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32, skip: U32, +late: Bool) -> Asked:
   match ps x:
     case Con{+k, +rest} Asked{kept, cs, True{}}:
-      Programs.go(rest, Asked.tested(Laws.for(laws, Named{kept, Nil{}}, k, rest), k, cs, steps, skip), laws, steps, 0)
+      Programs.go(rest, Asked.tested(Laws.for(laws, Named{kept, Nil{}}, k, rest), k, cs, steps, skip, late), laws, steps, 0, late)
     case _ x:
       x
 
@@ -550,12 +561,12 @@ def Best.laws(x: Asked, ps: List<&2, List<&2, Word(8n)>>, laws: List<&2, List<&2
 
 # at most n tries, each one with the next body of the first program. A try has steps for its programs, and as many for
 # its laws
-def Best.go(n: Nat, x: Best, +ps: List<&2, List<&2, Word(8n)>>, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32, +skip: U32) -> Best:
+def Best.go(n: Nat, x: Best, +ps: List<&2, List<&2, Word(8n)>>, +laws: List<&2, List<&2, Word(8n)>>, +steps: U32, +skip: U32, +late: Bool) -> Best:
   match n x:
     case 1n+p Best{kept, old, m, _, True{}}:
       Best.go(p,
-        Best.laws(Programs.go(ps, Asked{kept, Nil{}, True{}}, laws, Steps.each(steps, ps), skip), ps, laws, Steps.each(steps, laws), old, m),
-        ps, laws, steps, U32.inc(skip))
+        Best.laws(Programs.go(ps, Asked{kept, Nil{}, True{}}, laws, Steps.each(steps, ps), skip, late), ps, laws, Steps.each(steps, laws), old, m),
+        ps, laws, steps, U32.inc(skip), late)
     case _ x:
       x
 
@@ -580,16 +591,20 @@ def Best.end(x: Best) -> B.Kept & List<&2, P.Proposal>:
     case Best{kept, cs, _, _, _}:
       (kept, Fills.of(cs))
 
+# from this turn on a program that does nothing is a body too, when there is no other one
+def LATE() -> U32:
+  4
+
 # how many programs a turn tries
 def Turn.tries(+turn: U32) -> U32:
   U32.min(8, U32.inc(U32.div(turn, 2)))
 
-def Propose.parted(x: Parted, +steps: U32, +tries: U32) -> B.Kept & List<&2, P.Proposal>:
+def Propose.parted(x: Parted, +steps: U32, +tries: U32, late: Bool) -> B.Kept & List<&2, P.Proposal>:
   match x:
     case Parted{kept, +laws, Nil{}}:
       Asked.end(Holes.go(laws, Asked{kept, Nil{}, True{}}, Steps.each(steps, laws)))
     case Parted{kept, laws, Con{p, ps}}:
-      Best.end(Best.go(U32.to_nat(tries), Best{kept, Nil{}, 0n, False{}, True{}}, Con{p, ps}, laws, U32.div(steps, U32.mul(2, tries)), 0))
+      Best.end(Best.go(U32.to_nat(tries), Best{kept, Nil{}, 0n, False{}, True{}}, Con{p, ps}, laws, U32.div(steps, U32.mul(2, tries)), 0, late))
 
 # the steps of a turn
 def Propose.steps(turn: U32) -> U32:
@@ -607,4 +622,4 @@ def Propose.edit(kept: B.Kept, c: Sl.Change, ds: List<&2, Bk.Def>) -> B.Kept:
 # search goes on where it stopped
 def Propose(kept: B.Kept, ks: List<&2, List<&2, Word(8n)>>, turn: U32) -> B.Kept & List<&2, P.Proposal>:
   +turn = turn
-  Propose.parted(Parted.start(kept, List.reverse(&2, List<&2, Word(8n)>, ks)), Propose.steps(turn), Turn.tries(turn))
+  Propose.parted(Parted.start(kept, List.reverse(&2, List<&2, Word(8n)>, ks)), Propose.steps(turn), Turn.tries(turn), U32.is_le(LATE(), turn))

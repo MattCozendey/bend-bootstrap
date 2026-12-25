@@ -182,27 +182,37 @@ def Index.norm(q: K.Q, +k: U32, +place: U32, +c: U32, +n: U32, +a: U32) -> K.Q:
     q => K.On(K.Q, Head(1024n, q, x), q => +h =>
     Index.put(q, h, k, place, c, n, x, 0))))))
 
+# what the index has the end c of a law by: all of it, or the left side of an equation
+def End.first(q: K.Q, +c: U32) -> K.Q & U32:
+  K.If(K.Q & U32, Bool.not(S.Ref.is(c, S.K.EQL())), q,
+    q => (q, c),
+    q => K.Row(K.Q & U32, q, c, q => _ => +a => _ => _ =>
+    (q, a)))
+
 # the steps for the index of one law
 def STEPS() -> U32:
   10000
 
-# the def k, whose place is place, when its type ends in an equation. The defs come in the order of the book. What the
+# the def k, whose place is place, by the sides of the equation that its type ends in, or by the end itself. The defs come in the order of the book. What the
 # index has of it stays when a new check begins, and the other terms go
 def Index.def(q: K.Q, +k: U32, +place: U32) -> K.Q:
   K.On(K.Q, K.Q.used(K.Q.fuel(q, STEPS())), q => +had =>
   K.Type.of(K.Q, q, k, q => +t =>
   Under.on(K.Q, Under.eql(q, t), q => +d => +n =>
-  K.On(K.Q, K.Q.keep(q, Bool.pick(U32, S.Ref.is(d, S.K.EQL()), d, 0), had), q => +c =>
-  K.If(K.Q, U32.is_zero(c), q,
-    q => q,
-    q => K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
-    K.On(K.Q, Head(1024n, q, a), q => +h =>
-    K.On(K.Q, Head(1024n, q, b), q => +g =>
-    q = Index.norm(Index.norm(q, k, place, c, n, b), k, place, c, n, a)
-    q = Index.put(Index.put(q, h, k, place, c, n, a, 0), g, k, place, c, n, b, 0)
-    K.If(K.Q, Bool.or(S.Ref.is(a, S.K.VAR()), S.Ref.is(b, S.K.VAR())), q,
-      q => K.Q.stay(Index.when(1024n, q, t, k, place, c, n, n)),
-      q => K.Q.stay(q))))))))))
+  K.On(K.Q, K.Q.keep(q, d, had), q => +c =>
+  K.If(K.Q, Bool.or(U32.is_zero(c), S.Ref.is(c, S.K.TYP())), q,
+    q => K.Q.stay(q),
+    q => K.If(K.Q, Bool.not(S.Ref.is(c, S.K.EQL())), q,
+      q => K.On(K.Q, Head(1024n, q, c), q => +h =>
+      K.Q.stay(Index.put(q, h, k, place, c, n, c, 0))),
+      q => K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
+      K.On(K.Q, Head(1024n, q, a), q => +h =>
+      K.On(K.Q, Head(1024n, q, b), q => +g =>
+      q = Index.norm(Index.norm(q, k, place, c, n, b), k, place, c, n, a)
+      q = Index.put(Index.put(q, h, k, place, c, n, a, 0), g, k, place, c, n, b, 0)
+      K.If(K.Q, Bool.or(S.Ref.is(a, S.K.VAR()), S.Ref.is(b, S.K.VAR())), q,
+        q => K.Q.stay(Index.when(1024n, q, t, k, place, c, n, n)),
+        q => K.Q.stay(q)))))))))))
 
 # Matching
 # --------
@@ -320,24 +330,29 @@ def Match(n: Nat, q: K.Q, work: Work, +ws: List<&2, List<&2, U32>>) -> Ways:
 # Premises
 # --------
 
-# a variable of the context whose type converts with t, or 0
-def Fact(vs: List<&2, G.V>, q: K.Q, +l: U32, +t: U32) -> K.Q & U32:
+# a variable of the context whose type converts with t, in at most most steps for each one, or 0
+def Fact.of(vs: List<&2, G.V>, q: K.Q, +l: U32, +t: U32, +most: U32) -> K.Q & U32:
   match vs:
     case Nil{}:
       (q, 0)
     case Con{G.V{+v, +a, +u, _, _}, +rest}:
       K.If(K.Q & U32, U32.is_zero(u), q,
-        q => Fact(rest, q, l, t),
-        q => K.On(K.Q & U32, K.Q.conv(q, l, a, t), q => +ok =>
+        q => Fact.of(rest, q, l, t, most),
+        q => K.On(K.Q & U32, K.Within(q, most, q => K.Q.conv(q, l, a, t)), q => +ok =>
         K.If(K.Q & U32, U32.is_eq(ok, 1), q,
           q => (q, v),
-          q => Fact(rest, q, l, t))))
+          q => Fact.of(rest, q, l, t, most))))
+
+def Fact(q: K.Q, +vs: List<&2, G.V>, +l: U32, +t: U32) -> K.Q & U32:
+  K.On(K.Q & U32, K.Q.get(q, K.Reg.first()), q => +first =>
+  K.On(K.Q & U32, K.Q.get(q, Bool.pick(U32, U32.is_eq(first, 1), K.Reg.near(), K.Reg.conv())), q => +most =>
+  Fact.of(vs, q, l, t, most)))
 
 # a term of the type t from the classes and the context, or 0
 def Premise(q: K.Q, +vs: List<&2, G.V>, +l: U32, +t: U32) -> K.Q & U32:
   K.On(K.Q & U32, K.Q.weak(q, t), q => +w =>
   K.If(K.Q & U32, Bool.not(S.Ref.is(w, S.K.EQL())), q,
-    q => Fact(vs, q, l, t),
+    q => Fact(q, vs, l, t),
     q => K.Row(K.Q & U32, q, w, q => _ => +a => +b => +d =>
     K.On(K.Q & U32, Cl.Put(q, a), q => +x =>
     K.On(K.Q & U32, Cl.Put(q, b), q => +y =>
@@ -346,7 +361,7 @@ def Premise(q: K.Q, +vs: List<&2, G.V>, +l: U32, +t: U32) -> K.Q & U32:
     K.If(K.Q & U32, U32.is_eq(same, 1), q,
       q => K.On(K.Q & U32, Cl.Equal(q, x, y, d), q => +r =>
       K.Q.ann(q, r, t)),
-      q => Fact(vs, q, l, t))))))))
+      q => Fact(q, vs, l, t))))))))
 
 # whether the variable x is a part of the argument i
 def Is.part(v: G.V, +i: U32) -> Bool:
@@ -372,6 +387,16 @@ def Need(q: K.Q, vs: List<&2, G.V>, +l: U32, +x: U32, +t: U32) -> K.Q & U32:
   K.If(K.Q & U32, K.is_some(x), q,
     q => Cl.Node.term(q, x),
     q => Premise(q, vs, l, t))
+
+# down after the argument e of the number i and the quantity u, or 2 when e may not be there. as: the arguments of the hole
+# as they are known, the last one first
+def Arg.down(q: K.Q, +vs: List<&2, G.V>, +as: List<&2, U32>, +u: U32, +e: U32, +i: U32, +down: U32) -> K.Q & U32:
+  K.If(K.Q & U32, U32.is_eq(down, 1), q,
+    q => (q, 1),
+    q => +own = First(List.drop(&2, U32, List.reverse(&2, U32, as), U32.to_nat(U32.sub(i, 1))))
+    K.If(K.Q & U32, Bool.or(U32.is_zero(u), U32.is_eq(own, e)), q,
+      q => (q, 0),
+      q => (q, Bool.pick(U32, Is.part(G.Vars.get(vs, e), i), 1, 2))))
 
 # the arguments xs (nodes, the first one first) for the function f of the type t. es: the ones before them, the last
 # one first. A call of the hole itself goes down on the arguments as of the hole: down is 1 when an argument did, and
