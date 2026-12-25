@@ -228,7 +228,7 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 
 **The PR that finishes it** (the owner, 2026-12-25): PR #21, the branch `feature/speedup`. It is ready to merge when the solver is proven and the backend uses it:
 
-- **The proof in Bend:** `Law.Def` and `Law.Book` of `src/Solver/Core/laws.bend`, unchanged. The statement of each part is in `src/Solver/Core/proofs/`; the parts are proven side by side. One def below them still fails (`good_go` of `proofs/read_on.bend`), so they are not proven yet.
+- **The proof in Bend:** `Law.Def` and `Law.Book` of `src/Solver/Core/laws.bend`, unchanged. The statement of each part is in `src/Solver/Core/proofs/`; the parts are proven side by side. Proven at 7a2fff7: the kernel's `Book.check` accepts the book of `proofs/laws.bend` whole (11,569 defs, no cache). A change of the core's code needs that run again before it lands.
 - **The proof in Lean:** `found_def` and `found_book` of `src/Solver/scripts/Laws.lean`, unchanged. In progress, from the Bend copy of the theory to the kernel's.
 - **In the backend: one way to compile, and no second entry** (the owner, 2026-12-25). `compile` runs the solver itself on the defs that the program uses. When it finds all of them, the code may rely on their types; for any other book the code is today's. So `no_wrong_result` and the others stay true for every book, with the same words, since a fact is used only after our own proven solver found it. After that, a proven law is a rewrite. Two points to solve, both in the incremental laws:
   - `incremental_equals_fresh` wants the same module for the same defs in any order. The live check looks at the place of a def, so a fact must not depend on the order.
@@ -398,7 +398,7 @@ Two laws, approved by the owner on 2026-12-24. The exact text is in `src/Solver/
 
 With no holes, the filled book is the book itself. "No name twice" is there because the kernel's check asks for it, and `WellTyped` and `Live` do not say it.
 
-**The same two laws in Bend, for the new core** (`src/Solver/Core/laws.bend`: `Law.Def` and `Law.Book`; the proofs in `proofs/laws.bend` are not complete yet). The core gets the book as the bytes that the compiler reads, so what is checked is what is compiled. After any commands, each def that it answers `1` for is typed in the book, live, and the first of its name; and when each def has a `1`, from any number of sessions, so is the whole book. The statements do not change to make a proof easier.
+**The same two laws in Bend, for the new core** (`src/Solver/Core/laws.bend`: `Law.Def` and `Law.Book`, proven in `proofs/laws.bend`). The core gets the book as the bytes that the compiler reads, so what is checked is what is compiled. After any commands, each def that it answers `1` for is typed in the book, live, and the first of its name; and when each def has a `1`, from any number of sessions, so is the whole book. The statements do not change to make a proof easier.
 
 **The bytes of a question and of an answer are still open** (`Protocol` in the file). The owner sees them before the laws are frozen: two different questions must never have the same bytes, and neither must two answers.
 
