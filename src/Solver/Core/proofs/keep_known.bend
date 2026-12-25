@@ -2,7 +2,6 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
-import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../solver_contract/spec.bend as Contract
@@ -14,10 +13,7 @@ import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../edit.bend as E
-import ./run_clear.bend as Cr
-import ./solver_hints.bend as H
 import ./solver_named.bend as Bo
-import ./solver_part.bend as Pt
 import ./edit_refs.bend as R
 import ./edit_fill.bend as Fl
 import ./edit_stay.bend as St
@@ -39,58 +35,6 @@ def Defs() -> Data:
 def World() -> Data:
   List<&2, Bk.Term>
 
-# One world, before an edit
-# -------------------------
-
-def fails_old(fs: List<&2, V.Failed>, +ds: Defs(), +parts: List<&2, V.Part>, +j: R.Name(), h: {V.Parts.has(parts, j) == True{} : Bool}) -> {V.Parts.has(E.Fails.parts(fs, ds, parts), j) == True{} : Bool}:
-  match fs:
-    case Nil{}:
-      h
-    case Con{+f, +rest}:
-      Fk.known_old(f, ds, rest, parts, j, fails_old(rest, ds, parts, j, h))
-
-def all_old(js: R.Names(), +fs: List<&2, V.Failed>, +ds: Defs(), +parts: List<&2, V.Part>, +h: {V.Parts.all(js, parts) == True{} : Bool}) -> {V.Parts.all(js, E.Fails.parts(fs, ds, parts)) == True{} : Bool}:
-  match js:
-    case Nil{}:
-      {==}
-    case Con{+j, +more}:
-      K.and.i(V.Parts.has(E.Fails.parts(fs, ds, parts), j), V.Parts.all(more, E.Fails.parts(fs, ds, parts)), fails_old(fs, ds, parts, j, K.and.l(V.Parts.has(parts, j), V.Parts.all(more, parts), h)),
-        all_old(more, fs, ds, parts, K.and.r(V.Parts.has(parts, j), V.Parts.all(more, parts), h)))
-
-def Clear(+i: S.Instance, +w: World(), fs: List<&2, V.Failed>, +js: R.Names()) -> Data:
-  {V.Fails.clear(fs, js, V.Part.of(Pt.C(D.Instance.fill(i, w), js))) == True{} : Bool}
-
-def all_new(xs: R.Names(), +i: S.Instance, +w: World(), +fs: List<&2, V.Failed>, +parts: List<&2, V.Part>, +js: R.Names(), +hx: {Th.Names.within(xs, js) == True{} : Bool}, +hb: {Th.Names.within(js, Sl.Defs.names(D.Instance.fill(i, w))) == True{} : Bool},
-  +ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, f)), +h: Clear(i, w, fs, js)) -> {V.Parts.all(xs, E.Fails.parts(fs, D.Instance.fill(i, w), parts)) == True{} : Bool}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+j, +more}:
-      +f = D.Instance.fill(i, w)
-      +hj = K.and.l(Th.Names.has(js, j), Th.Names.within(more, js), hx)
-      K.and.i(V.Parts.has(E.Fails.parts(fs, f, parts), j), V.Parts.all(more, E.Fails.parts(fs, f, parts)),
-        Fk.known(fs, i, w, parts, js, j, hj, Cr.within_has(js, Sl.Defs.names(f), j, hb, hj), ok, h),
-        all_new(more, i, w, fs, parts, js, K.and.r(Th.Names.has(js, j), Th.Names.within(more, js), hx), hb, ok, h))
-
-def has_if(b: Bool, +i: S.Instance, +w: World(), +fs: List<&2, V.Failed>, +parts: List<&2, V.Part>, +js: R.Names(), +hb: {Th.Names.within(js, Sl.Defs.names(D.Instance.fill(i, w))) == True{} : Bool}, ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, f)),
-  eb: {V.Parts.all(js, parts) == b : Bool}, h: {Bool.or(b, V.Fails.clear(fs, js, V.Part.of(Pt.C(D.Instance.fill(i, w), js)))) == True{} : Bool}) -> {V.Parts.all(js, E.Fails.parts(fs, D.Instance.fill(i, w), parts)) == True{} : Bool}:
-  match b:
-    case True{}:
-      all_old(js, fs, D.Instance.fill(i, w), parts, eb)
-    case False{}:
-      all_new(js, i, w, fs, parts, js, Pb.within_self(js), hb, ok, h)
-
-# the names that are proven in the world are in good parts
-def in_parts(+i: S.Instance, +w: World(), +x: Y.Index, +parts: List<&2, V.Part>, +fs: List<&2, V.Failed>, -runs: List<&2, V.Run>, +js: R.Names(), hb: {Th.Names.within(js, Sl.Defs.names(D.Instance.fill(i, w))) == True{} : Bool}, ok: Sp.Tried.Of<i, w, x, parts, fs, runs>,
-  h: {Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x))) == True{} : Bool}) -> {V.Parts.all(js, E.Fails.parts(fs, D.Instance.fill(i, w), parts)) == True{} : Bool}:
-  match ok:
-    case Sp.Tried.Of{_, ex, _, ok2, _}:
-      +f = D.Instance.fill(i, w)
-      has_if(V.Parts.all(js, parts), i, w, fs, parts, js, hb, ok2, {==},
-        (%Pt.part_is(f, js) : {Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, _)) == True{} : Bool}
-          %ex : {Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, _))) == True{} : Bool}
-          h))
-
 # One world, after it
 # -------------------
 
@@ -107,11 +51,6 @@ def Holds.at(t: V.Tried, +i: S.Instance, +js: R.Names(), +ks: R.Names()) -> Bool
     case V.Tried{+w, x, +ps, fs, _}:
       Bool.and(Bool.or(V.Parts.all(js, ps), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, w), ks), ks))
 
-def names_filled(i: S.Instance, +w: World()) -> {Sl.Defs.names(D.Instance.fill(i, w)) == Sl.Defs.names(Old.Instance.book(i)) : R.Names()}:
-  match i:
-    case S.Instance{+ds, +open}:
-      H.fill_names(ds, open, w)
-
 def after(a: Bool, +j: S.Instance, +w: World(), +ks: R.Names(), +b: Bool, ha: {a == True{} : Bool}, hc: {Sl.Defs.within(D.Defs.keep(D.Instance.fill(j, w), ks), ks) == True{} : Bool}) ->
   {Bool.and(Bool.or(a, b), Sl.Defs.within(D.Defs.keep(D.Instance.fill(j, w), ks), ks)) == True{} : Bool}:
   match a:
@@ -127,7 +66,7 @@ def world_step(t: V.Tried, +i: S.Instance, +c: Sl.Change, +js: R.Names(), +ks: R
       +f = D.Instance.fill(i, w)
       +n = Sl.Change.name(c)
       +hc = K.and.r(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h)
-      +hp = in_parts(i, w, x, parts, fs, runs, js, (%Equal.sym(R.Names(), Sl.Defs.names(f), Sl.Defs.names(Old.Instance.book(i)), names_filled(i, w)) : {Th.Names.within(js, _) == True{} : Bool}; hb), Sp.Tried.Of{en, ex, ps, ok2, rs},
+      +hp = Fk.in_parts(i, w, x, parts, fs, runs, js, (%Equal.sym(R.Names(), Sl.Defs.names(f), Sl.Defs.names(Old.Instance.book(i)), Fk.names_filled(i, w)) : {Th.Names.within(js, _) == True{} : Bool}; hb), Sp.Tried.Of{en, ex, ps, ok2, rs},
         K.and.l(Bool.or(V.Parts.all(js, parts), V.Fails.clear(fs, js, V.Names.part(js, x))), Sl.Defs.within(D.Defs.keep(f, ks), ks), h))
       +ps2 = E.Fails.parts(fs, f, parts)
       +ed : {Y.Index.ds(x) == f : Defs()} = (%Equal.sym(Y.Index, x, Sp.Book.index(i, w), ex) : {Y.Index.ds(_) == f : Defs()}; Bo.index_ds(f))
