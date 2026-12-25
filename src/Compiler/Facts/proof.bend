@@ -7,15 +7,10 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
-import ../../Solver/spec.bend as D
-import ../../Solver/Core/laws.bend as La
 import ../Names/impl.bend as Nm
 import ../shared/wasm/kit.bend as K
 import ./impl.bend as F
 import ./proofs/ask.bend as As
-
-def Good(+ds: List<&2, Bk.Def>) -> Type:
-  Sigma<D.Defs.Good(ds, 0n, ds), _ => La.Defs.Distinct(ds)>
 
 # n: the room of the walk
 type Used<-t: Nm.Trie<Bk.Def>, -n: Nat> is Type:
@@ -29,7 +24,7 @@ type Used<-t: Nm.Trie<Bk.Def>, -n: Nat> is Type:
     more: List<&2, List<&2, Word(8n)>>,
     main: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>},
     walk: {F.Used.walk(n, t) == F.Walk{seen, out, more, True{}} : F.Walk},
-    good: Good(F.Used.book(T, out))}
+    good: As.Good(F.Used.book(T, out))}
 
 def walk.good(w: F.Walk, +k: U32, +n: Nat, +t: Nm.Trie<Bk.Def>, +j: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
   em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, ew: {F.Used.walk(n, t) == w : F.Walk}, h: {F.Walk.is_found(k, T, w) == True{} : Bool}) -> Used<t, n>:

@@ -69,22 +69,50 @@ def place(+i: Nat, +f: {N.fits(32n, i) == True{} : Bool}) -> {i == U32.to_nat(U3
   %Equal.sym(U32, U32.from_nat(i), U32{N.from(32n, i)}, N.u32.from(i)) : {i == U32.to_nat(_) : Nat}
   Equal.sym(Nat, N.to(32n, N.from(32n, i)), i, N.fits.eq(32n, i, f))
 
-# each of the first n defs is found
-def founds(n: Nat, +ds: List<&2, Bk.Def>, +k: U32, +h: {F.Defs.are_found(k, ds) == True{} : Bool}, +l: {Nat.is_le(n, List.length(&2, Bk.Def, ds)) == True{} : Bool}) -> La.Founds(ds, n):
+# each of the first n defs of ds, which has c, is found with a store of 2^rows terms
+def founds(n: Nat, +ds: List<&2, Bk.Def>, +rows: U32, +c: Nat, +f: {N.fits(32n, c) == True{} : Bool}, +m: {F.Marks.are_found(c, F.Book.marks(rows, Wr.Write.book(ds), U32.from_nat(c))) == True{} : Bool}, +l: {Nat.is_le(n, c) == True{} : Bool}) -> La.Founds(ds, n):
   match n:
     case 0n:
       Unit{}
     case 1n++p:
-      +c = List.length(&2, Bk.Def, ds)
       +bs = Wr.Write.book(ds)
-      +a = F.Book.ask(k, bs, U32.from_nat(c))
-      +f = {fits.of(c, K.and.l(Nat.is_eq(U32.to_nat(U32.from_nat(c)), c), F.Marks.are_found(c, List.drop(&2, Word(8n), a, 12n)), h)) : {N.fits(32n, c) == True{} : Bool}}
-      +m = {K.and.r(Nat.is_eq(U32.to_nat(U32.from_nat(c)), c), F.Marks.are_found(c, List.drop(&2, Word(8n), a, 12n)), h) : {F.Marks.are_found(c, List.drop(&2, Word(8n), a, 12n)) == True{} : Bool}}
       Tuple{
-        La.Found{F.Commands.book(k, bs), 0, U32.from_nat(c), p, Wp.read_write(ds), place(p, N.fits.le(32n, p, c, K.lt.weak(p, c, K.le.lt(p, c, l)), f)),
-          (%drop.at(12n, a, p) : {_ == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}; marks.at(c, List.drop(&2, Word(8n), a, 12n), p, m, K.le.lt(p, c, l)))},
-        founds(p, ds, k, h, K.lt.weak(p, c, K.le.lt(p, c, l)))}
+        La.Found{F.Commands.book(rows, bs), 0, U32.from_nat(c), p, Wp.read_write(ds), place(p, N.fits.le(32n, p, c, K.lt.weak(p, c, K.le.lt(p, c, l)), f)),
+          (%drop.at(12n, La.Reply.bytes(C.Core.run(La.Command.ask(0, U32.from_nat(c)), La.Core.after(F.Commands.book(rows, bs), C.Core.first()))), p) : {_ == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>};
+            marks.at(c, F.Book.marks(rows, bs, U32.from_nat(c)), p, m, K.le.lt(p, c, l)))},
+        founds(p, ds, rows, c, f, m, K.lt.weak(p, c, K.le.lt(p, c, l)))}
+
+def Good(+ds: List<&2, Bk.Def>) -> Type:
+  Sigma<D.Defs.Good(ds, 0n, ds), _ => La.Defs.Distinct(ds)>
+
+def marks.good(+ds: List<&2, Bk.Def>, +rows: U32, f: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, m: {F.Marks.are_found(List.length(&2, Bk.Def, ds), F.Book.marks(rows, Wr.Write.book(ds), U32.from_nat(List.length(&2, Bk.Def, ds)))) == True{} : Bool}) -> Good(ds):
+  +c = List.length(&2, Bk.Def, ds)
+  Lp.Law.Book()(ds, founds(c, ds, rows, c, f, m, K.le.refl(c)))
+
+def try.if(found: Bool, short: Bool, -next: Bool, -G: Type, e: {found == True{} : Bool} -> G, g: {next == True{} : Bool} -> G, h: {F.Try.if(found, short, u => next) == True{} : Bool}) -> G:
+  match found short:
+    case True{} _:
+      e({==})
+    case False{} True{}:
+      g(h)
+    case False{} False{}:
+      K.ff(G, h)
+
+# one of the tries found it
+def try.good(m: Nat, +rows: U32, +ds: List<&2, Bk.Def>, +f: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, h: {F.Book.try(m, rows, Wr.Write.book(ds), List.length(&2, Bk.Def, ds)) == True{} : Bool}) -> Good(ds):
+  match m:
+    case 0n:
+      marks.good(ds, rows, f, h)
+    case 1n++p:
+      +c = List.length(&2, Bk.Def, ds)
+      +r = F.Book.marks(rows, Wr.Write.book(ds), U32.from_nat(c))
+      try.if(F.Marks.are_found(c, r), F.Marks.are_short(r), F.Book.try(p, U32.add(rows, 2), Wr.Write.book(ds), c), Good(ds),
+        x => marks.good(ds, rows, f, x), x => try.good(p, U32.add(rows, 2), ds, f, x), h)
 
 # FACT: when the solver finds each def of ds, each one is typed and live, and no name is there twice
-def found.good(+ds: List<&2, Bk.Def>, +k: U32, h: {F.Defs.are_found(k, ds) == True{} : Bool}) -> Sigma<D.Defs.Good(ds, 0n, ds), _ => La.Defs.Distinct(ds)>:
-  Lp.Law.Book()(ds, founds(List.length(&2, Bk.Def, ds), ds, k, h, K.le.refl(List.length(&2, Bk.Def, ds))))
+def found.good(+ds: List<&2, Bk.Def>, +k: U32, +h: {F.Defs.are_found(k, ds) == True{} : Bool}) -> Good(ds):
+  +c = List.length(&2, Bk.Def, ds)
+  +b = Nat.is_eq(U32.to_nat(U32.from_nat(c)), c)
+  +bs = Wr.Write.book(ds)
+  +rows = U32.sub(U32.max(F.Bytes.size(bs), 15), 3)
+  try.good(U32.to_nat(U32.shr(U32.sub(U32.max(k, rows), rows))), rows, ds, fits.of(c, K.and.l(b, F.Bytes.are_found(k, bs, c), h)), K.and.r(b, F.Bytes.are_found(k, bs, c), h))
