@@ -228,9 +228,6 @@ def Real.term(s: S.St, +l: U32, y: Ex) -> S.St & U32:
 def Job.no(s: S.St) -> Job:
   Job.done{s, 0, Nil{}}
 
-def Job.yes(s: S.St) -> Job:
-  Job.done{s, 1, Nil{}}
-
 def Job.is(r: S.St & Bool) -> Job:
   (s, ok) = r
   Job.done{s, Bool.pick(U32, ok, 1, 0), Nil{}}

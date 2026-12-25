@@ -345,10 +345,6 @@ def view0(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T0: Bk.Term, p: St.Is(c, w, t, T0),
   %f : Mg.Viewed(St.Ctx.N(c), w, t, _, k, T0)
   Mg.Is.view(St.Ctx.N(c), w, t, T0, p, k, ek)
 
-def view_no(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T0: Bk.Term, p: St.Is(c, w, t, T0), -k: Nat, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 7n : Nat}) -> Empty:
-  %f : Mg.Viewed(St.Ctx.N(c), w, t, _, k, T0)
-  Mg.Is.view(St.Ctx.N(c), w, t, T0, p, k, ek)
-
 # a kind that has no type of its own
 def none_row(
   k: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -cx: Ch.Cx, -t: U32, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, r: P.AnyRow<m, t>,

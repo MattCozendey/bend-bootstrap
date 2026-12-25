@@ -17,6 +17,7 @@ import ../solver_spec.bend as Sp
 import ../small.bend as Sb
 import ./heads_typed.bend as Hd
 import ./small.bend as Sm
+import ./small_made.bend as Mk
 import ./solver_check.bend as Ck
 import ./solver_out.bend as O
 import ./solver_reach.bend as Re
@@ -27,16 +28,10 @@ import ./solver_shelf.bend as Ss
 #
 # Many defs can be asked in one small book, and the 1 of each stands alone.
 #
-#   Law.Made     take the defs of any names from a book, and give heads to any of them (Defs.made of ../small.bend). A def
-#                that the core accepts in this is good in the book. The caller picks the names and the bodies as it likes
+#   Law.Made     is in ./small_made.bend
 #   Law.Own      the same from the shelf, for a 1 that is kept (Stood of ../solver_spec.bend). It rests on the names that
 #                the def alone needs, so it stays when others that were asked with it change
 #   Law.Joint    it rests on all names of the small book. This is one set for all defs that were asked
-
-def Law.Made() -> Type:
-  @+ds: Re.Defs() -> @+ks: Re.Names() -> @+real: Nm.Trie<Bool> -> @+k: Re.Name() -> @+j: Nat -> L.Found<Sb.Defs.made(D.Defs.keep(ds, ks), real), j> ->
-    {Sb.Small.at(Sb.Defs.made(D.Defs.keep(ds, ks), real), k) == Some{j} : Maybe<&2, Nat>} ->
-    Sigma<&2, &1, Nat, i => Sigma<&2, &1, {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, _ => L.Good<ds, i>>>
 
 # the core accepts the def k of the small book for the names ks: then the 1 can be kept with the names js
 def Asked(+x: Sh.Shelf, +ds: Re.Defs(), +ks: Re.Names(), +real: Nm.Trie<Bool>, +k: Re.Name(), +js: Re.Names()) -> Type:
@@ -50,27 +45,6 @@ def Law.Own() -> Type:
 def Law.Joint() -> Type:
   @+x: Sh.Shelf -> @+ds: Re.Defs() -> Sp.Shelf.For<x, ds> -> @+asked: Re.Names() -> @+real: Nm.Trie<Bool> -> @+ks: Re.Names() -> {Sb.Small.names(asked, real, x) == Some{ks} : Maybe<&2, Re.Names()>} ->
     @+k: Re.Name() -> Asked(x, ds, ks, real, k, ks)
-
-# The defs that are made
-# ----------------------
-
-def made_one(b: Bool, -plain: Bool, +k: Re.Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, -r: Re.Defs(), -r2: Re.Defs(), ih: Hd.Heads(r, r2)) -> Hd.Heads(Con{Sl.Def.headed(b, plain, k, T, v, o), r}, Con{Bk.Def{k, T, v, o}, r2}):
-  match b:
-    case True{}:
-      ({==}, {==}, Hd.BodyOf.head{{==}}, ih)
-    case False{}:
-      ({==}, {==}, Hd.BodyOf.same{{==}}, ih)
-
-def made_heads(ds: Re.Defs(), +real: Nm.Trie<Bool>, +plain: Bool) -> Hd.Heads(Sb.Defs.small(ds, real, plain), ds):
-  match ds:
-    case Nil{}:
-      Unit{}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      made_one(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, o, Sb.Defs.small(rest, real, plain), rest, made_heads(rest, real, plain))
-
-def law_made() -> Law.Made():
-  +ds => +ks => +real => +k => +j => f => at =>
-    Sm.kept_go(Sb.Defs.made(D.Defs.keep(ds, ks), real), j, ds, ks, k, f, made_heads(D.Defs.keep(ds, ks), real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real)), at)
 
 # What the names of a term add
 # ----------------------------
@@ -344,15 +318,8 @@ def done_get(out: Re.Names(), +ds: Re.Defs(), +real: Nm.Trie<Bool>, +js: Re.Name
       done_if(Sd.Name.is_eq(n, k), n, k, ds, real, js, Th.Names.has(rest, k), {==}, K.and.l(Needs(D.Defs.keep(ds, [n]), Y.Marks.has(n, real), js), Done(rest, ds, real, js), w),
         e => done_get(rest, ds, real, js, k, K.and.r(Needs(D.Defs.keep(ds, [n]), Y.Marks.has(n, real), js), Done(rest, ds, real, js), w), e), h)
 
-def all_marks(ks: Re.Names()) -> {V.Marks.of(ks) == Sb.Names.all(ks, Nm.Trie.empty{}) : Nm.Trie<Bool>}:
-  match ks:
-    case Nil{}:
-      {==}
-    case Con{+j, +rest}:
-      Equal.cong(Nm.Trie<Bool>, Nm.Trie<Bool>, s => Nm.Trie.set(Bool, j, Some{True{}}, s), V.Marks.of(rest), Sb.Names.all(rest, Nm.Trie.empty{}), all_marks(rest))
-
 def taken(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Re.Names()) -> {Sb.Shelf.names(x, ks) == D.Defs.keep(ds, ks) : Re.Defs()}:
-  %all_marks(ks) : {Sh.Shelf.take(x, ks, _) == D.Defs.keep(ds, ks) : Re.Defs()}
+  %Ss.all_marks(ks) : {Sh.Shelf.take(x, ks, _) == D.Defs.keep(ds, ks) : Re.Defs()}
   Ss.take(x, ds, p, ks)
 
 def Maybe.names(m: Maybe<&2, Re.Names()>) -> Re.Names():
@@ -460,7 +427,7 @@ def Looks(+ks: Re.Names(), x: Sh.Shelf) -> Nat:
   Nat.add(List.length(&2, Re.Name(), ks), Sb.Index.n(Sh.Shelf.x(x)))
 
 def start(+x: Sh.Shelf, +from: Re.Names(), +real: Nm.Trie<Bool>, -js: Re.Names(), e: {Sb.Small.names(from, real, x) == Some{js} : Maybe<&2, Re.Names()>}) -> {Sb.Needs.go(Looks(from, x), Y.Seen{from, V.Marks.of(from)}, real, x, Nil{}) == Some{js} : Maybe<&2, Re.Names()>}:
-  %Equal.sym(Nm.Trie<Bool>, V.Marks.of(from), Sb.Names.all(from, Nm.Trie.empty{}), all_marks(from)) : {Sb.Needs.go(Looks(from, x), Y.Seen{from, _}, real, x, Nil{}) == Some{js} : Maybe<&2, Re.Names()>}
+  %Equal.sym(Nm.Trie<Bool>, V.Marks.of(from), Sb.Names.all(from, Nm.Trie.empty{}), Ss.all_marks(from)) : {Sb.Needs.go(Looks(from, x), Y.Seen{from, _}, real, x, Nil{}) == Some{js} : Maybe<&2, Re.Names()>}
   e
 
 def names_fact(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +from: Re.Names(), +real: Nm.Trie<Bool>, +js: Re.Names(), e: {Sb.Small.names(from, real, x) == Some{js} : Maybe<&2, Re.Names()>}) -> Fact<from, ds, real, js>:
@@ -635,7 +602,7 @@ def index_at(ds: Re.Defs(), +j: Nat, +k: Re.Name(), e: {Lv.Book.index(ds, k) == 
       index_at_if(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k), n, T, v, o, rest, k, j, {==}, {==}, e, +i => e => index_at(rest, i, k, e))
 
 def asked_has(+ds: Re.Defs(), +ks: Re.Names(), +real: Nm.Trie<Bool>, +plain: Bool, +k: Re.Name(), +j: Nat, e: {Lv.Book.index(Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), k) == Some{j} : Maybe<&2, Nat>}) -> {Th.Names.has(ks, k) == True{} : Bool}:
-  Sm.index_has(ds, ks, k, (%Sm.heads_index(Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), D.Defs.keep(ds, ks), k, made_heads(D.Defs.keep(ds, ks), real, plain)) : {Sm.Maybe.is(_) == True{} : Bool};
+  Sm.index_has(ds, ks, k, (%Sm.heads_index(Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), D.Defs.keep(ds, ks), k, Mk.made_heads(D.Defs.keep(ds, ks), real, plain)) : {Sm.Maybe.is(_) == True{} : Bool};
     Equal.cong(Maybe<&2, Nat>, Bool, m => Sm.Maybe.is(m), Lv.Book.index(Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), k), Some{j}, e)))
 
 # Law.Own and Law.Joint

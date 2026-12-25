@@ -54,16 +54,6 @@ def soft_y(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -Y: Bk.Term, s: J.Soft<c, 
     case J.Soft{_, _, y}:
       y
 
-def soft_x(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -Y: Bk.Term, s: J.Soft<c, cs, X0, Y>) -> FT.Below(FT.Cells.len(cs), X0):
-  match s:
-    case J.Soft{_, x, _}:
-      x
-
-def soft_g(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -Y: Bk.Term, s: J.Soft<c, cs, X0, Y>) -> FT.Good(St.Ctx.ds(c), cs):
-  match s:
-    case J.Soft{g, _, _}:
-      g
-
 # the answer of a function, as the end of a job
 def answer(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & Bool, -P0: Data, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, p: St.Said<c, w, m, r, P0>, back: J.Fin(w, m, P0, Q)) -> J.Stepped<c, w, m, Ch.Job.is(r), Q>:
   match p:

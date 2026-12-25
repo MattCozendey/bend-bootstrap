@@ -41,9 +41,6 @@ def Name() -> Data:
 def Names() -> Data:
   List<&2, Name()>
 
-def Defs() -> Data:
-  List<&2, Bk.Def>
-
 def Hints() -> Data:
   List<&2, Sl.Hint>
 

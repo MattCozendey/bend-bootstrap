@@ -62,11 +62,6 @@ def Cx.ts(cx: Ch.Cx) -> List<&2, Ch.Ty>:
     case Ch.Cx{_, _, ts}:
       ts
 
-def cx_tys(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs)) -> B.Tys(c, w, Cx.ts(cx), cs):
-  match cx p:
-    case Ch.Cx{_, _, _} B.CxOf{nl, pv, pr, pt}:
-      pt
-
 def cx_closed(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs)) -> B.CxIs(c, w, Ch.Cx.closed(cx), cs, Nil{}):
   match cx p:
     case Ch.Cx{_, _, _} B.CxOf{nl, pv, pr, pt}:

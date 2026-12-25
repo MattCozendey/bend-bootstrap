@@ -145,10 +145,6 @@ def typs(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(
             Ca.One{pa1, (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, u, U, ou)), (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, u, U, ou))},
             Ca.One{pa2, (%eq2 : Sl.Tight(_); Ca.one_t(c, w, m, l, t, T, ot)), (%eq2 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, t, T, ot))})))
 
-def view_enu(-N: Mg.Names, -w: Mg.Rows, -t: U32, -T: Bk.Term, -ks: List<&2, Mg.Name>, e: {T == Bk.Term.Enu{ks} : Bk.Term}, v: Mg.ViewL<N, w, t, T>) -> Mg.ViewL<N, w, t, Bk.Term.Enu{ks}>:
-  %e : Mg.ViewL<N, w, t, _>
-  v
-
 def enums(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +u: U32, +t: U32, +U: Bk.Term, +T: Bk.Term, +ou: Ca.One<c, w, m, l, u, U>, +ot: Ca.One<c, w, m, l, t, T>, -Q: Data, i: Ca.Mays<m, TD.FitsD<St.Ctx.ds(c), U, T> -> Q>, +vu: Mg.ViewL<St.Ctx.N(c), w, u, U>, vt: Mg.ViewL<St.Ctx.N(c), w, t, T>, ht: {S.Ref.is(t, S.K.ENU()) == True{} : Bool}) -> Fitd<c, w, m, Cv.Fit.is(Cv.Enum.fits(St.st(m), u, t)), Q>:
   match vu vt:
     case Mg.ViewL{+ks, +cl1, +p1, +eq1} Mg.ViewL{+js, +cl2, +p2, +eq2}:

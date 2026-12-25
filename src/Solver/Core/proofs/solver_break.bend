@@ -21,9 +21,6 @@ import ./solver_work.bend as W
 # Work.all with a + b units leaves what it leaves with a units and then with b units. The run that is not paid whole
 # waits, and the next page takes it again.
 
-def Name() -> Data:
-  List<&2, Word(8n)>
-
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
 

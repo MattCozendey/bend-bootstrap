@@ -97,9 +97,6 @@ def var_value(-c: St.Ctx, -w: Mg.Rows, b: Bool, +x: U32, +X: Bk.Term, +l: List<&
 type Called<-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term> is Data:
   Called{mm: U32, a: U32, b: U32, cc: U32, F: Bk.Term, X: Bk.Term, r: Mg.Rowed<w, t, mm, a, b, cc, T>, pf: St.Is(c, w, a, F), px: St.Is(c, w, b, X), eq: {T == Bk.Term.App{Mg.Quan.of(mm), F, X} : Bk.Term}}
 
-def no_call(-k: Nat, -G: Type, h: {False{} == True{} : Bool}) -> G:
-  Kt.ff(G, h)
-
 def called_go(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, k: Nat, h: {U32.is_lt(U32.sub(U.U(k), 1), 2) == True{} : Bool}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T)) -> Called<c, w, t, T>:
   match k:
     case 0n:

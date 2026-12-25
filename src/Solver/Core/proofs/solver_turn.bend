@@ -279,11 +279,6 @@ def filled_in(t: V.Turn, -i: S.Instance, h: Sp.Turn.Ok(i, t)) -> Pl.In(Sh.Choice
     case V.Turn{_, _, _, _, _, _, _, _, _} Sp.And{a, _}:
       a
 
-def i_is(c: V.Compiled, -i: S.Instance, r: Sp.Represents(c, i)) -> {V.Compiled.i(c) == i : S.Instance}:
-  match c r:
-    case V.Compiled{_, _, _, _, _, _, _, _} Sp.Compiled.Of{ei, _, _, _, _, _, _, _, _}:
-      ei
-
 def try_ok(+i: S.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), +ks: Names(), +cs: Fi.Choices(), +goals: List<&2, Bk.Def>, +step: Nat, +rest: List<&2, V.Try>, +fuel: U32, +hw: Is(Co.Whole(i))) ->
   Turned(i, c, fuel, T.Next.try(T.Compiled.trial(c, V.Try{cs, goals, step}, T.Turn.filled(Got(c, ks)), T.Turn.ks(Got(c, ks))), cs, goals, step, rest, c, Got(c, ks), V.Compiled.i(c), fuel)):
   +t = Got(c, ks)

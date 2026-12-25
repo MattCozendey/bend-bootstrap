@@ -12,7 +12,7 @@ import ./den.bend as D
 
 def Info.body(i: Fc.Info) -> Maybe<&2, Fc.Body>:
   match i:
-    case Fc.Info{_, _, b, _}:
+    case Fc.Info{_, _, b, _, _}:
       b
 
 # a def that can go in place of its calls is the one that K has

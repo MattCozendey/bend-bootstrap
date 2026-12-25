@@ -18,9 +18,6 @@ import ./solver_unseen.bend as U
 # What compiled instances say that differ in the looks only
 # =========================================================
 
-def Is(b: Bool) -> Data:
-  {b == True{} : Bool}
-
 def Comp(+i: S.Instance, over: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>, turns: List<&2, V.Turn>) -> V.Compiled:
   V.Compiled{i, Sp.Names.marked(i), Co.Bad(i), Co.Whole(i), over, t, more, turns}
 
