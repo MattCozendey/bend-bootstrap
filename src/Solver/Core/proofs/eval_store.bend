@@ -434,6 +434,16 @@ def Def.ask(s: S.St, k: U32, part: U32, body: Bool) -> E.Got:
     case S.St{rows, heads, mask, weak, n, g, new, left, w}:
       E.Def.world(w, k, part, body, rows, heads, mask, weak, n, g, new, left)
 
+def ask_type(s: S.St, -k: U32) -> {Def.ask(s, k, 0, False{}) == E.Def.type(s, k) : E.Got}:
+  match s:
+    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+      {==}
+
+def ask_body(s: S.St, -k: U32) -> {Def.ask(s, k, 1, True{}) == E.Def.body(s, k) : E.Got}:
+  match s:
+    case S.St{rows, heads, mask, weak, n, g, new, left, w}:
+      {==}
+
 def viewed(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +part: U32, +body: Bool, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}) -> Viewed<c, w, m, k, body, Def.ask(St.st(m), k, part, body)>:
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +x}:
