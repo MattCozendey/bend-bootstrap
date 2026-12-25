@@ -24,6 +24,6 @@ target paths : Unit := Job.sync do
 @[default_target]
 lean_lib Bootstrap where
   srcDir := "src"
-  roots := #[`Bootstrap, `Shared, `Book, `Eval, `Program, `Interpreter, `Joining]
+  roots := #[`Bootstrap, `Shared, `Book, `Eval, `Program, `Interpreter, `Joining, `Solver]
   needs := #[paths]
   precompileModules := true
