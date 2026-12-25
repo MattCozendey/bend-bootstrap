@@ -37,6 +37,7 @@ import ./arr_copy.bend as Ac
 import ./arr_new.bend as An2
 import ./arr_cell.bend as Ace
 
+import ./arr_ver.bend as Av
 import ./arr_set.bend as As2
 
 import ./arr_join.bend as Aj
@@ -79,17 +80,19 @@ def same.of(+k: Nat, +j: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), +dj: Sp.Le(j, Nt.F
 
 def deep.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +k: Nat, +s: Nat, +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), +b: Nat, x: A.Blk, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, g: Al.Block.is(x, b, Nt.Flat.ws(f), A.Dir.end(ds))) -> Sp.Le(k, Nt.Flat.depth()):
   match x g:
-    case A.Blk{+u, +j, +es, +us} Tuple{Tuple{Tuple{Tuple{_, Tuple{deep, Tuple{+len, _}}}, _}, _}, _}:
+    case A.Blk{+u, +j, +es, +us} Tuple{Tuple{Tuple{Tuple{_, Tuple{deep, len}}, _}, _}, _}:
       +n = Nt.Flat.size(k)
-      +e = {Equal.trans(Nat, A.Els.len(ea), A.Els.len(es), Nt.Flat.size(j), Ae.vers.len(A.Sh.r(u), us, es, A.Block.first(A.Sh.r(u), Nt.Flat.size(j), b), a, ea, at), len) : {A.Els.len(ea) == Nt.Flat.size(j) : Nat}}
+      +e = {Equal.trans(Nat, A.Els.len(ea), A.Els.len(es), Nt.Flat.size(j), Ae.vers.len(us, es, 2n+b, a, ea, at), len) : {A.Els.len(ea) == Nt.Flat.size(j) : Nat}}
       K.le.trans(k, j, Nt.Flat.depth(), le.of(k, j, (%e : Sp.Le(n, _); K.le.trans(n, Nat.add(n, s), A.Els.len(ea), K.le.add(n, s), le))), deep)
     case A.Gap{_} _:
+      K.none.some(List<&2, A.Row()>, Sp.Le(k, Nt.Flat.depth()), ea, at)
+    case A.Log{_, _} _:
       K.none.some(List<&2, A.Row()>, Sp.Le(k, Nt.Flat.depth()), ea, at)
 
 def deep.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +k: Nat, +s: Nat, +flat: A.Flat.is(f, ds, max), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), sees: A.Dir.sees(ds, a, t, ea)) -> Sp.Le(k, Nt.Flat.depth()):
   (+b, (+x, (has, (_, at0)))) = sees
   +at = {at0 : {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}}
-  deep.block(f, ds, a, t, ea, k, s, le, b, x, at, Al.dir.block(ds, Nt.Flat.ws(f), b, x, As2.flat.in(f, ds, max, flat), has))
+  deep.block(f, ds, a, t, ea, k, s, le, b, x, at, Al.dir.block(ds, Nt.Flat.ws(f), b, x, Av.flat.dir(f, ds, max, flat), has))
 
 # The test of the function
 # ------------------------
@@ -325,8 +328,8 @@ def Leafs(+s: Nt.State, +r: Nt.Res, +z: Sp.Tree) -> Data:
 
 def leaf.of(+t: A.Sh, +ea: List<&2, A.Row()>, +o: Nat, +s: Nt.State, +r: Nt.Res, +u: Nt.Res, fine: Sp.And(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), ea)), e: {u == r : Nt.Res}, h: Ace.Got(t, ea, o, s, r)) -> Leafs(s, u, A.Els.tree(t, 0n, o, ea)):
   (sh, +fe) = fine
-  (+v, (+q, (+get, g))) = h
-  (t, (v, ((%Equal.sym(Nt.Res, u, r, e) : Ace.Reads(t, v, s, _); g), ((%Equal.sym(Maybe<&2, A.Row()>, A.Els.get(ea, o), Some{A.El{v, q}}, get) : {A.Leaf.tree(A.Row.tree(t, A.El.wd(_))) == A.Leaf.tree(A.Row.tree(t, v)) : Sp.Tree}; {==}), (sh, Ae.fine.get(A.Sh.r(t), ea, o, v, q, fe, get))))))
+  (+v, (+get, g)) = h
+  (t, (v, ((%Equal.sym(Nt.Res, u, r, e) : Ace.Reads(t, v, s, _); g), ((%Equal.sym(Maybe<&2, A.Row()>, A.Els.get(ea, o), Some{v}, get) : {A.Leaf.tree(A.Row.tree(t, A.Row.or(_))) == A.Leaf.tree(A.Row.tree(t, v)) : Sp.Tree}; {==}), (sh, Ae.fine.get(A.Sh.r(t), ea, o, v, fe, get))))))
 
 def leaf.run(+q: Nat, +a: Nat, +o: Nat, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: Leaf.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(Nt.State.flat(s), ds, max), +room: Ace.Roomy(s), +steps: Sp.Le(10n+Ad2.Most(max), q), h: A.Arr(ds, a, o, 0n, z)) ->
   Leafs(s, Leaf.run(1n+q, Nt.Wd.arr{a, o, 0n}, s, fs), z):
@@ -336,6 +339,6 @@ def leaf.run(+q: Nat, +a: Nat, +o: Nat, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max:
   +f = Nt.State.flat(s)
   +r = Ace.Get.run(q, w, 0n, s, fs)
   %Equal.sym(Sp.Tree, z, A.Els.tree(t, 0n, o, ea), e) : Leafs(s, Leaf.run(1n+q, w, s, fs), _)
-  leaf.of(t, ea, o, s, r, Leaf.run(1n+q, w, s, fs), Ace.dir.fine(ds, Nt.Flat.ws(f), a, t, ea, As2.flat.in(f, ds, max, flat), sees),
+  leaf.of(t, ea, o, s, r, Leaf.run(1n+q, w, s, fs), Ace.dir.fine(ds, Nt.Flat.ws(f), a, t, ea, Av.flat.dir(f, ds, max, flat), sees),
     D.fun.run(Rt.Fun.leaf(), q, [w], s, fs, r, ff, {==}, ([w, Nt.Wd.num{0n}], (leaf.args(s, w), {==}))),
     Ace.get.run(q, a, o, 0n, 0n, ds, t, ea, max, s, fs, fg, As.flat.cap(f, ds, max, hm, flat), flat, sees, le, room, L.lin([A.Flat.end(f), q, Ad2.Most(max)], L.P{L.C{10n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{10n}, L.V{2n}}, L.V{1n}}, L.F{L.V{0n}, L.V{2n}}], (steps, (Ad2.end.most(f, ds, max, flat), Unit{})), {==})))
