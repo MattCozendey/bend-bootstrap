@@ -169,11 +169,11 @@ def ref_next(
 
 def inf_call(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +q: U32, +f: U32, +x: U32, +F: Bk.Term, +V: Bk.Term, pf: St.Is(c, w, f, F), pa: St.Is(c, w, x, V), u: P.ToInfer<c, w, m, cx, cs, xs, Bk.Term.App{Mg.Quan.of(q), F, V}, Q>
+  +q: U32, hq: B.IsQuan(q), +f: U32, +x: U32, +F: Bk.Term, +V: Bk.Term, pf: St.Is(c, w, f, F), pa: St.Is(c, w, x, V), u: P.ToInfer<c, w, m, cx, cs, xs, Bk.Term.App{Mg.Quan.of(q), F, V}, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.call{St.st(m), cx, q, f, x}, Q>:
   match u:
     case P.ToInfer{px, cv, so, back}:
-      J.step(c, w, m, ok, Ch.Job.call{St.st(m), cx, q, f, x}, Q, J.JobIs.call{cx, q, f, x, cs, xs, F, V, {==}, px, pf, pa, cv, so, back})
+      J.step(c, w, m, ok, Ch.Job.call{St.st(m), cx, q, f, x}, Q, J.JobIs.call{cx, q, f, x, cs, xs, F, V, {==}, hq, px, pf, pa, cv, so, back})
 
 def ann_is(
   +c: St.Ctx, +cs: FT.Cells(), +V: Bk.Term, +D: Bk.Term, s: J.Soft<c, cs, Bk.Term.Ann{V, D}, Bk.Term.Rfl{}>, p: Su.Both<J.Holds(c, cs, D, Th.Term.T1()), J.Holds(c, cs, V, D)>
@@ -367,7 +367,7 @@ def go_app(
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
       %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(1n, _, cx, t), Q>
-      inf_call(c, w, m, ok, cx, cs, xs, Q, S.Quan.of(n), a, b, V, D, pa, pb,
+      inf_call(c, w, m, ok, cx, cs, xs, Q, S.Quan.of(n), T.quan_is(n), a, b, V, D, pa, pb,
         to_is(c, w, m, cx, cs, xs, T0, Bk.Term.App{Mg.Quan.of(S.Quan.of(n)), V, D}, quan_eq(n, T0, q => Bk.Term.App{q, V, D}, eq), Q, u))
 
 def go_apl(
@@ -377,7 +377,7 @@ def go_apl(
   match r:
     case T.Row2{+n, +a, +b, +d, +V, +D, ev, pa, pb, _, eq}:
       %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(2n, _, cx, t), Q>
-      inf_call(c, w, m, ok, cx, cs, xs, Q, S.Quan.of(n), a, b, V, D, pa, pb,
+      inf_call(c, w, m, ok, cx, cs, xs, Q, S.Quan.of(n), T.quan_is(n), a, b, V, D, pa, pb,
         to_is(c, w, m, cx, cs, xs, T0, Bk.Term.App{Mg.Quan.of(S.Quan.of(n)), V, D}, quan_eq(n, T0, q => Bk.Term.App{q, V, D}, eq), Q, u))
 
 def go_ann(
@@ -548,7 +548,7 @@ def step.at(
     case Sl.Ticked{+m2, +b, e, +ok, +la, _}:
       %Equal.sym(S.St & Bool, r, (St.st(m2), b), e) : J.Stepped<c, w, m, Ch.Infer.of(_, cx, t), Q>
       J.step_from(c, w, m, w, m2, la, Ch.Infer.if(Bool.or(b, Ch.Cx.is_deep(cx)), St.st(m2), cx, t), Q,
-        step_if(Bool.or(b, Ch.Cx.is_deep(cx)), c, ba, w, m2, ok, cx, b, {==}, h => P.not_deep(b, cx, h), cs, xs, Q, t, T0, pt, P.infer_later(c, w, m, w, m2, la, cx, cs, xs, T0, Q, u)))
+        step_if(Bool.or(b, Ch.Cx.is_deep(cx)), c, ba, w, m2, ok, cx, b, {==}, h => X.room(cx, P.not_deep(b, cx, h)), cs, xs, Q, t, T0, pt, P.infer_later(c, w, m, w, m2, la, cx, cs, xs, T0, Q, u)))
 
 def step(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +t: U32, +T0: Bk.Term,

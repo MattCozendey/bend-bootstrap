@@ -105,7 +105,7 @@ type JobIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -j: Ch.Job, -Q: Mg.Rows -> St.M ->
     so: St.May<m, Soft<c, cs, At(Bk.Term.Eql{A, D, T}, xs), Bk.Term.Rfl{}>>, back: FinT(c, w, m, cs, At(Bk.Term.Eql{A, D, T}, xs), Q)}
   JobIs.call{
     cx: Ch.Cx, q: U32, f: U32, x: U32, cs: FT.Cells(), xs: List<&2, Bk.Term>, F: Bk.Term, X: Bk.Term, ej: {j == Ch.Job.call{St.st(m), cx, q, f, x} : Ch.Job},
-    px: B.CxIs(c, w, cx, cs, xs), pf: St.Is(c, w, f, F), pa: St.Is(c, w, x, X), cv: Su.Covers(Bk.Term.App{Mg.Quan.of(q), F, X}, xs),
+    hq: B.IsQuan(q), px: B.CxIs(c, w, cx, cs, xs), pf: St.Is(c, w, f, F), pa: St.Is(c, w, x, X), cv: Su.Covers(Bk.Term.App{Mg.Quan.of(q), F, X}, xs),
     so: St.May<m, Soft<c, cs, At(Bk.Term.App{Mg.Quan.of(q), F, X}, xs), Bk.Term.Rfl{}>>, back: FinT(c, w, m, cs, At(Bk.Term.App{Mg.Quan.of(q), F, X}, xs), Q)}
   # F, on what x is, has the type K
   JobIs.arg{
@@ -117,12 +117,12 @@ type JobIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -j: Ch.Job, -Q: Mg.Rows -> St.M ->
   JobIs.let{
     cx: Ch.Cx, q: U32, v: U32, f: U32, y: Ch.Ex, cs: FT.Cells(), xs: List<&2, Bk.Term>, V: Bk.Term, F: Bk.Term, Y: Bk.Term,
     ej: {j == Ch.Job.let{St.st(m), cx, q, v, f, y} : Ch.Job},
-    px: B.CxIs(c, w, cx, cs, xs), hq: B.IsQuan(q), pv: St.Is(c, w, v, V), pf: St.Is(c, w, f, F), cv: Su.Covers(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), py: B.ExIs(c, w, y, Y),
+    ro: {U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}, px: B.CxIs(c, w, cx, cs, xs), hq: B.IsQuan(q), pv: St.Is(c, w, v, V), pf: St.Is(c, w, f, F), cv: Su.Covers(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), py: B.ExIs(c, w, y, Y),
     so: St.May<m, Soft<c, cs, At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y>>, back: Fin(w, m, Holds(c, cs, At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y), Q)}
   JobIs.rwt{
     cx: Ch.Cx, r: U32, p: U32, f: U32, y: Ch.Ex, cs: FT.Cells(), xs: List<&2, Bk.Term>, R: Bk.Term, P: Bk.Term, F: Bk.Term, Y: Bk.Term,
     ej: {j == Ch.Job.rwt{St.st(m), cx, r, p, f, y} : Ch.Job},
-    px: B.CxIs(c, w, cx, cs, xs), pr: St.Is(c, w, r, R), pp: St.Is(c, w, p, P), pf: St.Is(c, w, f, F), cv: Su.Covers(Bk.Term.Rwt{R, P, F}, xs), py: B.ExIs(c, w, y, Y),
+    ro: {U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}, px: B.CxIs(c, w, cx, cs, xs), pr: St.Is(c, w, r, R), pp: St.Is(c, w, p, P), pf: St.Is(c, w, f, F), cv: Su.Covers(Bk.Term.Rwt{R, P, F}, xs), py: B.ExIs(c, w, y, Y),
     so: St.May<m, Soft<c, cs, At(Bk.Term.Rwt{R, P, F}, xs), Y>>, back: Fin(w, m, Holds(c, cs, At(Bk.Term.Rwt{R, P, F}, xs), Y), Q)}
   JobIs.motive{
     cx: Ch.Cx, cx2: Ch.Cx, p: U32, f: U32, r: U32, a: U32, b: U32, y: Ch.Ex, cs: FT.Cells(), xs: List<&2, Bk.Term>,

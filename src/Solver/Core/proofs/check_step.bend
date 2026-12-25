@@ -229,3 +229,19 @@ def not_deep(b: Bool, +cx: Ch.Cx, h: {Bool.or(b, Ch.Cx.is_deep(cx)) == False{} :
       K.ft({U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}, h)
     case False{}:
       not_not(U32.is_lt(Ch.Cx.l(cx), S.LEVELS()), h)
+
+# An answer of yes or no
+# ----------------------
+
+def answered.if(b0: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -P0: Data, x: St.If<b0, St.May<m, P0>>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, b: J.Fin(w, m, P0, Q)) -> J.Stepped<c, w, m, Ch.Job.done{St.st(m), Bool.pick(U32, b0, 1, 0), Nil{}}, Q>:
+  match b0:
+    case False{}:
+      J.no(c, w, m, ok, Q)
+    case True{}:
+      J.step(c, w, m, ok, Ch.Job.done{St.st(m), 1, Nil{}}, Q, J.JobIs.done{1, Nil{}, {==}, J.nz_yes(1, Q(w, m, 1, Nil{}), shown_now(w, m, P0, Q, b, if_get(St.May<m, P0>, x), 1, Nil{}))})
+
+def answered(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & Bool, -P0: Data, p: St.Said<c, w, m, r, P0>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, b: J.Fin(w, m, P0, Q)) -> J.Stepped<c, w, m, Ch.Job.is(r), Q>:
+  match p:
+    case St.Said{w2, +m2, +b0, er, ok, +la, x}:
+      %Equal.sym(S.St & Bool, r, (St.st(m2), b0), er) : J.Stepped<c, w, m, Ch.Job.is(_), Q>
+      J.step_from(c, w, m, w2, m2, la, Ch.Job.done{St.st(m2), Bool.pick(U32, b0, 1, 0), Nil{}}, Q, answered.if(b0, c, w2, m2, ok, P0, x, Q, J.fin_later(w, m, w2, m2, la, P0, Q, b)))
