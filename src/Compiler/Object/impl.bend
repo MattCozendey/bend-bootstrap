@@ -346,6 +346,10 @@ def Out.code(xs: List<&2, Em.Instr>, o: Out) -> Out:
       Out.code(rest, Out.high(Em.Hi(Em.Kind.lab(), Em.Flag.data()), Out.label(k, p => Part.kind_low{p}, Out.byte(66, o))))
     case Con{Em.Instr.when{a}, rest}:
       Out.code(rest, Out.byte(11, Out.code(a, Out.byte(64, Out.byte(4, o)))))
+    case Con{Em.Instr.loop{a}, rest}:
+      Out.code(rest, Out.byte(11, Out.code(a, Out.byte(126, Out.byte(3, o)))))
+    case Con{Em.Instr.br{d}, rest}:
+      Out.code(rest, Out.uleb(d, Out.byte(12, o)))
     case Con{Em.Instr.load8{}, rest}:
       Out.code(rest, Out.byte(0, Out.byte(0, Out.byte(49, o))))
     case Con{Em.Instr.store8{}, rest}:

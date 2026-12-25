@@ -60,10 +60,12 @@ const COUNTS = "counts";
 const [I32_CONST, I64_CONST, I64_ADD] = [0x41, 0x42, 0x7c] as const;
 const [LOAD, STORE] = [0x29, 0x37] as const;
 const [CALL, CALL_UNKNOWN, LEAVE, LEAVE_UNKNOWN] = [0x10, 0x11, 0x12, 0x13] as const;
+// a function starts itself again with this one
+const BRANCH = 0x0c;
 // block, loop, else and end: they do no work
 const MARKS = [0x02, 0x03, 0x05, 0x0b];
 // if, br_if, unreachable, br, return and the calls in tail position: what follows may not run
-const FORKS = [0x04, 0x0d, 0x00, 0x0c, 0x0f, LEAVE, LEAVE_UNKNOWN];
+const FORKS = [0x04, 0x0d, 0x00, BRANCH, 0x0f, LEAVE, LEAVE_UNKNOWN];
 
 // the instructions by how many numbers follow each. All from FIRST_PLAIN to LAST_PLAIN have none.
 const NUMBERS: readonly (readonly number[])[] = [
@@ -159,6 +161,8 @@ const getWith = (code: Bytes, at: number, next: number, run: Open): Open => {
       return { ...more, calls: [...run.calls, getNumber(code, at + 1)[0]] };
     case CALL_UNKNOWN:
       return { ...more, calls: [...run.calls, "unknown"] };
+    case BRANCH:
+      return { ...more, to: run.fn };
     case LEAVE:
       return { ...more, to: getNumber(code, at + 1)[0] };
     case LEAVE_UNKNOWN:
