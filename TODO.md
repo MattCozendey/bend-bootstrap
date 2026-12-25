@@ -65,9 +65,8 @@ What "Done when" names is a proposal until the owner approves it as a check.
 
 **What is left of item 1,** in this order (branch `feature/speedup`):
 
-1. **One step for a whole read or write.** A read of one number takes about 30 ns, and the memory access is less than a fifth of it. The rest is the chain of `Array.size`, `Array.get.at` and `Array.get.go`: two frames, two pairs and the tests. These defs have homes of their own, so the shortcut needs the code of more than one home.
-2. **Loops that know the shape of a record.**
-3. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
+1. **Loops that know the shape of a record.**
+2. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
 
 **Arrays with pointers in them stay trees.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. A write in place would need a list of the arrays that were written. Plain numbers have no such problem.
 
