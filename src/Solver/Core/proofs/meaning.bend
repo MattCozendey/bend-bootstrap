@@ -304,9 +304,9 @@ def Term.lacks(T: Bk.Term, +i: Nat) -> Bool:
 # What a number and its row must say beside the term
 # --------------------------------------------------
 
-# x is the number of a name
-def Names.has(N: Names, x: U32) -> Bool:
-  Nat.is_lt(U32.to_nat(x), List.length(&2, Name, N))
+# x is the number of a name. 0 is none
+def Names.has(N: Names, +x: U32) -> Bool:
+  Bool.and(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), List.length(&2, Name, N)))
 
 def Ref.is_new(t: U32) -> Bool:
   Bool.not(U32.is_zero(U32.and(t, 2147483648)))
