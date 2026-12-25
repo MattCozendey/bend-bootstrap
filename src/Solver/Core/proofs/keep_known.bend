@@ -125,15 +125,20 @@ def changed(i: S.Instance, c: Sl.Change) -> Fl.Changed<Old.Instance.book(i), Sl.
   match i c:
     case S.Instance{+ds, open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, is_open}:
       Fl.Changed.put{T, v, o, {==}}
+    case S.Instance{+ds, open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, is_open}:
+      Fl.Changed.before{T, v, o, at, {==}}
     case S.Instance{+ds, open} Sl.Change.drop{+k}:
       Fl.Changed.drop{{==}}
 
 def holds_step(c: V.Compiled, +i: S.Instance, +x: Sl.Change, +js: R.Names(), +ks: R.Names(), +hj: {Th.Names.within(js, ks) == True{} : Bool}, +hb: {Th.Names.within(js, Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, +hn: {Th.Names.has(ks, Sl.Change.name(x)) == False{} : Bool}, r: Sp.Represents(c, i),
   h: {Holds(Compiled.tried(c), i, js, ks) == True{} : Bool}) -> {Holds(Compiled.tried(E.Edit.solver(c, x)), Sl.Instance.change(i, x), js, ks) == True{} : Bool}:
   match c r:
-    case V.Compiled{+j, +names, +bad, _, _, +t, +more, _} Sp.Compiled.Of{+ei, _, _, _, _, _, +tt, +ts, _}:
-      %Equal.sym(S.Instance, j, i, ei) : {Holds(Compiled.tried(E.Edit.with(_, Sl.Instance.change(_, x), names, bad, t, more, x)), Sl.Instance.change(i, x), js, ks) == True{} : Bool}
-      worlds_step(Con{t, more}, i, names, x, js, ks, hj, hb, hn, Sp.And{tt, ts}, h)
+    case V.Compiled{+j, +names, +bad, _, _, +t, +more, _} Sp.Compiled.Of{+ei, +en, _, _, _, _, +tt, +ts, _}:
+      +m = Nm.Trie.get(Bool, Sl.Change.name(x), names)
+      +x2 = E.Change.seen(m, x)
+      %Equal.sym(S.Instance, j, i, ei) : {Holds(Compiled.tried(E.Edit.with(_, Sl.Instance.change(_, x), names, bad, t, more, x2)), Sl.Instance.change(i, x), js, ks) == True{} : Bool}
+      %El.seen_same(m, i, x, (%en : {Nm.Trie.get(Bool, Sl.Change.name(x), _) == m : Maybe<&2, Bool>}; {==})) : {Holds(Compiled.tried(E.Edit.with(i, _, names, bad, t, more, x2)), _, js, ks) == True{} : Bool}
+      worlds_step(Con{t, more}, i, names, x2, js, ks, hj, hb, (%Equal.sym(R.Name(), Sl.Change.name(x2), Sl.Change.name(x), El.seen_name(m, x)) : {Th.Names.has(ks, _) == False{} : Bool}; hn), Sp.And{tt, ts}, h)
 
 # one edit that is apart from ks
 def known_step(+c: V.Compiled, +i: S.Instance, +x: Sl.Change, +js: R.Names(), +ks: R.Names(), +hj: {Th.Names.within(js, ks) == True{} : Bool}, +hn: {Th.Names.has(ks, Sl.Change.name(x)) == False{} : Bool}, k: Known<c, i, js, ks>) -> Known<E.Edit.solver(c, x), Sl.Instance.change(i, x), js, ks>:

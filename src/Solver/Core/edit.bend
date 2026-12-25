@@ -212,6 +212,10 @@ def World.change(change: Sl.Change, open: List<&2, List<&2, Word(8n)>>, world: L
       List.append(&2, Bk.Term, World.drop(open, world, n), [V.Given.body(Ev.Book.get(ds, n))])
     case Sl.Change.put{Bk.Def{+n, _, _, _}, False{}}:
       World.drop(open, world, n)
+    case Sl.Change.before{Bk.Def{+n, _, _, _}, _, True{}}:
+      List.append(&2, Bk.Term, World.drop(open, world, n), [V.Given.body(Ev.Book.get(ds, n))])
+    case Sl.Change.before{Bk.Def{+n, _, _, _}, _, False{}}:
+      World.drop(open, world, n)
     case Sl.Change.drop{+n}:
       World.drop(open, world, n)
 
@@ -243,6 +247,8 @@ def Change.refs(change: Sl.Change, ds: List<&2, Bk.Def>) -> List<&2, List<&2, Wo
   match change:
     case Sl.Change.put{Bk.Def{k, _, v, _}, _}:
       Names.out(Y.Term.refs(v), V.Marks.of(Def.refs(Ev.Book.get(ds, k))))
+    case Sl.Change.before{Bk.Def{_, _, v, _}, _, _}:
+      Y.Term.refs(v)
     case Sl.Change.drop{_}:
       Nil{}
 
@@ -311,6 +317,8 @@ def Names.change(change: Sl.Change, +names: Nm.Trie<Bool>, +j: S.Instance) -> Nm
   match change:
     case Sl.Change.put{d, _}:
       Names.same.if(Nm.Trie.get(Bool, L.Def.name(d), names), names, u => V.Names.of(Sl.Defs.names(Old.Instance.book(j))))
+    case Sl.Change.before{_, _, _}:
+      V.Names.of(Sl.Defs.names(Old.Instance.book(j)))
     case Sl.Change.drop{_}:
       V.Names.of(Sl.Defs.names(Old.Instance.book(j)))
 
@@ -336,10 +344,18 @@ def Edit.with(+i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, bad: List<&
   +names2 = Names.change(change, names, j)
   Edit.at(j, names2, Hints.change(Nm.Trie.get(Bool, Sl.Change.name(change), names), change, bad, names2, j), Tried.change(t, i, j, names, change), Worlds.change(more, i, j, names, change))
 
+# a def that goes before another one, and that the book has, goes into its own place. once: as in Names.same.if
+def Change.seen(once: Maybe<&2, Bool>, change: Sl.Change) -> Sl.Change:
+  match once change:
+    case Some{_} Sl.Change.before{d, _, is_open}:
+      Sl.Change.put{d, is_open}
+    case _ change:
+      change
+
 def Edit.of(c: V.Compiled, +change: Sl.Change) -> V.Compiled:
   match c:
-    case V.Compiled{+i, names, bad, _, _, t, more, _}:
-      Edit.with(i, Sl.Instance.change(i, change), names, bad, t, more, change)
+    case V.Compiled{+i, +names, bad, _, _, t, more, _}:
+      Edit.with(i, Sl.Instance.change(i, change), names, bad, t, more, Change.seen(Nm.Trie.get(Bool, Sl.Change.name(change), names), change))
 
 # the compiled instance after the change
 def Edit.solver(c: V.Compiled, change: Sl.Change) -> V.Compiled:

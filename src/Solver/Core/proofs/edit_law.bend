@@ -194,6 +194,8 @@ def names_change(+i: S.Instance, c: Sl.Change) -> {E.Names.change(c, H.Known(Old
   match i c:
     case S.Instance{+ds, open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, is_open}:
       names_same(Nm.Trie.get(Bool, n, H.Known(ds)), ds, n, T, v, o, {==})
+    case S.Instance{+ds, open} Sl.Change.before{+d, at, is_open}:
+      {==}
     case S.Instance{+ds, open} Sl.Change.drop{+k}:
       {==}
 
@@ -205,12 +207,45 @@ def given_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, +names: Nm.Trie<Bool
         {Fl.Next(i, _, c) == V.World.given(Sl.Instance.open(Sl.Instance.change(i, c)), Old.Instance.book(Sl.Instance.change(i, c))) : List<&2, Bk.Term>}
       Fl.change_given(i, c)
 
+# A def that the book has, and that is to go before another one
+def there_put(c: Nat, +b: Bool, +ds: Defs(), +d: Bk.Def, +at: R.Name(), h: {H.Counted(c) == Some{b} : Maybe<&2, Bool>}) -> {Old.Defs.put(ds, d) == Sl.Defs.insert(c, ds, d, at) : Defs()}:
+  match c:
+    case 0n:
+      K.ff({Old.Defs.put(ds, d) == Sl.Defs.before(ds, d, at) : Defs()}, Equal.cong(Maybe<&2, Bool>, Bool, m => Maybe.is_some(&2, Bool, m), None{}, Some{b}, h))
+    case 1n+_:
+      {==}
+
+def seen_same(m: Maybe<&2, Bool>, i: S.Instance, c: Sl.Change, em: {Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Old.Instance.book(i))) == m : Maybe<&2, Bool>}) -> {Sl.Instance.change(i, E.Change.seen(m, c)) == Sl.Instance.change(i, c) : S.Instance}:
+  match m i c:
+    case Some{+b} S.Instance{+ds, +open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, +is_open}:
+      Equal.cong(Defs(), S.Instance, x => S.Instance{x, Sl.Names.put(open, n, is_open)}, Old.Defs.put(ds, Bk.Def{n, T, v, o}), Sl.Defs.insert(Old.Defs.count(ds, n), ds, Bk.Def{n, T, v, o}, at),
+        there_put(Old.Defs.count(ds, n), b, ds, Bk.Def{n, T, v, o}, at, (%H.counted(ds, n) : {_ == Some{b} : Maybe<&2, Bool>}; em)))
+    case Some{_} i Sl.Change.put{_, _}:
+      {==}
+    case Some{_} i Sl.Change.drop{_}:
+      {==}
+    case None{} i c:
+      {==}
+
+def seen_name(m: Maybe<&2, Bool>, c: Sl.Change) -> {Sl.Change.name(E.Change.seen(m, c)) == Sl.Change.name(c) : R.Name()}:
+  match m c:
+    case Some{_} Sl.Change.before{_, _, _}:
+      {==}
+    case Some{_} Sl.Change.put{_, _}:
+      {==}
+    case Some{_} Sl.Change.drop{_}:
+      {==}
+    case None{} c:
+      {==}
+
 # Law.Edit: what the edit gives stands for the instance after the change
-def edited(c: V.Compiled, +i: S.Instance, +change: Sl.Change, r: Sp.Represents(c, i)) -> Sp.Represents(E.Edit.solver(c, change), Sl.Instance.change(i, change)):
+def edited(c: V.Compiled, +i: S.Instance, +given: Sl.Change, r: Sp.Represents(c, i)) -> Sp.Represents(E.Edit.solver(c, given), Sl.Instance.change(i, given)):
   match c r:
     case V.Compiled{+j, +names, +bad, _, _, +t, +more, _} Sp.Compiled.Of{+ei, +en, +eb, +eg, _, _, +tt, +ts, _}:
+      +change = E.Change.seen(Nm.Trie.get(Bool, Sl.Change.name(given), names), given)
       +i2 = Sl.Instance.change(i, change)
-      %Equal.sym(S.Instance, j, i, ei) : Sp.Represents(E.Edit.with(_, Sl.Instance.change(_, change), names, bad, t, more, change), i2)
+      %Equal.sym(S.Instance, j, i, ei) : Sp.Represents(E.Edit.with(_, Sl.Instance.change(_, given), names, bad, t, more, change), Sl.Instance.change(i, given))
+      %seen_same(Nm.Trie.get(Bool, Sl.Change.name(given), names), i, given, (%en : {Nm.Trie.get(Bool, Sl.Change.name(given), _) == Nm.Trie.get(Bool, Sl.Change.name(given), names) : Maybe<&2, Bool>}; {==})) : Sp.Represents(E.Edit.with(i, _, names, bad, t, more, change), _)
       Sp.Compiled.Of{{==},
         (%Equal.sym(Nm.Trie<Bool>, names, H.Known(Old.Instance.book(i)), en) : {E.Names.change(change, _, i2) == H.Known(Old.Instance.book(i2)) : Nm.Trie<Bool>}; names_change(i, change)),
         Es.hints_ok(i, change, bad, names, en, eb), given_change(t, i, change, names, eg), {==}, {==}, tried_change(t, i, change, names, en, tt), worlds_change(more, i, change, names, en, ts), Unit{}}
