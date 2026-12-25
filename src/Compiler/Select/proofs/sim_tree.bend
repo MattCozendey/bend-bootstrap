@@ -29,6 +29,7 @@ import ./walk_val.bend as W
 import ./walk_test.bend as Wx
 import ./walk_fast.bend as Fa
 import ./tree_spec.bend as Ts
+import ./tree_size.bend as Tz
 import ./tree_num.bend as Tn
 import ./tree_view.bend as Tv
 
