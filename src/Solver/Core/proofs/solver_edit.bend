@@ -1,18 +1,19 @@
 import Base
+import ../../../Book/impl.bend as Bk
 import ../../impl.bend as S
 import ../solver_laws.bend as Sl
-import ../solver.bend as V
 import ../solver_spec.bend as Sp
-import ./solver_work.bend as Wk
+import ../proposal.bend as Pr
+import ../search.bend as F
+import ./edit_law.bend as El
 
 # Law.Edit
 # ========
 
-def edited(c: V.Compiled, +i: S.Instance, +change: Sl.Change, r: Sp.Represents(c, i)) -> Sp.Represents(V.Solver.edit(c, change), Sl.Instance.change(i, change)):
-  match c r:
-    case V.Compiled{+j, _, _, _, _} Sp.Compiled.Of{ei, _, _, _, _, _}:
-      %Equal.sym(S.Instance, j, i, ei) : Sp.Represents(V.Compiled.of(Sl.Instance.change(_, change)), Sl.Instance.change(i, change))
-      Wk.compiled(Sl.Instance.change(i, change))
+def edited(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, kept: F.Kept<K>, +i: S.Instance, +change: Sl.Change, r: Sp.Kept.Represents(K, kept, i)) -> Sp.Kept.Represents(K, F.Solver.edit(~K, ~edit, kept, change), Sl.Instance.change(i, change)):
+  match kept r:
+    case F.Kept{c, held} r:
+      El.edited(c, i, change, r)
 
-def law_edit() -> Sl.Law.Edit(Sp.solver(), V.Solver.edit):
-  c => i => change => r => edited(c, i, change, r)
+def law_edit(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Edit(Sp.solver(~K, ~make, ~edit, ~propose, ~steps), c => change => F.Solver.edit(~K, ~edit, c, change)):
+  c => +i => +change => r => edited(~K, ~edit, c, i, change, r)
