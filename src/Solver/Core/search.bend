@@ -10,6 +10,7 @@ import ./proposal.bend as Pr
 import ./shelf.bend as Sh
 import ./solver.bend as V
 import ./turns.bend as T
+import ./edit.bend as E
 
 # The solver with a proposer
 # ==========================
@@ -209,4 +210,4 @@ def Kept.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, +c: V.Co
 def Solver.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, kept: Kept<K>, +change: Sl.Change) -> Kept<K>:
   match kept:
     case Kept{c, held}:
-      Kept.edit(~K, ~edit, V.Solver.edit(c, change), held, change)
+      Kept.edit(~K, ~edit, E.Edit.solver(c, change), held, change)

@@ -170,21 +170,37 @@ def Goals.new(gs: List<&2, Bk.Def>, x: Sh.Shelf, cs: List<&2, Sl.Choice>, names:
 # ------------------
 
 # all: the bodies. new: the goals. t: the world of the bodies, where x has the goals too. p: what the question rests on in
-# it, and the goals. heads: the holes that are left in p, and the goals
+# it, and the goals. old: the defs of p that the core accepted before, and that rest on no hole. heads: the holes that are
+# left in p, and the goals
 type Trial is Data:
-  Trial{all: List<&2, Sl.Choice>, new: List<&2, Sh.New>, t: V.Tried, p: V.Part, heads: List<&2, List<&2, Word(8n)>>, step: Nat}
+  Trial{all: List<&2, Sl.Choice>, new: List<&2, Sh.New>, t: V.Tried, p: V.Part, old: V.Part, heads: List<&2, List<&2, Word(8n)>>, step: Nat}
 
-def Trial.at(+t: V.Tried, +all: List<&2, Sl.Choice>, new: List<&2, Sh.New>, open: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>, step: Nat) -> Trial:
+def Parts.plain.if(holed: Bool, p: V.Part, rest: List<&2, V.Part>) -> List<&2, V.Part>:
+  match holed:
+    case True{}:
+      rest
+    case False{}:
+      Con{p, rest}
+
+# the parts with no hole. They stay as they are in each world
+def Parts.plain(ps: List<&2, V.Part>, +open: List<&2, List<&2, Word(8n)>>) -> List<&2, V.Part>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{+p, rest}:
+      Parts.plain.if(V.Part.meets(p, open), p, Parts.plain(rest, open))
+
+def Trial.at(+t: V.Tried, +all: List<&2, Sl.Choice>, new: List<&2, Sh.New>, open: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>, +step: Nat) -> Trial:
   +new = new
   +goals = Sh.News.names(new)
   +p = V.Names.part(List.append(&2, List<&2, Word(8n)>, ks, goals), V.Tried.x(t))
-  Trial{all, new, t, p, Names.in(List.append(&2, List<&2, Word(8n)>, V.Names.left(open, Sh.Choices.names(all)), goals), p), step}
+  Trial{all, new, t, p, V.Part.known(step, V.Tried.parts(t), p), Names.in(List.append(&2, List<&2, Word(8n)>, V.Names.left(open, Sh.Choices.names(all)), goals), p), step}
 
-# t: the world that the book gives. Its book is not read again
+# t: the world that the book gives. Its book is not read again, and what is proven in it and rests on no hole stays
 def Trial.with(+all: List<&2, Sl.Choice>, +new: List<&2, Sh.New>, +open: List<&2, List<&2, Word(8n)>>, t: V.Tried, ks: List<&2, List<&2, Word(8n)>>, step: Nat) -> Trial:
   match t:
-    case V.Tried{world, x, _, _, _, _}:
-      Trial.at(V.Tried{V.World.with(open, world, all), Sh.Shelf.with(x, all, new), Nil{}, Nil{}, Nil{}, Nm.Trie.empty{}}, all, new, open, ks, step)
+    case V.Tried{world, x, parts, _, _, _}:
+      Trial.at(V.Tried{V.World.with(open, world, all), Sh.Shelf.with(x, all, new), Parts.plain(parts, open), Nil{}, Nil{}, Nm.Trie.empty{}}, all, new, open, ks, step)
 
 def Trial.goals(+all: List<&2, Sl.Choice>, goals: List<&2, Bk.Def>, +open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, +t: V.Tried, ks: List<&2, List<&2, Word(8n)>>, step: Nat) -> Trial:
   Trial.with(all, Goals.new(goals, V.Tried.x(t), all, names), open, t, ks, step)
@@ -194,11 +210,11 @@ def Trial.of(cs: List<&2, Sl.Choice>, goals: List<&2, Bk.Def>, filled: List<&2, 
   +new = Choices.fresh(cs, open)
   Trial.goals(List.append(&2, Sl.Choice, new, Choices.left(filled, Sh.Choices.names(new))), goals, open, names, t, ks, step)
 
-# one unit for each def, as for a run
+# one unit for each def that the core is asked for, as for a run
 def Trial.price(x: Trial) -> U32:
   match x:
-    case Trial{_, _, _, p, _, step}:
-      U32.max(1, U32.add(V.Step.units(step), U32.from_nat(V.Part.size(p))))
+    case Trial{_, _, _, p, old, _, step}:
+      U32.max(1, U32.add(V.Step.units(step), V.Part.units(p, old)))
 
 # What the core says of a try
 # ---------------------------
@@ -356,8 +372,8 @@ def Choices.opaque(cs: List<&2, Sl.Choice>, ds: List<&2, Bk.Def>) -> Bool:
     case Con{Sl.Choice{k, _}, _}:
       Sl.Defs.is_opaque(ds, k)
 
-def Core.sized(step: Nat, +ds: List<&2, Bk.Def>) -> V.Heard:
-  V.Core.heard(V.Sizes.of(step, ds), ds)
+def Core.sized(step: Nat, +ds: List<&2, Bk.Def>, old: V.Part) -> V.Heard:
+  V.Part.heard(V.Sizes.of(step, ds), ds, old)
 
 def Names.longest(ks: List<&2, List<&2, Word(8n)>>) -> Nat:
   match ks:
@@ -378,16 +394,16 @@ def Goals.types(new: List<&2, Sh.New>, +n: Nat) -> List<&2, Bk.Def>:
 # stay, split: what the best bodies did
 def Trial.judge(x: Trial, +ks: List<&2, List<&2, Word(8n)>>, +i: S.Instance, stay: V.Best, split: V.Best) -> Judged:
   match x:
-    case Trial{_, Nil{}, +t, p, Nil{}, step}:
-      Judged.world(V.Tried.run(V.Job.of(ks, step, i, V.Tried.x(t)), t), ks, p, Sl.Instance.open(i))
-    case Trial{+all, Nil{}, t, p, Con{+h, +hs}, +step}:
+    case Trial{_, Nil{}, +t, p, _, Nil{}, step}:
+      Judged.world(V.Tried.run(V.Job.of(ks, step, i, V.Tried.x(t), V.Tried.parts(t)), t), ks, p, Sl.Instance.open(i))
+    case Trial{+all, Nil{}, t, p, old, Con{+h, +hs}, +step}:
       +ds = V.Part.book(p, V.Tried.x(t))
       +plain = Choices.opaque(all, ds)
-      Judged.heads(Core.sized(step, Sl.Defs.headed(ds, Con{h, hs}, plain)), Con{h, hs}, all, plain, ds, step, i, stay)
-    case Trial{+all, Con{+g, +gs}, t, +p, +heads, +step}:
+      Judged.heads(Core.sized(step, Sl.Defs.headed(ds, Con{h, hs}, plain), old), Con{h, hs}, all, plain, ds, step, i, stay)
+    case Trial{+all, Con{+g, +gs}, t, +p, old, +heads, +step}:
       +ds = V.Part.book(p, V.Tried.x(t))
       Judged.goals(
-        Core.sized(step, List.append(&2, Bk.Def, Sl.Defs.headed(ds, heads, Choices.opaque(all, ds)), Goals.types(Con{g, gs}, 1n+Names.longest(V.Part.ks(p))))),
+        Core.sized(step, List.append(&2, Bk.Def, Sl.Defs.headed(ds, heads, Choices.opaque(all, ds)), Goals.types(Con{g, gs}, 1n+Names.longest(V.Part.ks(p)))), old),
         heads, all, Con{g, gs}, step, i, split)
 
 # The turn of a question
