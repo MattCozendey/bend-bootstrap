@@ -1,12 +1,15 @@
+import Solver.Answered
 import Solver.Chain
 import Solver.Claim
 import Solver.Fill
 import Solver.Generated.Places
 import Solver.Generated.Version
 import Solver.Laws
+import Solver.Logs
 import Solver.Protocol
 import Solver.Proved
 import Solver.Renamed
+import Solver.Sessions
 import Solver.Sound.Forms
 import Solver.Sound.Funs
 import Solver.Sound.FunsT
@@ -15,6 +18,8 @@ import Solver.Sound.Live
 import Solver.Sound.Names
 import Solver.Sound.Norm
 import Solver.Sound.Red
+import Solver.Sound.Session
+import Solver.Sound.SessionAt
 import Solver.Sound.Tree
 import Solver.Sound.Types
 import Solver.Sound.Typing
