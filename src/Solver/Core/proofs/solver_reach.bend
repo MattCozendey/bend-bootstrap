@@ -425,12 +425,12 @@ def Found() -> Data:
 
 def Ix.refs(x: Y.Index) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   match x:
-    case Y.Index{_, refs, _}:
+    case Y.Index{refs, _}:
       refs
 
 def Ix.n(x: Y.Index) -> Nat:
   match x:
-    case Y.Index{_, _, n}:
+    case Y.Index{_, n}:
       n
 
 # the names of a def
@@ -457,14 +457,14 @@ def Spec(ds: Defs(), +k: Name()) -> Found():
     case Con{Bk.Def{+n, +T, +v, _}, rest}:
       Spec.if(Sd.Name.is_eq(n, k), Ns(T, v), Spec(rest, k))
 
-def put_refs(x: Y.Index, +k: Name(), +js: Names(), +ds: Defs()) -> {Ix.refs(Y.Index.put(k, js, ds, x)) == Nm.Trie.set(Names(), k, Some{Join(js, Y.Refs.list(Nm.Trie.get(Names(), k, Ix.refs(x))))}, Ix.refs(x)) : Nm.Trie<List<&2, List<&2, Word(8n)>>>}:
+def put_refs(x: Y.Index, +k: Name(), +js: Names()) -> {Ix.refs(Y.Index.put(k, js, x)) == Nm.Trie.set(Names(), k, Some{Join(js, Y.Refs.list(Nm.Trie.get(Names(), k, Ix.refs(x))))}, Ix.refs(x)) : Nm.Trie<List<&2, List<&2, Word(8n)>>>}:
   match x:
-    case Y.Index{_, _, _}:
+    case Y.Index{_, _}:
       {==}
 
-def put_n(x: Y.Index, +k: Name(), +js: Names(), +ds: Defs()) -> {Ix.n(Y.Index.put(k, js, ds, x)) == Nat.add(Len(js), 1n+Ix.n(x)) : Nat}:
+def put_n(x: Y.Index, +k: Name(), +js: Names()) -> {Ix.n(Y.Index.put(k, js, x)) == Nat.add(Len(js), 1n+Ix.n(x)) : Nat}:
   match x:
-    case Y.Index{_, _, _}:
+    case Y.Index{_, _}:
       {==}
 
 def spec_put(b: Bool, +n: Name(), +k: Name(), +js: Names(), +t: Nm.Trie<List<&2, List<&2, Word(8n)>>>, +m: Found(), +e: {Sd.Name.is_eq(n, k) == b : Bool}, +ih: {Nm.Trie.get(Names(), k, t) == m : Found()}) ->
@@ -477,17 +477,6 @@ def spec_put(b: Bool, +n: Name(), +k: Name(), +js: Names(), +t: Nm.Trie<List<&2,
     case False{}:
       Equal.trans(Found(), Nm.Trie.get(Names(), k, Nm.Trie.set(Names(), n, Some{Join(js, Y.Refs.list(Nm.Trie.get(Names(), n, t)))}, t)), Nm.Trie.get(Names(), k, t), m,
         Np.get.other(Names(), k, n, Some{Join(js, Y.Refs.list(Nm.Trie.get(Names(), n, t)))}, t, Np.name.sym(n, k, e)), ih)
-
-def spec_is(ds: Defs(), +k: Name()) -> {Nm.Trie.get(Names(), k, Ix.refs(Y.Index.of(ds))) == Spec(ds, k) : Found()}:
-  match ds:
-    case Nil{}:
-      Np.to.get(Names(), m => {m == None{} : Found()}, k, Nm.Trie.empty{}, {==})
-    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      %Equal.sym(Names(), Y.Seen.ks(Y.Term.seen(T, Y.Term.seen(v, Y.Seen{Nil{}, Nm.Trie.empty{}}))), Ns(T, v), ns_is(T, v)) : {Nm.Trie.get(Names(), k, Ix.refs(Y.Index.put(n, _, Con{Bk.Def{n, T, v, o}, rest}, Y.Index.of(rest)))) == Spec.if(Sd.Name.is_eq(n, k), Ns(T, v), Spec(rest, k)) : Found()}
-      %Equal.sym(Nm.Trie<List<&2, List<&2, Word(8n)>>>, Ix.refs(Y.Index.put(n, Ns(T, v), Con{Bk.Def{n, T, v, o}, rest}, Y.Index.of(rest))),
-        Nm.Trie.set(Names(), n, Some{Join(Ns(T, v), Y.Refs.list(Nm.Trie.get(Names(), n, Ix.refs(Y.Index.of(rest)))))}, Ix.refs(Y.Index.of(rest))), put_refs(Y.Index.of(rest), n, Ns(T, v), Con{Bk.Def{n, T, v, o}, rest})) :
-        {Nm.Trie.get(Names(), k, _) == Spec.if(Sd.Name.is_eq(n, k), Ns(T, v), Spec(rest, k)) : Found()}
-      spec_put(Sd.Name.is_eq(n, k), n, k, Ns(T, v), Ix.refs(Y.Index.of(rest)), Spec(rest, k), {==}, spec_is(rest, k))
 
 # How many looks are left
 # -----------------------
@@ -560,17 +549,6 @@ def left_step(ds: Defs(), +out: Names(), +k: Name(), +hno: {Th.Names.has(out, k)
     case Con{Bk.Def{+n, +T, +v, _}, +rest}:
       %eq_turn(k, n) : LeP(Nat.add(Len(Y.Refs.list(Spec.if(_, Ns(T, v), Spec(rest, k)))), Cost(Bool.or(Sd.Name.is_eq(k, n), Th.Names.has(out, n)), Ns(T, v), Left(rest, Con{k, out}))), Cost(Th.Names.has(out, n), Ns(T, v), Left(rest, out)))
       cost_step(Sd.Name.is_eq(k, n), Th.Names.has(out, n), Ns(T, v), Spec(rest, k), Left(rest, Con{k, out}), Left(rest, out), not_out(Sd.Name.is_eq(k, n), k, n, out, {==}, hno), left_step(rest, out, k, hno))
-
-def left_first(ds: Defs()) -> LeP(Left(ds, Nil{}), Ix.n(Y.Index.of(ds))):
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      +js = Y.Seen.ks(Y.Term.seen(T, Y.Term.seen(v, Y.Seen{Nil{}, Nm.Trie.empty{}})))
-      %Equal.sym(Nat, Ix.n(Y.Index.put(n, js, Con{Bk.Def{n, T, v, o}, rest}, Y.Index.of(rest))), Nat.add(Len(js), 1n+Ix.n(Y.Index.of(rest))), put_n(Y.Index.of(rest), n, js, Con{Bk.Def{n, T, v, o}, rest})) : LeP(1n+Nat.add(Len(Ns(T, v)), Left(rest, Nil{})), _)
-      %Equal.sym(Names(), js, Ns(T, v), ns_is(T, v)) : LeP(1n+Nat.add(Len(Ns(T, v)), Left(rest, Nil{})), Nat.add(Len(_), 1n+Ix.n(Y.Index.of(rest))))
-      %Equal.sym(Nat, Nat.add(Len(Ns(T, v)), 1n+Ix.n(Y.Index.of(rest))), 1n+Nat.add(Len(Ns(T, v)), Ix.n(Y.Index.of(rest))), K.add.succ(Len(Ns(T, v)), Ix.n(Y.Index.of(rest)))) : LeP(1n+Nat.add(Len(Ns(T, v)), Left(rest, Nil{})), _)
-      K.le.mono(Len(Ns(T, v)), Left(rest, Nil{}), Ix.n(Y.Index.of(rest)), left_first(rest))
 
 def look_less(+js: Names(), +more: Names(), +u2: Nat, +u: Nat, +m: Nat, +h: LeP(Nat.add(Len(js), u2), u), +g: LeP(Nat.add(Len(more), u), m)) -> LeP(Nat.add(Len(Join(js, more)), u2), m):
   %Equal.sym(Nat, Len(Join(js, more)), Nat.add(Len(js), Len(more)), join_len(js, more)) : LeP(Nat.add(_, u2), m)
@@ -771,97 +749,6 @@ def spec_cover(xs: Defs(), +k: Name(), +r: Names(), +ds: Defs(), +hk: Has(r, k),
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
       def_cover(Sd.Name.is_eq(n, k), n, k, T, v, o, D.Defs.keep(rest, r), Spec(rest, k), r, ds, {==}, hk, c,
         spec_cover(rest, k, r, ds, hk, kept_rest(Th.Names.has(r, n), Bk.Def{n, T, v, o}, D.Defs.keep(rest, r), r, ds, c)))
-
-# The loop
-# --------
-
-type Reached<-ds: Defs(), -ks: Names(), -m: Maybe<&2, Y.Seen>> is Data:
-  Reached{r: Names(), e: {m == Some{Y.Seen{r, V.Marks.of(r)}} : Maybe<&2, Y.Seen>}, less: O.In(r, R.Of(ds, ks)), more: O.In(R.Of(ds, ks), r)}
-
-def Go(+n: Nat, +todo: Names(), +out: Names(), +ds: Defs()) -> Maybe<&2, Y.Seen>:
-  Y.Reach.go(n, Y.Reach{todo, Y.Seen{out, V.Marks.of(out)}}, Ix.refs(Y.Index.of(ds)))
-
-def look(b: Bool, m: Found(), +ds: Defs(), +ks: Names(), +n: Nat, +k: Name(), +more: Names(), +out: Names(), +eb: {Th.Names.has(out, k) == b : Bool}, +em: {Spec(ds, k) == m : Found()},
-  same: Cov([k], Join(more, out), ds) -> Reached<ds, ks, Go(n, more, out, ds)>, next: @+js: Names() -> {Th.Names.has(out, k) == False{} : Bool} -> {Spec(ds, k) == Some{js} : Found()} -> Reached<ds, ks, Go(n, Join(js, more), Con{k, out}, ds)>) ->
-  Reached<ds, ks, Y.Reach.go(n, Y.Reach.if(b, m, k, more, Y.Seen{out, V.Marks.of(out)}), Ix.refs(Y.Index.of(ds)))>:
-  match b m:
-    case False{} Some{+js}:
-      next(js, eb, em)
-    case False{} None{}:
-      same(K.and.i(R.Cover.one(k, Join(more, out), Ks(ds)), True{},
-        (%Equal.sym(Bool, Th.Names.has(Ks(ds), k), False{}, spec_none(ds, k, em)) : {Bool.or(Th.Names.has(Join(more, out), k), Bool.not(_)) == True{} : Bool}; O.or_right(Th.Names.has(Join(more, out), k), True{}, {==})), {==}))
-    case True{} Some{_}:
-      same(K.and.i(R.Cover.one(k, Join(more, out), Ks(ds)), True{}, N.or.l(Th.Names.has(Join(more, out), k), Bool.not(Th.Names.has(Ks(ds), k)), join_has_r(more, out, k, eb)), {==}))
-    case True{} None{}:
-      same(K.and.i(R.Cover.one(k, Join(more, out), Ks(ds)), True{}, N.or.l(Th.Names.has(Join(more, out), k), Bool.not(Th.Names.has(Ks(ds), k)), join_has_r(more, out, k, eb)), {==}))
-
-def first_cover(+k: Name(), +z: Names(), +ds: Defs(), g: Cov([k], z, ds)) -> Cov(Con{k, z}, z, ds):
-  K.and.i(R.Cover.one(k, z, Ks(ds)), R.Cover(z, z, Ks(ds)), K.and.l(R.Cover.one(k, z, Ks(ds)), True{}, g), Pa.cover_sub(z, z, Ks(ds), O.in_self(z)))
-
-def grown(+js: Names(), +more: Names(), +out: Names(), +k: Name()) -> O.In(Con{k, Join(more, out)}, Join(Join(js, more), Con{k, out})):
-  +z = Join(Join(js, more), Con{k, out})
-  K.and.i(Th.Names.has(z, k), Th.Names.within(Join(more, out), z), join_has_r(Join(js, more), Con{k, out}, k, N.or.l(Sd.Name.is_eq(k, k), Th.Names.has(out, k), Np.name.refl(k))),
-    join_in(more, out, z, in_join_l(more, Join(js, more), Con{k, out}, in_join_r(more, js, more, O.in_self(more))), in_join_r(out, Join(js, more), Con{k, out}, O.in_more(out, out, k, O.in_self(out)))))
-
-# todo and out have what ks and the defs out name, and all of it is in the part of ks
-def go_reached(n: Nat, todo: Names(), +out: Names(), +ds: Defs(), +ks: Names(), +le: LeP(Nat.add(Len(todo), Left(ds, out)), n), +c: AllClosed(D.Defs.keep(ds, out), Join(todo, out), ds), +cv: Cov(ks, Join(todo, out), ds),
-  +tr: Cov(todo, R.Of(ds, ks), ds), +or: O.In(out, R.Of(ds, ks))) -> Reached<ds, ks, Go(n, todo, out, ds)>:
-  match n todo:
-    case 0n Nil{}:
-      Reached{out, {==}, or, Pa.closed_less(ds, ks, out, c, cv)}
-    case 1n+_ Nil{}:
-      Reached{out, {==}, or, Pa.closed_less(ds, ks, out, c, cv)}
-    case 0n Con{k, more}:
-      K.ff(Reached<ds, ks, Go(0n, Con{k, more}, out, ds)>, le)
-    case 1n++m Con{+k, +more}:
-      +r = R.Of(ds, ks)
-      +refs = Ix.refs(Y.Index.of(ds))
-      +z = Join(more, out)
-      +trk = K.and.l(R.Cover.one(k, r, Ks(ds)), R.Cover(more, r, Ks(ds)), tr)
-      +trm = K.and.r(R.Cover.one(k, r, Ks(ds)), R.Cover(more, r, Ks(ds)), tr)
-      %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(out)), Th.Names.has(out, k), Ck.marks(out, k)) : Reached<ds, ks, Y.Reach.go(m, Y.Reach.if(_, Nm.Trie.get(Names(), k, refs), k, more, Y.Seen{out, V.Marks.of(out)}), refs)>
-      %Equal.sym(Found(), Nm.Trie.get(Names(), k, refs), Spec(ds, k), spec_is(ds, k)) : Reached<ds, ks, Y.Reach.go(m, Y.Reach.if(Th.Names.has(out, k), _, k, more, Y.Seen{out, V.Marks.of(out)}), refs)>
-      look(Th.Names.has(out, k), Spec(ds, k), ds, ks, m, k, more, out, {==}, {==},
-        +g => go_reached(m, more, out, ds, ks, le,
-          all_more(D.Defs.keep(ds, out), Con{k, z}, z, ds, first_cover(k, z, ds, g), c), cover_two(ks, Con{k, z}, z, ds, cv, first_cover(k, z, ds, g)), trm, or),
-        +js => +hno => +sp => go_reached(m, Join(js, more), Con{k, out}, ds, ks,
-          look_less(js, more, Left(ds, Con{k, out}), Left(ds, out), m, (%Equal.cong(Found(), Names(), q => Y.Refs.list(q), Spec(ds, k), Some{js}, sp) : LeP(Nat.add(Len(_), Left(ds, Con{k, out})), Left(ds, out)); left_step(ds, out, k, hno)), le),
-          out_more(ds, out, k, Join(Join(js, more), Con{k, out}), ds,
-            all_more(D.Defs.keep(ds, out), Con{k, z}, Join(Join(js, more), Con{k, out}), ds, Pa.cover_sub(Con{k, z}, Join(Join(js, more), Con{k, out}), Ks(ds), grown(js, more, out, k)), c),
-            (%Equal.sym(Names(), Y.Refs.list(Spec(ds, k)), js, Equal.cong(Found(), Names(), q => Y.Refs.list(q), Spec(ds, k), Some{js}, sp)) : O.In(_, Join(Join(js, more), Con{k, out}));
-             in_join_l(js, Join(js, more), Con{k, out}, in_join_l(js, js, more, O.in_self(js))))),
-          cover_two(ks, Con{k, z}, Join(Join(js, more), Con{k, out}), ds, cv, Pa.cover_sub(Con{k, z}, Join(Join(js, more), Con{k, out}), Ks(ds), grown(js, more, out, k))),
-          join_cover(js, more, r, ds, (%Equal.cong(Found(), Names(), q => Y.Refs.list(q), Spec(ds, k), Some{js}, sp) : Cov(_, r, ds); spec_cover(ds, k, r, ds, R.cover_in(k, r, Ks(ds), trk, spec_some(ds, k, js, sp)), R.names_closed(ds, ks))), trm),
-          K.and.i(Th.Names.has(r, k), Th.Names.within(out, r), R.cover_in(k, r, Ks(ds), trk, spec_some(ds, k, js, sp)), or)))
-
-def keep_none(xs: Defs()) -> {D.Defs.keep(xs, Nil{}) == Nil{} : Defs()}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      keep_none(rest)
-
-def asked_cover(xs: Names(), +ks: Names(), +ds: Defs(), +h: O.In(xs, ks)) -> Cov(xs, R.Of(ds, ks), ds):
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+k, +rest}:
-      K.and.i(R.Cover.one(k, R.Of(ds, ks), Ks(ds)), R.Cover(rest, R.Of(ds, ks), Ks(ds)),
-        R.cover_if(Th.Names.has(Ks(ds), k), k, R.Of(ds, ks), Ks(ds), {==}, y => R.names_asked(ds, ks, k, K.and.l(Th.Names.has(ks, k), Th.Names.within(rest, ks), h), y)),
-        asked_cover(rest, ks, ds, K.and.r(Th.Names.has(ks, k), Th.Names.within(rest, ks), h)))
-
-def reach_open(x: Y.Index, +ks: Names()) -> {Y.Index.reach(x, ks) == Y.Reach.go(Nat.add(Len(ks), Ix.n(x)), Y.Reach{ks, Y.Seen{Nil{}, Nm.Trie.empty{}}}, Ix.refs(x)) : Maybe<&2, Y.Seen>}:
-  match x:
-    case Y.Index{_, _, _}:
-      {==}
-
-# Index.reach always gives names, and they are the names of the part
-def reached(+ds: Defs(), +ks: Names()) -> Reached<ds, ks, Y.Index.reach(Y.Index.of(ds), ks)>:
-  +n = Nat.add(Len(ks), Ix.n(Y.Index.of(ds)))
-  %Equal.sym(Maybe<&2, Y.Seen>, Y.Index.reach(Y.Index.of(ds), ks), Go(n, ks, Nil{}, ds), reach_open(Y.Index.of(ds), ks)) : Reached<ds, ks, _>
-  go_reached(n, ks, Nil{}, ds, ks, K.le.mono(Len(ks), Left(ds, Nil{}), Ix.n(Y.Index.of(ds)), left_first(ds)),
-    (%Equal.sym(Defs(), D.Defs.keep(ds, Nil{}), Nil{}, keep_none(ds)) : AllClosed(_, Join(ks, Nil{}), ds); {==}),
-    Pa.cover_sub(ks, Join(ks, Nil{}), Ks(ds), in_join_l(ks, ks, Nil{}, O.in_self(ks))), asked_cover(ks, ks, ds, O.in_self(ks)), {==})
 
 # Lists with the same names keep the same defs
 # --------------------------------------------
