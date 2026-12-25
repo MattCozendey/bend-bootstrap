@@ -4,7 +4,8 @@
 //   bun run.ts <core.wasm> <book.bendtt> [parts, 1]
 //
 // A part is a worker with a store of its own, which takes the next block of defs until none is left. The
-// book is read once: each worker starts from a snapshot of that session. src/Solver/Store/bench/trial.ts says how to make the module, here from core.bend.
+// book is read once: each worker starts from a snapshot of that session. src/Solver/Store/bench/trial.ts
+// says how to make the module, here from core.bend.
 // The env: SHOW=n how many defs that do not hold to name, 25; ONLY=name one def.
 
 // imports
