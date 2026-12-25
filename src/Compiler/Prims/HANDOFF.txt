@@ -2,7 +2,7 @@ PRIMS: STATE OF THE WORK
 ========================
 impl.bend  Prims.at(t, k): which primitive the def k of the defs t is. Def.prim(d, k, t): the same for a caller that
            has the def d of the name k in hand (Prims.at(t, k) is Def.prim(get(k, t), k, t)).
-spec.bend  61 laws, one for each primitive that the optimizer uses, and at_same (a book that changes). All filled.
+spec.bend  64 laws, one for each primitive that the optimizer uses, and at_same (a book that changes). All filled.
 proofs/    complete, no holes.
 
 HOW THE RECOGNITION WORKS

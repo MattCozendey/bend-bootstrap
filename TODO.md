@@ -167,7 +167,7 @@ By the gain that was measured, each on small programs:
 3. **Calls on the machine's stack:** 2.4 to 2.6 times on recursion in V8. A design exists.
 4. **Threads, SIMD and the GPU.** Not measured.
 
-Before the first of them: profile `gameoflife` and `kmeans`, which are 52 and 84 times slower than C, for a reason that nobody knows.
+Before the first of them: profile `kmeans`, which is 90 times slower than C, for a reason that nobody knows.
 
 ### 1.6 The end-to-end law
 
@@ -285,32 +285,32 @@ The owner's words:
 
 A compiled game is its module alone, with the runtime that the module holds. What counts for it is the speed of the module's code, its pauses and its memory. How the game was compiled does not count for it.
 
-The measure is C of both kinds, by the owner's word: the C that the untrusted compiler writes, and C that a person writes. The benchmarks of the untrusted compiler, which the supercompiler is to supersede, are in `bend/bench/runtime/`, in its style: `U32`, `Nat`, trees, strings and arrays. The numbers from here to the list of tasks were measured after PR #12, on 4 cores of a Xeon at 2.1 GHz: the module that `src/main.wasm` makes, in bun 1.4.5, on one thread; the untrusted JS in the same bun; and the untrusted C, which `bend -o` builds with clang 18 and `-O3`. Times are medians in ms, of 3 runs for the C and of 3 to 5 for the others. Nobody has measured them a second time. The file of each benchmark gives a small size and a big size, with the checksum of each. The table shows the call of each line, whose size is between the two. The module, the JS and the C gave the same checksum on each line, and at the small size the module gave the checksum that the file gives.
+The measure is C of both kinds, by the owner's word: the C that the untrusted compiler writes, and C that a person writes. The benchmarks of the untrusted compiler, which the supercompiler is to supersede, are in `bend/bench/runtime/`, in its style: `U32`, `Nat`, trees, strings and arrays. The numbers from here to the list of tasks were measured on 4 cores of a Xeon at 2.1 GHz, those of the module on 2026-12-25 (branch `feature/speedup`), all others after PR #12: the module that `src/main.wasm` makes, in bun 1.4.5, on one thread; the untrusted JS in the same bun; and the untrusted C, which `bend -o` builds with clang 18 and `-O3`. Times are in ms: the least of 3 runs for the module, and medians for the others, of 3 runs for the C and of 3 to 5 for the JS. The file of each benchmark gives a small size and a big size, with the checksum of each. The table shows the call of each line, whose size is between the two. The module, the JS and the C gave the same checksum on each line, and at the small size the module gave the checksum that the file gives.
 
 | Benchmark | Call | Module | Untrusted JS | Untrusted C, 1 thread | Untrusted C, 4 threads |
 | --- | --- | --- | --- | --- | --- |
-| `tree-radix` | `gen(18n, 0)` | 607 | 1,187 | 1,071 | 291 |
-| `queens` | `run(17n, 17, 733)` | 256 | 565 | 157 | 56 |
-| `symreg` | `run(15n, 42, 32n, 110n)` | 1,539 | 1,401 | 820 | 246 |
-| `tree-bitonic` | `bsort(19n, False{}, 0)` | 1,982 | 8,230 | 987 | 559 |
-| `lexer` | `batch(20n, 0)` | 4,056 | 16,142 | 811 | 213 |
-| `merkle` | its `main` with `18n` for `22n` | 3,864 | 1,231 | 612 | 151 |
-| `mandelbrot` | `rend(14n, 51n)` | 4,257 | 1,754 | 446 | 132 |
-| `gameoflife` | `batch(14n, 0, 32n)` | 59,629 | 11,617 | 1,157 | 208 |
-| `kmeans` | `rbatch(6n, 0, 15n)` | 41,355 | 3,432 | 493 | 180 |
-| `editdist` | `batch(8n, 0)` | 28,689 | 2,602 | 53 | 18 |
+| `tree-radix` | `gen(18n, 0)` | 737 | 1,187 | 1,071 | 291 |
+| `queens` | `run(17n, 17, 733)` | 292 | 565 | 157 | 56 |
+| `symreg` | `run(15n, 42, 32n, 110n)` | 1,244 | 1,401 | 820 | 246 |
+| `tree-bitonic` | `bsort(19n, False{}, 0)` | 1,845 | 8,230 | 987 | 559 |
+| `lexer` | `batch(20n, 0)` | 1,794 | 16,142 | 811 | 213 |
+| `merkle` | its `main` with `18n` for `22n` | 3,920 | 1,231 | 612 | 151 |
+| `mandelbrot` | `rend(14n, 51n)` | 585 | 1,754 | 446 | 132 |
+| `gameoflife` | `batch(14n, 0, 32n)` | 18,209 | 11,617 | 1,157 | 208 |
+| `kmeans` | `rbatch(6n, 0, 15n)` | 44,522 | 3,432 | 493 | 180 |
+| `editdist` | `batch(8n, 0)` | 2,133 | 2,602 | 53 | 18 |
 
-Against the untrusted C on one thread, the module is 1.8 times faster on `tree-radix`. It is 1.6 to 2 times slower on `queens`, `symreg` and `tree-bitonic`, 5 to 10 times slower on `lexer`, `merkle` and `mandelbrot`, 52 and 84 times slower on `gameoflife` and `kmeans`, and 540 times slower on `editdist`. On 4 threads the untrusted C is 1.8 to 5.6 times faster than on one. The 5.6 is `gameoflife`, and 4 cores cannot give it: the times have that much noise. Against the untrusted JS, the module is faster on 4 benchmarks, about equal on `symreg`, and slower on 5. Each benchmark also has a C program that a person wrote (`main.c`); none was measured. Seven benchmarks were not tried, to keep the measurement short: `nbody` and `raytrace`, which use `F32`; `bfs`, `hashmap`, `histogram` and `terrain`, which use arrays, as `editdist` does; and `tree-matmul`.
+Against the untrusted C on one thread, the module is 1.5 times faster on `tree-radix`. It is 1.3 to 2.2 times slower on `mandelbrot`, `symreg`, `queens`, `tree-bitonic` and `lexer`, 6 times slower on `merkle`, 16 on `gameoflife`, 40 on `editdist` and 90 on `kmeans`. On 4 threads the untrusted C is 1.8 to 5.6 times faster than on one. The 5.6 is `gameoflife`, and 4 cores cannot give it: the times have that much noise. Against the untrusted JS, the module is faster on 7 benchmarks and slower on `merkle`, `gameoflife` and `kmeans`. Each benchmark also has a C program that a person wrote (`main.c`); none was measured. Seven benchmarks were not tried, to keep the measurement short: `nbody` and `raytrace`, which use `F32`; `bfs`, `hashmap`, `histogram` and `terrain`, which use arrays, as `editdist` does; and `tree-matmul`.
 
 On the programs of `src/Compiler/bench/progs/`, which work on bytes and were measured at the same time, the module is ahead of the untrusted C, on its 4 threads, on 6 of 8: 86 times on `word`, 11 on `sort`, 10 on `text`, 6.8 on `tree`, 1.7 on `deep` and 1.3 on `inc`. `rev` is equal, and on `count` the C is 2.7 times faster. The untrusted compiler does not keep a `Word(8n)` in a machine word, and the backend does.
 
 How it was measured: each benchmark got a `main` of README 1.3 that does not read its input and gives the 4 bytes of the checksum, and the module and the JS were timed as `src/Compiler/bench/bench.ts` times them. For the C, an IO `main` took the time of the call with `IO.now`, in the binary of `bend -o`, run with `+RTS --threads 1 -RTS`, and without, which gives 4 threads. The module's time has the making of its instance in it; the C's time is the call alone, in whole ms. The scripts are not in the tree and not in `handover/`: write them again from this paragraph.
 
-- [ ] **Profile `gameoflife`, `kmeans` and `mandelbrot`** in the module. Why they are so far behind is not known. Single `U32` operations are not the cause: 2,000,000 rounds of a loop with one add, mul, xor, shift, div or mod take 5 to 9 ms in the module. A guess, not measured: clang puts the small defs with constant arguments in place of their calls, such as `step_cell(b, 0)` to `step_cell(b, 15)` in `gameoflife`, and the backend keeps them as calls.
+- [ ] **Profile `kmeans`,** and then `gameoflife`, in the module. Why `kmeans` is so far behind is not known. Single `U32` operations are not the cause: 2,000,000 rounds of a loop with one add, mul, xor, shift, div or mod take 5 to 9 ms in the module.
 - [ ] **Measure the C that a person wrote:** the `main.c` of each benchmark, at the sizes of the table.
 - [ ] **Calls on the machine's stack.** The owner said yes to the full version. Written by hand: 2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore; an estimate of 8 to 13% of a compile; modules 10 to 15% larger (estimate). Find out first why JavaScriptCore gains less. The law `layout` has only 128 words of room. (`handover/stack.md`)
 - [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
-- [ ] **Arrays.** Left: see "What is left of item 1" in section 1. Measure `editdist` again: it was 540 times slower than the untrusted C, which writes an array in place.
+- [ ] **Arrays.** Left: see "What is left of item 1" in section 1.
 - [ ] **The longest pause** is one full collection. Each module has the collector that the backend has. The only number is from the backend in a session: one collection moves 5.5 million words, in the most expensive edit of a book of 11,690 defs. No time is known for a module. No design yet.
 - [ ] **Floats and SIMD.** Not measured: no program with `F32` went through the backend.
 - More ideas for the speed of a module are under "Tentative": a self-call as a loop, and loops that build a list in order.
@@ -426,7 +426,7 @@ Ideas without a decision. Each needs a measurement, or a second one, before any 
 - In the optimizer: a pair of the two parts of one name as that name (-3.1%, the prototype is not exact); the hash of a template computed once (-0.4%); a smaller look for loops (it costs 80 KB of the module); `Body.limit` 20 or 24 (a faster compile, slower code); the hash of the code after a call, which is quadratic only for many equal calls in a row. (`handover/drive.md`, `handover/optimizer.md`)
 - Loops that build a list in order, such as map: a loop that fills the tail later could give 3 to 4 times (estimate).
 - A search for better choices of the optimizer outside the compile. The laws hold for every log.
-- Arithmetic: `U32.log2`, `ctz` and `popcount` as one instruction each; words of 33 to 64 bits; shifts by constants as one shift. (`handover/prims.md`)
+- Arithmetic: words of 33 to 64 bits; shifts by constants as one shift. (`handover/prims.md`)
 - One copy of functions that are equal: 75 KB in one module that was measured.
 - Edits: an undo that keeps the tables from before the last edit; a small module with only the changed functions, which needs a new law. (`handover/engine.md`, `handover/small-module.md`)
 - Tools for the trace: a tool over the replay of a log that says in which block a choice was made, where a constant was put in place, and which defs were taken as machine arithmetic. The trace has no times and no memory.
@@ -673,7 +673,7 @@ Where PR #12 differs from the decisions below:
 
 - One optimizer for one def at a time, with one fuel and fixed limits. Not two tiers for each group of defs, and no generalization of states.
 - Loops are tail calls, not structured loops. Each call that is not a tail call makes a frame in the heap.
-- A copying collector, not reference counts. Cells never change.
+- A copying collector, not reference counts. Cells never change; the elements of flat arrays do.
 - Names are lists of bytes in binary tries, by a 32-bit hash. No interned numbers, no SIMD, no wide tries.
 - Fuel 0 is no quick tier, and no tiers are swapped while a program runs.
 - A module has six exports: `memory`, `alloc`, `run`, `save`, `load`, and since PR #14 `flat`, the memory of arrays.
