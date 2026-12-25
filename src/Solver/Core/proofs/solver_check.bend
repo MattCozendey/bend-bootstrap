@@ -9,7 +9,7 @@ import ../../impl.bend as S
 import ../../../Theory/impl.bend as Th
 import ../impl.bend as C
 import ../laws.bend as L
-import ../search.bend as Y
+import ../rest.bend as Y
 import ../write.bend as W
 import ../solver.bend as V
 import ./write.bend as Wp
