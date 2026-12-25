@@ -1,5 +1,5 @@
-import Solver.scripts.Lean.Norm
-import Solver.scripts.Lean.Names
+import Solver.Sound.Norm
+import Solver.Sound.Names
 
 -- Forms
 -- =====

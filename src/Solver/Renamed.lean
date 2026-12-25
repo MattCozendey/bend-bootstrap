@@ -1,4 +1,4 @@
-import Solver.scripts.Lean.Protocol
+import Solver.Protocol
 
 -- Renamed
 -- =======
@@ -148,7 +148,6 @@ theorem typed_term (h : Ok σ) (t : Typed B Γ x T) : Typed (book σ B) (Γ.map 
     exact .rwt a b c d
   case conv b a => exact .conv a (fits_term h b)
 
-
 -- The live check
 -- --------------
 
@@ -292,5 +291,3 @@ theorem Supersolver.Shown.of_renamed (h : Rename.Ok σ) (wt : Book.WellTyped B) 
   have hC : Sound.Code (Rename.book σ B) := ⟨Rename.typed_book h wt, Rename.live_book h lv, Rename.contains_book h hc⟩
   have hq : Has (Rename.book σ B) (Rename.term σ p) T := by have := Rename.has_term h hp; rwa [Rename.term_term h] at this
   ⟨_, _, hC, (Sound.Has.val hq).choose_spec⟩
-
-#print axioms Supersolver.Shown.of_renamed
