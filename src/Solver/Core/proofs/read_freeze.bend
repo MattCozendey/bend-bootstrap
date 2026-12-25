@@ -168,3 +168,84 @@ def reads(
         hs, weaks_zero(N2, ds2, w, g, one_of(g, eg), St.M{rows, heads, mask, weak, n, g, new, left2, St.World{book, bm, defs2, same, seen, log, logged, turn, mark, open}}, weak, zw), nw, Gr.small_same(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, St.M{rows, heads, mask, weak, n, g, new, left2, St.World{book, bm, defs2, same, seen, log, logged, turn, mark, open}}, {==}, {==}, gb), mk,
         St.Based.read{e, fr1, eg, zw, zs, zb},
         St.WorldOk{hb, dn, fd2, fn2, ln2, de2, sames_zero(N2, ds2, w, g, one_of(g, eg), St.M{rows, heads, mask, weak, n, g, new, left2, St.World{book, bm, defs2, same, seen, log, logged, turn, mark, open}}, same, zs)}}
+
+# What a state has
+# ----------------
+
+type Table<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -t: Ar.Tree<S.Def>> is Data:
+  Table{dn: Nat, fd: P.Full(S.Def, dn, t), fn: {Nat.is_le(dn, 24n) == True{} : Bool}, ln: {Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(dn)) == True{} : Bool}, de: St.DefsOk(N, ds, w, t, P.Pow(dn))}
+
+def table(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Table<St.Ctx.N(c), St.Ctx.ds(c), w, St.World.defs(St.M.w(m))>:
+  match ok:
+    case St.Ok{no, x0, d1, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ba, St.WorldOk{hb, dn1, fd1, fn1, ln1, de1, sa}}:
+      Table{dn1, fd1, fn1, ln1, de1}
+
+def names_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesOk<St.Ctx.N(c)>:
+  match ok:
+    case St.Ok{no, x0, d1, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ba, wk}:
+      no
+
+def room_of(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w), U32.to_nat(St.M.left(m))), P.Pow(St.Ctx.d(c))) == True{} : Bool}:
+  match ok:
+    case St.Ok{no, x0, +d1, St.Room{le, +ed}, fr, rk, en, ro, hs, ws, nw, gb, mk, ba, wk}:
+      %ed : {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, w), U32.to_nat(St.M.left(m))), P.Pow(_)) == True{} : Bool}
+      ro
+
+def names_no(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> {St.M.n(m) == U.U(1n+List.length(&2, Mg.Ent, w)) : U32}:
+  match ok:
+    case St.Ok{no, x0, d1, hd, fr, rk, +en, ro, hs, ws, nw, gb, mk, ba, wk}:
+      en
+
+def deep(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> {Nat.is_le(St.Ctx.d(c), 24n) == True{} : Bool}:
+  match ok:
+    case St.Ok{no, x0, +d1, St.Room{le, +ed}, fr, rk, +en, ro, hs, ws, nw, gb, mk, ba, wk}:
+      %ed : {Nat.is_le(_, 24n) == True{} : Bool}
+      le
+
+# More steps
+# ----------
+
+def fill_room.if(b: Bool, +a: Nat, +p: Nat, +h: {Nat.is_le(a, p) == True{} : Bool}, hp: {N.fits(32n, p) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, U32.to_nat(Bool.pick(U32, b, 0, U32.sub(U.U(p), U.U(a))))), p) == True{} : Bool}:
+  match b:
+    case True{}:
+      %Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : {Nat.is_le(_, p) == True{} : Bool}
+      h
+    case False{}:
+      %Equal.sym(U32, U32.sub(U.U(p), U.U(a)), U.U(Nat.sub(p, a)), U.sub(p, a, h)) : {Nat.is_le(Nat.add(a, U32.to_nat(_)), p) == True{} : Bool}
+      %Equal.sym(Nat, U32.to_nat(U.U(Nat.sub(p, a))), Nat.sub(p, a), T.nat_u(Nat.sub(p, a), N.fits.le(32n, Nat.sub(p, a), p, T.sub_le(p, a), hp))) : {Nat.is_le(Nat.add(a, _), p) == True{} : Bool}
+      %Equal.sym(Nat, Nat.add(a, Nat.sub(p, a)), p, K.le.sub(a, p, h)) : {Nat.is_le(_, p) == True{} : Bool}
+      K.le.refl(p)
+
+def fill_room(+a: Nat, +d: Nat, +n: U32, +left: U32, en: {n == U.U(a) : U32}, hd: {Nat.is_le(d, 24n) == True{} : Bool}, h: {Nat.is_le(Nat.add(a, U32.to_nat(left)), P.Pow(d)) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(a, U32.to_nat(Bool.pick(U32, U32.is_zero(left), 0, U32.sub(U.U(P.Pow(d)), n)))), P.Pow(d)) == True{} : Bool}:
+  %Equal.sym(U32, n, U.U(a), en) : {Nat.is_le(Nat.add(a, U32.to_nat(Bool.pick(U32, U32.is_zero(left), 0, U32.sub(U.U(P.Pow(d)), _)))), P.Pow(d)) == True{} : Bool}
+  fill_room.if(U32.is_zero(left), a, P.Pow(d), K.le.trans(a, Nat.add(a, U32.to_nat(left)), P.Pow(d), K.le.add(a, U32.to_nat(left)), h), T.pow_fits(d, hd))
+
+def fill_go(-N: Mg.Names, -ds: List<&2, Bk.Def>, +w: Mg.Rows, +d: Nat, m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, tb: Table<N, ds, w, St.World.defs(St.M.w(m))>) ->
+  St.Ok<Rr.Cx(N, ds, d), w, Sh.M.fill(m, U.U(P.Pow(d)))>:
+  match m tb:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} Table{+dn1, +fd1, +fn1, ln1, de1}:
+      reads(N, ds, N, ds, w, d, rows, heads, mask, weak, n, g, new, left, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(U.U(P.Pow(d)), n)), book, bm, defs, defs, same, seen, log, logged, turn, mark, open, ok,
+        names_ok(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok),
+        fill_room(1n+List.length(&2, Mg.Ent, w), d, n, left, names_no(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok), deep(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok), room_of(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok)),
+        dn1, fd1, fn1, ln1, de1)
+
+type Listed<-w: Mg.Rows> is Data:
+  Listed{v: Mg.Rows, e: {v == w : Mg.Rows}}
+
+def listed(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Listed<w>:
+  match ok:
+    case St.Ok{no, x0, d1, hd, fr, St.Rows.Held{v, e, o}, en, ro, hs, ws, nw, gb, mk, ba, wk}:
+      Listed{v, e}
+
+def fill_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>, l: Listed<w>) ->
+  St.Ok<Rr.Cx(N, ds, d), w, Sh.M.fill(m, U.U(P.Pow(d)))>:
+  match l:
+    case Listed{+v, +e}:
+      %e : St.Ok<Rr.Cx(N, ds, d), _, Sh.M.fill(m, U.U(P.Pow(d)))>
+      +o2 : St.Ok<Rr.Cx(N, ds, d), v, m> = (%Equal.sym(Mg.Rows, v, w, e) : St.Ok<Rr.Cx(N, ds, d), _, m>; ok)
+      fill_go(N, ds, v, d, m, o2, table(Rr.Cx(N, ds, d), v, m, o2))
+
+def fill(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, +m: St.M, +ok: St.Ok<Rr.Cx(N, ds, d), w, m>) ->
+  St.Ok<Rr.Cx(N, ds, d), w, Sh.M.fill(m, U.U(P.Pow(d)))>:
+  fill_at(N, ds, w, d, m, ok, listed(Rr.Cx(N, ds, d), w, m, ok))
