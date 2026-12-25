@@ -385,9 +385,14 @@ def Row.b.ok(k: Nat, +a: U32, +X: Bk.Term) -> Bool:
     case _:
       Bool.and(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648))
 
-# a binder whose variable is not named: its second part lacks it
-def Row.ab.ok(k: Nat, m: U32, Y: Bk.Term) -> Bool:
+# a call says by its kind whether its head is a λ or a λ-match, as far as numbers tell. A binder whose
+# variable is not named: its second part lacks it
+def Row.ab.ok(k: Nat, m: U32, +a: U32, Y: Bk.Term) -> Bool:
   match k:
+    case 1n:
+      Bool.not(Bool.or(S.Ref.takes(a), S.Ref.is(a, S.K.APL())))
+    case 2n:
+      Bool.or(S.Ref.takes(a), S.Ref.is(a, S.K.APL()))
     case 17n:
       Bool.or(S.Mask.named(m), Term.lacks(Y, 0n))
     case 18n:
@@ -430,7 +435,7 @@ type Is<-N: Names, -w: Rows, -t: U32, -T: Bk.Term> is Data:
     f: {Form(Knd(t)) == 2n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, ok: {Row.b.ok(Knd(t), a, X) == True{} : Bool}, eq: {T == Made1(N, Knd(t), m, a, X) : Bk.Term}}
   Is.ab{
     m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term,
-    f: {Form(Knd(t)) == 3n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, ok: {Row.ab.ok(Knd(t), m, Y) == True{} : Bool}, eq: {T == Made2(N, Knd(t), m, a, X, Y) : Bk.Term}}
+    f: {Form(Knd(t)) == 3n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, ok: {Row.ab.ok(Knd(t), m, a, Y) == True{} : Bool}, eq: {T == Made2(N, Knd(t), m, a, X, Y) : Bk.Term}}
   Is.bc{
     m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term,
     f: {Form(Knd(t)) == 4n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, py: Is<N, w, c, Y>, ok: {Names.has(N, a) == True{} : Bool}, eq: {T == Made2(N, Knd(t), m, a, X, Y) : Bk.Term}}
@@ -492,7 +497,7 @@ type View1b<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   View1b{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, ok: {Row.b.ok(k, a, X) == True{} : Bool}, eq: {T == Made1(N, k, m, a, X) : Bk.Term}}
 
 type View2<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
-  View2{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, ok: {Row.ab.ok(k, m, Y) == True{} : Bool}, eq: {T == Made2(N, k, m, a, X, Y) : Bk.Term}}
+  View2{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, ok: {Row.ab.ok(k, m, a, Y) == True{} : Bool}, eq: {T == Made2(N, k, m, a, X, Y) : Bk.Term}}
 
 type View2b<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   View2b{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, py: Is<N, w, c, Y>, ok: {Names.has(N, a) == True{} : Bool}, eq: {T == Made2(N, k, m, a, X, Y) : Bk.Term}}
