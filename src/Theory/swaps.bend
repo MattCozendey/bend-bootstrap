@@ -507,10 +507,10 @@ def Book.reach(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, 
       +new = Book.look(Ev.Book.get(bk, k), ds, k)
       Book.reach(m, Book.refs(new, rest), ds, List.append(&2, Bk.Def, new, bk))
 
-def Type.next(r: Maybe<Bk.Term>, T: Bk.Term) -> Bk.Term:
+def Type.next(r: Maybe<Bk.Term>, T: Bk.Term, more: Bk.Term -> Bk.Term) -> Bk.Term:
   match r:
     case Some{U}:
-      U
+      more(U)
     case None{}:
       T
 
@@ -519,7 +519,7 @@ def Type.run(n: Nat, +bk: List<&2, Bk.Def>, +T: Bk.Term) -> Bk.Term:
     case 0n:
       T
     case 1n+m:
-      Type.run(m, bk, Type.next(Ev.Eval.step(bk, T), T))
+      Type.next(Ev.Eval.step(bk, T), T, U => Type.run(m, bk, U))
 
 def Type.form(+bk: List<&2, Bk.Def>, +T: Bk.Term) -> Bk.Term:
   Type.run(64n, bk, T)

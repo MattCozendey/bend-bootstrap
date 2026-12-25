@@ -210,20 +210,19 @@ def sub_pars(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool
       %Equal.sym(Bk.Term, u, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, eu) : Th.Pars<ds, t, _>
       P.one(ds, t, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, Th.Par.meet{Bk.Term.Lab{i}, Bk.Term.Lab{i}, Bk.Term.Lab{j}, Bk.Term.Lab{j}, P.refl(ds, Bk.Term.Lab{i}), P.refl(ds, Bk.Term.Lab{j}), et, (%Equal.sym(List<&2, Word(8n)>, i, Ev.Quan.name(p), RR.read_name(i, p, hi)) : {Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))} == Th.Term.qmin(Bk.Term.Lab{_}, Bk.Term.Lab{j}) : Bk.Term}; %Equal.sym(List<&2, Word(8n)>, j, Ev.Quan.name(q), RR.read_name(j, q, hj)) : {Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))} == Th.Term.qmin(Bk.Term.Lab{Ev.Quan.name(p)}, Bk.Term.Lab{_}) : Bk.Term}; Equal.sym(Bk.Term, Th.Term.qmin(Th.Term.quan(p), Th.Term.quan(q)), Th.Term.quan(Ev.Quan.min(p, q)), RR.meet_quan(p, q)))})
 
-def next_conv(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, e: {Ev.Eval.step(bk, T) == m : Maybe<Bk.Term>}) -> TD.ConvD<ds, T, Sw.Type.next(m, T)>:
+def next_conv(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term, +n: Nat, e: {Ev.Eval.step(bk, T) == m : Maybe<Bk.Term>}, rec: @+U: Bk.Term -> TD.ConvD<ds, U, Sw.Type.run(n, bk, U)>) -> TD.ConvD<ds, T, Sw.Type.next(m, T, U => Sw.Type.run(n, bk, U))>:
   match m:
     case None{}:
       TD.ConvD.refl(ds, T)
     case Some{+U}:
-      TD.ConvD.of(ds, T, U, Th.Conv{U, sub_pars(ds, live, T, U, bk, sub, LS.step_rel(bk, T, U, e), T, {==}), Th.Pars.refl{{==}}})
+      RC.conv(ds, T, U, Sw.Type.run(n, bk, U), TD.ConvD.of(ds, T, U, Th.Conv{U, sub_pars(ds, live, T, U, bk, sub, LS.step_rel(bk, T, U, e), T, {==}), Th.Pars.refl{{==}}}), rec(U))
 
 def run_conv(n: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term) -> TD.ConvD<ds, T, Sw.Type.run(n, bk, T)>:
   match n:
     case 0n:
       TD.ConvD.refl(ds, T)
     case 1n++m:
-      +U = {Sw.Type.next(Ev.Eval.step(bk, T), T) : Bk.Term}
-      RC.conv(ds, T, U, Sw.Type.run(m, bk, U), next_conv(Ev.Eval.step(bk, T), ds, live, bk, sub, T, {==}), run_conv(m, ds, live, bk, sub, U))
+      next_conv(Ev.Eval.step(bk, T), ds, live, bk, sub, T, m, {==}, (U => run_conv(m, ds, live, bk, sub, U)))
 
 # a type converts with its form
 def form(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +T: Bk.Term) -> TD.ConvD<ds, T, Sw.Type.form(bk, T)>:
