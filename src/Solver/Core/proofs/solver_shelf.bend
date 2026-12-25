@@ -1088,6 +1088,189 @@ def left_with(ds: Defs(), +cs: Choices(), +new: News(), +out: Names(), +hc: O.In
       %Equal.sym(Nat, Re.Left(Sh.News.put(new, k, r), out), Re.Left(r, out), left_news(new, k, r, out, hn)) : Re.LeP(_, 1n+Nat.add(Re.Len(Re.Ns(T, v)), L(rest)))
       body_cost(Th.Names.has(out, k), k, T, v, cs, out, Re.Left(Sh.Defs.with(rest, cs, new), out), L(rest), {==}, hc, left_with(rest, cs, new, out, hc, hn))
 
+# A def that goes
+# ---------------
+
+def Less(ds: Defs(), +n: Name()) -> Defs():
+  Sl.Defs.drop(ds, [n])
+
+def less_app_if(b: Bool, +d: Bk.Def, -a: Defs(), -m: Defs(), -y: Defs(), h: {Onto(a, m) == y : Defs()}) -> {Onto(Sl.Defs.drop.if(b, d, a), m) == Sl.Defs.drop.if(b, d, y) : Defs()}:
+  match b:
+    case True{}:
+      h
+    case False{}:
+      Equal.cong(Defs(), Defs(), z => Con{d, z}, Onto(a, m), y, h)
+
+def less_app(ds: Defs(), +n: Name(), +m: Defs()) -> {Onto(Less(ds, n), Less(m, n)) == Less(Onto(ds, m), n) : Defs()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      less_app_if(Th.Names.has([n], k), Bk.Def{k, T, v, o}, Less(rest, n), Less(m, n), Less(Onto(rest, m), n), less_app(rest, n, m))
+
+def less_none(ds: Defs(), +n: Name(), +m: Defs(), +h: {NoneIn(ds, [n]) == True{} : Bool}) -> {Onto(ds, Less(m, n)) == Less(Onto(ds, m), n) : Defs()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      %Equal.sym(Bool, Th.Names.has([n], k), False{}, not_true(Th.Names.has([n], k), K.and.l(Bool.not(Th.Names.has([n], k)), NoneIn(rest, [n]), h))) : {Con{Bk.Def{k, T, v, o}, Onto(rest, Less(m, n))} == Sl.Defs.drop.if(_, Bk.Def{k, T, v, o}, Less(Onto(rest, m), n)) : Defs()}
+      Equal.cong(Defs(), Defs(), z => Con{Bk.Def{k, T, v, o}, z}, Onto(rest, Less(m, n)), Less(Onto(rest, m), n), less_none(rest, n, m, K.and.r(Bool.not(Th.Names.has([n], k)), NoneIn(rest, [n]), h)))
+
+def less_no_tree(t: Sh.Tree, +n: Name(), +m: Defs(), h: Fit(t, Sh.Ways.none{}, [n])) -> {Sh.Tree.defs(t, Less(m, n)) == Less(Sh.Tree.defs(t, m), n) : Defs()}:
+  match t h:
+    case Sh.Tree.leaf{ds} h:
+      less_none(ds, n, m, h)
+    case Sh.Tree.node{+l, +r} Tuple{a, b}:
+      take_two(Sh.Tree.defs(r, Less(m, n)), Less(Sh.Tree.defs(r, m), n), Less(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), n), x => Sh.Tree.defs(l, x), less_no_tree(r, n, m, b), less_no_tree(l, n, Sh.Tree.defs(r, m), a))
+
+def tree_less(t: Sh.Tree, w: Sh.Ways, +n: Name(), +m: Defs(), h: Fit(t, w, [n])) -> {Sh.Tree.defs(Sh.Tree.less(t, w, n), Less(m, n)) == Less(Sh.Tree.defs(t, m), n) : Defs()}:
+  match t w h:
+    case t Sh.Ways.none{} h:
+      less_no_tree(t, n, m, h)
+    case Sh.Tree.leaf{ds} Sh.Ways.here{} _:
+      less_app(ds, n, m)
+    case Sh.Tree.leaf{ds} Sh.Ways.node{_, _} _:
+      less_app(ds, n, m)
+    case Sh.Tree.node{+l, +r} Sh.Ways.here{} Tuple{a, b}:
+      take_two(Sh.Tree.defs(Sh.Tree.less(r, Sh.Ways.here{}, n), Less(m, n)), Less(Sh.Tree.defs(r, m), n), Less(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), n), x => Sh.Tree.defs(Sh.Tree.less(l, Sh.Ways.here{}, n), x),
+        tree_less(r, Sh.Ways.here{}, n, m, b), tree_less(l, Sh.Ways.here{}, n, Sh.Tree.defs(r, m), a))
+    case Sh.Tree.node{+l, +r} Sh.Ways.node{+u, +v} Tuple{a, b}:
+      take_two(Sh.Tree.defs(Sh.Tree.less(r, v, n), Less(m, n)), Less(Sh.Tree.defs(r, m), n), Less(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), n), x => Sh.Tree.defs(Sh.Tree.less(l, u, n), x),
+        tree_less(r, v, n, m, b), tree_less(l, u, n, Sh.Tree.defs(r, m), a))
+
+# the ways of the other names stay
+def AtLess(+n: Name(), +at: Ats()) -> Ats():
+  Nm.Trie.set(List<&2, List<&2, Bool>>, n, None{}, at)
+
+def in_less(+n: Name(), +at: Ats(), +k: Name(), +p: Way(), ne: {Th.Names.has([n], k) == False{} : Bool}, i: In<Sh.At.get(at, k), p>) -> In<Sh.At.get(AtLess(n, at), k), p>:
+  %Equal.sym(Maybe<&2, List<&2, Way()>>, Nm.Trie.get(List<&2, List<&2, Bool>>, k, AtLess(n, at)), Nm.Trie.get(List<&2, List<&2, Bool>>, k, at), Np.get.other(List<&2, List<&2, Bool>>, k, n, None{}, at, turn(n, k, or_no_l(Sd.Name.is_eq(n, k), False{}, ne)))) : In<Sh.At.list(_), p>
+  i
+
+def less_all_if(b: Bool, +d: Bk.Def, +n: Name(), -r: Defs(), +at: Ats(), +p: Way(), e: {Th.Names.has([n], Sh.Def.name(d)) == b : Bool}, i: In<Sh.At.get(at, Sh.Def.name(d)), p>, h: AllIn(r, AtLess(n, at), p)) -> AllIn(Sl.Defs.drop.if(b, d, r), AtLess(n, at), p):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      (in_less(n, at, Sh.Def.name(d), p, e, i), h)
+
+def less_all(ds: Defs(), +n: Name(), +at: Ats(), +p: Way(), h: AllIn(ds, at, p)) -> AllIn(Less(ds, n), AtLess(n, at), p):
+  match ds h:
+    case Nil{} _:
+      Unit{}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest} Tuple{i, more}:
+      less_all_if(Th.Names.has([n], k), Bk.Def{k, T, v, o}, n, Less(rest, n), at, p, {==}, i, less_all(rest, n, at, p, more))
+
+def none_all(ds: Defs(), +n: Name(), +at: Ats(), +p: Way(), +hn: {NoneIn(ds, [n]) == True{} : Bool}, h: AllIn(ds, at, p)) -> AllIn(ds, AtLess(n, at), p):
+  match ds h:
+    case Nil{} _:
+      Unit{}
+    case Con{+d, +rest} Tuple{i, more}:
+      (in_less(n, at, Sh.Def.name(d), p, not_true(Th.Names.has([n], Sh.Def.name(d)), K.and.l(Bool.not(Th.Names.has([n], Sh.Def.name(d))), NoneIn(rest, [n]), hn)), i),
+        none_all(rest, n, at, p, K.and.r(Bool.not(Th.Names.has([n], Sh.Def.name(d))), NoneIn(rest, [n]), hn), more))
+
+def none_inv(t: Sh.Tree, +n: Name(), +back: Way(), +at: Ats(), f: Fit(t, Sh.Ways.none{}, [n]), h: Inv(t, back, at)) -> Inv(t, back, AtLess(n, at)):
+  match t f h:
+    case Sh.Tree.leaf{ds} f h:
+      none_all(ds, n, at, Sh.Way.back(back, Nil{}), f, h)
+    case Sh.Tree.node{l, r} Tuple{f, g} Tuple{a, b}:
+      (none_inv(l, n, Con{False{}, back}, at, f, a), none_inv(r, n, Con{True{}, back}, at, g, b))
+
+def less_inv(t: Sh.Tree, w: Sh.Ways, +n: Name(), +back: Way(), +at: Ats(), f: Fit(t, w, [n]), h: Inv(t, back, at)) -> Inv(Sh.Tree.less(t, w, n), back, AtLess(n, at)):
+  match t w f h:
+    case t Sh.Ways.none{} f h:
+      none_inv(t, n, back, at, f, h)
+    case Sh.Tree.leaf{ds} Sh.Ways.here{} _ h:
+      less_all(ds, n, at, Sh.Way.back(back, Nil{}), h)
+    case Sh.Tree.leaf{ds} Sh.Ways.node{_, _} _ h:
+      less_all(ds, n, at, Sh.Way.back(back, Nil{}), h)
+    case Sh.Tree.node{l, r} Sh.Ways.here{} Tuple{f, g} Tuple{a, b}:
+      (less_inv(l, Sh.Ways.here{}, n, Con{False{}, back}, at, f, a), less_inv(r, Sh.Ways.here{}, n, Con{True{}, back}, at, g, b))
+    case Sh.Tree.node{l, r} Sh.Ways.node{u, v} Tuple{f, g} Tuple{a, b}:
+      (less_inv(l, u, n, Con{False{}, back}, at, f, a), less_inv(r, v, n, Con{True{}, back}, at, g, b))
+
+# what the other defs name stays
+def Cut(b: Bool, m: Re.Found()) -> Re.Found():
+  match b:
+    case True{}:
+      None{}
+    case False{}:
+      m
+
+def cut_none(b: Bool) -> {None{} == Cut(b, None{}) : Re.Found()}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def cut_same(c: Bool, b: Bool, -js: Names(), -m: Re.Found(), e: {b == c : Bool}) -> {Cut(c, m) == Cut(c, Re.Spec.if(b, js, m)) : Re.Found()}:
+  match c b:
+    case True{} _:
+      {==}
+    case False{} False{}:
+      {==}
+    case False{} True{}:
+      K.ft({m == Some{Re.Join(js, Y.Refs.list(m))} : Re.Found()}, e)
+
+def cut_out(c: Bool, b: Bool, -js: Names(), -m: Re.Found(), no: {c == True{} : Bool} -> {b == False{} : Bool}) -> {Re.Spec.if(b, js, Cut(c, m)) == Cut(c, Re.Spec.if(b, js, m)) : Re.Found()}:
+  match c b:
+    case False{} _:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      K.ft({Some{Re.Join(js, Nil{})} == None{} : Re.Found()}, no({==}))
+
+def spec_less_if(a: Bool, +n: Name(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +j: Name(), +ea: {Sd.Name.is_eq(n, k) == a : Bool}, ih: {Re.Spec(Less(rest, n), j) == Cut(Sd.Name.is_eq(n, j), Re.Spec(rest, j)) : Re.Found()}) ->
+  {Re.Spec(Sl.Defs.drop.if(Bool.or(a, False{}), Bk.Def{k, T, v, o}, Less(rest, n)), j) == Cut(Sd.Name.is_eq(n, j), Re.Spec.if(Sd.Name.is_eq(k, j), Re.Ns(T, v), Re.Spec(rest, j))) : Re.Found()}:
+  match a:
+    case True{}:
+      Equal.trans(Re.Found(), Re.Spec(Less(rest, n), j), Cut(Sd.Name.is_eq(n, j), Re.Spec(rest, j)), Cut(Sd.Name.is_eq(n, j), Re.Spec.if(Sd.Name.is_eq(k, j), Re.Ns(T, v), Re.Spec(rest, j))), ih,
+        cut_same(Sd.Name.is_eq(n, j), Sd.Name.is_eq(k, j), Re.Ns(T, v), Re.Spec(rest, j), (%Np.name.eq(n, k, ea) : {Sd.Name.is_eq(_, j) == Sd.Name.is_eq(n, j) : Bool}; {==})))
+    case False{}:
+      %Equal.sym(Re.Found(), Re.Spec(Less(rest, n), j), Cut(Sd.Name.is_eq(n, j), Re.Spec(rest, j)), ih) : {Re.Spec.if(Sd.Name.is_eq(k, j), Re.Ns(T, v), _) == Cut(Sd.Name.is_eq(n, j), Re.Spec.if(Sd.Name.is_eq(k, j), Re.Ns(T, v), Re.Spec(rest, j))) : Re.Found()}
+      cut_out(Sd.Name.is_eq(n, j), Sd.Name.is_eq(k, j), Re.Ns(T, v), Re.Spec(rest, j), y => (%Np.name.eq(n, j, y) : {Sd.Name.is_eq(k, _) == False{} : Bool}; turn(n, k, ea)))
+
+def spec_less(ds: Defs(), +n: Name(), +j: Name()) -> {Re.Spec(Less(ds, n), j) == Cut(Sd.Name.is_eq(n, j), Re.Spec(ds, j)) : Re.Found()}:
+  match ds:
+    case Nil{}:
+      cut_none(Sd.Name.is_eq(n, j))
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      spec_less_if(Sd.Name.is_eq(n, k), n, k, T, v, o, rest, j, {==}, spec_less(rest, n, j))
+
+def refs_less(b: Bool, +n: Name(), +refs: Nm.Trie<Names()>, +j: Name(), +e: {Sd.Name.is_eq(n, j) == b : Bool}) -> {Nm.Trie.get(Names(), j, Nm.Trie.set(Names(), n, None{}, refs)) == Cut(b, Nm.Trie.get(Names(), j, refs)) : Re.Found()}:
+  match b:
+    case True{}:
+      %Np.name.eq(n, j, e) : {Nm.Trie.get(Names(), _, Nm.Trie.set(Names(), n, None{}, refs)) == None{} : Re.Found()}
+      Np.get.same(Names(), n, None{}, refs)
+    case False{}:
+      Np.get.other(Names(), j, n, None{}, refs, turn(n, j, e))
+
+def x_less(x: Sh.Shelf, +n: Name(), +j: Name()) -> {At2(Sh.Shelf.x(Sh.Shelf.less(x, n)), j) == Cut(Sd.Name.is_eq(n, j), At2(Sh.Shelf.x(x), j)) : Re.Found()}:
+  match x:
+    case Sh.Shelf{t, at, Y.Index{+refs, m}, by}:
+      refs_less(Sd.Name.is_eq(n, j), n, refs, j, {==})
+
+def n_less(x: Sh.Shelf, -n: Name()) -> {Re.Ix.n(Sh.Shelf.x(Sh.Shelf.less(x, n))) == Re.Ix.n(Sh.Shelf.x(x)) : Nat}:
+  match x:
+    case Sh.Shelf{t, at, Y.Index{refs, m}, by}:
+      {==}
+
+def less_cost(b: Bool, +d: Bk.Def, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Defs(), +l: Nat, +ih: Re.LeP(L(r), l)) -> Re.LeP(L(Sl.Defs.drop.if(b, Bk.Def{k, T, v, o}, r)), 1n+Nat.add(Re.Len(Re.Ns(T, v)), l)):
+  match b:
+    case True{}:
+      +js = Re.Ns(T, v)
+      K.le.succ(L(r), Nat.add(Re.Len(js), l), K.le.trans(L(r), l, Nat.add(Re.Len(js), l), ih, le_up(Re.Len(js), l)))
+    case False{}:
+      K.le.mono(Re.Len(Re.Ns(T, v)), L(r), l, ih)
+
+def less_left(ds: Defs(), +n: Name()) -> Re.LeP(L(Less(ds, n)), L(ds)):
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+      less_cost(Th.Names.has([n], k), Bk.Def{k, T, v, o}, k, T, v, o, Less(rest, n), L(rest), less_left(rest, n))
+
 # A shelf with its book
 # ---------------------
 
@@ -1102,6 +1285,14 @@ def ok_with(-x0: Sh.Shelf, +ds0: Defs(), +cs: Choices(), +new: News(), h: Ok<x0,
       +at2 = Sh.At.news(new, at, at)
       %Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, by}, e) : Ok<Sh.Shelf.with(_, cs, new), Sh.Defs.with(ds0, cs, new)>
       Ok{t2, at2, Sh.Index.again(Fresh(cs, new), t2, at2, ix), Sh.By.with(by, Fresh(cs, new), Sh.Index.again(Fresh(cs, new), t2, at2, ix)), {==}, (%ed : {Sh.Tree.defs(t2, Nil{}) == Sh.Defs.with(_, cs, new) : Defs()}; tree_with(t, w, cs, new, Nil{}, fit(t, Nil{}, Places(cs, new), at, inv))), with_inv(t, w, cs, new, Nil{}, at, inv)}
+
+def ok_less(-x0: Sh.Shelf, +ds0: Defs(), +n: Name(), h: Ok<x0, ds0>) -> Ok<Sh.Shelf.less(x0, n), Less(ds0, n)>:
+  match h:
+    case Ok{+t, +at, Y.Index{+refs, +m}, +by, e, ed, +inv}:
+      +w = Sh.Ways.of([n], at)
+      +f = fit(t, Nil{}, [n], at, inv)
+      %Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, Y.Index{refs, m}, by}, e) : Ok<Sh.Shelf.less(_, n), Less(ds0, n)>
+      Ok{Sh.Tree.less(t, w, n), AtLess(n, at), Y.Index{Nm.Trie.set(Names(), n, None{}, refs), m}, by, {==}, (%ed : {Sh.Tree.defs(Sh.Tree.less(t, w, n), Nil{}) == Less(_, n) : Defs()}; tree_less(t, w, n, Nil{}, f)), less_inv(t, w, n, Nil{}, at, f, inv)}
 
 def ok_users(-x0: Sh.Shelf, -ds: Defs(), h: Ok<x0, ds>) -> Ok<Sh.Shelf.users(x0), ds>:
   match h:
@@ -1118,6 +1309,10 @@ def shelf_ok_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.with(x0, cs, new), ex) : Ok<_, ds>
       %Equal.sym(Defs(), ds, Sh.Defs.with(ds0, cs, new), Equal.trans(Defs(), ds, ds0a, Sh.Defs.with(ds0, cs, new), ea, ed)) : Ok<Sh.Shelf.with(x0, cs, new), _>
       ok_with(x0, ds0, cs, new, shelf_ok_go(x0, ds0, p, ds0, {==}))
+    case Sp.For.less{+x0, +ds0, +n, p, ex, ed}:
+      %Equal.sym(Sh.Shelf, x, Sh.Shelf.less(x0, n), ex) : Ok<_, ds>
+      %Equal.sym(Defs(), ds, Less(ds0, n), Equal.trans(Defs(), ds, ds0a, Less(ds0, n), ea, ed)) : Ok<Sh.Shelf.less(x0, n), _>
+      ok_less(x0, ds0, n, shelf_ok_go(x0, ds0, p, ds0, {==}))
     case Sp.For.users{+x0, p, ex}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.users(x0), ex) : Ok<_, ds>
       ok_users(x0, ds, shelf_ok_go(x0, ds0a, p, ds, ea))
@@ -1187,6 +1382,12 @@ def serves_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs()
       %Equal.sym(Re.Found(), At2(Again(ks, D0, Sh.Shelf.x(x0)), j), Pick(Th.Names.has(ks, j), Spec2(D0, j, Some{Nil{}}), At2(Sh.Shelf.x(x0), j)), again_all(ks, D0, Sh.Shelf.x(x0), j)) : {_ == Re.Spec(D0, j) : Re.Found()}
       %Equal.sym(Re.Found(), At2(Sh.Shelf.x(x0), j), Re.Spec(ds0, j), serves_go(x0, ds0, p, ds0, {==}, j)) : {Pick(Th.Names.has(ks, j), Spec2(D0, j, Some{Nil{}}), _) == Re.Spec(D0, j) : Re.Found()}
       pick_if(Th.Names.has(ks, j), D0, ds0, j, y => fresh_in(ds0, cs, new, hc, hn, j, y), y => spec_with(ds0, cs, new, j, y))
+    case Sp.For.less{+x0, +ds0, +n, p, ex, ed}:
+      %Equal.sym(Sh.Shelf, x, Sh.Shelf.less(x0, n), ex) : {At2(Sh.Shelf.x(_), j) == Re.Spec(ds, j) : Re.Found()}
+      %Equal.sym(Defs(), ds, Less(ds0, n), Equal.trans(Defs(), ds, ds0a, Less(ds0, n), ea, ed)) : {At2(Sh.Shelf.x(Sh.Shelf.less(x0, n)), j) == Re.Spec(_, j) : Re.Found()}
+      %Equal.sym(Re.Found(), Re.Spec(Less(ds0, n), j), Cut(Sd.Name.is_eq(n, j), Re.Spec(ds0, j)), spec_less(ds0, n, j)) : {At2(Sh.Shelf.x(Sh.Shelf.less(x0, n)), j) == _ : Re.Found()}
+      %serves_go(x0, ds0, p, ds0, {==}, j) : {At2(Sh.Shelf.x(Sh.Shelf.less(x0, n)), j) == Cut(Sd.Name.is_eq(n, j), _) : Re.Found()}
+      x_less(x0, n, j)
     case Sp.For.users{+x0, p, ex}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.users(x0), ex) : {At2(Sh.Shelf.x(_), j) == Re.Spec(ds, j) : Re.Found()}
       %Equal.sym(Y.Index, Sh.Shelf.x(Sh.Shelf.users(x0)), Sh.Shelf.x(x0), users_x(x0)) : {At2(_, j) == Re.Spec(ds, j) : Re.Found()}
@@ -1211,6 +1412,11 @@ def enough_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs()
       again_n(ks, D0, Nil{}, Sh.Shelf.x(x0), K.le.trans(Re.Left(D0, Re.Join(ks, Nil{})), L(ds0), Re.Ix.n(Sh.Shelf.x(x0)),
         left_with(ds0, cs, new, Re.Join(ks, Nil{}), Re.in_join_l(Sh.Choices.names(cs), ks, Nil{}, Re.in_join_r(Sh.Choices.names(cs), Sh.News.names(new), Sh.Choices.names(cs), O.in_self(Sh.Choices.names(cs)))),
           Re.in_join_l(Sh.News.names(new), ks, Nil{}, Re.in_join_l(Sh.News.names(new), Sh.News.names(new), Sh.Choices.names(cs), O.in_self(Sh.News.names(new))))), enough_go(x0, ds0, p, ds0, {==})))
+    case Sp.For.less{+x0, +ds0, +n, p, ex, ed}:
+      %Equal.sym(Sh.Shelf, x, Sh.Shelf.less(x0, n), ex) : Re.LeP(L(ds), Re.Ix.n(Sh.Shelf.x(_)))
+      %Equal.sym(Defs(), ds, Less(ds0, n), Equal.trans(Defs(), ds, ds0a, Less(ds0, n), ea, ed)) : Re.LeP(L(_), Re.Ix.n(Sh.Shelf.x(Sh.Shelf.less(x0, n))))
+      %Equal.sym(Nat, Re.Ix.n(Sh.Shelf.x(Sh.Shelf.less(x0, n))), Re.Ix.n(Sh.Shelf.x(x0)), n_less(x0, n)) : Re.LeP(L(Less(ds0, n)), _)
+      K.le.trans(L(Less(ds0, n)), L(ds0), Re.Ix.n(Sh.Shelf.x(x0)), less_left(ds0, n), enough_go(x0, ds0, p, ds0, {==}))
     case Sp.For.users{+x0, p, ex}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.users(x0), ex) : Re.LeP(L(ds), Re.Ix.n(Sh.Shelf.x(_)))
       %Equal.sym(Y.Index, Sh.Shelf.x(Sh.Shelf.users(x0)), Sh.Shelf.x(x0), users_x(x0)) : Re.LeP(L(ds), Re.Ix.n(_))

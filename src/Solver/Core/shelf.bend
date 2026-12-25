@@ -329,6 +329,27 @@ def Shelf.with(x: Shelf, +cs: List<&2, Sl.Choice>, +new: List<&2, New>) -> Shelf
       +ks = Choices.names(cs)
       Shelf.at(Tree.with(t, Ways.of(List.append(&2, List<&2, Word(8n)>, News.places(new), ks), at), cs, new), At.news(new, at, at), x, by, List.append(&2, List<&2, Word(8n)>, News.names(new), ks))
 
+# To take a def out
+# -----------------
+
+# the tree without the defs of the name n. w: the ways to them
+def Tree.less(t: Tree, w: Ways, +n: List<&2, Word(8n)>) -> Tree:
+  match t w:
+    case t Ways.none{}:
+      t
+    case Tree.leaf{ds} _:
+      Tree.leaf{Sl.Defs.drop(ds, [n])}
+    case Tree.node{l, r} Ways.here{}:
+      Tree.node{Tree.less(l, Ways.here{}, n), Tree.less(r, Ways.here{}, n)}
+    case Tree.node{l, r} Ways.node{a, b}:
+      Tree.node{Tree.less(l, a, n), Tree.less(r, b, n)}
+
+# by stays: a name can be in it that does not name the other one any more (Users.near looks)
+def Shelf.less(x: Shelf, +n: List<&2, Word(8n)>) -> Shelf:
+  match x:
+    case Shelf{t, +at, Y.Index{refs, m}, by}:
+      Shelf{Tree.less(t, Ways.of([n], at), n), Nm.Trie.set(List<&2, List<&2, Bool>>, n, None{}, at), Y.Index{Nm.Trie.set(List<&2, List<&2, Word(8n)>>, n, None{}, refs), m}, by}
+
 # What rests on a def
 # -------------------
 

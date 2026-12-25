@@ -225,12 +225,28 @@ def full_users(-x0: Sh.Shelf, +ds: Defs(), +h: Sf.Ok<x0, ds>, +by: Index(), +j: 
       users_at(m, ix, Sl.Defs.names(Sh.Tree.defs(t, Nil{})), by, j, r, (%e0 : {By(Sh.Shelf.users(_)) == Some{by} : Maybe<&2, Index()>}; e), (%e0 : Has(Refs(Rf(Sh.Shelf.users(_)), j), r); hr), (%Equal.sym(Defs(), Sh.Tree.defs(t, Nil{}), ds, ed) : Has(Sl.Defs.names(_), j); hj),
         +b0 => y => z => go(b0, (%Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, m}, e0) : {By(_) == Some{b0} : Maybe<&2, Index()>}; y), (%Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, m}, e0) : Has(Refs(Rf(_), j), r); z)))
 
+# after a def went
+def by_less(x: Sh.Shelf, -n: Name()) -> {By(Sh.Shelf.less(x, n)) == By(x) : Maybe<&2, Index()>}:
+  match x:
+    case Sh.Shelf{t, at, Y.Index{refs, m}, by}:
+      {==}
+
+def cut_has(b: Bool, -m: Re.Found(), +r: Name(), h: Has(Y.Refs.list(Sf.Cut(b, m)), r)) -> Has(Y.Refs.list(m), r):
+  match b:
+    case True{}:
+      K.ff(Has(Y.Refs.list(m), r), h)
+    case False{}:
+      h
+
 def full_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs(), +ea: {ds == ds0a : Defs()}, +by: Index(), +j: Name(), +r: Name(), e: {By(x) == Some{by} : Maybe<&2, Index()>}, hr: Has(Refs(Rf(x), j), r)) -> Has(U.Users.get(r, by), j):
   match p:
     case Sp.For.of{ex}:
       none_some(Has(U.Users.get(r, by), j), by, (%ex : {By(_) == Some{by} : Maybe<&2, Index()>}; e))
     case Sp.For.with{+x0, +ds0, +cs, +new, +p, _, _, +ex, _}:
       full_with(x0, ds0, cs, new, Sf.shelf_ok(x0, ds0, p), by, j, r, (%ex : {By(_) == Some{by} : Maybe<&2, Index()>}; e), (%ex : Has(Refs(Rf(_), j), r); hr), +b0 => y => z => full_go(x0, ds0, p, ds0, {==}, b0, j, r, y, z))
+    case Sp.For.less{+x0, +ds0, +n, +p, +ex, _}:
+      full_go(x0, ds0, p, ds0, {==}, by, j, r, (%by_less(x0, n) : {_ == Some{by} : Maybe<&2, Index()>}; %ex : {By(_) == Some{by} : Maybe<&2, Index()>}; e),
+        cut_has(Sd.Name.is_eq(n, j), Sf.At2(Sh.Shelf.x(x0), j), r, (%Sf.x_less(x0, n, j) : Has(Y.Refs.list(_), r); %ex : Has(Refs(Rf(_), j), r); hr)))
     case Sp.For.users{+x0, +p, +ex}:
       +p2 : Sp.Shelf.For<x0, ds> = (%Equal.sym(Defs(), ds, ds0a, ea) : Sp.Shelf.For<x0, _>; p)
       +hr = hr

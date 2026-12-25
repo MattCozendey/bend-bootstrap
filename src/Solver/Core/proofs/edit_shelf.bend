@@ -339,6 +339,23 @@ def body_book(+ds: Defs(), +open: Names(), +w: World(), +n: Name(), +T: Bk.Term,
   %Equal.sym(World(), E.World.drop(open, w, n), w, world_drop(open, w, n, hn, e)) : {Fill(Old.Defs.swap(ds, Bk.Def{n, T, v, o}), open, _) == With(Fill(ds, open, w), n, v) : Defs()}
   swaps(ds, n, T, v, o, open, w, hn, Oe.once_of(ds, n, hk), ht, hf)
 
+# without the def n, the others have the bodies that they had
+def less_step(b: Bool, +n: Name(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Defs(), +open: Names(), +w: World(), eb: {Sd.Name.is_eq(n, k) == b : Bool}, ih: {Fill(Sl.Defs.drop(r, [n]), Sl.Names.drop(open, n), E.World.drop(open, w, n)) == Sl.Defs.drop(Fill(r, open, w), [n]) : Defs()}) ->
+  {Fill(Sl.Defs.drop.if(Bool.or(b, False{}), Bk.Def{k, T, v, o}, Sl.Defs.drop(r, [n])), Sl.Names.drop(open, n), E.World.drop(open, w, n)) == Sl.Defs.drop.if(Bool.or(b, False{}), Bk.Def{k, T, D.World.body(open, w, k, v), o}, Sl.Defs.drop(Fill(r, open, w), [n])) : Defs()}:
+  match b:
+    case True{}:
+      ih
+    case False{}:
+      %Fl.body_drop(open, w, n, k, v, eb) : {Con{Bk.Def{k, T, D.World.body(Sl.Names.drop(open, n), E.World.drop(open, w, n), k, v), o}, Fill(Sl.Defs.drop(r, [n]), Sl.Names.drop(open, n), E.World.drop(open, w, n))} == Con{Bk.Def{k, T, _, o}, Sl.Defs.drop(Fill(r, open, w), [n])} : Defs()}
+      Equal.cong(Defs(), Defs(), z => Con{Bk.Def{k, T, D.World.body(Sl.Names.drop(open, n), E.World.drop(open, w, n), k, v), o}, z}, Fill(Sl.Defs.drop(r, [n]), Sl.Names.drop(open, n), E.World.drop(open, w, n)), Sl.Defs.drop(Fill(r, open, w), [n]), ih)
+
+def less_book(ds: Defs(), +n: Name(), +open: Names(), +w: World()) -> {Fill(Sl.Defs.drop(ds, [n]), Sl.Names.drop(open, n), E.World.drop(open, w, n)) == Sl.Defs.drop(Fill(ds, open, w), [n]) : Defs()}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+k, +T, +v, +o}, +r}:
+      less_step(Sd.Name.is_eq(n, k), n, k, T, v, o, r, open, w, {==}, less_book(r, n, open, w))
+
 def and_both(-a: Bool, -b: Bool, ha: Is(a), hb: Is(b)) -> Is(Bool.and(a, b)):
   %Equal.sym(Bool, a, True{}, ha) : Is(Bool.and(_, b))
   hb
@@ -355,8 +372,12 @@ def shelf_if(b: Bool, typed: Bool, m: Maybe<&2, Bool>, i: S.Instance, c: Sl.Chan
   et: {E.Change.is_typed(m, c, D.Instance.fill(i, w)) == typed : Bool}, eb: {E.Change.is_body(typed, c, Sl.Instance.open(i), D.Instance.fill(i, w)) == b : Bool}) ->
   Sp.Shelf.For<E.Shelf.change(b, False{}, c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>:
   match b typed m i c:
-    case False{} _ _ +i +c:
+    case False{} _ _ +i Sl.Change.put{+d, +o}:
       Sp.For.of{{==}}
+    case False{} _ _ +i Sl.Change.before{+d, +at, +o}:
+      Sp.For.of{{==}}
+    case False{} _ _ S.Instance{+ds, +open} Sl.Change.drop{+n}:
+      Sp.For.less{x, Fill(ds, open, w), n, ex, {==}, less_book(ds, n, open, w)}
     case True{} False{} _ +i +c:
       K.ff(Sp.Shelf.For<E.Shelf.change(True{}, False{}, c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>, eb)
     case True{} True{} Some{False{}} S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, False{}}:

@@ -293,6 +293,8 @@ def Shelf.change(is_body: Bool, is_new: Bool, change: Sl.Change, x: Sh.Shelf, ne
       Sh.Shelf.with(x, [Sl.Choice{n, v}], Nil{})
     case _ True{} Sl.Change.before{d, k, _}:
       Sh.Shelf.with(x, Nil{}, [Sh.New{d, k}])
+    case _ _ Sl.Change.drop{n}:
+      Sh.Shelf.less(x, n)
     case _ _ _:
       new(Unit{})
 
