@@ -18,6 +18,10 @@ import ../impl.bend as Sl
 import ./join_blocks.bend as Jb
 import ./join_ok.bend as Jo
 import ./join_spec.bend as J
+import ./raw_spec.bend as Rs
+import ./source.bend as So
+import ./spec.bend as Ss
+import ../../Link/spec.bend as Ls
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -183,6 +187,22 @@ def each(as: Bls(), bs: Bls(), +m: U32, h: All(as, bs, m)) -> Rt.Each(as, bs):
       Empty.absurd(Rt.Each(Nil{}, Con{y, ys}), h)
     case Con{+x, +xs} Nil{}:
       Empty.absurd(Rt.Each(Con{x, xs}, Nil{}), h)
+
+# The functions
+# -------------
+
+def parts.source(ps: Pts()) -> {Rs.Parts.sel(J.Parts.join(ps)) == Ss.Parts.native(ps) : List<&2, Nt.Part>}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Fs.Part{+h, +bs}, +rest}:
+      Equal.cong(List<&2, Nt.Part>, List<&2, Nt.Part>, x => Con{Nt.Part{h, Sl.Home.funs(bs)}, x}, Rs.Parts.sel(J.Parts.join(rest)), Ss.Parts.native(rest), parts.source(rest))
+
+# LAW: the functions of p are those of its compiled blocks, which are taken as they are
+def source(p: Fs.Prog) -> {Rs.Prog.sel(J.Prog.join(p)) == Ss.Prog.source(p) : Ls.Source}:
+  match p:
+    case Fs.Prog{+st, +ps}:
+      So.source.same(Rs.Prog.sel(J.Prog.join(Fs.Prog{st, ps})), Ss.Prog.source(Fs.Prog{st, ps}), ({==}, ({==}, parts.source(ps))))
 
 # Names
 # -----

@@ -10,14 +10,10 @@ import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../../Link/spec.bend as Ls
 import ../impl.bend as Sl
 import ./join_blocks.bend as Jb
 import ./join_jumps.bend as Jj
 import ./join_spec.bend as J
-import ./raw_spec.bend as Rs
-import ./source.bend as So
-import ./spec.bend as Ss
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -27,22 +23,6 @@ def Bls() -> Data:
 
 def Pts() -> Data:
   List<&2, Fs.Part>
-
-# The functions
-# -------------
-
-def parts.source(ps: Pts()) -> {Rs.Parts.sel(J.Parts.mid(ps)) == Ss.Parts.native(ps) : List<&2, Nt.Part>}:
-  match ps:
-    case Nil{}:
-      {==}
-    case Con{Fs.Part{+h, +bs}, +rest}:
-      Equal.cong(List<&2, Nt.Part>, List<&2, Nt.Part>, x => Con{Nt.Part{h, Sl.Home.funs(bs)}, x}, Rs.Parts.sel(J.Parts.mid(rest)), Ss.Parts.native(rest), parts.source(rest))
-
-# LAW: the functions of p are those of p joined, whose blocks are taken as they are
-def source(p: Fs.Prog) -> {Rs.Prog.sel(J.Prog.mid(p)) == Ss.Prog.source(p) : Ls.Source}:
-  match p:
-    case Fs.Prog{+st, +ps}:
-      So.source.same(Rs.Prog.sel(J.Prog.mid(Fs.Prog{st, ps})), Ss.Prog.source(Fs.Prog{st, ps}), ({==}, ({==}, parts.source(ps))))
 
 # Names
 # -----
