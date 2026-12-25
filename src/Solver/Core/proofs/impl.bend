@@ -433,3 +433,47 @@ def def_checked(
       %Equal.sym(S.Def, x, S.Def{i, t, b, f}, e) : Checked<c, C.Def.mark(Bool.and(U32.is_eq(Def.i(_), self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, Def.t(_), Def.b(_)), Told<c, self>>
       +y = Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self)))
       def_some(y, c, w, m, ok, hc, ba, us, fu, self, Mg.Names.get(St.Ctx.N(c), k), i, t, T, b, v, op, j, {==}, pl, gi, gj, pt, ct, pb, cv)
+
+def Def.open(x: S.Def) -> Bool:
+  match x:
+    case S.Def{_, _, _, f}:
+      U32.is_eq(U32.and(f, 1), 1)
+
+def check_eq(-s: S.St, x: S.Def, -us: Array<U32>, -self: U32, -steps: U32) ->
+  {C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), C.St.begin(s, Def.open(x), steps), us, self, Def.t(x), Def.b(x)) == C.Def.check(C.Found{s, x}, us, self, steps) : C.Mark}:
+  match x:
+    case S.Def{i, t, b, f}:
+      {==}
+
+def of_eq(m: St.M, +k: U32) -> {C.Def.of(St.st(m), k) == C.Found{St.st(m), P.At(S.Def, St.World.defs(St.M.w(m)), k)} : C.Found}:
+  match m:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
+      %Equal.sym(Array<S.Def> & S.Def, Array.get(S.Def, Ar.arr(S.Def, defs), k), (Ar.arr(S.Def, defs), P.At(S.Def, defs, k)), P.get_is(S.Def, defs, k)) :
+        {C.Def.got(_, Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, open, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left)
+          == C.Found{St.st(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}), P.At(S.Def, defs, k)} : C.Found}
+      {==}
+
+# the table of the defs, as the book left it
+def any_def(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, hc: Su.Checks(c), +k: U32) -> Tp.AnyDef<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), P.At(S.Def, St.World.defs(St.M.w(m)), k)>:
+  match ok:
+    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.check{e, _, _, _, _, +dn, fd, _, _, de}, _}:
+      Tp.defs_any(St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), St.World.defs(St.M.w(m)), dn, k, fd, de)
+    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _}, _}:
+      tt_ff(Tp.AnyDef<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), P.At(S.Def, St.World.defs(St.M.w(m)), k)>, St.Ctx.checks(c), hc, e)
+
+def begun_checked(-c: St.Ctx, -s: S.St, b: Begun<c, s>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +x: S.Def, a: Tp.AnyDef<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), x>) ->
+  Checked<c, C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Told<c, self>>:
+  match b a:
+    case Begun{w, +m, e, ok} Tp.AnyDef{k, o}:
+      %Equal.sym(S.St, s, St.st(m), e) : Checked<c, C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), _, Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Told<c, self>>
+      def_checked(c, w, m, ok, hc, ba, us, fu, self, k, x, o)
+
+# the def of any number k, for the place self
+def def_check(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +k: U32, +steps: U32,
+  hl: {Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(c)), U32.to_nat(steps)), P.Pow(St.Ctx.d(c))) == True{} : Bool}
+) -> Checked<c, C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Told<c, self>>:
+  +x = P.At(S.Def, St.World.defs(St.M.w(m)), k)
+  %Equal.sym(C.Found, C.Def.of(St.st(m), k), C.Found{St.st(m), x}, of_eq(m, k)) : Checked<c, C.Def.check(_, Ar.arr(U32, us), self, steps), Told<c, self>>
+  %check_eq(St.st(m), x, Ar.arr(U32, us), self, steps) : Checked<c, _, Told<c, self>>
+  begun_checked(c, C.St.begin(St.st(m), Def.open(x), steps), begin(c, w, m, ok, hc, Def.open(x), steps, hl), hc, ba, us, fu, self, x, any_def(c, w, m, ok, hc, k))
