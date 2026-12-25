@@ -78,6 +78,17 @@ def no_steps(b: Bool) -> {Bool.or(Bool.not(b), True{}) == True{} : Bool}:
     case False{}:
       {==}
 
+# a state with no step left
+type Halts<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St> is Data:
+  Halts{m2: St.M, e: {r == St.st(m2) : S.St}, ok: St.Ok<c, w, m2>, la: St.Later<w, m, w, m2>, o: {U32.is_zero(St.M.left(m2)) == True{} : Bool}}
+
+def halts(-c: St.Ctx, -w: Mg.Rows, m: St.M, ok: St.Ok<c, w, m>) -> Halts<c, w, m, S.St.halt(St.st(m))>:
+  match m:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +v}:
+      Halts{
+        St.M{rows, heads, mask, weak, n, g, new, 0, v}, {==}, Gr.fewer(c, w, rows, heads, mask, weak, n, g, new, left, v, ok, 0, zero_le(U32.to_nat(left)), no_steps(U32.is_zero(left))),
+        St.Later{Mg.Ext.same{{==}}, St.Kept.none{{==}}, {==}, {==}}, {==}}
+
 # Bits
 # ----
 

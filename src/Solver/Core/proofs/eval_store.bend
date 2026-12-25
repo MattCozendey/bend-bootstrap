@@ -203,13 +203,6 @@ def ok_ext(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Mg.Ext<St.C
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
       x0
 
-def dead_refl(b: Bool) -> {Bool.or(Bool.not(b), b) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # Weak heads that are known
 # -------------------------
 
