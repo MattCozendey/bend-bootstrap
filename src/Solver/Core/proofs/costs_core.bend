@@ -107,7 +107,7 @@ def known_in(q: S.Question, -i: S.Instance, kn: Sl.Question.Known(i, q)) -> Is(C
 def held_in(+q: S.Question, +i: S.Instance, +ks: Names(), +js: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, +h: Is(Sl.Question.within(q, js))) -> O.In(ks, js):
   +ns = Sl.Defs.names(Old.Instance.book(i))
   +kn = known_in(q, i, Bo.question_known(q, i, Sp.Names.marked(i), ks, {==}, ea))
-  +e = Ka.question_asks(q, js, ns, h, (%Equal.sym(Names(), Ka.Question.names(q), Cs.Question.names(q), En.same_names(q)) : O.In(_, ns); En.known_all(q, ns, kn)))
+  +e = Ka.question_asks(q, js, ns, h, En.listed_all(q, ns, kn))
   %Equal.cong(V.Ask, Names(), x => Fo.Ask.ks(x), V.Ask.goals{Ka.Question.names(q)}, V.Ask.goals{ks}, Equal.trans(V.Ask, V.Ask.goals{Ka.Question.names(q)}, V.Question.ask(q, Sp.Names.marked(i)), V.Ask.goals{ks}, Equal.sym(V.Ask, V.Question.ask(q, Sp.Names.marked(i)), V.Ask.goals{Ka.Question.names(q)}, e), ea)) : O.In(_, js)
   %Equal.sym(Names(), Ka.Question.names(q), Cs.Question.names(q), En.same_names(q)) : O.In(_, js)
   Cs.question_names(q, js, h)
