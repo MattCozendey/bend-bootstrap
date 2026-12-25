@@ -679,12 +679,13 @@ The files have the exact statements. "In a clone" means proven there and not mer
 | --- | --- | --- | --- |
 | `found_def`, `found_book` | `src/Solver/Laws.lean` | `found` is true, for a def and for the whole book (1.6). The ones to freeze. | proven for the proposed bytes; not frozen |
 | `counter_has_no_proof` | same file | A counterexample means that no proof exists. **In doubt** for books larger than the kept one: prove it, or state it for the kept book. | open |
-| `Law.Meets` | `src/Solver/Core/solver_laws.bend` | The Solver Contract: each verdict of the solver is true. | in a clone |
-| `Law.Answers`, `Law.Reads`, `Law.Bodies`, `Law.Once` | same file | "What is left, in PR #21" (section 1). | in a clone |
-| `Law.Edit` | same file | A change of a def or of a hole gives the changed book. | in a clone, for an edit that starts from nothing |
+| `Law.Meets` | `src/Solver/Core/solver_laws.bend` | The Solver Contract: each verdict of the solver is true. | the kernel accepts it, in a clone (`proven` of `proofs/solver_main.bend`, 2026-12-25) |
+| `Law.Answers`, `Law.Reads`, `Law.Bodies`, `Law.Once` | same file | "What is left, in PR #21" (section 1). | as `Law.Meets` |
+| `Law.Edit` | same file | A change of a def or of a hole gives the changed book. | as `Law.Meets` |
 | `Law.Hints` | same file | "What is left, in PR #21". | open; proven in a clone: each hint of a failed part is true |
-| `Law.Checks`, `Law.Costs`, `Law.Adds` | same file | "What is left, in PR #21". | open |
-| `Law.Keeps` | same file | A `found` is kept after changes of defs that it does not rest on. | open; it waits for the law that the closed parts of an accepted book are good |
+| `Law.Checks` | same file | With no hole: one unit of fuel for each def that the question rests on, and 2048 more, on each of three pages, brings the answer. | as `Law.Meets` |
+| `Law.Costs`, `Law.Adds` | same file | "What is left, in PR #21". Both get stronger words, since a useless solver met the old ones. | open |
+| `Law.Keeps` | same file | A `found` is kept after changes of defs that it does not rest on. | as `Law.Meets` |
 | `Law.Keeps`, `Law.Reads` of the shared store | `src/Solver/Store/spec.bend` | Opening or editing a book gives that book, and each book that was open before stays as it was. An answer is true in each book that agrees on what the answer read. | stated; for item 5. To add, with the exact text for the owner to approve first: up to one renaming (1.7) |
 | **Our solver must answer on ownership** (not written; with item 8) | Bend2 | When a def is well typed, uses its array once, and has enough fuel for its size, the answer is `found`. A law of our solver alone: the Solver Contract does not change, and there `unknown` stays allowed. | not written |
 
