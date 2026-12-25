@@ -61,15 +61,20 @@ def Places.of(x: Nat, n: Nat) -> Nat:
     case 1n+_:
       n
 
+# the places of a table for a store of 2^rows terms: as many, and at most 2^n. A chain or a cache is right at
+# any size, so a small store has small tables
+def Places.near(rows: Nat, n: Nat) -> Nat:
+  Nat.min(rows, n)
+
 # the store has 2^rows terms, 2^book heads and 2^names names. The finder of the book is the one that St
 # has while the book is read. Each step makes one term at most, so the steps are the terms that fit
 def St.new(+rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
   S.St{
     Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1),
-    Array.new(S.Weak, Places.of(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, left,
+    Array.new(S.Weak, Places.near(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, left,
     S.World{
-      Array.new(S.Head, Places.of(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
-      Array.new(S.Same, Places.of(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
+      Array.new(S.Head, Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
+      Array.new(S.Same, Places.near(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
       0, 0, 0, False{}}}
 
 def Names.new(+letters: Nat, names: Nat) -> R.Names:
