@@ -8,12 +8,11 @@ import ../../spec.bend as D
 import ../../impl.bend as S
 import ../solver_laws.bend as Sl
 import ./cuts.bend as Cu
-import ./heads.bend as He
 
 # The cut with heads
 # ==================
 #
-# A def that the core did not have to unfold can be a head (./heads.bend) in the book that it is asked about.
+# A def that the core did not have to unfold can be a head (../solver_laws.bend) in the book that it is asked about.
 # Then the book is the same for each body of that def, so the holes among the heads are no choices: a cut
 # speaks only of the holes whose bodies the letter rests on. The letter is of the book with the heads: with a
 # body in place of a head the core may still accept the def.
@@ -91,28 +90,28 @@ def Defs.body(ds: List<&2, Bk.Def>) -> Bk.Term:
 def headed_def(a: Bool, b: Bool, +plain: Bool, +hs: List<&2, Name()>, +k: Name(), +T: Bk.Term, +v1: Bk.Term, +v2: Bk.Term, +o: Bool, +eb: {Th.Names.has(hs, k) == b : Bool},
   +r1: List<&2, Bk.Def>, +r2: List<&2, Bk.Def>, +s1: List<&2, Bk.Def>, +s2: List<&2, Bk.Def>,
   +e: {D.Defs.keep.if(Bool.and(a, Bool.not(b)), Bk.Def{k, T, v1, o}, r1) == D.Defs.keep.if(Bool.and(a, Bool.not(b)), Bk.Def{k, T, v2, o}, r2) : List<&2, Bk.Def>},
-  ih: @e: {r1 == r2 : List<&2, Bk.Def>} -> {He.Defs.heads(s1, hs, plain) == He.Defs.heads(s2, hs, plain) : List<&2, Bk.Def>}) ->
-  {He.Defs.heads(D.Defs.keep.if(a, Bk.Def{k, T, v1, o}, s1), hs, plain) == He.Defs.heads(D.Defs.keep.if(a, Bk.Def{k, T, v2, o}, s2), hs, plain) : List<&2, Bk.Def>}:
+  ih: @e: {r1 == r2 : List<&2, Bk.Def>} -> {Sl.Defs.headed(s1, hs, plain) == Sl.Defs.headed(s2, hs, plain) : List<&2, Bk.Def>}) ->
+  {Sl.Defs.headed(D.Defs.keep.if(a, Bk.Def{k, T, v1, o}, s1), hs, plain) == Sl.Defs.headed(D.Defs.keep.if(a, Bk.Def{k, T, v2, o}, s2), hs, plain) : List<&2, Bk.Def>}:
   match a b:
     case False{} False{}:
       ih(e)
     case False{} True{}:
       ih(e)
     case True{} True{}:
-      %ih(e) : {Con{He.Def.head(Th.Names.has(hs, k), plain, k, T, v1, o), He.Defs.heads(s1, hs, plain)} == Con{He.Def.head(Th.Names.has(hs, k), plain, k, T, v2, o), _} : List<&2, Bk.Def>}
-      %Equal.sym(Bool, Th.Names.has(hs, k), True{}, eb) : {Con{He.Def.head(_, plain, k, T, v1, o), He.Defs.heads(s1, hs, plain)} == Con{He.Def.head(_, plain, k, T, v2, o), He.Defs.heads(s1, hs, plain)} : List<&2, Bk.Def>}
+      %ih(e) : {Con{Sl.Def.headed(Th.Names.has(hs, k), plain, k, T, v1, o), Sl.Defs.headed(s1, hs, plain)} == Con{Sl.Def.headed(Th.Names.has(hs, k), plain, k, T, v2, o), _} : List<&2, Bk.Def>}
+      %Equal.sym(Bool, Th.Names.has(hs, k), True{}, eb) : {Con{Sl.Def.headed(_, plain, k, T, v1, o), Sl.Defs.headed(s1, hs, plain)} == Con{Sl.Def.headed(_, plain, k, T, v2, o), Sl.Defs.headed(s1, hs, plain)} : List<&2, Bk.Def>}
       {==}
     case True{} False{}:
       %ih(Equal.cong(List<&2, Bk.Def>, List<&2, Bk.Def>, x => Defs.tail(x), Con{Bk.Def{k, T, v1, o}, r1}, Con{Bk.Def{k, T, v2, o}, r2}, e)) :
-        {Con{He.Def.head(Th.Names.has(hs, k), plain, k, T, v1, o), He.Defs.heads(s1, hs, plain)} == Con{He.Def.head(Th.Names.has(hs, k), plain, k, T, v2, o), _} : List<&2, Bk.Def>}
+        {Con{Sl.Def.headed(Th.Names.has(hs, k), plain, k, T, v1, o), Sl.Defs.headed(s1, hs, plain)} == Con{Sl.Def.headed(Th.Names.has(hs, k), plain, k, T, v2, o), _} : List<&2, Bk.Def>}
       %(Equal.cong(List<&2, Bk.Def>, Bk.Term, x => Defs.body(x), Con{Bk.Def{k, T, v1, o}, r1}, Con{Bk.Def{k, T, v2, o}, r2}, e)) :
-        {Con{He.Def.head(Th.Names.has(hs, k), plain, k, T, v1, o), He.Defs.heads(s1, hs, plain)} == Con{He.Def.head(Th.Names.has(hs, k), plain, k, T, _, o), He.Defs.heads(s1, hs, plain)} : List<&2, Bk.Def>}
+        {Con{Sl.Def.headed(Th.Names.has(hs, k), plain, k, T, v1, o), Sl.Defs.headed(s1, hs, plain)} == Con{Sl.Def.headed(Th.Names.has(hs, k), plain, k, T, _, o), Sl.Defs.headed(s1, hs, plain)} : List<&2, Bk.Def>}
       {==}
 
 # when the kept defs that are no heads agree, so do the kept defs with the heads
 def headed(ds: List<&2, Bk.Def>, +open: List<&2, Name()>, +ks: List<&2, Name()>, +hs: List<&2, Name()>, +plain: Bool, +w1: List<&2, Bk.Term>, +w2: List<&2, Bk.Term>,
   +e: {D.Defs.keep(D.Defs.fill(ds, open, w1), Names.without(ks, hs)) == D.Defs.keep(D.Defs.fill(ds, open, w2), Names.without(ks, hs)) : List<&2, Bk.Def>}) ->
-  {He.Defs.heads(D.Defs.keep(D.Defs.fill(ds, open, w1), ks), hs, plain) == He.Defs.heads(D.Defs.keep(D.Defs.fill(ds, open, w2), ks), hs, plain) : List<&2, Bk.Def>}:
+  {Sl.Defs.headed(D.Defs.keep(D.Defs.fill(ds, open, w1), ks), hs, plain) == Sl.Defs.headed(D.Defs.keep(D.Defs.fill(ds, open, w2), ks), hs, plain) : List<&2, Bk.Def>}:
   match ds:
     case Nil{}:
       {==}
@@ -126,21 +125,18 @@ def headed(ds: List<&2, Bk.Def>, +open: List<&2, Name()>, +ks: List<&2, Name()>,
         (%without_has(ks, hs, k) : {D.Defs.keep.if(_, Bk.Def{k, T, v1, o}, r1) == D.Defs.keep.if(_, Bk.Def{k, T, v2, o}, r2) : List<&2, Bk.Def>}; e),
         e => headed(rest, open, ks, hs, plain, w1, w2, e))
 
-# the kept part of the book of a world, with the heads
-def Cut.book(i: S.Instance, w: List<&2, Bk.Term>, ks: List<&2, Name()>, hs: List<&2, Name()>, plain: Bool) -> List<&2, Bk.Def>:
-  He.Defs.heads(D.Defs.keep(D.Instance.fill(i, w), ks), hs, plain)
-
 def Cut.choices(i: S.Instance, w: List<&2, Bk.Term>, ks: List<&2, Name()>, hs: List<&2, Name()>) -> List<&2, Sl.Choice>:
   Cu.Cut.choices(i, w, Names.without(ks, hs))
 
 # each world with the bodies that w has for the holes of ks that are no heads gives the same book
-def same(i: S.Instance, +w: List<&2, Bk.Term>, +w2: List<&2, Bk.Term>, +ks: List<&2, Name()>, +hs: List<&2, Name()>, +plain: Bool, +h: {Cu.Cut.once(i) == True{} : Bool}, c: Sl.Choices.In(i, w2, Cut.choices(i, w, ks, hs))) ->
-  {Cut.book(i, w, ks, hs, plain) == Cut.book(i, w2, ks, hs, plain) : List<&2, Bk.Def>}:
+def same(i: S.Instance, +w: List<&2, Bk.Term>, +w2: List<&2, Bk.Term>, +ks: List<&2, Name()>, +hs: List<&2, Name()>, +k: Name(), +h: {Cu.Cut.once(i) == True{} : Bool}, c: Sl.Choices.In(i, w2, Cut.choices(i, w, ks, hs))) ->
+  {Sl.Headed.book(i, w, ks, hs, k) == Sl.Headed.book(i, w2, ks, hs, k) : List<&2, Bk.Def>}:
   match i:
     case S.Instance{+ds, +open}:
-      headed(ds, open, ks, hs, plain, w, w2, Cu.kept_same(S.Instance{ds, open}, w, w2, Names.without(ks, hs), h, c))
+      headed(ds, open, ks, hs, Sl.Defs.is_opaque(ds, k), w, w2, Cu.kept_same(S.Instance{ds, open}, w, w2, Names.without(ks, hs), h, c))
 
-# so the letter that the core gave for k in one try is that of each such world
-def tried(+i: S.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, Name()>, +hs: List<&2, Name()>, +plain: Bool, -k: Name(), -b: Word(8n), +h: {Cu.Cut.once(i) == True{} : Bool}, told: Cu.Rest(Cut.book(i, w, ks, hs, plain), ks, k, b)) ->
-  @+w2: List<&2, Bk.Term> -> Sl.Choices.In(i, w2, Cut.choices(i, w, ks, hs)) -> Cu.Rest(Cut.book(i, w2, ks, hs, plain), ks, k, b):
-  +w2 => c => (%same(i, w, w2, ks, hs, plain, h, c) : Cu.Rest(_, ks, k, b); told)
+# the hint of one check with heads in the world w. told: the core refused k in the part ks with the heads
+def hint(+i: S.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, Name()>, +hs: List<&2, Name()>, +k: Name(), -b: Word(8n), +h: {Cu.Cut.once(i) == True{} : Bool}, fit: {Sl.Heads.fit(i, hs, k) == True{} : Bool},
+  told: Cu.Rest(Sl.Headed.book(i, w, ks, hs, k), ks, k, b)) -> Sl.Headed.All(i, Cut.choices(i, w, ks, hs), hs, k, b):
+  (fit, (Cu.choices_ok(i, w, Names.without(ks, hs), h),
+    +w2 => c => (ks, (%same(i, w, w2, ks, hs, k, h, c) : Cu.Rest(_, ks, k, b); told))))
