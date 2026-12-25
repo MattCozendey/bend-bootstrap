@@ -40,7 +40,7 @@ type Result = {
 // constants
 
 // the bytes of a turn: each one takes 16 bytes of the module's memory
-const PIECE = 1 << 22;
+const PIECE = 1 << 21;
 // how many defs a command checks
 const BLOCK = 16;
 // the tags of the tokens that getNames reads, and how many parts each tag from 0 to 32 pops
@@ -62,17 +62,22 @@ const getCommand = (letter: string, numbers: readonly number[]): Bytes => {
 // the names of the defs in the order of the book. The tokens are those of Bk.Book.read (src/Book/impl.bend):
 // two bytes each, in postfix order, the last def first. A def pops its type, body and flag after its name
 const getNames = (book: Uint8Array): readonly string[] => {
-  // the names that were read, and each part of the stack that is a name as its index there, or -1
-  const names: string[] = [];
-  const stack: number[] = [];
+  // each part of the stack that is a name, with its bytes, the last one first
+  const stack: (readonly number[] | undefined)[] = [];
   const defs: string[] = [];
+  // a name is read in one go, from its end to its start: only the names of the stack are kept
   for (let i = 0; i < book.length; i += 2) {
     const tag = book[i] ?? 0;
-    const parts = stack.splice(stack.length - (POPS[tag] ?? 0));
-    if (tag === DEF) defs.push(names[parts[1] ?? -1] ?? "");
-    if (tag === NIL) names.push("");
-    if (tag === BYTE) names.push(String.fromCharCode(book[i + 1] ?? 0) + (names[parts[0] ?? -1] ?? ""));
-    stack.push(tag === NIL || tag === BYTE ? names.length - 1 : -1);
+    const size = stack.length - (POPS[tag] ?? 0);
+    if (tag === DEF) defs.push(String.fromCharCode(...(stack[size + 1] ?? [])));
+    if (tag !== NIL) {
+      stack.length = size;
+      stack.push(undefined);
+      continue;
+    }
+    const bytes: number[] = [];
+    while (book[i + 2] === BYTE) bytes.push(book[(i += 2) + 1] ?? 0);
+    stack.push(bytes.reverse());
   }
   return defs.reverse();
 };
@@ -80,8 +85,8 @@ const getNames = (book: Uint8Array): readonly string[] => {
 // the session that has the book, and how many defs that has
 const getRead = (module: WebAssembly.Module, book: Uint8Array): readonly [Session, number] => {
   const session = getSession(module);
-  // 2^23 terms, 2^18 names and 2^23 bytes of names are enough for the book of main.bend
-  getTurn(session, getCommand("I", book.length > PIECE * 4 ? [23, 21, 18, 23] : [21, 19, 17, 19]));
+  // 2^22 terms, 2^18 names and 2^21 bytes of names are enough for the book of main.bend
+  getTurn(session, getCommand("I", book.length > PIECE * 8 ? [22, 21, 18, 21] : [21, 19, 17, 19]));
   const reply = Array.from({ length: Math.ceil(book.length / PIECE) }, (_, i) =>
     Buffer.from(getTurn(session, Buffer.concat([Buffer.from("B"), book.subarray(i * PIECE, (i + 1) * PIECE)])))).at(-1);
   if (reply?.[0] !== "O".charCodeAt(0)) throw Error(`the bytes are bad after ${reply?.readUInt32BE(1) ?? 0} defs`);
