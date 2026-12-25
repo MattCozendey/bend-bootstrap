@@ -10,11 +10,13 @@ import ./known_terms.bend as K
 import ./array.bend as Ar
 import ./state.bend as St
 import ./store_two.bend as Tw
+import ./store_mat.bend as Ma
 import ./store_ops.bend as Op
 import ./store_bits.bend as B
 import ./store_fill.bend as Fi
 import ./store_grow.bend as Gr
 import ./store_is.bend as Si
+import ./store_name.bend as Nm
 
 # The laws of the store
 # =====================
@@ -70,6 +72,10 @@ type Leafed<-c: St.Ctx, -t: U32, -T: Bk.Term> is Data:
 # numbers of names that differ are of names that differ
 def name_ne(-c: St.Ctx, no: St.NamesOk<St.Ctx.N(c)>, +i: U32, +j: U32, hi: {Mg.Names.has(St.Ctx.N(c), i) == True{} : Bool}, hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, h: {Mg.Names.get(St.Ctx.N(c), i) == Mg.Names.get(St.Ctx.N(c), j) : Mg.Name}) -> {i == j : U32}:
   Si.differ(St.Ctx.N(c), no, i, j, hi, hj, h)
+
+# the number of a name has 24 bits, for the table of the defs has a place for each
+def name_small(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, +k: U32, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}) -> {U32.is_lt(k, 16777216) == True{} : Bool}:
+  Nm.name_small(c, w, m, ok, k, hk)
 
 # Steps
 # -----
@@ -200,14 +206,20 @@ def mk_mat(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +j: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
 ) -> made(c, w, m, S.Mk.mat(St.st(m), j, a, b), Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), j), A, B}):
-  {==}
+  +h = hj
+  +p = pa
+  +q = pb
+  done(c, w, m, S.Mk.mat(St.st(m), j, a, b), Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), j), A, B}, Tw.term_two(St.Ctx.N(c), Tw.names(c, w, m, ok), 11n, 0, j, A, B),
+    Ma.mat(c, w, m, ok, j, a, b, A, B, h, p, q, oa, ob, old(c, w, m, ok, a, A, p), old(c, w, m, ok, b, B, q)))
 
 # the variable of the level l with the value x
 def mk_flt(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +A: Bk.Term,
   hl: {U32.is_lt(l, 16777216) == True{} : Bool}, pa: St.Is(c, w, a, A), ta: Tight(A), ba: {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}, oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A):
-  {==}
+  +p = pa
+  done(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A, Tw.Term{A, {==}},
+    Ma.flt(c, w, m, ok, l, a, A, Ma.small_new(l, Si.shape_lt(l, hl)), p, ta, ba, oa, old(c, w, m, ok, a, A, p)))
 
 # n successors of X, with the names of N
 def Suced(+c: St.Ctx, n: U32, X: Bk.Term) -> Bk.Term:
