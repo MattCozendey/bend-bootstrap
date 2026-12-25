@@ -62,7 +62,7 @@ def block(m: Maybe<&2, Fl.Block>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs
       In.i.ret(p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, a)
     case Some{Fl.Block{_, Fl.Way.run{}, _, _}}:
       In.i.ret(p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, a)
-    case Some{Fl.Block{_, Fl.Way.fun{}, _, _}}:
+    case Some{Fl.Block{_, Fl.Way.fun{_}, _, _}}:
       In.i.ret(p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, a)
     case Some{Fl.Block{_, Fl.Way.exp{}, _, _}}:
       In.i.ret(p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, a)
