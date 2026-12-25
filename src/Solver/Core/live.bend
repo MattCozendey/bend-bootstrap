@@ -187,6 +187,10 @@ def Is.go(way: Nat, x: U32, g: Guard, l: U32, j: U32, p: Path) -> Bool:
 def Is.piece(+x: U32, g: Guard, l: U32, j: U32, p: Path) -> Bool:
   Is.go(Bool.pick(Nat, S.Ref.is(x, S.K.VAR()), 0n, Bool.pick(Nat, S.Ref.is(x, S.K.LAB()), 1n, 2n)), x, g, l, j, p)
 
+# way: 0 x is that piece, 1 it is not, 2 x is a variable with a value: no body has one
+def Piece.way(+x: U32, g: Guard, l: U32, j: U32, p: Path) -> Nat:
+  Bool.pick(Nat, Is.piece(x, g, l, j, p), 0n, Bool.pick(Nat, S.Ref.is(x, S.K.FLT()), 2n, 1n))
+
 # Whether an argument descends
 # ----------------------------
 
@@ -196,31 +200,38 @@ def First(at: Path) -> Path:
 def Second(at: Path) -> Path:
   Path.in{True{}, at}
 
-def Fields.if(none: Bool, s: S.St, live: Bool, p: Pat, q: Pat, at: Path, a: U32, b: U32) -> Comp:
-  match none:
-    case True{}:
+# way: 0 x is no pair, 1 it is one, 2 it is one of no quantity: no body has one
+def Fields.if(way: Nat, s: S.St, live: Bool, p: Pat, q: Pat, at: Path, a: U32, b: U32) -> Comp:
+  match way:
+    case 0n:
       Comp.done{s, 2n, at}
-    case False{}:
+    case 1n:
       Comp.first{s, live, p, q, at, a, b}
+    case _:
+      Comp.done{S.St.halt(s), 2n, at}
 
-def Fields.parts(r: S.Parts, p: Pat, q: Pat, at: Path) -> Comp:
+def Fields.parts(is_pair: Bool, r: S.Parts, p: Pat, q: Pat, at: Path) -> Comp:
   match r:
     case S.Parts{s, +k, a, b}:
-      Fields.if(U32.is_eq(k, 3), s, S.Quan.live(k), p, q, at, a, b)
+      Fields.if(
+        Bool.pick(Nat, U32.is_lt(k, 3), 1n, Bool.pick(Nat, is_pair, 2n, 0n)), s, S.Quan.live(k), p, q, at, a, b)
 
-def Fields.pat(p: Pat, s: S.St, at: Path, x: U32) -> Comp:
+def Fields.pat(p: Pat, s: S.St, at: Path, +x: U32) -> Comp:
   match p:
     case Pat.hole{}:
       Comp.done{s, 2n, at}
     case Pat.pair{a, b}:
-      Fields.parts(S.Parts.of(s, x), a, b, at)
+      Fields.parts(S.Ref.is_pair(x), S.Parts.of(s, x), a, b, at)
 
-def Fields.of(is_it: Bool, s: S.St, p: Pat, at: Path, x: U32) -> Comp:
-  match is_it:
-    case True{}:
+# way: Piece.way
+def Fields.of(way: Nat, s: S.St, p: Pat, at: Path, x: U32) -> Comp:
+  match way:
+    case 0n:
       Comp.done{s, 0n, Path.nil{}}
-    case False{}:
+    case 1n:
       Fields.pat(p, s, at, x)
+    case _:
+      Comp.done{S.St.halt(s), 2n, at}
 
 def First.go(way: Nat, s: S.St, q: Pat, at: Path, b: U32) -> Comp:
   match way:
@@ -235,6 +246,16 @@ def First.next(o: Order, q: Pat, at: Path, b: U32) -> Comp:
   match o:
     case Order{s, way, _}:
       First.go(way, s, q, at, b)
+
+# after a first field that is dead. way: Piece.way
+def First.dead(way: Nat, s: S.St, q: Pat, at: Path, b: U32) -> Comp:
+  match way:
+    case 0n:
+      Comp.rest{s, False{}, q, at, b}
+    case 1n:
+      Comp.done{s, 2n, First(at)}
+    case _:
+      Comp.done{S.St.halt(s), 2n, First(at)}
 
 # after a first field that was smaller, others that are the same do not matter
 def Rest.next(less: Bool, o: Order) -> Order:
@@ -305,11 +326,11 @@ def Comp.run(n: Nat, c: Comp, +g: Guard, +l: U32, +j: U32) -> Order:
     case 1n++p Comp.piece{s, +q, +at, +x}:
       Comp.run(p, Piece.next(Comp.run(p, Comp.fields{s, q, at, x}, g, l, j), q, at, x), g, l, j)
     case 1n+p Comp.fields{s, q, +at, +x}:
-      Comp.run(p, Fields.of(Is.piece(x, g, l, j, at), s, q, at, x), g, l, j)
+      Comp.run(p, Fields.of(Piece.way(x, g, l, j, at), s, q, at, x), g, l, j)
     case 1n++p Comp.first{s, True{}, a, q, +at, x, b}:
       Comp.run(p, First.next(Comp.run(p, Comp.piece{s, a, First(at), x}, g, l, j), q, at, b), g, l, j)
     case 1n+p Comp.first{s, False{}, _, q, +at, x, b}:
-      Comp.run(p, First.go(Bool.pick(Nat, Is.piece(x, g, l, j, First(at)), 0n, 2n), s, q, at, b), g, l, j)
+      Comp.run(p, First.dead(Piece.way(x, g, l, j, First(at)), s, q, at, b), g, l, j)
     case 1n+p Comp.rest{s, less, q, at, b}:
       Rest.next(less, Comp.run(p, Comp.fields{s, q, Second(at), b}, g, l, j))
     case 1n+_ Comp.visit{s, bad, Pat.hole{}, _, _}:
@@ -421,17 +442,21 @@ def Called.place(p: Place, self: U32, xs: E.Args, g: Guard, l: U32) -> S.St & Bo
         Bool.pick(Nat, U32.is_zero(i), 2n, Bool.pick(Nat, U32.is_lt(i, j), 0n, Bool.pick(Nat, U32.is_eq(i, j), 1n, 2n))),
         s, xs, g, l)
 
-def Called.head(is_ref: Bool, s: S.St, h: U32, xs: E.Args, g: Guard, l: U32, self: U32) -> S.St & Bool:
-  match is_ref:
-    case True{}:
+# way: 0 the head h is a def, 1 it is none, 2 it is a variable with a value: no body has one
+def Called.head(way: Nat, s: S.St, h: U32, xs: E.Args, g: Guard, l: U32, self: U32) -> S.St & Bool:
+  match way:
+    case 0n:
       Called.place(Place.of(s, S.Ref.at(h)), self, xs, g, l)
-    case False{}:
+    case 1n:
       (s, True{})
+    case _:
+      (S.St.halt(s), False{})
 
 def Called.spine(sp: E.Spine, g: Guard, l: U32, self: U32) -> S.St & Bool:
   match sp:
     case E.Spine{s, +h, xs, _}:
-      Called.head(S.Ref.is(h, S.K.REF()), s, h, xs, g, l, self)
+      Called.head(
+        Bool.pick(Nat, S.Ref.is(h, S.K.REF()), 0n, Bool.pick(Nat, S.Ref.is(h, S.K.FLT()), 2n, 1n)), s, h, xs, g, l, self)
 
 def Called.of(asks: Bool, s: S.St, t: U32, g: Guard, l: U32, self: U32) -> S.St & Bool:
   match asks:
@@ -499,6 +524,9 @@ def Term.row(k: Nat, v: S.View, uses: Array<U32>, +l: U32, +g: Guard, rest: Todo
       Walk.on(s, uses, Todo.term{l, g, False{}, f, Todo.if(S.Quan.live(S.Quan.of(m)), l, g, x, rest)})
     case 2n S.View{s, m, f, x, _}:
       Walk.on(s, uses, Todo.term{l, g, False{}, f, Todo.if(S.Quan.live(S.Quan.of(m)), l, g, x, rest)})
+    # K.FLT: no body has one
+    case 4n S.View{s, _, _, _, _}:
+      Walk.no(S.St.halt(s), uses)
     # K.ANN
     case 5n S.View{s, _, x, _, _}:
       Walk.on(s, uses, Todo.term{l, g, True{}, x, rest})
@@ -543,9 +571,7 @@ def Term.go(way: Nat, s: S.St, uses: Array<U32>, l: U32, g: Guard, +t: U32, rest
       Walk.on(s, uses, rest)
 
 def Kind.has_live(+k: U32) -> Bool:
-  Bool.and(
-    U32.is_lt(k, 15),
-    Bool.not(Bool.or(U32.is_eq(k, S.K.REF()), Bool.or(U32.is_eq(k, S.K.FLT()), U32.is_eq(k, S.K.EFQ())))))
+  Bool.and(U32.is_lt(k, 15), Bool.not(Bool.or(U32.is_eq(k, S.K.REF()), U32.is_eq(k, S.K.EFQ()))))
 
 def Term.way(+t: U32) -> Nat:
   Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 0n, Bool.pick(Nat, Kind.has_live(S.Ref.kind(t)), 1n, 2n))
@@ -631,7 +657,7 @@ def Tree.node(node: Bool, s: S.St, uses: Array<U32>, +l: U32, +g: Guard, ps: Lis
 def Tree.row(k: Nat, v: S.View, uses: Array<U32>, l: U32, g: Guard, ps: List<&2, Tag>, +t: U32, rest: Todo) -> Walk:
   match k v:
     case 2n S.View{s, m, f, +x, _}:
-      Tree.node(S.Ref.is_node(t, x), s, uses, l, g, ps, m, f, x, t, rest)
+      Tree.node(S.Ref.is(x, S.K.VAR()), s, uses, l, g, ps, m, f, x, t, rest)
     case 9n S.View{s, m, f, _, _}:
       +q = S.Quan.of(m)
       Tree.lam(Guard.next(ps, g, S.Quan.live(q)), s, uses, l, q, f, rest)
