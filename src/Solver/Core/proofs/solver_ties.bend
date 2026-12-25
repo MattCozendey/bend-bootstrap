@@ -26,12 +26,25 @@ def silent_page(p: Either<Contract.Answered(D.domain(), Silent(), Unit{}, 0n), E
     case Inr{e}:
       e
 
-def silent_all(p: Either<Either<Contract.Answered(D.domain(), Silent(), Unit{}, 0n), Empty>, Empty>) -> Empty:
+def Implied.none(v: Contract.ImpliedVerdict) -> Type:
+  match v:
+    case Contract.ImpliedVerdict.None{}:
+      Empty
+    case _:
+      Unit
+
+def silent_said(p: Sl.Silence.True(S.Instance{Nil{}, Nil{}}, Ask(), Contract.ImpliedVerdict.Nothing{})) -> Empty:
+  match p:
+    case Tuple{e, _}:
+      %e : Implied.none(_)
+      Unit{}
+
+def silent_all(p: Either<Either<Contract.Answered(D.domain(), Silent(), Unit{}, 0n), Empty>, Sl.Silence.True(S.Instance{Nil{}, Nil{}}, Ask(), Contract.ImpliedVerdict.Nothing{})>) -> Empty:
   match p:
     case Inl{a}:
       silent_page(a)
     case Inr{e}:
-      e
+      silent_said(e)
 
 # the vacuous solver, which meets the contract, breaks Law.Answers
 def silence_is_no_answer(l: Sl.Law.Answers(Silent())) -> Empty:

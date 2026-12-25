@@ -174,7 +174,7 @@ type Step<-c: St.Ctx, -d: Nat, -most: Nat, -i: Nat, -w: Mg.Rows, -m: St.M, -p: N
   Turn.go{
     -w2: Mg.Rows, m2: St.M, us2: Ar.Tree<U32>, es2: Ens, e: {r == L.Walk{0n, St.st(m2), Ar.arr(U32, us2), td(es2)} : L.Walk}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
     fu: P.Full(U32, d, us2), g2: EsOk(c, d, most, w2, p, es2), k: Trail(c, d, i, us2, es2) -> St.May<m2, Trail(c, d, i, us, es)>}
-  Turn.end{e: {r == L.Walk{1n, St.st(m), Ar.arr(U32, us), L.Todo.nil{}} : L.Walk}, q: Trail(c, d, i, us, es)}
+  Turn.end{-w2: Mg.Rows, m2: St.M, e: {r == L.Walk{1n, St.st(m2), Ar.arr(U32, us), L.Todo.nil{}} : L.Walk}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>, q: Trail(c, d, i, us, es)}
   Turn.no{-w2: Mg.Rows, m2: St.M, e: {r == L.Walk{2n, St.st(m2), Ar.arr(U32, us), L.Todo.nil{}} : L.Walk}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>}
 
 type Run<-c: St.Ctx, -d: Nat, -w: Mg.Rows, -m: St.M, -r: L.Lived, -Q: Data> is Data:
