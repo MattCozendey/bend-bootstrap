@@ -232,6 +232,8 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 - **The proof in Lean:** `found_def` and `found_book` of `src/Solver/scripts/Laws.lean`, unchanged. In progress, from the Bend copy of the theory to the kernel's.
 - **In the backend:** the solver is a module of its own beside the one of the compiler, and the proven compiler makes it, since `found_def` and `found_book` are about such a module. The host asks it, and a def that it finds gives its facts to the compile (item 8). An added entry does this, so the frozen laws stay as they are. After that, a proven law is a rewrite.
 
+**This PR does not replace Lean** (the owner, 2026-12-25). The solver lives beside the kernel: the verdict of `bendtt.lean` stays the authority, `src/verdict.ts` and the milestones stay as they are, and so does each frozen statement. A later step may put the solver in the kernel's place, when the owner says so.
+
 **What the proof found so far,** each one closed in the code:
 
 - A closed term of the empty enum was found, in a book of 8 defs that the kernel refuses. A run of successors was checked once for all, also where the type of the last part of the pair names the field, and so differs at each successor.
