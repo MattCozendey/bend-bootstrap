@@ -35,19 +35,19 @@ def Rest(p: Nat, +fuel: U32, +limits: Contract.Limits, +at: Nat, s: V.Session) -
 
 def step(+p: Nat, +w: V.Paid, +batch: List<&2, S.Question>, +left: List<&2, S.Question>, +next: Nat, +again: Bool, +fuel: U32, +limits: Contract.Limits, +j: Nat, +q: S.Question, +at: Nat, +m0: Nat,
   +em: {P.Limits.m(limits) == 1n+m0 : Nat}, +lt: {Nat.is_lt(j, 1n+p) == True{} : Bool}, +ea: {at == Nat.add(next, j) : Nat},
-  t: P.Turn<P.Limits.m(limits), left, j, q, P.Paid.c(w), P.Limits.room(limits), U32.is_zero(P.Paid.fuel(w))>,
+  t: P.Turn<P.Limits.m(limits), left, j, q, P.Paid.c(w), P.Limits.room(limits)>,
   go: @k: Nat -> {Nat.is_lt(k, p) == True{} : Bool} -> P.At(S.Questions.drop(P.Limits.m(limits), left), k, q) -> {at == Nat.add(Nat.add(next, P.Limits.m(limits)), k) : Nat} ->
     P.Pages(p, V.Session{P.Paid.c(w), batch, S.Questions.drop(P.Limits.m(limits), left), Nat.add(next, P.Limits.m(limits)), again}, fuel, limits, at)) ->
   Sl.Solved.Say(Sp.solver(), P.After(w, batch, left, next, again, limits), y => P.Answered.On(at, y), s => Rest(p, fuel, limits, at, s)):
   match t:
     case P.Turn.here{_, e}:
       P.on_page(S.Questions.drop(P.Limits.m(limits), left), P.Paid.c(w), batch, Nat.add(next, P.Limits.m(limits)), again,
-        V.Page{next, V.Says.of(P.Limits.m(limits), left, P.Paid.c(w), P.Limits.room(limits), U32.is_zero(P.Paid.fuel(w)))}, P.Paid.fuel(w), y => P.Answered.On(at, y), s => Rest(p, fuel, limits, at, s),
-        P.answered(V.Says.of(P.Limits.m(limits), left, P.Paid.c(w), P.Limits.room(limits), U32.is_zero(P.Paid.fuel(w))), next, j,
-          V.Say.of(P.Paid.c(w), q, P.Limits.room(limits), U32.is_zero(P.Paid.fuel(w))), at, ea, e))
+        V.Page{next, V.Says.of(P.Limits.m(limits), left, P.Paid.c(w), P.Limits.room(limits))}, P.Paid.fuel(w), y => P.Answered.On(at, y), s => Rest(p, fuel, limits, at, s),
+        P.answered(V.Says.of(P.Limits.m(limits), left, P.Paid.c(w), P.Limits.room(limits)), next, j,
+          V.Say.of(P.Paid.c(w), q, P.Limits.room(limits)), at, ea, e))
     case P.Turn.later{+k, +ej, +e}:
       P.on_next(S.Questions.drop(P.Limits.m(limits), left), P.Paid.c(w), batch, Nat.add(next, P.Limits.m(limits)), again,
-        V.Page{next, V.Says.of(P.Limits.m(limits), left, P.Paid.c(w), P.Limits.room(limits), U32.is_zero(P.Paid.fuel(w)))}, P.Paid.fuel(w), y => P.Answered.On(at, y), s => Rest(p, fuel, limits, at, s),
+        V.Page{next, V.Says.of(P.Limits.m(limits), left, P.Paid.c(w), P.Limits.room(limits))}, P.Paid.fuel(w), y => P.Answered.On(at, y), s => Rest(p, fuel, limits, at, s),
         k, q, e, go(k, lt_left(P.Limits.m(limits), m0, k, p, j, em, ej, lt), e, at_left(next, P.Limits.m(limits), k, j, at, ea, ej)))
 
 def go(n: Nat, +c: V.Compiled, +batch: List<&2, S.Question>, +left: List<&2, S.Question>, +next: Nat, +again: Bool, +fuel: U32, +limits: Contract.Limits, +j: Nat, +q: S.Question, +at: Nat, +m0: Nat,
@@ -57,11 +57,11 @@ def go(n: Nat, +c: V.Compiled, +batch: List<&2, S.Question>, +left: List<&2, S.Q
     case 0n:
       K.lt.zero(P.Pages(0n, V.Session{c, batch, left, next, again}, fuel, limits, at), j, lt)
     case 1n+(+p):
-      %Equal.sym(P.Solved(), V.Solver.page(V.Session{c, batch, left, next, again}, fuel, limits), P.After(V.Compiled.work(c, fuel, batch), batch, left, next, again, limits), P.paged(c, batch, left, next, again, fuel, limits)) :
+      %Equal.sym(P.Solved(), V.Solver.page(V.Session{c, batch, left, next, again}, fuel, limits), P.After(V.Compiled.work(c, fuel, batch, again), batch, left, next, again, limits), P.paged(c, batch, left, next, again, fuel, limits)) :
         Sl.Solved.Say(Sp.solver(), _, y => P.Answered.On(at, y), s => Rest(p, fuel, limits, at, s))
-      step(p, V.Compiled.work(c, fuel, batch), batch, left, next, again, fuel, limits, j, q, at, m0, em, lt, ea,
-        P.turn(P.Limits.m(limits), left, j, q, P.Paid.c(V.Compiled.work(c, fuel, batch)), P.Limits.room(limits), U32.is_zero(P.Paid.fuel(V.Compiled.work(c, fuel, batch))), h),
-        k => lt2 => h2 => ea2 => go(p, P.Paid.c(V.Compiled.work(c, fuel, batch)), batch, S.Questions.drop(P.Limits.m(limits), left), Nat.add(next, P.Limits.m(limits)), again, fuel, limits, k, q, at, m0, em, lt2, h2, ea2))
+      step(p, V.Compiled.work(c, fuel, batch, again), batch, left, next, again, fuel, limits, j, q, at, m0, em, lt, ea,
+        P.turn(P.Limits.m(limits), left, j, q, P.Paid.c(V.Compiled.work(c, fuel, batch, again)), P.Limits.room(limits), h),
+        k => lt2 => h2 => ea2 => go(p, P.Paid.c(V.Compiled.work(c, fuel, batch, again)), batch, S.Questions.drop(P.Limits.m(limits), left), Nat.add(next, P.Limits.m(limits)), again, fuel, limits, k, q, at, m0, em, lt2, h2, ea2))
 
 def lt_length(qs: List<&2, S.Question>, j: Nat, -q: S.Question, h: P.At(qs, j, q)) -> {Nat.is_lt(j, List.length(&2, S.Question, qs)) == True{} : Bool}:
   match qs j:
