@@ -8,7 +8,6 @@ import ./array.bend as Ar
 import ./places.bend as P
 import ./state.bend as St
 import ./subst.bend as Su
-import ./store_keep.bend as Sk
 import ./live_walk.bend as W
 import ./live_run.bend as Lr
 
@@ -32,4 +31,4 @@ def live(
   pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: St.Placed(St.Ctx.ds(c), self, i)
 ) -> Lived<c, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool}>:
   lived(c, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool},
-    Lr.live_d(c, 18n, i, Sk.pow_fits(18n, {==}), Lr.uses_are(), hc, Lr.live_names(c, w, m, ok), self, ps, w, m, ok, us, fu, v, V, pv, cv))
+    Lr.live_at(c, 18n, Lr.sized(18n, {==}, {==}), i, hc, self, ps, w, m, ok, us, fu, v, V, pv, cv))

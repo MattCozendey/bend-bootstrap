@@ -136,8 +136,12 @@ def pow_u(d: Nat) -> {U.U(P.Pow(d)) == Shl(d) : U32}:
       %pow_u(p) : {U.U(P.Pow(1n+p)) == U32.shl(_) : U32}
       Equal.sym(U32, U32.shl(U.U(P.Pow(p))), U.U(Nat.double(P.Pow(p))), P.shl_u(P.Pow(p)))
 
-def uses_are() -> {U.U(P.Pow(18n)) == L.USES() : U32}:
-  Equal.trans(U32, U.U(P.Pow(18n)), Shl(18n), L.USES(), pow_u(18n), {==})
+# an array of 2^d uses. A check does not count to 2^d while the two facts are of one type
+type Sized<-d: Nat> is Data:
+  Sized{hd: R.Tr(N.fits(32n, P.Pow(d))), ud: {U.U(P.Pow(d)) == L.USES() : U32}}
+
+def sized(+d: Nat, h: R.Tr(Nat.is_le(d, 24n)), e: {Shl(d) == L.USES() : U32}) -> Sized<d>:
+  Sized{Sk.pow_fits(d, h), Equal.trans(U32, U.U(P.Pow(d)), Shl(d), L.USES(), pow_u(d), e)}
 
 def First(v: U32, V: Bk.Term) -> W.Ens:
   Con{W.En.tree{0, L.Guard{0, Nil{}, Nil{}, 0, L.Hits.nil{}}, Nil{}, v, V}, Nil{}}
@@ -168,3 +172,9 @@ def live_names(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.Name
   match ok:
     case St.Ok{no, x0, dn, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
       no
+
+def live_at(-c: St.Ctx, +d: Nat, z: Sized<d>, +i: Nat, +hc: Su.Checks(c), +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +us: Ar.Tree<U32>, +fu: P.Full(U32, d, us), +v: U32, +V: Bk.Term, pv: St.Is(c, w, v, V), cv: R.Tr(St.Closed(V))) ->
+  W.Run<c, d, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), R.Tr(Lv.Def.is_live(St.Ctx.ds(c), i, V))>:
+  match z:
+    case Sized{hd, ud}:
+      live_d(c, d, i, hd, ud, hc, live_names(c, w, m, ok), self, ps, w, m, ok, us, fu, v, V, pv, cv)
