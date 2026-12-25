@@ -17,7 +17,7 @@ import ./gc_fits.bend as Ft
 import ./gc_move.bend as Mv
 import ./gc_inv.bend as In
 import ./gc_pass.bend as Ps
-import ./gc_scan.bend as Sc
+import ./gc_look.bend as Lk
 import ./gc_done.bend as Dn
 import ./gc_all.bend as Al
 import ./gc_slide.bend as Sl
@@ -416,7 +416,7 @@ def gathered(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: Li
 def gather.of(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +good: Mj.Good(y, lq, fs, xs, a), +r: Nat, +m: List<&2, Nt.Wd>, +v: Nat, +b: Nat, +c: Nat, +hp: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,
   +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +ok: En.Engine(g), +cap: Ft.Cap(Sp.Pages.most(), end), +enough: Rm.Enough(g, q), +fo: Sp.Spots.aged(old, Rt.Layout.old(y), r, b), +ho: Sp.Le(hp, Rt.Layout.old(y)), +st: Sp.Le(Rt.Layout.start(y), hp),
   +ee: Sp.Le(Gather.arg(y, hp, Sp.Tree.count(xs), r), end), +bd: Re.Bound(y, lq, g, full), +rt: Rooted(y, lq, Nat.sub(hp, Rt.Layout.start(y)), r, full, end), +vf: Sp.Le(v, full),
-  +al: Whole(dn, y, v, b, c), +all: Al.All(Sc.Env{hp, Rt.Layout.lim(y), full, end, next, g, fs, end}, In.Zone{Rt.Layout.start(y), hp, r, Nat.add(Sp.Tree.count(xs), r), Gather.arg(y, hp, Sp.Tree.count(xs), r), new, old, xs, fl}, 2n+q, m)) ->
+  +al: Whole(dn, y, v, b, c), +all: Al.All(Lk.Env{hp, Rt.Layout.lim(y), full, end, next, g, fs, end}, In.Zone{Rt.Layout.start(y), hp, r, Nat.add(Sp.Tree.count(xs), r), Gather.arg(y, hp, Sp.Tree.count(xs), r), new, old, xs, fl}, 2n+q, m)) ->
   Gathered(y, lq, fl, dn, 3n+q, r, Sp.Tree.count(xs), a, v, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{b}, Nt.Wd.adr{c}, Nat.add(Sp.Tree.count(xs), r), full, end, next}, g, xs, fs):
   match good all:
     case Tuple{fine, Tuple{linked, rest}} Tuple{+m2, Tuple{+top, Tuple{+ns, Tuple{+zs, Tuple{run, Tuple{hn, _}}}}}}:
@@ -437,6 +437,6 @@ def gather.run(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: 
   +se = Rm.enough.end(q, end, Nat.mul(Hp.Eng.max(g), Nt.Page.words()), enough, Rm.end.most(g, end, ok, pg))
   +fuel = L.lin([hp, e1, q, r, end, Rt.Layout.old(y)], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{2n}, L.V{2n}}, L.V{3n}}, [L.F{L.V{1n}, L.V{4n}}, L.F{L.P{L.C{4n}, L.V{4n}}, L.V{2n}}, L.F{L.V{0n}, L.V{5n}}, L.F{L.V{5n}, L.V{3n}}], (ee, (se, (ho, (or, Unit{})))), {==})
   gather.of(q, y, lq, fl, dn, fs, xs, a, good, r, m, v, b, c, hp, full, end, next, g, new, old, pg, ok, cap, enough, fo, ho, st, ee, bd, rt, vf, al,
-    Al.scan.all(2n+q, Sc.Env{hp, Rt.Layout.lim(y), full, end, next, g, fs, end}, In.Zone{lo, hp, r, Nat.add(n, r), e1, new, old, xs, fl}, m, (pg, (cap, (Fu.scan(y, fs, linked), (Fu.move(y, fs, linked), Fu.copy(y, fs, linked))))),
+    Al.scan.all(2n+q, Lk.Env{hp, Rt.Layout.lim(y), full, end, next, g, fs, end}, In.Zone{lo, hp, r, Nat.add(n, r), e1, new, old, xs, fl}, m, (pg, (cap, (Fu.scan(y, fs, linked), (Fu.move(y, fs, linked), (Fu.copy(y, fs, linked), Fu.follow(y, fs, linked)))))),
       (Mj.fine.start(y, fine), (fn, ((K.le.trans(hp, Rt.Layout.old(y), r, ho, or), Yo.aged.over(old, Rt.Layout.old(y), r, b, fo, lo, hp, r, ho, K.le.refl(r))), L.le.up(n, r)))),
       (wf, ({==}, (hx, Al.left.start(Mk.Size(new), lo, hp, Nat.add(n, r), e1, Mk.size.le(new, lo, hp, fn), K.le.refl(e1))))), (ee, fuel)))

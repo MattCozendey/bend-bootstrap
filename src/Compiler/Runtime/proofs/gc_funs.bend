@@ -48,6 +48,9 @@ def move(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.fun
 def scan(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.scan()}) == Some{Rt.Fun.scan()} : Maybe<&2, Nt.Fun>}:
   find(Rt.Runtime.funs.of(y), 11n, Rt.Fun.scan(), fs, linked, {==})
 
+def follow(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.follow()}) == Some{Rt.Fun.follow()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 103n, Rt.Fun.follow(), fs, linked, {==})
+
 def slide(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Rt.Fun.slide()} : Maybe<&2, Nt.Fun>}:
   find(Rt.Runtime.funs.of(y), 12n, Rt.Fun.slide(), fs, linked, {==})
 

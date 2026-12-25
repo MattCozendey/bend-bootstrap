@@ -24,7 +24,7 @@ import ./gc_copy.bend as Cp
 import ./gc_move.bend as Mv
 import ./gc_inv.bend as In
 import ./gc_pass.bend as Ps
-import ./gc_scan.bend as Sc
+import ./gc_look.bend as Lk
 import ./gc_done.bend as Dn
 import ./gc_all.bend as Al
 import ./gc_slide.bend as Sl
@@ -372,7 +372,7 @@ def dense.low(dn: Bool, +y: Rt.Layout, +b: Nat, +m: List<&2, Nt.Wd>, +cs: List<&
 def major.scan(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +good: Good(y, lq, fs, xs, a), +r: Nat, +t: Nat, +b: Nat, +w5: Nt.Wd, +w6: Nt.Wd, +m1: List<&2, Nt.Wd>, +to: Nt.Wd, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng,
   +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +ok: En.Engine(g), +enough: Rm.Enough(g, q), +bt: Sp.Le(b, t), +bd: Re.Bound(y, lq, g, full), +lt: Later(y, lq, b, a, t, end), +ys: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +shut: Yo.Shut(rest, Rt.Layout.old(y), b),
   +sz: Sp.Le(Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), b)), t), +he: Sp.Le(Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t)), end),
-  +yo: Fresh(dn, y, b), +all: Al.All(Sc.Env{Rt.Layout.start(y), Rt.Layout.lim(y), full, end, next, g, fs, end}, In.Zone{b, t, t, Nat.add(Sp.Tree.count(xs), t), Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t)), ys, rest, xs, fl}, 1n+q, m1)) ->
+  +yo: Fresh(dn, y, b), +all: Al.All(Lk.Env{Rt.Layout.start(y), Rt.Layout.lim(y), full, end, next, g, fs, end}, In.Zone{b, t, t, Nat.add(Sp.Tree.count(xs), t), Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t)), ys, rest, xs, fl}, 1n+q, m1)) ->
   Ends(y, lq, fl, dn, g, xs, a, Code.scan(y), 1n+q, [Nt.Wd.adr{r}, Nt.Wd.num{Sp.Tree.count(xs)}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6], Hp.State.of(m1, Sp.Regs{Rt.Layout.start(y), Rt.Layout.lim(y), Nt.Wd.adr{b}, to, t, full, end, next}, g), fs):
   (fine, (linked, (few, (asks, ask)))) = good
   (+m2, (+top, (+ns, (+zs, (run1, ((f2, (hx, (hz, (fit, (sum, (tens, pz)))))), le)))))) = all
@@ -483,12 +483,12 @@ def major.go(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: Li
   +h0 = Li.list.put(xs, m, Nil{}, cs, r, m1, Nil{}, cs, t, keeps, Li.words.put(n, m, r, m, t), hx)
   +h1 = Yo.turn(xs, m1, ys, rest, old, b, t, fy, shut, Sp.At.list{t}, (%Equal.sym(List<&2, Sp.Spot>, Kp.app(ys, rest), cs, Yo.parts.app(cs)) : Sp.Holds.list(xs, m1, Nil{}, _, t); h0 : Sp.Holds.list(xs, m1, Nil{}, Kp.app(ys, rest), t)))
   +ze = {In.Zone{b, t, t, Nat.add(n, t), ens, ys, rest, xs, fl} : In.Zone}
-  +v = {Sc.Env{Rt.Layout.start(y), Rt.Layout.lim(y), full, end, next, h, fs, end} : Sc.Env}
+  +v = {Lk.Env{Rt.Layout.start(y), Rt.Layout.lim(y), full, end, next, h, fs, end} : Lk.Env}
   +se = Rm.enough.end(1n+q, end, Nat.mul(Hp.Eng.max(h), Nt.Page.words()), steps.up(h, q, enough), Rm.end.most(h, end, ok, pg))
   +ee = ens.le(Mk.Size(ys), n, t, b, Nat.sub(t, b), end, sz, L.eq.le(t, Nat.add(Nat.sub(t, b), b), Equal.trans(Nat, Nat.add(Nat.sub(t, b), b), Nat.add(b, Nat.sub(t, b)), t, K.add.comm(Nat.sub(t, b), b), K.le.sub(b, t, bt))), le)
   +fuel = L.lin([t, ens, q, end], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.V{2n}}, L.V{0n}}, [L.F{L.V{1n}, L.V{3n}}, L.F{L.P{L.C{4n}, L.V{3n}}, L.P{L.C{1n}, L.V{2n}}}], (ee, (se, Unit{})), {==})
   major.scan(q, y, lq, fl, dn, fs, xs, a, (fine, (linked, (few, (asks, ask)))), r, t, b, Nt.Wd.num{0n}, Nt.Wd.num{0n}, m1, to, full, end, next, h, pg, c, ok, enough, bt, bd, lt, ys, rest, shut, sz, ee, yo,
-    Al.scan.all(1n+q, v, ze, m1, (pg, (c, (Fu.scan(y, fs, linked), (Fu.move(y, fs, linked), Fu.copy(y, fs, linked))))), (K.le.trans(4n, old, b, fo, ob), (fy, ((K.le.refl(t), Yo.shut.out(rest, old, b, b, t, t, shut, K.le.refl(b), bt)), L.le.up(n, t)))), (flat.low(m, Hp.Mem.words(n, m, r), t, fl, K.le.trans(2n, 4n, t, {==}, K.le.trans(4n, old, t, fo, K.le.trans(old, b, t, ob, bt))), wf), ({==}, (h1, K.le.refl(ens)))), (ee, fuel)))
+    Al.scan.all(1n+q, v, ze, m1, (pg, (c, (Fu.scan(y, fs, linked), (Fu.move(y, fs, linked), (Fu.copy(y, fs, linked), Fu.follow(y, fs, linked)))))), (K.le.trans(4n, old, b, fo, ob), (fy, ((K.le.refl(t), Yo.shut.out(rest, old, b, b, t, t, shut, K.le.refl(b), bt)), L.le.up(n, t)))), (flat.low(m, Hp.Mem.words(n, m, r), t, fl, K.le.trans(2n, 4n, t, {==}, K.le.trans(4n, old, t, fo, K.le.trans(old, b, t, ob, bt))), wf), ({==}, (h1, K.le.refl(ens)))), (ee, fuel)))
 
 # Rt.major with the roots at r, in the old space
 def Majored(+y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +k: Nat, +r: Nat, +n: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +xs: Sp.Tree, +fs: List<&2, Nt.Fun>) -> Data:

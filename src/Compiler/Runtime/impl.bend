@@ -339,9 +339,12 @@ def Rt.tidy.heal() -> Nat:
 def Rt.array.chunk() -> Nat:
   102n
 
+def Rt.follow() -> Nat:
+  103n
+
 # the function that starts the program: the first one after those of the runtime
 def Rt.start() -> Nat:
-  103n
+  104n
 
 # The collector
 # -------------
@@ -383,16 +386,31 @@ def Fun.move() -> Nt.Fun:
         Nt.Ins.let{Nt.Exp.op{Nt.Op.move{}, w, to}, Copy.words(3n, 1n, w, to, L(2n), Nt.Ins.ret{L(4n)},
           Nt.Ins.call{Rt.copy(), [Plus(Op1(Nt.Op.adr{}, w), N(4n)), Plus(to, N(4n)), Sub(L(2n), N(4n))], Nt.Ins.ret{L(4n)}})}}}}}})})
 
+# the pointer L(1 + i) is the word i from the address L(0) on: move the cell that it points
+# to. Then do more when this has made the old space longer, else next
+def Scan.move(+i: Nat, +next: Nt.Ins, more: Nt.Ins) -> Nt.Ins:
+  +old = Nt.Reg.top()
+  Nt.Ins.let{Op1(Nt.Op.adr{}, L(1n+i)), Lt(L(2n+i), Reg(Nt.Reg.from()), next, Lt(L(2n+i), Reg(Nt.Reg.to()),
+    Nt.Ins.let{Reg(old), Nt.Ins.call{Rt.move(), [L(1n+i)], Nt.Ins.store{L(0n), i, L(4n+i), Lt(L(3n+i), Reg(old), more, next)}}},
+    next))}
+
+# the address of the last word of the old space
+def Scan.last() -> List<&2, Nt.Exp>:
+  [Nt.Exp.op{Nt.Op.minus{}, Reg(Nt.Reg.top()), N(1n)}]
+
+# a: move the cell that the word at a, the last one of the old space, points to; then go on
+# with the last word of that cell. So the cells of a list come to lie one after the other,
+# where a program that walks the list finds them in the cache
+def Fun.follow() -> Nt.Fun:
+  +end = {Ret(Nt.Wd.num{0n}) : Nt.Ins}
+  Def(Rt.follow(), 1n, Nt.Ins.let{Nt.Exp.load{L(0n), 0n}, If1(Nt.Test.ptr{}, L(1n), Scan.move(0n, end, Go(Rt.follow(), Scan.last())), end)})
+
 # the word i from the address L(0) on, which x is the address of: move the cell that it
 # points to, then go on at the next word; c: when it is no pointer
 def Scan.word(x: Nt.Exp, +i: Nat, c: Nt.Ins) -> Nt.Ins:
   +next = Go(Rt.scan(), [Plus(L(0n), N(1n+i))])
   Lt(x, Reg(Nt.Reg.top()),
-    Nt.Ins.let{Nt.Exp.load{L(0n), i}, If1(Nt.Test.ptr{}, L(1n+i),
-      Nt.Ins.let{Op1(Nt.Op.adr{}, L(1n+i)), Lt(L(2n+i), Reg(Nt.Reg.from()), next, Lt(L(2n+i), Reg(Nt.Reg.to()),
-        Nt.Ins.call{Rt.move(), [L(1n+i)], Nt.Ins.store{L(0n), i, L(3n+i), next}},
-        next))},
-      c)},
+    Nt.Ins.let{Nt.Exp.load{L(0n), i}, If1(Nt.Test.ptr{}, L(1n+i), Scan.move(i, next, Nt.Ins.call{Rt.follow(), Scan.last(), next}), c)},
     Ret(Nt.Wd.num{0n}))
 
 # i: move the cells that the words from i to the end of the old space point to. A word that
@@ -1071,7 +1089,7 @@ def Fun.tidy.walk(+y: Layout, +z: Nat) -> Nt.Fun:
 def Funs.array(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
   [Fun.leaf(), Fun.array.get(), Fun.array.old(), Fun.array.set(), Fun.array.room(), Fun.array.copy(), Fun.array.all(), Fun.array.seal(), Fun.array.new(), Fun.node(),
     Fun.array.join(), Fun.array.fill(), Fun.array.find(), Fun.array.cell(), Fun.array.fine(), Fun.array.put(), Fun.array.move(), Fun.array.shape(),
-    Fun.array.high(), Fun.array.find.gap(), Fun.tidy(y, z), Fun.tidy.sweep(y, z), Fun.tidy.clear(), Fun.tidy.scan(), Fun.tidy.next(), Fun.tidy.live(), Fun.tidy.walk(y, z), Fun.array.take(), Fun.array.log(), Fun.tidy.heal(), Fun.array.chunk()]
+    Fun.array.high(), Fun.array.find.gap(), Fun.tidy(y, z), Fun.tidy.sweep(y, z), Fun.tidy.clear(), Fun.tidy.scan(), Fun.tidy.next(), Fun.tidy.live(), Fun.tidy.walk(y, z), Fun.array.take(), Fun.array.log(), Fun.tidy.heal(), Fun.array.chunk(), Fun.follow()]
 
 # The host
 # --------
