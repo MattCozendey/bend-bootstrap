@@ -1908,14 +1908,28 @@ def Names.over(ks: List<&2, List<&2, Word(8n)>>, +free: Nm.Trie<Bool>) -> Nm.Tri
     case Con{+k, rest}:
       Names.over.if(Y.Marks.has(k, free), k, Names.over(rest, free))
 
-# the names of the book that rest on a hole
+# the book has a def k
+def Index.has(x: Y.Index, +k: List<&2, Word(8n)>) -> Bool:
+  match x:
+    case Y.Index{refs, _}:
+      Maybe.is_some(&2, List<&2, List<&2, Word(8n)>>, Nm.Trie.get(List<&2, List<&2, Word(8n)>>, k, refs))
+
+# the ones of the names that have a def in the book
+def Names.there(ks: List<&2, List<&2, Word(8n)>>, +x: Y.Index) -> List<&2, List<&2, Word(8n)>>:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{+k, rest}:
+      Names.known.if(Index.has(x, k), k, Names.there(rest, x))
+
+# The names of the book that rest on a hole. An open name with no def is no hole: it is a name that no book has
 def Open.over(open: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf) -> Nm.Trie<Bool>:
   match open:
     case Nil{}:
       Nm.Trie.empty{}
     case Con{k, rest}:
       +ks = Sl.Defs.names(Sh.Shelf.defs(x))
-      Names.over(ks, Marks.of(Y.Index.free(Sh.Shelf.x(x), ks, Marks.of(Con{k, rest}))))
+      Names.over(ks, Marks.of(Y.Index.free(Sh.Shelf.x(x), ks, Marks.of(Names.there(Con{k, rest}, Sh.Shelf.x(x))))))
 
 def Compiled.at(+i: S.Instance, +names: Nm.Trie<Bool>, +t: Tried) -> Compiled:
   +open = Sl.Instance.open(i)
