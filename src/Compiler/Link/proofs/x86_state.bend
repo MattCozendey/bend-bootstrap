@@ -1103,10 +1103,10 @@ def mem_bytes.get(+xbytes: XM.Bytes, +hi_base: U32, +wbytes: WmM.Wasm.Bytes, +of
   %ew : {XM.Bytes.get(MemTrace.x(hi_base, t), H.W64(hi_base, U32{off})) == WmM.Wasm.Bytes.get(False{}, H.W64(0, U32{off}), _) : Word(8n)}
   mem_trace.get(hi_base, t, off)
 
-# Code-region agreement (Data trace): m agrees with initial ELF memory m0 on all Hi == 0 bytes
+# Code-region agreement (Data trace): m agrees with initial ELF memory m0 on all Hi < 256 bytes
 type CodeTrace<-m0: XM.Bytes> is Data:
   CodeTrace.refl{}
-  CodeTrace.set{a: Word(64n), b: Word(8n), hne: {U32.is_eq(Hi(a), 0) == False{} : Bool}, prev: CodeTrace<m0>}
+  CodeTrace.set{a: Word(64n), b: Word(8n), hge: {U32.is_le(256, Hi(a)) == True{} : Bool}, prev: CodeTrace<m0>}
 
 def CodeTrace.m(+m0: XM.Bytes, t: CodeTrace<m0>) -> XM.Bytes:
   match t:
@@ -1120,24 +1120,23 @@ def code_same.refl(+m0: XM.Bytes) -> CodeSame(m0, m0):
   (CodeTrace.refl{}, {==})
 
 def code_same.set(+m: XM.Bytes, +m0: XM.Bytes, +a: Word(64n), +b: Word(8n),
-  cs: CodeSame(m, m0), hne: {U32.is_eq(Hi(a), 0) == False{} : Bool}) ->
+  cs: CodeSame(m, m0), hge: {U32.is_le(256, Hi(a)) == True{} : Bool}) ->
   CodeSame(XM.Bytes.set(m, a, b), m0):
   (t, e) = cs
-  (CodeTrace.set{a, b, hne, t}, Equal.cong(XM.Bytes, XM.Bytes, z => XM.Bytes.set(z, a, b), CodeTrace.m(m0, t), m, e))
+  (CodeTrace.set{a, b, hge, t}, Equal.cong(XM.Bytes, XM.Bytes, z => XM.Bytes.set(z, a, b), CodeTrace.m(m0, t), m, e))
 
-def code_trace.get(+m0: XM.Bytes, t: CodeTrace<m0>, +c: Word(64n), +h0: {Hi(c) == 0 : U32}) ->
+def code_trace.get(+m0: XM.Bytes, t: CodeTrace<m0>, +c: Word(64n), +hc: {U32.is_lt(Hi(c), 256) == True{} : Bool}) ->
   {XM.Bytes.get(CodeTrace.m(m0, t), c) == XM.Bytes.get(m0, c) : Word(8n)}:
   match t:
     case CodeTrace.refl{}: {==}
-    case CodeTrace.set{+a, +b, hne, +prev}:
-      +ec = {(%Equal.sym(U32, Hi(c), 0, h0) : {U32.is_eq(Hi(a), _) == False{} : Bool}; hne) : {U32.is_eq(Hi(a), Hi(c)) == False{} : Bool}}
+    case CodeTrace.set{+a, +b, hge, +prev}:
       Equal.trans(Word(8n), XM.Bytes.get(XM.Bytes.set(CodeTrace.m(m0, prev), a, b), c),
         XM.Bytes.get(CodeTrace.m(m0, prev), c), XM.Bytes.get(m0, c),
-        bytes.get.set.hi_ne(CodeTrace.m(m0, prev), a, c, b, ec),
-        code_trace.get(m0, prev, c, h0))
+        bytes.get.set.hi_ne(CodeTrace.m(m0, prev), a, c, b, lt256.ne_ge256(Hi(c), Hi(a), hc, hge)),
+        code_trace.get(m0, prev, c, hc))
 
-def code_same.get(+m: XM.Bytes, +m0: XM.Bytes, +c: Word(64n), cs: CodeSame(m, m0), +h0: {Hi(c) == 0 : U32}) ->
+def code_same.get(+m: XM.Bytes, +m0: XM.Bytes, +c: Word(64n), cs: CodeSame(m, m0), +hc: {U32.is_lt(Hi(c), 256) == True{} : Bool}) ->
   {XM.Bytes.get(m, c) == XM.Bytes.get(m0, c) : Word(8n)}:
   (+t, e) = cs
   %e : {XM.Bytes.get(_, c) == XM.Bytes.get(m0, c) : Word(8n)}
-  code_trace.get(m0, t, c, h0)
+  code_trace.get(m0, t, c, hc)

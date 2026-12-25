@@ -259,7 +259,7 @@ def call_mem.of_grow_rel(+is_flat: Bool, +e: Mc.Env, +xb0: XM.Bytes, +xb_end: XM
     call_mem.of_below(xb2, xb_end, bound, hb2))
 
 # Preservation lemmas for CallMemEq
-def heap_hb_ne_0(is_flat: Bool) -> {U32.is_eq(Bool.pick(U32, is_flat, 514, 512), 0) == False{} : Bool}:
+def heap_hb_ge_256(is_flat: Bool) -> {U32.is_le(256, Bool.pick(U32, is_flat, 514, 512)) == True{} : Bool}:
   match is_flat:
     case False{}: {==}
     case True{}: {==}
@@ -284,18 +284,18 @@ def call_mem.code_same.go(+x0: XM.Bytes, +m0: XM.Bytes, +bound: Word(64n),
     case CallMemTrace.stack{+addr, +w, ha, hr, _, +prev}:
       Iv.code_same.store64.aligned(CallMemTrace.m(x0, bound, prev), m0, addr, w,
         call_mem.code_same.go(x0, m0, bound, cs, prev), ha,
-        Op.stack_hi.ne_lt28672(addr, 0, hr, {==}))
+        Op.stack_hi.ge256(addr, hr))
     case CallMemTrace.data{+off, +w, ha, _, _, +prev}:
       Iv.code_same.store64.aligned(CallMemTrace.m(x0, bound, prev), m0, H.W64(256, off), w,
         call_mem.code_same.go(x0, m0, bound, cs, prev), ha,
-        (%Equal.sym(U32, St.Hi(H.W64(256, off)), 256, H.hi.of(256, off)) : {U32.is_eq(_, 0) == False{} : Bool}; {==}))
+        (%Equal.sym(U32, St.Hi(H.W64(256, off)), 256, H.hi.of(256, off)) : {U32.is_le(256, _) == True{} : Bool}; {==}))
     case CallMemTrace.heap64{+is_flat, +lo, +w, hnc7, +prev}:
       Iv.code_same.store64.no_carry(CallMemTrace.m(x0, bound, prev), m0, Bool.pick(U32, is_flat, 514, 512), lo, w,
-        call_mem.code_same.go(x0, m0, bound, cs, prev), hnc7, heap_hb_ne_0(is_flat))
+        call_mem.code_same.go(x0, m0, bound, cs, prev), hnc7, heap_hb_ge_256(is_flat))
     case CallMemTrace.heap8{+lo, +b, +prev}:
       St.code_same.set(CallMemTrace.m(x0, bound, prev), m0, H.W64(512, lo), b,
         call_mem.code_same.go(x0, m0, bound, cs, prev),
-        (%Equal.sym(U32, St.Hi(H.W64(512, lo)), 512, H.hi.of(512, lo)) : {U32.is_eq(_, 0) == False{} : Bool}; {==}))
+        (%Equal.sym(U32, St.Hi(H.W64(512, lo)), 512, H.hi.of(512, lo)) : {U32.is_le(256, _) == True{} : Bool}; {==}))
 
 def call_mem.code_same(+x0: XM.Bytes, +x1: XM.Bytes, +m0: XM.Bytes, +bound: Word(64n),
   cs: St.CodeSame(x0, m0), hc: CallMemEq(x0, x1, bound)) -> St.CodeSame(x1, m0):
@@ -768,7 +768,7 @@ def store_rel.glob_put(+e: Mc.Env, +xb: XM.Bytes, +s: Ex.Wasm.Store, +nf: U32, +
   +ehi_a: {St.Hi(a) == 256 : U32} = H.hi.of(256, U32.shln(i, 3n))
   +hne512: {U32.is_eq(St.Hi(a), 512) == False{} : Bool} = (%Equal.sym(U32, St.Hi(a), 256, ehi_a) : {U32.is_eq(_, 512) == False{} : Bool}; {==})
   +hne514: {U32.is_eq(St.Hi(a), 514) == False{} : Bool} = (%Equal.sym(U32, St.Hi(a), 256, ehi_a) : {U32.is_eq(_, 514) == False{} : Bool}; {==})
-  +hne0: {U32.is_eq(St.Hi(a), 0) == False{} : Bool} = (%Equal.sym(U32, St.Hi(a), 256, ehi_a) : {U32.is_eq(_, 0) == False{} : Bool}; {==})
+  +hge256: {U32.is_le(256, St.Hi(a)) == True{} : Bool} = (%Equal.sym(U32, St.Hi(a), 256, ehi_a) : {U32.is_le(256, _) == True{} : Bool}; {==})
   (p0, (p1, (wb0, (wb1,
     (Equal.trans(List<&2, WmM.Wasm.Mem>, Ex.Wasm.Store.mems(s2), Ex.Wasm.Store.mems(s), [WmM.Wasm.Mem{False{}, H.W64(0, p0), None{}, wb0}, WmM.Wasm.Mem{False{}, H.W64(0, p1), None{}, wb1}], store_with_globals.mems(s, gs2), em),
     (ep0, (ep1, (h0g, (h0l, (h1g, (h1l,
@@ -780,7 +780,7 @@ def store_rel.glob_put(+e: Mc.Env, +xb: XM.Bytes, +s: Ex.Wasm.Store, +nf: U32, +
       %Equal.sym(Nat, List.length(&2, Sx.Wasm.Value, gs2), List.length(&2, Sx.Wasm.Value, Ex.Wasm.Store.globals(s)), wasm_put.len(Sx.Wasm.Value, Ex.Wasm.Store.globals(s), i, v)) : {Nat.is_le(8n, _) == True{} : Bool}; hgl),
     ((%Equal.sym(List<&2, Sx.Wasm.Value>, Ex.Wasm.Store.globals(s2), gs2, store_with_globals.globals(s, gs2)) : Iv.GlobRel(xb2, _, H.W64(0, p0), H.W64(0, p1), nf, argc);
       In.glob_rel.put(xb, Ex.Wasm.Store.globals(s), H.W64(0, p0), H.W64(0, p1), nf, argc, i, v, hi, hgl, hg)),
-     Iv.code_same.store64.aligned(xb, Mc.Env.m0(e), a, St.Val64(v), cs, ha, hne0))))))))))))))))))
+     Iv.code_same.store64.aligned(xb, Mc.Env.m0(e), a, St.Val64(v), cs, ha, hge256))))))))))))))))))
 
 # StoreRel preserved on heap / flat 64-bit store & heap 8-bit store
 def store_with_mem.mems(s: Ex.Wasm.Store, x: U32, m: WmM.Wasm.Mem) ->
@@ -900,7 +900,7 @@ def store_rel.heap8(+e: Mc.Env, +xb: XM.Bytes, +s: Ex.Wasm.Store, +nf: U32, +arg
   +ehi: {St.Hi(H.W64(512, lo)) == 512 : U32} = H.hi.of(512, lo)
   +hne514: {U32.is_eq(St.Hi(H.W64(512, lo)), 514) == False{} : Bool} = (%Equal.sym(U32, St.Hi(H.W64(512, lo)), 512, ehi) : {U32.is_eq(_, 514) == False{} : Bool}; {==})
   +hne256: {U32.is_eq(St.Hi(H.W64(512, lo)), 256) == False{} : Bool} = (%Equal.sym(U32, St.Hi(H.W64(512, lo)), 512, ehi) : {U32.is_eq(_, 256) == False{} : Bool}; {==})
-  +hne0: {U32.is_eq(St.Hi(H.W64(512, lo)), 0) == False{} : Bool} = (%Equal.sym(U32, St.Hi(H.W64(512, lo)), 512, ehi) : {U32.is_eq(_, 0) == False{} : Bool}; {==})
+  +hge256: {U32.is_le(256, St.Hi(H.W64(512, lo))) == True{} : Bool} = (%Equal.sym(U32, St.Hi(H.W64(512, lo)), 512, ehi) : {U32.is_le(256, _) == True{} : Bool}; {==})
   +em2: {Ex.Wasm.Store.mems(s2) == [m0_2, WmM.Wasm.Mem{False{}, H.W64(0, p1), None{}, wb1}] : List<&2, WmM.Wasm.Mem>} =
     Equal.trans(List<&2, WmM.Wasm.Mem>, Ex.Wasm.Store.mems(s2), Ex.Wasm.put(WmM.Wasm.Mem, Ex.Wasm.Store.mems(s), 0, m0_2),
       [m0_2, WmM.Wasm.Mem{False{}, H.W64(0, p1), None{}, wb1}],
@@ -916,7 +916,7 @@ def store_rel.heap8(+e: Mc.Env, +xb: XM.Bytes, +s: Ex.Wasm.Store, +nf: U32, +arg
     ((%Equal.sym(List<&2, Sx.Wasm.Value>, Ex.Wasm.Store.globals(s2), Ex.Wasm.Store.globals(s), store_with_mem.globals(s, 0, m0_2)) : {Nat.is_le(8n, List.length(&2, Sx.Wasm.Value, _)) == True{} : Bool}; hgl),
     ((%Equal.sym(List<&2, Sx.Wasm.Value>, Ex.Wasm.Store.globals(s2), Ex.Wasm.Store.globals(s), store_with_mem.globals(s, 0, m0_2)) : Iv.GlobRel(xb2, _, H.W64(0, p0), H.W64(0, p1), nf, argc);
       In.glob_rel.set.hi_ne(xb, Ex.Wasm.Store.globals(s), H.W64(0, p0), H.W64(0, p1), nf, argc, H.W64(512, lo), b, hg, hne256)),
-     St.code_same.set(xb, Mc.Env.m0(e), H.W64(512, lo), b, cs, hne0))))))))))))))))))
+     St.code_same.set(xb, Mc.Env.m0(e), H.W64(512, lo), b, cs, hge256))))))))))))))))))
 
 # StoreRel preserved on grow / flat_grow (matches Ex.Wasm.grow32!)
 def grow_env.p0.if(gr: Bool, +is_flat: Bool, +e: Mc.Env, +p0: U32, +p: U32, +d: U32,

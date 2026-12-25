@@ -82,7 +82,7 @@ def CodeSpan(bs: Bs(), +bss: U32, +lo: U32, +hi: U32, +m0: XM.Bytes, +rip: Word(
         K.P2(
           {XM.Bytes.get(m0, rip) == b : Word(8n)},
           K.P2(
-            {St.Hi(rip) == 0 : U32},
+            {U32.is_lt(St.Hi(rip), 256) == True{} : Bool},
             CodeSpan(rest, bss, lo, hi, m0, Word.add(64n, rip, XW.U64.one())))))
 
 def code_span.exec(bs: Bs(), +bss: U32, +lo: U32, +hi: U32, +m0: XM.Bytes, +rip: Word(64n),

@@ -461,18 +461,49 @@ def mem_bytes.store64.aligned_other(+xbytes: XM.Bytes, +hi_base: U32, +wbytes: W
   St.MemBytes(St.Bytes.store64(xbytes, a, w), hi_base, wbytes):
   mem_bytes.store64.aligned_other.u(xbytes, hi_base, wbytes, a, w, mb, ha, hne, St.w64.bytes8(w))
 
+def ge256_8.aligned(+a: Word(64n), +ha: St.Aligned8(a), +hge: {U32.is_le(256, St.Hi(a)) == True{} : Bool}) ->
+  St.Ge256(8n, a):
+  +a1 = Word.add(64n, a, XW.U64.one())
+  +a2 = Word.add(64n, a1, XW.U64.one())
+  +a3 = Word.add(64n, a2, XW.U64.one())
+  +a4 = Word.add(64n, a3, XW.U64.one())
+  +a5 = Word.add(64n, a4, XW.U64.one())
+  +a6 = Word.add(64n, a5, XW.U64.one())
+  +a7 = Word.add(64n, a6, XW.U64.one())
+  +h1: {U32.is_le(256, St.Hi(a1)) == True{} : Bool} =
+    (%Equal.sym(U32, St.Hi(a1), St.Hi(a), aligned8.add_k.hi(a, ha, True{}, False{}, False{})) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h2: {U32.is_le(256, St.Hi(a2)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(2n, a), Word.add(64n, a, XW.U64.from_nat(2n)), St.add.nat.eq(2n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(Word.add(64n, a, XW.U64.from_nat(2n))), St.Hi(a), aligned8.add_k.hi(a, ha, False{}, True{}, False{})) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h3: {U32.is_le(256, St.Hi(a3)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(3n, a), Word.add(64n, a, XW.U64.from_nat(3n)), St.add.nat.eq(3n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(Word.add(64n, a, XW.U64.from_nat(3n))), St.Hi(a), aligned8.add_k.hi(a, ha, True{}, True{}, False{})) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h4: {U32.is_le(256, St.Hi(a4)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(4n, a), Word.add(64n, a, XW.U64.from_nat(4n)), St.add.nat.eq(4n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(Word.add(64n, a, XW.U64.from_nat(4n))), St.Hi(a), aligned8.add_k.hi(a, ha, False{}, False{}, True{})) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h5: {U32.is_le(256, St.Hi(a5)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(5n, a), Word.add(64n, a, XW.U64.from_nat(5n)), St.add.nat.eq(5n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(Word.add(64n, a, XW.U64.from_nat(5n))), St.Hi(a), aligned8.add_k.hi(a, ha, True{}, False{}, True{})) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h6: {U32.is_le(256, St.Hi(a6)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(6n, a), Word.add(64n, a, XW.U64.from_nat(6n)), St.add.nat.eq(6n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(Word.add(64n, a, XW.U64.from_nat(6n))), St.Hi(a), aligned8.add_k.hi(a, ha, False{}, True{}, True{})) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h7: {U32.is_le(256, St.Hi(a7)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(7n, a), Word.add(64n, a, XW.U64.from_nat(7n)), St.add.nat.eq(7n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(Word.add(64n, a, XW.U64.from_nat(7n))), St.Hi(a), aligned8.add_k.hi(a, ha, True{}, True{}, True{})) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  (hge, (h1, (h2, (h3, (h4, (h5, (h6, (h7, Unit{}))))))))
+
 def code_same.write_list(bs: Bs(), +m: XM.Bytes, +m0: XM.Bytes, +a: Word(64n),
-  cs: St.CodeSame(m, m0), hn: HiNeBase(List.length(&2, Word(8n), bs), a, 0)) ->
+  cs: St.CodeSame(m, m0), hg: St.Ge256(List.length(&2, Word(8n), bs), a)) ->
   St.CodeSame(XM.Bytes.write_list(bs, m, a), m0):
   match bs:
     case Nil{}: cs
     case Con{+b, +rest}:
-      (h0, hr) = hn
+      (h0, hr) = hg
       code_same.write_list(rest, XM.Bytes.set(m, a, b), m0, Word.add(64n, a, XW.U64.one()),
         St.code_same.set(m, m0, a, b, cs, h0), hr)
 
 def code_same.store64.aligned.u(+m: XM.Bytes, +m0: XM.Bytes, +a: Word(64n), +w: Word(64n),
-  cs: St.CodeSame(m, m0), +ha: St.Aligned8(a), hne: {U32.is_eq(St.Hi(a), 0) == False{} : Bool},
+  cs: St.CodeSame(m, m0), +ha: St.Aligned8(a), hge: {U32.is_le(256, St.Hi(a)) == True{} : Bool},
   r: Sigma<&2, &2, Word(8n), b0 => Sigma<&2, &2, Word(8n), b1 => Sigma<&2, &2, Word(8n), b2 => Sigma<&2, &2, Word(8n), b3 =>
      Sigma<&2, &2, Word(8n), b4 => Sigma<&2, &2, Word(8n), b5 => Sigma<&2, &2, Word(8n), b6 => Sigma<&2, &2, Word(8n), b7 =>
        K.P2({XW.U64.of_bytes8(b0, b1, b2, b3, b4, b5, b6, b7) == w : Word(64n)},
@@ -489,12 +520,12 @@ def code_same.store64.aligned.u(+m: XM.Bytes, +m0: XM.Bytes, +a: Word(64n), +w: 
   (_, et) = r8
   +bs = {[b0, b1, b2, b3, b4, b5, b6, b7] : Bs()}
   %Equal.sym(Bs(), XW.U64.to_bytes8(w), bs, et) : St.CodeSame(XM.Bytes.write_list(_, m, a), m0)
-  code_same.write_list(bs, m, m0, a, cs, hi_ne_base8.aligned(a, 0, ha, hne))
+  code_same.write_list(bs, m, m0, a, cs, ge256_8.aligned(a, ha, hge))
 
 def code_same.store64.aligned(+m: XM.Bytes, +m0: XM.Bytes, +a: Word(64n), +w: Word(64n),
-  cs: St.CodeSame(m, m0), +ha: St.Aligned8(a), hne: {U32.is_eq(St.Hi(a), 0) == False{} : Bool}) ->
+  cs: St.CodeSame(m, m0), +ha: St.Aligned8(a), hge: {U32.is_le(256, St.Hi(a)) == True{} : Bool}) ->
   St.CodeSame(St.Bytes.store64(m, a, w), m0):
-  code_same.store64.aligned.u(m, m0, a, w, cs, ha, hne, St.w64.bytes8(w))
+  code_same.store64.aligned.u(m, m0, a, w, cs, ha, hge, St.w64.bytes8(w))
 
 # 3. Aligned8 preservation under +/- 8 and +/- (slot * 8)
 # --------------------------------------------------------
@@ -543,7 +574,7 @@ def CodeAt(bs: Bs(), +m: XM.Bytes, +va: Word(64n)) -> Type:
 def HiZero(n: Nat, +va: Word(64n)) -> Data:
   match n:
     case 0n: Unit
-    case 1n+p: K.P2({St.Hi(va) == 0 : U32}, HiZero(p, Word.add(64n, va, XW.U64.one())))
+    case 1n+p: K.P2({U32.is_lt(St.Hi(va), 256) == True{} : Bool}, HiZero(p, Word.add(64n, va, XW.U64.one())))
 
 def code_same.bytes_at(bs: Bs(), +m: XM.Bytes, +m0: XM.Bytes, +va: Word(64n),
   +cs: St.CodeSame(m, m0), h0: Dc.BytesAt(bs, m0, va),
@@ -1267,9 +1298,57 @@ def mem_bytes.store64.no_carry_other(+xbytes: XM.Bytes, +hb: U32, +lo: U32, +oth
   St.MemBytes(St.Bytes.store64(xbytes, H.W64(hb, lo), w), other_hb, wbytes):
   mem_bytes.store64.no_carry_other.u(xbytes, hb, lo, other_hb, wbytes, w, mb, hnc7, hne, St.w64.bytes8(w))
 
+def ge256_8.no_carry(+hb: U32, +lo: U32, +hnc7: {H.carry(lo, 7) == False{} : Bool},
+  +hge: {U32.is_le(256, hb) == True{} : Bool}) ->
+  St.Ge256(8n, H.W64(hb, lo)):
+  +a = H.W64(hb, lo)
+  +a1 = Word.add(64n, a, XW.U64.one())
+  +a2 = Word.add(64n, a1, XW.U64.one())
+  +a3 = Word.add(64n, a2, XW.U64.one())
+  +a4 = Word.add(64n, a3, XW.U64.one())
+  +a5 = Word.add(64n, a4, XW.U64.one())
+  +a6 = Word.add(64n, a5, XW.U64.one())
+  +a7 = Word.add(64n, a6, XW.U64.one())
+  +c1 = carry.mono(lo, 1, hnc7, {==})
+  +c2 = carry.mono(lo, 2, hnc7, {==})
+  +c3 = carry.mono(lo, 3, hnc7, {==})
+  +c4 = carry.mono(lo, 4, hnc7, {==})
+  +c5 = carry.mono(lo, 5, hnc7, {==})
+  +c6 = carry.mono(lo, 6, hnc7, {==})
+  +h0: {U32.is_le(256, St.Hi(a)) == True{} : Bool} =
+    (%Equal.sym(U32, St.Hi(a), hb, H.hi.of(hb, lo)) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h1: {U32.is_le(256, St.Hi(a1)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), a1, H.W64(hb, U32.add(lo, 1)), w64.add_k.no_carry(hb, lo, 1, c1)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(H.W64(hb, U32.add(lo, 1))), hb, H.hi.of(hb, U32.add(lo, 1))) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h2: {U32.is_le(256, St.Hi(a2)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(2n, a), Word.add(64n, a, XW.U64.from_nat(2n)), St.add.nat.eq(2n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(Word(64n), Word.add(64n, a, H.W64(0, 2)), H.W64(hb, U32.add(lo, 2)), w64.add_k.no_carry(hb, lo, 2, c2)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(H.W64(hb, U32.add(lo, 2))), hb, H.hi.of(hb, U32.add(lo, 2))) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h3: {U32.is_le(256, St.Hi(a3)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(3n, a), Word.add(64n, a, XW.U64.from_nat(3n)), St.add.nat.eq(3n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(Word(64n), Word.add(64n, a, H.W64(0, 3)), H.W64(hb, U32.add(lo, 3)), w64.add_k.no_carry(hb, lo, 3, c3)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(H.W64(hb, U32.add(lo, 3))), hb, H.hi.of(hb, U32.add(lo, 3))) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h4: {U32.is_le(256, St.Hi(a4)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(4n, a), Word.add(64n, a, XW.U64.from_nat(4n)), St.add.nat.eq(4n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(Word(64n), Word.add(64n, a, H.W64(0, 4)), H.W64(hb, U32.add(lo, 4)), w64.add_k.no_carry(hb, lo, 4, c4)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(H.W64(hb, U32.add(lo, 4))), hb, H.hi.of(hb, U32.add(lo, 4))) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h5: {U32.is_le(256, St.Hi(a5)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(5n, a), Word.add(64n, a, XW.U64.from_nat(5n)), St.add.nat.eq(5n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(Word(64n), Word.add(64n, a, H.W64(0, 5)), H.W64(hb, U32.add(lo, 5)), w64.add_k.no_carry(hb, lo, 5, c5)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(H.W64(hb, U32.add(lo, 5))), hb, H.hi.of(hb, U32.add(lo, 5))) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h6: {U32.is_le(256, St.Hi(a6)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(6n, a), Word.add(64n, a, XW.U64.from_nat(6n)), St.add.nat.eq(6n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(Word(64n), Word.add(64n, a, H.W64(0, 6)), H.W64(hb, U32.add(lo, 6)), w64.add_k.no_carry(hb, lo, 6, c6)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(H.W64(hb, U32.add(lo, 6))), hb, H.hi.of(hb, U32.add(lo, 6))) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  +h7: {U32.is_le(256, St.Hi(a7)) == True{} : Bool} =
+    (%Equal.sym(Word(64n), Xm.add.nat(7n, a), Word.add(64n, a, XW.U64.from_nat(7n)), St.add.nat.eq(7n, a)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(Word(64n), Word.add(64n, a, H.W64(0, 7)), H.W64(hb, U32.add(lo, 7)), w64.add_k.no_carry(hb, lo, 7, hnc7)) : {U32.is_le(256, St.Hi(_)) == True{} : Bool};
+     %Equal.sym(U32, St.Hi(H.W64(hb, U32.add(lo, 7))), hb, H.hi.of(hb, U32.add(lo, 7))) : {U32.is_le(256, _) == True{} : Bool}; hge)
+  (h0, (h1, (h2, (h3, (h4, (h5, (h6, (h7, Unit{}))))))))
+
 def code_same.store64.no_carry.u(+m: XM.Bytes, +m0: XM.Bytes, +hb: U32, +lo: U32, +w: Word(64n),
   cs: St.CodeSame(m, m0), +hnc7: {H.carry(lo, 7) == False{} : Bool},
-  +hne: {U32.is_eq(hb, 0) == False{} : Bool},
+  +hge: {U32.is_le(256, hb) == True{} : Bool},
   r: Sigma<&2, &2, Word(8n), b0 => Sigma<&2, &2, Word(8n), b1 => Sigma<&2, &2, Word(8n), b2 => Sigma<&2, &2, Word(8n), b3 =>
      Sigma<&2, &2, Word(8n), b4 => Sigma<&2, &2, Word(8n), b5 => Sigma<&2, &2, Word(8n), b6 => Sigma<&2, &2, Word(8n), b7 =>
        K.P2({XW.U64.of_bytes8(b0, b1, b2, b3, b4, b5, b6, b7) == w : Word(64n)},
@@ -1286,13 +1365,13 @@ def code_same.store64.no_carry.u(+m: XM.Bytes, +m0: XM.Bytes, +hb: U32, +lo: U32
   (_, et) = r8
   +bs = {[b0, b1, b2, b3, b4, b5, b6, b7] : Bs()}
   %Equal.sym(Bs(), XW.U64.to_bytes8(w), bs, et) : St.CodeSame(XM.Bytes.write_list(_, m, H.W64(hb, lo)), m0)
-  code_same.write_list(bs, m, m0, H.W64(hb, lo), cs, hi_ne_base8.no_carry(hb, lo, 0, hnc7, hne))
+  code_same.write_list(bs, m, m0, H.W64(hb, lo), cs, ge256_8.no_carry(hb, lo, hnc7, hge))
 
 def code_same.store64.no_carry(+m: XM.Bytes, +m0: XM.Bytes, +hb: U32, +lo: U32, +w: Word(64n),
   cs: St.CodeSame(m, m0), +hnc7: {H.carry(lo, 7) == False{} : Bool},
-  +hne: {U32.is_eq(hb, 0) == False{} : Bool}) ->
+  +hge: {U32.is_le(256, hb) == True{} : Bool}) ->
   St.CodeSame(St.Bytes.store64(m, H.W64(hb, lo), w), m0):
-  code_same.store64.no_carry.u(m, m0, hb, lo, w, cs, hnc7, hne, St.w64.bytes8(w))
+  code_same.store64.no_carry.u(m, m0, hb, lo, w, cs, hnc7, hge, St.w64.bytes8(w))
 
 def hi_disj.of_ne_base(n: Nat, +a: Word(64n), +c: Word(64n), h: HiNeBase(n, a, St.Hi(c))) -> St.HiDisj(n, a, c):
   match n:

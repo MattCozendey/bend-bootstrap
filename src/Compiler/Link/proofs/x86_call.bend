@@ -1471,7 +1471,7 @@ def over_trace.code_same(+x0: XM.Bytes, +m0: XM.Bytes, t: OverTrace<x0>, cs: St.
     case OverTrace.store{+off, +w, hal, _, _, +prev}:
       Iv.code_same.store64.aligned(OverTrace.m(x0, prev), m0, H.W64(256, off), w,
         over_trace.code_same(x0, m0, prev, cs), hal,
-        (%Equal.sym(U32, St.Hi(H.W64(256, off)), 256, H.hi.of(256, off)) : {U32.is_eq(_, 0) == False{} : Bool}; {==}))
+        (%Equal.sym(U32, St.Hi(H.W64(256, off)), 256, H.hi.of(256, off)) : {U32.is_le(256, _) == True{} : Bool}; {==}))
 
 def over.code_same(+x0: XM.Bytes, +x1: XM.Bytes, +m0: XM.Bytes, ho: OverEq(x0, x1), cs: St.CodeSame(x0, m0)) ->
   St.CodeSame(x1, m0):

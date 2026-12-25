@@ -664,13 +664,17 @@ def stack_hi.ne_lt28672(+a: Word(64n), +hb: U32, hr: Iv.StackRange(a), hlt: {U32
   +hl = u32.ge.to_le(St.Hi(a), 28672, hge)
   Q.eq.sym(hb, St.Hi(a), False{}, Q.lt.ne(hb, St.Hi(a), Q.lt.le.trans(hb, 28672, St.Hi(a), hlt, hl)))
 
+def stack_hi.ge256(+a: Word(64n), hr: Iv.StackRange(a)) -> {U32.is_le(256, St.Hi(a)) == True{} : Bool}:
+  (hge, _) = hr
+  Iv.cmp.trans.le(32n, H.bits(256), H.bits(28672), H.bits(St.Hi(a)), {==}, u32.ge.to_le(St.Hi(a), 28672, hge))
+
 def below_trace.code_same(+x0: XM.Bytes, +m0: XM.Bytes, +b: Word(64n), cs0: St.CodeSame(x0, m0), t: BelowTrace<x0, b>) ->
   St.CodeSame(BelowTrace.m(x0, b, t), m0):
   match t:
     case BelowTrace.refl{}: cs0
     case BelowTrace.store{+addr, +w, ha, hr, _, +prev}:
       Iv.code_same.store64.aligned(BelowTrace.m(x0, b, prev), m0, addr, w,
-        below_trace.code_same(x0, m0, b, cs0, prev), ha, stack_hi.ne_lt28672(addr, 0, hr, {==}))
+        below_trace.code_same(x0, m0, b, cs0, prev), ha, stack_hi.ge256(addr, hr))
 
 def below.code_same(+x0: XM.Bytes, +x1: XM.Bytes, +m0: XM.Bytes, +b: Word(64n),
   cs0: St.CodeSame(x0, m0), hb: BelowEq(x0, x1, b)) -> St.CodeSame(x1, m0):
