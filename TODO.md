@@ -411,6 +411,14 @@ Arrays of plain numbers, and of rows of them, are flat. Texts are not yet: point
 - **It needs a checker inside it.** To elaborate, it must know the type of each node. `bend -o` takes them from Bend's JS check. Ours takes them from the solver, so that one check serves both. This is why the solver comes first.
 - **Not tried yet:** Bend's types and the kernel's types have different forms. Test a few hard cases before item 3 starts, since a bad result changes the solver's shape.
 - **Today's Bend2 syntax first.** The syntax of section 5 comes after. A tree with no syntax in it, between the two jobs, keeps the second job as it is.
+- **Two syntaxes over one tree** (planned with the owner, 2026-12-25; the parser is the likely next work after PR #21):
+  - **The shape:** each syntax has a parser and a printer of its own. All give one shared tree with no syntax in it, and names, imports, types and the book come from that tree, once. The file extension picks the parser. A file may import a file of the other syntax.
+  - **The rule:** a syntax changes only how something is written, never what can be said. So each feature of the language gets a form in both.
+  - **The laws to state first** (not agreed yet): what a printer writes, its parser reads back as the same tree; so a file that is converted gives the same book.
+  - **The tree keeps comments and layout,** or a conversion loses them.
+  - **The order:** design the tree and its laws for several syntaxes, then build one: today's Bend2, since all our source can test it against `bend -o`. The second one comes later and changes nothing after the tree.
+  - **The cost:** two parsers, two printers and their proofs, and two sets of messages, format rules and docs. One syntax for each project keeps a swarm from mixing them.
+  - [ ] Decide what the second syntax is: section 5, or the one with braces at its end.
 - **It keeps the place of each def and term in the source**, for traces and messages.
 - **It writes a comparison for a literal pattern.** A match on `32n` costs the square of the literal today. `bend -o` does not do this, and need not: the two books must only mean the same.
 - **"Means the same", as far as we can** (the owner, 2026-12-23). `bend -o` is not trusted, so an equal text is a test and not the goal:
