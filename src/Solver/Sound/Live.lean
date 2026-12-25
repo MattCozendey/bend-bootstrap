@@ -1,4 +1,4 @@
-import Solver.scripts.Lean.Typing
+import Solver.Sound.Typing
 
 -- Live
 -- ====

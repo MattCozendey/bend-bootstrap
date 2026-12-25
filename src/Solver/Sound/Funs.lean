@@ -1,4 +1,4 @@
-import Solver.scripts.Lean.Forms
+import Solver.Sound.Forms
 
 -- Funs
 -- ====

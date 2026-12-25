@@ -1,4 +1,4 @@
-import Solver.scripts.Lean.Val
+import Solver.Sound.Val
 
 -- Types
 -- =====

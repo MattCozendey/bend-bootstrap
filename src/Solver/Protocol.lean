@@ -1,9 +1,9 @@
-import Solver.scripts.Lean.Proved
+import Solver.Proved
 
 -- Protocol
 -- ========
 --
--- A proposal for the bytes of a question and of an answer (Protocol of ../Laws.lean): the owner has not
+-- A proposal for the bytes of a question and of an answer (Protocol of Laws.lean): the owner has not
 -- approved it. Both are books, as the Lean writer writes them, so our reader reads them (read_write), and
 -- no two questions and no two answers have the same bytes. And found_book_of and found_def_of: what is left
 -- of the two laws, for any protocol, once our compiler's no_wrong_result is used.
@@ -76,10 +76,5 @@ theorem found_def_of {p : Protocol} {missing : Book → Book → List String}
   obtain ⟨k, r⟩ := hw.gives hc ht hr
   obtain ⟨C, q, hC, hq⟩ := h B S (book_check _ hc) hm bk holes goals bodies k r g hg
   exact Sound.proven_val hq
-
-#print axioms found_book_of
-#print axioms found_def_of
-#print axioms ask_inj
-#print axioms found_inj
 
 end Supersolver

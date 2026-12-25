@@ -1,4 +1,4 @@
-import Solver.scripts.Lean.Red
+import Solver.Sound.Red
 
 -- Typing
 -- ======
