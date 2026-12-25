@@ -5,6 +5,8 @@ import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
+import ../../../Compiler/shared/wasm/kit.bend as Kt
+import ../../../Compiler/shared/wasm/numop.bend as Q
 import ../store.bend as S
 import ../eval.bend as E
 import ../conv.bend as Cv
@@ -16,6 +18,11 @@ import ./array.bend as Ar
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
+import ./spine.bend as Sp
+import ./eval_runs.bend as R
+import ./eval_num.bend as Nu
+import ./eval_store.bend as Es
+import ./eval_run.bend as Ru
 
 # The laws of the evaluator
 # =========================
@@ -26,7 +33,7 @@ import ./subst.bend as Su
 def weak(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +T: Bk.Term, pt: St.Is(c, w, t, T), tt: Sl.Tight(T)
 ) -> St.Ran<c, w, m, E.Weak.of(St.st(m), t), R => Sl.Tight(R), R => MF.Run<St.Ctx.ds(c), T, R>>:
-  {==}
+  Ru.weak(c, w, m, ok, hc, ba, t, T, pt, tt)
 
 # Defs
 # ----
@@ -41,28 +48,17 @@ type TypeOf<-c: St.Ctx, -w: Mg.Rows, -k: Mg.Name, -x: U32> is Data:
 type Typing<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -k: Mg.Name, -r: E.Got> is Data:
   Typing{m2: St.M, x: U32, f: U32, e: {r == E.Got{St.st(m2), x, f} : E.Got}, ok: St.Ok<c, w, m2>, la: St.Later<w, m, w, m2>, p: TypeOf<c, w, k, x>}
 
+def type_of(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -k: U32, -r: E.Got, v: Es.Viewed<c, w, m, k, False{}, r>) -> Typing<c, w, m, Mg.Names.get(St.Ctx.N(c), k), r>:
+  match v:
+    case Es.Viewed{x, d, m2, o, e, ok, la}:
+      match d:
+        case St.DefOk.none{ex}:
+          Typing{m2, 0, Es.Rule(x), (%Equal.cong(S.Def, U32, y => Es.Part(False{}, o, y), x, S.Def{0, 0, 0, 0}, ex) : {r == E.Got{St.st(m2), _, Es.Rule(x)} : E.Got}; e), ok, la, TypeOf.none{{==}}}
+        case St.DefOk.some{i, t, b, f, ex, j, T, v, o2, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
+          Typing{m2, t, Es.Rule(x), (%Equal.cong(S.Def, U32, y => Es.Part(False{}, o, y), x, S.Def{i, t, b, f}, ex) : {r == E.Got{St.st(m2), _, Es.Rule(x)} : E.Got}; e), ok, la, TypeOf.some{T, v, o2, gb, pt, ct}}
+
 def def_type(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}
 ) -> Typing<c, w, m, Mg.Names.get(St.Ctx.N(c), k), E.Def.type(St.st(m), k)>:
-  {==}
-
-# Calls
-# -----
-
-# the numbers xs stand for the arguments ys
-type Args.Is<-c: St.Ctx, -w: Mg.Rows, -xs: E.Args, -ys: List<&2, Call>> is Data:
-  Args.Is.nil{e: {xs == E.Args.nil{} : E.Args}, h: {ys == Nil{} : List<&2, Call>}}
-  Args.Is.arg{
-    q: U32, x: U32, rest: E.Args, X: Bk.Term, more: List<&2, Call>, e: {xs == E.Args.arg{q, x, rest} : E.Args},
-    px: St.Is(c, w, x, X), tx: Sl.Tight(X), hq: {S.Mask.keep(q) == q : U32}, p: Args.Is<c, w, rest, more>, h: {ys == Con{Call{Mg.Quan.of(q), X}, more} : List<&2, Call>}}
-
-type Call is Data:
-  Call{q: Bk.Quan, x: Bk.Term}
-
-# the calls of T on ys, the first one inside
-def Calls(ys: List<&2, Call>, T: Bk.Term) -> Bk.Term:
-  match ys:
-    case Nil{}:
-      T
-    case Con{Call{q, x}, rest}:
-      Calls(rest, Bk.Term.App{q, T, x})
+  %Es.ask_type(St.st(m), k) : Typing<c, w, m, Mg.Names.get(St.Ctx.N(c), k), _>
+  type_of(c, w, m, k, Es.Def.ask(St.st(m), k, 0, False{}), Es.viewed(c, w, m, ok, k, 0, False{}, hk))

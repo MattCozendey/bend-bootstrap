@@ -52,15 +52,24 @@ def St.first(s: S.St) -> S.St & U32:
       S.K.KS(), 0, 1, S.Ref.leaf(24, 4)),
     S.K.TUP(), 1, S.Lab.zero(), S.Lab.unit())
 
+# n, whatever x is. A proof has a variable for x: with a literal alone, two equal stores would be compared
+# place by place
+def Places.of(x: Nat, n: Nat) -> Nat:
+  match x:
+    case 0n:
+      n
+    case 1n+_:
+      n
+
 # the store has 2^rows terms, 2^book heads and 2^names names. The finder of the book is the one that St
 # has while the book is read. Each step makes one term at most, so the steps are the terms that fit
-def St.new(rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
+def St.new(+rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
   S.St{
     Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1),
-    Array.new(S.Weak, 20n, S.Weak{0, 0, 0}), 1, 1, 0, left,
+    Array.new(S.Weak, Places.of(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, left,
     S.World{
-      Array.new(S.Head, 20n, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
-      Array.new(S.Same, 16n, S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
+      Array.new(S.Head, Places.of(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
+      Array.new(S.Same, Places.of(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
       0, 0, 0, False{}}}
 
 def Names.new(+letters: Nat, names: Nat) -> R.Names:
@@ -68,10 +77,11 @@ def Names.new(+letters: Nat, names: Nat) -> R.Names:
     Array.new(R.Letter, letters, R.Letter{0, 0, 0}), Array.new(U32, letters, 0), U32.sub(U32.shln(1, letters), 1), 1, U32.shln(1, letters),
     Array.new(U32, letters, 0), 1, U32.shln(1, names)}
 
-def Core.start(r: Kn.Start, room: U32) -> Core:
+def Core.start(r: Kn.Start, room: U32, rows: Nat) -> Core:
   match r:
     case Kn.Start{r, known}:
-      Core{r, Array.new(U32, 18n, 0), room, known, False{}, 0, 0, 0}
+      # L.USES places
+      Core{r, Array.new(U32, Places.of(rows, 18n), 0), room, known, False{}, 0, 0, 0}
 
 def Reader.new(r: S.St & U32, ns: R.Names, names: Nat) -> R.Reader:
   (s, _) = r
@@ -82,7 +92,7 @@ def Core.new(+rows: Nat, +book: Nat, +names: Nat, letters: Nat) -> Core:
   Core.start(
     Kn.Start.new(
       Reader.new(St.first(St.new(rows, book, names, U32.sub(room, 1))), Kn.Names.add(Kn.Known.names(), Names.new(letters, names)), names)),
-    room)
+    room, rows)
 
 # The check of a def
 # ------------------
@@ -116,17 +126,22 @@ def World.begin(w: S.World, open: Bool) -> S.World & U32:
     case S.World{book, bm, defs, same, seen, log, _, turn, +mark, _}:
       (S.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, open}, mark)
 
-def St.begun(r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, weak: Array<S.Weak>, g: U32, left: U32) -> S.St:
-  (w, mark) = r
-  S.St{rows, heads, S.Mask.small(), weak, mark, g, 2147483648, left, w}
+# stamps: there is a new stamp
+def St.begun(stamps: Bool, r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, left: U32) -> S.St:
+  match stamps:
+    case True{}:
+      (w, mark) = r
+      S.St{rows, heads, S.Mask.small(), weak, mark, U32.and(U32.add(g, 2), 4294967294), 2147483648, left, w}
+    case False{}:
+      (w, _) = r
+      S.St{rows, heads, mask, weak, n, g, 2147483648, 0, w}
 
 # the store for the check of the next def, with the steps left: a new even stamp forgets all, and when
-# there is none, there is no step
+# there is none, all stays and there is no step
 def St.begin(s: S.St, open: Bool, left: U32) -> S.St:
   match s:
-    case S.St{rows, heads, _, weak, _, +g, _, _, w}:
-      St.begun(
-        World.begin(w, open), rows, heads, weak, U32.and(U32.add(g, 2), 4294967294), Bool.pick(U32, U32.is_lt(g, 4294967280), left, 0))
+    case S.St{rows, heads, mask, weak, n, +g, _, _, w}:
+      St.begun(U32.is_lt(g, 4294967280), World.begin(w, open), rows, heads, mask, weak, n, g, left)
 
 type Found is Type:
   Found{s: S.St, x: S.Def}
@@ -254,9 +269,18 @@ def Core.one(c: Core, i: U32) -> Tell:
     case Core{R.Reader{s, ns, _, order, +count, bad}, uses, room, known, whole, steps, most, reads}:
       Core.one.mark(St.mark(s), ns, order, count, bad, uses, room, known, whole, steps, most, reads, U32.sub(U32.sub(count, 1), i))
 
-# the core that a session begins with: it has room for no book
+# the core that a session begins with: it takes no book before the command I
 def Core.first() -> Core:
-  Core.new(4n, 4n, 4n, 4n)
+  Core{
+    R.Reader{
+      S.St{
+        Array.new(S.Row, 0n, S.Row{0, 0, 0, 0, 0}), Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Weak, 0n, S.Weak{0, 0, 0}), 1, 1, 0, 0,
+        S.World{
+          Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Def, 0n, S.Def{0, 0, 0, 0}), Array.new(S.Same, 0n, S.Same{0, 0, 0, 0}),
+          Array.new(U32, 0n, 0), Array.new(U32, 0n, 0), 0, 0, 0, False{}}},
+      R.Names{Array.new(R.Letter, 0n, R.Letter{0, 0, 0}), Array.new(U32, 0n, 0), 0, 0, 0, Array.new(U32, 0n, 0), 0, 0},
+      Nil{}, Array.new(U32, 0n, 0), 0, True{}},
+    Array.new(U32, 0n, 0), 0, Kn.Known{0, 0, 0, 0, 0}, False{}, 0, 0, 0}
 
 def Reply.put(t: Tell, r: List<&2, Word(8n)>) -> Reply:
   match t:
@@ -308,11 +332,23 @@ def Core.is_whole(c: Core) -> Core & Bool:
     case Core{r, uses, room, known, +whole, steps, most, reads}:
       (Core{r, uses, room, known, whole, steps, most, reads}, whole)
 
+# the steps for more of the book: as many as there is room for terms. A term that is there already takes a step
+# too, and a book has each of its terms many times. When no step was left, none comes back
+def St.refill(s: S.St, room: U32) -> S.St:
+  match s:
+    case S.St{rows, heads, mask, weak, +n, g, new, left, w}:
+      S.St{rows, heads, mask, weak, n, g, new, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(room, n)), w}
+
+def Reader.refill(r: R.Reader, room: U32) -> R.Reader:
+  match r:
+    case R.Reader{s, ns, st, order, count, bad}:
+      R.Reader{St.refill(s, room), ns, st, order, count, bad}
+
 # more bytes of the book. None may come when a def was checked: then no answer is certain any more
 def Core.text(c: Core, bs: List<&2, Word(8n)>) -> Reply:
   match c:
-    case Core{r, uses, room, known, False{}, _, _, _}:
-      Core.read(R.Reader.bytes(bs, r), uses, room, known)
+    case Core{r, uses, +room, known, False{}, _, _, _}:
+      Core.read(R.Reader.bytes(bs, Reader.refill(r, room)), uses, room, known)
     case Core{R.Reader{s, ns, _, order, count, _}, uses, room, known, True{}, _, _, _}:
       Core.read(R.Reader.no(s, ns, order, count), uses, room, known)
 
@@ -334,11 +370,12 @@ def St.known(s: S.St, k: Kn.Known) -> S.St:
     case S.St{rows, heads, mask, weak, n, g, new, left, w}:
       S.St{rows, heads, mask, weak, n, g, new, left, Kn.World.rules(w, k)}
 
-def Core.frozen(r: S.St & U32, fit: R.Names & Bool, st: List<&2, U32>, order: Array<U32>, count: U32, +bad: Bool, uses: Array<U32>, room: U32, +known: Kn.Known) -> Core:
+# no more bytes may come (bad): the stack is gone, and the rows after the mark are those of a check
+def Core.frozen(r: S.St & U32, fit: R.Names & Bool, st: List<&2, U32>, order: Array<U32>, count: U32, bad: Bool, uses: Array<U32>, room: U32, +known: Kn.Known) -> Core:
   (s, left) = r
   (ns, fits) = fit
   Core{
-    R.Reader{St.freeze(St.known(s, known)), ns, Nil{}, order, count, bad}, uses, room, known,
+    R.Reader{St.freeze(St.known(s, known)), ns, Nil{}, order, count, True{}}, uses, room, known,
     Bool.and(Bool.and(Bool.not(bad), fits), Bool.and(Bool.not(U32.is_zero(left)), Stack.is_whole(st))), 0, 0, 0}
 
 def Core.freeze.if(whole: Bool, c: Core) -> Core:
