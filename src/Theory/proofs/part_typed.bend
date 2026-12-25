@@ -7,6 +7,7 @@ import ./meta_par.bend as MP
 import ./meta_fits.bend as MF
 import ./typed_data.bend as TD
 import ./part_book.bend as Pb
+import ./part_fill.bend as Pf
 
 # From a part to the book
 # =======================
@@ -17,14 +18,20 @@ import ./part_book.bend as Pb
 # as is known: a λ of quantity 2 in a def of the part can have a type that only the book can write.
 # The cases are made by a script from the rules of ./typed_data.bend.
 
-# ds is a part of ds2
+# ds is a part of ds2, or ds2 is the part and ds is filled
 type Part<-ds: List<&2, Bk.Def>, -ds2: List<&2, Bk.Def>> is Data:
   Part{ks: List<&2, Pb.Name()>, e: {D.Defs.keep(ds2, ks) == ds : List<&2, Bk.Def>}}
+  Part.filled{all: List<&2, Bk.Def>, ks: List<&2, Pb.Name()>, e: {ds == Pf.filled(all, ks) : List<&2, Bk.Def>}, e2: {ds2 == D.Defs.keep(all, ks) : List<&2, Bk.Def>}}
 
 def got(-ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, pt: Part<ds, ds2>, +k: Pb.Name(), -x: Bk.Def, e: {Ev.Book.get(ds, k) == Some{x} : Maybe<Bk.Def>}) -> {Ev.Book.get(ds2, k) == Some{x} : Maybe<Bk.Def>}:
   match pt:
     case Part{+ks, ek}:
       Pb.get_part(ds2, ks, k, x, (%Equal.sym(List<&2, Bk.Def>, D.Defs.keep(ds2, ks), ds, ek) : {Ev.Book.get(_, k) == Some{x} : Maybe<Bk.Def>}; e))
+    case Part.filled{+all, +ks, e1, e2}:
+      %Equal.sym(List<&2, Bk.Def>, ds2, D.Defs.keep(all, ks), e2) : {Ev.Book.get(_, k) == Some{x} : Maybe<Bk.Def>}
+      %Pf.get_filled(all, ks, k) : {_ == Some{x} : Maybe<Bk.Def>}
+      %e1 : {Ev.Book.get(_, k) == Some{x} : Maybe<Bk.Def>}
+      e
 
 # Reduction
 # ---------
