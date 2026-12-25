@@ -56,7 +56,7 @@ import ./read_new.bend as Be
 # The names of a new reader
 # =========================
 
-# the tables of the names are full, or they have the names of known.bend as the numbers 1 to 11
+# the tables of the names are full, or they have the names of known.bend as the numbers 1 to 20
 type First<-e: Nat, -r: R.Names> is Data:
   First.no{n: Da.NM, eq: {r == Da.na(n) : R.Names}, z: {Ov.NM.room(n) == 0 : U32}}
   First.on{n: Da.NM, l: Se.Lts, eq: {r == Da.na(n) : R.Names}, tb: Rn.Tb<n, l, Con{Nil{}, Kt.Kt.names()}, e>}

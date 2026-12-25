@@ -249,6 +249,12 @@ type RuleOk<-ds: List<&2, Bk.Def>, -k: Mg.Name, -v: Bk.Term, -f: U32> is Data:
     ef: {f == 5 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 10n) : Mg.Name}, ev: {v == K.Kt.mul() : Bk.Term},
     n: Mg.Name, T: Bk.Term, o: Bool,
     ea: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 6n)) == Some{Bk.Def{n, T, K.Kt.add(), o}} : Maybe<Bk.Def>}}
+  # U32.from_nat calls U32.inc and has the literal 0, and U32.inc calls Word.inc
+  RuleOk.nat{
+    ef: {f == 6 : U32}, ek: {k == Mg.Names.go(K.Kt.names(), 11n) : Mg.Name}, ev: {v == K.Kt.nat() : Bk.Term},
+    n1: Mg.Name, T1: Bk.Term, o1: Bool, e1: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 12n)) == Some{Bk.Def{n1, T1, K.Kt.inc(), o1}} : Maybe<Bk.Def>},
+    n2: Mg.Name, T2: Bk.Term, o2: Bool, e2: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 13n)) == Some{Bk.Def{n2, T2, K.Kt.step(), o2}} : Maybe<Bk.Def>},
+    n3: Mg.Name, T3: Bk.Term, o3: Bool, e3: {Ev.Book.get(ds, Mg.Names.go(K.Kt.names(), 14n)) == Some{Bk.Def{n3, T3, K.Kt.u32(0n), o3}} : Maybe<Bk.Def>}}
 
 # a term that a def may have: no index and no free variable
 def Closed(+T: Bk.Term) -> Bool:
