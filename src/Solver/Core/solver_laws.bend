@@ -172,6 +172,9 @@ type Hint is Data:
   Hint.twice{by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>}
   # as refused, but the letter b says that the core came to a limit of its own, and not that the def is wrong
   Hint.gave_up{choices: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)}
+  # in each world that has these bodies the core refuses the def k with the letter b, as long as it may use only the
+  # types of the holes heads. It is no refusal in the book itself, where the core can look into their bodies too
+  Hint.headed{choices: List<&2, Choice>, heads: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, b: Word(8n)}
   # the fuel ended at the def k; so many units more bring an answer or another hint
   Hint.fuel{k: List<&2, Word(8n)>, units: U32}
   # the solver has no way yet to establish this tag at this position
@@ -404,6 +407,56 @@ def Answered.In(i: S.Instance, world: List<&2, Bk.Term>, k: List<&2, Word(8n)>, 
 def Answered.All(i: S.Instance, cs: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
   Sigma<Choices.Fit(i, cs), _ => @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Answered.In(i, world, k, b)>
 
+# a head keeps its type, and has its own name for its body. It is opaque, so the core does not unfold it: the core
+# can use the type only, and what it accepts with heads holds for each body in their place. The core unfolds opaque
+# defs too when it checks one. For such a check plain takes the flags of all defs but the heads away
+def Def.headed(is_head: Bool, plain: Bool, +k: List<&2, Word(8n)>, T: Bk.Term, v: Bk.Term, o: Bool) -> Bk.Def:
+  match is_head:
+    case True{}:
+      Bk.Def{k, T, Bk.Term.Ref{k}, True{}}
+    case False{}:
+      Bk.Def{k, T, v, Bool.and(Bool.not(plain), o)}
+
+# the defs with those of the names hs as heads
+def Defs.headed(ds: List<&2, Bk.Def>, +hs: List<&2, List<&2, Word(8n)>>, +plain: Bool) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, T, v, o}, rest}:
+      Con{Def.headed(Th.Names.has(hs, k), plain, k, T, v, o), Defs.headed(rest, hs, plain)}
+
+def Defs.is_opaque(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Bool:
+  match ds:
+    case Nil{}:
+      False{}
+    case Con{Bk.Def{j, _, _, o}, rest}:
+      (Th.Names.has([k], j) && o) || Defs.is_opaque(rest, k)
+
+# the part ks of the book in the world, with the heads, for a check of the def k
+def Headed.book(+i: S.Instance, world: List<&2, Bk.Term>, ks: List<&2, List<&2, Word(8n)>>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
+  Defs.headed(D.Defs.keep(D.Instance.fill(i, world), ks), hs, Defs.is_opaque(Old.Instance.book(i), k))
+
+# as Answered.In, with the heads
+def Headed.In(i: S.Instance, world: List<&2, Bk.Term>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
+  Sigma<
+    List<&2, List<&2, Word(8n)>>,
+    ks => Sigma<
+      {Defs.within(Headed.book(i, world, ks, hs, k), ks) == True{} : Bool},
+      _ => Sigma<Nat, j => Sigma<
+        Def.at(Headed.book(i, world, ks, hs, k), j, k),
+        _ => Told<Headed.book(i, world, ks, hs, k), j, b>>>>>
+
+# the heads are holes of the book, and k is none of them: a head as such is always refused
+def Heads.fit(i: S.Instance, +hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Bool:
+  match i:
+    case S.Instance{ds, open}:
+      Bool.not(Th.Names.has(hs, k)) && Th.Names.within(hs, open) && Th.Names.within(hs, Defs.names(ds))
+
+def Headed.All(i: S.Instance, cs: List<&2, Choice>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
+  Sigma<
+    {Heads.fit(i, hs, k) == True{} : Bool},
+    _ => Sigma<Choices.Fit(i, cs), _ => @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Headed.In(i, world, hs, k, b)>>
+
 # each list with all names that the def by uses has k
 def Uses(ds: List<&2, Bk.Def>, by: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Type:
   @ks: List<&2, List<&2, Word(8n)>> -> {Defs.within(D.Defs.keep(ds, [by]), ks) == True{} : Bool} -> {Th.Names.has(ks, k) == True{} : Bool}
@@ -448,6 +501,8 @@ def Hint.True(i: S.Instance, left: U32, h: Hint, q: S.Question) -> Type:
       Sigma<{Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, _ => Answered.All(i, choices, k, b)>
     case Hint.gave_up{choices, k, b}:
       Sigma<{Letter.gives_up(Sd.Byte.to_u32(b)) == True{} : Bool}, _ => Answered.All(i, choices, k, b)>
+    case Hint.headed{choices, heads, k, b}:
+      Sigma<{Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, _ => Headed.All(i, choices, heads, k, b)>
     case Hint.missing{by, k}:
       Missing.True(i, q, by, k)
     case Hint.twice{by, k}:
@@ -758,6 +813,8 @@ def Hint.Lasts(h: Hint) -> Type:
     case Hint.cut{_}:
       Unit
     case Hint.refused{_, _, _}:
+      Unit
+    case Hint.headed{_, _, _, _}:
       Unit
     case _:
       Empty
