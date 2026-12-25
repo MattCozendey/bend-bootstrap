@@ -155,7 +155,7 @@ def grow_filled(
           St.Based.check{
             e, (%ed : P.Full(S.Row, _, rows2); fr2), em, St.Rows.Held{w0, e0, r02}, hb, dn, fd, fn, ln, de},
           Kp.world_up(St.Ctx.checks(c), St.Ctx.N(c), St.Ctx.ds(c), w, w, Mg.Ext.same{{==}}, St.M{rows, heads, mask, weak, n, g, new, left, v}, m2, s, dead_same(U32.is_zero(left)), v, wk)},
-        St.Later{Mg.Ext.same{{==}}, dead_same(U32.is_zero(left)), {==}, {==}}}
+        St.Later{Mg.Ext.same{{==}}, St.Kept.same{{==}}, {==}, {==}}}
 
 # the finder is filled from the rows of the book on
 def grow_parts(
@@ -201,6 +201,6 @@ def grow_ok(
 ) -> Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grow(full, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, St.wo(v), t), t>:
   match full:
     case False{}:
-      Grown{St.M{rows, heads, mask, weak, n, g, new, left, v}, {==}, ok, St.Later{Mg.Ext.same{{==}}, dead_same(U32.is_zero(left)), {==}, {==}}}
+      Grown{St.M{rows, heads, mask, weak, n, g, new, left, v}, {==}, ok, St.Later{Mg.Ext.same{{==}}, St.Kept.same{{==}}, {==}, {==}}}
     case True{}:
       grow_parts(c, w, rows, heads, mask, weak, n, g, new, left, v, t, ok, small_inc(c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, hf, ok), small_c(c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, hf, ok), hl, ok)

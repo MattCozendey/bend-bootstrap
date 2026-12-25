@@ -15,7 +15,7 @@ import ./subst.bend as Su
 # us2: the array of the uses, which has the same size at all times
 type Lived<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Lived, -Q: Data> is Data:
   Lived{
-    w2: Mg.Rows, m2: St.M, us2: Ar.Tree<U32>, b: Bool, e: {r == L.Lived{St.st(m2), Ar.arr(U32, us2), b} : L.Lived}, ok: St.Ok<c, w2, m2>,
+    -w2: Mg.Rows, m2: St.M, us2: Ar.Tree<U32>, b: Bool, e: {r == L.Lived{St.st(m2), Ar.arr(U32, us2), b} : L.Lived}, ok: St.Ok<c, w2, m2>,
     la: St.Later<w, m, w2, m2>, fu: P.Full(U32, 18n, us2), q: St.If<b, St.May<m2, Q>>}
 
 # v is the body of the def at the index i, whose place is self. us is the array of the uses, with any content
