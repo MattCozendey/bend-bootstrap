@@ -258,6 +258,12 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 3. **Programs, not only proofs** (the owner, 2026-12-25: they come in this PR). The user gives the type and the laws, and leaves a hole for the body: the solver looks for a body and the proofs of its laws together, since a type alone admits any program of that type. Today the search (`src/Solver/Core/propose.bend`, not in this branch yet) fills one hole at a time, and only proofs of laws: 36% of 486 hidden proofs of our own book with 30,000 steps, each accepted by the core. Next: partial results, several holes with cuts, programs.
 4. **The use in the backend** (above).
 
+**Later: a core that stays between the questions of a session** (2026-12-25). Each run of the solver makes its core anew: 40 to 190 ms for each question on a book of 13 defs, most of it for two tables of a fixed size. Those tables are made smaller first, which may be enough for small questions. What a kept core needs, from reading the code:
+
+- **More questions on defs that the core has read:** possible today, with no change of the core or its laws. It is enough for `found`. The hints `refused` and `gave_up` need a run of a closed part, and not of the whole book.
+- **More defs after a check:** the laws allow it, but `Core.text` in `src/Solver/Core/impl.bend` makes the book bad. It needs a way back from checking to reading, and `Law.Def` proven again for it.
+- **A def that was edited, or a new body for a hole:** a new command, and a new invariant under `Law.Def`.
+
 **The core in Bend, in numbers** (2026-12-25, `src/Solver/Core/`, from before the four fixes above). It reads the text of `bend -o` and finds all 36,069 defs of our own book. On 22,630 damaged defs of four books, the kernel, the trial and this core gave the same verdict each time. The lists of what each check read have as many entries as those of the trial, on the four small books.
 
 Times with the reading of the text, one thread but where it says 4 cores, in a cloud container whose speed varies by up to a half:
