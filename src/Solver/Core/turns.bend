@@ -194,13 +194,13 @@ def Trial.at(+t: V.Tried, +all: List<&2, Sl.Choice>, new: List<&2, Sh.New>, open
   +new = new
   +goals = Sh.News.names(new)
   +p = V.Names.part(List.append(&2, List<&2, Word(8n)>, ks, goals), V.Tried.x(t))
-  Trial{all, new, t, p, V.Part.known(step, V.Tried.parts(t), p), Names.in(List.append(&2, List<&2, Word(8n)>, V.Names.left(open, Sh.Choices.names(all)), goals), p), step}
+  Trial{all, new, t, p, V.Part.known(step, V.Tried.parts(t), V.Tried.ones(t), p), Names.in(List.append(&2, List<&2, Word(8n)>, V.Names.left(open, Sh.Choices.names(all)), goals), p), step}
 
 # t: the world that the book gives. Its book is not read again, and what is proven in it and rests on no hole stays
 def Trial.with(+all: List<&2, Sl.Choice>, +new: List<&2, Sh.New>, +open: List<&2, List<&2, Word(8n)>>, t: V.Tried, ks: List<&2, List<&2, Word(8n)>>, step: Nat) -> Trial:
   match t:
-    case V.Tried{world, x, parts, _, _, _}:
-      Trial.at(V.Tried{V.World.with(open, world, all), Sh.Shelf.with(x, all, new), Parts.plain(parts, open), Nil{}, Nil{}, Nm.Trie.empty{}}, all, new, open, ks, step)
+    case V.Tried{world, x, parts, _, _, _, _}:
+      Trial.at(V.Tried{V.World.with(open, world, all), Sh.Shelf.with(x, all, new), Parts.plain(parts, open), Nm.Trie.empty{}, Nil{}, Nil{}, Nm.Trie.empty{}}, all, new, open, ks, step)
 
 def Trial.goals(+all: List<&2, Sl.Choice>, goals: List<&2, Bk.Def>, +open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, +t: V.Tried, ks: List<&2, List<&2, Word(8n)>>, step: Nat) -> Trial:
   Trial.with(all, Goals.new(goals, V.Tried.x(t), all, names), open, t, ks, step)
@@ -395,7 +395,7 @@ def Goals.types(new: List<&2, Sh.New>, +n: Nat) -> List<&2, Bk.Def>:
 def Trial.judge(x: Trial, +ks: List<&2, List<&2, Word(8n)>>, +i: S.Instance, stay: V.Best, split: V.Best) -> Judged:
   match x:
     case Trial{_, Nil{}, +t, p, _, Nil{}, step}:
-      Judged.world(V.Tried.run(V.Job.of(ks, step, i, V.Tried.x(t), V.Tried.parts(t)), t), ks, p, Sl.Instance.open(i))
+      Judged.world(V.Tried.run(V.Job.of(ks, step, i, V.Tried.x(t), V.Tried.parts(t), V.Tried.ones(t)), t), ks, p, Sl.Instance.open(i))
     case Trial{+all, Nil{}, t, p, old, Con{+h, +hs}, +step}:
       +ds = V.Part.book(p, V.Tried.x(t))
       +plain = Choices.opaque(all, ds)
