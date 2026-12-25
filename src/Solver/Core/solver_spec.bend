@@ -166,6 +166,7 @@ def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
 type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -whole: Bool, -t: V.Tried, -more: List<&2, V.Tried>> is Data:
   Compiled.Of{
     ei: {j == i : S.Instance}, en: {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>},
+    eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : List<&2, Bk.Term>},
     ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool}, tt: Tried.Ok(i, t), ts: Every(V.Tried, more, t => Tried.Ok(i, t))}
 
 # all that the compiled instance holds is true of the instance

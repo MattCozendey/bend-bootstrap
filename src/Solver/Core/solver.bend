@@ -527,21 +527,21 @@ def Told.of(room: Bool, world: List<&2, Bk.Term>) -> Maybe<&2, List<&2, Bk.Term>
     case False{}:
       None{}
 
-def Say.if(by: Bool, room: Bool, world: List<&2, Bk.Term>, rest: Say) -> Say:
+def Say.if(by: Bool, room: Bool, world: List<&2, Bk.Term>, rest: Unit -> Say) -> Say:
   match by:
     case True{}:
       Say.found{Told.of(room, world)}
     case False{}:
-      rest
+      rest(Unit{})
 
 # the first world in which each def of the names is of a part that the core accepts. room: the limits allow a
 # witness
-def Tried.say(ts: List<&2, Tried>, +ks: List<&2, List<&2, Word(8n)>>, +room: Bool, rest: Say) -> Say:
+def Tried.say(ts: List<&2, Tried>, +ks: List<&2, List<&2, Word(8n)>>, +room: Bool, rest: Unit -> Say) -> Say:
   match ts:
     case Nil{}:
-      rest
+      rest(Unit{})
     case Con{Tried{world, ps, _, _}, more}:
-      Say.if(Parts.all(ks, ps), room, world, Tried.say(more, ks, room, rest))
+      Say.if(Parts.all(ks, ps), room, world, u => Tried.say(more, ks, room, rest))
 
 def Ask.say(ask: Ask, +i: S.Instance, +names: Nm.Trie<Bool>, whole: Bool, +t: Tried, more: List<&2, Tried>, room: Bool) -> Say:
   match ask:
@@ -550,7 +550,7 @@ def Ask.say(ask: Ask, +i: S.Instance, +names: Nm.Trie<Bool>, whole: Bool, +t: Tr
     case Ask.open{at, tag}:
       Say.unknown{[Sl.Hint.open{at, tag}]}
     case Ask.goals{+ks}:
-      Tried.say(Con{t, more}, ks, room, Say.unknown{
+      Tried.say(Con{t, more}, ks, room, u => Say.unknown{
         Goals.put(Bool.and(whole, Bool.and(Names.are_once(ks, names), Names.within(ks, Sl.Instance.open(i)))), i, Tried.hints(t, i, names, ks))})
 
 def Say.of(c: Compiled, q: S.Question, room: Bool) -> Say:
