@@ -155,7 +155,7 @@ def enums(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks
       fit_is(c, w, m, Cv.Enum.fits(St.st(m), u, t), Q,
         Cr.said_by(c, w, m, Cv.Enum.fits(St.st(m), u, t), {Th.Names.within(ks, js) == True{} : Bool}, Q,
           Cp.mays_map(m, TD.FitsD<St.Ctx.ds(c), U, T> -> Q, {Th.Names.within(ks, js) == True{} : Bool} -> Q, i, f => p => f(TD.FitsD.enu{ks, js, p, eq1, eq2})),
-          Ce.enum_fits(c, w, m, ok, u, t, ks, js, Mg.ViewL{ks, cl1, p1, {==}}, (%eq2 : St.Is(c, w, t, _); Ca.one_p(c, w, m, l, t, T, ot)))))
+          Ce.enum_fits(c, w, m, ok, u, t, ks, js, Mg.ViewL{ks, cl1, p1, {==}}, p2)))
 
 def fits_all(-ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, +p: U32, +q: U32, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +D: Bk.Term, h: {Cv.Quan.same(p, q) == True{} : Bool},
   eu: {U == Bk.Term.All{Mg.Quan.of(p), A, B} : Bk.Term}, et: {T == Bk.Term.All{Mg.Quan.of(q), C, D} : Bk.Term}, x: TD.FitsD<ds, C, A>, y: TD.FitsD<ds, B, D>
