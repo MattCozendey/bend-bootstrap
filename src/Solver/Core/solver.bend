@@ -539,10 +539,10 @@ def Work.of(t: Tried, i: S.Instance, names: Nm.Trie<Bool>, qs: List<&2, S.Questi
     case Tried{world, +parts, +fails, runs}:
       Work.want(Want.of(qs, names, parts, fails), i, world, parts, fails, runs)
 
-# a def that the core did not accept. ok: the byte is a 1. A 1 for an index that no command can name says nothing
-def Def.why(ok: Bool, k: List<&2, Word(8n)>, j: Nat, b: Maybe<&2, Word(8n)>) -> Maybe<&2, Why>:
-  match ok b:
-    case False{} Some{b}:
+# a def that the core did not accept. bad: the byte is not a 1, and the index is one that a command can name
+def Def.why(bad: Bool, k: List<&2, Word(8n)>, j: Nat, b: Maybe<&2, Word(8n)>) -> Maybe<&2, Why>:
+  match bad b:
+    case True{} Some{b}:
       Some{Why{j, k, b}}
     case _ _:
       None{}
@@ -557,7 +557,8 @@ def Run.put(w: Maybe<&2, Why>, k: List<&2, Word(8n)>, p: Part, rest: List<&2, Bk
 
 def Run.next(+b: Maybe<&2, Word(8n)>, +k: List<&2, Word(8n)>, p: Part, rest: List<&2, Bk.Def>, +from: Nat, why: Nm.Trie<Why>, clean: Bool) -> Run:
   +one = Byte.is_one(b)
-  Run.put(Def.why(one, k, from, b), k, p, rest, from, why, Bool.and(clean, Bool.and(one, Index.fits(from))))
+  +fits = Index.fits(from)
+  Run.put(Def.why(Bool.and(fits, Bool.not(one)), k, from, b), k, p, rest, from, why, Bool.and(clean, Bool.and(fits, one)))
 
 # Why a part fails
 # ----------------
