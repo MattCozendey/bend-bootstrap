@@ -168,7 +168,7 @@ def Real.all(r: S.St & U32, q: U32, d: U32) -> S.St & U32:
 
 def Real.bind(r: S.St & U32, +l: U32) -> S.St & U32:
   (s, t) = r
-  E.Pick.of(s, t, S.Ref.free(l))
+  E.Pick.of(s, t, S.Ref.free(l), l)
 
 # the values e go into d, and then the type of the call, at the level l, into a binder
 type Real is Type:
@@ -734,7 +734,7 @@ def Elim.type(y: Ty, r: S.St & U32, c: Cx, f: U32, q: U32) -> Job:
 
 def Elim.pick(r: S.St & U32, v: U32) -> S.St & U32:
   (s, t) = r
-  E.Pick.of(s, t, v)
+  E.Pick.of(s, t, v, 4294967295)
 
 # v: the variable, and i: its index
 def Elim.go(s: S.St, c: Cx, f: U32, q: U32, v: U32, +i: U32, y: Ex) -> Job:

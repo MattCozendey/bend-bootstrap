@@ -15,8 +15,9 @@ import ./store.bend as S
 type Sub is Data:
   # the index d and those after it get the values e, which need no index
   Sub.env{e: List<&2, U32>}
-  # the free variable v gets the index d
-  Sub.pick{v: U32}
+  # the free variable v gets the index d. No variable with a value has a level above top: then no value
+  # that is met has a free variable of the level top
+  Sub.pick{v: U32, top: U32}
 
 # a term that a map looks at. shape: 0 it stays as a, 1 the index a gets a value, 2 parts a and b,
 # 3 the same with b under a binder, 4 the part a under a binder, 5 the part a, 6 the part b, 7 the
@@ -150,31 +151,46 @@ def Peek.index(fits: Bool, s: S.St, d: U32) -> Peek:
     case False{}:
       Peek.stay(S.St.halt(s), S.RFL())
 
-# way: 0 t stays, 1 t is the variable, 2 look into it
-def Peek.pick(way: Nat, s: S.St, +t: U32, +d: U32) -> Peek:
+def Peek.valued.if(fits: Bool, s: S.St, t: U32) -> Peek:
+  match fits:
+    case True{}:
+      Peek.stay(s, t)
+    case False{}:
+      Peek.stay(S.St.halt(s), t)
+
+# t is a variable with a value: it stays
+def Peek.valued(v: S.View, t: U32, top: U32) -> Peek:
+  match v:
+    case S.View{s, _, l, _, _}:
+      Peek.valued.if(U32.is_le(l, top), s, t)
+
+# way: 0 t stays, 1 t is the variable, 2 it is one with a value, 3 look into it
+def Peek.pick(way: Nat, s: S.St, +t: U32, +d: U32, top: U32) -> Peek:
   match way:
     case 0n:
       Peek.stay(s, t)
     case 1n:
       Peek.index(U32.is_lt(d, S.LEVELS()), s, d)
+    case 2n:
+      Peek.valued(S.Row.view(s, t), t, top)
     case _:
       Peek.row(S.Ref.kind(t), S.Row.view(s, t))
 
-# the free variable is not in another one, a leaf, a term of the book or an enum; and one with a value
-# stays as it is
+# the free variable is not in another one, a leaf, a term of the book or an enum
 def Kind.stays(+k: U32) -> Bool:
-  Bool.or(U32.is_eq(k, S.K.FVR()), Bool.or(U32.is_eq(k, S.K.ENU()), U32.is_eq(k, S.K.FLT())))
+  Bool.or(U32.is_eq(k, S.K.FVR()), U32.is_eq(k, S.K.ENU()))
 
 def Peek.pick.way(+t: U32, v: U32) -> Nat:
   Bool.pick(
-    Nat, U32.is_eq(t, v), 1n, Bool.pick(Nat, Bool.or(U32.is_lt(t, 2147483648), Kind.stays(S.Ref.kind(t))), 0n, 2n))
+    Nat, U32.is_eq(t, v), 1n, Bool.pick(
+      Nat, Bool.or(U32.is_lt(t, 2147483648), Kind.stays(S.Ref.kind(t))), 0n, Bool.pick(Nat, S.Ref.is(t, S.K.FLT()), 2n, 3n)))
 
 def Peek.sub(sub: Sub, s: S.St, +t: U32, +d: U32) -> Peek:
   match sub:
     case Sub.env{_}:
       Peek.env(Peek.env.way(t, d), s, t, d)
-    case Sub.pick{v}:
-      Peek.pick(Peek.pick.way(t, v), s, t, d)
+    case Sub.pick{v, top}:
+      Peek.pick(Peek.pick.way(t, v), s, t, d, top)
 
 def Peek.if(over: Bool, sub: Sub, s: S.St, t: U32, d: U32) -> Peek:
   match over:
@@ -208,7 +224,7 @@ def Sub.get(sub: Sub, i: U32) -> U32:
   match sub:
     case Sub.env{e}:
       Env.get(e, i)
-    case Sub.pick{_}:
+    case Sub.pick{_, _}:
       S.RFL()
 
 # a pair, a call and a run of successors have a form of their own. way: 0 a call, 1 a pair, 2 others
@@ -322,8 +338,8 @@ def Inst.of(s: S.St, +t: U32, e: List<&2, U32>) -> S.St & U32:
   Inst.if(S.Ref.is_closed(t), s, t, e)
 
 # t, which needs no index, with the index 0 for the free variable v
-def Pick.of(s: S.St, t: U32, v: U32) -> S.St & U32:
-  Map.of(Sub.pick{v}, s, t)
+def Pick.of(s: S.St, t: U32, v: U32, top: U32) -> S.St & U32:
+  Map.of(Sub.pick{v, top}, s, t)
 
 # Calls
 # -----
