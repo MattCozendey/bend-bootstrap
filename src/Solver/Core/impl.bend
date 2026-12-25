@@ -52,15 +52,24 @@ def St.first(s: S.St) -> S.St & U32:
       S.K.KS(), 0, 1, S.Ref.leaf(24, 4)),
     S.K.TUP(), 1, S.Lab.zero(), S.Lab.unit())
 
+# n, whatever x is. A proof has a variable for x: with a literal alone, two equal stores would be compared
+# place by place
+def Places.of(x: Nat, n: Nat) -> Nat:
+  match x:
+    case 0n:
+      n
+    case 1n+_:
+      n
+
 # the store has 2^rows terms, 2^book heads and 2^names names. The finder of the book is the one that St
 # has while the book is read. Each step makes one term at most, so the steps are the terms that fit
-def St.new(rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
+def St.new(+rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
   S.St{
     Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1),
-    Array.new(S.Weak, 20n, S.Weak{0, 0, 0}), 1, 1, 0, left,
+    Array.new(S.Weak, Places.of(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, left,
     S.World{
-      Array.new(S.Head, 20n, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
-      Array.new(S.Same, 16n, S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
+      Array.new(S.Head, Places.of(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
+      Array.new(S.Same, Places.of(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
       0, 0, 0, False{}}}
 
 def Names.new(+letters: Nat, names: Nat) -> R.Names:
@@ -68,11 +77,11 @@ def Names.new(+letters: Nat, names: Nat) -> R.Names:
     Array.new(R.Letter, letters, R.Letter{0, 0, 0}), Array.new(U32, letters, 0), U32.sub(U32.shln(1, letters), 1), 1, U32.shln(1, letters),
     Array.new(U32, letters, 0), 1, U32.shln(1, names)}
 
-def Core.start(r: Kn.Start, room: U32) -> Core:
+def Core.start(r: Kn.Start, room: U32, rows: Nat) -> Core:
   match r:
     case Kn.Start{r, known}:
       # L.USES places
-      Core{r, Array.new(U32, 18n, 0), room, known, False{}, 0, 0, 0}
+      Core{r, Array.new(U32, Places.of(rows, 18n), 0), room, known, False{}, 0, 0, 0}
 
 def Reader.new(r: S.St & U32, ns: R.Names, names: Nat) -> R.Reader:
   (s, _) = r
@@ -83,7 +92,7 @@ def Core.new(+rows: Nat, +book: Nat, +names: Nat, letters: Nat) -> Core:
   Core.start(
     Kn.Start.new(
       Reader.new(St.first(St.new(rows, book, names, U32.sub(room, 1))), Kn.Names.add(Kn.Known.names(), Names.new(letters, names)), names)),
-    room)
+    room, rows)
 
 # The check of a def
 # ------------------
@@ -260,9 +269,18 @@ def Core.one(c: Core, i: U32) -> Tell:
     case Core{R.Reader{s, ns, _, order, +count, bad}, uses, room, known, whole, steps, most, reads}:
       Core.one.mark(St.mark(s), ns, order, count, bad, uses, room, known, whole, steps, most, reads, U32.sub(U32.sub(count, 1), i))
 
-# the core that a session begins with: it has room for no book
+# the core that a session begins with: it takes no book before the command I
 def Core.first() -> Core:
-  Core.new(4n, 4n, 4n, 4n)
+  Core{
+    R.Reader{
+      S.St{
+        Array.new(S.Row, 0n, S.Row{0, 0, 0, 0, 0}), Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Weak, 0n, S.Weak{0, 0, 0}), 1, 1, 0, 0,
+        S.World{
+          Array.new(S.Head, 0n, S.Head{0, 0}), 0, Array.new(S.Def, 0n, S.Def{0, 0, 0, 0}), Array.new(S.Same, 0n, S.Same{0, 0, 0, 0}),
+          Array.new(U32, 0n, 0), Array.new(U32, 0n, 0), 0, 0, 0, False{}}},
+      R.Names{Array.new(R.Letter, 0n, R.Letter{0, 0, 0}), Array.new(U32, 0n, 0), 0, 0, 0, Array.new(U32, 0n, 0), 0, 0},
+      Nil{}, Array.new(U32, 0n, 0), 0, True{}},
+    Array.new(U32, 0n, 0), 0, Kn.Known{0, 0, 0, 0, 0}, False{}, 0, 0, 0}
 
 def Reply.put(t: Tell, r: List<&2, Word(8n)>) -> Reply:
   match t:

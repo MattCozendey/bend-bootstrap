@@ -194,7 +194,7 @@ def run_next(-ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St
 
 # r is a ∀ to which R runs, or it has the quantity 4
 type FunGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Fun, -R: Bk.Term> is Data:
-  FunGot.no{-w2: Mg.Rows, m2: St.M, d: U32, e: List<&2, U32>, k: Ch.Cod, er: {r == Ch.Fun{St.st(m2), 4, d, e, k} : Ch.Fun}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>}
+  FunGot.no{-w2: Mg.Rows, m2: St.M, d: U32, e: List<&2, U32>, k: Ch.Cod, D: Bk.Term, er: {r == Ch.Fun{St.st(m2), 4, d, e, k} : Ch.Fun}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>, pd: B.Valued<c, w2, d, e, D>}
   FunGot.yes{
     -w2: Mg.Rows, m2: St.M, q: U32, d: U32, e: List<&2, U32>, k: Ch.Cod, D: Bk.Term, K0: Bk.Term, er: {r == Ch.Fun{St.st(m2), q, d, e, k} : Ch.Fun},
     ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>, hq: B.IsQuan(q), pd: B.Valued<c, w2, d, e, D>, pk: B.CodIs(c, w2, k, K0),
@@ -221,15 +221,15 @@ def fun_if(
     case True{} B.Valued{+T, +es, pt, pe, cv, eT}:
       fun_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 17n, kind_is(t, 17, eb), {==}))
     case False{} _:
-      FunGot.no{w, m, S.RFL(), Nil{}, Ch.Cod.at{False{}, S.RFL(), Nil{}}, {==}, ok, Sl.later_refl(w, m)}
+      FunGot.no{w, m, S.RFL(), Nil{}, Ch.Cod.at{False{}, S.RFL(), Nil{}}, Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), valued_tight(c, w, S.RFL(), Bk.Term.Rfl{}, Sl.is_rfl(c, w), {==})}
 
 def fun_next(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: St.Later<w, m, w1, m1>, -r: Ch.Fun, -R: Bk.Term, -R1: Bk.Term, q: St.May<m1, MF.Run<St.Ctx.ds(c), R, R1>>,
   p: FunGot<c, w1, m1, r, R1>
 ) -> FunGot<c, w, m, r, R>:
   match p:
-    case FunGot.no{w2, +m2, d, e, k, er, ok, l2}:
-      FunGot.no{w2, m2, d, e, k, er, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2)}
+    case FunGot.no{w2, +m2, d, e, k, D, er, ok, l2, pd}:
+      FunGot.no{w2, m2, d, e, k, D, er, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), pd}
     case FunGot.yes{w2, +m2, +q0, +d, +e, +k, +D, +K0, er, ok, +l2, hq, pd, pk, so}:
       FunGot.yes{w2, m2, q0, d, e, k, D, K0, er, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), hq, pd, pk,
         run_next(St.Ctx.ds(c), w1, m1, w2, m2, l2, R, R1, Bk.Term.All{Mg.Quan.of(q0), D, K0}, q, so)}
