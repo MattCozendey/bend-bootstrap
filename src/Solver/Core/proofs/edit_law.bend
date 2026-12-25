@@ -159,10 +159,10 @@ def piece_less(+f: Defs(), +ks: R.Names(), +n: R.Name(), x: Sp.Piece<ks, D.Defs.
 
 # Which parts are good after a change: all that was one, or a good rest
 def BookAt(+i: S.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change) -> Defs():
-  D.Instance.fill(Sl.Instance.change(i, c), E.World.change(c, Sl.Instance.open(i), w))
+  D.Instance.fill(Sl.Instance.change(i, c), Fl.Next(i, w, c))
 
 def Good(+i: S.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, p: V.Part) -> Data:
-  Sp.Part.Ok(Sl.Instance.change(i, c), E.World.change(c, Sl.Instance.open(i), w), p)
+  Sp.Part.Ok(Sl.Instance.change(i, c), Fl.Next(i, w, c), p)
 
 # a part of the names ks, that are not the changed one, is good after the change when its defs were before
 def good_after(+i: S.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +ks: R.Names(), hn: {Th.Names.has(ks, Sl.Change.name(c)) == False{} : Bool}, e: Fl.Fits(Sl.Instance.open(i), w), g: Sp.Piece<ks, D.Defs.keep(D.Instance.fill(i, w), ks)>) -> Good(i, w, c, V.Part{ks, V.Marks.of(ks)}):
@@ -219,12 +219,12 @@ def parts_change(ps: List<&2, V.Part>, +i: S.Instance, +w: List<&2, Bk.Term>, +c
 # The compiled instance
 # ---------------------
 
-def tried_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, ok: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(Sl.Instance.change(i, c), E.Tried.change(t, i, c)):
+def tried_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, ok: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(Sl.Instance.change(i, c), E.Tried.change(t, i, Sl.Instance.change(i, c), c)):
   match t ok:
     case V.Tried{+w, parts, _, _} Sp.Tried.Of{+en, ps, _, _}:
       Sp.Tried.Of{Fl.change_fits(i, w, c, en), parts_change(parts, i, w, c, en, ps), Unit{}, Unit{}}
 
-def worlds_change(ts: List<&2, V.Tried>, +i: S.Instance, +c: Sl.Change, ok: Sp.Every(V.Tried, ts, t => Sp.Tried.Ok(i, t))) -> Sp.Every(V.Tried, E.Worlds.change(ts, i, c), t => Sp.Tried.Ok(Sl.Instance.change(i, c), t)):
+def worlds_change(ts: List<&2, V.Tried>, +i: S.Instance, +c: Sl.Change, ok: Sp.Every(V.Tried, ts, t => Sp.Tried.Ok(i, t))) -> Sp.Every(V.Tried, E.Worlds.change(ts, i, Sl.Instance.change(i, c), c), t => Sp.Tried.Ok(Sl.Instance.change(i, c), t)):
   match ts ok:
     case Nil{} _:
       Unit{}
@@ -289,15 +289,23 @@ def names_change(+i: S.Instance, c: Sl.Change) -> {E.Names.change(c, H.Known(Old
     case S.Instance{+ds, open} Sl.Change.drop{+k}:
       {==}
 
+def given_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : List<&2, Bk.Term>}) ->
+  {V.Tried.world(E.Tried.change(t, i, Sl.Instance.change(i, c), c)) == V.World.given(Sl.Instance.open(Sl.Instance.change(i, c)), Old.Instance.book(Sl.Instance.change(i, c))) : List<&2, Bk.Term>}:
+  match t:
+    case V.Tried{+w, _, _, _}:
+      %Equal.sym(List<&2, Bk.Term>, w, V.World.given(Sl.Instance.open(i), Old.Instance.book(i)), eg) :
+        {Fl.Next(i, _, c) == V.World.given(Sl.Instance.open(Sl.Instance.change(i, c)), Old.Instance.book(Sl.Instance.change(i, c))) : List<&2, Bk.Term>}
+      Fl.change_given(i, c)
+
 # Law.Edit: what the edit gives stands for the instance after the change
 def edited(c: V.Compiled, +i: S.Instance, +change: Sl.Change, r: Sp.Represents(c, i)) -> Sp.Represents(E.Edit.solver(c, change), Sl.Instance.change(i, change)):
   match c r:
-    case V.Compiled{+j, +names, _, +t, +more} Sp.Compiled.Of{+ei, +en, _, +tt, +ts}:
+    case V.Compiled{+j, +names, _, +t, +more} Sp.Compiled.Of{+ei, +en, +eg, _, +tt, +ts}:
       +i2 = Sl.Instance.change(i, change)
       %Equal.sym(S.Instance, j, i, ei) : Sp.Represents(E.Edit.with(_, Sl.Instance.change(_, change), E.Names.change(change, names, Sl.Instance.change(_, change)), t, more, change), i2)
       Sp.Compiled.Of{{==},
         (%Equal.sym(Nm.Trie<Bool>, names, H.Known(Old.Instance.book(i)), en) : {E.Names.change(change, _, i2) == H.Known(Old.Instance.book(i2)) : Nm.Trie<Bool>}; names_change(i, change)),
-        {==}, tried_change(t, i, change, tt), worlds_change(more, i, change, ts)}
+        given_change(t, i, change, eg), {==}, tried_change(t, i, change, tt), worlds_change(more, i, change, ts)}
 
 def law_edit() -> Sl.Law.Edit(Sp.solver(), E.Edit.solver):
   c => i => change => r => edited(c, i, change, r)

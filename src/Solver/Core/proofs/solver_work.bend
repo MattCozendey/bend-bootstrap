@@ -13,6 +13,7 @@ import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ./part_piece.bend as Pc
 import ./solver_check.bend as Ck
+import ./solver_grow.bend as G
 import ./solver_run.bend as R
 import ./solver_whole.bend as Wh
 
@@ -185,17 +186,20 @@ def Paid.Ok(+i: S.Instance, x: V.Paid) -> Data:
       Sp.Represents(c, i)
 
 def paid_of(x: V.Worked, -i: S.Instance, -names: Nm.Trie<Bool>, -whole: Bool, -more: List<&2, V.Tried>, -fuel: U32, en: {names == Marked(i) : Nm.Trie<Bool>}, ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool},
-  ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), h: Worked.Ok(i, x)) -> Paid.Ok(i, V.Paid.of(x, i, names, whole, more, fuel)):
+  eg: {V.Tried.world(G.Worked.t(x)) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : World()}, ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), h: Worked.Ok(i, x)) -> Paid.Ok(i, V.Paid.of(x, i, names, whole, more, fuel)):
   match x:
     case V.Worked{n, t}:
-      Sp.Compiled.Of{{==}, en, ew, h, ts}
+      Sp.Compiled.Of{{==}, en, eg, ew, h, ts}
 
 # all work keeps what the compiled instance holds
 def keeps(c: V.Compiled, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, +i: S.Instance, h: Sp.Represents(c, i)) -> Paid.Ok(i, V.Compiled.work(c, fuel, qs, again)):
   match c h:
-    case V.Compiled{+j, +names, whole, +t, more} Sp.Compiled.Of{ei, +en, ew, tt, ts}:
+    case V.Compiled{+j, +names, whole, +t, more} Sp.Compiled.Of{ei, +en, eg, ew, tt, ts}:
       %Equal.sym(S.Instance, j, i, ei) : Paid.Ok(i, V.Paid.of(V.Work.all(U32.to_nat(fuel), t, _, names, qs, again), _, names, whole, more, fuel))
-      paid_of(V.Work.all(U32.to_nat(fuel), t, i, names, qs, again), i, names, whole, more, fuel, en, ew, ts, all(U32.to_nat(fuel), t, i, names, qs, again, en, tt))
+      paid_of(V.Work.all(U32.to_nat(fuel), t, i, names, qs, again), i, names, whole, more, fuel, en, ew,
+        Equal.trans(World(), V.Tried.world(G.Worked.t(V.Work.all(U32.to_nat(fuel), t, i, names, qs, again))), V.Tried.world(t), V.World.given(Sl.Instance.open(i), Old.Instance.book(i)),
+          G.Grows.world(t, G.Worked.t(V.Work.all(U32.to_nat(fuel), t, i, names, qs, again)), G.all(U32.to_nat(fuel), t, i, names, qs, again)), eg),
+        ts, all(U32.to_nat(fuel), t, i, names, qs, again, en, tt))
 
 def given_length(open: Names(), +ds: List<&2, Bk.Def>) -> {List.length(&2, Bk.Term, V.World.given(open, ds)) == List.length(&2, List<&2, Word(8n)>, open) : Nat}:
   match open:
@@ -209,6 +213,11 @@ def tried_new(i: S.Instance) -> Sp.Tried.Ok(i, V.Instance.tried(i)):
     case S.Instance{+ds, open}:
       Sp.Tried.Of{given_length(open, ds), Unit{}, Unit{}, Unit{}}
 
+def given_world(i: S.Instance) -> {V.Tried.world(V.Instance.tried(i)) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : World()}:
+  match i:
+    case S.Instance{_, _}:
+      {==}
+
 # a new compiled instance
 def compiled(+i: S.Instance) -> Sp.Represents(V.Compiled.of(i), i):
-  Sp.Compiled.Of{{==}, {==}, {==}, tried_new(i), Unit{}}
+  Sp.Compiled.Of{{==}, {==}, given_world(i), {==}, tried_new(i), Unit{}}

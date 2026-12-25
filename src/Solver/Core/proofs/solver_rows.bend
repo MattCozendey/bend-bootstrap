@@ -113,12 +113,12 @@ def Page.of(+p: V.Paid, +batch: List<&2, S.Question>, +next: Nat, +limits: Contr
 
 # R holds of each page of a session of the instance, when it holds of what the work gives
 def page_is(s: V.Session, +i: S.Instance, +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, h: Sp.Serves(s, i, batch, implied), +fuel: U32, +limits: Contract.Limits, -R: P.Solved() -> Type,
-  go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> @s2: V.Session -> @done: Bool -> Next<batch, P.Paid.c(Work(c, fuel, batch, again)), s2> ->
+  go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> Next<batch, c, s> -> @s2: V.Session -> @done: Bool -> Next<batch, P.Paid.c(Work(c, fuel, batch, again)), s2> ->
     R(Contract.Solved{Page.of(Work(c, fuel, batch, again), batch, next, limits), s2, P.Paid.fuel(Work(c, fuel, batch, again)), done})) -> R(V.Solver.page(s, fuel, limits)):
   match s h:
-    case V.Session{+c, +asked, +left, +next, +again} Sp.Serves.Of{r, eb, +el}:
+    case V.Session{+c, +asked, +left, +next, +again} Sp.Serves.Of{r, +eb, +el}:
       %Equal.sym(P.Solved(), V.Solver.page(V.Session{c, asked, left, next, again}, fuel, limits), P.After(Work(c, fuel, asked, again), asked, left, next, again, limits), P.paged(c, asked, left, next, again, fuel, limits)) : R(_)
       %Equal.sym(List<&2, S.Question>, left, S.Questions.drop(next, asked), el) : R(P.After(Work(c, fuel, asked, again), asked, _, next, again, limits))
       %Equal.sym(List<&2, S.Question>, asked, batch, eb) : R(P.After(Work(c, fuel, _, again), _, S.Questions.drop(next, _), next, again, limits))
       session_of(S.Questions.drop(P.Limits.m(limits), S.Questions.drop(next, batch)), P.Paid.c(Work(c, fuel, batch, again)), batch, Nat.add(next, P.Limits.m(limits)), again,
-        Page.of(Work(c, fuel, batch, again), batch, next, limits), P.Paid.fuel(Work(c, fuel, batch, again)), R, go(c, again, next, r))
+        Page.of(Work(c, fuel, batch, again), batch, next, limits), P.Paid.fuel(Work(c, fuel, batch, again)), R, go(c, again, next, r, Next{Equal.cong(List<&2, S.Question>, V.Compiled & List<&2, S.Question>, b => Tuple{c, b}, asked, batch, eb)}))

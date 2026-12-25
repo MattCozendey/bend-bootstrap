@@ -1,6 +1,7 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
+import ../../Eval/impl.bend as Ev
 import ../../Compiler/Names/impl.bend as Nm
 import ../impl.bend as S
 import ../spec.bend as D
@@ -163,27 +164,27 @@ def World.drop(open: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>, +n:
     case _ _:
       Nil{}
 
-# a def that is a hole after the change has its own body there
-def World.change(change: Sl.Change, open: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>) -> List<&2, Bk.Term>:
+# ds: the defs after the change. A new hole has the body that they give it
+def World.change(change: Sl.Change, open: List<&2, List<&2, Word(8n)>>, world: List<&2, Bk.Term>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Term>:
   match change:
-    case Sl.Change.put{Bk.Def{+n, _, v, _}, True{}}:
-      List.append(&2, Bk.Term, World.drop(open, world, n), [v])
+    case Sl.Change.put{Bk.Def{+n, _, _, _}, True{}}:
+      List.append(&2, Bk.Term, World.drop(open, world, n), [V.Given.body(Ev.Book.get(ds, n))])
     case Sl.Change.put{Bk.Def{+n, _, _, _}, False{}}:
       World.drop(open, world, n)
     case Sl.Change.drop{+n}:
       World.drop(open, world, n)
 
-def Tried.change(t: V.Tried, +i: S.Instance, +change: Sl.Change) -> V.Tried:
+def Tried.change(t: V.Tried, +i: S.Instance, +j: S.Instance, +change: Sl.Change) -> V.Tried:
   match t:
     case V.Tried{+world, parts, _, _}:
-      V.Tried{World.change(change, Sl.Instance.open(i), world), Parts.change(parts, D.Instance.fill(i, world), Sl.Change.name(change)), Nil{}, Nil{}}
+      V.Tried{World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j)), Parts.change(parts, D.Instance.fill(i, world), Sl.Change.name(change)), Nil{}, Nil{}}
 
-def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +change: Sl.Change) -> List<&2, V.Tried>:
+def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +j: S.Instance, +change: Sl.Change) -> List<&2, V.Tried>:
   match ts:
     case Nil{}:
       Nil{}
     case Con{t, rest}:
-      Con{Tried.change(t, i, change), Worlds.change(rest, i, change)}
+      Con{Tried.change(t, i, j, change), Worlds.change(rest, i, j, change)}
 
 # The names
 # ---------
@@ -207,7 +208,7 @@ def Names.change(change: Sl.Change, +names: Nm.Trie<Bool>, +j: S.Instance) -> Nm
 # --------
 
 def Edit.with(+i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
-  V.Compiled{j, names, V.Names.marked(Sl.Instance.open(j), names), Tried.change(t, i, change), Worlds.change(more, i, change)}
+  V.Compiled{j, names, V.Names.marked(Sl.Instance.open(j), names), Tried.change(t, i, j, change), Worlds.change(more, i, j, change)}
 
 def Edit.of(c: V.Compiled, +change: Sl.Change) -> V.Compiled:
   match c:
