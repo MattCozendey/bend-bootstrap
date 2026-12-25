@@ -694,10 +694,11 @@ The files have the exact statements. "In a clone" means proven there and not mer
 | `Law.Meets` | `src/Solver/Core/solver_laws.bend` | The Solver Contract: each verdict of the solver is true. | **proven**, in the book of the verdict (`proven` of `proofs/solver_main.bend`, 2026-12-25) |
 | `Law.Answers`, `Law.Reads`, `Law.Bodies`, `Law.Once` | same file | "What is left, in PR #21" (section 1). | as `Law.Meets` |
 | `Law.Edit` | same file | A change of a def or of a hole gives the changed book. | as `Law.Meets` |
-| `Law.Hints` | same file | "What is left, in PR #21". | open; proven in a clone: each hint of a failed part is true |
+| `Law.Hints` | same file | An `unknown` has a hint, and each hint is true. No law says how good a hint is, or that a goal can be proven; "gave up" says only that the core stopped at that def. | as `Law.Meets` |
 | `Law.Checks` | same file | With no hole: one unit of fuel for each def that the question rests on, and 2048 more, on each of three pages, brings the answer. | as `Law.Meets` |
-| `Law.Costs`, `Law.Adds` | same file | "What is left, in PR #21". Both got stronger words, since a useless solver met the old ones. No law says that a new session goes on with a search that another one paid in part. | in a clone, not seen by the kernel yet |
-| `Law.Keeps` | same file | A `found` is kept after changes of defs that it does not rest on. | as `Law.Meets` |
+| `Law.Costs`, `Law.Adds` | same file | The page says the exact price of what comes next; fuel in two parts leaves the news that the same fuel leaves at once. Both got stronger words, since a useless solver met the old ones. | as `Law.Meets` |
+| `Law.Takes` | same file | A new session goes on with a search that another one paid in part. Not covered: a change of the book in between, other questions, a first page that is too small, two sessions at once. | as `Law.Meets` |
+| `Law.Keeps` | same file | A `found` is kept after changes of defs that it does not rest on, and that the question does not name. | as `Law.Meets` |
 | `Law.Keeps`, `Law.Reads` of the shared store | `src/Solver/Store/spec.bend` | Opening or editing a book gives that book, and each book that was open before stays as it was. An answer is true in each book that agrees on what the answer read. | stated; for item 5. To add, with the exact text for the owner to approve first: up to one renaming (1.7) |
 | **Our solver must answer on ownership** (not written; with item 8) | Bend2 | When a def is well typed, uses its array once, and has enough fuel for its size, the answer is `found`. A law of our solver alone: the Solver Contract does not change, and there `unknown` stays allowed. | not written |
 
