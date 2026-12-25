@@ -236,3 +236,179 @@ def unfold(
 ) -> J.Stepped<c, w, m, T0, E.Unfold.of(E.Def.body(St.st(m), k), t0, h, xs)>:
   %Es.ask_body(St.st(m), k) : J.Stepped<c, w, m, T0, E.Unfold.of(_, t0, h, xs)>
   unfold_got(c, w, m, hc, T0, t0, h, xs, k, n, en, XS, he, Es.Def.ask(St.st(m), k, 1, True{}), Es.viewed(c, w, m, ok, k, 1, True{}, hk))
+
+# The kinds of heads
+# ------------------
+
+# the head comes to G, the number g
+def moved(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t0: U32, +g: U32, +xs: E.Args, -T0: Bk.Term, -h: U32, +H: Bk.Term, +G: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
+  pg: St.Is(c, w, g, G), tg: Sl.Tight(G), r: J.Runs(c, H, G)
+) -> J.Stepped<c, w, m, T0, E.Job.at{St.st(m), t0, g, xs}>:
+  match he:
+    case J.Here{p0, ph, th, px, q}:
+      J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.at{t0, g, xs, G, XS, {==},
+        J.Here{p0, pg, tg, px, J.may_run(c, m, T0, Sp.Calls(XS, H), Sp.Calls(XS, G), q, St.May.yes{J.run_calls(St.Ctx.ds(c), XS, H, G, r)})}}}
+
+# the same with a term that was just made
+def moved_ran(
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, +t0: U32, +xs: E.Args, -T0: Bk.Term, -h: U32, +H: Bk.Term, +Z: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
+  -r: S.St & U32, s: J.Gives(c, w, m, Z, r), g: St.May<m, J.Runs(c, H, Z)>
+) -> J.Stepped<c, w, m, T0, E.At.let.of(r, t0, xs)>:
+  match he s:
+    case J.Here{p0, ph, th, px, q} St.Ran{w2, +m2, +t, +T, e, ok, +la, pt, ol, p, qt}:
+      %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Stepped<c, w, m, T0, E.At.let.of(_, t0, xs)>
+      J.Stepped{w2, m2, ok, la, J.Jobs.at{t0, t, xs, T, XS, {==},
+        J.Here{Sl.is_later(c, w, m, w2, m2, la, t0, T0, p0), pt, p, Sp.args_later(c, w, m, w2, m2, la, True{}, xs, XS, px),
+          J.may_run(c, m2, T0, Sp.Calls(XS, H), Sp.Calls(XS, T), Sl.may_later(w, m, w2, m2, J.Runs(c, T0, Sp.Calls(XS, H)), la, q),
+            J.may_calls(c, m2, XS, H, T, J.may_both(m2, J.Runs(c, H, Z), {T == Z : Bk.Term}, J.Runs(c, H, T), Sl.may_later(w, m, w2, m2, J.Runs(c, H, Z), la, g), qt,
+              a => b => (%Equal.sym(Bk.Term, T, Z, b) : J.Runs(c, H, _); a))))}}}
+
+def no_args(-c: St.Ctx, -w: Mg.Rows, -xs: E.Args, -XS: List<&2, Sp.Call>, p: Sp.Args.Is(c, w, xs, XS), h: {E.Args.are_none(xs) == True{} : Bool}) -> {XS == Nil{} : List<&2, Sp.Call>}:
+  match p:
+    case Sp.Args.nil{e, eq}:
+      eq
+    case Sp.Args.arg{q, x, rest, X, more, e, px, tx, hq, p, eq}:
+      Kt.ft({XS == Nil{} : List<&2, Sp.Call>}, Equal.sym(Bool, False{}, True{}, (%e : {E.Args.are_none(_) == True{} : Bool}; h)))
+
+def at_tree(
+  -c: St.Ctx, -w: Mg.Rows, b: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
+  eb: {E.Args.are_none(xs) == b : Bool}
+) -> J.Stepped<c, w, m, T0, E.At.tree(b, St.st(m), t0, h, xs)>:
+  match b he:
+    case True{} J.Here{p0, ph, th, px, q}:
+      end_of(c, w, m, hc, t0, T0, (St.st(m), h), p0,
+        J.got(c, w, m, T0, H, (St.st(m), h), (%no_args(c, w, xs, XS, px, eb) : St.May<m, J.Runs(c, T0, Sp.Calls(_, H))>; q), J.gives(c, w, m, ok, hc, h, H, ph, th)))
+    case False{} J.Here{+p0, +ph, +th, +px, +q}:
+      J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.tree{t0, h, xs, h, Nil{}, xs, H, XS, H, Nil{}, XS, {==}, J.Here{p0, ph, th, px, q},
+        J.Walk{ph, Unit{}, covers_tight(H, th), St.May.yes{(%Equal.sym(Bk.Term, Ev.Term.subst(H, Nil{}, 0n), H, Rn.tight_subst(H, Nil{}, th)) : J.Runs(c, Sp.Calls(XS, H), Sp.Calls(XS, _)); Rn.same(St.Ctx.ds(c), Sp.Calls(XS, H)))}}, px}}
+
+def here_tight(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32, -xs: E.Args, -H: Bk.Term, -XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>) -> Sl.Tight(H):
+  match he:
+    case J.Here{p0, ph, th, px, q}:
+      th
+
+def name_of(H: Bk.Term) -> Mg.Name:
+  match H:
+    case Bk.Term.Ref{k}:
+      k
+    case _:
+      Nil{}
+
+def at_ref(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
+  lk: {Mg.Leaf.ok(St.Ctx.N(c), 3n, h) == True{} : Bool}, +eH: {H == Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(h))} : Bk.Term}
+) -> J.Stepped<c, w, m, T0, E.Unfold.of(E.Def.body(St.st(m), S.Ref.at(h)), t0, h, xs)>:
+  +n = name_of(H)
+  +en: {n == Mg.Names.get(St.Ctx.N(c), S.Ref.at(h)) : Mg.Name} = Equal.cong(Bk.Term, Mg.Name, x => name_of(x), H, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(h))}, eH)
+  unfold(c, w, m, ok, hc, T0, t0, h, xs, S.Ref.at(h), n, en, XS,
+    Kt.and.r(S.Ref.is_closed(h), Mg.Names.has(St.Ctx.N(c), S.Ref.at(h)), Kt.and.r(Bool.not(Mg.Ref.is_new(h)), Bool.and(S.Ref.is_closed(h), Mg.Names.has(St.Ctx.N(c), S.Ref.at(h))), lk)),
+    (%Equal.trans(Bk.Term, H, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(h))}, Bk.Term.Ref{n}, eH, Equal.cong(Mg.Name, Bk.Term, x => Bk.Term.Ref{x}, Mg.Names.get(St.Ctx.N(c), S.Ref.at(h)), n, Equal.sym(Mg.Name, n, Mg.Names.get(St.Ctx.N(c), S.Ref.at(h)), en))) : J.Here<c, w, m, T0, t0, h, xs, _, XS>; he))
+
+def at_kind(
+  -c: St.Ctx, -w: Mg.Rows, k: Nat, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
+  v: Mg.Viewed(St.Ctx.N(c), w, h, Mg.Form(k), k, H)
+) -> J.Stepped<c, w, m, T0, E.At.kind(k, St.st(m), t0, h, xs)>:
+  match k:
+    case 0n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 1n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 2n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 3n:
+      Mg.View0{lk, eq} = v
+      at_ref(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he, lk, eq)
+    case 4n:
+      Mg.View1b{+mm, +a, +b, +cc, +A, r, pa, o1, +eq} = v
+      %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, h, mm, a, b, cc, H, r)) : J.Stepped<c, w, m, T0, E.At.flt(_, t0, xs)>
+      moved(c, w, m, ok, t0, b, xs, T0, h, H, A, XS, he, pa, (%eq : Sl.Tight(_); here_tight(c, w, m, T0, t0, h, xs, H, XS, he)), J.run_eq(St.Ctx.ds(c), H, A, eq))
+    case 5n:
+      Mg.View2{+mm, +a, +b, +cc, +A, +B, r, pa, pb, o1, +eq} = v
+      %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, h, mm, a, b, cc, H, r)) : J.Stepped<c, w, m, T0, E.At.ann(_, t0, xs)>
+      moved(c, w, m, ok, t0, a, xs, T0, h, H, A, XS, he, pa, tight_l(Mg.Term.loose(A), Mg.Term.loose(B), (%eq : Sl.Tight(_); here_tight(c, w, m, T0, t0, h, xs, H, XS, he))), (%Equal.sym(Bk.Term, H, Bk.Term.Ann{A, B}, eq) : J.Runs(c, _, A); Rn.unann(St.Ctx.ds(c), A, B)))
+    case 6n:
+      Mg.View2{+mm, +a, +b, +cc, +A, +B, r, pa, pb, o1, +eq} = v
+      %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, h, mm, a, b, cc, H, r)) : J.Stepped<c, w, m, T0, E.At.let(_, t0, xs)>
+      +tt: Sl.Tight(Bk.Term.Let{Mg.Quan.of(mm), A, B}) = (%eq : Sl.Tight(_); here_tight(c, w, m, T0, t0, h, xs, H, XS, he))
+      moved_ran(c, w, m, t0, xs, T0, h, H, Ev.Term.inst(B, A), XS, he, E.Inst.of(St.st(m), b, [a]),
+        Su.inst(c, w, m, ok, hc, b, [a], B, Con{A, Nil{}}, pb, Su.Both{Su.Both{pa, tight_l(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 1n), tt)}, Unit{}}, one_less(Mg.Term.loose(B), tight_r(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 1n), tt))),
+        St.May.yes{(%Equal.sym(Bk.Term, H, Bk.Term.Let{Mg.Quan.of(mm), A, B}, eq) : J.Runs(c, _, Ev.Term.inst(B, A)); Rn.unlet(St.Ctx.ds(c), Mg.Quan.of(mm), A, B))})
+    case 7n:
+      Mg.View3{+mm, +a, +b, +cc, +A, +B, +D, r, pa, pb, pd, +eq} = v
+      %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, h, mm, a, b, cc, H, r)) : J.Stepped<c, w, m, T0, E.At.rwt(_, t0, h, xs)>
+      J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.rwt{t0, h, xs, a, b, cc, A, B, D, XS, {==}, (%eq : J.Here<c, w, m, T0, t0, h, xs, _, XS>; he), pa, pb, pd}}
+    case 8n:
+      Mg.View2{+mm, +a, +b, +cc, +A, +B, r, pa, pb, o1, +eq} = v
+      %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, h, mm, a, b, cc, H, r)) : J.Stepped<c, w, m, T0, E.At.min(_, t0, h, xs)>
+      J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.min{t0, h, xs, a, b, A, B, XS, {==}, (%eq : J.Here<c, w, m, T0, t0, h, xs, _, XS>; he), pa, pb}}
+    case 9n:
+      at_tree(c, w, E.Args.are_none(xs), m, ok, hc, T0, t0, h, xs, H, XS, he, {==})
+    case 10n:
+      at_tree(c, w, E.Args.are_none(xs), m, ok, hc, T0, t0, h, xs, H, XS, he, {==})
+    case 11n:
+      at_tree(c, w, E.Args.are_none(xs), m, ok, hc, T0, t0, h, xs, H, XS, he, {==})
+    case 12n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 13n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 14n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 15n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 16n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 17n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 18n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 19n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 20n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 21n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 22n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 23n:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+    case 24n+_:
+      end_here(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he)
+
+def at_spine(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, -Z: Bk.Term, -r: E.Spine, p0: St.Is(c, w, t0, T0), q: St.May<m, J.Runs(c, T0, Z)>, o: Sp.Opened<c, w, m, True{}, r, Z>
+) -> J.Stepped<c, w, m, T0, E.At.spine(r, t0)>:
+  match o:
+    case Sp.Opened{+h, +xs, +call, +H, +XS, e, ec, +ph, th, px, eq}:
+      %Equal.sym(E.Spine, r, E.Spine{St.st(m), h, xs, call}, e) : J.Stepped<c, w, m, T0, E.At.spine(_, t0)>
+      at_kind(c, w, Mg.Knd(h), m, ok, hc, T0, t0, h, xs, H, XS, J.Here{p0, ph, th, px, (%Equal.sym(Bk.Term, Sp.Calls(XS, H), Z, eq) : St.May<m, J.Runs(c, T0, _)>; q)}, Mg.Is.view.at(St.Ctx.N(c), w, h, H, ph))
+
+# no step is left
+def over(-c: St.Ctx, -w: Mg.Rows, m: St.M, ok: St.Ok<c, w, m>, -T0: Bk.Term, e: {U32.is_zero(St.M.left(m)) == True{} : Bool}) -> J.Stepped<c, w, m, T0, E.Job.done{St.st(m), S.RFL()}>:
+  +m = m
+  J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.done{S.RFL(), Bk.Term.Rfl{}, {==}, Sl.is_rfl(c, w), {==}, St.May.dead{e}}}
+
+def at_if(
+  -c: St.Ctx, -w: Mg.Rows, b: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, o: Sl.Over<m, b>
+) -> J.Stepped<c, w, m, T0, E.At.if(b, St.st(m), t0, h, xs)>:
+  match b he o:
+    case True{} _ Sl.Over.yes{e}:
+      over(c, w, m, ok, T0, e)
+    case True{} _ Sl.Over.no{e}:
+      Kt.ft(J.Stepped<c, w, m, T0, E.Job.done{St.st(m), S.RFL()}>, e)
+    case False{} J.Here{p0, ph, th, px, q} _:
+      at_spine(c, w, m, ok, hc, T0, t0, Sp.Calls(XS, H), E.Spine.open(S.Steps.of(h), E.Spine.of(St.st(m), h, xs)), p0, q, Sp.spine_open(S.Steps.of(h), c, w, m, ok, True{}, h, xs, H, XS, ph, th, px))
+
+def at_ticked(
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, -r: S.St & Bool, s: Sl.Ticked<c, w, m, r>
+) -> J.Stepped<c, w, m, T0, E.At.tick(r, t0, h, xs)>:
+  match s:
+    case Sl.Ticked{+m2, +b, e, ok, +la, o}:
+      %Equal.sym(S.St & Bool, r, (St.st(m2), b), e) : J.Stepped<c, w, m, T0, E.At.tick(_, t0, h, xs)>
+      J.stepped_later(c, w, m, w, m2, T0, E.At.if(b, St.st(m2), t0, h, xs), la, at_if(c, w, b, m2, ok, hc, T0, t0, h, xs, H, XS, J.here_later(c, w, m, w, m2, T0, t0, h, xs, H, XS, la, he), o))
+
+# the machine stands at h
+def at_step(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>
+) -> J.Stepped<c, w, m, T0, E.At.tick(S.St.tick(St.st(m)), t0, h, xs)>:
+  at_ticked(c, w, m, hc, T0, t0, h, xs, H, XS, he, S.St.tick(St.st(m)), Sl.tick(c, w, m, ok))
