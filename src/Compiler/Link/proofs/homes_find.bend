@@ -268,3 +268,41 @@ def upto(ds: List<&2, Nt.Fun>, +r: Hm.Ss()) -> Upto(ds, Hm.Funs(ds, r), 0n):
       Unit{}
     case Con{+d, +rest}:
       ({==}, upto.con(rest, Sl.Slot.fun{d}, Hm.Funs(rest, r), 0n, upto(rest, r)))
+
+# Non-empty slots in homes
+# ------------------------
+
+def Non_empty(hs: List<&2, Home>) -> Bool:
+  match hs:
+    case Nil{}:
+      True{}
+    case Con{Home{_, ts}, rest}:
+      Hm.Non_empty(ts) && Non_empty(rest)
+
+def non_empty.homes(ps: List<&2, Nt.Part>) -> {Non_empty(Homes(ps)) == True{} : Bool}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Nt.Part{_, +fs}, +rest}:
+      K.and.i(Hm.Non_empty(Hm.Funs(fs, Nil{})), Non_empty(Homes(rest)), Hm.non_empty.funs(fs, Nil{}, {==}), non_empty.homes(rest))
+
+def non_empty.all(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>) -> {Non_empty(All(rs, ss, ps)) == True{} : Bool}:
+  K.and.i(Hm.Non_empty(Hm.Funs(List.append(&2, Nt.Fun, rs, ss), Hm.Exports())), Non_empty(Homes(ps)),
+    Hm.non_empty.funs(List.append(&2, Nt.Fun, rs, ss), Hm.Exports(), {==}), non_empty.homes(ps))
+
+def non_empty.find.if(b: Bool, +ts: Hm.Ss(), +us: Hm.Ss(), -l: Maybe<&2, Hm.Ss()>, ht: {Hm.Non_empty(ts) == True{} : Bool}, e: {Find.if(b, ts, u => l) == Some{us} : Maybe<&2, Hm.Ss()>},
+  ih: {l == Some{us} : Maybe<&2, Hm.Ss()>} -> {Hm.Non_empty(us) == True{} : Bool}) -> {Hm.Non_empty(us) == True{} : Bool}:
+  match b:
+    case True{}:
+      %K.some.inj(Hm.Ss(), ts, us, e) : {Hm.Non_empty(_) == True{} : Bool}
+      ht
+    case False{}:
+      ih(e)
+
+def non_empty.find(hs: List<&2, Home>, +h: Nt.Home, +us: Hm.Ss(), +hne: {Non_empty(hs) == True{} : Bool}, e: {Find(hs, h) == Some{us} : Maybe<&2, Hm.Ss()>}) -> {Hm.Non_empty(us) == True{} : Bool}:
+  match hs:
+    case Nil{}:
+      K.none.some(Hm.Ss(), {Hm.Non_empty(us) == True{} : Bool}, us, e)
+    case Con{Home{+i, +ts}, +rest}:
+      non_empty.find.if(Nb.Home.is_eq(h, i), ts, us, Find(rest, h), K.and.l(Hm.Non_empty(ts), Non_empty(rest), hne), e,
+        x => non_empty.find(rest, h, us, K.and.r(Hm.Non_empty(ts), Non_empty(rest), hne), x))

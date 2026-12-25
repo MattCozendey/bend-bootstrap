@@ -6,15 +6,15 @@
 # (Of).
 
 import Base
-import ../../../Wasm/impl.bend as Wm
 import ../../Native/impl.bend as Nt
 import ../../Runtime/impl.bend as Rt
+import ../../Module/impl.bend as Md
 import ../../shared/wasm/kit.bend as K
-import ../../shared/wasm/module.bend as M
+import ../../shared/wasm/num.bend as N
 import ../spec.bend as Ls
 import ./slots.bend as Sl
 import ./fine.bend as Fi
-import ./subset.bend as Su
+import ./laid_bytes.bend as Lb
 import ./world_of.bend as Wo
 
 def Bs() -> Data:
@@ -26,10 +26,20 @@ def Funs(c: Ls.Source) -> List<&2, Nt.Fun>:
     case Ls.Source{rs, ss, ps}:
       Nt.Parts.funs(Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps})
 
-# w is the module of a linked program with the functions of c, and with the labels of their
+# w is the ELF64 binary of the linked program l, within the ELF loader bounds
+def Laid(l: Sl.Linked, w: Bs()) -> Data:
+  match l:
+    case Sl.Linked{+ss, +n, _, _, _, +ns}:
+      +size = List.length(&2, Word(8n), Lb.Slots.bytes(ss, n, Nil{}))
+      +code = Lb.Slots.bytes(ss, n, Md.Names.section(ns))
+      K.P2({w == Md.Module.code(List.length(&2, Sl.Slot, ss), size, code) : Bs()},
+        K.P2({N.fits(39n, Nat.add(2048n, size)) == True{} : Bool},
+             {N.fits(64n, Nat.add(2048n, List.length(&2, Word(8n), code))) == True{} : Bool}))
+
+# w is the ELF64 binary of a linked program with the functions of c, and with the labels of their
 # code: what the linker guarantees of the module of c
 def Of(-c: Ls.Source, -w: Bs()) -> Data:
-  Sigma<&2, &2, Sl.Linked, l => K.P2(Sl.Good(l, Funs(c)), K.P2(Wo.Labs(Funs(c), Wo.Nums(l)), {w == M.Mod.bytes(Sl.Linked.mod(l)) : Bs()}))>
+  Sigma<&2, &2, Sl.Linked, l => K.P2(Sl.Good(l, Funs(c)), K.P2(Wo.Labs(Funs(c), Wo.Nums(l)), Laid(l, w)))>
 
 def valid(c: Ls.Source, +ds: List<&2, Nat>, h: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}) -> Fi.Valid(Funs(c), ds):
   match c:
@@ -44,19 +54,3 @@ def valid(c: Ls.Source, +ds: List<&2, Nat>, h: {Nt.Program.is_valid(Ls.Source.pr
       +h2 = K.and.l(b1 && b2 && b3, b4, h1)
       +h3 = K.and.l(b1 && b2, b3, h2)
       (K.and.r(b1 && b2 && b3, b4, h1), (K.and.r(b1, b2, h3), K.and.r(b1 && b2, b3, h2)))
-
-# In the subset
-# -------------
-
-def session.inside(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
-  Su.Inside(Wm.Wasm.run_session(f, w, i, as, e)):
-  (+m, p) = l
-  (g, q) = p
-  (_, e0) = q
-  %Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(m)), e0) : Su.Inside(Wm.Wasm.run_session(f, _, i, as, e))
-  Su.linked(m, Funs(c), ds, g, valid(c, ds, h), f, i, as, e)
-
-# a_session_is_in_the_subset
-def session(+c: Ls.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.is_valid(Ls.Source.program(c), ds) == True{} : Bool}, l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
-  {Wm.Wasm.run_session(f, w, i, as, e) != Wm.Wasm.SessionOutcome.unsupported{} : Wm.Wasm.SessionOutcome}:
-  Su.inside(Wm.Wasm.run_session(f, w, i, as, e), session.inside(c, ds, w, h, l, f, i, as, e))

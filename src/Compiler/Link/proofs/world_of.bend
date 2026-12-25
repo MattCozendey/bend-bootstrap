@@ -9,6 +9,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/memory.bend as Mm
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
+import ../../Object/impl.bend as Ob
 import ../../Module/proof.bend as Mp
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/num.bend as N
@@ -32,6 +33,8 @@ import ./world.bend as Wl
 import ./host.bend as Ho
 import ./subset.bend as Su
 import ./arity.bend as Ar
+import ./locals.bend as Lc
+import ./x86_emit.bend as Xe
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -71,20 +74,30 @@ def number(f: Nt.Fn, +n: Nu.Nums, +h: {N.fits(27n, Sl.Num(n, f)) == True{} : Boo
 # Functions
 # ---------
 
-# 32 bits hold the size of each function
-def size(ss: Ho.Ss(), i: Nat, +s: Sl.Slot, +n: Nu.Nums, +e: {Sl.At(ss, i) == Some{s} : Maybe<&2, Sl.Slot>}, +h: {N.fits(32n, F.len(F.Fns.bytes(Sl.Slots.fns(ss, n), Nil{}))) == True{} : Bool}) -> {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(Sl.Slot.body(s), n), Nil{}))) == True{} : Bool}:
+# each slot satisfies Ob.Depth.ps < 2^31
+def ps_ok.eq(b: Em.Body) -> {Sl.Body.ps_ok(b) == U32.is_lt(Ob.Depth.ps(Ob.Code.depth(Bo.Body.xs(b), Ob.Depth{0, 0, 0})), 2147483648) : Bool}:
+  match b:
+    case Em.Body{_, _, _}:
+      {==}
+
+def ps.at(ss: Ho.Ss(), i: Nat, +s: Sl.Slot, +e: {Sl.At(ss, i) == Some{s} : Maybe<&2, Sl.Slot>}, +h: {Sl.Ps.ok(ss) == True{} : Bool}) ->
+  {U32.is_lt(Ob.Depth.ps(Ob.Code.depth(Bo.Body.xs(Sl.Slot.body(s)), Ob.Depth{0, 0, 0})), 2147483648) == True{} : Bool}:
   match ss i:
     case Nil{} _:
-      K.none.some(Sl.Slot, {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(Sl.Slot.body(s), n), Nil{}))) == True{} : Bool}, s, e)
+      K.none.some(Sl.Slot, {U32.is_lt(Ob.Depth.ps(Ob.Code.depth(Bo.Body.xs(Sl.Slot.body(s)), Ob.Depth{0, 0, 0})), 2147483648) == True{} : Bool}, s, e)
     case Con{+t, +rest} 0n:
-      +f = Lo.Low.fn(Sl.Slot.body(t), n)
-      +fs = Sl.Slots.fns(rest, n)
-      %K.some.inj(Sl.Slot, t, s, e) : {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(Sl.Slot.body(_), n), Nil{}))) == True{} : Bool}
-      K.p2.fst({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs, Nil{}))) == True{} : Bool}, Va.size.one(f, fs, h))
+      %K.some.inj(Sl.Slot, t, s, e) : {U32.is_lt(Ob.Depth.ps(Ob.Code.depth(Bo.Body.xs(Sl.Slot.body(_)), Ob.Depth{0, 0, 0})), 2147483648) == True{} : Bool}
+      %ps_ok.eq(Sl.Slot.body(t)) : {_ == True{} : Bool}
+      K.and.l(Sl.Body.ps_ok(Sl.Slot.body(t)), Sl.Ps.ok(rest), h)
     case Con{+t, +rest} 1n+j:
-      +f = Lo.Low.fn(Sl.Slot.body(t), n)
-      +fs = Sl.Slots.fns(rest, n)
-      size(rest, j, s, n, e, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs, Nil{}))) == True{} : Bool}, Va.size.one(f, fs, h)))
+      ps.at(rest, j, s, e, K.and.r(Sl.Body.ps_ok(Sl.Slot.body(t)), Sl.Ps.ok(rest), h))
+
+def few.ps(+c: Nt.Ins, +n: Nat, +ty: U32, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +h: Bo.Here(cn, ns, fs, w), +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool},
+  +s: {U32.is_lt(Ob.Depth.ps(Ob.Code.depth(Bo.Body.xs(Em.Fun.body(Em.Ins.seen(c, U32.from_nat(n), Em.Seen{0, False{}}), ty, U32.from_nat(n), c)), Ob.Depth{0, 0, 0})), 2147483648) == True{} : Bool}) ->
+  {N.fits(31n, Cd.Ins.binds(c)) == True{} : Bool}:
+  +r = Em.Ins.seen(c, U32.from_nat(n), Em.Seen{0, False{}})
+  +b = Em.Fun.body(r, ty, U32.from_nat(n), c)
+  N.fits.le(31n, Cd.Ins.binds(c), Ad.Sets(Bo.Body.xs(b)), Bo.binds(r, c, n, ty, cn, ns, fs, ds, d, w, h, v, Lc.seen.cells(c, U32.from_nat(n), Em.Seen{0, False{}})), Xe.ps.sets(Bo.Body.xs(b), s))
 
 def parts(b: Em.Body, -n: Nu.Nums) -> {Lo.Low.fn(b, n) == F.Fn{Va.Body.t(b), Wl.Body.ls(b), Lo.Low.code(Bo.Body.xs(b), n)} : F.Fn}:
   match b:
@@ -103,7 +116,7 @@ def has(+f: Nt.Fn, +k: Nat, +c: Nt.Ins, +ss: Ho.Ss(), +n: Nu.Nums, +i: Nat, +e: 
 # what each part of Good gives: the program is fs, and all its functions are in the module
 def Of(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs()) -> Data:
   K.P2({N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool}, K.P2({Fi.Below(fs, w) == True{} : Bool}, K.P2({Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool},
-    K.P2({N.fits(32n, F.len(F.Fns.bytes(Sl.Slots.fns(ss, n), Nil{}))) == True{} : Bool}, Bo.Here(Va.Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, fs, w)))))
+    K.P2({Sl.Ps.ok(ss) == True{} : Bool}, Bo.Here(Va.Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, fs, w)))))
 
 def here(+f: Nt.Fn, +k: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), +bits: List<&2, Bool>, h: Of(fs, ds, ss, n, w, a, r, ns),
   +e: {Sl.At(ss, Sl.Num(n, f)) == Some{Sl.Slot.fun{Nt.Fun{f, k, c}}} : Maybe<&2, Sl.Slot>}, +hl: {Nat.is_lt(k, Nt.Fun.limit()) == True{} : Bool}, +hk: {Nat.is_lt(k, w) == True{} : Bool}, +v: {Nt.Ins.is_valid(c, k, fs, ds, Nt.Fn.depth(f, ds)) == True{} : Bool}, lb: Wl.Ins.labs(c, n)) ->
@@ -126,7 +139,7 @@ def here(+f: Nt.Fn, +k: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>, +ds: List<&2, Na
   (Fu.fun(m, lim, bits, i, Em.Type.words(k), Wl.Body.ls(Em.Fun.put(d)), Wl.Code(d, n), k, fi, has(f, k, c, ss, n, i, e), Fi.type.at(Ad.Cx{cn, n, Ad.Lim.none{}}, w, k, ht, hk)),
     ((Fu.entry(m, bits, Nil{}, 0n, In.Zero(), Nil{}, i, Su.count(w, ss, n, a, r, ns, h1), (%Equal.sym(Nat, List.length(&2, F.Fn, gs), j, Fn.fns.len(ss, n)) : {Nat.is_lt(i, _) == True{} : Bool}; lt : {Nat.is_lt(i, In.Mod.count(m)) == True{} : Bool})),
       number(f, n, N.fits.le(27n, i, j, K.lt.weak(i, j, lt), h1))),
-      (Ar.kinds(fs, w, gs, a, r, ns, lim, bits, k, fw, hk, h2), (v, (Bo.fits.sum(Cd.Ins.binds(c), 2n+k, 31n, Bo.few(c, k, Em.Type.words(k), cn, n, fs, ds, Nt.Fn.depth(f, ds), w, h5, v, size(ss, i, s, n, e, h4)), Bo.words.fit(k, hl)), lb)))))
+      (Ar.kinds(fs, w, gs, a, r, ns, lim, bits, k, fw, hk, h2), (v, (Bo.fits.sum(Cd.Ins.binds(c), 2n+k, 31n, few.ps(c, k, Em.Type.words(k), cn, n, fs, ds, Nt.Fn.depth(f, ds), w, h5, v, ps.at(ss, i, s, e, h4)), Bo.words.fit(k, hl)), lb)))))
 
 # all of them
 def world(gs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), +bits: List<&2, Bool>, +h: Of(fs, ds, ss, n, w, a, r, ns), hp: Sl.Placed(gs, ss, n),
@@ -168,5 +181,5 @@ def linked(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, -lim: Word(6
       +gs = Sl.Slots.fns(ss, n)
       +cn = Va.Cn(w, gs, a, r, ns)
       +ht = {Va.types(w, gs, a, r, ns, n, h8) : Fi.Types(Ad.Cx{cn, n, Ad.Lim.none{}}, w)}
-      +o = {(h6, (h7, (h8, (N.fits.part(5n, 32n, F.len(F.Fns.bytes(gs, Nil{})), h9), (h1, (Va.cn.regs(w, gs, a, r, ns), (Va.placed(fs, w, ss, a, r, ns, n, ht, h2, h7, h6), (ht, h7)))))))) : Of(fs, ds, ss, n, w, a, r, ns)}
+      +o = {(h6, (h7, (h8, (h9, (h1, (Va.cn.regs(w, gs, a, r, ns), (Va.placed(fs, w, ss, a, r, ns, n, ht, h2, h7, h6), (ht, h7)))))))) : Of(fs, ds, ss, n, w, a, r, ns)}
       world(fs, fs, ds, ss, n, w, a, r, ns, lim, bits, o, h2, v1, h7, lb)

@@ -12,8 +12,8 @@ import ../../Object/impl.bend as Ob
 import ../../shared/wasm/kit.bend as K
 import ../impl.bend as Lk
 import ./nums.bend as Nu
-import ./named.bend as Nd
 import ./object.bend as Oj
+import ./x86_emit.bend as Xe
 import ./slots.bend as Sl
 
 def Ss() -> Data:
@@ -71,7 +71,7 @@ def obj.rt(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>) -> {Lk.Runtime.with(Ob.
 # The functions of an object
 # --------------------------
 
-def all.rev(bs: List<&2, Ob.Body>, fs: List<&2, Em.Body>, +xs: List<&2, Ob.Body>, +ys: List<&2, Em.Body>, +n: Nu.Nums, +t: Ob.Tables, a: Oj.All(bs, fs, n, t), b: Oj.All(xs, ys, n, t)) -> Oj.All(Lk.Bodies.rev(bs, xs), K.rev(Em.Body, fs, ys), n, t):
+def all.rev(bs: List<&2, Ob.Body>, fs: List<&2, Em.Body>, +xs: List<&2, Ob.Body>, +ys: List<&2, Em.Body>, +n: Nu.Nums, +t: Ob.Tables, a: Xe.All(bs, fs, n, t), b: Xe.All(xs, ys, n, t)) -> Xe.All(Lk.Bodies.rev(bs, xs), K.rev(Em.Body, fs, ys), n, t):
   match bs fs:
     case Nil{} Nil{}:
       b
@@ -79,9 +79,9 @@ def all.rev(bs: List<&2, Ob.Body>, fs: List<&2, Em.Body>, +xs: List<&2, Ob.Body>
       (h, r) = a
       all.rev(rest, more, Con{x, xs}, Con{f, ys}, n, t, r, (h, b))
     case Nil{} Con{+f, +more}:
-      K.ft(Oj.All(xs, K.rev(Em.Body, Con{f, more}, ys), n, t), a)
+      K.ft(Xe.All(xs, K.rev(Em.Body, Con{f, more}, ys), n, t), a)
     case Con{+x, +rest} Nil{}:
-      K.ft(Oj.All(Lk.Bodies.rev(Con{x, rest}, xs), ys, n, t), a)
+      K.ft(Xe.All(Lk.Bodies.rev(Con{x, rest}, xs), ys, n, t), a)
 
 def bodies.of(o: Ob.Obj) -> {Lk.Obj.bodies(o) == Lk.Bodies.rev(Oj.Obj.bs(o), Nil{}) : List<&2, Ob.Body>}:
   match o:
@@ -94,32 +94,32 @@ def tabs.of(o: Ob.Obj) -> {Lk.Obj.tables(o) == Oj.Obj.tabs(o) : Ob.Tables}:
       {==}
 
 # an object has its last function first; n: any numbers
-def raw(+ts: Ss(), +n: Nu.Nums) -> Oj.All(Oj.Obj.bs(Obj(ts)), K.rev(Em.Body, Codes(ts), Nil{}), n, Oj.Obj.tabs(Obj(ts))):
+def raw(+ts: Ss(), +n: Nu.Nums) -> Xe.All(Oj.Obj.bs(Obj(ts)), K.rev(Em.Body, Codes(ts), Nil{}), n, Oj.Obj.tabs(Obj(ts))):
   +o = Ob.Obj.empty()
   +fs = Codes(ts)
-  Oj.adds.all(fs, o, Nil{}, n, Oj.Obj.tabs(Oj.adds(fs, o)), Oj.no.tabs(), Oj.fwd.own(o, Oj.adds(fs, o), Oj.adds.fwd(fs, o, Oj.no.tabs())), Nd.subs.refl(Oj.Obj.tabs(Oj.adds(fs, o))), Unit{})
+  Xe.adds.all(fs, o, Nil{}, n, Oj.Obj.tabs(Oj.adds(fs, o)), Xe.no.tabs(), Xe.obj.fwd.own(o, Oj.adds(fs, o), Xe.adds.fwd(fs, o, Xe.no.tabs())), Xe.subs.refl(Oj.Obj.tabs(Oj.adds(fs, o))), Unit{})
 
 # in their order
-def whole(+ts: Ss(), +n: Nu.Nums) -> Oj.All(Lk.Obj.bodies(Obj(ts)), Codes(ts), n, Oj.Obj.tabs(Obj(ts))):
+def whole(+ts: Ss(), +n: Nu.Nums) -> Xe.All(Lk.Obj.bodies(Obj(ts)), Codes(ts), n, Oj.Obj.tabs(Obj(ts))):
   +fs = Codes(ts)
   +t = Oj.Obj.tabs(Obj(ts))
   +bs = Oj.Obj.bs(Obj(ts))
   +e = {Equal.trans(List<&2, Em.Body>, K.rev(Em.Body, K.rev(Em.Body, fs, Nil{}), Nil{}), K.app(Em.Body, fs, Nil{}), fs, K.rev.rev(Em.Body, fs, Nil{}, Nil{}), K.app.nil(Em.Body, fs)) : {K.rev(Em.Body, K.rev(Em.Body, fs, Nil{}), Nil{}) == fs : List<&2, Em.Body>}}
-  %Equal.sym(List<&2, Ob.Body>, Lk.Obj.bodies(Obj(ts)), Lk.Bodies.rev(bs, Nil{}), bodies.of(Obj(ts))) : Oj.All(_, fs, n, t)
-  %e : Oj.All(Lk.Bodies.rev(bs, Nil{}), _, n, t)
+  %Equal.sym(List<&2, Ob.Body>, Lk.Obj.bodies(Obj(ts)), Lk.Bodies.rev(bs, Nil{}), bodies.of(Obj(ts))) : Xe.All(_, fs, n, t)
+  %e : Xe.All(Lk.Bodies.rev(bs, Nil{}), _, n, t)
   all.rev(bs, K.rev(Em.Body, fs, Nil{}), Nil{}, Nil{}, n, t, raw(ts, n), Unit{})
 
 # the function b of an object with the tables t is the slot number u of ts
 def Is(-ts: Ss(), -u: Nat, -b: Ob.Body, -n: Nu.Nums, -t: Ob.Tables) -> Data:
-  Sigma<&2, &2, Sl.Slot, s => K.P2({List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}, Oj.One(b, Sl.Slot.body(s), n, t))>
+  Sigma<&2, &2, Sl.Slot, s => K.P2({List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}, Xe.One(b, Sl.Slot.body(s), n, t))>
 
-def at(bs: List<&2, Ob.Body>, ts: Ss(), u: Nat, +b: Ob.Body, +n: Nu.Nums, +t: Ob.Tables, a: Oj.All(bs, Codes(ts), n, t), e: {List.get(&2, Ob.Body, bs, u) == Some{b} : Maybe<&2, Ob.Body>}) -> Is(ts, u, b, n, t):
+def at(bs: List<&2, Ob.Body>, ts: Ss(), u: Nat, +b: Ob.Body, +n: Nu.Nums, +t: Ob.Tables, a: Xe.All(bs, Codes(ts), n, t), e: {List.get(&2, Ob.Body, bs, u) == Some{b} : Maybe<&2, Ob.Body>}) -> Is(ts, u, b, n, t):
   match bs ts u:
     case Nil{} +ts0 +u0:
       K.none.some(Ob.Body, Is(ts0, u0, b, n, t), b, e)
     case Con{+x, +rest} Con{+s, +more} 0n:
       (h, _) = a
-      (s, ({==}, (%K.some.inj(Ob.Body, x, b, e) : Oj.One(_, Sl.Slot.body(s), n, t); h)))
+      (s, ({==}, (%K.some.inj(Ob.Body, x, b, e) : Xe.One(_, Sl.Slot.body(s), n, t); h)))
     case Con{_, +rest} Con{_, +more} 1n+v:
       (_, r) = a
       at(rest, more, v, b, n, t, r, e)
@@ -130,7 +130,7 @@ def at(bs: List<&2, Ob.Body>, ts: Ss(), u: Nat, +b: Ob.Body, +n: Nu.Nums, +t: Ob
 def Has(-bs: List<&2, Ob.Body>, -u: Nat) -> Data:
   Sigma<&2, &2, Ob.Body, b => {List.get(&2, Ob.Body, bs, u) == Some{b} : Maybe<&2, Ob.Body>}>
 
-def has(bs: List<&2, Ob.Body>, ts: Ss(), u: Nat, +s: Sl.Slot, -n: Nu.Nums, -t: Ob.Tables, a: Oj.All(bs, Codes(ts), n, t), e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}) -> Has(bs, u):
+def has(bs: List<&2, Ob.Body>, ts: Ss(), u: Nat, +s: Sl.Slot, -n: Nu.Nums, -t: Ob.Tables, a: Xe.All(bs, Codes(ts), n, t), e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}) -> Has(bs, u):
   match bs ts u:
     case +bs0 Nil{} +u0:
       K.none.some(Sl.Slot, Has(bs0, u0), s, e)
@@ -141,3 +141,34 @@ def has(bs: List<&2, Ob.Body>, ts: Ss(), u: Nat, +s: Sl.Slot, -n: Nu.Nums, -t: O
       has(rest, more, v, s, n, t, r, e)
     case Nil{} Con{_, _} +u0:
       K.ft(Has(Nil{}, u0), a)
+
+def Slot.non_empty(s: Sl.Slot) -> Bool:
+  match s:
+    case Sl.Slot.empty{}:
+      False{}
+    case _:
+      True{}
+
+def Non_empty(ts: Ss()) -> Bool:
+  match ts:
+    case Nil{}:
+      True{}
+    case Con{s, rest}:
+      Slot.non_empty(s) && Non_empty(rest)
+
+def non_empty.funs(ds: List<&2, Nt.Fun>, +r: Ss(), h: {Non_empty(r) == True{} : Bool}) -> {Non_empty(Funs(ds, r)) == True{} : Bool}:
+  match ds:
+    case Nil{}:
+      h
+    case Con{_, rest}:
+      non_empty.funs(rest, r, h)
+
+def non_empty.at(ts: Ss(), u: Nat, +s: Sl.Slot, h: {Non_empty(ts) == True{} : Bool}, e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}) -> {Slot.non_empty(s) == True{} : Bool}:
+  match ts u:
+    case Nil{} _:
+      K.none.some(Sl.Slot, {Slot.non_empty(s) == True{} : Bool}, s, e)
+    case Con{+t, +rest} 0n:
+      %K.some.inj(Sl.Slot, t, s, e) : {Slot.non_empty(_) == True{} : Bool}
+      K.and.l(Slot.non_empty(t), Non_empty(rest), h)
+    case Con{+t, +rest} 1n+v:
+      non_empty.at(rest, v, s, K.and.r(Slot.non_empty(t), Non_empty(rest), h), e)

@@ -12,6 +12,7 @@ import ../../shared/wasm/kit.bend as K
 import ../numbers.bend as Nb
 import ./nums.bend as Nu
 import ./object.bend as Oj
+import ./x86_emit.bend as Xe
 import ./slots.bend as Sl
 import ./fits.bend as Fi
 import ./homes.bend as Hm
@@ -261,7 +262,7 @@ def export(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>,
   %Equal.trans(Nat, La.Num(n, Nt.Home.rt{}, u), U32.to_nat(U32.from_nat(u)), u, La.num.rt(n, u), La.small(n, hs, nb, ts, u, g, f, s, k)) : {Sl.At(La.Slots.of(nb, hs), _) == Some{s} : Maybe<&2, Sl.Slot>}
   La.laid(n, hs, nb, Nt.Home.rt{}, ts, u, s, g, f, k)
 
-def all.len(bs: List<&2, Ob.Body>, fs: List<&2, Em.Body>, -n: Nu.Nums, -t: Ob.Tables, a: Oj.All(bs, fs, n, t)) -> {List.length(&2, Ob.Body, bs) == List.length(&2, Em.Body, fs) : Nat}:
+def all.len(bs: List<&2, Ob.Body>, fs: List<&2, Em.Body>, -n: Nu.Nums, -t: Ob.Tables, a: Xe.All(bs, fs, n, t)) -> {List.length(&2, Ob.Body, bs) == List.length(&2, Em.Body, fs) : Nat}:
   match bs fs:
     case Nil{} Nil{}:
       {==}
