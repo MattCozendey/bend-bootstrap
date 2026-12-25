@@ -179,21 +179,21 @@ noncomputable def out (x : Qt B) : Term := (Quotient.exists_rep x).choose
 theorem mk_out (x : Qt B) : mk B (out x) = x := (Quotient.exists_rep x).choose_spec
 
 -- a list of values for the variables of an open term
-def env (l : List Term) (i : Nat) : Term := (l[i]?).getD (Var i)
+def env (l : List Term) (i : Nat) : Term := (l[i]?).getD (Var (i - l.length))
 
 theorem red (hb : Holds B tb) (h : nf tb n a = b) (l : List Term) : mk B (sub (env l) a) = mk B (sub (env l) b) := by
   subst h; exact mk_eq.2 (conv_sub ⟨_, nf_sound hb, .refl⟩)
 
 -- an open term, at classes of terms for its variables
 noncomputable def den (l : List (Qt B)) : Term → Qt B
-  | Var i => (l[i]?).getD (mk B (Var i))
+  | Var i => (l[i]?).getD (mk B (Var (i - l.length)))
   | App q f x => qApp q (den l f) (den l x)
   | Tup q a b => qTup q (den l a) (den l b)
   | t => mk B (sub (env (l.map out)) t)
 
 theorem den_eq (l : List (Qt B)) (t : Term) : den l t = mk B (sub (env (l.map out)) t) := by
   induction t <;> try rfl
-  case Var i => simp only [den, sub, env, List.getElem?_map]; cases l[i]? <;> simp [mk_out]
+  case Var i => simp only [den, sub, env, List.getElem?_map, List.length_map]; cases l[i]? <;> simp [mk_out]
   case App ih1 ih2 => simp only [den, ih1, ih2]; rfl
   case Tup ih1 ih2 => simp only [den, ih1, ih2]; rfl
 
