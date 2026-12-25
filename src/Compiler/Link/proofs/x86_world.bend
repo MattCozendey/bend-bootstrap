@@ -2632,7 +2632,8 @@ def SlotInv(s: Sl.Slot, +n: Nu.Nums, +cn: V.Cn) -> Data:
       K.P2({CallArityOk(Body.xs(b), n, cn) == True{} : Bool},
       K.P2({H.carry(Op.Ctx.m(ctx), Op.Ctx.sp(ctx)) == False{} : Bool},
       K.P2({U32.is_lt(U32.add(Op.Ctx.m(ctx), Op.Ctx.sp(ctx)), 4294967294) == True{} : Bool},
-           {U32.is_lt(Op.Ctx.m(ctx), 4294967294) == True{} : Bool}))))))
+      K.P2({U32.is_lt(Op.Ctx.m(ctx), 4294967294) == True{} : Bool},
+           {U32.to_nat(Op.Ctx.m(ctx)) == Nat.add(U32.to_nat(Ob.Body.arity(Body.t(b))), Mv.Locals.count(Body.ls(b))) : Nat})))))))
 
 def SlotsInv(ss: List<&2, Sl.Slot>, +n: Nu.Nums, +cn: V.Cn) -> Data:
   match ss:
