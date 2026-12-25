@@ -533,65 +533,25 @@ def agree(p: List<&2, Bk.Def>, +o: List<&2, Bk.Def>, +xs: List<&2, Bk.Def>, +ds:
 # FACTS
 # -----
 
-# what a found book gives. T0: the type of main; o: the defs that main uses, the last one first
-type Found<-k: Nat, -ds: List<&2, Bk.Def>> is Data:
-  Found{
-    T0: Bk.Term, v: Bk.Term, b: Bool, o: List<&2, Bk.Def>,
-    main: Gives(ds, Pg.Program.name.main(), Bk.Def{Pg.Program.name.main(), T0, v, b}),
-    has: {N.has(names(o), Pg.Program.name.main()) == True{} : Bool},
-    all: Wholes(o, ds, names(o)),
-    ask: {F.Defs.are_found(U32.from_nat(k), F.Used.book(T0, o)) == True{} : Bool}}
-
-def found.ok(-k: U32, -T0: Bk.Term, z: F.Walk, h: {F.Walk.is_found(k, T0, z) == True{} : Bool}) -> {Walk.ok(z) == True{} : Bool}:
-  match z:
-    case F.Walk{_, _, _, True{}}:
-      {==}
-    case F.Walk{_, _, _, False{}}:
-      h
-
-def found.walk(+k: Nat, +ds: List<&2, Bk.Def>, z: F.Walk, +T0: Bk.Term, +v: Bk.Term, +b: Bool, +w: F.Walk, hj: {N.has(Walk.more(w), Pg.Program.name.main()) == True{} : Bool}, m: Gives(ds, Pg.Program.name.main(), Bk.Def{Pg.Program.name.main(), T0, v, b}), g: Ended<ds, w, z, Nil{}>, h: {F.Walk.is_found(U32.from_nat(k), T0, z) == True{} : Bool}) -> Found<k, ds>:
-  match z g:
-    case F.Walk{s, o, mo, False{}} _:
-      Np.ft(Found<k, ds>, h)
-    case F.Walk{+s, +o, +mo, True{}} Ended{+L, Inv{sv, +lo, +es}, up, +all, +no}:
+def ended.whole(+ds: List<&2, Bk.Def>, -s: Nm.Trie<Unit>, +o: List<&2, Bk.Def>, -mo: List<&2, List<&2, Word(8n)>>, -b: Bool, +w: F.Walk, hj: {N.has(Walk.more(w), Pg.Program.name.main()) == True{} : Bool}, g: Ended<ds, w, F.Walk{s, o, mo, b}, Nil{}>) -> K.P2({N.has(names(o), Pg.Program.name.main()) == True{} : Bool}, Wholes(o, ds, names(o))):
+  match g:
+    case Ended{+L, Inv{sv, +lo, +es}, up, +all, +no}:
       +a = {N.sub.trans(L, N.app(names(o), Nil{}), names(o), lo, N.app.sub(names(o), Nil{}, names(o), N.sub.refl(names(o)), {==})) : {N.sub(L, names(o)) == True{} : Bool}}
-      Found{T0, v, b, o, m, N.sub.at(L, names(o), Pg.Program.name.main(), a, N.sub.at(Walk.more(w), L, Pg.Program.name.main(), all, hj)),
-        wholes(o, ds, L, names(o), (%no : Entries(o, ds, L, N.app(_, Nil{})); es), a), h}
+      Tuple{N.sub.at(L, names(o), Pg.Program.name.main(), a, N.sub.at(Walk.more(w), L, Pg.Program.name.main(), all, hj)),
+        wholes(o, ds, L, names(o), (%no : Entries(o, ds, L, N.app(_, Nil{})); es), a)}
 
-def start(+n: Nat, +k: Nat, +ds: List<&2, Bk.Def>, +T0: Bk.Term, +v: Bk.Term, +b: Bool, m: Gives(ds, Pg.Program.name.main(), Bk.Def{Pg.Program.name.main(), T0, v, b}), +h: {F.Walk.is_found(U32.from_nat(k), T0, F.Used.walk(n, F.Defs.of(ds))) == True{} : Bool}) -> Found<k, ds>:
+# FACT: when the walk comes to its end, main is a name of the defs o that it put down, each of these is
+# the first of its name in ds, and all names of its type and its body are names of o. n: the room of the walk
+def whole.used(+n: Nat, +ds: List<&2, Bk.Def>, -s: Nm.Trie<Unit>, +o: List<&2, Bk.Def>, -mo: List<&2, List<&2, Word(8n)>>, +e: {F.Used.walk(n, F.Defs.of(ds)) == F.Walk{s, o, mo, True{}} : F.Walk}) -> K.P2({N.has(names(o), Pg.Program.name.main()) == True{} : Bool}, Wholes(o, ds, names(o))):
   +w = {F.Walk{Nm.Trie.empty{}, Nil{}, [Pg.Program.name.main()], True{}} : F.Walk}
-  found.walk(k, ds, F.Used.walk(n, F.Defs.of(ds)), T0, v, b, w, {==}, m,
-    rounds(n, n, ds, w, Nil{}, Inv{{==}, {==}, Unit{}}, found.ok(U32.from_nat(k), T0, F.Used.walk(n, F.Defs.of(ds)), h)), h)
+  ended.whole(ds, s, o, mo, True{}, w, {==},
+    (%e : Ended<ds, w, _, Nil{}>; rounds(n, n, ds, w, Nil{}, Inv{{==}, {==}, Unit{}}, (%Equal.sym(F.Walk, F.Used.walk(n, F.Defs.of(ds)), F.Walk{s, o, mo, True{}}, e) : {Walk.ok(_) == True{} : Bool}; {==}))))
 
-def found.main(m: Maybe<&2, Bk.Def>, +k: Nat, +ds: List<&2, Bk.Def>, +e: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}, h: {F.Main.is_found(U32.from_nat(k), m, F.Defs.of(ds)) == True{} : Bool}) -> Found<k, ds>:
-  match m:
-    case Some{Bk.Def{+j, +T0, +v, +b}}:
-      start(F.Walk.room(), k, ds, T0, v, b,
-        (%gives.name(ds, Pg.Program.name.main(), Bk.Def{j, T0, v, b}, e) : Gives(ds, Pg.Program.name.main(), Bk.Def{_, T0, v, b}); e), h)
-    case None{}:
-      Np.ft(Found<k, ds>, h)
+def runs.of(+ds: List<&2, Bk.Def>, +o: List<&2, Bk.Def>, +T0: Bk.Term, +n: Nat, +i: List<&2, Word(8n)>, h: K.P2({N.has(names(o), Pg.Program.name.main()) == True{} : Bool}, Wholes(o, ds, names(o)))) -> {El.Eval.steps(n, ds, Pg.Program.start(i)) == El.Eval.steps(n, F.Used.book(T0, o), Pg.Program.start(i)) : Maybe<Bk.Term>}:
+  (has, +all) = h
+  R.programs(n, i, names(o), ds, F.Used.book(T0, o), agree(o, o, F.Start.defs(T0), ds, all, all, N.sub.refl(names(o))), has)
 
-# FACT: when the solver finds a book, it was asked of defs that have all that main uses
-def found(k: Nat, +ds: List<&2, Bk.Def>, h: {F.Book.is_found(k, ds) == True{} : Bool}) -> Found<k, ds>:
-  match k:
-    case 0n:
-      Np.ft(Found<0n, ds>, h)
-    case 1n++p:
-      found.main(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)), 1n+p, ds, {==}, h)
-
-def book.of(-k: Nat, -ds: List<&2, Bk.Def>, g: Found<k, ds>) -> List<&2, Bk.Def>:
-  match g:
-    case Found{T0, _, _, o, _, _, _, _}:
-      F.Used.book(T0, o)
-
-# FACT: the book that the solver was asked of was found
-def asked(-k: Nat, -ds: List<&2, Bk.Def>, g: Found<k, ds>) -> {F.Defs.are_found(U32.from_nat(k), book.of(k, ds, g)) == True{} : Bool}:
-  match g:
-    case Found{_, _, _, _, _, _, _, ask}:
-      ask
-
-# FACT: a program runs in the source's book as in the solver's, for any number of steps
-def runs(-k: Nat, +ds: List<&2, Bk.Def>, g: Found<k, ds>, +n: Nat, +i: List<&2, Word(8n)>) -> {El.Eval.steps(n, ds, Pg.Program.start(i)) == El.Eval.steps(n, book.of(k, ds, g), Pg.Program.start(i)) : Maybe<Bk.Term>}:
-  match g:
-    case Found{+T0, v, b, +o, m, has, +all, ask}:
-      R.programs(n, i, names(o), ds, F.Used.book(T0, o), agree(o, o, F.Start.defs(T0), ds, all, all, N.sub.refl(names(o))), has)
+# FACT: then a program runs in the solver's book as in the source's, for any number m of steps
+def runs(+n: Nat, +ds: List<&2, Bk.Def>, -s: Nm.Trie<Unit>, +o: List<&2, Bk.Def>, -mo: List<&2, List<&2, Word(8n)>>, +e: {F.Used.walk(n, F.Defs.of(ds)) == F.Walk{s, o, mo, True{}} : F.Walk}, +T0: Bk.Term, +m: Nat, +i: List<&2, Word(8n)>) ->
+  {El.Eval.steps(m, ds, Pg.Program.start(i)) == El.Eval.steps(m, F.Used.book(T0, o), Pg.Program.start(i)) : Maybe<Bk.Term>}:
+  runs.of(ds, o, T0, m, i, whole.used(n, ds, s, o, mo, e))
