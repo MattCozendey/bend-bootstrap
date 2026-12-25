@@ -312,7 +312,7 @@ How it was measured: each benchmark got a `main` of README 1.3 that does not rea
 - [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
 - [ ] **Arrays.** Left: see "What is left of item 1" in section 1.
 - [ ] **The longest pause** is one full collection. Each module has the collector that the backend has. The only number is from the backend in a session: one collection moves 5.5 million words, in the most expensive edit of a book of 11,690 defs. No time is known for a module. No design yet.
-- [ ] **Floats and SIMD.** Not measured: no program with `F32` went through the backend.
+- [ ] **Floats and SIMD.** A program with `F32` compiles, and gives wrong numbers with no warning. `bend -o` writes each operation of `F32` that Base leaves to the machine (`F32.add`, `F32.mul`, `U32.to_f32` and others) as an opaque def whose body is 0, and the backend does what the book says. So `raytrace` at its small size gives 0, where the right checksum is 402971, and `nbody` gives a wrong one too. The backend does not refuse such a program (the owner, 2026-12-25). Until floats work, the benchmarks leave both out (`src/Compiler/bench/real.ts`).
 - More ideas for the speed of a module are under "Tentative": a self-call as a loop, and loops that build a list in order.
 
 ### Backend: native code, threads and the GPU

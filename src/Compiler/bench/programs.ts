@@ -51,6 +51,14 @@ export const getProgram = (name: string): string => {
   return getWork(`${name}.bend`);
 };
 
+// this many bytes, of which byte i is a hash of i, by the finalizer of MurmurHash3
+export const getRandom = (size: number): Uint8Array<ArrayBuffer> =>
+  Uint8Array.from({ length: size }, (_, i) => {
+    const a = Math.imul(i ^ (i >>> 16), 0x85ebca6b);
+    const b = Math.imul(a ^ (a >>> 13), 0xc2b2ae35);
+    return b ^ (b >>> 16);
+  });
+
 // writes the book of each .bend file, and with js also the JS that `bend -o` writes for it
 export const writePrograms = (files: readonly string[], js: boolean): void => {
   const { status, stderr } = spawnSync("bun", [join(HERE, "books.ts"), WORK, ...new Set(files)], {
