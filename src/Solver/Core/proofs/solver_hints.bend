@@ -16,6 +16,7 @@ import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../rest.bend as Y
 import ../../../Compiler/shared/wasm/numop.bend as Q
+import ./solver_closed.bend as Cl
 import ./read_letter.bend as Rl
 import ./solver_check.bend as Ck
 import ./solver_every.bend as E
@@ -620,7 +621,7 @@ def said_all(why: List<&2, V.Why>, +rest: List<&2, Sl.Hint>, +i: S.Instance, +w:
       said_all(more, Con{V.Why.hint(y, Chosen(i, w, ks)), rest}, i, w, ks, js, ej, closed, fit, c, Sp.And{why_hint(y, i, w, ks, js, ej, closed, fit, b), a})
 
 def Closed(+i: S.Instance, w: Terms(), +ks: Names()) -> Bool:
-  V.Defs.closed(Kept(i, w, ks), V.Marks.of(ks), Known(Old.Instance.book(i)))
+  Cl.Defs.closed(Kept(i, w, ks), V.Marks.of(ks), Known(Old.Instance.book(i)))
 
 def Fits(+i: S.Instance, w: Terms(), ks: Names()) -> Bool:
   Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i)))
