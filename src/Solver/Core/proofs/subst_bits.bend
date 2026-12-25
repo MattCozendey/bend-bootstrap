@@ -7,48 +7,26 @@ import ../../../Compiler/shared/wasm/access.bend as A
 import ../../../Compiler/shared/wasm/index.bend as Ix
 import ../store.bend as S
 import ./meaning.bend as Mg
+import ./store_parts.bend as Pr
 import ./subst_terms.bend as Tm
 
 # The bits of a number and of a row
 # =================================
 
-def and_bools(a: Bool, b: Bool, c: Bool) -> {Bool.and(Bool.and(a, b), c) == Bool.and(a, Bool.and(b, c)) : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def and_words(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.and(n, Word.and(n, a, b), c) == Word.and(n, a, Word.and(n, b, c)) : Word(n)}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      match a b c:
-        case WCon{+x, +a} WCon{+y, +b} WCon{+z, +c}:
-          %and_words(p, a, b, c) : {WCon{Bool.and(Bool.and(x, y), z), Word.and(p, Word.and(p, a, b), c)} == WCon{Bool.and(x, Bool.and(y, z)), _} : Word(1n+p)}
-          %and_bools(x, y, z) : {WCon{Bool.and(Bool.and(x, y), z), Word.and(p, Word.and(p, a, b), c)} == WCon{_, Word.and(p, Word.and(p, a, b), c)} : Word(1n+p)}
-          {==}
-
-def and_and(a: U32, b: U32, c: U32) -> {U32.and(U32.and(a, b), c) == U32.and(a, U32.and(b, c)) : U32}:
-  match a b c:
-    case U32{+x} U32{+y} U32{+z}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.and(32n, x, y), z), Word.and(32n, x, Word.and(32n, y, z)), and_words(32n, x, y, z))
-
 def keep_quan(m: U32) -> {S.Mask.keep(S.Quan.of(m)) == S.Quan.of(m) : U32}:
-  and_and(m, 3, 67108867)
+  Pr.and_and(m, 3, 67108867)
 
 def quan_quan(m: U32) -> {S.Quan.of(S.Quan.of(m)) == S.Quan.of(m) : U32}:
-  and_and(m, 3, 3)
+  Pr.quan_quan(m)
 
 def keep_keep(m: U32) -> {S.Mask.keep(S.Mask.keep(m)) == S.Mask.keep(m) : U32}:
-  and_and(m, 67108867, 67108867)
+  Pr.and_and(m, 67108867, 67108867)
 
 def quan_keep(m: U32) -> {S.Quan.of(S.Mask.keep(m)) == S.Quan.of(m) : U32}:
-  and_and(m, 67108867, 3)
+  Pr.and_and(m, 67108867, 3)
 
 def named_keep(+m: U32) -> {S.Mask.named(S.Mask.keep(m)) == S.Mask.named(m) : Bool}:
-  Equal.cong(U32, Bool, x => Bool.not(U32.is_zero(x)), U32.and(S.Mask.keep(m), 67108864), U32.and(m, 67108864), and_and(m, 67108867, 67108864))
+  Equal.cong(U32, Bool, x => Bool.not(U32.is_zero(x)), U32.and(S.Mask.keep(m), 67108864), U32.and(m, 67108864), Pr.and_and(m, 67108867, 67108864))
 
 # Numbers
 # -------
