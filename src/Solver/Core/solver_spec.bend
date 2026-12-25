@@ -12,6 +12,9 @@ import ./laws.bend as L
 import ./solver_laws.bend as Sl
 import ./solver.bend as V
 import ./rest.bend as Y
+import ./proposal.bend as Pr
+import ./turns.bend as T
+import ./search.bend as F
 
 # The solver of the contract
 # ==========================
@@ -146,6 +149,16 @@ type Said.Of<-i: S.Instance, -choices: List<&2, Sl.Choice>, -k: List<&2, Word(8n
     fit: {Sl.Choices.fit(choices, Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool},
     at: Def.At<D.Defs.keep(D.Instance.fill(i, world), ks), j, k>, told: Sl.Told<D.Defs.keep(D.Instance.fill(i, world), ks), j, b>}
 
+# As Said.Of, for the part with the holes heads as heads: the choices are the bodies of all other holes in it
+type Headed.Of<-i: S.Instance, -choices: List<&2, Sl.Choice>, -heads: List<&2, List<&2, Word(8n)>>, -k: List<&2, Word(8n)>, -b: Word(8n)> is Data:
+  Headed.Of{
+    world: List<&2, Bk.Term>, ks: List<&2, List<&2, Word(8n)>>, j: Nat,
+    closed: {Sl.Defs.within(Sl.Headed.book(i, world, ks, heads, k), ks) == True{} : Bool},
+    ec: {choices == V.Choices.of(D.Defs.keep(D.Instance.fill(i, world), ks), V.Names.left(Sl.Instance.open(i), heads)) : List<&2, Sl.Choice>},
+    fit: {Sl.Choices.fit(choices, Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool},
+    ef: {Sl.Heads.fit(i, heads, k) == True{} : Bool},
+    at: Def.At<Sl.Headed.book(i, world, ks, heads, k), j, k>, told: Sl.Told<Sl.Headed.book(i, world, ks, heads, k), j, b>}
+
 def Never() -> Data:
   {False{} == True{} : Bool}
 
@@ -156,6 +169,8 @@ def Hint.Ok(+i: S.Instance, h: Sl.Hint) -> Data:
       And<{Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, Said.Of<i, choices, k, b>>
     case Sl.Hint.gave_up{choices, k, +b}:
       And<{Sl.Letter.gives_up(Sd.Byte.to_u32(b)) == True{} : Bool}, Said.Of<i, choices, k, b>>
+    case Sl.Hint.headed{choices, heads, k, +b}:
+      And<{Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, Headed.Of<i, choices, heads, k, b>>
     case Sl.Hint.missing{Some{by}, +k}:
       And<{Defs.name_it(D.Defs.keep(Old.Instance.book(i), [by]), k) == True{} : Bool}, {Th.Names.has(Sl.Defs.names(Old.Instance.book(i)), k) == False{} : Bool}>
     case Sl.Hint.twice{Some{by}, +k}:
@@ -195,18 +210,61 @@ def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
     case V.Tried{world, x, parts, fails, runs}:
       Tried.Of<i, world, x, parts, fails, runs>
 
-type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>, -whole: Bool, -t: V.Tried, -more: List<&2, V.Tried>> is Data:
+# The search
+# ----------
+
+# what the question rests on with these bodies, and the holes that are left in it
+def Turn.trial(i: S.Instance, world: List<&2, Bk.Term>, ks: List<&2, List<&2, Word(8n)>>, filled: List<&2, Sl.Choice>) -> T.Trial:
+  T.Trial.with(Nil{}, filled, i, world, ks, 0n)
+
+def Trial.heads(x: T.Trial) -> List<&2, List<&2, Word(8n)>>:
+  match x:
+    case T.Trial{_, _, _, _, heads, _}:
+      heads
+
+# the names of the part that are no heads
+def Trial.rest(x: T.Trial) -> List<&2, List<&2, Word(8n)>>:
+  match x:
+    case T.Trial{_, _, _, p, heads, _}:
+      V.Names.left(Part.ks(p), heads)
+
+def Trial.book(x: T.Trial, plain: Bool) -> List<&2, Bk.Def>:
+  match x:
+    case T.Trial{_, _, t, p, heads, _}:
+      Sl.Defs.headed(V.Part.book(p, Y.Index.ds(V.Tried.x(t))), heads, plain)
+
+# with a head for each hole that is left, the core says 1 of all other defs that the question rests on
+type Whole<-x: T.Trial> is Data:
+  Whole{plain: Bool, fs: Founds.in(Trial.book(x, plain), Trial.rest(x), 0n, Trial.book(x, plain))}
+
+def Whole.if(whole: Bool, -x: T.Trial) -> Data:
+  match whole:
+    case True{}:
+      Whole<x>
+    case False{}:
+      Unit
+
+# Nothing is known of what is still to be tried, since a proposer said it
+def Turn.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, t: V.Turn) -> Data:
+  match t:
+    case V.Turn{ks, +filled, whole, _, _, hints, _}:
+      And<
+        {Th.Names.within(V.Choices.names(filled), Sl.Instance.open(i)) == True{} : Bool},
+        And<Whole.if(whole, Turn.trial(i, world, ks, filled)), Every(Sl.Hint, hints, h => Hint.Ok(i, h))>>
+
+type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -bad: List<&2, Sl.Hint>, -whole: Bool, -t: V.Tried, -more: List<&2, V.Tried>, -turns: List<&2, V.Turn>> is Data:
   Compiled.Of{
     ei: {j == i : S.Instance}, en: {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>},
     eb: {bad == V.Hints.bad(Old.Instance.book(i), names) : List<&2, Sl.Hint>},
     eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : List<&2, Bk.Term>},
-    ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool}, tt: Tried.Ok(i, t), ts: Every(V.Tried, more, t => Tried.Ok(i, t))}
+    ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool}, tt: Tried.Ok(i, t), ts: Every(V.Tried, more, t => Tried.Ok(i, t)),
+    us: Every(V.Turn, turns, u => Turn.Ok(i, V.Tried.world(t), u))}
 
-# all that the compiled instance holds is true of the instance. Of the search for bodies nothing is known
+# all that the compiled instance holds is true of the instance
 def Represents(c: V.Compiled, i: S.Instance) -> Data:
   match c:
-    case V.Compiled{j, names, bad, whole, t, more, _}:
-      Compiled.Of<i, j, names, bad, whole, t, more>
+    case V.Compiled{j, names, bad, whole, t, more, turns}:
+      Compiled.Of<i, j, names, bad, whole, t, more, turns>
 
 # Sessions and pages
 # ------------------
@@ -251,13 +309,32 @@ def Cores(p: V.Page, at: Nat, core: Unit) -> Type:
 def Has(core: Unit, at: S.Position) -> Type:
   Empty
 
-# A session goes on after `done`: then the core is asked about each question's own part.
-def solver() -> Sl.Solver():
+# The value of the proposer is not looked at
+def Kept.Represents(-K: Type, kept: F.Kept<K>, i: S.Instance) -> Data:
+  match kept:
+    case F.Kept{c, _}:
+      Represents(c, i)
+
+def Session.Serves(-K: Type, s: F.Session<K>, i: S.Instance, batch: List<&2, S.Question>, implied: Contract.ImpliedVerdict) -> Data:
+  match s:
+    case F.Session{s, _}:
+      Serves(s, i, batch, implied)
+
+def Session.Covers(-K: Type, s: F.Session<K>, at: Nat) -> Data:
+  match s:
+    case F.Session{s, _}:
+      Covers(s, at)
+
+# The solver, for any proposer (./search.bend). A session goes on after `done`: then the core gets more room for the
+# questions at which it gave up, and after this the search has its turns for the ones that rest on a hole. A page after
+# `done` that lists no new row and leaves fuel has nothing left to try
+def solver(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Solver():
   Contract.Solver{
-    V.Compiled, V.Session, V.Page, Unit,
-    c => i => Represents(c, i),
-    s => i => batch => implied => Serves(s, i, batch, implied),
-    Covers,
+    F.Kept<K>, F.Session<K>, V.Page, Unit,
+    c => i => Kept.Represents(K, c, i),
+    s => i => batch => implied => Session.Serves(K, s, i, batch, implied),
+    s => at => Session.Covers(K, s, at),
     p => at => v => Gives<p, at, v>,
     p => at => w => Witnesses<p, at, w>,
-    Cores, Has, V.Solver.compile, V.Solver.start, V.Solver.page, V.Solver.end}
+    Cores, Has, i => fuel => F.Solver.compile(~K, i, fuel), c => batch => implied => F.Solver.start(~K, c, batch, implied),
+    s => fuel => limits => F.Solver.page(~K, ~make, ~edit, ~propose, ~steps, s, fuel, limits), s => F.Solver.end(~K, s)}
