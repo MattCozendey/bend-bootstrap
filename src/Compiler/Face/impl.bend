@@ -7,6 +7,7 @@ import ../Naive/impl.bend as Nv
 import ../Native/impl.bend as Nt
 import ../Flow/impl.bend as Fl
 import ../Prims/impl.bend as Pm
+import ../Names/impl.bend as Nm
 
 # Faces
 # =====
@@ -620,9 +621,13 @@ def Body.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
     case False{}:
       None{}
 
-def Body.of(+d: Cd.Def) -> Maybe<&2, Body>:
-  +z = Def.size(d)
-  Body.fit(Nat.is_le(z, Body.limit()), z, d)
+def Body.of(copy: Bool, +d: Cd.Def) -> Maybe<&2, Body>:
+  match copy:
+    case True{}:
+      Some{Body{1n+Body.limit(), d}}
+    case False{}:
+      +z = Def.size(d)
+      Body.fit(Nat.is_le(z, Body.limit()), z, d)
 
 def Body.const(v: Maybe<&2, Fl.Val>, rest: Unit -> Maybe<&2, Body>) -> Maybe<&2, Body>:
   match v:
@@ -631,10 +636,32 @@ def Body.const(v: Maybe<&2, Fl.Val>, rest: Unit -> Maybe<&2, Body>) -> Maybe<&2,
     case None{}:
       rest(Unit{})
 
-def Body.if(ok: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
+# Copies
+#
+# The walks of Base down an array call themselves, so no body goes in place of a call. A def
+# that calls one of them gets a block of its own for it, a copy, and Select gives the copies a
+# step for flat arrays. The size of such a body says that it is only for this.
+
+def Copy.if(b: Bool, ks: List<&2, Maybe<&2, Nt.Num>>, rest: Unit -> Maybe<&2, List<&2, Maybe<&2, Nt.Num>>>) -> Maybe<&2, List<&2, Maybe<&2, Nt.Num>>>:
+  match b:
+    case True{}:
+      Some{ks}
+    case False{}:
+      rest(Unit{})
+
+# the kinds of numbers that the arguments of a call of k have to be, when k gets copies
+def Copy.kinds(+k: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Maybe<&2, Nt.Num>>>:
+  Copy.if(Nm.Name.same([Sd.Byte.from_u32(65), Sd.Byte.from_u32(114), Sd.Byte.from_u32(114), Sd.Byte.from_u32(97), Sd.Byte.from_u32(121), Sd.Byte.from_u32(46), Sd.Byte.from_u32(115), Sd.Byte.from_u32(105), Sd.Byte.from_u32(122), Sd.Byte.from_u32(101)], k), [None{}, None{}], u =>
+    Copy.if(Nm.Name.same([Sd.Byte.from_u32(65), Sd.Byte.from_u32(114), Sd.Byte.from_u32(114), Sd.Byte.from_u32(97), Sd.Byte.from_u32(121), Sd.Byte.from_u32(46), Sd.Byte.from_u32(103), Sd.Byte.from_u32(101), Sd.Byte.from_u32(116), Sd.Byte.from_u32(46), Sd.Byte.from_u32(103), Sd.Byte.from_u32(111)], k), [None{}, None{}, Some{Nt.Num.u32{}}, Some{Nt.Num.u32{}}, None{}], u =>
+      Copy.if(Nm.Name.same([Sd.Byte.from_u32(65), Sd.Byte.from_u32(114), Sd.Byte.from_u32(114), Sd.Byte.from_u32(97), Sd.Byte.from_u32(121), Sd.Byte.from_u32(46), Sd.Byte.from_u32(115), Sd.Byte.from_u32(119), Sd.Byte.from_u32(97), Sd.Byte.from_u32(112), Sd.Byte.from_u32(46), Sd.Byte.from_u32(103), Sd.Byte.from_u32(111)], k), [None{}, None{}, Some{Nt.Num.u32{}}, Some{Nt.Num.u32{}}, None{}, None{}], u => None{})))
+
+def Copy.is(k: List<&2, Word(8n)>) -> Bool:
+  Maybe.is_some(&2, List<&2, Maybe<&2, Nt.Num>>, Copy.kinds(k))
+
+def Body.if(ok: Bool, copy: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
   match ok:
     case True{}:
-      Body.of(d(Unit{}))
+      Body.of(copy, d(Unit{}))
     case False{}:
       None{}
 
@@ -642,7 +669,8 @@ def Body.if(ok: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
 def Def.body(+d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&2, Body>:
   match d:
     case Bk.Def{+k, t, +v, o}:
-      Body.const(Term.const(v, False{}), u => Body.if(Nat.is_lt(0n, Term.left(v, k, Term.limit())), z => code(Bk.Def{k, t, v, o})))
+      +c = Copy.is(k)
+      Body.const(Term.const(v, False{}), u => Body.if(Bool.or(c, Nat.is_lt(0n, Term.left(v, k, Term.limit()))), c, z => code(Bk.Def{k, t, v, o})))
 
 # Results
 # -------

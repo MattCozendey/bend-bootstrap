@@ -3373,13 +3373,33 @@ def Loop.if(ok: Bool, h: Unit -> Tpl) -> Maybe<&2, Tpl>:
     case False{}:
       None{}
 
+# the block for calls of the def k by another def, when k gets copies (Fc.Copy.kinds)
+def Loop.copy(ks: Maybe<&2, Kinds()>, own: Bool, k: List<&2, Word(8n)>, ds: List<&2, Bool>, xs: List<&2, Sym>, t: Tab) -> Maybe<&2, Tpl>:
+  match ks:
+    case Some{+js}:
+      Loop.if(Bool.all(Bool.not(own), u => Syms.are(js, xs, t)), u => Loop.tpl(k, ds, js))
+    case None{}:
+      None{}
+
 # the block where a call of the def k with the arguments xs goes, when it is a round of a loop
+def Loop.or(a: Maybe<&2, Tpl>, b: Unit -> Maybe<&2, Tpl>) -> Maybe<&2, Tpl>:
+  match a:
+    case Some{t}:
+      Some{t}
+    case None{}:
+      b(Unit{})
+
+def Loop.round(l: Loop, +own: Bool, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Sym>, +t: Tab) -> Maybe<&2, Tpl>:
+  match l:
+    case Loop.at{+ks}:
+      Loop.or(Loop.if(Bool.all(own, u => Syms.are(ks, xs, t)), u => Loop.tpl(k, ds, ks)), u => Loop.copy(Fc.Copy.kinds(k), own, k, ds, xs, t))
+    case _:
+      Loop.copy(Fc.Copy.kinds(k), own, k, ds, xs, t)
+
 def Ctx.loop(cx: Ctx, +k: List<&2, Word(8n)>, ds: List<&2, Bool>, xs: List<&2, Sym>, t: Tab) -> Maybe<&2, Tpl>:
   match cx:
-    case Ctx{_, d, Infos{_, Loop.at{+ks}}}:
-      Loop.if(Bool.all(Nm.Name.same(Cd.Def.name(d), k), u => Syms.are(ks, xs, t)), u => Loop.tpl(k, ds, ks))
-    case _:
-      None{}
+    case Ctx{_, d, Infos{_, l}}:
+      Loop.round(l, Nm.Name.same(Cd.Def.name(d), k), k, ds, xs, t)
 
 # end the state s with a call of the def k with the arguments xs. h: the block of the loop
 def St.self(h: Maybe<&2, Tpl>, +s: St, xs: List<&2, Sym>, k: List<&2, Word(8n)>) -> Act:
@@ -3552,7 +3572,7 @@ def Body.when(ok: Bool, b: Fc.Body) -> Maybe<&2, Fc.Body>:
 def Body.fit(b: Maybe<&2, Fc.Body>, num: Unit -> Bool) -> Maybe<&2, Fc.Body>:
   match b:
     case Some{Fc.Body{+z, d}}:
-      Body.when(Bool.or(Nat.is_le(z, Body.short()), num(Unit{})), Fc.Body{z, d})
+      Body.when(Bool.or(Nat.is_le(z, Body.short()), Bool.all(Nat.is_le(z, Fc.Body.limit()), u => num(u))), Fc.Body{z, d})
     case b0:
       b0
 
