@@ -167,15 +167,8 @@ def keep_app(a: Fi.Defs(), +b: Fi.Defs(), +js: Fi.Names()) -> {D.Defs.keep(List.
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       app_if(Th.Names.has(js, k), Bk.Def{k, T, v, o}, D.Defs.keep(List.append(&2, Bk.Def, rest, b), js), D.Defs.keep(rest, js), D.Defs.keep(b, js), keep_app(rest, b, js))
 
-def app_nil(a: Fi.Defs()) -> {List.append(&2, Bk.Def, a, Nil{}) == a : Fi.Defs()}:
-  match a:
-    case Nil{}:
-      {==}
-    case Con{+d, +rest}:
-      Equal.cong(Fi.Defs(), Fi.Defs(), r => Con{d, r}, List.append(&2, Bk.Def, rest, Nil{}), rest, app_nil(rest))
-
-# The names of the types of the goals
-# -----------------------------------
+# A name that is longer than the others
+# -------------------------------------
 
 def of_length(n: Nat) -> {List.length(&2, Word(8n), V.Name.of(n)) == n : Nat}:
   match n:
@@ -235,20 +228,3 @@ def too_long(b: Bool, +ks: Fi.Names(), +n: Nat, eb: {Th.Names.has(ks, V.Name.of(
     case True{}:
       +l = T.Names.longest(ks)
       no_le({True{} == False{} : Bool}, l, K.le.trans(1n+l, n, l, K.lt.le(l, n, hn), (%of_length(n) : Le(_, l); long(ks, V.Name.of(n), eb))))
-
-def types_if(b: Bool, -d: Bk.Def, -x: Fi.Defs(), e: {b == False{} : Bool}, h: {x == Nil{} : Fi.Defs()}) -> {D.Defs.keep.if(b, d, x) == Nil{} : Fi.Defs()}:
-  match b:
-    case False{}:
-      h
-    case True{}:
-      K.ft({Con{d, x} == Nil{} : Fi.Defs()}, e)
-
-# js: some of the names ks
-def types_out(new: List<&2, Sh.New>, +n: Nat, +ks: Fi.Names(), +js: Fi.Names(), +hw: {Th.Names.within(js, ks) == True{} : Bool}, +hn: {Nat.is_lt(T.Names.longest(ks), n) == True{} : Bool}) -> {D.Defs.keep(T.Goals.types(new, n), js) == Nil{} : Fi.Defs()}:
-  match new:
-    case Nil{}:
-      {==}
-    case Con{Sh.New{Bk.Def{_, +Q, _, _}, _}, +rest}:
-      +k = V.Name.of(n)
-      types_if(Th.Names.has(js, k), Bk.Def{k, Th.Term.T1(), Q, False{}}, D.Defs.keep(T.Goals.types(rest, 1n+n), js), Fi.not_in(js, ks, k, Th.Names.has(js, k), {==}, too_long(Th.Names.has(ks, k), ks, n, {==}, hn), h => Pk.within_has(js, ks, k, hw, h)),
-        types_out(rest, 1n+n, ks, js, hw, K.lt.succ(T.Names.longest(ks), n, hn)))

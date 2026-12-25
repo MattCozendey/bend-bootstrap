@@ -228,6 +228,8 @@ def shelf_if(b: Bool, typed: Bool, m: Maybe<&2, Bool>, i: S.Instance, c: Sl.Chan
           K.and.r(Bool.not(Th.Names.has(open, n)), E.Flag.is_same(Ev.Book.get(f, n), o), eb2))}
     case True{} True{} m +i Sl.Change.put{Bk.Def{+n, +T, +v, +o}, True{}}:
       K.ff(Sp.Shelf.For<E.Shelf.change(True{}, Sl.Change.put{Bk.Def{n, T, v, o}, True{}}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.put{Bk.Def{n, T, v, o}, True{}}))), BookAt(i, w, Sl.Change.put{Bk.Def{n, T, v, o}, True{}})>, eb)
+    case True{} True{} m +i Sl.Change.before{+d, +at, +o}:
+      K.ff(Sp.Shelf.For<E.Shelf.change(True{}, Sl.Change.before{d, at, o}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.before{d, at, o}))), BookAt(i, w, Sl.Change.before{d, at, o})>, eb)
     case True{} True{} m +i Sl.Change.drop{+k}:
       K.ff(Sp.Shelf.For<E.Shelf.change(True{}, Sl.Change.drop{k}, x, u => Sh.Shelf.of(BookAt(i, w, Sl.Change.drop{k}))), BookAt(i, w, Sl.Change.drop{k})>, eb)
     case True{} True{} None{} +i Sl.Change.put{+d, False{}}:
@@ -298,11 +300,23 @@ def hints_drop(m: Maybe<&2, Bool>, -k: Name(), -bad: List<&2, Sl.Hint>, -names: 
     case None{}:
       {==}
 
+def hints_before(m: Maybe<&2, Bool>, -d: Bk.Def, -at: Name(), -o: Bool, -bad: List<&2, Sl.Hint>, -names: Nm.Trie<Bool>, -j: S.Instance) -> {E.Hints.change(m, Sl.Change.before{d, at, o}, bad, names, j) == Bad(Old.Instance.book(j), names) : List<&2, Sl.Hint>}:
+  match m:
+    case Some{False{}}:
+      {==}
+    case Some{True{}}:
+      {==}
+    case None{}:
+      {==}
+
 # names, bad: before the change
 def hints_ok(i: S.Instance, c: Sl.Change, +bad: List<&2, Sl.Hint>, +names: Nm.Trie<Bool>, en: {names == H.Known(Old.Instance.book(i)) : Nm.Trie<Bool>}, eb: {bad == Bad(Old.Instance.book(i), names) : List<&2, Sl.Hint>}) ->
   {E.Hints.change(Nm.Trie.get(Bool, Sl.Change.name(c), names), c, bad, E.Names.change(c, names, Sl.Instance.change(i, c)), Sl.Instance.change(i, c)) == Bad(Old.Instance.book(Sl.Instance.change(i, c)), E.Names.change(c, names, Sl.Instance.change(i, c))) : List<&2, Sl.Hint>}:
   match i c:
     case S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, +is_open}:
       hints_put(Nm.Trie.get(Bool, n, names), ds, open, n, T, v, o, is_open, bad, names, E.Names.change(Sl.Change.put{Bk.Def{n, T, v, o}, is_open}, names, Sl.Instance.change(S.Instance{ds, open}, Sl.Change.put{Bk.Def{n, T, v, o}, is_open})), en, eb, {==}, {==})
+    case +i Sl.Change.before{+d, +at, +o}:
+      +c : Sl.Change = Sl.Change.before{d, at, o}
+      hints_before(Nm.Trie.get(Bool, Sl.Change.name(c), names), d, at, o, bad, E.Names.change(c, names, Sl.Instance.change(i, c)), Sl.Instance.change(i, c))
     case +i Sl.Change.drop{+k}:
       hints_drop(Nm.Trie.get(Bool, k, names), k, bad, E.Names.change(Sl.Change.drop{k}, names, Sl.Instance.change(i, Sl.Change.drop{k})), Sl.Instance.change(i, Sl.Change.drop{k}))
