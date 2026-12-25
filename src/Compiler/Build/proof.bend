@@ -2,6 +2,7 @@
 # =========================================
 #
 # proofs/replay.bend says why a run that follows the log of another one is the same.
+# ../Facts/proof.bend says what the answer of our solver in Known means.
 
 import Base
 import ../../Book/impl.bend as Bk
@@ -19,6 +20,7 @@ import ../Object/impl.bend as Ob
 import ./impl.bend as Bd
 import ./spec.bend as Sp
 import ./proofs/replay.bend as Re
+import ../Facts/proof.bend as Fp
 
 def Log() -> Data:
   Maybe<&2, List<&2, Dr.Choice>>
