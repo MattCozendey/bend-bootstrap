@@ -1,6 +1,6 @@
 import re,random,sys
-g,n,seed=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); random.seed(seed)
-b=open('../ss/%s.bendtt'%g).read(); st=[m.start() for m in re.finditer(r'(?m)^\S',b)]+[len(b)]
+g,n,seed=sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); random.seed(seed)
+b=open(sys.argv[1]+'/%s.bendtt'%g).read(); st=[m.start() for m in re.finditer(r'(?m)^\S',b)]+[len(b)]
 ch=[b[st[i]:st[i+1]] for i in range(len(st)-1)]
 nm=[c.split(' ',1)[0] for c in ch]
 out=[]
@@ -24,4 +24,4 @@ for i in range(n):
   if k=='swap': ok=sub(r'\{==\}',lambda m:'()') if random.random()<.3 else sub(r'(?<=λ)x(\d+)(?= =>)',lambda m:'-x'+m.group(1))
   if k=='arg': ok=sub(r'(?<=[\w)}]) (?:[-+]?)(x\d+)(?=[ )])(?! [:=])',lambda m:'')
   if ok: out.append('mut%d'%i+body)
-open('../ss/m_%s%d.bendtt'%(g,seed),'w').write(''.join(out)+b); print(len(out),'mutants')
+open(sys.argv[1]+'/m_%s%d.bendtt'%(g,seed),'w').write(''.join(out)+b); print(len(out),'mutants')

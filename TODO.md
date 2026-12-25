@@ -197,7 +197,7 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 
 **The order:**
 
-1. The core as a check only, with no proofs, in Bend. The trial above is done.
+1. The core as a check only, with no proofs, in Bend. The trial above is done, and **this is the next step**. `tools/solver-dev/scratchpad/core/README.txt` says how to make the books and run the trial against them. The layout needs, for each def, the list of what its question looked for, since waking depends on it; shared stuck goals need no place of their own.
 2. Goals, holes in many defs, and the cuts (points 4 and 5), with the tactics of `src/Solver/Terms/synth.bend` and those of the trial of the synth, which is done too.
 3. The proofs, up to the laws of 1.6. The domain, the theory and its metatheory stay as they are.
 

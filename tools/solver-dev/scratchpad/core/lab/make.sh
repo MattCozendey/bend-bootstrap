@@ -1,11 +1,12 @@
-cd /tmp/claude-0/s/922549226943/scratchpad/core/lab
+# make.sh WORK: the text of lab.bend, WORK/lab.bendtt
+L=$(realpath "$(dirname "$0")"); R=$(realpath "$L/../../../../.."); cp "$L/lab.bend" "$1/lab.bend"; cd "$1"
 python3 - <<'E'
 import re
 t=open('lab.bend').read()
 t=re.sub(r'(?m)^def (\w+)\((.*)\) -> (\{.*\}):\n  \?TODO', lambda m:f'def LAW_{m[1]}({m[2]}) -> Data:\n  {m[3]}',t)
 open('gen.bend','w').write(t)
 E
-ulimit -s 1953125; export BUN_JSC_maxPerThreadStackUsage=2000000000; rm -f gen.bendtt; bun /home/user/bend-bootstrap/bend/bend2/main.ts gen.bend -o gen.bendtt 2>&1 | head -20
+ulimit -s 1953125; export BUN_JSC_maxPerThreadStackUsage=2000000000; rm -f gen.bendtt; bun "$R"/bend/bend2/main.ts gen.bend -o gen.bendtt 2>&1 | head -20
 python3 - <<'E'
 import re
 t=open('gen.bendtt').read()
