@@ -7,6 +7,7 @@ import ../impl.bend as S
 import ../laws.bend as Old
 import ./solver_laws.bend as Sl
 import ./proposal.bend as Pr
+import ./shelf.bend as Sh
 import ./solver.bend as V
 import ./turns.bend as T
 
@@ -63,9 +64,9 @@ def Edits.all(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, cs: List
 def Names.moved(same: Bool, old: List<&2, Sl.Choice>, +new: List<&2, Sl.Choice>) -> List<&2, List<&2, Word(8n)>>:
   match same:
     case True{}:
-      List.take(&2, List<&2, Word(8n)>, V.Choices.names(new), Nat.sub(List.length(&2, Sl.Choice, new), List.length(&2, Sl.Choice, old)))
+      List.take(&2, List<&2, Word(8n)>, Sh.Choices.names(new), Nat.sub(List.length(&2, Sl.Choice, new), List.length(&2, Sl.Choice, old)))
     case False{}:
-      List.append(&2, List<&2, Word(8n)>, V.Choices.names(old), V.Choices.names(new))
+      List.append(&2, List<&2, Word(8n)>, Sh.Choices.names(old), Sh.Choices.names(new))
 
 # the value for the book of the order
 def Held.for(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, held: Maybe<&1, Held<K>>, +ks: List<&2, List<&2, Word(8n)>>, +filled: List<&2, Sl.Choice>, +ds: List<&2, Bk.Def>) -> K:
@@ -73,7 +74,7 @@ def Held.for(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> Li
     case None{}:
       make(ds)
     case Some{Held{k, js, old}}:
-      Edits.all(~K, ~edit, Changes.of(Names.moved(V.Names.same(js, ks), old, filled), V.Choices.names(filled), ds), k, ds)
+      Edits.all(~K, ~edit, Changes.of(Names.moved(V.Names.same(js, ks), old, filled), Sh.Choices.names(filled), ds), k, ds)
 
 # The turns
 # ---------
@@ -149,10 +150,10 @@ def Solved.held(-K: Type, r: Contract.Solved<V.Page, V.Session>, held: Maybe<&1,
     case Contract.Solved{page, s, fuel, done}:
       Contract.Solved{page, Session{s, held}, fuel, done}
 
-def Solver.page.of(-K: Type, s: Step<K>, m: Nat, room: Bool, batch: List<&2, S.Question>, left: List<&2, S.Question>, next: Nat, again: Bool) -> Contract.Solved<V.Page, Session<K>>:
+def Solver.page.of(-K: Type, s: Step<K>, +m: Nat, room: Bool, batch: List<&2, S.Question>, +left: List<&2, S.Question>, next: Nat, again: Bool) -> Contract.Solved<V.Page, Session<K>>:
   match s:
     case Step{c, held, fuel, _}:
-      Solved.held(K, V.Solver.page.of(c, fuel, m, room, batch, left, next, again), held)
+      Solved.held(K, V.Solver.page.of(V.Compiled.glance(c, m, left), fuel, m, room, batch, left, next, again), held)
 
 def Solver.page.paid(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Paid, held: Maybe<&1, Held<K>>, m: Nat, room: Bool, +batch: List<&2, S.Question>, left: List<&2, S.Question>, next: Nat, +again: Bool) -> Contract.Solved<V.Page, Session<K>>:
   match p:
@@ -199,7 +200,7 @@ def Held.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, held: Ma
     case None{}:
       None{}
     case Some{Held{k, _, filled}}:
-      Some{Held{Edits.all(~K, ~edit, Con{Change.head(change), Changes.of(V.Choices.names(filled), Nil{}, ds)}, k, ds), Nil{}, Nil{}}}
+      Some{Held{Edits.all(~K, ~edit, Con{Change.head(change), Changes.of(Sh.Choices.names(filled), Nil{}, ds)}, k, ds), Nil{}, Nil{}}}
 
 def Kept.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, +c: V.Compiled, held: Maybe<&1, Held<K>>, change: Sl.Change) -> Kept<K>:
   Kept{c, Held.edit(~K, ~edit, held, change, Instance.headed(V.Compiled.i(c)))}
