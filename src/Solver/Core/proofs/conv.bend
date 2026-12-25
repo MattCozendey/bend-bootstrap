@@ -22,7 +22,8 @@ import ./eval.bend as El
 # ==================================
 #
 # l is a level that no free variable of the terms has. A free variable is a Ref that no def has: so what
-# converts with one converts with an index in its place, and under a binder.
+# converts with one converts with an index in its place, and under a binder. What an evaluation gave has no such
+# variable only while there are steps.
 
 def conv(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,

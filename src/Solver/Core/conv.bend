@@ -396,8 +396,8 @@ def Ask.run(n: Nat, c: Ask) -> S.St & Bool:
       Ask.run(p, Calls.next(Ask.run(p, Ask.of(s, l, x, y)), l, f, g, a, b))
 
 # whether a and b convert
-def Conv.of(s: S.St, +l: U32, a: U32, b: U32) -> S.St & Bool:
-  Ask.run(S.Steps.of(l), Ask.of(s, l, a, b))
+def Conv.of(s: S.St, l: U32, +a: U32, b: U32) -> S.St & Bool:
+  Ask.run(S.Steps.of(a), Ask.of(s, l, a, b))
 
 # Quantities and types that fit
 # -----------------------------
@@ -532,10 +532,10 @@ def Fit.all(ok: Bool, s: S.St, l: U32, a: U32, b: U32, c: U32, d: U32) -> Fit:
     case False{}:
       Fit.done{s, False{}}
 
-def Fit.rows.b(v: S.View, typ: Bool, +l: U32, m: U32, a: U32, b: U32) -> Fit:
+def Fit.rows.b(v: S.View, typ: Bool, l: U32, m: U32, +a: U32, b: U32) -> Fit:
   match v typ:
     case S.View{s, _, h, _, _} True{}:
-      Fit.is(Ge.run(S.Steps.of(l), Ge.ask{s, l, a, h}))
+      Fit.is(Ge.run(S.Steps.of(a), Ge.ask{s, l, a, h}))
     case S.View{s, n, c, d, _} False{}:
       Fit.all(Quan.same(m, n), s, l, a, b, c, d)
 
@@ -623,5 +623,5 @@ def Fit.run(n: Nat, c: Fit) -> S.St & Bool:
       Fit.run(p, Fit.next(Fit.run(p, Fit.ask{s, l, u, t}), l, u2, t2))
 
 # whether the type u fits the type t
-def Fits.of(s: S.St, +l: U32, u: U32, t: U32) -> S.St & Bool:
-  Fit.run(S.Steps.of(l), Fit.ask{s, l, u, t})
+def Fits.of(s: S.St, l: U32, +u: U32, t: U32) -> S.St & Bool:
+  Fit.run(S.Steps.of(u), Fit.ask{s, l, u, t})
