@@ -185,6 +185,14 @@ def Parts.ok(k: Bool, +m: U32, a: U32, +b: U32, c: U32) -> Bool:
     Bool.or(k, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c))))),
     Bool.or(Bool.not(U32.is_eq(U32.shrn(m, 27n), 24)), S.Ref.is_closed(b)))
 
+# the row of the entry e, which comes after the rows of rest. R: what holds of those
+type Row.Ok<-k: Bool, -e: Mg.Ent, -rest: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -R: Data> is Data:
+  Row.Ok{
+    i: U32, m: U32, a: U32, b: U32, c: U32, next: U32, ee: {e == Mg.Ent{i, m, a, b, c} : Mg.Ent},
+    ei: {i == U.U(1n+List.length(&2, Mg.Ent, rest)) : U32},
+    at: {P.At(S.Row, rows, i) == S.Row{m, a, b, c, next} : S.Row}, op: {Parts.ok(k, m, a, b, c) == True{} : Bool},
+    nx: Num<k, all, next>, r: R}
+
 # the rows of the store hold the entries of w, one after the other from the place 1 on; and each chain goes on
 # to a row of all
 def Rows.Ok(-k: Bool, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>) -> Data:
@@ -193,13 +201,6 @@ def Rows.Ok(-k: Bool, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>) -> Data:
       Unit
     case Con{e, +rest}:
       Row.Ok<k, e, rest, all, rows, Rows.Ok(k, rest, all, rows)>
-
-type Row.Ok<-k: Bool, -e: Mg.Ent, -rest: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -R: Data> is Data:
-  Row.Ok{
-    i: U32, m: U32, a: U32, b: U32, c: U32, next: U32, ee: {e == Mg.Ent{i, m, a, b, c} : Mg.Ent},
-    ei: {i == U.U(1n+List.length(&2, Mg.Ent, rest)) : U32},
-    at: {P.At(S.Row, rows, i) == S.Row{m, a, b, c, next} : S.Row}, op: {Parts.ok(k, m, a, b, c) == True{} : Bool},
-    nx: Num<k, all, next>, r: R}
 
 # What the tables hold. g: the stamp of now
 # -----------------------------------------
@@ -214,12 +215,12 @@ type HeadOk<-k: Bool, -w: Mg.Rows, -g: U32, -x: S.Head> is Data:
   HeadOk.old{g2: U32, r: U32, e: {x == S.Head{g2, r} : S.Head}, lt: {Lt(g2, g) == True{} : Bool}}
   HeadOk.now{r: U32, e: {x == S.Head{g, r} : S.Head}, p: Num<k, w, r>}
 
-# r is the weak head of t
+# r is the weak head of t, and needs no index, also when no step is left
 type WeakOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -x: S.Weak> is Data:
   WeakOk.old{g2: U32, t: U32, r: U32, e: {x == S.Weak{g2, t, r} : S.Weak}, lt: {Lt(g2, g) == True{} : Bool}}
   WeakOk.now{
     t: U32, r: U32, e: {x == S.Weak{g, t, r} : S.Weak}, T: Bk.Term, R: Bk.Term,
-    pt: Mg.Is<N, w, t, T>, pr: Mg.Is<N, w, r, R>, q: May<m, MF.Run<ds, T, R>>}
+    pt: Mg.Is<N, w, t, T>, pr: Mg.Is<N, w, r, R>, q: May<m, MF.Run<ds, T, R>>, tr: {Mg.Term.loose(R) == 0n : Nat}}
 
 # r is not 0 when a and b convert: a 0 says nothing
 type SameOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: M, -x: S.Same> is Data:
