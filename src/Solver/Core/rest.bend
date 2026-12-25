@@ -51,23 +51,52 @@ def Term.mark(t: Bk.Term, s: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
     case _:
       s
 
-def Rest.if(-R: Type, is_in: Bool, k: List<&2, Word(8n)>, T: Bk.Term, v: Bk.Term, s: Nm.Trie<Bool>, ks: List<&2, List<&2, Word(8n)>>,
-  go: Nm.Trie<Bool> -> List<&2, List<&2, Word(8n)>> -> R) -> R:
-  match is_in:
-    case True{}:
-      go(Term.mark(T, Term.mark(v, s)), Con{k, ks})
-    case False{}:
-      go(s, ks)
+# What some defs rest on
+# ----------------------
 
-# the names of the defs of ds that the names s rest on, before ks. ds: the last def first, since a def names
-# only defs before it
-def Rest.go(ds: List<&2, Bk.Def>, s: Nm.Trie<Bool>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+# ks: the names of the defs that were seen. s: these, and all names that they name
+type Rest is Data:
+  Rest{ks: List<&2, List<&2, Word(8n)>>, s: Nm.Trie<Bool>}
+
+def Rest.if(is_in: Bool, k: List<&2, Word(8n)>, T: Bk.Term, v: Bk.Term, r: Rest) -> Rest:
+  match is_in r:
+    case True{} Rest{ks, s}:
+      Rest{Con{k, ks}, Term.mark(T, Term.mark(v, s))}
+    case False{} r:
+      r
+
+def Rest.has(+k: List<&2, Word(8n)>, r: Rest) -> Bool:
+  match r:
+    case Rest{_, s}:
+      Marks.has(k, s)
+
+# ds: the last def first, since most defs name only defs before them
+def Rest.go(ds: List<&2, Bk.Def>, +r: Rest) -> Rest:
   match ds:
     case Nil{}:
-      ks
+      r
     case Con{Bk.Def{+k, T, v, _}, rest}:
-      +marks = s
-      Rest.if(List<&2, List<&2, Word(8n)>>, Marks.has(k, marks), k, T, v, marks, ks, t => js => Rest.go(rest, t, js))
+      Rest.go(rest, Rest.if(Rest.has(k, r), k, T, v, r))
 
+def Rest.then(done: Bool, ks: List<&2, List<&2, Word(8n)>>, go: Unit -> List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match done:
+    case True{}:
+      ks
+    case False{}:
+      go(Unit{})
+
+# m: how many defs the last pass saw. n: how many passes there can be
+def Rest.more(n: Nat, m: Nat, +ds: List<&2, Bk.Def>, r: Rest) -> List<&2, List<&2, Word(8n)>>:
+  match n r:
+    case 0n Rest{ks, _}:
+      ks
+    case 1n+p Rest{+ks, s}:
+      +l = List.length(&2, List<&2, Word(8n)>, ks)
+      Rest.then(Nat.is_eq(l, m), ks, u => Rest.more(p, l, ds, Rest.go(ds, Rest{Nil{}, s})))
+
+def Rest.rev(+ds: List<&2, Bk.Def>, s: Nm.Trie<Bool>) -> List<&2, List<&2, Word(8n)>>:
+  Rest.more(List.length(&2, Bk.Def, ds), 0n, ds, Rest.go(ds, Rest{Nil{}, s}))
+
+# the names of the defs of ds that the names s rest on, in the order of ds
 def Rest.names(ds: List<&2, Bk.Def>, s: Nm.Trie<Bool>) -> List<&2, List<&2, Word(8n)>>:
-  Rest.go(List.reverse(&2, Bk.Def, ds), s, Nil{})
+  Rest.rev(List.reverse(&2, Bk.Def, ds), s)

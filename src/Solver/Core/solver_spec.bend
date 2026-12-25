@@ -1,5 +1,7 @@
 import Base
+import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
+import ../../Theory/impl.bend as Th
 import ../../Compiler/Names/impl.bend as Nm
 import ../../solver_contract/spec.bend as Contract
 import ../impl.bend as S
@@ -52,9 +54,7 @@ type Def.At<-ds: List<&2, Bk.Def>, -j: Nat, -k: List<&2, Word(8n)>> is Data:
 # the core said the byte of the def, in a session that got the book ds
 def Why.Ok(ds: List<&2, Bk.Def>, w: V.Why) -> Data:
   match w:
-    case V.Why{_, _, None{}}:
-      Unit
-    case V.Why{+j, k, Some{b}}:
+    case V.Why{+j, k, b}:
       And<Def.At<ds, j, k>, Sl.Told<ds, j, b>>
 
 def Part.Marked(p: V.Part) -> Data:
@@ -65,15 +65,79 @@ def Part.Marked(p: V.Part) -> Data:
 def Part.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +p: V.Part) -> Data:
   And<Part.Marked(p), Accepted(V.Part.book(p, i, world))>
 
-type Failed.Of<-i: S.Instance, -p: V.Part, -ds: List<&2, Bk.Def>, -choices: List<&2, Sl.Choice>, -sure: Bool, -why: Nm.Trie<V.Why>> is Data:
-  Failed.Of{
-    ec: {choices == V.Choices.of(ds, Sl.Instance.open(i)) : List<&2, Sl.Choice>}, es: {sure == V.Part.is_sure(p, ds, choices, i) : Bool},
-    ew: Trie.Every(V.Why, why, w => Why.Ok(ds, w))}
+# the term names the def k
+def Term.names_it(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
+  match t:
+    case Bk.Term.Ref{n}:
+      Sd.Name.is_eq(n, k)
+    case Bk.Term.Ann{x, T}:
+      Bool.or(Term.names_it(x, k), Term.names_it(T, k))
+    case Bk.Term.Let{_, v, f}:
+      Bool.or(Term.names_it(v, k), Term.names_it(f, k))
+    case Bk.Term.Typ{q}:
+      Term.names_it(q, k)
+    case Bk.Term.Min{a, b}:
+      Bool.or(Term.names_it(a, k), Term.names_it(b, k))
+    case Bk.Term.All{_, A, B}:
+      Bool.or(Term.names_it(A, k), Term.names_it(B, k))
+    case Bk.Term.Lam{_, f}:
+      Term.names_it(f, k)
+    case Bk.Term.App{_, f, x}:
+      Bool.or(Term.names_it(f, k), Term.names_it(x, k))
+    case Bk.Term.Sig{_, A, B}:
+      Bool.or(Term.names_it(A, k), Term.names_it(B, k))
+    case Bk.Term.Tup{_, a, b}:
+      Bool.or(Term.names_it(a, k), Term.names_it(b, k))
+    case Bk.Term.Prj{h}:
+      Term.names_it(h, k)
+    case Bk.Term.Mat{_, h, m}:
+      Bool.or(Term.names_it(h, k), Term.names_it(m, k))
+    case Bk.Term.Eql{a, b, T}:
+      Bool.or(Term.names_it(a, k), Bool.or(Term.names_it(b, k), Term.names_it(T, k)))
+    case Bk.Term.Rwt{e, P, f}:
+      Bool.or(Term.names_it(e, k), Bool.or(Term.names_it(P, k), Term.names_it(f, k)))
+    case _:
+      False{}
 
-def Failed.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, f: V.Failed) -> Data:
+# one of the defs names the def k
+def Defs.name_it(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Bool:
+  match ds:
+    case Nil{}:
+      False{}
+    case Con{Bk.Def{_, T, v, _}, rest}:
+      Bool.or(Bool.or(Term.names_it(T, k), Term.names_it(v, k)), Defs.name_it(rest, k))
+
+# The core said b of the def k in a part of the filled book. closed: the part has all defs that it names. fit: each
+# hole in it is there once. So the choices, which are the bodies of these holes, decide all of the part
+type Said.Of<-i: S.Instance, -choices: List<&2, Sl.Choice>, -k: List<&2, Word(8n)>, -b: Word(8n)> is Data:
+  Said.Of{
+    world: List<&2, Bk.Term>, ks: List<&2, List<&2, Word(8n)>>, j: Nat,
+    closed: {V.Defs.closed(D.Defs.keep(D.Instance.fill(i, world), ks), V.Marks.of(ks)) == True{} : Bool},
+    ec: {choices == V.Choices.of(D.Defs.keep(D.Instance.fill(i, world), ks), Sl.Instance.open(i)) : List<&2, Sl.Choice>},
+    fit: {Sl.Choices.fit(choices, Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool},
+    at: Def.At<D.Defs.keep(D.Instance.fill(i, world), ks), j, k>, told: Sl.Told<D.Defs.keep(D.Instance.fill(i, world), ks), j, b>}
+
+def Never() -> Data:
+  {False{} == True{} : Bool}
+
+# what makes a hint of a failed part true, whatever is asked (Sl.Hint.True)
+def Hint.Ok(+i: S.Instance, h: Sl.Hint) -> Data:
+  match h:
+    case Sl.Hint.refused{choices, k, +b}:
+      And<{Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, Said.Of<i, choices, k, b>>
+    case Sl.Hint.gave_up{choices, k, +b}:
+      And<{Sl.Letter.gives_up(Sd.Byte.to_u32(b)) == True{} : Bool}, Said.Of<i, choices, k, b>>
+    case Sl.Hint.missing{Some{by}, +k}:
+      And<{Defs.name_it(D.Defs.keep(Old.Instance.book(i), [by]), k) == True{} : Bool}, {Th.Names.has(Sl.Defs.names(Old.Instance.book(i)), k) == False{} : Bool}>
+    case Sl.Hint.twice{Some{by}, +k}:
+      And<{Defs.name_it(D.Defs.keep(Old.Instance.book(i), [by]), k) == True{} : Bool}, {Nat.is_gt(Old.Defs.count(Old.Instance.book(i), k), 1n) == True{} : Bool}>
+    case _:
+      Never()
+
+def Failed.Ok(+i: S.Instance, f: V.Failed) -> Data:
   match f:
-    case V.Failed{+p, choices, sure, why}:
-      And<Part.Marked(p), Failed.Of<i, p, V.Part.book(p, i, world), choices, sure, why>>
+    case V.Failed{p, hints}:
+      And<Part.Marked(p), Trie.Every(Sl.Hint, hints, h => Hint.Ok(i, h))>
 
 def Defs.after(n: Nat, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   match n ds:
@@ -105,7 +169,7 @@ def Run.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, r: V.Run) -> Data:
 type Tried.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -parts: List<&2, V.Part>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>> is Data:
   Tried.Of{
     en: {List.length(&2, Bk.Term, world) == List.length(&2, List<&2, Word(8n)>, Sl.Instance.open(i)) : Nat},
-    ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, world, f)),
+    ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, f)),
     rs: Every(V.Run, runs, r => Run.Ok(i, world, r))}
 
 def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
@@ -113,16 +177,16 @@ def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
     case V.Tried{world, parts, fails, runs}:
       Tried.Of<i, world, parts, fails, runs>
 
-type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -whole: Bool, -tried: List<&2, V.Tried>> is Data:
+type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -whole: Bool, -t: V.Tried, -more: List<&2, V.Tried>> is Data:
   Compiled.Of{
-    ei: {j == i : S.Instance}, en: {names == V.Marks.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>},
-    ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool}, ts: Every(V.Tried, tried, t => Tried.Ok(i, t))}
+    ei: {j == i : S.Instance}, en: {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>},
+    ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool}, tt: Tried.Ok(i, t), ts: Every(V.Tried, more, t => Tried.Ok(i, t))}
 
 # all that the compiled instance holds is true of the instance
 def Represents(c: V.Compiled, i: S.Instance) -> Data:
   match c:
-    case V.Compiled{j, names, whole, tried}:
-      Compiled.Of<i, j, names, whole, tried>
+    case V.Compiled{j, names, whole, t, more}:
+      Compiled.Of<i, j, names, whole, t, more>
 
 # Sessions and pages
 # ------------------
