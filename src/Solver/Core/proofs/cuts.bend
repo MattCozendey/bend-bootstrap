@@ -571,3 +571,15 @@ def tried(
         (%Equal.sym(List<&2, Name()>, Sl.Defs.names(ds), Sl.Defs.names(F), en) : {Names.cover(_, Choices.names(Defs.choices(F, ks, open)), ks, open) == True{} : Bool}; choices_cover(F, ks, open, once)),
         (%Equal.sym(List<&2, Name()>, Sl.Defs.names(ds), Sl.Defs.names(F), en) : {Sl.Choices.fit(Defs.choices(F, ks, open), open, _) == True{} : Bool}; choices_fit(F, ks, open, open, Sl.Defs.names(F), once, opens(F, open), named(F))),
         choices_in(F, S.Instance{ds, open}, w, ks, open, {==}, finds(F, once)), told)
+
+# each world with the choices of w has the same defs of the names ks
+def kept_same(i: S.Instance, +w: List<&2, Bk.Term>, +w2: List<&2, Bk.Term>, +ks: List<&2, Name()>, +h: {Cut.once(i) == True{} : Bool}, c: Sl.Choices.In(i, w2, Cut.choices(i, w, ks))) ->
+  {D.Defs.keep(D.Instance.fill(i, w), ks) == D.Defs.keep(D.Instance.fill(i, w2), ks) : List<&2, Bk.Def>}:
+  match i:
+    case S.Instance{+ds, +open}:
+      +F = D.Defs.fill(ds, open, w)
+      +en = names_fill(ds, open, w)
+      +once = {(%en : {Names.once(_) == True{} : Bool}; h) : {Names.once(Sl.Defs.names(F)) == True{} : Bool}}
+      part_same(S.Instance{ds, open}, Defs.choices(F, ks, open), ks, w, w2,
+        (%Equal.sym(List<&2, Name()>, Sl.Defs.names(ds), Sl.Defs.names(F), en) : {Names.cover(_, Choices.names(Defs.choices(F, ks, open)), ks, open) == True{} : Bool}; choices_cover(F, ks, open, once)),
+        choices_in(F, S.Instance{ds, open}, w, ks, open, {==}, finds(F, once)), c)
