@@ -60,13 +60,53 @@ def x_bare(t: V.Tried) -> {V.Tried.x(bare(t)) == V.Tried.x(t) : Sh.Shelf}:
     case V.Tried{_, _, _, _, _, _, _}:
       {==}
 
+def shown_bare(-xs: List<&2, V.Shown>, t: V.Tried) -> {V.Tried.shown(xs, bare(t)) == bare(V.Tried.shown(xs, t)) : V.Tried}:
+  match t:
+    case V.Tried{_, _, _, _, _, _, _}:
+      {==}
+
+def told_bare(x: V.Told, +j: V.Job, +t: V.Tried) -> {V.Tried.told(x, j, bare(t)) == bare(V.Tried.told(x, j, t)) : V.Tried}:
+  match x:
+    case V.Told{+h, +xs}:
+      %Equal.sym(V.Tried, V.Tried.heard(h, j, bare(t)), bare(V.Tried.heard(h, j, t)), heard_bare(h, j, t)) : {V.Tried.shown(xs, _) == bare(V.Tried.shown(xs, V.Tried.heard(h, j, t))) : V.Tried}
+      shown_bare(xs, V.Tried.heard(h, j, t))
+
+def one_bare(+j: V.Job, +t: V.Tried) -> {V.Tried.ask(j, bare(t)) == bare(V.Tried.ask(j, t)) : V.Tried}:
+  %Equal.sym(Sh.Shelf, V.Tried.x(bare(t)), V.Tried.x(t), x_bare(t)) : {V.Tried.told(V.Job.told(j, _), j, bare(t)) == bare(V.Tried.ask(j, t)) : V.Tried}
+  told_bare(V.Job.told(j, V.Tried.x(t)), j, t)
+
+def small_bare(-ks: List<&2, List<&2, Word(8n)>>, t: V.Tried) -> {V.Tried.small(ks, bare(t)) == bare(V.Tried.small(ks, t)) : V.Tried}:
+  match t:
+    case V.Tried{_, _, _, _, _, _, _}:
+      {==}
+
+def again_bare(j: V.Job, t: V.Tried) -> {V.Job.again(j, bare(t)) == V.Job.again(j, t) : V.Job}:
+  match j t:
+    case V.Job{_, _, _, _, _, _} V.Tried{_, _, _, _, _, _, _}:
+      {==}
+
+def few_bare(few: Bool, +ks: List<&2, List<&2, Word(8n)>>, +j: V.Job, +t: V.Tried) -> {V.Tried.few(few, ks, j, bare(t)) == bare(V.Tried.few(few, ks, j, t)) : V.Tried}:
+  match few:
+    case True{}:
+      +t2 = V.Tried.small(ks, t)
+      %Equal.sym(V.Tried, V.Tried.small(ks, bare(t)), bare(t2), small_bare(ks, t)) : {V.Tried.ask(V.Job.again(j, _), _) == bare(V.Tried.ask(V.Job.again(j, t2), t2)) : V.Tried}
+      %Equal.sym(V.Job, V.Job.again(j, bare(t2)), V.Job.again(j, t2), again_bare(j, t2)) : {V.Tried.ask(_, bare(t2)) == bare(V.Tried.ask(V.Job.again(j, t2), t2)) : V.Tried}
+      one_bare(V.Job.again(j, t2), t2)
+    case False{}:
+      one_bare(j, t)
+
+def job_bare(j: V.Job, +t: V.Tried) -> {V.Job.run(j, bare(t)) == bare(V.Job.run(j, t)) : V.Tried}:
+  match j:
+    case V.Job{+asked, +p, +old, +step, +choices, +fit}:
+      +ks = V.Names.out(V.Part.ks(p), V.Part.s(old))
+      few_bare(V.Names.few(ks, step, V.Part.ks(p)), ks, V.Job{asked, p, old, step, choices, fit}, t)
+
 def run_bare(+j: V.Job, +t: V.Tried) -> {V.Tried.run(j, bare(t)) == bare(V.Tried.run(j, t)) : V.Tried}:
-  %Equal.sym(Sh.Shelf, V.Tried.x(bare(t)), V.Tried.x(t), x_bare(t)) : {V.Tried.heard(V.Job.heard(j, _), j, bare(t)) == bare(V.Tried.run(j, t)) : V.Tried}
-  heard_bare(V.Job.heard(j, V.Tried.x(t)), j, t)
+  job_bare(j, t)
 
 def taken_bare(x: V.Taken, -world: List<&2, Bk.Term>, -at: Sh.Shelf, -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>, -fails: List<&2, V.Failed>, -g: Looks()) -> {V.Work.taken(x, world, at, parts, ones, fails, Nm.Trie.empty{}) == Bare.work(V.Work.taken(x, world, at, parts, ones, fails, g)) : V.Work}:
   match x:
-    case V.Taken{_, _, _}:
+    case V.Taken{_, _}:
       {==}
 
 def want_bare(ws: List<&2, V.Want>, +i: S.Instance, +over: Marks(), +world: List<&2, Bk.Term>, +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +fails: List<&2, V.Failed>, +runs: List<&2, V.Run>, -g: Looks()) ->
