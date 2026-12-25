@@ -163,6 +163,8 @@ def toks(xs: List<&2, Em.Instr>, ts: List<&2, Tok>) -> List<&2, Tok>:
       B(64, B(0, toks(rest, ts)))
     case Con{Em.Instr.call{u}, rest}:
       B(16, Con{Tok.uleb{u}, toks(rest, ts)})
+    case Con{Em.Instr.br{u}, rest}:
+      B(12, Con{Tok.uleb{u}, toks(rest, ts)})
     case Con{Em.Instr.jump{f}, rest}:
       B(18, toks.fn(f, toks(rest, ts)))
     case Con{Em.Instr.goto{t}, rest}:
@@ -171,6 +173,8 @@ def toks(xs: List<&2, Em.Instr>, ts: List<&2, Tok>) -> List<&2, Tok>:
       B(4, B(126, toks(a, B(5, toks(b, B(11, toks(rest, ts)))))))
     case Con{Em.Instr.when{a}, rest}:
       B(4, B(64, toks(a, B(11, toks(rest, ts)))))
+    case Con{Em.Instr.loop{a}, rest}:
+      B(3, B(126, toks(a, B(11, toks(rest, ts)))))
     case Con{Em.Instr.flat_grow{}, rest}:
       B(64, B(1, toks(rest, ts)))
     case Con{Em.Instr.flat_store{}, rest}:
@@ -239,6 +243,8 @@ def out(xs: List<&2, Em.Instr>, +ts: List<&2, Tok>, +o: Ob.Out) -> {Toks.out(tok
       out(rest, ts, Ob.Out.byte(0, Ob.Out.byte(64, o)))
     case Con{Em.Instr.call{+u}, +rest}:
       out(rest, ts, Ob.Out.uleb(u, Ob.Out.byte(16, o)))
+    case Con{Em.Instr.br{+u}, +rest}:
+      out(rest, ts, Ob.Out.uleb(u, Ob.Out.byte(12, o)))
     case Con{Em.Instr.jump{+f}, +rest}:
       Equal.trans(Ob.Out, Toks.out(toks.fn(f, toks(rest, ts)), Ob.Out.byte(18, o)), Toks.out(toks(rest, ts), Ob.Out.fn(f, Ob.Out.byte(18, o))), Toks.out(ts, Ob.Out.code(rest, Ob.Out.fn(f, Ob.Out.byte(18, o)))), out.fn(f, toks(rest, ts), Ob.Out.byte(18, o)), out(rest, ts, Ob.Out.fn(f, Ob.Out.byte(18, o))))
     case Con{Em.Instr.goto{+y}, +rest}:
@@ -248,6 +254,8 @@ def out(xs: List<&2, Em.Instr>, +ts: List<&2, Tok>, +o: Ob.Out) -> {Toks.out(tok
         Equal.trans(Ob.Out, Toks.out(toks(b, B(11, toks(rest, ts))), Ob.Out.byte(5, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(4, o))))), Toks.out(toks(rest, ts), Ob.Out.byte(11, Ob.Out.code(b, Ob.Out.byte(5, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(4, o))))))), Toks.out(ts, Ob.Out.code(rest, Ob.Out.byte(11, Ob.Out.code(b, Ob.Out.byte(5, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(4, o)))))))), out(b, B(11, toks(rest, ts)), Ob.Out.byte(5, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(4, o))))), out(rest, ts, Ob.Out.byte(11, Ob.Out.code(b, Ob.Out.byte(5, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(4, o)))))))))
     case Con{Em.Instr.when{+a}, +rest}:
       Equal.trans(Ob.Out, Toks.out(toks(a, B(11, toks(rest, ts))), Ob.Out.byte(64, Ob.Out.byte(4, o))), Toks.out(toks(rest, ts), Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(64, Ob.Out.byte(4, o))))), Toks.out(ts, Ob.Out.code(rest, Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(64, Ob.Out.byte(4, o)))))), out(a, B(11, toks(rest, ts)), Ob.Out.byte(64, Ob.Out.byte(4, o))), out(rest, ts, Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(64, Ob.Out.byte(4, o))))))
+    case Con{Em.Instr.loop{+a}, +rest}:
+      Equal.trans(Ob.Out, Toks.out(toks(a, B(11, toks(rest, ts))), Ob.Out.byte(126, Ob.Out.byte(3, o))), Toks.out(toks(rest, ts), Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(3, o))))), Toks.out(ts, Ob.Out.code(rest, Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(3, o)))))), out(a, B(11, toks(rest, ts)), Ob.Out.byte(126, Ob.Out.byte(3, o))), out(rest, ts, Ob.Out.byte(11, Ob.Out.code(a, Ob.Out.byte(126, Ob.Out.byte(3, o))))))
     case Con{Em.Instr.flat_grow{}, +rest}:
       out(rest, ts, Ob.Out.byte(1, Ob.Out.byte(64, o)))
     case Con{Em.Instr.flat_store{}, +rest}:
@@ -283,6 +291,12 @@ def bytes.op(o: Em.Opcode, -r: Bs()) -> {C.Op.put(C.Op.byte(Lo.Low.op(o)), r) ==
     case Em.Opcode.shl{}:
       {==}
     case Em.Opcode.shr{}:
+      {==}
+    case Em.Opcode.popcnt{}:
+      {==}
+    case Em.Opcode.ctz{}:
+      {==}
+    case Em.Opcode.clz{}:
       {==}
     case Em.Opcode.eq{}:
       {==}
@@ -380,6 +394,8 @@ def bytes(xs: List<&2, Em.Instr>, +ts: List<&2, Tok>, +n: Nu.Nums, +r: Bs()) -> 
       Equal.cong(Bs(), Bs(), x => L.Put(64, L.Put(0, x)), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r))
     case Con{Em.Instr.call{+u}, +rest}:
       Equal.cong(Bs(), Bs(), x => L.Put(16, L.Uleb(u, x)), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r))
+    case Con{Em.Instr.br{+u}, +rest}:
+      Equal.cong(Bs(), Bs(), x => L.Put(12, L.Uleb(u, x)), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r))
     case Con{Em.Instr.jump{+f}, +rest}:
       bytes.fn(f, Lo.Low.code(rest, n), n, toks(rest, ts), r, Toks.bytes(ts, n, r), bytes(rest, ts, n, r))
     case Con{Em.Instr.goto{+t}, +rest}:
@@ -391,6 +407,9 @@ def bytes(xs: List<&2, Em.Instr>, +ts: List<&2, Tok>, +n: Nu.Nums, +r: Bs()) -> 
     case Con{Em.Instr.when{+a}, +rest}:
       %Equal.sym(Bs(), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r)) : {L.Put(4, L.Put(64, C.As.bytes(Lo.Low.code(a, n), L.Put(11, _)))) == Toks.bytes(toks(Con{Em.Instr.when{a}, rest}, ts), n, r) : Bs()}
       Equal.cong(Bs(), Bs(), x => L.Put(4, L.Put(64, x)), C.As.bytes(Lo.Low.code(a, n), Toks.bytes(B(11, toks(rest, ts)), n, r)), Toks.bytes(toks(a, B(11, toks(rest, ts))), n, r), bytes(a, B(11, toks(rest, ts)), n, r))
+    case Con{Em.Instr.loop{+a}, +rest}:
+      %Equal.sym(Bs(), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r)) : {L.Put(3, L.Put(126, C.As.bytes(Lo.Low.code(a, n), L.Put(11, _)))) == Toks.bytes(toks(Con{Em.Instr.loop{a}, rest}, ts), n, r) : Bs()}
+      Equal.cong(Bs(), Bs(), x => L.Put(3, L.Put(126, x)), C.As.bytes(Lo.Low.code(a, n), Toks.bytes(B(11, toks(rest, ts)), n, r)), Toks.bytes(toks(a, B(11, toks(rest, ts))), n, r), bytes(a, B(11, toks(rest, ts)), n, r))
     case Con{Em.Instr.flat_grow{}, +rest}:
       Equal.cong(Bs(), Bs(), x => L.Put(64, L.Put(1, x)), C.As.bytes(Lo.Low.code(rest, n), Toks.bytes(ts, n, r)), Toks.bytes(toks(rest, ts), n, r), bytes(rest, ts, n, r))
     case Con{Em.Instr.flat_store{}, +rest}:

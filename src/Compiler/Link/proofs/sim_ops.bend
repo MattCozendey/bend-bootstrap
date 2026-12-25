@@ -384,6 +384,8 @@ def prim.mid(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.El
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Prim.u32_to_nat{}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
+    case Nt.Prim.u32_count{+c0}:
+      Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Prim.u32_from_nat{}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Prim.u32_fit{_}:
@@ -510,6 +512,8 @@ def prim.fin(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32
       Ou.u32_shr(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Prim.u32_to_nat{}:
       Ou.u32_to_nat(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
+    case Nt.Prim.u32_count{+c0}:
+      Ou.u32_count(x, c0, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Prim.u32_from_nat{}:
       Ou.u32_from_nat(x, y, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f)
     case Nt.Prim.u32_fit{+j}:

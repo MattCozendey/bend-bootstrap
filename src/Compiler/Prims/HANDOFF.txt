@@ -2,7 +2,7 @@ PRIMS: STATE OF THE WORK
 ========================
 impl.bend  Prims.at(t, k): which primitive the def k of the defs t is. Def.prim(d, k, t): the same for a caller that
            has the def d of the name k in hand (Prims.at(t, k) is Def.prim(get(k, t), k, t)).
-spec.bend  61 laws, one for each primitive that the optimizer uses, and at_same (a book that changes). All filled.
+spec.bend  64 laws, one for each primitive that the optimizer uses, and at_same (a book that changes). All filled.
 proofs/    complete, no holes.
 
 HOW THE RECOGNITION WORKS
@@ -31,7 +31,7 @@ PROOFS (in the order in which they build on each other)
 - plain, bool, nat, word, sum, u32, byte, divide: one lemma for each primitive, from Good to Cl.
 - same: bodies that compare equal are equal. fit: what Def.fit says. ids: Prim.id says which primitive it is; depth.
 - sound: at.ok: Holds and Is(t, k, p) give Good<ds, p, k>.
-- laws: the 61 laws.
+- laws: the 64 laws.
 - depth, change: at_same. laws.bend imports change.bend, so that its fill is in reach.
 
 A NEW PRIMITIVE
@@ -56,3 +56,10 @@ WORDS OF UP TO 32 BITS, AND LOOPS IN TEMPLATES
   Nat.divmod.go (a constant divisor) and U32.divmod.go (a constant divisor). Each of these loops has a shape too.
 - A new primitive needs this as well: every loop that is reachable from its row must have arithmetic of its own, or a
   shape. Else its calls in templates cost what the loop costs.
+
+COUNTS OF BITS
+- U32.popcount, U32.ctz and U32.log2 give a Nat, and are one Wasm instruction each (popcnt, ctz, and 31 - clz, 0 for 0).
+  Native has one operation for the three, Prim.u32_count{c}; proofs split it by Count at once, because Count.put is
+  stuck for a variable.
+- The literals in their code (lit1, lit1431655765, ..) have rows, so that Prims.are compares them as names.
+- proofs/count.bend has the facts; the maths of the bits is in shared/wasm/bits.bend and counts.bend.

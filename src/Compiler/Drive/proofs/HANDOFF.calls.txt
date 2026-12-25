@@ -40,6 +40,9 @@ THE LAW args.ok
                    (Dr.St.arith).
 - call_ret.bend    ret.ok (Dr.Named.ret): the frames get the value that K gave (Gave of call_held.bend).
 - call_goes.bend   calls.ok: a call of the code c with the flags ds goes to Dr.Def.entry(ds, c), with R.Calls.
+- loop_self.bend   round.ok: a call of any def k with numbers of the kinds ks goes to the block Dr.Loop.tpl(k, ds, ks).
+                   loop.use: what Dr.Ctx.loop gives is such a block, for a call of the def itself (or.use) and for a
+                   call of another def that gets copies (copy.use, Fc.Copy.kinds).
 - call_args.bend   few.ok, part.ok, small.ok, inline.ok, tail.ok, and THE LAW args.ok.
 
 THE LAW call.ok

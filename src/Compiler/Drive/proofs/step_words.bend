@@ -421,6 +421,12 @@ def ends(e: Fl.State, +x: R.Cx, -n: Nat, -q: Nat, r: N.End.right(e, x, n, q)) ->
           Rk.ever.zero(x)
         case Fl.Code.test{_, _, _, _, _}:
           Rk.ever.zero(x)
+        case Fl.Code.len{_, _, _}:
+          Rk.ever.zero(x)
+        case Fl.Code.at{_, _, _, _, _}:
+          Rk.ever.zero(x)
+        case Fl.Code.put{_, _, _, _, _, _}:
+          Rk.ever.zero(x)
         case Fl.Code.stuck{}:
           Rk.ever.zero(x)
 

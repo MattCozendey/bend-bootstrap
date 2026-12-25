@@ -78,81 +78,97 @@ def Tail.typed(t: Maybe<&2, It.Ty>, w: Bool, vs: List<&2, Bool>) -> Maybe<&2, Ou
     case None{}:
       None{}
 
-# the code xs in a function of the width w, from the operands vs
-def As.typed(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, vs: List<&2, Bool>) -> Maybe<&2, Out>:
+# what each label takes, the last block first
+def Labels() -> Data:
+  List<&2, List<&2, Sx.Wasm.Valtype>>
+
+# a branch to a label that takes nothing: that of a loop
+def Br.typed(t: Maybe<&2, List<&2, Sx.Wasm.Valtype>>) -> Maybe<&2, Out>:
+  match t:
+    case Some{Nil{}}:
+      Some{Out.dead{}}
+    case _:
+      None{}
+
+# the code xs in a function of the width w, in the blocks lb, from the operands vs
+def As.typed(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bool>) -> Maybe<&2, Out>:
   match xs vs:
     case Nil{} us:
       Some{Out.live{us}}
     case Con{C.As.op{C.Op.drop{}}, rest} Con{_, us}:
-      As.typed(rest, n, w, us)
+      As.typed(rest, n, w, lb, us)
     case Con{C.As.op{C.Op.select{}}, rest} Con{False{}, Con{True{}, Con{True{}, us}}}:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.op{C.Op.eqz{}}, rest} Con{True{}, us}:
-      As.typed(rest, n, w, Con{False{}, us})
+      As.typed(rest, n, w, lb, Con{False{}, us})
     case Con{C.As.op{C.Op.un{o}}, rest} Con{True{}, us}:
-      when(Vd.Wasm.valid.is_unop(Sx.Wasm.Numtype.i64{}, o), As.typed(rest, n, w, Con{True{}, us}))
+      when(Vd.Wasm.valid.is_unop(Sx.Wasm.Numtype.i64{}, o), As.typed(rest, n, w, lb, Con{True{}, us}))
     case Con{C.As.op{C.Op.bin{o}}, rest} Con{True{}, Con{True{}, us}}:
-      when(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, Con{True{}, us}))
+      when(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, lb, Con{True{}, us}))
     case Con{C.As.op{C.Op.rel{o}}, rest} Con{True{}, Con{True{}, us}}:
-      when(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, Con{False{}, us}))
+      when(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, lb, Con{False{}, us}))
     case Con{C.As.op{C.Op.eqz32{}}, rest} Con{False{}, us}:
-      As.typed(rest, n, w, Con{False{}, us})
+      As.typed(rest, n, w, lb, Con{False{}, us})
     case Con{C.As.op{C.Op.bin32{o}}, rest} Con{False{}, Con{False{}, us}}:
-      when(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, Con{False{}, us}))
+      when(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, lb, Con{False{}, us}))
     case Con{C.As.op{C.Op.rel32{o}}, rest} Con{False{}, Con{False{}, us}}:
-      when(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, Con{False{}, us}))
+      when(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, lb, Con{False{}, us}))
     case Con{C.As.op{C.Op.wrap{}}, rest} Con{True{}, us}:
-      As.typed(rest, n, w, Con{False{}, us})
+      As.typed(rest, n, w, lb, Con{False{}, us})
     case Con{C.As.op{C.Op.extend{_}}, rest} Con{False{}, us}:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.i32{_}, rest} us:
-      As.typed(rest, n, w, Con{False{}, us})
+      As.typed(rest, n, w, lb, Con{False{}, us})
     case Con{C.As.i64{_, _}, rest} us:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.ten{_, _}, rest} us:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.low{_, _}, rest} us:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.four{_}, rest} us:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.mask{_}, rest} us:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.reg{_}, rest} us:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.reg_set{_}, rest} Con{True{}, us}:
-      As.typed(rest, n, w, us)
+      As.typed(rest, n, w, lb, us)
     case Con{C.As.load{_}, rest} Con{False{}, us}:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.store{_}, rest} Con{True{}, Con{False{}, us}}:
-      As.typed(rest, n, w, us)
+      As.typed(rest, n, w, lb, us)
     case Con{C.As.load8{}, rest} Con{False{}, us}:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.store8{}, rest} Con{True{}, Con{False{}, us}}:
-      As.typed(rest, n, w, us)
+      As.typed(rest, n, w, lb, us)
     case Con{C.As.grow{}, rest} Con{False{}, us}:
-      As.typed(rest, n, w, Con{False{}, us})
+      As.typed(rest, n, w, lb, Con{False{}, us})
     case Con{C.As.far_load{}, rest} Con{False{}, us}:
-      As.typed(rest, n, w, Con{True{}, us})
+      As.typed(rest, n, w, lb, Con{True{}, us})
     case Con{C.As.far_store{}, rest} Con{True{}, Con{False{}, us}}:
-      As.typed(rest, n, w, us)
+      As.typed(rest, n, w, lb, us)
     case Con{C.As.far_grow{}, rest} Con{False{}, us}:
-      As.typed(rest, n, w, Con{False{}, us})
+      As.typed(rest, n, w, lb, Con{False{}, us})
     case Con{C.As.get{_}, rest} us:
-      As.typed(rest, n, w, Con{w, us})
+      As.typed(rest, n, w, lb, Con{w, us})
     case Con{C.As.set{_}, rest} Con{b, us}:
-      when(V.same(b, w), As.typed(rest, n, w, us))
+      when(V.same(b, w), As.typed(rest, n, w, lb, us))
     case Con{C.As.tee{_}, rest} Con{b, us}:
-      when(V.same(b, w), As.typed(rest, n, w, Con{w, us}))
+      when(V.same(b, w), As.typed(rest, n, w, lb, Con{w, us}))
     case Con{C.As.call{f}, rest} us:
-      Call.typed(V.Cn.sig(n, f), us, r => As.typed(rest, n, w, r))
+      Call.typed(V.Cn.sig(n, f), us, r => As.typed(rest, n, w, lb, r))
     case Con{C.As.tail{_, f}, Nil{}} us:
       Tail.typed(V.Cn.sig(n, f), w, us)
     case Con{C.As.goto{t}, Nil{}} Con{False{}, us}:
       Tail.typed(V.Cn.type(n, t), w, us)
     case Con{C.As.if{a, b}, rest} Con{False{}, us}:
-      when(Ends.one(As.typed(a, n, w, Nil{}), True{}), when(Ends.one(As.typed(b, n, w, Nil{}), True{}), As.typed(rest, n, w, Con{True{}, us})))
+      when(Ends.one(As.typed(a, n, w, Con{[C.i64()], lb}, Nil{}), True{}), when(Ends.one(As.typed(b, n, w, Con{[C.i64()], lb}, Nil{}), True{}), As.typed(rest, n, w, lb, Con{True{}, us})))
     case Con{C.As.when{a}, rest} Con{False{}, us}:
-      when(Ends.none(As.typed(a, n, w, Nil{})), As.typed(rest, n, w, us))
+      when(Ends.none(As.typed(a, n, w, Con{Nil{}, lb}, Nil{})), As.typed(rest, n, w, lb, us))
+    case Con{C.As.loop{a}, rest} us:
+      when(Ends.one(As.typed(a, n, w, Con{Nil{}, lb}, Nil{}), True{}), As.typed(rest, n, w, lb, Con{True{}, us}))
+    case Con{C.As.br{d}, Nil{}} _:
+      Br.typed(Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, lb, d))
     case Con{C.As.op{C.Op.return{}}, Nil{}} Con{b, _}:
       when(V.same(b, w), Some{Out.dead{}})
     case Con{C.As.op{C.Op.unreachable{}}, Nil{}} _:
@@ -184,6 +200,8 @@ def As.seen(xs: List<&2, C.As>, +n: V.Cn, +k: Nat) -> Bool:
       As.seen(a, n, k) && (As.seen(b, n, k) && As.seen(rest, n, k))
     case Con{C.As.when{a}, rest}:
       As.seen(a, n, k) && As.seen(rest, n, k)
+    case Con{C.As.loop{a}, rest}:
+      As.seen(a, n, k) && As.seen(rest, n, k)
     case Con{_, rest}:
       As.seen(rest, n, k)
 
@@ -196,9 +214,6 @@ def Out.stack(t: Out, +w: Bool, k: Nat) -> Vd.Wasm.Stack:
       V.St(w, us, k)
     case Out.dead{}:
       V.Dead(w, k)
-
-def Labels() -> Data:
-  List<&2, List<&2, Sx.Wasm.Valtype>>
 
 # the validator ends the code xs, from the operands vs, with the stack of t
 def Sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bool>, +k: Nat, t: Out) -> Data:
@@ -237,8 +252,8 @@ def stop(-x: Sx.Wasm.Instr, +n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, Boo
 
 def call.of(m: Maybe<&2, List<&2, Bool>>, +n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, Bool>, +k: Nat, +t: Out, +f: U32, +rest: List<&2, C.As>, +p: Nat, +v: Bool,
   +h: {V.Cn.sig(n, f) == Some{It.Ty{p, v}} : Maybe<&2, It.Ty>}, +hp: {V.Pops(p, v, vs) == m : Maybe<&2, List<&2, Bool>>},
-  e: {Call.after(m, v, r => As.typed(rest, n, w, r)) == Some{t} : Maybe<&2, Out>},
-  ih: @us: List<&2, Bool> -> @d: {As.typed(rest, n, w, us) == Some{t} : Maybe<&2, Out>} -> Sound(rest, n, w, lb, us, k, t)) -> Sound(Con{C.As.call{f}, rest}, n, w, lb, vs, k, t):
+  e: {Call.after(m, v, r => As.typed(rest, n, w, lb, r)) == Some{t} : Maybe<&2, Out>},
+  ih: @us: List<&2, Bool> -> @d: {As.typed(rest, n, w, lb, us) == Some{t} : Maybe<&2, Out>} -> Sound(rest, n, w, lb, us, k, t)) -> Sound(Con{C.As.call{f}, rest}, n, w, lb, vs, k, t):
   match m:
     case Some{+us}:
       step(Sx.Wasm.Instr.call{f}, rest, n, w, lb, vs, Con{v, us}, k, t, Con{C.As.call{f}, rest}, {==}, V.call(n, w, lb, vs, us, k, C.As.code(rest, Nil{}), f, p, v, h, hp), ih(Con{v, us}, e))
@@ -246,8 +261,8 @@ def call.of(m: Maybe<&2, List<&2, Bool>>, +n: V.Cn, +w: Bool, +lb: Labels(), +vs
       K.none.some(Out, Sound(Con{C.As.call{f}, rest}, n, w, lb, vs, k, t), t, e)
 
 def call(s: Maybe<&2, It.Ty>, +n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, Bool>, +k: Nat, +t: Out, +f: U32, +rest: List<&2, C.As>, +h: {V.Cn.sig(n, f) == s : Maybe<&2, It.Ty>},
-  e: {Call.typed(s, vs, r => As.typed(rest, n, w, r)) == Some{t} : Maybe<&2, Out>},
-  ih: @us: List<&2, Bool> -> @d: {As.typed(rest, n, w, us) == Some{t} : Maybe<&2, Out>} -> Sound(rest, n, w, lb, us, k, t)) -> Sound(Con{C.As.call{f}, rest}, n, w, lb, vs, k, t):
+  e: {Call.typed(s, vs, r => As.typed(rest, n, w, lb, r)) == Some{t} : Maybe<&2, Out>},
+  ih: @us: List<&2, Bool> -> @d: {As.typed(rest, n, w, lb, us) == Some{t} : Maybe<&2, Out>} -> Sound(rest, n, w, lb, us, k, t)) -> Sound(Con{C.As.call{f}, rest}, n, w, lb, vs, k, t):
   match s:
     case Some{It.Ty{+p, +v}}:
       call.of(V.Pops(p, v, vs), n, w, lb, vs, k, t, f, rest, p, v, h, {==}, e, ih)
@@ -291,11 +306,22 @@ def goto(s: Maybe<&2, It.Ty>, +n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, B
     case None{}:
       K.none.some(Out, Sound([C.As.goto{y}], n, w, lb, Con{False{}, vs}, k, t), t, e)
 
+# go on from the start of a loop
+def br(m: Maybe<&2, List<&2, Sx.Wasm.Valtype>>, +n: V.Cn, +w: Bool, +lb: Labels(), +vs: List<&2, Bool>, +k: Nat, +t: Out, +d: U32, h: {Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, lb, d) == m : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}, e: {Br.typed(m) == Some{t} : Maybe<&2, Out>}) ->
+  Sound([C.As.br{d}], n, w, lb, vs, k, t):
+  match m:
+    case Some{Nil{}}:
+      stop(Sx.Wasm.Instr.br{d}, n, w, lb, vs, k, t, [C.As.br{d}], {==}, V.br(n, w, lb, vs, k, Nil{}, d, h), e)
+    case Some{Con{_, _}}:
+      K.none.some(Out, Sound([C.As.br{d}], n, w, lb, vs, k, t), t, e)
+    case None{}:
+      K.none.some(Out, Sound([C.As.br{d}], n, w, lb, vs, k, t), t, e)
+
 # Blocks
 # ------
 
-def block.one(r: Maybe<&2, Out>, +a: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), +k: Nat, h: {Ends.one(r, True{}) == True{} : Bool}, e: {As.typed(a, n, w, Nil{}) == r : Maybe<&2, Out>},
-  ih: @t: Out -> @d: {As.typed(a, n, w, Nil{}) == Some{t} : Maybe<&2, Out>} -> Sound(a, n, w, Con{[C.i64()], lb}, Nil{}, k, t)) -> {V.Block(C.As.code(a, Nil{}), n, w, lb, k, [C.i64()]) == True{} : Bool}:
+def block.one(r: Maybe<&2, Out>, +a: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), +k: Nat, h: {Ends.one(r, True{}) == True{} : Bool}, e: {As.typed(a, n, w, Con{[C.i64()], lb}, Nil{}) == r : Maybe<&2, Out>},
+  ih: @t: Out -> @d: {As.typed(a, n, w, Con{[C.i64()], lb}, Nil{}) == Some{t} : Maybe<&2, Out>} -> Sound(a, n, w, Con{[C.i64()], lb}, Nil{}, k, t)) -> {V.Block(C.As.code(a, Nil{}), n, w, lb, k, [C.i64()]) == True{} : Bool}:
   match r:
     case Some{Out.live{Con{True{}, Nil{}}}}:
       %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, V.go(C.As.code(a, Nil{}), n, w, Con{[C.i64()], lb}, V.St(w, Nil{}, k)), Some{V.St(w, [True{}], k)}, ih(Out.live{[True{}]}, e)) :
@@ -314,8 +340,28 @@ def block.one(r: Maybe<&2, Out>, +a: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: La
     case None{}:
       K.ff({V.Block(C.As.code(a, Nil{}), n, w, lb, k, [C.i64()]) == True{} : Bool}, h)
 
-def block.none(r: Maybe<&2, Out>, +a: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), +k: Nat, h: {Ends.none(r) == True{} : Bool}, e: {As.typed(a, n, w, Nil{}) == r : Maybe<&2, Out>},
-  ih: @t: Out -> @d: {As.typed(a, n, w, Nil{}) == Some{t} : Maybe<&2, Out>} -> Sound(a, n, w, Con{Nil{}, lb}, Nil{}, k, t)) -> {V.Block(C.As.code(a, Nil{}), n, w, lb, k, Nil{}) == True{} : Bool}:
+def block.loop(r: Maybe<&2, Out>, +a: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), +k: Nat, h: {Ends.one(r, True{}) == True{} : Bool}, e: {As.typed(a, n, w, Con{Nil{}, lb}, Nil{}) == r : Maybe<&2, Out>},
+  ih: @t: Out -> @d: {As.typed(a, n, w, Con{Nil{}, lb}, Nil{}) == Some{t} : Maybe<&2, Out>} -> Sound(a, n, w, Con{Nil{}, lb}, Nil{}, k, t)) -> {V.Round(C.As.code(a, Nil{}), n, w, lb, k) == True{} : Bool}:
+  match r:
+    case Some{Out.live{Con{True{}, Nil{}}}}:
+      %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, V.go(C.As.code(a, Nil{}), n, w, Con{Nil{}, lb}, V.St(w, Nil{}, k)), Some{V.St(w, [True{}], k)}, ih(Out.live{[True{}]}, e)) :
+        {Vd.Wasm.valid.is_end(V.Cx(n, w, Con{Nil{}, lb}), _, [C.i64()]) == True{} : Bool}
+      {==}
+    case Some{Out.dead{}}:
+      %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, V.go(C.As.code(a, Nil{}), n, w, Con{Nil{}, lb}, V.St(w, Nil{}, k)), Some{V.Dead(w, k)}, ih(Out.dead{}, e)) :
+        {Vd.Wasm.valid.is_end(V.Cx(n, w, Con{Nil{}, lb}), _, [C.i64()]) == True{} : Bool}
+      {==}
+    case Some{Out.live{Nil{}}}:
+      K.ff({V.Round(C.As.code(a, Nil{}), n, w, lb, k) == True{} : Bool}, h)
+    case Some{Out.live{Con{False{}, Nil{}}}}:
+      K.ff({V.Round(C.As.code(a, Nil{}), n, w, lb, k) == True{} : Bool}, h)
+    case Some{Out.live{Con{_, Con{_, _}}}}:
+      K.ff({V.Round(C.As.code(a, Nil{}), n, w, lb, k) == True{} : Bool}, h)
+    case None{}:
+      K.ff({V.Round(C.As.code(a, Nil{}), n, w, lb, k) == True{} : Bool}, h)
+
+def block.none(r: Maybe<&2, Out>, +a: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), +k: Nat, h: {Ends.none(r) == True{} : Bool}, e: {As.typed(a, n, w, Con{Nil{}, lb}, Nil{}) == r : Maybe<&2, Out>},
+  ih: @t: Out -> @d: {As.typed(a, n, w, Con{Nil{}, lb}, Nil{}) == Some{t} : Maybe<&2, Out>} -> Sound(a, n, w, Con{Nil{}, lb}, Nil{}, k, t)) -> {V.Block(C.As.code(a, Nil{}), n, w, lb, k, Nil{}) == True{} : Bool}:
   match r:
     case Some{Out.live{Nil{}}}:
       %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, V.go(C.As.code(a, Nil{}), n, w, Con{Nil{}, lb}, V.St(w, Nil{}, k)), Some{V.St(w, Nil{}, k)}, ih(Out.live{Nil{}}, e)) :
@@ -376,7 +422,7 @@ def ret(b: Bool, +n: V.Cn, w: Bool, +lb: Labels(), +vs: List<&2, Bool>, +k: Nat,
 # ---------
 
 # the validator agrees with the check
-def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bool>, +k: Nat, +t: Out, +hs: {As.seen(xs, n, k) == True{} : Bool}, +e: {As.typed(xs, n, w, vs) == Some{t} : Maybe<&2, Out>}) -> Sound(xs, n, w, lb, vs, k, t):
+def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bool>, +k: Nat, +t: Out, +hs: {As.seen(xs, n, k) == True{} : Bool}, +e: {As.typed(xs, n, w, lb, vs) == Some{t} : Maybe<&2, Out>}) -> Sound(xs, n, w, lb, vs, k, t):
   match xs vs:
     case Nil{} +us:
       %K.some.inj(Out, Out.live{us}, t, e) : {V.go(Nil{}, n, w, lb, V.St(w, us, k)) == Some{Out.stack(_, w, k)} : Maybe<&2, Vd.Wasm.Stack>}
@@ -406,13 +452,13 @@ def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bo
     case Con{C.As.op{C.Op.eqz{}}, +rest} Con{False{}, +us}:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.eqz{}}, rest}, n, w, lb, Con{False{}, us}, k, t), t, e)
     case Con{C.As.op{C.Op.un{+o}}, +rest} Con{True{}, +us}:
-      step(C.Op.instr(C.Op.un{o}), rest, n, w, lb, Con{True{}, us}, Con{True{}, us}, k, t, Con{C.As.op{C.Op.un{o}}, rest}, {==}, V.un(o, n, w, lb, us, k, C.As.code(rest, Nil{}), when.ok(Vd.Wasm.valid.is_unop(Sx.Wasm.Numtype.i64{}, o), As.typed(rest, n, w, Con{True{}, us}), t, e)), sound(rest, n, w, lb, Con{True{}, us}, k, t, hs, when.r(Vd.Wasm.valid.is_unop(Sx.Wasm.Numtype.i64{}, o), As.typed(rest, n, w, Con{True{}, us}), t, e)))
+      step(C.Op.instr(C.Op.un{o}), rest, n, w, lb, Con{True{}, us}, Con{True{}, us}, k, t, Con{C.As.op{C.Op.un{o}}, rest}, {==}, V.un(o, n, w, lb, us, k, C.As.code(rest, Nil{}), when.ok(Vd.Wasm.valid.is_unop(Sx.Wasm.Numtype.i64{}, o), As.typed(rest, n, w, lb, Con{True{}, us}), t, e)), sound(rest, n, w, lb, Con{True{}, us}, k, t, hs, when.r(Vd.Wasm.valid.is_unop(Sx.Wasm.Numtype.i64{}, o), As.typed(rest, n, w, lb, Con{True{}, us}), t, e)))
     case Con{C.As.op{C.Op.un{+o}}, +rest} Nil{}:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.un{o}}, rest}, n, w, lb, Nil{}, k, t), t, e)
     case Con{C.As.op{C.Op.un{+o}}, +rest} Con{False{}, +us}:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.un{o}}, rest}, n, w, lb, Con{False{}, us}, k, t), t, e)
     case Con{C.As.op{C.Op.bin{+o}}, +rest} Con{True{}, Con{True{}, +us}}:
-      step(C.Op.instr(C.Op.bin{o}), rest, n, w, lb, Con{True{}, Con{True{}, us}}, Con{True{}, us}, k, t, Con{C.As.op{C.Op.bin{o}}, rest}, {==}, V.bin(o, n, w, lb, us, k, C.As.code(rest, Nil{}), when.ok(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, Con{True{}, us}), t, e)), sound(rest, n, w, lb, Con{True{}, us}, k, t, hs, when.r(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, Con{True{}, us}), t, e)))
+      step(C.Op.instr(C.Op.bin{o}), rest, n, w, lb, Con{True{}, Con{True{}, us}}, Con{True{}, us}, k, t, Con{C.As.op{C.Op.bin{o}}, rest}, {==}, V.bin(o, n, w, lb, us, k, C.As.code(rest, Nil{}), when.ok(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, lb, Con{True{}, us}), t, e)), sound(rest, n, w, lb, Con{True{}, us}, k, t, hs, when.r(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, lb, Con{True{}, us}), t, e)))
     case Con{C.As.op{C.Op.bin{+o}}, +rest} Nil{}:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.bin{o}}, rest}, n, w, lb, Nil{}, k, t), t, e)
     case Con{C.As.op{C.Op.bin{+o}}, +rest} Con{False{}, +us}:
@@ -422,7 +468,7 @@ def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bo
     case Con{C.As.op{C.Op.bin{+o}}, +rest} Con{True{}, Con{False{}, +us}}:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.bin{o}}, rest}, n, w, lb, Con{True{}, Con{False{}, us}}, k, t), t, e)
     case Con{C.As.op{C.Op.rel{+o}}, +rest} Con{True{}, Con{True{}, +us}}:
-      step(C.Op.instr(C.Op.rel{o}), rest, n, w, lb, Con{True{}, Con{True{}, us}}, Con{False{}, us}, k, t, Con{C.As.op{C.Op.rel{o}}, rest}, {==}, V.rel(o, n, w, lb, us, k, C.As.code(rest, Nil{}), when.ok(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, Con{False{}, us}), t, e)), sound(rest, n, w, lb, Con{False{}, us}, k, t, hs, when.r(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, Con{False{}, us}), t, e)))
+      step(C.Op.instr(C.Op.rel{o}), rest, n, w, lb, Con{True{}, Con{True{}, us}}, Con{False{}, us}, k, t, Con{C.As.op{C.Op.rel{o}}, rest}, {==}, V.rel(o, n, w, lb, us, k, C.As.code(rest, Nil{}), when.ok(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, lb, Con{False{}, us}), t, e)), sound(rest, n, w, lb, Con{False{}, us}, k, t, hs, when.r(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, lb, Con{False{}, us}), t, e)))
     case Con{C.As.op{C.Op.rel{+o}}, +rest} Nil{}:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.rel{o}}, rest}, n, w, lb, Nil{}, k, t), t, e)
     case Con{C.As.op{C.Op.rel{+o}}, +rest} Con{False{}, +us}:
@@ -438,7 +484,7 @@ def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bo
     case Con{C.As.op{C.Op.eqz32{}}, +rest} Con{True{}, +us}:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.eqz32{}}, rest}, n, w, lb, Con{True{}, us}, k, t), t, e)
     case Con{C.As.op{C.Op.bin32{+o}}, +rest} Con{False{}, Con{False{}, +us}}:
-      step(C.Op.instr(C.Op.bin32{o}), rest, n, w, lb, Con{False{}, Con{False{}, us}}, Con{False{}, us}, k, t, Con{C.As.op{C.Op.bin32{o}}, rest}, {==}, V.bin32(o, n, w, lb, us, k, C.As.code(rest, Nil{}), when.ok(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, Con{False{}, us}), t, e)), sound(rest, n, w, lb, Con{False{}, us}, k, t, hs, when.r(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, Con{False{}, us}), t, e)))
+      step(C.Op.instr(C.Op.bin32{o}), rest, n, w, lb, Con{False{}, Con{False{}, us}}, Con{False{}, us}, k, t, Con{C.As.op{C.Op.bin32{o}}, rest}, {==}, V.bin32(o, n, w, lb, us, k, C.As.code(rest, Nil{}), when.ok(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, lb, Con{False{}, us}), t, e)), sound(rest, n, w, lb, Con{False{}, us}, k, t, hs, when.r(Vd.Wasm.valid.is_binop(True{}, o), As.typed(rest, n, w, lb, Con{False{}, us}), t, e)))
     case Con{C.As.op{C.Op.bin32{+o}}, +rest} Nil{}:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.bin32{o}}, rest}, n, w, lb, Nil{}, k, t), t, e)
     case Con{C.As.op{C.Op.bin32{+o}}, +rest} Con{True{}, +us}:
@@ -448,7 +494,7 @@ def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bo
     case Con{C.As.op{C.Op.bin32{+o}}, +rest} Con{False{}, Con{True{}, +us}}:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.bin32{o}}, rest}, n, w, lb, Con{False{}, Con{True{}, us}}, k, t), t, e)
     case Con{C.As.op{C.Op.rel32{+o}}, +rest} Con{False{}, Con{False{}, +us}}:
-      step(C.Op.instr(C.Op.rel32{o}), rest, n, w, lb, Con{False{}, Con{False{}, us}}, Con{False{}, us}, k, t, Con{C.As.op{C.Op.rel32{o}}, rest}, {==}, V.rel32(o, n, w, lb, us, k, C.As.code(rest, Nil{}), when.ok(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, Con{False{}, us}), t, e)), sound(rest, n, w, lb, Con{False{}, us}, k, t, hs, when.r(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, Con{False{}, us}), t, e)))
+      step(C.Op.instr(C.Op.rel32{o}), rest, n, w, lb, Con{False{}, Con{False{}, us}}, Con{False{}, us}, k, t, Con{C.As.op{C.Op.rel32{o}}, rest}, {==}, V.rel32(o, n, w, lb, us, k, C.As.code(rest, Nil{}), when.ok(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, lb, Con{False{}, us}), t, e)), sound(rest, n, w, lb, Con{False{}, us}, k, t, hs, when.r(Vd.Wasm.valid.is_relop(True{}, o), As.typed(rest, n, w, lb, Con{False{}, us}), t, e)))
     case Con{C.As.op{C.Op.rel32{+o}}, +rest} Nil{}:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.rel32{o}}, rest}, n, w, lb, Nil{}, k, t), t, e)
     case Con{C.As.op{C.Op.rel32{+o}}, +rest} Con{True{}, +us}:
@@ -550,13 +596,13 @@ def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bo
     case Con{C.As.far_grow{}, +rest} Con{True{}, +us}:
       K.none.some(Out, Sound(Con{C.As.far_grow{}, rest}, n, w, lb, Con{True{}, us}, k, t), t, e)
     case Con{C.As.set{+i}, +rest} Con{+b, +us}:
-      step(Sx.Wasm.Instr.local_set{i}, rest, n, w, lb, Con{b, us}, us, k, t, Con{C.As.set{i}, rest}, {==}, set(b, n, w, lb, us, k, C.As.code(rest, Nil{}), i, K.and.l(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), when.ok(V.same(b, w), As.typed(rest, n, w, us), t, e)),
-        sound(rest, n, w, lb, us, k, t, K.and.r(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), when.r(V.same(b, w), As.typed(rest, n, w, us), t, e)))
+      step(Sx.Wasm.Instr.local_set{i}, rest, n, w, lb, Con{b, us}, us, k, t, Con{C.As.set{i}, rest}, {==}, set(b, n, w, lb, us, k, C.As.code(rest, Nil{}), i, K.and.l(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), when.ok(V.same(b, w), As.typed(rest, n, w, lb, us), t, e)),
+        sound(rest, n, w, lb, us, k, t, K.and.r(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), when.r(V.same(b, w), As.typed(rest, n, w, lb, us), t, e)))
     case Con{C.As.set{+i}, +rest} Nil{}:
       K.none.some(Out, Sound(Con{C.As.set{i}, rest}, n, w, lb, Nil{}, k, t), t, e)
     case Con{C.As.tee{+i}, +rest} Con{+b, +us}:
-      step(Sx.Wasm.Instr.local_tee{i}, rest, n, w, lb, Con{b, us}, Con{w, us}, k, t, Con{C.As.tee{i}, rest}, {==}, tee(b, n, w, lb, us, k, C.As.code(rest, Nil{}), i, K.and.l(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), when.ok(V.same(b, w), As.typed(rest, n, w, Con{w, us}), t, e)),
-        sound(rest, n, w, lb, Con{w, us}, k, t, K.and.r(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), when.r(V.same(b, w), As.typed(rest, n, w, Con{w, us}), t, e)))
+      step(Sx.Wasm.Instr.local_tee{i}, rest, n, w, lb, Con{b, us}, Con{w, us}, k, t, Con{C.As.tee{i}, rest}, {==}, tee(b, n, w, lb, us, k, C.As.code(rest, Nil{}), i, K.and.l(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), when.ok(V.same(b, w), As.typed(rest, n, w, lb, Con{w, us}), t, e)),
+        sound(rest, n, w, lb, Con{w, us}, k, t, K.and.r(Nat.is_lt(U32.to_nat(i), k), As.seen(rest, n, k), hs), when.r(V.same(b, w), As.typed(rest, n, w, lb, Con{w, us}), t, e)))
     case Con{C.As.tee{+i}, +rest} Nil{}:
       K.none.some(Out, Sound(Con{C.As.tee{i}, rest}, n, w, lb, Nil{}, k, t), t, e)
     case Con{C.As.get{+i}, +rest} +us:
@@ -587,28 +633,39 @@ def sound(xs: List<&2, C.As>, +n: V.Cn, +w: Bool, +lb: Labels(), vs: List<&2, Bo
     case Con{C.As.op{C.Op.unreachable{}}, Con{+x, +rest}} +us:
       K.none.some(Out, Sound(Con{C.As.op{C.Op.unreachable{}}, Con{x, rest}}, n, w, lb, us, k, t), t, e)
     case Con{C.As.if{+a, +b}, +rest} Con{False{}, +us}:
-      +oa = Ends.one(As.typed(a, n, w, Nil{}), True{})
-      +ob = Ends.one(As.typed(b, n, w, Nil{}), True{})
-      +tr = As.typed(rest, n, w, Con{True{}, us})
+      +oa = Ends.one(As.typed(a, n, w, Con{[C.i64()], lb}, Nil{}), True{})
+      +ob = Ends.one(As.typed(b, n, w, Con{[C.i64()], lb}, Nil{}), True{})
+      +tr = As.typed(rest, n, w, lb, Con{True{}, us})
       +e2 = when.r(oa, when(ob, tr), t, e)
       +h2 = K.and.r(As.seen(a, n, k), Bool.and(As.seen(b, n, k), As.seen(rest, n, k)), hs)
       step(Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.value{C.i64()}, C.As.code(a, Nil{}), C.As.code(b, Nil{})}, rest, n, w, lb, Con{False{}, us}, Con{True{}, us}, k, t, Con{C.As.if{a, b}, rest}, {==},
         V.if(n, w, lb, us, k, C.As.code(rest, Nil{}), C.As.code(a, Nil{}), C.As.code(b, Nil{}),
-          block.one(As.typed(a, n, w, Nil{}), a, n, w, lb, k, when.ok(oa, when(ob, tr), t, e), {==}, u => d => sound(a, n, w, Con{[C.i64()], lb}, Nil{}, k, u, K.and.l(As.seen(a, n, k), Bool.and(As.seen(b, n, k), As.seen(rest, n, k)), hs), d)),
-          block.one(As.typed(b, n, w, Nil{}), b, n, w, lb, k, when.ok(ob, tr, t, e2), {==}, u => d => sound(b, n, w, Con{[C.i64()], lb}, Nil{}, k, u, K.and.l(As.seen(b, n, k), As.seen(rest, n, k), h2), d))),
+          block.one(As.typed(a, n, w, Con{[C.i64()], lb}, Nil{}), a, n, w, lb, k, when.ok(oa, when(ob, tr), t, e), {==}, u => d => sound(a, n, w, Con{[C.i64()], lb}, Nil{}, k, u, K.and.l(As.seen(a, n, k), Bool.and(As.seen(b, n, k), As.seen(rest, n, k)), hs), d)),
+          block.one(As.typed(b, n, w, Con{[C.i64()], lb}, Nil{}), b, n, w, lb, k, when.ok(ob, tr, t, e2), {==}, u => d => sound(b, n, w, Con{[C.i64()], lb}, Nil{}, k, u, K.and.l(As.seen(b, n, k), As.seen(rest, n, k), h2), d))),
         sound(rest, n, w, lb, Con{True{}, us}, k, t, K.and.r(As.seen(b, n, k), As.seen(rest, n, k), h2), when.r(ob, tr, t, e2)))
     case Con{C.As.if{+a, +b}, +rest} Nil{}:
       K.none.some(Out, Sound(Con{C.As.if{a, b}, rest}, n, w, lb, Nil{}, k, t), t, e)
     case Con{C.As.if{+a, +b}, +rest} Con{True{}, +us}:
       K.none.some(Out, Sound(Con{C.As.if{a, b}, rest}, n, w, lb, Con{True{}, us}, k, t), t, e)
     case Con{C.As.when{+a}, +rest} Con{False{}, +us}:
-      +oa = Ends.none(As.typed(a, n, w, Nil{}))
-      +tr = As.typed(rest, n, w, us)
+      +oa = Ends.none(As.typed(a, n, w, Con{Nil{}, lb}, Nil{}))
+      +tr = As.typed(rest, n, w, lb, us)
       step(Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, C.As.code(a, Nil{}), Nil{}}, rest, n, w, lb, Con{False{}, us}, us, k, t, Con{C.As.when{a}, rest}, {==},
         V.when(n, w, lb, us, k, C.As.code(rest, Nil{}), C.As.code(a, Nil{}),
-          block.none(As.typed(a, n, w, Nil{}), a, n, w, lb, k, when.ok(oa, tr, t, e), {==}, u => d => sound(a, n, w, Con{Nil{}, lb}, Nil{}, k, u, K.and.l(As.seen(a, n, k), As.seen(rest, n, k), hs), d))),
+          block.none(As.typed(a, n, w, Con{Nil{}, lb}, Nil{}), a, n, w, lb, k, when.ok(oa, tr, t, e), {==}, u => d => sound(a, n, w, Con{Nil{}, lb}, Nil{}, k, u, K.and.l(As.seen(a, n, k), As.seen(rest, n, k), hs), d))),
         sound(rest, n, w, lb, us, k, t, K.and.r(As.seen(a, n, k), As.seen(rest, n, k), hs), when.r(oa, tr, t, e)))
     case Con{C.As.when{+a}, +rest} Nil{}:
       K.none.some(Out, Sound(Con{C.As.when{a}, rest}, n, w, lb, Nil{}, k, t), t, e)
     case Con{C.As.when{+a}, +rest} Con{True{}, +us}:
       K.none.some(Out, Sound(Con{C.As.when{a}, rest}, n, w, lb, Con{True{}, us}, k, t), t, e)
+    case Con{C.As.loop{+a}, +rest} +us:
+      +oa = Ends.one(As.typed(a, n, w, Con{Nil{}, lb}, Nil{}), True{})
+      +tr = As.typed(rest, n, w, lb, Con{True{}, us})
+      step(Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.value{C.i64()}, C.As.code(a, Nil{})}, rest, n, w, lb, us, Con{True{}, us}, k, t, Con{C.As.loop{a}, rest}, {==},
+        V.loop(n, w, lb, us, k, C.As.code(rest, Nil{}), C.As.code(a, Nil{}),
+          block.loop(As.typed(a, n, w, Con{Nil{}, lb}, Nil{}), a, n, w, lb, k, when.ok(oa, tr, t, e), {==}, u => d => sound(a, n, w, Con{Nil{}, lb}, Nil{}, k, u, K.and.l(As.seen(a, n, k), As.seen(rest, n, k), hs), d))),
+        sound(rest, n, w, lb, Con{True{}, us}, k, t, K.and.r(As.seen(a, n, k), As.seen(rest, n, k), hs), when.r(oa, tr, t, e)))
+    case Con{C.As.br{+d}, Nil{}} +us:
+      br(Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, lb, d), n, w, lb, us, k, t, d, {==}, e)
+    case Con{C.As.br{+d}, Con{+x, +rest}} +us:
+      K.none.some(Out, Sound(Con{C.As.br{d}, Con{x, rest}}, n, w, lb, us, k, t), t, e)

@@ -622,3 +622,21 @@ def when(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2
   match n:
     case Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
       Equal.cong(Bool, Maybe<&2, Vd.Wasm.Stack>, z => Vd.Wasm.valid.if(Bool.and(z, True{}), u => go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, St(w, vs, k))), Block(a, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, k, Nil{}), True{}, ha)
+
+# the code xs of a loop with no words and one result: a branch to its label takes nothing
+def Round(xs: Code(), +n: Cn, +w: Bool, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>, k: Nat) -> Bool:
+  Vd.Wasm.valid.is_end(Cx(n, w, Con{Nil{}, lb}), go(xs, n, w, Con{Nil{}, lb}, St(w, Nil{}, k)), [C.i64()])
+
+def loop(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), -a: Code(), ha: {Round(a, n, w, lb, k) == True{} : Bool}) ->
+  {go(Con{Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.value{C.i64()}, a}, r}, n, w, lb, St(w, vs, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
+  match n:
+    case Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
+      Equal.cong(Bool, Maybe<&2, Vd.Wasm.Stack>, z => Vd.Wasm.valid.if(z, u => go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, St(w, Con{True{}, vs}, k))), Round(a, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, k), True{}, ha)
+
+# go on from the start of a loop
+def br(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), -d: U32, h: {Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, lb, d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}) ->
+  {go(Con{Sx.Wasm.Instr.br{d}, r}, n, w, lb, St(w, vs, k)) == go(r, n, w, lb, Dead(w, k)) : Maybe<&2, Vd.Wasm.Stack>}:
+  match n:
+    case Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
+      +n0 = {Cn{ts, canon, fs, tl, ml, g, refs} : Cn}
+      Equal.cong(Maybe<&2, List<&2, Sx.Wasm.Valtype>>, Maybe<&2, Vd.Wasm.Stack>, m => Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.br(Cx(n0, w, lb), m, St(w, vs, k)), t => go(r, n0, w, lb, t)), Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, lb, d), Some{Nil{}}, h)

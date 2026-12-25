@@ -21,6 +21,7 @@ import ./run_plain.bend as Px
 import ./run_homes.bend as H
 import ./prog_find.bend as P
 import ./prog_list.bend as L
+import ../../Flow/spec.bend as Fs
 
 # Two lists
 # ---------
@@ -134,7 +135,7 @@ def def.find(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s: Nt.Side
   +f = {Nt.Fn.def{s, k, u} : Nt.Fn}
   +a = List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds))
   homes.find(hs, n, ds, Nt.Home.def{s, k}, u, t,
-    (%find.skip(B.Start.specs(ds), B.Homes.specs(hs, n, ds), f, lacks.home(B.Start.specs(ds), Nt.Home.rt{}, 103n, Nt.Home.def{s, k}, u, {==}, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, 103n, H.start.fine(ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
+    (%find.skip(B.Start.specs(ds), B.Homes.specs(hs, n, ds), f, lacks.home(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), Nt.Home.def{s, k}, u, {==}, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), H.start.fine(ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
       (%find.skip(B.Entries.specs(Nv.Book.code(ds), ds), a, f, entries.lacks(Nv.Book.code(ds), ds, s, k, u, l)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)))
 
 # one for a block of the runtime comes from the start

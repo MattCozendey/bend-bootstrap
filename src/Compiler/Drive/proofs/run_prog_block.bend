@@ -306,33 +306,33 @@ def rt.same(+p: Fs.Prog, +E: D.Env, +u: Nat, +t: Dr.Tpl, +c: Fl.Code, has: Bs.Hi
   r
 
 # the place of a block of the start
-def start.right(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +u: Nat, +b: Fl.Block, w: Pr.Block.in(b, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs)), h: Bs.Place(Ph.Start(ds), 103n, u, b)) -> Right(n, ds, hs, Nt.Fn.rt{u}, b):
+def start.right(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +u: Nat, +b: Fl.Block, w: Pr.Block.in(b, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs)), h: Bs.Place(Ph.Start(ds), Fs.Prog.start(), u, b)) -> Right(n, ds, hs, Nt.Fn.rt{u}, b):
   (+i, (g, e)) = h
   +E = B.Book.env(n, ds, hs)
   +ns = W.Start.infos(ds)
-  %Equal.sym(Nat, u, Nat.add(i, 103n), g) : Right(n, ds, hs, Nt.Fn.rt{_}, b)
-  Pr.start.right(E, ns, X.scope.ok([W.Main()], ds), Px.has.start(B.Start.specs(ds), ds, H.Tpls(n, ds, hs), 0n, H.start.all(n, ds, hs), Px.start.up(103n, ns, Pr.Start.code(E)), Pf.start.flags(103n, ns, Pr.Start.code(E))),
+  %Equal.sym(Nat, u, Nat.add(i, Fs.Prog.start()), g) : Right(n, ds, hs, Nt.Fn.rt{_}, b)
+  Pr.start.right(E, ns, X.scope.ok([W.Main()], ds), Px.has.start(B.Start.specs(ds), ds, H.Tpls(n, ds, hs), 0n, H.start.all(n, ds, hs), Px.start.up(Fs.Prog.start(), ns, Pr.Start.code(E)), Pf.start.flags(Fs.Prog.start(), ns, Pr.Start.code(E))),
     B.book.entries(n, ds, hs), Bp.Book.prog(n, ds, hs), trees(n, ds, hs, ok), i, b, e, w)
 
 # the program has the blocks of the start as they are
-def start.hit(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: Nat, -t: Dr.Tpl, +b: Fl.Block, h: Fi.There(Ph.Start(ds), Nt.Fn.rt{103n+i}, t), has: Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{103n+i}, b)) -> Bs.Hit(Ph.Start(ds), Nt.Fn.rt{103n+i}, b):
+def start.hit(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: Nat, -t: Dr.Tpl, +b: Fl.Block, h: Fi.There(Ph.Start(ds), Nt.Fn.rt{Nat.add(Fs.Prog.start(), i)}, t), has: Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{Nat.add(Fs.Prog.start(), i)}, b)) -> Bs.Hit(Ph.Start(ds), Nt.Fn.rt{Nat.add(Fs.Prog.start(), i)}, b):
   (+c, e0) = h
-  +f = {Nt.Fn.rt{103n+i} : Nt.Fn}
+  +f = {Nt.Fn.rt{Nat.add(Fs.Prog.start(), i)} : Nt.Fn}
   +ps = Fs.Parts.blocks(W.Parts.of(hs, n, ds))
   +e = {e0 : {Fl.Block.find(Ph.Start(ds), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}}
   Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(Ph.Start(ds), f), Some{Dr.Tpl.block(t, f, c)}, Some{b}, e,
     (%e : {P.Find.or(_, Fl.Block.find(ps, f)) == Some{b} : Maybe<&2, Fl.Block>}; (%P.find.append(Ph.Start(ds), ps, f) : {_ == Some{b} : Maybe<&2, Fl.Block>}; has)))
 
-def start.place(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, +b: Fl.Block, e: Lo.Found(B.Start.specs(ds), Nt.Fn.rt{u}, t), has: Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{u}, b), s: Sigma<&2, &2, Nat, i => {Nat.add(103n, i) == u : Nat}>) -> Bs.Place(Ph.Start(ds), 103n, u, b):
+def start.place(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, +b: Fl.Block, e: Lo.Found(B.Start.specs(ds), Nt.Fn.rt{u}, t), has: Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{u}, b), s: Sigma<&2, &2, Nat, i => {Nat.add(Fs.Prog.start(), i) == u : Nat}>) -> Bs.Place(Ph.Start(ds), Fs.Prog.start(), u, b):
   (+i, g0) = s
-  +g = {g0 : {Nat.add(103n, i) == u : Nat}}
-  %g : Bs.Place(Ph.Start(ds), 103n, _, b)
-  Bs.find.place(Ph.Start(ds), Nt.Home.rt{}, 103n, 103n+i, b, Ph.start.named(ds), start.hit(n, ds, hs, i, t, b,
-    Ph.start.there(Ph.Start(ds), 103n+i, t, Pr.start.has(ds, Pg.Program.name.main(), W.Start.infos(ds), Nt.Fn.rt{103n+i}, t, (%Equal.sym(Nat, Nat.add(103n, i), u, g) : Lo.Found(B.Start.specs(ds), Nt.Fn.rt{_}, t); e))),
-    (%Equal.sym(Nat, Nat.add(103n, i), u, g) : Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{_}, b); has)))
+  +g = {g0 : {Nat.add(Fs.Prog.start(), i) == u : Nat}}
+  %g : Bs.Place(Ph.Start(ds), Fs.Prog.start(), _, b)
+  Bs.find.place(Ph.Start(ds), Nt.Home.rt{}, Fs.Prog.start(), Nat.add(Fs.Prog.start(), i), b, Ph.start.named(ds), start.hit(n, ds, hs, i, t, b,
+    Ph.start.there(Ph.Start(ds), Nat.add(Fs.Prog.start(), i), t, Pr.start.has(ds, Pg.Program.name.main(), W.Start.infos(ds), Nt.Fn.rt{Nat.add(Fs.Prog.start(), i)}, t, (%Equal.sym(Nat, Nat.add(Fs.Prog.start(), i), u, g) : Lo.Found(B.Start.specs(ds), Nt.Fn.rt{_}, t); e))),
+    (%Equal.sym(Nat, Nat.add(Fs.Prog.start(), i), u, g) : Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{_}, b); has)))
 
-def rt.place(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, +b: Fl.Block, +e: Lo.Found(B.Start.specs(ds), Nt.Fn.rt{u}, t), has: Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{u}, b)) -> Bs.Place(Ph.Start(ds), 103n, u, b):
-  start.place(n, ds, hs, u, t, b, e, has, Ph.le.split(103n, u, Ph.found.from(B.Start.specs(ds), Nt.Home.rt{}, 103n, u, t, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, 103n, H.start.fine(ds)), e)))
+def rt.place(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, +b: Fl.Block, +e: Lo.Found(B.Start.specs(ds), Nt.Fn.rt{u}, t), has: Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{u}, b)) -> Bs.Place(Ph.Start(ds), Fs.Prog.start(), u, b):
+  start.place(n, ds, hs, u, t, b, e, has, Ph.le.split(Fs.Prog.start(), u, Ph.found.from(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), u, t, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), H.start.fine(ds)), e)))
 
 def rt.case(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +u: Nat, +t: Dr.Tpl, +c: Fl.Code, +has: Bs.Hit(Ph.Blocks(n, ds, hs), Nt.Fn.rt{u}, Dr.Tpl.block(t, Nt.Fn.rt{u}, c)),
   +e: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.rt{u}) == Some{t} : Maybe<&2, Dr.Tpl>}) -> N.Block.right(Bp.Book.prog(n, ds, hs), B.Book.env(n, ds, hs), Nt.Fn.rt{u}, t, c):

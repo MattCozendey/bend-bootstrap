@@ -80,6 +80,12 @@ type Code is Data:
   Code.num{t: Nt.Num, a: Atom, h: Code, m: Code}
   # h when the numbers a and b are so, else m
   Code.test{r: Nt.Rel, a: Atom, b: Atom, h: Code, m: Code}
+  # arrays: trees of the constructors ALeaf and ANode. h, which binds what the code gives, when it
+  # gives something; else m. How many elements the array a has, a U32
+  Code.len{a: Atom, h: Code, m: Code}
+  # the element i of the array a of n elements; a with the element x there. n and i are U32
+  Code.at{a: Atom, n: Atom, i: Atom, h: Code, m: Code}
+  Code.put{a: Atom, n: Atom, i: Atom, x: Atom, h: Code, m: Code}
   Code.ret{a: Atom}
   Code.eval{a: Atom}
   Code.app{d: Bool, f: Atom, x: Atom}
@@ -550,6 +556,103 @@ def Op.run(o: Op, +e: Val) -> Maybe<&2, Val>:
     case Op.pick{r, a, b, x, y}:
       Maybe.bind(&2, Bool, Val, Rel.maybe(r, Atom.val(e, a), Atom.val(e, b)), c => Atom.val(e, Pick.atom(c, x, y)))
 
+# Arrays
+# ------
+
+# the constructor of an array of one element, and of two halves
+def Name.leaf() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(65), Sd.Byte.from_u32(76), Sd.Byte.from_u32(101), Sd.Byte.from_u32(97), Sd.Byte.from_u32(102)]
+
+def Name.node() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(65), Sd.Byte.from_u32(78), Sd.Byte.from_u32(111), Sd.Byte.from_u32(100), Sd.Byte.from_u32(101)]
+
+def Val.when(b: Bool, v: Maybe<&2, Val>) -> Maybe<&2, Val>:
+  match b:
+    case True{}:
+      v
+    case False{}:
+      None{}
+
+def Depth.leaf(b: Bool) -> Maybe<&2, Nat>:
+  match b:
+    case True{}:
+      Some{0n}
+    case False{}:
+      None{}
+
+def Depth.node(b: Bool, d: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
+  match b d:
+    case True{} Some{n}:
+      Some{1n+n}
+    case _ _:
+      None{}
+
+# how often the first half of the array v can be taken
+def Val.depth(v: Val) -> Maybe<&2, Nat>:
+  match v:
+    case Val.ctor{k, Val.con{_, Val.nil{}}}:
+      Depth.leaf(Sd.Name.is_eq(k, Name.leaf()))
+    case Val.ctor{k, Val.con{a, Val.con{_, Val.nil{}}}}:
+      Depth.node(Sd.Name.is_eq(k, Name.node()), Val.depth(a))
+    case _:
+      None{}
+
+def Size.of(d: Maybe<&2, Nat>) -> Maybe<&2, Val>:
+  match d:
+    case Some{+d0}:
+      Val.when(Nat.is_lt(d0, 32n), Some{Val.u32{U32.from_nat(Nt.Flat.size(d0))}})
+    case None{}:
+      None{}
+
+# how many elements the array v has
+def Val.size(v: Val) -> Maybe<&2, Val>:
+  Size.of(Val.depth(v))
+
+def Pick.val(b: Bool, x: Maybe<&2, Val>, y: Maybe<&2, Val>) -> Maybe<&2, Val>:
+  match b:
+    case True{}:
+      x
+    case False{}:
+      y
+
+# whether n elements have two halves of h elements
+def Half.is(n: Nat, +h: Nat) -> Bool:
+  Nat.is_lt(0n, h) && Nat.is_eq(n, Nat.add(h, h))
+
+# the element i of the array v of n elements, when it is Data
+def Val.look(v: Val, +n: Nat, +i: Nat) -> Maybe<&2, Val>:
+  match v:
+    case Val.ctor{k, Val.con{+x, Val.nil{}}}:
+      Val.when(Sd.Name.is_eq(k, Name.leaf()) && Nat.is_eq(n, 1n) && Nat.is_eq(i, 0n) && Val.is_data(x), Some{x})
+    case Val.ctor{k, Val.con{a, Val.con{b, Val.nil{}}}}:
+      +h = Nt.Nat.half(n)
+      Val.when(Sd.Name.is_eq(k, Name.node()) && Half.is(n, h), Pick.val(Nat.is_lt(i, h), Val.look(a, h, i), Val.look(b, h, Nat.sub(i, h))))
+    case _:
+      None{}
+
+def Node.val(a: Val, b: Val) -> Val:
+  Val.ctor{Name.node(), Val.con{a, Val.con{b, Val.nil{}}}}
+
+# the array v of n elements with x in place of the element i
+def Val.write(v: Val, +n: Nat, +i: Nat, +x: Val) -> Maybe<&2, Val>:
+  match v:
+    case Val.ctor{k, Val.con{_, Val.nil{}}}:
+      Val.when(Sd.Name.is_eq(k, Name.leaf()) && Nat.is_eq(n, 1n) && Nat.is_eq(i, 0n), Some{Val.ctor{Name.leaf(), Val.con{x, Val.nil{}}}})
+    case Val.ctor{k, Val.con{+a, Val.con{+b, Val.nil{}}}}:
+      +h = Nt.Nat.half(n)
+      Val.when(Sd.Name.is_eq(k, Name.node()) && Half.is(n, h), Pick.val(Nat.is_lt(i, h),
+        Maybe.map(&2, Val, Val, a1 => Node.val(a1, b), Val.write(a, h, i, x)), Maybe.map(&2, Val, Val, b1 => Node.val(a, b1), Val.write(b, h, Nat.sub(i, h), x))))
+    case _:
+      None{}
+
+# f on the U32s n and i
+def Val.two_u32(n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
+  match n i:
+    case Val.u32{x} Val.u32{y}:
+      Some{f(U32.to_nat(x), U32.to_nat(y))}
+    case _ _:
+      None{}
+
 # Values as what they are
 # -----------------------
 #
@@ -641,6 +744,12 @@ def State.is_fine(s: State) -> Bool:
           Atom.is_term(e, a)
         case Code.test{r, _, b, _, _}:
           Second.is_fine(Nt.Rel.is_two(r), e, b)
+        case Code.len{a, _, _}:
+          Atom.is_term(e, a)
+        case Code.at{a, _, _, _, _}:
+          Atom.is_term(e, a)
+        case Code.put{a, _, _, x, _, _}:
+          Atom.is_term(e, a) && Atom.is_term(e, x)
         case Code.ret{a}:
           Ret.is_fine(e, a, fs)
         case Code.eval{a}:
@@ -886,6 +995,20 @@ def Step.with2(v: Maybe<&2, Val>, w: Maybe<&2, Val>, f: Val -> Val -> Step) -> S
     case _ _:
       Step.wrong{}
 
+def Step.found(v: Maybe<&2, Val>, h: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
+  match v:
+    case Some{x}:
+      Step.next{State{h, Val.snoc(e, x), fs}}
+    case None{}:
+      Step.next{State{m, e, fs}}
+
+def Step.array(v: Maybe<&2, Maybe<&2, Val>>, h: Code, m: Code, e: Val, fs: List<&2, Frame>) -> Step:
+  match v:
+    case Some{x}:
+      Step.found(x, h, m, e, fs)
+    case None{}:
+      Step.wrong{}
+
 # what the next instruction of s does
 def State.step.of(+bs: List<&2, Block>, s: State) -> Step:
   match s:
@@ -919,6 +1042,12 @@ def State.step.of(+bs: List<&2, Block>, s: State) -> Step:
           Step.with(Atom.val(e, a), v => Step.pick(Val.is_num(t, v), h, m, e, fs))
         case Code.test{r, a, b, h, m}:
           Step.with2(Atom.val(e, a), Atom.val(e, b), x => y => Step.test(Rel.run(r, x, y), h, m, e, fs))
+        case Code.len{a, h, m}:
+          Step.with(Atom.val(e, a), v => Step.found(Val.size(v), h, m, e, fs))
+        case Code.at{a, n, i, h, m}:
+          Step.with(Atom.val(e, a), v => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.two_u32(y, z, n0 => i0 => Val.look(v, n0, i0)), h, m, e, fs)))
+        case Code.put{a, n, i, x, h, m}:
+          Step.with2(Atom.val(e, a), Atom.val(e, x), v => w => Step.with2(Atom.val(e, n), Atom.val(e, i), y => z => Step.array(Val.two_u32(y, z, n0 => i0 => Val.write(v, n0, i0, w)), h, m, e, fs)))
         case Code.ret{a}:
           Step.with(Atom.val(e, a), v => Step.ret(bs, v, fs))
         case Code.eval{a}:
@@ -985,9 +1114,11 @@ def Norm.room() -> Nat:
 def Split.room() -> Nat:
   32n
 
-# the constructor of an array of one element
-def Name.leaf() -> List<&2, Word(8n)>:
-  [Sd.Byte.from_u32(65), Sd.Byte.from_u32(76), Sd.Byte.from_u32(101), Sd.Byte.from_u32(97), Sd.Byte.from_u32(102)]
+# the words that the runtime may take for Code.put: a cell of 2 words for each half on the way down,
+# at most 31 of them, and one on the way back; the cell of a leaf, and 8 words for a new version of
+# a flat array
+def Put.room() -> Nat:
+  136n
 
 # the words of the cell that the runtime may make for an element of a flat array
 def Row.room() -> Nat:
@@ -1039,6 +1170,12 @@ def Code.room(c: Code) -> Nat:
       Nat.max(Code.room(h), Code.room(m))
     case Code.test{_, _, _, h, m}:
       Nat.max(Code.room(h), Code.room(m))
+    case Code.len{_, h, m}:
+      Nat.max(Code.room(h), Code.room(m))
+    case Code.at{_, _, _, h, m}:
+      Nat.add(Row.room(), Nat.max(Code.room(h), Code.room(m)))
+    case Code.put{_, _, _, _, h, m}:
+      Nat.add(Put.room(), Nat.max(Code.room(h), Code.room(m)))
     case _:
       0n
 
@@ -1153,6 +1290,14 @@ def Code.fits(c: Code, +left: Nat) -> Bool:
       Nt.Num.is_valid(t) && Atom.fits(a) && Code.fits(h, left) && Code.fits(m, left)
     case Code.test{_, a, b, h, m}:
       Atom.fits(a) && Atom.fits(b) && Code.fits(h, left) && Code.fits(m, left)
+    case Code.len{a, h, m}:
+      Atom.fits(a) && Code.fits(h, left) && Code.fits(m, left)
+    case Code.at{a, n, i, h, m}:
+      +rest = Nat.sub(left, Row.room())
+      Atom.fits(a) && Atom.fits(n) && Atom.fits(i) && Nat.is_le(Row.room(), left) && Code.fits(h, rest) && Code.fits(m, rest)
+    case Code.put{a, n, i, x, h, m}:
+      +rest = Nat.sub(left, Put.room())
+      Atom.fits(a) && Atom.fits(n) && Atom.fits(i) && Atom.fits(x) && Nat.is_le(Put.room(), left) && Code.fits(h, rest) && Code.fits(m, rest)
     case Code.ret{a}:
       Atom.fits(a)
     case Code.eval{a}:

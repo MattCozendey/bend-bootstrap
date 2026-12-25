@@ -22,5 +22,7 @@ def Knows(xs: List<&2, Em.Instr>, +n: Nu.Nums) -> Data:
       K.P2(Knows(a, n), K.P2(Knows(b, n), Knows(rest, n)))
     case Con{Em.Instr.when{a}, rest}:
       K.P2(Knows(a, n), Knows(rest, n))
+    case Con{Em.Instr.loop{a}, rest}:
+      K.P2(Knows(a, n), Knows(rest, n))
     case Con{_, rest}:
       Knows(rest, n)

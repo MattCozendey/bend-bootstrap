@@ -94,7 +94,7 @@ def made(+ss: List<&2, Sl.Slot>, +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs
   (v3, v4) = v2
   +gs = Sl.Slots.fns(ss, n)
   +cn = Va.Cn(w, gs, a, r, ns)
-  +cx = {Ad.Cx{cn, n, Ad.Lim.none{}} : Ad.Cx}
+  +cx = {Ad.Cx{cn, n, Ad.Lim.none{}, Nil{}} : Ad.Cx}
   +ht = Va.types(w, gs, a, r, ns, n, h8)
   +fu = Va.placed(fs, w, ss, a, r, ns, n, ht, h2, h7, h6)
   +j = List.length(&2, Sl.Slot, ss)

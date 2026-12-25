@@ -160,6 +160,12 @@ def end.move(e: Fl.State, -E: D.Env, -s0: Cd.Step, -w0: Nat, -nb: Nat, -nb2: Nat
       h
     case Fl.State{Fl.Code.test{_, _, _, _, _}, _, _}:
       h
+    case Fl.State{Fl.Code.len{_, _, _}, _, _}:
+      h
+    case Fl.State{Fl.Code.at{_, _, _, _, _}, _, _}:
+      h
+    case Fl.State{Fl.Code.put{_, _, _, _, _, _}, _, _}:
+      h
     case Fl.State{Fl.Code.stuck{}, _, _}:
       h
 

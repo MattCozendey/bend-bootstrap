@@ -230,6 +230,12 @@ def code.known(c: Fl.Code, +js: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +sg:
       K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(Fl.Code.num{t, a, x, y}, js), cs, sg, ns)), h)
     case Fl.Code.test{+r, +a, +b, +x, +y}:
       K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(Fl.Code.test{r, a, b, x, y}, js), cs, sg, ns)), h)
+    case Fl.Code.len{+za, +zx, +zy}:
+      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(Fl.Code.len{za, zx, zy}, js), cs, sg, ns)), h)
+    case Fl.Code.at{+za, +zv, +zi, +zx, +zy}:
+      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(Fl.Code.at{za, zv, zi, zx, zy}, js), cs, sg, ns)), h)
+    case Fl.Code.put{+za, +zv, +zi, +zw, +zx, +zy}:
+      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(Fl.Code.put{za, zv, zi, zw, zx, zy}, js), cs, sg, ns)), h)
     case Fl.Code.jump{+f, +as}:
       (_, k) = h
       +n = List.length(&2, Fl.Atom, as)

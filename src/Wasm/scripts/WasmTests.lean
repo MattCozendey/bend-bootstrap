@@ -576,6 +576,7 @@ def opcodes : List (UInt8 × String × Imm) := [
   (0x50, "i64.eqz", .none), (0x51, "i64.eq", .none), (0x54, "i64.lt_u", .none), (0x59, "i64.ge_s", .none), (0x5A, "i64.ge_u", .none),
   (0x6A, "i32.add", .none), (0x6B, "i32.sub", .none), (0x6C, "i32.mul", .none), (0x71, "i32.and", .none),
   (0x72, "i32.or", .none), (0x74, "i32.shl", .none), (0x76, "i32.shr_u", .none),
+  (0x79, "i64.clz", .none), (0x7A, "i64.ctz", .none), (0x7B, "i64.popcnt", .none),
   (0x7C, "i64.add", .none), (0x7D, "i64.sub", .none), (0x7E, "i64.mul", .none),
   (0x80, "i64.div_u", .none), (0x82, "i64.rem_u", .none), (0x83, "i64.and", .none),
   (0x84, "i64.or", .none), (0x85, "i64.xor", .none), (0x86, "i64.shl", .none), (0x88, "i64.shr_u", .none),

@@ -26,11 +26,11 @@ import ./does.bend as Do
 # Which local is for what
 # -----------------------
 
-# the local for the register hp is the one after t
+# the local for the register hp, when it has one, is the one after t; there is one there
 def HpAt(hp: Em.Hp, +t: U32, +ls: Pc.Values()) -> Data:
   match hp:
     case Em.Hp.global{}:
-      Unit
+      {Nat.is_lt(1n+U32.to_nat(t), Sa.LenV(ls)) == True{} : Bool}
     case Em.Hp.local{+h, _}:
       K.P2({U32.to_nat(h) == 1n+U32.to_nat(t) : Nat}, {Nat.is_lt(U32.to_nat(h), Sa.LenV(ls)) == True{} : Bool})
 
@@ -132,13 +132,24 @@ def hp.below(hp: Em.Hp, +t: U32, -ls: Pc.Values(), +k: Nat, +l: {Nat.is_le(k, U3
       (e, _) = h
       below.ne(k, U32.to_nat(t), U32.to_nat(j), l, e)
 
-def at.set(hp: Em.Hp, -t: U32, +ls: Pc.Values(), +k: Nat, +v: Sx.Wasm.Value, h: HpAt(hp, t, ls)) -> HpAt(hp, t, List.set(&2, Sx.Wasm.Value, ls, k, v)):
+def at.set(hp: Em.Hp, +t: U32, +ls: Pc.Values(), +k: Nat, +v: Sx.Wasm.Value, h: HpAt(hp, t, ls)) -> HpAt(hp, t, List.set(&2, Sx.Wasm.Value, ls, k, v)):
   match hp:
     case Em.Hp.global{}:
-      Unit{}
+      %Equal.sym(Nat, Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, k, v)), Sa.LenV(ls), I.set.len(Sx.Wasm.Value, ls, k, v)) : {Nat.is_lt(1n+U32.to_nat(t), _) == True{} : Bool}
+      h
     case Em.Hp.local{+j, _}:
       (a, b) = h
       (a, (%Equal.sym(Nat, Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, k, v)), Sa.LenV(ls), I.set.len(Sx.Wasm.Value, ls, k, v)) : {Nat.is_lt(U32.to_nat(j), _) == True{} : Bool}; b : {Nat.is_lt(U32.to_nat(j), Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, k, v))) == True{} : Bool}))
+
+# there are two locals after the words
+def at.room(hp: Em.Hp, +t: U32, +ls: Pc.Values(), h: HpAt(hp, t, ls)) -> {Nat.is_lt(1n+U32.to_nat(t), Sa.LenV(ls)) == True{} : Bool}:
+  match hp:
+    case Em.Hp.global{}:
+      h
+    case Em.Hp.local{+j, _}:
+      (a, b) = h
+      %a : {Nat.is_lt(_, Sa.LenV(ls)) == True{} : Bool}
+      b
 
 # the code binds the word w: it is in the next local
 def bind(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), +gs: Sa.Wds(), -pages: Nat, -max: Nat, +w: Nt.Wd, +v: Sx.Wasm.Value,

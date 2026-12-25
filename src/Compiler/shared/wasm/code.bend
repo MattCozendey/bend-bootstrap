@@ -295,6 +295,9 @@ type As is Data:
   # if, of one result of 64 bits; and of none, with no else
   As.if{a: List<&2, As>, b: List<&2, As>}
   As.when{a: List<&2, As>}
+  # a loop, of no words and one result of 64 bits; go on from its start, out of d blocks
+  As.loop{a: List<&2, As>}
+  As.br{d: U32}
 
 def Op.put(b: Maybe<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match b:
@@ -373,6 +376,10 @@ def As.bytes(xs: List<&2, As>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
       L.Put(4, L.Put(126, As.bytes(a, L.Put(5, As.bytes(b, L.Put(11, As.bytes(rest, r)))))))
     case Con{As.when{a}, rest}:
       L.Put(4, L.Put(64, As.bytes(a, L.Put(11, As.bytes(rest, r)))))
+    case Con{As.loop{a}, rest}:
+      L.Put(3, L.Put(126, As.bytes(a, L.Put(11, As.bytes(rest, r)))))
+    case Con{As.br{d}, rest}:
+      L.Put(12, L.Uleb(d, As.bytes(rest, r)))
 
 def i64() -> Sx.Wasm.Valtype:
   Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}
@@ -443,6 +450,10 @@ def As.code(xs: List<&2, As>, k: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.In
       Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.value{i64()}, As.code(a, Nil{}), As.code(b, Nil{})}, As.code(rest, k)}
     case Con{As.when{a}, rest}:
       Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, As.code(a, Nil{}), Nil{}}, As.code(rest, k)}
+    case Con{As.loop{a}, rest}:
+      Con{Sx.Wasm.Instr.loop{Sx.Wasm.Blocktype.value{i64()}, As.code(a, Nil{})}, As.code(rest, k)}
+    case Con{As.br{d}, rest}:
+      Con{Sx.Wasm.Instr.br{d}, As.code(rest, k)}
 
 # whether the numbers of an instruction fit its form
 def As.fits(x: As) -> Bool:
@@ -473,6 +484,8 @@ def As.ok(xs: List<&2, As>) -> Bool:
     case Con{As.if{a, b}, rest}:
       As.ok(a) && As.ok(b) && As.ok(rest)
     case Con{As.when{a}, rest}:
+      As.ok(a) && As.ok(rest)
+    case Con{As.loop{a}, rest}:
       As.ok(a) && As.ok(rest)
     case Con{x, rest}:
       As.fits(x) && As.ok(rest)

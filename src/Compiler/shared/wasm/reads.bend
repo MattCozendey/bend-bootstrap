@@ -147,6 +147,11 @@ def open.when(+f: Nat, +a: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st
   (1n+f, Equal.cong(Nat, Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>, n => R.go(n, a, Nil{}, Con{Dc.Wasm.Open{Dc.Wasm.Head.if{Sx.Wasm.Blocktype.empty{}}, ys}, st}),
     1n+Nat.add(R.len(a), f), Nat.add(R.len(a), 1n+f), Equal.sym(Nat, Nat.add(R.len(a), 1n+f), 1n+Nat.add(R.len(a), f), K.add.succ(R.len(a), f))))
 
+def open.loop(+f: Nat, +a: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>) ->
+  R.Rd(f, L.Put(3, L.Put(126, a)), ys, st, a, Nil{}, Con{Dc.Wasm.Open{Dc.Wasm.Head.loop{value()}, ys}, st}):
+  (1n+f, Equal.cong(Nat, Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>, n => R.go(n, a, Nil{}, Con{Dc.Wasm.Open{Dc.Wasm.Head.loop{value()}, ys}, st}),
+    1n+Nat.add(R.len(a), f), Nat.add(R.len(a), 1n+f), Equal.sym(Nat, Nat.add(R.len(a), 1n+f), 1n+Nat.add(R.len(a), f), K.add.succ(R.len(a), f))))
+
 # the instructions xs, put in order again
 def twice(+xs: List<&2, Sx.Wasm.Instr>) -> {List.reverse(&2, Sx.Wasm.Instr, K.rev(Sx.Wasm.Instr, xs, Nil{})) == xs : List<&2, Sx.Wasm.Instr>}:
   Equal.trans(List<&2, Sx.Wasm.Instr>, K.rev(Sx.Wasm.Instr, K.rev(Sx.Wasm.Instr, xs, Nil{}), Nil{}), K.app(Sx.Wasm.Instr, xs, Nil{}), xs,
@@ -283,6 +288,18 @@ def reads(xs: List<&2, C.As>, +r: List<&2, Word(8n)>, +f: Nat, +ys: List<&2, Sx.
           +k => R.then(k, L.Put(11, C.As.bytes(rest, r)), K.rev(Sx.Wasm.Instr, C.As.code(a, Nil{}), Nil{}), Con{Dc.Wasm.Open{Dc.Wasm.Head.if{Sx.Wasm.Blocktype.empty{}}, ys}, st}, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, C.As.code(a, Nil{}), Nil{}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.when{a}, rest}, Nil{}), ys), st,
             end(k, C.As.bytes(rest, r), C.As.code(a, Nil{}), Dc.Wasm.Head.if{Sx.Wasm.Blocktype.empty{}}, ys, st),
             +l => reads(rest, r, l, Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, C.As.code(a, Nil{}), Nil{}}, ys}, st, K.and.r(C.As.ok(a), C.As.ok(rest), h)))))
+    case Con{C.As.loop{+a}, +rest}:
+      R.then(f, C.As.bytes(Con{C.As.loop{a}, rest}, r), ys, st, C.As.bytes(a, L.Put(11, C.As.bytes(rest, r))), Nil{}, Con{Dc.Wasm.Open{Dc.Wasm.Head.loop{value()}, ys}, st}, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.loop{a}, rest}, Nil{}), ys), st,
+        open.loop(f, C.As.bytes(a, L.Put(11, C.As.bytes(rest, r))), ys, st),
+        +g => R.then(g, C.As.bytes(a, L.Put(11, C.As.bytes(rest, r))), Nil{}, Con{Dc.Wasm.Open{Dc.Wasm.Head.loop{value()}, ys}, st}, L.Put(11, C.As.bytes(rest, r)), K.rev(Sx.Wasm.Instr, C.As.code(a, Nil{}), Nil{}), Con{Dc.Wasm.Open{Dc.Wasm.Head.loop{value()}, ys}, st}, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.loop{a}, rest}, Nil{}), ys), st,
+          reads(a, L.Put(11, C.As.bytes(rest, r)), g, Nil{}, Con{Dc.Wasm.Open{Dc.Wasm.Head.loop{value()}, ys}, st}, K.and.l(C.As.ok(a), C.As.ok(rest), h)),
+          +k => R.then(k, L.Put(11, C.As.bytes(rest, r)), K.rev(Sx.Wasm.Instr, C.As.code(a, Nil{}), Nil{}), Con{Dc.Wasm.Open{Dc.Wasm.Head.loop{value()}, ys}, st}, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.loop{value(), C.As.code(a, Nil{})}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.loop{a}, rest}, Nil{}), ys), st,
+            end(k, C.As.bytes(rest, r), C.As.code(a, Nil{}), Dc.Wasm.Head.loop{value()}, ys, st),
+            +l => reads(rest, r, l, Con{Sx.Wasm.Instr.loop{value(), C.As.code(a, Nil{})}, ys}, st, K.and.r(C.As.ok(a), C.As.ok(rest), h)))))
+    case Con{C.As.br{+i}, +rest}:
+      R.then(f, C.As.bytes(Con{C.As.br{i}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.br{i}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.br{i}, rest}, Nil{}), ys), st,
+        R.tok(Sd.Byte.from_u32(12), L.Uleb(i, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.br{i}, ys, st, f, R.skip.uleb(i, C.As.bytes(rest, r)), index(j => Sx.Wasm.Instr.br{j}, L.Uleb(i, C.As.bytes(rest, r)), i, C.As.bytes(rest, r), L.u32(i, C.As.bytes(rest, r)))),
+        +g => reads(rest, r, g, Con{Sx.Wasm.Instr.br{i}, ys}, st, h))
 
 def expr.of(+xs: List<&2, C.As>, +r: List<&2, Word(8n)>, -f: Nat, p: R.Rd(f, C.As.bytes(xs, L.Put(11, r)), Nil{}, Nil{}, L.Put(11, r), K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), Nil{}), Nil{})) ->
   {Dc.Wasm.decode.expr(Nat.add(R.len(C.As.bytes(xs, L.Put(11, r))), f), C.As.bytes(xs, L.Put(11, r))) == Some{Dc.Wasm.Decoded{C.As.code(xs, Nil{}), r}} : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}:

@@ -25,6 +25,7 @@ import ./run_homes.bend as H
 import ./run_look.bend as Lo
 import ./call_defs.bend as Cf
 import ./made_names.bend as Mn
+import ../../Flow/spec.bend as Fs
 
 def book.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>}, +f: {Cd.Def.find(Nv.Book.code(ds), k) == Sg.dfm(m, Nv.Sigs.of(ds), k) : Maybe<&2, Cd.Def>}, -G: Type,
   a: @+g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>} -> @+f: {Cd.Def.find(Nv.Book.code(ds), k) == None{} : Maybe<&2, Cd.Def>} -> G, b: @+d: Bk.Def -> @+at: S.Def.at(ds, k, d) -> G) -> G:
@@ -72,7 +73,7 @@ def unknown(-G: Type, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s
   +a = List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds))
   K.none.some(Dr.Tpl, G, t, (%g : {D.Spec.find(B.Home.specs.of(_, s, n, ds), j) == Some{t} : Maybe<&2, Dr.Tpl>};
     Lo.homes.find(hs, n, ds, Nt.Home.def{s, k}, u, t,
-      (%Lo.find.skip(B.Start.specs(ds), B.Homes.specs(hs, n, ds), j, Lo.lacks.home(B.Start.specs(ds), Nt.Home.rt{}, 103n, Nt.Home.def{s, k}, u, {==}, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, 103n, H.start.fine(ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
+      (%Lo.find.skip(B.Start.specs(ds), B.Homes.specs(hs, n, ds), j, Lo.lacks.home(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), Nt.Home.def{s, k}, u, {==}, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), H.start.fine(ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
         (%Lo.find.skip(B.Entries.specs(Nv.Book.code(ds), ds), a, j, entries.none(Nv.Book.code(ds), ds, s, k, u, f)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)))))
 
 # What a def takes

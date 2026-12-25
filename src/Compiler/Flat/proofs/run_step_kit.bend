@@ -58,6 +58,12 @@ def with.use(d: Fl.Code, -f: Fl.Code -> Fl.Code, -P: Fl.Code -> Type, a: @e: {d 
       b
     case Fl.Code.test{_, _, _, _, _}:
       b
+    case Fl.Code.len{_, _, _}:
+      b
+    case Fl.Code.at{_, _, _, _, _}:
+      b
+    case Fl.Code.put{_, _, _, _, _, _}:
+      b
     case Fl.Code.ret{_}:
       b
     case Fl.Code.eval{_}:
@@ -103,6 +109,12 @@ def or.use(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -P: Fl.Cod
       b
     case Fl.Code.stuck{} Fl.Code.test{_, _, _, _, _}:
       b
+    case Fl.Code.stuck{} Fl.Code.len{_, _, _}:
+      b
+    case Fl.Code.stuck{} Fl.Code.at{_, _, _, _, _}:
+      b
+    case Fl.Code.stuck{} Fl.Code.put{_, _, _, _, _, _}:
+      b
     case Fl.Code.stuck{} Fl.Code.ret{_}:
       b
     case Fl.Code.stuck{} Fl.Code.eval{_}:
@@ -142,6 +154,12 @@ def or.use(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -P: Fl.Cod
     case Fl.Code.num{_, _, _, _} _:
       b
     case Fl.Code.test{_, _, _, _, _} _:
+      b
+    case Fl.Code.len{_, _, _} _:
+      b
+    case Fl.Code.at{_, _, _, _, _} _:
+      b
+    case Fl.Code.put{_, _, _, _, _, _} _:
       b
     case Fl.Code.ret{_} _:
       b

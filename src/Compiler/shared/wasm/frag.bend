@@ -219,6 +219,11 @@ def Tests.exec(o: Sx.Wasm.Binop, a: Bool, b: Bool) -> Maybe<&2, El>:
     case _:
       None{}
 
+# o on the word w
+def Un.exec(o: Sx.Wasm.Unop, w: Word(64n)) -> El:
+  +x = Ex.Wasm.iunop64(o, w)
+  El.w{H.hi(x), H.lo(x)}
+
 def Pushed(r: Maybe<&2, El>, st: Els()) -> Maybe<&2, Els()>:
   match r:
     case Some{x}:
@@ -237,6 +242,8 @@ def Op.exec(o: C.Op, st: Els()) -> Maybe<&2, Els()>:
       Some{Con{El.t{Bool.and(U32.is_zero(h), U32.is_zero(l))}, r}}
     case C.Op.bin{p} Con{El.w{h2, l2}, Con{El.w{h1, l1}, r}}:
       Pushed(Bin.exec(p, h1, l1, h2, l2), r)
+    case C.Op.un{p} Con{El.w{h, l}, r}:
+      Some{Con{Un.exec(p, H.W64(h, l)), r}}
     case C.Op.rel{p} Con{El.w{h2, l2}, Con{El.w{h1, l1}, r}}:
       Some{Con{El.t{Rel.exec(p, h1, l1, h2, l2)}, r}}
     case C.Op.eqz32{} Con{El.t{b}, r}:
@@ -593,6 +600,11 @@ def op.run(o: C.Op, st: Els(), -fx: Ex.Wasm.Fixed, +e: S.Env, -k: V.Code(), -bas
     case C.Op.rel32{+p} Con{El.u{+y}, Con{El.u{+x}, +r}}:
       %K.some.inj(Els(), Con{El.t{Ex.Wasm.rel(p, x, y)}, r}, st2, h) : Step(fx, e, C.Op.rel32{p}, k, Con{El.u{y}, Con{El.u{x}, r}}, base, ls, s, _)
       S.rel32(fx, e, p, x, y, k, Vals(r, base), ls, s)
+    case C.Op.un{+p} Con{El.w{+h0, +l0}, +r}:
+      %K.some.inj(Els(), Con{Un.exec(p, H.W64(h0, l0)), r}, st2, h) : Step(fx, e, C.Op.un{p}, k, Con{El.w{h0, l0}, r}, base, ls, s, _)
+      +x = Ex.Wasm.iunop64(p, H.W64(h0, l0))
+      %Equal.sym(Word(64n), H.W64(H.hi(x), H.lo(x)), x, H.eta(x)) : {R.Cfg.step(fx, S.At(e, Con{C.Op.instr(C.Op.un{p}), k}, Vals(Con{El.w{h0, l0}, r}, base), ls, s)) == S.At(e, k, Con{S.V(_), Vals(r, base)}, ls, s) : R.Cfg}
+      S.un(fx, e, p, H.W64(h0, l0), k, Vals(r, base), ls, s)
     case C.Op.wrap{} Con{El.w{+h0, +l0}, +r}:
       %K.some.inj(Els(), Con{El.u{l0}, r}, st2, h) : Step(fx, e, C.Op.wrap{}, k, Con{El.w{h0, l0}, r}, base, ls, s, _)
       %H.lo.of(h0, l0) : {R.Cfg.step(fx, S.At(e, Con{C.Op.instr(C.Op.wrap{}), k}, Vals(Con{El.w{h0, l0}, r}, base), ls, s)) == S.At(e, k, Con{S.I(_), Vals(r, base)}, ls, s) : R.Cfg}
@@ -710,8 +722,12 @@ def op.run(o: C.Op, st: Els(), -fx: Ex.Wasm.Fixed, +e: S.Env, -k: V.Code(), -bas
       K.none.some(Els(), Step(fx, e, C.Op.bin32{p}, k, Con{El.t{b1}, Con{El.w{h2, l2}, r}}, base, ls, s, st2), st2, h)
     case C.Op.bin32{+p} Con{El.t{+b1}, Con{El.u{+x2}, +r}}:
       K.none.some(Els(), Step(fx, e, C.Op.bin32{p}, k, Con{El.t{b1}, Con{El.u{x2}, r}}, base, ls, s, st2), st2, h)
-    case C.Op.un{+p} +r:
-      K.none.some(Els(), Step(fx, e, C.Op.un{p}, k, r, base, ls, s, st2), st2, h)
+    case C.Op.un{+p} Nil{}:
+      K.none.some(Els(), Step(fx, e, C.Op.un{p}, k, Nil{}, base, ls, s, st2), st2, h)
+    case C.Op.un{+p} Con{El.u{+x1}, +r}:
+      K.none.some(Els(), Step(fx, e, C.Op.un{p}, k, Con{El.u{x1}, r}, base, ls, s, st2), st2, h)
+    case C.Op.un{+p} Con{El.t{+x1}, +r}:
+      K.none.some(Els(), Step(fx, e, C.Op.un{p}, k, Con{El.t{x1}, r}, base, ls, s, st2), st2, h)
     case C.Op.unreachable{} +r:
       K.none.some(Els(), Step(fx, e, C.Op.unreachable{}, k, r, base, ls, s, st2), st2, h)
     case C.Op.return{} +r:
@@ -1038,3 +1054,7 @@ def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, 
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.if{a, b}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.when{+a}}, +rest} +st0:
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.when{a}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.as{C.As.loop{+a}}, +rest} +st0:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.loop{a}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.as{C.As.br{+d}}, +rest} +st0:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.br{d}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)

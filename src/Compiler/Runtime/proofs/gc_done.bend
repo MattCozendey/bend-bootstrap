@@ -80,7 +80,7 @@ def keeps.wide(+ns: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +h: List<&2, Nt.
   (_, (o, (_, (_, b)))) = keeps
   (Unit{}, (o, (Kp.more.refl(Nil{}), ((ns, {==}), b))))
 
-def scan.end(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +j: Nat, +zs: Sp.Tree, +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, top, j, Sp.Tree.nil{}, zs})) -> Heap.new(z, m, top, ns, zs):
+def scan.end(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +j: Nat, +zs: Sp.Tree, +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, top, j, Sp.Tree.nil{}, Nil{}, zs})) -> Heap.new(z, m, top, ns, zs):
   match z fine inv:
     case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{four, Tuple{fn, Tuple{Tuple{_, fo}, ab}}} Tuple{cells, Tuple{Tuple{keeps, fk}, Tuple{mv, Tuple{_, Tuple{fit, Tuple{left, Tuple{e, Tuple{_, Tuple{all, Tuple{r, Tuple{_, Tuple{hz, Tuple{hx, Tuple{_, pz}}}}}}}}}}}}}}:
       +cs = Kp.app(ns, old)

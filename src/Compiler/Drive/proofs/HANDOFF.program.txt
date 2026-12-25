@@ -7,6 +7,7 @@ FILES (each imports only files above it, of this package)
 - prog_homes.bend   Which homes a value, a code, a frame, a state names, as tests: Fn.in .. State.in; they say the same as
                     Bp.Homes.within of the lists of homes. bk: the defs of the book; a home without a def needs no part.
 - prog_vals.bend    Flow's operations on values name no new home.
+                    look.in, write.in: nor do an element of an array and an array with another element.
 - prog_within.bend  THE LAW step.within; done.within: the last value of a run names only what the program has.
 - prog_ctx.bend     THE LAW ctx.made. told: an iface says what D.Info.of says. True.of(ns, ds): what a scope says is true.
 - prog_rt.bend      THE LAW rt.ok. Starts: a frame's block of the runtime starts with two values, a (it waited for it) and b

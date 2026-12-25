@@ -3373,13 +3373,33 @@ def Loop.if(ok: Bool, h: Unit -> Tpl) -> Maybe<&2, Tpl>:
     case False{}:
       None{}
 
+# the block for calls of the def k by another def, when k gets copies (Fc.Copy.kinds)
+def Loop.copy(ks: Maybe<&2, Kinds()>, own: Bool, k: List<&2, Word(8n)>, ds: List<&2, Bool>, xs: List<&2, Sym>, t: Tab) -> Maybe<&2, Tpl>:
+  match ks:
+    case Some{+js}:
+      Loop.if(Bool.all(Bool.not(own), u => Syms.are(js, xs, t)), u => Loop.tpl(k, ds, js))
+    case None{}:
+      None{}
+
 # the block where a call of the def k with the arguments xs goes, when it is a round of a loop
+def Loop.or(a: Maybe<&2, Tpl>, b: Unit -> Maybe<&2, Tpl>) -> Maybe<&2, Tpl>:
+  match a:
+    case Some{t}:
+      Some{t}
+    case None{}:
+      b(Unit{})
+
+def Loop.round(l: Loop, +own: Bool, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Sym>, +t: Tab) -> Maybe<&2, Tpl>:
+  match l:
+    case Loop.at{+ks}:
+      Loop.or(Loop.if(Bool.all(own, u => Syms.are(ks, xs, t)), u => Loop.tpl(k, ds, ks)), u => Loop.copy(Fc.Copy.kinds(k), own, k, ds, xs, t))
+    case _:
+      Loop.copy(Fc.Copy.kinds(k), own, k, ds, xs, t)
+
 def Ctx.loop(cx: Ctx, +k: List<&2, Word(8n)>, ds: List<&2, Bool>, xs: List<&2, Sym>, t: Tab) -> Maybe<&2, Tpl>:
   match cx:
-    case Ctx{_, d, Infos{_, Loop.at{+ks}}}:
-      Loop.if(Bool.all(Nm.Name.same(Cd.Def.name(d), k), u => Syms.are(ks, xs, t)), u => Loop.tpl(k, ds, ks))
-    case _:
-      None{}
+    case Ctx{_, d, Infos{_, l}}:
+      Loop.round(l, Nm.Name.same(Cd.Def.name(d), k), k, ds, xs, t)
 
 # end the state s with a call of the def k with the arguments xs. h: the block of the loop
 def St.self(h: Maybe<&2, Tpl>, +s: St, xs: List<&2, Sym>, k: List<&2, Word(8n)>) -> Act:
@@ -3497,6 +3517,74 @@ def St.part.call(s: St, k: List<&2, Word(8n)>, +d: Bool, p: Sym, x: Sym) -> St:
     case St{_, fs, +t, o}:
       St.stay(St{Run.app{d, Tab.next(t), x}, fs, Tab.add(t, Ent{None{}, Node.pap{k, d, p}, Sort.any{}, None{}}), o})
 
+# Large bodies
+# ------------
+#
+# A body is in the book of what is known (Fc.Body) when it has at most Fc.Body.limit()
+# instructions. A short one goes in place of its call wherever the oracle lets it. A
+# longer one does so only in a call that knows a number among its arguments: there its
+# arithmetic meets the arithmetic around it, and elsewhere it is only copied.
+
+def Body.short() -> Nat:
+  U32.to_nat(40)
+
+def Ent.is_num(e: Ent) -> Bool:
+  match e:
+    case Ent{_, _, Sort.num{_}, _}:
+      True{}
+    case Ent{_, Node.pick{_, _, _, _, _}, _, _}:
+      True{}
+    case _:
+      False{}
+
+# whether x is a number, or one of two values by a comparison of numbers
+def Sym.is_num(x: Sym, t: Tab) -> Bool:
+  match x:
+    case Sym.nam{i}:
+      Ent.is_num(Tab.at(t, i))
+    case Sym.imm{Fl.Val.nat{_}}:
+      True{}
+    case Sym.imm{Fl.Val.u32{_}}:
+      True{}
+    case Sym.imm{Fl.Val.word{_, _}}:
+      True{}
+    case _:
+      False{}
+
+# whether one of the live arguments xs is a number; ds: which ones are dead
+def Syms.have_num(ds: List<&2, Bool>, xs: List<&2, Sym>, +t: Tab) -> Bool:
+  match ds xs:
+    case Con{False{}, es} Con{x, ys}:
+      Bool.or(Sym.is_num(x, t), Syms.have_num(es, ys, t))
+    case Con{True{}, es} Con{_, ys}:
+      Syms.have_num(es, ys, t)
+    case _ _:
+      False{}
+
+def Body.when(ok: Bool, b: Fc.Body) -> Maybe<&2, Fc.Body>:
+  match ok:
+    case True{}:
+      Some{b}
+    case False{}:
+      None{}
+
+# b, unless it is long and the call knows no number (num)
+def Body.fit(b: Maybe<&2, Fc.Body>, num: Unit -> Bool) -> Maybe<&2, Fc.Body>:
+  match b:
+    case Some{Fc.Body{+z, d}}:
+      Body.when(Bool.or(Nat.is_le(z, Body.short()), Bool.all(Nat.is_le(z, Fc.Body.limit()), u => num(u))), Fc.Body{z, d})
+    case b0:
+      b0
+
+# what can go in place of a call: not the code of a def that is an instruction, because its
+# call looks for numbers and this code does not
+def Body.slow(a: Maybe<&2, Fc.Arith>, b: Maybe<&2, Fc.Body>, num: Unit -> Bool) -> Maybe<&2, Fc.Body>:
+  match a:
+    case Some{_}:
+      None{}
+    case None{}:
+      Body.fit(b, num)
+
 # the call s of the def k with the list p of arguments, which are not all: p2 has
 # those before the last one, x. few: the def looks into none of them
 def St.args.some(few: Bool, e: Bool, b: Maybe<&2, Fc.Body>, +s: St, +k: List<&2, Word(8n)>, p: Sym, d: Bool, p2: Sym, x: Sym) -> Act:
@@ -3504,12 +3592,12 @@ def St.args.some(few: Bool, e: Bool, b: Maybe<&2, Fc.Body>, +s: St, +k: List<&2,
     case True{}:
       Act.step{Named.ret(s, Tab.node(St.tab(s), Node.pap{k, e, p}, Sort.any{}))}
     case False{}:
-      Act.or(St.small(b, Mode.stays(St.mode(s)), k, p, s), u => Act.step{St.part.call(s, k, d, p2, x)})
+      Act.or(St.small(Body.fit(b, u => False{}), Mode.stays(St.mode(s)), k, p, s), u => Act.step{St.part.call(s, k, d, p2, x)})
 
 def St.args.of(f: Take, i: Maybe<&2, Fc.Info>, cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +p: Sym) -> Act:
   match f i:
-    case Take.all{+xs} Some{Fc.Info{ds, _, b, a}}:
-      Act.or(St.arith(a, xs, s), u => Act.or(St.small(b, Mode.stays(St.mode(s)), k, p, s), u => St.self(Ctx.loop(cx, k, ds, xs, St.tab(s)), s, xs, k)))
+    case Take.all{+xs} Some{Fc.Info{+ds, _, b, +a}}:
+      Act.or(St.arith(a, xs, s), u => Act.or(St.small(Body.slow(a, b, u => Syms.have_num(ds, xs, St.tab(s))), Mode.stays(St.mode(s)), k, p, s), u => St.self(Ctx.loop(cx, k, ds, xs, St.tab(s)), s, xs, k)))
     case Take.some{+m, p2, d, x} Some{Fc.Info{ds, n, b, _}}:
       St.args.some(Nat.is_lt(m, n), Maybe.default(&2, Bool, List.get(&2, Bool, ds, 1n+m), False{}), b, s, k, p, d, p2, x)
     case _ i0:
@@ -3656,7 +3744,7 @@ def Info.body(i: Maybe<&2, Fc.Info>) -> Maybe<&2, Fc.Body>:
 
 # the state s, whose code goes on with the def k, which is no function
 def St.jump(cx: Ctx, +s: St, +k: List<&2, Word(8n)>) -> Act:
-  St.jump.of(Info.body(Ctx.info(cx, k)), Mode.stays(St.mode(s)), s, k)
+  St.jump.of(Body.fit(Info.body(Ctx.info(cx, k)), u => False{}), Mode.stays(St.mode(s)), s, k)
 
 # the list of the values ss
 def Syms.list(ss: List<&2, Sym>) -> Sym:
@@ -3745,6 +3833,14 @@ def Tab.bits(+t: Tab, +i: Nat, e: Ent, +n: Nat) -> Tab:
     Ent{None{}, Node.prim{Nt.Prim.word_tail{n}, Sym.nam{i}, Sym.nam{i}}, Sort.num{Nt.Num.word{n}}, Some{i}}),
     i, Ent.with(e, Node.view{Pg.Program.name.wcon(), [Sym.nam{m}, Sym.nam{1n+m}]}))
 
+# go on with s2 once the name i, whose entry is e, is built
+def St.once(e: Ent, s: St, i: Nat, s2: St) -> Act:
+  match e:
+    case Ent{Some{_}, _, _, _}:
+      Act.step{s2}
+    case Ent{None{}, _, _, _}:
+      Act.step{St.task(s, i)}
+
 # look into the number i, whose entry is e; m: the code of the miss
 def St.case.num(u: Nt.Num, +s: St, +i: Nat, +e: Ent, +t: Tab, +m: Cd.Code) -> Act:
   match u:
@@ -3752,11 +3848,11 @@ def St.case.num(u: Nt.Num, +s: St, +i: Nat, +e: Ent, +t: Tab, +m: Cd.Code) -> Ac
       St.use(e, s, i, a => Act.test(Fork.test{Nt.Rel.eq{}, a, Fl.Atom.imm{Fl.Val.nat{0n}}},
         St.names(s, Tab.set(t, i, Ent.known(e, Fl.Val.nat{0n}))), St.names(s, Tab.field(t, i, e, Nt.Name.succ(), Nt.Prim.nat_pred{})), m))
     case Nt.Num.u32{}:
-      Act.step{St.names(s, Tab.field(t, i, e, Nt.Name.u32(), Nt.Prim.u32_word{}))}
+      St.once(e, s, i, St.names(s, Tab.field(t, i, e, Nt.Name.u32(), Nt.Prim.u32_word{})))
     case Nt.Num.word{0n}:
       Act.step{St.names(s, Tab.set(t, i, Ent.known(e, Fl.Val.word{0n, WNil{}})))}
     case Nt.Num.word{1n+n}:
-      Act.step{St.names(s, Tab.bits(t, i, e, n))}
+      St.once(e, s, i, St.names(s, Tab.bits(t, i, e, n)))
 
 # e, whose value is Data, and that of the symbol l
 def Ent.as(e: Ent, l: Look) -> Ent:
@@ -4269,6 +4365,172 @@ def St.lit(small: Bool, v: Cd.Val, +s: St) -> St:
     case _ v0:
       St.named.ret(s, Lit.named(v0, St.tab(s)))
 
+# Selects
+# -------
+#
+# A case of a value that is one of two constants, where each way ends at once with a
+# number or a constant, is one of two values again: it needs no fork.
+
+# the atom a, whose symbol the environment e has
+def Arm.atom(e: List<&2, Sym>, a: Cd.Atom) -> Maybe<&2, Sym>:
+  match a:
+    case Cd.Atom.loc{i}:
+      List.get(&2, Sym, e, i)
+    case Cd.Atom.lab{k}:
+      Some{Sym.lab(k)}
+    case Cd.Atom.nil{}:
+      Some{Sym.nil()}
+    case _:
+      None{}
+
+def Arm.atoms(+e: List<&2, Sym>, as: List<&2, Cd.Atom>) -> Maybe<&2, List<&2, Sym>>:
+  match as:
+    case Nil{}:
+      Some{Nil{}}
+    case Con{a, rest}:
+      Maybe.bind(&2, Sym, List<&2, Sym>, Arm.atom(e, a), s => Maybe.map(&2, List<&2, Sym>, List<&2, Sym>, ss => Con{s, ss}, Arm.atoms(e, rest)))
+
+def Arm.if(ok: Bool, r: Unit -> Maybe<&2, Sym>) -> Maybe<&2, Sym>:
+  match ok:
+    case True{}:
+      r(Unit{})
+    case False{}:
+      None{}
+
+def Arm.pick(same: Bool, h: Cd.Code, m: Cd.Code, go: Cd.Code -> Maybe<&2, Sym>) -> Maybe<&2, Sym>:
+  match same:
+    case True{}:
+      go(h)
+    case False{}:
+      go(m)
+
+def Arm.open(p: Sym, go: Sym -> Sym -> Maybe<&2, Sym>) -> Maybe<&2, Sym>:
+  match p:
+    case Sym.con{a, b}:
+      go(a, b)
+    case _:
+      None{}
+
+def Arm.more(p: Sym, h: Cd.Code, m: Cd.Code, go: Cd.Code -> Maybe<&2, Sym>) -> Maybe<&2, Sym>:
+  match p:
+    case Sym.con{_, _}:
+      go(h)
+    case Sym.imm{Fl.Val.nil{}}:
+      go(m)
+    case _:
+      None{}
+
+def Arm.mat(l: Sym, k: List<&2, Word(8n)>, h: Cd.Code, m: Cd.Code, go: Cd.Code -> Maybe<&2, Sym>) -> Maybe<&2, Sym>:
+  match l:
+    case Sym.imm{Fl.Val.lab{j}}:
+      Arm.pick(Sd.Name.is_eq(j, k), h, m, go)
+    case _:
+      None{}
+
+def Arm.case(x: Sym, i: Nat, go: Unit -> Maybe<&2, Sym>) -> Maybe<&2, Sym>:
+  match x:
+    case Sym.nam{l}:
+      Arm.if(Nat.is_eq(l, i), go)
+    case _:
+      None{}
+
+def Arm.jump(b: Maybe<&2, Fc.Body>) -> Maybe<&2, Sym>:
+  match b:
+    case Some{Fc.Body.val{v}}:
+      Some{Sym.imm{v}}
+    case _:
+      None{}
+
+# what the code c gives after at most n steps, when the name i is the constant j
+def Arm.end(n: Nat, c: Cd.Code, +cx: Ctx, +e: List<&2, Sym>, +i: Nat, +j: List<&2, Word(8n)>) -> Maybe<&2, Sym>:
+  match n c:
+    case 1n+_ Cd.Code.ret{a}:
+      Arm.atom(e, a)
+    case 1n+_ Cd.Code.lit{v}:
+      Maybe.map(&2, Fl.Val, Sym, x => Sym.imm{x}, Fc.Lit.const(v, False{}))
+    case 1n+_ Cd.Code.jump{k}:
+      Arm.jump(Info.body(Ctx.info(cx, k)))
+    case 1n+(+p) Cd.Code.cut{as, +d}:
+      Maybe.bind(&2, List<&2, Sym>, Sym, Arm.atoms(e, as), e2 => Arm.end(p, d, cx, e2, i, j))
+    case 1n+(+p) Cd.Code.con{a, +b, +d}:
+      Maybe.bind(&2, Sym, Sym, Arm.atom(e, a), x => Maybe.bind(&2, Sym, Sym, Arm.atom(e, b), y => Arm.end(p, d, cx, Syms.snoc(e, Sym.con{x, y}), i, j)))
+    case 1n+(+p) Cd.Code.open{a, +d}:
+      Maybe.bind(&2, Sym, Sym, Arm.atom(e, a), s => Arm.open(s, x => y => Arm.end(p, d, cx, Syms.append(e, [x, y]), i, j)))
+    case 1n+(+p) Cd.Code.more{a, +h, +m}:
+      Maybe.bind(&2, Sym, Sym, Arm.atom(e, a), s => Arm.more(s, h, m, c => Arm.end(p, c, cx, e, i, j)))
+    case 1n+(+p) Cd.Code.mat{a, +k, +h, +m}:
+      Maybe.bind(&2, Sym, Sym, Arm.atom(e, a), s => Arm.mat(s, k, h, m, c => Arm.end(p, c, cx, e, i, j)))
+    case 1n+(+p) Cd.Code.case{a, +k, 0n, +h, +m}:
+      Maybe.bind(&2, Sym, Sym, Arm.atom(e, a), s => Arm.case(s, i, u => Arm.pick(Sd.Name.is_eq(j, k), h, m, c => Arm.end(p, c, cx, e, i, j))))
+    case _ _:
+      None{}
+
+def Sel.sort(b: Bool, so: Sort) -> Maybe<&2, Sort>:
+  match b:
+    case True{}:
+      Some{so}
+    case False{}:
+      None{}
+
+def Look.is_unit(l: Look) -> Bool:
+  match l:
+    case Look.imm{Fl.Val.ctor{_, Fl.Val.nil{}}}:
+      True{}
+    case _:
+      False{}
+
+# how the one of the values of x and y is stored, when both are numbers of one kind, or
+# constructors without fields
+def Sel.sorts(a: Sort, b: Sort, x: Look, y: Look) -> Maybe<&2, Sort>:
+  match a b:
+    case Sort.num{+u} Sort.num{v}:
+      Sel.sort(Nt.Num.is_eq(u, v), Sort.num{u})
+    case _ _:
+      Sel.sort(Bool.and(Look.is_unit(x), Look.is_unit(y)), Sort.data{})
+
+def Sel.act(so: Maybe<&2, Sort>, +s: St, r: Nt.Rel, a: Sym, b: Sym, x: Sym, y: Sym) -> Maybe<&2, Act>:
+  match so:
+    case Some{so0}:
+      Some{Act.step{Named.ret(s, Tab.node(St.tab(s), Node.pick{r, a, b, x, y}, so0))}}
+    case None{}:
+      None{}
+
+def Sel.looks(+l: Look, +m: Look, +s: St, r: Nt.Rel, a: Sym, b: Sym, x: Sym, y: Sym) -> Maybe<&2, Act>:
+  Sel.act(Sel.sorts(Look.sort(l), Look.sort(m), l, m), s, r, a, b, x, y)
+
+def Sel.of(x: Maybe<&2, Sym>, y: Maybe<&2, Sym>, +s: St, r: Nt.Rel, a: Sym, b: Sym) -> Maybe<&2, Act>:
+  match x y:
+    case Some{+x0} Some{+y0}:
+      Sel.looks(Tab.look(St.tab(s), x0), Tab.look(St.tab(s), y0), s, r, a, b, x0, y0)
+    case _ _:
+      None{}
+
+def Arm.steps() -> Nat:
+  24n
+
+# the label of a constructor without fields
+def Sym.unit_of(x: Sym) -> Maybe<&2, List<&2, Word(8n)>>:
+  match x:
+    case Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}}:
+      Some{k}
+    case _:
+      None{}
+
+def Sel.ways(j: Maybe<&2, List<&2, Word(8n)>>, k: Maybe<&2, List<&2, Word(8n)>>, +cx: Ctx, +s: St, +c: Cd.Code, +e: List<&2, Sym>, +i: Nat, q: Nt.Rel, a: Sym, b: Sym) -> Maybe<&2, Act>:
+  match j k:
+    case Some{+j0} Some{+k0}:
+      Sel.of(Arm.end(Arm.steps(), c, cx, e, i, j0), Arm.end(Arm.steps(), c, cx, e, i, k0), s, q, a, b)
+    case _ _:
+      None{}
+
+# the case c of the value l, which is one of two constants
+def St.select(l: Look, +cx: Ctx, +s: St, +c: Cd.Code, +e: List<&2, Sym>) -> Maybe<&2, Act>:
+  match l:
+    case Look.nam{i, Ent{_, Node.pick{q, a, b, x, y}, _, _}}:
+      Sel.ways(Sym.unit_of(x), Sym.unit_of(y), cx, s, c, e, i, q, a, b)
+    case _:
+      None{}
+
 # what to do in the state s, whose code is c and whose environment is e
 def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>) -> Act:
   match c:
@@ -4313,8 +4575,8 @@ def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>) -> Act:
       St.data(Tab.data(Data.limit(), St.tab(s), [x]), s, x, c2, e)
     case Cd.Code.mat{a, k, h, m}:
       St.mat(Tab.look(St.tab(s), Atom.sym(e, a)), s, k, h, m, e)
-    case Cd.Code.case{a, k, +n, h, m}:
-      St.case(Nat.is_lt(n, 16n), s, Atom.sym(e, a), k, n, h, m, e)
+    case Cd.Code.case{+a, +k, +n, +h, +m}:
+      Act.or(St.select(Tab.look(St.tab(s), Atom.sym(e, a)), cx, s, Cd.Code.case{a, k, n, h, m}, e), u => St.case(Nat.is_lt(n, 16n), s, Atom.sym(e, a), k, n, h, m, e))
     case Cd.Code.rfl{a, c2}:
       St.rfl(Tab.look(St.tab(s), Atom.sym(e, a)), s, c2, e)
     case Cd.Code.min{a, b}:
@@ -5858,7 +6120,7 @@ def Blocks.replayed(b: Blocks) -> Maybe<&2, List<&2, Fl.Block>>:
 
 # how much code of other defs a def of the size z may take
 def Growth.of(+z: Nat) -> Nat:
-  Nat.add(U32.to_nat(300), Nat.mul(8n, z))
+  Nat.add(U32.to_nat(1000), Nat.mul(8n, z))
 
 # how many acts a def of the size z may take
 def Acts.of(+z: Nat) -> Nat:

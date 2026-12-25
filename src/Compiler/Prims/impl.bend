@@ -109,6 +109,16 @@ type Prim is Data:
   Prim.u32_mod{}
   Prim.nat_divmod_go{}
   Prim.nat_divmod{}
+  Prim.u32_lit1{}
+  Prim.u32_lit_5{}
+  Prim.u32_lit_3{}
+  Prim.u32_lit_f{}
+  Prim.u32_lit_01{}
+  Prim.bool_to_u32{}
+  Prim.u32_log2_go{}
+  Prim.u32_popcount{}
+  Prim.u32_ctz{}
+  Prim.u32_log2{}
 
 # the term of a def's body, in fewer cells
 type Pat is Data:
@@ -434,6 +444,33 @@ def Pat.divmod_shl() -> Pat:
     Pat.let{Bk.Quan.Q2{}, Pat.ann{Pat.con1{u32, Pat.var(0n)}, Pat.is{Bk.Term.Ref{u32}}},
       Pat.app1(Pat.on{Pat.on{Pat.on{Pat.app{Bk.Quan.Q0{}, Pat.def{1n}, Pat.var(5n)}, 4n}, 0n}, 3n}, Pat.app1(Pat.call1(2n, 2n), Pat.call2(3n, 0n, 3n)))}}})}
 
+# the constant x
+def Pat.lit(x: U32) -> Pat:
+  match x:
+    case U32{w}:
+      Pat.con1{Name.u32(), Pat.is{Pg.Program.word(32n, w)}}
+
+# f2(f1(0, n), m), where f1 is a shift
+def Pat.shifted(and: Nat, shr: Nat, n: Nat, m: Nat) -> Pat:
+  Pat.app1(Pat.app1(Pat.def{and}, Pat.app1(Pat.call1(shr, 0n), Pat.num(n))), Pat.def{m})
+
+# U32.popcount
+def Pat.popcount() -> Pat:
+  +q2 = {Bk.Quan.Q2{} : Bk.Quan}
+  Pat.lam{q2, 1n, Pat.let{q2, Pat.app1(Pat.call1(1n, 0n), Pat.shifted(2n, 3n, 1n, 4n)),
+    Pat.let{q2, Pat.app1(Pat.app1(Pat.def{5n}, Pat.app1(Pat.call1(2n, 0n), Pat.def{6n})), Pat.shifted(2n, 3n, 2n, 6n)),
+      Pat.let{Bk.Quan.Q1{}, Pat.app1(Pat.app1(Pat.def{2n}, Pat.app1(Pat.call1(5n, 0n), Pat.app1(Pat.call1(3n, 0n), Pat.num(4n)))), Pat.def{7n}),
+        Pat.app1(Pat.def{8n}, Pat.app1(Pat.app1(Pat.def{3n}, Pat.app1(Pat.call1(9n, 0n), Pat.def{10n})), Pat.num(24n)))}}}}
+
+# U32.log2.go
+def Pat.log2_go() -> Pat:
+  +q2 = {Bk.Quan.Q2{} : Bk.Quan}
+  bit = Pat.app1(Pat.def{1n}, Pat.app1(Pat.def{5n}, Pat.app1(Pat.app1(Pat.def{6n}, Pat.call2(7n, 2n, 0n)), Pat.def{8n})))
+  Pat.nat{q2, Pat.lam{q2, 1n, Pat.lam1(1n, Pat.var(0n))}, Pat.lam{q2, 1n, Pat.lam1(1n,
+    Pat.let{q2, Pat.app1(Pat.def{1n}, Pat.on{Pat.app1(Pat.def{2n}, Pat.def{3n}), 2n}),
+      Pat.let{q2, Pat.app2(Pat.call1(4n, 0n), bit),
+        Pat.app1(Pat.app2(Pat.app2(Pat.def{0n}, Pat.var(4n)), Pat.call2(7n, 3n, 0n)), Pat.call2(9n, 2n, 0n))}})}}
+
 # U32.divmod.go.rec
 def Pat.divmod_rec() -> Pat:
   +unit = Pg.Program.name.unit()
@@ -637,6 +674,27 @@ def Prim.row(p: Prim) -> Row:
     case Prim.nat_divmod{}:
       Row{[Prim.nat_divmod_go{}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.nat{Bk.Quan.Q1{}, Pat.con2{Name.tuple(), Pat.con0(Name.zero()), Pat.var(0n)},
         Pat.app1(Pat.app1(Pat.call2(1n, 1n, 0n), Pat.con0(Name.zero())), Pat.con0(Name.zero()))}}}
+    case Prim.u32_lit1{}:
+      Row{[], Pat.lit(1)}
+    case Prim.u32_lit_5{}:
+      Row{[], Pat.lit(1431655765)}
+    case Prim.u32_lit_3{}:
+      Row{[], Pat.lit(858993459)}
+    case Prim.u32_lit_f{}:
+      Row{[], Pat.lit(252645135)}
+    case Prim.u32_lit_01{}:
+      Row{[], Pat.lit(16843009)}
+    case Prim.bool_to_u32{}:
+      Row{[Prim.u32_lit0{}, Prim.u32_lit1{}], Pat.bool{Pat.def{1n}, Pat.def{2n}}}
+    case Prim.u32_log2_go{}:
+      Row{[Prim.u32_to_nat{}, Prim.u32_shln{}, Prim.u32_lit1{}, Prim.nat_mul{}, Prim.bool_to_u32{}, Prim.u32_is_ne{}, Prim.u32_shrn{}, Prim.u32_lit0{}, Prim.nat_add{}], Pat.log2_go()}
+    case Prim.u32_popcount{}:
+      Row{[Prim.u32_sub{}, Prim.u32_and{}, Prim.u32_shrn{}, Prim.u32_lit_5{}, Prim.u32_add{}, Prim.u32_lit_3{}, Prim.u32_lit_f{}, Prim.u32_to_nat{}, Prim.u32_mul{}, Prim.u32_lit_01{}], Pat.popcount()}
+    case Prim.u32_ctz{}:
+      Row{[Prim.u32_popcount{}, Prim.u32_and{}, Prim.u32_not{}, Prim.u32_sub{}, Prim.u32_lit1{}], Pat.lam{Bk.Quan.Q2{}, 1n, Pat.app1(Pat.def{1n},
+        Pat.app1(Pat.app1(Pat.def{2n}, Pat.call1(3n, 0n)), Pat.app1(Pat.call1(4n, 0n), Pat.def{5n})))}}
+    case Prim.u32_log2{}:
+      Row{[Prim.u32_log2_go{}], Pat.lam1(1n, Pat.app1(Pat.app2(Pat.app2(Pat.def{1n}, Pat.num(5n)), Pat.var(0n)), Pat.num(0n)))}
 
 # Names of Base
 # -------------
@@ -648,7 +706,8 @@ def Names.bool() -> List<&2, Named>:
     Named{[120, 111, 114], Prim.bool_xor{}},
     Named{[99, 109, 112], Prim.bool_cmp{}},
     Named{[102, 117, 108, 108, 95, 95, 97, 100, 100], Prim.bool_full_add{}},
-    Named{[112, 105, 99, 107], Prim.bool_pick{}}]
+    Named{[112, 105, 99, 107], Prim.bool_pick{}},
+    Named{[116, 111, 95, 95, 117, 51, 50], Prim.bool_to_u32{}}]
 
 def Names.cmp() -> List<&2, Named>:
   [Named{[105, 115, 95, 95, 101, 113], Prim.cmp_is_eq{}},
@@ -731,7 +790,16 @@ def Names.u32() -> List<&2, Named>:
     Named{[100, 105, 118, 109, 111, 100, 46, 103, 111], Prim.u32_divmod_go{}},
     Named{[100, 105, 118, 109, 111, 100, 46, 103, 111, 46, 114, 101, 99], Prim.u32_divmod_go_rec{}},
     Named{[100, 105, 118, 109, 111, 100, 46, 103, 111, 46, 115, 104, 108], Prim.u32_divmod_go_shl{}},
-    Named{[100, 105, 118, 109, 111, 100, 46, 103, 111, 46, 102, 105, 110], Prim.u32_divmod_go_fin{}}]
+    Named{[100, 105, 118, 109, 111, 100, 46, 103, 111, 46, 102, 105, 110], Prim.u32_divmod_go_fin{}},
+    Named{[112, 111, 112, 99, 111, 117, 110, 116], Prim.u32_popcount{}},
+    Named{[99, 116, 122], Prim.u32_ctz{}},
+    Named{[108, 111, 103, 50], Prim.u32_log2{}},
+    Named{[108, 111, 103, 50, 46, 103, 111], Prim.u32_log2_go{}},
+    Named{[108, 105, 116, 49], Prim.u32_lit1{}},
+    Named{[108, 105, 116, 49, 52, 51, 49, 54, 53, 53, 55, 54, 53], Prim.u32_lit_5{}},
+    Named{[108, 105, 116, 56, 53, 56, 57, 57, 51, 52, 53, 57], Prim.u32_lit_3{}},
+    Named{[108, 105, 116, 50, 53, 50, 54, 52, 53, 49, 51, 53], Prim.u32_lit_f{}},
+    Named{[108, 105, 116, 49, 54, 56, 52, 51, 48, 48, 57], Prim.u32_lit_01{}}]
 
 def Maybe.if(c: Bool, a: Unit -> Maybe<&2, Prim>, b: Unit -> Maybe<&2, Prim>) -> Maybe<&2, Prim>:
   match c:
@@ -997,6 +1065,26 @@ def Prim.id(p: Prim) -> Nat:
       85n
     case Prim.nat_divmod{}:
       86n
+    case Prim.u32_lit1{}:
+      87n
+    case Prim.u32_lit_5{}:
+      88n
+    case Prim.u32_lit_3{}:
+      89n
+    case Prim.u32_lit_f{}:
+      90n
+    case Prim.u32_lit_01{}:
+      91n
+    case Prim.bool_to_u32{}:
+      92n
+    case Prim.u32_log2_go{}:
+      93n
+    case Prim.u32_popcount{}:
+      94n
+    case Prim.u32_ctz{}:
+      95n
+    case Prim.u32_log2{}:
+      96n
 
 def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
   match p q:

@@ -29,7 +29,7 @@ type Prog is Data:
 
 # the first number that the runtime does not have (Runtime: Rt.start)
 def Prog.start() -> Nat:
-  103n
+  109n
 
 def Parts.blocks(ps: List<&2, Part>) -> List<&2, Fl.Block>:
   match ps:
@@ -418,6 +418,12 @@ def Code.jumps(c: Fl.Code, +bs: List<&2, Fl.Block>) -> Bool:
     case Fl.Code.num{_, _, h, m}:
       Code.jumps(h, bs) && Code.jumps(m, bs)
     case Fl.Code.test{_, _, _, h, m}:
+      Code.jumps(h, bs) && Code.jumps(m, bs)
+    case Fl.Code.len{_, h, m}:
+      Code.jumps(h, bs) && Code.jumps(m, bs)
+    case Fl.Code.at{_, _, _, h, m}:
+      Code.jumps(h, bs) && Code.jumps(m, bs)
+    case Fl.Code.put{_, _, _, _, h, m}:
       Code.jumps(h, bs) && Code.jumps(m, bs)
     case Fl.Code.jump{f, as}:
       Block.takes(Fl.Block.find(bs, f), List.length(&2, Fl.Atom, as))

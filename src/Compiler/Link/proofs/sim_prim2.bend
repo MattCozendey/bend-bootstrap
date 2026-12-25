@@ -7,11 +7,13 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Wasm/shared/shared/syntax.bend as Sx
+import ../../../Wasm/shared/shared/num/int.bend as In
 import ../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/word.bend as W
 import ../../shared/wasm/half.bend as H
+import ../../shared/wasm/counts.bend as Ct
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/numop.bend as Q
 import ../../shared/wasm/sums.bend as U
@@ -167,6 +169,27 @@ def up(+h: U32, +k: U32, +g: U32, +l: U32, e: {H.plus(h, k, False{}) == g : U32}
 def u32_to_nat(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, 1040, lx, st):
   Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, st, H.minus(1104, 64, U32.is_ge(lx, 0)), U32.sub(lx, 0), 1040, lx, down(1104, 64, 1040, lx, {==}), H.u32.sub.zero(lx),
     Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{64, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}], Con{Fg.El.w{1104, lx}, st}, h, l, Con{Fg.El.w{H.minus(1104, 64, U32.is_ge(lx, 0)), U32.sub(lx, 0)}, st}, h, l, r, {==}, {==}))
+
+def u32_count.ones(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_count{Nt.Count.ones{}}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, 1040, U32.from_nat(Nt.Count.get(Nt.Count.ones{}, lx)), st):
+  Op.both(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_count{Nt.Count.ones{}}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, st, U32.or(H.hi(In.Int.popcnt(64n, H.W64(0, U32.xor(lx, 0)))), 1040), U32.or(H.lo(In.Int.popcnt(64n, H.W64(0, U32.xor(lx, 0)))), 0), 1040, U32.from_nat(Nt.Count.get(Nt.Count.ones{}, lx)), Ct.ones(lx),
+    Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_count{Nt.Count.ones{}}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{1104, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.xor{}}}}, Fg.Fr.as{C.As.op{C.Op.un{Sx.Wasm.Unop.popcnt{}}}}, Fg.Fr.as{C.As.i64{1040, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{1104, lx}, st}, h, l, Con{Fg.El.w{U32.or(H.hi(In.Int.popcnt(64n, H.W64(0, U32.xor(lx, 0)))), 1040), U32.or(H.lo(In.Int.popcnt(64n, H.W64(0, U32.xor(lx, 0)))), 0)}, st}, h, l, r, {==}, {==}))
+
+def u32_count.zeros(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_count{Nt.Count.zeros{}}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, 1040, U32.from_nat(Nt.Count.get(Nt.Count.zeros{}, lx)), st):
+  Op.both(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_count{Nt.Count.zeros{}}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, st, U32.or(H.hi(In.Int.ctz(64n, H.W64(1, U32.xor(lx, 0)))), 1040), U32.or(H.lo(In.Int.ctz(64n, H.W64(1, U32.xor(lx, 0)))), 0), 1040, U32.from_nat(Nt.Count.get(Nt.Count.zeros{}, lx)), Ct.zeros(lx),
+    Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_count{Nt.Count.zeros{}}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{1105, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.xor{}}}}, Fg.Fr.as{C.As.op{C.Op.un{Sx.Wasm.Unop.ctz{}}}}, Fg.Fr.as{C.As.i64{1040, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{1104, lx}, st}, h, l, Con{Fg.El.w{U32.or(H.hi(In.Int.ctz(64n, H.W64(1, U32.xor(lx, 0)))), 1040), U32.or(H.lo(In.Int.ctz(64n, H.W64(1, U32.xor(lx, 0)))), 0)}, st}, h, l, r, {==}, {==}))
+
+def u32_count.log(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_count{Nt.Count.log{}}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, 1040, U32.from_nat(Nt.Count.get(Nt.Count.log{}, lx)), st):
+  Op.both(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_count{Nt.Count.log{}}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, st, U32.xor(H.hi(In.Int.clz(64n, H.W64(0, U32.or(U32.xor(lx, 0), 1)))), 1040), U32.xor(H.lo(In.Int.clz(64n, H.W64(0, U32.or(U32.xor(lx, 0), 1)))), 63), 1040, U32.from_nat(Nt.Count.get(Nt.Count.log{}, lx)), Ct.log(lx),
+    Pc.frag(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_count{Nt.Count.log{}}}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{1104, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.xor{}}}}, Fg.Fr.as{C.As.i64{0, 1}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}, Fg.Fr.as{C.As.op{C.Op.un{Sx.Wasm.Unop.clz{}}}}, Fg.Fr.as{C.As.i64{1040, 63}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.xor{}}}}], Con{Fg.El.w{1104, lx}, st}, h, l, Con{Fg.El.w{U32.xor(H.hi(In.Int.clz(64n, H.W64(0, U32.or(U32.xor(lx, 0), 1)))), 1040), U32.xor(H.lo(In.Int.clz(64n, H.W64(0, U32.or(U32.xor(lx, 0), 1)))), 63)}, st}, h, l, r, {==}, {==}))
+
+def u32_count(c: Nt.Count, +p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_count{c}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1104, lx}, st}, h, l, ps, 1040, U32.from_nat(Nt.Count.get(c, lx)), st):
+  match c:
+    case Nt.Count.ones{}:
+      u32_count.ones(p, ps, lx, st, h, l, r)
+    case Nt.Count.zeros{}:
+      u32_count.zeros(p, ps, lx, st, h, l, r)
+    case Nt.Count.log{}:
+      u32_count.log(p, ps, lx, st, h, l, r)
 
 def u32_from_nat(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1040, lx}, st}, h, l, ps, 1104, lx, st):
   Op.as(p, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{1040, lx}, st}, h, l, ps, st, H.plus(1040, 64, H.carry(lx, 0)), U32.add(lx, 0), 1104, lx, up(1040, 64, 1104, lx, {==}), H.u32.add.zero(lx),

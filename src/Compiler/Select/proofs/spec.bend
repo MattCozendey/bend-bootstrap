@@ -105,7 +105,8 @@ law flow_says_what_a_run_says:
 
 # LAW, enough memory: when the run in Flow says something within m steps for each turn,
 # the run in the low language never ends for want of memory on an engine that grants
-# each grow and has the memory for the most words that Flow's run holds
+# each grow and has the memory for the most words that Flow's run holds. A block that Select
+# joins with others may ask for 262144 words (Sl.Join.room)
 law a_run_has_enough_memory:
   for +p: Fs.Prog
   for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
@@ -115,7 +116,7 @@ law a_run_has_enough_memory:
   for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
   for +max: Nat
   for few: Pages.fit(max)
-  for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Fs.Prog.room(p, i, rs), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
   for +n: Nat
   {Nt.Program.run(n, Ls.Source.program(Prog.source(p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
 

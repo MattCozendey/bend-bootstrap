@@ -16,6 +16,7 @@ import ../../Link/proofs/locals.bend as Lc
 import ../../Select/impl.bend as Sl
 import ../../Naive/proofs/lin.bend as Li
 import ../../Build/proofs/status_code.bend as Sc
+import ./bare.bend as Ba
 import ./bytes.bend as By
 import ./bytes_num.bend as Nu
 import ./bytes_piece.bend as Pi
@@ -345,7 +346,7 @@ def tested.seen(+k: Nat, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +h: Ok(N.fits(32n, Fi.
   Fu.seen(c, nw, 0n, False{}, Fi.Top(c, nw), K.le.refl(Fi.Top(c, nw)), (%Equal.sym(Nat, Fi.Top(c, nw), Fi.Top(i, nw), tested.top(k, f, nw, i)) : Ok(N.fits(32n, _)); h : Ok(N.fits(32n, Fi.Top(c, nw)))))
 
 def small.of(+f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: Nat, +c: Nat, +four: Four(nw), +cells: Bool, +t: Nat, +u: {Nat.is_le(nw, t) == True{} : Bool}, +fit: Ok(N.fits(7n, 1n+t)), +e: {Em.Ins.seen(Fu.Tested(k, f, nw, i), U32.from_nat(nw), Em.Seen{0, False{}}) == Em.Seen{U32.from_nat(t), cells} : Em.Seen},
-  p: Fi.Within(k, t, In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(U32.from_nat(t), Home(cells, U32.from_nat(t)), 0n))), Fi.Cls.small{}, nw, U32.from_nat(t), Home(cells, U32.from_nat(t)), s, c)) -> {Nat.is_le(Nat.add(Nat.add(7n+Sc.Fun.size(Em.Fun.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s), Fi.Gain(Fi.Cls.small{}, nw, t)), Nat.add(42n, Nat.add(Nat.mul(2n, nw), c))) == True{} : Bool}:
+  p: Fi.Within(k, t, In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(U32.from_nat(t), Home(cells, U32.from_nat(t)), 0n))), Fi.Cls.small{}, nw, U32.from_nat(t), Home(cells, U32.from_nat(t)), s, c)) -> {Nat.is_le(Nat.add(Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s), Fi.Gain(Fi.Cls.small{}, nw, t)), Nat.add(42n, Nat.add(Nat.mul(2n, nw), c))) == True{} : Bool}:
   (h1, h2) = p
   (_, h3) = h2
   +m = U32.from_nat(t)
@@ -358,7 +359,7 @@ def small.of(+f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: Nat, +c: Nat, +four: 
     Fi.imp.e(Fi.Go(Fi.Cls.small{}, t, m, w), Nat.is_le(Nat.add(Nat.add(In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(m, w, 0n))), Fi.Gain(Fi.Cls.small{}, nw, t)), s), c), h3, go))
 
 def mid.of(+f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: Nat, +c: Nat, +four: Four(nw), +cells: Bool, +t: Nat, +u: {Nat.is_le(nw, t) == True{} : Bool}, +fit: Ok(N.fits(14n, 1n+t)), +e: {Em.Ins.seen(Fu.Tested(k, f, nw, i), U32.from_nat(nw), Em.Seen{0, False{}}) == Em.Seen{U32.from_nat(t), cells} : Em.Seen},
-  p: Fi.Within(k, t, In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(U32.from_nat(t), Home(cells, U32.from_nat(t)), 0n))), Fi.Cls.mid{}, nw, U32.from_nat(t), Home(cells, U32.from_nat(t)), s, c)) -> {Nat.is_le(Nat.add(Nat.add(7n+Sc.Fun.size(Em.Fun.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s), Fi.Gain(Fi.Cls.mid{}, nw, t)), Nat.add(47n, Nat.add(Nat.mul(2n, nw), c))) == True{} : Bool}:
+  p: Fi.Within(k, t, In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(U32.from_nat(t), Home(cells, U32.from_nat(t)), 0n))), Fi.Cls.mid{}, nw, U32.from_nat(t), Home(cells, U32.from_nat(t)), s, c)) -> {Nat.is_le(Nat.add(Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s), Fi.Gain(Fi.Cls.mid{}, nw, t)), Nat.add(47n, Nat.add(Nat.mul(2n, nw), c))) == True{} : Bool}:
   (h1, h2) = p
   (_, h3) = h2
   +m = U32.from_nat(t)
@@ -403,12 +404,12 @@ def back.le(+n: Nat, +g: Nat, +d: Nat, +w: Nat, +x: Nat, +b: Nat, +c: Nat, +c1: 
 
 def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: Nat, +b: Nat, +x: Nat, +m: Nat, +y: Nat, +four: Four(nw), +e7: {N.fits(7n, 1n+Fi.Top(i, nw)) == c7 : Bool}, +e14: {N.fits(14n, 1n+Fi.Top(i, nw)) == c14 : Bool},
   h1: @+t: U32 -> @+w: Pi.Reg -> Fi.Gen.fits(Sl.Gen{i, k}, Fi.Cls.small{}, nw, t, w, 0n, s, Nat.add(x, b)), h2: @+t: U32 -> @+w: Pi.Reg -> Fi.Gen.fits(Sl.Gen{i, k}, Fi.Cls.mid{}, nw, t, w, 0n, s, Nat.add(m, b)),
-  h3: @+t: U32 -> @+w: Pi.Reg -> Fi.Gen.fits(Sl.Gen{i, k}, Fi.Cls.large{}, nw, t, w, 0n, s, Nat.add(y, b))) -> {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s), Nat.add(By.Fun.cost(nw, x, m, y), b)) == True{} : Bool}:
+  h3: @+t: U32 -> @+w: Pi.Reg -> Fi.Gen.fits(Sl.Gen{i, k}, Fi.Cls.large{}, nw, t, w, 0n, s, Nat.add(y, b))) -> {Nat.is_le(Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s), Nat.add(By.Fun.cost(nw, x, m, y), b)) == True{} : Bool}:
   match c7 c14:
     case True{} _:
       +t = Fi.Top(i, nw)
       +u = Fi.top.ge(i, nw)
-      +n = Nat.add(7n+Sc.Fun.size(Em.Fun.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s)
+      +n = Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s)
       +w2 = Nat.mul(2n, nw)
       +a1 = Nat.add(42n, Nat.add(w2, x))
       +a2 = Nat.sub(Nat.add(47n, Nat.add(w2, m)), 123n)
@@ -419,7 +420,7 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
     case False{} True{}:
       +t = Fi.Top(i, nw)
       +u = Fi.top.ge(i, nw)
-      +n = Nat.add(7n+Sc.Fun.size(Em.Fun.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s)
+      +n = Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s)
       +w2 = Nat.mul(2n, nw)
       +a1 = Nat.add(42n, Nat.add(w2, x))
       +a2 = Nat.sub(Nat.add(47n, Nat.add(w2, m)), 123n)
@@ -430,7 +431,7 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
     case False{} False{}:
       +t = Fi.Top(i, nw)
       +u = Fi.top.ge(i, nw)
-      +n = Nat.add(7n+Sc.Fun.size(Em.Fun.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s)
+      +n = Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)})), s)
       +w2 = Nat.mul(2n, nw)
       +a1 = Nat.add(42n, Nat.add(w2, x))
       +a2 = Nat.sub(Nat.add(47n, Nat.add(w2, m)), 123n)
@@ -443,8 +444,8 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
 # more, when the code is so in each class
 def fun.load(g: Sl.Gen, +f: Nt.Fn, +nw: Nat, +s: Nat, +b: Nat, +x: Nat, +m: Nat, +y: Nat, +four: Four(nw),
   h1: @+t: U32 -> @+w: Pi.Reg -> Fi.Gen.fits(g, Fi.Cls.small{}, nw, t, w, 0n, s, Nat.add(x, b)), h2: @+t: U32 -> @+w: Pi.Reg -> Fi.Gen.fits(g, Fi.Cls.mid{}, nw, t, w, 0n, s, Nat.add(m, b)),
-  h3: @+t: U32 -> @+w: Pi.Reg -> Fi.Gen.fits(g, Fi.Cls.large{}, nw, t, w, 0n, s, Nat.add(y, b))) -> {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.put(Sl.Gen.fun(g, f, nw))), s), Nat.add(By.Fun.cost(nw, x, m, y), b)) == True{} : Bool}:
+  h3: @+t: U32 -> @+w: Pi.Reg -> Fi.Gen.fits(g, Fi.Cls.large{}, nw, t, w, 0n, s, Nat.add(y, b))) -> {Nat.is_le(Nat.add(7n+Sc.Fun.size(Ba.put(Sl.Gen.fun(g, f, nw))), s), Nat.add(By.Fun.cost(nw, x, m, y), b)) == True{} : Bool}:
   match g:
     case Sl.Gen{+i, +k}:
-      %Equal.sym(Nt.Fun, Sl.Fun.of(k, f, nw, i), Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)}, tested.fun(k, f, nw, i)) : {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.put(_)), s), Nat.add(By.Fun.cost(nw, x, m, y), b)) == True{} : Bool}
+      %Equal.sym(Nt.Fun, Sl.Fun.of(k, f, nw, i), Nt.Fun{f, nw, Fu.Tested(k, f, nw, i)}, tested.fun(k, f, nw, i)) : {Nat.is_le(Nat.add(7n+Sc.Fun.size(Ba.put(_)), s), Nat.add(By.Fun.cost(nw, x, m, y), b)) == True{} : Bool}
       fun.pick(N.fits(7n, 1n+Fi.Top(i, nw)), N.fits(14n, 1n+Fi.Top(i, nw)), f, nw, i, k, s, b, x, m, y, four, {==}, {==}, h1, h2, h3)

@@ -133,6 +133,12 @@ def needs.stuck(d: Fl.Code, j: Nat, m: Nat, +i: Nat, +bs: List<&2, Fl.Block>, +e
       Tk.ff(R.Stuck(x), w)
     case Fl.Code.test{_, _, _, _, _} _ _:
       Tk.ff(R.Stuck(x), w)
+    case Fl.Code.len{_, _, _} _ _:
+      Tk.ff(R.Stuck(x), w)
+    case Fl.Code.at{_, _, _, _, _} _ _:
+      Tk.ff(R.Stuck(x), w)
+    case Fl.Code.put{_, _, _, _, _, _} _ _:
+      Tk.ff(R.Stuck(x), w)
     case Fl.Code.ret{_} _ _:
       Tk.ff(R.Stuck(x), w)
     case Fl.Code.eval{_} _ _:

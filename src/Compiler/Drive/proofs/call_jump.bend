@@ -134,4 +134,4 @@ def jump.of(bd: Maybe<&2, Fc.Body>, stays: Bool, +k: List<&2, Word(8n)>, +e: Lis
 def code.jump(+x: R.Cx, +cx: Dr.Ctx, +k: List<&2, Word(8n)>, kn: Ca.Known(Dr.Ctx.info(cx, k), R.Cx.env(x), k), +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Se.at(Cd.Code.jump{k}, e, fs, t, o), x, env, r, n), w: R.Fine(x, 1n+n)) -> A.Code.right(Cd.Code.jump{k}, e, fs, t, o, cx, x, env):
   Se.step.use(Cd.Code.jump{k}, e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.jump{k}, e, fs, t, o, cx, x, env), h,
-    xs => gs => a => _ => k0 => k1 => jump.of(Dr.Info.body(Dr.Ctx.info(cx, k)), Dr.Mode.stays(o), k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, w, body.of(Dr.Ctx.info(cx, k), R.Cx.env(x), k, kn)))
+    xs => gs => a => _ => k0 => k1 => jump.of(Dr.Body.fit(Dr.Info.body(Dr.Ctx.info(cx, k)), u => False{}), Dr.Mode.stays(o), k, e, fs, t, o, x, env, r, n, h, xs, gs, a, k0, k1, w, Ca.fit.or(Dr.Info.body(Dr.Ctx.info(cx, k)), False{}, z => Bodied(z, R.Cx.env(x), k), body.of(Dr.Ctx.info(cx, k), R.Cx.env(x), k, kn), Unit{})))

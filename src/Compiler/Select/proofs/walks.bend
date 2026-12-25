@@ -1,8 +1,8 @@
 # Select: the functions of a home
 # ===============================
 #
-# funs.are: each function of a home is the code of its block, or that of the block that starts
-# an array function, with a step for flat arrays before it.
+# funs.are: each function of a home is the code of its block; or the block is Array.new, and the
+# function tries to make a flat array first.
 
 import Base
 import ../../Native/impl.bend as Nt
@@ -72,115 +72,109 @@ def has.eq(b: Maybe<&2, Fl.Block>, +f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, 
     case Some{+b0}:
       Equal.cong(Fl.Block, Maybe<&2, Fl.Block>, x => Some{x}, b0, Fl.Block{f, w, n, c}, block.eq(b0, f, w, n, c, h))
 
-# the block that starts an array function
-def Start(t: Sl.Walk, +h: Nt.Home) -> Fl.Block:
+# Array.new as three blocks of the home h: the block f, and the numbers of its two frames
+type New is Data:
+  New{h: Nt.Home, f: Nt.Fn, u: Nat, v: Nat}
+
+def Start(t: New) -> Fl.Block:
   match t:
-    case Sl.Walk.size{}:
-      Fl.Block{Nt.Home.fn(h, 0n), Fl.Way.run{}, 2n, Sl.Code.size(Nt.Home.fn(h, 0n), Nt.Home.fn(h, 1n))}
-    case Sl.Walk.get{}:
-      Fl.Block{Nt.Home.fn(h, 1n), Fl.Way.run{}, 5n, Sl.Code.get(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))}
-    case Sl.Walk.set{}:
-      Fl.Block{Nt.Home.fn(h, 1n), Fl.Way.run{}, 6n, Sl.Code.set(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))}
-    case Sl.Walk.new{}:
-      Fl.Block{Nt.Home.fn(h, 1n), Fl.Way.run{}, 3n, Sl.Code.new(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n))}
-    case Sl.Walk.none{}:
-      Fl.Block{Nt.Home.fn(h, 1n), Fl.Way.run{}, 0n, Fl.Code.stuck{}}
+    case New{h, +f, u, _}:
+      Fl.Block{f, Fl.Way.run{}, 3n, Sl.Code.new(f, Nt.Home.fn(h, u))}
+
+def First(t: New) -> Fl.Block:
+  match t:
+    case New{+h, f, u, v}:
+      Fl.Block{Nt.Home.fn(h, u), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, v), [Sl.Loc(0n)], Fl.Code.jump{f, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}}
+
+def Second(t: New) -> Fl.Block:
+  match t:
+    case New{h, _, _, v}:
+      Fl.Block{Nt.Home.fn(h, v), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}}
 
 def At(bs: List<&2, Fl.Block>, u: Nat, b: Fl.Block) -> Data:
   {List.get(&2, Fl.Block, bs, u) == Some{b} : Maybe<&2, Fl.Block>}
 
-# the blocks of an array function
-def Has(t: Sl.Walk, +h: Nt.Home, +bs: List<&2, Fl.Block>) -> Data:
+# the two frames are in bs, in their places
+def Has(t: New, +bs: List<&2, Fl.Block>) -> Data:
   match t:
-    case Sl.Walk.size{}:
-      K.P2(At(bs, 0n, Fl.Block{Nt.Home.fn(h, 0n), Fl.Way.run{}, 2n, Sl.Code.size(Nt.Home.fn(h, 0n), Nt.Home.fn(h, 1n))}), At(bs, 1n, Fl.Block{Nt.Home.fn(h, 1n), Fl.Way.frame{}, 3n, Sl.Code.sized(Nt.Home.fn(h, 2n))}))
-    case Sl.Walk.get{}:
-      K.P2(At(bs, 1n, Fl.Block{Nt.Home.fn(h, 1n), Fl.Way.run{}, 5n, Sl.Code.get(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))}), K.P2(At(bs, 3n, Fl.Block{Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})}), At(bs, 4n, Fl.Block{Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{})})))
-    case Sl.Walk.set{}:
-      K.P2(At(bs, 1n, Fl.Block{Nt.Home.fn(h, 1n), Fl.Way.run{}, 6n, Sl.Code.set(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))}), K.P2(At(bs, 3n, Fl.Block{Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})}), At(bs, 4n, Fl.Block{Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{})})))
-    case Sl.Walk.new{}:
-      K.P2(At(bs, 1n, Fl.Block{Nt.Home.fn(h, 1n), Fl.Way.run{}, 3n, Sl.Code.new(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n))}), K.P2(At(bs, 3n, Fl.Block{Nt.Home.fn(h, 3n), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, 5n), [Sl.Loc(0n)], Fl.Code.jump{Nt.Home.fn(h, 1n), [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}}), At(bs, 5n, Fl.Block{Nt.Home.fn(h, 5n), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}})))
-    case Sl.Walk.none{}:
-      Empty
+    case New{+h, +f, +u, +v}:
+      K.P2(At(bs, u, First(New{h, f, u, v})), At(bs, v, Second(New{h, f, u, v})))
 
-def has(t: Sl.Walk, +h: Nt.Home, +bs: List<&2, Fl.Block>, +e: {Sl.Walk.is(t, h, bs) == True{} : Bool}) -> Has(t, h, bs):
+# b is Array.new in the home h
+def Is.new(+h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block) -> Data:
+  Sigma<&2, &2, Nt.Fn, +f => Sigma<&2, &2, Nat, +u => Sigma<&2, &2, Nat, +v => K.P2(Has(New{h, f, u, v}, all), {b == Start(New{h, f, u, v}) : Fl.Block})>>>
+
+# f is a function of the block b of the home h, whose blocks are all
+def Made(+h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block, +f: Nt.Fun) -> Data:
+  Either<&2, &2, {f == Sl.Block.fun(b) : Nt.Fun}, K.P2(Is.new(h, all, b), {f == Sl.Fun.fast(b) : Nt.Fun})>
+
+def new.is(b: Fl.Block, +h: Nt.Home, +all: List<&2, Fl.Block>, +u: Nat, +v: Nat, +e: {Sl.Walk.is(Sl.Walk.new{u, v}, h, all, b) == True{} : Bool}) -> Is.new(h, all, b):
+  match b:
+    case Fl.Block{+f, +w, +n, +c}:
+      +a = Sl.Block.same(Fl.Block{f, w, n, c}, f, Fl.Way.run{}, 3n, Sl.Code.new(f, Nt.Home.fn(h, u)))
+      +b1 = Sl.Blocks.has(all, u, Nt.Home.fn(h, u), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, v), [Sl.Loc(0n)], Fl.Code.jump{f, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}})
+      +b2 = Sl.Blocks.has(all, v, Nt.Home.fn(h, v), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}})
+      +e2 = {K.and.r(a, b1 && b2, e) : {(b1 && b2) == True{} : Bool}}
+      (f, (u, (v, ((has.eq(List.get(&2, Fl.Block, all, u), Nt.Home.fn(h, u), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, v), [Sl.Loc(0n)], Fl.Code.jump{f, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}, K.and.l(b1, b2, e2)),
+        has.eq(List.get(&2, Fl.Block, all, v), Nt.Home.fn(h, v), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}, K.and.r(b1, b2, e2))),
+        block.eq(Fl.Block{f, w, n, c}, f, Fl.Way.run{}, 3n, Sl.Code.new(f, Nt.Home.fn(h, u)), K.and.l(a, b1 && b2, e))))))
+
+def walk.made(t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block, +e: {Sl.Walk.is(t, h, all, b) == True{} : Bool}) -> Made(h, all, b, Sl.Fun.walk(t, b)):
   match t:
-    case Sl.Walk.size{}:
-      (has.eq(List.get(&2, Fl.Block, bs, 0n), Nt.Home.fn(h, 0n), Fl.Way.run{}, 2n, Sl.Code.size(Nt.Home.fn(h, 0n), Nt.Home.fn(h, 1n)), K.and.l(Sl.Blocks.has(bs, 0n, Nt.Home.fn(h, 0n), Fl.Way.run{}, 2n, Sl.Code.size(Nt.Home.fn(h, 0n), Nt.Home.fn(h, 1n))), Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.frame{}, 3n, Sl.Code.sized(Nt.Home.fn(h, 2n))), e)), has.eq(List.get(&2, Fl.Block, bs, 1n), Nt.Home.fn(h, 1n), Fl.Way.frame{}, 3n, Sl.Code.sized(Nt.Home.fn(h, 2n)), K.and.r(Sl.Blocks.has(bs, 0n, Nt.Home.fn(h, 0n), Fl.Way.run{}, 2n, Sl.Code.size(Nt.Home.fn(h, 0n), Nt.Home.fn(h, 1n))), Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.frame{}, 3n, Sl.Code.sized(Nt.Home.fn(h, 2n))), e)))
-    case Sl.Walk.get{}:
-      (has.eq(List.get(&2, Fl.Block, bs, 1n), Nt.Home.fn(h, 1n), Fl.Way.run{}, 5n, Sl.Code.get(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n)), K.and.l(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 5n, Sl.Code.get(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{}))), e)), (has.eq(List.get(&2, Fl.Block, bs, 3n), Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{}), K.and.l(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{})), K.and.r(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 5n, Sl.Code.get(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{}))), e))), has.eq(List.get(&2, Fl.Block, bs, 4n), Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{}), K.and.r(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{})), K.and.r(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 5n, Sl.Code.get(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{}))), e)))))
-    case Sl.Walk.set{}:
-      (has.eq(List.get(&2, Fl.Block, bs, 1n), Nt.Home.fn(h, 1n), Fl.Way.run{}, 6n, Sl.Code.set(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n)), K.and.l(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 6n, Sl.Code.set(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{}))), e)), (has.eq(List.get(&2, Fl.Block, bs, 3n), Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{}), K.and.l(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{})), K.and.r(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 6n, Sl.Code.set(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{}))), e))), has.eq(List.get(&2, Fl.Block, bs, 4n), Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{}), K.and.r(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{})), K.and.r(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 6n, Sl.Code.set(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{}))), e)))))
-    case Sl.Walk.new{}:
-      (has.eq(List.get(&2, Fl.Block, bs, 1n), Nt.Home.fn(h, 1n), Fl.Way.run{}, 3n, Sl.Code.new(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n)), K.and.l(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 3n, Sl.Code.new(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, 5n), [Sl.Loc(0n)], Fl.Code.jump{Nt.Home.fn(h, 1n), [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), Sl.Blocks.has(bs, 5n, Nt.Home.fn(h, 5n), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}})), e)), (has.eq(List.get(&2, Fl.Block, bs, 3n), Nt.Home.fn(h, 3n), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, 5n), [Sl.Loc(0n)], Fl.Code.jump{Nt.Home.fn(h, 1n), [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}, K.and.l(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, 5n), [Sl.Loc(0n)], Fl.Code.jump{Nt.Home.fn(h, 1n), [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), Sl.Blocks.has(bs, 5n, Nt.Home.fn(h, 5n), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), K.and.r(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 3n, Sl.Code.new(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, 5n), [Sl.Loc(0n)], Fl.Code.jump{Nt.Home.fn(h, 1n), [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), Sl.Blocks.has(bs, 5n, Nt.Home.fn(h, 5n), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}})), e))), has.eq(List.get(&2, Fl.Block, bs, 5n), Nt.Home.fn(h, 5n), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}, K.and.r(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, 5n), [Sl.Loc(0n)], Fl.Code.jump{Nt.Home.fn(h, 1n), [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), Sl.Blocks.has(bs, 5n, Nt.Home.fn(h, 5n), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), K.and.r(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 3n, Sl.Code.new(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, 5n), [Sl.Loc(0n)], Fl.Code.jump{Nt.Home.fn(h, 1n), [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), Sl.Blocks.has(bs, 5n, Nt.Home.fn(h, 5n), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}})), e)))))
+    case Sl.Walk.new{+u, +v}:
+      Inr{(new.is(b, h, all, u, v, e), {==})}
+    case Sl.Walk.size{_, _}:
+      Inl{{==}}
+    case Sl.Walk.get{_, _}:
+      Inl{{==}}
+    case Sl.Walk.set{_, _}:
+      Inl{{==}}
     case Sl.Walk.none{}:
-      K.ff(Empty, e)
+      Inl{{==}}
 
-def starts(t: Sl.Walk, +h: Nt.Home, +bs: List<&2, Fl.Block>, +e: {Sl.Walk.is(t, h, bs) == True{} : Bool}) -> At(bs, Sl.Walk.at(t), Start(t, h)):
-  match t:
-    case Sl.Walk.size{}:
-      has.eq(List.get(&2, Fl.Block, bs, 0n), Nt.Home.fn(h, 0n), Fl.Way.run{}, 2n, Sl.Code.size(Nt.Home.fn(h, 0n), Nt.Home.fn(h, 1n)), K.and.l(Sl.Blocks.has(bs, 0n, Nt.Home.fn(h, 0n), Fl.Way.run{}, 2n, Sl.Code.size(Nt.Home.fn(h, 0n), Nt.Home.fn(h, 1n))), Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.frame{}, 3n, Sl.Code.sized(Nt.Home.fn(h, 2n))), e))
-    case Sl.Walk.get{}:
-      has.eq(List.get(&2, Fl.Block, bs, 1n), Nt.Home.fn(h, 1n), Fl.Way.run{}, 5n, Sl.Code.get(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n)), K.and.l(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 5n, Sl.Code.get(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{}))), e))
-    case Sl.Walk.set{}:
-      has.eq(List.get(&2, Fl.Block, bs, 1n), Nt.Home.fn(h, 1n), Fl.Way.run{}, 6n, Sl.Code.set(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n)), K.and.l(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 6n, Sl.Code.set(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n), Nt.Home.fn(h, 4n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), Sl.Blocks.has(bs, 4n, Nt.Home.fn(h, 4n), Fl.Way.frame{}, 3n, Sl.Code.back(False{}))), e))
-    case Sl.Walk.new{}:
-      has.eq(List.get(&2, Fl.Block, bs, 1n), Nt.Home.fn(h, 1n), Fl.Way.run{}, 3n, Sl.Code.new(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n)), K.and.l(Sl.Blocks.has(bs, 1n, Nt.Home.fn(h, 1n), Fl.Way.run{}, 3n, Sl.Code.new(Nt.Home.fn(h, 1n), Nt.Home.fn(h, 3n))), Bool.and(Sl.Blocks.has(bs, 3n, Nt.Home.fn(h, 3n), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, 5n), [Sl.Loc(0n)], Fl.Code.jump{Nt.Home.fn(h, 1n), [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), Sl.Blocks.has(bs, 5n, Nt.Home.fn(h, 5n), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}})), e))
-    case Sl.Walk.none{}:
-      K.ff(At(bs, 1n, Start(Sl.Walk.none{}, h)), e)
+def sure.made(z: Bool, +t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block, +e: {Sl.Walk.is(t, h, all, b) == z : Bool}) -> Made(h, all, b, Sl.Fun.walk(Sl.Walk.if(z, t), b)):
+  match z:
+    case True{}:
+      walk.made(t, h, all, b, e)
+    case False{}:
+      Inl{{==}}
 
-# Functions
-# ---------
+def block.made(b: Fl.Block, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Made(h, all, b, Sl.Fun.walk(Sl.Walk.of(h, all, b), b)):
+  match b:
+    case Fl.Block{+f, +w, +n, +c}:
+      +t = Sl.Walk.guess(n, Sl.Code.frames(c, Nil{}), all)
+      sure.made(Sl.Walk.is(t, h, all, Fl.Block{f, w, n, c}), t, h, all, Fl.Block{f, w, n, c}, {==})
 
-def Made(+t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block, +f: Nt.Fun) -> Data:
-  Either<&2, &2, {f == Sl.Block.fun(b) : Nt.Fun}, K.P2({Sl.Walk.is(t, h, all) == True{} : Bool}, K.P2({b == Start(t, h) : Fl.Block}, {f == Sl.Fun.fast(t, b) : Nt.Fun}))>
-
-def Each(+t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, fs: List<&2, Nt.Fun>) -> Data:
+def Each(+h: Nt.Home, +all: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, fs: List<&2, Nt.Fun>) -> Data:
   match bs fs:
     case Nil{} Nil{}:
       Unit
     case Con{b, r} Con{f, g}:
-      K.P2(Made(t, h, all, b, f), Each(t, h, all, r, g))
+      K.P2(Made(h, all, b, f), Each(h, all, r, g))
     case _ _:
       Empty
 
-def each.are(bs: List<&2, Fl.Block>, +t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Each(t, h, all, bs, Sl.Blocks.each(bs)):
+def each.are(bs: List<&2, Fl.Block>, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Each(h, all, bs, Sl.Blocks.each(bs)):
   match bs:
     case Nil{}:
       Unit{}
     case Con{+b, +r}:
-      (Inl{{==}}, each.are(r, t, h, all))
+      (Inl{{==}}, each.are(r, h, all))
 
-def set.are(bs: List<&2, Fl.Block>, u: Nat, +t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +ist: {Sl.Walk.is(t, h, all) == True{} : Bool}, e: At(bs, u, Start(t, h))) -> Each(t, h, all, bs, List.set(&2, Nt.Fun, Sl.Blocks.each(bs), u, Sl.Fun.fast(t, Start(t, h)))):
-  match bs u:
-    case Nil{} +v:
-      K.none.some(Fl.Block, Each(t, h, all, Nil{}, Nil{}), Start(t, h), e)
-    case Con{+b, +r} 0n:
-      +q = K.some.inj(Fl.Block, b, Start(t, h), e)
-      (Inr{(ist, (q, (%Equal.sym(Fl.Block, b, Start(t, h), q) : {Sl.Fun.fast(t, Start(t, h)) == Sl.Fun.fast(t, _) : Nt.Fun}; {==})))}, each.are(r, t, h, all))
-    case Con{+b, +r} 1n+v:
-      (Inl{{==}}, set.are(r, v, t, h, all, ist, e))
+def walk.are(bs: List<&2, Fl.Block>, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Each(h, all, bs, Sl.Funs.walk(bs, h, all)):
+  match bs:
+    case Nil{}:
+      Unit{}
+    case Con{+b, +r}:
+      (block.made(b, h, all), walk.are(r, h, all))
 
-def of.are(b: Bool, +bs: List<&2, Fl.Block>, +t: Sl.Walk, +h: Nt.Home, +e: {Sl.Walk.is(t, h, bs) == b : Bool}) -> Each(t, h, bs, bs, Sl.Funs.of(b, t, bs)):
-  match b:
+def if.are(z: Bool, +bs: List<&2, Fl.Block>) -> Each(Sl.Blocks.home(bs), bs, bs, Sl.Funs.if(z, bs)):
+  match z:
     case True{}:
-      +g = starts(t, h, bs, e)
-      %Equal.sym(Maybe<&2, Fl.Block>, List.get(&2, Fl.Block, bs, Sl.Walk.at(t)), Some{Start(t, h)}, g) : Each(t, h, bs, bs, Sl.Funs.fast(t, _, Sl.Walk.at(t), Sl.Blocks.each(bs)))
-      set.are(bs, Sl.Walk.at(t), t, h, bs, e, g)
+      walk.are(bs, Sl.Blocks.home(bs), bs)
     case False{}:
-      each.are(bs, t, h, bs)
-
-def both.are(b: Bool, c: Bool, +bs: List<&2, Fl.Block>, +t: Sl.Walk, +h: Nt.Home, +e: {Sl.Walk.is(t, h, bs) == b : Bool}) -> Each(t, h, bs, bs, Sl.Funs.of(b && c, t, bs)):
-  match b c:
-    case True{} True{}:
-      of.are(True{}, bs, t, h, e)
-    case True{} False{}:
-      each.are(bs, t, h, bs)
-    case False{} _:
-      each.are(bs, t, h, bs)
+      each.are(bs, Sl.Blocks.home(bs), bs)
 
 # FACT
-def funs.are(+bs: List<&2, Fl.Block>) -> Each(Sl.Home.walk(Sl.Blocks.home(bs)), Sl.Blocks.home(bs), bs, bs, Sl.Home.funs(bs)):
-  +h = Sl.Blocks.home(bs)
-  +t = Sl.Home.walk(h)
-  both.are(Sl.Walk.is(t, h, bs), Sl.Blocks.are_called(bs), bs, t, h, {==})
+def funs.are(+bs: List<&2, Fl.Block>) -> Each(Sl.Blocks.home(bs), bs, bs, Sl.Blocks.sel(bs)):
+  if.are(Sl.Blocks.are_open(bs), bs)

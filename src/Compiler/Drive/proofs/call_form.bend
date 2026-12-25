@@ -522,6 +522,12 @@ def table(p: Pm.Prim, +n: Nat, +m: Nat, +b: Bool, +u: U32, +run: Dr.Run, +fs: Li
       Unit{}
     case Pm.Prim.u32_to_nat{}:
       Unit{}
+    case Pm.Prim.u32_popcount{}:
+      Unit{}
+    case Pm.Prim.u32_ctz{}:
+      Unit{}
+    case Pm.Prim.u32_log2{}:
+      Unit{}
     case Pm.Prim.u32_from_nat{}:
       Unit{}
     case Pm.Prim.byte_is_eq{}:
@@ -591,6 +597,20 @@ def table(p: Pm.Prim, +n: Nat, +m: Nat, +b: Bool, +u: U32, +run: Dr.Run, +fs: Li
     case Pm.Prim.word_pad{}:
       when.ok(Nat.is_le(Nat.add(n, m), 32n), Fc.Shape{[Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(n)], Fc.Form.size{n, Nat.add(n, m)}}, run, fs, t, o, x, env, r, n0, k, gs, l => ss => zs => kz => ns => at => s.word_pad(n, m, l, ss, zs, run, fs, t, o, x, env, r, n0, h, k, gs, sb, hp, kz, ns, at))
     case Pm.Prim.u32_lit0{}:
+      Unit{}
+    case Pm.Prim.u32_lit1{}:
+      Unit{}
+    case Pm.Prim.u32_lit_5{}:
+      Unit{}
+    case Pm.Prim.u32_lit_3{}:
+      Unit{}
+    case Pm.Prim.u32_lit_f{}:
+      Unit{}
+    case Pm.Prim.u32_lit_01{}:
+      Unit{}
+    case Pm.Prim.bool_to_u32{}:
+      Unit{}
+    case Pm.Prim.u32_log2_go{}:
       Unit{}
     case Pm.Prim.word_shl_out_con{}:
       Unit{}
@@ -718,6 +738,12 @@ def form.is(p: Pm.Prim, +p0: Pm.Prim, e: {Fc.Arith.of(p) == Some{Fc.Arith.form{p
       K.ff({Pm.Prim.u32_max{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_max{}), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_to_nat{}:
       K.ff({Pm.Prim.u32_to_nat{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_to_nat{}), Some{Fc.Arith.form{p0}}, e))
+    case Pm.Prim.u32_popcount{}:
+      K.ff({Pm.Prim.u32_popcount{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_popcount{}), Some{Fc.Arith.form{p0}}, e))
+    case Pm.Prim.u32_ctz{}:
+      K.ff({Pm.Prim.u32_ctz{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_ctz{}), Some{Fc.Arith.form{p0}}, e))
+    case Pm.Prim.u32_log2{}:
+      K.ff({Pm.Prim.u32_log2{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_log2{}), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_from_nat{}:
       K.ff({Pm.Prim.u32_from_nat{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_from_nat{}), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.byte_is_eq{}:
@@ -788,6 +814,20 @@ def form.is(p: Pm.Prim, +p0: Pm.Prim, e: {Fc.Arith.of(p) == Some{Fc.Arith.form{p
       form.inj(Pm.Prim.word_pad{}, p0, e)
     case Pm.Prim.u32_lit0{}:
       K.ff({Pm.Prim.u32_lit0{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit0{}), Some{Fc.Arith.form{p0}}, e))
+    case Pm.Prim.u32_lit1{}:
+      K.ff({Pm.Prim.u32_lit1{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit1{}), Some{Fc.Arith.form{p0}}, e))
+    case Pm.Prim.u32_lit_5{}:
+      K.ff({Pm.Prim.u32_lit_5{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit_5{}), Some{Fc.Arith.form{p0}}, e))
+    case Pm.Prim.u32_lit_3{}:
+      K.ff({Pm.Prim.u32_lit_3{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit_3{}), Some{Fc.Arith.form{p0}}, e))
+    case Pm.Prim.u32_lit_f{}:
+      K.ff({Pm.Prim.u32_lit_f{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit_f{}), Some{Fc.Arith.form{p0}}, e))
+    case Pm.Prim.u32_lit_01{}:
+      K.ff({Pm.Prim.u32_lit_01{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit_01{}), Some{Fc.Arith.form{p0}}, e))
+    case Pm.Prim.bool_to_u32{}:
+      K.ff({Pm.Prim.bool_to_u32{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.bool_to_u32{}), Some{Fc.Arith.form{p0}}, e))
+    case Pm.Prim.u32_log2_go{}:
+      K.ff({Pm.Prim.u32_log2_go{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_log2_go{}), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_shl_out_con{}:
       K.ff({Pm.Prim.word_shl_out_con{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.word_shl_out_con{}), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_shl_out{}:

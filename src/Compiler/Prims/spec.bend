@@ -381,6 +381,15 @@ law u32_to_nat:
 law u32_from_nat:
   One(Pm.Prim.u32_from_nat{}, Nat, T.nat, n => T.u32(U32.from_nat(n)))
 
+law u32_popcount:
+  One(Pm.Prim.u32_popcount{}, U32, T.u32, a => T.nat(U32.popcount(a)))
+
+law u32_ctz:
+  One(Pm.Prim.u32_ctz{}, U32, T.u32, a => T.nat(U32.ctz(a)))
+
+law u32_log2:
+  One(Pm.Prim.u32_log2{}, U32, T.u32, a => T.nat(U32.log2(a)))
+
 # Byte
 # ----
 

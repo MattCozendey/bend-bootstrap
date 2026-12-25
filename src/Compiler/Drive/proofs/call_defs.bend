@@ -106,12 +106,19 @@ def fit.code(ok: Bool, -y: Nat, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.fit
     case False{}:
       K.ff({c == d : Cd.Def}, Equal.cong(Maybe<&2, Fc.Body>, Bool, m => is_def(m), None{}, Some{Fc.Body{z, d}}, h))
 
-def body.code(m: Maybe<&2, Fl.Val>, b: Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.const(m, u => Fc.Body.if(b, y => c)) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
+def of.code(copy: Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.of(copy, c) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
+  match copy:
+    case True{}:
+      Equal.cong(Maybe<&2, Fc.Body>, Cd.Def, m => def.of(m, c), Some{Fc.Body{1n+Fc.Body.limit(), c}}, Some{Fc.Body{z, d}}, h)
+    case False{}:
+      fit.code(Nat.is_le(Fc.Def.size(c), Fc.Body.limit()), Fc.Def.size(c), c, z, d, h)
+
+def body.code(m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, +c: Cd.Def, -z: Nat, -d: Cd.Def, h: {Fc.Body.const(m, u => Fc.Body.if(b, copy, y => c)) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}) -> {c == d : Cd.Def}:
   match m b:
     case Some{+x} _:
       K.ff({c == d : Cd.Def}, Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_def(m0), Some{Fc.Body.val{x}}, Some{Fc.Body{z, d}}, h))
     case None{} True{}:
-      fit.code(Nat.is_le(Fc.Def.size(c), Fc.Body.limit()), Fc.Def.size(c), c, z, d, h)
+      of.code(copy, c, z, d, h)
     case None{} False{}:
       K.ff({c == d : Cd.Def}, Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_def(m0), None{}, Some{Fc.Body{z, d}}, h))
 
@@ -144,7 +151,7 @@ def info.code.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h:
       +j = info(ds, k, v)
       +ij = {info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, e), h)) : {j == i : Fc.Info}}
       Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), Some{code(ds, k, v)}, Some{d}, g,
-        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.code(Fc.Term.const(v, False{}), Nat.is_lt(0n, Fc.Term.left(v, k, U32.to_nat(80))), code(ds, k, v), z, d,
+        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.code(Fc.Term.const(v, False{}), Bool.or(Fc.Copy.is(k), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit()))), Fc.Copy.is(k), code(ds, k, v), z, d,
           (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}))))
 
 # LAW: a def that can go in place of its calls is the one that K has

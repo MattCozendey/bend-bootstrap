@@ -266,9 +266,15 @@ def prim.kind(p: Nt.Prim, x: Nt.Number, y: Nt.Number) -> R.True(Gives(Nt.Prim.ru
       {==}
     case Nt.Prim.u32_to_nat{} Nt.Number.nat{_} _:
       {==}
+    case Nt.Prim.u32_count{+c0} Nt.Number.nat{_} _:
+      {==}
     case Nt.Prim.u32_to_nat{} Nt.Number.u32{_} _:
       {==}
+    case Nt.Prim.u32_count{+c0} Nt.Number.u32{_} _:
+      {==}
     case Nt.Prim.u32_to_nat{} Nt.Number.word{_, _} _:
+      {==}
+    case Nt.Prim.u32_count{+c0} Nt.Number.word{_, _} _:
       {==}
     case Nt.Prim.u32_from_nat{} Nt.Number.nat{_} _:
       {==}
