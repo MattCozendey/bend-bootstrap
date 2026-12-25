@@ -118,13 +118,13 @@ def good_lt(-ds: List<&2, Bk.Def>, +i: Nat, g: I.Good<ds, i>, +dl: List<&2, Bk.D
     case I.Good{k, T, v, o, at, fi, pT, pv, ec, lv}:
       get_lt(Bk.Def, dl, i, Bk.Def{k, T, v, o}, (%el : {List.get(&2, Bk.Def, _, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}; at))
 
-def told_at(+ds: List<&2, Bk.Def>, +i: U32, nb: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, +j: Nat, ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>) -> La.Good<ds, U32.to_nat(i)>:
+def told_at(+ds: List<&2, Bk.Def>, +i: U32, nb: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, +j: Nat, ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>) -> I.Good<ds, U32.to_nat(i)>:
   %Equal.sym(Nat, U32.to_nat(i), j, place_index(16777216, R.DEFS(), List.length(&2, Bk.Def, ds), i, j, {==},
-      N.fits.le(32n, j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), good_lt(ds, j, g, ds, {==})), nb), ps)) : La.Good<ds, _>
-  good_of(ds, j, g)
+      N.fits.le(32n, j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), good_lt(ds, j, g, ds, {==})), nb), ps)) : I.Good<ds, _>
+  g
 
 def told_good(+ds: List<&2, Bk.Def>, +i: U32, -x: St.Ctx, +ex: {St.Ctx.ds(x) == ds : List<&2, Bk.Def>}, nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
-  t: I.Told<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>) -> La.Good<ds, U32.to_nat(i)>:
+  t: I.Told<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>) -> I.Good<ds, U32.to_nat(i)>:
   match t:
     case I.Told{+j, ps, g}:
       told_at(ds, i, (%ex : {N.fits(32n, List.length(&2, Bk.Def, _)) == True{} : Bool}; nb), j,
@@ -145,27 +145,31 @@ def Read.is(m: Maybe<List<&2, Bk.Def>>) -> Bool:
     case Some{_}:
       True{}
 
-def byte_good(-bs: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: U32, er: {Bk.Book.read(bs) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: As.ByteOk<bs, Sd.Byte.from_u32(49), i>) -> La.Good<ds, U32.to_nat(i)>:
+def byte_good(-bs: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +i: U32, er: {Bk.Book.read(bs) == Some{ds} : Maybe<List<&2, Bk.Def>>}, h: As.ByteOk<bs, Sd.Byte.from_u32(49), i>) -> I.Good<ds, U32.to_nat(i)>:
   match h:
     case As.ByteOk.no{e}:
-      K.ff(La.Good<ds, U32.to_nat(i)>, Equal.sym(Bool, True{}, False{}, e))
+      K.ff(I.Good<ds, U32.to_nat(i)>, Equal.sym(Bool, True{}, False{}, e))
     case As.ByteOk.none{e}:
-      K.ff(La.Good<ds, U32.to_nat(i)>, Equal.cong(Maybe<List<&2, Bk.Def>>, Bool, m => Read.is(m), None{}, Some{ds}, Equal.trans(Maybe<List<&2, Bk.Def>>, None{}, Bk.Book.read(bs), Some{ds}, Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(bs), None{}, e), er)))
+      K.ff(I.Good<ds, U32.to_nat(i)>, Equal.cong(Maybe<List<&2, Bk.Def>>, Bool, m => Read.is(m), None{}, Some{ds}, Equal.trans(Maybe<List<&2, Bk.Def>>, None{}, Bk.Book.read(bs), Some{ds}, Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(bs), None{}, e), er)))
     case As.ByteOk.yes{x, ex, nb, t}:
       told_good(ds, i, x,
         Equal.sym(List<&2, Bk.Def>, ds, St.Ctx.ds(x), Equal.cong(Maybe<List<&2, Bk.Def>>, List<&2, Bk.Def>, m => Read.or(m, ds), Some{ds}, Some{St.Ctx.ds(x)}, Equal.trans(Maybe<List<&2, Bk.Def>>, Some{ds}, Bk.Book.read(bs), Some{St.Ctx.ds(x)}, Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(bs), Some{ds}, er), ex))),
         nb, t)
 
-def found_good(+ds: List<&2, Bk.Def>, -i: Nat, f: La.Found<ds, i>) -> La.Good<ds, i>:
+# what the core found, as Data
+def found_fact(+ds: List<&2, Bk.Def>, -i: Nat, f: La.Found<ds, i>) -> I.Good<ds, i>:
   match f:
     case La.Found{+cs, +from, +count, +j, read, at, one}:
-      %Equal.sym(Nat, i, U32.to_nat(U32.add(from, U.U(j))), at) : La.Good<ds, _>
+      %Equal.sym(Nat, i, U32.to_nat(U32.add(from, U.U(j))), at) : I.Good<ds, _>
       +bs = La.Commands.book(cs, Nil{})
       byte_good(bs, ds, U32.add(from, U.U(j)), read,
         As.reply_at(bs, C.Core.check(U32.to_nat(count), from, C.Reply{Nil{}, C.Core.freeze(La.Core.after(cs, C.Core.first()))}), from, j, Sd.Byte.from_u32(49),
           Tl.asked(bs, La.Core.after(cs, C.Core.first()), Tl.after(cs, Nil{}, C.Core.first(), Tl.first()), from, count),
           (%run_ask(La.Core.after(cs, C.Core.first()), from, count) : {La.Bytes.at(La.Reply.bytes(_), Nat.add(12n, j)) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>};
            one)))
+
+def found_good(+ds: List<&2, Bk.Def>, +i: Nat, f: La.Found<ds, i>) -> La.Good<ds, i>:
+  good_of(ds, i, found_fact(ds, i, f))
 
 def Law.Def() -> La.Law.Def():
   +ds => +i => f => found_good(ds, i, f)
