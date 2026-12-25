@@ -1219,32 +1219,62 @@ def Self.in(me: Self) -> Self:
     case Self.loop{f, k, d}:
       Self.loop{f, k, U32.inc(d)}
 
-# the words on the stack are the first k locals
-def Words.set(k: Nat, ps: List<&2, Instr>) -> List<&2, Instr>:
-  match k:
-    case 0n:
+# whether e is the word of the local i
+def Loc.is(e: Nt.Exp, i: Nat) -> Bool:
+  match e:
+    case Nt.Exp.loc{j}:
+      Nat.is_eq(j, i)
+    case _:
+      False{}
+
+def New.push(is_old: Bool, e: Nt.Exp, +at: At, ps: List<&2, Instr>) -> List<&2, Instr>:
+  match is_old:
+    case True{}:
       ps
-    case 1n++p:
-      Put.set(U32.from_nat(p), Words.set(p, ps))
+    case False{}:
+      Exp.put(e, at, ps)
+
+# push the words es for the locals from i on, but for each one that is there
+def News.push(es: List<&2, Nt.Exp>, +i: Nat, +at: At, ps: List<&2, Instr>) -> List<&2, Instr>:
+  match es:
+    case Nil{}:
+      ps
+    case Con{+e, rest}:
+      New.push(Loc.is(e, i), e, at, News.push(rest, 1n+i, at, ps))
+
+def New.set(is_old: Bool, i: Nat, ps: List<&2, Instr>) -> List<&2, Instr>:
+  match is_old:
+    case True{}:
+      ps
+    case False{}:
+      Put.set(U32.from_nat(i), ps)
+
+# put them there
+def News.set(es: List<&2, Nt.Exp>, +i: Nat, ps: List<&2, Instr>) -> List<&2, Instr>:
+  match es:
+    case Nil{}:
+      ps
+    case Con{e, rest}:
+      News.set(rest, 1n+i, New.set(Loc.is(e, i), i, ps))
 
 # whether to go on with g and n words is to start f, of k words, again
 def Self.is(f: Nt.Fn, k: Nat, g: Nt.Fn, n: Nat) -> Bool:
   Nat.is_eq(k, n) && Nt.Fn.is_eq(f, g)
 
-def Jump.if(is_self: Bool, f: Nt.Fn, k: Nat, d: U32) -> List<&2, Instr>:
+def Jump.if(is_self: Bool, f: Nt.Fn, +es: List<&2, Nt.Exp>, d: U32, +at: At) -> List<&2, Instr>:
   match is_self:
     case True{}:
-      Words.set(k, Con{Instr.br{d}, Nil{}})
+      News.push(es, 0n, at, News.set(es, 0n, Con{Instr.br{d}, Nil{}}))
     case False{}:
-      Con{Instr.jump{f}, Nil{}}
+      Exp.puts(es, at, Con{Instr.jump{f}, Nil{}})
 
-# go on with f and the n words on the stack
-def Jump.put(me: Self, +f: Nt.Fn, n: Nat) -> List<&2, Instr>:
+# go on with f and the words es
+def Jump.put(me: Self, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +at: At) -> List<&2, Instr>:
   match me:
     case Self.none{}:
-      Con{Instr.jump{f}, Nil{}}
-    case Self.loop{g, +k, d}:
-      Jump.if(Self.is(g, k, f, n), f, k, d)
+      Exp.puts(es, at, Con{Instr.jump{f}, Nil{}})
+    case Self.loop{g, k, d}:
+      Jump.if(Self.is(g, k, f, List.length(&2, Nt.Exp, es)), f, es, d, at)
 
 # the code c, whose next local is n
 def Ins.put(c: Nt.Ins, +n: U32, +at: At, +me: Self) -> List<&2, Instr>:
@@ -1276,8 +1306,8 @@ def Ins.put(c: Nt.Ins, +n: U32, +at: At, +me: Self) -> List<&2, Instr>:
       Exp.put(a, at, Put.wrap(Exp.put(e, at, Con{Instr.flat_store{}, Ins.put(c2, n, at, me)})))
     case Nt.Ins.flat_grow{e, c2}:
       Exp.put(e, at, Put.wrap(Con{Instr.flat_grow{}, Put.op(Opcode.extend_s{}, Put.set(n, Ins.put(c2, U32.inc(n), at, me)))}))
-    case Nt.Ins.jump{f, +es}:
-      Hp.save(At.hp(at), Exp.puts(es, at, Jump.put(me, f, List.length(&2, Nt.Exp, es))))
+    case Nt.Ins.jump{f, es}:
+      Hp.save(At.hp(at), Jump.put(me, f, es, at))
     case Nt.Ins.goto{e, +es}:
       Hp.save(At.hp(at), Exp.puts(es, at, Exp.put(e, at, Put.wrap(Con{Instr.goto{Type.words(List.length(&2, Nt.Exp, es))}, Nil{}}))))
     case Nt.Ins.ret{e}:
