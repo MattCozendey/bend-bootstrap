@@ -1,7 +1,7 @@
 // The search: open defs (programs and proofs together), one checker. Scratch prototype
 import { readFileSync } from "node:fs";
-import { Full, setRoom, T, T2, R, mk, suc, nm, names, defs, freeze, lab, isTup, fst, snd, qt, UL, RFL, EFQ, T1 } from "./store.ts";
-import { load, clear, clearKeep, limit, begin, count, isLive, usesOf, check, body, index, hole, S, uni, setOf, elems, untaint, tainted, forget, whnf, spend, abst, env1, inst, ins1, fv, conv, fits, No, Stop, body as B0 } from "./core.ts";
+import { MARK, promote, Full, setRoom, T, T2, R, mk, suc, nm, names, defs, freeze, lab, isTup, fst, snd, qt, UL, RFL, EFQ, T1 } from "./store.ts";
+import { load, clear, clearKeep, limit, begin, count, isLive, usesOf, check, body, index, hole, S, uni, setOf, elems, untaint, tainted, type as typeCol, forget, whnf, spend, abst, env1, inst, ins1, fv, conv, fits, No, Stop, body as B0 } from "./core.ts";
 const tg = (x: number) => R[x << 3]! & 255, qu = (x: number) => R[x << 3]! >> 8, a1 = (x: number) => R[(x << 3) + 1]!, a2 = (x: number) => R[(x << 3) + 2]!, a3 = (x: number) => R[(x << 3) + 3]!, loose = (x: number) => R[(x << 3) + 4]!, top = (x: number) => R[(x << 3) + 5]!;
 const ref = (k: number) => mk(T.REF, 0, k), app = (q: number, f: number, x: number) => mk(T.APP, q, f, x);
 export const nice = (k: number) => names[k]!.replaceAll("_2f_", "/").replaceAll("_3a_", ":").replaceAll("__", "_");
@@ -289,7 +289,18 @@ const lawsOf = (m: Map<number, number[]>, h: number, root: number): number[] => 
 export const headsOf = (k: number): number[] => { const hs: number[] = []; let z = typeOf.get(k)!; for (; tg(z) === T.ALL; z = a2(z)) { const X = a1(z); if (tg(X) === T.EQL) hs.push(headRef(a1(X)), headRef(a2(X))); } if (tg(z) === T.EQL) hs.push(headRef(a1(z)), headRef(a2(z))); else hs.push(headRef(z)); return hs.filter((h) => h >= 0); }; let rulesOf = new Map<number, Rule>();
 const ruleFor = (k: number): Rule => { let r = rulesOf.get(k); if (!r) { r = openRule(ref(k), typeOf.get(k)!, false, nice(k)); rulesOf.set(k, r); } return r; };
 let failed = new Map<string, number>(), proven = new Map<string, number>(), stuck: { p: P; d: number }[] = [];
-export let leftOver: { text: string; size: number }[] = [];
+// a term as a tree of its own, which outlives the nursery
+export type Ser = number | [number, number, number | Ser, Ser?, Ser?];
+const ser = (t: number): Ser => { if (t < MARK) return t; const k = tg(t), q = qu(t); return kidsOf(t).length === 0 ? [k, q, a1(t)] : k === T.MAT ? [k, q, a1(t), ser(a2(t)), ser(a3(t))] : k === T.SUC ? [k, q, a1(t), ser(a2(t))] : [k, q, ...kidsOf(t).map(ser)] as unknown as Ser; };
+const back = (s: Ser): number => { if (typeof s === "number") return s; const [k, q, a, b, c] = s; if (k === T.SUC) return suc(a as number, back(b!)); if (k === T.MAT) return mk(k, q, a as number, back(b!), back(c!)); if (k === T.VAR || k === T.LAB || k === T.REF || k === T.ENU) return mk(k, q, a as number); return mk(k, q, back(a), b === undefined ? 0 : back(b), c === undefined ? 0 : back(c)); };
+// new laws, each before the defs that wait for it; they are open (shut) until a proof is found
+let made = 0;
+export const addLaws = (ls: { tree: Ser; before: number }[]): number[] => {
+  begin(); limit(1e9); clear(); clearSoft(); const ts = ls.map((l) => back(l.tree)); promote(); const ks: number[] = [];
+  ls.forEach((l, i) => { const k = nm("goal:" + made++), T0 = ts[i]!; ks.push(k); shut[k] = 1; body[k] = -1; typeOf.set(k, T0); typeCol[k] = T0; defs.splice(index[l.before]!, 0, { k, T: T0, v: RFL, o: true }); for (let j = index[l.before]!; j < defs.length; j++) index[defs[j]!.k] = j; });
+  enter(ks); return ks;
+};
+export let leftOver: { key: string; tree: Ser; text: string; size: number }[] = [];
 export const stat = { goals: 0, replays: 0, hits: 0, fills: 0, cuts: 0, jumps: 0, tests: 0, cands: 0 };
 const symm = (e: number, a: number, b: number, D: number) => mk(T.ANN, 0, mk(T.RWT, 0, e, mk(T.EQL, 0, mk(T.VAR, 0, 1), a, D), RFL), mk(T.EQL, 0, b, a, D));
 let circle = 0;
@@ -613,7 +624,11 @@ export const solve = (q: Q, laws: number[], show: (t: number) => string): A => {
       other = differ(first.done, done); return other ? null : { s: setOf(all), cut: true };
     } finally { progs.forEach((k, i) => { body[k] = keep[i]!; }); clearSoft(); S.fixed = false; }
   };
-  const keepLeft = () => { const seen = new Set<number>(); leftOver = []; for (const { p } of stuck) { if (seen.has(p.G) || seen.size >= 400) continue; seen.add(p.G); if (size(p.G, 120) >= 120) continue; const used = p.ctx.filter((v) => occurs(p.G, v.v)); let g = p.G; used.forEach((v, i) => { g = repl(g, v.v, fv(900000 + i, a2(v.v))); }); leftOver.push({ text: pretty(g), size: size(g, 120) }); } };
+  const keepLeft = () => { const seen = new Set<string>(); leftOver = []; for (const { p } of stuck) { if (leftOver.length >= 200) break; if (size(p.G, 120) >= 120) continue;
+    // the goal as a law of its own: over the variables that it names; and once more with the equations that speak of only these
+    const need = new Set<number>(); const all = (t: number) => { for (const v of p.ctx) if (!need.has(v.v) && occurs(t, v.v)) { need.add(v.v); all(ty(v)); } }; all(p.G);
+    const eqs = p.ctx.filter((v) => !need.has(v.v) && tg(whnf(ty(v))) === T.EQL && p.ctx.every((u) => need.has(u.v) || !occurs(ty(v), u.v)));
+    for (const more of eqs.length ? [false, true] : [false]) { let g = p.G; for (const v of [...p.ctx].reverse()) if (need.has(v.v) || more && eqs.includes(v)) g = mk(T.ALL, v.q, ty(v), abst(g, v.v, 0)); if (loose(g) || top(g) || size(g, 200) >= 200) continue; const tree = ser(g), key = JSON.stringify(tree); if (!seen.has(key)) { seen.add(key); leftOver.push({ key, tree, size: size(g, 200), text: pretty(g) }); } } } };
   const goalNotes = () => { const seen = new Set<number>(); for (const { p } of stuck.sort((x, y) => y.d - x.d)) { if (seen.has(p.G) || seen.size >= 3) continue; seen.add(p.G); notes.push(`left to prove: ${show(p.G)}` + (p.ctx.length ? `  with ${p.ctx.map((v) => show(v.v) + " : " + show(ty(v))).join(", ")}` : "")); } };
   try {
     for (;; L += 1) {
@@ -661,8 +676,12 @@ export const pretty = (t0: number): string => {
 export const valsAt = (y: number, d: number) => vals(y, d), normal = (t: number) => norm(t);
 export const setup = (file: string): void => {
   load(readFileSync(file)); for (const d of defs) if (!typeOf.has(d.k)) typeOf.set(d.k, d.T);
-  freeze(); let n = 0; for (const s of ["add", "sub", "mul", "double", "cmp"]) for (const d of defs) if (nice(d.k).endsWith("Nat." + s)) FAST.add(d.k);
-  for (const d of defs) {
+  freeze(); for (const s of ["add", "sub", "mul", "double", "cmp"]) for (const d of defs) if (nice(d.k).endsWith("Nat." + s)) FAST.add(d.k);
+  enter(defs.map((d) => d.k));
+};
+const enter = (ks: number[]): void => {
+  let n = 0; const ds = ks.map((k) => defs[index[k]!]!);
+  for (const d of ds) {
     let z = d.T, eq = false; while (tg(z) === T.ALL) { eq ||= tg(a1(z)) === T.EQL; z = a2(z); }
     const put = (m: Map<number, number[]>, hs: number[]) => { for (const h of new Set(hs)) if (h >= 0) { const l = m.get(h) ?? []; l.push(d.k); m.set(h, l); } };
     if (tg(z) !== T.EQL && headRef(z) < 0) continue; begin(); limit(3000); setRoom(100000); const two = (f: () => number[]): number[] => { try { return f(); } catch { return []; } };
@@ -671,7 +690,7 @@ export const setup = (file: string): void => {
     if (eq && (tg(a1(z)) === T.VAR || tg(a2(z)) === T.VAR)) put(fwd, r.ps.flatMap((x) => { const X = a2(x.v); return tg(X) === T.EQL ? [headRef(a1(X)), headRef(a2(X)), ...two(() => [headRef(soft(a1(X))), headRef(soft(a2(X))), ...heads(a1(X)), ...heads(a2(X))])] : []; }));
     if (++n % 500 === 0) { clear(); clearSoft(); rulesOf = new Map(); normCs = new Map(); }
   }
-  begin(); limit(1e9); setRoom(1e9); clear(); clearSoft(); rulesOf = new Map(); normCs = new Map(); learn(defs.filter((d) => { let z = d.T; while (tg(z) === T.ALL) z = a2(z); return tg(z) === T.EQL; }).map((d) => d.k));
+  begin(); limit(1e9); setRoom(1e9); clear(); clearSoft(); rulesOf = new Map(); normCs = new Map(); likeFor = -1; topFor = -1; learn(ds.filter((d) => { let z = d.T; while (tg(z) === T.ALL) z = a2(z); return tg(z) === T.EQL; }).map((d) => d.k));
 };
 export const ask = (open: string[], use: string[], laws: string[], fuel: number): A & { ms: number } => {
   const by = (s: string) => { const d = defs.find((d) => nice(d.k) === s || nice(d.k).endsWith(":" + s)); if (!d) throw new Error("no def " + s); return d.k; };

@@ -160,10 +160,23 @@ What was seen (`rounds.ts` and `chunk.ts`; 30,000 steps for each question, two g
 
 - **Proofs open the way for others.** The chunk wins back about a third to a half of what is lost when the helpers are open too.
 - **The order hardly matters for the result,** but it does for the cost: the last row but one took 608 and 560 questions in place of 300. Waking only those who looked for a law took 1,119 questions in place of 1,943 on 400 proofs, for the same result.
-- **Different defs get stuck on the same goals.** The 217 defs of group 1 that were not proven left 196 different goals. 108 of those are left in two defs or more, and they touch 174 of the 217. In group 2 it is 97 of 161, and 179 of 215. This looks like the birth of new chunks. Beware: many of these goals come from one popular law that all neighbours try, some are false (`False{} == True{}` is the most common), and none was solved as a chunk of its own yet.
+- **Different defs get stuck on the same goals.** The 217 defs of group 1 that were not proven left 196 different goals. 108 of those are left in two defs or more, and they touch 174 of the 217. In group 2 it is 97 of 161, and 179 of 215. This looks like the birth of new chunks. Beware: many of these goals come from one popular law that all neighbours try, some are false (`False{} == True{}` is the most common).
 - **More fuel for one goal stops to help early** (the table above). Here a chunk is still one def, with a fixed share of fuel for each pass. No chunk had several defs, a guessed size, or a split.
 
-Ideas, all untested. Use, change or drop them:
+**The first question that would decide it was tested, and the answer is no, in the simplest form** (`birth.ts`, 2026-12-25). After the 300 were asked as a chunk, each goal that two defs or more were stuck on became a law of its own, before the defs that wait for it. A proof of it then woke those defs. The other way was to give the same extra steps to the stuck defs themselves:
+
+| Group | As a chunk | Then shared goals as laws | Or more fuel for each | Extra steps of the two |
+| --- | --- | --- | --- | --- |
+| 1 | 88 | 90 | 100 | 13.7 M, 15.1 M |
+| 2 | 89 | 91 | 98 | 13.5 M, 14.3 M |
+| 3 | 91 | 93 | 103 | 14.9 M, 15.0 M |
+| 4 | 79 | 80 | 83 | 10.4 M, 10.6 M |
+
+- Of about 140 shared goals in a group, 15 to 25 were proven and 34 to 49 are false. Most of the proven ones are small facts that the search could prove anyway, such as `or(a, a) == False -> a == False`.
+- So a shared goal is mostly the trace of a popular law that did not fit, and not a missing piece. To cut the false ones early, by a test at small values, proved no more defs either.
+- What this does not say: how a chunk of several defs does, or goals chosen by a better sign than "two defs are stuck on it". A goal could be asked for by what it would finish: the last open goal of a proof that is otherwise done.
+
+Ideas. The first is the one that was tested in its simplest form; the others are untested. Use, change or drop them:
 
 - **What is left is the name of a chunk.** Reduce a goal as far as it goes, and give its variables standard names. Two defs with the same rest are then one chunk, found by one compare. Rests that are only alike have a common shape (anti-unification): a law with holes, which could solve them all.
 - **Chunks split and join by what they wait for.** Goals that share no hole and no open law are apart, and can go to different workers. Two chunks that wait for the same thing are one.
@@ -175,7 +188,7 @@ Ideas, all untested. Use, change or drop them:
 
 Questions that would decide it:
 
-- Does a goal that many defs share, solved once as its own chunk, prove more defs for the same total fuel?
+- Does a goal that is the last one open in a proof, solved as its own chunk, prove more defs for the same total fuel? (For any shared goal the answer was no.)
 - Does a chunk with several defs beat the same defs one by one, for the same total fuel?
 - How far is a guessed size from the best fixed size, measured afterwards?
 - Do the chunks keep getting smaller on the whole book, or does the work stop at a hard core? What is in that core?

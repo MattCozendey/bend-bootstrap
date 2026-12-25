@@ -46,6 +46,11 @@ export const mk = (t: number, q = 0, a = 0, b = 0, c = 0): number => {
   return i;
 };
 export const freeze = () => { MARK = N; };
+// the nursery joins the book, for laws that a run adds
+export const promote = (): void => {
+  for (let i = MARK; i < N; i++) { const p = i << 3; R[p + 6] = 0; R[p + 7] = 0; let g = mix(R[p]!, R[p + 1]!, R[p + 2]!, R[p + 3]!) >>> (32 - BB); while (BH[g]) g = (g + 1) & ((1 << BB) - 1); BH[g] = i; }
+  H.fill(0); MARK = N;
+};
 export const drop = (): void => {
   if (HB > 16) { HB = 13; H = new Int32Array(1 << HB); } else if ((N - MARK) * 6 > 1 << HB) H.fill(0);
   else for (let i = N - 1; i >= MARK; i--) { const p = i << 3; let h = mix(R[p]!, R[p + 1]!, R[p + 2]!, R[p + 3]!) >>> (32 - HB); while (H[h] !== i) h = (h + 1) & ((1 << HB) - 1); H[h] = 0; }
