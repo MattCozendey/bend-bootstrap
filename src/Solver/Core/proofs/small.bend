@@ -11,17 +11,15 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
 import ../../spec.bend as D
 import ../laws.bend as L
-import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Shared/shared.bend as Sd
-import ../rest.bend as Y
 import ./heads_typed.bend as Hd
 import ./impl.bend as I
 import ./laws.bend as La
 import ./heads.bend as He
 import ./small_law.bend as Sm
 
-# The proof of Law.Small, Law.Stands and Law.Kept
-# ===============================================
+# The proof of Law.Small and Law.Stands
+# =====================================
 
 def Ds() -> Data:
   List<&2, Bk.Def>
@@ -151,8 +149,8 @@ def Law.Stands() -> Sm.Law.Stands():
     defs_good(List.length(&2, Bk.Def, ds), ds, ss, (%Equal.sym(Ds(), La.drop(List.length(&2, Bk.Def, ds), ds), Nil{}, La.drop_all(ds)) : D.Defs.Good(ds, List.length(&2, Bk.Def, ds), _); Unit{})),
     +i => +d => +h => La.first_of(ds, i, d, h, stands_good(ds, i, stands_at(List.length(&2, Bk.Def, ds), ds, ss, i, La.get_lt(Bk.Def, ds, i, d, h)))))
 
-# What is kept of a def
-# ---------------------
+# By its name
+# -----------
 
 # where a def of a part is in the book
 type Place<-ds: Ds(), -ks: List<&2, Pb.Name()>, -k: Pb.Name(), -j: Nat> is Data:
@@ -275,113 +273,14 @@ def heads_index(S: Ds(), X: Ds(), +k: Pb.Name(), h: Hd.Heads(S, X)) -> {Lv.Book.
     case Con{_, _} Nil{} h:
       Empty.absurd({Lv.Book.index(S, k) == Lv.Book.index(Nil{}, k) : Maybe<&2, Nat>}, h)
 
-def body_trans(-k: Pb.Name(), -k2: Pb.Name(), -u: Bk.Term, -v: Bk.Term, -w: Bk.Term, ek: {k == k2 : Pb.Name()}, p: Hd.BodyOf<k, u, v>, q: Hd.BodyOf<k2, v, w>) -> Hd.BodyOf<k, u, w>:
-  match p q:
-    case Hd.BodyOf.head{e} _:
-      Hd.BodyOf.head{e}
-    case Hd.BodyOf.same{e} Hd.BodyOf.same{f}:
-      Hd.BodyOf.same{Equal.trans(Bk.Term, u, v, w, e, f)}
-    case Hd.BodyOf.same{e} Hd.BodyOf.head{f}:
-      Hd.BodyOf.head{(%Equal.sym(Pb.Name(), k, k2, ek) : {u == Bk.Term.Ref{_} : Bk.Term}; Equal.trans(Bk.Term, u, v, Bk.Term.Ref{k2}, e, f))}
-
-def heads_trans(a: Ds(), b: Ds(), c: Ds(), p: Hd.Heads(a, b), q: Hd.Heads(b, c)) -> Hd.Heads(a, c):
-  match a b c p q:
-    case Nil{} Nil{} c _ q:
-      q
-    case Con{Bk.Def{+k, +T, +v, +o}, +a} Con{Bk.Def{+k2, +T2, +v2, +o2}, +b} Con{Bk.Def{+k3, +T3, +v3, +o3}, +c} p q:
-      (+ek, p) = p
-      (eT, p) = p
-      (eb, p) = p
-      (ek2, q) = q
-      (eT2, q) = q
-      (eb2, q) = q
-      (Equal.trans(Pb.Name(), k, k2, k3, ek, ek2), Equal.trans(Bk.Term, T, T2, T3, eT, eT2), body_trans(k, k2, v, v2, v3, ek, eb, eb2), heads_trans(a, b, c, p, q))
-    case Nil{} Con{_, _} c p _:
-      Empty.absurd(Hd.Heads(Nil{}, c), p)
-    case Con{x, a} Nil{} c p _:
-      Empty.absurd(Hd.Heads(Con{x, a}, c), p)
-    case Con{x, a} Con{_, _} Nil{} _ q:
-      Empty.absurd(Hd.Heads(Con{x, a}, Nil{}), q)
-
-def Of.names.if(b: Bool, k: Pb.Name(), rest: List<&2, Pb.Name()>) -> List<&2, Pb.Name()>:
-  match b:
-    case True{}:
-      Con{k, rest}
-    case False{}:
-      rest
-
-# the names of ds that s has
-def Of.names(ds: Ds(), +s: Nm.Trie<Bool>) -> List<&2, Pb.Name()>:
-  match ds:
-    case Nil{}:
-      Nil{}
-    case Con{Bk.Def{+k, _, _, _}, rest}:
-      Of.names.if(Y.Marks.has(k, s), k, Of.names(rest, s))
-
-def of_has_if(a: Bool, b: Bool, +n: Pb.Name(), +k: Pb.Name(), +s: Nm.Trie<Bool>, +r: List<&2, Pb.Name()>, +x: Bool, ea: {Y.Marks.has(n, s) == a : Bool}, +eb: {Sd.Name.is_eq(n, k) == b : Bool},
-  +ih: {Th.Names.has(r, k) == Bool.and(x, Y.Marks.has(k, s)) : Bool}) -> {Th.Names.has(Of.names.if(a, n, r), k) == Bool.and(Bool.or(b, x), Y.Marks.has(k, s)) : Bool}:
-  match a b:
-    case True{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, eb) : {Bool.or(_, Th.Names.has(r, k)) == Y.Marks.has(k, s) : Bool}
-      %Nr.name.eq(n, k, eb) : {True{} == Y.Marks.has(_, s) : Bool}
-      Equal.sym(Bool, Y.Marks.has(n, s), True{}, ea)
-    case True{} False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, eb) : {Bool.or(_, Th.Names.has(r, k)) == Bool.and(x, Y.Marks.has(k, s)) : Bool}
-      ih
-    case False{} True{}:
-      %Equal.sym(Bool, Th.Names.has(r, k), Bool.and(x, Y.Marks.has(k, s)), ih) : {_ == Y.Marks.has(k, s) : Bool}
-      %Equal.sym(Bool, Y.Marks.has(k, s), False{}, (%Nr.name.eq(n, k, eb) : {Y.Marks.has(_, s) == False{} : Bool}; ea)) : {Bool.and(x, _) == _ : Bool}
-      K.and.f(x)
-    case False{} False{}:
-      ih
-
-def of_has(ds: Ds(), +s: Nm.Trie<Bool>, +k: Pb.Name()) -> {Th.Names.has(Of.names(ds, s), k) == Bool.and(Th.Names.has(Pb.Book.names(ds), k), Y.Marks.has(k, s)) : Bool}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+n, _, _, _}, +rest}:
-      of_has_if(Y.Marks.has(n, s), Sd.Name.is_eq(n, k), n, k, s, Of.names(rest, s), Th.Names.has(Pb.Book.names(rest), k), {==}, {==}, of_has(rest, s, k))
-
-def of_part_if(m: Maybe<&2, Bool>, h: Bool, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -r: Ds(), -r2: Ds(), e: {h == Maybe.is_some(&2, Bool, m) : Bool}, ih: Hd.Heads(r, r2)) ->
-  Hd.Heads(Sm.Of.put(m, k, T, v, o, r), D.Defs.keep.if(h, Bk.Def{k, T, v, o}, r2)):
-  match m h:
-    case None{} False{}:
-      ih
-    case Some{True{}} True{}:
-      ({==}, {==}, Hd.BodyOf.same{{==}}, ih)
-    case Some{False{}} True{}:
-      ({==}, {==}, Hd.BodyOf.head{{==}}, ih)
-    case None{} True{}:
-      K.ff(Hd.Heads(r, Con{Bk.Def{k, T, v, o}, r2}), Equal.sym(Bool, True{}, False{}, e))
-    case Some{b} False{}:
-      K.ff(Hd.Heads(Sm.Of.put(Some{b}, k, T, v, o, r), r2), e)
-
-# the defs that s names are a part of the book
-def of_part(ds: Ds(), +s: Nm.Trie<Bool>, +ds0: Ds(), +h: {Th.Names.within(Pb.Book.names(ds), Pb.Book.names(ds0)) == True{} : Bool}) -> Hd.Heads(Sm.Small.of(s, ds), D.Defs.keep(ds, Of.names(ds0, s))):
-  match ds:
-    case Nil{}:
-      Unit{}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      of_part_if(Nm.Trie.get(Bool, k, s), Th.Names.has(Of.names(ds0, s), k), k, T, v, o, Sm.Small.of(s, rest), D.Defs.keep(rest, Of.names(ds0, s)),
-        Equal.trans(Bool, Th.Names.has(Of.names(ds0, s), k), Bool.and(Th.Names.has(Pb.Book.names(ds0), k), Y.Marks.has(k, s)), Y.Marks.has(k, s), of_has(ds0, s, k),
-          (%Equal.sym(Bool, Th.Names.has(Pb.Book.names(ds0), k), True{}, K.and.l(Th.Names.has(Pb.Book.names(ds0), k), Th.Names.within(Pb.Book.names(rest), Pb.Book.names(ds0)), h)) : {Bool.and(_, Y.Marks.has(k, s)) == Y.Marks.has(k, s) : Bool}; {==})),
-        of_part(rest, s, ds0, K.and.r(Th.Names.has(Pb.Book.names(ds0), k), Th.Names.within(Pb.Book.names(rest), Pb.Book.names(ds0)), h)))
-
 def kept_at(+S: Ds(), +j: Nat, +ds: Ds(), +ks: List<&2, Pb.Name()>, +k: Pb.Name(), f: L.Found<S, j>, hd: Hd.Heads(S, D.Defs.keep(ds, ks)), p: Place<ds, ks, k, j>) ->
   Sigma<&2, &1, Nat, i => Sigma<&2, &1, {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, _ => L.Good<ds, i>>>:
   match p:
     case Place{+i, fi, ek, ej}:
       (i, fi, small_good(S, j, f, ds, i, Sm.Small{ks, hd, ek, ej}))
 
+# S is ds for the names ks, but for heads: a def that the core accepts in it is good in ds
 def kept_go(+S: Ds(), +j: Nat, +ds: Ds(), +ks: List<&2, Pb.Name()>, +k: Pb.Name(), f: L.Found<S, j>, +hd: Hd.Heads(S, D.Defs.keep(ds, ks)), at: {Lv.Book.index(S, k) == Some{j} : Maybe<&2, Nat>}) ->
   Sigma<&2, &1, Nat, i => Sigma<&2, &1, {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, _ => L.Good<ds, i>>>:
   +e = {Equal.trans(Maybe<&2, Nat>, Lv.Book.index(D.Defs.keep(ds, ks), k), Lv.Book.index(S, k), Some{j}, Equal.sym(Maybe<&2, Nat>, Lv.Book.index(S, k), Lv.Book.index(D.Defs.keep(ds, ks), k), heads_index(S, D.Defs.keep(ds, ks), k, hd)), at) : {Lv.Book.index(D.Defs.keep(ds, ks), k) == Some{j} : Maybe<&2, Nat>}}
   kept_at(S, j, ds, ks, k, f, hd, place(ds, ks, k, index_has(ds, ks, k, Equal.cong(Maybe<&2, Nat>, Bool, m => Maybe.is(m), Lv.Book.index(D.Defs.keep(ds, ks), k), Some{j}, e)), j, e))
-
-def kept_good(+ds: Ds(), +k: Pb.Name(), +s: Nm.Trie<Bool>, x: Sm.Kept<ds, k, s>) -> Sigma<&2, &1, Nat, i => Sigma<&2, &1, {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, _ => L.Good<ds, i>>>:
-  match x:
-    case Sm.Kept{+S, +j, f, at, hd}:
-      kept_go(S, j, ds, Of.names(ds, s), k, f, heads_trans(S, Sm.Small.of(s, ds), D.Defs.keep(ds, Of.names(ds, s)), hd, of_part(ds, s, ds, Pb.names_in(ds))), at)
-
-def Law.Kept() -> Sm.Law.Kept():
-  +ds => +k => +s => x => kept_good(ds, k, s, x)
