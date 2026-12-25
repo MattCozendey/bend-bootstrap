@@ -28,23 +28,6 @@ import ./store_grow.bend as Gr
 # Small facts
 # -----------
 
-def later_dead(a: Bool, b: Bool, c: Bool, h: {Bool.or(Bool.not(a), b) == True{} : Bool}, g: {Bool.or(Bool.not(b), c) == True{} : Bool}) -> {Bool.or(Bool.not(a), c) == True{} : Bool}:
-  match a b:
-    case False{} _:
-      {==}
-    case True{} True{}:
-      g
-    case True{} False{}:
-      Ar.no({c == True{} : Bool}, h)
-
-def later_trans(-w: Mg.Rows, +m: St.M, -w2: Mg.Rows, +m2: St.M, -w3: Mg.Rows, +m3: St.M, a: St.Later<w, m, w2, m2>, b: St.Later<w2, m2, w3, m3>) -> St.Later<w, m, w3, m3>:
-  match a b:
-    case St.Later{x, dd, em, eo} St.Later{x2, dd2, em2, eo2}:
-      St.Later{
-        Kp.ext_trans(w, w2, w3, x, x2), later_dead(U32.is_zero(St.M.left(m)), U32.is_zero(St.M.left(m2)), U32.is_zero(St.M.left(m3)), dd, dd2),
-        Equal.trans(U32, St.World.mark(St.M.w(m3)), St.World.mark(St.M.w(m2)), St.World.mark(St.M.w(m)), em2, em),
-        Equal.trans(Bool, St.World.open(St.M.w(m3)), St.World.open(St.M.w(m2)), St.World.open(St.M.w(m)), eo2, eo)}
-
 type Most<-a: Nat, -b: Nat> is Data:
   Most{n: Nat, e: {n == a : Nat}, h: {Nat.is_le(n, b) == True{} : Bool}}
 
