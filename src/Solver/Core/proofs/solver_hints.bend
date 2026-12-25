@@ -371,8 +371,8 @@ def hint_true(+i: S.Instance, h: Sl.Hint, -left: U32, -q: S.Question, ok: Sp.Hin
       K.ff(Sl.Hint.True(i, left, Sl.Hint.fix{changed, next}, q), no)
     case Sl.Hint.cut{choices} no:
       K.ff(Sl.Hint.True(i, left, Sl.Hint.cut{choices}, q), no)
-    case Sl.Hint.fuel{k} no:
-      K.ff(Sl.Hint.True(i, left, Sl.Hint.fuel{k}, q), no)
+    case Sl.Hint.fuel{k, units} no:
+      K.ff(Sl.Hint.True(i, left, Sl.Hint.fuel{k, units}, q), no)
     case Sl.Hint.open{at, tag} no:
       K.ff(Sl.Hint.True(i, left, Sl.Hint.open{at, tag}, q), no)
 
