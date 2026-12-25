@@ -395,6 +395,31 @@ def made_ab(k: Nat, -N: Mg.Names, -N2: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, 
     case 24n+j:
       Tw.form_no({Mg.Made2(N, 24n+j, m, a, X, Y) == Mg.Made2(N2, 24n+j, m, a, X, Y) : Bk.Term}, 7n, 3n, f, {==})
 
+def cut_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name, -x: U32) -> {Mg.Names.cut(N, x) == Mg.Names.cut(Named(N, k), x) : Bool}:
+  match no:
+    case St.NamesOk{k0, more, eq, df, so}:
+      %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {Mg.Names.cut(_, x) == Mg.Names.cut(Named(_, k), x) : Bool}
+      {==}
+
+def uncut_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name, u: St.Uncut(N)) -> St.Uncut(Named(N, k)):
+  match no:
+    case St.NamesOk{k0, more, +eq, df, so}:
+      %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : St.Uncut(Named(_, k))
+      (%eq : St.Uncut(_); u)
+
+def leaf_cut(K: Nat, -N: Mg.Names, no: St.NamesOk<N>, -k0: Mg.Name, -t: U32, cu: {Mg.Leaf.cut(N, K, t) == False{} : Bool}) -> {Mg.Leaf.cut(Named(N, k0), K, t) == False{} : Bool}:
+  match K:
+    case 0n:
+      {==}
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      Equal.trans(Bool, Mg.Names.cut(Named(N, k0), S.Ref.at(t)), Mg.Names.cut(N, S.Ref.at(t)), False{}, Equal.sym(Bool, Mg.Names.cut(N, S.Ref.at(t)), Mg.Names.cut(Named(N, k0), S.Ref.at(t)), cut_named(N, no, k0, S.Ref.at(t))), cu)
+    case 4n+j:
+      {==}
+
 def labs_named(-N: Mg.Names, +n: Tw.Names<N>, -k: Mg.Name, -w: Mg.Rows, -t: U32, -ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, t, ks>) -> Mg.Labs<Named(N, k), w, t, ks>:
   match p:
     case Mg.Labs.none{ex, eq}:
@@ -406,14 +431,14 @@ def labs_named(-N: Mg.Names, +n: Tw.Names<N>, -k: Mg.Name, -w: Mg.Rows, -t: U32,
 type Live<-t: U32> is Data:
   Live{u: U32, e: {u == t : U32}}
 
-def leaf_named(-N: Mg.Names, +n: Tw.Names<N>, -k: Mg.Name, -w: Mg.Rows, +t: U32, -T: Bk.Term, f: {Mg.Form(Mg.Knd(t)) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, Mg.Knd(t), t) == True{} : Bool}, eq: {T == Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)) : Bk.Term}) -> Mg.Is<Named(N, k), w, t, T>:
-  Mg.Is.leaf{f, leaf_ok(Mg.Knd(t), N, n, k, t, ok), Equal.trans(Bk.Term, T, Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)), Mg.Leaf(Named(N, k), Mg.Knd(t), S.Ref.at(t)), eq, leaf_is(Mg.Knd(t), N, n, k, t, ok))}
+def leaf_named(-N: Mg.Names, no: St.NamesOk<N>, +n: Tw.Names<N>, -k: Mg.Name, -w: Mg.Rows, +t: U32, -T: Bk.Term, f: {Mg.Form(Mg.Knd(t)) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, Mg.Knd(t), t) == True{} : Bool}, eq: {T == Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)) : Bk.Term}, cu: {Mg.Leaf.cut(N, Mg.Knd(t), t) == False{} : Bool}) -> Mg.Is<Named(N, k), w, t, T>:
+  Mg.Is.leaf{f, leaf_ok(Mg.Knd(t), N, n, k, t, ok), Equal.trans(Bk.Term, T, Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)), Mg.Leaf(Named(N, k), Mg.Knd(t), S.Ref.at(t)), eq, leaf_is(Mg.Knd(t), N, n, k, t, ok)), leaf_cut(Mg.Knd(t), N, no, k, t, cu)}
 
 def is_named_go(-N: Mg.Names, +no: St.NamesOk<N>, +n: Tw.Names<N>, -k: Mg.Name, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, lt: Live<t>) -> Mg.Is<Named(N, k), w, t, T>:
   match p lt:
-    case Mg.Is.leaf{f, ok, eq} Live{+u, +e}:
+    case Mg.Is.leaf{f, ok, eq, cu} Live{+u, +e}:
       %e : Mg.Is<Named(N, k), w, _, T>
-      leaf_named(N, n, k, w, u, T, (%Equal.sym(U32, u, t, e) : {Mg.Form(Mg.Knd(_)) == 0n : Nat}; f), (%Equal.sym(U32, u, t, e) : {Mg.Leaf.ok(N, Mg.Knd(_), _) == True{} : Bool}; ok), (%Equal.sym(U32, u, t, e) : {T == Mg.Leaf(N, Mg.Knd(_), S.Ref.at(_)) : Bk.Term}; eq))
+      leaf_named(N, no, n, k, w, u, T, (%Equal.sym(U32, u, t, e) : {Mg.Form(Mg.Knd(_)) == 0n : Nat}; f), (%Equal.sym(U32, u, t, e) : {Mg.Leaf.ok(N, Mg.Knd(_), _) == True{} : Bool}; ok), (%Equal.sym(U32, u, t, e) : {T == Mg.Leaf(N, Mg.Knd(_), S.Ref.at(_)) : Bk.Term}; eq), (%Equal.sym(U32, u, t, e) : {Mg.Leaf.cut(N, Mg.Knd(_), _) == False{} : Bool}; cu))
     case Mg.Is.a{+m, +a, +b, +c, +X, f, r, px, eq} Live{+u, +e}:
       Mg.Is.a{m, a, b, c, X, f, r, is_named_go(N, no, n, k, w, a, X, px, Live{a, {==}}),
         Equal.trans(Bk.Term, T, Mg.Made1(N, Mg.Knd(t), m, a, X), Mg.Made1(Named(N, k), Mg.Knd(t), m, a, X), eq, (%e : {Mg.Made1(N, Mg.Knd(_), m, a, X) == Mg.Made1(Named(N, k), Mg.Knd(_), m, a, X) : Bk.Term}; made_one(Mg.Knd(u), N, Named(N, k), m, a, X, get_named(N, n, k, 5, has_5(N, no)), get_named(N, n, k, 4, has_4(N, no)))))}
@@ -507,6 +532,8 @@ def def_named(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Ro
   match o:
     case St.DefOk.none{e}:
       St.DefOk.none{e}
+    case St.DefOk.out{kc}:
+      St.DefOk.out{Equal.trans(Bool, Mg.Names.cut(Named(N, k), i), Mg.Names.cut(N, i), True{}, Equal.sym(Bool, Mg.Names.cut(N, i), Mg.Names.cut(Named(N, k), i), cut_named(N, no, k, i)), kc)}
     case St.DefOk.some{y, +t, +b, f, e, j, +T, +v, o, +hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       +n = names_of(N, no)
       +eg = Equal.sym(Mg.Name, Mg.Names.get(Named(N, k), i), Mg.Names.get(N, i), get_named(N, n, k, i, hk))
@@ -550,7 +577,7 @@ def ok_named.go(
   match m tb:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} Fz.Table{+dn1, +fd1, +fn1, ln1, de1}:
       +ed = full_one(S.Def, dn, dn1, defs, fd, fd1)
-      Fz.reads(N, ds, Named(N, k), ds, w, d, rows, heads, mask, weak, n, g, new, left, left, book, bm, defs, defs, same, seen, log, logged, turn, mark, open, ok,
+      Fz.reads(N, ds, Named(N, k), ds, w, d, rows, heads, mask, weak, n, g, new, left, left, book, bm, defs, defs, same, seen, log, logged, turn, mark, open, ok, u => uncut_named(N, no, k, u),
         names_named(N, no, k, nk, so), Fz.room_of(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok),
         dn1, fd1, fn1, (%Equal.sym(Nat, List.length(&2, Mg.Name, Named(N, k)), 1n+List.length(&2, Mg.Name, N), len_named(N, k)) : {Nat.is_le(_, P.Pow(dn1)) == True{} : Bool}; (%ed : {Nat.is_le(1n+List.length(&2, Mg.Name, N), P.Pow(_)) == True{} : Bool}; K.lt.le(List.length(&2, Mg.Name, N), P.Pow(dn), ln))),
         defs_named(P.Pow(dn1), N, no, ds, w, k, defs, de1))

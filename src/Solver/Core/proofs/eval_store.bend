@@ -152,8 +152,8 @@ def touch_based(
   z: {St.Ctx.checks(c) == False{} : Bool} -> None(weak) -> None(weak2)
 ) -> St.Based<c, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, open}}>:
   match p:
-    case St.Based.read{+e, fr, eg, zw, zs, zb}:
-      St.Based.read{e, fr, eg, z(e, zw), zs, zb}
+    case St.Based.read{+e, fr, eg, zw, zs, zb, uc}:
+      St.Based.read{e, fr, eg, z(e, zw), zs, zb, uc}
     case St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}:
       St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}
 

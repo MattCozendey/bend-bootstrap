@@ -1,4 +1,4 @@
-import Solver.scripts.Lean.Types
+import Solver.Sound.Types
 
 -- Red
 -- ===

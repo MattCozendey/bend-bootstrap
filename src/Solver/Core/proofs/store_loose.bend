@@ -235,7 +235,7 @@ def weight_row(
 
 def weigh(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T)) -> Weight<m, t, Mg.Term.loose(T)>:
   match p:
-    case Mg.Is.leaf{f, lo, eq}:
+    case Mg.Is.leaf{f, lo, eq, cu}:
       weight_eq(m, t, T, Mg.Leaf(St.Ctx.N(c), Mg.Knd(t), S.Ref.at(t)), eq, weight_leaf(Mg.Knd(t), m, St.Ctx.N(c), t, {==}, f, lo))
     case Mg.Is.a{mm, a, b, cc, X, f, r, px, eq}:
       weight_row(c, w, m, ok, t, 0n, f, mm, a, b, cc, T, r)

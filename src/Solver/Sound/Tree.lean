@@ -1,4 +1,4 @@
-import Solver.scripts.Lean.Live
+import Solver.Sound.Live
 
 -- Tree
 -- ====
@@ -228,6 +228,7 @@ reds! tree' ["Bool.and", "Quan.live", "Quan.allows", "Guard.next", "Guard.hit", 
 reds! treeA ["Bool.and", "Quan.live", "Quan.allows", "Guard.next", "Guard.hit", "Piece.field", "Next.tag", "Next.rest", "Next.guard", "Guard.bind", "Term.uses", "Term.live", "Term.tree.app", "Term.node", "Tags.at", "Guard.tags"] :=
   each Forms.term fun t => cl "Term.tree" [(Q1, ctor "Term.App" [Var 12, Var 13, t]), (Q2, Var 10), (Q2, Var 11)]
 
+omit [Code B] in
 theorem den_let {l : List (Qt B)} : den l (Let q v f) = den (den l v :: l) f := by
   conv => rhs; rw [den_eq (t := v)]
   rw [den_eq, den_cons, ← env_cons]
