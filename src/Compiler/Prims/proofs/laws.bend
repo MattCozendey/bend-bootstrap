@@ -20,6 +20,7 @@ import ./sum.bend as Sm
 import ./u32.bend as U
 import ./divide.bend as Dv
 import ./byte.bend as By
+import ./count.bend as Cn
 import ./sound.bend as So
 # the fill of the law at_same
 import ./change.bend as Ch
@@ -283,6 +284,15 @@ def Sp.u32_to_nat(ds, t, h, k, hp, q, hq, x):
 
 def Sp.u32_from_nat(ds, t, h, k, hp, q, hq, x):
   give1(ds, k, q, hq, Sp.T.nat(x), Sp.T.u32(U32.from_nat(x)), P.nat(x), U.from_nat(ds, k, G.i2(ds, k, Pm.Prim.u32_from_nat{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_inc{}, So.at.ok(t, ds, h, k, Pm.Prim.u32_from_nat{}, hp), {==}), x))
+
+def Sp.u32_popcount(ds, t, h, k, hp, q, hq, x):
+  give1(ds, k, q, hq, Sp.T.u32(x), Sp.T.nat(U32.popcount(x)), P.u32(x), Cn.popcount(ds, k, So.at.ok(t, ds, h, k, Pm.Prim.u32_popcount{}, hp), x))
+
+def Sp.u32_ctz(ds, t, h, k, hp, q, hq, x):
+  give1(ds, k, q, hq, Sp.T.u32(x), Sp.T.nat(U32.ctz(x)), P.u32(x), Cn.ctz(ds, k, So.at.ok(t, ds, h, k, Pm.Prim.u32_ctz{}, hp), x))
+
+def Sp.u32_log2(ds, t, h, k, hp, q, hq, x):
+  give1(ds, k, q, hq, Sp.T.u32(x), Sp.T.nat(U32.log2(x)), P.u32(x), Cn.log2(ds, k, So.at.ok(t, ds, h, k, Pm.Prim.u32_log2{}, hp), x))
 
 # Bytes
 # -----

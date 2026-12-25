@@ -80,6 +80,12 @@ def prim.mid(p: Nt.Prim, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Prim.mid
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.u32_to_nat{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.u32_count{Nt.Count.ones{}}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.u32_count{Nt.Count.zeros{}}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.u32_count{Nt.Count.log{}}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.u32_from_nat{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.u32_fit{_}:
@@ -171,6 +177,12 @@ def prim.fin(p: Nt.Prim, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, 
     case Nt.Prim.u32_shrn{}:
       ({==}, (Te.t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
     case Nt.Prim.u32_to_nat{}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.u32_count{Nt.Count.ones{}}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.u32_count{Nt.Count.zeros{}}:
+      ({==}, ({==}, ({==}, (0n, {==}))))
+    case Nt.Prim.u32_count{Nt.Count.log{}}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Prim.u32_from_nat{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
@@ -300,6 +312,12 @@ def prim.valid(p: Nt.Prim, h: {Nt.Op.is_valid(Nt.Op.prim{p}) == True{} : Bool}) 
     case Nt.Prim.u32_shrn{}:
       {==}
     case Nt.Prim.u32_to_nat{}:
+      {==}
+    case Nt.Prim.u32_count{Nt.Count.ones{}}:
+      {==}
+    case Nt.Prim.u32_count{Nt.Count.zeros{}}:
+      {==}
+    case Nt.Prim.u32_count{Nt.Count.log{}}:
       {==}
     case Nt.Prim.u32_from_nat{}:
       {==}

@@ -284,6 +284,12 @@ def bytes.op(o: Em.Opcode, -r: Bs()) -> {C.Op.put(C.Op.byte(Lo.Low.op(o)), r) ==
       {==}
     case Em.Opcode.shr{}:
       {==}
+    case Em.Opcode.popcnt{}:
+      {==}
+    case Em.Opcode.ctz{}:
+      {==}
+    case Em.Opcode.clz{}:
+      {==}
     case Em.Opcode.eq{}:
       {==}
     case Em.Opcode.lt{}:

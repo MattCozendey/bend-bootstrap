@@ -7,6 +7,7 @@ import ../../shared/wasm/kit.bend as K
 import ../../shared/wasm/num.bend as N
 import ../../shared/wasm/access.bend as A
 import ../../shared/wasm/limits.bend as L
+import ../../shared/wasm/counts.bend as Ct
 import ../../shared/wasm/divide.bend as Dv
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -271,10 +272,17 @@ def prim.good(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, small: {Sl.
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
     case Nt.Prim.u32_to_nat{} Nt.Number.nat{+a1} _:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
+    case Nt.Prim.u32_count{+c0} Nt.Number.nat{+a1} _:
+      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
     case Nt.Prim.u32_to_nat{} Nt.Number.u32{+a1} _:
       %K.some.inj(Nt.Number, Nt.Number.nat{U32.to_nat(a1)}, z, e) : Ss.T(Number.good(_))
       fits.u32(a1)
+    case Nt.Prim.u32_count{+c0} Nt.Number.u32{+a1} _:
+      %K.some.inj(Nt.Number, Nt.Number.nat{Nt.Count.get(c0, a1)}, z, e) : Ss.T(Number.good(_))
+      Ct.fits(c0, a1)
     case Nt.Prim.u32_to_nat{} Nt.Number.word{+n1, +w1} _:
+      K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
+    case Nt.Prim.u32_count{+c0} Nt.Number.word{+n1, +w1} _:
       K.none.some(Nt.Number, Ss.T(Number.good(z)), z, e)
     case Nt.Prim.u32_from_nat{} Nt.Number.nat{+a1} _:
       %K.some.inj(Nt.Number, Nt.Number.u32{U32.from_nat(a1)}, z, e) : Ss.T(Number.good(_))
@@ -383,6 +391,8 @@ def prim.nat(p: Nt.Prim, x: Nt.Number, y: Nt.Number, +z: Nt.Number, large: Ss.T(
     case Nt.Prim.u32_shrn{} _ _:
       K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
     case Nt.Prim.u32_to_nat{} _ _:
+      K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
+    case Nt.Prim.u32_count{+c0} _ _:
       K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)
     case Nt.Prim.u32_from_nat{} _ _:
       K.ff(Hp.Ex(Nat, i => {z == Nt.Number.nat{i} : Nt.Number}), large)

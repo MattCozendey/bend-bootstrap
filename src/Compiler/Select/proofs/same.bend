@@ -302,6 +302,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.nat_pred{} == Nt.Prim.u32_shrn{} : Nt.Prim}, h)
     case Nt.Prim.nat_pred{} Nt.Prim.u32_to_nat{}:
       K.ff({Nt.Prim.nat_pred{} == Nt.Prim.u32_to_nat{} : Nt.Prim}, h)
+    case Nt.Prim.nat_pred{} Nt.Prim.u32_count{+c0}:
+      K.ff({Nt.Prim.nat_pred{} == Nt.Prim.u32_count{c0} : Nt.Prim}, h)
     case Nt.Prim.nat_pred{} Nt.Prim.u32_from_nat{}:
       K.ff({Nt.Prim.nat_pred{} == Nt.Prim.u32_from_nat{} : Nt.Prim}, h)
     case Nt.Prim.nat_pred{} Nt.Prim.u32_fit{+n2}:
@@ -364,6 +366,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_sub{} == Nt.Prim.u32_shrn{} : Nt.Prim}, h)
     case Nt.Prim.u32_sub{} Nt.Prim.u32_to_nat{}:
       K.ff({Nt.Prim.u32_sub{} == Nt.Prim.u32_to_nat{} : Nt.Prim}, h)
+    case Nt.Prim.u32_sub{} Nt.Prim.u32_count{+c0}:
+      K.ff({Nt.Prim.u32_sub{} == Nt.Prim.u32_count{c0} : Nt.Prim}, h)
     case Nt.Prim.u32_sub{} Nt.Prim.u32_from_nat{}:
       K.ff({Nt.Prim.u32_sub{} == Nt.Prim.u32_from_nat{} : Nt.Prim}, h)
     case Nt.Prim.u32_sub{} Nt.Prim.u32_fit{+n2}:
@@ -436,6 +440,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_shl{} == Nt.Prim.u32_shrn{} : Nt.Prim}, h)
     case Nt.Prim.u32_shl{} Nt.Prim.u32_to_nat{}:
       K.ff({Nt.Prim.u32_shl{} == Nt.Prim.u32_to_nat{} : Nt.Prim}, h)
+    case Nt.Prim.u32_shl{} Nt.Prim.u32_count{+c0}:
+      K.ff({Nt.Prim.u32_shl{} == Nt.Prim.u32_count{c0} : Nt.Prim}, h)
     case Nt.Prim.u32_shl{} Nt.Prim.u32_from_nat{}:
       K.ff({Nt.Prim.u32_shl{} == Nt.Prim.u32_from_nat{} : Nt.Prim}, h)
     case Nt.Prim.u32_shl{} Nt.Prim.u32_fit{+n2}:
@@ -492,6 +498,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_shr{} == Nt.Prim.u32_shrn{} : Nt.Prim}, h)
     case Nt.Prim.u32_shr{} Nt.Prim.u32_to_nat{}:
       K.ff({Nt.Prim.u32_shr{} == Nt.Prim.u32_to_nat{} : Nt.Prim}, h)
+    case Nt.Prim.u32_shr{} Nt.Prim.u32_count{+c0}:
+      K.ff({Nt.Prim.u32_shr{} == Nt.Prim.u32_count{c0} : Nt.Prim}, h)
     case Nt.Prim.u32_shr{} Nt.Prim.u32_from_nat{}:
       K.ff({Nt.Prim.u32_shr{} == Nt.Prim.u32_from_nat{} : Nt.Prim}, h)
     case Nt.Prim.u32_shr{} Nt.Prim.u32_fit{+n2}:
@@ -510,6 +518,8 @@ def prim(a: Nt.Prim, b: Nt.Prim, +h: {Sl.Prim.same(a, b) == True{} : Bool}) -> {
       K.ff({Nt.Prim.u32_shrn{} == q : Nt.Prim}, h)
     case Nt.Prim.u32_to_nat{} +q:
       K.ff({Nt.Prim.u32_to_nat{} == q : Nt.Prim}, h)
+    case Nt.Prim.u32_count{+c0} +q:
+      K.ff({Nt.Prim.u32_count{c0} == q : Nt.Prim}, h)
     case Nt.Prim.u32_from_nat{} +q:
       K.ff({Nt.Prim.u32_from_nat{} == q : Nt.Prim}, h)
     case Nt.Prim.u32_fit{+n1} +q:

@@ -40,6 +40,10 @@ type Opcode is Data:
   Opcode.xor{}
   Opcode.shl{}
   Opcode.shr{}
+  # on 64 bits, of one word: its bits that are 1; the 0 bits below, above them
+  Opcode.popcnt{}
+  Opcode.ctz{}
+  Opcode.clz{}
   # tests, which leave an i32; ge_s: of numbers with a sign
   Opcode.eq{}
   Opcode.lt{}
@@ -684,6 +688,16 @@ def Shift.put(o: Opcode, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
 def Div.put(o: Opcode, k: U32, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
   Put.tee(t, Put.low(I64(1, 0, Put.get(t, Put.wrap(Put.op(Opcode.eqz32{}, Put.op(Opcode.eqz32{}, Put.select(Put.op(o, I64(Hi(k, Flag.data()), 0, Put.or(ps)))))))))))
 
+# ps, and then the number of the bits of a U32 that c counts
+def Count.put(c: Nt.Count, ps: List<&2, Instr>) -> List<&2, Instr>:
+  match c:
+    case Nt.Count.ones{}:
+      I64(Hi(Kind.u32(), Flag.data()), 0, Put.op(Opcode.xor{}, Put.op(Opcode.popcnt{}, I64(Hi(Kind.nat(), Flag.data()), 0, Put.or(ps)))))
+    case Nt.Count.zeros{}:
+      I64(U32.inc(Hi(Kind.u32(), Flag.data())), 0, Put.op(Opcode.xor{}, Put.op(Opcode.ctz{}, I64(Hi(Kind.nat(), Flag.data()), 0, Put.or(ps)))))
+    case Nt.Count.log{}:
+      I64(Hi(Kind.u32(), Flag.data()), 0, Put.op(Opcode.xor{}, I64(0, 1, Put.or(Put.op(Opcode.clz{}, I64(Hi(Kind.nat(), Flag.data()), 63, Put.op(Opcode.xor{}, ps)))))))
+
 def Prim.fin(p: Nt.Prim, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
   match p:
     case Nt.Prim.nat_add{}:
@@ -730,6 +744,8 @@ def Prim.fin(p: Nt.Prim, +t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
       Shift.put(Opcode.shr{}, t, ps)
     case Nt.Prim.u32_to_nat{}:
       Kind.down(1, ps)
+    case Nt.Prim.u32_count{c}:
+      Count.put(c, ps)
     case Nt.Prim.u32_from_nat{}:
       Kind.up(1, ps)
     case Nt.Prim.u32_fit{+n}:

@@ -254,6 +254,12 @@ def Opcode.byte(o: Em.Opcode) -> U32:
       90
     case Em.Opcode.ge_s{}:
       89
+    case Em.Opcode.popcnt{}:
+      123
+    case Em.Opcode.ctz{}:
+      122
+    case Em.Opcode.clz{}:
+      121
     case Em.Opcode.eqz{}:
       80
     case Em.Opcode.add32{}:

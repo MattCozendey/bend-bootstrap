@@ -20,7 +20,8 @@ def all() -> List<&2, Pm.Prim>:
     Pm.Prim.word_add{}, Pm.Prim.word_sub{}, Pm.Prim.word_mul_go{}, Pm.Prim.word_mul{}, Pm.Prim.word_low{}, Pm.Prim.word_pad{},
     Pm.Prim.u32_lit0{}, Pm.Prim.word_shl_out_con{}, Pm.Prim.word_shl_out{}, Pm.Prim.u32_divmod_go_fin{}, Pm.Prim.u32_divmod_go_shl{},
     Pm.Prim.u32_divmod_go_rec{}, Pm.Prim.u32_divmod_go{}, Pm.Prim.u32_div_fin{}, Pm.Prim.u32_div_if{}, Pm.Prim.u32_div{},
-    Pm.Prim.u32_mod_fin{}, Pm.Prim.u32_mod_if{}, Pm.Prim.u32_mod{}, Pm.Prim.nat_divmod_go{}, Pm.Prim.nat_divmod{}]
+    Pm.Prim.u32_mod_fin{}, Pm.Prim.u32_mod_if{}, Pm.Prim.u32_mod{}, Pm.Prim.nat_divmod_go{}, Pm.Prim.nat_divmod{},
+    Pm.Prim.u32_lit1{}, Pm.Prim.u32_lit_5{}, Pm.Prim.u32_lit_3{}, Pm.Prim.u32_lit_f{}, Pm.Prim.u32_lit_01{}, Pm.Prim.bool_to_u32{}, Pm.Prim.u32_log2_go{}, Pm.Prim.u32_popcount{}, Pm.Prim.u32_ctz{}, Pm.Prim.u32_log2{}]
 
 def nth(ps: List<&2, Pm.Prim>, n: Nat) -> Pm.Prim:
   match ps n:
@@ -207,6 +208,26 @@ def id.nth(p: Pm.Prim) -> {nth(all(), Pm.Prim.id(p)) == p : Pm.Prim}:
       {==}
     case Pm.Prim.nat_divmod{}:
       {==}
+    case Pm.Prim.u32_lit1{}:
+      {==}
+    case Pm.Prim.u32_lit_5{}:
+      {==}
+    case Pm.Prim.u32_lit_3{}:
+      {==}
+    case Pm.Prim.u32_lit_f{}:
+      {==}
+    case Pm.Prim.u32_lit_01{}:
+      {==}
+    case Pm.Prim.bool_to_u32{}:
+      {==}
+    case Pm.Prim.u32_log2_go{}:
+      {==}
+    case Pm.Prim.u32_popcount{}:
+      {==}
+    case Pm.Prim.u32_ctz{}:
+      {==}
+    case Pm.Prim.u32_log2{}:
+      {==}
 
 # primitives with the same number are the same
 def id.inj(+p: Pm.Prim, +q: Pm.Prim, h: {Pm.Prim.id(p) == Pm.Prim.id(q) : Nat}) -> {p == q : Pm.Prim}:
@@ -391,3 +412,23 @@ def depth(p: Pm.Prim) -> Nat:
       0n
     case Pm.Prim.nat_divmod{}:
       1n
+    case Pm.Prim.u32_lit1{}:
+      0n
+    case Pm.Prim.u32_lit_5{}:
+      0n
+    case Pm.Prim.u32_lit_3{}:
+      0n
+    case Pm.Prim.u32_lit_f{}:
+      0n
+    case Pm.Prim.u32_lit_01{}:
+      0n
+    case Pm.Prim.bool_to_u32{}:
+      1n
+    case Pm.Prim.u32_log2_go{}:
+      5n
+    case Pm.Prim.u32_popcount{}:
+      8n
+    case Pm.Prim.u32_ctz{}:
+      9n
+    case Pm.Prim.u32_log2{}:
+      6n

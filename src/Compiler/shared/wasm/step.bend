@@ -150,6 +150,13 @@ def eqz32(-fx: Ex.Wasm.Fixed, e: Env, -x: U32, -k: List<&2, Sx.Wasm.Instr>, -st:
 # Between 32 and 64 bits
 # ----------------------
 
+# an operation on one word
+def un(-fx: Ex.Wasm.Fixed, +e: Env, -o: Sx.Wasm.Unop, -x: Word(64n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
+  {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.un{o}), k}, Con{V(x), st}, ls, s)) == At(e, k, Con{V(Ex.Wasm.iunop64(o, x)), st}, ls, s) : R.Cfg}:
+  match e:
+    case Env{+labels, +results, +callers, +cs}:
+      kept(Env{labels, results, callers, cs}, k, Con{V(Ex.Wasm.iunop64(o, x)), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.un{o}), k}, Con{V(x), st}, ls, s)), {==})
+
 def wrap(-fx: Ex.Wasm.Fixed, +e: Env, -x: Word(64n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.wrap{}), k}, Con{V(x), st}, ls, s)) == At(e, k, Con{I(H.lo(x)), st}, ls, s) : R.Cfg}:
   match e:

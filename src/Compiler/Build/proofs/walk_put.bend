@@ -408,6 +408,12 @@ def prim_mid.keep(p: Nt.Prim, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N.Has(p
       h
     case Nt.Prim.u32_to_nat{}:
       h
+    case Nt.Prim.u32_count{Nt.Count.ones{}}:
+      h
+    case Nt.Prim.u32_count{Nt.Count.zeros{}}:
+      h
+    case Nt.Prim.u32_count{Nt.Count.log{}}:
+      h
     case Nt.Prim.u32_from_nat{}:
       h
     case Nt.Prim.u32_fit{_}:
@@ -466,6 +472,12 @@ def prim_fin.keep(p: Nt.Prim, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h
     case Nt.Prim.u32_shrn{}:
       h
     case Nt.Prim.u32_to_nat{}:
+      h
+    case Nt.Prim.u32_count{Nt.Count.ones{}}:
+      h
+    case Nt.Prim.u32_count{Nt.Count.zeros{}}:
+      h
+    case Nt.Prim.u32_count{Nt.Count.log{}}:
       h
     case Nt.Prim.u32_from_nat{}:
       h
@@ -770,6 +782,8 @@ def exp.keep(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: N.Name(), h: N
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_shr{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_shr{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_to_nat{}}, +x, +y}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_to_nat{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
+    case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_count{+c0}}, +x, +y}:
+      exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_count{c0}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_count{c0}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_from_nat{}}, +x, +y}:
       exp.keep(x, at, Op.after(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, y, at, ps), s, k, op.after(Nt.Op.prim{Nt.Prim.u32_from_nat{}}, y, at, ps, s, k, h, +qs => q => exp.keep(y, at, qs, s, k, q)))
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_fit{+q8}}, +x, +y}:

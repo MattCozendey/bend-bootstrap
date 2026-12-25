@@ -322,6 +322,12 @@ def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
       Arith.pair(Nt.Num.u32{}, Does.max{})
     case Pm.Prim.u32_to_nat{}:
       Arith.one(Nt.Num.u32{}, Nt.Prim.u32_to_nat{})
+    case Pm.Prim.u32_popcount{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_count{Nt.Count.ones{}})
+    case Pm.Prim.u32_ctz{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_count{Nt.Count.zeros{}})
+    case Pm.Prim.u32_log2{}:
+      Arith.one(Nt.Num.u32{}, Nt.Prim.u32_count{Nt.Count.log{}})
     case Pm.Prim.u32_from_nat{}:
       Arith.one(Nt.Num.nat{}, Nt.Prim.u32_from_nat{})
     case Pm.Prim.byte_is_eq{}:

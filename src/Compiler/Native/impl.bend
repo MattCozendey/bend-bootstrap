@@ -32,6 +32,13 @@ type Number is Data:
   Number.u32{x: U32}
   Number.word{n: Nat, w: Word(n)}
 
+# what is counted in a U32: its bits that are 1; the 0 bits below them, 32 at 0; the
+# bits below the highest one, 0 at 0
+type Count is Data:
+  Count.ones{}
+  Count.zeros{}
+  Count.log{}
+
 # an operation on one number or two
 type Prim is Data:
   Prim.nat_add{}
@@ -59,6 +66,8 @@ type Prim is Data:
   Prim.u32_shln{}
   Prim.u32_shrn{}
   Prim.u32_to_nat{}
+  # how many bits of a U32 are so
+  Prim.u32_count{c: Count}
   Prim.u32_from_nat{}
   # the low n <= 32 bits of a U32; the U32 of n bits
   Prim.u32_fit{n: Nat}
@@ -696,6 +705,8 @@ def Prim.num(p: Prim) -> Num:
       Num.nat{}
     case Prim.u32_to_nat{}:
       Num.nat{}
+    case Prim.u32_count{_}:
+      Num.nat{}
     case Prim.word_nat{_}:
       Num.nat{}
     case Prim.u32_fit{n}:
@@ -724,6 +735,15 @@ def Number.if(ok: Bool, x: Number) -> Maybe<&2, Number>:
       Some{x}
     case False{}:
       None{}
+
+def Count.get(c: Count, a: U32) -> Nat:
+  match c:
+    case Count.ones{}:
+      U32.popcount(a)
+    case Count.zeros{}:
+      U32.ctz(a)
+    case Count.log{}:
+      U32.log2(a)
 
 def Prim.run(p: Prim, x: Number, y: Number) -> Maybe<&2, Number>:
   match p x y:
@@ -771,6 +791,8 @@ def Prim.run(p: Prim, x: Number, y: Number) -> Maybe<&2, Number>:
       Some{Number.u32{U32.shrn(a, n)}}
     case Prim.u32_to_nat{} Number.u32{a} _:
       Some{Number.nat{U32.to_nat(a)}}
+    case Prim.u32_count{c} Number.u32{a} _:
+      Some{Number.nat{Count.get(c, a)}}
     case Prim.u32_from_nat{} Number.nat{a} _:
       Some{Number.u32{U32.from_nat(a)}}
     case Prim.u32_fit{+m} Number.u32{U32{w}} _:
