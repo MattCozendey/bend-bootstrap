@@ -107,7 +107,7 @@ def ask_more(a: V.Ask, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad:
 
 def same_say(c: V.Compiled, +q: S.Question, +room: Bool, +room2: Bool) -> Y.More<V.Say.of(c, q, room), V.Say.of(c, q, room2)>:
   match c:
-    case V.Compiled{+i, +names, +bad, +whole, +t, +more, +turns}:
+    case V.Compiled{+i, +names, +bad, +whole, +over, +t, +more, +turns}:
       ask_more(V.Question.ask(q, names), t, i, names, bad, whole, more, turns, room, room2)
 
 def same(-i: S.Instance, +c: V.Compiled, +fuel: U32, r: Sp.Represents(c, i)) -> Rw.Went<i, c, fuel, c, fuel>:

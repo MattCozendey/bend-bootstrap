@@ -49,7 +49,7 @@ def First(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
 # without fuel the core does nothing
 def idle(c: V.Compiled, +q: S.Question) -> {V.Compiled.work(c, 0, [q], False{}) == V.Paid{c, 0} : V.Paid}:
   match c:
-    case V.Compiled{i, names, bad, whole, V.Tried{w, x, ps, fs, runs, gs}, more, turns}:
+    case V.Compiled{i, names, bad, whole, over, V.Tried{w, x, ps, fs, runs, gs}, more, turns}:
       {==}
 
 def First.Of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, x: P.Solved(X), -Q: V.Page -> Type) -> Type:

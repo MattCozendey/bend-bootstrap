@@ -13,6 +13,7 @@ import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../write.bend as W
 import ../solver.bend as V
+import ../shelf.bend as Sh
 import ./write.bend as Wp
 
 # What the core says of a part
@@ -99,9 +100,9 @@ def marks(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> {Y.Marks.
     case Con{+j, +rest}:
       marks_put(Sd.Name.is_eq(j, k), j, k, V.Marks.of(rest), Th.Names.has(rest, k), marks(rest, k), {==})
 
-def part_keep(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> {V.Defs.part(ds, V.Marks.of(ks)) == D.Defs.keep(ds, ks) : List<&2, Bk.Def>}:
+def part_keep(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> {Sh.Defs.part(ds, V.Marks.of(ks)) == D.Defs.keep(ds, ks) : List<&2, Bk.Def>}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, T, v, o}, +rest}:
-      keep_if(Y.Marks.has(k, V.Marks.of(ks)), Th.Names.has(ks, k), Bk.Def{k, T, v, o}, V.Defs.part(rest, V.Marks.of(ks)), D.Defs.keep(rest, ks), marks(ks, k), part_keep(rest, ks))
+      keep_if(Y.Marks.has(k, V.Marks.of(ks)), Th.Names.has(ks, k), Bk.Def{k, T, v, o}, Sh.Defs.part(rest, V.Marks.of(ks)), D.Defs.keep(rest, ks), marks(ks, k), part_keep(rest, ks))

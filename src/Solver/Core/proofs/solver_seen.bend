@@ -113,5 +113,5 @@ def one_same(any: Bool, m: Nat, +q: S.Question, +t: V.Tried, +i: S.Instance, +na
 # the page of one question looks at it only
 def seen_same(c: V.Compiled, +m: Nat, +q: S.Question, +room: Bool) -> {V.Say.of(V.Compiled.glance(c, m, [q]), q, room) == V.Say.of(c, q, room) : V.Say}:
   match c:
-    case V.Compiled{+i, +names, +bad, +whole, +t, +more, +turns}:
+    case V.Compiled{+i, +names, +bad, +whole, +over, +t, +more, +turns}:
       one_same(V.Fails.any(V.Tried.fails(t)), m, q, t, i, names, bad, whole, more, turns, room)

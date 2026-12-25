@@ -14,6 +14,7 @@ import ./solver_laws.bend as Sl
 import ./solver.bend as V
 import ./rest.bend as Y
 import ./shelf.bend as Sh
+import ./ones.bend as O
 import ./proposal.bend as Pr
 import ./turns.bend as T
 import ./search.bend as F
@@ -134,6 +135,45 @@ def KnownsIn(-ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +i: Nat, 
     case Con{Bk.Def{k, _, _, _}, more}:
       And<Known.if(Th.Names.has(ks, k), ds, i), KnownsIn(ds, ks, 1n+i, more)>
 
+def Small.put(b: Maybe<&2, Bool>, +k: List<&2, Word(8n)>, T: Bk.Term, v: Bk.Term, o: Bool, rest: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match b:
+    case None{}:
+      rest
+    case Some{True{}}:
+      Con{Bk.Def{k, T, v, o}, rest}
+    case Some{False{}}:
+      Con{Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, rest}
+
+# The small book of ds that s says: the defs of its names, in the order of ds, each with its body or with a head
+def Small.defs(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, T, v, o}, rest}:
+      Small.put(Nm.Trie.get(Bool, k, s), k, T, v, o, Small.defs(rest, s))
+
+# The core said 1 of the def k in the book bs. All that it rests on there are the defs of the names ks, and these are the
+# small book of ds that s says, but that more of them can be heads and that the flags can differ. ds has one def k
+type Stood<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -s: Nm.Trie<Bool>> is Data:
+  Stood{
+    bs: List<&2, Bk.Def>, j: Nat, ks: List<&2, List<&2, Word(8n)>>, f: L.Found<bs, j>, at: Def.At<bs, j, k>, hk: {Th.Names.has(ks, k) == True{} : Bool},
+    small: Hd.Heads(D.Defs.keep(bs, ks), Small.defs(ds, s)), closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool},
+    once: {Old.Defs.count(ds, k) == 1n : Nat}}
+
+def One.Ok(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, o: Maybe<&2, O.One>) -> Data:
+  match o:
+    case Some{O.One{s, True{}}}:
+      Stood<ds, k, s>
+    case _:
+      Unit
+
+def Ones.Ok(-ds: List<&2, Bk.Def>, ones: Nm.Trie<O.One>) -> Data:
+  match ones:
+    case Nm.Trie.empty{}:
+      Unit
+    case Nm.Trie.node{_, k, o, lo, hi}:
+      And<One.Ok(ds, k, o), And<Ones.Ok(ds, lo), Ones.Ok(ds, hi)>>
+
 # the term names the def k
 def Term.names_it(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
   match t:
@@ -230,13 +270,13 @@ def Job.over(+asked: List<&2, List<&2, Word(8n)>>, old: V.Part, step: Nat, i: S.
   V.Job.with(asked, old, step, p, V.Part.book(p, x), Sl.Instance.open(i))
 
 # The job is the one for the names that it was asked for. What it does not ask for is some of its defs, and each one was
-# known when the job was made
+# known when the job was made. A run with larger sizes asks for all
 def Job.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, j: V.Job) -> Data:
   match j:
     case V.Job{+asked, +p, +old, +step, choices, fit}:
       And<
         {V.Job{asked, p, old, step, choices, fit} == Job.over(asked, old, step, i, x) : V.Job},
-        And<Part.Marked(old), And<{Th.Names.within(Part.ks(old), Part.ks(p)) == True{} : Bool}, KnownsIn(D.Instance.fill(i, world), Part.ks(old), 0n, D.Instance.fill(i, world))>>>
+        And<And<Part.Marked(old), {Bool.or(Nat.is_eq(step, 0n), V.Part.is_empty(old)) == True{} : Bool}>, And<{Th.Names.within(Part.ks(old), Part.ks(p)) == True{} : Bool}, KnownsIn(D.Instance.fill(i, world), Part.ks(old), 0n, D.Instance.fill(i, world))>>>
 
 # the failure is what the core said of all that the names of the job rest on
 def Failed.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, f: V.Failed) -> Data:
@@ -259,18 +299,18 @@ def Glance.Ok(+i: S.Instance, +x: Sh.Shelf, +fails: List<&2, V.Failed>, g: V.Gla
     case V.Glance{+ks, clear, hints}:
       And<
         {V.Fails.told(fails, ks, V.Names.part(ks, x), Sl.Instance.open(i)) == True{} : Bool},
-        {V.Glance{ks, clear, hints} == V.Glance.of(V.Tried{Nil{}, x, Nil{}, fails, Nil{}, Nm.Trie.empty{}}, Sl.Instance.open(i), Names.marked(i), V.Hints.bad(Old.Instance.book(i), Names.marked(i)), ks) : V.Glance}>
+        {V.Glance{ks, clear, hints} == V.Glance.of(V.Tried{Nil{}, x, Nil{}, Nm.Trie.empty{}, fails, Nil{}, Nm.Trie.empty{}}, Sl.Instance.open(i), Names.marked(i), V.Hints.bad(Old.Instance.book(i), Names.marked(i)), ks) : V.Glance}>
 
-type Tried.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: List<&2, V.Part>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>> is Data:
+type Tried.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>> is Data:
   Tried.Of{
     en: {List.length(&2, Bk.Term, world) == List.length(&2, List<&2, Word(8n)>, Sl.Instance.open(i)) : Nat}, ex: Shelf.For<x, D.Instance.fill(i, world)>,
-    ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, world, x, f)),
+    ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), os: Ones.Ok(D.Instance.fill(i, world), ones), fs: Every(V.Failed, fails, f => Failed.Ok(i, world, x, f)),
     rs: Every(V.Run, runs, r => Run.Ok(i, world, x, r)), gs: Trie.Every(V.Glance, glances, g => Glance.Ok(i, x, fails, g))}
 
 def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
   match t:
-    case V.Tried{world, x, parts, fails, runs, glances}:
-      Tried.Of<i, world, x, parts, fails, runs, glances>
+    case V.Tried{world, x, parts, ones, fails, runs, glances}:
+      Tried.Of<i, world, x, parts, ones, fails, runs, glances>
 
 # The search
 # ----------
@@ -307,7 +347,7 @@ type Partial.Of<-i: S.Instance, -ks: List<&2, List<&2, Word(8n)>>, -h: Sl.Hint> 
     all: List<&2, Sl.Choice>, new: List<&2, Sh.New>,
     fa: {Th.Names.within(Sh.Choices.names(all), Sl.Instance.open(i)) == True{} : Bool},
     fg: {T.Goals.fit(News.defs(new), Names.marked(i)) == True{} : Bool}, eh: {h == T.Partial.of(i, all, new) : Sl.Hint},
-    whole: Whole<T.Trial.with(all, new, Sl.Instance.open(i), V.Tried{V.World.given(Sl.Instance.open(i), Old.Instance.book(i)), x, Nil{}, Nil{}, Nil{}, Nm.Trie.empty{}}, ks, 0n)>}
+    whole: Whole<T.Trial.with(all, new, Sl.Instance.open(i), V.Tried{V.World.given(Sl.Instance.open(i), Old.Instance.book(i)), x, Nil{}, Nm.Trie.empty{}, Nil{}, Nil{}, Nm.Trie.empty{}}, ks, 0n)>}
 
 def Best.Ok(+i: S.Instance, +ks: List<&2, List<&2, Word(8n)>>, b: V.Best) -> Data:
   match b:
