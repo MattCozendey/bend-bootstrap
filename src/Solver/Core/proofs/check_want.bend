@@ -140,17 +140,17 @@ def said_from(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: S
 def has_no(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -D: Data) -> St.Said<c, w, m, (St.st(m), False{}), D>:
   St.Said{w, m, False{}, {==}, ok, Sl.later_refl(w, m), St.If.no{{==}}}
 
-def has_enum(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, +k: U32, -R: Bk.Term, p: Enumed<c, w, t, R>) -> St.Said<c, w, m, S.Labels.has(St.st(m), t, k), Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>>:
+def has_enum(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, +hx: {S.Ref.is(t, S.K.ENU()) == True{} : Bool}, +k: U32, -R: Bk.Term, p: Enumed<c, w, t, R>) -> St.Said<c, w, m, S.Labels.has(St.st(m), t, k), Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>>:
   match p:
     case Enumed{+ks, pt, eR}:
       said_from(c, w, m, w, m, Sl.later_refl(w, m), S.Labels.has(St.st(m), t, k), {R == Bk.Term.Enu{ks} : Bk.Term}, St.May.yes{eR}, {Th.Names.has(ks, Mg.Names.get(St.Ctx.N(c), k)) == True{} : Bool},
-        Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>, a => h => Labeled{ks, MF.Run.refl{a}, h}, Sl.labels_has(c, w, m, ok, t, k, ks, pt))
+        Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>, a => h => Labeled{ks, MF.Run.refl{a}, h}, Sl.labels_has(c, w, m, ok, t, k, ks, pt, hx))
 
-def has_if(b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, eb: {S.Ref.is(t, 20) == b : Bool}, +k: U32, -e: List<&2, U32>, -R: Bk.Term, p: B.Valued<c, w, t, e, R>) ->
+def has_if(b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, +eb: {S.Ref.is(t, 20) == b : Bool}, +k: U32, -e: List<&2, U32>, -R: Bk.Term, p: B.Valued<c, w, t, e, R>) ->
   St.Said<c, w, m, Ch.Has.enum(b, St.st(m), t, k), Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>>:
   match b:
     case True{}:
-      has_enum(c, w, m, ok, t, k, R, enum_of(c, w, t, e, R, eb, p))
+      has_enum(c, w, m, ok, t, eb, k, R, enum_of(c, w, t, e, R, eb, p))
     case False{}:
       has_no(c, w, m, ok, Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>)
 
