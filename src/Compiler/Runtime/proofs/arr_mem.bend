@@ -177,7 +177,7 @@ def blk.out(x: A.Blk, +ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +b: Nat, fine: A
       (is.out(ps, ws, b, hi, b, Nt.Wd.num{1n}, K.le.refl(b), L.lin([b, n], L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, [], Unit{}, {==}), out, i),
         (is.out(ps, ws, b, hi, 1n+b, Nt.Wd.num{3n+n}, L.lin([b], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, [], Unit{}, {==}), L.lin([b, n], L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, [], Unit{}, {==}), out, j),
           (is.out(ps, ws, b, hi, 2n+b, Nt.Wd.num{A.Ents.end(vs, b)}, L.lin([b], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, [], Unit{}, {==}), L.lin([b, n], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, [], Unit{}, {==}), out, s),
-            ents.out(vs, ps, ws, b, hi, b, L.lin([b], L.V{0n}, L.P{L.C{3n}, L.V{0n}}, [], Unit{}, {==}), fine, out, l))))
+            ents.out(vs, ps, ws, b, hi, b, L.lin([b], L.V{0n}, L.P{L.C{3n}, L.V{0n}}, [], Unit{}, {==}), L.fst(Sp.Le(A.Ents.end(vs, b), 3n+Nat.add(n, b)), A.Ents.fine(vs), fine), out, l))))
 
 # Directories that stay
 # ---------------------

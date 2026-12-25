@@ -107,7 +107,7 @@ def blk.logs(x: A.Blk, +b: Nat, fine: A.Blk.fine(x, b)) -> Sp.Le(A.Blk.logs(x), 
     case A.Gap{+n}:
       K.le.of_zero(2n+n)
     case A.Log{+n, +vs}:
-      L.lin([A.Ents.len(vs), A.Ents.end(vs, b), n, b], L.V{0n}, L.P{L.C{3n}, L.V{2n}}, [L.F{L.P{L.V{0n}, L.P{L.C{3n}, L.V{3n}}}, L.V{1n}}, L.F{L.V{1n}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}], (ents.len(vs, b), (fine, Unit{})), {==})
+      L.lin([A.Ents.len(vs), A.Ents.end(vs, b), n, b], L.V{0n}, L.P{L.C{3n}, L.V{2n}}, [L.F{L.P{L.V{0n}, L.P{L.C{3n}, L.V{3n}}}, L.V{1n}}, L.F{L.V{1n}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}], (ents.len(vs, b), (L.fst(Sp.Le(A.Ents.end(vs, b), 3n+Nat.add(n, b)), A.Ents.fine(vs), fine), Unit{})), {==})
 
 def dir.ents(ds: List<&2, A.Blk>, -ws: List<&2, Nt.Wd>, in: A.Dir.in(ds, ws)) -> Sp.Le(Nat.add(A.Dir.ents(ds), 8n), A.Dir.end(ds)):
   match ds in:

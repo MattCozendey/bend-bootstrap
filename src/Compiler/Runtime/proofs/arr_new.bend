@@ -202,7 +202,7 @@ def New.tree(+t: A.Sh, +j: Nat, +w: List<&2, Nt.Wd>) -> Sp.Tree:
 
 def new.last(+q: Nat, +t: A.Sh, +b0: Nat, +j: Nat, +w: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: New.found(fs), +o: Nt.Res, +ra: Nt.Res, +deep: Sp.Le(j, Nt.Flat.depth()), +sh: A.Sh.fine(t), +sc: A.Row.is(A.Sh.r(t), w), +b: Nat, +room: Ac.Copy.room(t, j, ds, max, b, s),
   h: Af.Ended(A.Sh.r(t), s, Nt.State.flat(s), At.Els.all(Nt.Flat.size(j), w), 3n+b, ra),
-  g: @+u: Nt.State -> @+x: Nt.Res -> {ra == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res} -> {Ase.Seal.run(2n+q, b, Nt.Flat.size(j), t, b0, u, fs) == x : Nt.Res} -> {o == x : Nt.Res}) -> Ad2.Gives(ds, max, s, o, j, New.tree(t, j, w)):
+  g: @+u: Nt.State -> @+x: Nt.Res -> {ra == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res} -> {Ase.Seal.run(2n+q, b, Nt.Flat.size(j), t, b0, u, fs) == x : Nt.Res} -> {o == x : Nt.Res}) -> Ad2.Born(ds, max, s, o, j, New.tree(t, j, w)):
   (+flat, (+c, (+place, +hi))) = room
   (+u, (+e, fd)) = h
   +r = A.Sh.r(t)
@@ -217,7 +217,7 @@ def new.last(+q: Nat, +t: A.Sh, +b0: Nat, +j: Nat, +w: List<&2, Nt.Wd>, +ds: Lis
 
 def new.some(+q: Nat, +t: A.Sh, +b0: Nat, +j: Nat, +v: Nt.Wd, +w: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: New.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +deep: Sp.Le(j, Nt.Flat.depth()), +sh: A.Sh.fine(t), +sc: A.Row.is(A.Sh.r(t), w), +val: Aw.Val(s, v, w),
   +es: {Ash.Shape.run(2n+q, v, s, fs) == Nt.Res.ret{A.Sh.wd(t, b0), s} : Nt.Res}, +flat: A.Flat.is(Nt.State.flat(u), ds, max), +b: Nat, +place: Af.Place(ds, Nt.Flat.ws(Nt.State.flat(u)), Ase.Size(t, Nt.Flat.size(j)), b), +hi: Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(j)), b), A.Flat.end(Nt.State.flat(u))), +steps: Sp.Le(Ac.Steps(max), 3n+q),
-  +room: {Arg.Room.run(2n+q, Ase.Size(t, Nt.Flat.size(j)), s, fs) == Nt.Res.ret{Nt.Wd.num{b}, u} : Nt.Res}, +mv: As.Moves(s, u)) -> Ad2.Gives(ds, max, s, New.run(3n+q, j, v, s, fs), j, New.tree(t, j, w)):
+  +room: {Arg.Room.run(2n+q, Ase.Size(t, Nt.Flat.size(j)), s, fs) == Nt.Res.ret{Nt.Wd.num{b}, u} : Nt.Res}, +mv: As.Moves(s, u)) -> Ad2.Born(ds, max, s, New.run(3n+q, j, v, s, fs), j, New.tree(t, j, w)):
   +n = Nt.Flat.size(j)
   +r = A.Sh.r(t)
   +f = Nt.State.flat(u)
@@ -258,7 +258,7 @@ def new.end(+q: Nat, +t: A.Sh, +b0: Nat, +j: Nat, +v: Nt.Wd, +w: List<&2, Nt.Wd>
     case Tuple{+x, Tuple{+u, Tuple{ra, Tuple{+mv, Tuple{is0, Inr{Tuple{+b, Tuple{e, Tuple{place, le}}}}}}}}}:
       +z = Ase.Size(t, Nt.Flat.size(j))
       +r1 = {(%e : {Arg.Room.run(2n+q, z, s, fs) == Nt.Res.ret{_, u} : Nt.Res}; ra) : {Arg.Room.run(2n+q, z, s, fs) == Nt.Res.ret{Nt.Wd.num{b}, u} : Nt.Res}}
-      Inr{new.some(q, t, b0, j, v, w, ds, max, s, u, fs, found, hm, deep, sh, sc, val, es, is0, b, place, le, steps, r1, mv)}
+      Inr{Ad2.born.gives(ds, max, s, New.run(3n+q, j, v, s, fs), j, New.tree(t, j, w), new.some(q, t, b0, j, v, w, ds, max, s, u, fs, found, hm, deep, sh, sc, val, es, is0, b, place, le, steps, r1, mv))}
 
 # what a run makes with the element x: 2^k of it, or z with it in place of the element i
 type Act is Data:
