@@ -3,6 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../../Solver/Core/impl.bend as So
+import ../../Solver/Core/laws.bend as La
 import ../Names/impl.bend as Nm
 
 # Facts
@@ -445,24 +446,13 @@ def Command.sizes(k: U32, +e: U32) -> List<&2, Word(8n)>:
   Con{Sd.Byte.from_u32(73),
     So.Bytes.four(rows, So.Bytes.four(U32.sub(rows, 2), So.Bytes.four(U32.sub(U32.max(e, 14), 4), So.Bytes.four(U32.sub(U32.max(e, 14), 2), Nil{}))))}
 
-def Command.ask(count: U32) -> List<&2, Word(8n)>:
-  Con{Sd.Byte.from_u32(67), So.Bytes.four(0, So.Bytes.four(count, Nil{}))}
+# the commands that give the solver the book with the bytes bs
+def Commands.book(k: U32, +bs: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
+  [Command.sizes(k, U32.from_nat(U32.log2(U32.from_nat(List.length(&2, Word(8n), bs))))), Con{Sd.Byte.from_u32(66), bs}]
 
-def Reply.core(r: So.Reply) -> So.Core:
-  match r:
-    case So.Reply{_, c}:
-      c
-
-def Reply.bytes(r: So.Reply) -> List<&2, Word(8n)>:
-  match r:
-    case So.Reply{bs, _}:
-      bs
-
-# what the solver says of the book with the bytes bs, which has count defs
-def Book.ask(k: U32, +bs: List<&2, Word(8n)>, count: U32) -> List<&2, Word(8n)>:
-  Reply.bytes(So.Core.run(Command.ask(count),
-    Reply.core(So.Core.run(Con{Sd.Byte.from_u32(66), bs},
-      Reply.core(So.Core.run(Command.sizes(k, U32.from_nat(U32.log2(U32.from_nat(List.length(&2, Word(8n), bs))))), So.Core.first()))))))
+# what the solver says of that book, which has count defs: in the words of its laws
+def Book.ask(k: U32, bs: List<&2, Word(8n)>, count: U32) -> List<&2, Word(8n)>:
+  La.Reply.bytes(So.Core.run(La.Command.ask(0, count), La.Core.after(Commands.book(k, bs), So.Core.first())))
 
 # whether bs begins with n bytes 1: each one says that the solver found a def
 def Marks.are_found(n: Nat, bs: List<&2, Word(8n)>) -> Bool:
@@ -477,7 +467,8 @@ def Marks.are_found(n: Nat, bs: List<&2, Word(8n)>) -> Bool:
 # whether the solver finds each def of the book ds
 def Defs.are_found(k: U32, +ds: List<&2, Bk.Def>) -> Bool:
   +n = List.length(&2, Bk.Def, ds)
-  Bool.and(Nat.is_lt(n, U32.to_nat(16777216)),
+  # the question has the count as a U32
+  Bool.and(Nat.is_eq(U32.to_nat(U32.from_nat(n)), n),
     Marks.are_found(n, List.drop(&2, Word(8n), Book.ask(k, Book.write(ds), U32.from_nat(n)), 12n)))
 
 # Facts
