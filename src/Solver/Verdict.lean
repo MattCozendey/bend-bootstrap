@@ -1,12 +1,12 @@
-import Solver.scripts.Lean.Claim
-import Solver.scripts.Lean.Places
+import Solver.Claim
+import Solver.Generated.Places
 
 -- Verdict
 -- =======
 --
--- missing B S: what found_def and found_book (../Laws.lean) ask of the book B of src/main.bend, about the
+-- missing B S: what found_def and found_book (Laws.lean) ask of the book B of src/main.bend, about the
 -- solver's own book S (pruned), and that B lacks. And the two laws, for this missing and the proposed protocol
--- (Protocol.lean): each says nothing until missing is [] on the real books, which a run shows (Missing.lean).
+-- (Protocol.lean): each says nothing until missing is [] on the real books, which a run shows (scripts/Missing.lean).
 --
 -- B asks for three things under the names of main.bend's book: the solver's defs, as S has them; the theory's
 -- and the reader's defs, that the law's type uses; and a proof of that law about the solver's main.
@@ -95,18 +95,23 @@ def lacks (B : Book) (ds : List Def) : List String :=
 def lawName : String := "Solver_2f_Core_2f_proofs_2f_main_3a_run__is__right"
 def lawType : Term := App Q1 (Ref (theorySwap "Law.Run")) (Lam Q2 (App Q2 (Ref solverMain) (Var 0)))
 
-def missing (B S : Book) : List String :=
+-- of the theory, of the reader and of the law
+def missingLaw (B : Book) : List String :=
+  moves theorySwap ++ (lacks B ((theoryVersion ++ reader).map (Rename.defn theorySwap)) ++
+  (match B.get lawName with
+    | some d => if d.T == lawType then [] else [lawName ++ ", of the type of Law.Run"]
+    | none => [lawName]))
+
+-- of the solver's book S
+def missingSolver (B S : Book) : List String :=
   let names := namesOf S
-  moves theorySwap ++ (moves (solverSwap names) ++
-  (lacks B (S.defs.map (Rename.defn (solverSwap names))) ++
-  (lacks B ((theoryVersion ++ reader).map (Rename.defn theorySwap)) ++
+  moves (solverSwap names) ++ (lacks B (S.defs.map (Rename.defn (solverSwap names))) ++
   ((match S.get "main" with
     | some ⟨_, _, Lam Q2 _, _⟩ => []
     | _ => ["main(+i) of the solver's book"]) ++
-  ((if solverSwap names "main" == solverMain then [] else ["the solver's main is not at " ++ solverMain]) ++
-  (match B.get lawName with
-    | some d => if d.T == lawType then [] else [lawName ++ ", of the type of Law.Run"]
-    | none => [lawName]))))))
+  (if solverSwap names "main" == solverMain then [] else ["the solver's main is not at " ++ solverMain])))
+
+def missing (B S : Book) : List String := missingSolver B S ++ missingLaw B
 
 -- Facts
 -- -----
@@ -192,8 +197,8 @@ theorem runs_q2 (cl : Book.Closed B) (hk : Book.get B m = some d) (hd : d.v = La
 theorem shown (wt : Book.WellTyped B) (lv : Book.Live B) (h : missing B S = [])
     (g : _root_.Gives S (protocol.ask bk holes goals) (protocol.found bodies) k) :
     (goals = [] → Shown (Sound.bookT (fill bk holes bodies).defs)) ∧ ∀ g ∈ goals, Shown (Solver.provenOf (fill bk holes bodies).defs g) := by
-  simp only [missing, List.append_eq_nil_iff] at h
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
+  simp only [missing, missingSolver, missingLaw, List.append_eq_nil_iff] at h
+  obtain ⟨⟨h2, h3, h5, h6⟩, h1, h4, h7⟩ := h
   have k1 : Rename.Ok theorySwap := swap_ok h1
   have k2 : Rename.Ok (solverSwap (namesOf S)) := swap_ok h2
   have h3 := lacks_nil h3
@@ -246,8 +251,5 @@ theorem found_book : found_book_statement protocol missing :=
 
 theorem found_def : found_def_statement protocol missing :=
   found_def_of fun _ _ ⟨wt, lv⟩ h _ _ _ _ _ g => (shown wt lv h g).2
-
-#print axioms found_book
-#print axioms found_def
 
 end Supersolver

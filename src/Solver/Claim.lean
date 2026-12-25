@@ -1,5 +1,5 @@
-import Solver.scripts.Lean.Renamed
-import Solver.scripts.Lean.Fill
+import Solver.Renamed
+import Solver.Fill
 
 -- Claim
 -- =====
@@ -146,7 +146,5 @@ theorem claim_sound [Code B] (hr : Contains B reader) (hk : Book.get B l = some 
       obtain ⟨w, hw⟩ := goals_val nm (ds := fs) (gs := j :: gs) ⟨v, h.to (found.Con (mk B (defsF nm fs)) (mk B (nameF nm j)) (mk B (namesF nm gs)))⟩ g hg
       refine ⟨w, hw.to ?_⟩
       rw [ef, eg hg]; rfl
-
-#print axioms claim_sound
 
 end Sound
