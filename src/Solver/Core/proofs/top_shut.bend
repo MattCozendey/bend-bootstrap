@@ -117,6 +117,23 @@ def any_text(-bad: Bool, -c: C.Core, k: As.Any<True{}, bad, c>, -bs: List<&2, Wo
       %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e) : Shut<La.Reply.core(C.Core.text(_, bs))>
       Shut{Da.RD{m, n, Nil{}, order, count, True{}}, us, room, known, 0, 0, 0, Ov.Over.bad{m, n, Nil{}, order, count, {==}}, {==}}
 
+type Unbad<-c: C.Core> is Data:
+  Unbad{bad: Bool, k: As.Any<True{}, bad, c>}
+
+def good_any(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Unbad<c>:
+  match k:
+    case Co.Checking{w, m, us, order, n, count, +bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
+      Unbad{bad, As.Any{m, n, Nil{}, order, count, us, room, known, steps, most, reads, e}}
+
+# a book that is being checked takes no more
+def unbad_text(-c: C.Core, k: Unbad<c>, -bs: List<&2, Word(8n)>) -> Shut<La.Reply.core(C.Core.text(c, bs))>:
+  match k:
+    case Unbad{bad, k}:
+      any_text(bad, c, k, bs)
+
+def good_text(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>, -bs: List<&2, Word(8n)>) -> Shut<La.Reply.core(C.Core.text(c, bs))>:
+  unbad_text(c, good_any(x, c, k), bs)
+
 def dull_shut(-c: C.Core, k: As.Any<False{}, True{}, c>) -> Shut<c>:
   match k:
     case As.Any{+m, +n, +st, +order, +count, us, room, known, steps, most, reads, e}:
@@ -204,9 +221,9 @@ def any_freeze(-bad: Bool, -c: C.Core, k: As.Any<True{}, bad, c>) -> As.Any<True
 
 def good_freeze(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Co.Checking<x, C.Core.freeze(c)>:
   match k:
-    case Co.Checking{w, m, us, order, ns, count, bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
-      %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), ns, Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e) : Co.Checking<x, C.Core.freeze(_)>
-      Co.Checking{w, m, us, order, ns, count, bad, room, known, 0, 0, 0, {==}, fx, ok, fu, ec, nb, er}
+    case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
+      %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e) : Co.Checking<x, C.Core.freeze(_)>
+      Co.Checking{w, m, us, order, n, count, bad, room, known, 0, 0, 0, {==}, fx, ok, fu, ec, nb, er}
 
 def dull_freeze(-c: C.Core, k: As.Any<False{}, True{}, c>) -> As.Any<False{}, True{}, C.Core.freeze(c)>:
   shut_freeze(c, dull_shut(c, k))
