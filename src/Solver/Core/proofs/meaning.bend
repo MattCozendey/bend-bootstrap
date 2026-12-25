@@ -351,6 +351,22 @@ def Term.lacks(T: Bk.Term, +i: Nat) -> Bool:
     case Bk.Term.Rwt{e, P, f}:
       Bool.and(Term.lacks(e, i), Bool.and(Term.lacks(P, 2n+i), Term.lacks(f, i)))
 
+# how many binders a kind has around its second part, or around its one part
+def Dep(k: Nat) -> Nat:
+  match k:
+    case 6n:
+      1n
+    case 7n:
+      2n
+    case 9n:
+      1n
+    case 17n:
+      1n
+    case 18n:
+      1n
+    case _:
+      0n
+
 # What a number and its row must say beside the term
 # --------------------------------------------------
 
