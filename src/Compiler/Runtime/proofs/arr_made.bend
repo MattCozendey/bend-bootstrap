@@ -65,18 +65,50 @@ def Most(+max: Nat) -> Nat:
 def end.most(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, h: A.Flat.is(f, ds, max)) -> Sp.Le(A.Flat.end(f), Most(max)):
   L.le.mul(Nt.Flat.pages(f), max, Nt.Page.words(), Ar.flat.max(f, ds, max, h))
 
-def seal.gives(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +b: Nat, +len: {A.Els.len(es) == Nt.Flat.size(k) : Nat}, ez: {z == A.Els.tree(t, k, 0n, es) : Sp.Tree},
-  h: Ase.Done(ds, max, s, r, k, b, Ase.New(t, k, es))) -> Gives(ds, max, s, r, k, z):
-  (+u, (e, (mv, (+xs, (is0, (has, af)))))) = h
+# the array at a in the directory xs is the block b, which has only its first version
+def Whole(+xs: List<&2, A.Blk>, +a: Nat, +k: Nat, +z: Sp.Tree) -> Data:
+  Hp.Ex(Nat, b => Hp.Ex(A.Sh, t => Hp.Ex(List<&2, A.Row()>, es => Sp.And({a == 2n+b : Nat}, Sp.And(A.Dir.has(xs, b, Ase.New(t, k, es)), Sp.And(Ase.Fresh(t, k, es), {z == A.Els.tree(t, k, 0n, es) : Sp.Tree}))))))
+
+# as Gives, for an array that has a block of its own
+def Born(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
+  Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, t} : Nt.Res},
+    Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(Ad.Stay(ds, xs), Whole(xs, a, k, z))))))))
+
+def Bears(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
+  Sp.Alt(Gives.none(ds, max, s, r), Born(ds, max, s, r, k, z))
+
+def whole.arr(+xs: List<&2, A.Blk>, +a: Nat, +k: Nat, +z: Sp.Tree, h: Whole(xs, a, k, z)) -> A.Arr(xs, a, 0n, k, z):
+  (+b, (+t, (+es, (ea, (has, ((_, (_, (+len, _))), ez)))))) = h
   +n = Nt.Flat.size(k)
-  (2n+b, (u, (xs, (e, (mv, (is0, (Ad.stay.after(ds, xs, af), (t, (es, (sees.new(t, k, es, b, xs, has), ((%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(Nat.add(n, 0n), _); L.le.eq(Nat.add(n, 0n), n, K.add.zero(n))), (An.at.zero(k), ez))))))))))))
+  %Equal.sym(Nat, a, 2n+b, ea) : A.Arr(xs, _, 0n, k, z)
+  (t, (es, (sees.new(t, k, es, b, xs, has), ((%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(Nat.add(n, 0n), _); L.le.eq(Nat.add(n, 0n), n, K.add.zero(n))), (An.at.zero(k), ez)))))
+
+def born.gives(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree, h: Born(ds, max, s, r, k, z)) -> Gives(ds, max, s, r, k, z):
+  (+a, (+t, (+xs, (e, (mv, (is0, (st, w))))))) = h
+  (a, (t, (xs, (e, (mv, (is0, (Ad.stay.after(ds, xs, st), whole.arr(xs, a, k, z, w))))))))
+
+def bears.tries(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree, h: Bears(ds, max, s, r, k, z)) -> Tries(ds, max, s, r, k, z):
+  match h:
+    case Inl{no}:
+      Inl{no}
+    case Inr{g}:
+      Inr{born.gives(ds, max, s, r, k, z, g)}
+
+def seal.born.of(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +b: Nat, fresh: Ase.Fresh(t, k, es), ez: {z == A.Els.tree(t, k, 0n, es) : Sp.Tree},
+  h: Ase.Done(ds, max, s, r, k, b, Ase.New(t, k, es))) -> Born(ds, max, s, r, k, z):
+  (+u, (e, (mv, (+xs, (is0, (has, af)))))) = h
+  (2n+b, (u, (xs, (e, (mv, (is0, (af, (b, (t, (es, ({==}, (has, (fresh, ez)))))))))))))
+
+def seal.born(+q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
+  +flat: A.Flat.is(f, ds, max), +place: Af.Place(ds, Nt.Flat.ws(f), Ase.Size(t, Nt.Flat.size(k)), b), +fresh: Ase.Fresh(t, k, es), els: A.Els.in(A.Sh.r(t), es, Nt.Flat.ws(f), 3n+b), +hi: Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)), ez: {z == A.Els.tree(t, k, 0n, es) : Sp.Tree}) ->
+  Born(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, s, fs), k, z):
+  seal.born.of(t, k, es, z, ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, s, fs), b, fresh, ez, Ase.seal.is(q, t, b0, k, es, ds, max, s, f, b, fs, found, hf, c, flat, place, fresh, els, hi))
 
 # LAW: Rt.array.seal gives the array of the elements that the loops put in a free place
 def seal.run(+q: Nat, +t: A.Sh, +b0: Nat, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
   +flat: A.Flat.is(f, ds, max), +place: Af.Place(ds, Nt.Flat.ws(f), Ase.Size(t, Nt.Flat.size(k)), b), +fresh: Ase.Fresh(t, k, es), els: A.Els.in(A.Sh.r(t), es, Nt.Flat.ws(f), 3n+b), +hi: Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)), ez: {z == A.Els.tree(t, k, 0n, es) : Sp.Tree}) ->
   Gives(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, s, fs), k, z):
-  (_, (_, (+len, _))) = fresh
-  seal.gives(t, k, es, z, ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, s, fs), b, len, ez, Ase.seal.is(q, t, b0, k, es, ds, max, s, f, b, fs, found, hf, c, flat, place, fresh, els, hi))
+  born.gives(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, s, fs), k, z, seal.born(q, t, b0, k, es, z, ds, max, s, f, b, fs, found, hf, c, flat, place, fresh, els, hi, ez))
 
 # Elements
 # --------
