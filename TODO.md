@@ -256,6 +256,11 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 - [ ] A list of the limits of the core: books that the kernel takes and the solver answers with "do not know".
 - [ ] The owner: the bytes of a question and of an answer, and the step in `README.md`.
 
+**The swarm's program, open** (measured 2026-12-25, processor time, a def changes every 3 s):
+
+- [ ] **An ask about a def that a change touched costs seconds.** The usual ask takes under 1 ms. But one ask for 1 to 3 touched defs takes 3 to 9 s in a book of 7,650 defs, and the whole book takes 6.7 s from nothing. With 16 agents, the slowest tenth waits 21 s or more. The goal: an ask costs what its own defs cost in a check of the whole book.
+- [ ] **From the file to the book,** with Bend's own parser: 0.35 s for a small file, 17.7 s for `src/solver.bend` (7,837 defs), of which 13 s write the terms. Keep the terms of each def by a hash of its text and of the types that it names. That is not simple: Bend's `safe_book` takes the whole book. Our own parser replaces this step.
+
 **What the proof found so far,** each one closed in the code:
 
 - A closed term of the empty enum was found, in a book of 8 defs that the kernel refuses. A run of successors was checked once for all, also where the type of the last part of the pair names the field, and so differs at each successor.
