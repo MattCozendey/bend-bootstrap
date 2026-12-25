@@ -13,7 +13,7 @@ import ./part_live.bend as Pl
 # ================================
 #
 # For a proof of D.Proven<ds, k> with few names: the defs of the part are typed in the part (Typeds, which
-# a solver's proof makes at the book D.Defs.keep(ds, ks)), and live in the book (Lives).
+# a solver's proof makes at the book D.Defs.keep(ds, ks)), and live in the book (LivesIn).
 
 # each of the defs rest, from the index i on, passes the live check in the book ds
 def Lives(ds: List<&2, Bk.Def>, i: Nat, rest: List<&2, Bk.Def>) -> Data:
@@ -22,6 +22,35 @@ def Lives(ds: List<&2, Bk.Def>, i: Nat, rest: List<&2, Bk.Def>) -> Data:
       Unit
     case Con{Bk.Def{_, _, v, _}, tail}:
       Sigma<&2, &2, {Lv.Def.is_live(ds, i, v) == True{} : Bool}, _ => Lives(ds, 1n+i, tail)>
+
+def Live.if(b: Bool, ds: List<&2, Bk.Def>, i: Nat, v: Bk.Term) -> Data:
+  match b:
+    case True{}:
+      {Lv.Def.is_live(ds, i, v) == True{} : Bool}
+    case False{}:
+      Unit
+
+# Lives, for the defs of the names ks only: nothing is asked of the others
+def LivesIn(ds: List<&2, Bk.Def>, i: Nat, rest: List<&2, Bk.Def>, ks: List<&2, Pb.Name()>) -> Data:
+  match rest:
+    case Nil{}:
+      Unit
+    case Con{Bk.Def{k, _, v, _}, tail}:
+      Sigma<&2, &2, Live.if(Th.Names.has(ks, k), ds, i, v), _ => LivesIn(ds, 1n+i, tail, ks)>
+
+def live_some(b: Bool, -ds: List<&2, Bk.Def>, -i: Nat, -v: Bk.Term, l: {Lv.Def.is_live(ds, i, v) == True{} : Bool}) -> Live.if(b, ds, i, v):
+  match b:
+    case True{}:
+      l
+    case False{}:
+      Unit{}
+
+def lives_some(-ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, -i: Nat, +ks: List<&2, Pb.Name()>, lv: Lives(ds, i, rest)) -> LivesIn(ds, i, rest, ks):
+  match rest lv:
+    case Nil{} _:
+      Unit{}
+    case Con{Bk.Def{+k, T, +v, o}, tail} Tuple{l, lv}:
+      (live_some(Th.Names.has(ks, k), ds, i, v, l), lives_some(ds, tail, 1n+i, ks, lv))
 
 # each of the defs rest is typed in the book ds
 def Typeds(ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>) -> Type:
@@ -152,7 +181,7 @@ def rank_drop(ds: List<&2, Bk.Def>, i: Nat, +ks: List<&2, Pb.Name()>, +n: Pb.Nam
 # --------
 
 def lives_step(h: Bool, +ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +n: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: List<&2, Bk.Def>, eh: {Pb.kept(ds, i, ks) == h : Bool},
-  +hw: {Sl.Defs.within(D.Defs.keep.if(h, Bk.Def{n, T, v, o}, r), ks) == True{} : Bool}, l: {Lv.Def.is_live(ds, i, v) == True{} : Bool},
+  +hw: {Sl.Defs.within(D.Defs.keep.if(h, Bk.Def{n, T, v, o}, r), ks) == True{} : Bool}, l: Live.if(h, ds, i, v),
   later: @w: {Sl.Defs.within(r, ks) == True{} : Bool} -> Lives(D.Defs.keep(ds, ks), Pb.rank.if(h, Pb.rank(ds, i, ks)), r)) -> Lives(D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), D.Defs.keep.if(h, Bk.Def{n, T, v, o}, r)):
   match h:
     case True{}:
@@ -162,7 +191,7 @@ def lives_step(h: Bool, +ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>
     case False{}:
       later(hw)
 
-def lives_go(+ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +e: {drop(ds, i) == rest : List<&2, Bk.Def>}, +hw: {Sl.Defs.within(D.Defs.keep(rest, ks), ks) == True{} : Bool}, lv: Lives(ds, i, rest))
+def lives_go(+ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +e: {drop(ds, i) == rest : List<&2, Bk.Def>}, +hw: {Sl.Defs.within(D.Defs.keep(rest, ks), ks) == True{} : Bool}, lv: LivesIn(ds, i, rest, ks))
   -> Lives(D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), D.Defs.keep(rest, ks)):
   match rest lv:
     case Nil{} _:
@@ -172,19 +201,19 @@ def lives_go(+ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, +i: Nat, +ks: List<&
         w => (%rank_drop(ds, i, ks, n, T, v, o, r, e) : Lives(D.Defs.keep(ds, ks), _, D.Defs.keep(r, ks));
           lives_go(ds, r, 1n+i, ks, drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), w, lv)))
 
-# when each def of a book is live, each def of a part that names only defs of the part is live there
-def lives_part(+ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +hw: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, lv: Lives(ds, 0n, ds)) -> Lives(D.Defs.keep(ds, ks), 0n, D.Defs.keep(ds, ks)):
+# when the defs of the names ks are live in the book, and name only defs of ks, they are live in the part
+def lives_part(+ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +hw: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, lv: LivesIn(ds, 0n, ds, ks)) -> Lives(D.Defs.keep(ds, ks), 0n, D.Defs.keep(ds, ks)):
   %rank_zero(ds, ks) : Lives(D.Defs.keep(ds, ks), _, D.Defs.keep(ds, ks))
   lives_go(ds, ds, 0n, ks, drop_zero(ds), hw, lv)
 
 # a part whose defs are typed in the part, and live in the book, is a book in which each def is good
-def part_good(+ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +hw: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, ts: Typeds(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks)), lv: Lives(ds, 0n, ds))
+def part_good(+ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +hw: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, ts: Typeds(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks)), lv: LivesIn(ds, 0n, ds, ks))
   -> D.Defs.Good(D.Defs.keep(ds, ks), 0n, D.Defs.keep(ds, ks)):
   good_of(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks), 0n, ts, lives_part(ds, ks, hw, lv))
 
 # such a part proves each of its names
 def part_proven(+ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +k: Pb.Name(), d: Bk.Def, +hk: {Th.Names.has(ks, k) == True{} : Bool}, eg: {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>},
-  +hw: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, ts: Typeds(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks)), lv: Lives(ds, 0n, ds)) -> D.Proven<ds, k>:
+  +hw: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, ts: Typeds(D.Defs.keep(ds, ks), D.Defs.keep(ds, ks)), lv: LivesIn(ds, 0n, ds, ks)) -> D.Proven<ds, k>:
   D.Proven{ks, d, (%Pb.get_keep(ds, ks, k, hk) : {_ == Some{d} : Maybe<Bk.Def>}; eg), part_good(ds, ks, hw, ts, lv)}
 
 # Other books
