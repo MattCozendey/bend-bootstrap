@@ -111,7 +111,33 @@ def Defs.drop(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> List<&
 type Change is Data:
   # the def in the place of the one of its name, or at the end, as a hole or not
   Change.put{d: Bk.Def, is_open: Bool}
+  # the new def right before the first def of the name k, or at the end when no def has it. When the book has a def of
+  # the name of d, this is Change.put
+  Change.before{d: Bk.Def, k: List<&2, Word(8n)>, is_open: Bool}
   Change.drop{k: List<&2, Word(8n)>}
+
+def Defs.before.if(here: Bool, d: Bk.Def, +old: Bk.Def, rest: Unit -> List<&2, Bk.Def>, tail: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match here:
+    case True{}:
+      Con{d, Con{old, tail}}
+    case False{}:
+      Con{old, rest(Unit{})}
+
+# the defs with d before the first one of the name k
+def Defs.before(ds: List<&2, Bk.Def>, +d: Bk.Def, +k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      [d]
+    case Con{+old, +tail}:
+      Defs.before.if(Sd.Name.is_eq(L.Def.name(old), k), d, old, u => Defs.before(tail, d, k), tail)
+
+# there: how many defs have the name of d
+def Defs.insert(there: Nat, ds: List<&2, Bk.Def>, d: Bk.Def, k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
+  match there:
+    case 0n:
+      Defs.before(ds, d, k)
+    case 1n+_:
+      Old.Defs.put(ds, d)
 
 def Names.drop.if(gone: Bool, k: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match gone:
@@ -138,6 +164,8 @@ def Change.name(c: Change) -> List<&2, Word(8n)>:
   match c:
     case Change.put{d, _}:
       L.Def.name(d)
+    case Change.before{d, _, _}:
+      L.Def.name(d)
     case Change.drop{k}:
       k
 
@@ -145,6 +173,8 @@ def Instance.change(i: S.Instance, c: Change) -> S.Instance:
   match i c:
     case S.Instance{ds, open} Change.put{+d, is_open}:
       S.Instance{Old.Defs.put(ds, d), Names.put(open, L.Def.name(d), is_open)}
+    case S.Instance{+ds, open} Change.before{+d, k, is_open}:
+      S.Instance{Defs.insert(Old.Defs.count(ds, L.Def.name(d)), ds, d, k), Names.put(open, L.Def.name(d), is_open)}
     case S.Instance{ds, open} Change.drop{+k}:
       S.Instance{Defs.drop(ds, [k]), Names.drop(open, k)}
 

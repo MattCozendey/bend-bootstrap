@@ -281,6 +281,8 @@ def typed_moved(m: Maybe<&2, Bool>, i: S.Instance, +w: World(), c: Sl.Change, +s
       put_once(Nat.is_gt(Old.Defs.count(ds, n), 1n), ds, n, T, v, o, True{}, open, w, V.Given.body(Ev.Book.get(Old.Defs.put(ds, Bk.Def{n, T, v, o}), n)), s, k, once_of(ds, n, em), there_of(ds, n, em), hs, e, ht)
     case Some{False{}} S.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, False{}}:
       put_once(Nat.is_gt(Old.Defs.count(ds, n), 1n), ds, n, T, v, o, False{}, open, w, v, s, k, once_of(ds, n, em), there_of(ds, n, em), hs, e, ht)
+    case Some{False{}} i Sl.Change.before{d, at, is_open}:
+      K.ff(Moved<D.Instance.fill(i, w), After(i, w, Sl.Change.before{d, at, is_open}), k, s>, ht)
     case Some{False{}} i Sl.Change.drop{n}:
       K.ff(Moved<D.Instance.fill(i, w), After(i, w, Sl.Change.drop{n}), k, s>, ht)
     case Some{True{}} i c:
