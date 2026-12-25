@@ -32,6 +32,7 @@ import ./tree_at.bend as Ta
 import ./tree_job.bend as Jb
 import ./tree_set.bend as Se
 import ./tree_down.bend as Dn
+import ./tree_call.bend as Cl
 
 # A flat array
 # ------------

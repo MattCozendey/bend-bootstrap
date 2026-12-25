@@ -51,7 +51,7 @@ import ./tree_at.bend as Ta
 import ./tree_hop.bend as Th
 import ./tree_up.bend as Tup
 import ./tree_job.bend as Jb
-import ./tree_down_stub.bend as Td
+import ./tree_walk.bend as Td
 
 # The code
 # --------
