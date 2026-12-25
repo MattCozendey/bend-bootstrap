@@ -114,7 +114,7 @@ def Typed(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +k
 def best_at(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, b: Tr.Base<i, G(i), x0, all, new>, fg: Is(T.Goals.fit(Sp.News.defs(new), Sp.Names.marked(i))), w: Tr.Whole.In(i, G(i), x0, all, new, ks, plain), ty: Typed(i, x0, all, new, ks, plain)) -> Sp.Partial.Of<i, ks, T.Partial.of(i, all, new)>:
   match b:
     case Tr.Base{en, sf, ha, hw, hp, hn}:
-      Sp.Partial.Of{x0, sf, all, new, plain, ha, hp, fg, {==}, w, ty}
+      Sp.Partial.Of{x0, sf, all, new, plain, ha, hp, hw, fg, {==}, w, ty}
 
 def best_ok(+i: S.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +s: Given<i, x0, all, new, ps>,
   h: Tr.Tried(i, G(i), x0, all, new, ks, ps, plain, step, V.Heard{why, True{}}), hn: Is(T.Whys.none(T.Whys.out(why, Tr.Heads(i, all, new, Tr.Cs(x0, all, new, ks))))), ty: Typed(i, x0, all, new, ks, plain)) -> Sp.Partial.Of<i, ks, T.Partial.of(i, all, new)>:
