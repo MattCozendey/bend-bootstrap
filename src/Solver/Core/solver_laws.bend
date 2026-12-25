@@ -32,6 +32,7 @@ import ./write.bend as W
 #   Law.Hints     an unknown comes with a hint, and each hint is true: a partial result with the exact goals that
 #                 are left, a fix of the book, or bodies that are ruled out with all worlds that agree on them
 #   Law.Once      what is found or refuted once costs no fuel again, and an unknown stays as useful as it was
+#   Law.Costs     when the fuel ended, the page says how much more brings an answer or another hint
 #   Law.Adds      a search goes on where it stopped: fuel in two parts does what the same fuel does at once
 #   Law.Keeps     a found costs no fuel again after changes of defs that it does not rest on
 #
@@ -171,8 +172,8 @@ type Hint is Data:
   Hint.twice{by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>}
   # as refused, but the letter b says that the core came to a limit of its own, and not that the def is wrong
   Hint.gave_up{choices: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)}
-  # the fuel ended at the def k
-  Hint.fuel{k: List<&2, Word(8n)>}
+  # the fuel ended at the def k; so many units more bring an answer or another hint
+  Hint.fuel{k: List<&2, Word(8n)>, units: U32}
   # the solver has no way yet to establish this tag at this position
   Hint.open{at: S.Position, tag: Contract.Tag}
 
@@ -451,7 +452,7 @@ def Hint.True(i: S.Instance, left: U32, h: Hint, q: S.Question) -> Type:
       Missing.True(i, q, by, k)
     case Hint.twice{by, k}:
       Sigma<Named(i, q, by, k), _ => {Nat.is_gt(Old.Defs.count(Old.Instance.book(i), k), 1n) == True{} : Bool}>
-    case Hint.fuel{k}:
+    case Hint.fuel{k, _}:
       Fuel.True(i, left, k)
     case Hint.open{at, tag}:
       Sigma<Tag.Hard(at, tag), _ => {D.tag(q, at) == tag : Contract.Tag}>
@@ -732,10 +733,12 @@ def Law.Hints(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2,
           )
         )
 
-# What a page tells of a question, and is not to be paid for again: a verdict, or more than that the fuel ended
+# What a page tells of a question: a verdict, more than that the fuel ended, or what is still to be paid. The first two
+# are not to be paid for again
 type News is Data:
   News.verdict{v: Contract.Verdict}
   News.hint{}
+  News.cost{k: List<&2, Word(8n)>, units: U32}
 
 def News.Counts(n: News) -> Type:
   match n:
@@ -743,6 +746,8 @@ def News.Counts(n: News) -> Type:
       Sure(v)
     case News.hint{}:
       Unit
+    case News.cost{_, _}:
+      Empty
 
 def Hint.Lasts(h: Hint) -> Type:
   match h:
@@ -765,6 +770,8 @@ def Tells(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row
       Either<
         Sigma<Contract.Verdict, v => Sigma<Sure(v), _ => Contract.Solver.Gives(D.domain(), s, page, at, v)>>,
         Sigma<Hint, h => Sigma<Hint.Lasts(h), _ => Hinted(s, rows, page, at, h)>>>
+    case News.cost{k, units}:
+      Hinted(s, rows, page, at, Hint.fuel{k, units})
 
 # Q holds of the first page of a new session for the one question, with the fuel
 def First(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, fuel: U32, -Q: Contract.Solver.Page(D.domain(), s) -> Type) -> Type:
@@ -861,6 +868,21 @@ def Law.Once(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, 
               n
             )>>
 
+def Hint.Ends(h: Hint) -> Type:
+  match h:
+    case Hint.fuel{_, _}:
+      Empty
+    case _:
+      Unit
+
+# When the fuel ended, the page says what is still to be paid: whoever asks the one question with so much fuel gets an
+# answer, or a hint that is not that the fuel ended
+def Law.Costs(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
+  @k: List<&2, Word(8n)> -> @units: U32 -> Said.Then(s, rows, News.cost{k, units}, i => q => _ => c =>
+    First(s, c, q, units, page => Either<
+      Sigma<Contract.Verdict, v => Sigma<Sure(v), _ => Contract.Solver.Gives(D.domain(), s, page, 0n, v)>>,
+      Sigma<Hint, h => Sigma<Hint.Ends(h), _ => Hinted(s, rows, page, 0n, h)>>>))
+
 def Adds.Of(
   s: Solver(),
   solved: Contract.Solved<Contract.Solver.Page(D.domain(), s), Contract.Solver.Session(D.domain(), s)>,
@@ -932,4 +954,4 @@ def Law.Solver(
 ) -> Type:
   Sigma<Law.Meets(s), _ => Sigma<Law.Edit(s, edit), _ => Sigma<Law.Reads(s, rows), _ => Sigma<Law.Answers(s), _ => Sigma<
     Law.Bodies(s), _ => Sigma<Law.Hints(s, rows), _ => Sigma<Law.Checks(s, rows), _ => Sigma<Law.Once(s, rows), _ => Sigma<
-      Law.Adds(s), _ => Law.Keeps(s, rows, edit)>>>>>>>>>
+      Law.Costs(s, rows), _ => Sigma<Law.Adds(s), _ => Law.Keeps(s, rows, edit)>>>>>>>>>>
