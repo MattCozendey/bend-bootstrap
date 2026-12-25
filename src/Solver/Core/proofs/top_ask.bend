@@ -145,7 +145,7 @@ def idle_one(-bs: List<&2, Word(8n)>, +bad: Bool, -t: C.Tell, -i: U32, h: AnyOne
     case AnyOne{+b, c, e, k, q}:
       Asked{b, c, e, Asking.idle{bad, k, n}, ByteOk.none{n}}
 
-def good_byte(-bs: List<&2, Word(8n)>, -x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool}, z: Bool, ez: {I.Is1(b) == z : Bool},
+def good_byte(-bs: List<&2, Word(8n)>, -x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
   q: St.If<I.Is1(b), I.Told<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>>) -> ByteOk<bs, Sd.Byte.from_u32(b), i>:
   match q:
     case St.If.no{e}:
@@ -162,7 +162,7 @@ def good_one(-bs: List<&2, Word(8n)>, -x: St.Ctx, -t: C.Tell, -i: U32, +er: Ds(b
   h: Co.One<x, t, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>) -> Asked<bs, t, i>:
   match h:
     case Co.One{+b, c, e, k, q}:
-      Asked{b, c, e, Asking.good{x, er, k}, good_byte(bs, x, b, i, er, nb, I.Is1(b), {==}, q)}
+      Asked{b, c, e, Asking.good{x, er, k}, good_byte(bs, x, b, i, er, nb, q)}
 
 def ask_one(-bs: List<&2, Word(8n)>, -c: C.Core, k: Asking<bs, c>, +i: U32) -> Asked<bs, C.Core.one(c, i), i>:
   match k:
@@ -191,3 +191,64 @@ def ask_all(n: Nat, -bs: List<&2, Word(8n)>, +i: U32, +l: List<&2, Word(8n)>, -c
     case 1n++p:
       put_one(bs, i, p, C.Core.one(c, U32.add(i, U.U(p))), l, ask_one(bs, c, k, U32.add(i, U.U(p))), q,
         b => c2 => k2 => q2 => ask_all(p, bs, i, Con{Sd.Byte.from_u32(b), l}, c2, k2, q2))
+
+# The byte of a def
+# -----------------
+
+def bytes_at(-bs: List<&2, Word(8n)>, l: List<&2, Word(8n)>, j: Nat, +i: U32, +p: Nat, -b: Word(8n), h: {La.Bytes.at(l, j) == Some{b} : Maybe<&2, Word(8n)>}, q: Bytes(bs, l, i, p)) -> ByteOk<bs, b, U32.add(i, U.U(Nat.add(j, p)))>:
+  match l j:
+    case Nil{} j:
+      K.none.some(Word(8n), ByteOk<bs, b, U32.add(i, U.U(Nat.add(j, p)))>, b, h)
+    case Con{+x, t} 0n:
+      Ar.Both{o, _} = q
+      %K.some.inj(Word(8n), x, b, h) : ByteOk<bs, _, U32.add(i, U.U(p))>
+      o
+    case Con{x, t} 1n++j:
+      Ar.Both{_, q} = q
+      %K.add.succ(j, p) : ByteOk<bs, b, U32.add(i, U.U(_))>
+      bytes_at(bs, t, j, i, 1n+p, b, h, q)
+
+type Shape<-c: C.Core> is Data:
+  Shape{-r: R.Reader, -us: Array<U32>, -room: U32, -known: Kn.Known, -whole: Bool, -steps: U32, -most: U32, -reads: U32, e: {c == C.Core{r, us, room, known, whole, steps, most, reads} : C.Core}}
+
+def any_shape(-w: Bool, -bad: Bool, -c: C.Core, k: Any<w, bad, c>) -> Shape<c>:
+  match k:
+    case Any{m, n, st, order, count, us, room, known, steps, most, reads, e}:
+      Shape{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, w, steps, most, reads, e}
+
+def shape(-bs: List<&2, Word(8n)>, -c: C.Core, k: Asking<bs, c>) -> Shape<c>:
+  match k:
+    case Asking.dull{k}:
+      any_shape(False{}, True{}, c, k)
+    case Asking.idle{bad, k, _}:
+      any_shape(True{}, bad, c, k)
+    case Asking.good{x, _, Co.Checking{w, m, us, order, ns, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _}}:
+      Shape{R.Reader{St.st(m), ns, Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads, e}
+
+def end_core(-l: List<&2, Word(8n)>, -c: C.Core, h: Shape<c>) -> {La.Reply.core(C.Reply.stats(l, c)) == c : C.Core}:
+  match h:
+    case Shape{r, us, room, known, whole, steps, most, reads, e}:
+      %Equal.sym(C.Core, c, C.Core{r, us, room, known, whole, steps, most, reads}, e) : {La.Reply.core(C.Reply.stats(l, _)) == _ : C.Core}
+      {==}
+
+def end_bytes(-l: List<&2, Word(8n)>, -c: C.Core, -j: Nat, h: Shape<c>) -> {La.Bytes.at(La.Reply.bytes(C.Reply.stats(l, c)), Nat.add(12n, j)) == La.Bytes.at(l, j) : Maybe<&2, Word(8n)>}:
+  match h:
+    case Shape{r, us, room, known, whole, steps, most, reads, e}:
+      %Equal.sym(C.Core, c, C.Core{r, us, room, known, whole, steps, most, reads}, e) : {La.Bytes.at(La.Reply.bytes(C.Reply.stats(l, _)), Nat.add(12n, j)) == La.Bytes.at(l, j) : Maybe<&2, Word(8n)>}
+      {==}
+
+# the byte at the place 12 + j of the reply to a question is the one of the def at the index from + j
+def reply_at(-bs: List<&2, Word(8n)>, -r: C.Reply, +i: U32, +j: Nat, -b: Word(8n), a: Answers<bs, r, i>, h: {La.Bytes.at(La.Reply.bytes(C.Reply.end(r)), Nat.add(12n, j)) == Some{b} : Maybe<&2, Word(8n)>}) -> ByteOk<bs, b, U32.add(i, U.U(j))>:
+  match a:
+    case Answers{+l, c, +e, k, q}:
+      %K.add.zero(j) : ByteOk<bs, b, U32.add(i, U.U(_))>
+      bytes_at(bs, l, j, i, 0n, b,
+        (%end_bytes(l, c, j, shape(bs, c, k)) : {_ == Some{b} : Maybe<&2, Word(8n)>};
+         %e : {La.Bytes.at(La.Reply.bytes(C.Reply.end(_)), Nat.add(12n, j)) == Some{b} : Maybe<&2, Word(8n)>}; h), q)
+
+def reply_core(-bs: List<&2, Word(8n)>, -r: C.Reply, -i: U32, a: Answers<bs, r, i>) -> Asking<bs, La.Reply.core(C.Reply.end(r))>:
+  match a:
+    case Answers{l, c, e, +k, _}:
+      %Equal.sym(C.Reply, r, C.Reply{l, c}, e) : Asking<bs, La.Reply.core(C.Reply.end(_))>
+      %Equal.sym(C.Core, La.Reply.core(C.Reply.stats(l, c)), c, end_core(l, c, shape(bs, c, k))) : Asking<bs, _>
+      k
