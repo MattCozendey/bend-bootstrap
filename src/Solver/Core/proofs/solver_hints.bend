@@ -20,6 +20,8 @@ import ./read_letter.bend as Rl
 import ./solver_check.bend as Ck
 import ./solver_every.bend as E
 import ./solver_names.bend as N
+import ./solver_run.bend as Rn
+import ./solver_whole.bend as Wh
 
 # A hint of a part is true
 # ========================
@@ -542,19 +544,22 @@ def bad_one(is_in: Bool, +pre: Defs(), +rest: Defs(), +open: Names(), +k: Name()
     case False{}:
       Unit{}
 
-def set_all(h: Maybe<&2, Sl.Hint>, +i: S.Instance, +k: Name(), +hints: Nm.Trie<Sl.Hint>, g: Good(i, h), a: All(i, hints)) -> All(i, V.Hint.set(h, k, hints)):
+def Listed(+i: S.Instance, hs: List<&2, Sl.Hint>) -> Data:
+  Sp.Every(Sl.Hint, hs, h => Sp.Hint.Ok(i, h))
+
+def cons_all(h: Maybe<&2, Sl.Hint>, +i: S.Instance, -rest: List<&2, Sl.Hint>, g: Good(i, h), a: Listed(i, rest)) -> Listed(i, V.Hint.cons(h, rest)):
   match h:
     case None{}:
       a
-    case Some{+h}:
-      E.set(Sl.Hint, k, h, hints, h => Sp.Hint.Ok(i, h), g, a)
+    case Some{h}:
+      Sp.And{g, a}
 
-def bad_all(rest: Defs(), +pre: Defs(), +open: Names(), +s: Nm.Trie<Bool>) -> All(S.Instance{Onto(pre, rest), open}, V.Hints.bad(rest, s, Known(Onto(pre, rest)))):
+def bad_all(rest: Defs(), +pre: Defs(), +open: Names(), +s: Nm.Trie<Bool>) -> Listed(S.Instance{Onto(pre, rest), open}, V.Hints.bad(rest, s, Known(Onto(pre, rest)))):
   match rest:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +more}:
-      set_all(V.Def.bad(Y.Marks.has(k, s), k, T, v, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, more}))), S.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, more}), open}, k, V.Hints.bad(more, s, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, more}))),
+      cons_all(V.Def.bad(Y.Marks.has(k, s), k, T, v, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, more}))), S.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, more}), open}, V.Hints.bad(more, s, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, more}))),
         bad_one(Y.Marks.has(k, s), pre, more, open, k, T, v, o), bad_all(more, Con{Bk.Def{k, T, v, o}, pre}, open, s))
 
 # What the core said, as hints
@@ -590,36 +595,37 @@ def Kept(i: S.Instance, w: Terms(), ks: Names()) -> Defs():
 def Chosen(+i: S.Instance, w: Terms(), ks: Names()) -> Choices():
   Of(Kept(i, w, ks), Sl.Instance.open(i))
 
-def why_hint(m: Maybe<&2, V.Why>, +i: S.Instance, +w: Terms(), +ks: Names(), +closed: {V.Defs.closed(Kept(i, w, ks), V.Marks.of(ks)) == True{} : Bool},
-  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Sp.Maybe.Every(V.Why, m, y => Sp.Why.Ok(Kept(i, w, ks), y))) -> Good(i, V.Why.hint(m, Chosen(i, w, ks))):
-  match m x:
-    case None{} _:
-      Unit{}
-    case Some{V.Why{+j, +k, +b}} Sp.And{at, Sp.And{h, told}}:
+def why_hint(y: V.Why, +i: S.Instance, +w: Terms(), +ks: Names(), +closed: {V.Defs.closed(Kept(i, w, ks), V.Marks.of(ks)) == True{} : Bool},
+  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Sp.Why.Ok(Kept(i, w, ks), y)) -> Sp.Hint.Ok(i, V.Why.hint(y, Chosen(i, w, ks))):
+  match y x:
+    case V.Why{+j, +k, +b} Sp.And{at, Sp.And{h, told}}:
       said_if(Sl.Letter.refuses(Sd.Byte.to_u32(b)), i, Chosen(i, w, ks), k, b, {==}, h, Sp.Said.Of{w, ks, j, closed, {==}, fit, at, told})
 
-def said_all(why: Nm.Trie<V.Why>, +i: S.Instance, +w: Terms(), +ks: Names(), +closed: {V.Defs.closed(Kept(i, w, ks), V.Marks.of(ks)) == True{} : Bool},
-  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Sp.Trie.Every(V.Why, why, y => Sp.Why.Ok(Kept(i, w, ks), y))) -> All(i, V.Hints.said(why, Chosen(i, w, ks))):
-  match why x:
-    case Nm.Trie.empty{} _:
-      Unit{}
-    case Nm.Trie.node{h, k, +v, +lo, +hi} Sp.And{a, Sp.And{b, c}}:
-      Sp.And{why_hint(v, i, w, ks, closed, fit, a), Sp.And{said_all(lo, i, w, ks, closed, fit, b), said_all(hi, i, w, ks, closed, fit, c)}}
+def Whys(-ds: Defs(), why: List<&2, V.Why>) -> Data:
+  Sp.Every(V.Why, why, y => Sp.Why.Ok(ds, y))
 
-def first_all(sure: Bool, +book: Defs(), +open: Names(), +w: Terms(), +ks: Names(), +why: Nm.Trie<V.Why>,
+def said_all(why: List<&2, V.Why>, +rest: List<&2, Sl.Hint>, +i: S.Instance, +w: Terms(), +ks: Names(), +closed: {V.Defs.closed(Kept(i, w, ks), V.Marks.of(ks)) == True{} : Bool},
+  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Whys(Kept(i, w, ks), why), a: Listed(i, rest)) -> Listed(i, V.Hints.said(why, Chosen(i, w, ks), rest)):
+  match why x:
+    case Nil{} _:
+      a
+    case Con{+y, +more} Sp.And{b, c}:
+      said_all(more, Con{V.Why.hint(y, Chosen(i, w, ks)), rest}, i, w, ks, closed, fit, c, Sp.And{why_hint(y, i, w, ks, closed, fit, b), a})
+
+def first_all(sure: Bool, +book: Defs(), +open: Names(), +w: Terms(), +ks: Names(), +why: List<&2, V.Why>,
   +e: {Bool.and(V.Defs.closed(Kept(S.Instance{book, open}, w, ks), V.Marks.of(ks)), Sl.Choices.fit(Chosen(S.Instance{book, open}, w, ks), open, Sl.Defs.names(book))) == sure : Bool},
-  x: Sp.Trie.Every(V.Why, why, y => Sp.Why.Ok(Kept(S.Instance{book, open}, w, ks), y))) ->
-  All(S.Instance{book, open}, V.Hints.first(sure, Chosen(S.Instance{book, open}, w, ks), V.Marks.of(ks), why, book, Known(book))):
+  x: Whys(Kept(S.Instance{book, open}, w, ks), why)) ->
+  Listed(S.Instance{book, open}, V.Hints.first(sure, Chosen(S.Instance{book, open}, w, ks), V.Marks.of(ks), why, book, Known(book))):
   match sure:
     case True{}:
-      said_all(why, S.Instance{book, open}, w, ks,
+      said_all(why, Nil{}, S.Instance{book, open}, w, ks,
         K.and.l(V.Defs.closed(Kept(S.Instance{book, open}, w, ks), V.Marks.of(ks)), Sl.Choices.fit(Chosen(S.Instance{book, open}, w, ks), open, Sl.Defs.names(book)), e),
-        K.and.r(V.Defs.closed(Kept(S.Instance{book, open}, w, ks), V.Marks.of(ks)), Sl.Choices.fit(Chosen(S.Instance{book, open}, w, ks), open, Sl.Defs.names(book)), e), x)
+        K.and.r(V.Defs.closed(Kept(S.Instance{book, open}, w, ks), V.Marks.of(ks)), Sl.Choices.fit(Chosen(S.Instance{book, open}, w, ks), open, Sl.Defs.names(book)), e), x, Unit{})
     case False{}:
       bad_all(book, Nil{}, open, V.Marks.of(ks))
 
-def of_part(i: S.Instance, +w: Terms(), +ks: Names(), +why: Nm.Trie<V.Why>, x: Sp.Trie.Every(V.Why, why, y => Sp.Why.Ok(Kept(i, w, ks), y))) ->
-  All(i, V.Hints.of_part(V.Marks.of(ks), Kept(i, w, ks), i, Known(Old.Instance.book(i)), why)):
+def of_part(i: S.Instance, +w: Terms(), +ks: Names(), +why: List<&2, V.Why>, x: Whys(Kept(i, w, ks), why)) ->
+  Listed(i, V.Hints.of_part(V.Marks.of(ks), Kept(i, w, ks), i, Known(Old.Instance.book(i)), why)):
   match i:
     case S.Instance{+book, +open}:
       first_all(Bool.and(V.Defs.closed(Kept(S.Instance{book, open}, w, ks), V.Marks.of(ks)), Sl.Choices.fit(Chosen(S.Instance{book, open}, w, ks), open, Sl.Defs.names(book))), book, open, w, ks, why, {==}, x)
@@ -660,17 +666,44 @@ def close_all(n: Nat, +ds: Defs(), x: V.Passed, +i: S.Instance, a: AllPassed(i, 
     case 1n+m V.Passed{hints, False{}}:
       a
 
-def failed_kept(+i: S.Instance, +w: Terms(), +ks: Names(), +why: Nm.Trie<V.Why>, x: Sp.Trie.Every(V.Why, why, y => Sp.Why.Ok(Kept(i, w, ks), y))) ->
-  Sp.Failed.Ok(i, V.Failed.of(V.Part{ks, V.Marks.of(ks)}, Kept(i, w, ks), i, Known(Old.Instance.book(i)), why)):
-  Sp.And{{==}, close_all(List.length(&2, Bk.Def, Kept(i, w, ks)), Kept(i, w, ks), V.Passed{V.Hints.of_part(V.Marks.of(ks), Kept(i, w, ks), i, Known(Old.Instance.book(i)), why), True{}}, i, of_part(i, w, ks, why, x))}
+def trie_all(hs: List<&2, Sl.Hint>, +i: S.Instance, a: Listed(i, hs)) -> All(i, V.Hints.trie(hs)):
+  match hs a:
+    case Nil{} _:
+      Unit{}
+    case Con{+h, +rest} Sp.And{x, b}:
+      E.set(Sl.Hint, V.Hint.name(h), h, V.Hints.trie(rest), h => Sp.Hint.Ok(i, h), x, trie_all(rest, i, b))
 
-# each hint of a part that the core did not accept is true
-def failed_ok(p: V.Part, +i: S.Instance, +w: Terms(), +why: Nm.Trie<V.Why>, +names: Nm.Trie<Bool>, m: Sp.Part.Marked(p), en: {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>},
-  x: Sp.Trie.Every(V.Why, why, y => Sp.Why.Ok(V.Part.book(p, i, w), y))) -> Sp.Failed.Ok(i, V.Failed.of(p, V.Part.book(p, i, w), i, names, why)):
-  match p:
-    case V.Part{+ks, +s}:
-      +es = m
-      %Equal.sym(Nm.Trie<Bool>, names, Known(Old.Instance.book(i)), en) : Sp.Failed.Ok(i, V.Failed.of(V.Part{ks, s}, V.Defs.part(D.Instance.fill(i, w), s), i, _, why))
-      %Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks), es) : Sp.Failed.Ok(i, V.Failed.of(V.Part{ks, _}, V.Defs.part(D.Instance.fill(i, w), _), i, Known(Old.Instance.book(i)), why))
-      %Equal.sym(Defs(), V.Defs.part(D.Instance.fill(i, w), V.Marks.of(ks)), Kept(i, w, ks), Ck.part_keep(D.Instance.fill(i, w), ks)) : Sp.Failed.Ok(i, V.Failed.of(V.Part{ks, V.Marks.of(ks)}, _, i, Known(Old.Instance.book(i)), why))
-      failed_kept(i, w, ks, why, (%Ck.part_keep(D.Instance.fill(i, w), ks) : Sp.Trie.Every(V.Why, why, y => Sp.Why.Ok(_, y)); (%es : Sp.Trie.Every(V.Why, why, y => Sp.Why.Ok(V.Defs.part(D.Instance.fill(i, w), _), y)); x)))
+# each hint of the failure is true
+def True.Failed(+i: S.Instance, f: V.Failed) -> Data:
+  match f:
+    case V.Failed{_, _, all, hints}:
+      Sp.And<Listed(i, all), All(i, hints)>
+
+def failed_kept(+i: S.Instance, +w: Terms(), +ks: Names(), -asked: Names(), -last: Bool, +why: List<&2, V.Why>, x: Whys(Kept(i, w, ks), why)) ->
+  True.Failed(i, V.Failed.of(asked, last, V.Part{ks, V.Marks.of(ks)}, Kept(i, w, ks), i, Known(Old.Instance.book(i)), why)):
+  +a = of_part(i, w, ks, why, x)
+  Sp.And{a, close_all(List.length(&2, Bk.Def, Kept(i, w, ks)), Kept(i, w, ks), V.Passed{V.Hints.trie(V.Hints.of_part(V.Marks.of(ks), Kept(i, w, ks), i, Known(Old.Instance.book(i)), why)), True{}}, i,
+    trie_all(V.Hints.of_part(V.Marks.of(ks), Kept(i, w, ks), i, Known(Old.Instance.book(i)), why), i, a))}
+
+def failed_part(+i: S.Instance, +w: Terms(), +ks: Names(), -asked: Names(), -last: Bool, +why: List<&2, V.Why>, x: Whys(V.Defs.part(D.Instance.fill(i, w), V.Marks.of(ks)), why)) ->
+  True.Failed(i, V.Failed.of(asked, last, V.Part{ks, V.Marks.of(ks)}, V.Defs.part(D.Instance.fill(i, w), V.Marks.of(ks)), i, Known(Old.Instance.book(i)), why)):
+  %Equal.sym(Defs(), V.Defs.part(D.Instance.fill(i, w), V.Marks.of(ks)), Kept(i, w, ks), Ck.part_keep(D.Instance.fill(i, w), ks)) : True.Failed(i, V.Failed.of(asked, last, V.Part{ks, V.Marks.of(ks)}, _, i, Known(Old.Instance.book(i)), why))
+  failed_kept(i, w, ks, asked, last, why, (%Ck.part_keep(D.Instance.fill(i, w), ks) : Whys(_, why); x))
+
+def heard_whys(-ds: Defs(), -why: List<&2, V.Why>, -clean: Bool, x: Rn.Heard.Of<ds, why, clean>) -> Whys(ds, why):
+  match x:
+    case Rn.Heard.Of{w, _}:
+      w
+
+# what is asked rests on these defs
+def Resting(i: S.Instance, w: Terms(), asked: Names()) -> Names():
+  Y.Rest.names(D.Instance.fill(i, w), V.Marks.of(asked))
+
+def failed_true(+i: S.Instance, +w: Terms(), +asked: Names(), -f: V.Failed, x: Sp.Failed.Of<i, w, asked, f>) -> True.Failed(i, f):
+  match x:
+    case Sp.Failed.Of{+big, +why, +gave_up, eh, ef}:
+      +ks = Resting(i, w, asked)
+      +ds = V.Defs.part(D.Instance.fill(i, w), V.Marks.of(ks))
+      %Equal.sym(V.Failed, f, V.Failed.of(asked, Bool.or(big, Bool.not(gave_up)), V.Part{ks, V.Marks.of(ks)}, ds, i, Known(Old.Instance.book(i)), why), ef) : True.Failed(i, _)
+      failed_part(i, w, ks, asked, Bool.or(big, Bool.not(gave_up)), why, heard_whys(ds, why, False{},
+        (%eh : Rn.Heard.Ok(ds, _); Rn.core_heard(V.Sizes.of(big, ds), ds, Wh.whole_read(V.Sizes.of(big, ds), ds)))))
