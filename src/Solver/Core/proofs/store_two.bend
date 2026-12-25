@@ -678,7 +678,7 @@ def build(
 
 def up(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T)) -> St.Is(c, w2, t, T):
   match a:
-    case St.Later{x, dd, em, eo}:
+    case St.Later{x, dd, em, eo, ed}:
       Mg.Is.up(St.Ctx.N(c), w, w2, x, t, T, p)
 
 def not7(-k: Nat, -j: Nat, f: {Mg.Form(k) == j : Nat}, e: {Nat.is_eq(j, 7n) == False{} : Bool}) -> {Nat.is_eq(Mg.Form(k), 7n) == False{} : Bool}:
