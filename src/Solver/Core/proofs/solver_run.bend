@@ -2,6 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
+import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../impl.bend as S
 import ../impl.bend as C
@@ -65,10 +66,31 @@ def length_succ(-ds: Defs(), +rest: Defs(), +from: Nat, h: {1n+Nat.add(List.leng
 def Whys(-ds: Defs(), why: List<&2, V.Why>) -> Data:
   Sp.Every(V.Why, why, w => Sp.Why.Ok(ds, w))
 
-def Clean(clean: Bool, -ds: Defs(), from: Nat) -> Data:
-  match clean:
+# one of the refused defs has the name k
+def Whys.has(why: List<&2, V.Why>, +k: List<&2, Word(8n)>) -> Bool:
+  match why:
+    case Nil{}:
+      False{}
+    case Con{V.Why{_, n, _}, rest}:
+      Bool.or(Sd.Name.is_eq(n, k), Whys.has(rest, k))
+
+# the core said 1 of the def at the index j, or it is among the refused ones
+type Judged<-ds: Defs(), -why: List<&2, V.Why>, -j: Nat> is Data:
+  Judged.one{f: L.Found<ds, j>}
+  Judged.no{d: Bk.Def, get: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}, h: {Whys.has(why, L.Def.name(d)) == True{} : Bool}}
+
+def AllJudged(-ds: Defs(), -why: List<&2, V.Why>, n: Nat) -> Data:
+  match n:
+    case 0n:
+      Unit
+    case 1n++p:
+      Sp.And<Judged<ds, why, p>, AllJudged(ds, why, p)>
+
+# when the run is sure, each of the first defs is judged
+def Clean(sure: Bool, -ds: Defs(), -why: List<&2, V.Why>, from: Nat) -> Data:
+  match sure:
     case True{}:
-      L.Founds(ds, from)
+      AllJudged(ds, why, from)
     case False{}:
       Unit
 
@@ -76,23 +98,40 @@ def Clean(clean: Bool, -ds: Defs(), from: Nat) -> Data:
 type Of<-ds: Defs(), -rest: Defs(), -from: Nat, -why: List<&2, V.Why>, -clean: Bool> is Data:
   Of{
     er: {after(from, ds) == rest : Defs()}, en: {Nat.add(List.length(&2, Bk.Def, rest), from) == List.length(&2, Bk.Def, ds) : Nat},
-    ew: Whys(ds, why), ec: Clean(clean, ds, from)}
+    ew: Whys(ds, why), ec: Clean(clean, ds, why, from)}
 
 type Heard.Of<-ds: Defs(), -why: List<&2, V.Why>, -clean: Bool> is Data:
-  Heard.Of{ew: Whys(ds, why), ec: Clean(clean, ds, List.length(&2, Bk.Def, ds))}
+  Heard.Of{ew: Whys(ds, why), ec: Clean(clean, ds, why, List.length(&2, Bk.Def, ds))}
 
 def Heard.Ok(-ds: Defs(), x: V.Heard) -> Data:
   match x:
-    case V.Heard{why, clean, _}:
+    case V.Heard{why, clean}:
       Heard.Of<ds, why, clean>
 
-def clean_next(clean: Bool, fits: Bool, one: Bool, +n: Sl.Sizes, +ds: Defs(), +from: Nat, +bs: Bytes(), +b: Word(8n), read: Ck.Reads(ds, Sl.Commands.whole(n, ds)), eb: Ck.Is.reply(bs, n, ds),
-  ef: {V.Index.fits(from) == fits : Bool}, eo: {V.Byte.is_one(b) == one : Bool}, said: Ck.Letter(bs, from, b), h: Clean(clean, ds, from)) -> Clean(Bool.and(clean, Bool.and(fits, one)), ds, 1n+from):
+def judged_more(-ds: Defs(), +w: V.Why, +why: List<&2, V.Why>, -j: Nat, x: Judged<ds, why, j>) -> Judged<ds, Con{w, why}, j>:
+  match w x:
+    case _ Judged.one{f}:
+      Judged.one{f}
+    case V.Why{_, +n, _} Judged.no{+d, get, h}:
+      Judged.no{d, get, (%Equal.sym(Bool, Whys.has(why, L.Def.name(d)), True{}, h) : {Bool.or(Sd.Name.is_eq(n, L.Def.name(d)), _) == True{} : Bool}; K.or.t(Sd.Name.is_eq(n, L.Def.name(d))))}
+
+def all_more(-ds: Defs(), +w: V.Why, +why: List<&2, V.Why>, n: Nat, x: AllJudged(ds, why, n)) -> AllJudged(ds, Con{w, why}, n):
+  match n x:
+    case 0n _:
+      Unit{}
+    case 1n++p Sp.And{a, b}:
+      Sp.And{judged_more(ds, w, why, p, a), all_more(ds, w, why, p, b)}
+
+def clean_next(clean: Bool, fits: Bool, one: Bool, +n: Sl.Sizes, +ds: Defs(), +d: Bk.Def, +rest: Defs(), +from: Nat, +why: List<&2, V.Why>, +bs: Bytes(), +b: Word(8n), read: Ck.Reads(ds, Sl.Commands.whole(n, ds)), eb: Ck.Is.reply(bs, n, ds),
+  ef: {V.Index.fits(from) == fits : Bool}, eo: {V.Byte.is_one(b) == one : Bool}, said: Ck.Letter(bs, from, b), er: {after(from, ds) == Con{d, rest} : Defs()}, h: Clean(clean, ds, why, from)) ->
+  Clean(Bool.and(clean, fits), ds, V.Why.put(Bool.and(fits, Bool.not(one)), L.Def.name(d), from, b, why), 1n+from):
   match clean fits one:
     case True{} True{} True{}:
-      Tuple{Ck.found_of(n, ds, from, bs, b, read, eb, ef, eo, said), h}
+      Sp.And{Judged.one{Ck.found_of(n, ds, from, bs, b, read, eb, ef, eo, said)}, h}
     case True{} True{} False{}:
-      Unit{}
+      Sp.And{
+        Judged.no{d, after_get(from, ds, d, rest, er), (%Equal.sym(Bool, Sd.Name.is_eq(L.Def.name(d), L.Def.name(d)), True{}, Np.name.refl(L.Def.name(d))) : {Bool.or(_, Whys.has(why, L.Def.name(d))) == True{} : Bool}; {==})},
+        all_more(ds, V.Why{from, L.Def.name(d), b}, why, from, h)}
     case True{} False{} _:
       Unit{}
     case False{} _ _:
@@ -137,20 +176,20 @@ def drop_succ(n: Nat, bs: Bytes(), +b: Word(8n), +more: Bytes(), h: {V.Bytes.dro
     case 1n+m Con{_, xs}:
       drop_succ(m, xs, b, more, h)
 
-def next(+n: Sl.Sizes, +ds: Defs(), +d: Bk.Def, +rest: Defs(), +from: Nat, -why: List<&2, V.Why>, +clean: Bool, +bs: Bytes(), +b: Word(8n), +read: Ck.Reads(ds, Sl.Commands.whole(n, ds)), +eb: Ck.Is.reply(bs, n, ds),
+def next(+n: Sl.Sizes, +ds: Defs(), +d: Bk.Def, +rest: Defs(), +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +bs: Bytes(), +b: Word(8n), +read: Ck.Reads(ds, Sl.Commands.whole(n, ds)), +eb: Ck.Is.reply(bs, n, ds),
   +said: Ck.Letter(bs, from, b), o: Of<ds, Con{d, rest}, from, why, clean>) ->
-  Of<ds, rest, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), L.Def.name(d), from, b, why), Bool.and(clean, Bool.and(V.Index.fits(from), V.Byte.is_one(b)))>:
+  Of<ds, rest, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), L.Def.name(d), from, b, why), Bool.and(clean, V.Index.fits(from))>:
   match o:
     case Of{+er, en, ew, ec}:
       Of{
         after_succ(from, ds, d, rest, er), length_succ(ds, rest, from, en),
         why_next(V.Index.fits(from), V.Byte.is_one(b), n, ds, d, rest, from, why, bs, b, read, eb, {==}, {==}, said, er, ew),
-        clean_next(clean, V.Index.fits(from), V.Byte.is_one(b), n, ds, from, bs, b, read, eb, {==}, {==}, said, ec)}
+        clean_next(clean, V.Index.fits(from), V.Byte.is_one(b), n, ds, d, rest, from, why, bs, b, read, eb, {==}, {==}, said, er, ec)}
 
 def heard_end(-ds: Defs(), -from: Nat, -why: List<&2, V.Why>, -clean: Bool, o: Of<ds, Nil{}, from, why, clean>) -> Heard.Of<ds, why, clean>:
   match o:
     case Of{_, en, ew, ec}:
-      Heard.Of{ew, (%en : Clean(clean, ds, _)
+      Heard.Of{ew, (%en : Clean(clean, ds, why, _)
         ec)}
 
 def heard_short(-ds: Defs(), -rest: Defs(), -from: Nat, -why: List<&2, V.Why>, -clean: Bool, o: Of<ds, rest, from, why, clean>) -> Heard.Of<ds, why, False{}>:
@@ -159,18 +198,18 @@ def heard_short(-ds: Defs(), -rest: Defs(), -from: Nat, -why: List<&2, V.Why>, -
       Heard.Of{ew, Unit{}}
 
 # more: the letters that are left
-def heard(rest: Defs(), more: Bytes(), +n: Sl.Sizes, +ds: Defs(), +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +gave_up: Bool, +bs: Bytes(), +read: Ck.Reads(ds, Sl.Commands.whole(n, ds)), +eb: Ck.Is.reply(bs, n, ds),
-  +el: {V.Bytes.drop(from, V.Bytes.drop(12n, bs)) == more : Bytes()}, o: Of<ds, rest, from, why, clean>) -> Heard.Ok(ds, V.Heard.of(rest, more, from, why, clean, gave_up)):
+def heard(rest: Defs(), more: Bytes(), +n: Sl.Sizes, +ds: Defs(), +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +bs: Bytes(), +read: Ck.Reads(ds, Sl.Commands.whole(n, ds)), +eb: Ck.Is.reply(bs, n, ds),
+  +el: {V.Bytes.drop(from, V.Bytes.drop(12n, bs)) == more : Bytes()}, o: Of<ds, rest, from, why, clean>) -> Heard.Ok(ds, V.Heard.of(rest, more, from, why, clean)):
   match rest more:
     case Nil{} _:
       heard_end(ds, from, why, clean, o)
     case Con{d, rest} Nil{}:
       heard_short(ds, Con{d, rest}, from, why, clean, o)
     case Con{+d, +rest} Con{+b, +more}:
-      heard(rest, more, n, ds, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), L.Def.name(d), from, b, why), Bool.and(clean, Bool.and(V.Index.fits(from), V.Byte.is_one(b))),
-        Bool.or(gave_up, Sl.Letter.gives_up(Sd.Byte.to_u32(b))), bs, read, eb, drop_succ(from, V.Bytes.drop(12n, bs), b, more, el),
+      heard(rest, more, n, ds, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), L.Def.name(d), from, b, why), Bool.and(clean, V.Index.fits(from)),
+        bs, read, eb, drop_succ(from, V.Bytes.drop(12n, bs), b, more, el),
         next(n, ds, d, rest, from, why, clean, bs, b, read, eb, drop_get(from, V.Bytes.drop(12n, bs), b, more, el), o))
 
 # what the core of the sizes n says of the book ds
 def core_heard(+n: Sl.Sizes, +ds: Defs(), +read: Ck.Reads(ds, Sl.Commands.whole(n, ds))) -> Heard.Ok(ds, V.Core.heard(n, ds)):
-  heard(ds, V.Core.letters(n, ds), n, ds, 0n, Nil{}, True{}, False{}, Ck.Reply(n, ds), read, {==}, {==}, Of{{==}, K.add.zero(List.length(&2, Bk.Def, ds)), Unit{}, Unit{}})
+  heard(ds, V.Core.letters(n, ds), n, ds, 0n, Nil{}, True{}, Ck.Reply(n, ds), read, {==}, {==}, Of{{==}, K.add.zero(List.length(&2, Bk.Def, ds)), Unit{}, Unit{}})
