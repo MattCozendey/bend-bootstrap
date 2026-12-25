@@ -168,9 +168,6 @@ def opened(
               Sl.may_later(w, m, w2, m2, Low(D, l), la, bd)),
             qx), qy)})
 
-def closed_free(+l: Nat, +n: Nat, h: {Nat.is_lt(n, l) == True{} : Bool}) -> {Mg.Term.below(Fr.Term.free(n), l) == True{} : Bool}:
-  Fr.below_up(Fr.Term.free(n), 1n+n, l, K.lt.le(n, l, h), Fr.below_free(n))
-
 # one variable
 def low_one(+X: Bk.Term, +l: U32, +h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}, b: Low(X, l)) -> Low(Ev.Term.subst(X, Con{Fr.Term.free(U32.to_nat(l)), Nil{}}, 0n), U32.add(l, 1)):
   +n = U32.to_nat(l)

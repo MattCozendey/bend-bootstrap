@@ -81,7 +81,7 @@ def unknown(-G: Type, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s
 
 def ds.args(i: Fc.Info) -> {Fc.Info.args(Some{i}) == Dr.Info.ds(i) : List<&2, Bool>}:
   match i:
-    case Fc.Info{_, _, _, _}:
+    case Fc.Info{_, _, _, _, _}:
       {==}
 
 def known.args(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: Mn.Known(ds, k, d)) -> {Fc.Info.args(D.Info.of(ds, k)) == Dr.Info.ds(S.Def.info(ds, d)) : List<&2, Bool>}:

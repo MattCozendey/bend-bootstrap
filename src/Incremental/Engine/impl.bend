@@ -10,6 +10,8 @@ import ../../Compiler/Drive/impl.bend as Dr
 import ../../Compiler/Object/impl.bend as Ob
 import ../../Compiler/Link/impl.bend as Lk
 import ../../Compiler/Facts/impl.bend as Fx
+import ../../Solver/Core/shelf.bend as Sh
+import ../../Solver/Core/small.bend as Sb
 import ../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as Inc
 
@@ -285,6 +287,23 @@ type Notes is Data:
     # one before
     now: List<&2, Nt.Home>, was: List<&2, Nt.Home>}
 
+# What our solver said of some defs: ok tells whether it found the defs js in the small book ds. This is so for ever, so an
+# answer needs no care when a def changes: it is one for another small book then
+type Ask is Data:
+  Ask{js: List<&2, List<&2, Word(8n)>>, ds: List<&2, Bk.Def>, ok: Bool}
+
+# What is kept for the next question. on: a question was asked. k: the work that its book allowed. ls: the links of the defs
+# with their types. asks: the answers of a group, at its first name
+type Kept is Data:
+  Kept{on: Bool, k: U32, ls: Nm.Trie<Fx.Link>, asks: Nm.Trie<List<&2, Ask>>}
+
+def Kept.none() -> Kept:
+  Kept{False{}, 0, Nm.Trie.empty{}, Nm.Trie.empty{}}
+
+# What only our solver reads. ts: the defs with their types
+type Facts is Data:
+  Facts{ts: Nm.Trie<Bk.Def>, ke: Kept}
+
 type Engine is Data:
   Engine{
     # the object of the runtime
@@ -297,8 +316,7 @@ type Engine is Data:
     ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>,
     nt: Notes,
     la: Last,
-    # the defs with their types, which only our solver reads
-    ts: Nm.Trie<Bk.Def>}
+    fs: Facts}
 
 def Last.none() -> Last:
   Last{Lk.Linked.empty(), Lk.Homes.none(Bd.Seen), 0n, Nil{}, Nil{}, Picked.empty()}
@@ -306,7 +324,7 @@ def Last.none() -> Last:
 # an engine with no defs. rt: the object of the runtime; n: how many defs the
 # optimizer may put in place of calls, in each object
 def Engine.open(rt: Ob.Obj, n: Nat) -> Engine:
-  Engine{rt, Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}, False{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Notes{False{}, False{}, Nil{}, Nil{}}, Last.none(), Nm.Trie.empty{}}
+  Engine{rt, Nm.Trie.empty{}, Bd.Known{n, Nm.Trie.empty{}, Nm.Trie.empty{}, False{}}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Notes{False{}, False{}, Nil{}, Nil{}}, Last.none(), Facts{Nm.Trie.empty{}, Kept.none()}}
 
 def Engine.runtime(st: Engine) -> Ob.Obj:
   match st:
@@ -348,10 +366,23 @@ def Engine.last(st: Engine) -> Last:
     case Engine{_, _, _, _, _, _, _, la, _}:
       la
 
-def Engine.types(st: Engine) -> Nm.Trie<Bk.Def>:
+def Engine.facts(st: Engine) -> Facts:
   match st:
-    case Engine{_, _, _, _, _, _, _, _, ts}:
+    case Engine{_, _, _, _, _, _, _, _, fs}:
+      fs
+
+def Facts.types(fs: Facts) -> Nm.Trie<Bk.Def>:
+  match fs:
+    case Facts{ts, _}:
       ts
+
+def Facts.kept(fs: Facts) -> Kept:
+  match fs:
+    case Facts{_, ke}:
+      ke
+
+def Engine.types(st: Engine) -> Nm.Trie<Bk.Def>:
+  Facts.types(Engine.facts(st))
 
 def Notes.plain(nt: Notes) -> Bool:
   match nt:
@@ -471,9 +502,9 @@ def Small.same(d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, ss: Picked) -> Bool:
 # edited, or is new, counts as another one
 def Iface.same(i: Maybe<&2, Bd.Iface>, j: Maybe<&2, Bd.Iface>, small: Unit -> Bool) -> Bool:
   match i j:
-    case Some{Bd.Iface{Fc.Info{ds, w, None{}, None{}}, Nil{}}} Some{Bd.Iface{Fc.Info{es, v, None{}, None{}}, Nil{}}}:
-      Flags.same(ds, es) && Nat.is_eq(w, v)
-    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}}, _}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}}, _}}:
+    case Some{Bd.Iface{Fc.Info{ds, w, None{}, None{}, b}, Nil{}}} Some{Bd.Iface{Fc.Info{es, v, None{}, None{}, c}, Nil{}}}:
+      Flags.same(ds, es) && Nat.is_eq(w, v) && Bool.same(b, c)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, _}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, _}}:
       small(Unit{})
     case None{} None{}:
       True{}
@@ -612,6 +643,184 @@ def Lookers.adds(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, ws: Nm.
     case Con{+k, rest}:
       Lookers.adds(rest, ds, Lookers.add(Prims.names(ds, k), k, ws))
 
+# What our solver says
+# --------------------
+#
+# The same as Trie.found of Facts, with the answers that are kept. The question is made anew each time, from the links; so
+# only an answer that was for the very same small book is used.
+
+def Defs.same(ds: List<&2, Bk.Def>, es: List<&2, Bk.Def>) -> Bool:
+  match ds es:
+    case Nil{} Nil{}:
+      True{}
+    case Con{d, r} Con{e, s}:
+      Fx.And.then(Def.same(Some{d}, Some{e}), u => Defs.same(r, s))
+    case _ _:
+      False{}
+
+def Asks.if(is_it: Bool, ok: Bool, next: Unit -> Maybe<&2, Bool>) -> Maybe<&2, Bool>:
+  match is_it:
+    case True{}:
+      Some{ok}
+    case False{}:
+      next(Unit{})
+
+# the answer for the defs js in the small book ds, when it is there
+def Asks.find(xs: List<&2, Ask>, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Bool>:
+  match xs:
+    case Nil{}:
+      None{}
+    case Con{Ask{ks, es, ok}, rest}:
+      Asks.if(Fx.And.then(Names.same(ks, js), u => Defs.same(es, ds)), ok, u => Asks.find(rest, js, ds))
+
+def Ask.done(m: Maybe<&2, Bool>, k: U32, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> Ask:
+  match m:
+    case Some{ok}:
+      Ask{js, ds, ok}
+    case None{}:
+      Ask{js, ds, Fx.Small.is_found(k, js, ds)}
+
+def Ask.of(k: U32, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, xs: List<&2, Ask>) -> Ask:
+  Ask.done(Asks.find(xs, js, ds), k, js, ds)
+
+def Need.ask(k: U32, x: Sh.Shelf, js: List<&2, List<&2, Word(8n)>>, need: Fx.Need, xs: List<&2, Ask>) -> Ask:
+  match need:
+    case Fx.Need{ks, real, _}:
+      Ask.of(k, js, Sb.Small.book(ks, real, x), xs)
+
+# done with the answer a, and when it is no, what comes next
+def Ask.then(a: Ask, done: List<&2, Ask>, next: List<&2, Ask> -> List<&2, Ask>) -> List<&2, Ask>:
+  match a:
+    case Ask{js, ds, True{}}:
+      Con{Ask{js, ds, True{}}, done}
+    case Ask{js, ds, False{}}:
+      next(Con{Ask{js, ds, False{}}, done})
+
+# done with the answers for the small books ws of the group js, the last one first
+def Widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Fx.Links, +xs: List<&2, Ask>, done: List<&2, Ask>) -> List<&2, Ask>:
+  match ws:
+    case Nil{}:
+      done
+    case Con{w, rest}:
+      Ask.then(Need.ask(k, x, js, Fx.Need.of(js, ls, w), xs), done, done => Widths.ask(rest, k, x, js, ls, xs, done))
+
+def Group.ask(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Fx.Links, +xs: List<&2, Ask>) -> List<&2, Ask>:
+  Widths.ask(Fx.Widths(), k, x, js, ls, xs, Nil{})
+
+def Asks.ok(xs: List<&2, Ask>) -> Bool:
+  match xs:
+    case Con{Ask{_, _, ok}, _}:
+      ok
+    case Nil{}:
+      False{}
+
+def Asks.list(m: Maybe<&2, List<&2, Ask>>) -> List<&2, Ask>:
+  match m:
+    case Some{xs}:
+      xs
+    case None{}:
+      Nil{}
+
+# the first name of a group
+def Names.first(js: List<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
+  match js:
+    case Con{k, _}:
+      k
+    case Nil{}:
+      Nil{}
+
+# whether the solver found all that it was asked, and what to keep
+type Told is Data:
+  Told{ok: Bool, asks: Nm.Trie<List<&2, Ask>>}
+
+def Told.then(ok: Bool, +t: Nm.Trie<List<&2, Ask>>, next: Nm.Trie<List<&2, Ask>> -> Told) -> Told:
+  match ok:
+    case True{}:
+      next(t)
+    case False{}:
+      Told{False{}, t}
+
+def Groups.ask(gs: List<&2, Fx.Group>, +k: U32, +x: Sh.Shelf, +ls: Fx.Links, +t: Nm.Trie<List<&2, Ask>>) -> Told:
+  match gs:
+    case Nil{}:
+      Told{True{}, t}
+    case Con{Fx.Group{_, +js}, rest}:
+      +xs = Group.ask(k, x, js, ls, Asks.list(Nm.Trie.get(List<&2, Ask>, Names.first(js), t)))
+      Told.then(Asks.ok(xs), Nm.Trie.set(List<&2, Ask>, Names.first(js), Some{xs}, t), t => Groups.ask(rest, k, x, ls, t))
+
+def Question.ask(q: Maybe<&2, Fx.Question>, k: U32, +t: Nm.Trie<List<&2, Ask>>) -> Told:
+  match q:
+    case Some{Fx.Question{+ds, ls}}:
+      Told.then(Fx.Defs.are_new(ds, Nm.Trie.empty{}), t, t => Groups.ask(Fx.Groups.of(ds), k, Fx.Defs.shelf(ds), ls, t))
+    case None{}:
+      Told{False{}, t}
+
+# ls with the links of the defs js of ts
+def Links.renew(js: List<&2, List<&2, Word(8n)>>, +ts: Nm.Trie<Bk.Def>, +ls: Nm.Trie<Fx.Link>) -> Nm.Trie<Fx.Link>:
+  match js:
+    case Nil{}:
+      ls
+    case Con{+k, rest}:
+      Links.renew(rest, ts, Nm.Trie.set(Fx.Link, k, Fx.Link.may(Nm.Trie.get(Bk.Def, k, ts)), ls))
+
+# the links of ts. js: the names that may have another def than before
+def Kept.links(ke: Kept, js: List<&2, List<&2, Word(8n)>>, ts: Nm.Trie<Bk.Def>) -> Nm.Trie<Fx.Link>:
+  match ke:
+    case Kept{True{}, _, ls, _}:
+      Links.renew(js, ts, ls)
+    case Kept{False{}, _, _, _}:
+      Fx.Trie.links(ts)
+
+def Kept.asks.if(same: Bool, t: Nm.Trie<List<&2, Ask>>) -> Nm.Trie<List<&2, Ask>>:
+  match same:
+    case True{}:
+      t
+    case False{}:
+      Nm.Trie.empty{}
+
+# the answers that were given with the work k
+def Kept.asks(ke: Kept, k: U32) -> Nm.Trie<List<&2, Ask>>:
+  match ke:
+    case Kept{_, j, _, t}:
+      Kept.asks.if(U32.is_eq(j, k), t)
+
+type Answer is Data:
+  Answer{fd: Bool, ke: Kept}
+
+def Answer.fd(a: Answer) -> Bool:
+  match a:
+    case Answer{fd, _}:
+      fd
+
+def Answer.kept(a: Answer) -> Kept:
+  match a:
+    case Answer{_, ke}:
+      ke
+
+def Told.answer(x: Told, k: U32, ls: Nm.Trie<Fx.Link>) -> Answer:
+  match x:
+    case Told{ok, t}:
+      Answer{ok, Kept{True{}, k, ls, t}}
+
+# n: the work that the defs ts allow
+def Kept.move(n: Nat, js: List<&2, List<&2, Word(8n)>>, ts: Nm.Trie<Bk.Def>, +ke: Kept) -> Answer:
+  match n:
+    case 0n:
+      Answer{False{}, Kept.none()}
+    case 1n+p:
+      +k = U32.from_nat(1n+p)
+      +ls = Kept.links(ke, js, ts)
+      Told.answer(Question.ask(Fx.Links.question(ls), k, Kept.asks(ke, k)), k, ls)
+
+# whether our solver finds the defs ts. js: the names that may have another def than before. same: they have none. fd:
+# what it said before
+def Facts.move(same: Bool, js: List<&2, List<&2, Word(8n)>>, +ts: Nm.Trie<Bk.Def>, fd: Bool, ke: Kept) -> Answer:
+  match same:
+    case True{}:
+      Answer{fd, ke}
+    case False{}:
+      Kept.move(Fx.Trie.steps(ts), js, ts, ke)
+
 # Moves
 # -----
 
@@ -698,16 +907,7 @@ def Types.same(js: List<&2, List<&2, Word(8n)>>, +t: Nm.Trie<Bk.Def>, +u: Nm.Tri
     case Con{+k, rest}:
       Def.same(Nm.Trie.get(Bk.Def, k, t), Nm.Trie.get(Bk.Def, k, u)) && Types.same(rest, t, u)
 
-# whether our solver finds the defs ts. fd: what it said of the defs before; the same defs are
-# not asked again
-def Types.found(same: Bool, fd: Bool, ts: Nm.Trie<Bk.Def>) -> Bool:
-  match same:
-    case True{}:
-      fd
-    case False{}:
-      Fx.Trie.found(ts)
-
-def Engine.renew(+js: List<&2, List<&2, Word(8n)>>, +r: Ifaces, +st: Engine, +ds: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>, ts: Nm.Trie<Bk.Def>, fd: Bool) -> Engine:
+def Engine.renew(+js: List<&2, List<&2, Word(8n)>>, +r: Ifaces, +st: Engine, +ds: Nm.Trie<Bk.Def>, sg: Nm.Trie<Nv.Sig>, fs: Facts, fd: Bool) -> Engine:
   +es = Engine.entries(st)
   +us = Engine.users(st)
   +cs = Ifaces.changed(r)
@@ -715,16 +915,17 @@ def Engine.renew(+js: List<&2, List<&2, Word(8n)>>, +r: Ifaces, +st: Engine, +ds
   Engine{Engine.runtime(st), ds, Bd.Known{Bd.Known.fuel(Engine.known(st)), sg, Ifaces.trie(r), fd},
     Entries.renew(js, ds, Entries.drop(Names.dropped(Engine.is_wide(st), ks, cs, es), es)),
     Users.renew(js, ds, es, us),
-    Lookers.adds(js, ds, Engine.lookers(st)), Engine.notes(st), Last.changed(ks, Last.changed(js, Engine.last(st))), ts}
+    Lookers.adds(js, ds, Engine.lookers(st)), Engine.notes(st), Last.changed(ks, Last.changed(js, Engine.last(st))), fs}
 
-def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, ts: Nm.Trie<Bk.Def>, fd: Bool) -> Engine:
-  Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg, ts, fd)
+def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, fs: Facts, fd: Bool) -> Engine:
+  Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
 
 # st with the defs ds, whose signatures are sg; ts: these defs with their types. js: the names
 # that may have another def than before, all of them
 def Engine.move(+js: List<&2, List<&2, Word(8n)>>, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ts: Nm.Trie<Bk.Def>) -> Engine:
   +r = Diff.of(js, Engine.defs(st), Bd.Known.sigs(Engine.known(st)), ds, sg, Diff{Picked.empty(), Picked.empty()})
-  Engine.move.of(Engine.again(r, st), Diff.sigs(r), st, ds, sg, ts, Types.found(Types.same(js, Engine.types(st), ts), Bd.Known.found(Engine.known(st)), ts))
+  +a = Facts.move(Types.same(js, Engine.types(st), ts), js, ts, Bd.Known.found(Engine.known(st)), Facts.kept(Engine.facts(st)))
+  Engine.move.of(Engine.again(r, st), Diff.sigs(r), st, ds, sg, Facts{ts, Answer.kept(a)}, Answer.fd(a))
 
 # Edits
 # -----
@@ -816,7 +1017,7 @@ def Engine.keep.of(+new: Picked, wide: Bool, o: Bd.Out, +s: Nt.Side, +k: List<&2
   Engine{Engine.runtime(st), Engine.defs(st), Engine.known(st),
     Nm.Trie.set(Entry, k, Some{Entry.with(Maybe.default(&2, Entry, e, Entry.empty(Nil{})), s, o, Picked.names(new))}, Engine.entries(st)),
     Users.move(Picked.of(Entry.names(e)), new, k, Engine.users(st)),
-    Engine.lookers(st), Notes.made(Engine.notes(st), wide, Nt.Home.def{s, k}), Engine.last(st), Engine.types(st)}
+    Engine.lookers(st), Notes.made(Engine.notes(st), wide, Nt.Home.def{s, k}), Engine.last(st), Engine.facts(st)}
 
 def Homes.names(hs: List<&2, Nt.Home>, r: Picked) -> Picked:
   match hs:

@@ -577,7 +577,7 @@ def few.gets(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +xs: Cd
 # the arguments that a def takes before it looks into one
 def Info.few(i: Fc.Info) -> Nat:
   match i:
-    case Fc.Info{_, w, _, _}:
+    case Fc.Info{_, w, _, _, _}:
       w
 
 def Info.flags(i: Fc.Info) -> List<&2, Bool>:

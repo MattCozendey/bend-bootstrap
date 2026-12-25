@@ -57,9 +57,6 @@ def go_last(M: Mg.Names, -k: Mg.Name) -> {Mg.Names.go(Rk.Named(M, k), len(M)) ==
     case Con{x, t}:
       go_last(t, k)
 
-def and_l(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  K.and.l(a, b, h)
-
 def has_app(+M: Mg.Names, -k: Mg.Name, +x: U32, +h: {Mg.Names.has(M, x) == True{} : Bool}) -> {Mg.Names.has(Rk.Named(M, k), x) == True{} : Bool}:
   %Equal.sym(Nat, len(Rk.Named(M, k)), 1n+len(M), len_app(M, k)) : {Bool.and(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), _)) == True{} : Bool}
   %Equal.sym(Bool, Bool.not(U32.is_zero(x)), True{}, K.and.l(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), len(M)), h)) : {Bool.and(_, Nat.is_lt(U32.to_nat(x), 1n+len(M))) == True{} : Bool}

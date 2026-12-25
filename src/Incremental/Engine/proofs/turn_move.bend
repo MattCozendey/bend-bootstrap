@@ -93,16 +93,17 @@ def quiet.changed(+js: List<&2, Name()>, la: En.Last, +k: Name(), h: {En.Picked.
 def Moved(-b: En.Last, -a: En.Last) -> Data:
   Sigma<&2, &2, List<&2, Name()>, js => Sigma<&2, &2, List<&2, Name()>, ks => {b == En.Last.changed(ks, En.Last.changed(js, a)) : En.Last}>>
 
-def renewed(+js: List<&2, Name()>, +r: En.Ifaces, +st: En.Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ts: Nm.Trie<Bk.Def>, +fd: Bool) -> Moved(En.Engine.last(En.Engine.renew(js, r, st, ds, sg, ts, fd)), En.Engine.last(st)):
+def renewed(+js: List<&2, Name()>, +r: En.Ifaces, +st: En.Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +fs: En.Facts, +fd: Bool) -> Moved(En.Engine.last(En.Engine.renew(js, r, st, ds, sg, fs, fd)), En.Engine.last(st)):
   (js, (En.Picked.names(En.Users.all(En.Ifaces.changed(r), En.Engine.users(st), En.Picked.empty())), {==}))
 
-def moved.of(+js: List<&2, Name()>, +ss: En.Picked, +st: En.Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ts: Nm.Trie<Bk.Def>, +fd: Bool) -> Moved(En.Engine.last(En.Engine.move.of(js, ss, st, ds, sg, ts, fd)), En.Engine.last(st)):
-  renewed(js, En.Ifaces.redo(js, En.Engine.defs(st), ds, sg, ss, En.Ifaces{Bd.Known.ifaces(En.Engine.known(st)), Nil{}}), st, ds, sg, ts, fd)
+def moved.of(+js: List<&2, Name()>, +ss: En.Picked, +st: En.Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +fs: En.Facts, +fd: Bool) -> Moved(En.Engine.last(En.Engine.move.of(js, ss, st, ds, sg, fs, fd)), En.Engine.last(st)):
+  renewed(js, En.Ifaces.redo(js, En.Engine.defs(st), ds, sg, ss, En.Ifaces{Bd.Known.ifaces(En.Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
 
 def moved(+m: Mv.Move, +st: En.Engine) -> Moved(En.Engine.last(Mv.Move.run(m, st)), En.Engine.last(st)):
   +r = En.Diff.of(Mv.Move.names(m, st), En.Engine.defs(st), Bd.Known.sigs(En.Engine.known(st)), Mv.Move.defs(m, st), Mv.Move.sigs(m, st), En.Diff{En.Picked.empty(), En.Picked.empty()})
-  moved.of(En.Engine.again(r, st), En.Diff.sigs(r), st, Mv.Move.defs(m, st), Mv.Move.sigs(m, st), Mv.Move.types(m, st),
-    En.Types.found(En.Types.same(Mv.Move.names(m, st), En.Engine.types(st), Mv.Move.types(m, st)), Bd.Known.found(En.Engine.known(st)), Mv.Move.types(m, st)))
+  +ts = Mv.Move.types(m, st)
+  +a = En.Facts.move(En.Types.same(Mv.Move.names(m, st), En.Engine.types(st), ts), Mv.Move.names(m, st), ts, Bd.Known.found(En.Engine.known(st)), En.Facts.kept(En.Engine.facts(st)))
+  moved.of(En.Engine.again(r, st), En.Diff.sigs(r), st, Mv.Move.defs(m, st), Mv.Move.sigs(m, st), En.Facts{ts, En.Answer.kept(a)}, En.Answer.fd(a))
 
 def moved.alike(-b: En.Last, +a: En.Last, h: Moved(b, a)) -> Alike(b, a):
   (+js, r) = h

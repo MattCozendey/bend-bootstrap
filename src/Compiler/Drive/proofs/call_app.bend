@@ -346,10 +346,10 @@ def flags.of(i: Maybe<&2, Fc.Info>, -E: D.Env, -k: List<&2, Word(8n)>, +e: Bool,
   match i:
     case None{}:
       Unit{}
-    case Some{Fc.Info{+ds, +w, +b, +a}}:
+    case Some{Fc.Info{+ds, +w, +b, +a, +il}}:
       (+rest, q) = h
       %Equal.sym(List<&2, Bool>, ds, Con{e, rest}, Equal.trans(List<&2, Bool>, ds, Fc.Info.args(D.Info.of(D.Env.book(E), k)), Con{e, rest},
-        Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(D.Env.book(E), k)), ds, Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(D.Env.book(E), k), Some{Fc.Info{ds, w, b, a}}, kn)), q)) : Flags(_, e)
+        Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(D.Env.book(E), k)), ds, Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(D.Env.book(E), k), Some{Fc.Info{ds, w, b, a, il}}, kn)), q)) : Flags(_, e)
       {==}
 
 def glo.ok(ds: List<&2, Bool>, +cx: Dr.Ctx, +d: Bool, +e: Bool, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), +k: List<&2, Word(8n)>, +v: Cd.Val,

@@ -545,10 +545,10 @@ def call.of(xs: Maybe<&2, List<&2, Fl.Atom>>, +ds: List<&2, Bool>, +k: List<&2, 
 def call.info(i: Maybe<&2, Fc.Info>, +k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat, +sg: Sigs, +ns: Nm.Trie<Fc.Info>, +e: {Nm.Trie.get(Fc.Info, k, ns) == i : Maybe<&2, Fc.Info>},
   l: Ok(Nat.is_lt(0n, List.length(&2, Fl.Atom, as))), +h: Ok(Fl.Atoms.fit(as)), +g: Fun(k, sg)) -> Good(Fa.Call.code(Fa.Atoms.fit(Fc.Info.args(i), as), k, as, n), sg, ns):
   match i as:
-    case Some{Fc.Info{+ds, +p, +q, +r}} +as0:
+    case Some{Fc.Info{+ds, +p, +q, +r, +il}} +as0:
       call.of(Fa.Atoms.fit(ds, as0), ds, k, as0, n, sg, ns, args.fit(ds, as0, h),
         +m => +e2 =>
-          %Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, k, ns), Some{Fc.Info{ds, p, q, r}}, e) : Ok(Pl.Info.takes(_, m))
+          %Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, k, ns), Some{Fc.Info{ds, p, q, r, il}}, e) : Ok(Pl.Info.takes(_, m))
           %e2 : Ok(Nat.is_eq(List.length(&2, Bool, ds), _))
           K.eq.refl(List.length(&2, Bool, ds)), h, g)
     case None{} Nil{}:

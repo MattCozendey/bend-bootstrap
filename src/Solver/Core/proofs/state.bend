@@ -212,9 +212,6 @@ type Rows.Held<-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>> is Data:
 def Lt(a: U32, b: U32) -> Bool:
   Nat.is_lt(U32.to_nat(a), U32.to_nat(b))
 
-def Le(a: U32, b: U32) -> Bool:
-  Nat.is_le(U32.to_nat(a), U32.to_nat(b))
-
 type HeadOk<-k: Bool, -w: Mg.Rows, -g: U32, -x: S.Head> is Data:
   HeadOk.old{g2: U32, r: U32, e: {x == S.Head{g2, r} : S.Head}, lt: {Lt(g2, g) == True{} : Bool}}
   HeadOk.now{r: U32, e: {x == S.Head{g, r} : S.Head}, p: Num<k, w, r>}
@@ -438,10 +435,6 @@ type If<-b: Bool, -Q: Data> is Data:
 type Said<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St & Bool, -Q: Data> is Data:
   Said{
     -w2: Mg.Rows, m2: M, b: Bool, e: {r == (st(m2), b) : S.St & Bool}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>, q: If<b, May<m2, Q>>}
-
-# a function that gives a state alone
-type Went<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St> is Data:
-  Went{-w2: Mg.Rows, m2: M, e: {r == st(m2) : S.St}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>}
 
 # Reading a row
 # -------------

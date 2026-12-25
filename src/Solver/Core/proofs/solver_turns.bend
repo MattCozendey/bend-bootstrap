@@ -91,10 +91,6 @@ def drop_hints(ts: Turns(), +ks: Names(), +js: Names(), +rest: Hints(), +hn: {V.
     case Con{+u, +more}:
       drop_if(V.Names.same(T.Turn.ks(u), ks), u, more, ks, js, rest, {==}, hn, drop_hints(more, ks, js, rest, hn))
 
-# the new turn knows what the old ones knew of its names
-def Big(+ts: Turns(), +t: V.Turn) -> Type:
-  @+rest: Hints() -> Is(Last(V.Turns.hints(ts, T.Turn.ks(t), rest))) -> Is(Last(Tells(t, rest)))
-
 def put_if(b: Bool, +ts: Turns(), +t: V.Turn, +js: Names(), +rest: Hints(), +eb: {V.Names.same(T.Turn.ks(t), js) == b : Bool}, big: {b == True{} : Bool} -> Is(Last(V.Turns.hints(ts, T.Turn.ks(t), rest))) -> Is(Last(Tells(t, rest))), h: Is(Last(V.Turns.hints(ts, js, rest)))) ->
   Is(Last(V.Turn.hints.if(b, u => Tells(t, rest), u => V.Turns.hints(T.Turns.drop(ts, T.Turn.ks(t)), js, rest)))):
   match b:
@@ -200,11 +196,6 @@ def drop_ok(ts: Turns(), +ks: Names(), +i: S.Instance, h: TurnsOk(i, ts)) -> Tur
 # The turn u becomes t: it is of the same names, and it tells what u told
 type Grown<-u: V.Turn, -t: V.Turn> is Type:
   Grown{ks: {T.Turn.ks(t) == T.Turn.ks(u) : Names()}, big: @+rest: Hints() -> Is(Last(Tells(u, rest))) -> Is(Last(Tells(t, rest)))}
-
-def grown_then(-u: V.Turn, -t: V.Turn, -v: V.Turn, a: Grown<u, t>, b: Grown<t, v>) -> Grown<u, v>:
-  match a b:
-    case Grown{k, f} Grown{k2, f2}:
-      Grown{Equal.trans(Names(), T.Turn.ks(v), T.Turn.ks(t), T.Turn.ks(u), k2, k), +rest => h => f2(rest, f(rest, h))}
 
 # the turn of a question of the compiled instance is put back
 def put_say(+i: S.Instance, +whole: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +ts: Turns(), +t2: V.Turn, +room: Bool, +room2: Bool, big: @+rest: Hints() -> Is(Last(V.Turns.hints(ts, T.Turn.ks(t2), rest))) -> Is(Last(Tells(t2, rest))), +js: Names()) ->

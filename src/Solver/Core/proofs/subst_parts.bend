@@ -193,13 +193,6 @@ def lt_plus(q: Nat, +i: Nat, +d: Nat, h: {Nat.is_lt(i, d) == True{} : Bool}) -> 
     case 1n+q:
       lt_plus(q, i, d, h)
 
-def lt_self(d: Nat) -> {Nat.is_lt(d, 1n+d) == True{} : Bool}:
-  match d:
-    case 0n:
-      {==}
-    case 1n+p:
-      lt_self(p)
-
 # an index below 1 + p is p, or below p
 def lt_split(i: Nat, p: Nat, h: {Nat.is_lt(i, 1n+p) == True{} : Bool}, e: {Nat.is_eq(i, p) == False{} : Bool}) -> {Nat.is_lt(i, p) == True{} : Bool}:
   match i p:

@@ -150,16 +150,6 @@ def core_of(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> Da.CoOf<c>
     case CoreOk.ask{h}:
       ask_core(bs, c, h)
 
-def NumX(n: C.Num) -> U32:
-  match n:
-    case C.Num{x, _}:
-      x
-
-def NumR(n: C.Num) -> List<&2, Word(8n)>:
-  match n:
-    case C.Num{_, r}:
-      r
-
 def sized_letters(+rows: U32, +book: U32, +names: U32, r: C.Num, -c: C.Core, h: As.Shape<c>) -> Re.Read<Nil{}, La.Reply.core(C.Core.sized.letters(rows, U32.max(book, 13), names, r, c))>:
   match r h:
     case C.Num{+letters, rest} As.Shape{r, us, room, known, whole, steps, most, reads, e}:

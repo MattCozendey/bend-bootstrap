@@ -38,20 +38,6 @@ def LivesIn(ds: List<&2, Bk.Def>, i: Nat, rest: List<&2, Bk.Def>, ks: List<&2, P
     case Con{Bk.Def{k, _, v, _}, tail}:
       Sigma<&2, &2, Live.if(Th.Names.has(ks, k), ds, i, v), _ => LivesIn(ds, 1n+i, tail, ks)>
 
-def live_some(b: Bool, -ds: List<&2, Bk.Def>, -i: Nat, -v: Bk.Term, l: {Lv.Def.is_live(ds, i, v) == True{} : Bool}) -> Live.if(b, ds, i, v):
-  match b:
-    case True{}:
-      l
-    case False{}:
-      Unit{}
-
-def lives_some(-ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, -i: Nat, +ks: List<&2, Pb.Name()>, lv: Lives(ds, i, rest)) -> LivesIn(ds, i, rest, ks):
-  match rest lv:
-    case Nil{} _:
-      Unit{}
-    case Con{Bk.Def{+k, T, +v, o}, tail} Tuple{l, lv}:
-      (live_some(Th.Names.has(ks, k), ds, i, v, l), lives_some(ds, tail, 1n+i, ks, lv))
-
 # each of the defs rest is typed in the book ds
 def Typeds(ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>) -> Type:
   match rest:
@@ -59,20 +45,6 @@ def Typeds(ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>) -> Type:
       Unit
     case Con{d, tail}:
       Sigma<Th.Def.Typed<ds, d>, _ => Typeds(ds, tail)>
-
-def good_lives(-ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, -i: Nat, g: D.Defs.Good(ds, i, rest)) -> Lives(ds, i, rest):
-  match rest g:
-    case Nil{} _:
-      Unit{}
-    case Con{Bk.Def{k, T, v, o}, tail} Tuple{Tuple{_, lv}, g}:
-      (lv, good_lives(ds, tail, 1n+i, g))
-
-def good_typeds(-ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, -i: Nat, g: D.Defs.Good(ds, i, rest)) -> Typeds(ds, rest):
-  match rest g:
-    case Nil{} _:
-      Unit{}
-    case Con{Bk.Def{k, T, v, o}, tail} Tuple{Tuple{ty, _}, g}:
-      (ty, good_typeds(ds, tail, 1n+i, g))
 
 def good_of(-ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, -i: Nat, ts: Typeds(ds, rest), lv: Lives(ds, i, rest)) -> D.Defs.Good(ds, i, rest):
   match rest ts lv:

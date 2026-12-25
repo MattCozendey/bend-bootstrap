@@ -153,15 +153,3 @@ def co(c: CD) -> C.Core:
 
 type CoOf<-c: C.Core> is Data:
   CoOf{x: CD, e: {c == co(x) : C.Core}}
-
-def co_of.go(-r: R.Reader, -us: Array<U32>, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32, a: ReOf<r>, b: TreeOf<U32, us>) -> CoOf<C.Core{r, us, room, known, whole, steps, most, reads}>:
-  match a b:
-    case ReOf{a, ea} TreeOf{b, eb}:
-      %Equal.sym(R.Reader, r, re(a), ea) : CoOf<C.Core{_, us, room, known, whole, steps, most, reads}>
-      %Equal.sym(Array<U32>, us, Ar.arr(U32, b), eb) : CoOf<C.Core{re(a), _, room, known, whole, steps, most, reads}>
-      CoOf{CD{a, b, room, known, whole, steps, most, reads}, {==}}
-
-def co_of(c: C.Core) -> CoOf<c>:
-  match c:
-    case C.Core{r, us, room, known, whole, steps, most, reads}:
-      co_of.go(r, us, room, known, whole, steps, most, reads, re_of(r), tree_of(U32, us))

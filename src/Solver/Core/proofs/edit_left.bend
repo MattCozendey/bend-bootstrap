@@ -473,6 +473,3 @@ def kept_apart(-ks: R.Names(), -y: E.Left, k: Kept<ks, y>) -> R.Apart(ks, E.Left
 # when ks holds all that its defs name, and no name of g, no name of ks goes with g
 def out_apart(+ds: Defs(), +g: Gone(), +ks: R.Names(), a: R.Apart(ks, g), s: Sp.Every(Bk.Def, ds, d => Safe(ks, d))) -> R.Apart(ks, Out(ds, g)):
   kept_apart(ks, E.Left.from(ds, g), more_kept(Len(ds), Len(ds), Start(ds, g), ks, go_kept(ds, Nil{}, g, ks, a, s, Unit{})))
-
-def went_apart(+ds: Defs(), +n: R.Name(), +ks: R.Names(), hn: {Th.Names.has(ks, n) == False{} : Bool}, s: Sp.Every(Bk.Def, ds, d => Safe(ks, d))) -> R.Apart(ks, Went(ds, n)):
-  out_apart(ds, Y.Marks.put(n, Nm.Trie.empty{}), ks, apart_put(ks, n, Nm.Trie.empty{}, apart_empty(ks), hn), s)

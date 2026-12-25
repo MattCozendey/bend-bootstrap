@@ -256,7 +256,7 @@ def own.lands(-f: Nt.Fn, +as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Block>, +td: L
 
 def info.takes(i: Maybe<&2, Fc.Info>, +as: List<&2, Fl.Atom>, h: R.True(Dr.Info.takes(i, as))) -> R.True(Pl.Info.takes(i, List.length(&2, Fl.Atom, as))):
   match i:
-    case Some{Fc.Info{+ds, _, _, _}}:
+    case Some{Fc.Info{+ds, _, _, _, +il}}:
       eq.sym(List.length(&2, Fl.Atom, as), List.length(&2, Bool, ds), h)
     case None{}:
       h
@@ -506,28 +506,28 @@ def tpl.first(+t: Dr.Tpl, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +z: Nat, +h: D
 # the first block of the calls of a def
 def worker.good(i: Fc.Info, +b: Dr.Body, +t2: Dr.Tab, +sl: Bool, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +z: Nat, +h: Dr.Chooser, +t0: Dr.Tpl) -> First.good(Dr.Worker.run(i, Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Ctx{o, d, ns}, Dr.Def.world(1n, z), h), Dr.Ctx{o, d, ns}, t0, 1n, o):
   match i:
-    case Fc.Info{_, _, _, Some{Fc.Arith{+ts, +c}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith{+ts, +c}}, _}:
       arith.good(Dr.World.place(Dr.Def.world(1n, z), Dr.Tpl{Fl.Way.run{}, b, t2, sl}), ts, c, b, t2, sl, o, d, ns, h, t0, Dr.Def.world(1n, z), F.place.go(Dr.Def.world(1n, z), Dr.Tpl{Fl.Way.run{}, b, t2, sl}, t0, 1n, world.fits(1n, z, t0)))
-    case Fc.Info{_, _, _, Some{Fc.Arith.word{_}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith.word{_}}, _}:
       tpl.first(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, o, d, ns, z, h, t0)
-    case Fc.Info{_, _, _, Some{Fc.Arith.nat{}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith.nat{}}, _}:
       tpl.first(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, o, d, ns, z, h, t0)
-    case Fc.Info{_, _, _, Some{Fc.Arith.form{_}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith.form{_}}, _}:
       tpl.first(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, o, d, ns, z, h, t0)
-    case Fc.Info{_, _, _, None{}}:
+    case Fc.Info{_, _, _, None{}, _}:
       tpl.first(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, o, d, ns, z, h, t0)
 
 def worker.entry(i: Fc.Info, +b: Dr.Body, +t2: Dr.Tab, +sl: Bool, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +w: Dr.World, +h: Dr.Chooser, +m: Nat, e: {Dr.Tab.vals(t2) == m : Nat}) -> Entry.good(Dr.Worker.run(i, Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Ctx{o, d, ns}, w, h), o, m):
   match i:
-    case Fc.Info{_, _, _, Some{Fc.Arith{+ts, +c}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith{+ts, +c}}, _}:
       arith.entry(Dr.World.place(w, Dr.Tpl{Fl.Way.run{}, b, t2, sl}), ts, c, Dr.Tab.vals(t2), o, d, ns, h, m, e)
-    case Fc.Info{_, _, _, Some{Fc.Arith.word{_}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith.word{_}}, _}:
       entry.drive(Dr.Tpl.drive(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Ctx{o, d, ns}, w, h), b, t2, sl, o, d, ns, m, e)
-    case Fc.Info{_, _, _, Some{Fc.Arith.nat{}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith.nat{}}, _}:
       entry.drive(Dr.Tpl.drive(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Ctx{o, d, ns}, w, h), b, t2, sl, o, d, ns, m, e)
-    case Fc.Info{_, _, _, Some{Fc.Arith.form{_}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith.form{_}}, _}:
       entry.drive(Dr.Tpl.drive(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Ctx{o, d, ns}, w, h), b, t2, sl, o, d, ns, m, e)
-    case Fc.Info{_, _, _, None{}}:
+    case Fc.Info{_, _, _, None{}, _}:
       entry.drive(Dr.Tpl.drive(Dr.Tpl{Fl.Way.run{}, b, t2, sl}, Dr.Ctx{o, d, ns}, w, h), b, t2, sl, o, d, ns, m, e)
 
 # the first block of a loop
@@ -835,8 +835,8 @@ def levels.length(n: Nat, +i: Nat) -> {List.length(&2, Fl.Atom, List.append(&2, 
 def own.takes(-cx: Dr.Ctx, -k: List<&2, Word(8n)>, i: Fc.Info, +as: List<&2, Fl.Atom>, -lo: Nat, e: {Dr.Ctx.info(cx, k) == Some{i} : Maybe<&2, Fc.Info>}, g: {List.length(&2, Bool, Dr.Info.ds(i)) == lo : Nat}, h: {List.length(&2, Fl.Atom, as) == lo : Nat}) ->
   R.True(Dr.Info.takes(Dr.Ctx.info(cx, k), as)):
   match i:
-    case Fc.Info{+ds, +a, +b, +c}:
-      %Equal.sym(Maybe<&2, Fc.Info>, Dr.Ctx.info(cx, k), Some{Fc.Info{ds, a, b, c}}, e) : R.True(Dr.Info.takes(_, as))
+    case Fc.Info{+ds, +a, +b, +c, +il}:
+      %Equal.sym(Maybe<&2, Fc.Info>, Dr.Ctx.info(cx, k), Some{Fc.Info{ds, a, b, c, il}}, e) : R.True(Dr.Info.takes(_, as))
       %Equal.trans(Nat, List.length(&2, Fl.Atom, as), lo, List.length(&2, Bool, ds), h, Equal.sym(Nat, List.length(&2, Bool, ds), lo, g)) : R.True(Nat.is_eq(List.length(&2, Fl.Atom, as), _))
       Nu.nat.same(List.length(&2, Fl.Atom, as))
 

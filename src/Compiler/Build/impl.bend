@@ -104,10 +104,10 @@ type Iface is Data:
 
 def Iface.of(i: Fc.Info, d: Bk.Def) -> Iface:
   match i:
-    case Fc.Info{ds, w, Some{b}, a}:
-      Iface{Fc.Info{ds, w, Some{b}, a}, Def.names(d)}
-    case Fc.Info{ds, w, None{}, a}:
-      Iface{Fc.Info{ds, w, None{}, a}, Nil{}}
+    case Fc.Info{ds, w, Some{b}, a, c}:
+      Iface{Fc.Info{ds, w, Some{b}, a, c}, Def.names(d)}
+    case Fc.Info{ds, w, None{}, a, c}:
+      Iface{Fc.Info{ds, w, None{}, a, c}, Nil{}}
 
 # that of the def d of the book t, whose signatures are sg
 def Def.iface(+sg: Nm.Trie<Nv.Sig>, t: Nm.Trie<Bk.Def>, +d: Bk.Def) -> Iface:
@@ -271,7 +271,7 @@ def Iface.info(i: Maybe<&2, Iface>) -> Fc.Info:
     case Some{Iface{i0, _}}:
       i0
     case None{}:
-      Fc.Info{Nil{}, 0n, None{}, None{}}
+      Fc.Info{Nil{}, 0n, None{}, None{}, False{}}
 
 # the blocks of the side s of the def with the code d. i: what is known of it; ns:
 # what is known of the defs in its scope
