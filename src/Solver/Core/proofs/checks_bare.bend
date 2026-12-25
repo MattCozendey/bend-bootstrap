@@ -106,7 +106,7 @@ def run_bare(+j: V.Job, +t: V.Tried) -> {V.Tried.run(j, bare(t)) == bare(V.Tried
 
 def taken_bare(x: V.Taken, -world: List<&2, Bk.Term>, -at: Sh.Shelf, -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>, -fails: List<&2, V.Failed>, -g: Looks()) -> {V.Work.taken(x, world, at, parts, ones, fails, Nm.Trie.empty{}) == Bare.work(V.Work.taken(x, world, at, parts, ones, fails, g)) : V.Work}:
   match x:
-    case V.Taken{_, _, _}:
+    case V.Taken{_, _}:
       {==}
 
 def want_bare(ws: List<&2, V.Want>, +i: S.Instance, +over: Marks(), +world: List<&2, Bk.Term>, +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +fails: List<&2, V.Failed>, +runs: List<&2, V.Run>, -g: Looks()) ->

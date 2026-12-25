@@ -190,14 +190,14 @@ def Fit(-x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, +r: 
 
 def Good(-x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, t: V.Taken) -> Data:
   match t:
-    case V.Taken{r, _, _}:
+    case V.Taken{r, _}:
       Fit(x, ks, c, open, step, r)
 
-def take_if(b: Bool, +r: V.Run, t: V.Taken, -x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, h: {b == True{} : Bool} -> Fit(x, ks, c, open, step, r), g: Good(x, ks, c, open, step, t)) -> Good(x, ks, c, open, step, V.Taken.if(b, r, t)):
+def take_if(b: Bool, +r: V.Run, -rest: List<&2, V.Run>, t: V.Taken, -x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, h: {b == True{} : Bool} -> Fit(x, ks, c, open, step, r), g: Good(x, ks, c, open, step, t)) -> Good(x, ks, c, open, step, V.Taken.if(b, r, rest, t)):
   match b t:
-    case True{} V.Taken{s, more, new}:
+    case True{} V.Taken{s, more}:
       h({==})
-    case False{} V.Taken{s, more, new}:
+    case False{} V.Taken{s, more}:
       g
 
 def take_good(rs: List<&2, V.Run>, -x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, +new: V.Run, hs: Sp.Every(V.Run, rs, r => Waits(x, r)), hn: Fit(x, ks, c, open, step, new)) -> Good(x, ks, c, open, step, V.Runs.take(rs, step, ks, c, open, new)):
@@ -206,7 +206,7 @@ def take_good(rs: List<&2, V.Run>, -x: Sh.Shelf, +ks: Names(), +c: V.Part, +open
       hn
     case Con{+r, +rest} Sp.And{hr, hrest}:
       +t = V.Runs.take(rest, step, ks, c, open, new)
-      take_if(V.Run.is_less(r, step, ks, c, open, V.Run.left(V.Taken.r(t))), r, t, x, ks, c, open, step,
+      take_if(V.Run.is_less(r, step, ks, c, open, V.Run.left(V.Taken.r(t))), r, rest, t, x, ks, c, open, step,
         e => Sp.And{hr, K.and.l(V.Run.serves(r, step, ks, c, open), Nat.is_le(V.Run.left(r), V.Run.left(V.Taken.r(t))), e)},
         take_good(rest, x, ks, c, open, step, new, hrest, hn))
 
@@ -302,7 +302,7 @@ type Began<-w: V.Work, -t: V.Tried, -ks: Names(), -open: Names(), -s: Nat, -out:
 def taken(k: V.Taken, -s: Nat, +step: Nat, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +ks: Names(), +open: Names(), -out: Data,
   le: Le(s, step), h: Good(x, ks, V.Names.part(ks, x), open, step, k)) -> Began<V.Work.taken(k, w, x, ps, os, fs, g), Tr(w, x, ps, os, fs, rs, g), ks, open, s, out>:
   match k:
-    case V.Taken{+r, +runs, new}:
+    case V.Taken{+r, +runs}:
       Began.run{step, runs, r, {==}, le, h}
 
 def best(i: S.Instance, +ks: Names(), +step: Nat, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +rs: List<&2, V.Run>, hs: Sp.Every(V.Run, rs, r => Waits(x, r))) ->
@@ -485,7 +485,7 @@ def Works(+k: Nat, +ks: Names(), +open: Names(), w: V.Work) -> Data:
 def taken_keep(k0: V.Taken, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +g: Nm.Trie<V.Glance>, +k: Nat, +ks: Names(), +open: Names(),
   h: Le(k, V.Fails.step(fs, ks, V.Names.part(ks, x), open))) -> Works(k, ks, open, V.Work.taken(k0, w, x, ps, os, fs, g)):
   match k0:
-    case V.Taken{r, runs, _}:
+    case V.Taken{r, runs}:
       h
 
 def want_keep(ws: List<&2, V.Want>, +i: S.Instance, +over: Nm.Trie<Bool>, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +k: Nat, +ks: Names(), +open: Names(),
