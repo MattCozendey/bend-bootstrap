@@ -161,7 +161,7 @@ def New(x: Case, +u: Nt.Res) -> Data:
   match x:
     case Case{q, w, nn, ii, v, +s, fs, +ds, +max, +k, +z, +hw}:
       Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Hp.Ex(Nat, a => Sp.And({u == Nt.Res.ret{Nt.Wd.arr{a, 0n, k}, Nt.State.set(t, Nt.Reg.hp(), hw)} : Nt.Res},
-        Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(A.Dir.after(ds, xs), A.Arr(xs, a, 0n, k, z))))))))
+        Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(A.Dir.after(ds, xs), Sp.And(Next.is(t, Nil{}, hw), A.Arr(xs, a, 0n, k, z)))))))))
 
 def Out(x: Case, +u: Nt.Res) -> Data:
   match x:
@@ -355,9 +355,9 @@ def Blk(+ds: List<&2, A.Blk>, +f: Nt.Wd, +b: Nat, +k: Nat, +es: List<&2, A.Row()
   Sp.And(A.Dir.has(ds, b, A.Blk{A.Sh.one(), k, es, us}), Sp.And(Sp.Le(1n+i, Nt.Flat.size(k)), Sp.And({A.Els.len(es) == Nt.Flat.size(k) : Nat}, Sp.And(Sp.Le(k, Nt.Flat.depth()), Fit(A.Olds.top(us, 2n+b))))))
 
 def new.of(+s: Nt.State, +ds: List<&2, A.Blk>, +max: Nat, +k: Nat, +z: Sp.Tree, +hw: Nt.Wd, +q1: Nat, +w: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +fs: List<&2, Nt.Fun>, +ps: List<&2, Am.Put>, +b: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +q: Nat, +i: Nat, +w0: Nt.Wd, +lt: Sp.Le(1n+i, Nt.Flat.size(k)), +len: {A.Els.len(es) == Nt.Flat.size(k) : Nat},
-  +ez: {At.Tree.put(k, i, A.Row.tree(A.Sh.one(), [v]), A.Els.tree(A.Sh.one(), k, 0n, es)) == z : Sp.Tree}, h: Av.Newest(ds, Nt.State.flat(Wr(ps, s)), max, b, Au.Pushed(A.Sh.one(), k, es, us, q, i, [w0], [v]))) -> New(Case{q1, w, nn, ii, v, s, fs, ds, max, k, z, hw}, Nt.Res.ret{Nt.Wd.arr{q, 0n, k}, Nt.State.set(Wr(ps, s), Nt.Reg.hp(), hw)}):
+  +next: Next.is(s, Nil{}, hw), +ez: {At.Tree.put(k, i, A.Row.tree(A.Sh.one(), [v]), A.Els.tree(A.Sh.one(), k, 0n, es)) == z : Sp.Tree}, h: Av.Newest(ds, Nt.State.flat(Wr(ps, s)), max, b, Au.Pushed(A.Sh.one(), k, es, us, q, i, [w0], [v]))) -> New(Case{q1, w, nn, ii, v, s, fs, ds, max, k, z, hw}, Nt.Res.ret{Nt.Wd.arr{q, 0n, k}, Nt.State.set(Wr(ps, s), Nt.Reg.hp(), hw)}):
   (+ys, (flat, (af, has))) = h
-  (Wr(ps, s), (ys, (q, ({==}, (wr.moves(ps, s), (flat, (af, (%ez : A.Arr(ys, q, 0n, k, _); Ast.arr.push(ys, b, A.Sh.one(), k, es, us, q, [w0], i, [v], lt, len, has)))))))))
+  (Wr(ps, s), (ys, (q, ({==}, (wr.moves(ps, s), (flat, (af, (next.wr(ps, s, Nil{}, hw, next), (%ez : A.Arr(ys, q, 0n, k, _); Ast.arr.push(ys, b, A.Sh.one(), k, es, us, q, [w0], i, [v], lt, len, has))))))))))
 
 def row.one(r: A.Row(), h: {List.length(&2, Nt.Wd, r) == 1n : Nat}) -> {r == [A.Row.head(r)] : A.Row()}:
   match r:
@@ -404,7 +404,7 @@ def el.word(+q1: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +s: Nt.State, 
   go.let(o, Rt.Plus(Rt.Plus(B(), Rt.N(3n)), I()), Rt.Get(Rt.L(11n), Puts.code()), m6, Nt.Wd.adr{x}, e.at(s, l6, i, b, b.more(s, l6, 3n, b, b.at(s, l6, t, b, fb, {==}), Ft.below(3n+b, end, cap, l3)), i.at(s, l6, ii, i, ni, {==}), fx),
     go.get(o, Rt.L(11n), Puts.code(), m7, x, w0, Ast.loc.exp(s, 11n, Loc(o, m7), Nt.Wd.adr{x}, {==}), l4, isw,
       (u, (puts.does(s, q1, a, 0n, k, nn, ii, v, t, b, a, i, n, c, 3n+m, q, x, w0, fs, hw, next, ni, deep, end, {==}, low),
-        Inr{new.of(s, ds, max, k, Put.tree(k, i, v, t, 0n, es), hw, q1, Nt.Wd.arr{a, 0n, k}, nn, ii, v, fs, ps, b, es, us, q, i, w0, lt, len, {==},
+        Inr{new.of(s, ds, max, k, Put.tree(k, i, v, t, 0n, es), hw, q1, Nt.Wd.arr{a, 0n, k}, nn, ii, v, fs, ps, b, es, us, q, i, w0, lt, len, next, {==},
           Ast.mem.push(f, Nt.State.flat(Wr(p5, s)), Nt.State.flat(Wr(ps, s)), ds, max, c, m, vs, b, t, k, es, us, i, [w0], [v], wr.has(p5, s), h2, rv, {==}, cx, (has, (get, lt))))}))))
 
 # the old element, and that the block ends in the memory
