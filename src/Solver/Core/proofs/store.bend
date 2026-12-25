@@ -49,16 +49,16 @@ def is_one(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, -t: U32, -T: B
   Si.one(St.Ctx.N(c), St.Ctx.checks(c), w, St.M.rows(m), St.ok_rows(c, w, m, ok), t, T, T2, p, p2)
 
 def is_rfl(-c: St.Ctx, -w: Mg.Rows) -> St.Is(c, w, S.RFL(), Bk.Term.Rfl{}):
-  Mg.Is.leaf{{==}, {==}, {==}}
+  Mg.Is.leaf{{==}, {==}, {==}, {==}}
 
 def is_efq(-c: St.Ctx, -w: Mg.Rows) -> St.Is(c, w, S.EFQ(), Bk.Term.Efq{}):
-  Mg.Is.leaf{{==}, {==}, {==}}
+  Mg.Is.leaf{{==}, {==}, {==}, {==}}
 
 def is_empty(-c: St.Ctx, -w: Mg.Rows) -> St.Is(c, w, S.EMPTY(), Bk.Term.Enu{Nil{}}):
   Mg.Is.labs{Nil{}, {==}, {==}, Mg.Labs.none{{==}, {==}}, {==}}
 
-def is_ref(-c: St.Ctx, -w: Mg.Rows, +k: U32, h: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, h2: {U32.is_lt(k, 16777216) == True{} : Bool}) -> St.Is(c, w, S.Ref.ref(k), Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k)}):
-  Si.made_ref(St.Ctx.N(c), w, S.Ref.ref(k), k, B.leaf_is(3, k, B.shape5(3, {==}, B.bits(3)), Si.shape_lt(k, h2)), h)
+def is_ref(-c: St.Ctx, -w: Mg.Rows, +k: U32, h: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, h2: {U32.is_lt(k, 16777216) == True{} : Bool}, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}) -> St.Is(c, w, S.Ref.ref(k), Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k)}):
+  Si.made_ref(St.Ctx.N(c), w, S.Ref.ref(k), k, B.leaf_is(3, k, B.shape5(3, {==}, B.bits(3)), Si.shape_lt(k, h2)), h, cu)
 
 def is_lab(-c: St.Ctx, -w: Mg.Rows, +k: U32, h: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, h2: {U32.is_lt(k, 16777216) == True{} : Bool}) -> St.Is(c, w, S.Ref.lab(k), Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), k)}):
   Si.made_lab(St.Ctx.N(c), w, S.Ref.lab(k), k, B.leaf_is(15, k, B.shape5(15, {==}, B.bits(15)), Si.shape_lt(k, h2)), h)

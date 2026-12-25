@@ -65,7 +65,7 @@ def Places.of(x: Nat, n: Nat) -> Nat:
       n
 
 # the places of a table for a store of 2^rows terms: as many, and at most 2^n. A chain or a cache is right at
-# any size, so a small store has small tables
+# any size, and needs no mask of its own: an array wraps each place, and an entry names its term
 def Places.near(rows: Nat, n: Nat) -> Nat:
   Nat.min(rows, n)
 

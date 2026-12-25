@@ -172,7 +172,7 @@ def set_later(-w: Mg.Rows, m: St.M, -i: U32, -x: S.Same) -> St.Later<w, m, w, Pl
 
 def set_based(-c: St.Ctx, hc: {St.Ctx.checks(c) == True{} : Bool}, m: St.M, -i: U32, -x: S.Same, p: St.Based<c, m>) -> St.Based<c, Placed(m, i, x)>:
   match m p:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} St.Based.read{e, fr, eg, zw, zs, zb}:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} St.Based.read{e, fr, eg, zw, zs, zb, uc}:
       Ar.no(St.Based<c, Placed(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, i, x)>, (%e : {_ == True{} : Bool}; hc))
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}:
       St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}

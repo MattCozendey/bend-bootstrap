@@ -323,11 +323,11 @@ def inf_enu(
 
 def ref_go(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -cx: Ch.Cx, +cs: FT.Cells(), -xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +k: U32,
-  hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, u: P.ToInfer<c, w, m, cx, cs, xs, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k)}, Q>
+  hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}, u: P.ToInfer<c, w, m, cx, cs, xs, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k)}, Q>
 ) -> J.Stepped<c, w, m, Ch.Infer.def(E.Def.type(St.st(m), k)), Q>:
   match u:
     case P.ToInfer{px, cv, so, back}:
-      ref_next(c, P.solid(c, ba), w, m, cs, Q, Mg.Names.get(St.Ctx.N(c), k), E.Def.type(St.st(m), k), El.def_type(c, w, m, ok, k, hk), back)
+      ref_next(c, P.solid(c, ba), w, m, cs, Q, Mg.Names.get(St.Ctx.N(c), k), E.Def.type(St.st(m), k), El.def_type(c, w, m, ok, k, hk, cu), back)
 
 # By kinds
 # --------
@@ -441,9 +441,9 @@ def go_ref(
   v: Mg.View0<St.Ctx.N(c), t, 3n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Infer.def(E.Def.type(St.st(m), S.Ref.at(t))), Q>:
   match v:
-    case Mg.View0{h, eq}:
+    case Mg.View0{h, eq, cu0}:
       ref_go(c, ba, w, m, ok, cx, cs, xs, Q, S.Ref.at(t),
-        K.and.r(S.Ref.is_closed(t), Mg.Names.has(St.Ctx.N(c), S.Ref.at(t)), K.and.r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(St.Ctx.N(c), S.Ref.at(t))), h)),
+        K.and.r(S.Ref.is_closed(t), Mg.Names.has(St.Ctx.N(c), S.Ref.at(t)), K.and.r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(St.Ctx.N(c), S.Ref.at(t))), h)), cu0,
         to_is(c, w, m, cx, cs, xs, T0, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(t))}, eq, Q, u))
 
 def go_var(
@@ -451,7 +451,7 @@ def go_var(
   v: Mg.View0<St.Ctx.N(c), t, 23n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.index(St.st(m), cx, S.Ref.at(t)), Q>:
   match v:
-    case Mg.View0{_, eq}:
+    case Mg.View0{_, eq, cu0}:
       index(c, w, m, ok, cx, cs, xs, Q, S.Ref.at(t), to_is(c, w, m, cx, cs, xs, T0, Bk.Term.Var{U32.to_nat(S.Ref.at(t))}, eq, Q, u))
 
 def go_fvr(
@@ -459,7 +459,7 @@ def go_fvr(
   v: Mg.View0<St.Ctx.N(c), t, 16n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.level(St.st(m), cx, S.Ref.at(t), t), Q>:
   match v:
-    case Mg.View0{_, eq}:
+    case Mg.View0{_, eq, cu0}:
       level(c, w, m, ok, cx, cs, xs, Q, S.Ref.at(t), t, T0, pt, (%Equal.sym(Bk.Term, T0, Bk.Term.Ref{Mg.Free.name(S.Ref.at(t))}, eq) : Sl.Tight(_); {==}), u)
 
 def go_enu(

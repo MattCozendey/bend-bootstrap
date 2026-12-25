@@ -102,8 +102,8 @@ def ro_less(+a: Nat, +b: Nat, +b2: Nat, +z: Nat, h: {Nat.is_le(Nat.add(a, b), z)
 
 def based_left(-c: St.Ctx, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, -left2: U32, -v: St.World, p: St.Based<c, St.M{rows, heads, mask, weak, n, g, new, left, v}>) -> St.Based<c, St.M{rows, heads, mask, weak, n, g, new, left2, v}>:
   match p:
-    case St.Based.read{e, fr, eg, zw, zs, zb}:
-      St.Based.read{e, fr, eg, zw, zs, zb}
+    case St.Based.read{e, fr, eg, zw, zs, zb, uc}:
+      St.Based.read{e, fr, eg, zw, zs, zb, uc}
     case St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}:
       St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}
 
@@ -138,7 +138,7 @@ def grow_filled(
   -d2: Nat, +ed: {d2 == St.Ctx.d(c) : Nat}, -r: Array<S.Row> & Array<S.Head>, f: Fi.Filled<w, w0, d2, U32.inc(g), r>
 ) -> Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grown(r, Ar.arr(S.Weak, weak), n, U32.inc(g), new, left, St.wo(v), t), t>:
   match ok f:
-    case St.Ok{no, x0, +d, St.Room{+hd, +eh}, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.read{e, _, _, _, _, _}, wk} _:
+    case St.Ok{no, x0, +d, St.Room{+hd, +eh}, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.read{e, _, _, _, _, _, _}, wk} _:
       Ar.no(Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grown(r, Ar.arr(S.Weak, weak), n, U32.inc(g), new, left, St.wo(v), t), t>, Equal.trans(Bool, False{}, St.Ctx.checks(c), True{}, Equal.sym(Bool, St.Ctx.checks(c), False{}, e), hc))
     case St.Ok{no, x0, +d, St.Room{+hd, +eh}, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.check{e, _, em, _, hb, dn, fd, fn, ln, de}, wk} Fi.Filled{+rows2, +heads2, er, +fr2, rk2, r02, hs2}:
       %Equal.sym(Array<S.Row> & Array<S.Head>, r, (Ar.arr(S.Row, rows2), Ar.arr(S.Head, heads2)), er) : Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grown(_, Ar.arr(S.Weak, weak), n, U32.inc(g), new, left, St.wo(v), t), t>
@@ -163,7 +163,7 @@ def grow_parts(
   +ok2: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>
 ) -> Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grow(True{}, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, St.wo(v), t), t>:
   match ok:
-    case St.Ok{no, x0, +d, St.Room{+hd, +eh}, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.read{e, _, _, _, _, _}, wk}:
+    case St.Ok{no, x0, +d, St.Room{+hd, +eh}, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.read{e, _, _, _, _, _, _}, wk}:
       Ar.no(Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grow(True{}, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, St.wo(v), t), t>, Equal.trans(Bool, False{}, St.Ctx.checks(c), True{}, Equal.sym(Bool, St.Ctx.checks(c), False{}, e), hc))
     case St.Ok{no, x0, +d, St.Room{+hd, +eh}, fr, rk, +en, ro, hs, ws, nw, gb, mk, St.Based.check{e, _, em, St.Rows.Held{+w0, +e0, r0}, hb, dn, fd, fn, ln, de}, wk}:
       %Equal.sym(S.World & U32, S.World.mark(St.wo(v)), (St.wo(v), St.World.mark(v)), mark_is(v)) : Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grow.at(_, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), Ar.arr(S.Weak, weak), n, g, new, left, t), t>
