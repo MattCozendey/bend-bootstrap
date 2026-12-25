@@ -63,13 +63,11 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 What "Done when" names is a proposal until the owner approves it as a check.
 
-**What is left of item 1,** in this order:
+**What is left of item 1,** in this order (branch `feature/speedup`):
 
-1. **Writes in place:** the proofs are not complete yet.
-2. **Win back the time that the sweep costs:** opening a book took 8% longer with 20,000 defs and 14 to 17% with 100,000, before the writes in place. Measure again first. Ideas, not tried: learn from what the last sweep freed; never force a collection when growing is cheaper; find room faster. Measure the variants without proofs, and prove only the winner.
-3. **One step for a whole read or write.** Today it is a chain of calls (`Array.get`, its size, and the search for the place). They are about 17% of the time of the trial, so the gain is less than that.
-4. **Loops that know the shape of a record.**
-5. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
+1. **One step for a whole read or write.** A read of one number takes about 30 ns, and the memory access is less than a fifth of it. The rest is the chain of `Array.size`, `Array.get.at` and `Array.get.go`: two frames, two pairs and the tests. These defs have homes of their own, so the shortcut needs the code of more than one home.
+2. **Loops that know the shape of a record.**
+3. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
 
 **Arrays with pointers in them stay trees.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. A write in place would need a list of the arrays that were written. Plain numbers have no such problem.
 
