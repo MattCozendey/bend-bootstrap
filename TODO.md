@@ -96,6 +96,17 @@ What "Done when" names is a proposal until the owner approves it as a check.
 
 Loops over plain numbers have little left: `mandelbrot` takes 553 ms and the untrusted C 446.
 
+**The general forms.** The points above are special cases of four ideas (2026-12-25). Build the general form when a special case needs a proof anyway:
+
+1. **Search for the cheapest equal program.** Any heuristic may propose code, with no proof. A small proven checker compares it with the old code, and accepts it only when it gives the same result with at most the same memory; else the old code stays. So a new heuristic needs no proof, and a bad one costs only time. Joining, unrolling, one loop for several passes, one step for an array and the limits behind the cliffs are proposers of this kind. Today a pass has its own proof: 7,500 lines for joining, 65,000 for `Drive`. The relation exists (`Seg` and `R` in `Select/proofs/join_run.bend`).
+   - First version, in progress with point 1: code with branches and no loops, and rules for equal operations, unused values and the wrapped index.
+   - Then jumps and loops: each round of the new loop must use up at least one step of the old one.
+   - Then a cost model that is measured, and a search over many equal codes in place of fixed limits.
+   - Not known: what the checker costs in compile time. Its limit: it accepts only what its rules can show.
+2. **Choose how a value is stored.** Flat arrays, rows, texts of 1 to 3 bytes in a word, numbers in a word: each is a layout for the same tree, with a proof of its own. The general form is one description of a layout, one proof that reading gives back what was written, and a free choice for each type.
+3. **Know that nobody else sees a value.** One proof of "one owner" serves arrays with no log, cells that are used again, and work on several cores.
+4. **Never answer a question twice.** The incremental compile, the shared store, the checker and the solver each keep answers under a key. The general form is one store: the key is what was read, the value is the answer, and all agents share it (1.1 and item 5 of the queue).
+
 **Arrays with pointers in them stay trees.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. A write in place would need a list of the arrays that were written. Plain numbers have no such problem.
 
 **How to measure a change of the compiler:**
