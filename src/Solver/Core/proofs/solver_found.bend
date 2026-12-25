@@ -450,14 +450,14 @@ def tried_found(ts: List<&2, V.Tried>, -i: S.Instance, -q: S.Question, +names: N
         all => Valid{names, en, ks, ps, ea, all, pe}, e2 => tried_found(more, i, q, names, en, ks, room, hs, told, ea, e2, rest))
 
 def ask_found(a: V.Ask, -i: S.Instance, -q: S.Question, +names: Nm.Trie<Bool>, +en: {names == V.Names.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>}, -j: S.Instance, -whole: Bool, +t: V.Tried, +more: List<&2, V.Tried>, +room: Bool, -told: Maybe<&2, List<&2, Bk.Term>>, ea: {V.Question.ask(q, names) == a : V.Ask},
-  e: {V.Ask.say(a, j, whole, t, more, room) == V.Say.found{told} : V.Say}, ev: Sp.Every(V.Tried, Con{t, more}, t => Sp.Tried.Ok(i, t))) -> Found<i, q, room, told>:
+  e: {V.Ask.say(a, j, names, whole, t, more, room) == V.Say.found{told} : V.Say}, ev: Sp.Every(V.Tried, Con{t, more}, t => Sp.Tried.Ok(i, t))) -> Found<i, q, room, told>:
   match a:
     case V.Ask.bad{m}:
       not_found(Found<i, q, room, told>, [V.Misnamed.hint(m, None{})], told, e)
     case V.Ask.open{at, tag}:
       not_found(Found<i, q, room, told>, [Sl.Hint.open{at, tag}], told, e)
     case V.Ask.goals{+ks}:
-      tried_found(Con{t, more}, i, q, names, en, ks, room, V.Goals.put(Bool.and(whole, V.Names.within(ks, Sl.Instance.open(j))), j, V.Tried.hints(t, j, ks)), told, ea, e, ev)
+      tried_found(Con{t, more}, i, q, names, en, ks, room, V.Goals.put(Bool.and(whole, Bool.and(V.Names.are_once(ks, names), V.Names.within(ks, Sl.Instance.open(j)))), j, V.Tried.hints(t, j, names, ks)), told, ea, e, ev)
 
 def found(c: V.Compiled, -i: S.Instance, +q: S.Question, +room: Bool, -told: Maybe<&2, List<&2, Bk.Term>>, e: {V.Say.of(c, q, room) == V.Say.found{told} : V.Say}, r: Sp.Represents(c, i)) -> Found<i, q, room, told>:
   match c r:
