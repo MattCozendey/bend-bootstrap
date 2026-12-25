@@ -87,10 +87,16 @@ def charsFin : Same Char (Fin 1112064) :=
     have hv := char_valid c
     apply Char.toNat_inj.1
     rw [natChar_toNat]; simp only [charNat]
-    split <;> split <;> omega,
+    by_cases h : c.toNat < 0xD800
+    · simp only [h, ite_true]
+    · simp only [h, ite_false]; have : ¬ c.toNat - 0x800 < 0xD800 := by omega
+      simp only [this, ite_false]; omega,
    fun i => by
     apply Fin.ext; simp only [charNat, natChar_toNat]
-    split <;> split <;> omega⟩
+    by_cases h : i.val < 0xD800
+    · simp only [h, ite_true]
+    · simp only [h, ite_false]; have : ¬ i.val + 0x800 < 0xD800 := by omega
+      simp only [this, ite_false]; omega⟩
 
 def stringsChars : Same String (List Char) := ⟨String.toList, String.ofList, fun _ => String.ofList_toList, fun _ => String.toList_ofList⟩
 
@@ -120,6 +126,6 @@ theorem naming (S : List String) : ∃ nm : Same String (List UInt8), ∀ s ∈ 
       · subst h; simp [Same.swap]
       · have h1 : e.to t ≠ e.to s := fun h' => h (e.inj h')
         have h2 : e.to t ≠ utf s := fun h' => h (utf_inj ((he t ht).symm.trans h'))
-        simp only [Same.swap]; rw [if_neg h1, if_neg h2]; exact he t ht
+        simp only [Same.swap]; rw [ite_eq_right h1, ite_eq_right h2]; exact he t ht
 
 end Sound

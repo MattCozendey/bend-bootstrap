@@ -372,8 +372,10 @@ unsafe def evalTermsUnsafe (e : Expr) : MetaM (List (String × _root_.Term)) :=
 unsafe def evalStringsUnsafe (e : Expr) : MetaM (List String) := evalExpr (List String) (toTypeExpr (List String)) e
 @[implemented_by evalStringsUnsafe] opaque evalStrings (e : Expr) : MetaM (List String)
 
--- reds name [keep] ts: a theorem name.k in the simp set bend for each (k, a) of ts
-elab "reds " name:ident keep:(term:max)? " := " ts:term : command => liftTermElabM do
+-- reds name [keep] ts: a theorem name.k in the simp set bend for each (k, a) of ts; reds! leaves them out of the set
+syntax "reds " ident (ppSpace term:max)? " := " term : command
+syntax "reds! " ident (ppSpace term:max)? " := " term : command
+def addReds (simp : Bool) (name : Ident) (keep : Option Lean.Term) (ts : Lean.Term) : CommandElabM Unit := liftTermElabM do
   let ts ← Elab.Term.elabTermEnsuringType ts (toTypeExpr (List (String × _root_.Term)))
   Elab.Term.synthesizeSyntheticMVarsNoPostponing
   let ts ← evalTerms (← instantiateMVars ts)
@@ -384,7 +386,13 @@ elab "reds " name:ident keep:(term:max)? " := " ts:term : command => liftTermEla
       Elab.Term.synthesizeSyntheticMVarsNoPostponing
       evalStrings (← instantiateMVars k)
   for (k, a) in ts do
-    Red.add (name.getId ++ Name.mkSimple k) keep a
+    Red.add (name.getId ++ Name.mkSimple k) keep a simp
+
+elab_rules : command
+  | `(reds $n:ident := $t) => addReds true n none t
+  | `(reds $n:ident $k:term := $t) => addReds true n (some k) t
+  | `(reds! $n:ident := $t) => addReds false n none t
+  | `(reds! $n:ident $k:term := $t) => addReds false n (some k) t
 
 -- a on each constructor of a data type, whose fields are the variables from 0 on
 def each (fs : List (String × Nat)) (a : _root_.Term → _root_.Term) : List (String × _root_.Term) :=
