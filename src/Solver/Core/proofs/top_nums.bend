@@ -12,6 +12,7 @@ import ../../../Compiler/shared/wasm/index.bend as Ix
 import ./array.bend as Ar
 import ./places.bend as P
 import ./state.bend as St
+import ./store_loose.bend as Lo
 
 # Numbers of 32 bits as naturals, for the top of the proof
 # ========================================================
@@ -361,7 +362,7 @@ def low_max(b: Bool, +x: Word(32n), e: {U32.is_lt(U32{x}, 13) == b : Bool}) -> {
     case True{}:
       {==}
     case False{}:
-      K.lt.not(U32.to_nat(U32{x}), 13n, (%Ho.lt.nat(U32{x}, 13) : {_ == False{} : Bool}; e))
+      K.lt.not(U32.to_nat(U32{x}), 13n, (%Lo.lt_nat(U32{x}, 13) : {_ == False{} : Bool}; e))
 
 def max_low(x: U32) -> {Nat.is_le(13n, U32.to_nat(U32.max(x, 13))) == True{} : Bool}:
   match x:

@@ -129,8 +129,8 @@ def NumR(n: C.Num) -> List<&2, Word(8n)>:
 
 def sized_letters(+rows: U32, +book: U32, +names: U32, r: C.Num, -c: C.Core, h: As.Shape<c>) -> Re.Read<Nil{}, La.Reply.core(C.Core.sized.letters(rows, U32.max(book, 13), names, r, c))>:
   match r h:
-    case C.Num{+letters, _} As.Shape{r, us, room, known, whole, steps, most, reads, e}:
-      %Equal.sym(C.Core, c, C.Core{r, us, room, known, whole, steps, most, reads}, e) : Re.Read<Nil{}, La.Reply.core(C.Core.sized.letters(rows, U32.max(book, 13), names, C.Num{letters, Nil{}}, _))>
+    case C.Num{+letters, rest} As.Shape{r, us, room, known, whole, steps, most, reads, e}:
+      %Equal.sym(C.Core, c, C.Core{r, us, room, known, whole, steps, most, reads}, e) : Re.Read<Nil{}, La.Reply.core(C.Core.sized.letters(rows, U32.max(book, 13), names, C.Num{letters, rest}, _))>
       Re.start(C.Size.of(rows), C.Size.of(U32.max(book, 13)), C.Size.of(names), C.Size.of(letters),
         T.size_top(rows), T.size_top(U32.max(book, 13)), T.book_size(book), T.size_top(names), T.size_top(letters))
 
@@ -191,4 +191,4 @@ def after(cs: List<&2, List<&2, Word(8n)>>, -bs: List<&2, Word(8n)>, -c: C.Core,
       after(rest, La.Command.book(i, bs), La.Reply.core(C.Core.run(i, c)), run(i, bs, c, h))
 
 def first() -> CoreOk<Nil{}, C.Core.first()>:
-  CoreOk.read{Re.start(4n, 4n, 4n, 4n, {==}, {==}, {==}, {==}, {==})}
+  CoreOk.read{Re.Read.shut{Sh.shut_first()}}
