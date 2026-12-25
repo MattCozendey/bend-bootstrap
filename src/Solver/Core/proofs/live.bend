@@ -21,6 +21,6 @@ type Lived<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Lived, -Q: Data> is Data:
 # v is the body of the def at the index i, whose place is self. us is the array of the uses, with any content
 def live(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +v: U32, +V: Bk.Term, +i: Nat,
-  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool}
+  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: St.Placed(St.Ctx.ds(c), self, i)
 ) -> Lived<c, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool}>:
   {==}
