@@ -6,6 +6,7 @@
 import Base
 import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ./join_env.bend as Je
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
@@ -308,39 +309,6 @@ def two.nums(my: Maybe<&2, Fl.Val>, mz: Maybe<&2, Fl.Val>, +x: Ss.Fix, +fine: Ss
 # A size that is no value
 # -----------------------
 
-def nil.is(a: Fl.Atom, e: {Fl.Atom.is_nil(a) == True{} : Bool}) -> {a == Sl.Atom.nil() : Fl.Atom}:
-  match a:
-    case Fl.Atom.loc{+i}:
-      K.ff({Fl.Atom.loc{i} == Sl.Atom.nil() : Fl.Atom}, e)
-    case Fl.Atom.imm{v}:
-      match v:
-        case Fl.Val.lab{+k1}:
-          K.ff({Fl.Atom.imm{Fl.Val.lab{k1}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.rfl{}:
-          K.ff({Fl.Atom.imm{Fl.Val.rfl{}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.opq{}:
-          K.ff({Fl.Atom.imm{Fl.Val.opq{}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.tup{+q1, +a1, +b1}:
-          K.ff({Fl.Atom.imm{Fl.Val.tup{q1, a1, b1}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.ctor{+k1, +vs1}:
-          K.ff({Fl.Atom.imm{Fl.Val.ctor{k1, vs1}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.nat{+n1}:
-          K.ff({Fl.Atom.imm{Fl.Val.nat{n1}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.u32{+u1}:
-          K.ff({Fl.Atom.imm{Fl.Val.u32{u1}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.word{+n1, +w1}:
-          K.ff({Fl.Atom.imm{Fl.Val.word{n1, w1}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.odd{+k1}:
-          K.ff({Fl.Atom.imm{Fl.Val.odd{k1}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.fun{+f1, +vs1}:
-          K.ff({Fl.Atom.imm{Fl.Val.fun{f1, vs1}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.exp{+f1, +vs1}:
-          K.ff({Fl.Atom.imm{Fl.Val.exp{f1, vs1}} == Sl.Atom.nil() : Fl.Atom}, e)
-        case Fl.Val.nil{}:
-          {==}
-        case Fl.Val.con{+a1, +b1}:
-          K.ff({Fl.Atom.imm{Fl.Val.con{a1, b1}} == Sl.Atom.nil() : Fl.Atom}, e)
-
 def look.far(a: Fl.Atom, +env: Sl.Env, +b: Fl.Atom, +i: Fl.Atom, +c: Nt.Ins, e: {Fl.Atom.is_nil(a) == False{} : Bool}) -> {Sl.Look.call(a, env, b, i, c) == Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, a), Sl.Atom.exp(env, i)], c} : Nt.Ins}:
   match a:
     case Fl.Atom.loc{+j}:
@@ -498,7 +466,7 @@ def look.case(near: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Ato
   Ends.at(x, n, Look.step(an, ai, c, d, e, fs, v), Sl.Look.call(an, env, b, ai, Rest(Nt.Test.none{}, c, d, env, k, m)), ls, h):
   match near:
     case True{}:
-      %Equal.sym(Fl.Atom, an, Sl.Atom.nil(), nil.is(an, en)) : Ends.at(x, n, Look.step(_, ai, c, d, e, fs, v), Sl.Look.call(_, env, b, ai, Rest(Nt.Test.none{}, c, d, env, k, m)), ls, h)
+      %Equal.sym(Fl.Atom, an, Sl.Atom.nil(), Je.nil.is(an, en)) : Ends.at(x, n, Look.step(_, ai, c, d, e, fs, v), Sl.Look.call(_, env, b, ai, Rest(Nt.Test.none{}, c, d, env, k, m)), ls, h)
       look.near(x, fine, n, b, ai, fi, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, given, i1, i2)
     case False{}:
       %Equal.sym(Nt.Ins, Sl.Look.call(an, env, b, ai, Rest(Nt.Test.none{}, c, d, env, k, m)), Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, an), Sl.Atom.exp(env, ai)], Rest(Nt.Test.none{}, c, d, env, k, m)}, look.far(an, env, b, ai, Rest(Nt.Test.none{}, c, d, env, k, m), en)) : Ends.at(x, n, Look.step(an, ai, c, d, e, fs, v), _, ls, h)
@@ -564,7 +532,7 @@ def write.case(near: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.At
   Ends.at(x, n, Write.step(an, ai, c, d, e, fs, v, v2), Sl.Write.call(an, env, b, ai, bx, Rest(Nt.Test.none{}, c, d, env, k, m)), ls, h):
   match near:
     case True{}:
-      %Equal.sym(Fl.Atom, an, Sl.Atom.nil(), nil.is(an, en)) : Ends.at(x, n, Write.step(_, ai, c, d, e, fs, v, v2), Sl.Write.call(_, env, b, ai, bx, Rest(Nt.Test.none{}, c, d, env, k, m)), ls, h)
+      %Equal.sym(Fl.Atom, an, Sl.Atom.nil(), Je.nil.is(an, en)) : Ends.at(x, n, Write.step(_, ai, c, d, e, fs, v, v2), Sl.Write.call(_, env, b, ai, bx, Rest(Nt.Test.none{}, c, d, env, k, m)), ls, h)
       write.near(x, fine, n, b, ai, bx, fi, c, d, room, env, k, m, ls, h, e, fs, at, v, v2, a, a2, term, given, given2, i1, i2)
     case False{}:
       %Equal.sym(Nt.Ins, Sl.Write.call(an, env, b, ai, bx, Rest(Nt.Test.none{}, c, d, env, k, m)), Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, b), Sl.Atom.exp(env, an), Sl.Atom.exp(env, bx), Sl.Atom.exp(env, ai)], Rest(Nt.Test.none{}, c, d, env, k, m)}, write.far(an, env, b, ai, bx, Rest(Nt.Test.none{}, c, d, env, k, m), en)) : Ends.at(x, n, Write.step(an, ai, c, d, e, fs, v, v2), _, ls, h)

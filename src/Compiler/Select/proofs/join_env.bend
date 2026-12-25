@@ -461,18 +461,94 @@ def hold.ext(m: Maybe<&2, Fl.Val>, +g: Fl.Val, +g2: Fl.Val, +b: Fl.Atom, x: Ext(
     case None{}:
       Unit{}
 
+# the place of the size of an array
+def nil.is(a: Fl.Atom, e: {Fl.Atom.is_nil(a) == True{} : Bool}) -> {a == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}:
+  match a:
+    case Fl.Atom.loc{+i}:
+      K.ff({Fl.Atom.loc{i} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+    case Fl.Atom.imm{v}:
+      match v:
+        case Fl.Val.lab{+k1}:
+          K.ff({Fl.Atom.imm{Fl.Val.lab{k1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Atom.imm{Fl.Val.rfl{}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Atom.imm{Fl.Val.opq{}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.tup{+q1, +a1, +b1}:
+          K.ff({Fl.Atom.imm{Fl.Val.tup{q1, a1, b1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.ctor{+k1, +vs1}:
+          K.ff({Fl.Atom.imm{Fl.Val.ctor{k1, vs1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.nat{+n1}:
+          K.ff({Fl.Atom.imm{Fl.Val.nat{n1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.u32{+u1}:
+          K.ff({Fl.Atom.imm{Fl.Val.u32{u1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.word{+n1, +w1}:
+          K.ff({Fl.Atom.imm{Fl.Val.word{n1, w1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.odd{+k1}:
+          K.ff({Fl.Atom.imm{Fl.Val.odd{k1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.fun{+f1, +vs1}:
+          K.ff({Fl.Atom.imm{Fl.Val.fun{f1, vs1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.exp{+f1, +vs1}:
+          K.ff({Fl.Atom.imm{Fl.Val.exp{f1, vs1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+        case Fl.Val.nil{}:
+          {==}
+        case Fl.Val.con{+a1, +b1}:
+          K.ff({Fl.Atom.imm{Fl.Val.con{a1, b1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+
+def val.at.nil(+g: Fl.Val, +b: Fl.Atom, +y: Fl.Val, +h: {Fl.Atom.val(g, b) == Some{y} : Maybe<&2, Fl.Val>}, e: {Fl.Atom.is_nil(b) == True{} : Bool}) -> {y == Fl.Val.nil{} : Fl.Val}:
+  Equal.sym(Fl.Val, Fl.Val.nil{}, y, K.some.inj(Fl.Val, Fl.Val.nil{}, y, (%nil.is(b, e) : {Fl.Atom.val(g, _) == Some{y} : Maybe<&2, Fl.Val>}; h)))
+
+def Val.is_num(v: Fl.Val) -> Bool:
+  match v:
+    case Fl.Val.u32{_}:
+      True{}
+    case _:
+      False{}
+
+# a number is no place of a size
+def num.not.nil(+g: Fl.Val, +b: Fl.Atom, +X: U32, +h: {Fl.Atom.val(g, b) == Some{Fl.Val.u32{X}} : Maybe<&2, Fl.Val>}) -> {Fl.Atom.is_nil(b) == False{} : Bool}:
+  two(Fl.Atom.is_nil(b), {Fl.Atom.is_nil(b) == False{} : Bool},
+    e => K.ft({Fl.Atom.is_nil(b) == False{} : Bool}, Equal.cong(Fl.Val, Bool, v => Val.is_num(v), Fl.Val.u32{X}, Fl.Val.nil{}, val.at.nil(g, b, Fl.Val.u32{X}, h, e))),
+    e => e)
+
+# b holds the place of the size of an array, when a does (Fl.Atom.is_nil)
+def Kept(+a: Fl.Atom, +b: Fl.Atom) -> Data:
+  T(Bool.or(Bool.not(Fl.Atom.is_nil(a)), Fl.Atom.is_nil(b)))
+
+def kept.if(z: Bool) -> T(Bool.or(Bool.not(z), z)):
+  match z:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def kept.self(+a: Fl.Atom) -> Kept(a, a):
+  kept.if(Fl.Atom.is_nil(a))
+
+def kept.no(-b: Fl.Atom, +a: Fl.Atom, e: {Fl.Atom.is_nil(a) == False{} : Bool}) -> Kept(a, b):
+  %Equal.sym(Bool, Fl.Atom.is_nil(a), False{}, e) : T(Bool.or(Bool.not(_), Fl.Atom.is_nil(b)))
+  {==}
+
 # the same for lists of atoms
 def Vals(as: List<&2, Fl.Atom>, +e: Fl.Val, bs: List<&2, Fl.Atom>, +g: Fl.Val) -> Data:
   match as bs:
     case Nil{} Nil{}:
       Unit
     case Con{a, as1} Con{b, bs1}:
-      K.P2(Hold(Fl.Atom.val(e, a), g, b), Vals(as1, e, bs1, g))
+      K.P2(K.P2(Hold(Fl.Atom.val(e, a), g, b), Kept(a, b)), Vals(as1, e, bs1, g))
     case _ _:
       Empty
 
 def Atms() -> Data:
   List<&2, Fl.Atom>
+
+def held.ext(+a: Fl.Atom, +e: Fl.Val, +b: Fl.Atom, +g: Fl.Val, +g2: Fl.Val, x: Ext(g, g2), h: K.P2(Hold(Fl.Atom.val(e, a), g, b), Kept(a, b))) -> K.P2(Hold(Fl.Atom.val(e, a), g2, b), Kept(a, b)):
+  (p, k) = h
+  (hold.ext(Fl.Atom.val(e, a), g, g2, b, x, p), k)
+
+def held.of(-a: Fl.Atom, -e: Fl.Val, -b: Fl.Atom, -g: Fl.Val, h: K.P2(Hold(Fl.Atom.val(e, a), g, b), Kept(a, b))) -> Hold(Fl.Atom.val(e, a), g, b):
+  (p, _) = h
+  p
 
 def vals.ext(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, +g2: Fl.Val, +x: Ext(g, g2), h: Vals(as, e, bs, g)) -> Vals(as, e, bs, g2):
   match as bs:
@@ -480,7 +556,7 @@ def vals.ext(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, +g2: Fl.Val, +x: Ex
       Unit{}
     case Con{+a, +as1} Con{+b, +bs1}:
       (p, q) = h
-      (hold.ext(Fl.Atom.val(e, a), g, g2, b, x, p), vals.ext(as1, e, bs1, g, g2, x, q))
+      (held.ext(a, e, b, g, g2, x, p), vals.ext(as1, e, bs1, g, g2, x, q))
     case Nil{} Con{+b, +bs1}:
       Empty.absurd(Vals(Nil{}, e, Con{b, bs1}, g2), h)
     case Con{+a, +as1} Nil{}:
@@ -504,7 +580,7 @@ def vals.hold(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, +vs: Fl.Val, h: Va
       (p, q) = h
       cons.some(Fl.Atom.val(e, a), Fl.Atom.vals(e, as1), vs, {Fl.Atom.vals(g, Con{b, bs1}) == Some{vs} : Mv()}, s, x => xs => ex => es => ev =>
         (%Equal.sym(Fl.Val, vs, Fl.Val.con{x, xs}, ev) : {Fl.Atom.vals(g, Con{b, bs1}) == Some{_} : Mv()};
-        %Equal.sym(Mv(), Fl.Atom.val(g, b), Some{x}, hold.of(Fl.Atom.val(e, a), g, b, x, p, ex)) : {Fl.Atom.vals.con(_, Fl.Atom.vals(g, bs1)) == Some{Fl.Val.con{x, xs}} : Mv()};
+        %Equal.sym(Mv(), Fl.Atom.val(g, b), Some{x}, hold.of(Fl.Atom.val(e, a), g, b, x, held.of(a, e, b, g, p), ex)) : {Fl.Atom.vals.con(_, Fl.Atom.vals(g, bs1)) == Some{Fl.Val.con{x, xs}} : Mv()};
         %Equal.sym(Mv(), Fl.Atom.vals(g, bs1), Some{xs}, vals.hold(as1, e, bs1, g, xs, q, es)) : {Fl.Atom.vals.con(Some{x}, _) == Some{Fl.Val.con{x, xs}} : Mv()};
         {==}))
     case Nil{} Con{+b, +bs1}:
@@ -548,7 +624,7 @@ def terms.hold(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, h: Vals(as, e, bs
       {==}
     case Con{+a, +as1} Con{+b, +bs1}:
       (+p, q) = h
-      K.and.i(Fl.Atom.is_term(g, b), Fl.Atoms.are_terms(g, bs1), term.hold(e, a, g, b, p, K.and.l(Fl.Atom.is_term(e, a), Fl.Atoms.are_terms(e, as1), t)), terms.hold(as1, e, bs1, g, q, K.and.r(Fl.Atom.is_term(e, a), Fl.Atoms.are_terms(e, as1), t)))
+      K.and.i(Fl.Atom.is_term(g, b), Fl.Atoms.are_terms(g, bs1), term.hold(e, a, g, b, held.of(a, e, b, g, p), K.and.l(Fl.Atom.is_term(e, a), Fl.Atoms.are_terms(e, as1), t)), terms.hold(as1, e, bs1, g, q, K.and.r(Fl.Atom.is_term(e, a), Fl.Atoms.are_terms(e, as1), t)))
     case Nil{} Con{+b, +bs1}:
       Empty.absurd(T(Fl.Atoms.are_terms(g, Con{b, bs1})), h)
     case Con{+a, +as1} Nil{}:
@@ -567,4 +643,4 @@ def vals.self(as: Atms(), +e: Fl.Val, +g: Fl.Val, +x: Ext(e, g)) -> Vals(as, e, 
     case Nil{}:
       Unit{}
     case Con{+a, +as1}:
-      (self.go(Fl.Atom.val(e, a), e, g, a, x, {==}), vals.self(as1, e, g, x))
+      ((self.go(Fl.Atom.val(e, a), e, g, a, x, {==}), kept.self(a)), vals.self(as1, e, g, x))
