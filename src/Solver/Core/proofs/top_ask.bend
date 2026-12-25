@@ -130,7 +130,7 @@ def Bytes(-bs: List<&2, Word(8n)>, l: List<&2, Word(8n)>, +i: U32, +p: Nat) -> D
 type Asking<-bs: List<&2, Word(8n)>, -c: C.Core> is Data:
   Asking.dull{k: Any<False{}, True{}, c>}
   Asking.idle{bad: Bool, k: Any<True{}, bad, c>, e: {Bk.Book.read(bs) == None{} : Maybe<List<&2, Bk.Def>>}}
-  Asking.good{-x: St.Ctx, er: Ds(bs, x), k: Co.Checking<x, c>}
+  Asking.good{x: St.Ctx, er: Ds(bs, x), k: Co.Checking<x, c>}
 
 type Asked<-bs: List<&2, Word(8n)>, -t: C.Tell, -i: U32> is Data:
   Asked{b: U32, -c: C.Core, e: {t == C.Tell{b, c} : C.Tell}, k: Asking<bs, c>, q: ByteOk<bs, Sd.Byte.from_u32(b), i>}
@@ -158,7 +158,7 @@ def fits_of(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> {N.fits(32n, List.l
     case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, ok, fu, ec, nb, er}:
       nb
 
-def good_one(-bs: List<&2, Word(8n)>, -x: St.Ctx, -t: C.Tell, -i: U32, +er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
+def good_one(-bs: List<&2, Word(8n)>, +x: St.Ctx, -t: C.Tell, -i: U32, +er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
   h: Co.One<x, t, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>) -> Asked<bs, t, i>:
   match h:
     case Co.One{+b, c, e, k, q}:
@@ -170,7 +170,7 @@ def ask_one(-bs: List<&2, Word(8n)>, -c: C.Core, k: Asking<bs, c>, +i: U32) -> A
       dull_one(bs, C.Core.one(c, i), i, any_one(False{}, True{}, c, k, i))
     case Asking.idle{+bad, k, e}:
       idle_one(bs, bad, C.Core.one(c, i), i, any_one(True{}, bad, c, k, i), e)
-    case Asking.good{x, er, +k}:
+    case Asking.good{+x, er, +k}:
       good_one(bs, x, C.Core.one(c, i), i, er, fits_of(x, c, k), Co.one(x, c, k, i))
 
 type Answers<-bs: List<&2, Word(8n)>, -r: C.Reply, -i: U32> is Data:
@@ -222,7 +222,7 @@ def shape(-bs: List<&2, Word(8n)>, -c: C.Core, k: Asking<bs, c>) -> Shape<c>:
       any_shape(False{}, True{}, c, k)
     case Asking.idle{bad, k, _}:
       any_shape(True{}, bad, c, k)
-    case Asking.good{x, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _}}:
+    case Asking.good{+x, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _}}:
       Shape{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads, e}
 
 def end_core(-l: List<&2, Word(8n)>, -c: C.Core, h: Shape<c>) -> {La.Reply.core(C.Reply.stats(l, c)) == c : C.Core}:

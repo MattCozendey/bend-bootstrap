@@ -118,17 +118,19 @@ def lazy_never(p: Sigma<Nat, n => Sigma<U32, least => @fuel: U32 -> {U32.is_le(l
 def Empty.part(js: List<&2, List<&2, Word(8n)>>, h: Sl.Holds(S.Instance{Nil{}, Nil{}}, Ask(), js)) -> {Th.Names.within(Nil{}, js) == True{} : Bool}:
   {==}
 
-def first(-A: Type, -B: Type, p: Sigma<A, _ => B>) -> A:
+def lazy_none(
+  -rows: Turn -> List<&2, Sl.Row>,
+  p: Sigma<Sl.Sizes, n => Sigma<Sl.Sizes.Fit(n, Nil{}), _ => Sigma<
+    Sl.Comes.found(Lazy(), S.Instance{Nil{}, Nil{}}, Ask(), n, Nil{}),
+    _ => Sl.Comes.refused(Lazy(), rows, S.Instance{Nil{}, Nil{}}, Ask(), n, Nil{})>>>
+) -> Empty:
   match p:
-    case Tuple{a, _}:
-      a
+    case Tuple{n, Tuple{_, Tuple{f, _}}}:
+      lazy_never(f(Unit{}, Contract.Limits{1, 1, 1, 1}, {==}))
 
 # it breaks Law.Checks with the empty book
 def laziness_is_no_check(-rows: Turn -> List<&2, Sl.Row>, l: Sl.Law.Checks(Lazy(), rows)) -> Empty:
-  lazy_never(
-    first(
-      Sl.Comes.found(Lazy(), S.Instance{Nil{}, Nil{}}, Ask(), 0, Nil{}),
-      Sl.Comes.refused(Lazy(), rows, S.Instance{Nil{}, Nil{}}, Ask(), 0, Nil{}),
-      l(S.Instance{Nil{}, Nil{}}, S.Instance{Nil{}, Nil{}}, {==}, Ask(), Nil{}, Tuple{{==}, Tuple{Tuple{{==}, {==}}, Tuple{Empty.part, {==}}}}, 0)
-    )(Unit{}, Contract.Limits{1, 1, 1, 1}, {==})
+  lazy_none(
+    rows,
+    l(S.Instance{Nil{}, Nil{}}, S.Instance{Nil{}, Nil{}}, {==}, Ask(), Nil{}, Tuple{{==}, Tuple{Tuple{{==}, {==}}, Tuple{Empty.part, {==}}}})
   )
