@@ -60,7 +60,7 @@ def heard_ok(x: V.Heard, +big: Bool, +asked: Names(), +i: S.Instance, t: V.Tried
   Sp.Tried.Ok(i, V.Tried.heard(x, big, asked, V.Names.part(asked, i, V.Tried.world(t)), Book(asked, i, V.Tried.world(t)), i, Marked(i), t)):
   match x t h:
     case V.Heard{why, True{}, gave_up} V.Tried{+world, parts, fails, runs} Sp.Tried.Of{en, ps, fs, rs}:
-      Sp.Tried.Of{en, Sp.And{Sp.And{{==}, accepted(asked, big, i, world, why, gave_up, eh)}, ps}, fs, rs}
+      Sp.Tried.Of{en, Sp.And{Sp.And{{==}, Sp.Part.own{accepted(asked, big, i, world, why, gave_up, eh)}}, ps}, fs, rs}
     case V.Heard{+why, False{}, +gave_up} V.Tried{+world, parts, fails, runs} Sp.Tried.Of{en, ps, fs, rs}:
       Sp.Tried.Of{
         en, ps,

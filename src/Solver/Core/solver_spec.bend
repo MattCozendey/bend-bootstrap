@@ -63,8 +63,21 @@ def Part.Marked(p: V.Part) -> Data:
     case V.Part{ks, s}:
       {s == V.Marks.of(ks) : Nm.Trie<Bool>}
 
+def Part.ks(p: V.Part) -> List<&2, List<&2, Word(8n)>>:
+  match p:
+    case V.Part{ks, _}:
+      ks
+
+# ds, which are the defs of the names ks, are a good book of their own. own: the core accepts them. cut: the core accepted
+# a book bs that has them, and they name nothing else of it (Law.Part of proofs/part_law.bend)
+type Part.Good<-ks: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>> is Data:
+  Part.own{acc: Accepted(ds)}
+  Part.cut{
+    bs: List<&2, Bk.Def>, acc: Accepted(bs), eq: {ds == D.Defs.keep(bs, ks) : List<&2, Bk.Def>},
+    closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool}}
+
 def Part.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +p: V.Part) -> Data:
-  And<Part.Marked(p), Accepted(V.Part.book(p, i, world))>
+  And<Part.Marked(p), Part.Good<Part.ks(p), V.Part.book(p, i, world)>>
 
 # the term names the def k
 def Term.names_it(t: Bk.Term, +k: List<&2, Word(8n)>) -> Bool:
