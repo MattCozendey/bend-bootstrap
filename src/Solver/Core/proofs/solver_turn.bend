@@ -13,6 +13,8 @@ import ../solver_spec.bend as Sp
 import ../rest.bend as Y
 import ../shelf.bend as Sh
 import ../turns.bend as T
+import ../../../Compiler/Link/proofs/num_nat.bend as Nn
+import ./conv_sucs.bend as Cs
 import ./solver_core.bend as Co
 import ./solver_failed.bend as Fd
 import ./solver_fill.bend as Fi
@@ -244,3 +246,104 @@ def picks(asks: List<&2, Names()>, +ts: List<&2, V.Turn>) -> Picks(ts, T.Turns.p
     case Con{+ks, +rest}:
       +t = T.Turns.get(ts, ks)
       least_of(T.Turn.is_live(t), t, T.Turns.pick(rest, ts), ts, Picked{ks, {==}}, picks(rest, ts))
+
+# The fuel
+# --------
+
+def none_le(+a: U32) -> Is(U32.is_le(0, a)):
+  %Equal.sym(Bool, U32.is_le(0, a), Nat.is_le(0n, U32.to_nat(a)), Nn.le.to(0, a)) : Is(_)
+  K.le.of_zero(U32.to_nat(a))
+
+def sub_le(+a: U32, +b: U32, h: Is(U32.is_le(b, a))) -> Is(U32.is_le(U32.sub(a, b), a)):
+  +hn : Is(Nat.is_le(U32.to_nat(b), U32.to_nat(a))) = (%Nn.le.to(b, a) : Is(_); h)
+  %Equal.sym(Bool, U32.is_le(U32.sub(a, b), a), Nat.is_le(U32.to_nat(U32.sub(a, b)), U32.to_nat(a)), Nn.le.to(U32.sub(a, b), a)) : Is(_)
+  %Equal.sym(Nat, U32.to_nat(U32.sub(a, b)), Nat.sub(U32.to_nat(a), U32.to_nat(b)), Cs.sub_to(a, b, hn)) : Is(Nat.is_le(_, U32.to_nat(a)))
+  Cs.nsub_le(U32.to_nat(a), U32.to_nat(b))
+
+def Got(+c: V.Compiled, +ks: Names()) -> V.Turn:
+  T.Turns.get(T.Compiled.turns(c), ks)
+
+def got_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +ks: Names()) -> Sp.Turn.Ok(i, Got(c, ks)):
+  Tu.get_ok(T.Compiled.turns(c), ks, i, Tu.turns_ok(c, i, r))
+
+def pay_if(enough: Bool, +i: S.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), +ks: Names(), +need: U32, +fuel: U32, -act: V.Compiled -> V.Turn -> U32 -> T.Next, e: {U32.is_le(need, fuel) == enough : Bool}, go: Is(U32.is_le(U32.sub(fuel, need), fuel)) -> Turned(i, c, fuel, act(c, Got(c, ks), U32.sub(fuel, need)))) ->
+  Turned(i, c, fuel, T.Next.pay(enough, c, Got(c, ks), need, fuel, act)):
+  match enough:
+    case True{}:
+      go(sub_le(fuel, need, e))
+    case False{}:
+      Tu.with_ok(i, c, r, fuel, 0, ks, T.Turn.pay(Got(c, ks), fuel), Tu.pay_ok(Got(c, ks), fuel, i, got_ok(i, c, r, ks)), none_le(fuel), Tu.pay_turn(Got(c, ks), fuel))
+
+def filled_in(t: V.Turn, -i: S.Instance, h: Sp.Turn.Ok(i, t)) -> Pl.In(Sh.Choices.names(T.Turn.filled(t)), Sl.Instance.open(i)):
+  match t h:
+    case V.Turn{_, _, _, _, _, _, _, _, _} Sp.And{a, _}:
+      a
+
+def i_is(c: V.Compiled, -i: S.Instance, r: Sp.Represents(c, i)) -> {V.Compiled.i(c) == i : S.Instance}:
+  match c r:
+    case V.Compiled{_, _, _, _, _, _, _, _} Sp.Compiled.Of{ei, _, _, _, _, _, _, _, _}:
+      ei
+
+def try_ok(+i: S.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), +ks: Names(), +cs: Fi.Choices(), +goals: List<&2, Bk.Def>, +step: Nat, +rest: List<&2, V.Try>, +fuel: U32, +hw: Is(Co.Whole(i))) ->
+  Turned(i, c, fuel, T.Next.try(T.Compiled.trial(c, V.Try{cs, goals, step}, T.Turn.filled(Got(c, ks)), T.Turn.ks(Got(c, ks))), cs, goals, step, rest, c, Got(c, ks), V.Compiled.i(c), fuel)):
+  +t = Got(c, ks)
+  +x = T.Compiled.trial(c, V.Try{cs, goals, step}, T.Turn.filled(t), T.Turn.ks(t))
+  +need = T.U32.less(T.Trial.price(x), T.Turn.paid(t))
+  +j = V.Compiled.i(c)
+  pay_if(U32.is_le(need, fuel), i, c, r, ks, need, fuel, c => t => fuel => T.Next.went{T.Compiled.tried(x, c, t, cs, goals, step, rest, j), fuel}, {==},
+    le => judged_ok(T.Trial.judge(x, T.Turn.ks(t), V.Compiled.i(c), T.Turn.stay(t), T.Turn.split(t)), i, c, r, fuel, U32.sub(fuel, need), ks, rest, cs, goals, step,
+      trial_ok(i, c, r, cs, goals, step, T.Turn.filled(t), T.Turn.ks(t), T.Turn.stay(t), T.Turn.split(t), hw, filled_in(t, i, got_ok(i, c, r, ks))), le))
+
+def left_ok(left: List<&2, V.Try>, +i: S.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), +ks: Names(), +fuel: U32, price: U32 -> U32, +hw: Is(Co.Whole(i)), same: @+f: U32 -> Is(U32.is_le(f, fuel)) -> Rw.Went<i, c, fuel, c, f>) -> Turned(i, c, fuel, T.Next.left(left, Got(c, ks), c, fuel, price)):
+  match left:
+    case Con{V.Try{+cs, +goals, +step}, +rest}:
+      try_ok(i, c, r, ks, cs, goals, step, rest, fuel, hw)
+    case Nil{}:
+      +t = Got(c, ks)
+      +need = T.U32.less(U32.max(1, price(T.With.n(T.Turn.with(T.Turn.is_kept(t), t)))), T.Turn.paid(t))
+      pay_if(U32.is_le(need, fuel), i, c, r, ks, need, fuel, c => t => fuel => T.Next.asked(c, t, fuel), {==}, le => same(U32.sub(fuel, need), le))
+
+# asks: none, or there is a def for each hole
+def Asking(+i: S.Instance, asks: List<&2, Names()>) -> Data:
+  match asks:
+    case Nil{}:
+      Unit
+    case Con{_, _}:
+      Is(Co.Whole(i))
+
+def next_ok(m: Maybe<&2, V.Turn>, +i: S.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), +fuel: U32, price: U32 -> U32, +hw: Is(Co.Whole(i)), same: @+f: U32 -> Is(U32.is_le(f, fuel)) -> Rw.Went<i, c, fuel, c, f>, p: Picks(T.Compiled.turns(c), m)) -> Turned(i, c, fuel, T.Next.of(m, c, fuel, price)):
+  match m p:
+    case None{} _:
+      Unit{}
+    case Some{+t} Picked{+ks, +e}:
+      %Equal.sym(V.Turn, t, Got(c, ks), e) : Turned(i, c, fuel, T.Next.turn(_, c, fuel, price))
+      left_ok(T.Turn.left(Got(c, ks)), i, c, r, ks, fuel, price, hw, same)
+
+def turn_ok(asks: List<&2, Names()>, +i: S.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), +fuel: U32, price: U32 -> U32, ha: Asking(i, asks), same: @+f: U32 -> Is(U32.is_le(f, fuel)) -> Rw.Went<i, c, fuel, c, f>) -> Turned(i, c, fuel, T.Compiled.turn(c, asks, fuel, price)):
+  match asks ha:
+    case Nil{} _:
+      Unit{}
+    case Con{+ks, +rest} hw:
+      next_ok(T.Turns.pick(Con{ks, rest}, T.Compiled.turns(c)), i, c, r, fuel, price, hw, same, picks(Con{ks, rest}, T.Compiled.turns(c)))
+
+def any_asks(asks: List<&2, Names()>, +i: S.Instance, h: Is(Co.Whole(i))) -> Asking(i, asks):
+  match asks:
+    case Nil{}:
+      Unit{}
+    case Con{_, _}:
+      h
+
+# the questions that the search is for
+def asks_if(whole: Bool, j: S.Instance, +i: S.Instance, +qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +t: V.Tried, +more: Worlds(), e: Is(whole) -> Is(Co.Whole(i))) -> Asking(i, T.Asks.if(whole, j, qs, names, over, t, more)):
+  match whole j:
+    case True{} S.Instance{+ds, Con{_, _}}:
+      any_asks(T.Asks.of(qs, names, over, V.Names.are_once(Sl.Defs.names(ds), names), t, more), i, e({==}))
+    case True{} S.Instance{_, Nil{}}:
+      Unit{}
+    case False{} _:
+      Unit{}
+
+def asks_ok(+i: S.Instance, c: V.Compiled, r: Sp.Represents(c, i), +qs: List<&2, S.Question>) -> Asking(i, T.Compiled.asks(c, qs)):
+  match c r:
+    case V.Compiled{+j, +names, _, +whole, +over, +t, +more, _} Sp.Compiled.Of{_, +en, _, _, +ew, _, _, _, _}:
+      asks_if(whole, j, i, qs, names, over, t, more, h => (%en : Is(V.Names.marked(Sl.Instance.open(i), _)); %ew : Is(_); h))
