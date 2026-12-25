@@ -10,7 +10,6 @@ import ./raw_spec.bend as Raw
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Link/spec.bend as Ls
-import ./spec.bend as Sp
 import ./source.bend as So
 import ./valid.bend as V
 import ./valid_rt.bend as R
@@ -29,7 +28,7 @@ def program.valid(+y: Rt.Layout, +fits: V.T(R.Layout.fits(y)), +st: List<&2, Fl.
   %Equal.sym(Ls.Source, So.Source.of(y, st, ps), Ls.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)}, source.is(y, st, ps)) : {Nt.Program.is_valid(Ls.Source.program(_), V.Depths()) == True{} : Bool}
   A.program.whole(Rt.Runtime.funs.of(y), st, ps, V.Depths(), A.all.named(y, st, ps, n1, n2), {==}, {==}, A.whole.all(y, st, ps, A.all.valid(y, fits, st, ps, (n1, n2), start, ok)))
 
-def Sp.a_program_is_valid(p, ok):
+def Raw.a_program_is_valid(p, ok):
   match p:
     case Fs.Prog{+st, +ps}:
       +bs = Fs.Prog.blocks(Fs.Prog{st, ps})
