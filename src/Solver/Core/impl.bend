@@ -334,11 +334,12 @@ def St.known(s: S.St, k: Kn.Known) -> S.St:
     case S.St{rows, heads, mask, weak, n, g, new, left, w}:
       S.St{rows, heads, mask, weak, n, g, new, left, Kn.World.rules(w, k)}
 
-def Core.frozen(r: S.St & U32, fit: R.Names & Bool, st: List<&2, U32>, order: Array<U32>, count: U32, +bad: Bool, uses: Array<U32>, room: U32, +known: Kn.Known) -> Core:
+# no more bytes may come (bad): the stack is gone, and the rows after the mark are those of a check
+def Core.frozen(r: S.St & U32, fit: R.Names & Bool, st: List<&2, U32>, order: Array<U32>, count: U32, bad: Bool, uses: Array<U32>, room: U32, +known: Kn.Known) -> Core:
   (s, left) = r
   (ns, fits) = fit
   Core{
-    R.Reader{St.freeze(St.known(s, known)), ns, Nil{}, order, count, bad}, uses, room, known,
+    R.Reader{St.freeze(St.known(s, known)), ns, Nil{}, order, count, True{}}, uses, room, known,
     Bool.and(Bool.and(Bool.not(bad), fits), Bool.and(Bool.not(U32.is_zero(left)), Stack.is_whole(st))), 0, 0, 0}
 
 def Core.freeze.if(whole: Bool, c: Core) -> Core:
