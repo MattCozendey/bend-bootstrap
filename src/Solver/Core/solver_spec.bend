@@ -4,6 +4,7 @@ import ../../Compiler/Names/impl.bend as Nm
 import ../../solver_contract/spec.bend as Contract
 import ../impl.bend as S
 import ../spec.bend as D
+import ../laws.bend as Old
 import ./laws.bend as L
 import ./solver_laws.bend as Sl
 import ./solver.bend as V
@@ -64,15 +65,15 @@ def Part.Marked(p: V.Part) -> Data:
 def Part.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +p: V.Part) -> Data:
   And<Part.Marked(p), Accepted(V.Part.book(p, i, world))>
 
-type Failed.Of<-i: S.Instance, -ds: List<&2, Bk.Def>, -choices: List<&2, Sl.Choice>, -one: Bool, -why: Nm.Trie<V.Why>> is Data:
+type Failed.Of<-i: S.Instance, -p: V.Part, -ds: List<&2, Bk.Def>, -choices: List<&2, Sl.Choice>, -sure: Bool, -why: Nm.Trie<V.Why>> is Data:
   Failed.Of{
-    ec: {choices == V.Choices.of(ds, Sl.Instance.open(i)) : List<&2, Sl.Choice>}, eo: {one == V.Defs.one(ds, Nm.Trie.empty{}) : Bool},
+    ec: {choices == V.Choices.of(ds, Sl.Instance.open(i)) : List<&2, Sl.Choice>}, es: {sure == V.Part.is_sure(p, ds, choices, i) : Bool},
     ew: Trie.Every(V.Why, why, w => Why.Ok(ds, w))}
 
 def Failed.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, f: V.Failed) -> Data:
   match f:
-    case V.Failed{+p, choices, one, why}:
-      And<Part.Marked(p), Failed.Of<i, V.Part.book(p, i, world), choices, one, why>>
+    case V.Failed{+p, choices, sure, why}:
+      And<Part.Marked(p), Failed.Of<i, p, V.Part.book(p, i, world), choices, sure, why>>
 
 def Defs.after(n: Nat, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   match n ds:
@@ -112,16 +113,16 @@ def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
     case V.Tried{world, parts, fails, runs}:
       Tried.Of<i, world, parts, fails, runs>
 
-def Names.of(i: S.Instance) -> Nm.Trie<Bool>:
-  match i:
-    case S.Instance{ds, _}:
-      V.Marks.of(Sl.Defs.names(ds))
+type Compiled.Of<-i: S.Instance, -j: S.Instance, -names: Nm.Trie<Bool>, -whole: Bool, -tried: List<&2, V.Tried>> is Data:
+  Compiled.Of{
+    ei: {j == i : S.Instance}, en: {names == V.Marks.of(Sl.Defs.names(Old.Instance.book(i))) : Nm.Trie<Bool>},
+    ew: {whole == V.Names.marked(Sl.Instance.open(i), names) : Bool}, ts: Every(V.Tried, tried, t => Tried.Ok(i, t))}
 
 # all that the compiled instance holds is true of the instance
-def Represents(c: V.Compiled, +i: S.Instance) -> Data:
+def Represents(c: V.Compiled, i: S.Instance) -> Data:
   match c:
-    case V.Compiled{j, names, tried}:
-      And<{j == i : S.Instance}, And<{names == Names.of(i) : Nm.Trie<Bool>}, Every(V.Tried, tried, t => Tried.Ok(i, t))>>
+    case V.Compiled{j, names, whole, tried}:
+      Compiled.Of<i, j, names, whole, tried>
 
 # Sessions and pages
 # ------------------
@@ -149,7 +150,7 @@ def Say.verdict(y: V.Say) -> Contract.Verdict:
   match y:
     case V.Say.found{_}:
       Contract.Verdict.Found{}
-    case V.Say.unknown{_, _}:
+    case V.Say.unknown{_}:
       Contract.Verdict.Unknown{}
 
 type Gives<-p: V.Page, -at: Nat, -v: Contract.Verdict> is Data:
@@ -175,8 +176,8 @@ def Hints.In(hs: List<&2, Sl.Hint>, h: Sl.Hint) -> Type:
 
 def Say.Lists(y: Maybe<&2, V.Say>, h: Sl.Hint) -> Type:
   match y:
-    case Some{V.Say.unknown{x, rest}}:
-      Hints.In(Con{x, rest}, h)
+    case Some{V.Say.unknown{hs}}:
+      Hints.In(hs, h)
     case _:
       Empty
 
