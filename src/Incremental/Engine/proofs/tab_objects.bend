@@ -185,20 +185,20 @@ def ifs.agree(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +m: M
               x => Us.all.here(Eg.Ifaces.changed(Ag.Redone(m, st)), Eg.Engine.users(st), Eg.Picked.empty(), j, k, St.good.empty(), x, r)))),
         ifs.agree(rest, h, n, m, k, s, o, eo, c, K.p2.snd(St.In(Bd.Out.names(o), j), St.Sub(rest, Bd.Out.names(o)), u), K.p2.snd(St.In(Eg.Entry.names(Ag.Entry.at(st, k)), j), St.Sub(rest, Eg.Entry.names(Ag.Entry.at(st, k))), q))}
 
-def known.eta(kn: Bd.Known) -> {kn == Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn)} : Bd.Known}:
+def known.eta(kn: Bd.Known) -> {kn == Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)} : Bd.Known}:
   match kn:
-    case Bd.Known{_, _, _}:
+    case Bd.Known{_, _, _, _}:
       {==}
 
 # what is made of the def k is the same, when what it comes from is
-def made.local(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k), +kn: Bd.Known, +g: Nm.Trie<Nv.Sig>, +b: Nm.Trie<Bd.Iface>, +s: Nt.Side, +o: Bd.Out, +e: {Some{o} == Bd.Known.made(d, kn, s) : Maybe<&2, Bd.Out>}, h: K.Same(Nv.Sig, Eg.Def.names(d), Bd.Known.sigs(kn), g),
+def made.local(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k), +kn: Bd.Known, +g: Nm.Trie<Nv.Sig>, +b: Nm.Trie<Bd.Iface>, +gd: Bool, +s: Nt.Side, +o: Bd.Out, +e: {Some{o} == Bd.Known.made(d, kn, s) : Maybe<&2, Bd.Out>}, h: K.Same(Nv.Sig, Eg.Def.names(d), Bd.Known.sigs(kn), g),
   i: K.Same(Bd.Iface, Bd.Out.names(o), Bd.Known.ifaces(kn), b), r: {Nm.Trie.get(Bd.Iface, k, Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, k, b) : Maybe<&2, Bd.Iface>}) ->
-  {Bd.Known.made(d, kn, s) == Bd.Known.made(d, Bd.Known{Bd.Known.fuel(kn), g, b}, s) : Maybe<&2, Bd.Out>}:
+  {Bd.Known.made(d, kn, s) == Bd.Known.made(d, Bd.Known{Bd.Known.fuel(kn), g, b, gd}, s) : Maybe<&2, Bd.Out>}:
   match d:
     case Some{+d0}:
-      %Equal.sym(Bd.Known, kn, Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn)}, known.eta(kn)) : {Some{Bd.Known.out(_, s, d0)} == Some{Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), g, b}, s, d0)} : Maybe<&2, Bd.Out>}
-      Equal.cong(Bd.Out, Maybe<&2, Bd.Out>, x => Some{x}, Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn)}, s, d0), Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), g, b}, s, d0),
-        Kn.out.same(s, Bd.Known.fuel(kn), d0, Bd.Known.sigs(kn), g, Bd.Known.ifaces(kn), b, h,
+      %Equal.sym(Bd.Known, kn, Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)}, known.eta(kn)) : {Some{Bd.Known.out(_, s, d0)} == Some{Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), g, b, gd}, s, d0)} : Maybe<&2, Bd.Out>}
+      Equal.cong(Bd.Out, Maybe<&2, Bd.Out>, x => Some{x}, Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)}, s, d0), Bd.Known.out(Bd.Known{Bd.Known.fuel(kn), g, b, gd}, s, d0),
+        Kn.out.same(s, Bd.Known.fuel(kn), d0, Bd.Known.sigs(kn), g, Bd.Known.ifaces(kn), b, Bd.Known.found(kn), gd, h,
           (%Na.made.names(d0, kn, s, o, Equal.sym(Maybe<&2, Bd.Out>, Some{o}, Bd.Known.made(Some{d0}, kn, s), e)) : K.Same(Bd.Iface, _, Bd.Known.ifaces(kn), b); i : K.Same(Bd.Iface, Na.Scoped(d0, kn), Bd.Known.ifaces(kn), b)),
           (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d0), k, nm) : {Nm.Trie.get(Bd.Iface, _, Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, _, b) : Maybe<&2, Bd.Iface>}; r : {Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), b) : Maybe<&2, Bd.Iface>})))
     case None{}:
@@ -209,7 +209,7 @@ def made.stays(+h: Op.Ops(), +n: Op.Seed, +m: Mv.Move, +k: List<&2, Word(8n)>, +
   {Hi.Made(Op.run(h, n), s, k) == Hi.Made(Mv.Move.run(m, Op.run(h, n)), s, k) : Maybe<&2, Bd.Out>}:
   %Ag.def.stays(m, Op.run(h, n), k, Ag.not.in(Eg.Names.has(Df.Ds(Ag.Found(m, Op.run(h, n))), k), Eg.Names.has(Ag.Again(m, Op.run(h, n)), k), x => Ag.again.def(m, Op.run(h, n), k, x), a)) :
     {Hi.Made(Op.run(h, n), s, k) == Bd.Known.made(_, Eg.Engine.known(Mv.Move.run(m, Op.run(h, n))), s) : Maybe<&2, Bd.Out>}
-  made.local(Ag.Def.at(Op.run(h, n), k), k, Hi.named.ok(h, n, k), Eg.Engine.known(Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Ifaces.trie(Ag.Redone(m, Op.run(h, n))), s, o, e,
+  made.local(Ag.Def.at(Op.run(h, n), k), k, Hi.named.ok(h, n, k), Eg.Engine.known(Op.run(h, n)), Mv.Move.sigs(m, Op.run(h, n)), Eg.Ifaces.trie(Ag.Redone(m, Op.run(h, n))), Bd.Known.found(Eg.Engine.known(Mv.Move.run(m, Op.run(h, n)))), s, o, e,
     sigs.agree(Eg.Def.names(Ag.Def.at(Op.run(h, n), k)), h, n, m, k, a, St.sub.refl(Eg.Def.names(Ag.Def.at(Op.run(h, n), k)))),
     ifs.agree(Bd.Out.names(o), h, n, m, k, s, o, eo, c, St.sub.refl(Bd.Out.names(o)), sub),
     Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(Ag.Redone(m, Op.run(h, n)))), Nm.Trie.get(Bd.Iface, k, Ag.Ifs(Op.run(h, n))),

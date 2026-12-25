@@ -206,7 +206,7 @@ def opt.full(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> Full(O.Obj.tabs(Bd
 # FACT: one finds each def that the object of a def lists
 def out.full(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> Full(O.Obj.tabs(Bd.Out.obj(Bd.Known.out(kn, s, d)))):
   match kn:
-    case Bd.Known{+n, +sg, +ifs}:
+    case Bd.Known{+n, +sg, +ifs, _}:
       +r = Bd.Scope.of(Bd.Def.names(d), ifs)
       opt.full(Bd.Def.opt(s, n, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r))
 
