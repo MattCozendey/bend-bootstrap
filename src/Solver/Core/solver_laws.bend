@@ -265,10 +265,16 @@ def Goals.Are(+old: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, goals: 
 def Only(i: S.Instance, changed: List<&2, List<&2, Word(8n)>>, next: S.Instance) -> Type:
   {Defs.drop(Old.Instance.book(next), List.append(&2, List<&2, Word(8n)>, Instance.open(next), changed)) == Defs.drop(Old.Instance.book(i), List.append(&2, List<&2, Word(8n)>, Instance.open(next), changed)) : List<&2, Bk.Def>}
 
+# The proofs of the goals: for each list of goals, a proof of each one. A proof can be used once only, and a question can
+# need the same goal many times. The smallest case is a question that asks for one goal k, at the positions k and k. So
+# who uses the goals says how often it needs each one, as Contract.Matches does it with its positions
+def Goals.Given(ds: List<&2, Bk.Def>, goals: List<&2, List<&2, Word(8n)>>) -> Type:
+  @ks: List<&2, List<&2, Word(8n)>> -> {Th.Names.within(ks, goals) == True{} : Bool} -> Goals.Proven(ds, ks)
+
 # whoever proves each goal, in any order and with any help, has the answer to the whole question: nothing else is
-# left to check
+# left to check. That a found for the goals gives the proofs is Goals.found (./proofs/hint_goals.bend)
 def Goals.Suffice(q: S.Question, next: S.Instance) -> Type:
-  @world: List<&2, Bk.Term> -> Goals.Proven(D.Instance.fill(next, world), Instance.open(next)) ->
+  @world: List<&2, Bk.Term> -> Goals.Given(D.Instance.fill(next, world), Instance.open(next)) ->
     Contract.Matches(D.domain(), next, q, world)
 
 # The filled ones and the goals are holes of the instance or new, no hole is lost, and each def of the instance keeps
