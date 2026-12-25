@@ -314,11 +314,23 @@ def Core.is_whole(c: Core) -> Core & Bool:
     case Core{r, uses, room, known, +whole, steps, most, reads}:
       (Core{r, uses, room, known, whole, steps, most, reads}, whole)
 
+# the steps for more of the book: as many as there is room for terms. A term that is there already takes a step
+# too, and a book has each of its terms many times. When no step was left, none comes back
+def St.refill(s: S.St, room: U32) -> S.St:
+  match s:
+    case S.St{rows, heads, mask, weak, +n, g, new, left, w}:
+      S.St{rows, heads, mask, weak, n, g, new, Bool.pick(U32, U32.is_zero(left), 0, U32.sub(room, n)), w}
+
+def Reader.refill(r: R.Reader, room: U32) -> R.Reader:
+  match r:
+    case R.Reader{s, ns, st, order, count, bad}:
+      R.Reader{St.refill(s, room), ns, st, order, count, bad}
+
 # more bytes of the book. None may come when a def was checked: then no answer is certain any more
 def Core.text(c: Core, bs: List<&2, Word(8n)>) -> Reply:
   match c:
-    case Core{r, uses, room, known, False{}, _, _, _}:
-      Core.read(R.Reader.bytes(bs, r), uses, room, known)
+    case Core{r, uses, +room, known, False{}, _, _, _}:
+      Core.read(R.Reader.bytes(bs, Reader.refill(r, room)), uses, room, known)
     case Core{R.Reader{s, ns, _, order, count, _}, uses, room, known, True{}, _, _, _}:
       Core.read(R.Reader.no(s, ns, order, count), uses, room, known)
 

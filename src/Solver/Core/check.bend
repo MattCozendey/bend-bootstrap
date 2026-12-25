@@ -220,7 +220,7 @@ def Real.go(n: Nat, r: Real) -> S.St & U32:
 
 # the type y as a term; l: a level above those of its variables
 def Real.term(s: S.St, +l: U32, y: Ex) -> S.St & U32:
-  Real.go(S.STEPS(l), Real.of{s, l, y})
+  Real.go(S.Steps.of(l), Real.of{s, l, y})
 
 # Results
 # -------
@@ -1076,4 +1076,4 @@ def Got.ok(g: Got) -> S.St & Bool:
 
 # whether the term t, which needs no index, has the type y, which needs none
 def Check(s: S.St, +t: U32, y: U32) -> S.St & Bool:
-  Got.ok(Job.run(S.STEPS(t), Job.check{s, Cx{0, Nil{}, Nil{}}, t, Ex.of(y)}))
+  Got.ok(Job.run(S.Steps.of(t), Job.check{s, Cx{0, Nil{}, Nil{}}, t, Ex.of(y)}))
