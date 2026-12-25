@@ -310,33 +310,33 @@ def mat_rest(
 def mat_live(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +hl: {Ch.Quan.is_live(q) == True{} : Bool}, +k: Ch.Cod, +D: Bk.Term, +t: U32,
-  +ks: List<&2, Mg.Name>, pt: St.Is(c, w, t, Bk.Term.Enu{ks}), rd: St.May<m, Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>>,
+  +ks: List<&2, Mg.Name>, pt: St.Is(c, w, t, Bk.Term.Enu{ks}), +hx: {S.Ref.is(t, 20) == True{} : Bool}, rd: St.May<m, Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>>,
   u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
 ) -> J.Stepped<c, w, m, Ch.Mat.rest(S.Labels.erase(St.st(m), t, j), j, q, cx, h, b, k), Q>:
   match u:
     case Ready.no{e}:
       Cd.bool_ft(J.Stepped<c, w, m, Ch.Mat.rest(S.Labels.erase(St.st(m), t, j), j, q, cx, h, b, k), Q>, Ch.Quan.is_live(q), e, hl)
     case Ready.yes{+P0, hq, pk, u}:
-      mat_rest(c, hc, ba, w, m, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, hq, hl, k, D, P0, pk, ks, rd, S.Labels.erase(St.st(m), t, j), Sl.labels_erase(c, w, m, ok, t, j, ks, pt, hj, Cd.older(c, hc, t), hc), u)
+      mat_rest(c, hc, ba, w, m, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, hq, hl, k, D, P0, pk, ks, rd, S.Labels.erase(St.st(m), t, j), Sl.labels_erase(c, w, m, ok, t, j, ks, pt, hj, Cd.older(c, hc, t), hc, hx), u)
 
 def mat_if(
   b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +k: Ch.Cod, +D: Bk.Term, +t: U32,
-  +ks: List<&2, Mg.Name>, pt: St.Is(c, w, t, Bk.Term.Enu{ks}), rd: St.May<m, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>>,
+  +ks: List<&2, Mg.Name>, pt: St.Is(c, w, t, Bk.Term.Enu{ks}), +hx: {S.Ref.is(t, 20) == True{} : Bool}, rd: St.May<m, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>>,
   +v: Bool, x: St.If<v, St.May<m, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>>, +eb: {Bool.and(v, Ch.Quan.is_live(q)) == b0 : Bool}, u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
 ) -> J.Stepped<c, w, m, Ch.Mat.if(b0, St.st(m), t, j, q, cx, h, b, k), Q>:
   match b0:
     case False{}:
       J.no(c, w, m, ok, Q)
     case True{}:
-      mat_live(c, hc, ba, w, m, ok, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, K.and.r(v, Ch.Quan.is_live(q), eb), k, D, t, ks, pt,
+      mat_live(c, hc, ba, w, m, ok, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, K.and.r(v, Ch.Quan.is_live(q), eb), k, D, t, ks, pt, hx,
         B.may_two(m, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}, Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>, a => h => Su.Both{a, h}, rd,
           P.if_get(St.May<m, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>, (%K.and.l(v, Ch.Quan.is_live(q), eb) : St.If<_, St.May<m, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>>; x))), u)
 
 def mat_has(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +k: Ch.Cod, +D: Bk.Term, +t: U32,
-  +ks: List<&2, Mg.Name>, pt: St.Is(c, w, t, Bk.Term.Enu{ks}), rd: St.May<m, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>>,
+  +ks: List<&2, Mg.Name>, pt: St.Is(c, w, t, Bk.Term.Enu{ks}), +hx: {S.Ref.is(t, 20) == True{} : Bool}, rd: St.May<m, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>>,
   -r: S.St & Bool, x: St.Said<c, w, m, r, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>, u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
 ) -> J.Stepped<c, w, m, Ch.Mat.has(r, t, j, q, cx, h, b, k), Q>:
   match x:
@@ -344,28 +344,28 @@ def mat_has(
       %Equal.sym(S.St & Bool, r, (St.st(m2), v), er) : J.Stepped<c, w, m, Ch.Mat.has(_, t, j, q, cx, h, b, k), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Mat.if(Bool.and(v, Ch.Quan.is_live(q)), St.st(m2), t, j, q, cx, h, b, k), Q,
         mat_if(Bool.and(v, Ch.Quan.is_live(q)), c, hc, ba, w2, m2, ok, cx, cs, xs, Q, j, hj, h, b, H, M, Sl.is_later(c, w, m, w2, m2, la, h, H, ph), Sl.is_later(c, w, m, w2, m2, la, b, M, pm), q, k, D, t, ks,
-          Sl.is_later(c, w, m, w2, m2, la, t, Bk.Term.Enu{ks}, pt), Sl.may_later(w, m, w2, m2, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, la, rd), v, x, {==},
+          Sl.is_later(c, w, m, w2, m2, la, t, Bk.Term.Enu{ks}, pt), hx, Sl.may_later(w, m, w2, m2, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, la, rd), v, x, {==},
           ready_later(c, w, m, w2, m2, la, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q, u)))
 
 def mat_enum(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +k: Ch.Cod, +D: Bk.Term, +R0: Bk.Term, +t: U32,
-  p: Wt.Enumed<c, w, t, R0>, rd: St.May<m, MF.Run<St.Ctx.ds(c), D, R0>>, u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
+  p: Wt.Enumed<c, w, t, R0>, +hx: {S.Ref.is(t, 20) == True{} : Bool}, rd: St.May<m, MF.Run<St.Ctx.ds(c), D, R0>>, u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
 ) -> J.Stepped<c, w, m, Ch.Mat.has(S.Labels.has(St.st(m), t, j), t, j, q, cx, h, b, k), Q>:
   match p:
     case Wt.Enumed{+ks, +pt, eR}:
-      mat_has(c, hc, ba, w, m, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, k, D, t, ks, pt, (%eR : St.May<m, MF.Run<St.Ctx.ds(c), D, _>>; rd), S.Labels.has(St.st(m), t, j), Sl.labels_has(c, w, m, ok, t, j, ks, pt), u)
+      mat_has(c, hc, ba, w, m, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, k, D, t, ks, pt, hx, (%eR : St.May<m, MF.Run<St.Ctx.ds(c), D, _>>; rd), S.Labels.has(St.st(m), t, j), Sl.labels_has(c, w, m, ok, t, j, ks, pt, hx), u)
 
 def mat_is(
   b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +k: Ch.Cod, +D: Bk.Term, +R0: Bk.Term, +t: U32, eb: {S.Ref.is(t, 20) == b0 : Bool}, +e: List<&2, U32>,
+  +j: U32, +hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, +h: U32, +b: U32, +H: Bk.Term, +M: Bk.Term, ph: St.Is(c, w, h, H), pm: St.Is(c, w, b, M), +q: U32, +k: Ch.Cod, +D: Bk.Term, +R0: Bk.Term, +t: U32, +eb: {S.Ref.is(t, 20) == b0 : Bool}, +e: List<&2, U32>,
   pt: B.Valued<c, w, t, e, R0>, rd: St.May<m, MF.Run<St.Ctx.ds(c), D, R0>>, u: Ready<c, w, m, cx, cs, xs, Bk.Term.Mat{Nm(c, j), H, M}, q, D, k, Q>
 ) -> J.Stepped<c, w, m, Ch.Mat.has(Ch.Has.enum(b0, St.st(m), t, j), t, j, q, cx, h, b, k), Q>:
   match b0:
     case False{}:
       J.no(c, w, m, ok, Q)
     case True{}:
-      mat_enum(c, hc, ba, w, m, ok, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, k, D, R0, t, Wt.enum_of(c, w, t, e, R0, eb, pt), rd, u)
+      mat_enum(c, hc, ba, w, m, ok, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, k, D, R0, t, Wt.enum_of(c, w, t, e, R0, eb, pt), eb, rd, u)
 
 def mat_got(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
