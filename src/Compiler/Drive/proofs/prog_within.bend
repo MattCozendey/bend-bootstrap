@@ -472,6 +472,89 @@ def array.in(y: Fl.Val, +z: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, +h: Fl.C
     case Fl.Val.con{_, _}:
       Unit{}
 
+# an array at a wrapped index
+def keep.in(x: Maybe<&2, Fl.Val>, -y: Maybe<&2, Fl.Val>, -bk: Nm.Trie<Bk.Def>, -ps: List<&2, Fs.Part>, h: R.True(V.May.in(y, bk, ps))) -> R.True(V.May.in(Fl.Val.if(x, y), bk, ps)):
+  match x:
+    case Some{_}:
+      h
+    case None{}:
+      {==}
+
+def wrap.in(n: Maybe<&2, Fl.Val>, +v: Fl.Val, +x: U32, -f: Nat -> Nat -> Maybe<&2, Fl.Val>, -bk: Nm.Trie<Bk.Def>, -ps: List<&2, Fs.Part>, i: @+a: Nat -> @+b: Nat -> R.True(V.May.in(f(a, b), bk, ps))) -> R.True(V.May.in(Fl.Val.wrap(n, v, x, f), bk, ps)):
+  match n:
+    case Some{Fl.Val.u32{+u}}:
+      +j = U32.to_nat(U32.and(x, U32.sub(u, 1)))
+      keep.in(Fl.Val.look(v, U32.to_nat(u), j), f(U32.to_nat(u), j), bk, ps, i(U32.to_nat(u), j))
+    case None{}:
+      {==}
+    case Some{Fl.Val.lab{_}}:
+      {==}
+    case Some{Fl.Val.rfl{}}:
+      {==}
+    case Some{Fl.Val.opq{}}:
+      {==}
+    case Some{Fl.Val.tup{_, _, _}}:
+      {==}
+    case Some{Fl.Val.ctor{_, _}}:
+      {==}
+    case Some{Fl.Val.nat{_}}:
+      {==}
+    case Some{Fl.Val.word{_, _}}:
+      {==}
+    case Some{Fl.Val.odd{_}}:
+      {==}
+    case Some{Fl.Val.fun{_, _}}:
+      {==}
+    case Some{Fl.Val.exp{_, _}}:
+      {==}
+    case Some{Fl.Val.nil{}}:
+      {==}
+    case Some{Fl.Val.con{_, _}}:
+      {==}
+
+def near.some(z: Fl.Val, +n: Fl.Val, +v: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hc: R.True(Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), i: @+a: Nat -> @+b: Nat -> R.True(V.May.in(f(a, b), bk, ps)), +b: V.Ok(e, bk, ps), +d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.array(Fl.Val.near(Some{n}, v, z, f), h, m, e, fs), bk, ps):
+  match z:
+    case Fl.Val.u32{+x}:
+      found.in(Fl.Val.wrap(Some{n}, v, x, f), h, m, e, fs, bk, ps, hc, wrap.in(Some{n}, v, x, f, bk, ps, i), b, d)
+    case Fl.Val.lab{_}:
+      Unit{}
+    case Fl.Val.rfl{}:
+      Unit{}
+    case Fl.Val.opq{}:
+      Unit{}
+    case Fl.Val.tup{_, _, _}:
+      Unit{}
+    case Fl.Val.ctor{_, _}:
+      Unit{}
+    case Fl.Val.nat{_}:
+      Unit{}
+    case Fl.Val.word{_, _}:
+      Unit{}
+    case Fl.Val.odd{_}:
+      Unit{}
+    case Fl.Val.fun{_, _}:
+      Unit{}
+    case Fl.Val.exp{_, _}:
+      Unit{}
+    case Fl.Val.nil{}:
+      Unit{}
+    case Fl.Val.con{_, _}:
+      Unit{}
+
+def near.in(n: Maybe<&2, Fl.Val>, +z: Fl.Val, +v: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hc: R.True(Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), i: @+a: Nat -> @+b: Nat -> R.True(V.May.in(f(a, b), bk, ps)), +b: V.Ok(e, bk, ps), +d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.array(Fl.Val.near(n, v, z, f), h, m, e, fs), bk, ps):
+  match n:
+    case Some{+s}:
+      near.some(z, s, v, f, h, m, e, fs, bk, ps, hc, i, b, d)
+    case None{}:
+      found.in(None{}, h, m, e, fs, bk, ps, hc, {==}, b, d)
+
+def index.in(near: Bool, +v: Fl.Val, +y: Fl.Val, +z: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hc: R.True(Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), i: @+a: Nat -> @+b: Nat -> R.True(V.May.in(f(a, b), bk, ps)), +b: V.Ok(e, bk, ps), +d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.array(Fl.Val.index(near, v, y, z, f), h, m, e, fs), bk, ps):
+  match near:
+    case False{}:
+      array.in(y, z, f, h, m, e, fs, bk, ps, hc, i, b, d)
+    case True{}:
+      near.in(Fl.Val.size(v), z, v, f, h, m, e, fs, bk, ps, hc, i, b, d)
+
 def more.in(v: Fl.Val, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hc: R.True(Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), b: V.Ok(e, bk, ps), d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.more(v, h, m, e, fs), bk, ps):
   match v:
     case Fl.Val.con{_, _}:
@@ -781,13 +864,13 @@ def code.in(c: Fl.Code, +bs: List<&2, Fl.Block>, +e: Fl.Val, +fs: List<&2, Fl.Fr
     case Fl.Code.len{+a, +h, +m}:
       with.in(Fl.Atom.val(e, a), v => Fl.Step.found(Fl.Val.size(v), h, m, e, fs), bk, ps, V.atom.in(e, a, bk, ps, he, K.and.l(H.Atom.in(a, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps)), hc)), v => i => found.in(Fl.Val.size(v), h, m, e, fs, bk, ps, K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps)), hc), V.size.in(Fl.Val.depth(v), bk, ps), he, hf))
     case Fl.Code.at{+a, +n, +j, +h, +m}:
-      with.in(Fl.Atom.val(e, a), v => Fl.Step.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, j), y => z => Fl.Step.array(Fl.Val.two_u32(y, z, n0 => i0 => Fl.Val.look(v, n0, i0)), h, m, e, fs)), bk, ps, V.atom.in(e, a, bk, ps, he, K.and.l(H.Atom.in(a, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps)), hc)),
-        v => i => with2.any(Fl.Atom.val(e, n), Fl.Atom.val(e, j), y => z => Fl.Step.array(Fl.Val.two_u32(y, z, n0 => i0 => Fl.Val.look(v, n0, i0)), h, m, e, fs), bk, ps,
-          y => z => array.in(y, z, n0 => i0 => Fl.Val.look(v, n0, i0), h, m, e, fs, bk, ps, K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps)), hc), n0 => i0 => V.look.in(v, n0, i0, bk, ps, i), he, hf)))
+      with.in(Fl.Atom.val(e, a), +v => Fl.Step.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, j), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.look(v, n0, i0)), h, m, e, fs)), bk, ps, V.atom.in(e, a, bk, ps, he, K.and.l(H.Atom.in(a, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps)), hc)),
+        +v => i => with2.any(Fl.Atom.val(e, n), Fl.Atom.val(e, j), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.look(v, n0, i0)), h, m, e, fs), bk, ps,
+          y => z => index.in(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.look(v, n0, i0), h, m, e, fs, bk, ps, K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps)), hc), n0 => i0 => V.look.in(v, n0, i0, bk, ps, i), he, hf)))
     case Fl.Code.put{+a, +n, +j, +x, +h, +m}:
-      with2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, x), v => w => Fl.Step.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, j), y => z => Fl.Step.array(Fl.Val.two_u32(y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w)), h, m, e, fs)), bk, ps, V.atom.in(e, a, bk, ps, he, K.and.l(H.Atom.in(a, bk, ps), Bool.and(H.Atom.in(x, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), hc)), V.atom.in(e, x, bk, ps, he, K.and.l(H.Atom.in(x, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps)), K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Atom.in(x, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), hc))),
-        v => w => i => i2 => with2.any(Fl.Atom.val(e, n), Fl.Atom.val(e, j), y => z => Fl.Step.array(Fl.Val.two_u32(y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w)), h, m, e, fs), bk, ps,
-          y => z => array.in(y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w), h, m, e, fs, bk, ps, K.and.r(H.Atom.in(x, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps)), K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Atom.in(x, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), hc)), n0 => i0 => V.write.in(v, n0, i0, w, bk, ps, i, i2), he, hf)))
+      with2.in(Fl.Atom.val(e, a), Fl.Atom.val(e, x), +v => w => Fl.Step.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, j), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w)), h, m, e, fs)), bk, ps, V.atom.in(e, a, bk, ps, he, K.and.l(H.Atom.in(a, bk, ps), Bool.and(H.Atom.in(x, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), hc)), V.atom.in(e, x, bk, ps, he, K.and.l(H.Atom.in(x, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps)), K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Atom.in(x, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), hc))),
+        +v => w => i => i2 => with2.any(Fl.Atom.val(e, n), Fl.Atom.val(e, j), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w)), h, m, e, fs), bk, ps,
+          y => z => index.in(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w), h, m, e, fs, bk, ps, K.and.r(H.Atom.in(x, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps)), K.and.r(H.Atom.in(a, bk, ps), Bool.and(H.Atom.in(x, bk, ps), Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), hc)), n0 => i0 => V.write.in(v, n0, i0, w, bk, ps, i, i2), he, hf)))
     case Fl.Code.ret{+a}:
       with.in(Fl.Atom.val(e, a), v => Fl.Step.ret(bs, v, fs), bk, ps, V.atom.in(e, a, bk, ps, he, hc), x => i => ret.in(bs, x, fs, bk, ps, hb, i, hf))
     case Fl.Code.eval{+a}:

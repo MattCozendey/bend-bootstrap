@@ -10,6 +10,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
+import ./array_call.bend as Ac
 import ./find.bend as F
 import ./found.bend as Fo
 import ./valid.bend as V
@@ -504,11 +505,11 @@ def code.gen(c: Fl.Code, +left: Nat, +env: Sl.Env, +k: Nt.Exp, +n: Nat, +y: Rt.L
       +g01 = {fst(Fl.Atom.fits(a), Fl.Atom.fits(x), g02) : V.T(Fl.Atom.fits(a))}
       +ha = E.atom.ok(a, env, n, g01, he)
       +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      gen.with(Sl.Gen.or(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}}), Sl.Row.most(), d => d, n, n, fs,
-        gen.or2(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}}, 1n+n, n, fs,
+      gen.with(Sl.Gen.or(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Sl.Look.call(x, env, a, i, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch})), Sl.Row.most(), d => d, n, n, fs,
+        gen.or2(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Sl.Look.call(x, env, a, i, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}), 1n+n, n, fs,
           code.gen(u, m, env2, k, 1n+n, y, st, ps, fs, fe, named, snd(t1, Fl.Code.fits(u, m), g2), fst(Fs.Code.jumps(u, bs), Fs.Code.jumps(v, bs), jumps), env.next(env, n, he), exp.next(k, n, hk)),
           code.gen(v, m, env, k, 1n+n, y, st, ps, fs, fe, named, snd(t2, Fl.Code.fits(v, m), fits), snd(Fs.Code.jumps(u, bs), Fs.Code.jumps(v, bs), jumps), E.env.more(env, n, 1n+n, E.le.up(1n, n), he), exp.next(k, n, hk)),
-          ch => cm => h => h2 => ((ha, (hx, (hi, Unit{}))), (C.call(y, st, ps, fs, fe, Sl.Rt.tree.at(), 3n, {==}), ({==}, (E.lt.one(n), ({==}, (h2, h))))))), i => h => h)
+          +ch => +cm => +h => +h2 => Ac.look(x, z => V.Ins.ok(z, n, fs), env, a, i, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}, ((ha, (hx, (hi, Unit{}))), (C.call(y, st, ps, fs, fe, Sl.Rt.tree.at(), 3n, {==}), ({==}, (E.lt.one(n), ({==}, (h2, h)))))), ((ha, (hi, Unit{})), (C.call(y, st, ps, fs, fe, Sl.Rt.near.at(), 2n, {==}), ({==}, (E.lt.one(n), ({==}, (h2, h)))))))), i => h => h)
     case Fl.Code.put{+a, +x, +i, +w, +u, +v}:
       +bs = Fs.Prog.blocks(Fs.Prog{st, ps})
       +m = Nat.sub(left, Fl.Put.room())
@@ -525,11 +526,11 @@ def code.gen(c: Fl.Code, +left: Nat, +env: Sl.Env, +k: Nt.Exp, +n: Nat, +y: Rt.L
       +g01 = {fst(Fl.Atom.fits(a), Fl.Atom.fits(x), g02) : V.T(Fl.Atom.fits(a))}
       +ha = E.atom.ok(a, env, n, g01, he)
       +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      gen.with(Sl.Gen.or(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i), Sl.Atom.exp(env, w)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}}), Fl.Put.room(), d => d, n, n, fs,
-        gen.or2(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, x), Sl.Atom.exp(env, i), Sl.Atom.exp(env, w)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}}, 1n+n, n, fs,
+      gen.with(Sl.Gen.or(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Sl.Write.call(x, env, a, i, w, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch})), Fl.Put.room(), d => d, n, n, fs,
+        gen.or2(Sl.Code.gen(u, env2, k, 1n+n), Sl.Code.gen(v, env, k, 1n+n), ch => cm => Sl.Write.call(x, env, a, i, w, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}), 1n+n, n, fs,
           code.gen(u, m, env2, k, 1n+n, y, st, ps, fs, fe, named, snd(t1, Fl.Code.fits(u, m), g2), fst(Fs.Code.jumps(u, bs), Fs.Code.jumps(v, bs), jumps), env.next(env, n, he), exp.next(k, n, hk)),
           code.gen(v, m, env, k, 1n+n, y, st, ps, fs, fe, named, snd(t2, Fl.Code.fits(v, m), fits), snd(Fs.Code.jumps(u, bs), Fs.Code.jumps(v, bs), jumps), E.env.more(env, n, 1n+n, E.le.up(1n, n), he), exp.next(k, n, hk)),
-          ch => cm => h => h2 => ((ha, (hx, (hi, (hw, Unit{})))), (C.call(y, st, ps, fs, fe, Sl.Rt.tree.put(), 4n, {==}), ({==}, (E.lt.one(n), ({==}, (h2, h))))))), i => h => h)
+          +ch => +cm => +h => +h2 => Ac.write(x, z => V.Ins.ok(z, n, fs), env, a, i, w, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), cm, ch}, ((ha, (hx, (hw, (hi, Unit{})))), (C.call(y, st, ps, fs, fe, Sl.Rt.tree.put(), 4n, {==}), ({==}, (E.lt.one(n), ({==}, (h2, h)))))), ((ha, (hi, (hw, Unit{}))), (C.call(y, st, ps, fs, fe, Sl.Rt.near.put(), 3n, {==}), ({==}, (E.lt.one(n), ({==}, (h2, h)))))))), i => h => h)
     case Fl.Code.test{+r, +a, +b, +u, +v}:
       +bs = Fs.Prog.blocks(Fs.Prog{st, ps})
       +t1 = Fl.Atom.fits(a) && Fl.Atom.fits(b)
