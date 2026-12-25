@@ -1114,10 +1114,11 @@ def Norm.room() -> Nat:
 def Split.room() -> Nat:
   32n
 
-# the words that the runtime may take for Code.put: a cell for each half on the way down, at most
-# 31 of them, and 8 words for a new version of a flat array
+# the words that the runtime may take for Code.put: a cell of 2 words for each half on the way down,
+# at most 31 of them, and one on the way back; the cell of a leaf, and 8 words for a new version of
+# a flat array
 def Put.room() -> Nat:
-  72n
+  136n
 
 # the words of the cell that the runtime may make for an element of a flat array
 def Row.room() -> Nat:

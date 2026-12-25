@@ -419,6 +419,12 @@ def Code.jumps(c: Fl.Code, +bs: List<&2, Fl.Block>) -> Bool:
       Code.jumps(h, bs) && Code.jumps(m, bs)
     case Fl.Code.test{_, _, _, h, m}:
       Code.jumps(h, bs) && Code.jumps(m, bs)
+    case Fl.Code.len{_, h, m}:
+      Code.jumps(h, bs) && Code.jumps(m, bs)
+    case Fl.Code.at{_, _, _, h, m}:
+      Code.jumps(h, bs) && Code.jumps(m, bs)
+    case Fl.Code.put{_, _, _, _, h, m}:
+      Code.jumps(h, bs) && Code.jumps(m, bs)
     case Fl.Code.jump{f, as}:
       Block.takes(Fl.Block.find(bs, f), List.length(&2, Fl.Atom, as))
     case _:

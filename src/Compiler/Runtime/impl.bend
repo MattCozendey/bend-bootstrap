@@ -346,12 +346,12 @@ def Rt.follow() -> Nat:
 def Rt.start() -> Nat:
   109n
 
-# a, n, i, v: the array a with v in place of the element i, as a tree
-def Rt.tree.split() -> Nat:
+# a, n, i, v, p: the array a with v in place of the element i, in the arrays of the path p
+def Rt.tree.down() -> Nat:
   107n
 
-# the same, as a flat array when it can be one
-def Rt.tree.set() -> Nat:
+# a, p: the array a in the arrays of the path p
+def Rt.tree.up() -> Nat:
   108n
 
 # The collector
@@ -1140,20 +1140,31 @@ def Fun.tree.at() -> Nt.Fun:
     If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Nt.Ins.let{Nt.Exp.load{a, 0n}, If1(Nt.Test.data{}, L(3n), Nt.Ins.ret{L(3n)}, none)}, none), none),
       If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 3n, If.rel(Nt.Rel.lt{}, i, L(3n), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 0n}, L(3n), i]), Go(Sl.Rt.tree.at(), [Nt.Exp.load{a, 1n}, L(3n), Op.u32(Nt.Prim.u32_sub{}, i, L(3n))]))), none))))
 
-# the cell of an array of one element, v
-def Tree.leaf(v: Nt.Exp, l: Nat) -> Nt.Ins:
-  Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, [v], Nt.Ins.ret{L(l)}}
+# The path from an array down to a part of it: a cell for each array on the way, with its other half
+# and the rest of the path. It has the name of a node when the part is in the first half, and that
+# of a leaf when it is in the second one. No function of the runtime can call itself, since the
+# stack has few frames, so the way back needs this path.
+def Tree.path(k: List<&2, Word(8n)>, a: Nt.Exp, p: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.ctor{k, 2n}, [a, p], c}
 
-def Tree.node(a: Nt.Exp, b: Nt.Exp, l: Nat) -> Nt.Ins:
-  Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [a, b], Nt.Ins.ret{L(l)}}
-
-# the array a, whose halves are x and y, with v in the right one of them. L(4n): half of n
-def Tree.down(+u: Nat, +x: Nt.Exp, +y: Nt.Exp) -> Nt.Ins:
+# go on in the half of the array of the halves x and y that has the element i. l: the local that has
+# half of n
+def Tree.push(+l: Nat, +x: Nt.Exp, +y: Nt.Exp) -> Nt.Ins:
   +i = L(2n)
   +v = L(3n)
-  +none = Ret(Nt.Wd.none{})
-  If.rel(Nt.Rel.lt{}, i, L(4n), Nt.Ins.call{u, [x, L(4n), i, v], If1(Nt.Test.none{}, L(5n), none, Tree.node(L(5n), y, 6n))},
-    Nt.Ins.call{u, [y, L(4n), Op.u32(Nt.Prim.u32_sub{}, i, L(4n)), v], If1(Nt.Test.none{}, L(5n), none, Tree.node(x, L(5n), 6n))})
+  +p = L(4n)
+  If.rel(Nt.Rel.lt{}, i, L(l), Tree.path(Sl.Name.node(), y, p, Go(Rt.tree.down(), [x, L(l), i, v, L(1n+l)])),
+    Tree.path(Sl.Name.leaf(), x, p, Go(Rt.tree.down(), [y, L(l), Op.u32(Nt.Prim.u32_sub{}, i, L(l)), v, L(1n+l)])))
+
+# the array of one element, v, in the path. l: the next local
+def Tree.leaf(l: Nat) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.leaf(), 1n}, [L(3n)], Go(Rt.tree.up(), [L(l), L(4n)])}
+
+# the flat array a in halves
+def Tree.split(+l: Nat) -> Nt.Ins:
+  +a = L(0n)
+  +n = L(1n)
+  If.rel(Nt.Rel.eq{}, n, One(), Tree.leaf(l), Tree.half(n, l, Tree.push(l, Op1(Nt.Op.left{}, a), Op1(Nt.Op.right{}, a))))
 
 # the flat array a with v in place of the element i, in the same way: a is the newest version of a
 # whole block of scalars, and the log has room. The next collection comes nearer by 8 words, as if
@@ -1175,27 +1186,35 @@ def Fun.tree.put() -> Nt.Fun:
   +i = L(2n)
   +v = L(3n)
   +none = Ret(Nt.Wd.none{})
+  +down = Go(Rt.tree.down(), [a, n, i, v, W(Nt.Wd.nil{})])
   Def(Sl.Rt.tree.put(), 4n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, Sl.Exp.count(a), If.rel(Nt.Rel.lt{}, i, n,
-      If1(Nt.Test.nil{}, Sl.Exp.kept(v, W(Nt.Wd.rfl{})), Go(Rt.tree.split(), [a, n, i, v]),
-        If1(Nt.Test.nil{}, Sl.Exp.scalar(v, W(Nt.Wd.rfl{})), Go(Rt.tree.set(), [a, n, i, v]), Tree.write(a, i, v, 4n, Go(Rt.tree.set(), [a, n, i, v])))), none), none),
-    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Tree.leaf(v, 4n), none), none),
-      If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 4n, Tree.down(Sl.Rt.tree.put(), Nt.Exp.load{a, 0n}, Nt.Exp.load{a, 1n})), none))))
+      If1(Nt.Test.nil{}, Sl.Exp.scalar(v, W(Nt.Wd.rfl{})), down, Tree.write(a, i, v, 4n, down)), none), none), down))
 
-# the same for a flat array a that has the element i, and an element v that a flat array can hold
-def Fun.tree.set() -> Nt.Fun:
-  Def(Rt.tree.set(), 4n, Nt.Ins.call{Sl.Rt.array.set(), [L(0n), Sl.Exp.num(L(2n)), L(3n)], If1(Nt.Test.none{}, L(4n), Go(Rt.tree.split(), [L(0n), L(1n), L(2n), L(3n)]),
-    Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(8n)), Nt.Ins.ret{L(4n)}})})
-
-# the same for a flat array a that has the element i, when no flat array can hold the new one
-def Fun.tree.split() -> Nt.Fun:
+# a flat array that has the element i gets one version more, when it can hold v
+def Fun.tree.down() -> Nt.Fun:
+  +a = L(0n)
   +n = L(1n)
-  Def(Rt.tree.split(), 4n, If.rel(Nt.Rel.eq{}, n, One(), Tree.leaf(L(3n), 4n),
-    Tree.half(n, 4n, Tree.down(Sl.Rt.tree.put(), Op1(Nt.Op.left{}, L(0n)), Op1(Nt.Op.right{}, L(0n))))))
+  +i = L(2n)
+  +v = L(3n)
+  +none = Ret(Nt.Wd.none{})
+  Def(Rt.tree.down(), 5n, If1(Nt.Test.arr{}, a, If.rel(Nt.Rel.eq{}, n, Sl.Exp.count(a), If.rel(Nt.Rel.lt{}, i, n,
+      If1(Nt.Test.nil{}, Sl.Exp.kept(v, W(Nt.Wd.rfl{})), Tree.split(5n), Nt.Ins.call{Sl.Rt.array.set(), [a, Sl.Exp.num(i), v], If1(Nt.Test.none{}, L(5n), Tree.split(6n),
+        Nt.Ins.set{Nt.Reg.hp(), Plus(Reg(Nt.Reg.hp()), N(8n)), Go(Rt.tree.up(), [L(5n), L(4n)])})}), none), none),
+    If1(Nt.Test.exact{Sl.Name.leaf(), 1n}, a, If.rel(Nt.Rel.eq{}, n, One(), If.rel(Nt.Rel.eq{}, i, W(Sl.Wd.of(Fl.Val.u32{0})), Tree.leaf(5n), none), none),
+      If1(Nt.Test.exact{Sl.Name.node(), 2n}, a, Tree.half(n, 5n, Tree.push(5n, Nt.Exp.load{a, 0n}, Nt.Exp.load{a, 1n})), none))))
+
+def Fun.tree.up() -> Nt.Fun:
+  +a = L(0n)
+  +p = L(1n)
+  +b = {Nt.Exp.load{p, 0n} : Nt.Exp}
+  +next = Go(Rt.tree.up(), [L(2n), Nt.Exp.load{p, 1n}])
+  Def(Rt.tree.up(), 2n, If1(Nt.Test.exact{Sl.Name.node(), 2n}, p, Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [a, b], next},
+    If1(Nt.Test.exact{Sl.Name.leaf(), 2n}, p, Nt.Ins.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, [b, a], next}, Nt.Ins.ret{a})))
 
 def Funs.array(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
   [Fun.leaf(), Fun.array.get(), Fun.array.old(), Fun.array.set(), Fun.array.room(), Fun.array.copy(), Fun.array.all(), Fun.array.seal(), Fun.array.new(), Fun.node(),
     Fun.array.join(), Fun.array.fill(), Fun.array.find(), Fun.array.cell(), Fun.array.fine(), Fun.array.put(), Fun.array.move(), Fun.array.shape(),
-    Fun.array.high(), Fun.array.find.gap(), Fun.tidy(y, z), Fun.tidy.sweep(y, z), Fun.tidy.clear(), Fun.tidy.scan(), Fun.tidy.next(), Fun.tidy.live(), Fun.tidy.walk(y, z), Fun.array.take(), Fun.array.log(), Fun.tidy.heal(), Fun.array.chunk(), Fun.follow(), Fun.tree.size(), Fun.tree.at(), Fun.tree.put(), Fun.tree.split(), Fun.tree.set()]
+    Fun.array.high(), Fun.array.find.gap(), Fun.tidy(y, z), Fun.tidy.sweep(y, z), Fun.tidy.clear(), Fun.tidy.scan(), Fun.tidy.next(), Fun.tidy.live(), Fun.tidy.walk(y, z), Fun.array.take(), Fun.array.log(), Fun.tidy.heal(), Fun.array.chunk(), Fun.follow(), Fun.tree.size(), Fun.tree.at(), Fun.tree.put(), Fun.tree.down(), Fun.tree.up()]
 
 # The host
 # --------
