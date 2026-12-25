@@ -63,9 +63,9 @@ def put_same(told: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +ba
   match told t:
     case False{} t:
       {==}
-    case True{} V.Tried{+w, +x, +ps, +fs, +runs, +gs}:
-      +t0 : V.Tried = V.Tried{w, x, ps, fs, runs, gs}
-      +t2 : V.Tried = V.Tried{w, x, ps, fs, runs, Nm.Trie.set(V.Glance, V.Names.key(ks), Some{V.Glance.of(t0, Sl.Instance.open(i), names, bad, ks)}, gs)}
+    case True{} V.Tried{+w, +x, +ps, +os, +fs, +runs, +gs}:
+      +t0 : V.Tried = V.Tried{w, x, ps, os, fs, runs, gs}
+      +t2 : V.Tried = V.Tried{w, x, ps, os, fs, runs, Nm.Trie.set(V.Glance, V.Names.key(ks), Some{V.Glance.of(t0, Sl.Instance.open(i), names, bad, ks)}, gs)}
       Equal.cong(V.Glance, V.Say, z => V.Say.if(V.Parts.all(ks, ps), room, w, u => V.Goals.say(z, i, names, whole, w, more, turns, room, ks)),
         V.Glance.get(t2, Sl.Instance.open(i), names, bad, ks), V.Glance.get(t0, Sl.Instance.open(i), names, bad, ks), look_same(t0, gs, Sl.Instance.open(i), names, bad, ks, t2, {==}, h))
 
