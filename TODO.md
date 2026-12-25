@@ -271,7 +271,8 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 
 After PR #21:
 
-- **The worst question for the whole book after an edit:** 1,126 ms on `compile.book`, where the first run takes 1,274 ms; the median is 29 ms.
+- **Many new defs in a large book: the slowest real edit.** In a book of 13.3 MB, one new def costs 235 ms, so 92 of them take 22 s. From a read of the code, not from a profile: a new or removed name makes all names of the book again, and looks at each term for names with no def (`Names.change` and `Hints.change` of `src/Solver/Core/edit.bend`). Two ways out: an index for these two, or one change that holds many defs, which changes a law.
+- **The worst question for the whole book after an edit:** about 1.3 s on `compile.book`, as much as a first run; the median is 34 ms. It is the first question that needs small books for many defs (524 here); the same edit again takes 140 ms. In a trial, one shared set of what is read for each group of 64 defs gave 1,000 ms, and a few more defs to check again. It needs a proof that the set of a def is in the set of its group.
 - **Two agents that search at the same time from one saved state.** Only one session can go on with it.
 
 **Edits: the step that a swarm needs most** (2026-12-25). On `compile.book` (3,206 defs) a new run reads the book in 1,153 ms, checks all defs in 753 ms, and the one def that changed in 1 ms. Two ways to pay only for the last part:
