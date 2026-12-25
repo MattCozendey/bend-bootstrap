@@ -80,8 +80,8 @@ const getNames = (book: Uint8Array): readonly string[] => {
 // the session that has the book, and how many defs that has
 const getRead = (module: WebAssembly.Module, book: Uint8Array): readonly [Session, number] => {
   const session = getSession(module);
-  // 2^22 terms, 2^18 names and 2^20 bytes of names are enough for the book of main.bend
-  getTurn(session, getCommand("I", book.length > PIECE * 4 ? [22, 21, 18, 20] : [21, 19, 17, 19]));
+  // 2^23 terms, 2^18 names and 2^23 bytes of names are enough for the book of main.bend
+  getTurn(session, getCommand("I", book.length > PIECE * 4 ? [23, 21, 18, 23] : [21, 19, 17, 19]));
   const reply = Array.from({ length: Math.ceil(book.length / PIECE) }, (_, i) =>
     Buffer.from(getTurn(session, Buffer.concat([Buffer.from("B"), book.subarray(i * PIECE, (i + 1) * PIECE)])))).at(-1);
   if (reply?.[0] !== "O".charCodeAt(0)) throw Error(`the bytes are bad after ${reply?.readUInt32BE(1) ?? 0} defs`);
