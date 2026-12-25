@@ -30,6 +30,7 @@ import {
   getLoad,
   getMachine,
   getProgram,
+  getRandom,
   getWork,
   stop,
   writePrograms,
@@ -196,13 +197,7 @@ const programs = values.programs.split(",").map((name) => {
   const sizes = values.sizes?.split(",").map(getCount) ?? SIZES[name] ?? [100];
   const inputs = sizes.map((size) => {
     const input = getWork(`random_${size}`);
-    // byte i is a hash of i, by the finalizer of MurmurHash3
-    const bytes = Uint8Array.from({ length: size }, (_, i) => {
-      const a = Math.imul(i ^ (i >>> 16), 0x85ebca6b);
-      const b = Math.imul(a ^ (a >>> 13), 0xc2b2ae35);
-      return b ^ (b >>> 16);
-    });
-    writeFileSync(input, bytes);
+    writeFileSync(input, getRandom(size));
     return input;
   });
   return { name, file, inputs };
