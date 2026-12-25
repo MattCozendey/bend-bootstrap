@@ -1501,7 +1501,7 @@ def pure.prologue(+p: U32, +ctx: Ob.Ctx) -> Pure(o => Ob.Out.prologue(p, ctx, o)
         pure.prologue_regs(U32.to_nat(U32.min(p, 8)), 0), pure.prologue_over(p))))
 
 def pure.jmp(+off: Nat) -> Pure(o => Ob.Out.jmp(off, o)):
-  pure.if(Nat.is_lt(off, 2147483648n),
+  pure.if(Ob.Jmp.short(off),
     o1 => Ob.Out.u32(U32.from_nat(off), Ob.Out.byte(233, o1)),
     o1 => Ob.Out.bytes([73, 1, 219, 65, 255, 227], Ob.X.imm64(Ob.R.rbx(), U32.from_nat(off), Ob.Nat.hi32(off), Ob.Out.bytes([76, 141, 29, 16, 0, 0, 0], o1))),
     pure.then(o => Ob.Out.byte(233, o), o => Ob.Out.u32(U32.from_nat(off), o), pure.byte(233), pure.u32(U32.from_nat(off))),
@@ -1512,7 +1512,7 @@ def pure.jmp(+off: Nat) -> Pure(o => Ob.Out.jmp(off, o)):
         pure.imm64(Ob.R.rbx(), U32.from_nat(off), Ob.Nat.hi32(off)), pure.bytes([73, 1, 219, 65, 255, 227]))))
 
 def pure.je(+off: Nat) -> Pure(o => Ob.Out.je(off, o)):
-  pure.if(Nat.is_lt(off, 2147483648n),
+  pure.if(Ob.Jmp.short(off),
     o1 => Ob.Out.u32(U32.from_nat(off), Ob.Out.bytes([15, 132], o1)),
     o1 => Ob.Out.bytes([73, 1, 219, 65, 255, 227], Ob.X.imm64(Ob.R.rbx(), U32.from_nat(off), Ob.Nat.hi32(off), Ob.Out.bytes([117, 23, 76, 141, 29, 16, 0, 0, 0], o1))),
     pure.then(o => Ob.Out.bytes([15, 132], o), o => Ob.Out.u32(U32.from_nat(off), o), pure.bytes([15, 132]), pure.u32(U32.from_nat(off))),

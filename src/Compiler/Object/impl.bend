@@ -795,18 +795,21 @@ def Store.reg(+ctx: Ctx, +a: U32, +i: U32, o: Out) -> Out:
 def Nat.hi32(x: Nat) -> U32:
   U32.from_nat(Nat.div(Nat.div(Nat.div(Nat.div(x, 256n), 256n), 256n), 256n))
 
+def Jmp.short(+off: Nat) -> Bool:
+  Bool.and(U32.is_eq(Nat.hi32(off), 0), U32.is_lt(U32.from_nat(off), 2147483648))
+
 def Out.jmp(+off: Nat, o: Out) -> Out:
-  If.out(Nat.is_lt(off, 2147483648n),
+  If.out(Jmp.short(off),
     o1 => Out.u32(U32.from_nat(off), Out.byte(233, o1)),
     o1 => Out.bytes([73, 1, 219, 65, 255, 227], X.imm64(R.rbx(), U32.from_nat(off), Nat.hi32(off), Out.bytes([76, 141, 29, 16, 0, 0, 0], o1))), o)
 
 def Out.je(+off: Nat, o: Out) -> Out:
-  If.out(Nat.is_lt(off, 2147483648n),
+  If.out(Jmp.short(off),
     o1 => Out.u32(U32.from_nat(off), Out.bytes([15, 132], o1)),
     o1 => Out.bytes([73, 1, 219, 65, 255, 227], X.imm64(R.rbx(), U32.from_nat(off), Nat.hi32(off), Out.bytes([117, 23, 76, 141, 29, 16, 0, 0, 0], o1))), o)
 
 def Jmp.len(off: Nat) -> Nat:
-  Bool.pick(Nat, Nat.is_lt(off, 2147483648n), 5n, 23n)
+  Bool.pick(Nat, Jmp.short(off), 5n, 23n)
 
 # Helpers for branches (preserving linear Out)
 def Out.if.join(o_t: Out, oa: Out, ob: Out) -> Out:

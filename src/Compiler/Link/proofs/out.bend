@@ -971,7 +971,7 @@ def pure.jmp(+off: Nat, +o: Ob.Out) -> Pure(o, Ob.Out.jmp(off, o), 23n):
   +a1 = Ob.Out.byte(233, o)
   +b1 = Ob.Out.bytes([76, 141, 29, 16, 0, 0, 0], o)
   +b2 = Ob.X.imm64(Ob.R.rbx(), U32.from_nat(off), Ob.Nat.hi32(off), b1)
-  pure.if(Nat.is_lt(off, 2147483648n),
+  pure.if(Ob.Jmp.short(off),
     o1 => Ob.Out.u32(U32.from_nat(off), Ob.Out.byte(233, o1)),
     o1 => Ob.Out.bytes([73, 1, 219, 65, 255, 227], Ob.X.imm64(Ob.R.rbx(), U32.from_nat(off), Ob.Nat.hi32(off), Ob.Out.bytes([76, 141, 29, 16, 0, 0, 0], o1))),
     o, 23n,
@@ -984,7 +984,7 @@ def pure.je(+off: Nat, +o: Ob.Out) -> Pure(o, Ob.Out.je(off, o), 25n):
   +a1 = Ob.Out.bytes([15, 132], o)
   +b1 = Ob.Out.bytes([117, 23, 76, 141, 29, 16, 0, 0, 0], o)
   +b2 = Ob.X.imm64(Ob.R.rbx(), U32.from_nat(off), Ob.Nat.hi32(off), b1)
-  pure.if(Nat.is_lt(off, 2147483648n),
+  pure.if(Ob.Jmp.short(off),
     o1 => Ob.Out.u32(U32.from_nat(off), Ob.Out.bytes([15, 132], o1)),
     o1 => Ob.Out.bytes([73, 1, 219, 65, 255, 227], Ob.X.imm64(Ob.R.rbx(), U32.from_nat(off), Ob.Nat.hi32(off), Ob.Out.bytes([117, 23, 76, 141, 29, 16, 0, 0, 0], o1))),
     o, 25n,
