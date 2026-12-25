@@ -1081,9 +1081,24 @@ def StoreLocalOk(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bo
     K.P2(XSt.Steps(k, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs2, xb2, bits)),
     K.P2({XE.Regs.rip(rs2) == Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs))) : Word(64n)},
     K.P2(Iv.PinnedRegs(rs2, rsp, rbp),
-    K.P2(Op.BelowEq(xbytes, xb2, rbp),
+    K.P2(Op.BelowEq(xbytes, xb2, Iv.SlotAddr(rbp, 1)),
     K.P2(Iv.LocalsRel(xb2, rbp, 0, Ex.Wasm.put(Sx.Wasm.Value, locs, i, v)),
          Iv.StackRel(rs2, xb2, rbp, ctx, stk))))))))>>>
+
+def u32.le_one_of_nat(x: U32, h: {Nat.is_le(1n, U32.to_nat(x)) == True{} : Bool}) -> {U32.is_le(1, x) == True{} : Bool}:
+  match x h:
+    case U32{+w} h0:
+      %Equal.sym(Cmp, Word.cmp(32n, H.bits(1), w), Nat.cmp(1n, Word.to_nat(32n, w)), Q.cmp.to(32n, H.bits(1), w)) : {Cmp.is_le(_) == True{} : Bool}
+      h0
+
+def local_slot.le_one(+i: U32, +m: U32, hi_lt_m: {U32.is_lt(i, m) == True{} : Bool},
+  hm_nc: {U32.is_lt(m, 4294967295) == True{} : Bool}) ->
+  {U32.is_le(1, Ob.Local.slot(i)) == True{} : Bool}:
+  +hi_max = Q.lt.trans(i, m, 4294967295, hi_lt_m, hm_nc)
+  +es = u32.inc.to_nat(i, hi_max)
+  +h1: {Nat.is_le(1n, U32.to_nat(U32.inc(i))) == True{} : Bool} =
+    (%Equal.sym(Nat, U32.to_nat(U32.inc(i)), 1n+U32.to_nat(i), es) : {Nat.is_le(1n, _) == True{} : Bool}; K.le.of_zero(U32.to_nat(i)))
+  u32.le_one_of_nat(U32.inc(i), h1)
 
 def store_local.core(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
   +ctx: Ob.Ctx, +d: U32, +src: U32, +i: U32, +rsp: Word(64n), +rbp: Word(64n),
@@ -1106,7 +1121,7 @@ def store_local.core(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2
     K.P2(XSt.Steps(k, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs2, xb2, bits)),
     K.P2({XE.Regs.rip(rs2) == Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), Xe.pure.bs(o => Ob.X.store_rbp(src, Ob.Local.slot(i), o), Xe.pure.store_rbp(src, Ob.Local.slot(i)))))) : Word(64n)},
     K.P2(Iv.PinnedRegs(rs2, rsp, rbp),
-    K.P2(Op.BelowEq(xbytes, xb2, rbp),
+    K.P2(Op.BelowEq(xbytes, xb2, Iv.SlotAddr(rbp, 1)),
     K.P2(Iv.LocalsRel(xb2, rbp, 0, Ex.Wasm.put(Sx.Wasm.Value, locs, i, v)),
          Iv.StackRel(rs2, xb2, rbp, ctx, stk))))))))>>>:
   (+ha, (+hhi, (+hle, _))) = hfs
@@ -1124,9 +1139,10 @@ def store_local.core(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2
   +hstep: XSt.Steps(Mc.StoreRbp.steps(sl), Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs2, xb2_c, bits)) =
     (%exb : XSt.Steps(Mc.StoreRbp.steps(sl), Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs2, _, bits));
      Mc.step.store_rbp(e, rs, xbytes, bits, src, sl, hs, hcan, cs, hc))
-  +hbel: Op.BelowEq(xbytes, xb2_c, rbp) =
-    Op.below.store(xbytes, xbytes, rbp, Iv.SlotAddr(rbp, sl), St.Val64(v),
-      Op.below.refl(xbytes, rbp), Iv.slot_addr.aligned8(rbp, sl, ha), local.slot.range(rbp, i, hhi, hle), Op.slot_addr.le_rbp(rbp, sl, hhi))
+  +hbel: Op.BelowEq(xbytes, xb2_c, Iv.SlotAddr(rbp, 1)) =
+    Op.below.store(xbytes, xbytes, Iv.SlotAddr(rbp, 1), Iv.SlotAddr(rbp, sl), St.Val64(v),
+      Op.below.refl(xbytes, Iv.SlotAddr(rbp, 1)), Iv.slot_addr.aligned8(rbp, sl, ha), local.slot.range(rbp, i, hhi, hle),
+      Op.slot_addr.le_of_ge(rbp, 1, sl, hhi, local_slot.le_one(i, Op.Ctx.m(ctx), hi_lt_m, hm_nc)))
   +hloc2: Iv.LocalsRel(xb2_c, rbp, 0, Ex.Wasm.put(Sx.Wasm.Value, locs, i, v)) =
     locals_rel.put(xbytes, rbp, locs, 0, i, i, Op.Ctx.m(ctx), v, ha, hhi, hm_nc, {==}, hf_loc, hl_loc, hi_lt_m)
   +hstk1: Iv.StackRel(rs, xb2_c, rbp, ctx, stk) =
@@ -1153,7 +1169,7 @@ def use_store_local_core(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Lis
        K.P2(XSt.Steps(k, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs2, xb2, bits)),
        K.P2({XE.Regs.rip(rs2) == Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs))) : Word(64n)},
        K.P2(Iv.PinnedRegs(rs2, rsp, rbp),
-       K.P2(Op.BelowEq(xbytes, xb2, rbp),
+       K.P2(Op.BelowEq(xbytes, xb2, Iv.SlotAddr(rbp, 1)),
        K.P2(Iv.LocalsRel(xb2, rbp, 0, Ex.Wasm.put(Sx.Wasm.Value, locs, i, v)),
             Iv.StackRel(rs2, xb2, rbp, ctx, stk))))))))>>>,
   R: Data,
@@ -1161,7 +1177,7 @@ def use_store_local_core(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Lis
     {Nat.is_ge(k, 1n) == True{} : Bool} -> {Nat.is_le(k, 2n) == True{} : Bool} ->
     XSt.Steps(k, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs2, xb2, bits)) ->
     {XE.Regs.rip(rs2) == Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs))) : Word(64n)} ->
-    Iv.PinnedRegs(rs2, rsp, rbp) -> Op.BelowEq(xbytes, xb2, rbp) ->
+    Iv.PinnedRegs(rs2, rsp, rbp) -> Op.BelowEq(xbytes, xb2, Iv.SlotAddr(rbp, 1)) ->
     Iv.LocalsRel(xb2, rbp, 0, Ex.Wasm.put(Sx.Wasm.Value, locs, i, v)) ->
     Iv.StackRel(rs2, xb2, rbp, ctx, stk) -> R) -> R:
   (+k, (+rs2, (+xb2, (hge, (hle, (hs, (erip, (hp, (hbel, (hloc, hstk)))))))))) = p
