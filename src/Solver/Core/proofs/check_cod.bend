@@ -141,7 +141,7 @@ def cod_any(-c: St.Ctx, -w: Mg.Rows, k: Ch.Cod, +K0: Bk.Term, p: B.CodIs(c, w, k
 
 type Went<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Want, -Y: Bk.Term> is Data:
   Went{
-    w2: Mg.Rows, m2: St.M, y: Ch.Ex, Y2: Bk.Term, e: {r == Ch.Want{St.st(m2), y} : Ch.Want}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
+    -w2: Mg.Rows, m2: St.M, y: Ch.Ex, Y2: Bk.Term, e: {r == Ch.Want{St.st(m2), y} : Ch.Want}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
     py: B.ExIs(c, w2, y, Y2), so: St.May<m2, {Y2 == Y : Bk.Term}>}
 
 def made_tight(-T: Bk.Term, -X: Bk.Term, p: Sl.Made<T, X>, h: Sl.Tight(X)) -> Sl.Tight(T):
@@ -159,23 +159,23 @@ def tight_two(+A: Bk.Term, +C: Bk.Term, +q: Bk.Quan, ha: Sl.Tight(A), hb: Sl.Tig
 
 def snd_go(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, la: St.Later<w, m, w1, m1>, -r: Ch.Want, -Y: Bk.Term, -Z: Bk.Term, q: St.May<m1, {Y == Z : Bk.Term}>, p: Went<c, w1, m1, r, Y>) -> Went<c, w, m, r, Z>:
   match p:
-    case Went{+w2, +m2, +y, +Y2, e, ok, +l2, py, so}:
+    case Went{w2, +m2, +y, +Y2, e, ok, +l2, py, so}:
       Went{w2, m2, y, Y2, e, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), py,
         B.may_two(m2, {Y2 == Y : Bk.Term}, {Y == Z : Bk.Term}, {Y2 == Z : Bk.Term}, a => b => Equal.trans(Bk.Term, Y2, Y, Z, a, b), so, Sl.may_later(w1, m1, w2, m2, {Y == Z : Bk.Term}, l2, q))}
 
 type Tupled<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -K2: Bk.Term, -Z: Bk.Term> is Data:
   Tupled{
-    w2: Mg.Rows, m2: St.M, x: U32, X: Bk.Term, e: {r == (St.st(m2), x) : S.St & U32}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
+    -w2: Mg.Rows, m2: St.M, x: U32, X: Bk.Term, e: {r == (St.st(m2), x) : S.St & U32}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
     px: St.Is(c, w2, x, X), tx: Sl.Tight(X), so: St.May<m2, {Ev.Term.inst(K2, X) == Ev.Term.inst(K2, Z) : Bk.Term}>}
 
 def cod_tup.made(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -K2: Bk.Term, -Z: Bk.Term, tz: Sl.Tight(Z), p: Sl.made(c, w, m, r, Z)) -> Tupled<c, w, m, r, K2, Z>:
   match p:
-    case St.Ran{+w2, +m2, +t, +T, e, ok, la, pt, ol, md, so}:
+    case St.Ran{w2, +m2, +t, +T, e, ok, la, pt, ol, md, so}:
       Tupled{w2, m2, t, T, e, ok, la, pt, made_tight(T, Z, md, tz), B.may_map(m2, {T == Z : Bk.Term}, {Ev.Term.inst(K2, T) == Ev.Term.inst(K2, Z) : Bk.Term}, h => Equal.cong(Bk.Term, Bk.Term, h => Ev.Term.inst(K2, h), T, Z, h), so)}
 
 # the pair of X0 and X, or any term when k2 is not named
 def cod_tup(
-  -c: St.Ctx, +hc: Su.Checks(c), +w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, k2: Ch.Cod, +K2: Bk.Term, pk: B.CodIs(c, w, k2, K2), named: Bool, en: {Ch.Cod.is_named(k2) == named : Bool},
+  -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, k2: Ch.Cod, +K2: Bk.Term, pk: B.CodIs(c, w, k2, K2), named: Bool, en: {Ch.Cod.is_named(k2) == named : Bool},
   +q: U32, +x0: U32, +X0: Bk.Term, +x: U32, +X: Bk.Term, hq: B.IsQuan(q), p0: St.Is(c, w, x0, X0), t0: Sl.Tight(X0), px: St.Is(c, w, x, X), tx: Sl.Tight(X)
 ) -> Tupled<c, w, m, Ch.Cod.tup(named, (St.st(m), x), q, x0), K2, Bk.Term.Tup{Mg.Quan.of(q), X0, X}>:
   match named:
@@ -187,18 +187,18 @@ def cod_tup(
         St.May.yes{cod_any(c, w, k2, K2, pk, Bk.Term.Rfl{}, Bk.Term.Tup{Mg.Quan.of(q), X0, X}, en)}}
 
 def Next(-c: St.Ctx, -k: Ch.Cod, -K0: Bk.Term) -> Type:
-  @+w: Mg.Rows -> @+m: St.M -> @+ok: St.Ok<c, w, m> -> @p: B.CodIs(c, w, k, K0) -> @+x: U32 -> @+X: Bk.Term ->
+  @-w: Mg.Rows -> @+m: St.M -> @+ok: St.Ok<c, w, m> -> @p: B.CodIs(c, w, k, K0) -> @+x: U32 -> @+X: Bk.Term ->
     @px: St.Is(c, w, x, X) -> @tx: Sl.Tight(X) -> Went<c, w, m, Ch.Cod.go(k, (St.st(m), x)), Ev.Term.inst(K0, X)>
 
 def cod_snd(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, +k2: Ch.Cod, -K2: Bk.Term, -Z: Bk.Term, pk: B.CodIs(c, w, k2, K2), ih: Next(c, k2, K2), t: Tupled<c, w, m, r, K2, Z>) -> Went<c, w, m, Ch.Cod.go(k2, r), Ev.Term.inst(K2, Z)>:
   match t:
-    case Tupled{+w2, +m2, +x, +X, e, +ok, +la, px, tx, so}:
+    case Tupled{w2, +m2, +x, +X, e, +ok, +la, px, tx, so}:
       %Equal.sym(S.St & U32, r, (St.st(m2), x), e) : Went<c, w, m, Ch.Cod.go(k2, _), Ev.Term.inst(K2, Z)>
       snd_go(c, w, m, w2, m2, la, Ch.Cod.go(k2, (St.st(m2), x)), Ev.Term.inst(K2, X), Ev.Term.inst(K2, Z), so,
         ih(w2, m2, ok, B.cod_later(c, w, m, w2, m2, la, k2, K2, pk), x, X, px, tx))
 
 def cod_go(
-  -c: St.Ctx, +hc: Su.Checks(c), k: Ch.Cod, +w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +K0: Bk.Term, p: B.CodIs(c, w, k, K0), +x: U32, +X: Bk.Term,
+  -c: St.Ctx, +hc: Su.Checks(c), k: Ch.Cod, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +K0: Bk.Term, p: B.CodIs(c, w, k, K0), +x: U32, +X: Bk.Term,
   +px: St.Is(c, w, x, X), +tx: Sl.Tight(X)
 ) -> Went<c, w, m, Ch.Cod.go(k, (St.st(m), x)), Ev.Term.inst(K0, X)>:
   match k p:
