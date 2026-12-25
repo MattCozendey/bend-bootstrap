@@ -474,7 +474,7 @@ def Tree.kind(z: Sp.Tree) -> Nt.Cell:
     case _:
       Nt.Cell.con{}
 
-def flat.kind(+g: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.kind(A.Els.tree(g, k, s, es)) == Cell.flat(k) : Nt.Cell}:
+def flat.kind(+g: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.Row()>) -> {Tree.kind(A.Els.tree(g, k, s, es)) == Cell.flat(k) : Nt.Cell}:
   match k:
     case 0n:
       {==}
@@ -499,7 +499,7 @@ def Tree.data(z: Sp.Tree) -> Bool:
     case _:
       True{}
 
-def flat.data(+g: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.data(A.Els.tree(g, k, s, es)) == True{} : Bool}:
+def flat.data(+g: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.Row()>) -> {Tree.data(A.Els.tree(g, k, s, es)) == True{} : Bool}:
   match k:
     case 0n:
       {==}
@@ -1206,7 +1206,7 @@ def Tree.is_cell(z: Sp.Tree) -> Bool:
     case _:
       False{}
 
-def els.cell(+g: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.El>) -> {Tree.is_cell(A.Els.tree(g, k, s, es)) == True{} : Bool}:
+def els.cell(+g: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.Row()>) -> {Tree.is_cell(A.Els.tree(g, k, s, es)) == True{} : Bool}:
   match k:
     case 0n:
       {==}

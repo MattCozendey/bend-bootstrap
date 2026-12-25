@@ -1198,6 +1198,8 @@ def Op.calc(o: Op, x: Wd, y: Wd) -> Maybe<&2, Wd>:
       Prim.maybe(p, Wd.number(w), Wd.number(v))
     case Op.move{} Wd.ptr{t, d, _} Wd.adr{a}:
       Some{Wd.ptr{t, d, a}}
+    case Op.move{} Wd.arr{_, s, k} Wd.adr{a}:
+      Some{Wd.arr{a, s, k}}
     case Op.adr{} Wd.ptr{_, _, a} _:
       Some{Wd.adr{a}}
     case Op.adr{} Wd.fwd{a} _:

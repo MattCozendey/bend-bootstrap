@@ -65,7 +65,7 @@ def kept.cell(ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +u: Nt.Cell, +e: Bool, 
 # ------
 
 # the versions of a block are in it
-def at.within(x: A.Blk, +b: Nat, +ws: List<&2, Nt.Wd>, +a: Nat, +ea: List<&2, A.El>, +end: Nat, h: Ag.Block.is(x, b, ws, end), +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}) -> Sp.And(Sp.Le(b, a), Sp.Le(1n+a, Nat.add(A.Blk.size(x), b))):
+def at.within(x: A.Blk, +b: Nat, +ws: List<&2, Nt.Wd>, +a: Nat, +ea: List<&2, A.Row()>, +end: Nat, h: Al.Block.is(x, b, ws, end), +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> Sp.And(Sp.Le(b, a), Sp.Le(1n+a, Nat.add(A.Blk.size(x), b))):
   match x h:
     case A.Blk{+u, +kb, +es, +us} Tuple{+i, Tuple{+low, _}}:
       +r = A.Sh.r(u)
@@ -76,7 +76,7 @@ def at.within(x: A.Blk, +b: Nat, +ws: List<&2, Nt.Wd>, +a: Nat, +ea: List<&2, A.
       (K.le.trans(b, p, a, K.le.trans(b, 2n+b, p, L.le.up(2n, b), L.le.up(Nat.mul(n, 1n+r), 2n+b)), L.fst(Sp.Le(p, a), Sp.Le(a, A.Olds.top(r, us, p)), Ae.vers.le(r, us, es, p, a, ea, at))),
         K.le.trans(1n+a, 2n+Nat.add(r, a), hi, L.le.up(1n+r, a), L.snd(A.Is(ws, a, A.Sh.wd(u, b)), Sp.Le(2n+Nat.add(r, a), hi), wd)))
     case A.Gap{+n} _:
-      K.none.some(List<&2, A.El>, Sp.And(Sp.Le(b, a), Sp.Le(1n+a, Nat.add(A.Blk.size(A.Gap{n}), b))), ea, at)
+      K.none.some(List<&2, A.Row()>, Sp.And(Sp.Le(b, a), Sp.Le(1n+a, Nat.add(A.Blk.size(A.Gap{n}), b))), ea, at)
 
 def never(a: Nat, h: Sp.Le(1n+a, a)) -> Empty:
   match a:
@@ -106,8 +106,8 @@ def has.kept(ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Na
 
 def arr.kept(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, +ws: List<&2, Nt.Wd>, +in: A.Dir.in(ds, ws), +kp: Ke.Kept(ds, es, Sp.Tree.leaf{Nt.Wd.arr{a, s, k}}), h: A.Arr(ds, a, s, k, z)) -> A.Arr(es, a, s, k, z):
   (+t, (+ea, ((+b, (+x, (+has, (sh, at0)))), rest))) = h
-  +at = {at0 : {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}}
-  (t, (ea, ((b, (x, (has.kept(ds, es, a, s, k, b, x, at.within(x, b, ws, a, ea, A.Dir.end(ds), Ag.dir.block(ds, ws, b, x, in, has), at), kp, has), (sh, at)))), rest)))
+  +at = {at0 : {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}}
+  (t, (ea, ((b, (x, (has.kept(ds, es, a, s, k, b, x, at.within(x, b, ws, a, ea, A.Dir.end(ds), Al.dir.block(ds, ws, b, x, in, has), at), kp, has), (sh, at)))), rest)))
 
 # Trees
 # -----

@@ -75,18 +75,18 @@ def code.sum(+k: Nat, +s: Nat, +x: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(k), s), x
   L.lin([n, s, x], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}}, L.P{L.V{2n}, L.V{2n}}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}], (h, (h, (g, Unit{}))), {==})
 
 # a sees array has at most 2^22 elements
-def len.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +ea: List<&2, A.El>, +b: Nat, x: A.Blk, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}, g: Ag.Block.is(x, b, Nt.Flat.ws(f), A.Dir.end(ds))) -> Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())):
+def len.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +ea: List<&2, A.Row()>, +b: Nat, x: A.Blk, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, g: Al.Block.is(x, b, Nt.Flat.ws(f), A.Dir.end(ds))) -> Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())):
   match x g:
     case A.Blk{+u, +j, +es, +us} Tuple{Tuple{Tuple{Tuple{_, Tuple{deep, Tuple{+len, _}}}, _}, _}, _}:
       %Equal.sym(Nat, A.Els.len(ea), Nt.Flat.size(j), Equal.trans(Nat, A.Els.len(ea), A.Els.len(es), Nt.Flat.size(j), Ae.vers.len(A.Sh.r(u), us, es, A.Block.first(A.Sh.r(u), Nt.Flat.size(j), b), a, ea, at), len)) : Sp.Le(_, Nt.Flat.size(Nt.Flat.depth()))
       Ad2.size.mono(j, Nt.Flat.depth(), deep)
     case A.Gap{_} _:
-      K.none.some(List<&2, A.El>, Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())), ea, at)
+      K.none.some(List<&2, A.Row()>, Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())), ea, at)
 
-def len.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.El>, +flat: A.Flat.is(f, ds, max), sees: A.Dir.sees(ds, a, t, ea)) -> Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())):
+def len.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +flat: A.Flat.is(f, ds, max), sees: A.Dir.sees(ds, a, t, ea)) -> Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())):
   (+b, (+x, (has, (_, at0)))) = sees
-  +at = {at0 : {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.El>>}}
-  len.block(f, ds, a, ea, b, x, at, Ag.dir.block(ds, Nt.Flat.ws(f), b, x, As2.flat.in(f, ds, max, flat), has))
+  +at = {at0 : {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}}
+  len.block(f, ds, a, ea, b, x, at, Al.dir.block(ds, Nt.Flat.ws(f), b, x, As2.flat.in(f, ds, max, flat), has))
 
 def lt.cmp(+a: U32, +b: U32, h: {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}) -> {U32.is_lt(a, b) == True{} : Bool}:
   %Equal.sym(Cmp, U32.cmp(a, b), Nat.cmp(U32.to_nat(a), U32.to_nat(b)), Gn.lit.cmp(a, b)) : {Cmp.is_lt(_) == True{} : Bool}
@@ -128,18 +128,18 @@ def two() -> {U32.to_nat(8388608) == Nat.double(U32.to_nat(4194304)) : Nat}:
 def most.of(+n: Nat, +m: Nat, +d: Nat, +x: U32, +e: {An.Pow(d) == x : U32}, +deep: Sp.Le(d, Nt.Flat.depth()), +le: Sp.Le(n, m), +top: Sp.Le(m, Nt.Flat.size(d))) -> Sp.Le(n, U32.to_nat(x)):
   len.lit(n, d, x, e, deep, K.le.trans(n, m, Nt.Flat.size(d), le, top))
 
-def len.most(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.El>, +n: Nat, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea), +le: Sp.Le(n, A.Els.len(ea))) -> Sp.Le(n, U32.to_nat(4194304)):
+def len.most(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +n: Nat, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea), +le: Sp.Le(n, A.Els.len(ea))) -> Sp.Le(n, U32.to_nat(4194304)):
   most.of(n, A.Els.len(ea), Nt.Flat.depth(), 4194304, four(), {==}, le, len.sees(f, ds, max, a, t, ea, flat, sees))
 
 def code.at(+k: Nat, +s: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(k), s), U32.to_nat(4194304))) -> Sp.And({U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), 8388608) == True{} : Bool}, {Nt.Nat.fits(Nt.Flat.code(s, k)) == True{} : Bool}):
   code.of(k, s, 4194304, 8388608, two(), h)
 
-def fits.of(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.El>, +s: Nat, +k: Nat, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), +at: {Nt.Flat.is_at(k, s) == True{} : Bool}) ->
+def fits.of(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +s: Nat, +k: Nat, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), +at: {Nt.Flat.is_at(k, s) == True{} : Bool}) ->
   {Nt.Flat.fits(s, k) == True{} : Bool}:
   fits.go(k, s, 8388608, Aq.deep.sees(f, ds, max, a, t, ea, k, s, flat, le, sees), at, code.at(k, s, len.most(f, ds, max, a, t, ea, Nat.add(Nt.Flat.size(k), s), flat, sees, le)))
 
 # the address of an array that is there is in the memory
-def in.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.El>, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea)) -> Ao.In(f, a):
+def in.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea)) -> Ao.In(f, a):
   (+b, (+x, (has, (+sh, +at)))) = sees
   +r = A.Sh.r(t)
   +end = A.Flat.end(f)

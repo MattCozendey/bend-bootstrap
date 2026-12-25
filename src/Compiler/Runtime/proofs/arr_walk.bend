@@ -231,14 +231,14 @@ def end.gap(+f: Nat, +n: Nat, +z: Nat, +ez: {2n+Nat.add(n, f) == z : Nat}, +low:
   %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.eq{}, Nt.Wd.num{f}, Nt.Wd.num{0n}), Some{False{}}, O.some(Bool, Nat.is_eq(f, 0n), False{}, M.ne.gt(f, 0n, low))) : {Nt.Exp.if.run(_, Some{Nt.Wd.num{0n}}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{f}, Nt.Wd.num{2n+n})) == Some{Nt.Wd.num{z}} : Maybe<&2, Nt.Wd>}
   Ao.add(f, 2n+n, z, ez, fz)
 
-def first.gap(+ds: List<&2, A.Blk>, +f: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +top: Nat, +cap: Ft.Cap(Sp.Pages.most(), top), +le: Sp.Le(A.Dir.end(ds), top), +has: A.Dir.has(ds, f, A.Gap{n}), h: Ag.Block.is(A.Gap{n}, f, ws, A.Dir.end(ds))) -> First.word(ds, f, ws, top):
+def first.gap(+ds: List<&2, A.Blk>, +f: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +top: Nat, +cap: Ft.Cap(Sp.Pages.most(), top), +le: Sp.Le(A.Dir.end(ds), top), +has: A.Dir.has(ds, f, A.Gap{n}), h: Al.Block.is(A.Gap{n}, f, ws, A.Dir.end(ds))) -> First.word(ds, f, ws, top):
   ((_, (_, i)), (low, hi)) = h
   +hz = {K.le.trans(2n+Nat.add(n, f), A.Dir.end(ds), top, hi, le) : Sp.Le(2n+Nat.add(n, f), top)}
   (Nt.Wd.num{2n+n}, (2n+Nat.add(n, f), (i, (L.lin([f, n, top], L.P{L.C{2n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, L.V{2n}}], (hz, Unit{}), {==}),
     (end.gap(f, n, 2n+Nat.add(n, f), {==}, K.le.trans(1n, 8n, f, {==}, low), Ft.below(2n+Nat.add(n, f), top, cap, hz)), Inr{(n, (has, {==}))})))))
 
 def first.gap.of(+ds: List<&2, A.Blk>, +f: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +top: Nat, +cap: Ft.Cap(Sp.Pages.most(), top), +le: Sp.Le(A.Dir.end(ds), top), +in: A.Dir.in(ds, ws), +has: A.Dir.has(ds, f, A.Gap{n})) -> First.word(ds, f, ws, top):
-  first.gap(ds, f, n, ws, top, cap, le, has, Ag.dir.block(ds, ws, f, A.Gap{n}, in, has))
+  first.gap(ds, f, n, ws, top, cap, le, has, Al.dir.block(ds, ws, f, A.Gap{n}, in, has))
 
 def first.word(+ds: List<&2, A.Blk>, +f: Nat, +ws: List<&2, Nt.Wd>, +top: Nat, +cap: Ft.Cap(Sp.Pages.most(), top), +two: Sp.Le(8n, top), +le: Sp.Le(A.Dir.end(ds), top), +in: A.Dir.in(ds, ws), h: First(ds, f)) -> First.word(ds, f, ws, top):
   match h:
@@ -783,12 +783,12 @@ def walk.look(+x: A.Blk, +q: Nat, +b: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, 
 def flat.end(+ws: List<&2, Nt.Wd>, +pg: Nat) -> {Nat.mul(pg, Nt.Page.words()) == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}:
   {==}
 
-def next.of(+x: A.Blk, +q: Nat, +b: Nat, +s: Nt.State, +f: Nt.Wd, +top: Nat, +et: {top == A.Flat.end(f) : Nat}, +fs: List<&2, Nt.Fun>, +found: Agp.Next.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +j: Nat, +hq: {1n+j == q : Nat}, +is0: Ag.Block.is(x, b, Nt.Flat.ws(f), top)) ->
+def next.of(+x: A.Blk, +q: Nat, +b: Nat, +s: Nt.State, +f: Nt.Wd, +top: Nat, +et: {top == A.Flat.end(f) : Nat}, +fs: List<&2, Nt.Fun>, +found: Agp.Next.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +j: Nat, +hq: {1n+j == q : Nat}, +is0: Al.Block.is(x, b, Nt.Flat.ws(f), top)) ->
   {Agp.Next.run(q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{Nat.add(A.Blk.size(x), b)}, s} : Nt.Res}:
   %hq : {Agp.Next.run(_, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{Nat.add(A.Blk.size(x), b)}, s} : Nt.Res}
-  Agp.next.run(j, b, x, s, f, fs, found, hf, (%et : Ft.Cap(Sp.Pages.most(), _); cap), (%et : Ag.Block.is(x, b, Nt.Flat.ws(f), _); is0))
+  Agp.next.run(j, b, x, s, f, fs, found, hf, (%et : Ft.Cap(Sp.Pages.most(), _); cap), (%et : Al.Block.is(x, b, Nt.Flat.ws(f), _); is0))
 
-def walk.next(+x: A.Blk, +q: Nat, +b: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +top: Nat, +et: {top == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}, +fs: List<&2, Nt.Fun>, +found: Agp.Next.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +hq: Sp.Le(1n, q), +is0: Ag.Block.is(x, b, ws, top)) ->
+def walk.next(+x: A.Blk, +q: Nat, +b: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +top: Nat, +et: {top == A.Flat.end(Nt.Wd.flat{ws, pg}) : Nat}, +fs: List<&2, Nt.Fun>, +found: Agp.Next.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), top), +hq: Sp.Le(1n, q), +is0: Al.Block.is(x, b, ws, top)) ->
   {Agp.Next.run(q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{Nat.add(A.Blk.size(x), b)}, s} : Nt.Res}:
   next.of(x, q, b, s, Nt.Wd.flat{ws, pg}, top, et, fs, found, hf, cap, Nat.sub(q, 1n), K.le.sub(1n, q, hq), is0)
 
