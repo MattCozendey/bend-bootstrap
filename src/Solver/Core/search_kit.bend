@@ -279,6 +279,10 @@ def Reg.conv() -> U32:
 def Reg.room() -> U32:
   20
 
+# the first of the names that no def ever has: the holes of a program that is searched
+def Reg.free() -> U32:
+  24
+
 def Limits(q: Q) -> Q:
   Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.most(), 420), Reg.tries(), 80), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000)
 

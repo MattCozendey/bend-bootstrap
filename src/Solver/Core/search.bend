@@ -66,7 +66,7 @@ def Spine.of(n: Nat, q: K.Q, +t: U32, +ys: E.Args) -> Spine:
         Spine.of(p, q, f, E.Args.arg{u, x, ys})),
         q => Spine{q, t, ys})
 
-# the variable that the evaluation of a term waits for, or 0
+# the variable that the evaluation of a term waits for, or the def with no body, or 0
 def Wait.go(n: Nat, q: K.Q, w: Wait) -> K.Q & U32:
   match n w:
     case 0n _:
@@ -82,7 +82,7 @@ def Wait.go(n: Nat, q: K.Q, w: Wait) -> K.Q & U32:
             q => Wait.go(p, q, Wait.tree{f, Nil{}, ys}),
             q => K.Body(K.Q & U32, q, S.Ref.at(f), q => +b =>
             K.If(K.Q & U32, U32.is_zero(b), q,
-              q => (q, 0),
+              q => (q, f),
               q => Wait.go(p, q, Wait.tree{b, Nil{}, ys}))))))))
     case 1n++p Wait.tree{+t, +e, E.Args.nil{}}:
       K.If(K.Q & U32, Bool.not(K.is_call(t)), q,

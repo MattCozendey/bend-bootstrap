@@ -234,11 +234,11 @@ def Kept.order(x: Order, uses: Array<U32>, ns: R.Names, names: Nat, room: U32, f
 def INDEX() -> U32:
   1000000
 
-def Kept.core(c: C.Core, names: Nat) -> Kept:
+def Kept.core(c: C.Core, +names: Nat) -> Kept:
   match c:
     case C.Core{R.Reader{s, ns, _, order, count, _}, uses, room, _, whole, _, _, _}:
       Kept.order(
-        Order.index(U32.to_nat(count), Order{K.Limits(K.Q{C.St.begin(s, False{}, INDEX()), Array.new(U32, 20n, 0)}), order}), uses, ns, names, room, whole)
+        Order.index(U32.to_nat(count), Order{K.Q.set(K.Limits(K.Q{C.St.begin(s, False{}, INDEX()), Array.new(U32, 20n, 0)}), K.Reg.free(), U32.sub(U32.shln(1, names), 512)), order}), uses, ns, names, room, whole)
 
 # the terms of the book, of a search, and of some changes; and the names that the rules know
 def Kept.sized(z: Size, ds: List<&2, Bk.Def>) -> Kept:
@@ -356,6 +356,19 @@ def Put.thawed(w: Thawed, x: O.Names, k: U32, T: Bk.Term, v: Bk.Term, open: Bool
     case Thawed{s, g} O.Names{ns, inv}:
       Put.read(Rd.term(v, Rd.term(T, R.Reader{s, ns, Nil{}, Array.new(U32, 0n, 0), 0, False{}})), g, inv, k, open, f, top)
 
+# the type ty is in the store
+def Put.alone(r: R.Reader, g: U32, inv: Array<U32>, k: U32, ty: U32, f: U32, top: U32) -> Put:
+  match r:
+    case R.Reader{s, ns, Con{v, _}, _, _, _}:
+      Put.left(S.St.left(s), ns, g, inv, k, ty, v, f, top)
+    case R.Reader{s, ns, _, _, _, _}:
+      Put{St.freeze(s, g), O.Names{ns, inv}, 0, top, 0, 0, False{}}
+
+def Put.typed(w: Thawed, ns: R.Names, inv: Array<U32>, k: U32, ty: U32, v: Bk.Term, f: U32, top: U32) -> Put:
+  match w:
+    case Thawed{s, g}:
+      Put.alone(Rd.term(v, R.Reader{s, ns, Nil{}, Array.new(U32, 0n, 0), 0, False{}}), g, inv, k, ty, f, top)
+
 def Q.begin(q: K.Q, steps: U32) -> K.Q:
   match q:
     case K.Q{s, m}:
@@ -407,6 +420,43 @@ def Kept.put(kept: Kept, d: Bk.Def, open: Bool) -> Kept:
   match kept d:
     case Kept{q, uses, x, room, top, _, _} Bk.Def{+k, +T, +v, o}:
       Kept.put.at(O.Names.number(Names.term(v, Names.term(T, x)), k), q, uses, room, top, T, v, open, o)
+
+# the body v of the def k, which has its type already
+def Put.body(p: Put, m: Array<U32>, uses: Array<U32>, room: U32) -> Kept:
+  match p:
+    case Put{s, x, _, top, _, _, ok}:
+      Room.of(K.Q{s, m}, uses, x, room, top, ok)
+
+def Kept.body.at(r: C.Found, m: Array<U32>, uses: Array<U32>, x: O.Names, +room: U32, top: U32, k: U32, v: Bk.Term) -> Kept:
+  match r x:
+    case C.Found{s, S.Def{_, ty, _, f}} O.Names{ns, inv}:
+      Put.body(Put.typed(St.thaw(s, room), ns, inv, k, ty, v, f, top), m, uses, room)
+
+def Kept.body.of(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32, v: Bk.Term) -> Kept:
+  match r q:
+    case (x, +k) K.Q{s, m}:
+      Kept.body.at(C.Def.of(s, k), m, uses, x, room, top, k, v)
+
+def Kept.body(kept: Kept, k: List<&2, Word(8n)>, +v: Bk.Term) -> Kept:
+  match kept:
+    case Kept{q, uses, x, room, top, _, _}:
+      Kept.body.of(O.Names.number(Names.term(v, x), k), q, uses, room, top, v)
+
+# the def k is a hole again
+def Kept.open.at(r: C.Found, m: Array<U32>, uses: Array<U32>, x: O.Names, room: U32, top: U32, k: U32) -> Kept:
+  match r:
+    case C.Found{s, S.Def{i, ty, _, f}}:
+      Room.of(K.Q{R.Def.store(s, k, S.Def{i, ty, 0, f}), m}, uses, x, room, top, True{})
+
+def Kept.open.of(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32) -> Kept:
+  match r q:
+    case (x, +k) K.Q{s, m}:
+      Kept.open.at(C.Def.of(s, k), m, uses, x, room, top, k)
+
+def Kept.open(kept: Kept, k: List<&2, Word(8n)>) -> Kept:
+  match kept:
+    case Kept{q, uses, x, room, top, _, _}:
+      Kept.open.of(O.Names.number(x, k), q, uses, room, top)
 
 def Kept.drop.at(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32) -> Kept:
   match r q:

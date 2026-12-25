@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ./store.bend as S
 import ./read.bend as R
@@ -7,7 +8,11 @@ import ./impl.bend as C
 import ./solver_laws.bend as Sl
 import ./proposal.bend as P
 import ./search_kit.bend as K
+import ./search_goal.bend as G
 import ./search.bend as Sr
+import ./search_law.bend as Lw
+import ./search_make.bend as M
+import ./search_prog.bend as Pg
 import ./search_out.bend as O
 import ./search_book.bend as B
 
@@ -197,6 +202,183 @@ def Hole(kept: B.Kept, k: List<&2, Word(8n)>, steps: U32) -> Tell:
       Tell.none(q, uses, x, room, top, False{}, 4)
     case B.Kept{q, uses, x, room, top, True{}, at}:
       Hole.named(O.Names.number(x, k), at, q, uses, room, top, steps)
+
+# One program
+# -----------
+
+# the names of the defs in t, before those of ks
+def Refs(n: Nat, q: K.Q, +t: U32, +ks: List<&2, U32>) -> G.Terms:
+  match n:
+    case 0n:
+      G.Terms{q, ks}
+    case 1n++p:
+      K.If(G.Terms, S.Ref.is(t, S.K.REF()), q,
+        q => G.Terms{q, Sr.Put.one(ks, S.Ref.at(t))},
+        q => K.If(G.Terms, Bool.or(K.is_call(t), Bool.or(S.Ref.is(t, S.K.TUP()), Bool.or(S.Ref.is(t, S.K.ALL()), S.Ref.is(t, S.K.SIG())))), q,
+          q => K.Row(G.Terms, q, t, q => _ => +a => +b => _ =>
+          G.Terms.on(G.Terms, Refs(p, q, a, ks), q => +ks =>
+          Refs(p, q, b, ks))),
+          q => K.If(G.Terms, S.Ref.is(t, S.K.SUC()), q,
+            q => K.Row(G.Terms, q, t, q => _ => _ => +b => _ =>
+            Refs(p, q, b, ks)),
+            q => K.If(G.Terms, S.Ref.is(t, S.K.EQL()), q,
+              q => K.Row(G.Terms, q, t, q => _ => +a => +b => +c =>
+              G.Terms.on(G.Terms, Refs(p, q, a, ks), q => +ks =>
+              G.Terms.on(G.Terms, Refs(p, q, b, ks), q => +ks =>
+              Refs(p, q, c, ks)))),
+              q => G.Terms{q, ks}))))
+
+def Laws.refs(ls: List<&2, U32>, q: K.Q, +ks: List<&2, U32>) -> G.Terms:
+  match ls:
+    case Nil{}:
+      G.Terms{q, ks}
+    case Con{l, rest}:
+      K.Type.of(G.Terms, q, l, q => +t =>
+      G.Terms.on(G.Terms, Refs(256n, q, t, ks), q => +ks =>
+      Laws.refs(rest, q, ks)))
+
+type Def is Type:
+  Def{q: K.Q, i: U32, t: U32, v: U32}
+
+def Def.on(-R: Type, x: Def, k: K.Q -> U32 -> U32 -> U32 -> R) -> R:
+  match x:
+    case Def{q, i, t, v}:
+      k(q, i, t, v)
+
+def Def.found(r: C.Found, m: Array<U32>) -> Def:
+  match r:
+    case C.Found{s, S.Def{i, t, v, _}}:
+      Def{K.Q{s, m}, i, t, v}
+
+def Def.of(q: K.Q, k: U32) -> Def:
+  match q:
+    case K.Q{s, m}:
+      Def.found(C.Def.of(s, k), m)
+
+# those of ks that a program of the place i may call: they stand before it, have a body, and are no types
+def Calls.of(ks: List<&2, U32>, q: K.Q, +i: U32) -> G.Terms:
+  match ks:
+    case Nil{}:
+      G.Terms{q, Nil{}}
+    case Con{+k, rest}:
+      G.Terms.on(G.Terms, Calls.of(rest, q, i), q => +more =>
+      Def.on(G.Terms, Def.of(q, k), q => +j => +t => +v =>
+      Lw.Under.on(G.Terms, Lw.Under.of(64n, q, t, 0), q => +c => _ =>
+      +ok = Bool.and(Bool.and(U32.is_lt(j, i), Bool.not(U32.is_zero(v))), Bool.not(Bool.or(S.Ref.is(c, S.K.TYP()), S.Ref.is(c, S.K.EQL()))))
+      G.Terms{q, Bool.pick(List<&2, U32>, ok, Con{k, more}, more)})))
+
+# the type Nat, or 0
+def Q.nat(q: K.Q, +k: U32) -> K.Q & U32:
+  Def.on(K.Q & U32, Def.of(q, k), q => _ => _ => +v =>
+  (q, Bool.pick(U32, U32.is_zero(v), 0, S.Ref.ref(k))))
+
+def Prog.hole(q: K.Q, uses: Array<U32>, +k: U32, +ls: List<&2, U32>, +nat: U32, +skip: U32) -> Pg.Found:
+  Def.on(Pg.Found, Def.of(q, k), q => +i => +t => _ =>
+  G.Terms.on(Pg.Found, Laws.refs(ls, q, Nil{}), q => +ks =>
+  G.Terms.on(Pg.Found, Calls.of(ks, q, i), q => +calls =>
+  K.On(Pg.Found, Q.nat(q, nat), q => +nat =>
+  K.On(Pg.Found, K.Q.get(q, K.Reg.free()), q => +base =>
+  Pg.Prog.of(q, uses, k, i, t, base, ls, calls, nat, skip))))))
+
+# d: the size of the last program that was tried, why: how many moves there were
+def Prog.out(r: O.Out & Bk.Term, some: Bool, m: Array<U32>, uses: Array<U32>, room: U32, top: U32, says: U32, bad: U32, tries: U32, size: U32, left: U32) -> Tell:
+  match r:
+    case (O.Out{s, ns, inv, +nodes}, v):
+      Tell{
+        B.Kept{K.Q{s, m}, uses, O.Names{ns, inv}, room, top, True{}, B.At.none{}},
+        Body.of(Bool.pick(U32, some, nodes, 0), v), says, bad, tries, size, left}
+
+def Prog.left(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, +says: U32, v: U32, bad: U32, tries: U32, size: U32) -> Tell:
+  match r x:
+    case (K.Q{s, m}, left) O.Names{ns, inv}:
+      +some = U32.is_eq(says, 1)
+      Prog.out(O.Out.term(4096n, Bool.not(some), O.Out{s, ns, inv, O.NODES()}, v), some, m, uses, room, top, says, bad, tries, size, left)
+
+def Prog.found(r: Pg.Found, x: O.Names, room: U32, top: U32) -> Tell:
+  match r:
+    case Pg.Found{Pg.Prog{q, _, _, _, size, _, tries, bad, _}, uses, says, v}:
+      Prog.left(K.Q.left(q), uses, x, room, top, says, v, bad, tries, size)
+
+type Numbers is Type:
+  Numbers{x: O.Names, ls: List<&2, U32>}
+
+def Numbers.put(r: O.Names & U32, ls: List<&2, U32>) -> Numbers:
+  (x, k) = r
+  Numbers{x, Con{k, ls}}
+
+def Numbers.of(ks: List<&2, List<&2, Word(8n)>>, r: Numbers) -> Numbers:
+  match ks r:
+    case Nil{} r:
+      r
+    case Con{k, rest} Numbers{x, ls}:
+      Numbers.of(rest, Numbers.put(O.Names.number(x, k), ls))
+
+def Prog.named(r: Numbers, q: K.Q, uses: Array<U32>, room: U32, top: U32, skip: U32) -> Tell:
+  match r:
+    case Numbers{x, Con{nat, Con{k, ls}}}:
+      Prog.found(Prog.hole(q, uses, k, ls, nat, skip), x, room, top)
+    case Numbers{x, _}:
+      Tell.none(q, uses, x, room, top, True{}, 5)
+
+def NAT() -> List<&2, Word(8n)>:
+  [Sd.Byte.from_u32(78), Sd.Byte.from_u32(97), Sd.Byte.from_u32(116)]
+
+# a body for the program k, so that small cases of the laws ks hold: the one after so many others as skip says
+def Program(kept: B.Kept, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, skip: U32) -> Tell:
+  match kept:
+    case B.Kept{q, uses, x, room, top, False{}, _}:
+      Tell.none(q, uses, x, room, top, False{}, 4)
+    case B.Kept{q, uses, x, room, top, True{}, _}:
+      Prog.named(Numbers.of(List.append(&2, List<&2, Word(8n)>, ks, [k, NAT()]), Numbers{x, Nil{}}), B.Q.begin(q, steps), uses, room, top, skip)
+
+# A program with the proofs of its laws
+# ------------------------------------
+
+# cs: the bodies, that of the program last. tell: what the search for the program told last. shown: how many laws the
+# last program has a proof of. seen: how many programs there were
+type Group is Type:
+  Group{tell: Tell, cs: List<&2, Sl.Choice>, shown: U32, seen: U32, done: Bool}
+
+type Shown is Type:
+  Shown{kept: B.Kept, cs: List<&2, Sl.Choice>, n: U32, all: Bool}
+
+def Shown.told(x: Tell, k: List<&2, Word(8n)>, cs: List<&2, Sl.Choice>, n: U32) -> Shown:
+  match x:
+    case Tell{kept, Some{v}, _, _, _, _, _}:
+      Shown{kept, Con{Sl.Choice{k, v}, cs}, U32.inc(n), True{}}
+    case Tell{kept, None{}, _, _, _, _, _}:
+      Shown{kept, cs, n, False{}}
+
+# proofs for the laws ks, until one is not found
+def Laws.show(ks: List<&2, List<&2, Word(8n)>>, x: Shown, +steps: U32) -> Shown:
+  match ks x:
+    case Con{+k, rest} Shown{kept, cs, n, True{}}:
+      Laws.show(rest, Shown.told(Hole(kept, k, steps), k, cs, n), steps)
+    case _ x:
+      x
+
+def Group.shown(x: Shown, k: List<&2, Word(8n)>, v: Maybe<&2, Bk.Term>, says: U32, bad: U32, tries: U32, size: U32, left: U32, seen: U32) -> Group:
+  match x:
+    case Shown{kept, cs, n, all}:
+      Group{Tell{B.Kept.open(kept, k), v, says, bad, tries, size, left}, cs, n, U32.inc(seen), all}
+
+def Group.told(x: Tell, +k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, shown: U32, seen: U32) -> Group:
+  match x:
+    case Tell{kept, None{}, says, bad, tries, size, left}:
+      Group{Tell{kept, None{}, says, bad, tries, size, left}, Nil{}, shown, seen, True{}}
+    case Tell{kept, Some{+v}, says, bad, tries, size, left}:
+      Group.shown(Laws.show(ks, Shown{B.Kept.body(kept, k, v), [Sl.Choice{k, v}], 0, True{}}, steps), k, Some{v}, says, bad, tries, size, left, seen)
+
+# the program k with the laws ks: steps for each search of a program, and proof for each law. n: at most so many programs
+def Group.go(n: Nat, x: Group, +k: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>, +steps: U32, +proof: U32) -> Group:
+  match n x:
+    case 1n+p Group{Tell{kept, _, _, _, _, _, _}, _, shown, +seen, False{}}:
+      Group.go(p, Group.told(Program(kept, k, ks, steps, seen), k, ks, proof, shown, seen), k, ks, steps, proof)
+    case _ x:
+      x
+
+def Group.of(kept: B.Kept, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, proof: U32) -> Group:
+  Group.go(8n, Group{Tell{kept, None{}, 0, 0, 0, 0, 0}, Nil{}, 0, 0, False{}}, k, ks, steps, proof)
 
 # The proposer
 # ------------
