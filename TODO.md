@@ -226,6 +226,14 @@ Questions that would decide it:
 
 If the answers are no, the theory is wrong for us, and that is worth to know early and cheaply.
 
+**The PR that finishes it** (the owner, 2026-12-25): PR #21, the branch `feature/speedup`. It is ready to merge when the solver is proven and the backend uses it:
+
+- **The proof in Bend:** `Law.Def` and `Law.Book` of `src/Solver/Core/laws.bend`, unchanged. The statement of each part is in `src/Solver/Core/proofs/`; the parts are proven side by side. In progress.
+- **The proof in Lean:** `found_def` and `found_book` of `src/Solver/scripts/Laws.lean`, unchanged. In progress, from the Bend copy of the theory to the kernel's.
+- **In the backend:** the module holds the solver, the server asks it, and a def that it finds gives its facts to the compile (item 8). An added entry does this, so the frozen laws stay as they are. After that, a proven law is a rewrite.
+
+The proof has found one hole so far: with 262,144 variables in scope, the count of uses wrote over the count of the first variable, and a def that used a linear value twice was found.
+
 **The order:**
 
 1. **Done** (2026-12-25, "The core in Bend" below): the core as a check only, with no proofs, in Bend. It keeps, for each def, the list of what its question looked for, since waking depends on it; shared stuck goals need no place of their own.
