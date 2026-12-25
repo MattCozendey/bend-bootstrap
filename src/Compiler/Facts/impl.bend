@@ -5,6 +5,9 @@ import ../../Program/impl.bend as Pg
 import ../../Solver/Core/impl.bend as So
 import ../../Solver/Core/laws.bend as La
 import ../../Solver/Core/write.bend as Wr
+import ../../Solver/Core/rest.bend as Y
+import ../../Solver/Core/shelf.bend as Sh
+import ../../Solver/Core/small.bend as Sb
 import ../Names/impl.bend as Nm
 
 # Facts
@@ -251,7 +254,8 @@ def Walk.rounds(m: Nat, +n: Nat, +t: Nm.Trie<Bk.Def>, w: Walk) -> Walk:
 def Walk.room() -> Nat:
   U32.to_nat(65536)
 
-# the walk from main. n: its room
+# The walk from main. n: its room. The compiler does it on links (Links.walk below), which have the names of each def.
+# That gives the same (./proofs/links.bend), and these defs say what it is
 def Used.walk(+n: Nat, t: Nm.Trie<Bk.Def>) -> Walk:
   Walk.rounds(n, n, t, Walk{Nm.Trie.empty{}, Nil{}, [Pg.Program.name.main()], True{}})
 
@@ -360,6 +364,172 @@ def Defs.back(rs: List<&2, Bk.Def>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
 def Used.book(T: Bk.Term, out: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   Defs.back(out, Start.defs(T))
 
+# Links
+# -----
+#
+# What the walk and the small books need of a def, so that its terms are read once. An engine keeps the links of a def
+# until the def changes.
+
+def Type.is_last(T: Bk.Term) -> Bool:
+  match T:
+    case Bk.Term.All{_, _, B}:
+      Type.is_last(B)
+    case Bk.Term.Typ{_}:
+      True{}
+    case _:
+      False{}
+
+def Names.seen(ks: List<&2, List<&2, Word(8n)>>, x: Y.Seen) -> Y.Seen:
+  match ks:
+    case Nil{}:
+      x
+    case Con{k, rest}:
+      Names.seen(rest, Y.Seen.put(x, k))
+
+# x, and each label that the term has
+def Term.labels(t: Bk.Term, x: Y.Seen) -> Y.Seen:
+  match t:
+    case Bk.Term.Lab{k}:
+      Y.Seen.put(x, k)
+    case Bk.Term.Mat{k, h, m}:
+      Y.Seen.put(Term.labels(h, Term.labels(m, x)), k)
+    case Bk.Term.Enu{ks}:
+      Names.seen(ks, x)
+    case Bk.Term.Ann{x0, T}:
+      Term.labels(x0, Term.labels(T, x))
+    case Bk.Term.Let{_, v, f}:
+      Term.labels(v, Term.labels(f, x))
+    case Bk.Term.Typ{q}:
+      Term.labels(q, x)
+    case Bk.Term.Min{a, b}:
+      Term.labels(a, Term.labels(b, x))
+    case Bk.Term.All{_, A, B}:
+      Term.labels(A, Term.labels(B, x))
+    case Bk.Term.Lam{_, f}:
+      Term.labels(f, x)
+    case Bk.Term.App{_, f, a}:
+      Term.labels(f, Term.labels(a, x))
+    case Bk.Term.Sig{_, A, B}:
+      Term.labels(A, Term.labels(B, x))
+    case Bk.Term.Tup{_, a, b}:
+      Term.labels(a, Term.labels(b, x))
+    case Bk.Term.Prj{h}:
+      Term.labels(h, x)
+    case Bk.Term.Eql{a, b, T}:
+      Term.labels(a, Term.labels(b, Term.labels(T, x)))
+    case Bk.Term.Rwt{e, P, f}:
+      Term.labels(e, Term.labels(P, Term.labels(f, x)))
+    case _:
+      x
+
+def Seen.none() -> Y.Seen:
+  Y.Seen{Nil{}, Nm.Trie.empty{}}
+
+def Names.join(js: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  List.append(&2, List<&2, Word(8n)>, js, ks)
+
+# runs, rest: the names of Def.runs and Def.rest. refs: each name in the def, one time. T: those in its type. is_type:
+# the def makes types, since its type ends in Type. told: the labels in its type. own: those in its body
+type Link is Data:
+  Link{d: Bk.Def, runs: List<&2, List<&2, Word(8n)>>, rest: List<&2, List<&2, Word(8n)>>, refs: List<&2, List<&2, Word(8n)>>,
+    T: List<&2, List<&2, Word(8n)>>, is_type: Bool, told: List<&2, List<&2, Word(8n)>>, own: List<&2, List<&2, Word(8n)>>}
+
+def Link.on(+d: Bk.Def, +T: Bk.Term, +v: Bk.Term) -> Link:
+  Link{d, Def.runs(d), Def.rest(d, Nil{}), Y.Seen.ks(Y.Term.seen(v, Y.Term.seen(T, Seen.none()))), Y.Term.refs(T), Type.is_last(T), Y.Seen.ks(Term.labels(T, Seen.none())), Y.Seen.ks(Term.labels(v, Seen.none()))}
+
+def Link.of(d: Bk.Def) -> Link:
+  match d:
+    case Bk.Def{+k, +T, +v, +o}:
+      Link.on(Bk.Def{k, T, v, o}, T, v)
+
+def Link.may(d: Maybe<&2, Bk.Def>) -> Maybe<&2, Link>:
+  match d:
+    case Some{d}:
+      Some{Link.of(d)}
+    case None{}:
+      None{}
+
+# the link of each def of t
+def Trie.links(t: Nm.Trie<Bk.Def>) -> Nm.Trie<Link>:
+  match t:
+    case Nm.Trie.empty{}:
+      Nm.Trie.empty{}
+    case Nm.Trie.node{h, k, d, lo, hi}:
+      Nm.Trie.node{h, k, Link.may(d), Trie.links(lo), Trie.links(hi)}
+
+# ls with the links of the defs ds
+def Links.put(ds: List<&2, Bk.Def>, +ls: Nm.Trie<Link>) -> Nm.Trie<Link>:
+  match ds:
+    case Nil{}:
+      ls
+    case Con{+d, rest}:
+      Nm.Trie.set(Link, Def.name(d), Some{Link.of(d)}, Links.put(rest, ls))
+
+# what the walk finds at a name: Look, with the link
+type Stop is Data:
+  Stop.old{}
+  Stop.none{}
+  Stop.new{d: Bk.Def, runs: List<&2, List<&2, Word(8n)>>, rest: List<&2, List<&2, Word(8n)>>}
+
+def Stop.of(l: Maybe<&2, Link>) -> Stop:
+  match l:
+    case Some{Link{d, runs, rest, _, _, _, _, _}}:
+      Stop.new{d, runs, rest}
+    case None{}:
+      Stop.none{}
+
+def Stop.if(seen: Bool, k: List<&2, Word(8n)>, ls: Nm.Trie<Link>) -> Stop:
+  match seen:
+    case True{}:
+      Stop.old{}
+    case False{}:
+      Stop.of(Nm.Trie.get(Link, k, ls))
+
+def Stop.runs(l: Stop) -> List<&2, List<&2, Word(8n)>>:
+  match l:
+    case Stop.new{_, runs, _}:
+      runs
+    case _:
+      Nil{}
+
+def Stop.enter(l: Stop, k: List<&2, Word(8n)>, w: Walk) -> Walk:
+  match l w:
+    case Stop.new{_, _, rest} Walk{seen, out, more, ok}:
+      Walk{Nm.Trie.set(Unit, k, Some{Unit{}}, seen), out, Names.join(rest, more), ok}
+    case Stop.old{} w0:
+      w0
+    case Stop.none{} w0:
+      Walk.fail(w0)
+
+def Stop.leave(l: Stop, w: Walk) -> Walk:
+  match l w:
+    case Stop.new{d, _, _} Walk{seen, out, more, ok}:
+      Walk{seen, Con{d, out}, more, ok}
+    case _ w0:
+      w0
+
+def Links.go(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ls: Nm.Trie<Link>, +w: Walk) -> Walk:
+  match n ks:
+    case _ Nil{}:
+      w
+    case 0n Con{_, _}:
+      Walk.fail(w)
+    case 1n++p Con{+k, rest}:
+      +l = Stop.if(Walk.seen(w, k), k, ls)
+      Links.go(1n+p, rest, ls, Stop.leave(l, Links.go(p, Stop.runs(l), ls, Stop.enter(l, k, w))))
+
+def Links.rounds(m: Nat, +n: Nat, +ls: Nm.Trie<Link>, w: Walk) -> Walk:
+  match m w:
+    case _ Walk{seen, out, Nil{}, ok}:
+      Walk{seen, out, Nil{}, ok}
+    case 0n Walk{seen, out, Con{k, ks}, _}:
+      Walk{seen, out, Con{k, ks}, False{}}
+    case 1n+l Walk{seen, out, Con{k, ks}, ok}:
+      Links.rounds(l, n, ls, Links.go(n, Con{k, ks}, ls, Walk{seen, out, Nil{}, ok}))
+
+def Links.walk(+n: Nat, ls: Nm.Trie<Link>) -> Walk:
+  Links.rounds(n, n, ls, Walk{Nm.Trie.empty{}, Nil{}, [Pg.Program.name.main()], True{}})
+
 # The question
 # ------------
 
@@ -392,6 +562,9 @@ def Term.size(t: Bk.Term, n: U32) -> U32:
       Term.size(a, Term.size(b, Term.size(T, U32.inc(n))))
     case Bk.Term.Rwt{e, P, f}:
       Term.size(e, Term.size(P, Term.size(f, U32.inc(n))))
+    # a name has as many bytes as a few parts
+    case Bk.Term.Ref{_}:
+      U32.add(n, 4)
     case _:
       U32.inc(n)
 
@@ -434,9 +607,9 @@ def Book.core(rows: U32, e: U32, ds: List<&2, Bk.Def>, c: So.Core) -> So.Core:
   Defs.feed(Defs.back(ds, Nil{}),
     La.Reply.core(So.Core.run(Command.more(Wr.Write.token(11, Nil{})), La.Reply.core(So.Core.run(Command.sizes(rows, e), c)))))
 
-# what the solver says of the count defs of that book, a byte for each: in the words of its laws
-def Book.marks(rows: U32, e: U32, ds: List<&2, Bk.Def>, count: U32) -> List<&2, Word(8n)>:
-  List.drop(&2, Word(8n), La.Reply.bytes(So.Core.run(La.Command.ask(0, count), Book.core(rows, e, ds, So.Core.first()))), 12n)
+# what the solver says of count defs of that book, from the place at on, a byte for each: in the words of its laws
+def Book.marks(rows: U32, e: U32, ds: List<&2, Bk.Def>, at: U32, count: U32) -> List<&2, Word(8n)>:
+  List.drop(&2, Word(8n), La.Reply.bytes(So.Core.run(La.Command.ask(at, count), Book.core(rows, e, ds, So.Core.first()))), 12n)
 
 # whether bs begins with n bytes 1: each one says that the solver found a def
 def Marks.are_found(n: Nat, bs: List<&2, Word(8n)>) -> Bool:
@@ -465,48 +638,339 @@ def Try.if(found: Bool, short: Bool, next: Unit -> Bool) -> Bool:
     case False{} False{}:
       False{}
 
-# whether the solver finds all n defs of the book ds. When it had too few steps, it may try again
-# with 4 times the store, m times
-def Book.try(m: Nat, +rows: U32, +e: U32, +ds: List<&2, Bk.Def>, +n: Nat) -> Bool:
+# whether the solver finds the n defs of the book ds from the place at on. When it had too few steps, it may try again
+# with 4 times the store and 4 times the tables for names, m times
+def Book.try(m: Nat, +rows: U32, +e: U32, +ds: List<&2, Bk.Def>, +at: Nat, +n: Nat) -> Bool:
   match m:
     case 0n:
-      Marks.are_found(n, Book.marks(rows, e, ds, U32.from_nat(n)))
+      Marks.are_found(n, Book.marks(rows, e, ds, U32.from_nat(at), U32.from_nat(n)))
     case 1n+p:
-      +r = Book.marks(rows, e, ds, U32.from_nat(n))
-      Try.if(Marks.are_found(n, r), Marks.are_short(r), u => Book.try(p, U32.add(rows, 2), e, ds, n))
+      +r = Book.marks(rows, e, ds, U32.from_nat(at), U32.from_nat(n))
+      Try.if(Marks.are_found(n, r), Marks.are_short(r), u => Book.try(p, U32.add(rows, 2), U32.add(e, 2), ds, at, n))
 
 # the first store has room for the terms of each book that we measured. The parameter k says how
 # large the last one may be
-def Defs.try(k: U32, +e: U32, ds: List<&2, Bk.Def>, n: Nat) -> Bool:
-  +rows = U32.sub(U32.max(e, 16), 4)
-  Book.try(U32.to_nat(U32.shr(U32.sub(U32.max(k, rows), rows))), rows, e, ds, n)
+def Defs.try(k: U32, +e: U32, ds: List<&2, Bk.Def>, at: Nat, n: Nat) -> Bool:
+  +rows = U32.sub(U32.max(e, 14), 4)
+  Book.try(U32.to_nat(U32.shr(U32.sub(U32.max(k, rows), rows))), rows, e, ds, at, n)
 
-# whether the solver finds each def of the book ds
-def Defs.are_found(k: U32, +ds: List<&2, Bk.Def>) -> Bool:
-  +n = List.length(&2, Bk.Def, ds)
-  # the question has the count as a U32
-  Bool.and(Nat.is_eq(U32.to_nat(U32.from_nat(n)), n), Defs.try(k, Defs.log(ds), ds, n))
+# Small books
+# -----------
+#
+# The solver gets the book in groups of defs, and a new small book for each group: the defs of the group, and what
+# their check may need. The rest has no part in the answer. So after an edit only the groups are asked again
+# that have the def in their small book. Which defs a group has, and what its small book has, rests on the book alone,
+# and never on what was asked before: an answer that was kept is the one that a new compile gets.
+
+# What a small book needs is a guess: a bad one can cost the answer, and never gives a wrong one. The defs that the
+# types name are there, and so are those that the bodies in it name. A body of another def is there when the def makes
+# types, and either has no labels or shares one with the group: a check opens a type to build or to match a value of it.
+
+# ls: the links of the defs. room: how many looks a small book may have. Past it, defs are left out, and the solver may
+# not find the group
+type Links is Data:
+  Links{ls: Nm.Trie<Link>, room: U32}
+
+def Links.room(ls: Links) -> Nat:
+  match ls:
+    case Links{_, room}:
+      U32.to_nat(room)
+
+def Links.get(+k: List<&2, Word(8n)>, ls: Links) -> Maybe<&2, Link>:
+  match ls:
+    case Links{ls, _}:
+      Nm.Trie.get(Link, k, ls)
+
+# What opens a body: open, the names of defs that keep theirs; labels, those of the group; wide, that each def that makes
+# types keeps its own
+type Rule is Data:
+  Rule{open: Nm.Trie<Bool>, labels: Nm.Trie<Bool>, wide: Bool}
+
+def Names.are_open(ks: List<&2, List<&2, Word(8n)>>, labels: Nm.Trie<Bool>) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{k, rest}:
+      Y.Names.meet(Con{k, rest}, labels)
+
+def Or.else(a: Bool, b: Unit -> Bool) -> Bool:
+  match a:
+    case True{}:
+      True{}
+    case False{}:
+      b(Unit{})
+
+def Rule.is_open(r: Rule, is_type: Bool, own: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Bool:
+  match r is_type:
+    case Rule{open, _, _} False{}:
+      Y.Marks.has(k, open)
+    case Rule{open, labels, wide} True{}:
+      Or.else(wide, u => Or.else(Names.are_open(own, labels), u => Y.Marks.has(k, open)))
+
+# ks: the names of a small book. real: those that keep their bodies. seen: all names that were looked at
+type Need is Data:
+  Need{ks: List<&2, List<&2, Word(8n)>>, real: Nm.Trie<Bool>, seen: Nm.Trie<Bool>}
+
+# a need, and the names to look at after it
+type Next is Data:
+  Next{x: Need, ks: List<&2, List<&2, Word(8n)>>}
+
+def Need.put(is_open: Bool, T: List<&2, List<&2, Word(8n)>>, refs: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, x: Need) -> Next:
+  match is_open x:
+    case True{} Need{js, real, seen}:
+      Next{Need{Con{k, js}, Y.Marks.put(k, real), seen}, Names.join(refs, ks)}
+    case False{} Need{js, real, seen}:
+      Next{Need{Con{k, js}, real, seen}, Names.join(T, ks)}
+
+def Need.look(old: Bool, l: Maybe<&2, Link>, +k: List<&2, Word(8n)>, r: Rule, ks: List<&2, List<&2, Word(8n)>>, x: Need) -> Next:
+  match old l x:
+    case False{} Some{Link{_, _, _, refs, T, is_type, _, own}} Need{js, real, seen}:
+      Need.put(Rule.is_open(r, is_type, own, k), T, refs, k, ks, Need{js, real, Y.Marks.put(k, seen)})
+    case _ _ x:
+      Next{x, ks}
+
+def Need.has(x: Need, k: List<&2, Word(8n)>) -> Bool:
+  match x:
+    case Need{_, _, seen}:
+      Y.Marks.has(k, seen)
+
+# all that the names of l need. n: at most so many looks
+def Need.go(n: Nat, l: Next, +r: Rule, +ls: Links) -> Need:
+  match n l:
+    case _ Next{x, Nil{}}:
+      x
+    case 0n Next{x, Con{_, _}}:
+      x
+    case 1n+m Next{+x, Con{+k, ks}}:
+      Need.go(m, Need.look(Need.has(x, k), Links.get(k, ls), k, r, ks, x), r, ls)
+
+def Link.types(l: Maybe<&2, Link>) -> List<&2, List<&2, Word(8n)>>:
+  match l:
+    case Some{Link{_, _, _, _, T, _, _, _}}:
+      T
+    case None{}:
+      Nil{}
+
+def Link.told(l: Maybe<&2, Link>) -> List<&2, List<&2, Word(8n)>>:
+  match l:
+    case Some{Link{_, _, _, _, _, _, told, _}}:
+      told
+    case None{}:
+      Nil{}
+
+def Link.own(l: Maybe<&2, Link>) -> List<&2, List<&2, Word(8n)>>:
+  match l:
+    case Some{Link{_, _, _, _, _, _, _, own}}:
+      own
+    case None{}:
+      Nil{}
+
+def Link.refs(l: Maybe<&2, Link>) -> List<&2, List<&2, Word(8n)>>:
+  match l:
+    case Some{Link{_, _, _, refs, _, _, _, _}}:
+      refs
+    case None{}:
+      Nil{}
+
+# s, and the names in the types of the defs js
+def Links.types(js: List<&2, List<&2, Word(8n)>>, +ls: Links, s: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match js:
+    case Nil{}:
+      s
+    case Con{k, rest}:
+      Sb.Names.all(Link.types(Links.get(k, ls)), Links.types(rest, ls, s))
+
+# s, and the labels in the types of the defs js
+def Links.told(js: List<&2, List<&2, Word(8n)>>, +ls: Links, s: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match js:
+    case Nil{}:
+      s
+    case Con{k, rest}:
+      Sb.Names.all(Link.told(Links.get(k, ls)), Links.told(rest, ls, s))
+
+# the labels in the defs js, and in the types of all that these name
+def Links.labels(js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Nm.Trie<Bool>:
+  match js:
+    case Nil{}:
+      Nm.Trie.empty{}
+    case Con{+k, rest}:
+      Sb.Names.all(Link.own(Links.get(k, ls)), Links.told(Con{k, Link.refs(Links.get(k, ls))}, ls, Links.labels(rest, ls)))
+
+# what the group js needs. The defs that its types name keep their bodies
+def Need.of(+js: List<&2, List<&2, Word(8n)>>, +ls: Links, wide: Bool) -> Need:
+  Need.go(Links.room(ls), Next{Need{Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, js},
+    Rule{Sb.Names.all(js, Links.types(js, ls, Nm.Trie.empty{})), Links.labels(js, ls), wide}, ls)
+
+def And.then(a: Bool, b: Unit -> Bool) -> Bool:
+  match a:
+    case True{}:
+      b(Unit{})
+    case False{}:
+      False{}
+
+# whether the defs ds begin with those of the names js
+def Defs.begin(js: List<&2, List<&2, Word(8n)>>, ds: List<&2, Bk.Def>) -> Bool:
+  match js ds:
+    case Nil{} _:
+      True{}
+    case Con{k, rest} Con{Bk.Def{j, _, _, _}, more}:
+      And.then(Nm.Name.same(j, k), u => Defs.begin(rest, more))
+    case Con{_, _} Nil{}:
+      False{}
+
+def At.if(is_here: Bool, at: Nat, rest: Unit -> Maybe<&2, Nat>) -> Maybe<&2, Nat>:
+  match is_here:
+    case True{}:
+      Some{at}
+    case False{}:
+      rest(Unit{})
+
+# where the defs js are in ds, one after the other. at: the place of the first one of ds
+def Defs.at(+ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>, +at: Nat) -> Maybe<&2, Nat>:
+  match ds:
+    case Nil{}:
+      None{}
+    case Con{d, +rest}:
+      At.if(Defs.begin(js, Con{d, rest}), at, u => Defs.at(rest, js, 1n+at))
+
+# whether the solver finds the n defs of the small book ds that are at the place at
+def Asked.is_found(k: U32, at: Maybe<&2, Nat>, +ds: List<&2, Bk.Def>, n: Nat) -> Bool:
+  match at:
+    case Some{at}:
+      +c = List.length(&2, Bk.Def, ds)
+      # the question has its numbers as U32
+      And.then(Nat.is_eq(U32.to_nat(U32.from_nat(c)), c), u => Defs.try(k, Defs.log(ds), ds, at, n))
+    case None{}:
+      False{}
+
+def Small.is_found(k: U32, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> Bool:
+  Asked.is_found(k, Defs.at(ds, js, 0n), ds, List.length(&2, List<&2, Word(8n)>, js))
+
+def Need.is_found(k: U32, x: Sh.Shelf, js: List<&2, List<&2, Word(8n)>>, need: Need) -> Bool:
+  match need:
+    case Need{ks, real, _}:
+      Small.is_found(k, js, Sb.Small.book(ks, real, x))
+
+# whether the solver finds the defs js of the book on the shelf x in a small book: in the one with few bodies, or
+# else in the one with the bodies of all types
+def Group.is_found(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Bool:
+  Or.else(Need.is_found(k, x, js, Need.of(js, ls, False{})), u => Need.is_found(k, x, js, Need.of(js, ls, True{})))
+
+# Groups
+# ------
+#
+# A group ends at a def when the hash of its name says so. So a new def, or one that goes away, changes the groups
+# beside it, and no others.
+
+# about how many defs a group has: a power of 2
+def Group.size() -> U32:
+  32
+
+# at most so many
+def Group.most() -> U32:
+  128
+
+# n: how many names the group has
+type Group is Data:
+  Group{n: U32, js: List<&2, List<&2, Word(8n)>>}
+
+def Name.ends(k: List<&2, Word(8n)>) -> Bool:
+  U32.is_zero(U32.and(Nm.Name.hash(k), U32.sub(Group.size(), 1)))
+
+def Groups.new(ends: Bool, k: List<&2, Word(8n)>, +n: U32, js: List<&2, List<&2, Word(8n)>>, rest: List<&2, Group>) -> List<&2, Group>:
+  match ends:
+    case True{}:
+      Con{Group{1, [k]}, Con{Group{n, js}, rest}}
+    case False{}:
+      Con{Group{U32.inc(n), Con{k, js}}, rest}
+
+# gs with the name before it, alone when it ends a group
+def Groups.put(ends: Bool, k: List<&2, Word(8n)>, gs: List<&2, Group>) -> List<&2, Group>:
+  match gs:
+    case Nil{}:
+      [Group{1, [k]}]
+    case Con{Group{+n, js}, rest}:
+      Groups.new(Bool.or(ends, U32.is_ge(n, Group.most())), k, n, js, rest)
+
+def Groups.of(ds: List<&2, Bk.Def>) -> List<&2, Group>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, _, _, _}, rest}:
+      Groups.put(Name.ends(k), k, Groups.of(rest))
+
+def Groups.are_found(+k: U32, gs: List<&2, Group>, +x: Sh.Shelf, +ls: Links) -> Bool:
+  match gs:
+    case Nil{}:
+      True{}
+    case Con{Group{_, js}, rest}:
+      And.then(Group.is_found(k, x, js, ls), u => Groups.are_found(k, rest, x, ls))
+
+# whether no name is there twice, and none is in s
+def Defs.are_new(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Bool:
+  match ds:
+    case Nil{}:
+      True{}
+    case Con{Bk.Def{+k, _, _, _}, rest}:
+      And.then(Bool.not(Y.Marks.has(k, s)), u => Defs.are_new(rest, Y.Marks.put(k, s)))
+
+# the shelf of ds without its index, which only the solver reads
+def Defs.shelf(+ds: List<&2, Bk.Def>) -> Sh.Shelf:
+  +t = Sh.Tree.of(ds)
+  Sh.Shelf{t, Sh.At.of(t, Nil{}, Nm.Trie.empty{}), Y.Index{Nm.Trie.empty{}, 0n}}
+
+# whether the solver finds each def of the book ds. ls: the links of its defs
+def Defs.are_found(k: U32, +ds: List<&2, Bk.Def>, ls: Links) -> Bool:
+  And.then(Defs.are_new(ds, Nm.Trie.empty{}), u => Groups.are_found(k, Groups.of(ds), Defs.shelf(ds), ls))
 
 # Facts
 # -----
 
-def Walk.is_found(k: U32, T: Bk.Term, w: Walk) -> Bool:
+# what the solver is asked: the book ds, and the links of its defs
+type Question is Data:
+  Question{ds: List<&2, Bk.Def>, ls: Links}
+
+# ls, with the links of the defs ds
+def Links.on(ds: List<&2, Bk.Def>, ls: Nm.Trie<Link>) -> Links:
+  Links{Links.put(ds, ls), 1048576}
+
+def Walk.question(T: Bk.Term, w: Walk, ls: Links) -> Maybe<&2, Question>:
   match w:
     case Walk{_, out, _, True{}}:
-      Defs.are_found(k, Used.book(T, out))
+      Some{Question{Used.book(T, out), ls}}
     case Walk{_, _, _, False{}}:
-      False{}
+      None{}
 
-def Main.is_found(k: U32, m: Maybe<&2, Bk.Def>, t: Nm.Trie<Bk.Def>) -> Bool:
+# the defs that stand before the program of main
+def Link.starts(m: Maybe<&2, Link>) -> List<&2, Bk.Def>:
   match m:
-    case Some{Bk.Def{_, T, _, _}}:
-      Walk.is_found(k, T, Used.walk(Walk.room(), t))
+    case Some{Link{Bk.Def{_, T, _, _}, _, _, _, _, _, _, _}}:
+      Start.defs(T)
+    case None{}:
+      Nil{}
+
+def Main.question(m: Maybe<&2, Link>, ls: Nm.Trie<Link>, x: Links) -> Maybe<&2, Question>:
+  match m:
+    case Some{Link{Bk.Def{_, T, _, _}, _, _, _, _, _, _, _}}:
+      Walk.question(T, Links.walk(Walk.room(), ls), x)
+    case None{}:
+      None{}
+
+# the book of the defs with these links, with their types
+def Links.question(+ls: Nm.Trie<Link>) -> Maybe<&2, Question>:
+  +m = Nm.Trie.get(Link, Pg.Program.name.main(), ls)
+  Main.question(m, ls, Links.on(Link.starts(m), ls))
+
+def Question.is_found(k: U32, q: Maybe<&2, Question>) -> Bool:
+  match q:
+    case Some{Question{ds, ls}}:
+      Defs.are_found(k, ds, ls)
     case None{}:
       False{}
 
-# whether the solver finds the book of the defs t, with their types
-def Trie.is_found(k: Nat, +t: Nm.Trie<Bk.Def>) -> Bool:
-  Main.is_found(U32.from_nat(k), Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t), t)
+# whether the solver finds the book of the defs t
+def Trie.is_found(k: Nat, t: Nm.Trie<Bk.Def>) -> Bool:
+  Question.is_found(U32.from_nat(k), Links.question(Trie.links(t)))
 
 def Found.if(k: Nat, t: Unit -> Nm.Trie<Bk.Def>) -> Bool:
   match k:
