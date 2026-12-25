@@ -4,8 +4,9 @@
 # With the memory of README 3.1 (Session.need), the program of a book says what Eval says.
 # The run in the low language holds a few words for each node of Eval's largest term
 # (Naive: session.memory; Build: prog.words), and a block asks for a few for each node of
-# the book (Build: prog.room), or for room for an input (answers.bend). arith.bend adds
-# this up, and big.bend compares the constants.
+# the book (Build: prog.room), or for room for an input (answers.bend). A block that Select
+# joins with others asks for no more than the constant of that bound. arith.bend adds this up,
+# and big.bend compares the constants.
 
 import Base
 import ../../Book/impl.bend as Bk
@@ -95,14 +96,20 @@ def room.le(+p: Fs.Prog, +i: An.Bytes(), +us: List<&2, An.Bytes()>, +c: Nat, hr:
   %room.is(p, i, us) : Li.Le(_, Nat.add(c, Fs.Inputs.room(Con{i, us})))
   max.sum(Fs.Blocks.room(Fs.Prog.blocks(p)), Fs.Inputs.room(Con{i, us}), c, hr)
 
+# a block that Select joins with others may ask for k words
+def joined.le(+p: Fs.Prog, +i: An.Bytes(), +us: List<&2, An.Bytes()>, +k: Nat, +c: Nat, hr: Li.Le(Fs.Blocks.room(Fs.Prog.blocks(p)), Nat.add(k, c))) -> Li.Le(Nat.max(Fs.Prog.room(p, i, us), k), Nat.add(Nat.add(k, c), Fs.Inputs.room(Con{i, us}))):
+  +R = Fs.Prog.room(p, i, us)
+  +I = Fs.Inputs.room(Con{i, us})
+  max.mx(R, k, Nat.add(Nat.add(k, c), I), Pk.mx(R, k), room.le(p, i, us, Nat.add(k, c), hr), Si.le.trans(k, Nat.add(k, c), Nat.add(Nat.add(k, c), I), Li.le.add(k, c), Li.le.add(Nat.add(k, c), I)))
+
 # B: the words of the plain code
 def need(+p: Fs.Prog, +i: An.Bytes(), +us: List<&2, An.Bytes()>, +k: Nat, +B: Nat, +S: Nat, +L: Nat, +max: Nat, hw: Li.Le(Fs.Flow.words(k, p, i, us), 8n+B), hb: Li.Le(Nat.mul(2n, B), Nat.mul(5n, L)),
   hr: Li.Le(Fs.Blocks.room(Fs.Prog.blocks(p)), Nat.add(U32.to_nat(262144), Nat.mul(4n, S))), hi: An.Few(Con{i, us}, L), big: Li.Le(Nat.add(Nat.mul(64n, Nat.add(S, L)), 16777216n), Nat.mul(65536n, max))) ->
-  Li.Le(Ss.Need.words(Fs.Flow.words(k, p, i, us), Fs.Prog.room(p, i, us), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())):
+  Li.Le(Ss.Need.words(Fs.Flow.words(k, p, i, us), Nat.max(Fs.Prog.room(p, i, us), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())):
   +W = Fs.Flow.words(k, p, i, us)
   +I = Fs.Inputs.room(Con{i, us})
-  %need.is(W, Fs.Prog.room(p, i, us), U32.to_nat(1051000)) : Li.Le(_, Nat.mul(max, Nt.Page.words()))
-  need.le(W, Fs.Prog.room(p, i, us), S, L, I, max, words.few(W, B, L, hw, hb), room.le(p, i, us, Nat.add(U32.to_nat(262144), Nat.mul(4n, S)), hr), hi, big)
+  %need.is(W, Nat.max(Fs.Prog.room(p, i, us), U32.to_nat(262144)), U32.to_nat(1051000)) : Li.Le(_, Nat.mul(max, Nt.Page.words()))
+  need.le(W, Nat.max(Fs.Prog.room(p, i, us), U32.to_nat(262144)), S, L, I, max, words.few(W, B, L, hw, hb), joined.le(p, i, us, U32.to_nat(262144), Nat.mul(4n, S), hr), hi, big)
 
 # The run says the trace
 # ----------------------
@@ -133,7 +140,7 @@ def book.need(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr
   +g: {Sn.Session.gives.of(Some{ds}, ns, i, us) == Some{tr} : Maybe<&2, Sn.Session.Trace>}, +L: Nat, +e: {Sn.Session.largest.of(Some{ds}, ns, i, us) == L : Nat}, hi: An.Few(Con{i, us}, L), +k: Nat, +max: Nat,
   big: Li.Le(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), L)), 16777216n), Nat.mul(65536n, max)),
   h: Sigma<Nat, j => {Nat.is_le(Fs.Flow.words(k, Pr.Book.prog(n, ds, hs), i, us), 8n+Nu.Book.words(j, ds, i, us)) == True{} : Bool}>) ->
-  Li.Le(Ss.Need.words(Fs.Flow.words(k, Pr.Book.prog(n, ds, hs), i, us), Fs.Prog.room(Pr.Book.prog(n, ds, hs), i, us), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())):
+  Li.Le(Ss.Need.words(Fs.Flow.words(k, Pr.Book.prog(n, ds, hs), i, us), Nat.max(Fs.Prog.room(Pr.Book.prog(n, ds, hs), i, us), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())):
   (+j, hw) = h
   +p = Pr.Book.prog(n, ds, hs)
   +B = Nu.Book.words(j, ds, i, us)
@@ -142,10 +149,10 @@ def book.need(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr
     le.of(Fs.Blocks.room(Fs.Prog.blocks(p)), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds))), Pr.prog.room(n, ds, hs, hs.ok)), hi, big)
 
 def never(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +i: An.Bytes(), +us: List<&2, An.Bytes()>, +k: Nat, said: {Ss.End.is_said(Fs.Flow.run(k, p, i, us)) == True{} : Bool}, +m: Word(64n),
-  big: Li.Le(Ss.Need.words(Fs.Flow.words(k, p, i, us), Fs.Prog.room(p, i, us), U32.to_nat(1051000)), Nat.mul(Nat.min(Word.to_nat(64n, m), 65536n), Nt.Page.words()))) ->
+  big: Li.Le(Ss.Need.words(Fs.Flow.words(k, p, i, us), Nat.max(Fs.Prog.room(p, i, us), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(Nat.min(Word.to_nat(64n, m), 65536n), Nt.Page.words()))) ->
   @+f: Nat -> {Co.Low(f, p, i, us, m, Nil{}) != Nt.End.memory{} : Nt.End}:
   f => Ss.a_run_has_enough_memory(p, ok, i, us, k, said, Nat.min(Word.to_nat(64n, m), 65536n), Co.pages.fit(m),
-    le.to(Ss.Need.words(Fs.Flow.words(k, p, i, us), Fs.Prog.room(p, i, us), U32.to_nat(1051000)), Nat.mul(Nat.min(Word.to_nat(64n, m), 65536n), Nt.Page.words()), big), f)
+    le.to(Ss.Need.words(Fs.Flow.words(k, p, i, us), Nat.max(Fs.Prog.room(p, i, us), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(Nat.min(Word.to_nat(64n, m), 65536n), Nt.Page.words()), big), f)
 
 # a run that ends with a trace says something: both facts from the one that it does
 def ran(-E: Nt.End, +tr: Sn.Session.Trace, -G: Type, r: {E == Nu.Trace.end(tr) : Nt.End}, f: @a: {Ss.End.is_said(E) == True{} : Bool} -> @b: {E == Nu.Trace.end(tr) : Nt.End} -> G) -> G:
