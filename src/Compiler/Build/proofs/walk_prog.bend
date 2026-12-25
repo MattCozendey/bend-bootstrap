@@ -34,7 +34,7 @@ import ./walk_ok.bend as O
 import ./walk_bare.bend as B
 import ./walk_names.bend as N
 import ./walk_obj.bend as Wo
-import ./walk_sel.bend as Se
+import ./join_names.bend as Jn
 import ./walk_book.bend as Wb
 
 # The objects of the parts
@@ -241,7 +241,7 @@ def blocks.named(gs: List<&2, Nt.Home>, +bs: List<&2, Fl.Block>, +b: H.True(B.Bl
       Unit{}
     case Con{Nt.Home.def{+s, +k}, +rest}:
       (x, y) = q
-      (Wo.obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), s, k, Wo.funs.has(Sl.Home.funs(bs), Ob.Obj.empty(), s, k, H.or.l(N.Funs.has(Sl.Home.funs(bs), s, k), Wo.Obj.has(Ob.Obj.empty(), s, k), Se.obj.has(bs, s, k, b, x)))), blocks.named(rest, bs, b, y))
+      (Wo.obj.homes(Ob.Obj.of(Sl.Home.funs(bs)), s, k, Wo.funs.has(Sl.Home.funs(bs), Ob.Obj.empty(), s, k, H.or.l(N.Funs.has(Sl.Home.funs(bs), s, k), Wo.Obj.has(Ob.Obj.empty(), s, k), Jn.obj.has(bs, s, k, b, x)))), blocks.named(rest, bs, b, y))
     case Con{Nt.Home.rt{}, +rest}:
       (_, y) = q
       blocks.named(rest, bs, b, y)
@@ -253,7 +253,7 @@ def start.named(gs: List<&2, Nt.Home>, +rt: Ob.Obj, +bs: List<&2, Fl.Block>, +b:
       Unit{}
     case Con{Nt.Home.def{+s, +k}, +rest}:
       (x, y) = q
-      (Wo.obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(bs)), s, k, Wo.with.start(rt, Sl.Home.funs(bs), s, k, Se.obj.has(bs, s, k, b, x))), start.named(rest, rt, bs, b, y))
+      (Wo.obj.homes(Lk.Runtime.with(rt, Sl.Home.funs(bs)), s, k, Wo.with.start(rt, Sl.Home.funs(bs), s, k, Jn.obj.has(bs, s, k, b, x))), start.named(rest, rt, bs, b, y))
     case Con{Nt.Home.rt{}, +rest}:
       (_, y) = q
       start.named(rest, rt, bs, b, y)
