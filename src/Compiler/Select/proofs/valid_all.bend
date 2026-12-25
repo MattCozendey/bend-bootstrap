@@ -37,20 +37,21 @@ def own.depth(f: Nt.Fn, h: V.T(F.Fn.is_own(f))) -> {Nt.Fn.depth(f, V.Depths()) =
       own.depth.of(Nat.sub(u, 109n))
 
 # the function g of the block b
-def made.valid(+t: Sl.Walk, +w: Nt.Home, +us: List<&2, Fl.Block>, +b: Fl.Block, +g: Nt.Fun, m: Ws.Made(t, w, us, b, g), +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, +named: F.Named(st, ps),
+def made.valid(+w: Nt.Home, +us: List<&2, Fl.Block>, +b: Fl.Block, +g: Nt.Fun, m: Ws.Made(w, us, b, g), +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, +named: F.Named(st, ps),
   +fits: V.T(Fl.Block.fits(b, Fs.Room.most())), +jumps: V.T(Fs.Block.jumps(b, Fs.Prog.blocks(Fs.Prog{st, ps}))), +depth: {Nt.Fn.depth(F.Name.of(b), V.Depths()) == Nt.Call.limit() : Nat}) -> V.T(U.Fun.is_valid(g, fs)):
   match m:
     case Inl{e}:
       %Equal.sym(Nt.Fun, g, Sl.Block.fun(b), e) : V.T(U.Fun.is_valid(_, fs))
       U.block.ok(b, Fs.Room.most(), y, st, ps, fs, fe, named, fits, jumps, depth)
-    case Inr{Tuple{+ist, Tuple{+q, e}}}:
-      %Equal.sym(Nt.Fun, g, Sl.Fun.fast(t, b), e) : V.T(U.Fun.is_valid(_, fs))
-      %Equal.sym(Fl.Block, b, Ws.Start(t, w), q) : V.T(U.Fun.is_valid(Sl.Fun.fast(t, _), fs))
-      Vf.valid(t, w, us, Fs.Room.most(), y, st, ps, fs, fe, named, ist, (%q : V.T(Fl.Block.fits(_, Fs.Room.most())); fits), (%q : V.T(Fs.Block.jumps(_, Fs.Prog.blocks(Fs.Prog{st, ps}))); jumps),
+    case Inr{Tuple{Tuple{+fn, Tuple{+a, Tuple{+z, Tuple{_, +q}}}}, e}}:
+      +t = {Ws.New{w, fn, a, z} : Ws.New}
+      %Equal.sym(Nt.Fun, g, Sl.Fun.fast(b), e) : V.T(U.Fun.is_valid(_, fs))
+      %Equal.sym(Fl.Block, b, Ws.Start(t), q) : V.T(U.Fun.is_valid(Sl.Fun.fast(_), fs))
+      Vf.valid(t, Fs.Room.most(), y, st, ps, fs, fe, named, (%q : V.T(Fl.Block.fits(_, Fs.Room.most())); fits), (%q : V.T(Fs.Block.jumps(_, Fs.Prog.blocks(Fs.Prog{st, ps}))); jumps),
         (%q : {Nt.Fn.depth(F.Name.of(_), V.Depths()) == Nt.Call.limit() : Nat}; depth))
 
 # the functions gs of the blocks bs, which are those of h from the number u on
-def each.valid(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +t: Sl.Walk, +w: Nt.Home, +us: List<&2, Fl.Block>, each: Ws.Each(t, w, us, bs, gs), +h: Nt.Home, +u: Nat, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, +named: F.Named(st, ps),
+def each.valid(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +w: Nt.Home, +us: List<&2, Fl.Block>, each: Ws.Each(w, us, bs, gs), +h: Nt.Home, +u: Nat, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, +named: F.Named(st, ps),
   +n: V.T(Fs.Blocks.are_of(bs, h, u)), +l: V.T(F.Fn.is_own(Nt.Home.fn(h, u))), +ok: V.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps})))) -> V.T(Nt.Fun.all_valid(gs, fs, V.Depths())):
   match bs gs:
     case Nil{} Nil{}:
@@ -65,16 +66,16 @@ def each.valid(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +t: Sl.Walk, +w: Nt
       +at = K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n)
       +is_ok = K.and.l(Fs.Block.is_ok(b, all), Fs.Blocks.are_ok(rest, all), ok)
       U.all.con(g, r, fs,
-        made.valid(t, w, us, b, g, m, y, st, ps, fs, fe, named, K.and.l(Fl.Block.fits(b, Fs.Room.most()), Fs.Block.jumps(b, all), is_ok), K.and.r(Fl.Block.fits(b, Fs.Room.most()), Fs.Block.jumps(b, all), is_ok),
+        made.valid(w, us, b, g, m, y, st, ps, fs, fe, named, K.and.l(Fl.Block.fits(b, Fs.Room.most()), Fs.Block.jumps(b, all), is_ok), K.and.r(Fl.Block.fits(b, Fs.Room.most()), Fs.Block.jumps(b, all), is_ok),
           (%Equal.sym(Nt.Fn, F.Name.of(b), Nt.Home.fn(h, u), F.at.name(b, Nt.Home.fn(h, u), at)) : {Nt.Fn.depth(_, V.Depths()) == Nt.Call.limit() : Nat}; own.depth(Nt.Home.fn(h, u), l))),
-        each.valid(rest, r, t, w, us, next, h, 1n+u, y, st, ps, fs, fe, named, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n), F.own.next(h, u, l),
+        each.valid(rest, r, w, us, next, h, 1n+u, y, st, ps, fs, fe, named, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n), F.own.next(h, u, l),
           K.and.r(Fs.Block.is_ok(b, all), Fs.Blocks.are_ok(rest, all), ok)))
 
 # the blocks bs, which are those of h from the number u on
 def blocks.valid(+bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, +named: F.Named(st, ps),
   +n: V.T(Fs.Blocks.are_of(bs, h, u)), +l: V.T(F.Fn.is_own(Nt.Home.fn(h, u))), +ok: V.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
   V.T(Nt.Fun.all_valid(Sl.Blocks.sel(bs), fs, V.Depths())):
-  each.valid(bs, Sl.Blocks.sel(bs), Sl.Home.walk(Sl.Blocks.home(bs)), Sl.Blocks.home(bs), bs, Ws.funs.are(bs), h, u, y, st, ps, fs, fe, named, n, l, ok)
+  each.valid(bs, Sl.Blocks.sel(bs), Sl.Blocks.home(bs), bs, Ws.funs.are(bs), h, u, y, st, ps, fs, fe, named, n, l, ok)
 
 def ok.app.l(as: List<&2, Fl.Block>, +bs: List<&2, Fl.Block>, +all: List<&2, Fl.Block>, +h: V.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, as, bs), all))) -> V.T(Fs.Blocks.are_ok(as, all)):
   match as:
@@ -134,7 +135,7 @@ def are.con(d: Nt.Fun, +rest: List<&2, Nt.Fun>, +h: Nt.Home, +u: Nat, a: V.T(Nt.
     case Nt.Fun{+f, _, _}:
       V.both(Nt.Fn.is_eq(f, Nt.Home.fn(h, u)), Nt.Fun.are_of(rest, h, 1n+u), a, b)
 
-def are.each(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +t: Sl.Walk, +w: Nt.Home, +us: List<&2, Fl.Block>, each: Ws.Each(t, w, us, bs, gs), +h: Nt.Home, +u: Nat, +n: V.T(Fs.Blocks.are_of(bs, h, u))) -> V.T(Nt.Fun.are_of(gs, h, u)):
+def are.each(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +w: Nt.Home, +us: List<&2, Fl.Block>, each: Ws.Each(w, us, bs, gs), +h: Nt.Home, +u: Nat, +n: V.T(Fs.Blocks.are_of(bs, h, u))) -> V.T(Nt.Fun.are_of(gs, h, u)):
   match bs gs:
     case Nil{} Nil{}:
       {==}
@@ -145,12 +146,12 @@ def are.each(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +t: Sl.Walk, +w: Nt.H
     case Con{+b, +rest} Con{+g, +r}:
       (m, next) = each
       are.con(g, r, h, u,
-        (%Equal.sym(Bool, Nt.Fun.is_at(g, Nt.Home.fn(h, u)), Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fo.made.at(t, w, us, b, g, Nt.Home.fn(h, u), m)) : V.T(_);
+        (%Equal.sym(Bool, Nt.Fun.is_at(g, Nt.Home.fn(h, u)), Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fo.made.at(w, us, b, g, Nt.Home.fn(h, u), m)) : V.T(_);
          K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n)),
-        are.each(rest, r, t, w, us, next, h, 1n+u, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n)))
+        are.each(rest, r, w, us, next, h, 1n+u, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n)))
 
 def are.of(+bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +n: V.T(Fs.Blocks.are_of(bs, h, u))) -> V.T(Nt.Fun.are_of(Sl.Blocks.sel(bs), h, u)):
-  are.each(bs, Sl.Blocks.sel(bs), Sl.Home.walk(Sl.Blocks.home(bs)), Sl.Blocks.home(bs), bs, Ws.funs.are(bs), h, u, n)
+  are.each(bs, Sl.Blocks.sel(bs), Sl.Blocks.home(bs), bs, Ws.funs.are(bs), h, u, n)
 
 def has.native(ps: List<&2, Fs.Part>, +h: Nt.Home) -> {Nt.Parts.has(Raw.Parts.sel(ps), h) == Fs.Parts.has(ps, h) : Bool}:
   match ps:
