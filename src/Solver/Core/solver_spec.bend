@@ -15,7 +15,7 @@ import ./solver.bend as V
 # ==========================
 #
 # What the values of solver.bend mean, and the solver as the contract takes it (src/solver_contract/spec.bend).
-# A caller reads a page by matching on V.Page.at: Gives, Witnesses and Lists speak only of what it gives.
+# A caller reads a page by V.Page.rows.
 
 # What is known
 # -------------
@@ -139,38 +139,16 @@ def Failed.Ok(+i: S.Instance, f: V.Failed) -> Data:
     case V.Failed{p, hints}:
       And<Part.Marked(p), Trie.Every(Sl.Hint, hints, h => Hint.Ok(i, h))>
 
-def Defs.after(n: Nat, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
-  match n ds:
-    case 0n ds:
-      ds
-    case 1n+_ Nil{}:
-      Nil{}
-    case 1n+m Con{_, rest}:
-      Defs.after(m, rest)
-
-def Clean(clean: Bool, +ds: List<&2, Bk.Def>, +from: Nat) -> Data:
-  match clean:
-    case True{}:
-      L.Founds(ds, from)
-    case False{}:
-      Unit
-
-type Run.Of<-ds: List<&2, Bk.Def>, -rest: List<&2, Bk.Def>, -from: Nat, -why: Nm.Trie<V.Why>, -clean: Bool> is Data:
-  Run.Of{
-    er: {Defs.after(from, ds) == rest : List<&2, Bk.Def>},
-    en: {Nat.add(List.length(&2, Bk.Def, rest), from) == List.length(&2, Bk.Def, ds) : Nat}, ew: Trie.Every(V.Why, why, w => Why.Ok(ds, w)),
-    ec: Clean(clean, ds, from)}
-
-def Run.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, r: V.Run) -> Data:
+def Run.Marked(r: V.Run) -> Data:
   match r:
-    case V.Run{+p, rest, from, why, clean}:
-      And<Part.Marked(p), Run.Of<V.Part.book(p, i, world), rest, from, why, clean>>
+    case V.Run{p, _}:
+      Part.Marked(p)
 
 type Tried.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -parts: List<&2, V.Part>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>> is Data:
   Tried.Of{
     en: {List.length(&2, Bk.Term, world) == List.length(&2, List<&2, Word(8n)>, Sl.Instance.open(i)) : Nat},
     ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, f)),
-    rs: Every(V.Run, runs, r => Run.Ok(i, world, r))}
+    rs: Every(V.Run, runs, r => Run.Marked(r))}
 
 def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
   match t:
@@ -222,7 +200,7 @@ type Gives<-p: V.Page, -at: Nat, -v: Contract.Verdict> is Data:
 
 # a found lists at most one world
 type Witnesses<-p: V.Page, -at: Nat, -w: List<&2, Bk.Term>> is Data:
-  Witnesses{e: {V.Page.at(p, at) == Some{V.Say.found{[w]}} : Maybe<&2, V.Say>}}
+  Witnesses{e: {V.Page.at(p, at) == Some{V.Say.found{Some{w}}} : Maybe<&2, V.Say>}}
 
 # the solver gives no none yet, so it has no cores
 def Cores(p: V.Page, at: Nat, core: Unit) -> Type:
@@ -230,24 +208,6 @@ def Cores(p: V.Page, at: Nat, core: Unit) -> Type:
 
 def Has(core: Unit, at: S.Position) -> Type:
   Empty
-
-def Hints.In(hs: List<&2, Sl.Hint>, h: Sl.Hint) -> Type:
-  match hs:
-    case Nil{}:
-      Empty
-    case Con{x, rest}:
-      Either<{x == h : Sl.Hint}, Hints.In(rest, h)>
-
-def Say.Lists(y: Maybe<&2, V.Say>, h: Sl.Hint) -> Type:
-  match y:
-    case Some{V.Say.unknown{hs}}:
-      Hints.In(hs, h)
-    case _:
-      Empty
-
-# the page lists the hint for the question at the position
-def Lists(p: V.Page, at: Nat, h: Sl.Hint) -> Type:
-  Say.Lists(V.Page.at(p, at), h)
 
 def solver() -> Sl.Solver():
   Contract.Solver{

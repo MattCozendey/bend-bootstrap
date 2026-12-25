@@ -19,8 +19,8 @@ import ./rest.bend as Y
 #
 # The core under the Solver Contract, for the domain of ../spec.bend: the four operations, and an edit. A world is
 # a body for each hole. In it, the core gets the defs that some questions rest on as a book of their own, and says
-# a letter for each one: one unit of fuel each. All that it said stays in the compiled instance, also when the fuel
-# ends in the middle.
+# a letter for each one. This costs one unit of fuel for each def, and the core starts when all of them are paid. What
+# is paid and what the core said stay in the compiled instance.
 
 # Types
 # -----
@@ -38,10 +38,9 @@ type Why is Data:
 type Failed is Data:
   Failed{p: Part, hints: Nm.Trie<Sl.Hint>}
 
-# A part that the core is asked about. rest: its defs from the index from on, not asked yet. clean: each def before
-# them has a 1
+# a part that the core is to be asked about. left: how much of its fuel is not paid
 type Run is Data:
-  Run{p: Part, rest: List<&2, Bk.Def>, from: Nat, why: Nm.Trie<Why>, clean: Bool}
+  Run{p: Part, left: Nat}
 
 # all that is known in one world. parts: the core accepts each one
 type Tried is Data:
@@ -54,7 +53,7 @@ type Compiled is Data:
 
 # the answer to one question. told: the bodies, when the limits allow a witness
 type Say is Data:
-  Say.found{told: List<&2, List<&2, Bk.Term>>}
+  Say.found{told: Maybe<&2, List<&2, Bk.Term>>}
   Say.unknown{hints: List<&2, Sl.Hint>}
 
 # the answers to the questions from the position from on
@@ -355,12 +354,12 @@ def Misnamed.hint(m: Misnamed, by: Maybe<&2, List<&2, Word(8n)>>) -> Sl.Hint:
 # Answers
 # -------
 
-def Told.of(room: Bool, world: List<&2, Bk.Term>) -> List<&2, List<&2, Bk.Term>>:
+def Told.of(room: Bool, world: List<&2, Bk.Term>) -> Maybe<&2, List<&2, Bk.Term>>:
   match room:
     case True{}:
-      [world]
+      Some{world}
     case False{}:
-      Nil{}
+      None{}
 
 def Say.if(by: Bool, room: Bool, world: List<&2, Bk.Term>, rest: Say) -> Say:
   match by:
@@ -418,6 +417,33 @@ def Page.at(p: Page, at: Nat) -> Maybe<&2, Say>:
     case Page{from, says}:
       Says.at(says, from, at)
 
+def Told.list(told: Maybe<&2, List<&2, Bk.Term>>) -> List<&2, List<&2, Bk.Term>>:
+  match told:
+    case Some{world}:
+      [world]
+    case None{}:
+      Nil{}
+
+def Say.row(y: Say, at: Nat) -> Sl.Row:
+  match y:
+    case Say.found{told}:
+      Sl.Row{at, Contract.Verdict.Found{}, Told.list(told), Nil{}}
+    case Say.unknown{hints}:
+      Sl.Row{at, Contract.Verdict.Unknown{}, Nil{}, hints}
+
+def Says.rows(says: List<&2, Say>, +from: Nat) -> List<&2, Sl.Row>:
+  match says:
+    case Nil{}:
+      Nil{}
+    case Con{y, rest}:
+      Con{Say.row(y, from), Says.rows(rest, 1n+from)}
+
+# what a caller reads (Sl.Law.Reads)
+def Page.rows(p: Page) -> List<&2, Sl.Row>:
+  match p:
+    case Page{from, says}:
+      Says.rows(says, from)
+
 # What to ask
 # -----------
 
@@ -454,17 +480,14 @@ def Want.of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +ps: List<&2, Part>
     case Con{q, rest}:
       Want.ask(Question.ask(q, names), ps, fs, Want.of(rest, names, ps, fs))
 
-# a run of the part, from its first def on
-def Run.of(+p: Part, i: S.Instance, world: List<&2, Bk.Term>) -> Run:
-  Run{p, Part.book(p, i, world), 0n, Nm.Trie.empty{}, True{}}
-
 # a run for the defs that are wanted, and all that they rest on
-def Run.new(s: Nm.Trie<Bool>, +i: S.Instance, +world: List<&2, Bk.Term>) -> Run:
-  Run.of(Part.of(Y.Rest.names(D.Instance.fill(i, world), s)), i, world)
+def Run.new(s: Nm.Trie<Bool>, i: S.Instance, world: List<&2, Bk.Term>) -> Run:
+  +ks = Y.Rest.names(D.Instance.fill(i, world), s)
+  Run{Part.of(ks), List.length(&2, List<&2, Word(8n)>, ks)}
 
 def Run.has(r: Run, k: List<&2, Word(8n)>) -> Bool:
   match r:
-    case Run{p, _, _, _, _}:
+    case Run{p, _}:
       Part.has(p, k)
 
 # a run, and the ones that wait
@@ -486,19 +509,15 @@ def Runs.take(runs: List<&2, Run>, +k: List<&2, Word(8n)>, new: Run) -> Taken:
     case Con{+r, +rest}:
       Taken.if(Run.has(r, k), r, rest, Runs.take(rest, k, new))
 
-# Work
-# ----
+# What the core says of a part
+# ---------------------------
 
 # the index i is a U32
 def Index.fits(+i: Nat) -> Bool:
-  Nat.is_eq(i, U32.to_nat(U32.add(U32.from_nat(i), U32.from_nat(0n))))
+  Nat.is_eq(i, U32.to_nat(U32.add(0, U32.from_nat(i))))
 
-def Byte.is_one(b: Maybe<&2, Word(8n)>) -> Bool:
-  match b:
-    case None{}:
-      False{}
-    case Some{x}:
-      Sd.Byte.is_eq(x, Sd.Byte.from_u32(49))
+def Byte.is_one(b: Word(8n)) -> Bool:
+  Sd.Byte.is_eq(b, Sd.Byte.from_u32(49))
 
 # the command for a new book of so many bytes: 2^22 terms, 2^18 names and 2^21 bytes of names are enough for our
 # own book
@@ -513,52 +532,49 @@ def Size.command(big: Bool) -> List<&2, Word(8n)>:
 def Book.commands(+bs: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
   [Size.command(U32.is_gt(U32.from_nat(List.length(&2, Word(8n), bs)), 16777216)), Con{Sd.Byte.from_u32(66), bs}]
 
+def Bytes.drop(n: Nat, bs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match n bs:
+    case 0n bs:
+      bs
+    case 1n+_ Nil{}:
+      Nil{}
+    case 1n+m Con{_, rest}:
+      Bytes.drop(m, rest)
+
 # the core, with a part as its book
 def Core.of(ds: List<&2, Bk.Def>) -> C.Core:
   L.Core.after(Book.commands(W.Write.book(ds)), C.Core.first())
 
-# what is done in a world: nothing is wanted, or the core is asked about a part
-type Work is Type:
-  Work.idle{t: Tried}
-  Work.run{t: Tried, r: Run, core: C.Core}
+# the letters of the core for all defs of the book: they start at the byte 12 of its reply
+def Core.letters(+ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  Bytes.drop(12n, L.Reply.bytes(C.Core.run(L.Command.ask(0, U32.from_nat(List.length(&2, Bk.Def, ds))), Core.of(ds))))
 
-def Work.taken(x: Taken, i: S.Instance, +world: List<&2, Bk.Term>, parts: List<&2, Part>, fails: List<&2, Failed>) -> Work:
-  match x:
-    case Taken{Run{+p, rest, from, why, clean}, runs}:
-      Work.run{Tried{world, parts, fails, runs}, Run{p, rest, from, why, clean}, Core.of(Part.book(p, i, world))}
+# why: the defs that the core did not accept. clean: it accepted all defs
+type Heard is Data:
+  Heard{why: Nm.Trie<Why>, clean: Bool}
 
-def Work.want(w: Want, +i: S.Instance, +world: List<&2, Bk.Term>, parts: List<&2, Part>, fails: List<&2, Failed>, runs: List<&2, Run>) -> Work:
-  match w:
-    case Want{None{}, _}:
-      Work.idle{Tried{world, parts, fails, runs}}
-    case Want{Some{k}, s}:
-      Work.taken(Runs.take(runs, k, Run.new(s, i, world)), i, world, parts, fails)
+# bad: the letter is not a 1, and the index is one that a command can name
+def Why.put(bad: Bool, +k: List<&2, Word(8n)>, j: Nat, b: Word(8n), why: Nm.Trie<Why>) -> Nm.Trie<Why>:
+  match bad:
+    case True{}:
+      Nm.Trie.set(Why, k, Some{Why{j, k, b}}, why)
+    case False{}:
+      why
 
-def Work.of(t: Tried, i: S.Instance, names: Nm.Trie<Bool>, qs: List<&2, S.Question>) -> Work:
-  match t:
-    case Tried{world, +parts, +fails, runs}:
-      Work.want(Want.of(qs, names, parts, fails), i, world, parts, fails, runs)
+# the defs from the index from on, and their letters
+def Heard.of(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +from: Nat, why: Nm.Trie<Why>, clean: Bool) -> Heard:
+  match ds bs:
+    case Nil{} _:
+      Heard{why, clean}
+    case Con{_, _} Nil{}:
+      Heard{why, False{}}
+    case Con{d, rest} Con{+b, more}:
+      +one = Byte.is_one(b)
+      +fits = Index.fits(from)
+      Heard.of(rest, more, 1n+from, Why.put(Bool.and(fits, Bool.not(one)), L.Def.name(d), from, b, why), Bool.and(clean, Bool.and(fits, one)))
 
-# a def that the core did not accept. bad: the byte is not a 1, and the index is one that a command can name
-def Def.why(bad: Bool, k: List<&2, Word(8n)>, j: Nat, b: Maybe<&2, Word(8n)>) -> Maybe<&2, Why>:
-  match bad b:
-    case True{} Some{b}:
-      Some{Why{j, k, b}}
-    case _ _:
-      None{}
-
-# the run after the byte b for the def of the name k, which was its next one
-def Run.put(w: Maybe<&2, Why>, k: List<&2, Word(8n)>, p: Part, rest: List<&2, Bk.Def>, from: Nat, why: Nm.Trie<Why>, clean: Bool) -> Run:
-  match w:
-    case None{}:
-      Run{p, rest, 1n+from, why, clean}
-    case Some{w}:
-      Run{p, rest, 1n+from, Nm.Trie.set(Why, k, Some{w}, why), clean}
-
-def Run.next(+b: Maybe<&2, Word(8n)>, +k: List<&2, Word(8n)>, p: Part, rest: List<&2, Bk.Def>, +from: Nat, why: Nm.Trie<Why>, clean: Bool) -> Run:
-  +one = Byte.is_one(b)
-  +fits = Index.fits(from)
-  Run.put(Def.why(Bool.and(fits, Bool.not(one)), k, from, b), k, p, rest, from, why, Bool.and(clean, Bool.and(fits, one)))
+def Core.heard(+ds: List<&2, Bk.Def>) -> Heard:
+  Heard.of(ds, Core.letters(ds), 0n, Nm.Trie.empty{}, True{})
 
 # Why a part fails
 # ----------------
@@ -786,46 +802,73 @@ def Failed.of(p: Part, +ds: List<&2, Bk.Def>, i: S.Instance, names: Nm.Trie<Bool
     case Part{ks, +s}:
       Failed{Part{ks, s}, Hints.close(List.length(&2, Bk.Def, ds), ds, Passed{Hints.of_part(s, ds, i, names, why), True{}})}
 
-# the world after the run of the part
-def Tried.put(clean: Bool, +p: Part, why: Nm.Trie<Why>, t: Tried, +i: S.Instance, names: Nm.Trie<Bool>) -> Tried:
-  match clean t:
-    case True{} Tried{world, parts, fails, runs}:
-      Tried{world, Con{p, parts}, fails, runs}
-    case False{} Tried{+world, parts, fails, runs}:
-      Tried{world, parts, Con{Failed.of(p, Part.book(p, i, world), i, names, why), fails}, runs}
+# Work
+# ----
 
-def Work.then(r: Run, core: C.Core, t: Tried, +i: S.Instance, +names: Nm.Trie<Bool>, qs: List<&2, S.Question>) -> Work:
-  match r:
-    case Run{p, Nil{}, _, why, clean}:
-      Work.of(Tried.put(clean, p, why, t, i, names), i, names, qs)
-    case Run{p, Con{d, rest}, from, why, clean}:
-      Work.run{t, Run{p, Con{d, rest}, from, why, clean}, core}
+# what is done in a world: nothing is wanted, or a run is paid
+type Work is Data:
+  Work.idle{t: Tried}
+  Work.run{t: Tried, r: Run}
 
-def Work.said(x: C.Reply, r: Maybe<&2, Word(8n)> -> Run, t: Tried, i: S.Instance, names: Nm.Trie<Bool>, qs: List<&2, S.Question>) -> Work:
+def Work.taken(x: Taken, world: List<&2, Bk.Term>, parts: List<&2, Part>, fails: List<&2, Failed>) -> Work:
   match x:
-    case C.Reply{bs, core}:
-      Work.then(r(L.Bytes.at(bs, 12n)), core, t, i, names, qs)
+    case Taken{r, runs}:
+      Work.run{Tried{world, parts, fails, runs}, r}
 
-# one more letter of the core
-def Work.step(r: Run, core: C.Core, t: Tried, i: S.Instance, names: Nm.Trie<Bool>, qs: List<&2, S.Question>) -> Work:
+def Work.want(w: Want, i: S.Instance, +world: List<&2, Bk.Term>, parts: List<&2, Part>, fails: List<&2, Failed>, runs: List<&2, Run>) -> Work:
+  match w:
+    case Want{None{}, _}:
+      Work.idle{Tried{world, parts, fails, runs}}
+    case Want{Some{k}, s}:
+      Work.taken(Runs.take(runs, k, Run.new(s, i, world)), world, parts, fails)
+
+def Work.of(t: Tried, i: S.Instance, names: Nm.Trie<Bool>, qs: List<&2, S.Question>) -> Work:
+  match t:
+    case Tried{world, +parts, +fails, runs}:
+      Work.want(Want.of(qs, names, parts, fails), i, world, parts, fails, runs)
+
+# the world after what the core said of the part, which has the defs ds
+def Tried.heard(x: Heard, p: Part, ds: List<&2, Bk.Def>, i: S.Instance, names: Nm.Trie<Bool>, t: Tried) -> Tried:
+  match x t:
+    case Heard{_, True{}} Tried{world, parts, fails, runs}:
+      Tried{world, Con{p, parts}, fails, runs}
+    case Heard{why, False{}} Tried{world, parts, fails, runs}:
+      Tried{world, parts, Con{Failed.of(p, ds, i, names, why), fails}, runs}
+
+def Tried.world(t: Tried) -> List<&2, Bk.Term>:
+  match t:
+    case Tried{world, _, _, _}:
+      world
+
+def Tried.run(+p: Part, +t: Tried, +i: S.Instance, names: Nm.Trie<Bool>) -> Tried:
+  +ds = Part.book(p, i, Tried.world(t))
+  Tried.heard(Core.heard(ds), p, ds, i, names, t)
+
+# one more unit is paid. The last one starts the core
+def Work.pay(r: Run, t: Tried, +i: S.Instance, +names: Nm.Trie<Bool>, qs: List<&2, S.Question>) -> Work:
   match r:
-    case Run{p, Nil{}, from, why, clean}:
-      Work.then(Run{p, Nil{}, from, why, clean}, core, t, i, names, qs)
-    case Run{p, Con{d, rest}, +from, why, clean}:
-      Work.said(C.Core.run(L.Command.ask(U32.from_nat(from), 1), core), b => Run.next(b, L.Def.name(d), p, rest, from, why, clean), t, i, names, qs)
+    case Run{p, 1n+(1n+left)}:
+      Work.run{t, Run{p, 1n+left}}
+    case Run{p, _}:
+      Work.of(Tried.run(p, t, i, names), i, names, qs)
+
+def Tried.wait(t: Tried, r: Run) -> Tried:
+  match t:
+    case Tried{world, parts, fails, runs}:
+      Tried{world, parts, fails, Con{r, runs}}
 
 type Worked is Data:
   Worked{n: Nat, t: Tried}
 
-# at most n letters, and how many are left. The run that is not at its end waits
+# at most n units, and how many are left. The run that is not paid whole waits
 def Work.go(n: Nat, w: Work, +i: S.Instance, +names: Nm.Trie<Bool>, +qs: List<&2, S.Question>) -> Worked:
   match n w:
     case n Work.idle{t}:
       Worked{n, t}
-    case 0n Work.run{Tried{world, parts, fails, runs}, r, _}:
-      Worked{0n, Tried{world, parts, fails, Con{r, runs}}}
-    case 1n+m Work.run{t, r, core}:
-      Work.go(m, Work.step(r, core, t, i, names, qs), i, names, qs)
+    case 0n Work.run{t, r}:
+      Worked{0n, Tried.wait(t, r)}
+    case 1n+m Work.run{t, r}:
+      Work.go(m, Work.pay(r, t, i, names, qs), i, names, qs)
 
 def Work.all(n: Nat, t: Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +qs: List<&2, S.Question>) -> Worked:
   match n:
