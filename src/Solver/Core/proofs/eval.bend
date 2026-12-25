@@ -45,7 +45,7 @@ def type_of(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -k: U32, -r: E.Got, v: Es.Viewed<
       match d:
         case St.DefOk.none{ex}:
           Typing{m2, 0, Es.Rule(x), (%Equal.cong(S.Def, U32, y => Es.Part(False{}, o, y), x, S.Def{0, 0, 0, 0}, ex) : {r == E.Got{St.st(m2), _, Es.Rule(x)} : E.Got}; e), ok, la, TypeOf.none{{==}}}
-        case St.DefOk.some{i, t, b, f, ex, j, T, v, o2, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
+        case St.DefOk.some{i, t, b, f, ex, j, T, v, o2, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
           Typing{m2, t, Es.Rule(x), (%Equal.cong(S.Def, U32, y => Es.Part(False{}, o, y), x, S.Def{i, t, b, f}, ex) : {r == E.Got{St.st(m2), _, Es.Rule(x)} : E.Got}; e), ok, la, TypeOf.some{T, v, o2, gb, pt, ct}}
 
 def def_type(

@@ -16,6 +16,7 @@ import ./meaning.bend as Mg
 import ./known_terms.bend as K
 import ./state.bend as St
 import ./store.bend as Sl
+import ./subst.bend as Su
 
 # What the evaluator asks of the state
 # ====================================
@@ -139,17 +140,22 @@ def same_all(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -a: Ar.Tree<
     case Ar.All.node{+xs, +ys, l, r, ea}:
       Ar.All.node{xs, ys, same_all(c, w, g, m, m2, xs, e, l), same_all(c, w, g, m, m2, ys, e, r), ea}
 
+# no entry in a table of weak heads, as while the book is read
+def None(-a: Ar.Tree<S.Weak>) -> Data:
+  Ar.All<S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, a>
+
 def touch_based(
   -c: St.Ctx, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -weak2: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32,
   -book: Ar.Tree<S.Head>, -bm: U32, -defs: Ar.Tree<S.Def>, -same: Ar.Tree<S.Same>, -seen: Ar.Tree<U32>, -log: Ar.Tree<U32>, -logged: U32, -turn: U32, -mark: U32, -open: Bool,
   -seen2: Ar.Tree<U32>, -log2: Ar.Tree<U32>, -logged2: U32,
-  p: St.Based<c, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}>
+  p: St.Based<c, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}>,
+  z: {St.Ctx.checks(c) == False{} : Bool} -> None(weak) -> None(weak2)
 ) -> St.Based<c, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, open}}>:
   match p:
-    case St.Based.read{e}:
-      St.Based.read{e}
-    case St.Based.check{e, em, rk, hb, dn, fd, fn, ln, de}:
-      St.Based.check{e, em, rk, hb, dn, fd, fn, ln, de}
+    case St.Based.read{+e, fr, eg, zw, zs, zb}:
+      St.Based.read{e, fr, eg, z(e, zw), zs, zb}
+    case St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}:
+      St.Based.check{e, fr, em, rk, hb, dn, fd, fn, ln, de}
 
 def touch_world(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -m2: St.M, eg: {St.M.g(m) == St.M.g(m2) : U32}, el: {St.M.left(m) == St.M.left(m2) : U32},
@@ -172,13 +178,14 @@ def touch(
   -book: Ar.Tree<S.Head>, -bm: U32, -defs: Ar.Tree<S.Def>, -same: Ar.Tree<S.Same>, -seen: Ar.Tree<U32>, -log: Ar.Tree<U32>, -logged: U32, -turn: U32, -mark: U32, -open: Bool,
   -seen2: Ar.Tree<U32>, -log2: Ar.Tree<U32>, -logged2: U32,
   ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}>,
-  ws2: Ar.All<S.Weak, h => St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, open}}, h>, weak2>
+  ws2: Ar.All<S.Weak, h => St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, open}}, h>, weak2>,
+  z: {St.Ctx.checks(c) == False{} : Bool} -> None(weak) -> None(weak2)
 ) -> St.Ok<c, w, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, open}}>:
   match ok:
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
       St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws2, nw,
         touch_small(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, open}}, {==}, {==}, gb), mk,
-        touch_based(c, rows, heads, mask, weak, weak2, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, open, seen2, log2, logged2, ml),
+        touch_based(c, rows, heads, mask, weak, weak2, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, open, seen2, log2, logged2, ml, z),
         touch_world(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, open}}, {==}, {==}, book, bm, defs, same, seen, log, logged, turn, mark, open, seen2, log2, logged2, wk)}
 
 def ok_weak(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Ar.All<S.Weak, h => St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, St.M.g(m), m, h>, St.M.weak(m)>:
@@ -257,7 +264,7 @@ def weak_get(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -T
           P.at_all(S.Weak, h => St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, x}, h>, weak, i, ok_weak(c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, ok)))}
 
 def weak_keep(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +r: U32, +T: Bk.Term, +R: Bk.Term, pt: St.Is(c, w, t, T), pr: St.Is(c, w, r, R), tr: Sl.Tight(R),
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), +t: U32, +r: U32, +T: Bk.Term, +R: Bk.Term, pt: St.Is(c, w, t, T), pr: St.Is(c, w, r, R), tr: Sl.Tight(R),
   q: St.May<m, MF.Run<St.Ctx.ds(c), T, R>>
 ) -> Kept<c, w, m, E.Weak.keep(St.st(m), t, r)>:
   match m:
@@ -272,7 +279,8 @@ def weak_keep(
             touch(c, w, rows, heads, mask, weak, weak2, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, open, seen, log, logged, ok,
               P.with_all(S.Weak, h => St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, h>, weak, i, S.Weak{g, t, r},
                 weak_all(c, w, g, m1, m2, weak, {==}, ok_weak(c, w, m1, ok)),
-                St.WeakOk.now{t, r, {==}, T, R, pt, pr, may_same(m1, m2, MF.Run<St.Ctx.ds(c), T, R>, {==}, q), tr})),
+                St.WeakOk.now{t, r, {==}, T, R, pt, pr, may_same(m1, m2, MF.Run<St.Ctx.ds(c), T, R>, {==}, q), tr}),
+              e => zw => Kt.ft(None(weak2), Equal.trans(Bool, True{}, St.Ctx.checks(c), False{}, Equal.sym(Bool, St.Ctx.checks(c), True{}, hc), e))),
             {==}, {==}, {==}}
 
 # Defs
@@ -379,7 +387,7 @@ def log_if(
          %Equal.sym(Array<U32>, Array.set(U32, Ar.arr(U32, log), logged, k), Ar.arr(U32, log2), P.set_is(U32, log, logged, k)) : {S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), Ar.arr(U32, seen2), _, logged2, turn, mark, open} == St.wo(St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, open}) : S.World};
          {==}),
         touch(c, w, rows, heads, mask, weak, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, open, seen2, log2, logged2, ok,
-          weak_all(c, w, g, m1, m2, weak, {==}, ok_weak(c, w, m1, ok))),
+          weak_all(c, w, g, m1, m2, weak, {==}, ok_weak(c, w, m1, ok)), e => zw => zw),
         {==}, {==}}
 
 # What a def gives
