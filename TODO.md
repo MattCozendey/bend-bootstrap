@@ -150,7 +150,6 @@ server takes one command at a time. The rest of the solver and the server rest o
 6. **The type of a node,** for the front end, is a column beside the terms. It needs no law: the solver checks what the front end writes.
 7. **A tactic** gets the store, a goal and fuel, and proposes a world, a counterexample, or nothing. Only the proven checker makes a proposal count. Each feature of the synth is a tactic, and the body that it finds is the witness of `found`.
 8. **An edit** puts a def at a place, or removes one. Today's edit cannot remove a def, and puts a new one last, where a def before it cannot call it live. A book has an index of its defs by place, so that an edit does not walk the book.
-9. **The store is an array with one owner.** All of `src` imports Base today, but only one file of ours uses its `Array` (`src/Solver/Store/array.bend`), and only that file changes when `std://` replaces Base. An array of rows is a tree until item 1 of the queue is done: about 25 times more memory for each new term (estimate), so do not judge speed before that.
 
 **Measured on this repository's own kernel book** (105 MB of text, 20,838 defs): 19.3 million terms, 2.0 million different ones; without labels and tuples, which are mostly literals, 6.4 and 1.9 million. That is about 32 MB of terms and 16 MB for the finder. Two versions of the book had 99.2% of their defs equal.
 
