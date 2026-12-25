@@ -425,6 +425,132 @@ def Lit.size(v: Cd.Val) -> Nat:
     case _:
       1n
 
+# v, when it has no cell
+def Val.flat(v: Fl.Val) -> Maybe<&2, Fl.Val>:
+  match v:
+    case Fl.Val.nat{n}:
+      Some{Fl.Val.nat{n}}
+    case Fl.Val.u32{x}:
+      Some{Fl.Val.u32{x}}
+    case Fl.Val.word{n, w}:
+      Some{Fl.Val.word{n, w}}
+    case Fl.Val.ctor{k, Fl.Val.nil{}}:
+      Some{Fl.Val.ctor{k, Fl.Val.nil{}}}
+    case _:
+      None{}
+
+# Small bodies
+# ------------
+
+def Left.if(hit: Bool, n: Nat) -> Nat:
+  match hit:
+    case True{}:
+      0n
+    case False{}:
+      n
+
+def Fields.con(v: Maybe<&2, Fl.Val>, rest: Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
+  match v rest:
+    case Some{x} Some{xs}:
+      Some{Fl.Val.con{x, xs}}
+    case _ _:
+      None{}
+
+def Fields.end(ok: Bool) -> Maybe<&2, Fl.Val>:
+  match ok:
+    case True{}:
+      Some{Fl.Val.nil{}}
+    case False{}:
+      None{}
+
+# the value of the term t, when it is Data without a cell. in: t is the rest of
+# a constructor, whose fields this gives as a list
+def Term.const(t: Bk.Term, in: Bool) -> Maybe<&2, Fl.Val>:
+  match t in:
+    case Bk.Term.Lab{k} True{}:
+      Fields.end(Sd.Name.is_eq(k, Pg.Program.name.unit()))
+    case Bk.Term.Lab{k} False{}:
+      Some{Fl.Val.lab{k}}
+    case Bk.Term.Tup{Bk.Quan.Q1{}, a, b} True{}:
+      Fields.con(Term.const(a, False{}), Term.const(b, True{}))
+    case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, b} False{}:
+      Maybe.bind(&2, Fl.Val, Fl.Val, Term.const(b, True{}), vs => Val.flat(Fl.Val.pack(k, vs)))
+    case _ _:
+      None{}
+
+# n less 1 for the constant v; else r
+def Lits.if(v: Maybe<&2, Fl.Val>, n: Nat, r: Unit -> Nat) -> Nat:
+  match v:
+    case Some{_}:
+      n
+    case None{}:
+      r(Unit{})
+
+# n less the size of the term t, which must not name the def k; 0 when it does
+def Term.left(t: Bk.Term, +k: List<&2, Word(8n)>, n: Nat) -> Nat:
+  match t n:
+    case _ 0n:
+      0n
+    case Bk.Term.Ref{j} 1n+p:
+      Left.if(Sd.Name.is_eq(j, k), p)
+    case Bk.Term.Ann{x, _} n0:
+      Term.left(x, k, n0)
+    case Bk.Term.Let{_, v, f} 1n+p:
+      Term.left(v, k, Term.left(f, k, p))
+    case Bk.Term.Min{a, b} 1n+p:
+      Term.left(a, k, Term.left(b, k, p))
+    case Bk.Term.Lam{_, f} 1n+p:
+      Term.left(f, k, p)
+    case Bk.Term.App{_, f, x} 1n+p:
+      Term.left(f, k, Term.left(x, k, p))
+    case Bk.Term.Tup{+q, +a, +b} 1n+(+p):
+      Lits.if(Term.const(Bk.Term.Tup{q, a, b}, False{}), p, u => Term.left(a, k, Term.left(b, k, p)))
+    case Bk.Term.Prj{h} 1n+p:
+      Term.left(h, k, p)
+    case Bk.Term.Mat{_, h, m} 1n+p:
+      Term.left(h, k, Term.left(m, k, p))
+    case Bk.Term.Rwt{e, _, f} 1n+p:
+      Term.left(e, k, Term.left(f, k, p))
+    case _ 1n+p:
+      p
+
+# the same for a constant of the naive code
+def Lit.const(v: Cd.Val, in: Bool) -> Maybe<&2, Fl.Val>:
+  match v in:
+    case Cd.Val.lab{k} True{}:
+      Fields.end(Sd.Name.is_eq(k, Pg.Program.name.unit()))
+    case Cd.Val.lab{k} False{}:
+      Some{Fl.Val.lab{k}}
+    case Cd.Val.tup{Bk.Quan.Q1{}, a, b} True{}:
+      Fields.con(Lit.const(a, False{}), Lit.const(b, True{}))
+    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+k}, b} False{}:
+      Maybe.bind(&2, Fl.Val, Fl.Val, Lit.const(b, True{}), vs => Val.flat(Fl.Val.pack(k, vs)))
+    case _ _:
+      None{}
+
+def Lit.number.if(s: Nt.Special, v: Unit -> Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
+  match s:
+    case Nt.Special.none{}:
+      None{}
+    case _:
+      v(Unit{})
+
+# the number that the constant v is, when it is one
+def Lit.number(+v: Cd.Val) -> Maybe<&2, Fl.Val>:
+  match v:
+    case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
+      Lit.number.if(Nt.Special.of(k), u => Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}))
+    case _:
+      None{}
+
+# how much code the constant v is, which is the number n if it is one
+def Lit.cost(n: Maybe<&2, Fl.Val>, v: Cd.Val) -> Nat:
+  match n:
+    case Some{_}:
+      1n
+    case None{}:
+      Lit.size(v)
+
 # how many instructions c has
 def Code.size(c: Cd.Code) -> Nat:
   match c:
@@ -459,8 +585,8 @@ def Code.size(c: Cd.Code) -> Nat:
     # the arguments that come next are known in most cases
     case Cd.Code.more{_, h, _}:
       Code.size(h)
-    case Cd.Code.lit{v}:
-      Lit.size(v)
+    case Cd.Code.lit{+v}:
+      Lit.cost(Lit.number(v), v)
     case Cd.Code.stuck{}:
       0n
     case _:
@@ -474,61 +600,12 @@ def Def.size(d: Cd.Def) -> Nat:
       Code.size(c)
 
 
-# v, when it has no cell
-def Val.flat(v: Fl.Val) -> Maybe<&2, Fl.Val>:
-  match v:
-    case Fl.Val.nat{n}:
-      Some{Fl.Val.nat{n}}
-    case Fl.Val.u32{x}:
-      Some{Fl.Val.u32{x}}
-    case Fl.Val.word{n, w}:
-      Some{Fl.Val.word{n, w}}
-    case Fl.Val.ctor{k, Fl.Val.nil{}}:
-      Some{Fl.Val.ctor{k, Fl.Val.nil{}}}
-    case _:
-      None{}
-
-# Small bodies
-# ------------
-
-# at most how much code goes in place of a call
+# at most how much code goes in place of a call, and how large its term is
 def Body.limit() -> Nat:
-  U32.to_nat(40)
+  U32.to_nat(80)
 
-def Left.if(hit: Bool, n: Nat) -> Nat:
-  match hit:
-    case True{}:
-      0n
-    case False{}:
-      n
-
-# n less the size of the term t, which must not name the def k; 0 when it does
-def Term.left(t: Bk.Term, +k: List<&2, Word(8n)>, n: Nat) -> Nat:
-  match t n:
-    case _ 0n:
-      0n
-    case Bk.Term.Ref{j} 1n+p:
-      Left.if(Sd.Name.is_eq(j, k), p)
-    case Bk.Term.Ann{x, _} n0:
-      Term.left(x, k, n0)
-    case Bk.Term.Let{_, v, f} 1n+p:
-      Term.left(v, k, Term.left(f, k, p))
-    case Bk.Term.Min{a, b} 1n+p:
-      Term.left(a, k, Term.left(b, k, p))
-    case Bk.Term.Lam{_, f} 1n+p:
-      Term.left(f, k, p)
-    case Bk.Term.App{_, f, x} 1n+p:
-      Term.left(f, k, Term.left(x, k, p))
-    case Bk.Term.Tup{_, a, b} 1n+p:
-      Term.left(a, k, Term.left(b, k, p))
-    case Bk.Term.Prj{h} 1n+p:
-      Term.left(h, k, p)
-    case Bk.Term.Mat{_, h, m} 1n+p:
-      Term.left(h, k, Term.left(m, k, p))
-    case Bk.Term.Rwt{e, _, f} 1n+p:
-      Term.left(e, k, Term.left(f, k, p))
-    case _ 1n+p:
-      p
+def Term.limit() -> Nat:
+  U32.to_nat(200)
 
 def Body.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
   match ok:
@@ -540,64 +617,6 @@ def Body.fit(ok: Bool, z: Nat, d: Cd.Def) -> Maybe<&2, Body>:
 def Body.of(+d: Cd.Def) -> Maybe<&2, Body>:
   +z = Def.size(d)
   Body.fit(Nat.is_le(z, Body.limit()), z, d)
-
-def Fields.con(v: Maybe<&2, Fl.Val>, rest: Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
-  match v rest:
-    case Some{x} Some{xs}:
-      Some{Fl.Val.con{x, xs}}
-    case _ _:
-      None{}
-
-def Fields.end(ok: Bool) -> Maybe<&2, Fl.Val>:
-  match ok:
-    case True{}:
-      Some{Fl.Val.nil{}}
-    case False{}:
-      None{}
-
-# the value of the term t, when it is Data without a cell. in: t is the rest of
-# a constructor, whose fields this gives as a list
-def Term.const(t: Bk.Term, in: Bool) -> Maybe<&2, Fl.Val>:
-  match t in:
-    case Bk.Term.Lab{k} True{}:
-      Fields.end(Sd.Name.is_eq(k, Pg.Program.name.unit()))
-    case Bk.Term.Lab{k} False{}:
-      Some{Fl.Val.lab{k}}
-    case Bk.Term.Tup{Bk.Quan.Q1{}, a, b} True{}:
-      Fields.con(Term.const(a, False{}), Term.const(b, True{}))
-    case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, b} False{}:
-      Maybe.bind(&2, Fl.Val, Fl.Val, Term.const(b, True{}), vs => Val.flat(Fl.Val.pack(k, vs)))
-    case _ _:
-      None{}
-
-# the same for a constant of the naive code
-def Lit.const(v: Cd.Val, in: Bool) -> Maybe<&2, Fl.Val>:
-  match v in:
-    case Cd.Val.lab{k} True{}:
-      Fields.end(Sd.Name.is_eq(k, Pg.Program.name.unit()))
-    case Cd.Val.lab{k} False{}:
-      Some{Fl.Val.lab{k}}
-    case Cd.Val.tup{Bk.Quan.Q1{}, a, b} True{}:
-      Fields.con(Lit.const(a, False{}), Lit.const(b, True{}))
-    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+k}, b} False{}:
-      Maybe.bind(&2, Fl.Val, Fl.Val, Lit.const(b, True{}), vs => Val.flat(Fl.Val.pack(k, vs)))
-    case _ _:
-      None{}
-
-def Lit.number.if(s: Nt.Special, v: Unit -> Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
-  match s:
-    case Nt.Special.none{}:
-      None{}
-    case _:
-      v(Unit{})
-
-# the number that the constant v is, when it is one
-def Lit.number(+v: Cd.Val) -> Maybe<&2, Fl.Val>:
-  match v:
-    case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
-      Lit.number.if(Nt.Special.of(k), u => Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}))
-    case _:
-      None{}
 
 def Body.const(v: Maybe<&2, Fl.Val>, rest: Unit -> Maybe<&2, Body>) -> Maybe<&2, Body>:
   match v:
@@ -617,7 +636,7 @@ def Body.if(ok: Bool, d: Unit -> Cd.Def) -> Maybe<&2, Body>:
 def Def.body(+d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&2, Body>:
   match d:
     case Bk.Def{+k, t, +v, o}:
-      Body.const(Term.const(v, False{}), u => Body.if(Nat.is_lt(0n, Term.left(v, k, U32.to_nat(80))), z => code(Bk.Def{k, t, v, o})))
+      Body.const(Term.const(v, False{}), u => Body.if(Nat.is_lt(0n, Term.left(v, k, Term.limit())), z => code(Bk.Def{k, t, v, o})))
 
 # Results
 # -------

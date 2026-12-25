@@ -642,7 +642,7 @@ def const.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: 
     case Df.Found.def{+v, bv, _, e}:
       +j = Df.info(ds, k, v)
       +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, e), h)) : {j == i : Fc.Info}}
-      const.of(ds, k, v, x, kf, bv, body.val(Fc.Term.const(v, False{}), Nat.is_lt(0n, Fc.Term.left(v, k, U32.to_nat(80))), Df.code(ds, k, v), x,
+      const.of(ds, k, v, x, kf, bv, body.val(Fc.Term.const(v, False{}), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit())), Df.code(ds, k, v), x,
         (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body.val{x}} : Maybe<&2, Fc.Body>})))
 
 # FACT 1b: the constants

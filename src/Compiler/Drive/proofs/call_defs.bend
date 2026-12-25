@@ -144,7 +144,7 @@ def info.code.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h:
       +j = info(ds, k, v)
       +ij = {info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, e), h)) : {j == i : Fc.Info}}
       Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), Some{code(ds, k, v)}, Some{d}, g,
-        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.code(Fc.Term.const(v, False{}), Nat.is_lt(0n, Fc.Term.left(v, k, U32.to_nat(80))), code(ds, k, v), z, d,
+        Equal.cong(Cd.Def, Maybe<&2, Cd.Def>, c => Some{c}, code(ds, k, v), d, body.code(Fc.Term.const(v, False{}), Nat.is_lt(0n, Fc.Term.left(v, k, Fc.Term.limit())), code(ds, k, v), z, d,
           (%Equal.sym(Fc.Info, j, i, ij) : {Is.Info.body(_) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}; b : {Is.Info.body(j) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}))))
 
 # LAW: a def that can go in place of its calls is the one that K has

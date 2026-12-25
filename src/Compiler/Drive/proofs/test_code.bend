@@ -15,6 +15,7 @@ import ./test_spot.bend as Pl
 import ./test_known.bend as Kn
 import ./test_case.bend as Tc
 import ./test_mat.bend as Tm
+import ./sel_code.bend as Sl
 
 # few: Flow can count the fields of the constructor k
 def case.few(few: Bool, +s: Dr.Sym, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +v: Cd.Val, +hs: R.Is(D.Sym.den(R.Cx.defs(x), r, s), v), +k: List<&2, Word(8n)>, +l: Nat, +ef: {Nat.is_lt(l, 16n) == few : Bool}, +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
@@ -25,10 +26,21 @@ def case.few(few: Bool, +s: Dr.Sym, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List
     case False{}:
       Unit{}
 
-def code.case(+x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +k: List<&2, Word(8n)>, +l: Nat, +h1: Cd.Code, +m1: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
+def or.ok(m: Maybe<&2, Dr.Act>, -other: Unit -> Dr.Act, -x: R.Cx, -env: Fl.Val, h: A.Maybe.right(m, x, env), g: R.Act.is(other(Unit{}), x, env)) -> R.Act.is(Dr.Act.or(m, other), x, env):
+  match m:
+    case Some{_}:
+      h
+    case None{}:
+      g
+
+def code.case(+x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +a: Cd.Atom, +k: List<&2, Word(8n)>, +l: Nat, +h1: Cd.Code, +m1: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.case{a, k, l, h1, m1}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.case{a, k, l, h1, m1}, e, fs, t, o, cx, x, env):
   Sp.one.use(Cd.Code.case{a, k, l, h1, m1}, a, xs => gs => v => Cd.Step.case(v, k, l, h1, m1, xs, gs), e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.case{a, k, l, h1, m1}, e, fs, t, o, cx, x, env), h, Sp.fine.next(x, n, hn), xs => gs => {==},
-    xs => gs => v => p => b => k0 => d => s => kk => case.few(Nat.is_lt(l, 16n), Dr.Atom.sym(e, a), Cd.Code.case{a, k, l, h1, m1}, e, fs, t, o, x, env, r, n, xs, gs, (h, (p, b)), v, s, k, l, {==}, h1, m1, kk))
+    xs => gs => v => p => b => k0 => d => s => kk =>
+      or.ok(Dr.St.select(Dr.Tab.look(t, Dr.Atom.sym(e, a)), cx, Sp.at(Cd.Code.case{a, k, l, h1, m1}, e, fs, t, o), Cd.Code.case{a, k, l, h1, m1}, e), u => Dr.St.case(Nat.is_lt(l, 16n), Sp.at(Cd.Code.case{a, k, l, h1, m1}, e, fs, t, o), Dr.Atom.sym(e, a), k, l, h1, m1, e), x, env,
+        Sl.select.ok(Dr.Tab.look(t, Dr.Atom.sym(e, a)), Dr.Atom.sym(e, a), Cd.Code.case{a, k, l, h1, m1}, e, fs, t, o, x, env, r, n, xs, gs, (h, (p, b)), cx, hc, v,
+          T.look.ok(t, x, env, r, Pl.Spot.tab(Cd.Code.case{a, k, l, h1, m1}, e, fs, t, o, x, env, r, n, xs, gs, (h, (p, b))), Dr.Atom.sym(e, a), v, s), k0),
+        case.few(Nat.is_lt(l, 16n), Dr.Atom.sym(e, a), Cd.Code.case{a, k, l, h1, m1}, e, fs, t, o, x, env, r, n, xs, gs, (h, (p, b)), v, s, k, l, {==}, h1, m1, kk)))
 
 def code.mat(+x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Code, +m1: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.mat{a, k, h1, m1}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.mat{a, k, h1, m1}, e, fs, t, o, cx, x, env):
@@ -39,7 +51,7 @@ def code.mat(+x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd
 def A.code.tests(x, cx, hc, c, ic, e, fs, t, o, env, r, n, h, hn, hm):
   match c:
     case Cd.Code.case{+a, +k, +l, +h1, +m1}:
-      code.case(x, cx, a, k, l, h1, m1, e, fs, t, o, env, r, n, h, hn)
+      code.case(x, cx, hc, a, k, l, h1, m1, e, fs, t, o, env, r, n, h, hn)
     case Cd.Code.mat{+a, +k, +h1, +m1}:
       code.mat(x, cx, a, k, h1, m1, e, fs, t, o, env, r, n, h, hn)
     case Cd.Code.ret{+a}:
