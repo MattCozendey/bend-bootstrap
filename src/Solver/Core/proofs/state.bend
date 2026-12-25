@@ -396,7 +396,8 @@ type Later<-w: Mg.Rows, -m: M, -w2: Mg.Rows, -m2: M> is Data:
     x: Mg.Ext<w, w2>,
     dd: Kept<U32.is_zero(M.left(m)), U32.is_zero(M.left(m2))>,
     em: {World.mark(M.w(m2)) == World.mark(M.w(m)) : U32},
-    eo: {World.open(M.w(m2)) == World.open(M.w(m)) : Bool}}
+    eo: {World.open(M.w(m2)) == World.open(M.w(m)) : Bool},
+    ed: {World.defs(M.w(m2)) == World.defs(M.w(m)) : Ar.Tree<S.Def>}}
 
 # a function gives the state and the number r: from the state m, the number stands for a term T of which P holds,
 # and Q too while there are steps

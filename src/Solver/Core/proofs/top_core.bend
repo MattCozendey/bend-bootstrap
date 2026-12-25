@@ -126,7 +126,7 @@ def one_marked(
         byte_if(U32.is_zero(St.M.left(m)), m, b, I.Told<x, self>, {==}, q)}
 
 # the check of one def, in the core
-def one(-x: St.Ctx, -c: C.Core, k: Checking<x, c>, +i: U32) -> One<x, C.Core.one(c, i), Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>:
+def one(+x: St.Ctx, -c: C.Core, k: Checking<x, c>, +i: U32) -> One<x, C.Core.one(c, i), Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>:
   match k:
     case Checking{w, +m, +us, +order, +n, +count, +bad, +room, +known, +steps, +most, +reads, e, I.Fixed{+hc, +hn, +ba}, +ok, fu, +ec, nb, +er}:
       +j = U32.sub(U32.sub(count, 1), i)

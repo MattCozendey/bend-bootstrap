@@ -47,19 +47,20 @@ def kept_zero(-a: Bool, -b: Bool, h: St.Kept<a, b>, z: {a == True{} : Bool}) -> 
       Equal.trans(Bool, b, a, True{}, e, z)
 
 def refl(-w: Mg.Rows, -m: St.M) -> St.Later<w, m, w, m>:
-  St.Later{Mg.Ext.same{{==}}, St.Kept.same{{==}}, {==}, {==}}
+  St.Later{Mg.Ext.same{{==}}, St.Kept.same{{==}}, {==}, {==}, {==}}
 
 def trans(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -w3: Mg.Rows, -m3: St.M, a: St.Later<w, m, w2, m2>, b: St.Later<w2, m2, w3, m3>) -> St.Later<w, m, w3, m3>:
   match a b:
-    case St.Later{x, dd, em, eo} St.Later{x2, dd2, em2, eo2}:
+    case St.Later{x, dd, em, eo, ed} St.Later{x2, dd2, em2, eo2, ed2}:
       St.Later{
         Kp.ext_trans(w, w2, w3, x, x2), kept_two(U32.is_zero(St.M.left(m)), U32.is_zero(St.M.left(m2)), U32.is_zero(St.M.left(m3)), dd, dd2),
         Equal.trans(U32, St.World.mark(St.M.w(m3)), St.World.mark(St.M.w(m2)), St.World.mark(St.M.w(m)), em2, em),
-        Equal.trans(Bool, St.World.open(St.M.w(m3)), St.World.open(St.M.w(m2)), St.World.open(St.M.w(m)), eo2, eo)}
+        Equal.trans(Bool, St.World.open(St.M.w(m3)), St.World.open(St.M.w(m2)), St.World.open(St.M.w(m)), eo2, eo),
+        Equal.trans(Ar.Tree<S.Def>, St.World.defs(St.M.w(m3)), St.World.defs(St.M.w(m2)), St.World.defs(St.M.w(m)), ed2, ed)}
 
 def may(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -P: Data, a: St.Later<w, m, w2, m2>, p: St.May<m, P>) -> St.May<m2, P>:
   match a p:
-    case St.Later{x, dd, em, eo} St.May.dead{e}:
+    case St.Later{x, dd, em, eo, ed} St.May.dead{e}:
       St.May.dead{kept_zero(U32.is_zero(St.M.left(m)), U32.is_zero(St.M.left(m2)), dd, e)}
     case _ St.May.yes{q}:
       St.May.yes{q}
@@ -87,7 +88,7 @@ def halts(-c: St.Ctx, -w: Mg.Rows, m: St.M, ok: St.Ok<c, w, m>) -> Halts<c, w, m
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +v}:
       Halts{
         St.M{rows, heads, mask, weak, n, g, new, 0, v}, {==}, Gr.fewer(c, w, rows, heads, mask, weak, n, g, new, left, v, ok, 0, zero_le(U32.to_nat(left)), no_steps(U32.is_zero(left))),
-        St.Later{Mg.Ext.same{{==}}, St.Kept.none{{==}}, {==}, {==}}, {==}}
+        St.Later{Mg.Ext.same{{==}}, St.Kept.none{{==}}, {==}, {==}, {==}}, {==}}
 
 # Bits
 # ----
