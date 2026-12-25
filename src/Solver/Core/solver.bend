@@ -714,6 +714,11 @@ def Tried.parts(t: Tried) -> List<&2, Part>:
     case Tried{_, _, parts, _, _}:
       parts
 
+def Tried.fails(t: Tried) -> List<&2, Failed>:
+  match t:
+    case Tried{_, _, _, fails, _}:
+      fails
+
 def Told.of(room: Bool, world: List<&2, Bk.Term>) -> Maybe<&2, List<&2, Bk.Term>>:
   match room:
     case True{}:
