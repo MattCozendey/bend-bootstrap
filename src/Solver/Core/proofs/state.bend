@@ -185,6 +185,14 @@ def Parts.ok(k: Bool, +m: U32, a: U32, +b: U32, c: U32) -> Bool:
     Bool.or(k, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c))))),
     Bool.or(Bool.not(U32.is_eq(U32.shrn(m, 27n), 24)), S.Ref.is_closed(b)))
 
+# the row of the entry e, which comes after the rows of rest. R: what holds of those
+type Row.Ok<-k: Bool, -e: Mg.Ent, -rest: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -R: Data> is Data:
+  Row.Ok{
+    i: U32, m: U32, a: U32, b: U32, c: U32, next: U32, ee: {e == Mg.Ent{i, m, a, b, c} : Mg.Ent},
+    ei: {i == U.U(1n+List.length(&2, Mg.Ent, rest)) : U32},
+    at: {P.At(S.Row, rows, i) == S.Row{m, a, b, c, next} : S.Row}, op: {Parts.ok(k, m, a, b, c) == True{} : Bool},
+    nx: Num<k, all, next>, r: R}
+
 # the rows of the store hold the entries of w, one after the other from the place 1 on; and each chain goes on
 # to a row of all
 def Rows.Ok(-k: Bool, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>) -> Data:
@@ -193,13 +201,6 @@ def Rows.Ok(-k: Bool, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>) -> Data:
       Unit
     case Con{e, +rest}:
       Row.Ok<k, e, rest, all, rows, Rows.Ok(k, rest, all, rows)>
-
-type Row.Ok<-k: Bool, -e: Mg.Ent, -rest: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -R: Data> is Data:
-  Row.Ok{
-    i: U32, m: U32, a: U32, b: U32, c: U32, next: U32, ee: {e == Mg.Ent{i, m, a, b, c} : Mg.Ent},
-    ei: {i == U.U(1n+List.length(&2, Mg.Ent, rest)) : U32},
-    at: {P.At(S.Row, rows, i) == S.Row{m, a, b, c, next} : S.Row}, op: {Parts.ok(k, m, a, b, c) == True{} : Bool},
-    nx: Num<k, all, next>, r: R}
 
 # What the tables hold. g: the stamp of now
 # -----------------------------------------
