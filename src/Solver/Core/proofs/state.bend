@@ -365,7 +365,7 @@ type Later<-w: Mg.Rows, -m: M, -w2: Mg.Rows, -m2: M> is Data:
 # and Q too while there are steps
 type Ran<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St & U32, -P: Bk.Term -> Data, -Q: Bk.Term -> Data> is Data:
   Ran{
-    w2: Mg.Rows, m2: M, t: U32, T: Bk.Term, e: {r == (st(m2), t) : S.St & U32}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>,
+    -w2: Mg.Rows, m2: M, t: U32, T: Bk.Term, e: {r == (st(m2), t) : S.St & U32}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>,
     pt: Is(c, w2, t, T), ol: Older(c, t), p: P(T), q: May<m2, Q(T)>}
 
 type If<-b: Bool, -Q: Data> is Data:
@@ -375,11 +375,11 @@ type If<-b: Bool, -Q: Data> is Data:
 # the same for an answer: when it is True, Q holds, while there are steps
 type Said<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St & Bool, -Q: Data> is Data:
   Said{
-    w2: Mg.Rows, m2: M, b: Bool, e: {r == (st(m2), b) : S.St & Bool}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>, q: If<b, May<m2, Q>>}
+    -w2: Mg.Rows, m2: M, b: Bool, e: {r == (st(m2), b) : S.St & Bool}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>, q: If<b, May<m2, Q>>}
 
 # a function that gives a state alone
 type Went<-c: Ctx, -w: Mg.Rows, -m: M, -r: S.St> is Data:
-  Went{w2: Mg.Rows, m2: M, e: {r == st(m2) : S.St}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>}
+  Went{-w2: Mg.Rows, m2: M, e: {r == st(m2) : S.St}, ok: Ok<c, w2, m2>, la: Later<w, m, w2, m2>}
 
 # Reading a row
 # -------------
