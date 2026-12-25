@@ -31,12 +31,15 @@ def Cn.regs(n: V.Cn) -> Nat:
     case V.Cn{_, _, _, _, _, g, _}:
       g
 
-def Hp.ok(hp: Em.Hp, +c: Ad.Cx) -> Data:
+def Hp.at(hp: Em.Hp, +l: Ad.Lim) -> Data:
   match hp:
     case Em.Hp.global{}:
       Unit
     case Em.Hp.local{h, _}:
-      Ad.Has(h, c)
+      {Ad.Lim.has(l, h) == True{} : Bool}
+
+def Hp.ok(hp: Em.Hp, +c: Ad.Cx) -> Data:
+  Hp.at(hp, Ad.Cx.l(c))
 
 # the first n locals are there
 def Locals(+n: Nat, l: Ad.Lim) -> Data:
@@ -240,7 +243,7 @@ def put(e: Nt.Exp, +at: Em.At, +ps: Is(), +us: Vs(), +c: Ad.Cx, +n: Nat, +h: Ok(
       +fin = Em.Test.fin(o, t, qi)
       Ad.then(Test.of(o, x, y, at, qi), qi, ps, us, Con{False{}, us}, Con{True{}, us}, c,
         test(o, x, y, at, qi, us, c, ok.tmp(at, c, n, h), put(x, at, Em.Test.mid(o, t, Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(y, at, qs), fin)), us, c, n, h, K.and.r(vo, vx, v3)), put(y, at, fin, Con{Te.Test.wide(o), us}, c, n, h, K.and.r(vo && vx, vy, v2))),
-        Ad.if(qa, qb, ps, us, c, 0n, 0n, Ad.whole.of(qa, c, put(a, at, Nil{}, Nil{}, c, n, h, K.and.r(vo && vx && vy, va, v1))), Ad.whole.of(qb, c, put(b, at, Nil{}, Nil{}, c, n, h, K.and.r(vo && vx && vy && va, vb, v)))))
+        Ad.if(qa, qb, ps, us, c, 0n, 0n, Ad.whole.of(qa, Ad.Cx.in(c), put(a, at, Nil{}, Nil{}, Ad.Cx.in(c), n, h, K.and.r(vo && vx && vy, va, v1))), Ad.whole.of(qb, Ad.Cx.in(c), put(b, at, Nil{}, Nil{}, Ad.Cx.in(c), n, h, K.and.r(vo && vx && vy && va, vb, v)))))
     case Nt.Exp.op{Nt.Op.q1{}, +x, +y}:
       op.at(Nt.Op.q1{}, x, y, at, ps, us, c, n, h, Em.Exp.put(Nt.Exp.op{Nt.Op.q1{}, x, y}, at, ps), v, put(x, at, After(Nt.Op.q1{}, y, at, ps), us, c, n, h, op.vx(Nt.Op.q1{}, x, y, n, v)), put(y, at, Em.Op.fin(Nt.Op.q1{}, Em.At.tmp(at), ps), Con{Op.Op.wide(Nt.Op.q1{}), us}, c, n, h, op.vy(Nt.Op.q1{}, x, y, n, v)), {==})
     case Nt.Exp.op{Nt.Op.succ{}, +x, +y}:
