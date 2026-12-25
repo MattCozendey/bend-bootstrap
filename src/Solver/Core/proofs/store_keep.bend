@@ -106,15 +106,6 @@ def ext_trans(-a: Mg.Rows, -b: Mg.Rows, -c: Mg.Rows, x: Mg.Ext<a, b>, y: Mg.Ext<
     case Mg.Ext.more{h, t, p, eq}:
       Mg.Ext.more{h, t, ext_trans(a, b, t, x, p), eq}
 
-def ext_len(+a: Mg.Rows, -b: Mg.Rows, x: Mg.Ext<a, b>) -> {Nat.is_le(Len(a), Len(b)) == True{} : Bool}:
-  match x:
-    case Mg.Ext.same{eq}:
-      %Equal.sym(Mg.Rows, b, a, eq) : {Nat.is_le(Len(a), Len(_)) == True{} : Bool}
-      K.le.refl(Len(a))
-    case Mg.Ext.more{h, +t, p, eq}:
-      %Equal.sym(Mg.Rows, b, Con{h, t}, eq) : {Nat.is_le(Len(a), Len(_)) == True{} : Bool}
-      K.le.succ(Len(a), Len(t), ext_len(a, t, p))
-
 def num_up(-k: Bool, -w: Mg.Rows, -w2: Mg.Rows, x: Mg.Ext<w, w2>, -i: U32, n: St.Num<k, w, i>) -> St.Num<k, w2, i>:
   match n:
     case St.Num.none{e}:

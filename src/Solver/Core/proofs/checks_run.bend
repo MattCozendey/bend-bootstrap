@@ -124,13 +124,6 @@ def marks_in(ks: Names(), +c: Names(), +h: O.In(ks, c)) -> {Y.Names.in(ks, V.Mar
     case Con{+k, +rest}:
       K.and.i(Y.Marks.has(k, V.Marks.of(c)), Y.Names.in(rest, V.Marks.of(c)), (%Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(c)), Th.Names.has(c, k), Ck.marks(c, k)) : {_ == True{} : Bool}; K.and.l(Th.Names.has(c, k), Th.Names.within(rest, c), h)), marks_in(rest, c, K.and.r(Th.Names.has(c, k), Th.Names.within(rest, c), h)))
 
-def in_cover(ks: Names(), +js: Names(), +ns: Names(), +h: O.In(ks, js)) -> {R.Cover(ks, js, ns) == True{} : Bool}:
-  match ks:
-    case Nil{}:
-      {==}
-    case Con{+k, +rest}:
-      K.and.i(R.Cover.one(k, js, ns), R.Cover(rest, js, ns), R.cover_if(Th.Names.has(ns, k), k, js, ns, {==}, y => K.and.l(Th.Names.has(js, k), Th.Names.within(rest, js), h)), in_cover(rest, js, ns, K.and.r(Th.Names.has(js, k), Th.Names.within(rest, js), h)))
-
 # The letters that the core gives
 # -------------------------------
 
@@ -221,9 +214,6 @@ def huge_at(-G: Type, m: Nat, +n: Sl.Sizes, +ds: Defs(), +r: Names(), +el: {Len(
 
 # The parts of a question that rests on no hole
 # ---------------------------------------------
-
-def I(+book: Defs(), +open: Names()) -> S.Instance:
-  S.Instance{book, open}
 
 def no_meet(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hr: O.In(Pt.C(x, ks), r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}) -> {V.Part.meets(V.Names.part(ks, x), open) == False{} : Bool}:
   %Equal.sym(V.Part, V.Names.part(ks, x), V.Part.of(Pt.C(x, ks)), Pt.part_is(x, D.Defs.fill(book, open, w), sf, ks)) : {V.Part.meets(_, open) == False{} : Bool}

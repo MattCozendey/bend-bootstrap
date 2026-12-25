@@ -134,16 +134,6 @@ def u.stuck(d0: Fl.Code, +B: Bls(), +ls: Rc.Levels(), h: Q.T(Rc.Is.stuck(d0))) -
 # The walk
 # --------
 
-def pair.l(-a: Data, -b: Data, p: K.P2(a, b)) -> a:
-  match p:
-    case Tuple{x, _}:
-      x
-
-def pair.r(-a: Data, -b: Data, p: K.P2(a, b)) -> b:
-  match p:
-    case Tuple{_, y}:
-      y
-
 def Go(+c: Fl.Code, +B: Bls()) -> Type:
   @+t: Rc.Mode -> @+d: Fl.Code -> @+ls: Rc.Levels() -> @+m: Nat -> @+ks: Rc.Seens() -> @+h: Q.T(Rc.Same.code(c, t, d, ls, m, ks)) -> @+w: Q.T(Fs.Code.jumps(c, B)) -> Out(t, d, B)
 

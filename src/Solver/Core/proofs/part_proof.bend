@@ -48,12 +48,6 @@ def asked_at(+ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +i: U32, +hn: {N.fits(32n, Lis
   +e : {U32.to_nat(i) == j : Nat} = self_at(ds, U.U(List.length(&2, Bk.Def, ds)), i, j, N.fits.le(32n, j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), Lp.good_lt(ds, j, g, ds, {==})), hn), List.length(&2, Bk.Def, ds), {==}, {==}, ps)
   Rc.Asked{U32.to_nat(i), k, T, v, o, (%Equal.sym(Nat, U32.to_nat(i), j, e) : St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), _); ps), at, hk}
 
-def asked(+ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +i: U32, -x: St.Ctx, +ex: {St.Ctx.ds(x) == ds : List<&2, Bk.Def>}, hn: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, -k: Pb.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>},
-  hk: {Th.Names.has(ks, k) == True{} : Bool}, t: I.Told<x, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>:
-  match t:
-    case I.Told{+j, ps, g}:
-      asked_at(ds, ks, i, hn, k, T, v, o, at, hk, j, (%ex : St.Placed(_, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j); ps), (%ex : I.Good<_, j>; g))
-
 type Two<-ds: List<&2, Bk.Def>, -T: Bk.Term, -v: Bk.Term> is Data:
   Two{pT: TD.TypedD<ds, Nil{}, T, Th.Term.T1()>, pv: TD.TypedD<ds, Nil{}, v, T>}
 

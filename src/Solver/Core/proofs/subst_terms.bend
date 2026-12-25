@@ -15,9 +15,6 @@ import ./store.bend as Sl
 def no(-G: Type, e: {False{} == True{} : Bool}) -> G:
   K.ff(G, e)
 
-def nope(-G: Type, +a: Nat, -b: Nat, e: {a == b : Nat}, h: {Nat.is_eq(a, b) == False{} : Bool}) -> G:
-  no(G, (%h : {_ == True{} : Bool}; (%e : {Nat.is_eq(a, _) == True{} : Bool}; K.eq.refl(a))))
-
 def most_l(a: Nat, b: Nat, d: Nat, h: {Nat.is_le(Mg.Most(a, b), d) == True{} : Bool}) -> {Nat.is_le(a, d) == True{} : Bool}:
   match a b d:
     case 0n b d:

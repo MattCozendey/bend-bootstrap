@@ -88,20 +88,6 @@ def is_49(+b: Word(8n), h: {V.Byte.is_one(b) == True{} : Bool}) -> {U32.is_eq(Sd
   %Equal.sym(Word(8n), b, Sd.Byte.from_u32(49), Ts.byte_same(b, Sd.Byte.from_u32(49), h)) : {U32.is_eq(Sd.Byte.to_u32(_), 49) == True{} : Bool}
   {==}
 
-def the_book(m: Maybe<Defs()>) -> Defs():
-  match m:
-    case Some{ds}:
-      ds
-    case None{}:
-      Nil{}
-
-def is_book(m: Maybe<Defs()>) -> Bool:
-  match m:
-    case Some{ds}:
-      True{}
-    case None{}:
-      False{}
-
 def one_less(n: Nat) -> Nat:
   match n:
     case 0n:
@@ -115,33 +101,6 @@ def is_none(n: Nat) -> Bool:
       True{}
     case 1n+_:
       False{}
-
-def book_fits(+ds: Defs(), -es: Defs(), e: {Some{es} == Some{ds} : Maybe<Defs()>}, h: {N.fits(32n, List.length(&2, Bk.Def, es)) == True{} : Bool}) -> {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}:
-  %Equal.cong(Maybe<Defs()>, Defs(), m => the_book(m), Some{es}, Some{ds}, e) : {N.fits(32n, List.length(&2, Bk.Def, _)) == True{} : Bool}
-  h
-
-def one_byte(-bs: Bytes(), +ds: Defs(), +b: Word(8n), -i: U32, +er: {Bk.Book.read(bs) == Some{ds} : Maybe<Defs()>}, h: {V.Byte.is_one(b) == True{} : Bool}, o: As.ByteOk<bs, b, i>) -> {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}:
-  match o:
-    case As.ByteOk.no{e}:
-      K.ft({N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, Equal.trans(Bool, True{}, U32.is_eq(Sd.Byte.to_u32(b), 49), False{}, Equal.sym(Bool, U32.is_eq(Sd.Byte.to_u32(b), 49), True{}, is_49(b, h)), e))
-    case As.ByteOk.none{e}:
-      K.ff({N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, Equal.cong(Maybe<Defs()>, Bool, m => is_book(m), None{}, Some{ds}, Equal.trans(Maybe<Defs()>, None{}, Bk.Book.read(bs), Some{ds}, Equal.sym(Maybe<Defs()>, Bk.Book.read(bs), None{}, e), er)))
-    case As.ByteOk.yes{x, e, nb, _}:
-      book_fits(ds, St.Ctx.ds(x), Equal.trans(Maybe<Defs()>, Some{St.Ctx.ds(x)}, Bk.Book.read(bs), Some{ds}, Equal.sym(Maybe<Defs()>, Bk.Book.read(bs), Some{St.Ctx.ds(x)}, e), er), nb)
-
-# The letters for the first n defs, when the core got the commands cs
-def Letters(+cs: List<&2, Bytes()>, n: U32) -> Bytes():
-  V.Bytes.drop(12n, La.Reply.bytes(C.Core.run(La.Command.ask(0, n), La.Core.after(cs, C.Core.first()))))
-
-# one def has the letter 1, so the number of the defs is a U32
-def one_fits(+cs: List<&2, Bytes()>, +n: U32, +ds: Defs(), +j: Nat, +b: Word(8n), +er: {Bk.Book.read(La.Commands.book(cs, Nil{})) == Some{ds} : Maybe<Defs()>},
-  +h: {La.Bytes.at(Letters(cs, n), j) == Some{b} : Maybe<&2, Word(8n)>}, one: {V.Byte.is_one(b) == True{} : Bool}) -> {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}:
-  one_byte(La.Commands.book(cs, Nil{}), ds, b, U32.add(0, U.U(j)), er, one,
-    As.reply_at(La.Commands.book(cs, Nil{}), C.Core.check(U32.to_nat(n), 0, C.Reply{Nil{}, C.Core.freeze(La.Core.after(cs, C.Core.first()))}), 0, j, b,
-      Tl.asked(La.Commands.book(cs, Nil{}), La.Core.after(cs, C.Core.first()), Tl.after(cs, Nil{}, C.Core.first(), Tl.first()), 0, n),
-      (%ask_is(0, n, La.Core.after(cs, C.Core.first())) : {La.Bytes.at(La.Reply.bytes(_), Nat.add(12n, j)) == Some{b} : Maybe<&2, Word(8n)>};
-       %Equal.sym(Maybe<&2, Word(8n)>, La.Bytes.at(La.Reply.bytes(C.Core.run(La.Command.ask(0, n), La.Core.after(cs, C.Core.first()))), Nat.add(12n, j)), La.Bytes.at(Letters(cs, n), j),
-         Ck.at_drop(12n, La.Reply.bytes(C.Core.run(La.Command.ask(0, n), La.Core.after(cs, C.Core.first()))), j)) : {_ == Some{b} : Maybe<&2, Word(8n)>}; h)))
 
 # What is heard of a part
 # -----------------------
@@ -168,10 +127,6 @@ def Sure(x: V.Heard) -> Bool:
   match x:
     case V.Heard{_, sure}:
       sure
-
-def or_left(-a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, a, True{}, h) : {Bool.or(_, b) == True{} : Bool}
-  {==}
 
 def sure_heard(ds: Defs(), bs: Bytes(), +from: Nat, +why: List<&2, V.Why>, +sure: Bool, +el: {List.length(&2, Word(8n), bs) == List.length(&2, Bk.Def, ds) : Nat},
   +hf: {N.fits(32n, Nat.add(from, List.length(&2, Bk.Def, ds))) == True{} : Bool}, h: {sure == True{} : Bool}) -> {Sure(V.Heard.of(ds, bs, from, why, sure)) == True{} : Bool}:

@@ -172,7 +172,7 @@ def Sig.is_run(g: Maybe<&2, Nv.Sig>) -> Bool:
 # the calls of a def of which i is known give n values
 def Info.takes(i: Maybe<&2, Fc.Info>, n: Nat) -> Bool:
   match i:
-    case Some{Fc.Info{ds, _, _, _}}:
+    case Some{Fc.Info{ds, _, _, _, _}}:
       Nat.is_eq(List.length(&2, Bool, ds), n)
     case None{}:
       False{}

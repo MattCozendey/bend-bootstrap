@@ -83,14 +83,6 @@ def levs.join(ls: Rc.Levels(), +ms: Rc.Levels(), +i: Nat, +e: Fl.Val, +g: Fl.Val
       (p, q) = h
       (lev.ext(l, i, e, g, e2, g2, x, y, p), levs.join(rest, ms, 1n+i, e, g, e2, g2, x, y, q, k))
 
-def levs.more(ls: Rc.Levels(), +i: Nat, +e: Fl.Val, +g: Fl.Val, +g2: Fl.Val, +y: E.Ext(g, g2), h: Levs(ls, e, i, g)) -> Levs(ls, e, i, g2):
-  match ls:
-    case Nil{}:
-      h
-    case Con{+l, +rest}:
-      (p, q) = h
-      (lev.ext(l, i, e, g, e, g2, E.ext.refl(e), y, p), levs.more(rest, 1n+i, e, g, g2, y, q))
-
 def Is.pos(n: Nat) -> Bool:
   match n:
     case 0n:
@@ -473,7 +465,3 @@ def lev.has(m: Maybe<&2, Nat>, +x: Fl.Val, +e: Fl.Val, +g: Fl.Val, h: Has(m, x, 
 # a value of the old code that the new one has at l, or not at all
 def inv.old(+l: Maybe<&2, Nat>, +x: Fl.Val, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +i: Inv(ls, m, ks, e, g), h: Has(l, x, g)) -> Inv(Rc.Levels.add(ls, l), m, ks, Fl.Val.snoc(e, x), g):
   (inv.len(ls, m, ks, e, g, i), (levs.join(ls, [l], 0n, e, g, Fl.Val.snoc(e, x), g, E.ext.snoc(e, x), E.ext.refl(g), inv.ls(ls, m, ks, e, g, i), (lev.has(l, x, e, g, h), E.len.snoc(e, x))), inv.ks(ls, m, ks, e, g, i)))
-
-# more values of the new code
-def inv.new(+m2: Nat, +g2: Fl.Val, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +i: Inv(ls, m, ks, e, g), +y: E.Ext(g, g2), l: {Fl.Val.length(g2) == m2 : Nat}) -> Inv(ls, m2, ks, e, g2):
-  (l, (levs.more(ls, 0n, e, g, g2, y, inv.ls(ls, m, ks, e, g, i)), sees.ext(ks, g, g2, y, inv.ks(ls, m, ks, e, g, i))))

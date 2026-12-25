@@ -822,10 +822,6 @@ def loose_closed(+t: Bk.Term, +d: Nat, +h: {Nat.is_le(Mg.Term.loose(t), d) == Tr
     case Bk.Term.Rwt{+p0, +p1, +p2}:
       K.and.i(Bool.and(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, 2n+d)), Th.Term.is_closed(p2, d), K.and.i(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, 2n+d), loose_closed(p0, d, most_l(Mg.Term.loose(p0), Nat.sub(Mg.Term.loose(p1), 2n), d, most_l(Mg.Most(Mg.Term.loose(p0), Nat.sub(Mg.Term.loose(p1), 2n)), Mg.Term.loose(p2), d, h))), loose_closed(p1, 2n+d, under(2n, Mg.Term.loose(p1), d, most_r(Mg.Term.loose(p0), Nat.sub(Mg.Term.loose(p1), 2n), d, most_l(Mg.Most(Mg.Term.loose(p0), Nat.sub(Mg.Term.loose(p1), 2n)), Mg.Term.loose(p2), d, h))))), loose_closed(p2, d, most_r(Mg.Most(Mg.Term.loose(p0), Nat.sub(Mg.Term.loose(p1), 2n)), Mg.Term.loose(p2), d, h)))
 
-# a term without an index, and with levels below lo only
-def bound_tight(+t: Bk.Term, +lo: Nat, +n: Nat, +d: Nat, +ht: {Mg.Term.loose(t) == 0n : Nat}, +hb: {Mg.Term.below(t, lo) == True{} : Bool}) -> {t == Term.bound(t, lo, n, d) : Bk.Term}:
-  bound_same(t, lo, n, d, loose_closed(t, d, (%Equal.sym(Nat, Mg.Term.loose(t), 0n, ht) : {Nat.is_le(_, d) == True{} : Bool}; K.le.of_zero(d))), hb)
-
 # Two binders at once
 # -------------------
 
@@ -974,13 +970,6 @@ def closed_more(+t: Bk.Term, +d: Nat, +h: {Th.Term.is_closed(t, 0n) == True{} : 
 
 type Solids<-k: Mg.Name, -v: Bk.Term> is Data:
   Solids{hk: {Mg.Name.below(k, 0n) == True{} : Bool}, hv: {Mg.Term.below(v, 0n) == True{} : Bool}}
-
-def Def.name(m: Maybe<Bk.Def>) -> Mg.Name:
-  match m:
-    case None{}:
-      Nil{}
-    case Some{Bk.Def{k, _, _, _}}:
-      k
 
 def Solids.k(-k: Mg.Name, -v: Bk.Term, s: Solids<k, v>) -> {Mg.Name.below(k, 0n) == True{} : Bool}:
   match s:
@@ -1314,22 +1303,7 @@ def conv_body2(+ds: List<&2, Bk.Def>, +so: Solid(ds), +f: Bk.Term, +g: Bk.Term, 
   %Equal.sym(Bk.Term, g, Term.bound(Ev.Term.subst(g, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), l, 2n, 0n), undo2(g, l, hg)) : TD.ConvD<ds, Term.bound(Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), l, 2n, 0n), _>
   conv_bound(ds, Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), Ev.Term.subst(g, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), c, so, l, 2n, 0n)
 
-def above_body(+ds: List<&2, Bk.Def>, +so: Solid(ds), +f: Bk.Term, +g: Bk.Term, +l: Nat, hf: {Mg.Term.below(f, l) == True{} : Bool}, hg: {Mg.Term.below(g, l) == True{} : Bool}, c: TD.AboveD<ds, Ev.Term.inst(f, Term.free(l)), Ev.Term.inst(g, Term.free(l))>) -> TD.AboveD<ds, f, g>:
-  %Equal.sym(Bk.Term, f, Term.bound(Ev.Term.inst(f, Term.free(l)), l, 1n, 0n), undo(f, l, hf)) : TD.AboveD<ds, _, g>
-  %Equal.sym(Bk.Term, g, Term.bound(Ev.Term.inst(g, Term.free(l)), l, 1n, 0n), undo(g, l, hg)) : TD.AboveD<ds, Term.bound(Ev.Term.inst(f, Term.free(l)), l, 1n, 0n), _>
-  above_bound(ds, Ev.Term.inst(f, Term.free(l)), Ev.Term.inst(g, Term.free(l)), c, so, l, 1n, 0n)
-
-def above_body2(+ds: List<&2, Bk.Def>, +so: Solid(ds), +f: Bk.Term, +g: Bk.Term, +l: Nat, hf: {Mg.Term.below(f, l) == True{} : Bool}, hg: {Mg.Term.below(g, l) == True{} : Bool}, c: TD.AboveD<ds, Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), Ev.Term.subst(g, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n)>) -> TD.AboveD<ds, f, g>:
-  %Equal.sym(Bk.Term, f, Term.bound(Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), l, 2n, 0n), undo2(f, l, hf)) : TD.AboveD<ds, _, g>
-  %Equal.sym(Bk.Term, g, Term.bound(Ev.Term.subst(g, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), l, 2n, 0n), undo2(g, l, hg)) : TD.AboveD<ds, Term.bound(Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), l, 2n, 0n), _>
-  above_bound(ds, Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), Ev.Term.subst(g, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), c, so, l, 2n, 0n)
-
 def fits_body(+ds: List<&2, Bk.Def>, +so: Solid(ds), +f: Bk.Term, +g: Bk.Term, +l: Nat, hf: {Mg.Term.below(f, l) == True{} : Bool}, hg: {Mg.Term.below(g, l) == True{} : Bool}, c: TD.FitsD<ds, Ev.Term.inst(f, Term.free(l)), Ev.Term.inst(g, Term.free(l))>) -> TD.FitsD<ds, f, g>:
   %Equal.sym(Bk.Term, f, Term.bound(Ev.Term.inst(f, Term.free(l)), l, 1n, 0n), undo(f, l, hf)) : TD.FitsD<ds, _, g>
   %Equal.sym(Bk.Term, g, Term.bound(Ev.Term.inst(g, Term.free(l)), l, 1n, 0n), undo(g, l, hg)) : TD.FitsD<ds, Term.bound(Ev.Term.inst(f, Term.free(l)), l, 1n, 0n), _>
   fits_bound(ds, Ev.Term.inst(f, Term.free(l)), Ev.Term.inst(g, Term.free(l)), c, so, l, 1n, 0n)
-
-def fits_body2(+ds: List<&2, Bk.Def>, +so: Solid(ds), +f: Bk.Term, +g: Bk.Term, +l: Nat, hf: {Mg.Term.below(f, l) == True{} : Bool}, hg: {Mg.Term.below(g, l) == True{} : Bool}, c: TD.FitsD<ds, Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), Ev.Term.subst(g, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n)>) -> TD.FitsD<ds, f, g>:
-  %Equal.sym(Bk.Term, f, Term.bound(Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), l, 2n, 0n), undo2(f, l, hf)) : TD.FitsD<ds, _, g>
-  %Equal.sym(Bk.Term, g, Term.bound(Ev.Term.subst(g, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), l, 2n, 0n), undo2(g, l, hg)) : TD.FitsD<ds, Term.bound(Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), l, 2n, 0n), _>
-  fits_bound(ds, Ev.Term.subst(f, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), Ev.Term.subst(g, Con{Term.free(1n+l), Con{Term.free(l), Nil{}}}, 0n), c, so, l, 2n, 0n)

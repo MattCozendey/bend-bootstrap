@@ -85,29 +85,12 @@ def mays_then(-m: St.M, -A: Data, -B: Data, -D: Data, i: Mays<m, B -> D>, j: May
     case Mays.yes{f} Mays.yes{g}:
       Mays.yes{x => f(g(x))}
 
-# j says how, from what is known while there are steps
-def mays_by(-m: St.M, -A: Data, -B: Type, q: St.May<m, A>, j: A -> B) -> Mays<m, B>:
-  match q:
-    case St.May.dead{e}:
-      Mays.dead{e}
-    case St.May.yes{x}:
-      Mays.yes{j(x)}
-
 def may_map(-m: St.M, -A: Data, -B: Data, q: St.May<m, A>, j: A -> B) -> St.May<m, B>:
   match q:
     case St.May.dead{e}:
       St.May.dead{e}
     case St.May.yes{x}:
       St.May.yes{j(x)}
-
-def may_two(-m: St.M, -A: Data, -B: Data, p: St.May<m, A>, q: St.May<m, B>) -> St.May<m, Ar.Both<A, B>>:
-  match p q:
-    case St.May.dead{e} _:
-      St.May.dead{e}
-    case St.May.yes{x} St.May.dead{e}:
-      St.May.dead{e}
-    case St.May.yes{x} St.May.yes{y}:
-      St.May.yes{Ar.Both{x, y}}
 
 def may_zip(-m: St.M, -A: Data, -B: Data, -D: Data, p: St.May<m, A>, q: St.May<m, B>, f: A -> B -> D) -> St.May<m, D>:
   match p q:

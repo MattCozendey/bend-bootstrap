@@ -156,9 +156,9 @@ def tried_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, +names: Nm.Trie<Bool
       +n = Sl.Change.name(c)
       Sp.Tried.Of{Fl.change_fits(i, w, c, el),
         (%Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) :
-            Sp.Shelf.For<E.Shelf.change(E.Change.is_body(E.Change.is_typed(Nm.Trie.get(Bool, n, names), c, _), c, Sl.Instance.open(i), _), c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>
+            Sp.Shelf.For<E.Shelf.change(E.Change.is_body(E.Change.is_typed(Nm.Trie.get(Bool, n, names), c, _), c, Sl.Instance.open(i), _), E.Change.is_new(Nm.Trie.get(Bool, n, names), E.Change.place(c, names), c), c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>
           %Equal.sym(Nm.Trie<Bool>, names, H.Known(Old.Instance.book(i)), en) :
-            Sp.Shelf.For<E.Shelf.change(E.Change.is_body(E.Change.is_typed(Nm.Trie.get(Bool, n, _), c, f), c, Sl.Instance.open(i), f), c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>
+            Sp.Shelf.For<E.Shelf.change(E.Change.is_body(E.Change.is_typed(Nm.Trie.get(Bool, n, _), c, f), c, Sl.Instance.open(i), f), E.Change.is_new(Nm.Trie.get(Bool, n, _), E.Change.place(c, _), c), c, x, u => Sh.Shelf.of(BookAt(i, w, c))), BookAt(i, w, c)>
           Es.shelf_ok(i, c, w, x, el, ex)),
         (%Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) : Sp.Every(V.Part, E.Parts.out(Sh.Shelf.gone(x, n), E.Fails.parts(fails, _, parts), _, n), p => Good(i, w, c, p))
           parts_out(Sh.Shelf.gone(x, n), E.Fails.parts(fails, f, parts), i, w, c, x, ex, {==}, el, Fa.fails_parts(fails, parts, i, w, x0, ex0, fs, ps))),

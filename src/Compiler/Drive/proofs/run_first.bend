@@ -83,8 +83,8 @@ def takes.there(m: Maybe<&2, Fl.Block>, +bs: List<&2, Fl.Block>, +f: Nt.Fn, +xs:
 
 def info.calls(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, i: Fc.Info, e: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}) -> A.Calls(ds, k, List.length(&2, Bool, Dr.Info.ds(i))):
   match i:
-    case Fc.Info{+xs, +a, +b, +c}:
-      %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{Fc.Info{xs, a, b, c}}, e) : R.True(Pl.Info.takes(_, List.length(&2, Bool, xs)))
+    case Fc.Info{+xs, +a, +b, +c, +il}:
+      %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{Fc.Info{xs, a, b, c, il}}, e) : R.True(Pl.Info.takes(_, List.length(&2, Bool, xs)))
       Nu.nat.same(List.length(&2, Bool, xs))
 
 # A function that waits for an argument

@@ -753,7 +753,7 @@ def all.live(p: Pm.Prim, -ns: List<&2, List<&2, Word(8n)>>, -a: Fc.Arith, ha: {F
 
 def Info.arith(i: Fc.Info) -> Maybe<&2, Fc.Arith>:
   match i:
-    case Fc.Info{_, _, _, a}:
+    case Fc.Info{_, _, _, a, _}:
       a
 
 # the def k is a primitive that is the arithmetic a

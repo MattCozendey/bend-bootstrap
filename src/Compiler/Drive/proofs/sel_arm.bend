@@ -217,12 +217,12 @@ def kn.at(b: Bool, +cx: Dr.Ctx, -E: D.Env, +k: List<&2, Word(8n)>, kn: Kn(b, cx,
 def jump.ok(i: Maybe<&2, Fc.Info>, +b: Bool, +k: List<&2, Word(8n)>, +E: D.Env, kn: R.Data.if(b, R.Info.part(i, D.Info.of(D.Env.book(E), k)), Unit), +r: D.Rho(), +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +y: Dr.Sym, h: {Dr.Arm.jump(Dr.Info.body(i)) == Some{y} : Maybe<&2, Dr.Sym>}) ->
   Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, y, gs):
   match i:
-    case Some{Fc.Info{+ds, +w, Some{Fc.Body.val{+x}}, +a}}:
+    case Some{Fc.Info{+ds, +w, Some{Fc.Body.val{+x}}, +a, +il}}:
       (%Ki.some.inj(Dr.Sym, Dr.Sym.imm{x}, y, h) : Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, _, gs);
-        jump.of(b, Fc.Info{ds, w, Some{Fc.Body.val{x}}, a}, k, E, kn, r, xs, gs, x, {==}))
-    case Some{Fc.Info{_, _, Some{Fc.Body{_, _}}, _}}:
+        jump.of(b, Fc.Info{ds, w, Some{Fc.Body.val{x}}, a, il}, k, E, kn, r, xs, gs, x, {==}))
+    case Some{Fc.Info{_, _, Some{Fc.Body{_, _}}, _, _}}:
       Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, y, gs), y, h)
-    case Some{Fc.Info{_, _, None{}, _}}:
+    case Some{Fc.Info{_, _, None{}, _, _}}:
       Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, y, gs), y, h)
     case None{}:
       Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}}, y, gs), y, h)

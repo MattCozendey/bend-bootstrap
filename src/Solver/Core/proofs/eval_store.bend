@@ -346,15 +346,6 @@ def ok_def(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +k: U32, hk: {
 # The log
 # -------
 
-def logged_world(
-  old: Bool, book: Ar.Tree<S.Head>, bm: U32, defs: Ar.Tree<S.Def>, same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +k: U32, +turn: U32, mark: U32, open: Bool
-) -> St.World:
-  match old:
-    case True{}:
-      St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}
-    case False{}:
-      St.World{book, bm, defs, same, P.With(U32, seen, k, turn), P.With(U32, log, logged, k), U32.inc(logged), turn, mark, open}
-
 type Logged<
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, -r: S.World> is Data:
   Logged{x: St.World, e: {r == St.wo(x) : S.World}, ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}>,

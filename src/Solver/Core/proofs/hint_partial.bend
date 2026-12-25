@@ -336,9 +336,9 @@ def Means(+i: S.Instance, +q: S.Question, h: Sl.Hint) -> Type:
       Unit
 
 # the best result of a question that is asked for the names ks is a partial result of it
-def best(+i: S.Instance, +q: S.Question, +ks: Fi.Names(), +h: Sl.Hint, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, +hw: Pl.In(Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))), x: Sp.Partial.Of<i, ks, h>) -> Means(i, q, h):
+def best(+i: S.Instance, +q: S.Question, +ks: Fi.Names(), +h: Sl.Hint, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, x: Sp.Partial.Of<i, ks, h>) -> Means(i, q, h):
   match i x:
-    case S.Instance{+ds, +open} Sp.Partial.Of{+x0, +sf, +all, +new, +plain, +fa, +fp, +fg, +eh, +w, +ty}:
+    case S.Instance{+ds, +open} Sp.Partial.Of{+x0, +sf, +all, +new, +plain, +fa, +fp, +hw, +fg, +eh, +w, +ty}:
       +i = {S.Instance{ds, open} : S.Instance}
       %Equal.sym(Sl.Hint, h, Sl.Hint.partial{Sh.Choices.names(all), Next(ds, open, all, new)}, Equal.trans(Sl.Hint, h, T.Partial.of(i, all, new), Sl.Hint.partial{Sh.Choices.names(all), Next(ds, open, all, new)}, eh, hint_of(all, new, ds, open))) : Means(i, q, _)
       true_with(ds, open, q, ks, x0, all, new, plain, ea, hw, fa, fp, Go.fit_apart(new, Sl.Defs.names(ds), Sp.Names.marked(i), {==}, fg), base(i, x0, all, new, sf, fa, hw, fp, fg), w, ty)

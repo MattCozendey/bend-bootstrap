@@ -360,6 +360,7 @@ type Partial.Of<-i: S.Instance, -ks: List<&2, List<&2, Word(8n)>>, -h: Sl.Hint> 
     all: List<&2, Sl.Choice>, new: List<&2, Sh.New>, plain: Bool,
     fa: {Th.Names.within(Sh.Choices.names(all), Sl.Instance.open(i)) == True{} : Bool},
     fp: {Th.Names.within(Sh.News.places(new), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool},
+    fo: {Th.Names.within(Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool},
     fg: {T.Goals.fit(News.defs(new), Names.marked(i)) == True{} : Bool}, eh: {h == T.Partial.of(i, all, new) : Sl.Hint},
     whole: Whole<Partial.trial(i, x, all, new, ks), plain>,
     typed: Goals.Typed(Trial.book(Partial.trial(i, x, all, new, ks), plain), T.Goals.free(i, new), new)}

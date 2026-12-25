@@ -181,12 +181,6 @@ def if.same(o: Maybe<&2, Fl.Val>) -> {Fl.Val.if(o, o) == o : Maybe<&2, Fl.Val>}:
     case None{}:
       {==}
 
-def Wrap(+v: Fl.Val, +b: U32, f: Nat -> Nat -> Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
-  Fl.Val.wrap(Fl.Val.size(v), v, b, f)
-
-def In(+v: Fl.Val, +b: U32, +u: U32, f: Nat -> Nat -> Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
-  Fl.Val.if(Fl.Val.look(v, U32.to_nat(u), U32.to_nat(At(b, u))), f(U32.to_nat(u), U32.to_nat(At(b, u))))
-
 # The size
 # --------
 

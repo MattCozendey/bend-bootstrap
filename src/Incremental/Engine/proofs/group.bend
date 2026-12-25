@@ -452,9 +452,9 @@ def scoped.sub(+js: Names(), +ifs: Nm.Trie<Bd.Iface>, +ks: Names(), +c: Known(ks
 
 def info.names(i: Fc.Info, +d: Bk.Def, +ks: Names(), s: St.Sub(Bd.Def.names(d), ks)) -> St.Sub(Iface.names(Some{Bd.Iface.of(i, d)}), ks):
   match i:
-    case Fc.Info{_, _, Some{_}, _}:
+    case Fc.Info{_, _, Some{_}, _, _}:
       s
-    case Fc.Info{_, _, None{}, _}:
+    case Fc.Info{_, _, None{}, _, _}:
       Unit{}
 
 def iface.names(d: Maybe<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +ks: Names(), s: St.Sub(Eg.Def.names(d), ks)) -> St.Sub(Iface.names(Eg.Iface.of(d, sg, t)), ks):
