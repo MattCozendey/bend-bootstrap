@@ -12,11 +12,17 @@ import Shared.Script
 --
 --   bend src/Wasm/impl.bend -o <file.bendtt>
 --   BOOK=<file.bendtt> TESTS=src/Wasm/tests/bin ONLY=<test>,... \
---     [THREADS=n] [PRIOR=<old file.log>] OUT=<file.log> lake lean src/Wasm/scripts/WasmTests.lean
+--     [THREADS=n] [PRIOR=<old file.log>] [JOBS=<file>] OUT=<file.log> \
+--     lake lean src/Wasm/scripts/WasmTests.lean
 --
 -- THREADS threads (default 1) take the scripts from one queue, slowest first by
 -- the times of an earlier OUT at PRIOR (scripts it does not time first, then
 -- by name); the counts are the same for any THREADS.
+--
+-- A job is a line of a script's file name and the file of its record, separated by a tab. A
+-- script with a record there does not run: the record gives what its run gave (St.record).
+-- One without it runs, and leaves its record when no assertion failed or ran out of fuel. Who
+-- names the files answers for them: a name must change with all that the run reads.
 --
 -- It runs each command of a binary script (spec interpreter README: Binary
 -- Scripts) as the spec's harness does, and counts each assertion as passed,
@@ -1186,6 +1192,24 @@ def runFile (c : Cfg) (h : IO.FS.Handle) (path : String) : IO St := do
         h.flush
     pure s
 
+-- what a run that took t seconds, and in which nothing failed or ran out of fuel, adds to the
+-- report. The last line says that the record is whole
+def St.record (s : St) (t : Nat) : String :=
+  "\n".intercalate (s!"{s.pass}\t{s.unsupported}\t{t}" :: s.causes.map (fun (why, n) => s!"cause\t{n}\t{why}") ++
+    s.forms.map (s!"form\t{·}") ++ ["end"])
+
+-- the run of a record, and its time; none when the text is not a whole record
+def St.ofRecord (text : String) : Option (St × Nat) := do
+  let head :: lines := text.splitOn "\n" | none
+  let [pass, unsupported, t] := head.splitOn "\t" | none
+  guard (lines.getLast? == some "end")
+  let s : St := { pass := ← pass.toNat?, unsupported := ← unsupported.toNat? }
+  let s ← lines.dropLast.foldlM (init := s) fun s l => match l.splitOn "\t" with
+    | ["cause", n, why] => n.toNat?.map fun n => { s with causes := s.causes ++ [(why, n)] }
+    | ["form", f] => some { s with forms := s.forms ++ [f] }
+    | _ => none
+  pure (s, ← t.toNat?)
+
 -- the modules of the bytes that src/Compiler/tests/forms.bend gives, each after its length in
 -- 4 bytes, the lowest first: they have each form that the compiler writes
 partial def compilerModules : List UInt8 → List (List UInt8)
@@ -1222,23 +1246,36 @@ def priorTimes (text : String) : List (String × Nat) :=
       (parts.getLast!.dropRight 2).toNat?.map (p, ·)
     | _, _ => none
 
--- the scripts of the queue q, one at a time, each with its time in seconds,
--- into rs; THREADS of these share the queue
-partial def worker (c : Cfg) (h : IO.FS.Handle) (q : IO.Ref (List String))
-    (rs : IO.Ref (List (String × St × Nat))) : IO Unit := do
+-- the scripts of the queue q, one at a time, each with its time in seconds and whether its
+-- record gave it, into rs; THREADS of these share the queue
+partial def worker (c : Cfg) (h : IO.FS.Handle) (records : List (String × String)) (q : IO.Ref (List String))
+    (rs : IO.Ref (List (String × St × Bool))) : IO Unit := do
   match ← q.modifyGet fun ps => match ps with | [] => (none, []) | p :: ps => (some p, ps) with
   | none => pure ()
   | some p =>
-    let t0 ← IO.monoMsNow
-    let s ← runFile c h p
-    let t1 ← IO.monoMsNow
-    let t := (t1 - t0) / 1000
+    let record := (System.FilePath.mk p).fileName.bind (List.lookup · records)
+    let old ← match record with
+      | some f => if ← System.FilePath.pathExists f then pure (St.ofRecord (← IO.FS.readFile f)) else pure none
+      | none => pure none
+    let (s, t) ← match old with
+      | some r => pure r
+      | none => do
+        let t0 ← IO.monoMsNow
+        let s ← runFile c h p
+        let t1 ← IO.monoMsNow
+        let t := (t1 - t0) / 1000
+        if let some f := record then
+          if s.fail == 0 && s.notDone == 0 then
+            -- a run that stops here leaves no part of a record at f
+            IO.FS.writeFile s!"{f}.new" (s.record t)
+            IO.FS.rename s!"{f}.new" f
+        pure (s, t)
     -- one write, so that the other threads' lines do not come between
     h.putStr ("\n".intercalate (s!"{p}: {s.pass} passed, {s.fail} failed, {s.unsupported} unsupported, {s.notDone} not done, {t} s" ::
       s.failures.toList.map (s!"  FAIL {·}") ++ s.causes.map fun (why, n) => s!"  {n} unsupported: {why}") ++ "\n")
     h.flush
-    rs.modify ((p, s, t) :: ·)
-    worker c h q rs
+    rs.modify ((p, s, old.isSome) :: ·)
+    worker c h records q rs
 
 def main' : IO Unit := do
   let B ← Script.book
@@ -1275,10 +1312,13 @@ def main' : IO Unit := do
   let prior := prior.map fun (p, t) => (name p, t)
   let timeOf (p : String) : Nat := ((prior.lookup (name p)).map (· + 1)).getD (2 ^ 62)
   let files := files.toArray.qsort (fun a b => timeOf a > timeOf b) |>.toList
+  let records := ((← Script.jobs).getD []).filterMap fun
+    | [script, record] => some (script, record)
+    | _ => none
   let threads := ((← IO.getEnv "THREADS").bind (·.toNat?)).getD 1
   let q ← IO.mkRef files
-  let rs ← IO.mkRef ([] : List (String × St × Nat))
-  let tasks ← (List.range (max threads 1)).mapM fun _ => IO.asTask (worker c h q rs) .dedicated
+  let rs ← IO.mkRef ([] : List (String × St × Bool))
+  let tasks ← (List.range (max threads 1)).mapM fun _ => IO.asTask (worker c h records q rs) .dedicated
   for t in tasks do
     match ← IO.wait t with
     | .ok () => pure ()
@@ -1290,6 +1330,7 @@ def main' : IO Unit := do
                           causes := s.causes.foldl (fun cs (why, n) => bump cs why n) total.causes,
                           forms := (total.forms ++ s.forms).eraseDups }
   h.putStrLn s!"ALL: {total.pass} passed, {total.fail} failed, {total.unsupported} unsupported, {total.notDone} not done"
+  h.putStrLn s!"KEPT: {((← rs.get).filter (·.2.2)).length} of {files.length} scripts, from the records of earlier runs"
   for (why, n) in total.causes do h.putStrLn s!"UNSUPPORTED {n}: {why}"
   if let some ws := compiled then
     let ks := ws.map coded

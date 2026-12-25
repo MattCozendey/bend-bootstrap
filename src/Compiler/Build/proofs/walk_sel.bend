@@ -8,6 +8,7 @@ import Base
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Select/impl.bend as Sl
+import ../../Select/proofs/array_call.bend as Ac
 import ../../Object/impl.bend as Ob
 import ../program.bend as Bp
 import ./kit.bend as K
@@ -555,6 +556,307 @@ def Gen.ins(g: Sl.Gen) -> Nt.Ins:
       c
 
 # x: what f names itself, besides the code that it gets
+# what names something in the call for an array
+def look.far(a: Bool, u: Bool, i: Bool, c: Bool, d: Bool, h: H.True(Bool.or(a, Bool.or(c, d)))) -> H.True(Bool.or(Bool.or(a, Bool.or(u, Bool.or(i, False{}))), Bool.or(d, c))):
+  match a u i c d:
+    case True{} True{} True{} True{} True{}:
+      {==}
+    case True{} True{} True{} True{} False{}:
+      {==}
+    case True{} True{} True{} False{} True{}:
+      {==}
+    case True{} True{} True{} False{} False{}:
+      {==}
+    case True{} True{} False{} True{} True{}:
+      {==}
+    case True{} True{} False{} True{} False{}:
+      {==}
+    case True{} True{} False{} False{} True{}:
+      {==}
+    case True{} True{} False{} False{} False{}:
+      {==}
+    case True{} False{} True{} True{} True{}:
+      {==}
+    case True{} False{} True{} True{} False{}:
+      {==}
+    case True{} False{} True{} False{} True{}:
+      {==}
+    case True{} False{} True{} False{} False{}:
+      {==}
+    case True{} False{} False{} True{} True{}:
+      {==}
+    case True{} False{} False{} True{} False{}:
+      {==}
+    case True{} False{} False{} False{} True{}:
+      {==}
+    case True{} False{} False{} False{} False{}:
+      {==}
+    case False{} True{} True{} True{} True{}:
+      {==}
+    case False{} True{} True{} True{} False{}:
+      {==}
+    case False{} True{} True{} False{} True{}:
+      {==}
+    case False{} True{} True{} False{} False{}:
+      {==}
+    case False{} True{} False{} True{} True{}:
+      {==}
+    case False{} True{} False{} True{} False{}:
+      {==}
+    case False{} True{} False{} False{} True{}:
+      {==}
+    case False{} True{} False{} False{} False{}:
+      {==}
+    case False{} False{} True{} True{} True{}:
+      {==}
+    case False{} False{} True{} True{} False{}:
+      {==}
+    case False{} False{} True{} False{} True{}:
+      {==}
+    case False{} False{} True{} False{} False{}:
+      {==}
+    case False{} False{} False{} True{} True{}:
+      {==}
+    case False{} False{} False{} True{} False{}:
+      {==}
+    case False{} False{} False{} False{} True{}:
+      {==}
+    case False{} False{} False{} False{} False{}:
+      h
+
+def look.near(a: Bool, i: Bool, c: Bool, d: Bool, h: H.True(Bool.or(a, Bool.or(c, d)))) -> H.True(Bool.or(Bool.or(a, Bool.or(i, False{})), Bool.or(d, c))):
+  match a i c d:
+    case True{} True{} True{} True{}:
+      {==}
+    case True{} True{} True{} False{}:
+      {==}
+    case True{} True{} False{} True{}:
+      {==}
+    case True{} True{} False{} False{}:
+      {==}
+    case True{} False{} True{} True{}:
+      {==}
+    case True{} False{} True{} False{}:
+      {==}
+    case True{} False{} False{} True{}:
+      {==}
+    case True{} False{} False{} False{}:
+      {==}
+    case False{} True{} True{} True{}:
+      {==}
+    case False{} True{} True{} False{}:
+      {==}
+    case False{} True{} False{} True{}:
+      {==}
+    case False{} True{} False{} False{}:
+      {==}
+    case False{} False{} True{} True{}:
+      {==}
+    case False{} False{} True{} False{}:
+      {==}
+    case False{} False{} False{} True{}:
+      {==}
+    case False{} False{} False{} False{}:
+      h
+
+def write.far(a: Bool, u: Bool, v: Bool, i: Bool, c: Bool, d: Bool, h: H.True(Bool.or(Bool.or(a, v), Bool.or(c, d)))) -> H.True(Bool.or(Bool.or(a, Bool.or(u, Bool.or(v, Bool.or(i, False{})))), Bool.or(d, c))):
+  match a u v i c d:
+    case True{} True{} True{} True{} True{} True{}:
+      {==}
+    case True{} True{} True{} True{} True{} False{}:
+      {==}
+    case True{} True{} True{} True{} False{} True{}:
+      {==}
+    case True{} True{} True{} True{} False{} False{}:
+      {==}
+    case True{} True{} True{} False{} True{} True{}:
+      {==}
+    case True{} True{} True{} False{} True{} False{}:
+      {==}
+    case True{} True{} True{} False{} False{} True{}:
+      {==}
+    case True{} True{} True{} False{} False{} False{}:
+      {==}
+    case True{} True{} False{} True{} True{} True{}:
+      {==}
+    case True{} True{} False{} True{} True{} False{}:
+      {==}
+    case True{} True{} False{} True{} False{} True{}:
+      {==}
+    case True{} True{} False{} True{} False{} False{}:
+      {==}
+    case True{} True{} False{} False{} True{} True{}:
+      {==}
+    case True{} True{} False{} False{} True{} False{}:
+      {==}
+    case True{} True{} False{} False{} False{} True{}:
+      {==}
+    case True{} True{} False{} False{} False{} False{}:
+      {==}
+    case True{} False{} True{} True{} True{} True{}:
+      {==}
+    case True{} False{} True{} True{} True{} False{}:
+      {==}
+    case True{} False{} True{} True{} False{} True{}:
+      {==}
+    case True{} False{} True{} True{} False{} False{}:
+      {==}
+    case True{} False{} True{} False{} True{} True{}:
+      {==}
+    case True{} False{} True{} False{} True{} False{}:
+      {==}
+    case True{} False{} True{} False{} False{} True{}:
+      {==}
+    case True{} False{} True{} False{} False{} False{}:
+      {==}
+    case True{} False{} False{} True{} True{} True{}:
+      {==}
+    case True{} False{} False{} True{} True{} False{}:
+      {==}
+    case True{} False{} False{} True{} False{} True{}:
+      {==}
+    case True{} False{} False{} True{} False{} False{}:
+      {==}
+    case True{} False{} False{} False{} True{} True{}:
+      {==}
+    case True{} False{} False{} False{} True{} False{}:
+      {==}
+    case True{} False{} False{} False{} False{} True{}:
+      {==}
+    case True{} False{} False{} False{} False{} False{}:
+      {==}
+    case False{} True{} True{} True{} True{} True{}:
+      {==}
+    case False{} True{} True{} True{} True{} False{}:
+      {==}
+    case False{} True{} True{} True{} False{} True{}:
+      {==}
+    case False{} True{} True{} True{} False{} False{}:
+      {==}
+    case False{} True{} True{} False{} True{} True{}:
+      {==}
+    case False{} True{} True{} False{} True{} False{}:
+      {==}
+    case False{} True{} True{} False{} False{} True{}:
+      {==}
+    case False{} True{} True{} False{} False{} False{}:
+      {==}
+    case False{} True{} False{} True{} True{} True{}:
+      {==}
+    case False{} True{} False{} True{} True{} False{}:
+      {==}
+    case False{} True{} False{} True{} False{} True{}:
+      {==}
+    case False{} True{} False{} True{} False{} False{}:
+      {==}
+    case False{} True{} False{} False{} True{} True{}:
+      {==}
+    case False{} True{} False{} False{} True{} False{}:
+      {==}
+    case False{} True{} False{} False{} False{} True{}:
+      {==}
+    case False{} True{} False{} False{} False{} False{}:
+      {==}
+    case False{} False{} True{} True{} True{} True{}:
+      {==}
+    case False{} False{} True{} True{} True{} False{}:
+      {==}
+    case False{} False{} True{} True{} False{} True{}:
+      {==}
+    case False{} False{} True{} True{} False{} False{}:
+      {==}
+    case False{} False{} True{} False{} True{} True{}:
+      {==}
+    case False{} False{} True{} False{} True{} False{}:
+      {==}
+    case False{} False{} True{} False{} False{} True{}:
+      {==}
+    case False{} False{} True{} False{} False{} False{}:
+      {==}
+    case False{} False{} False{} True{} True{} True{}:
+      {==}
+    case False{} False{} False{} True{} True{} False{}:
+      {==}
+    case False{} False{} False{} True{} False{} True{}:
+      {==}
+    case False{} False{} False{} True{} False{} False{}:
+      {==}
+    case False{} False{} False{} False{} True{} True{}:
+      {==}
+    case False{} False{} False{} False{} True{} False{}:
+      {==}
+    case False{} False{} False{} False{} False{} True{}:
+      {==}
+    case False{} False{} False{} False{} False{} False{}:
+      h
+
+def write.near(a: Bool, i: Bool, v: Bool, c: Bool, d: Bool, h: H.True(Bool.or(Bool.or(a, v), Bool.or(c, d)))) -> H.True(Bool.or(Bool.or(a, Bool.or(i, Bool.or(v, False{}))), Bool.or(d, c))):
+  match a i v c d:
+    case True{} True{} True{} True{} True{}:
+      {==}
+    case True{} True{} True{} True{} False{}:
+      {==}
+    case True{} True{} True{} False{} True{}:
+      {==}
+    case True{} True{} True{} False{} False{}:
+      {==}
+    case True{} True{} False{} True{} True{}:
+      {==}
+    case True{} True{} False{} True{} False{}:
+      {==}
+    case True{} True{} False{} False{} True{}:
+      {==}
+    case True{} True{} False{} False{} False{}:
+      {==}
+    case True{} False{} True{} True{} True{}:
+      {==}
+    case True{} False{} True{} True{} False{}:
+      {==}
+    case True{} False{} True{} False{} True{}:
+      {==}
+    case True{} False{} True{} False{} False{}:
+      {==}
+    case True{} False{} False{} True{} True{}:
+      {==}
+    case True{} False{} False{} True{} False{}:
+      {==}
+    case True{} False{} False{} False{} True{}:
+      {==}
+    case True{} False{} False{} False{} False{}:
+      {==}
+    case False{} True{} True{} True{} True{}:
+      {==}
+    case False{} True{} True{} True{} False{}:
+      {==}
+    case False{} True{} True{} False{} True{}:
+      {==}
+    case False{} True{} True{} False{} False{}:
+      {==}
+    case False{} True{} False{} True{} True{}:
+      {==}
+    case False{} True{} False{} True{} False{}:
+      {==}
+    case False{} True{} False{} False{} True{}:
+      {==}
+    case False{} True{} False{} False{} False{}:
+      {==}
+    case False{} False{} True{} True{} True{}:
+      {==}
+    case False{} False{} True{} True{} False{}:
+      {==}
+    case False{} False{} True{} False{} True{}:
+      {==}
+    case False{} False{} True{} False{} False{}:
+      {==}
+    case False{} False{} False{} True{} True{}:
+      {==}
+    case False{} False{} False{} True{} False{}:
+      {==}
+    case False{} False{} False{} False{} True{}:
+      {==}
+    case False{} False{} False{} False{} False{}:
+      h
+
 def with.or(g0: Sl.Gen, -m: Nat, -f: Nt.Ins -> Nt.Ins, -x: Bool, -s: Nt.Side, -k: N.Name(), h: H.True(Bool.or(x, N.Ins.has(Gen.ins(g0), s, k))), w: @+c: Nt.Ins -> H.True(Bool.or(x, N.Ins.has(c, s, k))) -> H.True(N.Ins.has(f(c), s, k))) ->
   H.True(N.Ins.has(Gen.ins(Sl.Gen.with(g0, m, f)), s, k)):
   match g0:
@@ -781,11 +1083,11 @@ def gen.has(c: Fl.Code, +env: Sl.Env, +fr: Nt.Exp, +n: Nat, +s: Nt.Side, +k: N.N
       or.or(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Sl.Code.gen(m, env, fr, 1n+n), c1 => c2 => Sl.Size.ins(Sl.Atom.exp(env, a), Nt.Ins.if{Nt.Test.nil{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1}), N.Exps.has([Sl.Atom.exp(env, a), Nt.Exp.imm{Sl.Wd.of(Fl.Val.u32{1})}], s, k), s, k, N.or.map(Atom.has(a, s, k), Bool.or(Code.has(h, s, k), Code.has(m, s, k)), N.Exps.has([Sl.Atom.exp(env, a), Nt.Exp.imm{Sl.Wd.of(Fl.Val.u32{1})}], s, k), Bool.or(N.Ins.has(Gen.ins(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, 1n+n)), s, k)), g, q => H.or.l(N.Exp.has(Sl.Atom.exp(env, a), s, k), Bool.or(N.Exp.has(Nt.Exp.imm{Sl.Wd.of(Fl.Val.u32{1})}, s, k), False{}), atom.exp(a, env, s, k, q)), q => N.or.map(Code.has(h, s, k), Code.has(m, s, k), N.Ins.has(Gen.ins(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, 1n+n)), s, k), q, y => gen.has(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, y), y => gen.has(m, env, fr, 1n+n, s, k, y))),
         +c1 => +c2 => q => N.or.map(N.Exps.has([Sl.Atom.exp(env, a), Nt.Exp.imm{Sl.Wd.of(Fl.Val.u32{1})}], s, k), Bool.or(N.Ins.has(c1, s, k), N.Ins.has(c2, s, k)), N.Exps.has([Sl.Atom.exp(env, a), Nt.Exp.imm{Sl.Wd.of(Fl.Val.u32{1})}], s, k), Bool.or(N.Ins.has(c2, s, k), N.Ins.has(c1, s, k)), q, y => y, y => swap(N.Ins.has(c1, s, k), N.Ins.has(c2, s, k), y)))
     case Fl.Code.at{+a, +u, +i, +h, +m}:
-      with.or(Sl.Gen.or(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Sl.Code.gen(m, env, fr, 1n+n), c1 => c2 => Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1}}), Sl.Row.most(), d => d, False{}, s, k, or.or(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Sl.Code.gen(m, env, fr, 1n+n), c1 => c2 => Nt.Ins.call{Sl.Rt.tree.at(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1}}, N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i)], s, k), s, k, N.or.map(Atom.has(a, s, k), Bool.or(Code.has(h, s, k), Code.has(m, s, k)), N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i)], s, k), Bool.or(N.Ins.has(Gen.ins(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, 1n+n)), s, k)), g, q => H.or.l(N.Exp.has(Sl.Atom.exp(env, a), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, u), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, i), s, k), False{})), atom.exp(a, env, s, k, q)), q => N.or.map(Code.has(h, s, k), Code.has(m, s, k), N.Ins.has(Gen.ins(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, 1n+n)), s, k), q, y => gen.has(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, y), y => gen.has(m, env, fr, 1n+n, s, k, y))),
-        +c1 => +c2 => q => N.or.map(N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i)], s, k), Bool.or(N.Ins.has(c1, s, k), N.Ins.has(c2, s, k)), N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i)], s, k), Bool.or(N.Ins.has(c2, s, k), N.Ins.has(c1, s, k)), q, y => y, y => swap(N.Ins.has(c1, s, k), N.Ins.has(c2, s, k), y))), +z => q => q)
+      with.or(Sl.Gen.or(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Sl.Code.gen(m, env, fr, 1n+n), c1 => c2 => Sl.Look.call(u, env, a, i, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1})), Sl.Row.most(), d => d, False{}, s, k, or.or(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Sl.Code.gen(m, env, fr, 1n+n), c1 => c2 => Sl.Look.call(u, env, a, i, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1}), N.Exp.has(Sl.Atom.exp(env, a), s, k), s, k, N.or.map(Atom.has(a, s, k), Bool.or(Code.has(h, s, k), Code.has(m, s, k)), N.Exp.has(Sl.Atom.exp(env, a), s, k), Bool.or(N.Ins.has(Gen.ins(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, 1n+n)), s, k)), g, q => atom.exp(a, env, s, k, q), q => N.or.map(Code.has(h, s, k), Code.has(m, s, k), N.Ins.has(Gen.ins(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, 1n+n)), s, k), q, y => gen.has(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, y), y => gen.has(m, env, fr, 1n+n, s, k, y))),
+        +c1 => +c2 => +q => Ac.look(u, z => H.True(N.Ins.has(z, s, k)), env, a, i, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1}, look.far(N.Exp.has(Sl.Atom.exp(env, a), s, k), N.Exp.has(Sl.Atom.exp(env, u), s, k), N.Exp.has(Sl.Atom.exp(env, i), s, k), N.Ins.has(c1, s, k), N.Ins.has(c2, s, k), q), look.near(N.Exp.has(Sl.Atom.exp(env, a), s, k), N.Exp.has(Sl.Atom.exp(env, i), s, k), N.Ins.has(c1, s, k), N.Ins.has(c2, s, k), q))), +z => q => q)
     case Fl.Code.put{+a, +u, +i, +v, +h, +m}:
-      with.or(Sl.Gen.or(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Sl.Code.gen(m, env, fr, 1n+n), c1 => c2 => Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i), Sl.Atom.exp(env, v)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1}}), Fl.Put.room(), d => d, False{}, s, k, or.or(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Sl.Code.gen(m, env, fr, 1n+n), c1 => c2 => Nt.Ins.call{Sl.Rt.tree.put(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i), Sl.Atom.exp(env, v)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1}}, N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i), Sl.Atom.exp(env, v)], s, k), s, k, N.or.map(Bool.or(Atom.has(a, s, k), Atom.has(v, s, k)), Bool.or(Code.has(h, s, k), Code.has(m, s, k)), N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i), Sl.Atom.exp(env, v)], s, k), Bool.or(N.Ins.has(Gen.ins(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, 1n+n)), s, k)), assoc(Atom.has(a, s, k), Atom.has(v, s, k), Bool.or(Code.has(h, s, k), Code.has(m, s, k)), g), q => N.or.case(Atom.has(a, s, k), Atom.has(v, s, k), H.True(N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i), Sl.Atom.exp(env, v)], s, k)), q, q => H.or.l(N.Exp.has(Sl.Atom.exp(env, a), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, u), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, i), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, v), s, k), False{}))), atom.exp(a, env, s, k, q)), q => H.or.r(N.Exp.has(Sl.Atom.exp(env, a), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, u), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, i), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, v), s, k), False{}))), H.or.r(N.Exp.has(Sl.Atom.exp(env, u), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, i), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, v), s, k), False{})), H.or.r(N.Exp.has(Sl.Atom.exp(env, i), s, k), Bool.or(N.Exp.has(Sl.Atom.exp(env, v), s, k), False{}), H.or.l(N.Exp.has(Sl.Atom.exp(env, v), s, k), False{}, atom.exp(v, env, s, k, q)))))), q => N.or.map(Code.has(h, s, k), Code.has(m, s, k), N.Ins.has(Gen.ins(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, 1n+n)), s, k), q, y => gen.has(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, y), y => gen.has(m, env, fr, 1n+n, s, k, y))),
-        +c1 => +c2 => q => N.or.map(N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i), Sl.Atom.exp(env, v)], s, k), Bool.or(N.Ins.has(c1, s, k), N.Ins.has(c2, s, k)), N.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, u), Sl.Atom.exp(env, i), Sl.Atom.exp(env, v)], s, k), Bool.or(N.Ins.has(c2, s, k), N.Ins.has(c1, s, k)), q, y => y, y => swap(N.Ins.has(c1, s, k), N.Ins.has(c2, s, k), y))), +z => q => q)
+      with.or(Sl.Gen.or(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Sl.Code.gen(m, env, fr, 1n+n), c1 => c2 => Sl.Write.call(u, env, a, i, v, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1})), Fl.Put.room(), d => d, False{}, s, k, or.or(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n), Sl.Code.gen(m, env, fr, 1n+n), c1 => c2 => Sl.Write.call(u, env, a, i, v, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1}), Bool.or(N.Exp.has(Sl.Atom.exp(env, a), s, k), N.Exp.has(Sl.Atom.exp(env, v), s, k)), s, k, N.or.map(Bool.or(Atom.has(a, s, k), Atom.has(v, s, k)), Bool.or(Code.has(h, s, k), Code.has(m, s, k)), Bool.or(N.Exp.has(Sl.Atom.exp(env, a), s, k), N.Exp.has(Sl.Atom.exp(env, v), s, k)), Bool.or(N.Ins.has(Gen.ins(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, 1n+n)), s, k)), assoc(Atom.has(a, s, k), Atom.has(v, s, k), Bool.or(Code.has(h, s, k), Code.has(m, s, k)), g), q => N.or.map(Atom.has(a, s, k), Atom.has(v, s, k), N.Exp.has(Sl.Atom.exp(env, a), s, k), N.Exp.has(Sl.Atom.exp(env, v), s, k), q, q => atom.exp(a, env, s, k, q), q => atom.exp(v, env, s, k, q)), q => N.or.map(Code.has(h, s, k), Code.has(m, s, k), N.Ins.has(Gen.ins(Sl.Code.gen(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env, fr, 1n+n)), s, k), q, y => gen.has(h, Sl.Env.snoc(env, Nt.Exp.loc{n}), fr, 1n+n, s, k, y), y => gen.has(m, env, fr, 1n+n, s, k, y))),
+        +c1 => +c2 => +q => Ac.write(u, z => H.True(N.Ins.has(z, s, k)), env, a, i, v, Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n}, Sl.Exp.any(), c2, c1}, write.far(N.Exp.has(Sl.Atom.exp(env, a), s, k), N.Exp.has(Sl.Atom.exp(env, u), s, k), N.Exp.has(Sl.Atom.exp(env, v), s, k), N.Exp.has(Sl.Atom.exp(env, i), s, k), N.Ins.has(c1, s, k), N.Ins.has(c2, s, k), q), write.near(N.Exp.has(Sl.Atom.exp(env, a), s, k), N.Exp.has(Sl.Atom.exp(env, i), s, k), N.Exp.has(Sl.Atom.exp(env, v), s, k), N.Ins.has(c1, s, k), N.Ins.has(c2, s, k), q))), +z => q => q)
     case Fl.Code.num{+t, +a, +h, +m}:
       local.has(a, env, n, +e => +env2 => +n2 => Sl.Gen.or(Sl.Code.gen(h, env2, fr, n2), Sl.Code.gen(m, env2, fr, n2), c1 => c2 => Nt.Ins.if{Nt.Test.num{t}, e, Sl.Exp.any(), c1, c2}), s, k,
         +e => +env2 => +n2 => x => or.or(Sl.Code.gen(h, env2, fr, n2), Sl.Code.gen(m, env2, fr, n2), c1 => c2 => Nt.Ins.if{Nt.Test.num{t}, e, Sl.Exp.any(), c1, c2}, N.Exp.has(e, s, k), s, k, N.or.map(Atom.has(a, s, k), Bool.or(Code.has(h, s, k), Code.has(m, s, k)), N.Exp.has(e, s, k), Bool.or(N.Ins.has(Gen.ins(Sl.Code.gen(h, env2, fr, n2)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env2, fr, n2)), s, k)), g, x, q => N.or.map(Code.has(h, s, k), Code.has(m, s, k), N.Ins.has(Gen.ins(Sl.Code.gen(h, env2, fr, n2)), s, k), N.Ins.has(Gen.ins(Sl.Code.gen(m, env2, fr, n2)), s, k), q, y => gen.has(h, env2, fr, n2, s, k, y), y => gen.has(m, env2, fr, n2, s, k, y))),

@@ -384,7 +384,7 @@ def looks(+a: U32, +q: U32, +b: U32, +h: {Bool.and(Bool.and(U32.is_eq(a, S.Lab.s
 # the terms of two labels
 def label_of(-c: St.Ctx, -t: U32, -T: Bk.Term, -i: U32, ea: {S.Ref.at(t) == i : U32}, v: Mg.View0<St.Ctx.N(c), t, 15n, T>) -> {T == Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), i)} : Bk.Term}:
   match v:
-    case Mg.View0{ok, eq}:
+    case Mg.View0{ok, eq, cu0}:
       %ea : {T == Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), _)} : Bk.Term}
       eq
 

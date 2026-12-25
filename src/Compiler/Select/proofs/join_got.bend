@@ -94,20 +94,20 @@ def Sym.is_atom(s: Sl.Sym) -> Bool:
     case Sl.Sym.ctor{_, _}:
       False{}
 
-def then.atom(r: Sl.Got, +a: Fl.Atom, +b: Fl.Atom, +as: Y.Atms(), +e: Fl.Val, +g: Fl.Val, +h: E.Hold(Fl.Atom.val(e, a), g, b), k: Ok(r, as, e, g)) -> Ok(Sl.Got.before([b], Nil{}, r), Con{a, as}, e, g):
+def then.atom(r: Sl.Got, +a: Fl.Atom, +b: Fl.Atom, +as: Y.Atms(), +e: Fl.Val, +g: Fl.Val, +h: E.Hold(Fl.Atom.val(e, a), g, b), +y: E.Kept(a, b), k: Ok(r, as, e, g)) -> Ok(Sl.Got.before([b], Nil{}, r), Con{a, as}, e, g):
   match r:
     case Sl.Got{+bs, +os, +m}:
       match k:
         case Tuple{+g1, Tuple{p, Tuple{+x, Tuple{l, w}}}}:
-          (g1, (p, (x, (l, (E.hold.ext(Fl.Atom.val(e, a), g, g1, b, x, h), w)))))
+          (g1, (p, (x, (l, ((E.hold.ext(Fl.Atom.val(e, a), g, g1, b, x, h), y), w)))))
 
-def then.ctor(r: Sl.Got, +a: Fl.Atom, +o: Fl.Op, +n: Nat, +as: Y.Atms(), +e: Fl.Val, +g: Fl.Val, +v: Fl.Val, +l: {Fl.Val.length(g) == n : Nat}, +h: E.Hold(Fl.Atom.val(e, a), Fl.Val.snoc(g, v), Sl.Loc(n)), t: {Fl.Op.run(o, g) == Some{v} : E.Mv()}, f: E.T(Fl.Op.is_fine(o, g)), c: Is.ctor(o),
+def then.ctor(r: Sl.Got, +a: Fl.Atom, +o: Fl.Op, +n: Nat, +as: Y.Atms(), +e: Fl.Val, +g: Fl.Val, +v: Fl.Val, +l: {Fl.Val.length(g) == n : Nat}, +h: E.Hold(Fl.Atom.val(e, a), Fl.Val.snoc(g, v), Sl.Loc(n)), +y: E.Kept(a, Sl.Loc(n)), t: {Fl.Op.run(o, g) == Some{v} : E.Mv()}, f: E.T(Fl.Op.is_fine(o, g)), c: Is.ctor(o),
   k: Ok(r, as, e, Fl.Val.snoc(g, v))) -> Ok(Sl.Got.before([Sl.Loc(n)], [o], r), Con{a, as}, e, g):
   match r:
     case Sl.Got{+bs, +os, +m}:
       match k:
         case Tuple{+g1, Tuple{p, Tuple{+x, Tuple{q, w}}}}:
-          (g1, ((v, (t, (f, (c, p)))), (E.ext.trans(g, Fl.Val.snoc(g, v), g1, E.ext.snoc(g, v), x), (q, (E.hold.ext(Fl.Atom.val(e, a), Fl.Val.snoc(g, v), g1, Sl.Loc(n), x, h), w)))))
+          (g1, ((v, (t, (f, (c, p)))), (E.ext.trans(g, Fl.Val.snoc(g, v), g1, E.ext.snoc(g, v), x), (q, ((E.hold.ext(Fl.Atom.val(e, a), Fl.Val.snoc(g, v), g1, Sl.Loc(n), x, h), y), w)))))
 
 def pack.pair(+vs: Fl.Val) -> {Fl.Val.pack(Sl.Name.tuple(), vs) == Y.Tupled(vs) : Fl.Val}:
   {==}
@@ -115,14 +115,36 @@ def pack.pair(+vs: Fl.Val) -> {Fl.Val.pack(Sl.Name.tuple(), vs) == Y.Tupled(vs) 
 def Pick() -> Type:
   Nat -> Sl.Got
 
+# the atom a, when it holds the place of a size, is not in a cell
+def Keeps(+a: Fl.Atom, s: Sl.Sym) -> Data:
+  match s:
+    case Sl.Sym.atom{+b}:
+      E.Kept(a, b)
+    case Sl.Sym.ctor{_, _}:
+      {Fl.Atom.is_nil(a) == False{} : Bool}
+
+def loc.keeps(s: Sl.Sym, +i: Nat) -> Keeps(Fl.Atom.loc{i}, s):
+  match s:
+    case Sl.Sym.atom{_}:
+      {==}
+    case Sl.Sym.ctor{_, _}:
+      {==}
+
+def keeps(a: Fl.Atom, +env: Y.Syms()) -> Keeps(a, Sl.Env.sym(env, a)):
+  match a:
+    case Fl.Atom.imm{+v}:
+      E.kept.self(Fl.Atom.imm{v})
+    case Fl.Atom.loc{+i}:
+      loc.keeps(Sl.Env.sym(env, Fl.Atom.loc{i}), i)
+
 # the cell of a pair
-def gots.ctor(m: Maybe<&2, Fl.Val>, +a: Fl.Atom, +k: List<&2, Word(8n)>, +bs: Y.Atms(), +as: Y.Atms(), +env: Y.Syms(), +n: Nat, +e: Fl.Val, +g: Fl.Val, +q: {Fl.Atom.val(e, a) == m : E.Mv()}, h: Y.May(m, Sl.Sym.ctor{k, bs}, g), +l: {Fl.Val.length(g) == n : Nat},
+def gots.ctor(m: Maybe<&2, Fl.Val>, +a: Fl.Atom, +k: List<&2, Word(8n)>, +bs: Y.Atms(), +as: Y.Atms(), +env: Y.Syms(), +n: Nat, +e: Fl.Val, +g: Fl.Val, +q: {Fl.Atom.val(e, a) == m : E.Mv()}, h: Y.May(m, Sl.Sym.ctor{k, bs}, g), +o: Keeps(a, Sl.Sym.ctor{k, bs}), +l: {Fl.Val.length(g) == n : Nat},
   i: @+v: Fl.Val -> Ok(Sl.Gots.of(as, env, 1n+n), as, e, Fl.Val.snoc(g, v))) -> Ok(Sl.Got.before([Sl.Loc(n)], [Fl.Op.ctor{k, bs}], Sl.Gots.of(as, env, 1n+n)), Con{a, as}, e, g):
   match m:
     case Some{+v}:
       match h:
         case Tuple{+p, Tuple{+vs, Tuple{+y, Tuple{+r, t}}}}:
-          then.ctor(Sl.Gots.of(as, env, 1n+n), a, Fl.Op.ctor{k, bs}, n, as, e, g, v, l, (%Equal.sym(E.Mv(), Fl.Atom.val(e, a), Some{v}, q) : E.Hold(_, Fl.Val.snoc(g, v), Sl.Loc(n)); at.level(g, v, n, l)),
+          then.ctor(Sl.Gots.of(as, env, 1n+n), a, Fl.Op.ctor{k, bs}, n, as, e, g, v, l, (%Equal.sym(E.Mv(), Fl.Atom.val(e, a), Some{v}, q) : E.Hold(_, Fl.Val.snoc(g, v), Sl.Loc(n)); at.level(g, v, n, l)), E.kept.no(Sl.Loc(n), a, o),
             (%Equal.sym(List<&2, Word(8n)>, k, Sl.Name.tuple(), p) : {Fl.Op.run(Fl.Op.ctor{_, bs}, g) == Some{v} : E.Mv()};
             %Equal.sym(E.Mv(), Fl.Atom.vals(g, bs), Some{vs}, y) : {Maybe.map(&2, Fl.Val, Fl.Val, x => Fl.Val.pack(Sl.Name.tuple(), x), _) == Some{v} : E.Mv()};
             %Equal.sym(Fl.Val, v, Y.Tupled(vs), r) : {Some{Fl.Val.pack(Sl.Name.tuple(), vs)} == Some{_} : E.Mv()};
@@ -130,20 +152,20 @@ def gots.ctor(m: Maybe<&2, Fl.Val>, +a: Fl.Atom, +k: List<&2, Word(8n)>, +bs: Y.
     case None{}:
       K.ft(Ok(Sl.Got.before([Sl.Loc(n)], [Fl.Op.ctor{k, bs}], Sl.Gots.of(as, env, 1n+n)), Con{a, as}, e, g), Equal.sym(Bool, False{}, True{}, Equal.cong(Sl.Sym, Bool, s => Sym.is_atom(s), Sl.Sym.ctor{k, bs}, Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}, h)))
 
-def gots.con(s: Sl.Sym, +a: Fl.Atom, +as: Y.Atms(), +env: Y.Syms(), +n: Nat, +e: Fl.Val, +g: Fl.Val, h: Y.May(Fl.Atom.val(e, a), s, g), +l: {Fl.Val.length(g) == n : Nat}, +v: Y.Envs(env, g, e),
+def gots.con(s: Sl.Sym, +a: Fl.Atom, +as: Y.Atms(), +env: Y.Syms(), +n: Nat, +e: Fl.Val, +g: Fl.Val, h: Y.May(Fl.Atom.val(e, a), s, g), o: Keeps(a, s), +l: {Fl.Val.length(g) == n : Nat}, +v: Y.Envs(env, g, e),
   i: @+g1: Fl.Val -> @+m: Nat -> @d: Y.Envs(env, g1, e) -> @x: {Fl.Val.length(g1) == m : Nat} -> Ok(Sl.Gots.of(as, env, m), as, e, g1)) -> Ok(Sl.Got.then(Sl.Sym.got(s, n), m => Sl.Gots.of(as, env, m)), Con{a, as}, e, g):
   match s:
     case Sl.Sym.atom{+b}:
-      then.atom(Sl.Gots.of(as, env, n), a, b, as, e, g, first.atom(Fl.Atom.val(e, a), b, g, h), i(g, n, v, l))
+      then.atom(Sl.Gots.of(as, env, n), a, b, as, e, g, first.atom(Fl.Atom.val(e, a), b, g, h), o, i(g, n, v, l))
     case Sl.Sym.ctor{+k, +bs}:
-      gots.ctor(Fl.Atom.val(e, a), a, k, bs, as, env, n, e, g, {==}, h, l, +w => i(Fl.Val.snoc(g, w), 1n+n, Y.envs.ext(env, g, Fl.Val.snoc(g, w), e, E.ext.snoc(g, w), v), len.level(g, w, n, l)))
+      gots.ctor(Fl.Atom.val(e, a), a, k, bs, as, env, n, e, g, {==}, h, o, l, +w => i(Fl.Val.snoc(g, w), 1n+n, Y.envs.ext(env, g, Fl.Val.snoc(g, w), e, E.ext.snoc(g, w), v), len.level(g, w, n, l)))
 
 def gots(as: List<&2, Fl.Atom>, +env: Y.Syms(), +n: Nat, +e: Fl.Val, +g: Fl.Val, +v: Y.Envs(env, g, e), +l: {Fl.Val.length(g) == n : Nat}) -> Ok(Sl.Gots.of(as, env, n), as, e, g):
   match as:
     case Nil{}:
       (g, ({==}, (E.ext.refl(g), (l, Unit{}))))
     case Con{+a, +as1}:
-      gots.con(Sl.Env.sym(env, a), a, as1, env, n, e, g, Y.level(a, env, e, g, v), l, v, +g1 => +m => d => x => gots(as1, env, m, e, g1, d, x))
+      gots.con(Sl.Env.sym(env, a), a, as1, env, n, e, g, Y.level(a, env, e, g, v), keeps(a, env), l, v, +g1 => +m => d => x => gots(as1, env, m, e, g1, d, x))
 
 # Facts
 # -----

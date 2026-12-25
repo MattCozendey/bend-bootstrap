@@ -178,6 +178,8 @@ def def_old(
   match o:
     case St.DefOk.none{e}:
       St.DefOk.none{e}
+    case St.DefOk.out{kc}:
+      St.DefOk.out{kc}
     case St.DefOk.some{+y, +t, +b, +f, +e, +j, +T, +v, +o, +hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       +n = Mg.Names.get(N, k)
       +n2 = Mg.Names.get(N, p)
@@ -232,7 +234,7 @@ def ok_next(
 ) -> Ar.Both<St.Ok<Rr.Cx(N, Next(N, ds, k, T, v, o), d), w, Ov.With.def(m, k, x)>, Rr.Plain(Ov.With.def(m, k, x))>:
   match m tb:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}} Fz.Table{+dn1, +fd1, +fn1, +ln1, de1}:
-      Ar.Both{Fz.reads(N, ds, N, Next(N, ds, k, T, v, o), w, d, rows, heads, mask, weak, n, g, new, left, left, book, bm, defs, P.With(S.Def, defs, k, x), same, seen, log, logged, turn, mark, open, ok,
+      Ar.Both{Fz.reads(N, ds, N, Next(N, ds, k, T, v, o), w, d, rows, heads, mask, weak, n, g, new, left, left, book, bm, defs, P.With(S.Def, defs, k, x), same, seen, log, logged, turn, mark, open, ok, u => u,
         no, Fz.room_of(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, ok),
         dn1, P.with_full(S.Def, dn1, defs, k, x, fd1), fn1, ln1,
         defs_next(P.Pow(dn1), N, no, ds, w, defs, dn1, fd1, T.pow_fits(dn1, fn1), k, K.lt.le.lt(U32.to_nat(k), List.length(&2, Mg.Name, N), P.Pow(dn1), Rn.has_len(N, k, hn), ln1), T, v, o, hn, x, px, pl, K.le.refl(P.Pow(dn1)), de1)),

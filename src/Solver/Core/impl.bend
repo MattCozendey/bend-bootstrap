@@ -20,6 +20,9 @@ import ./known.bend as Kn
 #   C from count        checks count defs from the index from on. The reply has the steps that all took,
 #                       the most terms that there were, how many types and bodies of defs they read, and
 #                       then a byte for each def
+#   R                   what the last check of a def read: a number for each type and each body, in the order in
+#                       which they were read first. The number is twice the index of the def, and 1 more when its
+#                       body was unfolded; 2^32 - 1 says that no def has the name. Nothing changes
 #
 # The byte of a def: 1 its check holds, T its type is no type, V its body has not the type, L the live
 # check does not hold, N an earlier def has its name, and ? the steps ran out or the bytes are no book.
@@ -61,15 +64,20 @@ def Places.of(x: Nat, n: Nat) -> Nat:
     case 1n+_:
       n
 
+# the places of a table for a store of 2^rows terms: as many, and at most 2^n. A chain or a cache is right at
+# any size, and needs no mask of its own: an array wraps each place, and an entry names its term
+def Places.near(rows: Nat, n: Nat) -> Nat:
+  Nat.min(rows, n)
+
 # the store has 2^rows terms, 2^book heads and 2^names names. The finder of the book is the one that St
 # has while the book is read. Each step makes one term at most, so the steps are the terms that fit
 def St.new(+rows: Nat, +book: Nat, +names: Nat, left: U32) -> S.St:
   S.St{
     Array.new(S.Row, rows, S.Row{0, 0, 0, 0, 0}), Array.new(S.Head, book, S.Head{0, 0}), U32.sub(U32.shln(1, book), 1),
-    Array.new(S.Weak, Places.of(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, left,
+    Array.new(S.Weak, Places.near(rows, 20n), S.Weak{0, 0, 0}), 1, 1, 0, left,
     S.World{
-      Array.new(S.Head, Places.of(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
-      Array.new(S.Same, Places.of(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
+      Array.new(S.Head, Places.near(rows, 20n), S.Head{0, 0}), U32.sub(U32.shln(1, book), 1), Array.new(S.Def, names, S.Def{0, 0, 0, 0}),
+      Array.new(S.Same, Places.near(rows, 16n), S.Same{0, 0, 0, 0}), Array.new(U32, 1n+names, 0), Array.new(U32, 1n+names, 0),
       0, 0, 0, False{}}}
 
 def Names.new(+letters: Nat, names: Nat) -> R.Names:
@@ -412,6 +420,61 @@ def Core.ask(c: Core, r: Num) -> Reply:
     case Num{from, rest}:
       Core.ask.count(c, from, Num.next(rest))
 
+# What the last check read
+# ------------------------
+
+type Reads is Type:
+  Reads{log: Array<U32>, defs: Array<S.Def>, r: List<&2, Word(8n)>}
+
+# key: the number of a name, and whether its body was asked for. open: the check unfolded opaque defs too
+def Read.of(+key: U32, x: S.Def, +count: U32, open: Bool) -> U32:
+  match x:
+    case S.Def{+i, _, _, f}:
+      Bool.pick(U32, U32.is_zero(i), 4294967295,
+        U32.or(
+          U32.shln(U32.sub(U32.sub(count, 1), U32.sub(R.DEFS(), i)), 1n),
+          Bool.pick(U32, Bool.or(open, U32.is_zero(U32.and(f, 1))), U32.and(key, 1), 0)))
+
+def Reads.def(r: Array<S.Def> & S.Def, log: Array<U32>, key: U32, count: U32, open: Bool, rest: List<&2, Word(8n)>) -> Reads:
+  (defs, x) = r
+  Reads{log, defs, Bytes.four(Read.of(key, x, count, open), rest)}
+
+def Reads.key(r: Array<U32> & U32, defs: Array<S.Def>, count: U32, open: Bool, rest: List<&2, Word(8n)>) -> Reads:
+  (log, +key) = r
+  Reads.def(Array.get(S.Def, defs, U32.shrn(key, 1n)), log, key, count, open, rest)
+
+# the first n reads before the bytes of r
+def Reads.add(n: Nat, +count: U32, +open: Bool, r: Reads) -> Reads:
+  match n r:
+    case 0n r:
+      r
+    case 1n++p Reads{log, defs, rest}:
+      Reads.add(p, count, open, Reads.key(Array.get(U32, log, U32.from_nat(p)), defs, count, open, rest))
+
+def Core.reads.end(
+  r: Reads, book: Array<S.Head>, bm: U32, same: Array<S.Same>, seen: Array<U32>, logged: U32, turn: U32, mark: U32, open: Bool,
+  rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32,
+  ns: R.Names, st: List<&2, U32>, order: Array<U32>, count: U32, bad: Bool,
+  uses: Array<U32>, room: U32, known: Kn.Known, whole: Bool, steps: U32, most: U32, reads: U32
+) -> Reply:
+  match r:
+    case Reads{log, defs, bs}:
+      Reply{
+        bs,
+        Core{
+          R.Reader{
+            S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}},
+            ns, st, order, count, bad},
+          uses, room, known, whole, steps, most, reads}}
+
+def Core.reads(c: Core) -> Reply:
+  match c:
+    case Core{R.Reader{S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, +open}}, ns, st, order, +count, bad}, uses, room, known, whole, steps, most, reads}:
+      Core.reads.end(
+        Reads.add(U32.to_nat(logged), count, open, Reads{log, defs, Nil{}}),
+        book, bm, same, seen, logged, turn, mark, open, rows, heads, mask, weak, n, g, new, left, ns, st, order, count, bad,
+        uses, room, known, whole, steps, most, reads)
+
 # at most 24
 def Size.of(+x: U32) -> Nat:
   U32.to_nat(U32.min(x, 24))
@@ -446,6 +509,8 @@ def Core.go(way: Nat, bs: List<&2, Word(8n)>, c: Core) -> Reply:
       Core.text(c, bs)
     case 2n:
       Core.ask(c, Num.next(bs))
+    case 3n:
+      Core.reads(c)
     case _:
       Reply{Nil{}, c}
 
@@ -457,4 +522,7 @@ def Core.run(i: List<&2, Word(8n)>, c: Core) -> Reply:
     case Con{b, bs}:
       +x = Sd.Byte.to_u32(b)
       Core.go(
-        Bool.pick(Nat, U32.is_eq(x, 73), 0n, Bool.pick(Nat, U32.is_eq(x, 66), 1n, Bool.pick(Nat, U32.is_eq(x, 67), 2n, 3n))), bs, c)
+        Bool.pick(
+          Nat, U32.is_eq(x, 73), 0n,
+          Bool.pick(Nat, U32.is_eq(x, 66), 1n, Bool.pick(Nat, U32.is_eq(x, 67), 2n, Bool.pick(Nat, U32.is_eq(x, 82), 3n, 4n)))),
+        bs, c)

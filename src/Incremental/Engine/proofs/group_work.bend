@@ -81,9 +81,9 @@ def Ended(+st: En.Engine, +la: En.Last, pl: Bool) -> En.Engine:
 
 def object.ended(i: Nt.Home, st: En.Engine, -la: En.Last, -pl: Bool) -> {En.Engine.object(i, Ended(st, la, pl)) == En.Engine.object(i, st) : G.Obj()}:
   match i st:
-    case Nt.Home.def{_, _} En.Engine{_, _, _, _, _, _, _, _}:
+    case Nt.Home.def{_, _} En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
-    case Nt.Home.rt{} En.Engine{_, _, _, _, _, _, _, _}:
+    case Nt.Home.rt{} En.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def present.ended(+st: En.Engine, +la: En.Last, +pl: Bool, +s: Nt.Side, +k: List<&2, Word(8n)>, p: Present(st, s, k)) -> Present(Ended(st, la, pl), s, k):
@@ -199,12 +199,12 @@ def Was(st: En.Engine) -> List<&2, Nt.Home>:
 
 def was.ended(st: En.Engine, -la: En.Last, -pl: Bool) -> {Was(Ended(st, la, pl)) == Now(st) : List<&2, Nt.Home>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, En.Notes{_, _, _, _}, _}:
+    case En.Engine{_, _, _, _, _, _, En.Notes{_, _, _, _}, _, _}:
       {==}
 
 def now.ended(st: En.Engine, -la: En.Last, -pl: Bool) -> {Now(Ended(st, la, pl)) == Nil{} : List<&2, Nt.Home>}:
   match st:
-    case En.Engine{_, _, _, _, _, _, En.Notes{_, _, _, _}, _}:
+    case En.Engine{_, _, _, _, _, _, En.Notes{_, _, _, _}, _, _}:
       {==}
 
 def now.move(+m: Mv.Move, +st: En.Engine) -> {Now(Mv.Move.run(m, st)) == Now(st) : List<&2, Nt.Home>}:

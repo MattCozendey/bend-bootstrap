@@ -124,7 +124,7 @@ def named_ref(-r: R.Named, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +l: Se.
       %Equal.sym(R.Named, r, R.Named{Da.na(n), x}, eq) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Ref{k}}, its}}, R.Reader.named(_, St.st(m), Ar.arr(U32, order), count, st, 3), d, dn, kp>
       +sm = Sl.name_small(Rr.Cx(N, ds, d), w, m, Rt.ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), x, h)
       Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.term{Bk.Term.Ref{k}}, its, S.Ref.leaf(3, x), st,
-        Ss.Top{S.Ref.leaf(3, x), st, {==}, Ss.Tm{(%g : Mg.Is<N, w, S.Ref.leaf(3, x), Bk.Term.Ref{_}>; Sl.is_ref(Rr.Cx(N, ds, d), w, x, h, sm)), leaf_old(3, x, sm, B.shape5(3, {==}, B.bits(3)))}, sk})
+        Ss.Top{S.Ref.leaf(3, x), st, {==}, Ss.Tm{(%g : Mg.Is<N, w, S.Ref.leaf(3, x), Bk.Term.Ref{_}>; Sl.is_ref(Rr.Cx(N, ds, d), w, x, h, sm, St.uncut_open(N, x, St.read_uncut(Rr.Cx(N, ds, d), w, m, Rt.ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), {==})))), leaf_old(3, x, sm, B.shape5(3, {==}, B.bits(3)))}, sk})
 
 def t_lab(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.lab(its), R.Token.high(11n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:

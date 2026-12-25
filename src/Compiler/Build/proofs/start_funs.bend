@@ -36,6 +36,6 @@ def start.is(+u: Nat, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, -ns: Nm.Trie
 # FACT: the functions that start a program are those of the same code with any facts
 def funs.is(kn: Bd.Known, -ns: Nm.Trie<Fc.Info>) -> {Bd.Start.funs(kn) == Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(Bd.Known.sigs(kn), Pg.Program.name.main()))) : List<&2, Nt.Fun>}:
   match kn:
-    case Bd.Known{+n, +sg, +ifs}:
-      %start.is(Rt.Rt.start(), sg, Pg.Program.name.main(), ns) : {Bd.Start.funs(Bd.Known{n, sg, ifs}) == Sl.Home.funs(_) : List<&2, Nt.Fun>}
+    case Bd.Known{+n, +sg, +ifs, +fd}:
+      %start.is(Rt.Rt.start(), sg, Pg.Program.name.main(), ns) : {Bd.Start.funs(Bd.Known{n, sg, ifs, fd}) == Sl.Home.funs(_) : List<&2, Nt.Fun>}
       {==}

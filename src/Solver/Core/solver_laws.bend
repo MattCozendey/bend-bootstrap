@@ -26,8 +26,8 @@ import ./write.bend as W
 #
 #   Law.Reads     what a page gives is in rows that a caller can read
 #   Law.Answers   each question of a batch gets an answer, on one of as many pages as there are questions
-#   Law.Checks    when a question rests on no hole, all that the core says of what it rests on comes out, with enough
-#                 fuel: a found, or each def that it refuses. The rest of the book may be bad or open
+#   Law.Checks    when a question rests on no hole, all that one run of the core says of what it rests on comes out,
+#                 with enough fuel: a found, or each def that it refuses. The rest of the book may be bad or open
 #   Law.Bodies    a found comes with a body for each hole, and is never said of a def that the book does not have
 #   Law.Hints     an unknown comes with a hint, and each hint is true: a partial result with the exact goals that
 #                 are left, a fix of the book, or bodies that are ruled out with all worlds that agree on them
@@ -172,6 +172,9 @@ type Hint is Data:
   Hint.twice{by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>}
   # as refused, but the letter b says that the core came to a limit of its own, and not that the def is wrong
   Hint.gave_up{choices: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)}
+  # in each world that has these bodies the core refuses the def k with the letter b, as long as it may use only the
+  # types of the holes heads. It is no refusal in the book itself, where the core can look into their bodies too
+  Hint.headed{choices: List<&2, Choice>, heads: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, b: Word(8n)}
   # the fuel ended at the def k; so many units more bring an answer or another hint
   Hint.fuel{k: List<&2, Word(8n)>, units: U32}
   # the solver has no way yet to establish this tag at this position
@@ -404,6 +407,56 @@ def Answered.In(i: S.Instance, world: List<&2, Bk.Term>, k: List<&2, Word(8n)>, 
 def Answered.All(i: S.Instance, cs: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
   Sigma<Choices.Fit(i, cs), _ => @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Answered.In(i, world, k, b)>
 
+# a head keeps its type, and has its own name for its body. It is opaque, so the core does not unfold it: the core
+# can use the type only, and what it accepts with heads holds for each body in their place. The core unfolds opaque
+# defs too when it checks one. For such a check plain takes the flags of all defs but the heads away
+def Def.headed(is_head: Bool, plain: Bool, +k: List<&2, Word(8n)>, T: Bk.Term, v: Bk.Term, o: Bool) -> Bk.Def:
+  match is_head:
+    case True{}:
+      Bk.Def{k, T, Bk.Term.Ref{k}, True{}}
+    case False{}:
+      Bk.Def{k, T, v, Bool.and(Bool.not(plain), o)}
+
+# the defs with those of the names hs as heads
+def Defs.headed(ds: List<&2, Bk.Def>, +hs: List<&2, List<&2, Word(8n)>>, +plain: Bool) -> List<&2, Bk.Def>:
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{Bk.Def{+k, T, v, o}, rest}:
+      Con{Def.headed(Th.Names.has(hs, k), plain, k, T, v, o), Defs.headed(rest, hs, plain)}
+
+def Defs.is_opaque(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Bool:
+  match ds:
+    case Nil{}:
+      False{}
+    case Con{Bk.Def{j, _, _, o}, rest}:
+      (Th.Names.has([k], j) && o) || Defs.is_opaque(rest, k)
+
+# the part ks of the book in the world, with the heads, for a check of the def k
+def Headed.book(+i: S.Instance, world: List<&2, Bk.Term>, ks: List<&2, List<&2, Word(8n)>>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
+  Defs.headed(D.Defs.keep(D.Instance.fill(i, world), ks), hs, Defs.is_opaque(Old.Instance.book(i), k))
+
+# as Answered.In, with the heads
+def Headed.In(i: S.Instance, world: List<&2, Bk.Term>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
+  Sigma<
+    List<&2, List<&2, Word(8n)>>,
+    ks => Sigma<
+      {Defs.within(Headed.book(i, world, ks, hs, k), ks) == True{} : Bool},
+      _ => Sigma<Nat, j => Sigma<
+        Def.at(Headed.book(i, world, ks, hs, k), j, k),
+        _ => Told<Headed.book(i, world, ks, hs, k), j, b>>>>>
+
+# the heads are holes of the book, and k is none of them: a head as such is always refused
+def Heads.fit(i: S.Instance, +hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Bool:
+  match i:
+    case S.Instance{ds, open}:
+      Bool.not(Th.Names.has(hs, k)) && Th.Names.within(hs, open) && Th.Names.within(hs, Defs.names(ds))
+
+def Headed.All(i: S.Instance, cs: List<&2, Choice>, hs: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
+  Sigma<
+    {Heads.fit(i, hs, k) == True{} : Bool},
+    _ => Sigma<Choices.Fit(i, cs), _ => @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Headed.In(i, world, hs, k, b)>>
+
 # each list with all names that the def by uses has k
 def Uses(ds: List<&2, Bk.Def>, by: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Type:
   @ks: List<&2, List<&2, Word(8n)>> -> {Defs.within(D.Defs.keep(ds, [by]), ks) == True{} : Bool} -> {Th.Names.has(ks, k) == True{} : Bool}
@@ -448,6 +501,8 @@ def Hint.True(i: S.Instance, left: U32, h: Hint, q: S.Question) -> Type:
       Sigma<{Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, _ => Answered.All(i, choices, k, b)>
     case Hint.gave_up{choices, k, b}:
       Sigma<{Letter.gives_up(Sd.Byte.to_u32(b)) == True{} : Bool}, _ => Answered.All(i, choices, k, b)>
+    case Hint.headed{choices, heads, k, b}:
+      Sigma<{Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, _ => Headed.All(i, choices, heads, k, b)>
     case Hint.missing{by, k}:
       Missing.True(i, q, by, k)
     case Hint.twice{by, k}:
@@ -621,31 +676,44 @@ def Letter(+n: Sizes, +ds: List<&2, Bk.Def>, j: Nat) -> Maybe<&2, Word(8n)>:
     L.Reply.bytes(C.Core.run(L.Command.ask(0, U32.from_nat(List.length(&2, Bk.Def, ds))), L.Core.after(Commands.whole(n, ds), C.Core.first()))),
     Nat.add(12n, j))
 
-# each def of the first m has the letter 1
-def Accepts(+n: Sizes, +ds: List<&2, Bk.Def>, m: Nat) -> Data:
+def Name.at(ds: List<&2, Bk.Def>, j: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
+  match ds j:
+    case Nil{} _:
+      None{}
+    case Con{d, _} 0n:
+      Some{L.Def.name(d)}
+    case Con{_, rest} 1n++p:
+      Name.at(rest, p)
+
+def Name.among(k: Maybe<&2, List<&2, Word(8n)>>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match k:
+    case None{}:
+      False{}
+    case Some{k}:
+      Th.Names.has(ks, k)
+
+# the letter of a def that counts accepts it, or at least decides on it
+def Letter.when(counts: Bool, l: Maybe<&2, Word(8n)>, accepts: Bool) -> Bool:
+  match counts l:
+    case False{} _:
+      True{}
+    case True{} None{}:
+      False{}
+    case True{} Some{b}:
+      +x = Sd.Byte.to_u32(b)
+      Bool.pick(Bool, accepts, U32.is_eq(x, 49), Bool.not(Letter.gives_up(x)))
+
+# so it is for each def of the first m whose name is in ks
+def Letters(+accepts: Bool, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, m: Nat) -> Data:
   match m:
     case 0n:
       Unit
     case 1n++p:
-      Sigma<&2, &2, {Letter(n, ds, p) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, _ => Accepts(n, ds, p)>
+      Sigma<&2, &2, {Letter.when(Name.among(Name.at(ds, p), ks), Letter(n, ds, p), accepts) == True{} : Bool}, _ => Letters(accepts, n, ds, ks, p)>
 
-# the core comes to no limit of its own at the first m defs
-def Decides(+n: Sizes, +ds: List<&2, Bk.Def>, m: Nat) -> Type:
-  match m:
-    case 0n:
-      Unit
-    case 1n++p:
-      Sigma<
-        Sigma<
-          Word(8n),
-          b => Sigma<
-            {Letter(n, ds, p) == Some{b} : Maybe<&2, Word(8n)>},
-            _ => {Letter.gives_up(Sd.Byte.to_u32(b)) == False{} : Bool}>>,
-        _ => Decides(n, ds, p)>
-
-# sizes at which the core decides each def, or else the largest ones
-def Sizes.Fit(+n: Sizes, +ds: List<&2, Bk.Def>) -> Type:
-  Either<Decides(n, ds, List.length(&2, Bk.Def, ds)), {n == Sizes{24, 24, 24, 24} : Sizes}>
+# sizes at which the core decides each def of the names ks, or else the largest ones
+def Sizes.Fit(+n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
+  Either<Letters(False{}, n, ds, ks, List.length(&2, Bk.Def, ds)), {n == Sizes{24, 24, 24, 24} : Sizes}>
 
 def Names.apart(ks: List<&2, List<&2, Word(8n)>>, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match ks:
@@ -686,25 +754,36 @@ def Enough(
         Q
       )>>
 
-# the core of the sizes n accepts each def of the part ds: a page says found
-def Comes.found(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, +n: Sizes, +ds: List<&2, Bk.Def>) -> Type:
-  Accepts(n, ds, List.length(&2, Bk.Def, ds)) -> Enough(s, c, q, page => Contract.Solver.Gives(D.domain(), s, page, 0n, Contract.Verdict.Found{}))
+# the core of the sizes n accepts each def of the names ks in the book ds: a page says found
+def Comes.found(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
+  Letters(True{}, n, ds, ks, List.length(&2, Bk.Def, ds)) ->
+    Enough(s, c, q, page => Contract.Solver.Gives(D.domain(), s, page, 0n, Contract.Verdict.Found{}))
 
-# it refuses the def k of the part with the letter b: a page says so, or has an answer
-def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, +n: Sizes, +ds: List<&2, Bk.Def>) -> Type:
-  @j: Nat -> @k: List<&2, Word(8n)> -> @b: Word(8n) -> Def.at(ds, j, k) ->
+# it refuses one of them, k, with the letter b: a page says so, or has an answer
+def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, +n: Sizes, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Type:
+  @j: Nat -> @+k: List<&2, Word(8n)> -> @b: Word(8n) -> {Th.Names.has(ks, k) == True{} : Bool} -> Def.at(ds, j, k) ->
     {Letter(n, ds, j) == Some{b} : Maybe<&2, Word(8n)>} -> {Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool} ->
       Enough(s, c, q, page => Either<
         Sigma<Contract.Verdict, v => Sigma<Sure(v), _ => Contract.Solver.Gives(D.domain(), s, page, 0n, v)>>,
         Hinted(s, rows, page, 0n, Hint.refused{Nil{}, k, b})>)
 
+# js holds ks and all that its own defs name, so the core can take these defs as a book
+def Holds.more(+i: S.Instance, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>) -> Type:
+  Sigma<
+    {Th.Names.within(ks, js) == True{} : Bool},
+    _ => {Defs.within(D.Defs.keep(Old.Instance.book(i), js), js) == True{} : Bool}>
+
 # When the question rests on no hole, what the core says of all that it rests on comes out, with enough fuel, whatever
-# else the book has. The solver chooses the sizes
+# else the book has. The solver chooses the sizes, and the defs js that it gives to the core: so one run can serve many
+# questions
 def Law.Checks(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
   @i: S.Instance -> @c: Contract.Solver.CompiledInstance(D.domain(), s) -> Contract.Solver.Represents(D.domain(), s, c, i) ->
-    @q: S.Question -> @ks: List<&2, List<&2, Word(8n)>> -> Part(i, q, ks) -> Sigma<Sizes, n => Sigma<Sizes.Fit(n, D.Defs.keep(Old.Instance.book(i), ks)), _ => Sigma<
-      Comes.found(s, c, q, n, D.Defs.keep(Old.Instance.book(i), ks)),
-      _ => Comes.refused(s, rows, c, q, n, D.Defs.keep(Old.Instance.book(i), ks))>>>
+    @q: S.Question -> @ks: List<&2, List<&2, Word(8n)>> -> Part(i, q, ks) ->
+      Sigma<List<&2, List<&2, Word(8n)>>, js => Sigma<Holds.more(i, ks, js), _ => Sigma<Sizes, n => Sigma<
+        Sizes.Fit(n, D.Defs.keep(Old.Instance.book(i), js), ks),
+        _ => Sigma<
+          Comes.found(s, c, q, n, D.Defs.keep(Old.Instance.book(i), js), ks),
+          _ => Comes.refused(s, rows, c, q, n, D.Defs.keep(Old.Instance.book(i), js), ks)>>>>>
 
 def Hints.Of(
   s: Solver(),
@@ -758,6 +837,8 @@ def Hint.Lasts(h: Hint) -> Type:
     case Hint.cut{_}:
       Unit
     case Hint.refused{_, _, _}:
+      Unit
+    case Hint.headed{_, _, _, _}:
       Unit
     case _:
       Empty
@@ -825,7 +906,7 @@ def Said.Then(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2,
 
 # what the session gives back has the news of the question
 def Has(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, session: Contract.Solver.Session(D.domain(), s), q: S.Question, n: News) -> Type:
-  @c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
+  @-c: Contract.Solver.CompiledInstance(D.domain(), s) -> @left: List<&2, S.Question> ->
     {Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, session) == (c, left) : Contract.Solver.CompiledInstance(D.domain(), s) & List<&2, S.Question>} -> Free(s, rows, c, q, n)
 
 def Has.Next(

@@ -9,7 +9,7 @@ import ./laws.bend as L
 #
 # What the solver's own program owes: the def that takes the bytes of one question and gives the bytes of
 # one answer. The program is not written yet, so the law is a type that takes it (run). Lean uses a proof of
-# it, about the program that is compiled, for found_def and found_book (../scripts/Lean/Verdict.lean).
+# it, about the program that is compiled, for found_def and found_book (../Verdict.lean).
 #
 #   question  the byte Q, then a book as the Lean writer writes it. Its first def holds the names of the open
 #             defs (its type, an enum) and the names of the goals (its body, an enum); the others are the book

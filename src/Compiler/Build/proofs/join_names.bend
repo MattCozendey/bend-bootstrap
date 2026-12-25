@@ -1,7 +1,7 @@
 # Build: a joined block names each home that the block names
 # ===========================================================
 #
-# Select joins the blocks of a home (Sl.Home.blocks). The walk of a book finds the homes of a
+# Select joins the blocks of a home, and gives them better codes (Sl.Home.blocks). The walk of a book finds the homes of a
 # program by the names in its functions, and a program is closed when it has each home that its
 # blocks name. So a home that a block names has to be in the code of the joined block too.
 #
@@ -19,6 +19,9 @@ import ./walk_homes.bend as H
 import ./walk_bare.bend as B
 import ./walk_names.bend as N
 import ./walk_sel.bend as S
+import ./recode_names.bend as Rn
+import ../../Recode/impl.bend as Rc
+import ../../Select/proofs/better.bend as Be
 import ../../Flow/spec.bend as Fs
 
 def Atom.has(a: Fl.Atom, +s: Nt.Side, +k: N.Name()) -> Bool:
@@ -309,9 +312,70 @@ def open.has(b: Bool, +bs: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), +g: H.
     case False{}:
       g
 
+# Better codes
+# ------------
+
+def better.has(a: Fl.Block, +b: Fl.Block, +m: U32, +s: Nt.Side, +k: N.Name(), h: Be.Better(a, b, m), +g: H.True(S.Blocks.has([a], s, k))) -> H.True(S.Blocks.has([b], s, k)):
+  match a:
+    case Fl.Block{+f, +w, +n, +c}:
+      match h:
+        case Inl{e}:
+          %e : H.True(S.Blocks.has([_], s, k))
+          g
+        case Inr{Tuple{+d, Tuple{+t, Tuple{_, e}}}}:
+          %e : H.True(S.Blocks.has([_], s, k))
+          H.or.l(S.Code.has(d, s, k), False{}, Rn.walk(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}, s, k, t, S.or.none(S.Code.has(c, s, k), g)))
+
+def cons.l(a: Fl.Block, +r: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), h: H.True(S.Blocks.has([a], s, k))) -> H.True(S.Blocks.has(Con{a, r}, s, k)):
+  match a:
+    case Fl.Block{_, _, _, +c}:
+      H.or.l(S.Code.has(c, s, k), S.Blocks.has(r, s, k), S.or.none(S.Code.has(c, s, k), h))
+
+def cons.r(a: Fl.Block, +r: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), h: H.True(S.Blocks.has(r, s, k))) -> H.True(S.Blocks.has(Con{a, r}, s, k)):
+  match a:
+    case Fl.Block{_, _, _, +c}:
+      H.or.r(S.Code.has(c, s, k), S.Blocks.has(r, s, k), h)
+
+def all.has(as: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, +m: U32, +s: Nt.Side, +k: N.Name(), h: Be.All(as, bs, m), +g: H.True(S.Blocks.has(as, s, k))) -> H.True(S.Blocks.has(bs, s, k)):
+  match as bs:
+    case Nil{} Nil{}:
+      g
+    case Con{Fl.Block{+f, +w, +n, +c}, +r} Con{+b, +q}:
+      (x, y) = h
+      N.or.case(S.Code.has(c, s, k), S.Blocks.has(r, s, k), H.True(S.Blocks.has(Con{b, q}, s, k)), g,
+        z => cons.l(b, q, s, k, better.has(Fl.Block{f, w, n, c}, b, m, s, k, x, H.or.l(S.Code.has(c, s, k), False{}, z))),
+        z => cons.r(b, q, s, k, all.has(r, q, m, s, k, y, z)))
+    case Nil{} Con{+b, +q}:
+      K.ff(H.True(S.Blocks.has(Con{b, q}, s, k)), g)
+    case Con{+a, +r} Nil{}:
+      Empty.absurd(H.True(S.Blocks.has(Nil{}, s, k)), h)
+
+def better.bare(a: Fl.Block, +b: Fl.Block, +m: U32, h: Be.Better(a, b, m), +g: H.True(B.Block.is_bare(a))) -> H.True(B.Block.is_bare(b)):
+  match a:
+    case Fl.Block{+f, +w, +n, +c}:
+      match h:
+        case Inl{e}:
+          %e : H.True(B.Block.is_bare(_))
+          g
+        case Inr{Tuple{+d, Tuple{_, Tuple{+t, e}}}}:
+          %e : H.True(B.Block.is_bare(_))
+          B.block.fits(Fl.Block{f, w, n, d}, m, Be.small.fits(f, w, n, d, m, K.and.l(Fl.Way.fits(w, n), B.Code.is_bare(c), g), t))
+
+def all.bare(as: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, +m: U32, h: Be.All(as, bs, m), +g: H.True(B.Blocks.are_bare(as))) -> H.True(B.Blocks.are_bare(bs)):
+  match as bs:
+    case Nil{} Nil{}:
+      {==}
+    case Con{+a, +r} Con{+b, +q}:
+      (x, y) = h
+      H.and.i(B.Block.is_bare(b), B.Blocks.are_bare(q), better.bare(a, b, m, x, K.and.l(B.Block.is_bare(a), B.Blocks.are_bare(r), g)), all.bare(r, q, m, y, K.and.r(B.Block.is_bare(a), B.Blocks.are_bare(r), g)))
+    case Nil{} Con{+b, +q}:
+      Empty.absurd(H.True(B.Blocks.are_bare(Con{b, q})), h)
+    case Con{+a, +r} Nil{}:
+      {==}
+
 # FACT: a home that blocks name is one that their object names
 def obj.has(+bs: List<&2, Fl.Block>, +s: Nt.Side, +k: N.Name(), +b: H.True(B.Blocks.are_bare(bs)), h: H.True(Bp.Homes.has(Bp.Blocks.homes(bs), Nt.Home.def{s, k}))) -> H.True(N.Funs.has(Sl.Home.funs(bs), s, k)):
-  S.sel.has(Sl.Home.blocks(bs), s, k, open.has(Sl.Blocks.are_open(bs), bs, s, k, (%S.blocks.homes(bs, s, k, b) : H.True(_); h)))
+  S.sel.has(Sl.Home.blocks(bs), s, k, all.has(Sl.Home.joined(bs), Sl.Home.blocks(bs), Sl.Join.room(), s, k, Be.all.home(Sl.Home.joined(bs)), open.has(Sl.Blocks.are_open(bs), bs, s, k, (%S.blocks.homes(bs, s, k, b) : H.True(_); h))))
 
 # Constants with no cell
 # ----------------------
@@ -341,7 +405,7 @@ def open.bare(b: Bool, +bs: List<&2, Fl.Block>, h: H.True(B.Blocks.are_bare(bs))
 
 # FACT
 def home.bare(+bs: List<&2, Fl.Block>, h: H.True(B.Blocks.are_bare(bs))) -> H.True(B.Blocks.are_bare(Sl.Home.blocks(bs))):
-  open.bare(Sl.Blocks.are_open(bs), bs, h)
+  all.bare(Sl.Home.joined(bs), Sl.Home.blocks(bs), Sl.Join.room(), Be.all.home(Sl.Home.joined(bs)), open.bare(Sl.Blocks.are_open(bs), bs, h))
 
 # The homes of joined blocks
 # --------------------------
@@ -372,4 +436,4 @@ def open.of(b: Bool, +bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +e: H.True(F
 
 # FACT: no function of the home h is one of another home
 def home.apart(+bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +s: Nt.Side, +k: N.Name(), +e: H.True(Fs.Blocks.are_of(bs, h, u)), +ne: {Nt.Home.is_eq(h, Nt.Home.def{s, k}) == False{} : Bool}) -> N.Funs.apart(Sl.Home.funs(bs), s, k):
-  S.sel.apart(Sl.Home.blocks(bs), h, u, s, k, open.of(Sl.Blocks.are_open(bs), bs, h, u, e), ne)
+  S.sel.apart(Sl.Home.blocks(bs), h, u, s, k, Be.home.of(Sl.Home.joined(bs), h, u, open.of(Sl.Blocks.are_open(bs), bs, h, u, e)), ne)

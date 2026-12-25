@@ -10,14 +10,10 @@ import ../../shared/wasm/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../../Link/spec.bend as Ls
 import ../impl.bend as Sl
 import ./join_blocks.bend as Jb
 import ./join_jumps.bend as Jj
 import ./join_spec.bend as J
-import ./raw_spec.bend as Rs
-import ./source.bend as So
-import ./spec.bend as Ss
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -27,22 +23,6 @@ def Bls() -> Data:
 
 def Pts() -> Data:
   List<&2, Fs.Part>
-
-# The functions
-# -------------
-
-def parts.source(ps: Pts()) -> {Rs.Parts.sel(J.Parts.join(ps)) == Ss.Parts.native(ps) : List<&2, Nt.Part>}:
-  match ps:
-    case Nil{}:
-      {==}
-    case Con{Fs.Part{+h, +bs}, +rest}:
-      Equal.cong(List<&2, Nt.Part>, List<&2, Nt.Part>, x => Con{Nt.Part{h, Sl.Home.funs(bs)}, x}, Rs.Parts.sel(J.Parts.join(rest)), Ss.Parts.native(rest), parts.source(rest))
-
-# LAW: the functions of p are those of p joined, whose blocks are taken as they are
-def source(p: Fs.Prog) -> {Rs.Prog.sel(J.Prog.join(p)) == Ss.Prog.source(p) : Ls.Source}:
-  match p:
-    case Fs.Prog{+st, +ps}:
-      So.source.same(Rs.Prog.sel(J.Prog.join(Fs.Prog{st, ps})), Ss.Prog.source(Fs.Prog{st, ps}), ({==}, ({==}, parts.source(ps))))
 
 # Names
 # -----
@@ -62,26 +42,26 @@ def each.of(as: Bls(), bs: Bls(), +p: Fs.Prog, +h: Nt.Home, +u: Nat, e: Jb.Each(
       K.and.i(Fl.Block.is_at(b, f), Fs.Blocks.are_of(s, h, 1n+u), (%Jb.is.same(a, b, f, m) : T(_); K.and.l(Fl.Block.is_at(a, f), Fs.Blocks.are_of(r, h, 1n+u), n)),
         each.of(r, s, p, h, 1n+u, y, K.and.r(Fl.Block.is_at(a, f), Fs.Blocks.are_of(r, h, 1n+u), n)))
 
-def home.of(+bs: Bls(), +h: Nt.Home, +n: T(Fs.Blocks.are_of(bs, h, 0n))) -> T(Fs.Blocks.are_of(Sl.Home.blocks(bs), h, 0n)):
+def home.of(+bs: Bls(), +h: Nt.Home, +n: T(Fs.Blocks.are_of(bs, h, 0n))) -> T(Fs.Blocks.are_of(Sl.Home.joined(bs), h, 0n)):
   +p = {Fs.Prog{Nil{}, [Fs.Part{h, bs}]} : Fs.Prog}
-  each.of(bs, Sl.Home.blocks(bs), p, h, 0n, Jb.home.each(bs, p, h, n, Inl{({==}, {==})}), n)
+  each.of(bs, Sl.Home.joined(bs), p, h, 0n, Jb.home.each(bs, p, h, n, Inl{({==}, {==})}), n)
 
-def has.same(ps: Pts(), +h: Nt.Home) -> {Fs.Parts.has(ps, h) == Fs.Parts.has(J.Parts.join(ps), h) : Bool}:
+def has.same(ps: Pts(), +h: Nt.Home) -> {Fs.Parts.has(ps, h) == Fs.Parts.has(J.Parts.mid(ps), h) : Bool}:
   match ps:
     case Nil{}:
       {==}
     case Con{Fs.Part{+g, +bs}, +rest}:
-      Equal.cong(Bool, Bool, x => Bool.or(Nt.Home.is_eq(g, h), x), Fs.Parts.has(rest, h), Fs.Parts.has(J.Parts.join(rest), h), has.same(rest, h))
+      Equal.cong(Bool, Bool, x => Bool.or(Nt.Home.is_eq(g, h), x), Fs.Parts.has(rest, h), Fs.Parts.has(J.Parts.mid(rest), h), has.same(rest, h))
 
-def parts.named(ps: Pts(), +n: T(Fs.Parts.are_named(ps))) -> T(Fs.Parts.are_named(J.Parts.join(ps))):
+def parts.named(ps: Pts(), +n: T(Fs.Parts.are_named(ps))) -> T(Fs.Parts.are_named(J.Parts.mid(ps))):
   match ps:
     case Nil{}:
       {==}
     case Con{Fs.Part{+h, +bs}, +rest}:
       +a = Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))
-      +b = Bool.not(Fs.Parts.has(J.Parts.join(rest), h))
-      K.and.i(Bool.and(Bool.and(a, b), Fs.Blocks.are_of(Sl.Home.blocks(bs), h, 0n)), Fs.Parts.are_named(J.Parts.join(rest)),
-        K.and.i(Bool.and(a, b), Fs.Blocks.are_of(Sl.Home.blocks(bs), h, 0n), (%has.same(rest, h) : T(Bool.and(a, Bool.not(_))); Jb.named.two(h, bs, rest, n)), home.of(bs, h, Jb.named.of(h, bs, rest, n))),
+      +b = Bool.not(Fs.Parts.has(J.Parts.mid(rest), h))
+      K.and.i(Bool.and(Bool.and(a, b), Fs.Blocks.are_of(Sl.Home.joined(bs), h, 0n)), Fs.Parts.are_named(J.Parts.mid(rest)),
+        K.and.i(Bool.and(a, b), Fs.Blocks.are_of(Sl.Home.joined(bs), h, 0n), (%has.same(rest, h) : T(Bool.and(a, Bool.not(_))); Jb.named.two(h, bs, rest, n)), home.of(bs, h, Jb.named.of(h, bs, rest, n))),
         parts.named(rest, Jb.named.rest(h, bs, rest, n)))
 
 # Jumps
@@ -228,7 +208,7 @@ def open.if(o: Bool, +bs: Bls(), +B: Bls(), +w: T(Fs.Blocks.are_ok(bs, B))) -> T
     case False{}:
       w
 
-def home.ok(+bs: Bls(), +B: Bls(), +w: T(Fs.Blocks.are_ok(bs, B))) -> T(Fs.Blocks.are_ok(Sl.Home.blocks(bs), B)):
+def home.ok(+bs: Bls(), +B: Bls(), +w: T(Fs.Blocks.are_ok(bs, B))) -> T(Fs.Blocks.are_ok(Sl.Home.joined(bs), B)):
   open.if(Sl.Blocks.are_open(bs), bs, B, w)
 
 def app.l(as: Bls(), +bs: Bls(), +B: Bls(), +w: T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, as, bs), B))) -> T(Fs.Blocks.are_ok(as, B)):
@@ -253,19 +233,19 @@ def app.i(as: Bls(), +bs: Bls(), +B: Bls(), +v: T(Fs.Blocks.are_ok(as, B)), w: T
     case Con{+a, +r}:
       K.and.i(Fs.Block.is_ok(a, B), Fs.Blocks.are_ok(List.append(&2, Fl.Block, r, bs), B), K.and.l(Fs.Block.is_ok(a, B), Fs.Blocks.are_ok(r, B), v), app.i(r, bs, B, K.and.r(Fs.Block.is_ok(a, B), Fs.Blocks.are_ok(r, B), v), w))
 
-def parts.ok(ps: Pts(), +B: Bls(), +w: T(Fs.Blocks.are_ok(Fs.Parts.blocks(ps), B))) -> T(Fs.Blocks.are_ok(Fs.Parts.blocks(J.Parts.join(ps)), B)):
+def parts.ok(ps: Pts(), +B: Bls(), +w: T(Fs.Blocks.are_ok(Fs.Parts.blocks(ps), B))) -> T(Fs.Blocks.are_ok(Fs.Parts.blocks(J.Parts.mid(ps)), B)):
   match ps:
     case Nil{}:
       {==}
     case Con{Fs.Part{+h, +bs}, +rest}:
-      app.i(Sl.Home.blocks(bs), Fs.Parts.blocks(J.Parts.join(rest)), B, home.ok(bs, B, app.l(bs, Fs.Parts.blocks(rest), B, w)), parts.ok(rest, B, app.r(bs, Fs.Parts.blocks(rest), B, w)))
+      app.i(Sl.Home.joined(bs), Fs.Parts.blocks(J.Parts.mid(rest)), B, home.ok(bs, B, app.l(bs, Fs.Parts.blocks(rest), B, w)), parts.ok(rest, B, app.r(bs, Fs.Parts.blocks(rest), B, w)))
 
-def whole(+st: Bls(), +ps: Pts(), +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps}))) -> T(Fs.Prog.is_ok(J.Prog.join(Fs.Prog{st, ps}))):
+def whole(+st: Bls(), +ps: Pts(), +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps}))) -> T(Fs.Prog.is_ok(J.Prog.mid(Fs.Prog{st, ps}))):
   +p = {Fs.Prog{st, ps} : Fs.Prog}
   +A = J.Raw(p)
-  +B = J.New(p)
-  +s2 = Sl.Home.blocks(st)
-  +p2 = J.Parts.join(ps)
+  +B = J.Mid(p)
+  +s2 = Sl.Home.joined(st)
+  +p2 = J.Parts.mid(ps)
   +n = Jb.ok.start(st, ps, A, ok)
   +m = Jb.ok.parts(st, ps, A, ok)
   +l = Jb.ok.all(st, ps, A, ok)
@@ -278,7 +258,7 @@ def whole(+st: Bls(), +ps: Pts(), +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps}))) -> T(F
       app.i(s2, Fs.Parts.blocks(p2), A, home.ok(st, A, app.l(st, Fs.Parts.blocks(ps), A, l)), parts.ok(ps, A, app.r(st, Fs.Parts.blocks(ps), A, l)))))
 
 # LAW: p joined is well formed
-def ok(p: Fs.Prog, +w: T(Fs.Prog.is_ok(p))) -> T(Fs.Prog.is_ok(J.Prog.join(p))):
+def ok(p: Fs.Prog, +w: T(Fs.Prog.is_ok(p))) -> T(Fs.Prog.is_ok(J.Prog.mid(p))):
   match p:
     case Fs.Prog{+st, +ps}:
       whole(st, ps, w)
@@ -384,25 +364,25 @@ def low.open(o: Bool, +bs: Bls(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m)
     case False{}:
       w
 
-def low.home(+bs: Bls(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), w: Low(bs, m)) -> Low(Sl.Home.blocks(bs), m):
+def low.home(+bs: Bls(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), w: Low(bs, m)) -> Low(Sl.Home.joined(bs), m):
   low.open(Sl.Blocks.are_open(bs), bs, m, l, w)
 
-def low.parts(ps: Pts(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), +w: Low(Fs.Parts.blocks(ps), m)) -> Low(Fs.Parts.blocks(J.Parts.join(ps)), m):
+def low.parts(ps: Pts(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), +w: Low(Fs.Parts.blocks(ps), m)) -> Low(Fs.Parts.blocks(J.Parts.mid(ps)), m):
   match ps:
     case Nil{}:
       K.le.of_zero(m)
     case Con{Fs.Part{+h, +bs}, +rest}:
-      low.i(Sl.Home.blocks(bs), Fs.Parts.blocks(J.Parts.join(rest)), m, low.home(bs, m, l, low.l(bs, Fs.Parts.blocks(rest), m, w)), low.parts(rest, m, l, low.r(bs, Fs.Parts.blocks(rest), m, w)))
+      low.i(Sl.Home.joined(bs), Fs.Parts.blocks(J.Parts.mid(rest)), m, low.home(bs, m, l, low.l(bs, Fs.Parts.blocks(rest), m, w)), low.parts(rest, m, l, low.r(bs, Fs.Parts.blocks(rest), m, w)))
 
 # the blocks that every program has
 def Fixed() -> Bls():
   List.append(&2, Fl.Block, Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), [Fl.Rt.thunk()]))
 
-def low.prog(+st: Bls(), +ps: Pts(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), +w: Low(J.Raw(Fs.Prog{st, ps}), m)) -> Low(J.New(Fs.Prog{st, ps}), m):
+def low.prog(+st: Bls(), +ps: Pts(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), +w: Low(J.Raw(Fs.Prog{st, ps}), m)) -> Low(J.Mid(Fs.Prog{st, ps}), m):
   +a = List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps))
-  +b = List.append(&2, Fl.Block, Sl.Home.blocks(st), Fs.Parts.blocks(J.Parts.join(ps)))
+  +b = List.append(&2, Fl.Block, Sl.Home.joined(st), Fs.Parts.blocks(J.Parts.mid(ps)))
   +wa = low.r(Fixed(), a, m, w)
-  low.i(Fixed(), b, m, low.l(Fixed(), a, m, w), low.i(Sl.Home.blocks(st), Fs.Parts.blocks(J.Parts.join(ps)), m, low.home(st, m, l, low.l(st, Fs.Parts.blocks(ps), m, wa)), low.parts(ps, m, l, low.r(st, Fs.Parts.blocks(ps), m, wa))))
+  low.i(Fixed(), b, m, low.l(Fixed(), a, m, w), low.i(Sl.Home.joined(st), Fs.Parts.blocks(J.Parts.mid(ps)), m, low.home(st, m, l, low.l(st, Fs.Parts.blocks(ps), m, wa)), low.parts(ps, m, l, low.r(st, Fs.Parts.blocks(ps), m, wa))))
 
 # a: the room of the inputs
 def room.le(+x: Nat, +y: Nat, +a: Nat, +j: Nat, f: @+l: Le(j, Nat.max(Nat.max(x, a), j)) -> @+w: Le(x, Nat.max(Nat.max(x, a), j)) -> Le(y, Nat.max(Nat.max(x, a), j))) -> Le(Nat.max(y, a), Nat.max(Nat.max(x, a), j)):
@@ -410,17 +390,17 @@ def room.le(+x: Nat, +y: Nat, +a: Nat, +j: Nat, f: @+l: Le(j, Nat.max(Nat.max(x,
   max.le(y, a, m, f(max.r(Nat.max(x, a), j), left(x, a, m, max.l(Nat.max(x, a), j))), right(x, a, m, max.l(Nat.max(x, a), j)))
 
 # j: the room of a joined block, or more. It is a variable, so that Bend does not count up to it
-def room.prog(p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +k: Le(U32.to_nat(Sl.Join.room()), j)) -> Le(Fs.Prog.room(J.Prog.join(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), j)):
+def room.prog(p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +k: Le(U32.to_nat(Sl.Join.room()), j)) -> Le(Fs.Prog.room(J.Prog.mid(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), j)):
   match p:
     case Fs.Prog{+st, +ps}:
       +a = Fs.Inputs.room(Con{i, rs})
       +x = Fs.Blocks.room(J.Raw(Fs.Prog{st, ps}))
-      room.le(x, Fs.Blocks.room(J.New(Fs.Prog{st, ps})), a, j, l => w => low.prog(st, ps, Nat.max(Nat.max(x, a), j), le.trans(U32.to_nat(Sl.Join.room()), j, Nat.max(Nat.max(x, a), j), k, l), w))
+      room.le(x, Fs.Blocks.room(J.Mid(Fs.Prog{st, ps})), a, j, l => w => low.prog(st, ps, Nat.max(Nat.max(x, a), j), le.trans(U32.to_nat(Sl.Join.room()), j, Nat.max(Nat.max(x, a), j), k, l), w))
 
 def limit() -> {Sl.Join.room() == 262144 : U32}:
   {==}
 
 # LAW: p joined asks for no more words than p does, or than a joined block may
-def room(+p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>) -> Le(Fs.Prog.room(J.Prog.join(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144))):
-  %limit() : Le(Fs.Prog.room(J.Prog.join(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(_)))
+def room(+p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>) -> Le(Fs.Prog.room(J.Prog.mid(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144))):
+  %limit() : Le(Fs.Prog.room(J.Prog.mid(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(_)))
   room.prog(p, i, rs, U32.to_nat(Sl.Join.room()), le.refl(U32.to_nat(Sl.Join.room())))

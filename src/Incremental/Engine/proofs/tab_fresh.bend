@@ -22,7 +22,7 @@ import ./tab_books.bend as Bo
 
 # what the engine knows, with the fuel f
 def Held(f: Nat, +st: Eg.Engine) -> Bd.Known:
-  Bd.Known{f, Ag.Sigs(st), Ag.Ifs(st)}
+  Bd.Known{f, Ag.Sigs(st), Ag.Ifs(st), Bd.Known.found(Eg.Engine.known(st))}
 
 # Name by name
 # ------------
@@ -72,7 +72,7 @@ def ifs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: Li
 def made.if(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k), +f: Nat, +s: Nt.Side, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bd.Known.made(d, Held(f, Op.run(h, n)), s) == Bd.Known.made(d, Op.Fresh(f, ds), s) : Maybe<&2, Bd.Out>}:
   match d:
     case Some{+d0}:
-      Oj.made.local(Some{d0}, k, nm, Held(f, Op.run(h, n)), Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds)), s, Bd.Known.out(Held(f, Op.run(h, n)), s, d0), {==},
+      Oj.made.local(Some{d0}, k, nm, Held(f, Op.run(h, n)), Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Op.Fresh(f, ds)), s, Bd.Known.out(Held(f, Op.run(h, n)), s, d0), {==},
         sigs.all(Bd.Def.names(d0), h, n, ds, e), ifs.all(Bd.Out.names(Bd.Known.out(Held(f, Op.run(h, n)), s, d0)), h, n, ds, e), iface.same(h, n, ds, e, k))
     case None{}:
       {==}
@@ -86,7 +86,7 @@ def made.same(+f: Nat, +s: Nt.Side, +k: List<&2, Word(8n)>, +h: Op.Ops(), +n: Op
 
 # FACT: and the same functions that start the program
 def start.same(+f: Nat, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bd.Start.funs(Held(f, Op.run(h, n))) == Bd.Start.funs(Op.Fresh(f, ds)) : List<&2, Nt.Fun>}:
-  Kn.start.same(f, Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds)), sig.same(h, n, ds, e, Pg.Program.name.main()))
+  Kn.start.same(f, Ag.Sigs(Op.run(h, n)), Nv.Sigs.of(ds), Ag.Ifs(Op.run(h, n)), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Eg.Engine.known(Op.run(h, n))), Bd.Known.found(Op.Fresh(f, ds)), sig.same(h, n, ds, e, Pg.Program.name.main()))
 
 # Fuel and runtime
 # ----------------
@@ -122,7 +122,7 @@ def held.ok(+h: Op.Ops(), +n: Op.Seed) -> {Eg.Engine.known(Op.run(h, n)) == Held
   %fuel.ok(h, n) : {Eg.Engine.known(Op.run(h, n)) == Held(_, Op.run(h, n)) : Bd.Known}
   Oj.known.eta(Eg.Engine.known(Op.run(h, n)))
 
-def plain.eta(kn: Bd.Known) -> {Bd.Known.plain(kn) == Bd.Known{0n, Bd.Known.sigs(kn), Bd.Known.ifaces(kn)} : Bd.Known}:
+def plain.eta(kn: Bd.Known) -> {Bd.Known.plain(kn) == Bd.Known{0n, Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)} : Bd.Known}:
   match kn:
-    case Bd.Known{_, _, _}:
+    case Bd.Known{_, _, _, _}:
       {==}

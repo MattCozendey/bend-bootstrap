@@ -104,7 +104,7 @@ type Knows<-b: Bool> is Data:
 
 def knows(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Knows<St.Ctx.checks(c)>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.read{e, _, _, _, _, _}, wk}:
+    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.read{e, _, _, _, _, _, _}, wk}:
       Knows{False{}, Equal.sym(Bool, St.Ctx.checks(c), False{}, e)}
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.check{e, _, _, _, _, _, _, _, _, _}, wk}:
       Knows{True{}, Equal.sym(Bool, St.Ctx.checks(c), True{}, e)}
@@ -118,8 +118,8 @@ def based_row(
   fr2: P.Full(S.Row, St.Ctx.d(c), P.With(S.Row, rows, U.U(1n+Kp.Len(w)), y)), p: St.Based<c, St.M{rows, heads, mask, weak, U.U(1n+Kp.Len(w)), g, new, left, v}>
 ) -> St.Based<c, St.M{P.With(S.Row, rows, U.U(1n+Kp.Len(w)), y), heads2, mask, weak, n2, g, new, left2, v}>:
   match p:
-    case St.Based.read{e, fr, eg, zw, zs, zb}:
-      St.Based.read{e, fr2, eg, zw, zs, zb}
+    case St.Based.read{e, fr, eg, zw, zs, zb, uc}:
+      St.Based.read{e, fr2, eg, zw, zs, zb, uc}
     case St.Based.check{e, fr3, em, St.Rows.Held{+v0, +e0, r0}, hb, dn, fd, fn, ln, de}:
       +hl = {(%Equal.sym(Mg.Rows, v0, St.Ctx.w0(c), e0) : {Nat.is_le(Kp.Len(_), Kp.Len(w)) == True{} : Bool}; ext_len(St.Ctx.w0(c), w, x0)) : {Nat.is_le(Kp.Len(v0), Kp.Len(w)) == True{} : Bool}}
       St.Based.check{e, fr2, em, St.Rows.Held{v0, e0,
