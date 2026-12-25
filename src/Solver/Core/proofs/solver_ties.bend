@@ -120,12 +120,14 @@ def Empty.part(js: List<&2, List<&2, Word(8n)>>, h: Sl.Holds(S.Instance{Nil{}, N
 
 def lazy_none(
   -rows: Turn -> List<&2, Sl.Row>,
-  p: Sigma<Sl.Sizes, n => Sigma<Sl.Sizes.Fit(n, Nil{}), _ => Sigma<
-    Sl.Comes.found(Lazy(), S.Instance{Nil{}, Nil{}}, Ask(), n, Nil{}),
-    _ => Sl.Comes.refused(Lazy(), rows, S.Instance{Nil{}, Nil{}}, Ask(), n, Nil{})>>>
+  p: Sigma<List<&2, List<&2, Word(8n)>>, js => Sigma<Sl.Holds.more(S.Instance{Nil{}, Nil{}}, Nil{}, js), _ => Sigma<Sl.Sizes, n => Sigma<
+    Sl.Sizes.Fit(n, Nil{}, Nil{}),
+    _ => Sigma<
+      Sl.Comes.found(Lazy(), S.Instance{Nil{}, Nil{}}, Ask(), n, Nil{}, Nil{}),
+      _ => Sl.Comes.refused(Lazy(), rows, S.Instance{Nil{}, Nil{}}, Ask(), n, Nil{}, Nil{})>>>>>
 ) -> Empty:
   match p:
-    case Tuple{n, Tuple{_, Tuple{f, _}}}:
+    case Tuple{js, Tuple{_, Tuple{n, Tuple{_, Tuple{f, _}}}}}:
       lazy_never(f(Unit{}, Contract.Limits{1, 1, 1, 1}, {==}))
 
 # it breaks Law.Checks with the empty book
