@@ -169,27 +169,43 @@ def Refs.list(m: Maybe<&2, List<&2, List<&2, Word(8n)>>>) -> List<&2, List<&2, W
     case None{}:
       Nil{}
 
-# refs: for each name of a def, the names that the defs of this name name. n: how many of these there are
+# refs: for each name of a def, the names that the defs of this name name. n: at least how many of these there are
 type Index is Data:
-  Index{ds: List<&2, Bk.Def>, refs: Nm.Trie<List<&2, List<&2, Word(8n)>>>, n: Nat}
+  Index{refs: Nm.Trie<List<&2, List<&2, Word(8n)>>>, n: Nat}
 
-def Index.ds(x: Index) -> List<&2, Bk.Def>:
-  match x:
-    case Index{ds, _, _}:
-      ds
+def Term.refs(t: Bk.Term) -> List<&2, List<&2, Word(8n)>>:
+  Seen.ks(Term.seen(t, Seen{Nil{}, Nm.Trie.empty{}}))
 
-def Index.put(+k: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>, ds: List<&2, Bk.Def>, x: Index) -> Index:
+def Index.put(+k: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>, x: Index) -> Index:
   match x:
-    case Index{_, +refs, n}:
-      Index{ds, Nm.Trie.set(List<&2, List<&2, Word(8n)>>, k, Some{List.append(&2, List<&2, Word(8n)>, ks, Refs.list(Nm.Trie.get(List<&2, List<&2, Word(8n)>>, k, refs)))}, refs),
+    case Index{+refs, n}:
+      Index{
+        Nm.Trie.set(List<&2, List<&2, Word(8n)>>, k, Some{List.append(&2, List<&2, Word(8n)>, ks, Refs.list(Nm.Trie.get(List<&2, List<&2, Word(8n)>>, k, refs)))}, refs),
         Nat.add(List.length(&2, List<&2, Word(8n)>, ks), 1n+n)}
 
-def Index.of(ds: List<&2, Bk.Def>) -> Index:
+# the names that the type and the body name
+def Def.refs(T: Bk.Term, v: Bk.Term) -> List<&2, List<&2, Word(8n)>>:
+  Seen.ks(Term.seen(T, Term.seen(v, Seen{Nil{}, Nm.Trie.empty{}})))
+
+# x, with the defs before the ones that it has
+def Index.defs(ds: List<&2, Bk.Def>, x: Index) -> Index:
   match ds:
     case Nil{}:
-      Index{Nil{}, Nm.Trie.empty{}, 0n}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      Index.put(k, Seen.ks(Term.seen(T, Term.seen(v, Seen{Nil{}, Nm.Trie.empty{}}))), Con{Bk.Def{k, T, v, o}, rest}, Index.of(rest))
+      x
+    case Con{Bk.Def{k, T, v, _}, rest}:
+      Index.put(k, Def.refs(T, v), Index.defs(rest, x))
+
+def Index.drop(+k: List<&2, Word(8n)>, x: Index) -> Index:
+  match x:
+    case Index{refs, n}:
+      Index{Nm.Trie.set(List<&2, List<&2, Word(8n)>>, k, Some{Nil{}}, refs), n}
+
+def Index.of(ds: List<&2, Bk.Def>) -> Index:
+  Index.defs(ds, Index{Nm.Trie.empty{}, 0n})
+
+# the index when ds are all defs of the name k
+def Index.again(+k: List<&2, Word(8n)>, ds: List<&2, Bk.Def>, x: Index) -> Index:
+  Index.defs(ds, Index.drop(k, x))
 
 # ks: the names to look at. A name that no def has is left out
 type Reach is Data:
@@ -215,7 +231,7 @@ def Reach.go(n: Nat, r: Reach, +refs: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> 
 # All that the names rest on, with the ones of them that a def has. There are enough looks, so it is never none
 def Index.reach(x: Index, +ks: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Seen>:
   match x:
-    case Index{_, refs, n}:
+    case Index{refs, n}:
       Reach.go(Nat.add(List.length(&2, List<&2, Word(8n)>, ks), n), Reach{ks, Seen{Nil{}, Nm.Trie.empty{}}}, refs)
 
 # What rests on no one of some names
@@ -262,7 +278,7 @@ def Free.close(n: Nat, x: Free, +refs: Nm.Trie<List<&2, List<&2, Word(8n)>>>) ->
 # the ones of the names ks that rest on no one of the names s
 def Index.free(x: Index, +ks: List<&2, List<&2, Word(8n)>>, s: Nm.Trie<Bool>) -> List<&2, List<&2, Word(8n)>>:
   match x:
-    case Index{_, refs, _}:
+    case Index{refs, _}:
       Free.close(List.length(&2, List<&2, Word(8n)>, ks), Free{ks, s, True{}}, refs)
 
 def Names.in(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> Bool:
@@ -289,5 +305,5 @@ def Index.closed(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>, +refs: Nm.
 
 def Index.is_closed(x: Index, ks: List<&2, List<&2, Word(8n)>>, s: Nm.Trie<Bool>) -> Bool:
   match x:
-    case Index{_, refs, _}:
+    case Index{refs, _}:
       Index.closed(ks, s, refs)
