@@ -163,62 +163,25 @@ def index_fits(+i: Nat, h: {N.fits(32n, i) == True{} : Bool}) -> {V.Index.fits(i
   %Equal.sym(Nat, U32.to_nat(U32.from_nat(i)), i, Ix.to.from(i, h)) : {Nat.is_eq(i, _) == True{} : Bool}
   nat_same(i)
 
-def Any(why: List<&2, V.Why>) -> Bool:
-  match why:
-    case Nil{}:
-      False{}
-    case Con{_, _}:
-      True{}
-
-# it is clean, or a def is told of
-def Told(x: V.Heard) -> Bool:
+# there is a letter for each def, and its index fits
+def Sure(x: V.Heard) -> Bool:
   match x:
-    case V.Heard{why, clean, _}:
-      Bool.or(Any(why), clean)
-
-def any_put(bad: Bool, -k: List<&2, Word(8n)>, -j: Nat, -b: Word(8n), -why: List<&2, V.Why>, h: {Any(why) == True{} : Bool}) -> {Any(V.Why.put(bad, k, j, b, why)) == True{} : Bool}:
-  match bad:
-    case True{}:
-      {==}
-    case False{}:
-      h
+    case V.Heard{_, sure}:
+      sure
 
 def or_left(-a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
   %Equal.sym(Bool, a, True{}, h) : {Bool.or(_, b) == True{} : Bool}
   {==}
 
-def any_heard(ds: Defs(), bs: Bytes(), +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +g: Bool, +h: {Any(why) == True{} : Bool}) -> {Told(V.Heard.of(ds, bs, from, why, clean, g)) == True{} : Bool}:
-  match ds bs:
-    case Nil{} _:
-      or_left(Any(why), clean, h)
-    case Con{_, _} Nil{}:
-      or_left(Any(why), False{}, h)
-    case Con{+d, rest} Con{+b, more}:
-      any_heard(rest, more, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), La.Def.name(d), from, b, why), Bool.and(clean, Bool.and(V.Index.fits(from), V.Byte.is_one(b))),
-        Bool.or(g, Sl.Letter.gives_up(Sd.Byte.to_u32(b))), any_put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), La.Def.name(d), from, b, why, h))
-
-# one more def, whose index is a U32
-def told_put(fits: Bool, one: Bool, clean: Bool, -k: List<&2, Word(8n)>, -j: Nat, -b: Word(8n), +why: List<&2, V.Why>, ef: {fits == True{} : Bool}, h: {Bool.or(Any(why), clean) == True{} : Bool}) ->
-  {Bool.or(Any(V.Why.put(Bool.and(fits, Bool.not(one)), k, j, b, why)), Bool.and(clean, Bool.and(fits, one))) == True{} : Bool}:
-  match fits one clean:
-    case False{} _ _:
-      K.ff({Bool.or(Any(why), Bool.and(clean, False{})) == True{} : Bool}, ef)
-    case True{} True{} True{}:
-      h
-    case True{} True{} False{}:
-      h
-    case True{} False{} _:
-      {==}
-
-def told_heard(ds: Defs(), bs: Bytes(), +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +g: Bool, +el: {List.length(&2, Word(8n), bs) == List.length(&2, Bk.Def, ds) : Nat},
-  +hf: {N.fits(32n, Nat.add(from, List.length(&2, Bk.Def, ds))) == True{} : Bool}, h: {Bool.or(Any(why), clean) == True{} : Bool}) -> {Told(V.Heard.of(ds, bs, from, why, clean, g)) == True{} : Bool}:
+def sure_heard(ds: Defs(), bs: Bytes(), +from: Nat, +why: List<&2, V.Why>, +sure: Bool, +el: {List.length(&2, Word(8n), bs) == List.length(&2, Bk.Def, ds) : Nat},
+  +hf: {N.fits(32n, Nat.add(from, List.length(&2, Bk.Def, ds))) == True{} : Bool}, h: {sure == True{} : Bool}) -> {Sure(V.Heard.of(ds, bs, from, why, sure)) == True{} : Bool}:
   match ds bs:
     case Nil{} _:
       h
     case Con{d, rest} Nil{}:
-      K.ft({Told(V.Heard{why, False{}, True{}}) == True{} : Bool}, Equal.cong(Nat, Bool, n => is_none(n), 0n, 1n+List.length(&2, Bk.Def, rest), el))
+      K.ft({False{} == True{} : Bool}, Equal.cong(Nat, Bool, n => is_none(n), 0n, 1n+List.length(&2, Bk.Def, rest), el))
     case Con{+d, +rest} Con{+b, +more}:
-      told_heard(rest, more, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), La.Def.name(d), from, b, why), Bool.and(clean, Bool.and(V.Index.fits(from), V.Byte.is_one(b))),
-        Bool.or(g, Sl.Letter.gives_up(Sd.Byte.to_u32(b))), Equal.cong(Nat, Nat, n => one_less(n), 1n+List.length(&2, Word(8n), more), 1n+List.length(&2, Bk.Def, rest), el),
+      sure_heard(rest, more, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), La.Def.name(d), from, b, why), Bool.and(sure, V.Index.fits(from)),
+        Equal.cong(Nat, Nat, n => one_less(n), 1n+List.length(&2, Word(8n), more), 1n+List.length(&2, Bk.Def, rest), el),
         (%K.add.succ(from, List.length(&2, Bk.Def, rest)) : {N.fits(32n, _) == True{} : Bool}; hf),
-        told_put(V.Index.fits(from), V.Byte.is_one(b), clean, La.Def.name(d), from, b, why, index_fits(from, N.fits.add(32n, from, 1n+List.length(&2, Bk.Def, rest), hf)), h))
+        K.and.i(sure, V.Index.fits(from), h, index_fits(from, N.fits.add(32n, from, 1n+List.length(&2, Bk.Def, rest), hf))))
