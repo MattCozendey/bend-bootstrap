@@ -80,13 +80,13 @@ def Held.for(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> Li
 # The turns
 # ---------
 
-# fuel: what is left. more: there can be one more step
+# fuel: what is left. more: there can be one more step. With no fuel there is none, so a page break changes nothing
 type Step<-K: Type> is Type:
   Step{c: V.Compiled, held: Maybe<&1, Held<K>>, fuel: U32, more: Bool}
 
-def Step.asked(-K: Type, r: K & List<&2, Pr.Proposal>, c: V.Compiled, +ks: List<&2, List<&2, Word(8n)>>, filled: List<&2, Sl.Choice>, fuel: U32) -> Step<K>:
+def Step.asked(-K: Type, r: K & List<&2, Pr.Proposal>, c: V.Compiled, +ks: List<&2, List<&2, Word(8n)>>, filled: List<&2, Sl.Choice>, +fuel: U32) -> Step<K>:
   (k, ps) = r
-  Step{T.Compiled.give(c, ks, ps), Some{Held{k, ks, filled}}, fuel, True{}}
+  Step{T.Compiled.give(c, ks, ps), Some{Held{k, ks, filled}}, fuel, U32.is_lt(0, fuel)}
 
 def Step.of(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, next: T.Next, c: V.Compiled, held: Maybe<&1, Held<K>>, fuel: U32) -> Step<K>:
   match next:
@@ -94,8 +94,8 @@ def Step.of(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> Lis
       Step{c, held, fuel, False{}}
     case T.Next.wait{c}:
       Step{c, held, 0, False{}}
-    case T.Next.went{c, fuel}:
-      Step{c, held, fuel, True{}}
+    case T.Next.went{c, +fuel}:
+      Step{c, held, fuel, U32.is_lt(0, fuel)}
     case T.Next.ask{c, fuel, T.Order{+ks, +filled, holes, n, ds}}:
       Step.asked(K, propose(Held.for(~K, ~make, ~edit, held, ks, filled, ds), holes, n), c, ks, filled, fuel)
 
