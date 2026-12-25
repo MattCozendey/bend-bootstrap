@@ -234,6 +234,7 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
   - `incremental_equals_fresh` wants the same module for the same defs in any order. The live check looks at the place of a def, so a fact must not depend on the order.
   - `an_untouched_group_is_not_optimized_again` calls a group untouched when its terms stay, also when a def that only its types name changes. Then the facts could change. So the facts of a group must come from what the group itself has, or the group keeps its code.
   - The cost is the time of the solver in each compile, so its answers are kept for each def.
+  - **Unchecked, for prototypes** (the owner's idea, 2026-12-25): the fuel of the solver is a parameter. With none, each answer is "do not know", so the code is today's: right for every book, quick to compile, with no speed from facts. There is no mode that uses facts which nobody checked.
 
 **This PR does not replace Lean** (the owner, 2026-12-25). The solver lives beside the kernel: the verdict of `bendtt.lean` stays the authority, `src/verdict.ts` and the milestones stay as they are, and so does each frozen statement. A later step may put the solver in the kernel's place, when the owner says so.
 
