@@ -107,7 +107,7 @@ def tick(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>) -> Ticked<c, w,
       +dd = Op.step_dead(U32.is_zero(left), left)
       Ticked{St.M{rows, heads, mask, weak, n, g, new, l, v}, U32.is_zero(l), {==},
         Gr.fewer(c, w, rows, heads, mask, weak, n, g, new, left, v, ok, l, Op.step_le(U32.is_zero(left), left, {==}), dd),
-        St.Later{Mg.Ext.same{{==}}, St.kept(U32.is_zero(left), U32.is_zero(l), dd), {==}, {==}},
+        St.Later{Mg.Ext.same{{==}}, St.kept(U32.is_zero(left), U32.is_zero(l), dd), {==}, {==}, {==}},
         over(St.M{rows, heads, mask, weak, n, g, new, l, v}, U32.is_zero(l), {==})}
 
 type Halted<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St> is Data:
@@ -132,7 +132,7 @@ def later_trans(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -w3: Mg.Rows, -m
 
 def is_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T)) -> St.Is(c, w2, t, T):
   match a:
-    case St.Later{x, dd, em, eo}:
+    case St.Later{x, dd, em, eo, ed}:
       Mg.Is.up(St.Ctx.N(c), w, w2, x, t, T, p)
 
 def may_later(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -P: Data, a: St.Later<w, m, w2, m2>, p: St.May<m, P>) -> St.May<m2, P>:

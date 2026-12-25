@@ -189,7 +189,7 @@ type Listed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -ks: List<&2, Mg.
 
 def labs_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>, -i: U32, -ks: List<&2, Mg.Name>, p: Mg.Labs<St.Ctx.N(c), w, i, ks>) -> Mg.Labs<St.Ctx.N(c), w2, i, ks>:
   match a:
-    case St.Later{+x, dd, em, eo}:
+    case St.Later{+x, dd, em, eo, ed}:
       Mg.Labs.up(St.Ctx.N(c), w, w2, x, i, ks, p)
 
 # the list of the live names N
