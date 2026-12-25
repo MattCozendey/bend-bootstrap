@@ -17,6 +17,7 @@ import ../Drive/impl.bend as Dr
 import ../Drive/proofs/prog_opt.bend as Po
 import ../Select/impl.bend as Sl
 import ../Object/impl.bend as Ob
+import ../Facts/impl.bend as Fx
 import ./impl.bend as Bd
 import ./spec.bend as Sp
 import ./proofs/replay.bend as Re
@@ -206,3 +207,10 @@ def known.ok(+n: Nat, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, 
 
 def Sp.the_log_is_the_truth(n, ds, s, d):
   known.ok(n, Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Bd.Known.of(n, ds)), s, d)
+
+# What the answer of our solver means
+# -----------------------------------
+
+# FACT: when it found the book ds, it checked a book in which each program does what it does in ds
+def found.checked(+n: Nat, +ds: List<&2, Bk.Def>, h: {Bd.Known.found(Bd.Known.of(n, ds)) == True{} : Bool}) -> Sigma<List<&2, Bk.Def>, es => Fp.Checked(ds, es)>:
+  Fp.book.checked(ds, Fx.Trie.steps(Bd.Defs.of(ds)), h)

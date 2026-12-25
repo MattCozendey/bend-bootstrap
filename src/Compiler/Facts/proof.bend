@@ -2,15 +2,18 @@
 # ================================
 #
 # The answer True for the defs of t: main has a def, the walk from it came to its end, and the
-# book that the solver got is typed and live, with each name once.
+# book that the solver got is typed and live, with each name once. A program runs in that book as
+# in the source's book.
 
 import Base
 import ../../Book/impl.bend as Bk
+import ../../Eval/impl.bend as Ev
 import ../../Program/impl.bend as Pg
 import ../Names/impl.bend as Nm
 import ../shared/wasm/kit.bend as K
 import ./impl.bend as F
 import ./proofs/ask.bend as As
+import ./proofs/used_walk.bend as Wk
 
 # n: the room of the walk
 type Used<-t: Nm.Trie<Bk.Def>, -n: Nat> is Type:
@@ -49,6 +52,16 @@ def if.good(k: Nat, +t: Nm.Trie<Bk.Def>, +n: Nat, en: {F.Walk.room() == n : Nat}
     case 1n++p:
       main.good(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t), U32.from_nat(1n+p), n, t, {==}, en, h)
 
-# FACT: when our solver finds the defs of t, the book that main uses is typed and live
-def found.good(+t: Nm.Trie<Bk.Def>, +n: Nat, en: {F.Walk.room() == n : Nat}, h: {F.Trie.found(t) == True{} : Bool}) -> Used<t, n>:
-  if.good(F.Trie.steps(t), t, n, en, h)
+# es is typed and live, and a program runs in it as in ds: the same term after any number m of steps
+def Checked(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>) -> Type:
+  Sigma<As.Good(es), _ => @+m: Nat -> @+i: List<&2, Word(8n)> -> {Ev.Eval.steps(m, ds, Pg.Program.start(i)) == Ev.Eval.steps(m, es, Pg.Program.start(i)) : Maybe<Bk.Term>}>
+
+def used.checked(+ds: List<&2, Bk.Def>, +n: Nat, u: Used<F.Defs.of(ds), n>) -> Sigma<List<&2, Bk.Def>, es => Checked(ds, es)>:
+  match u:
+    case Used{_, +T, _, _, seen, +out, more, _, +walk, good}:
+      Tuple{F.Used.book(T, out), Tuple{good, +m => +i => Wk.runs(n, ds, seen, out, more, walk, T, m, i)}}
+
+# FACT: when our solver finds the book ds, with any work k, it checked a book in which each
+# program does what it does in ds
+def book.checked(+ds: List<&2, Bk.Def>, +k: Nat, h: {F.Book.is_found(k, ds) == True{} : Bool}) -> Sigma<List<&2, Bk.Def>, es => Checked(ds, es)>:
+  used.checked(ds, F.Walk.room(), if.good(k, F.Defs.of(ds), F.Walk.room(), {==}, h))
