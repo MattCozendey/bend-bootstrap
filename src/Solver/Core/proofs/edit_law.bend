@@ -24,6 +24,7 @@ import ./edit_fill.bend as Fl
 import ./edit_less.bend as Le
 import ./edit_fails.bend as Fa
 import ./ones_edit.bend as Oe
+import ./ones_put.bend as Op
 import ./part_known.bend as Pk
 import ./solver_shelf.bend as Sf
 import ../../../Theory/proofs/part_book.bend as Pb
@@ -118,9 +119,10 @@ def tried_change(t: V.Tried, +i: S.Instance, +c: Sl.Change, +names: Nm.Trie<Bool
       Sp.Tried.Of{Fl.change_fits(i, w, c, el), Sp.For.of{{==}},
         (%Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) : Sp.Every(V.Part, E.Parts.change(E.Fails.parts(fails, _, parts), _, n), p => Good(i, w, c, p))
           parts_change(E.Fails.parts(fails, f, parts), i, w, c, el, Fa.fails_parts(fails, parts, i, w, x, ex, fs, ps))),
-        (%Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) : Sp.Ones.Ok(BookAt(i, w, c), O.Ones.change(ones, n, E.Change.is_typed(Nm.Trie.get(Bool, n, names), c, _)))
-          %Equal.sym(Nm.Trie<Bool>, names, H.Known(Old.Instance.book(i)), en) : Sp.Ones.Ok(BookAt(i, w, c), O.Ones.change(ones, n, E.Change.is_typed(Nm.Trie.get(Bool, n, _), c, f)))
-          Oe.ones_after(ones, i, w, c, E.Change.is_typed(Nm.Trie.get(Bool, n, H.Known(Old.Instance.book(i))), c, f), {==}, el, os)),
+        (%Equal.sym(Defs(), Sh.Shelf.defs(x), f, Sf.defs(x, f, ex)) : Sp.Ones.Ok(BookAt(i, w, c), O.Ones.more(O.Ones.change(ones, n, E.Change.is_typed(Nm.Trie.get(Bool, n, names), c, _)), n, E.Change.refs(c, _)))
+          %Equal.sym(Nm.Trie<Bool>, names, H.Known(Old.Instance.book(i)), en) : Sp.Ones.Ok(BookAt(i, w, c), O.Ones.more(O.Ones.change(ones, n, E.Change.is_typed(Nm.Trie.get(Bool, n, _), c, f)), n, E.Change.refs(c, f)))
+          Op.more_ok(O.Ones.change(ones, n, E.Change.is_typed(Nm.Trie.get(Bool, n, H.Known(Old.Instance.book(i))), c, f)), BookAt(i, w, c), n, E.Change.refs(c, f),
+            Oe.ones_after(ones, i, w, c, E.Change.is_typed(Nm.Trie.get(Bool, n, H.Known(Old.Instance.book(i))), c, f), {==}, el, os))),
         Unit{}, Unit{}, Unit{}}
 
 def worlds_change(ts: List<&2, V.Tried>, +i: S.Instance, +c: Sl.Change, +names: Nm.Trie<Bool>, +en: {names == H.Known(Old.Instance.book(i)) : Nm.Trie<Bool>}, ok: Sp.Every(V.Tried, ts, t => Sp.Tried.Ok(i, t))) -> Sp.Every(V.Tried, E.Worlds.change(ts, i, Sl.Instance.change(i, c), names, c), t => Sp.Tried.Ok(Sl.Instance.change(i, c), t)):

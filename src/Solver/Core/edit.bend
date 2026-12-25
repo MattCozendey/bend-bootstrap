@@ -208,6 +208,21 @@ def Change.is_typed(once: Maybe<&2, Bool>, change: Sl.Change, ds: List<&2, Bk.De
     case _ _:
       False{}
 
+def Def.refs(d: Maybe<Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+  match d:
+    case Some{Bk.Def{_, _, v, _}}:
+      Y.Term.refs(v)
+    case None{}:
+      Nil{}
+
+# what the new body names, and the old one did not. ds: the defs before the change
+def Change.refs(change: Sl.Change, ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+  match change:
+    case Sl.Change.put{Bk.Def{k, _, v, _}, _}:
+      Names.out(Y.Term.refs(v), V.Marks.of(Def.refs(Ev.Book.get(ds, k))))
+    case Sl.Change.drop{_}:
+      Nil{}
+
 # what is proven in a world, in the instance j after the change
 def Tried.with(+world: List<&2, Bk.Term>, parts: List<&2, V.Part>, ones: Nm.Trie<O.One>, j: S.Instance) -> V.Tried:
   V.Tried{world, Sh.Shelf.of(D.Instance.fill(j, world)), parts, ones, Nil{}, Nil{}, Nm.Trie.empty{}}
@@ -220,7 +235,7 @@ def Tried.change(t: V.Tried, +i: S.Instance, +j: S.Instance, +names: Nm.Trie<Boo
       +n = Sl.Change.name(change)
       Tried.with(
         World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j)), Parts.change(Fails.parts(fails, ds, parts), ds, n),
-        O.Ones.change(ones, n, Change.is_typed(Nm.Trie.get(Bool, n, names), change, ds)), j)
+        O.Ones.more(O.Ones.change(ones, n, Change.is_typed(Nm.Trie.get(Bool, n, names), change, ds)), n, Change.refs(change, ds)), j)
 
 def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> List<&2, V.Tried>:
   match ts:
