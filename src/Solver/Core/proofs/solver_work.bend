@@ -234,7 +234,7 @@ def few_ok(few: Bool, +ks: Names(), +j: V.Job, +i: S.Instance, +t: V.Tried, +hj:
       +h2 : Sp.Tried.Ok(i, V.Tried.small(ks, t)) = small_ok(ks, i, t, h)
       ask_ok(V.Job.again(j, t2), i, t2, again_ok(j, i, t2, small_job(ks, i, t, j, hj), h2), h2)
     case False{}:
-      ask_ok(j, i, t, hj, h)
+      heard_ok(V.Job.heard(j, V.Tried.x(t)), j, i, t, {==}, hj, h)
 
 def run_ok(j: V.Job, +i: S.Instance, +t: V.Tried, hj: Sp.Job.Ok(i, V.Tried.world(t), V.Tried.x(t), j), h: Sp.Tried.Ok(i, t)) -> Sp.Tried.Ok(i, V.Tried.run(j, t)):
   match j:

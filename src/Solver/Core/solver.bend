@@ -1809,7 +1809,9 @@ def Tried.few(few: Bool, ks: List<&2, List<&2, Word(8n)>>, j: Job, t: Tried) -> 
       +t = Tried.small(ks, t)
       Tried.ask(Job.again(j, t), t)
     case False{}:
-      Tried.ask(j, t)
+      +j = j
+      +t = t
+      Tried.heard(Job.heard(j, Tried.x(t)), j, t)
 
 # ks: the defs that the run asks for. Small books are for a part of which more than the half is known
 def Names.few(+ks: List<&2, List<&2, Word(8n)>>, step: Nat, all: List<&2, List<&2, Word(8n)>>) -> Bool:

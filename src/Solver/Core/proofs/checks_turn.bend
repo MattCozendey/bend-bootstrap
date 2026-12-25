@@ -73,13 +73,21 @@ def no_asks(c: V.Compiled, +q: S.Question, +ks: Names(), h: Plain(q, ks, c)) -> 
     case V.Compiled{i, +names, _, whole, +over, +t, +more, _} Sp.And{ea, nh}:
       none_if(whole, i, q, names, over, t, more, ks, ea, nh)
 
-def steps_false(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m: Nat, -asks: List<&2, Names()>, -c: V.Compiled, -held: P.Held(X), -fuel: U32) ->
-  {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, asks, F.Step{c, held, fuel, False{}}) == F.Step{c, held, fuel, False{}} : F.Step<X>}:
+def steps_false(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m: Nat, -qs: List<&2, S.Question>, -asks: List<&2, Names()>, -n: Nat, -c: V.Compiled, -held: P.Held(X), -fuel: U32) ->
+  {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, F.Step{c, held, fuel, False{}}) == F.Step{c, held, fuel, False{}} : F.Step<X>}:
   match m:
     case 0n:
       {==}
     case 1n+_:
       {==}
+
+# there was nothing to find, and a new look says so too
+def now_none(same: Bool, -c: V.Compiled, -qs: List<&2, S.Question>, no: {T.Compiled.asks(c, qs) == Nil{} : List<&2, Names()>}) -> {F.Asks.now(same, Nil{}, c, qs) == Nil{} : List<&2, Names()>}:
+  match same:
+    case True{}:
+      {==}
+    case False{}:
+      no
 
 # the one step says that there is nothing to do
 def step_none(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, -c: V.Compiled, -held: P.Held(X), +sh: Shape<X, held>, -fuel: U32) ->
@@ -92,20 +100,23 @@ def step_none(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> L
       %Equal.sym(P.Held(X), held, Some{h}, e) : {F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, _, Nil{}, fuel) == F.Step{c, _, fuel, False{}} : F.Step<X>}
       {==}
 
-def steps_none(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, again: Bool, m: Nat, -c: V.Compiled, -held: P.Held(X), +sh: Shape<X, held>, -q: S.Question, -fuel: U32,
+def steps_none(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, again: Bool, m: Nat, +c: V.Compiled, -held: P.Held(X), +sh: Shape<X, held>, +q: S.Question, -fuel: U32,
   +no: {T.Compiled.asks(c, [q]) == Nil{} : List<&2, Names()>}) -> {F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, again, m, c, held, [q], fuel) == F.Step{c, held, fuel, False{}} : F.Step<X>}:
   match again m:
     case True{} 1n++m:
-      %Equal.sym(List<&2, Names()>, T.Compiled.asks(c, [q]), Nil{}, no) : {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, 1n+m, _, F.Step{c, held, fuel, True{}}) == F.Step{c, held, fuel, False{}} : F.Step<X>}
+      +n = F.Compiled.found(c)
+      %Equal.sym(List<&2, Names()>, T.Compiled.asks(c, [q]), Nil{}, no) : {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, 1n+m, [q], _, n, F.Step{c, held, fuel, True{}}) == F.Step{c, held, fuel, False{}} : F.Step<X>}
+      %Equal.sym(List<&2, Names()>, F.Asks.now(Nat.is_eq(n, n), Nil{}, c, [q]), Nil{}, now_none(Nat.is_eq(n, n), c, [q], no)) :
+        {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, [q], _, n, F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, _, fuel)) == F.Step{c, held, fuel, False{}} : F.Step<X>}
       %Equal.sym(F.Step<X>, F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, Nil{}, fuel), F.Step{c, held, fuel, False{}}, step_none(~X, ~make, ~edit, ~propose, ~steps, c, held, sh, fuel)) :
-        {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, Nil{}, _) == F.Step{c, held, fuel, False{}} : F.Step<X>}
-      steps_false(~X, ~make, ~edit, ~propose, ~steps, m, Nil{}, c, held, fuel)
+        {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, [q], Nil{}, n, _) == F.Step{c, held, fuel, False{}} : F.Step<X>}
+      steps_false(~X, ~make, ~edit, ~propose, ~steps, m, [q], Nil{}, n, c, held, fuel)
     case True{} 0n:
       {==}
     case False{} _:
       {==}
 
-def work_none(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Paid, -held: P.Held(X), +sh: Shape<X, held>, -q: S.Question, +again: Bool,
+def work_none(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Paid, -held: P.Held(X), +sh: Shape<X, held>, +q: S.Question, +again: Bool,
   +no: {T.Compiled.asks(P.Paid.c(p), [q]) == Nil{} : List<&2, Names()>}) -> {P.Work(~X, ~make, ~edit, ~propose, ~steps, p, held, [q], again) == F.Step{P.Paid.c(p), held, P.Paid.fuel(p), False{}} : F.Step<X>}:
   match p:
     case V.Paid{+c, +fuel}:

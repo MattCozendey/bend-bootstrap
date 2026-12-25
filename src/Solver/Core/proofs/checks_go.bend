@@ -479,7 +479,7 @@ def few_keep(few: Bool, +js: Names(), +j: V.Job, +t: V.Tried, +k: Nat, +ks: Name
       +j2 = V.Job.again(j, t2)
       told_keep(V.Job.told(j2, V.Tried.x(t2)), j2, t2, k, ks, open, small_keep(js, t, k, ks, open, h))
     case False{}:
-      told_keep(V.Job.told(j, V.Tried.x(t)), j, t, k, ks, open, h)
+      heard_keep(V.Job.heard(j, V.Tried.x(t)), j, t, k, ks, open, h)
 
 def run_keep(j: V.Job, +t: V.Tried, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.run(j, t)):
   match j:
@@ -661,12 +661,12 @@ def small_starts(-js: Names(), j: V.Job, t: V.Tried, -s: Nat, -ks: Names(), -ope
       Starts{hs, le, ep, hk}
 
 def few_ends(few: Bool, +js: Names(), +j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.few(few, js, j, t)>:
-  match few:
-    case True{}:
+  match few h:
+    case True{} h:
       +t2 = V.Tried.small(js, t)
       ask_ends(V.Job.again(j, t2), t2, s, ks, open, over, small_starts(js, j, t, s, ks, open, h))
-    case False{}:
-      ask_ends(j, t, s, ks, open, over, h)
+    case False{} Starts{+hs, +le, +ep, +hk}:
+      ends(V.Job.heard(j, V.Tried.x(t)), j, t, s, ks, open, over, hs, le, ep, hk)
 
 def job_ends(j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.run(j, t)>:
   match j:

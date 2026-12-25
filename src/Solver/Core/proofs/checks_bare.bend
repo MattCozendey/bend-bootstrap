@@ -93,7 +93,8 @@ def few_bare(few: Bool, +ks: List<&2, List<&2, Word(8n)>>, +j: V.Job, +t: V.Trie
       %Equal.sym(V.Job, V.Job.again(j, bare(t2)), V.Job.again(j, t2), again_bare(j, t2)) : {V.Tried.ask(_, bare(t2)) == bare(V.Tried.ask(V.Job.again(j, t2), t2)) : V.Tried}
       one_bare(V.Job.again(j, t2), t2)
     case False{}:
-      one_bare(j, t)
+      %Equal.sym(Sh.Shelf, V.Tried.x(bare(t)), V.Tried.x(t), x_bare(t)) : {V.Tried.heard(V.Job.heard(j, _), j, bare(t)) == bare(V.Tried.heard(V.Job.heard(j, V.Tried.x(t)), j, t)) : V.Tried}
+      heard_bare(V.Job.heard(j, V.Tried.x(t)), j, t)
 
 def job_bare(j: V.Job, +t: V.Tried) -> {V.Job.run(j, bare(t)) == bare(V.Job.run(j, t)) : V.Tried}:
   match j:
