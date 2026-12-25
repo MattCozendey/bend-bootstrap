@@ -13,6 +13,7 @@ import ../solver.bend as V
 import ../turns.bend as T
 import ../search.bend as F
 import ../solver_spec.bend as Sp
+import ./solver_core.bend as Co
 import ./solver_page.bend as P
 import ./solver_say.bend as Y
 import ./solver_rows.bend as Rw
@@ -29,10 +30,11 @@ def Asks() -> Data:
 def Proposals() -> Data:
   List<&2, Pr.Proposal>
 
-# TODO(solver_work, solver_grow): these four
+# the work of the core (./solver_core.bend)
 def core_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, S.Question>, +again: Bool) -> Rw.Went<i, c, fuel, P.Paid.c(V.Compiled.work(c, fuel, qs, again)), P.Paid.fuel(V.Compiled.work(c, fuel, qs, again))>:
-  Unit{}
+  Co.core_ok(i, c, r, fuel, qs, again)
 
+# TODO: turn_ok, give_ok and look_ok
 def Turned(i: S.Instance, c: V.Compiled, fuel: U32, x: T.Next) -> Type:
   match x:
     case T.Next.done{}:
