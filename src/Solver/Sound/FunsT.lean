@@ -1,4 +1,4 @@
-import Solver.scripts.Lean.Funs
+import Solver.Sound.Funs
 
 -- FunsT
 -- =====

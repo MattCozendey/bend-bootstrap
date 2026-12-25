@@ -1,5 +1,5 @@
-import Solver.scripts.Lean.Typing
-import Solver.scripts.Lean.Tree
+import Solver.Sound.Typing
+import Solver.Sound.Tree
 
 -- Good
 -- ====

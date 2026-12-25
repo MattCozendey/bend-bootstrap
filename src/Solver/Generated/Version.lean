@@ -1,6 +1,6 @@
 import Shared.DataForm
 
--- Made by src/Shared/scripts/Defs.lean from the `bend -o` output of src/Solver/Core/run_law.bend.
+-- Made by src/Shared/scripts/Defs.lean from the `bend -o` output of src/Solver/Core/run_law.bend (src/Solver/generate.ts).
 -- Do not edit it.
 
 open Quan Term
