@@ -9,7 +9,7 @@ import ../../../Compiler/shared/wasm/num.bend as N
 import ../../../Compiler/shared/wasm/access.bend as Ac
 import ../../../Compiler/shared/wasm/index.bend as Ix
 import ../../../Compiler/shared/wasm/valid.bend as Va
-import ../../../Compiler/Link/proofs/laid.bend as Ld
+import ../../../Compiler/Link/proofs/num_nat.bend as Nt
 import ../../impl.bend as S
 import ../../spec.bend as D
 import ../../laws.bend as Old
@@ -135,7 +135,7 @@ def units_few(p: Nat, +n: Nat, h: Go.Le(p, n), h1: Go.Le(1n, n)) -> Go.Le(U32.to
     case 0n:
       h1
     case 1n++p:
-      K.le.trans(U32.to_nat(U32.from_nat(1n+p)), 1n+p, n, Ld.bits.le(1n+p), h)
+      K.le.trans(U32.to_nat(U32.from_nat(1n+p)), 1n+p, n, Nt.bits.le(1n+p), h)
 
 def Hint.units(h: Sl.Hint) -> U32:
   match h:
