@@ -1054,3 +1054,7 @@ def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, 
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.if{a, b}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.when{+a}}, +rest} +st0:
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.when{a}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.as{C.As.loop{+a}}, +rest} +st0:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.loop{a}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+    case Con{Fr.as{C.As.br{+d}}, +rest} +st0:
+      K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.br{d}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)

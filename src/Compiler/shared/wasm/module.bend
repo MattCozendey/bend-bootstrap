@@ -168,6 +168,12 @@ def code.no_data(xs: List<&2, C.As>) -> {Dc.Wasm.instrs.has_data(C.As.code(xs, N
       %Equal.sym(Bool, Dc.Wasm.instrs.has_data(C.As.code(a, Nil{})), False{}, code.no_data(a)) :
         {Bool.or(Bool.or(_, False{}), Dc.Wasm.instrs.has_data(C.As.code(rest, Nil{}))) == False{} : Bool}
       code.no_data(rest)
+    case Con{C.As.loop{+a}, +rest}:
+      %Equal.sym(Bool, Dc.Wasm.instrs.has_data(C.As.code(a, Nil{})), False{}, code.no_data(a)) :
+        {Bool.or(_, Dc.Wasm.instrs.has_data(C.As.code(rest, Nil{}))) == False{} : Bool}
+      code.no_data(rest)
+    case Con{C.As.br{_}, rest}:
+      code.no_data(rest)
 
 def fns.no_data(fs: List<&2, F.Fn>) -> {Dc.Wasm.funcs.has_data(F.Fns.funcs(fs)) == False{} : Bool}:
   match fs:

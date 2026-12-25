@@ -1209,15 +1209,23 @@ def Need.put(+t: U32, ps: List<&2, Instr>) -> List<&2, Instr>:
 # code is in a loop, d blocks out
 type Self is Data:
   Self.none{}
-  Self.loop{f: Nt.Fn, k: Nat, d: U32}
+  Self.loop{f: Nt.Fn, k: Nat, d: Nat}
+
+# a jump from inside more than 100 blocks is a call
+def Self.if(is_near: Bool, f: Nt.Fn, k: Nat, d: Nat) -> Self:
+  match is_near:
+    case True{}:
+      Self.loop{f, k, d}
+    case False{}:
+      Self.none{}
 
 # the same in a block
 def Self.in(me: Self) -> Self:
   match me:
     case Self.none{}:
       Self.none{}
-    case Self.loop{f, k, d}:
-      Self.loop{f, k, U32.inc(d)}
+    case Self.loop{f, k, +d}:
+      Self.if(Nat.is_lt(d, 100n), f, k, 1n+d)
 
 # whether e is the word of the local i
 def Loc.is(e: Nt.Exp, i: Nat) -> Bool:
@@ -1261,10 +1269,10 @@ def News.set(es: List<&2, Nt.Exp>, +i: Nat, ps: List<&2, Instr>) -> List<&2, Ins
 def Self.is(f: Nt.Fn, k: Nat, g: Nt.Fn, n: Nat) -> Bool:
   Nat.is_eq(k, n) && Nt.Fn.is_eq(f, g)
 
-def Jump.if(is_self: Bool, f: Nt.Fn, +es: List<&2, Nt.Exp>, d: U32, +at: At) -> List<&2, Instr>:
+def Jump.if(is_self: Bool, f: Nt.Fn, +es: List<&2, Nt.Exp>, d: Nat, +at: At) -> List<&2, Instr>:
   match is_self:
     case True{}:
-      News.push(es, 0n, at, News.set(es, 0n, Con{Instr.br{d}, Nil{}}))
+      News.push(es, 0n, at, News.set(es, 0n, Con{Instr.br{U32.from_nat(d)}, Nil{}}))
     case False{}:
       Exp.puts(es, at, Con{Instr.jump{f}, Nil{}})
 
@@ -1436,7 +1444,7 @@ def Loop.body(r: Seen, t: U32, +n: U32, c: Nt.Ins, me: Self) -> Body:
 def Fun.of(is_loop: Bool, f: Nt.Fn, +k: Nat, +n: U32, +c: Nt.Ins) -> Body:
   match is_loop:
     case True{}:
-      Loop.body(Ins.seen(c, n, Seen{0, False{}}), Type.words(k), n, c, Self.loop{f, k, 0})
+      Loop.body(Ins.seen(c, n, Seen{0, False{}}), Type.words(k), n, c, Self.loop{f, k, 0n})
     case False{}:
       Fun.body(Ins.seen(c, n, Seen{0, False{}}), Type.words(k), n, c)
 
