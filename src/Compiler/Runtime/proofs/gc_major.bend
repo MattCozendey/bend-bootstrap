@@ -359,14 +359,14 @@ def Fresh(dn: Bool, +y: Rt.Layout, +b: Nat) -> Data:
     case False{}:
       Unit
 
-def dense.low(dn: Bool, +y: Rt.Layout, +b: Nat, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +zs: Sp.Tree, +u: Nat, fr: Fresh(dn, y, b), hz: Sp.Holds.list(zs, m, Nil{}, cs, b), +eu: {u == Sp.Tree.count(zs) : Nat}, +n: Nat, +nz: Sp.Le(n, Sp.Tree.count(zs))) -> Rm.Dense(dn, y, m, cs, Nat.add(u, b), n, b):
+def dense.low(dn: Bool, +y: Rt.Layout, +b: Nat, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +zs: Sp.Tree, +u: Nat, fr: Fresh(dn, y, b), hz: Sp.Holds.list(zs, m, Nil{}, cs, b), +eu: {u == Sp.Tree.count(zs) : Nat}, +n: Nat, +nz: Sp.Le(n, Sp.Tree.count(zs)), +xs: Sp.Tree, +pz: In.Parts(zs, xs)) -> Rm.Dense(dn, y, m, cs, Nat.add(u, b), n, b, xs):
   match dn:
     case False{}:
       Unit{}
     case True{}:
       +e = {fr : {b == Rt.Layout.old(y) : Nat}}
-      %Equal.sym(Nat, b, Rt.Layout.old(y), e) : Rm.Dense(True{}, y, m, cs, Nat.add(u, _), n, _)
-      (zs, ((%e : Sp.Holds.list(zs, m, Nil{}, cs, _); hz), (Equal.cong(Nat, Nat, k => Nat.add(k, Rt.Layout.old(y)), Sp.Tree.count(zs), u, Equal.sym(Nat, u, Sp.Tree.count(zs), eu)), (K.le.refl(Rt.Layout.old(y)), L.le.right(n, u, Rt.Layout.old(y), (%Equal.sym(Nat, u, Sp.Tree.count(zs), eu) : Sp.Le(n, _); nz))))))
+      %Equal.sym(Nat, b, Rt.Layout.old(y), e) : Rm.Dense(True{}, y, m, cs, Nat.add(u, _), n, _, xs)
+      (zs, ((%e : Sp.Holds.list(zs, m, Nil{}, cs, _); hz), (Equal.cong(Nat, Nat, k => Nat.add(k, Rt.Layout.old(y)), Sp.Tree.count(zs), u, Equal.sym(Nat, u, Sp.Tree.count(zs), eu)), (K.le.refl(Rt.Layout.old(y)), (L.le.right(n, u, Rt.Layout.old(y), (%Equal.sym(Nat, u, Sp.Tree.count(zs), eu) : Sp.Le(n, _); nz)), pz)))))
 
 # the cells ys from b to t have moved past t: the scan is over. The cells rest stay
 def major.scan(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: List<&2, Nt.Fun>, +xs: Sp.Tree, +a: Nat, +good: Good(y, lq, fs, xs, a), +r: Nat, +t: Nat, +b: Nat, +w5: Nt.Wd, +w6: Nt.Wd, +m1: List<&2, Nt.Wd>, +to: Nt.Wd, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng,
@@ -375,7 +375,7 @@ def major.scan(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: 
   +yo: Fresh(dn, y, b), +all: Al.All(Sc.Env{Rt.Layout.start(y), Rt.Layout.lim(y), full, end, next, g, fs, end}, In.Zone{b, t, t, Nat.add(Sp.Tree.count(xs), t), Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t)), ys, rest, xs, fl}, 1n+q, m1)) ->
   Ends(y, lq, fl, dn, g, xs, a, Code.scan(y), 1n+q, [Nt.Wd.adr{r}, Nt.Wd.num{Sp.Tree.count(xs)}, Nt.Wd.num{a}, Nt.Wd.adr{t}, Nt.Wd.adr{b}, w5, w6], Hp.State.of(m1, Sp.Regs{Rt.Layout.start(y), Rt.Layout.lim(y), Nt.Wd.adr{b}, to, t, full, end, next}, g), fs):
   (fine, (linked, (few, (asks, ask)))) = good
-  (+m2, (+top, (+ns, (+zs, (run1, ((f2, (hx, (hz, (fit, (sum, tens))))), le)))))) = all
+  (+m2, (+top, (+ns, (+zs, (run1, ((f2, (hx, (hz, (fit, (sum, (tens, pz)))))), le)))))) = all
   +old = Rt.Layout.old(y)
   +n = Sp.Tree.count(xs)
   +x = Nat.sub(t, b)
@@ -394,7 +394,7 @@ def major.scan(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: 
   +cze = K.le.trans(cz, top, end, (%sum : Sp.Le(cz, _); K.le.add(cz, t) : Sp.Le(cz, top)), te)
   +hold3 = Lw.slid.list(xs, zs, x, b, t, top, m2, ns, rest, old, four, ex, fit2, shut, hz, sum, hx, nz)
   +hold4 = Lw.slid.list(zs, zs, x, b, t, top, m2, ns, rest, old, four, ex, fit2, shut, hz, sum, hz, K.le.refl(cz))
-  +dense = dense.low(dn, y, b, m3, Kp.app(Lw.Shift.spots(x, ns), rest), zs, u, yo, hold4, Lw.sub.of(t, cz, top, Equal.trans(Nat, Nat.add(t, cz), Nat.add(cz, t), top, K.add.comm(t, cz), sum)), n, nz)
+  +dense = dense.low(dn, y, b, m3, Kp.app(Lw.Shift.spots(x, ns), rest), zs, u, yo, hold4, Lw.sub.of(t, cz, top, Equal.trans(Nat, Nat.add(t, cz), Nat.add(cz, t), top, K.add.comm(t, cz), sum)), n, nz, xs, pz)
   +rest3 = rest.low(y, lq, g, xs, a, t, b, top, full, end, next, ns, rest, pg, c, ok, bt, shut, fit, te, le, few, bd, asks, lt, ub)
   +se = Rm.enough.end(1n+q, end, Nat.mul(Hp.Eng.max(g), Nt.Page.words()), steps.up(g, q, enough), Rm.end.most(g, end, ok, pg))
   scan.wrap(1n+q, y, lq, fl, dn, fs, r, n, a, t, b, w5, w6, m1, to, full, end, next, g, xs, c, K.le.trans(Nat.add(n, t), top, end, ntop, te), m2, top, m3, run1,

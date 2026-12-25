@@ -40,7 +40,7 @@ def start(z: In.Zone, +m: List<&2, Nt.Wd>, +fine: In.Zone.fine(z), +ready: Ready
   match z fine ready:
     case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} _ Tuple{f, Tuple{e, Tuple{h, r}}}:
       (Mk.cells.start(new, m, Nil{}), ((Hp.keeps.refl(m, Nil{}, old), f), (Unit{}, ({==}, (K.le.refl(base), (K.le.trans(Nat.add(Mk.Left(new, m), base), Nat.add(Mk.Size(new), base), ens, L.le.right(Mk.Left(new, m), Mk.Size(new), base, Mk.left.size(new, m)), r),
-        ({==}, (e, (e, (L.le.eq(Nat.add(Sp.Tree.count(xs), at), base, e), (h, (h, h))))))))))))
+        ({==}, (e, (e, (L.le.eq(Nat.add(Sp.Tree.count(xs), at), base, e), (h, (h, (h, (In.parts.refl(xs), In.parts.refl(xs)))))))))))))))
 
 # the whole scan: with k steps it ends with the new heap, whose words are at most those
 # of the roots' trees
