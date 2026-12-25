@@ -77,48 +77,51 @@ def names_known(+ds: Defs(), +ks: Names()) -> O.In(R.Of(ds, ks), Sl.Defs.names(d
 # The part of fewer names
 # -----------------------
 
-def there_if(b: Bool, +ds: Defs(), +ks: Names(), +all: Names(), +k: Name(), +e: {Th.Names.has(ks, k) == b : Bool}, +cv: {R.Cover(ks, R.Of(ds, all), Sl.Defs.names(ds)) == True{} : Bool}, hd: Has(Sl.Defs.names(ds), k)) -> {Bool.or(Bool.not(b), Th.Names.has(R.Of(ds, all), k)) == True{} : Bool}:
+def there_if(b: Bool, +ds: Defs(), +ks: Names(), +r: Names(), +k: Name(), +e: {Th.Names.has(ks, k) == b : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, hd: Has(Sl.Defs.names(ds), k)) -> {Bool.or(Bool.not(b), Th.Names.has(r, k)) == True{} : Bool}:
   match b:
     case True{}:
-      R.cover_in(k, R.Of(ds, all), Sl.Defs.names(ds), R.cover_at(ks, R.Of(ds, all), Sl.Defs.names(ds), k, cv, e), hd)
+      R.cover_in(k, r, Sl.Defs.names(ds), R.cover_at(ks, r, Sl.Defs.names(ds), k, cv, e), hd)
     case False{}:
       {==}
 
-# js: the names in the part of all, and the names ks. A name of js that a def has is in the part of all
-def in_part(+ds: Defs(), +ks: Names(), +all: Names(), +cv: {R.Cover(ks, R.Of(ds, all), Sl.Defs.names(ds)) == True{} : Bool}, +k: Name(), +hd: Has(Sl.Defs.names(ds), k), h: Has(To.Refs(D.Defs.keep(ds, R.Of(ds, all)), ks), k)) -> Has(R.Of(ds, all), k):
-  To.defs_in(D.Defs.keep(ds, R.Of(ds, all)), ks, R.Of(ds, all), H.Known(ds), k, R.names_closed(ds, all), H.is_known(ds, k, hd), there_if(Th.Names.has(ks, k), ds, ks, all, k, {==}, cv, hd), h)
+# js: the names in r, and the names ks. A name of js that a def has is in r
+def in_part(+ds: Defs(), +ks: Names(), +r: Names(), +hc: {V.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, +k: Name(), +hd: Has(Sl.Defs.names(ds), k), h: Has(To.Refs(D.Defs.keep(ds, r), ks), k)) -> Has(r, k):
+  To.defs_in(D.Defs.keep(ds, r), ks, r, H.Known(ds), k, hc, H.is_known(ds, k, hd), there_if(Th.Names.has(ks, k), ds, ks, r, k, {==}, cv, hd), h)
 
-def js_closed(xs: Defs(), +ds: Defs(), +ks: Names(), +all: Names(), +js: Names(), +ej: {js == To.Refs(D.Defs.keep(ds, R.Of(ds, all)), ks) : Names()}, +cv: {R.Cover(ks, R.Of(ds, all), Sl.Defs.names(ds)) == True{} : Bool},
-  +hn: O.In(Sl.Defs.names(xs), Sl.Defs.names(ds)), +h: O.In(To.Refs(D.Defs.keep(xs, R.Of(ds, all)), ks), js)) -> {R.Closed(xs, js, js) == True{} : Bool}:
+def js_closed(xs: Defs(), +ds: Defs(), +ks: Names(), +r: Names(), +hc: {V.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +js: Names(), +ej: {js == To.Refs(D.Defs.keep(ds, r), ks) : Names()}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool},
+  +hn: O.In(Sl.Defs.names(xs), Sl.Defs.names(ds)), +h: O.In(To.Refs(D.Defs.keep(xs, r), ks), js)) -> {R.Closed(xs, js, js) == True{} : Bool}:
   match xs:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      +r = R.Of(ds, all)
       +W = Bool.and(Sl.Term.within(T, js), Sl.Term.within(v, js))
       +x = To.kept_if(Th.Names.has(r, k), k, T, v, o, D.Defs.keep(rest, r), ks, js, h)
       K.and.i(Bool.or(Bool.not(Th.Names.has(js, k)), W), R.Closed(rest, js, js),
         R.closed_less(Th.Names.has(js, k), Th.Names.has(r, k), W,
-          y => in_part(ds, ks, all, cv, k, K.and.l(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(Sl.Defs.names(rest), Sl.Defs.names(ds)), hn), (%ej : Has(_, k); y)),
+          y => in_part(ds, ks, r, hc, cv, k, K.and.l(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(Sl.Defs.names(rest), Sl.Defs.names(ds)), hn), (%ej : Has(_, k); y)),
           E.And.l({Bool.or(Bool.not(Th.Names.has(r, k)), W) == True{} : Bool}, O.In(To.Refs(D.Defs.keep(rest, r), ks), js), x)),
-        js_closed(rest, ds, ks, all, js, ej, cv, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(Sl.Defs.names(rest), Sl.Defs.names(ds)), hn),
+        js_closed(rest, ds, ks, r, hc, js, ej, cv, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(Sl.Defs.names(rest), Sl.Defs.names(ds)), hn),
           E.And.r({Bool.or(Bool.not(Th.Names.has(r, k)), W) == True{} : Bool}, O.In(To.Refs(D.Defs.keep(rest, r), ks), js), x)))
 
-def both_in(xs: Names(), +ds: Defs(), +ks: Names(), +all: Names(), +cv: {R.Cover(ks, R.Of(ds, all), Sl.Defs.names(ds)) == True{} : Bool}, +hd: O.In(xs, Sl.Defs.names(ds)), +hj: O.In(xs, To.Refs(D.Defs.keep(ds, R.Of(ds, all)), ks))) -> O.In(xs, R.Of(ds, all)):
+def both_in(xs: Names(), +ds: Defs(), +ks: Names(), +r: Names(), +hc: {V.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, +hd: O.In(xs, Sl.Defs.names(ds)), +hj: O.In(xs, To.Refs(D.Defs.keep(ds, r), ks))) -> O.In(xs, r):
   match xs:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      +js = To.Refs(D.Defs.keep(ds, R.Of(ds, all)), ks)
-      K.and.i(Th.Names.has(R.Of(ds, all), k), Th.Names.within(rest, R.Of(ds, all)),
-        in_part(ds, ks, all, cv, k, K.and.l(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), hd), K.and.l(Th.Names.has(js, k), Th.Names.within(rest, js), hj)),
-        both_in(rest, ds, ks, all, cv, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), hd), K.and.r(Th.Names.has(js, k), Th.Names.within(rest, js), hj)))
+      +js = To.Refs(D.Defs.keep(ds, r), ks)
+      K.and.i(Th.Names.has(r, k), Th.Names.within(rest, r),
+        in_part(ds, ks, r, hc, cv, k, K.and.l(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), hd), K.and.l(Th.Names.has(js, k), Th.Names.within(rest, js), hj)),
+        both_in(rest, ds, ks, r, hc, cv, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), hd), K.and.r(Th.Names.has(js, k), Th.Names.within(rest, js), hj)))
+
+# the part of ks is in each list r that has the names of its defs, and the names ks, as far as defs have them
+def closed_less(+ds: Defs(), +ks: Names(), +r: Names(), +hc: {V.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}) -> O.In(R.Of(ds, ks), r):
+  +js = To.Refs(D.Defs.keep(ds, r), ks)
+  both_in(R.Of(ds, ks), ds, ks, r, hc, cv, names_known(ds, ks),
+    R.names_least(ds, ks, js, To.refs_low(D.Defs.keep(ds, r), ks, js, O.in_self(js)), js_closed(ds, ds, ks, r, hc, js, {==}, cv, O.in_self(Sl.Defs.names(ds)), O.in_self(js))))
 
 # when each name of ks that a def has is in the part of all, the part of ks is in it
 def part_less(+ds: Defs(), +ks: Names(), +all: Names(), +cv: {R.Cover(ks, R.Of(ds, all), Sl.Defs.names(ds)) == True{} : Bool}) -> O.In(R.Of(ds, ks), R.Of(ds, all)):
-  +js = To.Refs(D.Defs.keep(ds, R.Of(ds, all)), ks)
-  both_in(R.Of(ds, ks), ds, ks, all, cv, names_known(ds, ks),
-    R.names_least(ds, ks, js, To.refs_low(D.Defs.keep(ds, R.Of(ds, all)), ks, js, O.in_self(js)), js_closed(ds, ds, ks, all, js, {==}, cv, O.in_self(Sl.Defs.names(ds)), O.in_self(js))))
+  closed_less(ds, ks, R.Of(ds, all), R.names_closed(ds, all), cv)
 
 def cover_sub(xs: Names(), +r: Names(), +ns: Names(), +h: O.In(xs, r)) -> {R.Cover(xs, r, ns) == True{} : Bool}:
   match xs:
