@@ -50,7 +50,7 @@ import {
   run,
 } from "./Shared/shared.ts";
 import { getJudge, tryAcceptBook } from "./Solver/scripts/accepted.ts";
-import { judgeBook } from "./Solver/scripts/judge.ts";
+import { getOwnBook, judgeBook } from "./Solver/scripts/judge.ts";
 
 // types
 
@@ -249,15 +249,24 @@ if (!kept) rmSync(getStamp(book), { force: true });
 if (!kept && !(await lowerBook(book, join(work, "bend2.log")))) process.exit(1);
 if (!kept) writeFileSync(getStamp(book), inputs);
 const keys = join(REPO, ".cache", "verdict", "keys");
-const judged = await (judge ? judgeBook(book, work, judge) : checkBook(book, join(work, "verdict.log"), keys));
+// what is judged is what joins the accepted books, also when another run writes WORK's book in the meantime
+const own = FRESH || SOLVER ? getOwnBook(book, work) : book;
+const found = judge && judgeBook(own, work, judge);
+const judged = judge ? found?.hash : await checkBook(own, join(work, "verdict.log"), keys);
 if (judged === undefined) process.exit(1);
 if ((FRESH || SOLVER) && getInputsHash() !== inputs) {
   console.log("the source changed during the run: no verdict");
   process.exit(1);
 }
+// src/selfhost.ts goes on with this file
+if ((FRESH || SOLVER) && getFileHash(book) !== judged) {
+  console.log(`${book} changed during the run: no verdict`);
+  process.exit(1);
+}
+if (found) console.log(found.lines);
 if (SOLVER) console.log(FRESH ? "SOLVER: ALL DEFS ARE FOUND. No verdict of the kernel" : "SOLVER FORECAST: all defs are found");
 else console.log(FRESH ? "VERDICT: ALL PROOFS CHECK" : "FORECAST: all defs check (some by the cache)");
 if (FRESH && (judge === undefined || process.env.STRICT === "1")) {
-  const why = tryAcceptBook(book, judged, judge ? join(judge.folder, "main.wasm") : MAIN, judge);
+  const why = tryAcceptBook(own, judged, judge ? join(judge.folder, "main.wasm") : MAIN, judge);
   console.log(why === undefined ? "Its solver can judge the next book now (src/Solver/scripts/accepted.ts)" : `Its solver can not judge the next book: ${why}`);
 }

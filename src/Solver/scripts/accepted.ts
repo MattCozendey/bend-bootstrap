@@ -28,8 +28,8 @@
 
 // imports
 
-import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { copyFileSync, existsSync, globSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { getBend, getFileHash, getLake, HOST, REPO, type run } from "../../Shared/shared.ts";
 
@@ -57,15 +57,17 @@ const RECORD = "record.json";
 const KEPT = 4;
 // how the name of a folder begins that is not whole yet
 const NEW = "new-";
+const DAY_MS = 86_400_000;
 const ENGINES = [process.execPath, "node"];
 
 // functions
 
 const getRecord = (folder: string): Joined => JSON.parse(readFileSync(join(folder, RECORD), "utf8")) as Joined;
 
-// a hash of the Lean library
+// a hash of the Lean library, the kernel and the version of Lean included
 const getLibrary = (): string =>
-  globSync("src/**/*.lean", { cwd: REPO })
+  ["src/**/*.lean", "bend/bend2/bendtt.lean", "lean-toolchain", "lakefile.lean", "lake-manifest.json"]
+    .flatMap((pattern) => globSync(pattern, { cwd: REPO }))
     .sort()
     .reduce((hash, file) => hash.update(`${file}\0`).update(readFileSync(join(REPO, file))), createHash("sha256"))
     .digest("hex");
@@ -77,8 +79,9 @@ const getFolders = (): string[] =>
     .filter((folder) => !basename(folder).startsWith(NEW))
     .sort((a, b) => getRecord(b).at.localeCompare(getRecord(a).at));
 
-// the files of an accepted book that are not what they were when it joined
+// the files of an accepted book that are not what they were when it joined; another run may have removed it
 export const getChanged = (folder: string): string[] => {
+  if (!existsSync(join(folder, RECORD))) return [RECORD];
   const { hashes } = getRecord(folder);
   return FILES.filter((file) => !existsSync(join(folder, file)) || getFileHash(join(folder, file)) !== hashes[file]);
 };
@@ -129,17 +132,16 @@ const compile = (compiler: string, book: string, module: string): void => {
 };
 
 // makes the folder of a book of src/main.bend that was judged just now, by the solver of judge or else by the
-// kernel. hash: that of the book that was judged. compiler: the binary that begins, src/main.wasm for the kernel's
-// book. Gives why the book did not join,
-// for example a law of its solver that it lacks; undefined, when it did
+// kernel. book: the file that was judged, getOwnBook of judge.ts; hash: what it was then. compiler: the binary that
+// begins, src/main.wasm for the kernel's book. Gives why the book did not join, for example a law of its solver that it
+// lacks; undefined, when it did
 export const tryAcceptBook = (book: string, hash: string, compiler: string, judge?: Accepted): string | undefined => {
-  mkdirSync(FOLDERS, { recursive: true });
   // another run may do the same: the folder comes to its place when it is whole
-  const folder = mkdtempSync(join(FOLDERS, NEW));
+  const folder = join(FOLDERS, `${NEW}${randomUUID()}`);
   const at = (file: string): string => join(folder, file);
   try {
+    mkdirSync(folder, { recursive: true, mode: 0o700 });
     copyFileSync(book, at("main.bendtt"));
-    // another run in the same folder may have written it again
     if (getFileHash(at("main.bendtt")) !== hash) return "the book changed after it was judged";
     const target = join(FOLDERS, hash);
     // the word of the kernel stands above that of a solver
@@ -165,10 +167,15 @@ export const tryAcceptBook = (book: string, hash: string, compiler: string, judg
     getFolders()
       .slice(KEPT)
       .forEach((old) => rmSync(old, { recursive: true, force: true }));
+    // what runs left that were killed: none takes a day
+    globSync(join(FOLDERS, `${NEW}*`))
+      .filter((left) => Date.now() - statSync(left).mtimeMs > DAY_MS)
+      .forEach((left) => rmSync(left, { recursive: true, force: true }));
     return undefined;
   } catch (error) {
     return String(error);
   } finally {
-    rmSync(folder, { recursive: true, force: true });
+    // it is gone when the book joined
+    if (existsSync(folder)) rmSync(folder, { recursive: true, force: true });
   }
 };

@@ -9,6 +9,8 @@
 // Nothing here is the kernel's word: only src/verdict.ts without SOLVER says that. What the solver's word
 // rests on besides the theorem (chain, src/Solver/Chain.lean):
 // - what accepted.ts says of the accepted book;
+// - all that read the book read one copy, in a folder that this run makes for its user alone (getOwnBook). Who can
+//   write in that folder during the run is trusted;
 // - the kernel's own parser makes the book of the text;
 // - host.ts sent what its log says, and got the replies that it says. Without STRICT=1, the threads go on from
 //   a snapshot of one session that read the book, as if each had read it: nobody has proven that this is the
@@ -17,7 +19,7 @@
 // imports
 
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { getArgs, getFileHash, getLake, run } from "../../Shared/shared.ts";
 import { type Accepted, getChanged, getJudge } from "./accepted.ts";
 
@@ -33,14 +35,34 @@ const TRUSTED = `SOLVER: this trusts, with no test:
 
 // functions
 
-// the hash of the book of the .bendtt file, when the solver of the accepted book finds each of its defs, and it stays
-// the same meanwhile; else undefined. Each def that it does not find shows. The run has a folder of its own in work, which goes at the
-// end, but for its log
-export const judgeBook = (book: string, work: string, judge: Accepted): string | undefined => {
+// a copy of the book that only this run reads and writes, in a folder of its own in work, which goes at the end of the
+// script: a file that others may write can be another book when it is judged than when it is hashed
+export const getOwnBook = (book: string, work: string): string => {
+  const folder = mkdtempSync(join(work, "run-"));
+  process.on("exit", () => {
+    try {
+      rmSync(folder, { recursive: true, force: true });
+    } catch (error) {
+      // a verdict that was printed stays one
+      console.error(`${folder} stays: ${error}`);
+    }
+  });
+  const copy = join(folder, "main.bendtt");
+  copyFileSync(book, copy);
+  return copy;
+};
+
+// the hash of the book (getOwnBook) and the lines that accept it, when the solver of the accepted book finds each of
+// its defs; else undefined. Each def that it does not find shows. The caller prints the lines, after its own last test:
+// no acceptance shows before all tests have passed. The log of the sessions stays in work
+export const judgeBook = (book: string, work: string, judge: Accepted): { readonly hash: string; readonly lines: string } | undefined => {
+  const refuse = (why: string): undefined => {
+    console.log(`SOLVER: NOT ACCEPTED: ${why}`);
+  };
   // the library, so that the theorems and the guard on their axioms check
   run(getLake(["build"]));
   const hash = getFileHash(book);
-  const folder = mkdtempSync(join(work, "solver-"));
+  const folder = dirname(book);
   // Lean's #eval keeps what it prints until its end; what the host says comes at once
   const { stdout, success } = Bun.spawnSync({
     ...getLake(["lean", "src/Solver/scripts/Judge.lean"], {
@@ -57,22 +79,20 @@ export const judgeBook = (book: string, work: string, judge: Accepted): string |
     stderr: "inherit",
   });
   const text = `${stdout}`;
-  process.stdout.write(text);
   const log = join(folder, "solver.log");
   if (existsSync(log)) copyFileSync(log, join(work, "solver.log"));
-  rmSync(folder, { recursive: true });
   if (!success || !/^SOLVER/m.test(text)) {
-    console.log("SOLVER: NOT ACCEPTED: the run stopped, so this is no verdict");
+    console.error(text);
+    return refuse("the run stopped, so this is no verdict");
+  }
+  if (!(FRESH ? /^SOLVER BOOK \w+: ALL \d+ DEFS ARE FOUND/m : /^SOLVER FORECAST: all \d+ defs are found/m).test(text)) {
+    process.stdout.write(text);
     return undefined;
   }
-  // the judge read its files in the meantime too
-  if (getFileHash(book) !== hash || getChanged(judge.folder).length > 0) {
-    console.log("SOLVER: NOT ACCEPTED: the book, or the accepted one, changed during the run");
-    return undefined;
-  }
-  const isFound = (FRESH ? /^SOLVER BOOK \w+: ALL \d+ DEFS ARE FOUND/m : /^SOLVER FORECAST: all \d+ defs are found/m).test(text);
-  if (isFound && FRESH) console.log(TRUSTED);
-  return isFound ? hash : undefined;
+  if (getFileHash(book) !== hash) return refuse("the run's own copy of the book changed");
+  const changed = getChanged(judge.folder);
+  if (changed.length > 0) return refuse(`the accepted book ${judge.folder} changed during the run: ${changed.join(", ")}`);
+  return { hash, lines: FRESH ? `${text}${TRUSTED}` : text.trimEnd() };
 };
 
 // side effects
@@ -81,5 +101,7 @@ if (import.meta.main) {
   const [book, workArg] = getArgs("BOOK.bendtt", "WORK");
   const work = resolve(workArg);
   mkdirSync(work, { recursive: true });
-  if (judgeBook(resolve(book), work, getJudge()) === undefined) process.exit(1);
+  const judged = judgeBook(getOwnBook(resolve(book), work), work, getJudge());
+  if (judged === undefined) process.exit(1);
+  console.log(judged.lines);
 }
