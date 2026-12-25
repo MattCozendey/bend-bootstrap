@@ -3,6 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Compiler/Names/impl.bend as Nm
+import ../../Compiler/Prims/impl.bend as Pm
 import ../impl.bend as S
 import ../spec.bend as D
 import ../laws.bend as Old
@@ -11,6 +12,7 @@ import ./solver_laws.bend as Sl
 import ./solver.bend as V
 import ./rest.bend as Y
 import ./shelf.bend as Sh
+import ./ones.bend as O
 
 # One change of a compiled instance
 # =================================
@@ -190,22 +192,42 @@ def World.change(change: Sl.Change, open: List<&2, List<&2, Word(8n)>>, world: L
     case Sl.Change.drop{+n}:
       World.drop(open, world, n)
 
+def Type.is_same(d: Maybe<Bk.Def>, T: Bk.Term) -> Bool:
+  match d:
+    case Some{Bk.Def{_, T0, _, _}}:
+      Pm.Term.is_eq(T0, T)
+    case None{}:
+      False{}
+
+# The change keeps the type of its def, in its place. once: whether the book had two defs of the name. ds: the defs
+# before the change
+def Change.is_typed(once: Maybe<&2, Bool>, change: Sl.Change, ds: List<&2, Bk.Def>) -> Bool:
+  match once change:
+    case Some{False{}} Sl.Change.put{Bk.Def{+n, T, _, _}, _}:
+      Type.is_same(Ev.Book.get(ds, n), T)
+    case _ _:
+      False{}
+
 # what is proven in a world, in the instance j after the change
-def Tried.with(+world: List<&2, Bk.Term>, parts: List<&2, V.Part>, j: S.Instance) -> V.Tried:
-  V.Tried{world, Sh.Shelf.of(D.Instance.fill(j, world)), parts, Nil{}, Nil{}, Nm.Trie.empty{}}
+def Tried.with(+world: List<&2, Bk.Term>, parts: List<&2, V.Part>, ones: Nm.Trie<O.One>, j: S.Instance) -> V.Tried:
+  V.Tried{world, Sh.Shelf.of(D.Instance.fill(j, world)), parts, ones, Nil{}, Nil{}, Nm.Trie.empty{}}
 
-def Tried.change(t: V.Tried, +i: S.Instance, +j: S.Instance, +change: Sl.Change) -> V.Tried:
+# names: of the instance i before the change
+def Tried.change(t: V.Tried, +i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> V.Tried:
   match t:
-    case V.Tried{world, x, parts, fails, _, _}:
+    case V.Tried{world, x, parts, ones, fails, _, _}:
       +ds = Sh.Shelf.defs(x)
-      Tried.with(World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j)), Parts.change(Fails.parts(fails, ds, parts), ds, Sl.Change.name(change)), j)
+      +n = Sl.Change.name(change)
+      Tried.with(
+        World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j)), Parts.change(Fails.parts(fails, ds, parts), ds, n),
+        O.Ones.change(ones, n, Change.is_typed(Nm.Trie.get(Bool, n, names), change, ds)), j)
 
-def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +j: S.Instance, +change: Sl.Change) -> List<&2, V.Tried>:
+def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> List<&2, V.Tried>:
   match ts:
     case Nil{}:
       Nil{}
     case Con{t, rest}:
-      Con{Tried.change(t, i, j, change), Worlds.change(rest, i, j, change)}
+      Con{Tried.change(t, i, j, names, change), Worlds.change(rest, i, j, names, change)}
 
 # The names
 # ---------
@@ -233,14 +255,14 @@ def Edit.at(j: S.Instance, +names: Nm.Trie<Bool>, +t: V.Tried, more: List<&2, V.
   +open = Sl.Instance.open(j)
   V.Compiled{j, names, V.Hints.bad(Old.Instance.book(j), names), V.Names.marked(open, names), V.Open.over(open, V.Tried.x(t)), t, more, Nil{}}
 
-def Edit.with(+i: S.Instance, +j: S.Instance, names: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
-  Edit.at(j, names, Tried.change(t, i, j, change), Worlds.change(more, i, j, change))
+# names: of the instance i before the change
+def Edit.with(+i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
+  Edit.at(j, Names.change(change, names, j), Tried.change(t, i, j, names, change), Worlds.change(more, i, j, names, change))
 
 def Edit.of(c: V.Compiled, +change: Sl.Change) -> V.Compiled:
   match c:
     case V.Compiled{+i, names, _, _, _, t, more, _}:
-      +j = Sl.Instance.change(i, change)
-      Edit.with(i, j, Names.change(change, names, j), t, more, change)
+      Edit.with(i, Sl.Instance.change(i, change), names, t, more, change)
 
 # the compiled instance after the change
 def Edit.solver(c: V.Compiled, change: Sl.Change) -> V.Compiled:
