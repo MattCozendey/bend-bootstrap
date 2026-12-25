@@ -7,6 +7,7 @@ import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
+import ../../impl.bend as S
 import ../../spec.bend as D
 import ../laws.bend as L
 import ../rest.bend as Y
@@ -20,6 +21,7 @@ import ./edit_refs.bend as R
 import ./solver_check.bend as Ck
 import ./solver_every.bend as E
 import ./solver_run.bend as Ru
+import ./solver_whole.bend as Wh
 
 # What a run with refused defs proves
 # ===================================
@@ -325,3 +327,50 @@ def names_in(ds: Defs(), +ps: R.Names()) -> {Th.Names.within(Sl.Defs.names(D.Def
 def cleared(+ds: Defs(), +ps: R.Names(), +why: Whys(), +cs: R.Names(), +js: R.Names(), hp: {Th.Names.within(cs, ps) == True{} : Bool}, hw: {Sl.Defs.within(D.Defs.keep(ds, cs), js) == True{} : Bool}, +c: {Cover(js, cs, Sl.Defs.names(ds)) == True{} : Bool},
   +m: Not(V.Whys.meet(why, V.Marks.of(cs))), h: Ru.Heard.Ok(D.Defs.keep(ds, ps), V.Heard{why, True{}})) -> Sp.Piece<cs, D.Defs.keep(ds, cs)>:
   cleared_in(ds, D.Defs.keep(ds, ps), why, cs, js, keep_part(ds, ps, cs, hp), names_in(ds, ps), hw, c, m, h)
+
+# What a failed run of the solver proves
+# --------------------------------------
+
+def heard_book(+step: Nat, +bs: Defs(), -x: V.Heard, h: {V.Core.heard(V.Sizes.of(step, bs), bs) == x : V.Heard}) -> Ru.Heard.Ok(bs, x):
+  %h : Ru.Heard.Ok(bs, _)
+  Ru.core_heard(V.Sizes.of(step, bs), bs, Wh.whole_read(V.Sizes.of(step, bs), bs))
+
+# what a job of the part ps heard
+def heard_part(+step: Nat, +ds: Defs(), +ps: R.Names(), -x: V.Heard, h: {V.Core.heard(V.Sizes.of(step, V.Defs.part(ds, V.Marks.of(ps))), V.Defs.part(ds, V.Marks.of(ps))) == x : V.Heard}) -> Ru.Heard.Ok(D.Defs.keep(ds, ps), x):
+  %Ck.part_keep(ds, ps) : Ru.Heard.Ok(_, x)
+  heard_book(step, V.Defs.part(ds, V.Marks.of(ps)), x, h)
+
+def job_heard(-asked: R.Names(), +p: V.Part, +step: Nat, -choices: List<&2, Sl.Choice>, -fit: Bool, +ds: Defs(), -x: V.Heard, m: Sp.Part.Marked(p), h: {V.Job.heard(V.Job{asked, p, step, choices, fit}, ds) == x : V.Heard}) -> Ru.Heard.Ok(D.Defs.keep(ds, Sp.Part.ks(p)), x):
+  match p m:
+    case V.Part{+ks, +s} e:
+      heard_part(step, ds, ks, x, (%e : {V.Core.heard(V.Sizes.of(step, V.Defs.part(ds, _)), V.Defs.part(ds, _)) == x : V.Heard}; h))
+
+def Failed.p(f: V.Failed) -> V.Part:
+  match f:
+    case V.Failed{V.Job{_, p, _, _, _}, _, _}:
+      p
+
+def not_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> Not(b):
+  match b:
+    case True{}:
+      K.ff(Not(True{}), h)
+    case False{}:
+      {==}
+
+def cleared_if(sure: Bool, +ds: Defs(), +ps: R.Names(), +why: Whys(), +cs: R.Names(), +js: R.Names(), hp: {Th.Names.within(cs, ps) == True{} : Bool}, hw: {Sl.Defs.within(D.Defs.keep(ds, cs), js) == True{} : Bool}, c: {Cover(js, cs, Sl.Defs.names(ds)) == True{} : Bool},
+  hs: {sure == True{} : Bool}, m: Not(V.Whys.meet(why, V.Marks.of(cs))), h: Ru.Heard.Ok(D.Defs.keep(ds, ps), V.Heard{why, sure})) -> Sp.Piece<cs, D.Defs.keep(ds, cs)>:
+  match sure:
+    case True{}:
+      cleared(ds, ps, why, cs, js, hp, hw, c, m, h)
+    case False{}:
+      K.ff(Sp.Piece<cs, D.Defs.keep(ds, cs)>, hs)
+
+# the failed run clears the names cs, which hold all that they rest on: they are a piece of the filled book
+def failed_piece(+i: S.Instance, +w: List<&2, Bk.Term>, f: V.Failed, +ks: R.Names(), +cs: R.Names(), +js: R.Names(), m: Sp.Part.Marked(Failed.p(f)), hp: {Th.Names.within(cs, Sp.Part.ks(Failed.p(f))) == True{} : Bool},
+  hw: {Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, w), cs), js) == True{} : Bool}, c: {Cover(js, cs, Sl.Defs.names(D.Instance.fill(i, w))) == True{} : Bool}, h: Sp.Failed.Ok(i, w, f), +e: {V.Failed.clears(f, ks, V.Part.of(cs)) == True{} : Bool}) -> Sp.Piece<cs, D.Defs.keep(D.Instance.fill(i, w), cs)>:
+  match f h:
+    case V.Failed{V.Job{+asked, +p, +step, +ch, +fit}, +why, +sure} Sp.And{_, eh}:
+      +r = K.and.r(sure, Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.not(V.Whys.meet(why, V.Marks.of(cs)))), e)
+      cleared_if(sure, D.Instance.fill(i, w), Sp.Part.ks(p), why, cs, js, hp, hw, c, K.and.l(sure, Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.not(V.Whys.meet(why, V.Marks.of(cs)))), e),
+        not_true(V.Whys.meet(why, V.Marks.of(cs)), K.and.r(Y.Names.in(ks, V.Part.s(p)), Bool.not(V.Whys.meet(why, V.Marks.of(cs))), r)),
+        job_heard(asked, p, step, ch, fit, D.Instance.fill(i, w), V.Heard{why, sure}, m, eh))
