@@ -1,0 +1,407 @@
+import Base
+import ./store.bend as S
+import ./search_kit.bend as K
+import ./search_class.bend as Cl
+import ./search_goal.bend as G
+import ./search_law.bend as Lw
+
+# Closure
+# =======
+#
+# A goal from all equations in reach at once: the hypotheses, the values that calls have by evaluation, what two
+# equal constructors say, and some rounds of the laws, of the hole itself and of the hypotheses that are functions.
+# Nothing here is trusted (search_kit.bend).
+
+# whether a round gave something new
+def Reg.more() -> U32:
+  10
+
+# e is of {a == b : t}
+def Say(q: K.Q, +e: U32, +a: U32, +b: U32, +t: U32) -> K.Q:
+  K.On(K.Q, Cl.Put(q, a), q => +x =>
+  K.On(K.Q, Cl.Put(q, b), q => +y =>
+  K.On(K.Q, Cl.Join(q, x, y, 2, e, t), q => +new =>
+  K.If(K.Q, U32.is_eq(new, 1), q,
+    q => K.Q.set(q, Reg.more(), 1),
+    q => q))))
+
+# Constructors
+# ------------
+
+def Q.enum(q: K.Q, t: U32) -> K.Q & U32:
+  match q:
+    case K.Q{s, m}:
+      K.Q.of(S.Labels.erase.enum(S.Labels.put(4, (s, t))), m)
+
+def Q.has(q: K.Q, +ks: U32, k: U32) -> K.Q & U32:
+  match q:
+    case K.Q{s, m}:
+      K.Q.is(S.Labels.has(s, ks, k), m)
+
+# the type of a path between two constructors of the label k, or 0
+def Con.type(ls: List<&2, Cl.Link>, q: K.Q, +k: U32) -> K.Q & U32:
+  match ls:
+    case Nil{}:
+      (q, 0)
+    case Con{Cl.Link{_, _, +why, _, +t, _}, +rest}:
+      K.If(K.Q & U32, Bool.not(U32.is_eq(why, 2)), q,
+        q => Con.type(rest, q, k),
+        q => K.On(K.Q & U32, K.Q.weak(q, t), q => +w =>
+        K.If(K.Q & U32, Bool.not(S.Ref.is(w, S.K.SIG())), q,
+          q => Con.type(rest, q, k),
+          q => K.Row(K.Q & U32, q, w, q => _ => +a => _ => _ =>
+          K.On(K.Q & U32, K.Q.weak(q, a), q => +e =>
+          K.If(K.Q & U32, Bool.not(S.Ref.is(e, S.K.ENU())), q,
+            q => Con.type(rest, q, k),
+            q => K.On(K.Q & U32, Q.has(q, e, k), q => +ok =>
+            K.If(K.Q & U32, U32.is_eq(ok, 1), q,
+              q => (q, t),
+              q => Con.type(rest, q, k)))))))))
+
+# a proof of w from pf: {x == y : d}, two constructors: y has the label k and x another one
+def Clash(q: K.Q, +pf: U32, +k: U32, +w: U32) -> K.Q & U32:
+  K.On(K.Q & U32, Q.enum(q, 0), q => +unit =>
+  K.On(K.Q & U32, K.Q.lam(q, 1, w), q => +h =>
+  K.On(K.Q & U32, K.Q.lam(q, 1, unit), q => +m1 =>
+  K.On(K.Q & U32, K.Q.lam(q, 1, m1), q => +m2 =>
+  K.On(K.Q & U32, K.Q.mat(q, k, h, m2), q => +f =>
+  K.On(K.Q & U32, K.Q.prj(q, f), q => +j =>
+  K.On(K.Q & U32, K.Q.two(q, S.K.APL(), 1, j, S.Ref.var(1), 0), q => +p =>
+  K.Q.rwt(q, pf, p, S.Lab.unit()))))))))
+
+# the function that gives the field of the number n: f, under a match for each field before it
+def Field.at(n: Nat, q: K.Q, +f: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, f)
+    case 1n++p:
+      K.On(K.Q & U32, K.Q.lam(q, 1, f), q => +g =>
+      K.On(K.Q & U32, K.Q.prj(q, g), q => +h =>
+      Field.at(p, q, h)))
+
+# {a == b : t} for the fields n, from pf: {x == y : d}; both have the label k
+def Field.say(q: K.Q, +pf: U32, +d: U32, +k: U32, +n: Nat, +a: U32, +b: U32, +t: U32) -> K.Q:
+  K.On(K.Q, K.Q.lam(q, 1, S.Ref.var(1)), q => +f0 =>
+  K.On(K.Q, K.Q.lam(q, 1, f0), q => +f1 =>
+  K.On(K.Q, K.Q.prj(q, f1), q => +f2 =>
+  K.On(K.Q, Field.at(n, q, f2), q => +f =>
+  K.On(K.Q, K.Q.lam(q, 1, a), q => +o1 =>
+  K.On(K.Q, K.Q.lam(q, 1, o1), q => +o2 =>
+  K.On(K.Q, K.Q.mat(q, k, f, o2), q => +m =>
+  K.On(K.Q, K.Q.prj(q, m), q => +j =>
+  K.On(K.Q, K.Q.two(q, S.K.ALL(), 1, d, t, 1), q => +ty =>
+  K.On(K.Q, K.Q.ann(q, j, ty), q => +j2 =>
+  K.On(K.Q, K.Q.app(q, 1, j2, S.Ref.var(1)), q => +v =>
+  K.On(K.Q, K.Q.three(q, S.K.EQL(), a, v, t, 0), q => +p =>
+  K.On(K.Q, K.Q.rwt(q, pf, p, S.RFL()), q => +r =>
+  K.On(K.Q, K.Q.eql(q, a, b, t), q => +e =>
+  K.On(K.Q, K.Q.ann(q, r, e), q => +z =>
+  Say(q, z, a, b, t))))))))))))))))
+
+# the fields u and v of two equal constructors, from the one of the number i on. f: the type of the rest
+def Fields.say(n: Nat, q: K.Q, +pf: U32, +d: U32, +k: U32, +i: Nat, +f: U32, +u: U32, +v: U32) -> K.Q:
+  match n:
+    case 0n:
+      q
+    case 1n++p:
+      K.On(K.Q, K.Q.weak(q, f), q => +w =>
+      K.If(K.Q, Bool.or(Bool.not(S.Ref.is(w, S.K.SIG())), Bool.not(Bool.and(S.Ref.is_pair(u), S.Ref.is_pair(v)))), q,
+        q => q,
+        q => K.Row(K.Q, q, w, q => +r => +t => +g => _ =>
+        K.Parts(K.Q, q, u, q => _ => +a => +u2 =>
+        K.Parts(K.Q, q, v, q => _ => +b => +v2 =>
+        K.On(K.Q, Cl.Find(q, a), q => +x =>
+        K.On(K.Q, Cl.Find(q, b), q => +y =>
+        K.On(K.Q, Cl.Same(q, x, y), q => +same =>
+        K.If(K.Q, Bool.or(U32.is_eq(a, b), U32.is_eq(same, 1)), q,
+          q => K.On(K.Q, K.Q.inst(q, g, Con{a, Nil{}}), q => +g2 =>
+          Fields.say(p, q, pf, d, k, 1n+i, g2, u2, v2)),
+          q => q = Bool.pick(K.Q -> K.Q, U32.is_zero(r), q => q, q => Field.say(q, pf, d, k, i, a, b, t))(q)
+          K.If(K.Q, Bool.not(S.Ref.is_closed(g)), q,
+            q => q,
+            q => Fields.say(p, q, pf, d, k, 1n+i, g, u2, v2)))))))))))
+
+# the nodes x and y are constructors of one class. A proof of w when their labels are not the same
+def Meet(q: K.Q, +x: U32, +y: U32, +w: U32) -> K.Q & U32:
+  K.On(K.Q & U32, Cl.Node.term(q, x), q => +s =>
+  K.On(K.Q & U32, Cl.Node.term(q, y), q => +t =>
+  K.If(K.Q & U32, Bool.not(Bool.and(S.Ref.is_pair(s), S.Ref.is_pair(t))), q,
+    q => (q, 0),
+    q => K.Parts(K.Q & U32, q, s, q => _ => +k => +u =>
+    K.Parts(K.Q & U32, q, t, q => _ => +j => +v =>
+    K.If(K.Q & U32, Bool.not(Bool.and(S.Ref.is(k, S.K.LAB()), S.Ref.is(j, S.K.LAB()))), q,
+      q => (q, 0),
+      q => +n = S.Ref.at(k)
+      Cl.Links.on(K.Q & U32, Cl.Path(q, x, y), q => +ls =>
+      K.On(K.Q & U32, Con.type(ls, q, n), q => +d =>
+      K.If(K.Q & U32, U32.is_zero(d), q,
+        q => (q, 0),
+        q => K.On(K.Q & U32, Cl.Equal(q, x, y, d), q => +e =>
+        K.On(K.Q & U32, K.Q.eql(q, s, t, d), q => +ty =>
+        K.On(K.Q & U32, K.Q.ann(q, e, ty), q => +pf =>
+        K.If(K.Q & U32, Bool.not(U32.is_eq(k, j)), q,
+          q => Clash(q, pf, S.Ref.at(j), w),
+          q => K.On(K.Q & U32, K.Q.weak(q, d), q => +c =>
+          K.Row(K.Q & U32, q, c, q => _ => _ => +b => _ =>
+          K.On(K.Q & U32, K.Q.inst(q, b, Con{k, Nil{}}), q => +f =>
+          (Fields.say(64n, q, pf, d, n, 0n, f, u, v), 0)))))))))))))))))
+
+# the constructors among the nodes from x on
+def Meets(n: Nat, q: K.Q, +x: U32, +most: U32, +w: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, 0)
+    case 1n++p:
+      K.If(K.Q & U32, U32.is_lt(most, x), q,
+        q => (q, 0),
+        q => K.On(K.Q & U32, Cl.Node.root(q, x), q => +r =>
+        K.On(K.Q & U32, Cl.Node.get(q, r, 12), q => +c =>
+        K.On(K.Q & U32, Cl.Node.term(q, x), q => +t =>
+        K.If(K.Q & U32, Bool.or(Bool.or(U32.is_zero(c), U32.is_eq(c, x)), Bool.not(K.is_con(t))), q,
+          q => Meets(p, q, U32.inc(x), most, w),
+          q => K.On(K.Q & U32, Meet(q, c, x, w), q => +pf =>
+          K.If(K.Q & U32, K.is_some(pf), q,
+            q => (q, pf),
+            q => Meets(p, q, U32.inc(x), most, w))))))))
+
+# Known values
+# ------------
+
+# the call of the node x, with a constructor for each argument that is of the class of one
+def Known(n: Nat, q: K.Q, +x: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      Cl.Node.term(q, x)
+    case 1n++p:
+      K.On(K.Q & U32, Cl.Node.get(q, x, 9), q => +key =>
+      K.If(K.Q & U32, Bool.not(U32.is_eq(U32.shrn(key, 2n), 1)), q,
+        q => Cl.Node.term(q, x),
+        q => K.On(K.Q & U32, Cl.Node.get(q, x, 10), q => +a =>
+        K.On(K.Q & U32, Cl.Node.get(q, x, 11), q => +b =>
+        K.On(K.Q & U32, Known(p, q, a), q => +f =>
+        K.On(K.Q & U32, Cl.Node.root(q, b), q => +r =>
+        K.On(K.Q & U32, Cl.Node.get(q, r, 12), q => +c =>
+        K.On(K.Q & U32, Cl.Node.term(q, b), q => +t =>
+        K.On(K.Q & U32, Cl.Node.term(q, c), q => +v =>
+        K.Q.app(q, U32.and(key, 3), f, Bool.pick(U32, Bool.or(K.is_con(t), U32.is_zero(c)), t, v)))))))))))
+
+def Values(n: Nat, q: K.Q, +x: U32, +most: U32) -> K.Q:
+  match n:
+    case 0n:
+      q
+    case 1n++p:
+      K.If(K.Q, U32.is_lt(most, x), q,
+        q => q,
+        q => K.On(K.Q, Cl.Node.get(q, x, 13), q => +h =>
+        K.On(K.Q, Cl.Node.get(q, x, 9), q => +key =>
+        K.If(K.Q, Bool.or(U32.is_zero(h), U32.is_zero(key)), q,
+          q => Values(p, q, U32.inc(x), most),
+          q => K.On(K.Q, Known(64n, q, x), q => +t =>
+          K.On(K.Q, Cl.Find(q, t), q => +old =>
+          K.If(K.Q, K.is_some(old), q,
+            q => Values(p, q, U32.inc(x), most),
+            q => K.On(K.Q, Cl.Put(q, t), q => _ =>
+            Values(p, K.Q.set(q, Reg.more(), 1), U32.inc(x), most)))))))))
+
+# all that the equations say. x and y: the sides of the goal w, of the type d, or 0. A proof of w, or 0
+def Run(n: Nat, q: K.Q, +x: U32, +y: U32, +d: U32, +w: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, 0)
+    case 1n++p:
+      q = Cl.Close(K.Q.set(q, Reg.more(), 0))
+      K.On(K.Q & U32, Cl.Same(q, x, y), q => +same =>
+      K.If(K.Q & U32, U32.is_eq(same, 1), q,
+        q => Cl.Equal(q, x, y, d),
+        q => K.On(K.Q & U32, K.Q.get(q, K.Reg.nodes()), q => +most =>
+        K.On(K.Q & U32, Meets(1024n, q, 1, most, w), q => +pf =>
+        K.If(K.Q & U32, K.is_some(pf), q,
+          q => (q, pf),
+          q => q = Values(1024n, q, 1, most)
+          K.On(K.Q & U32, K.Q.get(q, Reg.more()), q => +more =>
+          K.If(K.Q & U32, U32.is_zero(more), q,
+            q => (q, 0),
+            q => Run(p, q, x, y, d, w))))))))
+
+# Rounds of laws
+# --------------
+
+# the terms of the nodes; 0 in front when one is not known
+def Way.terms(w: List<&2, U32>, q: K.Q) -> G.Terms:
+  match w:
+    case Nil{}:
+      G.Terms{q, Nil{}}
+    case Con{+x, rest}:
+      G.Terms.on(G.Terms, Way.terms(rest, q), q => +ts =>
+      K.On(G.Terms, Cl.Node.term(q, x), q => +t =>
+      G.Terms{q, Con{Bool.pick(U32, U32.is_zero(x), 0, t), ts}}))
+
+def Way.is_full(w: List<&2, U32>) -> Bool:
+  match w:
+    case Nil{}:
+      True{}
+    case Con{x, rest}:
+      Bool.and(K.is_some(x), Way.is_full(rest))
+
+# whether the sides a and b with the values es are of one class already
+def Is.old(q: K.Q, full: Bool, +a: U32, +b: U32, +es: List<&2, U32>) -> K.Q & U32:
+  K.If(K.Q & U32, Bool.not(full), q,
+    q => (q, 0),
+    q => K.On(K.Q & U32, K.Q.inst(q, a, es), q => +s =>
+    K.On(K.Q & U32, K.Q.inst(q, b, es), q => +t =>
+    K.On(K.Q & U32, Cl.Find(q, s), q => +x =>
+    K.On(K.Q & U32, Cl.Find(q, t), q => +y =>
+    Cl.Same(q, x, y))))))
+
+# the law on each way
+def Use(ws: List<&2, List<&2, U32>>, q: K.Q, +r: Lw.Rule, +g: G.Goal) -> K.Q:
+  match ws r g:
+    case Nil{} _ _:
+      q
+    case Con{+w, +rest} Lw.Rule{+e, +t, +c, +n, +self} G.Goal{+vs, +gt, +args, +new}:
+      K.Row(K.Q, q, c, q => _ => +a => +b => +d =>
+      G.Terms.on(K.Q, Way.terms(w, q), q => +ts =>
+      K.On(K.Q, Is.old(q, Way.is_full(w), a, b, ts), q => +old =>
+      K.If(K.Q, U32.is_eq(old, 1), q,
+        q => Use(rest, q, Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}),
+        q => Lw.Filled.on(K.Q, Lw.Fill(List.reverse(&2, U32, w), q, vs, new, t, e, Nil{}, List.reverse(&2, U32, args), 1, U32.sub(1, self)), q => +f => +es =>
+        K.If(K.Q, U32.is_zero(f), q,
+          q => Use(rest, q, Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}),
+          q => K.On(K.Q, K.Q.inst(q, a, es), q => +x =>
+          K.On(K.Q, K.Q.inst(q, b, es), q => +y =>
+          K.On(K.Q, K.Q.inst(q, d, es), q => +z =>
+          Use(rest, Say(q, f, x, y, z), Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}))))))))))
+
+# the sides of the law that the node x, a call of the def h, may be. h: 0 for each side
+def Try.side(q: K.Q, +r: Lw.Rule, +g: G.Goal, +x: U32, +p: U32, +n: U32, +h: U32) -> K.Q:
+  K.On(K.Q, Lw.Head(1024n, q, p), q => +k =>
+  K.If(K.Q, Bool.or(Bool.not(U32.is_eq(k, h)), S.Ref.is(p, S.K.VAR())), q,
+    q => q,
+    q => Lw.Ways.on(K.Q, Lw.Match(4096n, q, Lw.Work.node{p, x}, Con{List.replicate(U32, U32.to_nat(n), 0), Nil{}}), q => +ws =>
+    Use(ws, q, r, g))))
+
+def Try(q: K.Q, +r: Lw.Rule, +g: G.Goal, +x: U32, +h: U32) -> K.Q:
+  match r:
+    case Lw.Rule{+e, +t, +c, +n, +self}:
+      K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
+      q = Try.side(q, Lw.Rule{e, t, c, n, self}, g, x, a, n, h)
+      Try.side(q, Lw.Rule{e, t, c, n, self}, g, x, b, n, h))
+
+# how many laws a node may try
+def TRIES() -> Nat:
+  80n
+
+# the laws of the entry i and those after it, for the node x
+def Laws(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +h: U32, +i: U32, +root: U32, +place: U32, m: Nat) -> K.Q:
+  match n m:
+    case 0n _:
+      q
+    case 1n++p 0n:
+      q
+    case 1n++p 1n++m:
+      K.On(K.Q, K.Q.left(q), q => +left =>
+      K.If(K.Q, Bool.or(U32.is_zero(i), U32.is_zero(left)), q,
+        q => q,
+        q => K.On(K.Q, K.Q.get(q, Lw.Entry(i, 2)), q => +next =>
+        K.On(K.Q, K.Q.get(q, Lw.Entry(i, 4)), q => +at =>
+        K.If(K.Q, U32.is_lt(place, at), q,
+          q => Laws(p, q, g, x, h, next, root, place, 1n+m),
+          q => K.On(K.Q, K.Q.get(q, Lw.Entry(i, 0)), q => +k =>
+          K.On(K.Q, K.Q.get(q, Lw.Entry(i, 1)), q => +c =>
+          K.On(K.Q, K.Q.get(q, Lw.Entry(i, 3)), q => +c2 =>
+          K.Type.of(K.Q, q, k, q => +t =>
+          q = Try(q, Lw.Rule{S.Ref.ref(k), t, c, c2, Bool.pick(U32, U32.is_eq(k, root), 1, 0)}, g, x, h)
+          Laws(p, q, g, x, h, next, root, place, m))))))))))
+
+# the hypotheses that are functions, for the node x
+def Hyps(vs: List<&2, G.V>, q: K.Q, +g: G.Goal, +x: U32, +h: U32) -> K.Q:
+  match vs:
+    case Nil{}:
+      q
+    case Con{G.V{+v, +a, +u, _, _}, +rest}:
+      K.If(K.Q, Bool.or(U32.is_zero(u), Bool.not(S.Ref.is(a, S.K.ALL()))), q,
+        q => Hyps(rest, q, g, x, h),
+        q => Lw.Under.on(K.Q, Lw.Under.of(64n, q, a, 0), q => +c => +n =>
+        K.If(K.Q, Bool.not(S.Ref.is(c, S.K.EQL())), q,
+          q => Hyps(rest, q, g, x, h),
+          q => Hyps(rest, Try(q, Lw.Rule{v, a, c, n, 0}, g, x, h), g, x, h))))
+
+def Goal.vars(g: G.Goal) -> List<&2, G.V>:
+  match g:
+    case G.Goal{vs, _, _, _}:
+      vs
+
+# the laws for each node from x on
+def Round(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +most: U32, +root: U32, +place: U32) -> K.Q:
+  match n:
+    case 0n:
+      q
+    case 1n++p:
+      K.If(K.Q, U32.is_lt(most, x), q,
+        q => q,
+        q => K.On(K.Q, Cl.Node.get(q, x, 13), q => +h =>
+        K.On(K.Q, Cl.Node.get(q, x, 9), q => +key =>
+        K.If(K.Q, Bool.not(U32.is_eq(U32.shrn(key, 2n), 1)), q,
+          q => Round(p, q, g, U32.inc(x), most, root, place),
+          q => K.On(K.Q, K.Q.get(q, U32.add(262144, h)), q => +i =>
+          q = Bool.pick(K.Q -> K.Q, U32.is_zero(h), q => q, q => Laws(65536n, q, g, x, h, i, root, place, TRIES()))(q)
+          Round(p, Hyps(Goal.vars(g), q, g, x, h), g, U32.inc(x), most, root, place))))))
+
+# n rounds. A proof of the goal, or 0
+def Rounds(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +y: U32, +d: U32, +w: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      Run(4n, q, x, y, d, w)
+    case 1n++p:
+      K.On(K.Q & U32, Run(4n, q, x, y, d, w), q => +pf =>
+      K.On(K.Q & U32, K.Q.left(q), q => +left =>
+      K.If(K.Q & U32, Bool.or(K.is_some(pf), U32.is_zero(left)), q,
+        q => (q, pf),
+        q => K.On(K.Q & U32, K.Q.get(q, K.Reg.nodes()), q => +most =>
+        K.On(K.Q & U32, K.Q.get(q, K.Reg.root()), q => +root =>
+        K.On(K.Q & U32, K.Q.get(q, K.Reg.place()), q => +place =>
+        q = Round(1024n, K.Q.set(q, Reg.more(), 0), g, 1, most, root, place)
+        K.On(K.Q & U32, K.Q.get(q, Reg.more()), q => +more =>
+        K.If(K.Q & U32, U32.is_zero(more), q,
+          q => (q, 0),
+          q => Rounds(p, q, g, x, y, d, w)))))))))
+
+# Goals
+# -----
+
+# the equations of the context go into the classes. A proof of w, when a variable is of a type with no value, or 0
+def Facts(vs: List<&2, G.V>, q: K.Q, +w: U32) -> K.Q & U32:
+  match vs:
+    case Nil{}:
+      (q, 0)
+    case Con{G.V{+v, +t, +u, _, _}, +rest}:
+      K.If(K.Q & U32, U32.is_zero(u), q,
+        q => Facts(rest, q, w),
+        q => K.On(K.Q & U32, K.Q.weak(q, t), q => +h =>
+        K.If(K.Q & U32, S.Ref.is(h, S.K.EQL()), q,
+          q => K.Row(K.Q & U32, q, h, q => _ => +a => +b => +d =>
+          Facts(rest, Say(q, v, a, b, d), w)),
+          q => K.If(K.Q & U32, Bool.and(S.Ref.is(h, S.K.ENU()), U32.is_zero(S.Ref.at(h))), q,
+            q => K.Q.app(q, u, S.EFQ(), v),
+            q => Facts(rest, q, w)))))
+
+# a proof of the goal with n rounds of laws, or 0. w: the weak head of its type
+def Goal.close(q: K.Q, g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
+  match g:
+    case G.Goal{+vs, +t, +args, +new}:
+      q = Cl.Clear(q)
+      K.If(K.Q & U32, Bool.not(S.Ref.is(w, S.K.EQL())), q,
+        q => K.On(K.Q & U32, Lw.Fact(vs, q, new, t), q => +v =>
+        K.If(K.Q & U32, K.is_some(v), q,
+          q => (q, v),
+          q => K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
+          K.If(K.Q & U32, K.is_some(pf), q,
+            q => (q, pf),
+            q => Rounds(Nat.min(n, 0n), q, G.Goal{vs, t, args, new}, 0, 0, 0, w))))),
+        q => K.Row(K.Q & U32, q, w, q => _ => +a => +b => +d =>
+        K.On(K.Q & U32, Cl.Put(q, a), q => +x =>
+        K.On(K.Q & U32, Cl.Put(q, b), q => +y =>
+        K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
+        K.If(K.Q & U32, K.is_some(pf), q,
+          q => (q, pf),
+          q => Rounds(n, q, G.Goal{vs, t, args, new}, x, y, d, w)))))))
