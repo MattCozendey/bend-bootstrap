@@ -415,8 +415,8 @@ def at_prj(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Ter
 
 def at_mat(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, +w: Flip<ds, a, b, P>, +k: Nat, -R: Bk.Term, +q: Bk.Quan, +j: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>, +h1: Bk.Term, +m: Bk.Term, +Q: Bk.Term, el: {Ev.Quan.live(q) == True{} : Bool}, ek: {Th.Names.has(ks, j) == True{} : Bool}, kh: Keeps(ds, G, Ev.Term.inst(Q, Bk.Term.Lab{j}), a, b, k, h1), km: Keeps(ds, G, Bk.Term.All{q, Bk.Term.Enu{Th.Names.erase(ks, j)}, Q}, a, b, k, m), h: Form(Bk.Term.Mat{j, h1, m}, R, a, b, k)) -> TD.TypedD<ds, G, R, Bk.Term.All{q, Bk.Term.Enu{ks}, Q}>:
   (+y0, h0) = h
-  (+y1, h1) = h0
-  (+e0, g0) = h1
+  (+y1, r1) = h0
+  (+e0, g0) = r1
   (+e1, g1) = g0
   %Equal.sym(Bk.Term, R, Bk.Term.Mat{j, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k)}, g1) : TD.TypedD<ds, G, _, Bk.Term.All{q, Bk.Term.Enu{ks}, Q}>
   TD.TypedD.mat{q, j, ks, Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), Q, el, ek, kh(y0, e0), km(y1, e1), {==}, {==}}
