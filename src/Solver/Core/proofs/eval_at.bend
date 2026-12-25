@@ -154,7 +154,7 @@ def here_args(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32
       px
 
 def unfold_if(
-  -c: St.Ctx, -w: Mg.Rows, some: Bool, fast: Bool, +body: U32, +fw: U32, es: {Bool.not(U32.is_zero(body)) == some : Bool}, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
+  -c: St.Ctx, -w: Mg.Rows, some: Bool, fast: Bool, +body: U32, +fw: U32, es: {Bool.not(U32.is_zero(body)) == some : Bool}, ez: {Bool.not(U32.is_zero(fw)) == fast : Bool}, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +H: Bk.Term, +XS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
   b: Bodied<c, w, H, body, fw>
 ) -> J.Stepped<c, w, m, T0, E.Unfold.if(some, fast, St.st(m), t0, h, xs, body, fw)>:
   match some fast b:
@@ -163,7 +163,7 @@ def unfold_if(
     case True{} _ Bodied.none{e}:
       Kt.ft(J.Stepped<c, w, m, T0, E.Unfold.if(True{}, fast, St.st(m), t0, h, xs, body, fw)>, Equal.sym(Bool, False{}, True{}, (%e : {Bool.not(U32.is_zero(_)) == True{} : Bool}; es)))
     case True{} True{} Bodied.some{k, n, T, V, o, eH, g, pb, tb, ru}:
-      J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.fast{t0, h, xs, U32.to_nat(fw), body, H, XS, {==}, he, J.Fast{k, n, T, V, o, fw, eH, g, pb, tb, {==}, ru}}}
+      J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.fast{t0, h, xs, U32.to_nat(fw), body, H, XS, {==}, he, J.Fast{k, n, T, V, o, fw, eH, g, pb, tb, {==}, Kt.not.t(U32.is_zero(fw), ez), ru}}}
     case True{} False{} Bodied.some{+k, +n, +T, +V, +o, eH, g, pb, tb, ru}:
       J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.tree{t0, h, xs, body, Nil{}, xs, H, XS, V, Nil{}, XS, {==}, he,
         (%Equal.sym(Bk.Term, H, Bk.Term.Ref{k}, eH) : Start(c, w, m, _, XS, body, V); start_body(c, w, m, XS, body, k, n, T, V, o, g, pb, tb)), here_args(c, w, m, T0, t0, h, xs, H, XS, he)}}
@@ -227,7 +227,7 @@ def unfold_got(
       +fw = Es.Rule(x)
       %Equal.sym(E.Got, r, E.Got{St.st(m2), body, fw}, e) : J.Stepped<c, w, m, T0, E.Unfold.of(_, t0, h, xs)>
       J.stepped_later(c, w, m, w, m2, T0, E.Unfold.of(E.Got{St.st(m2), body, fw}, t0, h, xs), la,
-        unfold_if(c, w, Bool.not(U32.is_zero(body)), Bool.not(U32.is_zero(fw)), body, fw, {==}, m2, ok, hc, T0, t0, h, xs, Bk.Term.Ref{n}, XS,
+        unfold_if(c, w, Bool.not(U32.is_zero(body)), Bool.not(U32.is_zero(fw)), body, fw, {==}, {==}, m2, ok, hc, T0, t0, h, xs, Bk.Term.Ref{n}, XS,
           J.here_later(c, w, m, w, m2, T0, t0, h, xs, Bk.Term.Ref{n}, XS, la, he), def_bodied(c, w, k, n, en, o, x, d)))
 
 def unfold(

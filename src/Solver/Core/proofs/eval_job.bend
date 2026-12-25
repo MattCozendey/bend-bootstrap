@@ -50,7 +50,7 @@ type Fast<-c: St.Ctx, -w: Mg.Rows, -h: U32, -f: Nat, -body: U32, -H: Bk.Term> is
   Fast{
     k: Mg.Name, n: Mg.Name, T: Bk.Term, V: Bk.Term, o: Bool, fw: U32, eH: {H == Bk.Term.Ref{k} : Bk.Term},
     g: {Ev.Book.get(St.Ctx.ds(c), k) == Some{Bk.Def{n, T, V, o}} : Maybe<Bk.Def>},
-    pb: St.Is(c, w, body, V), tb: Sl.Tight(V), ef: {f == U32.to_nat(fw) : Nat}, ru: St.RuleOk<St.Ctx.ds(c), k, V, fw>}
+    pb: St.Is(c, w, body, V), tb: Sl.Tight(V), ef: {f == U32.to_nat(fw) : Nat}, nz: {U32.is_zero(fw) == False{} : Bool}, ru: St.RuleOk<St.Ctx.ds(c), k, V, fw>}
 
 type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
   Jobs.done{t: U32, X: Bk.Term, e: {j == E.Job.done{St.st(m), t} : E.Job}, pt: St.Is(c, w, t, X), tt: Sl.Tight(X), q: St.May<m, Runs(c, T0, X)>}
