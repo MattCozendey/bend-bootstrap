@@ -7,7 +7,6 @@ import ../../Theory/live.bend as Lv
 import ../../solver_contract/spec.bend as Contract
 import ../impl.bend as S
 import ../spec.bend as D
-import ./array.bend as Ar
 import ./impl.bend as St
 
 # Store laws
@@ -181,6 +180,36 @@ def Book.order.cmp(ia: Maybe<&2, Nat>, ib: Maybe<&2, Nat>) -> Maybe<&2, Cmp>:
 def Book.order(+ds: List<&2, Bk.Def>, a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Maybe<&2, Cmp>:
   Book.order.cmp(Lv.Book.index(ds, a), Lv.Book.index(ds, b))
 
+# Arrays
+# ------
+
+def Rows.cap.pick(-T: Type, r: Array<T> & U32) -> U32:
+  (_, n) = r
+  n
+
+# the capacity of a without threading the array back
+def Rows.cap(-T: Type, a: Array<T>) -> U32:
+  Rows.cap.pick(T, Array.size(T, a))
+
+def Rows.at.pick(-T: Data, r: Array<T> & T) -> Maybe<&2, T>:
+  (_, v) = r
+  Some{v}
+
+def Rows.at.if(-T: Data, ok: Bool, a: Array<T>, i: U32) -> Maybe<&2, T>:
+  match ok:
+    case True{}:
+      Rows.at.pick(T, Array.get(T, a, i))
+    case False{}:
+      None{}
+
+def Rows.at.sized(-T: Data, +i: U32, r: Array<T> & U32) -> Maybe<&2, T>:
+  (a, n) = r
+  Rows.at.if(T, U32.is_lt(i, n), a, i)
+
+# the value at index i, or None when i is past the capacity
+def Rows.at(-T: Data, a: Array<T>, +i: U32) -> Maybe<&2, T>:
+  Rows.at.sized(T, i, Array.size(T, a))
+
 # List membership and Slots lookup
 # --------------------------------
 
@@ -318,7 +347,7 @@ def Term.loose(t: Bk.Term) -> Nat:
 def Name.At(st: St.Store, id: U32, k: List<&2, Word(8n)>) -> Type:
   Sigma<
     {U32.is_lt(id, St.Store.name_count(st)) == True{} : Bool},
-    _ => {Ar.Arr.at(List<&2, Word(8n)>, St.Store.name_bytes(st), id) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}>
+    _ => {Rows.at(List<&2, Word(8n)>, St.Store.name_bytes(st), id) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}>
 
 # label-list id stands for label names ks in st (0 = Nil; 1 + row id = Con)
 def Labels.At(st: St.Store, id: U32, ks: List<&2, List<&2, Word(8n)>>) -> Type:
@@ -336,7 +365,7 @@ def Labels.At(st: St.Store, id: U32, ks: List<&2, List<&2, Word(8n)>>) -> Type:
               U32,
               tail => Sigma<
                 {
-                  Ar.Arr.at(St.LabelRow, St.Store.label_rows(st), U32.sub(id, 1))
+                  Rows.at(St.LabelRow, St.Store.label_rows(st), U32.sub(id, 1))
                     == Some{St.LabelRow{nid, tail}} : Maybe<&2, St.LabelRow>
                 },
                 _ => Sigma<Name.At(st, nid, k), _ => Labels.At(st, tail, rest)>>>>>>
@@ -361,7 +390,7 @@ def TermRow.At(
           b => Sigma<
             U32,
             c => Sigma<
-              {Ar.Arr.at(St.TermRow, St.Store.term_rows(st), id) == Some{St.TermRow{head, a, b, c}} : Maybe<&2, St.TermRow>},
+              {Rows.at(St.TermRow, St.Store.term_rows(st), id) == Some{St.TermRow{head, a, b, c}} : Maybe<&2, St.TermRow>},
               _ => Sigma<
                 {Head.kind(head) == kind : U32},
                 _ => Sigma<
@@ -444,7 +473,7 @@ def Def.At(st: St.Store, id: U32, d: Bk.Def) -> Type:
             tid => Sigma<
               U32,
               bid => Sigma<
-                {Ar.Arr.at(St.DefRow, St.Store.def_rows(st), id) == Some{St.DefRow{nid, tid, bid, o}} : Maybe<&2, St.DefRow>},
+                {Rows.at(St.DefRow, St.Store.def_rows(st), id) == Some{St.DefRow{nid, tid, bid, o}} : Maybe<&2, St.DefRow>},
                 _ => Sigma<Name.At(st, nid, k), _ => Sigma<Term.At(st, tid, T), _ => Term.At(st, bid, v)>>>>>>>
 
 def Asked.At(st: St.Store, xs: List<&2, St.TagAt>, ys: List<&2, S.Asked>) -> Type:
@@ -623,7 +652,7 @@ def Defs.Unique(st: St.Store) -> Type:
 
 def Answers.Sound(st: St.Store) -> Type:
   @idx: U32 -> @ans: St.Answer -> {U32.is_lt(idx, St.Store.answer_count(st)) == True{} : Bool} -> {
-    Ar.Arr.at(Maybe<&2, St.Answer>, St.Store.answers(st), idx) == Some{Some{ans}} : Maybe<&2, Maybe<&2, St.Answer>>
+    Rows.at(Maybe<&2, St.Answer>, St.Store.answers(st), idx) == Some{Some{ans}} : Maybe<&2, Maybe<&2, St.Answer>>
   } -> @q: S.Question -> Goal.At(st, St.Answer.goal(ans), q) -> @i: S.Instance -> Reads.Hold(
     st,
     i,
@@ -651,7 +680,7 @@ def U32.sub2(x: U32) -> U32:
 # every label row below label_count names an existing name and a tail strictly below itself
 def Labels.WellFormed(st: St.Store) -> Type:
   @id: U32 -> @nid: U32 -> @tail: U32 -> {U32.is_lt(id, St.Store.label_count(st)) == True{} : Bool} -> {
-    Ar.Arr.at(St.LabelRow, St.Store.label_rows(st), id) == Some{St.LabelRow{nid, tail}} : Maybe<&2, St.LabelRow>
+    Rows.at(St.LabelRow, St.Store.label_rows(st), id) == Some{St.LabelRow{nid, tail}} : Maybe<&2, St.LabelRow>
   } -> Sigma<
     {U32.is_lt(nid, St.Store.name_count(st)) == True{} : Bool},
     _ => {U32.is_le(tail, id) == True{} : Bool}>
@@ -669,7 +698,7 @@ def TermChild.Loose(st: St.Store, id: U32, cid: U32, l: U32) -> Type:
           b => Sigma<
             U32,
             c => Sigma<
-              {Ar.Arr.at(St.TermRow, St.Store.term_rows(st), cid) == Some{St.TermRow{h, a, b, c}} : Maybe<&2, St.TermRow>},
+              {Rows.at(St.TermRow, St.Store.term_rows(st), cid) == Some{St.TermRow{h, a, b, c}} : Maybe<&2, St.TermRow>},
               _ => {Head.loose(h) == l : U32}>>>>>>
 
 def TermRow.Wf.unit(q: U32, l: U32, a: U32, b: U32, c: U32) -> Type:
@@ -848,7 +877,7 @@ def Terms.WellFormed(st: St.Store) -> Type:
   @id: U32 -> @h: U32 -> @a: U32 -> @b: U32 -> @c: U32 -> {
     U32.is_lt(id, St.Store.term_count(st)) == True{} : Bool
   } -> {
-    Ar.Arr.at(St.TermRow, St.Store.term_rows(st), id) == Some{St.TermRow{h, a, b, c}} : Maybe<&2, St.TermRow>
+    Rows.at(St.TermRow, St.Store.term_rows(st), id) == Some{St.TermRow{h, a, b, c}} : Maybe<&2, St.TermRow>
   } -> TermRow.WellFormed.kind(st, id, U32.to_nat(Head.kind(h)), Head.quan(h), Head.loose(h), a, b, c)
 
 # every def row below def_count names an existing name and existing type/body terms
@@ -856,7 +885,7 @@ def Defs.WellFormed(st: St.Store) -> Type:
   @id: U32 -> @nid: U32 -> @tid: U32 -> @bid: U32 -> @o: Bool -> {
     U32.is_lt(id, St.Store.def_count(st)) == True{} : Bool
   } -> {
-    Ar.Arr.at(St.DefRow, St.Store.def_rows(st), id) == Some{St.DefRow{nid, tid, bid, o}} : Maybe<&2, St.DefRow>
+    Rows.at(St.DefRow, St.Store.def_rows(st), id) == Some{St.DefRow{nid, tid, bid, o}} : Maybe<&2, St.DefRow>
   } -> Sigma<
     {U32.is_lt(nid, St.Store.name_count(st)) == True{} : Bool},
     _ => Sigma<
@@ -928,7 +957,7 @@ def Answers.WellFormed(st: St.Store) -> Type:
   @idx: U32 -> @goal: St.Goal -> @v: Contract.Verdict -> @w: Maybe<&2, List<&2, St.Fill>> -> @rs: List<&2, St.Read> -> {
     U32.is_lt(idx, St.Store.answer_count(st)) == True{} : Bool
   } -> {
-    Ar.Arr.at(Maybe<&2, St.Answer>, St.Store.answers(st), idx)
+    Rows.at(Maybe<&2, St.Answer>, St.Store.answers(st), idx)
       == Some{Some{St.Answer{goal, v, w, rs}}} : Maybe<&2, Maybe<&2, St.Answer>>
   } -> Sigma<Goal.InBounds(st, goal), _ => Sigma<Witness.InBounds(st, w), _ => Reads.InBounds(st, rs)>>
 
@@ -942,18 +971,18 @@ def Store.WellFormed(st: St.Store) -> Type:
 
 # cap is a power of two in 1 .. Arr.MAX() (never 0 from depth-32 wraparound)
 def Cap.Valid(+cap: U32) -> Bool:
-  U32.is_gt(cap, 0) && U32.is_le(cap, Ar.Arr.MAX()) && U32.is_zero(U32.and(cap, U32.sub(cap, 1)))
+  U32.is_gt(cap, 0) && U32.is_le(cap, St.Rows.MAX()) && U32.is_zero(U32.and(cap, U32.sub(cap, 1)))
 
 # row target is reachable from chain head cur (0 = empty, 1 + id = row id) along next,
 # stepping only strictly downward
-type Chain.Has<-next: Ar.Arr<U32>, -cur: U32, -target: U32> is Type:
+type Chain.Has<-next: Array<U32>, -cur: U32, -target: U32> is Type:
   Chain.here{e: {cur == U32.inc(target) : U32}}
   Chain.step{
     id: U32,
     nxt: U32,
     ec: {cur == U32.inc(id) : U32},
     lt: {U32.is_lt(target, id) == True{} : Bool},
-    en: {Ar.Arr.at(U32, next, id) == Some{nxt} : Maybe<&2, U32>},
+    en: {Rows.at(U32, next, id) == Some{nxt} : Maybe<&2, U32>},
     rest: Chain.Has<next, nxt, target>
   }
 
@@ -965,7 +994,7 @@ type Chain.Has<-next: Ar.Arr<U32>, -cur: U32, -target: U32> is Type:
 # - every row id < count is reachable from bucket (hash(row[id]) & mask).
 def Finder.Valid(
   -R: Data,
-  rows: Ar.Arr<R>,
+  rows: Array<R>,
   count: U32,
   f: St.Finder,
   hash: R -> U32
@@ -973,59 +1002,59 @@ def Finder.Valid(
   match f:
     case St.Finder{buckets, mask, next}:
       Sigma<
-        {Cap.Valid(Ar.Arr.cap(R, rows)) == True{} : Bool},
+        {Cap.Valid(Rows.cap(R, rows)) == True{} : Bool},
         _ => Sigma<
-          {U32.is_le(count, Ar.Arr.cap(R, rows)) == True{} : Bool},
+          {U32.is_le(count, Rows.cap(R, rows)) == True{} : Bool},
           _ => Sigma<
-            {Cap.Valid(Ar.Arr.cap(U32, next)) == True{} : Bool},
+            {Cap.Valid(Rows.cap(U32, next)) == True{} : Bool},
             _ => Sigma<
-              {U32.is_le(count, Ar.Arr.cap(U32, next)) == True{} : Bool},
+              {U32.is_le(count, Rows.cap(U32, next)) == True{} : Bool},
               _ => Sigma<
-                {Cap.Valid(Ar.Arr.cap(U32, buckets)) == True{} : Bool},
+                {Cap.Valid(Rows.cap(U32, buckets)) == True{} : Bool},
                 _ => Sigma<
-                  {U32.is_lt(mask, Ar.Arr.cap(U32, buckets)) == True{} : Bool},
+                  {U32.is_lt(mask, Rows.cap(U32, buckets)) == True{} : Bool},
                   _ => Sigma<
-                    {U32.is_eq(U32.inc(mask), Ar.Arr.cap(U32, buckets)) == True{} : Bool},
+                    {U32.is_eq(U32.inc(mask), Rows.cap(U32, buckets)) == True{} : Bool},
                     _ => Sigma<
-                      @b: U32 -> @head: U32 -> {U32.is_lt(b, Ar.Arr.cap(U32, buckets)) == True{} : Bool} -> {
-                        Ar.Arr.at(U32, buckets, b) == Some{head} : Maybe<&2, U32>
+                      @b: U32 -> @head: U32 -> {U32.is_lt(b, Rows.cap(U32, buckets)) == True{} : Bool} -> {
+                        Rows.at(U32, buckets, b) == Some{head} : Maybe<&2, U32>
                       } -> {U32.is_zero(head) == False{} : Bool} -> Sigma<
                         {U32.is_lt(U32.sub(head, 1), count) == True{} : Bool},
-                        _ => @r: R -> {Ar.Arr.at(R, rows, U32.sub(head, 1)) == Some{r} : Maybe<&2, R>} -> {
+                        _ => @r: R -> {Rows.at(R, rows, U32.sub(head, 1)) == Some{r} : Maybe<&2, R>} -> {
                           U32.and(hash(r), mask) == b : U32
                         }>,
                       _ => Sigma<
                         @id: U32 -> @r: R -> @nxt: U32 -> {U32.is_lt(id, count) == True{} : Bool} -> {
-                          Ar.Arr.at(R, rows, id) == Some{r} : Maybe<&2, R>
-                        } -> {Ar.Arr.at(U32, next, id) == Some{nxt} : Maybe<&2, U32>} -> {
+                          Rows.at(R, rows, id) == Some{r} : Maybe<&2, R>
+                        } -> {Rows.at(U32, next, id) == Some{nxt} : Maybe<&2, U32>} -> {
                           U32.is_zero(nxt) == False{} : Bool
                         } -> Sigma<
                           {U32.is_lt(U32.sub(nxt, 1), id) == True{} : Bool},
-                          _ => @rp: R -> {Ar.Arr.at(R, rows, U32.sub(nxt, 1)) == Some{rp} : Maybe<&2, R>} -> {
+                          _ => @rp: R -> {Rows.at(R, rows, U32.sub(nxt, 1)) == Some{rp} : Maybe<&2, R>} -> {
                             U32.and(hash(rp), mask) == U32.and(hash(r), mask) : U32
                           }>,
                         _ => @id: U32 -> @r: R -> {U32.is_lt(id, count) == True{} : Bool} -> {
-                          Ar.Arr.at(R, rows, id) == Some{r} : Maybe<&2, R>
+                          Rows.at(R, rows, id) == Some{r} : Maybe<&2, R>
                         } -> Sigma<
                           U32,
                           head => Sigma<
-                            {Ar.Arr.at(U32, buckets, U32.and(hash(r), mask)) == Some{head} : Maybe<&2, U32>},
+                            {Rows.at(U32, buckets, U32.and(hash(r), mask)) == Some{head} : Maybe<&2, U32>},
                             _ => Chain.Has<next, head, id>>>>>>>>>>>>
 
 # capacities of non-finder arrays (valid power of two <= Arr.MAX()) and mark <= count bounds
 def Store.Bounds(st: St.Store) -> Type:
   Sigma<
-    {Cap.Valid(Ar.Arr.cap(U32, St.Store.node_types(st))) == True{} : Bool},
+    {Cap.Valid(Rows.cap(U32, St.Store.node_types(st))) == True{} : Bool},
     _ => Sigma<
-      {U32.is_le(St.Store.term_count(st), Ar.Arr.cap(U32, St.Store.node_types(st))) == True{} : Bool},
+      {U32.is_le(St.Store.term_count(st), Rows.cap(U32, St.Store.node_types(st))) == True{} : Bool},
       _ => Sigma<
-        {Cap.Valid(Ar.Arr.cap(Maybe<&2, St.Book>, St.Store.books(st))) == True{} : Bool},
+        {Cap.Valid(Rows.cap(Maybe<&2, St.Book>, St.Store.books(st))) == True{} : Bool},
         _ => Sigma<
-          {U32.is_le(St.Store.book_count(st), Ar.Arr.cap(Maybe<&2, St.Book>, St.Store.books(st))) == True{} : Bool},
+          {U32.is_le(St.Store.book_count(st), Rows.cap(Maybe<&2, St.Book>, St.Store.books(st))) == True{} : Bool},
           _ => Sigma<
-            {Cap.Valid(Ar.Arr.cap(Maybe<&2, St.Answer>, St.Store.answers(st))) == True{} : Bool},
+            {Cap.Valid(Rows.cap(Maybe<&2, St.Answer>, St.Store.answers(st))) == True{} : Bool},
             _ => Sigma<
-              {U32.is_le(St.Store.answer_count(st), Ar.Arr.cap(Maybe<&2, St.Answer>, St.Store.answers(st))) == True{} : Bool},
+              {U32.is_le(St.Store.answer_count(st), Rows.cap(Maybe<&2, St.Answer>, St.Store.answers(st))) == True{} : Bool},
               _ => Sigma<
                 {U32.is_le(St.Mark.names(St.Store.mark(st)), St.Store.name_count(st)) == True{} : Bool},
                 _ => Sigma<
@@ -1133,10 +1162,10 @@ def Holds(st: St.Store, b: St.BookId, i: S.Instance) -> Type:
     _ => Sigma<
       St.Book,
       bk => Sigma<
-        {Ar.Arr.at(Maybe<&2, St.Book>, St.Store.books(st), St.BookId.id(b)) == Some{Some{bk}} : Maybe<&2, Maybe<&2, St.Book>>},
+        {Rows.at(Maybe<&2, St.Book>, St.Store.books(st), St.BookId.id(b)) == Some{Some{bk}} : Maybe<&2, Maybe<&2, St.Book>>},
         _ => Book.Holds(st, bk, i)>>>
 
-# Capacity bounds (all on U32 using Ar.Arr.MAX(), no large unary Nat literals)
+# Capacity bounds (all on U32 using St.Rows.MAX(), no large unary Nat literals)
 # ----------------------------------------------------------------------------
 
 # a + b <= limit in U32 without wrapping
@@ -1150,9 +1179,9 @@ def U32.checked_add.if(ok: Bool, a: U32, b: U32) -> Maybe<&2, U32>:
     case False{}:
       None{}
 
-# a + b when it fits within Ar.Arr.MAX(), else None
+# a + b when it fits within St.Rows.MAX(), else None
 def U32.checked_add(+a: U32, +b: U32) -> Maybe<&2, U32>:
-  U32.checked_add.if(U32.fits_add(a, b, Ar.Arr.MAX()), a, b)
+  U32.checked_add.if(U32.fits_add(a, b, St.Rows.MAX()), a, b)
 
 def U32.add_maybe(x: Maybe<&2, U32>, y: Maybe<&2, U32>) -> Maybe<&2, U32>:
   match x y:
@@ -1294,17 +1323,17 @@ def Edit.size(e: St.Edit) -> Maybe<&2, U32>:
     case St.Edit.close_hole{_}:
       Some{0}
 
-# st has room within Ar.Arr.MAX() for n new rows (names, labels, terms, defs) and 1 book
+# st has room within St.Rows.MAX() for n new rows (names, labels, terms, defs) and 1 book
 def Store.Room.of(st: St.Store, +n: U32) -> Type:
   Sigma<
-    {U32.fits_add(St.Store.name_count(st), n, Ar.Arr.MAX()) == True{} : Bool},
+    {U32.fits_add(St.Store.name_count(st), n, St.Rows.MAX()) == True{} : Bool},
     _ => Sigma<
-      {U32.fits_add(St.Store.label_count(st), n, Ar.Arr.MAX()) == True{} : Bool},
+      {U32.fits_add(St.Store.label_count(st), n, St.Rows.MAX()) == True{} : Bool},
       _ => Sigma<
-        {U32.fits_add(St.Store.term_count(st), n, Ar.Arr.MAX()) == True{} : Bool},
+        {U32.fits_add(St.Store.term_count(st), n, St.Rows.MAX()) == True{} : Bool},
         _ => Sigma<
-          {U32.fits_add(St.Store.def_count(st), n, Ar.Arr.MAX()) == True{} : Bool},
-          _ => {U32.fits_add(St.Store.book_count(st), 1, Ar.Arr.MAX()) == True{} : Bool}>>>>
+          {U32.fits_add(St.Store.def_count(st), n, St.Rows.MAX()) == True{} : Bool},
+          _ => {U32.fits_add(St.Store.book_count(st), 1, St.Rows.MAX()) == True{} : Bool}>>>>
 
 def Store.Room(st: St.Store, sz: Maybe<&2, U32>) -> Type:
   match sz:

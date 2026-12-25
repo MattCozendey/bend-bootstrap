@@ -1,7 +1,6 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../impl.bend as S
-import ./array.bend as Ar
 import ./impl.bend as St
 import ./intern.bend as In
 
@@ -637,22 +636,22 @@ def Store.cur_mark(st: St.Store) -> St.Store & St.Mark:
 
 def Store.push_book.if(
   has_room: Bool,
-  name_bytes: Ar.Arr<List<&2, Word(8n)>>,
+  name_bytes: Array<List<&2, Word(8n)>>,
   name_count: U32,
   name_find: St.Finder,
-  label_rows: Ar.Arr<St.LabelRow>,
+  label_rows: Array<St.LabelRow>,
   label_count: U32,
   label_find: St.Finder,
-  term_rows: Ar.Arr<St.TermRow>,
+  term_rows: Array<St.TermRow>,
   term_count: U32,
   term_find: St.Finder,
-  node_types: Ar.Arr<U32>,
-  def_rows: Ar.Arr<St.DefRow>,
+  node_types: Array<U32>,
+  def_rows: Array<St.DefRow>,
   def_count: U32,
   def_find: St.Finder,
-  books: Ar.Arr<Maybe<&2, St.Book>>,
+  books: Array<Maybe<&2, St.Book>>,
   +book_count: U32,
-  answers: Ar.Arr<Maybe<&2, St.Answer>>,
+  answers: Array<Maybe<&2, St.Answer>>,
   answer_count: U32,
   mark: St.Mark,
   bk: St.Book
@@ -682,8 +681,8 @@ def Store.push_book.if(
         }
       }
     case True{}:
-      books2 = Ar.Arr.set(
-        ~Maybe<&2, St.Book>,
+      books2 = Array.set(
+        Maybe<&2, St.Book>,
         In.Arr.ensure(~Maybe<&2, St.Book>, books, book_count, None{}),
         book_count,
         Some{bk}
@@ -735,7 +734,7 @@ def Store.push_book(st: St.Store, bk: St.Book) -> St.Opened:
       mark
     }:
       Store.push_book.if(
-        U32.is_lt(book_count, Ar.Arr.MAX()),
+        U32.is_lt(book_count, St.Rows.MAX()),
         name_bytes,
         name_count,
         name_find,
@@ -758,24 +757,24 @@ def Store.push_book(st: St.Store, bk: St.Book) -> St.Opened:
       )
 
 def Store.get_book.got(
-  name_bytes: Ar.Arr<List<&2, Word(8n)>>,
+  name_bytes: Array<List<&2, Word(8n)>>,
   name_count: U32,
   name_find: St.Finder,
-  label_rows: Ar.Arr<St.LabelRow>,
+  label_rows: Array<St.LabelRow>,
   label_count: U32,
   label_find: St.Finder,
-  term_rows: Ar.Arr<St.TermRow>,
+  term_rows: Array<St.TermRow>,
   term_count: U32,
   term_find: St.Finder,
-  node_types: Ar.Arr<U32>,
-  def_rows: Ar.Arr<St.DefRow>,
+  node_types: Array<U32>,
+  def_rows: Array<St.DefRow>,
   def_count: U32,
   def_find: St.Finder,
   book_count: U32,
-  answers: Ar.Arr<Maybe<&2, St.Answer>>,
+  answers: Array<Maybe<&2, St.Answer>>,
   answer_count: U32,
   mark: St.Mark,
-  rb: Ar.Arr<Maybe<&2, St.Book>> & Maybe<&2, St.Book>
+  rb: Array<Maybe<&2, St.Book>> & Maybe<&2, St.Book>
 ) -> St.Store & Maybe<&2, St.Book>:
   (books, got) = rb
   (
@@ -804,22 +803,22 @@ def Store.get_book.got(
 
 def Store.get_book.if(
   in_bounds: Bool,
-  name_bytes: Ar.Arr<List<&2, Word(8n)>>,
+  name_bytes: Array<List<&2, Word(8n)>>,
   name_count: U32,
   name_find: St.Finder,
-  label_rows: Ar.Arr<St.LabelRow>,
+  label_rows: Array<St.LabelRow>,
   label_count: U32,
   label_find: St.Finder,
-  term_rows: Ar.Arr<St.TermRow>,
+  term_rows: Array<St.TermRow>,
   term_count: U32,
   term_find: St.Finder,
-  node_types: Ar.Arr<U32>,
-  def_rows: Ar.Arr<St.DefRow>,
+  node_types: Array<U32>,
+  def_rows: Array<St.DefRow>,
   def_count: U32,
   def_find: St.Finder,
-  books: Ar.Arr<Maybe<&2, St.Book>>,
+  books: Array<Maybe<&2, St.Book>>,
   book_count: U32,
-  answers: Ar.Arr<Maybe<&2, St.Answer>>,
+  answers: Array<Maybe<&2, St.Answer>>,
   answer_count: U32,
   mark: St.Mark,
   bid: U32
@@ -868,7 +867,7 @@ def Store.get_book.if(
         answers,
         answer_count,
         mark,
-        Ar.Arr.get(~Maybe<&2, St.Book>, books, bid)
+        Array.get(Maybe<&2, St.Book>, books, bid)
       )
 
 # read an open book from st without modifying it
@@ -1187,7 +1186,7 @@ def Store.open(st: St.Store, inst: S.Instance) -> St.Opened:
       mark
     } S.Instance{ds, open_ks}:
       Store.open.go(
-        U32.is_lt(book_count, Ar.Arr.MAX()),
+        U32.is_lt(book_count, St.Rows.MAX()),
         ds,
         open_ks,
         Store.cur_mark(
@@ -1454,7 +1453,7 @@ def Store.edit(st: St.Store, b: St.BookId, e: St.Edit) -> St.Opened:
       mark
     }:
       Store.edit.room(
-        U32.is_lt(book_count, Ar.Arr.MAX()),
+        U32.is_lt(book_count, St.Rows.MAX()),
         St.Store{
           name_bytes,
           name_count,

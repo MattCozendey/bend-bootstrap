@@ -3,17 +3,20 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../solver_contract/spec.bend as Contract
 import ../impl.bend as S
-import ./array.bend as Ar
 
 # Store
 # =====
 #
 # The shared store of the supersolver (TODO.md 1.1): interned names, terms (4 x U32) and
 # defs; light books mapping names to defs with places; kept answers with their reads; edits;
-# and the tactic interface. Single-owner arrays come from ./array.bend alone.
+# and the tactic interface.
 
 # Rows
 # ----
+
+# the greatest capacity of an array of rows (Base's Array.size wraps at 2^32)
+def Rows.MAX() -> U32:
+  2147483648
 
 # a term in the store: head packs kind (bits 0..4), quantity (bits 5..6), and one more than
 # its greatest loose variable, 0 when closed (bits 7..31); a, b and c are its three parts
@@ -151,27 +154,27 @@ type Mark is Data:
 # hash finder into an array of rows: buckets holds 0 (empty) or 1 + row id; next links rows
 # in the same bucket (0 = end). Lookups compare the row itself on a match
 type Finder is Type:
-  Finder{buckets: Ar.Arr<U32>, mask: U32, next: Ar.Arr<U32>}
+  Finder{buckets: Array<U32>, mask: U32, next: Array<U32>}
 
 # the single-owner shared store
 type Store is Type:
   Store{
-    name_bytes: Ar.Arr<List<&2, Word(8n)>>,
+    name_bytes: Array<List<&2, Word(8n)>>,
     name_count: U32,
     name_find: Finder,
-    label_rows: Ar.Arr<LabelRow>,
+    label_rows: Array<LabelRow>,
     label_count: U32,
     label_find: Finder,
-    term_rows: Ar.Arr<TermRow>,
+    term_rows: Array<TermRow>,
     term_count: U32,
     term_find: Finder,
-    node_types: Ar.Arr<U32>,
-    def_rows: Ar.Arr<DefRow>,
+    node_types: Array<U32>,
+    def_rows: Array<DefRow>,
     def_count: U32,
     def_find: Finder,
-    books: Ar.Arr<Maybe<&2, Book>>,
+    books: Array<Maybe<&2, Book>>,
     book_count: U32,
-    answers: Ar.Arr<Maybe<&2, Answer>>,
+    answers: Array<Maybe<&2, Answer>>,
     answer_count: U32,
     mark: Mark
   }
@@ -234,7 +237,7 @@ def Answer.reads(a: Answer) -> List<&2, Read>:
     case Answer{_, _, _, reads}:
       reads
 
-def Store.name_bytes(st: Store) -> Ar.Arr<List<&2, Word(8n)>>:
+def Store.name_bytes(st: Store) -> Array<List<&2, Word(8n)>>:
   match st:
     case Store{name_bytes, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       name_bytes
@@ -249,7 +252,7 @@ def Store.name_find(st: Store) -> Finder:
     case Store{_, _, name_find, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       name_find
 
-def Store.label_rows(st: Store) -> Ar.Arr<LabelRow>:
+def Store.label_rows(st: Store) -> Array<LabelRow>:
   match st:
     case Store{_, _, _, label_rows, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       label_rows
@@ -264,7 +267,7 @@ def Store.label_find(st: Store) -> Finder:
     case Store{_, _, _, _, _, label_find, _, _, _, _, _, _, _, _, _, _, _, _}:
       label_find
 
-def Store.term_rows(st: Store) -> Ar.Arr<TermRow>:
+def Store.term_rows(st: Store) -> Array<TermRow>:
   match st:
     case Store{_, _, _, _, _, _, term_rows, _, _, _, _, _, _, _, _, _, _, _}:
       term_rows
@@ -279,12 +282,12 @@ def Store.term_find(st: Store) -> Finder:
     case Store{_, _, _, _, _, _, _, _, term_find, _, _, _, _, _, _, _, _, _}:
       term_find
 
-def Store.node_types(st: Store) -> Ar.Arr<U32>:
+def Store.node_types(st: Store) -> Array<U32>:
   match st:
     case Store{_, _, _, _, _, _, _, _, _, node_types, _, _, _, _, _, _, _, _}:
       node_types
 
-def Store.def_rows(st: Store) -> Ar.Arr<DefRow>:
+def Store.def_rows(st: Store) -> Array<DefRow>:
   match st:
     case Store{_, _, _, _, _, _, _, _, _, _, def_rows, _, _, _, _, _, _, _}:
       def_rows
@@ -299,7 +302,7 @@ def Store.def_find(st: Store) -> Finder:
     case Store{_, _, _, _, _, _, _, _, _, _, _, _, def_find, _, _, _, _, _}:
       def_find
 
-def Store.books(st: Store) -> Ar.Arr<Maybe<&2, Book>>:
+def Store.books(st: Store) -> Array<Maybe<&2, Book>>:
   match st:
     case Store{_, _, _, _, _, _, _, _, _, _, _, _, _, books, _, _, _, _}:
       books
@@ -309,7 +312,7 @@ def Store.book_count(st: Store) -> U32:
     case Store{_, _, _, _, _, _, _, _, _, _, _, _, _, _, book_count, _, _, _}:
       book_count
 
-def Store.answers(st: Store) -> Ar.Arr<Maybe<&2, Answer>>:
+def Store.answers(st: Store) -> Array<Maybe<&2, Answer>>:
   match st:
     case Store{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, answers, _, _}:
       answers
