@@ -170,11 +170,11 @@ def weak_up(
   match s o:
     case s St.WeakOk.old{+g3, t, r, e, lt}:
       St.WeakOk.old{g3, t, r, e, old_stamp(g3, g, g2, lt, s)}
-    case Stamp.same{eg} St.WeakOk.now{+t, +r, e, +T, +R, pt, pr, q}:
+    case Stamp.same{eg} St.WeakOk.now{+t, +r, e, +T, +R, pt, pr, q, tr}:
       St.WeakOk.now{
         t, r, (%Equal.sym(U32, g2, g, eg) : {h == S.Weak{_, t, r} : S.Weak}; e), T, R, Mg.Is.up(N, w, w2, x, t, T, pt), Mg.Is.up(N, w, w2, x, r, R, pr),
-        may_up(m, m2, dd, MF.Run<ds, T, R>, q)}
-    case Stamp.more{lt} St.WeakOk.now{t, r, e, T, R, pt, pr, q}:
+        may_up(m, m2, dd, MF.Run<ds, T, R>, q), tr}
+    case Stamp.more{lt} St.WeakOk.now{t, r, e, T, R, pt, pr, q, tr}:
       St.WeakOk.old{g, t, r, e, lt}
 
 def weaks_up(
