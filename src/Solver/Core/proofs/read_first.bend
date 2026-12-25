@@ -51,6 +51,7 @@ import ./store_two.bend as Tw
 import ./store_loose.bend as Lo
 import ./store_bits.bend as B
 import ./read_token.bend as Rt
+import ./read_new.bend as Be
 
 # The names of a new reader
 # =========================
@@ -60,5 +61,12 @@ type First<-e: Nat, -r: R.Names> is Data:
   First.no{n: Da.NM, eq: {r == Da.na(n) : R.Names}, z: {Ov.NM.room(n) == 0 : U32}}
   First.on{n: Da.NM, l: Se.Lts, eq: {r == Da.na(n) : R.Names}, tb: Rn.Tb<n, l, Con{Nil{}, Kt.Kt.names()}, e>}
 
+def first_of(-e: Nat, -r: R.Names, h: Be.Added<Con{Nil{}, Kt.Kt.names()}, e, r>) -> First<e, r>:
+  match h:
+    case Be.Added.no{n, eq, z}:
+      First.no{n, eq, z}
+    case Be.Added.on{n, l, eq, tb}:
+      First.on{n, l, eq, tb}
+
 def first(+letters: Nat, +names: Nat, +hl: {Nat.is_le(letters, 24n) == True{} : Bool}, +hn: {Nat.is_le(names, 24n) == True{} : Bool}) -> First<names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names))>:
-  {==}
+  first_of(names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names)), Be.begun(letters, names, hl, hn))
