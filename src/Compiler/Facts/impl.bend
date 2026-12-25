@@ -958,7 +958,7 @@ def Defs.are_new(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Bool:
 # the shelf of ds without its index, which only the solver reads
 def Defs.shelf(+ds: List<&2, Bk.Def>) -> Sh.Shelf:
   +t = Sh.Tree.of(ds)
-  Sh.Shelf{t, Sh.At.of(t, Nil{}, Nm.Trie.empty{}), Y.Index{Nm.Trie.empty{}, 0n}}
+  Sh.Shelf{t, Sh.At.of(t, Nil{}, Nm.Trie.empty{}), Y.Index{Nm.Trie.empty{}, 0n}, None{}}
 
 # whether the solver finds each def of the book ds. ls: the links of its defs
 def Defs.are_found(k: U32, +ds: List<&2, Bk.Def>, ls: Links) -> Bool:
