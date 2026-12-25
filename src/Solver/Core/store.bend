@@ -11,7 +11,8 @@ import Base
 #   bits 24..28  its kind
 #   bits 29..30  how many of the indexes around it it needs, at most: 0, 1, 2, or 3 for more
 #   bit  31      it was made while a def is checked
-# The number 0 is no term: the end of a list, or what a run without steps gives.
+# The number 0 is no term: the end of a list, or that there is nothing. A run that has no step left still
+# gives the number of a term, {==}: so each number that stands for a term does so at all times.
 #
 # A row has the parts of a term, and the row before it in its chain of the finder. The terms of the
 # book come first and stay. After them come those that the check of one def makes; the next def
@@ -195,8 +196,9 @@ def Ref.lab(name: U32) -> U32:
 def Ref.ref(name: U32) -> U32:
   Ref.leaf(3, name)
 
+# it has bit 31, so each term with a free variable in it has
 def Ref.free(level: U32) -> U32:
-  Ref.leaf(16, level)
+  U32.or(Ref.leaf(16, level), 2147483648)
 
 def Ref.var(+i: U32) -> U32:
   U32.or(Ref.leaf(23, i), U32.shln(U32.min(U32.inc(i), 3), 29n))
@@ -207,6 +209,10 @@ def Ref.is_free(+t: U32) -> Bool:
 # a call that is a node of a case tree: of a λ or a λ-match on a variable x
 def Ref.is_node(t: U32, +x: U32) -> Bool:
   Bool.and(Ref.is(t, K.APL()), Bool.or(Ref.is(x, K.VAR()), Ref.is_free(x)))
+
+# the levels and the indexes that the number of a term has room for
+def LEVELS() -> U32:
+  16777200
 
 # Names that the rules know: the parser gives them the first numbers
 # -----------------------------------------------------------------
@@ -496,7 +502,7 @@ def Mk.go(
 ) -> St & U32:
   match way:
     case 0n:
-      (St{rows, heads, mask, weak, n, g, new, 0, w}, 0)
+      (St{rows, heads, mask, weak, n, g, new, 0, w}, RFL())
     case 1n:
       Mk.far(w, rows, heads, mask, weak, n, g, new, left, hash, m, a, b, c, k, loose)
     case _:
@@ -614,7 +620,7 @@ def Mk.suc.join(fits: Bool, s: St, n: U32, +x: U32, k: U32, y: U32) -> St & U32:
 def Mk.suc.view(v: View, +n: U32, x: U32) -> St & U32:
   match v:
     case View{s, _, +k, +y, _}:
-      Mk.suc.join(Bool.and(Ref.is_closed(y), U32.is_lt(U32.add(n, k), 1073741824)), s, n, x, k, y)
+      Mk.suc.join(Bool.and(Ref.is_closed(y), U32.is_lt(U32.or(n, k), 536870912)), s, n, x, k, y)
 
 # way: 0 no successor, 1 of a run, 2 of another term
 def Mk.suc.go(way: Nat, s: St, n: U32, +x: U32) -> St & U32:
@@ -708,7 +714,7 @@ def Seek.next(v: View, k: U32) -> Seek:
 def Labels.has.go(n: Nat, x: Seek, +k: U32) -> St & Bool:
   match n x:
     case 0n Seek{_, s, _}:
-      (s, False{})
+      (St.halt(s), False{})
     case 1n+p Seek{0n, s, ks}:
       Labels.has.go(p, Seek.next(Row.view(s, ks), k), k)
     case 1n+_ Seek{1n, s, _}:
@@ -745,7 +751,7 @@ def Erase.at(v: View, none: Bool, k: U32) -> Erase:
 def Labels.erase.go(n: Nat, x: Erase, +k: U32) -> St & U32:
   match n x:
     case 0n Erase{_, s, _, _}:
-      (s, 0)
+      (St.halt(s), 0)
     case 1n+p Erase{0n, s, j, +rest}:
       Labels.put(j, Labels.erase.go(p, Erase.at(Row.view(s, rest), U32.is_zero(Ref.at(rest)), k), k))
     case 1n+_ Erase{1n, s, _, rest}:

@@ -142,38 +142,61 @@ def look_put_other(-T: Data, a: Tree<T>, +n: U32, +i: U32, +j: U32, -v: T, y: Bo
 type Both<-A: Data, -B: Data> is Data:
   Both{l: A, r: B}
 
+# the array of Array.new
+def Fill(-T: Data, d: Nat, +x: T) -> Tree<T>:
+  match d:
+    case 0n:
+      Leaf{x}
+    case 1n++p:
+      Node{Fill(T, p, x), Fill(T, p, x)}
+
 # P holds of each element
-def All(-T: Data, +P: T -> Data, a: Tree<T>) -> Data:
-  match a:
-    case Leaf{x}:
-      P(x)
-    case Node{xs, ys}:
-      Both<All(T, P, xs), All(T, P, ys)>
+type All<-T: Data, -P: T -> Data, -a: Tree<T>> is Data:
+  All.leaf{x: T, p: P(x), e: {a == Leaf{x} : Tree<T>}}
+  All.node{xs: Tree<T>, ys: Tree<T>, l: All<T, P, xs>, r: All<T, P, ys>, e: {a == Node{xs, ys} : Tree<T>}}
 
-def look_all(-T: Data, -P: T -> Data, a: Tree<T>, +n: U32, +i: U32, z: Bool, p: All(T, P, a)) -> P(Look(T, a, n, i, z)):
-  match a z:
-    case Leaf{_} _:
-      p
-    case Node{xs, _} True{}:
-      Both{l, _} = p
+def look_all(-T: Data, -P: T -> Data, -a: Tree<T>, p: All<T, P, a>, +n: U32, +i: U32, z: Bool) -> P(Look(T, a, n, i, z)):
+  match p z:
+    case All.leaf{x, px, e} True{}:
+      %Equal.sym(Tree<T>, a, Leaf{x}, e) : P(Look(T, _, n, i, True{}))
+      px
+    case All.leaf{x, px, e} False{}:
+      %Equal.sym(Tree<T>, a, Leaf{x}, e) : P(Look(T, _, n, i, False{}))
+      px
+    case All.node{xs, ys, l, _, e} True{}:
+      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : P(Look(T, _, n, i, True{}))
       +h = U32.shr(n)
-      look_all(T, P, xs, h, i, U32.is_lt(i, U32.shr(h)), l)
-    case Node{_, ys} False{}:
-      Both{_, r} = p
+      look_all(T, P, xs, l, h, i, U32.is_lt(i, U32.shr(h)))
+    case All.node{xs, ys, _, r, e} False{}:
+      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : P(Look(T, _, n, i, False{}))
       +h = U32.shr(n)
       +j = U32.sub(i, h)
-      look_all(T, P, ys, h, j, U32.is_lt(j, U32.shr(h)), r)
+      look_all(T, P, ys, r, h, j, U32.is_lt(j, U32.shr(h)))
 
-def put_all(-T: Data, -P: T -> Data, a: Tree<T>, +n: U32, +i: U32, -v: T, z: Bool, p: All(T, P, a), pv: P(v)) -> All(T, P, Put(T, a, n, i, v, z)):
-  match a z:
-    case Leaf{_} _:
-      pv
-    case Node{xs, _} True{}:
-      Both{l, r} = p
+def put_all(-T: Data, -P: T -> Data, -a: Tree<T>, p: All<T, P, a>, +n: U32, +i: U32, +v: T, z: Bool, pv: P(v)) -> All<T, P, Put(T, a, n, i, v, z)>:
+  match p z:
+    case All.leaf{x, _, e} True{}:
+      %Equal.sym(Tree<T>, a, Leaf{x}, e) : All<T, P, Put(T, _, n, i, v, True{})>
+      All.leaf{v, pv, {==}}
+    case All.leaf{x, _, e} False{}:
+      %Equal.sym(Tree<T>, a, Leaf{x}, e) : All<T, P, Put(T, _, n, i, v, False{})>
+      All.leaf{v, pv, {==}}
+    case All.node{+xs, +ys, l, r, e} True{}:
+      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : All<T, P, Put(T, _, n, i, v, True{})>
       +h = U32.shr(n)
-      Both{put_all(T, P, xs, h, i, v, U32.is_lt(i, U32.shr(h)), l, pv), r}
-    case Node{_, ys} False{}:
-      Both{l, r} = p
+      +y = U32.is_lt(i, U32.shr(h))
+      All.node{Put(T, xs, h, i, v, y), ys, put_all(T, P, xs, l, h, i, v, y, pv), r, {==}}
+    case All.node{+xs, +ys, l, r, e} False{}:
+      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : All<T, P, Put(T, _, n, i, v, False{})>
       +h = U32.shr(n)
       +j = U32.sub(i, h)
-      Both{l, put_all(T, P, ys, h, j, v, U32.is_lt(j, U32.shr(h)), r, pv)}
+      +y = U32.is_lt(j, U32.shr(h))
+      All.node{xs, Put(T, ys, h, j, v, y), l, put_all(T, P, ys, r, h, j, v, y, pv), {==}}
+
+# each element is again one with the property when P gives Q
+def new_all(-T: Data, -P: T -> Data, d: Nat, +x: T, +px: P(x)) -> All<T, P, Fill(T, d, x)>:
+  match d:
+    case 0n:
+      All.leaf{x, px, {==}}
+    case 1n++p:
+      All.node{Fill(T, p, x), Fill(T, p, x), new_all(T, P, p, x, px), new_all(T, P, p, x, px), {==}}

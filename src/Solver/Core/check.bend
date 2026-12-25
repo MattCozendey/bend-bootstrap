@@ -111,7 +111,7 @@ def Cod.tup(named: Bool, r: S.St & U32, q: U32, x: U32) -> S.St & U32:
       S.Mk.tup(s, q, x, y)
     case False{} r:
       (s, _) = r
-      (s, 0)
+      (s, S.RFL())
 
 # the type k for the argument x
 def Cod.go(k: Cod, r: S.St & U32) -> Want:
@@ -138,7 +138,7 @@ def Fun.if(is_all: Bool, s: S.St, t: U32, e: List<&2, U32>) -> Fun:
     case True{}:
       Fun.view(S.Row.view(s, t), e)
     case False{}:
-      Fun{s, 3, 0, Nil{}, Cod.at{False{}, 0, Nil{}}}
+      Fun{s, 3, S.RFL(), Nil{}, Cod.at{False{}, S.RFL(), Nil{}}}
 
 def Fun.got(g: Got) -> Fun:
   match g:
@@ -180,9 +180,16 @@ def Real.is(r: S.St & U32) -> Real:
   (s, t) = r
   Real.done{s, t}
 
-def Real.dom(r: S.St & U32, l: U32, q: U32, k: Cod) -> Real:
+def Real.dom.if(fits: Bool, s: S.St, l: U32, q: U32, d: U32, k: Cod) -> Real:
+  match fits:
+    case True{}:
+      Real.fun{s, l, q, d, k}
+    case False{}:
+      Real.done{S.St.halt(s), d}
+
+def Real.dom(r: S.St & U32, +l: U32, q: U32, k: Cod) -> Real:
   (s, d) = r
-  Real.fun{s, l, q, d, k}
+  Real.dom.if(U32.is_lt(l, S.LEVELS()), s, l, q, d, k)
 
 def Real.start(s: S.St, l: U32, y: Ex) -> Real:
   match y:
@@ -199,11 +206,11 @@ def Real.cod(w: Want, l: U32) -> Real:
 def Real.go(n: Nat, r: Real) -> S.St & U32:
   match n r:
     case 0n Real.done{s, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case 0n Real.of{s, _, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case 0n Real.fun{s, _, _, _, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case 1n+_ Real.done{s, t}:
       (s, t)
     case 1n+p Real.of{s, l, y}:
@@ -366,9 +373,13 @@ def Infer.if(over: Bool, s: S.St, c: Cx, +t: U32) -> Job:
     case False{}:
       Infer.go(U32.to_nat(S.Ref.kind(t)), s, t, c)
 
-def Infer.of(r: S.St & Bool, c: Cx, t: U32) -> Job:
+# there is room for no more binders
+def Cx.is_deep(c: Cx) -> Bool:
+  Bool.not(U32.is_lt(Cx.l(c), S.LEVELS()))
+
+def Infer.of(r: S.St & Bool, +c: Cx, t: U32) -> Job:
   (s, over) = r
-  Infer.if(over, s, c, t)
+  Infer.if(Bool.or(over, Cx.is_deep(c)), s, c, t)
 
 # Whether a term has a type
 # -------------------------
@@ -387,7 +398,7 @@ def Sig.if(is_sig: Bool, s: S.St, t: U32, e: List<&2, U32>) -> Sig:
     case True{}:
       Sig.view(S.Row.view(s, t), e)
     case False{}:
-      Sig{s, 3, False{}, 0, 0, Nil{}}
+      Sig{s, 3, False{}, S.RFL(), S.RFL(), Nil{}}
 
 def Sig.of(g: Got) -> Sig:
   match g:
@@ -452,7 +463,7 @@ def Cx.value(named: Bool, s: S.St, c: Cx, t: U32) -> S.St & U32:
     case True{}:
       Cx.inst(s, c, t)
     case False{}:
-      (s, 0)
+      (s, S.RFL())
 
 def Tup.parts(r: S.St & U32, +c: Cx, a: U32, b: U32, d: U32, p: U32, +e: List<&2, U32>) -> Job:
   (s, x) = r
@@ -640,7 +651,7 @@ def Eql.if(is_eql: Bool, s: S.St, t: U32, e: List<&2, U32>) -> Eql:
     case True{}:
       Eql.view(S.Row.view(s, t), e)
     case False{}:
-      Eql{s, False{}, 0, 0, 0, Nil{}}
+      Eql{s, False{}, S.RFL(), S.RFL(), S.RFL(), Nil{}}
 
 def Eql.of(g: Got) -> Eql:
   match g:
@@ -809,9 +820,9 @@ def Check.if(over: Bool, s: S.St, c: Cx, +t: U32, y: Ex) -> Job:
     case False{}:
       Check.go(U32.to_nat(S.Ref.kind(t)), s, t, c, y)
 
-def Check.of(r: S.St & Bool, c: Cx, t: U32, y: Ex) -> Job:
+def Check.of(r: S.St & Bool, +c: Cx, t: U32, y: Ex) -> Job:
   (s, over) = r
-  Check.if(over, s, c, t, y)
+  Check.if(Bool.or(over, Cx.is_deep(c)), s, c, t, y)
 
 # What follows a result. t is 0 when it is none
 # ---------------------------------------------
@@ -899,7 +910,7 @@ def Arg.go(way: Nat, s: S.St, c: Cx, x: U32, d: U32, p: U32, +e: List<&2, U32>) 
     case 1n:
       Arg.type(Arg.value(Cx.inst(s, c, x), d, e), p, e)
     case _:
-      Got{s, p, Con{0, e}}
+      Got{s, p, Con{S.RFL(), e}}
 
 def Arg.next(g: Got, c: Cx, x: U32, named: Bool, d: U32, p: U32, e: List<&2, U32>) -> Got:
   match g:

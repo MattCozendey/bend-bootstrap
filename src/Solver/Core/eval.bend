@@ -142,19 +142,28 @@ def Peek.env.way(+t: U32, +d: U32) -> Nat:
       Nat, S.Ref.is(t, S.K.VAR()), Bool.pick(Nat, U32.is_lt(S.Ref.at(t), d), 0n, 1n),
       Bool.pick(Nat, U32.is_zero(d), 2n, 3n)))
 
+# the index d takes the place of a free variable. fits: there is room for it
+def Peek.index(fits: Bool, s: S.St, d: U32) -> Peek:
+  match fits:
+    case True{}:
+      Peek.stay(s, S.Ref.var(d))
+    case False{}:
+      Peek.stay(S.St.halt(s), S.RFL())
+
 # way: 0 t stays, 1 t is the variable, 2 look into it
-def Peek.pick(way: Nat, s: S.St, +t: U32, d: U32) -> Peek:
+def Peek.pick(way: Nat, s: S.St, +t: U32, +d: U32) -> Peek:
   match way:
     case 0n:
       Peek.stay(s, t)
     case 1n:
-      Peek.stay(s, S.Ref.var(d))
+      Peek.index(U32.is_lt(d, S.LEVELS()), s, d)
     case _:
       Peek.row(S.Ref.kind(t), S.Row.view(s, t))
 
-# no free variable is in a leaf, a term of the book or an enum; and one with a value stays as it is
+# the free variable is not in another one, a leaf, a term of the book or an enum; and one with a value
+# stays as it is
 def Kind.stays(+k: U32) -> Bool:
-  Bool.or(U32.is_eq(k, S.K.ENU()), U32.is_eq(k, S.K.FLT()))
+  Bool.or(U32.is_eq(k, S.K.FVR()), Bool.or(U32.is_eq(k, S.K.ENU()), U32.is_eq(k, S.K.FLT())))
 
 def Peek.pick.way(+t: U32, v: U32) -> Nat:
   Bool.pick(
@@ -170,7 +179,7 @@ def Peek.sub(sub: Sub, s: S.St, +t: U32, +d: U32) -> Peek:
 def Peek.if(over: Bool, sub: Sub, s: S.St, t: U32, d: U32) -> Peek:
   match over:
     case True{}:
-      Peek.stay(s, 0)
+      Peek.stay(s, S.RFL())
     case False{}:
       Peek.sub(sub, s, t, d)
 
@@ -184,7 +193,7 @@ def Peek.of(sub: Sub, s: S.St, t: U32, d: U32) -> Peek:
 def Env.get.go(e: List<&2, U32>, z: Bool, +i: U32) -> U32:
   match e z:
     case Nil{} _:
-      0
+      S.RFL()
     case Con{x, _} True{}:
       x
     case Con{_, rest} False{}:
@@ -200,7 +209,7 @@ def Sub.get(sub: Sub, i: U32) -> U32:
     case Sub.env{e}:
       Env.get(e, i)
     case Sub.pick{_}:
-      0
+      S.RFL()
 
 # a pair, a call and a run of successors have a form of their own. way: 0 a call, 1 a pair, 2 others
 def Two.go(way: Nat, s: S.St, k: U32, +m: U32, a: U32, b: U32) -> S.St & U32:
@@ -264,33 +273,33 @@ def Join.three(o: Out, k: U32, d: U32, y: U32, z: U32) -> Out:
 def Map.go(n: Nat, w: Kept, +d: U32, +sub: Sub) -> Out:
   match n w:
     case 0n Kept{Peek{_, _, S.View{s, _, _, _, _}}, y, z}:
-      Out{S.St.halt(s), 0, y, z}
+      Out{S.St.halt(s), S.RFL(), y, z}
     case 1n+_ Kept{Peek{0n, _, S.View{s, _, a, _, _}}, y, z}:
       Out{s, a, y, z}
     case 1n+_ Kept{Peek{1n, _, S.View{s, _, i, _, _}}, y, z}:
       Out{s, Sub.get(sub, i), y, z}
     case 1n++p Kept{Peek{2n, k, S.View{s, m, a, b, _}}, y, z}:
-      Join.two(Map.go(p, Peek.next(Map.go(p, Kept{Peek.of(sub, s, a, d), 0, 0}, d, sub), sub, b, d), d, sub), k, m, y, z)
+      Join.two(Map.go(p, Peek.next(Map.go(p, Kept{Peek.of(sub, s, a, d), S.RFL(), S.RFL()}, d, sub), sub, b, d), d, sub), k, m, y, z)
     case 1n++p Kept{Peek{3n, k, S.View{s, m, a, b, _}}, y, z}:
       +d1 = U32.inc(d)
-      Join.bind(Map.go(p, Peek.next(Map.go(p, Kept{Peek.of(sub, s, a, d), 0, 0}, d, sub), sub, b, d1), d1, sub), k, m, y, z)
+      Join.bind(Map.go(p, Peek.next(Map.go(p, Kept{Peek.of(sub, s, a, d), S.RFL(), S.RFL()}, d, sub), sub, b, d1), d1, sub), k, m, y, z)
     case 1n+p Kept{Peek{4n, k, S.View{s, m, a, _, _}}, y, z}:
       +d1 = U32.inc(d)
-      Join.one(Map.go(p, Kept{Peek.of(sub, s, a, d1), 0, 0}, d1, sub), k, S.Mask.keep(m), 1, y, z)
+      Join.one(Map.go(p, Kept{Peek.of(sub, s, a, d1), S.RFL(), S.RFL()}, d1, sub), k, S.Mask.keep(m), 1, y, z)
     case 1n+p Kept{Peek{5n, k, S.View{s, _, a, _, _}}, y, z}:
-      Join.one(Map.go(p, Kept{Peek.of(sub, s, a, d), 0, 0}, d, sub), k, 0, 0, y, z)
+      Join.one(Map.go(p, Kept{Peek.of(sub, s, a, d), S.RFL(), S.RFL()}, d, sub), k, 0, 0, y, z)
     case 1n+p Kept{Peek{6n, _, S.View{s, _, a, b, _}}, y, z}:
-      Join.suc(Map.go(p, Kept{Peek.of(sub, s, b, d), 0, 0}, d, sub), a, y, z)
+      Join.suc(Map.go(p, Kept{Peek.of(sub, s, b, d), S.RFL(), S.RFL()}, d, sub), a, y, z)
     case 1n++p Kept{Peek{7n, _, S.View{s, _, a, b, c}}, y, z}:
-      Join.mat(Map.go(p, Peek.next(Map.go(p, Kept{Peek.of(sub, s, b, d), 0, 0}, d, sub), sub, c, d), d, sub), a, y, z)
+      Join.mat(Map.go(p, Peek.next(Map.go(p, Kept{Peek.of(sub, s, b, d), S.RFL(), S.RFL()}, d, sub), sub, c, d), d, sub), a, y, z)
     case 1n++p Kept{Peek{8n, k, S.View{s, _, a, b, c}}, y, z}:
       Join.three(
-        Map.go(p, Peek.next(Map.go(p, Peek.next(Map.go(p, Kept{Peek.of(sub, s, a, d), 0, 0}, d, sub), sub, b, d), d, sub), sub, c, d), d, sub),
+        Map.go(p, Peek.next(Map.go(p, Peek.next(Map.go(p, Kept{Peek.of(sub, s, a, d), S.RFL(), S.RFL()}, d, sub), sub, b, d), d, sub), sub, c, d), d, sub),
         k, 0, y, z)
     case 1n++p Kept{Peek{_, k, S.View{s, _, a, b, c}}, y, z}:
       +d2 = U32.add(d, 2)
       Join.three(
-        Map.go(p, Peek.next(Map.go(p, Peek.next(Map.go(p, Kept{Peek.of(sub, s, a, d), 0, 0}, d, sub), sub, b, d2), d2, sub), sub, c, d), d, sub),
+        Map.go(p, Peek.next(Map.go(p, Peek.next(Map.go(p, Kept{Peek.of(sub, s, a, d), S.RFL(), S.RFL()}, d, sub), sub, b, d2), d2, sub), sub, c, d), d, sub),
         k, 2, y, z)
 
 def Out.term(o: Out) -> S.St & U32:
@@ -299,7 +308,7 @@ def Out.term(o: Out) -> S.St & U32:
       (s, x)
 
 def Map.of(+sub: Sub, s: S.St, t: U32) -> S.St & U32:
-  Out.term(Map.go(S.STEPS(), Kept{Peek.of(sub, s, t, 0), 0, 0}, 0, sub))
+  Out.term(Map.go(S.STEPS(), Kept{Peek.of(sub, s, t, 0), S.RFL(), S.RFL()}, 0, sub))
 
 def Inst.if(closed: Bool, s: S.St, t: U32, e: List<&2, U32>) -> S.St & U32:
   match closed:
@@ -579,7 +588,7 @@ def At.spine(sp: Spine, t0: U32) -> Job:
 def At.if(over: Bool, s: S.St, t0: U32, +h: U32, xs: Args) -> Job:
   match over:
     case True{}:
-      Job.done{s, 0}
+      Job.done{s, S.RFL()}
     case False{}:
       At.spine(Spine.open(S.STEPS(), Spine.of(s, h, xs)), t0)
 
@@ -713,7 +722,7 @@ def Leaf.next(v: S.View, e: List<&2, U32>, ys: Args) -> Leaf:
 def Leaf.open(n: Nat, l: Leaf, +e: List<&2, U32>, t0: U32) -> Job:
   match n l:
     case 0n Leaf{s, _, _, _}:
-      Job.done{S.St.halt(s), 0}
+      Job.done{S.St.halt(s), S.RFL()}
     case 1n+_ Leaf{s, t, ys, False{}}:
       At.let.of(Inst.of(s, t, e), t0, ys)
     case 1n+p Leaf{s, t, ys, True{}}:
@@ -914,14 +923,14 @@ def Args.first(xs: Args) -> U32:
     case Args.arg{_, x, _}:
       x
     case Args.nil{}:
-      0
+      S.RFL()
 
 def Args.second(xs: Args) -> U32:
   match xs:
     case Args.arg{_, _, Args.arg{_, x, _}}:
       x
     case _:
-      0
+      S.RFL()
 
 # What a job does with the weak head x that it asked for
 
@@ -953,23 +962,23 @@ def After.fast2(r: S.St & U32, t0: U32, h: U32, xs: Args, f: Nat, body: U32, k: 
 def Job.halt(j: Job) -> S.St & U32:
   match j:
     case Job.done{s, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case Job.at{s, _, _, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case Job.rwt{s, _, _, _, _, _, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case Job.min{s, _, _, _, _, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case Job.min2{s, _, _, _, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case Job.tree{s, _, _, _, _, _, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case Job.need{s, _, _, _, _, _, _, _, _, _, _, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case Job.fast{s, _, _, _, _, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
     case Job.fast2{s, _, _, _, _, _, _, _}:
-      (S.St.halt(s), 0)
+      (S.St.halt(s), S.RFL())
 
 # what the job gives, in at most n steps
 def Eval.run(n: Nat, j: Job) -> S.St & U32:

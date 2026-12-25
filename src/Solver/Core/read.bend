@@ -240,6 +240,17 @@ def Token.name(r: Named, s: S.St, order: Array<U32>, count: U32, st: List<&2, U3
     case Named{ns, k}:
       Reader.push(s, ns, order, count, st, k)
 
+# the byte b before the name k. No name has a byte 0
+def Token.byte.if(none: Bool, b: U32, s: S.St, ns: Names, order: Array<U32>, count: U32, st: List<&2, U32>, k: U32) -> Reader:
+  match none:
+    case True{}:
+      Reader.no(s, ns, order, count)
+    case False{}:
+      Token.name(Name.byte(ns, b, k), s, order, count, st)
+
+def Token.byte(+b: U32, s: S.St, ns: Names, order: Array<U32>, count: U32, st: List<&2, U32>, k: U32) -> Reader:
+  Token.byte.if(U32.is_zero(b), b, s, ns, order, count, st, k)
+
 # the token of the tag n, with its argument b
 def Token.of(n: Nat, b: U32, s: S.St, ns: Names, order: Array<U32>, count: U32, st: List<&2, U32>) -> Reader:
   match n st:
@@ -253,11 +264,11 @@ def Token.of(n: Nat, b: U32, s: S.St, ns: Names, order: Array<U32>, count: U32, 
     case 3n st:
       Reader.push(s, ns, order, count, st, 0)
     case 4n Con{i, rest}:
-      Reader.push(s, ns, order, count, rest, U32.min(U32.inc(i), 16777215))
+      Reader.push(s, ns, order, count, rest, U32.min(U32.inc(i), S.LEVELS()))
     case 5n st:
       Reader.push(s, ns, order, count, st, 0)
     case 6n Con{k, rest}:
-      Token.name(Name.byte(ns, b, k), s, order, count, rest)
+      Token.byte(b, s, ns, order, count, rest, k)
     # lists of names, and flags
     case 7n st:
       Reader.push(s, ns, order, count, st, 0)
@@ -275,7 +286,7 @@ def Token.of(n: Nat, b: U32, s: S.St, ns: Names, order: Array<U32>, count: U32, 
     case 13n st:
       Reader{s, ns, st, order, count, False{}}
     case 14n Con{+i, rest}:
-      Reader.var(U32.is_lt(i, 16777215), s, ns, order, count, rest, i)
+      Reader.var(U32.is_lt(i, S.LEVELS()), s, ns, order, count, rest, i)
     case 15n Con{k, rest}:
       Reader.named(Name.dense(ns, k), s, order, count, rest, 3)
     case 16n+m st:

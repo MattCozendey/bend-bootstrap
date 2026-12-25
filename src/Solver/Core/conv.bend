@@ -133,17 +133,28 @@ def Ask.bind(t: Two, l: U32, a: U32, c: U32, d: U32) -> Ask:
       Ask.all{s, U32.add(l, d), Goals.eq{a, c, Ask.one(x, y)}}
 
 # two binders with the domains a and c and the parts b and d
-def Ask.binder(ok: Bool, s: S.St, +l: U32, a: U32, b: U32, c: U32, d: U32) -> Ask:
+def Ask.binder.if(ok: Bool, s: S.St, +l: U32, a: U32, b: U32, c: U32, d: U32) -> Ask:
   match ok:
     case True{}:
       Ask.bind(Bind.two(s, b, d, [S.Ref.free(l)]), l, a, c, 1)
     case False{}:
       Ask.done{s, False{}}
 
+def Ask.binder(ok: Bool, s: S.St, +l: U32, a: U32, b: U32, c: U32, d: U32) -> Ask:
+  Ask.binder.if(Bool.and(ok, U32.is_lt(l, S.LEVELS())), s, l, a, b, c, d)
+
 def Ask.rwt(t: Two, l: U32, a: U32, f: U32, c: U32, g: U32) -> Ask:
   match t:
     case Two{s, x, y}:
       Ask.all{s, U32.add(l, 2), Goals.eq{a, c, Goals.eq{x, y, Ask.one(f, g)}}}
+
+# two rewrites, of a and c by the motives b and d to f and g
+def Ask.rwts(fits: Bool, s: S.St, +l: U32, a: U32, b: U32, f: U32, c: U32, d: U32, g: U32) -> Ask:
+  match fits:
+    case True{}:
+      Ask.rwt(Bind.two(s, b, d, [S.Ref.free(U32.inc(l)), S.Ref.free(l)]), l, a, f, c, g)
+    case False{}:
+      Ask.done{s, False{}}
 
 def Ask.sucs.b(r: S.St & U32, l: U32, a: U32) -> Ask:
   (s, b) = r
@@ -168,7 +179,7 @@ def Ask.parts(k: Nat, v: S.View, l: U32, m: U32, a: U32, b: U32, c: U32) -> Ask:
     # K.RWT
     case 7n S.View{s, _, x, y, z}:
       +l2 = l
-      Ask.rwt(Bind.two(s, b, y, [S.Ref.free(U32.inc(l2)), S.Ref.free(l2)]), l2, a, c, x, z)
+      Ask.rwts(U32.is_lt(l2, S.LEVELS()), s, l2, a, b, c, x, y, z)
     # K.MIN
     case 8n S.View{s, _, x, y, _}:
       Ask.all{s, l, Goals.eq{a, x, Ask.one(b, y)}}
@@ -588,7 +599,8 @@ def Fit.next.if(ok: Bool, s: S.St, +l: U32, u: U32, t: U32) -> Fit:
 
 def Fit.next(r: S.St & Bool, l: U32, u: U32, t: U32) -> Fit:
   (s, ok) = r
-  Fit.next.if(ok, s, l, u, t)
+  +l2 = l
+  Fit.next.if(Bool.and(ok, U32.is_lt(l2, S.LEVELS())), s, l2, u, t)
 
 def Fit.halt(c: Fit) -> S.St & Bool:
   match c:

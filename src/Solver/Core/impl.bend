@@ -392,7 +392,8 @@ def Core.sized.names(rows: U32, book: U32, r: Num, c: Core) -> Reply:
 def Core.sized.book(rows: U32, r: Num, c: Core) -> Reply:
   match r:
     case Num{book, rest}:
-      Core.sized.names(rows, book, Num.next(rest), c)
+      # not the size of the small finder, which grows
+      Core.sized.names(rows, U32.max(book, 13), Num.next(rest), c)
 
 def Core.sized(rows: Num, c: Core) -> Reply:
   match rows:
