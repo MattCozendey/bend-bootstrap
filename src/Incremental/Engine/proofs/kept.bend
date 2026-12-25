@@ -199,22 +199,29 @@ def need.right(need: Fx.Need, +k: U32, +x: Sh.Shelf, +js: Names()) -> {Fx.Small.
 def Group.Ok(+xs: Asks(), k: U32, v: Bool) -> Data:
   K.P2({Eg.Asks.ok(xs) == v : Bool}, Rights(k, xs))
 
-def ask.then(a: Bool, b: Bool, -k: U32, +js: Names(), +d1: List<&2, Bk.Def>, +d2: List<&2, Bk.Def>, h: {Fx.Small.is_found(k, js, d1) == a : Bool}, g: {Fx.Small.is_found(k, js, d2) == b : Bool}) ->
-  Group.Ok(Eg.Ask.then(Eg.Ask{js, d1, a}, u => Eg.Ask{js, d2, b}), k, Fx.Or.else(a, u => b)):
+def ask.then(a: Bool, +k: U32, +js: Names(), +ds: List<&2, Bk.Def>, +done: Asks(), -next: Asks() -> Asks(), -v: Bool, h: {Fx.Small.is_found(k, js, ds) == a : Bool}, d: Rights(k, done),
+  g: Rights(k, Con{Eg.Ask{js, ds, False{}}, done}) -> Group.Ok(next(Con{Eg.Ask{js, ds, False{}}, done}), k, v)) -> Group.Ok(Eg.Ask.then(Eg.Ask{js, ds, a}, done, next), k, Fx.Or.else(a, u => v)):
   match a:
     case True{}:
-      ({==}, (h, Unit{}))
+      ({==}, (h, d))
     case False{}:
-      ({==}, (g, (h, Unit{})))
+      g((h, d))
+
+def widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: Names(), +ls: Fx.Links, +xs: Asks(), +r: Rights(k, xs), +done: Asks(), o: {Eg.Asks.ok(done) == False{} : Bool}, d: Rights(k, done)) ->
+  Group.Ok(Eg.Widths.ask(ws, k, x, js, ls, xs, done), k, Fx.Widths.are_found(ws, k, x, js, ls)):
+  match ws:
+    case Nil{}:
+      (o, d)
+    case Con{+w, +rest}:
+      +n = Fx.Need.of(js, ls, w)
+      +ds = Need.book(n, x)
+      %Equal.sym(Eg.Ask, Eg.Need.ask(k, x, js, n, xs), Eg.Ask{js, ds, Fx.Need.is_found(k, x, js, n)}, need.ask(n, k, x, js, xs, r)) :
+        Group.Ok(Eg.Ask.then(_, done, y => Eg.Widths.ask(rest, k, x, js, ls, xs, y)), k, Fx.Widths.are_found(Con{w, rest}, k, x, js, ls))
+      ask.then(Fx.Need.is_found(k, x, js, n), k, js, ds, done, y => Eg.Widths.ask(rest, k, x, js, ls, xs, y), Fx.Widths.are_found(rest, k, x, js, ls), need.right(n, k, x, js), d,
+        e => widths.ask(rest, k, x, js, ls, xs, r, Con{Eg.Ask{js, ds, False{}}, done}, {==}, e))
 
 def group.ask(+k: U32, +x: Sh.Shelf, +js: Names(), +ls: Fx.Links, +xs: Asks(), +r: Rights(k, xs)) -> Group.Ok(Eg.Group.ask(k, x, js, ls, xs), k, Fx.Group.is_found(k, x, js, ls)):
-  +n1 = Fx.Need.of(js, ls, False{})
-  +n2 = Fx.Need.of(js, ls, True{})
-  %Equal.sym(Eg.Ask, Eg.Need.ask(k, x, js, n1, xs), Eg.Ask{js, Need.book(n1, x), Fx.Need.is_found(k, x, js, n1)}, need.ask(n1, k, x, js, xs, r)) :
-    Group.Ok(Eg.Ask.then(_, u => Eg.Need.ask(k, x, js, n2, xs)), k, Fx.Group.is_found(k, x, js, ls))
-  %Equal.sym(Eg.Ask, Eg.Need.ask(k, x, js, n2, xs), Eg.Ask{js, Need.book(n2, x), Fx.Need.is_found(k, x, js, n2)}, need.ask(n2, k, x, js, xs, r)) :
-    Group.Ok(Eg.Ask.then(Eg.Ask{js, Need.book(n1, x), Fx.Need.is_found(k, x, js, n1)}, u => _), k, Fx.Group.is_found(k, x, js, ls))
-  ask.then(Fx.Need.is_found(k, x, js, n1), Fx.Need.is_found(k, x, js, n2), k, js, Need.book(n1, x), Need.book(n2, x), need.right(n1, k, x, js), need.right(n2, k, x, js))
+  widths.ask(Fx.Widths(), k, x, js, ls, xs, r, Nil{}, {==}, Unit{})
 
 # All groups
 # ----------
