@@ -78,14 +78,31 @@ def Entry(+i: U32, f: U32) -> U32:
   U32.add(U32.add(524288, U32.shln(i, 3n)), f)
 
 # the law k of the place place, under the head h
-def Index.put(q: K.Q, +h: U32, +k: U32, +place: U32, +c: U32, +n: U32) -> K.Q:
+# side: the pattern, which is under more binders less than the equation
+def Index.put(q: K.Q, +h: U32, +k: U32, +place: U32, +c: U32, +n: U32, +side: U32, +more: U32) -> K.Q:
   K.On(K.Q, K.Q.get(q, K.Reg.laws()), q => +i =>
   K.If(K.Q, Bool.or(U32.is_zero(h), U32.is_lt(65000, i)), q,
     q => q,
     q => +j = U32.inc(i)
     K.On(K.Q, K.Q.get(q, U32.add(262144, h)), q => +next =>
     q = K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 0), k), Entry(j, 1), c), Entry(j, 2), next)
-    K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 3), n), Entry(j, 4), place), U32.add(262144, h), j), K.Reg.laws(), j))))
+    K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(K.Q.set(q, Entry(j, 3), n), Entry(j, 4), place), Entry(j, 5), side), Entry(j, 6), more), U32.add(262144, h), j), K.Reg.laws(), j))))
+
+# the law k by the sides of its premises, for a law that says of a variable what it is. left: the binders of t
+def Index.when(m: Nat, q: K.Q, +t: U32, +k: U32, +place: U32, +c: U32, +n: U32, +left: U32) -> K.Q:
+  match m:
+    case 0n:
+      q
+    case 1n++p:
+      K.If(K.Q, Bool.not(S.Ref.is(t, S.K.ALL())), q,
+        q => q,
+        q => K.Row(K.Q, q, t, q => _ => +x => +rest => _ =>
+        K.If(K.Q, Bool.not(S.Ref.is(x, S.K.EQL())), q,
+          q => Index.when(p, q, rest, k, place, c, n, U32.sub(left, 1)),
+          q => K.Row(K.Q, q, x, q => _ => +a => +b => _ =>
+          K.On(K.Q, Head(1024n, q, a), q => +h =>
+          K.On(K.Q, Head(1024n, q, b), q => +g =>
+          Index.when(p, Index.put(Index.put(q, h, k, place, c, n, a, left), g, k, place, c, n, b, left), rest, k, place, c, n, U32.sub(left, 1))))))))
 
 # the def k, whose place is place, when its type ends in an equation. The defs come in the order of the book
 def Index.def(q: K.Q, +k: U32, +place: U32) -> K.Q:
@@ -96,10 +113,10 @@ def Index.def(q: K.Q, +k: U32, +place: U32) -> K.Q:
     q => K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
     K.On(K.Q, Head(1024n, q, a), q => +h =>
     K.On(K.Q, Head(1024n, q, b), q => +g =>
-    q = Index.put(q, h, k, place, c, n)
-    K.If(K.Q, U32.is_eq(h, g), q,
-      q => q,
-      q => Index.put(q, g, k, place, c, n))))))))
+    q = Index.put(Index.put(q, h, k, place, c, n, a, 0), g, k, place, c, n, b, 0)
+    K.If(K.Q, Bool.or(S.Ref.is(a, S.K.VAR()), S.Ref.is(b, S.K.VAR())), q,
+      q => Index.when(1024n, q, t, k, place, c, n, n),
+      q => q)))))))
 
 # Matching
 # --------
@@ -170,7 +187,7 @@ def Match(n: Nat, q: K.Q, work: Work, +ws: List<&2, List<&2, U32>>) -> Ways:
       Ways{q, out}
     case 1n++p Work.ring{+t, +x, +end, +out, 1n++m}:
       Ways.on(Ways, Match(p, q, Work.node{t, x}, ws), q => +more =>
-      K.On(Ways, Cl.Node.get(q, x, 2), q => +next =>
+      K.On(Ways, Cl.Node.get(K.Q.tick(q), x, 2), q => +next =>
       +all = List.take(&2, List<&2, U32>, List.append(&2, List<&2, U32>, more, out), WAYS())
       K.If(Ways, U32.is_eq(next, end), q,
         q => Ways{q, all},

@@ -264,32 +264,44 @@ def Use(ws: List<&2, List<&2, U32>>, q: K.Q, +r: Lw.Rule, +g: G.Goal) -> K.Q:
       K.On(K.Q, Is.old(q, Way.is_full(w), a, b, ts), q => +old =>
       K.If(K.Q, U32.is_eq(old, 1), q,
         q => Use(rest, q, Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}),
-        q => Lw.Filled.on(K.Q, Lw.Fill(List.reverse(&2, U32, w), q, vs, new, t, e, Nil{}, List.reverse(&2, U32, args), 1, U32.sub(1, self)), q => +f => +es =>
-        K.If(K.Q, U32.is_zero(f), q,
-          q => Use(rest, q, Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}),
-          q => K.On(K.Q, K.Q.inst(q, a, es), q => +x =>
-          K.On(K.Q, K.Q.inst(q, b, es), q => +y =>
-          K.On(K.Q, K.Q.inst(q, d, es), q => +z =>
-          Use(rest, Say(q, f, x, y, z), Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}))))))))))
+        q => K.On(K.Q, K.Q.get(K.Q.tick(q), K.Reg.room()), q => +room =>
+        K.If(K.Q, U32.is_zero(room), q,
+          q => q,
+          q => q = K.Q.set(q, K.Reg.room(), U32.sub(room, 1))
+          Lw.Filled.on(K.Q, Lw.Fill(List.reverse(&2, U32, w), q, vs, new, t, e, Nil{}, List.reverse(&2, U32, args), 1, U32.sub(1, self)), q => +f => +es =>
+          K.If(K.Q, U32.is_zero(f), q,
+            q => Use(rest, q, Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}),
+            q => K.On(K.Q, K.Q.inst(q, a, es), q => +x =>
+            K.On(K.Q, K.Q.inst(q, b, es), q => +y =>
+            K.On(K.Q, K.Q.inst(q, d, es), q => +z =>
+            Use(rest, Say(q, f, x, y, z), Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}))))))))))))
 
-# the sides of the law that the node x, a call of the def h, may be. h: 0 for each side
-def Try.side(q: K.Q, +r: Lw.Rule, +g: G.Goal, +x: U32, +p: U32, +n: U32, +h: U32) -> K.Q:
+# the law, whose side p the node x may be
+def Ways.pad(ws: List<&2, List<&2, U32>>, +zs: List<&2, U32>) -> List<&2, List<&2, U32>>:
+  match ws:
+    case Nil{}:
+      Nil{}
+    case Con{w, rest}:
+      Con{List.append(&2, U32, zs, w), Ways.pad(rest, zs)}
+
+# more: how many binders less than the equation p is under
+def Try.side(q: K.Q, +r: Lw.Rule, +g: G.Goal, +x: U32, +p: U32, +n: U32, +more: U32) -> K.Q:
+  Lw.Ways.on(K.Q, Lw.Match(4096n, q, Lw.Work.node{p, x}, Con{List.replicate(U32, U32.to_nat(U32.sub(n, more)), 0), Nil{}}), q => +ws =>
+  Use(Ways.pad(ws, List.replicate(U32, U32.to_nat(more), 0)), q, r, g))
+
+# the same with a side that has the head h
+def Try.head(q: K.Q, +r: Lw.Rule, +g: G.Goal, +x: U32, +p: U32, +n: U32, +h: U32) -> K.Q:
   K.On(K.Q, Lw.Head(1024n, q, p), q => +k =>
   K.If(K.Q, Bool.or(Bool.not(U32.is_eq(k, h)), S.Ref.is(p, S.K.VAR())), q,
     q => q,
-    q => Lw.Ways.on(K.Q, Lw.Match(4096n, q, Lw.Work.node{p, x}, Con{List.replicate(U32, U32.to_nat(n), 0), Nil{}}), q => +ws =>
-    Use(ws, q, r, g))))
+    q => Try.side(q, r, g, x, p, n, 0)))
 
 def Try(q: K.Q, +r: Lw.Rule, +g: G.Goal, +x: U32, +h: U32) -> K.Q:
   match r:
     case Lw.Rule{+e, +t, +c, +n, +self}:
       K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
-      q = Try.side(q, Lw.Rule{e, t, c, n, self}, g, x, a, n, h)
-      Try.side(q, Lw.Rule{e, t, c, n, self}, g, x, b, n, h))
-
-# how many laws a node may try
-def TRIES() -> Nat:
-  80n
+      q = Try.head(q, Lw.Rule{e, t, c, n, self}, g, x, a, n, h)
+      Try.head(q, Lw.Rule{e, t, c, n, self}, g, x, b, n, h))
 
 # the laws of the entry i and those after it, for the node x
 def Laws(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +h: U32, +i: U32, +root: U32, +place: U32, m: Nat) -> K.Q:
@@ -310,8 +322,10 @@ def Laws(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +h: U32, +i: U32, +root: U32, +pla
           K.On(K.Q, K.Q.get(q, Lw.Entry(i, 1)), q => +c =>
           K.On(K.Q, K.Q.get(q, Lw.Entry(i, 3)), q => +c2 =>
           K.Type.of(K.Q, q, k, q => +t =>
-          q = Try(q, Lw.Rule{S.Ref.ref(k), t, c, c2, Bool.pick(U32, U32.is_eq(k, root), 1, 0)}, g, x, h)
-          Laws(p, q, g, x, h, next, root, place, m))))))))))
+          K.On(K.Q, K.Q.get(K.Q.tick(q), Lw.Entry(i, 5)), q => +side =>
+          K.On(K.Q, K.Q.get(q, Lw.Entry(i, 6)), q => +more =>
+          q = Try.side(q, Lw.Rule{S.Ref.ref(k), t, c, c2, Bool.pick(U32, U32.is_eq(k, root), 1, 0)}, g, x, side, c2, more)
+          Laws(p, q, g, x, h, next, root, place, m))))))))))))
 
 # the hypotheses that are functions, for the node x
 def Hyps(vs: List<&2, G.V>, q: K.Q, +g: G.Goal, +x: U32, +h: U32) -> K.Q:
@@ -331,6 +345,29 @@ def Goal.vars(g: G.Goal) -> List<&2, G.V>:
     case G.Goal{vs, _, _, _}:
       vs
 
+# the hypotheses that are functions, for the goal: both sides of one are those of the goal, or have no parameter
+def Hyps.goal(vs: List<&2, G.V>, q: K.Q, +g: G.Goal, +x: U32, +y: U32) -> K.Q:
+  match vs:
+    case Nil{}:
+      q
+    case Con{G.V{+v, +t, +u, _, _}, +rest}:
+      K.If(K.Q, Bool.or(U32.is_zero(u), Bool.not(S.Ref.is(t, S.K.ALL()))), q,
+        q => Hyps.goal(rest, q, g, x, y),
+        q => Lw.Under.on(K.Q, Lw.Under.of(64n, q, t, 0), q => +c => +n =>
+        K.If(K.Q, Bool.not(S.Ref.is(c, S.K.EQL())), q,
+          q => Hyps.goal(rest, q, g, x, y),
+          q => K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
+          +r: Lw.Rule = Lw.Rule{v, t, c, n, 0}
+          +none: List<&2, List<&2, U32>> = Con{List.replicate(U32, U32.to_nat(n), 0), Nil{}}
+          K.If(K.Q, Bool.and(S.Ref.is_closed(a), S.Ref.is_closed(b)), q,
+            q => Hyps.goal(rest, Use(none, q, r, g), g, x, y),
+            q => Lw.Ways.on(K.Q, Lw.Match(4096n, q, Lw.Work.at{a, x}, none), q => +w1 =>
+            Lw.Ways.on(K.Q, Lw.Match(4096n, q, Lw.Work.at{b, y}, w1), q => +w2 =>
+            q = Use(w2, q, r, g)
+            Lw.Ways.on(K.Q, Lw.Match(4096n, q, Lw.Work.at{a, y}, none), q => +w3 =>
+            Lw.Ways.on(K.Q, Lw.Match(4096n, q, Lw.Work.at{b, x}, w3), q => +w4 =>
+            Hyps.goal(rest, Use(w4, q, r, g), g, x, y))))))))))
+
 # the laws for each node from x on
 def Round(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +most: U32, +root: U32, +place: U32) -> K.Q:
   match n:
@@ -344,8 +381,9 @@ def Round(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +most: U32, +root: U32, +place: U
         K.If(K.Q, Bool.not(U32.is_eq(U32.shrn(key, 2n), 1)), q,
           q => Round(p, q, g, U32.inc(x), most, root, place),
           q => K.On(K.Q, K.Q.get(q, U32.add(262144, h)), q => +i =>
-          q = Bool.pick(K.Q -> K.Q, U32.is_zero(h), q => q, q => Laws(65536n, q, g, x, h, i, root, place, TRIES()))(q)
-          Round(p, Hyps(Goal.vars(g), q, g, x, h), g, U32.inc(x), most, root, place))))))
+          K.On(K.Q, K.Q.get(q, K.Reg.tries()), q => +tries =>
+          q = Bool.pick(K.Q -> K.Q, U32.is_zero(h), q => q, q => Laws(65536n, q, g, x, h, i, root, place, U32.to_nat(tries)))(q)
+          Round(p, Hyps(Goal.vars(g), q, g, x, h), g, U32.inc(x), most, root, place)))))))
 
 # n rounds. A proof of the goal, or 0
 def Rounds(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +y: U32, +d: U32, +w: U32) -> K.Q & U32:
@@ -360,11 +398,13 @@ def Rounds(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +y: U32, +d: U32, +w: U32) -> K.
         q => K.On(K.Q & U32, K.Q.get(q, K.Reg.nodes()), q => +most =>
         K.On(K.Q & U32, K.Q.get(q, K.Reg.root()), q => +root =>
         K.On(K.Q & U32, K.Q.get(q, K.Reg.place()), q => +place =>
-        q = Round(1024n, K.Q.set(q, Reg.more(), 0), g, 1, most, root, place)
+        K.On(K.Q & U32, K.Q.get(q, K.Reg.uses()), q => +uses =>
+        q = Hyps.goal(Goal.vars(g), K.Q.set(K.Q.set(q, Reg.more(), 0), K.Reg.room(), uses), g, x, y)
+        q = Round(1024n, q, g, 1, most, root, place)
         K.On(K.Q & U32, K.Q.get(q, Reg.more()), q => +more =>
         K.If(K.Q & U32, U32.is_zero(more), q,
           q => (q, 0),
-          q => Rounds(p, q, g, x, y, d, w)))))))))
+          q => Rounds(p, q, g, x, y, d, w))))))))))
 
 # Goals
 # -----
@@ -399,9 +439,13 @@ def Goal.close(q: K.Q, g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
             q => (q, pf),
             q => Rounds(Nat.min(n, 0n), q, G.Goal{vs, t, args, new}, 0, 0, 0, w))))),
         q => K.Row(K.Q & U32, q, w, q => _ => +a => +b => +d =>
-        K.On(K.Q & U32, Cl.Put(q, a), q => +x =>
-        K.On(K.Q & U32, Cl.Put(q, b), q => +y =>
-        K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
-        K.If(K.Q & U32, K.is_some(pf), q,
-          q => (q, pf),
-          q => Rounds(n, q, G.Goal{vs, t, args, new}, x, y, d, w)))))))
+        K.On(K.Q & U32, K.Q.get(q, K.Reg.conv()), q => +most =>
+        K.On(K.Q & U32, K.Within(q, most, q => K.Q.conv(q, new, a, b)), q => +same =>
+        K.If(K.Q & U32, U32.is_eq(same, 1), q,
+          q => (q, S.RFL()),
+          q => K.On(K.Q & U32, Cl.Put(q, a), q => +x =>
+          K.On(K.Q & U32, Cl.Put(q, b), q => +y =>
+          K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
+          K.If(K.Q & U32, K.is_some(pf), q,
+            q => (q, pf),
+            q => Rounds(n, q, G.Goal{vs, t, args, new}, x, y, d, w))))))))))

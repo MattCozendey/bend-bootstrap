@@ -32,9 +32,6 @@ type Todo is Data:
 # Nodes
 # -----
 
-def MOST() -> U32:
-  420
-
 def At(x: U32, f: U32) -> U32:
   U32.add(U32.add(1024, U32.shln(x, 4n)), f)
 
@@ -87,8 +84,9 @@ def Keep.go(n: Nat, q: K.Q, +t: U32, +i: U32, +stamp: U32, +x: U32) -> K.Q:
 
 # a new node
 def Node.new(q: K.Q, +t: U32, +key: U32, +a: U32, +b: U32, +head: U32) -> K.Q & U32:
-  K.On(K.Q & U32, K.Q.get(q, K.Reg.nodes()), q => +n =>
-  K.If(K.Q & U32, U32.is_lt(MOST(), n), q,
+  K.On(K.Q & U32, K.Q.get(K.Q.tick(q), K.Reg.nodes()), q => +n =>
+  K.On(K.Q & U32, K.Q.get(q, K.Reg.most()), q => +most =>
+  K.If(K.Q & U32, U32.is_le(most, n), q,
     q => (q, 0),
     q => +x = U32.inc(n)
     K.On(K.Q & U32, K.Q.get(q, K.Reg.stamp()), q => +stamp =>
@@ -96,7 +94,7 @@ def Node.new(q: K.Q, +t: U32, +key: U32, +a: U32, +b: U32, +head: U32) -> K.Q & 
     q = Node.set(Node.set(Node.set(Node.set(q, x, 0, t), x, 1, x), x, 2, x), x, 3, 0)
     q = Node.set(Node.set(Node.set(Node.set(q, x, 8, 1), x, 9, key), x, 10, a), x, 11, b)
     q = Node.set(Node.set(Node.set(q, x, 12, con), x, 13, head), x, 14, 0)
-    (K.Q.set(K.Q.set(Keep.go(4096n, q, t, Slot.of(t), stamp, x), K.Reg.nodes(), x), K.Reg.dirty(), 1), x))))
+    (K.Q.set(K.Q.set(Keep.go(4096n, q, t, Slot.of(t), stamp, x), K.Reg.nodes(), x), K.Reg.dirty(), 1), x)))))
 
 # the node of t, which is a new one when there is none. 0: there is no room
 def Add(n: Nat, q: K.Q, +t: U32) -> K.Q & U32:
@@ -107,28 +105,32 @@ def Add(n: Nat, q: K.Q, +t: U32) -> K.Q & U32:
       K.On(K.Q & U32, Find(q, t), q => +old =>
       K.If(K.Q & U32, K.is_some(old), q,
         q => (q, old),
-        q => K.If(K.Q & U32, K.is_call(t), q,
-          q => K.Row(K.Q & U32, q, t, q => +u => +f => +x => _ =>
-          K.On(K.Q & U32, Add(p, q, x), q => +b =>
-          K.On(K.Q & U32, Add(p, q, f), q => +a =>
-          K.On(K.Q & U32, Node.get(q, a, 13), q => +head =>
-          K.If(K.Q & U32, Bool.or(K.is_none(a), K.is_none(b)), q,
-            q => (q, 0),
-            q => Node.new(q, t, U32.or(4, u), a, b, head)))))),
-          q => K.If(K.Q & U32, S.Ref.is(t, S.K.TUP()), q,
-            q => K.Row(K.Q & U32, q, t, q => +u => +x => +y => _ =>
-            K.On(K.Q & U32, Add(p, q, x), q => +a =>
-            K.On(K.Q & U32, Add(p, q, y), q => +b =>
+        q => K.On(K.Q & U32, K.Q.get(q, K.Reg.nodes()), q => +n =>
+        K.On(K.Q & U32, K.Q.get(q, K.Reg.most()), q => +most =>
+        K.If(K.Q & U32, U32.is_le(most, n), q,
+          q => (q, 0),
+          q => K.If(K.Q & U32, K.is_call(t), q,
+            q => K.Row(K.Q & U32, q, t, q => +u => +f => +x => _ =>
+            K.On(K.Q & U32, Add(p, q, x), q => +b =>
+            K.On(K.Q & U32, Add(p, q, f), q => +a =>
+            K.On(K.Q & U32, Node.get(q, a, 13), q => +head =>
             K.If(K.Q & U32, Bool.or(K.is_none(a), K.is_none(b)), q,
               q => (q, 0),
-              q => Node.new(q, t, U32.or(52, u), a, b, 0))))),
-            q => K.If(K.Q & U32, S.Ref.is(t, S.K.SUC()), q,
-              q => K.Row(K.Q & U32, q, t, q => _ => +k => +x => _ =>
-              K.On(K.Q & U32, Add(p, q, x), q => +b =>
-              K.If(K.Q & U32, K.is_none(b), q,
+              q => Node.new(q, t, U32.or(4, u), a, b, head)))))),
+            q => K.If(K.Q & U32, S.Ref.is(t, S.K.TUP()), q,
+              q => K.Row(K.Q & U32, q, t, q => +u => +x => +y => _ =>
+              K.On(K.Q & U32, Add(p, q, x), q => +a =>
+              K.On(K.Q & U32, Add(p, q, y), q => +b =>
+              K.If(K.Q & U32, Bool.or(K.is_none(a), K.is_none(b)), q,
                 q => (q, 0),
-                q => Node.new(q, t, 56, k, b, 0)))),
-              q => Node.new(q, t, 0, 0, 0, Bool.pick(U32, S.Ref.is(t, S.K.REF()), S.Ref.at(t), 0)))))))
+                q => Node.new(q, t, U32.or(52, u), a, b, 0))))),
+              q => K.If(K.Q & U32, S.Ref.is(t, S.K.SUC()), q,
+                q => K.Row(K.Q & U32, q, t, q => _ => +k => +x => _ =>
+                K.On(K.Q & U32, Add(p, q, x), q => +b =>
+                K.If(K.Q & U32, K.is_none(b), q,
+                  q => (q, 0),
+                  q => Node.new(q, t, 56, k, b, 0)))),
+                q => Node.new(q, t, 0, 0, 0, Bool.pick(U32, S.Ref.is(t, S.K.REF()), S.Ref.at(t), 0))))))))))
 
 # Joining
 # -------
@@ -228,7 +230,7 @@ def Sweep(n: Nat, q: K.Q, +x: U32, +most: U32, +stamp: U32) -> K.Q:
         q => K.On(K.Q, Node.get(q, x, 9), q => +key =>
         K.If(K.Q, K.is_none(key), q,
           q => Sweep(p, q, U32.inc(x), most, stamp),
-          q => K.On(K.Q, Node.get(q, x, 10), q => +a =>
+          q => K.On(K.Q, Node.get(K.Q.tick(q), x, 10), q => +a =>
           K.On(K.Q, Node.get(q, x, 11), q => +b =>
           K.On(K.Q, Node.root(q, b), q => +rb =>
           K.On(K.Q, Node.root(q, Bool.pick(U32, U32.is_eq(key, 56), 0, a)), q => +ra =>

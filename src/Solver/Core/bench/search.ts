@@ -70,6 +70,8 @@ const places = new Map(getNames(book).map((name, i) => [name, i]));
 const names = readFileSync(list, "utf8").split("\n").filter((name, i) => name !== "" && i % Number(stride) === Number(shard));
 const start = performance.now();
 getTurn(session, getCommand("S", [0, 1]));
+// LIMITS="register=value,.." sets limits of search_kit.bend
+(process.env.LIMITS ?? "").split(",").filter((x) => x !== "").forEach((x) => getTurn(session, getCommand("P", x.split("=").map(Number))));
 console.log(`${names.length} laws, ${(performance.now() - start).toFixed(0)} ms for the index`);
 const rows = names.map((name): Row => {
   const place = places.get(name);

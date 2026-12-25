@@ -65,6 +65,16 @@ def Q.left(q: Q) -> Q & U32:
     case Q{s, m}:
       Q.of(S.St.left(s), m)
 
+def Q.ticked(r: S.St & Bool, m: Array<U32>) -> Q:
+  (s, _) = r
+  Q{s, m}
+
+# one step less: each piece of work of the search costs one too, so the steps bound the time
+def Q.tick(q: Q) -> Q:
+  match q:
+    case Q{s, m}:
+      Q.ticked(S.St.tick(s), m)
+
 def Q.weak(q: Q, t: U32) -> Q & U32:
   match q:
     case Q{s, m}:
@@ -244,6 +254,64 @@ def Reg.deep() -> U32:
 def Reg.laws() -> U32:
   9
 
+# The limits, which are set once: how many nodes the classes have at most, how many laws a node tries in a round,
+# how many instances one round makes, and how many rounds a goal gets
+def Reg.most() -> U32:
+  16
+
+def Reg.tries() -> U32:
+  17
+
+def Reg.uses() -> U32:
+  18
+
+def Reg.rounds() -> U32:
+  19
+
+# how many steps a normal form and a comparison may take
+def Reg.norm() -> U32:
+  21
+
+def Reg.conv() -> U32:
+  22
+
+# how many instances this round may still make
+def Reg.room() -> U32:
+  20
+
+def Limits(q: Q) -> Q:
+  Q.set(Q.set(Q.set(Q.set(Q.set(Q.set(q, Reg.most(), 420), Reg.tries(), 80), Reg.uses(), 100000), Reg.rounds(), 3), Reg.norm(), 1500), Reg.conv(), 3000)
+
+# Budgets
+# -------
+
+def St.forget(w: S.World, rows: Array<S.Row>, heads: Array<S.Head>, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32) -> S.St & U32:
+  S.Finder.grow.at(S.World.mark(w), rows, heads, weak, n, g, new, left, 0)
+
+def Q.fuel(q: Q, left: U32) -> Q:
+  match q:
+    case Q{S.St{rows, heads, mask, weak, n, g, new, _, w}, m}:
+      Q{S.St{rows, heads, mask, weak, n, g, new, left, w}, m}
+
+# The core keeps weak heads and comparisons. When no step is left, what it keeps may be wrong, as it throws all away
+# then. So before the search goes on, or checks a proposal, these are forgotten; the terms stay. ok: whether the
+# normal forms here stay
+def Q.forget(q: Q) -> Q:
+  match q:
+    case Q{S.St{rows, heads, _, weak, n, g, new, left, w}, m}:
+      On(Q, Q.of(St.forget(w, rows, heads, weak, n, g, new, left), m), q => _ => On(Q, Q.get(q, 1), q => +ask => Q.set(q, 1, U32.inc(ask))))
+
+# after f, which had the steps part of all the steps that there are. 0 when it did not end
+def Within.end(r: Q & U32, +all: U32, +part: U32) -> Q & U32:
+  On(Q & U32, r, q => +x => On(Q & U32, Q.left(q), q => +left =>
+    If(Q & U32, U32.is_zero(left), q,
+      q => If(Q & U32, U32.is_eq(all, part), q, q => (q, 0), q => (Q.forget(Q.fuel(q, U32.sub(all, part))), 0)),
+      q => (Q.fuel(q, U32.sub(all, U32.sub(part, left))), x))))
+
+# f with at most n steps
+def Within(q: Q, +n: U32, f: Q -> Q & U32) -> Q & U32:
+  On(Q & U32, Q.left(q), q => +all => Within.end(f(Q.fuel(q, U32.min(all, n))), all, U32.min(all, n)))
+
 # Normal forms
 # ------------
 
@@ -265,22 +333,31 @@ def Norm(n: Nat, q: Q, +t: U32) -> Q & U32:
       On(Q & U32, Q.get(q, U32.inc(i)), q => +b =>
       If(Q & U32, Bool.and(U32.is_eq(a, ask), U32.is_eq(b, t)), q,
         q => Q.get(q, U32.add(i, 2)),
-        q => On(Q & U32, Q.weak(q, t), q => +h =>
-        If(Q & U32, is_call(h), q,
-          q => Row(Q & U32, q, h, q => +u => +f => +x => _ =>
-          On(Q & U32, Norm(p, q, x), q => +y =>
-          On(Q & U32, Norm(p, q, f), q => +g =>
-          Norm.keep(Q.app(q, u, g, y), i, ask, t)))),
-          q => If(Q & U32, S.Ref.is(h, S.K.TUP()), q,
-            q => Row(Q & U32, q, h, q => +u => +x => +y => _ =>
-            On(Q & U32, Norm(p, q, x), q => +x2 =>
-            On(Q & U32, Norm(p, q, y), q => +y2 =>
-            Norm.keep(Q.tup(q, u, x2, y2), i, ask, t)))),
-            q => If(Q & U32, S.Ref.is(h, S.K.SUC()), q,
-              q => Row(Q & U32, q, h, q => _ => +k => +x => _ =>
-              On(Q & U32, Norm(p, q, x), q => +y =>
-              Norm.keep(Q.suc(q, k, y), i, ask, t))),
-              q => Norm.keep((q, h), i, ask, t)))))))))
+        q => On(Q & U32, Q.left(q), q => +left =>
+        If(Q & U32, U32.is_zero(left), q,
+          q => (q, t),
+          q => On(Q & U32, Q.weak(Q.tick(q), t), q => +h =>
+          If(Q & U32, is_call(h), q,
+            q => Row(Q & U32, q, h, q => +u => +f => +x => _ =>
+            On(Q & U32, Norm(p, q, x), q => +y =>
+            On(Q & U32, Norm(p, q, f), q => +g =>
+            Norm.keep(Q.app(q, u, g, y), i, ask, t)))),
+            q => If(Q & U32, S.Ref.is(h, S.K.TUP()), q,
+              q => Row(Q & U32, q, h, q => +u => +x => +y => _ =>
+              On(Q & U32, Norm(p, q, x), q => +x2 =>
+              On(Q & U32, Norm(p, q, y), q => +y2 =>
+              Norm.keep(Q.tup(q, u, x2, y2), i, ask, t)))),
+              q => If(Q & U32, S.Ref.is(h, S.K.SUC()), q,
+                q => Row(Q & U32, q, h, q => _ => +k => +x => _ =>
+                On(Q & U32, Norm(p, q, x), q => +y =>
+                Norm.keep(Q.suc(q, k, y), i, ask, t))),
+                q => Norm.keep((q, h), i, ask, t)))))))))))
 
-def Q.norm(q: Q, t: U32) -> Q & U32:
-  Norm(40n, q, t)
+# the normal form of t, or t when that takes too many steps
+def Q.norm(q: Q, +t: U32) -> Q & U32:
+  On(Q & U32, Q.get(q, Reg.norm()), q => +most =>
+  On(Q & U32, Within(q, most, q => Norm(40n, q, t)), q => +r =>
+  If(Q & U32, is_some(r), q,
+    q => (q, r),
+    q => On(Q & U32, Q.get(q, Reg.ask()), q => +ask =>
+    Norm.keep((q, t), Norm.slot(t), ask, t)))))

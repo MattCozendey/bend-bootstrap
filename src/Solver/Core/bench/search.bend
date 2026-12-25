@@ -30,11 +30,6 @@ type Back is Type:
 type Got is Type:
   Got{q: K.Q, uses: Array<U32>, says: U32, bad: U32, why: U32, d: U32, left: U32}
 
-def Q.fuel(q: K.Q, left: U32) -> K.Q:
-  match q:
-    case K.Q{S.St{rows, heads, mask, weak, n, g, new, _, w}, m}:
-      K.Q{S.St{rows, heads, mask, weak, n, g, new, left, w}, m}
-
 type Order is Type:
   Order{q: K.Q, order: Array<U32>}
 
@@ -60,7 +55,7 @@ def Host.start(c: C.Core) -> Host:
   match c:
     case C.Core{R.Reader{s, _, _, order, +count, _}, uses, room, _, _, _, _, _}:
       Host.of(
-        Order.index(U32.to_nat(count), Order{Q.fuel(K.Q{C.St.begin(s, False{}, 1000000), Array.new(U32, 20n, 0)}, 1000000), order}), count, uses, room)
+        Order.index(U32.to_nat(count), Order{K.Q.fuel(K.Limits(K.Q{C.St.begin(s, False{}, 1000000), Array.new(U32, 20n, 0)}), 1000000), order}), count, uses, room)
 
 # a search, and the refusals before it
 type Round is Type:
@@ -95,7 +90,7 @@ def Round.next(ok: Bool, x: Tried, go: Sr.Go, fs: List<&2, Sr.Frame>, d: U32, t:
     case True{} Tried{q, uses, _}:
       Round.end{Got{q, uses, 1, bad, why, d, left}}
     case False{} Tried{q, uses, no}:
-      Round.more{Sr.Search.run(Sr.Search{Q.fuel(q, left), go, fs, d, t}), uses, U32.inc(bad), Got.first(why, no)}
+      Round.more{Sr.Search.run(Sr.Search{K.Q.fuel(q, left), go, fs, d, t}), uses, U32.inc(bad), Got.first(why, no)}
 
 def Round.tried(x: Tried, go: Sr.Go, fs: List<&2, Sr.Frame>, d: U32, t: U32, bad: U32, why: U32, left: U32) -> Round:
   match x:
@@ -104,7 +99,7 @@ def Round.tried(x: Tried, go: Sr.Go, fs: List<&2, Sr.Frame>, d: U32, t: U32, bad
 
 def Round.check(r: K.Q & U32, go: Sr.Go, fs: List<&2, Sr.Frame>, d: U32, +t: U32, +v: U32, uses: Array<U32>, bad: U32, why: U32, self: U32, most: U32) -> Round:
   (q, left) = r
-  Round.tried(Tried.of(K.Q.check(Q.fuel(q, most), v, t), uses, self, v), go, fs, d, t, bad, why, left)
+  Round.tried(Tried.of(K.Q.check(K.Q.forget(K.Q.fuel(q, most)), v, t), uses, self, v), go, fs, d, t, bad, why, left)
 
 def Round.told(r: K.Q & U32, says: U32, d: U32, uses: Array<U32>, bad: U32, why: U32) -> Round:
   (q, left) = r
@@ -185,13 +180,36 @@ def Host.other(h: Host, bs: List<&2, Word(8n)>) -> Back:
     case Host.book{q, order, count, uses, room}:
       Back{Nil{}, Host.book{q, order, count, uses, room}}
 
+def Host.limit(h: Host, i: U32, r: C.Num) -> Back:
+  match h r:
+    case Host.book{q, order, count, uses, room} C.Num{x, _}:
+      Back{Nil{}, Host.book{K.Q.set(q, i, x), order, count, uses, room}}
+    case h _:
+      Back{Nil{}, h}
+
+def Host.limits(h: Host, r: C.Num) -> Back:
+  match r:
+    case C.Num{i, rest}:
+      Host.limit(h, i, C.Num.next(rest))
+
+# the letter P is 80: the register i gets the value x
+def Host.else.if(limits: Bool, h: Host, b: Word(8n), bs: List<&2, Word(8n)>) -> Back:
+  match limits:
+    case True{}:
+      Host.limits(h, C.Num.next(bs))
+    case False{}:
+      Host.other(h, Con{b, bs})
+
+def Host.else(h: Host, +b: Word(8n), bs: List<&2, Word(8n)>) -> Back:
+  Host.else.if(U32.is_eq(Sd.Byte.to_u32(b), 80), h, b, bs)
+
 # the letter S is 83
-def Host.if(asks: Bool, h: Host, b: Word(8n), bs: List<&2, Word(8n)>) -> Back:
+def Host.if(asks: Bool, h: Host, +b: Word(8n), bs: List<&2, Word(8n)>) -> Back:
   match asks:
     case True{}:
       Ask.from(h, C.Num.next(bs))
     case False{}:
-      Host.other(h, Con{b, bs})
+      Host.else(h, b, bs)
 
 def Host.run(h: Host, i: List<&2, Word(8n)>) -> Back:
   match i:

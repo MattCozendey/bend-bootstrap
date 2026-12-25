@@ -133,21 +133,25 @@ def Waits(n: Nat, q: K.Q, +t: U32, +xs: List<&2, U32>) -> G.Terms:
     case 0n:
       G.Terms{q, xs}
     case 1n++p:
-      K.If(G.Terms, S.Ref.is(t, S.K.FVR()), q,
-        q => G.Terms{q, Put.some(xs, t)},
-        q => K.If(G.Terms, K.is_call(t), q,
-          q => K.Row(G.Terms, q, t, q => _ => +f => +x => _ =>
-          K.On(G.Terms, Wait.go(4096n, q, Wait.term{t}), q => +v =>
-          G.Terms.on(G.Terms, Waits(p, q, f, Put.some(xs, v)), q => +ys =>
-          Waits(p, q, x, ys)))),
-          q => K.If(G.Terms, S.Ref.is(t, S.K.TUP()), q,
-            q => K.Row(G.Terms, q, t, q => _ => +a => +b => _ =>
-            G.Terms.on(G.Terms, Waits(p, q, a, xs), q => +ys =>
-            Waits(p, q, b, ys))),
-            q => K.If(G.Terms, S.Ref.is(t, S.K.SUC()), q,
-              q => K.Row(G.Terms, q, t, q => _ => _ => +x => _ =>
-              Waits(p, q, x, xs)),
-              q => G.Terms{q, xs}))))
+      K.On(G.Terms, K.Q.left(q), q => +left =>
+      q = K.Q.tick(q)
+      K.If(G.Terms, U32.is_zero(left), q,
+        q => G.Terms{q, xs},
+        q => K.If(G.Terms, S.Ref.is(t, S.K.FVR()), q,
+          q => G.Terms{q, Put.some(xs, t)},
+          q => K.If(G.Terms, K.is_call(t), q,
+            q => K.Row(G.Terms, q, t, q => _ => +f => +x => _ =>
+            K.On(G.Terms, Wait.go(4096n, q, Wait.term{t}), q => +v =>
+            G.Terms.on(G.Terms, Waits(p, q, f, Put.some(xs, v)), q => +ys =>
+            Waits(p, q, x, ys)))),
+            q => K.If(G.Terms, S.Ref.is(t, S.K.TUP()), q,
+              q => K.Row(G.Terms, q, t, q => _ => +a => +b => _ =>
+              G.Terms.on(G.Terms, Waits(p, q, a, xs), q => +ys =>
+              Waits(p, q, b, ys))),
+              q => K.If(G.Terms, S.Ref.is(t, S.K.SUC()), q,
+                q => K.Row(G.Terms, q, t, q => _ => _ => +x => _ =>
+                Waits(p, q, x, xs)),
+                q => G.Terms{q, xs}))))))
 
 # what an equation, or another type, waits for
 def Waits.type(q: K.Q, +t: U32, +xs: List<&2, U32>) -> G.Terms:
@@ -260,7 +264,8 @@ def Tick.enter(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t:
   K.On(Told, K.Q.weak(q, Goal.type(g)), q => +w =>
   K.If(Told, S.Ref.is(w, S.K.ALL()), q,
     q => Tick.lam(q, g, w, d, fs, max, t),
-    q => K.On(Told, Cs.Goal.close(q, g, w, U32.to_nat(U32.min(d, 3))), q => +pf =>
+    q => K.On(Told, K.Q.get(q, K.Reg.rounds()), q => +rounds =>
+    K.On(Told, Cs.Goal.close(q, g, w, U32.to_nat(U32.min(d, rounds))), q => +pf =>
     K.If(Told, K.is_some(pf), q,
       q => Search.at(q, Go.give{pf}, fs, max, t),
       q => K.If(Told, U32.is_zero(d), q,
@@ -268,7 +273,7 @@ def Tick.enter(q: K.Q, +g: G.Goal, +d: U32, +fs: List<&2, Frame>, +max: U32, +t:
         q => G.Terms.on(Told, Waits.type(q, w, Nil{}), q => +xs =>
         G.Terms.on(Told, Waits.vars(Cs.Goal.vars(g), q, xs), q => +ys =>
         G.Vars.on(Told, Order(ys, q, Cs.Goal.vars(g), Nil{}, Nil{}), q => +zs =>
-        Search.at(q, Go.split{g, d, zs}, fs, max, t)))))))))
+        Search.at(q, Go.split{g, d, zs}, fs, max, t))))))))))
 
 # the cases of a split are the next goals. With one case the depth stays
 def Tick.arms(q: K.Q, arms: List<&2, G.Arm>, +g: G.Goal, +d: U32, +x: G.V, +ds: List<&2, G.V>, +rest: List<&2, G.V>, +fs: List<&2, Frame>, +max: U32, +t: U32) -> Told:
