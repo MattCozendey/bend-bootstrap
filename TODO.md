@@ -65,15 +65,22 @@ What "Done when" names is a proposal until the owner approves it as a check.
 
 **What is left of item 1,** in this order (branch `feature/speedup`):
 
-1. **Loops that know the shape of a record,** and small functions in place of their calls. In progress, with `kmeans` as the measure.
-2. **Texts:** 1 to 3 bytes of a list in one word (see "Lists of bytes" in section 2). In progress. The solver takes 16 bytes for each byte today; the prototype takes 2.7.
-3. **The cliffs of `cliffs.ts`,** in instructions for each round (2026-12-25, with whole reads and writes of arrays):
+1. **One step for a read or a write at a wrapped index.** `Array.get` and `Array.set` of Base take the size, wrap the index and then go to the element: today five steps, and `Array.set` also reads the old element for nothing. A prototype without proofs does all of it in one. In progress.
+2. **No log for arrays.** An array has one owner: `Array` is a `Type`, and the kernel accepts no def that uses one twice (tried on `bendtt.lean` itself, 2026-12-25). So nobody can hold the old version that the log keeps. But the laws of 2.5 also cover books that the kernel refuses, and there a write with no log gives a wrong result (tried: 707 in place of 507). So:
+   - The word of a flat array is not marked as Data. The test that a value passes before it is copied finds it then, and makes a tree of it. A book that the kernel accepts never comes there.
+   - A book that uses a value of quantity 1 twice gets no flat arrays. This is a check of each def alone.
+   - The proof must know which values the rest of a code still looks at: today each value that a code ever had must stay what it is. This is the large part.
+
+   Both prototypes together, against `main` (least time of 3 runs in node, on a busy machine): `terrain` 39 to 16 ms, `editdist` 15 to 10 ms, a loop of one read and one write 177 to 82 ms. The results of 27 programs are the same. Programs without arrays gain nothing.
+3. **Loops that know the shape of a record,** and small functions in place of their calls. In progress, with `kmeans` as the measure.
+4. **Texts:** 1 to 3 bytes of a list in one word (see "Lists of bytes" in section 2). In progress. The solver takes 16 bytes for each byte today; the prototype takes 2.7.
+5. **The cliffs of `cliffs.ts`,** in instructions for each round (2026-12-25, with whole reads and writes of arrays):
    - A sum of two `Word`s of 36 bits or more: 17,737 and up, where 32 bits take 55.
    - A read and a write of one number in an array: 635. The memory access is a few of them.
    - A loop with 16 arguments or more: 222 and up, where 15 take 49. The same limit stops 15 values that stay alive over a call, and 15 fields of a record.
    - A match with 7 cases, 14 constructors, or a body of 10 operations: 1.6 to 2.3 times the size before it.
-4. **`rev` got slower:** 17% in bun and 29% in node against `main` before loops. `Rt.follow` of the collector, which lays the cells of a list side by side, takes 12% more instructions there. It helps `tree` and `deep` little or not at all.
-5. **A new profile of the compiler** after these, then flat tables for what is still slow. Arrays of plain numbers are ready for that.
+6. **`rev` got slower:** 17% in bun and 29% in node against `main` before loops. `Rt.follow` of the collector, which lays the cells of a list side by side, takes 12% more instructions there. It helps `tree` and `deep` little or not at all.
+7. **A new profile of the compiler** after these, then flat tables for what is still slow. Arrays of plain numbers are ready for that.
 
 **Arrays with pointers in them stay trees.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. A write in place would need a list of the arrays that were written. Plain numbers have no such problem.
 
