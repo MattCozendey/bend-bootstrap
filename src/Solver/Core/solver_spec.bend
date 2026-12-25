@@ -51,11 +51,11 @@ def Accepted(+ds: List<&2, Bk.Def>) -> Data:
 type Def.At<-ds: List<&2, Bk.Def>, -j: Nat, -k: List<&2, Word(8n)>> is Data:
   Def.At{d: Bk.Def, get: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}, name: {L.Def.name(d) == k : List<&2, Word(8n)>}}
 
-# the core said the byte of the def, in a session that got the book ds
+# the core said the byte of the def, and not 1, in a session that got the book ds
 def Why.Ok(ds: List<&2, Bk.Def>, w: V.Why) -> Data:
   match w:
     case V.Why{+j, k, b}:
-      And<Def.At<ds, j, k>, Sl.Told<ds, j, b>>
+      And<Def.At<ds, j, k>, And<{Sd.Byte.is_eq(b, Sd.Byte.from_u32(49)) == False{} : Bool}, Sl.Told<ds, j, b>>>
 
 def Part.Marked(p: V.Part) -> Data:
   match p:
