@@ -12,6 +12,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ./join_ok.bend as Jo
 import ./join_spec.bend as J
+import ./join_turn.bend as Jt
 import ./run_flow.bend as Rf
 import ./spec.bend as Ss
 
