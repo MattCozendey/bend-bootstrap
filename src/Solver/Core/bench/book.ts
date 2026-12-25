@@ -1,0 +1,72 @@
+// A book as bytes for the hosts of the search: the place of each body, the session that has the book, and what the
+// core says of a book in which some bodies are others.
+
+// imports
+
+import { type Session, getSession, getTurn } from "../../../Session/host.ts";
+
+// types
+
+type Bytes = Uint8Array<ArrayBuffer>;
+
+// from and to: the bytes of the body
+export type Def = { readonly name: string; readonly from: number; readonly to: number };
+
+// constants
+
+const PIECE = 1 << 21;
+const NIL = 5;
+const BYTE = 6;
+const DEF = 13;
+// how many parts each tag from 0 to 32 pops
+const POPS = [0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 0, 5, 1, 1, 2, 3, 1, 2, 3, 2, 3, 3, 3, 1, 1, 1, 3, 0, 3, 0, 3];
+
+// functions
+
+export const getCommand = (letter: string, numbers: readonly number[]): Bytes => {
+  const command = new Uint8Array(1 + 4 * numbers.length);
+  command[0] = letter.charCodeAt(0);
+  numbers.forEach((n, i) => new DataView(command.buffer).setUint32(1 + 4 * i, n));
+  return command;
+};
+
+// the bytes in turns of whole tokens
+export const sendBook = (session: Session, book: Uint8Array): readonly Buffer[] =>
+  Array.from({ length: Math.ceil(book.length / PIECE) }, (_, i) =>
+    Buffer.from(getTurn(session, Buffer.concat([Buffer.from("B"), book.subarray(i * PIECE, (i + 1) * PIECE)]))));
+
+// the defs in the order of the book. The tokens are those of Bk.Book.read (src/Book/impl.bend)
+export const getDefs = (book: Uint8Array): readonly Def[] => {
+  // where the tokens of each part of the stack end, and its bytes when it is a name
+  const stack: { readonly end: number; readonly name?: readonly number[] }[] = [];
+  const defs: Def[] = [];
+  for (let i = 0; i < book.length; i += 2) {
+    const tag = book[i] ?? 0;
+    const size = stack.length - (POPS[tag] ?? 0);
+    // the parts of a def: the def before it, its name, its type, its body and its flag
+    if (tag === DEF) defs.push({ name: String.fromCharCode(...(stack[size + 1]?.name ?? [])), from: stack[size + 2]?.end ?? 0, to: stack[size + 3]?.end ?? 0 });
+    if (tag !== NIL) {
+      stack.length = size;
+      stack.push({ end: i + 2 });
+      continue;
+    }
+    const bytes: number[] = [];
+    while (book[i + 2] === BYTE) bytes.push(book[(i += 2) + 1] ?? 0);
+    stack.push({ end: i + 2, name: bytes.reverse() });
+  }
+  return defs.reverse();
+};
+
+// the letter of the core for each def that has another body, in the book with all of these bodies
+export const getJudged = (core: WebAssembly.Module, book: Uint8Array, defs: readonly Def[], bodies: ReadonlyMap<number, Uint8Array>): ReadonlyMap<number, string> => {
+  const places = [...bodies.keys()].sort((a, b) => b - a);
+  const starts = [0, ...places.map((place) => defs[place]?.to ?? 0)];
+  const session = getSession(core);
+  getTurn(session, getCommand("I", [22, 21, 18, 21]));
+  const read = sendBook(session, Buffer.concat([
+    ...places.flatMap((place, i) => [book.subarray(starts[i], defs[place]?.from), bodies.get(place) ?? new Uint8Array()]),
+    book.subarray(starts.at(-1)),
+  ])).at(-1);
+  if (read?.[0] !== "O".charCodeAt(0)) throw Error(`the bytes are bad after ${read?.readUInt32BE(1) ?? 0} defs`);
+  return new Map(places.map((place) => [place, Buffer.from(getTurn(session, getCommand("C", [place, 1]))).toString("latin1", 12)]));
+};
