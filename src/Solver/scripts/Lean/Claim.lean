@@ -16,8 +16,8 @@ namespace Sound
 
 variable {B : Book}
 
--- Law.Run(m)
-def lawT (m : String) : Term := App Q1 (Ref "Law.Run") (Ref m)
+-- Law.Run(m), as `bend -o` writes it: Bend puts a λ around a def that is an argument
+def lawT (m : String) : Term := App Q1 (Ref "Law.Run") (Lam Q2 (App Q2 (Ref m) (Var 0)))
 
 -- the types of the claim, on data
 def goalsT (ds : List Def) (gs : List String) : Term := cl "Goals.Proven" [(Q2, Form.defs ds), (Q1, list (gs.map Form.name))]
@@ -48,16 +48,21 @@ theorem law_at [Code B] (hk : Book.get B l = some d) (hT : d.T = lawT m) : ∃ v
   rw [hT] at h0
   have cl : Book.Closed B := (Code.lv (B := B)).1
   have hg : Book.get B "Law.Run" = some «theoryVersion.Law.Run» := Code.has «theoryVersion.Law.Run» (by simp [theoryVersion])
-  have p : Pars B (lawT m) (inst (match «theoryVersion.Law.Run».v with | Lam _ f => f | t => t) (Ref m)) :=
+  have p : Pars B (lawT m) (inst (match «theoryVersion.Law.Run».v with | Lam _ f => f | t => t) (Lam Q2 (App Q2 (Ref m) (Var 0)))) :=
     .step (.app (.delta hg (cl _ _ hg)) par_refl) (.step (.beta par_refl par_refl) .refl)
   simp [«theoryVersion.Law.Run», Term.inst, Term.sub, Subst.one, Subst.up, Term.ren] at p
   have hb : Typed B [] (bytes i) listBytes := typed_bytes types_of cl
   have h1 := h0.at ⟨_, p, .refl⟩
   have h2 := Typed.app h1.typed hb
   have pb : Plain (bytes i) := plain_bytes
-  refine Has.val (p := App Q2 (Ref l) (bytes i)) ⟨fun s => ?_, live_app.2 ⟨h0.live, fun _ => pb.live⟩, ?_⟩
-  · simp only [Term.sub, pb.sub]
-  · simpa [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, claimT] using h2
+  let T : Term := App Q1 (App Q1 (Ref "Answer.Claim") (App Q1 (App Q1 (Ref "Tagged.book")
+    (App Q2 (Lam Q2 (App Q2 (Ref m) (Var 0))) (bytes i))) (Ref "U32.lit49"))) (App Q1 (App Q1 (Ref "Tagged.book") (bytes i)) (Ref "U32.lit81"))
+  have h3 : _root_.Has B (App Q2 (Ref l) (bytes i)) T := by
+    refine ⟨fun s => ?_, live_app.2 ⟨h0.live, fun _ => pb.live⟩, ?_⟩
+    · simp only [Term.sub, pb.sub]
+    · simpa [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, Ren.up, T] using h2
+  obtain ⟨v, hv⟩ := Has.val h3
+  exact ⟨v, hv.to (mk_eq.2 ⟨_, .step (.app (.app par_refl (.app (.app par_refl (.beta par_refl par_refl)) par_refl)) par_refl) .refl, .refl⟩)⟩
 
 reds! tagged ["Byte.is__eq", "Byte.from__u32", "Tagged.book.if"] := [("Con", cl "Tagged.book" [(Q1, ctor "Con" [Var 0, Var 1]), (Q1, Var 2)])]
 reds! tagged_if ["Book.read"] := [("True", cl "Tagged.book.if" [(Q1, ctor "True" []), (Q1, Var 0)])]

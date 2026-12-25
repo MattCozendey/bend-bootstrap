@@ -11,8 +11,8 @@ import Solver.scripts.Lean.Places
 -- B asks for three things under the names of main.bend's book: the solver's defs, as S has them; the theory's
 -- and the reader's defs, that the law's type uses; and a proof of that law about the solver's main.
 --
--- The solver is src/Solver/main.bend, whose book S names each file from src/Solver, and main.bend's book names
--- it from src. Its file has one def, main, so that each other name with no file is Base's.
+-- The solver is src/Solver/Core/main.bend, whose book S names each file from src/Solver/Core, and main.bend's
+-- book names it from src. Its file has one def, main, so that each other name with no file is Base's.
 
 open Quan Term
 
@@ -50,15 +50,19 @@ def cut (p s : String) : Option String :=
 def hasFile (s : String) : Bool := (s.splitOn "_3a_").length > 1
 
 -- the name in main.bend's book of a name of the solver's book, and back
-def solverMain : String := "Solver_2f_main_3a_main"
+def solverMain : String := "Solver_2f_Core_2f_main_3a_main"
 def fromSolver (s : String) : String :=
-  if s == "main" then solverMain else match cut "_2e_._2f_" s with
+  if s == "main" then solverMain else match cut "_2e_._2f_.._2f_" s with
     | some t => t
-    | none => if hasFile s then "Solver_2f_" ++ s else s
+    | none => match cut "_2e_._2f_" s with
+      | some t => "Solver_2f_" ++ t
+      | none => if hasFile s then "Solver_2f_Core_2f_" ++ s else s
 def toSolver (s : String) : String :=
-  if s == solverMain then "main" else match cut "Solver_2f_" s with
+  if s == solverMain then "main" else match cut "Solver_2f_Core_2f_" s with
     | some t => t
-    | none => if hasFile s then "_2e_._2f_" ++ s else s
+    | none => match cut "Solver_2f_" s with
+      | some t => "_2e_._2f_" ++ t
+      | none => if hasFile s then "_2e_._2f_.._2f_" ++ s else s
 
 -- the same for a name of theoryVersion or of the reader
 def fromTheory (s : String) : String :=
@@ -87,9 +91,9 @@ def lacks (B : Book) (ds : List Def) : List String :=
     | some c => !same d c
     | none => true).map (·.k)
 
--- the law, by name and type: the proof that src/main.bend must import, of Law.Run(main)
-def lawName : String := "Solver_2f_proof_3a_run__is__right"
-def lawType : Term := App Q1 (Ref (theorySwap "Law.Run")) (Ref solverMain)
+-- the law, by name and type: the proof in src/Solver/Core/proofs/main.bend, of Law.Run(main)
+def lawName : String := "Solver_2f_Core_2f_proofs_2f_main_3a_run__is__right"
+def lawType : Term := App Q1 (Ref (theorySwap "Law.Run")) (Lam Q2 (App Q2 (Ref solverMain) (Var 0)))
 
 def missing (B S : Book) : List String :=
   let names := namesOf S
