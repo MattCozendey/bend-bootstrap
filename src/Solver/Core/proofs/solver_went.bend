@@ -15,6 +15,7 @@ import ../search.bend as F
 import ../solver_spec.bend as Sp
 import ./solver_core.bend as Co
 import ./solver_look.bend as Lk
+import ./solver_turns.bend as Tu
 import ./solver_page.bend as P
 import ./solver_say.bend as Y
 import ./solver_rows.bend as Rw
@@ -51,7 +52,7 @@ def turn_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +asks: Asks(
   Unit{}
 
 def give_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +ks: List<&2, List<&2, Word(8n)>>, +ps: Proposals()) -> Rw.Went<i, c, fuel, T.Compiled.give(c, ks, ps), fuel>:
-  Unit{}
+  Tu.give_ok(i, c, r, fuel, ks, ps)
 
 # a look that is kept says what a new one says
 def look_ok(+i: S.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +m: Nat, +qs: List<&2, S.Question>) -> Rw.Went<i, c, fuel, V.Compiled.glance(c, m, qs), fuel>:
