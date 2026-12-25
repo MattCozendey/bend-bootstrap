@@ -60,6 +60,8 @@ One step for a whole read or write (Array.get.at, Array.set.at and Array.size, c
 arr_write           the fast case of a write: one more version of the block, and hp 8 words on
 ../../Select/proofs tree_spec (what the three functions do), tree_view and tree_look (a value as a tree), tree_at, tree_put,
                     tree_down, tree_call and tree_up (the walks), sim_tree (the step of each instruction)
+                    tree_job (what tree.down gets and gives), tree_set and tree_call (its call of array.set), tree_walk (its
+                    law), tree_hop (hp 8 words on), tree_kit tree_run tree_num tree_flow tree_size (small facts)
 
 - The cost of the test for an array function is paid by the bytes of the constructor's name in the laws weight of Flat.
 - The two halves of an array stay in locals, and not in a cell: a cell would break the law of 64 bytes for each node.
