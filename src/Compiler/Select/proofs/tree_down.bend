@@ -445,3 +445,94 @@ def node(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +a: Fl
   +h = Jb.J.h(j)
   Tu.half(r => Jb.Want(x, j, r), x, Jb.J.q(j), n, Jb.ok.fn(x, j, ok), Lo(t), At(j, t, z), h, Rt.Tree.push(Lo(t), ex, ey), Tk.loc(h, 1n, At(j, t, z), Tn.Wn(n), at0.n(t, j, z)), at1.m(t, j, z), at1.n(t, j, z),
     node.in(Fl.Half.is(n, Nt.Nat.half(n)), e, x, fine, j, ok, a, c, good, ev, {==}, t, z, ex, ey, one, two, ee, ih))
+
+# The halves of a cell, and of a flat array
+# -----------------------------------------
+
+def cell.halves(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +a: Fl.Val, +c: Fl.Val, +ev: {Jb.J.v(j) == W.Node(a, c) : Fl.Val}, +deep: Tv.Deep(Jb.J.w(j)), b: Bool, +more: List<&2, Nt.Wd>, +k: Ss.Here, +live: Ss.Here.live(x, k), +after: Ss.Here.after(2n, Jb.J.h(j), k)) -> Tk.Part(k, Pick.exp(b, Nt.Exp.load{Rt.L(0n), 0n}, Nt.Exp.load{Rt.L(0n), 1n}), Con{Jb.J.w(j), more}, Tk.Side(b, a, c)):
+  match b:
+    case True{}:
+      Tk.node.part(True{}, x, fine, k, live, a, c, Jb.J.w(j), deep, (%ev : Ss.Here.holds(k, Re.Tree.of(_), Jb.J.w(j)); Sh.keep(2n, Jb.J.h(j), k, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), Jb.ok.v(x, j, ok))), Rt.L(0n), Con{Jb.J.w(j), more}, Tk.loc(k, 0n, Con{Jb.J.w(j), more}, Jb.J.w(j), {==}))
+    case False{}:
+      Tk.node.part(False{}, x, fine, k, live, a, c, Jb.J.w(j), deep, (%ev : Ss.Here.holds(k, Re.Tree.of(_), Jb.J.w(j)); Sh.keep(2n, Jb.J.h(j), k, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), Jb.ok.v(x, j, ok))), Rt.L(0n), Con{Jb.J.w(j), more}, Tk.loc(k, 0n, Con{Jb.J.w(j), more}, Jb.J.w(j), {==}))
+
+def flat.exp(b: Bool, k: Ss.Here, +p: Nat, +s: Nat, +n: Nat, +more: List<&2, Nt.Wd>, +y: Nt.Wd, g: Tk.Exp.is(k, Sl.Exp.half(0n, b), Con{Nt.Wd.arr{p, s, n}, more}, y)) -> Tk.Exp.is(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Nt.Wd.arr{p, s, n}, more}, y):
+  match b k:
+    case True{} Ss.Here{_, _, _, _, _}:
+      g
+    case False{} Ss.Here{_, _, _, _, _}:
+      g
+
+def flat.part(+b: Bool, +k: Ss.Here, +p: Nat, +s: Nat, +n: Nat, +more: List<&2, Nt.Wd>, +v: Fl.Val, part: Tk.Part(k, Sl.Exp.half(0n, b), Con{Nt.Wd.arr{p, s, n}, more}, v)) -> Tk.Part(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Nt.Wd.arr{p, s, n}, more}, v):
+  (+y, (g, holds)) = part
+  (y, (flat.exp(b, k, p, s, n, more, y, g), holds))
+
+def flat.halves(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +a: Fl.Val, +c: Fl.Val, +ev: {Jb.J.v(j) == W.Node(a, c) : Fl.Val}, +p: Nat, +s: Nat, +n: Nat, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, n} : Nt.Wd}, +b: Bool, +more: List<&2, Nt.Wd>, +k: Ss.Here, +live: Ss.Here.live(x, k), +after: Ss.Here.after(2n, Jb.J.h(j), k)) -> Tk.Part(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{Jb.J.w(j), more}, Tk.Side(b, a, c)):
+  +w1 = {Nt.Wd.arr{p, s, n} : Nt.Wd}
+  %Equal.sym(Nt.Wd, Jb.J.w(j), w1, ew) : Tk.Part(k, Pick.exp(b, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))), Con{_, more}, Tk.Side(b, a, c))
+  flat.part(b, k, p, s, n, more, Tk.Side(b, a, c), Tk.node.half(b, x, fine, k, live, a, c, w1, (%ew : Ss.Here.holds(k, Re.Tree.of(W.Node(a, c)), _); %ev : Ss.Here.holds(k, Re.Tree.of(_), Jb.J.w(j)); Sh.keep(2n, Jb.J.h(j), k, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), Jb.ok.v(x, j, ok))), 0n, Con{w1, more}, {==}))
+
+# A flat array that splits
+# ------------------------
+
+def pos.one(e: Nat, +n: Nat, +f: {N.fits(e, n) == True{} : Bool}, +en: {n == 1n : Nat}) -> Gc.Le(1n, e):
+  match e:
+    case 0n:
+      K.ff(Gc.Le(1n, 0n), (%Equal.sym(Nat, 1n, 0n, (%en : {_ == 0n : Nat}; Tu.fits.zero(n, f))) : {Nat.is_eq(_, 0n) == True{} : Bool}; {==}))
+    case 1n+(+p):
+      pos.of(1n+p, p, {==})
+
+def twice.one(m: Nat) -> {Nat.is_eq(Nat.double(m), 1n) == False{} : Bool}:
+  match m:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      {==}
+
+def leaf.at(t: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +z: Nt.Wd, +pos: Gc.Le(1n, Jb.J.e(j)), +e: {Jb.J.write(j) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}) -> Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Rt.Tree.leaf(Lo(t)), At(j, t, z), Jb.J.h(j))):
+  match t:
+    case True{}:
+      leaf(x, fine, j, ok, 5n, Jb.Args(j), {==}, _ => {==}, _ => {==}, pos, e)
+    case False{}:
+      leaf(x, fine, j, ok, 6n, Nt.Wds.snoc(Jb.Args(j), z), {==}, _ => {==}, _ => {==}, pos, e)
+
+def Split.code(+l: Nat) -> Nt.Ins:
+  Rt.Tree.half(Rt.L(1n), l, Rt.Tree.push(l, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n))))
+
+def split.put(t: W.Tr, +ist: Ss.T(W.Tr.is(0n, t)), +i: Nat, +y: Fl.Val, +lt: Tn.Lt(i, 1n)) -> {Fl.Val.write(W.Tr.val(t), 1n, i, y) == Some{W.Leaf(y)} : Maybe<&2, Fl.Val>}:
+  match t:
+    case W.Tr.leaf{+e}:
+      Lk.put.leaf.hit(e, i, y, lt)
+    case W.Tr.node{+a, +b}:
+      K.ff({Fl.Val.write(W.Tr.val(W.Tr.node{a, b}), 1n, i, y) == Some{W.Leaf(y)} : Maybe<&2, Fl.Val>}, ist)
+
+def split.good(+v: Fl.Val, +w: Fl.Val, f: Tk.Fine(v), +e: {v == w : Fl.Val}) -> Ss.T(Re.Val.is_good(w, Re.Place.value{})):
+  (_, good) = f
+  %e : Ss.T(Re.Val.is_good(_, Re.Place.value{}))
+  good
+
+def split.write(+j: Jb.Job, +t: W.Tr, +ist: Ss.T(W.Tr.is(0n, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +en: {Jb.J.n(j) == 1n : Nat}, +lt: Tn.Lt(Jb.J.i(j), 1n)) -> {Jb.J.write(j) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}:
+  %Equal.sym(Fl.Val, Jb.J.v(j), W.Tr.val(t), ea) : {Fl.Val.write(_, Jb.J.n(j), Jb.J.i(j), Jb.J.y(j)) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}
+  %Equal.sym(Nat, Jb.J.n(j), 1n, en) : {Fl.Val.write(W.Tr.val(t), _, Jb.J.i(j), Jb.J.y(j)) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>}
+  split.put(t, ist, Jb.J.i(j), Jb.J.y(j), lt)
+
+def split(k: Nat, t: W.Tr, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ist: Ss.T(W.Tr.is(k, t)), +ea: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +p: Nat, +s: Nat, +n: Nat, +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, n} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +c: Bool, +z: Nt.Wd, +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: Below(e, x)) ->
+  Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Rt.Tree.split(Lo(c)), At(j, c, z), Jb.J.h(j))):
+  match k t:
+    case 0n _:
+      +l = Lo(c)
+      +ls = At(j, c, z)
+      +h = Jb.J.h(j)
+      Tk.two(r => Jb.Want(x, j, r), x, Jb.J.q(j), True{}, Ta.Eq.test(), Rt.L(1n), Rt.One(), Rt.Tree.leaf(l), Split.code(l), ls, h, Tn.Wn(Jb.J.n(j)), Tn.Wn(1n), Tk.loc(h, 1n, ls, Tn.Wn(Jb.J.n(j)), at0.n(c, j, z)), Tk.imm(h, Tn.Wn(1n), ls), Ta.eq.is(Jb.J.n(j), 1n, Jb.ok.fn(x, j, ok), {==}, True{}, (%Equal.sym(Nat, Jb.J.n(j), 1n, en) : {Nat.is_eq(_, 1n) == True{} : Bool}; {==})),
+        leaf.at(c, x, fine, j, ok, z, pos.one(Jb.J.e(j), Jb.J.n(j), Jb.ok.fe(x, j, ok), en), split.write(j, t, ist, ea, en, lt)))
+    case 1n+(+k1) W.Tr.leaf{_}:
+      K.ff(Jb.Want(x, j, Tk.Run(x, Jb.J.q(j), Rt.Tree.split(Lo(c)), At(j, c, z), Jb.J.h(j))), ist)
+    case 1n+(+k1) W.Tr.node{+a, +b}:
+      +l = Lo(c)
+      +ls = At(j, c, z)
+      +h = Jb.J.h(j)
+      +good = {split.good(Jb.J.v(j), W.Tr.val(W.Tr.node{a, b}), Jb.ok.fv(x, j, ok), ea) : Ss.T(Re.Val.is_good(W.Node(W.Tr.val(a), W.Tr.val(b)), Re.Place.value{}))}
+      Tk.two(r => Jb.Want(x, j, r), x, Jb.J.q(j), False{}, Ta.Eq.test(), Rt.L(1n), Rt.One(), Rt.Tree.leaf(l), Split.code(l), ls, h, Tn.Wn(Jb.J.n(j)), Tn.Wn(1n), Tk.loc(h, 1n, ls, Tn.Wn(Jb.J.n(j)), at0.n(c, j, z)), Tk.imm(h, Tn.Wn(1n), ls), Ta.eq.is(Jb.J.n(j), 1n, Jb.ok.fn(x, j, ok), {==}, False{}, (%Equal.sym(Nat, Jb.J.n(j), W.Size(1n+k1), en) : {Nat.is_eq(_, 1n) == False{} : Bool}; twice.one(W.Size(k1)))),
+        node(x, fine, j, ok, W.Tr.val(a), W.Tr.val(b), good, ea, c, z, Rt.Op1(Nt.Op.left{}, Rt.L(0n)), Rt.Op1(Nt.Op.right{}, Rt.L(0n)),
+          d => more => k2 => live => after => flat.halves(x, fine, j, ok, W.Tr.val(a), W.Tr.val(b), ea, p, s, n, ew, d, more, k2, live, after),
+          d => more => k2 => live => after => flat.halves(x, fine, j, ok, W.Tr.val(a), W.Tr.val(b), ea, p, s, n, ew, d, more, k2, live, after), e, ee, ih))
