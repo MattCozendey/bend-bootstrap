@@ -3,27 +3,30 @@
 //
 //   bun run.ts <core.wasm> <book.bendtt> [parts, 1]
 //
-// A part is a worker with a store of its own, which reads the whole book and checks each parts-th
-// block of the defs. src/Solver/Store/bench/trial.ts says how to make the module, here from core.bend.
+// A part is a worker with a store of its own, which takes the next block of defs until none is left. The
+// book is read once: each worker starts from a snapshot of that session. src/Solver/Store/bench/trial.ts says how to make the module, here from core.bend.
 // The env: SHOW=n how many defs that do not hold to name, 25; ONLY=name one def.
 
 // imports
 
 import { readFileSync } from "node:fs";
-import { getSession, getTurn } from "../../../Session/host.ts";
+import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
+import { type Session, getSession, getSnapshot, getTurn } from "../../../Session/host.ts";
 
 // types
 
 type Bytes = Uint8Array<ArrayBuffer>;
 
-type Task = { readonly wasm: string; readonly book: string; readonly part: number; readonly parts: number; readonly only?: string };
+// some defs from the place from on
+type Block = readonly [from: number, count: number];
 
-// bad: the defs that do not hold, with their bytes. ms: the times of the parse and of the check
+// next: which block is next, for all workers
+type Task = { readonly wasm: string; readonly snapshot: SharedArrayBuffer; readonly next: SharedArrayBuffer; readonly blocks: readonly Block[] };
+
+// marks: the place of each def, and its byte. start and check: the times of the start and of the check, in ms
 type Result = {
-  readonly defs: number;
-  readonly found: number;
-  readonly bad: readonly (readonly [string, string])[];
-  readonly parse: number;
+  readonly marks: readonly (readonly [number, string])[];
+  readonly start: number;
   readonly check: number;
   readonly steps: number;
   readonly most: number;
@@ -35,7 +38,7 @@ type Result = {
 // the bytes of a turn: each one takes 16 bytes of the module's memory
 const PIECE = 1 << 22;
 // how many defs a command checks
-const BLOCK = 64;
+const BLOCK = 16;
 const NEWLINE = 10;
 const SPACE = 32;
 const MIB = 2 ** 20;
@@ -67,70 +70,75 @@ const getPieces = (text: Uint8Array): readonly Uint8Array[] =>
 const getNames = (text: Buffer): readonly string[] =>
   Array.from(text.toString("latin1").matchAll(/^(?:opaque )?([\w.]+) : /gm), ([, name]) => name ?? "");
 
-const getResult = ({ wasm, book, part, parts, only }: Task): Result => {
-  const text = readFileSync(book);
-  const session = getSession(new WebAssembly.Module(readFileSync(wasm)));
+// the session that has the book, and how many defs that has
+const getRead = (module: WebAssembly.Module, text: Uint8Array): readonly [Session, number] => {
+  const session = getSession(module);
   // 2^22 terms and 2^18 names are enough for the book of main.bend
-  const large = text.length > PIECE * 4;
-  const start = performance.now();
-  getTurn(session, getCommand("I", large ? [22, 21, 18] : [21, 19, 17]));
-  const replies = getPieces(text).map((piece) => Buffer.from(getTurn(session, Buffer.concat([Buffer.from("T"), piece]))));
-  const defs = replies.at(-1)?.readUInt32BE(1) ?? 0;
-  if (replies.at(-1)?.[0] !== "O".charCodeAt(0)) throw Error(`the text is bad after ${defs} defs`);
-  const parsed = performance.now();
-  const names = getNames(text);
-  const blocks = (
-    only === undefined
-      ? Array.from({ length: Math.ceil(defs / BLOCK) }, (_, i) => [i * BLOCK, Math.min(BLOCK, defs - i * BLOCK)] as const).filter((_, i) => i % parts === part)
-      : [[names.indexOf(only), 1] as const]
-  ).map(([from, count]) => {
-    const reply = Buffer.from(getTurn(session, getCommand("C", [from, count])));
-    return { from, steps: reply.readUInt32BE(0), most: reply.readUInt32BE(4), marks: reply.subarray(8).toString("latin1") };
-  });
-  const end = performance.now();
-  const marks = blocks.flatMap(({ from, marks }) => Array.from(marks, (mark, i) => [names[from + i] ?? "", mark] as const));
-  const bad = marks.filter(([, mark]) => mark !== "1");
+  getTurn(session, getCommand("I", text.length > PIECE * 4 ? [22, 21, 18] : [21, 19, 17]));
+  const reply = getPieces(text)
+    .map((piece) => Buffer.from(getTurn(session, Buffer.concat([Buffer.from("T"), piece]))))
+    .at(-1);
+  if (reply?.[0] !== "O".charCodeAt(0)) throw Error(`the text is bad after ${reply?.readUInt32BE(1) ?? 0} defs`);
+  return [session, reply.readUInt32BE(1)];
+};
+
+// takes blocks until none is left
+const getResult = (session: Session, blocks: readonly Block[], next: Int32Array, start: number): Result => {
+  const before = performance.now();
+  const replies: { readonly from: number; readonly reply: Buffer }[] = [];
+  for (let block = blocks[Atomics.add(next, 0, 1)]; block !== undefined; block = blocks[Atomics.add(next, 0, 1)])
+    replies.push({ from: block[0], reply: Buffer.from(getTurn(session, getCommand("C", block))) });
   return {
-    defs,
-    found: marks.length - bad.length,
-    bad,
-    parse: parsed - start,
-    check: end - parsed,
-    steps: blocks.reduce((sum, { steps }) => sum + steps, 0),
-    most: Math.max(...blocks.map(({ most }) => most)),
+    marks: replies.flatMap(({ from, reply }) => Array.from(reply.subarray(8).toString("latin1"), (mark, i) => [from + i, mark] as const)),
+    start,
+    check: performance.now() - before,
+    steps: replies.reduce((sum, { reply }) => sum + reply.readUInt32BE(0), 0),
+    most: replies.reduce((most, { reply }) => Math.max(most, reply.readUInt32BE(4)), 0),
     mib: (session.memory.buffer.byteLength + session.flat.buffer.byteLength) / MIB,
   };
 };
 
+const getShared = (session: Session): SharedArrayBuffer => {
+  const snapshot = getSnapshot(session);
+  const shared = new SharedArrayBuffer(snapshot.length);
+  new Uint8Array(shared).set(snapshot);
+  return shared;
+};
+
+const getWorked = (task: Task): Promise<Result> =>
+  new Promise((resolve, reject) => {
+    const worker = new Worker(import.meta.path, { workerData: task });
+    worker.once("message", resolve);
+    worker.once("error", reject);
+  });
+
 // side effects
 
-if (Bun.isMainThread) {
+if (isMainThread) {
   const [wasm, book, parts = "1"] = process.argv.slice(2);
   if (wasm === undefined || book === undefined) throw Error("bun run.ts <core.wasm> <book.bendtt> [parts]");
   const start = performance.now();
-  const only = process.env["ONLY"];
-  const tasks = Array.from({ length: Number(parts) }, (_, part): Task => ({ wasm, book, part, parts: Number(parts), ...(only === undefined ? {} : { only }) }));
-  const results = await Promise.all(
-    tasks.map((task) => tasks.length === 1
-      ? getResult(task)
-      : new Promise<Result>((resolve, reject) => {
-          const worker = new Worker(import.meta.path);
-          worker.onmessage = ({ data }: MessageEvent<Result>) => {
-            worker.terminate();
-            resolve(data);
-          };
-          worker.onerror = ({ message }) => reject(Error(message));
-          worker.postMessage(task);
-        })),
-  );
-  const bad = results.flatMap((result) => result.bad);
-  const found = results.reduce((sum, result) => sum + result.found, 0);
-  console.log(`${results[0]?.defs ?? 0} defs: found ${found}, bad ${bad.length}, ${(performance.now() - start).toFixed(0)} ms in all`);
-  results.forEach(({ parse, check, steps, most, mib }) =>
-    console.log(`parse ${parse.toFixed(0)} ms, check ${check.toFixed(0)} ms, ${steps} steps, most ${most} terms, ${mib.toFixed(0)} MiB`));
-  bad.slice(0, Number(process.env["SHOW"] ?? 25)).forEach(([name, mark]) => console.log("BAD", name, mark));
+  const text = readFileSync(book);
+  const [session, defs] = getRead(new WebAssembly.Module(readFileSync(wasm)), text);
+  const read = performance.now() - start;
+  const names = getNames(text);
+  const { ONLY: only, SHOW: show = "25" } = process.env;
+  const blocks: readonly Block[] = only === undefined
+    ? Array.from({ length: Math.ceil(defs / BLOCK) }, (_, i) => [i * BLOCK, Math.min(BLOCK, defs - i * BLOCK)] as const)
+    : [[names.indexOf(only), 1]];
+  const next = new SharedArrayBuffer(4);
+  const results = parts === "1"
+    ? [getResult(session, blocks, new Int32Array(next), 0)]
+    : await Promise.all(((snapshot) => Array.from({ length: Number(parts) }, () => getWorked({ wasm, snapshot, next, blocks })))(getShared(session)));
+  const marks = results.flatMap((result) => result.marks);
+  const bad = marks.filter(([, mark]) => mark !== "1");
+  console.log(`${defs} defs: found ${marks.length - bad.length}, bad ${bad.length}, ${(performance.now() - start).toFixed(0)} ms in all, parse ${read.toFixed(0)} ms`);
+  results.forEach(({ start, check, steps, most, mib }) =>
+    console.log(`start ${start.toFixed(0)} ms, check ${check.toFixed(0)} ms, ${steps} steps, most ${most} terms, ${mib.toFixed(0)} MiB`));
+  bad.slice(0, Number(show)).forEach(([place, mark]) => console.log("BAD", names[place], mark));
 } else {
-  self.onmessage = ({ data }: MessageEvent<Task>) => {
-    self.postMessage(getResult(data));
-  };
+  const { wasm, snapshot, next, blocks }: Task = workerData;
+  const start = performance.now();
+  const session = getSession(new WebAssembly.Module(readFileSync(wasm)), new Uint8Array(snapshot));
+  parentPort?.postMessage(getResult(session, blocks, new Int32Array(next), performance.now() - start));
 }
