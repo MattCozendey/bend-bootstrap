@@ -16,7 +16,7 @@ def theoryPlaces : List (String × List String) :=
     "Book.read.ref", "Book.read.rwt", "Book.read.sig", "Book.read.step", "Book.read.succ",
     "Book.read.token", "Book.read.token16", "Book.read.token24", "Book.read.token32", "Book.read.token8",
     "Book.read.tup", "Book.read.typ", "Book.read.var", "Def", "Def.arms", "Item", "Item.arms", "Item.bool",
-    "Item.defs", "Item.name", "Item.names", "Item.nat", "Item.quan", "Item.term", "Quan", "Quan.Q0",
+    "Item.def", "Item.defs", "Item.name", "Item.names", "Item.nat", "Item.quan", "Item.term", "Quan", "Quan.Q0",
     "Quan.Q1", "Quan.Q2", "Quan.arms", "Term", "Term.All", "Term.Ann", "Term.App", "Term.Efq", "Term.Enu",
     "Term.Eql", "Term.Lab", "Term.Lam", "Term.Let", "Term.Mat", "Term.Min", "Term.Prj", "Term.Ref",
     "Term.Rfl", "Term.Rwt", "Term.Sig", "Term.Tup", "Term.Typ", "Term.Var", "Term.arms"]),

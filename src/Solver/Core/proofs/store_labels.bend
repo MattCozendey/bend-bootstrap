@@ -189,7 +189,7 @@ type Listed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -ks: List<&2, Mg.
 
 def labs_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>, -i: U32, -ks: List<&2, Mg.Name>, p: Mg.Labs<St.Ctx.N(c), w, i, ks>) -> Mg.Labs<St.Ctx.N(c), w2, i, ks>:
   match a:
-    case St.Later{+x, dd, em, eo}:
+    case St.Later{+x, dd, em, eo, ed}:
       Mg.Labs.up(St.Ctx.N(c), w, w2, x, i, ks, p)
 
 # the list of the live names N
@@ -206,9 +206,9 @@ def labeled(
   a: Rw.Raw<c, w, m, r, B.Mask.of(0, 0, 24), 24, 0, k, x, 0>
 ) -> Listed<c, w, m, r, Con{Mg.Names.get(St.Ctx.N(c), k), ks}>:
   match n a:
-    case _ Rw.Raw{w2, m2, t, e, ok, la, ol, Rw.Gave.dead{+et, el}}:
+    case _ Rw.Raw{w2, m2, t, e, ok, la, ol, Rw.Gave.dead{+et, el}, _}:
       Listed{w2, m2, S.RFL(), Nil{}, (%et : {r == (St.st(m2), _) : S.St & U32}; e), ok, la, Mg.Labs.none{{==}, {==}}, {==}, (%et : St.Older(c, _); ol), St.May.dead{el}}
-    case Cons{+js, +ej} Rw.Raw{w2, +m2, +t, e, +ok, +la, ol, Rw.Gave.yes{nz, +in, km, lm, nw}}:
+    case Cons{+js, +ej} Rw.Raw{w2, +m2, +t, e, +ok, +la, ol, Rw.Gave.yes{nz, +in, km, lm, nw}, _}:
       Listed{w2, m2, t, js, e, ok, la,
         Mg.Labs.more{B.Mask.of(0, 0, 24), k, x, 0, ks, in, {==}, hk, row_nz(c, w2, m2, ok, S.Ref.at(t), B.Mask.of(0, 0, 24), k, x, 0, in), labs_later(c, w, m, w2, m2, la, S.Ref.at(x), ks, px), ej},
         Si.zero_closed(t, lm), ol, St.May.yes{ej}}
