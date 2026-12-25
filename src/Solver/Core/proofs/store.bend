@@ -110,19 +110,7 @@ def may_later(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -P: Data, a: St.La
 
 # how many binders are around the second part
 def Dep(k: Nat) -> Nat:
-  match k:
-    case 6n:
-      1n
-    case 7n:
-      2n
-    case 9n:
-      1n
-    case 17n:
-      1n
-    case 18n:
-      1n
-    case _:
-      0n
+  Mg.Dep(k)
 
 # a term that a step made, or {==}: so its indexes and its free variables are those of X, or none
 type Made<-T: Bk.Term, -X: Bk.Term> is Data:
