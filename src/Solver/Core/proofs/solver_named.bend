@@ -1,5 +1,6 @@
 import Base
 import ../../../Shared/shared.bend as Sd
+import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
@@ -29,3 +30,18 @@ def named(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> {Y.Marks.
       Ck.marks_empty(k)
     case Con{+j, +rest}:
       name_put(Sd.Name.is_eq(j, k), j, k, Y.Marks.has(j, V.Names.of(rest)), V.Names.of(rest), Th.Names.has(rest, k), named(rest, k), {==})
+
+# The index of a book has the book
+# --------------------------------
+
+def put_ds(x: Y.Index, -k: List<&2, Word(8n)>, -js: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>) -> {Y.Index.ds(Y.Index.put(k, js, ds, x)) == ds : List<&2, Bk.Def>}:
+  match x:
+    case Y.Index{_, _, _}:
+      {==}
+
+def index_ds(ds: List<&2, Bk.Def>) -> {Y.Index.ds(Y.Index.of(ds)) == ds : List<&2, Bk.Def>}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
+      put_ds(Y.Index.of(rest), n, Y.Seen.ks(Y.Term.seen(T, Y.Term.seen(v, Y.Seen{Nil{}, Nm.Trie.empty{}}))), Con{Bk.Def{n, T, v, o}, rest})
