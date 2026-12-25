@@ -224,7 +224,7 @@ def best_back(-i: S.Instance, -ks: Names(), b: V.Best, -rest: Hints(), +k: List<
   match b o l:
     case V.Best{_, None{}} _ l:
       l
-    case V.Best{_, Some{h}} Sp.Partial.Of{_, _, +all, +new, _, _, +eh, _} Inl{e}:
+    case V.Best{_, Some{h}} Sp.Partial.Of{_, _, +all, +new, _, _, _, _, _, +eh, _, _} Inl{e}:
       K.ff(Fuel(k, n, rest), (%e : Is(Hint.other(_)); %Equal.sym(Sl.Hint, h, T.Partial.of(i, all, new), eh) : Is(Hint.other(_)); partial_other(i, all, new)))
     case V.Best{_, Some{h}} _ Inr{l}:
       l
