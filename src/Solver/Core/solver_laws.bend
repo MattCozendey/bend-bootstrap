@@ -623,6 +623,24 @@ def Accepts(+n: U32, +ds: List<&2, Bk.Def>, m: Nat) -> Data:
     case 1n++p:
       Sigma<&2, &2, {Letter(n, ds, p) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, _ => Accepts(n, ds, p)>
 
+# the core comes to no limit of its own at the first m defs
+def Decides(+n: U32, +ds: List<&2, Bk.Def>, m: Nat) -> Type:
+  match m:
+    case 0n:
+      Unit
+    case 1n++p:
+      Sigma<
+        Sigma<
+          Word(8n),
+          b => Sigma<
+            {Letter(n, ds, p) == Some{b} : Maybe<&2, Word(8n)>},
+            _ => {Letter.gives_up(Sd.Byte.to_u32(b)) == False{} : Bool}>>,
+        _ => Decides(n, ds, p)>
+
+# a size at which the core decides each def, or else the largest one
+def Size.Fits(+n: U32, +ds: List<&2, Bk.Def>) -> Type:
+  Either<Decides(n, ds, List.length(&2, Bk.Def, ds)), {n == 24 : U32}>
+
 def Names.apart(ks: List<&2, List<&2, Word(8n)>>, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match ks:
     case Nil{}:
@@ -675,12 +693,12 @@ def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List
         Hinted(s, rows, page, 0n, Hint.refused{Nil{}, k, b})>)
 
 # When the question rests on no hole, what the core says of all that it rests on comes out, with enough fuel, whatever
-# else the book has
+# else the book has. The solver chooses the size
 def Law.Checks(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
   @i: S.Instance -> @c: Contract.Solver.CompiledInstance(D.domain(), s) -> Contract.Solver.Represents(D.domain(), s, c, i) ->
-    @q: S.Question -> @ks: List<&2, List<&2, Word(8n)>> -> Part(i, q, ks) -> @n: U32 -> Sigma<
+    @q: S.Question -> @ks: List<&2, List<&2, Word(8n)>> -> Part(i, q, ks) -> Sigma<U32, n => Sigma<Size.Fits(n, D.Defs.keep(Old.Instance.book(i), ks)), _ => Sigma<
       Comes.found(s, c, q, n, D.Defs.keep(Old.Instance.book(i), ks)),
-      _ => Comes.refused(s, rows, c, q, n, D.Defs.keep(Old.Instance.book(i), ks))>
+      _ => Comes.refused(s, rows, c, q, n, D.Defs.keep(Old.Instance.book(i), ks))>>>
 
 def Hints.Of(
   s: Solver(),
