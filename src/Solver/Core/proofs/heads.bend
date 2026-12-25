@@ -23,25 +23,6 @@ import ./heads_live.bend as Hl
 # The core can not use the body of a head, so what it accepts holds for each body of the goal: `found` for
 # any change of bodies, `partial` for the holes of an instance in each world. No log of the reads is needed.
 
-# The book to ask about
-# ---------------------
-
-def Def.head(is_head: Bool, plain: Bool, +k: Hd.Name(), T: Bk.Term, v: Bk.Term, o: Bool) -> Bk.Def:
-  match is_head:
-    case True{}:
-      Bk.Def{k, T, Bk.Term.Ref{k}, True{}}
-    case False{}:
-      Bk.Def{k, T, v, Bool.and(Bool.not(plain), o)}
-
-# the defs of the names hs as heads. A head is opaque, so that the core does not unfold it. It unfolds opaque
-# defs when it checks one: plain takes the flags of the other defs away, for such a check
-def Defs.heads(ds: List<&2, Bk.Def>, +hs: List<&2, Hd.Name()>, +plain: Bool) -> List<&2, Bk.Def>:
-  match ds:
-    case Nil{}:
-      Nil{}
-    case Con{Bk.Def{+k, T, v, o}, rest}:
-      Con{Def.head(Th.Names.has(hs, k), plain, k, T, v, o), Defs.heads(rest, hs, plain)}
-
 # Any bodies
 # ----------
 
@@ -148,7 +129,7 @@ def body_out(open: List<&2, Hd.Name()>, world: List<&2, Bk.Term>, +k: Hd.Name(),
       body_out_if(Sd.Name.is_eq(n, k), Th.Names.has(names, k), x, D.World.body(names, xs, k, v), v, h, e => body_out(names, xs, k, v, e))
 
 def heads_def(b: Bool, -plain: Bool, +k: Hd.Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, +open: List<&2, Hd.Name()>, +world: List<&2, Bk.Term>, -r: List<&2, Bk.Def>, -r2: List<&2, Bk.Def>, eb: {Th.Names.has(open, k) == b : Bool}, ih: Hd.Heads(r, r2)) ->
-  Hd.Heads(Con{Def.head(b, plain, k, T, v, o), r}, Con{Bk.Def{k, T, D.World.body(open, world, k, v), o}, r2}):
+  Hd.Heads(Con{Sl.Def.headed(b, plain, k, T, v, o), r}, Con{Bk.Def{k, T, D.World.body(open, world, k, v), o}, r2}):
   match b:
     case True{}:
       ({==}, ({==}, (Hd.BodyOf.head{{==}}, ih)))
@@ -156,20 +137,20 @@ def heads_def(b: Bool, -plain: Bool, +k: Hd.Name(), +T: Bk.Term, +v: Bk.Term, -o
       ({==}, ({==}, (Hd.BodyOf.same{Equal.sym(Bk.Term, D.World.body(open, world, k, v), v, body_out(open, world, k, v, eb))}, ih)))
 
 # with the holes as heads, the book is that of each world
-def heads_fill(ds: List<&2, Bk.Def>, +open: List<&2, Hd.Name()>, +world: List<&2, Bk.Term>, -plain: Bool) -> Hd.Heads(Defs.heads(ds, open, plain), D.Defs.fill(ds, open, world)):
+def heads_fill(ds: List<&2, Bk.Def>, +open: List<&2, Hd.Name()>, +world: List<&2, Bk.Term>, -plain: Bool) -> Hd.Heads(Sl.Defs.headed(ds, open, plain), D.Defs.fill(ds, open, world)):
   match ds:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      heads_def(Th.Names.has(open, k), plain, k, T, v, o, open, world, Defs.heads(rest, open, plain), D.Defs.fill(rest, open, world), {==}, heads_fill(rest, open, world, plain))
+      heads_def(Th.Names.has(open, k), plain, k, T, v, o, open, world, Sl.Defs.headed(rest, open, plain), D.Defs.fill(rest, open, world), {==}, heads_fill(rest, open, world, plain))
 
 def Instance.heads(i: S.Instance, plain: Bool) -> List<&2, Bk.Def>:
   match i:
     case S.Instance{ds, open}:
-      Defs.heads(ds, open, plain)
+      Sl.Defs.headed(ds, open, plain)
 
 # one check of the def j with the holes as heads holds in each world, of any length and with any bodies
 def partial(i: S.Instance, +world: List<&2, Bk.Term>, +plain: Bool, +j: Nat, f: L.Found<Instance.heads(i, plain), j>) -> L.Good<D.Instance.fill(i, world), j>:
   match i:
     case S.Instance{+ds, +open}:
-      found(Defs.heads(ds, open, plain), D.Defs.fill(ds, open, world), heads_fill(ds, open, world, plain), j, f)
+      found(Sl.Defs.headed(ds, open, plain), D.Defs.fill(ds, open, world), heads_fill(ds, open, world, plain), j, f)
