@@ -88,8 +88,21 @@ One program that uses arrays heavily, a reader of real books for the store, got 
 1. **Win back the time that the sweep costs.** The memory of dead arrays is freed (PR #17), but opening a book takes 8% longer with 20,000 defs and 14 to 17% with 100,000. Ideas, not tried: sweep only when the words that copies left behind are worth it; learn from what the last sweep freed; never force a collection when growing is cheaper; find room faster. Measure the variants without proofs, and prove only the winner.
 2. **Fewer words for each element.** An element of r fields takes 3 + 2r words of 8 bytes, with its mark and the room for its versions. This is why the memory grew. Tried, not taken: room for half as many versions gave 96 MiB of arrays in place of 120, and took about 5% more time.
 3. **One step for a whole read or write.** Today it is a chain of calls (`Array.get`, its size, and the search for the place). They are about 17% of the time of the trial, so the gain is less than that.
-4. **Writes in place for one owner, and loops that know the shape of a record.** The prototype has both.
+4. **Writes in place for one owner, and loops that know the shape of a record.** The first prototype has both. **In progress (2026-12-25), before all other points:** the writes in place, by the stamp and the log of 1.2. A second prototype, with no proofs, has them. With it an array takes r words for each element, and 3 for the block, so most of points 1 and 2 comes with it.
 5. **Texts:** lists of bytes in cells of 7 bytes (1.2). The solver takes 16 bytes for each byte today.
+
+**The prototype of the stamp and the log** (2026-12-25), measured in the same minutes as the binary of that day, with 100,000 defs. The noise is about 10%:
+
+| | Binary | Prototype |
+| --- | --- | --- |
+| Open the book | 2.4 to 2.6 s | 2.3 to 2.4 s |
+| One edit, the median; it is the same with 20,000 defs | 0.03 ms | 0.03 ms |
+| Memory of arrays after the open and 10,000 edits | 352 MiB | 120 MiB |
+| Worst pause in 200,000 edits | 1.1 s | 1.1 s |
+| A turn that shares an array of 1024 elements, and writes both copies | 2.0 µs | 3.0 µs |
+
+- **The gain is memory, not time.** The pause is in both; it most likely comes from full collections of the main memory.
+- **A leak in the binary:** a session of small turns never sweeps its dead arrays, since only a turn that fills the nursery does. One array of 1024 elements took 384 MiB after 10 million turns. In the prototype the start of a turn sweeps too, and it stays at 16 MiB. This fix is part of the work.
 
 **How to measure a change of the compiler:**
 
@@ -161,10 +174,11 @@ array of rows. The layout of 1.1 cannot be fast without the rest. The parts, eac
 
 - **Lists of bytes in cells of seven bytes and a link:** a compile takes 23% less time and half the memory, in a prototype.
 - **Update in place what has one owner:** 4 to 5 times on updates of a table, in one test.
-- **Who says that a value has one owner, decided on 2026-12-23: a bit in the pointer,** set when the value is shared. A write to a shared array copies it first. It is right for each program, also for one that nobody has checked, and the laws of the compiler cover those. Types alone are not enough, for the same reason.
-- **Facts come on top later** (item 8): where the solver has proven one owner, the test goes away. The bit stays for all other code.
-- **The bad case of the bit:** a program that shares an array and writes to it, again and again, copies all of it each time. The trace is to show where.
-- **Arrays as flat memory:** done for plain numbers, without the bit; the bit is for the update in place. `editdist`, 540 times slower than C before, is not measured again.
+- **Who says that a value has one owner, decided on 2026-12-25: a stamp in the pointer, and a log.** This replaces the bit of 2026-12-23. Each write in place gives the array a new stamp, and puts the element that it replaces in the log. A pointer with an old stamp was shared: it gets its own version back from the log. It is right for each program, also for one that nobody has checked, and the laws of the compiler cover those. Types alone are not enough, for the same reason.
+- **The log stays after the turn.** An earlier plan was to undo the writes of a turn and run it again. It is wrong: a program can share an array in one turn, write one copy, and read the other in a later turn. A sweep drops the log, once each live old version has a block of its own.
+- **Facts come on top later** (item 8): where the solver has proven one owner, the test and the log go away. They stay for all other code.
+- **The bad case of the stamp:** a program that shares an array and writes to it, again and again, copies all of it each time. The trace is to show where.
+- **Arrays as flat memory:** done for plain numbers and rows of them, without the stamp; the stamp is for the update in place. `editdist`, 540 times slower than C before, is not measured again.
 
 ### 1.3 The server and its root
 
