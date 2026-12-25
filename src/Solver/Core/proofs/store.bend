@@ -41,7 +41,7 @@ def is_efq(-c: St.Ctx, -w: Mg.Rows) -> St.Is(c, w, S.EFQ(), Bk.Term.Efq{}):
   Mg.Is.leaf{{==}, {==}, {==}}
 
 def is_empty(-c: St.Ctx, -w: Mg.Rows) -> St.Is(c, w, S.EMPTY(), Bk.Term.Enu{Nil{}}):
-  Mg.Is.labs{Nil{}, {==}, Mg.Labs.none{{==}, {==}}, {==}}
+  Mg.Is.labs{Nil{}, {==}, {==}, Mg.Labs.none{{==}, {==}}, {==}}
 
 def is_ref(-c: St.Ctx, -w: Mg.Rows, +k: U32, h: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, h2: {U32.is_lt(k, 16777216) == True{} : Bool}) -> St.Is(c, w, S.Ref.ref(k), Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k)}):
   {==}
