@@ -209,9 +209,9 @@ def code.le(xs: List<&2, Em.Instr>) -> Le(Sc.Code.size(xs), Nat.mul(128n, Code.s
     case Con{Em.Instr.reg_set{_}, +rest}:
       step1(22n, 2n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.load{+a}, +rest}:
-      step2(41n, 2n, Lk.Uleb.room(a), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(50n, 2n, Lk.Uleb.room(a), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.store{+a}, +rest}:
-      step2(41n, 2n, Lk.Uleb.room(a), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
+      step2(50n, 2n, Lk.Uleb.room(a), Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.load8{}, +rest}:
       step1(38n, 3n, Sc.Code.size(rest), Code.size(rest), {==}, code.le(rest))
     case Con{Em.Instr.store8{}, +rest}:

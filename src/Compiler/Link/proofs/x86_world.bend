@@ -2031,10 +2031,6 @@ def Ty.arity_eq(t: Maybe<&2, It.Ty>, k: U32) -> Bool:
 def CallArityOk(xs: List<&2, Em.Instr>, +n: Nu.Nums, +cn: V.Cn) -> Bool:
   match xs:
     case Nil{}: True{}
-    case Con{Em.Instr.load{off}, rest}:
-      U32.is_lt(off, 2147483648) && CallArityOk(rest, n, cn)
-    case Con{Em.Instr.store{off}, rest}:
-      U32.is_lt(off, 2147483648) && CallArityOk(rest, n, cn)
     case Con{Em.Instr.lab{k}, rest}:
       Fx.is_cut(Nu.Lab(n, k)) && CallArityOk(rest, n, cn)
     case Con{Em.Instr.ref{_, s, k, u}, rest}:

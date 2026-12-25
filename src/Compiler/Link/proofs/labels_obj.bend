@@ -627,16 +627,16 @@ def code.ls(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +ok: Xe.W
         ok1 => code.ls(rest, ctx, a, Ob.Store.reg(ctx, a, i, o), ok1))
     case Con{Em.Instr.load{+off}, +rest}:
       +a = U32.sub(d, 1)
-      +o1 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      +o1 = Ob.Emit.load(off, ctx, a, o)
       code.step.eq(o, o1, rest, ctx, d,
-        pure.ls(o0 => Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o0)))), Xe.pure.load(off, ctx, a), o, ok),
+        pure.ls(o0 => Ob.Emit.load(off, ctx, a, o0), Xe.pure.load(off, ctx, a), o, ok),
         ok1 => code.ls(rest, ctx, d, o1, ok1))
     case Con{Em.Instr.store{+off}, +rest}:
       +a = U32.sub(d, 2)
       +b = U32.sub(d, 1)
-      +o1 = Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
+      +o1 = Ob.Emit.store(off, ctx, a, b, o)
       code.step.eq(o, o1, rest, ctx, a,
-        pure.ls(o0 => Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o0)))), Xe.pure.store(off, ctx, a, b), o, ok),
+        pure.ls(o0 => Ob.Emit.store(off, ctx, a, b, o0), Xe.pure.store(off, ctx, a, b), o, ok),
         ok1 => code.ls(rest, ctx, a, o1, ok1))
     case Con{Em.Instr.load8{}, +rest}:
       +a = U32.sub(d, 1)

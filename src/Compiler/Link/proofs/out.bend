@@ -1128,23 +1128,59 @@ def push_with.tabs(+ctx: Ob.Ctx, +d: U32, f: U32 -> Ob.Out -> Ob.Out, +o: Ob.Out
 # Per-instruction Pure lemmas for Out.code
 # ----------------------------------------
 
-def pure.load(+off: U32, +ctx: Ob.Ctx, +a: U32, +o: Ob.Out) -> Pure(o, Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o)))), 41n):
-  +o1 = Ob.Load.slot(ctx, a, Ob.R.r11(), o)
-  +o2 = Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), o1)
-  +o3 = Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, o2)
-  pure.then(o, o1, Ob.Store.slot(ctx, a, Ob.R.r11(), o3), 15n, 26n, pure.load_slot(ctx, a, Ob.R.r11(), o),
-    pure.then(o1, o2, Ob.Store.slot(ctx, a, Ob.R.r11(), o3), 3n, 23n, pure.mov32(Ob.R.r11(), Ob.R.r11(), o1),
-      pure.then(o2, o3, Ob.Store.slot(ctx, a, Ob.R.r11(), o3), 8n, 15n, pure.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, o2),
-        pure.store_slot(ctx, a, Ob.R.r11(), o3))))
+def pure.load(+off: U32, +ctx: Ob.Ctx, +a: U32, +o: Ob.Out) -> Pure(o, Ob.Emit.load(off, ctx, a, o), 50n):
+  pure.if(U32.is_lt(off, 2147483648),
+    o1 => Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o1)))),
+    o1 => Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), 0, Ob.X.rr64(1, Ob.R.r11(), Ob.R.rbx(), Ob.X.imm32(Ob.R.rbx(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o1)))))),
+    o, 50n,
+    (
+      +o1 = Ob.Load.slot(ctx, a, Ob.R.r11(), o)
+      +o2 = Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), o1)
+      +o3 = Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, o2)
+      pure.weaken(o, Ob.Store.slot(ctx, a, Ob.R.r11(), o3), 41n, 50n,
+        pure.then(o, o1, Ob.Store.slot(ctx, a, Ob.R.r11(), o3), 15n, 26n, pure.load_slot(ctx, a, Ob.R.r11(), o),
+          pure.then(o1, o2, Ob.Store.slot(ctx, a, Ob.R.r11(), o3), 3n, 23n, pure.mov32(Ob.R.r11(), Ob.R.r11(), o1),
+            pure.then(o2, o3, Ob.Store.slot(ctx, a, Ob.R.r11(), o3), 8n, 15n, pure.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, o2),
+              pure.store_slot(ctx, a, Ob.R.r11(), o3)))), {==})),
+    (
+      +o1 = Ob.Load.slot(ctx, a, Ob.R.r11(), o)
+      +o2 = Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), o1)
+      +o3 = Ob.X.imm32(Ob.R.rbx(), off, o2)
+      +o4 = Ob.X.rr64(1, Ob.R.r11(), Ob.R.rbx(), o3)
+      +o5 = Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), 0, o4)
+      pure.then(o, o1, Ob.Store.slot(ctx, a, Ob.R.r11(), o5), 15n, 35n, pure.load_slot(ctx, a, Ob.R.r11(), o),
+        pure.then(o1, o2, Ob.Store.slot(ctx, a, Ob.R.r11(), o5), 3n, 32n, pure.mov32(Ob.R.r11(), Ob.R.r11(), o1),
+          pure.then(o2, o3, Ob.Store.slot(ctx, a, Ob.R.r11(), o5), 6n, 26n, pure.imm32(Ob.R.rbx(), off, o2),
+            pure.then(o3, o4, Ob.Store.slot(ctx, a, Ob.R.r11(), o5), 3n, 23n, pure.rr64(1, Ob.R.r11(), Ob.R.rbx(), o3),
+              pure.then(o4, o5, Ob.Store.slot(ctx, a, Ob.R.r11(), o5), 8n, 15n, pure.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), 0, o4),
+                pure.store_slot(ctx, a, Ob.R.r11(), o5))))))))
 
-def pure.store(+off: U32, +ctx: Ob.Ctx, +a: U32, +b: U32, +o: Ob.Out) -> Pure(o, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o)))), 41n):
-  +o1 = Ob.Load.slot(ctx, a, Ob.R.r11(), o)
-  +o2 = Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), o1)
-  +o3 = Ob.Load.slot(ctx, b, Ob.R.rbx(), o2)
-  pure.then(o, o1, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), o3), 15n, 26n, pure.load_slot(ctx, a, Ob.R.r11(), o),
-    pure.then(o1, o2, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), o3), 3n, 23n, pure.mov32(Ob.R.r11(), Ob.R.r11(), o1),
-      pure.then(o2, o3, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), o3), 15n, 8n, pure.load_slot(ctx, b, Ob.R.rbx(), o2),
-        pure.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), o3))))
+def pure.store(+off: U32, +ctx: Ob.Ctx, +a: U32, +b: U32, +o: Ob.Out) -> Pure(o, Ob.Emit.store(off, ctx, a, b, o), 50n):
+  pure.if(U32.is_lt(off, 2147483648),
+    o1 => Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o1)))),
+    o1 => Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), 0, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.rr64(1, Ob.R.r11(), Ob.R.rbx(), Ob.X.imm32(Ob.R.rbx(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o1)))))),
+    o, 50n,
+    (
+      +o1 = Ob.Load.slot(ctx, a, Ob.R.r11(), o)
+      +o2 = Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), o1)
+      +o3 = Ob.Load.slot(ctx, b, Ob.R.rbx(), o2)
+      pure.weaken(o, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), o3), 41n, 50n,
+        pure.then(o, o1, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), o3), 15n, 26n, pure.load_slot(ctx, a, Ob.R.r11(), o),
+          pure.then(o1, o2, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), o3), 3n, 23n, pure.mov32(Ob.R.r11(), Ob.R.r11(), o1),
+            pure.then(o2, o3, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), o3), 15n, 8n, pure.load_slot(ctx, b, Ob.R.rbx(), o2),
+              pure.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), o3)))), {==})),
+    (
+      +o1 = Ob.Load.slot(ctx, a, Ob.R.r11(), o)
+      +o2 = Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), o1)
+      +o3 = Ob.X.imm32(Ob.R.rbx(), off, o2)
+      +o4 = Ob.X.rr64(1, Ob.R.r11(), Ob.R.rbx(), o3)
+      +o5 = Ob.Load.slot(ctx, b, Ob.R.rbx(), o4)
+      pure.then(o, o1, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), 0, Ob.R.rbx(), o5), 15n, 35n, pure.load_slot(ctx, a, Ob.R.r11(), o),
+        pure.then(o1, o2, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), 0, Ob.R.rbx(), o5), 3n, 32n, pure.mov32(Ob.R.r11(), Ob.R.r11(), o1),
+          pure.then(o2, o3, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), 0, Ob.R.rbx(), o5), 6n, 26n, pure.imm32(Ob.R.rbx(), off, o2),
+            pure.then(o3, o4, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), 0, Ob.R.rbx(), o5), 3n, 23n, pure.rr64(1, Ob.R.r11(), Ob.R.rbx(), o3),
+              pure.then(o4, o5, Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), 0, Ob.R.rbx(), o5), 15n, 8n, pure.load_slot(ctx, b, Ob.R.rbx(), o4),
+                pure.store_idx(Ob.R.r12(), Ob.R.r11(), 0, Ob.R.rbx(), o5))))))))
 
 def pure.load8(+ctx: Ob.Ctx, +a: U32, +o: Ob.Out) -> Pure(o, Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load8_r11(Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o)))), 38n):
   +o1 = Ob.Load.slot(ctx, a, Ob.R.r11(), o)

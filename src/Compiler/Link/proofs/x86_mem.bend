@@ -965,6 +965,30 @@ def bit1.elim(P: U32 -> Type, +u: U32, +hu: {U32.is_le(u, 1) == True{} : Bool}, 
   Dc.reg.elim(r => {U32.is_le(r, 1) == True{} : Bool} -> P(r), u, Q.le.lt.trans(u, 1, 16, hu, {==}),
     b0 => b1 => b2 => b3 => h => bit1.elim.go(P, b0, b1, b2, b3, h, f0, f1), hu)
 
+def bit2.elim.go(P: U32 -> Type, b0: Bool, b1: Bool, b2: Bool, b3: Bool,
+  h: {U32.is_le(Dc.Reg4(b0, b1, b2, b3), 2) == True{} : Bool}, f0: P(0), f1: P(1), f2: P(2)) -> P(Dc.Reg4(b0, b1, b2, b3)):
+  match b0 b1 b2 b3:
+    case False{} False{} False{} False{}: f0
+    case True{} False{} False{} False{}: f1
+    case False{} True{} False{} False{}: f2
+    case True{} True{} False{} False{}: K.ff(P(3), h)
+    case False{} False{} True{} False{}: K.ff(P(4), h)
+    case True{} False{} True{} False{}: K.ff(P(5), h)
+    case False{} True{} True{} False{}: K.ff(P(6), h)
+    case True{} True{} True{} False{}: K.ff(P(7), h)
+    case False{} False{} False{} True{}: K.ff(P(8), h)
+    case True{} False{} False{} True{}: K.ff(P(9), h)
+    case False{} True{} False{} True{}: K.ff(P(10), h)
+    case True{} True{} False{} True{}: K.ff(P(11), h)
+    case False{} False{} True{} True{}: K.ff(P(12), h)
+    case True{} False{} True{} True{}: K.ff(P(13), h)
+    case False{} True{} True{} True{}: K.ff(P(14), h)
+    case True{} True{} True{} True{}: K.ff(P(15), h)
+
+def bit2.elim(P: U32 -> Type, +u: U32, +hu: {U32.is_le(u, 2) == True{} : Bool}, f0: P(0), f1: P(1), f2: P(2)) -> P(u):
+  Dc.reg.elim(r => {U32.is_le(r, 2) == True{} : Bool} -> P(r), u, Q.le.lt.trans(u, 2, 16, hu, {==}),
+    b0 => b1 => b2 => b3 => h => bit2.elim.go(P, b0, b1, b2, b3, h, f0, f1, f2), hu)
+
 # Pure bit-vector carry=False whenever both MSBs are False!
 def out.cat(n: Nat, +m: Nat, a: Word(n), b: Word(n), +c: Word(m), +d: Word(m), +k: Bool) ->
   {W.out(Nat.add(n, m), Sd.Word.cat(n, m, a, c), Sd.Word.cat(n, m, b, d), False{}, k) ==
@@ -1095,23 +1119,25 @@ def add.base_zero(+hb: U32, +x: Word(64n)) ->
 
 def cmp.add_base.u32(+hb: U32, +hx: U32, +hy: U32,
   hhb: Either<&2, &2, {hb == 512 : U32}, {hb == 514 : U32}>,
-  hx1: {U32.is_le(hx, 1) == True{} : Bool}, +hy1: {U32.is_le(hy, 1) == True{} : Bool}) ->
+  hx2: {U32.is_le(hx, 2) == True{} : Bool}, +hy2: {U32.is_le(hy, 2) == True{} : Bool}) ->
   {U32.cmp(U32.add(hb, hx), U32.add(hb, hy)) == U32.cmp(hx, hy) : Cmp}:
   match hhb:
     case Inl{e512}:
       %Equal.sym(U32, hb, 512, e512) : {U32.cmp(U32.add(_, hx), U32.add(_, hy)) == U32.cmp(hx, hy) : Cmp}
-      bit1.elim(x => {U32.cmp(U32.add(512, x), U32.add(512, hy)) == U32.cmp(x, hy) : Cmp}, hx, hx1,
-        bit1.elim(y => {U32.cmp(U32.add(512, 0), U32.add(512, y)) == U32.cmp(0, y) : Cmp}, hy, hy1, {==}, {==}),
-        bit1.elim(y => {U32.cmp(U32.add(512, 1), U32.add(512, y)) == U32.cmp(1, y) : Cmp}, hy, hy1, {==}, {==}))
+      bit2.elim(x => {U32.cmp(U32.add(512, x), U32.add(512, hy)) == U32.cmp(x, hy) : Cmp}, hx, hx2,
+        bit2.elim(y => {U32.cmp(U32.add(512, 0), U32.add(512, y)) == U32.cmp(0, y) : Cmp}, hy, hy2, {==}, {==}, {==}),
+        bit2.elim(y => {U32.cmp(U32.add(512, 1), U32.add(512, y)) == U32.cmp(1, y) : Cmp}, hy, hy2, {==}, {==}, {==}),
+        bit2.elim(y => {U32.cmp(U32.add(512, 2), U32.add(512, y)) == U32.cmp(2, y) : Cmp}, hy, hy2, {==}, {==}, {==}))
     case Inr{e514}:
       %Equal.sym(U32, hb, 514, e514) : {U32.cmp(U32.add(_, hx), U32.add(_, hy)) == U32.cmp(hx, hy) : Cmp}
-      bit1.elim(x => {U32.cmp(U32.add(514, x), U32.add(514, hy)) == U32.cmp(x, hy) : Cmp}, hx, hx1,
-        bit1.elim(y => {U32.cmp(U32.add(514, 0), U32.add(514, y)) == U32.cmp(0, y) : Cmp}, hy, hy1, {==}, {==}),
-        bit1.elim(y => {U32.cmp(U32.add(514, 1), U32.add(514, y)) == U32.cmp(1, y) : Cmp}, hy, hy1, {==}, {==}))
+      bit2.elim(x => {U32.cmp(U32.add(514, x), U32.add(514, hy)) == U32.cmp(x, hy) : Cmp}, hx, hx2,
+        bit2.elim(y => {U32.cmp(U32.add(514, 0), U32.add(514, y)) == U32.cmp(0, y) : Cmp}, hy, hy2, {==}, {==}, {==}),
+        bit2.elim(y => {U32.cmp(U32.add(514, 1), U32.add(514, y)) == U32.cmp(1, y) : Cmp}, hy, hy2, {==}, {==}, {==}),
+        bit2.elim(y => {U32.cmp(U32.add(514, 2), U32.add(514, y)) == U32.cmp(2, y) : Cmp}, hy, hy2, {==}, {==}, {==}))
 
 def cmp.add_base(+hb: U32, +x: Word(64n), +y: Word(64n),
   hhb: Either<&2, &2, {hb == 512 : U32}, {hb == 514 : U32}>,
-  hx1: {U32.is_le(St.Hi(x), 1) == True{} : Bool}, hy1: {U32.is_le(St.Hi(y), 1) == True{} : Bool}) ->
+  hx2: {U32.is_le(St.Hi(x), 2) == True{} : Bool}, hy2: {U32.is_le(St.Hi(y), 2) == True{} : Bool}) ->
   {Word.cmp(64n, Word.add(64n, H.W64(hb, 0), x), Word.add(64n, H.W64(hb, 0), y)) == Word.cmp(64n, x, y) : Cmp}:
   %Equal.sym(Word(64n), Word.add(64n, H.W64(hb, 0), x), H.W64(U32.add(hb, St.Hi(x)), St.Lo(x)), add.base_zero(hb, x)) :
     {Word.cmp(64n, _, Word.add(64n, H.W64(hb, 0), y)) == Word.cmp(64n, x, y) : Cmp}
@@ -1128,7 +1154,7 @@ def cmp.add_base(+hb: U32, +x: Word(64n), +y: Word(64n),
       Word.cmp(64n, x, y),
       Equal.cong(Cmp, Cmp, c => W.seq(c, U32.cmp(St.Lo(x), St.Lo(y))),
         U32.cmp(U32.add(hb, St.Hi(x)), U32.add(hb, St.Hi(y))), U32.cmp(St.Hi(x), St.Hi(y)),
-        cmp.add_base.u32(hb, St.Hi(x), St.Hi(y), hhb, hx1, hy1)),
+        cmp.add_base.u32(hb, St.Hi(x), St.Hi(y), hhb, hx2, hy2)),
       Equal.sym(Cmp, Word.cmp(64n, x, y), W.seq(U32.cmp(St.Hi(x), St.Hi(y)), U32.cmp(St.Lo(x), St.Lo(y))), w64.cmp.hi(x, y))))
 
 def cmp.pad16(+x: Word(64n), +y: Word(64n)) ->
@@ -1188,6 +1214,26 @@ def sum2.hi_le1(+a: U32, +b: U32) -> {U32.is_le(St.Hi(Word.add(64n, H.W64(0, a),
   %Equal.sym(U32, St.Hi(H.W64(H.plus(0, 0, H.carry(a, b)), U32.add(a, b))), H.plus(0, 0, H.carry(a, b)), H.hi.of(H.plus(0, 0, H.carry(a, b)), U32.add(a, b))) :
     {U32.is_le(_, 1) == True{} : Bool}
   bool.hi_le1(H.carry(a, b))
+
+def sum3.hi_le2.c(c: Bool, +h: U32, hh: {U32.is_le(h, 1) == True{} : Bool}) ->
+  {U32.is_le(H.plus(h, 0, c), 2) == True{} : Bool}:
+  match c:
+    case False{}: bit1.elim(u => {U32.is_le(H.plus(u, 0, False{}), 2) == True{} : Bool}, h, hh, {==}, {==})
+    case True{}: bit1.elim(u => {U32.is_le(H.plus(u, 0, True{}), 2) == True{} : Bool}, h, hh, {==}, {==})
+
+def sum3.hi_le2(+a: U32, +off: U32, +k: U32) ->
+  {U32.is_le(St.Hi(Word.add(64n, Word.add(64n, H.W64(0, a), H.W64(0, off)), H.W64(0, k))), 2) == True{} : Bool}:
+  +s = Word.add(64n, H.W64(0, a), H.W64(0, off))
+  +eh: {St.Hi(Word.add(64n, s, H.W64(0, k))) == H.plus(St.Hi(s), 0, H.carry(St.Lo(s), k)) : U32} =
+    Equal.trans(U32, St.Hi(Word.add(64n, s, H.W64(0, k))),
+      St.Hi(H.W64(H.plus(St.Hi(s), 0, H.carry(St.Lo(s), k)), U32.add(St.Lo(s), k))),
+      H.plus(St.Hi(s), 0, H.carry(St.Lo(s), k)),
+      Equal.cong(Word(64n), U32, z => St.Hi(z), Word.add(64n, s, H.W64(0, k)),
+        H.W64(H.plus(St.Hi(s), 0, H.carry(St.Lo(s), k)), U32.add(St.Lo(s), k)),
+        (%H.eta(s) : {Word.add(64n, _, H.W64(0, k)) == H.W64(H.plus(St.Hi(s), 0, H.carry(St.Lo(s), k)), U32.add(St.Lo(s), k)) : Word(64n)}; H.add(St.Hi(s), St.Lo(s), 0, k))),
+      H.hi.of(H.plus(St.Hi(s), 0, H.carry(St.Lo(s), k)), U32.add(St.Lo(s), k)))
+  %Equal.sym(U32, St.Hi(Word.add(64n, s, H.W64(0, k))), H.plus(St.Hi(s), 0, H.carry(St.Lo(s), k)), eh) : {U32.is_le(_, 2) == True{} : Bool}
+  sum3.hi_le2.c(H.carry(St.Lo(s), k), St.Hi(s), sum2.hi_le1(a, off))
 
 def sum3.eq(+a: U32, +off: U32, +k: U32, hnc: {H.carry(off, k) == False{} : Bool}) ->
   {Word.add(64n, Word.add(64n, H.W64(0, a), H.W64(0, off)), H.W64(0, k)) == Word.add(64n, H.W64(0, a), H.W64(0, U32.add(off, k))) : Word(64n)}:
@@ -1267,9 +1313,7 @@ def vmas.can.skip_batch(batch: Maybe<&2, Word(64n)>, +p0: Word(64n), +p1: Word(6
 # Pure bit-vector proof that Heap/Flat VMA covers == Wasm.Mem.fits!
 def vmas.can.heap_flat.core(+hb: U32, +p: Word(64n), +a: U32, +off: U32, +k: U32, +nr: Bool, +nw: Bool,
   +hhb: Either<&2, &2, {hb == 512 : U32}, {hb == 514 : U32}>,
-  +hp: PagesOk(p),
-  ho: {U32.is_lt(off, 2147483648) == True{} : Bool},
-  hk: {U32.is_le(k, 8) == True{} : Bool}) ->
+  +hp: PagesOk(p)) ->
   {XM.Vma.covers(XM.Vma{H.W64(hb, 0), Shl16(p), True{}, True{}, False{}},
      Word.add(64n, H.W64(hb, 0), Word.add(64n, H.W64(0, a), H.W64(0, off))), H.W64(0, k), nr, nw, False{}) ==
    WmM.Wasm.Mem.fits(p, Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, a)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, k)) : Bool}:
@@ -1279,13 +1323,13 @@ def vmas.can.heap_flat.core(+hb: U32, +p: Word(64n), +a: U32, +off: U32, +k: U32
   +addr = Word.add(64n, base, s)
   +end = Word.add(64n, addr, H.W64(0, k))
   +vend = Word.add(64n, base, Shl16(p))
-  +hnc = off_k.no_carry(off, k, ho, hk)
   +hs1 = sum2.hi_le1(a, off)
-  +he_eq = sum3.eq(a, off, k, hnc)
-  +he1: {U32.is_le(St.Hi(e), 1) == True{} : Bool} =
-    (%Equal.sym(Word(64n), e, Word.add(64n, H.W64(0, a), H.W64(0, U32.add(off, k))), he_eq) : {U32.is_le(St.Hi(_), 1) == True{} : Bool};
-     sum2.hi_le1(a, U32.add(off, k)))
+  +hs2: {U32.is_le(St.Hi(s), 2) == True{} : Bool} =
+    bit1.elim(x => {U32.is_le(x, 2) == True{} : Bool}, St.Hi(s), hs1, {==}, {==})
+  +he2 = sum3.hi_le2(a, off, k)
   +hp1 = shl16.hi_le1(p, hp)
+  +hp2: {U32.is_le(St.Hi(Shl16(p)), 2) == True{} : Bool} =
+    bit1.elim(x => {U32.is_le(x, 2) == True{} : Bool}, St.Hi(Shl16(p)), hp1, {==}, {==})
   +e_end: {end == Word.add(64n, base, e) : Word(64n)} = add64.assoc(base, s, H.W64(0, k))
   +h_es_ge: {XW.U64.ge_u(e, s) == True{} : Bool} =
     K.p2.fst({XW.U64.ge_u(Word.add(64n, s, H.W64(0, k)), s) == True{} : Bool},
@@ -1293,17 +1337,17 @@ def vmas.can.heap_flat.core(+hb: U32, +p: Word(64n), +a: U32, +off: U32, +k: U32
       stack.ge_a.if(H.carry(St.Lo(s), k), s, k, {==}, Q.le.lt.trans(St.Hi(s), 1, 32767, hs1, {==})))
   +h_ge_addr: {XW.U64.ge_u(end, addr) == True{} : Bool} =
     (%Equal.sym(Word(64n), end, Word.add(64n, base, e), e_end) : {XW.U64.ge_u(_, addr) == True{} : Bool};
-     %Equal.sym(Cmp, Word.cmp(64n, Word.add(64n, base, e), Word.add(64n, base, s)), Word.cmp(64n, e, s), cmp.add_base(hb, e, s, hhb, he1, hs1)) :
+     %Equal.sym(Cmp, Word.cmp(64n, Word.add(64n, base, e), Word.add(64n, base, s)), Word.cmp(64n, e, s), cmp.add_base(hb, e, s, hhb, he2, hs2)) :
        {Cmp.is_ge(_) == True{} : Bool};
      h_es_ge)
   +h_ge_base: {XW.U64.ge_u(addr, base) == True{} : Bool} =
     (%X.adc.zero(64n, base) : {XW.U64.ge_u(addr, _) == True{} : Bool};
      %Equal.sym(Cmp, Word.cmp(64n, Word.add(64n, base, s), Word.add(64n, base, Word.zero(64n))), Word.cmp(64n, s, Word.zero(64n)),
-       cmp.add_base(hb, s, Word.zero(64n), hhb, hs1, {==})) : {Cmp.is_ge(_) == True{} : Bool};
+       cmp.add_base(hb, s, Word.zero(64n), hhb, hs2, {==})) : {Cmp.is_ge(_) == True{} : Bool};
      EN.cmp.ge.zero(64n, s))
   +e1 = Equal.cong(Cmp, Bool, c => Cmp.is_le(c),
     Word.cmp(64n, Word.add(64n, base, e), Word.add(64n, base, Shl16(p))), Word.cmp(64n, e, Shl16(p)),
-    cmp.add_base(hb, e, Shl16(p), hhb, he1, hp1))
+    cmp.add_base(hb, e, Shl16(p), hhb, he2, hp2))
   +e2 = Equal.cong(Cmp, Bool, c => Cmp.is_le(c),
     Word.cmp(64n, e, Shl16(p)), Word.cmp(80n, Sd.Word.pad(64n, 16n, e), Sd.Word.pad(64n, 16n, Shl16(p))),
     Equal.sym(Cmp, Word.cmp(80n, Sd.Word.pad(64n, 16n, e), Sd.Word.pad(64n, 16n, Shl16(p))), Word.cmp(64n, e, Shl16(p)), cmp.pad16(e, Shl16(p))))
@@ -1349,9 +1393,7 @@ def vmas.can.heap_flat.core(+hb: U32, +p: Word(64n), +a: U32, +off: U32, +k: U32
 def vmas.can.heap(+batch: Maybe<&2, Word(64n)>, +p0: Word(64n), +p1: Word(64n), +bss: U32, +lo: U32, +hi: U32,
   +a: U32, +off: U32, +k: U32, +nr: Bool, +nw: Bool,
   hp0: PagesOk(p0),
-  hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(hi, lo))), St.Data.va()) == True{} : Bool},
-  +ho: {U32.is_lt(off, 2147483648) == True{} : Bool},
-  +hk: {U32.is_le(k, 8) == True{} : Bool}) ->
+  hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(hi, lo))), St.Data.va()) == True{} : Bool}) ->
   {XM.Vmas.can(Vmas.of(batch, p0, p1, bss, lo, hi),
      Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, a), H.W64(0, off))), H.W64(0, k), nr, nw, False{}) ==
    WmM.Wasm.Mem.fits(p0, Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, a)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, k)) : Bool}:
@@ -1359,12 +1401,8 @@ def vmas.can.heap(+batch: Maybe<&2, Word(64n)>, +p0: Word(64n), +p1: Word(64n), 
   +e = Word.add(64n, s, H.W64(0, k))
   +addr = Word.add(64n, St.Heap.va(), s)
   +end = Word.add(64n, addr, H.W64(0, k))
-  +hnc = off_k.no_carry(off, k, ho, hk)
   +hs1 = sum2.hi_le1(a, off)
-  +he_eq = sum3.eq(a, off, k, hnc)
-  +he1: {U32.is_le(St.Hi(e), 1) == True{} : Bool} =
-    (%Equal.sym(Word(64n), e, Word.add(64n, H.W64(0, a), H.W64(0, U32.add(off, k))), he_eq) : {U32.is_le(St.Hi(_), 1) == True{} : Bool};
-     sum2.hi_le1(a, U32.add(off, k)))
+  +he2 = sum3.hi_le2(a, off, k)
   +e_addr = add.base_zero(512, s)
   +e_end = Equal.trans(Word(64n), end, Word.add(64n, St.Heap.va(), e), H.W64(U32.add(512, St.Hi(e)), St.Lo(e)),
     add64.assoc(St.Heap.va(), s, H.W64(0, k)), add.base_zero(512, e))
@@ -1381,7 +1419,7 @@ def vmas.can.heap(+batch: Maybe<&2, Word(64n)>, +p0: Word(64n), +p1: Word(64n), 
      bit1.elim(x => {U32.is_lt(U32.add(512, x), 514) == True{} : Bool}, St.Hi(s), hs1, {==}, {==}))
   +h_gt_256: {U32.is_lt(256, St.Hi(end)) == True{} : Bool} =
     (%Equal.sym(U32, St.Hi(end), U32.add(512, St.Hi(e)), hi_end) : {U32.is_lt(256, _) == True{} : Bool};
-     bit1.elim(x => {U32.is_lt(256, U32.add(512, x)) == True{} : Bool}, St.Hi(e), he1, {==}, {==}))
+     bit2.elim(x => {U32.is_lt(256, U32.add(512, x)) == True{} : Bool}, St.Hi(e), he2, {==}, {==}, {==}))
   +h_flat = covers.false_ge(St.Flat.va(), Shl16(p1), True{}, True{}, False{}, addr, H.W64(0, k), nr, nw, False{},
     u64.ge.of_hi_lt(addr, St.Flat.va(), h_lt_514))
   +h_stack = covers.false_ge(H.W64(28672, 0), H.W64(4096, 0), True{}, True{}, False{}, addr, H.W64(0, k), nr, nw, False{},
@@ -1400,7 +1438,7 @@ def vmas.can.heap(+batch: Maybe<&2, Word(64n)>, +p0: Word(64n), +p1: Word(64n), 
     Xm.vmas.can.false(El.Stack.vma(), [El.Data.vma(bss), El.Code.vma(lo, hi)], addr, H.W64(0, k), nr, nw, False{}, h_stack,
       Xm.vmas.can.false(El.Data.vma(bss), [El.Code.vma(lo, hi)], addr, H.W64(0, k), nr, nw, False{}, h_data,
         Xm.vmas.can.false(El.Code.vma(lo, hi), Nil{}, addr, H.W64(0, k), nr, nw, False{}, h_code, {==})))
-  +h_heap = vmas.can.heap_flat.core(512, p0, a, off, k, nr, nw, Inl{{==}}, hp0, ho, hk)
+  +h_heap = vmas.can.heap_flat.core(512, p0, a, off, k, nr, nw, Inl{{==}}, hp0)
   +h_base: {XM.Vmas.can(Vmas.base(p0, p1, bss, lo, hi), addr, H.W64(0, k), nr, nw, False{}) ==
             WmM.Wasm.Mem.fits(p0, Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, a)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, k)) : Bool} =
     (%Equal.sym(Bool, XM.Vma.covers(XM.Vma{St.Flat.va(), Shl16(p1), True{}, True{}, False{}}, addr, H.W64(0, k), nr, nw, False{}), False{}, h_flat) :
@@ -1475,7 +1513,7 @@ def vmas.can.flat(+batch: Maybe<&2, Word(64n)>, +p0: Word(64n), +p1: Word(64n), 
       Xm.vmas.can.false(El.Stack.vma(), [El.Data.vma(bss), El.Code.vma(lo, hi)], addr, H.W64(0, 8), nr, nw, False{}, h_stack,
         Xm.vmas.can.false(El.Data.vma(bss), [El.Code.vma(lo, hi)], addr, H.W64(0, 8), nr, nw, False{}, h_data,
           Xm.vmas.can.false(El.Code.vma(lo, hi), Nil{}, addr, H.W64(0, 8), nr, nw, False{}, h_code, {==}))))
-  +h_flat0 = vmas.can.heap_flat.core(514, p1, a, 0, 8, nr, nw, Inr{{==}}, hp1, {==}, {==})
+  +h_flat0 = vmas.can.heap_flat.core(514, p1, a, 0, 8, nr, nw, Inr{{==}}, hp1)
   +h_flat: {XM.Vma.covers(XM.Vma{St.Flat.va(), Shl16(p1), True{}, True{}, False{}}, addr, H.W64(0, 8), nr, nw, False{}) ==
             WmM.Wasm.Mem.fits(p1, Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, a)), WmM.Wasm.Mem.wide(H.W64(0, 0))), H.W64(0, 8)) : Bool} =
     (%es : {XM.Vma.covers(XM.Vma{St.Flat.va(), Shl16(p1), True{}, True{}, False{}}, Word.add(64n, St.Flat.va(), _), H.W64(0, 8), nr, nw, False{}) ==

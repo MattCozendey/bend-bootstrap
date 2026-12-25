@@ -829,6 +829,16 @@ def Out.when.join(o_t: Out, oa: Out) -> Out:
 # Instruction stream lowering
 # ---------------------------
 
+def Emit.load(+off: U32, +ctx: Ctx, +a: U32, o: Out) -> Out:
+  If.out(U32.is_lt(off, 2147483648),
+    o1 => Store.slot(ctx, a, R.r11(), X.load_idx(R.r11(), R.r12(), R.r11(), off, X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o1)))),
+    o1 => Store.slot(ctx, a, R.r11(), X.load_idx(R.r11(), R.r12(), R.r11(), 0, X.rr64(1, R.r11(), R.rbx(), X.imm32(R.rbx(), off, X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o1)))))), o)
+
+def Emit.store(+off: U32, +ctx: Ctx, +a: U32, +b: U32, o: Out) -> Out:
+  If.out(U32.is_lt(off, 2147483648),
+    o1 => X.store_idx(R.r12(), R.r11(), off, R.rbx(), Load.slot(ctx, b, R.rbx(), X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o1)))),
+    o1 => X.store_idx(R.r12(), R.r11(), 0, R.rbx(), Load.slot(ctx, b, R.rbx(), X.rr64(1, R.r11(), R.rbx(), X.imm32(R.rbx(), off, X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o1)))))), o)
+
 def Out.code(xs: List<&2, Em.Instr>, +ctx: Ctx, +d: U32, o: Out) -> Out:
   match xs:
     case Nil{}:
@@ -869,11 +879,11 @@ def Out.code(xs: List<&2, Em.Instr>, +ctx: Ctx, +d: U32, o: Out) -> Out:
       Out.code(rest, ctx, a, Store.reg(ctx, a, i, o))
     case Con{Em.Instr.load{off}, rest}:
       +a = U32.sub(d, 1)
-      Out.code(rest, ctx, d, Store.slot(ctx, a, R.r11(), X.load_idx(R.r11(), R.r12(), R.r11(), off, X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
+      Out.code(rest, ctx, d, Emit.load(off, ctx, a, o))
     case Con{Em.Instr.store{off}, rest}:
       +a = U32.sub(d, 2)
       +b = U32.sub(d, 1)
-      Out.code(rest, ctx, a, X.store_idx(R.r12(), R.r11(), off, R.rbx(), Load.slot(ctx, b, R.rbx(), X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))
+      Out.code(rest, ctx, a, Emit.store(off, ctx, a, b, o))
     case Con{Em.Instr.load8{}, rest}:
       +a = U32.sub(d, 1)
       Out.code(rest, ctx, d, Store.slot(ctx, a, R.r11(), X.load8_r11(X.mov32(R.r11(), R.r11(), Load.slot(ctx, a, R.r11(), o)))))

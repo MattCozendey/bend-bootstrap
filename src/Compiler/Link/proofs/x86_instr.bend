@@ -1681,14 +1681,12 @@ def env.p1(e: Mc.Env) -> Word(64n):
 
 def env.can.heap(e: Mc.Env, +a: U32, +off: U32, +k: U32, +nr: Bool, +nw: Bool,
   hp0: XMm.PagesOk(env.p0(e)),
-  hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
-  +ho: {U32.is_lt(off, 2147483648) == True{} : Bool},
-  +hk: {U32.is_le(k, 8) == True{} : Bool}) ->
+  hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool}) ->
   {XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, a), H.W64(0, off))), H.W64(0, k), nr, nw, False{}) ==
    WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, a)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, k)) : Bool}:
   match e hp0 hcode:
     case Mc.Env{+bss, +lo, +hi, _, +batch, +p0, +p1, _, _, _, _, _, _, _, _} hp00 hc0:
-      XMm.vmas.can.heap(batch, p0, p1, bss, lo, hi, a, off, k, nr, nw, hp00, hc0, ho, hk)
+      XMm.vmas.can.heap(batch, p0, p1, bss, lo, hi, a, off, k, nr, nw, hp00, hc0)
 
 def env.can.flat(e: Mc.Env, +a: U32, +nr: Bool, +nw: Bool,
   hp0: XMm.PagesOk(env.p0(e)), hp1: XMm.PagesOk(env.p1(e)),
@@ -1947,7 +1945,7 @@ def step.mem_load_finish(+e: Mc.Env, +rs: XE.Regs, +rs2: XE.Regs, +xbytes: XM.By
   +eb_all: {bs_all == K.app(Word(8n), bs1, K.app(Word(8n), bs2, K.app(Word(8n), bs3, bs4))) : Bs()},
   +elen3: {List.length(&2, Word(8n), bs3) == len3 : Nat},
   +eval: {val == St.Val64(res_v) : Word(64n)},
-  +hge12: {Nat.is_ge(k12, 1n) == True{} : Bool}, +hle12: {Nat.is_le(k12, 3n) == True{} : Bool},
+  +hge12: {Nat.is_ge(k12, 1n) == True{} : Bool}, +hle12: {Nat.is_le(k12, 5n) == True{} : Bool},
   +hs12: XSt.Steps(k12, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs2, xbytes, bits)),
   +erip2: {XE.Regs.rip(rs2) == Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), K.app(Word(8n), bs1, bs2)))) : Word(64n)},
   +hp2: Iv.PinnedRegs(rs2, rsp, rbp), +hstk2: Iv.StackRel(rs2, xbytes, rbp, ctx, rest),
@@ -2035,7 +2033,7 @@ def step.mem_load_finish(+e: Mc.Env, +rs: XE.Regs, +rs2: XE.Regs, +xbytes: XM.By
       +k_all = Nat.add(Nat.add(k12, 1n), k4)
       (k_all, (rs4, (xb4, (bits,
         (Op.nat.ge1.add_l(Nat.add(k12, 1n), k4, Op.nat.ge1.add_r(k12, 1n, {==})),
-        (K.le.trans(k_all, 6n, 24n, Op.nat.le.add(Nat.add(k12, 1n), 4n, k4, 2n, Op.nat.le.add(k12, 3n, 1n, 1n, hle12, {==}), hle4), {==}),
+        (K.le.trans(k_all, 8n, 24n, Op.nat.le.add(Nat.add(k12, 1n), 6n, k4, 2n, Op.nat.le.add(k12, 5n, 1n, 1n, hle12, {==}), hle4), {==}),
         (XSt.steps.trans(Nat.add(k12, 1n), k4, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs3, xbytes, bits), Mc.StateOf(e, rs4, xb4, bits), hs13, hs4),
         (erip_all, (hp4, (hbel4, hstk4)))))))))))
 
@@ -2070,8 +2068,192 @@ def pure.bs.then3(-f1: Ob.Out -> Ob.Out, -f2: Ob.Out -> Ob.Out, -f3: Ob.Out -> O
    K.app(Word(8n), Xe.pure.bs(f1, p1), K.app(Word(8n), Xe.pure.bs(f2, p2), K.app(Word(8n), Xe.pure.bs(f3, p3), Xe.pure.bs(f4, p4)))) : Bs()}:
   Op.pure.bs.then4_nested(f1, f2, f3, f4, p1, p2, p3, p4)
 
+def pure.bs.then6_group(-f1: Ob.Out -> Ob.Out, -f2: Ob.Out -> Ob.Out, -f3: Ob.Out -> Ob.Out, -f4: Ob.Out -> Ob.Out, -f5: Ob.Out -> Ob.Out, -f6: Ob.Out -> Ob.Out,
+  p1: Xe.Pure(f1), p2: Xe.Pure(f2), p3: Xe.Pure(f3), p4: Xe.Pure(f4), p5: Xe.Pure(f5), p6: Xe.Pure(f6)) ->
+  {Xe.pure.bs(o => f6(f5(f4(f3(f2(f1(o)))))),
+     Xe.pure.then(f1, o => f6(f5(f4(f3(f2(o))))), p1,
+       Xe.pure.then(f2, o => f6(f5(f4(f3(o)))), p2,
+         Xe.pure.then(f3, o => f6(f5(f4(o))), p3,
+           Xe.pure.then(f4, o => f6(f5(o)), p4,
+             Xe.pure.then(f5, f6, p5, p6)))))) ==
+   K.app(Word(8n), K.app(Word(8n), Xe.pure.bs(f1, p1), Xe.pure.bs(f2, p2)),
+     K.app(Word(8n), K.app(Word(8n), Xe.pure.bs(f3, p3), Xe.pure.bs(f4, p4)),
+       K.app(Word(8n), Xe.pure.bs(f5, p5), Xe.pure.bs(f6, p6)))) : Bs()}:
+  (+b1, _) = p1
+  (+b2, _) = p2
+  (+b3, _) = p3
+  (+b4, _) = p4
+  (+b5, _) = p5
+  (+b6, _) = p6
+  +e34 = Equal.sym(Bs(), K.app(Word(8n), K.app(Word(8n), b3, b4), K.app(Word(8n), b5, b6)),
+    K.app(Word(8n), b3, K.app(Word(8n), b4, K.app(Word(8n), b5, b6))),
+    K.app.assoc(Word(8n), b3, b4, K.app(Word(8n), b5, b6)))
+  Equal.trans(Bs(),
+    K.app(Word(8n), b1, K.app(Word(8n), b2, K.app(Word(8n), b3, K.app(Word(8n), b4, K.app(Word(8n), b5, b6))))),
+    K.app(Word(8n), b1, K.app(Word(8n), b2, K.app(Word(8n), K.app(Word(8n), b3, b4), K.app(Word(8n), b5, b6)))),
+    K.app(Word(8n), K.app(Word(8n), b1, b2), K.app(Word(8n), K.app(Word(8n), b3, b4), K.app(Word(8n), b5, b6))),
+    Equal.cong(Bs(), Bs(), z => K.app(Word(8n), b1, K.app(Word(8n), b2, z)),
+      K.app(Word(8n), b3, K.app(Word(8n), b4, K.app(Word(8n), b5, b6))),
+      K.app(Word(8n), K.app(Word(8n), b3, b4), K.app(Word(8n), b5, b6)), e34),
+    Equal.sym(Bs(), K.app(Word(8n), K.app(Word(8n), b1, b2), K.app(Word(8n), K.app(Word(8n), b3, b4), K.app(Word(8n), b5, b6))),
+      K.app(Word(8n), b1, K.app(Word(8n), b2, K.app(Word(8n), K.app(Word(8n), b3, b4), K.app(Word(8n), b5, b6)))),
+      K.app.assoc(Word(8n), b1, b2, K.app(Word(8n), K.app(Word(8n), b3, b4), K.app(Word(8n), b5, b6)))))
+
+def dec.alu.add(pre: Nat, rex: XD.Rex, bs: Bs()) ->
+  {XD.Decode.op(pre, rex, Sd.Byte.to_u32(Sd.Byte.from_u32(1)), bs) == XD.Decode.alu_rm_r(pre, XS.AluOp.add{}, XD.Rex.width(Dc.Rex.w(rex)), rex, bs) : Maybe<&2, XD.Decoded>}:
+  match rex:
+    case XD.Rex{_, _, _, _, _}: {==}
+
+def heap_addr.ge(+idx: U32, +off: U32) ->
+  {Word.add(64n, Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), XW.U64.sext32(H.bits(0))) ==
+   Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)}:
+  X.adc.zero(64n, Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))))
+
+def heap_addr.ge.nc(+idx: U32, +off: U32, hnc: {H.carry(idx, off) == False{} : Bool}) ->
+  {Word.add(64n, Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), XW.U64.sext32(H.bits(0))) == H.W64(512, U32.add(idx, off)) : Word(64n)}:
+  Equal.trans(Word(64n),
+    Word.add(64n, Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), XW.U64.sext32(H.bits(0))),
+    Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))),
+    H.W64(512, U32.add(idx, off)),
+    heap_addr.ge(idx, off),
+    Equal.trans(Word(64n),
+      Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))),
+      Word.add(64n, H.W64(512, 0), H.W64(0, U32.add(idx, off))),
+      H.W64(512, U32.add(idx, off)),
+      Equal.cong(Word(64n), Word(64n), z => Word.add(64n, H.W64(512, 0), z),
+        Word.add(64n, H.W64(0, idx), H.W64(0, off)), H.W64(0, U32.add(idx, off)), add_w64_0.nc(idx, off, hnc)),
+      base_idx.eq(512, U32.add(idx, off))))
+
+def MemLoadPreGeOk(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +rsp: Word(64n), +rbp: Word(64n), +ctx: Ob.Ctx, +bs: Bs(), +idx: U32, +off: U32, +rest: List<&2, Sx.Wasm.Value>) -> Data:
+  Sigma<&2, &2, Nat, k =>
+  Sigma<&2, &2, XE.Regs, rs4 =>
+    K.P2({Nat.is_ge(k, 1n) == True{} : Bool},
+    K.P2({Nat.is_le(k, 5n) == True{} : Bool},
+    K.P2(XSt.Steps(k, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs4, xbytes, bits)),
+    K.P2({XE.Regs.rip(rs4) == Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs))) : Word(64n)},
+    K.P2(Iv.PinnedRegs(rs4, rsp, rbp),
+    K.P2({XE.Regs.get(rs4, 11) == Word.add(64n, H.W64(0, idx), H.W64(0, off)) : Word(64n)},
+    K.P2(Op.SlotRegsEx(rs, rs4, 3),
+         Iv.StackRel(rs4, xbytes, rbp, ctx, rest))))))))>>
+
+def use_mem_load_pre_ge(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +rsp: Word(64n), +rbp: Word(64n), +ctx: Ob.Ctx, +bs: Bs(), +idx: U32, +off: U32, +rest: List<&2, Sx.Wasm.Value>,
+  -R: Data, p: MemLoadPreGeOk(e, rs, xbytes, bits, rsp, rbp, ctx, bs, idx, off, rest),
+  f: @+k: Nat -> @+rs4: XE.Regs ->
+    {Nat.is_ge(k, 1n) == True{} : Bool} -> {Nat.is_le(k, 5n) == True{} : Bool} ->
+    XSt.Steps(k, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs4, xbytes, bits)) ->
+    {XE.Regs.rip(rs4) == Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs))) : Word(64n)} ->
+    Iv.PinnedRegs(rs4, rsp, rbp) -> {XE.Regs.get(rs4, 11) == Word.add(64n, H.W64(0, idx), H.W64(0, off)) : Word(64n)} ->
+    Op.SlotRegsEx(rs, rs4, 3) -> Iv.StackRel(rs4, xbytes, rbp, ctx, rest) -> R) -> R:
+  (+k, (+rs4, (hge, (hle, (hs, (erip, (hp, (e11, (hex, hstk))))))))) = p
+  f(k, rs4, hge, hle, hs, erip, hp, e11, hex, hstk)
+
+def step.mem_load_pre_ge(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +rest: List<&2, Sx.Wasm.Value>,
+  +ev_a: {Iv.SlotVal(rs, xbytes, rbp, ctx, a) == St.Val64(Sx.Wasm.Value.i32{idx}) : Word(64n)},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, rest),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc12: Mc.CodeSpan(K.app(Word(8n), Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11)), Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+  +hc34: Mc.CodeSpan(K.app(Word(8n), Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off)), Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3))),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e),
+    Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), K.app(Word(8n), Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11)), Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11)))))))) ->
+  MemLoadPreGeOk(e, rs, xbytes, bits, rsp, rbp, ctx,
+    K.app(Word(8n),
+      K.app(Word(8n), Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11)), Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))),
+      K.app(Word(8n), Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off)), Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3)))),
+    idx, off, rest):
+  +bs1 = Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11))
+  +bs2 = Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))
+  +bs12 = K.app(Word(8n), bs1, bs2)
+  +bs3 = Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off))
+  +bs4 = Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3))
+  +bs34 = K.app(Word(8n), bs3, bs4)
+  +bs14 = K.app(Word(8n), bs12, bs34)
+  +rip1 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs1)))
+  +rip12 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs12)))
+  +p12 = Mc.code_span.split_k(bs1, bs2, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs), hc12)
+  +hc1 = Op.p2.fst(Mc.CodeSpan(bs1, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+    Mc.CodeSpan(bs2, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip1), p12)
+  +hc2 = Op.p2.snd(Mc.CodeSpan(bs1, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+    Mc.CodeSpan(bs2, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip1), p12)
+  +p34 = Mc.code_span.split_k(bs3, bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12, hc34)
+  +hc3_raw = Op.p2.fst(Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip12, XW.U64.from_nat(List.length(&2, Word(8n), bs3)))), p34)
+  +hc4_raw = Op.p2.snd(Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip12, XW.U64.from_nat(List.length(&2, Word(8n), bs3)))), p34)
+  +elen3: {List.length(&2, Word(8n), bs3) == 5n : Nat} = {==}
+  use_mem_load_pre(e, rs, xbytes, bits, rsp, rbp, ctx, bs12, idx, rest,
+    MemLoadPreGeOk(e, rs, xbytes, bits, rsp, rbp, ctx, bs14, idx, off, rest),
+    step.mem_load_pre(e, rs, xbytes, bits, ctx, a, rsp, rbp, idx, rest, ev_a, hfs, hp, hstk, cs, hc1, hc2),
+    +k12 => +rs2 => hge12 => hle12 => hs12 => +erip2 => +hp2 => +e11_2 => hex2 => hstk2 =>
+      +rip3 = Word.add(64n, XE.Regs.rip(rs2), XW.U64.from_nat(5n))
+      +rs3_r = XE.Regs.set_rip(rs2, rip3)
+      +rs3 = XE.Regs.set(rs3_r, 3, H.W64(0, off))
+      +hs3 = Mc.step.imm32(e, rs2, xbytes, bits, 3, off, {==}, cs,
+        (%Equal.sym(Word(64n), XE.Regs.rip(rs2), rip12, erip2) : Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc3_raw))
+      +rip3_0 = Word.add(64n, rip12, XW.U64.from_nat(5n))
+      +erip3: {XE.Regs.rip(rs3) == rip3_0 : Word(64n)} =
+        Equal.trans(Word(64n), XE.Regs.rip(rs3), rip3, rip3_0,
+          Equal.trans(Word(64n), XE.Regs.rip(rs3), XE.Regs.rip(rs3_r), rip3, St.regs.rip.set(rs3_r, 3, H.W64(0, off), {==}), Mc.regs.rip.set_rip(rs2, rip3)),
+          Equal.cong(Word(64n), Word(64n), z => Word.add(64n, z, XW.U64.from_nat(5n)), XE.Regs.rip(rs2), rip12, erip2))
+      +hp3 = Iv.pinned.set_reg_other(rs3_r, rsp, rbp, 3, H.W64(0, off), Iv.pinned.set_rip(rs2, rsp, rbp, rip3, hp2), {==}, {==}, {==}, {==}, {==}, {==}, {==})
+      +hex3: Op.SlotRegsEx(rs, rs3, 3) = Op.slot_regs_eq.set_reserved(rs, rs3_r, 3, H.W64(0, off), {==}, {==}, Op.slot_regs_eq.set_rip(rs, rs2, rip3, hex2))
+      +e3_3: {XE.Regs.get(rs3, 3) == H.W64(0, off) : Word(64n)} = St.regs.get.set.eq(rs3_r, 3, H.W64(0, off), {==})
+      +e11_3: {XE.Regs.get(rs3, 11) == H.W64(0, idx) : Word(64n)} =
+        Equal.trans(Word(64n), XE.Regs.get(rs3, 11), XE.Regs.get(rs3_r, 11), H.W64(0, idx),
+          St.regs.get.set.ne(rs3_r, 3, 11, H.W64(0, off), {==}, {==}, {==}),
+          Equal.trans(Word(64n), XE.Regs.get(rs3_r, 11), XE.Regs.get(rs2, 11), H.W64(0, idx),
+            St.regs.get.set_rip(rs2, 11, rip3), e11_2))
+      +sum = Word.add(64n, H.W64(0, idx), H.W64(0, off))
+      +fl = XW.Flags.add(64n, H.W64(0, idx), H.W64(0, off), sum)
+      +rip4 = Word.add(64n, XE.Regs.rip(rs3), XW.U64.from_nat(3n))
+      +rs4_r = XE.Regs.set_rip(rs3, rip4)
+      +rs4_f = XE.Regs.set_flags(rs4_r, fl)
+      +rs4 = XE.Regs.set(rs4_f, 11, sum)
+      +hev4: {XE.Alu.eval64(XS.AluOp.add{}, XE.Regs.get(rs3, 11), XE.Regs.get(rs3, 3)) == XE.AluRes{sum, fl, True{}} : XE.AluRes} =
+        (%Equal.sym(Word(64n), XE.Regs.get(rs3, 11), H.W64(0, idx), e11_3) : {XE.Alu.eval64(XS.AluOp.add{}, _, XE.Regs.get(rs3, 3)) == XE.AluRes{sum, fl, True{}} : XE.AluRes};
+         %Equal.sym(Word(64n), XE.Regs.get(rs3, 3), H.W64(0, off), e3_3) : {XE.Alu.eval64(XS.AluOp.add{}, H.W64(0, idx), _) == XE.AluRes{sum, fl, True{}} : XE.AluRes}; {==})
+      +hs4 = Op.step.alu64.w(e, rs3, xbytes, bits, 1, XS.AluOp.add{}, 11, 3, sum, fl, dec.alu.add, hev4, {==}, {==}, cs,
+        (%Equal.sym(Word(64n), XE.Regs.rip(rs3), rip3_0, erip3) : Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc4_raw))
+      +erip4: {XE.Regs.rip(rs4) == Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs14))) : Word(64n)} =
+        Equal.trans(Word(64n), XE.Regs.rip(rs4), Word.add(64n, rip3_0, XW.U64.from_nat(3n)),
+          Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs14))),
+          Equal.trans(Word(64n), XE.Regs.rip(rs4), rip4, Word.add(64n, rip3_0, XW.U64.from_nat(3n)),
+            Equal.trans(Word(64n), XE.Regs.rip(rs4), XE.Regs.rip(rs4_f), rip4, St.regs.rip.set(rs4_f, 11, sum, {==}),
+              Equal.trans(Word(64n), XE.Regs.rip(rs4_f), XE.Regs.rip(rs4_r), rip4, St.regs.rip.set_flags(rs4_r, fl), Mc.regs.rip.set_rip(rs3, rip4))),
+            Equal.cong(Word(64n), Word(64n), z => Word.add(64n, z, XW.U64.from_nat(3n)), XE.Regs.rip(rs3), rip3_0, erip3)),
+          Equal.trans(Word(64n), Word.add(64n, rip3_0, XW.U64.from_nat(3n)),
+            Word.add(64n, rip12, XW.U64.from_nat(8n)),
+            Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs14))),
+            Mc.add.rip.assoc(rip12, 5n, 3n),
+            Equal.trans(Word(64n), Word.add(64n, rip12, XW.U64.from_nat(8n)),
+              Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(Nat.add(List.length(&2, Word(8n), bs12), 8n))),
+              Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs14))),
+              Mc.add.rip.assoc(XE.Regs.rip(rs), List.length(&2, Word(8n), bs12), 8n),
+              Equal.cong(Nat, Word(64n), z => Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(z)),
+                Nat.add(List.length(&2, Word(8n), bs12), 8n), List.length(&2, Word(8n), bs14),
+                Equal.sym(Nat, List.length(&2, Word(8n), bs14), Nat.add(List.length(&2, Word(8n), bs12), 8n),
+                  Op.list.len.kapp(Word(8n), bs12, bs34))))))
+      +hp4 = Iv.pinned.set_reg_other(rs4_f, rsp, rbp, 11, sum, Iv.pinned.set_flags(rs4_r, rsp, rbp, fl, Iv.pinned.set_rip(rs3, rsp, rbp, rip4, hp3)), {==}, {==}, {==}, {==}, {==}, {==}, {==})
+      +hex4: Op.SlotRegsEx(rs, rs4, 3) =
+        Op.slot_regs_eq.set_reserved(rs, rs4_f, 11, sum, {==}, {==}, Op.slot_regs_eq.set_flags(rs, rs4_r, fl, Op.slot_regs_eq.set_rip(rs, rs3, rip4, hex3)))
+      +e11_4: {XE.Regs.get(rs4, 11) == sum : Word(64n)} = St.regs.get.set.eq(rs4_f, 11, sum, {==})
+      +k13 = Nat.add(k12, 1n)
+      +k14 = Nat.add(k13, 1n)
+      +hs13 = XSt.steps.trans(k12, 1n, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs2, xbytes, bits), Mc.StateOf(e, rs3, xbytes, bits), hs12, hs3)
+      +hs14 = XSt.steps.trans(k13, 1n, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs3, xbytes, bits), Mc.StateOf(e, rs4, xbytes, bits), hs13, hs4)
+      (k14, (rs4,
+        (Op.nat.ge1.add_r(k13, 1n, {==}),
+        (Op.nat.le.add(k13, 4n, 1n, 1n, Op.nat.le.add(k12, 3n, 1n, 1n, hle12, {==}), {==}),
+        (hs14,
+        (erip4, (hp4, (e11_4, (hex4, stack_rel.of_eq(rs, rs4, xbytes, rbp, ctx, rest, hstk, hex4)))))))))))
+
 # 3A-1. load{off} (ok & trap)
-def step.instr.load.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+def step.instr.load.ok.lt(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
   +ctx: Ob.Ctx, +a: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
   +idx: U32, +rest: List<&2, Sx.Wasm.Value>, +wmem: WmM.Wasm.Bytes,
   +ho: {U32.is_lt(off, 2147483648) == True{} : Bool},
@@ -2084,17 +2266,17 @@ def step.instr.load.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<
   +hp: Iv.PinnedRegs(rs, rsp, rbp),
   +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i32{idx}, rest}),
   +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
-  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load(off, ctx, a)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load.lt(off, ctx, a)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   Op.OpOk(e, rs, xbytes, bits, rsp, rbp, ctx,
-    Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load(off, ctx, a)),
+    Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load.lt(off, ctx, a)),
     Con{Sx.Wasm.Value.i64{WmM.Wasm.Bytes.read(8n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, off)))}, rest}):
   (+ev_a_raw, +hstk_r) = hstk
   +bs1 = Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11))
   +bs2 = Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))
   +bs3 = Xe.pure.bs(o => Ob.X.load_idx(11, 12, 11, off, o), Xe.pure.load_idx(11, 12, 11, off))
   +bs4 = Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, o), Xe.pure.store_slot(ctx, a, 11))
-  +bs_all = Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load(off, ctx, a))
+  +bs_all = Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load.lt(off, ctx, a))
   +eb = pure.bs.then3(o => Ob.Load.slot(ctx, a, 11, o), o => Ob.X.mov32(11, 11, o), o => Ob.X.load_idx(11, 12, 11, off, o), o => Ob.Store.slot(ctx, a, 11, o),
     Xe.pure.load_slot(ctx, a, 11), Xe.pure.mov32(11, 11), Xe.pure.load_idx(11, 12, 11, off), Xe.pure.store_slot(ctx, a, 11))
   +ed: {U32.from_nat(List.length(&2, Sx.Wasm.Value, rest)) == a : U32} =
@@ -2124,7 +2306,7 @@ def step.instr.load.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<
     Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip12, XW.U64.from_nat(List.length(&2, Word(8n), bs3)))), hcs34)
   +hc4_raw = Op.p2.snd(Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
     Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip12, XW.U64.from_nat(List.length(&2, Word(8n), bs3)))), hcs34)
-  +nc_pair = Iv.fits.no_carry8(env.p0(e), idx, off, hp0, ho, hfits)
+  +nc_pair = Iv.fits.no_carry8(env.p0(e), idx, off, hp0, hfits)
   +hnc_io = Op.p2.fst({H.carry(idx, off) == False{} : Bool}, {H.carry(U32.add(idx, off), 7) == False{} : Bool}, nc_pair)
   +hnc7 = Op.p2.snd({H.carry(idx, off) == False{} : Bool}, {H.carry(U32.add(idx, off), 7) == False{} : Bool}, nc_pair)
   +res_v: Sx.Wasm.Value = Sx.Wasm.Value.i64{WmM.Wasm.Bytes.read(8n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, off)))}
@@ -2147,7 +2329,7 @@ def step.instr.load.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<
           {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.from_nat(8n), True{}, False{}, False{}) == True{} : Bool};
          Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), H.W64(0, 8), True{}, False{}, False{}),
            WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)), True{},
-           env.can.heap(e, idx, off, 8, True{}, False{}, hp0, hcode, ho, {==}), hfits))
+           env.can.heap(e, idx, off, 8, True{}, False{}, hp0, hcode), hfits))
       +hs3 = Mc.step.load_idx.r12.ok(e, rs2, xbytes, bits, off, hcan, cs,
         (%Equal.sym(Word(64n), XE.Regs.rip(rs2), rip12, erip2) : Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc3_raw))
       +eval: {St.Bytes.load64(xbytes, addr2) == St.Val64(res_v) : Word(64n)} =
@@ -2162,9 +2344,164 @@ def step.instr.load.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<
               Equal.sym(Word(64n), Word.add(64n, H.W64(0, idx), H.W64(0, off)), H.W64(0, U32.add(idx, off)), add_w64_0.nc(idx, off, hnc_io)))))
       step.mem_load_finish(e, rs, rs2, xbytes, bits, ctx, a, rsp, rbp, bs_all, bs1, bs2, bs3, bs4,
         k12, 8n, St.Bytes.load64(xbytes, addr2), res_v, rest, ea_len, eb, {==}, eval,
-        hge12, hle12, hs12, erip2, hp2, hstk2, hs3, hfs, hok, cs, hc4_raw, {==}))
+        hge12, K.le.trans(k12, 3n, 5n, hle12, {==}), hs12, erip2, hp2, hstk2, hs3, hfs, hok, cs, hc4_raw, {==}))
 
-def step.instr.load.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+def step.instr.load.ok.ge(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +rest: List<&2, Sx.Wasm.Value>, +wmem: WmM.Wasm.Bytes,
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == True{} : Bool},
+  +hmb: St.MemBytes(xbytes, 512, wmem),
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hok: Op.SlotOk(ctx, a),
+  +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i32{idx}, rest}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, 0, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.load.ge(off, ctx, a)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  Op.OpOk(e, rs, xbytes, bits, rsp, rbp, ctx,
+    Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, 0, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.load.ge(off, ctx, a)),
+    Con{Sx.Wasm.Value.i64{WmM.Wasm.Bytes.read(8n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, off)))}, rest}):
+  (+ev_a_raw, +hstk_r) = hstk
+  +bs1 = Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11))
+  +bs2 = Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))
+  +bs12 = K.app(Word(8n), bs1, bs2)
+  +bs3 = Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off))
+  +bs4 = Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3))
+  +bs34 = K.app(Word(8n), bs3, bs4)
+  +bs5 = Xe.pure.bs(o => Ob.X.load_idx(11, 12, 11, 0, o), Xe.pure.load_idx(11, 12, 11, 0))
+  +bs6 = Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, o), Xe.pure.store_slot(ctx, a, 11))
+  +bs_all = Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, 0, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.load.ge(off, ctx, a))
+  +eb = pure.bs.then6_group(o => Ob.Load.slot(ctx, a, 11, o), o => Ob.X.mov32(11, 11, o), o => Ob.X.imm32(3, off, o), o => Ob.X.rr64(1, 11, 3, o), o => Ob.X.load_idx(11, 12, 11, 0, o), o => Ob.Store.slot(ctx, a, 11, o),
+    Xe.pure.load_slot(ctx, a, 11), Xe.pure.mov32(11, 11), Xe.pure.imm32(3, off), Xe.pure.rr64(1, 11, 3), Xe.pure.load_idx(11, 12, 11, 0), Xe.pure.store_slot(ctx, a, 11))
+  +ed: {U32.from_nat(List.length(&2, Sx.Wasm.Value, rest)) == a : U32} =
+    Equal.trans(U32, U32.from_nat(List.length(&2, Sx.Wasm.Value, rest)), U32.from_nat(U32.to_nat(a)), a,
+      Equal.cong(Nat, U32, z => U32.from_nat(z), List.length(&2, Sx.Wasm.Value, rest), U32.to_nat(a), Equal.sym(Nat, U32.to_nat(a), List.length(&2, Sx.Wasm.Value, rest), ea_len)),
+      Op.u32.from_to_nat(a))
+  +ev_a: {Iv.SlotVal(rs, xbytes, rbp, ctx, a) == St.Val64(Sx.Wasm.Value.i32{idx}) : Word(64n)} =
+    (%ed : {Iv.SlotVal(rs, xbytes, rbp, ctx, _) == St.Val64(Sx.Wasm.Value.i32{idx}) : Word(64n)}; ev_a_raw)
+  +hcs = code_span.split4(bs_all, bs12, bs34, bs5, bs6, eb, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs), hc)
+  +rip12 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs12)))
+  +rip14 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), K.app(Word(8n), bs12, bs34))))
+  +hc12 = Op.p2.fst(Mc.CodeSpan(bs12, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+    K.P2(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+         Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5)))))), hcs)
+  +hcs234 = Op.p2.snd(Mc.CodeSpan(bs12, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+    K.P2(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+         Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5)))))), hcs)
+  +hc34 = Op.p2.fst(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+         Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5))))), hcs234)
+  +hcs56 = Op.p2.snd(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+         Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5))))), hcs234)
+  +hc5_raw = Op.p2.fst(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+    Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5)))), hcs56)
+  +hc6_raw = Op.p2.snd(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+    Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5)))), hcs56)
+  +nc_pair = Iv.fits.no_carry8(env.p0(e), idx, off, hp0, hfits)
+  +hnc_io = Op.p2.fst({H.carry(idx, off) == False{} : Bool}, {H.carry(U32.add(idx, off), 7) == False{} : Bool}, nc_pair)
+  +hnc7 = Op.p2.snd({H.carry(idx, off) == False{} : Bool}, {H.carry(U32.add(idx, off), 7) == False{} : Bool}, nc_pair)
+  +res_v: Sx.Wasm.Value = Sx.Wasm.Value.i64{WmM.Wasm.Bytes.read(8n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, off)))}
+  use_mem_load_pre_ge(e, rs, xbytes, bits, rsp, rbp, ctx, K.app(Word(8n), bs12, bs34), idx, off, rest,
+    Op.OpOk(e, rs, xbytes, bits, rsp, rbp, ctx, bs_all, Con{res_v, rest}),
+    step.mem_load_pre_ge(e, rs, xbytes, bits, ctx, a, off, rsp, rbp, idx, rest, ev_a, hfs, hp, hstk_r, cs, hc12, hc34),
+    +k14 => +rs4 => hge14 => hle14 => hs14 => +erip4 => +hp4 => +e11 => hex4 => hstk4 =>
+      +er12 = pinned.r12(rs4, rsp, rbp, hp4)
+      +addr4 = Word.add(64n, Word.add(64n, XE.Regs.get(rs4, 12), XE.Regs.get(rs4, 11)), XW.U64.sext32(H.bits(0)))
+      +eaddr_heap: {addr4 == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)} =
+        (%Equal.sym(Word(64n), XE.Regs.get(rs4, 12), St.Heap.va(), er12) : {Word.add(64n, Word.add(64n, _, XE.Regs.get(rs4, 11)), XW.U64.sext32(H.bits(0))) == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)};
+         %Equal.sym(Word(64n), XE.Regs.get(rs4, 11), Word.add(64n, H.W64(0, idx), H.W64(0, off)), e11) : {Word.add(64n, Word.add(64n, St.Heap.va(), _), XW.U64.sext32(H.bits(0))) == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)};
+         heap_addr.ge(idx, off))
+      +eaddr_nc: {addr4 == H.W64(512, U32.add(idx, off)) : Word(64n)} =
+        (%Equal.sym(Word(64n), XE.Regs.get(rs4, 12), St.Heap.va(), er12) : {Word.add(64n, Word.add(64n, _, XE.Regs.get(rs4, 11)), XW.U64.sext32(H.bits(0))) == H.W64(512, U32.add(idx, off)) : Word(64n)};
+         %Equal.sym(Word(64n), XE.Regs.get(rs4, 11), Word.add(64n, H.W64(0, idx), H.W64(0, off)), e11) : {Word.add(64n, Word.add(64n, St.Heap.va(), _), XW.U64.sext32(H.bits(0))) == H.W64(512, U32.add(idx, off)) : Word(64n)};
+         heap_addr.ge.nc(idx, off, hnc_io))
+      +hcan: {XM.Vmas.can(Mc.Env.vmas(e), addr4, XW.U64.from_nat(8n), True{}, False{}, False{}) == True{} : Bool} =
+        (%Equal.sym(Word(64n), addr4, Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), eaddr_heap) :
+          {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.from_nat(8n), True{}, False{}, False{}) == True{} : Bool};
+         Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), H.W64(0, 8), True{}, False{}, False{}),
+           WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)), True{},
+           env.can.heap(e, idx, off, 8, True{}, False{}, hp0, hcode), hfits))
+      +hs5 = Mc.step.load_idx.r12.ok(e, rs4, xbytes, bits, 0, hcan, cs,
+        (%Equal.sym(Word(64n), XE.Regs.rip(rs4), rip14, erip4) : Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc5_raw))
+      +eval: {St.Bytes.load64(xbytes, addr4) == St.Val64(res_v) : Word(64n)} =
+        Equal.trans(Word(64n), St.Bytes.load64(xbytes, addr4), St.Bytes.load64(xbytes, H.W64(512, U32.add(idx, off))), St.Val64(res_v),
+          Equal.cong(Word(64n), Word(64n), z => St.Bytes.load64(xbytes, z), addr4, H.W64(512, U32.add(idx, off)), eaddr_nc),
+          Equal.trans(Word(64n), St.Bytes.load64(xbytes, H.W64(512, U32.add(idx, off))),
+            WmM.Wasm.Bytes.read(8n, False{}, wmem, H.W64(0, U32.add(idx, off))),
+            WmM.Wasm.Bytes.read(8n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, off))),
+            Iv.mem_bytes.load64(xbytes, 512, wmem, U32.add(idx, off), hmb, hnc7),
+            Equal.cong(Word(64n), Word(64n), z => WmM.Wasm.Bytes.read(8n, False{}, wmem, z),
+              H.W64(0, U32.add(idx, off)), Word.add(64n, H.W64(0, idx), H.W64(0, off)),
+              Equal.sym(Word(64n), Word.add(64n, H.W64(0, idx), H.W64(0, off)), H.W64(0, U32.add(idx, off)), add_w64_0.nc(idx, off, hnc_io)))))
+      step.mem_load_finish(e, rs, rs4, xbytes, bits, ctx, a, rsp, rbp, bs_all, bs12, bs34, bs5, bs6,
+        k14, 8n, St.Bytes.load64(xbytes, addr4), res_v, rest, ea_len, eb, {==}, eval,
+        hge14, hle14, hs14, erip4, hp4, hstk4, hs5, hfs, hok, cs, hc6_raw, {==}))
+
+def step.instr.load.ok.if(lt: Bool, +e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +rest: List<&2, Sx.Wasm.Value>, +wmem: WmM.Wasm.Bytes,
+  +elt: {U32.is_lt(off, 2147483648) == lt : Bool},
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == True{} : Bool},
+  +hmb: St.MemBytes(xbytes, 512, wmem),
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hok: Op.SlotOk(ctx, a),
+  +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i32{idx}, rest}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.load(off, ctx, a, o), Xe.pure.load(off, ctx, a)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  Op.OpOk(e, rs, xbytes, bits, rsp, rbp, ctx,
+    Xe.pure.bs(o => Ob.Emit.load(off, ctx, a, o), Xe.pure.load(off, ctx, a)),
+    Con{Sx.Wasm.Value.i64{WmM.Wasm.Bytes.read(8n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, off)))}, rest}):
+  match lt elt:
+    case True{} ho:
+      +eb = Op.pure.if.t(U32.is_lt(off, 2147483648),
+        o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))),
+        o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, 0, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))),
+        Xe.pure.load.lt(off, ctx, a), Xe.pure.load.ge(off, ctx, a), ho)
+      %Equal.sym(Bs(), Xe.pure.bs(o => Ob.Emit.load(off, ctx, a, o), Xe.pure.load(off, ctx, a)),
+        Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load.lt(off, ctx, a)), eb) :
+        Op.OpOk(e, rs, xbytes, bits, rsp, rbp, ctx, _, Con{Sx.Wasm.Value.i64{WmM.Wasm.Bytes.read(8n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, off)))}, rest})
+      step.instr.load.ok.lt(e, rs, xbytes, bits, ctx, a, off, rsp, rbp, idx, rest, wmem, ho, hp0, hcode, hfits, hmb, ea_len, hfs, hok, hp, hstk, cs,
+        (%eb : Mc.CodeSpan(_, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)); hc))
+    case False{} hge:
+      +eb = Op.pure.if.f(U32.is_lt(off, 2147483648),
+        o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))),
+        o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, 0, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))),
+        Xe.pure.load.lt(off, ctx, a), Xe.pure.load.ge(off, ctx, a), hge)
+      %Equal.sym(Bs(), Xe.pure.bs(o => Ob.Emit.load(off, ctx, a, o), Xe.pure.load(off, ctx, a)),
+        Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, 0, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.load.ge(off, ctx, a)), eb) :
+        Op.OpOk(e, rs, xbytes, bits, rsp, rbp, ctx, _, Con{Sx.Wasm.Value.i64{WmM.Wasm.Bytes.read(8n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, off)))}, rest})
+      step.instr.load.ok.ge(e, rs, xbytes, bits, ctx, a, off, rsp, rbp, idx, rest, wmem, hp0, hcode, hfits, hmb, ea_len, hfs, hok, hp, hstk, cs,
+        (%eb : Mc.CodeSpan(_, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)); hc))
+
+def step.instr.load.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +rest: List<&2, Sx.Wasm.Value>, +wmem: WmM.Wasm.Bytes,
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == True{} : Bool},
+  +hmb: St.MemBytes(xbytes, 512, wmem),
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hok: Op.SlotOk(ctx, a),
+  +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i32{idx}, rest}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.load(off, ctx, a, o), Xe.pure.load(off, ctx, a)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  Op.OpOk(e, rs, xbytes, bits, rsp, rbp, ctx,
+    Xe.pure.bs(o => Ob.Emit.load(off, ctx, a, o), Xe.pure.load(off, ctx, a)),
+    Con{Sx.Wasm.Value.i64{WmM.Wasm.Bytes.read(8n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, off)))}, rest}):
+  step.instr.load.ok.if(U32.is_lt(off, 2147483648), e, rs, xbytes, bits, ctx, a, off, rsp, rbp, idx, rest, wmem, {==}, hp0, hcode, hfits, hmb, ea_len, hfs, hok, hp, hstk, cs, hc)
+
+def step.instr.load.trap.lt(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
   +ctx: Ob.Ctx, +a: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
   +idx: U32, +rest: List<&2, Sx.Wasm.Value>,
   +ho: {U32.is_lt(off, 2147483648) == True{} : Bool},
@@ -2175,7 +2512,7 @@ def step.instr.load.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Lis
   +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
   +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i32{idx}, rest}),
   +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
-  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load(off, ctx, a)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load.lt(off, ctx, a)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   Op.OpTrap(e, rs, xbytes, bits):
   (+ev_a_raw, +hstk_r) = hstk
@@ -2183,7 +2520,7 @@ def step.instr.load.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Lis
   +bs2 = Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))
   +bs3 = Xe.pure.bs(o => Ob.X.load_idx(11, 12, 11, off, o), Xe.pure.load_idx(11, 12, 11, off))
   +bs4 = Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, o), Xe.pure.store_slot(ctx, a, 11))
-  +bs_all = Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load(off, ctx, a))
+  +bs_all = Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.load.lt(off, ctx, a))
   +eb = pure.bs.then3(o => Ob.Load.slot(ctx, a, 11, o), o => Ob.X.mov32(11, 11, o), o => Ob.X.load_idx(11, 12, 11, off, o), o => Ob.Store.slot(ctx, a, 11, o),
     Xe.pure.load_slot(ctx, a, 11), Xe.pure.mov32(11, 11), Xe.pure.load_idx(11, 12, 11, off), Xe.pure.store_slot(ctx, a, 11))
   +ed: {U32.from_nat(List.length(&2, Sx.Wasm.Value, rest)) == a : U32} =
@@ -2226,11 +2563,127 @@ def step.instr.load.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Lis
           {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.from_nat(8n), True{}, False{}, False{}) == False{} : Bool};
          Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), H.W64(0, 8), True{}, False{}, False{}),
            WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)), False{},
-           env.can.heap(e, idx, off, 8, True{}, False{}, hp0, hcode, ho, {==}), hfits))
+           env.can.heap(e, idx, off, 8, True{}, False{}, hp0, hcode), hfits))
       (k12, (Mc.StateOf(e, rs2, xbytes, bits),
         (K.le.trans(k12, 3n, 10n, hle12, {==}),
         (hs12, Mc.step.load_idx.r12.trap(e, rs2, xbytes, bits, off, hcan, cs,
           (%Equal.sym(Word(64n), XE.Regs.rip(rs2), rip12, erip2) : Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc3_raw)))))))
+
+def step.instr.load.trap.ge(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +rest: List<&2, Sx.Wasm.Value>,
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == False{} : Bool},
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i32{idx}, rest}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, 0, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.load.ge(off, ctx, a)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  Op.OpTrap(e, rs, xbytes, bits):
+  (+ev_a_raw, +hstk_r) = hstk
+  +bs1 = Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11))
+  +bs2 = Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))
+  +bs12 = K.app(Word(8n), bs1, bs2)
+  +bs3 = Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off))
+  +bs4 = Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3))
+  +bs34 = K.app(Word(8n), bs3, bs4)
+  +bs5 = Xe.pure.bs(o => Ob.X.load_idx(11, 12, 11, 0, o), Xe.pure.load_idx(11, 12, 11, 0))
+  +bs6 = Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, o), Xe.pure.store_slot(ctx, a, 11))
+  +bs_all = Xe.pure.bs(o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, 0, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.load.ge(off, ctx, a))
+  +eb = pure.bs.then6_group(o => Ob.Load.slot(ctx, a, 11, o), o => Ob.X.mov32(11, 11, o), o => Ob.X.imm32(3, off, o), o => Ob.X.rr64(1, 11, 3, o), o => Ob.X.load_idx(11, 12, 11, 0, o), o => Ob.Store.slot(ctx, a, 11, o),
+    Xe.pure.load_slot(ctx, a, 11), Xe.pure.mov32(11, 11), Xe.pure.imm32(3, off), Xe.pure.rr64(1, 11, 3), Xe.pure.load_idx(11, 12, 11, 0), Xe.pure.store_slot(ctx, a, 11))
+  +ed: {U32.from_nat(List.length(&2, Sx.Wasm.Value, rest)) == a : U32} =
+    Equal.trans(U32, U32.from_nat(List.length(&2, Sx.Wasm.Value, rest)), U32.from_nat(U32.to_nat(a)), a,
+      Equal.cong(Nat, U32, z => U32.from_nat(z), List.length(&2, Sx.Wasm.Value, rest), U32.to_nat(a), Equal.sym(Nat, U32.to_nat(a), List.length(&2, Sx.Wasm.Value, rest), ea_len)),
+      Op.u32.from_to_nat(a))
+  +ev_a: {Iv.SlotVal(rs, xbytes, rbp, ctx, a) == St.Val64(Sx.Wasm.Value.i32{idx}) : Word(64n)} =
+    (%ed : {Iv.SlotVal(rs, xbytes, rbp, ctx, _) == St.Val64(Sx.Wasm.Value.i32{idx}) : Word(64n)}; ev_a_raw)
+  +hcs = code_span.split4(bs_all, bs12, bs34, bs5, bs6, eb, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs), hc)
+  +rip12 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs12)))
+  +rip14 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), K.app(Word(8n), bs12, bs34))))
+  +hc12 = Op.p2.fst(Mc.CodeSpan(bs12, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+    K.P2(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+         Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5)))))), hcs)
+  +hcs234 = Op.p2.snd(Mc.CodeSpan(bs12, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+    K.P2(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+         Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5)))))), hcs)
+  +hc34 = Op.p2.fst(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+         Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5))))), hcs234)
+  +hcs56 = Op.p2.snd(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+         Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5))))), hcs234)
+  +hc5_raw = Op.p2.fst(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14),
+    Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5)))), hcs56)
+  use_mem_load_pre_ge(e, rs, xbytes, bits, rsp, rbp, ctx, K.app(Word(8n), bs12, bs34), idx, off, rest,
+    Op.OpTrap(e, rs, xbytes, bits),
+    step.mem_load_pre_ge(e, rs, xbytes, bits, ctx, a, off, rsp, rbp, idx, rest, ev_a, hfs, hp, hstk_r, cs, hc12, hc34),
+    +k14 => +rs4 => _ => hle14 => hs14 => +erip4 => +hp4 => +e11 => _ => _ =>
+      +er12 = pinned.r12(rs4, rsp, rbp, hp4)
+      +addr4 = Word.add(64n, Word.add(64n, XE.Regs.get(rs4, 12), XE.Regs.get(rs4, 11)), XW.U64.sext32(H.bits(0)))
+      +eaddr_heap: {addr4 == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)} =
+        (%Equal.sym(Word(64n), XE.Regs.get(rs4, 12), St.Heap.va(), er12) : {Word.add(64n, Word.add(64n, _, XE.Regs.get(rs4, 11)), XW.U64.sext32(H.bits(0))) == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)};
+         %Equal.sym(Word(64n), XE.Regs.get(rs4, 11), Word.add(64n, H.W64(0, idx), H.W64(0, off)), e11) : {Word.add(64n, Word.add(64n, St.Heap.va(), _), XW.U64.sext32(H.bits(0))) == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)};
+         heap_addr.ge(idx, off))
+      +hcan: {XM.Vmas.can(Mc.Env.vmas(e), addr4, XW.U64.from_nat(8n), True{}, False{}, False{}) == False{} : Bool} =
+        (%Equal.sym(Word(64n), addr4, Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), eaddr_heap) :
+          {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.from_nat(8n), True{}, False{}, False{}) == False{} : Bool};
+         Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), H.W64(0, 8), True{}, False{}, False{}),
+           WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)), False{},
+           env.can.heap(e, idx, off, 8, True{}, False{}, hp0, hcode), hfits))
+      (k14, (Mc.StateOf(e, rs4, xbytes, bits),
+        (K.le.trans(k14, 5n, 10n, hle14, {==}),
+        (hs14, Mc.step.load_idx.r12.trap(e, rs4, xbytes, bits, 0, hcan, cs,
+          (%Equal.sym(Word(64n), XE.Regs.rip(rs4), rip14, erip4) : Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc5_raw)))))))
+
+def step.instr.load.trap.if(lt: Bool, +e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +rest: List<&2, Sx.Wasm.Value>,
+  +elt: {U32.is_lt(off, 2147483648) == lt : Bool},
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == False{} : Bool},
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i32{idx}, rest}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.load(off, ctx, a, o), Xe.pure.load(off, ctx, a)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  Op.OpTrap(e, rs, xbytes, bits):
+  match lt elt:
+    case True{} ho:
+      +eb = Op.pure.if.t(U32.is_lt(off, 2147483648),
+        o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))),
+        o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, 0, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))),
+        Xe.pure.load.lt(off, ctx, a), Xe.pure.load.ge(off, ctx, a), ho)
+      step.instr.load.trap.lt(e, rs, xbytes, bits, ctx, a, off, rsp, rbp, idx, rest, ho, hp0, hcode, hfits, ea_len, hfs, hp, hstk, cs,
+        (%eb : Mc.CodeSpan(_, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)); hc))
+    case False{} hge:
+      +eb = Op.pure.if.f(U32.is_lt(off, 2147483648),
+        o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))),
+        o => Ob.Store.slot(ctx, a, 11, Ob.X.load_idx(11, 12, 11, 0, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))),
+        Xe.pure.load.lt(off, ctx, a), Xe.pure.load.ge(off, ctx, a), hge)
+      step.instr.load.trap.ge(e, rs, xbytes, bits, ctx, a, off, rsp, rbp, idx, rest, hp0, hcode, hfits, ea_len, hfs, hp, hstk, cs,
+        (%eb : Mc.CodeSpan(_, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)); hc))
+
+def step.instr.load.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +rest: List<&2, Sx.Wasm.Value>,
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == False{} : Bool},
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i32{idx}, rest}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.load(off, ctx, a, o), Xe.pure.load(off, ctx, a)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  Op.OpTrap(e, rs, xbytes, bits):
+  step.instr.load.trap.if(U32.is_lt(off, 2147483648), e, rs, xbytes, bits, ctx, a, off, rsp, rbp, idx, rest, {==}, hp0, hcode, hfits, ea_len, hfs, hp, hstk, cs, hc)
 
 # 3A-2. load8{} (ok & trap)
 def step.instr.load8.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
@@ -2307,7 +2760,7 @@ def step.instr.load8.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List
           {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.one(), True{}, False{}, False{}) == True{} : Bool};
          Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, 0))), H.W64(0, 1), True{}, False{}, False{}),
            WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, 0))), H.W64(0, 1)), True{},
-           env.can.heap(e, idx, 0, 1, True{}, False{}, hp0, hcode, {==}, {==}), hfits))
+           env.can.heap(e, idx, 0, 1, True{}, False{}, hp0, hcode), hfits))
       +hs3 = Mc.step.load8_r11.ok(e, rs2, xbytes, bits, hcan, cs,
         (%Equal.sym(Word(64n), XE.Regs.rip(rs2), rip12, erip2) : Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc3_raw))
       +eb_val: {XM.Bytes.get(xbytes, addr2) == WmM.Wasm.Bytes.read(1n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, 0))) : Word(8n)} =
@@ -2324,7 +2777,7 @@ def step.instr.load8.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List
           WmM.Wasm.Bytes.read(1n, False{}, wmem, Word.add(64n, H.W64(0, idx), H.W64(0, 0))), eb_val)
       step.mem_load_finish(e, rs, rs2, xbytes, bits, ctx, a, rsp, rbp, bs_all, bs1, bs2, bs3, bs4,
         k12, 5n, XW.U64.of_u8(XM.Bytes.get(xbytes, addr2)), res_v, rest, ea_len, eb, {==}, eval,
-        hge12, hle12, hs12, erip2, hp2, hstk2, hs3, hfs, hok, cs, hc4_raw, {==}))
+        hge12, K.le.trans(k12, 3n, 5n, hle12, {==}), hs12, erip2, hp2, hstk2, hs3, hfs, hok, cs, hc4_raw, {==}))
 
 def step.instr.load8.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
   +ctx: Ob.Ctx, +a: U32, +rsp: Word(64n), +rbp: Word(64n),
@@ -2389,7 +2842,7 @@ def step.instr.load8.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Li
           {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.one(), True{}, False{}, False{}) == False{} : Bool};
          Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, 0))), H.W64(0, 1), True{}, False{}, False{}),
            WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, 0))), H.W64(0, 1)), False{},
-           env.can.heap(e, idx, 0, 1, True{}, False{}, hp0, hcode, {==}, {==}), hfits))
+           env.can.heap(e, idx, 0, 1, True{}, False{}, hp0, hcode), hfits))
       (k12, (Mc.StateOf(e, rs2, xbytes, bits),
         (K.le.trans(k12, 3n, 10n, hle12, {==}),
         (hs12, Mc.step.load8_r11.trap(e, rs2, xbytes, bits, hcan, cs,
@@ -2448,7 +2901,7 @@ def step.instr.flat_load.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: 
     Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip12, XW.U64.from_nat(List.length(&2, Word(8n), bs3)))), hcs34)
   +hc4_raw = Op.p2.snd(Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
     Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), Word.add(64n, rip12, XW.U64.from_nat(List.length(&2, Word(8n), bs3)))), hcs34)
-  +nc_pair = Iv.fits.no_carry8(env.p1(e), idx, 0, hp1, {==}, hfits)
+  +nc_pair = Iv.fits.no_carry8(env.p1(e), idx, 0, hp1, hfits)
   +hnc7_raw = Op.p2.snd({H.carry(idx, 0) == False{} : Bool}, {H.carry(U32.add(idx, 0), 7) == False{} : Bool}, nc_pair)
   +hnc7: {H.carry(idx, 7) == False{} : Bool} = (%u32.add.zero_r(idx) : {H.carry(_, 7) == False{} : Bool}; hnc7_raw)
   +eidx0 = X.adc.zero(64n, H.W64(0, idx))
@@ -2482,7 +2935,7 @@ def step.instr.flat_load.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: 
               Equal.sym(Word(64n), Word.add(64n, H.W64(0, idx), H.W64(0, 0)), H.W64(0, idx), eidx0))))
       step.mem_load_finish(e, rs, rs2, xbytes, bits, ctx, a, rsp, rbp, bs_all, bs1, bs2, bs3, bs4,
         k12, 8n, St.Bytes.load64(xbytes, addr2), res_v, rest, ea_len, eb, {==}, eval,
-        hge12, hle12, hs12, erip2, hp2, hstk2, hs3, hfs, hok, cs, hc4_raw, {==}))
+        hge12, K.le.trans(k12, 3n, 5n, hle12, {==}), hs12, erip2, hp2, hstk2, hs3, hfs, hok, cs, hc4_raw, {==}))
 
 def step.instr.flat_load.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
   +ctx: Ob.Ctx, +a: U32, +rsp: Word(64n), +rbp: Word(64n),
@@ -2660,7 +3113,7 @@ def MemStoreOk(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool
   Sigma<&2, &2, Nat, k =>
   Sigma<&2, &2, XE.Regs, rs2 =>
     K.P2({Nat.is_ge(k, 1n) == True{} : Bool},
-    K.P2({Nat.is_le(k, 6n) == True{} : Bool},
+    K.P2({Nat.is_le(k, 8n) == True{} : Bool},
     K.P2(XSt.Steps(k, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs2, xb_new, bits)),
     K.P2({XE.Regs.rip(rs2) == Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs))) : Word(64n)},
     K.P2(Iv.PinnedRegs(rs2, rsp, rbp),
@@ -2702,8 +3155,121 @@ def step.mem_store_rip(+rip0: Word(64n), +bs_all: Bs(), +bs1: Bs(), +bs2: Bs(), 
       Mc.add.rip.assoc(rip0, Nat.add(l12, l3), l4),
       Equal.cong(Nat, Word(64n), z => Word.add(64n, rip0, XW.U64.from_nat(z)), Nat.add(Nat.add(l12, l3), l4), List.length(&2, Word(8n), bs_all), elen_all)))
 
+def MemStorePreGeOk(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +rsp: Word(64n), +rbp: Word(64n), +ctx: Ob.Ctx, +bs14: Bs(), +bs5: Bs(),
+  +idx: U32, +off: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>) -> Data:
+  Sigma<&2, &2, Nat, k =>
+  Sigma<&2, &2, XE.Regs, rs5 =>
+    K.P2({Nat.is_ge(k, 1n) == True{} : Bool},
+    K.P2({Nat.is_le(k, 7n) == True{} : Bool},
+    K.P2(XSt.Steps(k, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs5, xbytes, bits)),
+    K.P2({XE.Regs.rip(rs5) == Word.add(64n, Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs14))), XW.U64.from_nat(List.length(&2, Word(8n), bs5))) : Word(64n)},
+    K.P2(Iv.PinnedRegs(rs5, rsp, rbp),
+    K.P2({XE.Regs.get(rs5, 11) == Word.add(64n, H.W64(0, idx), H.W64(0, off)) : Word(64n)},
+    K.P2({XE.Regs.get(rs5, 3) == w : Word(64n)},
+         Iv.StackRel(rs5, xbytes, rbp, ctx, rest))))))))>>
+
+def use_mem_store_pre_ge(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +rsp: Word(64n), +rbp: Word(64n), +ctx: Ob.Ctx, +bs14: Bs(), +bs5: Bs(),
+  +idx: U32, +off: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>,
+  -R: Data, p: MemStorePreGeOk(e, rs, xbytes, bits, rsp, rbp, ctx, bs14, bs5, idx, off, w, rest),
+  f: @+k: Nat -> @+rs5: XE.Regs ->
+    {Nat.is_ge(k, 1n) == True{} : Bool} -> {Nat.is_le(k, 7n) == True{} : Bool} ->
+    XSt.Steps(k, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs5, xbytes, bits)) ->
+    {XE.Regs.rip(rs5) == Word.add(64n, Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs14))), XW.U64.from_nat(List.length(&2, Word(8n), bs5))) : Word(64n)} ->
+    Iv.PinnedRegs(rs5, rsp, rbp) -> {XE.Regs.get(rs5, 11) == Word.add(64n, H.W64(0, idx), H.W64(0, off)) : Word(64n)} ->
+    {XE.Regs.get(rs5, 3) == w : Word(64n)} -> Iv.StackRel(rs5, xbytes, rbp, ctx, rest) -> R) -> R:
+  (+k, (+rs5, (hge, (hle, (hs, (erip, (hp, (e11, (e3, hstk))))))))) = p
+  f(k, rs5, hge, hle, hs, erip, hp, e11, e3, hstk)
+
+def step.mem_store_pre_ge(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +b: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>,
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +eb_len: {U32.to_nat(b) == 1n+List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i64{w}, Con{Sx.Wasm.Value.i32{idx}, rest}}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc12: Mc.CodeSpan(K.app(Word(8n), Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11)), Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+  +hc34: Mc.CodeSpan(K.app(Word(8n), Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off)), Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3))),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e),
+    Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), K.app(Word(8n), Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11)), Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))))))),
+  +hc5_raw: Mc.CodeSpan(Xe.pure.bs(o => Ob.Load.slot(ctx, b, 3, o), Xe.pure.load_slot(ctx, b, 3)), Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e),
+    Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n),
+      K.app(Word(8n),
+        K.app(Word(8n), Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11)), Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))),
+        K.app(Word(8n), Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off)), Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3))))))))) ->
+  MemStorePreGeOk(e, rs, xbytes, bits, rsp, rbp, ctx,
+    K.app(Word(8n),
+      K.app(Word(8n), Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11)), Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))),
+      K.app(Word(8n), Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off)), Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3)))),
+    Xe.pure.bs(o => Ob.Load.slot(ctx, b, 3, o), Xe.pure.load_slot(ctx, b, 3)), idx, off, w, rest):
+  (_, (+hhi, (+hle, _))) = hfs
+  (+ev_b_raw, (+ev_a_raw, +hstk_r)) = hstk
+  +bs1 = Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11))
+  +bs2 = Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))
+  +bs12 = K.app(Word(8n), bs1, bs2)
+  +bs3 = Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off))
+  +bs4 = Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3))
+  +bs34 = K.app(Word(8n), bs3, bs4)
+  +bs14 = K.app(Word(8n), bs12, bs34)
+  +bs5 = Xe.pure.bs(o => Ob.Load.slot(ctx, b, 3, o), Xe.pure.load_slot(ctx, b, 3))
+  +ed_a: {U32.from_nat(List.length(&2, Sx.Wasm.Value, rest)) == a : U32} =
+    Equal.trans(U32, U32.from_nat(List.length(&2, Sx.Wasm.Value, rest)), U32.from_nat(U32.to_nat(a)), a,
+      Equal.cong(Nat, U32, z => U32.from_nat(z), List.length(&2, Sx.Wasm.Value, rest), U32.to_nat(a), Equal.sym(Nat, U32.to_nat(a), List.length(&2, Sx.Wasm.Value, rest), ea_len)),
+      Op.u32.from_to_nat(a))
+  +ed_b: {U32.from_nat(1n+List.length(&2, Sx.Wasm.Value, rest)) == b : U32} =
+    Equal.trans(U32, U32.from_nat(1n+List.length(&2, Sx.Wasm.Value, rest)), U32.from_nat(U32.to_nat(b)), b,
+      Equal.cong(Nat, U32, z => U32.from_nat(z), 1n+List.length(&2, Sx.Wasm.Value, rest), U32.to_nat(b), Equal.sym(Nat, U32.to_nat(b), 1n+List.length(&2, Sx.Wasm.Value, rest), eb_len)),
+      Op.u32.from_to_nat(b))
+  +ev_a: {Iv.SlotVal(rs, xbytes, rbp, ctx, a) == St.Val64(Sx.Wasm.Value.i32{idx}) : Word(64n)} =
+    (%ed_a : {Iv.SlotVal(rs, xbytes, rbp, ctx, _) == St.Val64(Sx.Wasm.Value.i32{idx}) : Word(64n)}; ev_a_raw)
+  +ev_b: {Iv.SlotVal(rs, xbytes, rbp, ctx, b) == w : Word(64n)} =
+    (%ed_b : {Iv.SlotVal(rs, xbytes, rbp, ctx, _) == w : Word(64n)}; ev_b_raw)
+  +rip14 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs14)))
+  use_mem_load_pre_ge(e, rs, xbytes, bits, rsp, rbp, ctx, bs14, idx, off, rest,
+    MemStorePreGeOk(e, rs, xbytes, bits, rsp, rbp, ctx, bs14, bs5, idx, off, w, rest),
+    step.mem_load_pre_ge(e, rs, xbytes, bits, ctx, a, off, rsp, rbp, idx, rest, ev_a, hfs, hp, hstk_r, cs, hc12, hc34),
+    +k14 => +rs4 => hge14 => hle14 => hs14 => +erip4 => +hp4 => +e11 => hex4 => hstk4 =>
+      +erbp4 = pinned.rbp(rs4, rsp, rbp, hp4)
+      +rip5 = Word.add(64n, XE.Regs.rip(rs4), XW.U64.from_nat(List.length(&2, Word(8n), bs5)))
+      +rs5_r = XE.Regs.set_rip(rs4, rip5)
+      +val5 = Iv.SlotVal(rs4, xbytes, XE.Regs.get(rs4, 5), ctx, b)
+      +rs5 = XE.Regs.set(rs5_r, 3, val5)
+      +hc5: Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs4)) =
+        (%Equal.sym(Word(64n), XE.Regs.rip(rs4), rip14, erip4) : Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc5_raw)
+      Op.use_load(e, rs4, xbytes, bits, ctx, b, 3,
+        MemStorePreGeOk(e, rs, xbytes, bits, rsp, rbp, ctx, bs14, bs5, idx, off, w, rest),
+        Op.step.load_slot(e, rs4, xbytes, bits, ctx, b, 3, {==}, {==}, {==},
+          (%Equal.sym(Word(64n), XE.Regs.get(rs4, 5), rbp, erbp4) : {U32.is_ge(St.Hi(_), 28681) == True{} : Bool}; hhi),
+          (%Equal.sym(Word(64n), XE.Regs.get(rs4, 5), rbp, erbp4) : {XW.U64.le_u(_, XEl.Stack.rsp()) == True{} : Bool}; hle), cs, hc5),
+        +k5 => hle5 => hs5 =>
+          +erip5: {XE.Regs.rip(rs5) == Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5))) : Word(64n)} =
+            Equal.trans(Word(64n), XE.Regs.rip(rs5), rip5, Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5))),
+              Equal.trans(Word(64n), XE.Regs.rip(rs5), XE.Regs.rip(rs5_r), rip5, St.regs.rip.set(rs5_r, 3, val5, {==}), Mc.regs.rip.set_rip(rs4, rip5)),
+              Equal.cong(Word(64n), Word(64n), z => Word.add(64n, z, XW.U64.from_nat(List.length(&2, Word(8n), bs5))), XE.Regs.rip(rs4), rip14, erip4))
+          +hp5 = Iv.pinned.set_reg_other(rs5_r, rsp, rbp, 3, val5, Iv.pinned.set_rip(rs4, rsp, rbp, rip5, hp4), {==}, {==}, {==}, {==}, {==}, {==}, {==})
+          +e11_5: {XE.Regs.get(rs5, 11) == Word.add(64n, H.W64(0, idx), H.W64(0, off)) : Word(64n)} =
+            Equal.trans(Word(64n), XE.Regs.get(rs5, 11), XE.Regs.get(rs5_r, 11), Word.add(64n, H.W64(0, idx), H.W64(0, off)),
+              St.regs.get.set.ne(rs5_r, 3, 11, val5, {==}, {==}, {==}),
+              Equal.trans(Word(64n), XE.Regs.get(rs5_r, 11), XE.Regs.get(rs4, 11), Word.add(64n, H.W64(0, idx), H.W64(0, off)),
+                St.regs.get.set_rip(rs4, 11, rip5), e11))
+          +e3_5: {XE.Regs.get(rs5, 3) == w : Word(64n)} =
+            Equal.trans(Word(64n), XE.Regs.get(rs5, 3), val5, w, St.regs.get.set.eq(rs5_r, 3, val5, {==}),
+              Equal.trans(Word(64n), val5, Iv.SlotVal(rs4, xbytes, rbp, ctx, b), w,
+                Equal.cong(Word(64n), Word(64n), z => Iv.SlotVal(rs4, xbytes, z, ctx, b), XE.Regs.get(rs4, 5), rbp, erbp4),
+                Equal.trans(Word(64n), Iv.SlotVal(rs4, xbytes, rbp, ctx, b), Iv.SlotVal(rs, xbytes, rbp, ctx, b), w,
+                  slot_val.of_eq.if(U32.is_lt(b, 8), rs, rs4, xbytes, rbp, ctx, b, {==}, hex4), ev_b)))
+          +hstk5 = Op.stack_rel.set_reserved(rs5_r, xbytes, rbp, ctx, rest, 3, val5, {==}, {==}, Op.stack_rel.set_rip(rs4, xbytes, rbp, ctx, rest, rip5, hstk4))
+          (Nat.add(k14, k5), (rs5,
+            (Op.nat.ge1.add_l(k14, k5, hge14),
+            (Op.nat.le.add(k14, 5n, k5, 2n, hle14, hle5),
+            (XSt.steps.trans(k14, k5, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs4, xbytes, bits), Mc.StateOf(e, rs5, xbytes, bits), hs14, hs5),
+            (erip5, (hp5, (e11_5, (e3_5, hstk5)))))))))))
+
 # 3B-1. store{off} (ok & trap)
-def step.instr.store.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+def step.instr.store.ok.lt(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
   +ctx: Ob.Ctx, +a: U32, +b: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
   +idx: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>,
   +ho: {U32.is_lt(off, 2147483648) == True{} : Bool},
@@ -2715,17 +3281,17 @@ def step.instr.store.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List
   +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
   +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i64{w}, Con{Sx.Wasm.Value.i32{idx}, rest}}),
   +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
-  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store(off, ctx, a, b)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store.lt(off, ctx, a, b)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   MemStoreOk(e, rs, xbytes, bits, rsp, rbp, ctx,
-    Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store(off, ctx, a, b)),
+    Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store.lt(off, ctx, a, b)),
     St.Bytes.store64(xbytes, H.W64(512, U32.add(idx, off)), w), rest):
   +bs1 = Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11))
   +bs2 = Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))
   +bs12 = K.app(Word(8n), bs1, bs2)
   +bs3 = Xe.pure.bs(o => Ob.Load.slot(ctx, b, 3, o), Xe.pure.load_slot(ctx, b, 3))
   +bs4 = Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, o), Xe.pure.store_idx(12, 11, off, 3))
-  +bs_all = Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store(off, ctx, a, b))
+  +bs_all = Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store.lt(off, ctx, a, b))
   +eb = pure.bs.then3(o => Ob.Load.slot(ctx, a, 11, o), o => Ob.X.mov32(11, 11, o), o => Ob.Load.slot(ctx, b, 3, o), o => Ob.X.store_idx(12, 11, off, 3, o),
     Xe.pure.load_slot(ctx, a, 11), Xe.pure.mov32(11, 11), Xe.pure.load_slot(ctx, b, 3), Xe.pure.store_idx(12, 11, off, 3))
   +hcs = code_span.split4(bs_all, bs1, bs2, bs3, bs4, eb, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs), hc)
@@ -2744,7 +3310,7 @@ def step.instr.store.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List
     K.P2(Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12), Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip123)), hcs234)
   +hc3 = Op.p2.fst(Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12), Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip123), hcs34)
   +hc4_raw = Op.p2.snd(Mc.CodeSpan(bs3, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12), Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip123), hcs34)
-  +nc_pair = Iv.fits.no_carry8(env.p0(e), idx, off, hp0, ho, hfits)
+  +nc_pair = Iv.fits.no_carry8(env.p0(e), idx, off, hp0, hfits)
   +hnc_io = Op.p2.fst({H.carry(idx, off) == False{} : Bool}, {H.carry(U32.add(idx, off), 7) == False{} : Bool}, nc_pair)
   +xb_new = St.Bytes.store64(xbytes, H.W64(512, U32.add(idx, off)), w)
   use_mem_store_pre(e, rs, xbytes, bits, rsp, rbp, ctx, bs12, bs3, idx, w, rest,
@@ -2766,7 +3332,7 @@ def step.instr.store.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List
           {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.from_nat(8n), False{}, True{}, False{}) == True{} : Bool};
          Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), H.W64(0, 8), False{}, True{}, False{}),
            WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)), True{},
-           env.can.heap(e, idx, off, 8, False{}, True{}, hp0, hcode, ho, {==}), hfits))
+           env.can.heap(e, idx, off, 8, False{}, True{}, hp0, hcode), hfits))
       +rip4 = Word.add(64n, XE.Regs.rip(rs3), XW.U64.from_nat(8n))
       +rs4 = XE.Regs.set_rip(rs3, rip4)
       +hs4_raw = Mc.step.store_idx.r12.ok(e, rs3, xbytes, bits, off, hcan, cs,
@@ -2782,11 +3348,154 @@ def step.instr.store.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List
           step.mem_store_rip(XE.Regs.rip(rs), bs_all, bs1, bs2, bs3, bs4, 8n, eb, {==}))
       (Nat.add(k13, 1n), (rs4,
         (Op.nat.ge1.add_r(k13, 1n, {==}),
-        (Op.nat.le.add(k13, 5n, 1n, 1n, hle13, {==}),
+        (K.le.trans(Nat.add(k13, 1n), 6n, 8n, Op.nat.le.add(k13, 5n, 1n, 1n, hle13, {==}), {==}),
         (XSt.steps.trans(k13, 1n, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs3, xbytes, bits), Mc.StateOf(e, rs4, xb_new, bits), hs13, hs4),
         (erip4, (Iv.pinned.set_rip(rs3, rsp, rbp, rip4, hp3), Op.stack_rel.set_rip(rs3, xbytes, rbp, ctx, rest, rip4, hstk3)))))))))
 
-def step.instr.store.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+def step.instr.store.ok.ge(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +b: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>,
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == True{} : Bool},
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +eb_len: {U32.to_nat(b) == 1n+List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i64{w}, Con{Sx.Wasm.Value.i32{idx}, rest}}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.X.store_idx(12, 11, 0, 3, Ob.Load.slot(ctx, b, 3, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.store.ge(off, ctx, a, b)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  MemStoreOk(e, rs, xbytes, bits, rsp, rbp, ctx,
+    Xe.pure.bs(o => Ob.X.store_idx(12, 11, 0, 3, Ob.Load.slot(ctx, b, 3, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.store.ge(off, ctx, a, b)),
+    St.Bytes.store64(xbytes, H.W64(512, U32.add(idx, off)), w), rest):
+  +bs1 = Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11))
+  +bs2 = Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))
+  +bs12 = K.app(Word(8n), bs1, bs2)
+  +bs3 = Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off))
+  +bs4 = Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3))
+  +bs34 = K.app(Word(8n), bs3, bs4)
+  +bs14 = K.app(Word(8n), bs12, bs34)
+  +bs5 = Xe.pure.bs(o => Ob.Load.slot(ctx, b, 3, o), Xe.pure.load_slot(ctx, b, 3))
+  +bs6 = Xe.pure.bs(o => Ob.X.store_idx(12, 11, 0, 3, o), Xe.pure.store_idx(12, 11, 0, 3))
+  +bs_all = Xe.pure.bs(o => Ob.X.store_idx(12, 11, 0, 3, Ob.Load.slot(ctx, b, 3, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.store.ge(off, ctx, a, b))
+  +eb = pure.bs.then6_group(o => Ob.Load.slot(ctx, a, 11, o), o => Ob.X.mov32(11, 11, o), o => Ob.X.imm32(3, off, o), o => Ob.X.rr64(1, 11, 3, o), o => Ob.Load.slot(ctx, b, 3, o), o => Ob.X.store_idx(12, 11, 0, 3, o),
+    Xe.pure.load_slot(ctx, a, 11), Xe.pure.mov32(11, 11), Xe.pure.imm32(3, off), Xe.pure.rr64(1, 11, 3), Xe.pure.load_slot(ctx, b, 3), Xe.pure.store_idx(12, 11, 0, 3))
+  +hcs = code_span.split4(bs_all, bs12, bs34, bs5, bs6, eb, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs), hc)
+  +rip12 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs12)))
+  +rip14 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs14)))
+  +rip15 = Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5)))
+  +hc12 = Op.p2.fst(Mc.CodeSpan(bs12, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+    K.P2(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15))), hcs)
+  +hcs234 = Op.p2.snd(Mc.CodeSpan(bs12, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+    K.P2(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15))), hcs)
+  +hc34 = Op.p2.fst(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15)), hcs234)
+  +hcs56 = Op.p2.snd(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15)), hcs234)
+  +hc5 = Op.p2.fst(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15), hcs56)
+  +hc6_raw = Op.p2.snd(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15), hcs56)
+  +nc_pair = Iv.fits.no_carry8(env.p0(e), idx, off, hp0, hfits)
+  +hnc_io = Op.p2.fst({H.carry(idx, off) == False{} : Bool}, {H.carry(U32.add(idx, off), 7) == False{} : Bool}, nc_pair)
+  +xb_new = St.Bytes.store64(xbytes, H.W64(512, U32.add(idx, off)), w)
+  use_mem_store_pre_ge(e, rs, xbytes, bits, rsp, rbp, ctx, bs14, bs5, idx, off, w, rest,
+    MemStoreOk(e, rs, xbytes, bits, rsp, rbp, ctx, bs_all, xb_new, rest),
+    step.mem_store_pre_ge(e, rs, xbytes, bits, ctx, a, b, off, rsp, rbp, idx, w, rest, ea_len, eb_len, hfs, hp, hstk, cs, hc12, hc34, hc5),
+    +k15 => +rs5 => hge15 => hle15 => hs15 => +erip5 => +hp5 => +e11 => +e3 => hstk5 =>
+      +er12 = pinned.r12(rs5, rsp, rbp, hp5)
+      +addr5 = Word.add(64n, Word.add(64n, XE.Regs.get(rs5, 12), XE.Regs.get(rs5, 11)), XW.U64.sext32(H.bits(0)))
+      +eaddr_heap: {addr5 == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)} =
+        (%Equal.sym(Word(64n), XE.Regs.get(rs5, 12), St.Heap.va(), er12) : {Word.add(64n, Word.add(64n, _, XE.Regs.get(rs5, 11)), XW.U64.sext32(H.bits(0))) == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)};
+         %Equal.sym(Word(64n), XE.Regs.get(rs5, 11), Word.add(64n, H.W64(0, idx), H.W64(0, off)), e11) : {Word.add(64n, Word.add(64n, St.Heap.va(), _), XW.U64.sext32(H.bits(0))) == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)};
+         heap_addr.ge(idx, off))
+      +eaddr_nc: {addr5 == H.W64(512, U32.add(idx, off)) : Word(64n)} =
+        (%Equal.sym(Word(64n), XE.Regs.get(rs5, 12), St.Heap.va(), er12) : {Word.add(64n, Word.add(64n, _, XE.Regs.get(rs5, 11)), XW.U64.sext32(H.bits(0))) == H.W64(512, U32.add(idx, off)) : Word(64n)};
+         %Equal.sym(Word(64n), XE.Regs.get(rs5, 11), Word.add(64n, H.W64(0, idx), H.W64(0, off)), e11) : {Word.add(64n, Word.add(64n, St.Heap.va(), _), XW.U64.sext32(H.bits(0))) == H.W64(512, U32.add(idx, off)) : Word(64n)};
+         heap_addr.ge.nc(idx, off, hnc_io))
+      +hcan: {XM.Vmas.can(Mc.Env.vmas(e), addr5, XW.U64.from_nat(8n), False{}, True{}, False{}) == True{} : Bool} =
+        (%Equal.sym(Word(64n), addr5, Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), eaddr_heap) :
+          {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.from_nat(8n), False{}, True{}, False{}) == True{} : Bool};
+         Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), H.W64(0, 8), False{}, True{}, False{}),
+           WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)), True{},
+           env.can.heap(e, idx, off, 8, False{}, True{}, hp0, hcode), hfits))
+      +rip6 = Word.add(64n, XE.Regs.rip(rs5), XW.U64.from_nat(8n))
+      +rs6 = XE.Regs.set_rip(rs5, rip6)
+      +hs6_raw = Mc.step.store_idx.r12.ok(e, rs5, xbytes, bits, 0, hcan, cs,
+        (%Equal.sym(Word(64n), XE.Regs.rip(rs5), rip15, erip5) : Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc6_raw))
+      +hs6: XSt.Steps(1n, Mc.StateOf(e, rs5, xbytes, bits), Mc.StateOf(e, rs6, xb_new, bits)) =
+        (%eaddr_nc : XSt.Steps(1n, Mc.StateOf(e, rs5, xbytes, bits), Mc.StateOf(e, rs6, St.Bytes.store64(xbytes, _, w), bits));
+         %e3 : XSt.Steps(1n, Mc.StateOf(e, rs5, xbytes, bits), Mc.StateOf(e, rs6, St.Bytes.store64(xbytes, addr5, _), bits)); hs6_raw)
+      +erip6: {XE.Regs.rip(rs6) == Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs_all))) : Word(64n)} =
+        Equal.trans(Word(64n), XE.Regs.rip(rs6), Word.add(64n, rip15, XW.U64.from_nat(8n)),
+          Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs_all))),
+          Equal.trans(Word(64n), XE.Regs.rip(rs6), rip6, Word.add(64n, rip15, XW.U64.from_nat(8n)),
+            Mc.regs.rip.set_rip(rs5, rip6), Equal.cong(Word(64n), Word(64n), z => Word.add(64n, z, XW.U64.from_nat(8n)), XE.Regs.rip(rs5), rip15, erip5)),
+          step.mem_store_rip(XE.Regs.rip(rs), bs_all, bs12, bs34, bs5, bs6, 8n, eb, {==}))
+      (Nat.add(k15, 1n), (rs6,
+        (Op.nat.ge1.add_r(k15, 1n, {==}),
+        (Op.nat.le.add(k15, 7n, 1n, 1n, hle15, {==}),
+        (XSt.steps.trans(k15, 1n, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs5, xbytes, bits), Mc.StateOf(e, rs6, xb_new, bits), hs15, hs6),
+        (erip6, (Iv.pinned.set_rip(rs5, rsp, rbp, rip6, hp5), Op.stack_rel.set_rip(rs5, xbytes, rbp, ctx, rest, rip6, hstk5)))))))))
+
+def step.instr.store.ok.if(lt: Bool, +e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +b: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>,
+  +elt: {U32.is_lt(off, 2147483648) == lt : Bool},
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == True{} : Bool},
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +eb_len: {U32.to_nat(b) == 1n+List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i64{w}, Con{Sx.Wasm.Value.i32{idx}, rest}}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.store(off, ctx, a, b, o), Xe.pure.store(off, ctx, a, b)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  MemStoreOk(e, rs, xbytes, bits, rsp, rbp, ctx,
+    Xe.pure.bs(o => Ob.Emit.store(off, ctx, a, b, o), Xe.pure.store(off, ctx, a, b)),
+    St.Bytes.store64(xbytes, H.W64(512, U32.add(idx, off)), w), rest):
+  match lt elt:
+    case True{} ho:
+      +eb = Op.pure.if.t(U32.is_lt(off, 2147483648),
+        o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))),
+        o => Ob.X.store_idx(12, 11, 0, 3, Ob.Load.slot(ctx, b, 3, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))),
+        Xe.pure.store.lt(off, ctx, a, b), Xe.pure.store.ge(off, ctx, a, b), ho)
+      %Equal.sym(Bs(), Xe.pure.bs(o => Ob.Emit.store(off, ctx, a, b, o), Xe.pure.store(off, ctx, a, b)),
+        Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store.lt(off, ctx, a, b)), eb) :
+        MemStoreOk(e, rs, xbytes, bits, rsp, rbp, ctx, _, St.Bytes.store64(xbytes, H.W64(512, U32.add(idx, off)), w), rest)
+      step.instr.store.ok.lt(e, rs, xbytes, bits, ctx, a, b, off, rsp, rbp, idx, w, rest, ho, hp0, hcode, hfits, ea_len, eb_len, hfs, hp, hstk, cs,
+        (%eb : Mc.CodeSpan(_, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)); hc))
+    case False{} hge:
+      +eb = Op.pure.if.f(U32.is_lt(off, 2147483648),
+        o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))),
+        o => Ob.X.store_idx(12, 11, 0, 3, Ob.Load.slot(ctx, b, 3, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))),
+        Xe.pure.store.lt(off, ctx, a, b), Xe.pure.store.ge(off, ctx, a, b), hge)
+      %Equal.sym(Bs(), Xe.pure.bs(o => Ob.Emit.store(off, ctx, a, b, o), Xe.pure.store(off, ctx, a, b)),
+        Xe.pure.bs(o => Ob.X.store_idx(12, 11, 0, 3, Ob.Load.slot(ctx, b, 3, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.store.ge(off, ctx, a, b)), eb) :
+        MemStoreOk(e, rs, xbytes, bits, rsp, rbp, ctx, _, St.Bytes.store64(xbytes, H.W64(512, U32.add(idx, off)), w), rest)
+      step.instr.store.ok.ge(e, rs, xbytes, bits, ctx, a, b, off, rsp, rbp, idx, w, rest, hp0, hcode, hfits, ea_len, eb_len, hfs, hp, hstk, cs,
+        (%eb : Mc.CodeSpan(_, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)); hc))
+
+def step.instr.store.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +b: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>,
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == True{} : Bool},
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +eb_len: {U32.to_nat(b) == 1n+List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i64{w}, Con{Sx.Wasm.Value.i32{idx}, rest}}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.store(off, ctx, a, b, o), Xe.pure.store(off, ctx, a, b)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  MemStoreOk(e, rs, xbytes, bits, rsp, rbp, ctx,
+    Xe.pure.bs(o => Ob.Emit.store(off, ctx, a, b, o), Xe.pure.store(off, ctx, a, b)),
+    St.Bytes.store64(xbytes, H.W64(512, U32.add(idx, off)), w), rest):
+  step.instr.store.ok.if(U32.is_lt(off, 2147483648), e, rs, xbytes, bits, ctx, a, b, off, rsp, rbp, idx, w, rest, {==}, hp0, hcode, hfits, ea_len, eb_len, hfs, hp, hstk, cs, hc)
+
+def step.instr.store.trap.lt(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
   +ctx: Ob.Ctx, +a: U32, +b: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
   +idx: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>,
   +ho: {U32.is_lt(off, 2147483648) == True{} : Bool},
@@ -2798,7 +3507,7 @@ def step.instr.store.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Li
   +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
   +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i64{w}, Con{Sx.Wasm.Value.i32{idx}, rest}}),
   +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
-  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store(off, ctx, a, b)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store.lt(off, ctx, a, b)),
     Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
   Op.OpTrap(e, rs, xbytes, bits):
   +bs1 = Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11))
@@ -2806,7 +3515,7 @@ def step.instr.store.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Li
   +bs12 = K.app(Word(8n), bs1, bs2)
   +bs3 = Xe.pure.bs(o => Ob.Load.slot(ctx, b, 3, o), Xe.pure.load_slot(ctx, b, 3))
   +bs4 = Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, o), Xe.pure.store_idx(12, 11, off, 3))
-  +bs_all = Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store(off, ctx, a, b))
+  +bs_all = Xe.pure.bs(o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))), Xe.pure.store.lt(off, ctx, a, b))
   +eb = pure.bs.then3(o => Ob.Load.slot(ctx, a, 11, o), o => Ob.X.mov32(11, 11, o), o => Ob.Load.slot(ctx, b, 3, o), o => Ob.X.store_idx(12, 11, off, 3, o),
     Xe.pure.load_slot(ctx, a, 11), Xe.pure.mov32(11, 11), Xe.pure.load_slot(ctx, b, 3), Xe.pure.store_idx(12, 11, off, 3))
   +hcs = code_span.split4(bs_all, bs1, bs2, bs3, bs4, eb, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs), hc)
@@ -2840,11 +3549,121 @@ def step.instr.store.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Li
           {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.from_nat(8n), False{}, True{}, False{}) == False{} : Bool};
          Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), H.W64(0, 8), False{}, True{}, False{}),
            WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)), False{},
-           env.can.heap(e, idx, off, 8, False{}, True{}, hp0, hcode, ho, {==}), hfits))
+           env.can.heap(e, idx, off, 8, False{}, True{}, hp0, hcode), hfits))
       (k13, (Mc.StateOf(e, rs3, xbytes, bits),
         (K.le.trans(k13, 5n, 10n, hle13, {==}),
         (hs13, Mc.step.store_idx.r12.trap(e, rs3, xbytes, bits, off, hcan, cs,
           (%Equal.sym(Word(64n), XE.Regs.rip(rs3), rip123, erip3) : Mc.CodeSpan(bs4, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc4_raw)))))))
+
+def step.instr.store.trap.ge(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +b: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>,
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == False{} : Bool},
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +eb_len: {U32.to_nat(b) == 1n+List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i64{w}, Con{Sx.Wasm.Value.i32{idx}, rest}}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.X.store_idx(12, 11, 0, 3, Ob.Load.slot(ctx, b, 3, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.store.ge(off, ctx, a, b)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  Op.OpTrap(e, rs, xbytes, bits):
+  +bs1 = Xe.pure.bs(o => Ob.Load.slot(ctx, a, 11, o), Xe.pure.load_slot(ctx, a, 11))
+  +bs2 = Xe.pure.bs(o => Ob.X.mov32(11, 11, o), Xe.pure.mov32(11, 11))
+  +bs12 = K.app(Word(8n), bs1, bs2)
+  +bs3 = Xe.pure.bs(o => Ob.X.imm32(3, off, o), Xe.pure.imm32(3, off))
+  +bs4 = Xe.pure.bs(o => Ob.X.rr64(1, 11, 3, o), Xe.pure.rr64(1, 11, 3))
+  +bs34 = K.app(Word(8n), bs3, bs4)
+  +bs14 = K.app(Word(8n), bs12, bs34)
+  +bs5 = Xe.pure.bs(o => Ob.Load.slot(ctx, b, 3, o), Xe.pure.load_slot(ctx, b, 3))
+  +bs6 = Xe.pure.bs(o => Ob.X.store_idx(12, 11, 0, 3, o), Xe.pure.store_idx(12, 11, 0, 3))
+  +bs_all = Xe.pure.bs(o => Ob.X.store_idx(12, 11, 0, 3, Ob.Load.slot(ctx, b, 3, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))), Xe.pure.store.ge(off, ctx, a, b))
+  +eb = pure.bs.then6_group(o => Ob.Load.slot(ctx, a, 11, o), o => Ob.X.mov32(11, 11, o), o => Ob.X.imm32(3, off, o), o => Ob.X.rr64(1, 11, 3, o), o => Ob.Load.slot(ctx, b, 3, o), o => Ob.X.store_idx(12, 11, 0, 3, o),
+    Xe.pure.load_slot(ctx, a, 11), Xe.pure.mov32(11, 11), Xe.pure.imm32(3, off), Xe.pure.rr64(1, 11, 3), Xe.pure.load_slot(ctx, b, 3), Xe.pure.store_idx(12, 11, 0, 3))
+  +hcs = code_span.split4(bs_all, bs12, bs34, bs5, bs6, eb, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs), hc)
+  +rip12 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs12)))
+  +rip14 = Word.add(64n, XE.Regs.rip(rs), XW.U64.from_nat(List.length(&2, Word(8n), bs14)))
+  +rip15 = Word.add(64n, rip14, XW.U64.from_nat(List.length(&2, Word(8n), bs5)))
+  +hc12 = Op.p2.fst(Mc.CodeSpan(bs12, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+    K.P2(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15))), hcs)
+  +hcs234 = Op.p2.snd(Mc.CodeSpan(bs12, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)),
+    K.P2(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15))), hcs)
+  +hc34 = Op.p2.fst(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15)), hcs234)
+  +hcs56 = Op.p2.snd(Mc.CodeSpan(bs34, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip12),
+    K.P2(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15)), hcs234)
+  +hc5 = Op.p2.fst(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15), hcs56)
+  +hc6_raw = Op.p2.snd(Mc.CodeSpan(bs5, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip14), Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), rip15), hcs56)
+  use_mem_store_pre_ge(e, rs, xbytes, bits, rsp, rbp, ctx, bs14, bs5, idx, off, w, rest,
+    Op.OpTrap(e, rs, xbytes, bits),
+    step.mem_store_pre_ge(e, rs, xbytes, bits, ctx, a, b, off, rsp, rbp, idx, w, rest, ea_len, eb_len, hfs, hp, hstk, cs, hc12, hc34, hc5),
+    +k15 => +rs5 => _ => hle15 => hs15 => +erip5 => +hp5 => +e11 => _ => _ =>
+      +er12 = pinned.r12(rs5, rsp, rbp, hp5)
+      +addr5 = Word.add(64n, Word.add(64n, XE.Regs.get(rs5, 12), XE.Regs.get(rs5, 11)), XW.U64.sext32(H.bits(0)))
+      +eaddr_heap: {addr5 == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)} =
+        (%Equal.sym(Word(64n), XE.Regs.get(rs5, 12), St.Heap.va(), er12) : {Word.add(64n, Word.add(64n, _, XE.Regs.get(rs5, 11)), XW.U64.sext32(H.bits(0))) == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)};
+         %Equal.sym(Word(64n), XE.Regs.get(rs5, 11), Word.add(64n, H.W64(0, idx), H.W64(0, off)), e11) : {Word.add(64n, Word.add(64n, St.Heap.va(), _), XW.U64.sext32(H.bits(0))) == Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))) : Word(64n)};
+         heap_addr.ge(idx, off))
+      +hcan: {XM.Vmas.can(Mc.Env.vmas(e), addr5, XW.U64.from_nat(8n), False{}, True{}, False{}) == False{} : Bool} =
+        (%Equal.sym(Word(64n), addr5, Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), eaddr_heap) :
+          {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.from_nat(8n), False{}, True{}, False{}) == False{} : Bool};
+         Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, off))), H.W64(0, 8), False{}, True{}, False{}),
+           WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)), False{},
+           env.can.heap(e, idx, off, 8, False{}, True{}, hp0, hcode), hfits))
+      (k15, (Mc.StateOf(e, rs5, xbytes, bits),
+        (K.le.trans(k15, 7n, 10n, hle15, {==}),
+        (hs15, Mc.step.store_idx.r12.trap(e, rs5, xbytes, bits, 0, hcan, cs,
+          (%Equal.sym(Word(64n), XE.Regs.rip(rs5), rip15, erip5) : Mc.CodeSpan(bs6, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), _); hc6_raw)))))))
+
+def step.instr.store.trap.if(lt: Bool, +e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +b: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>,
+  +elt: {U32.is_lt(off, 2147483648) == lt : Bool},
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == False{} : Bool},
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +eb_len: {U32.to_nat(b) == 1n+List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i64{w}, Con{Sx.Wasm.Value.i32{idx}, rest}}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.store(off, ctx, a, b, o), Xe.pure.store(off, ctx, a, b)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  Op.OpTrap(e, rs, xbytes, bits):
+  match lt elt:
+    case True{} ho:
+      +eb = Op.pure.if.t(U32.is_lt(off, 2147483648),
+        o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))),
+        o => Ob.X.store_idx(12, 11, 0, 3, Ob.Load.slot(ctx, b, 3, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))),
+        Xe.pure.store.lt(off, ctx, a, b), Xe.pure.store.ge(off, ctx, a, b), ho)
+      step.instr.store.trap.lt(e, rs, xbytes, bits, ctx, a, b, off, rsp, rbp, idx, w, rest, ho, hp0, hcode, hfits, ea_len, eb_len, hfs, hp, hstk, cs,
+        (%eb : Mc.CodeSpan(_, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)); hc))
+    case False{} hge:
+      +eb = Op.pure.if.f(U32.is_lt(off, 2147483648),
+        o => Ob.X.store_idx(12, 11, off, 3, Ob.Load.slot(ctx, b, 3, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))),
+        o => Ob.X.store_idx(12, 11, 0, 3, Ob.Load.slot(ctx, b, 3, Ob.X.rr64(1, 11, 3, Ob.X.imm32(3, off, Ob.X.mov32(11, 11, Ob.Load.slot(ctx, a, 11, o)))))),
+        Xe.pure.store.lt(off, ctx, a, b), Xe.pure.store.ge(off, ctx, a, b), hge)
+      step.instr.store.trap.ge(e, rs, xbytes, bits, ctx, a, b, off, rsp, rbp, idx, w, rest, hp0, hcode, hfits, ea_len, eb_len, hfs, hp, hstk, cs,
+        (%eb : Mc.CodeSpan(_, Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs)); hc))
+
+def step.instr.store.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
+  +ctx: Ob.Ctx, +a: U32, +b: U32, +off: U32, +rsp: Word(64n), +rbp: Word(64n),
+  +idx: U32, +w: Word(64n), +rest: List<&2, Sx.Wasm.Value>,
+  +hp0: XMm.PagesOk(env.p0(e)),
+  +hcode: {XW.U64.le_u(XM.Page.round4k(Word.add(64n, St.Code.va(), H.W64(Mc.Env.hi(e), Mc.Env.lo(e)))), St.Data.va()) == True{} : Bool},
+  +hfits: {WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == False{} : Bool},
+  +ea_len: {U32.to_nat(a) == List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +eb_len: {U32.to_nat(b) == 1n+List.length(&2, Sx.Wasm.Value, rest) : Nat},
+  +hfs: Op.FrameStack(rbp, rsp, ctx), +hp: Iv.PinnedRegs(rs, rsp, rbp),
+  +hstk: Iv.StackRel(rs, xbytes, rbp, ctx, Con{Sx.Wasm.Value.i64{w}, Con{Sx.Wasm.Value.i32{idx}, rest}}),
+  +cs: St.CodeSame(xbytes, Mc.Env.m0(e)),
+  +hc: Mc.CodeSpan(Xe.pure.bs(o => Ob.Emit.store(off, ctx, a, b, o), Xe.pure.store(off, ctx, a, b)),
+    Mc.Env.bss(e), Mc.Env.lo(e), Mc.Env.hi(e), Mc.Env.m0(e), XE.Regs.rip(rs))) ->
+  Op.OpTrap(e, rs, xbytes, bits):
+  step.instr.store.trap.if(U32.is_lt(off, 2147483648), e, rs, xbytes, bits, ctx, a, b, off, rsp, rbp, idx, w, rest, {==}, hp0, hcode, hfits, ea_len, eb_len, hfs, hp, hstk, cs, hc)
 
 # 3B-2. store8{} (ok & trap)
 def step.instr.store8.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: List<&2, Bool>,
@@ -2909,7 +3728,7 @@ def step.instr.store8.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Lis
           {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.one(), False{}, True{}, False{}) == True{} : Bool};
          Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, 0))), H.W64(0, 1), False{}, True{}, False{}),
            WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, 0))), H.W64(0, 1)), True{},
-           env.can.heap(e, idx, 0, 1, False{}, True{}, hp0, hcode, {==}, {==}), hfits))
+           env.can.heap(e, idx, 0, 1, False{}, True{}, hp0, hcode), hfits))
       +rip4 = Word.add(64n, XE.Regs.rip(rs3), XW.U64.from_nat(4n))
       +rs4 = XE.Regs.set_rip(rs3, rip4)
       +hs4_raw = Mc.step.store8_r11_bl.ok(e, rs3, xbytes, bits, hcan, cs,
@@ -2925,7 +3744,7 @@ def step.instr.store8.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: Lis
           step.mem_store_rip(XE.Regs.rip(rs), bs_all, bs1, bs2, bs3, bs4, 4n, eb, {==}))
       (Nat.add(k13, 1n), (rs4,
         (Op.nat.ge1.add_r(k13, 1n, {==}),
-        (Op.nat.le.add(k13, 5n, 1n, 1n, hle13, {==}),
+        (K.le.trans(Nat.add(k13, 1n), 6n, 8n, Op.nat.le.add(k13, 5n, 1n, 1n, hle13, {==}), {==}),
         (XSt.steps.trans(k13, 1n, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs3, xbytes, bits), Mc.StateOf(e, rs4, xb_new, bits), hs13, hs4),
         (erip4, (Iv.pinned.set_rip(rs3, rsp, rbp, rip4, hp3), Op.stack_rel.set_rip(rs3, xbytes, rbp, ctx, rest, rip4, hstk3)))))))))
 
@@ -2984,7 +3803,7 @@ def step.instr.store8.trap(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits: L
           {XM.Vmas.can(Mc.Env.vmas(e), _, XW.U64.one(), False{}, True{}, False{}) == False{} : Bool};
          Equal.trans(Bool, XM.Vmas.can(Mc.Env.vmas(e), Word.add(64n, St.Heap.va(), Word.add(64n, H.W64(0, idx), H.W64(0, 0))), H.W64(0, 1), False{}, True{}, False{}),
            WmM.Wasm.Mem.fits(env.p0(e), Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, idx)), WmM.Wasm.Mem.wide(H.W64(0, 0))), H.W64(0, 1)), False{},
-           env.can.heap(e, idx, 0, 1, False{}, True{}, hp0, hcode, {==}, {==}), hfits))
+           env.can.heap(e, idx, 0, 1, False{}, True{}, hp0, hcode), hfits))
       (k13, (Mc.StateOf(e, rs3, xbytes, bits),
         (K.le.trans(k13, 5n, 10n, hle13, {==}),
         (hs13, Mc.step.store8_r11_bl.trap(e, rs3, xbytes, bits, hcan, cs,
@@ -3064,7 +3883,7 @@ def step.instr.flat_store.ok(+e: Mc.Env, +rs: XE.Regs, +xbytes: XM.Bytes, +bits:
           step.mem_store_rip(XE.Regs.rip(rs), bs_all, bs1, bs2, bs3, bs4, 8n, eb, {==}))
       (Nat.add(k13, 1n), (rs4,
         (Op.nat.ge1.add_r(k13, 1n, {==}),
-        (Op.nat.le.add(k13, 5n, 1n, 1n, hle13, {==}),
+        (K.le.trans(Nat.add(k13, 1n), 6n, 8n, Op.nat.le.add(k13, 5n, 1n, 1n, hle13, {==}), {==}),
         (XSt.steps.trans(k13, 1n, Mc.StateOf(e, rs, xbytes, bits), Mc.StateOf(e, rs3, xbytes, bits), Mc.StateOf(e, rs4, xb_new, bits), hs13, hs4),
         (erip4, (Iv.pinned.set_rip(rs3, rsp, rbp, rip4, hp3), Op.stack_rel.set_rip(rs3, xbytes, rbp, ctx, rest, rip4, hstk3)))))))))
 

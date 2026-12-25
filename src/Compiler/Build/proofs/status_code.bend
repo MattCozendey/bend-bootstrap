@@ -205,9 +205,9 @@ def Code.size(xs: List<&2, Em.Instr>) -> Nat:
     case Con{Em.Instr.reg_set{_}, rest}:
       22n+Code.size(rest)
     case Con{Em.Instr.load{_}, rest}:
-      41n+Code.size(rest)
+      50n+Code.size(rest)
     case Con{Em.Instr.store{_}, rest}:
-      41n+Code.size(rest)
+      50n+Code.size(rest)
     case Con{Em.Instr.load8{}, rest}:
       38n+Code.size(rest)
     case Con{Em.Instr.store8{}, rest}:
@@ -369,13 +369,13 @@ def code.more(xs: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out) -> More
       more.next(o, o2, Ob.Out.code(rest, ctx, a, o2), 22n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 22n, Ou.pure.store_reg(ctx, a, i, o)), code.more(rest, ctx, a, o2))
     case Con{Em.Instr.load{+off}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      more.next(o, o2, Ob.Out.code(rest, ctx, d, o2), 41n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 41n, Ou.pure.load(off, ctx, a, o)), code.more(rest, ctx, d, o2))
+      +o2 = Ob.Emit.load(off, ctx, a, o)
+      more.next(o, o2, Ob.Out.code(rest, ctx, d, o2), 50n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 50n, Ou.pure.load(off, ctx, a, o)), code.more(rest, ctx, d, o2))
     case Con{Em.Instr.store{+off}, +rest}:
       +a = U32.sub(d, 2)
       +b = U32.sub(d, 1)
-      +o2 = Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      more.next(o, o2, Ob.Out.code(rest, ctx, a, o2), 41n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 41n, Ou.pure.store(off, ctx, a, b, o)), code.more(rest, ctx, a, o2))
+      +o2 = Ob.Emit.store(off, ctx, a, b, o)
+      more.next(o, o2, Ob.Out.code(rest, ctx, a, o2), 50n, 0n, Code.size(rest), Code.labs(rest), pure.more(o, o2, 50n, Ou.pure.store(off, ctx, a, b, o)), code.more(rest, ctx, a, o2))
     case Con{Em.Instr.load8{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load8_r11(Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))

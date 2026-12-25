@@ -195,13 +195,13 @@ def code.fit(ps: List<&2, Em.Instr>, +ctx: Ob.Ctx, +d: U32, +o: Ob.Out, +xs: N.K
       code.fit(rest, ctx, a, o2, xs, h, pure.fit(o, o2, 22n, xs, Ou.pure.store_reg(ctx, a, i, o), g))
     case Con{Em.Instr.load{+off}, +rest}:
       +a = U32.sub(d, 1)
-      +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load_idx(Ob.R.r11(), Ob.R.r12(), Ob.R.r11(), off, Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.fit(rest, ctx, d, o2, xs, h, pure.fit(o, o2, 41n, xs, Ou.pure.load(off, ctx, a, o), g))
+      +o2 = Ob.Emit.load(off, ctx, a, o)
+      code.fit(rest, ctx, d, o2, xs, h, pure.fit(o, o2, 50n, xs, Ou.pure.load(off, ctx, a, o), g))
     case Con{Em.Instr.store{+off}, +rest}:
       +a = U32.sub(d, 2)
       +b = U32.sub(d, 1)
-      +o2 = Ob.X.store_idx(Ob.R.r12(), Ob.R.r11(), off, Ob.R.rbx(), Ob.Load.slot(ctx, b, Ob.R.rbx(), Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))
-      code.fit(rest, ctx, a, o2, xs, h, pure.fit(o, o2, 41n, xs, Ou.pure.store(off, ctx, a, b, o), g))
+      +o2 = Ob.Emit.store(off, ctx, a, b, o)
+      code.fit(rest, ctx, a, o2, xs, h, pure.fit(o, o2, 50n, xs, Ou.pure.store(off, ctx, a, b, o), g))
     case Con{Em.Instr.load8{}, +rest}:
       +a = U32.sub(d, 1)
       +o2 = Ob.Store.slot(ctx, a, Ob.R.r11(), Ob.X.load8_r11(Ob.X.mov32(Ob.R.r11(), Ob.R.r11(), Ob.Load.slot(ctx, a, Ob.R.r11(), o))))

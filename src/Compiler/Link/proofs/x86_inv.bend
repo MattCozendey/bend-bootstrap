@@ -1536,10 +1536,9 @@ def u64.lt_pow32.hi_zero(+x: Word(64n), +h: {Cmp.is_lt(Word.cmp(64n, x, H.W64(1,
     hf => K.ff({1 == 0 : U32}, hf))(hlt)
 
 def fits.sum_le_pow32(+p: Word(64n), +a: U32, +off: U32, +k: U32,
-  +hp: XMm.PagesOk(p), +ho: {U32.is_lt(off, 2147483648) == True{} : Bool}, +hk: {U32.is_le(k, 8) == True{} : Bool},
+  +hp: XMm.PagesOk(p),
   +hf: {WmM.Wasm.Mem.fits(p, Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, a)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, k)) == True{} : Bool}) ->
-  {XW.U64.le_u(Word.add(64n, H.W64(0, a), H.W64(0, U32.add(off, k))), H.W64(1, 0)) == True{} : Bool}:
-  +hnc_ok = XMm.off_k.no_carry(off, k, ho, hk)
+  {XW.U64.le_u(Word.add(64n, Word.add(64n, H.W64(0, a), H.W64(0, off)), H.W64(0, k)), H.W64(1, 0)) == True{} : Bool}:
   +ha1: {U32.is_le(St.Hi(H.W64(0, a)), 1) == True{} : Bool} = (%Equal.sym(U32, St.Hi(H.W64(0, a)), 0, H.hi.of(0, a)) : {U32.is_le(_, 1) == True{} : Bool}; {==})
   +ho1: {U32.is_le(St.Hi(H.W64(0, off)), 1) == True{} : Bool} = (%Equal.sym(U32, St.Hi(H.W64(0, off)), 0, H.hi.of(0, off)) : {U32.is_le(_, 1) == True{} : Bool}; {==})
   +hk1: {U32.is_le(St.Hi(H.W64(0, k)), 1) == True{} : Bool} = (%Equal.sym(U32, St.Hi(H.W64(0, k)), 0, H.hi.of(0, k)) : {U32.is_le(_, 1) == True{} : Bool}; {==})
@@ -1556,10 +1555,7 @@ def fits.sum_le_pow32(+p: Word(64n), +a: U32, +off: U32, +k: U32,
        {Cmp.is_le(Word.cmp(80n, Sd.Word.pad(64n, 16n, Word.add(64n, Word.add(64n, H.W64(0, a), H.W64(0, off)), H.W64(0, k))), _)) == True{} : Bool};
      %e2 : {Cmp.is_le(Word.cmp(80n, _, WmM.Wasm.Mem.size_bytes(p))) == True{} : Bool};
      %e1 : {Cmp.is_le(Word.cmp(80n, Word.add(80n, _, WmM.Wasm.Mem.wide(H.W64(0, k))), WmM.Wasm.Mem.size_bytes(p))) == True{} : Bool}; hf)
-  +hle32: {XW.U64.le_u(Word.add(64n, Word.add(64n, H.W64(0, a), H.W64(0, off)), H.W64(0, k)), H.W64(1, 0)) == True{} : Bool} =
-    cmp.trans.le(64n, Word.add(64n, Word.add(64n, H.W64(0, a), H.W64(0, off)), H.W64(0, k)), XMm.Shl16(p), H.W64(1, 0), hle_p, shl16.le_pow32(p, hp))
-  %XMm.sum3.eq(a, off, k, hnc_ok) : {XW.U64.le_u(_, H.W64(1, 0)) == True{} : Bool}
-  hle32
+  cmp.trans.le(64n, Word.add(64n, Word.add(64n, H.W64(0, a), H.W64(0, off)), H.W64(0, k)), XMm.Shl16(p), H.W64(1, 0), hle_p, shl16.le_pow32(p, hp))
 
 def carry.false.of_plus0(c: Bool, h: {H.plus(0, 0, c) == 0 : U32}) -> {c == False{} : Bool}:
   match c:
@@ -1587,10 +1583,10 @@ def full.cat(n: Nat, +m: Nat, a: Word(n), +b: Word(m)) ->
     case 1n++p WCon{False{}, _}: {==}
     case 1n++p WCon{True{}, +t}: full.cat(p, m, t, b)
 
-def full64.false_of_hi_le1(+x: Word(64n), h: {U32.is_le(St.Hi(x), 1) == True{} : Bool}) ->
+def full64.false_of_hi_le2(+x: Word(64n), h: {U32.is_le(St.Hi(x), 2) == True{} : Bool}) ->
   {N.full(64n, x) == False{} : Bool}:
   +hfhi: {N.full(32n, H.bits(St.Hi(x))) == False{} : Bool} =
-    XMm.bit1.elim(u => {N.full(32n, H.bits(u)) == False{} : Bool}, St.Hi(x), h, {==}, {==})
+    XMm.bit2.elim(u => {N.full(32n, H.bits(u)) == False{} : Bool}, St.Hi(x), h, {==}, {==}, {==})
   %W.cat.eta(32n, 32n, x) : {N.full(64n, _) == False{} : Bool}
   Equal.trans(Bool,
     N.full(64n, Sd.Word.cat(32n, 32n, Sd.Word.low(32n, 32n, x), Sd.Word.high(32n, 32n, x))),
@@ -1601,18 +1597,19 @@ def full64.false_of_hi_le1(+x: Word(64n), h: {U32.is_le(St.Hi(x), 1) == True{} :
       {Bool.and(N.full(32n, Sd.Word.low(32n, 32n, x)), _) == False{} : Bool};
      K.and.f(N.full(32n, Sd.Word.low(32n, 32n, x)))))
 
+def full64.false_of_hi_le1(+x: Word(64n), h: {U32.is_le(St.Hi(x), 1) == True{} : Bool}) ->
+  {N.full(64n, x) == False{} : Bool}:
+  full64.false_of_hi_le2(x, XMm.bit1.elim(u => {U32.is_le(u, 2) == True{} : Bool}, St.Hi(x), h, {==}, {==}))
+
 def fits.no_carry1(+p: Word(64n), +a: U32, +off: U32,
-  +hp: XMm.PagesOk(p), +ho: {U32.is_lt(off, 2147483648) == True{} : Bool},
+  +hp: XMm.PagesOk(p),
   +hf: {WmM.Wasm.Mem.fits(p, Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, a)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 1)) == True{} : Bool}) ->
   {H.carry(a, off) == False{} : Bool}:
   +s0 = Word.add(64n, H.W64(0, a), H.W64(0, off))
-  +s1 = Word.add(64n, H.W64(0, a), H.W64(0, U32.add(off, 1)))
-  +hle = fits.sum_le_pow32(p, a, off, 1, hp, ho, {==}, hf)
-  +hnc1 = XMm.off_k.no_carry(off, 1, ho, {==})
+  +s1 = Word.add(64n, s0, H.W64(0, 1))
+  +hle = fits.sum_le_pow32(p, a, off, 1, hp, hf)
   +e_inc: {Word.inc(64n, s0) == s1 : Word(64n)} =
-    Equal.trans(Word(64n), Word.inc(64n, s0), Word.add(64n, s0, XW.U64.one()), s1,
-      Equal.sym(Word(64n), Word.add(64n, s0, XW.U64.one()), Word.inc(64n, s0), St.add.one.is_inc(s0)),
-      XMm.sum3.eq(a, off, 1, hnc1))
+    Equal.sym(Word(64n), Word.add(64n, s0, XW.U64.one()), Word.inc(64n, s0), St.add.one.is_inc(s0))
   +hfull: {N.full(64n, s0) == False{} : Bool} = full64.false_of_hi_le1(s0, XMm.sum2.hi_le1(a, off))
   +hlt1: {Cmp.is_lt(Word.cmp(64n, s0, s1)) == True{} : Bool} =
     (%e_inc : {Cmp.is_lt(Word.cmp(64n, s0, _)) == True{} : Bool};
@@ -1649,51 +1646,23 @@ def hi_zero.of_add_k(+x: Word(64n), +k: U32, hx: {U32.is_le(St.Hi(x), 1) == True
       Empty.absurd({1 == 0 : U32}, plus1.ne0(H.carry(St.Lo(x), k), eh)))({==})
 
 def fits.no_carry8(+p: Word(64n), +a: U32, +off: U32,
-  +hp: XMm.PagesOk(p), +ho: {U32.is_lt(off, 2147483648) == True{} : Bool},
+  +hp: XMm.PagesOk(p),
   +hf: {WmM.Wasm.Mem.fits(p, Word.add(80n, WmM.Wasm.Mem.wide(H.W64(0, a)), WmM.Wasm.Mem.wide(H.W64(0, off))), H.W64(0, 8)) == True{} : Bool}) ->
   K.P2({H.carry(a, off) == False{} : Bool}, {H.carry(U32.add(a, off), 7) == False{} : Bool}):
-  +off7 = U32.add(off, 7)
-  +hnc7 = XMm.off_k.no_carry(off, 7, ho, {==})
-  +hnc8 = XMm.off_k.no_carry(off, 8, ho, {==})
   +s0 = Word.add(64n, H.W64(0, a), H.W64(0, off))
-  +s7 = Word.add(64n, H.W64(0, a), H.W64(0, off7))
-  +s8 = Word.add(64n, H.W64(0, a), H.W64(0, U32.add(off, 8)))
-  +hle = fits.sum_le_pow32(p, a, off, 8, hp, ho, {==}, hf)
-  +ew71: {Word.add(64n, H.W64(0, off7), H.W64(0, 1)) == H.W64(0, U32.add(off, 8)) : Word(64n)} =
-    Equal.trans(Word(64n), Word.add(64n, H.W64(0, off7), H.W64(0, 1)), Word.add(64n, H.W64(0, off), H.W64(0, 8)), H.W64(0, U32.add(off, 8)),
-      Equal.trans(Word(64n), Word.add(64n, H.W64(0, off7), H.W64(0, 1)),
-        Word.add(64n, Word.add(64n, H.W64(0, off), H.W64(0, 7)), H.W64(0, 1)), Word.add(64n, H.W64(0, off), H.W64(0, 8)),
-        Equal.cong(Word(64n), Word(64n), z => Word.add(64n, z, H.W64(0, 1)), H.W64(0, off7), Word.add(64n, H.W64(0, off), H.W64(0, 7)),
-          Equal.sym(Word(64n), Word.add(64n, H.W64(0, off), H.W64(0, 7)), H.W64(0, off7), w64.add_k.no_carry(0, off, 7, hnc7))),
-        XMm.sum3.eq(off, 7, 1, {==})),
-      w64.add_k.no_carry(0, off, 8, hnc8))
-  +e71: {H.carry(off7, 1) == False{} : Bool} =
-    carry.false.of_sum_hi_zero(off7, 1,
-      (%Equal.sym(Word(64n), Word.add(64n, H.W64(0, off7), H.W64(0, 1)), H.W64(0, U32.add(off, 8)), ew71) : {St.Hi(_) == 0 : U32};
-       H.hi.of(0, U32.add(off, 8))))
-  +e_off8: {U32.add(off7, 1) == U32.add(off, 8) : U32} =
-    Equal.trans(U32, U32.add(off7, 1), St.Lo(H.W64(0, U32.add(off7, 1))), U32.add(off, 8),
-      Equal.sym(U32, St.Lo(H.W64(0, U32.add(off7, 1))), U32.add(off7, 1), H.lo.of(0, U32.add(off7, 1))),
-      Equal.trans(U32, St.Lo(H.W64(0, U32.add(off7, 1))), St.Lo(H.W64(0, U32.add(off, 8))), U32.add(off, 8),
-        Equal.cong(Word(64n), U32, z => St.Lo(z), H.W64(0, U32.add(off7, 1)), H.W64(0, U32.add(off, 8)),
-          Equal.trans(Word(64n), H.W64(0, U32.add(off7, 1)), Word.add(64n, H.W64(0, off7), H.W64(0, 1)), H.W64(0, U32.add(off, 8)),
-            Equal.sym(Word(64n), Word.add(64n, H.W64(0, off7), H.W64(0, 1)), H.W64(0, U32.add(off7, 1)), w64.add_k.no_carry(0, off7, 1, e71)),
-            ew71)),
-        H.lo.of(0, U32.add(off, 8))))
+  +s7 = Word.add(64n, s0, H.W64(0, 7))
+  +s8 = Word.add(64n, s0, H.W64(0, 8))
+  +hle = fits.sum_le_pow32(p, a, off, 8, hp, hf)
   +e_inc: {Word.inc(64n, s7) == s8 : Word(64n)} =
-    Equal.trans(Word(64n), Word.inc(64n, s7), Word.add(64n, H.W64(0, a), H.W64(0, U32.add(off7, 1))), s8,
-      Equal.trans(Word(64n), Word.inc(64n, s7), Word.add(64n, s7, XW.U64.one()), Word.add(64n, H.W64(0, a), H.W64(0, U32.add(off7, 1))),
-        Equal.sym(Word(64n), Word.add(64n, s7, XW.U64.one()), Word.inc(64n, s7), St.add.one.is_inc(s7)),
-        XMm.sum3.eq(a, off7, 1, e71)),
-      Equal.cong(U32, Word(64n), z => Word.add(64n, H.W64(0, a), H.W64(0, z)), U32.add(off7, 1), U32.add(off, 8), e_off8))
+    Equal.trans(Word(64n), Word.inc(64n, s7), Word.add(64n, s7, XW.U64.one()), s8,
+      Equal.sym(Word(64n), Word.add(64n, s7, XW.U64.one()), Word.inc(64n, s7), St.add.one.is_inc(s7)),
+      XMm.add64.assoc(s0, H.W64(0, 7), H.W64(0, 1)))
   +hlt7: {Cmp.is_lt(Word.cmp(64n, s7, H.W64(1, 0))) == True{} : Bool} =
     cmp.trans.lt_le(64n, s7, s8, H.W64(1, 0),
       (%e_inc : {Cmp.is_lt(Word.cmp(64n, s7, _)) == True{} : Bool};
        Equal.cong(Cmp, Bool, z => Cmp.is_lt(z), Word.cmp(64n, s7, Word.inc(64n, s7)), LT{},
-         XMm.word.lt.inc(64n, s7, full64.false_of_hi_le1(s7, XMm.sum2.hi_le1(a, off7))))), hle)
-  +hz7: {St.Hi(s7) == 0 : U32} = u64.lt_pow32.hi_zero(s7, hlt7)
-  +hs07: {St.Hi(Word.add(64n, s0, H.W64(0, 7))) == 0 : U32} =
-    (%Equal.sym(Word(64n), Word.add(64n, s0, H.W64(0, 7)), s7, XMm.sum3.eq(a, off, 7, hnc7)) : {St.Hi(_) == 0 : U32}; hz7)
+         XMm.word.lt.inc(64n, s7, full64.false_of_hi_le2(s7, XMm.sum3.hi_le2(a, off, 7))))), hle)
+  +hs07: {St.Hi(s7) == 0 : U32} = u64.lt_pow32.hi_zero(s7, hlt7)
   +hca_off: {H.carry(a, off) == False{} : Bool} =
     carry.false.of_sum_hi_zero(a, off, hi_zero.of_add_k(s0, 7, XMm.sum2.hi_le1(a, off), hs07))
   +hca_7: {H.carry(U32.add(a, off), 7) == False{} : Bool} =
