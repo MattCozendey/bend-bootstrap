@@ -643,7 +643,7 @@ def Best.end(x: Best) -> B.Kept & List<&2, P.Proposal>:
 
 # from this turn on a program that does nothing is tried too, after all others
 def LATE() -> U32:
-  4
+  7
 
 # how many programs a turn tries
 def Turn.tries(+turn: U32) -> U32:
