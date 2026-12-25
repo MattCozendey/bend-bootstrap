@@ -124,3 +124,106 @@ def rfl(
       J.step_from(c, w, m, w2, m2, la, Ch.Rfl.a(E.Inst.of(St.st(m2), a, e), Ch.Cx.l(cx), b, e), Q,
         rfl_run(c, hc, ba, w2, m2, ok, cx, cs, xs, Q, a, b, e, A, D, V, pa, pb,
           Lm.check_run(c, ba, w, m, w2, m2, la, cx, y, cs, xs, Bk.Term.Rfl{}, Y, Bk.Term.Eql{A, D, V}, Q, so, u)))
+
+# {a == b : T} as a type
+# ----------------------
+
+# the result of a job which shows that X0 has the type Y0
+def Shown1(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -Y0: Bk.Term) -> Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data:
+  w => m => t => e => St.May<m, J.Holds(c, cs, X0, Y0)>
+
+type EqlIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -a: U32, -b: U32, -t: U32, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -A: Bk.Term, -D: Bk.Term, -V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+  EqlIs{
+    px: B.CxIs(c, w, cx, cs, xs), pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, D), pt: St.Is(c, w, t, V), cv: Su.Covers(Bk.Term.Eql{A, D, V}, xs),
+    so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.Eql{A, D, V}, xs), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, J.At(Bk.Term.Eql{A, D, V}, xs), Q)}
+
+def eql_later(
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  u: EqlIs<c, w, m, cx, a, b, t, cs, xs, A, D, V, Q>
+) -> EqlIs<c, w2, m2, cx, a, b, t, cs, xs, A, D, V, Q>:
+  match u:
+    case EqlIs{px, pa, pb, pt, cv, so, back}:
+      EqlIs{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), Sl.is_later(c, w, m, w2, m2, la, a, A, pa), Sl.is_later(c, w, m, w2, m2, la, b, D, pb), Sl.is_later(c, w, m, w2, m2, la, t, V, pt), cv,
+        Sl.may_later(w, m, w2, m2, J.Soft<c, cs, J.At(Bk.Term.Eql{A, D, V}, xs), Bk.Term.Rfl{}>, la, so), J.fint_later(c, w, m, w2, m2, la, cs, J.At(Bk.Term.Eql{A, D, V}, xs), Q, back)}
+
+def eql_side_a(+c: St.Ctx, +cs: FT.Cells(), +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, s: J.Soft<c, cs, Bk.Term.Eql{A, D, V}, Bk.Term.Rfl{}>) -> J.Soft<c, cs, A, V>:
+  match s:
+    case J.Soft{g, +x, _}:
+      J.Soft{g, eql_a(FT.Cells.len(cs), A, D, V, x), eql_t(FT.Cells.len(cs), A, D, V, x)}
+
+def eql_side_b(+c: St.Ctx, +cs: FT.Cells(), +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, s: J.Soft<c, cs, Bk.Term.Eql{A, D, V}, Bk.Term.Rfl{}>) -> J.Soft<c, cs, D, V>:
+  match s:
+    case J.Soft{g, +x, _}:
+      J.Soft{g, eql_b(FT.Cells.len(cs), A, D, V, x), eql_t(FT.Cells.len(cs), A, D, V, x)}
+
+def eql_is(+c: St.Ctx, +cs: FT.Cells(), +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, pv: J.Holds(c, cs, V, Th.Term.T1()), p: Su.Both<J.Holds(c, cs, A, V), J.Holds(c, cs, D, V)>) -> Su.Both<FT.Below(FT.Cells.len(cs), Th.Term.T2()), J.Holds(c, cs, Bk.Term.Eql{A, D, V}, Th.Term.T2())>:
+  match p:
+    case Su.Both{pa, pd}:
+      Su.Both{{==}, R.eql(c, cs, A, D, V, pv, pa, pd)}
+
+# a term of the context as a type
+def cx_valued(-c: St.Ctx, -w: Mg.Rows, +cx: Ch.Cx, -cs: FT.Cells(), +xs: List<&2, Bk.Term>, px: B.CxIs(c, w, cx, cs, xs), +t: U32, +V: Bk.Term, pt: St.Is(c, w, t, V), cv: Su.Covers(V, xs)) -> B.Valued<c, w, t, Ch.Cx.e(cx), J.At(V, xs)>:
+  B.Valued{V, xs, pt, X.cx_env(c, w, cx, cs, xs, px), cv, {==}}
+
+def eql_some(
+  b0: Bool, +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  p: St.May<m, J.Holds(c, cs, J.At(V, xs), Th.Term.T1())>, u: EqlIs<c, w, m, cx, a, b, t, cs, xs, A, D, V, Q>
+) -> J.Stepped<c, w, m, Ch.Eql.next.if(b0, St.st(m), cx, a, b, t), Q>:
+  match b0 u:
+    case True{} _:
+      J.no(c, w, m, ok, Q)
+    case False{} EqlIs{+px, pa, pb, +pt, +cv, +so, back}:
+      J.step(c, w, m, ok, Ch.Job.give{St.st(m), cx, a, Ch.Ex.ty{t, Ch.Cx.e(cx)}, cx, b, Ch.Ex.ty{t, Ch.Cx.e(cx)}, S.T2(), Nil{}}, Q,
+        J.JobIs.give{cx, a, Ch.Ex.ty{t, Ch.Cx.e(cx)}, cs, xs, A, J.At(V, xs), cx, b, Ch.Ex.ty{t, Ch.Cx.e(cx)}, cs, xs, D, J.At(V, xs), S.T2(), Nil{}, {==},
+          J.Asks{px, pa, Wt.cov3_a(A, D, V, P.len(xs), cv), cx_valued(c, w, cx, cs, xs, px, t, V, pt, Wt.cov3_c(A, D, V, P.len(xs), cv)), B.may_map(m, J.Soft<c, cs, J.At(Bk.Term.Eql{A, D, V}, xs), Bk.Term.Rfl{}>, J.Soft<c, cs, J.At(A, xs), J.At(V, xs)>, s => eql_side_a(c, cs, J.At(A, xs), J.At(D, xs), J.At(V, xs), s), so)},
+          J.Asks{px, pb, Wt.cov3_b(A, D, V, P.len(xs), cv), cx_valued(c, w, cx, cs, xs, px, t, V, pt, Wt.cov3_c(A, D, V, P.len(xs), cv)), B.may_map(m, J.Soft<c, cs, J.At(Bk.Term.Eql{A, D, V}, xs), Bk.Term.Rfl{}>, J.Soft<c, cs, J.At(D, xs), J.At(V, xs)>, s => eql_side_b(c, cs, J.At(A, xs), J.At(D, xs), J.At(V, xs), s), so)},
+          P.told(c, w, m, cs, J.At(Bk.Term.Eql{A, D, V}, xs), Q, back, S.T2(), Nil{}, Th.Term.T2(), P.ty_t2(c, w, m, ok, ba), J.Holds(c, cs, J.At(V, xs), Th.Term.T1()), p,
+            Su.Both<J.Holds(c, cs, J.At(A, xs), J.At(V, xs)), J.Holds(c, cs, J.At(D, xs), J.At(V, xs))>, pv => p => eql_is(c, cs, J.At(A, xs), J.At(D, xs), J.At(V, xs), pv, p))})
+
+def eql_got(
+  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +r: U32, p: J.NZ<r, St.May<m, J.Holds(c, cs, J.At(V, xs), Th.Term.T1())>>, u: EqlIs<c, w, m, cx, a, b, t, cs, xs, A, D, V, Q>
+) -> J.Stepped<c, w, m, Ch.Eql.next.if(U32.is_zero(r), St.st(m), cx, a, b, t), Q>:
+  match p:
+    case J.NZ.no{h}:
+      %Equal.sym(U32, r, 0, h) : J.Stepped<c, w, m, Ch.Eql.next.if(U32.is_zero(_), St.st(m), cx, a, b, t), Q>
+      J.no(c, w, m, ok, Q)
+    case J.NZ.yes{p}:
+      eql_some(U32.is_zero(r), c, ba, w, m, ok, cx, a, b, t, cs, xs, A, D, V, Q, p, u)
+
+def eql_next(
+  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  -g: Ch.Got, p: J.Res<c, w, m, g, Shown1(c, cs, J.At(V, xs), Th.Term.T1())>, u: EqlIs<c, w, m, cx, a, b, t, cs, xs, A, D, V, Q>
+) -> J.Stepped<c, w, m, Ch.Eql.next(g, cx, a, b, t), Q>:
+  match p:
+    case J.Res{w2, +m2, +r, +e, eg, +ok, +la, p}:
+      %Equal.sym(Ch.Got, g, Ch.Got{St.st(m2), r, e}, eg) : J.Stepped<c, w, m, Ch.Eql.next(_, cx, a, b, t), Q>
+      J.step_from(c, w, m, w2, m2, la, Ch.Eql.next.if(U32.is_zero(r), St.st(m2), cx, a, b, t), Q,
+        eql_got(c, ba, w2, m2, ok, cx, a, b, t, cs, xs, A, D, V, Q, r, p, eql_later(c, w, m, w2, m2, la, cx, a, b, t, cs, xs, A, D, V, Q, u)))
+
+# No result
+# ---------
+
+# g is no ∀ and no equation
+type Idle<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -g: Ch.Got> is Data:
+  Idle{
+    m2: St.M, t: U32, e: List<&2, U32>, eg: {g == Ch.Got{St.st(m2), t, e} : Ch.Got}, ok: St.Ok<c, w, m2>, la: St.Later<w, m, w, m2>,
+    hf: {S.Ref.is(t, 17) == False{} : Bool}, hq: {S.Ref.is(t, 21) == False{} : Bool}}
+
+def idle_halt(-c: St.Ctx, -w: Mg.Rows, -m: St.M, h: Sl.Halted<c, w, m, S.St.halt(St.st(m))>) -> Idle<c, w, m, Ch.Got{S.St.halt(St.st(m)), S.RFL(), Nil{}}>:
+  match h:
+    case Sl.Halted{+m2, e, ok, la, _}:
+      %Equal.sym(S.St, S.St.halt(St.st(m)), St.st(m2), e) : Idle<c, w, m, Ch.Got{_, S.RFL(), Nil{}}>
+      Idle{m2, S.RFL(), Nil{}, {==}, ok, la, {==}, {==}}
+
+def idle_run(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>) -> Idle<c, w, m, Ch.Got.of(E.Eval.run(n, E.Job.done{St.st(m), 0}))>:
+  match n:
+    case 0n:
+      idle_halt(c, w, m, Sl.halt(c, w, m, ok))
+    case 1n+_:
+      Idle{m, 0, Nil{}, {==}, ok, Sl.later_refl(w, m), {==}, {==}}
+
+# the type 0 of a job that has no result
+def idle(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -e: List<&2, U32>, -t: U32, et: {t == 0 : U32}) -> Idle<c, w, m, Ch.Got.type(St.st(m), t, e)>:
+  %Equal.sym(U32, t, 0, et) : Idle<c, w, m, Ch.Got.type(St.st(m), _, e)>
+  idle_run(S.Steps.of(0), c, w, m, ok)
