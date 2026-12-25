@@ -285,8 +285,17 @@ def Limits(q: Q) -> Q:
 # Budgets
 # -------
 
-def St.forget(w: S.World, rows: Array<S.Row>, heads: Array<S.Head>, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32) -> S.St & U32:
-  S.Finder.grow.at(S.World.mark(w), rows, heads, weak, n, g, new, left, 0)
+# Finder.fill ends at n, so there must be a term to put back
+def St.forget.at(some: Bool, w: S.World, mark: U32, rows: Array<S.Row>, heads: Array<S.Head>, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32) -> S.St & U32:
+  match some:
+    case True{}:
+      S.Finder.grow.at((w, mark), rows, heads, weak, n, g, new, left, 0)
+    case False{}:
+      S.Finder.grown((rows, heads), weak, n, U32.inc(g), new, left, w, 0)
+
+def St.forget(r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, weak: Array<S.Weak>, +n: U32, g: U32, new: U32, left: U32) -> S.St & U32:
+  (w, +mark) = r
+  St.forget.at(U32.is_lt(mark, n), w, mark, rows, heads, weak, n, g, new, left)
 
 def Q.fuel(q: Q, left: U32) -> Q:
   match q:
@@ -299,7 +308,7 @@ def Q.fuel(q: Q, left: U32) -> Q:
 def Q.forget(q: Q) -> Q:
   match q:
     case Q{S.St{rows, heads, _, weak, n, g, new, left, w}, m}:
-      On(Q, Q.of(St.forget(w, rows, heads, weak, n, g, new, left), m), q => _ => On(Q, Q.get(q, 1), q => +ask => Q.set(q, 1, U32.inc(ask))))
+      On(Q, Q.of(St.forget(S.World.mark(w), rows, heads, weak, n, g, new, left), m), q => _ => On(Q, Q.get(q, 1), q => +ask => Q.set(q, 1, U32.inc(ask))))
 
 # after f, which had the steps part of all the steps that there are. 0 when it did not end
 def Within.end(r: Q & U32, +all: U32, +part: U32) -> Q & U32:
