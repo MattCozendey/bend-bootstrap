@@ -246,20 +246,34 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 
 **This PR does not replace Lean** (the owner, 2026-12-25). The solver lives beside the kernel: the verdict of `bendtt.lean` stays the authority, `src/verdict.ts` and the milestones stay as they are, and so does each frozen statement. A later step may put the solver in the kernel's place, when the owner says so.
 
-**Ready to swap at any time** (the owner, 2026-12-25; now first). The solver lives beside the kernel, and the owner can put it in the verdict's place whenever they want. What it needs:
+**Ready to swap at any time** (the owner, 2026-12-25; now first, and all that PR #21 still takes in). The solver lives beside the kernel, and the owner can put it in the verdict's place whenever they want.
 
-- [ ] A command that judges our whole book with the solver, on many threads. The kernel stays the default.
-- [ ] Lean: our theorems from what the solver gives (no name twice, `WellTyped`, `Live`), beside the frozen ones, which then follow. `adequate` needs a version of our own.
-- [ ] Lean: many runs, each with a share of the names, give what one run for the whole book gives.
-- [ ] Lean: the kernel is needed once. A proven solver that finds the book with the next solver is enough for the next one.
-- [ ] `found` for each def of our book of today (55,441 defs), with the time beside the kernel's. No measurement says yet that the solver is faster on a whole book.
-- [ ] A list of the limits of the core: books that the kernel takes and the solver answers with "do not know".
-- [ ] The owner: the bytes of a question and of an answer, and the step in `README.md`.
+- [x] Lean: a yes for each def, from any number of sessions, says that the whole book is well typed and live, with no name twice (`found_sessions`, `found_logs`). The program of one question takes 38 MB at most, and our book has 303 MB, so this one is about the program with commands (`src/Solver/Core/serve.bend`).
+- [x] Lean: our theorems start from a sound book, however it was judged. The frozen ones keep their texts.
+- [x] Lean: the kernel is needed once (`chain`). The solver of an accepted book judges the next book.
+- [ ] The kernel accepts our book with the new law in it (`Law.Session`).
+- [ ] The command, `SOLVER=1`. The judge comes from the last accepted book, never from the book that it judges. The kernel stays the default.
+- [ ] A yes for each def of our book of today (55,441 defs), with the time beside the kernel's. No measurement says yet that the solver is faster on a whole book.
+- [ ] The run of the interpreter that shows where `src/main.wasm` comes from. The last one that a commit names is of 2026-12-21.
+- [ ] The owner: the bytes of a question and of an answer, the step in `README.md`, and whether CI also checks that our book holds the solver's law (`src/Solver/scripts/Missing.lean`) and pins the solver's statements.
 
-**The swarm's program, open** (measured 2026-12-25, processor time, a def changes every 3 s):
+**Where the core says "do not know" and the kernel says yes** (measured 2026-12-25). Our own book needs none of them.
 
-- [ ] **An ask about a def that a change touched costs seconds.** The usual ask takes under 1 ms. But one ask for 1 to 3 touched defs takes 3 to 9 s in a book of 7,650 defs, and the whole book takes 6.7 s from nothing. With 16 agents, the slowest tenth waits 21 s or more. The goal: an ask costs what its own defs cost in a check of the whole book.
-- [ ] **From the file to the book,** with Bend's own parser: 0.35 s for a small file, 17.7 s for `src/solver.bend` (7,837 defs), of which 13 s write the terms. Keep the terms of each def by a hash of its text and of the types that it names. That is not simple: Bend's `safe_book` takes the whole book. Our own parser replaces this step.
+- More than 2^23 steps for a def. A simple proof that counts takes 12 steps for each unit: 524,288 is found, 1,048,576 is not.
+- `f(x) == f(y)` where `f` does not use its argument, and `x` and `y` take long. The same for a type that takes long to compute (2^12 steps are found, 2^19 are not). The kernel compares first with no def unfolded.
+- An enum matched in the reverse order of its labels: 4,000 are found, 6,000 are not.
+- A yes of our theorems unfolds an opaque def, and the kernel's checker does not.
+
+**Where to take the solver next.** All of this is paused, and none of it is in PR #21. The commits are parents of `d12aabb` on the branch `claude/heavy-builds`. None may be merged as it is.
+
+1. **Asks about defs that a change touched** (`c8ae595`, a trace that is not for a merge). The usual ask takes under 1 ms, but on 7,650 defs the slowest tenth takes 5 s or more with 1 agent and 21 s or more with 16, and the whole book takes 6.7 s from nothing. 6 defs of a book of 750 take 2.7 s one by one, and all 750 take 0.5 s. The likely cause, from reading the code: each ask first makes up to 32 small books, and then reads its whole part of the book again. First count it with the trace. Then: one ask for all touched defs, no small books after a refusal, and no whole part when each asked def has its yes.
+2. **The program for people and agents** (`53d9e57`, laws `f93e266`). It never changes a file of the user. The laws True and Answers are proven from the law Readable, and Readable is not proven: that is first. Of the law GoesOn, two parts are proven. Open: the same ask again, the price, checks with asks in between; a search with asks in between leaves the law. Then clean error texts, and what `--fuel 0` says.
+3. **Paid work that stays over an edit** (`adb2558`). The code is written: with an edit after each slice, a hole is found after 8 slices, and before it was not after 200. The proofs of `edit_law.bend`, `keep_known.bend` and `edit_same.bend` are broken there. First `fit_same`, then these, then the law Counts, then the check after a very large edit, which can take longer than a new run.
+4. **The search** (`f704ee6`, and `7555a43` for an order by similar laws). Alone it proves 274 of 1,171 laws (23.4%), and for 23 of 100 laws that stay open it gives a proof with its finished cases and the goals that are left. It seldom finds a real program: 1 of the first 47. First run the 130 programs on this state, and test the limits and the order on laws that they were not tuned on. Then search each goal that is left as a lemma of its own, and make a constant a variable (an accumulator).
+5. **The speed of a first check** (`9f716f1`). 38,632 defs take 55.7 s of processor time on one thread, 18 to read and 37.7 to check. A trial in TypeScript with a similar method takes 15 s. Tried and dropped: one flat array for the state (16% slower), arrays with no log (the check gets 1.8 times longer), heavy defs first (no gain with 4 threads). Next: the reader of names (1.6 times less for the reading), then better code from the compiler for all programs, since the time is spread over about 60 functions, and then smaller copies for each thread. Nothing measured says 10 times.
+6. **A first comparison that unfolds nothing** (`855b5ed`, a design). It takes away the second limit above, and changes proven code.
+7. **From the file to the book,** with Bend's own parser: 0.35 s for a small file, 17.7 s for `src/solver.bend` (7,837 defs), of which 13 s write the terms. Our own parser replaces this step.
+8. **Proven laws as rewrites,** only where the user says so: `2e35f00`, `3a63ec7`, `081489e`, `686f2ad`, `a699cd5`, `c04ae03`, `8933cf2`, and the prototype `473ecb4`.
 
 **What the proof found so far,** each one closed in the code:
 
