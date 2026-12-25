@@ -93,9 +93,9 @@ theorem val_quan : Val w (den l (Ref "Quan")) ↔ ∃ q, w = Form.quan q := by
     · exact .inr (.inr (.inl ⟨_, rfl, rfl⟩))
 
 theorem word_zero (l : List (Qt B)) : den l (App Q1 (Ref "Word") (ctor "Zero" [])) = den l (Ref "Word.Nil") :=
-  den_red (tb := [«theoryVersion.Word»]) (n := 100) (holds_cons 37 rfl holds_nil) rfl l
+  den_red (tb := [«theoryVersion.Word»]) (n := 100) (holds_cons (theoryVersion.findIdx (·.k == "Word")) rfl holds_nil) rfl l
 theorem word_succ (l : List (Qt B)) : den l (App Q1 (Ref "Word") (ctor "Succ" [Var 0])) = den l (App Q0 (Ref "Word.Con") (Var 0)) :=
-  den_red (tb := [«theoryVersion.Word»]) (n := 100) (holds_cons 37 rfl holds_nil) rfl l
+  den_red (tb := [«theoryVersion.Word»]) (n := 100) (holds_cons (theoryVersion.findIdx (·.k == "Word")) rfl holds_nil) rfl l
 
 theorem val_word : Val w (qApp Q1 (mk B (Ref "Word")) (mk B (Form.nat n))) ↔ ∃ v, v < 2 ^ n ∧ w = bits n v := by
   induction n generalizing w with
