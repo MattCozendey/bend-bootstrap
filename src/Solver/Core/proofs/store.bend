@@ -10,6 +10,8 @@ import ./meaning.bend as Mg
 import ./known_terms.bend as K
 import ./array.bend as Ar
 import ./state.bend as St
+import ./store_mat.bend as Ma
+import ./store_suc.bend as Uc
 import ./store_bits.bend as B
 import ./store_fill.bend as Fi
 import ./store_grow.bend as Gr
@@ -205,14 +207,20 @@ def mk_mat(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +j: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
 ) -> made(c, w, m, S.Mk.mat(St.st(m), j, a, b), Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), j), A, B}):
-  {==}
+  +h = hj
+  +p = pa
+  +q = pb
+  done(c, w, m, S.Mk.mat(St.st(m), j, a, b), Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), j), A, B}, Tw.term_two(St.Ctx.N(c), Tw.names(c, w, m, ok), 11n, 0, j, A, B),
+    Ma.mat(c, w, m, ok, j, a, b, A, B, h, p, q, oa, ob, old(c, w, m, ok, a, A, p), old(c, w, m, ok, b, B, q)))
 
 # the variable of the level l with the value x
 def mk_flt(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +A: Bk.Term,
   hl: {U32.is_lt(l, 16777216) == True{} : Bool}, pa: St.Is(c, w, a, A), ta: Tight(A), ba: {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}, oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A):
-  {==}
+  +p = pa
+  done(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A, Tw.Term{A, {==}},
+    Ma.flt(c, w, m, ok, l, a, A, Ma.small_new(l, Si.shape_lt(l, hl)), p, ta, ba, oa, old(c, w, m, ok, a, A, p)))
 
 # n successors of X, with the names of N
 def Suced(+c: St.Ctx, n: U32, X: Bk.Term) -> Bk.Term:
@@ -222,13 +230,16 @@ def mk_suc(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +n: U32, +a: U32, +A: Bk.Term,
   hn: {U32.is_lt(n, 2147483648) == True{} : Bool}, pa: St.Is(c, w, a, A), oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk.suc(St.st(m), n, a), Suced(c, n, A)):
-  {==}
+  +p = pa
+  done(c, w, m, S.Mk.suc(St.st(m), n, a), Suced(c, n, A), Tw.term_one(St.Ctx.N(c), Tw.names(c, w, m, ok), 14n, 0, n, A),
+    Uc.suc(c, w, m, ok, n, a, A, hn, p, oa, old(c, w, m, ok, a, A, p)))
 
 def mk_tup(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
 ) -> made(c, w, m, S.Mk.tup(St.st(m), q, a, b), Bk.Term.Tup{Mg.Quan.of(q), A, B}):
-  {==}
+  done(c, w, m, S.Mk.tup(St.st(m), q, a, b), Bk.Term.Tup{Mg.Quan.of(q), A, B}, Tw.Term{Bk.Term.Tup{Mg.Quan.of(q), A, B}, {==}},
+    Uc.tup(c, w, m, ok, q, a, b, A, B, hq, pa, pb, oa, ob))
 
 # Pairs in parts
 # --------------
