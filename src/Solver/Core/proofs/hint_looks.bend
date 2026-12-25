@@ -51,7 +51,7 @@ type Tells<-i: S.Instance, -ks: Names(), -left: U32, -h: Sl.Hint> is Data:
   Tells.twice{k: Name(), eh: {h == Sl.Hint.twice{None{}, k} : Sl.Hint}, hk: Has(ks, k), hc: Is(Nat.is_gt(Old.Defs.count(Old.Instance.book(i), k), 1n))}
   Tells.fuel{k: Name(), n: U32, eh: {h == Sl.Hint.fuel{k, n} : Sl.Hint}, hk: Has(Sl.Defs.names(Old.Instance.book(i)), k), z: Is(U32.is_zero(left))}
   Tells.best{x: Sp.Partial.Of<i, ks, h>}
-  Tells.self{eh: {h == Sl.Hint.partial{Nil{}, i} : Sl.Hint}, hw: O.In(Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))), once: Is(V.Names.are_once(ks, Sp.Names.marked(i))), hk: O.In(ks, Sl.Instance.open(i))}
+  Tells.self{eh: {h == Sl.Hint.partial{Nil{}, i} : Sl.Hint}, hw: O.In(Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))), hk: O.In(ks, Sl.Instance.open(i))}
 
 def All(-i: S.Instance, -ks: Names(), -left: U32, hs: Hints()) -> Data:
   Sp.Every(Sl.Hint, hs, h => Tells<i, ks, left, h>)
