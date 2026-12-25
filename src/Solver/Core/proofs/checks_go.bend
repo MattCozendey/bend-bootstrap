@@ -1,0 +1,784 @@
+import Base
+import ../../../Shared/shared.bend as Sd
+import ../../../Book/impl.bend as Bk
+import ../../../Theory/impl.bend as Th
+import ../../../Compiler/Names/impl.bend as Nm
+import ../../../Compiler/Names/proof.bend as Np
+import ../../../Compiler/shared/wasm/kit.bend as K
+import ../../../Compiler/shared/wasm/num.bend as N
+import ../../impl.bend as S
+import ../../spec.bend as D
+import ../ones.bend as On
+import ../rest.bend as Y
+import ../shelf.bend as Sh
+import ../solver.bend as V
+import ../solver_laws.bend as Sl
+import ../solver_spec.bend as Sp
+import ./checks_price.bend as Pc
+import ./solver_every.bend as E
+import ./store_grow.bend as Gr
+import ./solver_out.bend as O
+import ./solver_part.bend as Pt
+
+# Each whole run takes a question further
+# =======================================
+#
+# The work for one question for the names ks: a run that is paid whole shows them all, or it leaves a failure with a
+# larger step than each one before it. There are three steps, so the work ends.
+
+def Names() -> Data:
+  List<&2, List<&2, Word(8n)>>
+
+def Fs() -> Data:
+  List<&2, V.Failed>
+
+def Le(a: Nat, b: Nat) -> Data:
+  {Nat.is_le(a, b) == True{} : Bool}
+
+def app_nil(ks: Names()) -> {List.append(&2, List<&2, Word(8n)>, ks, Nil{}) == ks : Names()}:
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+k, +rest}:
+      Equal.cong(Names(), Names(), x => Con{k, x}, List.append(&2, List<&2, Word(8n)>, rest, Nil{}), rest, app_nil(rest))
+
+def max_l(a: Nat, b: Nat) -> Le(a, Nat.max(a, b)):
+  match a b:
+    case 0n b:
+      K.le.of_zero(Nat.max(0n, b))
+    case 1n++a 0n:
+      K.le.refl(1n+a)
+    case 1n+a 1n+b:
+      max_l(a, b)
+
+def max_r(a: Nat, b: Nat) -> Le(b, Nat.max(a, b)):
+  match a b:
+    case 0n +b:
+      K.le.refl(b)
+    case 1n+a 0n:
+      {==}
+    case 1n+a 1n+b:
+      max_r(a, b)
+
+def max_least(a: Nat, b: Nat, m: Nat, ha: Le(a, m), hb: Le(b, m)) -> Le(Nat.max(a, b), m):
+  match a b m:
+    case 0n b m:
+      hb
+    case 1n+a 0n m:
+      ha
+    case 1n+a 1n+b 0n:
+      ha
+    case 1n+a 1n+b 1n+m:
+      max_least(a, b, m, ha, hb)
+
+# The step of the failures
+# ------------------------
+
+# what one failure adds to the step
+def One(f: V.Failed, +ks: Names(), +c: V.Part, +open: Names()) -> Nat:
+  +f = f
+  V.Nat.if(V.Job.serves(V.Failed.j(f), ks, c, open), 1n+V.Failed.step(f), 0n)
+
+def add_keep(fs: Fs(), +f: V.Failed, +ks: Names(), +c: V.Part, +open: Names()) -> Le(V.Fails.step(fs, ks, c, open), V.Fails.step(V.Fails.add(fs, f), ks, c, open)):
+  match fs:
+    case Nil{}:
+      K.le.of_zero(V.Fails.step([f], ks, c, open))
+    case Con{+x, +rest}:
+      +a = One(x, ks, c, open)
+      +r = V.Fails.step(rest, ks, c, open)
+      +r2 = V.Fails.step(V.Fails.add(rest, f), ks, c, open)
+      max_least(a, r, Nat.max(a, r2), max_l(a, r2), K.le.trans(r, r2, Nat.max(a, r2), add_keep(rest, f, ks, c, open), max_r(a, r2)))
+
+def add_new(fs: Fs(), +f: V.Failed, +ks: Names(), +c: V.Part, +open: Names()) -> Le(One(f, ks, c, open), V.Fails.step(V.Fails.add(fs, f), ks, c, open)):
+  match fs:
+    case Nil{}:
+      max_l(One(f, ks, c, open), 0n)
+    case Con{+x, +rest}:
+      +r2 = V.Fails.step(V.Fails.add(rest, f), ks, c, open)
+      K.le.trans(One(f, ks, c, open), r2, Nat.max(One(x, ks, c, open), r2), add_new(rest, f, ks, c, open), max_r(One(x, ks, c, open), r2))
+
+# a run that can not serve the names is not near
+def far_job(same: Bool, inside: Bool, fit: Bool, any: Bool, -r: Nat, -b: Bool, h: {Bool.or(Bool.or(same, inside), b) == False{} : Bool}) ->
+  Sp.And<{Bool.or(same, Bool.and(fit, Bool.and(inside, any))) == False{} : Bool}, {b == False{} : Bool}>:
+  match same inside fit:
+    case True{} _ _:
+      K.ft(Sp.And<{True{} == False{} : Bool}, {b == False{} : Bool}>, h)
+    case False{} True{} _:
+      K.ft(Sp.And<{Bool.and(fit, any) == False{} : Bool}, {b == False{} : Bool}>, h)
+    case False{} False{} True{}:
+      Sp.And{{==}, h}
+    case False{} False{} False{}:
+      Sp.And{{==}, h}
+
+def near_no(fs: Fs(), +ks: Names(), +c: V.Part, +open: Names(), +h: {V.Fails.near(fs, ks) == False{} : Bool}) -> {V.Fails.step(fs, ks, c, open) == 0n : Nat}:
+  match fs:
+    case Nil{}:
+      {==}
+    case Con{V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure}, +rest}:
+      +any = Bool.or(Bool.not(V.Choices.any(choices)), V.Part.meets(c, open))
+      +serves = Bool.or(V.Names.same(asked, ks), Bool.and(fit, Bool.and(Y.Names.in(ks, V.Part.s(p)), any)))
+      +far = far_job(V.Names.same(asked, ks), Y.Names.in(ks, V.Part.s(p)), fit, any, 0n, V.Fails.near(rest, ks), h)
+      %Equal.sym(Bool, serves, False{}, E.And.l({serves == False{} : Bool}, {V.Fails.near(rest, ks) == False{} : Bool}, far)) : {Nat.max(V.Nat.if(_, 1n+step, 0n), V.Fails.step(rest, ks, c, open)) == 0n : Nat}
+      near_no(rest, ks, c, open, E.And.r({serves == False{} : Bool}, {V.Fails.near(rest, ks) == False{} : Bool}, far))
+
+# What is wanted for the names
+# ----------------------------
+
+def Wanted(more: Bool, x: Sh.Shelf, +ps: List<&2, V.Part>, fs: Fs(), +ks: Names(), open: Names(), over: Nm.Trie<Bool>) -> List<&2, V.Want>:
+  V.Want.look(V.Parts.all(ks, ps), more, x, fs, ks, open, over, Nil{})
+
+type Look<-ws: List<&2, V.Want>, -ks: Names(), -s: Nat> is Data:
+  Look.none{e: {ws == Nil{} : List<&2, V.Want>}}
+  Look.one{step: Nat, e: {ws == [V.Want{ks, step}] : List<&2, V.Want>}, le: Le(s, step)}
+
+def look_done(done: Bool, +ks: Names(), +s: Nat) -> Look<V.Want.if(done, ks, s, Nil{}), ks, s>:
+  match done:
+    case True{}:
+      Look.none{{==}}
+    case False{}:
+      Look.one{s, {==}, K.le.refl(s)}
+
+def look_near(near: Bool, +more: Bool, +x: Sh.Shelf, +fs: Fs(), +ks: Names(), +open: Names(), en: {V.Fails.near(fs, ks) == near : Bool}) ->
+  Look<V.Want.read(False{}, near, more, x, fs, ks, open, Nil{}), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open)>:
+  match near:
+    case True{}:
+      +c = V.Names.part(ks, x)
+      look_done(Bool.or(V.Fails.clear(fs, ks, c), V.Fails.are_done(more, fs, ks, c, open)), ks, V.Fails.step(fs, ks, c, open))
+    case False{}:
+      Look.one{0n, {==}, (%Equal.sym(Nat, V.Fails.step(fs, ks, V.Names.part(ks, x), open), 0n, near_no(fs, ks, V.Names.part(ks, x), open, en)) : Le(_, 0n); {==})}
+
+def look_if(proven: Bool, enough: Bool, +more: Bool, +x: Sh.Shelf, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, ee: {V.Fails.enough(more, fs, ks, Y.Names.meet(ks, over)) == enough : Bool}) ->
+  Look<V.Want.look(proven, more, x, fs, ks, open, over, Nil{}), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open)>:
+  match proven enough:
+    case True{} _:
+      Look.none{{==}}
+    case False{} True{}:
+      %Equal.sym(Bool, V.Fails.enough(more, fs, ks, Y.Names.meet(ks, over)), True{}, ee) : Look<V.Want.read(_, V.Fails.near(fs, ks), more, x, fs, ks, open, Nil{}), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open)>
+      Look.none{{==}}
+    case False{} False{}:
+      %Equal.sym(Bool, V.Fails.enough(more, fs, ks, Y.Names.meet(ks, over)), False{}, ee) : Look<V.Want.read(_, V.Fails.near(fs, ks), more, x, fs, ks, open, Nil{}), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open)>
+      look_near(V.Fails.near(fs, ks), more, x, fs, ks, open, {==})
+
+def look(+more: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>) -> Look<Wanted(more, x, ps, fs, ks, open, over), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open)>:
+  look_if(V.Parts.all(ks, ps), V.Fails.enough(more, fs, ks, Y.Names.meet(ks, over)), more, x, fs, ks, open, over, {==})
+
+# The run that is taken
+# ---------------------
+
+def Job.asked(j: V.Job) -> Names():
+  match j:
+    case V.Job{asked, _, _, _, _, _}:
+      asked
+
+def Job.step(j: V.Job) -> Nat:
+  match j:
+    case V.Job{_, _, _, step, _, _}:
+      step
+
+def Job.part(j: V.Job) -> V.Part:
+  match j:
+    case V.Job{_, p, _, _, _, _}:
+      p
+
+# what the runs that wait have
+def Waits(-x: Sh.Shelf, r: V.Run) -> Data:
+  match r:
+    case V.Run{+j, left}:
+      Sp.And<{Job.part(j) == V.Names.part(Job.asked(j), x) : V.Part}, {N.fits(32n, left) == True{} : Bool}>
+
+def Fit(-x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, +r: V.Run) -> Data:
+  Sp.And<Sp.And<Waits(x, r), Le(V.Run.left(r), Pc.Units(c))>, {V.Run.serves(r, step, ks, c, open) == True{} : Bool}>
+
+def Good(-x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, t: V.Taken) -> Data:
+  match t:
+    case V.Taken{r, _}:
+      Fit(x, ks, c, open, step, r)
+
+def take_if(b: Bool, +r: V.Run, -rest: List<&2, V.Run>, t: V.Taken, -x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, h: {b == True{} : Bool} -> Fit(x, ks, c, open, step, r), g: Good(x, ks, c, open, step, t)) -> Good(x, ks, c, open, step, V.Taken.if(b, r, rest, t)):
+  match b t:
+    case True{} V.Taken{s, more}:
+      h({==})
+    case False{} V.Taken{s, more}:
+      g
+
+def good_cost(t: V.Taken, -x: Sh.Shelf, -ks: Names(), -c: V.Part, -open: Names(), -step: Nat, g: Good(x, ks, c, open, step, t)) -> Le(V.Run.left(V.Taken.r(t)), Pc.Units(c)):
+  match t g:
+    case V.Taken{r, _} Sp.And{Sp.And{_, l}, _}:
+      l
+
+def take_good(rs: List<&2, V.Run>, -x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, +new: V.Run, hs: Sp.Every(V.Run, rs, r => Waits(x, r)), hn: Fit(x, ks, c, open, step, new)) -> Good(x, ks, c, open, step, V.Runs.take(rs, step, ks, c, open, new)):
+  match rs hs:
+    case Nil{} _:
+      hn
+    case Con{+r, +rest} Sp.And{hr, hrest}:
+      +t = V.Runs.take(rest, step, ks, c, open, new)
+      +g = {take_good(rest, x, ks, c, open, step, new, hrest, hn) : Good(x, ks, c, open, step, t)}
+      take_if(V.Run.is_less(r, step, ks, c, open, V.Run.left(V.Taken.r(t))), r, rest, t, x, ks, c, open, step,
+        +e => (Sp.And{Sp.And{hr, K.le.trans(V.Run.left(r), V.Run.left(V.Taken.r(t)), Pc.Units(c), K.and.r(V.Run.serves(r, step, ks, c, open), Nat.is_le(V.Run.left(r), V.Run.left(V.Taken.r(t))), e), good_cost(t, x, ks, c, open, step, g))},
+          K.and.l(V.Run.serves(r, step, ks, c, open), Nat.is_le(V.Run.left(r), V.Run.left(V.Taken.r(t))), e)}), g)
+
+# For one question it is the run for its names, or one that waits and serves them
+# -------------------------------------------------------------------------------
+
+def fit_same(j: V.Job, +ks: Names(), +step: Nat, +i: S.Instance, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, e: {j == V.Job.of(ks, step, i, x, ps, os) : V.Job}) -> {V.Job.fit(j, ks, step, i, x, ps, os) == V.Job.of(ks, step, i, x, ps, os) : V.Job}:
+  match j:
+    case V.Job{asked, p, old, b, choices, True{}}:
+      e
+    case V.Job{_, _, _, _, _, False{}}:
+      {==}
+
+def Names.is_nil(ks: Names()) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+type Plain<-plain: Names(), -ks: Names()> is Data:
+  Plain.none{e: {plain == Nil{} : Names()}}
+  Plain.same{e: {plain == ks : Names()}}
+
+def plain_same(plain: Names(), j: V.Job, +ks: Names(), +step: Nat, +i: S.Instance, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, e: {j == V.Job.of(ks, step, i, x, ps, os) : V.Job}, h: Plain<plain, ks>) ->
+  {V.Job.plain(plain, j, ks, step, i, x, ps, os) == V.Job.of(ks, step, i, x, ps, os) : V.Job}:
+  match plain h:
+    case Nil{} _:
+      fit_same(j, ks, step, i, x, ps, os, e)
+    case Con{+k, +rest} Plain.none{ek}:
+      K.ff({V.Job.plain(Con{k, rest}, j, ks, step, i, x, ps, os) == V.Job.of(ks, step, i, x, ps, os) : V.Job}, Equal.cong(Names(), Bool, y => Names.is_nil(y), Con{k, rest}, Nil{}, ek))
+    case Con{+k, +rest} Plain.same{ek}:
+      fit_same(V.Job.of(Con{k, rest}, step, i, x, ps, os), ks, step, i, x, ps, os, Equal.cong(Names(), V.Job, y => V.Job.of(y, step, i, x, ps, os), Con{k, rest}, ks, ek))
+
+def pick_same(j: V.Job, plain: Unit -> Names(), +ks: Names(), +step: Nat, +i: S.Instance, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, e: {j == V.Job.of(ks, step, i, x, ps, os) : V.Job}, h: Plain<plain(Unit{}), ks>) ->
+  {V.Job.pick(j, plain, ks, step, i, x, ps, os) == V.Job.of(ks, step, i, x, ps, os) : V.Job}:
+  match j:
+    case V.Job{asked, p, old, b, Nil{}, True{}}:
+      e
+    case V.Job{+asked, +p, +old, +b, Con{+y, +ys}, +f}:
+      plain_same(plain(Unit{}), V.Job{asked, p, old, b, Con{y, ys}, f}, ks, step, i, x, ps, os, e, h)
+    case V.Job{+asked, +p, +old, +b, Nil{}, False{}}:
+      plain_same(plain(Unit{}), V.Job{asked, p, old, b, Nil{}, False{}}, ks, step, i, x, ps, os, e, h)
+
+def plain_if(holed: Bool, +ks: Names()) -> Plain<V.Wants.plain.if(holed, ks, Nil{}), ks>:
+  match holed:
+    case True{}:
+      Plain.none{{==}}
+    case False{}:
+      Plain.same{app_nil(ks)}
+
+# One step of the work
+# --------------------
+
+def Tr(w: List<&2, Bk.Term>, x: Sh.Shelf, ps: List<&2, V.Part>, os: Nm.Trie<On.One>, fs: Fs(), rs: List<&2, V.Run>, g: Nm.Trie<V.Glance>) -> V.Tried:
+  V.Tried{w, x, ps, os, fs, rs, g}
+
+def same_refl(ks: Names()) -> {V.Names.same(ks, ks) == True{} : Bool}:
+  match ks:
+    case Nil{}:
+      {==}
+    case Con{+k, rest}:
+      %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Bool.and(_, V.Names.same(rest, rest)) == True{} : Bool}
+      same_refl(rest)
+
+def run_same(j: V.Job, -left: Nat, +ks: Names(), +step: Nat, +c: V.Part, +open: Names(), hs: {V.Names.same(Job.asked(j), ks) == True{} : Bool}, hl: Le(step, Job.step(j))) -> {V.Run.serves(V.Run{j, left}, step, ks, c, open) == True{} : Bool}:
+  match j:
+    case V.Job{+asked, +p, +old, +b, +choices, +fit}:
+      +rest = Bool.and(fit, Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.or(Bool.not(V.Choices.any(choices)), V.Part.meets(c, open))))
+      K.and.i(Nat.is_le(step, b), Bool.or(V.Names.same(asked, ks), rest), hl,
+        (%Equal.sym(Bool, V.Names.same(asked, ks), True{}, hs) : {Bool.or(_, rest) == True{} : Bool}; {==}))
+
+# the new run serves
+def new_fit(+ks: Names(), +step: Nat, i: S.Instance, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +open: Names()) -> Fit(x, ks, V.Names.part(ks, x), open, step, V.Run.of(V.Job.of(ks, step, i, x, ps, os))):
+  match i:
+    case S.Instance{+book, +holes}:
+      +c = V.Names.part(ks, x)
+      +j = V.Job.of(ks, step, S.Instance{book, holes}, x, ps, os)
+      Sp.And{Sp.And{Sp.And{{==}, Gr.nat_ok(U32.add(V.Step.units(step), V.Part.units(c, V.Part.known(step, ps, os, c))))}, Pc.run_less(step, c, V.Part.known(step, ps, os, c))}, run_same(j, V.Job.units(j), ks, step, c, open, same_refl(ks), K.le.refl(step))}
+
+def Runs(t: V.Tried, runs: List<&2, V.Run>) -> V.Tried:
+  match t:
+    case V.Tried{w, x, ps, os, fs, _, g}:
+      V.Tried{w, x, ps, os, fs, runs, g}
+
+# What the work is for one question for the names ks. out: what is so when nothing is wanted
+type Began<-w: V.Work, -t: V.Tried, -ks: Names(), -open: Names(), -s: Nat, -out: Data> is Data:
+  Began.idle{e: {w == V.Work.idle{t} : V.Work}, done: out}
+  Began.run{
+    step: Nat, runs: List<&2, V.Run>, r: V.Run, e: {w == V.Work.run{Runs(t, runs), r} : V.Work}, le: Le(s, step),
+    fit: Fit(V.Tried.x(t), ks, V.Names.part(ks, V.Tried.x(t)), open, step, r)}
+
+def taken(k: V.Taken, -s: Nat, +step: Nat, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +ks: Names(), +open: Names(), -out: Data,
+  le: Le(s, step), h: Good(x, ks, V.Names.part(ks, x), open, step, k)) -> Began<V.Work.taken(k, w, x, ps, os, fs, g), Tr(w, x, ps, os, fs, rs, g), ks, open, s, out>:
+  match k:
+    case V.Taken{+r, +runs}:
+      Began.run{step, runs, r, {==}, le, h}
+
+def best(i: S.Instance, +ks: Names(), +step: Nat, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +rs: List<&2, V.Run>, hs: Sp.Every(V.Run, rs, r => Waits(x, r))) ->
+  Good(x, ks, V.Names.part(ks, x), Sl.Instance.open(i), step, V.Runs.best(rs, step, V.Job.of(ks, step, i, x, ps, os), Sl.Instance.open(i))):
+  match i:
+    case S.Instance{+book, +open}:
+      take_good(rs, x, ks, V.Names.part(ks, x), open, step, V.Run.of(V.Job.of(ks, step, S.Instance{book, open}, x, ps, os)), hs, new_fit(ks, step, S.Instance{book, open}, x, ps, os, open))
+
+# one want, and the run for it
+def want_one(+s: Nat, +step: Nat, +i: S.Instance, +over: Nm.Trie<Bool>, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +ks: Names(), -out: Data,
+  le: Le(s, step), hs: Sp.Every(V.Run, rs, r => Waits(x, r))) -> Began<V.Work.want([V.Want{ks, step}], i, over, w, x, ps, os, fs, rs, g), Tr(w, x, ps, os, fs, rs, g), ks, Sl.Instance.open(i), s, out>:
+  +ws = {[V.Want{ks, step}] : List<&2, V.Want>}
+  +st = Nat.max(step, 0n)
+  %Equal.sym(Names(), List.append(&2, List<&2, Word(8n)>, ks, Nil{}), ks, app_nil(ks)) :
+    Began<V.Work.taken(V.Runs.best(rs, st, V.Job.pick(V.Job.of(_, st, i, x, ps, os), u => V.Wants.plain(ws, over), ks, st, i, x, ps, os), Sl.Instance.open(i)), w, x, ps, os, fs, g), Tr(w, x, ps, os, fs, rs, g), ks, Sl.Instance.open(i), s, out>
+  %Equal.sym(V.Job, V.Job.pick(V.Job.of(ks, st, i, x, ps, os), u => V.Wants.plain(ws, over), ks, st, i, x, ps, os), V.Job.of(ks, st, i, x, ps, os),
+      pick_same(V.Job.of(ks, st, i, x, ps, os), u => V.Wants.plain(ws, over), ks, st, i, x, ps, os, {==}, plain_if(Y.Names.meet(ks, over), ks))) :
+    Began<V.Work.taken(V.Runs.best(rs, st, _, Sl.Instance.open(i)), w, x, ps, os, fs, g), Tr(w, x, ps, os, fs, rs, g), ks, Sl.Instance.open(i), s, out>
+  taken(V.Runs.best(rs, st, V.Job.of(ks, st, i, x, ps, os), Sl.Instance.open(i)), s, st, w, x, ps, os, fs, rs, g, ks, Sl.Instance.open(i), out, K.le.trans(s, step, st, le, max_l(step, 0n)), best(i, ks, st, x, ps, os, rs, hs))
+
+# The work for one question
+# -------------------------
+
+def Asks(q: S.Question, names: Nm.Trie<Bool>, ks: Names()) -> Data:
+  {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}
+
+# no run is wanted, also when a larger one is asked for
+def Settled(+ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, t: V.Tried) -> Data:
+  match t:
+    case V.Tried{_, +x, +ps, _, +fs, _, _}:
+      Sp.And<{Wanted(False{}, x, ps, fs, ks, open, over) == Nil{} : List<&2, V.Want>}, {Wanted(True{}, x, ps, fs, ks, open, over) == Nil{} : List<&2, V.Want>}>
+
+def Wo(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool) -> V.Work:
+  V.Work.of(t, i, names, over, [q], ag)
+
+def wanted_is(+more: Bool, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +fs: Fs(), +ks: Names(), ea: Asks(q, names, ks)) ->
+  {V.Wants.of([q], names, more, x, ps, fs, Sl.Instance.open(i), over) == Wanted(more, x, ps, fs, ks, Sl.Instance.open(i), over) : List<&2, V.Want>}:
+  %Equal.sym(V.Ask, V.Question.ask(q, names), V.Ask.goals{ks}, ea) : {V.Want.ask(_, more, x, ps, fs, Sl.Instance.open(i), over, Nil{}) == Wanted(more, x, ps, fs, ks, Sl.Instance.open(i), over) : List<&2, V.Want>}
+  {==}
+
+def then_of(ws: List<&2, V.Want>, ws2: List<&2, V.Want>, -wa: List<&2, V.Want>, -wb: List<&2, V.Want>, ea: {wa == ws : List<&2, V.Want>}, eb: {wb == ws2 : List<&2, V.Want>}, +s: Nat, +i: S.Instance, +over: Nm.Trie<Bool>, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>,
+  +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +ks: Names(), a: Look<ws, ks, s>, b: Look<ws2, ks, s>, hs: Sp.Every(V.Run, rs, r => Waits(x, r))) ->
+  Began<V.Work.then(Bool.or(V.Wants.any(ws), False{}), ws, u => ws2, i, over, w, x, ps, os, fs, rs, g), Tr(w, x, ps, os, fs, rs, g), ks, Sl.Instance.open(i), s, Sp.And<{wa == Nil{} : List<&2, V.Want>}, {wb == Nil{} : List<&2, V.Want>}>>:
+  match a b:
+    case Look.one{+step, +e, +le} _:
+      %Equal.sym(List<&2, V.Want>, ws, [V.Want{ks, step}], e) :
+        Began<V.Work.then(Bool.or(V.Wants.any(_), False{}), _, u => ws2, i, over, w, x, ps, os, fs, rs, g), Tr(w, x, ps, os, fs, rs, g), ks, Sl.Instance.open(i), s, Sp.And<{wa == Nil{} : List<&2, V.Want>}, {wb == Nil{} : List<&2, V.Want>}>>
+      want_one(s, step, i, over, w, x, ps, os, fs, rs, g, ks, Sp.And<{wa == Nil{} : List<&2, V.Want>}, {wb == Nil{} : List<&2, V.Want>}>, le, hs)
+    case Look.none{+e} Look.one{+step, +f, +le}:
+      %Equal.sym(List<&2, V.Want>, ws, Nil{}, e) :
+        Began<V.Work.then(Bool.or(V.Wants.any(_), False{}), _, u => ws2, i, over, w, x, ps, os, fs, rs, g), Tr(w, x, ps, os, fs, rs, g), ks, Sl.Instance.open(i), s, Sp.And<{wa == Nil{} : List<&2, V.Want>}, {wb == Nil{} : List<&2, V.Want>}>>
+      %Equal.sym(List<&2, V.Want>, ws2, [V.Want{ks, step}], f) :
+        Began<V.Work.want(_, i, over, w, x, ps, os, fs, rs, g), Tr(w, x, ps, os, fs, rs, g), ks, Sl.Instance.open(i), s, Sp.And<{wa == Nil{} : List<&2, V.Want>}, {wb == Nil{} : List<&2, V.Want>}>>
+      want_one(s, step, i, over, w, x, ps, os, fs, rs, g, ks, Sp.And<{wa == Nil{} : List<&2, V.Want>}, {wb == Nil{} : List<&2, V.Want>}>, le, hs)
+    case Look.none{+e} Look.none{+f}:
+      %Equal.sym(List<&2, V.Want>, ws, Nil{}, e) :
+        Began<V.Work.then(Bool.or(V.Wants.any(_), False{}), _, u => ws2, i, over, w, x, ps, os, fs, rs, g), Tr(w, x, ps, os, fs, rs, g), ks, Sl.Instance.open(i), s, Sp.And<{wa == Nil{} : List<&2, V.Want>}, {wb == Nil{} : List<&2, V.Want>}>>
+      %Equal.sym(List<&2, V.Want>, ws2, Nil{}, f) :
+        Began<V.Work.want(_, i, over, w, x, ps, os, fs, rs, g), Tr(w, x, ps, os, fs, rs, g), ks, Sl.Instance.open(i), s, Sp.And<{wa == Nil{} : List<&2, V.Want>}, {wb == Nil{} : List<&2, V.Want>}>>
+      Began.idle{{==}, Sp.And{Equal.trans(List<&2, V.Want>, wa, ws, Nil{}, ea, e), Equal.trans(List<&2, V.Want>, wb, ws2, Nil{}, eb, f)}}
+
+# the step of the failures that the question has
+def Step(+ks: Names(), +open: Names(), t: V.Tried) -> Nat:
+  match t:
+    case V.Tried{_, x, _, _, fs, _, _}:
+      V.Fails.step(fs, ks, V.Names.part(ks, x), open)
+
+def Rests(t: V.Tried) -> Data:
+  match t:
+    case V.Tried{_, +x, _, _, _, rs, _}:
+      Sp.Every(V.Run, rs, r => Waits(x, r))
+
+def begins(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Asks(q, names, ks), hs: Rests(t)) ->
+  Began<Wo(t, i, names, over, q, True{}), t, ks, Sl.Instance.open(i), Step(ks, Sl.Instance.open(i), t), Settled(ks, Sl.Instance.open(i), over, t)>:
+  match t:
+    case V.Tried{+w, +x, +ps, +os, +fs, +rs, +g}:
+      +open = Sl.Instance.open(i)
+      +a = Wanted(False{}, x, ps, fs, ks, open, over)
+      +b = Wanted(True{}, x, ps, fs, ks, open, over)
+      +s = V.Fails.step(fs, ks, V.Names.part(ks, x), open)
+      %Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, fs, open, over), a, wanted_is(False{}, i, names, over, q, True{}, x, ps, fs, ks, ea)) :
+        Began<V.Work.then(Bool.or(V.Wants.any(_), False{}), _, u => V.Wants.of([q], names, True{}, x, ps, fs, open, over), i, over, w, x, ps, os, fs, rs, g), Tr(w, x, ps, os, fs, rs, g), ks, open, s, Sp.And<{a == Nil{} : List<&2, V.Want>}, {b == Nil{} : List<&2, V.Want>}>>
+      %Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, True{}, x, ps, fs, open, over), b, wanted_is(True{}, i, names, over, q, True{}, x, ps, fs, ks, ea)) :
+        Began<V.Work.then(Bool.or(V.Wants.any(a), False{}), a, u => _, i, over, w, x, ps, os, fs, rs, g), Tr(w, x, ps, os, fs, rs, g), ks, open, s, Sp.And<{a == Nil{} : List<&2, V.Want>}, {b == Nil{} : List<&2, V.Want>}>>
+      then_of(a, b, a, b, {==}, {==}, s, i, over, w, x, ps, os, fs, rs, g, ks, look(False{}, x, ps, fs, ks, open, over), look(True{}, x, ps, fs, ks, open, over), hs)
+
+def settled_idle(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, ag: Bool, +ks: Names(), +ea: Asks(q, names, ks), h: Settled(ks, Sl.Instance.open(i), over, t)) -> {Wo(t, i, names, over, q, ag) == V.Work.idle{t} : V.Work}:
+  match t ag h:
+    case V.Tried{+w, +x, +ps, +os, +fs, +rs, +g} True{} Sp.And{ha, hb}:
+      +open = Sl.Instance.open(i)
+      +a = Wanted(False{}, x, ps, fs, ks, open, over)
+      +b = Wanted(True{}, x, ps, fs, ks, open, over)
+      %Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, fs, open, over), Nil{}, Equal.trans(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, fs, open, over), a, Nil{}, wanted_is(False{}, i, names, over, q, ag, x, ps, fs, ks, ea), ha)) :
+        {V.Work.then(Bool.or(V.Wants.any(_), False{}), _, u => V.Wants.of([q], names, True{}, x, ps, fs, open, over), i, over, w, x, ps, os, fs, rs, g) == V.Work.idle{Tr(w, x, ps, os, fs, rs, g)} : V.Work}
+      %Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, True{}, x, ps, fs, open, over), Nil{}, Equal.trans(List<&2, V.Want>, V.Wants.of([q], names, True{}, x, ps, fs, open, over), b, Nil{}, wanted_is(True{}, i, names, over, q, ag, x, ps, fs, ks, ea), hb)) :
+        {V.Work.want(_, i, over, w, x, ps, os, fs, rs, g) == V.Work.idle{Tr(w, x, ps, os, fs, rs, g)} : V.Work}
+      {==}
+    case V.Tried{+w, +x, +ps, +os, +fs, +rs, +g} False{} Sp.And{ha, _}:
+      +open = Sl.Instance.open(i)
+      %Equal.sym(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, fs, open, over), Nil{}, Equal.trans(List<&2, V.Want>, V.Wants.of([q], names, False{}, x, ps, fs, open, over), Wanted(False{}, x, ps, fs, ks, open, over), Nil{}, wanted_is(False{}, i, names, over, q, False{}, x, ps, fs, ks, ea), ha)) :
+        {V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, fs, open, over), i, over, w, x, ps, os, fs, rs, g) == V.Work.idle{Tr(w, x, ps, os, fs, rs, g)} : V.Work}
+      {==}
+
+def go_idle(n: Nat, +t: V.Tried, -i: S.Instance, -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: List<&2, S.Question>, -again: Bool) -> {V.Work.go(n, V.Work.idle{t}, i, names, over, qs, again) == V.Worked{n, t} : V.Worked}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+# The core hears of a run when it is paid
+# ---------------------------------------
+
+def Go(n: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool) -> V.Worked:
+  V.Work.go(n, w, i, names, over, [q], ag)
+
+def pay(n: Nat, left: Nat, +j: V.Job, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool, -R: V.Worked -> Type, hn: Le(1n, n), +hl: Le(left, n),
+  k: @m: Nat -> R(Go(m, Wo(V.Tried.run(j, t), i, names, over, q, ag), i, names, over, q, ag))) -> R(Go(n, V.Work.run{t, V.Run{j, left}}, i, names, over, q, ag)):
+  match n left:
+    case 0n _:
+      K.ff(R(Go(0n, V.Work.run{t, V.Run{j, left}}, i, names, over, q, ag)), hn)
+    case 1n+m 0n:
+      k(m)
+    case 1n+m 1n:
+      k(m)
+    case 1n++m 1n+(1n++l):
+      pay(m, 1n+l, j, t, i, names, over, q, ag, R, K.le.trans(1n, 1n+l, m, K.le.of_zero(l), hl), hl, k)
+
+# What was heard stays
+# --------------------
+
+def Kept(+k: Nat, +ks: Names(), +open: Names(), t: V.Tried) -> Data:
+  Le(k, Step(ks, open, t))
+
+def heard_keep(h: V.Heard, +j: V.Job, t: V.Tried, +k: Nat, +ks: Names(), +open: Names(), h0: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.heard(h, j, t)):
+  match h t:
+    case V.Heard{Nil{}, True{}} V.Tried{_, _, _, _, _, _, _}:
+      h0
+    case V.Heard{Nil{}, False{}} V.Tried{_, +x, _, _, +fs, _, _}:
+      +c = V.Names.part(ks, x)
+      +f = {V.Failed{j, Nil{}, False{}} : V.Failed}
+      K.le.trans(k, V.Fails.step(fs, ks, c, open), V.Fails.step(V.Fails.add(fs, f), ks, c, open), h0, add_keep(fs, f, ks, c, open))
+    case V.Heard{Con{+y, +ys}, +sure} V.Tried{_, +x, _, _, +fs, _, _}:
+      +c = V.Names.part(ks, x)
+      +f = {V.Failed{j, Con{y, ys}, sure} : V.Failed}
+      K.le.trans(k, V.Fails.step(fs, ks, c, open), V.Fails.step(V.Fails.add(fs, f), ks, c, open), h0, add_keep(fs, f, ks, c, open))
+
+def shown_keep(-xs: List<&2, V.Shown>, t: V.Tried, -k: Nat, -ks: Names(), -open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.shown(xs, t)):
+  match t:
+    case V.Tried{_, _, _, _, _, _, _}:
+      h
+
+def told_keep(x: V.Told, +j: V.Job, +t: V.Tried, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.told(x, j, t)):
+  match x:
+    case V.Told{+y, xs}:
+      shown_keep(xs, V.Tried.heard(y, j, t), k, ks, open, heard_keep(y, j, t, k, ks, open, h))
+
+def small_keep(-js: Names(), t: V.Tried, -k: Nat, -ks: Names(), -open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.small(js, t)):
+  match t:
+    case V.Tried{_, _, _, _, _, _, _}:
+      h
+
+def few_keep(few: Bool, +js: Names(), +j: V.Job, +t: V.Tried, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.few(few, js, j, t)):
+  match few:
+    case True{}:
+      +t2 = V.Tried.small(js, t)
+      +j2 = V.Job.again(j, t2)
+      told_keep(V.Job.told(j2, V.Tried.x(t2)), j2, t2, k, ks, open, small_keep(js, t, k, ks, open, h))
+    case False{}:
+      heard_keep(V.Job.heard(j, V.Tried.x(t)), j, t, k, ks, open, h)
+
+def run_keep(j: V.Job, +t: V.Tried, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.run(j, t)):
+  match j:
+    case V.Job{+asked, +p, +old, +step, +choices, +fit}:
+      +js = V.Names.out(V.Part.ks(p), V.Part.s(old))
+      few_keep(V.Names.few(js, step, V.Part.ks(p)), js, V.Job{asked, p, old, step, choices, fit}, t, k, ks, open, h)
+
+def Works(+k: Nat, +ks: Names(), +open: Names(), w: V.Work) -> Data:
+  match w:
+    case V.Work.idle{t}:
+      Kept(k, ks, open, t)
+    case V.Work.run{t, _}:
+      Kept(k, ks, open, t)
+
+def taken_keep(k0: V.Taken, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +g: Nm.Trie<V.Glance>, +k: Nat, +ks: Names(), +open: Names(),
+  h: Le(k, V.Fails.step(fs, ks, V.Names.part(ks, x), open))) -> Works(k, ks, open, V.Work.taken(k0, w, x, ps, os, fs, g)):
+  match k0:
+    case V.Taken{r, runs}:
+      h
+
+def want_keep(ws: List<&2, V.Want>, +i: S.Instance, +over: Nm.Trie<Bool>, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +k: Nat, +ks: Names(), +open: Names(),
+  h: Le(k, V.Fails.step(fs, ks, V.Names.part(ks, x), open))) -> Works(k, ks, open, V.Work.want(ws, i, over, w, x, ps, os, fs, rs, g)):
+  match ws:
+    case Nil{}:
+      h
+    case Con{V.Want{+js, +step}, +rest}:
+      +st = Nat.max(step, V.Wants.step(rest))
+      +ws = {Con{V.Want{js, step}, rest} : List<&2, V.Want>}
+      taken_keep(V.Runs.best(rs, st, V.Job.pick(V.Job.of(V.Wants.names(ws), st, i, x, ps, os), u => V.Wants.plain(ws, over), js, st, i, x, ps, os), Sl.Instance.open(i)), w, x, ps, os, fs, g, k, ks, open, h)
+
+def then_keep(first: Bool, +ws: List<&2, V.Want>, +ws2: List<&2, V.Want>, +i: S.Instance, +over: Nm.Trie<Bool>, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +k: Nat, +ks: Names(), +open: Names(),
+  h: Le(k, V.Fails.step(fs, ks, V.Names.part(ks, x), open))) -> Works(k, ks, open, V.Work.then(first, ws, u => ws2, i, over, w, x, ps, os, fs, rs, g)):
+  match first:
+    case True{}:
+      want_keep(ws, i, over, w, x, ps, os, fs, rs, g, k, ks, open, h)
+    case False{}:
+      want_keep(ws2, i, over, w, x, ps, os, fs, rs, g, k, ks, open, h)
+
+def of_keep(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Works(k, ks, open, Wo(t, i, names, over, q, ag)):
+  match t:
+    case V.Tried{+w, +x, +ps, +os, +fs, +rs, +g}:
+      +ws = V.Wants.of([q], names, False{}, x, ps, fs, Sl.Instance.open(i), over)
+      then_keep(Bool.or(V.Wants.any(ws), Bool.not(ag)), ws, V.Wants.of([q], names, True{}, x, ps, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g, k, ks, open, h)
+
+def Worked.t(w: V.Worked) -> V.Tried:
+  match w:
+    case V.Worked{_, t}:
+      t
+
+def pay_keep(r: V.Run, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Works(k, ks, open, V.Work.pay(r, t, i, names, over, [q], ag)):
+  match r:
+    case V.Run{+j, 0n}:
+      of_keep(V.Tried.run(j, t), i, names, over, q, ag, k, ks, open, run_keep(j, t, k, ks, open, h))
+    case V.Run{+j, 1n}:
+      of_keep(V.Tried.run(j, t), i, names, over, q, ag, k, ks, open, run_keep(j, t, k, ks, open, h))
+    case V.Run{+j, 1n+(1n+_)}:
+      h
+
+def wait_keep(t: V.Tried, -r: V.Run, +k: Nat, +ks: Names(), +open: Names(), h: Kept(k, ks, open, t)) -> Kept(k, ks, open, V.Tried.wait(t, r)):
+  match t:
+    case V.Tried{_, _, _, _, _, _, _}:
+      h
+
+def go_keep(n: Nat, w: V.Work, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool, +k: Nat, +ks: Names(), +open: Names(), h: Works(k, ks, open, w)) -> Kept(k, ks, open, Worked.t(Go(n, w, i, names, over, q, ag))):
+  match n w:
+    case 0n V.Work.idle{t}:
+      h
+    case 1n+_ V.Work.idle{t}:
+      h
+    case 0n V.Work.run{+t, r}:
+      wait_keep(t, r, k, ks, open, h)
+    case 1n+m V.Work.run{+t, +r}:
+      go_keep(m, V.Work.pay(r, t, i, names, over, [q], ag), i, names, over, q, ag, k, ks, open, pay_keep(r, t, i, names, over, q, ag, k, ks, open, h))
+
+# A run that is accepted whole shows the names
+# --------------------------------------------
+
+def names_eq(a: Names(), b: Names(), h: {V.Names.same(a, b) == True{} : Bool}) -> {a == b : Names()}:
+  match a b:
+    case Nil{} Nil{}:
+      {==}
+    case Con{+j, +a} Con{+k, +b}:
+      +h = h
+      %Np.name.eq(j, k, K.and.l(Sd.Name.is_eq(j, k), V.Names.same(a, b), h)) : {Con{j, a} == Con{_, b} : Names()}
+      Equal.cong(Names(), Names(), x => Con{j, x}, a, b, names_eq(a, b, K.and.r(Sd.Name.is_eq(j, k), V.Names.same(a, b), h)))
+    case Nil{} Con{+k, +b}:
+      K.ff({Nil{} == Con{k, b} : Names()}, h)
+    case Con{+j, +a} Nil{}:
+      K.ff({Con{j, a} == Nil{} : Names()}, h)
+
+def in_all(ks: Names(), +p: V.Part, +rest: List<&2, V.Part>, +h: {Y.Names.in(ks, V.Part.s(p)) == True{} : Bool}) -> {V.Parts.all(ks, Con{p, rest}) == True{} : Bool}:
+  match ks p:
+    case Nil{} _:
+      {==}
+    case Con{+k, +more} V.Part{+js, +s}:
+      K.and.i(Bool.or(Y.Marks.has(k, s), V.Parts.has(rest, k)), V.Parts.all(more, Con{V.Part{js, s}, rest}),
+        (%Equal.sym(Bool, Y.Marks.has(k, s), True{}, K.and.l(Y.Marks.has(k, s), Y.Names.in(more, s), h)) : {Bool.or(_, V.Parts.has(rest, k)) == True{} : Bool}; {==}),
+        in_all(more, V.Part{js, s}, rest, K.and.r(Y.Marks.has(k, s), Y.Names.in(more, s), h)))
+
+def held_if(same: Bool, fit: Bool, +inside: Bool, -b: Bool, h: {Bool.or(same, Bool.and(fit, Bool.and(inside, b))) == True{} : Bool}, go: {same == True{} : Bool} -> {inside == True{} : Bool}) -> {inside == True{} : Bool}:
+  match same fit:
+    case True{} _:
+      go({==})
+    case False{} True{}:
+      K.and.l(inside, b, h)
+    case False{} False{}:
+      K.ff({inside == True{} : Bool}, h)
+
+# the part of a run that serves the names has them
+def job_holds(j: V.Job, +x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), ep: {Job.part(j) == V.Names.part(Job.asked(j), x) : V.Part}, h: {V.Job.serves(j, ks, c, open) == True{} : Bool},
+  hk: {Y.Names.in(ks, V.Part.s(V.Names.part(ks, x))) == True{} : Bool}) -> {Y.Names.in(ks, V.Part.s(Job.part(j))) == True{} : Bool}:
+  match j:
+    case V.Job{+asked, +p, _, _, +choices, +fit}:
+      held_if(V.Names.same(asked, ks), fit, Y.Names.in(ks, V.Part.s(p)), Bool.or(Bool.not(V.Choices.any(choices)), V.Part.meets(c, open)), h,
+        e => (%Equal.sym(V.Part, p, V.Names.part(asked, x), ep) : {Y.Names.in(ks, V.Part.s(_)) == True{} : Bool};
+              %Equal.sym(Names(), asked, ks, names_eq(asked, ks, e)) : {Y.Names.in(ks, V.Part.s(V.Names.part(_, x))) == True{} : Bool}; hk))
+
+type After<-ks: Names(), -open: Names(), -over: Nm.Trie<Bool>, -s: Nat, -t: V.Tried> is Data:
+  After.done{h: Settled(ks, open, over, t)}
+  After.more{h: Kept(1n+s, ks, open, t)}
+
+def settled_all(all: Bool, +x: Sh.Shelf, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, e: {all == True{} : Bool}) ->
+  Sp.And<{V.Want.look(all, False{}, x, fs, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>}, {V.Want.look(all, True{}, x, fs, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>}>:
+  match all:
+    case True{}:
+      Sp.And{{==}, {==}}
+    case False{}:
+      K.ff(Sp.And<{V.Want.look(False{}, False{}, x, fs, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>}, {V.Want.look(False{}, True{}, x, fs, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>}>, e)
+
+def one_le(j: V.Job, -why: List<&2, V.Why>, -sure: Bool, +s: Nat, +ks: Names(), +c: V.Part, +open: Names(), h: {V.Job.serves(j, ks, c, open) == True{} : Bool}, le: Le(s, Job.step(j))) -> Le(1n+s, One(V.Failed{j, why, sure}, ks, c, open)):
+  match j:
+    case V.Job{+asked, +p, +old, +step, +choices, +fit}:
+      %Equal.sym(Bool, V.Job.serves(V.Job{asked, p, old, step, choices, fit}, ks, c, open), True{}, h) : Le(1n+s, V.Nat.if(_, 1n+step, 0n))
+      le
+
+def ends_more(+j: V.Job, +why: List<&2, V.Why>, +sure: Bool, +fs: Fs(), +s: Nat, +ks: Names(), +c: V.Part, +open: Names(), h: {V.Job.serves(j, ks, c, open) == True{} : Bool}, le: Le(s, Job.step(j))) -> Le(1n+s, V.Fails.step(V.Fails.add(fs, V.Failed{j, why, sure}), ks, c, open)):
+  +f = {V.Failed{j, why, sure} : V.Failed}
+  K.le.trans(1n+s, One(f, ks, c, open), V.Fails.step(V.Fails.add(fs, f), ks, c, open), one_le(j, why, sure, s, ks, c, open, h, le), add_new(fs, f, ks, c, open))
+
+def job_p(j: V.Job) -> {Job.part(j) == V.Job.p(j) : V.Part}:
+  match j:
+    case V.Job{_, _, _, _, _, _}:
+      {==}
+
+def ends(h: V.Heard, +j: V.Job, t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hs: {V.Job.serves(j, ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}, +le: Le(s, Job.step(j)), +ep: {Job.part(j) == V.Names.part(Job.asked(j), V.Tried.x(t)) : V.Part},
+  +hk: {Y.Names.in(ks, V.Part.s(V.Names.part(ks, V.Tried.x(t)))) == True{} : Bool}) -> After<ks, open, over, s, V.Tried.heard(h, j, t)>:
+  match h t:
+    case V.Heard{Nil{}, True{}} V.Tried{_, +x, +ps, _, +fs, _, _}:
+      +p = V.Job.p(j)
+      After.done{settled_all(V.Parts.all(ks, V.Parts.add(p, ps)), x, fs, ks, open, over, in_all(ks, p, V.Parts.out(ps, p), (%job_p(j) : {Y.Names.in(ks, V.Part.s(_)) == True{} : Bool}; job_holds(j, x, ks, V.Names.part(ks, x), open, ep, hs, hk))))}
+    case V.Heard{Nil{}, False{}} V.Tried{_, +x, _, _, +fs, _, _}:
+      After.more{ends_more(j, Nil{}, False{}, fs, s, ks, V.Names.part(ks, x), open, hs, le)}
+    case V.Heard{Con{+y, +ys}, +sure} V.Tried{_, +x, _, _, +fs, _, _}:
+      After.more{ends_more(j, Con{y, ys}, sure, fs, s, ks, V.Names.part(ks, x), open, hs, le)}
+
+def shown_after(-xs: List<&2, V.Shown>, t: V.Tried, -s: Nat, -ks: Names(), -open: Names(), -over: Nm.Trie<Bool>, h: After<ks, open, over, s, t>) -> After<ks, open, over, s, V.Tried.shown(xs, t)>:
+  match t h:
+    case V.Tried{_, _, _, _, _, _, _} After.done{x}:
+      After.done{x}
+    case V.Tried{_, _, _, _, _, _, _} After.more{x}:
+      After.more{x}
+
+# what the run of a job for the defs ks starts from
+type Starts<-j: V.Job, -t: V.Tried, -s: Nat, -ks: Names(), -open: Names()> is Data:
+  Starts{hs: {V.Job.serves(j, ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}, le: Le(s, Job.step(j)), ep: {Job.part(j) == V.Names.part(Job.asked(j), V.Tried.x(t)) : V.Part},
+    hk: {Y.Names.in(ks, V.Part.s(V.Names.part(ks, V.Tried.x(t)))) == True{} : Bool}}
+
+def told_ends(x: V.Told, +j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.told(x, j, t)>:
+  match x h:
+    case V.Told{+y, xs} Starts{+hs, +le, +ep, +hk}:
+      shown_after(xs, V.Tried.heard(y, j, t), s, ks, open, over, ends(y, j, t, s, ks, open, over, hs, le, ep, hk))
+
+def ask_ends(+j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.ask(j, t)>:
+  told_ends(V.Job.told(j, V.Tried.x(t)), j, t, s, ks, open, over, h)
+
+def small_starts(-js: Names(), j: V.Job, t: V.Tried, -s: Nat, -ks: Names(), -open: Names(), h: Starts<j, t, s, ks, open>) -> Starts<V.Job.again(j, V.Tried.small(js, t)), V.Tried.small(js, t), s, ks, open>:
+  match j t h:
+    case V.Job{_, _, _, _, _, _} V.Tried{_, _, _, _, _, _, _} Starts{hs, le, ep, hk}:
+      Starts{hs, le, ep, hk}
+
+def few_ends(few: Bool, +js: Names(), +j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.few(few, js, j, t)>:
+  match few h:
+    case True{} h:
+      +t2 = V.Tried.small(js, t)
+      ask_ends(V.Job.again(j, t2), t2, s, ks, open, over, small_starts(js, j, t, s, ks, open, h))
+    case False{} Starts{+hs, +le, +ep, +hk}:
+      ends(V.Job.heard(j, V.Tried.x(t)), j, t, s, ks, open, over, hs, le, ep, hk)
+
+def job_ends(j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Starts<j, t, s, ks, open>) -> After<ks, open, over, s, V.Tried.run(j, t)>:
+  match j:
+    case V.Job{+asked, +p, +old, +step, +choices, +fit}:
+      +js = V.Names.out(V.Part.ks(p), V.Part.s(old))
+      few_ends(V.Names.few(js, step, V.Part.ks(p)), js, V.Job{asked, p, old, step, choices, fit}, t, s, ks, open, over, h)
+
+def run_ends(+j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, hs: {V.Job.serves(j, ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}, le: Le(s, Job.step(j)), ep: {Job.part(j) == V.Names.part(Job.asked(j), V.Tried.x(t)) : V.Part},
+  hk: {Y.Names.in(ks, V.Part.s(V.Names.part(ks, V.Tried.x(t)))) == True{} : Bool}) -> After<ks, open, over, s, V.Tried.run(j, t)>:
+  job_ends(j, t, s, ks, open, over, Starts{hs, le, ep, hk})
+
+# The work of a page
+# ------------------
+
+def Part.held(+ks: Names(), x: Sh.Shelf) -> Data:
+  {Y.Names.in(ks, V.Part.s(V.Names.part(ks, x))) == True{} : Bool}
+
+def ran(+n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool, +ks: Names(), +ea: Asks(q, names, ks), +s: Nat, a: After<ks, Sl.Instance.open(i), over, s, t>) ->
+  After<ks, Sl.Instance.open(i), over, s, Worked.t(Go(n, Wo(t, i, names, over, q, ag), i, names, over, q, ag))>:
+  match a:
+    case After.done{+h}:
+      %Equal.sym(V.Work, Wo(t, i, names, over, q, ag), V.Work.idle{t}, settled_idle(t, i, names, over, q, ag, ks, ea, h)) : After<ks, Sl.Instance.open(i), over, s, Worked.t(Go(n, _, i, names, over, q, ag))>
+      %Equal.sym(V.Worked, Go(n, V.Work.idle{t}, i, names, over, q, ag), V.Worked{n, t}, go_idle(n, t, i, names, over, [q], ag)) : After<ks, Sl.Instance.open(i), over, s, Worked.t(_)>
+      After.done{h}
+    case After.more{h}:
+      After.more{go_keep(n, Wo(t, i, names, over, q, ag), i, names, over, q, ag, 1n+s, ks, Sl.Instance.open(i), of_keep(t, i, names, over, q, ag, 1n+s, ks, Sl.Instance.open(i), h))}
+
+def runs_x(t: V.Tried, -runs: List<&2, V.Run>) -> {V.Tried.x(Runs(t, runs)) == V.Tried.x(t) : Sh.Shelf}:
+  match t:
+    case V.Tried{_, _, _, _, _, _, _}:
+      {==}
+
+def serves_job(j: V.Job, -left: Nat, +step: Nat, +ks: Names(), +c: V.Part, +open: Names(), h: {V.Run.serves(V.Run{j, left}, step, ks, c, open) == True{} : Bool}) -> Sp.And<Le(step, Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}>:
+  match j:
+    case V.Job{+asked, +p, +old, +b, +choices, +fit}:
+      +h = h
+      +sv = V.Job.serves(V.Job{asked, p, old, b, choices, fit}, ks, c, open)
+      Sp.And{K.and.l(Nat.is_le(step, b), sv, h), K.and.r(Nat.is_le(step, b), sv, h)}
+
+# n pays for each run of the part c
+def Big(-n: Nat, -c: V.Part) -> Type:
+  @+m: Nat -> {N.fits(32n, m) == True{} : Bool} -> Le(m, Pc.Units(c)) -> Le(m, n)
+
+def run_paid(+n: Nat, r: V.Run, +t: V.Tried, +t2: V.Tried, +et: {V.Tried.x(t2) == V.Tried.x(t) : Sh.Shelf}, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool, +ks: Names(), +ea: Asks(q, names, ks), +s: Nat, +step: Nat, +le: Le(s, step),
+  hn: Le(1n, n), big: Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Part.held(ks, V.Tried.x(t)), fit: Fit(V.Tried.x(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i), step, r)) ->
+  After<ks, Sl.Instance.open(i), over, s, Worked.t(Go(n, V.Work.run{t2, r}, i, names, over, q, ag))>:
+  match r fit:
+    case V.Run{+j, +left} Sp.And{Sp.And{Sp.And{+ep, small}, cost}, sv}:
+      +x = V.Tried.x(t)
+      +open = Sl.Instance.open(i)
+      +c = V.Names.part(ks, x)
+      +two = serves_job(j, left, step, ks, c, open, sv)
+      +hl = E.And.l(Le(step, Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}, two)
+      +hs = E.And.r(Le(step, Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}, two)
+      +ex = Equal.sym(Sh.Shelf, V.Tried.x(t2), V.Tried.x(t), et)
+      pay(n, left, j, t2, i, names, over, q, ag, w => After<ks, open, over, s, Worked.t(w)>, hn, big(left, small, cost),
+        m => ran(m, V.Tried.run(j, t2), i, names, over, q, ag, ks, ea, s,
+          run_ends(j, t2, s, ks, open, over,
+            (%ex : {V.Job.serves(j, ks, V.Names.part(ks, _), open) == True{} : Bool}; hs),
+            K.le.trans(s, step, Job.step(j), le, hl),
+            (%ex : {Job.part(j) == V.Names.part(Job.asked(j), _) : V.Part}; ep),
+            (%ex : {Y.Names.in(ks, V.Part.s(V.Names.part(ks, _))) == True{} : Bool}; hk))))
+
+def began(+n: Nat, w: V.Work, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool, +ks: Names(), +ea: Asks(q, names, ks), +s: Nat, hn: Le(1n, n), big: Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Part.held(ks, V.Tried.x(t)),
+  b: Began<w, t, ks, Sl.Instance.open(i), s, Settled(ks, Sl.Instance.open(i), over, t)>) -> After<ks, Sl.Instance.open(i), over, s, Worked.t(Go(n, w, i, names, over, q, ag))>:
+  match b:
+    case Began.idle{e, done}:
+      %Equal.sym(V.Work, w, V.Work.idle{t}, e) : After<ks, Sl.Instance.open(i), over, s, Worked.t(Go(n, _, i, names, over, q, ag))>
+      %Equal.sym(V.Worked, Go(n, V.Work.idle{t}, i, names, over, q, ag), V.Worked{n, t}, go_idle(n, t, i, names, over, [q], ag)) : After<ks, Sl.Instance.open(i), over, s, Worked.t(_)>
+      After.done{done}
+    case Began.run{+step, +runs, +r, e, +le, fit}:
+      %Equal.sym(V.Work, w, V.Work.run{Runs(t, runs), r}, e) : After<ks, Sl.Instance.open(i), over, s, Worked.t(Go(n, _, i, names, over, q, ag))>
+      run_paid(n, r, t, Runs(t, runs), runs_x(t, runs), i, names, over, q, ag, ks, ea, s, step, le, hn, big, hk, fit)
+
+def All(n: Nat, t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool) -> V.Tried:
+  Worked.t(V.Work.all(n, t, i, names, over, [q], ag))
+
+def work(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Asks(q, names, ks), hn: Le(1n, n), big: Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Part.held(ks, V.Tried.x(t)), hs: Rests(t)) ->
+  After<ks, Sl.Instance.open(i), over, Step(ks, Sl.Instance.open(i), t), All(n, t, i, names, over, q, True{})>:
+  match n:
+    case 0n:
+      K.ff(After<ks, Sl.Instance.open(i), over, Step(ks, Sl.Instance.open(i), t), All(0n, t, i, names, over, q, True{})>, hn)
+    case 1n++m:
+      began(1n+m, Wo(t, i, names, over, q, True{}), t, i, names, over, q, True{}, ks, ea, Step(ks, Sl.Instance.open(i), t), hn, big, hk, begins(t, i, names, over, q, ks, ea, hs))
+
+def all_idle(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ag: Bool, +ks: Names(), +ea: Asks(q, names, ks), +h: Settled(ks, Sl.Instance.open(i), over, t)) -> Settled(ks, Sl.Instance.open(i), over, All(n, t, i, names, over, q, ag)):
+  match n:
+    case 0n:
+      h
+    case 1n++m:
+      %Equal.sym(V.Work, Wo(t, i, names, over, q, ag), V.Work.idle{t}, settled_idle(t, i, names, over, q, ag, ks, ea, h)) : Settled(ks, Sl.Instance.open(i), over, Worked.t(Go(1n+m, _, i, names, over, q, ag)))
+      h
+
+# How far the question is: settled, or it has a failure with the step s - 1
+# -------------------------------------------------------------------------
+
+type Stage<-ks: Names(), -open: Names(), -over: Nm.Trie<Bool>, -s: Nat, -t: V.Tried> is Data:
+  Stage.done{h: Settled(ks, open, over, t)}
+  Stage.at{h: Kept(s, ks, open, t)}
+
+def later(+ks: Names(), +open: Names(), -over: Nm.Trie<Bool>, +s: Nat, +s0: Nat, +t2: V.Tried, le: Le(s, s0), a: After<ks, open, over, s0, t2>) -> Stage<ks, open, over, 1n+s, t2>:
+  match a:
+    case After.done{h}:
+      Stage.done{h}
+    case After.more{h}:
+      Stage.at{K.le.trans(1n+s, 1n+s0, Step(ks, open, t2), le, h)}
+
+# one page takes it one step further
+def stage(+n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Asks(q, names, ks), hn: Le(1n, n), big: Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Part.held(ks, V.Tried.x(t)), hs: Rests(t), +s: Nat,
+  st: Stage<ks, Sl.Instance.open(i), over, s, t>) -> Stage<ks, Sl.Instance.open(i), over, 1n+s, All(n, t, i, names, over, q, True{})>:
+  match st:
+    case Stage.done{+h}:
+      Stage.done{all_idle(n, t, i, names, over, q, True{}, ks, ea, h)}
+    case Stage.at{h}:
+      later(ks, Sl.Instance.open(i), over, s, Step(ks, Sl.Instance.open(i), t), All(n, t, i, names, over, q, True{}), h, work(n, t, i, names, over, q, ks, ea, hn, big, hk, hs))
