@@ -105,6 +105,15 @@ type Opened<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Cv.Two, -l2: U32, -B: Bk.Term
     -w2: Mg.Rows, m2: St.M, x: U32, y: U32, X: Bk.Term, Y: Bk.Term, e: {r == Cv.Two{St.st(m2), x, y} : Cv.Two}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
     ox: Ca.One<c, w2, m2, l2, x, X>, oy: Ca.One<c, w2, m2, l2, y, Y>, j: Ca.Mays<m2, TD.ConvD<St.Ctx.ds(c), X, Y> -> TD.ConvD<St.Ctx.ds(c), B, D>>}
 
+def opened_use(
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Cv.Two, -l2: U32, -B: Bk.Term, -D: Bk.Term, -G: Type, t: Opened<c, w, m, r, l2, B, D>,
+  k: @-w2: Mg.Rows -> @+m2: St.M -> @+x: U32 -> @+y: U32 -> @+X: Bk.Term -> @+Y: Bk.Term -> @+e: {r == Cv.Two{St.st(m2), x, y} : Cv.Two} -> @+ok: St.Ok<c, w2, m2> -> @+la: St.Later<w, m, w2, m2> ->
+    @+ox: Ca.One<c, w2, m2, l2, x, X> -> @+oy: Ca.One<c, w2, m2, l2, y, Y> -> @j: Ca.Mays<m2, TD.ConvD<St.Ctx.ds(c), X, Y> -> TD.ConvD<St.Ctx.ds(c), B, D>> -> G
+) -> G:
+  match t:
+    case Opened{w2, +m2, +x, +y, +X, +Y, +e, +ok, +la, +ox, +oy, j}:
+      k(w2, m2, x, y, X, Y, e, ok, la, ox, oy, j)
+
 def below_eq(-l: Nat, -X: Bk.Term, -X0: Bk.Term, e: {X == X0 : Bk.Term}, h: {Mg.Term.below(X0, l) == True{} : Bool}) -> {Mg.Term.below(X, l) == True{} : Bool}:
   %Equal.sym(Bk.Term, X, X0, e) : {Mg.Term.below(_, l) == True{} : Bool}
   h

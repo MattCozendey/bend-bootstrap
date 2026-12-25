@@ -164,6 +164,8 @@ type Eq is Data:
 
 type Goals.Of<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -gs: Cv.Goals, -es: List<&2, Eq>> is Data:
   Goals.Of.nil{e: {gs == Cv.Goals.nil{} : Cv.Goals}, h: {es == Nil{} : List<&2, Eq>}}
+  # a number and itself
+  Goals.Of.skip{a: U32, rest: Cv.Goals, e: {gs == Cv.Goals.eq{a, a, rest} : Cv.Goals}, r: Goals.Of<c, w, m, l, rest, es>}
   Goals.Of.eq{
     a: U32, b: U32, rest: Cv.Goals, A: Bk.Term, B: Bk.Term, more: List<&2, Eq>, e: {gs == Cv.Goals.eq{a, b, rest} : Cv.Goals},
     oa: One<c, w, m, l, a, A>, ob: One<c, w, m, l, b, B>, r: Goals.Of<c, w, m, l, rest, more>, h: {es == Con{Eq{A, B}, more} : List<&2, Eq>}}
@@ -172,6 +174,8 @@ def goals_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la:
   match o:
     case Goals.Of.nil{e, h}:
       Goals.Of.nil{e, h}
+    case Goals.Of.skip{+a, +rest, e, r}:
+      Goals.Of.skip{a, rest, e, goals_later(c, w, m, w2, m2, la, l, rest, es, r)}
     case Goals.Of.eq{+a, +b, +rest, +A, +B, +more, e, oa, ob, r, h}:
       Goals.Of.eq{a, b, rest, A, B, more, e, one_later(c, w, m, w2, m2, la, l, a, A, oa), one_later(c, w, m, w2, m2, la, l, b, B, ob), goals_later(c, w, m, w2, m2, la, l, rest, more, r), h}
 
