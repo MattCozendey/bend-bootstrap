@@ -246,10 +246,16 @@ theorem shown (wt : Book.WellTyped B) (lv : Book.Live B) (h : missing B S = [])
   have := Sound.claim_sound (fun d hd => hc d (List.mem_append_right _ hd)) hl' hT' r'
   exact ⟨fun e => have ⟨v, h⟩ := this.1 e; ⟨C, v, hC, h⟩, fun g hg => have ⟨v, h⟩ := this.2 g hg; ⟨C, v, hC, h⟩⟩
 
-theorem found_book : found_book_statement protocol missing :=
+theorem found_book_sound : found_book_sound_statement protocol missing :=
   found_book_of fun _ _ ⟨wt, lv⟩ h _ _ _ _ g => (shown wt lv h g).1 rfl
 
-theorem found_def : found_def_statement protocol missing :=
+theorem found_def_sound : found_def_sound_statement protocol missing :=
   found_def_of fun _ _ ⟨wt, lv⟩ h _ _ _ _ _ g => (shown wt lv h g).2
+
+theorem found_book : found_book_statement protocol missing :=
+  fun B S w hc => found_book_sound B S w (.of_check hc)
+
+theorem found_def : found_def_statement protocol missing :=
+  fun B S w hc => found_def_sound B S w (.of_check hc)
 
 end Supersolver

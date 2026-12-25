@@ -50,31 +50,31 @@ theorem found_inj (h : protocol.found vs = protocol.found vs') : vs = vs' := by
 def Shown (T : Term) : Prop := ∃ C v, Sound.Code C ∧ Sound.Val v (Sound.mk C T)
 
 -- a compiled solver that gives o gives what the solver's book gives
-theorem Compiled.gives (hc : Book.check B = .ok ()) (ht : Trusted.missing B = []) (h : Compiled B S w)
+theorem Compiled.gives (hc : Book.Sound B) (ht : Trusted.missing B = []) (h : Compiled B S w)
     (hr : Runs B (wasmRun f w i e) (resultOf o)) : ∃ k, Gives (prune S) i o k := by
   obtain ⟨fuel, wc, k, f', e', hi, hw⟩ := h
   have hB := Trusted.of_missing ht
-  obtain ⟨n, g⟩ := no_wrong_result hc hB hi hw
-  exact no_wrong_result hc hB (interp_iff.2 ⟨prune_gives.1 g, Nat.le_refl n⟩) hr
+  obtain ⟨n, g⟩ := hc.no_wrong_result hB hi hw
+  exact hc.no_wrong_result hB (interp_iff.2 ⟨prune_gives.1 g, Nat.le_refl n⟩) hr
 
 -- the whole book: when the solver's own def gives found, there is a proof of what Law.Book gives
 theorem found_book_of {p : Protocol} {missing : Book → Book → List String}
     (h : ∀ B S, Book.WellTyped B ∧ Book.Live B → missing B (prune S) = [] → ∀ bk holes bodies k,
       Gives (prune S) (p.ask bk holes []) (p.found bodies) k → Shown (Sound.bookT (fill bk holes bodies).defs)) :
-    found_book_statement p missing := by
+    found_book_sound_statement p missing := by
   intro B S w hc ht hm hw bk holes bodies f e hr
   obtain ⟨k, g⟩ := hw.gives hc ht hr
-  obtain ⟨C, q, hC, hq⟩ := h B S (book_check _ hc) hm bk holes bodies k g
+  obtain ⟨C, q, hC, hq⟩ := h B S hc hm bk holes bodies k g
   exact Sound.book_val hq
 
 theorem found_def_of {p : Protocol} {missing : Book → Book → List String}
     (h : ∀ B S, Book.WellTyped B ∧ Book.Live B → missing B (prune S) = [] → ∀ bk holes goals bodies k,
       Gives (prune S) (p.ask bk holes goals) (p.found bodies) k →
         ∀ g ∈ goals, Shown (Solver.provenOf (fill bk holes bodies).defs g)) :
-    found_def_statement p missing := by
+    found_def_sound_statement p missing := by
   intro B S w hc ht hm hw bk holes goals bodies f e hr g hg
   obtain ⟨k, r⟩ := hw.gives hc ht hr
-  obtain ⟨C, q, hC, hq⟩ := h B S (book_check _ hc) hm bk holes goals bodies k r g hg
+  obtain ⟨C, q, hC, hq⟩ := h B S hc hm bk holes goals bodies k r g hg
   exact Sound.proven_val hq
 
 end Supersolver

@@ -150,7 +150,7 @@ theorem again_pars (hB : Trusted B) (cl : Book.Closed B) (hb : Contains B baseVe
     (append_pars (xs := before) (ys := [letter 'C'] :: (edits ++ [[letter 'C'], [letter 'W']])) cl hb)
 
 -- the law, for any terms t and n that are Nats
-theorem work_law {t n : Term} (hc : Book.check B = .ok ()) (h : workLaw.missing B = []) (ht : Has B t (Ref "Nat")) (hn : Has B n (Ref "Nat"))
+theorem work_law {t n : Term} (hc : Book.Sound B) (h : workLaw.missing B = []) (ht : Has B t (Ref "Nat")) (hn : Has B n (Ref "Nat"))
     (on : Pars B (haveHalt before) (Form.bool false)) (apart : Pars B (apartOf (bookAfter before) ks) (Form.bool true))
     (keep : Has B r (keepOf edits ks (bookAfter before))) :
     let X := lastOf (servesOf t n (againOf before edits))
@@ -160,7 +160,7 @@ theorem work_law {t n : Term} (hc : Book.check B = .ok ()) (h : workLaw.missing 
   have hE : Contains B existsVersion := fun d m => Law.holds h d (by simp [workLaw, m])
   have hI : Contains B incrementalVersion := fun d m => Law.holds h d (by simp [workLaw, m])
   have hS : Contains B serverVersion := fun d m => Law.holds h d (by simp [workLaw, m])
-  have cl := (book_check B hc).2.1
+  have cl := hc.2.1
   have hN := sv hS «serverVersion.Session_2f_Server_2f_spec_3a_Names»
   have names : Has B (Form.texts ks) (Ref "Session_2f_Server_2f_spec_3a_Names") := (has_texts hT cl).at ⟨_, .refl, .step (.delta hN (cl _ _ hN)) .refl⟩
   have p := ((((((Law.proved hc h).app (own_has cl hI)).app hn).app ht).app (has_requests hT cl hS (qs := before))).app (pars_eq on .refl)).app names
@@ -190,7 +190,7 @@ end Work
 -- use no other names. The host sends before, then C, then edits, then C again; none of its requests is a halt (H), and while
 -- it sends edits, the def of each name of ks stays the same, m. Then the reply to W tells the sides ms that the last compile
 -- asked the optimizer for, and none of them is a side of a def of ks that the program had at the first C
-theorem an_untouched_group_is_not_optimized_again {B : Book} {t n : Nat} (hc : Book.check B = .ok ()) (h : workLaw.missing B = [])
+sound theorem an_untouched_group_is_not_optimized_again {B : Book} {t n : Nat} (hc : Book.check B = .ok ()) (h : workLaw.missing B = [])
     (on : ∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H'))
     (apart : Runs B (apartOf (bookAfter before) ks) (Form.bool true))
     (keep : ∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) :
@@ -200,6 +200,6 @@ theorem an_untouched_group_is_not_optimized_again {B : Book} {t n : Nat} (hc : B
   have hb : Contains B baseVersion := fun d m => Law.holds h d (by simp [workLaw, m])
   have hE : Contains B existsVersion := fun d m => Law.holds h d (by simp [workLaw, m])
   have hS : Contains B serverVersion := fun d m => Law.holds h d (by simp [workLaw, m])
-  have cl := (book_check B hc).2.1
+  have cl := hc.2.1
   obtain ⟨r, hr⟩ := Work.keep_of cl hb hE hS (fun q hq => on q (by simp [hq])) keep
   exact (Work.work_law hc h (has_nat hT cl) (has_nat hT cl) (no_halt cl hb hS fun q hq => on q (by simp [hq])) (apart.pars cl) hr).2

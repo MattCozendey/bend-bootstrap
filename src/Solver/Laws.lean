@@ -105,4 +105,22 @@ def found_book_statement (p : Protocol) (missing : Book → Book → List String
       ((fill bk holes bodies).defs.map (·.k)).Nodup ∧
         Book.WellTyped (fill bk holes bodies) ∧ Book.Live (fill bk holes bodies)
 
+-- The same two from less: B need not be a book that the kernel checked, but one that is Sound
+-- (src/Joining/Join.lean), as each book is that a proven solver found (Chain.lean)
+def found_def_sound_statement (p : Protocol) (missing : Book → Book → List String) : Prop :=
+  ∀ (B S : Book) (w : List UInt8), Book.Sound B → Trusted.missing B = [] → missing B (prune S) = [] →
+    Compiled B S w →
+    ∀ (bk : Book) (holes goals : List String) (bodies : List Term) (f : Nat) (e : Engine),
+      Runs B (wasmRun f w (p.ask bk holes goals) e) (resultOf (p.found bodies)) →
+      ∀ g ∈ goals, ∃ ks d, Book.get (part (fill bk holes bodies) ks) g = some d ∧
+        Book.WellTyped (part (fill bk holes bodies) ks) ∧ Book.Live (part (fill bk holes bodies) ks)
+
+def found_book_sound_statement (p : Protocol) (missing : Book → Book → List String) : Prop :=
+  ∀ (B S : Book) (w : List UInt8), Book.Sound B → Trusted.missing B = [] → missing B (prune S) = [] →
+    Compiled B S w →
+    ∀ (bk : Book) (holes : List String) (bodies : List Term) (f : Nat) (e : Engine),
+      Runs B (wasmRun f w (p.ask bk holes []) e) (resultOf (p.found bodies)) →
+      ((fill bk holes bodies).defs.map (·.k)).Nodup ∧
+        Book.WellTyped (fill bk holes bodies) ∧ Book.Live (fill bk holes bodies)
+
 end Supersolver

@@ -1,3 +1,4 @@
+import Solver.Chain
 import Solver.Claim
 import Solver.Fill
 import Solver.Generated.Places
