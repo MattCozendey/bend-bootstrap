@@ -4,15 +4,16 @@ import ../../Book/impl.bend as Bk
 import ../../Theory/impl.bend as Th
 import ./solver_laws.bend as Sl
 import ./rest.bend as Y
+import ./write.bend as Wr
 
 # Laws that allow a program that does nothing
 # ===========================================
 #
-# When the body of a program is a constant or one of its arguments, and the core accepts laws of it with that body, then
+# When all arms of a program end in one constant or in one of its arguments, and the core accepts laws of it with that body, then
 # these laws do not tell the program from one that does nothing. Mostly they say too little, and sometimes the program
 # is like that. The search can not know which, so this is told beside the answer: a found stays a found.
 
-# argument: the body gives back one of its arguments. constant: it uses none of them
+# argument: each arm gives back the same argument. constant: each arm gives the same constant
 type Shape is Data:
   Shape.work{}
   Shape.constant{}
@@ -21,6 +22,53 @@ type Shape is Data:
 # the program k, and the laws that have a proof with such a body
 type Weak is Data:
   Weak{k: List<&2, Word(8n)>, shape: Shape, laws: List<&2, List<&2, Word(8n)>>}
+
+# what the arms of a body end in
+type Leaf is Data:
+  # it has no arm
+  Leaf.none{}
+  # different things, or one that is made of the arguments
+  Leaf.work{}
+  # a call of the program itself
+  Leaf.self{}
+  Leaf.argument{i: Nat}
+  Leaf.constant{t: Bk.Term}
+
+def Leaf.same(same: Bool, a: Leaf) -> Leaf:
+  match same:
+    case True{}:
+      a
+    case False{}:
+      Leaf.work{}
+
+def Leaf.both(a: Leaf, b: Leaf) -> Leaf:
+  match a b:
+    case Leaf.none{} b:
+      b
+    case a Leaf.none{}:
+      a
+    case Leaf.self{} Leaf.self{}:
+      Leaf.self{}
+    case Leaf.self{} Leaf.constant{t}:
+      Leaf.constant{t}
+    case Leaf.constant{t} Leaf.self{}:
+      Leaf.constant{t}
+    case Leaf.argument{+i} Leaf.argument{+j}:
+      Leaf.same(Nat.is_eq(i, j), Leaf.argument{i})
+    case Leaf.constant{+t} Leaf.constant{+u}:
+      Leaf.same(Sd.Name.is_eq(Wr.Write.term(t, Nil{}), Wr.Write.term(u, Nil{})), Leaf.constant{t})
+    case _ _:
+      Leaf.work{}
+
+# a variable under d binders of the body itself
+def Leaf.var(i: Nat, d: Nat) -> Leaf:
+  match i d:
+    case i 0n:
+      Leaf.argument{i}
+    case 0n 1n+_:
+      Leaf.work{}
+    case 1n+i 1n+d:
+      Leaf.var(i, d)
 
 # whether t has a variable, a bound one too
 def Term.uses(t: Bk.Term) -> Bool:
@@ -56,27 +104,85 @@ def Term.uses(t: Bk.Term) -> Bool:
     case _:
       False{}
 
-def Shape.constant.if(uses: Bool) -> Shape:
+# a term with no match on top. uses: it has a variable
+def Leaf.end(uses: Bool, t: Bk.Term) -> Leaf:
   match uses:
     case True{}:
-      Shape.work{}
+      Leaf.work{}
     case False{}:
-      Shape.constant{}
+      Leaf.constant{t}
 
-# The body t of the type T. under: it has an argument. A program with none is a constant, and that says nothing. When T has
-# more arguments than t takes, t is a function, and may use them
-def Term.shape(t: Bk.Term, T: Bk.Term, under: Bool) -> Shape:
+def Head.is_self(t: Bk.Term, k: List<&2, Word(8n)>) -> Bool:
+  match t:
+    case Bk.Term.App{_, f, _}:
+      Head.is_self(f, k)
+    case Bk.Term.Ref{j}:
+      Sd.Name.is_eq(j, k)
+    case _:
+      False{}
+
+def Head.is_match(t: Bk.Term) -> Bool:
+  match t:
+    case Bk.Term.App{_, f, _}:
+      Head.is_match(f)
+    case Bk.Term.Prj{_}:
+      True{}
+    case Bk.Term.Mat{_, _, _}:
+      True{}
+    case _:
+      False{}
+
+# a call. own: of the program, arms: the head is a match, whose arms end in f, end: what it is else
+def Leaf.call(own: Bool, arms: Bool, f: Leaf, end: Leaf) -> Leaf:
+  match own arms:
+    case True{} _:
+      Leaf.self{}
+    case False{} True{}:
+      f
+    case False{} False{}:
+      end
+
+# what t ends in, under d binders from the arguments of the program k on
+def Leaf.of(t: Bk.Term, +d: Nat, +k: List<&2, Word(8n)>) -> Leaf:
+  match t:
+    case Bk.Term.Ann{x, _}:
+      Leaf.of(x, d, k)
+    case Bk.Term.Efq{}:
+      Leaf.none{}
+    case Bk.Term.Mat{_, h, m}:
+      Leaf.both(Leaf.of(h, d, k), Leaf.of(m, d, k))
+    case Bk.Term.Prj{h}:
+      Leaf.of(h, d, k)
+    case Bk.Term.Lam{_, f}:
+      Leaf.of(f, 1n+d, k)
+    case Bk.Term.Var{i}:
+      Leaf.var(i, d)
+    case Bk.Term.App{u, +f, +x}:
+      Leaf.call(Head.is_self(f, k), Head.is_match(f), Leaf.of(f, d, k), Leaf.end(Bool.or(Term.uses(f), Term.uses(x)), Bk.Term.App{u, f, x}))
+    case +t:
+      Leaf.end(Term.uses(t), t)
+
+def Leaf.shape(x: Leaf) -> Shape:
+  match x:
+    case Leaf.argument{_}:
+      Shape.argument{}
+    case Leaf.constant{_}:
+      Shape.constant{}
+    case _:
+      Shape.work{}
+
+# The body t of the type T, of the program k. under: it has an argument. A program with none is a constant, and that says
+# nothing. When T has more arguments than t takes, t is a function, and may use them
+def Term.shape(t: Bk.Term, T: Bk.Term, under: Bool, k: List<&2, Word(8n)>) -> Shape:
   match t T under:
     case Bk.Term.Ann{x, _} T under:
-      Term.shape(x, T, under)
+      Term.shape(x, T, under, k)
     case Bk.Term.Lam{_, f} Bk.Term.All{_, _, B} _:
-      Term.shape(f, B, True{})
+      Term.shape(f, B, True{}, k)
     case _ Bk.Term.All{_, _, _} _:
       Shape.work{}
-    case Bk.Term.Var{_} _ True{}:
-      Shape.argument{}
     case t _ True{}:
-      Shape.constant.if(Term.uses(t))
+      Leaf.shape(Leaf.of(t, 0n, k))
     case _ _ False{}:
       Shape.work{}
 
@@ -125,4 +231,4 @@ def Weak.of(cs: List<&2, Sl.Choice>, +ks: List<&2, List<&2, Word(8n)>>, +ds: Lis
     case Nil{}:
       Nil{}
     case Con{Sl.Choice{+k, v}, rest}:
-      Weak.put(Laws.of(ds, ks, k), Term.shape(v, Defs.type(ds, k), False{}), k, Weak.of(rest, ks, ds))
+      Weak.put(Laws.of(ds, ks, k), Term.shape(v, Defs.type(ds, k), False{}, k), k, Weak.of(rest, ks, ds))

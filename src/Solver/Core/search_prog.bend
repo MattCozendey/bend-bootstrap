@@ -258,9 +258,46 @@ def Tried.is(r: K.Q & U32, uses: Array<U32>, i: U32, v: U32) -> Tried:
   (q, ok) = r
   Tried.typed(q, U32.is_eq(ok, 1), uses, i, v)
 
-# whether the body v of the type t does nothing: it is one of its arguments, or a constant of them. under: it has one.
-# It fits nearly each type and often holds small laws, so it comes first, and says nothing
-def Idle(n: Nat, q: K.Q, +t: U32, +v: U32, +under: U32) -> K.Q & U32:
+# What the arms of a body end in: 0 it has no arm, 1 different things, or one that is made of the arguments, 2 a call of
+# the program itself, 3 and more an argument, and the number of a term, which has its kind above 24 bits, is this constant
+def Leaf.both(+a: U32, +b: U32) -> U32:
+  Bool.pick(U32, Bool.or(U32.is_eq(a, b), U32.is_zero(b)), a,
+    Bool.pick(U32, Bool.or(U32.is_zero(a), Bool.and(U32.is_eq(a, 2), U32.is_le(16777216, b))), b,
+      Bool.pick(U32, Bool.and(U32.is_eq(b, 2), U32.is_le(16777216, a)), a, 1)))
+
+# d: how many binders t is under, from the arguments of the program on, whose number is self
+def Leaf(n: Nat, q: K.Q, +t: U32, +d: U32, +self: U32) -> K.Q & U32:
+  match n:
+    case 0n:
+      (q, 1)
+    case 1n++p:
+      K.If(K.Q & U32, S.Ref.is(t, S.K.EFQ()), q,
+        q => (q, 0),
+        q => K.If(K.Q & U32, S.Ref.is(t, S.K.MAT()), q,
+          q => K.Row(K.Q & U32, q, t, q => _ => _ => +f => +g =>
+          K.On(K.Q & U32, Leaf(p, q, f, d, self), q => +a =>
+          K.On(K.Q & U32, Leaf(p, q, g, d, self), q => +b =>
+          (q, Leaf.both(a, b))))),
+          q => K.If(K.Q & U32, S.Ref.is(t, S.K.PRJ()), q,
+            q => K.Row(K.Q & U32, q, t, q => _ => +f => _ => _ =>
+            Leaf(p, q, f, d, self)),
+            q => K.If(K.Q & U32, S.Ref.is(t, S.K.LAM()), q,
+              q => K.Row(K.Q & U32, q, t, q => _ => +f => _ => _ =>
+              Leaf(p, q, f, U32.inc(d), self)),
+              q => K.If(K.Q & U32, S.Ref.is(t, S.K.VAR()), q,
+                q => (q, Bool.pick(U32, U32.is_le(d, S.Ref.at(t)), U32.add(3, U32.sub(S.Ref.at(t), d)), 1)),
+                q => K.If(K.Q & U32, K.is_call(t), q,
+                  q => Call.on(K.Q & U32, Call.of(64n, q, t, Nil{}, Nil{}), q => +f => _ => _ =>
+                  K.If(K.Q & U32, U32.is_eq(f, S.Ref.ref(self)), q,
+                    q => (q, 2),
+                    q => K.If(K.Q & U32, Bool.or(S.Ref.is(f, S.K.PRJ()), S.Ref.is(f, S.K.MAT())), q,
+                      q => Leaf(p, q, f, d, self),
+                      q => (q, Bool.pick(U32, S.Ref.is_closed(t), t, 1))))),
+                  q => (q, Bool.pick(U32, S.Ref.is_closed(t), t, 1))))))))
+
+# whether the body v of the type t does nothing: all its arms end in one constant, or in one of its arguments. under: it
+# has one. It fits nearly each type and often holds small laws, so it comes first, and says nothing
+def Idle(n: Nat, q: K.Q, +t: U32, +v: U32, +under: U32, +self: U32) -> K.Q & U32:
   match n:
     case 0n:
       (q, 0)
@@ -268,10 +305,11 @@ def Idle(n: Nat, q: K.Q, +t: U32, +v: U32, +under: U32) -> K.Q & U32:
       K.If(K.Q & U32, Bool.and(S.Ref.is(t, S.K.ALL()), S.Ref.is(v, S.K.LAM())), q,
         q => K.Row(K.Q & U32, q, v, q => _ => +f => _ => _ =>
         K.Row(K.Q & U32, q, t, q => _ => _ => +b => _ =>
-        Idle(p, q, b, f, 1))),
+        Idle(p, q, b, f, 1, self))),
         q => K.If(K.Q & U32, Bool.or(S.Ref.is(t, S.K.ALL()), U32.is_zero(under)), q,
           q => (q, 0),
-          q => (q, Bool.pick(U32, Bool.or(S.Ref.is(v, S.K.VAR()), S.Ref.is_closed(v)), 1, 0))))
+          q => K.On(K.Q & U32, Leaf(4096n, q, v, 0, self), q => +x =>
+          (q, Bool.pick(U32, U32.is_lt(2, x), 1, 0)))))
 
 # ok: 0 the core refuses it, 1 a body, 2 a body that does nothing, when these are passed over
 def Tried.of(q: K.Q, uses: Array<U32>, w: Want) -> Tried:
@@ -280,7 +318,7 @@ def Tried.of(q: K.Q, uses: Array<U32>, w: Want) -> Tried:
       K.Body(Tried, q, k, q => +b =>
       K.On(Tried, Flat(4096n, q, base, b, 0), q => +v =>
       Tried.on(Tried, Tried.is(K.Q.check(K.Q.forget(Q.put(q, k, i, t, 0)), v, t), uses, i, v), q => uses => +ok => +v =>
-      K.On(Tried, Idle(64n, q, t, v, 0), q => +idle =>
+      K.On(Tried, Idle(64n, q, t, v, 0, k), q => +idle =>
       K.On(Tried, K.Q.get(q, K.Reg.busy()), q => +busy =>
       Tried{Q.put(q, k, i, t, b), uses, Bool.pick(U32, U32.is_eq(3, U32.add(ok, U32.add(idle, busy))), 2, ok), v})))))
 
