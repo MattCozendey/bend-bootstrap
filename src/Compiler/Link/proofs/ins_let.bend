@@ -98,7 +98,7 @@ def if.of(+c: Bool, +r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.
     if.at(c, r, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h2, l2, pages, oks, xa, xb, ih(h2, l2)))
 
 def in.blocks(-bs: En.Labels(), +h: Nat, tl: En.Blocks(bs)) -> En.Blocks(Con{Ex.Wasm.Label{1n, None{}, Nil{}, h, Nil{}}, bs}):
-  ((h, {==}), tl)
+  ((1n, (None{}, (h, {==}))), tl)
 
 # Ins.if. a: what its test gives
 def if(a: Maybe<&2, Bool>, -x0: Maybe<&2, Bool>, +ea: {x0 == a : Maybe<&2, Bool>}, f: Unit -> Nt.Res, g: Unit -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +pages: Nat, +oks: List<&2, Bool>, +xs: Pc.Is(), +xa: Pc.Is(), +xb: Pc.Is(), +tl: En.Blocks(bs),
