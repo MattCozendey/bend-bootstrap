@@ -17,6 +17,7 @@ import ./shelf.bend as Sh
 import ./proposal.bend as Pr
 import ./turns.bend as T
 import ./search.bend as F
+import ./proofs/heads_typed.bend as Hd
 
 # The solver of the contract
 # ==========================
@@ -89,13 +90,14 @@ def Founds.in(-ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +j: Nat,
     case Con{Bk.Def{k, _, _, _}, more}:
       And<Found.if(Th.Names.has(ks, k), ds, j), Founds.in(ds, ks, 1n+j, more)>
 
-# The core said 1 once of the def at the index i of the book ds: it was the one at j in the book bs. Of all that this
-# rests on, which are defs of the names ks, the two books have the same, in the same order
+# The core said 1 once of the def at the index i of the book ds: it was the one at j in the book bs. Of all that this rests
+# on, which are the defs of the closed names ks there, ds has the same as its defs of the names js: the same names and types
+# in the same order, and the same bodies, but where bs had a head
 type Known<-ds: List<&2, Bk.Def>, -i: Nat> is Data:
   Known{
-    bs: List<&2, Bk.Def>, j: Nat, ks: List<&2, List<&2, Word(8n)>>, f: L.Found<bs, j>,
-    kb: {Pb.kept(bs, j, ks) == True{} : Bool}, kd: {Pb.kept(ds, i, ks) == True{} : Bool}, er: {Pb.rank(bs, j, ks) == Pb.rank(ds, i, ks) : Nat},
-    eq: {D.Defs.keep(bs, ks) == D.Defs.keep(ds, ks) : List<&2, Bk.Def>}, closed: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}}
+    bs: List<&2, Bk.Def>, j: Nat, ks: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>>, f: L.Found<bs, j>,
+    kb: {Pb.kept(bs, j, ks) == True{} : Bool}, kd: {Pb.kept(ds, i, js) == True{} : Bool}, er: {Pb.rank(bs, j, ks) == Pb.rank(ds, i, js) : Nat},
+    small: Hd.Heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js)), closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool}}
 
 # each of the defs rest, from the index i on, is known in the book ds
 def Knowns(-ds: List<&2, Bk.Def>, +i: Nat, rest: List<&2, Bk.Def>) -> Data:
