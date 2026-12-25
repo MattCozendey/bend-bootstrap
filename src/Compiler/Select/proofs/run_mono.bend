@@ -25,8 +25,8 @@ def double.le(+a: Nat, +b: Nat, +h: Gc.Le(a, b)) -> Gc.Le(Nat.double(a), Nat.dou
   %Equal.sym(Nat, Nat.double(b), Nat.add(b, b), Nm.double.add(b)) : Gc.Le(Nat.add(a, a), _)
   L.le.both(a, b, a, b, h, h)
 
-def steps.of(+a: Nat, +b: Nat, +w: Nat, h: Gc.Le(a, b)) -> Gc.Le(Nat.add(64n, Nat.double(Nat.mul(a, w))), Nat.add(64n, Nat.double(Nat.mul(b, w)))):
-  K.le.mono(64n, Nat.double(Nat.mul(a, w)), Nat.double(Nat.mul(b, w)), double.le(Nat.mul(a, w), Nat.mul(b, w), L.le.mul(a, b, w, h)))
+def steps.of(+a: Nat, +b: Nat, +w: Nat, h: Gc.Le(a, b)) -> Gc.Le(Nat.add(64n, Nat.double(Nat.double(Nat.mul(a, w)))), Nat.add(64n, Nat.double(Nat.double(Nat.mul(b, w))))):
+  K.le.mono(64n, Nat.double(Nat.double(Nat.mul(a, w))), Nat.double(Nat.double(Nat.mul(b, w))), double.le(Nat.double(Nat.mul(a, w)), Nat.double(Nat.mul(b, w)), double.le(Nat.mul(a, w), Nat.mul(b, w), L.le.mul(a, b, w, h))))
 
 def steps(+a: Nat, +b: Nat, h: Gc.Le(a, b)) -> Gc.Le(Gc.Steps(a), Gc.Steps(b)):
   steps.of(a, b, Nt.Page.words(), h)

@@ -141,18 +141,30 @@ def count.up(+n: Nat, +k: Nat, +i: Nat, +top: Nat, -c: Nat, e: {c == Nat.add(n, 
   %g : {Nat.add(Nat.add(n, k), i) == Nat.add(k, _) : Nat}
   L.ring([n, k, i], L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, {==}, {==})
 
+def parts.app(ys: Sp.Tree, +ks: Sp.Tree, +xs: Sp.Tree, a: In.Parts(ys, xs), b: In.Parts(ks, xs)) -> In.Parts(Li.Tree.app(ys, ks), xs):
+  match ys a:
+    case Sp.Tree.con{_, +rest} Tuple{h, more}:
+      (h, parts.app(rest, ks, xs, more, b))
+    case Sp.Tree.nil{} _:
+      b
+    case Sp.Tree.leaf{_} _:
+      b
+    case Sp.Tree.cell{_, _, _} _:
+      b
+
 # after the move of the cell at a, which the word at i points to
 def fresh(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +x: Sp.Tree, +q: Sp.Tree, +zs: Sp.Tree, +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, Sp.Tree.con{x, q}, zs}),
-  +a: Nat, +ks: Sp.Tree, +cell: Cell.fine(z, h, m, a, ks)) ->
+  +a: Nat, +ks: Sp.Tree, +cell: Cell.fine(z, h, m, a, ks), +t0: Nt.Cell, +d0: Bool, +ex: {x == Sp.Tree.cell{t0, d0, ks} : Sp.Tree}) ->
   In.Inv(z, In.Phase{Cp.Copied(Sp.Tree.count(ks), h, a, top), Mv.Mem.moved(Sp.Tree.count(ks), m, a, top), Nat.add(Sp.Tree.count(ks), top), Con{Sp.Spot{top, Sp.Tree.count(ks)}, ns}, i, j, Sp.Tree.con{x, Li.Tree.app(q, ks)}, Li.Tree.app(zs, ks)}):
   match z fine inv cell:
-    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, Tuple{all, Tuple{r, Tuple{hq, Tuple{hz, hx}}}}}}}}}}}}
+    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, Tuple{all, Tuple{r, Tuple{hq, Tuple{hz, Tuple{hx, Tuple{Tuple{px, pq}, pz}}}}}}}}}}}}}}
       Tuple{has, Tuple{some, Tuple{ws, Tuple{quiet, kids}}}}:
       +k = Sp.Tree.count(ks)
       +us = Hp.Mem.words(k, h, a)
       +h2 = Cp.Copied(k, h, a, top)
       +cq = Sp.Tree.count(q)
       +qx = {Sp.Tree.con{x, q} : Sp.Tree}
+      +pk = {(%ex : In.Parts(_, xs); px) : In.Parts(ks, xs)}
       +ord = In.order(lo, hi, at, i, j, new, old, four, fn, fo, e)
       +o1 = L.fst(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord)
       +o2 = L.fst(Sp.Le(hi, i), Sp.Le(at, i), L.snd(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord))
@@ -180,4 +192,4 @@ def fresh(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: 
                     (count.up(Sp.Tree.count(zs), k, at, top, Sp.Tree.count(Li.Tree.app(zs, ks)), Li.count.app(zs, ks), all),
                       (r, (Li.holds.app(qx, ks, h2, new, old, i, top, n, Hp.keep.list(qx, h, new, old, h2, new, old, kp, i, M.put.low(us, 1n+cq, h, top, i, end), hq), hk),
                         (Li.holds.app(zs, ks, h2, new, old, at, top, all, Hp.keep.list(zs, h, new, old, h2, new, old, kp, at, M.put.low(us, Sp.Tree.count(zs), h, top, at, lz), hz), hk),
-                          Hp.keep.list(xs, h, new, old, h2, new, old, kp, at, M.put.low(us, Sp.Tree.count(xs), h, top, at, lx), hx)))))))))))))
+                          (Hp.keep.list(xs, h, new, old, h2, new, old, kp, at, M.put.low(us, Sp.Tree.count(xs), h, top, at, lx), hx), ((px, parts.app(q, ks, xs, pq, pk)), parts.app(zs, ks, xs, pz, pk)))))))))))))))

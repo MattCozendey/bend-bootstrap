@@ -125,6 +125,39 @@ def tidy.live(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtim
 def tidy.walk.of(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.walk()}) == Some{Rt.Fun.tidy.walk(y, z)} : Maybe<&2, Nt.Fun>}:
   find(Rt.Runtime.funs.with(y, z), 98n, Rt.Fun.tidy.walk(y, z), fs, linked, {==})
 
+def array.copy(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.copy()}) == Some{Rt.Fun.array.copy()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 77n, Rt.Fun.array.copy(), fs, linked, {==})
+
+def array.room(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.room()}) == Some{Rt.Fun.array.room()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 76n, Rt.Fun.array.room(), fs, linked, {==})
+
+def array.find.gap(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find.gap()}) == Some{Rt.Fun.array.find.gap()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 91n, Rt.Fun.array.find.gap(), fs, linked, {==})
+
+def array.all(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.all()}) == Some{Rt.Fun.array.all()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 78n, Rt.Fun.array.all(), fs, linked, {==})
+
+def array.find(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 84n, Rt.Fun.array.find(), fs, linked, {==})
+
+def array.old(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.old()}) == Some{Rt.Fun.array.old()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 74n, Rt.Fun.array.old(), fs, linked, {==})
+
+def array.move(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.move()}) == Some{Rt.Fun.array.move()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 88n, Rt.Fun.array.move(), fs, linked, {==})
+
+def array.put(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.put()}) == Some{Rt.Fun.array.put()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 87n, Rt.Fun.array.put(), fs, linked, {==})
+
+def array.seal(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.seal()}) == Some{Rt.Fun.array.seal()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 79n, Rt.Fun.array.seal(), fs, linked, {==})
+
+def array.take(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.take()}) == Some{Rt.Fun.array.take()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 99n, Rt.Fun.array.take(), fs, linked, {==})
+
+def tidy.heal(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.heal()}) == Some{Rt.Fun.tidy.heal()} : Maybe<&2, Nt.Fun>}:
+  find(Rt.Runtime.funs.of(y), 101n, Rt.Fun.tidy.heal(), fs, linked, {==})
+
 # the size z of a sweep, in pages, stands for a large number, which Bend would count
 def Sized(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +z: Nat) -> Data:
   Sp.And(Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs), Sp.And(Sp.Le(1n, Ft.Words(z)), {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}))

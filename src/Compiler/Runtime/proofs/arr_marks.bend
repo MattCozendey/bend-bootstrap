@@ -19,7 +19,10 @@ import ./arr_spec.bend as A
 import ./arr_mem.bend as Am
 import ./arr_ops.bend as Ao
 import ./arr_state.bend as As
-import ./arr_seal.bend as Ase
+import ./arr_take.bend as Ak
+import ./arr_get.bend as Ag
+import ./gc_held.bend as Hd
+import ./arr_heap.bend as Ah
 
 # Runs that write
 # ---------------
@@ -201,7 +204,7 @@ def Half.exp(+x: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
   Nt.Exp.op.run(Nt.Op.half{}, x, Some{Nt.Wd.none{}})
 
 def half.exp(+x: Maybe<&2, Nt.Wd>, +a: Nat, +h: {Nt.Nat.fits(a) == True{} : Bool}, hx: {x == Some{Nt.Wd.num{a}} : Maybe<&2, Nt.Wd>}) -> {Half.exp(x) == Some{Nt.Wd.num{Nt.Nat.half(a)}} : Maybe<&2, Nt.Wd>}:
-  Ao.op.at(Nt.Op.half{}, x, Some{Nt.Wd.none{}}, Nt.Wd.num{a}, Nt.Wd.none{}, Some{Nt.Wd.num{Nt.Nat.half(a)}}, hx, {==}, O.half(a, Nt.Wd.none{}, Ase.fits.less(Nt.Nat.half(a), a, half.le(a), h)))
+  Ao.op.at(Nt.Op.half{}, x, Some{Nt.Wd.none{}}, Nt.Wd.num{a}, Nt.Wd.none{}, Some{Nt.Wd.num{Nt.Nat.half(a)}}, hx, {==}, O.half(a, Nt.Wd.none{}, Ak.fits.less(Nt.Nat.half(a), a, half.le(a), h)))
 
 def Group.exp(+x: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
   Half.exp(Half.exp(Half.exp(Half.exp(Half.exp(Half.exp(Nt.Exp.op.run(Nt.Op.span{}, x, Some{Nt.Wd.adr{0n}})))))))
@@ -213,11 +216,11 @@ def group.exp(+a: Nat, +h: {Nt.Nat.fits(a) == True{} : Bool}) -> {Group.exp(Some
   +a3 = Nt.Nat.half(a2)
   +a4 = Nt.Nat.half(a3)
   +a5 = Nt.Nat.half(a4)
-  +h1 = {Ase.fits.less(a1, a, half.le(a), h) : {Nt.Nat.fits(a1) == True{} : Bool}}
-  +h2 = {Ase.fits.less(a2, a1, half.le(a1), h1) : {Nt.Nat.fits(a2) == True{} : Bool}}
-  +h3 = {Ase.fits.less(a3, a2, half.le(a2), h2) : {Nt.Nat.fits(a3) == True{} : Bool}}
-  +h4 = {Ase.fits.less(a4, a3, half.le(a3), h3) : {Nt.Nat.fits(a4) == True{} : Bool}}
-  +h5 = {Ase.fits.less(a5, a4, half.le(a4), h4) : {Nt.Nat.fits(a5) == True{} : Bool}}
+  +h1 = {Ak.fits.less(a1, a, half.le(a), h) : {Nt.Nat.fits(a1) == True{} : Bool}}
+  +h2 = {Ak.fits.less(a2, a1, half.le(a1), h1) : {Nt.Nat.fits(a2) == True{} : Bool}}
+  +h3 = {Ak.fits.less(a3, a2, half.le(a2), h2) : {Nt.Nat.fits(a3) == True{} : Bool}}
+  +h4 = {Ak.fits.less(a4, a3, half.le(a3), h3) : {Nt.Nat.fits(a4) == True{} : Bool}}
+  +h5 = {Ak.fits.less(a5, a4, half.le(a4), h4) : {Nt.Nat.fits(a5) == True{} : Bool}}
   +x0 = {Nt.Exp.op.run(Nt.Op.span{}, Some{Nt.Wd.adr{a}}, Some{Nt.Wd.adr{0n}}) : Maybe<&2, Nt.Wd>}
   half.exp(Half.exp(Half.exp(Half.exp(Half.exp(Half.exp(x0))))), a5, h5, half.exp(Half.exp(Half.exp(Half.exp(Half.exp(x0)))), a4, h4, half.exp(Half.exp(Half.exp(Half.exp(x0))), a3, h3, half.exp(Half.exp(Half.exp(x0)), a2, h2, half.exp(Half.exp(x0), a1, h1, half.exp(x0, a, h, Ao.num.adr(a, h)))))))
 
@@ -227,27 +230,34 @@ def group.exp(+a: Nat, +h: {Nt.Nat.fits(a) == True{} : Bool}) -> {Group.exp(Some
 def No.arr(+v: Nt.Wd) -> Data:
   {Nt.Test.run(Nt.Test.arr{}, v, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}
 
-# the scan can test the word v
-def Word.ok(+v: Nt.Wd) -> Data:
-  Sp.Alt(No.arr(v), Hp.Ex(Nat, a => Hp.Ex(Nat, i => Hp.Ex(Nat, k => Sp.And({v == Nt.Wd.arr{a, i, k} : Nt.Wd}, {Nt.Nat.fits8(a) == True{} : Bool})))))
+# the version at a is one of the block at b, before e
+def Named(+ws: List<&2, Nt.Wd>, +e: Nat, +a: Nat, +t: A.Sh, +b: Nat) -> Data:
+  Sp.And(A.Is(ws, a, A.Sh.wd(t, b)), Sp.And(Sp.Le(1n+a, e), Sp.Le(3n+b, e)))
 
-def Words.ok(vs: List<&2, Nt.Wd>) -> Data:
+# the scan can read the word v
+def Word.ok(+v: Nt.Wd, +ws: List<&2, Nt.Wd>, +e: Nat) -> Data:
+  Sp.Alt(No.arr(v), Hp.Ex(Nat, a => Hp.Ex(Nat, i => Hp.Ex(Nat, k => Hp.Ex(A.Sh, t => Hp.Ex(Nat, b => Sp.And({v == Nt.Wd.arr{a, i, k} : Nt.Wd}, Sp.And({Nt.Flat.fits(i, k) == True{} : Bool}, Named(ws, e, a, t, b)))))))))
+
+def Words.ok(vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +e: Nat) -> Data:
   match vs:
     case Nil{}:
       Unit
     case Con{+v, rest}:
-      Sp.And(Word.ok(v), Words.ok(rest))
+      Sp.And(Word.ok(v, ws, e), Words.ok(rest, ws, e))
 
-# the marks at e have the array v
-def Word.noted(+v: Nt.Wd, +ws: List<&2, Nt.Wd>, +e: Nat) -> Data:
-  Sp.Alt(No.arr(v), Hp.Ex(Nat, a => Hp.Ex(Nat, i => Hp.Ex(Nat, k => Sp.And({v == Nt.Wd.arr{a, i, k} : Nt.Wd}, Sp.Alt(Sp.Le(e, a), A.Is(ws, Nat.add(Group(a), e), Nt.Wd.num{1n})))))))
+# the word v became w: the first version of the same block, which has a mark at e
+def Word.noted(+v: Nt.Wd, +w: Nt.Wd, +ws: List<&2, Nt.Wd>, +e: Nat) -> Data:
+  Sp.Alt(Sp.And(No.arr(v), {w == v : Nt.Wd}), Hp.Ex(Nat, a => Hp.Ex(Nat, i => Hp.Ex(Nat, k => Hp.Ex(A.Sh, t => Hp.Ex(Nat, b => Sp.And({v == Nt.Wd.arr{a, i, k} : Nt.Wd}, Sp.And({w == Nt.Wd.arr{2n+b, i, k} : Nt.Wd},
+    Sp.And(Named(ws, e, a, t, b), A.Is(ws, Nat.add(Group(b), e), Nt.Wd.num{1n}))))))))))
 
-def Words.noted(vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +e: Nat) -> Data:
-  match vs:
-    case Nil{}:
+def Words.noted(vs: List<&2, Nt.Wd>, ns: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +e: Nat) -> Data:
+  match vs ns:
+    case Nil{} Nil{}:
       Unit
-    case Con{+v, rest}:
-      Sp.And(Word.noted(v, ws, e), Words.noted(rest, ws, e))
+    case Con{+v, rest} Con{+w, more}:
+      Sp.And(Word.noted(v, w, ws, e), Words.noted(rest, more, ws, e))
+    case _ _:
+      Empty
 
 def Scan.found(+fs: List<&2, Nt.Fun>) -> Data:
   {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.scan()}) == Some{Rt.Fun.tidy.scan()} : Maybe<&2, Nt.Fun>}
@@ -255,96 +265,98 @@ def Scan.found(+fs: List<&2, Nt.Fun>) -> Data:
 def Scan.run(+k: Nat, +x: Nat, +y: Nat, +e: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.tidy.scan()}, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s, fs)
 
-# the n marks at e
-def Scanned(+vs: List<&2, Nt.Wd>, +e: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +s: Nt.State, +r: Nt.Res) -> Data:
-  Hp.Ex(List<&2, Am.Put>, ps => Hp.Ex(Nt.State, t => Sp.And(Ran(s, ws, pg, r, t, ps), Sp.And(Ones(ps, e, Nat.add(n, e)), Words.noted(vs, Am.Puts(ps, ws), e)))))
+# the words vs after the first q words of cells became ns; there are n marks at e
+def Scanned(+vs: List<&2, Nt.Wd>, +q: Nat, +e: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +s: Nt.State, +r: Nt.Res) -> Data:
+  Hp.Ex(List<&2, Am.Put>, ps => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, Nt.Wd>, ns => Sp.And({r == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}, Sp.And(Ah.Shift(q, s, t), Sp.And({Nt.State.flat(t) == Nt.Wd.flat{Am.Puts(ps, ws), pg} : Nt.Wd},
+    Sp.And(Ones(ps, e, Nat.add(n, e)), Sp.And({Hp.Mem.words(M.len(vs), Sp.State.mem(t), 2n+q) == ns : List<&2, Nt.Wd>}, Words.noted(vs, ns, Am.Puts(ps, ws), e)))))))))
 
-def State.pages(s: Nt.State) -> Nat:
-  match s:
-    case Nt.State{_, _, pages, _, _}:
-      pages
-
-def double.le(a: Nat) -> Sp.Le(a, Nat.double(a)):
-  match a:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      K.le.trans(p, Nat.double(p), 1n+Nat.double(p), double.le(p), L.le.up(1n, Nat.double(p)))
-
-def fits.of8(+a: Nat, h: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Nat.fits(a) == True{} : Bool}:
-  +b = Nat.double(a)
-  +c = Nat.double(b)
-  Ase.fits.less(a, Nat.double(c), K.le.trans(a, b, Nat.double(c), double.le(a), K.le.trans(b, c, Nat.double(c), double.le(b), double.le(c))), h)
-
-def scan.end(s: Nt.State, +q: Nat, +x: Nat, +y: Nat, +e: Nat, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +eq: {x == y : Nat}) -> {Scan.run(1n+q, x, y, e, s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}:
+def scan.end(s: Nt.State, +j: Nat, +x: Nat, +y: Nat, +e: Nat, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +eq: {x == y : Nat}) -> {Scan.run(1n+j, x, y, e, s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
-      D.fun.run(Rt.Fun.tidy.scan(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, s0}, found, {==},
+      D.fun.run(Rt.Fun.tidy.scan(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, s0}, found, {==},
         Inl{(O.some(Bool, Nat.is_eq(x, y), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))})
 
 def next.words(+x: Nat, +y: Nat, +e: Nat, h: {Nt.Nat.fits(1n+x) == True{} : Bool}) -> {Nt.Wds.cons(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{1n}), Some{[Nt.Wd.adr{y}, Nt.Wd.adr{e}]}) == Some{[Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}]} : Maybe<&2, List<&2, Nt.Wd>>}:
   Ao.cons(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{1n}), Nt.Wd.adr{1n+x}, Some{[Nt.Wd.adr{y}, Nt.Wd.adr{e}]}, [Nt.Wd.adr{y}, Nt.Wd.adr{e}], Ao.plus(x, 1n, 1n+x, {==}, h), {==})
 
 # the word at x is no array
-def scan.skip(s: Nt.State, +q: Nat, +x: Nat, +y: Nat, +e: Nat, +v: Nt.Wd, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(State.pages(s), Nt.Page.words())), +fx: {Nt.Nat.fits(1n+x) == True{} : Bool}, +hv: {Nt.Mem.get(Sp.State.mem(s), x) == v : Nt.Wd},
-  no: {Nt.Test.run(Nt.Test.arr{}, v, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, h: {Scan.run(q, 1n+x, y, e, s, fs) == o : Nt.Res}) -> {Scan.run(1n+q, x, y, e, s, fs) == o : Nt.Res}:
+def scan.skip(s: Nt.State, +j: Nat, +x: Nat, +y: Nat, +e: Nat, +v: Nt.Wd, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())), +fx: {Nt.Nat.fits(1n+x) == True{} : Bool}, +hv: {Nt.Mem.get(Sp.State.mem(s), x) == v : Nt.Wd},
+  no: No.arr(v), h: {Scan.run(j, 1n+x, y, e, s, fs) == o : Nt.Res}) -> {Scan.run(1n+j, x, y, e, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
-      +end = Nat.mul(pages, Nt.Page.words())
-      +ld = {Equal.trans(Maybe<&2, Nt.Wd>, Nt.Mem.load(m, pages, Nt.Wd.adr{x}, 0n), Some{Nt.Mem.get(m, x)}, Some{v}, O.load(m, pages, end, x, 0n, {==}, K.le.trans(1n+x, y, end, lt, hy)), O.some(Nt.Wd, Nt.Mem.get(m, x), v, hv)) : {Nt.Mem.load(m, pages, Nt.Wd.adr{x}, 0n) == Some{v} : Maybe<&2, Nt.Wd>}}
-      D.fun.run(Rt.Fun.tidy.scan(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
-        Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (ld, Inr{(no, ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (next.words(x, y, e, fx), h)))})))})
+      D.fun.run(Rt.Fun.tidy.scan(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
+        Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (Ah.load(m, pages, x, v, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), hv), Inr{(no, ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (next.words(x, y, e, fx), h)))})))})
 
-# it is an array past e
-def scan.past(s: Nt.State, +q: Nat, +x: Nat, +y: Nat, +e: Nat, +a: Nat, +i: Nat, +k: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(State.pages(s), Nt.Page.words())), +fx: {Nt.Nat.fits(1n+x) == True{} : Bool}, +hv: {Nt.Mem.get(Sp.State.mem(s), x) == Nt.Wd.arr{a, i, k} : Nt.Wd},
-  +fa: {Nt.Nat.fits(a) == True{} : Bool}, +past: Sp.Le(e, a), h: {Scan.run(q, 1n+x, y, e, s, fs) == o : Nt.Res}) -> {Scan.run(1n+q, x, y, e, s, fs) == o : Nt.Res}:
-  match s:
-    case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
-      +v = {Nt.Wd.arr{a, i, k} : Nt.Wd}
-      +end = Nat.mul(pages, Nt.Page.words())
-      +ld = {Equal.trans(Maybe<&2, Nt.Wd>, Nt.Mem.load(m, pages, Nt.Wd.adr{x}, 0n), Some{Nt.Mem.get(m, x)}, Some{v}, O.load(m, pages, end, x, 0n, {==}, K.le.trans(1n+x, y, end, lt, hy)), O.some(Nt.Wd, Nt.Mem.get(m, x), v, hv)) : {Nt.Mem.load(m, pages, Nt.Wd.adr{x}, 0n) == Some{v} : Maybe<&2, Nt.Wd>}}
-      D.fun.run(Rt.Fun.tidy.scan(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
-        Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (ld, Inl{({==}, (Nt.Wd.adr{a}, (O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa),
-          Inr{(O.lt.no(a, e, past), ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (next.words(x, y, e, fx), h)))})))})))})
+# the first version of the block of the shape at the word w
+def First.exp(+w: Nt.Wd) -> Maybe<&2, Nt.Wd>:
+  Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, w, Hd.any()), Some{Nt.Wd.num{2n}})
 
-# it is an array of the directory
-def scan.mark(s: Nt.State, +q: Nat, +x: Nat, +y: Nat, +e: Nat, +a: Nat, +i: Nat, +k: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(State.pages(s), Nt.Page.words())), +fx: {Nt.Nat.fits(1n+x) == True{} : Bool}, +hv: {Nt.Mem.get(Sp.State.mem(s), x) == Nt.Wd.arr{a, i, k} : Nt.Wd},
-  +fa: {Nt.Nat.fits(a) == True{} : Bool}, +low: Sp.Le(1n+a, e), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +hi: Sp.Le(1n+Nat.add(Group(a), e), Nat.mul(pg, Nt.Page.words())),
-  h: {Scan.run(q, 1n+x, y, e, At(s, ws, pg, Nat.add(Group(a), e), Nt.Wd.num{1n}), fs) == o : Nt.Res}) -> {Scan.run(1n+q, x, y, e, s, fs) == o : Nt.Res}:
-  match s:
-    case Nt.State{+m, +gs, +pages, +max, +oks}:
+def first.exp(+t: A.Sh, +b: Nat, +h: {Nt.Nat.fits(2n+b) == True{} : Bool}) -> {First.exp(A.Sh.wd(t, b)) == Some{Nt.Wd.adr{2n+b}} : Maybe<&2, Nt.Wd>}:
+  Ao.op.at(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, A.Sh.wd(t, b), Hd.any()), Some{Nt.Wd.num{2n}}, Nt.Wd.adr{b}, Nt.Wd.num{2n}, Some{Nt.Wd.adr{2n+b}}, Ag.sh.adr(t, b, Ak.fits.less(b, 2n+b, L.le.up(2n, b), h)), {==}, Ao.plus(b, 2n, 2n+b, {==}, h))
+
+def mark.exp(+t: A.Sh, +b: Nat, +e: Nat, +h: {Nt.Nat.fits(b) == True{} : Bool}, +fz: {Nt.Nat.fits(Nat.add(Group(b), e)) == True{} : Bool}) -> {Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{e}}, Group.exp(Nt.Op.run(Nt.Op.adr{}, A.Sh.wd(t, b), Hd.any()))) == Some{Nt.Wd.adr{Nat.add(Group(b), e)}} : Maybe<&2, Nt.Wd>}:
+  %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.run(Nt.Op.adr{}, A.Sh.wd(t, b), Hd.any()), Some{Nt.Wd.adr{b}}, Ag.sh.adr(t, b, h)) : {Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{e}}, Group.exp(_)) == Some{Nt.Wd.adr{Nat.add(Group(b), e)}} : Maybe<&2, Nt.Wd>}
+  Ao.op.at(Nt.Op.plus{}, Some{Nt.Wd.adr{e}}, Group.exp(Some{Nt.Wd.adr{b}}), Nt.Wd.adr{e}, Nt.Wd.num{Group(b)}, Some{Nt.Wd.adr{Nat.add(Group(b), e)}}, {==}, group.exp(b, h), Ao.plus(e, Group(b), Nat.add(Group(b), e), {==}, fz))
+
+# the state after a word that is an array
+def Turned(+s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +x: Nat, +b: Nat, +i: Nat, +k: Nat, +e: Nat) -> Nt.State:
+  At(Ah.Write(s, x, Nt.Wd.arr{2n+b, i, k}), ws, pg, Nat.add(Group(b), e), Nt.Wd.num{1n})
+
+def scan.mark(s: Nt.State, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +a: Nat, +i: Nat, +k: Nat, +t: A.Sh, +b: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +lt: Sp.Le(3n+q, y), +hy: Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())), +fx: {Nt.Nat.fits(3n+q) == True{} : Bool},
+  +hv: {Nt.Mem.get(Sp.State.mem(s), 2n+q) == Nt.Wd.arr{a, i, k} : Nt.Wd}, +ft: {Nt.Flat.fits(i, k) == True{} : Bool}, +named: Named(ws, e, a, t, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +hi: Sp.Le(1n+Nat.add(Group(b), e), Nat.mul(pg, Nt.Page.words())),
+  h: {Scan.run(j, 3n+q, y, e, Turned(s, ws, pg, 2n+q, b, i, k, e), fs) == o : Nt.Res}) -> {Scan.run(1n+j, 2n+q, y, e, s, fs) == o : Nt.Res}:
+  match s named:
+    case Nt.State{+m, +gs, +pages, +max, +oks} Tuple{at, Tuple{+la, +lb}}:
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +x = {2n+q : Nat}
       +v = {Nt.Wd.arr{a, i, k} : Nt.Wd}
+      +w = {Nt.Wd.arr{2n+b, i, k} : Nt.Wd}
       +f = {Nt.Wd.flat{ws, pg} : Nt.Wd}
       +one = {Nt.Wd.num{1n} : Nt.Wd}
-      +z = Nat.add(Group(a), e)
-      +end = Nat.mul(pages, Nt.Page.words())
+      +z = Nat.add(Group(b), e)
       +top = Nat.mul(pg, Nt.Page.words())
-      +fz = {Ft.below(z, top, c, K.le.trans(z, 1n+z, top, L.le.up(1n, z), hi)) : {Nt.Nat.fits(z) == True{} : Bool}}
-      +ld = {Equal.trans(Maybe<&2, Nt.Wd>, Nt.Mem.load(m, pages, Nt.Wd.adr{x}, 0n), Some{Nt.Mem.get(m, x)}, Some{v}, O.load(m, pages, end, x, 0n, {==}, K.le.trans(1n+x, y, end, lt, hy)), O.some(Nt.Wd, Nt.Mem.get(m, x), v, hv)) : {Nt.Mem.load(m, pages, Nt.Wd.adr{x}, 0n) == Some{v} : Maybe<&2, Nt.Wd>}}
-      +g = Group.exp(Some{Nt.Wd.adr{a}})
-      +at = {Ao.op.at(Nt.Op.plus{}, Some{Nt.Wd.adr{e}}, g, Nt.Wd.adr{e}, Nt.Wd.num{Group(a)}, Some{Nt.Wd.adr{z}}, {==}, group.exp(a, fa), Ao.plus(e, Group(a), z, {==}, fz)) : {Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{e}}, g) == Some{Nt.Wd.adr{z}} : Maybe<&2, Nt.Wd>}}
-      D.fun.run(Rt.Fun.tidy.scan(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
-        Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (ld, Inl{({==}, (Nt.Wd.adr{a}, (O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa),
-          Inl{(O.lt.yes(a, e, low), (one, (At(s0, ws, pg, z, one), ({==}, (Ao.store(s0, f, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{e}}, g), z, one, hf, at, hi),
-            ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (next.words(x, y, e, fx), h)))))))})))})))})
+      +fz = {Ft.below(z, top, c, L.lin([Group(b), e, top], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (hi, Unit{}), {==})) : {Nt.Nat.fits(z) == True{} : Bool}}
+      +fb = {Ft.below(2n+b, top, c, L.lin([Group(b), e, top, b], L.P{L.C{2n}, L.V{3n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{3n}, L.V{3n}}, L.V{1n}}], (hi, (lb, Unit{})), {==})) : {Nt.Nat.fits(2n+b) == True{} : Bool}}
+      +fa = {Ft.below(a, top, c, L.lin([Group(b), e, top, a], L.V{3n}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{1n}}], (hi, (la, Unit{})), {==})) : {Nt.Nat.fits(a) == True{} : Bool}}
+      +s1 = Ah.Write(s0, x, w)
+      D.fun.run(Rt.Fun.tidy.scan(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
+        Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (Ah.load(m, pages, x, v, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), hv), Inl{({==}, (A.Sh.wd(t, b),
+          (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), a, A.Sh.wd(t, b), hf, O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa), L.lin([Group(b), e, top, a], L.P{L.C{1n}, L.V{3n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{1n}}], (hi, (la, Unit{})), {==}), at),
+          (x, (w, (s1, ({==}, (Ao.op.at(Nt.Op.move{}, Some{v}, First.exp(A.Sh.wd(t, b)), v, Nt.Wd.adr{2n+b}, Some{w}, {==}, first.exp(t, b, fb), O.fit.yes(w, Nt.Nat.fits8(2n+b) && Nt.Flat.fits(i, k), K.and.i(Nt.Nat.fits8(2n+b), Nt.Flat.fits(i, k), Ft.eight(2n+b, top, c, L.lin([Group(b), e, top, b], L.P{L.C{3n}, L.V{3n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{3n}, L.V{3n}}, L.V{1n}}], (hi, (lb, Unit{})), {==})), ft))), (Ah.store(s0, x, w, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), K.le.of_zero(q)),
+            (one, (Turned(s0, ws, pg, x, b, i, k, e), ({==}, (Ao.store(s1, f, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{e}}, Group.exp(Nt.Op.run(Nt.Op.adr{}, A.Sh.wd(t, b), Hd.any()))), z, one, Equal.trans(Nt.Wd, Nt.State.flat(s1), Nt.State.flat(s0), f, Ah.write.flat(s0, q, w), hf), mark.exp(t, b, e, Ak.fits.less(b, 2n+b, L.le.up(2n, b), fb), fz), hi),
+              ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (next.words(x, y, e, fx), h)))))))))))))))})))})
 
-def at.words(+k: Nat, s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +z: Nat, +w: Nt.Wd, +x: Nat, +two: Sp.Le(2n, x)) -> {Hp.Mem.words(k, Sp.State.mem(At(s, ws, pg, z, w)), x) == Hp.Mem.words(k, Sp.State.mem(s), x) : List<&2, Nt.Wd>}:
-  match s:
-    case Nt.State{+m, _, _, _, _}:
-      M.words.high(k, m, 1n, Nt.Wd.flat{Nt.Flat.sets(ws, z, w), pg}, x, two)
+# a mark is after the versions
+def named.set(+ws: List<&2, Nt.Wd>, +e: Nat, +a: Nat, +t: A.Sh, +b: Nat, +z: Nat, +w: Nt.Wd, +le: Sp.Le(e, z), h: Named(ws, e, a, t, b)) -> Named(Nt.Flat.sets(ws, z, w), e, a, t, b):
+  (at, (+la, lb)) = h
+  (Equal.trans(Nt.Wd, A.At(Nt.Flat.sets(ws, z, w), a), A.At(ws, a), A.Sh.wd(t, b), Am.sets.other(ws, z, a, w, M.ne.gt(z, a, K.le.trans(1n+a, e, z, la, le))), at), (la, lb))
 
-def at.pages(s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +z: Nat, +w: Nt.Wd) -> {State.pages(s) == State.pages(At(s, ws, pg, z, w)) : Nat}:
-  match s:
-    case Nt.State{_, _, _, _, _}:
-      {==}
+def word.set(+v: Nt.Wd, +ws: List<&2, Nt.Wd>, +e: Nat, +z: Nat, +w: Nt.Wd, +le: Sp.Le(e, z), h: Word.ok(v, ws, e)) -> Word.ok(v, Nt.Flat.sets(ws, z, w), e):
+  match h:
+    case Inl{+no}:
+      Inl{no}
+    case Inr{Tuple{+a, Tuple{+i, Tuple{+k, Tuple{+t, Tuple{+b, Tuple{+ev, Tuple{ft, na}}}}}}}}:
+      Inr{(a, (i, (k, (t, (b, (ev, (ft, named.set(ws, e, a, t, b, z, w, le, na))))))))}
+
+def words.set(vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +e: Nat, +z: Nat, +w: Nt.Wd, +le: Sp.Le(e, z), h: Words.ok(vs, ws, e)) -> Words.ok(vs, Nt.Flat.sets(ws, z, w), e):
+  match vs h:
+    case Nil{} _:
+      Unit{}
+    case Con{+v, +rest} Tuple{o, more}:
+      (word.set(v, ws, e, z, w, le, o), words.set(rest, ws, e, z, w, le, more))
+
+def named.puts(ps: List<&2, Am.Put>, +n: Nat, +ws: List<&2, Nt.Wd>, +e: Nat, +a: Nat, +t: A.Sh, +b: Nat, o: Ones(ps, e, n), h: Named(ws, e, a, t, b)) -> Named(Am.Puts(ps, ws), e, a, t, b):
+  match ps o:
+    case Nil{} _:
+      h
+    case Con{Am.Put{+y, +w}, +rest} Tuple{Tuple{_, Tuple{l, _}}, more}:
+      named.puts(rest, n, Nt.Flat.sets(ws, y, w), e, a, t, b, more, named.set(ws, e, a, t, b, y, w, l, h))
 
 # what a scan needs of the words vs from x to y
-def Scans(+vs: List<&2, Nt.Wd>, +x: Nat, +y: Nat, +s: Nt.State, +pages: Nat) -> Data:
-  Sp.And({Hp.Mem.words(M.len(vs), Sp.State.mem(s), x) == vs : List<&2, Nt.Wd>}, Sp.And(Words.ok(vs), Sp.And({Nat.add(M.len(vs), x) == y : Nat}, Sp.And(Sp.Le(2n, x), {State.pages(s) == pages : Nat}))))
+def Scans(+vs: List<&2, Nt.Wd>, +x: Nat, +y: Nat, +e: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +pages: Nat) -> Data:
+  Sp.And({Hp.Mem.words(M.len(vs), Sp.State.mem(s), x) == vs : List<&2, Nt.Wd>}, Sp.And(Words.ok(vs, ws, e), Sp.And({Nat.add(M.len(vs), x) == y : Nat}, {Ah.State.pages(s) == pages : Nat})))
 
 def head(ws: List<&2, Nt.Wd>) -> Nt.Wd:
   match ws:
@@ -360,105 +372,130 @@ def tail(ws: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
     case Nil{}:
       Nil{}
 
-def scans.word(-v: Nt.Wd, -rest: List<&2, Nt.Wd>, +x: Nat, -y: Nat, +s: Nt.State, -pages: Nat, h: Scans(Con{v, rest}, x, y, s, pages)) -> {Nt.Mem.get(Sp.State.mem(s), x) == v : Nt.Wd}:
+def scans.word(-v: Nt.Wd, -rest: List<&2, Nt.Wd>, +x: Nat, -y: Nat, -e: Nat, -ws: List<&2, Nt.Wd>, +s: Nt.State, -pages: Nat, h: Scans(Con{v, rest}, x, y, e, ws, s, pages)) -> {Nt.Mem.get(Sp.State.mem(s), x) == v : Nt.Wd}:
   (same, _) = h
   Equal.cong(List<&2, Nt.Wd>, Nt.Wd, l => head(l), Hp.Mem.words(1n+M.len(rest), Sp.State.mem(s), x), Con{v, rest}, same)
 
-def scans.next(+v: Nt.Wd, +rest: List<&2, Nt.Wd>, +x: Nat, +y: Nat, +s: Nt.State, +pages: Nat, h: Scans(Con{v, rest}, x, y, s, pages)) -> Scans(rest, 1n+x, y, s, pages):
-  (same, ((_, ok), (e, (+two, p)))) = h
+def scans.next(+v: Nt.Wd, +rest: List<&2, Nt.Wd>, +x: Nat, +y: Nat, +e: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +pages: Nat, h: Scans(Con{v, rest}, x, y, e, ws, s, pages)) -> Scans(rest, 1n+x, y, e, ws, s, pages):
+  (same, ((_, ok), (ey, p))) = h
   +n = M.len(rest)
-  (Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, l => tail(l), Hp.Mem.words(1n+n, Sp.State.mem(s), x), Con{v, rest}, same), (ok, (Equal.trans(Nat, Nat.add(n, 1n+x), 1n+Nat.add(n, x), y, L.ring([n, x], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}, {==}), e),
-    (K.le.trans(2n, x, 1n+x, two, L.le.up(1n, x)), p))))
+  (Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, l => tail(l), Hp.Mem.words(1n+n, Sp.State.mem(s), x), Con{v, rest}, same), (ok, (Equal.trans(Nat, Nat.add(n, 1n+x), 1n+Nat.add(n, x), y, L.ring([n, x], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}, {==}), ey), p)))
 
-def scans.at(+vs: List<&2, Nt.Wd>, +x: Nat, +y: Nat, +s: Nt.State, +pages: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +z: Nat, +w: Nt.Wd, h: Scans(vs, x, y, s, pages)) -> Scans(vs, x, y, At(s, ws, pg, z, w), pages):
-  (same, (ok, (e, (+two, p)))) = h
-  +n = M.len(vs)
-  (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n, Sp.State.mem(At(s, ws, pg, z, w)), x), Hp.Mem.words(n, Sp.State.mem(s), x), vs, at.words(n, s, ws, pg, z, w, x, two), same), (ok, (e, (two,
-    Equal.trans(Nat, State.pages(At(s, ws, pg, z, w)), State.pages(s), pages, Equal.sym(Nat, State.pages(s), State.pages(At(s, ws, pg, z, w)), at.pages(s, ws, pg, z, w)), p)))))
+def turned.words(+n: Nat, s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +q: Nat, +b: Nat, +i: Nat, +k: Nat, +e: Nat) -> {Hp.Mem.words(n, Sp.State.mem(Turned(s, ws, pg, 2n+q, b, i, k, e)), 3n+q) == Hp.Mem.words(n, Sp.State.mem(s), 3n+q) : List<&2, Nt.Wd>}:
+  +w = {Nt.Wd.arr{2n+b, i, k} : Nt.Wd}
+  +s0 = {s : Nt.State}
+  +s1 = Ah.Write(s0, 2n+q, w)
+  Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n, Sp.State.mem(Turned(s0, ws, pg, 2n+q, b, i, k, e)), 3n+q), Hp.Mem.words(n, Sp.State.mem(s1), 3n+q), Hp.Mem.words(n, Sp.State.mem(s0), 3n+q),
+    Ah.with.words(n, s1, Nt.Wd.flat{Nt.Flat.sets(ws, Nat.add(Group(b), e), Nt.Wd.num{1n}), pg}, 1n+q), Ah.write.words(n, s0, 2n+q, w))
 
-def scans.lt(-v: Nt.Wd, +rest: List<&2, Nt.Wd>, +x: Nat, +y: Nat, -s: Nt.State, -pages: Nat, h: Scans(Con{v, rest}, x, y, s, pages)) -> Sp.Le(1n+x, y):
-  (_, (_, (+e, _))) = h
+def turned.shift(+s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +q: Nat, +b: Nat, +i: Nat, +k: Nat, +e: Nat) -> Ah.Shift(q, s, Turned(s, ws, pg, 2n+q, b, i, k, e)):
+  +w = {Nt.Wd.arr{2n+b, i, k} : Nt.Wd}
+  +s1 = Ah.Write(s, 2n+q, w)
+  +f = {Nt.Wd.flat{Nt.Flat.sets(ws, Nat.add(Group(b), e), Nt.Wd.num{1n}), pg} : Nt.Wd}
+  Ah.shift.trans(q, s, s1, Ao.With(s1, f), Ah.shift.write(q, s, 2n+q, w, K.le.refl(q)), Ah.shift.of(q, s1, Ao.With(s1, f), As.moves.with(s1, f)))
+
+def turned.word(+s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +q: Nat, +b: Nat, +i: Nat, +k: Nat, +e: Nat) -> {Nt.Mem.get(Sp.State.mem(Turned(s, ws, pg, 2n+q, b, i, k, e)), 2n+q) == Nt.Wd.arr{2n+b, i, k} : Nt.Wd}:
+  +w = {Nt.Wd.arr{2n+b, i, k} : Nt.Wd}
+  +s1 = Ah.Write(s, 2n+q, w)
+  +f = {Nt.Wd.flat{Nt.Flat.sets(ws, Nat.add(Group(b), e), Nt.Wd.num{1n}), pg} : Nt.Wd}
+  Equal.trans(Nt.Wd, Nt.Mem.get(Sp.State.mem(Ao.With(s1, f)), 2n+q), Nt.Mem.get(Sp.State.mem(s1), 2n+q), w, Ah.shift.word(q, s1, Ao.With(s1, f), Ah.shift.of(1n+q, s1, Ao.With(s1, f), As.moves.with(s1, f))), Ah.write.word(s, 2n+q, w))
+
+def scans.turned(+rest: List<&2, Nt.Wd>, +q: Nat, +y: Nat, +e: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +s: Nt.State, +pages: Nat, +b: Nat, +i: Nat, +k: Nat, h: Scans(rest, 3n+q, y, e, ws, s, pages)) ->
+  Scans(rest, 3n+q, y, e, Nt.Flat.sets(ws, Nat.add(Group(b), e), Nt.Wd.num{1n}), Turned(s, ws, pg, 2n+q, b, i, k, e), pages):
+  (same, (ok, (ey, p))) = h
   +n = M.len(rest)
-  L.lin([n, x, y], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (L.le.eq(1n+Nat.add(n, x), y, e), Unit{}), {==})
+  +t = Turned(s, ws, pg, 2n+q, b, i, k, e)
+  (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n, Sp.State.mem(t), 3n+q), Hp.Mem.words(n, Sp.State.mem(s), 3n+q), rest, turned.words(n, s, ws, pg, q, b, i, k, e), same),
+    (words.set(rest, ws, e, Nat.add(Group(b), e), Nt.Wd.num{1n}, L.le.up(Group(b), e), ok), (ey, Equal.trans(Nat, Ah.State.pages(t), Ah.State.pages(s), pages, Ah.shift.pages(q, s, t, turned.shift(s, ws, pg, q, b, i, k, e)), p))))
 
-def scans.pages(-vs: List<&2, Nt.Wd>, -x: Nat, +y: Nat, +s: Nt.State, +pages: Nat, h: Scans(vs, x, y, s, pages), le: Sp.Le(y, Nat.mul(pages, Nt.Page.words()))) -> Sp.Le(y, Nat.mul(State.pages(s), Nt.Page.words())):
-  (_, (_, (_, (_, p)))) = h
-  %Equal.sym(Nat, State.pages(s), pages, p) : Sp.Le(y, Nat.mul(_, Nt.Page.words()))
+def scans.lt(-v: Nt.Wd, +rest: List<&2, Nt.Wd>, +x: Nat, +y: Nat, -e: Nat, -ws: List<&2, Nt.Wd>, -s: Nt.State, -pages: Nat, h: Scans(Con{v, rest}, x, y, e, ws, s, pages)) -> Sp.Le(1n+x, y):
+  (_, (_, (+ey, _))) = h
+  +n = M.len(rest)
+  L.lin([n, x, y], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (L.le.eq(1n+Nat.add(n, x), y, ey), Unit{}), {==})
+
+def scans.pages(-vs: List<&2, Nt.Wd>, -x: Nat, +y: Nat, -e: Nat, -ws: List<&2, Nt.Wd>, +s: Nt.State, +pages: Nat, h: Scans(vs, x, y, e, ws, s, pages), le: Sp.Le(y, Nat.mul(pages, Nt.Page.words()))) -> Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())):
+  (_, (_, (_, p))) = h
+  %Equal.sym(Nat, Ah.State.pages(s), pages, p) : Sp.Le(y, Nat.mul(_, Nt.Page.words()))
   le
 
-# the word v needs no mark
-def scanned.same(+v: Nt.Wd, +rest: List<&2, Nt.Wd>, +e: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +s: Nt.State, +r: Nt.Res, +o: Nt.Res, up: @+t: Nt.State -> {r == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res} -> {o == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res},
-  noted: @+xs: List<&2, Nt.Wd> -> Word.noted(v, xs, e), h: Scanned(rest, e, n, ws, pg, s, r)) -> Scanned(Con{v, rest}, e, n, ws, pg, s, o):
-  (+ps, (+t, ((er, more), (ones, nd)))) = h
-  (ps, (t, ((up(t, er), more), (ones, (noted(Am.Puts(ps, ws)), nd)))))
+# the words of the two parts
+def words.con(+n: Nat, +m: List<&2, Nt.Wd>, +x: Nat, +w: Nt.Wd, +ns: List<&2, Nt.Wd>, e: {Nt.Mem.get(m, x) == w : Nt.Wd}, g: {Hp.Mem.words(n, m, 1n+x) == ns : List<&2, Nt.Wd>}) -> {Hp.Mem.words(1n+n, m, x) == Con{w, ns} : List<&2, Nt.Wd>}:
+  M.words.eq(Nt.Mem.get(m, x), w, Hp.Mem.words(n, m, 1n+x), ns, e, g)
 
-def scanned.mark(+a: Nat, +i: Nat, +k: Nat, +rest: List<&2, Nt.Wd>, +e: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +s: Nt.State, +r: Nt.Res, +o: Nt.Res, +z: Nat, +ez: {z == Nat.add(Group(a), e) : Nat}, +lo: Sp.Le(e, z), +hi: Sp.Le(1n+z, Nat.add(n, e)),
-  up: @+t: Nt.State -> {r == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res} -> {o == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}, h: Scanned(rest, e, n, Nt.Flat.sets(ws, z, Nt.Wd.num{1n}), pg, At(s, ws, pg, z, Nt.Wd.num{1n}), r)) -> Scanned(Con{Nt.Wd.arr{a, i, k}, rest}, e, n, ws, pg, s, o):
-  (+ps, (+t, ((+er, more), (+ones, nd)))) = h
-  +w = {Nt.Wd.num{1n} : Nt.Wd}
-  +qs = {Con{Am.Put{z, w}, ps} : List<&2, Am.Put>}
-  +m = {ones.keep(ps, Nt.Flat.sets(ws, z, w), e, Nat.add(n, e), z, ones, Am.sets.same(ws, z, w)) : A.Is(Am.Puts(qs, ws), z, w)}
-  (qs, (t, (ran.put(s, ws, pg, z, w, r, o, t, ps, up(t, er), (er, more)), ((({==}, (lo, hi)), ones), (Inr{(a, (i, (k, ({==}, Inr{(%ez : A.Is(Am.Puts(qs, ws), _, w); m)}))))}, nd)))))
+# the word v needs no mark
+def scanned.same(+v: Nt.Wd, +rest: List<&2, Nt.Wd>, +q: Nat, +e: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +s: Nt.State, +r: Nt.Res, +o: Nt.Res, up: @+t: Nt.State -> {r == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res} -> {o == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res},
+  no: No.arr(v), hv: {Nt.Mem.get(Sp.State.mem(s), 2n+q) == v : Nt.Wd}, h: Scanned(rest, 1n+q, e, n, ws, pg, s, r)) -> Scanned(Con{v, rest}, q, e, n, ws, pg, s, o):
+  (+ps, (+t, (+ns, (er, (+sh, (fl, (ones, (wd, nd)))))))) = h
+  (ps, (t, (Con{v, ns}, (up(t, er), (Ah.shift.drop(1n, q, s, t, sh), (fl, (ones, (words.con(M.len(rest), Sp.State.mem(t), 2n+q, v, ns, Equal.trans(Nt.Wd, Nt.Mem.get(Sp.State.mem(t), 2n+q), Nt.Mem.get(Sp.State.mem(s), 2n+q), v, Ah.shift.word(q, s, t, sh), hv), wd), (Inl{(no, {==})}, nd)))))))))
+
+def scanned.mark(+a: Nat, +i: Nat, +k: Nat, +t: A.Sh, +b: Nat, +rest: List<&2, Nt.Wd>, +q: Nat, +e: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +s: Nt.State, +r: Nt.Res, +o: Nt.Res, +hi: Sp.Le(1n+Nat.add(Group(b), e), Nat.add(n, e)), +named: Named(ws, e, a, t, b),
+  up: @+u: Nt.State -> {r == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res} -> {o == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res}, h: Scanned(rest, 1n+q, e, n, Nt.Flat.sets(ws, Nat.add(Group(b), e), Nt.Wd.num{1n}), pg, Turned(s, ws, pg, 2n+q, b, i, k, e), r)) -> Scanned(Con{Nt.Wd.arr{a, i, k}, rest}, q, e, n, ws, pg, s, o):
+  (+ps, (+u, (+ns, (er, (+sh, (fl, (+ones, (wd, nd)))))))) = h
+  +one = {Nt.Wd.num{1n} : Nt.Wd}
+  +z = Nat.add(Group(b), e)
+  +w = {Nt.Wd.arr{2n+b, i, k} : Nt.Wd}
+  +s1 = Turned(s, ws, pg, 2n+q, b, i, k, e)
+  +lz = {L.le.up(Group(b), e) : Sp.Le(e, z)}
+  +ws1 = Nt.Flat.sets(ws, z, one)
+  +qs = {Con{Am.Put{z, one}, ps} : List<&2, Am.Put>}
+  +nd0 = {Inr{(a, (i, (k, (t, (b, ({==}, ({==}, (named.puts(ps, Nat.add(n, e), ws1, e, a, t, b, ones, named.set(ws, e, a, t, b, z, one, lz, named)), ones.keep(ps, ws1, e, Nat.add(n, e), z, ones, Am.sets.same(ws, z, one))))))))))} : Word.noted(Nt.Wd.arr{a, i, k}, w, Am.Puts(qs, ws), e)}
+  (qs, (u, (Con{w, ns}, (up(u, er), (Ah.shift.trans(q, s, s1, u, turned.shift(s, ws, pg, q, b, i, k, e), Ah.shift.drop(1n, q, s1, u, sh)), (fl, ((({==}, (lz, hi)), ones),
+    (words.con(M.len(rest), Sp.State.mem(u), 2n+q, w, ns, Equal.trans(Nt.Wd, Nt.Mem.get(Sp.State.mem(u), 2n+q), Nt.Mem.get(Sp.State.mem(s1), 2n+q), w, Ah.shift.word(q, s1, u, sh), turned.word(s, ws, pg, q, b, i, k, e)), wd), (nd0, nd)))))))))
 
 # the scan of the words vs, in a state with other marks
-def Scan.less(+vs: List<&2, Nt.Wd>, +q: Nat, +x: Nat, +y: Nat, +e: Nat, +n: Nat, +pg: Nat, +pages: Nat, +fs: List<&2, Nt.Fun>) -> Type:
-  @+s: Nt.State -> @+ws: List<&2, Nt.Wd> -> {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd} -> Scans(vs, x, y, s, pages) -> Scanned(vs, e, n, ws, pg, s, Scan.run(q, x, y, e, s, fs))
+def Scan.less(+vs: List<&2, Nt.Wd>, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +n: Nat, +pg: Nat, +pages: Nat, +fs: List<&2, Nt.Fun>) -> Type:
+  @+s: Nt.State -> @+ws: List<&2, Nt.Wd> -> {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd} -> Scans(vs, 2n+q, y, e, ws, s, pages) -> Scanned(vs, q, e, n, ws, pg, s, Scan.run(j, 2n+q, y, e, s, fs))
 
-def scan.arr(+a: Nat, +i: Nat, +k: Nat, +rest: List<&2, Nt.Wd>, +q: Nat, +x: Nat, +y: Nat, +e: Nat, +n: Nat, +pg: Nat, +pages: Nat, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +cy: Ft.Cap(Sp.Pages.most(), Nat.mul(pages, Nt.Page.words())),
-  +hy: Sp.Le(y, Nat.mul(pages, Nt.Page.words())), +hn: Sp.Le(1n+Group(e), n), +hi: Sp.Le(Nat.add(n, e), Nat.mul(pg, Nt.Page.words())), ih: Scan.less(rest, q, 1n+x, y, e, n, pg, pages, fs),
-  +s: Nt.State, +ws: List<&2, Nt.Wd>, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +h: Scans(Con{Nt.Wd.arr{a, i, k}, rest}, x, y, s, pages), +fa: {Nt.Nat.fits(a) == True{} : Bool}, o: Sp.Alt(Sp.Le(e, a), Sp.Le(1n+a, e))) ->
-  Scanned(Con{Nt.Wd.arr{a, i, k}, rest}, e, n, ws, pg, s, Scan.run(1n+q, x, y, e, s, fs)):
-  match o:
-    case Inl{+past}:
-      +v = {Nt.Wd.arr{a, i, k} : Nt.Wd}
-      +lt = scans.lt(v, rest, x, y, s, pages, h)
-      +fx = {Ft.below(1n+x, Nat.mul(pages, Nt.Page.words()), cy, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy)) : {Nt.Nat.fits(1n+x) == True{} : Bool}}
-      +hv = scans.word(v, rest, x, y, s, pages, h)
-      +py = scans.pages(Con{v, rest}, x, y, s, pages, h, hy)
-      scanned.same(v, rest, e, n, ws, pg, s, Scan.run(q, 1n+x, y, e, s, fs), Scan.run(1n+q, x, y, e, s, fs), +t => r => scan.past(s, q, x, y, e, a, i, k, Nt.Res.ret{Nt.Wd.num{0n}, t}, fs, found, lt, py, fx, hv, fa, past, r),
-        +xs => Inr{(a, (i, (k, ({==}, Inl{past}))))}, ih(s, ws, hf, scans.next(v, rest, x, y, s, pages, h)))
-    case Inr{+low}:
-      +v = {Nt.Wd.arr{a, i, k} : Nt.Wd}
-      +lt = scans.lt(v, rest, x, y, s, pages, h)
-      +fx = {Ft.below(1n+x, Nat.mul(pages, Nt.Page.words()), cy, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy)) : {Nt.Nat.fits(1n+x) == True{} : Bool}}
-      +hv = scans.word(v, rest, x, y, s, pages, h)
-      +py = scans.pages(Con{v, rest}, x, y, s, pages, h, hy)
-      +w = {Nt.Wd.num{1n} : Nt.Wd}
-      +z = Nat.add(Group(a), e)
-      +zn = {L.lin([Group(a), Group(e), n, e], L.P{L.C{1n}, L.P{L.V{0n}, L.V{3n}}}, L.P{L.V{2n}, L.V{3n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}], (group.up(a, e, K.le.trans(a, 1n+a, e, L.le.up(1n, a), low)), (hn, Unit{})), {==}) : Sp.Le(1n+z, Nat.add(n, e))}
-      +ws1 = Nt.Flat.sets(ws, z, w)
-      scanned.mark(a, i, k, rest, e, n, ws, pg, s, Scan.run(q, 1n+x, y, e, At(s, ws, pg, z, w), fs), Scan.run(1n+q, x, y, e, s, fs), z, {==}, L.le.up(Group(a), e), zn,
-        +t => r => scan.mark(s, q, x, y, e, a, i, k, ws, pg, Nt.Res.ret{Nt.Wd.num{0n}, t}, fs, found, lt, py, fx, hv, fa, low, hf, c, K.le.trans(1n+z, Nat.add(n, e), Nat.mul(pg, Nt.Page.words()), zn, hi), r),
-        ih(At(s, ws, pg, z, w), ws1, Ao.flat.with(s, Nt.Wd.flat{ws1, pg}), scans.at(rest, 1n+x, y, s, pages, ws, pg, z, w, scans.next(v, rest, x, y, s, pages, h))))
+def scan.arr(+a: Nat, +i: Nat, +k: Nat, +t: A.Sh, +b: Nat, +rest: List<&2, Nt.Wd>, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +n: Nat, +pg: Nat, +pages: Nat, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +cy: Ft.Cap(Sp.Pages.most(), Nat.mul(pages, Nt.Page.words())),
+  +hy: Sp.Le(y, Nat.mul(pages, Nt.Page.words())), +hn: Sp.Le(1n+Group(e), n), +hi: Sp.Le(Nat.add(n, e), Nat.mul(pg, Nt.Page.words())), ih: Scan.less(rest, j, 1n+q, y, e, n, pg, pages, fs),
+  +s: Nt.State, +ws: List<&2, Nt.Wd>, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +h: Scans(Con{Nt.Wd.arr{a, i, k}, rest}, 2n+q, y, e, ws, s, pages), +ft: {Nt.Flat.fits(i, k) == True{} : Bool}, +named: Named(ws, e, a, t, b), +lb: Sp.Le(3n+b, e)) ->
+  Scanned(Con{Nt.Wd.arr{a, i, k}, rest}, q, e, n, ws, pg, s, Scan.run(1n+j, 2n+q, y, e, s, fs)):
+  +v = {Nt.Wd.arr{a, i, k} : Nt.Wd}
+  +lt = scans.lt(v, rest, 2n+q, y, e, ws, s, pages, h)
+  +fx = {Ft.below(3n+q, Nat.mul(pages, Nt.Page.words()), cy, K.le.trans(3n+q, y, Nat.mul(pages, Nt.Page.words()), lt, hy)) : {Nt.Nat.fits(3n+q) == True{} : Bool}}
+  +one = {Nt.Wd.num{1n} : Nt.Wd}
+  +z = Nat.add(Group(b), e)
+  +zn = {L.lin([Group(b), Group(e), n, e], L.P{L.C{1n}, L.P{L.V{0n}, L.V{3n}}}, L.P{L.V{2n}, L.V{3n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}], (group.up(b, e, K.le.trans(b, 3n+b, e, L.le.up(3n, b), lb)), (hn, Unit{})), {==}) : Sp.Le(1n+z, Nat.add(n, e))}
+  +ws1 = Nt.Flat.sets(ws, z, one)
+  +s1 = Turned(s, ws, pg, 2n+q, b, i, k, e)
+  scanned.mark(a, i, k, t, b, rest, q, e, n, ws, pg, s, Scan.run(j, 3n+q, y, e, s1, fs), Scan.run(1n+j, 2n+q, y, e, s, fs), zn, named,
+    +u => r => scan.mark(s, j, q, y, e, a, i, k, t, b, ws, pg, Nt.Res.ret{Nt.Wd.num{0n}, u}, fs, found, lt, scans.pages(Con{v, rest}, 2n+q, y, e, ws, s, pages, h, hy), fx, scans.word(v, rest, 2n+q, y, e, ws, s, pages, h), ft, named, hf, c, K.le.trans(1n+z, Nat.add(n, e), Nat.mul(pg, Nt.Page.words()), zn, hi), r),
+    ih(s1, ws1, Ao.flat.with(Ah.Write(s, 2n+q, Nt.Wd.arr{2n+b, i, k}), Nt.Wd.flat{ws1, pg}), scans.turned(rest, q, y, e, ws, pg, s, pages, b, i, k, scans.next(v, rest, 2n+q, y, e, ws, s, pages, h))))
 
-def scan.word(+v: Nt.Wd, +rest: List<&2, Nt.Wd>, +q: Nat, +x: Nat, +y: Nat, +e: Nat, +n: Nat, +pg: Nat, +pages: Nat, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +cy: Ft.Cap(Sp.Pages.most(), Nat.mul(pages, Nt.Page.words())),
-  +hy: Sp.Le(y, Nat.mul(pages, Nt.Page.words())), +hn: Sp.Le(1n+Group(e), n), +hi: Sp.Le(Nat.add(n, e), Nat.mul(pg, Nt.Page.words())), ih: Scan.less(rest, q, 1n+x, y, e, n, pg, pages, fs),
-  +s: Nt.State, +ws: List<&2, Nt.Wd>, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +h: Scans(Con{v, rest}, x, y, s, pages), o: Word.ok(v)) -> Scanned(Con{v, rest}, e, n, ws, pg, s, Scan.run(1n+q, x, y, e, s, fs)):
+def named.low(-ws: List<&2, Nt.Wd>, -e: Nat, -a: Nat, -t: A.Sh, -b: Nat, h: Named(ws, e, a, t, b)) -> Sp.Le(3n+b, e):
+  (_, (_, l)) = h
+  l
+
+def scan.word(+v: Nt.Wd, +rest: List<&2, Nt.Wd>, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +n: Nat, +pg: Nat, +pages: Nat, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +cy: Ft.Cap(Sp.Pages.most(), Nat.mul(pages, Nt.Page.words())),
+  +hy: Sp.Le(y, Nat.mul(pages, Nt.Page.words())), +hn: Sp.Le(1n+Group(e), n), +hi: Sp.Le(Nat.add(n, e), Nat.mul(pg, Nt.Page.words())), ih: Scan.less(rest, j, 1n+q, y, e, n, pg, pages, fs),
+  +s: Nt.State, +ws: List<&2, Nt.Wd>, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +h: Scans(Con{v, rest}, 2n+q, y, e, ws, s, pages), o: Word.ok(v, ws, e)) -> Scanned(Con{v, rest}, q, e, n, ws, pg, s, Scan.run(1n+j, 2n+q, y, e, s, fs)):
   match o:
     case Inl{+no}:
-      +lt = scans.lt(v, rest, x, y, s, pages, h)
-      +fx = {Ft.below(1n+x, Nat.mul(pages, Nt.Page.words()), cy, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy)) : {Nt.Nat.fits(1n+x) == True{} : Bool}}
-      scanned.same(v, rest, e, n, ws, pg, s, Scan.run(q, 1n+x, y, e, s, fs), Scan.run(1n+q, x, y, e, s, fs),
-        +t => r => scan.skip(s, q, x, y, e, v, Nt.Res.ret{Nt.Wd.num{0n}, t}, fs, found, lt, scans.pages(Con{v, rest}, x, y, s, pages, h, hy), fx, scans.word(v, rest, x, y, s, pages, h), no, r),
-        +xs => Inl{no}, ih(s, ws, hf, scans.next(v, rest, x, y, s, pages, h)))
-    case Inr{Tuple{+a, Tuple{+i, Tuple{+k, Tuple{+ev, f}}}}}:
-      %Equal.sym(Nt.Wd, v, Nt.Wd.arr{a, i, k}, ev) : Scanned(Con{_, rest}, e, n, ws, pg, s, Scan.run(1n+q, x, y, e, s, fs))
-      scan.arr(a, i, k, rest, q, x, y, e, n, pg, pages, fs, found, c, cy, hy, hn, hi, ih, s, ws, hf, (%ev : Scans(Con{_, rest}, x, y, s, pages); h), fits.of8(a, f), M.le.or(e, a))
+      +lt = scans.lt(v, rest, 2n+q, y, e, ws, s, pages, h)
+      +fx = {Ft.below(3n+q, Nat.mul(pages, Nt.Page.words()), cy, K.le.trans(3n+q, y, Nat.mul(pages, Nt.Page.words()), lt, hy)) : {Nt.Nat.fits(3n+q) == True{} : Bool}}
+      +hv = scans.word(v, rest, 2n+q, y, e, ws, s, pages, h)
+      scanned.same(v, rest, q, e, n, ws, pg, s, Scan.run(j, 3n+q, y, e, s, fs), Scan.run(1n+j, 2n+q, y, e, s, fs),
+        +t => r => scan.skip(s, j, 2n+q, y, e, v, Nt.Res.ret{Nt.Wd.num{0n}, t}, fs, found, lt, scans.pages(Con{v, rest}, 2n+q, y, e, ws, s, pages, h, hy), fx, hv, no, r), no, hv, ih(s, ws, hf, scans.next(v, rest, 2n+q, y, e, ws, s, pages, h)))
+    case Inr{Tuple{+a, Tuple{+i, Tuple{+k, Tuple{+t, Tuple{+b, Tuple{+ev, Tuple{+ft, na0}}}}}}}}:
+      +na = {na0 : Named(ws, e, a, t, b)}
+      %Equal.sym(Nt.Wd, v, Nt.Wd.arr{a, i, k}, ev) : Scanned(Con{_, rest}, q, e, n, ws, pg, s, Scan.run(1n+j, 2n+q, y, e, s, fs))
+      scan.arr(a, i, k, t, b, rest, j, q, y, e, n, pg, pages, fs, found, c, cy, hy, hn, hi, ih, s, ws, hf, (%ev : Scans(Con{_, rest}, 2n+q, y, e, ws, s, pages); h), ft, na, named.low(ws, e, a, t, b, na))
 
-def scans.ok(-v: Nt.Wd, -rest: List<&2, Nt.Wd>, -x: Nat, -y: Nat, -s: Nt.State, -pages: Nat, h: Scans(Con{v, rest}, x, y, s, pages)) -> Word.ok(v):
+def scans.ok(-v: Nt.Wd, -rest: List<&2, Nt.Wd>, -x: Nat, -y: Nat, -e: Nat, -ws: List<&2, Nt.Wd>, -s: Nt.State, -pages: Nat, h: Scans(Con{v, rest}, x, y, e, ws, s, pages)) -> Word.ok(v, ws, e):
   (_, ((ok, _), _)) = h
   ok
 
-def scans.end(-x: Nat, -y: Nat, -s: Nt.State, -pages: Nat, h: Scans(Nil{}, x, y, s, pages)) -> {x == y : Nat}:
-  (_, (_, (e, _))) = h
-  e
+def scans.end(-x: Nat, -y: Nat, -e: Nat, -ws: List<&2, Nt.Wd>, -s: Nt.State, -pages: Nat, h: Scans(Nil{}, x, y, e, ws, s, pages)) -> {x == y : Nat}:
+  (_, (_, (ey, _))) = h
+  ey
 
-# LAW: Rt.tidy.scan marks each array that the words vs have, and changes no word but a mark
-def scan.run(vs: List<&2, Nt.Wd>, +j: Nat, +x: Nat, +y: Nat, +e: Nat, +n: Nat, +pg: Nat, +pages: Nat, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +cy: Ft.Cap(Sp.Pages.most(), Nat.mul(pages, Nt.Page.words())),
-  +hy: Sp.Le(y, Nat.mul(pages, Nt.Page.words())), +hn: Sp.Le(1n+Group(e), n), +hi: Sp.Le(Nat.add(n, e), Nat.mul(pg, Nt.Page.words())), +s: Nt.State, +ws: List<&2, Nt.Wd>, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +h: Scans(vs, x, y, s, pages)) ->
-  Scanned(vs, e, n, ws, pg, s, Scan.run(Nat.add(M.len(vs), 1n+j), x, y, e, s, fs)):
+# LAW: Rt.tidy.scan marks the block of each array that the words vs have, and gives the array the
+# first version of the block
+def scan.run(vs: List<&2, Nt.Wd>, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +n: Nat, +pg: Nat, +pages: Nat, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +cy: Ft.Cap(Sp.Pages.most(), Nat.mul(pages, Nt.Page.words())),
+  +hy: Sp.Le(y, Nat.mul(pages, Nt.Page.words())), +hn: Sp.Le(1n+Group(e), n), +hi: Sp.Le(Nat.add(n, e), Nat.mul(pg, Nt.Page.words())), +s: Nt.State, +ws: List<&2, Nt.Wd>, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +h: Scans(vs, 2n+q, y, e, ws, s, pages)) ->
+  Scanned(vs, q, e, n, ws, pg, s, Scan.run(Nat.add(M.len(vs), 1n+j), 2n+q, y, e, s, fs)):
   match vs:
     case Nil{}:
-      (Nil{}, (s, ((scan.end(s, j, x, y, e, fs, found, scans.end(x, y, s, pages, h)), (As.moves.refl(s), hf)), (Unit{}, Unit{}))))
+      (Nil{}, (s, (Nil{}, (scan.end(s, j, 2n+q, y, e, fs, found, scans.end(2n+q, y, e, ws, s, pages, h)), (Ah.shift.of(q, s, s, As.moves.refl(s)), (hf, (Unit{}, ({==}, Unit{}))))))))
     case Con{+v, +rest}:
-      scan.word(v, rest, Nat.add(M.len(rest), 1n+j), x, y, e, n, pg, pages, fs, found, c, cy, hy, hn, hi, +s1 => +ws1 => +hf1 => +h1 => scan.run(rest, j, 1n+x, y, e, n, pg, pages, fs, found, c, cy, hy, hn, hi, s1, ws1, hf1, h1), s, ws, hf, h, scans.ok(v, rest, x, y, s, pages, h))
+      scan.word(v, rest, Nat.add(M.len(rest), 1n+j), q, y, e, n, pg, pages, fs, found, c, cy, hy, hn, hi, +s1 => +ws1 => +hf1 => +h1 => scan.run(rest, j, 1n+q, y, e, n, pg, pages, fs, found, c, cy, hy, hn, hi, s1, ws1, hf1, h1), s, ws, hf, h, scans.ok(v, rest, 2n+q, y, e, ws, s, pages, h))

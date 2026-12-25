@@ -1,7 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ./array.bend as Ar
 import ./impl.bend as St
 
 # Store interning, empty store, and rollback past the mark
@@ -213,27 +212,27 @@ def Nat.to_var(n: Nat) -> Maybe<&2, U32>:
 # -----------
 
 def Finder.empty() -> St.Finder:
-  St.Finder{Ar.Arr.new(~U32, 5n, 0), 31, Ar.Arr.new(~U32, 4n, 0)}
+  St.Finder{Array.new(U32, 5n, 0), 31, Array.new(U32, 4n, 0)}
 
 # the valid empty store (initial capacity 16 rows / 32 buckets per finder, 0 books)
 def Store.empty() -> St.Store:
   St.Store{
-    Ar.Arr.new(~List<&2, Word(8n)>, 4n, Nil{}),
+    Array.new(List<&2, Word(8n)>, 4n, Nil{}),
     0,
     Finder.empty(),
-    Ar.Arr.new(~St.LabelRow, 4n, St.LabelRow{0, 0}),
+    Array.new(St.LabelRow, 4n, St.LabelRow{0, 0}),
     0,
     Finder.empty(),
-    Ar.Arr.new(~St.TermRow, 4n, St.TermRow{0, 0, 0, 0}),
+    Array.new(St.TermRow, 4n, St.TermRow{0, 0, 0, 0}),
     0,
     Finder.empty(),
-    Ar.Arr.new(~U32, 4n, 0),
-    Ar.Arr.new(~St.DefRow, 4n, St.DefRow{0, 0, 0, False{}}),
+    Array.new(U32, 4n, 0),
+    Array.new(St.DefRow, 4n, St.DefRow{0, 0, 0, False{}}),
     0,
     Finder.empty(),
-    Ar.Arr.new(~Maybe<&2, St.Book>, 4n, None{}),
+    Array.new(Maybe<&2, St.Book>, 4n, None{}),
     0,
-    Ar.Arr.new(~Maybe<&2, St.Answer>, 4n, None{}),
+    Array.new(Maybe<&2, St.Answer>, 4n, None{}),
     0,
     St.Mark{0, 0, 0, 0}
   }
@@ -242,26 +241,26 @@ def Store.empty() -> St.Store:
 # ---------------------------------------------------------------------
 
 type Table<-R: Data> is Type:
-  Table{rows: Ar.Arr<R>, count: U32, find: St.Finder}
+  Table{rows: Array<R>, count: U32, find: St.Finder}
 
 type FindState<-R: Data> is Type:
-  FindState{rows: Ar.Arr<R>, next: Ar.Arr<U32>, cur: U32, target: R, found: Maybe<&2, U32>}
+  FindState{rows: Array<R>, next: Array<U32>, cur: U32, target: R, found: Maybe<&2, U32>}
 
 type RehashState<-R: Data> is Type:
   RehashState{
-    rows: Ar.Arr<R>,
-    buckets: Ar.Arr<U32>,
+    rows: Array<R>,
+    buckets: Array<U32>,
     mask: U32,
-    next: Ar.Arr<U32>,
+    next: Array<U32>,
     id: U32
   }
 
 type DropState<-R: Data> is Type:
   DropState{
-    rows: Ar.Arr<R>,
-    buckets: Ar.Arr<U32>,
+    rows: Array<R>,
+    buckets: Array<U32>,
     mask: U32,
-    next: Ar.Arr<U32>,
+    next: Array<U32>,
     count: U32
   }
 
@@ -269,26 +268,26 @@ type TableOut<-R: Data> is Type:
   TableOut{table: Table<R>, id: Maybe<&2, U32>}
 
 # grow an array by doubling if count == cap (caller ensures cap < Arr.MAX)
-def Arr.ensure.if(~T: Data, full: Bool, a: Ar.Arr<T>, cap: U32, fill: T) -> Ar.Arr<T>:
+def Arr.ensure.if(~T: Data, full: Bool, a: Array<T>, cap: U32, fill: T) -> Array<T>:
   match full:
     case True{}:
-      Ar.Arr.grow(~T, a, U32.log2(cap), fill)
+      ANode{a, Array.new(T, U32.log2(cap), fill)}
     case False{}:
       a
 
-def Arr.ensure.sized(~T: Data, count: U32, fill: T, r: Ar.Arr<T> & U32) -> Ar.Arr<T>:
+def Arr.ensure.sized(~T: Data, count: U32, fill: T, r: Array<T> & U32) -> Array<T>:
   (a, +cap) = r
   Arr.ensure.if(~T, U32.is_eq(count, cap), a, cap, fill)
 
-def Arr.ensure(~T: Data, a: Ar.Arr<T>, count: U32, fill: T) -> Ar.Arr<T>:
-  Arr.ensure.sized(~T, count, fill, Ar.Arr.size(~T, a))
+def Arr.ensure(~T: Data, a: Array<T>, count: U32, fill: T) -> Array<T>:
+  Arr.ensure.sized(~T, count, fill, Array.size(T, a))
 
 # bucket chain walk (stopping on first equal row or 0)
 def Find.step.next(
   -R: Data,
-  rows: Ar.Arr<R>,
+  rows: Array<R>,
   target: R,
-  rn: Ar.Arr<U32> & U32
+  rn: Array<U32> & U32
 ) -> Either<&1, &1, FindState<R>, FindState<R>>:
   (next, nxt) = rn
   Inl{FindState{rows, next, nxt, target, None{}}}
@@ -296,8 +295,8 @@ def Find.step.next(
 def Find.step.cmp(
   -R: Data,
   same: Bool,
-  rows: Ar.Arr<R>,
-  next: Ar.Arr<U32>,
+  rows: Array<R>,
+  next: Array<U32>,
   +id: U32,
   target: R
 ) -> Either<&1, &1, FindState<R>, FindState<R>>:
@@ -305,15 +304,15 @@ def Find.step.cmp(
     case True{}:
       Inr{FindState{rows, next, 0, target, Some{id}}}
     case False{}:
-      Find.step.next(R, rows, target, Ar.Arr.get(~U32, next, id))
+      Find.step.next(R, rows, target, Array.get(U32, next, id))
 
 def Find.step.got(
   ~R: Data,
   ~eq: R -> R -> Bool,
-  next: Ar.Arr<U32>,
+  next: Array<U32>,
   id: U32,
   +target: R,
-  rr: Ar.Arr<R> & R
+  rr: Array<R> & R
 ) -> Either<&1, &1, FindState<R>, FindState<R>>:
   (rows, existing) = rr
   Find.step.cmp(R, eq(existing, target), rows, next, id, target)
@@ -322,8 +321,8 @@ def Find.step.zero(
   ~R: Data,
   ~eq: R -> R -> Bool,
   zero: Bool,
-  rows: Ar.Arr<R>,
-  next: Ar.Arr<U32>,
+  rows: Array<R>,
+  next: Array<U32>,
   cur: U32,
   target: R
 ) -> Either<&1, &1, FindState<R>, FindState<R>>:
@@ -332,7 +331,7 @@ def Find.step.zero(
       Inr{FindState{rows, next, 0, target, None{}}}
     case False{}:
       +id = U32.sub(cur, 1)
-      Find.step.got(~R, ~eq, next, id, target, Ar.Arr.get(~R, rows, id))
+      Find.step.got(~R, ~eq, next, id, target, Array.get(R, rows, id))
 
 def Find.step(~R: Data, ~eq: R -> R -> Bool, s: FindState<R>) -> Either<&1, &1, FindState<R>, FindState<R>>:
   match s:
@@ -342,7 +341,7 @@ def Find.step(~R: Data, ~eq: R -> R -> Bool, s: FindState<R>) -> Either<&1, &1, 
 def Table.lookup.done(
   -R: Data,
   count: U32,
-  buckets: Ar.Arr<U32>,
+  buckets: Array<U32>,
   mask: U32,
   s: FindState<R>
 ) -> TableOut<R>:
@@ -354,11 +353,11 @@ def Table.lookup.empty(
   ~R: Data,
   ~eq: R -> R -> Bool,
   empty: Bool,
-  rows: Ar.Arr<R>,
+  rows: Array<R>,
   count: U32,
-  buckets: Ar.Arr<U32>,
+  buckets: Array<U32>,
   mask: U32,
-  next: Ar.Arr<U32>,
+  next: Array<U32>,
   head: U32,
   target: R
 ) -> TableOut<R>:
@@ -380,12 +379,12 @@ def Table.lookup.empty(
 def Table.lookup.head(
   ~R: Data,
   ~eq: R -> R -> Bool,
-  rows: Ar.Arr<R>,
+  rows: Array<R>,
   count: U32,
   mask: U32,
-  next: Ar.Arr<U32>,
+  next: Array<U32>,
   target: R,
-  rb: Ar.Arr<U32> & U32
+  rb: Array<U32> & U32
 ) -> TableOut<R>:
   (buckets, +head) = rb
   Table.lookup.empty(~R, ~eq, U32.is_zero(head), rows, count, buckets, mask, next, head, target)
@@ -400,31 +399,31 @@ def Table.lookup(
 ) -> TableOut<R>:
   match t:
     case Table{rows, count, St.Finder{buckets, +mask, next}}:
-      Table.lookup.head(~R, ~eq, rows, count, mask, next, target, Ar.Arr.get(~U32, buckets, U32.and(h, mask)))
+      Table.lookup.head(~R, ~eq, rows, count, mask, next, target, Array.get(U32, buckets, U32.and(h, mask)))
 
 # rehash into doubled buckets in ascending id order (preserves prev < id chain invariant)
 def Rehash.step.swapped(
   -R: Data,
-  rows: Ar.Arr<R>,
+  rows: Array<R>,
   mask: U32,
-  next: Ar.Arr<U32>,
+  next: Array<U32>,
   +id: U32,
-  rb: Ar.Arr<U32> & U32
+  rb: Array<U32> & U32
 ) -> Either<&1, &1, RehashState<R>, RehashState<R>>:
   (buckets, old_head) = rb
-  Inl{RehashState{rows, buckets, mask, Ar.Arr.set(~U32, next, id, old_head), U32.inc(id)}}
+  Inl{RehashState{rows, buckets, mask, Array.set(U32, next, id, old_head), U32.inc(id)}}
 
 def Rehash.step.got(
   ~R: Data,
   ~hash: R -> U32,
-  buckets: Ar.Arr<U32>,
+  buckets: Array<U32>,
   +mask: U32,
-  next: Ar.Arr<U32>,
+  next: Array<U32>,
   +id: U32,
-  rr: Ar.Arr<R> & R
+  rr: Array<R> & R
 ) -> Either<&1, &1, RehashState<R>, RehashState<R>>:
   (rows, r) = rr
-  Rehash.step.swapped(R, rows, mask, next, id, Ar.Arr.swap(~U32, buckets, U32.and(hash(r), mask), U32.inc(id)))
+  Rehash.step.swapped(R, rows, mask, next, id, Array.swap(U32, buckets, U32.and(hash(r), mask), U32.inc(id)))
 
 def Rehash.step(
   ~R: Data,
@@ -433,7 +432,7 @@ def Rehash.step(
 ) -> Either<&1, &1, RehashState<R>, RehashState<R>>:
   match s:
     case RehashState{rows, buckets, mask, next, +id}:
-      Rehash.step.got(~R, ~hash, buckets, mask, next, id, Ar.Arr.get(~R, rows, id))
+      Rehash.step.got(~R, ~hash, buckets, mask, next, id, Array.get(R, rows, id))
 
 def Rehash.finish(-R: Data, count: U32, s: RehashState<R>) -> Table<R>:
   match s:
@@ -444,12 +443,12 @@ def Table.rehash.if(
   ~R: Data,
   ~hash: R -> U32,
   grow: Bool,
-  rows: Ar.Arr<R>,
+  rows: Array<R>,
   +count: U32,
-  buckets: Ar.Arr<U32>,
+  buckets: Array<U32>,
   +bcap: U32,
   mask: U32,
-  next: Ar.Arr<U32>
+  next: Array<U32>
 ) -> Table<R>:
   match grow:
     case False{}:
@@ -464,24 +463,24 @@ def Table.rehash.if(
           ~RehashState<R>,
           ~s => Rehash.step(~R, ~hash, s),
           count,
-          RehashState{rows, Ar.Arr.new(~U32, 1n+U32.log2(bcap), 0), new_mask, next, 0}
+          RehashState{rows, Array.new(U32, 1n+U32.log2(bcap), 0), new_mask, next, 0}
         )
       )
 
 def Table.maybe_rehash.sized(
   ~R: Data,
   ~hash: R -> U32,
-  rows: Ar.Arr<R>,
+  rows: Array<R>,
   +count: U32,
   mask: U32,
-  next: Ar.Arr<U32>,
-  rb: Ar.Arr<U32> & U32
+  next: Array<U32>,
+  rb: Array<U32> & U32
 ) -> Table<R>:
   (buckets, +bcap) = rb
   Table.rehash.if(
     ~R,
     ~hash,
-    U32.is_lt(bcap, Ar.Arr.MAX()) && U32.is_ge(count, U32.shr(bcap)),
+    U32.is_lt(bcap, St.Rows.MAX()) && U32.is_ge(count, U32.shr(bcap)),
     rows,
     count,
     buckets,
@@ -493,24 +492,24 @@ def Table.maybe_rehash.sized(
 def Table.maybe_rehash(~R: Data, ~hash: R -> U32, t: Table<R>) -> Table<R>:
   match t:
     case Table{rows, count, St.Finder{buckets, mask, next}}:
-      Table.maybe_rehash.sized(~R, ~hash, rows, count, mask, next, Ar.Arr.size(~U32, buckets))
+      Table.maybe_rehash.sized(~R, ~hash, rows, count, mask, next, Array.size(U32, buckets))
 
 # insert a new row (caller checked it is absent and count < Arr.MAX)
 def Table.push.swapped(
   ~R: Data,
   ~hash: R -> U32,
-  rows: Ar.Arr<R>,
+  rows: Array<R>,
   +id: U32,
   mask: U32,
-  next: Ar.Arr<U32>,
-  rb: Ar.Arr<U32> & U32
+  next: Array<U32>,
+  rb: Array<U32> & U32
 ) -> TableOut<R>:
   (buckets, old_head) = rb
   TableOut{
     Table.maybe_rehash(
       ~R,
       ~hash,
-      Table{rows, U32.inc(id), St.Finder{buckets, mask, Ar.Arr.set(~U32, next, id, old_head)}}
+      Table{rows, U32.inc(id), St.Finder{buckets, mask, Array.set(U32, next, id, old_head)}}
     ),
     Some{id}
   }
@@ -519,11 +518,11 @@ def Table.push.room(
   ~R: Data,
   ~hash: R -> U32,
   has_room: Bool,
-  rows: Ar.Arr<R>,
+  rows: Array<R>,
   +count: U32,
-  buckets: Ar.Arr<U32>,
+  buckets: Array<U32>,
   +mask: U32,
-  next: Ar.Arr<U32>,
+  next: Array<U32>,
   row: R,
   h: U32,
   fill: R
@@ -532,7 +531,7 @@ def Table.push.room(
     case False{}:
       TableOut{Table{rows, count, St.Finder{buckets, mask, next}}, None{}}
     case True{}:
-      rows2 = Ar.Arr.set(~R, Arr.ensure(~R, rows, count, fill), count, row)
+      rows2 = Array.set(R, Arr.ensure(~R, rows, count, fill), count, row)
       next2 = Arr.ensure(~U32, next, count, 0)
       Table.push.swapped(
         ~R,
@@ -541,7 +540,7 @@ def Table.push.room(
         count,
         mask,
         next2,
-        Ar.Arr.swap(~U32, buckets, U32.and(h, mask), U32.inc(count))
+        Array.swap(U32, buckets, U32.and(h, mask), U32.inc(count))
       )
 
 def Table.intern.after(
@@ -559,7 +558,7 @@ def Table.intern.after(
       Table.push.room(
         ~R,
         ~hash,
-        U32.is_lt(count, Ar.Arr.MAX()),
+        U32.is_lt(count, St.Rows.MAX()),
         rows,
         count,
         buckets,
@@ -586,27 +585,27 @@ def Table.intern(
 def Drop.step.nxt(
   ~R: Data,
   ~hash: R -> U32,
-  rows: Ar.Arr<R>,
-  buckets: Ar.Arr<U32>,
+  rows: Array<R>,
+  buckets: Array<U32>,
   +mask: U32,
   id: U32,
   r: R,
-  rn: Ar.Arr<U32> & U32
+  rn: Array<U32> & U32
 ) -> Either<&1, &1, DropState<R>, DropState<R>>:
   (next, nxt) = rn
-  Inl{DropState{rows, Ar.Arr.set(~U32, buckets, U32.and(hash(r), mask), nxt), mask, next, id}}
+  Inl{DropState{rows, Array.set(U32, buckets, U32.and(hash(r), mask), nxt), mask, next, id}}
 
 def Drop.step.row(
   ~R: Data,
   ~hash: R -> U32,
-  buckets: Ar.Arr<U32>,
+  buckets: Array<U32>,
   mask: U32,
-  next: Ar.Arr<U32>,
+  next: Array<U32>,
   +id: U32,
-  rr: Ar.Arr<R> & R
+  rr: Array<R> & R
 ) -> Either<&1, &1, DropState<R>, DropState<R>>:
   (rows, r) = rr
-  Drop.step.nxt(~R, ~hash, rows, buckets, mask, id, r, Ar.Arr.get(~U32, next, id))
+  Drop.step.nxt(~R, ~hash, rows, buckets, mask, id, r, Array.get(U32, next, id))
 
 def Drop.step(
   ~R: Data,
@@ -616,7 +615,7 @@ def Drop.step(
   match s:
     case DropState{rows, buckets, mask, next, count}:
       +id = U32.sub(count, 1)
-      Drop.step.row(~R, ~hash, buckets, mask, next, id, Ar.Arr.get(~R, rows, id))
+      Drop.step.row(~R, ~hash, buckets, mask, next, id, Array.get(R, rows, id))
 
 def Drop.finish(-R: Data, s: DropState<R>) -> Table<R>:
   match s:
@@ -627,11 +626,11 @@ def Table.drop.if(
   ~R: Data,
   ~hash: R -> U32,
   has_temp: Bool,
-  rows: Ar.Arr<R>,
+  rows: Array<R>,
   +count: U32,
-  buckets: Ar.Arr<U32>,
+  buckets: Array<U32>,
   mask: U32,
-  next: Ar.Arr<U32>,
+  next: Array<U32>,
   mark: U32
 ) -> Table<R>:
   match has_temp:
@@ -665,19 +664,19 @@ type TermOut is Type:
 
 # intern a name (bytes) into st
 def Store.intern_name.put(
-  label_rows: Ar.Arr<St.LabelRow>,
+  label_rows: Array<St.LabelRow>,
   label_count: U32,
   label_find: St.Finder,
-  term_rows: Ar.Arr<St.TermRow>,
+  term_rows: Array<St.TermRow>,
   term_count: U32,
   term_find: St.Finder,
-  node_types: Ar.Arr<U32>,
-  def_rows: Ar.Arr<St.DefRow>,
+  node_types: Array<U32>,
+  def_rows: Array<St.DefRow>,
   def_count: U32,
   def_find: St.Finder,
-  books: Ar.Arr<Maybe<&2, St.Book>>,
+  books: Array<Maybe<&2, St.Book>>,
   book_count: U32,
-  answers: Ar.Arr<Maybe<&2, St.Answer>>,
+  answers: Array<Maybe<&2, St.Answer>>,
   answer_count: U32,
   mark: St.Mark,
   out: TableOut<List<&2, Word(8n)>>
@@ -814,19 +813,19 @@ def Store.intern_label_row.id(id: Maybe<&2, U32>) -> Maybe<&2, U32>:
       Some{U32.inc(r)}
 
 def Store.intern_label_row.put(
-  name_bytes: Ar.Arr<List<&2, Word(8n)>>,
+  name_bytes: Array<List<&2, Word(8n)>>,
   name_count: U32,
   name_find: St.Finder,
-  term_rows: Ar.Arr<St.TermRow>,
+  term_rows: Array<St.TermRow>,
   term_count: U32,
   term_find: St.Finder,
-  node_types: Ar.Arr<U32>,
-  def_rows: Ar.Arr<St.DefRow>,
+  node_types: Array<U32>,
+  def_rows: Array<St.DefRow>,
   def_count: U32,
   def_find: St.Finder,
-  books: Ar.Arr<Maybe<&2, St.Book>>,
+  books: Array<Maybe<&2, St.Book>>,
   book_count: U32,
-  answers: Ar.Arr<Maybe<&2, St.Answer>>,
+  answers: Array<Maybe<&2, St.Answer>>,
   answer_count: U32,
   mark: St.Mark,
   out: TableOut<St.LabelRow>
@@ -930,7 +929,7 @@ def Store.intern_labels.go(rev: List<&2, List<&2, Word(8n)>>, st: St.Store, acc:
 def Store.intern_labels(st: St.Store, ks: List<&2, List<&2, Word(8n)>>) -> IdOut:
   Store.intern_labels.go(List.reverse(&2, List<&2, Word(8n)>, ks), st, 0)
 
-def Arr.ensure_if_grew(~T: Data, grew: Bool, a: Ar.Arr<T>, old_count: U32, fill: T) -> Ar.Arr<T>:
+def Arr.ensure_if_grew(~T: Data, grew: Bool, a: Array<T>, old_count: U32, fill: T) -> Array<T>:
   match grew:
     case True{}:
       Arr.ensure(~T, a, old_count, fill)
@@ -939,19 +938,19 @@ def Arr.ensure_if_grew(~T: Data, grew: Bool, a: Ar.Arr<T>, old_count: U32, fill:
 
 # intern one TermRow (keeps node_types capacity >= term_count, growing only when a row is added)
 def Store.intern_term_row.put(
-  name_bytes: Ar.Arr<List<&2, Word(8n)>>,
+  name_bytes: Array<List<&2, Word(8n)>>,
   name_count: U32,
   name_find: St.Finder,
-  label_rows: Ar.Arr<St.LabelRow>,
+  label_rows: Array<St.LabelRow>,
   label_count: U32,
   label_find: St.Finder,
-  node_types: Ar.Arr<U32>,
-  def_rows: Ar.Arr<St.DefRow>,
+  node_types: Array<U32>,
+  def_rows: Array<St.DefRow>,
   def_count: U32,
   def_find: St.Finder,
-  books: Ar.Arr<Maybe<&2, St.Book>>,
+  books: Array<Maybe<&2, St.Book>>,
   book_count: U32,
-  answers: Ar.Arr<Maybe<&2, St.Answer>>,
+  answers: Array<Maybe<&2, St.Answer>>,
   answer_count: U32,
   mark: St.Mark,
   +old_count: U32,
@@ -1035,19 +1034,19 @@ def Store.intern_term_row(st: St.Store, row: St.TermRow) -> IdOut:
 
 # intern one DefRow
 def Store.intern_def_row.put(
-  name_bytes: Ar.Arr<List<&2, Word(8n)>>,
+  name_bytes: Array<List<&2, Word(8n)>>,
   name_count: U32,
   name_find: St.Finder,
-  label_rows: Ar.Arr<St.LabelRow>,
+  label_rows: Array<St.LabelRow>,
   label_count: U32,
   label_find: St.Finder,
-  term_rows: Ar.Arr<St.TermRow>,
+  term_rows: Array<St.TermRow>,
   term_count: U32,
   term_find: St.Finder,
-  node_types: Ar.Arr<U32>,
-  books: Ar.Arr<Maybe<&2, St.Book>>,
+  node_types: Array<U32>,
+  books: Array<Maybe<&2, St.Book>>,
   book_count: U32,
-  answers: Ar.Arr<Maybe<&2, St.Answer>>,
+  answers: Array<Maybe<&2, St.Answer>>,
   answer_count: U32,
   mark: St.Mark,
   out: TableOut<St.DefRow>
@@ -1324,60 +1323,60 @@ def Store.intern_def(st: St.Store, d: Bk.Def) -> IdOut:
 
 type TermDropState is Type:
   TermDropState{
-    rows: Ar.Arr<St.TermRow>,
-    buckets: Ar.Arr<U32>,
+    rows: Array<St.TermRow>,
+    buckets: Array<U32>,
     mask: U32,
-    next: Ar.Arr<U32>,
-    node_types: Ar.Arr<U32>,
+    next: Array<U32>,
+    node_types: Array<U32>,
     count: U32
   }
 
 def TermDrop.step.nxt(
-  rows: Ar.Arr<St.TermRow>,
-  buckets: Ar.Arr<U32>,
+  rows: Array<St.TermRow>,
+  buckets: Array<U32>,
   +mask: U32,
-  node_types: Ar.Arr<U32>,
+  node_types: Array<U32>,
   +id: U32,
   r: St.TermRow,
-  rn: Ar.Arr<U32> & U32
+  rn: Array<U32> & U32
 ) -> Either<&1, &1, TermDropState, TermDropState>:
   (next, nxt) = rn
   Inl{
     TermDropState{
       rows,
-      Ar.Arr.set(~U32, buckets, U32.and(St.Hash.term(r), mask), nxt),
+      Array.set(U32, buckets, U32.and(St.Hash.term(r), mask), nxt),
       mask,
       next,
-      Ar.Arr.set(~U32, node_types, id, 0),
+      Array.set(U32, node_types, id, 0),
       id
     }
   }
 
 def TermDrop.step.row(
-  buckets: Ar.Arr<U32>,
+  buckets: Array<U32>,
   mask: U32,
-  next: Ar.Arr<U32>,
-  node_types: Ar.Arr<U32>,
+  next: Array<U32>,
+  node_types: Array<U32>,
   +id: U32,
-  rr: Ar.Arr<St.TermRow> & St.TermRow
+  rr: Array<St.TermRow> & St.TermRow
 ) -> Either<&1, &1, TermDropState, TermDropState>:
   (rows, r) = rr
-  TermDrop.step.nxt(rows, buckets, mask, node_types, id, r, Ar.Arr.get(~U32, next, id))
+  TermDrop.step.nxt(rows, buckets, mask, node_types, id, r, Array.get(U32, next, id))
 
 def TermDrop.step(s: TermDropState) -> Either<&1, &1, TermDropState, TermDropState>:
   match s:
     case TermDropState{rows, buckets, mask, next, node_types, count}:
       +id = U32.sub(count, 1)
-      TermDrop.step.row(buckets, mask, next, node_types, id, Ar.Arr.get(~St.TermRow, rows, id))
+      TermDrop.step.row(buckets, mask, next, node_types, id, Array.get(St.TermRow, rows, id))
 
 def TermTable.drop.if(
   has_temp: Bool,
-  rows: Ar.Arr<St.TermRow>,
+  rows: Array<St.TermRow>,
   +count: U32,
-  buckets: Ar.Arr<U32>,
+  buckets: Array<U32>,
   mask: U32,
-  next: Ar.Arr<U32>,
-  node_types: Ar.Arr<U32>,
+  next: Array<U32>,
+  node_types: Array<U32>,
   mark: U32
 ) -> TermDropState:
   match has_temp:
@@ -1396,9 +1395,9 @@ def Store.drop_to.join(
   lt: Table<St.LabelRow>,
   tt: TermDropState,
   dt: Table<St.DefRow>,
-  books: Ar.Arr<Maybe<&2, St.Book>>,
+  books: Array<Maybe<&2, St.Book>>,
   book_count: U32,
-  answers: Ar.Arr<Maybe<&2, St.Answer>>,
+  answers: Array<Maybe<&2, St.Answer>>,
   answer_count: U32,
   mark: St.Mark
 ) -> St.Store:

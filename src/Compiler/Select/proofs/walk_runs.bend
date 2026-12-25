@@ -40,9 +40,10 @@ import ./walk_row.bend as Rw
 # Steps
 # -----
 
-def big.of(+m: Nat) -> Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, Nat.double(m))):
-  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, _))
-  L.lin([m], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}, L.P{L.C{64n}, L.P{L.V{0n}, L.V{0n}}}, Nil{}, Unit{}, {==})
+def big.of(+m: Nat) -> Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, Nat.double(Nat.double(m)))):
+  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, Nat.double(_)))
+  %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, _))
+  L.lin([m], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}, L.P{L.C{64n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
 
 def big(+x: Ss.Fix) -> Gc.Le(1n+Ac.Steps(Ss.Fix.max(x)), Nd.Enough(x)):
   big.of(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))
@@ -62,9 +63,10 @@ def max.now(-x: Ss.Fix, -h: Ss.Here, -ds: List<&2, A.Blk>, f: Nd.Flats(x, h, ds)
   (_, (e, _)) = f
   e
 
-def ten.of(+m: Nat) -> Gc.Le(10n+m, Nat.add(64n, Nat.double(m))):
-  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(10n+m, Nat.add(64n, _))
-  L.lin([m], L.P{L.C{10n}, L.V{0n}}, L.P{L.C{64n}, L.P{L.V{0n}, L.V{0n}}}, Nil{}, Unit{}, {==})
+def ten.of(+m: Nat) -> Gc.Le(10n+m, Nat.add(64n, Nat.double(Nat.double(m)))):
+  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(10n+m, Nat.add(64n, Nat.double(_)))
+  %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(10n+m, Nat.add(64n, _))
+  L.lin([m], L.P{L.C{10n}, L.V{0n}}, L.P{L.C{64n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
 
 def steps.get(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds)) -> Gc.Le(10n+A.Flat.end(Nt.State.flat(Ss.Here.state(h))), Nd.Enough(x)):
   L.lin([A.Flat.end(Nt.State.flat(Ss.Here.state(h))), Am.Most(Ss.Fix.max(x)), Nd.Enough(x)], L.P{L.C{10n}, L.V{0n}}, L.V{2n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{10n}, L.V{1n}}, L.V{2n}}],
@@ -74,8 +76,8 @@ def steps.get(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, 
 # ---
 
 # the run r of n steps gives the element j of es, whose shape is t
-def Gets(+x: Ss.Fix, +h: Ss.Here, +t: A.Sh, +es: List<&2, A.El>, +j: Nat, +n: Nat, +r: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.more(Nd.Enough(x), n, r), Ss.Gives(x, Sl.Row.most(), h, A.Row.tree(t, A.El.wd(A.Els.get(es, j))), r))
+def Gets(+x: Ss.Fix, +h: Ss.Here, +t: A.Sh, +es: List<&2, A.Row()>, +j: Nat, +n: Nat, +r: Nt.Res) -> Data:
+  Gc.Alt(Ss.Ends.more(Nd.Enough(x), n, r), Ss.Gives(x, Sl.Row.most(), h, A.Row.tree(t, A.Row.or(A.Els.get(es, j))), r))
 
 def gets.later(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res, +w: Nt.Wd, +k: Ss.Here, live: Ss.Here.live(x, k), after: Ss.Here.after(Sl.Row.most(), h, k), holds: Ss.Here.holds(k, z, w), l: Gt.Later(n, Nd.Enough(x), r, Nt.Res.ret{w, Ss.Here.state(k)})) ->
   Gc.Alt(Ss.Ends.more(Nd.Enough(x), n, r), Ss.Gives(x, Sl.Row.most(), h, z, r)):
@@ -90,13 +92,13 @@ def gets.run(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +ws: List<&2, Nt.Wd>
   (+w, (+k, (e, (live, (after, holds))))) = g
   gets.later(x, h, z, n, Ss.Helper.run(x, n, Sl.Rt.array.get(), ws, h), w, k, live, after, holds, Gt.later(n, Nd.Enough(x), Nt.Fn.rt{Sl.Rt.array.get()}, ws, Ss.Here.state(h), Ss.Fix.fs(x), w, Ss.Here.state(k), e))
 
-def gets.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +t: A.Sh, +es: List<&2, A.El>, +j: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +sh: Gc.And(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), es)), g: Ace.Got(t, es, j, Ss.Here.state(h), Ss.Helper.run(x, Nd.Enough(x), Sl.Rt.array.get(), ws, h))) -> Gets(x, h, t, es, j, n, Ss.Helper.run(x, n, Sl.Rt.array.get(), ws, h)):
+def gets.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +t: A.Sh, +es: List<&2, A.Row()>, +j: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +sh: Gc.And(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), es)), g: Ace.Got(t, es, j, Ss.Here.state(h), Ss.Helper.run(x, Nd.Enough(x), Sl.Rt.array.get(), ws, h))) -> Gets(x, h, t, es, j, n, Ss.Helper.run(x, n, Sl.Rt.array.get(), ws, h)):
   (ft, fe) = sh
-  (+v, (+m, (+ev, reads))) = g
-  %Equal.sym(Maybe<&2, A.El>, A.Els.get(es, j), Some{A.El{v, m}}, ev) : Gc.Alt(Ss.Ends.more(Nd.Enough(x), n, Ss.Helper.run(x, n, Sl.Rt.array.get(), ws, h)), Ss.Gives(x, Sl.Row.most(), h, A.Row.tree(t, A.El.wd(_)), Ss.Helper.run(x, n, Sl.Rt.array.get(), ws, h)))
-  gets.run(x, h, A.Row.tree(t, v), n, ws, Sw.reads(x, fine, h, live, room, t, v, ft, Ae.fine.get(A.Sh.r(t), es, j, v, m, fe, ev), Ss.Helper.run(x, Nd.Enough(x), Sl.Rt.array.get(), ws, h), reads))
+  (+v, (+ev, reads)) = g
+  %Equal.sym(Maybe<&2, A.Row()>, A.Els.get(es, j), Some{v}, ev) : Gc.Alt(Ss.Ends.more(Nd.Enough(x), n, Ss.Helper.run(x, n, Sl.Rt.array.get(), ws, h)), Ss.Gives(x, Sl.Row.most(), h, A.Row.tree(t, A.Row.or(_)), Ss.Helper.run(x, n, Sl.Rt.array.get(), ws, h)))
+  gets.run(x, h, A.Row.tree(t, v), n, ws, Sw.reads(x, fine, h, live, room, t, v, ft, Ae.fine.get(A.Sh.r(t), es, j, v, fe, ev), Ss.Helper.run(x, Nd.Enough(x), Sl.Rt.array.get(), ws, h), reads))
 
-def get(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +a: Nat, +s: Nat, +k: Nat, +i: Nat, +t: A.Sh, +es: List<&2, A.El>, +sees: A.Dir.sees(ds, a, t, es), +sh: Gc.And(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), es)), +lt: Gc.Le(1n+Nat.add(i, s), A.Els.len(es)), +n: Nat) ->
+def get(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +a: Nat, +s: Nat, +k: Nat, +i: Nat, +t: A.Sh, +es: List<&2, A.Row()>, +sees: A.Dir.sees(ds, a, t, es), +sh: Gc.And(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), es)), +lt: Gc.Le(1n+Nat.add(i, s), A.Els.len(es)), +n: Nat) ->
   Gets(x, h, t, es, Nat.add(i, s), n, Ss.Helper.run(x, n, Sl.Rt.array.get(), [Nt.Wd.arr{a, s, k}, Nt.Wd.num{i}], h)):
   +st = Ss.Here.state(h)
   +fl = Nt.State.flat(st)
@@ -164,7 +166,7 @@ def made.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(
       %Equal.sym(Gc.Tree, Re.Tree.of(v), A.Row.tree(t, u), Rw.tree.row(x, fine, h, live, Re.Tree.of(v), Sm.tree.whole(v), w, holds, t, u, row, el)) : Tried(x, h, Aw.Act.tree(m, j, _), r)
       tried(x, fine, h, live, ds, f, j, Aw.Act.tree(m, j, A.Row.tree(t, u)), r, tr)
 
-def set(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +a: Nat, +s: Nat, +k: Nat, +i: Nat, +v: Fl.Val, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +known: Ash.Known(Ss.Here.state(h), w), +t: A.Sh, +es: List<&2, A.El>, +sees: A.Dir.sees(ds, a, t, es), +good: As2.Set.good(t, k, i, s, es), +n: Nat) ->
+def set(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +a: Nat, +s: Nat, +k: Nat, +i: Nat, +v: Fl.Val, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +known: Ash.Known(Ss.Here.state(h), w), +t: A.Sh, +es: List<&2, A.Row()>, +sees: A.Dir.sees(ds, a, t, es), +good: As2.Set.good(t, k, i, s, es), +n: Nat) ->
   Tries(x, h, At.Tree.put(k, i, Re.Tree.of(v), A.Els.tree(t, k, s, es)), n, Ss.Helper.run(x, n, Sl.Rt.array.set(), [Nt.Wd.arr{a, s, k}, Nt.Wd.num{i}, w], h)):
   +st = Ss.Here.state(h)
   +fl = Nt.State.flat(st)

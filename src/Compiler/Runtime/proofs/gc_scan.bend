@@ -232,7 +232,7 @@ def scan.new(v: Env, z: In.Zone, +most: Nat, +p: Nat, +s: Nat, +h: List<&2, Nt.W
       +top1 = Nat.add(k, top)
       +ns1 = {Con{Sp.Spot{top, k}, ns} : List<&2, Sp.Spot>}
       +m2 = Nt.Wds.set(m1, Ps.At.at(u), Nt.Wd.ptr{t, d, top})
-      +inv1 = Fr.fresh(z0, h, m, top, ns, Ps.At.at(u), j, x, q, zs, fine, inv, a, ks, (has, (some, (ws, (qu, kids)))))
+      +inv1 = Fr.fresh(z0, h, m, top, ns, Ps.At.at(u), j, x, q, zs, fine, inv, a, ks, (has, (some, (ws, (qu, kids)))), t, d, {==})
       +hi1 = left.of(z0, h1, m1, top, ns1, Ps.At.at(u), j, Sp.Tree.con{x, Li.Tree.app(q, ks)}, Li.Tree.app(zs, ks), k, end, 2n+p, Ps.At.at(u), inv1, fuel)
       +ie = K.le.trans(1n+Ps.At.at(u), top, end, lt, le)
       +ae = K.le.trans(a, Nat.add(k, a), end, L.le.up(k, a), K.le.trans(Nat.add(k, a), top, end, la, le))

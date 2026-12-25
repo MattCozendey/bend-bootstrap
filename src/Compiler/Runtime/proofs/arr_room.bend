@@ -124,7 +124,7 @@ def more.is(+f: Nt.Wd, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +le: Sp.Le(Nat.
   +ws = Nt.Flat.ws(f)
   +ps = {[Am.Put{1n, w}] : List<&2, Am.Put>}
   +o = {(Inl{{==}}, Unit{}) : Am.Out(ps, 2n, 8n)}
-  (Am.dir.out(ds, [Am.Put{1n, w}], Nt.Flat.ws(f), (Inl{{==}}, Unit{}), in), ((word.zero(ds, Nt.Flat.ws(f), w, w0), (Af.gap.stay(ds, ds, ws, ps, (Inl{{==}}, Unit{}), +y => +m => z => z, g), (Af.num.stay(ws, ps, 2n, 8n, 4n, {==}, {==}, o, n4), (Af.num.stay(ws, ps, 2n, 8n, 5n, {==}, {==}, o, n5), Af.num.stay(ws, ps, 2n, 8n, 6n, {==}, {==}, o, n6))))), (Inr{Am.sets.same(Nt.Flat.ws(f), 1n, w)},
+  (Am.dir.out(ds, [Am.Put{1n, w}], Nt.Flat.ws(f), (Inl{{==}}, Unit{}), in), ((word.zero(ds, Nt.Flat.ws(f), w, w0), (Af.gap.stay(ds, ds, ws, ps, (Inl{{==}}, Unit{}), +y => +m => z => z, g), (Af.num.stay(ws, ps, 2n, 8n, 4n, {==}, {==}, o, n4), (Af.log.stay(ds, ws, ps, (Inl{{==}}, Unit{}), n5), Af.num.stay(ws, ps, 2n, 8n, 6n, {==}, {==}, o, n6))))), (Inr{Am.sets.same(Nt.Flat.ws(f), 1n, w)},
     (K.le.trans(A.Dir.end(ds), A.Flat.end(f), A.Flat.end(Grown(f, n)), end, grown.le(f, n)), (K.le.trans(1n, Nt.Flat.pages(f), Nat.add(n, Nt.Flat.pages(f)), one, L.le.up(n, Nt.Flat.pages(f))), le)))))
 
 def page.two(p: Nat, one: Sp.Le(1n, p)) -> Sp.Le(2n, Nat.mul(p, Nt.Page.words())):

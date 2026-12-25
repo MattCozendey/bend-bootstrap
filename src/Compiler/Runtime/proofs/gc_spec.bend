@@ -410,7 +410,7 @@ def Wd.run(+p: Nat, x: Nt.Wd, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, 
 # enough steps for a collection in a memory of at most max pages, whatever the
 # engine answers
 def Steps(max: Nat) -> Nat:
-  Nat.add(64n, Nat.double(Nat.mul(max, Nt.Page.words())))
+  Nat.add(64n, Nat.double(Nat.double(Nat.mul(max, Nt.Page.words()))))
 
 # the run r, which had p steps, is e; or p was too small
 def Runs(+p: Nat, max: Nat, +r: Nt.Res, e: Nt.Res) -> Data:
@@ -433,16 +433,6 @@ def Regs.room(r: Regs, a: Nat) -> Data:
   match r:
     case Regs{hp, lim, _, _, _, _, _, _}:
       Le(Nat.add(a, hp), lim)
-
-# e is an end of a collection from the state s, for the trees xs and a words of
-# room: the words hold these trees, and there is the room. The memory of arrays stays
-def End.is(+y: Rt.Layout, e: End, +xs: Tree, +a: Nat, +q: Lim, +s: Nt.State) -> Data:
-  match e:
-    case End.goes{ws, +t, +r, +new, +old}:
-      And(Heap(y, t, r, new, old), And(Holds.all(xs, State.mem(t), new, old, ws), And(Regs.room(r, a),
-        And({State.max(t) == State.max(s) : Nat}, And({Nt.Mem.get(State.mem(t), Nt.Flat.at()) == Nt.Mem.get(State.mem(s), Nt.Flat.at()) : Nt.Wd}, Lim.fits(y, q, t, r))))))
-    case End.full{t}:
-      Lim.passed(y, q, s, t)
 
 # the run after Rt.collect, which goes on with the function f
 def End.collected(e: End, +p: Nat, f: Nt.Fn, +fs: List<&2, Nt.Fun>) -> Nt.Res:
@@ -508,27 +498,3 @@ law start:
   for +q: Lim
   for grants: Lim.grants(y, q, max, oks)
   And(Heap(y, Start.state(y, max, oks), Start.regs(y), Nil{}, Nil{}), Lim.fits(y, q, Start.state(y, max, oks), Start.regs(y)))
-
-# LAW: the host gets an address with room for its b bytes and, past them, for
-# the cells of the list of them, and Reg.next holds the same tree; or it gets
-# none, for want of memory, which the bounds of Lim.most exclude
-law alloc:
-  for +y: Rt.Layout
-  for +fine: Layout.fine(y)
-  for +fs: List<&2, Nt.Fun>
-  for +linked: Funs.in(Rt.Runtime.funs.of(y), fs)
-  for +s: Nt.State
-  for +r: Regs
-  for +new: List<&2, Spot>
-  for +old: List<&2, Spot>
-  for +heap: Heap(y, s, r, new, old)
-  for +x: Tree
-  for +holds: Holds(x, State.mem(s), new, old, Regs.next(r))
-  for +b: Nat
-  for small: Le(b, Rt.Layout.input(y))
-  for +q: Lim
-  for +fits: Lim.fits(y, q, s, r)
-  for +asks: Lim.asks(q, x, Alloc.words(b))
-  exs e: End
-  End.is(y, e, Tree.con{x, Tree.nil{}}, Alloc.words(b), q, s) & End.next(e) &
-    (@+p: Nat -> Runs(p, State.max(s), Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{b}], s, fs), End.alloced(e, b)))

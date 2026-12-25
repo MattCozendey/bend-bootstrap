@@ -213,18 +213,18 @@ def entries.others(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +ss: List<&2, D.
       (zero.fresh(ss, Cd.Def.name(d), s, k, n), entries.others(rest, ds, ss, s, k, n))
 
 # nor in that of the start
-def start.others(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +ss: List<&2, D.Spec>, +n: Li.Named(ss, Nt.Home.rt{}, 99n)) -> Li.Others(B.Entries.specs(kd, ds), ss):
+def start.others(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +ss: List<&2, D.Spec>, +n: Li.Named(ss, Nt.Home.rt{}, 103n)) -> Li.Others(B.Entries.specs(kd, ds), ss):
   match kd:
     case Nil{}:
       Unit{}
     case Con{+d, rest}:
-      (Li.fresh.other(ss, Nt.Home.def{Nt.Side.call{}, Cd.Def.name(d)}, 0n, Nt.Home.rt{}, 99n, {==}, n), start.others(rest, ds, ss, n))
+      (Li.fresh.other(ss, Nt.Home.def{Nt.Side.call{}, Cd.Def.name(d)}, 0n, Nt.Home.rt{}, 103n, {==}, n), start.others(rest, ds, ss, n))
 
 # The whole list
 # --------------
 
-def start.fine(+ds: List<&2, Bk.Def>) -> Fine(B.Start.specs(ds), Nt.Home.rt{}, 99n):
-  fine.up(B.Start.specs(ds), Nt.Home.rt{}, 99n, Px.start.up(99n, Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], S.Defs.ifaces(ds))), Nv.Book.start(Nv.Sigs.of(ds), Pg.Program.name.main())))
+def start.fine(+ds: List<&2, Bk.Def>) -> Fine(B.Start.specs(ds), Nt.Home.rt{}, 103n):
+  fine.up(B.Start.specs(ds), Nt.Home.rt{}, 103n, Px.start.up(103n, Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], S.Defs.ifaces(ds))), Nv.Book.start(Nv.Sigs.of(ds), Pg.Program.name.main())))
 
 # the templates of the program
 def Tpls(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> List<&2, D.Spec>:
@@ -236,10 +236,10 @@ def home.all(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s: Nt.Side
   +ss = B.Home.specs(h, n, ds)
   +nm = {fine.named(ss, h, Px.Side.first(s), home.fine(h, n, ds)) : Li.Named(ss, h, Px.Side.first(s))}
   Li.all.after(B.Entries.specs(Nv.Book.code(ds), ds), ss, List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)), entries.others(Nv.Book.code(ds), ds, ss, s, k, nm),
-    Li.all.after(B.Start.specs(ds), ss, B.Homes.specs(hs, n, ds), Li.others.home(B.Start.specs(ds), ss, Nt.Home.rt{}, 99n, h, Px.Side.first(s), {==}, fine.named(B.Start.specs(ds), Nt.Home.rt{}, 99n, start.fine(ds)), nm),
+    Li.all.after(B.Start.specs(ds), ss, B.Homes.specs(hs, n, ds), Li.others.home(B.Start.specs(ds), ss, Nt.Home.rt{}, 103n, h, Px.Side.first(s), {==}, fine.named(B.Start.specs(ds), Nt.Home.rt{}, 103n, start.fine(ds)), nm),
       homes.all(hs, n, ds, h, o)))
 
 # and what the start says
 def start.all(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Li.All(B.Start.specs(ds), Tpls(n, ds, hs)):
-  Li.all.after(B.Entries.specs(Nv.Book.code(ds), ds), B.Start.specs(ds), List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)), start.others(Nv.Book.code(ds), ds, B.Start.specs(ds), fine.named(B.Start.specs(ds), Nt.Home.rt{}, 99n, start.fine(ds))),
-    Li.all.front(B.Start.specs(ds), B.Homes.specs(hs, n, ds), fine.apart(B.Start.specs(ds), Nt.Home.rt{}, 99n, start.fine(ds))))
+  Li.all.after(B.Entries.specs(Nv.Book.code(ds), ds), B.Start.specs(ds), List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds)), start.others(Nv.Book.code(ds), ds, B.Start.specs(ds), fine.named(B.Start.specs(ds), Nt.Home.rt{}, 103n, start.fine(ds))),
+    Li.all.front(B.Start.specs(ds), B.Homes.specs(hs, n, ds), fine.apart(B.Start.specs(ds), Nt.Home.rt{}, 103n, start.fine(ds))))

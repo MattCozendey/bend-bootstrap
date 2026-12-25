@@ -2,9 +2,9 @@
 # ============================================
 #
 # The words of this memory (../impl.bend: Arrays) stand for a directory: a list of blocks, the
-# newest one first. A block has its elements as the newest version has them, each one with its
-# mark, and for each later version what it replaced. So an older version is the elements with
-# the later ones undone.
+# newest one first. A block has its elements as the newest version has them, and for each later
+# version what it replaced. So an older version is the elements with the later ones undone. The
+# words of the later versions are in the chunks of the log, which are blocks too.
 
 import Base
 import ../../shared/wasm/kit.bend as K
@@ -20,19 +20,26 @@ import ./gc_heap.bend as Hp
 type Sh is Data:
   Sh{k: List<&2, Word(8n)>, r: Nat, d: Bool}
 
-# the fields of an element, and the address of the version that put it there
-type El is Data:
-  El{w: List<&2, Nt.Wd>, m: Nat}
+# the fields of an element
+def Row() -> Data:
+  List<&2, Nt.Wd>
 
-# a version: it replaced the element j, which was w with the mark m
+# the version at the address a: it replaced the element j, which was w
 type Old is Data:
-  Old{j: Nat, m: Nat, w: List<&2, Nt.Wd>}
+  Old{a: Nat, j: Nat, w: Row()}
+
+# the words of a version of the block at b, whose elements have the shape t: the version before it is
+# at p, and it replaced the element j, which was w
+type Ent is Data:
+  Ent{t: Sh, b: Nat, p: Nat, j: Nat, w: Row()}
 
 # 2^k elements, and the versions after the first one, the newest one first
 type Blk is Data:
-  Blk{t: Sh, k: Nat, es: List<&2, El>, us: List<&2, Old>}
+  Blk{t: Sh, k: Nat, es: List<&2, Row()>, us: List<&2, Old>}
   # 2 + n words that no array has
   Gap{n: Nat}
+  # a chunk of the log of 3 + n words, with the versions vs, the newest one first
+  Log{n: Nat, vs: List<&2, Ent>}
 
 def Sh.r(t: Sh) -> Nat:
   match t:
@@ -56,7 +63,7 @@ def Sh.one() -> Sh:
 def Sh.fine(+t: Sh) -> Data:
   Sp.Alt({t == Sh.one() : Sh}, Sp.And({Sh.d(t) == True{} : Bool}, Sp.And(Sp.Le(1n, Sh.r(t)), Sp.Le(Sh.r(t), Sl.Row.most()))))
 
-def Els.get(es: List<&2, El>, j: Nat) -> Maybe<&2, El>:
+def Els.get(es: List<&2, Row()>, j: Nat) -> Maybe<&2, Row()>:
   match es j:
     case Nil{} _:
       None{}
@@ -65,7 +72,7 @@ def Els.get(es: List<&2, El>, j: Nat) -> Maybe<&2, El>:
     case Con{_, rest} 1n+p:
       Els.get(rest, p)
 
-def Els.set(es: List<&2, El>, j: Nat, e: El) -> List<&2, El>:
+def Els.set(es: List<&2, Row()>, j: Nat, e: Row()) -> List<&2, Row()>:
   match es j:
     case Nil{} _:
       Nil{}
@@ -74,25 +81,30 @@ def Els.set(es: List<&2, El>, j: Nat, e: El) -> List<&2, El>:
     case Con{x, rest} 1n+p:
       Con{x, Els.set(rest, p, e)}
 
-def Els.len(es: List<&2, El>) -> Nat:
+def Els.len(es: List<&2, Row()>) -> Nat:
   match es:
     case Nil{}:
       0n
     case Con{_, rest}:
       1n+Els.len(rest)
 
-def Els.undo(es: List<&2, El>, u: Old) -> List<&2, El>:
+def Els.undo(es: List<&2, Row()>, u: Old) -> List<&2, Row()>:
   match u:
-    case Old{j, m, w}:
-      Els.set(es, j, El{w, m})
+    case Old{_, j, w}:
+      Els.set(es, j, w)
+
+def Old.adr(u: Old) -> Nat:
+  match u:
+    case Old{a, _, _}:
+      a
 
 # the newest version, when the first one is at p
-def Olds.top(+r: Nat, us: List<&2, Old>, +p: Nat) -> Nat:
+def Olds.top(us: List<&2, Old>, p: Nat) -> Nat:
   match us:
     case Nil{}:
       p
-    case Con{_, rest}:
-      2n+Nat.add(r, Olds.top(r, rest, p))
+    case Con{u, _}:
+      Old.adr(u)
 
 def Olds.len(us: List<&2, Old>) -> Nat:
   match us:
@@ -101,7 +113,7 @@ def Olds.len(us: List<&2, Old>) -> Nat:
     case Con{_, rest}:
       1n+Olds.len(rest)
 
-def Pick(b: Bool, es: List<&2, El>, rest: Maybe<&2, List<&2, El>>) -> Maybe<&2, List<&2, El>>:
+def Pick(b: Bool, es: List<&2, Row()>, rest: Maybe<&2, List<&2, Row()>>) -> Maybe<&2, List<&2, Row()>>:
   match b:
     case True{}:
       Some{es}
@@ -109,12 +121,12 @@ def Pick(b: Bool, es: List<&2, El>, rest: Maybe<&2, List<&2, El>>) -> Maybe<&2, 
       rest
 
 # the elements of the version at a
-def Vers.at(+r: Nat, us: List<&2, Old>, +es: List<&2, El>, +p: Nat, +a: Nat) -> Maybe<&2, List<&2, El>>:
+def Vers.at(us: List<&2, Old>, +es: List<&2, Row()>, +p: Nat, +a: Nat) -> Maybe<&2, List<&2, Row()>>:
   match us:
     case Nil{}:
       Pick(Nat.is_eq(p, a), es, None{})
     case Con{+u, +rest}:
-      Pick(Nat.is_eq(2n+Nat.add(r, Olds.top(r, rest, p)), a), es, Vers.at(r, rest, Els.undo(es, u), p, a))
+      Pick(Nat.is_eq(Old.adr(u), a), es, Vers.at(rest, Els.undo(es, u), p, a))
 
 # The words
 # ---------
@@ -127,26 +139,22 @@ def Is(ws: List<&2, Nt.Wd>, x: Nat, w: Nt.Wd) -> Data:
   {At(ws, x) == w : Nt.Wd}
 
 # the words ws from x on are w
-def Row.in(w: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +x: Nat) -> Data:
+def Row.in(w: Row(), +ws: List<&2, Nt.Wd>, +x: Nat) -> Data:
   match w:
     case Nil{}:
       Unit
     case Con{v, rest}:
       Sp.And(Is(ws, x, v), Row.in(rest, ws, 1n+x))
 
-# the element j of the block at b, whose elements have r fields. The element n is the first version
-def Block.first(+r: Nat, +n: Nat, +b: Nat) -> Nat:
-  Nat.add(Nat.mul(n, 1n+r), 2n+b)
-
-# the words of a block of n elements
+# the words of a block of n elements of r fields
 def Block.size(+r: Nat, +n: Nat) -> Nat:
-  Nat.add(4n+r, Nat.add(Nat.mul(n, 2n+r), Nat.mul(n, 1n+r)))
+  3n+Nat.mul(n, r)
 
 # an element that a flat array can have
 def Wd.is_scalar(+w: Nt.Wd) -> Bool:
   Nt.Wd.is_data(w) && (Sp.Wd.is_plain(w) && Bool.not(Sp.Wd.is_arr(w)))
 
-def Row.fine(w: List<&2, Nt.Wd>) -> Data:
+def Row.fine(w: Row()) -> Data:
   match w:
     case Nil{}:
       Unit
@@ -154,14 +162,14 @@ def Row.fine(w: List<&2, Nt.Wd>) -> Data:
       Sp.And({Wd.is_scalar(v) == True{} : Bool}, Row.fine(rest))
 
 # r scalars
-def Row.is(+r: Nat, +w: List<&2, Nt.Wd>) -> Data:
+def Row.is(+r: Nat, +w: Row()) -> Data:
   Sp.And({List.length(&2, Nt.Wd, w) == r : Nat}, Row.fine(w))
 
-def Els.fine(+r: Nat, es: List<&2, El>) -> Data:
+def Els.fine(+r: Nat, es: List<&2, Row()>) -> Data:
   match es:
     case Nil{}:
       Unit
-    case Con{El{w, _}, rest}:
+    case Con{w, rest}:
       Sp.And(Row.is(r, w), Els.fine(r, rest))
 
 def Olds.fine(+r: Nat, us: List<&2, Old>) -> Data:
@@ -172,64 +180,88 @@ def Olds.fine(+r: Nat, us: List<&2, Old>) -> Data:
       Sp.And(Row.is(r, w), Olds.fine(r, rest))
 
 # the elements es from the address a on
-def Els.in(+r: Nat, es: List<&2, El>, +ws: List<&2, Nt.Wd>, +a: Nat) -> Data:
+def Els.in(+r: Nat, es: List<&2, Row()>, +ws: List<&2, Nt.Wd>, +a: Nat) -> Data:
   match es:
     case Nil{}:
       Unit
-    case Con{El{w, m}, rest}:
-      Sp.And(Is(ws, a, Nt.Wd.num{m}), Sp.And(Row.in(w, ws, 1n+a), Els.in(r, rest, ws, 1n+Nat.add(r, a))))
+    case Con{w, rest}:
+      Sp.And(Row.in(w, ws, a), Els.in(r, rest, ws, Nat.add(r, a)))
 
-# the versions us of the block at b, whose first one is at p
-def Olds.in(+t: Sh, us: List<&2, Old>, +ws: List<&2, Nt.Wd>, +b: Nat, +p: Nat) -> Data:
-  match us:
+def Ent.size(e: Ent) -> Nat:
+  match e:
+    case Ent{_, _, _, _, w}:
+      3n+List.length(&2, Nt.Wd, w)
+
+# the version e is at q
+def Ent.in(e: Ent, +ws: List<&2, Nt.Wd>, +q: Nat) -> Data:
+  match e:
+    case Ent{t, b, p, j, w}:
+      Sp.And(Is(ws, q, Sh.wd(t, b)), Sp.And(Is(ws, 1n+q, Nt.Wd.num{p}), Sp.And(Is(ws, 2n+q, Nt.Wd.num{j}), Row.in(w, ws, 3n+q))))
+
+# where the versions vs of the chunk at b end
+def Ents.end(vs: List<&2, Ent>, +b: Nat) -> Nat:
+  match vs:
     case Nil{}:
-      Is(ws, p, Sh.wd(t, b))
-    case Con{Old{_, m, w}, +rest}:
-      +q = {2n+Nat.add(Sh.r(t), Olds.top(Sh.r(t), rest, p)) : Nat}
-      Sp.And(Is(ws, q, Sh.wd(t, b)), Sp.And(Is(ws, 1n+q, Nt.Wd.num{m}), Sp.And(Row.in(w, ws, 2n+q), Olds.in(t, rest, ws, b, p))))
+      3n+b
+    case Con{e, rest}:
+      Nat.add(Ent.size(e), Ents.end(rest, b))
 
-# all marks are p
-def Els.marked(es: List<&2, El>, +p: Nat) -> Data:
-  match es:
+def Ents.in(vs: List<&2, Ent>, +ws: List<&2, Nt.Wd>, +b: Nat) -> Data:
+  match vs:
     case Nil{}:
       Unit
-    case Con{El{_, m}, rest}:
-      Sp.And({m == p : Nat}, Els.marked(rest, p))
+    case Con{e, +rest}:
+      Sp.And(Ent.in(e, ws, Ents.end(rest, b)), Ents.in(rest, ws, b))
 
-# the marks name the versions
-def Marks(+r: Nat, us: List<&2, Old>, +es: List<&2, El>, +p: Nat) -> Data:
-  match us:
+def Ents.len(vs: List<&2, Ent>) -> Nat:
+  match vs:
     case Nil{}:
-      Els.marked(es, p)
-    case Con{Old{+j, +m, +w}, +rest}:
-      Sp.And(Hp.Ex(List<&2, Nt.Wd>, x => {Els.get(es, j) == Some{El{x, 2n+Nat.add(r, Olds.top(r, rest, p))}} : Maybe<&2, El>}), Marks(r, rest, Els.set(es, j, El{w, m}), p))
+      0n
+    case Con{_, rest}:
+      1n+Ents.len(rest)
 
-# how many elements and versions the block has
+# the chunk at b has the version e at a
+def Ents.has(vs: List<&2, Ent>, +b: Nat, +a: Nat, +e: Ent) -> Data:
+  match vs:
+    case Nil{}:
+      Empty
+    case Con{x, +rest}:
+      Sp.Alt(Sp.And({Ents.end(rest, b) == a : Nat}, {x == e : Ent}), Ents.has(rest, b, a, e))
+
+# the versions have as many fields as their shapes say
+def Ents.fine(vs: List<&2, Ent>) -> Data:
+  match vs:
+    case Nil{}:
+      Unit
+    case Con{Ent{t, _, _, _, w}, rest}:
+      Sp.And({List.length(&2, Nt.Wd, w) == Sh.r(t) : Nat}, Ents.fine(rest))
+
+# how many elements the block has
 def Blk.fits(b: Blk) -> Data:
   match b:
-    case Blk{+t, +k, +es, us}:
-      Sp.And(Sh.fine(t), Sp.And(Sp.Le(k, Nt.Flat.depth()), Sp.And({Els.len(es) == Nt.Flat.size(k) : Nat}, Sp.Le(Olds.len(us), Nt.Flat.size(k)))))
-    case Gap{_}:
+    case Blk{+t, +k, +es, _}:
+      Sp.And(Sh.fine(t), Sp.And(Sp.Le(k, Nt.Flat.depth()), {Els.len(es) == Nt.Flat.size(k) : Nat}))
+    case _:
       Unit
 
 # the block x is at b
 def Blk.in(x: Blk, +ws: List<&2, Nt.Wd>, +b: Nat) -> Data:
   match x:
     case Blk{+t, +k, +es, +us}:
-      +n = Nt.Flat.size(k)
-      +r = Sh.r(t)
-      +p = Block.first(r, n, b)
-      Sp.And(Is(ws, b, Nt.Wd.num{Olds.top(r, us, p)}), Sp.And(Is(ws, 1n+b, Nt.Wd.num{n}), Sp.And(Els.in(r, es, ws, 2n+b), Olds.in(t, us, ws, b, p))))
+      Sp.And(Is(ws, b, Nt.Wd.num{Olds.top(us, 2n+b)}), Sp.And(Is(ws, 1n+b, Nt.Wd.num{Nt.Flat.size(k)}), Sp.And(Is(ws, 2n+b, Sh.wd(t, b)), Els.in(Sh.r(t), es, ws, 3n+b))))
     case Gap{+n}:
       Sp.And(Is(ws, b, Nt.Wd.num{0n}), Is(ws, 1n+b, Nt.Wd.num{2n+n}))
+    case Log{+n, +vs}:
+      Sp.And(Is(ws, b, Nt.Wd.num{1n}), Sp.And(Is(ws, 1n+b, Nt.Wd.num{3n+n}), Sp.And(Is(ws, 2n+b, Nt.Wd.num{Ents.end(vs, b)}), Ents.in(vs, ws, b))))
 
 def Blk.fine(x: Blk, +b: Nat) -> Data:
   match x:
     case Blk{+t, +k, +es, +us}:
-      +r = Sh.r(t)
-      Sp.And(Blk.fits(Blk{t, k, es, us}), Sp.And(Marks(r, us, es, Block.first(r, Nt.Flat.size(k), b)), Sp.And(Els.fine(r, es), Olds.fine(r, us))))
+      Sp.And(Blk.fits(Blk{t, k, es, us}), Sp.And(Els.fine(Sh.r(t), es), Olds.fine(Sh.r(t), us)))
     case Gap{_}:
       Unit
+    case Log{+n, +vs}:
+      Sp.And(Sp.Le(Ents.end(vs, b), 3n+Nat.add(n, b)), Ents.fine(vs))
 
 def Blk.size(x: Blk) -> Nat:
   match x:
@@ -237,6 +269,8 @@ def Blk.size(x: Blk) -> Nat:
       Block.size(Sh.r(t), Nt.Flat.size(k))
     case Gap{n}:
       2n+n
+    case Log{n, _}:
+      3n+n
 
 # Directories
 # -----------
@@ -269,19 +303,19 @@ def Blk.sh(x: Blk) -> Sh:
   match x:
     case Blk{t, _, _, _}:
       t
-    case Gap{_}:
+    case _:
       Sh.one()
 
-def Blk.at(x: Blk, +b: Nat, +a: Nat) -> Maybe<&2, List<&2, El>>:
+def Blk.at(x: Blk, +b: Nat, +a: Nat) -> Maybe<&2, List<&2, Row()>>:
   match x:
-    case Blk{+t, k, es, us}:
-      Vers.at(Sh.r(t), us, es, Block.first(Sh.r(t), Nt.Flat.size(k), b), a)
-    case Gap{_}:
+    case Blk{_, _, es, us}:
+      Vers.at(us, es, 2n+b, a)
+    case _:
       None{}
 
 # the version at a has the elements es, of the shape t
-def Dir.sees(+ds: List<&2, Blk>, +a: Nat, +t: Sh, +es: List<&2, El>) -> Data:
-  Hp.Ex(Nat, b => Hp.Ex(Blk, x => Sp.And(Dir.has(ds, b, x), Sp.And({Blk.sh(x) == t : Sh}, {Blk.at(x, b, a) == Some{es} : Maybe<&2, List<&2, El>>}))))
+def Dir.sees(+ds: List<&2, Blk>, +a: Nat, +t: Sh, +es: List<&2, Row()>) -> Data:
+  Hp.Ex(Nat, b => Hp.Ex(Blk, x => Sp.And(Dir.has(ds, b, x), Sp.And({Blk.sh(x) == t : Sh}, {Blk.at(x, b, a) == Some{es} : Maybe<&2, List<&2, Row()>>}))))
 
 # the end of the memory of arrays
 def Flat.end(+f: Nt.Wd) -> Nat:
@@ -299,8 +333,70 @@ def Gap.at(+ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
 def Num.at(+ws: List<&2, Nt.Wd>, +i: Nat) -> Data:
   Hp.Ex(Nat, n => Sp.And(Is(ws, i, Nt.Wd.num{n}), {Nt.Nat.fits(n) == True{} : Bool}))
 
+# the log has the version e at a
+def Dir.logs(+ds: List<&2, Blk>, +a: Nat, +e: Ent) -> Data:
+  Hp.Ex(Nat, c => Hp.Ex(Nat, n => Hp.Ex(List<&2, Ent>, vs => Sp.And(Dir.has(ds, c, Log{n, vs}), Ents.has(vs, c, a, e)))))
+
+# the log has the versions us of the block at b
+def Olds.linked(+t: Sh, us: List<&2, Old>, +b: Nat, +ds: List<&2, Blk>) -> Data:
+  match us:
+    case Nil{}:
+      Unit
+    case Con{Old{a, j, w}, +rest}:
+      Sp.And(Dir.logs(ds, a, Ent{t, b, Olds.top(rest, 2n+b), j, w}), Olds.linked(t, rest, b, ds))
+
+def Blk.linked(x: Blk, +b: Nat, +ds: List<&2, Blk>) -> Data:
+  match x:
+    case Blk{+t, _, _, us}:
+      Olds.linked(t, us, b, ds)
+    case _:
+      Unit
+
+def Dir.linked(xs: List<&2, Blk>, +ds: List<&2, Blk>) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{x, +rest}:
+      Sp.And(Blk.linked(x, Dir.end(rest), ds), Dir.linked(rest, ds))
+
+# how many versions the blocks have after their first ones, and how many the log has
+def Blk.vers(x: Blk) -> Nat:
+  match x:
+    case Blk{_, _, _, us}:
+      Olds.len(us)
+    case _:
+      0n
+
+def Dir.vers(ds: List<&2, Blk>) -> Nat:
+  match ds:
+    case Nil{}:
+      0n
+    case Con{x, rest}:
+      Nat.add(Blk.vers(x), Dir.vers(rest))
+
+def Blk.logs(x: Blk) -> Nat:
+  match x:
+    case Log{_, vs}:
+      Ents.len(vs)
+    case _:
+      0n
+
+def Dir.ents(ds: List<&2, Blk>) -> Nat:
+  match ds:
+    case Nil{}:
+      0n
+    case Con{x, rest}:
+      Nat.add(Blk.logs(x), Dir.ents(rest))
+
+# the word 5 says where the chunk is that new versions use, or that there is none
+def Chunk.at(+ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
+  Sp.Alt(Is(ws, 5n, Nt.Wd.num{0n}), Hp.Ex(Nat, c => Hp.Ex(Nat, n => Hp.Ex(List<&2, Ent>, vs => Sp.And(Dir.has(ds, c, Log{n, vs}), Is(ws, 5n, Nt.Wd.num{c}))))))
+
+def Log.is(+ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
+  Sp.And(Chunk.at(ds, ws), Sp.And(Dir.linked(ds, ds), Sp.Le(Dir.vers(ds), Dir.ents(ds))))
+
 def Rest.at(+ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
-  Sp.And(Gap.at(ds, ws), Sp.And(Num.at(ws, 4n), Sp.And(Num.at(ws, 5n), Num.at(ws, 6n))))
+  Sp.And(Gap.at(ds, ws), Sp.And(Num.at(ws, 4n), Sp.And(Log.is(ds, ws), Num.at(ws, 6n))))
 
 def Marks.at(+ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
   Sp.And(Ends.at(ds, ws), Rest.at(ds, ws))
@@ -317,20 +413,38 @@ def Flat.is(+f: Nt.Wd, +ds: List<&2, Blk>, +max: Nat) -> Data:
 # Growth
 # ------
 
-# y is x with some more versions: es and us are those of x, vs has the ones of y
-def Olds.after(+es: List<&2, El>, +us: List<&2, Old>, vs: List<&2, Old>, +fs: List<&2, El>) -> Data:
+# the address q is that of no version of the block whose first one is at p
+def Olds.fresh(+q: Nat, us: List<&2, Old>, +p: Nat) -> Data:
+  match us:
+    case Nil{}:
+      {Nat.is_eq(q, p) == False{} : Bool}
+    case Con{u, rest}:
+      Sp.And({Nat.is_eq(q, Old.adr(u)) == False{} : Bool}, Olds.fresh(q, rest, p))
+
+# y is x with some more versions: es and us are those of x, vs has the ones of y. The first one is at p
+def Olds.after(+es: List<&2, Row()>, +us: List<&2, Old>, vs: List<&2, Old>, +fs: List<&2, Row()>, +p: Nat) -> Data:
   match vs:
     case Nil{}:
-      Sp.And({es == fs : List<&2, El>}, {us == Nil{} : List<&2, Old>})
+      Sp.And({es == fs : List<&2, Row()>}, {us == Nil{} : List<&2, Old>})
     case Con{+v, +rest}:
-      Sp.Alt(Sp.And({es == fs : List<&2, El>}, {us == Con{v, rest} : List<&2, Old>}), Olds.after(es, us, rest, Els.undo(fs, v)))
+      Sp.Alt(Sp.And({es == fs : List<&2, Row()>}, {us == Con{v, rest} : List<&2, Old>}), Sp.And(Olds.fresh(Old.adr(v), rest, p), Olds.after(es, us, rest, Els.undo(fs, v), p)))
 
-def Blk.after(x: Blk, y: Blk) -> Data:
+def Ents.after(+vs: List<&2, Ent>, us: List<&2, Ent>) -> Data:
+  match us:
+    case Nil{}:
+      {vs == Nil{} : List<&2, Ent>}
+    case Con{+u, +rest}:
+      Sp.Alt({vs == Con{u, rest} : List<&2, Ent>}, Ents.after(vs, rest))
+
+# the block y, at b, is x with some more versions
+def Blk.after(x: Blk, y: Blk, +b: Nat) -> Data:
   match x y:
     case Blk{t, k, +es, +us} Blk{u, j, +fs, +vs}:
-      Sp.And(Sp.And({t == u : Sh}, {k == j : Nat}), Olds.after(es, us, vs, fs))
+      Sp.And(Sp.And({t == u : Sh}, {k == j : Nat}), Olds.after(es, us, vs, fs, 2n+b))
     case Gap{n} Gap{m}:
       {n == m : Nat}
+    case Log{n, +vs} Log{m, +us}:
+      Sp.And({n == m : Nat}, Ents.after(vs, us))
     case _ _:
       Empty
 
@@ -338,21 +452,21 @@ def Blks.after(ds: List<&2, Blk>, xs: List<&2, Blk>) -> Data:
   match ds xs:
     case Nil{} Nil{}:
       Unit
-    case Con{x, rest} Con{y, more}:
-      Sp.And(Blk.after(x, y), Blks.after(rest, more))
+    case Con{x, +rest} Con{y, more}:
+      Sp.And(Blk.after(x, y, Dir.end(rest)), Blks.after(rest, more))
     case _ _:
       Empty
 
 def Blk.is_gap(x: Blk) -> Bool:
   match x:
-    case Blk{_, _, _, _}:
-      False{}
     case Gap{_}:
       True{}
+    case _:
+      False{}
 
 # xs has the block x at b, perhaps with some more versions
 def Later(+x: Blk, +b: Nat, +xs: List<&2, Blk>) -> Data:
-  Hp.Ex(Blk, y => Sp.And(Dir.has(xs, b, y), Blk.after(x, y)))
+  Hp.Ex(Blk, y => Sp.And(Dir.has(xs, b, y), Blk.after(x, y, b)))
 
 # xs has the versions of ds, and perhaps new blocks and versions
 def Dir.after(ds: List<&2, Blk>, +xs: List<&2, Blk>) -> Data:
@@ -365,28 +479,24 @@ def Dir.after(ds: List<&2, Blk>, +xs: List<&2, Blk>) -> Data:
 # Arrays
 # ------
 
-def El.wd(e: Maybe<&2, El>) -> List<&2, Nt.Wd>:
-  match e:
-    case Some{El{w, _}}:
-      w
-    case None{}:
-      Nil{}
+def Row.or(e: Maybe<&2, Row()>) -> Row():
+  Maybe.default(&2, Row(), e, Nil{})
 
-def Row.head(w: List<&2, Nt.Wd>) -> Nt.Wd:
+def Row.head(w: Row()) -> Nt.Wd:
   match w:
     case Con{v, _}:
       v
     case Nil{}:
       Nt.Wd.none{}
 
-def Row.leaves(w: List<&2, Nt.Wd>) -> Sp.Tree:
+def Row.leaves(w: Row()) -> Sp.Tree:
   match w:
     case Con{v, rest}:
       Sp.Tree.con{Sp.Tree.leaf{v}, Row.leaves(rest)}
     case Nil{}:
       Sp.Tree.nil{}
 
-def Row.tree(t: Sh, w: List<&2, Nt.Wd>) -> Sp.Tree:
+def Row.tree(t: Sh, w: Row()) -> Sp.Tree:
   match t:
     case Sh{_, _, False{}}:
       Sp.Tree.leaf{Row.head(w)}
@@ -400,16 +510,16 @@ def Node.tree(x: Sp.Tree, y: Sp.Tree) -> Sp.Tree:
   Sp.Tree.cell{Nt.Cell.ctor{Sl.Name.node(), 2n}, True{}, Sp.Tree.con{x, Sp.Tree.con{y, Sp.Tree.nil{}}}}
 
 # the tree of 2^k elements from the element s on
-def Els.tree(+t: Sh, k: Nat, +s: Nat, +es: List<&2, El>) -> Sp.Tree:
+def Els.tree(+t: Sh, k: Nat, +s: Nat, +es: List<&2, Row()>) -> Sp.Tree:
   match k:
     case 0n:
-      Leaf.tree(Row.tree(t, El.wd(Els.get(es, s))))
+      Leaf.tree(Row.tree(t, Row.or(Els.get(es, s))))
     case 1n+(+p):
       Node.tree(Els.tree(t, p, s, es), Els.tree(t, p, Nat.add(Nt.Flat.size(p), s), es))
 
 # the word arr{a, s, k} stands for the tree z
 def Arr(+ds: List<&2, Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree) -> Data:
-  Hp.Ex(Sh, t => Hp.Ex(List<&2, El>, es => Sp.And(Dir.sees(ds, a, t, es), Sp.And(Sp.Le(Nat.add(Nt.Flat.size(k), s), Els.len(es)), Sp.And({Nt.Flat.is_at(k, s) == True{} : Bool}, {z == Els.tree(t, k, s, es) : Sp.Tree})))))
+  Hp.Ex(Sh, t => Hp.Ex(List<&2, Row()>, es => Sp.And(Dir.sees(ds, a, t, es), Sp.And(Sp.Le(Nat.add(Nt.Flat.size(k), s), Els.len(es)), Sp.And({Nt.Flat.is_at(k, s) == True{} : Bool}, {z == Els.tree(t, k, s, es) : Sp.Tree})))))
 
 # y is the tree x, where flat arrays stand for some parts
 def Rep(+ds: List<&2, Blk>, x: Sp.Tree, y: Sp.Tree) -> Data:

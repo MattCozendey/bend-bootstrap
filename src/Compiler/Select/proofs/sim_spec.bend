@@ -358,7 +358,7 @@ def Helper.run(x: Fix, +n: Nat, u: Nat, +ws: List<&2, Nt.Wd>, h: Here) -> Nt.Res
 
 # the steps that a walk to an old version of a flat array can take
 def Far(+x: Fix) -> Nat:
-  Nat.double(Nat.mul(Fix.max(x), Nt.Page.words()))
+  Nat.double(Nat.double(Nat.mul(Fix.max(x), Nt.Page.words())))
 
 # enough steps for each of them
 def Helper.steps(+x: Fix) -> Nat:

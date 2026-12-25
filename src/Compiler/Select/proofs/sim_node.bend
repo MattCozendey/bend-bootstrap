@@ -57,14 +57,15 @@ def after.more(+a: Nat, h: Ss.Here, k: Ss.Here, i: Ss.Here, one: Ss.Here.after(0
 
 # enough steps for a function of arrays, less 3
 def Few(+x: Ss.Fix) -> Nat:
-  Nat.add(61n, Nat.double(Nat.mul(Ss.Fix.max(x), Nt.Page.words())))
+  Nat.add(61n, Ss.Far(x))
 
 def Enough(+x: Ss.Fix) -> Nat:
   Gc.Steps(Ss.Fix.max(x))
 
-def few.most(+m: Nat) -> Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, Nat.double(m)))):
-  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, _)))
-  L.lin([m], L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.P{L.C{2n}, L.P{L.C{61n}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+def few.most(+m: Nat) -> Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, Nat.double(Nat.double(m))))):
+  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, Nat.double(_))))
+  %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, _)))
+  L.lin([m], L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.P{L.C{2n}, L.P{L.C{61n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}}, Nil{}, Unit{}, {==})
 
 def few.steps(+x: Ss.Fix) -> Gc.Le(Ac.Steps(Ss.Fix.max(x)), 2n+Few(x)):
   few.most(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))
@@ -382,9 +383,10 @@ def leaf.zero(k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +d: Bool, +z: Gc.T
 def Leaf.steps(+x: Ss.Fix) -> Nat:
   Nat.add(11n, Ss.Far(x))
 
-def leaf.most(+m: Nat) -> Gc.Le(10n+m, Nat.add(10n, Nat.double(m))):
-  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(10n+m, Nat.add(10n, _))
-  L.lin([m], L.P{L.C{10n}, L.V{0n}}, L.P{L.C{10n}, L.P{L.V{0n}, L.V{0n}}}, Nil{}, Unit{}, {==})
+def leaf.most(+m: Nat) -> Gc.Le(10n+m, Nat.add(10n, Nat.double(Nat.double(m)))):
+  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(10n+m, Nat.add(10n, Nat.double(_)))
+  %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(10n+m, Nat.add(10n, _))
+  L.lin([m], L.P{L.C{10n}, L.V{0n}}, L.P{L.C{10n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
 
 def leaf.steps(+x: Ss.Fix) -> Gc.Le(10n+Am.Most(Ss.Fix.max(x)), Nat.add(10n, Ss.Far(x))):
   leaf.most(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))

@@ -167,8 +167,8 @@ def loop.all(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +li
   %e : Ti.Goes(y, q, max, fl, z, _, fs, 1n+By.len(rs), p => Ti.Input.run(p, a, By.len(rs), w, Ss.Here.state(h), fs))
   Ti.loop(rs, y, fine, fs, linked, q, max, fl, z, a, Nil{}, w, h, r1)
 
-def Ts.begins(y, fine, fs, linked, q, max, m, r, g, new, old, z, i, a, ws, fl, input, free):
-  (+live, (hz, (_, (words, (room, (low, (+fe, four))))))) = input
+def Ts.begins(y, fine, fs, linked, q, max, m, r, g, new, old, z, i, a, ws, fl, fe, input, free):
+  (+live, (hz, (_, (words, (room, (low, (_, four))))))) = input
   +n = By.len(i)
   +nil = {Nt.Wd.ctor{Pg.Program.name.nil()} : Nt.Wd}
   Ti.goes.step(y, q, max, fl, z, i, fs, 1n+n, p => Ts.Turn.run(p, a, n, Hp.State.of(m, r, g), fs), p => Ti.Input.run(p, a, n, nil, Hp.State.of(Bottom.put(m), r, g), fs), +p => start.step(p, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n),
