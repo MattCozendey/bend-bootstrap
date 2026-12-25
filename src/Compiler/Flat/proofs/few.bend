@@ -132,6 +132,11 @@ def fun(-g: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.In
     obj(Fa.Def.tree(nt, Cd.Def.fun{k, d, w}), Names(v), 4n+f, D.tree(nt, k, d, w, Names(v), names.quans(v), K.p2.fst(F.Code.only(c, Names(v)), {Nat.is_le(1n+Nat.add(f, f), 2n+T.Cap(v)) == True{} : Bool}, b))),
     fun.funs(a, f, T.Cap(v), M.Arms(v), M.Size(v), n, ha, R.good.le(c, Names(v), 2n+T.Cap(v), b), M.cap(v), hn), fun.labs(l, M.Size(v), n, M.room(v, Nil{}), hn))
 
+def run.only(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term) -> C.Few(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Body(sg, k, v, Nil{})}}), Names(v), 1n+F.Code.funs(Body(sg, k, v, Nil{}))):
+  +c = Body(sg, k, v, Nil{})
+  +f = F.Code.funs(c)
+  D.run(ns, k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], c}, Names(v), K.p2.fst(F.Code.only(c, Names(v)), {Nat.is_le(1n+Nat.add(f, f), T.Cap(v)) == True{} : Bool}, body(sg, k, v, Nil{})))
+
 def run(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +n: Nat, +hn: {Nat.is_le(21n+M.Size(v), n) == True{} : Bool}) -> {Pl.Weight.is_few(Sides(ns, nt, Nil{}, Nv.Def.code.of(Nv.Sig.run{}, sg, k, v)), n) == True{} : Bool}:
   +c = Body(sg, k, v, Nil{})
   +w = {Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], c} : Cd.Code}
@@ -139,7 +144,7 @@ def run(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: 
   +l = M.Len(M.Term.names(v, Nil{}))
   +b = body(sg, k, v, Nil{})
   sum(Of(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w})), Of(Nil{}), Of(Nil{}), n, 1n+f, 0n, 0n, 2n+l, 0n, 0n,
-    obj(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w}), Names(v), 1n+f, D.run(ns, k, w, Names(v), K.p2.fst(F.Code.only(c, Names(v)), {Nat.is_le(1n+Nat.add(f, f), T.Cap(v)) == True{} : Bool}, b))), ({==}, {==}), ({==}, {==}),
+    obj(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w}), Names(v), 1n+f, run.only(sg, ns, k, v)), ({==}, {==}), ({==}, {==}),
     run.funs(f, T.Cap(v), M.Arms(v), M.Size(v), n, R.good.le(c, Names(v), T.Cap(v), b), M.cap(v), hn), run.labs(l, M.Size(v), n, M.room(v, Nil{}), hn))
 
 def any(takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +n: Nat, +hn: {Nat.is_le(21n+M.Size(v), n) == True{} : Bool}) ->

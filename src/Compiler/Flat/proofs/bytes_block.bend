@@ -16,6 +16,7 @@ import ../../Link/impl.bend as Lk
 import ../../Link/proofs/locals.bend as Lc
 import ../../Naive/proofs/lin.bend as Li
 import ../../Build/proofs/status_code.bend as Sc
+import ./bare.bend as Ba
 import ../impl.bend as Fa
 import ./bytes.bend as By
 import ./bytes_env.bend as En
@@ -39,7 +40,7 @@ def Ok(b: Bool) -> Data:
 def Holds(r: Fa.Flat, f: Nt.Fn, +nw: Nat, n: Nat, es: List<&2, Nt.Exp>, k: Nt.Exp, b: Nat) -> Data:
   match r:
     case Fa.Flat{c, bs, _}:
-      {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.put(Sl.Gen.fun(Sl.Code.gen(c, Sl.Env{n, es}, k, nw), f, nw))), Fi.Load(bs)), b) == True{} : Bool}
+      {Nat.is_le(Nat.add(7n+Sc.Fun.size(Ba.put(Sl.Gen.fun(Sl.Code.gen(c, Sl.Env{n, es}, k, nw), f, nw))), Fi.Load(bs)), b) == True{} : Bool}
 
 # Blocks that make no cell
 # ------------------------
@@ -50,7 +51,7 @@ def Gl() -> Pi.Reg:
 # the instruction i alone: c bytes for it, and 11 for the function
 def bare(+i: Nt.Ins, +f: Nt.Fn, +nw: Nat, +s: Nat, +c: Nat, +four: Ld.Four(nw), +fit: Ok(N.fits(7n, 1n+Fi.Top(i, nw))), cells: {Lc.Cells(i, False{}) == False{} : Bool},
   h: @+g: Ok(Fi.Go(Fi.Cls.small{}, Fi.Top(i, nw), U32.from_nat(Fi.Top(i, nw)), Gl())) -> {Nat.is_le(In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(U32.from_nat(Fi.Top(i, nw)), Gl(), 0n))), c) == True{} : Bool}) ->
-  {Nat.is_le(Nat.add(7n+Sc.Fun.size(Em.Fun.put(Nt.Fun{f, nw, i})), s), Nat.add(11n+c, s)) == True{} : Bool}:
+  {Nat.is_le(Nat.add(7n+Sc.Fun.size(Ba.put(Nt.Fun{f, nw, i})), s), Nat.add(11n+c, s)) == True{} : Bool}:
   +t = Fi.Top(i, nw)
   +m = U32.from_nat(t)
   +u = Fi.top.ge(i, nw)
