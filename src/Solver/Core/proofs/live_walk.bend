@@ -670,3 +670,181 @@ def term_23(-c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.fits(32n, P.Po
     us2 => s => y => St.May.yes{Ar.Both{Lt.Tr.var{U32.to_nat(l), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), top, U32.to_nat(x), v, its(St.Ctx.N(c), St.Ctx.ds(c), i, rest), us2, {==}, level_is(U32.to_nat(l), U32.to_nat(x), lo),
       level_lt(U32.to_nat(l), U32.to_nat(x), P.Pow(d), lo, guard_l(St.Ctx.N(c), d, most, p, g, kk, l, gg)), s, R.fst(Lt.Trace<d, us2, its(St.Ctx.N(c), St.Ctx.ds(c), i, rest)>, Front(rest), y)}, hf}})
 
+# Any term
+# --------
+
+def Asked(b: Bool, -G: Lv.Guard, -T: Bk.Term, -tk: Bool) -> Data:
+  match b:
+    case True{}:
+      Rf.Seen(G, T, tk)
+    case False{}:
+      Unit
+
+def MayK(+kd: U32) -> Bool:
+  Bool.or(U32.is_lt(U32.sub(kd, 1), 2), U32.is_eq(kd, S.K.REF()))
+
+def leafy_app(-q: Bk.Quan, -X: Bk.Term, Y: Bk.Term, h: R.Fa(Ev.Term.takes(Ev.Term.head(X)))) -> R.Tr(Lt.Leafy(Bk.Term.App{q, X, Y})):
+  match Y:
+    case Bk.Term.Var{a0}:
+      (%Equal.sym(Bool, Ev.Term.takes(Ev.Term.head(X)), False{}, h) : R.Tr(Bool.not(_)); {==})
+    case Bk.Term.Ref{a0}:
+      {==}
+    case Bk.Term.Ann{a0, a1}:
+      {==}
+    case Bk.Term.Let{a0, a1, a2}:
+      {==}
+    case Bk.Term.Typ{a0}:
+      {==}
+    case Bk.Term.Min{a0, a1}:
+      {==}
+    case Bk.Term.All{a0, a1, a2}:
+      {==}
+    case Bk.Term.Lam{a0, a1}:
+      {==}
+    case Bk.Term.App{a0, a1, a2}:
+      {==}
+    case Bk.Term.Sig{a0, a1, a2}:
+      {==}
+    case Bk.Term.Tup{a0, a1, a2}:
+      {==}
+    case Bk.Term.Prj{a0}:
+      {==}
+    case Bk.Term.Enu{a0}:
+      {==}
+    case Bk.Term.Lab{a0}:
+      {==}
+    case Bk.Term.Mat{a0, a1, a2}:
+      {==}
+    case Bk.Term.Efq{}:
+      {==}
+    case Bk.Term.Eql{a0, a1, a2}:
+      {==}
+    case Bk.Term.Rfl{}:
+      {==}
+    case Bk.Term.Rwt{a0, a1, a2}:
+      {==}
+
+def seen_calls(top: Bool, -G: Lv.Guard, -T: Bk.Term, -tk: Bool, x: Asked(Bool.and(top, True{}), G, T, tk), f: Rf.Seen(G, T, tk) -> Lt.Calls(True{}, T, G)) -> Lt.Calls(top, T, G):
+  match top:
+    case True{}:
+      f(x)
+    case False{}:
+      Unit{}
+
+def seen_front(top: Bool, leaf: Bool, -l: U32, -g: L.Guard, -k: Nat, -t: U32, -rest: Ens, -G: Lv.Guard, -q: Bk.Quan, -X: Bk.Term, +Y: Bk.Term, x: Asked(Bool.and(top, True{}), G, Bk.Term.App{q, X, Y}, False{}), lok: Leaf.ok(leaf, top, t)) -> Front(Con{En.term{l, g, k, top, leaf, t, Bk.Term.App{q, X, Y}}, rest}):
+  match top leaf lok:
+    case top False{} lok:
+      Unit{}
+    case False{} True{} Ar.Both{e, h}:
+      K.ff(R.Tr(Lt.Leafy(Bk.Term.App{q, X, Y})), e)
+    case True{} True{} lok:
+      leafy_app(q, X, Y, R.snd(R.Tr(Lv.Term.called(G, Bk.Term.App{q, X, Y})), {Ev.Term.takes(Ev.Term.head(Bk.Term.App{q, X, Y})) == False{} : Bool}, x))
+
+def name_known(-c: St.Ctx, +no: St.NamesOk<St.Ctx.N(c)>, -x: U32) -> {Mg.Names.get(St.Ctx.N(c), x) == Mg.Names.get(R.Known(c, no), x) : Mg.Name}:
+  %R.known_is(c, no) : {Mg.Names.get(_, x) == Mg.Names.get(R.Known(c, no), x) : Mg.Name}
+  {==}
+
+def pred_is(n: Nat, z: R.Fa(Nat.is_eq(n, 0n))) -> {n == 1n+K.pred(n) : Nat}:
+  match n:
+    case 0n:
+      K.ft({0n == 1n+K.pred(0n) : Nat}, z)
+    case 1n+p:
+      {==}
+
+def sucs_known(-c: St.Ctx, +no: St.NamesOk<St.Ctx.N(c)>, +n: Nat, -X: Bk.Term, z: R.Fa(Nat.is_eq(n, 0n))) ->
+  {Mg.Sucs(n, Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X) == Mg.Sucs(1n+K.pred(n), Mg.Names.get(R.Known(c, no), 5), Mg.Names.get(R.Known(c, no), 4), X) : Bk.Term}:
+  %R.known_is(c, no) : {Mg.Sucs(n, Mg.Names.get(_, 5), Mg.Names.get(_, 4), X) == Mg.Sucs(1n+K.pred(n), Mg.Names.get(R.Known(c, no), 5), Mg.Names.get(R.Known(c, no), 4), X) : Bk.Term}
+  Equal.cong(Nat, Bk.Term, a => Mg.Sucs(a, Mg.Names.get(R.Known(c, no), 5), Mg.Names.get(R.Known(c, no), 4), X), n, 1n+K.pred(n), pred_is(n, z))
+
+def app_calls(-G: Lv.Guard, -q: Bk.Quan, -X: Bk.Term, -Y: Bk.Term, -tk: Bool, x: Rf.Seen(G, Bk.Term.App{q, X, Y}, tk)) -> Lt.Calls(True{}, Bk.Term.App{q, X, Y}, G):
+  R.fst(R.Tr(Lv.Term.called(G, Bk.Term.App{q, X, Y})), {Ev.Term.takes(Ev.Term.head(Bk.Term.App{q, X, Y})) == tk : Bool}, x)
+
+def ref_calls(-G: Lv.Guard, -k: Mg.Name, -tk: Bool, x: Rf.Seen(G, Bk.Term.Ref{k}, tk)) -> Lt.Calls(True{}, Bk.Term.Ref{k}, G):
+  R.fst(R.Tr(Lv.Term.called(G, Bk.Term.Ref{k})), {Ev.Term.takes(Ev.Term.head(Bk.Term.Ref{k})) == tk : Bool}, x)
+
+def term_be(-T: Bk.Term, -l: Nat, x: TermOk<T, l>) -> R.Tr(Mg.Term.below(T, 0n)):
+  match x:
+    case TermOk{lo, be}:
+      be
+
+def ask_is(-m: St.M, -top: Bool, -t: U32, -G: Lv.Guard, -T: Bk.Term, -T2: Bk.Term, -k: Nat, +ek: {U.U(k) == S.Ref.kind(t) : U32}, eq: {T == T2 : Bk.Term}, x: St.May<m, Asked(Bool.and(top, L.Ref.may_call(t)), G, T, Rf.Tk(t))>) -> St.May<m, Asked(Bool.and(top, MayK(U.U(k))), G, T2, Rf.Head.takes(U.U(k)))>:
+  %eq : St.May<m, Asked(Bool.and(top, MayK(U.U(k))), G, _, Rf.Head.takes(U.U(k)))>
+  %Equal.sym(U32, U.U(k), S.Ref.kind(t), ek) : St.May<m, Asked(Bool.and(top, MayK(_)), G, T, Rf.Head.takes(_))>
+  x
+
+def term_at(k: Nat, -c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), +ud: {U.U(P.Pow(d)) == L.USES() : U32}, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +p: Nat, +us: Ar.Tree<U32>, +fu: P.Full(U32, d, us), +l: U32, +g: L.Guard, +kk: Nat, +top: Bool, +leaf: Bool, +t: U32, +rest: Ens, +gg: GuardOk<St.Ctx.N(c), d, most, p, g, kk, l>, +gr: Rest(c, d, most, w, p, U32.to_nat(l), rest), +no: St.NamesOk<St.Ctx.N(c)>, +T: Bk.Term, +ek: {U.U(k) == S.Ref.kind(t) : U32}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T), +gt: TermOk<T, U32.to_nat(l)>, +lok: Leaf.ok(leaf, top, t),
+  hq: St.May<m, Asked(Bool.and(top, L.Ref.may_call(t)), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), T, Rf.Tk(t))>
+) -> Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, T}, rest}>:
+  match k v:
+    case 0n v:
+      Empty.absurd(Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, T}, rest}>, v)
+    case 1n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.App{Mg.Quan.of(mm), X, Y}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_1(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, Y, px, py, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), term_is(T, Bk.Term.App{Mg.Quan.of(mm), X, Y}, U32.to_nat(l), eq, gt), Cp.may_map(m, Asked(Bool.and(top, True{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), Bk.Term.App{Mg.Quan.of(mm), X, Y}, False{}), Ar.Both<Lt.Calls(top, Bk.Term.App{Mg.Quan.of(mm), X, Y}, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk)), Front(Con{En.term{l, g, kk, top, leaf, t, Bk.Term.App{Mg.Quan.of(mm), X, Y}}, rest})>, +h => Ar.Both{seen_calls(top, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), Bk.Term.App{Mg.Quan.of(mm), X, Y}, False{}, h, z => app_calls(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), Mg.Quan.of(mm), X, Y, False{}, z)), seen_front(top, leaf, l, g, kk, t, rest, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), Mg.Quan.of(mm), X, Y, h, lok)}, ask_is(m, top, t, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), T, Bk.Term.App{Mg.Quan.of(mm), X, Y}, 1n, ek, eq, hq)))
+    case 2n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.App{Mg.Quan.of(mm), X, Y}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_2(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, Y, px, py, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), term_is(T, Bk.Term.App{Mg.Quan.of(mm), X, Y}, U32.to_nat(l), eq, gt), Cp.may_map(m, Asked(Bool.and(top, True{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), Bk.Term.App{Mg.Quan.of(mm), X, Y}, True{}), Ar.Both<Lt.Calls(top, Bk.Term.App{Mg.Quan.of(mm), X, Y}, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk)), Front(Con{En.term{l, g, kk, top, leaf, t, Bk.Term.App{Mg.Quan.of(mm), X, Y}}, rest})>, +h => Ar.Both{seen_calls(top, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), Bk.Term.App{Mg.Quan.of(mm), X, Y}, True{}, h, z => app_calls(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), Mg.Quan.of(mm), X, Y, True{}, z)), front_no(leaf, c, l, g, kk, top, t, Bk.Term.App{Mg.Quan.of(mm), X, Y}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok)}, ask_is(m, top, t, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), T, Bk.Term.App{Mg.Quan.of(mm), X, Y}, 2n, ek, eq, hq)))
+    case 3n Mg.View0{ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Ref{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, Equal.trans(Bk.Term, T, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(t))}, Bk.Term.Ref{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, eq, Equal.cong(Mg.Name, Bk.Term, x => Bk.Term.Ref{x}, Mg.Names.get(St.Ctx.N(c), S.Ref.at(t)), Mg.Names.get(R.Known(c, no), S.Ref.at(t)), name_known(c, no, S.Ref.at(t))))) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_3(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, Mg.Names.get(R.Known(c, no), S.Ref.at(t)), ek, Cp.may_map(m, Asked(Bool.and(top, True{}), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), Bk.Term.Ref{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, False{}), Ar.Both<Lt.Calls(top, Bk.Term.Ref{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk)), Front(Con{En.term{l, g, kk, top, leaf, t, Bk.Term.Ref{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}}, rest})>, +h => Ar.Both{seen_calls(top, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), Bk.Term.Ref{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, False{}, h, z => ref_calls(R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), Mg.Names.get(R.Known(c, no), S.Ref.at(t)), False{}, z)), front_no(leaf, c, l, g, kk, top, t, Bk.Term.Ref{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok)}, ask_is(m, top, t, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, kk), T, Bk.Term.Ref{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, 3n, ek, Equal.trans(Bk.Term, T, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), S.Ref.at(t))}, Bk.Term.Ref{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, eq, Equal.cong(Mg.Name, Bk.Term, x => Bk.Term.Ref{x}, Mg.Names.get(St.Ctx.N(c), S.Ref.at(t)), Mg.Names.get(R.Known(c, no), S.Ref.at(t)), name_known(c, no, S.Ref.at(t)))), hq)))
+    case 4n Mg.View1b{+mm, +a, +b, +e, +X, r, +px, ok1, +eq}:
+      term_4(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), T)
+    case 5n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Ann{X, Y}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_5(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, Y, px, py, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), term_is(T, Bk.Term.Ann{X, Y}, U32.to_nat(l), eq, gt), front_no(leaf, c, l, g, kk, top, t, Bk.Term.Ann{X, Y}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 6n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Let{Mg.Quan.of(mm), X, Y}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_6(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, Y, px, py, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), term_is(T, Bk.Term.Let{Mg.Quan.of(mm), X, Y}, U32.to_nat(l), eq, gt), front_no(leaf, c, l, g, kk, top, t, Bk.Term.Let{Mg.Quan.of(mm), X, Y}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 7n Mg.View3{+mm, +a, +b, +e, +X, +Y, +Z, r, +px, +py, +pz, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Rwt{X, Y, Z}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_7(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, Y, Z, px, pz, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), term_is(T, Bk.Term.Rwt{X, Y, Z}, U32.to_nat(l), eq, gt), front_no(leaf, c, l, g, kk, top, t, Bk.Term.Rwt{X, Y, Z}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 8n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Min{X, Y}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_8(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, Y, px, py, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), term_is(T, Bk.Term.Min{X, Y}, U32.to_nat(l), eq, gt), front_no(leaf, c, l, g, kk, top, t, Bk.Term.Min{X, Y}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 9n Mg.View1{+mm, +a, +b, +e, +X, r, +px, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Lam{Mg.Quan.of(mm), X}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_9(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, px, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), term_is(T, Bk.Term.Lam{Mg.Quan.of(mm), X}, U32.to_nat(l), eq, gt), front_no(leaf, c, l, g, kk, top, t, Bk.Term.Lam{Mg.Quan.of(mm), X}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 10n Mg.View1{+mm, +a, +b, +e, +X, r, +px, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Prj{X}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_10(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, px, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), term_is(T, Bk.Term.Prj{X}, U32.to_nat(l), eq, gt), front_no(leaf, c, l, g, kk, top, t, Bk.Term.Prj{X}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 11n Mg.View2b{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Mat{Mg.Names.get(R.Known(c, no), a), X, Y}, Equal.trans(Bk.Term, T, Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), a), X, Y}, Bk.Term.Mat{Mg.Names.get(R.Known(c, no), a), X, Y}, eq, Equal.cong(Mg.Name, Bk.Term, x => Bk.Term.Mat{x, X, Y}, Mg.Names.get(St.Ctx.N(c), a), Mg.Names.get(R.Known(c, no), a), name_known(c, no, a)))) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_11(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, Y, px, py, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), Mg.Names.get(R.Known(c, no), a), term_is(T, Bk.Term.Mat{Mg.Names.get(R.Known(c, no), a), X, Y}, U32.to_nat(l), Equal.trans(Bk.Term, T, Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), a), X, Y}, Bk.Term.Mat{Mg.Names.get(R.Known(c, no), a), X, Y}, eq, Equal.cong(Mg.Name, Bk.Term, x => Bk.Term.Mat{x, X, Y}, Mg.Names.get(St.Ctx.N(c), a), Mg.Names.get(R.Known(c, no), a), name_known(c, no, a))), gt), front_no(leaf, c, l, g, kk, top, t, Bk.Term.Mat{Mg.Names.get(R.Known(c, no), a), X, Y}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 12n Mg.View0{ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Efq{}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_12(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, ek, front_no(leaf, c, l, g, kk, top, t, Bk.Term.Efq{}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 13n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Tup{Mg.Quan.of(mm), X, Y}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_13(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, Y, px, py, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), term_is(T, Bk.Term.Tup{Mg.Quan.of(mm), X, Y}, U32.to_nat(l), eq, gt), front_no(leaf, c, l, g, kk, top, t, Bk.Term.Tup{Mg.Quan.of(mm), X, Y}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 14n Mg.View1b{+mm, +a, +b, +e, +X, r, +px, +ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Mg.Sucs(1n+K.pred(U32.to_nat(a)), Mg.Names.get(R.Known(c, no), 5), Mg.Names.get(R.Known(c, no), 4), X), Equal.trans(Bk.Term, T, Mg.Sucs(U32.to_nat(a), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X), Mg.Sucs(1n+K.pred(U32.to_nat(a)), Mg.Names.get(R.Known(c, no), 5), Mg.Names.get(R.Known(c, no), 4), X), eq, sucs_known(c, no, U32.to_nat(a), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok1)))))) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_14(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, a, b, e, X, px, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), K.pred(U32.to_nat(a)), Mg.Names.get(R.Known(c, no), 5), Mg.Names.get(R.Known(c, no), 4), term_is(T, Mg.Sucs(1n+K.pred(U32.to_nat(a)), Mg.Names.get(R.Known(c, no), 5), Mg.Names.get(R.Known(c, no), 4), X), U32.to_nat(l), Equal.trans(Bk.Term, T, Mg.Sucs(U32.to_nat(a), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X), Mg.Sucs(1n+K.pred(U32.to_nat(a)), Mg.Names.get(R.Known(c, no), 5), Mg.Names.get(R.Known(c, no), 4), X), eq, sucs_known(c, no, U32.to_nat(a), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok1))))), gt), front_no(leaf, c, l, g, kk, top, t, Mg.Sucs(1n+K.pred(U32.to_nat(a)), Mg.Names.get(R.Known(c, no), 5), Mg.Names.get(R.Known(c, no), 4), X), rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 15n Mg.View0{ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Lab{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, Equal.trans(Bk.Term, T, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), S.Ref.at(t))}, Bk.Term.Lab{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, eq, Equal.cong(Mg.Name, Bk.Term, x => Bk.Term.Lab{x}, Mg.Names.get(St.Ctx.N(c), S.Ref.at(t)), Mg.Names.get(R.Known(c, no), S.Ref.at(t)), name_known(c, no, S.Ref.at(t))))) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_15(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, Mg.Names.get(R.Known(c, no), S.Ref.at(t)), ek, front_no(leaf, c, l, g, kk, top, t, Bk.Term.Lab{Mg.Names.get(R.Known(c, no), S.Ref.at(t))}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 16n Mg.View0{ok1, +eq}:
+      Rf.free_no(S.Ref.at(t), (%eq : R.Tr(Mg.Term.below(_, 0n)); term_be(T, U32.to_nat(l), gt)), Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, T}, rest}>)
+    case 17n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.All{Mg.Quan.of(mm), X, Y}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_17(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, X, Y, ek, front_no(leaf, c, l, g, kk, top, t, Bk.Term.All{Mg.Quan.of(mm), X, Y}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 18n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Sig{Mg.Quan.of(mm), X, Y}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_18(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, mm, X, Y, ek, front_no(leaf, c, l, g, kk, top, t, Bk.Term.Sig{Mg.Quan.of(mm), X, Y}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 19n Mg.View1{+mm, +a, +b, +e, +X, r, +px, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Typ{X}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_19(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, X, ek, front_no(leaf, c, l, g, kk, top, t, Bk.Term.Typ{X}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 20n Mg.ViewL{+ks, ok1, p1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Enu{ks}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_20(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, ks, ek, front_no(leaf, c, l, g, kk, top, t, Bk.Term.Enu{ks}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 21n Mg.View3{+mm, +a, +b, +e, +X, +Y, +Z, r, +px, +py, +pz, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Eql{X, Y, Z}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_21(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, X, Y, Z, ek, front_no(leaf, c, l, g, kk, top, t, Bk.Term.Eql{X, Y, Z}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 22n Mg.View0{ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Rfl{}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_22(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, ek, front_no(leaf, c, l, g, kk, top, t, Bk.Term.Rfl{}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 23n Mg.View0{ok1, +eq}:
+      %Equal.sym(Bk.Term, T, Bk.Term.Var{U32.to_nat(S.Ref.at(t))}, eq) : Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, _}, rest}>
+      term_23(c, d, most, i, hd, ud, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, ek, term_is(T, Bk.Term.Var{U32.to_nat(S.Ref.at(t))}, U32.to_nat(l), eq, gt), front_no(leaf, c, l, g, kk, top, t, Bk.Term.Var{U32.to_nat(S.Ref.at(t))}, rest, (%ek : R.Fa(LeafK(_)); {==}), lok))
+    case 24n+j v:
+      Empty.absurd(Step<c, d, most, i, w, m, p, L.Term.go(L.Term.way(t), St.st(m), Ar.arr(U32, us), l, g, t, td(rest)), us, Con{En.term{l, g, kk, top, leaf, t, T}, rest}>, v)
+
