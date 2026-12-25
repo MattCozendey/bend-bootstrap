@@ -30,6 +30,7 @@ type Result = {
   readonly check: number;
   readonly steps: number;
   readonly most: number;
+  readonly reads: number;
   readonly mib: number;
 };
 
@@ -89,11 +90,12 @@ const getResult = (session: Session, blocks: readonly Block[], next: Int32Array,
   for (let block = blocks[Atomics.add(next, 0, 1)]; block !== undefined; block = blocks[Atomics.add(next, 0, 1)])
     replies.push({ from: block[0], reply: Buffer.from(getTurn(session, getCommand("C", block))) });
   return {
-    marks: replies.flatMap(({ from, reply }) => Array.from(reply.subarray(8).toString("latin1"), (mark, i) => [from + i, mark] as const)),
+    marks: replies.flatMap(({ from, reply }) => Array.from(reply.subarray(12).toString("latin1"), (mark, i) => [from + i, mark] as const)),
     start,
     check: performance.now() - before,
     steps: replies.reduce((sum, { reply }) => sum + reply.readUInt32BE(0), 0),
     most: replies.reduce((most, { reply }) => Math.max(most, reply.readUInt32BE(4)), 0),
+    reads: replies.reduce((sum, { reply }) => sum + reply.readUInt32BE(8), 0),
     mib: (session.memory.buffer.byteLength + session.flat.buffer.byteLength) / MIB,
   };
 };
@@ -133,8 +135,8 @@ if (isMainThread) {
   const marks = results.flatMap((result) => result.marks);
   const bad = marks.filter(([, mark]) => mark !== "1");
   console.log(`${defs} defs: found ${marks.length - bad.length}, bad ${bad.length}, ${(performance.now() - start).toFixed(0)} ms in all, parse ${read.toFixed(0)} ms`);
-  results.forEach(({ start, check, steps, most, mib }) =>
-    console.log(`start ${start.toFixed(0)} ms, check ${check.toFixed(0)} ms, ${steps} steps, most ${most} terms, ${mib.toFixed(0)} MiB`));
+  results.forEach(({ start, check, steps, most, reads, mib }) =>
+    console.log(`start ${start.toFixed(0)} ms, check ${check.toFixed(0)} ms, ${steps} steps, most ${most} terms, ${reads} reads, ${mib.toFixed(0)} MiB`));
   bad.slice(0, Number(show)).forEach(([place, mark]) => console.log("BAD", names[place], mark));
 } else {
   const { wasm, snapshot, next, blocks }: Task = workerData;

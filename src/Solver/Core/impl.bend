@@ -18,7 +18,8 @@ import ./parse.bend as P
 #                       power of two, and here its exponent
 #   T text              more defs of the book: whole ones, as `bend -o` writes them
 #   C from count        checks count defs from the index from on. The reply has the steps that all took,
-#                       the most terms that there were, and then a byte for each def
+#                       the most terms that there were, how many types and bodies of defs they read, and
+#                       then a byte for each def
 #
 # The byte of a def: 1 its check holds, T its type is no type, V its body has not the type, L the live
 # check does not hold, N an earlier def has its name, and ? the steps ran out.
@@ -27,9 +28,9 @@ import ./parse.bend as P
 # -----
 
 # order: the names of the defs. count: how many there are. room: how many terms the
-# store has place for. steps and most: what the last C took
+# store has place for. steps, most and reads: what the last C took
 type Core is Type:
-  Core{ns: P.Names, s: S.St, uses: Array<U32>, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32}
+  Core{ns: P.Names, s: S.St, uses: Array<U32>, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, reads: U32}
 
 type Reply is Type:
   Reply{r: List<&2, Word(8n)>, c: Core}
@@ -87,7 +88,7 @@ def St.new(rows: Nat, +book: Nat, +names: Nat) -> S.St:
 
 def Core.start(r: S.St & U32, room: U32, +names: Nat) -> Core:
   (s, _) = r
-  Core{Names.new(names), s, Array.new(U32, 18n, 0), Array.new(U32, names, 0), 0, room, False{}, 0, 0}
+  Core{Names.new(names), s, Array.new(U32, 18n, 0), Array.new(U32, names, 0), 0, room, False{}, 0, 0, 0}
 
 def Core.new(+rows: Nat, +book: Nat, +names: Nat) -> Core:
   Core.start(St.first(St.new(rows, book, names)), U32.shln(1, rows), names)
@@ -317,38 +318,39 @@ def Def.check(r: Found, uses: Array<U32>, +self: U32, steps: U32) -> Mark:
     case Found{s, S.Def{i, ty, v, f}}:
       Def.mark(U32.is_eq(i, self), St.begin(s, U32.is_eq(U32.and(f, 1), 1), steps), uses, self, ty, v)
 
-# n: the terms that there are. left: the steps
+# n: the terms that there are. left: the steps. reads: how many reads the log has
 type Used is Type:
-  Used{s: S.St, n: U32, left: U32}
+  Used{s: S.St, n: U32, left: U32, reads: U32}
 
 def St.used(s: S.St) -> Used:
   match s:
-    case S.St{rows, heads, mask, weak, +n, g, new, +left, w}:
-      Used{S.St{rows, heads, mask, weak, n, g, new, left, w}, n, left}
+    case S.St{rows, heads, mask, weak, +n, g, new, +left, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, open}}:
+      Used{
+        S.St{rows, heads, mask, weak, n, g, new, left, S.World{book, bm, defs, same, seen, log, logged, turn, mark, open}}, n, left, logged}
 
 type Tell is Type:
   Tell{b: U32, c: Core}
 
-def Core.tell(u: Used, b: U32, ns: P.Names, uses: Array<U32>, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, +all: U32) -> Tell:
+def Core.tell(u: Used, b: U32, ns: P.Names, uses: Array<U32>, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, reads: U32, +all: U32) -> Tell:
   match u:
-    case Used{s, n, +left}:
+    case Used{s, n, +left, logged}:
       Tell{
         Bool.pick(U32, U32.is_zero(left), 63, b),
-        Core{ns, s, uses, order, count, room, bad, U32.add(steps, U32.sub(all, left)), U32.max(most, n)}}
+        Core{ns, s, uses, order, count, room, bad, U32.add(steps, U32.sub(all, left)), U32.max(most, n), U32.add(reads, logged)}}
 
-def Core.marked(m: Mark, ns: P.Names, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, all: U32) -> Tell:
+def Core.marked(m: Mark, ns: P.Names, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, reads: U32, all: U32) -> Tell:
   match m:
     case Mark{s, uses, b}:
-      Core.tell(St.used(s), b, ns, uses, order, count, room, bad, steps, most, all)
+      Core.tell(St.used(s), b, ns, uses, order, count, room, bad, steps, most, reads, all)
 
 # a def may take 2^23 steps, and no more than there is room for terms: each new term is one
 def Core.limit(room: U32, n: U32) -> U32:
   U32.min(8388608, U32.sub(room, n))
 
-def Core.one.at(r: Array<U32> & U32, ns: P.Names, s: S.St, uses: Array<U32>, count: U32, +room: U32, bad: Bool, steps: U32, most: U32, i: U32, +mark: U32) -> Tell:
+def Core.one.at(r: Array<U32> & U32, ns: P.Names, s: S.St, uses: Array<U32>, count: U32, +room: U32, bad: Bool, steps: U32, most: U32, reads: U32, i: U32, +mark: U32) -> Tell:
   (order, k) = r
   +all = Core.limit(room, mark)
-  Core.marked(Def.check(Def.of(s, k), uses, U32.inc(i), all), ns, order, count, room, bad, steps, most, all)
+  Core.marked(Def.check(Def.of(s, k), uses, U32.inc(i), all), ns, order, count, room, bad, steps, most, reads, all)
 
 def St.marked(r: S.World & U32, rows: Array<S.Row>, heads: Array<S.Head>, mask: U32, weak: Array<S.Weak>, n: U32, g: U32, new: U32, left: U32) -> S.St & U32:
   (w, mark) = r
@@ -360,15 +362,15 @@ def St.mark(s: S.St) -> S.St & U32:
     case S.St{rows, heads, mask, weak, n, g, new, left, w}:
       St.marked(S.World.mark(w), rows, heads, mask, weak, n, g, new, left)
 
-def Core.one.mark(r: S.St & U32, ns: P.Names, uses: Array<U32>, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, +i: U32) -> Tell:
+def Core.one.mark(r: S.St & U32, ns: P.Names, uses: Array<U32>, order: Array<U32>, count: U32, room: U32, bad: Bool, steps: U32, most: U32, reads: U32, +i: U32) -> Tell:
   (s, mark) = r
-  Core.one.at(Array.get(U32, order, i), ns, s, uses, count, room, bad, steps, most, i, mark)
+  Core.one.at(Array.get(U32, order, i), ns, s, uses, count, room, bad, steps, most, reads, i, mark)
 
 # the check of the def at the place i
 def Core.one(c: Core, i: U32) -> Tell:
   match c:
-    case Core{ns, s, uses, order, count, room, bad, steps, most}:
-      Core.one.mark(St.mark(s), ns, uses, order, count, room, bad, steps, most, i)
+    case Core{ns, s, uses, order, count, room, bad, steps, most, reads}:
+      Core.one.mark(St.mark(s), ns, uses, order, count, room, bad, steps, most, reads, i)
 
 def Reply.put(t: Tell, r: List<&2, Word(8n)>) -> Reply:
   match t:
@@ -407,27 +409,27 @@ def Num.next(bs: List<&2, Word(8n)>) -> Num:
     case _:
       Num{0, Nil{}}
 
-def Core.read(d: Defs, uses: Array<U32>, room: U32, steps: U32, most: U32) -> Reply:
+def Core.read(d: Defs, uses: Array<U32>, room: U32, steps: U32, most: U32, reads: U32) -> Reply:
   match d:
     case Defs{P.Src{s, _, _, +bad, ns}, order, +i, _}:
       Reply{
         Con{Sd.Byte.from_u32(Bool.pick(U32, bad, 63, 79)), Bytes.four(i, Nil{})},
-        Core{ns, s, uses, order, i, room, bad, steps, most}}
+        Core{ns, s, uses, order, i, room, bad, steps, most, reads}}
 
 def Core.text(c: Core, bs: List<&2, Word(8n)>) -> Reply:
   match c:
-    case Core{ns, s, uses, order, count, room, bad, steps, most}:
-      Core.read(Defs.go(S.STEPS(), Defs{P.Src.new(s, bs, bad, ns), order, count, False{}}), uses, room, steps, most)
+    case Core{ns, s, uses, order, count, room, bad, steps, most, reads}:
+      Core.read(Defs.go(S.STEPS(), Defs{P.Src.new(s, bs, bad, ns), order, count, False{}}), uses, room, steps, most, reads)
 
 def Core.freeze(c: Core) -> Core:
   match c:
-    case Core{ns, s, uses, order, count, room, bad, _, _}:
-      Core{ns, St.freeze(s), uses, order, count, room, bad, 0, 0}
+    case Core{ns, s, uses, order, count, room, bad, _, _, _}:
+      Core{ns, St.freeze(s), uses, order, count, room, bad, 0, 0, 0}
 
 def Reply.stats(r: List<&2, Word(8n)>, c: Core) -> Reply:
   match c:
-    case Core{ns, s, uses, order, count, room, bad, +steps, +most}:
-      Reply{Bytes.four(steps, Bytes.four(most, r)), Core{ns, s, uses, order, count, room, bad, steps, most}}
+    case Core{ns, s, uses, order, count, room, bad, +steps, +most, +reads}:
+      Reply{Bytes.four(steps, Bytes.four(most, Bytes.four(reads, r))), Core{ns, s, uses, order, count, room, bad, steps, most, reads}}
 
 def Reply.end(r: Reply) -> Reply:
   match r:
@@ -446,7 +448,7 @@ def Core.ask(c: Core, r: Num) -> Reply:
 
 def Core.sized.names(rows: U32, book: U32, r: Num, c: Core) -> Reply:
   match r c:
-    case Num{names, _} Core{_, _, _, _, _, _, _, _, _}:
+    case Num{names, _} Core{_, _, _, _, _, _, _, _, _, _}:
       Reply{Con{Sd.Byte.from_u32(79), Nil{}}, Core.new(U32.to_nat(rows), U32.to_nat(book), U32.to_nat(names))}
 
 def Core.sized.book(rows: U32, r: Num, c: Core) -> Reply:
