@@ -92,10 +92,9 @@ theorem distinct_sound [Code B] (h : _root_.Has B p (distinctT ds)) : (ds.map (�
 def bookT (ds : List Def) : Term := cl "Sigma" [(Q0, Lab "Q1"), (Q0, Lab "Q1"), (Q0, defsGoodT ds), (Q0, Lam Q0 (distinctT ds))]
 def goodT (ds : List Def) (i : Nat) : Term := cl "Good" [(Q0, Form.defs ds), (Q0, Form.nat i)]
 
-theorem book_sound [Code B] (h : _root_.Has B p (bookT ds)) :
+theorem book_val [Code B] (h : Val v (mk B (bookT ds))) :
     (ds.map (·.k)).Nodup ∧ Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) := by
   obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
-  obtain ⟨v, h⟩ := Has.val h
   have c s : sub s (distinctT ds) = distinctT ds := by
     have d : sub s (Form.defs ds) = Form.defs ds := by rw [← defsF_utf nm hn]; exact (plain_defs nm).sub
     simp only [distinctT, Sound.cl, spine, sub, d]
@@ -104,6 +103,10 @@ theorem book_sound [Code B] (h : _root_.Has B p (bookT ds)) :
     rw [e]; rfl
   obtain ⟨a, b, ha, hb⟩ := val_sigma (h.to e)
   exact ⟨distinct_nodup nm hn (hb.to (by rw [den_eq, c])), defs_good_book nm hn ha⟩
+
+theorem book_sound [Code B] (h : _root_.Has B p (bookT ds)) :
+    (ds.map (·.k)).Nodup ∧ Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) :=
+  book_val (Has.val h).choose_spec
 
 theorem good_sound [Code B] (h : _root_.Has B p (goodT ds i)) :
     ∃ d, ds[i]? = some d ∧ DefGood ds i d ∧ Book.index (Book.of ds) d.k = some i := by
@@ -136,10 +139,9 @@ theorem keep_q [Code B] : ∀ {ds : List Def}, ⟪"Defs.keep" Q1 (mk B (defsF nm
     rw [names_has_q, keep_if_q, keep_q]
     by_cases h : d.k ∈ ks <;> simp [h] <;> rfl
 
-theorem proven_sound [Code B] (h : _root_.Has B p (Solver.provenOf ds k)) :
+theorem proven_val [Code B] (h : Val v (mk B (Solver.provenOf ds k))) :
     ∃ ks d, Book.get (Solver.keep ds ks) k = some d ∧ Book.WellTyped (Solver.keep ds ks) ∧ Book.Live (Solver.keep ds ks) := by
   obtain ⟨nm, _, hn⟩ := name_all (k :: defsNames ds)
-  obtain ⟨v, h⟩ := Has.val h
   unfold Solver.provenOf at h
   rw [← defsF_utf nm fun s hs => hn s (.tail _ hs), ← nameF_utf nm (hn k (.head _))] at h
   have g0 := (provenV.iff (l := [mk B (defsF nm ds), mk B (nameF nm k)])).1 h
@@ -155,6 +157,10 @@ theorem proven_sound [Code B] (h : _root_.Has B p (Solver.provenOf ds k)) :
     rw [book_get_q] at e1
     exact ⟨ks, d, md nm e1, good_book fun n d e => by have := defs_good_of nm (i := 0) hg n d e; rwa [Nat.zero_add] at this⟩
   · exact (arms_nil.1 g0).elim
+
+theorem proven_sound [Code B] (h : _root_.Has B p (Solver.provenOf ds k)) :
+    ∃ ks d, Book.get (Solver.keep ds ks) k = some d ∧ Book.WellTyped (Solver.keep ds ks) ∧ Book.Live (Solver.keep ds ks) :=
+  proven_val (Has.val h).choose_spec
 
 end Sound
 
