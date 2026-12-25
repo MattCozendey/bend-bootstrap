@@ -1,11 +1,11 @@
-// Hides the proof of a law of a book and lets the search (search.bend) find it again, one law at a time. Then the
-// core judges the bodies that were found.
+// Makes a law of a book a hole and lets the proposer (search.bend) find a body for it, one law at a time. Then the core
+// judges the bodies that were found.
 //
-//   bun search.ts <search.wasm> <core.wasm> <book> <names> <fuel> <shard> <stride> [out]
+//   bun search.ts <search.wasm> <core.wasm> <book> <names> <steps> <shard> <stride> [out]
 //
-// The book is the bytes that src/Solver/scripts/book.ts writes. names has the laws, one on each line: the search
-// gets each stride-th one, from the line shard on. fuel is how many steps one search may take, with those of its own
-// checks. out gets a line for each law. src/Solver/Store/bench/trial.ts says how to make a module: search.wasm is of
+// The book is the bytes that src/Solver/scripts/book.ts writes. names has the laws, one on each line: the proposer gets
+// each stride-th one, from the line shard on. steps is what one search may take, with its own checks; tN is the turn N of
+// Propose. out gets a line for each law. src/Solver/Store/bench/trial.ts says how to make a module: search.wasm is of
 // search.bend and core.wasm of core.bend.
 //
 // The env: LIMITS="register=value,.." sets limits of search_kit.bend.
@@ -18,8 +18,9 @@ import { getCommand, getDefs, getJudged, sendBook } from "./book.ts";
 
 // types
 
-// says: F found, U the fuel ended, D there is nothing more to try, C the fuel ended in the check of a body. bad: the
-// proposals that the core refused, and why the first one was: 1 its type, 2 the live check
+// says: F found, U the steps ended, D there is nothing more to try, C the steps ended in the check of a body, B the book
+// does not fit, N it is no law, L the body is too large. bad: the proposals that its own check refused, and why the first
+// one was: 1 its type, 2 the live check. edit: the time to make the hole
 type Row = {
   readonly name: string;
   readonly place: number;
@@ -29,6 +30,7 @@ type Row = {
   readonly depth: number;
   readonly steps: number;
   readonly ms: number;
+  readonly edit: number;
   readonly body: Uint8Array;
 };
 
@@ -36,6 +38,8 @@ type Row = {
 
 // the letter of the core for a def that it accepts
 const ACCEPTED = "1";
+// a register that no limit has
+const UNUSED = 63;
 
 // functions
 
@@ -45,32 +49,38 @@ const getPart = (values: readonly number[], p: number): string =>
 
 // side effects
 
-const [wasm, core, file, list, fuel = "30000", shard = "0", stride = "5", out] = process.argv.slice(2);
-if (wasm === undefined || core === undefined || file === undefined || list === undefined) throw Error("bun search.ts <search.wasm> <core.wasm> <book> <names> <fuel> <shard> <stride> [out]");
+const [wasm, core, file, list, steps = "30000", shard = "0", stride = "5", out] = process.argv.slice(2);
+if (wasm === undefined || core === undefined || file === undefined || list === undefined) throw Error("bun search.ts <search.wasm> <core.wasm> <book> <names> <steps> <shard> <stride> [out]");
 const book = readFileSync(file);
 const defs = getDefs(book);
 const session = getSession(new WebAssembly.Module(readFileSync(wasm)));
-getTurn(session, getCommand("I", [22, 21, 18, 21]));
 sendBook(session, book);
 const places = new Map(defs.map(({ name }, i) => [name, i]));
 const names = readFileSync(list, "utf8").split("\n").filter((name, i) => name !== "" && i % Number(stride) === Number(shard));
 const start = performance.now();
-getTurn(session, getCommand("S", [0, 1]));
-(process.env.LIMITS ?? "").split(",").filter((x) => x !== "").forEach((x) => getTurn(session, getCommand("P", x.split("=").map(Number))));
-console.log(`${names.length} laws, ${(performance.now() - start).toFixed(0)} ms for the index`);
+[`${UNUSED}=0`, ...(process.env.LIMITS ?? "").split(",").filter((x) => x !== "")].forEach((x) => getTurn(session, getCommand("P", x.split("=").map(Number))));
+console.log(`${names.length} laws, ${(performance.now() - start).toFixed(0)} ms for the kept value of ${defs.length} defs`);
+const turn = steps.startsWith("t") ? Number(steps.slice(1)) : undefined;
 const rows = names.map((name): Row => {
   const place = places.get(name);
   if (place === undefined) throw Error(`no def ${name}`);
   const before = performance.now();
-  const reply = Buffer.from(getTurn(session, getCommand("S", [place, Number(fuel)])));
-  const ms = performance.now() - before;
-  return { name, place, says: "UFDC"[reply[0] ?? 0] ?? "?", why: reply[1] ?? 0, bad: reply.readUInt32BE(2), depth: reply.readUInt32BE(6), steps: Number(fuel) - reply.readUInt32BE(10), ms, body: reply.subarray(14) };
+  getTurn(session, getCommand("H", [place, 0]));
+  const hidden = performance.now();
+  const reply = Buffer.from(getTurn(session, turn === undefined ? getCommand("Q", [place, Number(steps)]) : getCommand("T", [place, turn])));
+  const ms = performance.now() - hidden;
+  getTurn(session, getCommand("S", [place, 0]));
+  const row = { name, place, ms, edit: hidden - before };
+  if (turn !== undefined) return { ...row, says: reply.length > 0 ? "F" : "U", why: 0, bad: 0, depth: 0, steps: 0, body: reply };
+  const says = "UFDCBN"[reply[0] ?? 0] ?? "?";
+  const body = reply.subarray(14);
+  return { ...row, says: body.length === 0 && (says === "F" || says === "C") ? "L" : says, why: reply[1] ?? 0, bad: reply.readUInt32BE(2), depth: reply.readUInt32BE(6), steps: Number(steps) - reply.readUInt32BE(10), body };
 });
-const letters = getJudged(new WebAssembly.Module(readFileSync(core)), book, defs, new Map(rows.filter(({ says }) => says === "F" || says === "C").map(({ place, body }) => [place, body])));
+const letters = getJudged(new WebAssembly.Module(readFileSync(core)), book, defs, new Map(rows.filter(({ body }) => body.length > 0).map(({ place, body }) => [place, body])));
 const found = rows.filter(({ place }) => letters.get(place) === ACCEPTED);
 const rest = rows.filter(({ place }) => letters.get(place) !== ACCEPTED);
 const getTimes = (some: readonly Row[]): string => `half ${getPart(some.map(({ ms }) => ms), 0.5)}, 90% ${getPart(some.map(({ ms }) => ms), 0.9)}`;
-console.log(`fuel ${fuel}: ${found.length} of ${rows.length} accepted by the core (${(100 * found.length / rows.length).toFixed(1)}%), ${letters.size - found.length} given and refused; accepted in ms: ${getTimes(found)}; the rest: ${getTimes(rest)}`);
-console.log(`the rest: ${rest.filter(({ says }) => says === "U").length} the fuel ended, ${rest.filter(({ says }) => says === "D").length} nothing more to try; refused inside ${rows.reduce((sum, { bad }) => sum + bad, 0)}`);
+console.log(`steps ${steps}: ${found.length} of ${rows.length} accepted by the core (${(100 * found.length / rows.length).toFixed(1)}%), ${letters.size - found.length} given and refused; accepted in ms: ${getTimes(found)}; the rest: ${getTimes(rest)}`);
+console.log(`the rest: ${[...new Set(rest.map(({ says }) => says))].sort().map((x) => `${x} ${rest.filter(({ says }) => says === x).length}`).join(", ")}; refused inside ${rows.reduce((sum, { bad }) => sum + bad, 0)}; an edit in ms: half ${getPart(rows.map(({ edit }) => edit), 0.5)}, 90% ${getPart(rows.map(({ edit }) => edit), 0.9)}, most ${getPart(rows.map(({ edit }) => edit), 0.999)}`);
 rest.filter(({ place }) => letters.has(place)).slice(0, 5).forEach(({ name, place, says }) => console.log(`the core says ${letters.get(place)} to the body (${says}) of ${name}`));
 if (out !== undefined) writeFileSync(out, rows.map(({ name, place, says, why, bad, depth, steps, ms }) => `${says}${letters.get(place) ?? "-"} ${why} ${bad} ${depth} ${steps} ${ms.toFixed(2)} ${name}\n`).join(""));

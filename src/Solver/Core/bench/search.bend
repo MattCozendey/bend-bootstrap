@@ -1,17 +1,23 @@
-# The search as a session, to measure it: bench/search.ts is its host. The commands I and B are those of
-# ../impl.bend. S from fuel: hides the body of the def at the index from, and searches for one with so many steps.
-# The reply: what the search says and why (Got of ../propose.bend), how many proposals the core refused, the depth,
-# the steps that are left, and the tokens of the body.
+# The proposer (../propose.bend) as a session, to measure it: bench/search.ts is its host. The commands, with numbers of
+# four bytes:
+#   B tokens        more of the book. The first other command makes the kept value
+#   H from          the def at the index from is a hole now
+#   S from          it is as in the book again
+#   Q from steps    a search for this hole. The reply: what it says and why (Tell of ../propose.bend), how many
+#                   proposals its own check refused, the depth, the steps that are left, and the tokens of the body
+#   T from turn     a call of Propose for this hole. The reply: the tokens of the first body, or nothing
+#   P register x    sets a limit of ../search_kit.bend
 
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../store.bend as S
-import ../read.bend as R
+import ../../../Book/impl.bend as Bk
 import ../impl.bend as C
+import ../solver_laws.bend as Sl
+import ../proposal.bend as P
 import ../search_kit.bend as K
+import ../search_book.bend as B
 import ../propose.bend as Pr
 import ../write.bend as Wr
-import ../../../Book/impl.bend as Bk
 
 # A session asks its host with a constructor whose name is Do (Session/impl.bend)
 type Live is Type:
@@ -19,130 +25,107 @@ type Live is Type:
   End{}
 
 type Host is Type:
-  Host.core{c: C.Core}
-  Host.book{q: K.Q, order: Array<U32>, count: U32, uses: Array<U32>, room: U32, rows: Array<R.Letter>, inv: Array<U32>}
+  Host.read{st: Maybe<List<&2, Bk.Item>>}
+  Host.book{ds: List<&2, Bk.Def>, kept: B.Kept}
 
 type Back is Type:
   Back{r: List<&2, Word(8n)>, h: Host}
 
-def Host.of(x: Pr.Order, count: U32, uses: Array<U32>, room: U32, rows: Array<R.Letter>, inv: Array<U32>) -> Host:
+def Body.bytes(v: Maybe<&2, Bk.Term>) -> List<&2, Word(8n)>:
+  match v:
+    case None{}:
+      Nil{}
+    case Some{v}:
+      Wr.Write.term(v, Nil{})
+
+def Tell.back(x: Pr.Tell, ds: List<&2, Bk.Def>) -> Back:
   match x:
-    case Pr.Order{q, order}:
-      Host.book{q, order, count, uses, room, rows, inv}
+    case Pr.Tell{kept, v, says, bad, why, d, left}:
+      Back{
+        Con{Sd.Byte.from_u32(says), Con{Sd.Byte.from_u32(why), C.Bytes.four(bad, C.Bytes.four(d, C.Bytes.four(left, Body.bytes(v))))}},
+        Host.book{ds, kept}}
 
-def Host.named(o: Pr.Out, order: Array<U32>, +count: U32, uses: Array<U32>, room: U32) -> Host:
-  match o:
-    case Pr.Out{s, rows, inv, _}:
-      Host.of(Pr.Order.new(s, order, count), count, uses, room, rows, inv)
+def Proposals.bytes(ps: List<&2, P.Proposal>) -> List<&2, Word(8n)>:
+  match ps:
+    case Con{P.Proposal.fill{Con{Sl.Choice{_, v}, _}, _}, _}:
+      Wr.Write.term(v, Nil{})
+    case _:
+      Nil{}
 
-def Host.start(c: C.Core) -> Host:
-  match c:
-    case C.Core{R.Reader{s, ns, _, order, count, _}, uses, room, _, _, _, _, _}:
-      Host.named(Pr.Out.new(s, ns, 18n), order, count, uses, room)
+def Proposed.back(r: B.Kept & List<&2, P.Proposal>, ds: List<&2, Bk.Def>) -> Back:
+  (kept, ps) = r
+  Back{Proposals.bytes(ps), Host.book{ds, kept}}
 
-# The commands
-# ------------
+# way: the command
+def Host.def(way: Nat, d: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>, kept: B.Kept, x: U32) -> Back:
+  match way d:
+    case _ None{}:
+      Back{Nil{}, Host.book{ds, kept}}
+    case 0n Some{Bk.Def{+k, T, _, _}}:
+      Back{Nil{}, Host.book{ds, Pr.Propose.edit(kept, Sl.Change.put{Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, True{}}, ds)}}
+    case 1n Some{d}:
+      Back{Nil{}, Host.book{ds, Pr.Propose.edit(kept, Sl.Change.put{d, False{}}, ds)}}
+    case 2n Some{Bk.Def{k, _, _, _}}:
+      Tell.back(Pr.Hole(kept, k, x), ds)
+    case _ Some{Bk.Def{k, _, _, _}}:
+      Proposed.back(Pr.Propose(kept, [k], x), ds)
 
-# says, why, and what comes after
-def Got.bytes(says: U32, why: U32, bad: U32, d: U32, left: U32, bs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Con{Sd.Byte.from_u32(says), Con{Sd.Byte.from_u32(why), C.Bytes.four(bad, C.Bytes.four(d, C.Bytes.four(left, bs)))}}
+def Kept.limit(kept: B.Kept, i: U32, x: U32) -> B.Kept:
+  match kept:
+    case B.Kept{q, uses, names, room, top, fits, at}:
+      B.Kept{K.Q.set(q, i, x), uses, names, room, top, fits, at}
 
-def Got.back(r: Pr.Out & Bk.Term, head: List<&2, Word(8n)> -> List<&2, Word(8n)>, m: Array<U32>, order: Array<U32>, count: U32, uses: Array<U32>, room: U32, +k: U32, d: S.Def) -> Back:
-  (o, v) = r
-  Pr.Out{s, rows, inv, _} = o
-  Back{head(Wr.Write.term(v, Nil{})), Host.book{K.Q{R.Def.store(s, k, d), m}, order, count, uses, room, rows, inv}}
+# the letters are H 72, S 83, Q 81, T 84 and P 80
+def Host.two(limit: Bool, +b: U32, ds: List<&2, Bk.Def>, kept: B.Kept, i: U32, r: C.Num) -> Back:
+  match limit r:
+    case True{} C.Num{x, _}:
+      Back{Nil{}, Host.book{ds, Kept.limit(kept, i, x)}}
+    case False{} C.Num{x, _}:
+      +ds = ds
+      Host.def(
+        Bool.pick(Nat, U32.is_eq(b, 72), 0n, Bool.pick(Nat, U32.is_eq(b, 83), 1n, Bool.pick(Nat, U32.is_eq(b, 81), 2n, 3n))),
+        List.get(&2, Bk.Def, ds, U32.to_nat(i)), ds, kept, x)
 
-# the reply has {==} for no body
-def Got.out(x: Pr.Got, order: Array<U32>, count: U32, room: U32, rows: Array<R.Letter>, inv: Array<U32>, k: U32, d: S.Def) -> Back:
-  match x:
-    case Pr.Got{K.Q{s, m}, uses, says, +v, bad, why, depth, left}:
-      Got.back(
-        Pr.Out.term(4096n, False{}, Pr.Out{s, rows, inv, Pr.NODES()}, Bool.pick(U32, U32.is_zero(v), S.RFL(), v)),
-        bs => Got.bytes(says, why, bad, depth, left, bs), m, order, count, uses, room, k, d)
-
-def Ask.def(x: C.Found, m: Array<U32>, order: Array<U32>, count: U32, uses: Array<U32>, room: U32, rows: Array<R.Letter>, inv: Array<U32>, +k: U32, fuel: U32) -> Back:
-  match x:
-    case C.Found{s, S.Def{+i, +ty, v, +f}}:
-      Got.out(Pr.Search.def(s, m, uses, k, i, ty, f, fuel), order, count, room, rows, inv, k, S.Def{i, ty, v, f})
-
-def Ask.at(r: Array<U32> & U32, q: K.Q, count: U32, uses: Array<U32>, room: U32, rows: Array<R.Letter>, inv: Array<U32>, fuel: U32) -> Back:
-  match r q:
-    case (order, +k) K.Q{s, m}:
-      Ask.def(C.Def.of(s, k), m, order, count, uses, room, rows, inv, k, fuel)
-
-def Ask.of(h: Host, from: U32, fuel: U32) -> Back:
-  match h:
-    case Host.core{c}:
-      Back{Nil{}, Host.core{c}}
-    case Host.book{q, order, +count, uses, room, rows, inv}:
-      Ask.at(Array.get(U32, order, U32.sub(U32.sub(count, 1), from)), q, count, uses, room, rows, inv, fuel)
-
-def Host.ready(h: Host) -> Host:
-  match h:
-    case Host.core{c}:
-      Host.start(C.Core.freeze(c))
-    case Host.book{q, order, count, uses, room, rows, inv}:
-      Host.book{q, order, count, uses, room, rows, inv}
-
-def Ask.fuel(h: Host, from: U32, r: C.Num) -> Back:
-  match r:
-    case C.Num{fuel, _}:
-      Ask.of(Host.ready(h), from, fuel)
-
-def Ask.from(h: Host, r: C.Num) -> Back:
-  match r:
-    case C.Num{from, rest}:
-      Ask.fuel(h, from, C.Num.next(rest))
-
-def Host.reply(r: C.Reply) -> Back:
-  match r:
-    case C.Reply{bs, c}:
-      Back{bs, Host.core{c}}
-
-def Host.other(h: Host, bs: List<&2, Word(8n)>) -> Back:
-  match h:
-    case Host.core{c}:
-      Host.reply(C.Core.run(bs, c))
-    case Host.book{q, order, count, uses, room, rows, inv}:
-      Back{Nil{}, Host.book{q, order, count, uses, room, rows, inv}}
-
-def Host.limit(h: Host, i: U32, r: C.Num) -> Back:
-  match h r:
-    case Host.book{q, order, count, uses, room, rows, inv} C.Num{x, _}:
-      Back{Nil{}, Host.book{K.Q.set(q, i, x), order, count, uses, room, rows, inv}}
-    case h _:
-      Back{Nil{}, h}
-
-def Host.limits(h: Host, r: C.Num) -> Back:
+def Host.one(b: U32, ds: List<&2, Bk.Def>, kept: B.Kept, r: C.Num) -> Back:
   match r:
     case C.Num{i, rest}:
-      Host.limit(h, i, C.Num.next(rest))
+      +b = b
+      Host.two(U32.is_eq(b, 80), b, ds, kept, i, C.Num.next(rest))
 
-# the letter P is 80: the register i gets the value x
-def Host.else.if(limits: Bool, h: Host, b: Word(8n), bs: List<&2, Word(8n)>) -> Back:
-  match limits:
+def Book.of(r: Maybe<List<&2, Bk.Def>>) -> List<&2, Bk.Def>:
+  match r:
+    case None{}:
+      Nil{}
+    case Some{ds}:
+      ds
+
+def Read.go(bs: List<&2, Word(8n)>, st: Maybe<List<&2, Bk.Item>>) -> Maybe<List<&2, Bk.Item>>:
+  match bs:
+    case Con{tag, Con{b, rest}}:
+      Read.go(rest, Bk.Book.read.step(st, tag, b))
+    case _:
+      st
+
+def Host.make(b: U32, +ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>) -> Back:
+  Host.one(b, ds, Pr.Propose.make(ds), C.Num.next(bs))
+
+# the letter B is 66
+def Host.first(more: Bool, st: Maybe<List<&2, Bk.Item>>, b: U32, bs: List<&2, Word(8n)>) -> Back:
+  match more:
     case True{}:
-      Host.limits(h, C.Num.next(bs))
+      Back{Nil{}, Host.read{Read.go(bs, st)}}
     case False{}:
-      Host.other(h, Con{b, bs})
-
-def Host.else(h: Host, +b: Word(8n), bs: List<&2, Word(8n)>) -> Back:
-  Host.else.if(U32.is_eq(Sd.Byte.to_u32(b), 80), h, b, bs)
-
-# the letter S is 83
-def Host.if(asks: Bool, h: Host, +b: Word(8n), bs: List<&2, Word(8n)>) -> Back:
-  match asks:
-    case True{}:
-      Ask.from(h, C.Num.next(bs))
-    case False{}:
-      Host.else(h, b, bs)
+      Host.make(b, Book.of(Bk.Book.read.done(st)), bs)
 
 def Host.run(h: Host, i: List<&2, Word(8n)>) -> Back:
-  match i:
-    case Nil{}:
+  match h i:
+    case h Nil{}:
       Back{Nil{}, h}
-    case Con{+b, bs}:
-      Host.if(U32.is_eq(Sd.Byte.to_u32(b), 83), h, b, bs)
+    case Host.read{st} Con{b, bs}:
+      +b = Sd.Byte.to_u32(b)
+      Host.first(U32.is_eq(b, 66), st, b, bs)
+    case Host.book{ds, kept} Con{b, bs}:
+      Host.one(Sd.Byte.to_u32(b), ds, kept, C.Num.next(bs))
 
 def Live.turn(n: Nat, r: Back) -> Live:
   match n r:
@@ -152,4 +135,4 @@ def Live.turn(n: Nat, r: Back) -> Live:
       Do{bs, i => Live.turn(p, Host.run(h, i))}
 
 def main(i: List<&2, Word(8n)>) -> Live:
-  Live.turn(U32.to_nat(4294967295), Host.run(Host.core{C.Core.first()}, i))
+  Live.turn(U32.to_nat(4294967295), Host.run(Host.read{Some{Nil{}}}, i))

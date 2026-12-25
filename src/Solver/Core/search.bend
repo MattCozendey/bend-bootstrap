@@ -324,6 +324,15 @@ def Tick(x: Search) -> Told:
         q => Told{Search{q, Go.fail{}, Nil{}, max, t}, 2, 0},
         q => Search.at(K.Q.set(q, K.Reg.deep(), 0), Start(t, U32.inc(max)), Nil{}, U32.inc(max), t)))
 
+# after a move in which the steps ended, all that it says may be wrong: the search stands where it was before the move
+def Tick.whole(x: Told, go: Go, fs: List<&2, Frame>, d: U32) -> Told:
+  match x:
+    case Told{Search{q, +go2, +fs2, +d2, +t}, +says, +b}:
+      K.On(Told, K.Q.left(q), q => +left =>
+      K.If(Told, U32.is_zero(left), q,
+        q => Told{Search{q, go, fs, d, t}, 0, 0},
+        q => Told{Search{q, go2, fs2, d2, t}, says, b}))
+
 # at most n moves
 def Search.go(n: Nat, x: Told) -> Told:
   match n x:
@@ -333,9 +342,18 @@ def Search.go(n: Nat, x: Told) -> Told:
       K.On(Told, K.Q.left(q), q => +left =>
       K.If(Told, U32.is_zero(left), q,
         q => Told{Search{q, go, fs, d, t}, 0, b},
-        q => Search.go(p, Tick(Search{q, go, fs, d, t}))))
+        q => Search.go(p, Tick.whole(Tick(Search{q, go, fs, d, t}), go, fs, d))))
     case 1n+_ x:
       x
+
+# a search without its store
+type Rest is Data:
+  Rest{go: Go, fs: List<&2, Frame>, d: U32, t: U32}
+
+def Rest.with(x: Rest, q: K.Q) -> Search:
+  match x:
+    case Rest{go, fs, d, t}:
+      Search{q, go, fs, d, t}
 
 # goes on until the store has no steps left, or there is a proposal
 def Search.run(x: Search) -> Told:
