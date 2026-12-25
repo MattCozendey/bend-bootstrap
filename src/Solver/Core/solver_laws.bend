@@ -595,8 +595,11 @@ def Law.Reads(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2,
 def Sure(v: Contract.Verdict) -> Type:
   {v == Contract.Verdict.Unknown{} : Contract.Verdict} -> Empty
 
-# One way to give the core a book: a command I with the number n for each of its four sizes, a command B for each def,
-# and a command C for all
+# the four sizes of the core, in the order of the command I
+type Sizes is Data:
+  Sizes{a: U32, b: U32, c: U32, d: U32}
+
+# One way to give the core a book: a command I with the sizes, a command B for each def, and a command C for all
 def Commands.defs(ds: List<&2, Bk.Def>, cs: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match ds:
     case Nil{}:
@@ -604,24 +607,44 @@ def Commands.defs(ds: List<&2, Bk.Def>, cs: List<&2, List<&2, Word(8n)>>) -> Lis
     case Con{d, rest}:
       Commands.defs(rest, Con{Con{Sd.Byte.from_u32(66), W.Write.def(d, W.Write.token(12, Nil{}))}, cs})
 
-def Commands.whole(+n: U32, ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
-  Con{
-    Con{Sd.Byte.from_u32(73), C.Bytes.four(n, C.Bytes.four(n, C.Bytes.four(n, C.Bytes.four(n, Nil{}))))},
-    Con{Con{Sd.Byte.from_u32(66), W.Write.token(11, Nil{})}, Commands.defs(ds, Nil{})}}
+def Commands.whole(n: Sizes, ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
+  match n:
+    case Sizes{a, b, c, d}:
+      Con{
+        Con{Sd.Byte.from_u32(73), C.Bytes.four(a, C.Bytes.four(b, C.Bytes.four(c, C.Bytes.four(d, Nil{}))))},
+        Con{Con{Sd.Byte.from_u32(66), W.Write.token(11, Nil{})}, Commands.defs(ds, Nil{})}}
 
-# the letter of the def at the index j, when the core of the size n gets the book and is asked for all defs at once
-def Letter(+n: U32, +ds: List<&2, Bk.Def>, j: Nat) -> Maybe<&2, Word(8n)>:
+# the letter of the def at the index j, when the core of the sizes n gets the book and is asked for all defs at once
+def Letter(+n: Sizes, +ds: List<&2, Bk.Def>, j: Nat) -> Maybe<&2, Word(8n)>:
   L.Bytes.at(
     L.Reply.bytes(C.Core.run(L.Command.ask(0, U32.from_nat(List.length(&2, Bk.Def, ds))), L.Core.after(Commands.whole(n, ds), C.Core.first()))),
     Nat.add(12n, j))
 
 # each def of the first m has the letter 1
-def Accepts(+n: U32, +ds: List<&2, Bk.Def>, m: Nat) -> Data:
+def Accepts(+n: Sizes, +ds: List<&2, Bk.Def>, m: Nat) -> Data:
   match m:
     case 0n:
       Unit
     case 1n++p:
       Sigma<&2, &2, {Letter(n, ds, p) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, _ => Accepts(n, ds, p)>
+
+# the core comes to no limit of its own at the first m defs
+def Decides(+n: Sizes, +ds: List<&2, Bk.Def>, m: Nat) -> Type:
+  match m:
+    case 0n:
+      Unit
+    case 1n++p:
+      Sigma<
+        Sigma<
+          Word(8n),
+          b => Sigma<
+            {Letter(n, ds, p) == Some{b} : Maybe<&2, Word(8n)>},
+            _ => {Letter.gives_up(Sd.Byte.to_u32(b)) == False{} : Bool}>>,
+        _ => Decides(n, ds, p)>
+
+# sizes at which the core decides each def, or else the largest ones
+def Sizes.Fit(+n: Sizes, +ds: List<&2, Bk.Def>) -> Type:
+  Either<Decides(n, ds, List.length(&2, Bk.Def, ds)), {n == Sizes{24, 24, 24, 24} : Sizes}>
 
 def Names.apart(ks: List<&2, List<&2, Word(8n)>>, +open: List<&2, List<&2, Word(8n)>>) -> Bool:
   match ks:
@@ -662,12 +685,12 @@ def Enough(
         Q
       )>>
 
-# the core of the size n accepts each def of the part ds: a page says found
-def Comes.found(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, +n: U32, +ds: List<&2, Bk.Def>) -> Type:
+# the core of the sizes n accepts each def of the part ds: a page says found
+def Comes.found(s: Solver(), c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, +n: Sizes, +ds: List<&2, Bk.Def>) -> Type:
   Accepts(n, ds, List.length(&2, Bk.Def, ds)) -> Enough(s, c, q, page => Contract.Solver.Gives(D.domain(), s, page, 0n, Contract.Verdict.Found{}))
 
 # it refuses the def k of the part with the letter b: a page says so, or has an answer
-def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, +n: U32, +ds: List<&2, Bk.Def>) -> Type:
+def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>, c: Contract.Solver.CompiledInstance(D.domain(), s), q: S.Question, +n: Sizes, +ds: List<&2, Bk.Def>) -> Type:
   @j: Nat -> @k: List<&2, Word(8n)> -> @b: Word(8n) -> Def.at(ds, j, k) ->
     {Letter(n, ds, j) == Some{b} : Maybe<&2, Word(8n)>} -> {Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool} ->
       Enough(s, c, q, page => Either<
@@ -675,12 +698,12 @@ def Comes.refused(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List
         Hinted(s, rows, page, 0n, Hint.refused{Nil{}, k, b})>)
 
 # When the question rests on no hole, what the core says of all that it rests on comes out, with enough fuel, whatever
-# else the book has
+# else the book has. The solver chooses the sizes
 def Law.Checks(s: Solver(), rows: Contract.Solver.Page(D.domain(), s) -> List<&2, Row>) -> Type:
   @i: S.Instance -> @c: Contract.Solver.CompiledInstance(D.domain(), s) -> Contract.Solver.Represents(D.domain(), s, c, i) ->
-    @q: S.Question -> @ks: List<&2, List<&2, Word(8n)>> -> Part(i, q, ks) -> @n: U32 -> Sigma<
+    @q: S.Question -> @ks: List<&2, List<&2, Word(8n)>> -> Part(i, q, ks) -> Sigma<Sizes, n => Sigma<Sizes.Fit(n, D.Defs.keep(Old.Instance.book(i), ks)), _ => Sigma<
       Comes.found(s, c, q, n, D.Defs.keep(Old.Instance.book(i), ks)),
-      _ => Comes.refused(s, rows, c, q, n, D.Defs.keep(Old.Instance.book(i), ks))>
+      _ => Comes.refused(s, rows, c, q, n, D.Defs.keep(Old.Instance.book(i), ks))>>>
 
 def Hints.Of(
   s: Solver(),

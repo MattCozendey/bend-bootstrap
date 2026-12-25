@@ -46,8 +46,8 @@ theorem found_inj (h : protocol.found vs = protocol.found vs') : vs = vs' := by
 -- What is left
 -- ------------
 
--- a book C that the kernel's theory accepts has the defs of the theory, and a proof there of T
-def Shown (T : Term) : Prop := ∃ C q, Sound.Code C ∧ Has C q T
+-- a book C that the kernel's theory accepts has the defs of the theory, and a value there of the type T
+def Shown (T : Term) : Prop := ∃ C v, Sound.Code C ∧ Sound.Val v (Sound.mk C T)
 
 -- a compiled solver that gives o gives what the solver's book gives
 theorem Compiled.gives (hc : Book.check B = .ok ()) (ht : Trusted.missing B = []) (h : Compiled B S w)
@@ -65,7 +65,7 @@ theorem found_book_of {p : Protocol} {missing : Book → Book → List String}
   intro B S w hc ht hm hw bk holes bodies f e hr
   obtain ⟨k, g⟩ := hw.gives hc ht hr
   obtain ⟨C, q, hC, hq⟩ := h B S (book_check _ hc) hm bk holes bodies k g
-  exact Sound.book_sound hq
+  exact Sound.book_val hq
 
 theorem found_def_of {p : Protocol} {missing : Book → Book → List String}
     (h : ∀ B S, Book.WellTyped B ∧ Book.Live B → missing B (prune S) = [] → ∀ bk holes goals bodies k,
@@ -75,7 +75,7 @@ theorem found_def_of {p : Protocol} {missing : Book → Book → List String}
   intro B S w hc ht hm hw bk holes goals bodies f e hr g hg
   obtain ⟨k, r⟩ := hw.gives hc ht hr
   obtain ⟨C, q, hC, hq⟩ := h B S (book_check _ hc) hm bk holes goals bodies k r g hg
-  exact Sound.proven_sound hq
+  exact Sound.proven_val hq
 
 #print axioms found_book_of
 #print axioms found_def_of
