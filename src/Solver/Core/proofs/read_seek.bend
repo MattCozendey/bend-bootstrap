@@ -266,7 +266,7 @@ type Reach<-l: Lts, -i: U32, -b: U32, -p: U32> is Data:
 # the walk found the letter i, or there is none in the chain from i0 on
 type Sought<-l: Lts, -rows: Ar.Tree<R.Letter>, -x: R.Seek, -i0: U32, -b: U32, -p: U32> is Type:
   Sought.no{i: U32, q: Bool, e: {x == R.Seek{Ar.arr(R.Letter, rows), i, q} : R.Seek}, z: {U32.is_zero(i) == True{} : Bool}, f: Reach<l, i0, b, p> -> Empty}
-  Sought.yes{i: U32, q: Bool, e: {x == R.Seek{Ar.arr(R.Letter, rows), i, q} : R.Seek}, nz: {U32.is_zero(i) == False{} : Bool}, -n: U32, -k: Mg.Name, in: In<l, Lt{i, b, p, n, k}>}
+  Sought.yes{i: U32, q: Bool, e: {x == R.Seek{Ar.arr(R.Letter, rows), i, q} : R.Seek}, nz: {U32.is_zero(i) == False{} : Bool}, n: U32, -k: Mg.Name, in: In<l, Lt{i, b, p, n, k}>}
 
 # no letter has no byte
 def Row.b(r: R.Letter) -> U32:
