@@ -3621,7 +3621,7 @@ def u32.lt_add8(off: U32, hnc: {H.carry(off, 8) == False{} : Bool}) -> {U32.is_l
 
 def spill_args.below_ge(vs: List<&2, Sx.Wasm.Value>, +x0: XM.Bytes, +x1: XM.Bytes, +b: Word(64n), +rbp: Word(64n), +s: U32, +lim: U32,
   +hal: St.Aligned8(rbp), +hhi: {U32.is_ge(St.Hi(rbp), 28681) == True{} : Bool},
-  +hblt: {XW.U64.lt_u(b, Iv.SlotAddr(rbp, lim)) == True{} : Bool},
+  +hblt: {XW.U64.le_u(b, Iv.SlotAddr(rbp, lim)) == True{} : Bool},
   hfit: Op.LocalsFit(s, vs, lim), +hb: Op.BelowEq(x0, x1, b), hs: SpillArgs(x0, rbp, s, vs)) ->
   SpillArgs(x1, rbp, s, vs):
   match vs hfit hs:
@@ -3632,7 +3632,7 @@ def spill_args.below_ge(vs: List<&2, Sx.Wasm.Value>, +x0: XM.Bytes, +x1: XM.Byte
       +addr = Iv.SlotAddr(rbp, s)
       +hgt_lim = Op.slot_addr.lt_of_gt(rbp, s, lim, hhi, hs_lt)
       +hb_lt_addr: {XW.U64.lt_u(b, addr) == True{} : Bool} =
-        w64.lt.trans(b, Iv.SlotAddr(rbp, lim), addr, hblt, hgt_lim)
+        XMm.cmp.trans.le_lt(64n, b, Iv.SlotAddr(rbp, lim), addr, hblt, hgt_lim)
       +e0 = Op.below.load64_gt(x0, x1, b, addr, Iv.slot_addr.aligned8(rbp, s, hal), hb_lt_addr, hb)
       (Equal.trans(Word(64n), St.Bytes.load64(x1, addr), St.Bytes.load64(x0, addr), St.Val64(v), e0, h0),
        spill_args.below_ge(rest, x0, x1, b, rbp, U32.inc(s), lim, hal, hhi, hblt, pf_r, hb, hr))
@@ -4532,7 +4532,7 @@ def step.copy_args_over.if(gt8: Bool, +e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +
   +hsp_al: St.Aligned8(XE.Regs.get(rs, 4)), +hsp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 4)), 28673) == True{} : Bool}, +hsp_le: {XW.U64.le_u(XE.Regs.get(rs, 4), XEl.Stack.rsp()) == True{} : Bool},
   +hbp_al: St.Aligned8(XE.Regs.get(rs, 5)), +hbp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 5)), 28681) == True{} : Bool}, +hbp_le: {XW.U64.le_u(XE.Regs.get(rs, 5), XEl.Stack.rsp()) == True{} : Bool},
   +hbss: {U32.is_le(1048576, Mc.Env.bss(e)) == True{} : Bool},
-  +hsp_lt_lim: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_lt_lim: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +evlen: Bool.pick(Data, gt8, {List.length(&2, Sx.Wasm.Value, over_vs) == U32.to_nat(U32.sub(k, 8)) : Nat}, {over_vs == Nil{} : List<&2, Sx.Wasm.Value>}),
   hs_fit: Op.LocalsFit(Ob.Spill.slot(ctx, U32.add(base, 8)), over_vs, lim),
   hov_fit: OverFit(128, over_vs),
@@ -4863,7 +4863,7 @@ def step.copy_args_over(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2,
   +hsp_al: St.Aligned8(XE.Regs.get(rs, 4)), +hsp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 4)), 28673) == True{} : Bool}, +hsp_le: {XW.U64.le_u(XE.Regs.get(rs, 4), XEl.Stack.rsp()) == True{} : Bool},
   +hbp_al: St.Aligned8(XE.Regs.get(rs, 5)), +hbp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 5)), 28681) == True{} : Bool}, +hbp_le: {XW.U64.le_u(XE.Regs.get(rs, 5), XEl.Stack.rsp()) == True{} : Bool},
   +hbss: {U32.is_le(1048576, Mc.Env.bss(e)) == True{} : Bool},
-  +hsp_lt_lim: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_lt_lim: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +evlen: Bool.pick(Data, U32.is_lt(8, k), {List.length(&2, Sx.Wasm.Value, over_vs) == U32.to_nat(U32.sub(k, 8)) : Nat}, {over_vs == Nil{} : List<&2, Sx.Wasm.Value>}),
   hs_fit: Op.LocalsFit(Ob.Spill.slot(ctx, U32.add(base, 8)), over_vs, lim),
   hov_fit: OverFit(128, over_vs),
@@ -6352,7 +6352,7 @@ def step.call_fast_enter(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2
   +hnc8: {H.carry(U32.add(1048576, U32.shln(u, 4n)), 8) == False{} : Bool},
   +hle_bss: {U32.is_le(U32.add(U32.add(1048576, U32.shln(u, 4n)), 8), Mc.Env.bss(e)) == True{} : Bool},
   +hgr: {XE.Calls.grant(Env.calls(e), 1n+Mc.Env.depth(e)) == True{} : Bool},
-  +hsp_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +evlen: Bool.pick(Data, U32.is_lt(8, k), {List.length(&2, Sx.Wasm.Value, over_vs) == U32.to_nat(U32.sub(k, 8)) : Nat}, {over_vs == Nil{} : List<&2, Sx.Wasm.Value>}),
   hfit: Op.LocalsFit(Ob.Spill.slot(ctx, 8), over_vs, lim),
   hov_fit: OverFit(128, over_vs),
@@ -6552,7 +6552,7 @@ def step.call_fast_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
   +hnc8: {H.carry(U32.add(1048576, U32.shln(u, 4n)), 8) == False{} : Bool},
   +hle_bss: {U32.is_le(U32.add(U32.add(1048576, U32.shln(u, 4n)), 8), Mc.Env.bss(e)) == True{} : Bool},
   +hgr: {XE.Calls.grant(Env.calls(e), 1n+Mc.Env.depth(e)) == False{} : Bool},
-  +hsp_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +evlen: Bool.pick(Data, U32.is_lt(8, k), {List.length(&2, Sx.Wasm.Value, over_vs) == U32.to_nat(U32.sub(k, 8)) : Nat}, {over_vs == Nil{} : List<&2, Sx.Wasm.Value>}),
   hfit: Op.LocalsFit(Ob.Spill.slot(ctx, 8), over_vs, lim),
   hov_fit: OverFit(128, over_vs),
@@ -6693,7 +6693,7 @@ def slot_val.below.go(lt8: Bool, +rs: XE.Regs, +xb0: XM.Bytes, +xb1: XM.Bytes, +
   +rbp: Word(64n), +ctx: Ob.Ctx, +d: U32, +lim: U32,
   +elt8: {U32.is_lt(d, 8) == lt8 : Bool},
   +hbp_al: St.Aligned8(rbp), +hbp_hi: {U32.is_ge(St.Hi(rbp), 28681) == True{} : Bool},
-  +hb_lt: {XW.U64.lt_u(b, Iv.SlotAddr(rbp, lim)) == True{} : Bool},
+  +hb_lt: {XW.U64.le_u(b, Iv.SlotAddr(rbp, lim)) == True{} : Bool},
   hfit: Bool.pick(Data, U32.is_lt(d, 8), Unit, {U32.is_lt(Ob.Spill.slot(ctx, d), lim) == True{} : Bool}),
   +hb: Op.BelowEq(xb0, xb1, b)) ->
   {Iv.SlotVal(rs, xb1, rbp, ctx, d) == Iv.SlotVal(rs, xb0, rbp, ctx, d) : Word(64n)}:
@@ -6709,7 +6709,7 @@ def slot_val.below.go(lt8: Bool, +rs: XE.Regs, +xb0: XM.Bytes, +xb1: XM.Bytes, +
       +hgt_lim: {XW.U64.lt_u(Iv.SlotAddr(rbp, lim), Iv.SlotAddr(rbp, Ob.Spill.slot(ctx, d))) == True{} : Bool} =
         Op.slot_addr.lt_of_gt(rbp, Ob.Spill.slot(ctx, d), lim, hbp_hi, hs_lt)
       +hgt_b: {XW.U64.lt_u(b, Iv.SlotAddr(rbp, Ob.Spill.slot(ctx, d))) == True{} : Bool} =
-        w64.lt.trans(b, Iv.SlotAddr(rbp, lim), Iv.SlotAddr(rbp, Ob.Spill.slot(ctx, d)), hb_lt, hgt_lim)
+        XMm.cmp.trans.le_lt(64n, b, Iv.SlotAddr(rbp, lim), Iv.SlotAddr(rbp, Ob.Spill.slot(ctx, d)), hb_lt, hgt_lim)
       %Equal.sym(Bool, U32.is_lt(d, 8), False{}, hf) :
         {Bool.pick(Word(64n), _, XE.Regs.get(rs, Ob.Slot.reg(d)), St.Bytes.load64(xb1, Iv.SlotAddr(rbp, Ob.Spill.slot(ctx, d)))) ==
          Bool.pick(Word(64n), _, XE.Regs.get(rs, Ob.Slot.reg(d)), St.Bytes.load64(xb0, Iv.SlotAddr(rbp, Ob.Spill.slot(ctx, d)))) : Word(64n)}
@@ -6718,7 +6718,7 @@ def slot_val.below.go(lt8: Bool, +rs: XE.Regs, +xb0: XM.Bytes, +xb1: XM.Bytes, +
 def shift_args.below(vs: List<&2, Sx.Wasm.Value>, +rs: XE.Regs, +xb0: XM.Bytes, +xb1: XM.Bytes, +b: Word(64n),
   +rbp: Word(64n), +ctx: Ob.Ctx, +base: U32, +i: U32, +lim: U32,
   +hbp_al: St.Aligned8(rbp), +hbp_hi: {U32.is_ge(St.Hi(rbp), 28681) == True{} : Bool},
-  +hb_lt: {XW.U64.lt_u(b, Iv.SlotAddr(rbp, lim)) == True{} : Bool},
+  +hb_lt: {XW.U64.le_u(b, Iv.SlotAddr(rbp, lim)) == True{} : Bool},
   hfit: ShiftSpillFit(ctx, base, i, vs, lim),
   +hb: Op.BelowEq(xb0, xb1, b), hsa: ShiftArgs(rs, xb0, rbp, ctx, base, i, vs)) ->
   ShiftArgs(rs, xb1, rbp, ctx, base, i, vs):
@@ -7152,7 +7152,7 @@ def step.call_slow_enter(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2
   +hnc8: {H.carry(U32.add(1048576, U32.shln(u, 4n)), 8) == False{} : Bool},
   +hle_bss: {U32.is_le(U32.add(U32.add(1048576, U32.shln(u, 4n)), 8), Mc.Env.bss(e)) == True{} : Bool},
   +hgr: {XE.Calls.grant(Env.calls(e), 1n+Mc.Env.depth(e)) == True{} : Bool},
-  +hsp_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +evlen: Bool.pick(Data, U32.is_lt(8, k), {List.length(&2, Sx.Wasm.Value, over_vs) == U32.to_nat(U32.sub(k, 8)) : Nat}, {over_vs == Nil{} : List<&2, Sx.Wasm.Value>}),
   +hfit_ov: Op.LocalsFit(Ob.Spill.slot(ctx, U32.add(base, 8)), over_vs, lim),
   hov_fit: OverFit(128, over_vs),
@@ -7196,8 +7196,8 @@ def step.call_slow_enter(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2
     (%ersp_call_eq : St.Aligned8(_); Ct.aligned8.sub(rsp_pad, XW.U64.from_nat(8n), hsp_pad_al, ({==}, ({==}, {==}))))
   +hsp_call_le_sp8: {XW.U64.le_u(rsp_call, Word.sub(64n, rsp, XW.U64.from_nat(8n))) == True{} : Bool} =
     w64.sub_lt_le(rsp, d_pad, hsp_hi73, hd_pad_le64)
-  +hsp_call_below: {XW.U64.lt_u(rsp_call, Iv.SlotAddr(rbp, lim)) == True{} : Bool} =
-    u64.lt_of_le_lt(rsp_call, Word.sub(64n, rsp, XW.U64.from_nat(8n)), Iv.SlotAddr(rbp, lim), hsp_call_le_sp8, hsp_below)
+  +hsp_call_below: {XW.U64.le_u(rsp_call, Iv.SlotAddr(rbp, lim)) == True{} : Bool} =
+    Iv.cmp.trans.le(64n, rsp_call, Word.sub(64n, rsp, XW.U64.from_nat(8n)), Iv.SlotAddr(rbp, lim), hsp_call_le_sp8, hsp_below)
   +hlt_sav_call: {Nat.is_lt(Nat.add(0n, Nat.mul(8n, List.length(&2, U32, SlotRegList(n_sav, 0)))), d_call) == True{} : Bool} =
     (%Equal.sym(Nat, List.length(&2, U32, SlotRegList(n_sav, 0)), n_sav, slot_reg_list.len(n_sav, 0)) : {Nat.is_lt(Nat.mul(8n, _), d_call) == True{} : Bool};
      save_pad.mul8_lt_d(sn, hle8))
@@ -7280,10 +7280,10 @@ def step.call_slow_enter(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2
           +hbp2_al: St.Aligned8(XE.Regs.get(rs2, 5)) = (%Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : St.Aligned8(_); hbp_al)
           +hbp2_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs2, 5)), 28681) == True{} : Bool} = (%Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : {U32.is_ge(St.Hi(_), 28681) == True{} : Bool}; hbp_hi)
           +hbp2_le: {XW.U64.le_u(XE.Regs.get(rs2, 5), XEl.Stack.rsp()) == True{} : Bool} = (%Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : {XW.U64.le_u(_, XEl.Stack.rsp()) == True{} : Bool}; hbp_le)
-          +hsp2_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs2, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs2, 5), lim)) == True{} : Bool} =
-            (%Equal.sym(Word(64n), XE.Regs.get(rs2, 4), rsp_pad, ersp2) : {XW.U64.lt_u(Word.sub(64n, _, XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs2, 5), lim)) == True{} : Bool};
-             %Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : {XW.U64.lt_u(Word.sub(64n, rsp_pad, XW.U64.from_nat(8n)), Iv.SlotAddr(_, lim)) == True{} : Bool};
-             %Equal.sym(Word(64n), Word.sub(64n, rsp_pad, XW.U64.from_nat(8n)), rsp_call, ersp_call_eq) : {XW.U64.lt_u(_, Iv.SlotAddr(rbp, lim)) == True{} : Bool}; hsp_call_below)
+          +hsp2_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs2, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs2, 5), lim)) == True{} : Bool} =
+            (%Equal.sym(Word(64n), XE.Regs.get(rs2, 4), rsp_pad, ersp2) : {XW.U64.le_u(Word.sub(64n, _, XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs2, 5), lim)) == True{} : Bool};
+             %Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : {XW.U64.le_u(Word.sub(64n, rsp_pad, XW.U64.from_nat(8n)), Iv.SlotAddr(_, lim)) == True{} : Bool};
+             %Equal.sym(Word(64n), Word.sub(64n, rsp_pad, XW.U64.from_nat(8n)), rsp_call, ersp_call_eq) : {XW.U64.le_u(_, Iv.SlotAddr(rbp, lim)) == True{} : Bool}; hsp_call_below)
           +hsp_args1: SpillArgs(xb1, XE.Regs.get(rs2, 5), Ob.Spill.slot(ctx, U32.add(base, 8)), over_vs) =
             (%Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : SpillArgs(xb1, _, Ob.Spill.slot(ctx, U32.add(base, 8)), over_vs);
              spill_args.below_ge(over_vs, xb, xb1, Word.sub(64n, rsp, XW.U64.from_nat(8n)), rbp, Ob.Spill.slot(ctx, U32.add(base, 8)), lim, hbp_al, hbp_hi, hsp_below, hfit_ov, hb1, hsp_args))
@@ -7494,7 +7494,7 @@ def step.call_slow_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
   +hnc8: {H.carry(U32.add(1048576, U32.shln(u, 4n)), 8) == False{} : Bool},
   +hle_bss: {U32.is_le(U32.add(U32.add(1048576, U32.shln(u, 4n)), 8), Mc.Env.bss(e)) == True{} : Bool},
   +hgr: {XE.Calls.grant(Env.calls(e), 1n+Mc.Env.depth(e)) == False{} : Bool},
-  +hsp_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +evlen: Bool.pick(Data, U32.is_lt(8, k), {List.length(&2, Sx.Wasm.Value, over_vs) == U32.to_nat(U32.sub(k, 8)) : Nat}, {over_vs == Nil{} : List<&2, Sx.Wasm.Value>}),
   +hfit_ov: Op.LocalsFit(Ob.Spill.slot(ctx, U32.add(base, 8)), over_vs, lim),
   hov_fit: OverFit(128, over_vs),
@@ -7533,8 +7533,8 @@ def step.call_slow_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
     Ct.word.sub.sub_nat(rsp, d_pad, 8n)
   +hsp_call_le_sp8: {XW.U64.le_u(rsp_call, Word.sub(64n, rsp, XW.U64.from_nat(8n))) == True{} : Bool} =
     w64.sub_lt_le(rsp, d_pad, hsp_hi73, hd_pad_le64)
-  +hsp_call_below: {XW.U64.lt_u(rsp_call, Iv.SlotAddr(rbp, lim)) == True{} : Bool} =
-    u64.lt_of_le_lt(rsp_call, Word.sub(64n, rsp, XW.U64.from_nat(8n)), Iv.SlotAddr(rbp, lim), hsp_call_le_sp8, hsp_below)
+  +hsp_call_below: {XW.U64.le_u(rsp_call, Iv.SlotAddr(rbp, lim)) == True{} : Bool} =
+    Iv.cmp.trans.le(64n, rsp_call, Word.sub(64n, rsp, XW.U64.from_nat(8n)), Iv.SlotAddr(rbp, lim), hsp_call_le_sp8, hsp_below)
   +b1 = Xe.pure.bs(o => Ob.Save.regs(n_sav, 0, o), Xe.pure.save_regs(n_sav, 0))
   +b2 = Xe.pure.bs(o => Ob.Pad.push(odd, o), Xe.pure.pad_push(odd))
   +b3 = Xe.pure.bs(o => Ob.Copy.args.over(k, base, ctx, o), Xe.pure.copy_args_over(k, base, ctx))
@@ -7595,10 +7595,10 @@ def step.call_slow_oos(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
           +hbp2_al: St.Aligned8(XE.Regs.get(rs2, 5)) = (%Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : St.Aligned8(_); hbp_al)
           +hbp2_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs2, 5)), 28681) == True{} : Bool} = (%Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : {U32.is_ge(St.Hi(_), 28681) == True{} : Bool}; hbp_hi)
           +hbp2_le: {XW.U64.le_u(XE.Regs.get(rs2, 5), XEl.Stack.rsp()) == True{} : Bool} = (%Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : {XW.U64.le_u(_, XEl.Stack.rsp()) == True{} : Bool}; hbp_le)
-          +hsp2_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs2, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs2, 5), lim)) == True{} : Bool} =
-            (%Equal.sym(Word(64n), XE.Regs.get(rs2, 4), rsp_pad, ersp2) : {XW.U64.lt_u(Word.sub(64n, _, XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs2, 5), lim)) == True{} : Bool};
-             %Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : {XW.U64.lt_u(Word.sub(64n, rsp_pad, XW.U64.from_nat(8n)), Iv.SlotAddr(_, lim)) == True{} : Bool};
-             %Equal.sym(Word(64n), Word.sub(64n, rsp_pad, XW.U64.from_nat(8n)), rsp_call, ersp_call_eq) : {XW.U64.lt_u(_, Iv.SlotAddr(rbp, lim)) == True{} : Bool}; hsp_call_below)
+          +hsp2_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs2, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs2, 5), lim)) == True{} : Bool} =
+            (%Equal.sym(Word(64n), XE.Regs.get(rs2, 4), rsp_pad, ersp2) : {XW.U64.le_u(Word.sub(64n, _, XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs2, 5), lim)) == True{} : Bool};
+             %Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : {XW.U64.le_u(Word.sub(64n, rsp_pad, XW.U64.from_nat(8n)), Iv.SlotAddr(_, lim)) == True{} : Bool};
+             %Equal.sym(Word(64n), Word.sub(64n, rsp_pad, XW.U64.from_nat(8n)), rsp_call, ersp_call_eq) : {XW.U64.le_u(_, Iv.SlotAddr(rbp, lim)) == True{} : Bool}; hsp_call_below)
           +hsp_args1: SpillArgs(xb1, XE.Regs.get(rs2, 5), Ob.Spill.slot(ctx, U32.add(base, 8)), over_vs) =
             (%Equal.sym(Word(64n), XE.Regs.get(rs2, 5), rbp, er2_5) : SpillArgs(xb1, _, Ob.Spill.slot(ctx, U32.add(base, 8)), over_vs);
              spill_args.below_ge(over_vs, xb, xb1, Word.sub(64n, rsp, XW.U64.from_nat(8n)), rbp, Ob.Spill.slot(ctx, U32.add(base, 8)), lim, hbp_al, hbp_hi, hsp_below, hfit_ov, hb1, hsp_args))
@@ -8014,7 +8014,7 @@ def step.jump_enter(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Boo
   +hnc: {H.carry(1048576, U32.shln(JumpFnId(f, n), 4n)) == False{} : Bool},
   +hnc8: {H.carry(U32.add(1048576, U32.shln(JumpFnId(f, n), 4n)), 8) == False{} : Bool},
   +hle_bss: {U32.is_le(U32.add(U32.add(1048576, U32.shln(JumpFnId(f, n), 4n)), 8), Mc.Env.bss(e)) == True{} : Bool},
-  +hsp_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +evlen: Bool.pick(Data, U32.is_lt(8, k), {List.length(&2, Sx.Wasm.Value, over_vs) == U32.to_nat(U32.sub(k, 8)) : Nat}, {over_vs == Nil{} : List<&2, Sx.Wasm.Value>}),
   hfit_ov: Op.LocalsFit(Ob.Spill.slot(ctx, U32.add(base, 8)), over_vs, lim),
   hov_fit: OverFit(128, over_vs),
@@ -8444,7 +8444,7 @@ def step.goto_prefix(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, Bo
   +hsp_al: St.Aligned8(XE.Regs.get(rs, 4)), +hsp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 4)), 28673) == True{} : Bool}, +hsp_le: {XW.U64.le_u(XE.Regs.get(rs, 4), XEl.Stack.rsp()) == True{} : Bool},
   +hbp_al: St.Aligned8(XE.Regs.get(rs, 5)), +hbp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 5)), 28681) == True{} : Bool}, +hbp_le: {XW.U64.le_u(XE.Regs.get(rs, 5), XEl.Stack.rsp()) == True{} : Bool},
   +hbss: {U32.is_le(1048576, Mc.Env.bss(e)) == True{} : Bool},
-  +hsp_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +eidx: {Iv.SlotVal(rs, xb, XE.Regs.get(rs, 5), ctx, U32.sub(d, 1)) == H.W64(0, idx) : Word(64n)},
   hfit_idx: Bool.pick(Data, U32.is_lt(U32.sub(d, 1), 8), Unit, {U32.is_lt(Ob.Spill.slot(ctx, U32.sub(d, 1)), lim) == True{} : Bool}),
   +evlen: Bool.pick(Data, U32.is_lt(8, U32.sub(t, 2)), {List.length(&2, Sx.Wasm.Value, over_vs) == U32.to_nat(U32.sub(U32.sub(t, 2), 8)) : Nat}, {over_vs == Nil{} : List<&2, Sx.Wasm.Value>}),
@@ -8689,7 +8689,7 @@ def step.goto_enter.bad_idx(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List
   +hsp_al: St.Aligned8(XE.Regs.get(rs, 4)), +hsp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 4)), 28673) == True{} : Bool}, +hsp_le: {XW.U64.le_u(XE.Regs.get(rs, 4), XEl.Stack.rsp()) == True{} : Bool},
   +hbp_al: St.Aligned8(XE.Regs.get(rs, 5)), +hbp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 5)), 28681) == True{} : Bool}, +hbp_le: {XW.U64.le_u(XE.Regs.get(rs, 5), XEl.Stack.rsp()) == True{} : Bool},
   +hbss: {U32.is_le(1048576, Mc.Env.bss(e)) == True{} : Bool},
-  +hsp_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +eidx: {Iv.SlotVal(rs, xb, XE.Regs.get(rs, 5), ctx, U32.sub(d, 1)) == H.W64(0, idx) : Word(64n)},
   hfit_idx: Bool.pick(Data, U32.is_lt(U32.sub(d, 1), 8), Unit, {U32.is_lt(Ob.Spill.slot(ctx, U32.sub(d, 1)), lim) == True{} : Bool}),
   +enf: {St.Bytes.load64(xb, H.W64(256, 80)) == H.W64(0, nf) : Word(64n)},
@@ -8846,7 +8846,7 @@ def step.goto_arity_check(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&
   +hsp_al: St.Aligned8(XE.Regs.get(rs, 4)), +hsp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 4)), 28673) == True{} : Bool}, +hsp_le: {XW.U64.le_u(XE.Regs.get(rs, 4), XEl.Stack.rsp()) == True{} : Bool},
   +hbp_al: St.Aligned8(XE.Regs.get(rs, 5)), +hbp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 5)), 28681) == True{} : Bool}, +hbp_le: {XW.U64.le_u(XE.Regs.get(rs, 5), XEl.Stack.rsp()) == True{} : Bool},
   +hbss: {U32.is_le(1048576, Mc.Env.bss(e)) == True{} : Bool},
-  +hsp_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +eidx: {Iv.SlotVal(rs, xb, XE.Regs.get(rs, 5), ctx, U32.sub(d, 1)) == H.W64(0, idx) : Word(64n)},
   hfit_idx: Bool.pick(Data, U32.is_lt(U32.sub(d, 1), 8), Unit, {U32.is_lt(Ob.Spill.slot(ctx, U32.sub(d, 1)), lim) == True{} : Bool}),
   +enf: {St.Bytes.load64(xb, H.W64(256, 80)) == H.W64(0, nf) : Word(64n)},
@@ -9118,7 +9118,7 @@ def step.goto_enter.bad_arity(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: Li
   +hsp_al: St.Aligned8(XE.Regs.get(rs, 4)), +hsp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 4)), 28673) == True{} : Bool}, +hsp_le: {XW.U64.le_u(XE.Regs.get(rs, 4), XEl.Stack.rsp()) == True{} : Bool},
   +hbp_al: St.Aligned8(XE.Regs.get(rs, 5)), +hbp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 5)), 28681) == True{} : Bool}, +hbp_le: {XW.U64.le_u(XE.Regs.get(rs, 5), XEl.Stack.rsp()) == True{} : Bool},
   +hbss: {U32.is_le(1048576, Mc.Env.bss(e)) == True{} : Bool},
-  +hsp_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +eidx: {Iv.SlotVal(rs, xb, XE.Regs.get(rs, 5), ctx, U32.sub(d, 1)) == H.W64(0, idx) : Word(64n)},
   hfit_idx: Bool.pick(Data, U32.is_lt(U32.sub(d, 1), 8), Unit, {U32.is_lt(Ob.Spill.slot(ctx, U32.sub(d, 1)), lim) == True{} : Bool}),
   +enf: {St.Bytes.load64(xb, H.W64(256, 80)) == H.W64(0, nf) : Word(64n)},
@@ -9214,7 +9214,7 @@ def step.goto_enter.ok(+e: Mc.Env, +rs: XE.Regs, +xb: XM.Bytes, +bits: List<&2, 
   +hbp_al: St.Aligned8(XE.Regs.get(rs, 5)), +hbp_hi: {U32.is_ge(St.Hi(XE.Regs.get(rs, 5)), 28681) == True{} : Bool}, +hbp_le: {XW.U64.le_u(XE.Regs.get(rs, 5), XEl.Stack.rsp()) == True{} : Bool},
   +hsp_lt_bp: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), XE.Regs.get(rs, 5)) == True{} : Bool},
   +hbss: {U32.is_le(1048576, Mc.Env.bss(e)) == True{} : Bool},
-  +hsp_below: {XW.U64.lt_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
+  +hsp_below: {XW.U64.le_u(Word.sub(64n, XE.Regs.get(rs, 4), XW.U64.from_nat(8n)), Iv.SlotAddr(XE.Regs.get(rs, 5), lim)) == True{} : Bool},
   +eidx: {Iv.SlotVal(rs, xb, XE.Regs.get(rs, 5), ctx, U32.sub(d, 1)) == H.W64(0, idx) : Word(64n)},
   hfit_idx: Bool.pick(Data, U32.is_lt(U32.sub(d, 1), 8), Unit, {U32.is_lt(Ob.Spill.slot(ctx, U32.sub(d, 1)), lim) == True{} : Bool}),
   +enf: {St.Bytes.load64(xb, H.W64(256, 80)) == H.W64(0, nf) : Word(64n)},
