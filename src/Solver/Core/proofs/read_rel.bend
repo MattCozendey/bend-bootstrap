@@ -77,9 +77,11 @@ type Firsts<-N: Mg.Names, -w: Mg.Rows> is Data:
 # the numbers of the bodies with a fast rule
 type KnownOk<-N: Mg.Names, -w: Mg.Rows, -k: Kn.Known> is Data:
   KnownOk{
-    add: U32, double: U32, cmp: U32, sub: U32, mul: U32, e: {k == Kn.Known{add, double, cmp, sub, mul} : Kn.Known},
+    add: U32, double: U32, cmp: U32, sub: U32, mul: U32, nat: U32, inc: U32, word: U32, zero: U32,
+    e: {k == Kn.Known{add, double, cmp, sub, mul, nat, inc, word, zero} : Kn.Known},
     p1: Mg.Is<N, w, add, Kt.Kt.add()>, p2: Mg.Is<N, w, double, Kt.Kt.double()>, p3: Mg.Is<N, w, cmp, Kt.Kt.cmp()>,
-    p4: Mg.Is<N, w, sub, Kt.Kt.sub()>, p5: Mg.Is<N, w, mul, Kt.Kt.mul()>}
+    p4: Mg.Is<N, w, sub, Kt.Kt.sub()>, p5: Mg.Is<N, w, mul, Kt.Kt.mul()>,
+    p6: Mg.Is<N, w, nat, Kt.Kt.nat()>, p7: Mg.Is<N, w, inc, Kt.Kt.inc()>, p8: Mg.Is<N, w, word, Kt.Kt.step()>, p9: Mg.Is<N, w, zero, Kt.Kt.u32(0n)>}
 
 # What the store does with it
 # ---------------------------

@@ -106,10 +106,11 @@ def known_rows(kp: Maybe<&2, Kn.Known>, -N: Mg.Names, -w: Mg.Rows, -w2: Mg.Rows,
   match kp k:
     case None{} k:
       k
-    case Some{+v} Rr.KnownOk{+a, +b, +c, +d, +e, eq, p1, p2, p3, p4, p5}:
-      Rr.KnownOk{a, b, c, d, e, eq,
+    case Some{+v} Rr.KnownOk{+a, +b, +c, +d, +e, +a2, +b2, +c2, +d2, eq, p1, p2, p3, p4, p5, p6, p7, p8, p9}:
+      Rr.KnownOk{a, b, c, d, e, a2, b2, c2, d2, eq,
         Mg.Is.up(N, w, w2, x, a, Kt.Kt.add(), p1), Mg.Is.up(N, w, w2, x, b, Kt.Kt.double(), p2), Mg.Is.up(N, w, w2, x, c, Kt.Kt.cmp(), p3),
-        Mg.Is.up(N, w, w2, x, d, Kt.Kt.sub(), p4), Mg.Is.up(N, w, w2, x, e, Kt.Kt.mul(), p5)}
+        Mg.Is.up(N, w, w2, x, d, Kt.Kt.sub(), p4), Mg.Is.up(N, w, w2, x, e, Kt.Kt.mul(), p5),
+        Mg.Is.up(N, w, w2, x, a2, Kt.Kt.nat(), p6), Mg.Is.up(N, w, w2, x, b2, Kt.Kt.inc(), p7), Mg.Is.up(N, w, w2, x, c2, Kt.Kt.step(), p8), Mg.Is.up(N, w, w2, x, d2, Kt.Kt.u32(0n), p9)}
 
 def env_later(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, -d: Nat, -dn: Nat, +kp: Maybe<&2, Kn.Known>, +la: St.Later<w, m, w2, m2>, ok2: St.Ok<Rr.Cx(N, ds, d), w2, m2>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>) ->
   Env<N, ds, w2, m2, n, l, count, d, dn, kp>:
@@ -213,10 +214,11 @@ def known_named(kp: Maybe<&2, Kn.Known>, -N: Mg.Names, +no: St.NamesOk<N>, -k0: 
   match kp k:
     case None{} k:
       k
-    case Some{+v} Rr.KnownOk{+a, +b, +c, +d, +e, eq, p1, p2, p3, p4, p5}:
-      Rr.KnownOk{a, b, c, d, e, eq,
+    case Some{+v} Rr.KnownOk{+a, +b, +c, +d, +e, +a2, +b2, +c2, +d2, eq, p1, p2, p3, p4, p5, p6, p7, p8, p9}:
+      Rr.KnownOk{a, b, c, d, e, a2, b2, c2, d2, eq,
         Rk.is_named(N, no, k0, w, a, Kt.Kt.add(), p1), Rk.is_named(N, no, k0, w, b, Kt.Kt.double(), p2), Rk.is_named(N, no, k0, w, c, Kt.Kt.cmp(), p3),
-        Rk.is_named(N, no, k0, w, d, Kt.Kt.sub(), p4), Rk.is_named(N, no, k0, w, e, Kt.Kt.mul(), p5)}
+        Rk.is_named(N, no, k0, w, d, Kt.Kt.sub(), p4), Rk.is_named(N, no, k0, w, e, Kt.Kt.mul(), p5),
+        Rk.is_named(N, no, k0, w, a2, Kt.Kt.nat(), p6), Rk.is_named(N, no, k0, w, b2, Kt.Kt.inc(), p7), Rk.is_named(N, no, k0, w, c2, Kt.Kt.step(), p8), Rk.is_named(N, no, k0, w, d2, Kt.Kt.u32(0n), p9)}
 
 def env_named(+N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, -n: Da.NM, -n2: Da.NM, +l: Se.Lts, -count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, -i: U32, +k: Mg.Name, a: Rn.At<l, i, k>,
   no2: {Th.Names.has(Rk.Rest(N), k) == False{} : Bool}, lt: {Nat.is_lt(List.length(&2, Mg.Name, N), P.Pow(dn)) == True{} : Bool}, tb2: Rn.Tb<n2, l, Rk.Named(N, k), dn>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>) ->
