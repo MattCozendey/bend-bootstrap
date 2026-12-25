@@ -204,7 +204,7 @@ def kept_dead(a: Bool, -b: Bool, k: St.Kept<a, b>) -> {Bool.or(Bool.not(a), b) =
 
 def later_dead(-w: Mg.Rows, +m: St.M, -w2: Mg.Rows, -m2: St.M, l: St.Later<w, m, w2, m2>) -> Sk.Dead(m, m2):
   match l:
-    case St.Later{_, dd, _, _}:
+    case St.Later{_, dd, _, _, _}:
       kept_dead(U32.is_zero(St.M.left(m)), U32.is_zero(St.M.left(m2)), dd)
 
 # P held before the steps from m to m2, and Q after them
@@ -272,7 +272,7 @@ def body_go(
 
 def ext_of(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, l: St.Later<w, m, w2, m2>) -> Mg.Ext<w, w2>:
   match l:
-    case St.Later{x, _, _, _}:
+    case St.Later{x, _, _, _, _}:
       x
 
 def body_next(

@@ -161,8 +161,12 @@ type Hint is Data:
   Hint.cut{choices: List<&2, Choice>}
   # in each world that has these bodies, whatever the other holes get, the core refuses the def k with the letter b
   Hint.refused{choices: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)}
-  # the question names k, and the book has no such def
-  Hint.missing{k: List<&2, Word(8n)>}
+  # the book has no def k, and the question names it, or the def by does
+  Hint.missing{by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>}
+  # two defs of the book have the name k, so nothing that rests on it is ever found. by as in missing
+  Hint.twice{by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>}
+  # as refused, but the letter b says that the core came to a limit of its own, and not that the def is wrong
+  Hint.gave_up{choices: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)}
   # the fuel ended at the def k
   Hint.fuel{k: List<&2, Word(8n)>}
   # the solver has no way yet to establish this tag at this position
@@ -318,6 +322,10 @@ def Cut.True(i: S.Instance, q: S.Question, cs: List<&2, Choice>) -> Type:
 def Letter.refuses(+b: U32) -> Bool:
   U32.is_eq(b, 84) || U32.is_eq(b, 86) || U32.is_eq(b, 76) || U32.is_eq(b, 78)
 
+# b is a letter that neither accepts a def nor refuses it
+def Letter.gives_up(+b: U32) -> Bool:
+  Bool.not(U32.is_eq(b, 49) || Letter.refuses(b))
+
 # a session of the core that got the book ds answers b for the def at the index j. L.Found is this for the letter 1
 type Told<-ds: List<&2, Bk.Def>, -j: Nat, -b: Word(8n)> is Data:
   Told{
@@ -377,25 +385,33 @@ def Defs.within(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool
     case Con{Bk.Def{_, T, v, _}, rest}:
       Term.within(T, ks) && Term.within(v, ks) && Defs.within(rest, ks)
 
-# the core refuses the def k in a part of the book that holds all that its defs name
-def Refused.In(i: S.Instance, world: List<&2, Bk.Term>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
+# the core answers b for the def k in a part of the book that holds all that its defs name
+def Answered.In(i: S.Instance, world: List<&2, Bk.Term>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
   Sigma<
-    {Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool},
-    _ => Sigma<
-      List<&2, List<&2, Word(8n)>>,
-      ks => Sigma<
-        {Defs.within(D.Defs.keep(D.Instance.fill(i, world), ks), ks) == True{} : Bool},
-        _ => Sigma<Nat, j => Sigma<
-          Def.at(D.Defs.keep(D.Instance.fill(i, world), ks), j, k),
-          _ => Told<D.Defs.keep(D.Instance.fill(i, world), ks), j, b>>>>>>
+    List<&2, List<&2, Word(8n)>>,
+    ks => Sigma<
+      {Defs.within(D.Defs.keep(D.Instance.fill(i, world), ks), ks) == True{} : Bool},
+      _ => Sigma<Nat, j => Sigma<
+        Def.at(D.Defs.keep(D.Instance.fill(i, world), ks), j, k),
+        _ => Told<D.Defs.keep(D.Instance.fill(i, world), ks), j, b>>>>>
 
-def Refused.True(i: S.Instance, cs: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
-  Sigma<Choices.Fit(i, cs), _ => @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Refused.In(i, world, k, b)>
+# so it is in each world that agrees with the choices
+def Answered.All(i: S.Instance, cs: List<&2, Choice>, k: List<&2, Word(8n)>, b: Word(8n)) -> Type:
+  Sigma<Choices.Fit(i, cs), _ => @world: List<&2, Bk.Term> -> Choices.In(i, world, cs) -> Answered.In(i, world, k, b)>
 
-def Missing.True(i: S.Instance, q: S.Question, +k: List<&2, Word(8n)>) -> Type:
-  Sigma<
-    {Th.Names.has(Question.names(q), k) == True{} : Bool},
-    _ => {Th.Names.has(Defs.names(Old.Instance.book(i)), k) == False{} : Bool}>
+# each list with all names that the def by uses has k
+def Uses(ds: List<&2, Bk.Def>, by: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Type:
+  @ks: List<&2, List<&2, Word(8n)>> -> {Defs.within(D.Defs.keep(ds, [by]), ks) == True{} : Bool} -> {Th.Names.has(ks, k) == True{} : Bool}
+
+def Named(i: S.Instance, q: S.Question, by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Type:
+  match by:
+    case None{}:
+      {Th.Names.has(Question.names(q), k) == True{} : Bool}
+    case Some{d}:
+      Uses(Old.Instance.book(i), d, k)
+
+def Missing.True(i: S.Instance, q: S.Question, by: Maybe<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Type:
+  Sigma<Named(i, q, by, k), _ => {Th.Names.has(Defs.names(Old.Instance.book(i)), k) == False{} : Bool}>
 
 def Fuel.True(i: S.Instance, left: U32, k: List<&2, Word(8n)>) -> Type:
   Sigma<
@@ -424,9 +440,13 @@ def Hint.True(i: S.Instance, left: U32, h: Hint, q: S.Question) -> Type:
     case Hint.cut{choices}:
       Cut.True(i, q, choices)
     case Hint.refused{choices, k, b}:
-      Refused.True(i, choices, k, b)
-    case Hint.missing{k}:
-      Missing.True(i, q, k)
+      Sigma<{Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}, _ => Answered.All(i, choices, k, b)>
+    case Hint.gave_up{choices, k, b}:
+      Sigma<{Letter.gives_up(Sd.Byte.to_u32(b)) == True{} : Bool}, _ => Answered.All(i, choices, k, b)>
+    case Hint.missing{by, k}:
+      Missing.True(i, q, by, k)
+    case Hint.twice{by, k}:
+      Sigma<Named(i, q, by, k), _ => {Nat.is_gt(Old.Defs.count(Old.Instance.book(i), k), 1n) == True{} : Bool}>
     case Hint.fuel{k}:
       Fuel.True(i, left, k)
     case Hint.open{at, tag}:

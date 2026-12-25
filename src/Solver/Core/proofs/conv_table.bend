@@ -168,7 +168,7 @@ def Placed(m: St.M, i: U32, x: S.Same) -> St.M:
 def set_later(-w: Mg.Rows, m: St.M, -i: U32, -x: S.Same) -> St.Later<w, m, w, Placed(m, i, x)>:
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open}}:
-      St.Later{Mg.Ext.same{{==}}, St.Kept.same{{==}}, {==}, {==}}
+      St.Later{Mg.Ext.same{{==}}, St.Kept.same{{==}}, {==}, {==}, {==}}
 
 def set_based(-c: St.Ctx, hc: {St.Ctx.checks(c) == True{} : Bool}, m: St.M, -i: U32, -x: S.Same, p: St.Based<c, m>) -> St.Based<c, Placed(m, i, x)>:
   match m p:
