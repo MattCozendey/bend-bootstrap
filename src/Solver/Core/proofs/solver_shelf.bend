@@ -9,6 +9,7 @@ import ../../spec.bend as D
 import ../solver_laws.bend as Sl
 import ../shelf.bend as Sh
 import ../solver.bend as V
+import ../solver_spec.bend as Sp
 import ../rest.bend as Y
 import ./solver_check.bend as Ck
 import ./solver_names.bend as N
@@ -1090,14 +1091,6 @@ def left_with(ds: Defs(), +cs: Choices(), +new: News(), +out: Names(), +hc: O.In
 # A shelf with its book
 # ---------------------
 
-# x has the book ds: made of it, or by a change of one that has the book before
-type For<-x: Sh.Shelf, -ds: Defs()> is Data:
-  For.of{e: {x == Sh.Shelf.of(ds) : Sh.Shelf}}
-  For.with{
-    x0: Sh.Shelf, ds0: Defs(), cs: Choices(), new: News(), p: For<x0, ds0>,
-    hc: {Th.Names.within(Sh.Choices.names(cs), Ks(ds0)) == True{} : Bool}, hn: {Th.Names.within(Sh.News.places(new), Ks(ds0)) == True{} : Bool},
-    ex: {x == Sh.Shelf.with(x0, cs, new) : Sh.Shelf}, ed: {ds == Sh.Defs.with(ds0, cs, new) : Defs()}}
-
 type Ok<-x: Sh.Shelf, -ds: Defs()> is Data:
   Ok{t: Sh.Tree, at: Ats(), ix: Y.Index, e: {x == Sh.Shelf{t, at, ix} : Sh.Shelf}, ed: {Sh.Tree.defs(t, Nil{}) == ds : Defs()}, inv: Inv(t, Nil{}, at)}
 
@@ -1110,17 +1103,17 @@ def ok_with(-x0: Sh.Shelf, +ds0: Defs(), +cs: Choices(), +new: News(), h: Ok<x0,
       %Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix}, e) : Ok<Sh.Shelf.with(_, cs, new), Sh.Defs.with(ds0, cs, new)>
       Ok{t2, at2, Sh.Index.again(Fresh(cs, new), t2, at2, ix), {==}, (%ed : {Sh.Tree.defs(t2, Nil{}) == Sh.Defs.with(_, cs, new) : Defs()}; tree_with(t, w, cs, new, Nil{}, fit(t, Nil{}, Places(cs, new), at, inv))), with_inv(t, w, cs, new, Nil{}, at, inv)}
 
-def shelf_ok_go(-x: Sh.Shelf, -ds0a: Defs(), p: For<x, ds0a>, +ds: Defs(), +ea: {ds == ds0a : Defs()}) -> Ok<x, ds>:
+def shelf_ok_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs(), +ea: {ds == ds0a : Defs()}) -> Ok<x, ds>:
   match p:
-    case For.of{e}:
+    case Sp.For.of{e}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.of(ds), Equal.trans(Sh.Shelf, x, Sh.Shelf.of(ds0a), Sh.Shelf.of(ds), e, Equal.cong(Defs(), Sh.Shelf, u => Sh.Shelf.of(u), ds0a, ds, Equal.sym(Defs(), ds, ds0a, ea)))) : Ok<_, ds>
       Ok{Sh.Tree.of(ds), Sh.At.of(Sh.Tree.of(ds), Nil{}, Nm.Trie.empty{}), Y.Index.of(ds), {==}, tree_of(ds), of_inv(Sh.Tree.of(ds), Nil{}, Nm.Trie.empty{})}
-    case For.with{+x0, +ds0, +cs, +new, p, _, _, ex, ed}:
+    case Sp.For.with{+x0, +ds0, +cs, +new, p, _, _, ex, ed}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.with(x0, cs, new), ex) : Ok<_, ds>
       %Equal.sym(Defs(), ds, Sh.Defs.with(ds0, cs, new), Equal.trans(Defs(), ds, ds0a, Sh.Defs.with(ds0, cs, new), ea, ed)) : Ok<Sh.Shelf.with(x0, cs, new), _>
       ok_with(x0, ds0, cs, new, shelf_ok_go(x0, ds0, p, ds0, {==}))
 
-def shelf_ok(-x: Sh.Shelf, +ds: Defs(), p: For<x, ds>) -> Ok<x, ds>:
+def shelf_ok(-x: Sh.Shelf, +ds: Defs(), p: Sp.Shelf.For<x, ds>) -> Ok<x, ds>:
   shelf_ok_go(x, ds, p, ds, {==})
 
 def ok_take(-x: Sh.Shelf, +ds: Defs(), +ks: Names(), h: Ok<x, ds>) -> {Sh.Shelf.take(x, ks, V.Marks.of(ks)) == D.Defs.keep(ds, ks) : Defs()}:
@@ -1137,10 +1130,10 @@ def ok_defs(-x: Sh.Shelf, -ds: Defs(), h: Ok<x, ds>) -> {Sh.Shelf.defs(x) == ds 
       ed
 
 # the shelf gives the defs of the names, as the book has them
-def take(-x: Sh.Shelf, +ds: Defs(), +p: For<x, ds>, +ks: Names()) -> {Sh.Shelf.take(x, ks, V.Marks.of(ks)) == D.Defs.keep(ds, ks) : Defs()}:
+def take(-x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Names()) -> {Sh.Shelf.take(x, ks, V.Marks.of(ks)) == D.Defs.keep(ds, ks) : Defs()}:
   ok_take(x, ds, ks, shelf_ok(x, ds, p))
 
-def defs(-x: Sh.Shelf, +ds: Defs(), +p: For<x, ds>) -> {Sh.Shelf.defs(x) == ds : Defs()}:
+def defs(-x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>) -> {Sh.Shelf.defs(x) == ds : Defs()}:
   ok_defs(x, ds, shelf_ok(x, ds, p))
 
 def index_with(-x0: Sh.Shelf, +ds0: Defs(), +cs: Choices(), +new: News(), h: Ok<x0, ds0>) -> {Sh.Shelf.x(Sh.Shelf.with(x0, cs, new)) == Again(Fresh(cs, new), Sh.Defs.with(ds0, cs, new), Sh.Shelf.x(x0)) : Y.Index}:
@@ -1166,12 +1159,12 @@ def of_get(+ds: Defs(), +j: Name()) -> {At2(Y.Index.of(ds), j) == Spec2(ds, j, N
   defs_get(ds, Y.Index{Nm.Trie.empty{}, 0n}, j)
 
 # the index of the shelf has for each name what the defs of this name name
-def serves_go(-x: Sh.Shelf, -ds0a: Defs(), p: For<x, ds0a>, +ds: Defs(), +ea: {ds == ds0a : Defs()}, +j: Name()) -> {At2(Sh.Shelf.x(x), j) == Re.Spec(ds, j) : Re.Found()}:
+def serves_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs(), +ea: {ds == ds0a : Defs()}, +j: Name()) -> {At2(Sh.Shelf.x(x), j) == Re.Spec(ds, j) : Re.Found()}:
   match p:
-    case For.of{e}:
+    case Sp.For.of{e}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.of(ds), Equal.trans(Sh.Shelf, x, Sh.Shelf.of(ds0a), Sh.Shelf.of(ds), e, Equal.cong(Defs(), Sh.Shelf, u => Sh.Shelf.of(u), ds0a, ds, Equal.sym(Defs(), ds, ds0a, ea)))) : {At2(Sh.Shelf.x(_), j) == Re.Spec(ds, j) : Re.Found()}
       Equal.trans(Re.Found(), At2(Y.Index.of(ds), j), Spec2(ds, j, None{}), Re.Spec(ds, j), of_get(ds, j), spec_two(ds, j))
-    case For.with{+x0, +ds0, +cs, +new, +p, +hc, +hn, ex, ed}:
+    case Sp.For.with{+x0, +ds0, +cs, +new, +p, +hc, +hn, ex, ed}:
       +D0 = Sh.Defs.with(ds0, cs, new)
       +ks = Fresh(cs, new)
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.with(x0, cs, new), ex) : {At2(Sh.Shelf.x(_), j) == Re.Spec(ds, j) : Re.Found()}
@@ -1181,17 +1174,17 @@ def serves_go(-x: Sh.Shelf, -ds0a: Defs(), p: For<x, ds0a>, +ds: Defs(), +ea: {d
       %Equal.sym(Re.Found(), At2(Sh.Shelf.x(x0), j), Re.Spec(ds0, j), serves_go(x0, ds0, p, ds0, {==}, j)) : {Pick(Th.Names.has(ks, j), Spec2(D0, j, Some{Nil{}}), _) == Re.Spec(D0, j) : Re.Found()}
       pick_if(Th.Names.has(ks, j), D0, ds0, j, y => fresh_in(ds0, cs, new, hc, hn, j, y), y => spec_with(ds0, cs, new, j, y))
 
-def serves(-x: Sh.Shelf, +ds: Defs(), p: For<x, ds>, +j: Name()) -> {At2(Sh.Shelf.x(x), j) == Re.Spec(ds, j) : Re.Found()}:
+def serves(-x: Sh.Shelf, +ds: Defs(), p: Sp.Shelf.For<x, ds>, +j: Name()) -> {At2(Sh.Shelf.x(x), j) == Re.Spec(ds, j) : Re.Found()}:
   serves_go(x, ds, p, ds, {==}, j)
 
 # and it allows enough looks for all defs
-def enough_go(-x: Sh.Shelf, -ds0a: Defs(), p: For<x, ds0a>, +ds: Defs(), +ea: {ds == ds0a : Defs()}) -> Re.LeP(L(ds), Re.Ix.n(Sh.Shelf.x(x))):
+def enough_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs(), +ea: {ds == ds0a : Defs()}) -> Re.LeP(L(ds), Re.Ix.n(Sh.Shelf.x(x))):
   match p:
-    case For.of{e}:
+    case Sp.For.of{e}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.of(ds), Equal.trans(Sh.Shelf, x, Sh.Shelf.of(ds0a), Sh.Shelf.of(ds), e, Equal.cong(Defs(), Sh.Shelf, u => Sh.Shelf.of(u), ds0a, ds, Equal.sym(Defs(), ds, ds0a, ea)))) : Re.LeP(L(ds), Re.Ix.n(Sh.Shelf.x(_)))
       %Equal.sym(Nat, Re.Ix.n(Y.Index.of(ds)), Nat.add(L(ds), 0n), defs_n(ds, Y.Index{Nm.Trie.empty{}, 0n})) : Re.LeP(L(ds), _)
       K.le.add(L(ds), 0n)
-    case For.with{+x0, +ds0, +cs, +new, +p, _, _, ex, ed}:
+    case Sp.For.with{+x0, +ds0, +cs, +new, +p, _, _, ex, ed}:
       +D0 = Sh.Defs.with(ds0, cs, new)
       +ks = Fresh(cs, new)
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.with(x0, cs, new), ex) : Re.LeP(L(ds), Re.Ix.n(Sh.Shelf.x(_)))
@@ -1201,5 +1194,5 @@ def enough_go(-x: Sh.Shelf, -ds0a: Defs(), p: For<x, ds0a>, +ds: Defs(), +ea: {d
         left_with(ds0, cs, new, Re.Join(ks, Nil{}), Re.in_join_l(Sh.Choices.names(cs), ks, Nil{}, Re.in_join_r(Sh.Choices.names(cs), Sh.News.names(new), Sh.Choices.names(cs), O.in_self(Sh.Choices.names(cs)))),
           Re.in_join_l(Sh.News.names(new), ks, Nil{}, Re.in_join_l(Sh.News.names(new), Sh.News.names(new), Sh.Choices.names(cs), O.in_self(Sh.News.names(new))))), enough_go(x0, ds0, p, ds0, {==})))
 
-def enough(-x: Sh.Shelf, +ds: Defs(), p: For<x, ds>) -> Re.LeP(L(ds), Re.Ix.n(Sh.Shelf.x(x))):
+def enough(-x: Sh.Shelf, +ds: Defs(), p: Sp.Shelf.For<x, ds>) -> Re.LeP(L(ds), Re.Ix.n(Sh.Shelf.x(x))):
   enough_go(x, ds, p, ds, {==})

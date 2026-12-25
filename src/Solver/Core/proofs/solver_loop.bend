@@ -8,6 +8,7 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../spec.bend as D
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
+import ../solver_spec.bend as Sp
 import ../shelf.bend as Sh
 import ../rest.bend as Y
 import ./solver_closed.bend as Cl
@@ -66,7 +67,7 @@ def grown(+js: Names(), +more: Names(), +out: Names(), +k: Name()) -> O.In(Con{k
     Re.join_in(more, out, z, Re.in_join_l(more, Re.Join(js, more), Con{k, out}, Re.in_join_r(more, js, more, O.in_self(more))), Re.in_join_r(out, Re.Join(js, more), Con{k, out}, O.in_more(out, out, k, O.in_self(out)))))
 
 # todo and out have what ks and the defs out name, and all of it is in the part of ks
-def go_reached(+x: Sh.Shelf, +ds: Defs(), +p: Sf.For<x, ds>, n: Nat, todo: Names(), +out: Names(), +ks: Names(), +le: Re.LeP(Nat.add(Re.Len(todo), Re.Left(ds, out)), n), +c: Re.AllClosed(D.Defs.keep(ds, out), Re.Join(todo, out), ds), +cv: Re.Cov(ks, Re.Join(todo, out), ds),
+def go_reached(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, n: Nat, todo: Names(), +out: Names(), +ks: Names(), +le: Re.LeP(Nat.add(Re.Len(todo), Re.Left(ds, out)), n), +c: Re.AllClosed(D.Defs.keep(ds, out), Re.Join(todo, out), ds), +cv: Re.Cov(ks, Re.Join(todo, out), ds),
   +tr: Re.Cov(todo, R.Of(ds, ks), ds), +or: O.In(out, R.Of(ds, ks))) -> Reached<ds, ks, Go(x, n, todo, out, ds)>:
   match n todo:
     case 0n Nil{}:
@@ -118,7 +119,7 @@ def reach_open(x: Y.Index, +ks: Names()) -> {Y.Index.reach(x, ks) == Y.Reach.go(
       {==}
 
 # Index.reach always gives names, and they are the names of the part
-def reached(+x: Sh.Shelf, +ds: Defs(), +p: Sf.For<x, ds>, +ks: Names()) -> Reached<ds, ks, Y.Index.reach(Sh.Shelf.x(x), ks)>:
+def reached(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Names()) -> Reached<ds, ks, Y.Index.reach(Sh.Shelf.x(x), ks)>:
   +n = Nat.add(Re.Len(ks), Re.Ix.n(Sh.Shelf.x(x)))
   %Equal.sym(Maybe<&2, Y.Seen>, Y.Index.reach(Sh.Shelf.x(x), ks), Go(x, n, ks, Nil{}, ds), reach_open(Sh.Shelf.x(x), ks)) : Reached<ds, ks, _>
   go_reached(x, ds, p, n, ks, Nil{}, ks, K.le.mono(Re.Len(ks), Re.Left(ds, Nil{}), Re.Ix.n(Sh.Shelf.x(x)), Sf.enough(x, ds, p)),
