@@ -363,23 +363,62 @@ def Used.book(T: Bk.Term, out: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
 # The question
 # ------------
 
-# the e of the 2^e bytes bs, rounded down
-def Bytes.size(bs: List<&2, Word(8n)>) -> U32:
-  U32.from_nat(U32.log2(U32.from_nat(List.length(&2, Word(8n), bs))))
+# n and the parts of t
+def Term.size(t: Bk.Term, n: U32) -> U32:
+  match t:
+    case Bk.Term.Ann{x, T}:
+      Term.size(x, Term.size(T, U32.inc(n)))
+    case Bk.Term.Let{_, v, f}:
+      Term.size(v, Term.size(f, U32.inc(n)))
+    case Bk.Term.Typ{q}:
+      Term.size(q, U32.inc(n))
+    case Bk.Term.Min{a, b}:
+      Term.size(a, Term.size(b, U32.inc(n)))
+    case Bk.Term.All{_, A, B}:
+      Term.size(A, Term.size(B, U32.inc(n)))
+    case Bk.Term.Lam{_, f}:
+      Term.size(f, U32.inc(n))
+    case Bk.Term.App{_, f, x}:
+      Term.size(f, Term.size(x, U32.inc(n)))
+    case Bk.Term.Sig{_, A, B}:
+      Term.size(A, Term.size(B, U32.inc(n)))
+    case Bk.Term.Tup{_, a, b}:
+      Term.size(a, Term.size(b, U32.inc(n)))
+    case Bk.Term.Prj{h}:
+      Term.size(h, U32.inc(n))
+    case Bk.Term.Mat{_, h, m}:
+      Term.size(h, Term.size(m, U32.inc(n)))
+    case Bk.Term.Eql{a, b, T}:
+      Term.size(a, Term.size(b, Term.size(T, U32.inc(n))))
+    case Bk.Term.Rwt{e, P, f}:
+      Term.size(e, Term.size(P, Term.size(f, U32.inc(n))))
+    case _:
+      U32.inc(n)
 
-# the command that makes the solver's store, for a book of 2^e bytes: 2^rows terms, and with them
+def Defs.size(ds: List<&2, Bk.Def>, n: U32) -> U32:
+  match ds:
+    case Nil{}:
+      n
+    case Con{Bk.Def{_, T, v, _}, rest}:
+      Defs.size(rest, Term.size(T, Term.size(v, n)))
+
+# about how many bytes the book ds has: 2^e
+def Defs.log(ds: List<&2, Bk.Def>) -> U32:
+  U32.add(U32.from_nat(U32.log2(Defs.size(ds, 1))), 4)
+
+# the command that makes the solver's store, for a book of about 2^e bytes: 2^rows terms, and with them
 # as many steps of a check. When a size is too small, the solver does not find the book
 def Command.sizes(+rows: U32, +e: U32) -> List<&2, Word(8n)>:
   Con{Sd.Byte.from_u32(73),
     So.Bytes.four(rows, So.Bytes.four(U32.sub(rows, 2), So.Bytes.four(U32.sub(U32.max(e, 14), 4), So.Bytes.four(U32.sub(U32.max(e, 14), 2), Nil{}))))}
 
 # the commands that give the solver the book with the bytes bs
-def Commands.book(rows: U32, +bs: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
-  [Command.sizes(rows, Bytes.size(bs)), Con{Sd.Byte.from_u32(66), bs}]
+def Commands.book(rows: U32, e: U32, bs: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
+  [Command.sizes(rows, e), Con{Sd.Byte.from_u32(66), bs}]
 
 # what the solver says of the count defs of that book, a byte for each: in the words of its laws
-def Book.marks(rows: U32, bs: List<&2, Word(8n)>, count: U32) -> List<&2, Word(8n)>:
-  List.drop(&2, Word(8n), La.Reply.bytes(So.Core.run(La.Command.ask(0, count), La.Core.after(Commands.book(rows, bs), So.Core.first()))), 12n)
+def Book.marks(rows: U32, e: U32, bs: List<&2, Word(8n)>, count: U32) -> List<&2, Word(8n)>:
+  List.drop(&2, Word(8n), La.Reply.bytes(So.Core.run(La.Command.ask(0, count), La.Core.after(Commands.book(rows, e, bs), So.Core.first()))), 12n)
 
 # whether bs begins with n bytes 1: each one says that the solver found a def
 def Marks.are_found(n: Nat, bs: List<&2, Word(8n)>) -> Bool:
@@ -408,27 +447,28 @@ def Try.if(found: Bool, short: Bool, next: Unit -> Bool) -> Bool:
     case False{} False{}:
       False{}
 
-# whether the solver finds all n defs of the book with the bytes bs. When it had too few steps, it
-# may try again with 4 times the store, m times
-def Book.try(m: Nat, +rows: U32, +bs: List<&2, Word(8n)>, +n: Nat) -> Bool:
+# whether the solver finds all n defs of the book ds. When it had too few steps, it may try again
+# with 4 times the store, m times. The bytes are written again for this: when the solver has the
+# only copy, each one is free as soon as it is read
+def Book.try(m: Nat, +rows: U32, +e: U32, +ds: List<&2, Bk.Def>, +n: Nat) -> Bool:
   match m:
     case 0n:
-      Marks.are_found(n, Book.marks(rows, bs, U32.from_nat(n)))
+      Marks.are_found(n, Book.marks(rows, e, Wr.Write.book(ds), U32.from_nat(n)))
     case 1n+p:
-      +r = Book.marks(rows, bs, U32.from_nat(n))
-      Try.if(Marks.are_found(n, r), Marks.are_short(r), u => Book.try(p, U32.add(rows, 2), bs, n))
+      +r = Book.marks(rows, e, Wr.Write.book(ds), U32.from_nat(n))
+      Try.if(Marks.are_found(n, r), Marks.are_short(r), u => Book.try(p, U32.add(rows, 2), e, ds, n))
 
 # the first store has room for the terms of each book that we measured. The parameter k says how
 # large the last one may be
-def Bytes.are_found(k: U32, +bs: List<&2, Word(8n)>, n: Nat) -> Bool:
-  +rows = U32.sub(U32.max(Bytes.size(bs), 15), 3)
-  Book.try(U32.to_nat(U32.shr(U32.sub(U32.max(k, rows), rows))), rows, bs, n)
+def Defs.try(k: U32, +e: U32, ds: List<&2, Bk.Def>, n: Nat) -> Bool:
+  +rows = U32.sub(U32.max(e, 16), 4)
+  Book.try(U32.to_nat(U32.shr(U32.sub(U32.max(k, rows), rows))), rows, e, ds, n)
 
 # whether the solver finds each def of the book ds
 def Defs.are_found(k: U32, +ds: List<&2, Bk.Def>) -> Bool:
   +n = List.length(&2, Bk.Def, ds)
   # the question has the count as a U32
-  Bool.and(Nat.is_eq(U32.to_nat(U32.from_nat(n)), n), Bytes.are_found(k, Wr.Write.book(ds), n))
+  Bool.and(Nat.is_eq(U32.to_nat(U32.from_nat(n)), n), Defs.try(k, Defs.log(ds), ds, n))
 
 # Facts
 # -----
