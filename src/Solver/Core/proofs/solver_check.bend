@@ -18,104 +18,53 @@ import ./write.bend as Wp
 # What the core says of a part
 # ===========================
 #
-# A session that got the book ds, and what one more letter of it shows.
+# What the letters of the core's reply for all defs of a book show.
 
-def one_some(b: Maybe<&2, Word(8n)>, h: {V.Byte.is_one(b) == True{} : Bool}) -> {b == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
-  match b:
-    case None{}:
-      K.ff({None{} == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)
-    case Some{x}:
-      Equal.cong(Word(8n), Maybe<&2, Word(8n)>, y => Some{y}, x, Sd.Byte.from_u32(49), Np.word.eq(8n, x, Sd.Byte.from_u32(49), h))
-
-# One more command
-# ----------------
-
-def after_snoc(cs: List<&2, List<&2, Word(8n)>>, -x: List<&2, Word(8n)>, -c: C.Core) ->
-  {L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), c) == L.Reply.core(C.Core.run(x, L.Core.after(cs, c))) : C.Core}:
-  match cs:
-    case Nil{}:
-      {==}
-    case Con{y, rest}:
-      after_snoc(rest, x, L.Reply.core(C.Core.run(y, c)))
-
-def book_snoc(cs: List<&2, List<&2, Word(8n)>>, -from: U32, -count: U32, -bs: List<&2, Word(8n)>) ->
-  {L.Commands.book(List.append(&2, List<&2, Word(8n)>, cs, [L.Command.ask(from, count)]), bs) == L.Commands.book(cs, bs) : List<&2, Word(8n)>}:
-  match cs:
-    case Nil{}:
-      {==}
-    case Con{y, rest}:
-      book_snoc(rest, from, count, L.Command.book(y, bs))
+def one_some(+b: Word(8n), h: {V.Byte.is_one(b) == True{} : Bool}) -> {b == Sd.Byte.from_u32(49) : Word(8n)}:
+  Np.word.eq(8n, b, Sd.Byte.from_u32(49), h)
 
 def Reads(-ds: List<&2, Bk.Def>, -cs: List<&2, List<&2, Word(8n)>>) -> Data:
   {Bk.Book.read(L.Commands.book(cs, Nil{})) == Some{ds} : Maybe<List<&2, Bk.Def>>}
 
-def reads_snoc(-ds: List<&2, Bk.Def>, +cs: List<&2, List<&2, Word(8n)>>, -from: U32, -count: U32, h: Reads(ds, cs)) ->
-  Reads(ds, List.append(&2, List<&2, Word(8n)>, cs, [L.Command.ask(from, count)])):
-  %Equal.sym(List<&2, Word(8n)>, L.Commands.book(List.append(&2, List<&2, Word(8n)>, cs, [L.Command.ask(from, count)]), Nil{}), L.Commands.book(cs, Nil{}), book_snoc(cs, from, count, Nil{})) :
-    {Bk.Book.read(_) == Some{ds} : Maybe<List<&2, Bk.Def>>}
-  h
+def at_drop(n: Nat, bs: List<&2, Word(8n)>, -j: Nat) -> {L.Bytes.at(bs, Nat.add(n, j)) == L.Bytes.at(V.Bytes.drop(n, bs), j) : Maybe<&2, Word(8n)>}:
+  match n bs:
+    case 0n _:
+      {==}
+    case 1n+_ Nil{}:
+      {==}
+    case 1n+m Con{_, rest}:
+      at_drop(m, rest, j)
 
-# All defs
-# --------
+# the reply to the question for all defs
+def Reply(n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  L.Reply.bytes(C.Core.run(L.Command.ask(0, U32.from_nat(List.length(&2, Bk.Def, ds))), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())))
 
-def Ask(+i: Nat) -> List<&2, Word(8n)>:
-  L.Command.ask(U32.from_nat(i), 1)
+# bs is the reply, which stays a name here: a check must not run the core
+def Is.reply(-bs: List<&2, Word(8n)>, n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> Data:
+  {bs == Reply(n, ds) : List<&2, Word(8n)>}
 
-# the core after the commands cs, which stays a name here: a check must not run it
-def Is.after(-c: C.Core, -cs: List<&2, List<&2, Word(8n)>>) -> Data:
-  {c == L.Core.after(cs, C.Core.first()) : C.Core}
+# b is the letter at the index j
+def Letter(+bs: List<&2, Word(8n)>, +j: Nat, +b: Word(8n)) -> Data:
+  {L.Bytes.at(V.Bytes.drop(12n, bs), j) == Some{b} : Maybe<&2, Word(8n)>}
 
-def after_next(+cs: List<&2, List<&2, Word(8n)>>, -x: List<&2, Word(8n)>, -c: C.Core, ec: Is.after(c, cs)) ->
-  Is.after(L.Reply.core(C.Core.run(x, c)), List.append(&2, List<&2, Word(8n)>, cs, [x])):
-  Equal.trans(C.Core, L.Reply.core(C.Core.run(x, c)), L.Reply.core(C.Core.run(x, L.Core.after(cs, C.Core.first()))),
-    L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), C.Core.first()),
-    Equal.cong(C.Core, C.Core, d => L.Reply.core(C.Core.run(x, d)), c, L.Core.after(cs, C.Core.first()), ec),
-    Equal.sym(C.Core, L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), C.Core.first()),
-      L.Reply.core(C.Core.run(x, L.Core.after(cs, C.Core.first()))), after_snoc(cs, x, C.Core.first())))
+def letter(-n: Sl.Sizes, -ds: List<&2, Bk.Def>, +j: Nat, +bs: List<&2, Word(8n)>, -b: Word(8n), eb: Is.reply(bs, n, ds), said: Letter(bs, j, b)) ->
+  {Sl.Letter(n, ds, j) == Some{b} : Maybe<&2, Word(8n)>}:
+  %eb : {L.Bytes.at(_, Nat.add(12n, j)) == Some{b} : Maybe<&2, Word(8n)>}
+  Equal.trans(Maybe<&2, Word(8n)>, L.Bytes.at(bs, Nat.add(12n, j)), L.Bytes.at(V.Bytes.drop(12n, bs), j), Some{b}, at_drop(12n, bs, j), said)
 
-def one_at(+i: Nat, d: C.Core, -c: C.Core, ec: {c == d : C.Core}, one: {V.Byte.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), c)), 12n)) == True{} : Bool}) ->
-  {L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), d)), 12n) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
-  one_some(L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), d)), 12n),
-    (%ec : {V.Byte.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), _)), 12n)) == True{} : Bool}
-    one))
-
-def found_of(-ds: List<&2, Bk.Def>, +i: Nat, +cs: List<&2, List<&2, Word(8n)>>, -c: C.Core, ec: Is.after(c, cs), read: Reads(ds, cs),
-  fits: {V.Index.fits(i) == True{} : Bool}, one: {V.Byte.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), c)), 12n)) == True{} : Bool}) -> L.Found<ds, i>:
-  L.Found{
-    cs, U32.from_nat(i), 1, 0n, read, K.eq.nat(i, U32.to_nat(U32.add(U32.from_nat(i), U32.from_nat(0n))), fits),
-    one_at(i, L.Core.after(cs, C.Core.first()), c, ec, one)}
-
-# the letter of the core at the byte 12 of its reply to a question for one def
-def said_at(+i: Nat, d: C.Core, -c: C.Core, ec: {c == d : C.Core}, -b: Word(8n), one: {L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), c)), 12n) == Some{b} : Maybe<&2, Word(8n)>}) ->
-  {L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), d)), 12n) == Some{b} : Maybe<&2, Word(8n)>}:
-  %ec : {L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), _)), 12n) == Some{b} : Maybe<&2, Word(8n)>}
-  one
-
-def told_of(-ds: List<&2, Bk.Def>, +i: Nat, +cs: List<&2, List<&2, Word(8n)>>, -c: C.Core, ec: Is.after(c, cs), read: Reads(ds, cs), fits: {V.Index.fits(i) == True{} : Bool},
-  -b: Word(8n), one: {L.Bytes.at(L.Reply.bytes(C.Core.run(Ask(i), c)), 12n) == Some{b} : Maybe<&2, Word(8n)>}) -> Sl.Told<ds, i, b>:
+def told_of(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +j: Nat, +bs: List<&2, Word(8n)>, -b: Word(8n), read: Reads(ds, Sl.Commands.whole(n, ds)), eb: Is.reply(bs, n, ds),
+  fits: {V.Index.fits(j) == True{} : Bool}, said: Letter(bs, j, b)) -> Sl.Told<ds, j, b>:
   Sl.Told{
-    cs, U32.from_nat(i), 1, 0n, read, K.eq.nat(i, U32.to_nat(U32.add(U32.from_nat(i), U32.from_nat(0n))), fits),
-    said_at(i, L.Core.after(cs, C.Core.first()), c, ec, b, one)}
+    Sl.Commands.whole(n, ds), 0, U32.from_nat(List.length(&2, Bk.Def, ds)), j, read,
+    K.eq.nat(j, U32.to_nat(U32.add(0, U32.from_nat(j))), fits), letter(n, ds, j, bs, b, eb, said)}
 
-# the book, and the core that got it
-# --------------------------------
-
-def size_book(big: Bool, -bs: List<&2, Word(8n)>) -> {L.Command.book(V.Size.command(big), bs) == Nil{} : List<&2, Word(8n)>}:
-  match big:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def commands_book(+bs: List<&2, Word(8n)>) -> {L.Commands.book(V.Book.commands(bs), Nil{}) == bs : List<&2, Word(8n)>}:
-  Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, xs => List.append(&2, Word(8n), xs, bs),
-    L.Command.book(V.Size.command(U32.is_gt(U32.from_nat(List.length(&2, Word(8n), bs)), 16777216)), Nil{}), Nil{},
-    size_book(U32.is_gt(U32.from_nat(List.length(&2, Word(8n), bs)), 16777216), Nil{}))
-
-def commands_read(+ds: List<&2, Bk.Def>) -> Reads(ds, V.Book.commands(W.Write.book(ds))):
-  %Equal.sym(List<&2, Word(8n)>, L.Commands.book(V.Book.commands(W.Write.book(ds)), Nil{}), W.Write.book(ds), commands_book(W.Write.book(ds))) :
-    {Bk.Book.read(_) == Some{ds} : Maybe<List<&2, Bk.Def>>}
-  Wp.read_write(ds)
+def found_of(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +j: Nat, +bs: List<&2, Word(8n)>, +b: Word(8n), read: Reads(ds, Sl.Commands.whole(n, ds)), eb: Is.reply(bs, n, ds),
+  fits: {V.Index.fits(j) == True{} : Bool}, one: {V.Byte.is_one(b) == True{} : Bool}, said: Letter(bs, j, b)) -> L.Found<ds, j>:
+  L.Found{
+    Sl.Commands.whole(n, ds), 0, U32.from_nat(List.length(&2, Bk.Def, ds)), j, read,
+    K.eq.nat(j, U32.to_nat(U32.add(0, U32.from_nat(j))), fits),
+    (%one_some(b, one) : {Sl.Letter(n, ds, j) == Some{_} : Maybe<&2, Word(8n)>}
+    letter(n, ds, j, bs, b, eb, said))}
 
 # Parts of a book
 # ===============

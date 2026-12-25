@@ -15,7 +15,7 @@ import ./solver.bend as V
 # ==========================
 #
 # What the values of solver.bend mean, and the solver as the contract takes it (src/solver_contract/spec.bend).
-# A caller reads a page by matching on V.Page.at: Gives, Witnesses and Lists speak only of what it gives.
+# A caller reads a page by V.Page.rows.
 
 # What is known
 # -------------
@@ -134,42 +134,27 @@ def Hint.Ok(+i: S.Instance, h: Sl.Hint) -> Data:
     case _:
       Never()
 
-def Failed.Ok(+i: S.Instance, f: V.Failed) -> Data:
-  match f:
-    case V.Failed{p, hints}:
-      And<Part.Marked(p), Trie.Every(Sl.Hint, hints, h => Hint.Ok(i, h))>
+# the failure is what the core said of all that the defs asked rest on
+type Failed.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -asked: List<&2, List<&2, Word(8n)>>, -f: V.Failed> is Data:
+  Failed.Of{
+    big: Bool, why: List<&2, V.Why>, gave_up: Bool,
+    eh: {V.Part.heard(V.Names.part(asked, i, world), big, i, world) == V.Heard{why, False{}, gave_up} : V.Heard},
+    ef: {f == V.Failed.of(
+      asked, Bool.or(big, Bool.not(gave_up)), V.Names.part(asked, i, world), V.Part.book(V.Names.part(asked, i, world), i, world), i,
+      V.Names.of(Sl.Defs.names(Old.Instance.book(i))), why) : V.Failed}}
 
-def Defs.after(n: Nat, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
-  match n ds:
-    case 0n ds:
-      ds
-    case 1n+_ Nil{}:
-      Nil{}
-    case 1n+m Con{_, rest}:
-      Defs.after(m, rest)
-
-def Clean(clean: Bool, +ds: List<&2, Bk.Def>, +from: Nat) -> Data:
-  match clean:
-    case True{}:
-      L.Founds(ds, from)
-    case False{}:
-      Unit
-
-type Run.Of<-ds: List<&2, Bk.Def>, -rest: List<&2, Bk.Def>, -from: Nat, -why: Nm.Trie<V.Why>, -clean: Bool> is Data:
-  Run.Of{
-    er: {Defs.after(from, ds) == rest : List<&2, Bk.Def>},
-    en: {Nat.add(List.length(&2, Bk.Def, rest), from) == List.length(&2, Bk.Def, ds) : Nat}, ew: Trie.Every(V.Why, why, w => Why.Ok(ds, w)),
-    ec: Clean(clean, ds, from)}
+def Failed.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, +f: V.Failed) -> Data:
+  Failed.Of<i, world, V.Failed.asked(f), f>
 
 def Run.Ok(+i: S.Instance, +world: List<&2, Bk.Term>, r: V.Run) -> Data:
   match r:
-    case V.Run{+p, rest, from, why, clean}:
-      And<Part.Marked(p), Run.Of<V.Part.book(p, i, world), rest, from, why, clean>>
+    case V.Run{+asked, p, _, _}:
+      {p == V.Names.part(asked, i, world) : V.Part}
 
 type Tried.Of<-i: S.Instance, -world: List<&2, Bk.Term>, -parts: List<&2, V.Part>, -fails: List<&2, V.Failed>, -runs: List<&2, V.Run>> is Data:
   Tried.Of{
     en: {List.length(&2, Bk.Term, world) == List.length(&2, List<&2, Word(8n)>, Sl.Instance.open(i)) : Nat},
-    ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, f)),
+    ps: Every(V.Part, parts, p => Part.Ok(i, world, p)), fs: Every(V.Failed, fails, f => Failed.Ok(i, world, f)),
     rs: Every(V.Run, runs, r => Run.Ok(i, world, r))}
 
 def Tried.Ok(-i: S.Instance, t: V.Tried) -> Data:
@@ -222,7 +207,7 @@ type Gives<-p: V.Page, -at: Nat, -v: Contract.Verdict> is Data:
 
 # a found lists at most one world
 type Witnesses<-p: V.Page, -at: Nat, -w: List<&2, Bk.Term>> is Data:
-  Witnesses{e: {V.Page.at(p, at) == Some{V.Say.found{[w]}} : Maybe<&2, V.Say>}}
+  Witnesses{e: {V.Page.at(p, at) == Some{V.Say.found{Some{w}}} : Maybe<&2, V.Say>}}
 
 # the solver gives no none yet, so it has no cores
 def Cores(p: V.Page, at: Nat, core: Unit) -> Type:
@@ -230,24 +215,6 @@ def Cores(p: V.Page, at: Nat, core: Unit) -> Type:
 
 def Has(core: Unit, at: S.Position) -> Type:
   Empty
-
-def Hints.In(hs: List<&2, Sl.Hint>, h: Sl.Hint) -> Type:
-  match hs:
-    case Nil{}:
-      Empty
-    case Con{x, rest}:
-      Either<{x == h : Sl.Hint}, Hints.In(rest, h)>
-
-def Say.Lists(y: Maybe<&2, V.Say>, h: Sl.Hint) -> Type:
-  match y:
-    case Some{V.Say.unknown{hs}}:
-      Hints.In(hs, h)
-    case _:
-      Empty
-
-# the page lists the hint for the question at the position
-def Lists(p: V.Page, at: Nat, h: Sl.Hint) -> Type:
-  Say.Lists(V.Page.at(p, at), h)
 
 def solver() -> Sl.Solver():
   Contract.Solver{
