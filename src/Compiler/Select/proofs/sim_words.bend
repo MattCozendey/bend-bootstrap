@@ -574,6 +574,12 @@ def tail(s: Fl.State, +d: Ss.Call, +e: {Ss.Tail.call(s) == Some{d} : Maybe<&2, S
       K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.num{x0, x1, x2, x3}, e0, fs})), d, e)
     case Fl.State{Fl.Code.test{+x0, +x1, +x2, +x3, +x4}, +e0, +fs}:
       K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.test{x0, x1, x2, x3, x4}, e0, fs})), d, e)
+    case Fl.State{Fl.Code.len{+x0, +x1, +x2}, +e0, +fs}:
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.len{x0, x1, x2}, e0, fs})), d, e)
+    case Fl.State{Fl.Code.at{+x0, +x1, +x2, +x3, +x4}, +e0, +fs}:
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.at{x0, x1, x2, x3, x4}, e0, fs})), d, e)
+    case Fl.State{Fl.Code.put{+x0, +x1, +x2, +x3, +x4, +x5}, +e0, +fs}:
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.put{x0, x1, x2, x3, x4, x5}, e0, fs})), d, e)
     case Fl.State{Fl.Code.stuck{}, +e0, +fs}:
       K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.stuck{}, e0, fs})), d, e)
     case Fl.State{Fl.Code.op{Fl.Op.tup{+x0, +x1, +x2}, +c1}, +e0, +fs}:
