@@ -24,14 +24,24 @@ import { getArgs, getLake, REPO, run } from "../Shared/shared.ts";
 const LAW = "Solver/Core/run_law";
 const SPEC = "Solver/spec";
 const LAWS = "Solver/Core/laws";
-const FILES = ["Shared/shared", "Book/impl", "Eval/impl", "Theory/impl", "Theory/live", SPEC, LAWS];
+const FILES = [
+  "Shared/shared",
+  "Book/impl",
+  "Eval/impl",
+  "Theory/impl",
+  "Theory/live",
+  SPEC,
+  "Solver/Core/impl",
+  LAWS,
+  "Solver/Core/serve",
+];
 // the defs that the proofs name, with all that they need
 const ROOTS = [
   [SPEC, ["Proven", "Def.Good", "Defs.Good", "Defs.fill"]],
-  [LAWS, ["Defs.Distinct", "Good"]],
+  [LAWS, ["Defs.Distinct", "Good", "Commands.book", "Command.ask", "Bytes.at"]],
 ] as const;
-const BYTES = ["U32.lit49", "U32.lit81"];
-// the defs of the law, alone: the reader that they need is src/Book/Generated/Reader.lean
+const BASE = ["U32.lit49", "U32.lit81", "U32.add", "U32.from__nat", "U32.to__nat", "Nat.add"];
+// the defs of the laws, alone: the reader that they need is src/Book/Generated/Reader.lean
 const OWN = [
   "Tagged.book",
   "Tagged.book.if",
@@ -40,6 +50,10 @@ const OWN = [
   "Found.Claim",
   "Answer.Claim",
   "Law.Run",
+  "Live.reply",
+  "Live.said",
+  "Session.reply",
+  "Law.Session",
 ];
 const READER = "src/Book/Generated/Reader.lean";
 const GENERATED = "src/Solver/Generated";
@@ -86,7 +100,7 @@ run(
     SOURCE: `src/${LAW}.bend (src/Solver/generate.ts)`,
     OUTPUT: join(REPO, VERSION),
     NAME: "theoryVersion",
-    ROOTS: [...ROOTS.flatMap(([from, names]) => names.map((name) => getLawPrefix(from) + name)), ...BYTES].join(","),
+    ROOTS: [...ROOTS.flatMap(([from, names]) => names.map((name) => getLawPrefix(from) + name)), ...BASE].join(","),
     ONLY: OWN.join(","),
     STRIP: FILES.map(getLawPrefix).join(","),
   }),

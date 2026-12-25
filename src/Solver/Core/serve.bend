@@ -3,7 +3,7 @@
 #
 # The program that Lean speaks of in found_sessions (../Sessions.lean): a host gives it the book in as many pieces as it
 # likes and asks for the byte of each def. The commands are those of ./impl.bend. run_law.bend says what a 1 owes
-# (Law.Session), and proofs/serve.bend proves it of main.
+# (Law.Session), and proofs/serve.bend proves it of Live.start.
 
 import Base
 import ./impl.bend as C
@@ -20,5 +20,9 @@ def Live.turn(n: Nat, r: C.Reply) -> Live:
     case 1n+p C.Reply{bs, c}:
       Do{bs, i => Live.turn(p, C.Core.run(i, c))}
 
+# a session of at most n requests, whose first one is i
+def Live.start(n: Nat, i: List<&2, Word(8n)>) -> Live:
+  Live.turn(n, C.Core.run(i, C.Core.first()))
+
 def main(i: List<&2, Word(8n)>) -> Live:
-  Live.turn(U32.to_nat(4294967295), C.Core.run(i, C.Core.first()))
+  Live.start(U32.to_nat(4294967295), i)
