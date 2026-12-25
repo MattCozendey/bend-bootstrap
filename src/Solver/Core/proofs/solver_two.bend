@@ -341,13 +341,14 @@ def turn(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
       +asks = T.Compiled.asks(c, qs)
       +n = F.Compiled.found(c)
       %Equal.sym(Bool, U32.is_le(a, k), True{}, Fu.enough_more(a, f, g, k, ek, eb)) : P(H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(_, t, c, a, k), c, held, k)), H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(True{}, t, c, a, f), c, held, f)))
-      goes_same(~X, ~make, ~edit, ~propose, ~steps, t, c, c, held, qs, A => _ => P(H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, asks, n, A(U32.sub(k, a), k)), H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, A(U32.sub(f, a), f))), {==},
-        +c2 => _ => held2 => +kp => kc => _ => _ =>
+      # A comes twice, and is no Data: so only below an arrow
+      goes_same(~X, ~make, ~edit, ~propose, ~steps, t, c, c, held, qs, A => _ => (@-o: Unit -> P(H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, asks, n, A(U32.sub(k, a), k)), H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, A(U32.sub(f, a), f)))), {==},
+        +c2 => _ => held2 => +kp => kc => _ => _ => _ =>
           (%Equal.sym(F.Step<X>, H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, asks, n, Se.Made(X, c2, held2, U32.sub(k, a))), H.Run(~X, ~make, ~edit, ~propose, ~steps, mk, c2, held2, qs, U32.sub(k, a)), H.go_keeps(~X, ~make, ~edit, ~propose, ~steps, mk, c, c2, held2, qs, U32.sub(k, a), kp)) :
             P(_, H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, Se.Made(X, c2, held2, U32.sub(f, a))));
            %Equal.sym(F.Step<X>, H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, Se.Made(X, c2, held2, U32.sub(f, a))), H.Run(~X, ~make, ~edit, ~propose, ~steps, m, c2, held2, qs, U32.sub(f, a)), H.go_keeps(~X, ~make, ~edit, ~propose, ~steps, m, c, c2, held2, qs, U32.sub(f, a), kp)) :
             P(H.Run(~X, ~make, ~edit, ~propose, ~steps, mk, c2, held2, qs, U32.sub(k, a)), _);
-           ih(c2, held2, U32.sub(f, a), U32.sub(k, a), kc, Fu.left_sum(a, f, g, k, ek, eb), Fu.step_less(a, f, m, eb, H.need_one(~steps, making, t, c), hm), Fu.step_less(a, k, mk, Fu.enough_more(a, f, g, k, ek, eb), H.need_one(~steps, making, t, c), hk), fin)))
+           ih(c2, held2, U32.sub(f, a), U32.sub(k, a), kc, Fu.left_sum(a, f, g, k, ek, eb), Fu.step_less(a, f, m, eb, H.need_one(~steps, making, t, c), hm), Fu.step_less(a, k, mk, Fu.enough_more(a, f, g, k, ek, eb), H.need_one(~steps, making, t, c), hk), fin)))(Unit{})
     case False{}:
       %Equal.sym(F.Step<X>, H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step{H.Later(c, t, f), held, 0, False{}}), F.Step{H.Later(c, t, f), held, 0, False{}}, H.go_stop(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Later(c, t, f), held, 0)) :
         P(Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, k), _)
