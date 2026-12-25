@@ -792,7 +792,7 @@ a file.
 | Fitting: yes means fits in the theory | `proofs/fits.bend` (`fits_sound`, `suits_sound`) | **proven** |
 | A check reads only what it logs | `proofs/reads.bend`, `reads_conv.bend` (generated: `readsproof`) | **proven for the evaluator and the comparisons**: `run_same`, `force_same`, `conv_same`, `qge_same`, `fits_all_same`, `same_same`, `fits_same` (two tables that agree on the log of the run that happened give the same result and log: `Log.Agrees`), and each `…_grows` (the result's log is the start log with reads in front). `Val.peel`, `Val.alike`, `Val.suits` take no table. **Open: `check_same`, `check_grows`** for the checker; the statement is in the comment that ends `reads.bend`; about 250 cases, the design is done and its generator was not saved. By reading, each table read of `check.bend` is logged. Limit: a refusal carries no log, so this law does not cover one; the session covers refusals by the names of the type and body (`Compiled.failed`), which nobody checked. |
 | The typing rules on values are sound | `src/Solver/Terms/scopes.bend`, `proofs/check.bend`, `ident.bend`, `labels.bend` (generated: `checkproof`, `checkproof2`) | statements `Check.Sound`, `Infer.Sound` written; about 60 case lemmas proven. The file's "Open" section is the list of what is left. |
-| The theory's lemmas on typing: `Typed` under shift, the substitution lemma, context conversion, `Fits` under shift and substitution | none | **not started.** The Lean file has them: `fits_sub` (line 2054), `SubstOk` (2274), `typed_gen` (2289, one induction for renaming and substitution), `substok_up` (2302), `typed_sub` (2319), `typed_inst` (2323), `ctx_par` (2510), `split_inst` (2534). |
+| The theory's lemmas on typing: `Typed` under shift, the substitution lemma, context conversion, `Fits` under shift and substitution | `src/Theory/proofs/typed_data.bend`, `typed_shift.bend`, `typed_subst.bend`, `typed_open.bend` | **proven** (`typed_shift`, `typed_subst`, `typed_inst`, `typed_ctx_pars`, `split_inst`, `def_typed`). They speak of `TypedD`, a `Data` copy of `Typed`; `TypedD.th` goes to `Typed`, and there is no way back. So a proof builds a `TypedD` and maps it once, at the end. |
 | The tables of `Compiled.of` give `Tied` | none | not started: the laws of the trie of names (`src/Compiler/Names/impl.bend`), and that `Tm.of` gives a term whose meaning is the term that it got |
 | A proof of a def keeps what the compiled instance represents (`Prove.Sound` of `meets.bend`) | none | not started; it joins the rows above with the walk of `Prove.go` |
 | `Law.Meets` | `src/Solver/proofs/meets.bend` | the compile, start and end laws and one tag of a question are proven, from named hypotheses (`Compiled.Tied`, `Compiled.Checked`, `Represents.Named`, `Prove.Sound`); the page law is open |
@@ -804,23 +804,16 @@ What the proofs taught, and what the next proofs must respect:
 - **A function is used once in Bend2.** A hypothesis that a proof uses many times is a
   template parameter (`~h`) or comes as `Many(n, P)` (as many copies as the fuel). A
   derivation that must be used twice needs a `Data` copy of its relation (`Step` for `Par`
-  in `meta_par.bend`, `Run` for `Pars` in `meta_fits.bend`). `Typed` has no `Data` copy,
-  because `Fits.typ` holds a function: a substitution lemma for typing may have to take a
-  count and that many copies of the value's typing.
+  in `meta_par.bend`, `Run` for `Pars` in `meta_fits.bend`). `TypedD` in
+  `typed_data.bend` is the one for `Typed`.
 - **Conversion is sound only for well scoped values** (`V.Val.Scoped`).
 - **Hypotheses that do not yet connect to `Tied`:** `Names.Apart` (of `run_pars`) is false of
   each real compiled instance as stated, since a label number from the count on reads as the
   newest label's name: it must speak only of numbers below the count. `Table.Agrees` must
   speak only of what a state names, or the table must hold only closed first defs.
   `live_back` connects by an induction that is not written.
-- **For typing:** `Fits.typ` in Bend quantifies over lists of terms where Lean's quantifies
-  over any substitution; lists are not closed under composition or shift, so `Fits` under
-  shift and substitution needs a bound on the free variables and a lemma that a substitution
-  reads only the variables below the bound. Weakening needs an insert at any place of the
-  context. Context conversion can take a plain `Th.Conv`, kept as two `Run`s.
 - **For a let:** let a scope with a let mean a context plus a substitution of the let's
-  value; then `Typed.lett` needs only `Typed` under shift and as many copies of the value's
-  derivation as the fuel.
+  value; then `Typed.lett` needs only `typed_shift` and `typed_let`.
 - **The checker's proof still needs:** two equations of substitution for the type of a
   match's body (`Cod.At`: `inst(inst(shift(B,1,1), Tup{r, up X, Var 0}), Y) == inst(B, Tup{r,
   X, Y})`, and the same for `at_pair` under one binder; Lean's `split_inst` is the first);
