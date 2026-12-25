@@ -154,3 +154,162 @@ def begin(
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left0, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +open0}}:
       begin_if(U32.is_lt(g, 4294967280), c, w, rows, heads, mask, weak, n, g, new, left0, book, bm, defs, same, seen, log, logged, turn, mark, open0, ok, hc, hd, open, left, hl, {==})
+
+# The check of one def
+# --------------------
+
+# what the check of a book needs, and what stays while it goes on
+type Fixed<-c: St.Ctx> is Data:
+  Fixed{
+    hc: {St.Ctx.checks(c) == True{} : Bool}, hd: {Nat.is_le(St.Ctx.d(c), 24n) == True{} : Bool},
+    hn: {Nat.is_le(1n+List.length(&2, Mg.Ent, St.Ctx.w0(c)), P.Pow(St.Ctx.d(c))) == True{} : Bool}, ba: Sl.Base<c>}
+
+# the def at the index i is typed in the book ds and live, and the first of its name
+type Good<-ds: List<&2, Bk.Def>, -i: Nat> is Data:
+  Good{
+    k: Mg.Name, T: Bk.Term, v: Bk.Term, o: Bool, at: {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>},
+    fi: {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, pT: TD.TypedD<ds, Nil{}, T, Th.Term.T1()>, pv: TD.TypedD<ds, Nil{}, v, T>,
+    ec: {Th.Term.is_closed(v, 0n) == True{} : Bool}, lv: {Lv.Def.is_live(ds, i, v) == True{} : Bool}}
+
+# the byte of the reply is the 1
+def Is1(b: U32) -> Bool:
+  U32.is_eq(Sd.Byte.to_u32(Sd.Byte.from_u32(b)), 49)
+
+# b says 1 only when Q holds, while there are steps
+type Marks<-m: St.M, -b: U32, -Q: Data> is Data:
+  Marks.no{e: {Is1(b) == False{} : Bool}}
+  Marks.yes{q: St.May<m, Q>}
+
+type Checked<-c: St.Ctx, -r: C.Mark, -Q: Data> is Data:
+  Checked{
+    w: Mg.Rows, m: St.M, us: Ar.Tree<U32>, b: U32, e: {r == C.Mark{St.st(m), Ar.arr(U32, us), b} : C.Mark}, ok: St.Ok<c, w, m>,
+    fu: P.Full(U32, 18n, us), q: Marks<m, b, Q>}
+
+def later_dead(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, l: St.Later<w, m, w2, m2>) -> Sk.Dead(m, m2):
+  match l:
+    case St.Later{_, dd, _, _}:
+      dd
+
+# P held before the steps from m to m2, and Q after them
+def may_and(-m: St.M, -P: Data, -Q: Data, p: St.May<m, P>, q: St.May<m, Q>) -> St.May<m, Ar.Both<P, Q>>:
+  match p q:
+    case St.May.dead{e} _:
+      St.May.dead{e}
+    case _ St.May.dead{e}:
+      St.May.dead{e}
+    case St.May.yes{x} St.May.yes{y}:
+      St.May.yes{Ar.Both{x, y}}
+
+def live_marks(b: Bool, -m: St.M, -P: Data, -Q: Data, p: St.May<m, P>, q: St.If<b, St.May<m, Q>>) -> Marks<m, Bool.pick(U32, b, 49, 76), Ar.Both<P, Q>>:
+  match b q:
+    case False{} _:
+      Marks.no{{==}}
+    case True{} St.If.no{e}:
+      K.ff(Marks<m, 49, Ar.Both<P, Q>>, Equal.sym(Bool, True{}, False{}, e))
+    case True{} St.If.yes{q}:
+      Marks.yes{may_and(m, P, Q, p, q)}
+
+def live_mark.go(-c: St.Ctx, -w: Mg.Rows, +m: St.M, -r: L.Lived, -Q: Data, -P: Data, p: St.May<m, P>, l: Ll.Lived<c, w, m, r, Q>) -> Checked<c, C.Live.mark(r), Ar.Both<P, Q>>:
+  match l:
+    case Ll.Lived{+w2, +m2, +us2, +b, e, ok, la, fu, q}:
+      %Equal.sym(L.Lived, r, L.Lived{St.st(m2), Ar.arr(U32, us2), b}, e) : Checked<c, C.Live.mark(_), Ar.Both<P, Q>>
+      Checked{w2, m2, us2, Bool.pick(U32, b, 49, 76), {==}, ok, fu, live_marks(b, m2, P, Q, Sk.may_up(m, m2, later_dead(w, m, w2, m2, la), P, p), q)}
+
+def live_mark(
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +v: U32, +V: Bk.Term, +i: Nat,
+  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool}, -P: Data, p: St.May<m, P>
+) -> Checked<c, C.Live.mark(L.Live.of(St.st(m), Ar.arr(U32, us), self, v)), Ar.Both<P, {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool}>>:
+  live_mark.go(c, w, m, L.Live.of(St.st(m), Ar.arr(U32, us), self, v), {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool}, P, p,
+    Ll.live(c, w, m, ok, hc, us, fu, self, v, V, i, pv, cv, ps))
+
+def Live(-c: St.Ctx, -i: Nat, -V: Bk.Term) -> Data:
+  {Lv.Def.is_live(St.Ctx.ds(c), i, V) == True{} : Bool}
+
+# the answer of the check, and what goes on after it. R: what held before
+def body_go(
+  b: Bool, -c: St.Ctx, +w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +v: U32, +V: Bk.Term, +i: Nat,
+  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool},
+  -R: Data, r: St.May<m, R>, -Q: Data, q: St.If<b, St.May<m, Q>>
+) -> Checked<c, C.Body.mark(b, St.st(m), Ar.arr(U32, us), self, v), Ar.Both<Ar.Both<R, Q>, Live(c, i, V)>>:
+  match b q:
+    case False{} _:
+      Checked{w, m, us, 86, {==}, ok, fu, Marks.no{{==}}}
+    case True{} St.If.no{e}:
+      K.ff(Checked<c, C.Body.mark(True{}, St.st(m), Ar.arr(U32, us), self, v), Ar.Both<Ar.Both<R, Q>, Live(c, i, V)>>, Equal.sym(Bool, True{}, False{}, e))
+    case True{} St.If.yes{q}:
+      live_mark(c, w, m, ok, hc, us, fu, self, v, V, i, pv, cv, ps, Ar.Both<R, Q>, may_and(m, R, Q, r, q))
+
+def ext_of(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, l: St.Later<w, m, w2, m2>) -> Mg.Ext<w, w2>:
+  match l:
+    case St.Later{x, _, _, _}:
+      x
+
+def body_next(
+  -c: St.Ctx, +w: Mg.Rows, +m: St.M, hc: Su.Checks(c), +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32, +v: U32, +V: Bk.Term, +i: Nat,
+  pv: St.Is(c, w, v, V), cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool},
+  -R: Data, r: St.May<m, R>, -Q: Data, -z: S.St & Bool, q: St.Said<c, w, m, z, Q>
+) -> Checked<c, C.Body.next(z, Ar.arr(U32, us), self, v), Ar.Both<Ar.Both<R, Q>, Live(c, i, V)>>:
+  match q:
+    case St.Said{+w2, +m2, +b, e, ok, +la, q}:
+      %Equal.sym(S.St & Bool, z, (St.st(m2), b), e) : Checked<c, C.Body.next(_, Ar.arr(U32, us), self, v), Ar.Both<Ar.Both<R, Q>, Live(c, i, V)>>
+      body_go(b, c, w2, m2, ok, hc, us, fu, self, v, V, i, Mg.Is.up(St.Ctx.N(c), w, w2, ext_of(w, m, w2, m2, la), v, V, pv), cv, ps,
+        R, Sk.may_up(m, m2, later_dead(w, m, w2, m2, la), R, r), Q, q)
+
+def Typing(-c: St.Ctx, -T: Bk.Term) -> Data:
+  TD.TypedD<St.Ctx.ds(c), Nil{}, T, Th.Term.T1()>
+
+def Body(-c: St.Ctx, -T: Bk.Term, -V: Bk.Term) -> Data:
+  TD.TypedD<St.Ctx.ds(c), Nil{}, V, T>
+
+def type_go(
+  b: Bool, -c: St.Ctx, +w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32,
+  +t: U32, +T: Bk.Term, +v: U32, +V: Bk.Term, +i: Nat,
+  pt: St.Is(c, w, t, T), ct: {St.Closed(T) == True{} : Bool}, +pv: St.Is(c, w, v, V), +cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool},
+  q: St.If<b, St.May<m, Typing(c, T)>>
+) -> Checked<c, C.Type.mark(b, St.st(m), Ar.arr(U32, us), self, t, v), Ar.Both<Ar.Both<Typing(c, T), Body(c, T, V)>, Live(c, i, V)>>:
+  match b q:
+    case False{} _:
+      Checked{w, m, us, 84, {==}, ok, fu, Marks.no{{==}}}
+    case True{} St.If.no{e}:
+      K.ff(Checked<c, C.Type.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, v), Ar.Both<Ar.Both<Typing(c, T), Body(c, T, V)>, Live(c, i, V)>>, Equal.sym(Bool, True{}, False{}, e))
+    case True{} St.If.yes{q}:
+      body_next(c, w, m, hc, us, fu, self, v, V, i, pv, cv, ps, Typing(c, T), q, Body(c, T, V), Ch.Check(St.st(m), v, t),
+        Cl.check(c, w, m, ok, hc, ba, v, t, V, T, pv, pt, cv, ct))
+
+def type_next(
+  -c: St.Ctx, +w: Mg.Rows, +m: St.M, +hc: Su.Checks(c), ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32,
+  +t: U32, +T: Bk.Term, +v: U32, +V: Bk.Term, +i: Nat,
+  pt: St.Is(c, w, t, T), ct: {St.Closed(T) == True{} : Bool}, pv: St.Is(c, w, v, V), +cv: {St.Closed(V) == True{} : Bool}, ps: {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool},
+  -z: S.St & Bool, q: St.Said<c, w, m, z, Typing(c, T)>
+) -> Checked<c, C.Type.next(z, Ar.arr(U32, us), self, t, v), Ar.Both<Ar.Both<Typing(c, T), Body(c, T, V)>, Live(c, i, V)>>:
+  match q:
+    case St.Said{+w2, +m2, +b, e, ok, +la, q}:
+      %Equal.sym(S.St & Bool, z, (St.st(m2), b), e) : Checked<c, C.Type.next(_, Ar.arr(U32, us), self, t, v), Ar.Both<Ar.Both<Typing(c, T), Body(c, T, V)>, Live(c, i, V)>>
+      type_go(b, c, w2, m2, ok, hc, ba, us, fu, self, t, T, v, V, i, Mg.Is.up(St.Ctx.N(c), w, w2, ext_of(w, m, w2, m2, la), t, T, pt), ct,
+        Mg.Is.up(St.Ctx.N(c), w, w2, ext_of(w, m, w2, m2, la), v, V, pv), cv, ps, q)
+
+def base_t1(-c: St.Ctx, b: Sl.Base<c>) -> St.Is(c, St.Ctx.w0(c), S.T1(), Th.Term.T1()):
+  match b:
+    case Sl.Base{_, t1, _, _, _}:
+      t1
+
+def ok_ext(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Mg.Ext<St.Ctx.w0(c), w>:
+  match ok:
+    case St.Ok{_, x0, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      x0
+
+# fresh: the def is the one of the place self
+def def_go(
+  fresh: Bool, -c: St.Ctx, +w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +us: Ar.Tree<U32>, fu: P.Full(U32, 18n, us), +self: U32,
+  +t: U32, +T: Bk.Term, +v: U32, +V: Bk.Term, +i: Nat,
+  +pt: St.Is(c, St.Ctx.w0(c), t, T), +ct: {St.Closed(T) == True{} : Bool}, pv: St.Is(c, St.Ctx.w0(c), v, V), +cv: {St.Closed(V) == True{} : Bool},
+  ps: {fresh == True{} : Bool} -> {St.Placed(St.Ctx.ds(c), self, i) == True{} : Bool}
+) -> Checked<c, C.Def.mark(fresh, St.st(m), Ar.arr(U32, us), self, t, v), Ar.Both<Ar.Both<Typing(c, T), Body(c, T, V)>, Live(c, i, V)>>:
+  match fresh:
+    case False{}:
+      Checked{w, m, us, 78, {==}, ok, fu, Marks.no{{==}}}
+    case True{}:
+      +x = ok_ext(c, w, m, ok)
+      type_next(c, w, m, hc, ba, us, fu, self, t, T, v, V, i, Mg.Is.up(St.Ctx.N(c), St.Ctx.w0(c), w, x, t, T, pt), ct, Mg.Is.up(St.Ctx.N(c), St.Ctx.w0(c), w, x, v, V, pv), cv, ps({==}),
+        Ch.Check(St.st(m), t, S.T1()),
+        Cl.check(c, w, m, ok, hc, ba, t, S.T1(), T, Th.Term.T1(), Mg.Is.up(St.Ctx.N(c), St.Ctx.w0(c), w, x, t, T, pt), Mg.Is.up(St.Ctx.N(c), St.Ctx.w0(c), w, x, S.T1(), Th.Term.T1(), base_t1(c, ba)), ct, {==}))
