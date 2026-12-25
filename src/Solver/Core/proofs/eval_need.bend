@@ -588,7 +588,7 @@ type Named<-c: St.Ctx, -x: U32, -X: Bk.Term> is Data:
 
 def named(-c: St.Ctx, +x: U32, +X: Bk.Term, v: Mg.View0<St.Ctx.N(c), x, 15n, X>) -> Named<c, x, X>:
   match v:
-    case Mg.View0{o, +eq}:
+    case Mg.View0{o, +eq, cu0}:
       +ej: {lab_of(X) == Mg.Names.get(St.Ctx.N(c), S.Ref.at(x)) : Mg.Name} = Equal.cong(Bk.Term, Mg.Name, y => lab_of(y), X, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), S.Ref.at(x))}, eq)
       Named{lab_of(X), (%Equal.sym(Mg.Name, lab_of(X), Mg.Names.get(St.Ctx.N(c), S.Ref.at(x)), ej) : {X == Bk.Term.Lab{_} : Bk.Term}; eq), ej,
         Kt.and.r(S.Ref.is_closed(x), Mg.Names.has(St.Ctx.N(c), S.Ref.at(x)), Kt.and.r(Bool.not(Mg.Ref.is_new(x)), Bool.and(S.Ref.is_closed(x), Mg.Names.has(St.Ctx.N(c), S.Ref.at(x))), o))}

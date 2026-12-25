@@ -276,6 +276,8 @@ def Placed(ds: List<&2, Bk.Def>, i: U32, +j: Nat) -> Data:
 # x is what the table has under the name k
 type DefOk<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: U32, -x: S.Def> is Data:
   DefOk.none{e: {x == S.Def{0, 0, 0, 0} : S.Def}}
+  # no term has a Ref of a cut name, so nothing is said of its def
+  DefOk.out{kc: {Mg.Names.cut(N, k) == True{} : Bool}}
   DefOk.some{
     i: U32, t: U32, b: U32, f: U32, e: {x == S.Def{i, t, b, f} : S.Def}, j: Nat, T: Bk.Term, v: Bk.Term, o: Bool,
     hk: {Mg.Names.has(N, k) == True{} : Bool}, nz: {U32.is_zero(i) == False{} : Bool}, pl: Placed(ds, i, j),
@@ -314,6 +316,21 @@ def Names.solid(N: Mg.Names) -> Bool:
     case Con{k, rest}:
       Bool.and(Mg.Name.below(k, 0n), Names.solid(rest))
 
+# no name is cut
+def Uncut(N: Mg.Names) -> Data:
+  {Mg.Names.go(N, 0n) == Nil{} : Mg.Name}
+
+def cut_nil(i: Nat) -> {Mg.Cut.at(Nil{}, i) == False{} : Bool}:
+  {==}
+
+# a name that is cut is not open
+def cut_open(-P: Data, -b: Bool, h: {b == True{} : Bool}, g: {b == False{} : Bool}) -> P:
+  Ar.no(P, Equal.trans(Bool, False{}, b, True{}, Equal.sym(Bool, b, False{}, g), h))
+
+def uncut_open(-N: Mg.Names, +x: U32, u: Uncut(N)) -> {Mg.Names.cut(N, x) == False{} : Bool}:
+  %Equal.sym(Mg.Name, Mg.Names.go(N, 0n), Nil{}, u) : {Mg.Cut.at(_, U32.to_nat(x)) == False{} : Bool}
+  cut_nil(U32.to_nat(x))
+
 # 0 is the number of no name, and those from 1 on are Kt.names and then others
 type NamesOk<-N: Mg.Names> is Data:
   NamesOk{
@@ -332,7 +349,8 @@ type Based<-c: Ctx, -m: M> is Data:
     e: {Ctx.checks(c) == False{} : Bool}, fr: P.Full(S.Row, Ctx.d(c), M.rows(m)), eg: {M.g(m) == 1 : U32},
     zw: Ar.All<S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, M.weak(m)>,
     zs: Ar.All<S.Same, h => {h == S.Same{0, 0, 0, 0} : S.Same}, World.same(M.w(m))>,
-    zb: Ar.All<S.Head, h => {h == S.Head{0, 0} : S.Head}, World.book(M.w(m))>}
+    zb: Ar.All<S.Head, h => {h == S.Head{0, 0} : S.Head}, World.book(M.w(m))>,
+    uc: Uncut(Ctx.N(c))}
   Based.check{
     e: {Ctx.checks(c) == True{} : Bool}, fr: P.Full(S.Row, Ctx.d(c), M.rows(m)),
     em: {World.mark(M.w(m)) == U.U(1n+List.length(&2, Mg.Ent, Ctx.w0(c))) : U32},
@@ -491,3 +509,11 @@ def view_is(-x: Ctx, -w: Mg.Rows, +m: M, ok: Ok<x, w, m>, +t: U32, -mm: U32, -a:
   match r:
     case Mg.Rowed{in, km, lm, cl, nf}:
       row_view(m, t, mm, a, b, c, row_held(Ctx.checks(x), w, w, M.rows(m), S.Ref.at(t), mm, a, b, c, in, ok_rows(x, w, m, ok)))
+
+# while the book is read, no name is cut
+def read_uncut(-c: Ctx, -w: Mg.Rows, -m: M, ok: Ok<c, w, m>, hc: {Ctx.checks(c) == False{} : Bool}) -> Uncut(Ctx.N(c)):
+  match ok:
+    case Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, Based.check{e, _, _, _, _, _, _, _, _, _}, _}:
+      cut_open(Uncut(Ctx.N(c)), Ctx.checks(c), e, hc)
+    case Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, Based.read{_, _, _, _, _, _, uc}, _}:
+      uc

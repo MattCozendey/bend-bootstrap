@@ -93,7 +93,7 @@ def limit_of(-x: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<x, w, m>, hc: Su.Check
         (%Equal.sym(Nat, d, St.Ctx.d(x), ed) : {Nat.is_le(1n+List.length(&2, Mg.Ent, v), P.Pow(_)) == True{} : Bool};
          %Equal.sym(Mg.Rows, v, St.Ctx.w0(x), ev) : {Nat.is_le(1n+List.length(&2, Mg.Ent, _), P.Pow(St.Ctx.d(x))) == True{} : Bool}; hn),
         T.pow_fits(d, le))
-    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _}, _}:
+    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _}, _}:
       I.tt_ff({Nat.is_le(Nat.add(1n+List.length(&2, Mg.Ent, St.Ctx.w0(x)), U32.to_nat(C.Core.limit(room, St.World.mark(St.M.w(m))))), P.Pow(St.Ctx.d(x))) == True{} : Bool}, St.Ctx.checks(x), hc, e)
 
 # the byte of a def is 63 when no step is left, else its mark
@@ -128,7 +128,7 @@ def one_marked(
 # the check of one def, in the core
 def one(+x: St.Ctx, -c: C.Core, k: Checking<x, c>, +i: U32) -> One<x, C.Core.one(c, i), Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>:
   match k:
-    case Checking{w, +m, +us, +order, +n, +count, +bad, +room, +known, +steps, +most, +reads, e, I.Fixed{+hc, +hn, +ba}, +ok, fu, +ec, nb, +er}:
+    case Checking{w, +m, +us, +order, +n, +count, +bad, +room, +known, +steps, +most, +reads, e, I.Fixed{+hc, +hn, +ba, +uc}, +ok, fu, +ec, nb, +er}:
       +j = U32.sub(U32.sub(count, 1), i)
       +mk = St.World.mark(St.M.w(m))
       %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e) : One<x, C.Core.one(_, i), Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>
@@ -137,5 +137,5 @@ def one(+x: St.Ctx, -c: C.Core, k: Checking<x, c>, +i: U32) -> One<x, C.Core.one
       %Equal.sym(Array<U32> & U32, Array.get(U32, Ar.arr(U32, order), j), (Ar.arr(U32, order), P.At(U32, order, j)), P.get_is(U32, order, j)) :
         One<x, C.Core.one.at(_, St.st(m), Da.na(n), count, bad, Ar.arr(U32, us), room, known, True{}, steps, most, reads, j, mk), Self(count, i)>
       one_marked(x, C.Def.check(C.Def.of(St.st(m), P.At(U32, order, j)), Ar.arr(U32, us), Self(count, i), C.Core.limit(room, mk)), order, n, count, bad, room, known, steps, most, reads, C.Core.limit(room, mk), Self(count, i),
-        I.Fixed{hc, hn, ba}, ec, nb, er,
-        I.def_check(x, w, m, ok, hc, ba, us, fu, Self(count, i), P.At(U32, order, j), C.Core.limit(room, mk), limit_of(x, w, m, ok, hc, hn, room, er)))
+        I.Fixed{hc, hn, ba, uc}, ec, nb, er,
+        I.def_check(x, w, m, ok, hc, ba, uc, us, fu, Self(count, i), P.At(U32, order, j), C.Core.limit(room, mk), limit_of(x, w, m, ok, hc, hn, room, er)))
