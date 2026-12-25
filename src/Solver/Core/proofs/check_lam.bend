@@ -53,6 +53,14 @@ def shown_run(
 type Headed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -T0: Bk.Term, -R0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   Headed{px: B.CxIs(c, w, cx, cs, xs), cv: Su.Covers(T0, xs), so: St.May<m, J.Soft<c, cs, J.At(T0, xs), R0>>, back: J.Fin(w, m, J.Holds(c, cs, J.At(T0, xs), R0), Q)}
 
+def headed_later(
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +R0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  h: Headed<c, w, m, cx, cs, xs, T0, R0, Q>
+) -> Headed<c, w2, m2, cx, cs, xs, T0, R0, Q>:
+  match h:
+    case Headed{px, cv, so, back}:
+      Headed{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), cv, Sl.may_later(w, m, w2, m2, J.Soft<c, cs, J.At(T0, xs), R0>, la, so), J.fin_later(w, m, w2, m2, la, J.Holds(c, cs, J.At(T0, xs), R0), Q, back)}
+
 # the job with the head of the type
 def check_run(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, -y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, +R0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
