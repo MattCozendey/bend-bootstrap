@@ -549,23 +549,194 @@ def spent_other(+d: Nat, +hd: Tr(N.fits(32n, P.Pow(d))), -us: Ar.Tree<U32>, -us2
     case Spent.many{k, ex, e2}:
       Equal.cong(Ar.Tree<U32>, U32, x => At(x, v2), us2, us, e2)
 
-# the array after a use has the same size
-type Next<-d: Nat, -us2: Ar.Tree<U32>> is Data:
-  Next{u: Ar.Tree<U32>, e: {u == us2 : Ar.Tree<U32>}, fu: P.Full(U32, d, u)}
-
-def spent_next(+d: Nat, -us: Ar.Tree<U32>, -us2: Ar.Tree<U32>, +u: Ar.Tree<U32>, e: {u == us : Ar.Tree<U32>}, fu: P.Full(U32, d, u), +v: Nat, p: Spent<us, v, us2>) -> Next<d, us2>:
+# the array after a use, from the one before: it has the same size
+def spent_u(-us: Ar.Tree<U32>, -us2: Ar.Tree<U32>, +u: Ar.Tree<U32>, +v: Nat, p: Spent<us, v, us2>) -> Ar.Tree<U32>:
   match p:
     case Spent.last{ex, e2}:
-      Next{P.With(U32, u, U.U(v), 0),
-        (%Equal.sym(Ar.Tree<U32>, us2, P.With(U32, us, U.U(v), 0), e2) : {P.With(U32, u, U.U(v), 0) == _ : Ar.Tree<U32>};
-         Equal.cong(Ar.Tree<U32>, Ar.Tree<U32>, x => P.With(U32, x, U.U(v), 0), u, us, e)),
-        P.with_full(U32, d, u, U.U(v), 0, fu)}
+      P.With(U32, u, U.U(v), 0)
     case Spent.many{k, ex, e2}:
-      Next{u, Equal.trans(Ar.Tree<U32>, u, us, us2, e, Equal.sym(Ar.Tree<U32>, us2, us, e2)), fu}
+      u
 
-def taken_next(+d: Nat, -q: Bk.Quan, -us: Ar.Tree<U32>, -us2: Ar.Tree<U32>, +u: Ar.Tree<U32>, e: {u == us : Ar.Tree<U32>}, fu: P.Full(U32, d, u), +v: Nat, p: Taken<q, us, v, us2>) -> Next<d, us2>:
+def spent_e(-us: Ar.Tree<U32>, -us2: Ar.Tree<U32>, +u: Ar.Tree<U32>, e: {u == us : Ar.Tree<U32>}, +v: Nat, p: Spent<us, v, us2>) -> {spent_u(us, us2, u, v, p) == us2 : Ar.Tree<U32>}:
+  match p:
+    case Spent.last{ex, e2}:
+      %Equal.sym(Ar.Tree<U32>, us2, P.With(U32, us, U.U(v), 0), e2) : {P.With(U32, u, U.U(v), 0) == _ : Ar.Tree<U32>}
+      Equal.cong(Ar.Tree<U32>, Ar.Tree<U32>, x => P.With(U32, x, U.U(v), 0), u, us, e)
+    case Spent.many{k, ex, e2}:
+      Equal.trans(Ar.Tree<U32>, u, us, us2, e, Equal.sym(Ar.Tree<U32>, us2, us, e2))
+
+def spent_fu(+d: Nat, -us: Ar.Tree<U32>, -us2: Ar.Tree<U32>, +u: Ar.Tree<U32>, fu: P.Full(U32, d, u), +v: Nat, p: Spent<us, v, us2>) -> P.Full(U32, d, spent_u(us, us2, u, v, p)):
+  match p:
+    case Spent.last{ex, e2}:
+      P.with_full(U32, d, u, U.U(v), 0, fu)
+    case Spent.many{k, ex, e2}:
+      fu
+
+def taken_u(-q: Bk.Quan, -us: Ar.Tree<U32>, -us2: Ar.Tree<U32>, +u: Ar.Tree<U32>, +v: Nat, p: Taken<q, us, v, us2>) -> Ar.Tree<U32>:
   match p:
     case Taken.dead{h, e2}:
-      Next{u, Equal.trans(Ar.Tree<U32>, u, us, us2, e, Equal.sym(Ar.Tree<U32>, us2, us, e2)), fu}
+      u
     case Taken.live{h, p}:
-      spent_next(d, us, us2, u, e, fu, v, p)
+      spent_u(us, us2, u, v, p)
+
+def taken_e(-q: Bk.Quan, -us: Ar.Tree<U32>, -us2: Ar.Tree<U32>, +u: Ar.Tree<U32>, e: {u == us : Ar.Tree<U32>}, +v: Nat, p: Taken<q, us, v, us2>) -> {taken_u(q, us, us2, u, v, p) == us2 : Ar.Tree<U32>}:
+  match p:
+    case Taken.dead{h, e2}:
+      Equal.trans(Ar.Tree<U32>, u, us, us2, e, Equal.sym(Ar.Tree<U32>, us2, us, e2))
+    case Taken.live{h, p}:
+      spent_e(us, us2, u, e, v, p)
+
+def taken_fu(+d: Nat, -q: Bk.Quan, -us: Ar.Tree<U32>, -us2: Ar.Tree<U32>, +u: Ar.Tree<U32>, fu: P.Full(U32, d, u), +v: Nat, p: Taken<q, us, v, us2>) -> P.Full(U32, d, taken_u(q, us, us2, u, v, p)):
+  match p:
+    case Taken.dead{h, e2}:
+      fu
+    case Taken.live{h, p}:
+      spent_fu(d, us, us2, u, fu, v, p)
+
+def use_al(b: Bool, +d: Nat, +hd: Tr(N.fits(32n, P.Pow(d))), -us: Ar.Tree<U32>, -us2: Ar.Tree<U32>, +u: Ar.Tree<U32>, e: {u == us : Ar.Tree<U32>}, +fu: P.Full(U32, d, u), +v: Nat, +v2: Nat, +i: Nat, +n: Nat,
+  hv: Tr(Nat.is_lt(v, P.Pow(d))), hv2: Tr(Nat.is_lt(v2, P.Pow(d))), eb: {Nat.is_eq(v, v2) == b : Bool}, p: Spent<us, v, us2>, h: Tr(Al(At(us2, v2), n))
+) -> Tr(Al(At(us, v2), Nat.add(Uses(Bk.Term.Var{i}, 1n+Nat.add(v, i), v2), n))):
+  match b:
+    case True{}:
+      +ev = K.eq.nat(v, v2, eb)
+      %ev : Tr(Al(At(us, _), Nat.add(Uses(Bk.Term.Var{i}, 1n+Nat.add(v, i), _), n)))
+      %sym(Uses(Bk.Term.Var{i}, 1n+Nat.add(v, i), v), 1n, var_yes(v, i)) : Tr(Al(At(us, v), Nat.add(_, n)))
+      spent_same(us, us2, u, e, v, n, p, (%sym(v, v2, ev) : Tr(Al(At(us2, _), n)); h : Tr(Al(At(us2, v), n))))
+    case False{}:
+      +ne = eb
+      %sym(Uses(Bk.Term.Var{i}, 1n+Nat.add(v, i), v2), 0n, var_no(v, v2, i, ne)) : Tr(Al(At(us, v2), Nat.add(_, n)))
+      %spent_other(d, hd, us, us2, u, e, fu, v, v2, hv, hv2, ne, p) : Tr(Al(_, n))
+      h
+
+def take_al(+d: Nat, +hd: Tr(N.fits(32n, P.Pow(d))), -us: Ar.Tree<U32>, -us2: Ar.Tree<U32>, +u: Ar.Tree<U32>, e: {u == us : Ar.Tree<U32>}, +fu: P.Full(U32, d, u), +v: Nat, +v2: Nat, +i: Nat, +n: Nat,
+  hv: Tr(Nat.is_lt(v, P.Pow(d))), hv2: Tr(Nat.is_lt(v2, P.Pow(d))), -q: Bk.Quan, p: Taken<q, us, v, us2>, h: Tr(Al(At(us2, v2), n))
+) -> Tr(Al(At(us, v2), Nat.add(Opt(Ev.Quan.live(q), Nat.is_lt(v2, 1n+Nat.add(v, i)), Bk.Term.Var{i}, 1n+Nat.add(v, i), v2), n))):
+  match p:
+    case Taken.dead{hq, e2}:
+      %Equal.sym(Bool, Ev.Quan.live(q), False{}, hq) : Tr(Al(At(us, v2), Nat.add(Opt(_, Nat.is_lt(v2, 1n+Nat.add(v, i)), Bk.Term.Var{i}, 1n+Nat.add(v, i), v2), n)))
+      %e2 : Tr(Al(At(_, v2), n))
+      h
+    case Taken.live{hq, p}:
+      %Equal.sym(Bool, Ev.Quan.live(q), True{}, hq) : Tr(Al(At(us, v2), Nat.add(Opt(_, Nat.is_lt(v2, 1n+Nat.add(v, i)), Bk.Term.Var{i}, 1n+Nat.add(v, i), v2), n)))
+      use_al(Nat.is_eq(v, v2), d, hd, us, us2, u, e, fu, v, v2, i, n, hv, hv2, {==}, p, h)
+
+# before a binder at the level l
+def bind_al(b: Bool, +d: Nat, +hd: Tr(N.fits(32n, P.Pow(d))), -us: Ar.Tree<U32>, +u: Ar.Tree<U32>, +e: {u == us : Ar.Tree<U32>}, fu: P.Full(U32, d, u), +l: Nat, +q: U32, +f: Bk.Term, +rest: Items, +v: Nat,
+  hl: Tr(Nat.is_lt(l, P.Pow(d))), hv: Tr(Nat.is_lt(v, P.Pow(d))), le: Tr(Its.le(rest, l)), eb: {Nat.is_eq(l, v) == b : Bool},
+  h: Tr(Al(At(P.With(U32, us, U.U(l), q), v), Nat.add(Uses(f, 1n+l, v), Cnt(rest, v))))
+) -> Tr(Al(At(us, v), Nat.add(Under(Nat.is_lt(v, l), f, l, v), Cnt(rest, v)))):
+  match b:
+    case True{}:
+      %K.eq.nat(l, v, eb) : Tr(Al(At(us, _), Nat.add(Under(Nat.is_lt(_, l), f, l, _), Cnt(rest, _))))
+      %Equal.sym(Bool, Nat.is_lt(l, l), False{}, lt_no(l, l, l, K.le.refl(l), K.le.refl(l))) : Tr(Al(At(us, l), Nat.add(Under(_, f, l, l), Cnt(rest, l))))
+      %sym(Cnt(rest, l), 0n, cnt_none(rest, l, l, le, K.le.refl(l))) : Tr(Al(At(us, l), _))
+      %e : Tr(Al(At(_, l), 0n))
+      al_zero(Mg.Quan.up(U32.to_nat(At(u, l))))
+    case False{}:
+      +ne = eb
+      %under(f, l, v, ne) : Tr(Al(At(us, v), Nat.add(_, Cnt(rest, v))))
+      (%e : Tr(Al(At(_, v), Nat.add(Uses(f, 1n+l, v), Cnt(rest, v))));
+       %P.with_other(U32, d, u, l, v, q, fu, hd, hl, hv, ne) : Tr(Al(_, Nat.add(Uses(f, 1n+l, v), Cnt(rest, v))));
+       %Equal.sym(Ar.Tree<U32>, u, us, e) : Tr(Al(At(P.With(U32, _, U.U(l), q), v), Nat.add(Uses(f, 1n+l, v), Cnt(rest, v))));
+       h
+       : Tr(Al(At(us, v), Nat.add(Uses(f, 1n+l, v), Cnt(rest, v)))))
+
+def lam_uses(b: Bool, -q: Bk.Quan, +f: Bk.Term, +l: Nat, +v: Nat) -> Eq(Under(b, f, l, v), Uses.if(b, Bk.Term.Lam{q, f}, l, v)):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def let_uses(b: Bool, q: Bk.Quan, +x: Bk.Term, +f: Bk.Term, +l: Nat, +v: Nat, +r: Nat) -> Eq(Nat.add(Under(b, f, l, v), Nat.add(Opt(Ev.Quan.live(q), b, x, l, v), r)), Nat.add(Uses.if(b, Bk.Term.Let{q, x, f}, l, v), r)):
+  match b q:
+    case True{} Bk.Quan.Q0{}:
+      {==}
+    case True{} Bk.Quan.Q1{}:
+      +a = Lv.Term.uses(f, 1n+Nat.sub(l, 1n+v))
+      +b = Lv.Term.uses(x, Nat.sub(l, 1n+v))
+      Equal.trans(Nat, Nat.add(a, Nat.add(b, r)), Nat.add(b, Nat.add(a, r)), Nat.add(Nat.add(b, a), r), K.add.swap(b, a, r), sym(Nat.add(Nat.add(b, a), r), Nat.add(b, Nat.add(a, r)), K.add.assoc(b, a, r)))
+    case True{} Bk.Quan.Q2{}:
+      +a = Lv.Term.uses(f, 1n+Nat.sub(l, 1n+v))
+      +b = Lv.Term.uses(x, Nat.sub(l, 1n+v))
+      Equal.trans(Nat, Nat.add(a, Nat.add(b, r)), Nat.add(b, Nat.add(a, r)), Nat.add(Nat.add(b, a), r), K.add.swap(b, a, r), sym(Nat.add(Nat.add(b, a), r), Nat.add(b, Nat.add(a, r)), K.add.assoc(b, a, r)))
+    case False{} Bk.Quan.Q0{}:
+      {==}
+    case False{} Bk.Quan.Q1{}:
+      {==}
+    case False{} Bk.Quan.Q2{}:
+      {==}
+
+def live_le(b: Bool, +l: Nat, -g: Lv.Guard, -x: Bk.Term, -rest: Items, h: Tr(Its.le(rest, l))) -> Tr(Its.le(Live.if(b, l, g, x, rest), l)):
+  match b:
+    case True{}:
+      K.and.i(Nat.is_le(l, l), Its.le(rest, l), K.le.refl(l), h)
+    case False{}:
+      h
+
+def with_eq(-us: Ar.Tree<U32>, -u: Ar.Tree<U32>, e: {u == us : Ar.Tree<U32>}, -l: Nat, -q: U32) -> {P.With(U32, u, U.U(l), q) == P.With(U32, us, U.U(l), q) : Ar.Tree<U32>}:
+  Equal.cong(Ar.Tree<U32>, Ar.Tree<U32>, x => P.With(U32, x, U.U(l), q), u, us, e)
+
+def mat_uses(+k: Mg.Name, +h: Bk.Term, +m: Bk.Term, +l: Nat, +v: Nat, +r: Nat) -> Eq(Nat.add(Uses(h, l, v), Nat.add(Uses(m, l, v), r)), Nat.add(Uses(Bk.Term.Mat{k, h, m}, l, v), r)):
+  two_uses(Nat.is_lt(v, l), Bk.Term.Mat{k, h, m}, h, m, l, v, r, {==})
+
+# each variable has no more uses in the items than its quantity allows
+def allowed(-d: Nat, -us: Ar.Tree<U32>, -its: Items, t: Trace<d, us, its>, +d1: Nat, +ed: {d1 == d : Nat}, +hd: Tr(N.fits(32n, P.Pow(d1))), +u: Ar.Tree<U32>, +e: {u == us : Ar.Tree<U32>}, +fu: P.Full(U32, d1, u), +v: Nat, +hv: Tr(Nat.is_lt(v, P.Pow(d1)))) -> Tr(Al(At(us, v), Cnt(its, v))):
+  match t:
+    case Tr.nil{e2}:
+      %Equal.sym(Items, its, Nil{}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      %e : Tr(Al(At(_, v), 0n))
+      al_zero(Mg.Quan.up(U32.to_nat(At(u, v))))
+    case Tr.var{+l, +g, +top, +i, +w, +rest, +us2, e2, el, hw, +p, t}:
+      %Equal.sym(Items, its, Con{It.term{l, g, top, Bk.Term.Var{i}}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      %sym(l, 1n+Nat.add(w, i), el) : Tr(Al(At(us, v), Nat.add(Uses(Bk.Term.Var{i}, _, v), Cnt(rest, v))))
+      use_al(Nat.is_eq(w, v), d1, hd, us, us2, u, e, fu, w, v, i, Cnt(rest, v), (%Equal.sym(Nat, d1, d, ed) : Tr(Nat.is_lt(w, P.Pow(_))); hw : Tr(Nat.is_lt(w, P.Pow(d1)))), hv, {==}, p, allowed(d, us2, rest, t, d1, ed, hd, spent_u(us, us2, u, w, p), spent_e(us, us2, u, e, w, p), spent_fu(d1, us, us2, u, fu, w, p), v, hv))
+    case Tr.part{+l, +g, +top, +T, +rest, e2, hp, hc, t}:
+      %Equal.sym(Items, its, Con{It.term{l, g, top, T}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      %parts_uses(T, l, g, rest, v, hp) : Tr(Al(At(us, v), _))
+      allowed(d, us, Parts(T, l, g, rest), t, d1, ed, hd, u, e, fu, v, hv)
+    case Tr.suc{+l, +g, +top, +n, +s, +y, +X, +rest, e2, t}:
+      %Equal.sym(Items, its, Con{It.term{l, g, top, Mg.Sucs(1n+n, s, y, X)}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      %one_uses(Nat.is_lt(v, l), Mg.Sucs(1n+n, s, y, X), X, l, v, Cnt(rest, v), sym(Lv.Term.uses(Mg.Sucs(1n+n, s, y, X), Nat.sub(l, 1n+v)), Lv.Term.uses(X, Nat.sub(l, 1n+v)), sucs_uses(1n+n, s, y, X, Nat.sub(l, 1n+v)))) : Tr(Al(At(us, v), _))
+      allowed(d, us, Con{It.term{l, g, True{}, X}, rest}, t, d1, ed, hd, u, e, fu, v, hv)
+    case Tr.lam{+l, +g, +top, +q, +f, +rest, e2, hl, le, t}:
+      %Equal.sym(Items, its, Con{It.term{l, g, top, Bk.Term.Lam{Mg.Quan.up(U32.to_nat(q)), f}}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      %lam_uses(Nat.is_lt(v, l), Mg.Quan.up(U32.to_nat(q)), f, l, v) : Tr(Al(At(us, v), Nat.add(_, Cnt(rest, v))))
+      bind_al(Nat.is_eq(l, v), d1, hd, us, u, e, fu, l, q, f, rest, v, (%Equal.sym(Nat, d1, d, ed) : Tr(Nat.is_lt(l, P.Pow(_))); hl : Tr(Nat.is_lt(l, P.Pow(d1)))), hv, le, {==},
+        allowed(d, P.With(U32, us, U.U(l), q), Con{It.term{1n+l, Lv.Guard.bind(g, None{}), True{}, f}, rest}, t, d1, ed, hd, P.With(U32, u, U.U(l), q), with_eq(us, u, e, l, q), P.with_full(U32, d1, u, U.U(l), q, fu), v, hv))
+    case Tr.let{+l, +g, +top, +q, +x, +f, +rest, e2, hl, le, t}:
+      %Equal.sym(Items, its, Con{It.term{l, g, top, Bk.Term.Let{Mg.Quan.up(U32.to_nat(q)), x, f}}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      +lq = Ev.Quan.live(Mg.Quan.up(U32.to_nat(q)))
+      %let_uses(Nat.is_lt(v, l), Mg.Quan.up(U32.to_nat(q)), x, f, l, v, Cnt(rest, v)) : Tr(Al(At(us, v), _))
+      %live_uses(lq, l, g, x, rest, v) : Tr(Al(At(us, v), Nat.add(Under(Nat.is_lt(v, l), f, l, v), _)))
+      bind_al(Nat.is_eq(l, v), d1, hd, us, u, e, fu, l, q, f, Live.if(lq, l, g, x, rest), v, (%Equal.sym(Nat, d1, d, ed) : Tr(Nat.is_lt(l, P.Pow(_))); hl : Tr(Nat.is_lt(l, P.Pow(d1)))), hv, live_le(Ev.Quan.live(Mg.Quan.up(U32.to_nat(q))), l, g, x, rest, le), {==},
+        allowed(d, P.With(U32, us, U.U(l), q), Con{It.term{1n+l, Lv.Guard.bind(g, None{}), True{}, f}, Live.if(lq, l, g, x, rest)}, t, d1, ed, hd, P.With(U32, u, U.U(l), q), with_eq(us, u, e, l, q), P.with_full(U32, d1, u, U.U(l), q, fu), v, hv))
+    case Tr.leaf{+l, +g, +ps, +T, +rest, e2, h, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, T}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      allowed(d, us, Con{It.term{l, g, True{}, T}, rest}, t, d1, ed, hd, u, e, fu, v, hv)
+    case Tr.efq{+l, +g, +ps, +rest, e2, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, Bk.Term.Efq{}}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      %none_uses(Nat.is_lt(v, l), Bk.Term.Efq{}, l, v, Cnt(rest, v), {==}) : Tr(Al(At(us, v), _))
+      allowed(d, us, rest, t, d1, ed, hd, u, e, fu, v, hv)
+    case Tr.tlam{+l, +g, +ps, +q, +f, +n, +rest, e2, en, hl, le, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, Bk.Term.Lam{Mg.Quan.up(U32.to_nat(q)), f}}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      %lam_uses(Nat.is_lt(v, l), Mg.Quan.up(U32.to_nat(q)), f, l, v) : Tr(Al(At(us, v), Nat.add(_, Cnt(rest, v))))
+      bind_al(Nat.is_eq(l, v), d1, hd, us, u, e, fu, l, q, f, rest, v, (%Equal.sym(Nat, d1, d, ed) : Tr(Nat.is_lt(l, P.Pow(_))); hl : Tr(Nat.is_lt(l, P.Pow(d1)))), hv, le, {==},
+        allowed(d, P.With(U32, us, U.U(l), q), Con{It.tree{1n+l, Lv.Guard.bind(Lv.Next.guard(n), Lv.Next.tag(n)), Lv.Next.rest(n), f}, rest}, t, d1, ed, hd, P.With(U32, u, U.U(l), q), with_eq(us, u, e, l, q), P.with_full(U32, d1, u, U.U(l), q, fu), v, hv))
+    case Tr.tprj{+l, +g, +ps, +h, +n, +rest, e2, en, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, Bk.Term.Prj{h}}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      %one_uses(Nat.is_lt(v, l), Bk.Term.Prj{h}, h, l, v, Cnt(rest, v), {==}) : Tr(Al(At(us, v), _))
+      allowed(d, us, Con{It.tree{l, Lv.Next.guard(n), Con{Lv.Piece.field(Lv.Next.tag(n), False{}), Con{Lv.Piece.field(Lv.Next.tag(n), True{}), Lv.Next.rest(n)}}, h}, rest}, t, d1, ed, hd, u, e, fu, v, hv)
+    case Tr.tmat{+l, +g, +ps, +k, +h, +m, +n, +rest, e2, en, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, Bk.Term.Mat{k, h, m}}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      %mat_uses(k, h, m, l, v, Cnt(rest, v)) : Tr(Al(At(us, v), _))
+      allowed(d, us, Con{It.tree{l, Lv.Guard.hit(Lv.Next.guard(n), Lv.Next.tag(n), k), Lv.Next.rest(n), h}, Con{It.tree{l, Lv.Next.guard(n), Con{Lv.Next.tag(n), Lv.Next.rest(n)}, m}, rest}}, t, d1, ed, hd, u, e, fu, v, hv)
+    case Tr.node{+l, +g, +ps, +q, +f, +i, +w, +rest, +us2, e2, h, +el, hw, +p, t}:
+      %Equal.sym(Items, its, Con{It.tree{l, g, ps, Bk.Term.App{q, f, Bk.Term.Var{i}}}, rest}, e2) : Tr(Al(At(us, v), Cnt(_, v)))
+      %app_uses(Nat.is_lt(v, l), q, f, Bk.Term.Var{i}, l, v, Cnt(rest, v)) : Tr(Al(At(us, v), _))
+      +o = Opt(Ev.Quan.live(q), Nat.is_lt(v, l), Bk.Term.Var{i}, l, v)
+      %K.add.swap(Uses(f, l, v), o, Cnt(rest, v)) : Tr(Al(At(us, v), _))
+      +n = Nat.add(Uses(f, l, v), Cnt(rest, v))
+      (%sym(l, 1n+Nat.add(w, i), el) : Tr(Al(At(us, v), Nat.add(Opt(Ev.Quan.live(q), Nat.is_lt(v, _), Bk.Term.Var{i}, _, v), n)));
+       take_al(d1, hd, us, us2, u, e, fu, w, v, i, n, (%Equal.sym(Nat, d1, d, ed) : Tr(Nat.is_lt(w, P.Pow(_))); hw : Tr(Nat.is_lt(w, P.Pow(d1)))), hv, q, p, allowed(d, us2, Con{It.tree{l, g, Con{Lv.Tags.at(Lv.Guard.tags(g), i), ps}, f}, rest}, t, d1, ed, hd, taken_u(q, us, us2, u, w, p), taken_e(q, us, us2, u, e, w, p), taken_fu(d1, q, us, us2, u, fu, w, p), v, hv))
+       : Tr(Al(At(us, v), Nat.add(o, n))))
