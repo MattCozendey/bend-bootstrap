@@ -15,6 +15,7 @@ import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./find.bend as F
 import ./valid_fun.bend as Vf
 import ./rel.bend as Re
+import ./rel_pure.bend as Rp
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
 import ./sim_pt.bend as Sp
@@ -118,7 +119,7 @@ def block.runs(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +p
   +n0 = E.Way.words(w, Fl.Val.length(vs))
   +len = E.count(w, vs, Ss.Here{m, r, g, new, old}, fs, f, ws, good, suits, holds)
   %Equal.sym(Nt.Res, Ss.Go.run(n, o, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps)), Gc.Fn.run(n, f, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps)), B.go.run(Fl.Code.room(c), o, n, f, names, n0, c0, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps), found2, len)) : Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, n, Fl.Step.next{Fl.State{c, vs, fs}}, _)
-  B.begin(Fl.Code.room(c), n, y, q, max, st, ps, fine.layout(y, q, max, st, ps, fine), m, r, g, new, old, live, flats, f, n0, E.few(w, Fl.Val.length(vs), C.and.l(Fl.Way.fits(w, Fl.Val.length(vs)), Fl.Code.fits(c, U32.to_nat(Fs.Room.most())), fits)), small(c, C.and.r(Fl.Way.fits(w, Fl.Val.length(vs)), Fl.Code.fits(c, U32.to_nat(Fs.Room.most())), fits)), c0, found2, ws, len, Re.Block.trees(w, f, vs, fs), holds, asks, Fl.Step.next{Fl.State{c, vs, fs}}, tight, body)
+  B.begin(Fl.Code.room(c), n, y, q, max, st, ps, fine.layout(y, q, max, st, ps, fine), m, r, g, new, old, live, flats, f, n0, E.few(w, Fl.Val.length(vs), C.and.l(Fl.Way.fits(w, Fl.Val.length(vs)), Fl.Code.fits(c, U32.to_nat(Fs.Room.most())), fits)), small(c, C.and.r(Fl.Way.fits(w, Fl.Val.length(vs)), Fl.Code.fits(c, U32.to_nat(Fs.Room.most())), fits)), c0, found2, ws, len, Re.Block.trees(w, f, vs, fs), Rp.block(w, f, vs, fs), holds, asks, Fl.Step.next{Fl.State{c, vs, fs}}, tight, body)
 
 # the functions of the program: a fact of its own, since Bend compares them one by one
 def funs.eq(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}) == F.Prog.funs(y, st, ps) : List<&2, Nt.Fun>}:

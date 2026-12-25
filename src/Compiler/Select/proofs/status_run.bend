@@ -31,6 +31,7 @@ import ./turn_begin.bend as Tb
 import ./sim_heap.bend as Sh
 import ./status_valid.bend as Sv
 import ./start.bend as St
+import ./run_start.bend as Rst
 
 # The functions
 # -------------
@@ -203,14 +204,14 @@ def ran.open(+n: Nat, +y: Rt.Layout, +none: Bool, +fs: List<&2, Nt.Fun>, +found:
 def Given(+n: Nat, +y: Rt.Layout, +none: Bool, +fs: List<&2, Nt.Fun>, +i: List<&2, Word(8n)>, +w: Nt.Wd, +t: Nt.State) -> Nt.Turn:
   Nt.Turn.alloced(w, +a => Nt.Turn.state(Nt.State.write(t, a, i), t2 => Nt.Turn.call(n, Rt.Rt.run(), [Nt.Wd.adr{a}, Nt.Wd.num{Bytes.len(i)}], t2, fs, st => t3 => Nt.Turn.status(st, t3))))
 
-def given.says(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +fs: List<&2, Nt.Fun>, +found: Found(none, fs), +lk: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +i: List<&2, Word(8n)>, +a: Nat, +t: Nt.State, +b: Nat, +le: Gc.Le(Run.steps(Bytes.len(i)), b), e: Hp.Turned,
-  +in: Ah.Input.is(y, q, max, fl, Gc.Tree.leaf{Nt.Wd.nil{}}, i, a, e), run: Hp.Input.run(e, i, a, t)) -> Says(none, Given(n, y, none, fs, i, Hp.Input.word(e, a), t), n, b):
+def given.says(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +fs: List<&2, Nt.Fun>, +found: Found(none, fs), +lk: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +i: List<&2, Word(8n)>, +a: Nat, +t: Nt.State, +b: Nat, +le: Gc.Le(Run.steps(Bytes.len(i)), b), e: Hp.Turned,
+  +in: Ah.Input.is(y, q, max, Gc.Tree.leaf{Nt.Wd.nil{}}, i, a, e), run: Hp.Input.run(e, i, a, t)) -> Says(none, Given(n, y, none, fs, i, Hp.Input.word(e, a), t), n, b):
   match e:
     case Hp.Turned.goes{+ws, +m, +r, +g, +new, +old}:
           +s0 = Hp.State.of(m, r, g)
       %Equal.sym(Maybe<&2, Nt.State>, Nt.State.write(t, a, i), Some{s0}, run) :
         Says(none, Nt.Turn.state(_, t2 => Nt.Turn.call(n, Rt.Rt.run(), [Nt.Wd.adr{a}, Nt.Wd.num{Bytes.len(i)}], t2, fs, st => t3 => Nt.Turn.status(st, t3))), n, b)
-      ran.of(none, n, b, Ts.Turn.run(n, a, Bytes.len(i), s0, fs), ran.open(n, y, none, fs, found, lk, q, max, fl, i, a, s0, b, le, Ts.begins(y, fine, fs, lk, q, max, m, r, g, new, old, Gc.Tree.leaf{Nt.Wd.nil{}}, i, a, ws, fl, in, {==})))
+      ran.of(none, n, b, Ts.Turn.run(n, a, Bytes.len(i), s0, fs), ran.open(n, y, none, fs, found, lk, q, max, Nt.Mem.get(m, Nt.Flat.at()), i, a, s0, b, le, Ts.begins(y, fine, fs, lk, q, max, m, r, g, new, old, Gc.Tree.leaf{Nt.Wd.nil{}}, i, a, ws, Nt.Mem.get(m, Nt.Flat.at()), {==}, in, {==})))
     case Hp.Turned.full{_}:
       Inr{Inl{{==}}}
 
@@ -272,7 +273,7 @@ def input.says(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none: Bool, +f
   +s = Hp.State.of(m, r, g)
   +w = Hp.Input.word(e, a)
   alloc.says(n, y, none, fs, found, lk, i, s, w, t, max, b, Sh.le.up(Run.steps(k), 1n+Gc.Steps(max)), alloc.few(n, i, s, fs, Nt.Res.ret{w, t}, max, runs),
-    given.says(n, y, fine, none, fs, found, lk, Gc.Lim.none{}, max, Nt.Mem.get(m, Nt.Flat.at()), i, a, t, b, K.le.add(Run.steps(k), 1n+Gc.Steps(max)), e, in, run))
+    given.says(n, y, fine, none, fs, found, lk, Gc.Lim.none{}, max, i, a, t, b, K.le.add(Run.steps(k), 1n+Gc.Steps(max)), e, in, run))
 
 # the heap before the first turn. The pair is made anew, so that Bend compares its halves as
 # they are written: they hold large numbers
@@ -289,8 +290,8 @@ def turn.says(ok: Bool, +n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +none:
     case True{}:
       +r = Gc.Start.regs(y)
       +g = {Hp.Eng{Rt.Layout.pages(y), max, oks} : Hp.Eng}
-      input.says(n, y, fine, none, fs, found, lk, i, max, Nil{}, r, g, Ah.input(y, fine, fs, lk, Gc.Lim.none{}, max, Nil{}, r, g, Nil{}, Nil{}, start.live(y, max, oks, Gc.start(y, fine, max, oks, few, most, Gc.Lim.none{}, Unit{})),
-        Gc.Tree.leaf{Nt.Wd.nil{}}, Inl{({==}, {==})}, i, fits, Unit{}))
+      input.says(n, y, fine, none, fs, found, lk, i, max, Nil{}, r, g, Ah.input(y, fine, fs, lk, Gc.Lim.none{}, max, Nil{}, r, g, Nil{}, Nil{}, start.live(y, max, oks, Gc.start(y, fine, max, oks, few, most, Gc.Lim.none{}, Unit{})), Rst.start.flats(y, fine, max, few),
+        Gc.Tree.leaf{Nt.Wd.nil{}}, {==}, Inl{({==}, {==})}, i, fits, Unit{}))
     case False{}:
       Inr{Inl{{==}}}
 

@@ -15,6 +15,7 @@ import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_enter.bend as En
 import ../../Runtime/proofs/arr_hold.bend as Ah
+import ../../Runtime/proofs/arr_kept.bend as Ak
 import ./find.bend as F
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
@@ -146,7 +147,7 @@ def add.none(+n: Nat) -> {Nat.add(0n, n) == n : Nat}:
 
 # LAW: a function runs its code c0 from a heap with room for what it takes, or memory ends
 def begin(m0: Nat, +n: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Gc.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +flats: Ah.Flats(m, max), +f: Nt.Fn, +n0: Nat, +few: Gc.Le(n0, Gc.Roots.most()), +small: Gc.Le(m0, U32.to_nat(Gc.Ask.most())), +c0: Nt.Ins,
-  +found: {Nt.Fun.find(Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), f) == Some{Sl.Fun.of(m0, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n0 : Nat}, +xs: Gc.Tree, +holds: Ah.Holds.all(xs, m, new, old, ws), +asks: Gc.Lim.asks(q, xs, m0), +t: Ss.Call, +tight: Gc.Regs.room(r, 0n),
+  +found: {Nt.Fun.find(Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), f) == Some{Sl.Fun.of(m0, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n0 : Nat}, +xs: Gc.Tree, +pure: Ak.Pure(xs), +holds: Ah.Holds.all(xs, m, new, old, ws), +asks: Gc.Lim.asks(q, xs, m0), +t: Ss.Call, +tight: Gc.Regs.room(r, 0n),
   body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, m0) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
     Rd.Round(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(Ss.Fix{y, q, max, st, ps}), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))) -> Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, n, t, Gc.Fn.run(n, f, ws, Hp.State.of(m, r, g), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}))):
   match m0:
@@ -156,4 +157,4 @@ def begin(m0: Nat, +n: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, 
       %add.none(n) : Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, _, t, Nt.Ins.run(n, c0, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))
       round.shift(Ss.Fix{y, q, max, st, ps}, 0n, n, t, Nt.Ins.run(n, c0, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), {==}, body(n, Ss.Here{m, r, g, new, old}, ws, Sh.live.in(y, q, max, st, ps, m, r, g, new, old, live, flats), tight, holds, len))
     case 1n+(+a):
-      entered(n, y, q, max, st, ps, m, r, g, f, n0, a, c0, ws, xs, t, Ah.enter(y, fine, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), linked(y, q, max, st, ps), q, max, m, r, g, new, old, live, flats, f, n0, few, a, small, c0, found, ws, len, xs, holds, asks), body)
+      entered(n, y, q, max, st, ps, m, r, g, f, n0, a, c0, ws, xs, t, Ah.enter(y, fine, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), linked(y, q, max, st, ps), q, max, m, r, g, new, old, live, flats, f, n0, few, a, small, c0, found, ws, len, xs, pure, holds, asks), body)

@@ -75,7 +75,8 @@ law begins:
   for +a: Nat
   for +ws: List<&2, Nt.Wd>
   for +fl: Nt.Wd
-  for +input: Ah.Input.is(y, q, max, fl, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old})
+  for +same: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}
+  for +input: Ah.Input.is(y, q, max, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old})
   for +free: Ss.T(Tree.is_free(z))
   exs w: Nt.Wd
   exs h: Ss.Here
