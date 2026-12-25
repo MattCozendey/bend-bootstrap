@@ -134,41 +134,41 @@ def made(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -X: Bk.Term) -> Data
 
 # two parts, a and b, at the kinds with Form 3
 def mk_two(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, -A: Bk.Term, -B: Bk.Term,
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   f: {Mg.Form(k) == 3n : Nat}, hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B),
   oa: St.Older(c, a), ob: St.Older(c, b), hb: {Mg.Row.ab.ok(k, q, a, B) == True{} : Bool}
 ) -> made(c, w, m, S.Mk.two(St.st(m), U32.from_nat(k), q, a, b, U32.from_nat(Dep(k))), Mg.Made2(St.Ctx.N(c), k, q, a, A, B)):
   {==}
 
 def mk_app(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +q: U32, +a: U32, +b: U32, -A: Bk.Term, -B: Bk.Term,
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
 ) -> made(c, w, m, S.Mk.app(St.st(m), q, a, b), Bk.Term.App{Mg.Quan.of(q), A, B}):
   {==}
 
 # one part a, at the kinds with Form 1
 def mk_one(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, -A: Bk.Term,
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +A: Bk.Term,
   f: {Mg.Form(k) == 1n : Nat}, hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk.one(St.st(m), U32.from_nat(k), q, a, U32.from_nat(Dep(k))), Mg.Made1(St.Ctx.N(c), k, q, a, A)):
   {==}
 
 # three parts, at the kinds with Form 5
 def mk_three(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +a: U32, +b: U32, +d: U32, -A: Bk.Term, -B: Bk.Term, -D: Bk.Term,
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +a: U32, +b: U32, +d: U32, +A: Bk.Term, +B: Bk.Term, +D: Bk.Term,
   f: {Mg.Form(k) == 5n : Nat}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), oa: St.Older(c, a), ob: St.Older(c, b), od: St.Older(c, d)
 ) -> made(c, w, m, S.Mk.three(St.st(m), U32.from_nat(k), a, b, d, U32.from_nat(Dep(k))), Mg.Made3(k, A, B, D)):
   {==}
 
 def mk_mat(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +j: U32, +a: U32, +b: U32, -A: Bk.Term, -B: Bk.Term,
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +j: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   hj: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
 ) -> made(c, w, m, S.Mk.mat(St.st(m), j, a, b), Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), j), A, B}):
   {==}
 
 # the variable of the level l with the value x
 def mk_flt(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, -A: Bk.Term,
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +A: Bk.Term,
   hl: {U32.is_lt(l, 16777216) == True{} : Bool}, pa: St.Is(c, w, a, A), ta: Tight(A), ba: {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}, oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0), A):
   {==}
@@ -178,13 +178,13 @@ def Suced(+c: St.Ctx, n: U32, X: Bk.Term) -> Bk.Term:
   Mg.Sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X)
 
 def mk_suc(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +n: U32, +a: U32, -A: Bk.Term,
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +n: U32, +a: U32, +A: Bk.Term,
   hn: {U32.is_lt(n, 2147483648) == True{} : Bool}, pa: St.Is(c, w, a, A), oa: St.Older(c, a)
 ) -> made(c, w, m, S.Mk.suc(St.st(m), n, a), Suced(c, n, A)):
   {==}
 
 def mk_tup(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +q: U32, +a: U32, +b: U32, -A: Bk.Term, -B: Bk.Term,
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   hq: {S.Mask.keep(q) == q : U32}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B), oa: St.Older(c, a), ob: St.Older(c, b)
 ) -> made(c, w, m, S.Mk.tup(St.st(m), q, a, b), Bk.Term.Tup{Mg.Quan.of(q), A, B}):
   {==}
@@ -197,7 +197,7 @@ type Parted<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.Parts, -X: Bk.Term> is Data
   # the term is no pair, as far as its number says
   Parted.no{q: U32, a: U32, b: U32, e: {r == S.Parts{St.st(m), q, a, b} : S.Parts}, h: {U32.is_lt(q, 3) == False{} : Bool}}
   Parted.yes{
-    w2: Mg.Rows, m2: St.M, q: U32, a: U32, b: U32, A: Bk.Term, B: Bk.Term, e: {r == S.Parts{St.st(m2), q, a, b} : S.Parts},
+    -w2: Mg.Rows, m2: St.M, q: U32, a: U32, b: U32, A: Bk.Term, B: Bk.Term, e: {r == S.Parts{St.st(m2), q, a, b} : S.Parts},
     ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>, hq: {U32.is_lt(q, 3) == True{} : Bool}, pa: St.Is(c, w2, a, A), pb: St.Is(c, w2, b, B),
     ta: {Nat.is_le(Mg.Term.loose(A), Mg.Term.loose(X)) == True{} : Bool}, tb: {Nat.is_le(Mg.Term.loose(B), Mg.Term.loose(X)) == True{} : Bool},
     h: St.May<m2, {X == Bk.Term.Tup{Mg.Quan.of(q), A, B} : Bk.Term}>}
@@ -225,12 +225,12 @@ def labels_erase(
 # the number that comes back is a list of labels: those of ks and one before them, while there are steps
 type Listed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -ks: List<&2, Mg.Name>> is Data:
   Listed{
-    w2: Mg.Rows, m2: St.M, t: U32, js: List<&2, Mg.Name>, e: {r == (St.st(m2), t) : S.St & U32}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
+    -w2: Mg.Rows, m2: St.M, t: U32, js: List<&2, Mg.Name>, e: {r == (St.st(m2), t) : S.St & U32}, ok: St.Ok<c, w2, m2>, la: St.Later<w, m, w2, m2>,
     p: Mg.Labs<St.Ctx.N(c), w2, S.Ref.at(t), js>, tt: {S.Ref.is_closed(t) == True{} : Bool}, ot: St.Older(c, t),
     q: St.May<m2, {js == ks : List<&2, Mg.Name>}>}
 
 def mk_label(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +x: U32, -ks: List<&2, Mg.Name>, px: Mg.Labs<St.Ctx.N(c), w, S.Ref.at(x), ks>,
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +x: U32, +ks: List<&2, Mg.Name>, px: Mg.Labs<St.Ctx.N(c), w, S.Ref.at(x), ks>,
   tx: {S.Ref.is_closed(x) == True{} : Bool}, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, ox: St.Older(c, x)
 ) -> Listed<c, w, m, S.Mk(St.st(m), 24, 0, k, x, 0, 0), Con{Mg.Names.get(St.Ctx.N(c), k), ks}>:
   {==}
