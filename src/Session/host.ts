@@ -99,7 +99,7 @@ const getItems = <T>(
 };
 
 // a session of the module: a new one, or the one that the snapshot is of
-export const getSession = (module: WebAssembly.Module, snapshot?: Bytes): Session => {
+export const getSession = (module: WebAssembly.Module, snapshot?: Uint8Array): Session => {
   const session = new WebAssembly.Instance(module, {}).exports as Session;
   if (snapshot === undefined) return session;
   const { memory, flat, load } = session;

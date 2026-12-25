@@ -1,10 +1,10 @@
 import Book.Prune
-import Joining.Proved
+import Joining
 
 -- Laws
 -- ====
 --
--- The two Lean laws of the supersolver, as statements: their proofs are not written. Each one is a
+-- The Lean laws of the supersolver, as statements: their proofs are not written. Each one is a
 -- Prop with the name of its theorem and `_statement`, so no axiom and no sorry stands for a proof.
 --
 -- B is a book that holds the Lean version of the defs that Proven and Counter of
@@ -58,3 +58,53 @@ def counter_has_no_proof_statement (solverVersion : List Def) : Prop :=
     ∃ ks, ∀ C, Book.WellTyped C → Book.Live C →
       (∀ k d, Book.get (keep ds ks) k = some d → Book.get C k = some d) →
       ¬ ∃ q, Has C q T
+
+-- The laws of the compiled solver: found_def and found_book are the ones to freeze (TODO.md 1.6)
+-- -------------------------------------------------------------------------------------------
+
+namespace Supersolver
+
+-- The question: the book, the names of its open defs (holes), and the names that must be proven;
+-- no name of the last list means the whole book. The answer: found, with a body for each open def
+structure Protocol where
+  ask : Book → (holes : List String) → (goals : List String) → List UInt8
+  found : (bodies : List Term) → List UInt8
+
+-- the defs, where each open one has the body that the answer gives it, in the order of the names
+def fillDef (holes : List String) (bodies : List Term) (d : Def) : Def :=
+  match (holes.zip bodies).lookup d.k with
+  | some v => { d with v := v }
+  | none => d
+
+def fill (bk : Book) (holes : List String) (bodies : List Term) : Book :=
+  Book.of (bk.defs.map (fillDef holes bodies))
+
+-- the book with only the defs whose names are in ks, in their order
+def part (bk : Book) (ks : List String) : Book := bk.keep (ks.contains ·)
+
+-- w is the module that our proven compiler writes for the solver's book S
+def Compiled (B S : Book) (w : List UInt8) : Prop :=
+  ∃ fuel wc k f e, interp B fuel (write (prune B)) = some (wc, k) ∧
+    Runs B (wasmRun f wc (write (prune S)) e) (resultOf w)
+
+-- Law 1, a def. When the compiled solver answers "found" for the names goals, then for each of
+-- them some defs of the filled book, that def among them, are well typed and live
+def found_def_statement (p : Protocol) (missing : Book → Book → List String) : Prop :=
+  ∀ (B S : Book) (w : List UInt8), Book.check B = .ok () → Trusted.missing B = [] → missing B (prune S) = [] →
+    Compiled B S w →
+    ∀ (bk : Book) (holes goals : List String) (bodies : List Term) (f : Nat) (e : Engine),
+      Runs B (wasmRun f w (p.ask bk holes goals) e) (resultOf (p.found bodies)) →
+      ∀ g ∈ goals, ∃ ks d, Book.get (part (fill bk holes bodies) ks) g = some d ∧
+        Book.WellTyped (part (fill bk holes bodies) ks) ∧ Book.Live (part (fill bk holes bodies) ks)
+
+-- Law 2, the whole book. When it answers "found" for the whole book, then the filled book has no
+-- name twice, and is well typed and live
+def found_book_statement (p : Protocol) (missing : Book → Book → List String) : Prop :=
+  ∀ (B S : Book) (w : List UInt8), Book.check B = .ok () → Trusted.missing B = [] → missing B (prune S) = [] →
+    Compiled B S w →
+    ∀ (bk : Book) (holes : List String) (bodies : List Term) (f : Nat) (e : Engine),
+      Runs B (wasmRun f w (p.ask bk holes []) e) (resultOf (p.found bodies)) →
+      ((fill bk holes bodies).defs.map (·.k)).Nodup ∧
+        Book.WellTyped (fill bk holes bodies) ∧ Book.Live (fill bk holes bodies)
+
+end Supersolver
