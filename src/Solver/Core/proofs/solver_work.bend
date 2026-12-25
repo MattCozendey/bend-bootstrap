@@ -270,3 +270,27 @@ def all(n: Nat, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Tr
       h
     case 1n+m:
       go(1n+m, V.Work.of(t, i, names, over, qs, again), i, names, over, qs, again, work_of(t, i, names, over, qs, again, h))
+
+# A new world
+# -----------
+
+def given_length(open: Names(), +ds: Defs()) -> {List.length(&2, Bk.Term, V.World.given(open, ds)) == List.length(&2, List<&2, Word(8n)>, open) : Nat}:
+  match open:
+    case Nil{}:
+      {==}
+    case Con{_, rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Term, V.World.given(rest, ds)), List.length(&2, List<&2, Word(8n)>, rest), given_length(rest, ds))
+
+def tried_new(i: S.Instance) -> Sp.Tried.Ok(i, V.Instance.tried(i)):
+  match i:
+    case S.Instance{+ds, +open}:
+      Sp.Tried.Of{given_length(open, ds), Sp.For.of{{==}}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}}
+
+def given_world(i: S.Instance) -> {V.Tried.world(V.Instance.tried(i)) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : World()}:
+  match i:
+    case S.Instance{_, _}:
+      {==}
+
+# a new compiled instance
+def compiled(+i: S.Instance) -> Sp.Represents(V.Compiled.of(i), i):
+  Sp.Compiled.Of{{==}, {==}, {==}, given_world(i), {==}, {==}, tried_new(i), Unit{}, Unit{}}
