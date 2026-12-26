@@ -71,12 +71,14 @@ def isWritten (path : String) (ps : List (Task ByteArray)) : IO Bool :=
     return same.all (·.get) && (← h.read 1).isEmpty
 
 -- the exit code of the host, or none while it runs. It throws when nobody waits for this any more: the folder is gone,
--- or the process that would write the code (only Linux has the folder /proc to tell)
+-- or the process that would write the code. Only Linux has the folder /proc to tell; the command of a process that has
+-- ended is empty there
 def getEnd (path : System.FilePath) : IO (Option String) := do
   if ← path.pathExists then return some (← IO.FS.readFile path) |>.filter (· != "")
   if !(← (path.parent.getD ".").pathExists) then throw (IO.userError "the folder of the run is gone")
-  if (← System.FilePath.pathExists "/proc/self") && !(← System.FilePath.pathExists s!"/proc/{← Script.env "PARENT"}") then
-    throw (IO.userError "judge.ts is gone")
+  if ← System.FilePath.pathExists "/proc/self" then
+    let command ← try IO.FS.readFile s!"/proc/{← Script.env "PARENT"}/cmdline" catch _ => pure ""
+    if command.isEmpty then throw (IO.userError "judge.ts is gone")
   return none
 
 -- the size of the file, and when it was last written

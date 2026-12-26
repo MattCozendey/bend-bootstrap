@@ -12,6 +12,7 @@
 // - what accepted.ts says of the accepted book;
 // - all that read the book read one copy, in a folder that this run makes for its user alone (getOwnBook). Who can
 //   write in that folder during the run is trusted;
+// - no other build writes in .lake while this run loads the Lean library (getWatch sees the sources only);
 // - the kernel's own parser makes the book of the text;
 // - host.ts sent what its log says, and got the replies that it says. Without STRICT=1, the threads go on from
 //   a snapshot of one session that read the book, as if each had read it: nobody has proven that this is the

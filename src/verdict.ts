@@ -49,7 +49,7 @@ import {
   REPO,
   run,
 } from "./Shared/shared.ts";
-import { getJudge, tryAcceptBook } from "./Solver/scripts/accepted.ts";
+import { getJudge, getWatch, tryAcceptBook } from "./Solver/scripts/accepted.ts";
 import { getOwnBook, judgeBook } from "./Solver/scripts/judge.ts";
 
 // types
@@ -251,10 +251,11 @@ if (!kept) writeFileSync(getStamp(book), inputs);
 const keys = join(REPO, ".cache", "verdict", "keys");
 // what is judged is what joins the accepted books, also when another run writes WORK's book in the meantime
 const own = FRESH || SOLVER ? getOwnBook(book, work) : book;
+const watch = getWatch();
 const found = judge && (await judgeBook(own, work, judge));
 const judged = judge ? found?.hash : await checkBook(own, join(work, "verdict.log"), keys);
 if (judged === undefined) process.exit(1);
-if ((FRESH || SOLVER) && getInputsHash() !== inputs) {
+if ((FRESH || SOLVER) && (getInputsHash() !== inputs || getWatch() !== watch)) {
   console.log("the source changed during the run: no verdict");
   process.exit(1);
 }

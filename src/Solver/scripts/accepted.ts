@@ -30,8 +30,8 @@
 // imports
 
 import { createHash, randomUUID } from "node:crypto";
-import { copyFileSync, existsSync, globSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { copyFileSync, existsSync, globSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import { getBend, getFileHash, getLake, HOST, REPO, type run } from "../../Shared/shared.ts";
 
 // types
@@ -72,21 +72,25 @@ const writeRecord = (folder: string, record: Joined): void => {
   renameSync(file, join(folder, RECORD));
 };
 
-// a hash of the files of the Lean library, the kernel and the version of Lean included, by what each one gives
-const getLibraryHash = (get: (file: string) => Buffer | string): string =>
-  ["src/**/*.lean", "bend/bend2/bendtt.lean", "lean-toolchain", "lakefile.lean", "lake-manifest.json"]
-    .flatMap((pattern) => globSync(pattern, { cwd: REPO }))
-    .sort()
-    .reduce((hash, file) => hash.update(`${file}\0`).update(get(join(REPO, file))), createHash("sha256"))
-    .digest("hex");
+// the files of the Lean library, the kernel and the version of Lean included
+const getLibraryFiles = (): string[] =>
+  ["src/**/*.lean", "bend/bend2/bendtt.lean", "lean-toolchain", "lakefile.lean", "lake-manifest.json"].flatMap((pattern) => globSync(pattern, { cwd: REPO })).sort();
 
-const getLibrary = (): string => getLibraryHash((file) => readFileSync(file));
+// a hash of these files, by what each one gives
+const getHash = (files: readonly string[], get: (file: string) => Buffer | string): string =>
+  files.reduce((hash, file) => hash.update(`${file}\0`).update(get(join(REPO, file))), createHash("sha256")).digest("hex");
 
-// when each file of the Lean library last changed. No program can set this time back, so two equal ones say that the
-// library was the same from the first to the second, also when somebody changed a file and then put it back
+const getLibrary = (): string => getHash(getLibraryFiles(), (file) => readFileSync(file));
+
+// a file, and the folders that it is in, below the repo: a/b/c gives a, a/b and a/b/c
+const getPlaces = (file: string): string[] => file.split(sep).map((_, i, parts) => parts.slice(0, i + 1).join(sep));
+
+// when each file of the Lean library last changed, and each folder of it. No program can set this time back, so two
+// equal ones say that the library was the same from the first to the second, also when somebody changed a file or
+// moved a folder and then put it back
 export const getWatch = (): string =>
-  getLibraryHash((file) => {
-    const { ino, ctimeNs } = statSync(file, { bigint: true });
+  getHash([...new Set(getLibraryFiles().flatMap(getPlaces))], (file) => {
+    const { ino, ctimeNs } = lstatSync(file, { bigint: true });
     return `${ino} ${ctimeNs}\0`;
   });
 
