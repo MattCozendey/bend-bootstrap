@@ -3,7 +3,9 @@ import Solver.Chain
 import Solver.Claim
 import Solver.Fill
 import Solver.Generated.Places
+import Solver.Generated.Turns
 import Solver.Generated.Version
+import Solver.Generated.Whole
 import Solver.Laws
 import Solver.Logs
 import Solver.Pieces
@@ -27,3 +29,10 @@ import Solver.Sound.Typing
 import Solver.Sound.Val
 import Solver.Verdict
 import Solver.Whole
+import Solver.Whole.Cmds
+import Solver.Whole.Edits
+import Solver.Whole.Found
+import Solver.Whole.Join
+import Solver.Whole.Program
+import Solver.Whole.Red
+import Solver.Whole.Reply
