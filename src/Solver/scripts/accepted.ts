@@ -110,7 +110,7 @@ export const getChanged = (folder: string): string[] => {
 
 // Lean's test that the book in the folder holds the laws; with a folder in work, it writes the pruned books there
 const getLawTest = (folder: string, work = ""): Parameters<typeof run>[0] =>
-  getLake(["lean", "src/Solver/scripts/Accept.lean"], {
+  getLake(["lean", "src/Solver/scripts/Accept.lean", "--", "--tstack=4194304"], {
     BOOK: join(folder, "main.bendtt"),
     PROGRAM: join(folder, "solver.bendtt"),
     WORK: work,

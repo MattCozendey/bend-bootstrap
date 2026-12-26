@@ -32,7 +32,7 @@ import { getSession, getTurn } from "../../Session/host.ts";
 import { getBend, getInputsHash, MAIN, REPO, run, runModule } from "../../Shared/shared.ts";
 import { getAnswers, sendBook, type Turn } from "./ask.ts";
 import { getBook, getDefs } from "./bytes.ts";
-import { type Change, type Def, getChanged, getEdit, getProven, getRefusal, type Instance, type Name, readBook, type Row, type Term } from "./protocol.ts";
+import { type Change, type Def, getChanged, getEdit, getProven, getRefusal, type Hint, type Instance, type Name, readBook, type Row, type Term } from "./protocol.ts";
 import { getHintText, getTermText } from "./show.ts";
 
 // types
@@ -93,7 +93,10 @@ const getBodies = ({ defs, holes }: Instance<Kept>, name: Name, world: readonly 
   return holes.flatMap((hole) => (rests.has(hole) && bodies.has(hole) ? [`\n  ${hole} =\n    ${getTermText(bodies.get(hole) as Term)}`] : [])).join("");
 };
 
-const getHints = (row: Row<Kept>): string => [...new Set(row.hints.map((hint) => `\n  ${getHintText(hint, getDef).replaceAll("\n", "\n  ")}`))].join("");
+// a hint that names another def than this one is not about it
+const isAbout = (hint: Hint<Kept>, name: Name): boolean => !("name" in hint) || hint.name === name || ("by" in hint && hint.by === name);
+
+const getHints = (hints: readonly Hint<Kept>[]): string => [...new Set(hints.map((hint) => `\n  ${getHintText(hint, getDef).replaceAll("\n", "\n  ")}`))].join("");
 
 // what the rows say of the defs of these names. isAll: of the whole book, so the many that say nothing new are only counted
 const getReport = (instance: Instance<Kept>, names: readonly Name[], rows: readonly Row<Kept>[], isAll: boolean): string => {
@@ -103,15 +106,15 @@ const getReport = (instance: Instance<Kept>, names: readonly Name[], rows: reado
     return row === undefined ? [] : [{ name, row, refusal: row.verdict === "unknown" ? getRefusal(row, name) : undefined }];
   });
   const found = all.filter(({ row }) => row.verdict === "found");
-  // a hint about the def itself. The others rest on a def that has one
   const [refused, unknown] = [all.filter(({ row, refusal }) => row.verdict === "none" || refusal !== undefined), all.filter(({ row, refusal }) => row.verdict === "unknown" && refusal === undefined)];
-  const isOwn = ({ name, refusal }: (typeof all)[number]): boolean => !isAll || refusal === undefined || !("name" in refusal) || refusal.name === name || ("by" in refusal && refusal.by === name);
+  // the others rest on one of these
+  const isOwn = ({ name, refusal }: (typeof all)[number]): boolean => !isAll || refusal === undefined || isAbout(refusal, name);
   const rest = refused.filter((one) => !isOwn(one)).map(({ name }) => name);
   return [
     ...found.filter(({ name }) => !isAll || holes.has(name)).map(({ name, row }) => `found ${name}${getBodies(instance, name, row.worlds[0] ?? [])}`),
-    ...refused.filter(isOwn).map(({ name, row }) => `refused ${name}${getHints(row)}`),
+    ...refused.filter(isOwn).map(({ name, row }) => `refused ${name}${getHints(isAll ? row.hints.filter((hint) => isAbout(hint, name)) : row.hints)}`),
     ...(rest.length === 0 ? [] : [`refused, since they rest on these: ${getCount(rest)}`]),
-    ...unknown.map(({ name, row }) => `unknown ${name}${getHints(row)}`),
+    ...unknown.map(({ name, row }) => `unknown ${name}${getHints(row.hints)}`),
     `${found.length} found, ${refused.length} refused, ${unknown.length} unknown`,
   ].join("\n");
 };

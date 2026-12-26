@@ -60,8 +60,8 @@ type Answer = { readonly asked: number; readonly lost: readonly (readonly [Name,
 const EFFORT = { fuel: MOST_FUEL, passes: 3 };
 const STATUS_MS = 30_000;
 const MIB = 2 ** 20;
-// about what a session takes for each byte of the book, and besides
-const [MIB_OF_SESSION, ROOM_OF_BYTE] = [100, 60];
+// about what a session takes, and for each byte of the book besides: 664 MiB for a book of 17 MB, 1,066 for one of 47 MB
+const [MIB_OF_SESSION, ROOM_OF_BYTE] = [500, 12];
 const MEMORY_SHARE = 0.8;
 
 // functions
