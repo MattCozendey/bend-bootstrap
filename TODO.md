@@ -264,25 +264,28 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 - An enum matched in the reverse order of its labels: 4,000 are found, 6,000 are not.
 - A yes of our theorems unfolds an opaque def, and the kernel's checker does not.
 
-**Where to take the solver next.** None of this is in PR #21. The commits are parents of `d12aabb` on the branch `claude/heavy-builds`. None may be merged as it is.
+**Where to take the solver next.** None of this is in PR #21. The commits are reachable from the head of the branch `claude/heavy-builds`. None may be merged as it is.
 
 1. **Asks about defs that a change touched** (`c8ae595`, a trace that is not for a merge). The usual ask takes under 1 ms, but on 7,650 defs the slowest tenth takes 5 s or more with 1 agent and 21 s or more with 16, and the whole book takes 6.7 s from nothing. 6 defs of a book of 750 take 2.7 s one by one, and all 750 take 0.5 s. The likely cause, from reading the code: each ask first makes up to 32 small books, and then reads its whole part of the book again. First count it with the trace. Then: one ask for all touched defs, no small books after a refusal, and no whole part when each asked def has its yes.
 2. **The program for people and agents** (`53d9e57`, laws `f93e266`). It never changes a file of the user. The laws True and Answers are proven from the law Readable, and Readable is not proven: that is first. Of the law GoesOn, two parts are proven. Open: the same ask again, the price, checks with asks in between; a search with asks in between leaves the law. Then clean error texts, and what `--fuel 0` says.
 3. **Paid work that stays over an edit** (`adb2558`). The code is written: with an edit after each slice, a hole is found after 8 slices, and before it was not after 200. The proofs of `edit_law.bend`, `keep_known.bend` and `edit_same.bend` are broken there. First `fit_same`, then these, then the law Counts, then the check after a very large edit, which can take longer than a new run.
 4. **The search** (`f704ee6`, and `7555a43` for an order by similar laws). Alone it proves 274 of 1,171 laws (23.4%), and for 23 of 100 laws that stay open it gives a proof with its finished cases and the goals that are left. It seldom finds a real program: 1 of the first 47. First run the 130 programs on this state, and test the limits and the order on laws that they were not tuned on. Then search each goal that is left as a lemma of its own, and make a constant a variable (an accumulator).
-5. **The speed of a first check** (`9f716f1`). 38,632 defs take 55.7 s of processor time on one thread, 18 to read and 37.7 to check. A trial in TypeScript with a similar method takes 15 s. Tried and dropped: one flat array for the state (16% slower), arrays with no log (the check gets 1.8 times longer), heavy defs first (no gain with 4 threads). Next: better code from the compiler for all programs, since the time is spread over about 60 functions, and then smaller copies for each thread. Done: the reader of names (`5c9dc23`, 22% less for the reading).
-   - **The cost of a step comes first** (an agent with no context, 2026-12-26; its work goes on, and nothing of this is proven). It wrote the core again in C, with the same algorithm. On our whole book of 55,457 defs, in processor time:
+5. **The speed of a first check.** On our whole book (55,457 defs), one thread: a read takes 24.4 s of processor time and the check 78.9 s. The reader of names landed (`5c9dc23`, 22% less for the reading). An agent with no context and one that went on with ours looked at the rest on 2026-12-26. Nothing below is proven. The commits are prototypes and must not be merged.
 
-     | | Our compiled solver | The same in C |
-     |---|---|---|
-     | Read | 34.7 s | 2.1 s |
-     | Check | 89.7 s | 3.1 s |
+   | | Today | Each term sent once, and calls of at most 16 arguments (`8697787`) | The same algorithm in C |
+   |---|---|---|---|
+   | Read | 24.4 s | 6.4 s | 1.75 s |
+   | Check | 78.9 s | 70.3 s | 2.8 s |
 
-     Both take 68.7 M steps, with a difference of 21 that nobody has explained yet. So the algorithm is not the main cost: our compiled code is. No single function stands out. The guess is the records that each step builds.
-   - [ ] Find what a step costs in our compiled code, and repair it in the backend. Then other programs may gain too.
-   - [ ] **Send each name and term once,** and point back to it. The book has 151 M items for 3.56 M different terms, so about 40 times fewer items to read (counted, no prototype). This changes the bytes of the book, so the Lean theorems on them too.
-   - [ ] **Keep "this closed term has this type" over defs.** About 45% of the 24.9 M questions on types are repeats: at most 1.8 times less for that part.
-   - 300 defs take 49% of the check, and three in `src/Compiler/proofs/big` take 10 s of it.
+   All three find all defs. The C version takes 21 steps fewer of 68.7 M, and nobody has explained that yet. So no trick in the check gives 100 times: one step costs too much in our compiled code. On a small book it makes 73 calls and 2.4 KB of new cells, and builds a state of about 20 fields again and again.
+
+   - [ ] **Send each name and term once.** The book falls from 151.5 M items to 14.4 M. The laws speak of the bytes that `write` gives, and the owner wants no change of a law. So prove that the short form unpacks to exactly those bytes, and that a wrong item number is refused.
+   - [ ] **Keep the store of a book that was read.** To load it takes 0.55 s, for a file of 915 MB. It must be tied to the hashes of the module and of the book, and it adds to what is trusted.
+   - [ ] **A cheaper step from the backend:** results in registers, and more than 16 arguments with no closures. At most 27 times for the check. Other programs may gain too. It is the largest work here, in proven code.
+   - [ ] **The table of terms as two flat halves** (`2f2e6ad`): the check takes 13% less and the read 5% less. No law changes. The proofs are open: `Rows.get`, `set` and `new`, then the 9 files that name `Array<S.Row>`.
+   - [ ] **The heaviest proofs:** three defs in `src/Compiler/proofs/big` take about 10 s of the check, and 100 defs 36% of it. Simpler proofs would probably help the kernel too.
+   - **100 times is for edits:** check only what a change touched (item 1).
+   - **Tried, with no gain:** one flat array for the state (1.5 times slower), arrays with no log (1.8 times slower), heavy defs first with 4 threads, small loops for the letters of a name, a memory of types over all defs (10% of the steps), threads that skip bodies (2 to 3 s once each term is sent once), one compiled module for all threads.
 6. **A first comparison that unfolds nothing** (`855b5ed`, a design). It takes away the second limit above, and changes proven code.
 7. **From the file to the book,** with Bend's own parser: 0.35 s for a small file, 17.7 s for `src/solver.bend` (7,837 defs), of which 13 s write the terms. Our own parser replaces this step.
 8. **Proven laws as rewrites,** only where the user says so: `2e35f00`, `3a63ec7`, `081489e`, `686f2ad`, `a699cd5`, `c04ae03`, `8933cf2`, and the prototype `473ecb4`.
