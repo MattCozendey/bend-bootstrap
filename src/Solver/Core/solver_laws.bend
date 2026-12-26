@@ -272,6 +272,9 @@ type Hint is Data:
   Hint.fuel{k: List<&2, Word(8n)>, units: U32}
   # the solver has no way yet to establish this tag at this position
   Hint.open{at: D.Position, tag: Contract.Tag}
+  # A guess, which nobody has proven: with these changes, made in this order, the answer may be found. chance is from
+  # 0 to 100. see: the names of defs that are worth a look
+  Hint.guess{chance: U32, changes: List<&2, Change>, see: List<&2, List<&2, Word(8n)>>}
 
 # in the world, each def of the names ks is proven
 def Goals.Proven(ds: List<&2, Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> Type:
@@ -617,6 +620,8 @@ def Hint.True(i: D.Instance, left: U32, h: Hint, q: D.Question) -> Type:
       Fuel.True(i, left, k)
     case Hint.open{at, tag}:
       Sigma<Tag.Hard(at, tag), _ => {D.tag(q, at) == tag : Contract.Tag}>
+    case Hint.guess{_, _, _}:
+      Unit
 
 # The contract
 # ------------

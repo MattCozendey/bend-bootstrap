@@ -69,6 +69,8 @@ def lasts(h: Sl.Hint, x: Sl.Hint.Lasts(h)) -> Is(V.Hint.lasts(h)):
       Empty.absurd(Is(False{}), x)
     case Sl.Hint.open{_, _}:
       Empty.absurd(Is(False{}), x)
+    case Sl.Hint.guess{_, _, _}:
+      Empty.absurd(Is(False{}), x)
 
 def lasts_back(h: Sl.Hint, x: Is(V.Hint.lasts(h))) -> Sl.Hint.Lasts(h):
   match h:
@@ -91,6 +93,8 @@ def lasts_back(h: Sl.Hint, x: Is(V.Hint.lasts(h))) -> Sl.Hint.Lasts(h):
     case Sl.Hint.fuel{_, _}:
       K.ff(Empty, x)
     case Sl.Hint.open{_, _}:
+      K.ff(Empty, x)
+    case Sl.Hint.guess{_, _, _}:
       K.ff(Empty, x)
 
 def last_in(hs: List<&2, Sl.Hint>, -h: Sl.Hint, +hl: Is(V.Hint.lasts(h)), l: Sl.Lists(Sl.Hint, hs, h)) -> Is(O.Last(hs)):

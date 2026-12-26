@@ -477,6 +477,8 @@ def hint_true(+i: D.Instance, h: Sl.Hint, -left: U32, -q: D.Question, ok: Sp.Hin
       K.ff(Sl.Hint.True(i, left, Sl.Hint.fuel{k, units}, q), no)
     case Sl.Hint.open{at, tag} no:
       K.ff(Sl.Hint.True(i, left, Sl.Hint.open{at, tag}, q), no)
+    case Sl.Hint.guess{_, _, _} _:
+      Unit{}
 
 # What the names say
 # ------------------

@@ -200,6 +200,8 @@ def ok_other(-i: S.Instance, h: Sl.Hint, o: Sp.Hint.Ok(i, h)) -> Is(Hint.other(h
       {==}
     case Sl.Hint.open{_, _}:
       {==}
+    case Sl.Hint.guess{_, _, _}:
+      {==}
 
 def every_other(-i: S.Instance, hs: Hints(), o: Sp.Every(Sl.Hint, hs, h => Sp.Hint.Ok(i, h))) -> Is(Other(hs)):
   match hs o:
