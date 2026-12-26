@@ -101,8 +101,7 @@ def Same(+ds: List<&2, Bk.Def>, +h: Ops()) -> Data:
 
 # what a fresh compile of ds knows, with the fuel f
 def Fresh(f: Nat, +ds: List<&2, Bk.Def>) -> Bd.Known:
-  +sg = Nv.Sigs.of(ds)
-  Bd.Known{f, sg, Bd.Defs.ifaces(ds, sg, Bd.Defs.of(ds))}
+  Bd.Known.of(f, ds)
 
 def Fresh.book(f: Nat, +ds: List<&2, Bk.Def>) -> Bd.Book:
   Bd.Book{Bd.Defs.of(ds), Fresh(f, ds)}

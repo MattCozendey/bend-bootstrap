@@ -1,0 +1,12 @@
+// chunk.ts BOOK COUNT SEED FUEL MODE: many neighbouring proofs are open at once
+// alone: none may use another; wake: in book order, a proof wakes who looked for it; back: the same, last def first; all: the others are given
+import { setup, eqProofs, askK, shut, asked, headsOf, leftOver } from "./synth.ts"; import { clear } from "./core.ts"; import { defs } from "./store.ts"; import { writeFileSync } from "node:fs";
+const [, , f, count, seed, fuel, mode] = process.argv; setup(f!); clear(); const all = eqProofs(); let x = Number(seed) || 1; for (let i = 0; i < 3; i++) x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+const at = Math.floor(x / 2 ** 32 * (all.length - Number(count))), open = all.slice(at, at + Number(count)), ix = new Map(defs.map((d, i) => [d.k, i])); if (mode !== "all") for (const k of open) shut[k] = 1;
+const got = new Set<number>(), look = new Map<number, Set<number>>(), left = new Map<number, string[]>(); let runs = 0, rounds = 0; const t0 = performance.now(), per: number[] = [];
+for (let todo = mode === "back" ? [...open].reverse() : open; todo.length;) { rounds++; const next = new Set<number>(); let n = 0;
+  for (const k of todo) { if (got.has(k)) continue; runs++; let r; try { r = askK([k], [], [], Number(fuel)); } catch { continue; } look.set(k, asked); if (r.kind !== "found" || r.why.startsWith("WRONG")) { if (r.why.startsWith("WRONG")) console.log("WRONG"); left.set(k, leftOver.map((l) => l.size + "|" + l.text)); continue; }
+    got.add(k); left.delete(k); n++; if (mode === "wake" || mode === "back") { shut[k] = 0; const hs = headsOf(k); for (const o of open) if (!got.has(o) && ix.get(o)! > ix.get(k)! && look.has(o) && hs.some((h) => look.get(o)!.has(h))) next.add(o); } }
+  per.push(n); todo = [...next]; }
+console.log(`seed ${seed} ${mode.padEnd(5)} ${got.size} of ${open.length}, by round ${per.join("+")}, ${runs} runs, ${(performance.now() - t0).toFixed(0)} ms`); writeFileSync(`ch.${seed}.${mode}`, [...got].join());
+if (mode === "alone") { const m = new Map<string, Set<number>>(); for (const [k, ls] of left) for (const l of new Set(ls)) { const s = m.get(l) ?? new Set(); s.add(k); m.set(l, s); } const sh = [...m].filter(([, s]) => s.size > 1), who = new Set(sh.flatMap(([, s]) => [...s])); console.log(`   stuck goals: ${m.size} kinds in ${left.size} open defs, ${sh.length} in two defs or more, which touch ${who.size} defs`); console.log(sh.sort((a, b) => b[1].size - a[1].size).slice(0, 5).map(([t, s]) => "   " + s.size + " × " + t.slice(0, 130)).join("\n")); }

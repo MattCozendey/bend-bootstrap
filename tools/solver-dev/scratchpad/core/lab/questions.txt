@@ -1,0 +1,24 @@
+neg||neg_a neg_neg
+neg_neg
+both||both_t both_f both_tt both_c
+add||add_23 add_10
+add add_z add_s
+add_z
+add_c add_z add_s
+add_a
+mul|add|mul_23 mul_32 mul_14 mul_z
+mul_c mul_s mul_z add_c add_a add_z add_s
+half||half_dbl half_5
+dbl half half_dbl||dbl_2 half_5
+app||app_12
+app_n
+app_a
+rev|app|rev_123
+rev_app rev_rev app_a app_n
+len len_app|add|len_3
+map||map_123
+map_app
+mirror mir_mir||mir_1
+dec dec_enc
+enc dec dec_enc
+bad

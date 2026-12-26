@@ -102,7 +102,7 @@ theorem Trusted.wasm (hB : Trusted B) (rc : Runs B c (bytes w))
 
 -- no wrong result: a result that the Bend version of WASM gives for the module
 -- that our compiler writes is one that the book gives
-theorem no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
+sound theorem no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
     (hw : interp B fuel (write bk) = some (w, k))
     (hr : Runs B (wasmRun f w i e) (resultOf o)) :
     ∃ n, Gives bk i o n := by
@@ -135,7 +135,7 @@ theorem Trusted.wasm_steps (hB : Trusted B) (rc : Runs B c (bytes w))
 -- runs out of memory or of call stack, or the engine refuses the module, in
 -- one fuel f for all of the engine's other choices: its answers gs to grows,
 -- whether it accepts the module (a), its answers cs to calls, and its bits x
-theorem no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
+sound theorem no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
     (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n) :
     ∃ f, ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
       Runs B (wasmRun f w i ⟨m, gs, a, cs, x⟩) r := by
@@ -146,7 +146,7 @@ theorem no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
 
 -- in subset: the Bend version of WASM, run on the module that our compiler
 -- writes, is never unsupported
-theorem in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
+sound theorem in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
     (hw : interp B fuel (write bk) = some (w, k)) :
     ¬ Runs B (wasmRun f w i e) unsupported :=
   fun hr => law_in_subset hc hB (hB.wasm (hB.compiles hw) hr)
@@ -227,7 +227,7 @@ theorem Trusted.holdsRun (hB : Trusted B) (hd : ∀ c ∈ cs, frames ≤ c) : Ru
 -- frames frames at each call, the Bend version of WASM, run on the module
 -- that our compiler writes, gives the result that the book gives, in one
 -- fuel f for all such answers cs to calls and all bits x
-theorem enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
+sound theorem enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
     (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n)
     (hm : need bk i n ≤ memory m) :
     ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f w i ⟨m, [], true, cs, x⟩) (resultOf o) := by

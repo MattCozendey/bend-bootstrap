@@ -7,6 +7,11 @@
 # --verdict accepts for this file holds them. So are the laws of the log and of the origins
 # (Compiler/Build/spec.bend), and that the incremental compile gives what a fresh one gives
 # (Incremental/Engine/spec.bend), and the laws of the compile server (Session/Server/spec.bend).
+# So is the proof of the solver's program for one question (Law.Run of Solver/Core/run_law.bend),
+# which found_def and found_book of Solver/Verdict.lean ask of the book, and of its program with commands
+# (Law.Session), which found_sessions of Solver/Sessions.lean asks. So are the laws of the solver
+# around it (Solver/Core/solver_laws.bend), and the proof that a part of a book with calls swapped by its laws gives
+# what the whole book gives (Claim.whole of Theory/parts.bend).
 
 import Base
 import ./Compiler/impl.bend as C
@@ -17,6 +22,10 @@ import ./Incremental/Engine/proof.bend as IncrementalProof
 import ./Session/proof.bend as SessionProof
 import ./Session/Server/proof.bend as ServerProof
 import ./Session/Server/impl.bend as Server
+import ./Solver/Core/proofs/main.bend as SolverProof
+import ./Solver/Core/proofs/serve.bend as SolverSession
+import ./Solver/Core/proofs/solver_main.bend as SolverLaws
+import ./Theory/proofs/part_whole.bend as TheoryProof
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

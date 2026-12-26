@@ -14,6 +14,7 @@ import ../Select/impl.bend as Sl
 import ../Runtime/impl.bend as Rt
 import ../Object/impl.bend as Ob
 import ../Link/impl.bend as Lk
+import ../Facts/impl.bend as Fx
 
 # Build
 # =====
@@ -103,10 +104,10 @@ type Iface is Data:
 
 def Iface.of(i: Fc.Info, d: Bk.Def) -> Iface:
   match i:
-    case Fc.Info{ds, w, Some{b}, a}:
-      Iface{Fc.Info{ds, w, Some{b}, a}, Def.names(d)}
-    case Fc.Info{ds, w, None{}, a}:
-      Iface{Fc.Info{ds, w, None{}, a}, Nil{}}
+    case Fc.Info{ds, w, Some{b}, a, c}:
+      Iface{Fc.Info{ds, w, Some{b}, a, c}, Def.names(d)}
+    case Fc.Info{ds, w, None{}, a, c}:
+      Iface{Fc.Info{ds, w, None{}, a, c}, Nil{}}
 
 # that of the def d of the book t, whose signatures are sg
 def Def.iface(+sg: Nm.Trie<Nv.Sig>, t: Nm.Trie<Bk.Def>, +d: Bk.Def) -> Iface:
@@ -234,28 +235,35 @@ def Scope.of(+js: List<&2, List<&2, Word(8n)>>, ifs: Nm.Trie<Iface>) -> Scope:
 # plain code. A program holds those that it needs.
 
 # what the objects of a book come from. n: how many defs the optimizer may put in
-# place of calls, in each object
+# place of calls, in each object. fd: whether our solver found the book (Facts). The
+# optimizer does not see it, and no code depends on it yet
 type Known is Data:
-  Known{n: Nat, sg: Nm.Trie<Nv.Sig>, ifs: Nm.Trie<Iface>}
+  Known{n: Nat, sg: Nm.Trie<Nv.Sig>, ifs: Nm.Trie<Iface>, fd: Bool}
 
 # what is known of the book ds
 def Known.of(n: Nat, +ds: List<&2, Bk.Def>) -> Known:
   +sg = Nv.Sigs.of(ds)
-  Known{n, sg, Defs.ifaces(ds, sg, Defs.of(ds))}
+  +t = Defs.of(ds)
+  Known{n, sg, Defs.ifaces(ds, sg, t), Fx.Book.is_found(Fx.Trie.steps(t), ds)}
 
 def Known.sigs(kn: Known) -> Nm.Trie<Nv.Sig>:
   match kn:
-    case Known{_, sg, _}:
+    case Known{_, sg, _, _}:
       sg
 
 def Known.ifaces(kn: Known) -> Nm.Trie<Iface>:
   match kn:
-    case Known{_, _, ifs}:
+    case Known{_, _, ifs, _}:
       ifs
+
+def Known.found(kn: Known) -> Bool:
+  match kn:
+    case Known{_, _, _, fd}:
+      fd
 
 def Known.fuel(kn: Known) -> Nat:
   match kn:
-    case Known{n, _, _}:
+    case Known{n, _, _, _}:
       n
 
 def Iface.info(i: Maybe<&2, Iface>) -> Fc.Info:
@@ -263,7 +271,7 @@ def Iface.info(i: Maybe<&2, Iface>) -> Fc.Info:
     case Some{Iface{i0, _}}:
       i0
     case None{}:
-      Fc.Info{Nil{}, 0n, None{}, None{}}
+      Fc.Info{Nil{}, 0n, None{}, None{}, False{}}
 
 # the blocks of the side s of the def with the code d. i: what is known of it; ns:
 # what is known of the defs in its scope
@@ -315,7 +323,7 @@ def Def.out(s: Nt.Side, n: Nat, sg: Nm.Trie<Nv.Sig>, +r: Scope, i: Fc.Info, d: B
 # the object of the side s of the def d
 def Known.out(kn: Known, s: Nt.Side, +d: Bk.Def) -> Out:
   match kn:
-    case Known{n, sg, +ifs}:
+    case Known{n, sg, +ifs, _}:
       Def.out(s, n, sg, Scope.of(Def.names(d), ifs), Iface.info(Nm.Trie.get(Iface, Def.name(d), ifs)), d)
 
 def Known.made(d: Maybe<&2, Bk.Def>, kn: Known, s: Nt.Side) -> Maybe<&2, Out>:
@@ -404,14 +412,14 @@ def Program.walk(~S: Data, ~get: S -> Nt.Home -> Got<S>, ds: Nm.Trie<Bk.Def>, ss
 # that is known of the defs changes it
 def Start.funs(kn: Known) -> List<&2, Nt.Fun>:
   match kn:
-    case Known{_, sg, _}:
+    case Known{_, sg, _, _}:
       Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), Nm.Trie.empty{}, Nv.Book.start(sg, Pg.Program.name.main())))
 
 # the same without the optimizer
 def Known.plain(kn: Known) -> Known:
   match kn:
-    case Known{_, sg, ifs}:
-      Known{0n, sg, ifs}
+    case Known{_, sg, ifs, fd}:
+      Known{0n, sg, ifs, fd}
 
 # Books
 # -----

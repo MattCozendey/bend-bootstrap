@@ -3483,7 +3483,7 @@ def Ctx.code.if(own: Bool, d: Cd.Def, i: Maybe<&2, Fc.Info>) -> Maybe<&2, Cd.Cod
   match own i:
     case True{} _:
       Fun.code(d)
-    case False{} Some{Fc.Info{_, _, Some{Fc.Body{_, e}}, _}}:
+    case False{} Some{Fc.Info{_, _, Some{Fc.Body{_, e}}, _, _}}:
       Fun.code(e)
     case False{} _:
       None{}
@@ -3568,38 +3568,97 @@ def Body.when(ok: Bool, b: Fc.Body) -> Maybe<&2, Fc.Body>:
     case False{}:
       None{}
 
-# b, unless it is long and the call knows no number (num)
-def Body.fit(b: Maybe<&2, Fc.Body>, num: Unit -> Bool) -> Maybe<&2, Fc.Body>:
+# whether the calls of the def k are calls of a loop. An instruction is none, and the walks of
+# Base down an array have a body
+def Info.is_loop(i: Maybe<&2, Fc.Info>) -> Bool:
+  match i:
+    case Some{Fc.Info{_, _, None{}, None{}, c}}:
+      c
+    case _:
+      False{}
+
+# whether the code c of a chain names a loop
+def Code.runs(c: Cd.Code, +cx: Ctx) -> Bool:
+  match c:
+    case Cd.Code.call{k, _}:
+      Info.is_loop(Ctx.info(cx, k))
+    case Cd.Code.jump{k}:
+      Info.is_loop(Ctx.info(cx, k))
+    case Cd.Code.pap{k, _, _, d}:
+      Info.is_loop(Ctx.info(cx, k)) || Code.runs(d, cx)
+    case Cd.Code.push{f, _, d}:
+      Code.runs(f, cx) || Code.runs(d, cx)
+    case Cd.Code.clo{_, f, _, d}:
+      Code.runs(f, cx) || Code.runs(d, cx)
+    case Cd.Code.exp{f, _, d}:
+      Code.runs(f, cx) || Code.runs(d, cx)
+    case Cd.Code.tup{_, _, _, d}:
+      Code.runs(d, cx)
+    case Cd.Code.con{_, _, d}:
+      Code.runs(d, cx)
+    case Cd.Code.open{_, d}:
+      Code.runs(d, cx)
+    case Cd.Code.split{_, _, d}:
+      Code.runs(d, cx)
+    case Cd.Code.unpair{_, d}:
+      Code.runs(d, cx)
+    case Cd.Code.data{_, d}:
+      Code.runs(d, cx)
+    case Cd.Code.mat{_, _, h, m}:
+      Code.runs(h, cx) || Code.runs(m, cx)
+    case Cd.Code.case{_, _, _, h, m}:
+      Code.runs(h, cx) || Code.runs(m, cx)
+    case Cd.Code.rfl{_, d}:
+      Code.runs(d, cx)
+    case Cd.Code.cut{_, d}:
+      Code.runs(d, cx)
+    case Cd.Code.more{_, h, m}:
+      Code.runs(h, cx) || Code.runs(m, cx)
+    case _:
+      False{}
+
+# whether the def d is a chain (Fc.Info) that names a loop
+def Ctx.runs(cx: Ctx, chain: Bool, d: Cd.Def) -> Bool:
+  match chain d:
+    case True{} Cd.Def.fun{_, _, c}:
+      Code.runs(c, cx)
+    case True{} Cd.Def.run{_, c}:
+      Code.runs(c, cx)
+    case False{} _:
+      False{}
+
+# b, unless it is a chain with a loop (runs), or is long and the call knows no number (num)
+def Body.fit(b: Maybe<&2, Fc.Body>, runs: Cd.Def -> Bool, num: Unit -> Bool) -> Maybe<&2, Fc.Body>:
   match b:
-    case Some{Fc.Body{+z, d}}:
-      Body.when(Bool.or(Nat.is_le(z, Body.short()), Bool.all(Nat.is_le(z, Fc.Body.limit()), u => num(u))), Fc.Body{z, d})
+    case Some{Fc.Body{+z, +d}}:
+      Body.when(Bool.all(Bool.or(Nat.is_le(z, Body.short()), Bool.all(Nat.is_le(z, Fc.Body.limit()), u => num(u))), u => Bool.not(runs(d))), Fc.Body{z, d})
     case b0:
       b0
 
 # what can go in place of a call: not the code of a def that is an instruction, because its
 # call looks for numbers and this code does not
-def Body.slow(a: Maybe<&2, Fc.Arith>, b: Maybe<&2, Fc.Body>, num: Unit -> Bool) -> Maybe<&2, Fc.Body>:
+def Body.slow(a: Maybe<&2, Fc.Arith>, b: Maybe<&2, Fc.Body>, runs: Cd.Def -> Bool, num: Unit -> Bool) -> Maybe<&2, Fc.Body>:
   match a:
     case Some{_}:
       None{}
     case None{}:
-      Body.fit(b, num)
+      Body.fit(b, runs, num)
 
 # the call s of the def k with the list p of arguments, which are not all: p2 has
 # those before the last one, x. few: the def looks into none of them
-def St.args.some(few: Bool, e: Bool, b: Maybe<&2, Fc.Body>, +s: St, +k: List<&2, Word(8n)>, p: Sym, d: Bool, p2: Sym, x: Sym) -> Act:
+def St.args.some(runs: Cd.Def -> Bool, few: Bool, e: Bool, b: Maybe<&2, Fc.Body>, +s: St, +k: List<&2, Word(8n)>, p: Sym, d: Bool, p2: Sym, x: Sym) -> Act:
   match few:
     case True{}:
       Act.step{Named.ret(s, Tab.node(St.tab(s), Node.pap{k, e, p}, Sort.any{}))}
     case False{}:
-      Act.or(St.small(Body.fit(b, u => False{}), Mode.stays(St.mode(s)), k, p, s), u => Act.step{St.part.call(s, k, d, p2, x)})
+      Act.or(St.small(Body.fit(b, runs, u => False{}), Mode.stays(St.mode(s)), k, p, s), u => Act.step{St.part.call(s, k, d, p2, x)})
 
-def St.args.of(f: Take, i: Maybe<&2, Fc.Info>, cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +p: Sym) -> Act:
+def St.args.of(f: Take, i: Maybe<&2, Fc.Info>, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +p: Sym) -> Act:
   match f i:
-    case Take.all{+xs} Some{Fc.Info{+ds, _, b, +a}}:
-      Act.or(St.arith(a, xs, s), u => Act.or(St.small(Body.slow(a, b, u => Syms.have_num(ds, xs, St.tab(s))), Mode.stays(St.mode(s)), k, p, s), u => St.self(Ctx.loop(cx, k, ds, xs, St.tab(s)), s, xs, k)))
-    case Take.some{+m, p2, d, x} Some{Fc.Info{ds, n, b, _}}:
-      St.args.some(Nat.is_lt(m, n), Maybe.default(&2, Bool, List.get(&2, Bool, ds, 1n+m), False{}), b, s, k, p, d, p2, x)
+    case Take.all{+xs} Some{Fc.Info{+ds, _, b, +a, c}}:
+      Act.or(St.arith(a, xs, s), u => Act.or(St.small(Body.slow(a, b, d => Ctx.runs(cx, c, d), u => Syms.have_num(ds, xs, St.tab(s))), Mode.stays(St.mode(s)), k, p, s), u => St.self(Ctx.loop(cx, k, ds, xs, St.tab(s)), s, xs, k)))
+    case Take.some{+m, p2, d, x} Some{Fc.Info{ds, n, b, _, c}}:
+      St.args.some(d => Ctx.runs(cx, c, d), Nat.is_lt(m, n), Maybe.default(&2, Bool, List.get(&2, Bool, ds, 1n+m), False{}), b, s, k, p, d, p2, x)
     case _ i0:
       St.inline(Ctx.code(cx, i0, k), s, p)
 
@@ -3737,14 +3796,23 @@ def St.jump.of(b: Maybe<&2, Fc.Body>, stays: Bool, +s: St, +k: List<&2, Word(8n)
 
 def Info.body(i: Maybe<&2, Fc.Info>) -> Maybe<&2, Fc.Body>:
   match i:
-    case Some{Fc.Info{_, _, b, _}}:
+    case Some{Fc.Info{_, _, b, _, _}}:
       b
     case None{}:
       None{}
 
+# whether k has a body and is a chain
+def Info.chain(i: Maybe<&2, Fc.Info>) -> Bool:
+  match i:
+    case Some{Fc.Info{_, _, _, _, c}}:
+      c
+    case None{}:
+      False{}
+
 # the state s, whose code goes on with the def k, which is no function
-def St.jump(cx: Ctx, +s: St, +k: List<&2, Word(8n)>) -> Act:
-  St.jump.of(Body.fit(Info.body(Ctx.info(cx, k)), u => False{}), Mode.stays(St.mode(s)), s, k)
+def St.jump(+cx: Ctx, +s: St, +k: List<&2, Word(8n)>) -> Act:
+  +i = Ctx.info(cx, k)
+  St.jump.of(Body.fit(Info.body(i), d => Ctx.runs(cx, Info.chain(i), d), u => False{}), Mode.stays(St.mode(s)), s, k)
 
 # the list of the values ss
 def Syms.list(ss: List<&2, Sym>) -> Sym:
@@ -4675,7 +4743,7 @@ def Tpl.takes(t: Tpl, as: List<&2, Fl.Atom>) -> Bool:
 # the same for a call of the def that i is known of
 def Info.takes(i: Maybe<&2, Fc.Info>, as: List<&2, Fl.Atom>) -> Bool:
   match i:
-    case Some{Fc.Info{ds, _, _, _}}:
+    case Some{Fc.Info{ds, _, _, _, _}}:
       Nat.is_eq(List.length(&2, Fl.Atom, as), List.length(&2, Bool, ds))
     case None{}:
       False{}
@@ -4862,11 +4930,20 @@ def Chooser.log(same: Bool, u: Bool, cs: List<&2, Choice>, k: List<&2, Word(8n)>
     case False{}:
       Chosen.of(False{}, Oracle.bad{}, k, lg)
 
+# whether the oracle lets the code of the def k in: there is room for it, or it is in a copy of a walk
+# down an array, which costs far more than its code when it has a call in it
+def Oracle.lets(room: Bool, k: List<&2, Word(8n)>) -> Bool:
+  match room:
+    case True{}:
+      True{}
+    case False{}:
+      Fc.Copy.back(k)
+
 # whether the code of the def k, of the size z, goes in place of a call
 def Chooser.ask(h: Chooser, +z: Nat, +k: List<&2, Word(8n)>) -> Chosen:
   match h:
     case Chooser{Oracle.fuel{+n, +g}, lg}:
-      Chooser.fuel(Bool.and(Nat.is_lt(0n, n), Nat.is_le(z, g)), n, g, z, k, lg)
+      Chooser.fuel(Oracle.lets(Bool.and(Nat.is_lt(0n, n), Nat.is_le(z, g)), k), n, g, z, k, lg)
     case Chooser{Oracle.log{Con{Choice{j, u}, cs}}, lg}:
       Chooser.log(Sd.Name.is_eq(j, k), u, cs, k, lg)
     case Chooser{_, lg}:
@@ -5600,7 +5677,7 @@ def Tpl.first(t: Tpl, +cx: Ctx, w: World, h: Chooser) -> Blocks:
 # i: what is known of the def
 def Worker.run(i: Fc.Info, +t: Tpl, +cx: Ctx, w: World, h: Chooser) -> Blocks:
   match i:
-    case Fc.Info{_, _, _, Some{Fc.Arith{ts, d}}}:
+    case Fc.Info{_, _, _, Some{Fc.Arith{ts, d}}, _}:
       Arith.worker(World.place(w, t), ts, d, cx, Tpl.count(t), h)
     # how many bits a Word has, only a call can say
     case _:
@@ -5616,7 +5693,7 @@ def Def.entry(+ds: List<&2, Bool>, c: Cd.Code) -> Tpl:
 
 def Info.ds(i: Fc.Info) -> List<&2, Bool>:
   match i:
-    case Fc.Info{ds, _, _, _}:
+    case Fc.Info{ds, _, _, _, _}:
       ds
 
 def Def.code(d: Cd.Def) -> Cd.Code:
@@ -5775,9 +5852,9 @@ def Wished.call(own: Bool, i: Maybe<&2, Fc.Info>, x: Arg, w: Wish, go: Cd.Code -
   match own i:
     case True{} _:
       Wished{Wish.call(x, w), Some{Arg.call{}}}
-    case False{} Some{Fc.Info{_, _, _, Some{Fc.Arith{ts, _}}}}:
+    case False{} Some{Fc.Info{_, _, _, Some{Fc.Arith{ts, _}}, _}}:
       Wished.any(Wish.sets(ts, x, w))
-    case False{} Some{Fc.Info{_, _, Some{Fc.Body{_, d}}, _}}:
+    case False{} Some{Fc.Info{_, _, Some{Fc.Body{_, d}}, _, _}}:
       go(Def.code(d), x, w)
     case False{} _:
       Wished{w, Some{Arg.call{}}}
@@ -5995,9 +6072,9 @@ def Wish.cases() -> Nat:
 def Loop.find.if(may: Bool, i: Fc.Info, cx: Ctx, d: Cd.Def) -> Maybe<&2, Kinds()>:
   match may i:
     # its first block has tests of its own (Arith.worker)
-    case True{} Fc.Info{_, _, _, Some{Fc.Arith{_, _}}}:
+    case True{} Fc.Info{_, _, _, Some{Fc.Arith{_, _}}, _}:
       None{}
-    case True{} Fc.Info{+ds, _, _, _}:
+    case True{} Fc.Info{+ds, _, _, _, _}:
       Wished.kinds(Code.wish(1n, Def.code(d), [Args.own(ds, 0n)], 1n, cx, Wish{Kinds.none(ds), Wish.cases(), Nil{}}))
     case False{} _:
       None{}

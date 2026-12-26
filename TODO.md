@@ -50,48 +50,47 @@ server; each later call uses it, and uses what the calls of all other agents mad
 
 | # | Item | Done when | Needs the owner |
 | --- | --- | --- | --- |
-| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **In progress:** "What is left of item 1" below | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
-| 2 | **One solver that replaces the verdict,** without incremental checking at first: on the store of 1.1, one function under the Solver Contract. A check is a question with no holes, and the synth is the same question with holes, so there is no separate checker | it reads the text of `bend -o`, answers `found` for each def of our own book in less time than the verdict from scratch (51 s on 4 cores, 2026-12-24), and `Law.Meets` and the law of 1.6 are proven and frozen, the last also for the whole book | approve the statements, before the code |
+| 1 | **Flat memory in the backend** (1.2), as the layout of 1.1 needs it. **Mostly done;** "What is left of item 1" below waits for item 2 | the store's tables and texts are flat in a module, with all frozen laws proven again | no |
+| 2 | **In progress. One solver that replaces the verdict,** new, beside the one in `src/Solver/`, which stays ("Item 2, the plan" below), without incremental checking at first: one function under the Solver Contract. A check is a question with no holes, and the synth is the same question with holes, so there is no separate checker | it reads the text of `bend -o`, answers `found` for each def of our own book in less time than the verdict from scratch (51 s on 4 cores, 2026-12-24), and `Law.Meets` and the law of 1.6 are proven and frozen, the last also for the whole book. The check itself is proven ("The PR that finishes it") | the two laws of 1.6 are approved (2026-12-24); still to approve: the bytes of a question and of an answer |
 | 3 | **The front end:** parse and elaborate today's Bend2 syntax, on top of the solver, which gives it the type of each node | its book means the same as the one of `bend -o` (1.4), and an edit of one def works on that def alone | what the law of a front end says |
-| 4 | **The solver for the whole workflow:** incremental checking, tactics, and the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2) | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, the yardstick of 1.7 is met, and `Law.Keeps` and `Law.Reads` are proven | approve the statements |
+| 4 | **The solver for the whole workflow:** incremental checking, tactics, and the synth with all its features (the ideas of 1.7, and each point of "Solver: notes on the synth and the search" in section 2) | a new tactic plugs in with no change elsewhere, a hole gets its body as a witness of `found`, and the yardstick of 1.7 is met | the law "up to one renaming" (section 4) |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
 | 6 | **The `bend3` command** (1.8) | two shells call it at once, with no server running, and one server starts | the parts of 1.8 that are only proposed |
 | 7 | **Measure the whole workflow**, then fix the worst number | one table: cold, warm, edit, many clients; and its worst number is better than before | no |
-| 8 | **Facts to the backend** | the compile with facts is proven and faster | approve the statements |
+| 8 | **More facts in the backend,** after their first use in item 2 | the compile that uses them is proven and faster | no: the frozen laws stay |
 | 9 | **Speed of compiled programs** | the order of 1.5, measured against C | no |
 | 10 | **The first compile** | 10 to 100 times faster than today's 0.5 to 0.6 s for each MB | no |
 
 What "Done when" names is a proposal until the owner approves it as a check.
 
-**What is left of item 1,** in this order (branch `feature/speedup`):
+**What is left of item 1,** in this order. The speedups that are finished are in PR #22 (branch `feature/array-speedups`). The step for a read or a write at a wrapped index landed later, in PR #21: `editdist` 1.39 times fewer instructions, `terrain` 1.25, `bfs` 1.11, for 12.7% more of `src/main.wasm`.
 
-1. **One step for a read or a write at a wrapped index.** `Array.get` and `Array.set` of Base take the size, wrap the index and then go to the element: today five steps, and `Array.set` also reads the old element for nothing. A prototype without proofs does all of it in one. In progress.
-2. **No log for arrays.** An array has one owner: `Array` is a `Type`, and the kernel accepts no def that uses one twice (tried on `bendtt.lean` itself, 2026-12-25). So nobody can hold the old version that the log keeps. But the laws of 2.5 also cover books that the kernel refuses, and there a write with no log gives a wrong result (tried: 707 in place of 507). So:
+1. **No log for arrays.** Paused, with a prototype. An array has one owner: `Array` is a `Type`, and the kernel accepts no def that uses one twice (tried on `bendtt.lean` itself, 2026-12-25). So nobody can hold the old version that the log keeps. But the laws of 2.5 also cover books that the kernel refuses, and there a write with no log gives a wrong result (tried: 707 in place of 507). So:
    - The word of a flat array is not marked as Data. The test that a value passes before it is copied finds it then, and makes a tree of it. A book that the kernel accepts never comes there.
    - A book that uses a value of quantity 1 twice gets no flat arrays. This is a check of each def alone.
    - The proof must know which values the rest of a code still looks at: today each value that a code ever had must stay what it is. This is the large part.
 
-   Both prototypes together, against `main` (least time of 3 runs in node, on a busy machine): `terrain` 39 to 16 ms, `editdist` 15 to 10 ms, a loop of one read and one write 177 to 82 ms. The results of 27 programs are the same. Programs without arrays gain nothing.
-3. **Loops that know the shape of a record,** and small functions in place of their calls. In progress, with `kmeans` as the measure.
-4. **Texts:** 1 to 3 bytes of a list in one word (see "Lists of bytes" in section 2). In progress. The solver takes 16 bytes for each byte today; the prototype takes 2.7.
-5. **The cliffs of `cliffs.ts`,** in instructions for each round (2026-12-25, with whole reads and writes of arrays):
+   This prototype and the step for a wrapped index together, against `main` (least time of 3 runs in node, on a busy machine): `terrain` 39 to 16 ms, `editdist` 15 to 10 ms, a loop of one read and one write 177 to 82 ms. The results of 27 programs are the same. Programs without arrays gain nothing.
+2. **Loops that know the shape of a record,** and small functions in place of their calls. Paused, with a prototype that has no proofs. In millions of instructions: `kmeans` 3,696 to 651, `gameoflife` 8,331 to 2,326, `merkle` 1,572 to 476, `queens` 5,082 to 3,729. The cause in `kmeans`: a loop with 34 arguments, where a call gives 16 at once.
+3. **Texts:** 1 to 3 bytes of a list in one word (see "Lists of bytes" in section 2). Paused.
+4. **The cliffs of `cliffs.ts`,** in instructions for each round (2026-12-25, with whole reads and writes of arrays):
    - A sum of two `Word`s of 36 bits or more: 17,737 and up, where 32 bits take 55.
    - A read and a write of one number in an array: 635. The memory access is a few of them.
    - A loop with 16 arguments or more: 222 and up, where 15 take 49. The same limit stops 15 values that stay alive over a call, and 15 fields of a record.
    - A match with 7 cases, 14 constructors, or a body of 10 operations: 1.6 to 2.3 times the size before it.
-6. **`rev` got slower:** 17% in bun and 29% in node against `main` before loops. `Rt.follow` of the collector, which lays the cells of a list side by side, takes 12% more instructions there. It helps `tree` and `deep` little or not at all.
-7. **A new profile of the compiler** after these, then flat tables for what is still slow. Arrays of plain numbers are ready for that.
+5. **`rev` got slower:** 17% in bun and 29% in node against `main` before loops. `Rt.follow` of the collector, which lays the cells of a list side by side, takes 12% more instructions there. It helps `tree` and `deep` little or not at all.
+6. **A new profile of the compiler** after these, then flat tables for what is still slow. Arrays of plain numbers are ready for that.
 
-**What Bend guarantees and compiled programs do not use yet,** the largest measured gap first (the owner, 2026-12-25: use this everywhere, and aim at 100 times). A guarantee that only accepted books have needs a cheap test with a slow way behind it, as in point 2, since the laws of 2.5 cover all books.
+**What Bend guarantees and compiled programs do not use yet,** the largest measured gap first (the owner, 2026-12-25: use this everywhere, and aim at 100 times). A guarantee that only accepted books have needs a cheap test with a slow way behind it, as in point 1, since the laws of 2.5 cover all books.
 
 | Guarantee | What it allows | Gap | State |
 | --- | --- | --- | --- |
 | The type of a `Word` has its size | machine arithmetic for more than 32 bits | 17,737 instructions against 55, about 300 times | not started; few programs use such numbers today |
-| An array has one owner | writes in place, no log, no versions | a loop of one read and one write: 21 ns, 2.8 by hand, under 1 with no tests | in progress (points 1 and 2) |
+| An array has one owner | writes in place, no log, no versions | a loop of one read and one write: 21 ns, 2.8 by hand, under 1 with no tests | point 1; the times are from before the step for a wrapped index |
 | Each function is pure and ends | several passes over a list become one loop | 1,038 instructions for each element against 65 by hand, 16 times | not started |
-| The number of rounds, or the arguments, are known | the loop is unrolled, with no record in memory | `kmeans` 203 to 21 ms | in progress (point 3) |
+| The number of rounds, or the arguments, are known | the loop is unrolled, with no record in memory | `kmeans` 203 to 21 ms | point 2 |
 | Two halves of a value have no owner in common | work on several cores with no locks, then SIMD and the GPU | the untrusted C gains 1.8 to 5.6 times on 4 threads; the rest is not measured | needs the owner: a target with threads changes what the laws trust |
-| Any value of quantity 1 has one owner | a cell is used again in place, less work for the collector | the runtime, mostly the collector, is 34 to 40% of a compile, so at most about 1.6 times | after point 2, with the same proof |
+| Any value of quantity 1 has one owner | a cell is used again in place, less work for the collector | the runtime, mostly the collector, is 34 to 40% of a compile, so at most about 1.6 times | after point 1, with the same proof |
 | Types and proofs | no tests of what is known | at most 19.7% of the cycles of a compile | item 8 of the queue |
 
 Loops over plain numbers have little left: `mandelbrot` takes 553 ms and the untrusted C 446.
@@ -103,13 +102,263 @@ Loops over plain numbers have little left: `mandelbrot` takes 553 ms and the unt
    - The compiler takes a code only with a `found`. With `none` or `unknown` the old code stays. So no frozen law changes, and nothing new is trusted: the laws of the contract say that each `found` is true.
    - Heuristics only say what to try and in what order. They need no proof, and a bad one costs only time. Joining, unrolling, one loop for several passes, one step for an array and the limits behind the cliffs become heuristics or rules. Today a pass has its own proof: 7,500 lines for joining, 65,000 for `Drive`. The relation exists (`Seg` and `R` in `Select/proofs/join_run.bend`).
    - It is a second domain next to the one of the types, since the contract gives a solver one domain. What both share is the engine: the store, equality, the memo, the search and the fuel. So build these parts once, with item 2 of the queue.
-   - First version, in progress with point 1: questions with no holes, on code with branches and no loops, with rules for equal operations, unused values and the wrapped index. Then holes; then jumps and loops, where each round of the new loop must use up at least one step of the old one; then a measured cost.
+   - The first check of this kind has landed with the step for a wrapped index: a code is only taken when `Same.code` (`src/Compiler/Recode/`) accepts it. It takes questions with no holes, on code with branches and no loops. Next: holes; then jumps and loops, where each round of the new loop must use up at least one step of the old one; then a measured cost.
+   - **A law that the user proved is a rewrite** (2026-12-25): with `slow == fast` in the program, the compiler may run `fast` where the source says `slow`. A law on a range ("this index is below the size", "these numbers stay below 65,536") drops a test, or picks a narrower number for SIMD. No C compiler has such laws. It needs the solver of item 2 proven first, since a wrong "equal" breaks a program with no sign of it.
+     - **State** (2026-12-25, not in the PR yet). Proven, and accepted by the kernel: in a book that is typed, live and short, when one side of a proven equation runs to a plain value (labels and pairs, no function), the other side runs to the same one (`Claim.one_result`); and each closed live term of such a book ends (`Claim.halts`). Short means that each call of a def to itself gets smaller within its first 8 arguments: Bend cannot prove the general claim, since a program could then run itself and give the opposite answer. The compiler must test it (`Book.is_short`).
+     - **Paused** (the owner, 2026-12-25): first comes a solver that is ready to stand in for the verdict; this gets a PR of its own.
+     - **Design** (2026-12-25). The own function of `slow` gets a switch: it reads one flag and goes to `fast`, or to its old code. The first try runs with the flag on. When it runs out of memory, the program starts again with the flag off, which is today's program, so `enough_memory` stays true. The input waits in a third memory, of any size, that only the start code reaches. By reading, no frozen law changes. When a law comes or goes, the server writes the code of `slow` again from its log: no optimizer is asked, and `W` does not list it. A new command, `S`, names each switched function, its law and `fast`. The laws that count have the form `slow(x1..xn) == fast(x1..xn)`: the same arguments in the same order, fewer loops in `fast`, and `fast` does not reach `slow`.
+     - **A prototype** gave the right bytes in bun and node, also after a forced failure. `total(wide(bump(xs)))` on 2 MB: 653 ms to 35 ms for one pass, 11.0 s to 0.44 s for 20 (bun, loaded machine). It costs 1.8 KB in the module and 1.6 to 3.1 ns for each call of `slow`. None of our 30 test programs has a law that helps.
+     - **To do:** a whole program keeps its result after the switch: proven (`Claim.whole`). The restart: proven in a clone. Left: the finder of the laws, a program with the flag runs as the one or the other, the third memory, the start with two tries, the server and the engine, and `S` with its law. Our own compiler gains nothing: its 9,809 equations have no slow and fast pair.
    - Not known: what it costs in compile time. It finds only what its rules can show; for the rest it answers `unknown`.
 2. **Choose how a value is stored.** Flat arrays, rows, texts of 1 to 3 bytes in a word, numbers in a word: each is a layout for the same tree, with a proof of its own. The general form is one description of a layout, one proof that reading gives back what was written, and a free choice for each type.
 3. **Know that nobody else sees a value.** One proof of "one owner" serves arrays with no log, cells that are used again, and work on several cores.
 4. **Never answer a question twice.** The incremental compile, the shared store and the solver each keep answers under a key. The general form is one store: the key is what was read, the value is the answer, and all agents share it (1.1 and item 5 of the queue).
 
 **Arrays with pointers in them stay trees.** The collector moves the young cells and does not look in the old ones, which is right only because a cell never changes. A write in place would need a list of the arrays that were written. Plain numbers have no such problem.
+
+**Item 2, the plan** (2026-12-24). The owner's words: "radically reimagine it for speed at scale", under the Solver Contract, as long as it checks and synthesizes Bend. **Do not delete today's solver.** Its ideas for the synth lead the design: a synth over many defs in combination, at scale.
+
+**The design** (the owner agreed on 2026-12-24; a trial of points 1, 2 and 7 is built, see below):
+
+1. **Each term is stored once, under a number,** in flat rows. "Is it the same text?" is then one compare of two numbers, at each level of a comparison. Counted: the first 20,251 defs of our own book have 7.0 million terms, and 1.3 million different ones; the 1,344 defs of the solver have 1.7 million and 42 thousand.
+2. **A term with the values of its variables has a number too,** and holds only the values that it uses. Its weak head is computed at most once, only when something needs it, and then serves each def and each candidate.
+3. **A hole is an ordinary term.** A run that needs a hole stops there and names that hole. What was computed without a hole counts for each way to fill it.
+4. **One table of goals for all defs.** A goal has a number, so two defs with the same goal share one search. A question can have holes in many defs, and they are one search.
+5. **A failure names the holes and the defs that it read.** It then cuts each combination that agrees on them, also across defs. This is the lever for a synth of several defs at once.
+6. **Tactics only propose,** and one checker decides, as in "The solver: read this before you touch it". A check is the search with no hole.
+7. **Each stored result records what it used:** the defs whose body it unfolded, and the defs whose type it read. An edit then checks again only what used the changed part.
+
+**The trial of the core** (2026-12-24, `tools/solver-dev/scratchpad/core/`, TypeScript, no proofs). It finds all 36,069 defs of our own book. On 1,214 damaged defs of three books it gave the kernel's answer each time, 1,068 of them a refusal.
+
+| | Kernel | The trial |
+| --- | --- | --- |
+| Our own book, 36,069 defs | 51 s on 4 cores | 11 s on 1 thread, with another program running; 7 s as 3 parts at once |
+| `src/supersolver.bend`, 1,344 defs | 5.2 s | 0.06 s |
+| `Compiler/Runtime/proofs/arr_get`, 712 defs | 1.5 s | 0.13 s |
+| `Incremental`, 7,462 defs | 16.5 s | 1.25 s |
+
+The kernel's times include the start and the reading of the text. The trial's do not: it reads the whole book (113 MiB of text) in 2 to 3 s more. It holds one parsed book, and its times vary by up to a half between runs.
+
+What the trial showed:
+
+- **A run of n successors is one row** (`n` and what is under it), and `Nat.add`, `Nat.double`, `Nat.cmp`, `Nat.sub` and `Nat.mul` take a whole run in one step. Before this, 5 defs that count to large numbers did not end within the limit of steps.
+- **The terms made while checking go into a small store of their own, which is emptied after each def.** This changes point 2: a weak head serves all candidates of one question, and not other defs. Reuse between defs saved less time than the larger tables cost. It also makes each def independent, so parts of a book run at once, and the list of what a def used is exact.
+- **The cost of an edit,** when only what used the changed def is checked again: a new body costs 0.2 ms for half of the defs, 8 ms or less for 90%, and 0.44 s or less for 99%. A new type costs 0.6 ms, 7 ms and 0.11 s. The worst is the body of `Nat`: 22,902 defs, 9 s. This was counted from the lists, on one thread; the reuse itself is not built.
+- **46 defs take about 40% of the time.** They count numbers in ways that the five fast functions do not cover yet.
+
+**The trial of the synth** (2026-12-24, `synth.ts` in the same folder, no proofs of its own). The core checks each answer again from nothing.
+
+- **A hole is an open def, applied to the variables in scope.** So holes in one body and in many defs are the same thing, and one search fills programs and their proofs together. In one question it finds `dbl`, `half` and the proof of `half(dbl(a)) == a` in 25 ms; `mul(a, b) == mul(b, a)` with its six lemmas in 85 ms; and `rev` from the one example `rev([1, 2, 3])` in 11 ms.
+- **A hole is refined only when a test needs it.** The tests are the laws at small values. A test that fails names the holes that it read. The search goes back past all others, and does not try that combination again, also across defs.
+- **What an answer holds.** `none` has the values at which a law is false. When a second body passes too, the answer names an input at which the two differ, so that the caller can add that example. `unknown` has the best body so far and the goals that are left.
+- **Our own proofs, hidden and searched again** (the equations of `Incremental` and what it uses, one at a time, 2,422 in all). No answer was wrong.
+
+| Fuel, in steps | Asked | Found | A found one, half within | A failed one, half within |
+| --- | --- | --- | --- | --- |
+| 30,000 | 484 | 31% | 3 ms | 7 ms |
+| 1,000,000 | 242 | 49% | 5 ms | 89 ms |
+
+Both samples hold defs that the search was not tuned on. The first version found 31% of the same 242. What made the difference:
+
+- **A call is unfolded only where that decides a case.** Full evaluation turned `Trie.set` into a page of hash bits, and then no law about it fits.
+- **A λ may say `+` where its binder does not, when the type is plain data.** Before, the search refused good proofs that use a variable twice.
+- **Two names for one call match:** the later one is opened first.
+- **Order of the moves:** a record that something waits for is opened first, then the arguments of the def, then cases on the value of a call.
+- **All equations in reach go into one set of classes** (an e-graph), so that their order and direction do not matter.
+- **Likeness orders the laws, without training** (`rank.ts`). A law scores by the rare names that it shares with the goal, and by the proofs of the most alike statements that used it. The law that a proof needs is then in the first 40 of all in 89% of cases, and in 9% by size. By itself this found no more proofs here: most times the law was already among those tried.
+- **Likeness by behaviour** (`like.ts`): defs of one type, run on the same inputs. It takes 83 ms for the 1,606 defs that could run, and gives 61 pairs that act the same. With so few inputs some are by chance (`Bool.all` and `Bool.any`), so a pair is only a law to test and prove. The search does not use it yet.
+- **The proof of an alike statement is tried first,** with the names changed as the two statements differ. By itself this proves 61 of the 2,422, in about 1 ms each. Many of them are one law that our source proves twice (`and.l`, `and.r`). The search had found most of them before.
+
+The trial has done its work: the last moves added almost nothing (117 to 118 of the 242). What it still lacks, to be built in the Bend version:
+
+- Goals with large constants, which unfold into bits (`num_moving:never.not`).
+- Premises that are functions or `Or` types (`users:move.here`, `num_func:same.u`).
+- Tests that cost more than the proof, which is `{==}` (`law_steps:module.edit`).
+- Lemmas that the search makes itself, from a stuck goal or from two defs that act alike.
+- Near misses in the answer. Now it says how many tests the best body passes, and not at which input it fails first.
+
+**The theory of chunks** (the owner's, 2026-12-24). This is a hypothesis to think with, and not a design to follow. Take what was seen, doubt the rest, and bring your own ideas.
+
+The theory, in two parts:
+
+- **Reduce in chunks until nothing changes.** Work on chunks of defs, not on the whole book. When a chunk shrinks enough, new chunks are likely to be born from what is left. So the whole program gets smaller step by step, lazily.
+- **Search is a bounded enumeration, symbolic where that is possible, of nested chunks of a guessed size.** The searchers estimate as well as they can, so "optimal" is always an approximation.
+
+What was seen (`rounds.ts` and `chunk.ts`; 30,000 steps for each question, two groups of 300 neighbouring proofs, all open at once):
+
+| How the 300 are asked | Group 1 | Group 2 |
+| --- | --- | --- |
+| Each alone, none may use another | 83 | 85 |
+| As a chunk, in the order of the book | 88 | 89 |
+| As a chunk, last def first, woken by what gets proven | 90 | 89 |
+| All others given as proven (the most that this search could get) | 98 | 97 |
+
+- **Proofs open the way for others.** The chunk wins back about a third to a half of what is lost when the helpers are open too.
+- **The order hardly matters for the result,** but it does for the cost: the last row but one took 608 and 560 questions in place of 300. Waking only those who looked for a law took 1,119 questions in place of 1,943 on 400 proofs, for the same result.
+- **Different defs get stuck on the same goals.** The 217 defs of group 1 that were not proven left 196 different goals. 108 of those are left in two defs or more, and they touch 174 of the 217. In group 2 it is 97 of 161, and 179 of 215. This looks like the birth of new chunks. Beware: many of these goals come from one popular law that all neighbours try, some are false (`False{} == True{}` is the most common).
+- **More fuel for one goal stops to help early** (the table above). Here a chunk is still one def, with a fixed share of fuel for each pass. No chunk had several defs, a guessed size, or a split.
+
+**The first question that would decide it was tested, and the answer is no, in the simplest form** (`birth.ts`, 2026-12-25). After the 300 were asked as a chunk, each goal that two defs or more were stuck on became a law of its own, before the defs that wait for it. A proof of it then woke those defs. The other way was to give the same extra steps to the stuck defs themselves:
+
+| Group | As a chunk | Then shared goals as laws | Or more fuel for each | Extra steps of the two |
+| --- | --- | --- | --- | --- |
+| 1 | 88 | 90 | 100 | 13.7 M, 15.1 M |
+| 2 | 89 | 91 | 98 | 13.5 M, 14.3 M |
+| 3 | 91 | 93 | 103 | 14.9 M, 15.0 M |
+| 4 | 79 | 80 | 83 | 10.4 M, 10.6 M |
+
+- Of about 140 shared goals in a group, 15 to 25 were proven and 34 to 49 are false. Most of the proven ones are small facts that the search could prove anyway, such as `or(a, a) == False -> a == False`.
+- So a shared goal is mostly the trace of a popular law that did not fit, and not a missing piece. To cut the false ones early, by a test at small values, proved no more defs either.
+- What this does not say: how a chunk of several defs does, or goals chosen by a better sign than "two defs are stuck on it". A goal could be asked for by what it would finish: the last open goal of a proof that is otherwise done.
+
+Ideas. The first is the one that was tested in its simplest form; the others are untested. Use, change or drop them:
+
+- **What is left is the name of a chunk.** Reduce a goal as far as it goes, and give its variables standard names. Two defs with the same rest are then one chunk, found by one compare. Rests that are only alike have a common shape (anti-unification): a law with holes, which could solve them all.
+- **Chunks split and join by what they wait for.** Goals that share no hole and no open law are apart, and can go to different workers. Two chunks that wait for the same thing are one.
+- **Guess the size, and be wrong cheaply.** Give little, then twice as much, and so on, with a restart. The sum stays within a small factor of the right guess, without knowing it. A better guess can come from alike chunks that are done.
+- **Pay for what a chunk may unlock,** and not only for its own chance: (chance to solve it) × (how many wait for it) / (cost).
+- **What only grows can be shared without locks.** Proven laws, false goals and combinations that are ruled out are true for all, in any order. So a swarm could merge them freely and still end at the same place. "Not found with this fuel" is not such a fact: it needs its fuel, and the laws that were there, beside it.
+- **A solved chunk becomes one step.** Its law stands for all the work in it, so the next level up has shorter proofs. Levels could build on levels.
+- **Perhaps it is all one loop.** A check is a chunk with no holes, an edit is a chunk that grew again, and a faster body for a def is a hole with the law "equal to the old one". If so, the checker, the synth, the incremental engine and the supercompiler could share one engine and one queue. Two defs that act alike (`like.ts`) would be chunks that may merge.
+
+Questions that would decide it:
+
+- Does a goal that is the last one open in a proof, solved as its own chunk, prove more defs for the same total fuel? (For any shared goal the answer was no.)
+- Does a chunk with several defs beat the same defs one by one, for the same total fuel?
+- How far is a guessed size from the best fixed size, measured afterwards?
+- Do the chunks keep getting smaller on the whole book, or does the work stop at a hard core? What is in that core?
+
+If the answers are no, the theory is wrong for us, and that is worth to know early and cheaply.
+
+**The PR that finishes it** (the owner, 2026-12-25): PR #21, the branch `feature/speedup`, stacked on PR #22, which has only the speedups from before the solver. So those can merge when the solver does not pass. PR #21 is ready to merge when the solver is proven and the backend uses it:
+
+- **The proof in Bend is done for the check:** `Law.Def` and `Law.Book` of `src/Solver/Core/laws.bend`, and `Law.Run` of the program that answers one question (`src/Solver/Core/main.bend`). The kernel's `Book.check` accepts both books whole, with no cache: `proofs/laws.bend` (11,569 defs) and `proofs/main.bend` (11,840 defs). A change of the core's code needs that run again before it lands.
+- **The proof in Lean is done for a proposed form of the bytes** (`src/Solver/Protocol.lean`): `found_def` and `found_book` of `src/Solver/Laws.lean` are proven in `src/Solver/Verdict.lean`. Their one added premise is that our whole book has the solver's program and the proof of its law (`missing B S = []`). `src/Solver/scripts/Missing.lean` tests that. `src/main.bend` has that import now, the kernel accepts the book (46,962 defs), and nothing is missing in it. Open: the owner's look at the bytes, and then the freeze of the two laws.
+  - **`Compiled`, that our compiler made the solver's module** (checked 2026-12-25, not a proof): Lean writes the same pruned book and the same questions, byte for byte, as were used; `src/main.wasm` gives the same module of 2,535,188 bytes in bun and in node; and it answers 20 of 20 questions right. So it rests on README 1.6, as `src/main.wasm` does. A proof in Lean with no engine is out of reach for now: the interpreter would run for days, and the pruned book (1,011,144 bytes) is about 9% too large for the law that bounds the memory. Each change of the solver's program needs the two runs again.
+- **In the backend: one way to compile, and no second entry** (the owner, 2026-12-25). `compile` runs the solver itself on the defs that the program uses. When it finds all of them, the code may rely on their types; for any other book the code is today's. So `no_wrong_result` and the others stay true for every book, with the same words, since a fact is used only after our own proven solver found it. After that, a proven law is a rewrite. Two points to solve, both in the incremental laws:
+  - The two laws on edits hold as they are: a fact comes from the map of names, so the order of the defs does not matter (`incremental_equals_fresh`), and the optimizer does not see the answer of the solver (`an_untouched_group_is_not_optimized_again`). An optimization that uses a fact must keep both.
+  - **Landed** (2026-12-25), proven: the kernel accepts our whole book with it, 46,689 defs. It deleted `src/Compiler/Facts/spec.bend` and the second entry of the compiler, with `Law.NoWrongResult` and `Law.NoFact`. No optimization uses a fact yet, so a checked compile costs and brings nothing so far: the first such optimization is next.
+  - **The cost:** a checked compile takes 1.3 to 2.1 times the instructions of a plain one (`terrain` 1.60, `kmeans` 1.30, `hashmap` 2.07, the compiler's book 1.50), and a plain one costs the same as before. The compiler's module grew from 5.28 to 7.84 MB. A start of the compiler takes 37 ms more in bun and 22 ms in node, since the module is larger: 2.01 MB of the 2.55 MB are the core, and pasting defs into it made 1.00 MB of that. Of the added instructions, before the store followed the size of the book: the core reads the bytes into its store (34 to 53%), checks (16 to 43%), the book is written as bytes (6 to 18%), and a new store is made (9 to 15%, now less). For an edit, the answers are to be kept for each def.
+  - **Edits: landed (2026-12-25), and the check is still off by default.** The defs are cut into groups of about 32 by a hash of their names, and each group is checked in a small core of its own: a small book first, then a wider one, then all bodies that the group reaches, so a "no" is never a guess. The book alone decides the groups, never the history of the session. The engine keeps the answer of each group over edits, and `found.fresh` (`Engine/proofs/tab_types.bend`) says that this is the answer of a fresh compile. Measured on 20 real commits of the compiler: an edit takes 5,913 M instructions at the median and 33,872 at worst (996 new defs), a first compile 39,886. The price: a first compile of the compiler's book takes 47,191 M, against 31,577 with one core for the whole book; `kmeans` 15% more, `terrain` and `hashmap` 4%. An edit with an error near the top of the program costs up to a first compile. Without the check, the same edits take 798 at the median and 10,698 at worst, and a first compile 17,211. Larger groups make the first compile cheaper and an edit dearer: with 64 defs 35,137 and 6,517 at the median, with 128 defs 32,275 and 7,397, so 32 stays. Tables of a core that are sized by its book gave no gain. To do, the largest first: find out why the collector runs over the whole heap in an edit (50% of the one edit where it was counted); skip a group when no name that it looked at changed and its order is the same (up to about 1,600 for each edit, needs a new proof about the walk of names); do not ask a group again only because the order of its defs changed (10 to 38 groups in 3 of the 20 edits); read each def once and not 3.3 times (44% of the check in a first compile).
+  - **The linker is slow when a program loses most of its functions** (34,600 M instructions in `Sorted.set` and `Sorted.cut` of `Link`, which look quadratic; seen when the body of `Compiler.compile` was taken away).
+  - **Later:** fill the store straight from the terms, with no bytes between (15 to 24% of the added cost, an estimate; it needs a new theorem). Then: one step that fills a new array (at most 3 to 5%), the numbers of `St` and `World` in one flat array (about 7% on `terrain`), and shorter names of functions (217 KB). And less pasting inside the core, which makes 1.00 MB of its 2.01 MB: how much speed that pasting gives is not measured.
+  - **Unchecked, for prototypes** (the owner's idea, 2026-12-25; part of this PR): the fuel of the solver is a parameter. With none, each answer is "do not know", so the code is today's: right for every book, quick to compile, with no speed from facts. There is no mode that uses facts which nobody checked.
+
+**This PR does not replace Lean** (the owner, 2026-12-25). The solver lives beside the kernel: the verdict of `bendtt.lean` stays the authority, `src/verdict.ts` and the milestones stay as they are, and so does each frozen statement. A later step may put the solver in the kernel's place, when the owner says so.
+
+**Ready to swap at any time** (the owner, 2026-12-25; now first, and all that PR #21 still takes in). The solver lives beside the kernel, and the owner can put it in the verdict's place whenever they want.
+
+- [x] Lean: a yes for each def, from any number of sessions, says that the whole book is well typed and live, with no name twice (`found_sessions`, `found_logs`). The program of one question takes 38 MB at most, and our book has 303 MB, so this one is about the program with commands (`src/Solver/Core/serve.bend`).
+- [x] Lean: our theorems start from a sound book, however it was judged. The frozen ones keep their texts.
+- [x] Lean: the kernel is needed once (`chain`). The solver of an accepted book judges the next book.
+- [x] The kernel accepts our book with the new law in it (`Law.Session`): 55,476 of 55,476 defs, with no cache (2026-12-26).
+- [x] The command, `SOLVER=1 bun src/verdict.ts`. The judge comes from the last accepted book, never from the book that it judges. The kernel stays the default. The solver of a book that the kernel accepted judged a changed source, and the kernel then gave the same answer. It refused a wrong def and named it.
+- [x] A yes for each def of our book of today (55,476 defs). The whole job on the same machine, 1 thread: 127 s, and 202 s for the kernel. With 4 threads, the middle one of three runs: 60.9 s, and 68.9 s for the kernel. The solver takes three times the memory.
+- [ ] The run of the interpreter that shows where `src/main.wasm` comes from. The last one that a commit names is of 2026-12-21.
+- [ ] The owner: the bytes of a question and of an answer, the step in `README.md`, and whether CI also checks that our book holds the solver's law (`src/Solver/scripts/Missing.lean`) and pins the solver's statements.
+
+**Where the core says "do not know" and the kernel says yes** (measured 2026-12-25). Our own book needs none of them.
+
+- More than 2^23 steps for a def. A simple proof that counts takes 12 steps for each unit: 524,288 is found, 1,048,576 is not.
+- `f(x) == f(y)` where `f` does not use its argument, and `x` and `y` take long. The same for a type that takes long to compute (2^12 steps are found, 2^19 are not). The kernel compares first with no def unfolded.
+- An enum matched in the reverse order of its labels: 4,000 are found, 6,000 are not.
+- A yes of our theorems unfolds an opaque def, and the kernel's checker does not.
+
+**Where to take the solver next.** None of this is in PR #21. The commits are reachable from the head of the branch `claude/heavy-builds`. None may be merged as it is.
+
+1. **Asks about defs that a change touched** (`c8ae595`, a trace that is not for a merge). The usual ask takes under 1 ms, but on 7,650 defs the slowest tenth takes 5 s or more with 1 agent and 21 s or more with 16, and the whole book takes 6.7 s from nothing. 6 defs of a book of 750 take 2.7 s one by one, and all 750 take 0.5 s. The likely cause, from reading the code: each ask first makes up to 32 small books, and then reads its whole part of the book again. First count it with the trace. Then: one ask for all touched defs, no small books after a refusal, and no whole part when each asked def has its yes.
+2. **The program for people and agents** (`53d9e57`, laws `f93e266`). It never changes a file of the user. The laws True and Answers are proven from the law Readable, and Readable is not proven: that is first. Of the law GoesOn, two parts are proven. Open: the same ask again, the price, checks with asks in between; a search with asks in between leaves the law. Then clean error texts, and what `--fuel 0` says.
+3. **Paid work that stays over an edit** (`adb2558`). The code is written: with an edit after each slice, a hole is found after 8 slices, and before it was not after 200. The proofs of `edit_law.bend`, `keep_known.bend` and `edit_same.bend` are broken there. First `fit_same`, then these, then the law Counts, then the check after a very large edit, which can take longer than a new run.
+4. **The search** (`f704ee6`, and `7555a43` for an order by similar laws). Alone it proves 274 of 1,171 laws (23.4%), and for 23 of 100 laws that stay open it gives a proof with its finished cases and the goals that are left. It seldom finds a real program: 1 of the first 47. First run the 130 programs on this state, and test the limits and the order on laws that they were not tuned on. Then search each goal that is left as a lemma of its own, and make a constant a variable (an accumulator).
+5. **The speed of a first check.** On our whole book (55,457 defs), one thread: a read takes 24.4 s of processor time and the check 78.9 s. The reader of names landed (`5c9dc23`, 22% less for the reading). An agent with no context and one that went on with ours looked at the rest on 2026-12-26. Nothing below is proven. The commits are prototypes and must not be merged.
+
+   | | Today | Each term sent once, and calls of at most 16 arguments (`8697787`) | The same algorithm in C |
+   |---|---|---|---|
+   | Read | 24.4 s | 6.4 s | 1.75 s |
+   | Check | 78.9 s | 70.3 s | 2.8 s |
+
+   All three find all defs. The C version takes 21 steps fewer of 68.7 M, and nobody has explained that yet. So no trick in the check gives 100 times: one step costs too much in our compiled code. On a small book it makes 73 calls and 2.4 KB of new cells, and builds a state of about 20 fields again and again.
+
+   - [ ] **Send each name and term once.** The book falls from 151.5 M items to 14.4 M. The laws speak of the bytes that `write` gives, and the owner wants no change of a law. So prove that the short form unpacks to exactly those bytes, and that a wrong item number is refused.
+   - [ ] **Keep the store of a book that was read.** To load it takes 0.55 s, for a file of 915 MB. It must be tied to the hashes of the module and of the book, and it adds to what is trusted.
+   - [ ] **A cheaper step from the backend:** results in registers, and more than 16 arguments with no closures. At most 27 times for the check. Other programs may gain too. It is the largest work here, in proven code.
+   - [ ] **The table of terms as two flat halves** (`2f2e6ad`): the check takes 13% less and the read 5% less. No law changes. The proofs are open: `Rows.get`, `set` and `new`, then the 9 files that name `Array<S.Row>`.
+   - [ ] **The heaviest proofs:** three defs in `src/Compiler/proofs/big` take about 10 s of the check, and 100 defs 36% of it. Simpler proofs would probably help the kernel too.
+   - **100 times is for edits:** check only what a change touched (item 1).
+   - **Tried, with no gain:** one flat array for the state (1.5 times slower), arrays with no log (1.8 times slower), heavy defs first with 4 threads, small loops for the letters of a name, a memory of types over all defs (10% of the steps), threads that skip bodies (2 to 3 s once each term is sent once), one compiled module for all threads.
+6. **A first comparison that unfolds nothing** (`855b5ed`, a design). It takes away the second limit above, and changes proven code.
+7. **From the file to the book,** with Bend's own parser: 0.35 s for a small file, 17.7 s for `src/solver.bend` (7,837 defs), of which 13 s write the terms. Our own parser replaces this step.
+8. **Proven laws as rewrites,** only where the user says so: `2e35f00`, `3a63ec7`, `081489e`, `686f2ad`, `a699cd5`, `c04ae03`, `8933cf2`, and the prototype `473ecb4`.
+9. **A certain no** (planned with the owner, 2026-12-26; no code yet). The contract has it: `None` is true only when the question is `Refuted`, so no answer can exist. Our solver never says it. It refuses with `Unknown` and a hint that gives the reason. A yes is safe without this. The gain is for agents: after a `None` they change the code or the law, and do not search for a proof that cannot exist.
+   - **The contract does not change.** `Law.Meets` already asks that each `None` is true. How often the solver must say it is a law of our own, one for each kind of mistake that we choose: for that kind it always says `None`, never `Unknown`.
+   - **It cannot cover everything:** types may run almost any computation, so `Unknown` stays.
+   - [ ] First, a value used twice, or a recursion that does not get smaller. `Book.Live` is a computed test, so the proof is that our live check gives the same result. State the law first.
+   - [ ] Then, two finished values that differ, such as a proof of `True == False`. Both Bend's Lean file and our own theory (`src/Theory/proofs/meta_diamond.bend`) have the proof that this rests on: reduction is confluent.
+   - [ ] Later, the deeper type errors. The proof must show that no derivation exists.
+   - Never a `None`: out of steps, and a type that is not written.
+   - Measure how many of the refusals in real edits each kind covers, before its proof.
+
+**What the proof found so far,** each one closed in the code:
+
+- A closed term of the empty enum was found, in a book of 8 defs that the kernel refuses. A run of successors was checked once for all, also where the type of the last part of the pair names the field, and so differs at each successor.
+- With 262,144 variables in scope, the count of uses wrote over the count of the first variable, so a linear value could be used twice.
+- A question before the whole book was there, and then the rest of the book, let a check write over the rows of the book.
+- After 2^31 checks in one session, old entries of the tables would count as new.
+
+**Our whole book, with these fixes** (2026-12-25): the solver finds 38,631 of 38,632 defs. The other one, `layout.few`, runs out of steps and gets `?`. One thread took 43 s to read the book and 94 s to check it, with 12 other programs on the 4 cores, so the time says little; it is to be measured again on a machine at rest, against the kernel.
+
+**Why that one def was missed** (2026-12-25): the core gives a def no more steps than its store has free rows, and `layout.few` counts to 54,000 to make a word from a number, 21 steps for each unit. Its statement now uses a comparison, and the core finds it on a small book; the run on the whole book is still to do. The general weakness, a `?` for a proof that makes a `U32` from a `Nat` above about 84,000, is solved with a rule in the core that takes the number in one step. It is proven, the kernel accepts the core with it, and it lands with the next `src/main.wasm`. Later, only when a real book stops with free rows: count the steps and the rows apart, for about twice the work in the same memory; it needs a new field in `World` and changes in about 20 proof files.
+
+**`Law.Book` takes a list of the answers** (the owner agreed, 2026-12-25). Its premise was a function that gives the answer for each index, and Bend lets a proof use a function once, so only for one index. The conclusion is the same, and so are `Law.Def` and the Lean statements.
+
+**What is left, in PR #21** (the owner, 2026-12-25: the solver abides by the Solver Contract and synthesizes):
+
+1. **The four operations of the contract around the core** (`src/Solver/Core/solver.bend`), with their laws. **The laws are stated first** (the owner), in `src/Solver/Core/solver_laws.bend`. The table in section 4 says which are proven. `Law.Meets` is the contract, with holes, and `Law.Edit` a change of a def or of a hole. The contract lets a solver say nothing, so there is more: `Law.Answers` (each question gets an answer; `unknown` when the fuel ends), `Law.Reads` (what a page gives is in rows that a caller reads), `Law.Checks` (when a question rests on no hole, what the core says of the part that it rests on comes out with enough fuel: a found, or each def that is refused, whatever else the book has; without this law a solver that looks at nothing met all others), `Law.Bodies` (a found comes with a body for each hole), `Law.Hints` (each `unknown` has a hint, and each hint is true: a partial result with the goals that are left, which are enough for the whole; a fix; or a cut, the bodies that are ruled out with all that agree on them), `Law.Once` (an answer costs the next session no fuel, and an unknown stays as useful as it was), `Law.Costs` (when the fuel ended, the page says how much more brings an answer or another hint), `Law.Adds` (fuel in two parts does what the same fuel does at once) and `Law.Keeps` (a found is kept after changes of defs that it does not rest on). The laws are to be proven for every proposer of bodies, so that the search can change with no new proof: the core checks each body that is proposed. No law yet: two copies of a session that are joined, which a server with several cores will want. The owner refused a law that "each answer is found in the end": it lets a swarm wait for 1000 minutes. No law says how fast, or how good a hint is; both are to be measured.
+2. **The search,** which plugs in as any proposer: goals, holes in many defs, and the cuts (points 4 and 5 of the design), with the tactics of `src/Solver/Terms/synth.bend` and those of the trial of the synth. In progress. What it rests on is proven: one check with open holes holds for all bodies of the holes (`src/Solver/Core/proofs/heads.bend`).
+3. **Programs, not only proofs** (the owner, 2026-12-25: they come in this PR). The user gives the type and the laws, and leaves a hole for the body: the solver looks for a body and the proofs of its laws together, since a type alone admits any program of that type. Today the search (`src/Solver/Core/propose.bend`) fills one hole at a time, and only proofs of laws: 36% of 486 hidden proofs of our own book with 30,000 steps, each accepted by the core. Next: partial results, several holes with cuts, programs.
+   - **The proofs are the limit, not the bodies** (2026-12-25, 130 programs of the engine's book with all 1,171 laws that name them, 30,000 steps for each law). With the body of our own book given, the search proved 237 of the laws (20%), and all laws of only 6 programs. It never tried 310 of the 934 open laws, since they do not end in an equation; with that fixed it proves 264 (22.5%). What our own proofs of the 934 use: a lemma that nothing else uses, 66% (17% with induction too); another law of the same program, 15%; library lemmas, 15% (4% with induction too); induction alone, 1%; none of these, 4%. So most of what is left needs new lemmas from a stuck goal. The rate for whole programs is not known yet.
+   - **Laws that say too little get a constant as their program.** On a small book of 11 names, 4 of the 6 bodies found are constants. Count these apart in each number, and let the search try them last.
+   - **A search for a program shows laws that say too little.** By reading, no law excludes that `Place.may` and `Home.hides` (Link) are always False: the engine then does more work in an edit, and gives no wrong module. For the owner: a law, or only a measurement?
+   - `Term.is_eq` of `src/Theory/swaps.bend` (with the rewrites) and `Term.same` of the engine are the same function; the engine imports the linker, so the linker cannot use the engine's.
+4. **The use in the backend** (above).
+5. **The program through which people and agents use the new solver.** Today only test programs do; `src/supersolver.bend` serves the old solver. The first page of a session gives only the word of the core and never searches, so the program must open each session with a page of 0 fuel.
+
+After PR #21:
+
+- **Many new defs in a large book: the slowest real edit** (wanted for PR #21 if the proof is small). 48 real commits through the solver: all 137,419 answers right. With at most 5 new, deleted or moved defs, an edit takes 0.22 of a new run at the median and 0.83 at worst. With 6 or more, 15 of 22 commits are slower than a new run, up to 83 s against 4.4 s (996 new defs). A new def costs about 235 ms in a book of 13.3 MB. From a read of the code, not from a profile: a new or removed name makes all names of the book again, and looks at each term for names with no def (`Names.change` and `Hints.change` of `src/Solver/Core/edit.bend`). The way out: an index for these two. Until then, open the new book when an edit has more than 5 such defs.
+- **The worst question for the whole book after an edit:** about 1.3 s on `compile.book`, as much as a first run; the median is 34 ms. It is the first question that needs small books for many defs (524 here); the same edit again takes 140 ms. In a trial, one shared set of what is read for each group of 64 defs gave 1,000 ms, and a few more defs to check again. It needs a proof that the set of a def is in the set of its group.
+- **Two agents that search at the same time from one saved state.** Only one session can go on with it.
+- **An edit drops the paid work of all agents,** also of those that did not read the changed def. What was found stays (`Law.Keeps`). Measured on the program for people and agents: a search that needs 2,235 units was still unknown after 24,200, with one edit after each slice. In work: an edit keeps the turns and the paid checks of each question that does not rest on the changed def, with a law (`Law.Counts`).
+- **Laws of the user as rewrites, what the first version leaves out.** It is in progress for PR #21 and swaps only in a checked compile. (1) A program with a swap has no fast edits: the server compiles both programs fresh. The Engine must keep its parts for two books, and Link must join two sets of pieces with moved numbers. (2) A program that asks for answers (a session) compiles as today; about 800 to 1,200 lines more, by a guess. (3) None of the 30 test programs has a law that makes it faster, so the gain is for new laws, or for laws that the solver finds. (4) The first try keeps its memory when it fails, up to 1 GB, so on a host that limits the total, the second try has less.
+- **All agents share one version of the book.** Two agents that try different changes at the same time disturb each other.
+
+**Edits: the step that a swarm needs most** (2026-12-25). On `compile.book` (3,206 defs) a new run reads the book in 1,153 ms, checks all defs in 753 ms, and the one def that changed in 1 ms. Two ways to pay only for the last part:
+
+- **Small books (chosen; its laws are proven, `Law.Small` and `Law.Stands`).** For a changed def, a new small core gets only that def and what its check needs. A 1 there holds in each book that has the same types and the same bodies that were read, whoever asked and whenever. A def that was checked with only the types of the others keeps its 1 when their bodies change. The core does not change. Measured with a script on 200 random edits, each with all that rests on the changed def: 2.7 ms at the median, 24 ms at 90%, 1,035 ms at worst, against 915, 1,185 and 1,490 ms for a new run; about 1 def is asked where 44 rest on the change; each letter that was compared was the same. To do: use it in the solver; the first check of each def in this form costs 6 to 13 s for the whole book, once, and must cost less; and the worst edits. A def is never skipped because the core's list of read bodies (command `R`) does not name the changed one: `Nat.mul` rests on `Nat.add` for its fast rule, and `R` does not say so. In work: the proof that a `1` rests only on the read bodies, with that addition (about 1,300 to 1,600 lines, no change of the core). Then the solver may skip by that list. The first real edit, a commit of this repository with 4 changed bodies and 92 new defs, took 74 ms against 2,713 ms for a new run.
+- **A core that stays,** and gets the new versions of defs under fresh names. A prototype: a random edit, with all that rests on it, takes 20 ms at the median against 915 ms; the def alone 1.3 against 38 ms; the 55 most used defs 546 against 986 ms. Each letter that was compared was the same. It needs a change of the core and about 1,100 to 1,800 lines of proof (an estimate). `Core.text` needs more than to drop the test of `whole`: `Rule.put` leaves an old fast rule, so after a new `Nat.add`, `Nat.mul` would keep the rule that needs the old one, and a wrong 1 is possible; `St.frozen` starts the stamps at 2 again, so old entries of the memo tables would count as new; and the stack is gone after the first question.
+
+**The core in Bend, in numbers** (2026-12-25, `src/Solver/Core/`, from before the four fixes above). It reads the text of `bend -o` and finds all 36,069 defs of our own book. On 22,630 damaged defs of four books, the kernel, the trial and this core gave the same verdict each time. The lists of what each check read have as many entries as those of the trial, on the four small books.
+
+Times with the reading of the text, one thread but where it says 4 cores, in a cloud container whose speed varies by up to a half:
+
+| Book: the defs of | Defs | Kernel | The trial | The core in Bend |
+| --- | --- | --- | --- | --- |
+| `Compiler/Names`, and what they use | 117 | 1.1 s | 0.07 s | 0.3 s |
+| `Compiler/Emit`, and what they use | 323 | 1.2 s | 0.12 s | 0.4 s |
+| `Compiler/Runtime/proofs/arr_get`, and what they use | 712 | 1.3 s | 0.3 s | 0.8 s |
+| `Incremental`, and what they use | 7,462 | 11.3 s | 2.5 s | 6 to 9 s |
+| Our own book, 4 cores | 36,069 | 48 and 55 s | not measured | 41 s |
+| Our own book, 1 core | 36,069 | not measured | 16 s | 103 s |
+
+- **Of the 41 s, 18 s is one core that reads the text,** and about 2 s copies its store to the others. From a snapshot of the store that was read, the check takes 20 to 23 s on 4 cores.
+- **It takes 4 to 5 times the time of the trial, for about as many steps.** The factor is much the same for small and large defs, so no few defs cause it. Three changes of the core gave no gain that shows above the noise: fewer words to copy at each step, a read of a row without its size, and short names without the table of names. Node ran the module no faster than Bun. So the cost is probably in the code that our compiler makes, which is not proven; points 2 and 3 of "What is left of item 1" are about that code. One part is known since: the loops over arrays, see "Being fixed now" above.
+- **Not explained:** in one run on 4 cores, one worker took 89 s and the others 20 s, with right verdicts. 15 later runs did not show it.
+
+**What the check needs, learned from the old solver.** It gave no answer, or ran out of memory, on books that the new core finds whole:
+
+- **Lazy first.** It reduced each argument before a call, so a type with the number 1073741824 in it counted to that number.
+- **Write out only what a type uses.** A match in the middle of a body wrote the values of all variables in scope into the type, again at each such match.
+- **Compare as the two sides stand, with no small limit, before any def unfolds.** The kernel does the same.
 
 **How to measure a change of the compiler:**
 
@@ -118,11 +367,9 @@ Loops over plain numbers have little left: `mandelbrot` takes 553 ms and the unt
 - **The phases after the open are too short** for this method: `trial.bend` needs an input for more edits, and you may change it for that.
 - **Full proof, about 10 minutes and 8 GB:** `FRESH=1 bun src/selfhost.ts WORK`. It also builds `src/main.wasm`.
 
-**Why items 5 to 10 are in this order:** 5 needs the solver and the front end; 6 needs 5; 7 needs 6; 8 needs the proofs of 2 and 4. Items 9 and 10 come last because the goal at the top of this file needs all the others first.
+**Why items 5 to 10 are in this order:** 5 needs the solver and the front end; 6 needs 5; 7 needs 6; 8 needs 2. Items 9 and 10 come last because the goal at the top of this file needs all the others first.
 
 **Why the solver is proven before the front end** (the owner, 2026-12-24): it does not wait for a parser, since `bend -o` already writes the text that it checks, and our own book is its first user. When its `found` is proven, a change of our source no longer needs the verdict each time. README 1.5 names the verdict, and only the owner changes that.
-
-**The proofs that wait** are those of item 4 (`Law.Keeps`, `Law.Reads`, `Law.Settle`): they speak of the exact shape of the incremental code, which the front end can still change.
 
 ### 1.1 The shared store: layout first
 
@@ -149,12 +396,12 @@ server takes one command at a time. The rest of the solver and the server rest o
 **What holds for any layout:**
 
 - **A book is what the files say now.** It is a table from names to defs. Agents own no book.
-- **Many books share equal defs.** Two entry files, two worktrees, or a candidate that the solver tries, are different books. An equal def that rests on equal defs is parsed, checked and optimized once. The folder that a file lies in must not make two equal defs different (`Law.Reads` up to a renaming, section 4).
+- **Many books share equal defs.** Two entry files, two worktrees, or a candidate that the solver tries, are different books. An equal def that rests on equal defs is parsed, checked and optimized once. The folder that a file lies in must not make two equal defs different (the law "up to one renaming", section 4).
 - **Each kept answer names what it read.** One record gives what to ask again, and why.
 - **The laws to state:** `Law.Keeps` and `Law.Reads` (section 4). Not "the answer of a fresh server": that is too strong, since a server that has learned may answer `found` where a fresh one says `unknown`.
 - **Fixed by the frozen statements:** the server's command type `Cmd`. New commands need a second type, and new laws are added beside the old ones.
 
-**The design, accepted by the owner on 2026-12-23.** The store is being written (`src/Solver/Store/`); the solver does not use it yet.
+**The design, accepted by the owner on 2026-12-23.** Two stores exist. `src/Solver/Store/` follows this design for many books; only its trial uses it (`bench/`). The new core has its own, `src/Solver/Core/store.bend`: flat rows, for one book, and proven. One shared store for all parts does not exist yet.
 
 1. **Each different term is stored once,** as four 32-bit numbers: a head (kind, quantity, and one more than its greatest loose variable, 0 when closed) and three parts. Two terms are equal when their numbers are. A finder from content to number compares the four numbers on a match.
 2. **Each name is one number,** for defs and labels, in all parts. A term names a def by its name's number, not by its place, so that books can share it.
@@ -169,10 +416,7 @@ server takes one command at a time. The rest of the solver and the server rest o
 
 ### 1.2 Flat memory in the backend
 
-Arrays of plain numbers, and of rows of them, are flat. The layout of 1.1 cannot be fast without
-the rest:
-
-- **Lists of bytes in cells of seven bytes and a link:** a compile takes 23% less time and half the memory, in a prototype. Its notes are in "Todos".
+Arrays of plain numbers, and of rows of them, are flat. Texts are not yet: point 3 of "What is left of item 1".
 
 ### 1.3 The server and its root
 
@@ -188,8 +432,16 @@ the rest:
 
 - **It has two jobs.** Parse: text to a tree. Elaborate: that tree to the kernel's form, with datatypes as pairs and tags, matches as the kernel's matches, and a copy of each template.
 - **It needs a checker inside it.** To elaborate, it must know the type of each node. `bend -o` takes them from Bend's JS check. Ours takes them from the solver, so that one check serves both. This is why the solver comes first.
-- **Not tried yet:** Bend's types and the kernel's types have different forms. Test a few hard cases at the start of item 2, since a bad result changes the solver's shape.
+- **Not tried yet:** Bend's types and the kernel's types have different forms. Test a few hard cases before item 3 starts, since a bad result changes the solver's shape.
 - **Today's Bend2 syntax first.** The syntax of section 5 comes after. A tree with no syntax in it, between the two jobs, keeps the second job as it is.
+- **Two syntaxes over one tree** (planned with the owner, 2026-12-25; the parser is the likely next work after PR #21):
+  - **The shape:** each syntax has a parser and a printer of its own. All give one shared tree with no syntax in it, and names, imports, types and the book come from that tree, once. The file extension picks the parser. A file may import a file of the other syntax.
+  - **The rule:** a syntax changes only how something is written, never what can be said. So each feature of the language gets a form in both.
+  - **The laws to state first** (not agreed yet): what a printer writes, its parser reads back as the same tree; so a file that is converted gives the same book.
+  - **The tree keeps comments and layout,** or a conversion loses them.
+  - **The order:** design the tree and its laws for several syntaxes, then build one: today's Bend2, since all our source can test it against `bend -o`. The second one comes later and changes nothing after the tree.
+  - **The cost:** two parsers, two printers and their proofs, and two sets of messages, format rules and docs. One syntax for each project keeps a swarm from mixing them.
+  - [ ] Decide what the second syntax is: section 5, or the one with braces at its end.
 - **It keeps the place of each def and term in the source**, for traces and messages.
 - **It writes a comparison for a literal pattern.** A match on `32n` costs the square of the literal today. `bend -o` does not do this, and need not: the two books must only mean the same.
 - **"Means the same", as far as we can** (the owner, 2026-12-23). `bend -o` is not trusted, so an equal text is a test and not the goal:
@@ -202,35 +454,37 @@ the rest:
 
 By the gain that was measured, each on small programs:
 
-1. **A filter, a map and a fold in a row as one loop:** 16 times. No design yet.
+1. **A filter, a map and a fold in a row as one loop:** 16 times. No design yet. Then SIMD on the loop, over numbers that lie packed in an array: a `U32` sum fits four to a WASM instruction. A sum of 32-bit numbers into 64 bits fits four too, when the low and the high halves are summed apart and a bound on the count says that no lane overflows. `lfglabs-dev/lean-native` (MIT) does both on this same shape, in a prototype. The bound is a fact that the solver can give.
 2. **Loops with known arguments:** 1.8 to 9.6 times. A prototype exists.
 3. **Threads, SIMD and the GPU.** Not measured.
 
-Before the first of them: `kmeans`, which is 59 times slower than C, and the cliffs that `src/Compiler/bench/cliffs.ts` shows.
+Before the first of them: points 1, 2 and 4 of "What is left of item 1".
 
 ### 1.6 The end-to-end law
 
-> If the compiled solver replies `found` for the def `k` of the book `ds`, then some part of `ds`
-> that holds `k` is `WellTyped` and `Live` in the kernel.
+Two laws, approved by the owner on 2026-12-24. The exact text is in `src/Solver/Laws.lean`. They are proven for a proposed form of the bytes ("The PR that finishes it"), and not frozen yet.
+
+> **A def** (`found_def_statement`). If the compiled solver replies `found` for some names of a book, with bodies for its holes, then for each of these names some part of the filled book that holds it is `WellTyped` and `Live` in the kernel.
+
+> **The whole book** (`found_book_statement`). If it replies `found` for the whole book, then the filled book has no name twice, and is `WellTyped` and `Live`.
+
+With no holes, the filled book is the book itself. "No name twice" is there because the kernel's check asks for it, and `WellTyped` and `Live` do not say it.
+
+**The same two laws in Bend, for the new core** (`src/Solver/Core/laws.bend`: `Law.Def` and `Law.Book`, proven in `proofs/laws.bend`). The core gets the book as the bytes that the compiler reads, so what is checked is what is compiled. After any commands, each def that it answers `1` for is typed in the book, live, and the first of its name; and when each def has a `1`, from any number of sessions, so is the whole book. The statements do not change to make a proof easier.
+
+**The bytes of a question and of an answer are still open** (`Protocol` in the file; `src/Solver/Protocol.lean` proposes them). The owner sees them before the laws are frozen: two different questions must never have the same bytes, and neither must two answers.
 
 **An implication, and not an equality** (2026-12-24). `WellTyped` and `Live` are what the kernel's own soundness theorem gives when `Book.check` accepts a book, so the solver promises the same as the verdict. The kernel also refuses when its fuel ends, and there a better solver may answer `found`. That the solver answers `found` for each def that the verdict accepts is a test on our own book, and no law.
 
-**To replace the verdict, the law must also speak of a whole book.** The text above speaks of one def and the part that holds it. Still to write, for the owner to approve.
+**For the day when the solver takes the kernel's place:** our Lean theorems start from `Book.check B = .ok ()`, but use it nearly only through `book_check`, for `WellTyped` and `Live`. So state them from these two, beside the frozen ones, which then follow. `adequate` of `bendtt.lean`, used once (`src/Joining/Proved.lean`), needs a version of our own. Give the solver the whole book, and not the one of `prune`, which drops the laws that `main` never reaches.
 
-- **The bridge is proven:** `read_write` (`src/Book/Read.lean`) says that the Bend reader gives back exactly the book that the Lean writer wrote. Give the solver the whole book, and not the one of `prune`, which drops the laws that `main` never reaches.
-- **From a part to the whole:** one lemma, that a def that is well typed and live in a part of a book is so in the whole book. `Eval.sub` and `Value.sub` (`src/Book/Prune.lean`) say the same of evaluation. `Live` also depends on the place of a def, and only the order of the defs stays the same.
-- **Our Lean theorems start from `Book.check B = .ok ()`,** but use it nearly only through `book_check`, for `WellTyped` and `Live`. So state them from these two, beside the frozen ones, which then follow. `adequate` of `bendtt.lean`, used once (`src/Joining/Proved.lean`), needs a version of our own.
-
-Order of the proofs: the Bend copy of the theory is the kernel's; the lemmas on typing; the typing
-rules on values; a check reads only what it logs; then the tables give `Tied`; `Prove.Sound`;
-`Law.Meets`; `Law.Keeps`; `Law.Reads`; `Law.Settle`; then the Lean law. Until then each answer of
-the solver is a hint. The law speaks of a question with the tag `obey`. A `none` needs the second law (`counter_has_no_proof`), which is in doubt.
+The law speaks of a question with the tag `obey`. A `none` needs the second law (`counter_has_no_proof`), which is in doubt.
 
 ### 1.7 The solver: its shape, and how to judge it
 
-Agreed on 2026-12-23. None of it is built or measured.
+Agreed on 2026-12-23. The new core has a part of it: each term is stored once, so equal terms have equal numbers, and a check with open holes counts for each way to fill them. The rest is not built.
 
-**Never do the same work twice.** The typing rules are about 5% of a check in the last profile; most of the rest is lookups, the collector, names and loading. So:
+**Never do the same work twice.** The typing rules are about 5% of a check in the last profile of the old solver; most of the rest is lookups, the collector, names and loading. So:
 
 1. **One check for each shape.** An answer counts for each def and book where all that it read is the same up to one renaming of names and labels. What it did not read does not matter. The labels `Q0`, `Q1` and `Q2` keep their names, and the order of defs is a read. By reading, the rules of the kernel only ask if two names are equal; this is not proven.
 2. **One check for each different term,** not for each def. The hard point: a term with loose variables also depends on their types.
@@ -272,20 +526,15 @@ No order here, except where a line says so. An item enters the queue when the ow
 
 ### Solver
 
-- [ ] **The final table of times**, from the reference build on a quiet machine.
-- [ ] **Keep a book in fewer passes:** `keys`, `tt` and `all` in one pass of `Tables.go`; labels and names in one pass over a def's terms. `meets.bend` changes with it.
-- [ ] **Flat arrays for the tables**, with the backend: possible now for tables of plain numbers.
+- [ ] **The final table of times** of the new core against the kernel, on a quiet machine.
 - [ ] **Defs of one shape:** do not check a near copy again. It needs a sound key: one renaming of all that the two defs rest on.
-- [ ] **The checker refuses a let whose variable shows in a type**, where the theory types it.
+- [ ] **The old solver refuses a let whose variable shows in a type**, where the theory types it. Look if the new core does.
 - [ ] **A failed check keeps its reads**, so that it is a user of each def that it unfolded.
-- [ ] **Decide what the trace shows** for a law that ran compiled.
-- [ ] **State the law of the host's bytes** for compiled answers (README 1.6).
-- [ ] **A hole as an open def**, with the body as the witness of `found`.
+- [ ] **Compiled answers in the check,** which only the old solver has: decide what the trace shows for a law that ran compiled, and state the law of the host's bytes (README 1.6).
 - [ ] **A proven replay of a counterexample**, so that a `none` is a fact.
 - [ ] **Search:** a memo of goals; rounds until nothing changes or the work ends; tests that cut a candidate; rewrites under a binder; a goal made more general when an induction is stuck; the suggestion to put `+` on an argument.
 - [ ] **Learn from a session:** general code by anti-unification and erasure.
-- [ ] **Conversion:** compare the arguments of two calls of one def before the unfold; remember the pairs already compared.
-- [ ] **A checker that reasons about floats.**
+- [ ] **A checker that reasons about floats.** No new rules and no axioms: write the operations of `F32` in Bend, on its 32 bits, as IEEE 754 defines them. Then the kernel and the solver can prove facts of them, and today they cannot, since `bend -o` gives each one the body 0. The compiler puts the machine's instruction in their place, with a proof that both give the same bits (WASM may choose the bits of a NaN). Then the solver gets ranges and rounding errors, each answer still by the kernel's rules. After the proof of the solver.
 - [ ] **The Lean verdict as an option**, shown beside the solver's answer with the reason when they differ.
 - [ ] **Each solver checks the next one.** The check must also see that the next solver proves the same frozen law. It needs a step in `README.md`, which only the owner writes.
 - [ ] **Delete `tools/solver-dev/`** when its content has a proper place.
@@ -312,7 +561,7 @@ What a survey of Bend's own repository found for the checker (the numbers are th
 
 ### Backend: the speed of compiled programs
 
-Each `handover/` note that a task names is on the branch `backend-handover`.
+Each `handover/` note that a task names is on the branch `backend-handover`. That branch was not on the remote on 2026-12-25: ask the owner for it.
 
 The owner's words:
 
@@ -339,13 +588,12 @@ The measure is C of both kinds, by the owner's word: the C that the untrusted co
 | `kmeans` | `rbatch(6n, 0, 15n)` | 29,240 | 3,432 | 493 | 180 |
 | `editdist` | `batch(8n, 0)` | 803 | 2,602 | 53 | 18 |
 
-Against the untrusted C on one thread, the module is 1.4 times faster on `tree-radix`. It is 1.2 to 2.1 times slower on `mandelbrot`, `symreg`, `queens`, `tree-bitonic` and `lexer`, 5 times slower on `merkle`, 13 on `gameoflife`, 15 on `editdist` and 59 on `kmeans`. On 4 threads the untrusted C is 1.8 to 5.6 times faster than on one. The 5.6 is `gameoflife`, and 4 cores cannot give it: the times have that much noise. Against the untrusted JS, the module is faster on 7 benchmarks and slower on `merkle`, `gameoflife` and `kmeans`. Each benchmark also has a C program that a person wrote (`main.c`); none was measured. Seven benchmarks were not tried, to keep the measurement short: `nbody` and `raytrace`, which use `F32`; `bfs`, `hashmap`, `histogram` and `terrain`, which use arrays, as `editdist` does; and `tree-matmul`.
+Against the untrusted C on one thread, the module is 1.4 times faster on `tree-radix`. It is 1.2 to 2.1 times slower on `mandelbrot`, `symreg`, `queens`, `tree-bitonic` and `lexer`, 5 times slower on `merkle`, 13 on `gameoflife`, 15 on `editdist` and 59 on `kmeans`. On 4 threads the untrusted C is 1.8 to 5.6 times faster than on one. The 5.6 is `gameoflife`, and 4 cores cannot give it: the times have that much noise. Against the untrusted JS, the module is faster on 7 benchmarks and slower on `merkle`, `gameoflife` and `kmeans`. Each benchmark also has a C program that a person wrote (`main.c`); none was measured. Seven benchmarks were not tried against the C and the JS: `nbody` and `raytrace`, which use `F32`; `bfs`, `hashmap`, `histogram` and `terrain`, which use arrays, as `editdist` does; and `tree-matmul`. PR #22 has the times of 13 programs against `main`: 1.8 times faster in the geometric mean.
 
 On the programs of `src/Compiler/bench/progs/`, which work on bytes and were measured at the same time, the module is ahead of the untrusted C, on its 4 threads, on 6 of 8: 86 times on `word`, 11 on `sort`, 10 on `text`, 6.8 on `tree`, 1.7 on `deep` and 1.3 on `inc`. `rev` is equal, and on `count` the C is 2.7 times faster. The untrusted compiler does not keep a `Word(8n)` in a machine word, and the backend does.
 
 How it was measured: each benchmark got a `main` of README 1.3 that does not read its input and gives the 4 bytes of the checksum, and the module and the JS were timed as `src/Compiler/bench/bench.ts` times them. For the C, an IO `main` took the time of the call with `IO.now`, in the binary of `bend -o`, run with `+RTS --threads 1 -RTS`, and without, which gives 4 threads. The module's time has the making of its instance in it; the C's time is the call alone, in whole ms. The scripts are not in the tree and not in `handover/`: write them again from this paragraph.
 
-- [ ] **Profile `kmeans`,** and then `gameoflife`, in the module. Why `kmeans` is so far behind is not known. Single `U32` operations are not the cause: 2,000,000 rounds of a loop with one add, mul, xor, shift, div or mod take 5 to 9 ms in the module.
 - [ ] **Measure the C that a person wrote:** the `main.c` of each benchmark, at the sizes of the table.
 - [ ] **Calls on the machine's stack: not now.** Measured on 2026-12-25 in a form that keeps the frames in memory for the collector, and uses the machine's stack only to come back from a call. The compiler: 3% slower in bun, 1% faster in node. `queens`: 24% and 7% slower. `fib`: 19% slower in bun, 28% faster in node. Modules 16% larger. The full version, with no frames in memory, was only written by hand (2.4 to 2.6 times on recursion in V8, 1.4 to 1.6 in JavaScriptCore). It needs a collector that finds pointers without those frames.
 - [ ] **Loops with known arguments,** then the decision on a tiered JIT. Prototype, against the tree of PR #12: an interpreter 9.6 times, an expression tree 6.9, an automaton 2.9, a table 2.8, names 1.8. A program that gains takes up to 3 times as long to compile. Ten proof files pass; the others are open. (`handover/known.md`)
@@ -380,7 +628,7 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 ### Backend: other tasks with a decision or a design
 
 - [ ] **Scale: the memory of a session after an edit that makes nearly all sides again.** A session of 11,690 defs holds 673 MiB after its first compile, and 1,009 MiB after two such edits. A WASM memory never gets smaller, and it ends at 4 GiB: by a straight line that is about 70,000 small defs after a first compile, and about 47,000 after such edits. The second collector patch (`b42a1d4`: the old space may grow by half before its next large collection) gives 152 MiB of the rise. It saves about 7% of the time of each of those edits, which is 0.6 s of the 15.3 s that the 200 edits take, and nothing that shows elsewhere (one run each). The other 184 MiB come without it; where they come from is not known. Take the rule out or put a limit on it, and find the rest. A saved session has 558 MiB with the rule and 481 without. The owner kept the patch in PR #12 and put this task next; the queue is newer.
-- [ ] **Lists of bytes.** In progress: one word holds 1 to 3 bytes, and the end of the list or the address of the word with the rest. A byte takes 2.7 bytes of memory where it took 16. The prototype against the tree without it, in ms: `rev` 295 to 94, `sort` 332 to 196, `deep` 163 to 86, `inc` 158 to 82, `tree` 742 to 598; the compiler about 5% faster, which is about the noise, and its module 9% larger. Cells of 7 bytes and a link were the first design. An address and a count over shared blocks is ruled out by a counterexample: either the memory law becomes false, or a collection writes more than it reserved.
+- [ ] **Lists of bytes.** Paused, with a prototype and a part of its proofs: one word holds 1 to 3 bytes, and the end of the list or the address of the word with the rest. A byte takes 2.7 bytes of memory where it took 16. The prototype against the tree without it, in ms: `rev` 295 to 94, `sort` 332 to 196, `deep` 163 to 86, `inc` 158 to 82, `tree` 742 to 598; the compiler about 5% faster, which is about the noise, and its module 9% larger. Cells of 7 bytes and a link were the first design. An address and a count over shared blocks is ruled out by a counterexample: either the memory law becomes false, or a collection writes more than it reserved.
 - [ ] **The binary's book in the order of the names.** The owner said yes. Then `src/main.wasm` depends on the backend's code alone, and a change of proofs never changes it. That holds as long as `src/main.bend` imports `Compiler/impl.bend` first, because Bend numbers the copies of a def as it meets them. The fingerprint of `prune_gives` changes. (`handover/prune.md`)
 - [ ] **Scale: an edit of a def that nearly all others use** makes them all again: 7,688 sides and 5.4 to 8.7 s in a book of 11,690 defs, which is as long as its first compile. No law covers it, because the group is touched.
 - [ ] **Edits.** A median edit takes 2 to 11 ms, and 95 of 100 edits take at most 0.11 s. The optimizer on the one edited def is about half of a median edit, and names 13 to 15%. To measure edits: `bun src/Compiler/bench/edits.ts COMPILER.wasm`, where `COMPILER.wasm` is a binary of the backend (`src/main.wasm` when it is left out); compile each server with the backend of its own tree; give the sum of the edits beside the median; use more than 20 different defs. (`handover/edits.md`, `handover/engine.md`)
@@ -390,9 +638,8 @@ The aim: 10 to 100 times faster. Today a first compile takes about 0.5 to 0.6 s 
 - [ ] **When Std replaces Base, move what the backend knows of Base.** The backend finds 87 functions of Base by name, compares their bodies exactly, and gives machine instructions for them. It keeps numbers in a machine word when their constructors have the names of Base's number types. A def that does not match is compiled as ordinary code: right, but slow (one U32 division takes 267,492 instructions in place of 17), with no failure that shows it. So point the table at Std's functions, and prove again the lemmas of those whose body is different in Std. The text of Step 8a above asks for no names of the library in the backend; what was built uses the name only to find a def, and the exact body to accept it. (`handover/prims.md`)
 - [ ] **Facts on types for the backend.** The backend reads a def's term and drops its type, and its proven law `no_wrong_result` holds for each book that it compiles, also one that is not well typed: so the backend must not assume what only a typed and live book has. With the supersolver's facts it could.
   - **What a fact lets the backend and the optimizer do.** A value that is proven to have one owner is updated in place, and freed with no collector. Its quantity 1 does not show that; the kind of its type does (section 6, "The backend: facts and memory"). An argument of quantity 0 is erased: do not pass it or store it. A term of a type is always one of the type's constructors: drop the test for the other cases, and what only a stuck term needs. A value stays in a range: a narrower number (this needs a reasoner on intervals, which does not exist). For the optimizer, a proven fact is a rewrite that it may apply; a fact that is not proven stays a suggestion.
-  - **How, with no change to a proven statement.** Do not change today's compile so that it trusts the types of the book: that makes `no_wrong_result` false, and so needs a new hypothesis in a frozen statement. Add a second entry: compile a book with facts, which does what today's compile does when it gets no fact. Then add a law: when the facts are true of the book, no wrong result. The supersolver's Lean law (a proven def is well typed and live in the kernel's theory, section 4) gives that hypothesis from a `found`. The laws on incremental compiles (`incremental_equals_fresh`, `an_untouched_group_is_not_optimized_again`) need a matching added law for the new entry, since a type that changes in one def changes the facts of the defs that use it; this was not checked against all 26 frozen statements.
-  - **Begun:** the type of a fact and the statement of the law that each fact is true (`Law.Fact`, `src/Solver/laws2.bend`), the second entry of the compiler, its added law, and the first use of a fact.
-  - **Measured so far:** only the tests that never decide anything, with an upper limit of 19.7% of the cycles of a compile. Ownership is not measured; the collector took about 12% of a cold check of `proofs_3200` in one profile.
+  - **How, with no change to a proven statement.** "In the backend", under "The PR that finishes it".
+  - **Measured so far:** only the tests that never decide anything, with an upper limit of 19.7% of the cycles of a compile. A first use, which drops the test whose other branch is "no result", made the compiler's module 11.2% smaller and a compile 2 to 4% faster, inside the noise. Ownership is not measured; the collector took about 12% of a cold check of `proofs_3200` in one profile.
 - [ ] **Literal patterns.** A match on a literal such as `32n` becomes one test for each unit, and the cost grows with the square of the literal. A parser should write a comparison.
 - The parser and the solver must meet two things of the backend: the book's byte format (README 1.4) and the session's requests. The frozen statements pin both. So work on the parser and the solver need not wait for the backend's tasks, except for item 1 of the queue.
 
@@ -480,6 +727,7 @@ Ideas without a decision. Each needs a measurement, or a second one, before any 
 - **Order:** speed and scale first, then the proofs.
 - **A certain answer implies the kernel's theory** (`Book.WellTyped`, `Book.Live`), not its function `Book.check`. Accepted by the owner on 2026-12-23. Consistency was proven again in Lean from these two alone, in a scratch file.
 - **Three kinds of output.** A fact (`found`, `none`) is proven. A hint comes with `unknown`. A suggestion is a change that the caller takes or not; a change to a law needs the owner. Only facts go to the backend.
+- **The solver never changes the user's code** (the owner, 2026-12-25). It works like a linter: it shows a body, a fix or a hint, and a person or an agent decides. The client writes only to its own cache. A body that the search found is told as "not in your file". For laws as rewrites: the compiler uses `fast` in place of `slow` only where the user said so, and a law alone is no consent. How the user says it is open.
 - **`unknown` is always allowed** by the contract, and no law speaks of progress, with one exception planned for our own solver: ownership (section 4, with item 8). Measure the share of questions that get an answer.
 - **One solver** checks, refutes, fills and suggests, under one Solver Contract.
 - **Two claims:** Proven, and True (no counterexample). Each `none` on True comes with a counterexample that the page lists.
@@ -500,58 +748,30 @@ Ideas without a decision. Each needs a measurement, or a second one, before any 
 
 ### To prove
 
-None of these is proven whole. The files have the exact statements.
+The files have the exact statements. "In a clone" means proven there and not merged yet (2026-12-25).
 
-| Law | Where | It says |
-| --- | --- | --- |
-| **`found` is true** (not written) | Lean | Section 1.6. The one to freeze. |
-| `proven_is_well_typed` | `src/Solver/scripts/Laws.lean` | A proven def is well typed and live in Lean's theory. A step of the law above. |
-| `counter_has_no_proof` | same file | A counterexample means that no proof exists. **In doubt** for books larger than the kept one: prove it, or state it for the kept book. |
-| `Law.Meets` | `src/Solver/laws.bend` | Each verdict of the solver is true. |
-| `Law.Keeps` | `src/Solver/Store/spec.bend` | Opening or editing a book gives that book, and each book that was open before stays as it was. Stated, not proven. It replaces `Law.Edit`, which `laws.bend` still has. |
-| `Law.Reads` | `src/Solver/Store/spec.bend` | An answer is true in each book that agrees on what the answer read. Stated, not proven. To add, with the exact text for the owner to approve first: up to one renaming (1.7). |
-| **Our solver must answer on ownership** (not written; with item 8) | Bend2 | When a def is well typed, uses its array once, and has enough fuel for its size, the answer is `found`. A law of our solver alone: the Solver Contract does not change, and there `unknown` stays allowed. |
-| `Law.Settle`, `Law.Fact` | `src/Solver/laws2.bend` | Compiled answers; a fact is true. |
-| `Law.NoWrongResult`, `Law.NoFact` | `src/Compiler/Facts/spec.bend` | With true facts, no wrong result; with no fact, today's compile. |
+| Law | Where | It says | State |
+| --- | --- | --- | --- |
+| `found_def`, `found_book` | `src/Solver/Laws.lean` | `found` is true, for a def and for the whole book (1.6). The ones to freeze. | proven for the proposed bytes; not frozen |
+| `counter_has_no_proof` | same file | A counterexample means that no proof exists. **In doubt** for books larger than the kept one: prove it, or state it for the kept book. | open |
+| `Law.Meets` | `src/Solver/Core/solver_laws.bend` | The Solver Contract: each verdict of the solver is true. | **proven**, in the book of the verdict (`proven` of `proofs/solver_main.bend`, 2026-12-25) |
+| `Law.Answers`, `Law.Reads`, `Law.Bodies`, `Law.Once` | same file | "What is left, in PR #21" (section 1). | as `Law.Meets` |
+| `Law.Edit` | same file | A change of a def or of a hole gives the changed book. | as `Law.Meets` |
+| `Law.Hints` | same file | An `unknown` has a hint, and each hint is true. No law says how good a hint is, or that a goal can be proven; "gave up" says only that the core stopped at that def. | as `Law.Meets` |
+| `Law.Checks` | same file | With no hole: one unit of fuel for each def that the question rests on, and 2048 more, on each of three pages, brings the answer. | as `Law.Meets` |
+| `Law.Costs`, `Law.Adds` | same file | The page says the exact price of what comes next; fuel in two parts leaves the news that the same fuel leaves at once. Both got stronger words, since a useless solver met the old ones. | as `Law.Meets` |
+| `Law.Takes` | same file | A new session goes on with a search that another one paid in part. Not covered: a change of the book in between, other questions, a first page that is too small, two sessions at once. | as `Law.Meets` |
+| `Law.Keeps` | same file | A `found` is kept after changes of defs that it does not rest on, and that the question does not name. | as `Law.Meets` |
+| `Law.Keeps`, `Law.Reads` of the shared store | `src/Solver/Store/spec.bend` | Opening or editing a book gives that book, and each book that was open before stays as it was. An answer is true in each book that agrees on what the answer read. | stated; for item 5. To add, with the exact text for the owner to approve first: up to one renaming (1.7) |
+| **Our solver must answer on ownership** (not written; with item 8) | Bend2 | When a def is well typed, uses its array once, and has enough fuel for its size, the answer is `found`. A law of our solver alone: the Solver Contract does not change, and there `unknown` stays allowed. | not written |
 
 **Dropped by the owner on 2026-12-23;** `laws2.bend` still has them: `Law.Fill` (the contract's rule on witnesses, in `Law.Meets`, covers it), `Law.Closed` (only a lemma), and `Law.None` (it asks more than the Solver Contract).
 
-`Represents(c, i)`, the centre of `Law.Meets` and `Law.Edit` in today's code, has four halves:
-
-- `Sound`: what the compiled instance has as proven is proven in the book.
-- `Tracked`: after any edit, what it has as proven, and what the edit does not give to ask
-  again, is proven in the edited book.
-- `Tied`: the compiled instance holds the book. A name's index is the place of its first def,
-  or none; the count is the book's length; at a name's index it has that def: the name, a
-  type and a body whose meaning (`src/Solver/Terms/meaning.bend`) is the def's, each naming
-  only what the compiled instance holds, and a body that unfolds exactly when the def is not
-  opaque; two label numbers below the count have one name exactly when they are one number.
-- `Checked`: a set of defs, each with a kept log, not owing a comparison, with its reads
-  inside the set, and each the one def of its name, is a book in which each def is typed and
-  live. It rests on "a check reads only what it logs" ("The solver: state of the proofs").
-
-`Covers(s, at)`: the position is below the session's `next`, and its batch has a question at
-it. `Defs.put` of `laws.bend` is what an edit means for a book: the def in the place of the
-def of its name, or a new last def; one more def of a name that two defs have already.
+**The laws of the old solver** (`src/Solver/laws.bend`, and `Law.Settle` and `Law.Fact` of `laws2.bend`) are proven in part, and the work on them has stopped: the laws of the new core take their place. The heads of the files in `src/Solver/proofs/` and `src/Solver/Terms/proofs/` say what is proven.
 
 The domain is `src/Solver/spec.bend`. `Proven<ds, k>` asks for a set of defs that holds `k`
 and in which each def is good: so a def is proven only with each def that it rests on.
 `found` means that some world matches the question.
-
-`Laws.lean` is a script and not in the build: the guard of `src/Bootstrap.lean` refuses a
-library file that is not imported. It takes the book of the solver's version as a parameter.
-
-**Statements that do not exist yet:**
-
-- In Lean, the one to freeze: for the supersolver's compiled module in a session, a reply
-  "found" for the def `k` of the book `ds` means that the kernel's theory has a well typed
-  and live book that holds `k`. It joins the backend's law of sessions, `Law.Meets`, and the
-  first Lean law.
-- In Lean: the Bend copy of the theory IS the kernel's theory, in both directions, for `Par`,
-  `Pars`, `Conv`, `Fits`, `Typed`, `Def.Typed`, and the live check, on the data forms of the
-  reader and writer. `version_steps` in `src/Eval/EvalSteps.lean` is exactly this for
-  evaluation: copy its shape. The two solver laws are then corollaries.
-- The half of compiled answers that ties the host's bytes to the kernel's evaluation.
 
 ### Proven and frozen
 
@@ -712,7 +932,7 @@ PR #12 built the backend and deleted the compiler that was in `src/Compiler/` be
 Where PR #12 differs from the decisions below:
 
 - One optimizer for one def at a time, with one fuel and fixed limits. Not two tiers for each group of defs, and no generalization of states.
-- Loops are tail calls, not structured loops. Each call that is not a tail call makes a frame in the heap.
+- A function that calls itself last is a WASM loop; other loops are tail calls. Each call that is not a tail call makes a frame in the heap.
 - A copying collector, not reference counts. Cells never change; the elements of flat arrays do.
 - Names are lists of bytes in binary tries, by a 32-bit hash. No interned numbers, no SIMD, no wide tries.
 - Fuel 0 is no quick tier, and no tiers are swapped while a program runs.
@@ -729,7 +949,9 @@ Choices that someone may question:
 - **The session server never ends with a result.** Its answer to a halt is one last reply.
 - **The binary is built in two WASM engines, not in the Lean interpreter.** The interpreter is too slow for the new backend; two engines that give the same bytes stand in its place.
 
-### The solver: how an answer comes
+### The old solver: how an answer comes
+
+This part and the two after it speak of the solver in `src/Solver/impl.bend` and `src/Solver/Terms/`. It stays in the tree until the yardstick of 1.7 is met. The new one is in `src/Solver/Core/`.
 
 - **`found` for "the def is proven":** the def's own check passed, and so did the check of
   each def that a check of the proof read. `Prove.go` in `src/Solver/impl.bend` walks them,
@@ -743,7 +965,7 @@ Choices that someone may question:
   check runs again only for the def and for the direct users of what changed.
 - **A proof by computation** (`k : {a == b : T} = {==}` with closed sides) is not run by the
   interpreter: the def owes its comparison. The session sends what a command owes to the
-  host in one request, and settles from the answers ("The solver: compiled code in the check").
+  host in one request, and settles from the answers ("The old solver: compiled code in the check").
 - **A fill** looks for a body by the type: λ, split, `{==}`, rewrite with a rule matched to
   the goal (the def itself as the hypothesis of an induction, a variable, a law of the book
   above the def), pair, label, variable. Work is counted, and the caller can give it. A body
@@ -755,7 +977,7 @@ Choices that someone may question:
 The header of `src/supersolver.bend` lists the commands (B keep a book, C ask all, A ask a
 range, E edit, R trace, F and G fill, S fill every def).
 
-### The solver: compiled code in the check
+### The old solver: compiled code in the check
 
 Once for a kept book, a compute book is compiled with the backend: each def that the batch
 reaches, and a `main` that is a stack machine with a comparer for each type. A request builds
@@ -771,56 +993,25 @@ input that it gets, and gives the output back (`src/Solver/scripts/computehost.t
 `computeworker.ts`), in a worker with a time limit (`COMPUTE_MS`, 10 seconds by default).
 `COMPUTE=0` switches the path off. Each `Do` of the session program starts with `=` for a
 reply or `!` for a request to the host: a key, the size and bytes of a book (no bytes when
-the host has that key), and the input. No law covers `compute.bend` yet (`Law.Settle`).
+the host has that key), and the input. No proven law covers `compute.bend`.
 
-### The solver: state of the proofs
+### What the proofs taught
 
-All in Bend2, checked by `bun run bendcheck FILE`. "Generated" means that a script in
-`tools/solver-dev/scratchpad/<folder>/` wrote the case-per-constructor part; hand-written
-parts are sometimes only in the repository file, so read a generator before you run it over
-a file.
+The theory's metatheory is proven in Bend2 (`src/Theory/proofs/`, checked by `bun run bendcheck FILE`): the laws of shift and substitution, the diamond property, confluence, `Conv` as a transitive congruence, and typing under shift, substitution and a change of the context. The core's proofs rest on it.
 
-| Part | File | State |
-| --- | --- | --- |
-| The theory's metatheory: laws of shift and substitution; a step is stable under shift and substitution; the diamond property; confluence; `Conv` is transitive, a congruence, stable under substitution | `src/Theory/proofs/subst.bend`, `meta_subst.bend`, `meta_par.bend`, `meta_diamond.bend`, `meta_conv.bend`, `meta_bind.bend`, `meta_fits.bend` (generated: `metaproof`, `fitsproof`) | **proven** (`diamond`, `confluent`, `conv_trans`, `par_subst`, `conv_subst`). The book and some terms must be values, not erased. |
-| The laws of the table by index | `src/Solver/Terms/proofs/table.bend` | **proven** |
-| The meaning of a solver term; shift, substitution, instantiation agree with the kernel's side; `Tm.is_eq` is sound | `src/Solver/Terms/meaning.bend`, `proofs/subst.bend` | **proven** |
-| The fast live check gives what the meaning gives | `proofs/live.bend` (`live_back`; generated: `livegen`) | **proven**, under `Labels.Distinct` and `Tm.Agrees` |
-| The evaluator: a run reaches its result by steps of the theory | `src/Solver/Terms/values.bend`, `proofs/machine.bend` (`run_pars`, `force_pars`; generated: `machineproof`) | **proven**, under `Table.Agrees` and `Names.Apart`. Nothing for a run that stops for fuel. |
-| A run keeps values well scoped | `proofs/scoped.bend` (generated: `convproof2`) | **proven** |
-| Conversion: yes means convertible in the theory | `proofs/conv.bend`, `sound.bend`, `bind.bend` (`same_sound_all`, `alike_sound_all`; generated: `convproof`, `convproof2`, `fitsproof`) | **proven**, for well scoped values |
-| Fitting: yes means fits in the theory | `proofs/fits.bend` (`fits_sound`, `suits_sound`) | **proven** |
-| A check reads only what it logs | `proofs/reads.bend`, `reads_conv.bend` (generated: `readsproof`) | **proven for the evaluator and the comparisons**: `run_same`, `force_same`, `conv_same`, `qge_same`, `fits_all_same`, `same_same`, `fits_same` (two tables that agree on the log of the run that happened give the same result and log: `Log.Agrees`), and each `…_grows` (the result's log is the start log with reads in front). `Val.peel`, `Val.alike`, `Val.suits` take no table. **Open: `check_same`, `check_grows`** for the checker; the statement is in the comment that ends `reads.bend`; about 250 cases, the design is done and its generator was not saved. By reading, each table read of `check.bend` is logged. Limit: a refusal carries no log, so this law does not cover one; the session covers refusals by the names of the type and body (`Compiled.failed`), which nobody checked. |
-| The typing rules on values are sound | `src/Solver/Terms/scopes.bend`, `proofs/check.bend`, `ident.bend`, `labels.bend` (generated: `checkproof`, `checkproof2`) | statements `Check.Sound`, `Infer.Sound` written; about 60 case lemmas proven. The file's "Open" section is the list of what is left. |
-| The theory's lemmas on typing: `Typed` under shift, the substitution lemma, context conversion, `Fits` under shift and substitution | `src/Theory/proofs/typed_data.bend`, `typed_shift.bend`, `typed_subst.bend`, `typed_open.bend` | **proven** (`typed_shift`, `typed_subst`, `typed_inst`, `typed_ctx_pars`, `split_inst`, `def_typed`). They speak of `TypedD`, a `Data` copy of `Typed`; `TypedD.th` goes to `Typed`, and there is no way back. So a proof builds a `TypedD` and maps it once, at the end. |
-| The tables of `Compiled.of` give `Tied` | none | not started: the laws of the trie of names (`src/Compiler/Names/impl.bend`), and that `Tm.of` gives a term whose meaning is the term that it got |
-| A proof of a def keeps what the compiled instance represents (`Prove.Sound` of `meets.bend`) | none | not started; it joins the rows above with the walk of `Prove.go` |
-| `Law.Meets` | `src/Solver/proofs/meets.bend` | the compile, start and end laws and one tag of a question are proven, from named hypotheses (`Compiled.Tied`, `Compiled.Checked`, `Represents.Named`, `Prove.Sound`); the page law is open |
-| `Law.Settle`, the laws of `src/Compiler/Facts/spec.bend` | none | not started |
-| Everything in Lean (section 4) | none | not started |
-
-What the proofs taught, and what the next proofs must respect:
+What the next proofs must respect:
 
 - **A function is used once in Bend2.** A hypothesis that a proof uses many times is a
   template parameter (`~h`) or comes as `Many(n, P)` (as many copies as the fuel). A
   derivation that must be used twice needs a `Data` copy of its relation (`Step` for `Par`
   in `meta_par.bend`, `Run` for `Pars` in `meta_fits.bend`). `TypedD` in
-  `typed_data.bend` is the one for `Typed`.
-- **Conversion is sound only for well scoped values** (`V.Val.Scoped`).
-- **Hypotheses that do not yet connect to `Tied`:** `Names.Apart` (of `run_pars`) is false of
-  each real compiled instance as stated, since a label number from the count on reads as the
-  newest label's name: it must speak only of numbers below the count. `Table.Agrees` must
-  speak only of what a state names, or the table must hold only closed first defs.
-  `live_back` connects by an induction that is not written.
+  `typed_data.bend` is the one for `Typed`; there is no way back from `Typed`, so a proof
+  builds a `TypedD` and maps it once, at the end.
+- **Conversion is sound only for well scoped values.**
 - **For a let:** let a scope with a let mean a context plus a substitution of the let's
   value; then `Typed.lett` needs only `typed_shift` and `typed_let`.
-- **The checker's proof still needs:** two equations of substitution for the type of a
-  match's body (`Cod.At`: `inst(inst(shift(B,1,1), Tup{r, up X, Var 0}), Y) == inst(B, Tup{r,
-  X, Y})`, and the same for `at_pair` under one binder; Lean's `split_inst` is the first);
-  `Heads` (what `Val.head` gives is a well scoped value that the type reduces to); then
-  rewrites, the pick case, a λ at quantity 2, lets, and the induction on the fuel.
-- Reading each case of `Check.go` against `Typed` found no case that the theory has no rule
-  for. That is a reading until the induction is done.
+- **A generator in `tools/solver-dev/scratchpad/` wrote some of the proof files,** and hand-written parts are
+  sometimes only in the repository file. So read a generator before you run it over a file.
 
 ### The backend: facts and memory
 
@@ -830,7 +1021,8 @@ book that the kernel accepts and that has certain defs; those defs are Lean data
 `src/Joining/Generated/`, written by `src/Joining/generate.ts` from the book of
 `src/main.bend`. Its `VERSIONS` list is all that is pinned: by full text `Compiler.compile`,
 `Bytes.build`, `Bytes.build.of`, `Bytes.are_few`, `Bytes.few.go`, `Own`, the server's `Cmd`,
-`Reply`, `Put`, `Live`, and each def of `Session/impl`, `Session/spec`,
+`Reply`, `Put`, `Live`, with the defs that read and write them (`Cmd.read`, `Reply.put`,
+`Choices.put` and others, so `Choice` can have no new case), and each def of `Session/impl`, `Session/spec`,
 `Compiler/Link/numbers`, `Compiler/Build/spec`, `Incremental/Engine/spec`, `Incremental/impl`,
 `Session/Server/spec`; by type only the 15 laws and `Compiler.fuel`. All other compiler code
 is free. The steps of a change: (1) change or add Bend code outside the pinned list, and add
@@ -841,17 +1033,6 @@ again; (5) `Statements.lean`: a line may be added, never changed. A new Lean law
 `VERSIONS` entry and its own generated file, and nothing new of Base. The compiler module
 `src/main.wasm` is the compiler's own compiled binary: a change of the compiler shows in a
 build only after the compiler is compiled again.
-
-**Facts.** `src/Compiler/Facts/impl.bend`: a second entry `Compiler.compile(fs, p)`; with no
-fact that holds `main` it is today's `Bytes.build`, by definition. A fact is `Fact.good{ks}`.
-The added law (stated, not proven) asks that the facts are true of the book AND that `main`
-on the input is typed in the book of each fact that holds `main`. First use: with a fact that
-holds `main`, a test whose other branch is "no result" is dropped in the code of defs. On the
-compiler's own book the module is 11.2% smaller and gives the same bytes; a compile is 2 to
-4% faster, inside the noise. So the dropped tests are not where the time is. Open: `Fact`
-exists twice (`src/Solver/laws2.bend` and `Facts/impl.bend`) and one file is to own it; facts
-are all or nothing for what `main` reaches; the engine needs a twin of its call of
-`Bd.Known.made`; the laws of the new entry for sessions and incremental compiles.
 
 **Ownership of cells, by types (design only).** The owner's prize: a value with one owner is updated in place
 and freed with no collector. Finding: "bound at quantity 1" does NOT give one owner
@@ -872,14 +1053,13 @@ collector is 14 to 15% of a check; the input's byte list takes 16 bytes for each
 nursery of 2, 4 or 8 MiB gave no gain; a full collection on `alloc(0)` was prototyped (at
 most 22.8 MiB held, a save 4 times slower).
 
-### The solver: speed, and what was learned
+### The old solver: speed, and what was learned
 
 One session, cold, keep the book and ask all, against the JS
 checker's load and check: `trees_400` about 0.23 s against 1.63 to 1.71 s; `compute_1600`
 about 0.47 s against 1.06 to 1.21 s; `proofs_3200` about 1.66 s against 1.62 to 2.23 s;
 `defs_12800` about 0.63 s against 0.63 to 0.94 s; `generics_3200` about 0.90 s against 0.78
-to 0.90 s. **These come from modules of the development loop on a loaded machine. The final
-table is to come from the reference build (the Lean writer) on a quiet machine: not done.**
+to 0.90 s. These come from modules of the development loop on a loaded machine.
 
 What gave the speed, in order: defs as indexes and labels as numbers; the typing rules on
 values (a third of the ask); compiled code for proofs by computation (5 to 10 times on those
@@ -897,13 +1077,6 @@ tenth of it; about two thirds of a lookup's time is cache misses), the collector
 is a third of a cold check and spends 29% in the lookups of names: the labels are hashed
 twice (`Labels.term`, then `Tm.of`).
 
-Next for speed, in order of expected gain: build `keys`, `tt` and `all` in one pass in
-`Tables.go`, and one pass over a def's terms for labels and names (this changes the shape of
-a fresh compiled instance, which `meets.bend` fixes: change both together); flat arrays for
-the tables, with the backend; the collector's share, with ownership or fewer cells; all
-cores (`shards.ts` works where the parts of a book are independent, and not where each def
-rests on the ones before it).
-
 The largest lever that is NOT built: the check of a def of a shape that is checked already
 (books with copies, swarms that send near copies). The hard point: two defs have one shape
 only under ONE renaming of the defs and labels of all that they rest on. A class for each def
@@ -912,7 +1085,7 @@ is not enough, and a number for a label by its first place in the def is not eno
 only one of them is typed. The owner warned against fitting the benchmarks; this technique is
 general only with a sound key.
 
-### The solver: edits, saves and searches in numbers
+### The old solver: edits, saves and searches in numbers
 
 Modules of the development loop. Measure again before a decision rests on one.
 
@@ -927,10 +1100,12 @@ Modules of the development loop. Measure again before a decision rests on one.
 | --- | --- |
 | `src/solver_contract/` | the contract, copied from `parable`; `proofs/nums.bend` is ours |
 | `src/Theory/impl.bend`, `live.bend` | the kernel's relations and live check as Bend types and functions |
-| `src/Theory/proofs/` | the metatheory ("The solver: state of the proofs") |
-| `src/Solver/Store/` | the new store (1.1), which the solver does not use yet; `spec.bend` states `Law.Keeps` and `Law.Reads` |
-| `src/Solver/spec.bend` | the domain |
-| `src/Solver/laws.bend`, `laws2.bend` | the solver as a `Contract.Solver`, and the laws as types |
+| `src/Theory/proofs/` | the metatheory ("What the proofs taught") |
+| `src/Solver/spec.bend` | the domain, for both solvers |
+| `src/Solver/Core/` | **the new core:** its laws (`laws.bend`, `run_law.bend`, `solver_laws.bend`), its program (`main.bend`), the solver around it (`solver.bend`), the proofs (`proofs/`), and `bench/run.ts`, which runs it on a book |
+| `src/Solver/*.lean`, `src/Solver/Sound/` | the laws in Lean (`Laws.lean`), the proposed bytes (`Protocol.lean`), and the proofs (`Verdict.lean` has the last step) |
+| `src/Solver/Store/` | the shared store (1.1), which only its trial uses |
+| `src/Solver/laws.bend`, `laws2.bend` | from here to `src/supersolver.bend`: the old solver. The solver as a `Contract.Solver`, and the laws as types |
 | `src/Solver/impl.bend` | the four operations; the proof of a def; the edit; owing and settling; the trace; the fill |
 | `src/Solver/proofs/meets.bend` | the proof of `Law.Meets`, in part |
 | `src/Solver/Terms/impl.bend` | the solver's terms: a def is its index, a label is a number |
@@ -942,23 +1117,20 @@ Modules of the development loop. Measure again before a decision rests on one.
 | `src/Solver/Terms/synth.bend`, `refute.bend`, `show.bend` | the search for a body; the search for a counterexample; a term as text |
 | `src/Solver/Terms/compute.bend` | the compute book and its requests |
 | `src/Solver/Terms/meaning.bend`, `values.bend`, `scopes.bend` | what a solver term, a value, a state of the evaluator and a scope of the checker mean |
-| `src/Solver/Terms/proofs/` | "The solver: state of the proofs" |
+| `src/Solver/Terms/proofs/` | the proofs of the files above, in part |
 | `src/supersolver.bend` | the session program |
-| `src/Solver/scripts/` | `drive.ts`, `shards.ts`, `computehost.ts`, `computeworker.ts`, `book.ts` (a fast writer of a whole book, for development only), `WriteAll.lean` (the same by the reference writer), `Laws.lean` |
-| `src/Compiler/Facts/` | the compiler's second entry and its laws |
+| `src/Solver/scripts/` | `drive.ts`, `shards.ts`, `computehost.ts`, `computeworker.ts`, `book.ts` (a fast writer of a whole book, for development only), `WriteAll.lean` (the same by the reference writer), `Missing.lean` (does our whole book have what the Lean laws ask) |
+| `src/Compiler/Facts/` | what the compiler asks our solver about the defs of a program, and the proof of what the answer allows |
 | `tools/solver-dev/` | scratch of the last session, for you ("A new machine") |
 
-Proofs rest on the existing defs of `machine.bend`, `conv.bend`, `check.bend`, `subst.bend`,
-`live.bend`, `meaning.bend`, `values.bend`, `scopes.bend` and on the types `Tm`, `Label`,
-`Df`: a change of what one of them does breaks proofs. Add defs beside them, or change the
-def and its proofs together. `meets.bend` fixes the shape of `Solver.compile`, `Solver.start`,
-`Solver.end`, `Asked.open`, `Open.proved` and of a fresh compiled instance.
+Proofs rest on the existing defs: a change of what one of them does breaks proofs. Add defs beside them, or change the
+def and its proofs together.
 
 ### A new machine
 
 ```sh
 git clone <the repository> && cd bend-bootstrap
-git checkout main                        # it has all of this once PR #14 is merged
+git checkout feature/speedup             # until PR #21 is merged, then main
 git submodule update --init bend        # the pinned commit; never change it
 bun install                              # if node_modules is missing
 curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
@@ -1010,7 +1182,7 @@ body. Keep scratch files out of the repository: a hook refuses an untracked file
 checker alone is timed by a call of its `book_load` and `book_valid` in one process
 (`tools/solver-dev/scratchpad/work/jscheck.ts`); `bend -o` runs that check too.
 
-**To test a change of the checker or of the operations** (this is what caught each wrong
+**To test a change of the old solver** (this is what caught each wrong
 verdict so far): against the module before your change, with the compiled path on and off
 (`COMPUTE=0`), the same replies on: each def of the five benchmark books (`C`, all `1`); the
 380 edits with right and wrong defs and the laws file (`nbe/diff.sh`, `nbe/laws.sh`); the
@@ -1032,7 +1204,7 @@ E:edits/hot.same.book`). All under `tools/solver-dev/scratchpad/`.
 - A recursive call takes a smaller part of the first argument that shrinks; the check wants
   `Con{sub, rest}` with the same `rest`.
 - A variable that is used more than once needs `+`, a pattern variable too. In a λ:
-  `x => (+y = x; ...)`. A function is used once ("The solver: state of the proofs"). A pair's last component that is
+  `x => (+y = x; ...)`. A function is used once ("What the proofs taught"). A pair's last component that is
   used more than once fails with "cannot infer": pass it as a `+` parameter of a helper.
 - No `let` that takes a computed value of several fields apart: write accessors.
 - The names of types and of constructors are global: `True` and `Cmp.is_gt` are taken.

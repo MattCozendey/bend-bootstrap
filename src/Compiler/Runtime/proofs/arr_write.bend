@@ -102,10 +102,10 @@ def next.ls(s: Nt.State, +l1: List<&2, Nt.Wd>, +l2: List<&2, Nt.Wd>, +hw: Nt.Wd,
 # --------
 
 def Old.code() -> Nt.Ins:
-  Rt.Go(Rt.Rt.tree.down(), [Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.L(3n), Rt.W(Nt.Wd.nil{})])
+  Rt.Go(Rt.Rt.tree.down(), [Rt.L(0n), Sl.Exp.count(Rt.L(0n)), Rt.L(3n), Rt.L(2n), Rt.W(Nt.Wd.nil{})])
 
 def Write.code() -> Nt.Ins:
-  Rt.Tree.write(Rt.L(0n), Rt.L(2n), Rt.L(3n), 4n, Old.code())
+  Rt.Tree.write(Rt.L(0n), Rt.L(3n), Rt.L(2n), 4n, Old.code())
 
 def B() -> Nt.Exp:
   Rt.Shape.block(Rt.L(5n))
@@ -120,13 +120,13 @@ def More() -> Nt.Exp:
   Rt.Add(Rt.L(10n), Rt.N(4n))
 
 def I() -> Nt.Exp:
-  Sl.Exp.num(Rt.L(2n))
+  Sl.Exp.num(Rt.L(3n))
 
 def End.code() -> Nt.Ins:
   Nt.Ins.set{Nt.Reg.hp(), Next.exp(), Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, Rt.Adr(0n, Rt.L(10n)), Rt.Block.count(Rt.L(0n))}}}
 
 def Puts.code() -> Nt.Ins:
-  Rt.Put(Rt.Adr(0n, Rt.L(10n)), Rt.L(5n), Rt.Put(Q(1n), Rt.Num(Rt.L(4n)), Rt.Put(Q(2n), I(), Rt.Put(Q(3n), Rt.L(12n), Rt.Put(C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(3n), Rt.Put(B(), Rt.L(10n), End.code())))))))
+  Rt.Put(Rt.Adr(0n, Rt.L(10n)), Rt.L(5n), Rt.Put(Q(1n), Rt.Num(Rt.L(4n)), Rt.Put(Q(2n), I(), Rt.Put(Q(3n), Rt.L(12n), Rt.Put(C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(2n), Rt.Put(B(), Rt.L(10n), End.code())))))))
 
 def El.code() -> Nt.Ins:
   Nt.Ins.let{Rt.Plus(Rt.Plus(B(), Rt.N(3n)), I()), Rt.Get(Rt.L(11n), Puts.code())}
@@ -149,9 +149,28 @@ def Top.code() -> Nt.Ins:
 # What the code gives
 # -------------------
 
+# the word of the size of the flat array w
+def Cnt(w: Nt.Wd) -> Nt.Wd:
+  match w:
+    case Nt.Wd.arr{_, _, k}:
+      Nt.Number.wd(Nt.Number.u32{U32.from_nat(Nt.Flat.size(k))})
+    case _:
+      Nt.Wd.none{}
+
+def Counts(+w: Nt.Wd) -> Data:
+  {Nt.Op.run(Nt.Op.count{}, w, Nt.Wd.none{}) == Some{Cnt(w)} : Maybe<&2, Nt.Wd>}
+
+def cnt.fit(u: U32) -> {Maybe.bind(&2, Nt.Wd, Nt.Wd, Some{Nt.Number.wd(Nt.Number.u32{u})}, w => Nt.Wd.fit(w)) == Some{Nt.Number.wd(Nt.Number.u32{u})} : Maybe<&2, Nt.Wd>}:
+  match u:
+    case U32{_}:
+      {==}
+
+def cnt.arr(+a: Nat, +s0: Nat, +k: Nat) -> Counts(Nt.Wd.arr{a, s0, k}):
+  cnt.fit(U32.from_nat(Nt.Flat.size(k)))
+
 # the function that goes on
-def Down.run(+q: Nat, +w: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
-  Sp.Fn.run(q, Nt.Fn.rt{Rt.Rt.tree.down()}, [w, nn, ii, v, Nt.Wd.nil{}], s, fs)
+def Down.run(+q: Nat, +w: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Sp.Fn.run(q, Nt.Fn.rt{Rt.Rt.tree.down()}, [w, Cnt(w), ii, v, Nt.Wd.nil{}], s, fs)
 
 type Case is Data:
   Case{q: Nat, w: Nt.Wd, nn: Nt.Wd, ii: Nt.Wd, v: Nt.Wd, s: Nt.State, fs: List<&2, Nt.Fun>, ds: List<&2, A.Blk>, max: Nat, k: Nat, z: Sp.Tree, hw: Nt.Wd}
@@ -166,12 +185,12 @@ def New(x: Case, +u: Nt.Res) -> Data:
 def Out(x: Case, +u: Nt.Res) -> Data:
   match x:
     case Case{+q, +w, +nn, +ii, +v, +s, +fs, +ds, +max, +k, +z, +hw}:
-      Sp.Alt({u == Down.run(q, w, nn, ii, v, s, fs) : Nt.Res}, New(Case{q, w, nn, ii, v, s, fs, ds, max, k, z, hw}, u))
+      Sp.Alt({u == Down.run(q, w, ii, v, s, fs) : Nt.Res}, New(Case{q, w, nn, ii, v, s, fs, ds, max, k, z, hw}, u))
 
 def Loc(x: Case, more: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
   match x:
     case Case{_, w, nn, ii, v, _, _, _, _, _, _, _}:
-      Con{w, Con{nn, Con{ii, Con{v, more}}}}
+      Con{w, Con{nn, Con{v, Con{ii, more}}}}
 
 def St(x: Case) -> Nt.State:
   match x:
@@ -192,15 +211,20 @@ def Fs(x: Case) -> List<&2, Nt.Fun>:
 def Goal(+x: Case, +c: Nt.Ins, +more: List<&2, Nt.Wd>) -> Data:
   Hp.Ex(Nt.Res, u => Sp.And(D.Does(c, Fuel(x), Loc(x, more), St(x), Fs(x), u), Out(x, u)))
 
-def old.args(s: Nt.State, +w: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +more: List<&2, Nt.Wd>) -> {Nt.State.exps(s, [Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.L(3n), Rt.W(Nt.Wd.nil{})], Con{w, Con{nn, Con{ii, Con{v, more}}}}) == Some{[w, nn, ii, v, Nt.Wd.nil{}]} : Maybe<&2, List<&2, Nt.Wd>>}:
+def old.args(s: Nt.State, +w: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +more: List<&2, Nt.Wd>, c: Counts(w)) -> {Nt.State.exps(s, [Rt.L(0n), Sl.Exp.count(Rt.L(0n)), Rt.L(3n), Rt.L(2n), Rt.W(Nt.Wd.nil{})], Con{w, Con{nn, Con{v, Con{ii, more}}}}) == Some{[w, Cnt(w), ii, v, Nt.Wd.nil{}]} : Maybe<&2, List<&2, Nt.Wd>>}:
   match s:
     case Nt.State{_, _, _, _, _}:
-      {==}
+      Ao.cons(Some{w}, w, Nt.Wds.cons(Nt.Op.run(Nt.Op.count{}, w, Nt.Wd.none{}), Some{[ii, v, Nt.Wd.nil{}]}), [Cnt(w), ii, v, Nt.Wd.nil{}], {==}, Ao.cons(Nt.Op.run(Nt.Op.count{}, w, Nt.Wd.none{}), Cnt(w), Some{[ii, v, Nt.Wd.nil{}]}, [ii, v, Nt.Wd.nil{}], c, {==}))
 
-def go.old(x: Case, +more: List<&2, Nt.Wd>) -> Goal(x, Old.code(), more):
+def Case.w(x: Case) -> Nt.Wd:
+  match x:
+    case Case{_, w, _, _, _, _, _, _, _, _, _, _}:
+      w
+
+def go.old(x: Case, +more: List<&2, Nt.Wd>, c: Counts(Case.w(x))) -> Goal(x, Old.code(), more):
   match x:
     case Case{+q, +w, +nn, +ii, +v, +s, +fs, +ds, +max, +k, +z, +hw}:
-      (Down.run(q, w, nn, ii, v, s, fs), (([w, nn, ii, v, Nt.Wd.nil{}], (old.args(s, w, nn, ii, v, more), {==})), Inl{{==}}))
+      (Down.run(q, w, ii, v, s, fs), (([w, Cnt(w), ii, v, Nt.Wd.nil{}], (old.args(s, w, nn, ii, v, more, c), {==})), Inl{{==}}))
 
 def Pick(b: Bool, c: Nt.Ins, d: Nt.Ins) -> Nt.Ins:
   match b:
@@ -244,10 +268,10 @@ def b.more(u: Nt.State, +ls: List<&2, Nt.Wd>, +n: Nat, +b: Nat, +h: {Nt.State.ex
     case Nt.State{+m1, +g1, +p1, +x1, +o1} +e:
       Ao.op.at(Nt.Op.plus{}, Nt.State.exp(Nt.State{m1, g1, p1, x1, o1}, B(), ls), Some{Nt.Wd.num{n}}, Nt.Wd.adr{b}, Nt.Wd.num{n}, Some{Nt.Wd.adr{Nat.add(n, b)}}, e, {==}, Ao.plus(b, n, Nat.add(n, b), {==}, f))
 
-def i.at(u: Nt.State, +ls: List<&2, Nt.Wd>, +ii: Nt.Wd, +i: Nat, +ni: Aq.Num.is(ii, i), +h: {Nt.Wds.get(ls, 2n) == Some{ii} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(u, I(), ls) == Some{Nt.Wd.num{i}} : Maybe<&2, Nt.Wd>}:
+def i.at(u: Nt.State, +ls: List<&2, Nt.Wd>, +ii: Nt.Wd, +i: Nat, +ni: Aq.Num.is(ii, i), +h: {Nt.Wds.get(ls, 3n) == Some{ii} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(u, I(), ls) == Some{Nt.Wd.num{i}} : Maybe<&2, Nt.Wd>}:
   match u:
     case Nt.State{_, _, _, _, _}:
-      Ao.op.at(Nt.Op.num{}, Nt.Wds.get(ls, 2n), Some{Nt.Wd.none{}}, ii, Nt.Wd.none{}, Some{Nt.Wd.num{i}}, h, {==}, ni)
+      Ao.op.at(Nt.Op.num{}, Nt.Wds.get(ls, 3n), Some{Nt.Wd.none{}}, ii, Nt.Wd.none{}, Some{Nt.Wd.num{i}}, h, {==}, ni)
 
 def e.at(u: Nt.State, +ls: List<&2, Nt.Wd>, +i: Nat, +b: Nat, +h: {Nt.State.exp(u, Rt.Plus(B(), Rt.N(3n)), ls) == Some{Nt.Wd.adr{3n+b}} : Maybe<&2, Nt.Wd>}, +g: {Nt.State.exp(u, I(), ls) == Some{Nt.Wd.num{i}} : Maybe<&2, Nt.Wd>}, +f: {Nt.Nat.fits(Nat.add(i, 3n+b)) == True{} : Bool}) ->
   {Nt.State.exp(u, Rt.Plus(Rt.Plus(B(), Rt.N(3n)), I()), ls) == Some{Nt.Wd.adr{Nat.add(i, 3n+b)}} : Maybe<&2, Nt.Wd>}:
@@ -291,7 +315,7 @@ def Last.puts(+b: Nat, +v: Nt.Wd, +x: Nat, +q: Nat) -> List<&2, Am.Put>:
 
 # all the locals
 def Lw(+w: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +t: A.Sh, +b: Nat, +a: Nat, +n: Nat, more: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
-  Con{w, Con{nn, Con{ii, Con{v, Con{Nt.Wd.adr{a}, Con{A.Sh.wd(t, b), Con{Nt.Wd.num{a}, Con{Nt.Wd.num{n}, more}}}}}}}}
+  Con{w, Con{nn, Con{v, Con{ii, Con{Nt.Wd.adr{a}, Con{A.Sh.wd(t, b), Con{Nt.Wd.num{a}, Con{Nt.Wd.num{n}, more}}}}}}}}
 
 def Fit(+n: Nat) -> Data:
   {Nt.Nat.fits(n) == True{} : Bool}
@@ -328,14 +352,14 @@ def puts.does(+s: Nt.State, +q1: Nat, +a0: Nat, +s0: Nat, +k: Nat, +nn: Nt.Wd, +
   +ib = {L.lin([b, end], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (l3, Unit{}), {==}) : Sp.Le(1n+b, end)}
   +fc = {Ft.below(c, end, cap, L.lin([c, end], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (l2, Unit{}), {==})) : Fit(c)}
   +fc2 = {Ft.below(2n+c, end, cap, L.lin([c, end], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (l2, Unit{}), {==})) : Fit(2n+c)}
-  put.does(s, q1, Rt.Adr(0n, Rt.L(10n)), Rt.L(5n), Rt.Put(Q(1n), Rt.Num(Rt.L(4n)), Rt.Put(Q(2n), I(), Rt.Put(Q(3n), Rt.L(12n), Rt.Put(C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(3n), Rt.Put(B(), Rt.L(10n), End.code())))))), l, fs, r, q, A.Sh.wd(t, b), end, en, Ast.adr.loc(s, 10n, q, l, {==}, fq), Ast.loc.exp(s, 5n, l, A.Sh.wd(t, b), {==}), i0,
-    put.does(Wr(p1, s), q1, Q(1n), Rt.Num(Rt.L(4n)), Rt.Put(Q(2n), I(), Rt.Put(Q(3n), Rt.L(12n), Rt.Put(C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(3n), Rt.Put(B(), Rt.L(10n), End.code()))))), l, fs, r, 1n+q, Nt.Wd.num{a}, end, wr.en(p1, s, end, en), Ast.adr.more(Wr(p1, s), 10n, q, 1n, l, Ast.adr.loc(Wr(p1, s), 10n, q, l, {==}, fq), Ft.below(1n+q, end, cap, i0)), Ast.num.loc(Wr(p1, s), 4n, a, l, {==}, fa), i1,
-      put.does(Wr(p2, s), q1, Q(2n), I(), Rt.Put(Q(3n), Rt.L(12n), Rt.Put(C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(3n), Rt.Put(B(), Rt.L(10n), End.code())))), l, fs, r, 2n+q, Nt.Wd.num{i}, end, wr.en(p2, s, end, en), Ast.adr.more(Wr(p2, s), 10n, q, 2n, l, Ast.adr.loc(Wr(p2, s), 10n, q, l, {==}, fq), Ft.below(2n+q, end, cap, i1)), i.at(Wr(p2, s), l, ii, i, ni, {==}), i2,
-        put.does(Wr(p3, s), q1, Q(3n), Rt.L(12n), Rt.Put(C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(3n), Rt.Put(B(), Rt.L(10n), End.code()))), l, fs, r, 3n+q, w0, end, wr.en(p3, s, end, en), Ast.adr.more(Wr(p3, s), 10n, q, 3n, l, Ast.adr.loc(Wr(p3, s), 10n, q, l, {==}, fq), Ft.below(3n+q, end, cap, i2)), Ast.loc.exp(Wr(p3, s), 12n, l, w0, {==}), l1,
-          put.does(Wr(p4, s), q1, C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(3n), Rt.Put(B(), Rt.L(10n), End.code())), l, fs, r, 2n+c, Nt.Wd.num{4n+q}, end, wr.en(p4, s, end, en), Ast.adr.more(Wr(p4, s), 8n, c, 2n, l, Ast.adr.loc(Wr(p4, s), 8n, c, l, {==}, fc), fc2), Ast.add.loc(Wr(p4, s), 10n, q, 4n, l, {==}, fq4), l2,
-            put.does(Wr(p5, s), q1, Rt.L(11n), Rt.L(3n), Rt.Put(B(), Rt.L(10n), End.code()), l, fs, r, x, v, end, wr.en(p5, s, end, en), Ast.loc.exp(Wr(p5, s), 11n, l, Nt.Wd.adr{x}, {==}), Ast.loc.exp(Wr(p5, s), 3n, l, v, {==}), l4,
+  put.does(s, q1, Rt.Adr(0n, Rt.L(10n)), Rt.L(5n), Rt.Put(Q(1n), Rt.Num(Rt.L(4n)), Rt.Put(Q(2n), I(), Rt.Put(Q(3n), Rt.L(12n), Rt.Put(C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(2n), Rt.Put(B(), Rt.L(10n), End.code())))))), l, fs, r, q, A.Sh.wd(t, b), end, en, Ast.adr.loc(s, 10n, q, l, {==}, fq), Ast.loc.exp(s, 5n, l, A.Sh.wd(t, b), {==}), i0,
+    put.does(Wr(p1, s), q1, Q(1n), Rt.Num(Rt.L(4n)), Rt.Put(Q(2n), I(), Rt.Put(Q(3n), Rt.L(12n), Rt.Put(C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(2n), Rt.Put(B(), Rt.L(10n), End.code()))))), l, fs, r, 1n+q, Nt.Wd.num{a}, end, wr.en(p1, s, end, en), Ast.adr.more(Wr(p1, s), 10n, q, 1n, l, Ast.adr.loc(Wr(p1, s), 10n, q, l, {==}, fq), Ft.below(1n+q, end, cap, i0)), Ast.num.loc(Wr(p1, s), 4n, a, l, {==}, fa), i1,
+      put.does(Wr(p2, s), q1, Q(2n), I(), Rt.Put(Q(3n), Rt.L(12n), Rt.Put(C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(2n), Rt.Put(B(), Rt.L(10n), End.code())))), l, fs, r, 2n+q, Nt.Wd.num{i}, end, wr.en(p2, s, end, en), Ast.adr.more(Wr(p2, s), 10n, q, 2n, l, Ast.adr.loc(Wr(p2, s), 10n, q, l, {==}, fq), Ft.below(2n+q, end, cap, i1)), i.at(Wr(p2, s), l, ii, i, ni, {==}), i2,
+        put.does(Wr(p3, s), q1, Q(3n), Rt.L(12n), Rt.Put(C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(2n), Rt.Put(B(), Rt.L(10n), End.code()))), l, fs, r, 3n+q, w0, end, wr.en(p3, s, end, en), Ast.adr.more(Wr(p3, s), 10n, q, 3n, l, Ast.adr.loc(Wr(p3, s), 10n, q, l, {==}, fq), Ft.below(3n+q, end, cap, i2)), Ast.loc.exp(Wr(p3, s), 12n, l, w0, {==}), l1,
+          put.does(Wr(p4, s), q1, C(2n), More(), Rt.Put(Rt.L(11n), Rt.L(2n), Rt.Put(B(), Rt.L(10n), End.code())), l, fs, r, 2n+c, Nt.Wd.num{4n+q}, end, wr.en(p4, s, end, en), Ast.adr.more(Wr(p4, s), 8n, c, 2n, l, Ast.adr.loc(Wr(p4, s), 8n, c, l, {==}, fc), fc2), Ast.add.loc(Wr(p4, s), 10n, q, 4n, l, {==}, fq4), l2,
+            put.does(Wr(p5, s), q1, Rt.L(11n), Rt.L(2n), Rt.Put(B(), Rt.L(10n), End.code()), l, fs, r, x, v, end, wr.en(p5, s, end, en), Ast.loc.exp(Wr(p5, s), 11n, l, Nt.Wd.adr{x}, {==}), Ast.loc.exp(Wr(p5, s), 2n, l, v, {==}), l4,
               put.does(Wr(p6, s), q1, B(), Rt.L(10n), End.code(), l, fs, r, b, Nt.Wd.num{q}, end, wr.en(p6, s, end, en), b.at(Wr(p6, s), l, t, b, fb, {==}), Ast.loc.exp(Wr(p6, s), 10n, l, Nt.Wd.num{q}, {==}), ib,
-                end.does(Wr(p7, s), q1, w, Con{nn, Con{ii, Con{v, Con{Nt.Wd.adr{a}, Con{A.Sh.wd(t, b), Con{Nt.Wd.num{a}, Con{Nt.Wd.num{n}, [Nt.Wd.num{c}, Nt.Wd.num{m}, Nt.Wd.num{q}, Nt.Wd.adr{x}, w0]}}}}}}}, fs, k, q, hw, next.wr(p7, s, l, hw, next.ls(s, Nil{}, l, hw, next)), deep, Ft.eight(q, end, cap, i0), fq, {==}, Ast.count.w(Wr(p7, s), a0, s0, k, deep)))))))))
+                end.does(Wr(p7, s), q1, w, Con{nn, Con{v, Con{ii, Con{Nt.Wd.adr{a}, Con{A.Sh.wd(t, b), Con{Nt.Wd.num{a}, Con{Nt.Wd.num{n}, [Nt.Wd.num{c}, Nt.Wd.num{m}, Nt.Wd.num{q}, Nt.Wd.adr{x}, w0]}}}}}}}, fs, k, q, hw, next.wr(p7, s, l, hw, next.ls(s, Nil{}, l, hw, next)), deep, Ft.eight(q, end, cap, i0), fq, {==}, Ast.count.w(Wr(p7, s), a0, s0, k, deep)))))))))
 
 # The new version
 # ---------------
@@ -441,7 +465,7 @@ def log.cmp(+q1: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +s: Nt.State, 
       +o = The(q1, k, nn, ii, v, s, fs, ds, max, b, es, us, i, hw)
       +m3 = Lm(A.Sh.one(), b, A.Olds.top(us, 2n+b), [Nt.Wd.num{Nt.Flat.size(k)}, Nt.Wd.num{c}, Nt.Wd.num{3n+m}, Nt.Wd.num{q}])
       +l = Loc(o, m3)
-      go.if(True{}, o, Nt.Test.lt{}, Rt.Add(Rt.L(8n), Rt.L(9n)), More(), Old.code(), El.code(), m3, test.of(s, Nt.Test.lt{}, Rt.Add(Rt.L(8n), Rt.L(9n)), More(), l, Nt.Wd.num{z}, Nt.Wd.num{4n+q}, True{}, sum.at(s, l, c, 3n+m, {==}, {==}, Ft.below(z, end, cap, hi)), Ast.add.loc(s, 10n, q, 4n, l, {==}, fe), O.less.yes(z, 4n+q, none)), go.old(o, m3))
+      go.if(True{}, o, Nt.Test.lt{}, Rt.Add(Rt.L(8n), Rt.L(9n)), More(), Old.code(), El.code(), m3, test.of(s, Nt.Test.lt{}, Rt.Add(Rt.L(8n), Rt.L(9n)), More(), l, Nt.Wd.num{z}, Nt.Wd.num{4n+q}, True{}, sum.at(s, l, c, 3n+m, {==}, {==}, Ft.below(z, end, cap, hi)), Ast.add.loc(s, 10n, q, 4n, l, {==}, fe), O.less.yes(z, 4n+q, none)), go.old(o, m3, cnt.arr(A.Olds.top(us, 2n+b), 0n, k)))
 
 def log.does(+q1: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, A.Blk>, +max: Nat, +b: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +i: Nat, +hw: Nt.Wd, +args: Args(s, ds, max, ii, i, v, hw), +blk: Blk(ds, Nt.State.flat(s), b, k, es, us, i), +el: El(Nt.State.flat(s), b, es, i), +c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +hc: A.Dir.has(ds, c, A.Log{m, vs}), at: Al.Block.is(A.Log{m, vs}, c, Nt.Flat.ws(Nt.State.flat(s)), A.Flat.end(Nt.State.flat(s))),
   cmp: Sp.Alt(Sp.Le(4n+A.Ents.end(vs, c), Nat.add(3n+m, c)), Sp.Le(1n+Nat.add(3n+m, c), 4n+A.Ents.end(vs, c)))) -> Goal(The(q1, k, nn, ii, v, s, fs, ds, max, b, es, us, i, hw), Log.code(), Lm(A.Sh.one(), b, A.Olds.top(us, 2n+b), [Nt.Wd.num{Nt.Flat.size(k)}, Nt.Wd.num{c}])):
@@ -491,7 +515,7 @@ def chunk.at(+q1: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +s: Nt.State,
       +m0 = Lm(A.Sh.one(), b, A.Olds.top(us, 2n+b), [Nt.Wd.num{Nt.Flat.size(k)}])
       +m1 = Lm(A.Sh.one(), b, A.Olds.top(us, 2n+b), [Nt.Wd.num{Nt.Flat.size(k)}, Nt.Wd.num{0n}])
       go.get(o, Rt.A(5n), Rt.Eq(Rt.L(8n), Rt.N(0n), Old.code(), Log.code()), m0, 5n, Nt.Wd.num{0n}, c.at(s, Loc(o, m0)), Alo.flat.five(Nt.State.flat(s), ds, max, flat), z,
-        go.if(True{}, o, Nt.Test.eq{}, Rt.L(8n), Rt.N(0n), Old.code(), Log.code(), m1, test.of(s, Nt.Test.eq{}, Rt.L(8n), Rt.N(0n), Loc(o, m1), Nt.Wd.num{0n}, Nt.Wd.num{0n}, True{}, Ast.loc.exp(s, 8n, Loc(o, m1), Nt.Wd.num{0n}, {==}), imm.at(s, Nt.Wd.num{0n}, Loc(o, m1)), {==}), go.old(o, m1)))
+        go.if(True{}, o, Nt.Test.eq{}, Rt.L(8n), Rt.N(0n), Old.code(), Log.code(), m1, test.of(s, Nt.Test.eq{}, Rt.L(8n), Rt.N(0n), Loc(o, m1), Nt.Wd.num{0n}, Nt.Wd.num{0n}, True{}, Ast.loc.exp(s, 8n, Loc(o, m1), Nt.Wd.num{0n}, {==}), imm.at(s, Nt.Wd.num{0n}, Loc(o, m1)), {==}), go.old(o, m1, cnt.arr(A.Olds.top(us, 2n+b), 0n, k))))
     case Tuple{+a1, Tuple{+a2, Tuple{+a3, Tuple{+a4, +flat}}}} Inr{Tuple{+c, Tuple{+m, Tuple{+vs, Tuple{+hc, +i5}}}}}:
       +o = The(q1, k, nn, ii, v, s, fs, ds, max, b, es, us, i, hw)
       +m0 = Lm(A.Sh.one(), b, A.Olds.top(us, 2n+b), [Nt.Wd.num{Nt.Flat.size(k)}])
@@ -542,15 +566,15 @@ def whole.known(+q1: Nat, +s0: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, 
       +ej = {Ast.size.inj(k, j, dk, dj, es1) : {k == j : Nat}}
       +lk = {Equal.trans(Nat, A.Els.len(es), Nt.Flat.size(j), Nt.Flat.size(k), len, Equal.sym(Nat, Nt.Flat.size(k), Nt.Flat.size(j), es1)) : {A.Els.len(es) == Nt.Flat.size(k) : Nat}}
       +e0 = {Ast.zero.of(Nt.Flat.size(k), s0, (%lk : Sp.Le(Nat.add(Nt.Flat.size(k), s0), _); fit)) : {0n == s0 : Nat}}
-      go.if(True{}, o, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(7n), Chunk.code(), Old.code(), m1, test.of(s, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(7n), Loc(o, m1), Nt.Wd.num{Nt.Flat.size(k)}, Nt.Wd.num{Nt.Flat.size(j)}, True{}, Ast.cw.of(s, s, w, Nt.Flat.size(k), [nn, ii, v, Nt.Wd.adr{a}, A.Sh.wd(A.Sh.one(), b), Nt.Wd.num{a}, Nt.Wd.num{Nt.Flat.size(j)}], Ast.count.w(s, a, s0, k, dk)), Ast.loc.exp(s, 7n, Loc(o, m1), Nt.Wd.num{Nt.Flat.size(j)}, {==}), O.some(Bool, Nat.is_eq(Nt.Flat.size(k), Nt.Flat.size(j)), True{}, e)),
+      go.if(True{}, o, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(7n), Chunk.code(), Old.code(), m1, test.of(s, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(7n), Loc(o, m1), Nt.Wd.num{Nt.Flat.size(k)}, Nt.Wd.num{Nt.Flat.size(j)}, True{}, Ast.cw.of(s, s, w, Nt.Flat.size(k), [nn, v, ii, Nt.Wd.adr{a}, A.Sh.wd(A.Sh.one(), b), Nt.Wd.num{a}, Nt.Wd.num{Nt.Flat.size(j)}], Ast.count.w(s, a, s0, k, dk)), Ast.loc.exp(s, 7n, Loc(o, m1), Nt.Wd.num{Nt.Flat.size(j)}, {==}), O.some(Bool, Nat.is_eq(Nt.Flat.size(k), Nt.Flat.size(j)), True{}, e)),
         same.at(q1, s0, k, nn, ii, v, s, fs, ds, max, b, j, es, us, i, hw, args, ej, e0, ((%Equal.sym(Nat, k, j, ej) : A.Dir.has(ds, b, A.Blk{A.Sh.one(), _, es, us}); has), (lt, (lk, (dk, fa)))), el))
     case Tuple{+lt, Tuple{+fit, Tuple{+len, Tuple{+dk, +dj}}}} Inr{+e}:
       +a = A.Olds.top(us, 2n+b)
       +o = At(q1, a, s0, k, nn, ii, v, s, fs, ds, max, A.Sh.one(), es, i, hw)
       +m1 = Lm(A.Sh.one(), b, a, [Nt.Wd.num{Nt.Flat.size(j)}])
       +w = {Nt.Wd.arr{a, s0, k} : Nt.Wd}
-      go.if(False{}, o, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(7n), Chunk.code(), Old.code(), m1, test.of(s, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(7n), Loc(o, m1), Nt.Wd.num{Nt.Flat.size(k)}, Nt.Wd.num{Nt.Flat.size(j)}, False{}, Ast.cw.of(s, s, w, Nt.Flat.size(k), [nn, ii, v, Nt.Wd.adr{a}, A.Sh.wd(A.Sh.one(), b), Nt.Wd.num{a}, Nt.Wd.num{Nt.Flat.size(j)}], Ast.count.w(s, a, s0, k, dk)), Ast.loc.exp(s, 7n, Loc(o, m1), Nt.Wd.num{Nt.Flat.size(j)}, {==}), O.some(Bool, Nat.is_eq(Nt.Flat.size(k), Nt.Flat.size(j)), False{}, e)),
-        go.old(o, m1))
+      go.if(False{}, o, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(7n), Chunk.code(), Old.code(), m1, test.of(s, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(7n), Loc(o, m1), Nt.Wd.num{Nt.Flat.size(k)}, Nt.Wd.num{Nt.Flat.size(j)}, False{}, Ast.cw.of(s, s, w, Nt.Flat.size(k), [nn, v, ii, Nt.Wd.adr{a}, A.Sh.wd(A.Sh.one(), b), Nt.Wd.num{a}, Nt.Wd.num{Nt.Flat.size(j)}], Ast.count.w(s, a, s0, k, dk)), Ast.loc.exp(s, 7n, Loc(o, m1), Nt.Wd.num{Nt.Flat.size(j)}, {==}), O.some(Bool, Nat.is_eq(Nt.Flat.size(k), Nt.Flat.size(j)), False{}, e)),
+        go.old(o, m1, cnt.arr(a, s0, k)))
 
 def whole.at(+q1: Nat, +s0: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, A.Blk>, +max: Nat, +b: Nat, +j: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +i: Nat, +hw: Nt.Wd, +args: Args(s, ds, max, ii, i, v, hw), +size: Size(s0, k, j, es, i), +has: A.Dir.has(ds, b, A.Blk{A.Sh.one(), j, es, us}), +fa: Fit(A.Olds.top(us, 2n+b)), +l3: Sp.Le(3n+b, A.Flat.end(Nt.State.flat(s))), +sw: A.Is(Nt.Flat.ws(Nt.State.flat(s)), 1n+b, Nt.Wd.num{Nt.Flat.size(j)}), +el: El(Nt.State.flat(s), b, es, i)) ->
   Goal(At(q1, A.Olds.top(us, 2n+b), s0, k, nn, ii, v, s, fs, ds, max, A.Sh.one(), es, i, hw), Whole.code(), Lm(A.Sh.one(), b, A.Olds.top(us, 2n+b), Nil{})):
@@ -591,7 +615,7 @@ def row.at(+q1: Nat, +s0: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +s: N
       +a = A.Olds.top(us, 2n+b)
       +o = At(q1, a, s0, k, nn, ii, v, s, fs, ds, max, t1, es, i, hw)
       +m0 = Lm(t1, b, a, Nil{})
-      go.if(True{}, o, Nt.Test.data{}, Rt.L(5n), Sl.Exp.any(), Old.code(), Whole.code(), m0, data.test(s, Loc(o, m0), x, r, True{}, b, {==}, {==}), go.old(o, m0))
+      go.if(True{}, o, Nt.Test.data{}, Rt.L(5n), Sl.Exp.any(), Old.code(), Whole.code(), m0, data.test(s, Loc(o, m0), x, r, True{}, b, {==}, {==}), go.old(o, m0, cnt.arr(a, s0, k)))
     case A.Sh{+x, +r, False{}}:
       +t1 = {A.Sh{x, r, False{}} : A.Sh}
       +a = A.Olds.top(us, 2n+b)
@@ -628,7 +652,7 @@ def top.at(+q1: Nat, +a: Nat, +s0: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.
       +o = At(q1, a, s0, k, nn, ii, v, s, fs, ds, max, t, ea, i, hw)
       +m0 = Lt3(a, t, b, u)
       go.if(False{}, o, Nt.Test.eq{}, Rt.Adr(0n, Rt.L(6n)), Rt.L(4n), Row.code(), Old.code(), m0, test.of(s, Nt.Test.eq{}, Rt.Adr(0n, Rt.L(6n)), Rt.L(4n), Loc(o, m0), Nt.Wd.adr{u}, Nt.Wd.adr{a}, False{}, Ast.adr.loc(s, 6n, u, Loc(o, m0), {==}, fu), Ast.loc.exp(s, 4n, Loc(o, m0), Nt.Wd.adr{a}, {==}), O.some(Bool, Nat.is_eq(u, a), False{}, e)),
-        go.old(o, m0))
+        go.old(o, m0, cnt.arr(a, s0, k)))
 
 # the block of the array
 def adr.at(u: Nt.State, +a: Nat, +s0: Nat, +k: Nat, +ls: List<&2, Nt.Wd>, +f: Fit(a)) -> {Nt.State.exp(u, Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), Con{Nt.Wd.arr{a, s0, k}, ls}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}:
@@ -658,7 +682,7 @@ def head.at(+q1: Nat, +a: Nat, +s0: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt
   +o = At(q1, a, s0, k, nn, ii, v, s, fs, ds, max, t, ea, i, hw)
   +m1 = {[Nt.Wd.adr{a}] : List<&2, Nt.Wd>}
   +m2 = {[Nt.Wd.adr{a}, A.Sh.wd(t, b)] : List<&2, Nt.Wd>}
-  go.let(o, Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), Rt.Get(Rt.L(4n), Rt.Get(B(), Top.code())), Nil{}, Nt.Wd.adr{a}, adr.at(s, a, s0, k, [nn, ii, v], Ft.below(a, end, cap, K.le.trans(a, 1n+a, end, L.le.up(1n, a), ina))),
+  go.let(o, Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), Rt.Get(Rt.L(4n), Rt.Get(B(), Top.code())), Nil{}, Nt.Wd.adr{a}, adr.at(s, a, s0, k, [nn, v, ii], Ft.below(a, end, cap, K.le.trans(a, 1n+a, end, L.le.up(1n, a), ina))),
     go.get(o, Rt.L(4n), Rt.Get(B(), Top.code()), m1, a, A.Sh.wd(t, b), Ast.loc.exp(s, 4n, Loc(o, m1), Nt.Wd.adr{a}, {==}), ina, ha,
       go.get(o, B(), Top.code(), m2, b, Nt.Wd.num{u}, b.at(s, Loc(o, m2), t, b, Ft.below(b, end, cap, l0), {==}), l1, top,
         top.at(q1, a, s0, k, nn, ii, v, s, fs, ds, max, b, j, es, us, t, ea, i, hw, args, lt, fit, dk, dj, len, at, (has, (fu, (l3, (sw, (hi, (ein, (fe, fsh))))))), fu, Ae.known(Nat.is_eq(u, a))))))
@@ -681,7 +705,7 @@ def blk.at(+q1: Nat, +a: Nat, +s0: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.
 
 # LAW: the code gives a new version of the array, or goes on with Rt.tree.down
 def write.run(+q1: Nat, +a: Nat, +s0: Nat, +k: Nat, +nn: Nt.Wd, +ii: Nt.Wd, +v: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, A.Blk>, +max: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +i: Nat, +hw: Nt.Wd, +args: Args(s, ds, max, ii, i, v, hw), +head: Head(a, s0, k, ea, i), sees: A.Dir.sees(ds, a, t, ea)) ->
-  Hp.Ex(Nt.Res, u => Sp.And(D.Does(Write.code(), q1, [Nt.Wd.arr{a, s0, k}, nn, ii, v], s, fs, u), Out(At(q1, a, s0, k, nn, ii, v, s, fs, ds, max, t, ea, i, hw), u))):
+  Hp.Ex(Nt.Res, u => Sp.And(D.Does(Write.code(), q1, [Nt.Wd.arr{a, s0, k}, nn, v, ii], s, fs, u), Out(At(q1, a, s0, k, nn, ii, v, s, fs, ds, max, t, ea, i, hw), u))):
   (+b, (+x, (+has, (+sh, at0)))) = sees
   +at = {at0 : {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}}
   +f = Nt.State.flat(s)

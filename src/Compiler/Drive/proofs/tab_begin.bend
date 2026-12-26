@@ -244,11 +244,11 @@ def found.if(own: Bool, i: Maybe<&2, Fc.Info>, +d: Cd.Def, +E: D.Env, +k: List<&
   match own i:
     case True{} _:
       (d, ((%Vk.name.eq(Cd.Def.name(d), k, e) : {Cd.Def.find(D.Env.defs(E), _) == Some{d} : Maybe<&2, Cd.Def>}; o), q))
-    case False{} Some{Fc.Info{+ds, +w, Some{Fc.Body{+z, +f}}, +a}}:
-      (f, (Is.info.code(D.Env.book(E), k, Fc.Info{ds, w, Some{Fc.Body{z, f}}, a}, h, z, f, {==}), q))
-    case False{} Some{Fc.Info{_, _, Some{Fc.Body.val{_}}, _}}:
+    case False{} Some{Fc.Info{+ds, +w, Some{Fc.Body{+z, +f}}, +a, +il}}:
+      (f, (Is.info.code(D.Env.book(E), k, Fc.Info{ds, w, Some{Fc.Body{z, f}}, a, il}, h, z, f, {==}), q))
+    case False{} Some{Fc.Info{_, _, Some{Fc.Body.val{_}}, _, _}}:
       K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)
-    case False{} Some{Fc.Info{_, _, None{}, _}}:
+    case False{} Some{Fc.Info{_, _, None{}, _, _}}:
       K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)
     case False{} None{}:
       K.none.some(Cd.Code, Found(D.Env.defs(E), k, c), c, q)

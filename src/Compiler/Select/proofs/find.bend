@@ -141,14 +141,14 @@ def Fn.is_own(f: Nt.Fn) -> Bool:
     case Nt.Fn.def{_, _, _}:
       True{}
     case Nt.Fn.rt{u}:
-      Nat.is_le(109n, u)
+      Nat.is_le(111n, u)
 
 def own.next(h: Nt.Home, +u: Nat, l: T(Fn.is_own(Nt.Home.fn(h, u)))) -> T(Fn.is_own(Nt.Home.fn(h, 1n+u))):
   match h:
     case Nt.Home.def{_, _}:
       {==}
     case Nt.Home.rt{}:
-      K.le.succ(109n, u, l)
+      K.le.succ(111n, u, l)
 
 def Name.of(b: Fl.Block) -> Nt.Fn:
   match b:
@@ -260,7 +260,7 @@ def in.find(bs: List<&2, Fl.Block>, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +x: Fl.Blo
 def rt.in(+y: Rt.Layout) -> All.in(Prog.rt(), Rt.Runtime.funs.of(y)):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))
 
-def rt.none.of(+j: Nat, +y: Rt.Layout) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{Nat.add(109n, j)}) == None{} : Maybe<&2, Nt.Fun>}:
+def rt.none.of(+j: Nat, +y: Rt.Layout) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{Nat.add(111n, j)}) == None{} : Maybe<&2, Nt.Fun>}:
   {==}
 
 def rt.none(f: Nt.Fn, +y: Rt.Layout, h: T(Fn.is_own(f))) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), f) == None{} : Maybe<&2, Nt.Fun>}:
@@ -268,8 +268,8 @@ def rt.none(f: Nt.Fn, +y: Rt.Layout, h: T(Fn.is_own(f))) -> {Nt.Fun.find(Rt.Runt
     case Nt.Fn.def{_, _, _}:
       {==}
     case Nt.Fn.rt{+u}:
-      %K.le.sub(109n, u, h) : {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{_}) == None{} : Maybe<&2, Nt.Fun>}
-      rt.none.of(Nat.sub(u, 109n), y)
+      %K.le.sub(111n, u, h) : {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{_}) == None{} : Maybe<&2, Nt.Fun>}
+      rt.none.of(Nat.sub(u, 111n), y)
 
 
 # a jump to a block of the program finds a function that takes its words

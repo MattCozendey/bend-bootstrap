@@ -1,11 +1,12 @@
+import Lean.Parser.Command
 import Shared.Code
 import Joining.Generated.Exists
 
 -- Join
 -- ====
 --
--- README 2.5: what the Bend laws that --verdict accepts say about
--- runs. --verdict is Book.check on the kernel's parse of the `bend -o` text.
+-- README 2.5: what the Bend laws of a sound book (Book.Sound) say about runs.
+-- --verdict is Book.check on the kernel's parse of the `bend -o` text, and gives it.
 -- The kernel's adequate (bend/bend2/bendtt.lean) turns a checked proof of a == b
 -- into a conversion of a and b, and conv_runs turns that into a run.
 -- runs_rfl goes the other way, so a real run can feed a law's "if" part,
@@ -77,12 +78,48 @@ private theorem runs_acc (wt : Book.WellTyped B) (lv : Book.Live B) :
       obtain ⟨v, r, p⟩ := ih u e (pars_sr wt ht pu)
       exact ⟨v, Runs.step e r, pars_trans pu p⟩
 
--- in a book that --verdict accepts, a closed, live term a of a Data type,
+-- What a theorem asks of a book
+-- -----------------------------
+
+-- all that our theorems use of a book: its defs are well typed, and closed and live. The kernel's
+-- check gives it (of_check), and so does a proven solver that found the book (src/Solver/Chain.lean)
+def Book.Sound (B : Book) : Prop := Book.WellTyped B ∧ Book.Live B
+
+theorem Book.Sound.of_check (h : Book.check B = .ok ()) : Book.Sound B := book_check B h
+
+-- the kernel's adequate, from Sound
+theorem Book.Sound.adequate (h : Book.Sound B) (hc : Term.Closed t) (hl : Term.Live B t) (ht : Typed B [] t T)
+    (c : Conv B T (Eql a b A)) : Conv B a b := by
+  obtain ⟨wt, lv⟩ := h
+  obtain ⟨v, ⟨_, _, vv⟩, p⟩ := runs_acc wt lv (halts B t lv hc hl) ht
+  exact (canon_eql wt vv (.conv (pars_sr wt ht p) (.conv c))).2
+
+-- `sound theorem t (hc : Book.check B = .ok ()) ...` states two theorems: Book.Sound.t, the same
+-- statement from Book.Sound B, which the proof proves; and t itself, as it is written, from it
+open Lean Lean.Parser.Command Lean.Parser.Term in
+macro "sound " "theorem " n:ident bs:bracketedBinder* " : " T:term v:declVal : command => do
+  let name := mkIdent (`Book.Sound ++ n.getId)
+  let mut binders := #[]
+  let mut args := #[]
+  for b in bs do
+    match b with
+    | `(bracketedBinder| (hc : Book.check $B = .ok ())) =>
+      binders := binders.push (← `(bracketedBinder| ($(mkIdent `hc) : Book.Sound $B)))
+      args := args.push (← `(Book.Sound.of_check $(mkIdent `hc)))
+    | `(bracketedBinder| ($xs* : $_)) =>
+      binders := binders.push b
+      args := args ++ xs.map fun x => ⟨x.raw⟩
+    | _ => binders := binders.push b
+  let sound ← `(theorem $name:ident $binders:bracketedBinder* : $T $v:declVal)
+  let own ← `(theorem $n:ident $bs:bracketedBinder* : $T := $name $args*)
+  return ⟨mkNullNode #[sound, own]⟩
+
+-- in a sound book, a closed, live term a of a Data type,
 -- that converts to the plain b, runs to b
-theorem conv_runs : Book.check B = .ok () → Term.Closed a → Term.Live B a →
+theorem conv_runs : Book.Sound B → Term.Closed a → Term.Live B a →
     Typed B [] a A → Typed B [] A T2 → Plain b → Conv B a b → Runs B a b := by
   intro hc hcl hl ht hT hb hv
-  obtain ⟨wt, lv⟩ := book_check B hc
+  obtain ⟨wt, lv⟩ := hc
   obtain ⟨v, r, pv⟩ := runs_acc wt lv (halts B a lv hcl hl) ht
   obtain ⟨c, pa, pb⟩ := hv
   cases plain_fix hb pb
@@ -100,10 +137,10 @@ private theorem steps_pars (cl : Book.Closed B) : Steps B n a b → Pars B a b :
   | refl => exact .refl
   | step e _ ih => exact pars_trans (eval_pars cl e) ih
 
--- in a book that --verdict accepts, a run of a to b proves a == b
-theorem runs_rfl : Book.check B = .ok () → Runs B a b → Typed B Γ Rfl (Eql a b T) := by
+-- in a sound book, a run of a to b proves a == b
+theorem runs_rfl : Book.Sound B → Runs B a b → Typed B Γ Rfl (Eql a b T) := by
   rintro hc ⟨_, s, _⟩
-  exact .rfl ⟨b, steps_pars (book_check B hc).2.1 s, .refl⟩
+  exact .rfl ⟨b, steps_pars hc.2.1 s, .refl⟩
 
 -- substituting into a shifted term undoes the shift
 private theorem one_ren : sub (Subst.one v) (ren Nat.succ t) = t := by
@@ -167,16 +204,16 @@ private theorem arms_pars (cl : Book.Closed B)
   refine .step (.hit par_refl) ?_
   exact .refl
 
--- in a book that --verdict accepts and that holds Base's Exists, a closed, live
+-- in a sound book that holds Base's Exists, a closed, live
 -- proof e that there is a y : A with x == z, for a Data type A, has a witness w:
 -- a Data value of type A at which x and z convert
-theorem exists_conv : Book.check B = .ok () → Contains B existsVersion →
+theorem exists_conv : Book.Sound B → Contains B existsVersion →
     Term.Closed e → Term.Live B e →
     Typed B [] e (App Q0 (App Q0 (Ref "Exists") A) (Lam Q0 (Eql x z T))) →
     Typed B [] A T2 →
     ∃ w, Data w ∧ Typed B [] w A ∧ Conv B (Term.inst x w) (Term.inst z w) := by
   intro hc hk hcl hl ht hA
-  obtain ⟨wt, lv⟩ := book_check B hc
+  obtain ⟨wt, lv⟩ := hc
   have hE := hk «existsVersion.Exists» (by simp [existsVersion])
   have hS := hk «existsVersion.Sigma» (by simp [existsVersion])
   have hR := hk «existsVersion.Sigma.arms» (by simp [existsVersion])

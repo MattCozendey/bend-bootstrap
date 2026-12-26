@@ -3,7 +3,7 @@ import Joining.Trusted
 -- Laws
 -- ====
 --
--- What the laws of Compiler/spec.bend say in a book B that --verdict accepts and that
+-- What the laws of Compiler/spec.bend say in a sound book B that
 -- holds main.bend's defs (Trusted.lean): each law, applied to the Bend
 -- values of its arguments and to a proof of its "if" part (a run, by
 -- runs_rfl), is a closed, live, typed proof, and its "there is" part gives a
@@ -40,11 +40,11 @@ theorem typed_gives (hB : Trusted B) (cl : Book.Closed B) : Typed B [] (givesOf 
     (typed_nat hT cl (n := n))
   simpa [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, givesOf, spine, maybeList, listBytes, word8] using this
 
-theorem law_no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
+theorem law_no_wrong_result (hc : Book.Sound B) (hB : Trusted B)
     (hr : Runs B (wasmOf f (compileOf p) i e) (resultOf o)) :
     ∃ n, Runs B (givesOf p i n) (Form.some (bytes o)) := by
   have hT := hB.types
-  have ⟨wt, lv⟩ := book_check B hc
+  have ⟨wt, lv⟩ := hc
   have cl := lv.1
   have h0 := hB.law (l := «trustedVersion.Compiler_2f_spec_3a_no__wrong__result») (by simp [laws])
   simp [Rename.term, «trustedVersion.Compiler_2f_spec_3a_no__wrong__result»] at h0

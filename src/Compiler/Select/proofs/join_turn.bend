@@ -185,7 +185,7 @@ def zero.le(a: Nat) -> E.T(Nat.is_le(0n, a)):
       {==}
 
 def Goal(+p: Fs.Prog, +n: Nat, +s: Fl.Step, +t: Fl.Step) -> Data:
-  Gc.Alt(Rn.Wrong(p, s), Hp.Ex(Nat, +a => Hp.Ex(Nat, +b => K.P2(Js.Ends(Fl.State.run(Nat.add(n, a), Js.Raw(p), s), Fl.State.run(Nat.add(n, b), Js.New(p), t)), E.T(Nat.is_le(Fs.Run.words(Nat.add(n, b), Js.New(p), t), Fs.Run.words(Nat.add(n, a), Js.Raw(p), s)))))))
+  Gc.Alt(Rn.Wrong(p, s), Hp.Ex(Nat, +a => Hp.Ex(Nat, +b => K.P2(Js.Ends(Fl.State.run(Nat.add(n, a), Js.Raw(p), s), Fl.State.run(Nat.add(n, b), Js.Mid(p), t)), E.T(Nat.is_le(Fs.Run.words(Nat.add(n, b), Js.Mid(p), t), Fs.Run.words(Nat.add(n, a), Js.Raw(p), s)))))))
 
 def ends.same(s: Fl.Step) -> Js.Ends(s, s):
   match s:
@@ -243,18 +243,18 @@ def count(+i: Nat, +m: Nat, +a: Nat) -> {Nat.add(1n+i, Nat.add(m, a)) == Nat.add
   {==}
 
 def joint(+p: Fs.Prog, +m: Nat, +i: Nat, +j: Nat, +a: Nat, +b: Nat, +s: Fl.Step, +t: Fl.Step, +l: Rn.Less(p, i, s, j, t),
-  +en: Js.Ends(Fl.State.run(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s)), Fl.State.run(Nat.add(m, b), Js.New(p), Fl.State.run(1n+j, Js.New(p), t))),
-  +le: E.T(Nat.is_le(Fs.Run.words(Nat.add(m, b), Js.New(p), Fl.State.run(1n+j, Js.New(p), t)), Fs.Run.words(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s))))) -> Goal(p, 1n+m, s, t):
+  +en: Js.Ends(Fl.State.run(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s)), Fl.State.run(Nat.add(m, b), Js.Mid(p), Fl.State.run(1n+j, Js.Mid(p), t))),
+  +le: E.T(Nat.is_le(Fs.Run.words(Nat.add(m, b), Js.Mid(p), Fl.State.run(1n+j, Js.Mid(p), t)), Fs.Run.words(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s))))) -> Goal(p, 1n+m, s, t):
   Inr{(Nat.add(i, a), (Nat.add(j, b), (
-    (%count(i, m, a) : Js.Ends(Fl.State.run(_, Js.Raw(p), s), Fl.State.run(Nat.add(1n+m, Nat.add(j, b)), Js.New(p), t)); %count(j, m, b) : Js.Ends(Fl.State.run(Nat.add(1n+i, Nat.add(m, a)), Js.Raw(p), s), Fl.State.run(_, Js.New(p), t));
-      %Equal.sym(Fl.Step, Fl.State.run(Nat.add(1n+i, Nat.add(m, a)), Js.Raw(p), s), Fl.State.run(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s)), Wf.run.add(1n+i, Nat.add(m, a), Js.Raw(p), s)) : Js.Ends(_, Fl.State.run(Nat.add(1n+j, Nat.add(m, b)), Js.New(p), t));
-      %Equal.sym(Fl.Step, Fl.State.run(Nat.add(1n+j, Nat.add(m, b)), Js.New(p), t), Fl.State.run(Nat.add(m, b), Js.New(p), Fl.State.run(1n+j, Js.New(p), t)), Wf.run.add(1n+j, Nat.add(m, b), Js.New(p), t)) : Js.Ends(Fl.State.run(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s)), _); en),
-    (%count(i, m, a) : E.T(Nat.is_le(Fs.Run.words(Nat.add(1n+m, Nat.add(j, b)), Js.New(p), t), Fs.Run.words(_, Js.Raw(p), s))); %count(j, m, b) : E.T(Nat.is_le(Fs.Run.words(_, Js.New(p), t), Fs.Run.words(Nat.add(1n+i, Nat.add(m, a)), Js.Raw(p), s)));
-      %Equal.sym(Nat, Fs.Run.words(Nat.add(1n+i, Nat.add(m, a)), Js.Raw(p), s), Nat.max(Fs.Run.words(1n+i, Js.Raw(p), s), Fs.Run.words(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s))), words.add(1n+i, Nat.add(m, a), Js.Raw(p), s)) : E.T(Nat.is_le(Fs.Run.words(Nat.add(1n+j, Nat.add(m, b)), Js.New(p), t), _));
-      %Equal.sym(Nat, Fs.Run.words(Nat.add(1n+j, Nat.add(m, b)), Js.New(p), t), Nat.max(Fs.Run.words(1n+j, Js.New(p), t), Fs.Run.words(Nat.add(m, b), Js.New(p), Fl.State.run(1n+j, Js.New(p), t))), words.add(1n+j, Nat.add(m, b), Js.New(p), t)) : E.T(Nat.is_le(_, Nat.max(Fs.Run.words(1n+i, Js.Raw(p), s), Fs.Run.words(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s)))));
-      Rn.max.both(Fs.Run.words(1n+j, Js.New(p), t), Fs.Run.words(Nat.add(m, b), Js.New(p), Fl.State.run(1n+j, Js.New(p), t)), Fs.Run.words(1n+i, Js.Raw(p), s), Fs.Run.words(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s)), l, le)))))}
+    (%count(i, m, a) : Js.Ends(Fl.State.run(_, Js.Raw(p), s), Fl.State.run(Nat.add(1n+m, Nat.add(j, b)), Js.Mid(p), t)); %count(j, m, b) : Js.Ends(Fl.State.run(Nat.add(1n+i, Nat.add(m, a)), Js.Raw(p), s), Fl.State.run(_, Js.Mid(p), t));
+      %Equal.sym(Fl.Step, Fl.State.run(Nat.add(1n+i, Nat.add(m, a)), Js.Raw(p), s), Fl.State.run(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s)), Wf.run.add(1n+i, Nat.add(m, a), Js.Raw(p), s)) : Js.Ends(_, Fl.State.run(Nat.add(1n+j, Nat.add(m, b)), Js.Mid(p), t));
+      %Equal.sym(Fl.Step, Fl.State.run(Nat.add(1n+j, Nat.add(m, b)), Js.Mid(p), t), Fl.State.run(Nat.add(m, b), Js.Mid(p), Fl.State.run(1n+j, Js.Mid(p), t)), Wf.run.add(1n+j, Nat.add(m, b), Js.Mid(p), t)) : Js.Ends(Fl.State.run(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s)), _); en),
+    (%count(i, m, a) : E.T(Nat.is_le(Fs.Run.words(Nat.add(1n+m, Nat.add(j, b)), Js.Mid(p), t), Fs.Run.words(_, Js.Raw(p), s))); %count(j, m, b) : E.T(Nat.is_le(Fs.Run.words(_, Js.Mid(p), t), Fs.Run.words(Nat.add(1n+i, Nat.add(m, a)), Js.Raw(p), s)));
+      %Equal.sym(Nat, Fs.Run.words(Nat.add(1n+i, Nat.add(m, a)), Js.Raw(p), s), Nat.max(Fs.Run.words(1n+i, Js.Raw(p), s), Fs.Run.words(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s))), words.add(1n+i, Nat.add(m, a), Js.Raw(p), s)) : E.T(Nat.is_le(Fs.Run.words(Nat.add(1n+j, Nat.add(m, b)), Js.Mid(p), t), _));
+      %Equal.sym(Nat, Fs.Run.words(Nat.add(1n+j, Nat.add(m, b)), Js.Mid(p), t), Nat.max(Fs.Run.words(1n+j, Js.Mid(p), t), Fs.Run.words(Nat.add(m, b), Js.Mid(p), Fl.State.run(1n+j, Js.Mid(p), t))), words.add(1n+j, Nat.add(m, b), Js.Mid(p), t)) : E.T(Nat.is_le(_, Nat.max(Fs.Run.words(1n+i, Js.Raw(p), s), Fs.Run.words(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s)))));
+      Rn.max.both(Fs.Run.words(1n+j, Js.Mid(p), t), Fs.Run.words(Nat.add(m, b), Js.Mid(p), Fl.State.run(1n+j, Js.Mid(p), t)), Fs.Run.words(1n+i, Js.Raw(p), s), Fs.Run.words(Nat.add(m, a), Js.Raw(p), Fl.State.run(1n+i, Js.Raw(p), s)), l, le)))))}
 
-def rest(+p: Fs.Prog, +m: Nat, +s: Fl.Step, +t: Fl.Step, +i: Nat, +j: Nat, +l: Rn.Less(p, i, s, j, t), g: Goal(p, m, Fl.State.run(1n+i, Js.Raw(p), s), Fl.State.run(1n+j, Js.New(p), t))) -> Goal(p, 1n+m, s, t):
+def rest(+p: Fs.Prog, +m: Nat, +s: Fl.Step, +t: Fl.Step, +i: Nat, +j: Nat, +l: Rn.Less(p, i, s, j, t), g: Goal(p, m, Fl.State.run(1n+i, Js.Raw(p), s), Fl.State.run(1n+j, Js.Mid(p), t))) -> Goal(p, 1n+m, s, t):
   match g:
     case Inl{w}:
       Inl{Wr.wrong.run(1n+i, Js.Raw(p), s, Fl.State.run(1n+i, Js.Raw(p), s), {==}, w)}
@@ -266,12 +266,12 @@ def step(+p: Fs.Prog, +m: Nat, +s: Fl.Step, +t: Fl.Step, k: Rn.Seg(p, s, t), go:
     case Inl{w}:
       Inl{w}
     case Inr{Tuple{+i, Tuple{+j, Tuple{r, +l}}}}:
-      rest(p, m, s, t, i, j, l, go(Fl.State.run(1n+i, Js.Raw(p), s), Fl.State.run(1n+j, Js.New(p), t), r))
+      rest(p, m, s, t, i, j, l, go(Fl.State.run(1n+i, Js.Raw(p), s), Fl.State.run(1n+j, Js.Mid(p), t), r))
 
 def goes(n: Nat, +p: Fs.Prog, +ok: En.Ok(p), +s: Fl.Step, +t: Fl.Step, r: Rn.R(p, s, t)) -> Goal(p, n, s, t):
   match n:
     case 0n:
-      Inr{(0n, (0n, ((%zero.run(Js.Raw(p), s) : Js.Ends(_, Fl.State.run(0n, Js.New(p), t)); %zero.run(Js.New(p), t) : Js.Ends(s, _); ends(p, s, t, r)), (%zero.words(Js.New(p), t) : E.T(Nat.is_le(_, Fs.Run.words(0n, Js.Raw(p), s))); zero.le(Fs.Run.words(0n, Js.Raw(p), s))))))}
+      Inr{(0n, (0n, ((%zero.run(Js.Raw(p), s) : Js.Ends(_, Fl.State.run(0n, Js.Mid(p), t)); %zero.run(Js.Mid(p), t) : Js.Ends(s, _); ends(p, s, t, r)), (%zero.words(Js.Mid(p), t) : E.T(Nat.is_le(_, Fs.Run.words(0n, Js.Raw(p), s))); zero.le(Fs.Run.words(0n, Js.Raw(p), s))))))}
     case 1n++m:
       step(p, m, s, t, stretch(p, ok, s, t, r), +s1 => +t1 => r1 => goes(m, p, ok, s1, t1, r1))
 
