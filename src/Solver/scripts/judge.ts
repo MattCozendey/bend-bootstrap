@@ -22,7 +22,7 @@
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { getArgs, getFileHash, getLake, run } from "../../Shared/shared.ts";
-import { type Accepted, getChanged, getJudge } from "./accepted.ts";
+import { type Accepted, getChanged, getJudge, getWatch } from "./accepted.ts";
 
 // constants
 
@@ -81,6 +81,7 @@ export const judgeBook = async (book: string, work: string, judge: Accepted): Pr
       BYTES: bytes,
       LOG: log,
       END: end,
+      PARENT: `${process.pid}`,
       HASH: hash,
       JUDGE: judge.book,
       FIRST: judge.first,
@@ -91,10 +92,13 @@ export const judgeBook = async (book: string, work: string, judge: Accepted): Pr
   });
   process.on("exit", () => lean.kill());
   // Judge.lean waits for this file, unless it ends before
-  const ended = host.exited.then((code) => writeFileSync(end, `${code}`));
+  const ended = host.exited.then((code) => {
+    writeFileSync(end, `${code}`);
+    return code;
+  });
   const text = await new Response(lean.stdout).text();
   const isDone = (await lean.exited) === 0 && /^SOLVER/m.test(text);
-  if (isDone) await ended;
+  const code = isDone ? await ended : undefined;
   if (existsSync(log)) copyFileSync(log, join(work, "solver.log"));
   if (!isDone) {
     console.error(text);
@@ -104,7 +108,9 @@ export const judgeBook = async (book: string, work: string, judge: Accepted): Pr
     process.stdout.write(text);
     return undefined;
   }
+  if (code !== 0) return refuse("its host stopped, so this is no verdict");
   if (getFileHash(book) !== hash) return refuse("the run's own copy of the book changed");
+  if (getWatch() !== judge.watch) return refuse("the Lean library changed during the run");
   const changed = getChanged(judge.folder);
   if (changed.length > 0) return refuse(`the accepted book ${judge.folder} changed during the run: ${changed.join(", ")}`);
   return { hash, lines: FRESH ? `${text}${TRUSTED}` : text.trimEnd() };

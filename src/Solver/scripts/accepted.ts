@@ -47,8 +47,8 @@ type Joined = {
   readonly judge?: string;
 };
 
-// book: its hash
-export type Accepted = { readonly folder: string; readonly book: string; readonly first: string };
+// book: its hash. watch: getWatch of the Lean library from before its laws were tested
+export type Accepted = { readonly folder: string; readonly book: string; readonly first: string; readonly watch: string };
 
 // constants
 
@@ -72,13 +72,23 @@ const writeRecord = (folder: string, record: Joined): void => {
   renameSync(file, join(folder, RECORD));
 };
 
-// a hash of the Lean library, the kernel and the version of Lean included
-const getLibrary = (): string =>
+// a hash of the files of the Lean library, the kernel and the version of Lean included, by what each one gives
+const getLibraryHash = (get: (file: string) => Buffer | string): string =>
   ["src/**/*.lean", "bend/bend2/bendtt.lean", "lean-toolchain", "lakefile.lean", "lake-manifest.json"]
     .flatMap((pattern) => globSync(pattern, { cwd: REPO }))
     .sort()
-    .reduce((hash, file) => hash.update(`${file}\0`).update(readFileSync(join(REPO, file))), createHash("sha256"))
+    .reduce((hash, file) => hash.update(`${file}\0`).update(get(join(REPO, file))), createHash("sha256"))
     .digest("hex");
+
+const getLibrary = (): string => getLibraryHash((file) => readFileSync(file));
+
+// when each file of the Lean library last changed. No program can set this time back, so two equal ones say that the
+// library was the same from the first to the second, also when somebody changed a file and then put it back
+export const getWatch = (): string =>
+  getLibraryHash((file) => {
+    const { ino, ctimeNs } = statSync(file, { bigint: true });
+    return `${ino} ${ctimeNs}\0`;
+  });
 
 // the folders of the accepted books, the last one that joined first
 const getFolders = (): string[] =>
@@ -115,14 +125,16 @@ export const getJudge = (): Accepted => {
   if (changed.length > 0) return stop(`the accepted book ${folder} changed since it joined: ${changed.join(", ")}. Take the folder away, and start from a kernel run`);
   const record = getRecord(folder);
   const { hashes, first } = record;
+  const watch = getWatch();
   const library = getLibrary();
   if (record.library !== library) {
     const { cmd, ...options } = getLawTest(folder);
     const { success } = Bun.spawnSync(cmd, { ...options, stdout: "inherit", stderr: "inherit" });
     if (!success) return stop(`the accepted book ${folder} lacks what the theorems of today ask of it: start from a kernel run`);
+    if (getWatch() !== watch) return stop("the Lean library changed during the test of the accepted book");
     writeRecord(folder, { ...record, library });
   }
-  return { folder, book: hashes["main.bendtt"] ?? "", first };
+  return { folder, book: hashes["main.bendtt"] ?? "", first, watch };
 };
 
 // runs a command that makes a file; when it fails, it throws
@@ -155,8 +167,10 @@ export const tryAcceptBook = (book: string, hash: string, compiler: string, judg
     // the word of the kernel stands above that of a solver
     if (judge !== undefined && existsSync(join(target, RECORD))) return undefined;
     make(getBend(join(REPO, "src/Solver/Core/serve.bend"), at("serve.bendtt")));
+    const watch = getWatch();
     const library = getLibrary();
     make(getLawTest(folder, folder));
+    if (getWatch() !== watch) return "the Lean library changed during the test of the book's laws";
     compile(compiler, at("main.book"), at("first.wasm"));
     compile(at("first.wasm"), at("main.book"), at("main.wasm"));
     compile(at("main.wasm"), at("serve.book"), at("serve.wasm"));

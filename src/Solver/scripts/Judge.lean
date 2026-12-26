@@ -18,11 +18,12 @@ import Solver.Logs
 -- What no program can check is that the log is true (Log.Served): the host sent these bytes to a session of the
 -- module, and got these replies.
 --
---   BOOK=prog.bendtt BYTES=file LOG=file END=file HASH=h JUDGE=j FIRST=k [FRESH=1] [STRICT=1] \
+--   BOOK=prog.bendtt BYTES=file LOG=file END=file PARENT=pid HASH=h JUDGE=j FIRST=k [FRESH=1] [STRICT=1] \
 --     lake lean src/Solver/scripts/Judge.lean
 --
 -- BYTES, LOG  the files of the host
 -- END         comes when the host has ended, with its exit code
+-- PARENT      the process that writes END, scripts/judge.ts
 -- HASH, JUDGE, FIRST: the hashes that the last line names, of BOOK, of the accepted book, and of the kernel's book at
 --         the start of its chain
 -- FRESH   1: BOOK is new, so the acceptance line comes. Else a line says that it is a forecast
@@ -69,25 +70,38 @@ def isWritten (path : String) (ps : List (Task ByteArray)) : IO Bool :=
       return Task.spawn fun _ => Pieces.same bytes p.get
     return same.all (·.get) && (← h.read 1).isEmpty
 
--- the exit code of the host, or none while it runs. A folder that is gone says that nobody waits for this any more
+-- the exit code of the host, or none while it runs. It throws when nobody waits for this any more: the folder is gone,
+-- or the process that would write the code (only Linux has the folder /proc to tell)
 def getEnd (path : System.FilePath) : IO (Option String) := do
   if ← path.pathExists then return some (← IO.FS.readFile path) |>.filter (· != "")
   if !(← (path.parent.getD ".").pathExists) then throw (IO.userError "the folder of the run is gone")
+  if (← System.FilePath.pathExists "/proc/self") && !(← System.FilePath.pathExists s!"/proc/{← Script.env "PARENT"}") then
+    throw (IO.userError "judge.ts is gone")
   return none
 
--- the number of defs of the book, that of its bytes, and whether the file of the host has them. The host writes the
--- whole file at its start, so this does not wait for its end. The book is not kept: the host needs the memory
-def ask (bytes : System.FilePath) (path : System.FilePath) : IO (Nat × Nat × Bool) := do
+-- the size of the file, and when it was last written
+def getState (path : System.FilePath) : IO (Option (Nat × IO.FS.SystemTime)) := do
+  if !(← path.pathExists) then return none
+  let data ← path.metadata
+  return some (data.byteSize.toNat, data.modified)
+
+-- the number of defs of the book, that of its bytes, whether the file of the host has them, and the state of the file
+-- when they were compared. The host writes the whole file at its start, so this does not wait for its end. The book is
+-- not kept: the host needs the memory
+def ask (bytes : System.FilePath) (path : System.FilePath) : IO (Nat × Nat × Bool × Option (Nat × IO.FS.SystemTime)) := do
   let bk ← Script.book
   let ps := pieces bk
   let size := ps.foldl (· + ·.get.size) 0
-  while (← getEnd path).isNone && !((← bytes.pathExists) && (← bytes.metadata).byteSize.toNat ≥ size) do IO.sleep 20
-  return (bk.defs.length, size, (← bytes.pathExists) && (← isWritten bytes.toString ps))
+  while (← getEnd path).isNone && ((← getState bytes).map (·.1)).getD 0 < size do IO.sleep 20
+  let state ← getState bytes
+  let same ← if state.isSome then isWritten bytes.toString ps else pure false
+  return (bk.defs.length, size, same, state)
 
 def judge : IO Unit := do
   let no (why : String) : IO Unit := IO.println s!"SOLVER: NOT ACCEPTED: {why}"
   let path ← Script.env "END"
-  let (count, size, same) ← ask (← Script.env "BYTES") path
+  let bytes ← Script.env "BYTES"
+  let (count, size, same, state) ← ask bytes path
   let mut code ← getEnd path
   while code.isNone do
     IO.sleep 20
@@ -96,6 +110,7 @@ def judge : IO Unit := do
   let some logs := readLogs (← IO.FS.readFile (← Script.env "LOG")) |
     return ← no "the log of the host is not one of sessions that each got the whole book before the first question"
   if !same then return ← no "the host sent other bytes than those of the book"
+  if (← getState bytes) != state then return ← no "the bytes of the book changed after they were compared"
   if !logs.all (Log.sentAll size) then return ← no "a session was not sent the whole book"
   if count == 0 then return ← no "the book has no def"
   if !Logs.foundAll count logs then return ← no "not every def is found"
