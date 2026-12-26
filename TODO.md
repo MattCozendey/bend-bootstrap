@@ -243,7 +243,7 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 **Ready to swap at any time** (the owner, 2026-12-25; now first, and all that PR #21 still takes in). The solver lives beside the kernel, and the owner can put it in the verdict's place whenever they want.
 
 - [ ] The run of the interpreter that shows where `src/main.wasm` comes from. The last one that a commit names is of 2026-12-21.
-- [ ] The owner: the bytes of a question and of an answer, the step in `README.md`, and whether CI also checks that our book holds the solver's law (`src/Solver/scripts/Missing.lean`) and pins the solver's statements.
+- [ ] The owner: the step in `README.md`, and whether CI also checks that our book holds the solver's law and pins the solver's statements.
 
 **Where the core says "do not know" and the kernel says yes** (measured 2026-12-25). Our own book needs none of them.
 
@@ -441,17 +441,15 @@ Before the first of them: points 1, 2 and 4 of "What is left of item 1".
 
 ### 1.6 The end-to-end law
 
-Two laws, approved by the owner on 2026-12-24. The exact text is in `src/Solver/Laws.lean`.
+Two laws, approved by the owner on 2026-12-24.
 
-> **A def** (`found_def_statement`). If the compiled solver replies `found` for some names of a book, with bodies for its holes, then for each of these names some part of the filled book that holds it is `WellTyped` and `Live` in the kernel.
+> **A def**. If the compiled solver replies `found` for some names of a book, with bodies for its holes, then for each of these names some part of the filled book that holds it is `WellTyped` and `Live` in the kernel.
 
-> **The whole book** (`found_book_statement`). If it replies `found` for the whole book, then the filled book has no name twice, and is `WellTyped` and `Live`.
+> **The whole book**. If it replies `found` for the whole book, then the filled book has no name twice, and is `WellTyped` and `Live`.
 
 With no holes, the filled book is the book itself. "No name twice" is there because the kernel's check asks for it, and `WellTyped` and `Live` do not say it.
 
 **The same two laws in Bend, for the new core** (`src/Solver/Core/laws.bend`: `Law.Def` and `Law.Book`, proven in `proofs/laws.bend`). The core gets the book as the bytes that the compiler reads, so what is checked is what is compiled. After any commands, each def that it answers `1` for is typed in the book, live, and the first of its name; and when each def has a `1`, from any number of sessions, so is the whole book. The statements do not change to make a proof easier.
-
-**The bytes of a question and of an answer are still open** (`Protocol` in the file; `src/Solver/Protocol.lean` proposes them). The owner sees them before the laws are frozen: two different questions must never have the same bytes, and neither must two answers.
 
 **An implication, and not an equality** (2026-12-24). `WellTyped` and `Live` are what the kernel's own soundness theorem gives when `Book.check` accepts a book, so the solver promises the same as the verdict. The kernel also refuses when its fuel ends, and there a better solver may answer `found`. That the solver answers `found` for each def that the verdict accepts is a test on our own book, and no law.
 
@@ -728,7 +726,6 @@ The files have the exact statements. "In a clone" means proven there and not mer
 
 | Law | Where | It says | State |
 | --- | --- | --- | --- |
-| `found_def`, `found_book` | `src/Solver/Laws.lean` | `found` is true, for a def and for the whole book (1.6). The ones to freeze. | proven for the proposed bytes; not frozen |
 | `counter_has_no_proof` | same file | A counterexample means that no proof exists. **In doubt** for books larger than the kept one: prove it, or state it for the kept book. | open |
 | `Law.Keeps`, `Law.Reads` of the shared store | `src/Solver/Store/spec.bend` | Opening or editing a book gives that book, and each book that was open before stays as it was. An answer is true in each book that agrees on what the answer read. | stated; for item 5. To add, with the exact text for the owner to approve first: up to one renaming (1.7) |
 | **Our solver must answer on ownership** (not written; with item 8) | Bend2 | When a def is well typed, uses its array once, and has enough fuel for its size, the answer is `found`. A law of our solver alone: the Solver Contract does not change, and there `unknown` stays allowed. | not written |
@@ -991,8 +988,8 @@ general only with a sound key.
 | `src/Theory/proofs/` | the metatheory ("What the proofs taught") |
 | `src/Solver/spec.bend` | the domain |
 | `src/Solver/Core/` | **the new core:** its laws (`laws.bend`, `solver_laws.bend`), the solver around it (`solver.bend`), the proofs (`proofs/`), and `bench/run.ts`, which runs it on a book |
-| `src/Solver/*.lean`, `src/Solver/Sound/` | the laws in Lean (`Laws.lean`), the proposed bytes (`Protocol.lean`), and the proofs (`Verdict.lean` has the last step) |
-| `src/Solver/scripts/` | `book.ts` (a fast writer of a whole book, for development only), `Missing.lean` (does our whole book have what the Lean laws ask) |
+| `src/Solver/*.lean`, `src/Solver/Sound/` | the laws in Lean (`Laws.lean`) |
+| `src/Solver/scripts/` | `book.ts` (a fast writer of a whole book, for development only) |
 | `src/Compiler/Facts/` | what the compiler asks our solver about the defs of a program, and the proof of what the answer allows |
 
 Proofs rest on the existing defs: a change of what one of them does breaks proofs. Add defs beside them, or change the
