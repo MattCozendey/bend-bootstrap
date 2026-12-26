@@ -3,8 +3,9 @@
 //
 //   [THREADS=n] [STRICT=1] [FRESH=1] [ACCEPTED=folder] bun src/Solver/scripts/judge.ts BOOK.bendtt WORK
 //
-// Judge.lean does the work, and the acceptance line is its line: any other end is no acceptance. Without FRESH=1, a
-// yes is only a forecast. Nothing of the judge comes from the source of today.
+// Judge.lean says yes or no, and the acceptance line is its line: any other end is no acceptance. The sessions of the
+// solver (host.ts) begin at once, beside it. Without FRESH=1, a yes is only a forecast. Nothing of the judge comes from
+// the source of today.
 //
 // Nothing here is the kernel's word: only src/verdict.ts without SOLVER says that. What the solver's word
 // rests on besides the theorem (chain, src/Solver/Chain.lean):
@@ -18,7 +19,7 @@
 
 // imports
 
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { getArgs, getFileHash, getLake, run } from "../../Shared/shared.ts";
 import { type Accepted, getChanged, getJudge } from "./accepted.ts";
@@ -26,6 +27,7 @@ import { type Accepted, getChanged, getJudge } from "./accepted.ts";
 // constants
 
 const FRESH = process.env.FRESH === "1";
+const HOST = join(import.meta.dirname, "host.ts");
 // what a yes rests on besides the theorem; the comment above and that of accepted.ts say more
 const TRUSTED = `SOLVER: this trusts, with no test:
   that the first src/main.wasm of the chain is what the interpreter writes for its book: nothing ran it on that book
@@ -55,33 +57,46 @@ export const getOwnBook = (book: string, work: string): string => {
 // the hash of the book (getOwnBook) and the lines that accept it, when the solver of the accepted book finds each of
 // its defs; else undefined. Each def that it does not find shows. The caller prints the lines, after its own last test:
 // no acceptance shows before all tests have passed. The log of the sessions stays in work
-export const judgeBook = (book: string, work: string, judge: Accepted): { readonly hash: string; readonly lines: string } | undefined => {
+export const judgeBook = async (book: string, work: string, judge: Accepted): Promise<{ readonly hash: string; readonly lines: string } | undefined> => {
   const refuse = (why: string): undefined => {
     console.log(`SOLVER: NOT ACCEPTED: ${why}`);
   };
+  const folder = dirname(book);
+  const at = (file: string): string => join(folder, file);
+  const [bytes, log, end] = [at("solver.bytes"), at("solver.log"), at("solver.end")];
+  const host = Bun.spawn([process.execPath, HOST, join(judge.folder, "serve.wasm"), book, bytes, log], {
+    // bun gives a fast memory to 8 memories, and a session has two. A session without them takes 1.5 times as long
+    env: { ...process.env, BUN_JSC_maxNumWasmFastMemories: "1024" },
+    stdout: "ignore",
+    stderr: "inherit",
+  });
+  process.on("exit", () => host.kill());
+  const hash = getFileHash(book);
   // the library, so that the theorems and the guard on their axioms check
   run(getLake(["build"]));
-  const hash = getFileHash(book);
-  const folder = dirname(book);
   // Lean's #eval keeps what it prints until its end; what the host says comes at once
-  const { stdout, success } = Bun.spawnSync({
+  const lean = Bun.spawn({
     ...getLake(["lean", "src/Solver/scripts/Judge.lean"], {
       BOOK: book,
-      WASM: join(judge.folder, "serve.wasm"),
+      BYTES: bytes,
+      LOG: log,
+      END: end,
       HASH: hash,
       JUDGE: judge.book,
       FIRST: judge.first,
-      WORK: folder,
-      BUN: process.execPath,
       FRESH: FRESH ? "1" : "",
     }),
     stdout: "pipe",
     stderr: "inherit",
   });
-  const text = `${stdout}`;
-  const log = join(folder, "solver.log");
+  process.on("exit", () => lean.kill());
+  // Judge.lean waits for this file, unless it ends before
+  const ended = host.exited.then((code) => writeFileSync(end, `${code}`));
+  const text = await new Response(lean.stdout).text();
+  const isDone = (await lean.exited) === 0 && /^SOLVER/m.test(text);
+  if (isDone) await ended;
   if (existsSync(log)) copyFileSync(log, join(work, "solver.log"));
-  if (!success || !/^SOLVER/m.test(text)) {
+  if (!isDone) {
     console.error(text);
     return refuse("the run stopped, so this is no verdict");
   }
@@ -101,7 +116,7 @@ if (import.meta.main) {
   const [book, workArg] = getArgs("BOOK.bendtt", "WORK");
   const work = resolve(workArg);
   mkdirSync(work, { recursive: true });
-  const judged = judgeBook(getOwnBook(resolve(book), work), work, getJudge());
+  const judged = await judgeBook(getOwnBook(resolve(book), work), work, getJudge());
   if (judged === undefined) process.exit(1);
   console.log(judged.lines);
 }

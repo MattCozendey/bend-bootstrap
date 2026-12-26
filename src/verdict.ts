@@ -251,7 +251,7 @@ if (!kept) writeFileSync(getStamp(book), inputs);
 const keys = join(REPO, ".cache", "verdict", "keys");
 // what is judged is what joins the accepted books, also when another run writes WORK's book in the meantime
 const own = FRESH || SOLVER ? getOwnBook(book, work) : book;
-const found = judge && judgeBook(own, work, judge);
+const found = judge && (await judgeBook(own, work, judge));
 const judged = judge ? found?.hash : await checkBook(own, join(work, "verdict.log"), keys);
 if (judged === undefined) process.exit(1);
 if ((FRESH || SOLVER) && getInputsHash() !== inputs) {

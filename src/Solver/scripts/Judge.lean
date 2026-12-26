@@ -8,22 +8,23 @@ import Solver.Logs
 -- Whether the compiled solver of an accepted book finds each def of the book of a .bendtt file: found_logs
 -- (src/Solver/Logs.lean). scripts/judge.ts runs it.
 --
--- It starts the host (scripts/host.ts), which makes the bytes of the book from the text, runs the sessions and writes
--- down, in order, what each one was sent and what it replied. Meanwhile this reads the text with the kernel's own
--- parser, and makes the bytes of that book (pieces_write, src/Solver/Pieces.lean). At the end the file of the host must
--- have the same bytes, each one. From the log this says yes or no, by two tests of
+-- The host (scripts/host.ts) runs meanwhile: it makes the bytes of the book from the text, runs the sessions and writes
+-- down, in order, what each one was sent and what it replied. This reads the text with the kernel's own parser, and makes
+-- the bytes of that book (pieces_write, src/Solver/Pieces.lean). The file of the host must have the same bytes, each one.
+-- When the host has ended, its log says yes or no, by two tests of
 -- found_logs: each session was sent all bytes of the book, and each index of the book has a 1. The third one, that the
 -- accepted book has the proofs of its solver, is Accept.lean's, from when that book joined.
 --
 -- What no program can check is that the log is true (Log.Served): the host sent these bytes to a session of the
 -- module, and got these replies.
 --
---   BOOK=prog.bendtt WASM=serve.wasm HASH=h JUDGE=j FIRST=k WORK=folder BUN=bun [FRESH=1] [STRICT=1] \
+--   BOOK=prog.bendtt BYTES=file LOG=file END=file HASH=h JUDGE=j FIRST=k [FRESH=1] [STRICT=1] \
 --     lake lean src/Solver/scripts/Judge.lean
 --
--- WASM    the solver of the accepted book. HASH, JUDGE, FIRST: the hashes that the last line names, of BOOK, of the
---         accepted book, and of the kernel's book at the start of its chain
--- WORK    a folder of this run alone
+-- BYTES, LOG  the files of the host
+-- END         comes when the host has ended, with its exit code
+-- HASH, JUDGE, FIRST: the hashes that the last line names, of BOOK, of the accepted book, and of the kernel's book at
+--         the start of its chain
 -- FRESH   1: BOOK is new, so the acceptance line comes. Else a line says that it is a forecast
 
 open Quan Term
@@ -68,29 +69,33 @@ def isWritten (path : String) (ps : List (Task ByteArray)) : IO Bool :=
       return Task.spawn fun _ => Pieces.same bytes p.get
     return same.all (·.get) && (← h.read 1).isEmpty
 
--- the number of defs of the book, and its bytes. The book is not kept: the host needs the memory
-def ask : IO (Nat × List (Task ByteArray)) := do
+-- the exit code of the host, or none while it runs. A folder that is gone says that nobody waits for this any more
+def getEnd (path : System.FilePath) : IO (Option String) := do
+  if ← path.pathExists then return some (← IO.FS.readFile path) |>.filter (· != "")
+  if !(← (path.parent.getD ".").pathExists) then throw (IO.userError "the folder of the run is gone")
+  return none
+
+-- the number of defs of the book, that of its bytes, and whether the file of the host has them. The host writes the
+-- whole file at its start, so this does not wait for its end. The book is not kept: the host needs the memory
+def ask (bytes : System.FilePath) (path : System.FilePath) : IO (Nat × Nat × Bool) := do
   let bk ← Script.book
-  return (bk.defs.length, pieces bk)
+  let ps := pieces bk
+  let size := ps.foldl (· + ·.get.size) 0
+  while (← getEnd path).isNone && !((← bytes.pathExists) && (← bytes.metadata).byteSize.toNat ≥ size) do IO.sleep 20
+  return (bk.defs.length, size, (← bytes.pathExists) && (← isWritten bytes.toString ps))
 
 def judge : IO Unit := do
-  let work ← Script.env "WORK"
   let no (why : String) : IO Unit := IO.println s!"SOLVER: NOT ACCEPTED: {why}"
-  let host ← IO.Process.spawn {
-    cmd := ← Script.env "BUN"
-    args := #["src/Solver/scripts/host.ts", ← Script.env "WASM", ← Script.env "BOOK", s!"{work}/solver.bytes",
-      s!"{work}/solver.log"]
-    -- bun gives a fast memory to 8 memories, and a session has two. A session without them takes 1.5 times as long
-    env := #[("BUN_JSC_maxNumWasmFastMemories", some "1024")] }
-  let (count, ps) ← try ask catch e => do
-    host.kill
-    let _ ← host.wait
-    throw e
-  if (← host.wait) != 0 then return ← no "its host stopped, so this is no verdict"
-  let some logs := readLogs (← IO.FS.readFile s!"{work}/solver.log") |
+  let path ← Script.env "END"
+  let (count, size, same) ← ask (← Script.env "BYTES") path
+  let mut code ← getEnd path
+  while code.isNone do
+    IO.sleep 20
+    code ← getEnd path
+  if code != some "0" then return ← no "its host stopped, so this is no verdict"
+  let some logs := readLogs (← IO.FS.readFile (← Script.env "LOG")) |
     return ← no "the log of the host is not one of sessions that each got the whole book before the first question"
-  if !(← isWritten s!"{work}/solver.bytes" ps) then return ← no "the host sent other bytes than those of the book"
-  let size := ps.foldl (· + ·.get.size) 0
+  if !same then return ← no "the host sent other bytes than those of the book"
   if !logs.all (Log.sentAll size) then return ← no "a session was not sent the whole book"
   if count == 0 then return ← no "the book has no def"
   if !Logs.foundAll count logs then return ← no "not every def is found"
