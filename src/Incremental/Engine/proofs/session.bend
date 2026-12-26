@@ -19,6 +19,7 @@ import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/walk_orig.bend as Wo
 import ../../impl.bend as Inc
 import ../impl.bend as En
+import ../../../Book/Same/impl.bend as Sm
 import ../spec.bend as Sp
 import ./ops.bend as Op
 import ./turns.bend as Tn
@@ -166,7 +167,7 @@ def homes.new(b: Bool, -c: Bool, -l: Lk.Linked, +es: List<&2, Lk.Edit>, -ps: Lis
 def whole.is(+s: Lk.Step, +us: Tn.Users(), +os: List<&2, Nt.Home>, e: New(s)) -> {En.Step.whole(s) == Lk.Step.patches(s, En.Step.homes(s, us, os)) : List<&2, Lk.Patch>}:
   match s:
     case Lk.Step{+o, +l, +es, +ps, +cs}:
-      %homes.new(Nat.is_eq(Lk.Linked.count(o), 0n), En.Names.same(Lk.Labels.others(Lk.Linked.labels(o)), Lk.Labels.others(Lk.Linked.labels(l))), l, es, ps, us, os, e) :
+      %homes.new(Nat.is_eq(Lk.Linked.count(o), 0n), Sm.Names.same(Lk.Labels.others(Lk.Linked.labels(o)), Lk.Labels.others(Lk.Linked.labels(l))), l, es, ps, us, os, e) :
         {En.Step.whole(Lk.Step{o, l, es, ps, cs}) == Lk.Step.patches(Lk.Step{o, l, es, ps, cs}, _) : List<&2, Lk.Patch>}
       {==}
 

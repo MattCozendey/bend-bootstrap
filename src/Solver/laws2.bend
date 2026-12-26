@@ -9,6 +9,7 @@ import ./Terms/meaning.bend as Mn
 import ./impl.bend as S
 import ./spec.bend as D
 import ./laws.bend as L
+import ./Core/solver_laws.bend as Sl
 
 # Laws of what is no operation of the contract
 # ============================================
@@ -46,7 +47,7 @@ def Sides.Same(ds: List<&2, Bk.Def>, x: Bk.Term, y: Bk.Term) -> Type:
 # what the answer a for the def j asks: when it is the byte 1, the type that the compiled
 # instance has for j is an equation, and the two sides have one value in the instance's book.
 # The byte 0 and no answer ask nothing: the def is then not proven, or its whole check runs
-def Answer.Given(c: S.Compiled, i: S.Instance, j: Nat, a: U32) -> Type:
+def Answer.Given(c: S.Compiled, i: D.Instance, j: Nat, a: U32) -> Type:
   {U32.is_eq(a, 49) == True{} : Bool} -> Sigma<
     T.Tm,
     x => Sigma<
@@ -55,10 +56,10 @@ def Answer.Given(c: S.Compiled, i: S.Instance, j: Nat, a: U32) -> Type:
         T.Tm,
         A => Sigma<
           {L.Compiled.type(c, j) == Some{T.Tm.Eql{x, y, A}} : Maybe<&2, T.Tm>},
-          _ => Sides.Same(L.Instance.book(i), Mn.Tm.back(L.Compiled.ns(c), x), Mn.Tm.back(L.Compiled.ns(c), y))>>>>
+          _ => Sides.Same(Sl.Instance.book(i), Mn.Tm.back(L.Compiled.ns(c), x), Mn.Tm.back(L.Compiled.ns(c), y))>>>>
 
 # Answer.Given of each def of owing and its answer, as Solver.settle reads them
-def Answers.Given(+c: S.Compiled, +i: S.Instance, owing: List<&2, Nat>, +answers: List<&2, Word(8n)>) -> Type:
+def Answers.Given(+c: S.Compiled, +i: D.Instance, owing: List<&2, Nat>, +answers: List<&2, Word(8n)>) -> Type:
   match owing:
     case Nil{}:
       Unit
@@ -75,7 +76,7 @@ def Answers.Given(+c: S.Compiled, +i: S.Instance, owing: List<&2, Nat>, +answers
 # the compiled instance nor Compute.Kept has its bytes), so it is a law of the session
 # program's trace (src/Session/impl.bend), not of Solver.settle
 def Law.Settle() -> Type:
-  @c: S.Compiled -> @i: S.Instance -> @owing: List<&2, Nat> -> @answers: List<&2, Word(8n)> -> L.Represents(c, i) -> Answers.Given(
+  @c: S.Compiled -> @i: D.Instance -> @owing: List<&2, Nat> -> @answers: List<&2, Word(8n)> -> L.Represents(c, i) -> Answers.Given(
     c,
     i,
     owing,
@@ -93,21 +94,21 @@ def Law.Closed() -> Type:
 # A fill as a witness
 # -------------------
 
-def Instance.open(i: S.Instance) -> List<&2, List<&2, Word(8n)>>:
+def Instance.open(i: D.Instance) -> List<&2, List<&2, Word(8n)>>:
   match i:
-    case S.Instance{_, open}:
+    case D.Instance{_, open}:
       open
 
 # the question that asks that the def k is proven
-def Question.proven(k: List<&2, Word(8n)>) -> S.Question:
-  S.Question{[S.Asked{S.Position{k, S.Claim.Proven{}}, Contract.Obey{}}], Contract.Ignore{}}
+def Question.proven(k: List<&2, Word(8n)>) -> D.Question:
+  D.Question{[D.Asked{D.Position{k, D.Claim.Proven{}}, Contract.Obey{}}], Contract.Ignore{}}
 
 # what a fill as a fact owes for the hole k, the page p and the body v that it gave: the page
 # gives found at the position 0 and lists a witness there; the witness is a world (it permits
 # itself alone, D.Permits) in which the body of k is v, with any body of the book; and it is
 # valid for the question "k is proven": k is proven in the instance's book with the world's
 # bodies
-def Fill.Fact(i: S.Instance, k: List<&2, Word(8n)>, p: S.Page, v: Bk.Term) -> Type:
+def Fill.Fact(i: D.Instance, k: List<&2, Word(8n)>, p: S.Page, v: Bk.Term) -> Type:
   Sigma<
     L.Gives(p, 0n, Contract.Verdict.Found{}),
     _ => Sigma<
@@ -118,7 +119,7 @@ def Fill.Fact(i: S.Instance, k: List<&2, Word(8n)>, p: S.Page, v: Bk.Term) -> Ty
           @x: Bk.Term -> {D.World.body(Instance.open(i), w, k, x) == v : Bk.Term},
           _ => Contract.Witness.Valid(D.domain(), i, Question.proven(k), w)>>>>
 
-def Fill.Fact.of(i: S.Instance, k: List<&2, Word(8n)>, out: S.Page & Maybe<&2, Bk.Term>) -> Type:
+def Fill.Fact.of(i: D.Instance, k: List<&2, Word(8n)>, out: S.Page & Maybe<&2, Bk.Term>) -> Type:
   (p, body) = out
   @v: Bk.Term -> {body == Some{v} : Maybe<&2, Bk.Term>} -> Fill.Fact(i, k, p, v)
 
@@ -133,7 +134,7 @@ def Fill.Fact.of(i: S.Instance, k: List<&2, Word(8n)>, out: S.Page & Maybe<&2, B
 # world; give the body as a term of the book (Tm.back); and list the world on a page
 # (L.Witnesses is Empty today, so no op meets this law today)
 def Law.Fill(op: S.Compiled -> List<&2, Word(8n)> -> Nat -> S.Page & Maybe<&2, Bk.Term>) -> Type:
-  @c: S.Compiled -> @i: S.Instance -> @k: List<&2, Word(8n)> -> @work: Nat -> L.Represents(c, i) -> {
+  @c: S.Compiled -> @i: D.Instance -> @k: List<&2, Word(8n)> -> @work: Nat -> L.Represents(c, i) -> {
     Th.Names.has(Instance.open(i), k) == True{} : Bool
   } -> Fill.Fact.of(i, k, op(c, k, work))
 
@@ -168,11 +169,11 @@ def Counter.At(ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>, xs: List<&2, Bk.Term
 # (obey) that the type of a def k is true; the page lists arguments xs for k there; and in
 # EACH world, xs are the arguments of a counterexample of the type of k (D.Counter), so no
 # world matches the question
-def None.Shown(i: S.Instance, batch: List<&2, S.Question>, p: S.Page) -> Type:
+def None.Shown(i: D.Instance, batch: List<&2, D.Question>, p: S.Page) -> Type:
   @at: Nat -> L.Gives(p, at, Contract.Verdict.None{}) -> Sigma<
-    S.Question,
+    D.Question,
     q => Sigma<
-      {D.question_at(batch, at) == Some{q} : Maybe<&1, S.Question>},
+      {D.question_at(batch, at) == Some{q} : Maybe<&1, D.Question>},
       _ => Sigma<
         List<&2, Word(8n)>,
         k => Sigma<
@@ -180,10 +181,10 @@ def None.Shown(i: S.Instance, batch: List<&2, S.Question>, p: S.Page) -> Type:
           xs => Sigma<
             Counters(p, at, k, xs),
             _ => Sigma<
-              {D.tag(q, S.Position{k, S.Claim.True{}}) == Contract.Obey{} : Contract.Tag},
+              {D.tag(q, D.Position{k, D.Claim.True{}}) == Contract.Obey{} : Contract.Tag},
               _ => @w: List<&2, Bk.Term> -> Counter.At(D.Instance.fill(i, w), k, xs)>>>>>>
 
-def None.Shown.of(i: S.Instance, batch: List<&2, S.Question>, solved: Contract.Solved<S.Page, S.Session>) -> Type:
+def None.Shown.of(i: D.Instance, batch: List<&2, D.Question>, solved: Contract.Solved<S.Page, S.Session>) -> Type:
   match solved:
     case Contract.Solved{page, _, _, _}:
       None.Shown(i, batch, page)
@@ -192,7 +193,7 @@ def None.Shown.of(i: S.Instance, batch: List<&2, S.Question>, solved: Contract.S
 # no page gives a none (Row.of), so the law holds with nothing listed; it binds the code that
 # will give one
 def Law.None() -> Type:
-  @i: S.Instance -> @batch: List<&2, S.Question> -> @implied: Contract.ImpliedVerdict -> @s: S.Session -> L.Serves(
+  @i: D.Instance -> @batch: List<&2, D.Question> -> @implied: Contract.ImpliedVerdict -> @s: S.Session -> L.Serves(
     s,
     i,
     batch,
@@ -227,4 +228,4 @@ def Facts.True(+ds: List<&2, Bk.Def>, fs: List<&2, Fact>) -> Type:
 # of each instance that the compiled instance represents. NOT BUILT: the op is to give, for a
 # def that is proven, the names of the defs that its proof saw (the seen of Prove.go)
 def Law.Fact(op: S.Compiled -> List<&2, Fact>) -> Type:
-  @c: S.Compiled -> @i: S.Instance -> L.Represents(c, i) -> Facts.True(L.Instance.book(i), op(c))
+  @c: S.Compiled -> @i: D.Instance -> L.Represents(c, i) -> Facts.True(Sl.Instance.book(i), op(c))

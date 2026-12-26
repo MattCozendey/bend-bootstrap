@@ -1,6 +1,6 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../impl.bend as S
+import ../spec.bend as S
 import ./impl.bend as St
 import ./intern.bend as In
 

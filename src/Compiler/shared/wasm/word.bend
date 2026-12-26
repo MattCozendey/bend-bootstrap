@@ -304,6 +304,9 @@ def is_eq.cmp(c: Cmp, h: {Cmp.is_eq(c) == True{} : Bool}) -> {c == EQ{} : Cmp}:
     case GT{}:
       K.ff({GT{} == EQ{} : Cmp}, h)
 
+def byte_same(+a: Word(8n), +b: Word(8n), h: {Sd.Byte.is_eq(a, b) == True{} : Bool}) -> {a == b : Word(8n)}:
+  eq.word(8n, a, b, is_eq.cmp(Word.cmp(8n, a, b), h))
+
 # what out gives of a difference, from the order of its terms
 def over(c: Cmp, k: Bool) -> Bool:
   match c:

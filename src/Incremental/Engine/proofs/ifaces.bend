@@ -16,6 +16,7 @@ import ../../../Compiler/Build/proofs/code.bend as Co
 import ../impl.bend as Eg
 import ./sets.bend as St
 import ./same.bend as Sm
+import ../../../Book/Same/proof.bend as Ps
 
 # The test
 # --------
@@ -60,7 +61,7 @@ def iface.eq(i: Maybe<&2, Bd.Iface>, j: Maybe<&2, Bd.Iface>, -s: Bool, +h: {Eg.I
       K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == None{} : Maybe<&2, Bd.Iface>}, h)
     case Some{Bd.Iface{Fc.Info{+xd, +xw, None{}, None{}, +xl}, Nil{}}} Some{Bd.Iface{Fc.Info{+yd, +yw, None{}, None{}, +yl}, Nil{}}}:
       %Sm.flags.eq(xd, yd, K.and.l(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), K.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{_, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
-      %Sm.nat.eq(xw, yw, K.and.r(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), K.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{xd, _, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
+      %Ps.nat.eq(xw, yw, K.and.r(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), K.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{xd, _, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
       %Sm.bool.eq(xl, yl, K.and.r(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h)) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, _}, Nil{}}} : Maybe<&2, Bd.Iface>}
       {==}
     case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}}:

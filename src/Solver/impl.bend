@@ -12,55 +12,32 @@ import ./Terms/synth.bend as Y
 import ./Terms/show.bend as Sh
 import ./Terms/refute.bend as R
 import ./Terms/compute.bend as Cm
+import ./spec.bend as Sp
 
 # Solver
 # ======
 #
 # The solver of defs (TODO.md, the Parser and the Solver), under the Solver Contract
-# (src/solver_contract/README.md). This file has what a caller writes: an instance, a
-# question and a position. spec.bend says what they mean.
+# (src/solver_contract/README.md). spec.bend has what a caller writes, an instance, a
+# question and a position, and says what they mean.
 
 # Types
 # -----
 
-# what a question may ask of a def: that it is proven, or that its type, read as a statement,
-# is true
-type Claim is Data:
-  Claim.Proven{}
-  Claim.True{}
-
-# a constraint position: a def's name and a claim on it
-type Position is Data:
-  Position{k: List<&2, Word(8n)>, claim: Claim}
-
-# a book, and the names of its open defs: a world gives their bodies, and the bodies that the
-# book has for them say nothing
-type Instance is Data:
-  Instance{ds: List<&2, Bk.Def>, open: List<&2, List<&2, Word(8n)>>}
-
-# the tag of a position that a question names
-type Asked is Data:
-  Asked{at: Position, tag: Contract.Tag}
-
-# a question: the tags of the positions that it names, the first one of a position first,
-# and the tag of every other position
-type Question is Data:
-  Question{asked: List<&2, Asked>, rest: Contract.Tag}
-
 # what the solver could not establish, and why. A hint is no fact
 type Hint is Data:
   # the def did not check; this is not certain
-  Hint.refused{at: Position}
+  Hint.refused{at: Sp.Position}
   # the def checks, but the def dep, which its proof rests on, did not; this is not certain
-  Hint.needs{at: Position, dep: List<&2, Word(8n)>}
+  Hint.needs{at: Sp.Position, dep: List<&2, Word(8n)>}
   # the fuel ended in the check of the def
-  Hint.fuel{at: Position}
+  Hint.fuel{at: Sp.Position}
   # the solver has no way yet to establish this tag at this position
-  Hint.open{at: Position, tag: Contract.Tag}
+  Hint.open{at: Sp.Position, tag: Contract.Tag}
   # the question asks something of every position that it does not name
   Hint.rest{tag: Contract.Tag}
   # two defs of the book have the name of the position: no answer for it is found
-  Hint.two{at: Position}
+  Hint.two{at: Sp.Position}
 
 # the answer to the question at a position of the batch. reads: each def whose type (an even
 # number, twice its index) or whose body (an odd one) the answer read
@@ -107,7 +84,7 @@ type Compiled is Data:
 # a compiled instance, a batch, an implied verdict, and the questions that are left, the
 # first of them at the position next
 type Session is Data:
-  Session{compiled: Compiled, batch: List<&2, Question>, implied: Contract.ImpliedVerdict, left: List<&2, Question>, next: Nat}
+  Session{compiled: Compiled, batch: List<&2, Sp.Question>, implied: Contract.ImpliedVerdict, left: List<&2, Sp.Question>, next: Nat}
 
 # the tables of an instance
 type Tables is Data:
@@ -192,13 +169,13 @@ def Compiled.of.names(ds: List<&2, Bk.Def>, +names: Nm.Trie<Nat>, +labels: T.Lab
   Compiled.of.defs(labels, names, T.Dfs.go(ds, names, T.Labels.numbers(labels)))
 
 # the compiled instance of an instance
-def Compiled.of(instance: Instance) -> Compiled:
+def Compiled.of(instance: Sp.Instance) -> Compiled:
   match instance:
-    case Instance{+ds, _}:
+    case Sp.Instance{+ds, _}:
       Compiled.of.names(ds, T.Names.of(ds, 0n), T.Labels.defs(ds, T.Labels.new()))
 
 # operation 1 of the contract
-def Solver.compile(instance: Instance, fuel: U32) -> Compiled & U32:
+def Solver.compile(instance: Sp.Instance, fuel: U32) -> Compiled & U32:
   (Compiled.of(instance), fuel)
 
 # Check
@@ -845,7 +822,7 @@ def Reads.join(log: List<&2, Nat>, reads: List<&2, Nat>) -> List<&2, Nat>:
     case Con{r, rest}:
       Con{r, Reads.join(rest, reads)}
 
-def Hint.bad(own: Bool, at: Position, dep: List<&2, Word(8n)>) -> Hint:
+def Hint.bad(own: Bool, at: Sp.Position, dep: List<&2, Word(8n)>) -> Hint:
   match own:
     case True{}:
       Hint.refused{at}
@@ -853,7 +830,7 @@ def Hint.bad(own: Bool, at: Position, dep: List<&2, Word(8n)>) -> Hint:
       Hint.needs{at, dep}
 
 # what a proof of the def j leaves open
-def Open.proved(p: Proved, +j: Nat, at: Position, o: Open) -> Open:
+def Open.proved(p: Proved, +j: Nat, at: Sp.Position, o: Open) -> Open:
   match p o:
     case Proved{+c, None{}, False{}} Open{hints, reads, _}:
       Open{hints, Reads.join(Compiled.reads(c, j), reads), c}
@@ -874,36 +851,36 @@ def Open.compiled(o: Open) -> Compiled:
 
 # what one tag of a question leaves open: nothing when it asks nothing, when no def has the
 # name, or when the def is asked to be proven and it is
-def Asked.open(claim: Claim, tag: Contract.Tag, +k: List<&2, Word(8n)>, i: Maybe<&2, Nat>, +o: Open) -> Open:
+def Asked.open(claim: Sp.Claim, tag: Contract.Tag, +k: List<&2, Word(8n)>, i: Maybe<&2, Nat>, +o: Open) -> Open:
   match claim tag i:
     case _ Contract.Ignore{} _:
       o
     case _ _ None{}:
       o
-    case Claim.Proven{} Contract.Obey{} Some{+j}:
-      Open.proved(Compiled.prove(Open.compiled(o), j), j, Position{k, Claim.Proven{}}, o)
+    case Sp.Claim.Proven{} Contract.Obey{} Some{+j}:
+      Open.proved(Compiled.prove(Open.compiled(o), j), j, Sp.Position{k, Sp.Claim.Proven{}}, o)
     case cl t Some{_}:
-      Open.hint(Hint.open{Position{k, cl}, t}, o)
+      Open.hint(Hint.open{Sp.Position{k, cl}, t}, o)
 
 # what one tag of a question leaves open at a name that two defs have: the answer is not
 # found, when the tag asks something
-def Asked.two(tag: Contract.Tag, at: Position, o: Open) -> Open:
+def Asked.two(tag: Contract.Tag, at: Sp.Position, o: Open) -> Open:
   match tag:
     case Contract.Ignore{}:
       o
     case _:
       Open.hint(Hint.two{at}, o)
 
-def Asked.none(two: Bool, claim: Claim, tag: Contract.Tag, k: List<&2, Word(8n)>, o: Open) -> Open:
+def Asked.none(two: Bool, claim: Sp.Claim, tag: Contract.Tag, k: List<&2, Word(8n)>, o: Open) -> Open:
   match two:
     case True{}:
-      Asked.two(tag, Position{k, claim}, o)
+      Asked.two(tag, Sp.Position{k, claim}, o)
     case False{}:
       Asked.open(claim, tag, k, None{}, o)
 
 # Asked.open for the index i that the names have for k; a name with no index can be a name
 # that two defs have
-def Asked.at(i: Maybe<&2, Nat>, claim: Claim, tag: Contract.Tag, +k: List<&2, Word(8n)>, +o: Open) -> Open:
+def Asked.at(i: Maybe<&2, Nat>, claim: Sp.Claim, tag: Contract.Tag, +k: List<&2, Word(8n)>, +o: Open) -> Open:
   match i:
     case Some{j}:
       Asked.open(claim, tag, k, Some{j}, o)
@@ -911,11 +888,11 @@ def Asked.at(i: Maybe<&2, Nat>, claim: Claim, tag: Contract.Tag, +k: List<&2, Wo
       Asked.none(Compiled.two(Open.compiled(o), k), claim, tag, k, o)
 
 # what the tags of a question leave open. at: the position of the question in its batch
-def Question.open(asked: List<&2, Asked>, +at: Nat, +o: Open) -> Open:
+def Question.open(asked: List<&2, Sp.Asked>, +at: Nat, +o: Open) -> Open:
   match asked:
     case Nil{}:
       o
-    case Con{Asked{Position{+k, claim}, tag}, rest}:
+    case Con{Sp.Asked{Sp.Position{+k, claim}, tag}, rest}:
       Question.open(rest, at, Asked.at(Compiled.find(Open.compiled(o), at, k), claim, tag, k, o))
 
 def Rest.open(rest: Contract.Tag, o: Open) -> Open:
@@ -944,29 +921,20 @@ def Answered.cons(at: Nat, o: Open, rest: Compiled -> Answered) -> Answered:
       Answered.put(Row.of(at, hints, reads), rest(c))
 
 # the answers to at most n questions, the first one at the position at
-def Rows.of(n: Nat, qs: List<&2, Question>, +at: Nat, +c: Compiled) -> Answered:
+def Rows.of(n: Nat, qs: List<&2, Sp.Question>, +at: Nat, +c: Compiled) -> Answered:
   match n qs:
     case 0n _:
       Answered{Nil{}, c}
     case _ Nil{}:
       Answered{Nil{}, c}
-    case 1n+m Con{Question{asked, rest}, more}:
+    case 1n+m Con{Sp.Question{asked, rest}, more}:
       Answered.cons(
         at,
         Rest.open(rest, Question.open(asked, at, Open{Nil{}, Nil{}, c})),
         d => Rows.of(m, more, 1n+at, d)
       )
 
-def Questions.drop(n: Nat, qs: List<&2, Question>) -> List<&2, Question>:
-  match n qs:
-    case 0n rest:
-      rest
-    case _ Nil{}:
-      Nil{}
-    case 1n+m Con{_, more}:
-      Questions.drop(m, more)
-
-def Questions.is_empty(qs: List<&2, Question>) -> Bool:
+def Questions.is_empty(qs: List<&2, Sp.Question>) -> Bool:
   match qs:
     case Nil{}:
       True{}
@@ -977,11 +945,11 @@ def Questions.is_empty(qs: List<&2, Question>) -> Bool:
 # -----------
 
 # operation 2 of the contract
-def Solver.start(compiled: Compiled, batch: List<&2, Question>, implied: Contract.ImpliedVerdict) -> Session:
+def Solver.start(compiled: Compiled, batch: List<&2, Sp.Question>, implied: Contract.ImpliedVerdict) -> Session:
   +b = batch
   Session{compiled, b, implied, b, 0n}
 
-def Solver.page.done(fuel: U32, batch: List<&2, Question>, implied: Contract.ImpliedVerdict, +after: List<&2, Question>, next: Nat, a: Answered) -> Contract.Solved<Page, Session>:
+def Solver.page.done(fuel: U32, batch: List<&2, Sp.Question>, implied: Contract.ImpliedVerdict, +after: List<&2, Sp.Question>, next: Nat, a: Answered) -> Contract.Solved<Page, Session>:
   match a:
     case Answered{rows, compiled}:
       Contract.Solved{Page{rows}, Session{compiled, batch, implied, after, next}, fuel, Questions.is_empty(after)}
@@ -989,7 +957,7 @@ def Solver.page.done(fuel: U32, batch: List<&2, Question>, implied: Contract.Imp
 def Solver.page.of(+n: Nat, fuel: U32, s: Session) -> Contract.Solved<Page, Session>:
   match s:
     case Session{compiled, batch, implied, +left, +next}:
-      Solver.page.done(fuel, batch, implied, Questions.drop(n, left), Nat.add(next, n), Rows.of(n, left, next, compiled))
+      Solver.page.done(fuel, batch, implied, Sp.Questions.drop(n, left), Nat.add(next, n), Rows.of(n, left, next, compiled))
 
 # operation 3 of the contract: at most as many answers as the fuel and the limits allow. The
 # session that it gives back knows what each answer read
@@ -1002,7 +970,7 @@ def Solver.page(session: Session, fuel: U32, limits: Contract.Limits) -> Contrac
   )
 
 # operation 4 of the contract
-def Solver.end(session: Session) -> Compiled & List<&2, Question>:
+def Solver.end(session: Session) -> Compiled & List<&2, Sp.Question>:
   match session:
     case Session{compiled, batch, _, _, _}:
       (compiled, batch)
@@ -1165,15 +1133,15 @@ def Solver.edit(c: Compiled, d: Bk.Def) -> Edited:
       Edit.go(labels, count, names, keys, tt, tb, all, reads, users, laws, pv, Nm.Trie.get(Nat, k, names), k, A, v, o)
 
 # the question that asks of the def at the index i that it is proven, when the def has a name
-def Question.proven(k: Maybe<&2, List<&2, Word(8n)>>) -> Question:
+def Question.proven(k: Maybe<&2, List<&2, Word(8n)>>) -> Sp.Question:
   match k:
     case Some{n}:
-      Question{Con{Asked{Position{n, Claim.Proven{}}, Contract.Obey{}}, Nil{}}, Contract.Ignore{}}
+      Sp.Question{Con{Sp.Asked{Sp.Position{n, Sp.Claim.Proven{}}, Contract.Obey{}}, Nil{}}, Contract.Ignore{}}
     case None{}:
-      Question{Nil{}, Contract.Ignore{}}
+      Sp.Question{Nil{}, Contract.Ignore{}}
 
 # of each def of the indexes, that it is proven
-def Batch.again(again: List<&2, Nat>, +keys: M.Table<List<&2, Word(8n)>>) -> List<&2, Question>:
+def Batch.again(again: List<&2, Nat>, +keys: M.Table<List<&2, Word(8n)>>) -> List<&2, Sp.Question>:
   match again:
     case Nil{}:
       Nil{}
@@ -1181,7 +1149,7 @@ def Batch.again(again: List<&2, Nat>, +keys: M.Table<List<&2, Word(8n)>>) -> Lis
       Con{Question.proven(M.Table.get(List<&2, Word(8n)>, keys, i)), Batch.again(rest, keys)}
 
 # of each of the n defs from the index i on, that it is proven
-def Batch.from(n: Nat, +i: Nat, +keys: M.Table<List<&2, Word(8n)>>) -> List<&2, Question>:
+def Batch.from(n: Nat, +i: Nat, +keys: M.Table<List<&2, Word(8n)>>) -> List<&2, Sp.Question>:
   match n:
     case 0n:
       Nil{}
@@ -1189,7 +1157,7 @@ def Batch.from(n: Nat, +i: Nat, +keys: M.Table<List<&2, Word(8n)>>) -> List<&2, 
       Con{Question.proven(M.Table.get(List<&2, Word(8n)>, keys, i)), Batch.from(m, 1n+i, keys)}
 
 # of each def, that it is proven
-def Batch.every(+c: Compiled) -> List<&2, Question>:
+def Batch.every(+c: Compiled) -> List<&2, Sp.Question>:
   Batch.from(Compiled.count(c), 0n, Compiled.keys(c))
 
 # A trace
@@ -1432,7 +1400,7 @@ def Solver.fill(c: Compiled, d: Bk.Def, work: Nat) -> List<&2, Word(8n)>:
 # the name of the def that a hint says is not proven
 def Hint.dep(h: Hint) -> Maybe<&2, List<&2, Word(8n)>>:
   match h:
-    case Hint.refused{Position{k, _}}:
+    case Hint.refused{Sp.Position{k, _}}:
       Some{k}
     case Hint.needs{_, dep}:
       Some{dep}

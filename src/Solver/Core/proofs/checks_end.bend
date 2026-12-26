@@ -8,9 +8,7 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as Nu
 import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../impl.bend as S
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../laws.bend as La
 import ../rest.bend as Y
 import ../shelf.bend as Sh
@@ -51,60 +49,60 @@ def Defs() -> Data:
 def Terms() -> Data:
   List<&2, Bk.Term>
 
-def Qs(q: S.Question) -> Names():
+def Qs(q: D.Question) -> Names():
   Cs.Question.names(q)
 
-def same_asked(asked: List<&2, S.Asked>) -> {Ka.Names(asked) == Cs.Asked.names(asked) : Names()}:
+def same_asked(asked: List<&2, D.Asked>) -> {Ka.Names(asked) == Cs.Asked.names(asked) : Names()}:
   match asked:
     case Nil{}:
       {==}
-    case Con{S.Asked{S.Position{+k, _}, Contract.Ignore{}}, more}:
+    case Con{D.Asked{D.Position{+k, _}, Contract.Ignore{}}, more}:
       same_asked(more)
-    case Con{S.Asked{S.Position{+k, _}, Contract.Obey{}}, more}:
+    case Con{D.Asked{D.Position{+k, _}, Contract.Obey{}}, more}:
       Equal.cong(Names(), Names(), z => Con{k, z}, Ka.Names(more), Cs.Asked.names(more), same_asked(more))
-    case Con{S.Asked{S.Position{+k, _}, Contract.Break{}}, more}:
+    case Con{D.Asked{D.Position{+k, _}, Contract.Break{}}, more}:
       Equal.cong(Names(), Names(), z => Con{k, z}, Ka.Names(more), Cs.Asked.names(more), same_asked(more))
 
-def same_names(q: S.Question) -> {Ka.Question.names(q) == Qs(q) : Names()}:
+def same_names(q: D.Question) -> {Ka.Question.names(q) == Qs(q) : Names()}:
   match q:
-    case S.Question{asked, _}:
+    case D.Question{asked, _}:
       same_asked(asked)
 
 # all names of the question
-def listed_names(asked: List<&2, S.Asked>, +ns: Names(), h: {Sl.Asked.Known(asked, ns) == True{} : Bool}) -> O.In(Sl.Asked.names(asked), ns):
+def listed_names(asked: List<&2, D.Asked>, +ns: Names(), h: {Sl.Asked.Known(asked, ns) == True{} : Bool}) -> O.In(Sl.Asked.names(asked), ns):
   match asked:
     case Nil{}:
       {==}
-    case Con{S.Asked{S.Position{+k, _}, _}, +more}:
+    case Con{D.Asked{D.Position{+k, _}, _}, +more}:
       +h = h
       K.and.i(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(more), ns), K.and.l(Th.Names.has(ns, k), Sl.Asked.Known(more, ns), h), listed_names(more, ns, K.and.r(Th.Names.has(ns, k), Sl.Asked.Known(more, ns), h)))
 
-def listed_all(q: S.Question, +ns: Names(), h: {Cs.Asked.known(q, ns) == True{} : Bool}) -> O.In(Sl.Question.names(q), ns):
+def listed_all(q: D.Question, +ns: Names(), h: {Cs.Asked.known(q, ns) == True{} : Bool}) -> O.In(Sl.Question.names(q), ns):
   match q:
-    case S.Question{+asked, _}:
+    case D.Question{+asked, _}:
       listed_names(asked, ns, h)
 
 # those that it asks for
-def known_names(asked: List<&2, S.Asked>, +ns: Names(), h: {Sl.Asked.Known(asked, ns) == True{} : Bool}) -> O.In(Cs.Asked.names(asked), ns):
+def known_names(asked: List<&2, D.Asked>, +ns: Names(), h: {Sl.Asked.Known(asked, ns) == True{} : Bool}) -> O.In(Cs.Asked.names(asked), ns):
   match asked:
     case Nil{}:
       {==}
-    case Con{S.Asked{S.Position{+k, _}, Contract.Ignore{}}, +more}:
+    case Con{D.Asked{D.Position{+k, _}, Contract.Ignore{}}, +more}:
       known_names(more, ns, K.and.r(Th.Names.has(ns, k), Sl.Asked.Known(more, ns), h))
-    case Con{S.Asked{S.Position{+k, _}, Contract.Obey{}}, +more}:
+    case Con{D.Asked{D.Position{+k, _}, Contract.Obey{}}, +more}:
       +h = h
       K.and.i(Th.Names.has(ns, k), Th.Names.within(Cs.Asked.names(more), ns), K.and.l(Th.Names.has(ns, k), Sl.Asked.Known(more, ns), h), known_names(more, ns, K.and.r(Th.Names.has(ns, k), Sl.Asked.Known(more, ns), h)))
-    case Con{S.Asked{S.Position{+k, _}, Contract.Break{}}, +more}:
+    case Con{D.Asked{D.Position{+k, _}, Contract.Break{}}, +more}:
       +h = h
       K.and.i(Th.Names.has(ns, k), Th.Names.within(Cs.Asked.names(more), ns), K.and.l(Th.Names.has(ns, k), Sl.Asked.Known(more, ns), h), known_names(more, ns, K.and.r(Th.Names.has(ns, k), Sl.Asked.Known(more, ns), h)))
 
-def known_all(q: S.Question, +ns: Names(), h: {Cs.Asked.known(q, ns) == True{} : Bool}) -> O.In(Qs(q), ns):
+def known_all(q: D.Question, +ns: Names(), h: {Cs.Asked.known(q, ns) == True{} : Bool}) -> O.In(Qs(q), ns):
   match q:
-    case S.Question{+asked, _}:
+    case D.Question{+asked, _}:
       known_names(asked, ns, h)
 
 # the question asks the core for its names
-def asks(+q: S.Question, +r: Names(), +ns: Names(), +h: {Sl.Question.within(q, r) == True{} : Bool}, +kn: {Cs.Asked.known(q, ns) == True{} : Bool}) -> Go.Asks(q, V.Names.of(ns), Qs(q)):
+def asks(+q: D.Question, +r: Names(), +ns: Names(), +h: {Sl.Question.within(q, r) == True{} : Bool}, +kn: {Cs.Asked.known(q, ns) == True{} : Bool}) -> Go.Asks(q, V.Names.of(ns), Qs(q)):
   %same_names(q) : {V.Question.ask(q, V.Names.of(ns)) == V.Ask.goals{_} : V.Ask}
   Ka.question_asks(q, r, ns, h, listed_all(q, ns, kn))
 
@@ -123,13 +121,13 @@ def held(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf
   %Equal.sym(V.Part, V.Names.part(ks, x), V.Part.of(Pt.C(x, ks)), Pt.part_is(x, ds, sf, ks)) : {Y.Names.in(ks, V.Part.s(_)) == True{} : Bool}
   Ru.marks_in(ks, Pt.C(x, ks), held_go(ks, ds, x, sf, ks, O.in_self(ks), (%Equal.sym(Names(), Sl.Defs.names(ds), Sl.Defs.names(book), H.fill_names(book, open, w)) : O.In(ks, _); h)))
 
-def more_of(-book: Defs(), -open: Names(), -w: Terms(), -x: Sh.Shelf, -q: S.Question, -r: Names(), -ks: Names(), m: Cs.More<S.Instance{book, open}, w, x, q, r, ks>) -> O.In(r, Cs.Js(S.Instance{book, open}, w, x, ks)):
+def more_of(-book: Defs(), -open: Names(), -w: Terms(), -x: Sh.Shelf, -q: D.Question, -r: Names(), -ks: Names(), m: Cs.More<D.Instance{book, open}, w, x, q, r, ks>) -> O.In(r, Cs.Js(D.Instance{book, open}, w, x, ks)):
   match m:
     case Cs.More{more, _, _}:
       more
 
 def end_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp.Shelf.For<V.Tried.x(t), D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hr: O.In(Pt.C(V.Tried.x(t), ks), r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +hk: Go.Part.held(ks, V.Tried.x(t)),
-  +hs: O.In(r, Cs.Js(S.Instance{book, open}, w, V.Tried.x(t), ks)), +ok: Sp.Every(V.Failed, V.Tried.fails(t), f => Sp.Failed.Ok(S.Instance{book, open}, w, V.Tried.x(t), f)), +hc: {Sl.Defs.within(D.Defs.keep(book, r), r) == True{} : Bool}, +q: S.Question, e: Ls.End<t, ks, open>) -> Sa.Tells(book, open, t, ks, r):
+  +hs: O.In(r, Cs.Js(D.Instance{book, open}, w, V.Tried.x(t), ks)), +ok: Sp.Every(V.Failed, V.Tried.fails(t), f => Sp.Failed.Ok(D.Instance{book, open}, w, V.Tried.x(t), f)), +hc: {Sl.Defs.within(D.Defs.keep(book, r), r) == True{} : Bool}, +q: D.Question, e: Ls.End<t, ks, open>) -> Sa.Tells(book, open, t, ks, r):
   match e:
     case Ls.End.all{h}:
       Sa.clear_tells(book, open, t, ks, r, hc, Ls.or_left(V.Parts.all(ks, V.Tried.parts(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), h))
@@ -137,11 +135,11 @@ def end_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp.S
       Sa.clear_tells(book, open, t, ks, r, hc, Ls.or_right(V.Parts.all(ks, V.Tried.parts(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), h))
     case Ls.End.last{Ls.Last{+f, +m, +sv, +kind}}:
       +x = V.Tried.x(t)
-      Sa.last_tells(book, open, w, t, sf, ks, r, hr, ap, hk, hs, ok, f, m, sv, Ru.last_facts(book, open, w, x, sf, ks, r, hr, ap, hk, f, sv, kind, Sa.pick(V.Tried.fails(t), f, S.Instance{book, open}, w, x, ok, m)), q)
+      Sa.last_tells(book, open, w, t, sf, ks, r, hr, ap, hk, hs, ok, f, m, sv, Ru.last_facts(book, open, w, x, sf, ks, r, hr, ap, hk, f, sv, kind, Sa.pick(V.Tried.fails(t), f, D.Instance{book, open}, w, x, ok, m)), q)
 
 # after three units of work the state tells all that the law asks for
-def stage_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp.Shelf.For<V.Tried.x(t), D.Defs.fill(book, open, w)>, +q: S.Question, +r: Names(), +kn: {Cs.Asked.known(q, Sl.Defs.names(book)) == True{} : Bool}, +hq: {Sl.Question.within(q, r) == True{} : Bool},
-  +hc: {Sl.Defs.within(D.Defs.keep(book, r), r) == True{} : Bool}, least: Sa.Least(book, open, q, r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +ok: Sp.Every(V.Failed, V.Tried.fails(t), f => Sp.Failed.Ok(S.Instance{book, open}, w, V.Tried.x(t), f)),
+def stage_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp.Shelf.For<V.Tried.x(t), D.Defs.fill(book, open, w)>, +q: D.Question, +r: Names(), +kn: {Cs.Asked.known(q, Sl.Defs.names(book)) == True{} : Bool}, +hq: {Sl.Question.within(q, r) == True{} : Bool},
+  +hc: {Sl.Defs.within(D.Defs.keep(book, r), r) == True{} : Bool}, least: Sa.Least(book, open, q, r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +ok: Sp.Every(V.Failed, V.Tried.fails(t), f => Sp.Failed.Ok(D.Instance{book, open}, w, V.Tried.x(t), f)),
   s: Go.Stage<Qs(q), open, V.Open.over(open, V.Tried.x(t)), 3n, t>) -> Sa.Tells(book, open, t, Qs(q), r):
   +x = V.Tried.x(t)
   +ks = Qs(q)

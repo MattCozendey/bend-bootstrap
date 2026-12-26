@@ -8,7 +8,6 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as N
 import ../../../Compiler/shared/wasm/access.bend as A
-import ../../impl.bend as S
 import ../../spec.bend as D
 import ../laws.bend as L
 import ../solver_laws.bend as Sl
@@ -192,29 +191,29 @@ def old_ok(step: Nat, p: V.Part, +ps: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +
     case 1n+_ V.Part{ks, s}:
       Sp.And{Sp.And{{==}, {==}}, Sp.And{{==}, none_known(ds, ds, 0n)}}
 
-type Known<-i: S.Instance, -world: World(), -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>> is Data:
+type Known<-i: D.Instance, -world: World(), -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>> is Data:
   Known{ps: Sp.Every(V.Part, parts, p => Sp.Part.Ok(i, world, p)), os: Sp.Ones.Ok(D.Instance.fill(i, world), ones)}
 
-def job_of(+asked: Names(), +step: Nat, +i: S.Instance, +world: World(), +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, h: Known<i, world, parts, ones>) -> Sp.Job.Ok(i, world, x, V.Job.of(asked, step, i, x, parts, ones)):
+def job_of(+asked: Names(), +step: Nat, +i: D.Instance, +world: World(), +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, h: Known<i, world, parts, ones>) -> Sp.Job.Ok(i, world, x, V.Job.of(asked, step, i, x, parts, ones)):
   match h:
     case Known{ps, os}:
       Sp.And{{==}, old_ok(step, V.Names.part(asked, x), parts, ones, D.Instance.fill(i, world), ps, os)}
 
-def job_fit(j: V.Job, +first: Names(), +step: Nat, +i: S.Instance, +world: World(), +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, h: Known<i, world, parts, ones>, hj: Sp.Job.Ok(i, world, x, j)) -> Sp.Job.Ok(i, world, x, V.Job.fit(j, first, step, i, x, parts, ones)):
+def job_fit(j: V.Job, +first: Names(), +step: Nat, +i: D.Instance, +world: World(), +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, h: Known<i, world, parts, ones>, hj: Sp.Job.Ok(i, world, x, j)) -> Sp.Job.Ok(i, world, x, V.Job.fit(j, first, step, i, x, parts, ones)):
   match j:
     case V.Job{asked, p, old, b, choices, True{}}:
       hj
     case V.Job{asked, p, old, b, choices, False{}}:
       job_of(first, step, i, world, x, parts, ones, h)
 
-def job_plain(plain: Names(), j: V.Job, +first: Names(), +step: Nat, +i: S.Instance, +world: World(), +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +h: Known<i, world, parts, ones>, hj: Sp.Job.Ok(i, world, x, j)) -> Sp.Job.Ok(i, world, x, V.Job.plain(plain, j, first, step, i, x, parts, ones)):
+def job_plain(plain: Names(), j: V.Job, +first: Names(), +step: Nat, +i: D.Instance, +world: World(), +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, +h: Known<i, world, parts, ones>, hj: Sp.Job.Ok(i, world, x, j)) -> Sp.Job.Ok(i, world, x, V.Job.plain(plain, j, first, step, i, x, parts, ones)):
   match plain:
     case Con{+k, +ks}:
       job_fit(V.Job.of(Con{k, ks}, step, i, x, parts, ones), first, step, i, world, x, parts, ones, h, job_of(Con{k, ks}, step, i, world, x, parts, ones, h))
     case Nil{}:
       job_fit(j, first, step, i, world, x, parts, ones, h, hj)
 
-def job_pick(j: V.Job, plain: Unit -> Names(), +first: Names(), +step: Nat, +i: S.Instance, +world: World(), +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, h: Known<i, world, parts, ones>, hj: Sp.Job.Ok(i, world, x, j)) -> Sp.Job.Ok(i, world, x, V.Job.pick(j, plain, first, step, i, x, parts, ones)):
+def job_pick(j: V.Job, plain: Unit -> Names(), +first: Names(), +step: Nat, +i: D.Instance, +world: World(), +x: Sh.Shelf, +parts: List<&2, V.Part>, +ones: Nm.Trie<O.One>, h: Known<i, world, parts, ones>, hj: Sp.Job.Ok(i, world, x, j)) -> Sp.Job.Ok(i, world, x, V.Job.pick(j, plain, first, step, i, x, parts, ones)):
   match j:
     case V.Job{+asked, +p, +old, +b, Nil{}, True{}}:
       hj
@@ -226,34 +225,34 @@ def job_pick(j: V.Job, plain: Unit -> Names(), +first: Names(), +step: Nat, +i: 
 # The runs that wait
 # ------------------
 
-def Runs.Ok(+i: S.Instance, +world: World(), +x: Sh.Shelf, runs: List<&2, V.Run>) -> Data:
+def Runs.Ok(+i: D.Instance, +world: World(), +x: Sh.Shelf, runs: List<&2, V.Run>) -> Data:
   Sp.Every(V.Run, runs, r => Sp.Run.Ok(i, world, x, r))
 
-def Taken.Ok(+i: S.Instance, +world: World(), +x: Sh.Shelf, t: V.Taken) -> Data:
+def Taken.Ok(+i: D.Instance, +world: World(), +x: Sh.Shelf, t: V.Taken) -> Data:
   match t:
     case V.Taken{r, runs}:
       Sp.And<Sp.Run.Ok(i, world, x, r), Runs.Ok(i, world, x, runs)>
 
-def run_of(+j: V.Job, +i: S.Instance, +world: World(), +x: Sh.Shelf, h: Sp.Job.Ok(i, world, x, j)) -> Sp.Run.Ok(i, world, x, V.Run.of(j)):
+def run_of(+j: V.Job, +i: D.Instance, +world: World(), +x: Sh.Shelf, h: Sp.Job.Ok(i, world, x, j)) -> Sp.Run.Ok(i, world, x, V.Run.of(j)):
   match j:
     case V.Job{+asked, +p, +old, +step, +choices, +fit}:
       Sp.And{h, A.fits.u32(U32.add(V.Step.units(step), V.Part.units(p, old)))}
 
-def taken_if(less: Bool, -r: V.Run, -rest: List<&2, V.Run>, t: V.Taken, -i: S.Instance, -world: World(), -x: Sh.Shelf, pr: Sp.Run.Ok(i, world, x, r), hr: Runs.Ok(i, world, x, rest), h: Taken.Ok(i, world, x, t)) -> Taken.Ok(i, world, x, V.Taken.if(less, r, rest, t)):
+def taken_if(less: Bool, -r: V.Run, -rest: List<&2, V.Run>, t: V.Taken, -i: D.Instance, -world: World(), -x: Sh.Shelf, pr: Sp.Run.Ok(i, world, x, r), hr: Runs.Ok(i, world, x, rest), h: Taken.Ok(i, world, x, t)) -> Taken.Ok(i, world, x, V.Taken.if(less, r, rest, t)):
   match less t h:
     case True{} t _:
       Sp.And{pr, hr}
     case False{} V.Taken{s, more} Sp.And{a, b}:
       Sp.And{a, Sp.And{pr, b}}
 
-def take(runs: List<&2, V.Run>, +step: Nat, +ks: Names(), +c: V.Part, +open: Names(), +new: V.Run, -i: S.Instance, -world: World(), -x: Sh.Shelf, h: Runs.Ok(i, world, x, runs), n: Sp.Run.Ok(i, world, x, new)) -> Taken.Ok(i, world, x, V.Runs.take(runs, step, ks, c, open, new)):
+def take(runs: List<&2, V.Run>, +step: Nat, +ks: Names(), +c: V.Part, +open: Names(), +new: V.Run, -i: D.Instance, -world: World(), -x: Sh.Shelf, h: Runs.Ok(i, world, x, runs), n: Sp.Run.Ok(i, world, x, new)) -> Taken.Ok(i, world, x, V.Runs.take(runs, step, ks, c, open, new)):
   match runs h:
     case Nil{} _:
       Sp.And{n, Unit{}}
     case Con{+r, +rest} Sp.And{pr, +ps}:
       taken_if(V.Run.is_less(r, step, ks, c, open, V.Run.left(V.Taken.r(V.Runs.take(rest, step, ks, c, open, new)))), r, rest, V.Runs.take(rest, step, ks, c, open, new), i, world, x, pr, ps, take(rest, step, ks, c, open, new, i, world, x, ps, n))
 
-def best(+runs: List<&2, V.Run>, +step: Nat, j: V.Job, +open: Names(), +i: S.Instance, +world: World(), +x: Sh.Shelf, h: Runs.Ok(i, world, x, runs), n: Sp.Job.Ok(i, world, x, j)) -> Taken.Ok(i, world, x, V.Runs.best(runs, step, j, open)):
+def best(+runs: List<&2, V.Run>, +step: Nat, j: V.Job, +open: Names(), +i: D.Instance, +world: World(), +x: Sh.Shelf, h: Runs.Ok(i, world, x, runs), n: Sp.Job.Ok(i, world, x, j)) -> Taken.Ok(i, world, x, V.Runs.best(runs, step, j, open)):
   match j:
     case V.Job{+asked, +p, +old, +b, +choices, +fit}:
       take(runs, step, asked, p, open, V.Run.of(V.Job{asked, p, old, b, choices, fit}), i, world, x, h, run_of(V.Job{asked, p, old, b, choices, fit}, i, world, x, n))

@@ -7,7 +7,6 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ../rest.bend as Y
@@ -35,7 +34,7 @@ import ./solver_shelf.bend as Ss
 
 # the core accepts the def k of the small book for the names ks: then the 1 can be kept with the names js
 def Asked(+x: Sh.Shelf, +ds: Re.Defs(), +ks: Re.Names(), +real: Nm.Trie<Bool>, +k: Re.Name(), +js: Re.Names()) -> Type:
-  @+j: Nat -> L.Found<Sb.Small.book(ks, real, x), j> -> {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>} -> {Old.Defs.count(ds, k) == 1n : Nat} ->
+  @+j: Nat -> L.Found<Sb.Small.book(ks, real, x), j> -> {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>} -> {Sl.Defs.count(ds, k) == 1n : Nat} ->
     Sp.Stood<ds, k, Sb.Small.marks(js, real)>
 
 def Law.Own() -> Type:
@@ -609,7 +608,7 @@ def asked_has(+ds: Re.Defs(), +ks: Re.Names(), +real: Nm.Trie<Bool>, +plain: Boo
 # ---------------------
 
 def stood_of(+S: Re.Defs(), +ds: Re.Defs(), +ks: Re.Names(), +real: Nm.Trie<Bool>, +plain: Bool, +k: Re.Name(), +js: Re.Names(), +es: {S == Sb.Defs.small(D.Defs.keep(ds, ks), real, plain) : Re.Defs()}, +h: O.In(js, ks), +w: {Done(js, ds, real, js) == True{} : Bool}, hk: {Th.Names.has(js, k) == True{} : Bool},
-  +j: Nat, f: L.Found<S, j>, at: {Sb.Small.at(S, k) == Some{j} : Maybe<&2, Nat>}, once: {Old.Defs.count(ds, k) == 1n : Nat}) -> Sp.Stood<ds, k, Sb.Small.marks(js, real)>:
+  +j: Nat, f: L.Found<S, j>, at: {Sb.Small.at(S, k) == Some{j} : Maybe<&2, Nat>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}) -> Sp.Stood<ds, k, Sb.Small.marks(js, real)>:
   Sp.Stood{S, j, js, f, index_at(S, j, k, at), hk,
     (%Equal.sym(Re.Defs(), S, Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), es) : Hd.Heads(D.Defs.keep(_, js), Sp.Small.defs(ds, Sb.Small.marks(js, real))); kept_is(ds, ks, js, real, plain, h)),
     (%Equal.sym(Re.Defs(), S, Sb.Defs.small(D.Defs.keep(ds, ks), real, plain), es) : {Sl.Defs.within(D.Defs.keep(_, js), js) == True{} : Bool}; kept_closed(ds, ks, js, real, plain, w)), once}
@@ -621,7 +620,7 @@ def book_has(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Re.Name
   asked_has(ds, ks, real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real), k, j, (%book_is(x, ds, p, ks, real) : {Lv.Book.index(_, k) == Some{j} : Maybe<&2, Nat>}; at))
 
 def own_go(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +real: Nm.Trie<Bool>, +ks: Re.Names(), +k: Re.Name(), +js: Re.Names(), +ej: {Sb.Small.names([k], real, x) == Some{js} : Maybe<&2, Re.Names()>}, -asked: Re.Names(), fk: Fact<asked, ds, real, ks>, fj: Fact<[k], ds, real, js>,
-  +j: Nat, f: L.Found<Sb.Small.book(ks, real, x), j>, +at: {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>}, once: {Old.Defs.count(ds, k) == 1n : Nat}) -> Sp.Stood<ds, k, Sb.Small.marks(js, real)>:
+  +j: Nat, f: L.Found<Sb.Small.book(ks, real, x), j>, +at: {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}) -> Sp.Stood<ds, k, Sb.Small.marks(js, real)>:
   match fk fj:
     case Fact{dk, _} Fact{dj, hj}:
       stood_of(Sb.Small.book(ks, real, x), ds, ks, real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real), k, js, book_is(x, ds, p, ks, real),
@@ -632,7 +631,7 @@ def law_own() -> Law.Own():
     own_go(x, ds, p, real, ks, k, js, ej, asked, names_fact(x, ds, p, asked, real, ks, ek), names_fact(x, ds, p, [k], real, js, ej), j, f, at, once)
 
 def joint_go(+x: Sh.Shelf, +ds: Re.Defs(), +p: Sp.Shelf.For<x, ds>, +real: Nm.Trie<Bool>, +ks: Re.Names(), +k: Re.Name(), -asked: Re.Names(), fk: Fact<asked, ds, real, ks>,
-  +j: Nat, f: L.Found<Sb.Small.book(ks, real, x), j>, +at: {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>}, once: {Old.Defs.count(ds, k) == 1n : Nat}) -> Sp.Stood<ds, k, Sb.Small.marks(ks, real)>:
+  +j: Nat, f: L.Found<Sb.Small.book(ks, real, x), j>, +at: {Sb.Small.at(Sb.Small.book(ks, real, x), k) == Some{j} : Maybe<&2, Nat>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}) -> Sp.Stood<ds, k, Sb.Small.marks(ks, real)>:
   match fk:
     case Fact{dk, _}:
       stood_of(Sb.Small.book(ks, real, x), ds, ks, real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real), k, ks, book_is(x, ds, p, ks, real), O.in_self(ks), dk, book_has(x, ds, p, ks, real, k, j, at), j, f, at, once)

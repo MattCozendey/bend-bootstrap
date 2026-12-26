@@ -14,6 +14,7 @@ import ../../Solver/Core/shelf.bend as Sh
 import ../../Solver/Core/small.bend as Sb
 import ../../Compiler/Build/impl.bend as Bd
 import ../impl.bend as Inc
+import ../../Book/Same/impl.bend as Sm
 
 # Engine
 # ======
@@ -38,73 +39,10 @@ def Bool.same(a: Bool, b: Bool) -> Bool:
     case _ _:
       False{}
 
-def Quan.same(p: Bk.Quan, q: Bk.Quan) -> Bool:
-  match p q:
-    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      True{}
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      True{}
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      True{}
-    case _ _:
-      False{}
-
-def Names.same(ks: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>>) -> Bool:
-  match ks js:
-    case Nil{} Nil{}:
-      True{}
-    case Con{k, r} Con{j, s}:
-      Sd.Name.is_eq(k, j) && Names.same(r, s)
-    case _ _:
-      False{}
-
-def Term.same(t: Bk.Term, u: Bk.Term) -> Bool:
-  match t u:
-    case Bk.Term.Var{i} Bk.Term.Var{j}:
-      Nat.is_eq(i, j)
-    case Bk.Term.Ref{k} Bk.Term.Ref{j}:
-      Sd.Name.is_eq(k, j)
-    case Bk.Term.Ann{x, a} Bk.Term.Ann{y, b}:
-      Term.same(x, y) && Term.same(a, b)
-    case Bk.Term.Let{p, v, f} Bk.Term.Let{q, w, g}:
-      Quan.same(p, q) && Term.same(v, w) && Term.same(f, g)
-    case Bk.Term.Typ{x} Bk.Term.Typ{y}:
-      Term.same(x, y)
-    case Bk.Term.Min{a, b} Bk.Term.Min{c, d}:
-      Term.same(a, c) && Term.same(b, d)
-    case Bk.Term.All{p, a, b} Bk.Term.All{q, c, d}:
-      Quan.same(p, q) && Term.same(a, c) && Term.same(b, d)
-    case Bk.Term.Lam{p, f} Bk.Term.Lam{q, g}:
-      Quan.same(p, q) && Term.same(f, g)
-    case Bk.Term.App{p, f, x} Bk.Term.App{q, g, y}:
-      Quan.same(p, q) && Term.same(f, g) && Term.same(x, y)
-    case Bk.Term.Sig{p, a, b} Bk.Term.Sig{q, c, d}:
-      Quan.same(p, q) && Term.same(a, c) && Term.same(b, d)
-    case Bk.Term.Tup{p, a, b} Bk.Term.Tup{q, c, d}:
-      Quan.same(p, q) && Term.same(a, c) && Term.same(b, d)
-    case Bk.Term.Prj{h} Bk.Term.Prj{i}:
-      Term.same(h, i)
-    case Bk.Term.Enu{ks} Bk.Term.Enu{js}:
-      Names.same(ks, js)
-    case Bk.Term.Lab{k} Bk.Term.Lab{j}:
-      Sd.Name.is_eq(k, j)
-    case Bk.Term.Mat{k, h, m} Bk.Term.Mat{j, i, n}:
-      Sd.Name.is_eq(k, j) && Term.same(h, i) && Term.same(m, n)
-    case Bk.Term.Efq{} Bk.Term.Efq{}:
-      True{}
-    case Bk.Term.Eql{a, b, t2} Bk.Term.Eql{c, d, u2}:
-      Term.same(a, c) && Term.same(b, d) && Term.same(t2, u2)
-    case Bk.Term.Rfl{} Bk.Term.Rfl{}:
-      True{}
-    case Bk.Term.Rwt{e, p, f} Bk.Term.Rwt{d, q, g}:
-      Term.same(e, d) && Term.same(p, q) && Term.same(f, g)
-    case _ _:
-      False{}
-
 def Def.same(d: Maybe<&2, Bk.Def>, e: Maybe<&2, Bk.Def>) -> Bool:
   match d e:
     case Some{Bk.Def{k, t, v, o}} Some{Bk.Def{j, u, w, p}}:
-      Sd.Name.is_eq(k, j) && Term.same(v, w) && Term.same(t, u) && Bool.same(o, p)
+      Sd.Name.is_eq(k, j) && Sm.Term.same(v, w) && Sm.Term.same(t, u) && Bool.same(o, p)
     case None{} None{}:
       True{}
     case _ _:
@@ -671,7 +609,7 @@ def Asks.find(xs: List<&2, Ask>, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2
     case Nil{}:
       None{}
     case Con{Ask{ks, es, ok}, rest}:
-      Asks.if(Fx.And.then(Names.same(ks, js), u => Defs.same(es, ds)), ok, u => Asks.find(rest, js, ds))
+      Asks.if(Fx.And.then(Sm.Names.same(ks, js), u => Defs.same(es, ds)), ok, u => Asks.find(rest, js, ds))
 
 def Ask.done(m: Maybe<&2, Bool>, k: U32, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> Ask:
   match m:
@@ -1635,7 +1573,7 @@ def Step.homes.if(new: Bool, same: Bool, l: Lk.Linked, +es: List<&2, Lk.Edit>, p
 def Step.homes(s: Lk.Step, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>, os: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
   match s:
     case Lk.Step{+o, +l, es, ps, _}:
-      Step.homes.if(Nat.is_eq(Lk.Linked.count(o), 0n), Names.same(Lk.Labels.others(Lk.Linked.labels(o)), Lk.Labels.others(Lk.Linked.labels(l))), l, es, ps, us, os)
+      Step.homes.if(Nat.is_eq(Lk.Linked.count(o), 0n), Sm.Names.same(Lk.Labels.others(Lk.Linked.labels(o)), Lk.Labels.others(Lk.Linked.labels(l))), l, es, ps, us, os)
 
 type Compiled is Data:
   # ps: what the host gets; ok: the program is not too large

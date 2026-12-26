@@ -4,7 +4,7 @@ import ../../../Theory/impl.bend as Th
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../solver_contract/spec.bend as Contract
-import ../../impl.bend as S
+import ../../spec.bend as S
 import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../solver.bend as V

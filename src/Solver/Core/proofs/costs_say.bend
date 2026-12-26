@@ -3,8 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
-import ../../laws.bend as Old
+import ../../spec.bend as S
 import ../ones.bend as On
 import ../rest.bend as Y
 import ../shelf.bend as Sh
@@ -431,7 +430,7 @@ def new_back(+t: V.Tried, +i: S.Instance, +more: List<&2, V.Tried>, +ks: Names()
   x: Clear<V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), more, ks, k, n, V.Tried.hints(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, V.Names.part(ks, V.Tried.x(t)))>) -> Cost<t, i, ks, more, k, n>:
   match x:
     case Clear{ec, m, l}:
-      cost_of(t, i, ks, more, k, n, ea, ec, hints_back(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, k, n, bad_other(Old.Instance.book(i), Sp.Names.marked(i)), l), m)
+      cost_of(t, i, ks, more, k, n, ea, ec, hints_back(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, k, n, bad_other(Sl.Instance.book(i), Sp.Names.marked(i)), l), m)
 
 def told_no(-A: Type, -t: V.Tried, -ks: Names(), -open: Names(), -k: List<&2, Word(8n)>, -n: U32, h: Is(V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open)), u: Untold<t, ks, open, k, n>) -> A:
   match u:
@@ -442,7 +441,7 @@ def told_back(-A: Type, +t: V.Tried, +i: S.Instance, -more: List<&2, V.Tried>, +
   x: Clear<V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), more, ks, k, n, V.Tried.hints(Lo.Bare(V.Tried.x(t), V.Tried.fails(t)), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, V.Names.part(ks, V.Tried.x(t)))>) -> A:
   match x:
     case Clear{_, _, l}:
-      told_no(A, Lo.Bare(V.Tried.x(t), V.Tried.fails(t)), ks, Sl.Instance.open(i), k, n, h, hints_back(Lo.Bare(V.Tried.x(t), V.Tried.fails(t)), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, k, n, bad_other(Old.Instance.book(i), Sp.Names.marked(i)), l))
+      told_no(A, Lo.Bare(V.Tried.x(t), V.Tried.fails(t)), ks, Sl.Instance.open(i), k, n, h, hints_back(Lo.Bare(V.Tried.x(t), V.Tried.fails(t)), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, k, n, bad_other(Sl.Instance.book(i), Sp.Names.marked(i)), l))
 
 def saw_back(-g: V.Glance, +t: V.Tried, +i: S.Instance, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Names(), +k: List<&2, Word(8n)>, +n: U32, us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)),
   ea: {V.Parts.all(ks, V.Tried.parts(t)) == False{} : Bool}, w: Saw<g, t, i, ks>, l: Fuel(k, n, Sa.Say.hints(Goals(i, whole, world, more, turns, room, ks, g)))) -> Cost<t, i, ks, more, k, n>:

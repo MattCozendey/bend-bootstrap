@@ -5,7 +5,6 @@ import ../../Eval/impl.bend as Ev
 import ../../Theory/impl.bend as Th
 import ../../Theory/live.bend as Lv
 import ../../solver_contract/spec.bend as Contract
-import ../impl.bend as S
 import ../spec.bend as D
 import ./impl.bend as St
 
@@ -148,25 +147,25 @@ def Names.remove(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Li
 
 # the instance after applying an edit: put places d and drops any prior duplicate of its name;
 # remove drops all defs of name and removes name from open; open_hole/close_hole change open
-def Instance.edit(i: S.Instance, e: St.Edit) -> S.Instance:
+def Instance.edit(i: D.Instance, e: St.Edit) -> D.Instance:
   match i e:
-    case S.Instance{ds, open} St.Edit.put{d, at}:
-      S.Instance{Defs.put_at(ds, d, at), open}
-    case S.Instance{ds, open} St.Edit.remove{+k}:
-      S.Instance{Defs.remove(ds, k), Names.remove(open, k)}
-    case S.Instance{ds, open} St.Edit.open_hole{k}:
-      S.Instance{ds, Con{k, open}}
-    case S.Instance{ds, open} St.Edit.close_hole{k}:
-      S.Instance{ds, Names.remove(open, k)}
+    case D.Instance{ds, open} St.Edit.put{d, at}:
+      D.Instance{Defs.put_at(ds, d, at), open}
+    case D.Instance{ds, open} St.Edit.remove{+k}:
+      D.Instance{Defs.remove(ds, k), Names.remove(open, k)}
+    case D.Instance{ds, open} St.Edit.open_hole{k}:
+      D.Instance{ds, Con{k, open}}
+    case D.Instance{ds, open} St.Edit.close_hole{k}:
+      D.Instance{ds, Names.remove(open, k)}
 
-def Instance.book(i: S.Instance) -> List<&2, Bk.Def>:
+def Instance.book(i: D.Instance) -> List<&2, Bk.Def>:
   match i:
-    case S.Instance{ds, _}:
+    case D.Instance{ds, _}:
       ds
 
-def Instance.open(i: S.Instance) -> List<&2, List<&2, Word(8n)>>:
+def Instance.open(i: D.Instance) -> List<&2, List<&2, Word(8n)>>:
   match i:
-    case S.Instance{_, open}:
+    case D.Instance{_, open}:
       open
 
 # which of the two defs a and b comes first in ds; None when either is absent
@@ -476,30 +475,30 @@ def Def.At(st: St.Store, id: U32, d: Bk.Def) -> Type:
                 {Rows.at(St.DefRow, St.Store.def_rows(st), id) == Some{St.DefRow{nid, tid, bid, o}} : Maybe<&2, St.DefRow>},
                 _ => Sigma<Name.At(st, nid, k), _ => Sigma<Term.At(st, tid, T), _ => Term.At(st, bid, v)>>>>>>>
 
-def Asked.At(st: St.Store, xs: List<&2, St.TagAt>, ys: List<&2, S.Asked>) -> Type:
+def Asked.At(st: St.Store, xs: List<&2, St.TagAt>, ys: List<&2, D.Asked>) -> Type:
   match xs ys:
     case Nil{} Nil{}:
       Unit
-    case Con{St.TagAt{St.Pos{nid, c1}, t1}, tx} Con{S.Asked{S.Position{k, c2}, t2}, ty}:
+    case Con{St.TagAt{St.Pos{nid, c1}, t1}, tx} Con{D.Asked{D.Position{k, c2}, t2}, ty}:
       Sigma<
         Name.At(st, nid, k),
         _ => Sigma<
-          {c1 == c2 : S.Claim},
+          {c1 == c2 : D.Claim},
           _ => Sigma<{t1 == t2 : Contract.Tag}, _ => Asked.At(st, tx, ty)>>>
     case _ _:
       Empty
 
 # goal g stands for question q in st
-def Goal.At(st: St.Store, g: St.Goal, q: S.Question) -> Type:
+def Goal.At(st: St.Store, g: St.Goal, q: D.Question) -> Type:
   match g q:
-    case St.Goal{xs, r1} S.Question{ys, r2}:
+    case St.Goal{xs, r1} D.Question{ys, r2}:
       Sigma<{r1 == r2 : Contract.Tag}, _ => Asked.At(st, xs, ys)>
 
 # Reads and kept answers
 # ----------------------
 
 # the type of k in instance i matches the seen value in st
-def Seen.Holds(st: St.Store, i: S.Instance, k: List<&2, Word(8n)>, got: St.Seen) -> Type:
+def Seen.Holds(st: St.Store, i: D.Instance, k: List<&2, Word(8n)>, got: St.Seen) -> Type:
   match got:
     case St.Seen.none{}:
       {Defs.count(Instance.book(i), k) == 0n : Nat}
@@ -521,7 +520,7 @@ def Seen.Holds(st: St.Store, i: S.Instance, k: List<&2, Word(8n)>, got: St.Seen)
       {Nat.is_gt(Defs.count(Instance.book(i), k), 1n) == True{} : Bool}
 
 # the body (and openness) of k in instance i matches the seen value in st
-def BodySeen.Holds(st: St.Store, i: S.Instance, k: List<&2, Word(8n)>, got: St.BodySeen) -> Type:
+def BodySeen.Holds(st: St.Store, i: D.Instance, k: List<&2, Word(8n)>, got: St.BodySeen) -> Type:
   match got:
     case St.BodySeen.none{}:
       {Defs.count(Instance.book(i), k) == 0n : Nat}
@@ -549,7 +548,7 @@ def BodySeen.Holds(st: St.Store, i: S.Instance, k: List<&2, Word(8n)>, got: St.B
       {Nat.is_gt(Defs.count(Instance.book(i), k), 1n) == True{} : Bool}
 
 # one read r holds in instance i, interpreted through st
-def Read.Holds(st: St.Store, i: S.Instance, r: St.Read) -> Type:
+def Read.Holds(st: St.Store, i: D.Instance, r: St.Read) -> Type:
   match r:
     case St.Read.type{nid, got}:
       Sigma<List<&2, Word(8n)>, k => Sigma<Name.At(st, nid, k), _ => Seen.Holds(st, i, k, got)>>
@@ -567,7 +566,7 @@ def Read.Holds(st: St.Store, i: S.Instance, r: St.Read) -> Type:
               _ => {Book.order(Instance.book(i), ka, kb) == got : Maybe<&2, Cmp>}>>>>
 
 # every read in rs holds in instance i
-def Reads.Hold(st: St.Store, i: S.Instance, rs: List<&2, St.Read>) -> Type:
+def Reads.Hold(st: St.Store, i: D.Instance, rs: List<&2, St.Read>) -> Type:
   match rs:
     case Nil{}:
       Unit
@@ -603,8 +602,8 @@ def World.Agrees(
 # agrees with fills, and every world that agrees with fills matches q for i
 def Witness.True(
   st: St.Store,
-  i: S.Instance,
-  q: S.Question,
+  i: D.Instance,
+  q: D.Question,
   verdict: Contract.Verdict,
   witness: Maybe<&2, List<&2, St.Fill>>
 ) -> Type:
@@ -626,7 +625,7 @@ def Witness.True(
             ) -> Contract.Matches(D.domain(), i, q, w)>>>
 
 # the answer's verdict (and witness, if any) is true for question q in instance i
-def Answer.True(st: St.Store, i: S.Instance, q: S.Question, ans: St.Answer) -> Type:
+def Answer.True(st: St.Store, i: D.Instance, q: D.Question, ans: St.Answer) -> Type:
   match ans:
     case St.Answer{_, verdict, witness, _}:
       Sigma<
@@ -653,7 +652,7 @@ def Defs.Unique(st: St.Store) -> Type:
 def Answers.Sound(st: St.Store) -> Type:
   @idx: U32 -> @ans: St.Answer -> {U32.is_lt(idx, St.Store.answer_count(st)) == True{} : Bool} -> {
     Rows.at(Maybe<&2, St.Answer>, St.Store.answers(st), idx) == Some{Some{ans}} : Maybe<&2, Maybe<&2, St.Answer>>
-  } -> @q: S.Question -> Goal.At(st, St.Answer.goal(ans), q) -> @i: S.Instance -> Reads.Hold(
+  } -> @q: D.Question -> Goal.At(st, St.Answer.goal(ans), q) -> @i: D.Instance -> Reads.Hold(
     st,
     i,
     St.Answer.reads(ans)
@@ -1087,7 +1086,7 @@ def Store.Valid(st: St.Store) -> Type:
 
 # the book bk in st holds the instance i: same defs (with dup flag), same relative order
 # (places), no ghost entries, and same open names
-def Book.Holds(st: St.Store, bk: St.Book, i: S.Instance) -> Type:
+def Book.Holds(st: St.Store, bk: St.Book, i: D.Instance) -> Type:
   Sigma<
     @k: List<&2, Word(8n)> -> @d: Bk.Def -> {
       Ev.Book.get(Instance.book(i), k) == Some{d} : Maybe<Bk.Def>
@@ -1156,7 +1155,7 @@ def Book.Holds(st: St.Store, bk: St.Book, i: S.Instance) -> Type:
               }>>>>>>
 
 # book handle b is open in st and holds instance i
-def Holds(st: St.Store, b: St.BookId, i: S.Instance) -> Type:
+def Holds(st: St.Store, b: St.BookId, i: D.Instance) -> Type:
   Sigma<
     {U32.is_lt(St.BookId.id(b), St.Store.book_count(st)) == True{} : Bool},
     _ => Sigma<
@@ -1307,9 +1306,9 @@ def Defs.nodes(ds: List<&2, Bk.Def>) -> Maybe<&2, U32>:
     case Con{d, rest}:
       U32.add_maybe(Def.nodes(d), Defs.nodes(rest))
 
-def Instance.size(i: S.Instance) -> Maybe<&2, U32>:
+def Instance.size(i: D.Instance) -> Maybe<&2, U32>:
   match i:
-    case S.Instance{ds, open}:
+    case D.Instance{ds, open}:
       U32.add_maybe(Defs.nodes(ds), Names.len_u32(open))
 
 def Edit.size(e: St.Edit) -> Maybe<&2, U32>:
@@ -1347,19 +1346,19 @@ def Store.Room(st: St.Store, sz: Maybe<&2, U32>) -> Type:
 
 # opening or editing keeps the store valid and every previously open book as it was;
 # ok gives the target book; full is allowed only when the input does not fit or has no room
-def Opened.Keeps(st: St.Store, target: S.Instance, CanFit: Type, out: St.Opened) -> Type:
+def Opened.Keeps(st: St.Store, target: D.Instance, CanFit: Type, out: St.Opened) -> Type:
   match out:
     case St.Opened.ok{st2, b2}:
       Sigma<
         Store.Valid(st2),
         _ => Sigma<
           Holds(st2, b2, target),
-          _ => @b0: St.BookId -> @i0: S.Instance -> Holds(st, b0, i0) -> Holds(st2, b0, i0)>>
+          _ => @b0: St.BookId -> @i0: D.Instance -> Holds(st, b0, i0) -> Holds(st2, b0, i0)>>
     case St.Opened.full{st2}:
       Sigma<
         Store.Valid(st2),
         _ => Sigma<
-          @b0: St.BookId -> @i0: S.Instance -> Holds(st, b0, i0) -> Holds(st2, b0, i0),
+          @b0: St.BookId -> @i0: D.Instance -> Holds(st, b0, i0) -> Holds(st2, b0, i0),
           _ => CanFit -> Empty>>
 
 # Law.Keeps: the empty store is valid (with no open books); opening or editing a book gives
@@ -1367,7 +1366,7 @@ def Opened.Keeps(st: St.Store, target: S.Instance, CanFit: Type, out: St.Opened)
 # that was open before stays as it was. Replaces Law.Edit of ../laws.bend.
 def Law.Keeps(
   empty: St.Store,
-  open: St.Store -> S.Instance -> St.Opened,
+  open: St.Store -> D.Instance -> St.Opened,
   edit: St.Store -> St.BookId -> St.Edit -> St.Opened
 ) -> Type:
   Sigma<
@@ -1375,13 +1374,13 @@ def Law.Keeps(
     _ => Sigma<
       {St.Store.book_count(empty) == 0 : U32},
       _ => Sigma<
-        @st: St.Store -> @i: S.Instance -> Store.Valid(st) -> Opened.Keeps(
+        @st: St.Store -> @i: D.Instance -> Store.Valid(st) -> Opened.Keeps(
           st,
           i,
           Sigma<Defs.Fits(Instance.book(i)), _ => Store.Room(st, Instance.size(i))>,
           open(st, i)
         ),
-        _ => @st: St.Store -> @b: St.BookId -> @i: S.Instance -> @e: St.Edit -> Store.Valid(st) -> Holds(
+        _ => @st: St.Store -> @b: St.BookId -> @i: D.Instance -> @e: St.Edit -> Store.Valid(st) -> Holds(
           st,
           b,
           i
@@ -1394,9 +1393,9 @@ def Law.Keeps(
 
 def Outcome.Reads(
   st: St.Store,
-  i1: S.Instance,
+  i1: D.Instance,
   g: St.Goal,
-  q: S.Question,
+  q: D.Question,
   fuel: U32,
   out: St.Outcome
 ) -> Type:
@@ -1407,17 +1406,17 @@ def Outcome.Reads(
         _ => Sigma<
           {U32.is_le(next_fuel, fuel) == True{} : Bool},
           _ => Sigma<
-            @b0: St.BookId -> @i0: S.Instance -> Holds(st, b0, i0) -> Holds(st2, b0, i0),
+            @b0: St.BookId -> @i0: D.Instance -> Holds(st, b0, i0) -> Holds(st2, b0, i0),
             _ => Sigma<
               {St.Answer.goal(ans) == g : St.Goal},
               _ => Sigma<
                 Goal.At(st2, g, q),
                 _ => Sigma<
                   Reads.Hold(st2, i1, St.Answer.reads(ans)),
-                  _ => @i2: S.Instance -> Reads.Hold(st2, i2, St.Answer.reads(ans)) -> Answer.True(st2, i2, q, ans)>>>>>>
+                  _ => @i2: D.Instance -> Reads.Hold(st2, i2, St.Answer.reads(ans)) -> Answer.True(st2, i2, q, ans)>>>>>>
 
 # Law.Reads: an answer is true in each book that agrees on what the answer read.
 def Law.Reads(ask: St.Store -> St.BookId -> St.Goal -> U32 -> St.Outcome) -> Type:
-  @st: St.Store -> @b: St.BookId -> @i1: S.Instance -> @g: St.Goal -> @q: S.Question -> @fuel: U32 -> Store.Valid(
+  @st: St.Store -> @b: St.BookId -> @i1: D.Instance -> @g: St.Goal -> @q: D.Question -> @fuel: U32 -> Store.Valid(
     st
   ) -> Holds(st, b, i1) -> Goal.At(st, g, q) -> Outcome.Reads(st, i1, g, q, fuel, ask(st, b, g, fuel))

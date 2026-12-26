@@ -7,9 +7,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../solver_contract/spec.bend as Contract
-import ../../impl.bend as S
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
@@ -166,13 +164,13 @@ def In(cs: Choices(), -ds: Defs()) -> Data:
     case Con{Sl.Choice{k, v}, rest}:
       Sp.And<Body<ds, k, v>, In(rest, ds)>
 
-def one_in(-i: S.Instance, -w: Terms(), -k: Name(), -v: Bk.Term, x: Sl.Choice.In(i, w, Sl.Choice{k, v})) -> Body<D.Instance.fill(i, w), k, v>:
+def one_in(-i: D.Instance, -w: Terms(), -k: Name(), -v: Bk.Term, x: Sl.Choice.In(i, w, Sl.Choice{k, v})) -> Body<D.Instance.fill(i, w), k, v>:
   (_, y) = x
   (d, z) = y
   (get, e) = z
   Body{d, get, e}
 
-def in_of(cs: Choices(), -i: S.Instance, -w: Terms(), x: Sl.Choices.In(i, w, cs)) -> In(cs, D.Instance.fill(i, w)):
+def in_of(cs: Choices(), -i: D.Instance, -w: Terms(), x: Sl.Choices.In(i, w, cs)) -> In(cs, D.Instance.fill(i, w)):
   match cs:
     case Nil{}:
       Unit{}
@@ -332,22 +330,22 @@ def said_in(+book: Defs(), +open: Names(), +w: Terms(), +ks: Names(), +k: Name()
   +closed: {Sl.Defs.within(D.Defs.keep(Fill(book, open, w), ks), ks) == True{} : Bool},
   +fit: {Sl.Choices.fit(Of(D.Defs.keep(Fill(book, open, w), ks), open), open, Sl.Defs.names(book)) == True{} : Bool},
   +at: Sp.Def.At<D.Defs.keep(Fill(book, open, w), ks), j, k>, +told: Sl.Told<D.Defs.keep(Fill(book, open, w), ks), j, b>,
-  w2: Terms(), x: Sl.Choices.In(S.Instance{book, open}, w2, Of(D.Defs.keep(Fill(book, open, w), ks), open))) -> Sl.Answered.In(S.Instance{book, open}, w2, k, b):
+  w2: Terms(), x: Sl.Choices.In(D.Instance{book, open}, w2, Of(D.Defs.keep(Fill(book, open, w), ks), open))) -> Sl.Answered.In(D.Instance{book, open}, w2, k, b):
   (ks, (
-    %same_part(book, ks, open, w, w2, fit_distinct(Of(D.Defs.keep(Fill(book, open, w), ks), open), open, Sl.Defs.names(book), fit), in_of(Of(D.Defs.keep(Fill(book, open, w), ks), open), S.Instance{book, open}, w2, x)) : Heard(_, ks, k, b)
+    %same_part(book, ks, open, w, w2, fit_distinct(Of(D.Defs.keep(Fill(book, open, w), ks), open), open, Sl.Defs.names(book), fit), in_of(Of(D.Defs.keep(Fill(book, open, w), ks), open), D.Instance{book, open}, w2, x)) : Heard(_, ks, k, b)
     heard(D.Defs.keep(Fill(book, open, w), ks), ks, k, b, j, closed, at, told)))
 
 def said_all_in(+book: Defs(), +open: Names(), +w: Terms(), +ks: Names(), +k: Name(), -b: Word(8n), +j: Nat,
   +closed: {Sl.Defs.within(D.Defs.keep(Fill(book, open, w), ks), ks) == True{} : Bool},
   +fit: {Sl.Choices.fit(Of(D.Defs.keep(Fill(book, open, w), ks), open), open, Sl.Defs.names(book)) == True{} : Bool},
   +at: Sp.Def.At<D.Defs.keep(Fill(book, open, w), ks), j, k>, +told: Sl.Told<D.Defs.keep(Fill(book, open, w), ks), j, b>) ->
-  Sl.Answered.All(S.Instance{book, open}, Of(D.Defs.keep(Fill(book, open, w), ks), open), k, b):
+  Sl.Answered.All(D.Instance{book, open}, Of(D.Defs.keep(Fill(book, open, w), ks), open), k, b):
   (fit, w2 => y => said_in(book, open, w, ks, k, b, j, closed, fit, at, told, w2, y))
 
-def said_true(i: S.Instance, -choices: Choices(), +k: Name(), -b: Word(8n), x: Sp.Said.Of<i, choices, k, b>) -> Sl.Answered.All(i, choices, k, b):
+def said_true(i: D.Instance, -choices: Choices(), +k: Name(), -b: Word(8n), x: Sp.Said.Of<i, choices, k, b>) -> Sl.Answered.All(i, choices, k, b):
   match i x:
-    case S.Instance{+book, +open} Sp.Said.Of{+w, +ks, +j, +closed, +ec, +fit, +at, +told}:
-      %Equal.sym(Choices(), choices, Of(D.Defs.keep(Fill(book, open, w), ks), open), ec) : Sl.Answered.All(S.Instance{book, open}, _, k, b)
+    case D.Instance{+book, +open} Sp.Said.Of{+w, +ks, +j, +closed, +ec, +fit, +at, +told}:
+      %Equal.sym(Choices(), choices, Of(D.Defs.keep(Fill(book, open, w), ks), open), ec) : Sl.Answered.All(D.Instance{book, open}, _, k, b)
       said_all_in(book, open, w, ks, k, b, j, closed, (%ec : {Sl.Choices.fit(_, open, Sl.Defs.names(book)) == True{} : Bool}; fit), at, told)
 
 # The same with heads: only the holes that are left need a choice
@@ -428,32 +426,32 @@ def same_heads(ds: Defs(), +ks: Names(), +open: Names(), +hs: Names(), +plain: B
         h => apart_kept(Fill(rest, open, w), ks, lo, k, h), h => head_same(Th.Names.has(hs, k), plain, k, T, v, o, open, hs, w, w2, {==}, h), di, x, d => y => same_heads(rest, ks, open, hs, plain, w, w2, d, y))
 
 def headed_in(+book: Defs(), +open: Names(), +hs: Names(), +w: Terms(), +ks: Names(), +k: Name(), -b: Word(8n), +j: Nat,
-  +closed: {Sl.Defs.within(Sl.Headed.book(S.Instance{book, open}, w, ks, hs, k), ks) == True{} : Bool},
+  +closed: {Sl.Defs.within(Sl.Headed.book(D.Instance{book, open}, w, ks, hs, k), ks) == True{} : Bool},
   +fit: {Sl.Choices.fit(Of(D.Defs.keep(Fill(book, open, w), ks), V.Names.left(open, hs)), open, Sl.Defs.names(book)) == True{} : Bool},
-  +at: Sp.Def.At<Sl.Headed.book(S.Instance{book, open}, w, ks, hs, k), j, k>, +told: Sl.Told<Sl.Headed.book(S.Instance{book, open}, w, ks, hs, k), j, b>,
-  w2: Terms(), x: Sl.Choices.In(S.Instance{book, open}, w2, Of(D.Defs.keep(Fill(book, open, w), ks), V.Names.left(open, hs)))) -> Sl.Headed.In(S.Instance{book, open}, w2, hs, k, b):
+  +at: Sp.Def.At<Sl.Headed.book(D.Instance{book, open}, w, ks, hs, k), j, k>, +told: Sl.Told<Sl.Headed.book(D.Instance{book, open}, w, ks, hs, k), j, b>,
+  w2: Terms(), x: Sl.Choices.In(D.Instance{book, open}, w2, Of(D.Defs.keep(Fill(book, open, w), ks), V.Names.left(open, hs)))) -> Sl.Headed.In(D.Instance{book, open}, w2, hs, k, b):
   +cs = Of(D.Defs.keep(Fill(book, open, w), ks), V.Names.left(open, hs))
   (ks, (
-    %same_heads(book, ks, open, hs, Sl.Defs.is_opaque(book, k), w, w2, fit_distinct(cs, open, Sl.Defs.names(book), fit), in_of(cs, S.Instance{book, open}, w2, x)) : Heard(_, ks, k, b)
-    heard(Sl.Headed.book(S.Instance{book, open}, w, ks, hs, k), ks, k, b, j, closed, at, told)))
+    %same_heads(book, ks, open, hs, Sl.Defs.is_opaque(book, k), w, w2, fit_distinct(cs, open, Sl.Defs.names(book), fit), in_of(cs, D.Instance{book, open}, w2, x)) : Heard(_, ks, k, b)
+    heard(Sl.Headed.book(D.Instance{book, open}, w, ks, hs, k), ks, k, b, j, closed, at, told)))
 
 def headed_all(+book: Defs(), +open: Names(), +hs: Names(), +w: Terms(), +ks: Names(), +k: Name(), -b: Word(8n), +j: Nat,
-  +closed: {Sl.Defs.within(Sl.Headed.book(S.Instance{book, open}, w, ks, hs, k), ks) == True{} : Bool},
-  +fit: {Sl.Choices.fit(Of(D.Defs.keep(Fill(book, open, w), ks), V.Names.left(open, hs)), open, Sl.Defs.names(book)) == True{} : Bool}, +ef: {Sl.Heads.fit(S.Instance{book, open}, hs, k) == True{} : Bool},
-  +at: Sp.Def.At<Sl.Headed.book(S.Instance{book, open}, w, ks, hs, k), j, k>, +told: Sl.Told<Sl.Headed.book(S.Instance{book, open}, w, ks, hs, k), j, b>) ->
-  Sl.Headed.All(S.Instance{book, open}, Of(D.Defs.keep(Fill(book, open, w), ks), V.Names.left(open, hs)), hs, k, b):
+  +closed: {Sl.Defs.within(Sl.Headed.book(D.Instance{book, open}, w, ks, hs, k), ks) == True{} : Bool},
+  +fit: {Sl.Choices.fit(Of(D.Defs.keep(Fill(book, open, w), ks), V.Names.left(open, hs)), open, Sl.Defs.names(book)) == True{} : Bool}, +ef: {Sl.Heads.fit(D.Instance{book, open}, hs, k) == True{} : Bool},
+  +at: Sp.Def.At<Sl.Headed.book(D.Instance{book, open}, w, ks, hs, k), j, k>, +told: Sl.Told<Sl.Headed.book(D.Instance{book, open}, w, ks, hs, k), j, b>) ->
+  Sl.Headed.All(D.Instance{book, open}, Of(D.Defs.keep(Fill(book, open, w), ks), V.Names.left(open, hs)), hs, k, b):
   (ef, (fit, w2 => y => headed_in(book, open, hs, w, ks, k, b, j, closed, fit, at, told, w2, y)))
 
-def headed_true(i: S.Instance, -choices: Choices(), +hs: Names(), +k: Name(), -b: Word(8n), x: Sp.Headed.Of<i, choices, hs, k, b>) -> Sl.Headed.All(i, choices, hs, k, b):
+def headed_true(i: D.Instance, -choices: Choices(), +hs: Names(), +k: Name(), -b: Word(8n), x: Sp.Headed.Of<i, choices, hs, k, b>) -> Sl.Headed.All(i, choices, hs, k, b):
   match i x:
-    case S.Instance{+book, +open} Sp.Headed.Of{+w, +ks, +j, +closed, +ec, +fit, +ef, +at, +told}:
-      %Equal.sym(Choices(), choices, Of(D.Defs.keep(Fill(book, open, w), ks), V.Names.left(open, hs)), ec) : Sl.Headed.All(S.Instance{book, open}, _, hs, k, b)
+    case D.Instance{+book, +open} Sp.Headed.Of{+w, +ks, +j, +closed, +ec, +fit, +ef, +at, +told}:
+      %Equal.sym(Choices(), choices, Of(D.Defs.keep(Fill(book, open, w), ks), V.Names.left(open, hs)), ec) : Sl.Headed.All(D.Instance{book, open}, _, hs, k, b)
       headed_all(book, open, hs, w, ks, k, b, j, closed, (%ec : {Sl.Choices.fit(_, open, Sl.Defs.names(book)) == True{} : Bool}; fit), ef, at, told)
 
 def named_by(+ds: Defs(), +by: Name(), +k: Name(), +h: {Sp.Defs.name_it(D.Defs.keep(ds, [by]), k) == True{} : Bool}) -> Sl.Uses(ds, by, k):
   ks => w => N.defs_named_within(D.Defs.keep(ds, [by]), ks, k, w, h)
 
-def hint_true(+i: S.Instance, h: Sl.Hint, -left: U32, -q: S.Question, ok: Sp.Hint.Ok(i, h)) -> Sl.Hint.True(i, left, h, q):
+def hint_true(+i: D.Instance, h: Sl.Hint, -left: U32, -q: D.Question, ok: Sp.Hint.Ok(i, h)) -> Sl.Hint.True(i, left, h, q):
   match h ok:
     case Sl.Hint.refused{choices, +k, +b} Sp.And{r, x}:
       (r, said_true(i, choices, k, b, x))
@@ -462,9 +460,9 @@ def hint_true(+i: S.Instance, h: Sl.Hint, -left: U32, -q: S.Question, ok: Sp.Hin
     case Sl.Hint.headed{choices, +heads, +k, +b} Sp.And{r, x}:
       (r, headed_true(i, choices, heads, k, b, x))
     case Sl.Hint.missing{Some{+by}, +k} Sp.And{n, c}:
-      (named_by(Old.Instance.book(i), by, k, n), c)
+      (named_by(Sl.Instance.book(i), by, k, n), c)
     case Sl.Hint.twice{Some{+by}, +k} Sp.And{n, c}:
-      (named_by(Old.Instance.book(i), by, k, n), c)
+      (named_by(Sl.Instance.book(i), by, k, n), c)
     case Sl.Hint.missing{None{}, k} no:
       K.ff(Sl.Hint.True(i, left, Sl.Hint.missing{None{}, k}, q), no)
     case Sl.Hint.twice{None{}, k} no:
@@ -510,7 +508,7 @@ def next_marked(n: Nat) -> {Ck.is_marked(Counted(1n+n)) == True{} : Bool}:
       {==}
 
 def count_put(b: Bool, +n: Name(), +k: Name(), +s: Nm.Trie<Bool>, +c: Nat, +e: {Sd.Name.is_eq(n, k) == b : Bool}, ih: {Nm.Trie.get(Bool, k, s) == Counted(c) : Maybe<&2, Bool>}) ->
-  {Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, n, Some{Y.Marks.has(n, s)}, s)) == Counted(Old.Defs.count.if(b, c)) : Maybe<&2, Bool>}:
+  {Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, n, Some{Y.Marks.has(n, s)}, s)) == Counted(Sl.Defs.count.if(b, c)) : Maybe<&2, Bool>}:
   match b:
     case True{}:
       %Equal.sym(Name(), n, k, Np.name.eq(n, k, e)) : {Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, _, Some{Y.Marks.has(_, s)}, s)) == Counted(1n+c) : Maybe<&2, Bool>}
@@ -524,14 +522,14 @@ def count_put(b: Bool, +n: Name(), +k: Name(), +s: Nm.Trie<Bool>, +c: Nat, +e: {
 def Known(ds: Defs()) -> Nm.Trie<Bool>:
   V.Names.of(Sl.Defs.names(ds))
 
-def counted(ds: Defs(), +k: Name()) -> {Nm.Trie.get(Bool, k, Known(ds)) == Counted(Old.Defs.count(ds, k)) : Maybe<&2, Bool>}:
+def counted(ds: Defs(), +k: Name()) -> {Nm.Trie.get(Bool, k, Known(ds)) == Counted(Sl.Defs.count(ds, k)) : Maybe<&2, Bool>}:
   match ds:
     case Nil{}:
       Np.to.get(Bool, m => {m == None{} : Maybe<&2, Bool>}, k, Nm.Trie.empty{}, {==})
     case Con{Bk.Def{+n, T, v, o}, +rest}:
-      count_put(Sd.Name.is_eq(n, k), n, k, Known(rest), Old.Defs.count(rest, k), {==}, counted(rest, k))
+      count_put(Sd.Name.is_eq(n, k), n, k, Known(rest), Sl.Defs.count(rest, k), {==}, counted(rest, k))
 
-def count_none(b: Bool, +c: Nat, -r: Bool, h: {Counted(Old.Defs.count.if(b, c)) == None{} : Maybe<&2, Bool>}, go: {Counted(c) == None{} : Maybe<&2, Bool>} -> {r == False{} : Bool}) -> {Bool.or(b, r) == False{} : Bool}:
+def count_none(b: Bool, +c: Nat, -r: Bool, h: {Counted(Sl.Defs.count.if(b, c)) == None{} : Maybe<&2, Bool>}, go: {Counted(c) == None{} : Maybe<&2, Bool>} -> {r == False{} : Bool}) -> {Bool.or(b, r) == False{} : Bool}:
   match b:
     case True{}:
       Equal.trans(Bool, True{}, Ck.is_marked(Counted(1n+c)), False{}, Equal.sym(Bool, Ck.is_marked(Counted(1n+c)), True{}, next_marked(c)), Equal.cong(Maybe<&2, Bool>, Bool, m => Ck.is_marked(m), Counted(1n+c), None{}, h))
@@ -539,12 +537,12 @@ def count_none(b: Bool, +c: Nat, -r: Bool, h: {Counted(Old.Defs.count.if(b, c)) 
       go(h)
 
 # a name of no def is not among the names
-def none_there(ds: Defs(), +k: Name(), h: {Counted(Old.Defs.count(ds, k)) == None{} : Maybe<&2, Bool>}) -> {Th.Names.has(Sl.Defs.names(ds), k) == False{} : Bool}:
+def none_there(ds: Defs(), +k: Name(), h: {Counted(Sl.Defs.count(ds, k)) == None{} : Maybe<&2, Bool>}) -> {Th.Names.has(Sl.Defs.names(ds), k) == False{} : Bool}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, T, v, o}, +rest}:
-      count_none(Sd.Name.is_eq(n, k), Old.Defs.count(rest, k), Th.Names.has(Sl.Defs.names(rest), k), h, g => none_there(rest, k, g))
+      count_none(Sd.Name.is_eq(n, k), Sl.Defs.count(rest, k), Th.Names.has(Sl.Defs.names(rest), k), h, g => none_there(rest, k, g))
 
 def is_twice(m: Maybe<&2, Bool>) -> Bool:
   match m:
@@ -591,10 +589,10 @@ def name_here(+n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +k:
   %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Sp.Defs.name_it(D.Defs.keep.if(Bool.or(_, False{}), Bk.Def{n, T, v, o}, D.Defs.keep(rest, [n])), k) == True{} : Bool}
   N.or.l(Bool.or(Sp.Term.names_it(T, k), Sp.Term.names_it(v, k)), Sp.Defs.name_it(D.Defs.keep(rest, [n]), k), h)
 
-def bad_ok(+book: Defs(), +open: Names(), +by: Name(), m: V.Misnamed, h: {Sp.Defs.name_it(D.Defs.keep(book, [by]), N.Misnamed.k(m)) == True{} : Bool}, ok: N.Misnamed.Ok(Known(book), m)) -> Sp.Hint.Ok(S.Instance{book, open}, V.Misnamed.hint(m, Some{by})):
+def bad_ok(+book: Defs(), +open: Names(), +by: Name(), m: V.Misnamed, h: {Sp.Defs.name_it(D.Defs.keep(book, [by]), N.Misnamed.k(m)) == True{} : Bool}, ok: N.Misnamed.Ok(Known(book), m)) -> Sp.Hint.Ok(D.Instance{book, open}, V.Misnamed.hint(m, Some{by})):
   match m:
     case V.Misnamed{True{}, +k}:
-      Sp.And{h, count_twice(Old.Defs.count(book, k), (%counted(book, k) : {_ == Some{True{}} : Maybe<&2, Bool>}; ok))}
+      Sp.And{h, count_twice(Sl.Defs.count(book, k), (%counted(book, k) : {_ == Some{True{}} : Maybe<&2, Bool>}; ok))}
     case V.Misnamed{False{}, +k}:
       Sp.And{h, none_there(book, k, (%counted(book, k) : {_ == None{} : Maybe<&2, Bool>}; ok))}
 
@@ -617,17 +615,17 @@ def bad_def(+names: Nm.Trie<Bool>, +T: Bk.Term, +v: Bk.Term, +m: V.Misnamed, x: 
 
 def bad_some(+pre: Defs(), +rest: Defs(), +open: Names(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +m: V.Misnamed,
   x: Bad.Named<Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), Bool.or(Sp.Term.names_it(T, N.Misnamed.k(m)), Sp.Term.names_it(v, N.Misnamed.k(m))), m>) ->
-  Sp.Hint.Ok(S.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, rest}), open}, V.Misnamed.hint(m, Some{k})):
+  Sp.Hint.Ok(D.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, rest}), open}, V.Misnamed.hint(m, Some{k})):
   match x:
     case Bad.Named{e, ok}:
       bad_ok(Onto(pre, Con{Bk.Def{k, T, v, o}, rest}), open, k, m, name_up(pre, Con{Bk.Def{k, T, v, o}, rest}, k, N.Misnamed.k(m), name_here(k, T, v, o, rest, N.Misnamed.k(m), e)), ok)
 
-def Good(+i: S.Instance, m: Maybe<&2, Sl.Hint>) -> Data:
+def Good(+i: D.Instance, m: Maybe<&2, Sl.Hint>) -> Data:
   Sp.Maybe.Every(Sl.Hint, m, h => Sp.Hint.Ok(i, h))
 
 def bad_hint(m: Maybe<&2, V.Misnamed>, +pre: Defs(), +rest: Defs(), +open: Names(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool,
   e: {V.Term.bad(T, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), V.Term.bad(v, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), None{})) == m : Maybe<&2, V.Misnamed>}) ->
-  Good(S.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, rest}), open}, V.Hint.bad(m, k)):
+  Good(D.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, rest}), open}, V.Hint.bad(m, k)):
   match m:
     case None{}:
       Unit{}
@@ -635,50 +633,50 @@ def bad_hint(m: Maybe<&2, V.Misnamed>, +pre: Defs(), +rest: Defs(), +open: Names
       bad_some(pre, rest, open, k, T, v, o, m,
         bad_def(Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), T, v, m, N.term_bad(T, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), V.Term.bad(v, Known(Onto(pre, Con{Bk.Def{k, T, v, o}, rest})), None{}), m, e)))
 
-def Listed(+i: S.Instance, hs: List<&2, Sl.Hint>) -> Data:
+def Listed(+i: D.Instance, hs: List<&2, Sl.Hint>) -> Data:
   Sp.Every(Sl.Hint, hs, h => Sp.Hint.Ok(i, h))
 
-def cons_all(h: Maybe<&2, Sl.Hint>, +i: S.Instance, -rest: List<&2, Sl.Hint>, g: Good(i, h), a: Listed(i, rest)) -> Listed(i, V.Hint.cons(h, rest)):
+def cons_all(h: Maybe<&2, Sl.Hint>, +i: D.Instance, -rest: List<&2, Sl.Hint>, g: Good(i, h), a: Listed(i, rest)) -> Listed(i, V.Hint.cons(h, rest)):
   match h:
     case None{}:
       a
     case Some{h}:
       Sp.And{g, a}
 
-def bad_all(rest: Defs(), +pre: Defs(), +open: Names()) -> Listed(S.Instance{Onto(pre, rest), open}, V.Hints.bad(rest, Known(Onto(pre, rest)))):
+def bad_all(rest: Defs(), +pre: Defs(), +open: Names()) -> Listed(D.Instance{Onto(pre, rest), open}, V.Hints.bad(rest, Known(Onto(pre, rest)))):
   match rest:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +more}:
       +names = Known(Onto(pre, Con{Bk.Def{k, T, v, o}, more}))
-      cons_all(V.Hint.bad(V.Term.bad(T, names, V.Term.bad(v, names, None{})), k), S.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, more}), open}, V.Hints.bad(more, names),
+      cons_all(V.Hint.bad(V.Term.bad(T, names, V.Term.bad(v, names, None{})), k), D.Instance{Onto(pre, Con{Bk.Def{k, T, v, o}, more}), open}, V.Hints.bad(more, names),
         bad_hint(V.Term.bad(T, names, V.Term.bad(v, names, None{})), pre, more, open, k, T, v, o, {==}), bad_all(more, Con{Bk.Def{k, T, v, o}, pre}, open))
 
 # Lists of true hints
 # -------------------
 
-def put_all(b: Bool, +i: S.Instance, -h: Sl.Hint, -rest: List<&2, Sl.Hint>, x: Sp.Hint.Ok(i, h), a: Listed(i, rest)) -> Listed(i, V.Hint.put(b, h, rest)):
+def put_all(b: Bool, +i: D.Instance, -h: Sl.Hint, -rest: List<&2, Sl.Hint>, x: Sp.Hint.Ok(i, h), a: Listed(i, rest)) -> Listed(i, V.Hint.put(b, h, rest)):
   match b:
     case True{}:
       a
     case False{}:
       Sp.And{x, a}
 
-def within_all(hs: List<&2, Sl.Hint>, +i: S.Instance, +s: Nm.Trie<Bool>, a: Listed(i, hs)) -> Listed(i, V.Hints.within(hs, s)):
+def within_all(hs: List<&2, Sl.Hint>, +i: D.Instance, +s: Nm.Trie<Bool>, a: Listed(i, hs)) -> Listed(i, V.Hints.within(hs, s)):
   match hs a:
     case Nil{} _:
       Unit{}
     case Con{+h, +rest} Sp.And{x, b}:
       put_all(Bool.not(Y.Marks.has(V.Hint.name(h), s)), i, h, V.Hints.within(rest, s), x, within_all(rest, i, s, b))
 
-def once_all(hs: List<&2, Sl.Hint>, +i: S.Instance, +seen: Nm.Trie<Bool>, a: Listed(i, hs)) -> Listed(i, V.Hints.once(hs, seen)):
+def once_all(hs: List<&2, Sl.Hint>, +i: D.Instance, +seen: Nm.Trie<Bool>, a: Listed(i, hs)) -> Listed(i, V.Hints.once(hs, seen)):
   match hs a:
     case Nil{} _:
       Unit{}
     case Con{+h, +rest} Sp.And{x, b}:
       put_all(Y.Marks.has(V.Hint.key(h), seen), i, h, V.Hints.once(rest, Y.Marks.put(V.Hint.key(h), seen)), x, once_all(rest, i, Y.Marks.put(V.Hint.key(h), seen), b))
 
-def append_all(hs: List<&2, Sl.Hint>, +i: S.Instance, +gs: List<&2, Sl.Hint>, a: Listed(i, hs), b: Listed(i, gs)) -> Listed(i, List.append(&2, Sl.Hint, hs, gs)):
+def append_all(hs: List<&2, Sl.Hint>, +i: D.Instance, +gs: List<&2, Sl.Hint>, a: Listed(i, hs), b: Listed(i, gs)) -> Listed(i, List.append(&2, Sl.Hint, hs, gs)):
   match hs a:
     case Nil{} _:
       b
@@ -703,7 +701,7 @@ def one_letter(b: Bool, +c: Word(8n), +e: {U32.is_eq(Sd.Byte.to_u32(c), 49) == b
 def gives_up(+c: Word(8n), h: {Sd.Byte.is_eq(c, Sd.Byte.from_u32(49)) == False{} : Bool}, r: {Sl.Letter.refuses(Sd.Byte.to_u32(c)) == False{} : Bool}) -> {Sl.Letter.gives_up(Sd.Byte.to_u32(c)) == True{} : Bool}:
   not_same(Bool.or(U32.is_eq(Sd.Byte.to_u32(c), 49), Sl.Letter.refuses(Sd.Byte.to_u32(c))), no_or(U32.is_eq(Sd.Byte.to_u32(c), 49), Sl.Letter.refuses(Sd.Byte.to_u32(c)), one_letter(U32.is_eq(Sd.Byte.to_u32(c), 49), c, {==}, h), r))
 
-def said_if(r: Bool, +i: S.Instance, -choices: Choices(), -k: Name(), +c: Word(8n), e: {Sl.Letter.refuses(Sd.Byte.to_u32(c)) == r : Bool}, h: {Sd.Byte.is_eq(c, Sd.Byte.from_u32(49)) == False{} : Bool}, x: Sp.Said.Of<i, choices, k, c>) ->
+def said_if(r: Bool, +i: D.Instance, -choices: Choices(), -k: Name(), +c: Word(8n), e: {Sl.Letter.refuses(Sd.Byte.to_u32(c)) == r : Bool}, h: {Sd.Byte.is_eq(c, Sd.Byte.from_u32(49)) == False{} : Bool}, x: Sp.Said.Of<i, choices, k, c>) ->
   Sp.Hint.Ok(i, V.Hint.said.if(r, choices, k, c)):
   match r:
     case True{}:
@@ -712,20 +710,20 @@ def said_if(r: Bool, +i: S.Instance, -choices: Choices(), -k: Name(), +c: Word(8
       Sp.And{gives_up(c, h, e), x}
 
 # the part of the instance in the world w, and its choices
-def Kept(i: S.Instance, w: Terms(), ks: Names()) -> Defs():
+def Kept(i: D.Instance, w: Terms(), ks: Names()) -> Defs():
   D.Defs.keep(D.Instance.fill(i, w), ks)
 
-def Chosen(+i: S.Instance, w: Terms(), ks: Names()) -> Choices():
+def Chosen(+i: D.Instance, w: Terms(), ks: Names()) -> Choices():
   Of(Kept(i, w, ks), Sl.Instance.open(i))
 
 # js: the names of a part, and the ones in it that no def of the book has
-def said_part(-i: S.Instance, +w: Terms(), +js: Names(), -ds: Defs(), -k: Name(), -b: Word(8n), +j: Nat, +ej: {ds == Kept(i, w, js) : Defs()}, closed: {Sl.Defs.within(ds, js) == True{} : Bool},
-  fit: {Sl.Choices.fit(Of(ds, Sl.Instance.open(i)), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, at: Sp.Def.At<ds, j, k>, told: Sl.Told<ds, j, b>) -> Sp.Said.Of<i, Of(ds, Sl.Instance.open(i)), k, b>:
+def said_part(-i: D.Instance, +w: Terms(), +js: Names(), -ds: Defs(), -k: Name(), -b: Word(8n), +j: Nat, +ej: {ds == Kept(i, w, js) : Defs()}, closed: {Sl.Defs.within(ds, js) == True{} : Bool},
+  fit: {Sl.Choices.fit(Of(ds, Sl.Instance.open(i)), Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i))) == True{} : Bool}, at: Sp.Def.At<ds, j, k>, told: Sl.Told<ds, j, b>) -> Sp.Said.Of<i, Of(ds, Sl.Instance.open(i)), k, b>:
   Sp.Said.Of{w, js, j, (%ej : {Sl.Defs.within(_, js) == True{} : Bool}; closed), Equal.cong(Defs(), Choices(), x => Of(x, Sl.Instance.open(i)), ds, Kept(i, w, js), ej), fit,
     (%ej : Sp.Def.At<_, j, k>; at), (%ej : Sl.Told<_, j, b>; told)}
 
-def why_put(is_in: Bool, +j: Nat, +k: Name(), +b: Word(8n), -rest: List<&2, Sl.Hint>, +i: S.Instance, +w: Terms(), +ks: Names(), +js: Names(), +ej: {Kept(i, w, ks) == Kept(i, w, js) : Defs()}, +closed: {Sl.Defs.within(Kept(i, w, ks), js) == True{} : Bool},
-  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Sp.Why.Ok(Kept(i, w, ks), V.Why{j, k, b}), a: Listed(i, rest)) ->
+def why_put(is_in: Bool, +j: Nat, +k: Name(), +b: Word(8n), -rest: List<&2, Sl.Hint>, +i: D.Instance, +w: Terms(), +ks: Names(), +js: Names(), +ej: {Kept(i, w, ks) == Kept(i, w, js) : Defs()}, +closed: {Sl.Defs.within(Kept(i, w, ks), js) == True{} : Bool},
+  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i))) == True{} : Bool}, x: Sp.Why.Ok(Kept(i, w, ks), V.Why{j, k, b}), a: Listed(i, rest)) ->
   Listed(i, V.Why.put.hint(is_in, Chosen(i, w, ks), k, b, rest)):
   match is_in x:
     case True{} Sp.And{at, Sp.And{h, told}}:
@@ -736,34 +734,34 @@ def why_put(is_in: Bool, +j: Nat, +k: Name(), +b: Word(8n), -rest: List<&2, Sl.H
 def Whys(-ds: Defs(), why: List<&2, V.Why>) -> Data:
   Sp.Every(V.Why, why, y => Sp.Why.Ok(ds, y))
 
-def said_all(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +rest: List<&2, Sl.Hint>, +i: S.Instance, +w: Terms(), +ks: Names(), +js: Names(), +ej: {Kept(i, w, ks) == Kept(i, w, js) : Defs()}, +closed: {Sl.Defs.within(Kept(i, w, ks), js) == True{} : Bool},
-  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}, x: Whys(Kept(i, w, ks), why), a: Listed(i, rest)) -> Listed(i, V.Whys.hints(why, Chosen(i, w, ks), s, rest)):
+def said_all(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +rest: List<&2, Sl.Hint>, +i: D.Instance, +w: Terms(), +ks: Names(), +js: Names(), +ej: {Kept(i, w, ks) == Kept(i, w, js) : Defs()}, +closed: {Sl.Defs.within(Kept(i, w, ks), js) == True{} : Bool},
+  +fit: {Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i))) == True{} : Bool}, x: Whys(Kept(i, w, ks), why), a: Listed(i, rest)) -> Listed(i, V.Whys.hints(why, Chosen(i, w, ks), s, rest)):
   match why x:
     case Nil{} _:
       a
     case Con{V.Why{+j, +k, +b}, +more} Sp.And{y, z}:
       said_all(more, s, V.Why.put.hint(Y.Marks.has(k, s), Chosen(i, w, ks), k, b, rest), i, w, ks, js, ej, closed, fit, z, why_put(Y.Marks.has(k, s), j, k, b, rest, i, w, ks, js, ej, closed, fit, y, a))
 
-def Closed(+i: S.Instance, w: Terms(), +ks: Names()) -> Bool:
-  Cl.Defs.closed(Kept(i, w, ks), V.Marks.of(ks), Known(Old.Instance.book(i)))
+def Closed(+i: D.Instance, w: Terms(), +ks: Names()) -> Bool:
+  Cl.Defs.closed(Kept(i, w, ks), V.Marks.of(ks), Known(Sl.Instance.book(i)))
 
-def Fits(+i: S.Instance, w: Terms(), ks: Names()) -> Bool:
-  Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i)))
+def Fits(+i: D.Instance, w: Terms(), ks: Names()) -> Bool:
+  Sl.Choices.fit(Chosen(i, w, ks), Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i)))
 
 def true_not(-A: Type, -b: Bool, h: {b == True{} : Bool}, e: {b == False{} : Bool}) -> A:
   K.ft(A, Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, h), e))
 
-def known_if(n: Nat, +ds: Defs(), +k: Name(), +e: {Old.Defs.count(ds, k) == n : Nat}, h: {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}) -> {Y.Marks.has(k, Known(ds)) == True{} : Bool}:
+def known_if(n: Nat, +ds: Defs(), +k: Name(), +e: {Sl.Defs.count(ds, k) == n : Nat}, h: {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}) -> {Y.Marks.has(k, Known(ds)) == True{} : Bool}:
   match n:
     case 0n:
-      true_not({Y.Marks.has(k, Known(ds)) == True{} : Bool}, Th.Names.has(Sl.Defs.names(ds), k), h, none_there(ds, k, Equal.cong(Nat, Maybe<&2, Bool>, m => Counted(m), Old.Defs.count(ds, k), 0n, e)))
+      true_not({Y.Marks.has(k, Known(ds)) == True{} : Bool}, Th.Names.has(Sl.Defs.names(ds), k), h, none_there(ds, k, Equal.cong(Nat, Maybe<&2, Bool>, m => Counted(m), Sl.Defs.count(ds, k), 0n, e)))
     case 1n++p:
       Equal.trans(Bool, Y.Marks.has(k, Known(ds)), Ck.is_marked(Counted(1n+p)), True{},
-        Equal.cong(Maybe<&2, Bool>, Bool, m => Ck.is_marked(m), Nm.Trie.get(Bool, k, Known(ds)), Counted(1n+p), Equal.trans(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, Known(ds)), Counted(Old.Defs.count(ds, k)), Counted(1n+p),
-          counted(ds, k), Equal.cong(Nat, Maybe<&2, Bool>, m => Counted(m), Old.Defs.count(ds, k), 1n+p, e))), next_marked(p))
+        Equal.cong(Maybe<&2, Bool>, Bool, m => Ck.is_marked(m), Nm.Trie.get(Bool, k, Known(ds)), Counted(1n+p), Equal.trans(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, Known(ds)), Counted(Sl.Defs.count(ds, k)), Counted(1n+p),
+          counted(ds, k), Equal.cong(Nat, Maybe<&2, Bool>, m => Counted(m), Sl.Defs.count(ds, k), 1n+p, e))), next_marked(p))
 
 def is_known(+ds: Defs(), +k: Name(), h: {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}) -> {Y.Marks.has(k, Known(ds)) == True{} : Bool}:
-  known_if(Old.Defs.count(ds, k), ds, k, {==}, h)
+  known_if(Sl.Defs.count(ds, k), ds, k, {==}, h)
 
 def marked_all(ds: Defs(), +names: Nm.Trie<Bool>, +all: Defs(), +en: {names == Known(all) : Nm.Trie<Bool>}, +h: {Th.Names.within(Sl.Defs.names(ds), Sl.Defs.names(all)) == True{} : Bool}) -> O.Marked(ds, names):
   match ds:
@@ -781,21 +779,21 @@ def fill_names(ds: Defs(), +open: Names(), +w: Terms()) -> {Sl.Defs.names(Fill(d
     case Con{Bk.Def{+k, T, v, o}, +more}:
       Equal.cong(Names(), Names(), x => Con{k, x}, Sl.Defs.names(Fill(more, open, w)), Sl.Defs.names(more), fill_names(more, open, w))
 
-def Outer(+i: S.Instance, w: Terms(), +ks: Names()) -> Names():
-  O.Defs.out(Kept(i, w, ks), Known(Old.Instance.book(i)), ks)
+def Outer(+i: D.Instance, w: Terms(), +ks: Names()) -> Names():
+  O.Defs.out(Kept(i, w, ks), Known(Sl.Instance.book(i)), ks)
 
-def outer_keep(i: S.Instance, +w: Terms(), +ks: Names()) -> {Kept(i, w, ks) == Kept(i, w, Outer(i, w, ks)) : Defs()}:
+def outer_keep(i: D.Instance, +w: Terms(), +ks: Names()) -> {Kept(i, w, ks) == Kept(i, w, Outer(i, w, ks)) : Defs()}:
   match i:
-    case S.Instance{+book, +open}:
-      Equal.sym(Defs(), Kept(S.Instance{book, open}, w, Outer(S.Instance{book, open}, w, ks)), Kept(S.Instance{book, open}, w, ks),
-        O.keep_same(Fill(book, open, w), Kept(S.Instance{book, open}, w, ks), Known(book), ks,
+    case D.Instance{+book, +open}:
+      Equal.sym(Defs(), Kept(D.Instance{book, open}, w, Outer(D.Instance{book, open}, w, ks)), Kept(D.Instance{book, open}, w, ks),
+        O.keep_same(Fill(book, open, w), Kept(D.Instance{book, open}, w, ks), Known(book), ks,
           marked_all(Fill(book, open, w), Known(book), book, {==},
             (%Equal.sym(Names(), Sl.Defs.names(Fill(book, open, w)), Sl.Defs.names(book), fill_names(book, open, w)) : {Th.Names.within(_, Sl.Defs.names(book)) == True{} : Bool}; O.in_self(Sl.Defs.names(book))))))
 
-def outer_within(+i: S.Instance, +w: Terms(), +ks: Names(), c: {Closed(i, w, ks) == True{} : Bool}) -> {Sl.Defs.within(Kept(i, w, ks), Outer(i, w, ks)) == True{} : Bool}:
-  O.defs_within(Kept(i, w, ks), ks, Known(Old.Instance.book(i)), ks, Outer(i, w, ks), O.defs_tail(Kept(i, w, ks), Known(Old.Instance.book(i)), ks, Outer(i, w, ks), O.in_self(Outer(i, w, ks))), c, O.in_self(Outer(i, w, ks)))
+def outer_within(+i: D.Instance, +w: Terms(), +ks: Names(), c: {Closed(i, w, ks) == True{} : Bool}) -> {Sl.Defs.within(Kept(i, w, ks), Outer(i, w, ks)) == True{} : Bool}:
+  O.defs_within(Kept(i, w, ks), ks, Known(Sl.Instance.book(i)), ks, Outer(i, w, ks), O.defs_tail(Kept(i, w, ks), Known(Sl.Instance.book(i)), ks, Outer(i, w, ks), O.in_self(Outer(i, w, ks))), c, O.in_self(Outer(i, w, ks)))
 
 # what the core said of a closed part whose choices fit, as hints of the names in s
-def part_said(+i: S.Instance, +w: Terms(), +ks: Names(), +why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +c: {Closed(i, w, ks) == True{} : Bool}, +fit: {Fits(i, w, ks) == True{} : Bool}, x: Whys(Kept(i, w, ks), why)) ->
+def part_said(+i: D.Instance, +w: Terms(), +ks: Names(), +why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +c: {Closed(i, w, ks) == True{} : Bool}, +fit: {Fits(i, w, ks) == True{} : Bool}, x: Whys(Kept(i, w, ks), why)) ->
   Listed(i, V.Whys.hints(why, Chosen(i, w, ks), s, Nil{})):
   said_all(why, s, Nil{}, i, w, ks, Outer(i, w, ks), outer_keep(i, w, ks), outer_within(i, w, ks, c), fit, x, Unit{})

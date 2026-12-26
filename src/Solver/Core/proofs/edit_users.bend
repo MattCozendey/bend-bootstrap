@@ -9,7 +9,6 @@ import ../../spec.bend as D
 import ../rest.bend as Y
 import ../users.bend as U
 import ../shelf.bend as Sh
-import ../../laws.bend as Old
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
@@ -243,7 +242,7 @@ def cut_has(b: Bool, -m: Re.Found(), +r: Name(), h: Has(Y.Refs.list(Sf.Cut(b, m)
 # after a def was put at the end
 def end_as_before(+x0: Sh.Shelf, +ds0: Defs(), +d: Bk.Def, h: Sf.Ok<x0, ds0>, +j: Name(), hj: {Th.Names.has([Sh.Def.name(d)], j) == False{} : Bool}) -> {Refs(Rf(Sh.Shelf.end(x0, d)), j) == Refs(Rf(x0), j) : Names()}:
   +ks : Names() = [Sh.Def.name(d)]
-  +D0 = Old.Defs.add(ds0, d)
+  +D0 = Sl.Defs.add(ds0, d)
   %Equal.sym(Y.Index, Sh.Shelf.x(Sh.Shelf.end(x0, d)), Sf.Again(ks, D0, Sh.Shelf.x(x0)), Sf.index_end(x0, ds0, d, h)) : {Refs(Re.Ix.refs(_), j) == Refs(Rf(x0), j) : Names()}
   Equal.cong(Re.Found(), Names(), m => Y.Refs.list(m), Sf.At2(Sf.Again(ks, D0, Sh.Shelf.x(x0)), j), Sf.At2(Sh.Shelf.x(x0), j),
     Equal.trans(Re.Found(), Sf.At2(Sf.Again(ks, D0, Sh.Shelf.x(x0)), j), Sf.Pick(Th.Names.has(ks, j), Sf.Spec2(D0, j, Some{Nil{}}), Sf.At2(Sh.Shelf.x(x0), j)), Sf.At2(Sh.Shelf.x(x0), j), Sf.again_all(ks, D0, Sh.Shelf.x(x0), j),

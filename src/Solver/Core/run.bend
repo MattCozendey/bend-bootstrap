@@ -334,13 +334,6 @@ type Verdict is Data:
 type Stop is Data:
   Stop{left: Nat, i: Nat, b: U32}
 
-def Byte.or(b: Maybe<&2, Word(8n)>) -> Word(8n):
-  match b:
-    case None{}:
-      Sd.Byte.from_u32(63)
-    case Some{x}:
-      x
-
 def Judge.if(ok: Bool, left: Nat, i: Nat, b: Word(8n), c: C.Core, go: C.Core -> Stop) -> Stop:
   match ok:
     case True{}:
@@ -355,7 +348,7 @@ def Index.fits(+i: Nat) -> Bool:
 def Judge.next(r: C.Reply, left: Nat, +i: Nat, go: C.Core -> Stop) -> Stop:
   match r:
     case C.Reply{bs, c}:
-      +b = Byte.or(L.Bytes.at(bs, 12n))
+      +b = L.Byte.or(L.Bytes.at(bs, 12n))
       Judge.if(Bool.and(Sd.Byte.is_eq(b, Sd.Byte.from_u32(49)), Index.fits(i)), left, i, b, c, go)
 
 # the check of n defs from the index i on, to the first one that has no 1

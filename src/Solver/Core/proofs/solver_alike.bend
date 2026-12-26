@@ -2,8 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
-import ../../impl.bend as S
-import ../../laws.bend as Old
+import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
@@ -30,9 +29,9 @@ def fit_of(+i: S.Instance, c: V.Compiled, r: Sp.Represents(c, i)) -> Fit<i, c>:
     case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, eg, ew, eo, tt, ts, us}:
       Fit{over, t, more, turns,
         (%Equal.sym(S.Instance, j, i, ei) : {V.Compiled{_, names, bad, whole, over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
-         %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Old.Instance.book(i), names), eb) : {V.Compiled{i, names, _, whole, over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
-         %Equal.sym(Bool, whole, V.Names.marked(Sl.Instance.open(i), names), ew) : {V.Compiled{i, names, V.Hints.bad(Old.Instance.book(i), names), _, over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
-         %Equal.sym(Nm.Trie<Bool>, names, Sp.Names.marked(i), en) : {V.Compiled{i, _, V.Hints.bad(Old.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
+         %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : {V.Compiled{i, names, _, whole, over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
+         %Equal.sym(Bool, whole, V.Names.marked(Sl.Instance.open(i), names), ew) : {V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), _, over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
+         %Equal.sym(Nm.Trie<Bool>, names, Sp.Names.marked(i), en) : {V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
          {==}), tt}
 
 # The search leaves the core as it is

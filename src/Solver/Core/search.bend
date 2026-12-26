@@ -3,8 +3,7 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Theory/impl.bend as Th
 import ../../solver_contract/spec.bend as Contract
-import ../impl.bend as S
-import ../laws.bend as Old
+import ../spec.bend as S
 import ./solver_laws.bend as Sl
 import ./proposal.bend as Pr
 import ./shelf.bend as Sh
@@ -104,7 +103,7 @@ def Turn.price(~steps: U32 -> U32, making: U32, n: U32) -> U32:
   U32.add(making, U32.shrn(steps(n), 8n))
 
 def Compiled.count(c: V.Compiled) -> U32:
-  U32.from_nat(List.length(&2, Bk.Def, Old.Instance.book(V.Compiled.i(c))))
+  U32.from_nat(List.length(&2, Bk.Def, Sl.Instance.book(V.Compiled.i(c))))
 
 def Step.go(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, held: Maybe<&1, Held<K>>, asks: List<&2, List<&2, List<&2, Word(8n)>>>, +fuel: U32) -> Step<K>:
   match held:

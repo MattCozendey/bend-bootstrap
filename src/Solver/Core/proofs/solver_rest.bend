@@ -6,7 +6,6 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
@@ -846,19 +845,19 @@ def turn_has(xs: Defs(), +ys: Defs(), +n: Name(), h: {Bool.or(Th.Names.has(Sl.De
 # What the solver asks of a part
 # ------------------------------
 
-def some_there(b: Bool, +c: Nat, -r: Bool, h: {Ck.is_marked(H.Counted(Old.Defs.count.if(b, c))) == True{} : Bool}, go: {Ck.is_marked(H.Counted(c)) == True{} : Bool} -> {r == True{} : Bool}) -> {Bool.or(b, r) == True{} : Bool}:
+def some_there(b: Bool, +c: Nat, -r: Bool, h: {Ck.is_marked(H.Counted(Sl.Defs.count.if(b, c))) == True{} : Bool}, go: {Ck.is_marked(H.Counted(c)) == True{} : Bool} -> {r == True{} : Bool}) -> {Bool.or(b, r) == True{} : Bool}:
   match b:
     case True{}:
       {==}
     case False{}:
       go(h)
 
-def there(ds: Defs(), +k: Name(), h: {Ck.is_marked(H.Counted(Old.Defs.count(ds, k))) == True{} : Bool}) -> Has(Sl.Defs.names(ds), k):
+def there(ds: Defs(), +k: Name(), h: {Ck.is_marked(H.Counted(Sl.Defs.count(ds, k))) == True{} : Bool}) -> Has(Sl.Defs.names(ds), k):
   match ds:
     case Nil{}:
       h
     case Con{Bk.Def{+n, T, v, o}, +rest}:
-      some_there(Sd.Name.is_eq(n, k), Old.Defs.count(rest, k), Th.Names.has(Sl.Defs.names(rest), k), h, y => there(rest, k, y))
+      some_there(Sd.Name.is_eq(n, k), Sl.Defs.count(rest, k), Th.Names.has(Sl.Defs.names(rest), k), h, y => there(rest, k, y))
 
 def known_in(+ds: Defs(), +k: Name(), h: {Y.Marks.has(k, H.Known(ds)) == True{} : Bool}) -> Has(Sl.Defs.names(ds), k):
   there(ds, k, (%H.counted(ds, k) : {Ck.is_marked(_) == True{} : Bool}; h))

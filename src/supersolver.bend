@@ -53,6 +53,7 @@ import ./Shared/shared.bend as Sd
 import ./Book/impl.bend as Bk
 import ./solver_contract/spec.bend as Contract
 import ./Solver/impl.bend as S
+import ./Solver/spec.bend as D
 import ./Solver/Terms/compute.bend as Cm
 
 # A session asks its host with a constructor whose name is Do (Session/impl.bend). In the book of
@@ -65,7 +66,7 @@ type Live is Type:
 # comparisons, and the batch that is asked
 type Step is Data:
   Step{reply: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>}
-  Step.owed{owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, S.Question>}
+  Step.owed{owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, D.Question>}
 
 # what the session does next, each one with what it keeps of its last compute book: it
 # takes a command, or it does a step, or it follows the plan for what the defs owing owe, or
@@ -73,8 +74,8 @@ type Step is Data:
 type Turn is Data:
   Turn.cmd{i: List<&2, Word(8n)>, state: Maybe<&2, S.Compiled>, kept: Cm.Kept}
   Turn.step{s: Step, kept: Cm.Kept}
-  Turn.plan{plan: Cm.Plan, owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, S.Question>}
-  Turn.settle{answers: List<&2, Word(8n)>, owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, S.Question>, kept: Cm.Kept}
+  Turn.plan{plan: Cm.Plan, owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, D.Question>}
+  Turn.settle{answers: List<&2, Word(8n)>, owing: List<&2, Nat>, compiled: S.Compiled, batch: List<&2, D.Question>, kept: Cm.Kept}
 
 def Verdict.byte(v: Contract.Verdict) -> Word(8n):
   match v:
@@ -111,7 +112,7 @@ def Limits.most() -> Contract.Limits:
   Contract.Limits{4294967295, 0, 0, 0}
 
 # the reply of the rows when no def owes
-def Step.ask(none: Bool, owing: List<&2, Nat>, rows: List<&2, S.Row>, compiled: S.Compiled, batch: List<&2, S.Question>) -> Step:
+def Step.ask(none: Bool, owing: List<&2, Nat>, rows: List<&2, S.Row>, compiled: S.Compiled, batch: List<&2, D.Question>) -> Step:
   match none:
     case True{}:
       Step{Rows.bytes(rows), Some{compiled}}
@@ -125,17 +126,17 @@ def Nats.is_empty(xs: List<&2, Nat>) -> Bool:
     case Con{_, _}:
       False{}
 
-def Step.owing(+owing: List<&2, Nat>, rows: List<&2, S.Row>, compiled: S.Compiled, batch: List<&2, S.Question>) -> Step:
+def Step.owing(+owing: List<&2, Nat>, rows: List<&2, S.Row>, compiled: S.Compiled, batch: List<&2, D.Question>) -> Step:
   Step.ask(Nats.is_empty(owing), owing, rows, compiled, batch)
 
-def Step.owes(open: Bool, +rows: List<&2, S.Row>, +compiled: S.Compiled, batch: List<&2, S.Question>) -> Step:
+def Step.owes(open: Bool, +rows: List<&2, S.Row>, +compiled: S.Compiled, batch: List<&2, D.Question>) -> Step:
   match open:
     case False{}:
       Step{Rows.bytes(rows), Some{compiled}}
     case True{}:
       Step.owing(S.Solver.owing(compiled, rows), rows, compiled, batch)
 
-def Step.back(open: Bool, rows: List<&2, S.Row>, back: S.Compiled & List<&2, S.Question>) -> Step:
+def Step.back(open: Bool, rows: List<&2, S.Row>, back: S.Compiled & List<&2, D.Question>) -> Step:
   match back:
     case (compiled, batch):
       Step.owes(open, rows, compiled, batch)
@@ -148,7 +149,7 @@ def Step.of(solved: Contract.Solved<S.Page, S.Session>) -> Step:
       Step.back(Rows.open(rows), rows, S.Solver.end(session))
 
 # the questions of the batch, asked of the compiled instance
-def Ask.batch(c: S.Compiled, batch: List<&2, S.Question>) -> Step:
+def Ask.batch(c: S.Compiled, batch: List<&2, D.Question>) -> Step:
   Step.of(S.Solver.page(S.Solver.start(c, batch, Contract.ImpliedVerdict.Nothing{}), 4294967295, Limits.most()))
 
 def Ask.all(+c: S.Compiled) -> Step:
@@ -167,7 +168,7 @@ def Step.unknown(state: Maybe<&2, S.Compiled>) -> Step:
 def Keep.of(book: Maybe<List<&2, Bk.Def>>, state: Maybe<&2, S.Compiled>) -> Step:
   match book:
     case Some{ds}:
-      Step{Con{Sd.Byte.from_u32(79), Nil{}}, Some{S.Compiled.of(S.Instance{ds, Nil{}})}}
+      Step{Con{Sd.Byte.from_u32(79), Nil{}}, Some{S.Compiled.of(D.Instance{ds, Nil{}})}}
     case None{}:
       Step.unknown(state)
 

@@ -3,7 +3,6 @@ import ../../../solver_contract/spec.bend as Contract
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
-import ../../impl.bend as S
 import ../../spec.bend as D
 import ../solver_laws.bend as Sl
 import ../proposal.bend as Pr
@@ -31,13 +30,13 @@ def Held(X: Type) -> Type:
   P.Held(X)
 
 # without fuel the core does nothing
-def idle(c: V.Compiled, +qs: List<&2, S.Question>, +again: Bool) -> {V.Compiled.work(c, 0, qs, again) == V.Paid{c, 0} : V.Paid}:
+def idle(c: V.Compiled, +qs: List<&2, D.Question>, +again: Bool) -> {V.Compiled.work(c, 0, qs, again) == V.Paid{c, 0} : V.Paid}:
   match c:
     case V.Compiled{_, _, _, _, _, _, _, _}:
       {==}
 
 # the page of the new session with the fuel, from s3 that is near the instance s2 of the last one
-def goes_of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, y: V.Worked, +i: S.Instance, +over: Nm.Trie<Bool>, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +s3: V.Compiled, held: Held(X), +batch: List<&2, S.Question>, +left: List<&2, S.Question>, -next: Nat, +b: U32, +l1: Contract.Limits, +l3: Contract.Limits, +q: S.Question, +n: Sl.News, k: Sl.News.Counts(n),
+def goes_of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, y: V.Worked, +i: D.Instance, +over: Nm.Trie<Bool>, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +s3: V.Compiled, held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, -next: Nat, +b: U32, +l1: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
   +ey: {Ad.All(U32.to_nat(b), t, i, over, batch, True{}) == y : V.Worked}, +hy: Is(Nat.is_le(Br.Worked.n(y), U32.to_nat(b))), oy: Wk.Worked.Ok(i, y), f3: Al.Fit<i, s3>, nr: U.Near(Al.Comp(i, over, t, more, turns), s3),
   h: Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, Ad.Of(y, i, over, more, turns, b), held, batch, True{}), batch, left, next, True{}, l1), q, n)) ->
   Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s3, batch, batch, 0n, True{}}, held}, b, l3), q, n):
@@ -50,7 +49,7 @@ def goes_of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
         Tw.tail_all(~X, ~make, ~edit, ~propose, ~steps, U32.to_nat(u), batch, u, d, held, K.le.refl(U32.to_nat(u))),
         (%Ad.all_run(~X, ~make, ~edit, ~propose, ~steps, U32.to_nat(u), d, held, batch, u, {==}) : Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, P.After(X, _, batch, left, next, True{}, l1), q, n); h), batch, 0n)
 
-def goes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: S.Instance, +s2: V.Compiled, f: Al.Fit<i, s2>, +s3: V.Compiled, f3: Al.Fit<i, s3>, nr: U.Near(s2, s3), held: Held(X), +batch: List<&2, S.Question>, +left: List<&2, S.Question>, +next: Nat, +b: U32, +l1: Contract.Limits, +l3: Contract.Limits, +q: S.Question, +n: Sl.News, k: Sl.News.Counts(n),
+def goes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +s2: V.Compiled, f: Al.Fit<i, s2>, +s3: V.Compiled, f3: Al.Fit<i, s3>, nr: U.Near(s2, s3), held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +b: U32, +l1: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
   h: Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s2, batch, left, next, True{}}, held}, b, l1), q, n)) ->
   Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s3, batch, batch, 0n, True{}}, held}, b, l3), q, n):
   match f:
@@ -62,7 +61,7 @@ def goes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
          %P.paged(~X, ~make, ~edit, ~propose, ~steps, s2, held, batch, left, next, True{}, b, l1) : Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, _, q, n); h))
 
 # the first page of the new session
-def begins(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, rest: List<&2, S.Question>, -s3: V.Compiled, -held: Held(X), -batch: List<&2, S.Question>, -next: Nat, -page: V.Page, -fuel: U32, -b: U32, -l3: Contract.Limits, -q: S.Question, -n: Sl.News,
+def begins(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, rest: List<&2, D.Question>, -s3: V.Compiled, -held: Held(X), -batch: List<&2, D.Question>, -next: Nat, -page: V.Page, -fuel: U32, -b: U32, -l3: Contract.Limits, -q: D.Question, -n: Sl.News,
   h: Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s3, batch, batch, 0n, True{}}, held}, b, l3), q, n)) ->
   Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solved.held(X, V.Session.of(rest, s3, batch, next, False{}, page, fuel), held), s => Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, b, l3), q, n)):
   match rest:
@@ -71,10 +70,10 @@ def begins(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List
     case Con{_, _}:
       e => K.ft(Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s3, batch, rest, next, False{}}, held}, b, l3), q, n), Equal.sym(Bool, False{}, True{}, e))
 
-def New(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, d: F.Kept<X>, batch: List<&2, S.Question>, implied: Contract.ImpliedVerdict, b: U32, l2: Contract.Limits, l3: Contract.Limits, q: S.Question, n: Sl.News) -> Type:
+def New(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, d: F.Kept<X>, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict, b: U32, l2: Contract.Limits, l3: Contract.Limits, q: D.Question, n: Sl.News) -> Type:
   Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Solver.start(~X, d, batch, implied), 0, l2), s => Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, b, l3), q, n))
 
-def took(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: S.Instance, +s2: V.Compiled, +f: Al.Fit<i, s2>, held: Held(X), +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, +left: List<&2, S.Question>, +next: Nat, +b: U32, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: S.Question, +n: Sl.News, k: Sl.News.Counts(n),
+def took(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +s2: V.Compiled, +f: Al.Fit<i, s2>, held: Held(X), +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, +left: List<&2, D.Question>, +next: Nat, +b: U32, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
   h: Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s2, batch, left, next, True{}}, held}, b, l1), q, n)) -> New(~X, ~make, ~edit, ~propose, ~steps, F.Kept{s2, held}, batch, implied, b, l2, l3, q, n):
   match l2:
     case Contract.Limits{+m, +w, +cs, +ks}:
@@ -84,19 +83,19 @@ def took(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
         Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), _, s => Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, b, l3), q, n))
       %Equal.sym(V.Paid, V.Compiled.work(s2, 0, batch, False{}), V.Paid{s2, 0}, idle(s2, batch, False{})) :
         Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, _, held, batch, False{}), batch, batch, 0n, False{}, l2), s => Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, b, l3), q, n))
-      begins(~X, ~make, ~edit, ~propose, ~steps, S.Questions.drop(U32.to_nat(m), batch), s3, held, batch, Nat.add(0n, U32.to_nat(m)), P.The(s3, batch, 0n, l2), 0, b, l3, q, n,
+      begins(~X, ~make, ~edit, ~propose, ~steps, D.Questions.drop(U32.to_nat(m), batch), s3, held, batch, Nat.add(0n, U32.to_nat(m)), P.The(s3, batch, 0n, l2), 0, b, l3, q, n,
         goes(~X, ~make, ~edit, ~propose, ~steps, i, s2, f, s3, Al.fit_seen(i, s2, U32.to_nat(m), batch, f), Al.near_back(s3, s2, Al.seen_near(s2, U32.to_nat(m), batch)), held, batch, left, next, b, l1, l3, q, n, k, h))
 
 # what the law says of the session after the page
-def Then(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, batch: List<&2, S.Question>, implied: Contract.ImpliedVerdict, b: U32, l1: Contract.Limits, l2: Contract.Limits, l3: Contract.Limits, q: S.Question, n: Sl.News) -> Type:
-  Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, b, l1), q, n) -> @d: F.Kept<X> -> @left: List<&2, S.Question> -> {F.Solver.end(~X, s) == Tuple{d, left} : F.Kept<X> & List<&2, S.Question>} -> New(~X, ~make, ~edit, ~propose, ~steps, d, batch, implied, b, l2, l3, q, n)
+def Then(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict, b: U32, l1: Contract.Limits, l2: Contract.Limits, l3: Contract.Limits, q: D.Question, n: Sl.News) -> Type:
+  Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, b, l1), q, n) -> @d: F.Kept<X> -> @left: List<&2, D.Question> -> {F.Solver.end(~X, s) == Tuple{d, left} : F.Kept<X> & List<&2, D.Question>} -> New(~X, ~make, ~edit, ~propose, ~steps, d, batch, implied, b, l2, l3, q, n)
 
-def then_of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: S.Instance, +s2: V.Compiled, +f: Al.Fit<i, s2>, held: Held(X), +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, +left: List<&2, S.Question>, +next: Nat, +b: U32, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: S.Question, +n: Sl.News, k: Sl.News.Counts(n)) ->
+def then_of(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +s2: V.Compiled, +f: Al.Fit<i, s2>, held: Held(X), +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, +left: List<&2, D.Question>, +next: Nat, +b: U32, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n)) ->
   Then(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s2, batch, left, next, True{}}, held}, batch, implied, b, l1, l2, l3, q, n):
   h => d => lft => e => (%Equal.cong(Fr.Ends(X), F.Kept<X>, x => Fr.Both.kept(X, x), Tuple{F.Kept{s2, held}, batch}, Tuple{d, lft}, e) : New(~X, ~make, ~edit, ~propose, ~steps, _, batch, implied, b, l2, l3, q, n);
     took(~X, ~make, ~edit, ~propose, ~steps, i, s2, f, held, batch, implied, left, next, b, l1, l2, l3, q, n, k, h))
 
-def ends(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, rest: List<&2, S.Question>, again: Bool, +i: S.Instance, +s2: V.Compiled, +f: Al.Fit<i, s2>, held: Held(X), +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, +next: Nat, -page: V.Page, -fuel: U32, +b: U32, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: S.Question, +n: Sl.News, k: Sl.News.Counts(n)) ->
+def ends(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, rest: List<&2, D.Question>, again: Bool, +i: D.Instance, +s2: V.Compiled, +f: Al.Fit<i, s2>, held: Held(X), +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, +next: Nat, -page: V.Page, -fuel: U32, +b: U32, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n)) ->
   Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solved.held(X, V.Session.of(rest, s2, batch, next, again, page, fuel), held), s => Then(~X, ~make, ~edit, ~propose, ~steps, s, batch, implied, b, l1, l2, l3, q, n)):
   match rest again:
     case Nil{} +again:
@@ -106,7 +105,7 @@ def ends(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
     case Con{+x, +more} False{}:
       e => K.ft(Then(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s2, batch, Con{x, more}, next, False{}}, held}, batch, implied, b, l1, l2, l3, q, n), Equal.sym(Bool, False{}, True{}, e))
 
-def takes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: S.Instance, +batch: List<&2, S.Question>, -implied: Contract.ImpliedVerdict, hs: Sp.Session.Serves(X, s, i, batch, implied), +a: U32, +b: U32, l0: Contract.Limits, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: S.Question, +n: Sl.News, k: Sl.News.Counts(n)) ->
+def takes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, hs: Sp.Session.Serves(X, s, i, batch, implied), +a: U32, +b: U32, l0: Contract.Limits, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n)) ->
   Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, a, l0), s => Then(~X, ~make, ~edit, ~propose, ~steps, s, batch, implied, b, l1, l2, l3, q, n)):
   match s hs l0:
     case F.Session{V.Session{+c, +asked, +left, +next, +again}, held} Sp.Serves.Of{r, eb, _} Contract.Limits{+m, +w, +cs, +ks}:
@@ -115,7 +114,7 @@ def takes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
         Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), _, s => Then(~X, ~make, ~edit, ~propose, ~steps, s, batch, implied, b, l1, l2, l3, q, n))
       %eb : Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, a, asked, again), held, asked, again), asked, left, next, again, l0), s => Then(~X, ~make, ~edit, ~propose, ~steps, s, _, implied, b, l1, l2, l3, q, n))
       (Wt.went(~X, ~make, ~edit, ~propose, ~steps, i, c, a, asked, held, again, r))(x => (Sl.News.Counts(n) -> @l2: Contract.Limits -> Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), P.After(X, x, asked, left, next, again, l0), s => Then(~X, ~make, ~edit, ~propose, ~steps, s, asked, implied, b, l1, l2, l3, q, n))), +c2 => held => +fuel2 => +more => wt => k => l2 =>
-        ends(~X, ~make, ~edit, ~propose, ~steps, S.Questions.drop(U32.to_nat(m), left), again, i, P.Seen(c2, left, l0), Al.fit_seen(i, c2, U32.to_nat(m), left, Al.fit_of(i, c2, Ad.went_ok(i, c, a, c2, fuel2, wt))), held, asked, implied, Nat.add(next, U32.to_nat(m)), P.The(P.Seen(c2, left, l0), left, next, l0), fuel2, b, l1, l2, l3, q, n, k))(k)(l2)
+        ends(~X, ~make, ~edit, ~propose, ~steps, D.Questions.drop(U32.to_nat(m), left), again, i, P.Seen(c2, left, l0), Al.fit_seen(i, c2, U32.to_nat(m), left, Al.fit_of(i, c2, Ad.went_ok(i, c, a, c2, fuel2, wt))), held, asked, implied, Nat.add(next, U32.to_nat(m)), P.The(P.Seen(c2, left, l0), left, next, l0), fuel2, b, l1, l2, l3, q, n, k))(k)(l2)
 
 def law_takes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Takes(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
   +i => +batch => implied => +q => +n => k => s => hs => +a => +b => l0 => +l1 => +l2 => +l3 => takes(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, a, b, l0, l1, l2, l3, q, n, k)

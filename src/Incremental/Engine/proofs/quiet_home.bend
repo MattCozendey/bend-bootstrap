@@ -22,7 +22,8 @@ import ../../../Compiler/Link/proofs/num_again.bend as Ag
 import ../../../Compiler/Link/proofs/fn_laws.bend as Fl
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../impl.bend as En
-import ./same.bend as Sm
+import ../../../Book/Same/impl.bend as Se
+import ../../../Book/Same/proof.bend as Ps
 import ./sets.bend as St
 import ./turns.bend as Tn
 import ./laws.bend as La
@@ -49,7 +50,7 @@ def Yes(b: Bool) -> Data:
 
 # the homes that go out in the step from o to l
 def Hs(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +us: Tn.Users(), +os: Q.Homes()) -> Q.Homes():
-  En.Step.homes.if(Nat.is_eq(Lk.Linked.count(o), 0n), En.Names.same(Lk.Labels.others(Lk.Linked.labels(o)), Lk.Labels.others(Lk.Linked.labels(l))), l, es, ps, us, os)
+  En.Step.homes.if(Nat.is_eq(Lk.Linked.count(o), 0n), Se.Names.same(Lk.Labels.others(Lk.Linked.labels(o)), Lk.Labels.others(Lk.Linked.labels(l))), l, es, ps, us, os)
 
 def con.homes(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +cs: Lk.Changes, +us: Tn.Users(), +os: Q.Homes()) -> {Hs(o, Lk.Step.linked(Lk.Step{o, l, es, ps, cs}), es, ps, us, os) == En.Step.homes(Lk.Step{o, l, es, ps, cs}, us, os) : Q.Homes()}:
   {==}
@@ -127,7 +128,7 @@ def before.obj(+t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(
 # z: no function was there before; q: each label has its number
 def homes.if(z: Bool, q: Bool, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, Con{u, ts}}), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +v: Nat, +b: Ob.Body,
   +e: {G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : G.Obj()}, +f: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), v) == Some{b} : Maybe<&2, Ob.Body>},
-  ez: {Nat.is_eq(Lk.Linked.count(Qc.Old(u, ts)), 0n) == z : Bool}, eq: {En.Names.same(Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts))) == q : Bool},
+  ez: {Nat.is_eq(Lk.Linked.count(Qc.Old(u, ts)), 0n) == z : Bool}, eq: {Se.Names.same(Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts))) == q : Bool},
   +out: {En.Homes.are_in(En.Step.homes.if(z, q, Qc.Now(t, u, ts), Tn.Turn.edits(t), Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t)), Nt.Home.def{s, k}) == False{} : Bool}) -> Kept(deep, t, u, ts, s, k):
   match z q:
     case True{} _:
@@ -142,14 +143,14 @@ def homes.if(z: Bool, q: Bool, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Tur
       K.ft(Kept(deep, t, u, ts, s, k), Q.clash(Lk.Homes.all(ms), h, among.in(Lk.Homes.all(ms), h, Ag.in.all(ms, h,
         (%Equal.sym(G.Obj(), Me.Its(ms, h), Some{o}, Equal.trans(G.Obj(), Me.Its(ms, h), G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), h), Some{o}, La.the_turns_objects(t, Con{u, ts}, Gd.comes(t, Con{u, ts}, r), h, {==}), e)) : Yes(Maybe.is_some(&2, Ob.Obj, _)); {==}))), out))
     case False{} True{}:
-      (out, Equal.sym(L.Names(), Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts)), Sm.names.eq(Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts)), eq)))
+      (out, Equal.sym(L.Names(), Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts)), Ps.names.eq(Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts)), eq)))
 
 # The law
 # -------
 
 def kept.of(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, Con{u, ts}}), +kp: T.Kept(deep, t, Con{u, ts}), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +v: Nat, +b: Ob.Body,
   +e: {G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : G.Obj()}, +f: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), v) == Some{b} : Maybe<&2, Ob.Body>}, out: {En.Homes.are_in(T.Hs(t, Con{u, ts}), Nt.Home.def{s, k}) == False{} : Bool}) -> Kept(deep, t, u, ts, s, k):
-  homes.if(Nat.is_eq(Lk.Linked.count(Qc.Old(u, ts)), 0n), En.Names.same(Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts))), deep, t, u, ts, r, s, k, o, v, b, e, f, {==}, {==},
+  homes.if(Nat.is_eq(Lk.Linked.count(Qc.Old(u, ts)), 0n), Se.Names.same(Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts))), deep, t, u, ts, r, s, k, o, v, b, e, f, {==}, {==},
     (%Equal.sym(Q.Homes(), Hs(Tn.Turns.linked(Con{u, ts}), Tn.Turns.linked(Con{t, Con{u, ts}}), Tn.Turn.edits(t), Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t)), T.Hs(t, Con{u, ts}), homes.is(deep, t, Con{u, ts}, Qn.kept.goes(deep, t, Con{u, ts}, kp))) :
        {En.Homes.are_in(_, Nt.Home.def{s, k}) == False{} : Bool}; out))
 

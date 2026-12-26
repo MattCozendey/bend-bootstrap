@@ -11,6 +11,7 @@ import ./Terms/show.bend as Sh
 import ./Terms/meaning.bend as Mn
 import ./impl.bend as S
 import ./spec.bend as D
+import ./Core/solver_laws.bend as Sl
 
 # Laws
 # ====
@@ -27,71 +28,11 @@ import ./spec.bend as D
 # Parts
 # -----
 
-def Instance.book(i: S.Instance) -> List<&2, Bk.Def>:
-  match i:
-    case S.Instance{ds, _}:
-      ds
-
-def Def.name(d: Bk.Def) -> List<&2, Word(8n)>:
-  match d:
-    case Bk.Def{k, _, _, _}:
-      k
-
-def Defs.put.if(same: Bool, d: Bk.Def, old: Bk.Def, rest: Unit -> List<&2, Bk.Def>, tail: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
-  match same:
-    case True{}:
-      Con{d, tail}
-    case False{}:
-      Con{old, rest(Unit{})}
-
-# the defs, with the def d in the place of the first def of its name, or as a new last def
-def Defs.swap(ds: List<&2, Bk.Def>, +d: Bk.Def) -> List<&2, Bk.Def>:
-  match ds:
-    case Nil{}:
-      [d]
-    case Con{+old, +tail}:
-      Defs.put.if(Sd.Name.is_eq(Def.name(old), Def.name(d)), d, old, u => Defs.swap(tail, d), tail)
-
-def Defs.count.if(same: Bool, n: Nat) -> Nat:
-  match same:
-    case True{}:
-      1n+n
-    case False{}:
-      n
-
-# how many of the defs have the name k
-def Defs.count(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Nat:
-  match ds:
-    case Nil{}:
-      0n
-    case Con{d, tail}:
-      Defs.count.if(Sd.Name.is_eq(Def.name(d), k), Defs.count(tail, k))
-
-def Defs.add(ds: List<&2, Bk.Def>, d: Bk.Def) -> List<&2, Bk.Def>:
-  match ds:
-    case Nil{}:
-      [d]
-    case Con{old, tail}:
-      Con{old, Defs.add(tail, d)}
-
-def Defs.put.at(twice: Bool, ds: List<&2, Bk.Def>, d: Bk.Def) -> List<&2, Bk.Def>:
-  match twice:
-    case True{}:
-      Defs.add(ds, d)
-    case False{}:
-      Defs.swap(ds, d)
-
-# the defs after an edit with the def d: d in the place of the def of its name, or as a new
-# last def when no def has the name. When two or more defs have the name, d is one more def
-# of it at the end: such a name is never found, before the edit and after it
-def Defs.put(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> List<&2, Bk.Def>:
-  Defs.put.at(Nat.is_gt(Defs.count(ds, Def.name(d)), 1n), ds, d)
-
 # the instance after an edit with the def d
-def Instance.put(i: S.Instance, d: Bk.Def) -> S.Instance:
+def Instance.put(i: D.Instance, d: Bk.Def) -> D.Instance:
   match i:
-    case S.Instance{ds, open}:
-      S.Instance{Defs.put(ds, d), open}
+    case D.Instance{ds, open}:
+      D.Instance{Sl.Defs.put(ds, d), open}
 
 def Edited.compiled(e: S.Edited) -> S.Compiled:
   match e:
@@ -138,18 +79,18 @@ def Page.rows(p: S.Page) -> List<&2, S.Row>:
 # ---------------------------
 
 # each def that the compiled instance has as proven is proven in the instance's book
-def Sound(c: S.Compiled, i: S.Instance) -> Type:
+def Sound(c: S.Compiled, i: D.Instance) -> Type:
   @k: List<&2, Word(8n)> -> @j: Nat -> {S.Compiled.index(c, k) == Some{j} : Maybe<&2, Nat>} -> {
     S.Compiled.is_proven(c, j) == True{} : Bool
-  } -> D.Proven<Instance.book(i), k>
+  } -> D.Proven<Sl.Instance.book(i), k>
 
 # after an edit with any def d, each def that the compiled instance has as proven, and that
 # the edit does not give to ask again, is proven in the edited instance's book
-def Tracked(c: S.Compiled, i: S.Instance) -> Type:
+def Tracked(c: S.Compiled, i: D.Instance) -> Type:
   @d: Bk.Def -> @k: List<&2, Word(8n)> -> @j: Nat -> {
     S.Compiled.index(c, k) == Some{j} : Maybe<&2, Nat>
   } -> {S.Compiled.is_proven(c, j) == True{} : Bool} -> (Nats.In(Edited.again(S.Solver.edit(c, d)), j) -> Empty) -> D.Proven<
-    Instance.book(Instance.put(i, d)),
+    Sl.Instance.book(Instance.put(i, d)),
     k>
 
 # The tie: the compiled instance holds the instance's book
@@ -291,15 +232,15 @@ def Def.Held(+c: S.Compiled, +j: Nat, d: Bk.Def) -> Type:
 # only at the index of a name and says nothing on closed: a second def of a name has a body in
 # the table that no term names, and a def whose own check did not pass can have a body with a
 # loose variable. Both need run_pars to ask only of what a state names
-def Tied(c: S.Compiled, i: S.Instance) -> Type:
+def Tied(c: S.Compiled, i: D.Instance) -> Type:
   Sigma<
-    @k: List<&2, Word(8n)> -> {S.Compiled.index(c, k) == Lv.Book.index(Instance.book(i), k) : Maybe<&2, Nat>},
+    @k: List<&2, Word(8n)> -> {S.Compiled.index(c, k) == Lv.Book.index(Sl.Instance.book(i), k) : Maybe<&2, Nat>},
     _ => Sigma<
-      {S.Compiled.count(c) == List.length(&2, Bk.Def, Instance.book(i)) : Nat},
+      {S.Compiled.count(c) == List.length(&2, Bk.Def, Sl.Instance.book(i)) : Nat},
       _ => Sigma<
         @k: List<&2, Word(8n)> -> @j: Nat -> {S.Compiled.index(c, k) == Some{j} : Maybe<&2, Nat>} -> Sigma<
           Bk.Def,
-          d => Sigma<{Ev.Book.get(Instance.book(i), k) == Some{d} : Maybe<Bk.Def>}, _ => Def.Held(c, j, d)>>,
+          d => Sigma<{Ev.Book.get(Sl.Instance.book(i), k) == Some{d} : Maybe<Bk.Def>}, _ => Def.Held(c, j, d)>>,
         _ => @a: Nat -> @b: Nat -> {Nat.is_lt(a, Compiled.labels(c)) == True{} : Bool} -> {
           Nat.is_lt(b, Compiled.labels(c)) == True{} : Bool
         } -> {
@@ -331,18 +272,18 @@ def Keys.of(js: List<&2, Nat>, +c: S.Compiled) -> List<&2, List<&2, Word(8n)>>:
 # the compiled instance has the def j as checked, with reads in all: j is the index of its
 # name; the book has ONE def of that name; the compiled instance has a log for j and j does
 # not owe a comparison; and each read of that log is of a def of all
-def Checked.One(c: S.Compiled, i: S.Instance, all: List<&2, Nat>, j: Nat) -> Type:
+def Checked.One(c: S.Compiled, i: D.Instance, all: List<&2, Nat>, j: Nat) -> Type:
   Sigma<
     {S.Compiled.index(c, S.Compiled.key(c, j)) == Some{j} : Maybe<&2, Nat>},
     _ => Sigma<
-      {List.length(&2, Bk.Def, D.Defs.keep(Instance.book(i), [S.Compiled.key(c, j)])) == 1n : Nat},
+      {List.length(&2, Bk.Def, D.Defs.keep(Sl.Instance.book(i), [S.Compiled.key(c, j)])) == 1n : Nat},
       _ => Sigma<
         List<&2, Nat>,
         log => Sigma<
           {S.Compiled.log(c, j) == Some{log} : Maybe<&2, List<&2, Nat>>},
           _ => Sigma<{S.Status.is_owes(S.Compiled.status(c, j)) == False{} : Bool}, _ => Log.In(log, all)>>>>>
 
-def Checked.All(+c: S.Compiled, +i: S.Instance, +all: List<&2, Nat>, js: List<&2, Nat>) -> Type:
+def Checked.All(+c: S.Compiled, +i: D.Instance, +all: List<&2, Nat>, js: List<&2, Nat>) -> Type:
   match js:
     case Nil{}:
       Unit
@@ -354,30 +295,30 @@ def Checked.All(+c: S.Compiled, +i: S.Instance, +all: List<&2, Nat>, js: List<&2
 # which each def is typed and live. A proof of a def (Prove.go) rests on it: it does not run
 # again a check whose log the compiled instance has; and Solver.settle writes such a log from
 # an answer of compiled code (Law.Settle of laws2.bend)
-def Checked(c: S.Compiled, i: S.Instance) -> Type:
+def Checked(c: S.Compiled, i: D.Instance) -> Type:
   @js: List<&2, Nat> -> Checked.All(c, i, js, js) -> D.Defs.Good(
-    D.Defs.keep(Instance.book(i), Keys.of(js, c)),
+    D.Defs.keep(Sl.Instance.book(i), Keys.of(js, c)),
     0n,
-    D.Defs.keep(Instance.book(i), Keys.of(js, c))
+    D.Defs.keep(Sl.Instance.book(i), Keys.of(js, c))
   )
 
 # the compiled instance represents the instance: what it has as proven is proven; it stays so
 # after an edit that does not give it to ask again; it holds the instance's book (Tied); and
 # what it has as checked is checked
-def Represents(c: S.Compiled, i: S.Instance) -> Type:
+def Represents(c: S.Compiled, i: D.Instance) -> Type:
   Sigma<Sound(c, i), _ => Sigma<Tracked(c, i), _ => Sigma<Tied(c, i), _ => Checked(c, i)>>>
 
 # the session serves the instance and the batch: its compiled instance represents the
 # instance, it has the batch, and its questions that are left are the batch from the
 # position next on
-def Serves(s: S.Session, i: S.Instance, batch: List<&2, S.Question>, implied: Contract.ImpliedVerdict) -> Type:
+def Serves(s: S.Session, i: D.Instance, batch: List<&2, D.Question>, implied: Contract.ImpliedVerdict) -> Type:
   match s:
     case S.Session{c, b, _, left, next}:
       Sigma<
         Represents(c, i),
         _ => Sigma<
-          {b == batch : List<&2, S.Question>},
-          _ => {S.Questions.drop(next, batch) == left : List<&2, S.Question>}>>
+          {b == batch : List<&2, D.Question>},
+          _ => {D.Questions.drop(next, batch) == left : List<&2, D.Question>}>>
 
 # the session covers a position below its next at which its batch has a question: each of
 # them had its answer on a page. With "below next" alone the page law is false: next can pass
@@ -387,7 +328,7 @@ def Covers(s: S.Session, at: Nat) -> Type:
     case S.Session{_, b, _, _, next}:
       Sigma<
         {Nat.is_lt(at, next) == True{} : Bool},
-        _ => {Maybe.is_some(&1, S.Question, D.question_at(b, at)) == True{} : Bool}>
+        _ => {Maybe.is_some(&1, D.Question, D.question_at(b, at)) == True{} : Bool}>
 
 # the page gives the verdict at the position: it has a row with both
 def Gives(p: S.Page, at: Nat, v: Contract.Verdict) -> Type:
@@ -404,7 +345,7 @@ def Witnesses(p: S.Page, at: Nat, w: List<&2, Bk.Term>) -> Type:
 def Cores(p: S.Page, at: Nat, core: Unit) -> Type:
   Empty
 
-def Has(core: Unit, at: S.Position) -> Type:
+def Has(core: Unit, at: D.Position) -> Type:
   Empty
 
 # the supersolver, as a solver of the contract for the domain
@@ -439,7 +380,7 @@ def Law.Meets() -> Type:
 # With Tracked, this says: after an edit, an answer that the edit does not give to ask again
 # is the answer that a new start on the edited book gives
 def Law.Edit() -> Type:
-  @c: S.Compiled -> @i: S.Instance -> @d: Bk.Def -> Represents(c, i) -> Represents(
+  @c: S.Compiled -> @i: D.Instance -> @d: Bk.Def -> Represents(c, i) -> Represents(
     Edited.compiled(S.Solver.edit(c, d)),
     Instance.put(i, d)
   )

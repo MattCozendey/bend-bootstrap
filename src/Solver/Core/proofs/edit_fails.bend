@@ -5,7 +5,6 @@ import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../impl.bend as S
 import ../../spec.bend as D
 import ../laws.bend as L
 import ../rest.bend as Y
@@ -177,7 +176,7 @@ def Job.p(j: V.Job) -> V.Part:
     case V.Job{_, p, _, _, _, _}:
       p
 
-def fails_step(sure: Bool, +i: S.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +asked: R.Names(), +ks: R.Names(), +s: Nm.Trie<Bool>, +old: V.Part, +step: Nat, +ch: List<&2, Sl.Choice>, +fit: Bool, +why: Whys(), +rest: List<&2, V.Failed>, +parts: List<&2, V.Part>,
+def fails_step(sure: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +asked: R.Names(), +ks: R.Names(), +s: Nm.Trie<Bool>, +old: V.Part, +step: Nat, +ch: List<&2, Sl.Choice>, +fit: Bool, +why: Whys(), +rest: List<&2, V.Failed>, +parts: List<&2, V.Part>,
   ej: {V.Job{asked, V.Part{ks, s}, old, step, ch, fit} == Sp.Job.over(asked, old, step, i, x) : V.Job}, mo: Sp.Part.Marked(old), xs: Sp.KnownsIn(D.Instance.fill(i, w), Sp.Part.ks(old), 0n, D.Instance.fill(i, w)),
   h: {V.Job.heard(V.Job{asked, V.Part{ks, s}, old, step, ch, fit}, x) == V.Heard{why, sure} : V.Heard}, r: Sp.Every(V.Part, E.Fails.parts(rest, D.Instance.fill(i, w), parts), p => Sp.Part.In(D.Instance.fill(i, w), p))) ->
   Sp.Every(V.Part, E.Fails.parts(Con{V.Failed{V.Job{asked, V.Part{ks, s}, old, step, ch, fit}, why, sure}, rest}, D.Instance.fill(i, w), parts), p => Sp.Part.In(D.Instance.fill(i, w), p)):
@@ -195,7 +194,7 @@ def fails_step(sure: Bool, +i: S.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, 
     case False{}:
       r
 
-def fails_parts(fs: List<&2, V.Failed>, +parts: List<&2, V.Part>, +i: S.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x, f)), ps: Sp.Every(V.Part, parts, p => Sp.Part.In(D.Instance.fill(i, w), p))) ->
+def fails_parts(fs: List<&2, V.Failed>, +parts: List<&2, V.Part>, +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, ok: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(i, w, x, f)), ps: Sp.Every(V.Part, parts, p => Sp.Part.In(D.Instance.fill(i, w), p))) ->
   Sp.Every(V.Part, E.Fails.parts(fs, D.Instance.fill(i, w), parts), p => Sp.Part.In(D.Instance.fill(i, w), p)):
   match fs ok:
     case Nil{} _:

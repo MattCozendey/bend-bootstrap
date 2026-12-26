@@ -348,9 +348,6 @@ def quan_same(a: Bk.Quan, b: Bk.Quan, h: {Th.Quan.is_eq(a, b) == True{} : Bool})
     case Bk.Quan.Q2{} Bk.Quan.Q2{}:
       {==}
 
-def byte_same(+a: Word(8n), +b: Word(8n), h: {Sd.Byte.is_eq(a, b) == True{} : Bool}) -> {a == b : Word(8n)}:
-  W.eq.word(8n, a, b, W.is_eq.cmp(Word.cmp(8n, a, b), h))
-
 def name_same(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: {Nm.Name.same(j, k) == True{} : Bool}) -> {j == k : List<&2, Word(8n)>}:
   match j k:
     case Nil{} Nil{}:
@@ -360,7 +357,7 @@ def name_same(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: {Nm.Name.same(
     case Con{a, r} Nil{}:
       K.ff({Con{a, r} == Nil{} : List<&2, Word(8n)>}, h)
     case Con{a, r} Con{b, s}:
-      %byte_same(a, b, rest_l(Sd.Byte.is_eq(a, b), u => Nm.Name.same(r, s), h)) : {Con{a, r} == Con{_, s} : List<&2, Word(8n)>}
+      %W.byte_same(a, b, rest_l(Sd.Byte.is_eq(a, b), u => Nm.Name.same(r, s), h)) : {Con{a, r} == Con{_, s} : List<&2, Word(8n)>}
       %name_same(r, s, rest_r(Sd.Byte.is_eq(a, b), u => Nm.Name.same(r, s), h)) : {Con{a, r} == Con{a, _} : List<&2, Word(8n)>}
       {==}
 

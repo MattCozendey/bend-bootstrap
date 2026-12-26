@@ -1,7 +1,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../impl.bend as S
+import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../ones.bend as O
 import ../shelf.bend as Sh

@@ -5,7 +5,6 @@ import ../Eval/impl.bend as Ev
 import ../Theory/impl.bend as Th
 import ../Theory/live.bend as Lv
 import ../solver_contract/spec.bend as Contract
-import ./impl.bend as S
 
 # Solver: its domain
 # ==================
@@ -17,6 +16,42 @@ import ./impl.bend as S
 #   which each def is typed (src/Theory/impl.bend) and live (src/Theory/live.bend).
 # - True: the def's type, read as a statement, has no counterexample: no typed arguments at
 #   which it is an equation whose sides Eval takes to two different plain values.
+
+# What a caller writes
+# --------------------
+
+# what a question may ask of a def: that it is proven, or that its type, read as a statement,
+# is true
+type Claim is Data:
+  Claim.Proven{}
+  Claim.True{}
+
+# a constraint position: a def's name and a claim on it
+type Position is Data:
+  Position{k: List<&2, Word(8n)>, claim: Claim}
+
+# a book, and the names of its open defs: a world gives their bodies, and the bodies that the
+# book has for them say nothing
+type Instance is Data:
+  Instance{ds: List<&2, Bk.Def>, open: List<&2, List<&2, Word(8n)>>}
+
+# the tag of a position that a question names
+type Asked is Data:
+  Asked{at: Position, tag: Contract.Tag}
+
+# a question: the tags of the positions that it names, the first one of a position first,
+# and the tag of every other position
+type Question is Data:
+  Question{asked: List<&2, Asked>, rest: Contract.Tag}
+
+def Questions.drop(n: Nat, qs: List<&2, Question>) -> List<&2, Question>:
+  match n qs:
+    case 0n rest:
+      rest
+    case _ Nil{}:
+      Nil{}
+    case 1n+m Con{_, more}:
+      Questions.drop(m, more)
 
 # The filled book
 # ---------------
@@ -54,9 +89,9 @@ def Defs.fill(
       Con{Bk.Def{k, T, World.body(open, world, k, v), o}, Defs.fill(rest, open, world)}
 
 # the instance's book in the world
-def Instance.fill(instance: S.Instance, world: List<&2, Bk.Term>) -> List<&2, Bk.Def>:
+def Instance.fill(instance: Instance, world: List<&2, Bk.Term>) -> List<&2, Bk.Def>:
   match instance:
-    case S.Instance{ds, open}:
+    case Instance{ds, open}:
       Defs.fill(ds, open, world)
 
 def Defs.keep.if(kept: Bool, d: Bk.Def, rest: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
@@ -201,14 +236,14 @@ type Unrefuted<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>> is Type:
 
 # a claim on a def of an instance
 type Constraint is Data:
-  Constraint{instance: S.Instance, at: S.Position}
+  Constraint{instance: Instance, at: Position}
 
 # the constraint holds in the world
 def Holds(constraint: Constraint, world: List<&2, Bk.Term>) -> Type:
   match constraint:
-    case Constraint{instance, S.Position{k, S.Claim.Proven{}}}:
+    case Constraint{instance, Position{k, Claim.Proven{}}}:
       Proven<Instance.fill(instance, world), k>
-    case Constraint{instance, S.Position{k, S.Claim.True{}}}:
+    case Constraint{instance, Position{k, Claim.True{}}}:
       Unrefuted<Instance.fill(instance, world), k>
 
 def constraint_at.if(d: Maybe<Bk.Def>, c: Constraint) -> Maybe<&1, Constraint>:
@@ -219,23 +254,23 @@ def constraint_at.if(d: Maybe<Bk.Def>, c: Constraint) -> Maybe<&1, Constraint>:
       None{}
 
 # the constraint at a position: the claim, when the instance has a def of the name
-def constraint_at(instance: S.Instance, at: S.Position) -> Maybe<&1, Constraint>:
+def constraint_at(instance: Instance, at: Position) -> Maybe<&1, Constraint>:
   match instance at:
-    case S.Instance{+ds, open} S.Position{+k, claim}:
-      constraint_at.if(Ev.Book.get(ds, k), Constraint{S.Instance{ds, open}, S.Position{k, claim}})
+    case Instance{+ds, open} Position{+k, claim}:
+      constraint_at.if(Ev.Book.get(ds, k), Constraint{Instance{ds, open}, Position{k, claim}})
 
-def Claim.is_eq(a: S.Claim, b: S.Claim) -> Bool:
+def Claim.is_eq(a: Claim, b: Claim) -> Bool:
   match a b:
-    case S.Claim.Proven{} S.Claim.Proven{}:
+    case Claim.Proven{} Claim.Proven{}:
       True{}
-    case S.Claim.True{} S.Claim.True{}:
+    case Claim.True{} Claim.True{}:
       True{}
     case _ _:
       False{}
 
-def Position.is_eq(a: S.Position, b: S.Position) -> Bool:
+def Position.is_eq(a: Position, b: Position) -> Bool:
   match a b:
-    case S.Position{k, c} S.Position{n, e}:
+    case Position{k, c} Position{n, e}:
       Sd.Name.is_eq(k, n) && Claim.is_eq(c, e)
 
 def Asked.tag.if(is_at: Bool, t: Contract.Tag, rest: Contract.Tag) -> Contract.Tag:
@@ -246,21 +281,21 @@ def Asked.tag.if(is_at: Bool, t: Contract.Tag, rest: Contract.Tag) -> Contract.T
       rest
 
 # the tag of the first one of asked that names the position, or else rest
-def Asked.tag(asked: List<&2, S.Asked>, +at: S.Position, rest: Contract.Tag) -> Contract.Tag:
+def Asked.tag(asked: List<&2, Asked>, +at: Position, rest: Contract.Tag) -> Contract.Tag:
   match asked:
     case Nil{}:
       rest
-    case Con{S.Asked{p, t}, more}:
+    case Con{Asked{p, t}, more}:
       Asked.tag.if(Position.is_eq(p, at), t, Asked.tag(more, at, rest))
 
 # the tag that the question gives the position
-def tag(question: S.Question, at: S.Position) -> Contract.Tag:
+def tag(question: Question, at: Position) -> Contract.Tag:
   match question:
-    case S.Question{asked, rest}:
+    case Question{asked, rest}:
       Asked.tag(asked, at, rest)
 
 # the question at an index of a batch
-def question_at(batch: List<&2, S.Question>, i: Nat) -> Maybe<&1, S.Question>:
+def question_at(batch: List<&2, Question>, i: Nat) -> Maybe<&1, Question>:
   match batch i:
     case Nil{} _:
       None{}
@@ -277,11 +312,11 @@ def domain() -> Contract.Domain:
   Contract.Domain{
     List<&2, Bk.Term>,
     Constraint,
-    S.Instance,
-    S.Question,
-    List<&2, S.Question>,
+    Instance,
+    Question,
+    List<&2, Question>,
     List<&2, Bk.Term>,
-    S.Position,
+    Position,
     Nat,
     Holds,
     constraint_at,

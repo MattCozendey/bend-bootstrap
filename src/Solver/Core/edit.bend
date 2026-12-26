@@ -4,10 +4,8 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Theory/impl.bend as Th
 import ../../Compiler/Names/impl.bend as Nm
-import ../../Incremental/Engine/impl.bend as Eg
-import ../impl.bend as S
+import ../../Book/Same/impl.bend as Sm
 import ../spec.bend as D
-import ../laws.bend as Old
 import ./laws.bend as L
 import ./solver_laws.bend as Sl
 import ./solver.bend as V
@@ -222,7 +220,7 @@ def World.change(change: Sl.Change, open: List<&2, List<&2, Word(8n)>>, world: L
 def Type.is_same(d: Maybe<Bk.Def>, T: Bk.Term) -> Bool:
   match d:
     case Some{Bk.Def{_, T0, _, _}}:
-      Eg.Term.same(T0, T)
+      Sm.Term.same(T0, T)
     case None{}:
       False{}
 
@@ -341,7 +339,7 @@ def Change.spot(twice: Bool, n: List<&2, Word(8n)>, names: Nm.Trie<Bool>, ds: Li
     case False{}:
       Spot.of(Names.next(Sl.Defs.names(ds), n), names)
 
-# the shelf with the def d, as Old.Defs.put does it
+# the shelf with the def d, as Sl.Defs.put does it
 def Shelf.put(spot: Spot, +d: Bk.Def, x: Sh.Shelf, new: Unit -> Sh.Shelf) -> Sh.Shelf:
   match spot:
     case Spot.before{k}:
@@ -370,20 +368,20 @@ def Tried.with(world: List<&2, Bk.Term>, x: Sh.Shelf, parts: List<&2, V.Part>, o
   V.Tried{world, x, parts, ones, Nil{}, Nil{}, Nm.Trie.empty{}}
 
 # names: of the instance i before the change. j: the instance after it
-def Tried.change(t: V.Tried, +i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> V.Tried:
+def Tried.change(t: V.Tried, +i: D.Instance, +j: D.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> V.Tried:
   match t:
     case V.Tried{world, x, parts, ones, fails, _, _}:
       +x = Sh.Shelf.users(x)
       +ds = Sh.Shelf.defs(x)
       +n = Sl.Change.name(change)
-      +w = World.change(change, Sl.Instance.open(i), world, Old.Instance.book(j))
+      +w = World.change(change, Sl.Instance.open(i), world, Sl.Instance.book(j))
       +once = Nm.Trie.get(Bool, n, names)
       +typed = Change.is_typed(once, change, ds)
       Tried.with(
         w, Shelf.change(Change.is_body(typed, change, Sl.Instance.open(i), ds), Change.is_new(once, Change.place(change, names), change), u => Change.spot(Mark.is_twice(once), n, names, ds), change, x, u => Sh.Shelf.of(D.Instance.fill(j, w))), Parts.out(Sh.Shelf.gone(x, n), Fails.parts(fails, ds, parts), ds, n),
         O.Ones.more(O.Ones.change(ones, n, typed), n, Change.refs(change, ds)))
 
-def Worlds.change(ts: List<&2, V.Tried>, +i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> List<&2, V.Tried>:
+def Worlds.change(ts: List<&2, V.Tried>, +i: D.Instance, +j: D.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change) -> List<&2, V.Tried>:
   match ts:
     case Nil{}:
       Nil{}
@@ -401,14 +399,14 @@ def Names.same.if(once: Maybe<&2, Bool>, names: Nm.Trie<Bool>, new: Unit -> Nm.T
       new(Unit{})
 
 # j: the instance after the change. A def in the place of the only one of its name changes no name
-def Names.change(change: Sl.Change, +names: Nm.Trie<Bool>, +j: S.Instance) -> Nm.Trie<Bool>:
+def Names.change(change: Sl.Change, +names: Nm.Trie<Bool>, +j: D.Instance) -> Nm.Trie<Bool>:
   match change:
     case Sl.Change.put{d, _}:
-      Names.same.if(Nm.Trie.get(Bool, L.Def.name(d), names), names, u => V.Names.of(Sl.Defs.names(Old.Instance.book(j))))
+      Names.same.if(Nm.Trie.get(Bool, L.Def.name(d), names), names, u => V.Names.of(Sl.Defs.names(Sl.Instance.book(j))))
     case Sl.Change.before{_, _, _}:
-      V.Names.of(Sl.Defs.names(Old.Instance.book(j)))
+      V.Names.of(Sl.Defs.names(Sl.Instance.book(j)))
     case Sl.Change.drop{_}:
-      V.Names.of(Sl.Defs.names(Old.Instance.book(j)))
+      V.Names.of(Sl.Defs.names(Sl.Instance.book(j)))
 
 # The hints for the misnamed
 # --------------------------
@@ -466,37 +464,37 @@ def Hints.again(ds: List<&2, Bk.Def>, +gone: Nm.Trie<Bool>, +ks: Nm.Trie<Known>,
     case Con{Bk.Def{+k, T, v, _}, rest}:
       V.Hint.cons(Def.hint(Y.Marks.has(k, gone), Nm.Trie.get(Known, k, ks), u => V.Hint.bad(V.Term.bad(T, names, V.Term.bad(v, names, None{})), k)), Hints.again(rest, gone, ks, names))
 
-def Hints.less(gone: Maybe<&2, Nm.Trie<Bool>>, +n: List<&2, Word(8n)>, bad: List<&2, Sl.Hint>, +names: Nm.Trie<Bool>, j: S.Instance) -> List<&2, Sl.Hint>:
+def Hints.less(gone: Maybe<&2, Nm.Trie<Bool>>, +n: List<&2, Word(8n)>, bad: List<&2, Sl.Hint>, +names: Nm.Trie<Bool>, j: D.Instance) -> List<&2, Sl.Hint>:
   match gone j:
-    case Some{gone} S.Instance{ds, open}:
+    case Some{gone} D.Instance{ds, open}:
       Hints.again(ds, gone, Looks.put(open, Hints.known(bad, n, names)), names)
     case None{} j:
-      V.Hints.bad(Old.Instance.book(j), names)
+      V.Hints.bad(Sl.Instance.book(j), names)
 
 # V.Hints.bad after the change. once: as in Names.same.if. bad: the hints before it. gone: the changed def and all that
 # rests on it. names: after the change
-def Hints.change(once: Maybe<&2, Bool>, change: Sl.Change, bad: List<&2, Sl.Hint>, gone: Unit -> Maybe<&2, Nm.Trie<Bool>>, +names: Nm.Trie<Bool>, j: S.Instance) -> List<&2, Sl.Hint>:
+def Hints.change(once: Maybe<&2, Bool>, change: Sl.Change, bad: List<&2, Sl.Hint>, gone: Unit -> Maybe<&2, Nm.Trie<Bool>>, +names: Nm.Trie<Bool>, j: D.Instance) -> List<&2, Sl.Hint>:
   match once change:
     case Some{True{}} _:
-      V.Hints.bad(Old.Instance.book(j), names)
+      V.Hints.bad(Sl.Instance.book(j), names)
     case Some{False{}} Sl.Change.drop{n}:
       Hints.less(gone(Unit{}), n, bad, names, j)
     case None{} Sl.Change.drop{_}:
       bad
     case _ change:
       +n = Sl.Change.name(change)
-      Hints.again(Old.Instance.book(j), Nm.Trie.empty{}, Looks.put([n], Hints.known(bad, n, names)), names)
+      Hints.again(Sl.Instance.book(j), Nm.Trie.empty{}, Looks.put([n], Hints.known(bad, n, names)), names)
 
 # The edit
 # --------
 
-def Edit.at(j: S.Instance, +names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +t: V.Tried, more: List<&2, V.Tried>) -> V.Compiled:
+def Edit.at(j: D.Instance, +names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +t: V.Tried, more: List<&2, V.Tried>) -> V.Compiled:
   +j = j
   +open = Sl.Instance.open(j)
   V.Compiled{j, names, bad, V.Names.marked(open, names), V.Open.over(open, V.Tried.x(t)), t, more, Nil{}}
 
 # names, bad: of the instance i before the change
-def Edit.with(+i: S.Instance, +j: S.Instance, +names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
+def Edit.with(+i: D.Instance, +j: D.Instance, +names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +t: V.Tried, more: List<&2, V.Tried>, +change: Sl.Change) -> V.Compiled:
   +names2 = Names.change(change, names, j)
   Edit.at(j, names2, Hints.change(Nm.Trie.get(Bool, Sl.Change.name(change), names), change, bad, u => Sh.Shelf.gone(Sh.Shelf.users(V.Tried.x(t)), Sl.Change.name(change)), names2, j), Tried.change(t, i, j, names, change), Worlds.change(more, i, j, names, change))
 

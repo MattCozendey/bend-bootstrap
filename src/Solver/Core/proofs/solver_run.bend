@@ -4,7 +4,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
 import ../impl.bend as C
 import ../laws.bend as L
 import ../solver_laws.bend as Sl
@@ -13,7 +12,7 @@ import ../solver_spec.bend as Sp
 import ../../../Theory/impl.bend as Th
 import ./solver_check.bend as Ck
 import ./solver_every.bend as E
-import ./run_judge.bend as J
+import ./after.bend as Af
 import ./conv_open.bend as Co
 import ../rest.bend as Y
 
@@ -283,7 +282,7 @@ def tells_whole(rest: Defs(), more: Bytes(), +n: Sl.Sizes, +ds: Defs(), -old: Nm
 # -----------------------
 
 def told_one(fits: Bool, +ds: Defs(), +from: Nat, +cs: List<&2, Bytes()>, +b: Word(8n), read: Ck.Reads(ds, cs), ef: {V.Index.fits(from) == fits : Bool},
-  said: {L.Bytes.at(L.Reply.bytes(C.Core.run(J.Ask(from), L.Core.after(cs, C.Core.first()))), 12n) == Some{b} : Maybe<&2, Word(8n)>}) -> Told.if(fits, ds, from, b):
+  said: {L.Bytes.at(L.Reply.bytes(C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first()))), 12n) == Some{b} : Maybe<&2, Word(8n)>}) -> Told.if(fits, ds, from, b):
   match fits:
     case True{}:
       Sl.Told{cs, U32.from_nat(from), 1, 0n, read,
@@ -295,7 +294,7 @@ def Each(+rest: Defs(), +old: Nm.Trie<Bool>, +from: Nat, c: C.Core) -> Bytes():
   V.Core.each(rest, old, U32.from_nat(from), c)
 
 def each_put(m: Maybe<&2, Word(8n)>, +ds: Defs(), +old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Defs(), +from: Nat, -c2: C.Core, +cs: List<&2, Bytes()>, read: Ck.Reads(ds, cs),
-  said: {L.Bytes.at(L.Reply.bytes(C.Core.run(J.Ask(from), L.Core.after(cs, C.Core.first()))), 12n) == m : Maybe<&2, Word(8n)>}, rec: Tells(ds, old, rest, Each(rest, old, 1n+from, c2), 1n+from)) ->
+  said: {L.Bytes.at(L.Reply.bytes(C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first()))), 12n) == m : Maybe<&2, Word(8n)>}, rec: Tells(ds, old, rest, Each(rest, old, 1n+from, c2), 1n+from)) ->
   Tells(ds, old, Con{d, rest}, V.Letters.put(m, Each(rest, old, 1n+from, c2)), from):
   match m:
     case Some{+b}:
@@ -303,28 +302,28 @@ def each_put(m: Maybe<&2, Word(8n)>, +ds: Defs(), +old: Nm.Trie<Bool>, +d: Bk.De
     case None{}:
       Unit{}
 
-def each_said(r: C.Reply, +ds: Defs(), +old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Defs(), +from: Nat, +cs: List<&2, Bytes()>, +read: Ck.Reads(ds, cs), +er: {C.Core.run(J.Ask(from), L.Core.after(cs, C.Core.first())) == r : C.Reply},
-  rec: @-c: C.Core -> @+cs: List<&2, Bytes()> -> J.Is.after(c, cs) -> Ck.Reads(ds, cs) -> Tells(ds, old, rest, Each(rest, old, 1n+from, c), 1n+from)) ->
+def each_said(r: C.Reply, +ds: Defs(), +old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Defs(), +from: Nat, +cs: List<&2, Bytes()>, +read: Ck.Reads(ds, cs), +er: {C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first())) == r : C.Reply},
+  rec: @-c: C.Core -> @+cs: List<&2, Bytes()> -> Af.Is.after(c, cs) -> Ck.Reads(ds, cs) -> Tells(ds, old, rest, Each(rest, old, 1n+from, c), 1n+from)) ->
   Tells(ds, old, Con{d, rest}, V.Letters.next(V.Reply.next(r), c => Each(rest, old, 1n+from, c)), from):
   match r:
     case C.Reply{+bs, c2}:
       each_put(L.Bytes.at(bs, 12n), ds, old, d, rest, from, c2, cs, read,
-        Equal.cong(C.Reply, Maybe<&2, Word(8n)>, r => L.Bytes.at(L.Reply.bytes(r), 12n), C.Core.run(J.Ask(from), L.Core.after(cs, C.Core.first())), C.Reply{bs, c2}, er),
-        rec(c2, List.append(&2, Bytes(), cs, [J.Ask(from)]),
-          (%Equal.cong(C.Reply, C.Core, r => L.Reply.core(r), C.Core.run(J.Ask(from), L.Core.after(cs, C.Core.first())), C.Reply{bs, c2}, er) : J.Is.after(_, List.append(&2, Bytes(), cs, [J.Ask(from)]));
-           J.after_next(cs, J.Ask(from), L.Core.after(cs, C.Core.first()), {==})),
-          J.reads_snoc(ds, cs, U32.from_nat(from), 1, read)))
+        Equal.cong(C.Reply, Maybe<&2, Word(8n)>, r => L.Bytes.at(L.Reply.bytes(r), 12n), C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first())), C.Reply{bs, c2}, er),
+        rec(c2, List.append(&2, Bytes(), cs, [Af.Ask(from)]),
+          (%Equal.cong(C.Reply, C.Core, r => L.Reply.core(r), C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first())), C.Reply{bs, c2}, er) : Af.Is.after(_, List.append(&2, Bytes(), cs, [Af.Ask(from)]));
+           Af.after_next(cs, Af.Ask(from), L.Core.after(cs, C.Core.first()), {==})),
+          Af.reads_snoc(ds, cs, U32.from_nat(from), 1, read)))
 
 def each_one(known: Bool, +ds: Defs(), +old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Defs(), +from: Nat, +cs: List<&2, Bytes()>, +read: Ck.Reads(ds, cs), ek: {Y.Marks.has(L.Def.name(d), old) == known : Bool},
-  rec: @-c: C.Core -> @+cs: List<&2, Bytes()> -> J.Is.after(c, cs) -> Ck.Reads(ds, cs) -> Tells(ds, old, rest, Each(rest, old, 1n+from, c), 1n+from)) ->
+  rec: @-c: C.Core -> @+cs: List<&2, Bytes()> -> Af.Is.after(c, cs) -> Ck.Reads(ds, cs) -> Tells(ds, old, rest, Each(rest, old, 1n+from, c), 1n+from)) ->
   Tells(ds, old, Con{d, rest}, V.Letters.next(V.Core.next(known, U32.from_nat(from), L.Core.after(cs, C.Core.first())), c => Each(rest, old, 1n+from, c)), from):
   match known:
     case True{}:
       Sp.And{Say.held{ek, {==}}, rec(L.Core.after(cs, C.Core.first()), cs, {==}, read)}
     case False{}:
-      each_said(C.Core.run(J.Ask(from), L.Core.after(cs, C.Core.first())), ds, old, d, rest, from, cs, read, {==}, rec)
+      each_said(C.Core.run(Af.Ask(from), L.Core.after(cs, C.Core.first())), ds, old, d, rest, from, cs, read, {==}, rec)
 
-def tells_each(rest: Defs(), +ds: Defs(), +old: Nm.Trie<Bool>, +from: Nat, -c: C.Core, +cs: List<&2, Bytes()>, ec: J.Is.after(c, cs), +read: Ck.Reads(ds, cs)) -> Tells(ds, old, rest, Each(rest, old, from, c), from):
+def tells_each(rest: Defs(), +ds: Defs(), +old: Nm.Trie<Bool>, +from: Nat, -c: C.Core, +cs: List<&2, Bytes()>, ec: Af.Is.after(c, cs), +read: Ck.Reads(ds, cs)) -> Tells(ds, old, rest, Each(rest, old, from, c), from):
   match rest:
     case Nil{}:
       Unit{}

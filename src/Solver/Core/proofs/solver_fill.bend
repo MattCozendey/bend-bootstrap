@@ -5,7 +5,6 @@ import ../../../Theory/impl.bend as Th
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/proof.bend as Np
 import ../../spec.bend as D
-import ../../impl.bend as S
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../shelf.bend as Sh
@@ -111,10 +110,10 @@ def fill_go(ds: Defs(), +open: Names(), +w: World(), +cs: Choices(), +el: {List.
       Equal.cong(Defs(), Defs(), r => Con{Bk.Def{k, T, D.World.body(open, V.World.with(open, w, cs), k, v), o}, r}, D.Defs.fill(rest, open, V.World.with(open, w, cs)), Sh.Defs.with(D.Defs.fill(rest, open, w), cs, Nil{}), fill_go(rest, open, w, cs, el, hc))
 
 # the filled book of the world with the bodies
-def fill_with(i: S.Instance, +w: World(), +cs: Choices(), el: {List.length(&2, Bk.Term, w) == List.length(&2, Name(), Sl.Instance.open(i)) : Nat}, hc: {Th.Names.within(Sh.Choices.names(cs), Sl.Instance.open(i)) == True{} : Bool}) ->
+def fill_with(i: D.Instance, +w: World(), +cs: Choices(), el: {List.length(&2, Bk.Term, w) == List.length(&2, Name(), Sl.Instance.open(i)) : Nat}, hc: {Th.Names.within(Sh.Choices.names(cs), Sl.Instance.open(i)) == True{} : Bool}) ->
   {D.Instance.fill(i, V.World.with(Sl.Instance.open(i), w, cs)) == Sh.Defs.with(D.Instance.fill(i, w), cs, Nil{}) : Defs()}:
   match i:
-    case S.Instance{ds, +open}:
+    case D.Instance{ds, +open}:
       fill_go(ds, open, w, cs, el, hc)
 
 def with_length(open: Names(), w: World(), +cs: Choices(), el: {List.length(&2, Bk.Term, w) == List.length(&2, Name(), open) : Nat}) -> {List.length(&2, Bk.Term, V.World.with(open, w, cs)) == List.length(&2, Name(), open) : Nat}:

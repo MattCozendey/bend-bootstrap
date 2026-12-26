@@ -7,7 +7,6 @@ import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../solver.bend as V

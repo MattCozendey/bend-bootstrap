@@ -5,7 +5,6 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../spec.bend as D
-import ../../impl.bend as S
 import ../../../Theory/impl.bend as Th
 import ../impl.bend as C
 import ../laws.bend as L

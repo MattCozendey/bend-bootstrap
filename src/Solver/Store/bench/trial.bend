@@ -1,7 +1,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../impl.bend as S
+import ../../spec.bend as S
 import ../impl.bend as St
 import ../intern.bend as In
 import ../book.bend as Bo
