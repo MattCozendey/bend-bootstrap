@@ -344,8 +344,9 @@ def Err.enomem() -> Word(64n):
 def Sys.clobber(+rs: Regs, ret: Word(64n)) -> Regs:
   Regs.set(Regs.set(Regs.set(rs, 0, ret), 1, Regs.rip(rs)), 11, W.U64.zero())
 
-def Frame.fits(bs: List<&2, Word(8n)>) -> Bool:
-  Nat.is_le(List.length(&2, Word(8n), bs), 4294967295n)
+def Frame.fits(+bs: List<&2, Word(8n)>) -> Bool:
+  +n = List.length(&2, Word(8n), bs)
+  Nat.is_eq(U32.to_nat(U32.from_nat(n)), n)
 
 def Frame.encode(+bs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   List.append(&2, Word(8n), W.U64.to_bytes4(W.U64.lo32(W.U64.from_nat(List.length(&2, Word(8n), bs)))), bs)
