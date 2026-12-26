@@ -221,8 +221,8 @@ def same_all(ds: Defs(), +is_open: Bool, +open: Names(), +w: World(), +n: Name()
 
 def swap_step(b: Bool, +n: Name(), +Tn: Bk.Term, +vn: Bk.Term, +on: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Defs(), +is_open: Bool, +open: Names(), +w: World(), +x: Bk.Term, +s: Small(),
   +hs: {Nm.Trie.get(Bool, n, s) == Some{False{}} : Maybe<&2, Bool>}, +e: Fl.Fits(open, w), +eb: {Sd.Name.is_eq(k, n) == b : Bool},
-  ht: {E.Type.is_same(Ev.Book.get.if(b, Bk.Def{k, T, D.World.body(open, w, k, v), o}, Ev.Book.get(D.Defs.fill(r, open, w), n)), Tn) == True{} : Bool},
-  go: {E.Type.is_same(Ev.Book.get(D.Defs.fill(r, open, w), n), Tn) == True{} : Bool} -> Same(is_open, open, w, n, x, s, Sl.Defs.swap(r, Bk.Def{n, Tn, vn, on}), r)) ->
+  ht: {E.Type.is_same(E.Def.kept(Ev.Book.get.if(b, Bk.Def{k, T, D.World.body(open, w, k, v), o}, Ev.Book.get(D.Defs.fill(r, open, w), n))), Tn) == True{} : Bool},
+  go: {E.Type.is_same(E.Def.kept(Ev.Book.get(D.Defs.fill(r, open, w), n)), Tn) == True{} : Bool} -> Same(is_open, open, w, n, x, s, Sl.Defs.swap(r, Bk.Def{n, Tn, vn, on}), r)) ->
   Same(is_open, open, w, n, x, s, Sl.Defs.put.if(b, Bk.Def{n, Tn, vn, on}, Bk.Def{k, T, v, o}, u => Sl.Defs.swap(r, Bk.Def{n, Tn, vn, on}), r), Con{Bk.Def{k, T, v, o}, r}):
   match b:
     case True{}:
@@ -236,7 +236,7 @@ def swap_step(b: Bool, +n: Name(), +Tn: Bk.Term, +vn: Bk.Term, +on: Bool, +k: Na
       cell(Sd.Name.is_eq(n, k), is_open, open, w, n, x, s, k, T, v, o, Sp.Small.defs(D.Defs.fill(Sl.Defs.swap(r, Bk.Def{n, Tn, vn, on}), Sl.Names.put(open, n, is_open), Fl.After(is_open, open, w, n, x)), s), Sp.Small.defs(D.Defs.fill(r, open, w), s), hs, e, {==}, go(ht))
 
 def small_swap(ds: Defs(), +n: Name(), +Tn: Bk.Term, +vn: Bk.Term, +on: Bool, +is_open: Bool, +open: Names(), +w: World(), +x: Bk.Term, +s: Small(), +hs: {Nm.Trie.get(Bool, n, s) == Some{False{}} : Maybe<&2, Bool>}, +e: Fl.Fits(open, w),
-  ht: {E.Type.is_same(Ev.Book.get(D.Defs.fill(ds, open, w), n), Tn) == True{} : Bool}) -> Same(is_open, open, w, n, x, s, Sl.Defs.swap(ds, Bk.Def{n, Tn, vn, on}), ds):
+  ht: {E.Type.is_same(E.Def.kept(Ev.Book.get(D.Defs.fill(ds, open, w), n)), Tn) == True{} : Bool}) -> Same(is_open, open, w, n, x, s, Sl.Defs.swap(ds, Bk.Def{n, Tn, vn, on}), ds):
   match ds:
     case Nil{}:
       K.ff(Same(is_open, open, w, n, x, s, [Bk.Def{n, Tn, vn, on}], Nil{}), ht)
@@ -250,14 +250,14 @@ def After(+i: D.Instance, +w: World(), +c: Sl.Change) -> Defs():
   D.Instance.fill(Sl.Instance.change(i, c), Fl.Next(i, w, c))
 
 def Typed(+i: D.Instance, +w: World(), +c: Sl.Change, m: Maybe<&2, Bool>) -> Bool:
-  E.Change.is_typed(m, c, D.Instance.fill(i, w))
+  E.Change.is_typed(m, c, E.Def.kept(Ev.Book.get(D.Instance.fill(i, w), Sl.Change.name(c))))
 
 # the two things that a 1 needs
 type Moved<-a: Defs(), -b: Defs(), -k: Name(), -s: Small()> is Data:
   Moved{e: {Sp.Small.defs(b, s) == Sp.Small.defs(a, s) : Defs()}, c: {Sl.Defs.count(b, k) == Sl.Defs.count(a, k) : Nat}}
 
 def put_once(twice: Bool, +ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +is_open: Bool, +open: Names(), +w: World(), +x: Bk.Term, +s: Small(), +k: Name(), ht2: {twice == False{} : Bool}, +hn: {Th.Names.has(Sl.Defs.names(ds), n) == True{} : Bool},
-  hs: {Nm.Trie.get(Bool, n, s) == Some{False{}} : Maybe<&2, Bool>}, e: Fl.Fits(open, w), ht: {E.Type.is_same(Ev.Book.get(D.Defs.fill(ds, open, w), n), T) == True{} : Bool}) ->
+  hs: {Nm.Trie.get(Bool, n, s) == Some{False{}} : Maybe<&2, Bool>}, e: Fl.Fits(open, w), ht: {E.Type.is_same(E.Def.kept(Ev.Book.get(D.Defs.fill(ds, open, w), n)), T) == True{} : Bool}) ->
   Moved<D.Defs.fill(ds, open, w), D.Defs.fill(Sl.Defs.put.at(twice, ds, Bk.Def{n, T, v, o}), Sl.Names.put(open, n, is_open), Fl.After(is_open, open, w, n, x)), k, s>:
   match twice:
     case True{}:

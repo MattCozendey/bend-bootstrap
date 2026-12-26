@@ -214,15 +214,16 @@ def Instance.headed(i: S.Instance) -> List<&2, Bk.Def>:
       Sl.Defs.headed(ds, open, False{})
 
 # after the change, each hole that had a body is a hole again
-def Held.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, held: Maybe<&1, Held<K>>, change: Sl.Change, +ds: List<&2, Bk.Def>) -> Maybe<&1, Held<K>>:
+def Held.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, held: Maybe<&1, Held<K>>, change: Sl.Change, i: Unit -> S.Instance) -> Maybe<&1, Held<K>>:
   match held:
     case None{}:
       None{}
     case Some{Held{k, _, filled}}:
+      +ds = Instance.headed(i(Unit{}))
       Some{Held{Edits.all(~K, ~edit, Con{Change.head(change), Changes.of(Sh.Choices.names(filled), Nil{}, ds)}, k, ds), Nil{}, Nil{}}}
 
 def Kept.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, +c: V.Compiled, held: Maybe<&1, Held<K>>, change: Sl.Change) -> Kept<K>:
-  Kept{c, Held.edit(~K, ~edit, held, change, Instance.headed(V.Compiled.i(c)))}
+  Kept{c, Held.edit(~K, ~edit, held, change, u => V.Compiled.i(c))}
 
 # the compiled instance after a change
 def Solver.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, kept: Kept<K>, +change: Sl.Change) -> Kept<K>:

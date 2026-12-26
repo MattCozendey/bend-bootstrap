@@ -275,7 +275,7 @@ def same_drop(ds: Defs(), +n: R.Name(), +open: R.Names(), +w: World(), +x: Bk.Te
 
 # the instance and the world after the change
 def Next(+i: D.Instance, +w: World(), +change: Sl.Change) -> World():
-  E.World.change(change, Sl.Instance.open(i), w, Sl.Instance.book(Sl.Instance.change(i, change)))
+  E.World.change(change, Sl.Instance.open(i), w, u => V.Given.body(Ev.Book.get(Sl.Instance.book(Sl.Instance.change(i, change)), Sl.Change.name(change))))
 
 # after the change, in its world, the defs of the names ks are what they were
 def change_keep(+i: D.Instance, +w: World(), +change: Sl.Change, +ks: R.Names(), hn: {Th.Names.has(ks, Sl.Change.name(change)) == False{} : Bool}, e: Fits(Sl.Instance.open(i), w)) ->
