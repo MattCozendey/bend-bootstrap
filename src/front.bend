@@ -19,16 +19,17 @@ import ./Shared/shared.bend as Sd
 import ./Front/Text/impl.bend as X
 import ./Front/Parse/state.bend as P
 import ./Front/Load/impl.bend as L
+import ./Front/Emit/kernel.bend as Kr
 import ./Front/Emit/state.bend as S
 import ./Front/Emit/laws.bend as La
 import ./Front/Emit/solve.bend as Q
 import ./Front/Emit/impl.bend as E
 import ./Front/Gate/impl.bend as G
 
-def Written.of(r: S.Out<X.Bytes>) -> G.Written:
+def Written.of(r: S.Out<List<&2, Kr.Def>>) -> G.Written:
   match r:
-    case S.Got{_, p}:
-      G.Written.book{p}
+    case S.Got{S.Run{s, _}, ds}:
+      G.Written.book{Kr.Book.bytes(ds, S.St.names(s))}
     case S.Exc{S.Run{s, _}, S.Exn.bad{k, why}}:
       G.Written.refused{X.Bytes.cat(X.Names.text(S.St.names(s), k), X.Bytes.cat(X.Bytes.of(": expected "), X.Bytes.of(why)))}
     case S.Exc{_, S.Exn.out{_, why}}:
@@ -45,10 +46,10 @@ def Program.write(r: L.Res, module: Bool) -> G.Written:
       G.Written.refused{X.Bytes.cat(path, X.Bytes.cat(X.Bytes.of(":"), X.Bytes.cat(X.Bytes.num(at), X.Bytes.cat(X.Bytes.of(": expected "), why))))}
     case L.Res.ok{+l}:
       +w = L.Load.world(l)
-      Written.of(S.C.bind(Unit, X.Bytes, La.Book.laws(), u => do S.C<X.Bytes>:
-        p : X.Bytes <- E.Book.emit()
+      Written.of(S.C.bind(Unit, List<&2, Kr.Def>, La.Book.laws(), u => do S.C<List<&2, Kr.Def>>:
+        ds : List<&2, Kr.Def> <- E.Book.emit()
         S.C.if(Unit, module, u => La.Book.no_foreign(), u => S.C.pure(Unit, Unit{}))
-        return p)(S.Run{S.St.first(P.World.book(w), P.World.names(w)), Q.Ses.first}))
+        return ds)(S.Run{S.St.first(P.World.book(w), P.World.names(w)), Q.Ses.first}))
 
 def main(p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:

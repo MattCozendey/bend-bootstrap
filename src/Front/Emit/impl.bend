@@ -1440,18 +1440,18 @@ def Em.again(m: S.Em, old: S.Em) -> S.Em:
     case S.Em{_, _, _, _, _, gs, _, _, _, _} S.Em{out, nm, seen, todo, taken, _, st, grew, cs, fin}:
       S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}
 
-def Em.out(m: S.Em) -> X.Bytes:
+def Em.out(m: S.Em) -> List<&2, Kr.Def>:
   match m:
     case S.Em{out, _, _, _, _, _, _, _, _, _}:
       out
 
 # passes over the book, until no pass finds a new group. old: the state before each of them
-def Passes.go(n: Nat, +ks: List<&2, U32>, +old: S.St) -> S.C(X.Bytes):
+def Passes.go(n: Nat, +ks: List<&2, U32>, +old: S.St) -> S.C(List<&2, Kr.Def>):
   match n:
     case 0n:
-      S.C.out(X.Bytes, "fewer groups")
+      S.C.out(List<&2, Kr.Def>, "fewer groups")
     case 1n+n:
-      do S.C<X.Bytes>:
+      do S.C<List<&2, Kr.Def>>:
         +g0 : List<&2, U32> = Em.members(S.St.em(old))
         S.C.set(old)
         M.Models.show(False{})
@@ -1462,12 +1462,12 @@ def Passes.go(n: Nat, +ks: List<&2, U32>, +old: S.St) -> S.C(X.Bytes):
         m : S.Em <- I.Em.get
         +m : S.Em = m
         +g1 : List<&2, U32> = Em.members(m)
-        S.C.if(X.Bytes, Em.is_stale(m, Bool.pick(List<&2, U32>, Nat.is_gt(List.length(&2, U32, g1), List.length(&2, U32, g0)), g1, Nil{})),
-          u => Passes.go(n, ks, S.St.with_em(old, Em.again(m, S.St.em(old)))), u => S.C.pure(X.Bytes, Kr.Tok(11, Em.out(m))))
+        S.C.if(List<&2, Kr.Def>, Em.is_stale(m, Bool.pick(List<&2, U32>, Nat.is_gt(List.length(&2, U32, g1), List.length(&2, U32, g0)), g1, Nil{})),
+          u => Passes.go(n, ks, S.St.with_em(old, Em.again(m, S.St.em(old)))), u => S.C.pure(List<&2, Kr.Def>, Em.out(m)))
 
-# the bytes of the kernel's book for a book of the source
-def Book.emit() -> S.C(X.Bytes):
-  do S.C<X.Bytes>:
+# the defs of the kernel's book for a book of the source, the last one first
+def Book.emit() -> S.C(List<&2, Kr.Def>):
+  do S.C<List<&2, Kr.Def>>:
     s : S.St <- S.C.get
     b : T.Book <- S.C.book
     Passes.go(1000000n, T.Book.names(b), s)

@@ -79,16 +79,16 @@ def Name.fresh_tt(k: U32, t: X.Bytes) -> S.C(U32):
 # Out
 # ---
 
-def Em.push(m: S.Em, +ns: X.Names, n: U32, A: Kr.Ker, v: Kr.Ker, o: Bool) -> S.Em:
+def Em.push(m: S.Em, d: Kr.Def) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
-      S.Em{Kr.Def.bytes(n, A, v, o, ns, out), nm, seen, todo, taken, gs, st, grew, cs, fin}
+      S.Em{Con{d, out}, nm, seen, todo, taken, gs, st, grew, cs, fin}
 
 # the def n goes out. o: the kernel never unfolds it
 def Out.def(+n: U32, +A: Kr.Ker, +v: Kr.Ker, +o: Bool) -> S.C(Unit):
   do S.C<Unit>:
     S.C.ses(q => Q.Ses.def(n, Q.Dfn{A, Some{v}, o}, q))
-    S.C.step(+s => S.St.with_em(s, Em.push(S.St.em(s), S.St.names(s), n, A, v, o)))
+    S.C.step(+s => S.St.with_em(s, Em.push(S.St.em(s), Kr.Def{n, A, v, o})))
 
 # the def n, of the type A, is going out
 def Out.going(n: U32, A: Kr.Ker) -> S.C(Unit):

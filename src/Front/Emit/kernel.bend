@@ -419,5 +419,21 @@ def Opaque.bytes(o: Bool, r: X.Bytes) -> X.Bytes:
       Tok(9, r)
 
 # the def k of the type A with the body v. o: it never unfolds
-def Def.bytes(k: U32, A: Ker, v: Ker, o: Bool, +ns: X.Names, r: X.Bytes) -> X.Bytes:
-  Name.bytes(X.Names.text(ns, k), Ker.bytes(A, ns, T.Tip{}, 0, Ker.bytes(v, ns, T.Tip{}, 0, Opaque.bytes(o, Tok(13, Tok(12, r))))))
+type Def is Data:
+  Def{k: U32, A: Ker, v: Ker, o: Bool}
+
+def Def.bytes(d: Def, +ns: X.Names, r: X.Bytes) -> X.Bytes:
+  match d:
+    case Def{k, A, v, o}:
+      Name.bytes(X.Names.text(ns, k), Ker.bytes(A, ns, T.Tip{}, 0, Ker.bytes(v, ns, T.Tip{}, 0, Opaque.bytes(o, Tok(13, Tok(12, r))))))
+
+def Defs.bytes(ds: List<&2, Def>, +ns: X.Names, r: X.Bytes) -> X.Bytes:
+  match ds:
+    case Nil{}:
+      Tok(11, r)
+    case Con{d, ds}:
+      Defs.bytes(ds, ns, Def.bytes(d, ns, r))
+
+# the bytes of the book of the defs ds, whose last one is first
+def Book.bytes(ds: List<&2, Def>, ns: X.Names) -> X.Bytes:
+  Defs.bytes(List.reverse(&2, Def, ds), ns, Nil{})

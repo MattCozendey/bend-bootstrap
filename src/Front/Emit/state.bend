@@ -22,13 +22,13 @@ type Item is Data:
   Item{key: U32, k: U32, g: Bool, cols: T.Term}
 
 # What the emission knows (Emit/impl.bend).
-# out: the bytes of the defs that are out, the last one first; nm: the kernel's name of each item; seen: the
+# out: the defs that are out, the last one first; nm: the kernel's name of each item; seen: the
 # items that are out or going out; todo: the items that are named, but not out; taken: the kernel's names that
 # are taken; gs: the group of a def; st: the items that are going out, the inner one first; grew: a group that
 # was out already has a new member; cs: the constants of templates, by place and type; fin: whether a type has
 # a finite long form
 type Em is Data:
-  Em{out: X.Bytes, nm: T.Tab<U32>, seen: T.Tab<Bool>, todo: List<&2, Item>, taken: T.Tab<Bool>,
+  Em{out: List<&2, Kr.Def>, nm: T.Tab<U32>, seen: T.Tab<Bool>, todo: List<&2, Item>, taken: T.Tab<Bool>,
     gs: T.Tab<Group>, st: List<&2, Item>, grew: Bool, cs: T.Tab<U32>, fin: T.Tab<Bool>}
 
 # now, model: what of the book shows (Eval/wnf.bend)
