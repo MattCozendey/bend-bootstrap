@@ -304,10 +304,10 @@ def Fin.put(m: S.Em, k: U32, b: Bool) -> S.Em:
       S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, T.Tab.put(Bool, fin, k, b)}
 
 def Fin.say(k: U32, +b: Bool) -> S.C(Bool):
-  +s => S.Got{S.St.with_em(s, Fin.put(S.St.em(s), k, b)), b}
+  S.C.bind(Unit, Bool, S.C.step(+s => S.St.with_em(s, Fin.put(S.St.em(s), k, b))), u => S.C.pure(Bool, b))
 
 def Fin.known(k: U32) -> S.C(Maybe<&2, Bool>):
-  +s => S.Got{s, Fin.get(S.St.em(s), k)}
+  S.C.read(Maybe<&2, Bool>, s => Fin.get(S.St.em(s), k))
 
 def Fin.or(old: Maybe<&2, Bool>, no: S.C(Bool)) -> S.C(Bool):
   match old:

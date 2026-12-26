@@ -20,7 +20,8 @@ export type Outcome = { readonly bytes: Uint8Array } | { readonly refused: strin
 
 // constants
 
-export const FRONT = join(REPO, "src/front.wasm");
+// FRONT in the env: another build, which stands in for the one of the repo
+export const FRONT = process.env.FRONT ?? join(REPO, "src/front.wasm");
 const NO_ROOM = 0xffffffff;
 const REFUSED = "Error: ";
 
@@ -34,15 +35,21 @@ const getRefusal = (text: string): string => {
   return `${file}:${lines.length}:${(lines.at(-1)?.length ?? 0) + 1}: ${why}`;
 };
 
-const getOutcome = (module: WebAssembly.Module, command: "M" | "B", file: string): Outcome => {
+// what a compiled module gives for the bytes of an input
+export const getResult = (module: WebAssembly.Module, input: Uint8Array): Outcome => {
   const { memory, alloc, run } = new WebAssembly.Instance(module, {}).exports as Exports;
-  const sources = getSources(command, file);
-  const at = alloc(sources.length) >>> 0;
+  const at = alloc(input.length) >>> 0;
   if (at === NO_ROOM) return { refused: "out of memory" };
-  new Uint8Array(memory.buffer).set(sources, at);
-  if (run(at, sources.length) !== 0) return { refused: "out of memory" };
+  new Uint8Array(memory.buffer).set(input, at);
+  if (run(at, input.length) !== 0) return { refused: "out of memory" };
   const view = new DataView(memory.buffer);
-  const bytes = new Uint8Array(memory.buffer, view.getUint32(0, true), view.getUint32(4, true)).slice();
+  return { bytes: new Uint8Array(memory.buffer, view.getUint32(0, true), view.getUint32(4, true)).slice() };
+};
+
+const getOutcome = (module: WebAssembly.Module, command: "M" | "B", file: string): Outcome => {
+  const result = getResult(module, getSources(command, file));
+  if ("refused" in result) return result;
+  const { bytes } = result;
   const head = Buffer.from(bytes.subarray(0, REFUSED.length)).toString("latin1");
   return head === REFUSED ? { refused: getRefusal(Buffer.from(bytes.subarray(REFUSED.length)).toString()) } : { bytes };
 };

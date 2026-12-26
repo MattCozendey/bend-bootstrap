@@ -17,7 +17,9 @@ import { getArgs, getLake, REPO, run } from "../Shared/shared.ts";
 
 // a Lean file, and the name of its list of defs: of each file of these (its path in src/), all defs
 // but its laws, or the ones named; and the defs of which it has only the types, as laws. main is
-// for Trusted.lean, whose names are those of our code's own books (src/Joining/Impl.lean)
+// for Trusted.lean, whose names are those of our code's own books (src/Joining/Impl.lean). apart: what
+// it needs of Base and Base.lean lacks is in its own file, since a new def in Base.lean changes the
+// fingerprint of each frozen statement that speaks of baseVersion
 type Version = {
   readonly file: string;
   readonly name: string;
@@ -25,6 +27,7 @@ type Version = {
   readonly defs: Readonly<Record<string, readonly string[]>>;
   readonly types: Readonly<Record<string, readonly string[]>>;
   readonly main?: boolean;
+  readonly apart?: boolean;
 };
 
 // constants
@@ -113,6 +116,18 @@ const VERSIONS: readonly Version[] = [
       "Session/Server/proof": ["serves.same"],
     },
   },
+  {
+    file: "Gate",
+    name: "gateVersion",
+    files: ["Front/Gate/spec"],
+    defs: {
+      "Front/Gate/impl": ["Written.arms", "Written"],
+      "Front/Text/impl": ["Bytes", "Bytes.of"],
+      "Shared/shared": ["Byte.from_u32", "Byte.to_u32", "Word.low", "Word.pad"],
+    },
+    types: { "Front/Gate/spec": ["a_module_comes_from_a_good_book"] },
+    apart: true,
+  },
 ];
 // the files whose names Trusted.lean has without their prefix, as the Lean versions of our code have them
 const STRIPPED = ["Shared/shared", "Book/impl", "Eval/impl", "Wasm/impl", "Program/impl", "Compiler/impl"];
@@ -191,7 +206,7 @@ const texts = new Map(
 );
 const chosen = VERSIONS.map((version) => ({ version, ...getChosen(version, texts) }));
 const base = getBase(
-  chosen.filter(({ version }) => !version.main).flatMap(({ uses }) => uses),
+  chosen.filter(({ version }) => !version.main && !version.apart).flatMap(({ uses }) => uses),
   texts,
 );
 const missing = chosen.flatMap(({ only, typed }) => [...only, ...typed]).filter((name) => !texts.has(name));
@@ -204,7 +219,10 @@ if (missing.length > 0) {
   ...chosen.map(({ version, only, typed, uses }) => ({
     output: version.file,
     NAME: version.name,
-    ONLY: only.join(","),
+    ONLY: [
+      ...only,
+      ...(version.apart ? [...getBase(uses, texts)].filter((name) => !base.has(name)) : []),
+    ].join(","),
     TYPES: typed.join(","),
     ...(version.main
       ? { NAMES: getUsed(book, uses).join(","), STRIP: STRIPPED.map(getPrefix).join(",") }

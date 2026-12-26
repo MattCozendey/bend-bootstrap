@@ -245,7 +245,7 @@ def Defs.find(ks: List<&2, U32>, +A: T.Term) -> S.C(Maybe<&2, T.Term>):
 
 # the book is read with its models, or without them
 def Models.show(on: Bool) -> S.C(Unit):
-  s => S.Got{S.St.at(s, 4294967295, on), Unit{}}
+  S.C.step(s => S.St.at(s, 4294967295, on))
 
 def Defs.all(s: S.St) -> List<&2, U32>:
   match s:

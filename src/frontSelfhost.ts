@@ -66,4 +66,4 @@ const first = getBinary(getFirst(), "first");
 const second = getBinary(first, "second");
 if (getFileHash(first) !== getFileHash(second)) stop("the compiler does not write itself again: run it once more on what it wrote");
 copyFileSync(second, FRONT);
-console.log(`src/front.wasm: ${readFileSync(FRONT).length} bytes, ${getFileHash(FRONT)}`);
+console.log(`${FRONT}: ${readFileSync(FRONT).length} bytes, ${getFileHash(FRONT)}`);

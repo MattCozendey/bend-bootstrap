@@ -4,6 +4,8 @@ import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
 import ../Eval/wnf.bend as W
+import ./kernel.bend as Kr
+import ./solve.bend as Q
 
 # The state of the emission
 # =========================
@@ -13,7 +15,9 @@ import ../Eval/wnf.bend as W
 type Group is Data:
   Group{k: U32, ms: List<&2, U32>, qs: List<&2, T.Quan>}
 
-# a def, or the group of the def k if g, at its specialized arguments: an Arg list with Nul for each other one
+# a def, or the group of the def k if g, at its specialized arguments: an Arg list with Nul for each other one.
+# Such a column is an Ann of the argument, which goes out, and of its normal form, which names it (Item.of). One
+# that the front end makes is only the second
 type Item is Data:
   Item{key: U32, k: U32, g: Bool, cols: T.Term}
 
@@ -38,28 +42,35 @@ type Exn is Data:
   Exn.out{open: Bool, why: String}
   # the item key and what goes out in it call each other
   Exn.group{key: U32}
+  # no term was found for the type of the def k, which has no body
+  Exn.model{k: U32}
   # the call goes again, through its group
   Exn.again{}
 
-type Out<-A: Data> is Data:
-  Got{s: St, a: A}
-  Exc{s: St, x: Exn}
+# the state, and the solver's store (solve.bend), which has one owner. Each step hands them on as one value: two
+# cost every step
+type Run is Type:
+  Run{s: St, v: Q.Ses}
+
+type Out<-A: Data> is Type:
+  Got{w: Run, a: A}
+  Exc{w: Run, x: Exn}
 
 def C(A: Data) -> Type:
-  St -> Out<A>
+  Run -> Out<A>
 
 def C.pure(-A: Data, x: A) -> C(A):
-  s => Got{s, x}
+  w => Got{w, x}
 
 def C.bind.go(-A: Data, -B: Data, r: Out<A>, f: A -> C(B)) -> Out<B>:
   match r:
-    case Got{s, a}:
-      f(a)(s)
-    case Exc{s, x}:
-      Exc{s, x}
+    case Got{w, a}:
+      f(a)(w)
+    case Exc{w, x}:
+      Exc{w, x}
 
 def C.bind(-A: Data, -B: Data, m: C(A), f: A -> C(B)) -> C(B):
-  s => C.bind.go(A, B, m(s), f)
+  w => C.bind.go(A, B, m(w), f)
 
 def C.if(-A: Data, c: Bool, yes: Unit -> C(A), no: Unit -> C(A)) -> C(A):
   match c:
@@ -70,17 +81,17 @@ def C.if(-A: Data, c: Bool, yes: Unit -> C(A), no: Unit -> C(A)) -> C(A):
 
 def C.catch.go(-A: Data, r: Out<A>, f: Exn -> C(A)) -> Out<A>:
   match r:
-    case Got{s, a}:
-      Got{s, a}
-    case Exc{s, x}:
-      f(x)(s)
+    case Got{w, a}:
+      Got{w, a}
+    case Exc{w, x}:
+      f(x)(w)
 
 # m, or f when it fails
 def C.catch(-A: Data, m: C(A), f: Exn -> C(A)) -> C(A):
-  s => C.catch.go(A, m(s), f)
+  w => C.catch.go(A, m(w), f)
 
 def C.throw(-A: Data, x: Exn) -> C(A):
-  s => Exc{s, x}
+  w => Exc{w, x}
 
 def C.bad(-A: Data, k: U32, why: String) -> C(A):
   C.throw(A, Exn.bad{k, why})
@@ -105,11 +116,26 @@ def C.or(m: C(Bool), k: Unit -> C(Bool)) -> C(Bool):
 # The parts
 # ---------
 
+def Run.read(-A: Data, w: Run, f: St -> A) -> Out<A>:
+  Run{+s, v} = w
+  Got{Run{s, v}, f(s)}
+
+def Run.step(w: Run, f: St -> St) -> Out<Unit>:
+  Run{s, v} = w
+  Got{Run{f(s), v}, Unit{}}
+
+# what f reads of the state
+def C.read(-A: Data, f: St -> A) -> C(A):
+  w => Run.read(A, w, f)
+
+def C.step(f: St -> St) -> C(Unit):
+  w => Run.step(w, f)
+
 def C.get() -> C(St):
-  +s => Got{s, s}
+  C.read(St, s => s)
 
 def C.set(s: St) -> C(Unit):
-  _ => Got{s, Unit{}}
+  C.step(_ => s)
 
 def St.heap(s: St) -> H.Heap:
   match s:
@@ -162,68 +188,116 @@ def St.view(s: St, rigid: Bool) -> W.View:
       W.View{bk, rigid, now, model}
 
 def C.heap() -> C(H.Heap):
-  +s => Got{s, St.heap(s)}
+  C.read(H.Heap, s => St.heap(s))
 
 def C.set_heap(h: H.Heap) -> C(Unit):
-  s => Got{St.with_heap(s, h), Unit{}}
+  C.step(s => St.with_heap(s, h))
 
 def C.book() -> C(T.Book):
-  +s => Got{s, St.book(s)}
+  C.read(T.Book, s => St.book(s))
 
 def C.tld(k: U32) -> C(Maybe<&2, T.Tld>):
-  +s => Got{s, T.Book.tld(St.book(s), k)}
+  C.read(Maybe<&2, T.Tld>, s => T.Book.tld(St.book(s), k))
 
 def C.put_tld(k: U32, t: T.Tld) -> C(Unit):
-  +s => Got{St.with_book(s, T.Book.put(St.book(s), k, t)), Unit{}}
+  C.step(+s => St.with_book(s, T.Book.put(St.book(s), k, t)))
 
 def C.text(k: U32) -> C(X.Bytes):
-  +s => Got{s, X.Names.text(St.names(s), k)}
+  C.read(X.Bytes, s => X.Names.text(St.names(s), k))
 
-def Named.got(r: X.Names & U32, s: St) -> Out<U32>:
+def Named.got(r: X.Names & U32, s: St, v: Q.Ses) -> Out<U32>:
   (ns, k) = r
-  Got{St.with_names(s, ns), k}
+  Got{Run{St.with_names(s, ns), v}, k}
+
+def Run.name(w: Run, k: X.Bytes) -> Out<U32>:
+  Run{+s, v} = w
+  Named.got(X.Names.add(St.names(s), k), s, v)
 
 # the number of the name k
 def C.name(k: X.Bytes) -> C(U32):
-  +s => Named.got(X.Names.add(St.names(s), k), s)
+  w => Run.name(w, k)
+
+# The solver
+# ----------
+
+def Run.ses(w: Run, f: Q.Ses -> Q.Ses) -> Out<Unit>:
+  Run{s, v} = w
+  Got{Run{s, f(v)}, Unit{}}
+
+def C.ses(f: Q.Ses -> Q.Ses) -> C(Unit):
+  w => Run.ses(w, f)
+
+def Ses.got(-A: Data, r: Q.Ses & A, s: St) -> Out<A>:
+  (v, a) = r
+  Got{Run{s, v}, a}
+
+def Run.owned(w: Run, k: U32) -> Out<Maybe<&2, Q.Own>>:
+  Run{s, v} = w
+  Ses.got(Maybe<&2, Q.Own>, Q.Ses.owned(k, v), s)
+
+def C.owned(k: U32) -> C(Maybe<&2, Q.Own>):
+  w => Run.owned(w, k)
+
+def Run.insts(w: Run, k: U32) -> Out<List<&2, T.Term>>:
+  Run{s, v} = w
+  Ses.got(List<&2, T.Term>, Q.Ses.insts(k, v), s)
+
+# the ~ arguments of each instance of the template k that has a name, the last one first
+def C.insts(k: U32) -> C(List<&2, T.Term>):
+  w => Run.insts(w, k)
+
+def Run.ask(w: Run, h: Q.Hd, xs: List<&2, Kr.Ker.Arg>, l: U32) -> Out<Maybe<&2, Kr.Ker>>:
+  Run{s, v} = w
+  Ses.got(Maybe<&2, Kr.Ker>, Q.Ses.ask(h, xs, l, v), s)
+
+def C.ask(h: Q.Hd, xs: List<&2, Kr.Ker.Arg>, l: U32) -> C(Maybe<&2, Kr.Ker>):
+  w => Run.ask(w, h, xs, l)
 
 # Terms
 # -----
 
-def Hv.got(r: H.Hv, s: St) -> Out<T.Term>:
+def Hv.got(r: H.Hv, s: St, v: Q.Ses) -> Out<T.Term>:
   match r:
     case H.Hv{h, t}:
-      Got{St.with_heap(s, h), t}
+      Got{Run{St.with_heap(s, h), v}, t}
+
+def Run.wnf(w: Run, rigid: Bool, t: T.Term) -> Out<T.Term>:
+  Run{+s, v} = w
+  Hv.got(W.Term.wnf(St.view(s, rigid), St.heap(s), t), s, v)
+
+def Run.share(w: Run, t: T.Term) -> Out<T.Term>:
+  Run{+s, v} = w
+  Hv.got(H.Heap.share(St.heap(s), t), s, v)
 
 # the weak head normal form of t. rigid: no def unfolds
 def C.wnf_as(rigid: Bool, t: T.Term) -> C(T.Term):
-  +s => Hv.got(W.Term.wnf(St.view(s, rigid), St.heap(s), t), s)
+  w => Run.wnf(w, rigid, t)
 
 def C.wnf(t: T.Term) -> C(T.Term):
   C.wnf_as(False{}, t)
 
 # t as a cell
 def C.share(t: T.Term) -> C(T.Term):
-  +s => Hv.got(H.Heap.share(St.heap(s), t), s)
+  w => Run.share(w, t)
 
 # t with its first node in sight
 def C.seen(t: T.Term) -> C(T.Term):
-  +s => Got{s, H.Term.seen(St.heap(s), t)}
+  C.read(T.Term, s => H.Term.seen(St.heap(s), t))
 
 # the same, through cells
 def C.look(t: T.Term) -> C(T.Term):
-  +s => Got{s, H.Term.view(St.heap(s), t)}
+  C.read(T.Term, s => H.Term.view(St.heap(s), t))
 
 # the same, without its type
 def C.strip(t: T.Term) -> C(T.Term):
-  +s => Got{s, H.Term.strip(St.heap(s), t)}
+  C.read(T.Term, s => H.Term.strip(St.heap(s), t))
 
 def C.apply(f: T.Term, x: T.Term) -> C(T.Term):
-  +s => Got{s, H.Term.apply(St.heap(s), f, x)}
+  C.read(T.Term, s => H.Term.apply(St.heap(s), f, x))
 
 # t written out, where d binders are around it
 def C.lower(t: T.Term, d: U32) -> C(T.Term):
-  +s => Got{s, H.Term.lower(H.Fuel, St.heap(s), T.Nul{}, t, d)}
+  C.read(T.Term, s => H.Term.lower(~False{}, H.Fuel, St.heap(s), T.Nul{}, t, d))
 
 # a function type, with its parts
 type Fun is Data:

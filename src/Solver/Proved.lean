@@ -54,10 +54,7 @@ theorem defs_good_book [Code B] (nm : Naming) [Quans nm] (hn : ∀ s ∈ defsNam
   rw [← defsF_utf nm hn] at h
   exact good_book fun n d e => by have := defs_good_of nm (i := 0) h n d e; rwa [Nat.zero_add] at this
 
-theorem distinct_nodup [Code B] (nm : Naming) (hn : ∀ s ∈ defsNames ds, nm.to s = utf s) (h : Val v (mk B (distinctT ds))) :
-    (ds.map (·.k)).Nodup := by
-  unfold distinctT at h
-  rw [← defsF_utf nm hn] at h
+theorem distinct_names [Code B] (nm : Naming) (h : Val v (⟪"Defs.Distinct" Q1 (mk B (defsF nm ds))⟫)) : (ds.map (·.k)).Nodup := by
   rw [List.Nodup, List.pairwise_iff_getElem]
   intro i j hi hj hij e
   simp only [List.length_map] at hi hj
@@ -66,6 +63,12 @@ theorem distinct_nodup [Code B] (nm : Naming) (hn : ∀ s ∈ defsNames ds, nm.t
   simp only [List.getElem_map] at e
   rw [e, e2] at e1
   simp at e1; omega
+
+theorem distinct_nodup [Code B] (nm : Naming) (hn : ∀ s ∈ defsNames ds, nm.to s = utf s) (h : Val v (mk B (distinctT ds))) :
+    (ds.map (·.k)).Nodup := by
+  unfold distinctT at h
+  rw [← defsF_utf nm hn] at h
+  exact distinct_names nm h
 
 -- what Law.Whole of src/Solver/Program/spec.bend gives
 def bookT (ds : List Def) : Term := cl "Sigma" [(Q0, Lab "Q1"), (Q0, Lab "Q1"), (Q0, defsGoodT ds), (Q0, Lam Q0 (distinctT ds))]

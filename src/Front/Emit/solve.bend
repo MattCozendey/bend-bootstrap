@@ -2,10 +2,8 @@ import Base
 import ../../Solver/Core/store.bend as S
 import ../../Solver/Core/eval.bend as E
 import ../../Solver/Core/check.bend as Ch
-import ../../Solver/Core/known.bend as Kn
 import ../../Solver/Core/read.bend as R
 import ../../Solver/Core/impl.bend as So
-import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ./kernel.bend as Kr
@@ -13,91 +11,125 @@ import ./kernel.bend as Kr
 # Types from the solver
 # =====================
 #
-# The type of a term whose type nobody wrote. Our solver finds it (Job.infer of src/Solver/Core/check.bend), in a
-# store that has the defs of the kernel's book so far. A wrong answer here can cost a program, and never let a wrong
-# one through: the solver judges the whole book in the end.
+# The type of a call that nobody wrote. The rules of our solver find it (src/Solver/Core/check.bend), in a store that
+# stays open while the book goes out. The arguments are not checked here, and a wrong answer can only cost a program:
+# the solver judges the whole book in the end.
+#
+# The store has only what a question reads. The solver logs each def that it looks for, so a question that fails goes
+# again with those defs, until it asks for no new one. A book with no question makes no store.
 
-# The store
-# ---------
-
-# a def of the kernel. It has no body yet while it goes out
+# a def of the kernel. It has no body yet while it goes out. o: it never unfolds
 type Dfn is Data:
-  Dfn{k: U32, A: Kr.Ker, v: Maybe<&2, Kr.Ker>, o: Bool}
+  Dfn{A: Kr.Ker, v: Maybe<&2, Kr.Ker>, o: Bool}
 
-# the store, its names, the number that each of our names has there, and the name of each number
+# what a name of the kernel stands for in the source
+type Own is Data:
+  # the def k, or its group if g, at specialized arguments (S.Item)
+  Own.item{k: U32, g: Bool, cols: T.Term}
+  Own.term{t: T.Term}
+
+# the store; the number that each name has there, the name of each number, and the next number
 type Bld is Type:
-  Bld{s: S.St, ns: R.Names, nk: T.Tab<U32>, kn: T.Tab<U32>}
+  Bld{s: S.St, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32}
 
-# rows: the store has place for 2^rows terms; g: the last stamp of a question
+# fed: the names whose defs are in the store. It has room for 2^rows terms and 2^(rows - 2) names; g: the last stamp
+# of a question
+type Open is Type:
+  Open.no{}
+  Open.on{b: Bld, fed: T.Tab<Bool>, rows: U32, g: U32}
+
+# ds: the defs that are out, or going out; os: what their names stand for; ins: the arguments of the instances of each
+# template, the last one first
 type Ses is Type:
-  Ses.no{}
-  Ses.on{b: Bld, rows: U32, g: U32}
+  Ses{ds: T.Tab<Dfn>, os: T.Tab<Own>, ins: T.Tab<List<&2, T.Term>>, b: Open}
 
-def Ses.HEADS() -> Nat:
-  17n
+def Ses.first() -> Ses:
+  Ses{T.Tip{}, T.Tip{}, T.Tip{}, Open.no{}}
 
-def Names.log(n: U32) -> Nat:
-  Nat.max(12n, Nat.add(U32.log2(n), 2n))
+# the store has nothing of the def k any more: it goes in again when a question reads it
+def Open.forget(b: Open, k: U32) -> Open:
+  match b:
+    case Open.no{}:
+      Open.no{}
+    case Open.on{b, fed, rows, g}:
+      Open.on{b, T.Tab.put(Bool, fed, k, False{}), rows, g}
 
-def Reader.bld(r: S.St & U32, ns: R.Names) -> Bld:
+def Ses.def(+k: U32, d: Dfn, v: Ses) -> Ses:
+  match v:
+    case Ses{ds, os, ins, b}:
+      Ses{T.Tab.put(Dfn, ds, k, d), os, ins, Open.forget(b, k)}
+
+def Ses.own(k: U32, o: Own, v: Ses) -> Ses:
+  match v:
+    case Ses{ds, os, ins, b}:
+      Ses{ds, T.Tab.put(Own, os, k, o), ins, b}
+
+def Insts.get(ins: T.Tab<List<&2, T.Term>>, k: U32) -> List<&2, T.Term>:
+  Maybe.default(&2, List<&2, T.Term>, T.Tab.get(List<&2, T.Term>, ins, k), Nil{})
+
+def Ses.inst(+k: U32, xs: T.Term, v: Ses) -> Ses:
+  match v:
+    case Ses{ds, os, +ins, b}:
+      Ses{ds, os, T.Tab.put(List<&2, T.Term>, ins, k, Con{xs, Insts.get(ins, k)}), b}
+
+def Ses.insts(k: U32, v: Ses) -> Ses & List<&2, T.Term>:
+  match v:
+    case Ses{ds, os, +ins, b}:
+      (Ses{ds, os, ins, b}, Insts.get(ins, k))
+
+def Ses.owned(+k: U32, v: Ses) -> Ses & Maybe<&2, Own>:
+  match v:
+    case Ses{ds, +os, ins, b}:
+      (Ses{ds, os, ins, b}, T.Tab.get(Own, os, k))
+
+# Names
+# -----
+
+def Bld.of(r: S.St & U32) -> Bld:
   (s, _) = r
-  Bld{s, ns, T.Tip{}, T.Tip{}}
-
-# a store for a source with n names
-def Bld.new(rows: U32, n: U32) -> Bld:
-  +k = Names.log(n)
-  Reader.bld(So.St.first(So.St.new(U32.to_nat(rows), Ses.HEADS, k, 100)), Kn.Names.add(Kn.Known.names(), So.Names.new(Nat.add(k, 3n), k)))
+  Bld{s, T.Tip{}, T.Tip{}, 1}
 
 def Bld.then(r: Bld & U32, f: U32 -> Bld -> Bld & U32) -> Bld & U32:
   (b, x) = r
   f(x)(b)
 
-def Bld.made(r: S.St & U32, ns: R.Names, nk: T.Tab<U32>, kn: T.Tab<U32>) -> Bld & U32:
+def Bld.b(r: Bld & U32) -> Bld:
+  (b, _) = r
+  b
+
+def Bld.made(r: S.St & U32, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32) -> Bld & U32:
   (s, x) = r
-  (Bld{s, ns, nk, kn}, x)
+  (Bld{s, nk, kn, next}, x)
 
 def Bld.mk(b: Bld, f: S.St -> S.St & U32) -> Bld & U32:
   match b:
-    case Bld{s, ns, nk, kn}:
-      Bld.made(f(s), ns, nk, kn)
+    case Bld{s, nk, kn, next}:
+      Bld.made(f(s), nk, kn, next)
 
-# Names
-# -----
-
-def Name.next(b: Word(8n), r: R.Named) -> R.Named:
-  match r:
-    case R.Named{ns, k}:
-      R.Name.byte(ns, Sd.Byte.to_u32(b), k)
-
-def Name.of(bs: X.Bytes, ns: R.Names) -> R.Named:
-  match bs:
-    case Nil{}:
-      R.Named{ns, 0}
-    case Con{b, r}:
-      Name.next(b, Name.of(r, ns))
-
-def Name.dense(r: R.Named) -> R.Named:
-  match r:
-    case R.Named{ns, k}:
-      R.Name.dense(ns, k)
-
-def Bld.named(r: R.Named, s: S.St, nk: T.Tab<U32>, kn: T.Tab<U32>, +k: U32) -> Bld & U32:
-  match r:
-    case R.Named{ns, +i}:
-      (Bld{s, ns, T.Tab.put(U32, nk, k, i), T.Tab.put(U32, kn, i, k)}, i)
-
-def Bld.known(m: Maybe<&2, U32>, s: S.St, ns: R.Names, nk: T.Tab<U32>, kn: T.Tab<U32>, +k: U32, xs: X.Names) -> Bld & U32:
+def Bld.known(m: Maybe<&2, U32>, s: S.St, nk: T.Tab<U32>, kn: T.Tab<U32>, +next: U32, +k: U32) -> Bld & U32:
   match m:
     case Some{i}:
-      (Bld{s, ns, nk, kn}, i)
+      (Bld{s, nk, kn, next}, i)
     case None{}:
-      Bld.named(Name.dense(Name.of(X.Names.text(xs, k), ns)), s, nk, kn, k)
+      (Bld{s, T.Tab.put(U32, nk, k, next), T.Tab.put(U32, kn, next, k), U32.inc(next)}, next)
 
 # the number of the name k in the store
-def Bld.name(b: Bld, +k: U32, xs: X.Names) -> Bld & U32:
+def Bld.name(b: Bld, +k: U32) -> Bld & U32:
   match b:
-    case Bld{s, ns, +nk, kn}:
-      Bld.known(T.Tab.get(U32, nk, k), s, ns, nk, kn, k, xs)
+    case Bld{s, +nk, kn, next}:
+      Bld.known(T.Tab.get(U32, nk, k), s, nk, kn, next, k)
+
+def Bld.names(ks: List<&2, U32>, b: Bld) -> Bld:
+  match ks:
+    case Nil{}:
+      b
+    case Con{k, r}:
+      Bld.names(r, Bld.b(Bld.name(b, k)))
+
+# the solver has a rule for each of these names, and gives them the numbers 1 to 6 (src/Solver/Core/known.bend)
+def Bld.new(rows: U32) -> Bld:
+  +n = U32.to_nat(rows)
+  Bld.names([X.K.q0, X.K.q1, X.K.q2, X.K.unit, X.K.Succ, X.K.Zero], Bld.of(So.St.first(So.St.new(n, n, Nat.sub(n, 2n), 100))))
 
 # Terms
 # -----
@@ -119,174 +151,76 @@ def Level.ref(at: Maybe<&2, U32>, l: U32, d: U32) -> U32:
     case None{}:
       S.Ref.free(l)
 
-def Labels.put(ks: List<&2, U32>, +xs: X.Names, b: Bld) -> Bld & U32:
+def Labels.put(ks: List<&2, U32>, b: Bld) -> Bld & U32:
   match ks:
     case Nil{}:
       (b, 0)
     case Con{k, r}:
-      Bld.then(Labels.put(r, xs, b), t => b => Bld.then(Bld.name(b, k, xs), i => b => Bld.mk(b, s => S.Mk(s, 24, 0, i, t, 0, 0))))
+      Bld.then(Labels.put(r, b), t => b => Bld.then(Bld.name(b, k), i => b => Bld.mk(b, s => S.Mk(s, 24, 0, i, t, 0, 0))))
 
 # e: how many binders are around the one of a level, d: how many are around t. A level that is not there is free
-def Ker.put(t: Kr.Ker, +e: T.Tab<U32>, +d: U32, +xs: X.Names, b: Bld) -> Bld & U32:
+def Ker.put(t: Kr.Ker, +e: T.Tab<U32>, +d: U32, b: Bld) -> Bld & U32:
   match t:
     case Kr.Ker.use{_, x}:
-      Ker.put(x, e, d, xs, b)
+      Ker.put(x, e, d, b)
     case Kr.Ker.var{+l}:
       (b, Level.ref(T.Tab.get(U32, e, l), l, d))
     case Kr.Ker.ref{k}:
-      Bld.then(Bld.name(b, k, xs), i => b => (b, S.Ref.ref(i)))
+      Bld.then(Bld.name(b, k), i => b => (b, S.Ref.ref(i)))
     case Kr.Ker.ann{x, A}:
-      Bld.then(Ker.put(x, e, d, xs, b), x => b => Bld.then(Ker.put(A, e, d, xs, b), A => b => Bld.mk(b, s => S.Mk.two(s, S.K.ANN(), 0, x, A, 0))))
+      Bld.then(Ker.put(x, e, d, b), x => b => Bld.then(Ker.put(A, e, d, b), A => b => Bld.mk(b, s => S.Mk.two(s, S.K.ANN(), 0, x, A, 0))))
     case Kr.Ker.let{q, l, v, f}:
-      Bld.then(Ker.put(v, e, d, xs, b), v => b => Bld.then(Ker.put(f, T.Tab.put(U32, e, l, d), U32.add(d, 1), xs, b), f => b => Bld.mk(b, s => S.Mk.two(s, 6, Quan.num(q), v, f, 1))))
+      Bld.then(Ker.put(v, e, d, b), v => b => Bld.then(Ker.put(f, T.Tab.put(U32, e, l, d), U32.add(d, 1), b), f => b => Bld.mk(b, s => S.Mk.two(s, 6, Quan.num(q), v, f, 1))))
     case Kr.Ker.typ{q}:
-      Bld.then(Ker.put(q, e, d, xs, b), q => b => Bld.mk(b, s => S.Mk.one(s, S.K.TYP(), 0, q, 0)))
+      Bld.then(Ker.put(q, e, d, b), q => b => Bld.mk(b, s => S.Mk.one(s, S.K.TYP(), 0, q, 0)))
     case Kr.Ker.min{x, y}:
-      Bld.then(Ker.put(x, e, d, xs, b), x => b => Bld.then(Ker.put(y, e, d, xs, b), y => b => Bld.mk(b, s => S.Mk.two(s, S.K.MIN(), 0, x, y, 0))))
+      Bld.then(Ker.put(x, e, d, b), x => b => Bld.then(Ker.put(y, e, d, b), y => b => Bld.mk(b, s => S.Mk.two(s, S.K.MIN(), 0, x, y, 0))))
     case Kr.Ker.all{q, l, A, B}:
-      Bld.then(Ker.put(A, e, d, xs, b), A => b => Bld.then(Ker.put(B, T.Tab.put(U32, e, l, d), U32.add(d, 1), xs, b), +B => b => Bld.mk(b, s => S.Mk.two(s, S.K.ALL(), R.Bound.mask(Quan.num(q), B), A, B, 1))))
+      Bld.then(Ker.put(A, e, d, b), A => b => Bld.then(Ker.put(B, T.Tab.put(U32, e, l, d), U32.add(d, 1), b), +B => b => Bld.mk(b, s => S.Mk.two(s, S.K.ALL(), R.Bound.mask(Quan.num(q), B), A, B, 1))))
     case Kr.Ker.sig{q, l, A, B}:
-      Bld.then(Ker.put(A, e, d, xs, b), A => b => Bld.then(Ker.put(B, T.Tab.put(U32, e, l, d), U32.add(d, 1), xs, b), +B => b => Bld.mk(b, s => S.Mk.two(s, S.K.SIG(), R.Bound.mask(Quan.num(q), B), A, B, 1))))
+      Bld.then(Ker.put(A, e, d, b), A => b => Bld.then(Ker.put(B, T.Tab.put(U32, e, l, d), U32.add(d, 1), b), +B => b => Bld.mk(b, s => S.Mk.two(s, S.K.SIG(), R.Bound.mask(Quan.num(q), B), A, B, 1))))
     case Kr.Ker.lam{q, l, f}:
-      Bld.then(Ker.put(f, T.Tab.put(U32, e, l, d), U32.add(d, 1), xs, b), f => b => Bld.mk(b, s => S.Mk.one(s, S.K.LAM(), Quan.num(q), f, 1)))
+      Bld.then(Ker.put(f, T.Tab.put(U32, e, l, d), U32.add(d, 1), b), f => b => Bld.mk(b, s => S.Mk.one(s, S.K.LAM(), Quan.num(q), f, 1)))
     case Kr.Ker.app{q, f, x}:
-      Bld.then(Ker.put(f, e, d, xs, b), f => b => Bld.then(Ker.put(x, e, d, xs, b), x => b => Bld.mk(b, s => S.Mk.app(s, Quan.num(q), f, x))))
+      Bld.then(Ker.put(f, e, d, b), f => b => Bld.then(Ker.put(x, e, d, b), x => b => Bld.mk(b, s => S.Mk.app(s, Quan.num(q), f, x))))
     case Kr.Ker.tup{q, x, y}:
-      Bld.then(Ker.put(x, e, d, xs, b), x => b => Bld.then(Ker.put(y, e, d, xs, b), y => b => Bld.mk(b, s => S.Mk.tup(s, Quan.num(q), x, y))))
+      Bld.then(Ker.put(x, e, d, b), x => b => Bld.then(Ker.put(y, e, d, b), y => b => Bld.mk(b, s => S.Mk.tup(s, Quan.num(q), x, y))))
     case Kr.Ker.prj{h}:
-      Bld.then(Ker.put(h, e, d, xs, b), h => b => Bld.mk(b, s => S.Mk.one(s, S.K.PRJ(), 0, h, 0)))
+      Bld.then(Ker.put(h, e, d, b), h => b => Bld.mk(b, s => S.Mk.one(s, S.K.PRJ(), 0, h, 0)))
     case Kr.Ker.enu{ks}:
-      Bld.then(Labels.put(ks, xs, b), t => b => (b, S.Labels.enum(t)))
+      Bld.then(Labels.put(ks, b), t => b => (b, S.Labels.enum(t)))
     case Kr.Ker.lab{k}:
-      Bld.then(Bld.name(b, k, xs), i => b => (b, S.Ref.lab(i)))
+      Bld.then(Bld.name(b, k), i => b => (b, S.Ref.lab(i)))
     case Kr.Ker.mat{k, h, m}:
-      Bld.then(Bld.name(b, k, xs), k => b => Bld.then(Ker.put(h, e, d, xs, b), h => b => Bld.then(Ker.put(m, e, d, xs, b), m => b => Bld.mk(b, s => S.Mk.mat(s, k, h, m)))))
+      Bld.then(Bld.name(b, k), k => b => Bld.then(Ker.put(h, e, d, b), h => b => Bld.then(Ker.put(m, e, d, b), m => b => Bld.mk(b, s => S.Mk.mat(s, k, h, m)))))
     case Kr.Ker.efq{}:
       (b, S.EFQ())
     case Kr.Ker.eql{x, y, A}:
-      Bld.then(Ker.put(x, e, d, xs, b), x => b => Bld.then(Ker.put(y, e, d, xs, b), y => b => Bld.then(Ker.put(A, e, d, xs, b), A => b => Bld.mk(b, s => S.Mk.three(s, S.K.EQL(), x, y, A, 0)))))
+      Bld.then(Ker.put(x, e, d, b), x => b => Bld.then(Ker.put(y, e, d, b), y => b => Bld.then(Ker.put(A, e, d, b), A => b => Bld.mk(b, s => S.Mk.three(s, S.K.EQL(), x, y, A, 0)))))
     case Kr.Ker.rfl{}:
       (b, S.RFL())
     case Kr.Ker.rwt{v, +l, P, f}:
-      Bld.then(Ker.put(v, e, d, xs, b), v => b => Bld.then(Ker.put(P, T.Tab.put(U32, T.Tab.put(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2), xs, b),
-        P => b => Bld.then(Ker.put(f, e, d, xs, b), f => b => Bld.mk(b, s => S.Mk.three(s, S.K.RWT(), v, P, f, 2)))))
+      Bld.then(Ker.put(v, e, d, b), v => b => Bld.then(Ker.put(P, T.Tab.put(U32, T.Tab.put(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2), b),
+        P => b => Bld.then(Ker.put(f, e, d, b), f => b => Bld.mk(b, s => S.Mk.three(s, S.K.RWT(), v, P, f, 2)))))
 
 # Defs
 # ----
 
-def Body.put(v: Maybe<&2, Kr.Ker>, xs: X.Names, b: Bld) -> Bld & U32:
+def Body.put(v: Maybe<&2, Kr.Ker>, b: Bld) -> Bld & U32:
   match v:
     case Some{v}:
-      Ker.put(v, T.Tip{}, 0, xs, b)
+      Ker.put(v, T.Tip{}, 0, b)
     case None{}:
       (b, S.EFQ())
 
-def St.def(s: S.St, k: U32, A: U32, v: U32, opaque_: Bool) -> S.St & U32:
-  (R.Def.store(s, k, S.Def{1, A, v, Bool.pick(U32, opaque_, 1, 0)}), 0)
+def St.def(s: S.St, k: U32, A: U32, v: U32, o: Bool) -> S.St & U32:
+  (R.Def.store(s, k, S.Def{1, A, v, Bool.pick(U32, o, 1, 0)}), 0)
 
-def Bld.b(r: Bld & U32) -> Bld:
-  (b, _) = r
-  b
-
-# the store with the def x. A def with no body never unfolds
-def Dfn.put(x: Dfn, +xs: X.Names, b: Bld) -> Bld:
-  match x:
-    case Dfn{k, A, +v, o}:
-      Bld.b(Bld.then(Bld.name(b, k, xs), k => b => Bld.then(Ker.put(A, T.Tip{}, 0, xs, b), A => b => Bld.then(Body.put(v, xs, b),
-        w => b => Bld.mk(b, s => St.def(s, k, A, w, Bool.or(o, Maybe.is_none(&2, Kr.Ker, v))))))))
-
-# Room
-# ----
-
-def U32.cap(rows: U32) -> U32:
-  U32.shln(1, U32.to_nat(rows))
-
-def Rows.copy.at(r: Array<S.Row> & S.Row, new: Array<S.Row>, i: U32) -> Array<S.Row> & Array<S.Row>:
-  (old, x) = r
-  (old, Array.set(S.Row, new, i, x))
-
-# the first n rows of the first array, in the second one too
-def Rows.copy(n: Nat, r: Array<S.Row> & Array<S.Row>) -> Array<S.Row>:
-  match n:
-    case 0n:
-      (_, new) = r
-      new
-    case 1n++p:
-      (old, new) = r
-      +i = U32.from_nat(p)
-      Rows.copy(p, Rows.copy.at(Array.get(S.Row, old, i), new, i))
-
-def Bld.grow(b: Bld, rows: U32) -> Bld:
-  match b:
-    case Bld{S.St{rs, heads, mask, weak, +n, g, new, left, w}, ns, nk, kn}:
-      Bld{S.St{Rows.copy(U32.to_nat(n), (rs, Array.new(S.Row, U32.to_nat(rows), S.Row{0, 0, 0, 0, 0}))), heads, mask, weak, n, g, new, left, w}, ns, nk, kn}
-
-# as many steps as there is room for terms
-def Bld.room(b: Bld, rows: U32) -> Bld:
-  match b:
-    case Bld{S.St{rs, heads, mask, weak, +n, g, new, _, w}, ns, nk, kn}:
-      Bld{S.St{rs, heads, mask, weak, n, g, new, U32.sub(U32.sub(U32.cap(rows), n), 1), w}, ns, nk, kn}
-
-def Bld.is_out(b: Bld) -> Bld & Bool:
-  match b:
-    case Bld{S.St{rs, heads, mask, weak, n, g, new, +left, w}, ns, nk, kn}:
-      (Bld{S.St{rs, heads, mask, weak, n, g, new, left, w}, ns, nk, kn}, U32.is_zero(left))
-
-def Ses.MOST() -> U32:
-  23
-
-# the store after a def went in: a larger one when it had no room
-type Fed is Type:
-  Fed{b: Bld, rows: U32, again: Bool}
-
-def Fed.if(r: Bld & Bool, +rows: U32) -> Fed:
-  (b, out) = r
-  +more = U32.add(rows, 2)
-  match out:
-    case True{}:
-      Fed{Bld.grow(b, more), more, U32.is_lt(rows, Ses.MOST)}
-    case False{}:
-      Fed{b, rows, False{}}
-
-def Dfn.feed(n: Nat, f: Fed, +x: Dfn, +xs: X.Names) -> Fed:
-  match n f:
-    case 1n+p Fed{b, +rows, True{}}:
-      Dfn.feed(p, Fed.if(Bld.is_out(Dfn.put(x, xs, Bld.room(b, rows))), rows), x, xs)
-    case _ f:
-      f
-
-def Fed.again(f: Fed) -> Fed:
-  match f:
-    case Fed{b, rows, _}:
-      Fed{b, rows, True{}}
-
-# the defs ds go in, the last one first
-def Dfns.feed(ds: List<&2, Dfn>, +xs: X.Names, f: Fed) -> Fed:
-  match ds:
-    case Nil{}:
-      f
-    case Con{d, r}:
-      Dfns.feed(r, xs, Dfn.feed(4n, Fed.again(f), d, xs))
-
-def Ses.open(v: Ses, n: U32) -> Fed & U32:
-  match v:
-    case Ses.no{}:
-      (Fed{Bld.new(18, n), 18, False{}}, 2)
-    case Ses.on{b, rows, g}:
-      (Fed{b, rows, False{}}, g)
-
-def Fed.ses(f: Fed, g: U32) -> Ses:
-  match f:
-    case Fed{b, rows, _}:
-      Ses.on{b, rows, g}
-
-def Ses.fed(r: Fed & U32, ds: List<&2, Dfn>, xs: X.Names) -> Ses:
-  (f, g) = r
-  Fed.ses(Dfns.feed(ds, xs, f), g)
-
-# the store with the defs ds, the first one first
-def Ses.feed(v: Ses, ds: List<&2, Dfn>, +xs: X.Names) -> Ses:
-  Ses.fed(Ses.open(v, X.Names.count(xs)), ds, xs)
+def Dfn.put(k: U32, d: Dfn, b: Bld) -> Bld:
+  match d:
+    case Dfn{A, +v, o}:
+      Bld.b(Bld.then(Bld.name(b, k), i => b => Bld.then(Ker.put(A, T.Tip{}, 0, b), A => b => Bld.then(Body.put(v, b),
+        w => b => Bld.mk(b, s => St.def(s, i, A, w, Bool.or(o, Maybe.is_none(&2, Kr.Ker, v))))))))
 
 # From a term of the store
 # ------------------------
@@ -295,32 +229,372 @@ def Ker.then(r: S.St & Kr.Ker, f: Kr.Ker -> S.St -> S.St & Kr.Ker) -> S.St & Kr.
   (s, o) = r
   f(o)(s)
 
-def Quan.of(q: U32) -> T.Quan:
-  +q = q
+def Quan.at(m: U32) -> T.Quan:
+  +q = S.Quan.of(m)
   Bool.pick(T.Quan, U32.is_zero(q), T.Q0{}, Bool.pick(T.Quan, U32.is_eq(q, 1), T.Q1{}, T.Q2{}))
 
 def Name.get(kn: T.Tab<U32>, k: U32) -> U32:
   Maybe.default(&2, U32, T.Tab.get(U32, kn, k), X.K.none)
 
-type Labs is Type:
-  Labs{s: S.St, ks: List<&2, U32>}
+def Level.get(vs: List<&2, U32>, i: Nat) -> U32:
+  match vs i:
+    case Con{l, _} 0n:
+      l
+    case Con{_, r} 1n+i:
+      Level.get(r, i)
+    case Nil{} _:
+      0
 
-def Labs.add(k: U32, l: Labs) -> Labs:
-  match l:
-    case Labs{s, ks}:
-      Labs{s, Con{k, ks}}
+def Suc.out(n: Nat, o: Kr.Ker) -> Kr.Ker:
+  match n:
+    case 0n:
+      o
+    case 1n+n:
+      Suc.out(n, Kr.Ker.tuple([Kr.Ker.Arg.of{T.Q1{}, Kr.Ker.lab{X.K.Succ}}, Kr.Ker.Arg.of{T.Q1{}, o}]))
 
-# way: 0 no label is left
-def Labs.go(n: Nat, w: S.View, +kn: T.Tab<U32>) -> Labs:
+# the enum of the labels ks and those from v on, unless this is the end
+def Labels.out(n: Nat, end: Bool, v: S.View, ks: List<&2, U32>, +kn: T.Tab<U32>) -> S.St & Kr.Ker:
+  match n end v:
+    case 1n+p False{} S.View{s, _, j, +t, _}:
+      Labels.out(p, U32.is_zero(S.Ref.at(t)), S.Row.view(s, t), Con{Name.get(kn, j), ks}, kn)
+    case _ _ S.View{s, _, _, _, _}:
+      (s, Kr.Ker.enu{List.reverse(&2, U32, ks)})
+
+# a term of the store: a small one, or one that has parts
+type Look is Type:
+  Look.leaf{s: S.St, o: Kr.Ker}
+  Look.row{k: Nat, v: S.View}
+
+def Look.if(over: Bool, k: Nat, s: S.St, +t: U32, vs: List<&2, U32>, kn: T.Tab<U32>) -> Look:
+  match over k:
+    case True{} _:
+      Look.leaf{s, Kr.Ker.efq{}}
+    case False{} 3n:
+      Look.leaf{s, Kr.Ker.ref{Name.get(kn, S.Ref.at(t))}}
+    case False{} 12n:
+      Look.leaf{s, Kr.Ker.efq{}}
+    case False{} 15n:
+      Look.leaf{s, Kr.Ker.lab{Name.get(kn, S.Ref.at(t))}}
+    case False{} 16n:
+      Look.leaf{s, Kr.Ker.var{S.Ref.at(t)}}
+    case False{} 22n:
+      Look.leaf{s, Kr.Ker.rfl{}}
+    case False{} 23n:
+      Look.leaf{s, Kr.Ker.var{Level.get(vs, U32.to_nat(S.Ref.at(t)))}}
+    case False{} k:
+      Look.row{k, S.Row.view(s, t)}
+
+# a step bounds the size too: a term of the store shares its parts
+def Look.tick(r: S.St & Bool, +t: U32, vs: List<&2, U32>, kn: T.Tab<U32>) -> Look:
+  (s, over) = r
+  Look.if(over, U32.to_nat(S.Ref.kind(t)), s, t, vs, kn)
+
+def Look.of(s: S.St, t: U32, vs: List<&2, U32>, kn: T.Tab<U32>) -> Look:
+  Look.tick(S.St.tick(s), t, vs, kn)
+
+# a term of the store, as one of the emission. vs: the levels of the binders around it, the innermost first; l: the
+# level of the next one
+def Ker.out(n: Nat, w: Look, +vs: List<&2, U32>, +l: U32, +kn: T.Tab<U32>) -> S.St & Kr.Ker:
   match n w:
-    case 0n S.View{s, _, _, _, _}:
-      Labs{s, Nil{}}
-    case 1n+p S.View{s, _, k, +t, _}:
-      Labs.add(Name.get(kn, k), Labs.if(p, U32.is_zero(t), s, t, kn))
+    case _ Look.leaf{s, o}:
+      (s, o)
+    case 0n Look.row{_, S.View{s, _, _, _, _}}:
+      (S.St.halt(s), Kr.Ker.efq{})
+    case 1n++p Look.row{1n, S.View{s, m, a, +b, _}}:
+      Ker.then(Ker.out(p, Look.of(s, a, vs, kn), vs, l, kn), f => s => Ker.then(Ker.out(p, Look.of(s, b, vs, kn), vs, l, kn), x => s => (s, Kr.Ker.app{Quan.at(m), f, x})))
+    case 1n++p Look.row{2n, S.View{s, m, a, +b, _}}:
+      Ker.then(Ker.out(p, Look.of(s, a, vs, kn), vs, l, kn), f => s => Ker.then(Ker.out(p, Look.of(s, b, vs, kn), vs, l, kn), x => s => (s, Kr.Ker.app{Quan.at(m), f, x})))
+    case 1n+_ Look.row{4n, S.View{s, _, a, _, _}}:
+      (s, Kr.Ker.var{a})
+    case 1n++p Look.row{5n, S.View{s, _, a, +b, _}}:
+      Ker.then(Ker.out(p, Look.of(s, a, vs, kn), vs, l, kn), x => s => Ker.then(Ker.out(p, Look.of(s, b, vs, kn), vs, l, kn), A => s => (s, Kr.Ker.ann{x, A})))
+    case 1n++p Look.row{8n, S.View{s, _, a, +b, _}}:
+      Ker.then(Ker.out(p, Look.of(s, a, vs, kn), vs, l, kn), x => s => Ker.then(Ker.out(p, Look.of(s, b, vs, kn), vs, l, kn), y => s => (s, Kr.Ker.min{x, y})))
+    case 1n++p Look.row{9n, S.View{s, m, a, _, _}}:
+      +ws = {Con{l, vs} : List<&2, U32>}
+      Ker.then(Ker.out(p, Look.of(s, a, ws, kn), ws, U32.add(l, 1), kn), f => s => (s, Kr.Ker.lam{Quan.at(m), l, f}))
+    case 1n++p Look.row{13n, S.View{s, m, a, +b, _}}:
+      Ker.then(Ker.out(p, Look.of(s, a, vs, kn), vs, l, kn), x => s => Ker.then(Ker.out(p, Look.of(s, b, vs, kn), vs, l, kn), y => s => (s, Kr.Ker.tup{Quan.at(m), x, y})))
+    case 1n++p Look.row{14n, S.View{s, _, n, b, _}}:
+      Ker.then(Ker.out(p, Look.of(s, b, vs, kn), vs, l, kn), x => s => (s, Suc.out(U32.to_nat(n), x)))
+    case 1n++p Look.row{17n, S.View{s, m, a, +b, _}}:
+      +ws = {Con{l, vs} : List<&2, U32>}
+      Ker.then(Ker.out(p, Look.of(s, a, vs, kn), vs, l, kn), A => s => Ker.then(Ker.out(p, Look.of(s, b, ws, kn), ws, U32.add(l, 1), kn), B => s => (s, Kr.Ker.all{Quan.at(m), l, A, B})))
+    case 1n++p Look.row{19n, S.View{s, _, a, _, _}}:
+      Ker.then(Ker.out(p, Look.of(s, a, vs, kn), vs, l, kn), q => s => (s, Kr.Ker.typ{q}))
+    case 1n+p Look.row{20n, S.View{s, m, a, b, c}}:
+      Labels.out(p, False{}, S.View{s, m, a, b, c}, Nil{}, kn)
+    case 1n++p Look.row{21n, S.View{s, _, a, +b, +c}}:
+      Ker.then(Ker.out(p, Look.of(s, a, vs, kn), vs, l, kn), x => s => Ker.then(Ker.out(p, Look.of(s, b, vs, kn), vs, l, kn),
+        y => s => Ker.then(Ker.out(p, Look.of(s, c, vs, kn), vs, l, kn), A => s => (s, Kr.Ker.eql{x, y, A}))))
+    # the source has no such type (types.bend)
+    case 1n+_ Look.row{_, S.View{s, _, _, _, _}}:
+      (s, Kr.Ker.efq{})
 
-def Labs.if(n: Nat, end: Bool, s: S.St, t: U32, kn: T.Tab<U32>) -> Labs:
-  match end:
+# Questions
+# ---------
+
+# the head of a call: a def, or a term of this type. fits: no call; whether v can be the body of an opaque def of the
+# type A
+type Hd is Data:
+  Hd.ref{k: U32}
+  Hd.type{A: Kr.Ker}
+  Hd.fits{v: Kr.Ker, A: Kr.Ker}
+
+# the type t with the values e: 0 when there is none
+type Asked is Type:
+  Asked{b: Bld, t: U32, e: List<&2, U32>}
+
+def Asked.of(g: Ch.Got, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32) -> Asked:
+  match g:
+    case Ch.Got{s, t, e}:
+      Asked{Bld{s, nk, kn, next}, t, e}
+
+def Def.asked(r: Bld & U32) -> Asked:
+  (Bld{s, nk, kn, next}, i) = r
+  Asked.of(Ch.Job.run(1n, Ch.Infer.def(E.Def.type(s, i))), nk, kn, next)
+
+def Type.asked(r: Bld & U32) -> Asked:
+  (b, A) = r
+  Asked{b, A, Nil{}}
+
+# all the solver says of a def (So.Def.check), but no def is after this one: each one in the store has the place 1
+def Mark.asked(m: So.Mark, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32) -> Asked:
+  match m:
+    case So.Mark{s, _, b}:
+      Asked{Bld{s, nk, kn, next}, Bool.pick(U32, U32.is_eq(b, 49), S.T1(), 0), Nil{}}
+
+def Fits.asked(r: Bld & U32, v: U32, rows: Nat) -> Asked:
+  (Bld{s, nk, kn, next}, A) = r
+  Mark.asked(So.Def.mark(True{}, s, Array.new(U32, So.Places.near(rows, 18n), 0), 2, A, v), nk, kn, next)
+
+def Fits.type(r: Bld & U32, A: Kr.Ker, rows: Nat) -> Asked:
+  (b, v) = r
+  Fits.asked(Ker.put(A, T.Tip{}, 0, b), v, rows)
+
+def Hd.asked(h: Hd, b: Bld, rows: U32) -> Asked:
+  match h:
+    case Hd.ref{k}:
+      Def.asked(Bld.name(b, k))
+    case Hd.type{A}:
+      Type.asked(Ker.put(A, T.Tip{}, 0, b))
+    case Hd.fits{v, A}:
+      Fits.type(Ker.put(v, T.Tip{}, 0, b), A, U32.to_nat(rows))
+
+def Arg.named(r: Bld & U32, d: U32, p: U32, +e: List<&2, U32>) -> Asked:
+  (Bld{s, nk, kn, next}, x) = r
+  Asked.of(Ch.Arg.type(Ch.Arg.value((s, x), d, e), p, e), nk, kn, next)
+
+# the type of a call on x, after the rule for its function. The type needs the argument only when it names it
+def Arg.asked(j: Ch.Job, x: Kr.Ker, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32) -> Asked:
+  match j:
+    case Ch.Job.arg{s, _, _, True{}, d, p, e}:
+      Arg.named(Ker.put(x, T.Tip{}, 0, Bld{s, nk, kn, next}), d, p, e)
+    case Ch.Job.arg{s, _, _, False{}, _, p, e}:
+      Asked{Bld{s, nk, kn, next}, p, Con{S.RFL(), e}}
+    case j:
+      Asked.of(Ch.Job.run(1n, j), nk, kn, next)
+
+def Args.asked(xs: List<&2, Kr.Ker.Arg>, a: Asked) -> Asked:
+  match xs a:
+    case Nil{} a:
+      a
+    case Con{_, _} Asked{b, 0, e}:
+      Asked{b, 0, e}
+    case Con{Kr.Ker.Arg.of{q, x}, r} Asked{Bld{s, nk, kn, next}, t, e}:
+      Args.asked(r, Arg.asked(Ch.Call.next(Ch.Got{s, t, e}, Ch.Cx{0, Nil{}, Nil{}}, Quan.num(q), 0), x, nk, kn, next))
+
+type Told is Type:
+  Told{b: Bld, o: Maybe<&2, Kr.Ker>}
+
+def Told.ker(r: S.St & Kr.Ker, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32) -> Told:
+  (s, o) = r
+  Told{Bld{s, nk, kn, next}, Some{o}}
+
+def Told.inst(r: S.St & U32, l: U32, nk: T.Tab<U32>, +kn: T.Tab<U32>, next: U32) -> Told:
+  (s, t) = r
+  Told.ker(Ker.out(1000000n, Look.of(s, t, Nil{}, kn), Nil{}, l, kn), nk, kn, next)
+
+# l: a level above those of the call
+def Told.of(a: Asked, l: U32) -> Told:
+  match a:
+    case Asked{b, 0, _}:
+      Told{b, None{}}
+    case Asked{Bld{s, nk, kn, next}, t, e}:
+      Told.inst(E.Inst.of(s, t, e), l, nk, kn, next)
+
+# The store between questions
+# ---------------------------
+#
+# Between two questions the store takes defs, as the solver's store does while it reads a book. Then the finder of the
+# book is the one that St has. For a question they change places, and after it all that the question made is gone.
+
+def Rows.cap(rows: U32) -> U32:
+  U32.shln(1, U32.to_nat(rows))
+
+# as many steps as there is room for terms
+def St.room(s: S.St, rows: U32) -> S.St:
+  match s:
+    case S.St{rs, heads, mask, weak, +n, g, new, _, w}:
+      S.St{rs, heads, mask, weak, n, g, new, U32.sub(U32.sub(Rows.cap(rows), n), 1), w}
+
+def St.stamp(s: S.St, g: U32) -> S.St & U32:
+  match s:
+    case S.St{rs, heads, mask, weak, n, _, new, +left, w}:
+      (S.St{rs, heads, mask, weak, n, g, new, left, w}, left)
+
+# open: opaque defs unfold
+def St.begin(r: S.St & U32, open: Bool) -> S.St:
+  (s, left) = r
+  So.St.begin(s, open, left)
+
+def Hd.is_fits(h: Hd) -> Bool:
+  match h:
+    case Hd.fits{_, _}:
+      True{}
+    case _:
+      False{}
+
+def Bld.begin(b: Bld, rows: U32, g: U32, open: Bool) -> Bld:
+  match b:
+    case Bld{s, nk, kn, next}:
+      Bld{St.begin(St.stamp(St.room(So.St.freeze(s), rows), g), open), nk, kn, next}
+
+type Log is Type:
+  Log{log: Array<U32>, ks: List<&2, U32>}
+
+def Log.add(r: Array<U32> & U32, ks: List<&2, U32>, +kn: T.Tab<U32>) -> Log:
+  (log, k) = r
+  Log{log, Con{Name.get(kn, U32.shr(k)), ks}}
+
+# the names of the first n defs of the log
+def Log.go(n: Nat, r: Log, +kn: T.Tab<U32>) -> Log:
+  match n r:
+    case 0n r:
+      r
+    case 1n++p Log{log, ks}:
+      Log.go(p, Log.add(Array.get(U32, log, U32.from_nat(p)), ks, kn), kn)
+
+# the store after a question. out: it had no more steps, or no more names; g: its stamp; ks: the defs that it read
+type Past is Type:
+  Past{b: Bld, out: Bool, g: U32, ks: List<&2, U32>}
+
+def Past.log(r: Log, rs: Array<S.Row>, heads: Array<S.Head>, +bm: U32, weak: Array<S.Weak>, +mark: U32, g: U32, out: Bool,
+  book: Array<S.Head>, defs: Array<S.Def>, same: Array<S.Same>, seen: Array<U32>, turn: U32, nk: T.Tab<U32>, kn: T.Tab<U32>, next: U32) -> Past:
+  match r:
+    case Log{log, ks}:
+      Past{Bld{S.St{rs, book, bm, weak, mark, 1, 0, 0, S.World{heads, bm, defs, same, seen, log, 0, turn, mark, False{}}}, nk, kn, next}, out, g, ks}
+
+def Past.of(b: Bld, rows: U32) -> Past:
+  match b:
+    case Bld{S.St{rs, heads, _, weak, _, g, _, left, S.World{book, bm, defs, same, seen, log, logged, turn, mark, _}}, nk, +kn, +next}:
+      Past.log(Log.go(U32.to_nat(logged), Log{log, Nil{}}, kn), rs, heads, bm, weak, mark, g, Bool.or(U32.is_zero(left), U32.is_ge(next, Rows.cap(U32.sub(rows, 2)))),
+        book, defs, same, seen, turn, nk, kn, next)
+
+# the store after defs went in. more: there were new ones
+type Fed is Type:
+  Fed{b: Bld, fed: T.Tab<Bool>, more: Bool}
+
+def Fed.put(m: Maybe<&2, Dfn>, +k: U32, f: Fed) -> Fed:
+  match m f:
+    case Some{d} Fed{b, fed, _}:
+      Fed{Dfn.put(k, d, b), T.Tab.put(Bool, fed, k, True{}), True{}}
+    case None{} f:
+      f
+
+def Fed.if(old: Bool, +k: U32, ds: T.Tab<Dfn>, f: Fed) -> Fed:
+  match old:
     case True{}:
-      Labs{s, Nil{}}
+      f
     case False{}:
-      Labs.go(n, S.Row.view(s, t), kn)
+      Fed.put(T.Tab.get(Dfn, ds, k), k, f)
+
+def Fed.go(ks: List<&2, U32>, +ds: T.Tab<Dfn>, f: Fed) -> Fed:
+  match ks f:
+    case Nil{} f:
+      f
+    case Con{+k, r} Fed{b, +fed, more}:
+      Fed.go(r, ds, Fed.if(Maybe.default(&2, Bool, T.Tab.get(Bool, fed, k), False{}), k, ds, Fed{b, fed, more}))
+
+def Bld.room(b: Bld, rows: U32) -> Bld:
+  match b:
+    case Bld{s, nk, kn, next}:
+      Bld{St.room(s, rows), nk, kn, next}
+
+def Bld.is_out(b: Bld, rows: U32) -> Bld & Bool:
+  match b:
+    case Bld{S.St{rs, heads, mask, weak, n, g, new, +left, w}, nk, kn, +next}:
+      (Bld{S.St{rs, heads, mask, weak, n, g, new, left, w}, nk, kn, next}, Bool.or(U32.is_zero(left), U32.is_ge(next, Rows.cap(U32.sub(rows, 2)))))
+
+# what a try of a question leaves. again: it goes again, with more defs or with a larger store
+type Try is Type:
+  Try{b: Open, o: Maybe<&2, Kr.Ker>, again: Bool}
+
+def Rows.MOST() -> U32:
+  25
+
+# a store with more room, and no def yet
+def Try.grow(+rows: U32) -> Try:
+  +more = U32.add(rows, 2)
+  Try{Open.on{Bld.new(more), T.Tip{}, more, 2}, None{}, True{}}
+
+def Try.fed.if(grow: Bool, b: Bld, fed: T.Tab<Bool>, more: Bool, rows: U32, g: U32) -> Try:
+  match grow:
+    case True{}:
+      Try.grow(rows)
+    case False{}:
+      Try{Open.on{b, fed, rows, g}, None{}, more}
+
+def Try.fed.at(r: Bld & Bool, fed: T.Tab<Bool>, more: Bool, +rows: U32, g: U32) -> Try:
+  (b, out) = r
+  Try.fed.if(Bool.and(out, U32.is_lt(rows, Rows.MOST)), b, fed, more, rows, g)
+
+def Try.fed(f: Fed, +rows: U32, g: U32) -> Try:
+  match f:
+    case Fed{b, fed, more}:
+      Try.fed.at(Bld.is_out(b, rows), fed, more, rows, g)
+
+def Try.end(out: Bool, may: Bool, o: Maybe<&2, Kr.Ker>, b: Bld, ks: List<&2, U32>, ds: T.Tab<Dfn>, fed: T.Tab<Bool>, +rows: U32, g: U32) -> Try:
+  match out may o:
+    case True{} True{} _:
+      Try.grow(rows)
+    case True{} False{} _:
+      Try{Open.on{b, fed, rows, g}, None{}, False{}}
+    case False{} _ Some{o}:
+      Try{Open.on{b, fed, rows, g}, Some{o}, False{}}
+    case False{} _ None{}:
+      Try.fed(Fed.go(ks, ds, Fed{Bld.room(b, rows), fed, False{}}), rows, g)
+
+def Try.past(p: Past, o: Maybe<&2, Kr.Ker>, ds: T.Tab<Dfn>, fed: T.Tab<Bool>, +rows: U32) -> Try:
+  match p:
+    case Past{b, out, g, ks}:
+      Try.end(out, U32.is_lt(rows, Rows.MOST), o, b, ks, ds, fed, rows, g)
+
+def Try.told(t: Told, ds: T.Tab<Dfn>, fed: T.Tab<Bool>, +rows: U32) -> Try:
+  match t:
+    case Told{b, o}:
+      Try.past(Past.of(b, rows), o, ds, fed, rows)
+
+def Open.try(b: Open, +h: Hd, xs: List<&2, Kr.Ker.Arg>, l: U32, ds: T.Tab<Dfn>) -> Try:
+  match b:
+    case Open.no{}:
+      Try{Open.on{Bld.new(13), T.Tip{}, 13, 2}, None{}, True{}}
+    case Open.on{b, fed, +rows, g}:
+      Try.told(Told.of(Args.asked(xs, Hd.asked(h, Bld.begin(b, rows, g, Hd.is_fits(h)), rows)), l), ds, fed, rows)
+
+def Try.go(n: Nat, t: Try, +h: Hd, +xs: List<&2, Kr.Ker.Arg>, +l: U32, +ds: T.Tab<Dfn>) -> Open & Maybe<&2, Kr.Ker>:
+  match n t:
+    case 1n+p Try{b, _, True{}}:
+      Try.go(p, Open.try(b, h, xs, l, ds), h, xs, l, ds)
+    case _ Try{b, o, _}:
+      (b, o)
+
+def Ses.asked(r: Open & Maybe<&2, Kr.Ker>, ds: T.Tab<Dfn>, os: T.Tab<Own>, ins: T.Tab<List<&2, T.Term>>) -> Ses & Maybe<&2, Kr.Ker>:
+  (b, o) = r
+  (Ses{ds, os, ins, b}, o)
+
+# the type of the call of h on xs, if the solver finds one. l: a level above those of the call
+def Ses.ask(h: Hd, xs: List<&2, Kr.Ker.Arg>, l: U32, v: Ses) -> Ses & Maybe<&2, Kr.Ker>:
+  match v:
+    case Ses{+ds, os, ins, b}:
+      Ses.asked(Try.go(1000000n, Try{b, None{}, True{}}, h, xs, l, ds), ds, os, ins)

@@ -7,6 +7,7 @@ import ../Eval/key.bend as K
 import ./state.bend as S
 import ./data.bend as C
 import ./kernel.bend as Kr
+import ./solve.bend as Q
 
 # Items
 # =====
@@ -42,10 +43,10 @@ def Name.tt(k: U32) -> S.C(U32):
   S.C.bind(X.Bytes, U32, S.C.text(k), t => S.C.name(Bytes.tt(t, True{})))
 
 def Em.get() -> S.C(S.Em):
-  +s => S.Got{s, S.St.em(s)}
+  S.C.read(S.Em, s => S.St.em(s))
 
 def Em.set(m: S.Em) -> S.C(Unit):
-  s => S.Got{S.St.with_em(s, m), Unit{}}
+  S.C.step(s => S.St.with_em(s, m))
 
 def Em.taken(m: S.Em, k: U32) -> Bool:
   match m:
@@ -84,11 +85,31 @@ def Em.push(m: S.Em, +ns: X.Names, n: U32, A: Kr.Ker, v: Kr.Ker, o: Bool) -> S.E
       S.Em{Kr.Def.bytes(n, A, v, o, ns, out), nm, seen, todo, taken, gs, st, grew, cs, fin}
 
 # the def n goes out. o: the kernel never unfolds it
-def Out.def(n: U32, A: Kr.Ker, v: Kr.Ker, o: Bool) -> S.C(Unit):
-  +s => S.Got{S.St.with_em(s, Em.push(S.St.em(s), S.St.names(s), n, A, v, o)), Unit{}}
+def Out.def(+n: U32, +A: Kr.Ker, +v: Kr.Ker, +o: Bool) -> S.C(Unit):
+  do S.C<Unit>:
+    S.C.ses(q => Q.Ses.def(n, Q.Dfn{A, Some{v}, o}, q))
+    S.C.step(+s => S.St.with_em(s, Em.push(S.St.em(s), S.St.names(s), n, A, v, o)))
+
+# the def n, of the type A, is going out
+def Out.going(n: U32, A: Kr.Ker) -> S.C(Unit):
+  S.C.ses(v => Q.Ses.def(n, Q.Dfn{A, None{}, True{}}, v))
 
 # Keys
 # ----
+
+def Col.raw(c: T.Term) -> T.Term:
+  match c:
+    case T.Ann{x, _}:
+      x
+    case x:
+      x
+
+def Col.norm(c: T.Term) -> T.Term:
+  match c:
+    case T.Ann{_, v}:
+      v
+    case v:
+      v
 
 def Cols.any(cols: T.Term) -> Bool:
   match cols:
@@ -104,7 +125,7 @@ def Cols.key(cols: T.Term, r: X.Bytes) -> X.Bytes:
     case T.Arg{T.Nul{}, xs}:
       Cols.key(xs, r)
     case T.Arg{x, xs}:
-      K.Term.key(x, Cols.key(xs, r))
+      K.Term.key(Col.norm(x), Cols.key(xs, r))
     case _:
       r
 
@@ -135,6 +156,8 @@ def Cols.tag(cols: T.Term) -> X.Bytes:
   match cols:
     case T.Arg{T.Nul{}, r}:
       Cols.tag(r)
+    case T.Arg{T.Ann{_, v}, r}:
+      Cols.tag(T.Arg{v, r})
     case T.Arg{T.Qan{T.Q0{}}, r}:
       X.Bytes.cat(X.Bytes.of("0"), Cols.tag(r))
     case T.Arg{T.Qan{T.Q1{}}, r}:
@@ -173,11 +196,13 @@ def Item.named(m: Maybe<&2, U32>, +i: S.Item) -> S.C(U32):
   match m i:
     case Some{n} _:
       S.C.pure(U32, n)
-    case None{} S.Item{key, k, +g, +cols}:
+    case None{} S.Item{key, +k, +g, +cols}:
       do S.C<U32>:
         +n : U32 <- Name.fresh_tt(k, Item.suffix(g, Cols.tag(cols)))
         m : S.Em <- Em.get
         Em.set(Em.name_as(m, key, n, Some{S.Item{key, k, g, cols}}))
+        S.C.ses(v => Q.Ses.own(n, Q.Own.item{k, g, cols}, v))
+        S.C.if(Unit, Bool.and(Bool.not(g), Cols.any(cols)), u => S.C.ses(v => Q.Ses.inst(k, cols, v)), u => S.C.pure(Unit, Unit{}))
         return n
 
 def Item.id(i: S.Item) -> U32:
@@ -191,6 +216,83 @@ def Item.name(+i: S.Item) -> S.C(U32):
     m : S.Em <- Em.get
     Item.named(Em.name(m, Item.id(i)), i)
 
+def Em.stack(m: S.Em) -> List<&2, S.Item>:
+  match m:
+    case S.Em{_, _, _, _, _, _, st, _, _, _}:
+      st
+
+def Items.k(st: List<&2, S.Item>) -> U32:
+  match st:
+    case Con{S.Item{_, k, _, _}, _}:
+      k
+    case Nil{}:
+      X.K.none
+
+# c, or the def that goes out is refused
+def Going.need(c: Bool, why: String) -> S.C(Unit):
+  S.C.bind(S.Em, Unit, Em.get, m => S.C.need(c, Items.k(Em.stack(m)), why))
+
+def Cols.raw(cols: T.Term) -> T.Term:
+  match cols:
+    case T.Arg{x, r}:
+      T.Arg{Col.raw(x), Cols.raw(r)}
+    case r:
+      r
+
+def Maybe.is_same(a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Bool:
+  match a b:
+    case Some{x} Some{y}:
+      U32.is_eq(x, y)
+    case _ _:
+      False{}
+
+def Items.at(is_: List<&2, S.Item>, +key: U32) -> Maybe<&2, T.Term>:
+  match is_:
+    case Nil{}:
+      None{}
+    case Con{S.Item{+j, _, _, +cols}, r}:
+      Bool.pick(Maybe<&2, T.Term>, U32.is_eq(j, key), Some{cols}, Items.at(r, key))
+
+# the key of the arguments cols of k as they are written
+def Raw.key(k: U32, cols: T.Term) -> S.C(U32):
+  S.C.name(K.tag(8, K.num(k, Cols.key(Cols.raw(cols), Nil{}))))
+
+# whether the item key is going out at other arguments than those of the key raw
+def Raw.other(m: Maybe<&2, T.Term>, k: U32, +raw: U32) -> S.C(Bool):
+  match m:
+    case Some{cols}:
+      S.C.bind(U32, Bool, Raw.key(k, cols), j => S.C.pure(Bool, U32.is_ne(j, raw)))
+    case None{}:
+      S.C.pure(Bool, False{})
+
+# The item of k at cols, which has two keys: one of the normal forms, and one of what is written. Arguments with
+# the normal forms of an item share it. When they are written in another way they also go out once by themselves,
+# for the solver to judge, and that item takes the calls in the other one, which are no recursion
+def Raw.item(+m: Maybe<&2, U32>, +k: U32, +cols: T.Term, +key: U32) -> S.C(S.Item):
+  do S.C<S.Item>:
+    +raw : U32 <- Raw.key(k, cols)
+    +i : S.Item = S.Item{key, k, False{}, cols}
+    +j : S.Item = S.Item{raw, k, False{}, cols}
+    e : S.Em <- Em.get
+    +e : S.Em = e
+    S.C.if(S.Item, Maybe.is_none(&2, U32, m), u => do S.C<S.Item>:
+      n : U32 <- Item.name(i)
+      e : S.Em <- Em.get
+      Em.set(Em.name_as(e, raw, n, None{}))
+      return i,
+      u => S.C.if(S.Item, Maybe.is_same(m, Em.name(e, raw)), u => S.C.pure(S.Item, i), u => do S.C<S.Item>:
+        n : U32 <- Item.name(j)
+        o : Bool <- Raw.other(Items.at(Em.stack(e), key), k, raw)
+        return Bool.pick(S.Item, o, j, i)))
+
+def Item.of(+g: Bool, +k: U32, +cols: T.Term) -> S.C(S.Item):
+  +any = Cols.any(cols)
+  do S.C<S.Item>:
+    Going.need(Bool.or(Bool.not(any), Nat.is_lt(List.length(&2, Word(8n), Cols.key(cols, Nil{})), 262144n)), "a ~ argument that stops growing")
+    +key : U32 <- Item.key(g, k, cols, any)
+    S.C.if(S.Item, Bool.and(any, Bool.not(g)), u => S.C.bind(S.Em, S.Item, Em.get, e => Raw.item(Em.name(e, key), k, cols, key)),
+      u => S.C.pure(S.Item, S.Item{key, k, g, cols}))
+
 # Going out
 # ---------
 
@@ -199,20 +301,30 @@ def Em.seen(m: S.Em, key: U32) -> Bool:
     case S.Em{_, _, seen, _, _, _, _, _, _, _}:
       Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, key))
 
-def Em.stack(m: S.Em) -> List<&2, S.Item>:
-  match m:
-    case S.Em{_, _, _, _, _, _, st, _, _, _}:
-      st
-
 def Em.enter(m: S.Em, +i: S.Item) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
       S.Em{out, nm, T.Tab.put(Bool, seen, Item.id(i), True{}), todo, taken, gs, Con{i, st}, grew, cs, fin}
 
-def Em.leave(m: S.Em) -> S.Em:
+# m, with the items that were going out in old
+def Em.leave(m: S.Em, old: S.Em) -> S.Em:
+  match m old:
+    case S.Em{out, nm, seen, todo, taken, gs, _, grew, cs, fin} S.Em{_, _, _, _, _, _, st, _, _, _}:
+      S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}
+
+# m, where what goes out next is a part of i
+def Em.inside(m: S.Em, i: S.Item) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
-      S.Em{out, nm, seen, todo, taken, gs, List.tail(&2, S.Item, st), grew, cs, fin}
+      S.Em{out, nm, seen, todo, taken, gs, Con{i, st}, grew, cs, fin}
+
+# m, where what goes out next is a part of no def if dead (Items.def)
+def Em.around(m: S.Em, dead: Bool) -> S.Em:
+  match dead:
+    case True{}:
+      Em.inside(m, S.Item{X.K.none, X.K.none, True{}, T.End{}})
+    case False{}:
+      m
 
 def Items.has(is_: List<&2, S.Item>, +key: U32) -> Bool:
   match is_:
@@ -232,6 +344,25 @@ def Items.around(st: List<&2, S.Item>, key: U32) -> Bool:
 # whether the item key is going out, and something else goes out in it
 def Em.is_around(m: S.Em, +key: U32) -> Bool:
   Items.around(Em.stack(m), key)
+
+# the def whose body the stack st checks: an instance of a template is a part of the def that calls it. None for a
+# group, and for an instance that is only named
+def Items.def(st: List<&2, S.Item>) -> Maybe<&2, U32>:
+  match st:
+    case Nil{}:
+      None{}
+    case Con{S.Item{_, _, True{}, _}, _}:
+      None{}
+    case Con{S.Item{_, k, False{}, cols}, r}:
+      Bool.pick(Maybe<&2, U32>, Cols.any(cols), Items.def(r), Some{k})
+
+# how many instances of templates go out in that def, one in the other
+def Items.nested(st: List<&2, S.Item>) -> Nat:
+  match st:
+    case Nil{}:
+      0n
+    case Con{S.Item{_, _, _, cols}, r}:
+      Bool.pick(Nat, Cols.any(cols), 1n+Items.nested(r), 0n)
 
 def Em.group(m: S.Em, k: U32) -> Maybe<&2, S.Group>:
   match m:
@@ -460,6 +591,30 @@ def Tld.place(t: Maybe<&2, T.Tld>) -> U32:
       at
     case None{}:
       0
+
+# whether the def t is ready for a call at the place now. A def of Base is, and so is a foreign one
+def Tld.ready(t: Maybe<&2, T.Tld>, now: Maybe<&2, U32>) -> Bool:
+  match t now:
+    case Some{T.Def{_, _, _, _, Some{_}, _, False{}, False{}, at, _}} Some{now}:
+      U32.is_le(at, now)
+    case Some{T.Def{_, _, _, _, None{}, _, False{}, False{}, _, _}} _:
+      False{}
+    case _ _:
+      True{}
+
+def Place.of(k: Maybe<&2, U32>) -> S.C(Maybe<&2, U32>):
+  match k:
+    case Some{k}:
+      S.C.bind(Maybe<&2, T.Tld>, Maybe<&2, U32>, S.C.tld(k), t => S.C.pure(Maybe<&2, U32>, Some{Tld.place(t)}))
+    case None{}:
+      S.C.pure(Maybe<&2, U32>, None{})
+
+# the def t has a body before the def that calls it
+def Going.ready(t: Maybe<&2, T.Tld>) -> S.C(Unit):
+  do S.C<Unit>:
+    m : S.Em <- Em.get
+    now : Maybe<&2, U32> <- Place.of(Items.def(Em.stack(m)))
+    Going.need(Tld.ready(t, now), "a def whose body comes before its use")
 
 # a def and its place in the book
 type Spot is Data:

@@ -1,5 +1,6 @@
 import Solver.Chain
 import Solver.Fill
+import Solver.Gate
 import Solver.Generated.Turns
 import Solver.Generated.Version
 import Solver.Generated.Whole

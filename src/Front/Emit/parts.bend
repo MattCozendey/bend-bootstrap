@@ -18,17 +18,19 @@ import ./items.bend as I
 # What impl.bend uses that emits nothing itself.
 
 # a chain of pairs that is being split: the fields that are left, and the variables that its match binds again
-# after them
+# after them. two: they are fields of a + value, so the source copies them
 type Chain is Data:
-  Chain{n: Nat, cv: List<&2, U32>}
+  Chain{n: Nat, cv: List<&2, U32>, two: Bool}
 
 # an argument: its quantity, its type, and its value when its parameter is specialized
 type Pass is Data:
   Pass{q: T.Quan, x: T.Term, A: T.Term, v: Maybe<&2, T.Term>}
 
-# a let of the kernel: j is its place among the lets of the source
 type Bound is Data:
+  # a let of the kernel: j is its place among the lets of the source
   Bound{q: T.Quan, l: U32, v: Kr.Ker, j: U32}
+  # a + let of the source that the kernel does not have (Ker.spent)
+  Bound.spent{v: Kr.Ker}
 
 type Res is Data:
   Res.ker{o: Kr.Ker}
@@ -37,6 +39,7 @@ type Res is Data:
   # a telescope that is open: its binders, its arguments and what is left of its type
   Res.tele{s: Sc.Scope, ps: List<&2, Kr.Ker.Bin>, xs: T.Term, A: T.Term}
   Res.lets{s: Sc.Scope, bs: List<&2, Bound>}
+  Res.type{A: Maybe<&2, T.Term>}
 
 def Res.o(r: Res) -> Kr.Ker:
   match r:
@@ -89,6 +92,13 @@ def Res.A(r: Res) -> T.Term:
     case _:
       T.End{}
 
+def Res.T(r: Res) -> Maybe<&2, T.Term>:
+  match r:
+    case Res.type{A}:
+      A
+    case _:
+      None{}
+
 def Res.bs(r: Res) -> List<&2, Bound>:
   match r:
     case Res.lets{_, bs}:
@@ -121,14 +131,15 @@ type Head is Data:
 
 # what is at a place of a tree
 type Node is Data:
-  Node.lam{i: U32, e: T.Term, f: T.Term}
+  # two: its variable is a + one
+  Node.lam{two: Bool, i: U32, e: T.Term, f: T.Term}
   Node.match{}
   Node.leaf{}
 
 def Node.of(t: T.Term) -> Node:
   match t:
-    case T.Lam{_, i, e, f}:
-      Node.lam{i, e, f}
+    case T.Lam{q, i, e, f}:
+      Node.lam{T.Quan.is_many(q), i, e, f}
     case T.Mat{_, _, _}:
       Node.match{}
     case T.Efq{}:
@@ -142,7 +153,7 @@ def Cols.first(cols: T.Term, fs: List<&2, Chain>) -> Maybe<&2, T.Term>:
     case T.Arg{T.Nul{}, _} Nil{}:
       None{}
     case T.Arg{v, _} Nil{}:
-      Some{v}
+      Some{I.Col.raw(v)}
     case _ _:
       None{}
 
@@ -156,6 +167,14 @@ def Cols.rest(cols: T.Term) -> T.Term:
 def Cols.head(cols: T.Term) -> Maybe<&2, T.Term>:
   Cols.first(cols, Nil{})
 
+# the normal form of the first column
+def Cols.norm(cols: T.Term) -> T.Term:
+  match cols:
+    case T.Arg{v, _}:
+      I.Col.norm(v)
+    case _:
+      T.Nul{}
+
 def Fun.opt(m: Maybe<&2, S.Fun>) -> Maybe<&2, T.Term>:
   Maybe.map(&2, S.Fun, T.Term, f => S.Fun.dom(f), m)
 
@@ -167,10 +186,20 @@ def Fun.result(m: Maybe<&2, S.Fun>, x: T.Term) -> Maybe<&2, T.Term>:
 
 def Chains.next(fs: List<&2, Chain>) -> List<&2, Chain>:
   match fs:
-    case Con{Chain{1n+n, cv}, r}:
-      Con{Chain{n, cv}, r}
+    case Con{Chain{1n+n, cv, two}, r}:
+      Con{Chain{n, cv, two}, r}
     case fs:
       fs
+
+# whether the source copies what comes next, which has the quantity q
+def Chains.two(fs: List<&2, Chain>, q: T.Quan) -> Bool:
+  match fs q:
+    case _ T.Q2{}:
+      True{}
+    case Con{Chain{_, _, two}, _} _:
+      two
+    case _ _:
+      False{}
 
 # o, after the split of a field when fs is a chain
 def Chains.wrap(fs: List<&2, Chain>, o: Kr.Ker) -> Kr.Ker:
@@ -307,10 +336,19 @@ def Copy.of(F: T.Term, x: T.Term, +f: S.Fun, +s: Sc.Scope) -> S.C(T.Term):
 def Level.has(+us: T.Tab<U32>, l: U32) -> Bool:
   Maybe.is_some(&2, U32, T.Tab.get(U32, us, l))
 
+def Ker.is_level(v: Kr.Ker, l: U32) -> Bool:
+  match v:
+    case Kr.Ker.var{i}:
+      U32.is_eq(i, l)
+    case Kr.Ker.use{_, x}:
+      Ker.is_level(x, l)
+    case _:
+      False{}
+
 def Known.is_data(m: Maybe<&2, Sc.Known>, +l: U32, s: Sc.Scope) -> S.C(Bool):
   match m:
-    case Some{Sc.Known{Kr.Ker.var{j}, Some{A}, _}}:
-      S.C.if(Bool, U32.is_eq(j, l), u => S.C.bind(U32, Bool, Sc.C.kind(A, s), k => S.C.pure(Bool, U32.is_eq(k, 2))), u => S.C.pure(Bool, False{}))
+    case Some{Sc.Known{o, Some{A}, _, _}}:
+      S.C.if(Bool, Ker.is_level(o, l), u => S.C.bind(U32, Bool, Sc.C.kind(A, s), k => S.C.pure(Bool, U32.is_eq(k, 2))), u => S.C.pure(Bool, False{}))
     case _:
       S.C.pure(Bool, False{})
 
@@ -385,14 +423,14 @@ def Levels.without(ls: List<&2, U32>, +ks: List<&2, U32>) -> List<&2, U32>:
 
 def Known.levels(m: Maybe<&2, Sc.Known>) -> List<&2, U32>:
   match m:
-    case Some{Sc.Known{o, _, _}}:
+    case Some{Sc.Known{o, _, _, _}}:
       Ker.levels(o)
     case None{}:
       Nil{}
 
 def Known.type(m: Maybe<&2, Sc.Known>) -> Maybe<&2, T.Term>:
   match m:
-    case Some{Sc.Known{_, A, _}}:
+    case Some{Sc.Known{_, A, _, _}}:
       A
     case None{}:
       None{}
@@ -407,6 +445,15 @@ def Var.type(x: T.Term, s: Sc.Scope) -> Maybe<&2, T.Term>:
 # the type that the term x has, when nobody needs to find it: the source wrote it, or x is a variable
 def Typed.has(+o: Sc.Typed, s: Sc.Scope) -> Maybe<&2, T.Term>:
   Sc.Maybe.first(Sc.Typed.written(o), Var.type(Sc.Typed.x(o), s))
+
+# whether o is a variable with a type that the source wrote: the kernel needs the variable itself, to see that a
+# call takes a smaller argument
+def Typed.is_alias(o: Sc.Typed) -> Bool:
+  match o:
+    case Sc.Typed{T.Var{_}, _, True{}}:
+      True{}
+    case _:
+      False{}
 
 # those of the first n variables of the source that one of the levels vs stands for
 def Ride.vars(n: Nat, +vs: List<&2, U32>, +s: Sc.Scope) -> List<&2, U32>:
@@ -487,6 +534,14 @@ def Ker.lams2(q: T.Quan, +l: U32, b: Kr.Ker) -> Kr.Ker:
   +r = Kr.Quan.copies(Kr.Quan.copies(q, us, l), us, U32.add(l, 1))
   Kr.Ker.lam{r, l, Kr.Ker.lam{r, U32.add(l, 1), g}}
 
+# o, free if two
+def Ker.free_if(two: Bool, o: Kr.Ker) -> Kr.Ker:
+  match two:
+    case True{}:
+      Kr.Ker.free(o)
+    case False{}:
+      o
+
 # Lets
 # ----
 
@@ -497,6 +552,17 @@ def Bounds.wrap(bs: List<&2, Bound>, f: Kr.Ker) -> Kr.Ker:
     case Con{Bound{q, +l, v, _}, r}:
       +g = Kr.Ker.used(Bounds.wrap(r, f))
       Kr.Ker.let{Kr.Quan.copies(q, Kr.Ker.uses(g), l), l, v, g}
+    case Con{Bound.spent{v}, r}:
+      Kr.Ker.spent(v, Bounds.wrap(r, f))
+
+# what a let of the quantity q leaves when the kernel does not have it
+def Bounds.spent(q: T.Quan, v: Kr.Ker) -> List<&2, Bound>:
+  match q:
+    case T.Q2{}:
+      [Bound.spent{v}]
+    case _:
+      Nil{}
+
 
 def Ker.is_call(v: Kr.Ker) -> Bool:
   match v:
@@ -515,15 +581,6 @@ def Ker.is_var(v: Kr.Ker) -> Bool:
       True{}
     case Kr.Ker.use{_, x}:
       Ker.is_var(x)
-    case _:
-      False{}
-
-def Ker.is_level(v: Kr.Ker, l: U32) -> Bool:
-  match v:
-    case Kr.Ker.var{i}:
-      U32.is_eq(i, l)
-    case Kr.Ker.use{_, x}:
-      Ker.is_level(x, l)
     case _:
       False{}
 
@@ -580,6 +637,8 @@ def Bounds.taken(bs: List<&2, Bound>, +f: Kr.Ker, +self: U32) -> List<&2, U32>:
       Nil{}
     case Con{Bound{_, l, v, j}, r}:
       List.append(&2, U32, Bool.pick(List<&2, U32>, Bool.and(Bool.not(Ker.is_call(v)), Self.arg(f, self, l)), [j], Nil{}), Bounds.taken(r, f, self))
+    case Con{_, r}:
+      Bounds.taken(r, f, self)
 
 # the environment e, where each of the lets bs is the next level
 def Lets.levels(bs: T.Term, +d: U32, e: T.Term) -> T.Term:
@@ -618,7 +677,7 @@ def Value.at(n: Nat, x: T.Term, s: Sc.Scope) -> S.C(Maybe<&2, T.Term>):
     case 0n:
       S.C.pure(Maybe<&2, T.Term>, None{})
     case 1n+_:
-      S.C.bind(Maybe<&2, T.Term>, Maybe<&2, T.Term>, Sc.C.closed(x, s), m => Value.of(m))
+      S.C.bind(Maybe<&2, T.Term>, Maybe<&2, T.Term>, Sc.C.col(x, s), m => Value.of(m))
 
 def Fun.need(m: Maybe<&2, S.Fun>) -> S.C(S.Fun):
   match m:
@@ -636,7 +695,7 @@ def Args.open(xs: T.Term, A: T.Term, n: Nat, +s: Sc.Scope) -> S.C(Passed):
         m : Maybe<&2, S.Fun> <- S.C.fun(A)
         +f : S.Fun <- Fun.need(m)
         +v : Maybe<&2, T.Term> <- Value.at(k, x, s)
-        +p : Passed <- Args.open(r, S.Fun.at(f, Maybe.default(&2, T.Term, v, x)), Nat.sub(k, 1n), s)
+        +p : Passed <- Args.open(r, S.Fun.at(f, Maybe.default(&2, T.Term, Maybe.map(&2, T.Term, T.Term, c => I.Col.norm(c), v), x)), Nat.sub(k, 1n), s)
         return Passed{Con{Pass{S.Fun.quan(f), x, S.Fun.dom(f), v}, Passed.ps(p)}, Passed.A(p)}
     case _:
       S.C.pure(Passed, Passed{Nil{}, A})
@@ -675,15 +734,13 @@ def Quans.same(n: Nat, X: T.Term, A: T.Term, +d: U32) -> S.C(Bool):
           S.C.if(Bool, T.Quan.is_eq(S.Fun.quan(f), S.Fun.quan(g)),
             u => Quans.same(n, S.Fun.at(f, T.Var{d}), S.Fun.at(g, T.Var{d}), U32.add(d, 1)), u => S.C.pure(Bool, False{})))
 
-# whether an argument goes out as it is, though its type is a function's. X: the type that it has, A: the one of
-# its place
-def Arg.whole(self: Bool, X: Maybe<&2, T.Term>, A: T.Term, d: U32) -> S.C(Bool):
-  match self X:
-    case False{} _:
-      S.C.pure(Bool, False{})
-    case True{} None{}:
+# whether X, the type that a term has if somebody knows it, has the quantities of A, the type of its place. When
+# it does not, the term goes out as it is, and the solver refuses it
+def Has.same(X: Maybe<&2, T.Term>, A: T.Term, d: U32) -> S.C(Bool):
+  match X:
+    case None{}:
       S.C.pure(Bool, True{})
-    case True{} Some{X}:
+    case Some{X}:
       Quans.same(H.Fuel, X, A, d)
 
 # Words
@@ -808,6 +865,13 @@ def Term.is_eql(t: T.Term) -> Bool:
     case _:
       False{}
 
+def Term.is_many(t: T.Term) -> Bool:
+  match t:
+    case T.Lam{q, _, _, _}:
+      T.Quan.is_many(q)
+    case _:
+      False{}
+
 # whether t takes its type from its place
 def Term.is_bare(t: T.Term) -> Bool:
   match t:
@@ -834,7 +898,7 @@ def Lam.at(t: T.Term, x: T.Term) -> T.Term:
     case t:
       T.Ap{t, x}
 
-# whether a λ that uses its variable twice must build it again: its type is neither Data nor an equation
+# whether a λ that copies its variable must build it again: its type is neither Data nor an equation
 def Lam.twice(m: Maybe<&2, S.Fun>, twice: Bool, +s: Sc.Scope) -> S.C(Bool):
   match m twice:
     case Some{+f} True{}:

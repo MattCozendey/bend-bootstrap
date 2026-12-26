@@ -109,22 +109,22 @@ def Quan.field(q: T.Quan, +s: T.Quan) -> T.Quan:
       T.Quan.add(s, s)
 
 # the function type from the fields A of the constructor k to its goal, which the variable B.f gives. xs: the
-# fields so far, the last one first; s: the quantity of what is matched, if the fields take it
-def Goal.fields(A: T.Term, +k: U32, +s: Maybe<&2, T.Quan>, xs: T.Term) -> T.Term:
+# fields so far, the last one first; s: the quantity of what is matched
+def Goal.fields(A: T.Term, +k: U32, +s: T.Quan, xs: T.Term) -> T.Term:
   match A:
     case T.All{+q, +i, A, _, B}:
-      T.All{Maybe.default(&2, T.Quan, Maybe.map(&2, T.Quan, T.Quan, s => Quan.field(q, s), s), q), i, A, T.Nul{},
+      T.All{Quan.field(q, s), i, A, T.Nul{},
         Goal.fields(B, k, s, T.Arg{T.Var{i}, xs})}
     case _:
       T.Ap{T.Var{S.B.f}, T.Ctr{k, T.Term.rev(xs, T.End{})}}
 
-def Goal.opened(o: Opened, k: U32, s: Maybe<&2, T.Quan>, f: T.Term) -> T.Term:
+def Goal.opened(o: Opened, k: U32, s: T.Quan, f: T.Term) -> T.Term:
   match o:
     case Opened{e, A}:
       T.Sus{T.Bnd{S.B.f, f, e}, Goal.fields(A, k, s, T.End{})}
 
 # the type of the arm of the constructor c: from its fields, at the parameters ps, to the result of f at it
-def Goal.arm(c: T.Con, ps: T.Term, s: Maybe<&2, T.Quan>, f: S.Fun) -> T.Term:
+def Goal.arm(c: T.Con, ps: T.Term, s: T.Quan, f: S.Fun) -> T.Term:
   match c:
     case T.Cst{k, _, A}:
       Goal.opened(Con.open(ps, A, T.Nul{}), k, s, S.Fun.lam(f))

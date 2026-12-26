@@ -12,7 +12,7 @@ import ./grammar.bend as G
 
 # t with a number for each binder that says how many are around it
 def Term.close(t: T.Term) -> T.Term:
-  H.Term.lower(H.Fuel, H.Heap.first, T.Nul{}, t, 0)
+  H.Term.lower(~False{}, H.Fuel, H.Heap.first, T.Nul{}, t, 0)
 
 # Telescopes
 # ----------

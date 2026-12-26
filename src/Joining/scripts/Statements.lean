@@ -1,5 +1,5 @@
 import Lean
-import Joining
+import Solver
 
 -- Statements
 -- ==========

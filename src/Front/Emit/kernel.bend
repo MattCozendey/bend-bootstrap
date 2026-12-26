@@ -30,14 +30,41 @@ type Ker is Data:
   Ker.rfl{}
   # P is below the binders l and l + 1
   Ker.rwt{e: Ker, l: U32, P: Ker, f: Ker}
-  # x, with the live uses of each level that it names
+  # x, with the uses of each level that it names (Use)
   Ker.use{us: T.Tab<U32>, x: Ker}
 
 # Uses
 # ----
+#
+# How often a level is used: none, once or more, counted in two ways. The kernel adds the arms of a match up
+# (the low two bits). The source takes the arm that uses it most (the two bits above). A binder may copy only
+# what the source uses once: the solver judges the rest.
+
+def Use.one() -> U32: 5
+
+def Use.sat(+n: U32) -> U32:
+  Bool.pick(U32, U32.is_gt(n, 2), 2, n)
+
+def Use.kernel(u: U32) -> U32:
+  U32.and(u, 3)
+
+def Use.source(u: U32) -> U32:
+  U32.shrn(u, 2n)
+
+def Use.of(k: U32, s: U32) -> U32:
+  U32.add(k, U32.shln(s, 2n))
+
+def Use.add(+a: U32, +b: U32) -> U32:
+  Use.of(Use.sat(U32.add(Use.kernel(a), Use.kernel(b))), Use.sat(U32.add(Use.source(a), Use.source(b))))
+
+# the uses of two arms
+def Use.or(+a: U32, +b: U32) -> U32:
+  +x = Use.source(a)
+  +y = Use.source(b)
+  Use.of(Use.sat(U32.add(Use.kernel(a), Use.kernel(b))), Bool.pick(U32, U32.is_lt(x, y), y, x))
 
 def Uses.add(+us: T.Tab<U32>, +l: U32, n: U32) -> T.Tab<U32>:
-  T.Tab.put(U32, us, l, U32.add(Maybe.default(&2, U32, T.Tab.get(U32, us, l), 0), n))
+  T.Tab.put(U32, us, l, Use.add(Maybe.default(&2, U32, T.Tab.get(U32, us, l), 0), n))
 
 def Maybe.sum(+live: Bool, a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Maybe<&2, U32>:
   match a b:
@@ -46,7 +73,16 @@ def Maybe.sum(+live: Bool, a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Maybe<&2, U3
     case Some{x} None{}:
       Some{Bool.pick(U32, live, x, 0)}
     case Some{x} Some{y}:
-      Some{U32.add(Bool.pick(U32, live, x, 0), y)}
+      Some{Use.add(Bool.pick(U32, live, x, 0), y)}
+
+def Maybe.arms(a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Maybe<&2, U32>:
+  match a b:
+    case None{} b:
+      b
+    case a None{}:
+      a
+    case Some{x} Some{y}:
+      Some{Use.or(x, y)}
 
 # the counts us more. live: else they count as none
 def Uses.join(us: T.Tab<U32>, +live: Bool, vs: T.Tab<U32>) -> T.Tab<U32>:
@@ -58,6 +94,15 @@ def Uses.join(us: T.Tab<U32>, +live: Bool, vs: T.Tab<U32>) -> T.Tab<U32>:
     case T.Bin{x, l, r} T.Bin{y, m, s}:
       T.Bin{Maybe.sum(live, x, y), Uses.join(l, live, m), Uses.join(r, live, s)}
 
+def Uses.arms(us: T.Tab<U32>, vs: T.Tab<U32>) -> T.Tab<U32>:
+  match us vs:
+    case T.Tip{} vs:
+      vs
+    case us T.Tip{}:
+      us
+    case T.Bin{x, l, r} T.Bin{y, m, s}:
+      T.Bin{Maybe.arms(x, y), Uses.arms(l, m), Uses.arms(r, s)}
+
 def Quan.runs(live: Bool, q: T.Quan) -> Bool:
   Bool.and(live, Bool.not(T.Quan.is_none(q)))
 
@@ -68,7 +113,7 @@ def Uses.go(t: Ker, +live: Bool, +us: T.Tab<U32>) -> T.Tab<U32>:
     case Ker.use{vs, _}:
       Uses.join(vs, live, us)
     case Ker.var{l}:
-      Uses.add(us, l, Bool.pick(U32, live, 1, 0))
+      Uses.add(us, l, Bool.pick(U32, live, Use.one, 0))
     case Ker.ann{x, X}:
       Uses.go(X, False{}, Uses.go(x, live, us))
     case Ker.let{q, _, v, f}:
@@ -86,7 +131,7 @@ def Uses.go(t: Ker, +live: Bool, +us: T.Tab<U32>) -> T.Tab<U32>:
     case Ker.prj{h}:
       Uses.go(h, live, us)
     case Ker.mat{_, h, m}:
-      Uses.go(m, live, Uses.go(h, live, us))
+      Uses.join(Uses.arms(Uses.go(h, live, T.Tip{}), Uses.go(m, live, T.Tip{})), True{}, us)
     case Ker.min{a, b}:
       Uses.go(b, live, Uses.go(a, live, us))
     case Ker.eql{a, b, X}:
@@ -111,8 +156,41 @@ def Ker.uses(t: Ker) -> T.Tab<U32>:
     case t:
       Uses.go(t, True{}, T.Tip{})
 
+# how often the kernel sees the level l used
 def Uses.of(+us: T.Tab<U32>, l: U32) -> U32:
-  Maybe.default(&2, U32, T.Tab.get(U32, us, l), 0)
+  Use.kernel(Maybe.default(&2, U32, T.Tab.get(U32, us, l), 0))
+
+def Use.copies(+u: U32) -> Bool:
+  Bool.and(U32.is_gt(Use.kernel(u), 1), U32.is_lt(Use.source(u), 2))
+
+# whether the binder of the level l must copy, for uses that the source counts as one
+def Uses.copies(+us: T.Tab<U32>, l: U32) -> Bool:
+  Use.copies(Maybe.default(&2, U32, T.Tab.get(U32, us, l), 0))
+
+def Uses.mask(us: T.Tab<U32>, +bits: U32) -> T.Tab<U32>:
+  match us:
+    case T.Tip{}:
+      T.Tip{}
+    case T.Bin{x, l, r}:
+      T.Bin{Maybe.map(&2, U32, U32, u => U32.and(u, bits), x), Uses.mask(l, bits), Uses.mask(r, bits)}
+
+# t, which stands where a + let was: the source counts what the let itself uses (Ker.spent), and no use of it
+def Ker.free(t: Ker) -> Ker:
+  +g = Ker.used(t)
+  Ker.use{Uses.mask(Ker.uses(g), 3), g}
+
+# f, below a + let of v that is not there
+def Ker.spent(v: Ker, f: Ker) -> Ker:
+  +g = Ker.used(f)
+  Ker.use{Uses.join(Uses.mask(Ker.uses(v), 12), True{}, Ker.uses(g)), g}
+
+# x, which is free when o is
+def Ker.as(o: Ker, x: Ker) -> Ker:
+  match o:
+    case Ker.use{_, _}:
+      Ker.free(x)
+    case _:
+      x
 
 # t without the count around it
 def Ker.bare(t: Ker) -> Ker:
@@ -121,6 +199,16 @@ def Ker.bare(t: Ker) -> Ker:
       Ker.bare(x)
     case t:
       t
+
+# the level of the variable that t is
+def Ker.level(t: Ker) -> Maybe<&2, U32>:
+  match t:
+    case Ker.use{_, x}:
+      Ker.level(x)
+    case Ker.var{l}:
+      Some{l}
+    case _:
+      None{}
 
 # Parts
 # -----
@@ -179,18 +267,18 @@ def Quan.copies.if(two: Bool) -> T.Quan:
     case False{}:
       T.Q1{}
 
-# q, or 2 when q is 1 and the uses us have the level l twice: the binder copies
+# q, or 2 when q is 1 and the binder of the level l copies
 def Quan.copies(q: T.Quan, us: T.Tab<U32>, l: U32) -> T.Quan:
   match q:
     case T.Q1{}:
-      Quan.copies.if(U32.is_gt(Uses.of(us, l), 1))
+      Quan.copies.if(Uses.copies(us, l))
     case q:
       q
 
 def Lam.at(q: T.Quan, +l: U32, us: T.Tab<U32>, f: Ker) -> Ker:
   Ker.lam{Quan.copies(q, us, l), l, f}
 
-# a λ over f, which copies its variable when f uses it twice
+# a λ over f
 def Ker.lam(q: T.Quan, l: U32, f: Ker) -> Ker:
   +g = Ker.used(f)
   Lam.at(q, l, Ker.uses(g), g)
