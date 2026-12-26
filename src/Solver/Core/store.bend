@@ -98,9 +98,6 @@ def K.FLT() -> U32:
 def K.ANN() -> U32:
   5
 
-def K.LET() -> U32:
-  6
-
 def K.RWT() -> U32:
   7
 

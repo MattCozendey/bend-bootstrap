@@ -5,7 +5,15 @@ import ../impl.bend as Bk
 # Same
 # ====
 #
-# Whether two terms are the same. proof.bend shows that terms that are the same are equal.
+# Whether two terms are the same. A comparison stops at the first difference. proof.bend shows that terms that are the same
+# are equal.
+
+def Bool.then(a: Bool, b: Unit -> Bool) -> Bool:
+  match a:
+    case True{}:
+      b(Unit{})
+    case False{}:
+      False{}
 
 def Quan.same(p: Bk.Quan, q: Bk.Quan) -> Bool:
   match p q:
@@ -23,7 +31,7 @@ def Names.same(ks: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n)>
     case Nil{} Nil{}:
       True{}
     case Con{k, r} Con{j, s}:
-      Sd.Name.is_eq(k, j) && Names.same(r, s)
+      Bool.then(Sd.Name.is_eq(k, j), _ => Names.same(r, s))
     case _ _:
       False{}
 
@@ -34,23 +42,23 @@ def Term.same(t: Bk.Term, u: Bk.Term) -> Bool:
     case Bk.Term.Ref{k} Bk.Term.Ref{j}:
       Sd.Name.is_eq(k, j)
     case Bk.Term.Ann{x, a} Bk.Term.Ann{y, b}:
-      Term.same(x, y) && Term.same(a, b)
+      Bool.then(Term.same(x, y), _ => Term.same(a, b))
     case Bk.Term.Let{p, v, f} Bk.Term.Let{q, w, g}:
-      Quan.same(p, q) && Term.same(v, w) && Term.same(f, g)
+      Bool.then(Quan.same(p, q), _ => Bool.then(Term.same(v, w), _ => Term.same(f, g)))
     case Bk.Term.Typ{x} Bk.Term.Typ{y}:
       Term.same(x, y)
     case Bk.Term.Min{a, b} Bk.Term.Min{c, d}:
-      Term.same(a, c) && Term.same(b, d)
+      Bool.then(Term.same(a, c), _ => Term.same(b, d))
     case Bk.Term.All{p, a, b} Bk.Term.All{q, c, d}:
-      Quan.same(p, q) && Term.same(a, c) && Term.same(b, d)
+      Bool.then(Quan.same(p, q), _ => Bool.then(Term.same(a, c), _ => Term.same(b, d)))
     case Bk.Term.Lam{p, f} Bk.Term.Lam{q, g}:
-      Quan.same(p, q) && Term.same(f, g)
+      Bool.then(Quan.same(p, q), _ => Term.same(f, g))
     case Bk.Term.App{p, f, x} Bk.Term.App{q, g, y}:
-      Quan.same(p, q) && Term.same(f, g) && Term.same(x, y)
+      Bool.then(Quan.same(p, q), _ => Bool.then(Term.same(f, g), _ => Term.same(x, y)))
     case Bk.Term.Sig{p, a, b} Bk.Term.Sig{q, c, d}:
-      Quan.same(p, q) && Term.same(a, c) && Term.same(b, d)
+      Bool.then(Quan.same(p, q), _ => Bool.then(Term.same(a, c), _ => Term.same(b, d)))
     case Bk.Term.Tup{p, a, b} Bk.Term.Tup{q, c, d}:
-      Quan.same(p, q) && Term.same(a, c) && Term.same(b, d)
+      Bool.then(Quan.same(p, q), _ => Bool.then(Term.same(a, c), _ => Term.same(b, d)))
     case Bk.Term.Prj{h} Bk.Term.Prj{i}:
       Term.same(h, i)
     case Bk.Term.Enu{ks} Bk.Term.Enu{js}:
@@ -58,14 +66,14 @@ def Term.same(t: Bk.Term, u: Bk.Term) -> Bool:
     case Bk.Term.Lab{k} Bk.Term.Lab{j}:
       Sd.Name.is_eq(k, j)
     case Bk.Term.Mat{k, h, m} Bk.Term.Mat{j, i, n}:
-      Sd.Name.is_eq(k, j) && Term.same(h, i) && Term.same(m, n)
+      Bool.then(Sd.Name.is_eq(k, j), _ => Bool.then(Term.same(h, i), _ => Term.same(m, n)))
     case Bk.Term.Efq{} Bk.Term.Efq{}:
       True{}
     case Bk.Term.Eql{a, b, t2} Bk.Term.Eql{c, d, u2}:
-      Term.same(a, c) && Term.same(b, d) && Term.same(t2, u2)
+      Bool.then(Term.same(a, c), _ => Bool.then(Term.same(b, d), _ => Term.same(t2, u2)))
     case Bk.Term.Rfl{} Bk.Term.Rfl{}:
       True{}
     case Bk.Term.Rwt{e, p, f} Bk.Term.Rwt{d, q, g}:
-      Term.same(e, d) && Term.same(p, q) && Term.same(f, g)
+      Bool.then(Term.same(e, d), _ => Bool.then(Term.same(p, q), _ => Term.same(f, g)))
     case _ _:
       False{}
