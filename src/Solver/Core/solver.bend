@@ -13,6 +13,7 @@ import ./rest.bend as Y
 import ./shelf.bend as Sh
 import ./ones.bend as O
 import ./small.bend as Q
+import ./write.bend as Wr
 
 # Solver
 # ======
@@ -1177,10 +1178,33 @@ def Defs.count(ds: List<&2, Bk.Def>) -> U32:
   +n = U32.from_nat(List.length(&2, Bk.Def, ds))
   Count.if(U32.is_zero(n), n)
 
+# the core after one more def
+def Core.give(c: C.Core, d: Bk.Def) -> C.Core:
+  L.Reply.core(C.Core.run(Con{Sd.Byte.from_u32(66), Wr.Write.def(d, Wr.Write.token(12, Nil{}))}, c))
+
+def Core.sent(ds: List<&2, Bk.Def>, c: C.Core) -> C.Core:
+  match ds:
+    case Nil{}:
+      c
+    case Con{d, rest}:
+      Core.give(Core.sent(rest, c), d)
+
+# The core c after Sl.Commands.whole(n, ds). The bytes of a def are made when it is sent, so the bytes of the whole book are never
+# there at once
+def Core.book(n: Sl.Sizes, ds: List<&2, Bk.Def>, c: C.Core) -> C.Core:
+  match n:
+    case Sl.Sizes{x, y, z, w}:
+      Core.sent(ds, L.Core.after(
+        [
+          Con{Sd.Byte.from_u32(73), C.Bytes.four(x, C.Bytes.four(y, C.Bytes.four(z, C.Bytes.four(w, Nil{}))))},
+          Con{Sd.Byte.from_u32(66), Wr.Write.token(11, Nil{})}
+        ],
+        c))
+
 # the letters of the core of the sizes n for all defs of the book: they start at the byte 12 of its reply (Sl.Letter)
 def Core.letters(n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
   Bytes.drop(12n, L.Reply.bytes(
-    C.Core.run(L.Command.ask(0, Defs.count(ds)), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()))))
+    C.Core.run(L.Command.ask(0, Defs.count(ds)), Core.book(n, ds, C.Core.first()))))
 
 # why: the defs that the core did not accept, the last one first. sure: it accepted all others
 type Heard is Data:
@@ -1247,7 +1271,7 @@ def Part.letters(n: Sl.Sizes, +ds: List<&2, Bk.Def>, old: Part) -> List<&2, Word
     case Part{Nil{}, _}:
       Core.letters(n, ds)
     case Part{Con{_, _}, s}:
-      Core.each(ds, s, 0, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()))
+      Core.each(ds, s, 0, Core.book(n, ds, C.Core.first()))
 
 def Part.heard(n: Sl.Sizes, +ds: List<&2, Bk.Def>, old: Part) -> Heard:
   Heard.of(ds, Part.letters(n, ds, old), 0n, Nil{}, True{})
@@ -1405,9 +1429,9 @@ def Ran.all(r: C.Reply, +small: Bool, +ds: List<&2, Bk.Def>) -> Ran:
 def Part.ran(small: Bool, n: Sl.Sizes, +ds: List<&2, Bk.Def>, old: Part) -> Ran:
   match old:
     case Part{Nil{}, _}:
-      Ran.all(C.Core.run(L.Command.ask(0, Defs.count(ds)), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())), small, ds)
+      Ran.all(C.Core.run(L.Command.ask(0, Defs.count(ds)), Core.book(n, ds, C.Core.first())), small, ds)
     case Part{Con{_, _}, +s}:
-      Ran.each(ds, small, ds, s, s, 0, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()))
+      Ran.each(ds, small, ds, s, s, 0, Core.book(n, ds, C.Core.first()))
 
 # what a job heard (Job.heard), and what was read
 type Told is Data:

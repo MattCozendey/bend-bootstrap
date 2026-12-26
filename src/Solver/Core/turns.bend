@@ -409,7 +409,7 @@ def Letter.is_one(b: Maybe<&2, Word(8n)>) -> Bool:
 def Core.takes(n: Sl.Sizes, +ds: List<&2, Bk.Def>, d: Bk.Def) -> Bool:
   +j = List.length(&2, Bk.Def, ds)
   Bool.and(V.Index.fits(j),
-    Letter.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(L.Command.ask(U32.from_nat(j), 1), L.Core.after(Sl.Commands.whole(n, List.append(&2, Bk.Def, ds, Con{d, Nil{}})), C.Core.first()))), 12n)))
+    Letter.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(L.Command.ask(U32.from_nat(j), 1), V.Core.book(n, List.append(&2, Bk.Def, ds, Con{d, Nil{}}), C.Core.first()))), 12n)))
 
 def Goals.typed.if(ok: Bool, rest: Unit -> Bool) -> Bool:
   match ok:

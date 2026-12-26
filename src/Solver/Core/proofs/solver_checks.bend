@@ -82,6 +82,7 @@ def count_if(b: Bool, +n: Sl.Sizes, +ds: Defs(), +j: Nat, +b1: Word(8n), +c: U32
 # the letter of the law at j is the one that the solver reads
 def letter_read(+n: Sl.Sizes, +ds: Defs(), +j: Nat, +b: Word(8n), h: {Sl.Letter(n, ds, j) == Some{b} : Maybe<&2, Word(8n)>}) -> {La.Bytes.at(V.Core.letters(n, ds), j) == Some{b} : Maybe<&2, Word(8n)>}:
   +c = U32.from_nat(List.length(&2, Bk.Def, ds))
+  %Ck.reply_letters(n, ds) : {La.Bytes.at(_, j) == Some{b} : Maybe<&2, Word(8n)>}
   count_if(U32.is_zero(c), n, ds, j, b, c, {==}, (%Ck.at_drop(12n, Reply(n, ds, c), j) : {_ == Some{b} : Maybe<&2, Word(8n)>}; h))
 
 def count_back(b: Bool, +n: Sl.Sizes, +ds: Defs(), +j: Nat, +b1: Word(8n), +c: U32, +e: {U32.is_zero(c) == b : Bool}, +no: {U32.is_zero(c) == False{} : Bool}, h: {La.Bytes.at(V.Bytes.drop(12n, Reply(n, ds, V.Count.if(b, c))), j) == Some{b1} : Maybe<&2, Word(8n)>}) ->
@@ -96,7 +97,8 @@ def count_back(b: Bool, +n: Sl.Sizes, +ds: Defs(), +j: Nat, +b1: Word(8n), +c: U
 def letter_law(+n: Sl.Sizes, +ds: Defs(), +j: Nat, +b: Word(8n), +no: {U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, ds))) == False{} : Bool}, h: {La.Bytes.at(V.Core.letters(n, ds), j) == Some{b} : Maybe<&2, Word(8n)>}) -> {Sl.Letter(n, ds, j) == Some{b} : Maybe<&2, Word(8n)>}:
   +c = U32.from_nat(List.length(&2, Bk.Def, ds))
   %Equal.sym(Maybe<&2, Word(8n)>, La.Bytes.at(Reply(n, ds, c), Nat.add(12n, j)), La.Bytes.at(V.Bytes.drop(12n, Reply(n, ds, c)), j), Ck.at_drop(12n, Reply(n, ds, c), j)) : {_ == Some{b} : Maybe<&2, Word(8n)>}
-  count_back(U32.is_zero(c), n, ds, j, b, c, {==}, no, h)
+  count_back(U32.is_zero(c), n, ds, j, b, c, {==}, no,
+    (%Equal.sym(List<&2, Word(8n)>, V.Bytes.drop(12n, Ck.Reply(n, ds)), V.Core.letters(n, ds), Ck.reply_letters(n, ds)) : {La.Bytes.at(_, j) == Some{b} : Maybe<&2, Word(8n)>}; h))
 
 # With no hole, a part is the same in the book and in each world
 # ---------------------------------------------------------------

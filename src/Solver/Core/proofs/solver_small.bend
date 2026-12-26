@@ -346,9 +346,9 @@ def tells_bs(-x: V.Ran, -bs: Bytes(), t: Tells<x, bs>) -> {Ran.bs(x) == bs : Byt
 def ran_bs(+small: Bool, +n: Sl.Sizes, +ds: Defs(), old: V.Part) -> {Ran.bs(V.Part.ran(small, n, ds, old)) == V.Part.letters(n, ds, old) : Bytes()}:
   match old:
     case V.Part{Nil{}, s}:
-      tells_bs(V.Part.ran(small, n, ds, V.Part{Nil{}, s}), V.Part.letters(n, ds, V.Part{Nil{}, s}), all_bs(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())), small, ds))
+      tells_bs(V.Part.ran(small, n, ds, V.Part{Nil{}, s}), V.Part.letters(n, ds, V.Part{Nil{}, s}), all_bs(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), V.Core.book(n, ds, C.Core.first())), small, ds))
     case V.Part{Con{+k, +ks}, +s}:
-      tells_bs(V.Part.ran(small, n, ds, V.Part{Con{k, ks}, s}), V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), each_bs(ds, small, ds, s, s, 0, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())))
+      tells_bs(V.Part.ran(small, n, ds, V.Part{Con{k, ks}, s}), V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), each_bs(ds, small, ds, s, s, 0, V.Core.book(n, ds, C.Core.first())))
 
 def told_ran(x: V.Ran, -ds: Defs()) -> {Told.h(V.Told.ran(x, ds)) == V.Heard.of(ds, Ran.bs(x), 0n, Nil{}, True{}) : V.Heard}:
   match x:

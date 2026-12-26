@@ -39,6 +39,29 @@ def at_drop(n: Nat, bs: List<&2, Word(8n)>, -j: Nat) -> {L.Bytes.at(bs, Nat.add(
 def Reply(n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
   L.Reply.bytes(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), L.Core.after(Sl.Commands.whole(n, ds), C.Core.first())))
 
+# the core that got the book def by def is the one after the commands of the book
+def sent_defs(ds: List<&2, Bk.Def>, -cs: List<&2, List<&2, Word(8n)>>, -c: C.Core) -> {L.Core.after(Sl.Commands.defs(ds, cs), c) == L.Core.after(cs, V.Core.sent(ds, c)) : C.Core}:
+  match ds:
+    case Nil{}:
+      {==}
+    case Con{d, rest}:
+      sent_defs(rest, Con{Con{Sd.Byte.from_u32(66), W.Write.def(d, W.Write.token(12, Nil{}))}, cs}, c)
+
+# c stays a name here: a check must not run the core
+def book_sent(n: Sl.Sizes, ds: List<&2, Bk.Def>, -c: C.Core) -> {L.Core.after(Sl.Commands.whole(n, ds), c) == V.Core.book(n, ds, c) : C.Core}:
+  match n:
+    case Sl.Sizes{x, y, z, w}:
+      sent_defs(ds, Nil{}, L.Core.after(
+        [
+          Con{Sd.Byte.from_u32(73), C.Bytes.four(x, C.Bytes.four(y, C.Bytes.four(z, C.Bytes.four(w, Nil{}))))},
+          Con{Sd.Byte.from_u32(66), W.Write.token(11, Nil{})}
+        ],
+        c))
+
+def reply_letters(+n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> {V.Bytes.drop(12n, Reply(n, ds)) == V.Core.letters(n, ds) : List<&2, Word(8n)>}:
+  Equal.cong(C.Core, List<&2, Word(8n)>, c => V.Bytes.drop(12n, L.Reply.bytes(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), c))),
+    L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()), V.Core.book(n, ds, C.Core.first()), book_sent(n, ds, C.Core.first()))
+
 # bs is the reply, which stays a name here: a check must not run the core
 def Is.reply(-bs: List<&2, Word(8n)>, n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> Data:
   {bs == Reply(n, ds) : List<&2, Word(8n)>}

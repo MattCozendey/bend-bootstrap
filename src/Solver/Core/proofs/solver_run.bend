@@ -348,9 +348,9 @@ def Part.s(p: V.Part) -> Nm.Trie<Bool>:
 def part_heard(+n: Sl.Sizes, +ds: Defs(), old: V.Part, +read: Ck.Reads(ds, Sl.Commands.whole(n, ds))) -> Heard.Ok(ds, Part.s(old), V.Part.heard(n, ds, old)):
   match old:
     case V.Part{Nil{}, +s}:
-      heard(ds, V.Core.letters(n, ds), ds, s, 0n, Nil{}, True{}, tells_whole(ds, V.Core.letters(n, ds), n, ds, s, 0n, Ck.Reply(n, ds), read, {==}, {==}), start(ds, s))
+      heard(ds, V.Core.letters(n, ds), ds, s, 0n, Nil{}, True{}, tells_whole(ds, V.Core.letters(n, ds), n, ds, s, 0n, Ck.Reply(n, ds), read, {==}, Ck.reply_letters(n, ds)), start(ds, s))
     case V.Part{Con{k, ks}, +s}:
-      heard(ds, V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), ds, s, 0n, Nil{}, True{}, tells_each(ds, ds, s, 0n, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()), Sl.Commands.whole(n, ds), {==}, read), start(ds, s))
+      heard(ds, V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), ds, s, 0n, Nil{}, True{}, tells_each(ds, ds, s, 0n, V.Core.book(n, ds, C.Core.first()), Sl.Commands.whole(n, ds), Equal.sym(C.Core, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()), V.Core.book(n, ds, C.Core.first()), Ck.book_sent(n, ds, C.Core.first())), read), start(ds, s))
 
 # A run of which each def was accepted before asks for nothing
 # ------------------------------------------------------------

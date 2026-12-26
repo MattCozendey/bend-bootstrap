@@ -67,6 +67,7 @@ def Letters(+n: Sl.Sizes, +ds: Defs()) -> List<&2, Word(8n)>:
   V.Core.letters(n, ds)
 
 def letters_len(+n: Sl.Sizes, +ds: Defs()) -> {List.length(&2, Word(8n), Letters(n, ds)) == U32.to_nat(V.Defs.count(ds)) : Nat}:
+  %Ck.reply_letters(n, ds) : {List.length(&2, Word(8n), _) == U32.to_nat(V.Defs.count(ds)) : Nat}
   Le.ask_letters(Sl.Commands.whole(n, ds), V.Defs.count(ds))
 
 def sure_core(+n: Sl.Sizes, ds: Defs(), +hf: {Nu.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}) -> {Le.Sure(V.Core.heard(n, ds)) == True{} : Bool}:
