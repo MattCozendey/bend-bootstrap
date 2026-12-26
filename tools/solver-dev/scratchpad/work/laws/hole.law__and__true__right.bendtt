@@ -1,2 +1,0 @@
-law__and__true__right : ∀x0 : Bool -> {(Bool.and x0 (.True, ())) == x0 : Bool} =
-  λ{}

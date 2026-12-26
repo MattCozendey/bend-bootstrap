@@ -1,2 +1,0 @@
-mt321 : {(alltrue (full +n10)) == (.T, ()) : Bool} =
-  {==}

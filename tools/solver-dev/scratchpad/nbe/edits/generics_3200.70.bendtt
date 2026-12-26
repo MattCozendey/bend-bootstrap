@@ -1,2 +1,0 @@
-ub2055 : ∀x0 : <Ka2055, Kb2055> -> *(.Q2) =
-  λx0 => (ubx -K2055 (ubx -(Bx -K2055) (ubx -(Bx -(Bx -K2055)) (ubx -(Bx -(Bx -(Bx -K2055))) (ubx -(Bx -(Bx -(Bx -(Bx -K2055)))) x0)))))

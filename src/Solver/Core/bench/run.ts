@@ -1,13 +1,12 @@
-// The check of a book by the core (serve.bend) in a module of our backend, to compare it with the kernel
-// and with the TypeScript trial (tools/solver-dev/scratchpad/core).
+// The check of a book by the core (serve.bend) in a module of our backend, to compare it with the kernel.
 //
 //   bun run.ts <core.wasm> <book> [parts, 1]
 //
 // The book is the bytes that src/Solver/scripts/book.ts writes.
 //
 // A part is a worker with a store of its own, which takes the next block of defs until none is left. The
-// book is read once: each worker starts from a snapshot of that session. src/Solver/Store/bench/trial.ts
-// says how to make the module, here from serve.bend.
+// book is read once: each worker starts from a snapshot of that session. search.ts says how
+// to make the module, here from serve.bend.
 // The env: SHOW=n how many defs that do not hold to name, 25; ONLY=name one def.
 
 // imports

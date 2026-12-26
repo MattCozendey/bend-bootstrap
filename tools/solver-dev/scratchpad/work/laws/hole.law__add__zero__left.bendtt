@@ -1,2 +1,0 @@
-law__add__zero__left : ∀x0 : Nat -> {(Nat.add (.Zero, ()) x0) == x0 : Nat} =
-  λ{}

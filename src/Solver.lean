@@ -26,3 +26,4 @@ import Solver.Sound.Types
 import Solver.Sound.Typing
 import Solver.Sound.Val
 import Solver.Verdict
+import Solver.Whole

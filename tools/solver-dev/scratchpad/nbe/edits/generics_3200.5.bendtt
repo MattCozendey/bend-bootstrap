@@ -1,2 +1,0 @@
-sw2035 : ∀x0 : (Pr -K2035 -Nat) -> (Pr -Nat -K2035) =
-  λx0 => (swp -K2035 -Nat x0)

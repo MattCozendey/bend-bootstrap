@@ -1,2 +1,0 @@
-law__and__assoc : ∀x0 : Bool -> ∀x1 : Bool -> ∀x2 : Bool -> {(Bool.and (Bool.and x0 x1) x2) == (Bool.and x0 (Bool.and x1 x2)) : Bool} =
-  λ{}

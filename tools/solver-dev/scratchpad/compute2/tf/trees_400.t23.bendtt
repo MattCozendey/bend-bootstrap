@@ -1,2 +1,0 @@
-xt23 : {(mirror (full +n6)) == (full +n6) : Tree} =
-  {==}

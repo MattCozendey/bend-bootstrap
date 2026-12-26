@@ -5,8 +5,14 @@
 //
 // The book is the bytes that src/Solver/scripts/book.ts writes. names has the laws, one on each line: the proposer gets
 // each stride-th one, from the line shard on. steps is what one search may take, with its own checks; tN is the turn N of
-// Propose. out gets a line for each law. src/Solver/Store/bench/trial.ts says how to make a module: search.wasm is of
-// search.bend and core.wasm of core.bend.
+// Propose. out gets a line for each law. search.wasm is the module of search.bend, and
+// core.wasm that of ../serve.bend.
+//
+// To make the module of a file, from the root of the repository (in WSL on Windows; W is a folder outside it):
+//
+//   bun bend/bend2/main.ts FILE.bend -o W/x.bendtt
+//   sh -c 'ulimit -s 1953125; BUN_JSC_maxPerThreadStackUsage=2000000000 exec bun src/Solver/scripts/book.ts "$@"' -- W/x.bendtt W/x.book
+//   bun src/Compiler/tests/host.ts src/main.wasm W/x.book W/x.wasm
 //
 // The env: LIMITS="register=value,.." sets limits of search_kit.bend.
 
