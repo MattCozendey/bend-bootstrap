@@ -98,22 +98,3 @@ def State.next(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Mayb
       Page.of(~write, A, F.Solver.page(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps, x, fuel, limits))
     case x _:
       Told.quiet(A, x)
-
-# The session
-# -----------
-
-# A session asks its host with a constructor whose name is Do (src/Session/impl.bend)
-type Live is Type:
-  Do{r: P.Bytes(), k: P.Bytes() -> Live}
-  End{}
-
-def Live.turn(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, t: Told<A>) -> Live:
-  match n t:
-    case 0n _:
-      End{}
-    case 1n+p Told{x, r}:
-      Do{r, i => Live.turn(~A, ~start, ~take, ~done, ~write, p, State.next(~A, ~start, ~take, ~done, ~write, x, P.Cmd.read(i)))}
-
-# a session of at most n commands, whose first one is i
-def Live.start(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, i: P.Bytes()) -> Live:
-  Live.turn(~A, ~start, ~take, ~done, ~write, n, State.next(~A, ~start, ~take, ~done, ~write, State.bytes{start}, P.Cmd.read(i)))

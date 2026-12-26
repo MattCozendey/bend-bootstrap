@@ -2,7 +2,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
 import ../protocol.bend as P
-import ../impl.bend as G
+import ../main.bend as Mn
 
 # The program for its laws
 # ========================
@@ -35,25 +35,25 @@ def Law.Reader(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Mayb
 # The program
 # -----------
 
-def Live.said(x: G.Live) -> P.Bytes():
+def Live.said(x: Mn.Live) -> P.Bytes():
   match x:
-    case G.Do{r, _}:
+    case Mn.Do{r, _}:
       r
-    case G.End{}:
+    case Mn.End{}:
       Nil{}
 
 # the reply to the command a, after the commands cs, of the session x, which waits for the first of them
-def Live.reply(cs: List<&2, P.Bytes()>, x: G.Live, a: P.Bytes()) -> P.Bytes():
+def Live.reply(cs: List<&2, P.Bytes()>, x: Mn.Live, a: P.Bytes()) -> P.Bytes():
   match cs x:
-    case _ G.End{}:
+    case _ Mn.End{}:
       Nil{}
-    case Nil{} G.Do{_, k}:
+    case Nil{} Mn.Do{_, k}:
       Live.said(k(a))
-    case Con{q, rest} G.Do{_, k}:
+    case Con{q, rest} Mn.Do{_, k}:
       Live.reply(rest, k(q), a)
 
 # the same for the session that begins with its first command, as k says
-def Session.reply(cs: List<&2, P.Bytes()>, a: P.Bytes(), k: P.Bytes() -> G.Live) -> P.Bytes():
+def Session.reply(cs: List<&2, P.Bytes()>, a: P.Bytes(), k: P.Bytes() -> Mn.Live) -> P.Bytes():
   match cs:
     case Nil{}:
       Live.said(k(a))
@@ -61,4 +61,4 @@ def Session.reply(cs: List<&2, P.Bytes()>, a: P.Bytes(), k: P.Bytes() -> G.Live)
       Live.reply(rest, k(q), a)
 
 def reply(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, cs: List<&2, P.Bytes()>, a: P.Bytes()) -> P.Bytes():
-  Session.reply(cs, a, i => G.Live.start(~A, ~start, ~take, ~done, ~write, n, i))
+  Session.reply(cs, a, i => Mn.Live.start(~A, ~start, ~take, ~done, ~write, n, i))

@@ -85,8 +85,27 @@ def list(~A: Data, ~f: A -> Bk.Term, ~g: Bk.Term -> Maybe<&2, A>, ~back: @x: A -
 def world(w: List<&2, Bk.Term>) -> {R.World.read(R.World.term(w)) == Some{w} : Maybe<&2, List<&2, Bk.Term>>}:
   list(~Bk.Term, ~(v => v), ~(v => Some{v}), ~(v => {==}), w)
 
-def worlds(ws: List<&2, List<&2, Bk.Term>>) -> {R.Worlds.read(R.Worlds.term(ws)) == Some{ws} : Maybe<&2, List<&2, List<&2, Bk.Term>>>}:
-  list(~List<&2, Bk.Term>, ~R.World.term, ~R.World.read, ~world, ws)
+def World() -> Data:
+  List<&2, Bk.Term>
+
+# Items for the worlds. A lemma that itself uses items is no template argument: the book of the kernel would have it unfolded,
+# and could not type it
+def worlds_items(ws: List<&2, World()>, +t: Bk.Term, +acc: List<&2, World()>) ->
+  {R.Items.read(~World(), ~R.World.read, R.Items.term(~World(), ~R.World.term, ws, t), Some{acc}) == R.Items.read(~World(), ~R.World.read, t, Some{K.app(World(), ws, acc)}) : Maybe<&2, List<&2, World()>>}:
+  match ws:
+    case Nil{}:
+      {==}
+    case Con{+w, +rest}:
+      %Equal.sym(Maybe<&2, List<&2, World()>>, R.Items.read(~World(), ~R.World.read, R.Items.term(~World(), ~R.World.term, rest, Bk.Term.Min{t, R.World.term(w)}), Some{acc}), R.Items.read(~World(), ~R.World.read, Bk.Term.Min{t, R.World.term(w)}, Some{K.app(World(), rest, acc)}), worlds_items(rest, Bk.Term.Min{t, R.World.term(w)}, acc)) :
+        {_ == R.Items.read(~World(), ~R.World.read, t, Some{K.app(World(), Con{w, rest}, acc)}) : Maybe<&2, List<&2, World()>>}
+      %Equal.sym(Maybe<&2, World()>, R.World.read(R.World.term(w)), Some{w}, world(w)) :
+        {R.Items.read(~World(), ~R.World.read, t, R.Items.put(World(), _, Some{K.app(World(), rest, acc)})) == R.Items.read(~World(), ~R.World.read, t, Some{K.app(World(), Con{w, rest}, acc)}) : Maybe<&2, List<&2, World()>>}
+      {==}
+
+def worlds(+ws: List<&2, World()>) -> {R.Worlds.read(R.Worlds.term(ws)) == Some{ws} : Maybe<&2, List<&2, World()>>}:
+  Equal.trans(Maybe<&2, List<&2, World()>>, R.Worlds.read(R.Worlds.term(ws)), Some{K.app(World(), ws, Nil{})}, Some{ws},
+    worlds_items(ws, Bk.Term.Efq{}, Nil{}),
+    Equal.cong(List<&2, World()>, Maybe<&2, List<&2, World()>>, l => Some{l}, K.app(World(), ws, Nil{}), ws, K.app.nil(World(), ws)))
 
 # Changes
 # -------

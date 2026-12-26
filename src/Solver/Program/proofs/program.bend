@@ -15,6 +15,7 @@ import ../protocol.bend as P
 import ../spec.bend as W
 import ./machine.bend as M
 import ../impl.bend as G
+import ../main.bend as Mn
 import ./turns.bend as L
 
 # The program does what the machine does
@@ -377,38 +378,38 @@ def nothing_less(-A: Type, n: Nat, h: {Nat.is_lt(n, 0n) == True{} : Bool}) -> A:
     case 1n+_ h:
       nope(A, h)
 
-def said(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, -x: G.State<A>, -r: P.Bytes(), h: {Nat.is_lt(0n, n) == True{} : Bool}) -> {L.Live.said(G.Live.turn(~A, ~start, ~take, ~done, ~write, n, G.Told{x, r})) == r : P.Bytes()}:
+def said(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, -x: G.State<A>, -r: P.Bytes(), h: {Nat.is_lt(0n, n) == True{} : Bool}) -> {L.Live.said(Mn.Live.turn(~A, ~start, ~take, ~done, ~write, n, G.Told{x, r})) == r : P.Bytes()}:
   match n h:
     case 0n h:
-      nope({L.Live.said(G.Live.turn(~A, ~start, ~take, ~done, ~write, 0n, G.Told{x, r})) == r : P.Bytes()}, h)
+      nope({L.Live.said(Mn.Live.turn(~A, ~start, ~take, ~done, ~write, 0n, G.Told{x, r})) == r : P.Bytes()}, h)
     case 1n+_ _:
       {==}
 
 # the session after the commands rs, which can take more than the commands cs
 def live(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~rl: L.Law.Reader(~A, ~start, ~take, ~done), ~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, n: Nat, +rs: List<&2, P.Cmd>, -r: P.Bytes(), +a: P.Bytes(), h: {Nat.is_lt(1n+List.length(&2, P.Bytes(), cs), n) == True{} : Bool}) ->
-  {L.Live.reply(cs, G.Live.turn(~A, ~start, ~take, ~done, ~write, n, G.Told{Of(~A, ~start, ~take, At(rs), Pieces(rs)), r}), a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), rs), P.Cmd.read(a)) : P.Bytes()}:
+  {L.Live.reply(cs, Mn.Live.turn(~A, ~start, ~take, ~done, ~write, n, G.Told{Of(~A, ~start, ~take, At(rs), Pieces(rs)), r}), a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), rs), P.Cmd.read(a)) : P.Bytes()}:
   match cs n h:
     case Nil{} 1n++p h:
       %Equal.sym(G.Told<A>, G.State.next(~A, ~start, ~take, ~done, ~write, Of(~A, ~start, ~take, At(rs), Pieces(rs)), P.Cmd.read(a)), G.Told{Of(~A, ~start, ~take, Next(At(rs), P.Cmd.read(a)), Pieces(Con{P.Cmd.read(a), rs})), Said.bytes(~write, rs, P.Cmd.read(a))}, told(~A, ~start, ~take, ~done, ~rl, ~write, rs, P.Cmd.read(a))) :
-        {L.Live.said(G.Live.turn(~A, ~start, ~take, ~done, ~write, p, _)) == Said.bytes(~write, rs, P.Cmd.read(a)) : P.Bytes()}
+        {L.Live.said(Mn.Live.turn(~A, ~start, ~take, ~done, ~write, p, _)) == Said.bytes(~write, rs, P.Cmd.read(a)) : P.Bytes()}
       said(~A, ~start, ~take, ~done, ~write, p, Of(~A, ~start, ~take, Next(At(rs), P.Cmd.read(a)), Pieces(Con{P.Cmd.read(a), rs})), Said.bytes(~write, rs, P.Cmd.read(a)), h)
     case Con{+q, +rest} 1n++p h:
       %Equal.sym(G.Told<A>, G.State.next(~A, ~start, ~take, ~done, ~write, Of(~A, ~start, ~take, At(rs), Pieces(rs)), P.Cmd.read(q)), G.Told{Of(~A, ~start, ~take, Next(At(rs), P.Cmd.read(q)), Pieces(Con{P.Cmd.read(q), rs})), Said.bytes(~write, rs, P.Cmd.read(q))}, told(~A, ~start, ~take, ~done, ~rl, ~write, rs, P.Cmd.read(q))) :
-        {L.Live.reply(rest, G.Live.turn(~A, ~start, ~take, ~done, ~write, p, _), a) == Said.bytes(~write, M.Back(P.Cmds.read(rest), Con{P.Cmd.read(q), rs}), P.Cmd.read(a)) : P.Bytes()}
+        {L.Live.reply(rest, Mn.Live.turn(~A, ~start, ~take, ~done, ~write, p, _), a) == Said.bytes(~write, M.Back(P.Cmds.read(rest), Con{P.Cmd.read(q), rs}), P.Cmd.read(a)) : P.Bytes()}
       live(~A, ~start, ~take, ~done, ~rl, ~write, rest, p, Con{P.Cmd.read(q), rs}, Said.bytes(~write, rs, P.Cmd.read(q)), a, h)
     case cs 0n h:
-      nothing_less({L.Live.reply(cs, G.Live.turn(~A, ~start, ~take, ~done, ~write, 0n, G.Told{Of(~A, ~start, ~take, At(rs), Pieces(rs)), r}), a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), rs), P.Cmd.read(a)) : P.Bytes()}, 1n+List.length(&2, P.Bytes(), cs), h)
+      nothing_less({L.Live.reply(cs, Mn.Live.turn(~A, ~start, ~take, ~done, ~write, 0n, G.Told{Of(~A, ~start, ~take, At(rs), Pieces(rs)), r}), a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), rs), P.Cmd.read(a)) : P.Bytes()}, 1n+List.length(&2, P.Bytes(), cs), h)
 
 def session(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~rl: L.Law.Reader(~A, ~start, ~take, ~done), ~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, +n: Nat, +a: P.Bytes(), h: {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == True{} : Bool}) ->
   {L.reply(~A, ~start, ~take, ~done, ~write, n, cs, a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), Nil{}), P.Cmd.read(a)) : P.Bytes()}:
   match cs h:
     case Nil{} h:
       %Equal.sym(G.Told<A>, G.State.next(~A, ~start, ~take, ~done, ~write, Of(~A, ~start, ~take, At(Nil{}), Pieces(Nil{})), P.Cmd.read(a)), G.Told{Of(~A, ~start, ~take, Next(At(Nil{}), P.Cmd.read(a)), Pieces(Con{P.Cmd.read(a), Nil{}})), Said.bytes(~write, Nil{}, P.Cmd.read(a))}, told(~A, ~start, ~take, ~done, ~rl, ~write, Nil{}, P.Cmd.read(a))) :
-        {L.Live.said(G.Live.turn(~A, ~start, ~take, ~done, ~write, n, _)) == Said.bytes(~write, Nil{}, P.Cmd.read(a)) : P.Bytes()}
+        {L.Live.said(Mn.Live.turn(~A, ~start, ~take, ~done, ~write, n, _)) == Said.bytes(~write, Nil{}, P.Cmd.read(a)) : P.Bytes()}
       said(~A, ~start, ~take, ~done, ~write, n, Of(~A, ~start, ~take, Next(At(Nil{}), P.Cmd.read(a)), Pieces(Con{P.Cmd.read(a), Nil{}})), Said.bytes(~write, Nil{}, P.Cmd.read(a)), h)
     case Con{+q, +rest} h:
       %Equal.sym(G.Told<A>, G.State.next(~A, ~start, ~take, ~done, ~write, Of(~A, ~start, ~take, At(Nil{}), Pieces(Nil{})), P.Cmd.read(q)), G.Told{Of(~A, ~start, ~take, Next(At(Nil{}), P.Cmd.read(q)), Pieces(Con{P.Cmd.read(q), Nil{}})), Said.bytes(~write, Nil{}, P.Cmd.read(q))}, told(~A, ~start, ~take, ~done, ~rl, ~write, Nil{}, P.Cmd.read(q))) :
-        {L.Live.reply(rest, G.Live.turn(~A, ~start, ~take, ~done, ~write, n, _), a) == Said.bytes(~write, M.Back(P.Cmds.read(rest), Con{P.Cmd.read(q), Nil{}}), P.Cmd.read(a)) : P.Bytes()}
+        {L.Live.reply(rest, Mn.Live.turn(~A, ~start, ~take, ~done, ~write, n, _), a) == Said.bytes(~write, M.Back(P.Cmds.read(rest), Con{P.Cmd.read(q), Nil{}}), P.Cmd.read(a)) : P.Bytes()}
       live(~A, ~start, ~take, ~done, ~rl, ~write, rest, n, Con{P.Cmd.read(q), Nil{}}, Said.bytes(~write, Nil{}, P.Cmd.read(q)), a, h)
 
 # whole: the writer that gives no bytes when there is no page
@@ -423,14 +424,14 @@ def law_program(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> May
 # After the last command
 # ----------------------
 
-def end_said(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, t: G.Told<A>, h: {Nat.is_lt(0n, n) == False{} : Bool}) -> {L.Live.said(G.Live.turn(~A, ~start, ~take, ~done, ~write, n, t)) == Nil{} : P.Bytes()}:
+def end_said(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, t: G.Told<A>, h: {Nat.is_lt(0n, n) == False{} : Bool}) -> {L.Live.said(Mn.Live.turn(~A, ~start, ~take, ~done, ~write, n, t)) == Nil{} : P.Bytes()}:
   match n t h:
     case 0n t _:
       {==}
     case 1n++p t h:
-      nope({L.Live.said(G.Live.turn(~A, ~start, ~take, ~done, ~write, 1n+p, t)) == Nil{} : P.Bytes()}, Equal.sym(Bool, True{}, False{}, h))
+      nope({L.Live.said(Mn.Live.turn(~A, ~start, ~take, ~done, ~write, 1n+p, t)) == Nil{} : P.Bytes()}, Equal.sym(Bool, True{}, False{}, h))
 
-def end_live(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, n: Nat, t: G.Told<A>, +a: P.Bytes(), h: {Nat.is_lt(1n+List.length(&2, P.Bytes(), cs), n) == False{} : Bool}) -> {L.Live.reply(cs, G.Live.turn(~A, ~start, ~take, ~done, ~write, n, t), a) == Nil{} : P.Bytes()}:
+def end_live(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ~done: A -> Maybe<List<&2, Bk.Def>>, ~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, n: Nat, t: G.Told<A>, +a: P.Bytes(), h: {Nat.is_lt(1n+List.length(&2, P.Bytes(), cs), n) == False{} : Bool}) -> {L.Live.reply(cs, Mn.Live.turn(~A, ~start, ~take, ~done, ~write, n, t), a) == Nil{} : P.Bytes()}:
   match cs n t h:
     case Nil{} 0n _ _:
       {==}

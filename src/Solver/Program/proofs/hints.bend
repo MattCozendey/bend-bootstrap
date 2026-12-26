@@ -15,7 +15,6 @@ import ../protocol.bend as P
 import ../spec.bend as W
 import ./once.bend as O
 import ./machine.bend as M
-import ./found.bend as F
 
 # Each hint of a page of the machine is true
 # ==========================================
@@ -161,9 +160,13 @@ def page_hints(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.
 # The page of the machine, whole
 # ------------------------------
 
+# each found of the page is true of the instance and the batch
+def Page.True(page: Maybe<&2, P.Reply>, i: D.Instance, batch: List<&2, D.Question>) -> Type:
+  @at: Nat -> @w: List<&2, Bk.Term> -> W.Page.Found(page, at, w) -> @k: List<&2, Word(8n)> -> W.Asks(D.Instance.fill(i, w), batch, at, k) -> W.Found.Def(D.Instance.fill(i, w), k)
+
 # a page with Q, whose founds and hints are true of the instance and the batch
 def Answer(i: D.Instance, batch: List<&2, D.Question>, -Q: Maybe<&2, P.Reply> -> Type) -> Type:
-  Sigma<Maybe<&2, P.Reply>, page => Sigma<Q(page), _ => Sigma<F.Page.True(page, i, batch), _ => W.Page.True(i, batch, page)>>>
+  Sigma<Maybe<&2, P.Reply>, page => Sigma<Q(page), _ => Sigma<Page.True(page, i, batch), _ => W.Page.True(i, batch, page)>>>
 
 def with_hints(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~rd: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), +rs: List<&2, P.Cmd>, +a: P.Cmd, +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict,
   +ey: {M.Sent.at(rs) == P.Sent.asked{i, batch, implied} : P.Sent}, -Q: Maybe<&2, P.Reply> -> Type, q: Q(M.Said(~s, ~rows, M.At(~s, ~edit, rs), a))) -> Answer(i, batch, Q):

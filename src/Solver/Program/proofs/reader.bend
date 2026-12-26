@@ -839,5 +839,13 @@ def ends(r: J.Reader, x: R.Reader, m: Means(r, x)) -> {J.Reader.done(r) == R.Rea
       %et : {J.Reader.done(J.Reader{s, tag}) == R.Reader.done(R.Reader{y, _}) : Maybe<List<&2, Bk.Def>>}
       end(tag, s, y, e)
 
+# law_reader at the pieces ps. The match keeps the name of this proof in the arguments of the templates that take law_reader
+def reader_at(+ps: List<&2, List<&2, Word(8n)>>) -> {J.Reader.done(L.Fed(~J.Reader, ~J.Reader.start(), ~J.Reader.take, ps)) == Bk.Book.read(L.Joined(ps)) : Maybe<List<&2, Bk.Def>>}:
+  match ps:
+    case Nil{}:
+      Nu.law_from(~J.Reader, ~J.Reader.start(), ~J.Reader.take, ~J.Reader.done, ~Means, ~begins(), ~(r => x => +p => m => takes(r, x, p, m)), ~(r => x => m => ends(r, x, m)))(Nil{})
+    case Con{+p, +rest}:
+      Nu.law_from(~J.Reader, ~J.Reader.start(), ~J.Reader.take, ~J.Reader.done, ~Means, ~begins(), ~(r => x => +p => m => takes(r, x, p, m)), ~(r => x => m => ends(r, x, m)))(Con{p, rest})
+
 def law_reader() -> L.Law.Reader(~J.Reader, ~J.Reader.start(), ~J.Reader.take, ~J.Reader.done):
-  Nu.law_from(~J.Reader, ~J.Reader.start(), ~J.Reader.take, ~J.Reader.done, ~Means, ~begins(), ~(r => x => +p => m => takes(r, x, p, m)), ~(r => x => m => ends(r, x, m)))
+  +ps => reader_at(ps)
