@@ -121,6 +121,9 @@ export const getHintText = <D extends { readonly name: Name }>(hint: Hint<D>, ge
     case "open":
       return `no way yet to establish the tag ${hint.asked.tag} of ${hint.asked.name}, for the claim ${hint.asked.claim}`;
     case "guess":
-      return `a guess, which nobody has proven (${hint.chance} %)${getList([...hint.changes.map(getChangeText), ...(hint.see.length === 0 ? [] : [`a look at ${hint.see.join(", ")}`])])}`;
+      return [
+        `only a guess, nothing is proven: with these changes an answer may be found (chance ${hint.chance} of 100)${getList(hint.changes.map(getChangeText))}`,
+        ...(hint.see.length === 0 ? [] : [`worth a look: ${hint.see.join(", ")}`]),
+      ].join("\n");
   }
 };
