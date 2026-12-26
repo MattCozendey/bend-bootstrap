@@ -2096,21 +2096,6 @@ def Compiled.work(c: Compiled, +fuel: U32, qs: List<&2, D.Question>, again: Bool
     case Compiled{+i, +names, bad, whole, +over, t, more, turns}:
       Paid.of(Work.all(U32.to_nat(fuel), t, i, names, over, qs, again), i, names, bad, whole, over, more, turns, fuel)
 
-def Tried.glance.put(told: Bool, k: Unit -> Glance, t: Tried, +ks: List<&2, List<&2, Word(8n)>>) -> Tried:
-  match told t:
-    case True{} Tried{world, x, parts, ones, fails, runs, glances}:
-      Tried{world, x, parts, ones, fails, runs, Nm.Trie.set(Glance, Names.key(ks), Some{k(Unit{})}, glances)}
-    case False{} t:
-      t
-
-def Tried.glance.new(seen: Bool, +t: Tried, +open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +ks: List<&2, List<&2, Word(8n)>>) -> Tried:
-  match seen:
-    case True{}:
-      t
-    case False{}:
-      +c = Names.part(ks, Tried.x(t))
-      Tried.glance.put(Fails.told(Tried.fails(t), ks, c, open), u => Glance.with(t, open, names, bad, ks, c), t, ks)
-
 def Glance.is_for(m: Maybe<&2, Glance>, ks: List<&2, List<&2, Word(8n)>>) -> Bool:
   match m:
     case Some{Glance{js, _, _}}:
@@ -2118,26 +2103,177 @@ def Glance.is_for(m: Maybe<&2, Glance>, ks: List<&2, List<&2, Word(8n)>>) -> Boo
     case None{}:
       False{}
 
-# keeps what the runs told of the question
-def Ask.glance(ask: Ask, +t: Tried, open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>) -> Tried:
+# What rests on a name
+# --------------------
+#
+# What a run tells of a question depends on which refused defs, holes and misnamed defs the question rests on, and on no
+# other def. For many questions it is cheaper to find what rests on each of these names, once, than all that each question
+# rests on.
+
+# s: the name k, and all that rests on it
+type Near is Data:
+  Near{k: List<&2, Word(8n)>, s: Nm.Trie<Bool>}
+
+def Near.put(k: List<&2, Word(8n)>, s: Maybe<&2, Nm.Trie<Bool>>, rest: Maybe<&2, List<&2, Near>>) -> Maybe<&2, List<&2, Near>>:
+  match s rest:
+    case Some{s} Some{rest}:
+      Some{Con{Near{k, s}, rest}}
+    case _ _:
+      None{}
+
+# is_there: the book has a def k. Nothing rests on another name
+def Near.of(is_there: Bool, x: Sh.Shelf, k: List<&2, Word(8n)>) -> Maybe<&2, Nm.Trie<Bool>>:
+  match is_there:
+    case True{}:
+      Sh.Shelf.gone(x, k)
+    case False{}:
+      Some{Nm.Trie.empty{}}
+
+# x: with its index (Sh.Shelf.users)
+def Nears.of(ks: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf) -> Maybe<&2, List<&2, Near>>:
+  match ks:
+    case Nil{}:
+      Some{Nil{}}
+    case Con{+k, rest}:
+      Near.put(k, Near.of(Index.has(Sh.Shelf.x(x), k), x, k), Nears.of(rest, x))
+
+# the names of near that one of the names ks rests on
+def Nears.at(near: List<&2, Near>, +ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match near:
+    case Nil{}:
+      Nil{}
+    case Con{Near{k, s}, rest}:
+      Names.known.if(Y.Names.meet(ks, s), k, Nears.at(rest, ks))
+
+# all that the names ks rest on, but when near is known, only the names of near among them
+def Nears.part(near: Maybe<&2, List<&2, Near>>, +ks: List<&2, List<&2, Word(8n)>>, +x: Sh.Shelf) -> Part:
+  match near:
+    case Some{near}:
+      Part.of(Nears.at(near, ks))
+    case None{}:
+      Names.part(ks, x)
+
+def Whys.names(why: List<&2, Why>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match why:
+    case Nil{}:
+      rest
+    case Con{Why{_, k, _}, more}:
+      Con{k, Whys.names(more, rest)}
+
+def Fails.names(fs: List<&2, Failed>, rest: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match fs:
+    case Nil{}:
+      rest
+    case Con{Failed{_, why, _}, more}:
+      Whys.names(why, Fails.names(more, rest))
+
+def Hints.names(hs: List<&2, Sl.Hint>) -> List<&2, List<&2, Word(8n)>>:
+  match hs:
+    case Nil{}:
+      Nil{}
+    case Con{h, rest}:
+      Con{Hint.name(h), Hints.names(rest)}
+
+# the names that what is told of a question depends on
+def Told.names(fs: List<&2, Failed>, open: List<&2, List<&2, Word(8n)>>, bad: List<&2, Sl.Hint>) -> List<&2, List<&2, Word(8n)>>:
+  Fails.names(fs, List.append(&2, List<&2, Word(8n)>, open, Hints.names(bad)))
+
+# no look at the question is kept
+def Ask.is_new(ask: Ask, +t: Tried) -> Bool:
   match ask:
     case Ask.goals{+ks}:
-      Tried.glance.new(Bool.or(Parts.all(ks, Tried.parts(t)), Glance.is_for(Nm.Trie.get(Glance, Names.key(ks), Tried.glances(t)), ks)), t, open, names, bad, ks)
+      Bool.not(Bool.or(Parts.all(ks, Tried.parts(t)), Glance.is_for(Nm.Trie.get(Glance, Names.key(ks), Tried.glances(t)), ks)))
+    case _:
+      False{}
+
+def Asks.are_new.if(is_new: Bool, left: Nat, go: Nat -> Bool) -> Bool:
+  match is_new left:
+    case True{} 0n:
+      True{}
+    case True{} 1n+left:
+      go(left)
+    case False{} left:
+      go(left)
+
+# more than left of the first m questions are new
+def Asks.are_new(m: Nat, qs: List<&2, D.Question>, left: Nat, +t: Tried, +names: Nm.Trie<Bool>) -> Bool:
+  match m qs:
+    case 1n+m Con{q, rest}:
+      Asks.are_new.if(Ask.is_new(Question.ask(q, names), t), left, left => Asks.are_new(m, rest, left, t, names))
+    case _ _:
+      False{}
+
+# for how many names at most it is found what rests on them. A question looks at each one
+def NEAR() -> Nat:
+  32n
+
+def Nears.if(many: Bool, ks: List<&2, List<&2, Word(8n)>>, x: Sh.Shelf) -> Maybe<&2, List<&2, Near>>:
+  match many:
+    case True{}:
+      Nears.of(ks, Sh.Shelf.users(x))
+    case False{}:
+      None{}
+
+def Nears.are_few(few: Bool, many: Unit -> Bool) -> Bool:
+  match few:
+    case True{}:
+      many(Unit{})
+    case False{}:
+      False{}
+
+# the first look for a name can make the index of the shelf, so a few questions are not worth it
+def Tried.near(m: Nat, qs: List<&2, D.Question>, +t: Tried, open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>) -> Maybe<&2, List<&2, Near>>:
+  +ks = Told.names(Tried.fails(t), open, bad)
+  +n = List.length(&2, List<&2, Word(8n)>, ks)
+  Nears.if(Nears.are_few(Nat.is_le(n, NEAR()), u => Asks.are_new(m, qs, Nat.add(8n, n), t, names)), ks, Tried.x(t))
+
+def Limit.if(hs: List<&2, Sl.Hint>, limit: Unit -> List<&2, Sl.Hint>) -> List<&2, Sl.Hint>:
+  match hs:
+    case Con{h, rest}:
+      Con{h, rest}
+    case Nil{}:
+      limit(Unit{})
+
+# Glance.of, when a run told something of the question. c: Nears.part
+def Glance.told(+t: Tried, +open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, +ks: List<&2, List<&2, Word(8n)>>, +c: Part) -> Glance:
+  +x = Tried.x(t)
+  Glance.if(Fails.clear(Tried.fails(t), ks, c), ks, u => Limit.if(Names.hints(ks, names, bad, Tried.fails(t), c, open), v => Limit.hints(Part.book(Names.part(ks, x), x), open)))
+
+def Tried.glance.put(told: Bool, k: Unit -> Glance, t: Tried, +ks: List<&2, List<&2, Word(8n)>>) -> Tried:
+  match told t:
+    case True{} Tried{world, x, parts, ones, fails, runs, glances}:
+      Tried{world, x, parts, ones, fails, runs, Nm.Trie.set(Glance, Names.key(ks), Some{k(Unit{})}, glances)}
+    case False{} t:
+      t
+
+def Tried.glance.new(seen: Bool, +t: Tried, +open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, near: Maybe<&2, List<&2, Near>>, +ks: List<&2, List<&2, Word(8n)>>) -> Tried:
+  match seen:
+    case True{}:
+      t
+    case False{}:
+      +c = Nears.part(near, ks, Tried.x(t))
+      Tried.glance.put(Fails.told(Tried.fails(t), ks, c, open), u => Glance.told(t, open, names, bad, ks, c), t, ks)
+
+# keeps what the runs told of the question
+def Ask.glance(ask: Ask, +t: Tried, open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>, near: Maybe<&2, List<&2, Near>>) -> Tried:
+  match ask:
+    case Ask.goals{+ks}:
+      Tried.glance.new(Bool.or(Parts.all(ks, Tried.parts(t)), Glance.is_for(Nm.Trie.get(Glance, Names.key(ks), Tried.glances(t)), ks)), t, open, names, bad, near, ks)
     case _:
       t
 
 # for the first m questions
-def Tried.glance(m: Nat, qs: List<&2, D.Question>, t: Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>) -> Tried:
+def Tried.glance(m: Nat, qs: List<&2, D.Question>, t: Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, Near>>) -> Tried:
   match m qs:
     case 1n+m Con{q, rest}:
-      Tried.glance(m, rest, Ask.glance(Question.ask(q, names), t, open, names, bad), open, names, bad)
+      Tried.glance(m, rest, Ask.glance(Question.ask(q, names), t, open, names, bad, near), open, names, bad, near)
     case _ _:
       t
 
-def Tried.glance.if(told: Bool, m: Nat, qs: List<&2, D.Question>, t: Tried, open: List<&2, List<&2, Word(8n)>>, names: Nm.Trie<Bool>, bad: List<&2, Sl.Hint>) -> Tried:
+def Tried.glance.if(told: Bool, +m: Nat, +qs: List<&2, D.Question>, +t: Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>) -> Tried:
   match told:
     case True{}:
-      Tried.glance(m, qs, t, open, names, bad)
+      Tried.glance(m, qs, t, open, names, bad, Tried.near(m, qs, t, open, names, bad))
     case False{}:
       t
 

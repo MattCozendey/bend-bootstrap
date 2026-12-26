@@ -72,36 +72,37 @@ def put_bare(told: Bool, -k: Unit -> V.Glance, t: V.Tried, -ks: List<&2, List<&2
     case False{} t:
       {==}
 
-def new_bare(seen: Bool, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +ks: List<&2, List<&2, Word(8n)>>) -> {Ba.bare(V.Tried.glance.new(seen, t, open, names, bad, ks)) == Ba.bare(t) : V.Tried}:
+def new_bare(seen: Bool, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>, +ks: List<&2, List<&2, Word(8n)>>) -> {Ba.bare(V.Tried.glance.new(seen, t, open, names, bad, near, ks)) == Ba.bare(t) : V.Tried}:
   match seen:
     case True{}:
       {==}
     case False{}:
-      put_bare(V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open), u => V.Glance.with(t, open, names, bad, ks, V.Names.part(ks, V.Tried.x(t))), t, ks)
+      +c = V.Nears.part(near, ks, V.Tried.x(t))
+      put_bare(V.Fails.told(V.Tried.fails(t), ks, c, open), u => V.Glance.told(t, open, names, bad, ks, c), t, ks)
 
-def ask_bare(a: V.Ask, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>) -> {Ba.bare(V.Ask.glance(a, t, open, names, bad)) == Ba.bare(t) : V.Tried}:
+def ask_bare(a: V.Ask, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>) -> {Ba.bare(V.Ask.glance(a, t, open, names, bad, near)) == Ba.bare(t) : V.Tried}:
   match a:
     case V.Ask.goals{+ks}:
-      new_bare(Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, open, names, bad, ks)
+      new_bare(Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, open, names, bad, near, ks)
     case V.Ask.bad{_}:
       {==}
     case V.Ask.open{_, _}:
       {==}
 
-def looks_bare(m: Nat, qs: List<&2, S.Question>, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>) -> {Ba.bare(V.Tried.glance(m, qs, t, open, names, bad)) == Ba.bare(t) : V.Tried}:
+def looks_bare(m: Nat, qs: List<&2, S.Question>, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>) -> {Ba.bare(V.Tried.glance(m, qs, t, open, names, bad, near)) == Ba.bare(t) : V.Tried}:
   match m qs:
     case 0n _:
       {==}
     case 1n+m Nil{}:
       {==}
     case 1n+m Con{+q, rest}:
-      +u = V.Ask.glance(V.Question.ask(q, names), t, open, names, bad)
-      Equal.trans(V.Tried, Ba.bare(V.Tried.glance(m, rest, u, open, names, bad)), Ba.bare(u), Ba.bare(t), looks_bare(m, rest, u, open, names, bad), ask_bare(V.Question.ask(q, names), t, open, names, bad))
+      +u = V.Ask.glance(V.Question.ask(q, names), t, open, names, bad, near)
+      Equal.trans(V.Tried, Ba.bare(V.Tried.glance(m, rest, u, open, names, bad, near)), Ba.bare(u), Ba.bare(t), looks_bare(m, rest, u, open, names, bad, near), ask_bare(V.Question.ask(q, names), t, open, names, bad, near))
 
 def look_if(any: Bool, +m: Nat, +qs: List<&2, S.Question>, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>) -> {Ba.bare(V.Tried.glance.if(any, m, qs, t, open, names, bad)) == Ba.bare(t) : V.Tried}:
   match any:
     case True{}:
-      looks_bare(m, qs, t, open, names, bad)
+      looks_bare(m, qs, t, open, names, bad, V.Tried.near(m, qs, t, open, names, bad))
     case False{}:
       {==}
 
