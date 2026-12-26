@@ -7,9 +7,7 @@ import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../ones.bend as On
 import ../shelf.bend as Sh
 import ../solver.bend as V
@@ -94,12 +92,12 @@ def part_some(+book: Defs(), +open: Names(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, 
 # A look
 # ------
 
-def Shows(-i: S.Instance, -ks: Names(), -left: U32, g: V.Glance) -> Data:
+def Shows(-i: D.Instance, -ks: Names(), -left: U32, g: V.Glance) -> Data:
   match g:
     case V.Glance{_, clear, hs}:
       Sp.And<Lk.All(i, ks, left, hs), Is(Bool.or(clear, Li.Some_(Sl.Hint, hs)))>
 
-def shows_if(clear: Bool, -i: S.Instance, +ks: Names(), -left: U32, -hs: Unit -> Lk.Hints(), h: {clear == False{} : Bool} -> Lk.All(i, ks, left, hs(Unit{})), s: Is(Li.Some_(Sl.Hint, hs(Unit{})))) -> Shows(i, ks, left, V.Glance.if(clear, ks, hs)):
+def shows_if(clear: Bool, -i: D.Instance, +ks: Names(), -left: U32, -hs: Unit -> Lk.Hints(), h: {clear == False{} : Bool} -> Lk.All(i, ks, left, hs(Unit{})), s: Is(Li.Some_(Sl.Hint, hs(Unit{})))) -> Shows(i, ks, left, V.Glance.if(clear, ks, hs)):
   match clear:
     case True{}:
       Sp.And{Unit{}, {==}}
@@ -107,11 +105,11 @@ def shows_if(clear: Bool, -i: S.Instance, +ks: Names(), -left: U32, -hs: Unit ->
       Sp.And{h({==}), s}
 
 def look_shows(+book: Defs(), +open: Names(), +world: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, To.Filled(book, open)>, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, +ks: Names(), -left: U32,
-  hf: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(S.Instance{book, open}, V.World.given(open, book), x, f)), +hn: Is(Li.Some_(Name(), ks)), +hk: O.In(ks, Sl.Defs.names(book)), hz: {V.Fails.clear(fs, ks, Pt.P(x, ks)) == False{} : Bool} -> {V.Fails.told(fs, ks, Pt.P(x, ks), open) == False{} : Bool} -> Is(U32.is_zero(left))) ->
-  Shows(S.Instance{book, open}, ks, left, Lo.Look(S.Instance{book, open}, V.Tried{world, x, ps, ones, fs, rs, g}, ks)):
+  hf: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(D.Instance{book, open}, V.World.given(open, book), x, f)), +hn: Is(Li.Some_(Name(), ks)), +hk: O.In(ks, Sl.Defs.names(book)), hz: {V.Fails.clear(fs, ks, Pt.P(x, ks)) == False{} : Bool} -> {V.Fails.told(fs, ks, Pt.P(x, ks), open) == False{} : Bool} -> Is(U32.is_zero(left))) ->
+  Shows(D.Instance{book, open}, ks, left, Lo.Look(D.Instance{book, open}, V.Tried{world, x, ps, ones, fs, rs, g}, ks)):
   +t = {V.Tried{world, x, ps, ones, fs, rs, g} : V.Tried}
   +bad = V.Hints.bad(book, H.Known(book))
-  shows_if(V.Fails.clear(fs, ks, Pt.P(x, ks)), S.Instance{book, open}, ks, left, u => V.Tried.hints(t, open, H.Known(book), bad, ks, Pt.P(x, ks)),
+  shows_if(V.Fails.clear(fs, ks, Pt.P(x, ks)), D.Instance{book, open}, ks, left, u => V.Tried.hints(t, open, H.Known(book), bad, ks, Pt.P(x, ks)),
     c => Lk.looks(book, open, world, x, sf, ps, ones, fs, rs, g, ks, left, hf, hn, hk, hz(c)), Li.hints_some(t, open, H.Known(book), bad, ks, Pt.P(x, ks), part_some(book, open, x, sf, ks, hn, hk)))
 
 def told_not(-G: Data, -b: Bool, h: Is(b), e: {b == False{} : Bool}) -> G:
@@ -119,14 +117,14 @@ def told_not(-G: Data, -b: Bool, h: Is(b), e: {b == False{} : Bool}) -> G:
 
 # a new look or a kept one
 def saw_shows(-g: V.Glance, +book: Defs(), +open: Names(), +world: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, To.Filled(book, open)>, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, +gs: Nm.Trie<V.Glance>, +ks: Names(), -left: U32,
-  hf: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(S.Instance{book, open}, V.World.given(open, book), x, f)), +hn: Is(Li.Some_(Name(), ks)), +hk: O.In(ks, Sl.Defs.names(book)), hz: {V.Fails.clear(fs, ks, Pt.P(x, ks)) == False{} : Bool} -> {V.Fails.told(fs, ks, Pt.P(x, ks), open) == False{} : Bool} -> Is(U32.is_zero(left)),
-  s: Cy.Saw<g, V.Tried{world, x, ps, ones, fs, rs, gs}, S.Instance{book, open}, ks>) -> Shows(S.Instance{book, open}, ks, left, g):
+  hf: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(D.Instance{book, open}, V.World.given(open, book), x, f)), +hn: Is(Li.Some_(Name(), ks)), +hk: O.In(ks, Sl.Defs.names(book)), hz: {V.Fails.clear(fs, ks, Pt.P(x, ks)) == False{} : Bool} -> {V.Fails.told(fs, ks, Pt.P(x, ks), open) == False{} : Bool} -> Is(U32.is_zero(left)),
+  s: Cy.Saw<g, V.Tried{world, x, ps, ones, fs, rs, gs}, D.Instance{book, open}, ks>) -> Shows(D.Instance{book, open}, ks, left, g):
   match s:
     case Cy.Saw.new{e}:
-      %Equal.sym(V.Glance, g, Lo.Look(S.Instance{book, open}, V.Tried{world, x, ps, ones, fs, rs, gs}, ks), e) : Shows(S.Instance{book, open}, ks, left, _)
+      %Equal.sym(V.Glance, g, Lo.Look(D.Instance{book, open}, V.Tried{world, x, ps, ones, fs, rs, gs}, ks), e) : Shows(D.Instance{book, open}, ks, left, _)
       look_shows(book, open, world, x, sf, ps, ones, fs, rs, gs, ks, left, hf, hn, hk, hz)
     case Cy.Saw.told{+h, e}:
-      %Equal.sym(V.Glance, g, Lo.Look(S.Instance{book, open}, Lo.Bare(x, fs), ks), e) : Shows(S.Instance{book, open}, ks, left, _)
+      %Equal.sym(V.Glance, g, Lo.Look(D.Instance{book, open}, Lo.Bare(x, fs), ks), e) : Shows(D.Instance{book, open}, ks, left, _)
       look_shows(book, open, Nil{}, x, sf, Nil{}, Nm.Trie.empty{}, fs, Nil{}, Nm.Trie.empty{}, ks, left, hf, hn, hk, _ => n => told_not(Is(U32.is_zero(left)), V.Fails.told(fs, ks, Pt.P(x, ks), open), h, n))
 
 # The instance as its own partial result
@@ -157,8 +155,8 @@ def self_free(ks: Names(), +names: Names(), +open: Names(), +h: O.In(ks, open)) 
         Lk.or_left(Th.Names.has(open, k), Bool.not(Th.Names.has(names, k)), K.and.l(Th.Names.has(open, k), Th.Names.within(rest, open), h)),
         self_free(rest, names, open, K.and.r(Th.Names.has(open, k), Th.Names.within(rest, open), h)))
 
-def self_true(+ds: Defs(), +open: Names(), +q: S.Question, +ks: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(S.Instance{ds, open})) == V.Ask.goals{ks} : V.Ask}, +hw: O.In(open, Sl.Defs.names(ds)), +hk: O.In(ks, open)) -> Sl.Partial.True(S.Instance{ds, open}, q, Nil{}, S.Instance{ds, open}):
-  +i = {S.Instance{ds, open} : S.Instance}
+def self_true(+ds: Defs(), +open: Names(), +q: D.Question, +ks: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(D.Instance{ds, open})) == V.Ask.goals{ks} : V.Ask}, +hw: O.In(open, Sl.Defs.names(ds)), +hk: O.In(ks, open)) -> Sl.Partial.True(D.Instance{ds, open}, q, Nil{}, D.Instance{ds, open}):
+  +i = {D.Instance{ds, open} : D.Instance}
   +e = Equal.sym(Names(), List.append(&2, Name(), open, Nil{}), open, Go.app_nil(open))
   Tuple{Bo.question_known(q, i, Sp.Names.marked(i), ks, {==}, ea),
     Tuple{{==},
@@ -171,24 +169,24 @@ def self_true(+ds: Defs(), +open: Names(), +q: S.Question, +ks: Names(), +ea: {V
 # What is known of a hint makes it true
 # -------------------------------------
 
-def partial_is(-i: S.Instance, -q: S.Question, -left: U32, -h: Sl.Hint, -all: List<&2, Sl.Choice>, -new: List<&2, Sh.New>, -ds: Defs(), -open: Names(), +e: {h == Sl.Hint.partial{Sh.Choices.names(all), Hp.Next(ds, open, all, new)} : Sl.Hint}, m: Hp.Means(i, q, h)) -> Sl.Hint.True(i, left, h, q):
+def partial_is(-i: D.Instance, -q: D.Question, -left: U32, -h: Sl.Hint, -all: List<&2, Sl.Choice>, -new: List<&2, Sh.New>, -ds: Defs(), -open: Names(), +e: {h == Sl.Hint.partial{Sh.Choices.names(all), Hp.Next(ds, open, all, new)} : Sl.Hint}, m: Hp.Means(i, q, h)) -> Sl.Hint.True(i, left, h, q):
   %Equal.sym(Sl.Hint, h, Sl.Hint.partial{Sh.Choices.names(all), Hp.Next(ds, open, all, new)}, e) : Sl.Hint.True(i, left, _, q)
   (%e : Hp.Means(i, q, _); m)
 
-def best_at(i: S.Instance, -q: S.Question, -left: U32, +h: Sl.Hint, -ks: Names(), x: Sp.Partial.Of<i, ks, h>, m: Hp.Means(i, q, h)) -> Sl.Hint.True(i, left, h, q):
+def best_at(i: D.Instance, -q: D.Question, -left: U32, +h: Sl.Hint, -ks: Names(), x: Sp.Partial.Of<i, ks, h>, m: Hp.Means(i, q, h)) -> Sl.Hint.True(i, left, h, q):
   match i x:
-    case S.Instance{+ds, +open} Sp.Partial.Of{_, _, +all, +new, _, _, _, _, _, +eh, _, _}:
-      partial_is(S.Instance{ds, open}, q, left, h, all, new, ds, open, Equal.trans(Sl.Hint, h, T.Partial.of(S.Instance{ds, open}, all, new), Sl.Hint.partial{Sh.Choices.names(all), Hp.Next(ds, open, all, new)}, eh, Hp.hint_of(all, new, ds, open)), m)
+    case D.Instance{+ds, +open} Sp.Partial.Of{_, _, +all, +new, _, _, _, _, _, +eh, _, _}:
+      partial_is(D.Instance{ds, open}, q, left, h, all, new, ds, open, Equal.trans(Sl.Hint, h, T.Partial.of(D.Instance{ds, open}, all, new), Sl.Hint.partial{Sh.Choices.names(all), Hp.Next(ds, open, all, new)}, eh, Hp.hint_of(all, new, ds, open)), m)
 
-def best_true(+i: S.Instance, +q: S.Question, +ks: Names(), -left: U32, +h: Sl.Hint, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, +x: Sp.Partial.Of<i, ks, h>) -> Sl.Hint.True(i, left, h, q):
+def best_true(+i: D.Instance, +q: D.Question, +ks: Names(), -left: U32, +h: Sl.Hint, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, +x: Sp.Partial.Of<i, ks, h>) -> Sl.Hint.True(i, left, h, q):
   best_at(i, q, left, h, ks, x, Hp.best(i, q, ks, h, ea, x))
 
-def self_of(i: S.Instance, +q: S.Question, +ks: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, +hw: O.In(Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))), +hk: O.In(ks, Sl.Instance.open(i))) -> Sl.Partial.True(i, q, Nil{}, i):
+def self_of(i: D.Instance, +q: D.Question, +ks: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, +hw: O.In(Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i))), +hk: O.In(ks, Sl.Instance.open(i))) -> Sl.Partial.True(i, q, Nil{}, i):
   match i:
-    case S.Instance{+ds, +open}:
+    case D.Instance{+ds, +open}:
       self_true(ds, open, q, ks, ea, hw, hk)
 
-def means(+i: S.Instance, +q: S.Question, +ks: Names(), +left: U32, +h: Sl.Hint, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, x: Lk.Tells<i, ks, left, h>) -> Sl.Hint.True(i, left, h, q):
+def means(+i: D.Instance, +q: D.Question, +ks: Names(), +left: U32, +h: Sl.Hint, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, x: Lk.Tells<i, ks, left, h>) -> Sl.Hint.True(i, left, h, q):
   match x:
     case Lk.Tells.ok{x}:
       H.hint_true(i, h, left, q, x)
@@ -207,35 +205,35 @@ def means(+i: S.Instance, +q: S.Question, +ks: Names(), +left: U32, +h: Sl.Hint,
 # What is said of a question
 # --------------------------
 
-def Trues(i: S.Instance, q: S.Question, left: U32, hs: Lk.Hints()) -> Type:
+def Trues(i: D.Instance, q: D.Question, left: U32, hs: Lk.Hints()) -> Type:
   match hs:
     case Nil{}:
       Unit
     case Con{h, rest}:
       Sigma<Sl.Hint.True(i, left, h, q), _ => Trues(i, q, left, rest)>
 
-def trues(hs: Lk.Hints(), +i: S.Instance, +q: S.Question, +ks: Names(), +left: U32, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, x: Lk.All(i, ks, left, hs)) -> Trues(i, q, left, hs):
+def trues(hs: Lk.Hints(), +i: D.Instance, +q: D.Question, +ks: Names(), +left: U32, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, x: Lk.All(i, ks, left, hs)) -> Trues(i, q, left, hs):
   match hs x:
     case Nil{} _:
       Unit{}
     case Con{+h, +rest} Sp.And{a, b}:
       Tuple{means(i, q, ks, left, h, ea, a), trues(rest, i, q, ks, left, ea, b)}
 
-def Fine(i: S.Instance, q: S.Question, left: U32, y: V.Say) -> Type:
+def Fine(i: D.Instance, q: D.Question, left: U32, y: V.Say) -> Type:
   match y:
     case V.Say.found{_}:
       Unit
     case V.Say.unknown{hs}:
       Sigma<Trues(i, q, left, hs), _ => Is(Li.Some_(Sl.Hint, hs))>
 
-def fine_if(b: Bool, -i: S.Instance, -q: S.Question, -left: U32, -room: Bool, -world: List<&2, Bk.Term>, -rest: Unit -> V.Say, h: {b == False{} : Bool} -> Fine(i, q, left, rest(Unit{}))) -> Fine(i, q, left, V.Say.if(b, room, world, rest)):
+def fine_if(b: Bool, -i: D.Instance, -q: D.Question, -left: U32, -room: Bool, -world: List<&2, Bk.Term>, -rest: Unit -> V.Say, h: {b == False{} : Bool} -> Fine(i, q, left, rest(Unit{}))) -> Fine(i, q, left, V.Say.if(b, room, world, rest)):
   match b:
     case True{}:
       Unit{}
     case False{}:
       h({==})
 
-def fine_tried(ts: List<&2, V.Tried>, -i: S.Instance, -q: S.Question, -left: U32, +ks: Names(), +room: Bool, -rest: Unit -> V.Say, h: Fine(i, q, left, rest(Unit{}))) -> Fine(i, q, left, V.Tried.say(ts, ks, room, rest)):
+def fine_tried(ts: List<&2, V.Tried>, -i: D.Instance, -q: D.Question, -left: U32, +ks: Names(), +room: Bool, -rest: Unit -> V.Say, h: Fine(i, q, left, rest(Unit{}))) -> Fine(i, q, left, V.Tried.say(ts, ks, room, rest)):
   match ts:
     case Nil{}:
       h
@@ -245,10 +243,10 @@ def fine_tried(ts: List<&2, V.Tried>, -i: S.Instance, -q: S.Question, -left: U32
 # more hints
 # ----------
 
-def Known(i: S.Instance, ks: Names(), left: U32, hs: Lk.Hints()) -> Data:
+def Known(i: D.Instance, ks: Names(), left: U32, hs: Lk.Hints()) -> Data:
   Sp.And<Lk.All(i, ks, left, hs), Is(Li.Some_(Sl.Hint, hs))>
 
-def best_more(b: V.Best, -i: S.Instance, -ks: Names(), -left: U32, -hs: Lk.Hints(), o: Sp.Best.Ok(i, ks, b), h: Known(i, ks, left, hs)) -> Known(i, ks, left, V.Best.put(b, hs)):
+def best_more(b: V.Best, -i: D.Instance, -ks: Names(), -left: U32, -hs: Lk.Hints(), o: Sp.Best.Ok(i, ks, b), h: Known(i, ks, left, hs)) -> Known(i, ks, left, V.Best.put(b, hs)):
   match b o h:
     case V.Best{_, None{}} _ h:
       h
@@ -262,13 +260,13 @@ def more_some(a: Lk.Hints(), -b: Lk.Hints(), h: Is(Li.Some_(Sl.Hint, b))) -> Is(
     case Con{_, _}:
       {==}
 
-def ok_more(a: Lk.Hints(), +i: S.Instance, -ks: Names(), -left: U32, -hs: Lk.Hints(), o: H.Listed(i, a), h: Known(i, ks, left, hs)) -> Known(i, ks, left, List.append(&2, Sl.Hint, a, hs)):
+def ok_more(a: Lk.Hints(), +i: D.Instance, -ks: Names(), -left: U32, -hs: Lk.Hints(), o: H.Listed(i, a), h: Known(i, ks, left, hs)) -> Known(i, ks, left, List.append(&2, Sl.Hint, a, hs)):
   match h:
     case Sp.And{x, s}:
       +a = a
       Sp.And{Lk.join(a, i, ks, left, hs, Lk.of_ok(a, i, ks, left, o), x), more_some(a, hs, s)}
 
-def turn_if(b: Bool, +js: Names(), +ks: Names(), +stay: V.Best, +split: V.Best, +hints: Lk.Hints(), +more: List<&2, V.Turn>, +rest: Lk.Hints(), +i: S.Instance, -left: U32, eb: {V.Names.same(js, ks) == b : Bool}, oa: Sp.Best.Ok(i, js, stay), ob: Sp.Best.Ok(i, js, split), oh: H.Listed(i, hints), h: Known(i, ks, left, rest),
+def turn_if(b: Bool, +js: Names(), +ks: Names(), +stay: V.Best, +split: V.Best, +hints: Lk.Hints(), +more: List<&2, V.Turn>, +rest: Lk.Hints(), +i: D.Instance, -left: U32, eb: {V.Names.same(js, ks) == b : Bool}, oa: Sp.Best.Ok(i, js, stay), ob: Sp.Best.Ok(i, js, split), oh: H.Listed(i, hints), h: Known(i, ks, left, rest),
   go: Known(i, ks, left, rest) -> Known(i, ks, left, V.Turns.hints(more, ks, rest))) -> Known(i, ks, left, V.Turn.hints.if(b, u => V.Best.put(stay, V.Best.put(split, List.append(&2, Sl.Hint, hints, rest))), v => V.Turns.hints(more, ks, rest))):
   match b:
     case True{}:
@@ -278,7 +276,7 @@ def turn_if(b: Bool, +js: Names(), +ks: Names(), +stay: V.Best, +split: V.Best, 
     case False{}:
       go(h)
 
-def turns_more(ts: List<&2, V.Turn>, +ks: Names(), +rest: Lk.Hints(), +i: S.Instance, -left: U32, o: Sp.Every(V.Turn, ts, u => Sp.Turn.Ok(i, u)), h: Known(i, ks, left, rest)) -> Known(i, ks, left, V.Turns.hints(ts, ks, rest)):
+def turns_more(ts: List<&2, V.Turn>, +ks: Names(), +rest: Lk.Hints(), +i: D.Instance, -left: U32, o: Sp.Every(V.Turn, ts, u => Sp.Turn.Ok(i, u)), h: Known(i, ks, left, rest)) -> Known(i, ks, left, V.Turns.hints(ts, ks, rest)):
   match ts o:
     case Nil{} _:
       h
@@ -292,7 +290,7 @@ def within_is(ks: Names(), +open: Names(), +h: Is(V.Names.within(ks, open))) -> 
     case Con{+k, +rest}:
       K.and.i(Th.Names.has(open, k), Th.Names.within(rest, open), K.and.l(Th.Names.has(open, k), V.Names.within(rest, open), h), within_is(rest, open, K.and.r(Th.Names.has(open, k), V.Names.within(rest, open), h)))
 
-def put_more(whole: Bool, once: Bool, inside: Bool, +i: S.Instance, +ks: Names(), -left: U32, -hs: Lk.Hints(), hw: {whole == True{} : Bool} -> O.In(Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))), hk: {inside == True{} : Bool} -> O.In(ks, Sl.Instance.open(i)), h: Known(i, ks, left, hs)) ->
+def put_more(whole: Bool, once: Bool, inside: Bool, +i: D.Instance, +ks: Names(), -left: U32, -hs: Lk.Hints(), hw: {whole == True{} : Bool} -> O.In(Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i))), hk: {inside == True{} : Bool} -> O.In(ks, Sl.Instance.open(i)), h: Known(i, ks, left, hs)) ->
   Known(i, ks, left, V.Goals.put(Bool.and(whole, Bool.and(once, inside)), i, hs)):
   match whole once inside h:
     case True{} True{} True{} Sp.And{a, _}:
@@ -304,12 +302,12 @@ def put_more(whole: Bool, once: Bool, inside: Bool, +i: S.Instance, +ks: Names()
     case False{} _ _ h:
       h
 
-def fine_known(+hs: Lk.Hints(), +i: S.Instance, +q: S.Question, +ks: Names(), +left: U32, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, h: Known(i, ks, left, hs)) -> Fine(i, q, left, V.Say.unknown{hs}):
+def fine_known(+hs: Lk.Hints(), +i: D.Instance, +q: D.Question, +ks: Names(), +left: U32, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, h: Known(i, ks, left, hs)) -> Fine(i, q, left, V.Say.unknown{hs}):
   match h:
     case Sp.And{a, s}:
       Tuple{trues(hs, i, q, ks, left, ea, a), s}
 
-def goals_fine(g: V.Glance, +i: S.Instance, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +q: S.Question, +ks: Names(), +left: U32, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask},
+def goals_fine(g: V.Glance, +i: D.Instance, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +q: D.Question, +ks: Names(), +left: U32, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask},
   +ew: {whole == V.Names.marked(Sl.Instance.open(i), Sp.Names.marked(i)) : Bool}, +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), h: Shows(i, ks, left, g)) -> Fine(i, q, left, V.Goals.say(g, i, Sp.Names.marked(i), whole, world, more, turns, room, ks)):
   match g h:
     case V.Glance{_, +clear, +hs} Sp.And{+a, +s}:
@@ -318,5 +316,5 @@ def goals_fine(g: V.Glance, +i: S.Instance, +whole: Bool, +world: List<&2, Bk.Te
       +all = V.Goals.put(Bool.and(whole, Bool.and(once, inside)), i, V.Turns.hints(turns, ks, hs))
       fine_if(clear, i, q, left, room, world, u => V.Tried.say(more, ks, room, v => V.Say.unknown{all}), c => fine_tried(more, i, q, left, ks, room, v => V.Say.unknown{all},
         fine_known(all, i, q, ks, left, ea, put_more(whole, once, inside, i, ks, left, V.Turns.hints(turns, ks, hs),
-          w => Tt.marked_in(Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i)), (%ew : Is(_); w)), y => within_is(ks, Sl.Instance.open(i), y),
+          w => Tt.marked_in(Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i)), (%ew : Is(_); w)), y => within_is(ks, Sl.Instance.open(i), y),
           turns_more(turns, ks, hs, i, left, us, Sp.And{a, (%c : Is(Bool.or(_, Li.Some_(Sl.Hint, hs))); s)})))))

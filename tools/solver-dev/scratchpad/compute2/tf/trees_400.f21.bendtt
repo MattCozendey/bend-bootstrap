@@ -1,2 +1,0 @@
-mt73 : {(mirror (full +n10)) == (full +n8) : Tree} =
-  {==}

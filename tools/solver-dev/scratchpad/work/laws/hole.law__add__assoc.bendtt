@@ -1,2 +1,0 @@
-law__add__assoc : ∀x0 : Nat -> ∀x1 : Nat -> ∀x2 : Nat -> {(Nat.add (Nat.add x0 x1) x2) == (Nat.add x0 (Nat.add x1 x2)) : Nat} =
-  λ{}

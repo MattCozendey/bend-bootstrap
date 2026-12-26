@@ -1,2 +1,0 @@
-law__add__assoc : ∀x0 : Nat -> ∀x1 : Nat -> ∀x2 : Nat -> {(Nat.add (Nat.add x0 x1) x2) == (Nat.add x0 (Nat.add x1 x2)) : Nat} =
-  λ{(,): λ{.Zero: λ{(): λx0 => λx1 => {==}; λ{}}; λ{.Succ: λ{(,): λx0 => λ{(): λx1 => λx2 => %{%(((law__add__assoc x0) x1) x2) : x3, x4 => {x3 == ((Nat.add ((Nat.add x0) x1)) x2) : Nat}; {==} : {((Nat.add x0) ((Nat.add x1) x2)) == ((Nat.add ((Nat.add x0) x1)) x2) : Nat}} : x3, x4 => {(.Succ, (x3, ())) == (.Succ, (((Nat.add x0) ((Nat.add x1) x2)), ())) : Nat}; {==}; λ{}}}; λ{}}}}

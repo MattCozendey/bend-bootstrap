@@ -11,7 +11,7 @@ import ../impl.bend as C
 import ../laws.bend as La
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
-import ../../Terms/proofs/subst.bend as Ts
+import ../../../Compiler/shared/wasm/word.bend as W
 import ./state.bend as St
 import ./impl.bend as I
 import ./top_ask.bend as As
@@ -85,7 +85,7 @@ def ask_letters(+cs: List<&2, Bytes()>, +n: U32) -> {List.length(&2, Word(8n), V
 # ----------
 
 def is_49(+b: Word(8n), h: {V.Byte.is_one(b) == True{} : Bool}) -> {U32.is_eq(Sd.Byte.to_u32(b), 49) == True{} : Bool}:
-  %Equal.sym(Word(8n), b, Sd.Byte.from_u32(49), Ts.byte_same(b, Sd.Byte.from_u32(49), h)) : {U32.is_eq(Sd.Byte.to_u32(_), 49) == True{} : Bool}
+  %Equal.sym(Word(8n), b, Sd.Byte.from_u32(49), W.byte_same(b, Sd.Byte.from_u32(49), h)) : {U32.is_eq(Sd.Byte.to_u32(_), 49) == True{} : Bool}
   {==}
 
 def one_less(n: Nat) -> Nat:

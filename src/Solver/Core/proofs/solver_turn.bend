@@ -5,8 +5,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
-import ../../laws.bend as Old
+import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
@@ -109,7 +108,7 @@ def app_ok(ts: Worlds(), +t: V.Tried, +i: S.Instance, h: Sp.Every(V.Tried, ts, t
 def Empty.turn(+ks: Names()) -> V.Turn:
   V.Turn{ks, Nil{}, 0, U32.inc(T.LAST()), Nil{}, Nil{}, 0, T.Best.none(), T.Best.none()}
 
-def found_at(+i: S.Instance, +at: V.Tried, +more: Worlds(), +turns: List<&2, V.Turn>, +fuel: U32, +fuel2: U32, eg: {V.Tried.world(at) == V.World.given(Sl.Instance.open(i), Old.Instance.book(i)) : List<&2, Bk.Term>}, tt: Sp.Tried.Ok(i, at), tm: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), us: Tu.TurnsOk(i, turns),
+def found_at(+i: S.Instance, +at: V.Tried, +more: Worlds(), +turns: List<&2, V.Turn>, +fuel: U32, +fuel2: U32, eg: {V.Tried.world(at) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, tt: Sp.Tried.Ok(i, at), tm: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), us: Tu.TurnsOk(i, turns),
   +t: V.Tried, +ks: Names(), ht: Sp.Tried.Ok(i, t), +hh: Is(V.Tried.has(t, ks)), le: Is(U32.is_le(fuel2, fuel))) -> Rw.Went<i, Co.At(i, at, more, turns), fuel, T.Compiled.found(Co.At(i, at, more, turns), t, ks), fuel2>:
   Rw.Went{Sp.Compiled.Of{{==}, {==}, {==}, eg, {==}, {==}, tt, app_ok(more, t, i, tm, ht), Sp.And{Sp.And{{==}, Sp.And{Unit{}, Sp.And{Unit{}, Unit{}}}}, Tu.drop_ok(turns, ks, i, us)}}, le,
     +q => +room => +room2 => Tu.ask_turns(V.Question.ask(q, Sp.Names.marked(i)), i, Co.Whole(i), at, more, add(more, t), turns, T.Turns.put(turns, Empty.turn(ks)), room, room2,
@@ -122,10 +121,10 @@ def found_ok(+i: S.Instance, c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, 
   match c r:
     case V.Compiled{+j, +names, +bad, +whole, +over, +at, +more, +turns} Sp.Compiled.Of{ei, +en, eb, eg, ew, eo, tt, ts, us}:
       %Equal.sym(S.Instance, j, i, ei) : Found(i, t, ks, fuel, fuel2, V.Compiled{_, names, bad, whole, over, at, more, turns})
-      %Equal.sym(Hints(), bad, V.Hints.bad(Old.Instance.book(i), names), eb) : Found(i, t, ks, fuel, fuel2, V.Compiled{i, names, _, whole, over, at, more, turns})
-      %Equal.sym(Bool, whole, V.Names.marked(Sl.Instance.open(i), names), ew) : Found(i, t, ks, fuel, fuel2, V.Compiled{i, names, V.Hints.bad(Old.Instance.book(i), names), _, over, at, more, turns})
-      %Equal.sym(Nm.Trie<Bool>, over, V.Open.over(Sl.Instance.open(i), V.Tried.x(at)), eo) : Found(i, t, ks, fuel, fuel2, V.Compiled{i, names, V.Hints.bad(Old.Instance.book(i), names), V.Names.marked(Sl.Instance.open(i), names), _, at, more, turns})
-      %Equal.sym(Nm.Trie<Bool>, names, Sp.Names.marked(i), en) : Found(i, t, ks, fuel, fuel2, V.Compiled{i, _, V.Hints.bad(Old.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), V.Open.over(Sl.Instance.open(i), V.Tried.x(at)), at, more, turns})
+      %Equal.sym(Hints(), bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : Found(i, t, ks, fuel, fuel2, V.Compiled{i, names, _, whole, over, at, more, turns})
+      %Equal.sym(Bool, whole, V.Names.marked(Sl.Instance.open(i), names), ew) : Found(i, t, ks, fuel, fuel2, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), _, over, at, more, turns})
+      %Equal.sym(Nm.Trie<Bool>, over, V.Open.over(Sl.Instance.open(i), V.Tried.x(at)), eo) : Found(i, t, ks, fuel, fuel2, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), V.Names.marked(Sl.Instance.open(i), names), _, at, more, turns})
+      %Equal.sym(Nm.Trie<Bool>, names, Sp.Names.marked(i), en) : Found(i, t, ks, fuel, fuel2, V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), V.Open.over(Sl.Instance.open(i), V.Tried.x(at)), at, more, turns})
       found_at(i, at, more, turns, fuel, fuel2, eg, tt, ts, us, t, ks, ht, hh, le)
 
 # What a try comes to is put in
@@ -173,7 +172,7 @@ def given_ok(+i: S.Instance, +x0: Sh.Shelf, +ps: List<&2, V.Part>, +cs: Fi.Choic
   t: Go.Taken<Tr.Own(i), Sp.Names.marked(i), T.Goals.new(goals, x0, Go.All(cs, filled, Sl.Instance.open(i)), Sp.Names.marked(i))>) -> Vd.Given<i, x0, Go.All(cs, filled, Sl.Instance.open(i)), T.Goals.new(goals, x0, Go.All(cs, filled, Sl.Instance.open(i)), Sp.Names.marked(i)), ps>:
   match t:
     case Go.Taken{+fit, places}:
-      Vd.Given{Tr.Base{W.given_length(Sl.Instance.open(i), Old.Instance.book(i)), sf, Go.all_in(cs, filled, Sl.Instance.open(i), hf), marked_in(Sl.Instance.open(i), Tr.Own(i), hw), places,
+      Vd.Given{Tr.Base{W.given_length(Sl.Instance.open(i), Sl.Instance.book(i)), sf, Go.all_in(cs, filled, Sl.Instance.open(i), hf), marked_in(Sl.Instance.open(i), Tr.Own(i), hw), places,
         Go.fit_apart(T.Goals.new(goals, x0, Go.All(cs, filled, Sl.Instance.open(i)), Sp.Names.marked(i)), Tr.Own(i), Sp.Names.marked(i), {==}, fit)}, fit, hp}
 
 def Trying(+i: S.Instance, +x: V.Try, +filled: Fi.Choices(), +ks: Names(), +stay: V.Best, +split: V.Best, +c: V.Compiled) -> Data:

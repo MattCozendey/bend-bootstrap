@@ -72,6 +72,14 @@ def Bytes.at(bs: List<&2, Word(8n)>, n: Nat) -> Maybe<&2, Word(8n)>:
     case Con{_, rest} 1n+p:
       Bytes.at(rest, p)
 
+# the byte, or the letter ? when there is none
+def Byte.or(b: Maybe<&2, Word(8n)>) -> Word(8n):
+  match b:
+    case None{}:
+      Sd.Byte.from_u32(63)
+    case Some{x}:
+      x
+
 # the command that asks for count defs from the index from on
 def Command.ask(from: U32, count: U32) -> List<&2, Word(8n)>:
   Con{Sd.Byte.from_u32(67), C.Bytes.four(from, C.Bytes.four(count, Nil{}))}

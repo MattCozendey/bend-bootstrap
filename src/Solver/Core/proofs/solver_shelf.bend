@@ -6,7 +6,6 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../solver_laws.bend as Sl
 import ../shelf.bend as Sh
 import ../solver.bend as V
@@ -834,34 +833,34 @@ def less_left(ds: Defs(), +n: Name()) -> Re.LeP(L(Less(ds, n)), L(ds)):
 # A def at the end
 # ----------------
 
-def add_app(ds: Defs(), +m: Defs(), +d: Bk.Def) -> {Tr.Onto(ds, Old.Defs.add(m, d)) == Old.Defs.add(Tr.Onto(ds, m), d) : Defs()}:
+def add_app(ds: Defs(), +m: Defs(), +d: Bk.Def) -> {Tr.Onto(ds, Sl.Defs.add(m, d)) == Sl.Defs.add(Tr.Onto(ds, m), d) : Defs()}:
   match ds:
     case Nil{}:
       {==}
     case Con{+e, +rest}:
-      Equal.cong(Defs(), Defs(), z => Con{e, z}, Tr.Onto(rest, Old.Defs.add(m, d)), Old.Defs.add(Tr.Onto(rest, m), d), add_app(rest, m, d))
+      Equal.cong(Defs(), Defs(), z => Con{e, z}, Tr.Onto(rest, Sl.Defs.add(m, d)), Sl.Defs.add(Tr.Onto(rest, m), d), add_app(rest, m, d))
 
-def add_tree(t: Sh.Tree, +m: Defs(), +d: Bk.Def) -> {Sh.Tree.defs(t, Old.Defs.add(m, d)) == Old.Defs.add(Sh.Tree.defs(t, m), d) : Defs()}:
+def add_tree(t: Sh.Tree, +m: Defs(), +d: Bk.Def) -> {Sh.Tree.defs(t, Sl.Defs.add(m, d)) == Sl.Defs.add(Sh.Tree.defs(t, m), d) : Defs()}:
   match t:
     case Sh.Tree.leaf{ds}:
       add_app(ds, m, d)
     case Sh.Tree.node{+l, +r}:
-      Tr.take_two(Sh.Tree.defs(r, Old.Defs.add(m, d)), Old.Defs.add(Sh.Tree.defs(r, m), d), Old.Defs.add(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), d), x => Sh.Tree.defs(l, x), add_tree(r, m, d), add_tree(l, Sh.Tree.defs(r, m), d))
+      Tr.take_two(Sh.Tree.defs(r, Sl.Defs.add(m, d)), Sl.Defs.add(Sh.Tree.defs(r, m), d), Sl.Defs.add(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), d), x => Sh.Tree.defs(l, x), add_tree(r, m, d), add_tree(l, Sh.Tree.defs(r, m), d))
 
-def spec_add(ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +j: Name(), +h: {Sd.Name.is_eq(n, j) == False{} : Bool}) -> {Re.Spec(Old.Defs.add(ds, Bk.Def{n, T, v, o}), j) == Re.Spec(ds, j) : Re.Found()}:
+def spec_add(ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +j: Name(), +h: {Sd.Name.is_eq(n, j) == False{} : Bool}) -> {Re.Spec(Sl.Defs.add(ds, Bk.Def{n, T, v, o}), j) == Re.Spec(ds, j) : Re.Found()}:
   match ds:
     case Nil{}:
       %Equal.sym(Bool, Sd.Name.is_eq(n, j), False{}, h) : {Re.Spec.if(_, Re.Ns(T, v), None{}) == None{} : Re.Found()}
       {==}
     case Con{Bk.Def{+k, +S, +u, _}, +rest}:
-      Equal.cong(Re.Found(), Re.Found(), m => Re.Spec.if(Sd.Name.is_eq(k, j), Re.Ns(S, u), m), Re.Spec(Old.Defs.add(rest, Bk.Def{n, T, v, o}), j), Re.Spec(rest, j), spec_add(rest, n, T, v, o, j, h))
+      Equal.cong(Re.Found(), Re.Found(), m => Re.Spec.if(Sd.Name.is_eq(k, j), Re.Ns(S, u), m), Re.Spec(Sl.Defs.add(rest, Bk.Def{n, T, v, o}), j), Re.Spec(rest, j), spec_add(rest, n, T, v, o, j, h))
 
-def add_has(ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +j: Name(), +h: {Sd.Name.is_eq(n, j) == True{} : Bool}) -> {Th.Names.has(Ks(Old.Defs.add(ds, Bk.Def{n, T, v, o})), j) == True{} : Bool}:
+def add_has(ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +j: Name(), +h: {Sd.Name.is_eq(n, j) == True{} : Bool}) -> {Th.Names.has(Ks(Sl.Defs.add(ds, Bk.Def{n, T, v, o})), j) == True{} : Bool}:
   match ds:
     case Nil{}:
       Tr.or.l(Sd.Name.is_eq(n, j), False{}, h)
     case Con{Bk.Def{+k, _, _, _}, +rest}:
-      Tr.or.r(Sd.Name.is_eq(k, j), Th.Names.has(Ks(Old.Defs.add(rest, Bk.Def{n, T, v, o})), j), add_has(rest, n, T, v, o, j, h))
+      Tr.or.r(Sd.Name.is_eq(k, j), Th.Names.has(Ks(Sl.Defs.add(rest, Bk.Def{n, T, v, o})), j), add_has(rest, n, T, v, o, j, h))
 
 def only_one(b: Bool, h: {Bool.or(b, False{}) == True{} : Bool}) -> {b == True{} : Bool}:
   match b:
@@ -877,13 +876,13 @@ def cost_up(b: Bool, +js: Names(), +l: Nat, +l2: Nat, +ih: Re.LeP(l, l2)) -> Re.
     case False{}:
       K.le.mono(Re.Len(js), l, l2, ih)
 
-def left_add(ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +out: Names(), +h: {Th.Names.has(out, n) == True{} : Bool}) -> Re.LeP(Re.Left(Old.Defs.add(ds, Bk.Def{n, T, v, o}), out), L(ds)):
+def left_add(ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +out: Names(), +h: {Th.Names.has(out, n) == True{} : Bool}) -> Re.LeP(Re.Left(Sl.Defs.add(ds, Bk.Def{n, T, v, o}), out), L(ds)):
   match ds:
     case Nil{}:
       %Equal.sym(Bool, Th.Names.has(out, n), True{}, h) : Re.LeP(Re.Cost(_, Re.Ns(T, v), 0n), 0n)
       {==}
     case Con{Bk.Def{+k, +S, +u, _}, +rest}:
-      cost_up(Th.Names.has(out, k), Re.Ns(S, u), Re.Left(Old.Defs.add(rest, Bk.Def{n, T, v, o}), out), L(rest), left_add(rest, n, T, v, o, out, h))
+      cost_up(Th.Names.has(out, k), Re.Ns(S, u), Re.Left(Sl.Defs.add(rest, Bk.Def{n, T, v, o}), out), L(rest), left_add(rest, n, T, v, o, out, h))
 
 def name_self(+n: Name()) -> {Bool.or(Sd.Name.is_eq(n, n), False{}) == True{} : Bool}:
   Tr.or.l(Sd.Name.is_eq(n, n), False{}, Np.name.refl(n))
@@ -916,9 +915,9 @@ def ended_is(y: Sh.Ended, +n: Name(), +at: Ats(), +ix: Y.Index, +by: Maybe<&2, N
     case Sh.Ended{t, way}:
       {==}
 
-def end_book(+t: Sh.Tree, +ds0: Defs(), +d: Bk.Def, ed: {Sh.Tree.defs(t, Nil{}) == ds0 : Defs()}) -> {Sh.Tree.defs(Tr.Et(Sh.Tree.end(t, d)), Nil{}) == Old.Defs.add(ds0, d) : Defs()}:
-  %ed : {Sh.Tree.defs(Tr.Et(Sh.Tree.end(t, d)), Nil{}) == Old.Defs.add(_, d) : Defs()}
-  Equal.trans(Defs(), Sh.Tree.defs(Tr.Et(Sh.Tree.end(t, d)), Nil{}), Sh.Tree.defs(t, [d]), Old.Defs.add(Sh.Tree.defs(t, Nil{}), d), Tr.end_defs(t, d, Nil{}), add_tree(t, Nil{}, d))
+def end_book(+t: Sh.Tree, +ds0: Defs(), +d: Bk.Def, ed: {Sh.Tree.defs(t, Nil{}) == ds0 : Defs()}) -> {Sh.Tree.defs(Tr.Et(Sh.Tree.end(t, d)), Nil{}) == Sl.Defs.add(ds0, d) : Defs()}:
+  %ed : {Sh.Tree.defs(Tr.Et(Sh.Tree.end(t, d)), Nil{}) == Sl.Defs.add(_, d) : Defs()}
+  Equal.trans(Defs(), Sh.Tree.defs(Tr.Et(Sh.Tree.end(t, d)), Nil{}), Sh.Tree.defs(t, [d]), Sl.Defs.add(Sh.Tree.defs(t, Nil{}), d), Tr.end_defs(t, d, Nil{}), add_tree(t, Nil{}, d))
 
 def EndAt(+t: Sh.Tree, +d: Bk.Def, +at: Ats()) -> Ats():
   Sh.At.put(at, Sh.Def.name(d), [Tr.Ew(Sh.Tree.end(t, d))])
@@ -927,14 +926,14 @@ def end_ways(+t: Sh.Tree, +d: Bk.Def, +at: Ats(), +inv: Tr.Inv(t, Nil{}, at)) ->
   +w = Tr.Ew(Sh.Tree.end(t, d))
   Tr.end_inv(t, d, Nil{}, EndAt(t, d, at), Tr.inv_ext(t, Nil{}, at, EndAt(t, d, at), Tr.ext_put(at, Sh.Def.name(d), [w]), inv), Tr.put_in(at, Sh.Def.name(d), [w], w, Tr.In.first{Nil{}, {==}}))
 
-def ok_end(-x0: Sh.Shelf, +ds0: Defs(), +d: Bk.Def, h: Ok<x0, ds0>) -> Ok<Sh.Shelf.end(x0, d), Old.Defs.add(ds0, d)>:
+def ok_end(-x0: Sh.Shelf, +ds0: Defs(), +d: Bk.Def, h: Ok<x0, ds0>) -> Ok<Sh.Shelf.end(x0, d), Sl.Defs.add(ds0, d)>:
   match h:
     case Ok{+t, +at, +ix, +by, e, ed, +inv}:
       +y = Sh.Tree.end(t, d)
       +n = Sh.Def.name(d)
       +x2 = Sh.Index.again([n], Tr.Et(y), EndAt(t, d, at), ix)
-      %Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, by}, e) : Ok<Sh.Shelf.end(_, d), Old.Defs.add(ds0, d)>
-      %Equal.sym(Sh.Shelf, Sh.Shelf.ended(y, n, at, ix, by), Sh.Shelf.at(Tr.Et(y), EndAt(t, d, at), ix, by, [n]), ended_is(y, n, at, ix, by)) : Ok<_, Old.Defs.add(ds0, d)>
+      %Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, by}, e) : Ok<Sh.Shelf.end(_, d), Sl.Defs.add(ds0, d)>
+      %Equal.sym(Sh.Shelf, Sh.Shelf.ended(y, n, at, ix, by), Sh.Shelf.at(Tr.Et(y), EndAt(t, d, at), ix, by, [n]), ended_is(y, n, at, ix, by)) : Ok<_, Sl.Defs.add(ds0, d)>
       Ok{Tr.Et(y), EndAt(t, d, at), x2, Sh.By.with(by, [n], x2), {==}, end_book(t, ds0, d, ed), end_ways(t, d, at, inv)}
 
 def ok_users(-x0: Sh.Shelf, -ds: Defs(), h: Ok<x0, ds>) -> Ok<Sh.Shelf.users(x0), ds>:
@@ -958,7 +957,7 @@ def shelf_ok_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs
       ok_less(x0, ds0, n, shelf_ok_go(x0, ds0, p, ds0, {==}))
     case Sp.For.end{+x0, +ds0, +d, p, ex, ed}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.end(x0, d), ex) : Ok<_, ds>
-      %Equal.sym(Defs(), ds, Old.Defs.add(ds0, d), Equal.trans(Defs(), ds, ds0a, Old.Defs.add(ds0, d), ea, ed)) : Ok<Sh.Shelf.end(x0, d), _>
+      %Equal.sym(Defs(), ds, Sl.Defs.add(ds0, d), Equal.trans(Defs(), ds, ds0a, Sl.Defs.add(ds0, d), ea, ed)) : Ok<Sh.Shelf.end(x0, d), _>
       ok_end(x0, ds0, d, shelf_ok_go(x0, ds0, p, ds0, {==}))
     case Sp.For.users{+x0, p, ex}:
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.users(x0), ex) : Ok<_, ds>
@@ -996,14 +995,14 @@ def index_with(-x0: Sh.Shelf, +ds0: Defs(), +cs: Choices(), +new: News(), h: Ok<
       %Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, by}, e) : {Sh.Shelf.x(Sh.Shelf.with(_, cs, new)) == Again(Fresh(cs, new), Sh.Defs.with(ds0, cs, new), Sh.Shelf.x(_)) : Y.Index}
       again_is(Fresh(cs, new), t2, Sh.At.news(new, at, at), Sh.Defs.with(ds0, cs, new), (%ed : {Sh.Tree.defs(t2, Nil{}) == Sh.Defs.with(_, cs, new) : Defs()}; tree_with(t, w, cs, new, Nil{}, Tr.fit(t, Nil{}, Places(cs, new), at, inv))), with_inv(t, w, cs, new, Nil{}, at, inv), ix)
 
-def index_end(-x0: Sh.Shelf, +ds0: Defs(), +d: Bk.Def, h: Ok<x0, ds0>) -> {Sh.Shelf.x(Sh.Shelf.end(x0, d)) == Again([Sh.Def.name(d)], Old.Defs.add(ds0, d), Sh.Shelf.x(x0)) : Y.Index}:
+def index_end(-x0: Sh.Shelf, +ds0: Defs(), +d: Bk.Def, h: Ok<x0, ds0>) -> {Sh.Shelf.x(Sh.Shelf.end(x0, d)) == Again([Sh.Def.name(d)], Sl.Defs.add(ds0, d), Sh.Shelf.x(x0)) : Y.Index}:
   match h:
     case Ok{+t, +at, +ix, +by, e, ed, +inv}:
       +y = Sh.Tree.end(t, d)
       +n = Sh.Def.name(d)
-      %Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, by}, e) : {Sh.Shelf.x(Sh.Shelf.end(_, d)) == Again([n], Old.Defs.add(ds0, d), Sh.Shelf.x(_)) : Y.Index}
-      %Equal.sym(Sh.Shelf, Sh.Shelf.ended(y, n, at, ix, by), Sh.Shelf.at(Tr.Et(y), EndAt(t, d, at), ix, by, [n]), ended_is(y, n, at, ix, by)) : {Sh.Shelf.x(_) == Again([n], Old.Defs.add(ds0, d), ix) : Y.Index}
-      again_is([n], Tr.Et(y), EndAt(t, d, at), Old.Defs.add(ds0, d), end_book(t, ds0, d, ed), end_ways(t, d, at, inv), ix)
+      %Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, by}, e) : {Sh.Shelf.x(Sh.Shelf.end(_, d)) == Again([n], Sl.Defs.add(ds0, d), Sh.Shelf.x(_)) : Y.Index}
+      %Equal.sym(Sh.Shelf, Sh.Shelf.ended(y, n, at, ix, by), Sh.Shelf.at(Tr.Et(y), EndAt(t, d, at), ix, by, [n]), ended_is(y, n, at, ix, by)) : {Sh.Shelf.x(_) == Again([n], Sl.Defs.add(ds0, d), ix) : Y.Index}
+      again_is([n], Tr.Et(y), EndAt(t, d, at), Sl.Defs.add(ds0, d), end_book(t, ds0, d, ed), end_ways(t, d, at, inv), ix)
 
 def users_x(x: Sh.Shelf) -> {Sh.Shelf.x(Sh.Shelf.users(x)) == Sh.Shelf.x(x) : Y.Index}:
   match x:
@@ -1047,7 +1046,7 @@ def serves_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs()
       x_less(x0, n, j)
     case Sp.For.end{+x0, +ds0, Bk.Def{+n, +T, +v, +o}, +p, ex, ed}:
       +d : Bk.Def = Bk.Def{n, T, v, o}
-      +D0 = Old.Defs.add(ds0, d)
+      +D0 = Sl.Defs.add(ds0, d)
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.end(x0, d), ex) : {At2(Sh.Shelf.x(_), j) == Re.Spec(ds, j) : Re.Found()}
       %Equal.sym(Defs(), ds, D0, Equal.trans(Defs(), ds, ds0a, D0, ea, ed)) : {At2(Sh.Shelf.x(Sh.Shelf.end(x0, d)), j) == Re.Spec(_, j) : Re.Found()}
       %Equal.sym(Y.Index, Sh.Shelf.x(Sh.Shelf.end(x0, d)), Again([n], D0, Sh.Shelf.x(x0)), index_end(x0, ds0, d, shelf_ok(x0, ds0, p))) : {At2(_, j) == Re.Spec(D0, j) : Re.Found()}
@@ -1085,7 +1084,7 @@ def enough_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs()
       K.le.trans(L(Less(ds0, n)), L(ds0), Re.Ix.n(Sh.Shelf.x(x0)), less_left(ds0, n), enough_go(x0, ds0, p, ds0, {==}))
     case Sp.For.end{+x0, +ds0, Bk.Def{+n, +T, +v, +o}, +p, ex, ed}:
       +d : Bk.Def = Bk.Def{n, T, v, o}
-      +D0 = Old.Defs.add(ds0, d)
+      +D0 = Sl.Defs.add(ds0, d)
       %Equal.sym(Sh.Shelf, x, Sh.Shelf.end(x0, d), ex) : Re.LeP(L(ds), Re.Ix.n(Sh.Shelf.x(_)))
       %Equal.sym(Defs(), ds, D0, Equal.trans(Defs(), ds, ds0a, D0, ea, ed)) : Re.LeP(L(_), Re.Ix.n(Sh.Shelf.x(Sh.Shelf.end(x0, d))))
       %Equal.sym(Y.Index, Sh.Shelf.x(Sh.Shelf.end(x0, d)), Again([n], D0, Sh.Shelf.x(x0)), index_end(x0, ds0, d, shelf_ok(x0, ds0, p))) : Re.LeP(L(D0), Re.Ix.n(_))

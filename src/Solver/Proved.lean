@@ -12,7 +12,6 @@ open Quan Term
 namespace Sound
 
 -- the types, on the data of ds
-def defGoodT (ds : List Def) (i : Nat) (d : Def) : Term := cl "Def.Good" [(Q1, Form.defs ds), (Q1, Form.nat i), (Q1, Form.defn d)]
 def defsGoodT (ds : List Def) : Term := cl "Defs.Good" [(Q1, Form.defs ds), (Q1, Form.nat 0), (Q1, Form.defs ds)]
 def distinctT (ds : List Def) : Term := cl "Defs.Distinct" [(Q1, Form.defs ds)]
 
@@ -22,16 +21,6 @@ theorem Has.val [Code B] (h : _root_.Has B p T) : ∃ v, Val v (mk B T) := run_v
 theorem name_all (S : List String) : ∃ nm : Naming, Quans nm ∧ ∀ s ∈ S, nm.to s = utf s := by
   obtain ⟨nm, h⟩ := naming (["Q0", "Q1", "Q2"] ++ S)
   exact ⟨nm, ⟨fun q => h _ (by cases q <;> simp [qname])⟩, fun s hs => h s (by simp [hs])⟩
-
-theorem def_good_sound [Code B] (h : _root_.Has B p (defGoodT ds i d)) : DefGood ds i d := by
-  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds ++ defsNames [d])
-  obtain ⟨v, h⟩ := Has.val h
-  have e1 : defsF nm ds = Form.defs ds := defsF_utf nm fun k hk => hn k (by simp [hk])
-  have e2 : defsF nm [d] = Form.defs [d] := defsF_utf nm fun k hk => hn k (List.mem_append_right _ hk)
-  have e2 : defF nm d = Form.defn d := by have := list_inj' e2; simpa using this
-  unfold defGoodT at h
-  rw [← e1, ← e2] at h
-  exact def_good_of nm h
 
 theorem find_index {ds : List Def} : ∀ {i}, ds.findIdx? (·.k == k) = some i → ds.find? (·.k == k) = some d → ds[i]? = some d := by
   induction ds with
@@ -78,19 +67,8 @@ theorem distinct_nodup [Code B] (nm : Naming) (hn : ∀ s ∈ defsNames ds, nm.t
   rw [e, e2] at e1
   simp at e1; omega
 
-theorem goods_sound [Code B] (h : _root_.Has B p (defsGoodT ds)) : Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) := by
-  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
-  obtain ⟨v, h⟩ := Has.val h
-  exact defs_good_book nm hn h
-
-theorem distinct_sound [Code B] (h : _root_.Has B p (distinctT ds)) : (ds.map (·.k)).Nodup := by
-  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
-  obtain ⟨v, h⟩ := Has.val h
-  exact distinct_nodup nm hn h
-
--- what Law.Book and Law.Def of src/Solver/Core/laws.bend give
+-- what Law.Whole of src/Solver/Program/spec.bend gives
 def bookT (ds : List Def) : Term := cl "Sigma" [(Q0, Lab "Q1"), (Q0, Lab "Q1"), (Q0, defsGoodT ds), (Q0, Lam Q0 (distinctT ds))]
-def goodT (ds : List Def) (i : Nat) : Term := cl "Good" [(Q0, Form.defs ds), (Q0, Form.nat i)]
 
 theorem book_val [Code B] (h : Val v (mk B (bookT ds))) :
     (ds.map (·.k)).Nodup ∧ Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) := by
@@ -103,18 +81,6 @@ theorem book_val [Code B] (h : Val v (mk B (bookT ds))) :
     rw [e]; rfl
   obtain ⟨a, b, ha, hb⟩ := val_sigma (h.to e)
   exact ⟨distinct_nodup nm hn (hb.to (by rw [den_eq, c])), defs_good_book nm hn ha⟩
-
-theorem book_sound [Code B] (h : _root_.Has B p (bookT ds)) :
-    (ds.map (·.k)).Nodup ∧ Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) :=
-  book_val (Has.val h).choose_spec
-
-theorem good_sound [Code B] (h : _root_.Has B p (goodT ds i)) :
-    ∃ d, ds[i]? = some d ∧ DefGood ds i d ∧ Book.index (Book.of ds) d.k = some i := by
-  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
-  obtain ⟨v, h⟩ := Has.val h
-  unfold goodT at h
-  rw [← defsF_utf nm hn] at h
-  exact good_of nm h
 
 -- Proven
 -- ------

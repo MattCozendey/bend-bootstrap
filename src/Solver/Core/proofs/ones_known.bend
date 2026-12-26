@@ -7,7 +7,6 @@ import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
-import ../../laws.bend as Old
 import ../../spec.bend as D
 import ../laws.bend as L
 import ../rest.bend as Y
@@ -158,11 +157,11 @@ def nat_of(m: Maybe<&2, Nat>) -> Nat:
     case None{}:
       0n
 
-def one_named(+n: Name(), -c: Nat, +k: Name(), e: {n == k : Name()}, h: {Old.Defs.count.if(Sd.Name.is_eq(n, k), c) == 0n : Nat}) -> Empty:
-  K.ff(Empty, Equal.cong(Nat, Bool, x => Nat.is_gt(x, 0n), 0n, 1n+c, Equal.trans(Nat, 0n, Old.Defs.count.if(Sd.Name.is_eq(n, k), c), 1n+c, Equal.sym(Nat, Old.Defs.count.if(Sd.Name.is_eq(n, k), c), 0n, h),
-    (%e : {Old.Defs.count.if(Sd.Name.is_eq(n, _), c) == 1n+c : Nat}; %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Old.Defs.count.if(_, c) == 1n+c : Nat}; {==}))))
+def one_named(+n: Name(), -c: Nat, +k: Name(), e: {n == k : Name()}, h: {Sl.Defs.count.if(Sd.Name.is_eq(n, k), c) == 0n : Nat}) -> Empty:
+  K.ff(Empty, Equal.cong(Nat, Bool, x => Nat.is_gt(x, 0n), 0n, 1n+c, Equal.trans(Nat, 0n, Sl.Defs.count.if(Sd.Name.is_eq(n, k), c), 1n+c, Equal.sym(Nat, Sl.Defs.count.if(Sd.Name.is_eq(n, k), c), 0n, h),
+    (%e : {Sl.Defs.count.if(Sd.Name.is_eq(n, _), c) == 1n+c : Nat}; %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Sl.Defs.count.if(_, c) == 1n+c : Nat}; {==}))))
 
-def count_none(b: Bool, -c: Nat, h: {Old.Defs.count.if(b, c) == 0n : Nat}) -> {c == 0n : Nat}:
+def count_none(b: Bool, -c: Nat, h: {Sl.Defs.count.if(b, c) == 0n : Nat}) -> {c == 0n : Nat}:
   match b:
     case True{}:
       K.ff({c == 0n : Nat}, Equal.cong(Nat, Bool, x => Nat.is_gt(x, 0n), 0n, 1n+c, Equal.sym(Nat, 1n+c, 0n, h)))
@@ -172,14 +171,14 @@ def count_none(b: Bool, -c: Nat, h: {Old.Defs.count.if(b, c) == 0n : Nat}) -> {c
 def name_first(+n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -d: Bk.Def, -k: Name(), at: {Some{Bk.Def{n, T, v, o}} == Some{d} : Maybe<&2, Bk.Def>}, nm: {L.Def.name(d) == k : Name()}) -> {n == k : Name()}:
   Equal.trans(Name(), n, L.Def.name(d), k, Equal.cong(Maybe<&2, Bk.Def>, Name(), m => name_of(m), Some{Bk.Def{n, T, v, o}}, Some{d}, at), nm)
 
-def none_there(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, c: {Old.Defs.count(ds, k) == 0n : Nat}) -> Empty:
+def none_there(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, c: {Sl.Defs.count(ds, k) == 0n : Nat}) -> Empty:
   match ds i:
     case Nil{} _:
       K.none.some(Bk.Def, Empty, d, at)
     case Con{Bk.Def{+n, T, v, o}, +r} 0n:
-      one_named(n, Old.Defs.count(r, k), k, name_first(n, T, v, o, d, k, at, nm), c)
+      one_named(n, Sl.Defs.count(r, k), k, name_first(n, T, v, o, d, k, at, nm), c)
     case Con{Bk.Def{+n, T, v, o}, +r} 1n+p:
-      none_there(r, p, k, d, nm, at, count_none(Sd.Name.is_eq(n, k), Old.Defs.count(r, k), c))
+      none_there(r, p, k, d, nm, at, count_none(Sd.Name.is_eq(n, k), Sl.Defs.count(r, k), c))
 
 def less_one(n: Nat) -> Nat:
   match n:
@@ -188,16 +187,16 @@ def less_one(n: Nat) -> Nat:
     case 1n+p:
       p
 
-def index_step(b: Bool, +r: Defs(), +p: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, r, p) == Some{d} : Maybe<&2, Bk.Def>}, c: {Old.Defs.count.if(b, Old.Defs.count(r, k)) == 1n : Nat},
-  go: {Old.Defs.count(r, k) == 1n : Nat} -> {Lv.Book.index(r, k) == Some{p} : Maybe<&2, Nat>}) -> {Lv.Book.index.if(b, Lv.Book.index(r, k)) == Some{1n+p} : Maybe<&2, Nat>}:
+def index_step(b: Bool, +r: Defs(), +p: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, r, p) == Some{d} : Maybe<&2, Bk.Def>}, c: {Sl.Defs.count.if(b, Sl.Defs.count(r, k)) == 1n : Nat},
+  go: {Sl.Defs.count(r, k) == 1n : Nat} -> {Lv.Book.index(r, k) == Some{p} : Maybe<&2, Nat>}) -> {Lv.Book.index.if(b, Lv.Book.index(r, k)) == Some{1n+p} : Maybe<&2, Nat>}:
   match b:
     case True{}:
-      Empty.absurd({Some{0n} == Some{1n+p} : Maybe<&2, Nat>}, none_there(r, p, k, d, nm, at, Equal.cong(Nat, Nat, x => less_one(x), 1n+Old.Defs.count(r, k), 1n, c)))
+      Empty.absurd({Some{0n} == Some{1n+p} : Maybe<&2, Nat>}, none_there(r, p, k, d, nm, at, Equal.cong(Nat, Nat, x => less_one(x), 1n+Sl.Defs.count(r, k), 1n, c)))
     case False{}:
       %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(r, k), Some{p}, go(c)) : {Lv.Book.index.if(False{}, _) == Some{1n+p} : Maybe<&2, Nat>}
       {==}
 
-def once_index(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, c: {Old.Defs.count(ds, k) == 1n : Nat}) -> {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}:
+def once_index(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, c: {Sl.Defs.count(ds, k) == 1n : Nat}) -> {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}:
   match ds i:
     case Nil{} i:
       K.none.some(Bk.Def, {None{} == Some{i} : Maybe<&2, Nat>}, d, at)
@@ -288,7 +287,7 @@ def keep_name(ds: Defs(), +js: Names(), +k: Name(), h: {Th.Names.has(Sl.Defs.nam
       keep_name_step(Th.Names.has(js, n), n, js, k, T, v, o, D.Defs.keep(r, js), {==}, h, x => keep_name(r, js, k, x))
 
 def places(+bs: Defs(), +j: Nat, +ks: Names(), +js: Names(), +ds: Defs(), +i: Nat, +k: Name(), -db: Bk.Def, -d: Bk.Def, +f: L.Found<bs, j>, +nb: {L.Def.name(db) == k : Name()}, +ab: {List.get(&2, Bk.Def, bs, j) == Some{db} : Maybe<&2, Bk.Def>}, +hk: {Th.Names.has(ks, k) == True{} : Bool},
-  +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, once: {Old.Defs.count(ds, k) == 1n : Nat}, +hj: {Th.Names.has(js, k) == True{} : Bool}, +hd: Hd.Heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js))) -> {Pb.rank(bs, j, ks) == Pb.rank(ds, i, js) : Nat}:
+  +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, once: {Sl.Defs.count(ds, k) == 1n : Nat}, +hj: {Th.Names.has(js, k) == True{} : Bool}, +hd: Hd.Heads(D.Defs.keep(bs, ks), D.Defs.keep(ds, js))) -> {Pb.rank(bs, j, ks) == Pb.rank(ds, i, js) : Nat}:
   +ka = kept_name(bs, j, ks, k, db, nb, ab, hk)
   +kd = kept_name(ds, i, js, k, d, nm, at, hj)
   some_nat(Pb.rank(bs, j, ks), Pb.rank(ds, i, js), Equal.trans(Maybe<&2, Nat>, Some{Pb.rank(bs, j, ks)}, Lv.Book.index(D.Defs.keep(ds, js), k), Some{Pb.rank(ds, i, js)},

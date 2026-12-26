@@ -6,7 +6,7 @@ import ../../../Compiler/shared/wasm/index.bend as Ix
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as N
 import ../../../Compiler/shared/wasm/valid.bend as Va
-import ../../impl.bend as S
+import ../../spec.bend as S
 import ../ones.bend as On
 import ../rest.bend as Y
 import ../shelf.bend as Sh

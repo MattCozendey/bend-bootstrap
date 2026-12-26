@@ -3,15 +3,13 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Compiler/shared/wasm/kit.bend as K
 import ../impl.bend as Th
-import ./subst.bend as S
 import ./meta_subst.bend as MS
 
 # The kernel's substitution: a list of terms under one more binder
 # ================================================================
 #
-# What a substitution of terms that were moved up is (shift_subst), and so what a body under
-# a binder is when the binder's own variable is put in for itself (subst_var). The cases of
-# the term forms are made by a script from a table of the forms.
+# What a substitution of terms that were moved up is (shift_subst). The cases of the term forms
+# are made by a script from a table of the forms.
 
 # Lists of terms
 # --------------
@@ -30,14 +28,6 @@ def Env.shift(es: List<&2, Bk.Term>, +k: Nat, +c: Nat) -> List<&2, Bk.Term>:
       Nil{}
     case Con{x, rest}:
       Con{Ev.Term.shift(x, k, c), Env.shift(rest, k, c)}
-
-# moved terms are as many
-def len_shift(es: List<&2, Bk.Term>, +k: Nat, +c: Nat) -> {Env.len(es) == Env.len(Env.shift(es, k, c)) : Nat}:
-  match es:
-    case Nil{}:
-      {==}
-    case Con{x, rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, Env.len(rest), Env.len(Env.shift(rest, k, c)), len_shift(rest, k, c))
 
 # Variables
 # ---------
@@ -126,13 +116,3 @@ def shift_subst(+t: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +k: Nat, +h: {Th.T
       {==}
     case Bk.Term.Rwt{+p0, +p1, +p2}:
       MS.Cg.Rwt(Ev.Term.shift(Ev.Term.subst(p0, es, d), k, d), Ev.Term.subst(p0, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p1, es, 2n+d), k, 2n+d), Ev.Term.subst(p1, Env.shift(es, k, 0n), 2n+d), Ev.Term.shift(Ev.Term.subst(p2, es, d), k, d), Ev.Term.subst(p2, Env.shift(es, k, 0n), d), shift_subst(p0, es, d, k, K.and.l(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, 2n+Nat.add(d, Env.len(es))), K.and.l(Bool.and(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, 2n+Nat.add(d, Env.len(es)))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h))), shift_subst(p1, es, 2n+d, k, K.and.r(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, 2n+Nat.add(d, Env.len(es))), K.and.l(Bool.and(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, 2n+Nat.add(d, Env.len(es)))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h))), shift_subst(p2, es, d, k, K.and.r(Bool.and(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, 2n+Nat.add(d, Env.len(es)))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h)))
-
-# a term with the terms es put in under 1 + d binders is the term with the variable 0 put in
-# for itself, and es moved up by one, under d binders: for a term that es leaves no variable
-# of free
-def subst_var(+t: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +h: {Th.Term.is_closed(t, Nat.add(1n+d, Env.len(es))) == True{} : Bool}) -> {Ev.Term.subst(t, es, 1n+d) == Ev.Term.subst(t, Con{Bk.Term.Var{0n}, Env.shift(es, 1n, 0n)}, d) : Bk.Term}:
-  %Equal.sym(Bk.Term, Ev.Term.subst(t, Con{Bk.Term.Var{0n}, Env.shift(es, 1n, 0n)}, d), Ev.Term.subst(Ev.Term.subst(t, Env.shift(es, 1n, 0n), 1n+d), Con{Bk.Term.Var{0n}, Nil{}}, d), S.subst_inst.at(t, Env.shift(es, 1n, 0n), Bk.Term.Var{0n}, d)) :
-    {Ev.Term.subst(t, es, 1n+d) == _ : Bk.Term}
-  %shift_subst(t, es, 1n+d, 1n, h) :
-    {Ev.Term.subst(t, es, 1n+d) == Ev.Term.subst(_, Con{Bk.Term.Var{0n}, Nil{}}, d) : Bk.Term}
-  MS.pick_inst.at(Ev.Term.subst(t, es, 1n+d), d)

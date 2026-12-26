@@ -3,7 +3,6 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
 import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../solver.bend as V

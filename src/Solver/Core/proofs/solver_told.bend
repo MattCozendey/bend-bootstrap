@@ -10,9 +10,7 @@ import ../../../Compiler/shared/wasm/num.bend as Nu
 import ../../../Compiler/shared/wasm/index.bend as Ix
 import ../../../Compiler/shared/wasm/valid.bend as Va
 import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../impl.bend as S
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../laws.bend as La
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
@@ -69,6 +67,7 @@ def Letters(+n: Sl.Sizes, +ds: Defs()) -> List<&2, Word(8n)>:
   V.Core.letters(n, ds)
 
 def letters_len(+n: Sl.Sizes, +ds: Defs()) -> {List.length(&2, Word(8n), Letters(n, ds)) == U32.to_nat(V.Defs.count(ds)) : Nat}:
+  %Ck.reply_letters(n, ds) : {List.length(&2, Word(8n), _) == U32.to_nat(V.Defs.count(ds)) : Nat}
   Le.ask_letters(Sl.Commands.whole(n, ds), V.Defs.count(ds))
 
 def sure_core(+n: Sl.Sizes, ds: Defs(), +hf: {Nu.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}) -> {Le.Sure(V.Core.heard(n, ds)) == True{} : Bool}:
@@ -505,9 +504,9 @@ def Single(ds: Defs(), +r: Names()) -> Bool:
       Bool.and(Bool.or(Bool.not(Th.Names.has(r, k)), Bool.not(Th.Names.has(Sl.Defs.names(rest), k))), Single(rest, r))
 
 type Dup<-ds: Defs(), -r: Names()> is Data:
-  Dup{k: Name(), is_in: Has(r, k), two: {Nat.is_gt(Old.Defs.count(ds, k), 1n) == True{} : Bool}}
+  Dup{k: Name(), is_in: Has(r, k), two: {Nat.is_gt(Sl.Defs.count(ds, k), 1n) == True{} : Bool}}
 
-def gt_more(b: Bool, c: Nat, h: {Nat.is_gt(c, 1n) == True{} : Bool}) -> {Nat.is_gt(Old.Defs.count.if(b, c), 1n) == True{} : Bool}:
+def gt_more(b: Bool, c: Nat, h: {Nat.is_gt(c, 1n) == True{} : Bool}) -> {Nat.is_gt(Sl.Defs.count.if(b, c), 1n) == True{} : Bool}:
   match b c:
     case True{} 0n:
       K.ff({Nat.is_gt(1n, 1n) == True{} : Bool}, h)
@@ -516,20 +515,20 @@ def gt_more(b: Bool, c: Nat, h: {Nat.is_gt(c, 1n) == True{} : Bool}) -> {Nat.is_
     case False{} c:
       h
 
-def one_more(n: Nat, +ds: Defs(), +k: Name(), +e: {Old.Defs.count(ds, k) == n : Nat}, h: Has(Sl.Defs.names(ds), k)) -> {Nat.is_gt(1n+n, 1n) == True{} : Bool}:
+def one_more(n: Nat, +ds: Defs(), +k: Name(), +e: {Sl.Defs.count(ds, k) == n : Nat}, h: Has(Sl.Defs.names(ds), k)) -> {Nat.is_gt(1n+n, 1n) == True{} : Bool}:
   match n:
     case 0n:
-      H.true_not({Nat.is_gt(1n, 1n) == True{} : Bool}, Th.Names.has(Sl.Defs.names(ds), k), h, H.none_there(ds, k, Equal.cong(Nat, Maybe<&2, Bool>, m => H.Counted(m), Old.Defs.count(ds, k), 0n, e)))
+      H.true_not({Nat.is_gt(1n, 1n) == True{} : Bool}, Th.Names.has(Sl.Defs.names(ds), k), h, H.none_there(ds, k, Equal.cong(Nat, Maybe<&2, Bool>, m => H.Counted(m), Sl.Defs.count(ds, k), 0n, e)))
     case 1n+_:
       {==}
 
 def dup_more(+k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), -r: Names(), x: Dup<rest, r>) -> Dup<Con{Bk.Def{k, T, v, o}, rest}, r>:
   match x:
     case Dup{+j, hj, two}:
-      Dup{j, hj, gt_more(Sd.Name.is_eq(k, j), Old.Defs.count(rest, j), two)}
+      Dup{j, hj, gt_more(Sd.Name.is_eq(k, j), Sl.Defs.count(rest, j), two)}
 
 def dup_here(+k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), -r: Names(), hk: Has(r, k), h: Has(Sl.Defs.names(rest), k)) -> Dup<Con{Bk.Def{k, T, v, o}, rest}, r>:
-  Dup{k, hk, (%Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Nat.is_gt(Old.Defs.count.if(_, Old.Defs.count(rest, k)), 1n) == True{} : Bool}; one_more(Old.Defs.count(rest, k), rest, k, {==}, h))}
+  Dup{k, hk, (%Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Nat.is_gt(Sl.Defs.count.if(_, Sl.Defs.count(rest, k)), 1n) == True{} : Bool}; one_more(Sl.Defs.count(rest, k), rest, k, {==}, h))}
 
 def dup_if(a: Bool, b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +r: Names(), ea: {Th.Names.has(r, k) == a : Bool}, eb: {Th.Names.has(Sl.Defs.names(rest), k) == b : Bool},
   h: {Bool.and(Bool.or(Bool.not(a), Bool.not(b)), Single(rest, r)) == False{} : Bool}, go: {Single(rest, r) == False{} : Bool} -> Dup<rest, r>) -> Dup<Con{Bk.Def{k, T, v, o}, rest}, r>:
@@ -557,8 +556,8 @@ def two_counted(n: Nat, h: {Nat.is_gt(n, 1n) == True{} : Bool}) -> {H.Counted(n)
     case 1n+1n+_:
       {==}
 
-def two_twice(+ds: Defs(), +k: Name(), h: {Nat.is_gt(Old.Defs.count(ds, k), 1n) == True{} : Bool}) -> Twice(H.Known(ds), k):
-  Equal.trans(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, H.Known(ds)), H.Counted(Old.Defs.count(ds, k)), Some{True{}}, H.counted(ds, k), two_counted(Old.Defs.count(ds, k), h))
+def two_twice(+ds: Defs(), +k: Name(), h: {Nat.is_gt(Sl.Defs.count(ds, k), 1n) == True{} : Bool}) -> Twice(H.Known(ds), k):
+  Equal.trans(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, H.Known(ds)), H.Counted(Sl.Defs.count(ds, k)), Some{True{}}, H.counted(ds, k), two_counted(Sl.Defs.count(ds, k), h))
 
 # With one def for each name, the choices fit
 # -------------------------------------------

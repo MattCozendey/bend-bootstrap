@@ -1,2 +1,0 @@
-xt9 : {(mirror (full +n9)) == (full +n9) : Tree} =
-  {==}

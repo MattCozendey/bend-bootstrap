@@ -1,7 +1,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../impl.bend as S
+import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../ones.bend as O
 import ../shelf.bend as Sh
@@ -202,37 +202,37 @@ def put_bare(told: Bool, -k: Unit -> V.Glance, t: V.Tried, -ks: Names()) -> {bar
     case False{} V.Tried{_, _, _, _, _, _, _}:
       {==}
 
-def new_bare(seen: Bool, +t: V.Tried, +open: Names(), -names: Marks(), -bad: List<&2, Sl.Hint>, +ks: Names()) -> {bare(V.Tried.glance.new(seen, t, open, names, bad, ks)) == bare(t) : V.Tried}:
+def new_bare(seen: Bool, +t: V.Tried, +open: Names(), -names: Marks(), -bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>, +ks: Names()) -> {bare(V.Tried.glance.new(seen, t, open, names, bad, near, ks)) == bare(t) : V.Tried}:
   match seen:
     case True{}:
       {==}
     case False{}:
-      +c = V.Names.part(ks, V.Tried.x(t))
-      put_bare(V.Fails.told(V.Tried.fails(t), ks, c, open), u => V.Glance.with(t, open, names, bad, ks, c), t, ks)
+      +c = V.Nears.part(near, ks, V.Tried.x(t))
+      put_bare(V.Fails.told(V.Tried.fails(t), ks, c, open), u => V.Glance.told(t, open, names, bad, ks, c), t, ks)
 
-def ask_bare(a: V.Ask, +t: V.Tried, +open: Names(), -names: Marks(), -bad: List<&2, Sl.Hint>) -> {bare(V.Ask.glance(a, t, open, names, bad)) == bare(t) : V.Tried}:
+def ask_bare(a: V.Ask, +t: V.Tried, +open: Names(), -names: Marks(), -bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>) -> {bare(V.Ask.glance(a, t, open, names, bad, near)) == bare(t) : V.Tried}:
   match a:
     case V.Ask.goals{+ks}:
-      new_bare(Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, open, names, bad, ks)
+      new_bare(Bool.or(V.Parts.all(ks, V.Tried.parts(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, open, names, bad, near, ks)
     case V.Ask.bad{_}:
       {==}
     case V.Ask.open{_, _}:
       {==}
 
-def glance_bare(m: Nat, qs: Qs(), +t: V.Tried, +open: Names(), +names: Marks(), +bad: List<&2, Sl.Hint>) -> {bare(V.Tried.glance(m, qs, t, open, names, bad)) == bare(t) : V.Tried}:
+def glance_bare(m: Nat, qs: Qs(), +t: V.Tried, +open: Names(), +names: Marks(), +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>) -> {bare(V.Tried.glance(m, qs, t, open, names, bad, near)) == bare(t) : V.Tried}:
   match m qs:
     case 0n _:
       {==}
     case 1n+_ Nil{}:
       {==}
     case 1n+m Con{+q, rest}:
-      +t2 = V.Ask.glance(V.Question.ask(q, names), t, open, names, bad)
-      Equal.trans(V.Tried, bare(V.Tried.glance(m, rest, t2, open, names, bad)), bare(t2), bare(t), glance_bare(m, rest, t2, open, names, bad), ask_bare(V.Question.ask(q, names), t, open, names, bad))
+      +t2 = V.Ask.glance(V.Question.ask(q, names), t, open, names, bad, near)
+      Equal.trans(V.Tried, bare(V.Tried.glance(m, rest, t2, open, names, bad, near)), bare(t2), bare(t), glance_bare(m, rest, t2, open, names, bad, near), ask_bare(V.Question.ask(q, names), t, open, names, bad, near))
 
-def if_bare(any: Bool, m: Nat, qs: Qs(), +t: V.Tried, +open: Names(), +names: Marks(), +bad: List<&2, Sl.Hint>) -> {bare(V.Tried.glance.if(any, m, qs, t, open, names, bad)) == bare(t) : V.Tried}:
+def if_bare(any: Bool, +m: Nat, +qs: Qs(), +t: V.Tried, +open: Names(), +names: Marks(), +bad: List<&2, Sl.Hint>) -> {bare(V.Tried.glance.if(any, m, qs, t, open, names, bad)) == bare(t) : V.Tried}:
   match any:
     case True{}:
-      glance_bare(m, qs, t, open, names, bad)
+      glance_bare(m, qs, t, open, names, bad, V.Tried.near(m, qs, t, open, names, bad))
     case False{}:
       {==}
 

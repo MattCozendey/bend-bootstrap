@@ -2,8 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../impl.bend as Si
-import ../../laws.bend as Old
+import ../../spec.bend as D
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../store.bend as S
 import ../read.bend as R
@@ -92,7 +91,7 @@ def told(+ds: List<&2, Bk.Def>) -> Sl.Told<ds, 0n, Sd.Byte.from_u32(63)>:
   Sl.Told{Session(ds), 0, 1, 0n, Wp.read_write(ds), {==}, shut_one(La.Reply.core(C.Core.text(C.Core.first(), W.Write.book(ds))), Ts.shut_text(C.Core.first(), Ts.shut_first(), W.Write.book(ds)))}
 
 # what it says of a closed part whose choices fit is true
-def limit_of(ds: List<&2, Bk.Def>, +i: Si.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, List<&2, Word(8n)>>, +ed: {ds == H.Kept(i, w, ks) : List<&2, Bk.Def>}, +c: {H.Closed(i, w, ks) == True{} : Bool}, +fit: {H.Fits(i, w, ks) == True{} : Bool}) ->
+def limit_of(ds: List<&2, Bk.Def>, +i: D.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, List<&2, Word(8n)>>, +ed: {ds == H.Kept(i, w, ks) : List<&2, Bk.Def>}, +c: {H.Closed(i, w, ks) == True{} : Bool}, +fit: {H.Fits(i, w, ks) == True{} : Bool}) ->
   H.Listed(i, V.Limit.hints(ds, Sl.Instance.open(i))):
   match ds:
     case Nil{}:
@@ -101,10 +100,10 @@ def limit_of(ds: List<&2, Bk.Def>, +i: Si.Instance, +w: List<&2, Bk.Term>, +ks: 
       +all : List<&2, Bk.Def> = Con{Bk.Def{k, T, v, o}, rest}
       Sp.And{Sp.And{{==}, H.said_part(i, w, H.Outer(i, w, ks), all, k, Sd.Byte.from_u32(63), 0n, Equal.trans(List<&2, Bk.Def>, all, H.Kept(i, w, ks), H.Kept(i, w, H.Outer(i, w, ks)), ed, H.outer_keep(i, w, ks)),
         (%Equal.sym(List<&2, Bk.Def>, all, H.Kept(i, w, ks), ed) : {Sl.Defs.within(_, H.Outer(i, w, ks)) == True{} : Bool}; H.outer_within(i, w, ks, c)),
-        (%Equal.sym(List<&2, Bk.Def>, all, H.Kept(i, w, ks), ed) : {Sl.Choices.fit(V.Choices.of(_, Sl.Instance.open(i)), Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))) == True{} : Bool}; fit),
+        (%Equal.sym(List<&2, Bk.Def>, all, H.Kept(i, w, ks), ed) : {Sl.Choices.fit(V.Choices.of(_, Sl.Instance.open(i)), Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i))) == True{} : Bool}; fit),
         Sp.Def.At{Bk.Def{k, T, v, o}, {==}, {==}}, told(all))}, Unit{}}
 
-def limit_ok(+i: Si.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, List<&2, Word(8n)>>, +c: {H.Closed(i, w, ks) == True{} : Bool}, +fit: {H.Fits(i, w, ks) == True{} : Bool}) -> H.Listed(i, V.Limit.hints(H.Kept(i, w, ks), Sl.Instance.open(i))):
+def limit_ok(+i: D.Instance, +w: List<&2, Bk.Term>, +ks: List<&2, List<&2, Word(8n)>>, +c: {H.Closed(i, w, ks) == True{} : Bool}, +fit: {H.Fits(i, w, ks) == True{} : Bool}) -> H.Listed(i, V.Limit.hints(H.Kept(i, w, ks), Sl.Instance.open(i))):
   limit_of(H.Kept(i, w, ks), i, w, ks, {==}, c, fit)
 
 # There is a hint

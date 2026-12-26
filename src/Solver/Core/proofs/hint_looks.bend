@@ -5,9 +5,7 @@ import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../ones.bend as On
 import ../rest.bend as Y
 import ../shelf.bend as Sh
@@ -46,24 +44,24 @@ def Is(b: Bool) -> Data:
   {b == True{} : Bool}
 
 # ks: the names that the question asks for. left: the fuel that is left
-type Tells<-i: S.Instance, -ks: Names(), -left: U32, -h: Sl.Hint> is Data:
+type Tells<-i: D.Instance, -ks: Names(), -left: U32, -h: Sl.Hint> is Data:
   Tells.ok{x: Sp.Hint.Ok(i, h)}
-  Tells.twice{k: Name(), eh: {h == Sl.Hint.twice{None{}, k} : Sl.Hint}, hk: Has(ks, k), hc: Is(Nat.is_gt(Old.Defs.count(Old.Instance.book(i), k), 1n))}
-  Tells.fuel{k: Name(), n: U32, eh: {h == Sl.Hint.fuel{k, n} : Sl.Hint}, hk: Has(Sl.Defs.names(Old.Instance.book(i)), k), z: Is(U32.is_zero(left))}
+  Tells.twice{k: Name(), eh: {h == Sl.Hint.twice{None{}, k} : Sl.Hint}, hk: Has(ks, k), hc: Is(Nat.is_gt(Sl.Defs.count(Sl.Instance.book(i), k), 1n))}
+  Tells.fuel{k: Name(), n: U32, eh: {h == Sl.Hint.fuel{k, n} : Sl.Hint}, hk: Has(Sl.Defs.names(Sl.Instance.book(i)), k), z: Is(U32.is_zero(left))}
   Tells.best{x: Sp.Partial.Of<i, ks, h>}
-  Tells.self{eh: {h == Sl.Hint.partial{Nil{}, i} : Sl.Hint}, hw: O.In(Sl.Instance.open(i), Sl.Defs.names(Old.Instance.book(i))), hk: O.In(ks, Sl.Instance.open(i))}
+  Tells.self{eh: {h == Sl.Hint.partial{Nil{}, i} : Sl.Hint}, hw: O.In(Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i))), hk: O.In(ks, Sl.Instance.open(i))}
 
-def All(-i: S.Instance, -ks: Names(), -left: U32, hs: Hints()) -> Data:
+def All(-i: D.Instance, -ks: Names(), -left: U32, hs: Hints()) -> Data:
   Sp.Every(Sl.Hint, hs, h => Tells<i, ks, left, h>)
 
-def of_ok(hs: Hints(), +i: S.Instance, -ks: Names(), -left: U32, h: H.Listed(i, hs)) -> All(i, ks, left, hs):
+def of_ok(hs: Hints(), +i: D.Instance, -ks: Names(), -left: U32, h: H.Listed(i, hs)) -> All(i, ks, left, hs):
   match hs h:
     case Nil{} _:
       Unit{}
     case Con{+h0, +rest} Sp.And{a, b}:
       Sp.And{Tells.ok{a}, of_ok(rest, i, ks, left, b)}
 
-def join(a: Hints(), -i: S.Instance, -ks: Names(), -left: U32, -b: Hints(), ha: All(i, ks, left, a), hb: All(i, ks, left, b)) -> All(i, ks, left, List.append(&2, Sl.Hint, a, b)):
+def join(a: Hints(), -i: D.Instance, -ks: Names(), -left: U32, -b: Hints(), ha: All(i, ks, left, a), hb: All(i, ks, left, b)) -> All(i, ks, left, List.append(&2, Sl.Hint, a, b)):
   match a ha:
     case Nil{} _:
       hb
@@ -74,7 +72,7 @@ def join(a: Hints(), -i: S.Instance, -ks: Names(), -left: U32, -b: Hints(), ha: 
 # ------------------------
 
 type Twin<-ks: Names(), -book: Defs(), -m: V.Misnamed> is Data:
-  Twin{k: Name(), em: {V.Misnamed{True{}, k} == m : V.Misnamed}, hk: Has(ks, k), hc: Is(Nat.is_gt(Old.Defs.count(book, k), 1n))}
+  Twin{k: Name(), em: {V.Misnamed{True{}, k} == m : V.Misnamed}, hk: Has(ks, k), hc: Is(Nat.is_gt(Sl.Defs.count(book, k), 1n))}
 
 def twin_next(+j: Name(), +rest: Names(), -book: Defs(), -m: V.Misnamed, x: Twin<rest, book, m>) -> Twin<Con{j, rest}, book, m>:
   match x:
@@ -97,7 +95,7 @@ def twin_if(x: Maybe<&2, Bool>, +k: Name(), +rest: Names(), +book: Defs(), +m: V
   match x:
     case Some{True{}}:
       Twin{k, Equal.cong(To.Bad(), V.Misnamed, y => some_of(y, m), Some{V.Misnamed{True{}, k}}, Some{m}, e), or_left(Sd.Name.is_eq(k, k), Th.Names.has(rest, k), Np.name.refl(k)),
-        H.count_twice(Old.Defs.count(book, k), (%H.counted(book, k) : {_ == Some{True{}} : Maybe<&2, Bool>}; ex))}
+        H.count_twice(Sl.Defs.count(book, k), (%H.counted(book, k) : {_ == Some{True{}} : Maybe<&2, Bool>}; ex))}
     case Some{False{}}:
       twin_next(k, rest, book, m, go(e))
     case None{}:
@@ -110,13 +108,13 @@ def twin(ks: Names(), +book: Defs(), +m: V.Misnamed, e: {V.Names.twice(ks, H.Kno
     case Con{+k, +rest}:
       twin_if(Nm.Trie.get(Bool, k, H.Known(book)), k, rest, book, m, {==}, e, g => twin(rest, book, m, g))
 
-def twin_tells(+book: Defs(), +open: Names(), -ks: Names(), -left: U32, -m: V.Misnamed, x: Twin<ks, book, m>) -> Tells<S.Instance{book, open}, ks, left, V.Misnamed.hint(m, None{})>:
+def twin_tells(+book: Defs(), +open: Names(), -ks: Names(), -left: U32, -m: V.Misnamed, x: Twin<ks, book, m>) -> Tells<D.Instance{book, open}, ks, left, V.Misnamed.hint(m, None{})>:
   match x:
     case Twin{+k, em, hk, hc}:
-      %em : Tells<S.Instance{book, open}, ks, left, V.Misnamed.hint(_, None{})>
+      %em : Tells<D.Instance{book, open}, ks, left, V.Misnamed.hint(_, None{})>
       Tells.twice{k, {==}, hk, hc}
 
-def put_twice(m: To.Bad(), +book: Defs(), +open: Names(), +ks: Names(), -left: U32, -hs: Hints(), em: {V.Names.twice(ks, H.Known(book)) == m : To.Bad()}, h: All(S.Instance{book, open}, ks, left, hs)) -> All(S.Instance{book, open}, ks, left, V.Twice.put(m, hs)):
+def put_twice(m: To.Bad(), +book: Defs(), +open: Names(), +ks: Names(), -left: U32, -hs: Hints(), em: {V.Names.twice(ks, H.Known(book)) == m : To.Bad()}, h: All(D.Instance{book, open}, ks, left, hs)) -> All(D.Instance{book, open}, ks, left, V.Twice.put(m, hs)):
   match m:
     case None{}:
       h
@@ -163,7 +161,7 @@ def less(hs: Hints(), +a: Names(), +b: Names(), +hi: O.In(a, b), h: {To.Hinted(V
         h, g => less(rest, a, b, hi, g))
 
 def fits(+book: Defs(), +open: Names(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, To.Filled(book, open)>, +ks: Names(), ht: To.None_(V.Names.twice(ks, H.Known(book))), hb: {V.Hints.within(V.Hints.bad(book, H.Known(book)), V.Marks.of(Pt.C(x, ks))) == Nil{} : Hints()}) ->
-  Is(H.Fits(S.Instance{book, open}, V.World.given(open, book), Pt.C(x, ks))):
+  Is(H.Fits(D.Instance{book, open}, V.World.given(open, book), Pt.C(x, ks))):
   +ds = To.Filled(book, open)
   +r = R.Of(ds, ks)
   +g = less(V.Hints.bad(book, H.Known(book)), r, Pt.C(x, ks), Pt.more(x, ds, sf, ks), Equal.cong(Hints(), Bool, y => To.Hinted(y), V.Hints.within(V.Hints.bad(book, H.Known(book)), V.Marks.of(Pt.C(x, ks))), Nil{}, hb))
@@ -175,10 +173,10 @@ def fits(+book: Defs(), +open: Names(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, To.Fi
 
 def limit_by(+book: Defs(), +open: Names(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, To.Filled(book, open)>, +ks: Names(), -left: U32, +fs: List<&2, V.Failed>,
   h: Sp.And<To.None_(V.Names.twice(ks, H.Known(book))), {List.append(&2, Sl.Hint, V.Fails.hints(fs, ks, Pt.P(x, ks), open), V.Hints.within(V.Hints.bad(book, H.Known(book)), V.Part.s(Pt.P(x, ks)))) == Nil{} : Hints()}>) ->
-  All(S.Instance{book, open}, ks, left, V.Limit.hints(V.Part.book(Pt.P(x, ks), x), open)):
+  All(D.Instance{book, open}, ks, left, V.Limit.hints(V.Part.book(Pt.P(x, ks), x), open)):
   match h:
     case Sp.And{ht, ha}:
-      +i = {S.Instance{book, open} : S.Instance}
+      +i = {D.Instance{book, open} : D.Instance}
       +w = V.World.given(open, book)
       +bad = V.Hints.bad(book, H.Known(book))
       +hb = none_r(V.Fails.hints(fs, ks, Pt.P(x, ks), open), V.Hints.within(bad, V.Part.s(Pt.P(x, ks))), ha)
@@ -193,7 +191,7 @@ def first_in(ks: Names(), +js: Names(), hn: Is(Li.Some_(Name(), ks)), h: O.In(ks
     case Con{+k, +rest}:
       K.and.l(Th.Names.has(js, k), Th.Names.within(rest, js), h)
 
-def fuel_if(told: Bool, hs: Hints(), -i: S.Instance, -ks: Names(), -left: U32, -limit: Unit -> Hints(), +k: Name(), +n: U32, ha: All(i, ks, left, hs), hl: {told == True{} : Bool} -> {hs == Nil{} : Hints()} -> All(i, ks, left, limit(Unit{})), hk: Has(Sl.Defs.names(Old.Instance.book(i)), k), hz: {told == False{} : Bool} -> Is(U32.is_zero(left))) ->
+def fuel_if(told: Bool, hs: Hints(), -i: D.Instance, -ks: Names(), -left: U32, -limit: Unit -> Hints(), +k: Name(), +n: U32, ha: All(i, ks, left, hs), hl: {told == True{} : Bool} -> {hs == Nil{} : Hints()} -> All(i, ks, left, limit(Unit{})), hk: Has(Sl.Defs.names(Sl.Instance.book(i)), k), hz: {told == False{} : Bool} -> Is(U32.is_zero(left))) ->
   All(i, ks, left, V.Fuel.if(told, hs, limit, u => Sl.Hint.fuel{k, n})):
   match told hs:
     case True{} Con{_, _}:
@@ -205,9 +203,9 @@ def fuel_if(told: Bool, hs: Hints(), -i: S.Instance, -ks: Names(), -left: U32, -
 
 # the hints of a look at some names of the book
 def looks(+book: Defs(), +open: Names(), -world: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, To.Filled(book, open)>, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, -g: Nm.Trie<V.Glance>, +ks: Names(), -left: U32,
-  hf: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(S.Instance{book, open}, V.World.given(open, book), x, f)), hn: Is(Li.Some_(Name(), ks)), hk: O.In(ks, Sl.Defs.names(book)), hz: {V.Fails.told(fs, ks, Pt.P(x, ks), open) == False{} : Bool} -> Is(U32.is_zero(left))) ->
-  All(S.Instance{book, open}, ks, left, V.Tried.hints(V.Tried{world, x, ps, ones, fs, rs, g}, open, H.Known(book), V.Hints.bad(book, H.Known(book)), ks, Pt.P(x, ks))):
-  +i = {S.Instance{book, open} : S.Instance}
+  hf: Sp.Every(V.Failed, fs, f => Sp.Failed.Ok(D.Instance{book, open}, V.World.given(open, book), x, f)), hn: Is(Li.Some_(Name(), ks)), hk: O.In(ks, Sl.Defs.names(book)), hz: {V.Fails.told(fs, ks, Pt.P(x, ks), open) == False{} : Bool} -> Is(U32.is_zero(left))) ->
+  All(D.Instance{book, open}, ks, left, V.Tried.hints(V.Tried{world, x, ps, ones, fs, rs, g}, open, H.Known(book), V.Hints.bad(book, H.Known(book)), ks, Pt.P(x, ks))):
+  +i = {D.Instance{book, open} : D.Instance}
   +c = Pt.P(x, ks)
   +bad = V.Hints.bad(book, H.Known(book))
   +rest = List.append(&2, Sl.Hint, V.Fails.hints(fs, ks, c, open), V.Hints.within(bad, V.Part.s(c)))

@@ -7,9 +7,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as Nu
-import ../../impl.bend as S
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../laws.bend as La
 import ../rest.bend as Y
 import ../shelf.bend as Sh
@@ -221,7 +219,7 @@ def no_meet(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Sh
 
 type Clean<-book: Defs(), -open: Names(), -w: Terms(), -x: Sh.Shelf, -ks: Names(), -asked: Names()> is Data:
   Clean{
-    ec: {H.Chosen(S.Instance{book, open}, w, Pt.C(x, asked)) == Nil{} : List<&2, Sl.Choice>}, sh: {Cs.Shuts(book, Pt.C(x, asked), open) == True{} : Bool},
+    ec: {H.Chosen(D.Instance{book, open}, w, Pt.C(x, asked)) == Nil{} : List<&2, Sl.Choice>}, sh: {Cs.Shuts(book, Pt.C(x, asked), open) == True{} : Bool},
     inn: O.In(ks, Pt.C(x, asked))}
 
 def held_in(+ds: Defs(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, ds>, +ks: Names(), +asked: Names(), h: {Y.Names.in(ks, V.Part.s(V.Names.part(asked, x))) == True{} : Bool}) -> O.In(ks, Pt.C(x, asked)):
@@ -238,7 +236,7 @@ def any_none(cs: List<&2, Sl.Choice>, h: {V.Choices.any(cs) == False{} : Bool}) 
     case Con{+c, +rest}:
       K.ft({Con{c, rest} == Nil{} : List<&2, Sl.Choice>}, h)
 
-def clean_of(any: Bool, meets: Bool, +book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +ks: Names(), +asked: Names(), ea: {V.Choices.any(H.Chosen(S.Instance{book, open}, w, Pt.C(x, asked))) == any : Bool}, hm: {meets == False{} : Bool}, h: {Bool.or(Bool.not(any), meets) == True{} : Bool}, inn: O.In(ks, Pt.C(x, asked))) ->
+def clean_of(any: Bool, meets: Bool, +book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +ks: Names(), +asked: Names(), ea: {V.Choices.any(H.Chosen(D.Instance{book, open}, w, Pt.C(x, asked))) == any : Bool}, hm: {meets == False{} : Bool}, h: {Bool.or(Bool.not(any), meets) == True{} : Bool}, inn: O.In(ks, Pt.C(x, asked))) ->
   Clean<book, open, w, x, ks, asked>:
   match any meets:
     case True{} True{}:
@@ -246,19 +244,19 @@ def clean_of(any: Bool, meets: Bool, +book: Defs(), +open: Names(), +w: Terms(),
     case True{} False{}:
       K.ff(Clean<book, open, w, x, ks, asked>, h)
     case False{} _:
-      +ec = any_none(H.Chosen(S.Instance{book, open}, w, Pt.C(x, asked)), ea)
+      +ec = any_none(H.Chosen(D.Instance{book, open}, w, Pt.C(x, asked)), ea)
       Clean{ec, none_shut(book, w, Pt.C(x, asked), open, ec), inn}
 
 # each run that serves the question has a part with no hole, and with its names
 def made_clean(same: Bool, +book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hr: O.In(Pt.C(x, ks), r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +hk: Go.Part.held(ks, x), +asked: Names(), +fit: Bool,
-  es: {V.Names.same(asked, ks) == same : Bool}, h: {Bool.or(same, Bool.and(fit, Bool.and(Y.Names.in(ks, V.Part.s(V.Names.part(asked, x))), Bool.or(Bool.not(V.Choices.any(H.Chosen(S.Instance{book, open}, w, Pt.C(x, asked)))), V.Part.meets(V.Names.part(ks, x), open))))) == True{} : Bool}) ->
+  es: {V.Names.same(asked, ks) == same : Bool}, h: {Bool.or(same, Bool.and(fit, Bool.and(Y.Names.in(ks, V.Part.s(V.Names.part(asked, x))), Bool.or(Bool.not(V.Choices.any(H.Chosen(D.Instance{book, open}, w, Pt.C(x, asked)))), V.Part.meets(V.Names.part(ks, x), open))))) == True{} : Bool}) ->
   Clean<book, open, w, x, ks, asked>:
   match same:
     case True{}:
       %Equal.sym(Names(), asked, ks, Go.names_eq(asked, ks, es)) : Clean<book, open, w, x, ks, _>
       own_clean(book, open, w, x, sf, ks, r, hr, ap, hk)
     case False{}:
-      +any = V.Choices.any(H.Chosen(S.Instance{book, open}, w, Pt.C(x, asked)))
+      +any = V.Choices.any(H.Chosen(D.Instance{book, open}, w, Pt.C(x, asked)))
       +m = V.Part.meets(V.Names.part(ks, x), open)
       +inside = Y.Names.in(ks, V.Part.s(V.Names.part(asked, x)))
       +t = K.and.r(fit, Bool.and(inside, Bool.or(Bool.not(any), m)), h)
@@ -338,10 +336,10 @@ def ks_same(p: V.Part) -> {Sp.Part.ks(p) == V.Part.ks(p) : Names()}:
 
 # a run that asks for all of its defs
 def made_heard(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +asked: Names(), +step: Nat) ->
-  {V.Job.heard(Fd.Made(S.Instance{book, open}, w, x, asked, V.Part{Nil{}, Nm.Trie.empty{}}, step), x) == V.Core.heard(V.Sizes.of(step, Ran(book, open, w, x, asked)), Ran(book, open, w, x, asked)) : V.Heard}:
+  {V.Job.heard(Fd.Made(D.Instance{book, open}, w, x, asked, V.Part{Nil{}, Nm.Trie.empty{}}, step), x) == V.Core.heard(V.Sizes.of(step, Ran(book, open, w, x, asked)), Ran(book, open, w, x, asked)) : V.Heard}:
   +ds = D.Defs.fill(book, open, w)
   +p = Pt.P(x, asked)
-  %Pt.book_is(x, ds, sf, asked) : {V.Job.heard(Fd.Made(S.Instance{book, open}, w, x, asked, V.Part{Nil{}, Nm.Trie.empty{}}, step), x) == V.Core.heard(V.Sizes.of(step, _), _) : V.Heard}
+  %Pt.book_is(x, ds, sf, asked) : {V.Job.heard(Fd.Made(D.Instance{book, open}, w, x, asked, V.Part{Nil{}, Nm.Trie.empty{}}, step), x) == V.Core.heard(V.Sizes.of(step, _), _) : V.Heard}
   none_old(V.Part.ks(p), p, V.Part{Nil{}, Nm.Trie.empty{}}, step, x, ds, Nil{},
     (%ks_same(p) : {D.Defs.keep(ds, _) == V.Part.book(p, x) : Defs()}; Equal.sym(Defs(), V.Part.book(p, x), D.Defs.keep(ds, Pt.C(x, asked)), Pt.book_is(x, ds, sf, asked))))
 
@@ -349,13 +347,13 @@ def fit_len(+ds: Defs(), +open: Names(), h: {Bool.and(V.Index.fits(Len(ds)), Sl.
   index_back(Len(ds), K.and.l(V.Index.fits(Len(ds)), Sl.Choices.fit(V.Choices.of(ds, open), open, Sl.Defs.names(ds)), h))
 
 def room_of(same: Bool, +book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +ks: Names(), +r: Names(), +hr: O.In(Pt.C(x, ks), r), +asked: Names(), -rest: Bool, es: {V.Names.same(asked, ks) == same : Bool},
-  h: {Bool.or(same, Bool.and(Fd.Fit(S.Instance{book, open}, Ran(book, open, w, x, asked)), rest)) == True{} : Bool}) -> Room<Ran(book, open, w, x, asked), r>:
+  h: {Bool.or(same, Bool.and(Fd.Fit(D.Instance{book, open}, Ran(book, open, w, x, asked)), rest)) == True{} : Bool}) -> Room<Ran(book, open, w, x, asked), r>:
   match same:
     case True{}:
       %Equal.sym(Names(), asked, ks, Go.names_eq(asked, ks, es)) : Room<Ran(book, open, w, x, _), r>
       Room.own{R.in_trans(Sl.Defs.names(Ran(book, open, w, x, ks)), Pt.C(x, ks), r, Pt.keep_names(D.Defs.fill(book, open, w), Pt.C(x, ks)), hr)}
     case False{}:
-      Room.fits{fit_len(Ran(book, open, w, x, asked), open, K.and.l(Fd.Fit(S.Instance{book, open}, Ran(book, open, w, x, asked)), rest, h))}
+      Room.fits{fit_len(Ran(book, open, w, x, asked), open, K.and.l(Fd.Fit(D.Instance{book, open}, Ran(book, open, w, x, asked)), rest, h))}
 
 def whole_len(sure: Bool, +n: Sl.Sizes, +ds: Defs(), +open: Names(), -why: List<&2, V.Why>, eh: {V.Core.heard(n, ds) == V.Heard{why, sure} : V.Heard}, h: {Bool.or(sure, Bool.and(V.Index.fits(Len(ds)), Sl.Choices.fit(V.Choices.of(ds, open), open, Sl.Defs.names(ds)))) == True{} : Bool}) -> {Nu.fits(32n, Len(ds)) == True{} : Bool}:
   match sure:
@@ -379,17 +377,17 @@ def size_of(+step: Nat, +ds: Defs(), +open: Names(), +asked: Names(), +p: V.Part
     case Ls.Ends.whole{_, es, en}:
       Size.whole{whole_len(sure, V.Sizes.of(step, ds), ds, open, why, eh, es), en}
 
-def clean_none(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +ks: Names(), +asked: Names(), cl: Clean<book, open, w, x, ks, asked>) -> {H.Chosen(S.Instance{book, open}, w, Pt.C(x, asked)) == Nil{} : List<&2, Sl.Choice>}:
+def clean_none(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +ks: Names(), +asked: Names(), cl: Clean<book, open, w, x, ks, asked>) -> {H.Chosen(D.Instance{book, open}, w, Pt.C(x, asked)) == Nil{} : List<&2, Sl.Choice>}:
   match cl:
     case Clean{ec, _, _}:
       ec
 
 # the run is the one that is made for its names
 def made_facts(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hr: O.In(Pt.C(x, ks), r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +hk: Go.Part.held(ks, x),
-  +asked: Names(), +old: V.Part, +step: Nat, +why: List<&2, V.Why>, +sure: Bool, +hs: {V.Job.serves(Fd.Made(S.Instance{book, open}, w, x, asked, old, step), ks, V.Names.part(ks, x), open) == True{} : Bool},
-  k: Ls.Ends<V.Failed{Fd.Made(S.Instance{book, open}, w, x, asked, old, step), why, sure}, V.Names.part(ks, x)>, eo: {old == V.Part{Nil{}, Nm.Trie.empty{}} : V.Part},
-  +eh: {V.Job.heard(Fd.Made(S.Instance{book, open}, w, x, asked, old, step), x) == V.Heard{why, sure} : V.Heard}) -> Facts<book, open, w, x, ks, r, V.Failed{Fd.Made(S.Instance{book, open}, w, x, asked, old, step), why, sure}>:
-  +i = {S.Instance{book, open} : S.Instance}
+  +asked: Names(), +old: V.Part, +step: Nat, +why: List<&2, V.Why>, +sure: Bool, +hs: {V.Job.serves(Fd.Made(D.Instance{book, open}, w, x, asked, old, step), ks, V.Names.part(ks, x), open) == True{} : Bool},
+  k: Ls.Ends<V.Failed{Fd.Made(D.Instance{book, open}, w, x, asked, old, step), why, sure}, V.Names.part(ks, x)>, eo: {old == V.Part{Nil{}, Nm.Trie.empty{}} : V.Part},
+  +eh: {V.Job.heard(Fd.Made(D.Instance{book, open}, w, x, asked, old, step), x) == V.Heard{why, sure} : V.Heard}) -> Facts<book, open, w, x, ks, r, V.Failed{Fd.Made(D.Instance{book, open}, w, x, asked, old, step), why, sure}>:
+  +i = {D.Instance{book, open} : D.Instance}
   +ds = Ran(book, open, w, x, asked)
   +c = V.Names.part(ks, x)
   +inside = Y.Names.in(ks, V.Part.s(V.Names.part(asked, x)))
@@ -403,10 +401,10 @@ def made_facts(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp
     Go.job_holds(Fd.Made(i, w, x, asked, old, step), x, ks, c, open, {==}, hs, hk), clean_none(book, open, w, x, ks, asked, cl)}
 
 def last_facts(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hr: O.In(Pt.C(x, ks), r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +hk: Go.Part.held(ks, x),
-  f: V.Failed, hs: {V.Job.serves(V.Failed.j(f), ks, V.Names.part(ks, x), open) == True{} : Bool}, +k: Ls.Ends<f, V.Names.part(ks, x)>, ok: Sp.Failed.Ok(S.Instance{book, open}, w, x, f)) -> Facts<book, open, w, x, ks, r, f>:
+  f: V.Failed, hs: {V.Job.serves(V.Failed.j(f), ks, V.Names.part(ks, x), open) == True{} : Bool}, +k: Ls.Ends<f, V.Names.part(ks, x)>, ok: Sp.Failed.Ok(D.Instance{book, open}, w, x, f)) -> Facts<book, open, w, x, ks, r, f>:
   match f ok:
     case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure} Sp.And{Sp.And{+ej, Sp.And{Sp.And{mk, ho}, _}}, eh}:
-      +i = {S.Instance{book, open} : S.Instance}
+      +i = {D.Instance{book, open} : D.Instance}
       +c = V.Names.part(ks, x)
       +j = {V.Job{asked, p, old, step, choices, fit} : V.Job}
       +m = Fd.Made(i, w, x, asked, old, step)

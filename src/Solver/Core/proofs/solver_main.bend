@@ -1,6 +1,5 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../impl.bend as S
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp

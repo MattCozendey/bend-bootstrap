@@ -1,2 +1,0 @@
-csize188__mir : *(.Q2) =
-  λ{(,): λ{.Cl188: λ{(,): λ+x0 => λ{(): {==}; λ{}}}; λ{.Cn188: λ{(,): λ+x0 => λ{(,): λ+x1 => λ{(): %(csize188__mir +x1) : x2, x3 => {(add (csize188 (cmir188 x1)) (csize188 (cmir188 x0))) == (add (csize188 x0) x2) : Nat}; %(csize188__mir +x0) : x2, x3 => {(add (csize188 (cmir188 x1)) (csize188 (cmir188 x0))) == (add x2 (csize188 (cmir188 x1))) : Nat}; %(add__comm (csize188 (cmir188 x0)) +(csize188 (cmir188 x1))) : x2, x3 => {x2 == (add (csize188 (cmir188 x0)) (csize188 (cmir188 x1))) : Nat}; {==}; λ{}}}}; λ{}}}}

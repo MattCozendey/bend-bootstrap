@@ -3,8 +3,7 @@ import ../../../solver_contract/spec.bend as Contract
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
-import ../../laws.bend as Old
+import ../../spec.bend as S
 import ../rest.bend as Y
 import ../shelf.bend as Sh
 import ../solver.bend as V
@@ -208,8 +207,8 @@ def asked_say(c: V.Compiled, +i: S.Instance, +q: S.Question, +room: Bool, +ks: N
   match c rep:
     case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, _, _, _, tt, _, _}:
       %Equal.sym(S.Instance, j, i, ei) : G(V.Say.of(V.Compiled{_, names, bad, whole, over, t, more, turns}, q, room))
-      %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Old.Instance.book(i), names), eb) : G(V.Say.of(V.Compiled{i, names, _, whole, over, t, more, turns}, q, room))
-      %Equal.sym(Nm.Trie<Bool>, names, Sp.Names.marked(i), en) : G(V.Say.of(V.Compiled{i, _, V.Hints.bad(Old.Instance.book(i), _), whole, over, t, more, turns}, q, room))
+      %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : G(V.Say.of(V.Compiled{i, names, _, whole, over, t, more, turns}, q, room))
+      %Equal.sym(Nm.Trie<Bool>, names, Sp.Names.marked(i), en) : G(V.Say.of(V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), whole, over, t, more, turns}, q, room))
       %Equal.sym(V.Ask, V.Question.ask(q, Sp.Names.marked(i)), V.Ask.goals{ks}, ea) : G(V.Ask.say(_, i, Sp.Names.marked(i), Co.Bad(i), whole, t, more, turns, room))
       go(t, whole, more, turns, tt, {==})
 

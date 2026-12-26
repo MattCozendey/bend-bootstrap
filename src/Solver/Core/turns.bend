@@ -3,8 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Theory/impl.bend as Th
 import ../../Compiler/Names/impl.bend as Nm
-import ../impl.bend as S
-import ../laws.bend as Old
+import ../spec.bend as S
 import ./impl.bend as C
 import ./laws.bend as L
 import ./solver_laws.bend as Sl
@@ -410,7 +409,7 @@ def Letter.is_one(b: Maybe<&2, Word(8n)>) -> Bool:
 def Core.takes(n: Sl.Sizes, +ds: List<&2, Bk.Def>, d: Bk.Def) -> Bool:
   +j = List.length(&2, Bk.Def, ds)
   Bool.and(V.Index.fits(j),
-    Letter.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(L.Command.ask(U32.from_nat(j), 1), L.Core.after(Sl.Commands.whole(n, List.append(&2, Bk.Def, ds, Con{d, Nil{}})), C.Core.first()))), 12n)))
+    Letter.is_one(L.Bytes.at(L.Reply.bytes(C.Core.run(L.Command.ask(U32.from_nat(j), 1), V.Core.book(n, List.append(&2, Bk.Def, ds, Con{d, Nil{}}), C.Core.first()))), 12n)))
 
 def Goals.typed.if(ok: Bool, rest: Unit -> Bool) -> Bool:
   match ok:
@@ -428,7 +427,7 @@ def Goals.typed(new: List<&2, Sh.New>, +n: Sl.Sizes, +ds: List<&2, Bk.Def>, +k: 
 
 # a name that no def of the instance has, and no goal
 def Goals.free(i: S.Instance, new: List<&2, Sh.New>) -> List<&2, Word(8n)>:
-  V.Name.of(1n+Names.longest(List.append(&2, List<&2, Word(8n)>, Sl.Defs.names(Old.Instance.book(i)), Sh.News.names(new))))
+  V.Name.of(1n+Names.longest(List.append(&2, List<&2, Word(8n)>, Sl.Defs.names(Sl.Instance.book(i)), Sh.News.names(new))))
 
 # stay, split: what the best bodies did
 def Trial.judge(x: Trial, +ks: List<&2, List<&2, Word(8n)>>, +i: S.Instance, stay: V.Best, split: V.Best) -> Judged:
@@ -721,7 +720,7 @@ def Order.of(+ks: List<&2, List<&2, Word(8n)>>, w: With, +i: S.Instance, x: Sh.S
   match w:
     case With{+filled, n}:
       +left = V.Names.left(Sl.Instance.open(i), Sh.Choices.names(filled))
-      Order{ks, filled, Names.in(left, V.Names.part(ks, Sh.Shelf.with(x, filled, Nil{}))), n, Sl.Defs.headed(Sh.Defs.with(Old.Instance.book(i), filled, Nil{}), left, False{})}
+      Order{ks, filled, Names.in(left, V.Names.part(ks, Sh.Shelf.with(x, filled, Nil{}))), n, Sl.Defs.headed(Sh.Defs.with(Sl.Instance.book(i), filled, Nil{}), left, False{})}
 
 def Turn.order(+t: V.Turn, c: V.Compiled) -> Order:
   match c:

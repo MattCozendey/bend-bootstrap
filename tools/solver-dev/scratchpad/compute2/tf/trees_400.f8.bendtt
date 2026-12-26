@@ -1,2 +1,0 @@
-xf8 : {(alltrue (full +n9)) == (.F, ()) : Bool} =
-  {==}

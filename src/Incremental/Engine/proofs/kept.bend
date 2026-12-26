@@ -14,7 +14,9 @@ import ../../../Compiler/shared/wasm/numop.bend as Q
 import ../../../Solver/Core/shelf.bend as Sh
 import ../../../Solver/Core/small.bend as Sb
 import ../impl.bend as Eg
+import ../../../Book/Same/impl.bend as Se
 import ./same.bend as Sm
+import ../../../Book/Same/proof.bend as Ps
 import ./found_gets.bend as Fg
 
 def Names() -> Data:
@@ -144,12 +146,12 @@ def Got(k: U32, js: Names(), ds: List<&2, Bk.Def>, m: Maybe<&2, Bool>) -> Data:
     case None{}:
       Unit
 
-def got.if(b: Bool, +k: U32, +js: Names(), +ds: List<&2, Bk.Def>, +ks: Names(), +es: List<&2, Bk.Def>, +ok: Bool, -m: Maybe<&2, Bool>, +e: {Fx.And.then(Eg.Names.same(ks, js), u => Eg.Defs.same(es, ds)) == b : Bool},
+def got.if(b: Bool, +k: U32, +js: Names(), +ds: List<&2, Bk.Def>, +ks: Names(), +es: List<&2, Bk.Def>, +ok: Bool, -m: Maybe<&2, Bool>, +e: {Fx.And.then(Se.Names.same(ks, js), u => Eg.Defs.same(es, ds)) == b : Bool},
   h: {Fx.Small.is_found(k, ks, es) == ok : Bool}, next: Got(k, js, ds, m)) -> Got(k, js, ds, Eg.Asks.if(b, ok, u => m)):
   match b:
     case True{}:
-      %Sm.names.eq(ks, js, then.l(Eg.Names.same(ks, js), u => Eg.Defs.same(es, ds), e)) : {Fx.Small.is_found(k, _, ds) == ok : Bool}
-      %defs.eq(es, ds, then.r(Eg.Names.same(ks, js), u => Eg.Defs.same(es, ds), e)) : {Fx.Small.is_found(k, ks, _) == ok : Bool}
+      %Ps.names.eq(ks, js, then.l(Se.Names.same(ks, js), u => Eg.Defs.same(es, ds), e)) : {Fx.Small.is_found(k, _, ds) == ok : Bool}
+      %defs.eq(es, ds, then.r(Se.Names.same(ks, js), u => Eg.Defs.same(es, ds), e)) : {Fx.Small.is_found(k, ks, _) == ok : Bool}
       h
     case False{}:
       next
@@ -160,7 +162,7 @@ def got.find(xs: Asks(), +k: U32, +js: Names(), +ds: List<&2, Bk.Def>, r: Rights
       Unit{}
     case Con{Eg.Ask{+ks, +es, +ok}, +rest}:
       (h, s) = r
-      got.if(Fx.And.then(Eg.Names.same(ks, js), u => Eg.Defs.same(es, ds)), k, js, ds, ks, es, ok, Eg.Asks.find(rest, js, ds), {==}, h, got.find(rest, k, js, ds, s))
+      got.if(Fx.And.then(Se.Names.same(ks, js), u => Eg.Defs.same(es, ds)), k, js, ds, ks, es, ok, Eg.Asks.find(rest, js, ds), {==}, h, got.find(rest, k, js, ds, s))
 
 # the answer that the solver gives now
 def Now(+k: U32, +js: Names(), +ds: List<&2, Bk.Def>) -> Eg.Ask:

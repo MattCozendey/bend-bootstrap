@@ -1,2 +1,0 @@
-fun__id : ∀x0 : Bool -> Bool =
-  λ{}

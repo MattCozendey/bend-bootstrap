@@ -4,10 +4,10 @@ import Joining
 -- Laws
 -- ====
 --
--- The Lean laws of the supersolver, as statements. Each one is a Prop with the name of its theorem
--- and `_statement`, so no axiom and no sorry stands for a proof. Proved.lean proves
--- proven_is_well_typed, Verdict.lean proves found_def and found_book, for the protocol that
--- Protocol.lean proposes; counter_has_no_proof has no proof.
+-- What the Lean laws of the solver speak of, and the laws of what its two types say: a proof of Proven or of Counter
+-- (src/Solver/spec.bend) is right in the kernel's theory. Each one is a Prop with the name of its theorem and
+-- `_statement`, so no axiom and no sorry stands for a proof. Proved.lean proves proven_is_well_typed;
+-- counter_has_no_proof has no proof. The law of the solver's program is in Whole.lean.
 --
 -- B is a book that holds the Lean version of the defs that Proven and Counter of
 -- src/Solver/spec.bend need, under the names of one book (src/Shared/Code.lean). No Generated/ has
@@ -18,7 +18,7 @@ import Joining
 --     ROOTS=Proven,Counter STRIP=<the prefix of each file that spec.bend imports> \
 --     lake lean src/Shared/scripts/Defs.lean
 --
--- A book that the supersolver takes as data is a Lean list of defs ds, a name is a String k and a
+-- A book that the solver takes as data is a Lean list of defs ds, a name is a String k and a
 -- statement is a Term T: the data is their form (src/Shared/DataForm.lean).
 
 open Quan Term
@@ -57,16 +57,10 @@ def counter_has_no_proof_statement (solverVersion : List Def) : Prop :=
       (∀ k d, Book.get (keep ds ks) k = some d → Book.get C k = some d) →
       ¬ ∃ q, Has C q T
 
--- The laws of the compiled solver: found_def and found_book are the ones to freeze (TODO.md 1.6)
--- -------------------------------------------------------------------------------------------
+-- What the law of the program speaks of
+-- -------------------------------------
 
 namespace Supersolver
-
--- The question: the book, the names of its open defs (holes), and the names that must be proven;
--- no name of the last list means the whole book. The answer: found, with a body for each open def
-structure Protocol where
-  ask : Book → (holes : List String) → (goals : List String) → List UInt8
-  found : (bodies : List Term) → List UInt8
 
 -- the defs, where each open one has the body that the answer gives it, in the order of the names
 def fillDef (holes : List String) (bodies : List Term) (d : Def) : Def :=
@@ -85,42 +79,13 @@ def Compiled (B S : Book) (w : List UInt8) : Prop :=
   ∃ fuel wc k f e, interp B fuel (write (prune B)) = some (wc, k) ∧
     Runs B (wasmRun f wc (write (prune S)) e) (resultOf w)
 
--- Law 1, a def. When the compiled solver answers "found" for the names goals, then for each of
--- them some defs of the filled book, that def among them, are well typed and live
-def found_def_statement (p : Protocol) (missing : Book → Book → List String) : Prop :=
-  ∀ (B S : Book) (w : List UInt8), Book.check B = .ok () → Trusted.missing B = [] → missing B (prune S) = [] →
-    Compiled B S w →
-    ∀ (bk : Book) (holes goals : List String) (bodies : List Term) (f : Nat) (e : Engine),
-      Runs B (wasmRun f w (p.ask bk holes goals) e) (resultOf (p.found bodies)) →
-      ∀ g ∈ goals, ∃ ks d, Book.get (part (fill bk holes bodies) ks) g = some d ∧
-        Book.WellTyped (part (fill bk holes bodies) ks) ∧ Book.Live (part (fill bk holes bodies) ks)
+-- a number as four bytes, the highest first
+def four (n : Nat) : List UInt8 := [UInt8.ofNat (n / 2 ^ 24), UInt8.ofNat (n / 2 ^ 16), UInt8.ofNat (n / 2 ^ 8), UInt8.ofNat n]
 
--- Law 2, the whole book. When it answers "found" for the whole book, then the filled book has no
--- name twice, and is well typed and live
-def found_book_statement (p : Protocol) (missing : Book → Book → List String) : Prop :=
-  ∀ (B S : Book) (w : List UInt8), Book.check B = .ok () → Trusted.missing B = [] → missing B (prune S) = [] →
-    Compiled B S w →
-    ∀ (bk : Book) (holes : List String) (bodies : List Term) (f : Nat) (e : Engine),
-      Runs B (wasmRun f w (p.ask bk holes []) e) (resultOf (p.found bodies)) →
-      ((fill bk holes bodies).defs.map (·.k)).Nodup ∧
-        Book.WellTyped (fill bk holes bodies) ∧ Book.Live (fill bk holes bodies)
-
--- The same two from less: B need not be a book that the kernel checked, but one that is Sound
--- (src/Joining/Join.lean), as each book is that a proven solver found (Chain.lean)
-def found_def_sound_statement (p : Protocol) (missing : Book → Book → List String) : Prop :=
-  ∀ (B S : Book) (w : List UInt8), Book.Sound B → Trusted.missing B = [] → missing B (prune S) = [] →
-    Compiled B S w →
-    ∀ (bk : Book) (holes goals : List String) (bodies : List Term) (f : Nat) (e : Engine),
-      Runs B (wasmRun f w (p.ask bk holes goals) e) (resultOf (p.found bodies)) →
-      ∀ g ∈ goals, ∃ ks d, Book.get (part (fill bk holes bodies) ks) g = some d ∧
-        Book.WellTyped (part (fill bk holes bodies) ks) ∧ Book.Live (part (fill bk holes bodies) ks)
-
-def found_book_sound_statement (p : Protocol) (missing : Book → Book → List String) : Prop :=
-  ∀ (B S : Book) (w : List UInt8), Book.Sound B → Trusted.missing B = [] → missing B (prune S) = [] →
-    Compiled B S w →
-    ∀ (bk : Book) (holes : List String) (bodies : List Term) (f : Nat) (e : Engine),
-      Runs B (wasmRun f w (p.ask bk holes []) e) (resultOf (p.found bodies)) →
-      ((fill bk holes bodies).defs.map (·.k)).Nodup ∧
-        Book.WellTyped (fill bk holes bodies) ∧ Book.Live (fill bk holes bodies)
+-- nothing to fill leaves the book as it is
+theorem fill_nil : fill bk [] bodies = bk := by
+  obtain ⟨ds, lib, rfl⟩ := bk
+  have e : ds.map (fillDef [] bodies) = ds := (List.map_congr_left fun _ _ => rfl).trans (List.map_id' ds)
+  simp only [fill, Book.of, e]
 
 end Supersolver

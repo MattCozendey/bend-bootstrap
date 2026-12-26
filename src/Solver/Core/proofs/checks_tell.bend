@@ -7,9 +7,7 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/shared/wasm/kit.bend as K
 import ../../../Compiler/shared/wasm/num.bend as Nu
 import ../../../Compiler/shared/wasm/numop.bend as Q
-import ../../impl.bend as S
 import ../../spec.bend as D
-import ../../laws.bend as Old
 import ../laws.bend as La
 import ../rest.bend as Y
 import ../shelf.bend as Sh
@@ -303,6 +301,8 @@ def key_same(h: Sl.Hint, +k: Name(), +b: Word(8n), a: Bare(h), e: {V.Hint.key(h)
       K.ff({Sl.Hint.fuel{a0, b0} == Sl.Hint.refused{Nil{}, k, b} : Sl.Hint}, a)
     case Sl.Hint.open{+a0, +b0}:
       K.ff({Sl.Hint.open{a0, b0} == Sl.Hint.refused{Nil{}, k, b} : Sl.Hint}, a)
+    case Sl.Hint.guess{+a0, +b0, +c0}:
+      K.ff({Sl.Hint.guess{a0, b0, c0} == Sl.Hint.refused{Nil{}, k, b} : Sl.Hint}, a)
 
 def Marks() -> Data:
   Nm.Trie<Bool>

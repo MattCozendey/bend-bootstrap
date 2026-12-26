@@ -4,7 +4,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/shared/wasm/kit.bend as K
-import ../../impl.bend as S
 import ../../spec.bend as D
 import ../ones.bend as On
 import ../rest.bend as Y
@@ -148,7 +147,7 @@ def out_stage(+w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: N
     case Out.some{h}:
       Go.Stage.at{h}
 
-def run_stage(+n: Nat, +w: V.Work, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, 1n+n), big: Go.Big(1n+n, V.Names.part(ks, V.Tried.x(t))), +hk: Go.Part.held(ks, V.Tried.x(t)),
+def run_stage(+n: Nat, +w: V.Work, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, 1n+n), big: Go.Big(1n+n, V.Names.part(ks, V.Tried.x(t))), +hk: Go.Part.held(ks, V.Tried.x(t)),
   b: Go.Began<w, t, ks, Sl.Instance.open(i), 0n, Empty>) -> Go.Stage<ks, Sl.Instance.open(i), over, 1n, Go.Worked.t(Go.Go(1n+n, w, i, names, over, q, False{}))>:
   match b:
     case Go.Began.idle{e, no}:
@@ -158,7 +157,7 @@ def run_stage(+n: Nat, +w: V.Work, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<
       Go.later(ks, Sl.Instance.open(i), over, 0n, 0n, Go.Worked.t(Go.Go(1n+n, V.Work.run{Go.Runs(t, runs), r}, i, names, over, q, False{})), {==},
         Go.run_paid(1n+n, r, t, Go.Runs(t, runs), Go.runs_x(t, runs), i, names, over, q, False{}, ks, ea, 0n, step, le, hn, big, hk, fit))
 
-def begun(+n: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, 1n+n),
+def begun(+n: Nat, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, 1n+n),
   +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, big: Go.Big(1n+n, V.Names.part(ks, x)), +hk: Go.Part.held(ks, x), hs: Go.Rests(V.Tried{w, x, ps, os, fs, rs, g}), +a: List<&2, V.Want>,
   +ea2: {Go.Wanted(False{}, x, ps, fs, ks, Sl.Instance.open(i), over) == a : List<&2, V.Want>}, b: Start<a, ks, Out<x, ps, fs, ks, Sl.Instance.open(i), over>>) ->
   Go.Stage<ks, Sl.Instance.open(i), over, 1n, Go.Worked.t(Go.Go(1n+n, V.Work.then(Bool.or(V.Wants.any(a), True{}), a, u => V.Wants.of([q], names, True{}, x, ps, fs, Sl.Instance.open(i), over), i, over, w, x, ps, os, fs, rs, g), i, names, over, q, False{}))>:
@@ -174,7 +173,7 @@ def begun(+n: Nat, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, 
       +work = V.Work.want([V.Want{ks, step}], i, over, w, x, ps, os, fs, rs, g)
       run_stage(n, work, t, i, names, over, q, ks, ea, hn, big, hk, Go.want_one(0n, step, i, over, w, x, ps, os, fs, rs, g, ks, Empty, K.le.of_zero(step), hs))
 
-def first(n: Nat, t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: S.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, n), big: Go.Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Go.Part.held(ks, V.Tried.x(t)), hs: Go.Rests(t),
+def first(n: Nat, t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +q: D.Question, +ks: Names(), +ea: Go.Asks(q, names, ks), hn: Go.Le(1n, n), big: Go.Big(n, V.Names.part(ks, V.Tried.x(t))), +hk: Go.Part.held(ks, V.Tried.x(t)), hs: Go.Rests(t),
   +hm: {Y.Names.meet(ks, over) == False{} : Bool}) -> Go.Stage<ks, Sl.Instance.open(i), over, 1n, Go.All(n, t, i, names, over, q, False{})>:
   match n t:
     case 0n _:
