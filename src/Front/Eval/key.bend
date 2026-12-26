@@ -74,6 +74,8 @@ def Term.key(t: T.Term, r: X.Bytes) -> X.Bytes:
       tag(19, r)
     case T.Rwt{e, P, f}:
       tag(20, Term.key(e, Term.key(P, Term.key(f, r))))
+    case T.At{x, _}:
+      Term.key(x, r)
     case T.Ann{x, X}:
       tag(21, Term.key(x, Term.key(X, r)))
     case T.Arg{x, xs}:

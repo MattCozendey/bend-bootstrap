@@ -4,9 +4,8 @@ import ../Term/lit.bend as L
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
 import ../Eval/key.bend as K
-import ../Check/state.bend as S
-import ../Check/impl.bend as C
-import ../Check/compare.bend as Q
+import ./state.bend as S
+import ./data.bend as C
 import ./kernel.bend as Kr
 import ./scope.bend as Sc
 import ./eta.bend as Et
@@ -279,7 +278,7 @@ def Copy.arms(cs: List<&2, T.Con>, +xs: T.Term, +s: Sc.Scope) -> S.C(Maybe<&2, T
         ok : Bool <- Fields.data(n, U, s)
         S.C.if(Maybe<&2, T.Term>, ok, u => S.C.bind(Maybe<&2, T.Term>, Maybe<&2, T.Term>, Copy.arms(r, xs, s),
           m => S.C.pure(Maybe<&2, T.Term>, Maybe.map(&2, T.Term, T.Term,
-            t => T.Mat{k, Fields.lams(n, 0, T.Ap{T.Var{S.B.f}, T.Ann{T.Ctr{k, Fields.vars(n, 0)}, T.Var{S.B.t}}}), t}, m))),
+            t => T.Mat{k, Fields.lams(n, 0, T.Ap{T.Var{S.B.f}, T.At{T.Ctr{k, Fields.vars(n, 0)}, T.Var{S.B.t}}}), t}, m))),
           u => S.C.pure(Maybe<&2, T.Term>, None{}))
 
 def Copy.need(m: Maybe<&2, T.Term>) -> S.C(T.Term):
@@ -296,7 +295,7 @@ def Copy.of(F: T.Term, x: T.Term, +f: S.Fun, +s: Sc.Scope) -> S.C(T.Term):
       do S.C<T.Term>:
         d : C.Data_ <- C.C.fam(k, r, k)
         m : Maybe<&2, T.Term> <- Copy.arms(C.Fam.cs(d), xs, s)
-        Copy.need(Maybe.map(&2, T.Term, T.Term, t => T.Ann{T.Sus{T.Bnd{S.B.f, x, T.Bnd{S.B.t, T.Adt{k, xs, r}, T.Nul{}}}, t}, S.Fun.term(f)}, m))
+        Copy.need(Maybe.map(&2, T.Term, T.Term, t => T.At{T.Sus{T.Bnd{S.B.f, x, T.Bnd{S.B.t, T.Adt{k, xs, r}, T.Nul{}}}, t}, S.Fun.term(f)}, m))
     case _:
       Copy.need(None{})
 
@@ -348,8 +347,8 @@ def Ride.tags(ls: List<&2, U32>, +tags: List<&2, U32>, acc: List<&2, U32>) -> Li
     case Nil{}:
       acc
     case Con{+l, r}:
-      Ride.tags(r, tags, I.U32s.adds(Bool.pick(List<&2, U32>, Q.U32s.has(tags, l), [l, U32.add(l, 1)],
-        Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), Q.U32s.has(tags, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
+      Ride.tags(r, tags, I.U32s.adds(Bool.pick(List<&2, U32>, C.U32s.has(tags, l), [l, U32.add(l, 1)],
+        Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), C.U32s.has(tags, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
 
 # the levels that o names
 def Levels.of(t: T.Tab<U32>, +at: U32, +by: U32) -> List<&2, U32>:
@@ -368,7 +367,7 @@ def Levels.any_in(ls: List<&2, U32>, +ks: List<&2, U32>) -> Bool:
     case Nil{}:
       False{}
     case Con{l, r}:
-      Bool.or(Q.U32s.has(ks, l), Levels.any_in(r, ks))
+      Bool.or(C.U32s.has(ks, l), Levels.any_in(r, ks))
 
 def Levels.any_used(ls: List<&2, U32>, +us: T.Tab<U32>) -> Bool:
   match ls:
@@ -382,7 +381,7 @@ def Levels.without(ls: List<&2, U32>, +ks: List<&2, U32>) -> List<&2, U32>:
     case Nil{}:
       Nil{}
     case Con{+l, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, Q.U32s.has(ks, l), Nil{}, [l]), Levels.without(r, ks))
+      List.append(&2, U32, Bool.pick(List<&2, U32>, C.U32s.has(ks, l), Nil{}, [l]), Levels.without(r, ks))
 
 def Known.levels(m: Maybe<&2, Sc.Known>) -> List<&2, U32>:
   match m:
@@ -397,6 +396,17 @@ def Known.type(m: Maybe<&2, Sc.Known>) -> Maybe<&2, T.Term>:
       A
     case None{}:
       None{}
+
+def Var.type(x: T.Term, s: Sc.Scope) -> Maybe<&2, T.Term>:
+  match x:
+    case T.Var{i}:
+      Known.type(Sc.Scope.known(s, i))
+    case _:
+      None{}
+
+# the type that the term x has, when nobody needs to find it: the source wrote it, or x is a variable
+def Typed.has(+o: Sc.Typed, s: Sc.Scope) -> Maybe<&2, T.Term>:
+  Sc.Maybe.first(Sc.Typed.written(o), Var.type(Sc.Typed.x(o), s))
 
 # those of the first n variables of the source that one of the levels vs stands for
 def Ride.vars(n: Nat, +vs: List<&2, U32>, +s: Sc.Scope) -> List<&2, U32>:
@@ -574,8 +584,8 @@ def Bounds.taken(bs: List<&2, Bound>, +f: Kr.Ker, +self: U32) -> List<&2, U32>:
 # the environment e, where each of the lets bs is the next level
 def Lets.levels(bs: T.Term, +d: U32, e: T.Term) -> T.Term:
   match bs:
-    case T.Bind{_, i, _, r}:
-      Lets.levels(r, U32.add(d, 1), T.Env.bind(i, T.Var{d}, e))
+    case T.Bind{_, i, v, r}:
+      Lets.levels(r, U32.add(d, 1), T.Env.bind(i, T.Lvr{d, v}, e))
     case _:
       e
 
@@ -806,6 +816,16 @@ def Term.is_bare(t: T.Term) -> Bool:
     case t:
       Sc.Term.is_node(t)
 
+# whether t gives its type to a body in it
+def Term.has_body(t: T.Term) -> Bool:
+  match t:
+    case T.Let{_, _, _}:
+      True{}
+    case T.Rwt{_, _, _}:
+      True{}
+    case _:
+      False{}
+
 # the body of the λ t at x
 def Lam.at(t: T.Term, x: T.Term) -> T.Term:
   match t:
@@ -895,6 +915,14 @@ def Equ.opt(t: T.Term) -> Maybe<&2, C.Equ>:
     case T.Eql{a, b, X}:
       Some{C.Equ{a, b, X}}
     case _:
+      None{}
+
+# the type of a rewrite's body at the motive P, whose evidence proves the equation
+def Equ.body(m: Maybe<&2, C.Equ>, P: T.Term) -> Maybe<&2, T.Term>:
+  match m:
+    case Some{C.Equ{a, _, _}}:
+      Some{T.Ap{T.Ap{P, a}, T.Rfl{}}}
+    case None{}:
       None{}
 
 # the equation that a type is

@@ -3,7 +3,7 @@ import Base
 # Terms
 # =====
 #
-# The terms of the front end: what the parser writes, the checker types, and Emit/impl.bend turns into a
+# The terms of the front end: what the parser writes, and Emit/impl.bend turns into a
 # book. One type holds terms, their lists, environments, patterns and the bodies of defs, so that one
 # recursion can walk all of them.
 #
@@ -42,7 +42,9 @@ type Term is Data:
   Rfl{}
   Rwt{e: Term, p: Term, f: Term}
   Hol{}
+  # x with the type that the source wrote; and x at the type of its place, which nobody wrote
   Ann{x: Term, T: Term}
+  At{x: Term, T: Term}
   # t with the values of e
   Sus{e: Term, t: Term}
   # the cell a of the heap (Eval/heap.bend)
@@ -314,6 +316,8 @@ def Env.push(+e: Term, t: Term) -> Term:
       Rwt{Env.sus(e, d), Env.sus(e, p), Env.sus(e, f)}
     case Ann{x, T}:
       Ann{Env.sus(e, x), Env.sus(e, T)}
+    case At{x, T}:
+      At{Env.sus(e, x), Env.sus(e, T)}
     case Mtc{es, rs}:
       Mtc{Env.sus(e, es), Env.sus(e, rs)}
     case Loc{ks, q, vs, f}:
@@ -449,3 +453,9 @@ def Book.put_own(b: Book, k: U32, c: Own) -> Book:
   match b:
     case Book{ts, cs, o, n}:
       Book{ts, Tab.put(Own, cs, k, c), o, n}
+
+# the names of the declarations, in their order
+def Book.names(b: Book) -> List<&2, U32>:
+  match b:
+    case Book{_, _, o, _}:
+      List.reverse(&2, U32, o)

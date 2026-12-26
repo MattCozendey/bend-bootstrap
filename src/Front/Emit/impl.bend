@@ -4,10 +4,8 @@ import ../Term/lit.bend as L
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
 import ../Eval/key.bend as Ky
-import ../Check/state.bend as S
-import ../Check/impl.bend as C
-import ../Check/compare.bend as Q
-import ../Check/book.bend as Bk
+import ./state.bend as S
+import ./data.bend as C
 import ./kernel.bend as Kr
 import ./scope.bend as Sc
 import ./eta.bend as Et
@@ -38,7 +36,7 @@ type Job is Data:
   Job.spine{t: T.Term, live: Bool}
   # h applied to xs along the telescope A
   Job.args{h: P.Head, A: Maybe<&2, T.Term>, xs: T.Term, live: Bool}
-  # the def k, or what it is an instance of, applied to xs
+  # the def k applied to xs
   Job.inst{k: U32, xs: T.Term, live: Bool}
   # the term h of the type A applied to xs
   Job.head{h: T.Term, A: Maybe<&2, T.Term>, xs: T.Term, live: Bool}
@@ -55,8 +53,8 @@ type Job is Data:
   Job.fields{xs: T.Term, A: T.Term, live: Bool}
   # the def of the word v of the type k
   Job.word{k: U32, v: U32}
-  # the lets bs, of which those at the places inl stand where they are used
-  Job.let{bs: T.Term, e: T.Term, f: T.Term, live: Bool, inl: List<&2, U32>}
+  # the lets bs around f, which has the type A. Those at the places inl stand where they are used
+  Job.let{bs: T.Term, e: T.Term, f: T.Term, A: Maybe<&2, T.Term>, live: Bool, inl: List<&2, U32>}
   Job.lets{bs: T.Term, j: U32, live: Bool, inl: List<&2, U32>, at: Sc.Scope}
   Job.rwt{e: T.Term, p: T.Term, f: T.Term, live: Bool}
   # o, with its type A when the kernel does not find one
@@ -133,97 +131,12 @@ def Lam.typed(n: Nat, v: T.Term, +A: T.Term, +d: U32) -> S.C(T.Term):
     case _ v:
       Sc.C.typed(v, Some{A})
 
-# t with each ~ parameter k~:p in place of its argument
-def Term.swap(t: T.Term, +m: T.Tab<T.Term>) -> T.Term:
-  match t:
-    case T.Ref{+k}:
-      Maybe.default(&2, T.Term, T.Tab.get(T.Term, m, k), T.Ref{k})
-    case T.Let{bs, e, f}:
-      T.Let{Term.swap(bs, m), e, Term.swap(f, m)}
-    case T.Typ{g}:
-      T.Typ{Term.swap(g, m)}
-    case T.Min{a, b}:
-      T.Min{Term.swap(a, m), Term.swap(b, m)}
-    case T.All{q, i, A, e, B}:
-      T.All{q, i, Term.swap(A, m), e, Term.swap(B, m)}
-    case T.Lam{q, i, e, f}:
-      T.Lam{q, i, e, Term.swap(f, m)}
-    case T.Ap{f, x}:
-      T.Ap{Term.swap(f, m), Term.swap(x, m)}
-    case T.Adt{k, xs, r}:
-      T.Adt{k, Term.swap(xs, m), r}
-    case T.Ctr{k, xs}:
-      T.Ctr{k, Term.swap(xs, m)}
-    case T.Mat{k, h, l}:
-      T.Mat{k, Term.swap(h, m), Term.swap(l, m)}
-    case T.Eql{a, b, X}:
-      T.Eql{Term.swap(a, m), Term.swap(b, m), Term.swap(X, m)}
-    case T.Rwt{e, p, f}:
-      T.Rwt{Term.swap(e, m), Term.swap(p, m), Term.swap(f, m)}
-    case T.Ann{x, X}:
-      T.Ann{Term.swap(x, m), Term.swap(X, m)}
-    case T.Arg{x, r}:
-      T.Arg{Term.swap(x, m), Term.swap(r, m)}
-    case T.Bind{q, i, v, r}:
-      T.Bind{q, i, Term.swap(v, m), Term.swap(r, m)}
-    case t:
-      t
-
-# the arguments xs of the ~ parameters ks of k, each as a cell
-def Swaps.of(ks: List<&2, U32>, xs: T.Term, +k: U32, m: T.Tab<T.Term>) -> S.C(T.Tab<T.Term>):
-  match ks xs:
-    case Con{p, ks} T.Arg{x, xs}:
-      do S.C<T.Tab<T.Term>>:
-        o : U32 <- C.Hole.name(k, p)
-        y : T.Term <- S.C.share(x)
-        Swaps.of(ks, xs, k, T.Tab.put(T.Term, m, o, y))
-    case _ _:
-      S.C.pure(T.Tab<T.Term>, m)
-
-def Body.at.if(ks: List<&2, U32>, t: T.Term, xs: T.Term, k: U32) -> S.C(T.Term):
-  match ks:
-    case Nil{}:
-      S.C.pure(T.Term, t)
-    case Con{p, ks}:
-      do S.C<T.Term>:
-        u : T.Term <- S.C.lower(t, 0)
-        m : T.Tab<T.Term> <- Swaps.of(Con{p, ks}, xs, k, T.Tip{})
-        return Term.swap(u, m)
-
-# the checked body e of k, whose ~ parameters are at xs
-def Body.at(t: Maybe<&2, T.Tld>, e: T.Term, xs: T.Term, k: U32) -> S.C(T.Term):
-  match t:
-    case Some{T.Def{_, _, ks, _, _, _, _, _, _, _}}:
-      Body.at.if(ks, e, xs, k)
-    case _:
-      S.C.pure(T.Term, e)
-
-def Tld.x(t: Maybe<&2, T.Tld>) -> Nat:
-  match t:
-    case Some{T.Def{_, x, _, _, _, _, _, _, _, _}}:
-      x
-    case _:
-      0n
-
 def Tld.n(t: Maybe<&2, T.Tld>) -> Nat:
   match t:
     case Some{T.Def{n, _, _, _, _, _, _, _, _, _}}:
       n
     case _:
       0n
-
-def Insts.get(m: S.Insts, k: U32) -> Maybe<&2, S.Inst>:
-  match m:
-    case S.Insts{_, by, _, _}:
-      T.Tab.get(S.Inst, by, k)
-
-# the def that k is an instance of, with the ~ arguments before xs
-def Inst.open(m: Maybe<&2, S.Inst>, k: U32, xs: T.Term) -> T.Spine:
-  match m:
-    case Some{S.Inst{j, ys}}:
-      T.Spine{T.Ref{j}, T.Term.cat(ys, xs)}
-    case None{}:
-      T.Spine{T.Ref{k}, xs}
 
 def Nat.big(t: T.Term, d: Maybe<&2, T.Tld>) -> T.Term:
   match t d:
@@ -328,15 +241,15 @@ def Group.qs(g: S.Group) -> List<&2, T.Quan>:
     case S.Group{_, _, qs}:
       qs
 
-def Bodies.typed(ks: List<&2, U32>) -> S.C(T.Term):
+def Bodies.of(ks: List<&2, U32>) -> S.C(T.Term):
   match ks:
     case Nil{}:
       S.C.pure(T.Term, T.End{})
     case Con{k, r}:
       do S.C<T.Term>:
-        e : T.Term <- I.Body.typed(k)
-        es : T.Term <- Bodies.typed(r)
-        return T.Arg{e, es}
+        t : Maybe<&2, T.Tld> <- S.C.tld(k)
+        es : T.Term <- Bodies.of(r)
+        return T.Arg{I.Tld.body(t), es}
 
 def Term.rest(xs: T.Term) -> T.Term:
   match xs:
@@ -410,10 +323,17 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
   match n j:
     case 0n _:
       P.out("a smaller term")
-    case 1n+p Job.term{+t, live}:
+    case 1n++p Job.term{+t, +live}:
       do S.C<P.Res>:
         +o : Sc.Typed <- Sc.C.open(t)
-        Emit.go(p, Job.term_at{Sc.Typed.x(o), Sc.Typed.A(o), t, live}, s)
+        # a type that the source wrote goes out too: the solver judges it
+        P.Opt.of(T.Term, Sc.Typed.written(o), A => do S.C<P.Res>:
+          +A : T.Term = A
+          x : Kr.Ker <- P.got(Emit.go(p, Job.term_at{Sc.Typed.x(o), Some{A}, T.At{Sc.Typed.x(o), A}, live}, s))
+          X : Kr.Ker <- P.got(Emit.go(p, Job.term{A, False{}}, Sc.Scope.with_sub(s, False{})))
+          P.ker(Kr.Ker.ann{x, X}), u => Emit.go(p, Job.term_at{Sc.Typed.x(o), Sc.Typed.A(o), t, live}, s))
+    case 1n+p Job.term_at{T.Ann{x, X}, _, _, live}:
+      Emit.go(p, Job.term{T.Ann{x, X}, live}, s)
     case 1n+p Job.term_at{T.Ctr{k, xs}, A, _, live}:
       Emit.go(p, Job.ctr{k, xs, A, live}, s)
     case 1n++p Job.term_at{T.Num{+v}, _, _, live}:
@@ -452,8 +372,8 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
       Emit.go(p, Job.tree{t, Nil{}}, Sc.Scope.with_cols(Sc.Scope.with_sub(s, False{}), T.End{}))
     case 1n+p Job.term_at{T.Efq{}, _, t, _}:
       Emit.go(p, Job.tree{t, Nil{}}, Sc.Scope.with_cols(Sc.Scope.with_sub(s, False{}), T.End{}))
-    case 1n+p Job.term_at{T.Let{bs, e, f}, _, _, live}:
-      Emit.go(p, Job.let{bs, e, f, live, Nil{}}, Sc.Scope.with_sub(s, False{}))
+    case 1n+p Job.term_at{T.Let{bs, e, f}, A, _, live}:
+      Emit.go(p, Job.let{bs, e, f, A, live, Nil{}}, Sc.Scope.with_sub(s, False{}))
     case 1n++p Job.term_at{T.Eql{a, b, +X}, _, _, _}:
       +z = Sc.Scope.with_sub(s, False{})
       do S.C<P.Res>:
@@ -490,7 +410,8 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         P.ker(Kr.Ker.unit(o)), u => do S.C<P.Res>:
         +o : Sc.Typed <- Sc.C.open(t)
         all : Maybe<&2, S.Fun> <- Sc.C.all_of(Sc.Typed.A(o))
-        Emit.go(p, Job.node{P.Node.of(Sc.Typed.x(o)), Sc.Typed.x(o), Sc.Typed.A(o), all, t, fs, P.Cols.first(Sc.Scope.cols(s), fs)}, s))
+        # a tree whose type is written is one term
+        Emit.go(p, Job.node{Bool.pick(P.Node, Sc.Typed.w(o), P.Node.leaf{}, P.Node.of(Sc.Typed.x(o))), Sc.Typed.x(o), Sc.Typed.A(o), all, t, fs, P.Cols.first(Sc.Scope.cols(s), fs)}, s))
     # a specialized column takes its argument
     case 1n+p Job.node{P.Node.lam{i, e, f}, _, _, all, _, fs, Some{v}}:
       Emit.go(p, Job.tree{T.Term.at(i, T.Var{Sc.Scope.d(s)}, e, f), fs},
@@ -499,11 +420,13 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
       S.C.bind(P.Pick, P.Res, P.Pick.of(x, v), k => Pick.then(k, h => vs => Emit.go(p, Job.tree{h, fs}, Sc.Scope.with_cols(s, T.Term.cat(vs, P.Cols.rest(Sc.Scope.cols(s)))))))
     case 1n++p Job.node{P.Node.leaf{}, _, _, None{}, t, fs, _}:
       S.C.if(P.Res, List.is_empty(&2, P.Chain, fs), u => Emit.go(p, Job.term{t, True{}}, s), u => P.out("a match arm with no known type"))
-    case 1n++p Job.node{P.Node.leaf{}, _, +A, Some{+f}, +t, +fs, v}:
+    case 1n++p Job.node{P.Node.leaf{}, _, +A, Some{+f}, +t, +fs, +v}:
       do S.C<P.Res>:
         long : Bool <- S.C.if(Bool, Bool.or(Bool.not(List.is_empty(&2, P.Chain, fs)), Maybe.is_some(&2, T.Term, v)),
           u => S.C.pure(Bool, True{}), u => Et.C.finite(Maybe.default(&2, T.Term, A, T.Hol{}), Sc.Scope.d(s)))
-        S.C.if(P.Res, long, u => Emit.go(p, Job.tree{Sc.Term.eta(t, f), fs}, s), u => Emit.go(p, Job.term{t, True{}}, s))
+        w : Sc.Typed <- Sc.C.open(t)
+        S.C.if(P.Res, Bool.and(long, Bool.not(Bool.and(Sc.Typed.w(w), Bool.and(List.is_empty(&2, P.Chain, fs), Maybe.is_none(&2, T.Term, v))))),
+          u => Emit.go(p, Job.tree{Sc.Term.eta(t, f), fs}, s), u => Emit.go(p, Job.term{t, True{}}, s))
     case 1n++p Job.node{P.Node.lam{+i, +e, +f}, +x, _, +all, _, +fs, None{}}:
       +l = Sc.Scope.D(s)
       +d = Sc.Scope.d(s)
@@ -583,19 +506,17 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
 
     # Calls
     # -----
-    case 1n+p Job.spine{t, live}:
+    case 1n++p Job.spine{t, +live}:
       do S.C<P.Res>:
         +c : T.Spine <- Sc.C.spine(t)
         +o : Sc.Typed <- Sc.C.open(T.Spine.head(c))
-        Emit.go(p, Call.job(Sc.Typed.x(o), Sc.Typed.A(o), T.Spine.head(c), T.Spine.args(c), live, s), s)
-    case 1n+p Job.inst{+k, xs, live}:
+        S.C.if(P.Res, Sc.Typed.w(o), u => Emit.go(p, Job.head{T.Spine.head(c), Sc.Typed.A(o), T.Spine.args(c), live}, s),
+          u => Emit.go(p, Call.job(Sc.Typed.x(o), Sc.Typed.A(o), T.Spine.head(c), T.Spine.args(c), live, s), s))
+    case 1n+p Job.inst{+k, +xs, live}:
       do S.C<P.Res>:
-        m : S.Insts <- C.C.insts
-        +c : T.Spine = Inst.open(Insts.get(m, k), k, xs)
-        +j : U32 = P.Ref.name(T.Spine.head(c))
-        +d : Maybe<&2, T.Tld> <- S.C.tld(j)
-        S.C.if(P.Res, Nat.is_lt(T.Term.len(T.Spine.args(c)), Tld.x(d)), u => P.out("a template short of its ~ arguments"),
-          u => Emit.go(p, Job.args{P.Head.item{j}, Sc.Tld.type(d), T.Spine.args(c), live}, s))
+        +d : Maybe<&2, T.Tld> <- S.C.tld(k)
+        S.C.if(P.Res, Nat.is_lt(T.Term.len(xs), I.Tld.x(d)), u => P.out("a template short of its ~ arguments"),
+          u => Emit.go(p, Job.args{P.Head.item{k}, Sc.Tld.type(d), xs, live}, s))
     case 1n++p Job.head{h, +A, xs, +live}:
       do S.C<P.Res>:
         o : Kr.Ker <- P.got(Emit.go(p, Job.term{h, live}, s))
@@ -609,7 +530,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
     case 1n+p Job.args{P.Head.item{+k}, A, xs, live}:
       do S.C<P.Res>:
         d : Maybe<&2, T.Tld> <- S.C.tld(k)
-        q : P.Passed <- P.Passed.of(A, xs, Tld.x(d), s)
+        q : P.Passed <- P.Passed.of(A, xs, I.Tld.x(d), s)
         Emit.go(p, Job.call{k, q, live}, s)
     # a call that closed a circle goes again, through its group
     case 1n++p Job.call{+k, +q, +live}:
@@ -641,10 +562,10 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         +o : Sc.Typed <- Sc.C.open(x)
         +bare : Bool = P.Term.is_bare(Sc.Typed.x(o))
         +all : Maybe<&2, S.Fun> <- S.C.if(Maybe<&2, S.Fun>, bare, u => S.C.pure(Maybe<&2, S.Fun>, None{}), u => S.C.fun(A))
-        +plain : T.Term = Bool.pick(T.Term, Bool.and(bare, Maybe.is_none(&2, T.Term, Sc.Typed.A(o))), T.Ann{x, A}, x)
+        +plain : T.Term = Bool.pick(T.Term, Bool.and(Bool.or(bare, P.Term.has_body(Sc.Typed.x(o))), Maybe.is_none(&2, T.Term, Sc.Typed.A(o))), T.At{x, A}, x)
         P.Opt.of(S.Fun, all, f => do S.C<P.Res>:
           +f : S.Fun = f
-          long : Bool <- S.C.and(Et.C.finite(A, Sc.Scope.d(s)), u => S.C.bind(Bool, Bool, P.Arg.whole(Bool.and(live, Sc.Scope.sub(s)), Sc.Typed.A(o), A, Sc.Scope.d(s)), w => S.C.pure(Bool, Bool.not(w))))
+          long : Bool <- S.C.and(Et.C.finite(A, Sc.Scope.d(s)), u => S.C.bind(Bool, Bool, P.Arg.whole(Bool.and(live, Sc.Scope.sub(s)), P.Typed.has(o, s), A, Sc.Scope.d(s)), w => S.C.pure(Bool, Bool.not(w))))
           Emit.go(p, Job.term{Bool.pick(T.Term, long, Sc.Term.eta(x, f), plain), live}, s), u => Emit.go(p, Job.term{plain, live}, s))
     case 1n+p Job.ann{+o, A}:
       S.C.if(P.Res, Kr.Ker.infers(o), u => P.ker(o), u => P.Opt.of(T.Term, A, A => do S.C<P.Res>:
@@ -695,21 +616,21 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
 
     # Lets and rewrites
     # -----------------
-    case 1n++p Job.let{+bs, +e, +f, +live, +inl}:
+    case 1n++p Job.let{+bs, +e, +f, +A, +live, +inl}:
       do S.C<P.Res>:
         +r : P.Res <- Emit.go(p, Job.lets{bs, 0, live, inl, s}, s)
-        o : Kr.Ker <- P.got(Emit.go(p, Job.term{T.Term.with(P.Lets.levels(bs, Sc.Scope.d(s), e), f), live}, P.Res.s(r)))
+        o : Kr.Ker <- P.got(Emit.go(p, Job.term{Sc.Term.typed_as(None{}, T.Term.with(P.Lets.levels(bs, Sc.Scope.d(s), e), f), A), live}, P.Res.s(r)))
         +o : Kr.Ker = o
         +more : List<&2, U32> = Bool.pick(List<&2, U32>, live, P.Bounds.taken(P.Res.bs(r), o, Sc.Scope.self(s)), Nil{})
         S.C.if(P.Res, List.is_empty(&2, U32, more), u => P.ker(P.Bounds.wrap(P.Res.bs(r), o)),
-          u => Emit.go(p, Job.let{bs, e, f, live, List.append(&2, U32, inl, more)}, s))
+          u => Emit.go(p, Job.let{bs, e, f, A, live, List.append(&2, U32, inl, more)}, s))
     case 1n+_ Job.lets{T.End{}, _, _, _, z}:
       S.C.pure(P.Res, P.Res.lets{z, Nil{}})
     case 1n++p Job.lets{T.Bind{+q, _, +v, +bs}, +j, +live, +inl, +z}:
       do S.C<P.Res>:
         +t : Sc.Typed <- Sc.C.open(v)
-        +V : Maybe<&2, T.Term> = Sc.Typed.A(t)
-        S.C.if(P.Res, Q.U32s.has(inl, j), u => Emit.go(p, Job.lets{bs, U32.add(j, 1), live, inl, Sc.Scope.bind(z, Kr.Ker.efq{}, V, Some{v})}, s),
+        +V : Maybe<&2, T.Term> = P.Typed.has(t, s)
+        S.C.if(P.Res, C.U32s.has(inl, j), u => Emit.go(p, Job.lets{bs, U32.add(j, 1), live, inl, Sc.Scope.bind(z, Kr.Ker.efq{}, V, Some{v})}, s),
           u => do S.C<P.Res>:
             +at : Sc.Scope = Sc.Scope.below(s, z)
             o : Kr.Ker <- P.got(Emit.go(p, Job.term{v, Kr.Quan.runs(live, q)}, at))
@@ -721,11 +642,11 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
                 return P.Res.lets{P.Res.s(r), Con{P.Bound{q, Sc.Scope.D(z), a, j}, P.Res.bs(r)}}))
     case 1n+_ Job.lets{_, _, _, _, _}:
       P.out("a let")
-    case 1n++p Job.rwt{+e, P, f, +live}:
+    case 1n++p Job.rwt{+e, +P, f, +live}:
       do S.C<P.Res>:
         o : Kr.Ker <- P.got(Emit.go(p, Job.term{e, live}, s))
         t : Sc.Typed <- Sc.C.open(e)
-        +E : Maybe<&2, T.Term> = Sc.Typed.A(t)
+        +E : Maybe<&2, T.Term> = P.Typed.has(t, s)
         ev : Kr.Ker <- P.got(Emit.go(p, Job.ann{o, E}, s))
         +g : T.Term <- S.C.strip(P)
         +d : U32 = Sc.Scope.d(s)
@@ -735,7 +656,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         S.C.if(Unit, P.Term.is_lam(h), u => S.C.pure(Unit, Unit{}), u => S.C.out(Unit, "a rewrite motive that is not a λ over its evidence"))
         +z : Sc.Scope = Sc.Scope.var(s, P.Equ.type(q), None{})
         M : Kr.Ker <- P.got(Emit.go(p, Job.term{P.Lam.at(h, T.Var{U32.add(d, 1)}), False{}}, Sc.Scope.var(z, P.Equ.at(q, T.Var{d}), None{})))
-        b : Kr.Ker <- P.got(Emit.go(p, Job.term{f, live}, s))
+        b : Kr.Ker <- P.got(Emit.go(p, Job.term{Sc.Term.typed_as(None{}, f, P.Equ.body(q, P)), live}, s))
         P.ker(Kr.Ker.rwt{ev, Sc.Scope.D(s), M, b})
 
     # Items
@@ -800,15 +721,12 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         P.ker(Kr.Ker.mat{j, Kr.Ker.sigs(P.Res.ps(r), Kr.Unit.type), m})
     case 1n+_ Job.def{_, _, _, T.Def{_, _, _, _, _, True{}, _, _, _, _}}:
       P.out("an @unsafe def")
-    case 1n++p Job.def{+k, cols, +m, T.Def{n, +x, ks, +A, Some{v}, u, f, b, at, w}}:
+    case 1n++p Job.def{k, cols, +m, T.Def{n, +x, ks, +A, Some{v}, u, f, b, at, w}}:
       do S.C<P.Res>:
-        e : T.Term <- I.Body.typed(k)
-        I.Heap.freeze
         +r : P.Res <- Emit.go(p, Job.tele{A, cols, x, Nil{}, T.End{}}, s)
         X : Kr.Ker <- P.got(Emit.go(p, Job.term{P.Res.A(r), False{}}, P.Res.s(r)))
-        d : Maybe<&2, T.Tld> <- S.C.tld(k)
-        t : T.Term <- Body.at(d, e, P.Res.xs(r), k)
-        o : Kr.Ker <- P.got(Emit.go(p, Job.arm{t, Nil{}}, Sc.Scope.blank(P.Res.s(r), T.Term.drop(x, P.Res.xs(r)))))
+        t : T.Term <- I.Terms.apply(T.Term.take(x, P.Res.xs(r)), v)
+        o : Kr.Ker <- P.got(Emit.go(p, Job.arm{T.At{t, P.Res.A(r)}, Nil{}}, Sc.Scope.blank(P.Res.s(r), T.Term.drop(x, P.Res.xs(r)))))
         I.Out.def(m, X, o, False{})
         P.ker(Kr.Ker.efq{})
     # a def with no body goes out as a term of its type
@@ -876,8 +794,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
       +k = Group.k(g)
       +ms = Group.ms(g)
       do S.C<P.Res>:
-        es : T.Term <- Bodies.typed(ms)
-        I.Heap.freeze
+        es : T.Term <- Bodies.of(ms)
         d : Maybe<&2, T.Tld> <- S.C.tld(k)
         +r : P.Res <- Emit.go(p, Job.tele{Tld.A(d), cols, List.length(&2, T.Quan, Group.qs(g)), Nil{}, T.End{}}, s)
         +z : Sc.Scope = P.Res.s(r)
@@ -912,7 +829,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         +d : Maybe<&2, T.Tld> = d
         +r : P.Res <- Emit.go(p, Job.tele{Tld.A(d), xs, Nat.max(Tld.n(d), T.Term.len(xs)), Nil{}, T.End{}}, s)
         qs : List<&2, T.Quan> <- Tld.quans(d)
-        vs : P.Res <- Emit.go(p, Job.values{P.Res.xs(r), qs, Tld.x(d)}, P.Res.s(r))
+        vs : P.Res <- Emit.go(p, Job.values{P.Res.xs(r), qs, I.Tld.x(d)}, P.Res.s(r))
         A : Kr.Ker <- P.got(Emit.go(p, Job.term{P.Res.A(r), False{}}, P.Res.s(r)))
         P.ker(Kr.Ker.alls(P.Res.ps(r), A))
     case 1n++p Job.member{+k, +xs, +e, cv}:
@@ -922,9 +839,11 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         o : Kr.Ker <- Sc.Convoy.bind(cv, s, z => do S.C<Kr.Ker>:
           +r : P.Res <- Emit.go(p, Job.tele{Tld.A(d), xs, Nat.max(Tld.n(d), T.Term.len(xs)), Nil{}, T.End{}}, z)
           qs : List<&2, T.Quan> <- Tld.quans(d)
-          vs : P.Res <- Emit.go(p, Job.values{P.Res.xs(r), qs, Tld.x(d)}, P.Res.s(r))
-          t : T.Term <- Body.at(d, e, P.Res.xs(r), k)
-          o : Kr.Ker <- P.got(Emit.go(p, Job.arm{t, P.Res.as(vs)}, Sc.Scope.blank(P.Res.s(r), P.Cols.none(T.Term.drop(Tld.x(d), P.Res.xs(r))))))
+          vs : P.Res <- Emit.go(p, Job.values{P.Res.xs(r), qs, I.Tld.x(d)}, P.Res.s(r))
+          +ts : T.Term = T.Term.take(I.Tld.x(d), P.Res.xs(r))
+          t : T.Term <- I.Terms.apply(ts, e)
+          B : T.Term <- S.C.fill(ts, Tld.A(d))
+          o : Kr.Ker <- P.got(Emit.go(p, Job.arm{T.At{t, B}, P.Res.as(vs)}, Sc.Scope.blank(P.Res.s(r), P.Cols.none(T.Term.drop(I.Tld.x(d), P.Res.xs(r))))))
           return Kr.Ker.lams(P.Res.ps(r), o))
         P.ker(o)
     case 1n++p Job.values{T.Arg{x, xs}, +qs, 0n}:
@@ -953,12 +872,11 @@ type Whole is Data:
   Whole.at{o: Kr.Ker, ps: List<&2, Kr.Ker.Bin>}
 
 type Rj is Data:
-  # the parameters from A on, after the columns cs; ks: the names of its ~ parameters; as: the ~ arguments of an
-  # instance; d: the level of the next binder
-  Rj.param{A: T.Term, cs: T.Term, ks: List<&2, U32>, as: Maybe<&2, T.Term>, d: U32, g: Whole}
-  Rj.at{f: Maybe<&2, S.Fun>, cs: T.Term, ks: List<&2, U32>, as: Maybe<&2, T.Term>, d: U32, g: Whole}
+  # the parameters from A on, after the columns cs; ks: the names of its ~ parameters; d: the level of the next binder
+  Rj.param{A: T.Term, cs: T.Term, ks: List<&2, U32>, d: U32, g: Whole}
+  Rj.at{f: Maybe<&2, S.Fun>, cs: T.Term, ks: List<&2, U32>, d: U32, g: Whole}
   # the same at each of the values vs
-  Rj.each{vs: T.Term, f: S.Fun, cs: T.Term, ks: List<&2, U32>, as: Maybe<&2, T.Term>, d: U32, g: Whole}
+  Rj.each{vs: T.Term, f: S.Fun, cs: T.Term, ks: List<&2, U32>, d: U32, g: Whole}
 
 type Rr is Data:
   Rr{hs: List<&2, Kr.Ker>, g: Whole}
@@ -1116,15 +1034,8 @@ def Term.lower_opt(m: Maybe<&2, T.Term>) -> S.C(Maybe<&2, T.Term>):
     case None{}:
       S.C.pure(Maybe<&2, T.Term>, None{})
 
-def Fit.opt(k: U32, a: Maybe<&2, T.Term>, A: T.Term) -> S.C(Maybe<&2, T.Term>):
-  match a:
-    case Some{x}:
-      S.C.bind(Maybe<&2, T.Term>, Maybe<&2, T.Term>, M.Model.fit(k, x, A), m => Term.lower_opt(m))
-    case None{}:
-      S.C.pure(Maybe<&2, T.Term>, None{})
-
-def Const.key(+j: U32, A: T.Term, m: Maybe<&2, T.Term>) -> X.Bytes:
-  Ky.tag(7, Ky.num(j, Ky.Term.key(A, Ky.Term.key(Maybe.default(&2, T.Term, m, T.Nul{}), Nil{}))))
+def Const.key(+j: U32, A: T.Term) -> X.Bytes:
+  Ky.tag(7, Ky.num(j, Ky.Term.key(A, Nil{})))
 
 def Const.or(m: Maybe<&2, U32>, no: Unit -> S.C(U32)) -> S.C(U32):
   match m:
@@ -1133,56 +1044,37 @@ def Const.or(m: Maybe<&2, U32>, no: Unit -> S.C(U32)) -> S.C(U32):
     case None{}:
       no(Unit{})
 
-# the opaque constant for the ~ parameter h of k, at the place j and of the type B. a: the argument there of an
-# instance that fits
-def Const.of(+k: U32, h: U32, j: U32, B: T.Term, a: Maybe<&2, T.Term>) -> S.C(U32):
+# the opaque constant for the ~ parameter h of k, at the place j and of the type B
+def Const.of(+k: U32, h: U32, j: U32, B: T.Term) -> S.C(U32):
   do S.C<U32>:
     A : T.Term <- S.C.lower(B, 0)
     +A : T.Term = A
-    f : Maybe<&2, T.Term> <- Fit.opt(k, a, A)
-    +f : Maybe<&2, T.Term> = f
-    +key : U32 <- S.C.name(Const.key(j, A, f))
+    +key : U32 <- S.C.name(Const.key(j, A))
     m : S.Em <- I.Em.get
     Const.or(Em.const(m, key), u => do S.C<U32>:
       a : X.Bytes <- S.C.text(k)
       b : X.Bytes <- S.C.text(h)
       +c : U32 <- Const.name(H.Fuel, X.Bytes.cat(a, X.Bytes.cat(X.Bytes.of("~"), b)))
-      m : Maybe<&2, T.Term> <- M.Maybe.else(f, u => M.Model.find(A))
+      m : Maybe<&2, T.Term> <- M.Model.find(A)
       v : Maybe<&2, T.Term> <- Term.lower_opt(m)
       S.C.put_tld(c, T.Def{0n, 0n, Nil{}, A, None{}, False{}, False{}, False{}, 0, v})
       m : S.Em <- I.Em.get
       I.Em.set(Em.with_const(m, key, c))
       return c)
 
-def Arg.at(xs: T.Term, j: Nat) -> Maybe<&2, T.Term>:
-  match xs j:
-    case T.Arg{x, _} 0n:
-      Some{x}
-    case T.Arg{_, r} 1n+j:
-      Arg.at(r, j)
-    case _ _:
-      None{}
-
-def Arg.nth(m: Maybe<&2, T.Term>, j: Nat) -> Maybe<&2, T.Term>:
-  match m:
-    case Some{xs}:
-      Arg.at(xs, j)
-    case None{}:
-      None{}
-
 def Root.go(n: Nat, j: Rj, +k: U32, +d: Maybe<&2, T.Tld>) -> S.C(Rr):
   match n j:
     case 0n _:
       S.C.out(Rr, "fewer parameters")
-    case 1n+p Rj.param{A, cs, ks, as, l, g}:
-      S.C.bind(Maybe<&2, S.Fun>, Rr, S.C.fun(A), f => Root.go(p, Rj.at{f, cs, ks, as, l, g}, k, d))
+    case 1n+p Rj.param{A, cs, ks, l, g}:
+      S.C.bind(Maybe<&2, S.Fun>, Rr, S.C.fun(A), f => Root.go(p, Rj.at{f, cs, ks, l, g}, k, d))
     # no ~ parameter is left
-    case 1n+_ Rj.at{_, +cs, Nil{}, _, _, +g}:
+    case 1n+_ Rj.at{_, +cs, Nil{}, _, +g}:
       do S.C<Rr>:
         r : P.Res <- Item.try(1000000n, k, cs)
         o : Kr.Ker <- Whole.leaf(g, P.Res.n(r), cs)
         return Rr{[o], g}
-    case 1n++p Rj.at{Some{+f}, +cs, Con{+h, +ks}, +as, +l, +g}:
+    case 1n++p Rj.at{Some{+f}, +cs, Con{+h, +ks}, +l, +g}:
       do S.C<Rr>:
         A : T.Term <- S.C.wnf(S.Fun.dom(f))
         +A : T.Term = A
@@ -1190,24 +1082,24 @@ def Root.go(n: Nat, j: Rj, +k: U32, +d: Maybe<&2, T.Tld>) -> S.C(Rr):
         +fin : Maybe<&2, Finite> = fin
         S.C.if(Rr, Maybe.is_some(&2, Finite, fin), u => do S.C<Rr>:
           +t : Finite = Maybe.default(&2, Finite, fin, Finite{T.End{}, Nil{}, False{}})
-          +w : Whole <- Whole.need(g, Tld.A(d), Tld.x(d))
-          r : Rr <- Root.go(p, Rj.each{Finite.vs(t), f, cs, ks, as, U32.add(l, 1), w}, k, d)
+          +w : Whole <- Whole.need(g, Tld.A(d), I.Tld.x(d))
+          r : Rr <- Root.go(p, Rj.each{Finite.vs(t), f, cs, ks, U32.add(l, 1), w}, k, d)
           B : Kr.Ker <- Emit.ker(Job.term{A, False{}}, Sc.Scope.first)
           return Rr{[Kr.Ker.ann{Finite.match(t, Rr.hs(r), l), Kr.Ker.all{T.Q1{}, l, B, Kr.Unit.type}}], w}, u => do S.C<Rr>:
           +j : Nat = T.Term.len(cs)
-          c : U32 <- Const.of(k, h, U32.from_nat(j), S.Fun.dom(f), Arg.nth(as, j))
+          c : U32 <- Const.of(k, h, U32.from_nat(j), S.Fun.dom(f))
           +c : U32 = c
-          Root.go(p, Rj.param{S.Fun.at(f, T.Ref{c}), T.Term.cat(cs, T.Term.args1(T.Ref{c})), ks, as, l, g}, k, d))
-    case 1n+_ Rj.at{_, _, _, _, _, _}:
+          Root.go(p, Rj.param{S.Fun.at(f, T.Ref{c}), T.Term.cat(cs, T.Term.args1(T.Ref{c})), ks, l, g}, k, d))
+    case 1n+_ Rj.at{_, _, _, _, _}:
       S.C.out(Rr, "a template with fewer parameters")
-    case 1n+_ Rj.each{T.End{}, _, _, _, _, _, g}:
+    case 1n+_ Rj.each{T.End{}, _, _, _, _, g}:
       S.C.pure(Rr, Rr{Nil{}, g})
-    case 1n++p Rj.each{T.Arg{+v, vs}, +f, +cs, +ks, +as, +l, +g}:
+    case 1n++p Rj.each{T.Arg{+v, vs}, +f, +cs, +ks, +l, +g}:
       do S.C<Rr>:
-        r : Rr <- Root.go(p, Rj.param{S.Fun.at(f, v), T.Term.cat(cs, T.Term.args1(v)), ks, as, l, g}, k, d)
-        s : Rr <- Root.go(p, Rj.each{vs, f, cs, ks, as, l, g}, k, d)
+        r : Rr <- Root.go(p, Rj.param{S.Fun.at(f, v), T.Term.cat(cs, T.Term.args1(v)), ks, l, g}, k, d)
+        s : Rr <- Root.go(p, Rj.each{vs, f, cs, ks, l, g}, k, d)
         return Rr{Con{Rr.first(r), Rr.hs(s)}, g}
-    case 1n+_ Rj.each{_, _, _, _, _, _, _}:
+    case 1n+_ Rj.each{_, _, _, _, _, _}:
       S.C.out(Rr, "a list of values")
 
 def Whole.out_as(g: Whole, h: Kr.Ker, k: U32) -> S.C(Unit):
@@ -1223,55 +1115,13 @@ def Whole.out_as(g: Whole, h: Kr.Ker, k: U32) -> S.C(Unit):
         n : U32 <- I.Name.fresh_tt(k, Nil{})
         I.Out.def(n, Kr.Unit.type, Kr.Ker.let{T.Q0{}, 0, o, Kr.Ker.let{T.Q0{}, 1, h, Kr.Unit.value}}, False{})
 
-def Fit.dom(m: Maybe<&2, S.Fun>, x: T.Term, k: U32) -> S.C(Maybe<&2, T.Term>):
-  match m:
-    case Some{f}:
-      M.Model.fit(k, x, S.Fun.dom(f))
-    case None{}:
-      S.C.pure(Maybe<&2, T.Term>, None{})
-
-# whether the ~ arguments xs, along the telescope A, fit the template k with models in it
-def Pick.fits(xs: T.Term, A: T.Term, +k: U32) -> S.C(Bool):
-  match xs:
-    case T.Arg{+x, r}:
-      do S.C<Bool>:
-        M.Models.show(True{})
-        m : Maybe<&2, S.Fun> <- S.C.fun(A)
-        M.Models.show(False{})
-        +m : Maybe<&2, S.Fun> = m
-        o : Maybe<&2, T.Term> <- Fit.dom(m, x, k)
-        S.C.if(Bool, Maybe.is_some(&2, T.Term, o), u => Pick.fits(r, Maybe.default(&2, T.Term, P.Fun.result(m, x), T.Hol{}), k), u => S.C.pure(Bool, False{}))
-    case _:
-      S.C.pure(Bool, True{})
-
-def Inst.args(m: Maybe<&2, S.Inst>) -> T.Term:
-  match m:
-    case Some{S.Inst{_, xs}}:
-      xs
-    case None{}:
-      T.End{}
-
-# the ~ arguments of the first of the instances is_ that fits
-def Pick.first(is_: List<&2, U32>, +A: T.Term, +k: U32) -> S.C(Maybe<&2, T.Term>):
-  match is_:
-    case Nil{}:
-      S.C.pure(Maybe<&2, T.Term>, None{})
-    case Con{i, r}:
-      do S.C<Maybe<&2, T.Term>>:
-        m : S.Insts <- C.C.insts
-        +xs : T.Term = Inst.args(Insts.get(m, i))
-        ok : Bool <- Pick.fits(xs, A, k)
-        S.C.if(Maybe<&2, T.Term>, ok, u => S.C.pure(Maybe<&2, T.Term>, Some{xs}), u => Pick.first(r, A, k))
-
 def Root.tilde(ks: List<&2, U32>, +k: U32, +d: Maybe<&2, T.Tld>) -> S.C(Unit):
   match ks:
     case Nil{}:
       S.C.bind(P.Res, Unit, Item.try(1000000n, k, T.End{}), r => S.C.pure(Unit, Unit{}))
     case Con{h, r}:
       do S.C<Unit>:
-        m : S.Insts <- C.C.insts
-        as : Maybe<&2, T.Term> <- Pick.first(List.reverse(&2, U32, C.Insts.list(m, k)), Tld.A(d), k)
-        o : Rr <- Root.go(H.Fuel, Rj.param{Tld.A(d), T.End{}, Con{h, r}, as, 2, Whole.no{}}, k, d)
+        o : Rr <- Root.go(H.Fuel, Rj.param{Tld.A(d), T.End{}, Con{h, r}, 2, Whole.no{}}, k, d)
         +o : Rr = o
         Whole.out_as(Rr.g(o), Rr.first(o), k)
 
@@ -1404,9 +1254,9 @@ def Passes.go(n: Nat, +ks: List<&2, U32>, +old: S.St) -> S.C(X.Bytes):
         S.C.if(X.Bytes, Em.is_stale(m, Bool.pick(List<&2, U32>, Nat.is_gt(List.length(&2, U32, g1), List.length(&2, U32, g0)), g1, Nil{})),
           u => Passes.go(n, ks, S.St.with_em(old, Em.again(m, S.St.em(old)))), u => S.C.pure(X.Bytes, Kr.Tok(11, Em.out(m))))
 
-# the bytes of the kernel's book for a book that is checked
+# the bytes of the kernel's book for a book of the source
 def Book.emit() -> S.C(X.Bytes):
   do S.C<X.Bytes>:
     s : S.St <- S.C.get
     b : T.Book <- S.C.book
-    Passes.go(1000000n, Bk.Book.order(b), s)
+    Passes.go(1000000n, T.Book.names(b), s)

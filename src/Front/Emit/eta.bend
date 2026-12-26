@@ -5,7 +5,7 @@ import ../Term/lit.bend as L
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
 import ../Eval/key.bend as K
-import ../Check/state.bend as S
+import ./state.bend as S
 import ./scope.bend as Sc
 
 # Long forms
@@ -99,6 +99,8 @@ def Term.size(+t: T.Term) -> U32:
       U32.add(1, U32.add(Term.size(a), U32.add(Term.size(b), Term.size(X))))
     case T.Ann{x, X}:
       U32.add(1, U32.add(Term.size(x), Term.size(X)))
+    case T.At{x, _}:
+      Term.size(x)
     case T.Arg{x, r}:
       U32.add(Term.size(x), Term.size(r))
     case T.Bind{_, _, v, r}:
@@ -134,6 +136,8 @@ def Term.kids(t: T.Term) -> T.Term:
     case T.Rwt{a, b, X}:
       T.Arg{a, T.Term.args2(b, X)}
     case T.Ann{x, X}:
+      T.Term.args2(x, X)
+    case T.At{x, X}:
       T.Term.args2(x, X)
     case _:
       T.End{}
@@ -265,6 +269,8 @@ def Term.free(t: T.Term, +d: U32, +keep: Bool) -> T.Term:
       T.Rwt{Term.free(a, d, keep), Term.free(b, d, keep), Term.free(X, d, keep)}
     case T.Ann{x, X}:
       T.Ann{Term.free(x, d, keep), Term.free(X, d, keep)}
+    case T.At{x, X}:
+      T.At{Term.free(x, d, keep), Term.free(X, d, keep)}
     case T.Arg{x, r}:
       T.Arg{Term.free(x, d, keep), Term.free(r, d, keep)}
     case T.Bind{q, i, v, r}:

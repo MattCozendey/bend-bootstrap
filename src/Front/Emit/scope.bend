@@ -2,8 +2,10 @@ import Base
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
-import ../Check/state.bend as S
-import ../Check/compare.bend as Q
+import ../Eval/key.bend as K
+import ../../Compiler/Names/impl.bend as Nm
+import ./state.bend as S
+import ./data.bend as D
 import ./kernel.bend as Kr
 
 # Scopes
@@ -211,34 +213,77 @@ def Convoy.bind(cv: List<&2, U32>, +s: Scope, f: Scope -> S.C(Kr.Ker)) -> S.C(Kr
 # Terms of the source
 # -------------------
 
-# a term without its types, and the type that the outer one gives
+# a term, and the type that it has: the one that the source wrote (w), or that of its place
 type Typed is Data:
-  Typed{x: T.Term, A: Maybe<&2, T.Term>}
+  Typed{x: T.Term, A: Maybe<&2, T.Term>, w: Bool}
 
 def Typed.x(t: Typed) -> T.Term:
   match t:
-    case Typed{x, _}:
+    case Typed{x, _, _}:
       x
 
 def Typed.A(t: Typed) -> Maybe<&2, T.Term>:
   match t:
-    case Typed{_, A}:
+    case Typed{_, A, _}:
       A
 
-def Term.open(t: T.Term, +h: H.Heap) -> Typed:
+def Typed.w(t: Typed) -> Bool:
   match t:
-    case T.Ann{x, A}:
-      Typed{H.Term.strip(h, x), Some{H.Term.view(h, A)}}
+    case Typed{_, _, w}:
+      w
+
+# the type that the source wrote
+def Typed.written(t: Typed) -> Maybe<&2, T.Term>:
+  match t:
+    case Typed{_, A, True{}}:
+      A
+    case _:
+      None{}
+
+# the first node of t. The variable of a let stays a variable, though a type sees its value
+def Term.source(t: T.Term, +h: H.Heap) -> T.Term:
+  match t:
+    case T.Lvr{i, _}:
+      T.Var{i}
+    case T.Adr{a}:
+      H.Term.view(h, T.Adr{a})
     case t:
-      Typed{t, None{}}
+      t
+
+def Term.look(+h: H.Heap, t: T.Term) -> T.Term:
+  Term.source(H.Term.seen(h, t), h)
+
+# t without the types of its places
+def Term.placed(n: Nat, t: T.Term, +h: H.Heap) -> T.Term:
+  match n t:
+    case 1n+p T.At{x, _}:
+      Term.placed(p, Term.look(h, x), h)
+    case _ t:
+      t
+
+def Maybe.first(a: Maybe<&2, T.Term>, b: Maybe<&2, T.Term>) -> Maybe<&2, T.Term>:
+  match a b:
+    case Some{t} _:
+      Some{t}
+    case None{} b:
+      b
+
+def Term.open(n: Nat, t: T.Term, A: Maybe<&2, T.Term>, +h: H.Heap) -> Typed:
+  match n t:
+    case 1n+p T.At{x, B}:
+      Term.open(p, Term.look(h, x), Maybe.first(A, Some{B}), h)
+    case _ T.Ann{x, B}:
+      Typed{Term.placed(H.Fuel, Term.look(h, x), h), Some{H.Term.view(h, B)}, True{}}
+    case _ t:
+      Typed{t, A, False{}}
 
 def C.open(t: T.Term) -> S.C(Typed):
-  +s => S.Got{s, Term.open(H.Term.view(S.St.heap(s), t), S.St.heap(s))}
+  +s => S.Got{s, Term.open(H.Fuel, Term.look(S.St.heap(s), t), None{}, S.St.heap(s))}
 
 def Term.typed_as(old: Maybe<&2, T.Term>, t: T.Term, A: Maybe<&2, T.Term>) -> T.Term:
   match old A:
     case None{} Some{A}:
-      T.Ann{t, A}
+      T.At{t, A}
     case _ _:
       t
 
@@ -270,26 +315,26 @@ def Term.is_node(t: T.Term) -> Bool:
 
 # λy => t(y), at the function type f
 def Term.eta(t: T.Term, +f: S.Fun) -> T.Term:
-  T.Ann{T.Lam{T.Q1{}, S.B.x, T.Bnd{S.B.f, t, T.Bnd{S.B.g, S.Fun.lam(f), T.Nul{}}},
-    T.Ann{T.Ap{T.Var{S.B.f}, T.Var{S.B.x}}, T.Ap{T.Var{S.B.g}, T.Var{S.B.x}}}}, S.Fun.term(f)}
+  T.At{T.Lam{T.Q1{}, S.B.x, T.Bnd{S.B.f, t, T.Bnd{S.B.g, S.Fun.lam(f), T.Nul{}}},
+    T.At{T.Ap{T.Var{S.B.f}, T.Var{S.B.x}}, T.Ap{T.Var{S.B.g}, T.Var{S.B.x}}}}, S.Fun.term(f)}
 
-# the head of a call, with its type, and its arguments
+# the head of a call, with its type, and its arguments. A head whose type is written stays as it is
 def Spine.go(n: Nat, h: T.Term, t: T.Term, xs: T.Term, +m: H.Heap) -> T.Spine:
   match n t:
     case 1n+p T.Ap{+f, x}:
-      Spine.go(p, f, H.Term.strip(m, f), T.Arg{x, xs}, m)
+      Spine.go(p, f, Term.placed(H.Fuel, Term.look(m, f), m), T.Arg{x, xs}, m)
     case _ _:
       T.Spine{h, xs}
 
 def C.spine(+t: T.Term) -> S.C(T.Spine):
-  +s => S.Got{s, Spine.go(H.Fuel, t, H.Term.strip(S.St.heap(s), t), T.End{}, S.St.heap(s))}
+  +s => S.Got{s, Spine.go(H.Fuel, t, Term.placed(H.Fuel, Term.look(S.St.heap(s), t), S.St.heap(s)), T.End{}, S.St.heap(s))}
 
 def Adt.gone(cs: List<&2, T.Con>, +r: List<&2, U32>) -> Bool:
   match cs:
     case Nil{}:
       True{}
     case Con{T.Cst{k, _, _}, cs}:
-      Bool.and(Q.U32s.has(r, k), Adt.gone(cs, r))
+      Bool.and(D.U32s.has(r, k), Adt.gone(cs, r))
 
 def Tld.gone(t: Maybe<&2, T.Tld>, r: List<&2, U32>) -> Bool:
   match t:
@@ -322,7 +367,7 @@ def Which.has(w: Which, l: U32) -> Bool:
     case Which.below{hi}:
       U32.is_lt(l, hi)
     case Which.some{ls}:
-      Q.U32s.has(ls, l)
+      D.U32s.has(ls, l)
 
 # whether the term t, which is written out, names one of the levels w
 def Term.mentions(t: T.Term, +w: Which) -> Bool:
@@ -352,6 +397,8 @@ def Term.mentions(t: T.Term, +w: Which) -> Bool:
     case T.Rwt{e, P, f}:
       Bool.or(Term.mentions(e, w), Bool.or(Term.mentions(P, w), Term.mentions(f, w)))
     case T.Ann{x, X}:
+      Bool.or(Term.mentions(x, w), Term.mentions(X, w))
+    case T.At{x, X}:
       Bool.or(Term.mentions(x, w), Term.mentions(X, w))
     case T.Arg{x, r}:
       Bool.or(Term.mentions(x, w), Term.mentions(r, w))
@@ -460,6 +507,13 @@ def C.closed(x: T.Term, +s: Scope) -> S.C(Maybe<&2, T.Term>):
     +v : T.Term <- Snf.go(H.Fuel, Nj.term{T.Term.with(Scope.values(U32.to_nat(d), s, T.Nul{}), y)}, d)
     w : T.Term <- S.C.lower(v, 0)
     return Closed.of(Term.mentions(v, Which.below{d}), w)
+
+# whether a and b, below d binders, have the same normal form
+def C.same(a: T.Term, b: T.Term, +d: U32) -> S.C(Bool):
+  S.C.catch(Bool, do S.C<Bool>:
+    x : T.Term <- Snf.go(H.Fuel, Nj.term{a}, d)
+    y : T.Term <- Snf.go(H.Fuel, Nj.term{b}, d)
+    return Nm.Name.same(K.Term.key(x, Nil{}), K.Term.key(y, Nil{})), x => S.C.pure(Bool, False{}))
 
 # Kinds
 # -----

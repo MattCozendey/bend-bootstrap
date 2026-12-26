@@ -4,10 +4,10 @@ import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
 import ../Eval/key.bend as K
-import ../Check/state.bend as S
-import ../Check/compare.bend as Q
-import ../Check/impl.bend as C
+import ./state.bend as S
+import ./data.bend as C
 import ./eta.bend as E
+import ./scope.bend as Sc
 
 # Models
 # ======
@@ -55,7 +55,7 @@ def Hands.find(hs: List<&2, Hand>, +F: T.Term, +d: U32) -> S.C(Maybe<&2, T.Term>
       S.C.pure(Maybe<&2, T.Term>, None{})
     case Con{Hand{i, A}, r}:
       do S.C<Maybe<&2, T.Term>>:
-        same : Bool <- Q.Term.compare(False{}, A, F, d)
+        same : Bool <- Sc.C.same(A, F, d)
         S.C.if(Maybe<&2, T.Term>, same, u => S.C.pure(Maybe<&2, T.Term>, Some{T.Var{i}}), u => Hands.find(r, F, d))
 
 def Keys.has(ks: List<&2, X.Bytes>, +k: X.Bytes) -> Bool:
@@ -108,7 +108,7 @@ def Unit.model(t: Maybe<&2, T.Tld>) -> Maybe<&2, T.Term>:
 def Eql.model(same: Bool, F: T.Term) -> Maybe<&2, T.Term>:
   match same:
     case True{}:
-      Some{T.Ann{T.Rfl{}, F}}
+      Some{T.At{T.Rfl{}, F}}
     case False{}:
       None{}
 
@@ -145,7 +145,7 @@ def Model.go(n: Nat, j: Job, +d: U32, +path: List<&2, X.Bytes>, +hs: List<&2, Ha
         +r : Found <- Model.go(p, Job.type{T.Term.at(i, T.Var{d}, e, B)}, U32.add(d, 1), path, Hands.add(q, d, A, hs), proj, pb)
         Found.then(r, t => p => do S.C<Found>:
           u : T.Term <- S.C.lower(t, U32.add(d, 1))
-          return Found{Some{T.Ann{T.Lam{T.Q1{}, d, T.Nul{}, u}, T.All{q, i, A, e, B}}}, p})
+          return Found{Some{T.At{T.Lam{T.Q1{}, d, T.Nul{}, u}, T.All{q, i, A, e, B}}}, p})
     case 1n++p Job.of{T.Adt{+k, +xs, +r}}:
       do S.C<Found>:
         +F : T.Term = T.Adt{k, xs, r}
@@ -159,7 +159,7 @@ def Model.go(n: Nat, j: Job, +d: U32, +path: List<&2, X.Bytes>, +hs: List<&2, Ha
             u => Model.go(p, Job.ctrs{Maybe.default(&2, List<&2, T.Con>, Cons.left(t, r), Nil{}), F, xs, key}, d, path, hs, proj, pc))
           Found.else(s, p => S.C.bind(Maybe<&2, T.Term>, Found, Hands.find(hs, F, d), m => S.C.pure(Found, Found{m, p}))))
     case 1n+_ Job.of{T.Eql{+a, +b, +X}}:
-      S.C.bind(Bool, Found, Q.Term.compare(False{}, a, b, d), same => S.C.pure(Found, Found{Eql.model(same, T.Eql{a, b, X}), pb}))
+      S.C.bind(Bool, Found, Sc.C.same(a, b, d), same => S.C.pure(Found, Found{Eql.model(same, T.Eql{a, b, X}), pb}))
     case 1n+_ Job.of{F}:
       S.C.bind(Maybe<&2, T.Term>, Found, Hands.find(hs, F, d), m => S.C.pure(Found, Found{m, pb}))
     case 1n+_ Job.ctrs{Nil{}, _, _, _}:
@@ -168,7 +168,7 @@ def Model.go(n: Nat, j: Job, +d: U32, +path: List<&2, X.Bytes>, +hs: List<&2, Ha
       do S.C<Found>:
         U : T.Term <- S.C.fill(xs, A)
         +r : Found <- Model.go(p, Job.fields{U, T.End{}, c, key}, d, path, hs, proj, pb)
-        Found.or(Maybe.map(&2, T.Term, T.Term, t => T.Ann{t, F}, Found.t(r)), Found.p(r), pc => Model.go(p, Job.ctrs{cs, F, xs, key}, d, path, hs, proj, pc))
+        Found.or(Maybe.map(&2, T.Term, T.Term, t => T.At{t, F}, Found.t(r)), Found.p(r), pc => Model.go(p, Job.ctrs{cs, F, xs, key}, d, path, hs, proj, pc))
     case 1n++p Job.fields{U, +xs, +c, +key}:
       do S.C<Found>:
         F : T.Term <- S.C.wnf(U)
@@ -225,11 +225,11 @@ def Maybe.else(m: Maybe<&2, T.Term>, no: Unit -> S.C(Maybe<&2, T.Term>)) -> S.C(
     case None{}:
       no(Unit{})
 
-# whether the def t can stand for the type A: it has a body that was checked
+# whether the def t can stand for the type A: it has a body
 def Def.fits(t: Maybe<&2, T.Tld>, A: T.Term) -> S.C(Bool):
   match t:
     case Some{T.Def{_, 0n, _, B, Some{_}, False{}, _, _, _, _}}:
-      Q.Term.compare(False{}, B, A, 0)
+      Sc.C.same(B, A, 0)
     case _:
       S.C.pure(Bool, False{})
 
@@ -249,8 +249,8 @@ def Models.show(on: Bool) -> S.C(Unit):
 
 def Defs.all(s: S.St) -> List<&2, U32>:
   match s:
-    case S.St{_, T.Book{_, _, o, _}, _, _, _, S.Insts{_, _, _, all}, _}:
-      List.append(&2, U32, List.reverse(&2, U32, o), List.reverse(&2, U32, all))
+    case S.St{_, T.Book{_, _, o, _}, _, _, _, _}:
+      List.reverse(&2, U32, o)
 
 # a term of the type A, if one is found
 def Model.find(+A: T.Term) -> S.C(Maybe<&2, T.Term>):
@@ -261,13 +261,3 @@ def Model.find(+A: T.Term) -> S.C(Maybe<&2, T.Term>):
     c : Maybe<&2, T.Term> <- Maybe.else(b, u => S.C.bind(S.St, Maybe<&2, T.Term>, S.C.get, s => Defs.find(Defs.all(s), A)))
     Models.show(False{})
     return c
-
-# x as code of the template k at the type A, when it fits there
-def Model.fit(k: U32, x: T.Term, A: T.Term) -> S.C(Maybe<&2, T.Term>):
-  do S.C<Maybe<&2, T.Term>>:
-    Models.show(True{})
-    r : Maybe<&2, T.Term> <- S.C.catch(Maybe<&2, T.Term>,
-      S.C.bind(C.Res, Maybe<&2, T.Term>, C.Check.go(H.Fuel, C.Job.check{x, T.Q1{}, A}, C.Place.text(k)), r => S.C.pure(Maybe<&2, T.Term>, Some{C.Res.tm(r)})),
-      x => S.C.pure(Maybe<&2, T.Term>, None{}))
-    Models.show(False{})
-    return r

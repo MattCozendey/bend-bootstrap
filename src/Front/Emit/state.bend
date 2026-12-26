@@ -1,22 +1,12 @@
 import Base
 import ../../Shared/shared.bend as Sd
-import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
 import ../Eval/wnf.bend as W
 
-# The state of the check and of the emission
-# ==========================================
-
-# an instance of a template: the template, and its ~ arguments
-type Inst is Data:
-  Inst{k: U32, xs: T.Term}
-
-# ids: the instances by their template and arguments; by: what each instance is; of: the instances of each
-# template; all: every instance. The last one comes first
-type Insts is Data:
-  Insts{ids: Nm.Trie<U32>, by: T.Tab<Inst>, of: T.Tab<List<&2, U32>>, all: List<&2, U32>}
+# The state of the emission
+# =========================
 
 # defs that call each other, as one def: k, the members (k first), and the quantities of the parameters that
 # all of them start with
@@ -39,7 +29,7 @@ type Em is Data:
 
 # now, model: what of the book shows (Eval/wnf.bend)
 type St is Data:
-  St{h: H.Heap, bk: T.Book, ns: X.Names, now: U32, model: Bool, iz: Insts, em: Em}
+  St{h: H.Heap, bk: T.Book, ns: X.Names, now: U32, model: Bool, em: Em}
 
 type Exn is Data:
   # the def k is refused
@@ -123,62 +113,52 @@ def C.set(s: St) -> C(Unit):
 
 def St.heap(s: St) -> H.Heap:
   match s:
-    case St{h, _, _, _, _, _, _}:
+    case St{h, _, _, _, _, _}:
       h
 
 def St.book(s: St) -> T.Book:
   match s:
-    case St{_, bk, _, _, _, _, _}:
+    case St{_, bk, _, _, _, _}:
       bk
 
 def St.names(s: St) -> X.Names:
   match s:
-    case St{_, _, ns, _, _, _, _}:
+    case St{_, _, ns, _, _, _}:
       ns
-
-def St.insts(s: St) -> Insts:
-  match s:
-    case St{_, _, _, _, _, iz, _}:
-      iz
 
 def St.em(s: St) -> Em:
   match s:
-    case St{_, _, _, _, _, _, em}:
+    case St{_, _, _, _, _, em}:
       em
 
 def St.with_heap(s: St, h: H.Heap) -> St:
   match s:
-    case St{_, bk, ns, now, model, iz, em}:
-      St{h, bk, ns, now, model, iz, em}
+    case St{_, bk, ns, now, model, em}:
+      St{h, bk, ns, now, model, em}
 
 def St.with_book(s: St, bk: T.Book) -> St:
   match s:
-    case St{h, _, ns, now, model, iz, em}:
-      St{h, bk, ns, now, model, iz, em}
+    case St{h, _, ns, now, model, em}:
+      St{h, bk, ns, now, model, em}
 
 def St.with_names(s: St, ns: X.Names) -> St:
   match s:
-    case St{h, bk, _, now, model, iz, em}:
-      St{h, bk, ns, now, model, iz, em}
-
-def St.with_insts(s: St, iz: Insts) -> St:
-  match s:
-    case St{h, bk, ns, now, model, _, em}:
-      St{h, bk, ns, now, model, iz, em}
+    case St{h, bk, _, now, model, em}:
+      St{h, bk, ns, now, model, em}
 
 def St.with_em(s: St, em: Em) -> St:
   match s:
-    case St{h, bk, ns, now, model, iz, _}:
-      St{h, bk, ns, now, model, iz, em}
+    case St{h, bk, ns, now, model, _}:
+      St{h, bk, ns, now, model, em}
 
 def St.at(s: St, now: U32, model: Bool) -> St:
   match s:
-    case St{h, bk, ns, _, _, iz, em}:
-      St{h, bk, ns, now, model, iz, em}
+    case St{h, bk, ns, _, _, em}:
+      St{h, bk, ns, now, model, em}
 
 def St.view(s: St, rigid: Bool) -> W.View:
   match s:
-    case St{_, bk, _, now, model, _, _}:
+    case St{_, bk, _, now, model, _}:
       W.View{bk, rigid, now, model}
 
 def C.heap() -> C(H.Heap):
@@ -316,3 +296,7 @@ def B.g() -> U32: 4294967281
 def B.x() -> U32: 4294967282
 def B.y() -> U32: 4294967283
 def B.t() -> U32: 4294967284
+
+# the state that the emission of the book bk begins with
+def St.first(bk: T.Book, ns: X.Names) -> St:
+  St{H.Heap.first, bk, ns, 4294967295, False{}, Em{Nil{}, T.Tip{}, T.Tip{}, Nil{}, T.Tip{}, T.Tip{}, Nil{}, False{}, T.Tip{}, T.Tip{}}}

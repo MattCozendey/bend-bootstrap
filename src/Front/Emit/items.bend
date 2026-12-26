@@ -4,10 +4,8 @@ import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
 import ../Eval/key.bend as K
-import ../Check/state.bend as S
-import ../Check/impl.bend as C
-import ../Check/book.bend as B
-import ../Check/compare.bend as Q
+import ./state.bend as S
+import ./data.bend as C
 import ./kernel.bend as Kr
 
 # Items
@@ -248,8 +246,8 @@ def Em.undo(old: S.Em, new: S.Em) -> S.Em:
 
 def St.undo(old: S.St, new: S.St) -> S.St:
   match old new:
-    case S.St{h, bk, _, now, model, _, em} S.St{_, _, ns, _, _, iz, en}:
-      S.St{h, bk, ns, now, model, iz, Em.undo(em, en)}
+    case S.St{h, bk, _, now, model, em} S.St{_, _, ns, _, _, en}:
+      S.St{h, bk, ns, now, model, Em.undo(em, en)}
 
 def Exn.is_group(x: S.Exn, key: U32) -> Bool:
   match x:
@@ -263,37 +261,56 @@ def Item.failed(-A: Data, +x: S.Exn, key: U32, old: S.St) -> S.C(A):
   S.C.if(A, Exn.is_group(x, key), u => S.C.bind(S.St, A, S.C.get, new => S.C.bind(Unit, A, S.C.set(St.undo(old, new)), u => S.C.throw(A, S.Exn.again{}))),
     u => S.C.throw(A, x))
 
-# Checked bodies
-# --------------
+# Bodies
+# ------
 
-type Body_ is Data:
-  Body_{n: Nat, ks: List<&2, U32>, A: T.Term, v: Maybe<&2, T.Term>, u: Bool, at: U32}
-
-def Body_.of(t: Maybe<&2, T.Tld>) -> Body_:
+def Tld.x(t: Maybe<&2, T.Tld>) -> Nat:
   match t:
-    case Some{T.Def{n, _, ks, A, v, u, _, _, at, _}}:
-      Body_{n, ks, A, v, u, at}
+    case Some{T.Def{_, x, _, _, _, _, _, _, _, _}}:
+      x
     case _:
-      Body_{0n, Nil{}, T.Hol{}, None{}, False{}, 0}
+      0n
 
-def Place.show(at: U32) -> S.C(Unit):
-  s => S.Got{S.St.at(s, at, False{}), Unit{}}
+def Tld.body(t: Maybe<&2, T.Tld>) -> T.Term:
+  match t:
+    case Some{T.Def{_, _, _, _, Some{v}, _, _, _, _, _}}:
+      v
+    case _:
+      T.Hol{}
 
-def Body_.check(b: Body_, k: U32) -> S.C(T.Term):
-  match b:
-    case Body_{n, ks, A, v, u, at}:
-      do S.C<T.Term>:
-        Place.show(at)
-        t : T.Term <- B.Def.check(k, n, ks, A, Maybe.default(&2, T.Term, v, T.Hol{}), u)
-        Place.show(4294967295)
-        return t
+# f applied to the terms xs, which are computed
+def Terms.apply(xs: T.Term, f: T.Term) -> S.C(T.Term):
+  match xs:
+    case T.Arg{x, r}:
+      S.C.bind(T.Term, T.Term, S.C.apply(f, x), g => Terms.apply(r, g))
+    case _:
+      S.C.pure(T.Term, f)
 
-# the body of the def k with its types, as its check gave it: the check runs again, so no type outlives a def
-def Body.typed(+k: U32) -> S.C(T.Term):
-  S.C.bind(Maybe<&2, T.Tld>, T.Term, S.C.tld(k), t => Body_.check(Body_.of(t), k))
+# n arguments that nothing names
+def Args.dead(n: Nat) -> T.Term:
+  match n:
+    case 0n:
+      T.End{}
+    case 1n+n:
+      T.Arg{T.Ref{X.K.none}, Args.dead(n)}
 
-def Heap.freeze() -> S.C(Unit):
-  +s => S.Got{S.St.with_heap(s, H.Heap.freeze(S.St.heap(s))), Unit{}}
+# the type of a declaration
+def Tld.type(t: Maybe<&2, T.Tld>) -> T.Term:
+  match t:
+    case Some{T.Dat{_, _, A, _, _, _}}:
+      A
+    case Some{T.Def{_, _, _, A, _, _, _, _, _, _}}:
+      A
+    case None{}:
+      T.Hol{}
+
+# the body of the def k past its ~ parameters, written out: each binder has its level
+def Body.open(k: U32) -> S.C(T.Term):
+  do S.C<T.Term>:
+    t : Maybe<&2, T.Tld> <- S.C.tld(k)
+    +t : Maybe<&2, T.Tld> = t
+    b : T.Term <- Terms.apply(Args.dead(Tld.x(t)), Tld.body(t))
+    S.C.lower(b, 0)
 
 # Groups
 # ------
@@ -305,6 +322,8 @@ def Term.bare(t: T.Term) -> T.Term:
   match t:
     case T.Ann{x, _}:
       Term.bare(x)
+    case T.At{x, _}:
+      Term.bare(x)
     case t:
       t
 
@@ -312,6 +331,8 @@ def Term.bare(t: T.Term) -> T.Term:
 def Call.args(t: T.Term, xs: T.Term, +k: U32) -> Maybe<&2, T.Term>:
   match t xs:
     case T.Ann{x, _} xs:
+      Call.args(x, xs, k)
+    case T.At{x, _} xs:
       Call.args(x, xs, k)
     case T.Ap{f, x} xs:
       Call.args(f, T.Arg{x, xs}, k)
@@ -330,10 +351,12 @@ def Calls.or(m: Maybe<&2, T.Term>, rest: Unit -> List<&2, T.Term>) -> List<&2, T
 def Calls.cat(a: List<&2, T.Term>, b: List<&2, T.Term>) -> List<&2, T.Term>:
   List.append(&2, T.Term, a, b)
 
-# the arguments of each call of k in the checked term t
+# the arguments of each call of k in the term t
 def Calls.of(t: T.Term, +k: U32) -> List<&2, T.Term>:
   match t:
     case T.Ann{x, _}:
+      Calls.of(x, k)
+    case T.At{x, _}:
       Calls.of(x, k)
     case T.Ap{+f, +x}:
       Calls.or(Call.args(T.Ap{f, x}, T.End{}, k), u => Calls.cat(Calls.of(f, k), Calls.of(x, k)))
@@ -407,6 +430,8 @@ def Lams.count(t: T.Term) -> Nat:
   match t:
     case T.Ann{x, _}:
       Lams.count(x)
+    case T.At{x, _}:
+      Lams.count(x)
     case T.Lam{_, _, _, f}:
       1n+Lams.count(f)
     case _:
@@ -423,7 +448,7 @@ def Leads.least(hs: List<&2, U32>, +k: U32, +n: Nat) -> S.C(Nat):
       S.C.pure(Nat, n)
     case Con{h, r}:
       do S.C<Nat>:
-        t : T.Term <- Body.typed(h)
+        t : T.Term <- Body.open(h)
         +m : Nat = Lead.of(t, k)
         Leads.least(r, k, Bool.pick(Nat, Nat.is_lt(m, n), m, n))
 
@@ -466,7 +491,7 @@ def Spots.names(ss: List<&2, Spot>) -> List<&2, U32>:
 
 def U32s.add(ks: List<&2, U32>, +k: U32) -> List<&2, U32>:
   +js = ks
-  Bool.pick(List<&2, U32>, Q.U32s.has(js, k), js, List.append(&2, U32, js, [k]))
+  Bool.pick(List<&2, U32>, C.U32s.has(js, k), js, List.append(&2, U32, js, [k]))
 
 def U32s.adds(ks: List<&2, U32>, js: List<&2, U32>) -> List<&2, U32>:
   match ks:
@@ -562,11 +587,10 @@ def Group.close(+key: U32) -> S.C(U32):
     +hs : List<&2, U32> = List.reverse(&2, U32, List.tail(&2, U32, js))
     +n : Nat <- Leads.least(hs, k, 1000000n)
     t : Maybe<&2, T.Tld> <- S.C.tld(k)
-    h : C.Head_ <- C.Head_.of(t, None{}, k)
-    +h : C.Head_ = h
-    as : List<&2, T.Quan> <- C.Tele.quans(1000000n, C.Head_.type(h), 0)
+    +t : Maybe<&2, T.Tld> = t
+    as : List<&2, T.Quan> <- C.Tele.quans(1000000n, Tld.type(t), 0)
     +qs : List<&2, T.Quan> = Quans.take(n, as)
-    S.C.if(Unit, Quans.live(qs, C.Head_.x(h)), u => S.C.pure(Unit, Unit{}), u => S.C.out(Unit, "a mutual recursion that no live parameter leads"))
+    S.C.if(Unit, Quans.live(qs, Tld.x(t)), u => S.C.pure(Unit, Unit{}), u => S.C.out(Unit, "a mutual recursion that no live parameter leads"))
     S.C.set(old)
     Em.set(Em.join(m, Con{k, hs}, S.Group{k, Con{k, hs}, qs}, Ring.has_group(r)))
     S.C.throw(U32, S.Exn.group{key})

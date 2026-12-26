@@ -163,6 +163,8 @@ def Term.strip.go(n: Nat, +h: Heap, t: T.Term) -> T.Term:
       T.Hol{}
     case 1n+p T.Ann{x, _}:
       Term.strip.go(p, h, Term.view(h, x))
+    case 1n+p T.At{x, _}:
+      Term.strip.go(p, h, Term.view(h, x))
     case 1n+_ t:
       t
 
@@ -266,6 +268,8 @@ def Term.lower(n: Nat, +h: Heap, +e: T.Term, t: T.Term, +d: U32) -> T.Term:
       T.Rwt{Term.lower(p, h, e, a, d), Term.lower(p, h, e, b, d), Term.lower(p, h, e, f, d)}
     case 1n++p T.Ann{x, X}:
       T.Ann{Term.lower(p, h, e, x, d), Term.lower(p, h, e, X, d)}
+    case 1n++p T.At{x, X}:
+      T.At{Term.lower(p, h, e, x, d), Term.lower(p, h, e, X, d)}
     case 1n++p T.Arg{x, r}:
       T.Arg{Term.lower(p, h, e, x, d), Term.lower(p, h, e, r, d)}
     case 1n++p T.Bind{q, i, v, r}:

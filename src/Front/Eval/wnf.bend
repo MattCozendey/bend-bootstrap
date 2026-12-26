@@ -185,6 +185,8 @@ def Term.type_of(t: T.Term) -> Maybe<&2, T.Term>:
   match t:
     case T.Ann{_, X}:
       Some{X}
+    case T.At{_, X}:
+      Some{X}
     case _:
       None{}
 
@@ -195,7 +197,7 @@ def Cell.fill(+h: H.Heap, a: U32, t: T.Term, X: Maybe<&2, T.Term>) -> H.Heap:
       H.Heap.put(h, a, H.Rdy{t})
     case Some{X}:
       +r = H.Heap.share(h, X)
-      H.Heap.put(Hv.heap(r), a, H.Rdy{T.Ann{t, Hv.term(r)}})
+      H.Heap.put(Hv.heap(r), a, H.Rdy{T.At{t, Hv.term(r)}})
 
 # The machine
 # -----------
@@ -294,6 +296,8 @@ def Wnf.go(n: Nat, j: Job, r: Wait, +w: View, +h: H.Heap) -> H.Hv:
       Wnf.go(p, Job.go{v, Fold.no{}}, r, w, h)
     case 1n+p Job.go{T.Ann{x, _}, l} r:
       Wnf.go(p, Job.go{x, l}, r, w, h)
+    case 1n+p Job.go{T.At{x, _}, l} r:
+      Wnf.go(p, Job.go{x, l}, r, w, h)
     case 1n+p Job.go{T.Min{a, b}, _} r:
       Wnf.go(p, Job.go{a, Fold.no{}}, Wait.mna{b, r}, w, h)
     case 1n+p Job.go{T.Let{bs, e, f}, l} r:
@@ -391,6 +395,8 @@ def Wnf.go(n: Nat, j: Job, r: Wait, +w: View, +h: H.Heap) -> H.Hv:
     # Arms
     # ----
     case 1n+p Job.arm{T.Ann{m, _}, k, xs, l, t, e} r:
+      Wnf.go(p, Job.arm{m, k, xs, l, t, e}, r, w, h)
+    case 1n+p Job.arm{T.At{m, _}, k, xs, l, t, e} r:
       Wnf.go(p, Job.arm{m, k, xs, l, t, e}, r, w, h)
     case 1n+p Job.arm{T.Mat{j, a, m}, +k, xs, l, t, e} r:
       Wnf.go(p, Job.hit{U32.is_eq(j, k), a, m, k, xs, l, t, e}, r, w, h)
