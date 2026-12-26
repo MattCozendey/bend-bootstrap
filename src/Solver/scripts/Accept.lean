@@ -1,6 +1,6 @@
 import Book.Prune
-import Shared.DataForm
 import Shared.Script
+import Solver.Pieces
 import Solver.Talks
 
 -- Accept
@@ -24,7 +24,8 @@ def accept : IO Unit := do
   if whole.isNone then IO.println "the solver's program has no proof yet (whole, src/Solver/Talks.lean): it gives forecasts, and no book joins by it"
   let some work := (← IO.getEnv "WORK").filter (· != "") | return
   for (name, b) in [("main", bk), ("solver", program)] do
-    IO.FS.writeBinFile s!"{work}/{name}.book" ⟨(write (prune b)).toArray⟩
+    -- write (prune b), by pieces_write
+    IO.FS.withFile s!"{work}/{name}.book" .write fun h => (pieces (prune b)).forM fun p => h.write p.get
 
 #eval accept
 
