@@ -21,7 +21,7 @@ wreds! page_found ["Row.gives", "Row.world", "Lists"] := [("Some", cl "Page.Foun
 wreds! row_gives := [("all", cl "Row.gives" [(Q1, row), (Q1, Var 4), (Q1, Var 5)])]
 wreds! row_world ["Lists"] := [("all", cl "Row.world" [(Q1, row), (Q1, Var 4), (Q1, Var 5)])]
 wreds! lists := [("Con", cl "Lists" [(Q0, Var 0), (Q1, ctor "Con" [Var 1, Var 2]), (Q1, Var 3)])]
-wreds! law_found ["Asks", "Found.Def", "Page.Found", "Sent.after", "Cmds.read", "reply_3a_Reply.read", "Instance.fill"] := [("all", cl "Law.Found" [(Q1, Var 0)])]
+wreds! law_found ["Asks", "Found.Def", "Page.Found", "Sent.after", "Cmds.read", "reply_3a_Reply.read", "Instance.fill"] := [("all", «turnsVersion.law__found».2)]
 wreds! law_readable ["Sent.after", "Cmds.read", "reply_3a_Reply.read"] := [("all", «turnsVersion.readable».2)]
 wreds! asks ["Question.Names", "question__at", "tag", "Defs.count", "Nat.is__lt"] := [("all", cl "Asks" [(Q1, Var 0), (Q1, Var 1), (Q1, Var 2), (Q1, Var 3)])]
 wreds! question_at := [("Zero", cl "question__at" [(Q1, ctor "Con" [Var 0, Var 1]), (Q1, ctor "Zero" [])]), ("Succ", cl "question__at" [(Q1, ctor "Con" [Var 0, Var 1]), (Q1, ctor "Succ" [Var 2])])]
@@ -182,7 +182,7 @@ theorem name_val (k : String) : Val (Form.name k) (mk B bytesT) := val_bytesT _
 
 theorem claim_val : Val (ctor "Claim.Proven" []) (mk B (Ref "Claim")) := by
   refine (claimV.iff (l := [])).2 ?_
-  simp only [claimV.arms, arms_cons, arms_nil, fields_val, fields_end]; exact .inl ⟨_, rfl, rfl⟩
+  simp only [claimV.arms, arms_cons, arms_nil, fields_end]; exact .inl ⟨_, rfl, rfl⟩
 
 theorem position_val (k : String) : Val (posF k) (mk B (Ref "Position")) := by
   refine (positionV.iff (l := [])).2 ?_
@@ -191,7 +191,7 @@ theorem position_val (k : String) : Val (posF k) (mk B (Ref "Position")) := by
 
 theorem tag_val {k : String} (h : k = "Ignore" ∨ k = "Obey") : Val (ctor k []) (mk B (Ref "Tag")) := by
   refine (tagV.iff (l := [])).2 ?_
-  simp only [tagV.arms, arms_cons, arms_nil, fields_val, fields_end]
+  simp only [tagV.arms, arms_cons, arms_nil, fields_end]
   rcases h with rfl | rfl
   · exact .inr (.inr (.inl ⟨_, rfl, rfl⟩))
   · exact .inl ⟨_, rfl, rfl⟩
@@ -274,9 +274,9 @@ theorem inst_fill_q {ds : List Def} {holes : List String} {bodies : List Term} :
 
 -- the proofs of the laws of the program, by the names of their defs, in a book under the names of theoryVersion
 structure Laws (B : Book) (found readable whole : String) : Prop where
-  found : ∃ d, Book.get B found = some d ∧ d.T = App Q1 (Ref "Law.Found") (Ref "reply")
+  found : ∃ d, Book.get B found = some d ∧ d.T = «turnsVersion.law__found».2
   readable : ∃ d, Book.get B readable = some d ∧ d.T = «turnsVersion.readable».2
-  whole : ∃ d, Book.get B whole = some d ∧ d.T = Ref "Law.Whole"
+  whole : ∃ d, Book.get B whole = some d ∧ d.T = «turnsVersion.whole_3a_whole».2
 
 -- the reply that a run of the module w in the book A gives to the command after the commands `before` is what the def reply of
 -- the book B gives, for some number of turns
@@ -293,7 +293,6 @@ theorem found_def {A : Book} {found readable whole : String} (hL : Laws B found 
   have hsent : ⟪"Sent.after" Q1 (⟪"Cmds.read" Q1 (mk B (Form.texts cs))⟫) Q1 (qCtor "Sent.bytes" [qCtor "Nil" []])⟫ =
       qCtor "Sent.asked" [mk B (instF bk.defs holes), mk B (batchF batch), mk B nothingF] := by
     rw [← hcs]; exact sent_q hr hb ha fun c hc => hp c (.tail _ hc)
-  let R := mk B (Ref "reply")
   -- the reader reads the reply
   obtain ⟨d, hd, hT⟩ := hL.readable
   obtain ⟨f, hf0⟩ := Has.val (hT ▸ _root_.Has.ref hd)
@@ -329,7 +328,7 @@ theorem found_def {A : Book} {found readable whole : String} (hL : Laws B found 
   obtain ⟨av, hav⟩ := asks_val hn hk (ds := ⟪"Instance.fill" Q1 (mk B (instF bk.defs holes)) Q1 (mk B (termsF nm bodies))⟫)
   obtain ⟨d, hd, hT⟩ := hL.found
   obtain ⟨g, hg0⟩ := Has.val (hT ▸ _root_.Has.ref hd)
-  obtain ⟨g, hg1⟩ := val_app (hg0.to (law_found.all R)) (nat_val n)
+  obtain ⟨g, hg1⟩ := val_app (hg0.to (law_found.all)) (nat_val n)
   obtain ⟨g, hg1⟩ := val_app hg1 (texts_val cs)
   obtain ⟨g, hg1⟩ := val_app hg1 (val_bytesT page)
   obtain ⟨g, hg1⟩ := val_app hg1 (inst_val bk.defs holes)

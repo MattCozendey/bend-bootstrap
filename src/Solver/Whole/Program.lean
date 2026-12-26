@@ -1,5 +1,4 @@
 import Solver.Whole.Found
-import Solver.Generated.Places
 import Solver.Renamed
 import Joining.Server
 import Joining.SelfHost
@@ -51,12 +50,14 @@ def namesIn (B : Book) (ds : List Def) (known : List (String × String)) : List 
 -- What is missing
 -- ---------------
 
--- the defs of ds that B lacks, or holds otherwise
-def lacks (B : Book) (ds : List Def) : List String :=
+-- the defs of ds that B lacks, or holds otherwise. First those whose name the walk found in B (m): a def that is not as it
+-- should be stops the walk, so all that only this def names comes after it
+def lacks (B : Book) (m : Std.HashMap String String) (ds : List Def) : List String :=
   let same (a b : Def) : Bool := a.k == b.k && a.T == b.T && a.v == b.v && a.o == b.o
-  (ds.filter fun d => match B.get d.k with
+  let bad := (ds.filter fun d => match B.get d.k with
     | some c => !same d c
     | none => true).map (·.k)
+  bad.filter m.contains ++ bad.filter (!m.contains ·)
 
 def need (b : Bool) (s : String) : List String := if b then [] else [s]
 
@@ -73,20 +74,18 @@ def foundName : String := place "Program_2f_proofs_2f_main" "law__found"
 def readableName : String := place "Program_2f_proofs_2f_main" "readable"
 def wholeName : String := place "Program_2f_proofs_2f_whole" "whole"
 
--- the types of these proofs, and the main, all under the names of `ours`
+-- the types of these proofs, under the names of `ours`
 def laws : List (String × Term) :=
-  [(foundName, App Q1 (Ref "Law.Found") (Ref "reply")), (readableName, «turnsVersion.readable».2), (wholeName, Ref "Law.Whole")]
+  [(foundName, «turnsVersion.law__found».2), (readableName, «turnsVersion.readable».2), (wholeName, «turnsVersion.whole_3a_whole».2)]
 
 -- the names that are known in B, with those of `ours`: what the walk starts from
 def ourKnown (B : Book) : List (String × String) :=
   let types := laws.foldl (fun r (k, T) => match B.get k with
     | some d => Server.zip T d.T r
     | none => r) []
-  let main := match B.get mainName with
-    | some d => Server.zip mainBody d.v types
-    | none => types
-  -- defs of theoryVersion that no law of the program names
-  main ++ theoryPlaces.flatMap fun (p, ks) => ks.map fun k => (k, p ++ k)
+  match B.get mainName with
+  | some d => Server.zip mainBody d.v types
+  | none => types
 
 -- what found_whole asks of the book B of src/main.bend, about the book S of src/Solver/Program/main.bend, and that B lacks:
 -- the program's defs, as S has them; the theory, the laws, the reader and the reply that the laws speak of; the three proofs,
@@ -106,12 +105,12 @@ def _root_.Supersolver.missingWhole (B S : Book) : List String :=
     | none => [k]
   need (swaps s1) "names of the program" ++ (need (swaps s2) "names of the program in main.bend's book" ++
   (need (swaps t1) "names of the laws" ++ (need (swaps t2) "names of the laws in main.bend's book" ++
-  (lacks B ((S.defs.map (Rename.defn (other s1))).map (Rename.defn (other s2))) ++
-  (lacks B ((ours.map (Rename.defn (other t1))).map (Rename.defn (other t2))) ++
   (need (σ "main" == mainName) "the program's main" ++
-  (need (τ (σ "Do") == "main_3a_Do") "the program's Do" ++
   (typed mainName mainBody (·.v) ++
   (laws.flatMap (fun (k, T) => typed k T (·.T)) ++
+  (need (τ (σ "Do") == "main_3a_Do") "the program's Do" ++
+  (lacks B s2 ((S.defs.map (Rename.defn (other s1))).map (Rename.defn (other s2))) ++
+  (lacks B t2 ((ours.map (Rename.defn (other t1))).map (Rename.defn (other t2))) ++
   (traceLaw.missing B ++ compileLaw.missing B))))))))))
 
 -- Facts
@@ -136,9 +135,14 @@ theorem swaps_ok (h : swaps m = true) : Rename.Ok (other m) where
       simp [other, e, this]
   qs s hs := swaps_fixed h s (by simp [QS] at hs; rcases hs with rfl | rfl | rfl <;> simp [fixed])
 
-theorem lacks_nil (h : lacks B ds = []) : Contains B ds := by
+theorem lacks_nil (h : lacks B m ds = []) : Contains B ds := by
   intro d hd
-  have := List.filter_eq_nil_iff.1 (List.map_eq_nil_iff.1 h) d hd
+  obtain ⟨h1, h2⟩ := List.append_eq_nil_iff.1 h
+  have h : ∀ k, k ∉ _ := fun k hk => by
+    cases e : m.contains k
+    · exact List.filter_eq_nil_iff.1 h2 k hk (by simp [e])
+    · exact List.filter_eq_nil_iff.1 h1 k hk e
+  have := List.filter_eq_nil_iff.1 (List.map_eq_nil_iff.1 (List.eq_nil_iff_forall_not_mem.2 h)) d hd
   revert this
   cases hg : Book.get B d.k with
   | none => simp
@@ -291,7 +295,7 @@ theorem linked {B S : Book} {w : List UInt8} (hc : Book.Sound B) (hB : Trusted.m
   simp only [missingWhole, List.append_eq_nil_iff] at hm
   generalize hps : namesIn B (prune S).defs [("main", mainName)] = ps at hm
   generalize hqs : namesIn B ours (ourKnown B) = qs at hm
-  obtain ⟨m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12⟩ := hm
+  obtain ⟨m1, m2, m3, m4, m7, m9, m10, m8, m5, m6, m11, m12⟩ := hm
   have m1 := need_nil m1
   have m2 := need_nil m2
   have m3 := need_nil m3

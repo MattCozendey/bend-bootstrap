@@ -428,7 +428,9 @@ theorem pieces_q : ∀ {pieces : List (List UInt8)} {bs}, afterQ (pieces.map mor
     rw [List.map_cons, after_cons, read_more]
     have : ⟪"Sent.next" Q1 (sentBytes (B := B) bs) Q1 (qCtor "Cmd.more" [mk B (bytes p)])⟫ = sentBytes (bs ++ p) := by
       refine (next_more.bytes (mk B (bytes bs)) (mk B (bytes p))).trans ?_
-      unfold sentBytes; rw [← append_q (A := mk B word8)]; rfl
+      have e := names_append (A := mk B word8) (xs := bs.map byte) (ys := p.map byte)
+      rw [← List.map_append] at e
+      exact congrArg (fun x => qCtor "Sent.bytes" [x]) e
     rw [this, pieces_q, List.flatten_cons, List.append_assoc]
 
 def askedQ (B : Book) (ds : List Def) (holes : List String) (batch : List (List String)) : Qt B :=

@@ -21,6 +21,7 @@ wreds! defs_names := [("Nil", cl "Defs.names" [(Q1, ctor "Nil" [])]),
 variable {B : Book} [Whole B] {l : List (Qt B)}
 
 -- den at the classes of closed or open terms xs is the class of the instance
+omit [Whole B] in
 theorem den_terms (xs : List Term) : den (xs.map (mk B)) t = mk B (sub (env xs) t) := by
   rw [den_eq]
   refine mk_eq.2 (conv_subs fun i => mk_eq.1 ?_)
@@ -71,11 +72,12 @@ theorem whole_book {ds : List Def} (hk : Book.get B w = some d) (hT : d.T = Ref 
   rw [← defs_names_q] at hg
   obtain ⟨v, hv⟩ := val_app hf hg
   refine book_val (hv.to ?_)
-  have p : Plain (Form.defs ds) := plain_defs'
+  obtain ⟨nm, _, hn⟩ := name_all (defsNames ds)
+  have p : Plain (Form.defs ds) := defsF_utf nm hn ▸ plain_defs nm
   unfold bookT defsGoodT distinctT
   have : den [mk B g, mk B (Form.defs ds)] (Lam Q0 (App Q1 (Ref "Defs.Distinct") (Var 2))) = mk B (Lam Q0 (cl "Defs.Distinct" [(Q1, Form.defs ds)])) := by
     rw [show [mk B g, mk B (Form.defs ds)] = [g, Form.defs ds].map (mk B) from rfl, den_terms]
-    simp [Sound.cl, spine, sub, ren, Subst.up, env, p.ren]
+    simp [Sound.cl, spine, sub, Subst.up, env, p.ren]
   exact congrArg (qApp Q0 (mk B (spine (Ref "Sigma") [(Q0, Lab "Q1"), (Q0, Lab "Q1"), (Q0, cl "Defs.Good" [(Q1, Form.defs ds), (Q1, Form.nat 0), (Q1, Form.defs ds)])]))) this
 
 end Sound

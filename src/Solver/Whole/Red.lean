@@ -1,11 +1,12 @@
-import Solver.Sound.Session
+import Solver.Sound.Numbers
+import Solver.Fill
 import Solver.Generated.Whole
 
 -- Red
 -- ===
 --
--- reds!, vals and Code of src/Solver/Sound for the defs of wholeVersion. When generate.ts writes these defs into
--- theoryVersion, this file goes: Whole is Code, wreds! is reds!, wvals is vals.
+-- reds!, vals and Code of src/Solver/Sound (as wreds!, wvals and Whole) for the defs of wholeVersion. theoryVersion is the
+-- smaller book, that of Proven alone: proven_is_well_typed asks for no law of the program.
 
 open Quan Term
 

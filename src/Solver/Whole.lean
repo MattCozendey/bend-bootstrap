@@ -1,4 +1,4 @@
-import Solver.Answered
+import Solver.Laws
 import Shared.DataForm
 
 -- Whole

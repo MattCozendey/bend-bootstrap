@@ -1,5 +1,4 @@
-import Solver.Chain
-import Solver.Whole
+import Solver.Whole.Program
 
 -- Talks
 -- =====
@@ -189,9 +188,8 @@ structure WholeLaw where
   missing : Book → Book → List String
   found_whole : found_whole_statement missing
 
--- THE ONE PLACE FOR THE THEOREM. As long as this is none, a run of the solver is only a forecast (scripts/Judge.lean). With
--- the proof it is `some ⟨missingWhole, found_whole⟩`, and nothing else has to change
-def whole : Option WholeLaw := none
+-- the one place for the theorem. If this is none, a run of the solver is only a forecast (scripts/Judge.lean)
+def whole : Option WholeLaw := some ⟨missingWhole, found_whole⟩
 
 -- what the book B of src/main.bend lacks to say that the program S is a solver that is right
 def lackingWhole (B S : Book) : List String := Trusted.missing B ++ whole.elim [] (·.missing B (prune S))

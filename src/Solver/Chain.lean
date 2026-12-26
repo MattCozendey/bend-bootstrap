@@ -1,5 +1,4 @@
-import Solver.Sessions
-import Joining.SelfHost
+import Solver.Whole.Program
 
 -- Chain
 -- =====
@@ -11,7 +10,7 @@ import Joining.SelfHost
 -- What is still trusted at each step, for no theorem here gives it:
 -- - Lean, and that the book that Lean reads from the .bendtt file of C is the book that the solver was asked
 -- - that C holds the same laws as B did, about its own compiler and solver: Trusted.missing C = [] and
---   missingSession C S = [] (scripts/Trusted.lean and scripts/Missing.lean). Lean compares names, types and the defs
+--   missingWhole C S = [] (scripts/Trusted.lean and scripts/MissingWhole.lean). Lean compares names, types and the defs
 --   that say what a law means. It checks no proof; that these proofs are right is what the solver judged
 -- - the engine, and the host that writes down its replies: that a real run of a binary is a run of the model of WASM,
 --   as Runs B (wasmRun ...) and Serves B say it
@@ -20,24 +19,13 @@ open Quan Term
 
 namespace Supersolver
 
--- nothing to fill leaves the book as it is
-theorem fill_nil : fill bk [] bodies = bk := by
-  obtain ⟨ds, lib, rfl⟩ := bk
-  have e : ds.map (fillDef [] bodies) = ds := (List.map_congr_left fun _ _ => rfl).trans (List.map_id' ds)
-  simp only [fill, Book.of, e]
-
--- wc is the binary of B's compiler. A solver of B, made by wc, judged that the book C is right
+-- wc is the binary of B's compiler. A solver of B, made by wc, judged that the book C is right: S is the book of its
+-- program (Program/main.bend), and any number of sessions of the program, each sent the whole of C in pieces, found each
+-- def of C by its name
 inductive Judged (B : Book) (wc : List UInt8) (C : Book) : Prop
-  -- S is the book of the solver that answers one question (Core/main.bend): it got the whole of C, and said
-  -- found. A question takes 38 MB at most, so this is no way for a book as large as main.bend's
-  | once : missing B (prune S) = [] →
+  | sessions : missingWhole B (prune S) = [] →
       Runs B (wasmRun f wc (write (prune S)) e) (resultOf w) →
-      Runs B (wasmRun f' w (protocol.ask C [] []) e') (resultOf (protocol.found bodies)) → Judged B wc C
-  -- S is the book of the solver's program with commands (Core/serve.bend): sessions of it, as many as one likes, got
-  -- the whole of C in pieces, and each def of C has the byte 1 in a reply of one of them
-  | sessions : missingSession B (prune S) = [] →
-      Runs B (wasmRun f wc (write (prune S)) e) (resultOf w) →
-      (∀ i < C.defs.length, Answered B w C i) → Judged B wc C
+      (∀ d ∈ C.defs, FoundIn B w C [] [] d.k) → Judged B wc C
 
 -- wc is the binary of the compiler of B, which is the first book or comes after it
 inductive Chain : Book → List UInt8 → Prop
@@ -51,10 +39,9 @@ inductive Chain : Book → List UInt8 → Prop
 
 theorem Judged.sound (hc : Book.Sound B) (hB : Trusted.missing B = [])
     (hs : interp B fuel (write (prune B)) = some (wc, k)) : Judged B wc C → Book.Sound C
-  | .once hm hw hr => by
-    have h := (found_book_sound _ _ _ hc hB hm ⟨_, _, _, _, _, hs, hw⟩ _ _ _ _ _ hr).2
+  | .sessions hm hw ha => by
+    have h := (found_whole _ _ _ hc hB hm ⟨_, _, _, _, _, hs, hw⟩ _ [] [] ha).2
     rwa [fill_nil] at h
-  | .sessions hm hw ha => (found_sessions _ _ _ hc hB hm ⟨_, _, _, _, _, hs, hw⟩ _ ha).2
 
 -- each book of the chain is right, whatever its length: its defs are well typed, closed and live, as the kernel's
 -- check would give; its binary is the one that the interpreter writes when it runs the book's compiler on the book;

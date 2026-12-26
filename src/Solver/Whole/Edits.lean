@@ -57,6 +57,8 @@ wreds! drop_if := each Forms.bool fun b => cl "Defs.drop.if" [(Q1, b), (Q1, Var 
 wreds! names_drop ["Name.is__eq", "Names.drop.if"] := [("Nil", cl "Names.drop" [(Q1, ctor "Nil" []), (Q2, Var 1)]),
   ("Con", cl "Names.drop" [(Q1, ctor "Con" [Var 0, Var 1]), (Q2, Var 2)])]
 wreds! names_drop_if := each Forms.bool fun b => cl "Names.drop.if" [(Q1, b), (Q1, Var 10), (Q1, Var 11)]
+wreds! append := [("Nil", cl "List.append" [(Q0, Var 0), (Q0, Var 1), (Q1, ctor "Nil" []), (Q1, Var 2)]),
+  ("Con", cl "List.append" [(Q0, Var 0), (Q0, Var 1), (Q1, ctor "Con" [Var 2, Var 3]), (Q1, Var 4)])]
 wreds! names_put ["List.append", "Names.drop"] := each Forms.bool fun b => cl "Names.put" [(Q1, Var 10), (Q2, Var 11), (Q1, b)]
 
 variable {B : Book} [Whole B]
@@ -126,8 +128,8 @@ theorem put_q {ds : List Def} {d : Def} : ⟪"Defs.put" Q2 (mk B (Form.defs ds))
   generalize ds.countP (·.k == d.k) = n
   refine (congrArg (fun x => ⟪"Defs.put.at" Q1 x Q1 (mk B (Form.defs ds)) Q1 (mk B (Form.defn d))⟫) (nat_gt_q (a := n) (b := 1))).trans ?_
   by_cases h : 1 < n
-  · rw [if_pos h, decide_eq_true h]; exact (put_at.True _ _).trans add_def_q
-  · rw [if_neg h, decide_eq_false h]; exact (put_at.False _ _).trans swap_q
+  · rw [ite_eq_left h, decide_eq_true h]; exact (put_at.True _ _).trans add_def_q
+  · rw [ite_eq_right h, decide_eq_false h]; exact (put_at.False _ _).trans swap_q
 
 theorem before_q : ∀ {ds : List Def} {d : Def} {k : String},
     ⟪"Defs.before" Q1 (mk B (Form.defs ds)) Q2 (mk B (Form.defn d)) Q2 (mk B (Form.name k))⟫ = mk B (Form.defs (beforeDef d k ds))
@@ -137,8 +139,8 @@ theorem before_q : ∀ {ds : List Def} {d : Def} {k : String},
       (mk B (Form.name o.k)) (mk B (Form.term o.T)) (mk B (Form.term o.v)) (mk B (Form.bool o.o))).trans ?_
     rw [form_name_eq]
     by_cases h : o.k = k
-    · rw [beforeDef, if_pos h, decide_eq_true h]; exact before_if.True (mk B (Form.defn d)) (mk B (Form.defn o)) _ (mk B (Form.defs ds))
-    · rw [beforeDef, if_neg h, decide_eq_false h]
+    · rw [beforeDef, ite_eq_left h, decide_eq_true h]; exact before_if.True (mk B (Form.defn d)) (mk B (Form.defn o)) _ (mk B (Form.defs ds))
+    · rw [beforeDef, ite_eq_right h, decide_eq_false h]
       refine (before_if.False _ _ _ _).trans ?_
       rw [den_beta]
       exact congrArg (fun x => qCtor "Con" [mk B (Form.defn o), x]) (before_q (ds := ds) (d := d) (k := k))

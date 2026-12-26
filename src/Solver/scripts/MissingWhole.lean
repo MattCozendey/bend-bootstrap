@@ -18,7 +18,9 @@ def check : IO Unit := do
   let B ← Script.book
   let S := prune (← Script.bookAt (← Script.env "PROGRAM"))
   let bad := missingWhole B S
-  IO.println s!"the program: {S.defs.length} defs, the laws: {Link.ours.length} defs; missing or different: {bad}"
+  IO.println s!"the program: {S.defs.length} defs, the laws: {Link.ours.length} defs; missing or different: {bad.length}"
+  -- a fault comes before what is missing only because of it
+  bad.take 20 |>.forM IO.println
   unless bad.isEmpty do throw (IO.userError "the book does not hold what found_whole asks")
 
 #eval check
