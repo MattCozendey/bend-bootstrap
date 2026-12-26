@@ -253,7 +253,7 @@ If the answers are no, the theory is wrong for us, and that is worth to know ear
 - [x] Lean: the kernel is needed once (`chain`). The solver of an accepted book judges the next book.
 - [x] The kernel accepts our book with the new law in it (`Law.Session`): 55,476 of 55,476 defs, with no cache (2026-12-26).
 - [x] The command, `SOLVER=1 bun src/verdict.ts`. The judge comes from the last accepted book, never from the book that it judges. The kernel stays the default. The solver of a book that the kernel accepted judged a changed source, and the kernel then gave the same answer. It refused a wrong def and named it.
-- [x] A yes for each def of our book of today (55,476 defs). The whole job on the same machine, 1 thread: 127 s, and 202 s for the kernel. With 4 threads: 67 to 73 s, and 63 to 89 s for the kernel, so no clear winner there. The solver takes three times the memory.
+- [x] A yes for each def of our book of today (55,476 defs). The whole job on the same machine, 1 thread: 127 s, and 202 s for the kernel. With 4 threads, the middle one of three runs: 60.9 s, and 68.9 s for the kernel. The solver takes three times the memory.
 - [ ] The run of the interpreter that shows where `src/main.wasm` comes from. The last one that a commit names is of 2026-12-21.
 - [ ] The owner: the bytes of a question and of an answer, the step in `README.md`, and whether CI also checks that our book holds the solver's law (`src/Solver/scripts/Missing.lean`) and pins the solver's statements.
 
