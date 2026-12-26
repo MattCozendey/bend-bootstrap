@@ -29,9 +29,9 @@ import { availableParallelism } from "node:os";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { type Session, getSession, getSnapshot, getTurn } from "../../Session/host.ts";
 import { getArgs } from "../../Shared/shared.ts";
-import { getAnswers, MOST_FUEL, sendBook, type Turn } from "./ask.ts";
+import { getAnswers, getReaches, MOST_FUEL, sendBook, type Turn } from "./ask.ts";
 import { getWritten, writeBook, type Writing } from "./bytes.ts";
-import { getProven, getRefusal, type Instance, type Name, type Row } from "./protocol.ts";
+import { getRefusal, type Instance, type Name, type Reaches, readRefs, type Row } from "./protocol.ts";
 import { getHintText } from "./show.ts";
 
 // types
@@ -114,26 +114,36 @@ const getCopy = (module: WebAssembly.Module, source: Source): Copy => {
   return { snapshot, lines: lines.join("") };
 };
 
-const getReason = (row: Row<{ readonly name: Name }> | undefined, name: Name): string => {
-  const hint = row && (getRefusal(row, name) ?? row.hints[0]);
-  return hint === undefined
-    ? "no answer"
-    : getHintText(hint, () => {
-        throw Error("a book with no holes has no partial result");
-      });
+const getReason = (row: Row<{ readonly name: Name }> | undefined, name: Name, reaches: Reaches): string => {
+  const refusal = row && getRefusal(row, name, reaches);
+  const hint = refusal ?? row?.hints[0];
+  if (hint === undefined) return "no answer";
+  const text = getHintText(hint, () => {
+    throw Error("a book with no holes has no partial result");
+  });
+  return refusal === undefined ? `no answer, but a hint: ${text}` : text;
 };
+
+// the bytes of the whole file. A piece has whole tokens
+function* getPieces(path: string): Generator<Uint8Array> {
+  const file = openSync(path, "r");
+  const piece = new Uint8Array(2 * MIB);
+  for (let size = readSync(file, piece); size > 0; size = readSync(file, piece)) yield piece.subarray(0, size);
+  closeSync(file);
+}
 
 // the thread: a session for its share, and for each half of a share whose session ended by an error
 const answerShare = ({ wasm, log, copy, names, share, ...source }: Task, tell: (answer: Answer) => void): void => {
   const module = new WebAssembly.Module(readFileSync(wasm));
   const instance: Instance<{ readonly name: Name }> = { defs: names.map((name) => ({ name })), holes: [] };
+  const reaches = getReaches(() => readRefs(getPieces(source.bytes)));
   const answer = (batch: readonly Name[]): Answer => {
     const session = getSession(module, copy && new Uint8Array(copy.snapshot));
     const turn = getLogged(session, batch, (line) => appendFileSync(log, line));
     if (copy === undefined) sendWhole(turn, source);
     else appendFileSync(log, copy.lines);
-    const rows = getAnswers(turn, instance, batch.map(getProven), EFFORT);
-    return { asked: batch.length, lost: batch.flatMap((name, i) => (rows[i]?.verdict === "found" ? [] : [[name, getReason(rows[i], name)] as const])) };
+    const rows = getAnswers(turn, instance, batch, reaches, EFFORT);
+    return { asked: batch.length, lost: batch.flatMap((name, i) => (rows[i]?.verdict === "found" ? [] : [[name, getReason(rows[i], name, reaches)] as const])) };
   };
   const left = [share];
   for (let batch = left.pop(); batch !== undefined; batch = left.pop()) {

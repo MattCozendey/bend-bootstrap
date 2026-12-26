@@ -4,8 +4,8 @@
 // imports
 
 import { type Session, getSession, getTurn } from "../../../Session/host.ts";
-import { getAnswers, MOST_FUEL, sendBook as sendWhole, type Turn } from "../../scripts/ask.ts";
-import { getProven, getRefusal, type Name, type Row } from "../../scripts/protocol.ts";
+import { getAnswers, getReaches, MOST_FUEL, sendBook as sendWhole, type Turn } from "../../scripts/ask.ts";
+import { type Name, readRefs, type Row } from "../../scripts/protocol.ts";
 
 // types
 
@@ -67,8 +67,8 @@ export const getDefs = (book: Uint8Array): readonly Def[] => {
 // the letter with which the core refuses the def itself, when it is not found (Core/impl.bend)
 export const getLetter = <D>(row: Row<D> | undefined, name: Name): string => {
   if (row?.verdict === "found") return ACCEPTED;
-  const hint = row && getRefusal(row, name);
-  return hint?.kind === "refused" && hint.name === name ? hint.letter : OTHER;
+  const hint = row?.hints.find((hint) => hint.kind === "refused" && hint.name === name && hint.choices.length === 0);
+  return hint?.kind === "refused" ? hint.letter : OTHER;
 };
 
 // the letter for each def that has another body, in the book with all of these bodies
@@ -83,6 +83,6 @@ export const getJudged = (solver: WebAssembly.Module, book: Uint8Array, defs: re
   ]);
   sendWhole(turn, (at, size) => changed.subarray(at, at + size), []);
   const names = places.map((place) => defs[place]?.name ?? "");
-  const rows = getAnswers(turn, { defs, holes: [] }, names.map(getProven), EFFORT);
+  const rows = getAnswers(turn, { defs, holes: [] }, names, getReaches(() => readRefs([changed])), EFFORT);
   return new Map(places.map((place, i) => [place, getLetter(rows[i], names[i] ?? "")]));
 };

@@ -16,8 +16,9 @@
 //
 //   bun src/Solver/scripts/solve.ts prog.bendtt hole:add.zero ask:add.zero put:lemma.bendtt ask
 //
-// A def is found, with the body of each hole that it rests on, or refused, which no body for a hole can change, or unknown,
-// with the hints of the solver: partial results, with what is still to find, bodies that are ruled out, and guesses.
+// A def is found, with the body of each hole that it rests on and the names of the other holes, which nothing checked, or
+// refused, which no body for a hole can change, or unknown, with the hints of the solver: partial results, with what is
+// still to find, bodies that are ruled out, and guesses.
 // The exit code is 1 when the last ask did not find each def.
 //
 // FUEL: that of a page of answers (default 20000); more of it searches longer for a body. PASSES: how many pages a question
@@ -30,9 +31,9 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { join } from "node:path";
 import { getSession, getTurn } from "../../Session/host.ts";
 import { getBend, getInputsHash, MAIN, REPO, run, runModule } from "../../Shared/shared.ts";
-import { getAnswers, sendBook, type Turn } from "./ask.ts";
+import { getAnswers, getReaches, sendBook, type Turn } from "./ask.ts";
 import { getBook, getDefs } from "./bytes.ts";
-import { type Change, type Def, getChanged, getEdit, getProven, getRefusal, type Hint, type Instance, type Name, readBook, type Row, type Term } from "./protocol.ts";
+import { type Change, type Def, getChanged, getEdit, getRefusal, type Hint, type Instance, isRefusal, type Name, type Reaches, readBook, readRefs, type Row, type Term } from "./protocol.ts";
 import { getHintText, getTermText } from "./show.ts";
 
 // types
@@ -74,36 +75,59 @@ const getDef = (def: Kept): Def => {
   return read;
 };
 
-const getRefs = (def: Def): readonly Name[] => Array.from(JSON.stringify([def.type, def.body]).matchAll(/"Ref","([^"]*)"/g), ([, name = ""]) => name);
+const getRefs = (terms: readonly Term[]): readonly Name[] => Array.from(JSON.stringify(terms).matchAll(/"Ref","([^"]*)"/g), ([, name = ""]) => name);
 
 const getNames = (list: string): readonly Name[] => list.split(",").filter((name) => name !== "");
 
 const getCount = (names: readonly Name[]): string => `${names.slice(0, SHOWN).join(", ")}${names.length > SHOWN ? `, and ${names.length - SHOWN} more` : ""}`;
 
-// the bodies in the world of the holes that the def rests on
-const getBodies = ({ defs, holes }: Instance<Kept>, name: Name, world: readonly Term[]): string => {
+const getBookReaches = ({ defs, holes }: Instance<Kept>): Reaches =>
+  getReaches(() => {
+    const open = new Set(holes);
+    const texts = defs.flatMap((def) => ("bytes" in def && !open.has(def.name) ? [def] : []));
+    const others = defs.filter((def) => !("bytes" in def) || open.has(def.name)).map(getDef);
+    return [
+      ...readRefs(texts.map(({ bytes }) => bytes)),
+      ...others.map(({ name, type, body }) => [name, getRefs(open.has(name) ? [type] : [type, body])] as const),
+    ];
+  });
+
+// The bodies in the world of the holes that the def rests on. The world has one for each other hole too, but the word found
+// says nothing of it (found_one of src/Solver/Whole/Program.lean)
+const getBodies = ({ defs, holes }: Instance<Kept>, name: Name, world: readonly Term[], isAll: boolean): string => {
   const bodies = new Map(holes.map((hole, i) => [hole, world[i]]));
   const kept = new Map(defs.map((def) => [def.name, def]));
   // a set gives also what comes in while its items are gone through
   const rests = new Set([name]);
   for (const one of rests) {
     const def = kept.get(one);
-    if (def !== undefined) getRefs({ ...getDef(def), ...(bodies.has(one) && { body: bodies.get(one) }) }).forEach((ref) => rests.add(ref));
+    if (def === undefined) continue;
+    const { type, body } = getDef(def);
+    getRefs([type, bodies.get(one) ?? body]).forEach((ref) => rests.add(ref));
   }
-  return holes.flatMap((hole) => (rests.has(hole) && bodies.has(hole) ? [`\n  ${hole} =\n    ${getTermText(bodies.get(hole) as Term)}`] : [])).join("");
+  const others = holes.filter((hole) => !rests.has(hole));
+  return [
+    ...holes.flatMap((hole) => (rests.has(hole) && bodies.has(hole) ? [`\n  ${hole} =\n    ${getTermText(bodies.get(hole) as Term)}`] : [])),
+    // of the whole book, each of them has a line of its own
+    ...(isAll || others.length === 0 ? [] : [`\n  not part of this answer, not checked: ${getCount(others)}`]),
+  ].join("");
 };
 
 // a hint that names another def than this one is not about it
 const isAbout = (hint: Hint<Kept>, name: Name): boolean => !("name" in hint) || hint.name === name || ("by" in hint && hint.by === name);
 
-const getHints = (hints: readonly Hint<Kept>[]): string => [...new Set(hints.map((hint) => `\n  ${getHintText(hint, getDef).replaceAll("\n", "\n  ")}`))].join("");
+const getHints = (hints: readonly Hint<Kept>[], name: Name, reaches: Reaches): string => {
+  const isStray = (hint: Hint<Kept>): boolean => isRefusal(hint) && "name" in hint && !reaches(name, hint.name);
+  const texts = hints.map((hint) => `${getHintText(hint, getDef)}${isStray(hint) ? `\n  only a hint: nothing shows that ${name} rests on it` : ""}`);
+  return [...new Set(texts)].map((text) => `\n  ${text.replaceAll("\n", "\n  ")}`).join("");
+};
 
 // what the rows say of the defs of these names. isAll: of the whole book, so the many that say nothing new are only counted
-const getReport = (instance: Instance<Kept>, names: readonly Name[], rows: readonly Row<Kept>[], isAll: boolean): string => {
+const getReport = (instance: Instance<Kept>, names: readonly Name[], rows: readonly Row<Kept>[], reaches: Reaches, isAll: boolean): string => {
   const holes = new Set(instance.holes);
   const all = names.flatMap((name, i) => {
     const row = rows[i];
-    return row === undefined ? [] : [{ name, row, refusal: row.verdict === "unknown" ? getRefusal(row, name) : undefined }];
+    return row === undefined ? [] : [{ name, row, refusal: row.verdict === "unknown" ? getRefusal(row, name, reaches) : undefined }];
   });
   const found = all.filter(({ row }) => row.verdict === "found");
   const [refused, unknown] = [all.filter(({ row, refusal }) => row.verdict === "none" || refusal !== undefined), all.filter(({ row, refusal }) => row.verdict === "unknown" && refusal === undefined)];
@@ -111,10 +135,10 @@ const getReport = (instance: Instance<Kept>, names: readonly Name[], rows: reado
   const isOwn = ({ name, refusal }: (typeof all)[number]): boolean => !isAll || refusal === undefined || isAbout(refusal, name);
   const rest = refused.filter((one) => !isOwn(one)).map(({ name }) => name);
   return [
-    ...found.filter(({ name }) => !isAll || holes.has(name)).map(({ name, row }) => `found ${name}${getBodies(instance, name, row.worlds[0] ?? [])}`),
-    ...refused.filter(isOwn).map(({ name, row }) => `refused ${name}${getHints(isAll ? row.hints.filter((hint) => isAbout(hint, name)) : row.hints)}`),
+    ...found.filter(({ name }) => !isAll || holes.has(name)).map(({ name, row }) => `found ${name}${getBodies(instance, name, row.worlds[0] ?? [], isAll)}`),
+    ...refused.filter(isOwn).map(({ name, row }) => `refused ${name}${getHints(isAll ? row.hints.filter((hint) => isAbout(hint, name)) : row.hints, name, reaches)}`),
     ...(rest.length === 0 ? [] : [`refused, since they rest on these: ${getCount(rest)}`]),
-    ...unknown.map(({ name, row }) => `unknown ${name}${getHints(row.hints)}`),
+    ...unknown.map(({ name, row }) => `unknown ${name}${getHints(row.hints, name, reaches)}`),
     `${found.length} found, ${refused.length} refused, ${unknown.length} unknown`,
   ].join("\n");
 };
@@ -141,8 +165,9 @@ const doStep = (turn: Turn, { instance, isFound }: State, step: string): State =
   const [verb, rest] = [step.slice(0, at), step.slice(at + 1)];
   if (verb === "ask") {
     const names = rest === "" ? [...new Set(instance.defs.map(({ name }) => name))] : getNames(rest);
-    const rows = getAnswers(turn, instance, names.map(getProven), EFFORT);
-    console.log(getReport(instance, names, rows, rest === ""));
+    const reaches = getBookReaches(instance);
+    const rows = getAnswers(turn, instance, names, reaches, EFFORT);
+    console.log(getReport(instance, names, rows, reaches, rest === ""));
     return { instance, isFound: rows.every(({ verdict }) => verdict === "found") };
   }
   const changes = getChanges(instance, verb, rest);

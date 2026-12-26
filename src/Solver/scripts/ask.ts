@@ -3,7 +3,7 @@
 
 // imports
 
-import { getAsk, getBegin, getMore, getOpen, getPage, getRefusal, type Instance, type Name, type Question, readReply, type Row } from "./protocol.ts";
+import { getAsk, getBegin, getMore, getOpen, getPage, getProven, getRefusal, type Instance, type Name, type Reaches, readReply, type Row } from "./protocol.ts";
 
 // types
 
@@ -32,23 +32,46 @@ export const sendBook = (turn: Turn, getPiece: (at: number, size: number) => Uin
   turn(getOpen(MOST_FUEL, holes));
 };
 
-// The last row of each question. A pass has a page for each LIMITS.answers of them. Another one comes as long as a question is
-// open and the pass before it spent fuel, with more of it when a hint says so. So when all are found, the last pass alone
-// says it of each one
-export const getAnswers = <D extends { readonly name: Name }>(turn: Turn, instance: Instance<D>, questions: readonly Question[], { fuel, passes }: Effort): readonly Row<D>[] => {
-  turn(getAsk(questions));
+// getRefs: the defs with the names that they have in their types and their bodies, without the bodies of the holes. It is
+// called at most once, and only when a refusal is about another def than the one that was asked for
+export const getReaches = (getRefs: () => Iterable<readonly [Name, Iterable<Name>]>): Reaches => {
+  const users = new Map<Name, Name[]>();
+  // all that rest on a name
+  const restOn = new Map<Name, ReadonlySet<Name>>();
+  const getRest = (to: Name): ReadonlySet<Name> => {
+    if (restOn.size === 0)
+      for (const [name, refs] of getRefs())
+        for (const ref of refs) {
+          const names = users.get(ref);
+          if (names === undefined) users.set(ref, [name]);
+          else names.push(name);
+        }
+    // a set gives also what comes in while its items are gone through
+    const rest = new Set([to]);
+    for (const one of rest) users.get(one)?.forEach((user) => rest.add(user));
+    restOn.set(to, rest);
+    return rest;
+  };
+  return (from, to) => from === to || (restOn.get(to) ?? getRest(to)).has(from);
+};
+
+// The last row for each name: is its def proven? A pass has a page for each LIMITS.answers of them. Another one comes as
+// long as a question is open and the pass before it spent fuel, with more of it when a hint says so. So when all are found,
+// the last pass alone says it of each one
+export const getAnswers = <D extends { readonly name: Name }>(turn: Turn, instance: Instance<D>, names: readonly Name[], reaches: Reaches, { fuel, passes }: Effort): readonly Row<D>[] => {
+  turn(getAsk(names.map(getProven)));
   const rows: Row<D>[] = [];
   let given = fuel;
   for (let pass = 0; pass < passes; pass++) {
     let [seen, spent] = [0, 0];
-    while (seen < questions.length) {
+    while (seen < names.length) {
       const page = readReply(turn(getPage(given, LIMITS)), instance);
       if (page.rows.length === 0) throw Error("a page has no answer");
       page.rows.forEach((row) => (rows[row.at] = row));
       seen += page.rows.length;
       spent += given - page.left;
     }
-    if (spent === 0 || !rows.some((row) => row.verdict === "unknown" && getRefusal(row) === undefined)) break;
+    if (spent === 0 || !rows.some((row, i) => row.verdict === "unknown" && getRefusal(row, names[i] ?? "", reaches) === undefined)) break;
     const units = rows.flatMap(({ hints }) => hints.flatMap((hint) => (hint.kind === "fuel" ? [hint.units + SIZES_FUEL] : [])));
     given = Math.min(MOST_FUEL, units.reduce((most, n) => Math.max(most, n), given));
   }

@@ -14,13 +14,13 @@
 import { readFileSync } from "node:fs";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { type Session, getSession, getSnapshot, getTurn } from "../../../Session/host.ts";
-import { getAnswers, sendBook } from "../../scripts/ask.ts";
-import { getProven, type Name } from "../../scripts/protocol.ts";
+import { getAnswers, getReaches, sendBook } from "../../scripts/ask.ts";
+import { type Name, type Reaches, readRefs } from "../../scripts/protocol.ts";
 import { EFFORT, getDefs, getLetter } from "./book.ts";
 
 // types
 
-type Task = { readonly wasm: string; readonly snapshot: SharedArrayBuffer; readonly names: readonly Name[]; readonly share: readonly Name[] };
+type Task = { readonly wasm: string; readonly book: string; readonly snapshot: SharedArrayBuffer; readonly names: readonly Name[]; readonly share: readonly Name[] };
 
 // lost: the defs that are not found, each with its letter. start and check: the times of the start and of the check, in ms
 type Result = { readonly lost: readonly (readonly [Name, string])[]; readonly start: number; readonly check: number; readonly fuel: number; readonly mib: number };
@@ -33,7 +33,7 @@ const PAGE = "P".charCodeAt(0);
 // functions
 
 // names: those of the book. share: the ones to ask for
-const getResult = (session: Session, names: readonly Name[], share: readonly Name[], start: number): Result => {
+const getResult = (session: Session, names: readonly Name[], share: readonly Name[], reaches: Reaches, start: number): Result => {
   const before = performance.now();
   let fuel = 0;
   const rows = getAnswers(
@@ -44,7 +44,8 @@ const getResult = (session: Session, names: readonly Name[], share: readonly Nam
       return reply;
     },
     { defs: names.map((name) => ({ name })), holes: [] },
-    share.map(getProven),
+    share,
+    reaches,
     EFFORT,
   );
   return {
@@ -86,15 +87,15 @@ if (isMainThread) {
   const count = Number(parts);
   const place = (i: number): number => Math.floor((i * asked.length) / count);
   const results = count === 1
-    ? [getResult(session, names, asked, 0)]
-    : await Promise.all(((snapshot) => Array.from({ length: count }, (_, i) => getWorked({ wasm, snapshot, names, share: asked.slice(place(i), place(i + 1)) })))(getShared(session)));
+    ? [getResult(session, names, asked, getReaches(() => readRefs([bytes])), 0)]
+    : await Promise.all(((snapshot) => Array.from({ length: count }, (_, i) => getWorked({ wasm, book, snapshot, names, share: asked.slice(place(i), place(i + 1)) })))(getShared(session)));
   const lost = results.flatMap((result) => result.lost);
   console.log(`${names.length} defs: found ${asked.length - lost.length}, not found ${lost.length}, ${(performance.now() - start).toFixed(0)} ms in all, read ${read.toFixed(0)} ms`);
   results.forEach(({ start, check, fuel, mib }) => console.log(`start ${start.toFixed(0)} ms, check ${check.toFixed(0)} ms, ${fuel} units of fuel, ${mib.toFixed(0)} MiB`));
   lost.slice(0, Number(show)).forEach(([name, letter]) => console.log("NOT FOUND", name, letter));
 } else {
-  const { wasm, snapshot, names, share }: Task = workerData;
+  const { wasm, book, snapshot, names, share }: Task = workerData;
   const start = performance.now();
   const session = getSession(new WebAssembly.Module(readFileSync(wasm)), new Uint8Array(snapshot));
-  parentPort?.postMessage(getResult(session, names, share, performance.now() - start));
+  parentPort?.postMessage(getResult(session, names, share, getReaches(() => readRefs([readFileSync(book)])), performance.now() - start));
 }

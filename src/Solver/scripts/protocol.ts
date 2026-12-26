@@ -62,6 +62,9 @@ export type Verdict = "found" | "none" | "unknown";
 export type Row<D> = { readonly at: number; readonly verdict: Verdict; readonly worlds: readonly (readonly Term[])[]; readonly hints: readonly Hint<D>[] };
 export type Reply<D> = { readonly isDone: boolean; readonly left: number; readonly rows: readonly Row<D>[] };
 
+// whether the def from rests on the name to, whatever the holes get
+export type Reaches = (from: Name, to: Name) => boolean;
+
 // a step from the old book to the new one: a new def, so many defs that come over, or one that goes
 type Piece = Def | number | "gone";
 type Item = Term | Def | Name | number | boolean | readonly Name[];
@@ -308,9 +311,39 @@ export const readReply = <D extends { readonly name: Name }>(bytes: Uint8Array, 
   return { isDone: text[0] === "1".charCodeAt(0), left: text.readUInt32BE(1), rows };
 };
 
-// A hint that says of an unknown row that no bodies for the holes answer its question, so that only a change of the book
-// helps: one about the def of the name, when there is one
-export const getRefusal = <D>({ hints }: Row<D>, name?: Name): Hint<D> | undefined => {
-  const refusals = hints.filter((hint) => hint.kind === "missing" || hint.kind === "twice" || ((hint.kind === "refused" || hint.kind === "cut") && hint.choices.length === 0));
-  return refusals.find((hint) => "name" in hint && hint.name === name) ?? refusals[0];
+// The defs of the bytes of a book, each with the names that its type and its body have. Each piece has whole tokens. The
+// terms are not made: a book can have 300 MB
+export const readRefs = (pieces: Iterable<Uint8Array>): readonly (readonly [Name, ReadonlySet<Name>])[] => {
+  const all: (readonly [Name, ReadonlySet<Name>])[] = [];
+  // words: how many the def has so far. The first one is its name
+  let [name, refs, words] = ["", new Set<Name>(), 0];
+  // the bytes of the last word, the last one first
+  const word: number[] = [];
+  const getWord = (): Name => String.fromCharCode(...word.toReversed());
+  for (const piece of pieces) {
+    for (let at = 0; at < piece.length; at += 2) {
+      const token = piece[at];
+      if (token === TOKEN.letter) word.push(piece[at + 1] ?? 0);
+      else if (token === TOKEN.word) {
+        if (words++ === 1) name = getWord();
+        word.length = 0;
+      } else if (token === TERMS.Ref[0]) refs.add(getWord());
+      else if (token === TOKEN.defs) {
+        all.push([words === 1 ? getWord() : name, refs]);
+        [refs, words] = [new Set(), 0];
+      }
+    }
+  }
+  return all;
+};
+
+// whether the hint says that no bodies for the holes help the def that it names, or the question when it names none
+export const isRefusal = <D>(hint: Hint<D>): boolean =>
+  hint.kind === "missing" || hint.kind === "twice" || ((hint.kind === "refused" || hint.kind === "cut") && hint.choices.length === 0);
+
+// A hint that says of the unknown row for the def of the name that only a change of the book helps: one about this def, when
+// there is one. No law says that a hint is about a def that the question rests on, so the others count only with reaches
+export const getRefusal = <D>({ hints }: Row<D>, name: Name, reaches: Reaches): Hint<D> | undefined => {
+  const refusals = hints.filter(isRefusal);
+  return refusals.find((hint) => "name" in hint && hint.name === name) ?? refusals.find((hint) => !("name" in hint) || reaches(name, hint.name));
 };
