@@ -2,8 +2,11 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Compiler/impl.bend as C
+import ../../Compiler/Build/impl.bend as Bd
 import ../../Compiler/Facts/impl.bend as Fa
+import ../../Solver/Core/write.bend as Wr
 import ../Text/impl.bend as X
+import ./size.bend as Z
 
 # Gate
 # ====
@@ -12,8 +15,8 @@ import ../Text/impl.bend as X
 
 # what a front end makes of the source files of a program
 type Written is Data:
-  # the bytes of a book
-  Written.book{p: List<&2, Word(8n)>}
+  # the defs of a book
+  Written.book{ds: List<&2, Bk.Def>}
   Written.refused{why: List<&2, Word(8n)>}
 
 # "Error: ", and then r
@@ -43,28 +46,25 @@ def Marks.first(ds: List<&2, Bk.Def>, bs: X.Bytes) -> X.Bytes:
 # The result
 # ----------
 
-def Module.if(found: Bool, module: Bool, +ds: List<&2, Bk.Def>, p: X.Bytes) -> X.Bytes:
+# what C.Compiler.compile gives for the bytes of the book ds, which nobody writes
+def Module.build(+ds: List<&2, Bk.Def>) -> X.Bytes:
+  Bd.Bytes.build.of(Bd.Own{}, Z.Size.is_under(ds, 67108864), C.Compiler.fuel(), Some{ds})
+
+def Module.if(found: Bool, module: Bool, +ds: List<&2, Bk.Def>) -> X.Bytes:
   match found module:
     case True{} True{}:
-      C.Compiler.compile(p)
+      Module.build(ds)
     case True{} False{}:
-      p
+      Wr.Write.book(ds)
     case False{} _:
       +e = U32.max(Fa.Defs.log(ds), 16)
       Error.of(X.Bytes.cat(Marks.first(ds, Fa.Book.marks(e, e, ds, 0, U32.from_nat(List.length(&2, Bk.Def, ds)))),
         X.Bytes.of(": expected a def that the solver finds")))
 
-def Module.read(ds: Maybe<List<&2, Bk.Def>>, module: Bool, p: X.Bytes) -> X.Bytes:
-  match ds:
-    case Some{+ds}:
-      Module.if(Book.is_found(ds), module, ds, p)
-    case None{}:
-      Error.of(X.Bytes.of("the bytes of the book are no book"))
-
 def Module.of(w: Written, module: Bool) -> X.Bytes:
   match w:
-    case Written.book{+p}:
-      Module.read(Bk.Book.read(p), module, p)
+    case Written.book{+ds}:
+      Module.if(Book.is_found(ds), module, ds)
     case Written.refused{why}:
       Error.of(why)
 

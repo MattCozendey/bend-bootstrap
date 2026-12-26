@@ -217,6 +217,14 @@ def Run.name(w: Run, k: X.Bytes) -> Out<U32>:
 def C.name(k: X.Bytes) -> C(U32):
   w => Run.name(w, k)
 
+def Run.key(w: Run, k: X.Bytes) -> Out<U32>:
+  Run{+s, v} = w
+  Named.got(X.Names.key(St.names(s), k), s, v)
+
+# the number of the key k (Eval/key.bend)
+def C.key(k: X.Bytes) -> C(U32):
+  w => Run.key(w, k)
+
 # The solver
 # ----------
 

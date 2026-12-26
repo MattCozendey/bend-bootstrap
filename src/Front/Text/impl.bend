@@ -258,16 +258,90 @@ def Bytes.split(k: Bytes, c: U32) -> Maybe<&2, Sigma<&2, &2, Bytes, _ => Bytes>>
 def Text.import() -> String:
   "impor\u{74}"
 
+# Packed bytes
+# ------------
+#
+# A list has a cell for each byte. What is kept for long, and seldom read, is packed.
+
+# bytes, the last ones first
+type Pack is Data:
+  Pack.end{}
+  # 8 bytes, 4 in each number, the lowest first
+  Pack.eight{a: U32, b: U32, r: Pack}
+  Pack.one{b: Word(8n), r: Pack}
+
+def Bytes.four(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> U32:
+  U32.add(Sd.Byte.to_u32(a), U32.shln(U32.add(Sd.Byte.to_u32(b),
+    U32.shln(U32.add(Sd.Byte.to_u32(c), U32.shln(Sd.Byte.to_u32(d), 8n)), 8n)), 8n))
+
+# the bytes of w before bs
+def Four.bytes(+w: U32, bs: Bytes) -> Bytes:
+  Con{Sd.Byte.from_u32(w), Con{Sd.Byte.from_u32(U32.shrn(w, 8n)), Con{Sd.Byte.from_u32(U32.shrn(w, 16n)), Con{Sd.Byte.from_u32(U32.shrn(w, 24n)), bs}}}}
+
+# the bytes of p before bs
+def Pack.bytes(p: Pack, bs: Bytes) -> Bytes:
+  match p:
+    case Pack.end{}:
+      bs
+    case Pack.eight{a, b, r}:
+      Pack.bytes(r, Four.bytes(a, Four.bytes(b, bs)))
+    case Pack.one{b, r}:
+      Pack.bytes(r, Con{b, bs})
+
+# the first bytes of a list, and the others
+type Cut is Data:
+  Cut{p: Pack, bs: Bytes}
+
+# p with the first n bytes of bs after it, and the others
+def Pack.read(n: Nat, bs: Bytes, p: Pack) -> Cut:
+  match n bs:
+    case 8n+m Con{a, Con{b, Con{c, Con{d, Con{e, Con{f, Con{g, Con{h, r}}}}}}}}:
+      Pack.read(m, r, Pack.eight{Bytes.four(a, b, c, d), Bytes.four(e, f, g, h), p})
+    case 1n+m Con{b, r}:
+      Pack.read(m, r, Pack.one{b, p})
+    case _ bs:
+      Cut{p, bs}
+
+def Bool.and_then(a: Bool, b: Unit -> Bool) -> Bool:
+  match a:
+    case True{}:
+      b(Unit{})
+    case False{}:
+      False{}
+
+def Cut.pack(c: Cut) -> Pack:
+  match c:
+    case Cut{p, _}:
+      p
+
+def Pack.of(+k: Bytes) -> Pack:
+  Cut.pack(Pack.read(List.length(&2, Word(8n), k), k, Pack.end{}))
+
+def Pack.is_eq(a: Pack, b: Pack) -> Bool:
+  match a b:
+    case Pack.end{} Pack.end{}:
+      True{}
+    case Pack.eight{a, b, r} Pack.eight{c, d, s}:
+      Bool.and_then(Bool.and(U32.is_eq(a, c), U32.is_eq(b, d)), u => Pack.is_eq(r, s))
+    case Pack.one{a, r} Pack.one{b, s}:
+      Bool.and_then(Sd.Byte.is_eq(a, b), u => Pack.is_eq(r, s))
+    case _ _:
+      False{}
+
 # Names
 # -----
 
-# the numbers of the names, their texts, and how many there are
+# the key k, and its number
+type Keyed is Data:
+  Keyed{k: Pack, n: U32}
+
+# the numbers of the names, their texts, and the next number. ks: the keys, by a part of their hash
 type Names is Data:
-  Names{ids: Nm.Trie<U32>, txs: T.Tab<Bytes>, n: U32}
+  Names{ids: Nm.Trie<U32>, txs: T.Tab<Bytes>, ks: T.Tab<List<&2, Keyed>>, n: U32}
 
 def Names.find(ns: Names, k: Bytes) -> Maybe<&2, U32>:
   match ns:
-    case Names{ids, _, _}:
+    case Names{ids, _, _, _}:
       Nm.Trie.get(U32, k, ids)
 
 def Names.add.if(old: Maybe<&2, U32>, +k: Bytes, ns: Names) -> Names & U32:
@@ -276,12 +350,38 @@ def Names.add.if(old: Maybe<&2, U32>, +k: Bytes, ns: Names) -> Names & U32:
       (ns, i)
     case None{}:
       match ns:
-        case Names{ids, txs, +n}:
-          (Names{Nm.Trie.set(U32, k, Some{n}, ids), T.Tab.put(Bytes, txs, n, k), U32.add(n, 1)}, n)
+        case Names{ids, txs, ks, +n}:
+          (Names{Nm.Trie.set(U32, k, Some{n}, ids), T.Tab.put(Bytes, txs, n, k), ks, U32.add(n, 1)}, n)
 
 # the number of k
 def Names.add(+ns: Names, +k: Bytes) -> Names & U32:
   Names.add.if(Names.find(ns, k), k, ns)
+
+def Keys.find(ks: List<&2, Keyed>, +k: Pack) -> Maybe<&2, U32>:
+  match ks:
+    case Nil{}:
+      None{}
+    case Con{Keyed{j, n}, r}:
+      Bytes.split.if(U32, Pack.is_eq(j, k), u => Some{n}, u => Keys.find(r, k))
+
+def Names.key.if(old: Maybe<&2, U32>, ns: Names, +at: U32, k: Pack, js: List<&2, Keyed>) -> Names & U32:
+  match old ns:
+    case Some{i} ns:
+      (ns, i)
+    case None{} Names{ids, txs, ks, +n}:
+      (Names{ids, txs, T.Tab.put(List<&2, Keyed>, ks, at, Con{Keyed{k, n}, js}), U32.add(n, 1)}, n)
+
+def Names.keys(ns: Names, at: U32) -> List<&2, Keyed>:
+  match ns:
+    case Names{_, _, ks, _}:
+      Maybe.default(&2, List<&2, Keyed>, T.Tab.get(List<&2, Keyed>, ks, at), Nil{})
+
+# the number of the key k: bytes that say what something is (Eval/key.bend). No name has this number, and it has no text
+def Names.key(+ns: Names, +k: Bytes) -> Names & U32:
+  +at = U32.and(Nm.Name.hash(k), 262143)
+  +p = Pack.of(k)
+  +js = Names.keys(ns, at)
+  Names.key.if(Keys.find(js, p), ns, at, p, js)
 
 def Names.of(r: Names & U32) -> Names:
   (ns, _) = r
@@ -289,7 +389,7 @@ def Names.of(r: Names & U32) -> Names:
 
 def Names.text(ns: Names, i: U32) -> Bytes:
   match ns:
-    case Names{_, txs, _}:
+    case Names{_, txs, _, _}:
       Maybe.default(&2, Bytes, T.Tab.get(Bytes, txs, i), Nil{})
 
 def Names.adds(ks: +List<String>, ns: Names) -> Names:
@@ -306,7 +406,7 @@ def Names.first() -> Names:
     "False", "String", "SNil", "SCon", "Chr", "Unit", "Empty", "Tuple", "Con", "Nil", "Pair", "Or", "Exists",
     "Bool.and", "Bool.or", "String.append", "Array.new", "Array.get", "Array.set", "Nat.add", "Nat.mul", "IO",
     ".add", ".sub", ".mul", ".div", ".mod", ".is_lt", ".is_le", ".is_gt", ".is_ge", ".or", ".xor", ".and",
-    ".shln", ".shrn", "()", "Q0", "Q1", "Q2"], Names{Nm.Trie.empty{}, T.Tip{}, 0})
+    ".shln", ".shrn", "()", "Q0", "Q1", "Q2"], Names{Nm.Trie.empty{}, T.Tip{}, T.Tip{}, 0})
 
 def K.is_word(k: U32) -> Bool:
   U32.is_lt(k, 16)

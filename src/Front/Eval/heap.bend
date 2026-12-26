@@ -120,7 +120,7 @@ def Term.open(n: Nat, +h: Heap, l: Look) -> T.Term:
     case 1n+p Look.at{T.Sus{+e, T.Var{i}}}:
       Term.open(p, h, Look.at{T.Env.look(e, i)})
     case 1n+p Look.at{T.Sus{+e, T.Sus{d, u}}}:
-      Term.open(p, h, Look.at{T.Sus{T.Env.sus(e, d), u}})
+      Term.open(p, h, Look.at{T.Sus{T.Env.over(e, d), u}})
     case 1n++p Look.at{T.Sus{+e, T.Ap{f, x}}}:
       Term.open(p, h, Look.call{Term.open(p, h, Look.at{T.Env.sus(e, f)}), T.Env.sus(e, x)})
     case 1n+_ Look.at{T.Sus{e, t}}:
@@ -243,23 +243,23 @@ def Term.lower(~no: Bool, n: Nat, +h: Heap, +e: T.Term, t: T.Term, +d: U32) -> T
     case 1n+_ T.Nam{_, i, False{}, _, _}:
       T.Ref{i}
     case 1n+p T.Sus{s, u}:
-      Term.lower(~no, p, h, T.Env.sus(e, s), u, d)
+      Term.lower(~no, p, h, T.Env.over(e, s), u, d)
     case 1n+p T.Adr{a}:
       Term.lower(~no, p, h, e, Heap.term(h, a), d)
     case 1n+p T.Lvr{_, v}:
       Term.let_as(no, u => Term.lower(~no, p, h, e, v, d))
     case 1n++p T.Let{+bs, s, f}:
       T.Let{Lets.number(Term.lower(~no, p, h, e, bs, d), d), T.Nul{},
-        Term.lower(~no, p, h, Lets.env(bs, d, T.Env.sus(e, s)), f, Level.after(d, bs))}
+        Term.lower(~no, p, h, Lets.env(bs, d, T.Env.over(e, s)), f, Level.after(d, bs))}
     case 1n+p T.Typ{g}:
       T.Typ{Term.lower(~no, p, h, e, g, d)}
     case 1n++p T.Min{a, b}:
       T.Min{Term.lower(~no, p, h, e, a, d), Term.lower(~no, p, h, e, b, d)}
     case 1n++p T.All{q, i, A, s, B}:
       T.All{q, d, Term.lower(~no, p, h, e, A, d), T.Nul{},
-        Term.lower(~no, p, h, T.Env.bind(i, T.Var{d}, T.Env.sus(e, s)), B, U32.add(d, 1))}
+        Term.lower(~no, p, h, T.Env.bind(i, T.Var{d}, T.Env.over(e, s)), B, U32.add(d, 1))}
     case 1n+p T.Lam{q, i, s, f}:
-      T.Lam{q, d, T.Nul{}, Term.lower(~no, p, h, T.Env.bind(i, T.Var{d}, T.Env.sus(e, s)), f, U32.add(d, 1))}
+      T.Lam{q, d, T.Nul{}, Term.lower(~no, p, h, T.Env.bind(i, T.Var{d}, T.Env.over(e, s)), f, U32.add(d, 1))}
     case 1n++p T.Ap{f, x}:
       +y = Term.lower(~no, p, h, e, x, d)
       Term.on_lam(Term.lower(~no, p, h, e, f, d),
@@ -283,5 +283,27 @@ def Term.lower(~no: Bool, n: Nat, +h: Heap, +e: T.Term, t: T.Term, +d: U32) -> T
       T.Arg{Term.lower(~no, p, h, e, x, d), Term.lower(~no, p, h, e, r, d)}
     case 1n++p T.Bind{q, i, v, r}:
       T.Bind{q, i, Term.lower(~no, p, h, e, v, d), Term.lower(~no, p, h, e, r, d)}
+    case 1n+_ T.Ref{k}:
+      T.Ref{k}
+    case 1n+_ T.Num{v}:
+      T.Num{v}
+    case 1n+_ T.Wrd{k, v}:
+      T.Wrd{k, v}
+    case 1n+_ T.Str{cs}:
+      T.Str{cs}
+    case 1n+_ T.Qnt{}:
+      T.Qnt{}
+    case 1n+_ T.Qan{q}:
+      T.Qan{q}
+    case 1n+_ T.Efq{}:
+      T.Efq{}
+    case 1n+_ T.Rfl{}:
+      T.Rfl{}
+    case 1n+_ T.Hol{}:
+      T.Hol{}
+    case 1n+_ T.End{}:
+      T.End{}
+    case 1n+_ T.Nul{}:
+      T.Nul{}
     case 1n+_ t:
       t

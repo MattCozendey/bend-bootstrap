@@ -285,7 +285,7 @@ def Wnf.go(n: Nat, j: Job, r: Wait, +w: View, +h: H.Heap) -> H.Hv:
     case 1n+p Job.go{T.Sus{+e, T.Var{i}}, l} r:
       Wnf.go(p, Job.go{T.Env.look(e, i), l}, r, w, h)
     case 1n+p Job.go{T.Sus{+e, T.Sus{d, u}}, l} r:
-      Wnf.go(p, Job.go{T.Sus{T.Env.sus(e, d), u}, l}, r, w, h)
+      Wnf.go(p, Job.go{T.Sus{T.Env.over(e, d), u}, l}, r, w, h)
     case 1n+p Job.go{T.Sus{+e, T.Adr{a}}, l} r:
       Wnf.go(p, Job.go{T.Term.with(e, H.Heap.term(h, a)), l}, r, w, h)
     case 1n+p Job.go{T.Sus{e, t}, l} r:

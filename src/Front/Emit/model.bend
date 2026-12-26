@@ -13,7 +13,8 @@ import ./scope.bend as Sc
 # ======
 #
 # A def with no body goes out with some term of its type, which the kernel checks and never unfolds: model,
-# model_at and fit of bend/bend2/safe.ts, which say how the search goes.
+# model_at and fit of bend/bend2/safe.ts, which say how the search goes. Only the whole model has its type: the ones of
+# its parts follow, and each of them would name the parts before it.
 
 # what is left of the work, how deep a round goes, and whether the round left out a way
 type Probe is Data:
@@ -105,10 +106,10 @@ def Unit.model(t: Maybe<&2, T.Tld>) -> Maybe<&2, T.Term>:
     case _:
       None{}
 
-def Eql.model(same: Bool, F: T.Term) -> Maybe<&2, T.Term>:
+def Eql.model(same: Bool) -> Maybe<&2, T.Term>:
   match same:
     case True{}:
-      Some{T.At{T.Rfl{}, F}}
+      Some{T.Rfl{}}
     case False{}:
       None{}
 
@@ -140,12 +141,12 @@ def Model.go(n: Nat, j: Job, +d: U32, +path: List<&2, X.Bytes>, +hs: List<&2, Ha
         u => S.C.bind(T.Term, Found, S.C.wnf(A), F => Model.go(p, Job.of{F}, d, path, hs, proj, Probe.less(pb, 1))))
     case 1n+_ Job.of{T.Typ{_}}:
       S.C.bind(Maybe<&2, T.Tld>, Found, S.C.tld(X.K.Unit), t => S.C.pure(Found, Found{Unit.model(t), pb}))
-    case 1n+p Job.of{T.All{+q, +i, +A, +e, +B}}:
+    case 1n+p Job.of{T.All{q, i, +A, e, B}}:
       do S.C<Found>:
         +r : Found <- Model.go(p, Job.type{T.Term.at(i, T.Var{d}, e, B)}, U32.add(d, 1), path, Hands.add(q, d, A, hs), proj, pb)
         Found.then(r, t => p => do S.C<Found>:
           u : T.Term <- S.C.lower(t, U32.add(d, 1))
-          return Found{Some{T.At{T.Lam{T.Q1{}, d, T.Nul{}, u}, T.All{q, i, A, e, B}}}, p})
+          return Found{Some{T.Lam{T.Q1{}, d, T.Nul{}, u}}, p})
     case 1n++p Job.of{T.Adt{+k, +xs, +r}}:
       do S.C<Found>:
         +F : T.Term = T.Adt{k, xs, r}
@@ -158,8 +159,8 @@ def Model.go(n: Nat, j: Job, +d: U32, +path: List<&2, X.Bytes>, +hs: List<&2, Ha
           +s : Found <- S.C.if(Found, Keys.has(path, key), u => S.C.pure(Found, Found{None{}, pc}),
             u => Model.go(p, Job.ctrs{Maybe.default(&2, List<&2, T.Con>, Cons.left(t, r), Nil{}), F, xs, key}, d, path, hs, proj, pc))
           Found.else(s, p => S.C.bind(Maybe<&2, T.Term>, Found, Hands.find(hs, F, d), m => S.C.pure(Found, Found{m, p}))))
-    case 1n+_ Job.of{T.Eql{+a, +b, +X}}:
-      S.C.bind(Bool, Found, Sc.C.same(a, b, d), same => S.C.pure(Found, Found{Eql.model(same, T.Eql{a, b, X}), pb}))
+    case 1n+_ Job.of{T.Eql{a, b, _}}:
+      S.C.bind(Bool, Found, Sc.C.same(a, b, d), same => S.C.pure(Found, Found{Eql.model(same), pb}))
     case 1n+_ Job.of{F}:
       S.C.bind(Maybe<&2, T.Term>, Found, Hands.find(hs, F, d), m => S.C.pure(Found, Found{m, pb}))
     case 1n+_ Job.ctrs{Nil{}, _, _, _}:
@@ -168,7 +169,7 @@ def Model.go(n: Nat, j: Job, +d: U32, +path: List<&2, X.Bytes>, +hs: List<&2, Ha
       do S.C<Found>:
         U : T.Term <- S.C.fill(xs, A)
         +r : Found <- Model.go(p, Job.fields{U, T.End{}, c, key}, d, path, hs, proj, pb)
-        Found.or(Maybe.map(&2, T.Term, T.Term, t => T.At{t, F}, Found.t(r)), Found.p(r), pc => Model.go(p, Job.ctrs{cs, F, xs, key}, d, path, hs, proj, pc))
+        Found.or(Found.t(r), Found.p(r), pc => Model.go(p, Job.ctrs{cs, F, xs, key}, d, path, hs, proj, pc))
     case 1n++p Job.fields{U, +xs, +c, +key}:
       do S.C<Found>:
         F : T.Term <- S.C.wnf(U)
@@ -215,8 +216,9 @@ def Model.rounds(n: Nat, +A: T.Term, +proj: Bool, +m: Maybe<&2, T.Term>, pb: Pro
         +w : Maybe<&2, T.Term> = Maybe.first(Probe.is_cut(Found.p(r)), m, Found.t(r))
         S.C.if(Maybe<&2, T.Term>, Probe.goes_on(Found.p(r)), u => Model.rounds(p, A, proj, w, Probe.next(Found.p(r))), u => S.C.pure(Maybe<&2, T.Term>, w))
 
-def Model.by(A: T.Term, proj: Bool) -> S.C(Maybe<&2, T.Term>):
-  Model.rounds(32n, A, proj, None{}, Probe{4194304, 8, False{}})
+def Model.by(+A: T.Term, proj: Bool) -> S.C(Maybe<&2, T.Term>):
+  S.C.bind(Maybe<&2, T.Term>, Maybe<&2, T.Term>, Model.rounds(32n, A, proj, None{}, Probe{4194304, 8, False{}}),
+    m => S.C.pure(Maybe<&2, T.Term>, Maybe.map(&2, T.Term, T.Term, t => T.At{t, A}, m)))
 
 def Maybe.else(m: Maybe<&2, T.Term>, no: Unit -> S.C(Maybe<&2, T.Term>)) -> S.C(Maybe<&2, T.Term>):
   match m:
@@ -233,7 +235,8 @@ def Def.fits(t: Maybe<&2, T.Tld>, A: T.Term) -> S.C(Bool):
     case _:
       S.C.pure(Bool, False{})
 
-def Defs.find(ks: List<&2, U32>, +A: T.Term) -> S.C(Maybe<&2, T.Term>):
+# the first of the defs ks that can stand for the type A. h: the heap, which gets nothing of the ones that cannot
+def Defs.find(ks: List<&2, U32>, +A: T.Term, +h: H.Heap) -> S.C(Maybe<&2, T.Term>):
   match ks:
     case Nil{}:
       S.C.pure(Maybe<&2, T.Term>, None{})
@@ -241,7 +244,8 @@ def Defs.find(ks: List<&2, U32>, +A: T.Term) -> S.C(Maybe<&2, T.Term>):
       do S.C<Maybe<&2, T.Term>>:
         t : Maybe<&2, T.Tld> <- S.C.tld(k)
         ok : Bool <- Def.fits(t, A)
-        S.C.if(Maybe<&2, T.Term>, ok, u => S.C.pure(Maybe<&2, T.Term>, Some{T.Ref{k}}), u => Defs.find(r, A))
+        S.C.set_heap(h)
+        S.C.if(Maybe<&2, T.Term>, ok, u => S.C.pure(Maybe<&2, T.Term>, Some{T.Ref{k}}), u => Defs.find(r, A, h))
 
 # the book is read with its models, or without them
 def Models.show(on: Bool) -> S.C(Unit):
@@ -252,12 +256,22 @@ def Defs.all(s: S.St) -> List<&2, U32>:
     case S.St{_, T.Book{_, _, o, _}, _, _, _, _}:
       List.reverse(&2, U32, o)
 
+def Model.def(A: T.Term) -> S.C(Maybe<&2, T.Term>):
+  do S.C<Maybe<&2, T.Term>>:
+    # one cell, which is computed once for all defs
+    B : T.Term <- S.C.share(A)
+    +B : T.Term = B
+    F : T.Term <- S.C.wnf(B)
+    s : S.St <- S.C.get
+    +s : S.St = s
+    Defs.find(Defs.all(s), B, S.St.heap(s))
+
 # a term of the type A, if one is found
 def Model.find(+A: T.Term) -> S.C(Maybe<&2, T.Term>):
   do S.C<Maybe<&2, T.Term>>:
     Models.show(True{})
     a : Maybe<&2, T.Term> <- Model.by(A, False{})
     b : Maybe<&2, T.Term> <- Maybe.else(a, u => Model.by(A, True{}))
-    c : Maybe<&2, T.Term> <- Maybe.else(b, u => S.C.bind(S.St, Maybe<&2, T.Term>, S.C.get, s => Defs.find(Defs.all(s), A)))
+    c : Maybe<&2, T.Term> <- Maybe.else(b, u => Model.def(A))
     Models.show(False{})
     return c

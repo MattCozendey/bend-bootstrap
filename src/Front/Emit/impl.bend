@@ -674,7 +674,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
       S.C.pure(P.Res, P.Res.args{Nil{}})
     case 1n++p Job.word{+k, +v}:
       do S.C<P.Res>:
-        +key : U32 <- S.C.name(P.Word.key(k, v))
+        +key : U32 <- S.C.key(P.Word.key(k, v))
         +d : U32 <- P.Ctr.data(k)
         fam : C.Data_ <- C.C.fam(d, Nil{}, k)
         S.C.if(Unit, Nat.is_eq(C.Fam.n(fam), 0n), u => S.C.pure(Unit, Unit{}), u => S.C.out(Unit, "a word literal of a datatype with parameters"))
@@ -1163,7 +1163,7 @@ def Const.of(+k: U32, h: U32, j: U32, B: T.Term, a: Maybe<&2, T.Term>) -> S.C(U3
     +A : T.Term = A
     a : Maybe<&2, T.Term> <- Term.lower_opt(a)
     +a : Maybe<&2, T.Term> = a
-    +key : U32 <- S.C.name(Const.key(j, A, a))
+    +key : U32 <- S.C.key(Const.key(j, A, a))
     m : S.Em <- I.Em.get
     Const.or(Em.const(m, key), u => do S.C<U32>:
       t : X.Bytes <- S.C.text(k)

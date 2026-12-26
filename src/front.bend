@@ -29,7 +29,7 @@ import ./Front/Gate/impl.bend as G
 def Written.of(r: S.Out<List<&2, Kr.Def>>) -> G.Written:
   match r:
     case S.Got{S.Run{s, _}, ds}:
-      G.Written.book{Kr.Book.bytes(ds, S.St.names(s))}
+      G.Written.book{Kr.Defs.book(ds, S.St.names(s), Nil{})}
     case S.Exc{S.Run{s, _}, S.Exn.bad{k, why}}:
       G.Written.refused{X.Bytes.cat(X.Names.text(S.St.names(s), k), X.Bytes.cat(X.Bytes.of(": expected "), X.Bytes.of(why)))}
     case S.Exc{_, S.Exn.out{_, why}}:

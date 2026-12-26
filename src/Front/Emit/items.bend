@@ -85,14 +85,16 @@ def Em.push(m: S.Em, d: Kr.Def) -> S.Em:
       S.Em{Con{d, out}, nm, seen, todo, taken, gs, st, grew, cs, fin}
 
 # the def n goes out. o: the kernel never unfolds it
-def Out.def(+n: U32, +A: Kr.Ker, +v: Kr.Ker, +o: Bool) -> S.C(Unit):
+def Out.def(+n: U32, A: Kr.Ker, v: Kr.Ker, +o: Bool) -> S.C(Unit):
+  +A = Kr.Ker.done(A)
+  +v = Kr.Ker.done(v)
   do S.C<Unit>:
     S.C.ses(q => Q.Ses.def(n, Q.Dfn{A, Some{v}, o}, q))
     S.C.step(+s => S.St.with_em(s, Em.push(S.St.em(s), Kr.Def{n, A, v, o})))
 
 # the def n, of the type A, is going out
 def Out.going(n: U32, A: Kr.Ker) -> S.C(Unit):
-  S.C.ses(v => Q.Ses.def(n, Q.Dfn{A, None{}, True{}}, v))
+  S.C.ses(v => Q.Ses.def(n, Q.Dfn{Kr.Ker.done(A), None{}, True{}}, v))
 
 # Keys
 # ----
@@ -142,15 +144,15 @@ def Cols.lower(cols: T.Term) -> S.C(T.Term):
     case _:
       S.C.pure(T.Term, T.End{})
 
-# the key of k at cols, or of the group of k. No name of a source starts with a byte that small
+# the key of k at cols, or of the group of k
 def Item.key(g: Bool, k: U32, cols: T.Term, any: Bool) -> S.C(U32):
   match g any:
     case False{} False{}:
       S.C.pure(U32, k)
     case False{} True{}:
-      S.C.name(K.tag(4, K.num(k, Cols.key(cols, Nil{}))))
+      S.C.key(K.tag(4, K.num(k, Cols.key(cols, Nil{}))))
     case True{} _:
-      S.C.name(K.tag(5, K.num(k, Cols.key(cols, Nil{}))))
+      S.C.key(K.tag(5, K.num(k, Cols.key(cols, Nil{}))))
 
 def Cols.tag(cols: T.Term) -> X.Bytes:
   match cols:
@@ -255,7 +257,7 @@ def Items.at(is_: List<&2, S.Item>, +key: U32) -> Maybe<&2, T.Term>:
 
 # the key of the arguments cols of k as they are written
 def Raw.key(k: U32, cols: T.Term) -> S.C(U32):
-  S.C.name(K.tag(8, K.num(k, Cols.key(Cols.raw(cols), Nil{}))))
+  S.C.key(K.tag(8, K.num(k, Cols.key(Cols.raw(cols), Nil{}))))
 
 # whether the item key is going out at other arguments than those of the key raw
 def Raw.other(m: Maybe<&2, T.Term>, k: U32, +raw: U32) -> S.C(Bool):

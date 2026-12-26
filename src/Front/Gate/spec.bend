@@ -28,8 +28,8 @@ def Command.module(files: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Con{Sd.Byte.from_u32(77), files}
 
 # LAW, a module comes from a good book: whatever the front end write is, when the program answers m and that is no error,
-# then write gave the bytes p of a book for these files, each def of this book is well typed and live, no name is there
-# twice, and m is what our compiler gives for p
+# then write gave the defs ds of a book for these files, each of them is well typed and live, and no name is there twice.
+# And there are bytes p that our reader reads as ds, such that m is what our compiler gives for p
 law a_module_comes_from_a_good_book:
   for write: List<&2, Word(8n)> -> G.Written
   for +files: List<&2, Word(8n)>
@@ -38,7 +38,7 @@ law a_module_comes_from_a_good_book:
   for no: {Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}
   exs p: List<&2, Word(8n)>
   exs ds: List<&2, Bk.Def>
-  {write(files) == G.Written.book{p} : G.Written} &
+  {write(files) == G.Written.book{ds} : G.Written} &
     {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} &
     D.Defs.Good(ds, 0n, ds) &
     La.Defs.Distinct(ds) &

@@ -13,53 +13,18 @@ import ../Parse/impl.bend as P
 # file is its path and its text, and before each of them are 4 bytes, the lowest first, that say how long
 # it is. A path is absolute, and the one of Base is "Base".
 
-type Cut is Data:
-  Cut{a: X.Bytes, b: X.Bytes}
-
-def Cut.push(b: Word(8n), c: Cut) -> Cut:
-  match c:
-    case Cut{x, y}:
-      Cut{Con{b, x}, y}
-
-# the first n bytes of bs, and the others
-def Bytes.cut(n: Nat, bs: X.Bytes) -> Cut:
-  match n bs:
-    case 1n+p Con{b, r}:
-      Cut.push(b, Bytes.cut(p, r))
-    case _ bs:
-      Cut{Nil{}, bs}
-
-def Bytes.size(bs: X.Bytes) -> Nat:
-  match bs:
-    case Con{a, Con{b, Con{c, Con{d, _}}}}:
-      U32.to_nat(U32.add(Sd.Byte.to_u32(a), U32.shln(U32.add(Sd.Byte.to_u32(b),
-        U32.shln(U32.add(Sd.Byte.to_u32(c), U32.shln(Sd.Byte.to_u32(d), 8n)), 8n)), 8n)))
-    case _:
-      0n
+# A file waits packed: only one that is open has its bytes as a list.
 
 # a part with its size before it, and what follows
-def Part.read(+bs: X.Bytes) -> Cut:
-  Bytes.cut(Bytes.size(bs), List.drop(&2, Word(8n), bs, 4n))
+def Part.read(bs: X.Bytes) -> X.Cut:
+  match bs:
+    case Con{a, Con{b, Con{c, Con{d, r}}}}:
+      X.Pack.read(U32.to_nat(X.Bytes.four(a, b, c, d)), r, X.Pack.end{})
+    case _:
+      X.Cut{X.Pack.end{}, Nil{}}
 
 type Files is Data:
-  Files{first: X.Bytes, all: Nm.Trie<X.Bytes>}
-
-def Files.if(end: Bool, yes: Files, no: Unit -> Files) -> Files:
-  match end:
-    case True{}:
-      yes
-    case False{}:
-      no(Unit{})
-
-def Cut.fst(c: Cut) -> X.Bytes:
-  match c:
-    case Cut{a, _}:
-      a
-
-def Cut.snd(c: Cut) -> X.Bytes:
-  match c:
-    case Cut{_, b}:
-      b
+  Files{first: X.Bytes, all: Nm.Trie<X.Pack>}
 
 def Files.first(+k: X.Bytes, old: X.Bytes) -> X.Bytes:
   match old:
@@ -68,16 +33,25 @@ def Files.first(+k: X.Bytes, old: X.Bytes) -> X.Bytes:
     case old:
       old
 
-# the files of the bundle bs. first: the path of the first one
-def Files.read(n: Nat, +bs: X.Bytes, +first: X.Bytes, +all: Nm.Trie<X.Bytes>) -> Files:
-  match n:
-    case 0n:
+# what Files.read reads next
+type Part is Data:
+  Part.path{bs: X.Bytes}
+  Part.text{path: X.Cut}
+  Part.done{path: X.Bytes, text: X.Cut}
+
+# the files of a bundle. first: the path of the first one
+def Files.read(n: Nat, j: Part, first: X.Bytes, all: Nm.Trie<X.Pack>) -> Files:
+  match n j:
+    case 0n _:
       Files{first, all}
-    case 1n+p:
-      +path = Part.read(bs)
-      +text = Part.read(Cut.snd(path))
-      Files.if(List.is_empty(&2, Word(8n), bs), Files{first, all},
-        u => Files.read(p, Cut.snd(text), Files.first(Cut.fst(path), first), Nm.Trie.set(X.Bytes, Cut.fst(path), Some{Cut.fst(text)}, all)))
+    case 1n+_ Part.path{Nil{}}:
+      Files{first, all}
+    case 1n+p Part.path{bs}:
+      Files.read(p, Part.text{Part.read(bs)}, first, all)
+    case 1n+p Part.text{X.Cut{path, bs}}:
+      Files.read(p, Part.done{X.Pack.bytes(path, Nil{}), Part.read(bs)}, first, all)
+    case 1n+p Part.done{+path, X.Cut{text, bs}}:
+      Files.read(p, Part.path{bs}, Files.first(path, first), Nm.Trie.set(X.Pack, path, Some{text}, all))
 
 # Paths
 # -----
@@ -371,7 +345,7 @@ def Head.read(n: Nat, j: HeadJob, +c: X.Cur, +old: X.Cur) -> Head:
 
 # w: the names and the book so far; seen: the files that are read (True), or whose imports are read now
 type Load is Data:
-  Load{w: S.World, seen: Nm.Trie<Bool>, fs: Nm.Trie<X.Bytes>, top: Segs}
+  Load{w: S.World, seen: Nm.Trie<Bool>, fs: Nm.Trie<X.Pack>, top: Segs}
 
 type Res is Data:
   Res.ok{l: Load}
@@ -395,10 +369,10 @@ def Load.seen(l: Load, path: X.Bytes) -> Maybe<&2, Bool>:
     case Load{_, seen, _, _}:
       Nm.Trie.get(Bool, path, seen)
 
-def Load.text(l: Load, path: X.Bytes) -> Maybe<&2, X.Bytes>:
+def Load.text(l: Load, path: X.Bytes) -> Maybe<&2, X.Pack>:
   match l:
     case Load{_, _, fs, _}:
-      Nm.Trie.get(X.Bytes, path, fs)
+      Nm.Trie.get(X.Pack, path, fs)
 
 def Load.mark(l: Load, path: X.Bytes, done: Bool) -> Load:
   match l:
@@ -480,7 +454,7 @@ def Res.if(c: Bool, no: Unit -> Res, yes: Unit -> Res) -> Res:
 type Job is Data:
   # the file path, whose names are in the namespace ns
   Job.file{path: X.Bytes, ns: X.Bytes}
-  Job.open{path: X.Bytes, ns: X.Bytes, seen: Maybe<&2, Bool>, text: Maybe<&2, X.Bytes>}
+  Job.open{path: X.Bytes, ns: X.Bytes, seen: Maybe<&2, Bool>, text: Maybe<&2, X.Pack>}
   # its imports is, then its text c. al: the aliases of the imports before
   Job.head{path: X.Bytes, ns: X.Bytes, ims: List<&2, Item>, al: List<&2, S.Alias>, c: X.Cur}
   # the import of the file ks as a
@@ -504,7 +478,7 @@ def Load.go(n: Nat, j: Job, +l: Load) -> Res:
     case 1n+_ Job.open{path, _, None{}, None{}}:
       Res.bad{path, 0, X.Bytes.of("a file (it does not exist)")}
     case 1n+p Job.open{+path, ns, None{}, Some{text}}:
-      +c = X.Cur.first(text)
+      +c = X.Cur.first(X.Pack.bytes(text, Nil{}))
       Load.go(p, Job.of(path, ns, Head.read(1000000000n, HeadJob.line{}, c, c)), Load.mark(l, path, False{}))
     case 1n+_ Job.head{+path, ns, Nil{}, al, c}:
       Load.parsed(P.File.parse(c, World.at(Load.world(l), ns, al)), path, l)
@@ -536,4 +510,4 @@ def Load.first(f: Files) -> Res:
 
 # the declarations of the program in the bundle bs
 def Load.bundle(bs: X.Bytes) -> Res:
-  Load.first(Files.read(1000000000n, bs, Nil{}, Nm.Trie.empty{}))
+  Load.first(Files.read(1000000000n, Part.path{bs}, Nil{}, Nm.Trie.empty{}))

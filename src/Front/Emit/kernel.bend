@@ -1,5 +1,5 @@
 import Base
-import ../../Shared/shared.bend as Sd
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 
@@ -200,6 +200,50 @@ def Ker.bare(t: Ker) -> Ker:
     case t:
       t
 
+# t with no table of uses, which a def that is out does not need, and in small cells (T.Term.tight)
+def Ker.done(t: Ker) -> Ker:
+  match t:
+    case Ker.use{_, x}:
+      Ker.done(x)
+    case Ker.ann{x, T}:
+      Ker.ann{Ker.done(x), Ker.done(T)}
+    case Ker.let{q, l, v, f}:
+      Ker.let{q, l, Ker.done(v), Ker.done(f)}
+    case Ker.typ{q}:
+      Ker.typ{Ker.done(q)}
+    case Ker.min{a, b}:
+      Ker.min{Ker.done(a), Ker.done(b)}
+    case Ker.all{q, l, A, B}:
+      Ker.all{q, l, Ker.done(A), Ker.done(B)}
+    case Ker.sig{q, l, A, B}:
+      Ker.sig{q, l, Ker.done(A), Ker.done(B)}
+    case Ker.lam{q, l, f}:
+      Ker.lam{q, l, Ker.done(f)}
+    case Ker.app{q, f, x}:
+      Ker.app{q, Ker.done(f), Ker.done(x)}
+    case Ker.tup{q, a, b}:
+      Ker.tup{q, Ker.done(a), Ker.done(b)}
+    case Ker.prj{h}:
+      Ker.prj{Ker.done(h)}
+    case Ker.mat{k, h, m}:
+      Ker.mat{k, Ker.done(h), Ker.done(m)}
+    case Ker.eql{a, b, T}:
+      Ker.eql{Ker.done(a), Ker.done(b), Ker.done(T)}
+    case Ker.rwt{e, l, P, f}:
+      Ker.rwt{Ker.done(e), l, Ker.done(P), Ker.done(f)}
+    case Ker.var{l}:
+      Ker.var{l}
+    case Ker.ref{k}:
+      Ker.ref{k}
+    case Ker.enu{ks}:
+      Ker.enu{ks}
+    case Ker.lab{k}:
+      Ker.lab{k}
+    case Ker.efq{}:
+      Ker.efq{}
+    case Ker.rfl{}:
+      Ker.rfl{}
+
 # the level of the variable that t is
 def Ker.level(t: Ker) -> Maybe<&2, U32>:
   match t:
@@ -316,124 +360,94 @@ def Ker.infers(t: Ker) -> Bool:
     case _:
       False{}
 
-# Bytes
-# -----
+# Terms of a book
+# ---------------
 #
-# The bytes of a book, as Book/impl.bend reads them. Each token goes before what follows it (r).
-
-def Tok(t: U32, r: X.Bytes) -> X.Bytes:
-  Con{Sd.Byte.from_u32(t), Con{Sd.Byte.from_u32(0), r}}
-
-def Quan.bytes(q: T.Quan, r: X.Bytes) -> X.Bytes:
-  match q:
-    case T.Q0{}:
-      Tok(0, r)
-    case T.Q1{}:
-      Tok(1, r)
-    case T.Q2{}:
-      Tok(2, r)
-
-def Letters.bytes(k: X.Bytes, r: X.Bytes) -> X.Bytes:
-  match k:
-    case Nil{}:
-      r
-    case Con{b, k}:
-      Letters.bytes(k, Con{Sd.Byte.from_u32(6), Con{b, r}})
-
-# a name, with its last letter first
-def Name.bytes(k: X.Bytes, r: X.Bytes) -> X.Bytes:
-  Tok(5, Letters.bytes(k, r))
-
-def Labels.bytes(ks: List<&2, U32>, +ns: X.Names, r: X.Bytes) -> X.Bytes:
-  match ks:
-    case Nil{}:
-      Tok(7, r)
-    case Con{k, ks}:
-      Labels.bytes(ks, ns, Name.bytes(X.Names.text(ns, k), Tok(8, r)))
-
-def Succs.bytes(n: Nat, r: X.Bytes) -> X.Bytes:
-  match n:
-    case 0n:
-      r
-    case 1n+n:
-      Succs.bytes(n, Tok(4, r))
-
-# the variable that has at binders around it, where d are around its use
-def Index.bytes(at: Maybe<&2, U32>, d: U32, r: X.Bytes) -> X.Bytes:
-  match at:
-    case Some{at}:
-      Tok(3, Succs.bytes(U32.to_nat(U32.sub(U32.sub(d, 1), at)), Tok(14, r)))
-    case None{}:
-      Tok(3, Tok(14, r))
-
-# e: how many binders are around the one of a level; d: how many are around t
-def Ker.bytes(t: Ker, +ns: X.Names, +e: T.Tab<U32>, +d: U32, r: X.Bytes) -> X.Bytes:
-  match t:
-    case Ker.use{_, x}:
-      Ker.bytes(x, ns, e, d, r)
-    case Ker.var{l}:
-      Index.bytes(T.Tab.get(U32, e, l), d, r)
-    case Ker.ref{k}:
-      Name.bytes(X.Names.text(ns, k), Tok(15, r))
-    case Ker.ann{x, X}:
-      Ker.bytes(x, ns, e, d, Ker.bytes(X, ns, e, d, Tok(16, r)))
-    case Ker.let{q, l, v, f}:
-      Quan.bytes(q, Ker.bytes(v, ns, e, d, Ker.bytes(f, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), Tok(17, r))))
-    case Ker.typ{q}:
-      Ker.bytes(q, ns, e, d, Tok(18, r))
-    case Ker.min{a, b}:
-      Ker.bytes(a, ns, e, d, Ker.bytes(b, ns, e, d, Tok(19, r)))
-    case Ker.all{q, l, A, B}:
-      Quan.bytes(q, Ker.bytes(A, ns, e, d, Ker.bytes(B, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), Tok(20, r))))
-    case Ker.lam{q, l, f}:
-      Quan.bytes(q, Ker.bytes(f, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), Tok(21, r)))
-    case Ker.app{q, f, x}:
-      Quan.bytes(q, Ker.bytes(f, ns, e, d, Ker.bytes(x, ns, e, d, Tok(22, r))))
-    case Ker.sig{q, l, A, B}:
-      Quan.bytes(q, Ker.bytes(A, ns, e, d, Ker.bytes(B, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1), Tok(23, r))))
-    case Ker.tup{q, a, b}:
-      Quan.bytes(q, Ker.bytes(a, ns, e, d, Ker.bytes(b, ns, e, d, Tok(24, r))))
-    case Ker.prj{h}:
-      Ker.bytes(h, ns, e, d, Tok(25, r))
-    case Ker.enu{ks}:
-      Labels.bytes(ks, ns, Tok(26, r))
-    case Ker.lab{k}:
-      Name.bytes(X.Names.text(ns, k), Tok(27, r))
-    case Ker.mat{k, h, m}:
-      Name.bytes(X.Names.text(ns, k), Ker.bytes(h, ns, e, d, Ker.bytes(m, ns, e, d, Tok(28, r))))
-    case Ker.efq{}:
-      Tok(29, r)
-    case Ker.eql{a, b, X}:
-      Ker.bytes(a, ns, e, d, Ker.bytes(b, ns, e, d, Ker.bytes(X, ns, e, d, Tok(30, r))))
-    case Ker.rfl{}:
-      Tok(31, r)
-    case Ker.rwt{a, +l, P, f}:
-      Ker.bytes(a, ns, e, d, Ker.bytes(P, ns, T.Tab.put(U32, T.Tab.put(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2),
-        Ker.bytes(f, ns, e, d, Tok(32, r))))
-
-def Opaque.bytes(o: Bool, r: X.Bytes) -> X.Bytes:
-  match o:
-    case True{}:
-      Tok(10, r)
-    case False{}:
-      Tok(9, r)
+# A def that went out, as the solver and the compiler read it (Book/impl.bend): a variable is how many binders are between
+# it and its own, and a name is its bytes, which all of its uses share.
 
 # the def k of the type A with the body v. o: it never unfolds
 type Def is Data:
   Def{k: U32, A: Ker, v: Ker, o: Bool}
 
-def Def.bytes(d: Def, +ns: X.Names, r: X.Bytes) -> X.Bytes:
+def Quan.book(q: T.Quan) -> Bk.Quan:
+  match q:
+    case T.Q0{}:
+      Bk.Quan.Q0{}
+    case T.Q1{}:
+      Bk.Quan.Q1{}
+    case T.Q2{}:
+      Bk.Quan.Q2{}
+
+# the variable that has at binders around it, where d are around its use
+def Index.book(at: Maybe<&2, U32>, d: U32) -> Bk.Term:
+  match at:
+    case Some{at}:
+      Bk.Term.Var{U32.to_nat(U32.sub(U32.sub(d, 1), at))}
+    case None{}:
+      Bk.Term.Var{0n}
+
+def Labels.book(ks: List<&2, U32>, +ns: X.Names) -> List<&2, X.Bytes>:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{k, ks}:
+      Con{X.Names.text(ns, k), Labels.book(ks, ns)}
+
+# e: how many binders are around the one of a level; d: how many are around t
+def Ker.book(t: Ker, +ns: X.Names, +e: T.Tab<U32>, +d: U32) -> Bk.Term:
+  match t:
+    case Ker.use{_, x}:
+      Ker.book(x, ns, e, d)
+    case Ker.var{l}:
+      Index.book(T.Tab.get(U32, e, l), d)
+    case Ker.ref{k}:
+      Bk.Term.Ref{X.Names.text(ns, k)}
+    case Ker.ann{x, X}:
+      Bk.Term.Ann{Ker.book(x, ns, e, d), Ker.book(X, ns, e, d)}
+    case Ker.let{q, l, v, f}:
+      Bk.Term.Let{Quan.book(q), Ker.book(v, ns, e, d), Ker.book(f, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1))}
+    case Ker.typ{q}:
+      Bk.Term.Typ{Ker.book(q, ns, e, d)}
+    case Ker.min{a, b}:
+      Bk.Term.Min{Ker.book(a, ns, e, d), Ker.book(b, ns, e, d)}
+    case Ker.all{q, l, A, B}:
+      Bk.Term.All{Quan.book(q), Ker.book(A, ns, e, d), Ker.book(B, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1))}
+    case Ker.lam{q, l, f}:
+      Bk.Term.Lam{Quan.book(q), Ker.book(f, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1))}
+    case Ker.app{q, f, x}:
+      Bk.Term.App{Quan.book(q), Ker.book(f, ns, e, d), Ker.book(x, ns, e, d)}
+    case Ker.sig{q, l, A, B}:
+      Bk.Term.Sig{Quan.book(q), Ker.book(A, ns, e, d), Ker.book(B, ns, T.Tab.put(U32, e, l, d), U32.add(d, 1))}
+    case Ker.tup{q, a, b}:
+      Bk.Term.Tup{Quan.book(q), Ker.book(a, ns, e, d), Ker.book(b, ns, e, d)}
+    case Ker.prj{h}:
+      Bk.Term.Prj{Ker.book(h, ns, e, d)}
+    case Ker.enu{ks}:
+      Bk.Term.Enu{Labels.book(ks, ns)}
+    case Ker.lab{k}:
+      Bk.Term.Lab{X.Names.text(ns, k)}
+    case Ker.mat{k, h, m}:
+      Bk.Term.Mat{X.Names.text(ns, k), Ker.book(h, ns, e, d), Ker.book(m, ns, e, d)}
+    case Ker.efq{}:
+      Bk.Term.Efq{}
+    case Ker.eql{a, b, X}:
+      Bk.Term.Eql{Ker.book(a, ns, e, d), Ker.book(b, ns, e, d), Ker.book(X, ns, e, d)}
+    case Ker.rfl{}:
+      Bk.Term.Rfl{}
+    case Ker.rwt{a, +l, P, f}:
+      Bk.Term.Rwt{Ker.book(a, ns, e, d), Ker.book(P, ns, T.Tab.put(U32, T.Tab.put(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2)),
+        Ker.book(f, ns, e, d)}
+
+def Def.book(d: Def, +ns: X.Names) -> Bk.Def:
   match d:
     case Def{k, A, v, o}:
-      Name.bytes(X.Names.text(ns, k), Ker.bytes(A, ns, T.Tip{}, 0, Ker.bytes(v, ns, T.Tip{}, 0, Opaque.bytes(o, Tok(13, Tok(12, r))))))
+      Bk.Def{X.Names.text(ns, k), Ker.book(A, ns, T.Tip{}, 0), Ker.book(v, ns, T.Tip{}, 0), o}
 
-def Defs.bytes(ds: List<&2, Def>, +ns: X.Names, r: X.Bytes) -> X.Bytes:
+# the book of the defs ds, whose last one is first, before the defs r
+def Defs.book(ds: List<&2, Def>, +ns: X.Names, r: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Tok(11, r)
+      r
     case Con{d, ds}:
-      Defs.bytes(ds, ns, Def.bytes(d, ns, r))
-
-# the bytes of the book of the defs ds, whose last one is first
-def Book.bytes(ds: List<&2, Def>, ns: X.Names) -> X.Bytes:
-  Defs.bytes(List.reverse(&2, Def, ds), ns, Nil{})
+      Defs.book(ds, ns, Con{Def.book(d, ns), r})

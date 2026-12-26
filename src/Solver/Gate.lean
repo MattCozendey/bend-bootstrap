@@ -50,8 +50,8 @@ def answerOf (write : Term) (files : List UInt8) : Term :=
 -- the type of a front end: List<&2, Word(8n)> -> Written
 def frontEnd : Term := All Q1 listBytes (Ref "Front_2f_Gate_2f_impl_3a_Written")
 
--- Written.book{p}
-def bookOfBytes (p : List UInt8) : Term := ctor "Front_2f_Gate_2f_impl_3a_Written.book" [bytes p]
+-- Written.book{ds}
+def bookOfDefs (nm : Naming) (ds : List Def) : Term := ctor "Front_2f_Gate_2f_impl_3a_Written.book" [Rename.term impl (defsF nm ds)]
 
 -- Book.read(p)
 def readOf (p : List UInt8) : Term := App Q1 (Ref (impl "Book.read")) (bytes p)
@@ -214,8 +214,8 @@ theorem plain_named {σ : String → String} (h : Plain t) : Plain (Rename.term 
 theorem law {B : Book} {body : Term} {files m : List UInt8} (hc : Book.Sound B) (h : missing B = [])
     (hw : Has B (Lam Q1 body) frontEnd) (run : Runs B (answerOf (Lam Q1 body) files) (bytes m))
     (no : ¬ utf "Error: " <+: m) :
-    ∃ p, Runs B (App Q1 (Lam Q1 body) (bytes files)) (bookOfBytes p) ∧ Runs B (compileOf p) (bytes m) ∧
-      ∀ nm, Quans nm → ∃ ds, Runs B (readOf p) (Rename.term impl (Form.some (defsF nm ds))) ∧
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Quans nm → ∃ ds,
+      Runs B (App Q1 (Lam Q1 body) (bytes files)) (bookOfDefs nm ds) ∧ Runs B (readOf p) (Rename.term impl (Form.some (defsF nm ds))) ∧
         (ds.map (·.k)).Nodup ∧ Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) := by
   simp only [Gate.missing, List.append_eq_nil_iff] at h
   generalize hps : namesIn B ours (ourKnown B) = ps at h
@@ -255,7 +255,7 @@ theorem law {B : Book} {body : Term} {files m : List UInt8} (hc : Book.Sound B) 
   have ⟨reads, p⟩ := p.pair hc hS hP
   have ⟨good, p⟩ := p.pair hc hS hP
   have ⟨once, gives⟩ := p.pair hc hS hP
-  refine ⟨p', wrote.gives hc (plain_ctor (by simp [plain_bytes])), (gives.eq hc plain_bytes).1 (.refl value_bytes), fun nm _ => ?_⟩
+  refine ⟨p', (gives.eq hc plain_bytes).1 (.refl value_bytes), fun nm _ => ?_⟩
   -- the same in the book C, which has the names of our theory
   let C1 := Rename.book (other (second ps)) B
   let C := Rename.book (other (first ps)) C1
@@ -305,19 +305,21 @@ theorem law {B : Book} {body : Term} {files m : List UInt8} (hc : Book.Sound B) 
   have plain : Plain (Form.some d) := plain_ctor (by simpa [ed] using plain_named (plain_defs nm))
   have reads : Runs B (readOf p') (Form.some d) := by
     rw [readOf, show impl "Book.read" = "Book_2f_impl_3a_Book.read" by decide +kernel]; exact reads.gives hc plain
-  exact ⟨ds, some_d ▸ reads, distinct_names nm ho, good_book fun n d e => by have := defs_good_of nm (i := 0) hg n d e; rwa [Nat.zero_add] at this⟩
+  have wrote : Runs B (App Q1 (Lam Q1 body) (bytes files)) (bookOfDefs nm ds) := by
+    rw [bookOfDefs, ← ed]; exact wrote.gives hc (plain_ctor (by simpa [ed] using plain_named (plain_defs nm)))
+  exact ⟨ds, wrote, some_d ▸ reads, distinct_names nm ho, good_book fun n d e => by have := defs_good_of nm (i := 0) hg n d e; rwa [Nat.zero_add] at this⟩
 
 end Gate
 
 -- a module comes from a good book: write is a front end, and the program with it answers m when it is asked for the module of
--- files. If m is no error, then there are the bytes p of a book such that write gives p for these files, m is what our compiler
--- gives for p, and p reads as a book ds whose names are each there once, and which is well typed and live in the kernel's
--- theory. The names of ds are Strings, and those of p are bytes: nm says which is which, and it can be any map, one to one, that
--- keeps the quantities
+-- files. If m is no error, then write gives the defs ds of a book for these files, whose names are each there once, and which is
+-- well typed and live in the kernel's theory. And there are bytes p that read as ds, such that m is what our compiler gives for
+-- p. The names of ds are Strings, and those of the book are bytes: nm says which is which, and it can be any map, one to one,
+-- that keeps the quantities
 sound theorem a_module_comes_from_a_good_book (hc : Book.check B = .ok ()) (h : Gate.missing B = [])
     (hw : Has B (Lam Q1 body) Gate.frontEnd) (run : Runs B (Gate.answerOf (Lam Q1 body) files) (bytes m))
     (no : ¬ Sound.utf "Error: " <+: m) :
-    ∃ p, Runs B (App Q1 (Lam Q1 body) (bytes files)) (Gate.bookOfBytes p) ∧ Runs B (compileOf p) (bytes m) ∧
-      ∀ nm, Sound.Quans nm → ∃ ds, Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm ds))) ∧
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds,
+      Runs B (App Q1 (Lam Q1 body) (bytes files)) (Gate.bookOfDefs nm ds) ∧ Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm ds))) ∧
         (ds.map (·.k)).Nodup ∧ Book.WellTyped (Book.of ds) ∧ Book.Live (Book.of ds) :=
   Gate.law hc h hw run no

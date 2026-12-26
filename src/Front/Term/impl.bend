@@ -282,6 +282,15 @@ def Env.sus(+e: Term, t: Term) -> Term:
     case t:
       Sus{e, t}
 
+# the environment d with the values of e. With none, d stays the same cells: the values in it share theirs, and a walk
+# would write each of them out
+def Env.over(e: Term, d: Term) -> Term:
+  match e:
+    case Nul{}:
+      d
+    case e:
+      Env.sus(e, d)
+
 def Term.with(e: Term, t: Term) -> Term:
   match e:
     case Nul{}:
@@ -411,6 +420,49 @@ def Tab.set.go(-V: Data, n: Nat, t: Tab<V>, +k: U32, +x: Maybe<&2, V>) -> Tab<V>
 def Tab.put(-V: Data, t: Tab<V>, k: U32, x: V) -> Tab<V>:
   Tab.set.go(V, 34n, t, k, Some{x})
 
+# Terms that stay
+# ---------------
+
+# t, where each cell is as small as it can be. When the last arm of a match gives back what the match took, our compiler
+# builds a constructor with few fields again as pairs, in four times the room. Here each constructor has its own arm
+def Term.tight(t: Term) -> Term:
+  match t:
+    case Var{i}: Var{i}
+    case Ref{k}: Ref{k}
+    case Let{bs, e, f}: Let{Term.tight(bs), Term.tight(e), Term.tight(f)}
+    case Typ{g}: Typ{Term.tight(g)}
+    case Qnt{}: Qnt{}
+    case Qan{q}: Qan{q}
+    case Min{a, b}: Min{Term.tight(a), Term.tight(b)}
+    case All{q, i, A, e, B}: All{q, i, Term.tight(A), Term.tight(e), Term.tight(B)}
+    case Lam{q, i, e, f}: Lam{q, i, Term.tight(e), Term.tight(f)}
+    case Ap{f, x}: Ap{Term.tight(f), Term.tight(x)}
+    case Adt{k, xs, r}: Adt{k, Term.tight(xs), r}
+    case Ctr{k, xs}: Ctr{k, Term.tight(xs)}
+    case Num{v}: Num{v}
+    case Wrd{k, v}: Wrd{k, v}
+    case Str{cs}: Str{cs}
+    case Mat{k, h, m}: Mat{k, Term.tight(h), Term.tight(m)}
+    case Efq{}: Efq{}
+    case Eql{a, b, T}: Eql{Term.tight(a), Term.tight(b), Term.tight(T)}
+    case Rfl{}: Rfl{}
+    case Rwt{e, p, f}: Rwt{Term.tight(e), Term.tight(p), Term.tight(f)}
+    case Hol{}: Hol{}
+    case Ann{x, T}: Ann{Term.tight(x), Term.tight(T)}
+    case At{x, T}: At{Term.tight(x), Term.tight(T)}
+    case Sus{e, t}: Sus{Term.tight(e), Term.tight(t)}
+    case Adr{a}: Adr{a}
+    case Lvr{i, v}: Lvr{i, Term.tight(v)}
+    case End{}: End{}
+    case Arg{x, xs}: Arg{Term.tight(x), Term.tight(xs)}
+    case Nul{}: Nul{}
+    case Bnd{i, v, e}: Bnd{i, Term.tight(v), Term.tight(e)}
+    case Bind{q, i, v, bs}: Bind{q, i, Term.tight(v), Term.tight(bs)}
+    case t: t
+
+def Terms.tight(m: Maybe<&2, Term>) -> Maybe<&2, Term>:
+  Maybe.map(&2, Term, Term, t => Term.tight(t), m)
+
 # The book of the source
 # ----------------------
 
@@ -433,6 +485,25 @@ type Own is Data:
 # order: the declarations, the last one first; n: how many
 type Book is Data:
   Book{ts: Tab<Tld>, cs: Tab<Own>, order: List<&2, U32>, n: U32}
+
+def Con.tight(c: Con) -> Con:
+  match c:
+    case Cst{k, n, T}:
+      Cst{k, n, Term.tight(T)}
+
+def Cons.tight(cs: List<&2, Con>) -> List<&2, Con>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{c, r}:
+      Con{Con.tight(c), Cons.tight(r)}
+
+def Tld.tight(t: Tld) -> Tld:
+  match t:
+    case Dat{n, g, T, cs, b, at}:
+      Dat{n, g, Term.tight(T), Cons.tight(cs), b, at}
+    case Def{n, x, ks, T, v, u, f, b, at, m}:
+      Def{n, x, ks, Term.tight(T), Terms.tight(v), u, f, b, at, Terms.tight(m)}
 
 def Book.tld(b: Book, k: U32) -> Maybe<&2, Tld>:
   match b:

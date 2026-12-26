@@ -118,7 +118,7 @@ def Tld.placed(t: T.Tld, at: U32) -> T.Tld:
 def Book.end(b: T.Book, +k: U32, t: T.Tld) -> T.Book:
   match b:
     case T.Book{ts, cs, o, +n}:
-      T.Book{T.Tab.put(T.Tld, ts, k, Tld.placed(t, n)), cs, Con{k, o}, U32.add(n, 1)}
+      T.Book{T.Tab.put(T.Tld, ts, k, T.Tld.tight(Tld.placed(t, n))), cs, Con{k, o}, U32.add(n, 1)}
 
 def P.declare(k: U32, t: T.Tld) -> S.P(Unit):
   do S.P<Unit>:

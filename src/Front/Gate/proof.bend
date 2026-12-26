@@ -1,16 +1,21 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../../Compiler/impl.bend as C
+import ../../Compiler/Build/impl.bend as Bd
 import ../../Compiler/Facts/impl.bend as F
 import ../../Compiler/Facts/proofs/ask.bend as As
 import ../../Compiler/Facts/proofs/groups.bend as Gr
+import ../../Compiler/proofs/build.bend as Bu
 import ../../Compiler/shared/wasm/kit.bend as K
 import ../../Compiler/shared/wasm/num.bend as N
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/laws.bend as La
 import ../../Solver/Core/proofs/laws.bend as Lp
+import ../../Solver/Core/proofs/write.bend as Wp
+import ../../Solver/Core/write.bend as Wr
 import ../Text/impl.bend as X
 import ./impl.bend as G
+import ./proofs/size.bend as Sz
 import ./spec.bend as S
 
 # Gate: the proof of its law
@@ -43,43 +48,39 @@ def found.good(+ds: List<&2, Bk.Def>, h: {G.Book.is_found(ds) == True{} : Bool})
 # The result
 # ----------
 
-def Gave(p: Bs(), m: Bs(), ds: List<&2, Bk.Def>) -> Type:
-  {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} & D.Defs.Good(ds, 0n, ds) & La.Defs.Distinct(ds) & {m == C.Compiler.compile(p) : Bs()}
+# the gate gives the module of the bytes that it does not write
+def build.same(+ds: List<&2, Bk.Def>) -> {G.Module.build(ds) == C.Compiler.compile(Wr.Write.book(ds)) : Bs()}:
+  +p = Wr.Write.book(ds)
+  +n = C.Compiler.fuel()
+  %Bu.form.build(n, p) : {G.Module.build(ds) == _ : Bs()}
+  %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds}, Wp.read_write(ds)) : {G.Module.build(ds) == Bd.Bytes.build.of(Bd.Own{}, Bd.Bytes.are_few(p, 0), n, _) : Bs()}
+  %Sz.is_under_right(ds) : {G.Module.build(ds) == Bd.Bytes.build.of(Bd.Own{}, _, n, Some{ds}) : Bs()}
+  {==}
+
+def Whole(w: G.Written, m: Bs()) -> Type:
+  Sigma<Bs(), p => Sigma<List<&2, Bk.Def>, ds => {w == G.Written.book{ds} : G.Written} &
+    {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} & D.Defs.Good(ds, 0n, ds) & La.Defs.Distinct(ds) & {m == C.Compiler.compile(p) : Bs()}>>
 
 # an error is no module
 def error.no(-X: Type, -r: Bs(), -m: Bs(), e: {G.Error.of(r) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> X:
   K.ff(X, Equal.sym(Bool, True{}, False{}, (%Equal.sym(Bs(), G.Error.of(r), m, e) : {S.Bytes.begin(X.Bytes.of("Error: "), _) == False{} : Bool}; no)))
 
-def gave(+p: Bs(), +m: Bs(), +ds: List<&2, Bk.Def>, r: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, g: Gr.Good(ds), e: {m == C.Compiler.compile(p) : Bs()}) -> Gave(p, m, ds):
+def gave(+m: Bs(), +ds: List<&2, Bk.Def>, g: Gr.Good(ds), e: {G.Module.build(ds) == m : Bs()}) -> Whole(G.Written.book{ds}, m):
   (a, b) = g
-  (r, (a, (b, e)))
+  (Wr.Write.book(ds), (ds, ({==}, (Wp.read_write(ds), (a, (b, (%e : {_ == C.Compiler.compile(Wr.Write.book(ds)) : Bs()}; build.same(ds))))))))
 
-def if.good(b: Bool, +ds: List<&2, Bk.Def>, +p: Bs(), +m: Bs(), r: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, i: {G.Book.is_found(ds) == b : Bool}, e: {G.Module.if(b, True{}, ds, p) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Gave(p, m, ds):
+def if.good(b: Bool, +ds: List<&2, Bk.Def>, +m: Bs(), i: {G.Book.is_found(ds) == b : Bool}, e: {G.Module.if(b, True{}, ds) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Whole(G.Written.book{ds}, m):
   match b:
     case True{}:
-      gave(p, m, ds, r, found.good(ds, i), Equal.sym(Bs(), C.Compiler.compile(p), m, e))
+      gave(m, ds, found.good(ds, i), e)
     case False{}:
       +l = U32.max(F.Defs.log(ds), 16)
-      error.no(Gave(p, m, ds), X.Bytes.cat(G.Marks.first(ds, F.Book.marks(l, l, ds, 0, U32.from_nat(List.length(&2, Bk.Def, ds)))), X.Bytes.of(": expected a def that the solver finds")), m, e, no)
-
-def read.good(o: Maybe<List<&2, Bk.Def>>, +p: Bs(), +m: Bs(), r: {Bk.Book.read(p) == o : Maybe<List<&2, Bk.Def>>}, e: {G.Module.read(o, True{}, p) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Sigma<List<&2, Bk.Def>, ds => Gave(p, m, ds)>:
-  match o:
-    case Some{+ds}:
-      (ds, if.good(G.Book.is_found(ds), ds, p, m, r, {==}, e, no))
-    case None{}:
-      error.no(Sigma<List<&2, Bk.Def>, ds => Gave(p, m, ds)>, X.Bytes.of("the bytes of the book are no book"), m, e, no)
-
-def Whole(w: G.Written, m: Bs()) -> Type:
-  Sigma<Bs(), p => Sigma<List<&2, Bk.Def>, ds => {w == G.Written.book{p} : G.Written} & Gave(p, m, ds)>>
-
-def whole(+p: Bs(), -m: Bs(), g: Sigma<List<&2, Bk.Def>, ds => Gave(p, m, ds)>) -> Whole(G.Written.book{p}, m):
-  (ds, h) = g
-  (p, (ds, ({==}, h)))
+      error.no(Whole(G.Written.book{ds}, m), X.Bytes.cat(G.Marks.first(ds, F.Book.marks(l, l, ds, 0, U32.from_nat(List.length(&2, Bk.Def, ds)))), X.Bytes.of(": expected a def that the solver finds")), m, e, no)
 
 def of.good(w: G.Written, +m: Bs(), e: {G.Module.of(w, True{}) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Whole(w, m):
   match w:
-    case G.Written.book{+p}:
-      whole(p, m, read.good(Bk.Book.read(p), p, m, {==}, e, no))
+    case G.Written.book{+ds}:
+      if.good(G.Book.is_found(ds), ds, m, {==}, e, no)
     case G.Written.refused{+why}:
       error.no(Whole(G.Written.refused{why}, m), why, m, e, no)
 

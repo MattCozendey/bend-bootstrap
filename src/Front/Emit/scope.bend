@@ -3,7 +3,6 @@ import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
 import ../Eval/key.bend as K
-import ../../Compiler/Names/impl.bend as Nm
 import ./state.bend as S
 import ./data.bend as D
 import ./kernel.bend as Kr
@@ -591,12 +590,165 @@ def C.closed(x: T.Term, +s: Scope) -> S.C(Maybe<&2, T.Term>):
 def C.has_let(t: T.Term, d: U32) -> S.C(Bool):
   S.C.read(Bool, s => Term.mentions(H.Term.lower(~True{}, H.Fuel, S.St.heap(s), T.Nul{}, t, d), Which.some{[T.Var.none]}))
 
+# Two terms with the same normal form
+# -----------------------------------
+#
+# The two are computed side by side, and the walk stops at the first node that differs: the whole normal forms can be
+# far larger than what tells them apart.
+
+# what is left to compare, below d binders
+type Sub is Data:
+  Sub.term{a: T.Term, b: T.Term, d: U32}
+  # two weak head normal forms
+  Sub.of{a: T.Term, b: T.Term, d: U32}
+  # the heads of two calls that do not go on
+  Sub.head{a: T.Term, b: T.Term, d: U32}
+  Sub.args{xs: T.Term, ys: T.Term, d: U32}
+  # what two matches do after the constructors ks
+  Sub.rest{a: T.Term, b: T.Term, ks: List<&2, U32>, d: U32}
+
+def Subs() -> Data:
+  List<&2, Sub>
+
+def Quan.num(q: T.Quan) -> U32:
+  match q:
+    case T.Q0{}:
+      0
+    case T.Q1{}:
+      1
+    case T.Q2{}:
+      2
+
+def Nums.same(xs: List<&2, U32>, ys: List<&2, U32>) -> Bool:
+  match xs ys:
+    case Nil{} Nil{}:
+      True{}
+    case Con{x, r} Con{y, s}:
+      Bool.and(U32.is_eq(x, y), Nums.same(r, s))
+    case _ _:
+      False{}
+
+# the parts js, unless ok is false: then the terms differ
+def Subs.when(ok: Bool, js: Subs) -> Maybe<&2, Subs>:
+  match ok:
+    case True{}:
+      Some{js}
+    case False{}:
+      None{}
+
+# whether both are one cell
+def Terms.are_one(a: T.Term, b: T.Term) -> Bool:
+  match a b:
+    case T.Adr{a} T.Adr{b}:
+      U32.is_eq(a, b)
+    case _ _:
+      False{}
+
+# what makes two weak head normal forms the same, but for two matches
+def Subs.of(a: T.Term, b: T.Term, +d: U32) -> Maybe<&2, Subs>:
+  match a b:
+    case T.Typ{g} T.Typ{h}:
+      Some{[Sub.term{g, h, d}]}
+    case T.Min{a, x} T.Min{b, y}:
+      Some{[Sub.term{a, b, d}, Sub.term{x, y, d}]}
+    case T.All{q, i, A, e, B} T.All{r, j, C, f, D}:
+      Subs.when(U32.is_eq(Quan.num(q), Quan.num(r)), [Sub.term{A, C, d}, Sub.term{T.Term.at(i, T.Var{d}, e, B), T.Term.at(j, T.Var{d}, f, D), U32.add(d, 1)}])
+    case T.Lam{_, i, e, f} T.Lam{_, j, h, g}:
+      Some{[Sub.term{T.Term.at(i, T.Var{d}, e, f), T.Term.at(j, T.Var{d}, h, g), U32.add(d, 1)}]}
+    case T.Ap{f, x} T.Ap{g, y}:
+      Some{[Sub.head{f, g, d}, Sub.term{x, y, d}]}
+    case T.Adt{k, xs, r} T.Adt{j, ys, s}:
+      Subs.when(Bool.and(U32.is_eq(k, j), Nums.same(r, s)), [Sub.args{xs, ys, d}])
+    case T.Ctr{k, xs} T.Ctr{j, ys}:
+      Subs.when(U32.is_eq(k, j), [Sub.args{xs, ys, d}])
+    case T.Eql{a, x, X} T.Eql{b, y, Y}:
+      Some{[Sub.term{a, b, d}, Sub.term{x, y, d}, Sub.term{X, Y, d}]}
+    case T.Rwt{a, x, X} T.Rwt{b, y, Y}:
+      Some{[Sub.term{a, b, d}, Sub.term{x, y, d}, Sub.term{X, Y, d}]}
+    case T.Var{i} T.Var{j}:
+      Subs.when(U32.is_eq(i, j), Nil{})
+    case T.Ref{k} T.Ref{j}:
+      Subs.when(U32.is_eq(k, j), Nil{})
+    case T.Qan{q} T.Qan{r}:
+      Subs.when(U32.is_eq(Quan.num(q), Quan.num(r)), Nil{})
+    case T.Num{v} T.Num{w}:
+      Subs.when(U32.is_eq(v, w), Nil{})
+    case T.Wrd{k, v} T.Wrd{j, w}:
+      Subs.when(Bool.and(U32.is_eq(k, j), U32.is_eq(v, w)), Nil{})
+    case T.Str{x} T.Str{y}:
+      Subs.when(Nums.same(x, y), Nil{})
+    case T.Qnt{} T.Qnt{}:
+      Some{Nil{}}
+    case T.Efq{} T.Efq{}:
+      Some{Nil{}}
+    case T.Rfl{} T.Rfl{}:
+      Some{Nil{}}
+    case _ _:
+      None{}
+
+def Subs.args(xs: T.Term, ys: T.Term, +d: U32) -> Maybe<&2, Subs>:
+  match xs ys:
+    case T.Arg{x, r} T.Arg{y, s}:
+      Some{[Sub.term{x, y, d}, Sub.args{r, s, d}]}
+    case T.Arg{_, _} _:
+      None{}
+    case _ T.Arg{_, _}:
+      None{}
+    case _ _:
+      Some{Nil{}}
+
+def C.sub(j: Sub) -> S.C(Maybe<&2, Subs>):
+  S.C.pure(Maybe<&2, Subs>, Some{[j]})
+
+# the parts of j, or none when its two terms differ
+def Sub.step(j: Sub) -> S.C(Maybe<&2, Subs>):
+  match j:
+    case Sub.term{+a, +b, +d}:
+      S.C.if(Maybe<&2, Subs>, Terms.are_one(a, b), u => S.C.pure(Maybe<&2, Subs>, Some{Nil{}}), u => do S.C<Maybe<&2, Subs>>:
+        x : T.Term <- S.C.wnf(a)
+        y : T.Term <- S.C.wnf(b)
+        C.sub(Sub.of{x, y, d}))
+    case Sub.of{T.Mat{k, h, m}, T.Mat{j, g, l}, d}:
+      C.sub(Sub.rest{T.Mat{k, h, m}, T.Mat{j, g, l}, Nil{}, d})
+    case Sub.of{a, b, d}:
+      S.C.pure(Maybe<&2, Subs>, Subs.of(a, b, d))
+    case Sub.head{T.Ref{k}, T.Ref{j}, _}:
+      S.C.pure(Maybe<&2, Subs>, Subs.when(U32.is_eq(k, j), Nil{}))
+    case Sub.head{T.Ref{k}, b, d}:
+      S.C.bind(T.Term, Maybe<&2, Subs>, S.C.wnf(b), y => C.sub(Sub.of{T.Ref{k}, y, d}))
+    case Sub.head{a, T.Ref{j}, d}:
+      S.C.bind(T.Term, Maybe<&2, Subs>, S.C.wnf(a), x => C.sub(Sub.of{x, T.Ref{j}, d}))
+    case Sub.head{a, b, d}:
+      C.sub(Sub.term{a, b, d})
+    case Sub.args{xs, ys, d}:
+      S.C.pure(Maybe<&2, Subs>, Subs.args(xs, ys, d))
+    case Sub.rest{T.Mat{+k, h, +m}, T.Mat{j, g, +l}, ks, +d}:
+      +js = {Con{k, ks} : List<&2, U32>}
+      do S.C<Maybe<&2, Subs>>:
+        # an arm after the last constructor never runs
+        dead : Bool <- Ctrs.all(js)
+        r : Subs <- S.C.if(Subs, dead, u => S.C.pure(Subs, Nil{}), u => do S.C<Subs>:
+          x : T.Term <- S.C.wnf(m)
+          y : T.Term <- S.C.wnf(l)
+          return [Sub.rest{x, y, js, d}])
+        return Subs.when(U32.is_eq(k, j), Con{Sub.term{h, g, d}, r})
+    case Sub.rest{a, b, _, d}:
+      S.C.pure(Maybe<&2, Subs>, Subs.of(a, b, d))
+
+def Subs.go(n: Nat, m: Maybe<&2, Subs>) -> S.C(Bool):
+  match n m:
+    case 0n _:
+      S.C.out(Bool, "a term with no normal form")
+    case 1n+_ None{}:
+      S.C.pure(Bool, False{})
+    case 1n+_ Some{Nil{}}:
+      S.C.pure(Bool, True{})
+    case 1n+p Some{Con{j, r}}:
+      S.C.bind(Maybe<&2, Subs>, Bool, Sub.step(j), m => Subs.go(p, Maybe.map(&2, Subs, Subs, js => List.append(&2, Sub, js, r), m)))
+
 # whether a and b, below d binders, have the same normal form
-def C.same(a: T.Term, b: T.Term, +d: U32) -> S.C(Bool):
-  S.C.catch(Bool, do S.C<Bool>:
-    x : T.Term <- Snf.go(H.Fuel, Nj.term{a}, d)
-    y : T.Term <- Snf.go(H.Fuel, Nj.term{b}, d)
-    return Nm.Name.same(K.Term.key(x, Nil{}), K.Term.key(y, Nil{})), x => S.C.pure(Bool, False{}))
+def C.same(a: T.Term, b: T.Term, d: U32) -> S.C(Bool):
+  S.C.catch(Bool, Subs.go(H.Fuel, Some{[Sub.term{a, b, d}]}), x => S.C.pure(Bool, False{}))
 
 # Kinds
 # -----

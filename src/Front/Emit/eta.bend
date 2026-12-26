@@ -195,13 +195,6 @@ def Bool.or_else(a: Bool, b: Unit -> Bool) -> Bool:
     case False{}:
       b(Unit{})
 
-def Bool.and_then(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      b(Unit{})
-    case False{}:
-      False{}
-
 type Ej is Data:
   Ej.pair{a: T.Term, b: T.Term}
   Ej.nums{m: Maybe<&2, U32>, n: Maybe<&2, U32>, a: T.Term, b: T.Term}
@@ -220,10 +213,10 @@ def Embeds.go(n: Nat, j: Ej) -> Bool:
     case 1n+_ Ej.nums{Some{m}, Some{n}, _, _}:
       U32.is_le(m, n)
     case 1n++p Ej.nums{_, _, +a, +b}:
-      Bool.or_else(Bool.and_then(Nm.Name.same(Term.tag(a), Term.tag(b)), u => Embeds.go(p, Ej.each{Term.kids(a), Term.kids(b)})),
+      Bool.or_else(X.Bool.and_then(Nm.Name.same(Term.tag(a), Term.tag(b)), u => Embeds.go(p, Ej.each{Term.kids(a), Term.kids(b)})),
         u => Embeds.go(p, Ej.some{a, Term.kids(b)}))
     case 1n++p Ej.each{T.Arg{x, r}, T.Arg{y, s}}:
-      Bool.and_then(Embeds.go(p, Ej.pair{x, y}), u => Embeds.go(p, Ej.each{r, s}))
+      X.Bool.and_then(Embeds.go(p, Ej.pair{x, y}), u => Embeds.go(p, Ej.each{r, s}))
     case 1n+_ Ej.each{T.End{}, T.End{}}:
       True{}
     case 1n+_ Ej.each{_, _}:
@@ -290,7 +283,7 @@ def Ups.grew(us: List<&2, Up>, +c: Up) -> Bool:
     case Nil{} _:
       False{}
     case Con{Up{r, x, z}, us} Up{+s, +y, +w}:
-      Bool.or_else(Bool.and_then(Bool.and(U32.is_eq(r, s), U32.is_le(z, w)), u => Embeds.go(H.Fuel, Ej.pair{x, y})),
+      Bool.or_else(X.Bool.and_then(Bool.and(U32.is_eq(r, s), U32.is_le(z, w)), u => Embeds.go(H.Fuel, Ej.pair{x, y})),
         u => Ups.grew(us, Up{s, y, w}))
 
 def Fin.get(m: S.Em, k: U32) -> Maybe<&2, Bool>:
@@ -355,15 +348,14 @@ def Fin.go(n: Nat, j: Fj, +d: U32) -> S.C(Bool):
         +B : T.Term = T.Term.apps(ys, h)
         w : T.Term <- S.C.lower(B, d)
         +x : T.Term = Term.free(w, d, False{})
-        # a first byte that no name of a source has
-        +k : U32 <- S.C.name(K.tag(3, K.Term.key(x, Nil{})))
+        +k : U32 <- S.C.key(K.tag(3, K.Term.key(x, Nil{})))
         old : Maybe<&2, Bool> <- Fin.known(k)
         g : T.Term <- S.C.strip(h)
         Fin.or(old, Fin.go(p, Fj.new{B, us, k, x, g}, d))
     case 1n++p Fj.new{+A, +us, +k, +x, +h}:
       +c = {Up{Head.name(h), x, Term.size(x)} : Up}
       +call = Bool.not(Term.is_all(h))
-      S.C.if(Bool, Bool.and_then(call, u => Ups.grew(us, c)), u => Fin.say(k, False{}), u =>
+      S.C.if(Bool, X.Bool.and_then(call, u => Ups.grew(us, c)), u => Fin.say(k, False{}), u =>
         S.C.bind(Maybe<&2, S.Fun>, Bool, S.C.fun(A), f => Fin.go(p, Fj.parts{f, Ups.push(call, c, us), k}, d)))
     case 1n++p Fj.parts{Some{+f}, +us, +k}:
       do S.C<Bool>:
