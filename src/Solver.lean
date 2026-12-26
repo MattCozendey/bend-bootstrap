@@ -27,6 +27,7 @@ import Solver.Sound.Tree
 import Solver.Sound.Types
 import Solver.Sound.Typing
 import Solver.Sound.Val
+import Solver.Talks
 import Solver.Verdict
 import Solver.Whole
 import Solver.Whole.Cmds

@@ -11,7 +11,7 @@ import { closeSync, openSync, readFileSync, writeFileSync, writeSync } from "nod
 
 // types
 
-// book: the text. bytes, names: the files to write, a name a line. written: two numbers, how many units of
+// book: the text. bytes, names: the files to write, a name a line in the order of getOrder. written: two numbers, how many units of
 // UNIT bytes the file has, and one of STATES
 export type Writing = { readonly book: string; readonly bytes: string; readonly names: string; readonly written: SharedArrayBuffer };
 
@@ -50,10 +50,35 @@ const IS_NAME = Uint8Array.from({ length: 256 }, (_, code) => (/[\w.]/.test(Stri
 
 // functions
 
-// the name at the start of each part of the text after a blank line: those of all defs, but for a def that is
-// written in another way
-export const getHeads = (book: string): readonly string[] =>
-  Array.from(readFileSync(book, "latin1").matchAll(/(?:^|\n\n)(?:opaque )?([\w.]+)/g), ([, name = ""]) => name);
+// the names of the defs of the text, each one after those that it names, but for a circle. names: the same in the order of the
+// text, which is the answer when a def does not begin after a blank line
+const getOrder = (text: string, names: readonly string[]): readonly string[] => {
+  const heads = Array.from(text.matchAll(/(?:^|\n\n)(?:opaque )?([\w.]+) ?:/g));
+  if (heads.length !== names.length) return names;
+  const places = new Map(heads.map(([, name = ""], i) => [name, i]));
+  const refs = heads.map(({ index }, i) => {
+    const words = text.slice(index, heads[i + 1]?.index).matchAll(/(?<![\w.])\w[\w.]*/g);
+    return [...new Set(Array.from(words, ([word]) => places.get(word)))].filter((place) => place !== undefined);
+  });
+  const seen = new Uint8Array(heads.length);
+  const order: string[] = [];
+  for (let i = heads.length - 1; i >= 0; i--) {
+    // the defs that wait for one that they name, and how many of their names are done
+    const stack: { readonly place: number; next: number }[] = seen[i] === 1 ? [] : [{ place: i, next: 0 }];
+    seen[i] = 1;
+    for (let top = stack.at(-1); top !== undefined; top = stack.at(-1)) {
+      const place = refs[top.place]?.[top.next++];
+      if (place === undefined) {
+        order.push(names[top.place] ?? "");
+        stack.pop();
+      } else if (seen[place] !== 1) {
+        seen[place] = 1;
+        stack.push({ place, next: 0 });
+      }
+    }
+  }
+  return order;
+};
 
 const fail = ({ text, at }: Place, expected: string): never => {
   throw Error(`expected ${expected} at '${text.toString("utf8", at, at + 60)}'`);
@@ -426,7 +451,7 @@ const writeFiles = ({ book, bytes, names }: Writing, tell: (size: number) => voi
   }
   flush(new Uint8Array());
   closeSync(file);
-  writeFileSync(names, found.reverse().map((name) => `${name}\n`).join(""));
+  writeFileSync(names, getOrder(text.toString("latin1"), found.reverse()).map((name) => `${name}\n`).join(""));
 };
 
 // each def of the text, with its bytes, in the order of the text
