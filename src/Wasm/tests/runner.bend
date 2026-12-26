@@ -1,15 +1,18 @@
-# runner: the model of WASM (src/Wasm/impl.bend) as a session (README 1.3) that runs the actions of
-# one binary script at the harness's word (src/Wasm/scripts/WasmTests.lean, Compiled). The input and
-# each response is an action, and each request is what the model gives for it. The instances have
-# numbers, the oldest 0.
+# runner: the model of WASM (src/Wasm/impl.bend) as a session (README 1.3), for
+# src/Wasm/scripts/WasmTests.lean (Model.ofRunner), whose engine and fuel it has (Model.ofBook). The
+# input and each response is an action, and each request is what the model gives for it: a byte for
+# how it ends, and its values. The instances have numbers, the oldest 0.
 #
-#   I bits module            Wasm.instantiate; an instance gets the next number
-#   V instance deep name args   Wasm.invoke; the instance is then the one after it
-#   G instance name          Wasm.get
+#   1 bits module                  Wasm.instantiate; an instance gets the next number, which the
+#                                  reply has after its byte
+#   2 instance depth name args     Wasm.invoke; the instance is then the one after it
+#   3 instance name                Wasm.get
 #
-# bits is 1 when the engine's first 100000 bits are True, and deep 1 when it holds 64 frames at each
-# of its next 65 calls. A number has 4 bytes, the lowest first, and so has a name's length, before
-# its bytes. A value is a byte for its kind, then its bytes, the lowest first (Value.put).
+# bits is 1 when the engine's first 100000 bits are True. depth is 0, or how many frames the engine
+# holds at each of its next depth + 1 calls; past a call that it refuses, it grants each. An
+# instance's number has 4 bytes, the lowest first; so has the length of an invoked name, before its
+# bytes. A value is a byte for its kind, then its bytes, the lowest first (Value.put), and an
+# argument has zeros after them, up to 17 bytes. The action 0 is the host's (runner.ts).
 
 import Base
 import ../../Shared/shared.bend as Sd
@@ -25,11 +28,9 @@ type Live is Type:
 type Did is Data:
   Did{reply: List<&2, Word(8n)>, insts: List<&2, W.Wasm.Instance>}
 
-def Byte.of(n: U32) -> Word(8n):
-  Sd.Byte.from_u32(n)
-
+# the byte n alone
 def Said.of(n: U32) -> List<&2, Word(8n)>:
-  Con{Byte.of(n), Nil{}}
+  Con{Sd.Byte.from_u32(n), Nil{}}
 
 # Numbers and values
 # ------------------
@@ -64,44 +65,27 @@ def Number.put(n: U32, more: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
     case U32{w}:
       Bits.put(4n, w, more)
 
-# a heap type as the byte after the kind of a null
-def Heaptype.put(ht: Sx.Wasm.Heaptype, more: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match ht:
-    case Sx.Wasm.Heaptype.func{}:
-      Con{Byte.of(0), more}
-    case Sx.Wasm.Heaptype.nofunc{}:
-      Con{Byte.of(1), more}
-    case Sx.Wasm.Heaptype.extern{}:
-      Con{Byte.of(2), more}
-    case Sx.Wasm.Heaptype.noextern{}:
-      Con{Byte.of(3), more}
-    case Sx.Wasm.Heaptype.exn{}:
-      Con{Byte.of(4), more}
-    case Sx.Wasm.Heaptype.noexn{}:
-      Con{Byte.of(5), more}
-    case Sx.Wasm.Heaptype.idx{x}:
-      Con{Byte.of(6), Number.put(x, more)}
-
+# a null's heap type stays here: the harness does not read it
 def Value.put(v: Sx.Wasm.Value, more: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match v:
     case Sx.Wasm.Value.i32{n}:
-      Con{Byte.of(0), Number.put(n, more)}
+      Con{Sd.Byte.from_u32(0), Number.put(n, more)}
     case Sx.Wasm.Value.i64{n}:
-      Con{Byte.of(1), Bits.put(8n, n, more)}
+      Con{Sd.Byte.from_u32(1), Bits.put(8n, n, more)}
     case Sx.Wasm.Value.f32{n}:
-      Con{Byte.of(2), Bits.put(4n, n, more)}
+      Con{Sd.Byte.from_u32(2), Bits.put(4n, n, more)}
     case Sx.Wasm.Value.f64{n}:
-      Con{Byte.of(3), Bits.put(8n, n, more)}
+      Con{Sd.Byte.from_u32(3), Bits.put(8n, n, more)}
     case Sx.Wasm.Value.v128{n}:
-      Con{Byte.of(4), Bits.put(16n, n, more)}
-    case Sx.Wasm.Value.func{a}:
-      Con{Byte.of(5), Number.put(a, more)}
-    case Sx.Wasm.Value.exn{a}:
-      Con{Byte.of(6), Number.put(a, more)}
+      Con{Sd.Byte.from_u32(4), Bits.put(16n, n, more)}
     case Sx.Wasm.Value.extern{a}:
-      Con{Byte.of(7), Number.put(a, more)}
-    case Sx.Wasm.Value.null{ht}:
-      Con{Byte.of(8), Heaptype.put(ht, more)}
+      Con{Sd.Byte.from_u32(5), Number.put(a, more)}
+    case Sx.Wasm.Value.null{_}:
+      Con{Sd.Byte.from_u32(6), more}
+    case Sx.Wasm.Value.func{_}:
+      Con{Sd.Byte.from_u32(7), more}
+    case Sx.Wasm.Value.exn{_}:
+      Con{Sd.Byte.from_u32(8), more}
 
 def Values.put(vs: List<&2, Sx.Wasm.Value>) -> List<&2, Word(8n)>:
   match vs:
@@ -134,7 +118,7 @@ def Null.read(bs: List<&2, Word(8n)>) -> Sx.Wasm.Value:
     case Nil{}:
       Sx.Wasm.Value.null{Sx.Wasm.Heaptype.func{}}
 
-# the value of the kind k whose bytes are bs
+# the argument of the kind k whose bytes are bs: a script has none that is a function or an exception
 def Value.read(k: Nat, bs: List<&2, Word(8n)>) -> Sx.Wasm.Value:
   match k:
     case 0n:
@@ -148,15 +132,10 @@ def Value.read(k: Nat, bs: List<&2, Word(8n)>) -> Sx.Wasm.Value:
     case 4n:
       Sx.Wasm.Value.v128{Bits.read(16n, bs)}
     case 5n:
-      Sx.Wasm.Value.func{Number.read(bs)}
-    case 6n:
-      Sx.Wasm.Value.exn{Number.read(bs)}
-    case 7n:
       Sx.Wasm.Value.extern{Number.read(bs)}
     case _:
       Null.read(bs)
 
-# each argument takes 17 bytes: its kind, and its bytes with zeros after them
 def Values.read(n: Nat, bs: List<&2, Word(8n)>) -> List<&2, Sx.Wasm.Value>:
   match n:
     case 0n:
@@ -171,6 +150,7 @@ def Values.read(n: Nat, bs: List<&2, Word(8n)>) -> List<&2, Sx.Wasm.Value>:
 # Actions
 # -------
 
+# whether the byte is not 0
 def Flag.read(b: Word(8n)) -> Bool:
   Bool.not(Sd.Word.is_zero(8n, b))
 
@@ -181,12 +161,12 @@ def Engine.bits(some: Bool) -> List<&2, Bool>:
     case False{}:
       Nil{}
 
-def Engine.calls(deep: Bool, cs: List<&2, Nat>) -> List<&2, Nat>:
-  match deep:
-    case True{}:
-      List.replicate(Nat, 65n, 64n)
-    case False{}:
+def Engine.calls(+depth: Nat, cs: List<&2, Nat>) -> List<&2, Nat>:
+  match depth:
+    case 0n:
       cs
+    case 1n+p:
+      List.replicate(Nat, 2n+p, 1n+p)
 
 def fuel() -> Nat:
   U32.to_nat(16000000)
@@ -194,7 +174,7 @@ def fuel() -> Nat:
 def Made.did(m: W.Wasm.Made, +insts: List<&2, W.Wasm.Instance>) -> Did:
   match m:
     case W.Wasm.Made.instance{i, _}:
-      Did{Con{Byte.of(0), Number.put(U32.from_nat(List.length(&2, W.Wasm.Instance, insts)), Nil{})}, List.append(&2, W.Wasm.Instance, insts, [i])}
+      Did{Con{Sd.Byte.from_u32(0), Number.put(U32.from_nat(List.length(&2, W.Wasm.Instance, insts)), Nil{})}, List.append(&2, W.Wasm.Instance, insts, [i])}
     case W.Wasm.Made.unsupported{}:
       Did{Said.of(1), insts}
     case W.Wasm.Made.refused{}:
@@ -210,30 +190,27 @@ def Made.did(m: W.Wasm.Made, +insts: List<&2, W.Wasm.Instance>) -> Did:
     case W.Wasm.Made.not_done{}:
       Did{Said.of(7), insts}
 
-# the instance with the answers cs to the calls after it
-def Instance.answer(i: W.Wasm.Instance, deep: Bool) -> W.Wasm.Instance:
+def Instance.at_depth(i: W.Wasm.Instance, depth: Nat) -> W.Wasm.Instance:
   match i:
     case W.Wasm.Instance{fx, s, cs}:
-      W.Wasm.Instance{fx, s, Engine.calls(deep, cs)}
+      W.Wasm.Instance{fx, s, Engine.calls(depth, cs)}
 
+# the instance on an engine that grants each call
 def Instance.granted(i: W.Wasm.Instance) -> W.Wasm.Instance:
   match i:
     case W.Wasm.Instance{fx, s, _}:
       W.Wasm.Instance{fx, s, Nil{}}
 
-def Instances.with(insts: List<&2, W.Wasm.Instance>, n: Nat, i: W.Wasm.Instance) -> List<&2, W.Wasm.Instance>:
-  List.set(&2, W.Wasm.Instance, insts, n, i)
-
 def Invoked.did(r: W.Wasm.Invoked, insts: List<&2, W.Wasm.Instance>, n: Nat) -> Did:
   match r:
     case W.Wasm.Invoked.values{vs, i, _}:
-      Did{Con{Byte.of(0), Values.put(vs)}, Instances.with(insts, n, i)}
+      Did{Con{Sd.Byte.from_u32(0), Values.put(vs)}, List.set(&2, W.Wasm.Instance, insts, n, i)}
     case W.Wasm.Invoked.trap{i}:
-      Did{Said.of(1), Instances.with(insts, n, i)}
+      Did{Said.of(1), List.set(&2, W.Wasm.Instance, insts, n, i)}
     case W.Wasm.Invoked.exception{i}:
-      Did{Said.of(2), Instances.with(insts, n, i)}
+      Did{Said.of(2), List.set(&2, W.Wasm.Instance, insts, n, i)}
     case W.Wasm.Invoked.out_of_stack{i}:
-      Did{Said.of(3), Instances.with(insts, n, Instance.granted(i))}
+      Did{Said.of(3), List.set(&2, W.Wasm.Instance, insts, n, Instance.granted(i))}
     case W.Wasm.Invoked.not_done{}:
       Did{Said.of(4), insts}
     case W.Wasm.Invoked.unsupported{}:
@@ -242,7 +219,7 @@ def Invoked.did(r: W.Wasm.Invoked, insts: List<&2, W.Wasm.Instance>, n: Nat) -> 
 def Got.said(v: Maybe<&2, Sx.Wasm.Value>) -> List<&2, Word(8n)>:
   match v:
     case Some{x}:
-      Con{Byte.of(0), Value.put(x, Nil{})}
+      Con{Sd.Byte.from_u32(0), Value.put(x, Nil{})}
     case None{}:
       Said.of(1)
 
@@ -250,12 +227,12 @@ def Got.said(v: Maybe<&2, Sx.Wasm.Value>) -> List<&2, Word(8n)>:
 def Wrong.did(insts: List<&2, W.Wasm.Instance>) -> Did:
   Did{Said.of(255), insts}
 
-def Invoke.on(i: Maybe<&2, W.Wasm.Instance>, deep: Bool, insts: List<&2, W.Wasm.Instance>, n: Nat, +size: Nat, +bs: List<&2, Word(8n)>) -> Did:
+def Invoke.on(i: Maybe<&2, W.Wasm.Instance>, depth: Nat, insts: List<&2, W.Wasm.Instance>, n: Nat, +size: Nat, +bs: List<&2, Word(8n)>) -> Did:
   match i:
     case None{}:
       Wrong.did(insts)
     case Some{x}:
-      Invoked.did(W.Wasm.invoke(fuel, Instance.answer(x, deep), List.take(&2, Word(8n), bs, size),
+      Invoked.did(W.Wasm.invoke(fuel, Instance.at_depth(x, depth), List.take(&2, Word(8n), bs, size),
         Values.read(List.length(&2, Word(8n), bs), List.drop(&2, Word(8n), bs, size))), insts, n)
 
 def Get.on(i: Maybe<&2, W.Wasm.Instance>, insts: List<&2, W.Wasm.Instance>, name: List<&2, Word(8n)>) -> Did:
@@ -269,8 +246,8 @@ def Act.invoke(+insts: List<&2, W.Wasm.Instance>, +n: Nat, bs: List<&2, Word(8n)
   match bs:
     case Nil{}:
       Wrong.did(insts)
-    case Con{deep, +rest}:
-      Invoke.on(List.get(&2, W.Wasm.Instance, insts, n), Flag.read(deep), insts, n, U32.to_nat(Number.read(rest)), List.drop(&2, Word(8n), rest, 4n))
+    case Con{depth, +rest}:
+      Invoke.on(List.get(&2, W.Wasm.Instance, insts, n), U32.to_nat(Sd.Byte.to_u32(depth)), insts, n, U32.to_nat(Number.read(rest)), List.drop(&2, Word(8n), rest, 4n))
 
 # 2^16 pages, the spec's own limit for memories of 32-bit addresses
 def Engine.pages(n: U32) -> Word(64n):
@@ -286,27 +263,23 @@ def Act.instantiate(insts: List<&2, W.Wasm.Instance>, bs: List<&2, Word(8n)>) ->
       Made.did(W.Wasm.instantiate(fuel, w,
         W.Wasm.Engine{Engine.pages(65536), Nil{}, True{}, Nil{}, Engine.bits(Flag.read(some))}), insts)
 
-# the action on the instance that the first 4 bytes number
-def Act.on(get: Bool, +insts: List<&2, W.Wasm.Instance>, +bs: List<&2, Word(8n)>) -> Did:
-  match get:
-    case True{}:
-      Get.on(List.get(&2, W.Wasm.Instance, insts, U32.to_nat(Number.read(bs))), insts, List.drop(&2, Word(8n), bs, 4n))
-    case False{}:
-      Act.invoke(insts, U32.to_nat(Number.read(bs)), List.drop(&2, Word(8n), bs, 4n))
-
-def Act.of(is_make: Bool, is_get: Bool, insts: List<&2, W.Wasm.Instance>, bs: List<&2, Word(8n)>) -> Did:
-  match is_make:
-    case True{}:
+def Act.on(op: Nat, +insts: List<&2, W.Wasm.Instance>, +bs: List<&2, Word(8n)>) -> Did:
+  match op:
+    case 1n:
       Act.instantiate(insts, bs)
-    case False{}:
-      Act.on(is_get, insts, bs)
+    case 2n:
+      Act.invoke(insts, U32.to_nat(Number.read(bs)), List.drop(&2, Word(8n), bs, 4n))
+    case 3n:
+      Get.on(List.get(&2, W.Wasm.Instance, insts, U32.to_nat(Number.read(bs))), insts, List.drop(&2, Word(8n), bs, 4n))
+    case _:
+      Wrong.did(insts)
 
 def Act.run(insts: List<&2, W.Wasm.Instance>, bs: List<&2, Word(8n)>) -> Did:
   match bs:
     case Nil{}:
       Wrong.did(insts)
-    case Con{+op, rest}:
-      Act.of(Sd.Byte.is_eq(op, Byte.of(73)), Sd.Byte.is_eq(op, Byte.of(71)), insts, rest)
+    case Con{op, rest}:
+      Act.on(U32.to_nat(Sd.Byte.to_u32(op)), insts, rest)
 
 # The session
 # -----------
