@@ -1937,10 +1937,15 @@ def Tried.few(few: Bool, ks: List<&2, List<&2, Word(8n)>>, j: Job, t: Tried) -> 
       +t = t
       Tried.heard(Job.heard(j, Tried.x(t)), j, t)
 
+# How many defs a run asks for at most, when they get small books. Each small book costs its own core, so for more defs than
+# this one run of the whole part is faster
+def SMALL() -> Nat:
+  256n
+
 # ks: the defs that the run asks for. Small books are for a part of which more than the half is known
 def Names.few(+ks: List<&2, List<&2, Word(8n)>>, step: Nat, all: List<&2, List<&2, Word(8n)>>) -> Bool:
   +n = List.length(&2, List<&2, Word(8n)>, ks)
-  Bool.and(Nat.is_eq(step, 0n), Bool.and(Nat.is_lt(0n, n), Nat.is_le(Nat.add(n, n), List.length(&2, List<&2, Word(8n)>, all))))
+  Bool.and(Nat.is_eq(step, 0n), Bool.and(Nat.is_lt(0n, n), Bool.and(Nat.is_le(n, SMALL()), Nat.is_le(Nat.add(n, n), List.length(&2, List<&2, Word(8n)>, all)))))
 
 def Job.run(j: Job, t: Tried) -> Tried:
   match j:
