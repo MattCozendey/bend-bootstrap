@@ -11,7 +11,8 @@
 //   record.json   the hash of each of these, who accepted the book, and which book of the kernel is the first
 //
 // That the book holds the laws of its solver and of its compiler is tested when it joins, and again before it judges
-// when the Lean library is another one by then, since a yes rests on the theorems of today. A book takes about 160 MB,
+// when the Lean library is another one by then, since a yes rests on the theorems of today. The record then names that
+// library, so each library tests a book once. A book takes about 160 MB,
 // so only the KEPT last ones stay.
 //
 // What is trusted here:
@@ -36,8 +37,8 @@ import { getBend, getFileHash, getLake, HOST, REPO, type run } from "../../Share
 // types
 
 // the record. at: when the book joined. first: the hash of the kernel's book at the start of the chain. judge: that of
-// the book whose solver judged this one, when it was not the kernel. library: the hash of the Lean library that found
-// its laws in it
+// the book whose solver judged this one, when it was not the kernel. library: the hash of the last Lean library that
+// found its laws in it
 type Joined = {
   readonly at: string;
   readonly hashes: Readonly<Record<string, string>>;
@@ -64,6 +65,13 @@ const ENGINES = [process.execPath, "node"];
 
 const getRecord = (folder: string): Joined => JSON.parse(readFileSync(join(folder, RECORD), "utf8")) as Joined;
 
+// it comes to its place when it is whole, since another run may read it
+const writeRecord = (folder: string, record: Joined): void => {
+  const file = join(folder, `${NEW}${randomUUID()}`);
+  writeFileSync(file, JSON.stringify(record, undefined, 2));
+  renameSync(file, join(folder, RECORD));
+};
+
 // a hash of the Lean library, the kernel and the version of Lean included
 const getLibrary = (): string =>
   ["src/**/*.lean", "bend/bend2/bendtt.lean", "lean-toolchain", "lakefile.lean", "lake-manifest.json"]
@@ -86,15 +94,13 @@ export const getChanged = (folder: string): string[] => {
   return FILES.filter((file) => !existsSync(join(folder, file)) || getFileHash(join(folder, file)) !== hashes[file]);
 };
 
-// Lean's test that the book in the folder holds the laws; it writes the pruned books there
-const getLawTest = (folder: string): Parameters<typeof run>[0] =>
+// Lean's test that the book in the folder holds the laws; with a folder in work, it writes the pruned books there
+const getLawTest = (folder: string, work = ""): Parameters<typeof run>[0] =>
   getLake(["lean", "src/Solver/scripts/Accept.lean"], {
     BOOK: join(folder, "main.bendtt"),
     SERVE: join(folder, "serve.bendtt"),
-    WORK: folder,
+    WORK: work,
   });
-
-const removeBooks = (folder: string): void => ["main.book", "serve.book"].forEach((file) => rmSync(join(folder, file), { force: true }));
 
 // the accepted book that judges: of the folder that ACCEPTED names, or else the last one that joined. Without one,
 // or when it can not judge, the script stops
@@ -107,12 +113,14 @@ export const getJudge = (): Accepted => {
   if (folder === undefined || !existsSync(join(folder, RECORD))) return stop("no accepted book yet: run the kernel once (FRESH=1 bun src/verdict.ts WORK)");
   const changed = getChanged(folder);
   if (changed.length > 0) return stop(`the accepted book ${folder} changed since it joined: ${changed.join(", ")}. Take the folder away, and start from a kernel run`);
-  const { hashes, first, library } = getRecord(folder);
-  if (library !== getLibrary()) {
+  const record = getRecord(folder);
+  const { hashes, first } = record;
+  const library = getLibrary();
+  if (record.library !== library) {
     const { cmd, ...options } = getLawTest(folder);
     const { success } = Bun.spawnSync(cmd, { ...options, stdout: "inherit", stderr: "inherit" });
-    removeBooks(folder);
     if (!success) return stop(`the accepted book ${folder} lacks what the theorems of today ask of it: start from a kernel run`);
+    writeRecord(folder, { ...record, library });
   }
   return { folder, book: hashes["main.bendtt"] ?? "", first };
 };
@@ -148,12 +156,11 @@ export const tryAcceptBook = (book: string, hash: string, compiler: string, judg
     if (judge !== undefined && existsSync(join(target, RECORD))) return undefined;
     make(getBend(join(REPO, "src/Solver/Core/serve.bend"), at("serve.bendtt")));
     const library = getLibrary();
-    make(getLawTest(folder));
+    make(getLawTest(folder, folder));
     compile(compiler, at("main.book"), at("first.wasm"));
     compile(at("first.wasm"), at("main.book"), at("main.wasm"));
     compile(at("main.wasm"), at("serve.book"), at("serve.wasm"));
-    removeBooks(folder);
-    rmSync(at("first.wasm"));
+    ["main.book", "serve.book", "first.wasm"].forEach((file) => rmSync(at(file)));
     const joined: Joined = {
       at: new Date().toISOString(),
       hashes: Object.fromEntries(FILES.map((file) => [file, getFileHash(at(file))])),
@@ -161,7 +168,7 @@ export const tryAcceptBook = (book: string, hash: string, compiler: string, judg
       first: judge?.first ?? hash,
       ...(judge && { judge: judge.book }),
     };
-    writeFileSync(at(RECORD), JSON.stringify(joined, undefined, 2));
+    writeRecord(folder, joined);
     rmSync(target, { recursive: true, force: true });
     renameSync(folder, target);
     getFolders()

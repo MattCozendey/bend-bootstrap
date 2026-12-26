@@ -1,5 +1,5 @@
 // The host of the solver's program src/Solver/Core/serve.bend: asks it for each def of a book, and writes down
-// what each session was sent and what it replied. Judge.lean starts it, and says yes or no from that log.
+// what each session was sent and what it replied. judge.ts starts it, and Judge.lean says yes or no from that log.
 //
 //   [THREADS=n] [STRICT=1] bun src/Solver/scripts/host.ts <serve.wasm> <BOOK.bendtt> <book bytes> <log>
 //
@@ -12,7 +12,7 @@
 // size, up to the largest one. So is the whole book, when a session that read it answers no def at all: then its
 // store does not hold the book, although the replies to B may say that it does.
 //
-// What it says goes to stderr, since stdout is that of Judge.lean. Each thread writes a log of its own, <log>.0
+// What it says goes to stderr. Each thread writes a log of its own, <log>.0
 // and so on, a line for each request in the order in which they go out, and at the end all are joined to <log>:
 //
 //   I a b c d            a session begins: the four numbers
