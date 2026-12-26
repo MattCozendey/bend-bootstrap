@@ -6,7 +6,7 @@
 # They hold for any functions that make a valid program (Nt.Program.is_valid).
 
 import Base
-import ../../Wasm/impl.bend as Wa
+import ../../X86/impl.bend as X8
 import ../../Program/impl.bend as Pg
 import ../Native/impl.bend as Nt
 import ../Runtime/impl.bend as Rt
@@ -68,20 +68,20 @@ def End.is_known(e: Nt.End) -> Bool:
       True{}
 
 # a session that ends with e
-def End.session(e: Nt.End) -> Wa.Wasm.SessionOutcome:
+def End.session(e: Nt.End) -> X8.X86.SessionOutcome:
   match e:
     case Nt.End.halt{reqs, out}:
-      Wa.Wasm.SessionOutcome.halt{reqs, out}
+      X8.X86.SessionOutcome.halt{reqs, out}
     case Nt.End.yield{reqs}:
-      Wa.Wasm.SessionOutcome.yield{reqs}
+      X8.X86.SessionOutcome.yield{reqs}
     case Nt.End.memory{}:
-      Wa.Wasm.SessionOutcome.out_of_memory{}
+      X8.X86.SessionOutcome.out_of_memory{}
     case Nt.End.none{}:
-      Wa.Wasm.SessionOutcome.no_result{}
+      X8.X86.SessionOutcome.no_result{}
     case Nt.End.trap{}:
-      Wa.Wasm.SessionOutcome.trap{}
+      X8.X86.SessionOutcome.trap{}
     case _:
-      Wa.Wasm.SessionOutcome.not_done{}
+      X8.X86.SessionOutcome.not_done{}
 
 # Laws
 # ----
@@ -104,10 +104,10 @@ law a_session_ends_only_as_its_program_does:
   for +cs: List<&2, Nat>
   for +x: List<&2, Bool>
   {Source.run(f, c, i, as, m, gs) == Nt.End.wrong{} : Nt.End} |
-    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Source.run(f, c, i, as, m, gs)) : Wa.Wasm.SessionOutcome} |
-    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.not_done{} : Wa.Wasm.SessionOutcome} |
-    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.out_of_stack{} : Wa.Wasm.SessionOutcome} |
-    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.refused{} : Wa.Wasm.SessionOutcome}
+    {X8.X86.run_session(f, w, i, as, X8.X86.Engine{m, gs, a, cs, x}) == End.session(Source.run(f, c, i, as, m, gs)) : X8.X86.SessionOutcome} |
+    {X8.X86.run_session(f, w, i, as, X8.X86.Engine{m, gs, a, cs, x}) == X8.X86.SessionOutcome.not_done{} : X8.X86.SessionOutcome} |
+    {X8.X86.run_session(f, w, i, as, X8.X86.Engine{m, gs, a, cs, x}) == X8.X86.SessionOutcome.out_of_stack{} : X8.X86.SessionOutcome} |
+    {X8.X86.run_session(f, w, i, as, X8.X86.Engine{m, gs, a, cs, x}) == X8.X86.SessionOutcome.refused{} : X8.X86.SessionOutcome}
 
 # LAW, an end: a session ends when its program does within n, and in the same way, in
 # one fuel f for all inputs and engines; or the engine does not accept the module; or
@@ -128,13 +128,13 @@ law a_session_ends_when_its_program_does:
   for +cs: List<&2, Nat>
   for +x: List<&2, Bool>
   for known: {End.is_known(Source.run(n, c, i, as, m, gs)) == True{} : Bool}
-  {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Source.run(n, c, i, as, m, gs)) : Wa.Wasm.SessionOutcome} |
+  {X8.X86.run_session(f, w, i, as, X8.X86.Engine{m, gs, a, cs, x}) == End.session(Source.run(n, c, i, as, m, gs)) : X8.X86.SessionOutcome} |
     ({a == False{} : Bool} &
-      {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.refused{} : Wa.Wasm.SessionOutcome}) |
-    ({Wa.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} &
-      {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.out_of_stack{} : Wa.Wasm.SessionOutcome})
+      {X8.X86.run_session(f, w, i, as, X8.X86.Engine{m, gs, a, cs, x}) == X8.X86.SessionOutcome.refused{} : X8.X86.SessionOutcome}) |
+    ({X8.X86.holds(cs, Pg.Program.frames()) == False{} : Bool} &
+      {X8.X86.run_session(f, w, i, as, X8.X86.Engine{m, gs, a, cs, x}) == X8.X86.SessionOutcome.out_of_stack{} : X8.X86.SessionOutcome})
 
-# LAW, in the subset: a session is never outside of the part of Wasm that the model
+# LAW, in the subset: a session is never outside of the part of X86 that the model
 # covers
 law a_session_is_in_the_subset:
   for +c: Source
@@ -145,5 +145,5 @@ law a_session_is_in_the_subset:
   for +f: Nat
   for +i: List<&2, Word(8n)>
   for +as: List<&2, List<&2, Word(8n)>>
-  for +eng: Wa.Wasm.Engine
-  {Wa.Wasm.run_session(f, w, i, as, eng) != Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}
+  for +eng: X8.X86.Engine
+  {X8.X86.run_session(f, w, i, as, eng) != X8.X86.SessionOutcome.unsupported{} : X8.X86.SessionOutcome}
