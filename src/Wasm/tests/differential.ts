@@ -6,7 +6,8 @@
 // memory 0 named or not, LEB128 numbers in their fewest bytes or padded); most of them valid, with
 // loops that end, and some made invalid or cut short. oracle.ml gives what the reference
 // interpreter gives for the module and for calls of its exports, which become the assertions of a
-// binary script; WasmTests.lean runs the model on them as on the official tests. An assertion that
+// binary script; WasmTests.lean runs the compiled model (model.ts) on them as on the official tests,
+// with the module that RUNNER names, or else with one that it makes in WORK. An assertion that
 // fails, is unsupported or runs out of fuel is a mismatch: the script prints the module's bytes in
 // hex and the calls, and stops with 1. The reference interpreter makes each memory in full, so a
 // module's memory stays within a few pages: a grow is by a few pages, or by one that must fail. It
@@ -19,7 +20,8 @@
 
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getArgs, getBend, getLake, REPO, run } from "../../Shared/shared.ts";
+import { getArgs, getLake, run } from "../../Shared/shared.ts";
+import { writeRunner } from "./model.ts";
 import { getSpec } from "./spec.ts";
 
 // types
@@ -706,7 +708,7 @@ const [workArg] = getArgs("WORK");
 const work = resolve(workArg);
 const at = (file: string) => join(work, file);
 const spec = getSpec(work);
-run(getBend(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
+const runner = process.env.RUNNER === undefined ? writeRunner(work) : {};
 
 const cases = getRange(Number(process.env.SEEDS ?? SEEDS)).map(getCase);
 rmSync(at("gen"), { recursive: true, force: true });
@@ -748,7 +750,7 @@ const unanswered = cases.filter((c, i) => {
 });
 run(
   getLake(["lean", "src/Wasm/scripts/WasmTests.lean"], {
-    BOOK: at("wasm.bendtt"),
+    ...runner,
     TESTS: at("bin"),
     OUT: at("wasm.log"),
   }),

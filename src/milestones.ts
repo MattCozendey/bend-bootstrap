@@ -13,10 +13,14 @@
 //      fuel, each unsupported one has a cause outside the subset, and passing assertions run each
 //      form of instruction, module part and encoding that the compiler emits (README
 //      3.1). README 2.4.
-//      What a script gives depends only on its bytes, the model's book and the Lean code that runs
-//      it. So a script in which nothing failed leaves a record in WORK/kept, named by the hash of
-//      all these, and does not run again while they are the same. The totals and the forms are
-//      counted anew each time.
+//      Two runs of it must give this: on each script, with the model compiled by src/main.wasm
+//      (src/Wasm/tests/model.ts), and on each script but those of SLOW, with the model run by the
+//      Lean interpreter; and on each script of both, they must give the same counts and causes. With
+//      LEAN_ALL=1 the interpreter runs those of SLOW too.
+//      What a script gives by the interpreter depends only on its bytes, the model's book and the
+//      Lean code that runs it. So a script in which nothing failed leaves a record in WORK/kept,
+//      named by the hash of all these, and does not run again while they are the same. The totals
+//      are counted anew each time.
 //   4. src/Wasm/tests/agree.ts: the model's Host section and a real host give the same outcome on
 //      each of its cases (README 1.6), and on engines that refuse some grows, the model
 //      gives the spec's outcome, fixed in agree.ts (1.6). README 2.4.
@@ -52,6 +56,7 @@ import {
   run,
   runModule,
 } from "./Shared/shared.ts";
+import { writeRunner } from "./Wasm/tests/model.ts";
 
 // constants
 
@@ -60,12 +65,54 @@ const ALL = /^ALL: \d+ passed, (\d+) failed, \d+ unsupported, (\d+) not done$/m;
 const FORMS = /^FORMS: \d+ that the compiler emits, not run by a passing test: \[(.*)\]$/m;
 const UNSUPPORTED = /^UNSUPPORTED \d+: (.*)$/gm;
 const KEPT = /^KEPT: (.*)$/m;
+// a script's name, its counts without its time, and the causes under them
+const SCRIPT = /^\S.*?([^\\/]+)\.bin\.wast: (\d+ passed, .* not done), \d+ s((?:\n  \d+ unsupported: .*)*)$/gm;
 
 // the causes of unsupported assertions that are outside the subset (README 1.6): imports, which
 // the host of README 3.1 does not give, and Wasm GC
 const OUTSIDE = ["imports", "Wasm GC"];
 
 const TESTS = join(REPO, "src/Wasm/tests/bin");
+// the scripts that took the Lean interpreter more than 5 seconds each: 149 of its 150 minutes
+const SLOW = [
+  "br_table",
+  "bulk-memory-bulk",
+  "bulk-memory-memory_copy",
+  "bulk-memory-memory_fill",
+  "bulk-memory-table_copy",
+  "bulk-memory-table_init",
+  "call",
+  "call_indirect",
+  "call_ref",
+  "conversions",
+  "f32",
+  "f32_cmp",
+  "f64",
+  "f64_cmp",
+  "float_exprs",
+  "float_misc",
+  "loop",
+  "memory64-bulk64",
+  "memory64-memory_copy64",
+  "memory64-memory_fill64",
+  "memory64-memory_grow64",
+  "memory64-table_copy64",
+  "memory64-table_init64",
+  "memory_grow",
+  "multi-memory-float_exprs1",
+  "multi-memory-memory_fill0",
+  "names",
+  "return_call_ref",
+  "simd-simd_f32x4",
+  "simd-simd_f32x4_arith",
+  "simd-simd_f32x4_cmp",
+  "simd-simd_f32x4_pmin_pmax",
+  "simd-simd_f64x2",
+  "simd-simd_f64x2_arith",
+  "simd-simd_f64x2_cmp",
+  "simd-simd_f64x2_pmin_pmax",
+  "skip-stack-guard-page",
+];
 const HARNESS = "src/Wasm/scripts/WasmTests.lean";
 // what decides, with the Lean files, the code that Lean runs (lakefile.lean)
 const LEAN_SETUP = ["lean-toolchain", "lakefile.lean", "lake-manifest.json"];
@@ -97,6 +144,32 @@ const getLeanFiles = (files: readonly string[]): readonly string[] => {
 const getHash = (texts: readonly string[]): string =>
   createHash("sha256").update(JSON.stringify(texts)).digest("hex");
 
+// the report of a run of the harness with these variables, which it writes to file. The report that
+// an earlier run left there orders the scripts, slowest first, among the threads
+const getReport = (file: string, vars: Record<string, string>): string => {
+  const prior = `${file}.prior`;
+  if (existsSync(file)) renameSync(file, prior);
+  run(getLake(["lean", HARNESS], { TESTS, OUT: file, PRIOR: prior, ...vars }));
+  return readFileSync(file, "utf8");
+};
+
+// why the report is not one of a run in which all is well; nothing when it is
+const getFaults = (report: string): readonly string[] => {
+  const [, failed = "?", notDone = "?"] = report.match(ALL) ?? [];
+  const inside = [...report.matchAll(UNSUPPORTED)]
+    .map(([, why = ""]) => why)
+    .filter((why) => !OUTSIDE.includes(why));
+  return [
+    ...(failed === "0" ? [] : [`${failed} failed`]),
+    ...(notDone === "0" ? [] : [`${notDone} not done`]),
+    ...inside.map((why) => `unsupported for a cause inside the subset: ${why}`),
+  ];
+};
+
+// the counts and causes that the report gives of each script, by its name
+const getScripts = (report: string): ReadonlyMap<string, string> =>
+  new Map([...report.matchAll(SCRIPT)].map(([, name = "", counts, causes]) => [name, `${counts}${causes}`]));
+
 // side effects
 
 const [workArg] = getArgs("WORK");
@@ -124,60 +197,64 @@ runModule(MAIN, at("forms.book"), at("forms.wasm"));
 // the program gives the same modules on each input
 runModule(at("forms.wasm"), at("forms.book"), at("forms.bin"));
 mkdirSync(at("kept"), { recursive: true });
-const runner = getHash([
+const hash = getHash([
   getFileHash(at("wasm.bendtt")),
   ...[...getLeanFiles([HARNESS]), ...LEAN_SETUP].map((file) => getFileHash(join(REPO, file))),
   // the engine's choices (WasmTests.lean)
   process.env.BITS ?? "",
 ]);
+const scripts = readdirSync(TESTS)
+  .filter((file) => file.endsWith(".bin.wast"))
+  .map((file) => file.replace(/\.bin\.wast$/, ""));
+const leanScripts = scripts.filter((name) => process.env.LEAN_ALL === "1" || !SLOW.includes(name));
 writeFileSync(
   at("wasm.jobs"),
-  readdirSync(TESTS)
-    .filter((file) => file.endsWith(".bin.wast"))
-    .map((file) => {
-      const script = join(TESTS, file);
-      const facts = script.replace(/\.bin\.wast$/, ".facts");
-      const record = getHash([runner, getFileHash(script), getFileHash(facts)]);
-      return `${file}\t${at(join("kept", record))}\n`;
+  leanScripts
+    .map((name) => {
+      const files = [`${name}.bin.wast`, `${name}.facts`].map((file) => getFileHash(join(TESTS, file)));
+      return `${name}.bin.wast\t${at(join("kept", getHash([hash, ...files])))}\n`;
     })
     .join(""),
 );
-// an earlier run's report orders the scripts, slowest first, among the threads
-if (existsSync(at("wasm.log"))) renameSync(at("wasm.log"), at("wasm.prior.log"));
-run({
-  ...getLake(["lean", HARNESS], {
-    BOOK: at("wasm.bendtt"),
-    FORMS: at("forms.bin"),
-    TESTS,
-    JOBS: at("wasm.jobs"),
-    OUT: at("wasm.log"),
-    PRIOR: at("wasm.prior.log"),
-    THREADS: process.env.THREADS ?? "3",
-  }),
+const runner = writeRunner(at("kept"));
+const compiled = getReport(at("kept/compiled.log"), { ...runner, FORMS: at("forms.bin") });
+const lean = getReport(at("wasm.log"), {
+  BOOK: at("wasm.bendtt"),
+  ONLY: leanScripts.join(","),
+  JOBS: at("wasm.jobs"),
+  THREADS: process.env.THREADS ?? "3",
 });
-const report = readFileSync(at("wasm.log"), "utf8");
-const [, failed, notDone] = report.match(ALL) ?? [];
-const [, notRun] = report.match(FORMS) ?? [];
-const inside = [...report.matchAll(UNSUPPORTED)]
-  .map(([, why = ""]) => why)
-  .filter((why) => !OUTSIDE.includes(why));
-if (failed !== "0" || notDone !== "0" || notRun !== "" || inside.length > 0) {
-  console.error(
-    `3. failed: ${failed ?? "?"} failed, ${notDone ?? "?"} not done, forms not run: ` +
-      `[${notRun ?? "?"}], unsupported for causes inside the subset: [${inside.join(", ")}] ` +
-      `(see ${at("wasm.log")})`,
-  );
+const byCompiled = getScripts(compiled);
+const byLean = getScripts(lean);
+const [, notRun = "?"] = compiled.match(FORMS) ?? [];
+const faults = [
+  ...getFaults(compiled).map((fault) => `compiled: ${fault}`),
+  ...getFaults(lean).map((fault) => `Lean: ${fault}`),
+  ...(notRun === "" ? [] : [`forms not run: ${notRun}`]),
+  ...scripts
+    .filter((name) => !byCompiled.has(name))
+    .map((name) => `compiled: no result of ${name}`),
+  ...leanScripts
+    .filter((name) => byLean.get(name) !== byCompiled.get(name))
+    .map((name) => `the two runs differ on ${name}`),
+];
+if (faults.length > 0) {
+  console.error(`3. failed (see ${at("kept/compiled.log")} and ${at("wasm.log")}):\n${faults.join("\n")}`);
   process.exit(1);
 }
 console.log(
   "3. ok: no WASM test fails or runs out of fuel or is unsupported inside the subset; passing " +
-    `tests run each emitted form. Kept: ${report.match(KEPT)?.[1] ?? "?"}`,
+    `tests run each emitted form. The compiled model ran ${scripts.length} scripts, and the Lean ` +
+    `interpreter gives the same on ${leanScripts.length} of them. Kept: ${lean.match(KEPT)?.[1] ?? "?"}`,
 );
 
 run({ cmd: [process.execPath, join(REPO, "src/Wasm/tests/agree.ts"), at("agree")] });
 console.log("4. ok: the model's Host section and a real host agree on each case; engine cases ok");
 
-run({ cmd: [process.execPath, join(REPO, "src/Wasm/tests/differential.ts"), at("differential")] });
+run({
+  cmd: [process.execPath, join(REPO, "src/Wasm/tests/differential.ts"), at("differential")],
+  env: { ...process.env, ...runner },
+});
 console.log(
   "5. ok: the model gives what the spec's reference interpreter gives on generated modules",
 );
