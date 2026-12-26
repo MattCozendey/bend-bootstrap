@@ -1,0 +1,374 @@
+import Base
+import ../../Shared/shared.bend as Sd
+import ../../Compiler/Names/impl.bend as Nm
+import ../Term/impl.bend as T
+
+# Text
+# ====
+#
+# A place in the text of a file, and the numbers of names.
+
+def Bytes() -> Data:
+  List<&2, Word(8n)>
+
+def Bytes.of(s: String) -> Bytes:
+  match s:
+    case SNil{}:
+      Nil{}
+    case SCon{Chr{n}, r}:
+      Con{Sd.Byte.from_u32(n), Bytes.of(r)}
+
+def Bytes.cat(a: Bytes, b: Bytes) -> Bytes:
+  match a:
+    case Nil{}:
+      b
+    case Con{x, r}:
+      Con{x, Bytes.cat(r, b)}
+
+def Bytes.rev(a: Bytes, acc: Bytes) -> Bytes:
+  match a:
+    case Nil{}:
+      acc
+    case Con{x, r}:
+      Bytes.rev(r, Con{x, acc})
+
+# the first byte of a before b
+def Bytes.push(a: Bytes, b: Bytes) -> Bytes:
+  match a:
+    case Nil{}:
+      b
+    case Con{x, _}:
+      Con{x, b}
+
+# the decimal digits of n before acc
+def Bytes.num.go(f: Nat, +n: U32, acc: Bytes) -> Bytes:
+  match f:
+    case 0n:
+      acc
+    case 1n+p:
+      +q = U32.div(n, 10)
+      +a = {Con{Sd.Byte.from_u32(U32.add(48, U32.sub(n, U32.mul(q, 10)))), acc} : Bytes}
+      Bool.pick(Bytes, U32.is_zero(q), a, Bytes.num.go(p, q, a))
+
+def Bytes.num(n: U32) -> Bytes:
+  Bytes.num.go(10n, n, Nil{})
+
+# Characters
+# ----------
+
+def Code.in(+c: U32, a: U32, b: U32) -> Bool:
+  Bool.and(U32.is_ge(c, a), U32.is_le(c, b))
+
+def Code.is_digit(c: U32) -> Bool:
+  Code.in(c, 48, 57)
+
+# a letter or _
+def Code.is_head(+c: U32) -> Bool:
+  Bool.or(Code.in(U32.or(c, 32), 97, 122), U32.is_eq(c, 95))
+
+# a letter, _, a digit or a dot
+def Code.is_name(+c: U32) -> Bool:
+  Bool.or(Code.is_head(c), Bool.or(Code.is_digit(c), U32.is_eq(c, 46)))
+
+def Code.is_space(+c: U32) -> Bool:
+  Bool.or(U32.is_eq(c, 32), Bool.or(U32.is_eq(c, 10), Bool.or(U32.is_eq(c, 13), U32.is_eq(c, 9))))
+
+# Cursors
+# -------
+
+# bs: the text from here on; at: how many bytes are before; col: the column, from 1, in UTF-16 units; nl:
+# only spaces are before it on its line; sp: a space or nothing is before it
+type Cur is Data:
+  Cur{bs: Bytes, at: U32, col: U32, nl: Bool, sp: Bool}
+
+def Cur.first(bs: Bytes) -> Cur:
+  Cur{bs, 0, 1, True{}, True{}}
+
+# no byte: the end of the text
+def Code.end() -> U32:
+  256
+
+def Bytes.peek(bs: Bytes) -> U32:
+  match bs:
+    case Nil{}:
+      Code.end
+    case Con{b, _}:
+      Sd.Byte.to_u32(b)
+
+def Cur.peek(c: Cur) -> U32:
+  match c:
+    case Cur{bs, _, _, _, _}:
+      Bytes.peek(bs)
+
+def Cur.at(c: Cur) -> U32:
+  match c:
+    case Cur{_, at, _, _, _}:
+      at
+
+def Cur.col(c: Cur) -> U32:
+  match c:
+    case Cur{_, _, col, _, _}:
+      col
+
+def Cur.nl(c: Cur) -> Bool:
+  match c:
+    case Cur{_, _, _, nl, _}:
+      nl
+
+def Cur.sp(c: Cur) -> Bool:
+  match c:
+    case Cur{_, _, _, _, sp}:
+      sp
+
+def Cur.bs(c: Cur) -> Bytes:
+  match c:
+    case Cur{bs, _, _, _, _}:
+      bs
+
+def Col.next(+b: U32, +col: U32) -> U32:
+  Bool.pick(U32, U32.is_eq(b, 10), 1,
+    Bool.pick(U32, Code.in(b, 128, 191), col,
+      Bool.pick(U32, U32.is_ge(b, 240), U32.add(col, 2), U32.add(col, 1))))
+
+def Cur.next(c: Cur) -> Cur:
+  match c:
+    case Cur{Nil{}, at, col, nl, sp}:
+      Cur{Nil{}, at, col, nl, sp}
+    case Cur{Con{b, r}, at, col, nl, _}:
+      +x = Sd.Byte.to_u32(b)
+      +s = Code.is_space(x)
+      Cur{r, U32.add(at, 1), Col.next(x, col), Bool.or(U32.is_eq(x, 10), Bool.and(nl, s)), s}
+
+def Cur.move(n: Nat, c: Cur) -> Cur:
+  match n:
+    case 0n:
+      c
+    case 1n+p:
+      Cur.move(p, Cur.next(c))
+
+def Cur.skip.if(stop: Bool, c: Cur, rest: Unit -> Cur) -> Cur:
+  match stop:
+    case True{}:
+      c
+    case False{}:
+      rest(Unit{})
+
+# past the spaces and the comments. com: inside a comment
+def Cur.skip.go(bs: Bytes, +at: U32, +col: U32, +nl: Bool, +sp: Bool, +com: Bool) -> Cur:
+  match bs:
+    case Nil{}:
+      Cur{Nil{}, at, col, nl, sp}
+    case Con{+b, +r}:
+      +x = Sd.Byte.to_u32(b)
+      +s = Code.is_space(x)
+      +end = U32.is_eq(x, 10)
+      +inn = Bool.and(Bool.not(end), Bool.or(com, U32.is_eq(x, 35)))
+      Cur.skip.if(Bool.not(Bool.or(s, inn)), Cur{Con{b, r}, at, col, nl, sp},
+        u => Cur.skip.go(r, U32.add(at, 1), Col.next(x, col), Bool.or(end, Bool.and(nl, s)), s, inn))
+
+def Cur.skip(c: Cur) -> Cur:
+  match c:
+    case Cur{bs, at, col, nl, sp}:
+      Cur.skip.go(bs, at, col, nl, sp, False{})
+
+def Bytes.starts.if(same: Bool, rest: Unit -> Bool) -> Bool:
+  match same:
+    case True{}:
+      rest(Unit{})
+    case False{}:
+      False{}
+
+# whether bs starts with the ASCII text s
+def Bytes.starts(s: String, bs: Bytes) -> Bool:
+  match s bs:
+    case SNil{} _:
+      True{}
+    case SCon{Chr{n}, t} Con{b, r}:
+      Bytes.starts.if(U32.is_eq(n, Sd.Byte.to_u32(b)), u => Bytes.starts(t, r))
+    case _ _:
+      False{}
+
+def Cur.has(c: Cur, s: String) -> Bool:
+  Bytes.starts(s, Cur.bs(c))
+
+def Text.len(s: String) -> Nat:
+  match s:
+    case SNil{}:
+      0n
+    case SCon{_, r}:
+      1n+Text.len(r)
+
+def Cur.has_word.if(hit: Bool, n: Nat, c: Cur) -> Bool:
+  match hit:
+    case True{}:
+      Bool.not(Code.is_name(Cur.peek(Cur.move(n, c))))
+    case False{}:
+      False{}
+
+# whether the word s is here, and ends here
+def Cur.has_word(+c: Cur, +s: String) -> Bool:
+  Cur.has_word.if(Cur.has(c, s), Text.len(s), c)
+
+def Bytes.name.if(hit: Bool, bs: Unit -> Bytes) -> Bytes:
+  match hit:
+    case True{}:
+      bs(Unit{})
+    case False{}:
+      Nil{}
+
+# the characters of a name at the start of bs
+def Bytes.name(bs: Bytes) -> Bytes:
+  match bs:
+    case Nil{}:
+      Nil{}
+    case Con{+b, r}:
+      Bytes.name.if(Code.is_name(Sd.Byte.to_u32(b)), u => Con{b, Bytes.name(r)})
+
+# whether each dot of a name has a letter or _ after it
+def Bytes.is_words(k: Bytes) -> Bool:
+  match k:
+    case Nil{}:
+      True{}
+    case Con{b, +r}:
+      Bool.and(Bool.or(Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 46)), Code.is_head(Bytes.peek(r))), Bytes.is_words(r))
+
+def Bytes.split.if(-A: Data, hit: Bool, yes: Unit -> Maybe<&2, A>, rest: Unit -> Maybe<&2, A>) -> Maybe<&2, A>:
+  match hit:
+    case True{}:
+      yes(Unit{})
+    case False{}:
+      rest(Unit{})
+
+# what is before the first byte c of k, and what is after it
+def Bytes.split.go(k: Bytes, +c: U32, acc: Bytes) -> Maybe<&2, Sigma<&2, &2, Bytes, _ => Bytes>>:
+  match k:
+    case Nil{}:
+      None{}
+    case Con{+b, +r}:
+      +a = acc
+      Bytes.split.if(Sigma<&2, &2, Bytes, _ => Bytes>, U32.is_eq(Sd.Byte.to_u32(b), c),
+        u => Some{(Bytes.rev(a, Nil{}), r)},
+        u => Bytes.split.go(r, c, Con{b, a}))
+
+def Bytes.split(k: Bytes, c: U32) -> Maybe<&2, Sigma<&2, &2, Bytes, _ => Bytes>>:
+  Bytes.split.go(k, c, Nil{})
+
+# the word that begins an import. src/verdict.ts looks in our sources for that word and a quote after it, which
+# begin a foreign def, and there is none here
+def Text.import() -> String:
+  "impor\u{74}"
+
+# Names
+# -----
+
+# the numbers of the names, their texts, and how many there are
+type Names is Data:
+  Names{ids: Nm.Trie<U32>, txs: T.Tab<Bytes>, n: U32}
+
+def Names.find(ns: Names, k: Bytes) -> Maybe<&2, U32>:
+  match ns:
+    case Names{ids, _, _}:
+      Nm.Trie.get(U32, k, ids)
+
+def Names.add.if(old: Maybe<&2, U32>, +k: Bytes, ns: Names) -> Names & U32:
+  match old:
+    case Some{i}:
+      (ns, i)
+    case None{}:
+      match ns:
+        case Names{ids, txs, +n}:
+          (Names{Nm.Trie.set(U32, k, Some{n}, ids), T.Tab.put(Bytes, txs, n, k), U32.add(n, 1)}, n)
+
+# the number of k
+def Names.add(+ns: Names, +k: Bytes) -> Names & U32:
+  Names.add.if(Names.find(ns, k), k, ns)
+
+def Names.of(r: Names & U32) -> Names:
+  (ns, _) = r
+  ns
+
+def Names.text(ns: Names, i: U32) -> Bytes:
+  match ns:
+    case Names{_, txs, _}:
+      Maybe.default(&2, Bytes, T.Tab.get(Bytes, txs, i), Nil{})
+
+def Names.adds(ks: +List<String>, ns: Names) -> Names:
+  match ks:
+    case Nil{}:
+      ns
+    case Con{k, r}:
+      Names.adds(r, Names.of(Names.add(ns, Bytes.of(k))))
+
+# The names that the front end knows. The number of each is its place here, and the defs below give it.
+def Names.first() -> Names:
+  Names.adds(["def", "type", "law", "match", "case", "do", "return", "for", "exs", "where", "is", Text.import(),
+    "Type", "Data", "Kind", "Quant", "_", "", "Nat", "Zero", "Succ", "U32", "F32", "WNil", "WCon", "True",
+    "False", "String", "SNil", "SCon", "Chr", "Unit", "Empty", "Tuple", "Con", "Nil", "Pair", "Or", "Exists",
+    "Bool.and", "Bool.or", "String.append", "Array.new", "Array.get", "Array.set", "Nat.add", "Nat.mul", "IO",
+    ".add", ".sub", ".mul", ".div", ".mod", ".is_lt", ".is_le", ".is_gt", ".is_ge", ".or", ".xor", ".and",
+    ".shln", ".shrn", "()", "Q0", "Q1", "Q2"], Names{Nm.Trie.empty{}, T.Tip{}, 0})
+
+def K.is_word(k: U32) -> Bool:
+  U32.is_lt(k, 16)
+
+def K.do() -> U32: 5
+def K.Type() -> U32: 12
+def K.Data() -> U32: 13
+def K.Kind() -> U32: 14
+def K.Quant() -> U32: 15
+def K.any() -> U32: 16
+def K.none() -> U32: 17
+def K.Nat() -> U32: 18
+def K.Zero() -> U32: 19
+def K.Succ() -> U32: 20
+def K.U32() -> U32: 21
+def K.F32() -> U32: 22
+def K.WNil() -> U32: 23
+def K.WCon() -> U32: 24
+def K.True() -> U32: 25
+def K.False() -> U32: 26
+def K.String() -> U32: 27
+def K.SNil() -> U32: 28
+def K.SCon() -> U32: 29
+def K.Chr() -> U32: 30
+def K.Unit() -> U32: 31
+def K.Empty() -> U32: 32
+def K.Tuple() -> U32: 33
+def K.Con() -> U32: 34
+def K.Nil() -> U32: 35
+def K.Pair() -> U32: 36
+def K.Or() -> U32: 37
+def K.Exists() -> U32: 38
+def K.and() -> U32: 39
+def K.or() -> U32: 40
+def K.append() -> U32: 41
+def K.arr_new() -> U32: 42
+def K.arr_get() -> U32: 43
+def K.arr_set() -> U32: 44
+def K.nat_add() -> U32: 45
+def K.nat_mul() -> U32: 46
+def K.IO() -> U32: 47
+# the operators with no type yet
+def K.add() -> U32: 48
+def K.sub() -> U32: 49
+def K.mul() -> U32: 50
+def K.div() -> U32: 51
+def K.mod() -> U32: 52
+def K.is_lt() -> U32: 53
+def K.is_le() -> U32: 54
+def K.is_gt() -> U32: 55
+def K.is_ge() -> U32: 56
+def K.bit_or() -> U32: 57
+def K.bit_xor() -> U32: 58
+def K.bit_and() -> U32: 59
+def K.shln() -> U32: 60
+def K.shrn() -> U32: 61
+
+# labels of the kernel
+def K.unit() -> U32: 62
+def K.q0() -> U32: 63
+def K.q1() -> U32: 64
+def K.q2() -> U32: 65
+
+def K.is_op(k: U32) -> Bool:
+  Code.in(k, 48, 61)

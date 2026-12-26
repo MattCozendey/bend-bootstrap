@@ -16,9 +16,9 @@ A proven Bend2 compiler, written in proven Bend2.
 
    1.3: "Evaluating a Bend2 program" to be: given a "Bend2 program" (A list of `Def`s[see the Lean file] that contains exactly one def whose name is `main`) + an input (a list of bytes encoded as a Bend2 `Term`[also see the Lean file]), stepwise rewrite `main` applied to the input (`App Q1 (Ref "main") input`[see `App` in the Lean file]) using the rules defined in the Lean file's deterministic `Eval`[see `eval_det` in ./src/Shared/OneResult.lean]. If it stops at a list of bytes (same shape as the input) return it; if not, return nothing at all. For a session (an input + a finite list of host response bytes), each turn stops at a list of bytes (end, returning the trace of requests + final bytes) or `Do{req, k}` (emit `req`; if a response `r` remains, continue with `App Q1 k r`, else yield the trace so far); if not, return nothing at all.
 
-   1.4: `bend -o` to faithfully translate the meaning of a .bend file + its resolved imports into a .bendtt text when `bend -o` doesn't print "BendTT: out of scope".
+   1.4: `bend -o` to faithfully translate the meaning of a .bend file + its resolved imports into a .bendtt text when `bend -o` doesn't print "BendTT: out of scope". See 5.1.
 
-   1.5: `FRESH=1 bun src/verdict.ts` printing "VERDICT: ALL PROOFS CHECK" to imply the Lean file's `Book.check` accepting the .bendtt text of ./src/main.bend[see `checkAll_shards` in ./src/Shared/Check.lean], which implies that all proofs in that .bendtt text hold.
+   1.5: `FRESH=1 bun src/verdict.ts` printing "VERDICT: ALL PROOFS CHECK" to imply the Lean file's `Book.check` accepting the .bendtt text of ./src/main.bend[see `checkAll_shards` in ./src/Shared/Check.lean], which implies that all proofs in that .bendtt text hold. See 5.1.
 
    1.6: Each target's interpreter[see 3] to match the target's spec on every program not rejected as `unsupported`, for every choice the spec leaves open; the machine running our binary to follow that same spec; and the program running our binary to call our binary as the target's interpreter does.
 
@@ -40,3 +40,6 @@ A proven Bend2 compiler, written in proven Bend2.
    4.1: The compiler may change in any way (new targets, optimizations, caches, incrementality, other representations) as long as 2.5 holds; only the laws' statements, each target's interpreter and each target's "enough" need my review.
 
    4.2: Each target's "enough" to depend only on the program, its input (and session responses) and the number of steps of its evaluation, never on the compiler.
+
+5. Notes:
+   5.1: My own parser is planned. Does not mean we stop trusting or replace `bend -o`. We just start trusting my own parser too :).

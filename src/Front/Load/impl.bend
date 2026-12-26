@@ -1,0 +1,539 @@
+import Base
+import ../../Shared/shared.bend as Sd
+import ../../Compiler/Names/impl.bend as Nm
+import ../Term/impl.bend as T
+import ../Text/impl.bend as X
+import ../Parse/state.bend as S
+import ../Parse/impl.bend as P
+
+# Files
+# =====
+#
+# The input of the front end is a bundle: the files of a program one after the other, the entry first. A
+# file is its path and its text, and before each of them are 4 bytes, the lowest first, that say how long
+# it is. A path is absolute, and the one of Base is "Base".
+
+type Cut is Data:
+  Cut{a: X.Bytes, b: X.Bytes}
+
+def Cut.push(b: Word(8n), c: Cut) -> Cut:
+  match c:
+    case Cut{x, y}:
+      Cut{Con{b, x}, y}
+
+# the first n bytes of bs, and the others
+def Bytes.cut(n: Nat, bs: X.Bytes) -> Cut:
+  match n bs:
+    case 1n+p Con{b, r}:
+      Cut.push(b, Bytes.cut(p, r))
+    case _ bs:
+      Cut{Nil{}, bs}
+
+def Bytes.size(bs: X.Bytes) -> Nat:
+  match bs:
+    case Con{a, Con{b, Con{c, Con{d, _}}}}:
+      U32.to_nat(U32.add(Sd.Byte.to_u32(a), U32.shln(U32.add(Sd.Byte.to_u32(b),
+        U32.shln(U32.add(Sd.Byte.to_u32(c), U32.shln(Sd.Byte.to_u32(d), 8n)), 8n)), 8n)))
+    case _:
+      0n
+
+# a part with its size before it, and what follows
+def Part.read(+bs: X.Bytes) -> Cut:
+  Bytes.cut(Bytes.size(bs), List.drop(&2, Word(8n), bs, 4n))
+
+type Files is Data:
+  Files{first: X.Bytes, all: Nm.Trie<X.Bytes>}
+
+def Files.if(end: Bool, yes: Files, no: Unit -> Files) -> Files:
+  match end:
+    case True{}:
+      yes
+    case False{}:
+      no(Unit{})
+
+def Cut.fst(c: Cut) -> X.Bytes:
+  match c:
+    case Cut{a, _}:
+      a
+
+def Cut.snd(c: Cut) -> X.Bytes:
+  match c:
+    case Cut{_, b}:
+      b
+
+def Files.first(+k: X.Bytes, old: X.Bytes) -> X.Bytes:
+  match old:
+    case Nil{}:
+      k
+    case old:
+      old
+
+# the files of the bundle bs. first: the path of the first one
+def Files.read(n: Nat, +bs: X.Bytes, +first: X.Bytes, +all: Nm.Trie<X.Bytes>) -> Files:
+  match n:
+    case 0n:
+      Files{first, all}
+    case 1n+p:
+      +path = Part.read(bs)
+      +text = Part.read(Cut.snd(path))
+      Files.if(List.is_empty(&2, Word(8n), bs), Files{first, all},
+        u => Files.read(p, Cut.snd(text), Files.first(Cut.fst(path), first), Nm.Trie.set(X.Bytes, Cut.fst(path), Some{Cut.fst(text)}, all)))
+
+# Paths
+# -----
+
+def Segs() -> Data:
+  List<&2, X.Bytes>
+
+def Segs.push(b: Word(8n), +ks: Segs) -> Segs:
+  match ks:
+    case Nil{}:
+      [[b]]
+    case Con{k, r}:
+      Con{Con{b, k}, r}
+
+def Segs.cut(hit: Bool, b: Word(8n), +ks: Segs) -> Segs:
+  match hit:
+    case True{}:
+      Con{Nil{}, ks}
+    case False{}:
+      Segs.push(b, ks)
+
+# the parts of k between the bytes c
+def Bytes.parts(k: X.Bytes, +c: U32) -> Segs:
+  match k:
+    case Nil{}:
+      [[]]
+    case Con{+b, r}:
+      Segs.cut(U32.is_eq(Sd.Byte.to_u32(b), c), b, Bytes.parts(r, c))
+
+def Path.parts(k: X.Bytes) -> Segs:
+  Bytes.parts(k, 47)
+
+def Path.join(ks: Segs) -> X.Bytes:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{k, Nil{}}:
+      k
+    case Con{k, r}:
+      X.Bytes.cat(k, Con{Sd.Byte.from_u32(47), Path.join(r)})
+
+def Seg.is_up(+k: X.Bytes) -> Bool:
+  Bool.and(X.Bytes.starts("..", k), Nat.is_eq(List.length(&2, Word(8n), k), 2n))
+
+def Seg.is_here(+k: X.Bytes) -> Bool:
+  Bool.and(X.Bytes.starts(".", k), Nat.is_eq(List.length(&2, Word(8n), k), 1n))
+
+def Code.is_word(+c: U32) -> Bool:
+  Bool.or(X.Code.is_head(c), Bool.or(X.Code.is_digit(c), U32.is_eq(c, 45)))
+
+def Seg.all_word(k: X.Bytes) -> Bool:
+  match k:
+    case Nil{}:
+      True{}
+    case Con{b, r}:
+      Bool.and(Code.is_word(Sd.Byte.to_u32(b)), Seg.all_word(r))
+
+# whether k is a plain name: a letter or _, then letters, digits, _ and -
+def Seg.is_plain(+k: X.Bytes) -> Bool:
+  Bool.and(X.Code.is_head(X.Bytes.peek(k)), Seg.all_word(k))
+
+def Segs.all_plain(ks: Segs) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{k, r}:
+      Bool.and(Seg.is_plain(k), Segs.all_plain(r))
+
+# whether ks is some "..", if up, and then one plain name or more
+def Segs.is_ok(ks: Segs, +up: Bool) -> Bool:
+  match ks:
+    case Nil{}:
+      False{}
+    case Con{+k, +r}:
+      Bool.or(Bool.and(Bool.and(up, Seg.is_up(k)), Segs.is_ok(r, True{})), Segs.all_plain(Con{k, r}))
+
+# the parts of a path that an import writes: a first "." is dropped
+def Segs.start(ks: Segs) -> Segs:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{+k, +r}:
+      Bool.pick(Segs, Seg.is_here(k), r, Con{k, r})
+
+# whether ks is a path that an import can name
+def Segs.is_path(ks: Segs) -> Bool:
+  match ks:
+    case Nil{}:
+      False{}
+    case Con{Nil{}, r}:
+      Segs.is_ok(r, False{})
+    case Con{k, r}:
+      Segs.is_ok(Con{k, r}, True{})
+
+def Segs.climb(up: Bool, k: X.Bytes, +dir: Segs) -> Segs:
+  match up:
+    case True{}:
+      List.tail(&2, X.Bytes, dir)
+    case False{}:
+      Con{k, dir}
+
+# the path ks from the folder dir, whose last part is the first one here
+def Segs.from(ks: Segs, dir: Segs) -> Segs:
+  match ks:
+    case Nil{}:
+      List.reverse(&2, X.Bytes, dir)
+    case Con{+k, r}:
+      Segs.from(r, Segs.climb(Seg.is_up(k), k, dir))
+
+def Segs.resolve(ks: Segs, dir: Segs) -> Segs:
+  match ks:
+    case Con{Nil{}, r}:
+      Con{Nil{}, r}
+    case ks:
+      Segs.from(ks, dir)
+
+def Segs.ups(dir: Segs, ks: Segs) -> Segs:
+  match dir:
+    case Nil{}:
+      ks
+    case Con{_, r}:
+      Con{X.Bytes.of(".."), Segs.ups(r, ks)}
+
+def Segs.if(c: Bool, yes: Unit -> Segs, no: Unit -> Segs) -> Segs:
+  match c:
+    case True{}:
+      yes(Unit{})
+    case False{}:
+      no(Unit{})
+
+# the path to ks from the folder dir, whose first part is the first one here
+def Segs.relative(dir: Segs, ks: Segs) -> Segs:
+  match dir ks:
+    case Con{+d, +r} Con{+k, +s}:
+      Segs.if(Sd.Name.is_eq(d, k), u => Segs.relative(r, s), u => Segs.ups(Con{d, r}, Con{k, s}))
+    case dir ks:
+      Segs.ups(dir, ks)
+
+# the folder of a file, with its last part first
+def Path.dir(k: X.Bytes) -> Segs:
+  List.tail(&2, X.Bytes, List.reverse(&2, X.Bytes, Path.parts(k)))
+
+# k without its last 5 bytes
+def Bytes.stem(+k: X.Bytes) -> X.Bytes:
+  List.take(&2, Word(8n), k, Nat.sub(List.length(&2, Word(8n), k), 5n))
+
+# Imports
+# -------
+
+type Import is Data:
+  Import.base{}
+  Import.file{path: X.Bytes, name: X.Bytes}
+  Import.bad{}
+
+# a line of the head of a file
+type Line is Data:
+  # it has nothing, or a comment
+  Line.none{}
+  Line.import{i: Import}
+  # the head is over
+  Line.end{}
+
+def Import.alias(hit: Bool, path: X.Bytes, name: X.Bytes) -> Import:
+  match hit:
+    case True{}:
+      Import.file{path, name}
+    case False{}:
+      Import.bad{}
+
+# the name at the start of k, which a comment may follow
+def Import.name(path: X.Bytes, +k: X.Bytes) -> Import:
+  +n = X.Bytes.name(k)
+  +r = X.Bytes.peek(List.drop(&2, Word(8n), k, List.length(&2, Word(8n), n)))
+  Import.alias(Bool.and(Bool.and(X.Code.is_head(X.Bytes.peek(n)), Bool.or(U32.is_eq(r, 35), U32.is_eq(r, X.Code.end))),
+    Maybe.is_none(&2, Sigma<&2, &2, X.Bytes, _ => X.Bytes>, X.Bytes.split(n, 46))), path, n)
+
+def Import.base_if(is_base: Bool) -> Import:
+  match is_base:
+    case True{}:
+      Import.base{}
+    case False{}:
+      Import.bad{}
+
+def Import.as_if(has: Bool, path: X.Bytes, a: X.Bytes) -> Import:
+  match has:
+    case True{}:
+      Import.name(path, a)
+    case False{}:
+      Import.bad{}
+
+# the import that the words of a line after its first one write. No word starts with #
+def Import.of(ws: Segs) -> Import:
+  match ws:
+    case Con{k, Nil{}}:
+      Import.base_if(Sd.Name.is_eq(k, X.Bytes.of("Base")))
+    case Con{k, Con{as_, Con{a, Nil{}}}}:
+      Import.as_if(Sd.Name.is_eq(as_, X.Bytes.of("as")), k, a)
+    case _:
+      Import.bad{}
+
+def Words.push(space: Bool, +b: Word(8n), +ws: Segs) -> Segs:
+  match space:
+    case True{}:
+      Con{Nil{}, ws}
+    case False{}:
+      Segs.push(b, ws)
+
+# the parts of a line between single spaces
+def Line.parts(k: X.Bytes) -> Segs:
+  match k:
+    case Nil{}:
+      [[]]
+    case Con{+b, r}:
+      Words.push(X.Code.is_space(Sd.Byte.to_u32(b)), b, Line.parts(r))
+
+# the parts that are words, up to a comment
+def Words.clean(ks: Segs) -> Segs:
+  match ks:
+    case Nil{}:
+      Nil{}
+    case Con{Nil{}, r}:
+      Words.clean(r)
+    case Con{Con{+b, k}, r}:
+      Bool.pick(Segs, U32.is_eq(Sd.Byte.to_u32(b), 35), Nil{}, Con{Con{b, k}, Words.clean(r)})
+
+def Line.of_if(hit: Bool, ws: Segs) -> Line:
+  match hit:
+    case True{}:
+      Line.import{Import.of(ws)}
+    case False{}:
+      Line.end{}
+
+def Line.of(ws: Segs) -> Line:
+  match ws:
+    case Nil{}:
+      Line.none{}
+    case Con{k, r}:
+      Line.of_if(Sd.Name.is_eq(k, X.Bytes.of(X.Text.import())), r)
+
+# the bytes up to the end of the line
+def Bytes.line(bs: X.Bytes) -> X.Bytes:
+  match bs:
+    case Nil{}:
+      Nil{}
+    case Con{+b, r}:
+      X.Bytes.name.if(Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 10)), u => Con{b, Bytes.line(r)})
+
+# an import, and where it is
+type Item is Data:
+  Item{i: Import, at: U32}
+
+type Head is Data:
+  # c: the text after the imports
+  Head{ims: List<&2, Item>, c: X.Cur}
+
+def Head.push(i: Item, h: Head) -> Head:
+  match h:
+    case Head{ims, c}:
+      Head{Con{i, ims}, c}
+
+def Head.if(c: Bool, yes: Unit -> Head, no: Unit -> Head) -> Head:
+  match c:
+    case True{}:
+      yes(Unit{})
+    case False{}:
+      no(Unit{})
+
+type HeadJob is Data:
+  HeadJob.line{}
+  HeadJob.of{l: Line, n: Nat}
+
+# the imports from the line at c on. old: the text after the last import
+def Head.read(n: Nat, j: HeadJob, +c: X.Cur, +old: X.Cur) -> Head:
+  match n j:
+    case 0n _:
+      Head{Nil{}, old}
+    case 1n+p HeadJob.line{}:
+      +l = Bytes.line(X.Cur.bs(c))
+      Head.if(U32.is_eq(X.Cur.peek(c), X.Code.end), u => Head{Nil{}, old},
+        u => Head.read(p, HeadJob.of{Line.of(Words.clean(Line.parts(l))), 1n+List.length(&2, Word(8n), l)}, c, old))
+    case 1n+p HeadJob.of{Line.none{}, m}:
+      Head.read(p, HeadJob.line{}, X.Cur.move(m, c), old)
+    case 1n+p HeadJob.of{Line.import{i}, m}:
+      +d = X.Cur.move(m, c)
+      Head.push(Item{i, X.Cur.at(c)}, Head.read(p, HeadJob.line{}, d, d))
+    case 1n+_ HeadJob.of{Line.end{}, _}:
+      Head{Nil{}, old}
+
+# Loading
+# =======
+
+# w: the names and the book so far; seen: the files that are read (True), or whose imports are read now
+type Load is Data:
+  Load{w: S.World, seen: Nm.Trie<Bool>, fs: Nm.Trie<X.Bytes>, top: Segs}
+
+type Res is Data:
+  Res.ok{l: Load}
+  # what is wrong at the byte at of the file path
+  Res.bad{path: X.Bytes, at: U32, why: X.Bytes}
+
+def Res.then(r: Res, f: Load -> Res) -> Res:
+  match r:
+    case Res.ok{l}:
+      f(l)
+    case Res.bad{path, at, why}:
+      Res.bad{path, at, why}
+
+def Load.world(l: Load) -> S.World:
+  match l:
+    case Load{w, _, _, _}:
+      w
+
+def Load.seen(l: Load, path: X.Bytes) -> Maybe<&2, Bool>:
+  match l:
+    case Load{_, seen, _, _}:
+      Nm.Trie.get(Bool, path, seen)
+
+def Load.text(l: Load, path: X.Bytes) -> Maybe<&2, X.Bytes>:
+  match l:
+    case Load{_, _, fs, _}:
+      Nm.Trie.get(X.Bytes, path, fs)
+
+def Load.mark(l: Load, path: X.Bytes, done: Bool) -> Load:
+  match l:
+    case Load{w, seen, fs, top}:
+      Load{w, Nm.Trie.set(Bool, path, Some{done}, seen), fs, top}
+
+def Load.with(l: Load, w: S.World) -> Load:
+  match l:
+    case Load{_, seen, fs, top}:
+      Load{w, seen, fs, top}
+
+def Load.top(l: Load) -> Segs:
+  match l:
+    case Load{_, _, _, top}:
+      top
+
+def World.at(w: S.World, own: X.Bytes, al: List<&2, S.Alias>) -> S.World:
+  match w:
+    case S.World{ns, bk, _, _}:
+      S.World{ns, bk, own, al}
+
+def Tld.base(t: T.Tld) -> T.Tld:
+  match t:
+    case T.Dat{n, g, A, cs, _, at}:
+      T.Dat{n, g, A, cs, True{}, at}
+    case T.Def{n, x, ks, A, v, u, f, _, at, m}:
+      T.Def{n, x, ks, A, v, u, f, True{}, at, m}
+
+def Book.base_at(+b: T.Book, k: U32, t: Maybe<&2, T.Tld>) -> T.Book:
+  match t:
+    case None{}:
+      b
+    case Some{t}:
+      T.Book.put(b, k, Tld.base(t))
+
+# the first n declarations of ks are Base's
+def Book.base(ks: +List<U32>, n: Nat, +b: T.Book) -> T.Book:
+  match ks n:
+    case Con{+k, r} 1n+p:
+      Book.base(r, p, Book.base_at(b, k, T.Book.tld(b, k)))
+    case _ _:
+      b
+
+def Book.count(b: T.Book) -> U32:
+  match b:
+    case T.Book{_, _, _, n}:
+      n
+
+def Book.order(b: T.Book) -> +List<U32>:
+  match b:
+    case T.Book{_, _, o, _}:
+      o
+
+def World.base(is_base: Bool, +old: S.World, +w: S.World) -> S.World:
+  match is_base:
+    case False{}:
+      w
+    case True{}:
+      +b = S.World.book(w)
+      S.World.rebook(w, Book.base(Book.order(b), U32.to_nat(U32.sub(Book.count(b), Book.count(S.World.book(old)))), b))
+
+def Load.parsed(r: S.Out<Unit>, +path: X.Bytes, +l: Load) -> Res:
+  match r:
+    case S.Bad{at, why}:
+      Res.bad{path, at, X.Bytes.of(why)}
+    case S.Got{s, _}:
+      Res.ok{Load.mark(Load.with(l, World.base(Sd.Name.is_eq(path, X.Bytes.of("Base")), Load.world(l), S.State.world(s))), path, True{})}
+
+def Alias.fresh(al: List<&2, S.Alias>, k: X.Bytes) -> Bool:
+  Maybe.is_none(&2, X.Bytes, S.Alias.find(al, k))
+
+def Res.if(c: Bool, no: Unit -> Res, yes: Unit -> Res) -> Res:
+  match c:
+    case True{}:
+      yes(Unit{})
+    case False{}:
+      no(Unit{})
+
+type Job is Data:
+  # the file path, whose names are in the namespace ns
+  Job.file{path: X.Bytes, ns: X.Bytes}
+  Job.open{path: X.Bytes, ns: X.Bytes, seen: Maybe<&2, Bool>, text: Maybe<&2, X.Bytes>}
+  # its imports is, then its text c. al: the aliases of the imports before
+  Job.head{path: X.Bytes, ns: X.Bytes, ims: List<&2, Item>, al: List<&2, S.Alias>, c: X.Cur}
+  # the import of the file ks as a
+  Job.import{path: X.Bytes, ns: X.Bytes, ims: List<&2, Item>, al: List<&2, S.Alias>, c: X.Cur, at: U32, a: X.Bytes, ks: Segs, ok: Bool}
+
+def Job.of(path: X.Bytes, ns: X.Bytes, h: Head) -> Job:
+  match h:
+    case Head{ims, c}:
+      Job.head{path, ns, ims, Nil{}, c}
+
+def Load.go(n: Nat, j: Job, +l: Load) -> Res:
+  match n j:
+    case 0n _:
+      Res.bad{Nil{}, 0, X.Bytes.of("fewer files")}
+    case 1n+p Job.file{+path, ns}:
+      Load.go(p, Job.open{path, ns, Load.seen(l, path), Load.text(l, path)}, l)
+    case 1n+_ Job.open{_, _, Some{True{}}, _}:
+      Res.ok{l}
+    case 1n+_ Job.open{path, _, Some{False{}}, _}:
+      Res.bad{path, 0, X.Bytes.of("no import cycle")}
+    case 1n+_ Job.open{path, _, None{}, None{}}:
+      Res.bad{path, 0, X.Bytes.of("a file (it does not exist)")}
+    case 1n+p Job.open{+path, ns, None{}, Some{text}}:
+      +c = X.Cur.first(text)
+      Load.go(p, Job.of(path, ns, Head.read(1000000000n, HeadJob.line{}, c, c)), Load.mark(l, path, False{}))
+    case 1n+_ Job.head{+path, ns, Nil{}, al, c}:
+      Load.parsed(P.File.parse(c, World.at(Load.world(l), ns, al)), path, l)
+    case 1n+_ Job.head{path, _, Con{Item{Import.bad{}, at}, _}, _, _}:
+      Res.bad{path, at, X.Bytes.of("an import ('import Base', or 'import <path>.bend as <Name>')")}
+    case 1n++p Job.head{+path, +ns, Con{Item{Import.base{}, _}, +ims}, +al, +c}:
+      Res.then(Load.go(p, Job.file{X.Bytes.of("Base"), Nil{}}, l), m => Load.go(p, Job.head{path, ns, ims, al, c}, m))
+    case 1n+p Job.head{+path, ns, Con{Item{Import.file{+k, +a}, at}, ims}, +al, c}:
+      +ks = Segs.start(Path.parts(Bytes.stem(k)))
+      +to = Segs.resolve(ks, Path.dir(path))
+      Load.go(p, Job.import{path, ns, ims, al, c, at, a, to,
+        Bool.and(P.Bytes.ends(k, ".bend"), Bool.and(Alias.fresh(al, a), Segs.is_path(ks)))}, l)
+    case 1n+_ Job.import{path, _, _, _, _, at, _, _, False{}}:
+      Res.bad{path, at, X.Bytes.of("a path of plain names that ends in .bend, and a fresh alias")}
+    case 1n++p Job.import{+path, +ns, +ims, +al, +c, +at, +a, +to, True{}}:
+      +sub = Segs.relative(Load.top(l), to)
+      Res.if(Segs.is_ok(sub, True{}), u => Res.bad{path, at, X.Bytes.of("a path of plain names from the folder of the program")},
+        u => Res.then(Load.go(p, Job.file{X.Bytes.cat(Path.join(to), X.Bytes.of(".bend")), Path.join(sub)}, l),
+          m => Load.go(p, Job.head{path, ns, ims, Con{S.Alias{a, Path.join(sub)}, al}, c}, m)))
+
+def World.first() -> S.World:
+  S.World{X.Names.first, T.Book{T.Tip{}, T.Tip{}, Nil{}, 0}, Nil{}, Nil{}}
+
+def Load.first(f: Files) -> Res:
+  match f:
+    case Files{+first, all}:
+      Load.go(1000000000n, Job.file{first, Nil{}},
+        Load{World.first, Nm.Trie.empty{}, all, List.reverse(&2, X.Bytes, Path.dir(first))})
+
+# the declarations of the program in the bundle bs
+def Load.bundle(bs: X.Bytes) -> Res:
+  Load.first(Files.read(1000000000n, bs, Nil{}, Nm.Trie.empty{}))

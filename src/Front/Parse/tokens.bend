@@ -1,0 +1,408 @@
+import Base
+import ../../Shared/shared.bend as Sd
+import ../Term/impl.bend as T
+import ../Text/impl.bend as X
+import ./state.bend as S
+
+# Operators
+# =========
+
+# What an operator makes
+type Act is Data:
+  Act.arrow{}
+  Act.less{}
+  Act.min{}
+  # a call of the def k
+  Act.name{k: U32}
+  # the constructor k
+  Act.ctr{k: U32}
+  # a call of the method k of the type that is named around it
+  Act.type{k: U32}
+  Act.none{}
+
+type Infix is Data:
+  Infix{s: String, prc: U32, right: Bool, act: Act}
+
+# A longer operator comes before the ones that it starts with. "<-" makes nothing: it is here so that it is
+# not read as "<"
+def Infix.all() -> +List<Infix>:
+  [Infix{"<&>", 5, True{}, Act.min{}},
+    Infix{"<-", 0, False{}, Act.none{}},
+    Infix{"<=", 4, False{}, Act.type{X.K.is_le}},
+    Infix{"<>", 5, True{}, Act.ctr{X.K.Con}},
+    Infix{"<<", 9, False{}, Act.type{X.K.shln}},
+    Infix{"->", 0, True{}, Act.arrow{}},
+    Infix{"&&", 3, False{}, Act.name{X.K.and}},
+    Infix{"||", 2, False{}, Act.name{X.K.or}},
+    Infix{">=", 4, False{}, Act.type{X.K.is_ge}},
+    Infix{">>", 9, False{}, Act.type{X.K.shrn}},
+    Infix{".|.", 6, False{}, Act.type{X.K.bit_or}},
+    Infix{".^.", 7, False{}, Act.type{X.K.bit_xor}},
+    Infix{".&.", 8, False{}, Act.type{X.K.bit_and}},
+    Infix{"++", 5, True{}, Act.name{X.K.append}},
+    Infix{"<", 4, False{}, Act.less{}},
+    Infix{">", 4, False{}, Act.type{X.K.is_gt}},
+    Infix{"-", 10, False{}, Act.type{X.K.sub}},
+    Infix{"&", 1, True{}, Act.name{X.K.Pair}},
+    Infix{"|", 1, True{}, Act.name{X.K.Or}},
+    Infix{"+", 10, False{}, Act.type{X.K.add}},
+    Infix{"*", 11, False{}, Act.type{X.K.mul}},
+    Infix{"/", 11, False{}, Act.type{X.K.div}},
+    Infix{"%", 11, False{}, Act.type{X.K.mod}}]
+
+def Infix.find.if(hit: Bool, x: Infix, rest: Unit -> Maybe<&2, Infix>) -> Maybe<&2, Infix>:
+  match hit:
+    case True{}:
+      Some{x}
+    case False{}:
+      rest(Unit{})
+
+def Infix.find(xs: +List<Infix>, +c: X.Cur) -> Maybe<&2, Infix>:
+  match xs:
+    case Nil{}:
+      None{}
+    case Con{Infix{+s, prc, r, a}, xr}:
+      Infix.find.if(X.Cur.has(c, s), Infix{s, prc, r, a}, u => Infix.find(xr, c))
+
+# What comes after a term
+type Next is Data:
+  Next.stop{}
+  Next.call{}
+  Next.bang{}
+  Next.index{}
+  Next.lam{}
+  Next.infix{n: Nat, prc: U32, right: Bool, act: Act}
+
+def Next.if(hit: Bool, yes: Next, no: Unit -> Next) -> Next:
+  match hit:
+    case True{}:
+      yes
+    case False{}:
+      no(Unit{})
+
+# whether the operator whose head is o ends the term. x: the character after it; gl: no space is before it;
+# low: it binds less than the term around it
+def Infix.is_end(+o: U32, +one: Bool, +x: U32, +gl: Bool, low: Bool) -> Bool:
+  Bool.or(Bool.and(low, Bool.not(Bool.and(Bool.and(one, U32.is_eq(o, 60)), gl))),
+    Bool.or(Bool.and(Bool.and(one, Bool.or(U32.is_eq(o, 45), U32.is_eq(o, 43))), Bool.or(U32.is_eq(x, 62), X.Code.is_head(x))),
+      Bool.or(Bool.and(U32.is_eq(o, 62), gl), Bool.and(U32.is_eq(o, 37), Bool.not(X.Code.is_space(x))))))
+
+def Next.op(m: Maybe<&2, Infix>, +c: X.Cur, lvl: U32) -> Next:
+  match m:
+    case None{}:
+      Next.stop{}
+    case Some{Infix{_, _, _, Act.none{}}}:
+      Next.stop{}
+    case Some{Infix{s, +prc, r, act}}:
+      +n = X.Text.len(s)
+      Bool.pick(Next, Infix.is_end(X.Cur.peek(c), Nat.is_eq(n, 1n), X.Cur.peek(X.Cur.move(n, c)), Bool.not(X.Cur.sp(c)), U32.is_lt(prc, lvl)),
+        Next.stop{}, Next.infix{n, prc, r, act})
+
+def Next.of(+c: X.Cur, +lvl: U32) -> Next:
+  +par = X.Cur.has(c, "(")
+  +ind = X.Cur.has(c, "[")
+  Next.if(Bool.and(X.Cur.nl(c), Bool.or(par, ind)), Next.stop{},
+    u => Next.if(par, Next.call{},
+      u => Next.if(X.Cur.has(c, "!("), Next.bang{},
+        u => Next.if(ind, Next.index{},
+          u => Next.if(Bool.and(U32.is_zero(lvl), X.Cur.has(c, "=>")), Next.lam{},
+            u => Next.op(Infix.find(Infix.all, c), c, lvl))))))
+
+# Characters
+# ==========
+
+def Hex.digit(+c: U32) -> Maybe<&2, U32>:
+  +d = U32.or(c, 32)
+  Bool.pick(Maybe<&2, U32>, X.Code.is_digit(c), Some{U32.sub(c, 48)},
+    Bool.pick(Maybe<&2, U32>, X.Code.in(d, 97, 102), Some{U32.sub(d, 87)}, None{}))
+
+type Hex is Data:
+  Hex{v: U32, n: Nat, c: X.Cur}
+
+def Hex.read.if(d: Maybe<&2, U32>, old: Hex, more: U32 -> Hex) -> Hex:
+  match d:
+    case None{}:
+      old
+    case Some{x}:
+      more(x)
+
+# up to f hexadecimal digits. v: the value of the ones before; n: how many they are
+def Hex.read(f: Nat, +c: X.Cur, +v: U32, +n: Nat) -> Hex:
+  match f:
+    case 0n:
+      Hex{v, n, c}
+    case 1n+p:
+      Hex.read.if(Hex.digit(X.Cur.peek(c)), Hex{v, n, c}, x => Hex.read(p, X.Cur.next(c), U32.add(U32.shln(v, 4n), x), 1n+n))
+
+def Char.hex(h: Hex) -> S.P(U32):
+  match h:
+    case Hex{v, 0n, _}:
+      S.P.fail(U32, "an escape")
+    case Hex{+v, 1n+_, +c}:
+      do S.P<U32>:
+        S.P.need(X.Cur.has(c, "}"), "an escape")
+        S.P.move(X.Cur.next(c))
+        return v
+
+def Char.escape(+c: U32) -> Maybe<&2, U32>:
+  Bool.pick(Maybe<&2, U32>, U32.is_eq(c, 110), Some{10},
+    Bool.pick(Maybe<&2, U32>, U32.is_eq(c, 116), Some{9},
+      Bool.pick(Maybe<&2, U32>, U32.is_eq(c, 114), Some{13},
+        Bool.pick(Maybe<&2, U32>, U32.is_eq(c, 48), Some{0},
+          Bool.pick(Maybe<&2, U32>, Bool.or(U32.is_eq(c, 92), Bool.or(U32.is_eq(c, 39), U32.is_eq(c, 34))), Some{c}, None{})))))
+
+def Char.escaped(m: Maybe<&2, U32>) -> S.P(U32):
+  match m:
+    case None{}:
+      S.P.fail(U32, "an escape")
+    case Some{+c}:
+      do S.P<U32>:
+        S.P.step(1n)
+        return c
+
+# n more bytes of a character
+def Char.tail(n: Nat, +v: U32) -> S.P(U32):
+  match n:
+    case 0n:
+      S.P.pure(U32, v)
+    case 1n+p:
+      do S.P<U32>:
+        +b : U32 <- S.P.peek
+        S.P.need(X.Code.in(b, 128, 191), "a character")
+        S.P.step(1n)
+        Char.tail(p, U32.add(U32.shln(v, 6n), U32.sub(b, 128)))
+
+def Char.utf8(+b: U32) -> S.P(U32):
+  do S.P<U32>:
+    S.P.need(Bool.or(U32.is_lt(b, 128), X.Code.in(b, 194, 244)), "a character")
+    S.P.step(1n)
+    S.P.if(U32, U32.is_lt(b, 128), u => S.P.pure(U32, b),
+      u => S.P.if(U32, U32.is_lt(b, 224), u => Char.tail(1n, U32.sub(b, 192)),
+        u => S.P.if(U32, U32.is_lt(b, 240), u => Char.tail(2n, U32.sub(b, 224)), u => Char.tail(3n, U32.sub(b, 240)))))
+
+# a character of a text, or an escape
+def Char.read() -> S.P(U32):
+  do S.P<U32>:
+    esc : Bool <- S.P.take("\\")
+    +c : X.Cur <- S.P.cur
+    S.P.if(U32, esc,
+      u => S.P.if(U32, X.Cur.has(c, "u{"),
+        u => Char.hex(Hex.read(8n, X.Cur.move(2n, c), 0, 0n)),
+        u => Char.escaped(Char.escape(X.Cur.peek(c)))),
+      u => Char.utf8(X.Cur.peek(c)))
+
+# the characters up to the quote
+def Char.text(n: Nat, +acc: +List<U32>) -> S.P(+List<U32>):
+  match n:
+    case 0n:
+      S.P.fail(+List<U32>, "a shorter text")
+    case 1n+p:
+      do S.P<+List<U32>>:
+        end : Bool <- S.P.take("\"")
+        S.P.if(+List<U32>, end, u => S.P.pure(+List<U32>, List.reverse(&2, U32, acc)), u => do S.P<+List<U32>>:
+          c : U32 <- Char.read
+          Char.text(p, Con{c, acc}))
+
+def Code.is_scalar(+c: U32) -> Bool:
+  Bool.and(U32.is_le(c, 1114111), Bool.not(X.Code.in(c, 55296, 57343)))
+
+def Text.is_plain(cs: +List<U32>) -> Bool:
+  match cs:
+    case Nil{}:
+      True{}
+    case Con{c, r}:
+      Bool.and(Code.is_scalar(c), Text.is_plain(r))
+
+def Text.chain(cs: +List<U32>) -> T.Term:
+  match cs:
+    case Nil{}:
+      T.Ctr{X.K.SNil, T.End{}}
+    case Con{c, r}:
+      T.Ctr{X.K.SCon, T.Term.args2(T.Ctr{X.K.Chr, T.Term.args1(T.Wrd{X.K.U32, c})}, Text.chain(r))}
+
+# the text cs: one literal, or its characters when one is no Unicode scalar value
+def Text.term(+cs: +List<U32>) -> T.Term:
+  Bool.pick(T.Term, Text.is_plain(cs), T.Str{cs}, Text.chain(cs))
+
+# Numbers
+# =======
+
+type Digits is Data:
+  Digits{ds: +List<U32>, c: X.Cur}
+
+def Digits.if(hit: Bool, yes: Unit -> Digits, no: Unit -> Digits) -> Digits:
+  match hit:
+    case True{}:
+      yes(Unit{})
+    case False{}:
+      no(Unit{})
+
+# the digits from c on, before those of acc in reverse
+def Digits.read(n: Nat, +c: X.Cur, +acc: +List<U32>) -> Digits:
+  match n:
+    case 0n:
+      Digits{List.reverse(&2, U32, acc), c}
+    case 1n+p:
+      +d = X.Cur.peek(c)
+      Digits.if(X.Code.is_digit(d), u => Digits.read(p, X.Cur.next(c), Con{U32.sub(d, 48), acc}), u => Digits{List.reverse(&2, U32, acc), c})
+
+def Num.value.if(big: Bool, rest: Unit -> Maybe<&2, U32>) -> Maybe<&2, U32>:
+  match big:
+    case True{}:
+      None{}
+    case False{}:
+      rest(Unit{})
+
+# the number that the digits write, when it is a U32
+def Num.value(ds: +List<U32>, +v: U32) -> Maybe<&2, U32>:
+  match ds:
+    case Nil{}:
+      Some{v}
+    case Con{+d, r}:
+      Num.value.if(Bool.or(U32.is_gt(v, 429496729), Bool.and(U32.is_eq(v, 429496729), U32.is_gt(d, 5))),
+        u => Num.value(r, U32.add(U32.mul(v, 10), d)))
+
+# Floats
+# ------
+#
+# A decimal is its digits, n of them before the point. It is halved or doubled until its whole part has the
+# 24 bits of an F32, and then rounded once.
+
+def Dec.halve(ds: +List<U32>, c: Bool) -> +List<U32>:
+  match ds:
+    case Nil{}:
+      match c:
+        case True{}:
+          [5]
+        case False{}:
+          []
+    case Con{d, r}:
+      +x = U32.add(d, Bool.pick(U32, c, 10, 0))
+      Con{U32.shr(x), Dec.halve(r, U32.is_eq(U32.and(x, 1), 1))}
+
+type Twice is Data:
+  Twice{c: U32, ds: +List<U32>}
+
+def Twice.put(d: U32, r: Twice) -> Twice:
+  match r:
+    case Twice{c, +ds}:
+      +x = U32.add(U32.shl(d), c)
+      +o = U32.is_ge(x, 10)
+      Twice{Bool.to_u32(o), Con{Bool.pick(U32, o, U32.sub(x, 10), x), ds}}
+
+def Dec.twice(ds: +List<U32>) -> Twice:
+  match ds:
+    case Nil{}:
+      Twice{0, Nil{}}
+    case Con{d, r}:
+      Twice.put(d, Dec.twice(r))
+
+type Dec is Data:
+  Dec{n: Nat, ds: +List<U32>}
+
+def Dec.double.at(+n: Nat, r: Twice) -> Dec:
+  match r:
+    case Twice{+c, +ds}:
+      Bool.pick(Dec, U32.is_zero(c), Dec{n, ds}, Dec{1n+n, Con{c, ds}})
+
+# the whole part, or a large number for one with more than 9 digits
+def Dec.whole(n: Nat, ds: +List<U32>, +v: U32) -> U32:
+  match n ds:
+    case 1n+p Con{d, r}:
+      Dec.whole(p, r, Bool.pick(U32, U32.is_ge(v, 100000000), 999999999, U32.add(U32.mul(v, 10), d)))
+    case 1n+p Nil{}:
+      Dec.whole(p, Nil{}, Bool.pick(U32, U32.is_ge(v, 100000000), 999999999, U32.mul(v, 10)))
+    case 0n _:
+      v
+
+def Dec.is_zero(ds: +List<U32>) -> Bool:
+  match ds:
+    case Nil{}:
+      True{}
+    case Con{d, r}:
+      Bool.and(U32.is_zero(d), Dec.is_zero(r))
+
+# whether the part after the point rounds up, for a whole part that is odd or not
+def Dec.up(ds: +List<U32>, odd: Bool) -> Bool:
+  match ds:
+    case Nil{}:
+      False{}
+    case Con{+d, r}:
+      Bool.or(U32.is_gt(d, 5), Bool.and(U32.is_eq(d, 5), Bool.or(odd, Bool.not(Dec.is_zero(r)))))
+
+# the bits of w * 2^(k - 200), for a w that has 24 bits or, for the least k, less
+def Bits.make(+w: U32, k: U32) -> U32:
+  Bool.pick(U32, U32.is_lt(w, 8388608), w, U32.add(U32.shln(U32.sub(k, 50), 23n), U32.sub(w, 8388608)))
+
+def Float.if(-A: Data, c: Bool, yes: Unit -> A, no: Unit -> A) -> A:
+  match c:
+    case True{}:
+      yes(Unit{})
+    case False{}:
+      no(Unit{})
+
+# the bits of the F32 that is the nearest to d * 2^(k - 200)
+def Float.bits(f: Nat, d: Dec, +k: U32) -> U32:
+  match f d:
+    case 0n _:
+      0
+    case 1n+p Dec{+n, +ds}:
+      +w = Dec.whole(n, ds, 0)
+      +q = p
+      Float.if(U32, U32.is_ge(w, 16777216), u => Float.bits(q, Dec{n, Dec.halve(ds, False{})}, U32.add(k, 1)),
+        u => Float.if(U32, Bool.and(U32.is_lt(w, 8388608), U32.is_gt(k, 51)),
+          u => Float.bits(q, Dec.double.at(n, Dec.twice(ds)), U32.sub(k, 1)),
+          u => Bool.pick(U32, U32.is_ge(k, 305), 2139095040, Bits.make(U32.add(w, Bool.to_u32(Dec.up(List.drop(&2, U32, ds, n), U32.is_eq(U32.and(w, 1), 1)))), k))))
+
+def Zeros.add(n: Nat, ds: +List<U32>) -> +List<U32>:
+  match n:
+    case 0n:
+      ds
+    case 1n+p:
+      Con{0, Zeros.add(p, ds)}
+
+# d * 10^e, or 10^-e
+def Dec.shift(d: Dec, neg: Bool, +e: Nat) -> Dec:
+  match d neg:
+    case Dec{n, ds} False{}:
+      Dec{Nat.add(n, e), ds}
+    case Dec{+n, ds} True{}:
+      Dec{Nat.sub(n, e), Zeros.add(Nat.sub(e, n), ds)}
+
+def Float.term(+b: U32) -> S.P(T.Term):
+  do S.P<T.Term>:
+    S.P.need(U32.is_lt(b, 2139095040), "a float that an F32 can hold")
+    return T.Wrd{X.K.F32, b}
+
+def Digits.ds(d: Digits) -> +List<U32>:
+  match d:
+    case Digits{ds, _}:
+      ds
+
+def Digits.cur(d: Digits) -> X.Cur:
+  match d:
+    case Digits{_, c}:
+      c
+
+# the most that an exponent counts: no F32 has one of 1000
+def Exp.value(ds: +List<U32>) -> Nat:
+  U32.to_nat(U32.min(1000, Maybe.default(&2, U32, Num.value(ds, 0), 1000)))
+
+# the exponent at c, an e with or without a sign, of the number d
+def Float.exp(+d: Dec, +c: X.Cur, +e: X.Cur, neg: Bool) -> S.P(T.Term):
+  +x = Digits.read(1000000n, e, Nil{})
+  +has = Bool.and(U32.is_eq(U32.or(X.Cur.peek(c), 32), 101), X.Code.is_digit(X.Cur.peek(e)))
+  do S.P<T.Term>:
+    S.P.move(Bool.pick(X.Cur, has, Digits.cur(x), c))
+    Float.term(Float.bits(100000n, Bool.pick(Dec, has, Dec.shift(d, neg, Exp.value(Digits.ds(x))), d), 200))
+
+# the float whose digits before the point are ds, and that goes on with the ones of f
+def Float.read(ds: +List<U32>, f: Digits) -> S.P(T.Term):
+  match f:
+    case Digits{fs, +c}:
+      +a = X.Cur.next(c)
+      +s = X.Cur.peek(a)
+      +neg = U32.is_eq(s, 45)
+      +n = {ds : +List<U32>}
+      Float.exp(Dec{List.length(&2, U32, n), List.append(&2, U32, n, fs)}, c,
+        Bool.pick(X.Cur, Bool.or(neg, U32.is_eq(s, 43)), X.Cur.next(a), a), neg)
