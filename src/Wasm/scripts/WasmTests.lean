@@ -15,6 +15,11 @@ import Shared.Script
 --     [THREADS=n] [PRIOR=<old file.log>] [JOBS=<file>] OUT=<file.log> \
 --     lake lean src/Wasm/scripts/WasmTests.lean
 --
+-- With RUNNER=<file.wasm> in place of BOOK, the compiled model gives what the model gives
+-- (src/Wasm/tests/model.ts writes the module, and runner.ts runs it, with the bun at BUN), and the
+-- rest is the same. That rests on the laws of src/main.wasm, which speak of the model that they
+-- were proven with.
+--
 -- THREADS threads (default 1) take the scripts from one queue, slowest first by
 -- the times of an earlier OUT at PRIOR (scripts it does not time first, then
 -- by name); the counts are the same for any THREADS.
@@ -346,51 +351,53 @@ partial def resultPat (p : Sexp) : Except String (Val → Bool) :=
 -- Running
 -- -------
 
+-- the names in the book of the model's defs that the harness uses
+abbrev Names := List (String × String)
+
 structure Cfg where
   B : Book
   -- the model's fuel: each run's variable 0 (stepsWith)
   fuel : Term
   engine : Term
-  -- the names in the book of the model's defs that the harness uses
-  names : List (String × String)
+  names : Names
   -- the type of the engine's answers to calls (Wasm.Engine's calls)
   calls : Term
 
 -- the name in the book of the model's def k
-def Cfg.name (c : Cfg) (k : String) : String := (c.names.lookup k).getD k
+def Names.name (ns : Names) (k : String) : String := (ns.lookup k).getD k
 
 -- the term of Wasm.Value's constructor k with the fields fs
-def Cfg.value (c : Cfg) (k : String) (fs : List Term) : Term := ctor s!"{c.name "Wasm.Value"}.{k}" fs
+def Names.value (ns : Names) (k : String) (fs : List Term) : Term := ctor s!"{ns.name "Wasm.Value"}.{k}" fs
 
 -- the term of a null reference of the heap type ht, as a binary script
 -- prints it, or why the model does not take it
-def Cfg.null (c : Cfg) (ht : String) : Except String Term :=
-  let heap (k : String) (fs : List Term) := ctor s!"{c.name "Wasm.Heaptype"}.{k}" fs
+def Names.null (ns : Names) (ht : String) : Except String Term :=
+  let heap (k : String) (fs : List Term) := ctor s!"{ns.name "Wasm.Heaptype"}.{k}" fs
   if ["func", "nofunc", "extern", "noextern", "exn", "noexn"].contains ht then
-    .ok (c.value "null" [heap ht []])
+    .ok (ns.value "null" [heap ht []])
   else if ["any", "none", "eq", "i31", "struct", "array"].contains ht then .error "Wasm GC"
   else match ht.toNat? with
-    | some x => .ok (c.value "null" [heap "idx" [u32 x]])
+    | some x => .ok (ns.value "null" [heap "idx" [u32 x]])
     | none => .error "literals of another kind"
 
 -- the term of a literal of a binary script (Wasm.Value), or why the model
 -- does not take it; the harness gives an external value (ref.extern n) the
 -- address n
-def Cfg.literal (c : Cfg) (e : Sexp) : Except String Term :=
+def Names.literal (ns : Names) (e : Sexp) : Except String Term :=
   let lit (v : Option Nat) (f : Nat → Term) : Except String Term :=
     match v with
     | some v => .ok (f v)
     | none => .error "literals of another kind"
   match e with
-  | .list [.atom "i32.const", .atom n] => lit (intLit 32 n) fun v => c.value "i32" [u32 v]
-  | .list [.atom "i64.const", .atom n] => lit (intLit 64 n) fun v => c.value "i64" [bits 64 v]
-  | .list [.atom "f32.const", .atom n] => lit (floatLit 8 23 n) fun v => c.value "f32" [bits 32 v]
-  | .list [.atom "f64.const", .atom n] => lit (floatLit 11 52 n) fun v => c.value "f64" [bits 64 v]
+  | .list [.atom "i32.const", .atom n] => lit (intLit 32 n) fun v => ns.value "i32" [u32 v]
+  | .list [.atom "i64.const", .atom n] => lit (intLit 64 n) fun v => ns.value "i64" [bits 64 v]
+  | .list [.atom "f32.const", .atom n] => lit (floatLit 8 23 n) fun v => ns.value "f32" [bits 32 v]
+  | .list [.atom "f64.const", .atom n] => lit (floatLit 11 52 n) fun v => ns.value "f64" [bits 64 v]
   | .list (.atom "v128.const" :: .atom sh :: ls) =>
     lit ((lanesOf sh ls numLit).map fun (w, xs) => xs.foldr (fun x v => x + 2 ^ w * v) 0)
-      fun v => c.value "v128" [bits 128 v]
-  | .list [.atom "ref.null", .atom ht] => c.null ht
-  | .list [.atom "ref.extern", .atom n] => lit n.toNat? fun a => c.value "extern" [u32 a]
+      fun v => ns.value "v128" [bits 128 v]
+  | .list [.atom "ref.null", .atom ht] => ns.null ht
+  | .list [.atom "ref.extern", .atom n] => lit n.toNat? fun a => ns.value "extern" [u32 a]
   | .list [.atom "ref.host", _] => .error "Wasm GC"
   | _ => .error "literals of another kind"
 
@@ -430,17 +437,17 @@ partial def replaceCalls (B : Book) (calls cs ty t : Term) : Term × Nat :=
 -- the instance i with the engine's answers cs to the calls after it, when it
 -- holds them in one place
 def Cfg.withCalls (c : Cfg) (i : Term) (cs : Term) : Option Term :=
-  match replaceCalls c.B c.calls cs (Ref (c.name "Wasm.Instance")) i with
+  match replaceCalls c.B c.calls cs (Ref (c.names.name "Wasm.Instance")) i with
   | (i, 1) => some i
   | _ => none
 
--- how an instantiation ends (Wasm.Made)
-inductive Made where
-  | inst : Term → Made
+-- how an instantiation ends (Wasm.Made). ι: what stands for an instance
+inductive Made (ι : Type) where
+  | inst : ι → Made ι
   | unsupported | refused | out_of_memory | trap | exception | out_of_stack | not_done | stuck
 
-def instantiate (c : Cfg) (w : List UInt8) : Made :=
-  match c.eval (App Q1 (App Q1 (App Q1 (Ref (c.name "Wasm.instantiate")) (Var 0)) (bytes w)) c.engine) with
+def Cfg.instantiate (c : Cfg) (w : List UInt8) : Made Term :=
+  match c.eval (App Q1 (App Q1 (App Q1 (Ref (c.names.name "Wasm.instantiate")) (Var 0)) (bytes w)) c.engine) with
   | some ("Wasm.Made.instance", [i, _]) => .inst i
   | some ("Wasm.Made.unsupported", []) => .unsupported
   | some ("Wasm.Made.refused", []) => .refused
@@ -452,39 +459,155 @@ def instantiate (c : Cfg) (w : List UInt8) : Made :=
   | _ => .stuck
 
 -- how an invocation ends (Wasm.Invoked)
-inductive Invoked where
-  | values : List Val → Term → Invoked
-  | trap : Term → Invoked
-  | exception : Term → Invoked
-  | out_of_stack : Term → Invoked
+inductive Invoked (ι : Type) where
+  | values : List Val → ι → Invoked ι
+  | trap : ι → Invoked ι
+  | exception : ι → Invoked ι
+  | out_of_stack : ι → Invoked ι
   | not_done | unsupported | stuck
 
 -- the depth past which the engine of assert_exhaustion refuses a call
 def exhaustDepth : Nat := 64
 
--- an invocation of the export name of the instance i on the arguments args
--- (Wasm.Value)
-def invoke (c : Cfg) (i : Term) (name : List UInt8) (args : List Term) : Invoked :=
-  let t := App Q1 (App Q1 (App Q1 (App Q1 (Ref (c.name "Wasm.invoke")) (Var 0)) i) (bytes name)) (list args)
-  match c.eval t with
-  | some ("Wasm.Invoked.values", [vs, i', _]) =>
-    match (unlist vs).bind (·.mapM unval) with
-    | some vs => .values vs i'
-    | none => .stuck
-  | some ("Wasm.Invoked.trap", [i']) => .trap i'
-  | some ("Wasm.Invoked.exception", [i']) => .exception i'
-  | some ("Wasm.Invoked.out__of__stack", [i']) => .out_of_stack i'
-  | some ("Wasm.Invoked.not__done", []) => .not_done
-  | some ("Wasm.Invoked.unsupported", []) => .unsupported
-  | _ => .stuck
+-- Model.invoke by the interpreter
+def Cfg.invoke (c : Cfg) (i : Term) (exhaust : Bool) (name : List UInt8) (args : List Term) : Invoked Term :=
+  let calls := list (List.replicate (exhaustDepth + 1) (Form.nat exhaustDepth))
+  match if exhaust then c.withCalls i calls else some i with
+  | none => .stuck
+  | some i =>
+    match c.eval (App Q1 (App Q1 (App Q1 (App Q1 (Ref (c.names.name "Wasm.invoke")) (Var 0)) i) (bytes name)) (list args)) with
+    | some ("Wasm.Invoked.values", [vs, i', _]) =>
+      match (unlist vs).bind (·.mapM unval) with
+      | some vs => .values vs i'
+      | none => .stuck
+    | some ("Wasm.Invoked.trap", [i']) => .trap i'
+    | some ("Wasm.Invoked.exception", [i']) => .exception i'
+    | some ("Wasm.Invoked.out__of__stack", [i']) => ((c.withCalls i' (list [])).map .out_of_stack).getD .stuck
+    | some ("Wasm.Invoked.not__done", []) => .not_done
+    | some ("Wasm.Invoked.unsupported", []) => .unsupported
+    | _ => .stuck
 
--- the value of the global that the instance i exports as name (Wasm.get):
--- none when the model gives none, and nothing when it gets stuck
-def getGlobal (c : Cfg) (i : Term) (name : List UInt8) : Option (Option Val) :=
-  match c.eval (App Q1 (App Q1 (Ref (c.name "Wasm.get")) i) (bytes name)) with
+-- Model.get by the interpreter
+def Cfg.get (c : Cfg) (i : Term) (name : List UInt8) : Option (Option Val) :=
+  match c.eval (App Q1 (App Q1 (Ref (c.names.name "Wasm.get")) i) (bytes name)) with
   | some ("Some", [v]) => (unval v).map some
   | some ("None", []) => some none
   | _ => none
+
+-- who gives what the model gives, with ι for an instance
+structure Model (ι : Type) where
+  -- the names that the arguments of invoke have
+  names : Names
+  -- before each script
+  start : IO Unit
+  -- an instance of the module of these bytes
+  instantiate : List UInt8 → IO (Made ι)
+  -- an invocation of the export of the instance with this name on these arguments (Wasm.Value).
+  -- With True, on an engine that holds exhaustDepth frames at each of its next exhaustDepth + 1
+  -- calls; when it refuses one, the instance after it is on an engine that grants each call
+  invoke : ι → Bool → List UInt8 → List Term → IO (Invoked ι)
+  -- the value of the global that the instance exports with this name (Wasm.get): none when the
+  -- model gives none, and nothing when it gets stuck
+  get : ι → List UInt8 → IO (Option (Option Val))
+
+-- The compiled model
+-- ------------------
+--
+-- src/Wasm/tests/runner.bend says what the bytes of an action and of its reply are.
+
+-- the k low bytes of n, the lowest first
+def bytesLE (k n : Nat) : List UInt8 := (List.range k).map fun i => (n / 256 ^ i).toUInt8
+
+def unbytesLE (bs : List UInt8) : Nat := bs.foldr (fun b n => b.toNat + 256 * n) 0
+
+-- the next n bytes of h, after acc
+partial def readExact (h : IO.FS.Handle) (n : Nat) (acc : ByteArray := .empty) : IO ByteArray := do
+  if acc.size == n then return acc
+  let bs ← h.read (n - acc.size).toUSize
+  if bs.isEmpty then throw (IO.userError "the runner of the compiled model stopped")
+  readExact h n (acc ++ bs)
+
+-- the kinds of numbers and of external values, by their byte, with their sizes in bytes
+def kinds : List (String × Nat) := [("i32", 4), ("i64", 8), ("f32", 4), ("f64", 8), ("v128", 16), ("extern", 4)]
+
+-- the heap types of nulls, by their byte
+def heaptypes : List String := ["func", "nofunc", "extern", "noextern", "exn", "noexn", "idx"]
+
+-- the 17 bytes of the argument t (Names.literal, with no names)
+def argBytes (t : Term) : Option (List UInt8) := do
+  let field (k : String) := (k.splitOn ".").getLast!
+  let (k, [x]) ← unctor t | none
+  let bs ← match kinds.findIdx? (·.1 == field k), unctor x with
+    | some i, _ => do
+      let size := (kinds[i]!).2
+      pure (i.toUInt8 :: bytesLE size (← (unU32 x).orElse fun _ => unbits (8 * size) x))
+    | none, some (h, fs) => do
+      pure (6 :: (← heaptypes.findIdx? (· == field h)).toUInt8 :: bytesLE 4 ((fs.head?.bind unU32).getD 0))
+    | none, none => none
+  pure (bs ++ List.replicate (17 - bs.length) 0)
+
+-- the values whose bytes are bs
+partial def valsOf : List UInt8 → Option (List Val)
+  | [] => some []
+  | 6 :: bs => (valsOf bs).map (.null :: ·)
+  | 7 :: bs => (valsOf bs).map (.func :: ·)
+  | 8 :: bs => (valsOf bs).map (.exn :: ·)
+  | k :: bs => do
+    let (t, size) ← kinds[k.toNat]?
+    guard (size ≤ bs.length)
+    let n := unbytesLE (bs.take size)
+    (valsOf (bs.drop size)).map ((if t == "extern" then .extern n else .num t n) :: ·)
+
+-- what the reply to an instantiation says
+def Made.ofReply : List UInt8 → Made Nat
+  | 0 :: n => .inst (unbytesLE n)
+  | [1] => .unsupported
+  | [2] => .refused
+  | [3] => .out_of_memory
+  | [4] => .trap
+  | [5] => .exception
+  | [6] => .out_of_stack
+  | [7] => .not_done
+  | _ => .stuck
+
+-- what the reply to an invocation on the instance i says
+def Invoked.ofReply (i : Nat) : List UInt8 → Invoked Nat
+  | 0 :: vs => ((valsOf vs).map (.values · i)).getD .stuck
+  | [1] => .trap i
+  | [2] => .exception i
+  | [3] => .out_of_stack i
+  | [4] => .not_done
+  | [5] => .unsupported
+  | _ => .stuck
+
+-- what the reply to the get of a global says (Model.get)
+def gotOfReply : List UInt8 → Option (Option Val)
+  | 0 :: v => match valsOf v with
+    | some [v] => some (some v)
+    | _ => none
+  | [1] => some none
+  | _ => none
+
+-- the compiled model of the module at wasm, in a process of its own, which ends with its stdin. An
+-- instance is its number there
+def Model.ofRunner (choices : Bool) (wasm : String) : IO (Model Nat) := do
+  let child ← IO.Process.spawn {
+    cmd := (← IO.getEnv "BUN").getD "bun", args := #["src/Wasm/tests/runner.ts", wasm],
+    stdin := .piped, stdout := .piped }
+  let ask (action : List UInt8) : IO (List UInt8) := do
+    child.stdin.write ⟨(bytesLE 4 action.length ++ action).toArray⟩
+    child.stdin.flush
+    let size ← readExact child.stdout 4
+    return (← readExact child.stdout (unbytesLE size.toList)).toList
+  pure {
+    names := []
+    start := discard (ask [0])
+    instantiate := fun w => return .ofReply (← ask (1 :: (if choices then 1 else 0) :: w))
+    invoke := fun i exhaust name args => do
+      let some args := args.mapM argBytes | return .stuck
+      let depth := if exhaust then exhaustDepth else 0
+      return .ofReply i (← ask (2 :: bytesLE 4 i ++ depth.toUInt8 :: bytesLE 4 name.length ++ name ++ args.flatten))
+    get := fun i name => return gotOfReply (← ask (3 :: bytesLE 4 i ++ name)) }
 
 -- Forms
 -- -----
@@ -797,16 +920,16 @@ def Facts.why (f : Facts) : Option String := f.outside.head?
 
 -- an instance, with the facts and what the bytes of its module say, or why
 -- there is none
-inductive Inst where
-  | ok : Term → Facts → Coded → Inst
-  | none : String → Inst
+inductive Inst (ι : Type) where
+  | ok : ι → Facts → Coded → Inst ι
+  | none : String → Inst ι
 
-structure St where
+structure St (ι : Type) where
   -- the modules that the script defines: each with its name if it has one,
   -- its bytes, and its facts
   defs : List (Option String × List UInt8 × Facts) := []
   -- the instances, the newest first, each with its name if it has one
-  insts : List (Option String × Inst) := []
+  insts : List (Option String × Inst ι) := []
   pass : Nat := 0
   fail : Nat := 0
   unsupported : Nat := 0
@@ -824,32 +947,32 @@ structure St where
 def bump (cs : List (String × Nat)) (k : String) (n : Nat := 1) : List (String × Nat) :=
   if cs.any (·.1 == k) then cs.map fun (j, m) => (j, if j == k then m + n else m) else cs ++ [(k, n)]
 
-def St.add (s : St) (n : Option String) (i : Inst) : St := { s with insts := (n, i) :: s.insts }
+def St.add (s : St ι) (n : Option String) (i : Inst ι) : St ι := { s with insts := (n, i) :: s.insts }
 
 -- the position of the instance of the name, or of the newest
-def St.find (s : St) : Option String → Option Nat
+def St.find (s : St ι) : Option String → Option Nat
   | none => if s.insts.isEmpty then none else some 0
   | some k => s.insts.findIdx? (·.1 == some k)
 
-def St.get (s : St) (n : Option String) : Option Inst :=
+def St.get (s : St ι) (n : Option String) : Option (Inst ι) :=
   (s.find n).bind fun j => s.insts[j]?.map (·.2)
 
-def St.defn (s : St) (n : Option String) : Option (List UInt8 × Facts) :=
+def St.defn (s : St ι) (n : Option String) : Option (List UInt8 × Facts) :=
   match n with
   | none => s.defs.head?.map (·.2)
   | some k => (s.defs.find? (·.1 == some k)).map (·.2)
 
-def St.passed (s : St) : St := { s with pass := s.pass + 1 }
-def St.unsup (s : St) (why : String) : St :=
+def St.passed (s : St ι) : St ι := { s with pass := s.pass + 1 }
+def St.unsup (s : St ι) (why : String) : St ι :=
   { s with unsupported := s.unsupported + 1, causes := bump s.causes why }
 
 -- s after a passing assertion on the export name of the instance n
-def St.ran (s : St) (n : Option String) (name : List UInt8) : St :=
+def St.ran (s : St ι) (n : Option String) (name : List UInt8) : St ι :=
   match s.get n with
   | some (.ok _ _ k) => { s.passed with forms := (s.forms ++ k.run name).eraseDups }
   | _ => s.passed
-def St.notdone (s : St) : St := { s with notDone := s.notDone + 1 }
-def St.failed (s : St) (why : String) (e : Sexp) : St :=
+def St.notdone (s : St ι) : St ι := { s with notDone := s.notDone + 1 }
+def St.failed (s : St ι) (why : String) (e : Sexp) : St ι :=
   { s with fail := s.fail + 1, failures := s.failures.push s!"{why}: {(e.show).take 300}" }
 
 def strOf : Sexp → Option (List UInt8)
@@ -928,7 +1051,7 @@ partial def importSections : List UInt8 → List (List UInt8)
 def importNames (w : List UInt8) : List (List UInt8) := importSections (w.drop 8)
 
 -- s after register name, of the instance n
-def St.register (s : St) (name : List UInt8) (n : Option String) : St :=
+def St.register (s : St ι) (name : List UInt8) (n : Option String) : St ι :=
   match s.find n with
   | some j => { s with regs := (name, s.insts.length - 1 - j) :: s.regs }
   | none => s
@@ -936,7 +1059,7 @@ def St.register (s : St) (name : List UInt8) (n : Option String) : St :=
 -- s after the model did not run the module of the bytes w, outside the subset
 -- for the reason why: each instance registered under a name that it imports
 -- from has no state that the script expects
-def St.touch (s : St) (w : List UInt8) (why : String) : St :=
+def St.touch (s : St ι) (w : List UInt8) (why : String) : St ι :=
   let names := importNames w
   let ids := s.regs.filterMap fun (r, id) => if names.contains r then some id else none
   let len := s.insts.length
@@ -950,10 +1073,10 @@ def St.touch (s : St) (w : List UInt8) (why : String) : St :=
 -- s with the instance n of the module of the bytes w and the facts f. The
 -- model must instantiate it, unless it is outside the subset: then there is
 -- no instance, and the reason is why
-def St.instance (s : St) (c : Cfg) (n : Option String) (w : List UInt8) (f : Facts) : St :=
+def St.instance (s : St ι) (m : Model ι) (n : Option String) (w : List UInt8) (f : Facts) : IO (St ι) := do
   let failed (why : String) :=
     (s.failed why (.list [.atom "module", .atom "binary", .str w])).add n (.none why)
-  match instantiate c w, f.why with
+  return match ← m.instantiate w, f.why with
   | .inst i, _ => s.add n (.ok i f (coded w (loose := true)))
   | .unsupported, some why => (s.touch w why).add n (.none why)
   | .unsupported, none => failed "a module of the subset that the model refuses"
@@ -967,10 +1090,9 @@ def St.instance (s : St) (c : Cfg) (n : Option String) (w : List UInt8) (f : Fac
 
 -- (assert_trap (module ...) _): the module of the bytes w, of the facts f,
 -- traps when it is instantiated
-def St.assertTrap (s : St) (c : Cfg) (e : Sexp) : Option (List UInt8 × Facts) → St
-  | none => s.unsup "no module"
-  | some (w, f) =>
-    match instantiate c w, f.why with
+def St.assertTrap (s : St ι) (m : Model ι) (e : Sexp) : Option (List UInt8 × Facts) → IO (St ι)
+  | none => return s.unsup "no module"
+  | some (w, f) => return match ← m.instantiate w, f.why with
     | .trap, _ => s.passed
     | .unsupported, some why => (s.touch w why).unsup why
     | .unsupported, none => s.failed "refused a module of the subset" e
@@ -986,7 +1108,7 @@ def target : Sexp → Option (Option String × List UInt8)
 
 -- why an action on the instance n is outside the subset, when the instance
 -- says it is
-def St.why (s : St) (n : Option String) : Option String :=
+def St.why (s : St ι) (n : Option String) : Option String :=
   match s.get n with
   | some (.ok _ _ _) => none
   | some (.none why) => some why
@@ -994,26 +1116,22 @@ def St.why (s : St) (n : Option String) : Option String :=
 
 -- an action: the instance and the export it names, what the model gives,
 -- which is unsupported when the instance or the values are outside the
--- subset, and then why. With exhaust, the model runs it on an engine that
--- holds exhaustDepth frames at each of its next exhaustDepth + 1 calls: a
--- runaway recursion makes no call that returns, so the last of them is past
--- that depth, and the engine refuses it
-def action (c : Cfg) (s : St) (e : Sexp) (exhaust := false) :
-    Option (Option String × List UInt8 × Invoked × String) :=
-  let calls := list (List.replicate (exhaustDepth + 1) (Form.nat exhaustDepth))
-  let run (n : Option String) (name : List UInt8) (args : List Sexp) :=
+-- subset, and then why. With exhaust, the engine refuses a runaway recursion
+-- (Model.invoke): it makes no call that returns, so the last of the calls that
+-- the engine answers is past exhaustDepth
+def action (m : Model ι) (s : St ι) (e : Sexp) (exhaust := false) :
+    IO (Option (Option String × List UInt8 × Invoked ι × String)) :=
+  let run (n : Option String) (name : List UInt8) (args : List Sexp) := do
     let why := (s.why n).getD "an export that the model does not run"
-    some (n, name, match s.get n, args.mapM c.literal with
-      | some (.ok i _ _), .ok vs =>
-        match if exhaust then c.withCalls i calls else some i with
-        | some i => (invoke c i name vs, why)
-        | none => (.unsupported, "an instance whose answers to calls the harness does not find")
-      | some (.ok _ _ _), .error why => (.unsupported, why)
-      | _, _ => (.unsupported, why))
+    let (r, why) ← match s.get n, args.mapM m.names.literal with
+      | some (.ok i _ _), .ok vs => pure (← m.invoke i exhaust name vs, why)
+      | some (.ok _ _ _), .error why => pure (.unsupported, why)
+      | _, _ => pure (.unsupported, why)
+    return some (n, name, r, why)
   match e with
   | .list (.atom "invoke" :: .atom n :: .str name :: args) => run (some n) name args
   | .list (.atom "invoke" :: .str name :: args) => run none name args
-  | _ => none
+  | _ => return none
 
 -- the instance after an action on its export. When the model does not run the
 -- action to its end, and the export may change the instance, the instance is
@@ -1021,18 +1139,14 @@ def action (c : Cfg) (s : St) (e : Sexp) (exhaust := false) :
 -- after that are unsupported, for the reason why. An action that exhausted the
 -- call stack leaves the instance as it was at the refused call: the spec's
 -- tests hold on every engine, whatever the depth at which it refuses, so the
--- commands after it hold from there, with the harness's answers to calls again
--- (none: it grants each).
-def St.after (s : St) (c : Cfg) (n : Option String) (name : List UInt8) (r : Invoked) (why : String) : St :=
+-- commands after it hold from there.
+def St.after (s : St ι) (n : Option String) (name : List UInt8) (r : Invoked ι) (why : String) : St ι :=
   match (s.find n).bind fun j => s.insts[j]?.map (j, ·) with
   | some (j, k, .ok i f m) =>
-    let lost (why : String) : Inst := if f.pure.contains name then .ok i f m else .none why
-    let i' : Inst := match r with
-      | .values _ i' | .trap i' | .exception i' => .ok i' f m
+    let lost (why : String) : Inst ι := if f.pure.contains name then .ok i f m else .none why
+    let i' : Inst ι := match r with
+      | .values _ i' | .trap i' | .exception i' | .out_of_stack i' => .ok i' f m
       | .unsupported => lost why
-      | .out_of_stack i' => match c.withCalls i' (list []) with
-        | some i'' => .ok i'' f m
-        | none => lost "an action that exhausted the call stack"
       | .not_done => lost "an action that ran out of fuel"
       | .stuck => lost "an action that got stuck"
     { s with insts := s.insts.set j (k, i') }
@@ -1049,17 +1163,17 @@ def showVals (vs : List Val) : String := " ".intercalate (vs.map Val.show)
 -- exhausted (the engine refused a call) say what the assertion then gives,
 -- each from the state after the action, the instance and the export; any
 -- other end is the same for each assertion
-def St.assertOn (s : St) (c : Cfg) (e a : Sexp)
-    (values : St → Option String → List UInt8 → List Val → St)
-    (trap : St → Option String → List UInt8 → St := fun s _ _ => s.failed "trapped" e)
-    (exception : St → Option String → List UInt8 → St := fun s _ _ => s.failed "threw an exception" e)
+def St.assertOn (s : St ι) (m : Model ι) (e a : Sexp)
+    (values : St ι → Option String → List UInt8 → List Val → St ι)
+    (trap : St ι → Option String → List UInt8 → St ι := fun s _ _ => s.failed "trapped" e)
+    (exception : St ι → Option String → List UInt8 → St ι := fun s _ _ => s.failed "threw an exception" e)
     (exhaust := false)
-    (exhausted : St → Option String → List UInt8 → St := fun s _ _ => s.failed "exhausted the call stack" e) :
-    St :=
-  match action c s a exhaust with
+    (exhausted : St ι → Option String → List UInt8 → St ι := fun s _ _ => s.failed "exhausted the call stack" e) :
+    IO (St ι) := do
+  return match ← action m s a exhaust with
   | none => s.unsup "actions of another kind"
   | some (n, name, r, why) =>
-    let s := s.after c n name r why
+    let s := s.after n name r why
     match r with
     | .values vs _ => values s n name vs
     | .trap _ => trap s n name
@@ -1071,93 +1185,92 @@ def St.assertOn (s : St) (c : Cfg) (e a : Sexp)
 
 -- (assert_return (get $i? "name") pattern): the global that the instance
 -- exports as name holds a value that the pattern holds for
-def St.assertGet (s : St) (c : Cfg) (e : Sexp) (g : List Sexp) (ps : List Sexp) : St :=
+def St.assertGet (s : St ι) (m : Model ι) (e : Sexp) (g : List Sexp) (ps : List Sexp) : IO (St ι) := do
   let (n, name) := match g with
     | [.atom n, .str name] => (some n, name)
     | [.str name] => (none, name)
     | _ => (none, [])
   match s.get n, ps.mapM resultPat with
-  | some (.ok i _ _), .ok ps =>
-    match getGlobal c i name with
+  | some (.ok i _ _), .ok ps => return match ← m.get i name with
     | some (some v) => if holds ps [v] then s.passed else s.failed s!"gave {v.show}" e
     | some none => s.failed "no such global" e
     | none => s.failed "stuck" e
-  | some (.ok _ _ _), .error why => s.unsup why
-  | _, _ => s.unsup ((s.why n).getD "no module")
+  | some (.ok _ _ _), .error why => return s.unsup why
+  | _, _ => return s.unsup ((s.why n).getD "no module")
 
 -- the command e of the script, its k-th; facts gives cut.ml's facts of the
 -- module that a command defines
-def command (c : Cfg) (facts : Nat → Facts) (k : Nat) (s : St) (e : Sexp) : St :=
+def command (m : Model ι) (facts : Nat → Facts) (k : Nat) (s : St ι) (e : Sexp) : IO (St ι) := do
   match e with
   | .list (.atom "module" :: .atom "definition" :: rest) =>
     match moduleOf rest with
-    | some (n, w) => { s with defs := (n, w, facts k) :: s.defs }
-    | none => s
+    | some (n, w) => return { s with defs := (n, w, facts k) :: s.defs }
+    | none => return s
   | .list (.atom "module" :: .atom "instance" :: rest) =>
     let (n, d) := instanceNames rest
     match s.defn d with
-    | some (w, f) => s.instance c n w f
-    | none => s.add n (.none "no module")
+    | some (w, f) => s.instance m n w f
+    | none => return s.add n (.none "no module")
   | .list (.atom "module" :: rest) =>
     match moduleOf rest with
-    | some (n, w) => s.instance c n w (facts k)
+    | some (n, w) => s.instance m n w (facts k)
     | none =>
       let n := match rest with | .atom n :: _ => if n.startsWith "$" then some n else none | _ => none
-      s.add n (.none "a module of the text format")
+      return s.add n (.none "a module of the text format")
   -- the modules that import what register names are outside the subset
-  | .list [.atom "register", .str name] => s.register name none
-  | .list [.atom "register", .str name, .atom n] => s.register name (some n)
-  | .list [.atom "register", _] | .list [.atom "register", _, _] => s
+  | .list [.atom "register", .str name] => return s.register name none
+  | .list [.atom "register", .str name, .atom n] => return s.register name (some n)
+  | .list [.atom "register", _] | .list [.atom "register", _, _] => return s
   | .list (.atom "invoke" :: _) =>
-    match action c s e with
-    | some (n, name, r, why) => s.after c n name r why
-    | none => s
-  | .list (.atom "get" :: _) => s
-  | .list (.atom "assert_return" :: .list (.atom "get" :: g) :: pats) => s.assertGet c e g pats
+    match ← action m s e with
+    | some (n, name, r, why) => return s.after n name r why
+    | none => return s
+  | .list (.atom "get" :: _) => return s
+  | .list (.atom "assert_return" :: .list (.atom "get" :: g) :: pats) => s.assertGet m e g pats
   | .list (.atom "assert_return" :: a :: pats) =>
-    s.assertOn c e a fun s n name vs =>
+    s.assertOn m e a fun s n name vs =>
       match pats.mapM resultPat with
       | .error why => s.unsup why
       | .ok ps => if holds ps vs then s.ran n name else s.failed s!"gave {showVals vs}" e
   | .list [.atom "assert_trap", .list (.atom "module" :: .atom "instance" :: rest), _] =>
-    s.assertTrap c e (s.defn (instanceNames rest).2)
+    s.assertTrap m e (s.defn (instanceNames rest).2)
   | .list [.atom "assert_trap", .list (.atom "module" :: rest), _] =>
-    s.assertTrap c e ((moduleOf rest).map fun (_, w) => (w, facts k))
+    s.assertTrap m e ((moduleOf rest).map fun (_, w) => (w, facts k))
   | .list [.atom "assert_trap", a, _] =>
-    s.assertOn c e a (fun s _ _ vs => s.failed s!"gave {showVals vs}" e) (fun s n name => s.ran n name)
+    s.assertOn m e a (fun s _ _ vs => s.failed s!"gave {showVals vs}" e) (fun s n name => s.ran n name)
   | .list [.atom "assert_exception", a] =>
-    s.assertOn c e a (fun s _ _ vs => s.failed s!"gave {showVals vs}" e)
+    s.assertOn m e a (fun s _ _ vs => s.failed s!"gave {showVals vs}" e)
       (exception := fun s n name => s.ran n name)
   | .list [.atom "assert_exhaustion", a, _] =>
-    s.assertOn c e a (fun s _ _ vs => s.failed s!"gave {showVals vs}" e)
+    s.assertOn m e a (fun s _ _ vs => s.failed s!"gave {showVals vs}" e)
       (exhaust := true) (exhausted := fun s n name => s.ran n name)
   -- a module that the spec does not link has imports: none of the subset has
   | .list [.atom "assert_unlinkable", .list (.atom "module" :: .atom "instance" :: rest), _] =>
     match s.defn (instanceNames rest).2 with
     | some (_, f) =>
       match f.why with
-      | some why => s.unsup why
-      | none => s.failed "a module of the subset that the spec does not link" e
-    | none => s.unsup "no module"
+      | some why => return s.unsup why
+      | none => return s.failed "a module of the subset that the spec does not link" e
+    | none => return s.unsup "no module"
   | .list [.atom kind, .list (.atom "module" :: rest), _] =>
     if kind == "assert_invalid" || kind == "assert_malformed" then
       match moduleOf rest with
-      | none => s.unsup "modules of the text format"
+      | none => return s.unsup "modules of the text format"
       | some (_, w) =>
-        match instantiate c w with
+        return match ← m.instantiate w with
         | .unsupported => s.passed
         | .stuck => s.failed "stuck" e
         | _ => s.failed "accepted" e
-    else s.unsup s!"{kind} assertions"
+    else return s.unsup s!"{kind} assertions"
   -- another assertion on an action: the model does not check it, but the
   -- spec's harness runs the action
   | .list (.atom kind :: a :: _) =>
     match target a with
     | some (n, name) =>
       let why := (s.why n).getD s!"{kind} assertions"
-      (s.after c n name .unsupported why).unsup why
-    | none => s.unsup s!"{kind} assertions"
-  | _ => s.unsup "commands of another kind"
+      return (s.after n name .unsupported why).unsup why
+    | none => return s.unsup s!"{kind} assertions"
+  | _ => return s.unsup "commands of another kind"
 
 -- cut.ml's facts of the module that each command defines: x.facts, which
 -- cut.ml writes next to the binary script x.bin.wast
@@ -1176,16 +1289,17 @@ def factsOf (path : String) : IO (Nat → Facts) := do
         | "pure" => { f with pure := xs }
         | _ => f
 
-def runFile (c : Cfg) (h : IO.FS.Handle) (path : String) : IO St := do
+def runFile (m : Model ι) (h : IO.FS.Handle) (path : String) : IO (St ι) := do
   let text ← IO.FS.readFile path
   let facts ← factsOf path
   match parseSeq text.toList false #[] with
   | .error msg => throw (IO.userError s!"{path}: {msg}")
   | .ok (cmds, _) =>
-    let mut s : St := {}
+    m.start
+    let mut s : St ι := {}
     let mut k := 0
     for e in cmds do
-      s := command c facts k s e
+      s ← command m facts k s e
       k := k + 1
       if k % 10 == 0 then
         h.putStrLn s!"  {path}: {k}/{cmds.length} commands, {s.pass} passed, {s.fail} failed"
@@ -1194,16 +1308,16 @@ def runFile (c : Cfg) (h : IO.FS.Handle) (path : String) : IO St := do
 
 -- what a run that took t seconds, and in which nothing failed or ran out of fuel, adds to the
 -- report. The last line says that the record is whole
-def St.record (s : St) (t : Nat) : String :=
+def St.record (s : St ι) (t : Nat) : String :=
   "\n".intercalate (s!"{s.pass}\t{s.unsupported}\t{t}" :: s.causes.map (fun (why, n) => s!"cause\t{n}\t{why}") ++
     s.forms.map (s!"form\t{·}") ++ ["end"])
 
 -- the run of a record, and its time; none when the text is not a whole record
-def St.ofRecord (text : String) : Option (St × Nat) := do
+def St.ofRecord (text : String) : Option (St ι × Nat) := do
   let head :: lines := text.splitOn "\n" | none
   let [pass, unsupported, t] := head.splitOn "\t" | none
   guard (lines.getLast? == some "end")
-  let s : St := { pass := ← pass.toNat?, unsupported := ← unsupported.toNat? }
+  let s : St ι := { pass := ← pass.toNat?, unsupported := ← unsupported.toNat? }
   let s ← lines.dropLast.foldlM (init := s) fun s l => match l.splitOn "\t" with
     | ["cause", n, why] => n.toNat?.map fun n => { s with causes := s.causes ++ [(why, n)] }
     | ["form", f] => some { s with forms := s.forms ++ [f] }
@@ -1248,8 +1362,8 @@ def priorTimes (text : String) : List (String × Nat) :=
 
 -- the scripts of the queue q, one at a time, each with its time in seconds and whether its
 -- record gave it, into rs; THREADS of these share the queue
-partial def worker (c : Cfg) (h : IO.FS.Handle) (records : List (String × String)) (q : IO.Ref (List String))
-    (rs : IO.Ref (List (String × St × Bool))) : IO Unit := do
+partial def worker (m : Model ι) (h : IO.FS.Handle) (records : List (String × String)) (q : IO.Ref (List String))
+    (rs : IO.Ref (List (String × St ι × Bool))) : IO Unit := do
   match ← q.modifyGet fun ps => match ps with | [] => (none, []) | p :: ps => (some p, ps) with
   | none => pure ()
   | some p =>
@@ -1261,7 +1375,7 @@ partial def worker (c : Cfg) (h : IO.FS.Handle) (records : List (String × Strin
       | some r => pure r
       | none => do
         let t0 ← IO.monoMsNow
-        let s ← runFile c h p
+        let s ← runFile m h p
         let t1 ← IO.monoMsNow
         let t := (t1 - t0) / 1000
         if let some f := record then
@@ -1275,13 +1389,11 @@ partial def worker (c : Cfg) (h : IO.FS.Handle) (records : List (String × Strin
       s.failures.toList.map (s!"  FAIL {·}") ++ s.causes.map fun (why, n) => s!"  {n} unsupported: {why}") ++ "\n")
     h.flush
     rs.modify ((p, s, old.isSome) :: ·)
-    worker c h records q rs
+    worker m h records q rs
 
-def main' : IO Unit := do
+-- the model of the book that BOOK names, run by the interpreter
+def Model.ofBook (choices : Bool) : IO (Model Term) := do
   let B ← Script.book
-  let dir ← Script.env "TESTS"
-  let only := (← IO.getEnv "ONLY").map (·.splitOn ",")
-  let h ← IO.FS.Handle.mk (← Script.env "OUT") .write
   let names ← ["Wasm.Value", "Wasm.Heaptype", "Wasm.Engine", "Wasm.Instance", "Wasm.instantiate",
     "Wasm.invoke", "Wasm.get"].mapM fun k => do pure (k, ← resolve B k)
   let engineName := (names.lookup "Wasm.Engine").getD ""
@@ -1293,9 +1405,16 @@ def main' : IO Unit := do
   -- memory limit of 2^16 pages, the spec's own limit for 32-bit memories; it
   -- refuses no grow within it and no call (no answers), accepts each module,
   -- as the spec's interpreter does, and chooses by its bits (BITS)
-  let choices := if (← IO.getEnv "BITS") == some "1" then List.replicate 100000 (Form.bool true) else []
-  let engine := ctor engineName [bits 64 65536, list [], Form.bool true, list [], list choices]
+  let bs := if choices then List.replicate 100000 (Form.bool true) else []
+  let engine := ctor engineName [bits 64 65536, list [], Form.bool true, list [], list bs]
   let c : Cfg := { B, fuel := Form.nat 16000000, engine, names, calls }
+  pure { names, start := pure (), instantiate := (pure <| c.instantiate ·), invoke := (pure <| c.invoke · · · ·), get := (pure <| c.get · ·) }
+
+-- runs the scripts, a thread for each of ms, and writes the report
+def report (ms : List (Model ι)) : IO Unit := do
+  let dir ← Script.env "TESTS"
+  let only := (← IO.getEnv "ONLY").map (·.splitOn ",")
+  let h ← IO.FS.Handle.mk (← Script.env "OUT") .write
   let compiled ← (← IO.getEnv "FORMS").mapM fun forms => do
     let ws := compilerModules (← IO.FS.readBinFile forms).toList
     if ws.isEmpty then throw (IO.userError s!"{forms} holds no module")
@@ -1315,15 +1434,14 @@ def main' : IO Unit := do
   let records := ((← Script.jobs).getD []).filterMap fun
     | [script, record] => some (script, record)
     | _ => none
-  let threads := ((← IO.getEnv "THREADS").bind (·.toNat?)).getD 1
   let q ← IO.mkRef files
-  let rs ← IO.mkRef ([] : List (String × St × Bool))
-  let tasks ← (List.range (max threads 1)).mapM fun _ => IO.asTask (worker c h records q rs) .dedicated
+  let rs ← IO.mkRef ([] : List (String × St ι × Bool))
+  let tasks ← ms.mapM fun m => IO.asTask (worker m h records q rs) .dedicated
   for t in tasks do
     match ← IO.wait t with
     | .ok () => pure ()
     | .error e => throw e
-  let mut total : St := {}
+  let mut total : St ι := {}
   for (_, s, _) in (← rs.get).toArray.qsort (fun a b => a.1 < b.1) do
     total := { total with pass := total.pass + s.pass, fail := total.fail + s.fail,
                           unsupported := total.unsupported + s.unsupported, notDone := total.notDone + s.notDone,
@@ -1340,5 +1458,12 @@ def main' : IO Unit := do
     let notRun := emitted.filter (!total.forms.contains ·)
     h.putStrLn s!"FORMS: {emitted.length} that the compiler emits, not run by a passing test: {notRun}"
   h.flush
+
+def main' : IO Unit := do
+  let threads := max (((← IO.getEnv "THREADS").bind (·.toNat?)).getD 1) 1
+  let choices := (← IO.getEnv "BITS") == some "1"
+  match ← IO.getEnv "RUNNER" with
+  | some wasm => report (← (List.replicate threads wasm).mapM (Model.ofRunner choices))
+  | none => report (List.replicate threads (← Model.ofBook choices))
 
 #eval main'

@@ -2,8 +2,9 @@
 # (src/statements.txt), on each pull request, with the tools that the repo pins: Lean by
 # lean-toolchain, bun by package.json, and OCaml, dune and menhir by src/Wasm/tests/spec.ts.
 # A pull request reads only its own caches and main's, so a merge also starts a run: what it keeps
-# (the Lean build, and the records of the WASM tests, src/milestones.ts) is where the first run of
-# the next pull request starts.
+# (the Lean build, and WORK/kept of src/milestones.ts) is where the first run of
+# the next pull request starts. A merge also runs the slow WASM tests in Lean, which a pull request
+# leaves to the compiled model (LEAN_ALL, src/milestones.ts).
 
 name: milestones
 
@@ -51,8 +52,9 @@ jobs:
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
 
-      # a record's name is the hash of all that its script's run reads, so an old one is never wrong
-      - name: Restore the records of the WASM tests
+      # a record's name is the hash of all that its script's run reads, and the compiled model has the
+      # hash of all that it was made from next to it, so an old one is never wrong
+      - name: Restore the records of the WASM tests and the compiled model
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/work/kept
@@ -82,10 +84,12 @@ jobs:
       # the milestones still show their own result
       - name: Milestones
         if: ${{ !cancelled() }}
+        env:
+          LEAN_ALL: ${{ github.event_name == 'push' && '1' || '' }}
         run: opam exec -- bun src/milestones.ts "$RUNNER_TEMP/work"
 
       # also after a failure or a stop: the next run goes on from what this one did
-      - name: Save the records of the WASM tests
+      - name: Save the records of the WASM tests and the compiled model
         if: always()
         uses: actions/cache/save@v4
         with:
