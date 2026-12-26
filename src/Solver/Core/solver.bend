@@ -1136,25 +1136,28 @@ def Byte.is_one(b: Word(8n)) -> Bool:
   Sd.Byte.is_eq(b, Sd.Byte.from_u32(49))
 
 # The sizes of a run, by the number of the defs. The last of the four, the letters of the names, is the one that gives up
-# first: 2^16 are enough for 1697 defs of our own compiler, and 2^18 for all 3206. Each step takes larger ones
-def Sizes.fit(step: Nat, some: Bool, many: Bool) -> Sl.Sizes:
-  match step some many:
-    case 0n False{} _:
+# first: 2^16 are enough for 1697 defs of our own compiler, 2^18 for 3206, and 2^22 for the 55,476 of its whole book, which also
+# needs 2^22 terms. Each step takes larger ones
+def Sizes.fit(step: Nat, some: Bool, many: Bool, huge: Bool) -> Sl.Sizes:
+  match step some many huge:
+    case 0n _ _ True{}:
+      Sl.Sizes{23, 22, 18, 22}
+    case 0n False{} _ _:
       Sl.Sizes{18, 16, 14, 16}
-    case 0n True{} False{}:
+    case 0n True{} False{} _:
       Sl.Sizes{20, 18, 16, 18}
-    case 0n True{} True{}:
+    case 0n True{} True{} _:
       Sl.Sizes{22, 21, 18, 21}
-    case 1n False{} _:
+    case 1n False{} _ _:
       Sl.Sizes{21, 19, 17, 19}
-    case 1n True{} _:
+    case 1n True{} _ _:
       Sl.Sizes{23, 22, 20, 22}
-    case 1n+(1n+_) _ _:
+    case 1n+(1n+_) _ _ _:
       Sl.Sizes{24, 24, 24, 24}
 
 def Sizes.of(step: Nat, ds: List<&2, Bk.Def>) -> Sl.Sizes:
   +n = List.length(&2, Bk.Def, ds)
-  Sizes.fit(step, Nat.is_gt(n, 1024n), Nat.is_gt(n, 4096n))
+  Sizes.fit(step, Nat.is_gt(n, 1024n), Nat.is_gt(n, 4096n), U32.is_lt(32768, U32.from_nat(n)))
 
 def Bytes.drop(n: Nat, bs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match n bs:
