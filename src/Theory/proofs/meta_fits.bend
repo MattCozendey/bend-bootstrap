@@ -257,7 +257,3 @@ def above_pre.of(-ds: List<&2, Bk.Def>, -a: Bk.Term, -x: Bk.Term, pa: Th.Pars<ds
 # what holds of two quantities that g and h reduce to holds of g and h
 def above_pre(+ds: List<&2, Bk.Def>, +g: Bk.Term, +g2: Bk.Term, +h: Bk.Term, +h2: Bk.Term, pg: Th.Pars<ds, g, g2>, ph: Th.Pars<ds, h, h2>, f: Above(ds, g2, h2)) -> Above(ds, g, h):
   e0 => c => (+e = e0; above_pre.of(ds, Ev.Term.subst(g, e, 0n), Ev.Term.subst(g2, e, 0n), MP.pars_subst(ds, g, g2, pg, e, 0n), f(e, MD.conv_trans(ds, Ev.Term.subst(h2, e, 0n), Ev.Term.subst(h, e, 0n), Th.Term.quan(Bk.Quan.Q2{}), Th.Conv{Ev.Term.subst(h2, e, 0n), Th.Pars.refl{{==}}, MP.pars_subst(ds, h, h2, ph, e, 0n)}, c))))
-
-# two kinds fit when the quantity of the first is above the quantity of the second
-def fits_typ(-ds: List<&2, Bk.Def>, g: Bk.Term, h: Bk.Term, f: Above(ds, g, h)) -> Th.Fits<ds, Bk.Term.Typ{g}, Bk.Term.Typ{h}>:
-  Th.Fits.typ{g, h, f, {==}, {==}}
