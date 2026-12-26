@@ -4,20 +4,16 @@
 // imports
 
 import { type Session, getSession, getTurn } from "../../../Session/host.ts";
-import { getAnswers, getReaches, MOST_FUEL, sendBook as sendWhole, type Turn } from "../../scripts/ask.ts";
+import { EFFORT, getAnswers, getReaches, sendBook as sendWhole, type Turn } from "../../scripts/ask.ts";
 import { type Name, readRefs, type Row } from "../../scripts/protocol.ts";
 
 // types
-
-type Bytes = Uint8Array<ArrayBuffer>;
 
 // from and to: the bytes of the body
 export type Def = { readonly name: string; readonly from: number; readonly to: number };
 
 // constants
 
-// a book with no holes needs one page, but for a batch with many refused defs
-export const EFFORT = { fuel: MOST_FUEL, passes: 3 };
 // the letter of a def that is found, and that of one that is not found for another def or for no def
 export const ACCEPTED = "1";
 const OTHER = "?";
@@ -29,13 +25,6 @@ const DEF = 13;
 const POPS = [0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 0, 5, 1, 1, 2, 3, 1, 2, 3, 2, 3, 3, 3, 1, 1, 1, 3, 0, 3, 0, 3];
 
 // functions
-
-export const getCommand = (letter: string, numbers: readonly number[]): Bytes => {
-  const command = new Uint8Array(1 + 4 * numbers.length);
-  command[0] = letter.charCodeAt(0);
-  numbers.forEach((n, i) => new DataView(command.buffer).setUint32(1 + 4 * i, n));
-  return command;
-};
 
 // the bytes in turns of whole tokens
 export const sendBook = (session: Session, book: Uint8Array): readonly Buffer[] =>

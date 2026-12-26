@@ -20,7 +20,8 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { getSession, getTurn } from "../../../Session/host.ts";
-import { ACCEPTED, getCommand, getDefs, getJudged, sendBook } from "./book.ts";
+import { getNumbersCommand } from "../../scripts/protocol.ts";
+import { ACCEPTED, getDefs, getJudged, sendBook } from "./book.ts";
 
 // types
 
@@ -62,18 +63,18 @@ sendBook(session, book);
 const places = new Map(defs.map(({ name }, i) => [name, i]));
 const names = readFileSync(list, "utf8").split("\n").filter((name, i) => name !== "" && i % Number(stride) === Number(shard));
 const start = performance.now();
-[`${UNUSED}=0`, ...(process.env.LIMITS ?? "").split(",").filter((x) => x !== "")].forEach((x) => getTurn(session, getCommand("P", x.split("=").map(Number))));
+[`${UNUSED}=0`, ...(process.env.LIMITS ?? "").split(",").filter((x) => x !== "")].forEach((x) => getTurn(session, getNumbersCommand("P", x.split("=").map(Number))));
 console.log(`${names.length} laws, ${(performance.now() - start).toFixed(0)} ms for the kept value of ${defs.length} defs`);
 const turn = steps.startsWith("t") ? Number(steps.slice(1)) : undefined;
 const rows = names.map((name): Row => {
   const place = places.get(name);
   if (place === undefined) throw Error(`no def ${name}`);
   const before = performance.now();
-  getTurn(session, getCommand("H", [place, 0]));
+  getTurn(session, getNumbersCommand("H", [place, 0]));
   const hidden = performance.now();
-  const reply = Buffer.from(getTurn(session, turn === undefined ? getCommand("Q", [place, Number(steps)]) : getCommand("T", [place, turn])));
+  const reply = Buffer.from(getTurn(session, turn === undefined ? getNumbersCommand("Q", [place, Number(steps)]) : getNumbersCommand("T", [place, turn])));
   const ms = performance.now() - hidden;
-  getTurn(session, getCommand("S", [place, 0]));
+  getTurn(session, getNumbersCommand("S", [place, 0]));
   const row = { name, place, ms, edit: hidden - before };
   if (turn !== undefined) return { ...row, says: reply.length > 0 ? "F" : "U", why: 0, bad: 0, depth: 0, steps: 0, body: reply };
   const says = "UFDCBN"[reply[0] ?? 0] ?? "?";

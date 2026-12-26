@@ -1,8 +1,9 @@
 // A session of the solver's program as its hosts use it: the book goes in, and the questions of a batch get pages until no
-// page can say more. host.ts (the judge) and solve.ts (the client) share it.
+// page can say more. host.ts (the judge), solve.ts (the client) and the benches of src/Solver/Core/bench share it.
 
 // imports
 
+import { getSnapshot, type Session } from "../../Session/host.ts";
 import { getAsk, getBegin, getMore, getOpen, getPage, getProven, getRefusal, type Instance, type Name, type Reaches, readReply, type Row } from "./protocol.ts";
 
 // types
@@ -10,11 +11,13 @@ import { getAsk, getBegin, getMore, getOpen, getPage, getProven, getRefusal, typ
 // sends a command, and gives the reply
 export type Turn = (command: Uint8Array) => Uint8Array;
 // fuel: that of a page. passes: how often the questions are gone through at most
-type Effort = { readonly fuel: number; readonly passes: number };
+export type Effort = { readonly fuel: number; readonly passes: number };
 
 // constants
 
 export const MOST_FUEL = 2 ** 32 - 1;
+// for a book with no holes: a page has the fuel for all work, so more passes come only when a hint asks for more of it
+export const EFFORT: Effort = { fuel: MOST_FUEL, passes: 3 };
 // how many bytes of the book go in one turn
 const PIECE = 2 ** 21;
 // a question that many refused defs are under has a hint for each of them, so a page has not too many answers
@@ -30,6 +33,14 @@ export const sendBook = (turn: Turn, getPiece: (at: number, size: number) => Uin
   turn(getBegin());
   for (let at = 0, piece = getPiece(at, PIECE); piece.length > 0; at += piece.length, piece = getPiece(at, PIECE)) turn(getMore(piece));
   turn(getOpen(MOST_FUEL, holes));
+};
+
+// the state of the session, for others to go on from in their own threads
+export const getSharedSnapshot = (session: Session): SharedArrayBuffer => {
+  const snapshot = getSnapshot(session);
+  const shared = new SharedArrayBuffer(snapshot.length);
+  new Uint8Array(shared).set(snapshot);
+  return shared;
 };
 
 // getRefs: the defs with the names that they have in their types and their bodies, without the bodies of the holes. It is
@@ -65,7 +76,10 @@ export const getAnswers = <D extends { readonly name: Name }>(turn: Turn, instan
   for (let pass = 0; pass < passes; pass++) {
     let [seen, spent] = [0, 0];
     while (seen < names.length) {
-      const page = readReply(turn(getPage(given, LIMITS)), instance);
+      const reply = turn(getPage(given, LIMITS));
+      // the only page with no bytes is that of a session that has no book
+      if (reply.length === 0) throw Error("the program did not read the book: its bytes are not those of a whole one");
+      const page = readReply(reply, instance);
       if (page.rows.length === 0) throw Error("a page has no answer");
       page.rows.forEach((row) => (rows[row.at] = row));
       seen += page.rows.length;

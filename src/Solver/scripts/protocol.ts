@@ -110,7 +110,10 @@ export const getReason = (letter: string): string => REASONS[letter] ?? `the let
 // The writers give the bytes as the characters of a string, as names have them
 
 // a number as four bytes, the highest first
-const getFour = (n: number): string => getByte(n >>> 24) + getByte((n >>> 16) & 255) + getByte((n >>> 8) & 255) + getByte(n & 255);
+const getFour = (n: number): string => {
+  if (!Number.isInteger(n) || n < 0 || n >= 2 ** 32) throw Error(`${n} is no number of four bytes`);
+  return getByte(n >>> 24) + getByte((n >>> 16) & 255) + getByte((n >>> 8) & 255) + getByte(n & 255);
+};
 
 const getToken = (token: number, letter = "\0"): string => getByte(token) + letter;
 
@@ -139,7 +142,16 @@ const getBookBytes = (defs: readonly Def[]): string =>
 // a def of a command that says something with the names of an enum
 const getSign = (names: readonly Name[], isOpaque = false, name: Name = ""): Def => ({ name, type: ["Enu", names], body: EFQ, isOpaque });
 
-const getCommand = (letter: string, rest: string): Uint8Array => Buffer.from(letter + rest, "latin1");
+// Buffer.from would cut a character that is no byte, and then a name could be that of another def
+const getBytes = (text: string): Uint8Array => {
+  const [letter] = /[^\0-\xff]/u.exec(text) ?? [];
+  if (letter !== undefined) throw Error(`the character ${letter} is no byte, so no name has it`);
+  return Buffer.from(text, "latin1");
+};
+
+const getCommand = (letter: string, rest: string): Uint8Array => getBytes(letter + rest);
+
+export const getNumbersCommand = (letter: string, numbers: readonly number[]): Uint8Array => getCommand(letter, numbers.map(getFour).join(""));
 
 export const getBegin = (): Uint8Array => getCommand("I", "");
 
@@ -162,7 +174,7 @@ export const getAsk = (questions: readonly Question[], implied: Implied = "nothi
 };
 
 export const getPage = (fuel: number, { answers, witnesses, cores, keys }: Limits): Uint8Array =>
-  getCommand("P", [fuel, answers, witnesses, cores, keys].map(getFour).join(""));
+  getNumbersCommand("P", [fuel, answers, witnesses, cores, keys]);
 
 // whether the def of the name is proven, and nothing else
 export const getProven = (name: Name): Question => ({ asked: [{ name, claim: "proven", tag: "obey" }], rest: "ignore" });
@@ -336,6 +348,9 @@ export const readRefs = (pieces: Iterable<Uint8Array>): readonly (readonly [Name
   }
   return all;
 };
+
+// the names that the type and the body of the def have
+export const getRefs = (def: Def): Iterable<Name> => readRefs([getBytes(getBookBytes([def]))]).flatMap(([, refs]) => [...refs]);
 
 // whether the hint says that no bodies for the holes help the def that it names, or the question when it names none
 export const isRefusal = <D>(hint: Hint<D>): boolean =>

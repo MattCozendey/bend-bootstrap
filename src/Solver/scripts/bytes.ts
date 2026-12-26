@@ -15,17 +15,17 @@ import { closeSync, openSync, readFileSync, writeFileSync, writeSync } from "nod
 // UNIT bytes the file has, and one of STATES
 export type Writing = { readonly book: string; readonly bytes: string; readonly names: string; readonly written: SharedArrayBuffer };
 
-// where the reader is in the text, from at to end, and what it wrote: the first size of bytes. binders: the
-// place and the length of each name that is bound here, the nearest one last
-type Place = { readonly text: Buffer; at: number; end: number; readonly bytes: Uint8Array; size: number; readonly binders: number[] };
+// where the reader is in the text, from at to end, and what it wrote: the first size of bytes. most: the greatest size
+// from which it went back. binders: the place and the length of each name that is bound here, the nearest one last
+type Place = { readonly text: Buffer; at: number; end: number; bytes: Uint8Array; size: number; most: number; readonly binders: number[] };
 
 // constants
 
 const UNIT = 2;
 const STATES = { writes: 0, done: 1, failed: 2 };
 const WAIT_MS = 1000;
-// room for the bytes of the defs between two blank lines, and how many bytes go to the file at once
-const MOST_BYTES = 2 ** 28;
+// room for the bytes of the defs between two blank lines, as long as they need no more, and how many bytes go to the file at once
+const PART_BYTES = 2 ** 28;
 const TURN_BYTES = 2 ** 19;
 // room for the bytes of a text in memory: our own book has 2 bytes for each one of its text
 const [LEAST_ROOM, ROOM_OF_BYTE] = [2 ** 16, 8];
@@ -264,6 +264,7 @@ const readParen = (p: Place, isTop: boolean): void => {
   if (quan !== 1) fail(p, "a pair after a quantity mark");
   // no pair, so the quantity goes
   p.bytes.copyWithin(start, start + UNIT, p.size);
+  p.most = Math.max(p.most, p.size);
   p.size -= UNIT;
   if (isTop && peek(p) === CODE.less && p.text[p.at + 1] === CODE.ampersand) {
     p.at += 2;
@@ -393,7 +394,7 @@ const readTerm = (p: Place): void => {
 
 // the defs of the text from from to end, in its order: the name of each one, and where its bytes end
 const readDefs = (p: Place, from: number, end: number): readonly (readonly [string, number])[] => {
-  Object.assign(p, { at: from, end, size: 0 });
+  Object.assign(p, { at: from, end, size: 0, most: 0 });
   p.binders.length = 0;
   const defs: (readonly [string, number])[] = [];
   while (peek(p) !== 0) {
@@ -410,8 +411,11 @@ const readDefs = (p: Place, from: number, end: number): readonly (readonly [stri
     write(p, TOKEN.defs);
     defs.push([name, p.size]);
   }
-  if (p.size > p.bytes.length) fail(p, "defs with fewer bytes");
-  return defs;
+  const most = Math.max(p.most, p.size);
+  if (most <= p.bytes.length) return defs;
+  // what had no room is lost, but it was counted
+  p.bytes = new Uint8Array(most);
+  return readDefs(p, from, end);
 };
 
 // writes the two files. The last def comes first in the bytes, so the parts of the text come from its end on. A
@@ -419,7 +423,7 @@ const readDefs = (p: Place, from: number, end: number): readonly (readonly [stri
 const writeFiles = ({ book, bytes, names }: Writing, tell: (size: number) => void): void => {
   const text = readFileSync(book);
   const file = openSync(bytes, "w");
-  const p: Place = { text, at: 0, end: 0, bytes: new Uint8Array(MOST_BYTES), size: 0, binders: [] };
+  const p: Place = { text, at: 0, end: 0, bytes: new Uint8Array(PART_BYTES), size: 0, most: 0, binders: [] };
   const held = Buffer.alloc(TURN_BYTES);
   const found: string[] = [];
   let count = 0;
@@ -456,7 +460,7 @@ const writeFiles = ({ book, bytes, names }: Writing, tell: (size: number) => voi
 
 // each def of the text, with its bytes, in the order of the text
 export const getDefs = (text: Buffer): readonly { readonly name: string; readonly bytes: Uint8Array }[] => {
-  const p: Place = { text, at: 0, end: 0, bytes: new Uint8Array(LEAST_ROOM + ROOM_OF_BYTE * text.length), size: 0, binders: [] };
+  const p: Place = { text, at: 0, end: 0, bytes: new Uint8Array(LEAST_ROOM + ROOM_OF_BYTE * text.length), size: 0, most: 0, binders: [] };
   const defs = readDefs(p, 0, text.length);
   return defs.map(([name, end], i) => ({ name, bytes: p.bytes.subarray(defs[i - 1]?.[1] ?? 0, end) }));
 };

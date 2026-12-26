@@ -27,9 +27,9 @@
 import { appendFileSync, closeSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { type Session, getSession, getSnapshot, getTurn } from "../../Session/host.ts";
+import { type Session, getSession, getTurn } from "../../Session/host.ts";
 import { getArgs } from "../../Shared/shared.ts";
-import { getAnswers, getReaches, MOST_FUEL, sendBook, type Turn } from "./ask.ts";
+import { EFFORT, getAnswers, getReaches, getSharedSnapshot, sendBook, type Turn } from "./ask.ts";
 import { getWritten, writeBook, type Writing } from "./bytes.ts";
 import { getRefusal, type Instance, type Name, type Reaches, readRefs, type Row } from "./protocol.ts";
 import { getHintText } from "./show.ts";
@@ -56,8 +56,6 @@ type Answer = { readonly asked: number; readonly lost: readonly (readonly [Name,
 
 // constants
 
-// a page has the fuel for all work, so more passes come only when a hint asks for more of it
-const EFFORT = { fuel: MOST_FUEL, passes: 3 };
 const STATUS_MS = 30_000;
 const MIB = 2 ** 20;
 // about what a session takes, and for each byte of the book besides: 664 MiB for a book of 17 MB, 1,066 for one of 47 MB
@@ -108,10 +106,7 @@ const getCopy = (module: WebAssembly.Module, source: Source): Copy => {
   const lines: string[] = [];
   const session = getSession(module);
   sendWhole(getLogged(session, [], (line) => lines.push(line)), source);
-  const taken = getSnapshot(session);
-  const snapshot = new SharedArrayBuffer(taken.length);
-  new Uint8Array(snapshot).set(taken);
-  return { snapshot, lines: lines.join("") };
+  return { snapshot: getSharedSnapshot(session), lines: lines.join("") };
 };
 
 const getReason = (row: Row<{ readonly name: Name }> | undefined, name: Name, reaches: Reaches): string => {

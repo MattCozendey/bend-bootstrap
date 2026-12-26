@@ -87,9 +87,7 @@ const getChangeText = (change: Change): string => {
 // with these bodies, when there are any
 const getWith = (choices: readonly Choice[]): string => choices.map(({ name, body }) => `\n  with ${name} = ${getTermText(body)}`).join("");
 
-const indent = (text: string): string => text.replaceAll("\n", "\n  ");
-
-const getList = (lines: readonly string[]): string => lines.map((line) => `\n  ${indent(line)}`).join("");
+const getList = (lines: readonly string[]): string => lines.map((line) => `\n  ${line.replaceAll("\n", "\n  ")}`).join("");
 
 const getNextText = <D extends { readonly name: Name }>(changed: readonly Name[], { defs, holes }: Instance<D>, getDef: (def: D) => Def): string => {
   const [news, goals] = [new Set(changed), new Set(holes)];

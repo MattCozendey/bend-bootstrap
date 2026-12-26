@@ -13,10 +13,10 @@
 
 import { readFileSync } from "node:fs";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { type Session, getSession, getSnapshot, getTurn } from "../../../Session/host.ts";
-import { getAnswers, getReaches, sendBook } from "../../scripts/ask.ts";
+import { type Session, getSession, getTurn } from "../../../Session/host.ts";
+import { EFFORT, getAnswers, getReaches, getSharedSnapshot, sendBook } from "../../scripts/ask.ts";
 import { type Name, type Reaches, readRefs } from "../../scripts/protocol.ts";
-import { EFFORT, getDefs, getLetter } from "./book.ts";
+import { getDefs, getLetter } from "./book.ts";
 
 // types
 
@@ -39,8 +39,8 @@ const getResult = (session: Session, names: readonly Name[], share: readonly Nam
   const rows = getAnswers(
     (command) => {
       const reply = getTurn(session, command);
-      // a page has its fuel after the letter, and the reply what is left of it
-      if (command[0] === PAGE) fuel += Buffer.from(command).readUInt32BE(1) - Buffer.from(reply).readUInt32BE(1);
+      // a page has its fuel after the letter, and the reply, when there is one, what is left of it
+      if (command[0] === PAGE && reply.length > 0) fuel += Buffer.from(command).readUInt32BE(1) - Buffer.from(reply).readUInt32BE(1);
       return reply;
     },
     { defs: names.map((name) => ({ name })), holes: [] },
@@ -55,13 +55,6 @@ const getResult = (session: Session, names: readonly Name[], share: readonly Nam
     fuel,
     mib: (session.memory.buffer.byteLength + session.flat.buffer.byteLength) / MIB,
   };
-};
-
-const getShared = (session: Session): SharedArrayBuffer => {
-  const snapshot = getSnapshot(session);
-  const shared = new SharedArrayBuffer(snapshot.length);
-  new Uint8Array(shared).set(snapshot);
-  return shared;
 };
 
 const getWorked = (task: Task): Promise<Result> =>
@@ -88,7 +81,7 @@ if (isMainThread) {
   const place = (i: number): number => Math.floor((i * asked.length) / count);
   const results = count === 1
     ? [getResult(session, names, asked, getReaches(() => readRefs([bytes])), 0)]
-    : await Promise.all(((snapshot) => Array.from({ length: count }, (_, i) => getWorked({ wasm, book, snapshot, names, share: asked.slice(place(i), place(i + 1)) })))(getShared(session)));
+    : await Promise.all(((snapshot) => Array.from({ length: count }, (_, i) => getWorked({ wasm, book, snapshot, names, share: asked.slice(place(i), place(i + 1)) })))(getSharedSnapshot(session)));
   const lost = results.flatMap((result) => result.lost);
   console.log(`${names.length} defs: found ${asked.length - lost.length}, not found ${lost.length}, ${(performance.now() - start).toFixed(0)} ms in all, read ${read.toFixed(0)} ms`);
   results.forEach(({ start, check, fuel, mib }) => console.log(`start ${start.toFixed(0)} ms, check ${check.toFixed(0)} ms, ${fuel} units of fuel, ${mib.toFixed(0)} MiB`));
